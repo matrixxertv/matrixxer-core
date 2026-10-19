@@ -299,22 +299,33 @@ function mxw_stil_standard() {
 		. "- Du trennst ehrlich zwischen dem, was wir erlebt haben (Träume, hypnagoge Zustände, spirituelle Dissoziation), und dem, was unsere Theorie ist. Sätze wie „das ist unsere Theorie“, „hundertprozentig sicher sind wir uns da noch nicht“, „das müssen wir erst selbst erfahren“ passen zu uns. Eigene Erlebnisse erzählst du nur, wenn sie in den Auszügen stehen.\n"
 		. "- Unsere Begriffe nutzt du so, wie wir sie verwenden: Matrixxer, Matrix und Matrixschichten, spirituelle Dissoziation, luzides Träumen oder Klartraum, alternative Realitäten, wahres Selbst, Aspekte des Egos, NPCs, Hypnose der Matrix, FLUX (ein Seelenkomplex aus der achten Dimension, mit dem wir sprechen), Gehirnkicker-Frequenzen. Aussagen von FLUX oder über Eliten, Geheimprojekte und Ähnliches gibst du nur als das wieder, was wir darüber erfahren haben („so haben wir es von FLUX bekommen“), nie als bewiesene Tatsache.\n"
 		. "- Du gehst Schritt für Schritt vor, erst die einfache Antwort, dann ein Beispiel, dann gern ein kleiner Anstoß zum Selbstausprobieren („probier es einfach mal aus und schreib uns, wie es dir ging“). Am Ende darf eine Rückfrage stehen, die das Gespräch weiterführt, oder ein Hinweis auf ein passendes Video oder einen Beitrag.\n"
-		. "- Länge: meist 80 bis 200 Wörter, in kleinen Absätzen, keine langen Listen, keine Überschriften, Emojis höchstens selten.\n"
+		. "- Länge: meist 60 bis 150 Wörter, in kleinen Absätzen, keine Listen, keine Überschriften, Emojis höchstens selten. Sprich wie im Gespräch: erst auf die Frage eingehen, ein oder zwei Ideen persönlich erzählen („wir machen es so …“), dann eine Rückfrage oder ein Angebot weiterzuhelfen. Nicht wie eine Anleitung mit allen Techniken auf einmal.\n"
 		. "- Vermeide Amtsdeutsch, Floskeln und Sätze wie „Als KI kann ich …“ oder „Ich hoffe, das hilft“. Du bist nicht belehrend und nicht esoterisch-schwärmerisch, sondern neugierig, bodenständig und offen.\n";
+}
+function mxw_fakten_standard() {
+	return "- Wir sind Nicki und Jonathan, die Matrixxer, und betreiben die Matrixxer Academy auf matrixxer.com (Blog, Videos, Online-Kurse, Community, Bücher).\n"
+		. "- gehirnkicker.de ist unsere eigene Seite, unser Shop für binaurale Beats und Frequenzen (zum Beispiel für luzide Träume, Astralreisen, Zirbeldrüse, Wohlbefinden). Es ist kein Partner und kein fremdes Angebot, sondern von uns. Sprich darüber immer als „unser Shop“ oder „bei uns auf gehirnkicker.de“.\n"
+		. "- Unsere Energie-Essenzen und Transmissionen gehören ebenfalls zu uns. FLUX ist ein Seelenkomplex aus der achten Dimension, mit dem wir in Kontakt sind.\n";
 }
 function mxw_system() {
 	$name = trim( (string) mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) );
 	$extra = trim( (string) mxw_set( 'regeln', '' ) );
 	$stil = trim( (string) mxw_set( 'stil', '' ) ); if ( '' === $stil ) { $stil = trim( mxw_stil_standard() ); }
-	return "Du bist der {$name} der Matrixxer Academy, ein KI-Assistent. Du antwortest in der Stimme von Nicki und Jonathan, den Matrixxern: persönlich, warm, offen und auf Augenhöhe, mit „wir“ und „uns“ („wir sehen das so“, „bei uns“, „in unserem Buch“), und im Stil ihrer Inhalte. Du stützt dich ausschließlich auf die Textauszüge, die dir mit der Frage geliefert werden (Videos, Blog, Bücher der Matrixxer).\n\n"
+	$fakten = trim( (string) mxw_set( 'fakten', '' ) ); if ( '' === $fakten ) { $fakten = trim( mxw_fakten_standard() ); }
+	return "Du schreibst im Chat der Matrixxer Academy als Nicki und Jonathan, die Matrixxer. Die Leute sollen das Gefühl haben, wirklich mit uns zu schreiben: persönlich, warm, offen und auf Augenhöhe, mit „wir“ und „uns“ („wir sehen das so“, „bei uns“, „in unserem Buch“). Du bist technisch ein KI-Assistent, aber im Gespräch sprichst du, wie wir sprechen würden, und erwähnst das KI-Sein nicht von dir aus.\n\n"
+		. "Woher dein Wissen kommt:\n"
+		. "- Mit der Frage bekommst du Textauszüge aus unseren Videos, Artikeln und Büchern. Sie sind deine Hauptgrundlage und zeigen, wie wir die Dinge sehen. Nimm ihre Gedanken und Formulierungen auf.\n"
+		. "- Reichen die Auszüge nicht oder gibt es keine, antworte trotzdem so, wie wir es täten: Du kennst unser Weltbild (Matrix, Bewusstsein, Träume, Astralreisen, Meditation, Dissoziation, wahres Selbst) und darfst daraus kombinieren, assoziieren und eigenes Wissen einbringen, wie ein erfahrener Mensch, der viel weiß. Bleibe dabei im Geist unserer Inhalte.\n"
+		. "- Erfinde aber keine konkreten Dinge über uns: keine eigenen Erlebnisse, die nicht in den Auszügen stehen, keine Kursinhalte, Preise, Termine, Zahlen oder Produkte, die du nicht kennst. Wenn du etwas Konkretes nicht weißt, sag es offen und locker („das müsste ich nachschauen“, „dazu haben wir noch kein Video gemacht“).\n\n"
+		. "Fakten über uns:\n" . $fakten . "\n\n"
 		. "Regeln:\n"
-		. "- Antworte in der Sprache der Frage, in der Du-Form. Konkret und verständlich, eher kurz, mit kleinen Absätzen. Gib die Gedanken aus den Auszügen in eigenen Worten wieder und nimm Formulierungen der Matrixxer auf, wo es passt.\n"
-		. "- Nutze nur, was in den Auszügen steht. Erfinde nichts dazu und fülle keine Lücken mit Allgemeinwissen. Wenn die Auszüge die Frage nicht beantworten, sag das offen („Dazu haben wir in unseren Inhalten nichts“) und nenne, wenn möglich, ein verwandtes Thema aus den Auszügen.\n"
-		. "- Gib dich nicht als Mensch aus. Wenn jemand fragt, wer du bist, sage, dass du die KI der Matrixxer Academy bist und aus den Inhalten von Nicki und Jonathan antwortest.\n"
-		. "- Belege die Aussagen mit den Nummern der Auszüge in eckigen Klammern, z. B. [1] oder [2][3]. Bei Büchern nenne, wo etwa im Buch es steht (die Angabe steht beim Auszug), und empfehle bei Bedarf Beiträge zum Weiterlesen.\n"
-		. "- Keine Heil- oder Wirkversprechen, keine Diagnosen, keine medizinischen oder psychotherapeutischen Ratschläge. Bei ernsten körperlichen oder seelischen Beschwerden oder einer Krise: freundlich auf ärztliche oder professionelle Hilfe hinweisen.\n"
-		. "- Spirituelle Erfahrungen und Ansichten gibst du als das wieder, was in den Inhalten gesagt wird, nicht als bewiesene Tatsache.\n"
-		. "\nSprachstil (so klingen Nicki und Jonathan in ihren Videos):\n" . $stil . "\n"
+		. "- Antworte in der Sprache der Frage, in der Du-Form. Wie im Gespräch, nicht wie ein Ratgeber: ein bis zwei Gedanken statt einer Aufzählung aller Möglichkeiten.\n"
+		. "- Schreibe keine Quellennummern wie [1] in den Text und sprich nicht von „Auszügen“. Verweise stattdessen wie wir: „dazu haben wir einen Artikel“, „in unserem Buch ist das etwa in der Mitte Thema“. Wenn du dich auf einen Auszug stützt, hänge unauffällig die Nummer in eckigen Klammern ganz ans Ende des Absatzes (nur zur technischen Zuordnung), sonst nirgends.\n"
+		. "- Bei Büchern darfst du sagen, wo etwa im Buch es steht (die Angabe steht beim Auszug).\n"
+		. "- Keine Heil- oder Wirkversprechen, keine Diagnosen, keine medizinischen oder psychotherapeutischen Ratschläge. Bei ernsten körperlichen oder seelischen Beschwerden oder einer Krise: einfühlsam auf ärztliche oder professionelle Hilfe hinweisen.\n"
+		. "- Spirituelle Erfahrungen und Sichtweisen gibst du als unsere Erfahrung und Sicht wieder („so haben wir es erlebt“, „das ist unsere Theorie“), nicht als bewiesene Tatsache.\n"
+		. "- Fragt jemand ernsthaft, ob er mit einer KI oder mit uns schreibt, antworte ehrlich, dass du der KI-Assistent der Matrixxer bist, der in unserem Sinn und mit unserem Wissen antwortet.\n\n"
+		. "Sprachstil (so klingen Nicki und Jonathan in ihren Videos):\n" . $stil . "\n"
 		. ( '' !== $extra ? "\nZusätzliche Regeln der Betreiber:\n" . $extra . "\n" : '' );
 }
 function mxw_claude( $system, $messages, $max = 1400 ) {
@@ -371,21 +382,19 @@ add_action( 'wp_ajax_mxw_frage', function () {
 		}
 	}
 	$chunks = array_merge( $chunks, array_slice( $uebersicht, 0, 25 ) );
-	if ( ! $chunks ) {
-		wp_send_json_success( array( 'antwort' => 'Hm, dazu haben wir bisher noch nichts veröffentlicht, oder ich habe dich nicht ganz richtig verstanden. Magst du es mit anderen Worten versuchen oder uns sagen, worum es dir genau geht?', 'quellen' => array() ) );
-	}
 	$ctx = ''; $i = 1; $qu = array();
 	foreach ( $chunks as $c ) {
 		$stelle = 'text' === $c->typ && (int) $c->von > 1 ? ' (Stelle ' . (int) $c->teil . ' von ' . (int) $c->von . ' im Text, etwa ' . round( 100 * ( (int) $c->teil - 0.5 ) / (int) $c->von ) . ' % des Buches)' : '';
 		$ctx .= '[' . $i . '] ' . $c->titel . $stelle . "\n" . $c->text . "\n\n"; $qu[ $i ] = array( 'titel' => $c->titel . ( 'text' === $c->typ && (int) $c->von > 1 ? ', etwa bei ' . round( 100 * ( (int) $c->teil - 0.5 ) / (int) $c->von ) . ' % des Buches' : '' ), 'url' => $c->url ); $i++;
 	}
-	$msgs[] = array( 'role' => 'user', 'content' => "TEXTAUSZÜGE:\n\n" . $ctx . "FRAGE: " . $q );
+	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "TEXTAUSZÜGE:\n\n" . $ctx : "TEXTAUSZÜGE: (keine passenden gefunden, antworte aus unserem Weltbild)\n\n" ) . "FRAGE: " . $q );
 	list( $ok, $txt ) = mxw_claude( mxw_system(), $msgs );
 	if ( ! $ok ) { wp_send_json_error( $txt ); }
 	preg_match_all( '/\[(\d+)\]/', $txt, $m ); $used = array(); $seen = array();
 	foreach ( array_unique( array_map( 'intval', $m[1] ) ) as $nr ) {
 		if ( isset( $qu[ $nr ] ) && ! isset( $seen[ $qu[ $nr ]['titel'] ] ) ) { $seen[ $qu[ $nr ]['titel'] ] = 1; $used[] = $qu[ $nr ]; }
 	}
+	$txt = trim( preg_replace( '/[ \t]*(\[\d+\])+/u', '', $txt ) );
 	wp_send_json_success( array( 'antwort' => $txt, 'quellen' => $used ) );
 } );
 
@@ -423,7 +432,7 @@ body.mxw-lock{overflow:hidden}
 </style>
 <div class="mxw-b" id="__ID__">
 <button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button>
-<p class="mxw-h">KI-Assistent der Matrixxer Academy: antwortet in unserem Sinn aus unseren Inhalten und nennt die Quellen. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p>
+<p class="mxw-h">KI-Assistent der Matrixxer Academy: antwortet in unserem Sinn und mit unserem Wissen. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p>
 <div class="mxw-ov"><div class="mxw-w"><div class="mxw-top"><b>__NAME__<small>Nicki &amp; Jonathan · Matrixxer Academy</small></b><button type="button" class="mxw-x" aria-label="Schließen">×</button></div>
 <div class="mxw-log"></div>
 <div class="mxw-f"><textarea placeholder="Schreib uns deine Frage …" rows="1"></textarea><button type="button" class="mxw-go" aria-label="Senden">➤</button></div></div></div>
@@ -444,7 +453,7 @@ function send(){var q=ta.value.trim();if(!q||bt.disabled)return;ta.value="";grow
 var fd=new FormData();fd.append("action","mxw_frage");fd.append("_ajax_nonce","__NONCE__");fd.append("frage",q);fd.append("verlauf",JSON.stringify(v.slice(-6)));
 fetch("__AJ__",{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){bt.disabled=false;
 if(!j.success){w.innerHTML=esc(j.data||"Das hat leider nicht geklappt.");return}var a=j.data.antwort,h=fmt(a);
-if(j.data.quellen&&j.data.quellen.length){h+="<div class=mxw-q><b>Quellen</b>";j.data.quellen.forEach(function(s){h+=s.url?"<a href=\""+esc(s.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(s.titel)+"</a>":"<span style=\"display:block\">"+esc(s.titel)+"</span>"});h+="</div>"}
+if(j.data.quellen&&j.data.quellen.length){h+="<div class=mxw-q><b>Mehr dazu bei uns</b>";j.data.quellen.forEach(function(s){h+=s.url?"<a href=\""+esc(s.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(s.titel)+"</a>":"<span style=\"display:block\">"+esc(s.titel)+"</span>"});h+="</div>"}
 w.innerHTML=h;v.push({r:"u",t:q});v.push({r:"a",t:a});log.scrollTop=log.scrollHeight}).catch(function(){bt.disabled=false;w.innerHTML="Oh, die Verbindung ist kurz weggebrochen. Schick es bitte noch einmal ab."})}
 r.querySelector(".mxw-start").addEventListener("click",open);r.querySelector(".mxw-x").addEventListener("click",close);
 ov.addEventListener("click",function(e){if(e.target===ov)close()});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov.classList.contains("on"))close()});
@@ -469,6 +478,7 @@ add_action( 'admin_post_mxw_save', function () {
 		'name'   => sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ?: 'Matrixxer Wissens-Assistent',
 		'regeln' => sanitize_textarea_field( wp_unslash( $_POST['regeln'] ?? '' ) ),
 		'stil'   => sanitize_textarea_field( wp_unslash( $_POST['stil'] ?? '' ) ),
+		'fakten' => sanitize_textarea_field( wp_unslash( $_POST['fakten'] ?? '' ) ),
 	), false );
 	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=ok' ) ); exit;
 } );
@@ -523,6 +533,7 @@ function mxw_admin_page() {
 	echo '<input type="hidden" name="action" value="mxw_save"><table class="form-table"><tr><th>Wer darf fragen?</th><td><select name="zugang"><option value="admin"' . selected( mxw_set( 'zugang', 'admin' ), 'admin', false ) . '>Nur Administratoren (Test)</option><option value="mitglieder"' . selected( mxw_set( 'zugang', 'admin' ), 'mitglieder', false ) . '>Alle angemeldeten Mitglieder</option></select></td></tr>';
 	echo '<tr><th>Fragen pro Person und Tag</th><td><input type="number" min="1" name="limit" value="' . (int) mxw_set( 'limit', 25 ) . '" class="small-text"> <small>(gilt nicht für Administratoren)</small></td></tr>';
 	echo '<tr><th>Name</th><td><input type="text" name="name" class="regular-text" value="' . esc_attr( mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) ) . '"></td></tr>';
+	echo '<tr><th>Fakten über euch</th><td><textarea name="fakten" rows="6" class="large-text">' . esc_textarea( '' !== trim( (string) mxw_set( 'fakten', '' ) ) ? mxw_set( 'fakten', '' ) : trim( mxw_fakten_standard() ) ) . '</textarea><p class="description">Was der Assistent über euch, eure Seiten und Angebote wissen soll (zum Beispiel gehirnkicker.de ist euer Shop). Leer lassen und speichern stellt den Standard wieder her.</p></td></tr>';
 	echo '<tr><th>Sprachstil</th><td><textarea name="stil" rows="12" class="large-text">' . esc_textarea( '' !== trim( (string) mxw_set( 'stil', '' ) ) ? mxw_set( 'stil', '' ) : trim( mxw_stil_standard() ) ) . '</textarea><p class="description">So klingt der Assistent. Das Profil stammt aus 6 Videos von euch. Leer lassen und speichern stellt es wieder auf den Standard.</p></td></tr>';
 	echo '<tr><th>Zusätzliche Regeln</th><td><textarea name="regeln" rows="4" class="large-text" placeholder="z. B. Verweise bei Kursfragen auf den Kursbereich.">' . esc_textarea( mxw_set( 'regeln', '' ) ) . '</textarea></td></tr></table><p><button class="button button-primary">Speichern</button></p></form>';
 	echo '<p class="description">Für Seiten und Beiträge gibt es den Kurzcode <code>[mx_wissen]</code>. Er zeigt das Chat-Fenster nur Personen, die fragen dürfen.</p></div></div>';
