@@ -176,6 +176,37 @@ add_action( 'upgrader_process_complete', function ( $upgrader, $extra ) {
 	}
 }, 10, 2 );
 
+// Update per Knopfdruck (auch von der Handy-App aus nutzbar). Gibt array( ok, Text ) zurueck.
+function mxc_upd_install() {
+	$i = mxc_upd_latest( true );
+	if ( empty( $i['version'] ) || empty( $i['package'] ) ) {
+		return array( false, ! empty( $i['error'] ) ? (string) $i['error'] : 'Die neueste Version konnte nicht von GitHub geladen werden.' );
+	}
+	if ( ! version_compare( $i['version'], MXC_VERSION, '>' ) ) { return array( true, 'Schon aktuell (Version ' . MXC_VERSION . ').' ); }
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/misc.php';
+	require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+	if ( ! function_exists( 'wp_update_plugins' ) ) { require_once ABSPATH . 'wp-includes/update.php'; }
+	delete_site_transient( 'update_plugins' );
+	wp_update_plugins();
+	$was = is_plugin_active( MXC_BASENAME );
+	$up  = new Plugin_Upgrader( new Automatic_Upgrader_Skin() );
+	$r   = $up->upgrade( MXC_BASENAME );
+	// Wieder eintragen, falls WordPress das Plugin fuer das Update abgeschaltet hat (ohne die Datei neu zu laden).
+	if ( $was ) {
+		$act = (array) get_option( 'active_plugins', array() );
+		if ( ! in_array( MXC_BASENAME, $act, true ) ) { $act[] = MXC_BASENAME; sort( $act ); update_option( 'active_plugins', $act ); }
+	}
+	if ( is_wp_error( $r ) ) { return array( false, 'Update fehlgeschlagen: ' . $r->get_error_message() ); }
+	if ( ! $r ) {
+		$e = $up->skin->get_errors();
+		return array( false, 'Update fehlgeschlagen' . ( is_wp_error( $e ) && $e->has_errors() ? ': ' . $e->get_error_message() : '. Vermutlich darf WordPress die Dateien nicht selbst schreiben. Bitte im WordPress-Menü unter Plugins aktualisieren.' ) );
+	}
+	delete_site_transient( 'mxc_upd_latest' );
+	return array( true, 'Aktualisiert auf Version ' . $i['version'] . '.' );
+}
+
 // Link in der Plugin-Liste.
 add_filter( 'plugin_action_links_' . MXC_BASENAME, function ( $links ) {
 	array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=matrixxer-core&tab=updates' ) ) . '">Updates</a>' );
