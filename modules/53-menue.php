@@ -41,6 +41,7 @@ function mxm_eintraege() {
 	$add( 'Community und Kurse', 'Kursbereich', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs' : '', null, 'Kurse, Lektionen, Bereiche' );
 	// Werkzeuge
 	$add( 'Werkzeuge', 'EN-Übersetzer', $url( 'mxtr' ), $hideSub( 'mxtr' ), 'Englische Seiten übersetzen' );
+	$add( 'Werkzeuge', 'Wissens-Assistent', $url( 'mxw' ), $hideSub( 'mxw' ), 'KI-Fragen an Blog, Videos, Bücher' );
 	$add( 'Werkzeuge', 'Rezensionen prüfen', $url( 'mxrf' ), $hideSub( 'mxrf' ), 'Bewertungen kontrollieren' );
 	$add( 'Werkzeuge', 'Matrixxer Tabs', $cpt( 'mxt_group' ), $hideTop( 'mxt_group' ), 'Tab-Gruppen für Produktseiten' );
 	$add( 'Werkzeuge', 'Tabs: Product Tabs', $cpt( 'mxt_product_tab' ), null );

@@ -1,0 +1,337 @@
+<?php
+/**
+ * Matrixxer Core: Wissens-Assistent (Praefix mxw_).
+ * Ein KI-Assistent, der Fragen nur aus den eigenen Inhalten beantwortet (Blog, Beitraege aus den Videos, eigene Texte wie Buecher)
+ * und die Quellen nennt. Er tritt als KI auf und nicht als Jonathan selbst.
+ * Zugang: zuerst nur Administratoren (Schalter unter Werkzeuge > Wissens-Assistent). Die Texte liegen in einer eigenen Tabelle,
+ * die Suche arbeitet mit Wortstaemmen, die Antwort kommt von Claude (Schluessel wie beim YouTube-Modul).
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+function mxw_t() { global $wpdb; return $wpdb->prefix . 'mxw_chunk'; }
+function mxw_set( $k, $d = '' ) { $s = get_option( 'mxw_einst', array() ); return is_array( $s ) && isset( $s[ $k ] ) ? $s[ $k ] : $d; }
+function mxw_darf() {
+	if ( ! is_user_logged_in() ) { return false; }
+	if ( current_user_can( 'manage_options' ) ) { return true; }
+	return 'mitglieder' === mxw_set( 'zugang', 'admin' );
+}
+
+// ---------------------------------------------------------------------------
+// Tabelle
+// ---------------------------------------------------------------------------
+add_action( 'init', function () {
+	if ( get_option( 'mxw_db_version' ) === '1' ) { return; }
+	global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	dbDelta( 'CREATE TABLE ' . mxw_t() . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		typ varchar(20) NOT NULL,
+		qid bigint(20) NOT NULL DEFAULT 0,
+		titel varchar(300) NOT NULL DEFAULT '',
+		url varchar(500) NOT NULL DEFAULT '',
+		lang varchar(5) NOT NULL DEFAULT 'de',
+		text mediumtext NOT NULL,
+		PRIMARY KEY  (id),
+		KEY quelle (typ,qid)
+	) " . $wpdb->get_charset_collate() . ';' );
+	update_option( 'mxw_db_version', '1' );
+} );
+
+// ---------------------------------------------------------------------------
+// Texte aufbereiten und in Abschnitte teilen
+// ---------------------------------------------------------------------------
+function mxw_klartext( $html ) {
+	$html = strip_shortcodes( (string) $html );
+	$html = preg_replace( '#</(p|h[1-6]|li|div|blockquote)>|<br\s*/?>#i', "\n\n", $html );
+	$t = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' );
+	$t = preg_replace( "/[ \t\x{00A0}]+/u", ' ', $t );
+	$t = preg_replace( "/\n{3,}/", "\n\n", $t );
+	return trim( $t );
+}
+function mxw_teilen( $text, $groesse = 1000 ) {
+	$out = array(); $cur = '';
+	foreach ( preg_split( "/\n{2,}/", (string) $text ) as $p ) {
+		$p = trim( $p ); if ( '' === $p ) { continue; }
+		while ( mb_strlen( $p ) > $groesse * 1.5 ) {
+			$cut = mb_strrpos( mb_substr( $p, 0, $groesse ), '. ' ); if ( ! $cut || $cut < $groesse * 0.4 ) { $cut = $groesse; } else { $cut += 1; }
+			$piece = trim( mb_substr( $p, 0, $cut ) ); $p = trim( mb_substr( $p, $cut ) );
+			if ( '' !== $cur ) { $out[] = $cur; $cur = ''; }
+			$out[] = $piece;
+		}
+		if ( '' !== $cur && mb_strlen( $cur ) + mb_strlen( $p ) > $groesse ) { $out[] = $cur; $cur = ''; }
+		$cur .= ( '' === $cur ? '' : "\n\n" ) . $p;
+	}
+	if ( '' !== $cur ) { $out[] = $cur; }
+	return $out;
+}
+function mxw_speichern( $typ, $qid, $titel, $url, $lang, $text ) {
+	global $wpdb;
+	$wpdb->delete( mxw_t(), array( 'typ' => $typ, 'qid' => $qid ) );
+	$n = 0;
+	foreach ( mxw_teilen( $text ) as $c ) {
+		if ( mb_strlen( $c ) < 40 ) { continue; }
+		$wpdb->insert( mxw_t(), array( 'typ' => $typ, 'qid' => (int) $qid, 'titel' => mb_substr( $titel, 0, 300 ), 'url' => mb_substr( $url, 0, 500 ), 'lang' => $lang, 'text' => $c ) );
+		$n++;
+	}
+	return $n;
+}
+function mxw_beitrag_einlesen( $id ) {
+	global $wpdb;
+	$p = get_post( $id );
+	if ( ! $p || 'post' !== $p->post_type || 'publish' !== $p->post_status ) { $wpdb->delete( mxw_t(), array( 'typ' => 'post', 'qid' => (int) $id ) ); return 0; }
+	$lang = 'de';
+	if ( get_post_meta( $id, '_mxtr_source', true ) ) { $lang = 'en'; }
+	else { foreach ( (array) wp_get_post_categories( $id, array( 'fields' => 'slugs' ) ) as $s ) { if ( 0 === strpos( (string) $s, 'english' ) || 'en' === $s ) { $lang = 'en'; } } }
+	return mxw_speichern( 'post', (int) $id, get_the_title( $p ), get_permalink( $p ), $lang, get_the_title( $p ) . "\n\n" . mxw_klartext( $p->post_content ) );
+}
+// Neue und geaenderte Beitraege sofort aufnehmen
+add_action( 'save_post_post', function ( $id, $p ) {
+	if ( wp_is_post_revision( $id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) { return; }
+	mxw_beitrag_einlesen( $id );
+}, 30, 2 );
+add_action( 'before_delete_post', function ( $id ) { global $wpdb; $wpdb->delete( mxw_t(), array( 'typ' => 'post', 'qid' => (int) $id ) ); } );
+
+// Alle Beitraege in Paketen im Hintergrund einlesen
+add_action( 'mxw_batch', function ( $off ) {
+	$off = (int) $off; $per = 20;
+	$ids = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => $per, 'offset' => $off, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids', 'suppress_filters' => true ) );
+	$st = get_option( 'mxw_idx', array() ); $st = is_array( $st ) ? $st : array();
+	foreach ( $ids as $id ) { mxw_beitrag_einlesen( $id ); }
+	$st['done'] = $off + count( $ids ); $st['zeit'] = time();
+	if ( count( $ids ) < $per ) { $st['state'] = 'fertig'; update_option( 'mxw_idx', $st, false ); return; }
+	$st['state'] = 'läuft'; update_option( 'mxw_idx', $st, false );
+	wp_schedule_single_event( time() + 3, 'mxw_batch', array( $off + $per ) );
+}, 10, 1 );
+// Beim ersten Aufruf im Admin das Einlesen aller Beitraege von selbst starten
+add_action( 'admin_init', function () {
+	if ( false !== get_option( 'mxw_idx' ) || ! current_user_can( 'manage_options' ) || wp_doing_ajax() ) { return; }
+	update_option( 'mxw_idx', array( 'state' => 'läuft', 'done' => 0, 'total' => (int) wp_count_posts( 'post' )->publish, 'zeit' => time() ), false );
+	wp_schedule_single_event( time() + 5, 'mxw_batch', array( 0 ) );
+} );
+add_action( 'admin_post_mxw_index', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_index' );
+	global $wpdb; $wpdb->delete( mxw_t(), array( 'typ' => 'post' ) );
+	$tot = (int) wp_count_posts( 'post' )->publish;
+	update_option( 'mxw_idx', array( 'state' => 'läuft', 'done' => 0, 'total' => $tot, 'zeit' => time() ), false );
+	wp_schedule_single_event( time() + 1, 'mxw_batch', array( 0 ) );
+	if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
+	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=idx' ) ); exit;
+} );
+
+// ---------------------------------------------------------------------------
+// Suche
+// ---------------------------------------------------------------------------
+function mxw_stamm( $w ) {
+	$l = mb_strlen( $w );
+	if ( $l <= 5 ) { return $w; }
+	return mb_substr( $w, 0, $l <= 7 ? $l - 1 : min( $l - 2, 8 ) );
+}
+function mxw_woerter( $q ) {
+	static $stop = array( 'aber', 'alle', 'also', 'auch', 'dann', 'dass', 'dein', 'deine', 'dich', 'dies', 'diese', 'dieser', 'doch', 'durch', 'eine', 'einem', 'einen', 'einer', 'eines', 'euch', 'euer', 'habe', 'haben', 'hast', 'hatte', 'ihre', 'kann', 'kannst', 'machen', 'macht', 'mein', 'meine', 'mich', 'mehr', 'muss', 'noch', 'oder', 'sein', 'sind', 'über', 'ueber', 'und', 'viel', 'wann', 'warum', 'was', 'welche', 'wenn', 'wer', 'wie', 'wird', 'wir', 'wieso', 'wurde', 'zum', 'zur', 'gibt', 'ganz', 'immer', 'schon', 'sehr', 'weil', 'wenig', 'mal', 'bitte', 'erkläre', 'erklär', 'sage', 'sag', 'kurz', 'what', 'how', 'the', 'and', 'for', 'with', 'that', 'this', 'about', 'does', 'can', 'you', 'your', 'are', 'was', 'why', 'when' );
+	$out = array();
+	foreach ( preg_split( '/[^\p{L}\p{N}]+/u', mb_strtolower( $q ) ) as $w ) {
+		if ( mb_strlen( $w ) < 4 || in_array( $w, $stop, true ) ) { continue; }
+		$out[ $w ] = true;
+	}
+	return array_slice( array_keys( $out ), 0, 10 );
+}
+function mxw_falten( $s ) { return str_replace( array( 'ä', 'ö', 'ü', 'ß' ), array( 'a', 'o', 'u', 'ss' ), $s ); }
+function mxw_suche( $q, $max = 8 ) {
+	global $wpdb;
+	$stamme = array();
+	foreach ( mxw_woerter( $q ) as $w ) { $s = mxw_stamm( $w ); $stamme[ $s ] = true; $f = mxw_falten( $s ); if ( $f !== $s ) { $stamme[ $f ] = true; } }
+	$stamme = array_keys( $stamme );
+	if ( ! $stamme ) { return array(); }
+	$teile = array(); $args = array();
+	foreach ( $stamme as $s ) { $teile[] = '(text LIKE %s OR titel LIKE %s)'; $l = '%' . $wpdb->esc_like( $s ) . '%'; $args[] = $l; $args[] = $l; }
+	$sql = 'SELECT id,typ,qid,titel,url,text FROM ' . mxw_t() . ' WHERE ' . implode( ' OR ', $teile ) . ' LIMIT 800';
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, $args ) );
+	$scored = array();
+	foreach ( $rows as $r ) {
+		$low = mb_strtolower( $r->text ); $tl = mb_strtolower( $r->titel ); $lowf = mxw_falten( $low ); $tlf = mxw_falten( $tl );
+		$score = 0.0; $hit = 0;
+		foreach ( $stamme as $s ) {
+			$c = max( substr_count( $low, $s ), substr_count( $lowf, $s ) );
+			if ( $c > 0 ) { $hit++; $score += 2 + min( $c, 4 ) * 0.5; }
+			if ( false !== strpos( $tl, $s ) || false !== strpos( $tlf, $s ) ) { $score += 3; }
+		}
+		if ( ! $hit ) { continue; }
+		$score *= 1 + 0.15 * $hit;
+		$scored[] = array( $score, $r );
+	}
+	usort( $scored, function ( $a, $b ) { return $b[0] <=> $a[0]; } );
+	$out = array(); $je = array();
+	foreach ( $scored as $x ) {
+		$r = $x[1]; $key = $r->typ . ':' . $r->qid;
+		if ( ( $je[ $key ] ?? 0 ) >= 3 ) { continue; }
+		$je[ $key ] = ( $je[ $key ] ?? 0 ) + 1; $out[] = $r;
+		if ( count( $out ) >= $max ) { break; }
+	}
+	return $out;
+}
+
+// ---------------------------------------------------------------------------
+// Claude
+// ---------------------------------------------------------------------------
+function mxw_system() {
+	$name = trim( (string) mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) );
+	$extra = trim( (string) mxw_set( 'regeln', '' ) );
+	return "Du bist der {$name}, eine KI der Matrixxer Academy. Du antwortest mit dem Wissen und im Sinne von Jonathan Dilas und Nicki Schreiber, und zwar ausschließlich auf Grundlage der Textauszüge, die dir mit der Frage geliefert werden (Blog, Videos, Bücher).\n\n"
+		. "Regeln:\n"
+		. "- Antworte in der Sprache der Frage, freundlich, klar und in der Du-Form. Eher kurz und konkret, mit kleinen Absätzen.\n"
+		. "- Nutze nur, was in den Auszügen steht. Erfinde nichts dazu und fülle keine Lücken mit Allgemeinwissen. Wenn die Auszüge die Frage nicht beantworten, sag das offen („Dazu finde ich in den Matrixxer-Inhalten nichts“) und nenne, wenn möglich, ein verwandtes Thema aus den Auszügen.\n"
+		. "- Du bist nicht Jonathan und nicht Nicki und sprichst nicht in deren Ich-Form. Sage zum Beispiel „Jonathan beschreibt…“ oder „In den Matrixxer-Inhalten heißt es…“.\n"
+		. "- Belege die Aussagen mit den Nummern der Auszüge in eckigen Klammern, z. B. [1] oder [2][3].\n"
+		. "- Keine Heil- oder Wirkversprechen, keine Diagnosen, keine medizinischen oder psychotherapeutischen Ratschläge. Bei ernsten körperlichen oder seelischen Beschwerden oder einer Krise: freundlich auf ärztliche oder professionelle Hilfe hinweisen.\n"
+		. "- Spirituelle Erfahrungen und Ansichten gibst du als das wieder, was in den Inhalten gesagt wird, nicht als bewiesene Tatsache.\n"
+		. ( '' !== $extra ? "\nZusätzliche Regeln der Betreiber:\n" . $extra . "\n" : '' );
+}
+function mxw_claude( $system, $messages ) {
+	$s = get_option( 'ytab_settings', array() ); $key = is_array( $s ) && ! empty( $s['claude_api_key'] ) ? $s['claude_api_key'] : '';
+	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Einstellungen > YouTube Auto Blogger).' ); }
+	$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', array(
+		'timeout' => 90,
+		'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ),
+		'body'    => wp_json_encode( array( 'model' => 'claude-sonnet-5', 'max_tokens' => 1400, 'system' => $system, 'messages' => $messages ) ),
+	) );
+	if ( is_wp_error( $res ) ) { return array( false, 'Keine Verbindung zu Claude: ' . $res->get_error_message() ); }
+	$code = (int) wp_remote_retrieve_response_code( $res ); $b = json_decode( wp_remote_retrieve_body( $res ), true );
+	if ( 200 !== $code ) { return array( false, 'Claude antwortete mit HTTP ' . $code . ': ' . ( $b['error']['message'] ?? '' ) ); }
+	foreach ( (array) ( $b['content'] ?? array() ) as $blk ) { if ( 'text' === ( $blk['type'] ?? '' ) ) { return array( true, (string) $blk['text'] ); } }
+	return array( false, 'Claude hat keinen Text geliefert.' );
+}
+
+add_action( 'wp_ajax_mxw_frage', function () {
+	check_ajax_referer( 'mxw' );
+	if ( ! mxw_darf() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	$q = trim( sanitize_textarea_field( wp_unslash( $_POST['frage'] ?? '' ) ) );
+	if ( '' === $q ) { wp_send_json_error( 'Bitte eine Frage eingeben.' ); }
+	$q = mb_substr( $q, 0, 800 );
+	$uid = get_current_user_id();
+	if ( ! current_user_can( 'manage_options' ) ) {
+		$k = 'mxw_n_' . gmdate( 'Ymd' ); $n = (int) get_user_meta( $uid, $k, true ); $lim = max( 1, (int) mxw_set( 'limit', 25 ) );
+		if ( $n >= $lim ) { wp_send_json_error( 'Für heute ist das Limit von ' . $lim . ' Fragen erreicht. Morgen geht es weiter.' ); }
+		update_user_meta( $uid, $k, $n + 1 );
+	}
+	$verlauf = json_decode( wp_unslash( $_POST['verlauf'] ?? '[]' ), true ); $msgs = array(); $letzte = '';
+	foreach ( array_slice( is_array( $verlauf ) ? $verlauf : array(), -6 ) as $m ) {
+		$r = isset( $m['r'] ) && 'a' === $m['r'] ? 'assistant' : 'user'; $t = mb_substr( trim( sanitize_textarea_field( (string) ( $m['t'] ?? '' ) ) ), 0, 1500 );
+		if ( '' === $t ) { continue; }
+		if ( 'user' === $r ) { $letzte = $t; }
+		if ( $msgs && $msgs[ count( $msgs ) - 1 ]['role'] === $r ) { continue; }
+		$msgs[] = array( 'role' => $r, 'content' => $t );
+	}
+	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
+	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
+	$chunks = mxw_suche( $q . ' ' . $letzte );
+	if ( ! $chunks ) {
+		wp_send_json_success( array( 'antwort' => 'Dazu finde ich in den Matrixxer-Inhalten nichts. Probiere es mit anderen Worten oder einem konkreteren Stichwort.', 'quellen' => array() ) );
+	}
+	$ctx = ''; $i = 1; $qu = array();
+	foreach ( $chunks as $c ) { $ctx .= '[' . $i . '] ' . $c->titel . "\n" . $c->text . "\n\n"; $qu[ $i ] = array( 'titel' => $c->titel, 'url' => $c->url ); $i++; }
+	$msgs[] = array( 'role' => 'user', 'content' => "TEXTAUSZÜGE:\n\n" . $ctx . "FRAGE: " . $q );
+	list( $ok, $txt ) = mxw_claude( mxw_system(), $msgs );
+	if ( ! $ok ) { wp_send_json_error( $txt ); }
+	preg_match_all( '/\[(\d+)\]/', $txt, $m ); $used = array(); $seen = array();
+	foreach ( array_unique( array_map( 'intval', $m[1] ) ) as $nr ) {
+		if ( isset( $qu[ $nr ] ) && ! isset( $seen[ $qu[ $nr ]['titel'] ] ) ) { $seen[ $qu[ $nr ]['titel'] ] = 1; $used[] = $qu[ $nr ]; }
+	}
+	wp_send_json_success( array( 'antwort' => $txt, 'quellen' => $used ) );
+} );
+
+// ---------------------------------------------------------------------------
+// Chat-Fenster (Shortcode, Admin-Seite und App)
+// ---------------------------------------------------------------------------
+function mxw_chat_html() {
+	if ( ! mxw_darf() ) { return '<p>Dieser Bereich ist noch nicht freigeschaltet.</p>'; }
+	static $n = 0; $n++; $id = 'mxw' . $n; $non = wp_create_nonce( 'mxw' ); $aj = admin_url( 'admin-ajax.php' );
+	$name = esc_html( mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) );
+	$h = '<style>.mxw-b{max-width:760px;margin:0 0 20px;font-family:inherit}.mxw-log{display:flex;flex-direction:column;gap:10px;margin:0 0 12px;max-height:60vh;overflow:auto;padding:4px}'
+		. '.mxw-m{padding:12px 16px;border-radius:16px;line-height:1.5;max-width:92%;word-wrap:break-word;color:#14112b}.mxw-u{align-self:flex-end;background:#ece6ff}.mxw-a{align-self:flex-start;background:#f5f3fb;border:1px solid #e4e0f2}'
+		. '.mxw-q{margin:8px 0 0;font-size:.85rem}.mxw-q a{color:#5b34d1;text-decoration:underline;display:block;margin:2px 0}'
+		. '.mxw-f{display:flex;gap:8px}.mxw-f textarea{flex:1;min-height:48px;padding:10px;border-radius:12px;border:1px solid #c9c2e6;font-size:16px;font-family:inherit;color:#14112b;background:#fff}'
+		. '.mxw-f button{padding:0 20px;border:0;border-radius:12px;background:#5b34d1;color:#fff;font-weight:700;cursor:pointer;font-size:15px}.mxw-f button[disabled]{opacity:.5}'
+		. '.mxw-h{font-size:.85rem;color:#5c5775;margin:0 0 10px}</style>';
+	$h .= '<div class="mxw-b" id="' . $id . '"><p class="mxw-h"><b>' . $name . '</b> (KI). Antwortet nur aus den Matrixxer-Inhalten und nennt die Quellen. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p>'
+		. '<div class="mxw-log"></div><div class="mxw-f"><textarea placeholder="Deine Frage …" rows="2"></textarea><button type="button">Fragen</button></div></div>';
+	$h .= '<script>(function(){var r=document.getElementById("' . $id . '");if(!r)return;var log=r.querySelector(".mxw-log"),ta=r.querySelector("textarea"),bt=r.querySelector("button"),v=[];'
+		. 'function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}'
+		. 'function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}'
+		. 'function add(c,html){var d=document.createElement("div");d.className="mxw-m "+c;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}'
+		. 'function send(){var q=ta.value.trim();if(!q||bt.disabled)return;ta.value="";add("mxw-u",esc(q));var w=add("mxw-a","Einen Moment, ich suche in den Inhalten …");bt.disabled=true;'
+		. 'var fd=new FormData();fd.append("action","mxw_frage");fd.append("_ajax_nonce","' . $non . '");fd.append("frage",q);fd.append("verlauf",JSON.stringify(v.slice(-6)));'
+		. 'fetch("' . esc_js( $aj ) . '",{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){bt.disabled=false;'
+		. 'if(!j.success){w.innerHTML=esc(j.data||"Das hat leider nicht geklappt.");return}var a=j.data.antwort,h=fmt(a);'
+		. 'if(j.data.quellen&&j.data.quellen.length){h+="<div class=mxw-q><b>Quellen</b>";j.data.quellen.forEach(function(s,i){h+=s.url?"<a href=\""+esc(s.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(s.titel)+"</a>":"<span style=\"display:block\">"+esc(s.titel)+"</span>"});h+="</div>"}'
+		. 'w.innerHTML=h;v.push({r:"u",t:q});v.push({r:"a",t:a});log.scrollTop=log.scrollHeight}).catch(function(){bt.disabled=false;w.innerHTML="Keine Verbindung. Bitte noch einmal versuchen."})}'
+		. 'bt.addEventListener("click",send);ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});})();</script>';
+	return $h;
+}
+add_shortcode( 'mx_wissen', 'mxw_chat_html' );
+
+// ---------------------------------------------------------------------------
+// Admin-Seite: Fragen, Quellen, Einstellungen
+// ---------------------------------------------------------------------------
+add_action( 'admin_menu', function () { add_management_page( 'Wissens-Assistent', 'Wissens-Assistent', 'manage_options', 'mxw', 'mxw_admin_page' ); } );
+
+add_action( 'admin_post_mxw_save', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_save' );
+	update_option( 'mxw_einst', array(
+		'zugang' => 'mitglieder' === ( $_POST['zugang'] ?? '' ) ? 'mitglieder' : 'admin',
+		'limit'  => max( 1, (int) ( $_POST['limit'] ?? 25 ) ),
+		'name'   => sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ?: 'Matrixxer Wissens-Assistent',
+		'regeln' => sanitize_textarea_field( wp_unslash( $_POST['regeln'] ?? '' ) ),
+	), false );
+	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=ok' ) ); exit;
+} );
+add_action( 'admin_post_mxw_text', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_text' );
+	$titel = sanitize_text_field( wp_unslash( $_POST['titel'] ?? '' ) ); $text = (string) wp_unslash( $_POST['text'] ?? '' );
+	if ( ! empty( $_FILES['datei']['tmp_name'] ) && is_uploaded_file( $_FILES['datei']['tmp_name'] ) ) { $text .= "\n\n" . (string) file_get_contents( $_FILES['datei']['tmp_name'] ); if ( '' === $titel ) { $titel = sanitize_text_field( pathinfo( (string) $_FILES['datei']['name'], PATHINFO_FILENAME ) ); } }
+	$text = trim( str_replace( "\r", '', $text ) );
+	if ( '' === $titel || '' === $text ) { wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=leer' ) ); exit; }
+	if ( ! mb_check_encoding( $text, 'UTF-8' ) ) { $text = mb_convert_encoding( $text, 'UTF-8', 'ISO-8859-1' ); }
+	$n = mxw_speichern( 'text', abs( crc32( $titel ) ), $titel, esc_url_raw( wp_unslash( $_POST['url'] ?? '' ) ), 'de', $text );
+	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=text&n=' . (int) $n ) ); exit;
+} );
+add_action( 'admin_post_mxw_del', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_del' );
+	global $wpdb; $wpdb->delete( mxw_t(), array( 'typ' => 'text', 'qid' => (int) ( $_POST['qid'] ?? 0 ) ) );
+	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=del' ) ); exit;
+} );
+
+function mxw_admin_page() {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+	global $wpdb;
+	$m = isset( $_GET['mxw'] ) ? sanitize_key( $_GET['mxw'] ) : '';
+	echo '<div class="wrap"><h1>Wissens-Assistent</h1>';
+	$ms = array( 'ok' => 'Gespeichert.', 'idx' => 'Das Einlesen der Beiträge läuft im Hintergrund. Diese Seite in ein bis zwei Minuten neu laden.', 'text' => 'Text gespeichert (' . ( isset( $_GET['n'] ) ? (int) $_GET['n'] : 0 ) . ' Abschnitte).', 'leer' => 'Bitte Titel und Text oder Datei angeben.', 'del' => 'Gelöscht.' );
+	if ( isset( $ms[ $m ] ) ) { echo '<div class="notice notice-success"><p>' . esc_html( $ms[ $m ] ) . '</p></div>'; }
+	echo '<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:16px 22px;margin:16px 0;max-width:900px"><h2 style="margin-top:0">Fragen ausprobieren</h2>' . mxw_chat_html() . '</div>';
+	// Quellen
+	$posts = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='post'" ); $pch = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE typ='post'" );
+	$st = get_option( 'mxw_idx', array() ); $st = is_array( $st ) ? $st : array();
+	echo '<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:4px 22px 18px;margin:16px 0;max-width:900px"><h2>Quellen</h2>';
+	echo '<p><strong>Blog-Beiträge:</strong> ' . $posts . ' Beiträge eingelesen (' . $pch . ' Abschnitte).' . ( ! empty( $st['state'] ) ? ' Stand: ' . esc_html( $st['state'] ) . ( 'läuft' === $st['state'] ? ' (' . (int) ( $st['done'] ?? 0 ) . ' von ca. ' . (int) ( $st['total'] ?? 0 ) . ')' : '' ) . '.' : '' ) . ' Neue und geänderte Beiträge werden automatisch aufgenommen.</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'; wp_nonce_field( 'mxw_index' );
+	echo '<input type="hidden" name="action" value="mxw_index"><button class="button">' . ( $posts ? 'Alle Beiträge neu einlesen' : 'Alle Beiträge jetzt einlesen' ) . '</button></form>';
+	$rows = (array) $wpdb->get_results( 'SELECT qid, titel, COUNT(*) n FROM ' . mxw_t() . " WHERE typ='text' GROUP BY qid, titel ORDER BY titel" );
+	echo '<h3 style="margin-top:22px">Eigene Texte (Bücher, Skripte)</h3>';
+	if ( $rows ) {
+		echo '<table class="widefat striped" style="max-width:640px"><tbody>';
+		foreach ( $rows as $r ) {
+			echo '<tr><td>' . esc_html( $r->titel ) . '</td><td>' . (int) $r->n . ' Abschnitte</td><td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Diesen Text entfernen?\')">';
+			wp_nonce_field( 'mxw_del' ); echo '<input type="hidden" name="action" value="mxw_del"><input type="hidden" name="qid" value="' . (int) $r->qid . '"><button class="button button-small">Entfernen</button></form></td></tr>';
+		}
+		echo '</tbody></table>';
+	} else { echo '<p>Noch keine eigenen Texte. Hier lassen sich zum Beispiel die Bücher hinzufügen (als Text, ohne Bilder).</p>'; }
+	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:14px">'; wp_nonce_field( 'mxw_text' );
+	echo '<input type="hidden" name="action" value="mxw_text"><p><input type="text" name="titel" class="regular-text" placeholder="Titel, z. B. Buch: Name des Buches"> <input type="url" name="url" class="regular-text" placeholder="Link (optional)"></p>';
+	echo '<p><textarea name="text" rows="5" class="large-text" placeholder="Text einfügen …"></textarea></p><p>oder Datei (.txt / .md): <input type="file" name="datei" accept=".txt,.md,text/plain"></p><p><button class="button button-primary">Text hinzufügen</button></p></form></div>';
+	// Einstellungen
+	echo '<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:4px 22px 18px;margin:16px 0;max-width:900px"><h2>Einstellungen</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'; wp_nonce_field( 'mxw_save' );
+	echo '<input type="hidden" name="action" value="mxw_save"><table class="form-table"><tr><th>Wer darf fragen?</th><td><select name="zugang"><option value="admin"' . selected( mxw_set( 'zugang', 'admin' ), 'admin', false ) . '>Nur Administratoren (Test)</option><option value="mitglieder"' . selected( mxw_set( 'zugang', 'admin' ), 'mitglieder', false ) . '>Alle angemeldeten Mitglieder</option></select></td></tr>';
+	echo '<tr><th>Fragen pro Person und Tag</th><td><input type="number" min="1" name="limit" value="' . (int) mxw_set( 'limit', 25 ) . '" class="small-text"> <small>(gilt nicht für Administratoren)</small></td></tr>';
+	echo '<tr><th>Name</th><td><input type="text" name="name" class="regular-text" value="' . esc_attr( mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) ) . '"></td></tr>';
+	echo '<tr><th>Zusätzliche Regeln</th><td><textarea name="regeln" rows="4" class="large-text" placeholder="z. B. Verweise bei Kursfragen auf den Kursbereich.">' . esc_textarea( mxw_set( 'regeln', '' ) ) . '</textarea></td></tr></table><p><button class="button button-primary">Speichern</button></p></form>';
+	echo '<p class="description">Für Seiten und Beiträge gibt es den Kurzcode <code>[mx_wissen]</code>. Er zeigt das Chat-Fenster nur Personen, die fragen dürfen.</p></div></div>';
+}
