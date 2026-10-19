@@ -32,6 +32,7 @@ function mxm_eintraege() {
 	$add( 'Täglich', 'Support', $cpt( 'mx_support' ), $hideTop( 'mx_support' ), 'Nachrichten lesen und beantworten', 'support' );
 	$add( 'Täglich', 'Fragen der Woche an FLUX', $url( 'mxcb-fragen' ), null, 'Kostenlose Wochenfragen aus der Community', 'woche' );
 	$add( 'Täglich', 'Frequenzen', $cpt( 'mx_freq' ), $hideTop( 'mx_freq' ), 'Lieblingsfrequenzen und Freigaben', 'freq' );
+	$add( 'Täglich', 'YouTube-Beiträge', function_exists( 'mxyb_open_count' ) ? 'admin.php?page=mxyb-admin' : '', null, 'Neues Video: deutschen und englischen Entwurf prüfen', 'ytblog' );
 	// Community und Kurse
 	$add( 'Community und Kurse', 'Community', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', null, 'Wochen, Beiträge, Einrichtung' );
 	$add( 'Community und Kurse', 'Challenges', $url( 'mxtg-admin' ), null, 'Wochen-Challenges' );
@@ -130,6 +131,7 @@ function mxm_zaehler( $k ) {
 		$n = 0; foreach ( get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => 300, 'fields' => 'ids' ) ) as $id ) { if ( ! mxcb_fq_beantwortet( $id ) ) { $n++; } }
 		return $n;
 	}
+	if ( 'ytblog' === $k && function_exists( 'mxyb_open_count' ) ) { return (int) mxyb_open_count(); }
 	if ( 'freq' === $k && post_type_exists( 'mx_freq' ) ) { return (int) ( wp_count_posts( 'mx_freq' )->pending ?? 0 ); }
 	return null;
 }
