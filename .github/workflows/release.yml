@@ -1,9 +1,10 @@
 name: Release
 
-# Release bauen: entweder Tag wie v1.52.0 pushen, oder auf GitHub unter Actions > Release > Run workflow
-# die Versionsnummer eintragen (z. B. v1.52.0). Es entsteht matrixxer-core.zip als GitHub-Release.
+# Automatisch: Sobald auf main eine neue Versionsnummer (matrixxer-core.php) landet, entsteht das Release.
+# Von Hand geht es auch: Actions > Release > Run workflow (Nummer mit v davor, z. B. v1.52.0).
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -17,31 +18,38 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Versionsnummern prüfen
+      - name: Version bestimmen und prüfen
         run: |
-          RAW="${{ github.event.inputs.tag || github.ref_name }}"
-          echo "RELEASE_TAG=$RAW" >> "$GITHUB_ENV"
-          TAG="${RAW#v}"
           HDR=$(grep -m1 -E '^ \* Version:' matrixxer-core.php | sed -E 's/^ \* Version:[[:space:]]*//; s/[[:space:]]+$//')
           CONST=$(grep -m1 "define( 'MXC_VERSION'" matrixxer-core.php | sed -E "s/.*'MXC_VERSION', *'([^']+)'.*/\1/")
-          echo "Tag=$TAG Kopfzeile=$HDR MXC_VERSION=$CONST"
-          if [ "$TAG" != "$HDR" ] || [ "$TAG" != "$CONST" ]; then
-            echo "::error::Tag, 'Version:' und MXC_VERSION in matrixxer-core.php müssen gleich sein."
+          RAW="${{ github.event.inputs.tag }}"
+          if [ -z "$RAW" ] && [ "${{ github.ref_type }}" = "tag" ]; then RAW="${{ github.ref_name }}"; fi
+          if [ -z "$RAW" ]; then RAW="v$HDR"; fi
+          echo "Release=$RAW Kopfzeile=$HDR MXC_VERSION=$CONST"
+          if [ "${RAW#v}" != "$HDR" ] || [ "$HDR" != "$CONST" ]; then
+            echo "::error::Nummer, 'Version:' und MXC_VERSION in matrixxer-core.php müssen gleich sein."
             exit 1
+          fi
+          echo "RELEASE_TAG=$RAW" >> "$GITHUB_ENV"
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_type }}" = "branch" ] && gh release view "$RAW" >/dev/null 2>&1; then
+            echo "Release $RAW gibt es schon, nichts zu tun."
+            echo "SKIP=1" >> "$GITHUB_ENV"
           fi
 
       - name: ZIP bauen
+        if: env.SKIP != '1'
         run: |
           mkdir -p build/matrixxer-core
           rsync -a --exclude='.git' --exclude='.github' --exclude='.gitignore' --exclude='build' --exclude='config.php' --exclude='*.zip' ./ build/matrixxer-core/
           (cd build && zip -qr ../matrixxer-core.zip matrixxer-core)
 
       - name: Release anlegen
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        if: env.SKIP != '1'
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" matrixxer-core.zip --clobber
