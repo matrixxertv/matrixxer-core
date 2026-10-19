@@ -118,6 +118,8 @@ function mxap_html( $uid ) {
 	elseif ( 'woche' === $b ) { $h .= mxap_woche( $n ); }
 	elseif ( 'support' === $b ) { $h .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
 	elseif ( 'frei' === $b ) { $h .= mxap_frei( $n ); }
+	elseif ( 'stat' === $b ) { $h .= mxap_stat(); }
+	elseif ( 'buddy' === $b ) { $h .= mxap_buddy(); }
 	elseif ( 'zug' === $b ) { $h .= $id ? mxap_zug_detail( $id, $n ) : mxap_zug_suche( $n ); }
 	elseif ( 'yt' === $b ) { $h .= $id ? mxap_yt_detail( $id, $n ) : mxap_yt( $n ); }
 	else {
@@ -132,6 +134,8 @@ function mxap_html( $uid ) {
 			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'woche' ) ) ) . '"><b>Wochenfragen' . mxap_badge( mxap_zaehl( 'woche' ) ) . '</b><small>Kostenlose Frage der Woche</small></a>'
 			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Nachrichten lesen und antworten</small></a>'
 			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'frei' ) ) ) . '"><b>Freigaben' . mxap_badge( mxap_zaehl( 'freq' ) ) . '</b><small>Eingesendete Frequenzen</small></a>'
+			. ( function_exists( 'mxcs_daten' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'stat' ) ) ) . '"><b>Community-Statistik</b><small>Wer ist aktiv, was wird genutzt</small></a>' : '' )
+			. ( function_exists( 'mxbd_t' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'buddy' ) ) ) . '"><b>Buddy-Statistik</b><small>Paare, Suchende, Nachrichten</small></a>' : '' )
 			. ( function_exists( 'mxk_grant' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'zug' ) ) ) . '"><b>Kurszugänge</b><small>Wer hat welche Kurse, Zugang geben oder nehmen</small></a>' : '' )
 			. ( function_exists( 'mxyb_open_count' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'yt' ) ) ) . '"><b>YouTube-Beiträge' . mxap_badge( mxap_zaehl( 'ytblog' ) ) . '</b><small>Neue Beiträge aus Videos prüfen</small></a>' : '' )
 			. '</div>';
@@ -206,6 +210,81 @@ function mxap_zug_detail( $uid, $n ) {
 		$h .= '</div>' . mxap_form_kopf( 'zug', $uid, $n ) . '<input type="hidden" name="modus" value="bestellungen"><button type="submit" class="mxap-btn">Bezahlte Bestellungen neu prüfen und Zugang freischalten</button></form>';
 	}
 	return $h . '<p><a class="mxap-z" href="' . esc_url( mxap_url( array( 'bereich' => 'zug', 'q' => $q ) ) ) . '">&larr; Zurück zur Suche</a></p>';
+}
+function mxap_kacheln( $liste ) {
+	$h = '<div class="mxap-g">';
+	foreach ( $liste as $k ) { $h .= '<div class="mxap-k" style="cursor:default"><b style="font-size:1.7rem">' . esc_html( (string) $k[0] ) . '</b><small>' . esc_html( $k[1] ) . '</small></div>'; }
+	return $h . '</div>';
+}
+function mxap_tabelle( $kopf, $zeilen ) {
+	$h = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.95rem"><thead><tr>';
+	foreach ( $kopf as $c ) { $h .= '<th style="text-align:left;padding:6px 8px;border-bottom:2px solid #e4e0f2">' . esc_html( $c ) . '</th>'; }
+	$h .= '</tr></thead><tbody>';
+	foreach ( $zeilen as $z ) { $h .= '<tr>'; foreach ( $z as $c ) { $h .= '<td style="padding:6px 8px;border-bottom:1px solid #eee9f8">' . esc_html( (string) $c ) . '</td>'; } $h .= '</tr>'; }
+	return $h . '</tbody></table></div>';
+}
+function mxap_stat() {
+	$d = get_transient( 'mxcs_cache' );
+	if ( ! empty( $_GET['neu'] ) || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache', $d, 10 * MINUTE_IN_SECONDS ); }
+	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
+	$h = '<div class="mxk-card"><h3>Community-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Inhalte. Werte 10 Minuten zwischengespeichert. <a href="' . esc_url( mxap_url( array( 'bereich' => 'stat', 'neu' => 1 ) ) ) . '">Neu berechnen</a></p></div>';
+	$h .= mxap_kacheln( array(
+		array( number_format_i18n( $d['konten'] ), 'Konten insgesamt' ),
+		array( number_format_i18n( $d['gestartet'] ), 'Community gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ),
+		array( number_format_i18n( $d['aktiv7'] ), 'aktiv in den letzten 7 Tagen' ),
+		array( number_format_i18n( $d['aktiv30'] ), 'aktiv in den letzten 30 Tagen (' . $p( $d['aktiv30'], $d['gestartet'] ) . ')' ),
+		array( number_format_i18n( $d['buddy'] ), 'Buddy-Paare' ),
+	) );
+	$z = array(); foreach ( $d['bereiche'] as $n => $x ) { $z[] = array( $n, (int) $x[0], (int) $x[1], (int) $x[2] ); }
+	$h .= '<div class="mxk-card"><h3>Was wird genutzt</h3><p class="mxk-small" style="margin:0 0 8px">Personen in 7 und 30 Tagen, Einträge in 30 Tagen.</p>' . mxap_tabelle( array( 'Bereich', '7 T', '30 T', 'Einträge' ), $z ) . '</div>';
+	$wk = array(); for ( $i = 7; $i >= 0; $i-- ) { $wk[ strtotime( 'monday this week', time() - $i * WEEK_IN_SECONDS ) ] = 0; }
+	$keys = array_keys( $wk );
+	foreach ( $d['start'] as $ts ) { foreach ( array_reverse( $keys ) as $kv ) { if ( $ts >= $kv ) { $wk[ $kv ]++; break; } } }
+	$z = array(); foreach ( $wk as $ts => $n ) { $z[] = array( date_i18n( 'j.n.Y', $ts ), (int) $n ); }
+	$h .= '<div class="mxk-card"><h3>Neue Teilnehmer pro Woche</h3>' . mxap_tabelle( array( 'Woche ab', 'Neu gestartet' ), $z ) . '</div>';
+	$v = array(); foreach ( $d['wochen'] as $n ) { $v[ $n ] = ( $v[ $n ] ?? 0 ) + 1; } ksort( $v );
+	$z = array(); foreach ( $v as $w => $n ) { $z[] = array( 'Woche ' . (int) $w, (int) $n ); }
+	$h .= '<div class="mxk-card"><h3>Bei welcher Woche stehen die Teilnehmer?</h3>' . mxap_tabelle( array( 'Woche', 'Personen' ), $z ) . '<p class="mxk-small" style="margin:8px 0 0">Die Woche schaltet sich auch ohne Aktivität weiter. Sie zeigt, wie lange jemand dabei ist.</p></div>';
+	return $h;
+}
+function mxap_buddy() {
+	global $wpdb;
+	$modus = function_exists( 'mxbd_modus' ) ? mxbd_modus() : 'aus';
+	$ml = array( 'aus' => 'aus', 'knoepfe' => 'nur Knöpfe', 'nachrichten' => 'Knöpfe und Nachrichten' );
+	$wpdb->suppress_errors( true );
+	// Paare: beide Seiten verweisen aufeinander
+	$rows = $wpdb->get_results( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxbd_partner' AND meta_value<>'' AND meta_value<>'0'" );
+	$pm = array(); foreach ( (array) $rows as $r ) { $pm[ (int) $r->user_id ] = (int) $r->meta_value; }
+	$paare = array(); foreach ( $pm as $a => $b ) { if ( isset( $pm[ $b ] ) && $pm[ $b ] === $a ) { $paare[ mxbd_paar( $a, $b ) ] = array( $a, $b ); } }
+	$seit = array(); foreach ( (array) $wpdb->get_results( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxbd_seit'" ) as $r ) { $seit[ (int) $r->user_id ] = (int) $r->meta_value; }
+	$tage = array(); foreach ( $paare as $ab ) { if ( ! empty( $seit[ $ab[0] ] ) ) { $tage[] = ( time() - $seit[ $ab[0] ] ) / DAY_IN_SECONDS; } }
+	$suchend = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT user_id) FROM {$wpdb->usermeta} WHERE meta_key='mxbd_opt' AND meta_value<>'' AND meta_value<>'0'" );
+	$t7 = gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ); $t30 = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS ); $T = mxbd_t();
+	$n7 = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $T WHERE erstellt >= '$t7'" ); $n30 = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $T WHERE erstellt >= '$t30'" );
+	$akt7 = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT paar) FROM $T WHERE erstellt >= '$t7'" ); $akt30 = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT paar) FROM $T WHERE erstellt >= '$t30'" );
+	$art = (array) $wpdb->get_results( "SELECT art, COUNT(*) n FROM $T WHERE erstellt >= '$t30' GROUP BY art" );
+	$alt = 0; foreach ( (array) $wpdb->get_col( "SELECT meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxbd_alt'" ) as $m ) { $x = maybe_unserialize( $m ); if ( is_array( $x ) ) { $alt += count( $x ); } }
+	$wpdb->suppress_errors( false );
+	$mel = get_option( 'mxbd_meldungen', array() ); $mel = is_array( $mel ) ? count( $mel ) : 0;
+	$np = count( $paare );
+	$h = '<div class="mxk-card"><h3>Buddy-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Nachrichten. Buddy-System: <b>' . esc_html( $ml[ $modus ] ?? $modus ) . '</b></p></div>';
+	$h .= mxap_kacheln( array(
+		array( $np, 'aktive Buddy-Paare' ),
+		array( $suchend, 'suchen gerade einen Buddy' ),
+		array( $tage ? round( array_sum( $tage ) / count( $tage ) ) . ' Tage' : '–', 'Paare bestehen im Schnitt seit' ),
+		array( $akt7 . ' von ' . $np, 'Paare mit Nachricht in 7 Tagen' ),
+		array( $akt30 . ' von ' . $np, 'Paare mit Nachricht in 30 Tagen' ),
+		array( $n7, 'Nachrichten / Knöpfe in 7 Tagen' ),
+		array( $n30, 'Nachrichten / Knöpfe in 30 Tagen' ),
+		array( (int) round( $alt / 2 ), 'bisher beendete Buddy-Verbindungen (ca.)' ),
+		array( $mel, 'Meldungen (Buddy gemeldet)' ),
+	) );
+	if ( $art ) {
+		$nm = array( 'text' => 'Nachricht', 'anstups' => 'Knopf (Anstupser)' ); $z = array();
+		foreach ( $art as $r ) { $z[] = array( $nm[ $r->art ] ?? $r->art, (int) $r->n ); }
+		$h .= '<div class="mxk-card"><h3>Letzte 30 Tage nach Art</h3>' . mxap_tabelle( array( 'Art', 'Anzahl' ), $z ) . '</div>';
+	}
+	return $h;
 }
 function mxap_flux_liste() {
 	$q = get_posts( array( 'post_type' => 'mx_flux_frage', 'post_status' => 'any', 'numberposts' => 80, 'orderby' => 'date', 'order' => 'DESC' ) );
