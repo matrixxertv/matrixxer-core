@@ -102,8 +102,20 @@ add_action( 'mxw_batch', function ( $off ) {
 	$st['state'] = 'läuft'; update_option( 'mxw_idx', $st, false );
 	wp_schedule_single_event( time() + 3, 'mxw_batch', array( $off + $per ) );
 }, 10, 1 );
+// Haengt das Einlesen (Cron wurde nicht ausgeloest), beim Admin-Besuch anstossen
+add_action( 'init', function () {
+	if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) || wp_doing_ajax() ) { return; }
+	$st = get_option( 'mxw_idx' );
+	if ( is_array( $st ) && 'fertig' === ( $st['state'] ?? '' ) && ! (int) $GLOBALS['wpdb']->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE typ='post'" ) && (int) wp_count_posts( 'post' )->publish > 0 ) { // fertig gemeldet, aber nichts gespeichert: neu starten
+		update_option( 'mxw_idx', array( 'state' => 'läuft', 'done' => 0, 'total' => (int) wp_count_posts( 'post' )->publish, 'zeit' => time() ), false );
+		wp_schedule_single_event( time() + 1, 'mxw_batch', array( 0 ) ); if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); } return;
+	}
+	if ( ! is_array( $st ) || 'läuft' !== ( $st['state'] ?? '' ) || time() - (int) ( $st['zeit'] ?? 0 ) < 120 ) { return; }
+	if ( ! wp_next_scheduled( 'mxw_batch', array( (int) ( $st['done'] ?? 0 ) ) ) ) { wp_schedule_single_event( time() + 1, 'mxw_batch', array( (int) ( $st['done'] ?? 0 ) ) ); }
+	if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
+}, 21 );
 // Beim ersten Aufruf im Admin das Einlesen aller Beitraege von selbst starten
-add_action( 'admin_init', function () {
+add_action( 'init', function () {
 	if ( false !== get_option( 'mxw_idx' ) || ! current_user_can( 'manage_options' ) || wp_doing_ajax() ) { return; }
 	update_option( 'mxw_idx', array( 'state' => 'läuft', 'done' => 0, 'total' => (int) wp_count_posts( 'post' )->publish, 'zeit' => time() ), false );
 	wp_schedule_single_event( time() + 5, 'mxw_batch', array( 0 ) );
@@ -195,14 +207,16 @@ add_action( 'mxw_ext_batch', function () {
 	else { $st['state'] = 'fertig'; update_option( 'mxw_ext', $st, false ); }
 } );
 // Beim ersten Admin-Besuch einmal automatisch starten
-add_action( 'admin_init', function () {
+add_action( 'init', function () {
 	if ( false !== get_option( 'mxw_ext' ) || ! current_user_can( 'manage_options' ) || wp_doing_ajax() ) { return; }
 	mxw_ext_start( 'https://matrixblogger.de' );
 } );
 // Haengt ein Lauf (z. B. weil Cron nicht ausgeloest wurde), beim Admin-Besuch anstossen
-add_action( 'admin_init', function () {
-	$st = get_option( 'mxw_ext' ); if ( ! is_array( $st ) || 'läuft' !== ( $st['state'] ?? '' ) || time() - (int) ( $st['zeit'] ?? 0 ) < 180 || wp_doing_ajax() ) { return; }
+add_action( 'init', function () {
+	if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) { return; }
+	$st = get_option( 'mxw_ext' ); if ( ! is_array( $st ) || 'läuft' !== ( $st['state'] ?? '' ) || time() - (int) ( $st['zeit'] ?? 0 ) < 120 || wp_doing_ajax() ) { return; }
 	if ( ! wp_next_scheduled( 'mxw_ext_batch' ) ) { wp_schedule_single_event( time() + 1, 'mxw_ext_batch' ); }
+	if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
 } );
 add_action( 'admin_post_mxw_ext', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_ext' );
@@ -211,6 +225,11 @@ add_action( 'admin_post_mxw_ext', function () {
 	if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
 	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=ext' ) ); exit;
 } );
+function mxw_blog_status() {
+	global $wpdb; $st = get_option( 'mxw_idx', array() ); $st = is_array( $st ) ? $st : array();
+	$n = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='post'" );
+	return $n . ' Beiträge eingelesen von ' . (int) wp_count_posts( 'post' )->publish . ' (Stand: ' . esc_html( $st['state'] ?? 'noch nicht gestartet' ) . ').';
+}
 function mxw_ext_status() {
 	global $wpdb; $st = get_option( 'mxw_ext', array() ); $st = is_array( $st ) ? $st : array();
 	$n = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='ext'" );
@@ -224,7 +243,7 @@ function mxw_ext_status() {
 function mxw_stamm( $w ) {
 	$l = mb_strlen( $w );
 	if ( $l <= 5 ) { return $w; }
-	return mb_substr( $w, 0, $l <= 7 ? $l - 1 : min( $l - 2, 8 ) );
+	return mb_substr( $w, 0, $l <= 7 ? $l - 2 : 6 ); // kurze Stamm-Anfaenge: finden Klartraum, Klartraeume und Klartraeumen gleichermassen
 }
 function mxw_woerter( $q ) {
 	static $stop = array( 'aber', 'alle', 'also', 'auch', 'dann', 'dass', 'dein', 'deine', 'dich', 'dies', 'diese', 'dieser', 'doch', 'durch', 'eine', 'einem', 'einen', 'einer', 'eines', 'euch', 'euer', 'habe', 'haben', 'hast', 'hatte', 'ihre', 'kann', 'kannst', 'machen', 'macht', 'mein', 'meine', 'mich', 'mehr', 'muss', 'noch', 'oder', 'sein', 'sind', 'über', 'ueber', 'und', 'viel', 'wann', 'warum', 'was', 'welche', 'wenn', 'wer', 'wie', 'wird', 'wir', 'wieso', 'wurde', 'zum', 'zur', 'gibt', 'ganz', 'immer', 'schon', 'sehr', 'weil', 'wenig', 'mal', 'bitte', 'erkläre', 'erklär', 'sage', 'sag', 'kurz', 'what', 'how', 'the', 'and', 'for', 'with', 'that', 'this', 'about', 'does', 'can', 'you', 'your', 'are', 'was', 'why', 'when' );
