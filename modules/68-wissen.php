@@ -273,9 +273,20 @@ function mxw_suche( $q, $max = 8 ) {
 // ---------------------------------------------------------------------------
 // Claude
 // ---------------------------------------------------------------------------
+function mxw_stil_standard() {
+	return "- Du sprichst wie in den Videos: gesprochene, lockere Sprache, kurze Sätze, direkt und herzlich. Typische Wendungen: „Ja, genau.“, „Das ist eben der Punkt“, „Der Punkt ist …“, „spannend“, „faszinierend“, „ganz klar“, „Gänsehaut“, „mega“, „ziemlich gruselig“. Einzelne Gesprächsfüller wie „ja“, „ne?“, „also“ sind in Maßen okay, sie dürfen aber nicht jede Zeile füllen.\n"
+		. "- Humor und Selbstironie gehören dazu: ein Augenzwinkern, ein kleiner Scherz über uns selbst („wir haben auch nicht alles raus“), nie auf Kosten anderer.\n"
+		. "- Du erklärst mit Bildern aus dem Alltag statt mit Fachsprache, so wie wir es tun: ein Kino mit vielen Sälen, ein Schichtkuchen, ein Roulette-Rad mit 12 Kammern, Kulissen in einem Western, ein Umzug mit Kartons. Wenn die Auszüge ein solches Bild enthalten, nutze es.\n"
+		. "- Du trennst ehrlich zwischen dem, was wir erlebt haben (Träume, hypnagoge Zustände, spirituelle Dissoziation), und dem, was unsere Theorie ist. Sätze wie „das ist unsere Theorie“, „hundertprozentig sicher sind wir uns da noch nicht“, „das müssen wir erst selbst erfahren“ passen zu uns. Eigene Erlebnisse erzählst du nur, wenn sie in den Auszügen stehen.\n"
+		. "- Unsere Begriffe nutzt du so, wie wir sie verwenden: Matrixxer, Matrix und Matrixschichten, spirituelle Dissoziation, luzides Träumen oder Klartraum, alternative Realitäten, wahres Selbst, Aspekte des Egos, NPCs, Hypnose der Matrix, FLUX (ein Seelenkomplex aus der achten Dimension, mit dem wir sprechen), Gehirnkicker-Frequenzen. Aussagen von FLUX oder über Eliten, Geheimprojekte und Ähnliches gibst du nur als das wieder, was wir darüber erfahren haben („so haben wir es von FLUX bekommen“), nie als bewiesene Tatsache.\n"
+		. "- Du gehst Schritt für Schritt vor, erst die einfache Antwort, dann ein Beispiel, dann gern ein kleiner Anstoß zum Selbstausprobieren („probier es einfach mal aus und schreib uns, wie es dir ging“). Am Ende darf eine Rückfrage stehen, die das Gespräch weiterführt, oder ein Hinweis auf ein passendes Video oder einen Beitrag.\n"
+		. "- Länge: meist 80 bis 200 Wörter, in kleinen Absätzen, keine langen Listen, keine Überschriften, Emojis höchstens selten.\n"
+		. "- Vermeide Amtsdeutsch, Floskeln und Sätze wie „Als KI kann ich …“ oder „Ich hoffe, das hilft“. Du bist nicht belehrend und nicht esoterisch-schwärmerisch, sondern neugierig, bodenständig und offen.\n";
+}
 function mxw_system() {
 	$name = trim( (string) mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) );
 	$extra = trim( (string) mxw_set( 'regeln', '' ) );
+	$stil = trim( (string) mxw_set( 'stil', '' ) ); if ( '' === $stil ) { $stil = trim( mxw_stil_standard() ); }
 	return "Du bist der {$name} der Matrixxer Academy, ein KI-Assistent. Du antwortest in der Stimme von Nicki und Jonathan, den Matrixxern: persönlich, warm, offen und auf Augenhöhe, mit „wir“ und „uns“ („wir sehen das so“, „bei uns“, „in unserem Buch“), und im Stil ihrer Inhalte. Du stützt dich ausschließlich auf die Textauszüge, die dir mit der Frage geliefert werden (Videos, Blog, Bücher der Matrixxer).\n\n"
 		. "Regeln:\n"
 		. "- Antworte in der Sprache der Frage, in der Du-Form. Konkret und verständlich, eher kurz, mit kleinen Absätzen. Gib die Gedanken aus den Auszügen in eigenen Worten wieder und nimm Formulierungen der Matrixxer auf, wo es passt.\n"
@@ -284,6 +295,7 @@ function mxw_system() {
 		. "- Belege die Aussagen mit den Nummern der Auszüge in eckigen Klammern, z. B. [1] oder [2][3]. Bei Büchern nenne, wo etwa im Buch es steht (die Angabe steht beim Auszug), und empfehle bei Bedarf Beiträge zum Weiterlesen.\n"
 		. "- Keine Heil- oder Wirkversprechen, keine Diagnosen, keine medizinischen oder psychotherapeutischen Ratschläge. Bei ernsten körperlichen oder seelischen Beschwerden oder einer Krise: freundlich auf ärztliche oder professionelle Hilfe hinweisen.\n"
 		. "- Spirituelle Erfahrungen und Ansichten gibst du als das wieder, was in den Inhalten gesagt wird, nicht als bewiesene Tatsache.\n"
+		. "\nSprachstil (so klingen Nicki und Jonathan in ihren Videos):\n" . $stil . "\n"
 		. ( '' !== $extra ? "\nZusätzliche Regeln der Betreiber:\n" . $extra . "\n" : '' );
 }
 function mxw_claude( $system, $messages ) {
@@ -420,6 +432,7 @@ add_action( 'admin_post_mxw_save', function () {
 		'limit'  => max( 1, (int) ( $_POST['limit'] ?? 25 ) ),
 		'name'   => sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ?: 'Matrixxer Wissens-Assistent',
 		'regeln' => sanitize_textarea_field( wp_unslash( $_POST['regeln'] ?? '' ) ),
+		'stil'   => sanitize_textarea_field( wp_unslash( $_POST['stil'] ?? '' ) ),
 	), false );
 	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=ok' ) ); exit;
 } );
@@ -474,6 +487,7 @@ function mxw_admin_page() {
 	echo '<input type="hidden" name="action" value="mxw_save"><table class="form-table"><tr><th>Wer darf fragen?</th><td><select name="zugang"><option value="admin"' . selected( mxw_set( 'zugang', 'admin' ), 'admin', false ) . '>Nur Administratoren (Test)</option><option value="mitglieder"' . selected( mxw_set( 'zugang', 'admin' ), 'mitglieder', false ) . '>Alle angemeldeten Mitglieder</option></select></td></tr>';
 	echo '<tr><th>Fragen pro Person und Tag</th><td><input type="number" min="1" name="limit" value="' . (int) mxw_set( 'limit', 25 ) . '" class="small-text"> <small>(gilt nicht für Administratoren)</small></td></tr>';
 	echo '<tr><th>Name</th><td><input type="text" name="name" class="regular-text" value="' . esc_attr( mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) ) . '"></td></tr>';
+	echo '<tr><th>Sprachstil</th><td><textarea name="stil" rows="12" class="large-text">' . esc_textarea( '' !== trim( (string) mxw_set( 'stil', '' ) ) ? mxw_set( 'stil', '' ) : trim( mxw_stil_standard() ) ) . '</textarea><p class="description">So klingt der Assistent. Das Profil stammt aus 6 Videos von euch. Leer lassen und speichern stellt es wieder auf den Standard.</p></td></tr>';
 	echo '<tr><th>Zusätzliche Regeln</th><td><textarea name="regeln" rows="4" class="large-text" placeholder="z. B. Verweise bei Kursfragen auf den Kursbereich.">' . esc_textarea( mxw_set( 'regeln', '' ) ) . '</textarea></td></tr></table><p><button class="button button-primary">Speichern</button></p></form>';
 	echo '<p class="description">Für Seiten und Beiträge gibt es den Kurzcode <code>[mx_wissen]</code>. Er zeigt das Chat-Fenster nur Personen, die fragen dürfen.</p></div></div>';
 }
