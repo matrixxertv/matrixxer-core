@@ -317,13 +317,13 @@ function mxw_system() {
 		. "\nSprachstil (so klingen Nicki und Jonathan in ihren Videos):\n" . $stil . "\n"
 		. ( '' !== $extra ? "\nZusätzliche Regeln der Betreiber:\n" . $extra . "\n" : '' );
 }
-function mxw_claude( $system, $messages ) {
+function mxw_claude( $system, $messages, $max = 1400 ) {
 	$s = get_option( 'ytab_settings', array() ); $key = is_array( $s ) && ! empty( $s['claude_api_key'] ) ? $s['claude_api_key'] : '';
 	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Einstellungen > YouTube Auto Blogger).' ); }
 	$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', array(
 		'timeout' => 90,
 		'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ),
-		'body'    => wp_json_encode( array( 'model' => 'claude-sonnet-5', 'max_tokens' => 1400, 'system' => $system, 'messages' => $messages ) ),
+		'body'    => wp_json_encode( array( 'model' => 'claude-sonnet-5', 'max_tokens' => (int) $max, 'system' => $system, 'messages' => $messages ) ),
 	) );
 	if ( is_wp_error( $res ) ) { return array( false, 'Keine Verbindung zu Claude: ' . $res->get_error_message() ); }
 	$code = (int) wp_remote_retrieve_response_code( $res ); $b = json_decode( wp_remote_retrieve_body( $res ), true );
@@ -332,6 +332,10 @@ function mxw_claude( $system, $messages ) {
 	return array( false, 'Claude hat keinen Text geliefert.' );
 }
 
+function mxw_stichworte( $q ) {
+	list( $ok, $txt ) = mxw_claude( 'Du hilfst bei der Suche in einem deutschsprachigen Blog über Bewusstsein, Klarträume (luzides Träumen), Astralreisen, Matrix, Meditation, Zirbeldrüse, Träume, Spiritualität. Nenne zu der Frage 8 deutsche Suchbegriffe und Synonyme, die in passenden Artikeln stehen könnten (einzelne Wörter, auch Grundbegriffe und Anfänger-Themen). Antworte nur mit den Wörtern, durch Leerzeichen getrennt.', array( array( 'role' => 'user', 'content' => mb_substr( $q, 0, 600 ) ) ), 80 );
+	return $ok ? mb_substr( trim( $txt ), 0, 300 ) : '';
+}
 add_action( 'wp_ajax_mxw_frage', function () {
 	check_ajax_referer( 'mxw' );
 	if ( ! mxw_darf() ) { wp_send_json_error( 'Kein Zugriff.' ); }
@@ -355,6 +359,18 @@ add_action( 'wp_ajax_mxw_frage', function () {
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
 	$chunks = mxw_suche( $q . ' ' . $letzte );
+	if ( count( $chunks ) < 3 ) { // Frage nutzt andere Worte als die Texte: Claude nennt Suchbegriffe und Verwandtes
+		$sw = mxw_stichworte( $q . ' ' . $letzte );
+		if ( $sw ) { $mehr = mxw_suche( $sw ); $ids = array(); foreach ( $chunks as $c ) { $ids[ $c->id ] = 1; } foreach ( $mehr as $c ) { if ( ! isset( $ids[ $c->id ] ) ) { $chunks[] = $c; } } }
+	}
+	$uebersicht = array();
+	if ( preg_match( '/artikel|beitr(ä|ae)ge|einstieg|anf(ä|ae)nger|anfang|empfiehl|empfehl|empfehlung|überblick|ueberblick|lesenswert|womit|beste[nrs]?\b|themen/iu', $q ) ) { // Frage nach Empfehlungen: Liste der meistgelesenen/-kommentierten Beitraege
+		foreach ( get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 40, 'orderby' => 'comment_count', 'order' => 'DESC', 'suppress_filters' => true ) ) as $p ) {
+			if ( get_post_meta( $p->ID, '_mxtr_source', true ) ) { continue; }
+			$uebersicht[] = (object) array( 'id' => 0, 'typ' => 'post', 'qid' => $p->ID, 'titel' => get_the_title( $p ), 'url' => get_permalink( $p ), 'teil' => 1, 'von' => 1, 'text' => '(Beitrag aus unserem Blog: ' . wp_trim_words( wp_strip_all_tags( $p->post_content ), 25, ' …' ) . ')' );
+		}
+	}
+	$chunks = array_merge( $chunks, array_slice( $uebersicht, 0, 25 ) );
 	if ( ! $chunks ) {
 		wp_send_json_success( array( 'antwort' => 'Dazu haben wir in unseren Inhalten nichts gefunden. Probiere es mit anderen Worten oder einem konkreteren Stichwort.', 'quellen' => array() ) );
 	}
