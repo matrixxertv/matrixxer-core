@@ -219,7 +219,7 @@ function mxc_tab_updates() {
 	}
 	echo '<h2 style="margin-top:26px">So kommt eine neue Version auf die Website</h2><ol style="max-width:760px">';
 	echo '<li>Code ändern, in <code>matrixxer-core.php</code> die Versionsnummer erhöhen (Kopfzeile <code>Version:</code> und <code>MXC_VERSION</code>, beide gleich).</li>';
-	echo '<li>Den Stand auf GitHub hochladen und einen Tag mit gleicher Nummer setzen, z. B. <code>v1.52.0</code>. Ein Workflow baut daraus automatisch das Release.</li>';
+	echo '<li>Den Stand auf GitHub hochladen. Dort unter <em>Actions → Release → Run workflow</em> die Nummer mit v davor eintragen, z. B. <code>v1.52.0</code>. Das baut das Release.</li>';
 	echo '<li>Hier "Jetzt nach Updates suchen" klicken (sonst nach spätestens 12 Std. automatisch), dann unter Plugins auf "Jetzt aktualisieren".</li></ol>';
 	echo '<p style="color:#646970;max-width:760px">Deine Schlüssel (config.php), die Schalter der Module und deine eigenen Module bleiben bei jedem Update erhalten. Bei einem Fehler im neuen Code hilft <code>define( \'MXC_SAFE_MODE\', true );</code> in der wp-config.php.</p>';
 }
