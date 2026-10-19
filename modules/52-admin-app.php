@@ -56,6 +56,10 @@ add_action( 'init', function () {
 		mxap_melde( $uid, $m ? (string) $m : 'Gespeichert.' );
 		wp_safe_redirect( $ziel ); exit;
 	}
+	if ( 'ytpub' === $akt && $id && 'post' === get_post_type( $id ) && '1' === (string) get_post_meta( $id, 'mxyb_neu', true ) ) {
+		wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) ); delete_post_meta( $id, 'mxyb_neu' ); mxap_melde( $uid, 'Veröffentlicht.' );
+		wp_safe_redirect( mxap_url( array( 'bereich' => 'yt' ) ) ); exit;
+	}
 	if ( 'yt' === $akt && $id && 'post' === get_post_type( $id ) && '1' === (string) get_post_meta( $id, 'mxyb_neu', true ) ) {
 		delete_post_meta( $id, 'mxyb_neu' ); mxap_melde( $uid, 'Als erledigt markiert.' );
 		wp_safe_redirect( mxap_url( array( 'bereich' => 'yt' ) ) ); exit;
@@ -95,7 +99,7 @@ function mxap_html( $uid ) {
 	elseif ( 'woche' === $b ) { $h .= mxap_woche( $n ); }
 	elseif ( 'support' === $b ) { $h .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
 	elseif ( 'frei' === $b ) { $h .= mxap_frei( $n ); }
-	elseif ( 'yt' === $b ) { $h .= mxap_yt( $n ); }
+	elseif ( 'yt' === $b ) { $h .= $id ? mxap_yt_detail( $id, $n ) : mxap_yt( $n ); }
 	else {
 		$upd = '';
 		if ( function_exists( 'mxc_upd_latest' ) ) {
@@ -115,14 +119,26 @@ function mxap_html( $uid ) {
 }
 function mxap_yt( $n ) {
 	$q = get_posts( array( 'post_type' => 'post', 'post_status' => array( 'draft', 'pending' ), 'numberposts' => 30, 'orderby' => 'date', 'order' => 'DESC', 'meta_key' => 'mxyb_neu', 'meta_value' => '1' ) );
-	$h = '<div class="mxk-card"><h3>YouTube-Beiträge</h3><p class="mxk-small" style="margin:0">Neue Entwürfe aus Videos (deutsch und englisch). Zum Lesen und Veröffentlichen den Beitrag öffnen.</p></div>';
+	$h = '<div class="mxk-card"><h3>YouTube-Beiträge</h3><p class="mxk-small" style="margin:0">Neue Entwürfe aus Videos (deutsch und englisch). Beitrag antippen, lesen und veröffentlichen.</p></div>';
 	if ( ! $q ) { return $h . '<p><b style="color:#1a7f37">Alles erledigt.</b> Es wartet kein neuer Beitrag auf Prüfung.</p>'; }
 	foreach ( $q as $p ) {
 		$en = (bool) get_post_meta( $p->ID, '_mxtr_source', true );
 		$h .= '<div class="mxap-f"><b>' . ( $en ? 'EN' : 'DE' ) . ' · ' . esc_html( $p->post_title ?: '(ohne Titel)' ) . '</b><br>'
-			. '<a class="mxap-btn" href="' . esc_url( get_edit_post_link( $p->ID, 'raw' ) ) . '">Beitrag öffnen</a> '
+			. '<a class="mxap-btn" href="' . esc_url( mxap_url( array( 'bereich' => 'yt', 'id' => $p->ID ) ) ) . '">Lesen und veröffentlichen</a> '
 			. mxap_form_kopf( 'yt', $p->ID, $n ) . '<button type="submit" class="mxap-btn">Als erledigt markieren</button></form></div>';
 	}
+	return $h;
+}
+function mxap_yt_detail( $id, $n ) {
+	$p = get_post( $id );
+	if ( ! $p || 'post' !== $p->post_type || '1' !== (string) get_post_meta( $id, 'mxyb_neu', true ) ) { return '<p>Nicht gefunden oder schon erledigt.</p>'; }
+	$en = (bool) get_post_meta( $id, '_mxtr_source', true );
+	$kw = (string) get_post_meta( $id, 'rank_math_focus_keyword', true ); $rt = (string) get_post_meta( $id, 'rank_math_title', true ); $rd = (string) get_post_meta( $id, 'rank_math_description', true );
+	$cats = wp_get_post_categories( $id, array( 'fields' => 'names' ) );
+	$h = '<div class="mxk-card"><h3>' . ( $en ? 'EN' : 'DE' ) . ' · ' . esc_html( $p->post_title ) . '</h3><p class="mxk-small" style="margin:0">Status: ' . esc_html( 'pending' === $p->post_status ? 'Zur Prüfung' : 'Entwurf' ) . ' · Kategorie: ' . esc_html( $cats ? implode( ', ', $cats ) : '–' ) . '<br>Fokus-Keyword: <b>' . esc_html( $kw ?: '–' ) . '</b><br>SEO-Titel: ' . esc_html( $rt ?: '–' ) . '<br>Beschreibung: ' . esc_html( $rd ?: '–' ) . '</p></div>';
+	$h .= '<div class="mxap-f" style="overflow:auto;-webkit-overflow-scrolling:touch">' . wp_kses_post( wpautop( strip_shortcodes( $p->post_content ) ) ) . '</div>';
+	$h .= mxap_form_kopf( 'ytpub', $id, $n ) . '<button type="submit" class="mxap-btn" onclick="return confirm(\'Diesen Beitrag jetzt veröffentlichen?\');">Veröffentlichen</button></form> '
+		. mxap_form_kopf( 'yt', $id, $n ) . '<button type="submit" class="mxap-btn">Nur als erledigt markieren</button></form>';
 	return $h;
 }
 function mxap_flux_liste() {
