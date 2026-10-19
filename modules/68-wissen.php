@@ -372,7 +372,7 @@ add_action( 'wp_ajax_mxw_frage', function () {
 	}
 	$chunks = array_merge( $chunks, array_slice( $uebersicht, 0, 25 ) );
 	if ( ! $chunks ) {
-		wp_send_json_success( array( 'antwort' => 'Dazu haben wir in unseren Inhalten nichts gefunden. Probiere es mit anderen Worten oder einem konkreteren Stichwort.', 'quellen' => array() ) );
+		wp_send_json_success( array( 'antwort' => 'Hm, dazu haben wir bisher noch nichts veröffentlicht, oder ich habe dich nicht ganz richtig verstanden. Magst du es mit anderen Worten versuchen oder uns sagen, worum es dir genau geht?', 'quellen' => array() ) );
 	}
 	$ctx = ''; $i = 1; $qu = array();
 	foreach ( $chunks as $c ) {
@@ -419,6 +419,7 @@ function mxw_chat_html() {
 .mxw-f textarea{flex:1;min-height:46px;max-height:140px;padding:12px 14px;border-radius:23px;border:1px solid #c9c2e6;font-size:16px;line-height:1.3;font-family:inherit;color:#14112b;background:#fff;resize:none;box-sizing:border-box;margin:0}
 .mxw-f button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#5b34d1;color:#fff;font-size:20px;cursor:pointer;padding:0}.mxw-f button[disabled]{opacity:.5}
 body.mxw-lock{overflow:hidden}
+.mxw-t{display:inline-flex;gap:5px;align-items:center;height:22px}.mxw-t i{width:8px;height:8px;border-radius:50%;background:#9b8bd6;animation:mxwb 1.2s infinite ease-in-out}.mxw-t i:nth-child(2){animation-delay:.2s}.mxw-t i:nth-child(3){animation-delay:.4s}@keyframes mxwb{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
 </style>
 <div class="mxw-b" id="__ID__">
 <button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button>
@@ -439,12 +440,12 @@ if(!init){init=true;add("mxw-a","Hallo, schön, dass du da bist! Was beschäftig
 var s=document.createElement("div");s.className="mxw-s";["Wie lerne ich Klarträumen?","Was hilft beim Einschlafen?","Welche Artikel lohnen sich zum Einstieg?"].forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){s.remove();ta.value=t;send()};s.appendChild(b)});log.appendChild(s)}
 if(!touch){setTimeout(function(){ta.focus()},100)}}
 function close(){ov.classList.remove("on");document.body.classList.remove("mxw-lock");r.appendChild(ov)}
-function send(){var q=ta.value.trim();if(!q||bt.disabled)return;ta.value="";grow();var sg=log.querySelector(".mxw-s");if(sg)sg.remove();add("mxw-u",esc(q));var w=add("mxw-a","Einen Moment, ich suche in den Inhalten …");bt.disabled=true;
+function send(){var q=ta.value.trim();if(!q||bt.disabled)return;ta.value="";grow();var sg=log.querySelector(".mxw-s");if(sg)sg.remove();add("mxw-u",esc(q));var w=add("mxw-a","<span class=mxw-t><i></i><i></i><i></i></span>");bt.disabled=true;
 var fd=new FormData();fd.append("action","mxw_frage");fd.append("_ajax_nonce","__NONCE__");fd.append("frage",q);fd.append("verlauf",JSON.stringify(v.slice(-6)));
 fetch("__AJ__",{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){bt.disabled=false;
 if(!j.success){w.innerHTML=esc(j.data||"Das hat leider nicht geklappt.");return}var a=j.data.antwort,h=fmt(a);
 if(j.data.quellen&&j.data.quellen.length){h+="<div class=mxw-q><b>Quellen</b>";j.data.quellen.forEach(function(s){h+=s.url?"<a href=\""+esc(s.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(s.titel)+"</a>":"<span style=\"display:block\">"+esc(s.titel)+"</span>"});h+="</div>"}
-w.innerHTML=h;v.push({r:"u",t:q});v.push({r:"a",t:a});log.scrollTop=log.scrollHeight}).catch(function(){bt.disabled=false;w.innerHTML="Keine Verbindung. Bitte noch einmal versuchen."})}
+w.innerHTML=h;v.push({r:"u",t:q});v.push({r:"a",t:a});log.scrollTop=log.scrollHeight}).catch(function(){bt.disabled=false;w.innerHTML="Oh, die Verbindung ist kurz weggebrochen. Schick es bitte noch einmal ab."})}
 r.querySelector(".mxw-start").addEventListener("click",open);r.querySelector(".mxw-x").addEventListener("click",close);
 ov.addEventListener("click",function(e){if(e.target===ov)close()});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov.classList.contains("on"))close()});
 bt.addEventListener("click",send);ta.addEventListener("input",grow);
