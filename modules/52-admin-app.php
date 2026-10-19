@@ -56,6 +56,10 @@ add_action( 'init', function () {
 		mxap_melde( $uid, $m ? (string) $m : 'Gespeichert.' );
 		wp_safe_redirect( $ziel ); exit;
 	}
+	if ( 'yt' === $akt && $id && 'post' === get_post_type( $id ) && '1' === (string) get_post_meta( $id, 'mxyb_neu', true ) ) {
+		delete_post_meta( $id, 'mxyb_neu' ); mxap_melde( $uid, 'Als erledigt markiert.' );
+		wp_safe_redirect( mxap_url( array( 'bereich' => 'yt' ) ) ); exit;
+	}
 	if ( 'frei' === $akt && $id && 'mx_freq' === get_post_type( $id ) ) {
 		$ziel = mxap_url( array( 'bereich' => 'frei' ) );
 		if ( 'ja' === ( $P['modus'] ?? '' ) ) { wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) ); mxap_melde( $uid, 'Freigegeben.' ); }
@@ -87,14 +91,29 @@ function mxap_html( $uid ) {
 	elseif ( 'woche' === $b ) { $h .= mxap_woche( $n ); }
 	elseif ( 'support' === $b ) { $h .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
 	elseif ( 'frei' === $b ) { $h .= mxap_frei( $n ); }
+	elseif ( 'yt' === $b ) { $h .= mxap_yt( $n ); }
 	else {
 		$h .= '<div class="mxk-card"><h3>Admin</h3><p class="mxk-small" style="margin:0">Hier beantwortest du alles direkt am Handy. Nur Administratoren sehen diesen Bereich.</p></div><div class="mxap-g">'
 			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'flux' ) ) ) . '"><b>20 Fragen an FLUX' . mxap_badge( mxap_zaehl( 'flux' ) ) . '</b><small>Bestellungen beantworten und senden</small></a>'
 			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'woche' ) ) ) . '"><b>Wochenfragen' . mxap_badge( mxap_zaehl( 'woche' ) ) . '</b><small>Kostenlose Frage der Woche</small></a>'
 			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Nachrichten lesen und antworten</small></a>'
-			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'frei' ) ) ) . '"><b>Freigaben' . mxap_badge( mxap_zaehl( 'freq' ) ) . '</b><small>Eingesendete Frequenzen</small></a></div>';
+			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'frei' ) ) ) . '"><b>Freigaben' . mxap_badge( mxap_zaehl( 'freq' ) ) . '</b><small>Eingesendete Frequenzen</small></a>'
+			. ( function_exists( 'mxyb_open_count' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'yt' ) ) ) . '"><b>YouTube-Beiträge' . mxap_badge( mxap_zaehl( 'ytblog' ) ) . '</b><small>Neue Beiträge aus Videos prüfen</small></a>' : '' )
+			. '</div>';
 	}
 	return $h . '</div>';
+}
+function mxap_yt( $n ) {
+	$q = get_posts( array( 'post_type' => 'post', 'post_status' => array( 'draft', 'pending' ), 'numberposts' => 30, 'orderby' => 'date', 'order' => 'DESC', 'meta_key' => 'mxyb_neu', 'meta_value' => '1' ) );
+	$h = '<div class="mxk-card"><h3>YouTube-Beiträge</h3><p class="mxk-small" style="margin:0">Neue Entwürfe aus Videos (deutsch und englisch). Zum Lesen und Veröffentlichen den Beitrag öffnen.</p></div>';
+	if ( ! $q ) { return $h . '<p><b style="color:#1a7f37">Alles erledigt.</b> Es wartet kein neuer Beitrag auf Prüfung.</p>'; }
+	foreach ( $q as $p ) {
+		$en = (bool) get_post_meta( $p->ID, '_mxtr_source', true );
+		$h .= '<div class="mxap-f"><b>' . ( $en ? 'EN' : 'DE' ) . ' · ' . esc_html( $p->post_title ?: '(ohne Titel)' ) . '</b><br>'
+			. '<a class="mxap-btn" href="' . esc_url( get_edit_post_link( $p->ID, 'raw' ) ) . '">Beitrag öffnen</a> '
+			. mxap_form_kopf( 'yt', $p->ID, $n ) . '<button type="submit" class="mxap-btn">Als erledigt markieren</button></form></div>';
+	}
+	return $h;
 }
 function mxap_flux_liste() {
 	$q = get_posts( array( 'post_type' => 'mx_flux_frage', 'post_status' => 'any', 'numberposts' => 80, 'orderby' => 'date', 'order' => 'DESC' ) );
