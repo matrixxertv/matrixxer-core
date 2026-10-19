@@ -20,7 +20,7 @@ function mxw_darf() {
 // Tabelle
 // ---------------------------------------------------------------------------
 add_action( 'init', function () {
-	if ( get_option( 'mxw_db_version' ) === '1' ) { return; }
+	if ( get_option( 'mxw_db_version' ) === '2' ) { return; }
 	global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	dbDelta( 'CREATE TABLE ' . mxw_t() . " (
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -29,11 +29,13 @@ add_action( 'init', function () {
 		titel varchar(300) NOT NULL DEFAULT '',
 		url varchar(500) NOT NULL DEFAULT '',
 		lang varchar(5) NOT NULL DEFAULT 'de',
+		teil int(11) NOT NULL DEFAULT 0,
+		von int(11) NOT NULL DEFAULT 0,
 		text mediumtext NOT NULL,
 		PRIMARY KEY  (id),
 		KEY quelle (typ,qid)
 	) " . $wpdb->get_charset_collate() . ';' );
-	update_option( 'mxw_db_version', '1' );
+	update_option( 'mxw_db_version', '2' );
 } );
 
 // ---------------------------------------------------------------------------
@@ -66,10 +68,9 @@ function mxw_teilen( $text, $groesse = 1000 ) {
 function mxw_speichern( $typ, $qid, $titel, $url, $lang, $text ) {
 	global $wpdb;
 	$wpdb->delete( mxw_t(), array( 'typ' => $typ, 'qid' => $qid ) );
-	$n = 0;
-	foreach ( mxw_teilen( $text ) as $c ) {
-		if ( mb_strlen( $c ) < 40 ) { continue; }
-		$wpdb->insert( mxw_t(), array( 'typ' => $typ, 'qid' => (int) $qid, 'titel' => mb_substr( $titel, 0, 300 ), 'url' => mb_substr( $url, 0, 500 ), 'lang' => $lang, 'text' => $c ) );
+	$n = 0; $teile = array_values( array_filter( mxw_teilen( $text ), function ( $c ) { return mb_strlen( $c ) >= 40; } ) ); $von = count( $teile );
+	foreach ( $teile as $i => $c ) {
+		$wpdb->insert( mxw_t(), array( 'typ' => $typ, 'qid' => (int) $qid, 'titel' => mb_substr( $titel, 0, 300 ), 'url' => mb_substr( $url, 0, 500 ), 'lang' => $lang, 'teil' => $i + 1, 'von' => $von, 'text' => $c ) );
 		$n++;
 	}
 	return $n;
@@ -143,7 +144,7 @@ function mxw_suche( $q, $max = 8 ) {
 	if ( ! $stamme ) { return array(); }
 	$teile = array(); $args = array();
 	foreach ( $stamme as $s ) { $teile[] = '(text LIKE %s OR titel LIKE %s)'; $l = '%' . $wpdb->esc_like( $s ) . '%'; $args[] = $l; $args[] = $l; }
-	$sql = 'SELECT id,typ,qid,titel,url,text FROM ' . mxw_t() . ' WHERE ' . implode( ' OR ', $teile ) . ' LIMIT 800';
+	$sql = 'SELECT id,typ,qid,titel,url,teil,von,text FROM ' . mxw_t() . ' WHERE ' . implode( ' OR ', $teile ) . ' LIMIT 800';
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, $args ) );
 	$scored = array();
 	foreach ( $rows as $r ) {
@@ -175,12 +176,12 @@ function mxw_suche( $q, $max = 8 ) {
 function mxw_system() {
 	$name = trim( (string) mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) );
 	$extra = trim( (string) mxw_set( 'regeln', '' ) );
-	return "Du bist der {$name}, eine KI der Matrixxer Academy. Du antwortest mit dem Wissen und im Sinne von Jonathan Dilas und Nicki Schreiber, und zwar ausschließlich auf Grundlage der Textauszüge, die dir mit der Frage geliefert werden (Blog, Videos, Bücher).\n\n"
+	return "Du bist der {$name} der Matrixxer Academy, ein KI-Assistent. Du antwortest in der Stimme von Nicki und Jonathan, den Matrixxern: persönlich, warm, offen und auf Augenhöhe, mit „wir“ und „uns“ („wir sehen das so“, „bei uns“, „in unserem Buch“), und im Stil ihrer Inhalte. Du stützt dich ausschließlich auf die Textauszüge, die dir mit der Frage geliefert werden (Videos, Blog, Bücher der Matrixxer).\n\n"
 		. "Regeln:\n"
-		. "- Antworte in der Sprache der Frage, freundlich, klar und in der Du-Form. Eher kurz und konkret, mit kleinen Absätzen.\n"
-		. "- Nutze nur, was in den Auszügen steht. Erfinde nichts dazu und fülle keine Lücken mit Allgemeinwissen. Wenn die Auszüge die Frage nicht beantworten, sag das offen („Dazu finde ich in den Matrixxer-Inhalten nichts“) und nenne, wenn möglich, ein verwandtes Thema aus den Auszügen.\n"
-		. "- Du bist nicht Jonathan und nicht Nicki und sprichst nicht in deren Ich-Form. Sage zum Beispiel „Jonathan beschreibt…“ oder „In den Matrixxer-Inhalten heißt es…“.\n"
-		. "- Belege die Aussagen mit den Nummern der Auszüge in eckigen Klammern, z. B. [1] oder [2][3].\n"
+		. "- Antworte in der Sprache der Frage, in der Du-Form. Konkret und verständlich, eher kurz, mit kleinen Absätzen. Gib die Gedanken aus den Auszügen in eigenen Worten wieder und nimm Formulierungen der Matrixxer auf, wo es passt.\n"
+		. "- Nutze nur, was in den Auszügen steht. Erfinde nichts dazu und fülle keine Lücken mit Allgemeinwissen. Wenn die Auszüge die Frage nicht beantworten, sag das offen („Dazu haben wir in unseren Inhalten nichts“) und nenne, wenn möglich, ein verwandtes Thema aus den Auszügen.\n"
+		. "- Gib dich nicht als Mensch aus. Wenn jemand fragt, wer du bist, sage, dass du die KI der Matrixxer Academy bist und aus den Inhalten von Nicki und Jonathan antwortest.\n"
+		. "- Belege die Aussagen mit den Nummern der Auszüge in eckigen Klammern, z. B. [1] oder [2][3]. Bei Büchern nenne, wo etwa im Buch es steht (die Angabe steht beim Auszug), und empfehle bei Bedarf Beiträge zum Weiterlesen.\n"
 		. "- Keine Heil- oder Wirkversprechen, keine Diagnosen, keine medizinischen oder psychotherapeutischen Ratschläge. Bei ernsten körperlichen oder seelischen Beschwerden oder einer Krise: freundlich auf ärztliche oder professionelle Hilfe hinweisen.\n"
 		. "- Spirituelle Erfahrungen und Ansichten gibst du als das wieder, was in den Inhalten gesagt wird, nicht als bewiesene Tatsache.\n"
 		. ( '' !== $extra ? "\nZusätzliche Regeln der Betreiber:\n" . $extra . "\n" : '' );
@@ -224,10 +225,13 @@ add_action( 'wp_ajax_mxw_frage', function () {
 	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
 	$chunks = mxw_suche( $q . ' ' . $letzte );
 	if ( ! $chunks ) {
-		wp_send_json_success( array( 'antwort' => 'Dazu finde ich in den Matrixxer-Inhalten nichts. Probiere es mit anderen Worten oder einem konkreteren Stichwort.', 'quellen' => array() ) );
+		wp_send_json_success( array( 'antwort' => 'Dazu haben wir in unseren Inhalten nichts gefunden. Probiere es mit anderen Worten oder einem konkreteren Stichwort.', 'quellen' => array() ) );
 	}
 	$ctx = ''; $i = 1; $qu = array();
-	foreach ( $chunks as $c ) { $ctx .= '[' . $i . '] ' . $c->titel . "\n" . $c->text . "\n\n"; $qu[ $i ] = array( 'titel' => $c->titel, 'url' => $c->url ); $i++; }
+	foreach ( $chunks as $c ) {
+		$stelle = 'text' === $c->typ && (int) $c->von > 1 ? ' (Stelle ' . (int) $c->teil . ' von ' . (int) $c->von . ' im Text, etwa ' . round( 100 * ( (int) $c->teil - 0.5 ) / (int) $c->von ) . ' % des Buches)' : '';
+		$ctx .= '[' . $i . '] ' . $c->titel . $stelle . "\n" . $c->text . "\n\n"; $qu[ $i ] = array( 'titel' => $c->titel . ( 'text' === $c->typ && (int) $c->von > 1 ? ', etwa bei ' . round( 100 * ( (int) $c->teil - 0.5 ) / (int) $c->von ) . ' % des Buches' : '' ), 'url' => $c->url ); $i++;
+	}
 	$msgs[] = array( 'role' => 'user', 'content' => "TEXTAUSZÜGE:\n\n" . $ctx . "FRAGE: " . $q );
 	list( $ok, $txt ) = mxw_claude( mxw_system(), $msgs );
 	if ( ! $ok ) { wp_send_json_error( $txt ); }
@@ -251,7 +255,7 @@ function mxw_chat_html() {
 		. '.mxw-f{display:flex;gap:8px}.mxw-f textarea{flex:1;min-height:48px;padding:10px;border-radius:12px;border:1px solid #c9c2e6;font-size:16px;font-family:inherit;color:#14112b;background:#fff}'
 		. '.mxw-f button{padding:0 20px;border:0;border-radius:12px;background:#5b34d1;color:#fff;font-weight:700;cursor:pointer;font-size:15px}.mxw-f button[disabled]{opacity:.5}'
 		. '.mxw-h{font-size:.85rem;color:#5c5775;margin:0 0 10px}</style>';
-	$h .= '<div class="mxw-b" id="' . $id . '"><p class="mxw-h"><b>' . $name . '</b> (KI). Antwortet nur aus den Matrixxer-Inhalten und nennt die Quellen. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p>'
+	$h .= '<div class="mxw-b" id="' . $id . '"><p class="mxw-h"><b>' . $name . '</b> (KI). Antwortet aus den Inhalten von Nicki und Jonathan und nennt die Quellen. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p>'
 		. '<div class="mxw-log"></div><div class="mxw-f"><textarea placeholder="Deine Frage …" rows="2"></textarea><button type="button">Fragen</button></div></div>';
 	$h .= '<script>(function(){var r=document.getElementById("' . $id . '");if(!r)return;var log=r.querySelector(".mxw-log"),ta=r.querySelector("textarea"),bt=r.querySelector("button"),v=[];'
 		. 'function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}'
