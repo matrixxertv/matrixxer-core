@@ -1,0 +1,224 @@
+/* ===== Matrixxer – Blog, Produkte & Archive im neuen Look =====
+   WPCode: "CSS-Snippet", überall. Nur Optik, keine WooCommerce-Eingriffe.
+   Wirkt NICHT auf Seiten im neuen Design (.mxh), nur auf Blog, Kategorien, Artikel, Shop, Produkte, Produktarchive. */
+
+:root{--mxs-ink:#0b0720;--mxs-ink2:#14112b;--mxs-red:#d03a38;--mxs-red2:#a62523;--mxs-vio:#7c4dff;--mxs-soft:#f6f4ff;--mxs-line:#e7e2fb}
+
+/* Inhaltsfeld: abgerundet wie Header und Footer */
+body:not(:has(.mxh)) #page{border-radius:24px;margin-top:20px!important;margin-bottom:0;overflow:hidden}
+body:not(:has(.mxh)) .ast-breadcrumbs-wrapper,body:not(:has(.mxh)) .ast-header-breadcrumb{background:var(--mxs-soft)!important;border:0!important}
+body:not(:has(.mxh)) .ast-breadcrumbs-wrapper,body:not(:has(.mxh)) .ast-breadcrumbs-wrapper a,body:not(:has(.mxh)) .rank-math-breadcrumb{font-size:13px}
+body:not(:has(.mxh)) .rank-math-breadcrumb a{color:var(--mxs-red2)!important;font-weight:600}
+
+/* Titelband auf Archiven (Blog, Kategorien, Shop, Produktkategorien) */
+body.archive .ast-archive-description,body.blog .ast-archive-description,body.search .ast-archive-description{
+ background:radial-gradient(700px 220px at 90% 0,rgba(124,77,255,.55),transparent 70%),radial-gradient(500px 200px at 0 100%,rgba(40,90,230,.35),transparent 65%),var(--mxs-ink);
+ border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:30px 28px!important;margin:6px 0 26px!important;text-align:left}
+body.archive .ast-archive-description .ast-archive-title,body.blog .ast-archive-description .ast-archive-title,body.search .ast-archive-description .ast-archive-title{color:#fff!important;font-weight:800;margin:0}
+body.archive .ast-archive-description p,body.archive .ast-archive-description a{color:#d8d1f5!important}
+/* Seiten-Titel des Blogs (Seite "Blog") */
+body.blog .entry-title,body.page-template-default.page-id-blog .entry-title{font-weight:800;color:var(--mxs-ink)}
+
+/* Karten: Blog-Beiträge & Produkte */
+body:not(:has(.mxh)) .ast-article-post .ast-article-inner,
+body:not(:has(.mxh)) ul.products li.product{
+ background:#fff;border:1px solid var(--mxs-line);border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(40,20,100,.08);transition:transform .18s,box-shadow .18s}
+body:not(:has(.mxh)) .ast-article-post .ast-article-inner:hover,
+body:not(:has(.mxh)) ul.products li.product:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(40,20,100,.16)}
+body:not(:has(.mxh)) .ast-article-post .post-thumb img,body:not(:has(.mxh)) ul.products li.product img{border-radius:0;display:block;width:100%;height:auto}
+body:not(:has(.mxh)) .ast-blog-layout-4 .post-content,body:not(:has(.mxh)) ul.products li.product .astra-shop-summary-wrap{padding:16px 18px 20px!important;text-align:left}
+body:not(:has(.mxh)) .ast-article-post .entry-title,body:not(:has(.mxh)) .ast-article-post .entry-title a,
+body:not(:has(.mxh)) ul.products li.product .woocommerce-loop-product__title{color:var(--mxs-ink)!important;font-weight:700;line-height:1.3;text-align:left}
+body:not(:has(.mxh)) .ast-article-post .entry-title a:hover{color:var(--mxs-red2)!important}
+body:not(:has(.mxh)) .ast-article-post .ast-blog-meta-container,body:not(:has(.mxh)) .ast-article-post .entry-meta{font-size:12px;color:#6b6788}
+
+
+/* Kategorie-Label auf dem Beitragsbild als kleine Pille */
+body:not(:has(.mxh)) .ast-article-post .ast-taxonomy-container.cat-links{left:12px!important;top:12px!important;right:auto!important;width:auto!important;text-align:left!important;padding:0!important;background:none!important}
+body:not(:has(.mxh)) .ast-article-post .ast-taxonomy-container.cat-links a{display:inline-block;background:rgba(11,7,32,.8)!important;color:#fff!important;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:700;line-height:1.3;backdrop-filter:blur(4px)}
+body:not(:has(.mxh)) .ast-article-post .ast-article-inner,body:not(:has(.mxh)) .ast-article-post .post-content{text-align:left}
+body:not(:has(.mxh)) .ast-article-post .ast-read-more-container{text-align:left;margin-top:12px}
+
+/* Buttons: "Lies mehr", In den Warenkorb, Kaufen etc. */
+body:not(:has(.mxh)) .ast-read-more-container a,
+body:not(:has(.mxh)) .woocommerce a.button,body:not(:has(.mxh)) .woocommerce button.button,body:not(:has(.mxh)) .woocommerce input.button,
+body:not(:has(.mxh)) .woocommerce #respond input#submit,body:not(:has(.mxh)) .woocommerce a.button.alt,body:not(:has(.mxh)) .woocommerce button.button.alt,
+body:not(:has(.mxh)) .single_add_to_cart_button,body:not(:has(.mxh)) .add_to_cart_button,body:not(:has(.mxh)) .wp-block-button__link,body:not(:has(.mxh)) .ast-button{
+ background:linear-gradient(135deg,var(--mxs-red),var(--mxs-red2))!important;color:#fff!important;border:0!important;border-radius:999px!important;
+ padding:11px 24px!important;font-weight:700;box-shadow:0 6px 16px rgba(184,48,47,.3);transition:filter .15s,transform .15s;text-decoration:none!important}
+body:not(:has(.mxh)) .ast-read-more-container a:hover,body:not(:has(.mxh)) .woocommerce a.button:hover,body:not(:has(.mxh)) .woocommerce button.button:hover,
+body:not(:has(.mxh)) .single_add_to_cart_button:hover,body:not(:has(.mxh)) .add_to_cart_button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+/* Preise, Sale-Badge */
+body:not(:has(.mxh)) .woocommerce .price,body:not(:has(.mxh)) .woocommerce ul.products li.product .price,body:not(:has(.mxh)) .woocommerce div.product p.price{color:var(--mxs-red2)!important;font-weight:800}
+body:not(:has(.mxh)) .woocommerce span.onsale,body:not(:has(.mxh)) .ast-onsale-card{background:var(--mxs-vio)!important;color:#fff!important;border-radius:999px!important;padding:5px 12px!important;min-height:0;min-width:0;line-height:1.3;font-weight:700}
+
+/* Sidebar als Karten */
+body:not(:has(.mxh)) #secondary .widget{background:var(--mxs-soft);border:1px solid var(--mxs-line);border-radius:20px;padding:20px 20px 16px;margin-bottom:22px}
+body:not(:has(.mxh)) #secondary .widget-title,body:not(:has(.mxh)) #secondary .widgettitle{font-size:14px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mxs-ink);margin-bottom:12px}
+body:not(:has(.mxh)) #secondary .widget a{color:var(--mxs-ink2)}
+body:not(:has(.mxh)) #secondary .widget a:hover{color:var(--mxs-red2)}
+body:not(:has(.mxh)) #secondary .widget ul{list-style:none;margin:0;padding:0}
+body:not(:has(.mxh)) #secondary .widget li{padding:6px 0;border-bottom:1px solid var(--mxs-line)}
+body:not(:has(.mxh)) #secondary .widget li:last-child{border-bottom:0}
+body:not(:has(.mxh)) #secondary img{border-radius:14px}
+
+/* Einzelner Artikel */
+body.single-post .entry-title{font-weight:800;color:var(--mxs-ink);line-height:1.2}
+body.single-post .post-thumb img,body.single-post .entry-content img{border-radius:16px}
+body.single-post .entry-content a{color:var(--mxs-red2)}
+body.single-post .entry-content blockquote{border-left:4px solid var(--mxs-vio);background:var(--mxs-soft);border-radius:0 14px 14px 0;padding:14px 20px}
+body.single-post .entry-content h2,body.single-post .entry-content h3{color:var(--mxs-ink);font-weight:800}
+body.single-post .entry-meta,body.single-post .entry-meta a{font-size:13px;color:#6b6788}
+body.single-post .ast-single-post-order,body.single-post .post-navigation{border-radius:16px}
+
+/* Einzelnes Produkt */
+body.single-product .product_title{font-weight:800;color:var(--mxs-ink)}
+body.single-product .woocommerce-product-gallery img{border-radius:18px}
+body.single-product div.product .summary{padding-left:10px}
+body.single-product .woocommerce-tabs ul.tabs{border:0!important;padding:0!important;margin-bottom:16px!important}
+body.single-product .woocommerce-tabs ul.tabs:before,body.single-product .woocommerce-tabs ul.tabs li:before,body.single-product .woocommerce-tabs ul.tabs li:after{display:none!important}
+body.single-product .woocommerce-tabs ul.tabs li{background:var(--mxs-soft)!important;border:1px solid var(--mxs-line)!important;border-radius:999px!important;margin:0 8px 8px 0!important;padding:0!important}
+body.single-product .woocommerce-tabs ul.tabs li a{padding:9px 20px!important;font-weight:700;color:var(--mxs-ink2)!important}
+body.single-product .woocommerce-tabs ul.tabs li.active{background:var(--mxs-ink)!important;border-color:var(--mxs-ink)!important}
+body.single-product .woocommerce-tabs ul.tabs li.active a{color:#fff!important}
+body.single-product .related.products>h2,body.single-product .upsells>h2{font-weight:800;color:var(--mxs-ink)}
+
+/* Formulare, Pagination */
+body:not(:has(.mxh)) input[type=text],body:not(:has(.mxh)) input[type=email],body:not(:has(.mxh)) input[type=search],body:not(:has(.mxh)) input[type=number],body:not(:has(.mxh)) textarea,body:not(:has(.mxh)) select{border-radius:12px!important;border:1px solid var(--mxs-line)!important;background:#fff}
+body:not(:has(.mxh)) .ast-pagination .page-numbers,body:not(:has(.mxh)) .woocommerce-pagination .page-numbers{border-radius:999px!important}
+body:not(:has(.mxh)) .woocommerce-ordering select{padding:8px 14px}
+body:not(:has(.mxh)) .woocommerce-result-count{color:#6b6788}
+
+
+/* Titelbänder (Archive: Kategorien/Shop; Einzelseiten: Artikel/Produkte) */
+body:not(:has(.mxh)) .ast-archive-entry-banner,body:not(:has(.mxh)) .ast-single-entry-banner{background:radial-gradient(700px 220px at 90% 0,rgba(124,77,255,.55),transparent 70%),radial-gradient(500px 200px at 0 100%,rgba(40,90,230,.35),transparent 65%),var(--mxs-ink)!important;border-radius:22px;margin:18px 18px 8px;padding:0!important;border:1px solid rgba(255,255,255,.1);min-height:0!important;width:auto!important}
+body:not(:has(.mxh)) .ast-archive-entry-banner .ast-container,body:not(:has(.mxh)) .ast-single-entry-banner .ast-container{padding:24px 28px!important;text-align:left;max-width:none}
+body:not(:has(.mxh)) .ast-archive-entry-banner h1,body:not(:has(.mxh)) .ast-single-entry-banner h1,body:not(:has(.mxh)) .ast-single-entry-banner .entry-title{color:#fff!important;font-weight:800;margin:0 0 8px;font-size:32px;line-height:1.2;text-align:left}
+body:not(:has(.mxh)) .ast-archive-entry-banner p{color:#d8d1f5!important;margin:0;font-size:15px;line-height:1.65;text-align:left}
+body:not(:has(.mxh)) .ast-single-entry-banner .ast-breadcrumbs-wrapper,body:not(:has(.mxh)) .ast-single-entry-banner .rank-math-breadcrumb{display:none!important}
+body:not(:has(.mxh)) .ast-single-entry-banner .entry-meta,body:not(:has(.mxh)) .ast-single-entry-banner .entry-meta a{color:#cfc9ee!important}
+body:not(:has(.mxh)) #secondary .search-field{width:100%!important;min-width:0}
+body:not(:has(.mxh)) #secondary .search-form{display:flex;gap:8px;align-items:center}
+@media(max-width:921px){
+ body:not(:has(.mxh)) .ast-archive-entry-banner,body:not(:has(.mxh)) .ast-single-entry-banner{margin:12px 10px 6px;border-radius:18px}
+ body:not(:has(.mxh)) .ast-archive-entry-banner .ast-container,body:not(:has(.mxh)) .ast-single-entry-banner .ast-container{padding:18px 18px!important}
+ body:not(:has(.mxh)) .ast-archive-entry-banner h1,body:not(:has(.mxh)) .ast-single-entry-banner h1{font-size:24px}
+}
+
+@media(max-width:921px){
+ body.archive .ast-archive-description,body.blog .ast-archive-description{padding:22px 18px!important;border-radius:18px}
+ body.single-product div.product .summary{padding-left:0}
+}
+
+/* ############ TEIL 1: BLOG & ARCHIVE ############
+   Blog-Übersicht, Kategorien, Schlagwörter, Autor, Datum, Suche (ohne Shop).
+   Zum Ausschalten: direkt unter diesem Kommentar ein Slash-Stern einfügen und direkt vor der Zeile ENDE TEIL 1 ein Stern-Slash. */
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra:is(.blog,.archive,.search):not(.woocommerce) #page,
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra:is(.blog,.archive,.search):not(.woocommerce) #content{background-color:#f3f3f3!important}
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra:is(.blog,.archive,.search):not(.woocommerce) #page{border-radius:24px;margin-top:20px!important;margin-bottom:0}
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra:is(.blog,.archive,.search):not(.woocommerce):not(:has(.mxh)) #page{overflow:hidden}
+@media(max-width:921px){html body.wp-theme-astra.wp-theme-astra.wp-theme-astra:is(.blog,.archive,.search):not(.woocommerce) #page{border-radius:18px;margin-top:14px!important}}
+body:is(.blog,.archive,.search):not(.woocommerce) .ast-article-post .entry-title,
+body:is(.blog,.archive,.search):not(.woocommerce) .ast-article-post .entry-title a{color:#0b0720!important}
+body:is(.blog,.archive,.search):not(.woocommerce) .ast-pagination .page-numbers{border-color:#e7e2fb}
+/* ############ ENDE TEIL 1 ############ */
+
+/* ############ TEIL 2: ARTIKEL ############
+   Einzelne Blog-Beiträge.
+   Zum Ausschalten: direkt unter diesem Kommentar ein Slash-Stern einfügen und direkt vor der Zeile ENDE TEIL 2 ein Stern-Slash. */
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.single-post #page,
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.single-post #content{background-color:#f3f3f3!important}
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.single-post #page{border-radius:24px;margin-top:20px!important;margin-bottom:0}
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.single-post:not(:has(.mxh)) #page{overflow:hidden}
+@media(max-width:921px){html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.single-post #page{border-radius:18px;margin-top:14px!important}}
+/* ############ ENDE TEIL 2 ############ */
+
+/* ############ TEIL 3: SEITEN ############
+   Alle normalen Seiten (Startseite, Info-Seiten, Warenkorb, Kasse, Konto, Seiten im neuen Design).
+   AUSGESCHALTET (Seiten ohne hellen Rahmen). Zum Einschalten die beiden Markierungen unten entfernen. Zum Ausschalten: direkt unter diesem Kommentar ein Slash-Stern einfügen und direkt vor der Zeile ENDE TEIL 3 ein Stern-Slash. */
+/* AUS
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.page #page,
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.page #content{background-color:#f3f3f3!important}
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.page #page{border-radius:24px;margin-top:20px!important;margin-bottom:0}
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.page:not(:has(.mxh)) #page{overflow:hidden}
+@media(max-width:921px){html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.page #page{border-radius:18px;margin-top:14px!important}}
+AUS */
+/* ############ ENDE TEIL 3 ############ */
+
+/* ############ TEIL 4: PRODUKTE ############
+   Shop, Produkt-Kategorien, Produktsuche und einzelne Produktseiten.
+   Zum Ausschalten: direkt unter diesem Kommentar ein Slash-Stern einfügen und direkt vor der Zeile ENDE TEIL 4 ein Stern-Slash. */
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.woocommerce #page,
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.woocommerce #content{background-color:#f3f3f3!important}
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.woocommerce #page{border-radius:24px;margin-top:20px!important;margin-bottom:0}
+html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.woocommerce:not(:has(.mxh)) #page{overflow:hidden}
+@media(max-width:921px){html body.wp-theme-astra.wp-theme-astra.wp-theme-astra.woocommerce #page{border-radius:18px;margin-top:14px!important}}
+body.woocommerce ul.products li.product .woocommerce-loop-product__title{color:#0b0720!important}
+body.woocommerce .woocommerce-pagination .page-numbers{border-color:#e7e2fb}
+html body.woocommerce.single-product:has(.mxh) .mxpm h2{color:#14112b!important}
+html body.woocommerce.archive .woocommerce-result-count{color:#6b6788!important}
+/* ############ ENDE TEIL 4 ############ */
+
+/* Text im Titelband (z.B. Zwischenüberschrift auf Produktkategorien) immer hell */
+body:not(:has(.mxh)) .ast-archive-entry-banner h2,body:not(:has(.mxh)) .ast-archive-entry-banner h3,body:not(:has(.mxh)) .ast-archive-entry-banner h4,
+body:not(:has(.mxh)) .ast-archive-entry-banner strong,body:not(:has(.mxh)) .ast-archive-entry-banner b,body:not(:has(.mxh)) .ast-archive-entry-banner span{color:#fff!important;background:none!important}
+body:not(:has(.mxh)) .ast-archive-entry-banner h2{font-size:22px;line-height:1.3;margin:0 0 10px;text-align:left}
+
+/* Inhaltsverzeichnis (Easy Table of Contents) auf Seiten im neuen Design unsichtbar, bleibt aber im Code (für Rank Math / Suchmaschinen) */
+body:has(.mxh) #ez-toc-container{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+
+/* Suchfeld in der Seitenleiste: volle Breite, Knopf darunter */
+body:not(:has(.mxh)) #secondary form.woocommerce-product-search,body:not(:has(.mxh)) #secondary .search-form{display:flex!important;flex-direction:column;gap:8px}
+body:not(:has(.mxh)) #secondary input.search-field,body:not(:has(.mxh)) #secondary input[type=search]{width:100%!important;min-width:0;padding:11px 14px!important;background:#fff!important;color:#0b0720!important}
+body:not(:has(.mxh)) #secondary form.woocommerce-product-search button{align-self:flex-start;background:linear-gradient(135deg,#d03a38,#a62523)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:10px 24px!important;font-weight:700}
+
+
+/* ############ TEIL 5: HELLE REGISTERKARTEN & TITELBALKEN ############
+   Shop, Blog, Kategorien und Artikel mit Registerkarten: weiße Pillen mit Rand und Schatten, aktive Karte in Lila,
+   Titelbalken hell statt dunkel. Passt zum hellen Rahmen aus TEIL 1, 2 und 4 (die dafür AKTIV bleiben müssen).
+   Zum Ausschalten: direkt unter diesem Kommentar ein Slash-Stern einfügen und direkt vor der Zeile ENDE TEIL 5 ein Stern-Slash. */
+
+/* Registerkarten als Pillen */
+html body .mxsh:not(.mxsh-p) a.mxsh-t{background:#fff;color:#14112b!important;border:1px solid #d8d1f5;border-radius:999px;box-shadow:0 2px 6px rgba(40,20,100,.08);transition:background .15s,border-color .15s,box-shadow .15s}
+html body .mxsh:not(.mxsh-p) a.mxsh-t:hover{background:#f1ecff;border-color:#7c4dff;color:#14112b!important}
+html body .mxsh:not(.mxsh-p) a.mxsh-t.is-on{background:linear-gradient(135deg,#7c4dff,#5a32d6);border-color:transparent;color:#fff!important;box-shadow:0 6px 14px rgba(124,77,255,.35)}
+html body .mxsh:not(.mxsh-p) a.mxsh-t.mxsh-back{background:linear-gradient(135deg,#d03a38,#a62523);border-color:transparent;color:#fff!important;box-shadow:0 6px 14px rgba(184,48,47,.3)}
+html body .mxsh:not(.mxsh-p) form.mxsh-s{background:#fff;border:1px solid #d8d1f5;box-shadow:0 2px 6px rgba(40,20,100,.08)}
+html body .mxsh:not(.mxsh-p) form.mxsh-s input[type=search]{color:#0b0720!important}
+html body .mxsh:not(.mxsh-p) form.mxsh-s input[type=search]::placeholder{color:#6b6788}
+@media(min-width:701px){
+ html body .mxsh:not(.mxsh-p){overflow:visible;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 18px 14px;font-size:14.5px}
+ html body .mxsh:not(.mxsh-p) a.mxsh-t{padding:9px 18px;border-bottom:1px solid #d8d1f5}
+ html body .mxsh:not(.mxsh-p) a.mxsh-t.is-on,html body .mxsh:not(.mxsh-p) a.mxsh-t.mxsh-back{border-bottom-color:transparent}
+ html body .mxsh:not(.mxsh-p) .mxsh-arr{display:none!important}
+ html body .mxsh:not(.mxsh-p) form.mxsh-s{margin:0}
+}
+
+/* Titelbalken hell (nur dort, wo Registerkarten stehen) */
+html body.wp-theme-astra.wp-theme-astra:has(.mxsh:not(.mxsh-p)) .ast-archive-entry-banner,
+html body.wp-theme-astra.wp-theme-astra:has(.mxsh:not(.mxsh-p)) .ast-single-entry-banner{background:#fff!important;border:1px solid #e7e2fb!important;border-radius:20px!important;box-shadow:0 6px 18px rgba(40,20,100,.07);margin:0 18px 22px!important}
+html body.wp-theme-astra.wp-theme-astra:has(.mxsh:not(.mxsh-p)) :is(.ast-archive-entry-banner,.ast-single-entry-banner) .ast-container{padding:20px 26px!important}
+html body.wp-theme-astra.wp-theme-astra:has(.mxsh:not(.mxsh-p)) :is(.ast-archive-entry-banner,.ast-single-entry-banner) :is(h1,h2,h3,h4,.entry-title,strong,b,span){color:#0b0720!important;background:none!important}
+html body.wp-theme-astra.wp-theme-astra:has(.mxsh:not(.mxsh-p)) :is(.ast-archive-entry-banner,.ast-single-entry-banner) h1,
+html body.wp-theme-astra.wp-theme-astra:has(.mxsh:not(.mxsh-p)) .ast-single-entry-banner .entry-title{font-size:28px;margin:0}
+html body.wp-theme-astra.wp-theme-astra:has(.mxsh:not(.mxsh-p)) :is(.ast-archive-entry-banner,.ast-single-entry-banner) p{color:#4a4668!important}
+html body.wp-theme-astra.wp-theme-astra:has(.mxsh:not(.mxsh-p)) .ast-single-entry-banner :is(.entry-meta,.entry-meta a,.entry-meta span){color:#6b6788!important}
+
+/* Ergebniszeile und Sortier-Feld gut lesbar */
+html body.woocommerce .woocommerce-result-count{color:#4a4668!important}
+html body.woocommerce .woocommerce-ordering select{background:#fff!important;color:#0b0720!important;border:1px solid #cfc8ee!important;box-shadow:0 2px 6px rgba(40,20,100,.06)}
+@media(max-width:700px){
+ html body.wp-theme-astra.wp-theme-astra:has(.mxsh:not(.mxsh-p)) .ast-archive-entry-banner,
+ html body.wp-theme-astra.wp-theme-astra:has(.mxsh:not(.mxsh-p)) .ast-single-entry-banner{margin:0 10px 16px!important;border-radius:16px!important}
+ html body.wp-theme-astra.wp-theme-astra:has(.mxsh:not(.mxsh-p)) :is(.ast-archive-entry-banner,.ast-single-entry-banner) h1{font-size:22px}
+}
+/* ############ ENDE TEIL 5 ############ */
+
+/* ############ TEIL 6: HELLE LILA BOXEN SICHTBAR MACHEN ############
+   Die hellen Flieder-Abschnitte (z.B. "Häufige Fragen") bekommen etwas mehr Farbe, einen feinen Rand und einen weichen Schatten,
+   damit sie auf dem hellen Rahmen nicht untergehen. Gilt automatisch für ALLE Produkte und Seiten im neuen Design.
+   Zum Ausschalten: direkt unter diesem Kommentar ein Slash-Stern einfügen und direkt vor der Zeile ENDE TEIL 6 ein Stern-Slash. */
+html body .mxh .mxh-sec.mxh-light{background:#f6f4ff!important;border:1px solid #d6cbf7;box-shadow:0 8px 24px rgba(60,30,140,.10)}
+html body .mxh .mxh-sec.mxh-white{border-color:#ddd5f5;box-shadow:0 8px 24px rgba(60,30,140,.07)}
+/* ############ ENDE TEIL 6 ############ */

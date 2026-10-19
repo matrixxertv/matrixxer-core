@@ -1,0 +1,572 @@
+<?php
+/**
+ * Matrixxer Community: 52 Wochen mit Impuls, Aufgabe und Frage, Tagebuch (privat oder geteilt), Antworten.
+ * Jedes Mitglied startet mit Woche 1 an seinem eigenen Tag. Die naechste Woche oeffnet sich fruehestens nach 3, spaetestens nach 7 Tagen.
+ * Schlank gehalten: eigene kleine Tabellen, nur auf der Community-Seite aktiv, keine zusaetzlichen Skripte.
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+define( 'MXCO_DB_VERSION', '1' );
+
+function mxco_t( $name ) { global $wpdb; return $wpdb->prefix . 'mxco_' . $name; }
+function mxco_page_id() { return (int) get_option( 'mxco_page' ); }
+function mxco_url( $args = array() ) {
+	$id = mxco_page_id();
+	$u  = $id && get_post_status( $id ) ? get_permalink( $id ) : home_url( '/community/' );
+	return $args ? add_query_arg( $args, $u ) : $u;
+}
+function mxco_is_page() { $id = mxco_page_id(); return $id && is_singular( 'page' ) && (int) get_queried_object_id() === $id; }
+
+// ===========================================================================
+// 1) Datenbank
+// ===========================================================================
+add_action( 'init', function () {
+	if ( get_option( 'mxco_db_version' ) === MXCO_DB_VERSION ) { return; }
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$charset = $wpdb->get_charset_collate();
+	dbDelta( "CREATE TABLE " . mxco_t( 'eintrag' ) . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		user_id bigint(20) unsigned NOT NULL,
+		woche smallint(5) unsigned NOT NULL,
+		tag date NOT NULL,
+		text mediumtext NOT NULL,
+		geteilt tinyint(1) NOT NULL DEFAULT 0,
+		datum datetime NOT NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY user_woche_tag (user_id,woche,tag),
+		KEY woche_geteilt (woche,geteilt,datum),
+		KEY user_tag (user_id,tag)
+	) $charset;" );
+	dbDelta( "CREATE TABLE " . mxco_t( 'antwort' ) . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		eintrag_id bigint(20) unsigned NOT NULL,
+		user_id bigint(20) unsigned NOT NULL,
+		text text NOT NULL,
+		datum datetime NOT NULL,
+		PRIMARY KEY  (id),
+		KEY eintrag (eintrag_id)
+	) $charset;" );
+	update_option( 'mxco_db_version', MXCO_DB_VERSION, false );
+}, 6 );
+
+// ===========================================================================
+// 2) Wochen als Inhaltstyp (im Admin bearbeitbar, nicht oeffentlich)
+// ===========================================================================
+add_action( 'init', function () {
+	register_post_type( 'mx_woche', array(
+		'labels' => array( 'name' => 'Wochen', 'singular_name' => 'Woche', 'menu_name' => 'Community', 'add_new' => 'Neue Woche', 'add_new_item' => 'Neue Woche anlegen', 'edit_item' => 'Woche bearbeiten', 'all_items' => 'Alle Wochen' ),
+		'public' => false, 'show_ui' => true, 'show_in_menu' => true, 'menu_icon' => 'dashicons-groups', 'menu_position' => 27,
+		'supports' => array( 'title' ), 'capability_type' => 'post', 'map_meta_cap' => true, 'has_archive' => false,
+	) );
+}, 5 );
+
+add_action( 'add_meta_boxes_mx_woche', function () {
+	add_meta_box( 'mxco_woche', 'Inhalt der Woche', 'mxco_box_woche', 'mx_woche', 'normal', 'high' );
+} );
+function mxco_box_woche( $post ) {
+	wp_nonce_field( 'mxco_woche_save', 'mxco_woche_nonce' );
+	$g = function ( $k ) use ( $post ) { return (string) get_post_meta( $post->ID, '_mxco_' . $k, true ); };
+	echo '<p><label><b>Nummer der Woche (1 bis 52)</b><br><input type="number" name="mxco_nr" min="1" max="99" value="' . esc_attr( $g( 'nr' ) ) . '" style="width:90px"></label></p>';
+	echo '<p><label><b>Pfad (Nummer)</b><br><input type="number" name="mxco_pfad_nr" min="1" max="99" value="' . esc_attr( $g( 'pfad_nr' ) ) . '" style="width:90px"></label> &nbsp; <label><b>Pfad (Name)</b><br><input type="text" name="mxco_pfad" value="' . esc_attr( $g( 'pfad' ) ) . '" style="width:420px;max-width:100%"></label></p>';
+	foreach ( array( 'impuls' => 'Impuls (ausführlicher Absatz)', 'aufgabe' => 'Aufgabe (1 bis 2 Sätze, Links erlaubt)', 'frage' => 'Frage zum Austausch' ) as $k => $l ) {
+		echo '<p><label><b>' . esc_html( $l ) . '</b><br><textarea name="mxco_' . esc_attr( $k ) . '" rows="' . ( 'impuls' === $k ? 8 : 3 ) . '" style="width:100%">' . esc_textarea( $g( $k ) ) . '</textarea></label></p>';
+	}
+}
+add_action( 'save_post_mx_woche', function ( $id ) {
+	if ( ! isset( $_POST['mxco_woche_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mxco_woche_nonce'] ) ), 'mxco_woche_save' ) ) { return; }
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) { return; }
+	if ( ! current_user_can( 'edit_post', $id ) ) { return; }
+	update_post_meta( $id, '_mxco_nr', (int) ( $_POST['mxco_nr'] ?? 0 ) );
+	update_post_meta( $id, '_mxco_pfad_nr', (int) ( $_POST['mxco_pfad_nr'] ?? 0 ) );
+	update_post_meta( $id, '_mxco_pfad', sanitize_text_field( wp_unslash( $_POST['mxco_pfad'] ?? '' ) ) );
+	foreach ( array( 'impuls', 'aufgabe', 'frage' ) as $k ) { update_post_meta( $id, '_mxco_' . $k, wp_kses_post( wp_unslash( $_POST[ 'mxco_' . $k ] ?? '' ) ) ); }
+} );
+add_filter( 'manage_mx_woche_posts_columns', function ( $c ) { return array( 'cb' => $c['cb'], 'title' => 'Titel', 'mxco_nr' => 'Woche', 'mxco_pfad' => 'Pfad' ); } );
+add_action( 'manage_mx_woche_posts_custom_column', function ( $col, $id ) {
+	if ( 'mxco_nr' === $col ) { echo (int) get_post_meta( $id, '_mxco_nr', true ); }
+	if ( 'mxco_pfad' === $col ) { echo esc_html( get_post_meta( $id, '_mxco_pfad_nr', true ) . ' · ' . get_post_meta( $id, '_mxco_pfad', true ) ); }
+}, 10, 2 );
+add_action( 'pre_get_posts', function ( $q ) {
+	if ( is_admin() && $q->is_main_query() && 'mx_woche' === $q->get( 'post_type' ) && ! $q->get( 'orderby' ) ) {
+		$q->set( 'meta_key', '_mxco_nr' ); $q->set( 'orderby', 'meta_value_num' ); $q->set( 'order', 'ASC' );
+	}
+} );
+
+function mxco_weeks() {
+	static $w = null;
+	if ( null !== $w ) { return $w; }
+	$w = array();
+	$posts = get_posts( array( 'post_type' => 'mx_woche', 'post_status' => 'publish', 'numberposts' => -1, 'suppress_filters' => true ) );
+	foreach ( $posts as $p ) {
+		$n = (int) get_post_meta( $p->ID, '_mxco_nr', true );
+		if ( $n < 1 ) { continue; }
+		$w[ $n ] = array(
+			'id' => $p->ID, 'titel' => $p->post_title, 'pfad' => (string) get_post_meta( $p->ID, '_mxco_pfad', true ), 'pfad_nr' => (int) get_post_meta( $p->ID, '_mxco_pfad_nr', true ),
+			'impuls' => (string) get_post_meta( $p->ID, '_mxco_impuls', true ), 'aufgabe' => (string) get_post_meta( $p->ID, '_mxco_aufgabe', true ), 'frage' => (string) get_post_meta( $p->ID, '_mxco_frage', true ),
+		);
+	}
+	ksort( $w );
+	return $w;
+}
+
+// ===========================================================================
+// 3) Stand je Mitglied: Zeitpunkte, an denen die Wochen freigeschaltet wurden
+// ===========================================================================
+function mxco_min_sek() { return (int) apply_filters( 'mxco_min_tage', 3 ) * DAY_IN_SECONDS; }
+function mxco_max_sek() { return (int) apply_filters( 'mxco_max_tage', 7 ) * DAY_IN_SECONDS; }
+function mxco_stand( $uid ) {
+	$s = get_user_meta( $uid, 'mxco_stand', true );
+	if ( ! is_array( $s ) || ! $s ) { return array(); }
+	$s = array_values( array_map( 'intval', $s ) );
+	$max = count( mxco_weeks() ); $gap = mxco_max_sek(); $ch = false;
+	while ( count( $s ) < $max && time() >= $s[ count( $s ) - 1 ] + $gap ) { $s[] = $s[ count( $s ) - 1 ] + $gap; $ch = true; }
+	if ( $ch ) { update_user_meta( $uid, 'mxco_stand', $s ); }
+	return $s;
+}
+function mxco_kann_weiter( $s ) { return $s && count( $s ) < count( mxco_weeks() ) && time() >= $s[ count( $s ) - 1 ] + mxco_min_sek(); }
+function mxco_datum( $ts ) { return date_i18n( 'j. F', $ts ); }
+function mxco_name( $uid ) {
+	$u = get_userdata( $uid );
+	if ( ! $u ) { return 'Mitglied'; }
+	$n = trim( (string) $u->first_name );
+	if ( '' === $n ) { $parts = preg_split( '/\s+/', trim( (string) $u->display_name ) ); $n = $parts ? (string) $parts[0] : ''; }
+	return '' !== $n && false === strpos( $n, '@' ) ? $n : 'Mitglied';
+}
+function mxco_streak( $uid ) {
+	global $wpdb;
+	$days = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT tag FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 400', $uid ) );
+	if ( ! $days ) { return 0; }
+	$today = current_time( 'Y-m-d' ); $yest = gmdate( 'Y-m-d', strtotime( $today . ' -1 day' ) );
+	if ( $days[0] !== $today && $days[0] !== $yest ) { return 0; }
+	$n = 0; $cur = $days[0];
+	foreach ( $days as $d ) { if ( $d === $cur ) { $n++; $cur = gmdate( 'Y-m-d', strtotime( $cur . ' -1 day' ) ); } else { break; } }
+	return $n;
+}
+
+// ===========================================================================
+// 4) Aktionen (Start, weiter, Eintrag, Antwort)
+// ===========================================================================
+function mxco_back( $args = array(), $anchor = '' ) { wp_safe_redirect( mxco_url( $args ) . $anchor ); exit; }
+function mxco_limit( $uid, $max = 40 ) {
+	$k = 'mxco_rl_' . $uid; $n = (int) get_transient( $k );
+	if ( $n >= $max ) { return false; }
+	set_transient( $k, $n + 1, HOUR_IN_SECONDS );
+	return true;
+}
+function mxco_need_login() { if ( ! is_user_logged_in() ) { mxco_back(); } }
+
+add_action( 'admin_post_mxco_start', function () {
+	mxco_need_login(); check_admin_referer( 'mxco_start' );
+	$uid = get_current_user_id();
+	if ( ! mxco_stand( $uid ) && mxco_weeks() ) { update_user_meta( $uid, 'mxco_stand', array( time() ) ); }
+	if ( ! empty( $_POST['mxcx_mail'] ) ) { update_user_meta( $uid, 'mxcx_mail', '1' ); }
+	mxco_back( array( 'z' => time() ) );
+} );
+add_action( 'admin_post_mxco_weiter', function () {
+	mxco_need_login(); check_admin_referer( 'mxco_weiter' );
+	$uid = get_current_user_id(); $s = mxco_stand( $uid );
+	if ( mxco_kann_weiter( $s ) ) { $s[] = time(); update_user_meta( $uid, 'mxco_stand', $s ); mxco_back( array( 'woche' => count( $s ), 'z' => time() ) ); }
+	mxco_back( array( 'z' => time() ) );
+} );
+add_action( 'admin_post_mxco_save', function () {
+	mxco_need_login(); check_admin_referer( 'mxco_save' );
+	global $wpdb;
+	$uid = get_current_user_id(); $s = mxco_stand( $uid ); $w = (int) ( $_POST['woche'] ?? 0 );
+	if ( ! $s || $w < 1 || $w > count( $s ) ) { mxco_back(); }
+	$text = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) );
+	if ( function_exists( 'mb_substr' ) ) { $text = mb_substr( $text, 0, 5000 ); } else { $text = substr( $text, 0, 5000 ); }
+	$mxco_tb = isset( $_POST['ansicht'] ) && 'tagebuch' === $_POST['ansicht'] ? array( 'ansicht' => 'tagebuch' ) : array( 'woche' => $w );
+	if ( '' === $text ) { mxco_back( $mxco_tb + array( 'meld' => 'leer' ), '#tagebuch' ); }
+	if ( ! mxco_limit( $uid ) ) { mxco_back( $mxco_tb + array( 'meld' => 'zuviel' ), '#tagebuch' ); }
+	$geteilt = empty( $_POST['geteilt'] ) ? 0 : 1; $tag = current_time( 'Y-m-d' ); $t = mxco_t( 'eintrag' );
+	$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE user_id=%d AND woche=%d AND tag=%s", $uid, $w, $tag ) );
+	if ( $id ) { $wpdb->update( $t, array( 'text' => $text, 'geteilt' => $geteilt ), array( 'id' => $id ), array( '%s', '%d' ), array( '%d' ) ); }
+	else { $wpdb->insert( $t, array( 'user_id' => $uid, 'woche' => $w, 'tag' => $tag, 'text' => $text, 'geteilt' => $geteilt, 'datum' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s', '%d', '%s' ) ); }
+	do_action( 'mxco_gespeichert', $uid );
+	if ( isset( $_POST['ansicht'] ) && 'tagebuch' === $_POST['ansicht'] ) { mxco_back( array( 'ansicht' => 'tagebuch', 'meld' => $geteilt ? 'geteilt' : 'privat', 'z' => time() ), '#tagebuch' ); }
+	mxco_back( array( 'woche' => $w, 'meld' => $geteilt ? 'geteilt' : 'privat', 'z' => time() ), '#tagebuch' );
+} );
+add_action( 'admin_post_mxco_act', function () {
+	mxco_need_login(); check_admin_referer( 'mxco_act' );
+	global $wpdb;
+	$uid = get_current_user_id(); $do = sanitize_key( $_POST['do'] ?? '' ); $id = (int) ( $_POST['id'] ?? 0 ); $w = (int) ( $_POST['woche'] ?? 0 );
+	$ansicht = isset( $_POST['ansicht'] ) && 'tagebuch' === $_POST['ansicht'] ? array( 'ansicht' => 'tagebuch' ) : array( 'woche' => $w );
+	$te = mxco_t( 'eintrag' ); $ta = mxco_t( 'antwort' );
+	$e = $id && in_array( $do, array( 'del', 'toggle', 'reply' ), true ) ? $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $te WHERE id=%d", $id ) ) : null;
+	if ( 'del' === $do && $e && (int) $e->user_id === $uid ) {
+		$wpdb->delete( $ta, array( 'eintrag_id' => $id ) ); $wpdb->delete( $te, array( 'id' => $id ) );
+	} elseif ( 'toggle' === $do && $e && (int) $e->user_id === $uid ) {
+		$wpdb->update( $te, array( 'geteilt' => $e->geteilt ? 0 : 1 ), array( 'id' => $id ) );
+	} elseif ( 'reply' === $do && $e && $e->geteilt ) {
+		$s = mxco_stand( $uid );
+		$text = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ); $text = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 1500 ) : substr( $text, 0, 1500 );
+		if ( $s && (int) $e->woche <= count( $s ) && '' !== $text && mxco_limit( $uid ) ) {
+			$wpdb->insert( $ta, array( 'eintrag_id' => $id, 'user_id' => $uid, 'text' => $text, 'datum' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s' ) );
+		}
+		$ansicht = array( 'woche' => (int) $e->woche );
+		mxco_back( $ansicht + array( 'z' => time() ), '#e' . $id );
+	} elseif ( 'replydel' === $do ) {
+		$a = $wpdb->get_row( $wpdb->prepare( "SELECT a.*, e.user_id AS eu FROM $ta a JOIN $te e ON e.id=a.eintrag_id WHERE a.id=%d", $id ) );
+		if ( $a && ( (int) $a->user_id === $uid || (int) $a->eu === $uid || current_user_can( 'manage_options' ) ) ) { $wpdb->delete( $ta, array( 'id' => $id ) ); }
+	}
+	mxco_back( $ansicht + array( 'z' => time() ) );
+} );
+
+// ===========================================================================
+// 5) Anzeige
+// ===========================================================================
+function mxco_meldung( $m ) {
+	$t = array( 'geteilt' => 'Gespeichert und mit der Community geteilt.', 'privat' => 'Gespeichert, nur du siehst diesen Eintrag.', 'leer' => 'Bitte schreibe zuerst etwas auf.', 'zuviel' => 'Das waren gerade sehr viele Einträge. Bitte versuche es später noch einmal.' );
+	if ( ! isset( $t[ $m ] ) ) { return ''; }
+	return '<p class="' . ( in_array( $m, array( 'leer', 'zuviel' ), true ) ? 'mxk-fehler' : 'mxk-msg' ) . '">' . esc_html( $t[ $m ] ) . '</p>';
+}
+function mxco_form( $action, $fields, $btn, $cls = 'mxk-btn mxk-btn2', $extra = '' ) {
+	$h = '<form class="mxco-mini" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( $action ) . '">' . wp_nonce_field( 'mxco_' . ( 'mxco_act' === $action ? 'act' : substr( $action, 5 ) ), '_wpnonce', true, false );
+	foreach ( $fields as $k => $v ) { $h .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">'; }
+	return $h . $extra . '<button class="' . esc_attr( $cls ) . '">' . esc_html( $btn ) . '</button></form>';
+}
+
+function mxco_pfad_blurb( $nr ) {
+	$b = array(
+		1 => 'Wach werden für den Moment: Autopilot, Atem, Körper und Gedanken beobachten.',
+		2 => 'Reality Checks, Traumtagebuch und der Weg zum luziden Träumen.',
+		3 => 'Das Ego verstehen, den inneren Kritiker, Muster und Glaubenssätze erkennen und verändern.',
+		4 => 'Aufschieben, Stress, Grenzen und Mut: Blockaden im Alltag Schritt für Schritt lösen.',
+		5 => 'Ängste, Schatten und Selbstmitgefühl: ehrlich hinschauen und sich sicher fühlen.',
+		6 => 'Tiefe Entspannung, Vibrationen, die Angst vor dem Loslassen und Geduld auf dem Weg.',
+		7 => 'Innere Wahrnehmung, Schlaf, Visualisierung, Klang und Stille rund ums dritte Auge.',
+		8 => 'Prägungen und Gewohnheiten erkennen, die eigene Wahrheit finden und den eigenen Weg gehen.',
+		9 => 'Energie wahrnehmen, die Essenz Change Now und der kostenlose FLUX Light Reset.',
+	);
+	return (string) apply_filters( 'mxco_pfad_blurb', isset( $b[ $nr ] ) ? $b[ $nr ] : '', $nr );
+}
+function mxco_pfade( $weeks ) {
+	$p = array();
+	foreach ( $weeks as $n => $x ) {
+		$k = $x['pfad_nr'];
+		if ( ! isset( $p[ $k ] ) ) { $p[ $k ] = array( 'nr' => $k, 'name' => $x['pfad'], 'von' => $n, 'bis' => $n, 'wochen' => array() ); }
+		$p[ $k ]['bis'] = $n; $p[ $k ]['wochen'][] = $n;
+	}
+	ksort( $p );
+	return $p;
+}
+function mxco_warum_html() {
+	return '<div class="mxco-warum"><h3>Warum dieser Weg? Auch wenn dich nicht alles gleich stark interessiert</h3><p>Dieser Jahresweg ist so aufgebaut, dass du die bestmögliche Grundlage für Fortschritt und echte Ergebnisse bekommst. Ein Thema baut auf dem anderen auf. Wir wissen, dass sich manche von euch vor allem für einen Bereich interessieren, zum Beispiel nur für Astralreisen. Gerade dafür ist die Vorbereitung wichtig: Wer im Alltag wach ist, seine Träume erinnert und innere Blockaden löst, erlebt Astralreisen leichter, klarer und tiefer.</p><p>Wenn dir ein Thema mal weniger liegt, mach trotzdem mit. Nimm dir mit, was dich weiterbringt, und geh in deinem Tempo weiter. Alle Wochen kannst du jederzeit nachlesen.</p></div>';
+}
+
+function mxco_info_html( $weeks, $mit_warum = true ) {
+	$h = '<div class="mxco-info"><h2>Ein Jahr, 52 Wochen</h2>';
+	$h .= '<p>Jede Woche bekommst du einen <b>Impuls</b>, eine kleine <b>Aufgabe</b> und eine <b>Frage</b>. Du schreibst auf, was du erlebst, entweder nur für dich in deinem Tagebuch oder zum Austausch mit anderen. Du gehst in deinem eigenen Tempo und fängst mit Woche 1 an, wann immer du dazukommst. Es ist kostenlos.</p>' . ( $mit_warum ? mxco_warum_html() : '' );
+	$h .= '';
+	$h .= '<h3>Diese Themen erwarten dich</h3><ol class="mxco-pfadliste">';
+	foreach ( mxco_pfade( $weeks ) as $p ) {
+		$h .= '<li><b>' . esc_html( $p['name'] ) . '</b> <span class="mxk-small">(Woche ' . (int) $p['von'] . ' bis ' . (int) $p['bis'] . ')</span><br><span class="mxco-blurb">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</span></li>';
+	}
+	$h .= '</ol><h3>So funktioniert es</h3><ul class="mxco-pfadliste"><li>Die nächste Woche öffnet sich frühestens nach ' . (int) ( mxco_min_sek() / DAY_IN_SECONDS ) . ' Tagen, spätestens nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</li><li>Dein Tagebuch ist privat, wenn du es nicht ausdrücklich teilst.</li><li>Du kannst die geteilten Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</li></ul></div>';
+	return $h;
+}
+
+function mxco_gate( $weeks = array() ) {
+	$pid = mxco_page_id();
+	$h = '<div class="mxco-willkommen"><h2>Willkommen in der Matrixxer Community</h2><p class="mxco-w1">Alle an einem Ort: lernen, üben, erzählen und sich austauschen.</p>'
+		. '<p>Ob du gerade erst anfängst oder schon lange unterwegs bist: Hier bist du nicht allein. Wir gehen gemeinsam ein Jahr lang Schritt für Schritt voran, und du bestimmst dein Tempo.</p>'
+		. '<p class="mxco-w3"><b>Nicki &amp; Jonathan laden dich ein.</b> Wir wünschen uns, dass wir hier alle an einem Ort zusammenkommen, uns gegenseitig inspirieren und nicht mehr jeder für sich allein unterwegs ist. Komm dazu, wir freuen uns auf dich.</p>' . ( function_exists( 'mxcx_zaehler_html' ) ? mxcx_zaehler_html() : '' ) . '</div>';
+	$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
+	$h .= mxco_warum_html();
+	$h .= '<div class="mxco-zwei">' . mxco_info_html( $weeks, false ) . '<div class="mxk-card mxco-gate mxco-anm"><h3>Kostenlos dabei sein</h3>';
+	$msgs = array( 'name' => 'Bitte gib deinen Vornamen ein.', 'email' => 'Bitte gib eine gültige E-Mail-Adresse ein.', 'passwort' => 'Das Passwort braucht mindestens 8 Zeichen.', 'vorhanden' => 'Zu dieser E-Mail-Adresse gibt es schon ein Konto. Bitte logge dich ein.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt. Bitte versuche es noch einmal.' );
+	$err = isset( $_GET['mxk_fehler'] ) ? sanitize_key( wp_unslash( $_GET['mxk_fehler'] ) ) : '';
+	if ( $err && isset( $msgs[ $err ] ) ) { $h .= '<p class="mxk-fehler">' . esc_html( $msgs[ $err ] ) . '</p>'; }
+	$h .= '<form class="mxk-reg" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxk_register"><input type="hidden" name="kurs" value="' . (int) $pid . '">';
+	$h .= '<p><label>Vorname<br><input type="text" name="mxk_vorname" required autocomplete="given-name"></label></p>';
+	$h .= '<p><label>Nachname (optional)<br><input type="text" name="mxk_nachname" autocomplete="family-name"></label></p>';
+	$h .= '<p><label>E-Mail-Adresse<br><input type="email" name="mxk_email" required autocomplete="email"></label></p>';
+	$h .= '<p><label>Passwort (mindestens 8 Zeichen)<br><input type="password" name="mxk_pass" required minlength="8" autocomplete="new-password"></label></p>';
+	$h .= '<p style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input type="text" name="mxk_website" tabindex="-1" autocomplete="off"></label></p>';
+	$h .= '<p class="mxk-small"><label><input type="checkbox" name="mx_newsletter_optin" value="yes"> Ich möchte den kostenlosen Newsletter erhalten (jederzeit abbestellbar).</label></p>';
+	$h .= '<p><button class="mxk-btn">Kostenlos dabei sein</button></p></form>';
+	$h .= '<p class="mxk-small"><a href="' . esc_url( mxk_login_url_for( $pid ) ) . '">Schon ein Konto? Einloggen</a></p></div></div>';
+	return $h;
+}
+
+function mxco_weekbox( $titel, $inhalt, $cls = '' ) {
+	if ( '' === trim( $inhalt ) ) { return ''; }
+	return '<div class="mxk-card mxco-box ' . esc_attr( $cls ) . '"><h3>' . esc_html( $titel ) . '</h3>' . wpautop( wp_kses_post( $inhalt ) ) . '</div>';
+}
+
+function mxco_fmt_text( $t ) { return nl2br( esc_html( $t ) ); }
+
+function mxco_entry_forms( $e, $ansicht_tagebuch = false ) {
+	$f = array( 'id' => (int) $e->id, 'woche' => (int) $e->woche ); if ( $ansicht_tagebuch ) { $f['ansicht'] = 'tagebuch'; }
+	return '<div class="mxco-actions">' . mxco_form( 'mxco_act', $f + array( 'do' => 'toggle' ), $e->geteilt ? 'Nicht mehr teilen' : 'Mit Community teilen', 'mxk-btn mxk-btn2 mxco-sm' )
+		. mxco_form( 'mxco_act', $f + array( 'do' => 'del' ), 'Löschen', 'mxk-btn mxk-btn2 mxco-sm' ) . '</div>';
+}
+
+function mxco_tb_form_oben( $uid, $weeks ) {
+	global $wpdb;
+	$s = mxco_stand( $uid ); $w = min( count( $s ), count( $weeks ) ); if ( $w < 1 || ! isset( $weeks[ $w ] ) ) { return ''; }
+	$heute = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND woche=%d AND tag=%s', $uid, $w, current_time( 'Y-m-d' ) ) );
+	$meld = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
+	$h = '<div class="mxk-card" id="tagebuch"><h3>Dein Tagebuch zu Woche ' . (int) $w . ': ' . esc_html( $weeks[ $w ]['titel'] ) . '</h3><p>Hier hältst du fest, was du in dieser Woche übst und erlebst. Jeder Eintrag gehört zu deiner aktuellen Woche. Unten findest du alle bisherigen Einträge.</p>' . mxco_meldung( $meld );
+	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save"><input type="hidden" name="ansicht" value="tagebuch">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . (int) $w . '">';
+	$h .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . ( $heute ? esc_textarea( $heute->text ) : '' ) . '</textarea>';
+	$h .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
+	$h .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute && $heute->geteilt ? ' checked' : '' ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
+	$h .= '<p><button class="mxk-btn">' . ( $heute ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form></div>';
+	return $h;
+}
+function mxco_tagebuch( $uid, $weeks ) {
+	global $wpdb;
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC, id DESC LIMIT 400', $uid ) );
+	$h = mxco_tb_form_oben( $uid, $weeks ) . '<div class="mxk-card"><h3>Meine bisherigen Einträge</h3>';
+	if ( ! $rows ) { return $h . '<p>Hier erscheinen deine Einträge, sobald du den ersten geschrieben hast.</p></div>'; }
+	$h .= '<p class="mxk-small">Nur du siehst deine privaten Einträge. Geteilte Einträge sind in der jeweiligen Woche für die Community sichtbar.</p></div>';
+	foreach ( $rows as $e ) {
+		$wt = isset( $weeks[ $e->woche ] ) ? $weeks[ $e->woche ]['titel'] : '';
+		$h .= '<div class="mxk-card mxco-entry"><div class="mxco-meta"><b>' . esc_html( date_i18n( 'j. F Y', strtotime( $e->tag ) ) ) . '</b> · <a href="' . esc_url( mxco_url( array( 'woche' => (int) $e->woche ) ) ) . '">Woche ' . (int) $e->woche . ( $wt ? ': ' . esc_html( $wt ) : '' ) . '</a> · ' . ( $e->geteilt ? 'geteilt' : 'privat' ) . '</div><p>' . mxco_fmt_text( $e->text ) . '</p>' . apply_filters( 'mxco_eintrag_extra', '', $e ) . mxco_entry_forms( $e, true ) . '</div>';
+	}
+	return $h;
+}
+
+function mxco_feed( $uid, $w, $cur ) {
+	global $wpdb;
+	$te = mxco_t( 'eintrag' ); $ta = mxco_t( 'antwort' );
+	$n = max( 1, min( 8, (int) ( $_GET['seite'] ?? 1 ) ) ); $per = 10;
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $te WHERE woche=%d AND geteilt=1 ORDER BY datum DESC LIMIT %d", $w, $per * $n + 1 ) );
+	$more = count( $rows ) > $per * $n; $rows = array_slice( $rows, 0, $per * $n );
+	$h = '<h3 class="mxco-h" id="community">Von der Community</h3>';
+	if ( ! $rows ) { return $h . '<div class="mxk-card"><p>Noch hat niemand etwas geteilt. ' . ( $w > $cur ? '' : 'Sei die oder der Erste: Schreibe oben in dein Tagebuch und setze den Haken bei „Mit der Community teilen“.' ) . '</p></div>'; }
+	$ids = array_map( function ( $r ) { return (int) $r->id; }, $rows );
+	$ans = $wpdb->get_results( 'SELECT * FROM ' . $ta . ' WHERE eintrag_id IN (' . implode( ',', $ids ) . ') ORDER BY datum ASC' );
+	$by = array(); foreach ( $ans as $a ) { $by[ $a->eintrag_id ][] = $a; }
+	foreach ( $rows as $e ) {
+		$mine = (int) $e->user_id === $uid;
+		$h .= '<div class="mxk-card mxco-entry" id="e' . (int) $e->id . '"><div class="mxco-meta"><b>' . esc_html( $mine ? 'Du' : mxco_name( $e->user_id ) ) . '</b> · ' . esc_html( date_i18n( 'j. F', strtotime( $e->tag ) ) ) . '</div><p>' . mxco_fmt_text( $e->text ) . '</p>';
+		if ( $mine ) { $h .= mxco_entry_forms( $e ); }
+		foreach ( (array) ( $by[ $e->id ] ?? array() ) as $a ) {
+			$h .= '<div class="mxco-reply"><div class="mxco-meta"><b>' . esc_html( (int) $a->user_id === $uid ? 'Du' : mxco_name( $a->user_id ) ) . '</b> · ' . esc_html( date_i18n( 'j. F', strtotime( $a->datum ) ) ) . '</div><p>' . mxco_fmt_text( $a->text ) . '</p>';
+			if ( (int) $a->user_id === $uid || $mine || current_user_can( 'manage_options' ) ) { $h .= mxco_form( 'mxco_act', array( 'do' => 'replydel', 'id' => (int) $a->id, 'woche' => $w ), 'Antwort löschen', 'mxk-btn mxk-btn2 mxco-sm' ); }
+			$h .= '</div>';
+		}
+		if ( $w > $cur ) { $h .= '</div>'; continue; }
+		$h .= '<details class="mxco-antwort"><summary>Antworten</summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_act">' . wp_nonce_field( 'mxco_act', '_wpnonce', true, false ) . '<input type="hidden" name="do" value="reply"><input type="hidden" name="id" value="' . (int) $e->id . '"><textarea name="text" rows="3" maxlength="1500" required placeholder="Deine Antwort ..."></textarea><button class="mxk-btn mxco-sm">Antwort senden</button></form></details></div>';
+	}
+	if ( $more ) { $h .= '<p><a class="mxk-btn mxk-btn2" style="display:inline-block" href="' . esc_url( mxco_url( array( 'woche' => $w, 'seite' => $n + 1 ) ) . '#community' ) . '">Mehr anzeigen</a></p>'; }
+	return $h;
+}
+
+function mxco_counts() {
+	global $wpdb;
+	$out = array();
+	foreach ( (array) $wpdb->get_results( 'SELECT woche, COUNT(*) AS n FROM ' . mxco_t( 'eintrag' ) . ' WHERE geteilt=1 GROUP BY woche' ) as $r ) { $out[ (int) $r->woche ] = (int) $r->n; }
+	return $out;
+}
+
+function mxco_lesen( $uid, $weeks, $cur ) {
+	global $wpdb;
+	$cnt = mxco_counts();
+	$h = '<div class="mxk-card"><h3>Beiträge der Community</h3><p>Hier liest du, was andere geteilt haben, sortiert nach Themen und Wochen. Du kannst auch in Wochen lesen, die du noch nicht erreicht hast. Antworten und schreiben kannst du in den Wochen, in denen du schon bist.</p></div>';
+	$new = $wpdb->get_results( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE geteilt=1 ORDER BY datum DESC LIMIT 8' );
+	if ( $new ) {
+		$h .= '<h3 class="mxco-h">Neueste Beiträge</h3>';
+		foreach ( $new as $e ) {
+			$wt = isset( $weeks[ $e->woche ] ) ? $weeks[ $e->woche ]['titel'] : '';
+			$h .= '<div class="mxk-card mxco-entry"><div class="mxco-meta"><b>' . esc_html( (int) $e->user_id === $uid ? 'Du' : mxco_name( $e->user_id ) ) . '</b> · <a href="' . esc_url( mxco_url( array( 'woche' => (int) $e->woche ) ) . '#e' . (int) $e->id ) . '">Woche ' . (int) $e->woche . ( $wt ? ': ' . esc_html( $wt ) : '' ) . '</a></div><p>' . esc_html( wp_trim_words( $e->text, 40 ) ) . '</p></div>';
+		}
+	}
+	$h .= '<h3 class="mxco-h">Nach Themen</h3>';
+	foreach ( mxco_pfade( $weeks ) as $p ) {
+		$sum = 0; $hat = false;
+		foreach ( $p['wochen'] as $n ) { $sum += (int) ( $cnt[ $n ] ?? 0 ); if ( $n === $cur ) { $hat = true; } }
+		$h .= '<details class="mxco-liste mxco-pfad"' . ( $hat ? ' open' : '' ) . '><summary>Pfad ' . (int) $p['nr'] . ': ' . esc_html( $p['name'] ) . ' <span class="mxk-small">· ' . $sum . ' Beiträge</span></summary><p class="mxk-small">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</p><ul>';
+		foreach ( $p['wochen'] as $n ) {
+			$h .= '<li class="' . ( $n > $cur ? 'mxco-zu' : ( $n === $cur ? 'mxco-an' : '' ) ) . '"><a href="' . esc_url( mxco_url( array( 'woche' => $n ) ) ) . '">Woche ' . $n . ': ' . esc_html( $weeks[ $n ]['titel'] ) . '</a> <span class="mxk-small">· ' . (int) ( $cnt[ $n ] ?? 0 ) . ' Beiträge' . ( $n === $cur ? ' · du bist hier' : ( $n > $cur ? ' · nur lesen' : '' ) ) . '</span></li>';
+		}
+		$h .= '</ul></details>';
+	}
+	return $h;
+}
+
+function mxco_shortcode() {
+	$weeks = mxco_weeks();
+	if ( ! $weeks ) { return '<p>Die Community wird gerade vorbereitet.</p>'; }
+	if ( ! is_user_logged_in() ) { return '<div class="mxk mxco">' . mxco_gate( $weeks ) . '</div>'; }
+	$uid = get_current_user_id(); $s = mxco_stand( $uid ); $max = count( $weeks );
+	$h = '<div class="mxk mxco">' . apply_filters( 'mxco_oben', '', $uid );
+	if ( ! $s ) {
+		$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
+		$h .= '<div class="mxco-zwei">' . mxco_info_html( $weeks ) . '<div class="mxk-card mxco-gate mxco-anm"><h3>Schön, dass du da bist, ' . esc_html( mxco_name( $uid ) ) . '</h3><p>Du startest mit Woche 1 und gehst in deinem eigenen Tempo weiter.</p>' . mxco_form( 'mxco_start', array(), 'Mit Woche 1 starten', 'mxk-btn', '<p class="mxk-small"><label><input type="checkbox" name="mxcx_mail" value="1"> Ich möchte einmal pro Woche eine Erinnerung per E-Mail mit meiner aktuellen Woche (jederzeit abbestellbar).</label></p>' ) . '</div></div></div>';
+		return $h;
+	}
+	$cur = count( $s );
+	if ( (int) get_user_meta( $uid, 'mxco_aktuell', true ) !== $cur ) { update_user_meta( $uid, 'mxco_aktuell', $cur ); }
+	$ans = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
+	if ( 'tagebuch' === $ans ) { return $h . mxco_tabs( 'tagebuch' ) . mxco_tagebuch( $uid, $weeks ) . '</div>'; }
+	if ( 'lesen' === $ans ) { return $h . mxco_tabs( 'lesen' ) . mxco_lesen( $uid, $weeks, $cur ) . '</div>'; }
+	if ( 'geschenke' === $ans && function_exists( 'mxcx_geschenke_tab' ) ) { return $h . mxco_tabs( 'geschenke' ) . mxcx_geschenke_tab( $uid ) . '</div>'; }
+	$fx = apply_filters( 'mxco_ansicht', null, $ans, $uid );
+	if ( is_string( $fx ) ) { return $h . mxco_tabs( $ans ) . $fx . '</div>'; }
+	$w = isset( $_GET['woche'] ) ? max( 1, min( $max, (int) $_GET['woche'] ) ) : $cur;
+	if ( ! isset( $weeks[ $w ] ) ) { $w = $cur; }
+	$wk = $weeks[ $w ]; $streak = mxco_streak( $uid );
+	$h .= mxco_tabs( 'woche' );
+	// Kopf
+	$h .= '<div class="mxk-card mxco-head"><div class="mxk-row"><span><b>Woche ' . $w . ' von ' . $max . '</b>' . ( $wk['pfad'] ? ' · Pfad ' . (int) $wk['pfad_nr'] . ': ' . esc_html( $wk['pfad'] ) : '' ) . '</span><span class="mxk-small">' . ( $streak >= 2 ? esc_html( $streak ) . ' Tage in Folge dabei' : '' ) . '</span></div>' . mxk_bar( (int) round( 100 * $cur / $max ) ) . '</div>';
+	// Wochenliste (Seitenspalte)
+	$cnt = mxco_counts();
+	$liste = '<details class="mxco-liste"><summary>Alle Wochen</summary>';
+	$last = -1;
+	foreach ( $weeks as $n => $x ) {
+		if ( $x['pfad_nr'] !== $last ) { $liste .= ( $last >= 0 ? '</ul>' : '' ) . '<h4>Pfad ' . (int) $x['pfad_nr'] . ': ' . esc_html( $x['pfad'] ) . '</h4><ul>'; $last = $x['pfad_nr']; }
+		$liste .= '<li class="' . ( $n > $cur ? 'mxco-zu' : ( $n === $w ? 'mxco-an' : '' ) ) . '"><a href="' . esc_url( mxco_url( array( 'woche' => $n ) ) ) . '">Woche ' . $n . ': ' . esc_html( $x['titel'] ) . '</a>' . ( $n > $cur ? ' <span class="mxk-small">(nur lesen)</span>' : '' ) . ( ! empty( $cnt[ $n ] ) ? ' <span class="mxk-small">· ' . (int) $cnt[ $n ] . ' Beitr.</span>' : '' ) . '</li>';
+	}
+	$liste .= '</ul></details>';
+	$aside = '<aside class="mxco-aside">' . ( function_exists( 'mxcx_aside_html' ) ? mxcx_aside_html( $uid ) : '' ) . apply_filters( 'mxco_aside', '', $uid ) . $liste . '</aside>';
+	// Hauptspalte
+	$main = '<h2 class="mxco-titel">Woche ' . $w . ': ' . esc_html( $wk['titel'] ) . '</h2>';
+	if ( $w > $cur ) {
+		$main .= '<div class="mxk-card mxco-weiter"><p>Diese Woche ist für dich noch nicht geöffnet. Du kannst schon lesen, was andere geteilt haben. Schreiben und antworten kannst du, sobald du in dieser Woche bist.</p><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url() ) . '">Zurück zu deiner Woche ' . (int) $cur . '</a></p></div>';
+		$main .= mxco_weekbox( 'Frage dieser Woche', $wk['frage'], 'mxco-frage' );
+		$main .= mxco_feed( $uid, $w, $cur );
+		return $h . '<div class="mxco-lay"><div class="mxco-main">' . $main . '</div>' . $aside . '</div></div>';
+	}
+	if ( $cur <= 2 && $w <= 2 ) { $main .= mxco_warum_html(); }
+	$main .= mxco_dreier( $wk );
+	// Tagebuch heute
+	global $wpdb;
+	$heute = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND woche=%d AND tag=%s', $uid, $w, current_time( 'Y-m-d' ) ) );
+	$meld = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
+	$main .= '<div class="mxk-card" id="tagebuch"><h3>Dein Tagebuch für heute</h3>' . mxco_meldung( $meld );
+	$main .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . $w . '">';
+	$main .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . ( $heute ? esc_textarea( $heute->text ) : '' ) . '</textarea>';
+	$main .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
+	$main .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute && $heute->geteilt ? ' checked' : '' ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
+	$main .= '<p><button class="mxk-btn">' . ( $heute ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form>';
+	$main .= '<p class="mxk-small">Du kannst jeden Tag zurückkommen und einen neuen Eintrag schreiben.</p></div>';
+	// Weiter
+	if ( $w === $cur && $cur < $max ) {
+		$last_ts = $s[ $cur - 1 ];
+		if ( mxco_kann_weiter( $s ) ) {
+			$main .= '<div class="mxk-card mxco-weiter"><p>Bereit für die nächste Woche? Sie öffnet sich sonst von selbst am <b>' . esc_html( mxco_datum( $last_ts + mxco_max_sek() ) ) . '</b>.</p>' . mxco_form( 'mxco_weiter', array(), 'Weiter zu Woche ' . ( $cur + 1 ), 'mxk-btn' ) . '</div>';
+		} else {
+			$main .= '<div class="mxk-card mxco-weiter"><p class="mxk-small">Woche ' . ( $cur + 1 ) . ' kannst du ab dem <b>' . esc_html( mxco_datum( $last_ts + mxco_min_sek() ) ) . '</b> öffnen. Spätestens am ' . esc_html( mxco_datum( $last_ts + mxco_max_sek() ) ) . ' öffnet sie sich von selbst.</p></div>';
+		}
+	}
+	// Mitglieder in dieser Woche
+	$anz = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxco_aktuell' AND meta_value=%d", $w ) );
+	if ( $anz >= 2 ) { $main .= '<p class="mxk-small mxco-anz">' . ( $w === $cur ? 'Du und ' . ( $anz - 1 ) . ( 2 === $anz ? ' weitere Person sind' : ' weitere Personen sind' ) . ' gerade in dieser Woche.' : $anz . ' Personen sind gerade in dieser Woche.' ) . '</p>'; }
+	$main .= mxco_feed( $uid, $w, $cur );
+	return $h . '<div class="mxco-lay"><div class="mxco-main">' . $main . '</div>' . $aside . '</div></div>';
+}
+
+// Reiter oben: Meine Woche, Beitraege lesen, Mein Tagebuch, Geschenke
+function mxco_tabs( $aktiv ) {
+	$t = array( 'woche' => array( 'Meine Woche', mxco_url() ), 'lesen' => array( 'Beiträge lesen', mxco_url( array( 'ansicht' => 'lesen' ) ) ), 'tagebuch' => array( 'Mein Tagebuch', mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) );
+	if ( function_exists( 'mxcx_aktiv' ) && mxcx_aktiv() ) { $t['geschenke'] = array( 'Geschenke', mxco_url( array( 'ansicht' => 'geschenke' ) ) ); }
+	$h = '<nav class="mxco-tabs" aria-label="Community">';
+	$t = apply_filters( 'mxco_tabs', $t );
+	$fx = apply_filters( 'mxco_tabs_html', null, $aktiv, $t ); if ( is_string( $fx ) ) { return $fx; }
+	foreach ( $t as $k => $x ) { $h .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '>' . esc_html( $x[0] ) . '</a>'; }
+	return $h . '</nav>';
+}
+
+// Impuls, Aufgabe, Frage als drei Reiter (ohne JavaScript stehen alle drei untereinander)
+function mxco_dreier( $wk ) {
+	$p = array( array( 'Impuls', $wk['impuls'], '' ), array( 'Aufgabe', $wk['aufgabe'], 'mxco-aufgabe' ), array( 'Frage', $wk['frage'], 'mxco-frage' ) );
+	$h = '<div class="mxk-card mxco-3" id="mxco3"><div class="mxco-3t" role="tablist">';
+	foreach ( $p as $i => $x ) { if ( '' === trim( $x[1] ) ) { continue; } $h .= '<button type="button" role="tab" data-t="' . $i . '" class="' . ( 0 === $i ? 'is-on' : '' ) . '">' . esc_html( $x[0] ) . '</button>'; }
+	$h .= '</div>';
+	foreach ( $p as $i => $x ) { if ( '' === trim( $x[1] ) ) { continue; } $h .= '<div class="mxco-3p ' . esc_attr( $x[2] ) . ( 0 === $i ? ' is-on' : '' ) . '" data-t="' . $i . '"><h3>' . esc_html( $x[0] ) . '</h3>' . wpautop( wp_kses_post( $x[1] ) ) . '</div>'; }
+	$h .= '</div><script>(function(){var c=document.getElementById("mxco3");if(!c)return;c.className+=" js";var b=c.querySelectorAll(".mxco-3t button"),p=c.querySelectorAll(".mxco-3p");function s(t){for(var i=0;i<b.length;i++){b[i].classList.toggle("is-on",b[i].getAttribute("data-t")===t)}for(var j=0;j<p.length;j++){p[j].classList.toggle("is-on",p[j].getAttribute("data-t")===t)}}for(var i=0;i<b.length;i++){b[i].addEventListener("click",function(){s(this.getAttribute("data-t"))})}})();</script>';
+	return $h;
+}
+add_shortcode( 'mx_community', 'mxco_shortcode' );
+
+// Community-Seite: kein Cache fuer Eingeloggte, kein Index, Seitenleiste weg
+add_action( 'template_redirect', function () {
+	if ( ! mxco_is_page() || ! is_user_logged_in() ) { return; }
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) { define( 'DONOTCACHEPAGE', true ); }
+	nocache_headers();
+	if ( ! headers_sent() ) { header( 'X-LiteSpeed-Cache-Control: no-cache' ); }
+	do_action( 'litespeed_control_set_nocache', 'Matrixxer Core: Community' );
+}, 0 );
+add_filter( 'wp_robots', function ( $r ) { if ( mxco_is_page() ) { $r['noindex'] = true; $r['nofollow'] = true; } return $r; } );
+add_filter( 'body_class', function ( $c ) { if ( mxco_is_page() ) { $c[] = 'mxk-seite'; $c[] = 'mxco-seite'; } return $c; } );
+
+// ===========================================================================
+// 6) Admin: Einrichtung und Beitraege
+// ===========================================================================
+add_action( 'admin_menu', function () {
+	add_submenu_page( 'edit.php?post_type=mx_woche', 'Einrichtung', 'Einrichtung & Beiträge', 'manage_options', 'mxco-admin', 'mxco_admin_page' );
+} );
+function mxco_admin_back( $msg ) { set_transient( 'mxco_msg_' . get_current_user_id(), $msg, 300 ); wp_safe_redirect( admin_url( 'edit.php?post_type=mx_woche&page=mxco-admin' ) ); exit; }
+function mxco_import_wochen() {
+	$f = MXC_DIR . 'data/community-wochen.json';
+	$d = is_readable( $f ) ? json_decode( (string) file_get_contents( $f ), true ) : null;
+	if ( ! is_array( $d ) || empty( $d['wochen'] ) ) { return array( 0, 0 ); }
+	$neu = 0; $da = 0; $pf = (array) $d['pfade'];
+	foreach ( $d['wochen'] as $r ) {
+		list( $nr, $pi, $titel, $impuls, $aufgabe, $frage ) = $r;
+		$ex = get_posts( array( 'post_type' => 'mx_woche', 'post_status' => 'any', 'numberposts' => 1, 'meta_key' => '_mxco_nr', 'meta_value' => (int) $nr, 'fields' => 'ids', 'suppress_filters' => true ) );
+		if ( $ex ) { $da++; continue; }
+		$id = wp_insert_post( array( 'post_type' => 'mx_woche', 'post_status' => 'publish', 'post_title' => $titel ) );
+		if ( ! $id || is_wp_error( $id ) ) { continue; }
+		update_post_meta( $id, '_mxco_nr', (int) $nr ); update_post_meta( $id, '_mxco_pfad_nr', (int) $pi + 1 ); update_post_meta( $id, '_mxco_pfad', (string) ( $pf[ $pi ] ?? '' ) );
+		update_post_meta( $id, '_mxco_impuls', $impuls ); update_post_meta( $id, '_mxco_aufgabe', $aufgabe ); update_post_meta( $id, '_mxco_frage', $frage );
+		$neu++;
+	}
+	return array( $neu, $da );
+}
+add_action( 'admin_post_mxco_import', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxco_import' );
+	list( $neu, $da ) = mxco_import_wochen();
+	mxco_admin_back( $neu ? $neu . ' Wochen angelegt' . ( $da ? ', ' . $da . ' waren schon da und blieben unverändert.' : '.' ) : ( $da ? 'Alle ' . $da . ' Wochen waren schon da. Es wurde nichts verändert.' : 'Die Datei mit den Wochen wurde nicht gefunden.' ) );
+} );
+add_action( 'admin_post_mxco_page', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxco_page' );
+	$id = mxco_page_id();
+	if ( ! $id || ! get_post( $id ) ) {
+		$ex = get_page_by_path( 'community' );
+		if ( $ex && false !== strpos( (string) $ex->post_content, '[mx_community]' ) ) { $id = $ex->ID; }
+		elseif ( $ex ) { mxco_admin_back( 'Es gibt schon eine Seite mit der Adresse /community/, die nicht von diesem Modul stammt. Bitte benenne sie um oder lösche sie und klicke dann noch einmal.' ); }
+		else { $id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Community', 'post_name' => 'community', 'post_content' => '[mx_community]' ) ); }
+	}
+	if ( ! $id || is_wp_error( $id ) ) { mxco_admin_back( 'Die Seite konnte nicht angelegt werden.' ); }
+	update_option( 'mxco_page', (int) $id, false ); update_post_meta( $id, '_mxk_zugang', 'frei' );
+	mxco_admin_back( 'Die Seite „Community“ ist angelegt: ' . get_permalink( $id ) );
+} );
+add_action( 'admin_post_mxco_admin_del', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxco_admin_del' );
+	global $wpdb; $id = (int) ( $_POST['id'] ?? 0 );
+	if ( $id ) { $wpdb->delete( mxco_t( 'antwort' ), array( 'eintrag_id' => $id ) ); $wpdb->delete( mxco_t( 'eintrag' ), array( 'id' => $id ) ); }
+	mxco_admin_back( 'Beitrag gelöscht.' );
+} );
+function mxco_admin_page() {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+	global $wpdb;
+	$msg = get_transient( 'mxco_msg_' . get_current_user_id() ); delete_transient( 'mxco_msg_' . get_current_user_id() );
+	$wn = count( mxco_weeks() ); $pid = mxco_page_id(); $te = mxco_t( 'eintrag' );
+	$mitgl = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxco_stand'" );
+	$eint = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $te" ); $gtl = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $te WHERE geteilt=1" );
+	echo '<div class="wrap"><h1>Community: Einrichtung und Beiträge</h1>';
+	if ( $msg ) { echo '<div class="notice notice-success"><p>' . esc_html( $msg ) . '</p></div>'; }
+	echo '<h2>Schritt 1: Die 52 Wochen anlegen</h2><p>Aktuell vorhanden: <b>' . $wn . '</b> Wochen. Die Texte kannst du danach unter „Community → Alle Wochen“ jederzeit ändern. Wochen, die es schon gibt, werden beim Anlegen nie überschrieben.</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_import">' . wp_nonce_field( 'mxco_import', '_wpnonce', true, false ) . '<button class="button button-primary">52 Wochen anlegen</button></form>';
+	echo '<h2>Schritt 2: Die Seite „Community“ anlegen</h2>';
+	if ( $pid && get_post( $pid ) ) { echo '<p>Die Seite ist angelegt: <a href="' . esc_url( get_permalink( $pid ) ) . '" target="_blank">' . esc_html( get_permalink( $pid ) ) . '</a></p>'; }
+	else { echo '<p>Legt die Seite mit der Adresse /community/ an. Danach kannst du sie in dein Menü einfügen.</p>'; }
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_page">' . wp_nonce_field( 'mxco_page', '_wpnonce', true, false ) . '<button class="button button-primary">' . ( $pid ? 'Seite prüfen' : 'Seite anlegen' ) . '</button></form>';
+	echo '<h2>Zahlen</h2><p>Gestartete Mitglieder: <b>' . $mitgl . '</b> · Einträge insgesamt: <b>' . $eint . '</b> · davon geteilt: <b>' . $gtl . '</b></p>';
+	echo '<h2>Geteilte Beiträge (neueste zuerst)</h2>';
+	$rows = $wpdb->get_results( "SELECT * FROM $te WHERE geteilt=1 ORDER BY datum DESC LIMIT 50" );
+	if ( ! $rows ) { echo '<p>Noch nichts geteilt.</p>'; }
+	else {
+		echo '<table class="widefat striped"><thead><tr><th>Datum</th><th>Woche</th><th>Von</th><th>Text</th><th></th></tr></thead><tbody>';
+		foreach ( $rows as $r ) {
+			echo '<tr><td>' . esc_html( $r->datum ) . '</td><td>' . (int) $r->woche . '</td><td>' . esc_html( mxco_name( $r->user_id ) ) . '</td><td>' . esc_html( wp_trim_words( $r->text, 40 ) ) . '</td><td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Beitrag wirklich löschen?\')"><input type="hidden" name="action" value="mxco_admin_del"><input type="hidden" name="id" value="' . (int) $r->id . '">' . wp_nonce_field( 'mxco_admin_del', '_wpnonce', true, false ) . '<button class="button">Löschen</button></form></td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+	echo '</div>';
+}

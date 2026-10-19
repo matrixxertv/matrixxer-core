@@ -1,0 +1,172 @@
+<?php
+/**
+ * Matrixxer Core: Admin-Bereich fuer das Handy / die App (Praefix mxap_).
+ * Reiter "Admin" in der Community und in der App, nur fuer Administratoren (Recht manage_options).
+ * Nutzt die vorhandenen Speicher- und Mail-Funktionen der Module (FLUX-Fragen, Wochenfragen, Support) und gibt Frequenzen frei.
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+function mxap_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
+function mxap_url( $a = array() ) { return mxco_url( array_merge( array( 'ansicht' => 'admin' ), $a ) ); }
+function mxap_antw() { return array( 'Ja' => 'Ja', 'Nein' => 'Nein', 'Vielleicht' => 'Vielleicht', 'Mehr oder weniger' => 'Mehr oder weniger', 'Keine Antwort' => 'Keine Antwort' ); }
+function mxap_n( $uid ) { $k = 'mxap_m_' . $uid; $m = get_transient( $k ); if ( $m ) { delete_transient( $k ); } return $m ? (string) $m : ''; }
+function mxap_melde( $uid, $txt ) { set_transient( 'mxap_m_' . $uid, $txt, 120 ); }
+
+add_filter( 'mxco_tabs', function ( $t ) { if ( mxap_ok() ) { $t['admin'] = array( 'Admin', mxap_url() ); } return $t; }, 101 );
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'admin' === $ans && mxap_ok() ? mxap_html( $uid ) : $x; }, 10, 3 );
+
+// ---------------------------------------------------------------------------
+// Aktionen (ueber die normale Seite, mit Weiterleitung zurueck)
+// ---------------------------------------------------------------------------
+add_action( 'init', function () {
+	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['mxap_fe'] ) || is_admin() ) { return; }
+	if ( ! mxap_ok() ) { return; }
+	$uid = get_current_user_id();
+	$P = wp_unslash( $_POST );
+	if ( empty( $P['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( $P['_wpnonce'] ), 'mxap' ) ) { mxap_melde( $uid, 'Die Seite war zu lange offen. Bitte noch einmal versuchen.' ); wp_safe_redirect( mxap_url() ); exit; }
+	$akt = sanitize_key( $P['akt'] ?? '' ); $id = (int) ( $P['id'] ?? 0 ); $ziel = mxap_url();
+	if ( 'flux' === $akt && $id && 'mx_flux_frage' === get_post_type( $id ) ) {
+		$ziel = mxap_url( array( 'bereich' => 'flux', 'id' => $id ) );
+		$qs = (array) get_post_meta( $id, '_mxff_qs', true ); $as = array(); $ts = array();
+		foreach ( $qs as $i => $q ) { $v = (string) ( $P['a'][ $i ] ?? '' ); if ( isset( mxap_antw()[ $v ] ) ) { $as[ $i ] = $v; } $t = trim( (string) ( $P['t'][ $i ] ?? '' ) ); if ( '' !== $t ) { $ts[ $i ] = $t; } }
+		$senden = 'senden' === ( $P['modus'] ?? '' );
+		delete_transient( 'mxff_err_' . $uid );
+		$_POST = array( 'mxff_admin_nonce' => wp_create_nonce( 'mxff_admin' ), 'mxff_a' => wp_slash( $as ), 'mxff_t' => wp_slash( $ts ), 'mxff_note' => wp_slash( (string) ( $P['note'] ?? '' ) ), 'mxff_reply_email' => wp_slash( (string) ( $P['email'] ?? '' ) ) );
+		if ( $senden ) { $_POST['mxff_send'] = '1'; }
+		do_action( 'save_post_mx_flux_frage', $id );
+		$err = get_transient( 'mxff_err_' . $uid ); if ( $err ) { delete_transient( 'mxff_err_' . $uid ); }
+		mxap_melde( $uid, $err ? (string) $err : ( $senden ? 'Gespeichert und an den Kunden gesendet.' : 'Gespeichert.' ) );
+		wp_safe_redirect( $ziel ); exit;
+	}
+	if ( 'woche' === $akt && $id && 'mx_flux_woche' === get_post_type( $id ) ) {
+		$ziel = mxap_url( array( 'bereich' => 'woche' ) ) . '#mxap-w' . $id;
+		$_POST = array( 'mxcb_fq_nonce' => wp_create_nonce( 'mxcb_fq_admin' ), 'mxcb_fq_a' => wp_slash( (string) ( $P['a'] ?? '' ) ), 'mxcb_fq_t' => wp_slash( (string) ( $P['t'] ?? '' ) ) );
+		if ( ! empty( $P['hide'] ) ) { $_POST['mxcb_fq_hide'] = '1'; }
+		do_action( 'save_post_mx_flux_woche', $id );
+		mxap_melde( $uid, 'Gespeichert. Das Mitglied bekommt einmalig eine Mail, wenn eine Antwort dabei ist.' );
+		wp_safe_redirect( $ziel ); exit;
+	}
+	if ( 'support' === $akt && $id && 'mx_support' === get_post_type( $id ) ) {
+		$ziel = mxap_url( array( 'bereich' => 'support', 'id' => $id ) );
+		delete_transient( 'mxsp_err_' . $uid ); delete_transient( 'mxsp_ok_' . $uid );
+		$_POST = array( 'mxsp_an' => wp_create_nonce( 'mxsp_antwort' ), 'mxsp_antwort' => wp_slash( (string) ( $P['text'] ?? '' ) ) );
+		if ( 'senden' === ( $P['modus'] ?? '' ) ) { $_POST['mxsp_senden'] = '1'; } elseif ( 'erledigt' === ( $P['modus'] ?? '' ) ) { $_POST['mxsp_erledigt'] = '1'; }
+		do_action( 'save_post_mx_support', $id );
+		$m = get_transient( 'mxsp_err_' . $uid ) ?: get_transient( 'mxsp_ok_' . $uid ); delete_transient( 'mxsp_err_' . $uid ); delete_transient( 'mxsp_ok_' . $uid );
+		mxap_melde( $uid, $m ? (string) $m : 'Gespeichert.' );
+		wp_safe_redirect( $ziel ); exit;
+	}
+	if ( 'frei' === $akt && $id && 'mx_freq' === get_post_type( $id ) ) {
+		$ziel = mxap_url( array( 'bereich' => 'frei' ) );
+		if ( 'ja' === ( $P['modus'] ?? '' ) ) { wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) ); mxap_melde( $uid, 'Freigegeben.' ); }
+		elseif ( 'nein' === ( $P['modus'] ?? '' ) ) { wp_trash_post( $id ); mxap_melde( $uid, 'Abgelehnt (liegt im Papierkorb und lässt sich dort wiederherstellen).' ); }
+		wp_safe_redirect( $ziel ); exit;
+	}
+	wp_safe_redirect( $ziel ); exit;
+}, 30 );
+
+// ---------------------------------------------------------------------------
+// Darstellung
+// ---------------------------------------------------------------------------
+function mxap_css() {
+	return '<style>.mxap,.mxap *{color:#14112b}.mxap .mxk-card{background:#f5f3fb}.mxap a.mxap-z{display:inline-block;margin:0 0 10px;font-weight:700;color:#5b34d1!important}.mxap-meld{background:#e7f6ec;border:1px solid #9bd3ad;border-radius:14px;padding:12px 16px;margin:0 0 16px;font-weight:700}'
+		. '.mxap-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 18px}.mxap-k{display:block;padding:16px;border-radius:16px;background:#fff;border:1px solid #e4e0f2;text-decoration:none!important;box-shadow:0 3px 12px rgba(30,20,80,.06)}.mxap-k b{display:block;font-size:1.05rem}.mxap-k small{display:block;margin-top:4px;color:#4d4a63}'
+		. '.mxap-b{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:800;color:#fff!important;background:#b8302f}.mxap-b.n{background:#1a7f37}'
+		. '.mxap-opt{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mxap-opt label{cursor:pointer}.mxap-opt input{position:absolute;opacity:0;pointer-events:none}.mxap-opt span{display:inline-block;padding:10px 16px;border-radius:12px;border:2px solid #d6d0ee;background:#fff;font-weight:700}.mxap-opt input:checked+span{background:#6a3df0;border-color:#6a3df0;color:#fff!important}'
+		. '.mxap textarea,.mxap input[type=text],.mxap input[type=email]{width:100%;padding:10px;border-radius:10px;border:1px solid #c9c2e6;background:#fff;font-size:16px}.mxap-f{border-top:1px solid #e4e0f2;padding:14px 0}.mxap-btn{display:inline-block;margin:6px 8px 0 0;padding:13px 20px;border:0;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important}.mxap-btn.zw{background:#fff;border:2px solid #6a3df0;color:#4b2fd0!important}.mxap-btn.rot{background:#b8302f}'
+		. '</style>';
+}
+function mxap_form_kopf( $akt, $id, $n ) { return '<form method="post" class="mxap-form"><input type="hidden" name="mxap_fe" value="1"><input type="hidden" name="akt" value="' . esc_attr( $akt ) . '"><input type="hidden" name="id" value="' . (int) $id . '"><input type="hidden" name="_wpnonce" value="' . esc_attr( $n ) . '">'; }
+function mxap_zaehl( $k ) { return function_exists( 'mxm_zaehler' ) ? mxm_zaehler( $k ) : null; }
+function mxap_badge( $z ) { return null === $z ? '' : '<span class="mxap-b' . ( $z ? '' : ' n' ) . '">' . ( $z ? (int) $z . ' offen' : 'alles erledigt' ) . '</span>'; }
+function mxap_html( $uid ) {
+	$n = wp_create_nonce( 'mxap' ); $b = isset( $_GET['bereich'] ) ? sanitize_key( wp_unslash( $_GET['bereich'] ) ) : ''; $id = isset( $_GET['id'] ) ? (int) $_GET['id'] : 0;
+	$h = mxap_css() . '<div class="mxap">'; $m = mxap_n( $uid ); if ( $m ) { $h .= '<div class="mxap-meld">' . esc_html( $m ) . '</div>'; }
+	if ( '' !== $b ) { $h .= '<a class="mxap-z" href="' . esc_url( mxap_url() ) . '">&larr; Admin-Übersicht</a>'; }
+	if ( 'flux' === $b ) { $h .= $id ? mxap_flux_detail( $id, $n ) : mxap_flux_liste(); }
+	elseif ( 'woche' === $b ) { $h .= mxap_woche( $n ); }
+	elseif ( 'support' === $b ) { $h .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
+	elseif ( 'frei' === $b ) { $h .= mxap_frei( $n ); }
+	else {
+		$h .= '<div class="mxk-card"><h3>Admin</h3><p class="mxk-small" style="margin:0">Hier beantwortest du alles direkt am Handy. Nur Administratoren sehen diesen Bereich.</p></div><div class="mxap-g">'
+			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'flux' ) ) ) . '"><b>20 Fragen an FLUX' . mxap_badge( mxap_zaehl( 'flux' ) ) . '</b><small>Bestellungen beantworten und senden</small></a>'
+			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'woche' ) ) ) . '"><b>Wochenfragen' . mxap_badge( mxap_zaehl( 'woche' ) ) . '</b><small>Kostenlose Frage der Woche</small></a>'
+			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Nachrichten lesen und antworten</small></a>'
+			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'frei' ) ) ) . '"><b>Freigaben' . mxap_badge( mxap_zaehl( 'freq' ) ) . '</b><small>Eingesendete Frequenzen</small></a></div>';
+	}
+	return $h . '</div>';
+}
+function mxap_flux_liste() {
+	$q = get_posts( array( 'post_type' => 'mx_flux_frage', 'post_status' => 'any', 'numberposts' => 80, 'orderby' => 'date', 'order' => 'DESC' ) );
+	$o = array(); $f = array();
+	foreach ( $q as $p ) { if ( ! get_post_meta( $p->ID, '_mxff_qs', true ) ) { continue; } if ( get_post_meta( $p->ID, '_mxff_sent', true ) ) { $f[] = $p; } else { $o[] = $p; } }
+	$h = '<div class="mxk-card"><h3>20 Fragen an FLUX</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
+	foreach ( array_merge( $o, $f ) as $p ) {
+		$sent = get_post_meta( $p->ID, '_mxff_sent', true ); $name = (string) get_post_meta( $p->ID, '_mxff_name', true ); $mail = (string) get_post_meta( $p->ID, '_mxff_reply', true );
+		$h .= '<a class="mxap-k" style="margin:0 0 10px" href="' . esc_url( mxap_url( array( 'bereich' => 'flux', 'id' => $p->ID ) ) ) . '"><b>' . esc_html( $name ?: $p->post_title ) . ' <span class="mxap-b' . ( $sent ? ' n' : '' ) . '">' . ( $sent ? 'beantwortet' : 'offen' ) . '</span></b><small>' . esc_html( $mail . ' · ' . get_the_date( 'j. F Y', $p ) ) . '</small></a>';
+	}
+	return $h ?: '';
+}
+function mxap_flux_detail( $id, $n ) {
+	$p = get_post( $id ); if ( ! $p || 'mx_flux_frage' !== $p->post_type ) { return '<p>Nicht gefunden.</p>'; }
+	$qs = (array) get_post_meta( $id, '_mxff_qs', true ); $as = (array) get_post_meta( $id, '_mxff_as', true ); $ts = (array) get_post_meta( $id, '_mxff_ts', true ); $sent = get_post_meta( $id, '_mxff_sent', true );
+	$mail = (string) get_post_meta( $id, '_mxff_reply', true ); if ( ! $mail ) { $mail = (string) get_post_meta( $id, '_mxff_email', true ); }
+	$h = '<div class="mxk-card"><h3>' . esc_html( (string) get_post_meta( $id, '_mxff_name', true ) ?: $p->post_title ) . '</h3><p class="mxk-small" style="margin:0">' . esc_html( $mail ) . ( $sent ? ' · <b style="color:#1a7f37">Gesendet am ' . esc_html( $sent ) . '</b>' : '' ) . '</p></div>';
+	if ( ! $qs ) { return $h . '<p>Der Kunde hat noch keine Fragen abgesendet.</p>'; }
+	$h .= mxap_form_kopf( 'flux', $id, $n );
+	foreach ( $qs as $i => $q ) {
+		$h .= '<div class="mxk-card mxap-fq"><p><b>' . (int) $i . '. ' . esc_html( $q ) . '</b></p><div class="mxap-opt">';
+		foreach ( mxap_antw() as $v => $l ) { $h .= '<label><input type="radio" name="a[' . (int) $i . ']" value="' . esc_attr( $v ) . '"' . checked( $as[ $i ] ?? '', $v, false ) . '><span>' . esc_html( $l ) . '</span></label>'; }
+		$h .= '</div><details' . ( ! empty( $ts[ $i ] ) ? ' open' : '' ) . '><summary>Eigene Worte von FLUX (optional)</summary><textarea name="t[' . (int) $i . ']" rows="2" maxlength="800">' . esc_textarea( $ts[ $i ] ?? '' ) . '</textarea></details></div>';
+	}
+	$h .= '<div class="mxk-card"><p><label>E-Mail des Kunden<br><input type="email" name="email" value="' . esc_attr( $mail ) . '"></label></p><p><label>Persönliche Nachricht an den Kunden (optional)<br><textarea name="note" rows="3">' . esc_textarea( (string) get_post_meta( $id, '_mxff_note', true ) ) . '</textarea></label></p>'
+		. '<button class="mxap-btn zw" name="modus" value="speichern">Nur speichern</button><button class="mxap-btn" name="modus" value="senden" onclick="return confirm(\'Antworten jetzt an den Kunden senden? Es müssen alle Fragen beantwortet sein.\')">Speichern und an Kunden senden</button></div></form>';
+	return $h;
+}
+function mxap_woche( $n ) {
+	$q = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => 40, 'orderby' => 'date', 'order' => 'DESC' ) );
+	$o = array(); $f = array(); foreach ( $q as $p ) { if ( function_exists( 'mxcb_fq_beantwortet' ) && mxcb_fq_beantwortet( $p->ID ) ) { $f[] = $p; } else { $o[] = $p; } }
+	$h = '<div class="mxk-card"><h3>Wochenfragen an FLUX</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
+	foreach ( array_merge( $o, $f ) as $p ) {
+		$a = (string) get_post_meta( $p->ID, 'mxcb_fq_a', true ); $t = (string) get_post_meta( $p->ID, 'mxcb_fq_t', true ); $fertig = in_array( $p, $f, true );
+		$h .= '<div class="mxk-card" id="mxap-w' . (int) $p->ID . '"><p class="mxk-small">' . esc_html( ( function_exists( 'mxcb_fq_wer' ) ? mxcb_fq_wer( $p ) : 'Mitglied' ) . ' · ' . get_the_date( 'j. F Y', $p ) ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></p><p><b>' . esc_html( $p->post_title ) . '</b></p>'
+			. mxap_form_kopf( 'woche', $p->ID, $n ) . '<div class="mxap-opt">';
+		foreach ( mxap_antw() as $v => $l ) { $h .= '<label><input type="radio" name="a" value="' . esc_attr( $v ) . '"' . checked( $a, $v, false ) . '><span>' . esc_html( $l ) . '</span></label>'; }
+		$h .= '</div><textarea name="t" rows="2" maxlength="1000" placeholder="Eigene Worte (optional)">' . esc_textarea( $t ) . '</textarea><p class="mxk-small"><label><input type="checkbox" name="hide" value="1"' . checked( (bool) get_post_meta( $p->ID, 'mxcb_fq_hide', true ), true, false ) . '> Nicht öffentlich anzeigen</label></p><button class="mxap-btn">Speichern</button></form></div>';
+	}
+	return $h;
+}
+function mxap_support_liste() {
+	$q = get_posts( array( 'post_type' => 'mx_support', 'post_status' => 'any', 'numberposts' => 80, 'orderby' => 'date', 'order' => 'DESC' ) );
+	$o = array(); $f = array(); foreach ( $q as $p ) { if ( 'beantwortet' === get_post_meta( $p->ID, 'mxsp_status', true ) ) { $f[] = $p; } else { $o[] = $p; } }
+	$h = '<div class="mxk-card"><h3>Support</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
+	foreach ( array_merge( $o, $f ) as $p ) {
+		$fertig = 'beantwortet' === get_post_meta( $p->ID, 'mxsp_status', true );
+		$h .= '<a class="mxap-k" style="margin:0 0 10px" href="' . esc_url( mxap_url( array( 'bereich' => 'support', 'id' => $p->ID ) ) ) . '"><b>' . esc_html( $p->post_title ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></b><small>' . esc_html( get_post_meta( $p->ID, 'mxsp_name', true ) . ' · ' . get_the_date( 'j. F Y', $p ) ) . '</small></a>';
+	}
+	return $h;
+}
+function mxap_support_detail( $id, $n ) {
+	$p = get_post( $id ); if ( ! $p || 'mx_support' !== $p->post_type ) { return '<p>Nicht gefunden.</p>'; }
+	$name = (string) get_post_meta( $id, 'mxsp_name', true ); $mail = (string) get_post_meta( $id, 'mxsp_mail', true ); $alt = (array) get_post_meta( $id, 'mxsp_antworten', true ); $fertig = 'beantwortet' === get_post_meta( $id, 'mxsp_status', true );
+	$h = '<div class="mxk-card"><p class="mxk-small">' . esc_html( $name . ' · ' . $mail . ' · ' . get_the_date( 'j. F Y', $p ) ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></p><p style="white-space:pre-wrap;margin:0">' . esc_html( wp_strip_all_tags( $p->post_content ) ) . '</p></div>';
+	foreach ( $alt as $a ) { if ( is_array( $a ) ) { $h .= '<div class="mxk-card" style="background:#e7f6ec"><p class="mxk-small">Deine Antwort am ' . esc_html( (string) ( $a['zeit'] ?? '' ) ) . '</p><p style="white-space:pre-wrap;margin:0">' . esc_html( (string) ( $a['text'] ?? '' ) ) . '</p></div>'; } }
+	if ( ! is_email( $mail ) ) { return $h . '<p>Keine gültige E-Mail-Adresse beim Absender.</p>'; }
+	$bs = function_exists( 'mxsp_bausteine' ) ? mxsp_bausteine() : array();
+	$h .= '<div class="mxk-card">' . mxap_form_kopf( 'support', $id, $n );
+	if ( $bs ) { $h .= '<p><select id="mxap-bs" style="width:100%;padding:10px;border-radius:10px;font-size:16px"><option value="">Textbaustein einfügen …</option>'; foreach ( $bs as $i => $x ) { $h .= '<option value="' . (int) $i . '">' . esc_html( $x[0] ) . '</option>'; } $h .= '</select></p>'; }
+	$h .= '<textarea name="text" id="mxap-text" rows="7" placeholder="Deine Antwort an ' . esc_attr( $name ?: $mail ) . '"></textarea><button class="mxap-btn" name="modus" value="senden">Antwort senden</button><button class="mxap-btn zw" name="modus" value="erledigt">Als erledigt markieren</button></form></div>';
+	if ( $bs ) { $h .= '<script>(function(){var s=document.getElementById("mxap-bs"),t=document.getElementById("mxap-text"),B=' . wp_json_encode( array_column( $bs, 1 ) ) . ',N=' . wp_json_encode( $name ) . ';if(!s||!t)return;s.addEventListener("change",function(){if(s.value==="")return;t.value=(t.value?t.value+"\n\n":"")+(B[s.value]||"").replace(/\{name\}/g,N||"");s.value=""})})();</script>'; }
+	return $h;
+}
+function mxap_frei( $n ) {
+	$q = get_posts( array( 'post_type' => 'mx_freq', 'post_status' => 'pending', 'numberposts' => 50 ) );
+	$h = '<div class="mxk-card"><h3>Eingesendete Frequenzen</h3><p class="mxk-small" style="margin:0">' . ( $q ? count( $q ) . ' warten auf deine Freigabe.' : 'Nichts zur Freigabe offen.' ) . '</p></div>';
+	foreach ( $q as $p ) {
+		$l = (string) get_post_meta( $p->ID, 'mxfq_link', true ); $k = function_exists( 'mxfq_kats' ) ? ( mxfq_kats()[ get_post_meta( $p->ID, 'mxfq_kat', true ) ] ?? '' ) : '';
+		$h .= '<div class="mxk-card"><p><b>' . esc_html( $p->post_title ) . '</b><br><span class="mxk-small">' . esc_html( $k . ' · von ' . get_the_author_meta( 'display_name', (int) $p->post_author ) ) . '</span></p><p>' . esc_html( $p->post_excerpt ) . '</p>'
+			. ( $l ? '<p><a href="' . esc_url( $l ) . '" target="_blank" rel="noopener nofollow">' . esc_html( $l ) . '</a></p>' : '' ) . mxap_form_kopf( 'frei', $p->ID, $n )
+			. '<button class="mxap-btn" name="modus" value="ja">Freigeben</button><button class="mxap-btn rot" name="modus" value="nein" onclick="return confirm(\'Wirklich ablehnen?\')">Ablehnen</button></form></div>';
+	}
+	return $h;
+}

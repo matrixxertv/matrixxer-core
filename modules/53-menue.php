@@ -1,0 +1,176 @@
+<?php
+/**
+ * Matrixxer Core: Sammelmenue "Matrixxer" (Praefix mxm_).
+ * Buendelt die verstreuten Menuepunkte (Support, FLUX-Fragen, Frequenzen, Tabs, Werkzeuge, Einstellungen, Shop Tools, Auto Blogger)
+ * unter einem Menue "Matrixxer" mit einer Uebersicht. Die Originalseiten bleiben unveraendert, ihre Menuepunkte werden nur ausgeblendet.
+ * Schalter: auf der Uebersichtsseite.
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+function mxm_an() { return (bool) get_option( 'mxm_an', 1 ); }
+function mxm_pt_aktiv( $pt ) { return post_type_exists( $pt ); }
+function mxm_gurl( $g ) { return 'admin.php?page=matrixxer-zentrale&gruppe=' . sanitize_title( $g ); }
+
+add_action( 'admin_menu', function () {
+	add_submenu_page( 'matrixxer-core', 'Matrixxer Übersicht', 'Übersicht', 'manage_options', 'matrixxer-zentrale', 'mxm_seite' );
+}, 11 );
+
+// Registry aller Eintraege (nach allen anderen Menues berechnen)
+function mxm_eintraege() {
+	global $menu, $submenu; $idx = array(); $E = array();
+	foreach ( (array) $submenu as $par => $items ) { if ( 'matrixxer-core' === $par ) { continue; } foreach ( (array) $items as $it ) { $idx[ $it[2] ] = $par; } }
+	$url = function ( $slug ) use ( $idx ) {
+		$par = $idx[ $slug ] ?? ''; if ( '' === $par ) { return ''; }
+		return $par . ( false !== strpos( $par, '?' ) ? '&' : '?' ) . 'page=' . $slug;
+	};
+	$add = function ( $gruppe, $label, $u, $hide, $beschr = '', $zaehler = '' ) use ( &$E ) { if ( '' !== $u ) { $E[ $gruppe ][] = array( 'label' => $label, 'url' => $u, 'hide' => $hide, 'desc' => $beschr, 'count' => $zaehler ); } };
+	$cpt = function ( $pt ) { return mxm_pt_aktiv( $pt ) ? 'edit.php?post_type=' . $pt : ''; };
+	$hideTop = function ( $pt ) { return array( 'top', 'menu-posts-' . $pt ); };
+	$hideSub = function ( $slug ) { return array( 'sub', 'page=' . $slug ); };
+	// Taeglich
+	$add( 'Täglich', 'FLUX-Fragen (20 Fragen)', $cpt( 'mx_flux_frage' ), $hideTop( 'mx_flux_frage' ), 'Bestellungen mit 20 Fragen beantworten und senden', 'flux' );
+	$add( 'Täglich', 'Support', $cpt( 'mx_support' ), $hideTop( 'mx_support' ), 'Nachrichten lesen und beantworten', 'support' );
+	$add( 'Täglich', 'Fragen der Woche an FLUX', $url( 'mxcb-fragen' ), null, 'Kostenlose Wochenfragen aus der Community', 'woche' );
+	$add( 'Täglich', 'Frequenzen', $cpt( 'mx_freq' ), $hideTop( 'mx_freq' ), 'Lieblingsfrequenzen und Freigaben', 'freq' );
+	// Community und Kurse
+	$add( 'Community und Kurse', 'Community', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', null, 'Wochen, Beiträge, Einrichtung' );
+	$add( 'Community und Kurse', 'Challenges', $url( 'mxtg-admin' ), null, 'Wochen-Challenges' );
+	$add( 'Community und Kurse', 'Zähler', $url( 'mxz-admin' ), null, 'Zähler der Community' );
+	$add( 'Community und Kurse', 'Statistik', $url( 'mxcs' ), null, 'Community-Statistik' );
+	$add( 'Community und Kurse', 'Kursbereich', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs' : '', null, 'Kurse, Lektionen, Bereiche' );
+	// Werkzeuge
+	$add( 'Werkzeuge', 'EN-Übersetzer', $url( 'mxtr' ), $hideSub( 'mxtr' ), 'Englische Seiten übersetzen' );
+	$add( 'Werkzeuge', 'Rezensionen prüfen', $url( 'mxrf' ), $hideSub( 'mxrf' ), 'Bewertungen kontrollieren' );
+	$add( 'Werkzeuge', 'Matrixxer Tabs', $cpt( 'mxt_group' ), $hideTop( 'mxt_group' ), 'Tab-Gruppen für Produktseiten' );
+	$add( 'Werkzeuge', 'Tabs: Product Tabs', $cpt( 'mxt_product_tab' ), null );
+	$add( 'Selten gebraucht', 'Kurs-Export', $url( 'mxke' ), $hideSub( 'mxke' ), 'Kurse sichern und exportieren' );
+	$add( 'Selten gebraucht', 'Kurs-Umbau', $url( 'mxku' ), $hideSub( 'mxku' ), 'Einmaliger Umbau der Kurse' );
+	$add( 'Selten gebraucht', 'Mediathek-Umbau', $url( 'mxmd' ), $hideSub( 'mxmd' ), 'Einmaliger Umbau der Mediathek' );
+	$add( 'Selten gebraucht', 'Tabs: Import und Einstellungen', $url( 'mxt-tools' ), null, 'Import aus Smart Tabs' );
+	// Einstellungen
+	$add( 'Einstellungen', 'App-Startseite', $url( 'mxa-admin' ), $hideSub( 'mxa-admin' ), 'Kacheln der App' );
+	$add( 'Einstellungen', 'Android-App', $url( 'mxan' ), $hideSub( 'mxan' ), 'Anleitung „Als App installieren“' );
+	$add( 'Einstellungen', 'Digistore24-Zuordnung', $url( 'mxds-admin' ), $hideSub( 'mxds-admin' ), 'Produkte den Kursen zuordnen' );
+	$add( 'Einstellungen', 'Support: Einstellungen', $url( 'mxsp-einst' ), null );
+	$add( 'Einstellungen', 'Frequenzen: Einstellungen', $url( 'mxfq-einst' ), null );
+	// Weitere eigene Plugins automatisch erkennen (Shop Tools, Auto Blogger)
+	$re = '~auto.?blogger|shop.?tools|essenz|masterprotokoll~i';
+	foreach ( (array) $menu as $m ) {
+		if ( empty( $m[2] ) || 'matrixxer-core' === $m[2] ) { continue; }
+		$lab = trim( wp_strip_all_tags( preg_replace( '~<span.*?</span>~is', '', (string) $m[0] ) ) );
+		if ( ! preg_match( $re, $lab ) ) { continue; }
+		$u = false !== strpos( $m[2], '.php' ) ? $m[2] : 'admin.php?page=' . $m[2];
+		$add( 'Weitere Plugins', $lab, $u, ! empty( $m[5] ) ? array( 'top', (string) $m[5] ) : null );
+		foreach ( (array) ( $submenu[ $m[2] ] ?? array() ) as $si ) {
+			if ( $si[2] === $m[2] ) { continue; }
+			$sl = trim( wp_strip_all_tags( preg_replace( '~<span.*?</span>~is', '', (string) $si[0] ) ) );
+			$su = false !== strpos( $si[2], '.php' ) ? $si[2] : 'admin.php?page=' . $si[2];
+			$add( 'Weitere Plugins', $lab . ': ' . $sl, $su, null );
+		}
+	}
+	foreach ( (array) $submenu as $par => $items ) {
+		if ( 'matrixxer-core' === $par ) { continue; }
+		foreach ( (array) $items as $it ) {
+			$lab = trim( wp_strip_all_tags( preg_replace( '~<span.*?</span>~is', '', (string) $it[0] ) ) );
+			if ( ! preg_match( $re, $lab ) ) { continue; }
+			$u = false !== strpos( $it[2], '.php' ) ? $it[2] : $par . ( false !== strpos( $par, '?' ) ? '&' : '?' ) . 'page=' . $it[2];
+			if ( 'admin.php' === $par ) { $u = 'admin.php?page=' . $it[2]; }
+			$add( 'Weitere Plugins', $lab, $u, array( 'sub', 'page=' . $it[2] ) );
+		}
+	}
+	if ( isset( $E['Selten gebraucht'] ) ) { $sg = $E['Selten gebraucht']; unset( $E['Selten gebraucht'] ); $E['Selten gebraucht'] = $sg; }
+	return $E;
+}
+
+add_action( 'admin_menu', function () {
+	global $menu, $submenu, $mxm_E; $mxm_E = mxm_eintraege();
+	if ( ! mxm_an() ) { return; }
+	$P = 'matrixxer-core'; $cur = isset( $submenu[ $P ] ) ? $submenu[ $P ] : array(); $by = array(); foreach ( $cur as $it ) { $by[ $it[2] ] = $it; }
+	$out = array();
+	if ( isset( $by['matrixxer-zentrale'] ) ) { $out[] = $by['matrixxer-zentrale']; }
+	foreach ( $mxm_E as $g => $items ) { $out[] = array( $g, 'manage_options', mxm_gurl( $g ), $g ); }
+	if ( isset( $by['matrixxer-core'] ) ) { $it = $by['matrixxer-core']; $it[0] = 'Module und Schalter'; $out[] = $it; }
+	$submenu[ $P ] = $out;
+	foreach ( (array) $menu as $k => $m ) { if ( isset( $m[2] ) && $P === $m[2] ) { $m[0] = 'Matrixxer'; unset( $menu[ $k ] ); $menu['4.5'] = $m; break; } }
+}, 999 );
+
+// Originale Menuepunkte ausblenden und passenden Punkt im Sammelmenue markieren
+add_action( 'admin_head', function () {
+	global $mxm_E; if ( ! mxm_an() || empty( $mxm_E ) ) { return; }
+	$css = '';
+	foreach ( $mxm_E as $items ) { foreach ( $items as $e ) {
+		if ( empty( $e['hide'] ) ) { continue; }
+		if ( 'top' === $e['hide'][0] ) { $css .= '#adminmenu li.menu-top[id="' . esc_attr( $e['hide'][1] ) . '"]{display:none!important}'; }
+		else { $css .= '#adminmenu li.menu-top:not(#toplevel_page_matrixxer-core) .wp-submenu li:has(>a[href$="' . esc_attr( $e['hide'][1] ) . '"]){display:none!important}'; }
+	} }
+	if ( $css ) { echo '<style id="mxm-css">' . $css . '</style>'; }
+} );
+add_filter( 'parent_file', function ( $pf ) {
+	global $mxm_E, $submenu_file, $typenow; if ( ! mxm_an() || empty( $mxm_E ) ) { return $pf; }
+	$pg = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+	foreach ( $mxm_E as $g => $items ) { foreach ( $items as $e ) {
+		if ( $pg && preg_match( '~[?&]page=' . preg_quote( $pg, '~' ) . '$~', $e['url'] ) ) { $submenu_file = mxm_gurl( $g ); return 'matrixxer-core'; }
+		if ( ! $pg && $typenow && $e['url'] === 'edit.php?post_type=' . $typenow ) { $submenu_file = mxm_gurl( $g ); return 'matrixxer-core'; }
+	} }
+	if ( 'matrixxer-zentrale' === ( isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '' ) && ! empty( $_GET['gruppe'] ) ) { $submenu_file = 'admin.php?page=matrixxer-zentrale&gruppe=' . sanitize_title( wp_unslash( $_GET['gruppe'] ) ); }
+	return $pf;
+}, 99 );
+
+// Zaehler fuer die Uebersicht
+function mxm_zaehler( $k ) {
+	if ( 'flux' === $k && post_type_exists( 'mx_flux_frage' ) ) {
+		$n = 0; foreach ( get_posts( array( 'post_type' => 'mx_flux_frage', 'post_status' => 'any', 'numberposts' => 300, 'fields' => 'ids' ) ) as $id ) { if ( get_post_meta( $id, '_mxff_qs', true ) && ! get_post_meta( $id, '_mxff_sent', true ) ) { $n++; } }
+		return $n;
+	}
+	if ( 'support' === $k && post_type_exists( 'mx_support' ) ) {
+		$n = 0; foreach ( get_posts( array( 'post_type' => 'mx_support', 'post_status' => 'any', 'numberposts' => 300, 'fields' => 'ids' ) ) as $id ) { if ( 'beantwortet' !== get_post_meta( $id, 'mxsp_status', true ) ) { $n++; } }
+		return $n;
+	}
+	if ( 'woche' === $k && post_type_exists( 'mx_flux_woche' ) && function_exists( 'mxcb_fq_beantwortet' ) ) {
+		$n = 0; foreach ( get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => 300, 'fields' => 'ids' ) ) as $id ) { if ( ! mxcb_fq_beantwortet( $id ) ) { $n++; } }
+		return $n;
+	}
+	if ( 'freq' === $k && post_type_exists( 'mx_freq' ) ) { return (int) ( wp_count_posts( 'mx_freq' )->pending ?? 0 ); }
+	return null;
+}
+add_action( 'admin_post_mxm_schalter', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxm_schalter' );
+	update_option( 'mxm_an', empty( $_POST['an'] ) ? 0 : 1 ); wp_safe_redirect( admin_url( 'admin.php?page=matrixxer-zentrale&ok=1' ) ); exit;
+} );
+function mxm_seite() {
+	global $mxm_E; if ( ! current_user_can( 'manage_options' ) ) { return; }
+	if ( empty( $mxm_E ) ) { $mxm_E = mxm_eintraege(); }
+	$gw = isset( $_GET['gruppe'] ) ? sanitize_title( wp_unslash( $_GET['gruppe'] ) ) : '';
+	echo '<div class="wrap"><h1>Matrixxer</h1>' . ( isset( $_GET['ok'] ) ? '<div class="notice notice-success is-dismissible"><p>Gespeichert. Das Menü links ist nach dem nächsten Laden aktualisiert.</p></div>' : '' );
+	echo '<style>.mxm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:6px 0 26px;max-width:1100px}.mxm-k{display:block;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:16px 18px;text-decoration:none;color:#1d2327;box-shadow:0 1px 2px rgba(0,0,0,.04)}.mxm-k:hover{border-color:#6a3df0;box-shadow:0 4px 14px rgba(106,61,240,.15)}.mxm-k b{display:block;font-size:15px;margin-bottom:4px}.mxm-k span{color:#646970;font-size:13px}.mxm-z{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:99px;background:#b8302f;color:#fff;font-size:12px;font-weight:700}.mxm-z.n{background:#1a7f37}.mxm-k .mxm-z{color:#fff;font-size:12px}</style>';
+	echo '<h2 class="nav-tab-wrapper" style="margin-bottom:16px"><a class="nav-tab' . ( '' === $gw ? ' nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( 'admin.php?page=matrixxer-zentrale' ) ) . '">Alles</a>';
+	foreach ( $mxm_E as $g => $items ) { echo '<a class="nav-tab' . ( sanitize_title( $g ) === $gw ? ' nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( mxm_gurl( $g ) ) ) . '">' . esc_html( $g ) . '</a>'; }
+	echo '</h2>';
+	foreach ( $mxm_E as $g => $items ) {
+		if ( '' !== $gw && sanitize_title( $g ) !== $gw ) { continue; }
+		echo '<h2>' . esc_html( $g ) . '</h2><div class="mxm-g">';
+		foreach ( $items as $e ) {
+			$z = $e['count'] ? mxm_zaehler( $e['count'] ) : null;
+			echo '<a class="mxm-k" href="' . esc_url( admin_url( $e['url'] ) ) . '"><b>' . esc_html( $e['label'] ) . ( null !== $z ? '<span class="mxm-z' . ( $z ? '' : ' n' ) . '">' . ( $z ? (int) $z . ' offen' : 'alles erledigt' ) . '</span>' : '' ) . '</b>' . ( $e['desc'] ? '<span>' . esc_html( $e['desc'] ) . '</span>' : '' ) . '</a>';
+		}
+		echo '</div>';
+	}
+	if ( '' === $gw ) {
+		echo '<p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=matrixxer-core' ) ) . '">Module und Schalter öffnen</a></p>';
+		echo '<hr><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxm_schalter">'; wp_nonce_field( 'mxm_schalter' );
+		echo '<p><label><input type="checkbox" name="an" value="1"' . checked( mxm_an(), true, false ) . '> Gebündeltes Menü „Matrixxer“ verwenden (die einzelnen Menüpunkte links werden dann ausgeblendet)</label></p><p><button class="button button-primary">Speichern</button></p></form>';
+	}
+	echo '</div>';
+}
+// Schmale Leiste oben auf jeder Matrixxer-Seite: Gruppe, Geschwister-Seiten und Rueckweg zur Uebersicht
+add_action( 'in_admin_header', function () {
+	global $mxm_E, $typenow; if ( ! mxm_an() || empty( $mxm_E ) ) { return; }
+	$pg = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; if ( 'matrixxer-zentrale' === $pg || 'matrixxer-core' === $pg ) { return; }
+	foreach ( $mxm_E as $g => $items ) { foreach ( $items as $e ) {
+		$hit = ( $pg && preg_match( '~[?&]page=' . preg_quote( $pg, '~' ) . '$~', $e['url'] ) ) || ( ! $pg && $typenow && $e['url'] === 'edit.php?post_type=' . $typenow );
+		if ( ! $hit ) { continue; }
+		echo '<div style="margin:12px 20px 0 2px;padding:8px 12px;background:#fff;border:1px solid #dcdcde;border-radius:8px;font-size:13px"><a href="' . esc_url( admin_url( 'admin.php?page=matrixxer-zentrale' ) ) . '"><b>Matrixxer</b></a> › <a href="' . esc_url( admin_url( mxm_gurl( $g ) ) ) . '">' . esc_html( $g ) . '</a> &nbsp;|&nbsp; ';
+		$t = array(); foreach ( $items as $x ) { $t[] = $x['url'] === $e['url'] ? '<b>' . esc_html( $x['label'] ) . '</b>' : '<a href="' . esc_url( admin_url( $x['url'] ) ) . '">' . esc_html( $x['label'] ) . '</a>'; }
+		echo implode( ' · ', $t ) . '</div>'; return;
+	} }
+}, 99 );

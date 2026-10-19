@@ -1,0 +1,37 @@
+name: Release
+
+# Neuer Tag wie v1.52.0 -> baut matrixxer-core.zip und legt ein GitHub-Release an.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versionsnummern prüfen
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          HDR=$(grep -m1 -E '^ \* Version:' matrixxer-core.php | sed -E 's/^ \* Version:[[:space:]]*//; s/[[:space:]]+$//')
+          CONST=$(grep -m1 "define( 'MXC_VERSION'" matrixxer-core.php | sed -E "s/.*'MXC_VERSION', *'([^']+)'.*/\1/")
+          echo "Tag=$TAG Kopfzeile=$HDR MXC_VERSION=$CONST"
+          if [ "$TAG" != "$HDR" ] || [ "$TAG" != "$CONST" ]; then
+            echo "::error::Tag, 'Version:' und MXC_VERSION in matrixxer-core.php müssen gleich sein."
+            exit 1
+          fi
+
+      - name: ZIP bauen
+        run: |
+          mkdir -p build/matrixxer-core
+          rsync -a --exclude='.git' --exclude='.github' --exclude='.gitignore' --exclude='build' --exclude='config.php' --exclude='*.zip' ./ build/matrixxer-core/
+          (cd build && zip -qr ../matrixxer-core.zip matrixxer-core)
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" matrixxer-core.zip --title "Matrixxer Core $GITHUB_REF_NAME" --generate-notes

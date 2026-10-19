@@ -1,0 +1,21 @@
+/* ===== Matrixxer – Kommentare auf Seiten im neuen (dunklen) Design ===== */
+body:has(.mxh) #comments.comments-area{
+ max-width:1200px;margin:28px auto 0!important;padding:28px 30px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:22px;
+ background:radial-gradient(500px 160px at 95% 0,rgba(124,77,255,.28),transparent 70%),rgba(255,255,255,.05)}
+body:has(.mxh) .comments-area .comments-title,body:has(.mxh) .comments-area .comment-reply-title{color:#fff!important;font-weight:800;font-size:22px;margin:0 0 18px}
+body:has(.mxh) .comments-area .ast-comment-list{list-style:none;margin:0;padding:0}
+body:has(.mxh) .comments-area .ast-comment{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+body:has(.mxh) .comments-area .ast-comment-cite-wrap,body:has(.mxh) .comments-area .ast-comment-cite-wrap b,body:has(.mxh) .comments-area .fn,body:has(.mxh) .comments-area .fn a{color:#cdb8ff!important;font-weight:700;text-transform:none;letter-spacing:0}
+body:has(.mxh) .comments-area .ast-comment-time,body:has(.mxh) .comments-area .ast-comment-time a,body:has(.mxh) .comments-area .timendate{color:#a79fd0!important;text-transform:none;font-size:13px}
+body:has(.mxh) .comments-area .ast-comment-content,body:has(.mxh) .comments-area .ast-comment-content p{color:#e6e1ff!important}
+body:has(.mxh) .comments-area .ast-comment-edit-reply-wrap a,body:has(.mxh) .comments-area .comment-reply-link,body:has(.mxh) .comments-area .comment-edit-link{color:#ff9d9a!important;font-weight:600;font-size:14px}
+body:has(.mxh) .comments-area .ast-comment-edit-reply-wrap a:hover{color:#fff!important}
+body:has(.mxh) .comments-area .comment-respond{border-top:1px solid rgba(255,255,255,.12);margin-top:22px;padding-top:20px}
+body:has(.mxh) .comments-area .comment-respond p,body:has(.mxh) .comments-area .comment-respond label,body:has(.mxh) .comments-area .comment-notes,body:has(.mxh) .comments-area .logged-in-as{color:#d8d1f5!important}
+body:has(.mxh) .comments-area .comment-respond a{color:#ff9d9a!important}
+body:has(.mxh) .comments-area input[type=text],body:has(.mxh) .comments-area input[type=email],body:has(.mxh) .comments-area input[type=url],body:has(.mxh) .comments-area textarea{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;border-radius:12px!important}
+body:has(.mxh) .comments-area .submit,body:has(.mxh) .comments-area input[type=submit]{background:linear-gradient(135deg,#d03a38,#a62523)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:11px 26px!important;font-weight:700}
+body:has(.mxh) .comments-area .ast-comment-avatar-wrap img{border-radius:50%}
+/* Trennlinie oberhalb entfernen */
+body:has(.mxh) .comments-area{border-top-color:rgba(255,255,255,.12)}
+@media(max-width:921px){body:has(.mxh) #comments.comments-area{margin:20px 10px 0!important;padding:20px 16px!important;border-radius:18px}}

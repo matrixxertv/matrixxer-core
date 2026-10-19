@@ -1,0 +1,75 @@
+/* ===== Matrixxer Kursbereich (eigenes Kurssystem) ===== */
+body.mxk-seite #secondary,body.mxk-seite .ast-sidebar-wrap{display:none!important}
+body.mxk-seite #primary{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
+body.mxk-seite #content .ast-container,body.mxk-seite .site-content .ast-container{max-width:1040px!important}
+body.mxk-seite .entry-meta,body.mxk-seite .post-navigation,body.mxk-seite .ast-author-box,body.mxk-seite .comments-area,body.mxk-seite .ast-single-related-posts-container{display:none!important}
+body.mxk-seite .entry-title{color:#14112b!important;font-weight:800;text-align:center;line-height:1.2;margin:10px 0 22px}
+body.mxk-seite .post-thumb-img-content,body.mxk-seite .ast-single-post-featured-section{border-radius:20px;overflow:hidden;margin-bottom:20px}
+.mxk{max-width:900px;margin:0 auto;color:#14112b;font-size:17px;line-height:1.7}
+.mxk a{color:#a62523}
+.mxk-desc,.mxk-body{margin-bottom:22px}
+.mxk-video{border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(30,20,80,.2);margin:0 0 22px}
+.mxk-video iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0}
+.mxk-audio{margin:0 0 22px}
+.mxk-card{background:#f5f3fb;border:1px solid #e4e0f2;border-radius:20px;padding:20px 24px;margin:0 0 24px}
+.mxk-card h3{margin:0 0 8px;color:#14112b}
+.mxk-lock{text-align:center}
+.mxk-row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.mxk-bar{height:10px;border-radius:99px;background:#e4e0f2;overflow:hidden;margin:6px 0 10px}
+.mxk-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#d03a38)}
+a.mxk-btn,button.mxk-btn{box-sizing:border-box;max-width:100%;display:inline-block;background:linear-gradient(135deg,#d03a38,#a62523);color:#fff!important;border:0;border-radius:999px;padding:13px 30px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;box-shadow:0 8px 22px rgba(166,37,35,.28);transition:transform .15s}
+a.mxk-btn:hover,button.mxk-btn:hover{transform:translateY(-2px)}
+button.mxk-btn2{background:#fff;color:#14112b!important;border:1px solid #cdbfff;box-shadow:none}
+.mxk-small{font-size:14px;color:#5a567a;margin:8px 0 0}
+.mxk-msg{background:#e9fbef;border:1px solid #b7e8c6;border-radius:14px;padding:14px 18px;margin:0 0 20px;color:#14532d}
+.mxk-syll h2{margin:26px 0 12px;font-size:24px;color:#14112b}
+.mxk-sec{background:#fff;border:1px solid #e4e0f2;border-radius:16px;margin:0 0 14px;overflow:hidden}
+.mxk-sec-t{background:#2a1f5c;color:#fff;font-weight:700;padding:12px 18px}
+a.mxk-les{display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid #efecf8;color:#14112b!important;text-decoration:none}
+.mxk-sec-t+a.mxk-les{border-top:0}
+a.mxk-les:hover{background:#f5f3fb}
+a.mxk-les.mxk-cur{background:#f0ebff;font-weight:700}
+.mxk-lt{flex:1}
+.mxk-ic{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #cdbfff;position:relative}
+.mxk-done .mxk-ic{background:#2ea66a;border-color:#2ea66a}
+.mxk-done .mxk-ic:after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mxk-lock .mxk-ic{border-color:#b9b4d4}
+a.mxk-lock .mxk-ic{background:#f0eef7}
+a.mxk-lock .mxk-ic:after{content:"";position:absolute;left:5px;top:8px;width:8px;height:6px;border-radius:2px;background:#8b86aa}
+a.mxk-lock .mxk-lt{color:#6f6a8f}
+.mxk-tag{font-size:12px;font-weight:700;background:#e9fbef;color:#14532d;border-radius:99px;padding:2px 10px}
+.mxk-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:15px;margin:0 0 8px;flex-wrap:wrap}
+.mxk-top span{color:#5a567a}
+.mxk-doneform{text-align:center;margin:26px 0}
+.mxk-nav{display:flex;justify-content:space-between;gap:12px;margin:10px 0 22px}
+.mxk-nav a{font-weight:700;text-decoration:none}
+.mxk-all{margin-top:18px}
+.mxk-all>summary{cursor:pointer;font-weight:700;padding:12px 0}
+.mxk-account h3{margin:22px 0 10px;color:#14112b}
+.mxk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.mxk-grid .mxk-card{margin:0}
+.mxk-grid .mxk-btn{padding:10px 22px;font-size:15px}
+@media(max-width:600px){.mxk{font-size:16px}.mxk-card{padding:16px}}
+
+.mxk-start{background:linear-gradient(135deg,#f3eeff,#fff);border:1px solid #d9ccff;text-align:center}
+.mxk-start .mxk-btn{margin-top:8px}
+
+.mxk-reg input[type=text],.mxk-reg input[type=email],.mxk-reg input[type=password]{width:100%;max-width:380px;padding:10px 12px;border:1px solid #cfc6ee;border-radius:8px;font-size:16px}
+.mxk-fehler{color:#b3261e;font-weight:600}
+
+/* Lektionsansicht: links aufklappbare Abschnitte, rechts Video */
+.mxk-wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start;margin-top:14px}
+.mxk-side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding-right:2px}
+.mxk-side-t{font-weight:800;font-size:17px;color:#14112b;margin:0 0 10px}
+.mxk-secd{background:#fff;border:1px solid #e4e0f2;border-radius:14px;margin:0 0 10px;overflow:hidden}
+.mxk-secd>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;background:#2a1f5c;color:#fff;font-weight:700;font-size:15px;padding:11px 14px}
+.mxk-secd>summary::-webkit-details-marker{display:none}
+.mxk-secd>summary:after{content:"+";font-weight:800;margin-left:6px}
+.mxk-secd[open]>summary:after{content:"\2212"}
+.mxk-secd>summary span{flex:1}
+.mxk-secd>summary em{font-style:normal;font-size:12px;font-weight:600;opacity:.8}
+.mxk-secd .mxk-sec{border:0;border-radius:0;margin:0;background:transparent}
+.mxk-secd a.mxk-les{padding:10px 14px;font-size:15px}
+.mxk-main .mxk-nav{margin:0 0 14px}
+.mxk-main .mxk-nav:last-child{margin:16px 0 0}
+@media(max-width:900px){.mxk-wrap{grid-template-columns:1fr}.mxk-side{position:static;max-height:none;order:2}.mxk-main{order:1}}

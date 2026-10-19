@@ -1,0 +1,4 @@
+# Schlüssel gehören NIE ins Repository
+config.php
+build/
+*.zip

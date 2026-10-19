@@ -1,0 +1,375 @@
+<?php
+/**
+ * Plugin Name: Matrixxer Core
+ * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
+ * Version: 1.51.0
+ * Author: Matrixxer
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+define( 'MXC_VERSION', '1.51.0' ); // gleich wie 'Version:' oben
+define( 'MXC_FILE', __FILE__ );
+define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
+define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
+// Notbremse: in wp-config.php  define( 'MXC_SAFE_MODE', true );  schaltet alle Module ab.
+
+// ---------------------------------------------------------------------------
+// Zugangsdaten: zuerst aus der Datenbank (Admin-Seite), dann aus config.php
+// ---------------------------------------------------------------------------
+function mxc_key_names() {
+	return array(
+		'MATRIXXER_REACH_API_TOKEN'             => 'Hostinger Reach Token (Newsletter)',
+		'MATRIXXER_REACH_TAG_WEBSITE_SUBSCRIBER' => 'Reach-Tag Website-Abonnent',
+		'MATRIXXER_REACH_TAG_WOOCOMMERCE'       => 'Reach-Tag WooCommerce-Kunde',
+		'MATRIXXER_DIGISTORE_SECRET_KEY'        => 'Digistore24 Geheimschlüssel (Newsletter)',
+		'MX_DS_WEBHOOK_SECRET'                  => 'Webhook-Schlüssel Digistore24 → WooCommerce',
+		'MX_DIGISTORE_API_KEY'                  => 'Digistore24 API-Key (Rezensionen)',
+		'MX_REACH_API_TOKEN'                    => 'Reach Token (Rezensionen)',
+		'MX_YOUTUBE_API_KEY'                    => 'YouTube API-Key',
+		'MXFF_KEY'                              => 'Flux-Fragen: Danke-Seiten-Schlüssel',
+		'MXC_GITHUB_TOKEN'                      => 'GitHub-Token für Plugin-Updates (nur Lesezugriff)',
+	);
+}
+foreach ( (array) get_option( 'mxc_keys', array() ) as $k => $v ) {
+	if ( '' !== $v && ! defined( $k ) && isset( mxc_key_names()[ $k ] ) ) { define( $k, $v ); }
+}
+if ( file_exists( MXC_DIR . 'config.php' ) ) { require_once MXC_DIR . 'config.php'; }
+
+// Update-System (GitHub-Releases)
+require_once MXC_DIR . 'includes/updater.php';
+
+// ---------------------------------------------------------------------------
+// Module (eingebaute + eigene)
+// ---------------------------------------------------------------------------
+function mxc_custom_list() { return (array) get_option( 'mxc_custom', array() ); }
+
+function mxc_modules() {
+	static $m = null;
+	if ( null === $m ) {
+		$m = require MXC_DIR . 'modules.php';
+		foreach ( $m as $i => $mod ) {
+			$m[ $i ]['path'] = MXC_DIR . $mod['file'];
+			$ov = MXC_CUSTOM_DIR . 'override/' . basename( $mod['file'] );
+			if ( is_readable( $ov ) ) { $m[ $i ]['path'] = $ov; $m[ $i ]['edited'] = 1; }
+		}
+		foreach ( mxc_custom_list() as $slug => $c ) {
+			$ext = 'css' === $c['type'] ? '.css' : '.php';
+			$m[] = array( 'slug' => $slug, 'file' => 'mxc-custom/' . $slug . $ext, 'path' => MXC_CUSTOM_DIR . $slug . $ext, 'group' => 'Eigene Module',
+				'title' => $c['title'], 'desc' => $c['desc'], 'on' => 1, 'type' => $c['type'], 'custom' => 1 );
+		}
+	}
+	return $m;
+}
+
+function mxc_is_on( $mod ) {
+	$st = get_option( 'mxc_state', array() );
+	if ( isset( $st[ $mod['slug'] ] ) ) { return (bool) $st[ $mod['slug'] ]; }
+	return (bool) $mod['on'];
+}
+
+// Schutz: Gibt es eine Funktion des Moduls schon (z. B. altes WPCode-Snippet noch aktiv), wird das Modul uebersprungen.
+function mxc_find_duplicate( $mod ) {
+	$code = is_readable( $mod['path'] ) ? (string) file_get_contents( $mod['path'] ) : '';
+	if ( preg_match_all( '/^function\s+(\w+)\s*\(/m', $code, $m ) ) {
+		foreach ( $m[1] as $fn ) { if ( function_exists( $fn ) ) { return $fn; } }
+	}
+	return '';
+}
+
+function mxc_run_module( $mod ) {
+	if ( ! is_readable( $mod['path'] ) ) { return; }
+	$dup = mxc_find_duplicate( $mod );
+	if ( $dup ) { $GLOBALS['mxc_dups'][ $mod['slug'] ] = $dup; return; }
+	try {
+		( function () use ( $mod ) { include $mod['path']; } )();
+	} catch ( \Throwable $e ) {
+		$err = get_option( 'mxc_errors', array() );
+		$err[ $mod['slug'] ] = $e->getMessage() . ' (Zeile ' . $e->getLine() . ')';
+		update_option( 'mxc_errors', $err, false );
+		$st = get_option( 'mxc_state', array() );
+		$st[ $mod['slug'] ] = 0;
+		update_option( 'mxc_state', $st, false );
+	}
+}
+
+add_action( 'plugins_loaded', function () {
+	if ( defined( 'MXC_SAFE_MODE' ) && MXC_SAFE_MODE ) { return; }
+	foreach ( mxc_modules() as $mod ) {
+		if ( 'php' === $mod['type'] && mxc_is_on( $mod ) ) { mxc_run_module( $mod ); }
+	}
+}, 20 );
+
+add_action( 'wp_head', function () {
+	if ( defined( 'MXC_SAFE_MODE' ) && MXC_SAFE_MODE ) { return; }
+	$css = '';
+	foreach ( mxc_modules() as $mod ) {
+		if ( 'css' === $mod['type'] && mxc_is_on( $mod ) && is_readable( $mod['path'] ) ) {
+			$css .= '/* ' . $mod['title'] . " */\n" . file_get_contents( $mod['path'] ) . "\n";
+		}
+	}
+	if ( $css ) { echo '<style id="mxc-css">' . "\n" . $css . "</style>\n"; }
+}, 11 );
+
+// ---------------------------------------------------------------------------
+// Verwaltung
+// ---------------------------------------------------------------------------
+add_action( 'admin_menu', function () {
+	add_menu_page( 'Matrixxer Core', 'Matrixxer Core', 'manage_options', 'matrixxer-core', 'mxc_page', 'dashicons-screenoptions', 81 );
+} );
+
+function mxc_back( $tab, $msg = '', $extra = array() ) {
+	$args = array_merge( array( 'page' => 'matrixxer-core', 'tab' => $tab ), $extra );
+	if ( $msg ) { $args['msg'] = $msg; }
+	wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
+	exit;
+}
+function mxc_guard( $nonce ) {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); }
+	check_admin_referer( $nonce );
+}
+
+// Schalter speichern (je Gruppe oder alles)
+add_action( 'admin_post_mxc_save', function () {
+	mxc_guard( 'mxc_save' );
+	$on = isset( $_POST['on'] ) && is_array( $_POST['on'] ) ? array_map( 'sanitize_key', array_keys( $_POST['on'] ) ) : array();
+	$st = array();
+	foreach ( mxc_modules() as $mod ) { $st[ $mod['slug'] ] = in_array( $mod['slug'], $on, true ) ? 1 : 0; }
+	update_option( 'mxc_state', $st, false );
+	delete_option( 'mxc_errors' );
+	mxc_back( 'module', 'saved' );
+} );
+
+// Zugangsdaten speichern
+add_action( 'admin_post_mxc_keys', function () {
+	mxc_guard( 'mxc_keys' );
+	$keys = (array) get_option( 'mxc_keys', array() );
+	foreach ( mxc_key_names() as $k => $label ) {
+		$v = isset( $_POST['key'][ $k ] ) ? trim( wp_unslash( $_POST['key'][ $k ] ) ) : '';
+		if ( '' !== $v ) { $keys[ $k ] = $v; }
+		if ( ! empty( $_POST['clear'][ $k ] ) ) { unset( $keys[ $k ] ); }
+	}
+	update_option( 'mxc_keys', $keys, false );
+	mxc_back( 'keys', 'saved' );
+} );
+
+// Eigenes Modul speichern
+add_action( 'admin_post_mxc_custom_save', function () {
+	mxc_guard( 'mxc_custom_save' );
+	$title = sanitize_text_field( wp_unslash( $_POST['title'] ?? '' ) );
+	$type  = ( isset( $_POST['type'] ) && 'css' === $_POST['type'] ) ? 'css' : 'php';
+	$desc  = sanitize_text_field( wp_unslash( $_POST['desc'] ?? '' ) );
+	$code  = (string) wp_unslash( $_POST['code'] ?? '' );
+	$orig  = sanitize_key( $_POST['orig'] ?? '' );
+	if ( '' === $title || '' === trim( $code ) ) { mxc_back( 'custom', 'empty', $orig ? array( 'edit' => $orig ) : array() ); }
+	$code = preg_replace( '/^\s*<\?php\s*/i', '', $code ); // evtl. mitgeschriebenes <?php entfernen
+	if ( 'css' === $type ) {
+		$code = preg_replace( '#</?style[^>]*>#i', '', $code );
+	} else {
+		try { token_get_all( "<?php\n" . $code, TOKEN_PARSE ); }
+		catch ( \Throwable $e ) {
+			set_transient( 'mxc_form_' . get_current_user_id(), compact( 'title', 'type', 'desc', 'code', 'orig' ), 300 );
+			mxc_back( 'custom', 'syntax', array( 'detail' => rawurlencode( $e->getMessage() . ' (Zeile ' . $e->getLine() . ')' ), 'edit' => $orig ) );
+		}
+	}
+	$list = mxc_custom_list();
+	$slug = $orig ? $orig : 'eigen-' . sanitize_title( $title );
+	if ( ! $orig ) { $base = $slug; $n = 2; while ( isset( $list[ $slug ] ) ) { $slug = $base . '-' . $n++; } }
+	if ( $orig && isset( $list[ $orig ] ) && $list[ $orig ]['type'] !== $type ) {
+		@unlink( MXC_CUSTOM_DIR . $orig . ( 'css' === $list[ $orig ]['type'] ? '.css' : '.php' ) );
+	}
+	if ( ! wp_mkdir_p( MXC_CUSTOM_DIR ) ) { mxc_back( 'custom', 'nodir' ); }
+	@file_put_contents( MXC_CUSTOM_DIR . 'index.php', "<?php // Silence is golden.\n" );
+	$file = MXC_CUSTOM_DIR . $slug . ( 'css' === $type ? '.css' : '.php' );
+	$body = 'css' === $type ? $code . "\n" : "<?php\nif ( ! defined( 'ABSPATH' ) ) { exit; }\n" . $code . "\n";
+	if ( false === file_put_contents( $file, $body ) ) { mxc_back( 'custom', 'nodir' ); }
+	$list[ $slug ] = array( 'title' => $title, 'type' => $type, 'desc' => $desc );
+	update_option( 'mxc_custom', $list, false );
+	delete_transient( 'mxc_form_' . get_current_user_id() );
+	mxc_back( 'custom', 'saved' );
+} );
+
+add_action( 'admin_post_mxc_custom_delete', function () {
+	mxc_guard( 'mxc_custom_delete' );
+	$slug = sanitize_key( $_POST['slug'] ?? '' );
+	$list = mxc_custom_list();
+	if ( isset( $list[ $slug ] ) ) {
+		@unlink( MXC_CUSTOM_DIR . $slug . ( 'css' === $list[ $slug ]['type'] ? '.css' : '.php' ) );
+		unset( $list[ $slug ] );
+		update_option( 'mxc_custom', $list, false );
+	}
+	mxc_back( 'custom', 'deleted' );
+} );
+
+
+// Eingebautes Modul bearbeiten (eigene Fassung liegt in wp-content/mxc-custom/override/ und überlebt Plugin-Updates)
+function mxc_builtin( $slug ) {
+	foreach ( mxc_modules() as $mod ) { if ( $mod['slug'] === $slug && empty( $mod['custom'] ) ) { return $mod; } }
+	return null;
+}
+function mxc_strip_header( $code ) {
+	$code = preg_replace( '/^<\?php\s*\n(?:\/\* Matrixxer Core[^\n]*\*\/\n)?if \( ! defined\( \'ABSPATH\' \) \) \{ exit; \}\n/', '', $code );
+	return preg_replace( '/^<\?php\s*/', '', $code );
+}
+add_action( 'admin_post_mxc_mod_save', function () {
+	mxc_guard( 'mxc_mod_save' );
+	$slug = sanitize_key( $_POST['slug'] ?? '' );
+	$mod  = mxc_builtin( $slug );
+	if ( ! $mod ) { mxc_back( 'module' ); }
+	$code = (string) wp_unslash( $_POST['code'] ?? '' );
+	if ( '' === trim( $code ) ) { mxc_back( 'edit', 'empty', array( 'mod' => $slug ) ); }
+	$code = preg_replace( '/^\s*<\?php\s*/i', '', $code );
+	if ( 'css' === $mod['type'] ) {
+		$code = preg_replace( '#</?style[^>]*>#i', '', $code );
+	} else {
+		try { token_get_all( "<?php\n" . $code, TOKEN_PARSE ); }
+		catch ( \Throwable $e ) {
+			set_transient( 'mxc_formmod_' . get_current_user_id(), array( 'slug' => $slug, 'code' => $code ), 600 );
+			mxc_back( 'edit', 'syntax', array( 'mod' => $slug, 'detail' => rawurlencode( $e->getMessage() . ' (Zeile ' . $e->getLine() . ')' ) ) );
+		}
+	}
+	$dir = MXC_CUSTOM_DIR . 'override/';
+	if ( ! wp_mkdir_p( $dir ) ) { mxc_back( 'edit', 'nodir', array( 'mod' => $slug ) ); }
+	@file_put_contents( MXC_CUSTOM_DIR . 'index.php', "<?php // Silence is golden.\n" );
+	@file_put_contents( $dir . 'index.php', "<?php // Silence is golden.\n" );
+	$body = 'css' === $mod['type'] ? $code . "\n" : "<?php\nif ( ! defined( 'ABSPATH' ) ) { exit; }\n" . $code . "\n";
+	if ( false === file_put_contents( $dir . basename( $mod['file'] ), $body ) ) { mxc_back( 'edit', 'nodir', array( 'mod' => $slug ) ); }
+	// Modul nach Fehler wieder freigeben
+	$err = get_option( 'mxc_errors', array() ); unset( $err[ $slug ] ); update_option( 'mxc_errors', $err, false );
+	$st = get_option( 'mxc_state', array() ); $st[ $slug ] = 1; update_option( 'mxc_state', $st, false );
+	delete_transient( 'mxc_formmod_' . get_current_user_id() );
+	mxc_back( 'module', 'saved' );
+} );
+add_action( 'admin_post_mxc_mod_reset', function () {
+	mxc_guard( 'mxc_mod_reset' );
+	$slug = sanitize_key( $_POST['slug'] ?? '' );
+	$mod  = mxc_builtin( $slug );
+	if ( $mod ) { @unlink( MXC_CUSTOM_DIR . 'override/' . basename( $mod['file'] ) ); }
+	mxc_back( 'module', 'saved' );
+} );
+
+function mxc_tab_edit() {
+	$slug = sanitize_key( $_GET['mod'] ?? '' );
+	$mod  = mxc_builtin( $slug );
+	if ( ! $mod ) { echo '<p>Modul nicht gefunden.</p>'; return; }
+	$code = mxc_strip_header( (string) file_get_contents( $mod['path'] ) );
+	$tr = get_transient( 'mxc_formmod_' . get_current_user_id() );
+	if ( $tr && $tr['slug'] === $slug ) { $code = $tr['code']; }
+	echo '<h2>Code bearbeiten: ' . esc_html( $mod['title'] ) . ' <code>' . esc_html( strtoupper( $mod['type'] ) ) . '</code></h2>';
+	echo '<p>' . esc_html( $mod['desc'] ) . '</p>';
+	if ( ! empty( $mod['edited'] ) ) { echo '<p><strong>Hier ist deine eigene Fassung aktiv.</strong> Sie bleibt bei Plugin-Updates erhalten.</p>'; }
+	echo '<p>Den kompletten neuen Code hier hineinkopieren (alten ersetzen) und speichern. PHP wird auf Syntaxfehler geprüft.</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="max-width:1100px">';
+	wp_nonce_field( 'mxc_mod_save' );
+	echo '<input type="hidden" name="action" value="mxc_mod_save"><input type="hidden" name="slug" value="' . esc_attr( $slug ) . '">';
+	echo '<textarea name="code" rows="30" style="width:100%;font-family:monospace;font-size:13px" spellcheck="false">' . esc_textarea( $code ) . '</textarea>';
+	echo '<p><button class="button button-primary">Speichern</button> <a class="button" href="' . mxc_tab_url( 'module' ) . '">Abbrechen</a></p></form>';
+	if ( ! empty( $mod['edited'] ) ) {
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Zurück auf die Originalfassung aus dem Plugin?\')">';
+		wp_nonce_field( 'mxc_mod_reset' );
+		echo '<input type="hidden" name="action" value="mxc_mod_reset"><input type="hidden" name="slug" value="' . esc_attr( $slug ) . '"><button class="button">Auf Original zurücksetzen</button></form>';
+	}
+}
+
+function mxc_tab_url( $tab ) { return esc_url( admin_url( 'admin.php?page=matrixxer-core&tab=' . $tab ) ); }
+
+function mxc_page() {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+	$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'module';
+	$msgs = array( 'saved' => 'Gespeichert. Bei Änderungen am Aussehen bitte LiteSpeed und Cloudflare leeren.', 'deleted' => 'Modul gelöscht.',
+		'empty' => 'Bitte Titel und Code ausfüllen.', 'nodir' => 'Die Datei konnte nicht geschrieben werden (Ordner wp-content nicht beschreibbar).', 'syntax' => 'Der PHP-Code hat einen Syntaxfehler und wurde nicht gespeichert.', 'checked' => 'Update-Prüfung abgeschlossen.' );
+	echo '<div class="wrap"><h1>Matrixxer Core</h1><h2 class="nav-tab-wrapper">';
+	foreach ( array( 'module' => 'Module', 'custom' => 'Eigenes Modul / neu', 'keys' => 'Zugangsdaten', 'updates' => 'Updates' ) as $t => $l ) {
+		echo '<a class="nav-tab' . ( $t === $tab ? ' nav-tab-active' : '' ) . '" href="' . mxc_tab_url( $t ) . '">' . esc_html( $l ) . '</a>';
+	}
+	echo '</h2>';
+	if ( isset( $_GET['msg'], $msgs[ $_GET['msg'] ] ) ) {
+		$bad = in_array( $_GET['msg'], array( 'empty', 'nodir', 'syntax' ), true );
+		echo '<div class="notice notice-' . ( $bad ? 'error' : 'success' ) . '"><p>' . esc_html( $msgs[ $_GET['msg'] ] );
+		if ( ! empty( $_GET['detail'] ) ) { echo '<br><code>' . esc_html( rawurldecode( wp_unslash( $_GET['detail'] ) ) ) . '</code>'; }
+		echo '</p></div>';
+	}
+	if ( defined( 'MXC_SAFE_MODE' ) && MXC_SAFE_MODE ) { echo '<div class="notice notice-warning"><p><strong>Sicherer Modus aktiv:</strong> MXC_SAFE_MODE steht in der wp-config.php. Alle Module sind abgeschaltet.</p></div>'; }
+	if ( 'updates' === $tab ) { mxc_tab_updates(); } elseif ( 'keys' === $tab ) { mxc_tab_keys(); } elseif ( 'edit' === $tab ) { mxc_tab_edit(); } elseif ( 'custom' === $tab ) { mxc_tab_custom(); } else { mxc_tab_modules(); }
+	echo '</div>';
+}
+
+function mxc_tab_modules() {
+	$err = get_option( 'mxc_errors', array() );
+	$dups = isset( $GLOBALS['mxc_dups'] ) ? $GLOBALS['mxc_dups'] : array();
+	$groups = array();
+	foreach ( mxc_modules() as $mod ) { $groups[ $mod['group'] ][] = $mod; }
+	echo '<p>Alle eigenen Funktionen von matrixxer.com, nach Thema geordnet. Gruppe aufklappen, Haken weg = Modul aus. Ein Modul mit Fehler wird automatisch abgeschaltet und rot angezeigt.</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	wp_nonce_field( 'mxc_save' );
+	echo '<input type="hidden" name="action" value="mxc_save">';
+	foreach ( $groups as $g => $list ) {
+		$on = 0; $bad = 0;
+		foreach ( $list as $mod ) { if ( mxc_is_on( $mod ) ) { $on++; } if ( isset( $err[ $mod['slug'] ] ) || isset( $dups[ $mod['slug'] ] ) ) { $bad++; } }
+		echo '<details style="max-width:1100px;margin:10px 0;background:#fff;border:1px solid #c3c4c7;border-radius:6px"' . ( $bad ? ' open' : '' ) . '><summary style="padding:12px 16px;cursor:pointer;font-size:15px"><strong>' . esc_html( $g ) . '</strong> <span style="color:#646970">– ' . $on . ' von ' . count( $list ) . ' an</span>';
+		if ( $bad ) { echo ' <span style="color:#b32d2e"><strong>– ' . $bad . ' mit Problem</strong></span>'; }
+		echo '</summary><table class="widefat striped" style="border:0;border-top:1px solid #dcdcde"><tbody>';
+		foreach ( $list as $mod ) {
+			$e = isset( $err[ $mod['slug'] ] ) ? $err[ $mod['slug'] ] : '';
+			if ( isset( $dups[ $mod['slug'] ] ) ) { $e = 'Übersprungen: Die Funktion ' . $dups[ $mod['slug'] ] . '() gibt es schon. Vermutlich ist das gleiche Snippet in WPCode noch aktiv. In WPCode deaktivieren.'; }
+			echo '<tr' . ( $e ? ' style="background:#fde8e8"' : '' ) . '><td style="width:50px"><input type="checkbox" name="on[' . esc_attr( $mod['slug'] ) . ']" value="1"' . checked( mxc_is_on( $mod ), true, false ) . '></td>';
+			echo '<td style="width:290px"><strong>' . esc_html( $mod['title'] ) . '</strong></td><td>' . esc_html( $mod['desc'] );
+			if ( $e ) { echo '<br><span style="color:#b32d2e"><strong>Problem:</strong> ' . esc_html( $e ) . '</span>'; }
+			if ( ! empty( $mod['edited'] ) ) { echo '<br><span style="color:#7c4dff">eigene Fassung aktiv</span>'; }
+			$link = ! empty( $mod['custom'] ) ? admin_url( 'admin.php?page=matrixxer-core&tab=custom&edit=' . $mod['slug'] ) : admin_url( 'admin.php?page=matrixxer-core&tab=edit&mod=' . $mod['slug'] );
+			echo '</td><td style="width:110px"><a href="' . esc_url( $link ) . '">Code bearbeiten</a></td></tr>';
+		}
+		echo '</tbody></table></details>';
+	}
+	echo '<p style="margin-top:18px"><button class="button button-primary">Speichern</button></p></form>';
+}
+
+function mxc_tab_custom() {
+	$list = mxc_custom_list();
+	$edit = isset( $_GET['edit'] ) ? sanitize_key( $_GET['edit'] ) : '';
+	$f = array( 'title' => '', 'type' => 'php', 'desc' => '', 'code' => '', 'orig' => '' );
+	$tr = get_transient( 'mxc_form_' . get_current_user_id() );
+	if ( $tr && ( $tr['orig'] === $edit ) ) { $f = $tr; }
+	elseif ( $edit && isset( $list[ $edit ] ) ) {
+		$c = $list[ $edit ]; $ext = 'css' === $c['type'] ? '.css' : '.php';
+		$code = is_readable( MXC_CUSTOM_DIR . $edit . $ext ) ? file_get_contents( MXC_CUSTOM_DIR . $edit . $ext ) : '';
+		$code = preg_replace( '/^<\?php\s*\nif \( ! defined\( \'ABSPATH\' \) \) \{ exit; \}\n/', '', $code );
+		$f = array( 'title' => $c['title'], 'type' => $c['type'], 'desc' => $c['desc'], 'code' => $code, 'orig' => $edit );
+	}
+	echo '<h2>' . ( $f['orig'] ? 'Modul bearbeiten' : 'Neues Modul anlegen' ) . '</h2>';
+	echo '<p>Hier fügst du neuen PHP- oder CSS-Code ein, wie früher bei WPCode. PHP ohne <code>&lt;?php</code> am Anfang einfügen. PHP wird vor dem Speichern auf Syntaxfehler geprüft. Danach erscheint das Modul unter "Module" in der Gruppe "Eigene Module".</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="max-width:1000px">';
+	wp_nonce_field( 'mxc_custom_save' );
+	echo '<input type="hidden" name="action" value="mxc_custom_save"><input type="hidden" name="orig" value="' . esc_attr( $f['orig'] ) . '">';
+	echo '<p><label><strong>Titel</strong><br><input type="text" name="title" class="regular-text" style="width:100%" value="' . esc_attr( $f['title'] ) . '"></label></p>';
+	echo '<p><label><strong>Was tut es?</strong> (ein Satz für die Übersicht)<br><input type="text" name="desc" style="width:100%" value="' . esc_attr( $f['desc'] ) . '"></label></p>';
+	echo '<p><strong>Art</strong> &nbsp; <label><input type="radio" name="type" value="php"' . checked( $f['type'], 'php', false ) . '> PHP</label> &nbsp; <label><input type="radio" name="type" value="css"' . checked( $f['type'], 'css', false ) . '> CSS</label></p>';
+	echo '<p><label><strong>Code</strong><br><textarea name="code" rows="22" style="width:100%;font-family:monospace;font-size:13px" spellcheck="false">' . esc_textarea( $f['code'] ) . '</textarea></label></p>';
+	echo '<p><button class="button button-primary">Speichern</button> ' . ( $f['orig'] ? '<a class="button" href="' . mxc_tab_url( 'custom' ) . '">Abbrechen</a>' : '' ) . '</p></form>';
+	if ( $list ) {
+		echo '<h2 style="margin-top:34px">Meine eigenen Module</h2><table class="widefat striped" style="max-width:1000px"><tbody>';
+		foreach ( $list as $slug => $c ) {
+			echo '<tr><td><strong>' . esc_html( $c['title'] ) . '</strong> <code>' . esc_html( strtoupper( $c['type'] ) ) . '</code><br>' . esc_html( $c['desc'] ) . '</td><td style="width:220px"><a class="button" href="' . esc_url( admin_url( 'admin.php?page=matrixxer-core&tab=custom&edit=' . $slug ) ) . '">Bearbeiten</a> ';
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline" onsubmit="return confirm(\'Modul wirklich löschen?\')">';
+			wp_nonce_field( 'mxc_custom_delete' );
+			echo '<input type="hidden" name="action" value="mxc_custom_delete"><input type="hidden" name="slug" value="' . esc_attr( $slug ) . '"><button class="button">Löschen</button></form></td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+}
+
+function mxc_tab_keys() {
+	echo '<p>Hier trägst du Schlüssel und Tokens ein. Gespeicherte Werte werden aus Sicherheitsgründen nie angezeigt. Feld leer lassen = Wert bleibt unverändert. Neu eingetragene Werte haben Vorrang vor der alten Datei config.php.</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" autocomplete="off">';
+	wp_nonce_field( 'mxc_keys' );
+	echo '<input type="hidden" name="action" value="mxc_keys"><table class="widefat striped" style="max-width:900px"><thead><tr><th>Schlüssel</th><th style="width:90px">Status</th><th style="width:330px">Neuer Wert</th><th style="width:70px">Löschen</th></tr></thead><tbody>';
+	$db = (array) get_option( 'mxc_keys', array() );
+	foreach ( mxc_key_names() as $c => $label ) {
+		$v = defined( $c ) ? (string) constant( $c ) : '';
+		$ok = '' !== $v && 0 !== strpos( $v, 'HIER_' );
+		echo '<tr><td>' . esc_html( $label ) . '<br><code style="font-size:11px">' . esc_html( $c ) . '</code></td><td>' . ( $ok ? '<span style="color:#1a7f37">gesetzt</span>' : '<span style="color:#b32d2e">fehlt</span>' ) . '</td>';
+		echo '<td><input type="password" name="key[' . esc_attr( $c ) . ']" autocomplete="new-password" style="width:100%" placeholder="' . ( $ok ? 'leer lassen = behalten' : 'hier eintragen' ) . '"></td>';
+		echo '<td>' . ( isset( $db[ $c ] ) ? '<input type="checkbox" name="clear[' . esc_attr( $c ) . ']" value="1" title="gespeicherten Wert entfernen">' : '' ) . '</td></tr>';
+	}
+	echo '</tbody></table><p><button class="button button-primary">Speichern</button></p></form>';
+	echo '<p style="color:#646970;max-width:900px">Hinweis: Die Werte liegen in der Datenbank deiner Website (wie bei anderen Plugins auch). Neue Schlüssel gelten ab dem nächsten Seitenaufruf. Wenn alles läuft, kannst du die Datei config.php im Plugin-Ordner leeren.</p>';
+}

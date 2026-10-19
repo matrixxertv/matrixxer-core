@@ -1,0 +1,458 @@
+<?php
+/**
+ * Matrixxer Core: App-Startseite (Praefix mxa_).
+ * Shortcode [mx_app]: grosse Kacheln fuer WPMobile.App. Kacheln im Admin pflegbar (Einstellungen -> App-Startseite).
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+function mxa_url_fix( $u ) {
+	$u = trim( (string) $u ); if ( '' === $u ) { return ''; }
+	if ( 0 === strpos( $u, '/' ) ) { return home_url( $u ); }
+	return esc_url_raw( $u );
+}
+function mxa_konto_url() { return function_exists( 'wc_get_page_permalink' ) && wc_get_page_permalink( 'myaccount' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/mein-konto/' ); }
+// Fuer Gaeste: Kacheln, die ein Konto brauchen, fuehren zuerst zur Kontoseite (Anmeldung) und danach zum Ziel
+function mxa_login_ziel( $url ) {
+	$konto = mxa_konto_url(); $com = function_exists( 'mxco_url' ) ? strtok( mxco_url(), '?' ) : '';
+	$braucht = ( 0 === strpos( $url, $konto ) ) || ( $com && 0 === strpos( $url, $com ) );
+	return $braucht ? add_query_arg( 'mxa_ziel', rawurlencode( $url ), $konto ) : $url;
+}
+add_filter( 'woocommerce_login_redirect', function ( $r ) {
+	if ( ! empty( $_GET['mxa_ziel'] ) ) { $z = wp_validate_redirect( esc_url_raw( rawurldecode( wp_unslash( $_GET['mxa_ziel'] ) ) ), '' ); if ( $z ) { return $z; } }
+	return $r;
+}, 99 );
+add_action( 'woocommerce_before_customer_login_form', function () {
+	if ( ! function_exists( 'mxco_url' ) || ! function_exists( 'mxco_page_id' ) || ! mxco_page_id() ) { return; }
+	echo '<div class="mxk-card" style="margin:0 0 22px;padding:18px 20px;border-radius:18px;border:1px solid rgba(124,77,255,.45);background:rgba(124,77,255,.12)"><h3 style="margin:0 0 6px">Noch kein Mitglied?</h3><p style="margin:0 0 12px">Mit der kostenlosen Community bekommst du jede Woche einen Impuls, Tagebuch und Traumprotokoll. Lege dein Konto direkt dort an.</p><a class="button mxk-btn" style="display:inline-block" href="' . esc_url( mxco_url() ) . '">Zur Anmeldung für die Community</a></div>';
+} );
+function mxa_standard() {
+	$k = array(); $konto = mxa_konto_url();
+	$k[] = array( '🎓', 'Meine Kurse', 'Deine Kurse', function_exists( 'mxkonto_endpoint_url' ) ? mxkonto_endpoint_url( 'meine-kurse' ) : $konto . '#mx-kurse' );
+	$k[] = array( '🔑', 'Meine Zugänge', 'Essenzen und Transmissionen', function_exists( 'mxkonto_endpoint_url' ) ? mxkonto_endpoint_url( 'meine-zugaenge' ) : $konto . '#mx-zugaenge' );
+	$k[] = array( '👥', 'Community', 'Wochenimpuls und Tagebuch', function_exists( 'mxco_url' ) ? mxco_url() : home_url( '/community/' ) );
+	if ( function_exists( 'mxco_url' ) ) { $k[] = array( '🔮', 'Tageskarte', 'Karte, Check-in, Ritual', mxco_url( array( 'ansicht' => 'tag' ) ) ); }
+	$k[] = array( '📖', 'Beiträge', 'Was andere geteilt haben', mxco_url( array( 'ansicht' => 'lesen' ) ) );
+	$k[] = array( '📓', 'Tagebuch', 'Dein Eintrag zur Woche', mxco_url( array( 'ansicht' => 'tagebuch' ) ) );
+	if ( function_exists( 'mxz_liste' ) ) { $k[] = array( '🔢', 'Zähler', 'Alle deine Zähler', mxco_url( array( 'ansicht' => 'zaehler' ) ) ); }
+	if ( function_exists( 'mxat_html' ) ) { $k[] = array( '🌬', 'Atmen', 'Ball und Atemübungen', mxco_url( array( 'ansicht' => 'atmen' ) ) ); }
+	if ( function_exists( 'mxtr_html' ) ) { $k[] = array( '🌙', 'Traumprotokoll', 'Träume und Erlebnisse festhalten', mxco_url( array( 'ansicht' => 'traum' ) ) . '#traumform' ); }
+	if ( function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus() ) { $k[] = array( '🤝', 'Buddy', 'Gemeinsam üben', mxco_url( array( 'ansicht' => 'buddy' ) ) ); }
+	if ( function_exists( 'mxcb_reise_html' ) ) { $k[] = array( '🗺', 'Meine Reise', 'Dein Weg und deine Erfolge', mxco_url( array( 'ansicht' => 'reise' ) ) ); }
+	$k[] = array( '🔮', 'Frage der Woche an FLUX', 'Deine Frage, FLUX antwortet', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'flux' ) ) : home_url( '/deine-fragen-an-flux/' ) );
+	$k[] = array( '✨', 'Welche Essenz passt zu mir?', 'Der kurze Test', home_url( '/welche-essenz-passt-zu-mir/' ) );
+	return $k;
+}
+function mxa_kacheln() {
+	$k = mxa_kacheln_roh();
+	if ( function_exists( 'mxap_ok' ) && mxap_ok() ) { $k[] = array( '🛠', 'Admin', 'Fragen, Support, Freigaben', mxap_url() ); }
+	return $k;
+}
+function mxa_kacheln_roh() {
+	$txt = trim( (string) get_option( 'mxa_kacheln', '' ) );
+	if ( '' === $txt ) { return mxa_standard(); }
+	$k = array();
+	foreach ( preg_split( '/\r?\n/', $txt ) as $z ) {
+		$p = array_map( 'trim', explode( '|', $z ) );
+		if ( count( $p ) < 3 || '' === $p[0] || '' === mxa_url_fix( $p[2] ) ) { continue; }
+		$k[] = array( $p[3] ?? '', $p[0], $p[1], mxa_url_fix( $p[2] ) );
+	}
+	return $k ?: mxa_standard();
+}
+function mxa_css_kacheln() {
+	static $fertig = false; if ( $fertig ) { return ''; } $fertig = true;
+	return '<style>'
+	. '.mxa{max-width:640px;margin:0 auto;padding:6px 4px 28px;font-family:inherit;color:#e6e1ff}'
+	. '.mxa *{box-sizing:border-box}'
+	. '.mxa-gitter{display:grid;grid-template-columns:1fr 1fr;gap:12px}'
+	. '.mxa a.mxa-k{display:flex;flex-direction:column;justify-content:space-between;min-height:128px;padding:16px 14px;border-radius:20px;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}'
+	. '.mxa a.mxa-k:active{background:#1e1550!important}'
+	. '.mxa-ic{font-size:28px;line-height:1;margin-bottom:10px}'
+	. '.mxa-k b{display:block;font-size:16px;line-height:1.25;color:#fff}'
+	. '.mxa-k span.mxa-u{display:block;margin-top:4px;font-size:12.5px;line-height:1.3;color:#bdb5f0}'
+	. '.mxa-hinweis{margin:14px 2px 0;font-size:13px;color:#a89fe0;text-align:center}'
+	. '@media(min-width:560px){.mxa-gitter{grid-template-columns:1fr 1fr 1fr}}'
+	. '.mxa-comm{max-width:none;padding:0;margin:0 0 16px}.mxa-comm .mxa-gitter{grid-template-columns:repeat(2,1fr)}@media(min-width:700px){.mxa-comm .mxa-gitter{grid-template-columns:repeat(4,1fr)}}.mxa-comm a.mxa-k{min-height:104px;padding:14px}.mxa-comm .mxa-ic{font-size:24px;margin-bottom:6px}'
+	. '</style>';
+}
+// Kachel-Menue statt der Reiter auf der Community-Startseite (Computer); in der App bleiben die schmalen Reiter
+function mxa_tab_kachel( $k, $x ) {
+	$icons = array( 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls der Woche' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', 'Kurz eintragen' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'atmen' => array( '🌬', 'Atemübungen' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
+		'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'geschichten' => array( '⭐', 'Erfolgsgeschichten' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ) );
+	$i = $icons[ $k ] ?? array( '✦', '' );
+	return '<a class="mxa-k" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . ( $i[1] ? '<span class="mxa-u">' . esc_html( $i[1] ) . '</span>' : '' ) . '</a>';
+}
+add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
+	if ( mxa_ist_app() ) { return $h; }
+	if ( 'woche' !== $aktiv || isset( $_GET['woche'] ) ) {
+		$ic = array( 'tag' => '🔮', 'woche' => '📅', 'lesen' => '📖', 'tagebuch' => '📓', 'traum' => '🌙', 'zaehler' => '🔢', 'atmen' => '🌬', 'reise' => '🧭', 'geschenke' => '🎁', 'geschichten' => '⭐', 'flux' => '🔮', 'buddy' => '🤝', 'uebung' => '🎯', 'mediathek' => '🎬', 'admin' => '🛠' );
+		$o = '<style>.mxa-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:0 0 16px}.mxa-mini a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;background:#120c2e;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;font-size:13.5px;font-weight:700;line-height:1.2;text-align:center}.mxa-mini a i{font-style:normal;font-size:20px;line-height:1.1}.mxa-mini a.is-on{background:linear-gradient(180deg,#7c4dff,#4b2fd0);border-color:#9a7bff}</style><nav class="mxa-mini" aria-label="Community">';
+		foreach ( $t as $k => $x ) { $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . ( $ic[ $k ] ?? '✦' ) . '</i>' . esc_html( $x[0] ) . '</a>'; }
+		return $o . '</nav>';
+	}
+	$o = mxa_css_kacheln() . '<nav class="mxa mxa-comm" aria-label="Community"><div class="mxa-gitter">';
+	foreach ( $t as $k => $x ) { $o .= mxa_tab_kachel( $k, $x ); }
+	return $o . '</div></nav>';
+}, 10, 3 );
+function mxa_css() {
+	return '<style>'
+	. '.mxa{max-width:640px;margin:0 auto;padding:6px 4px 28px;font-family:inherit;color:#e6e1ff}'
+	. '.mxa *{box-sizing:border-box}'
+	. '.mxa-kopf{padding:20px 18px;border-radius:22px;background:radial-gradient(320px 140px at 95% 0,rgba(124,77,255,.45),transparent 70%),#0b0720;border:1px solid rgba(255,255,255,.14);margin-bottom:14px}'
+	. '.mxa-kopf h2{margin:0 0 4px!important;color:#fff!important;font-size:22px!important;line-height:1.25}'
+	. '.mxa-kopf p{margin:4px 0 0!important;color:#cfc8ff!important;font-size:15px}'
+	. '.mxa a.mxa-weiter{display:block;margin-top:14px;padding:13px 16px;border-radius:14px;background:linear-gradient(180deg,#7c4dff,#4b2fd0)!important;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:15px}'
+	. '.mxa a.mxa-weiter span{display:block;font-weight:400;font-size:13px;opacity:.85}'
+	. '.mxa-gitter{display:grid;grid-template-columns:1fr 1fr;gap:12px}'
+	. '.mxa a.mxa-k{display:flex;flex-direction:column;justify-content:space-between;min-height:128px;padding:16px 14px;border-radius:20px;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}'
+	. '.mxa a.mxa-k:active{background:#1e1550!important}'
+	. '.mxa-ic{font-size:28px;line-height:1;margin-bottom:10px}'
+	. '.mxa-k b{display:block;font-size:16px;line-height:1.25;color:#fff}'
+	. '.mxa-k span.mxa-u{display:block;margin-top:4px;font-size:12.5px;line-height:1.3;color:#bdb5f0}'
+	. '.mxa-hinweis{margin:14px 2px 0;font-size:13px;color:#a89fe0;text-align:center}'
+	. '.mxa a.mxa-anm{display:inline-block;margin-top:12px;padding:12px 20px;border-radius:14px;background:linear-gradient(180deg,#7c4dff,#4b2fd0)!important;color:#fff!important;text-decoration:none!important;font-weight:700}'
+	. '@media(min-width:560px){.mxa-gitter{grid-template-columns:1fr 1fr 1fr}}'
+	. '#secondary,.widget-area,aside.sidebar,.ast-right-sidebar #secondary,.ast-left-sidebar #secondary{display:none!important}'
+	. '#primary,.ast-separate-container #primary{width:100%!important;max-width:100%!important;float:none!important;margin:0!important;padding-left:0!important;padding-right:0!important}'
+	. '.ast-separate-container .ast-article-single,.ast-separate-container .ast-article-post{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}'
+	. 'html.mxapp,body.mxapp{margin-top:0!important;padding-top:0!important;background:#07041a!important}'
+	. 'body.mxapp .site-content .ast-container{display:block!important}'
+	. '</style>';
+}
+function mxa_blog_karte( $a, $neu = false, $liste = false ) {
+	$u = $a['id'] ? mxa_artikel_url( $a['id'] ) : $a['url'];
+	return '<a class="mxa-ba" href="' . esc_url( $u ) . '"' . ( $a['id'] ? '' : mxa_ext( $a['url'] ) ) . '><span class="mxa-bz">' . ( $neu ? '<span class="mxa-bn" style="margin-right:6px">NEU</span>' : '' ) . esc_html( $a['titel'] ) . '</span><span class="mxa-bl">Jetzt lesen &rarr;</span></a>';
+}
+function mxa_blog_panel() {
+	$b = mxa_blog_artikel(); if ( ! $b ) { return ''; }
+	$h = '<div class="mxa-bp" id="matrixblogger"><div class="mxa-bt">&#128240; Der Matrixblogger</div><p class="mxa-bs">Jonathans neueste Artikel. Lies sie direkt hier in der App.</p><div class="mxa-blog">';
+	foreach ( array_slice( $b, 0, 6 ) as $i => $a ) { $h .= mxa_blog_karte( $a, 0 === $i ); }
+	return $h . '</div><a class="mxa-bal" href="' . esc_url( mxa_liste_url() ) . '">Alle Artikel ansehen</a></div>';
+}
+function mxa_blog_get( $pfad ) {
+	$r = wp_remote_get( 'https://www.matrixblogger.de/wp-json/wp/v2/' . $pfad, array( 'timeout' => 5 ) );
+	if ( is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ) { return null; }
+	return array( json_decode( wp_remote_retrieve_body( $r ), true ), (int) wp_remote_retrieve_header( $r, 'x-wp-totalpages' ) );
+}
+function mxa_blog_kategorien() {
+	$c = get_transient( 'mxa_blog_kat' ); if ( is_array( $c ) ) { return $c; }
+	$out = array(); $g = mxa_blog_get( 'categories?per_page=60&hide_empty=true&orderby=count&order=desc&_fields=id,name,count' );
+	if ( $g && is_array( $g[0] ) ) { foreach ( $g[0] as $k ) { if ( ! empty( $k['id'] ) && ! empty( $k['name'] ) && (int) ( $k['count'] ?? 0 ) > 0 && 'uncategorized' !== sanitize_title( $k['name'] ) && 'unkategorisiert' !== sanitize_title( $k['name'] ) ) { $out[] = array( 'id' => (int) $k['id'], 'name' => wp_strip_all_tags( html_entity_decode( $k['name'], ENT_QUOTES, 'UTF-8' ) ) ); } } }
+	set_transient( 'mxa_blog_kat', $out, $out ? 6 * HOUR_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+	return $out;
+}
+function mxa_blog_seite( $kat, $seite ) {
+	$k = 'mxa_bl_' . (int) $kat . '_' . (int) $seite; $c = get_transient( $k ); if ( is_array( $c ) ) { return $c; }
+	$out = array( 'items' => array(), 'pages' => 1 );
+	$g = mxa_blog_get( 'posts?per_page=10&page=' . (int) $seite . ( $kat ? '&categories=' . (int) $kat : '' ) . '&_fields=id,link,title' );
+	if ( $g && is_array( $g[0] ) ) { $out = array( 'items' => mxa_blog_parse( $g[0] ), 'pages' => max( 1, (int) $g[1] ) ); }
+	set_transient( $k, $out, $out['items'] ? 30 * MINUTE_IN_SECONDS : 5 * MINUTE_IN_SECONDS );
+	return $out;
+}
+function mxa_liste_url( $kat = 0, $seite = 1 ) {
+	$base = mxa_seite_hat() ? get_permalink( get_queried_object_id() ) : home_url( '/app/' );
+	return add_query_arg( array_filter( array( 'artikel' => 'liste', 'kat' => (int) $kat ?: '', 'seite' => (int) $seite > 1 ? (int) $seite : '', 'app' => mxa_ist_app() ? 1 : '' ), 'strlen' ), $base );
+}
+function mxa_artikel_liste_html() {
+	$home = remove_query_arg( array( 'artikel', 'kat', 'seite' ) );
+	$kat = isset( $_GET['kat'] ) ? absint( $_GET['kat'] ) : 0; $seite = isset( $_GET['seite'] ) ? max( 1, absint( $_GET['seite'] ) ) : 1;
+	$h = mxa_css() . mxa_entdecken_css() . '<style>.mxa-chips{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0 12px}.mxa-chips::-webkit-scrollbar{display:none}.mxa .mxa-bp a.mxa-chip{flex:0 0 auto;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff!important;text-decoration:none!important;font-size:14px;font-weight:700;border:1px solid rgba(255,255,255,.35)}.mxa .mxa-bp a.mxa-chip.an{background:#f3dfa6;color:#2a1f08!important;border-color:#f3dfa6}.mxa-pg{display:flex;gap:10px;margin-top:12px}.mxa-bp a.mxa-bal.mxa-pgl{margin:0;flex:1}.mxa-pgi{align-self:center;color:#efe8ff;font-size:13px;white-space:nowrap}</style>';
+	$h .= '<div class="mxa"><a class="mxa-gl" style="display:inline-block;margin:0 0 12px" href="' . esc_url( $home ) . '">&larr; Zur Startseite</a><div class="mxa-bp" style="margin-top:0"><div class="mxa-bt">&#128240; Der Matrixblogger</div><p class="mxa-bs">Jonathans Artikel, nach Themen sortiert</p><div class="mxa-chips"><a class="mxa-chip' . ( $kat ? '' : ' an' ) . '" href="' . esc_url( mxa_liste_url() ) . '">Alle</a>';
+	foreach ( mxa_blog_kategorien() as $k ) { $h .= '<a class="mxa-chip' . ( $kat === $k['id'] ? ' an' : '' ) . '" href="' . esc_url( mxa_liste_url( $k['id'] ) ) . '">' . esc_html( $k['name'] ) . '</a>'; }
+	$h .= '</div><div class="mxa-ln">';
+	$d = mxa_blog_seite( $kat, $seite );
+	if ( ! $d['items'] ) { $h .= '<p class="mxa-bs">Hier gibt es gerade keine Artikel.</p>'; }
+	foreach ( $d['items'] as $a ) { $h .= mxa_blog_karte( $a ); }
+	$h .= '</div>';
+	if ( $d['pages'] > 1 ) {
+		$h .= '<div class="mxa-pg">' . ( $seite > 1 ? '<a class="mxa-bal mxa-pgl" href="' . esc_url( mxa_liste_url( $kat, $seite - 1 ) ) . '">&larr; Neuere</a>' : '' ) . '<span class="mxa-pgi">Seite ' . (int) $seite . ' von ' . (int) $d['pages'] . '</span>' . ( $seite < $d['pages'] ? '<a class="mxa-bal mxa-pgl" href="' . esc_url( mxa_liste_url( $kat, $seite + 1 ) ) . '">Ältere &rarr;</a>' : '' ) . '</div>';
+	}
+	return $h . '</div></div>';
+}
+function mxa_artikel_url( $id ) {
+	$base = mxa_seite_hat() ? get_permalink( get_queried_object_id() ) : home_url( '/app/' );
+	return add_query_arg( array_filter( array( 'artikel' => (int) $id, 'app' => mxa_ist_app() ? 1 : 0 ) ), $base );
+}
+function mxa_artikel_holen( $id ) {
+	$id = (int) $id; if ( $id < 1 ) { return null; }
+	$k = 'mxa_art_' . $id; $c = get_transient( $k ); if ( is_array( $c ) ) { return $c ?: null; }
+	$out = array();
+	$r = wp_remote_get( 'https://www.matrixblogger.de/wp-json/wp/v2/posts/' . $id . '?_fields=id,link,title,content,date', array( 'timeout' => 6 ) );
+	if ( ! is_wp_error( $r ) && 200 === (int) wp_remote_retrieve_response_code( $r ) ) {
+		$d = json_decode( wp_remote_retrieve_body( $r ), true );
+		if ( ! empty( $d['content']['rendered'] ) && ! empty( $d['title']['rendered'] ) ) {
+			$html = preg_replace( '#<(script|style|iframe|form)\b.*?</\1>#is', '', (string) $d['content']['rendered'] );
+			$out = array( 'titel' => wp_strip_all_tags( html_entity_decode( $d['title']['rendered'], ENT_QUOTES, 'UTF-8' ) ), 'html' => wp_kses_post( $html ), 'url' => esc_url_raw( (string) ( $d['link'] ?? '' ) ), 'datum' => (string) ( $d['date'] ?? '' ) );
+		}
+	}
+	set_transient( $k, $out, $out ? 6 * HOUR_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+	return $out ?: null;
+}
+function mxa_artikel_html( $id ) {
+	$home = remove_query_arg( array( 'artikel', 'kat', 'seite' ) );
+	$a = mxa_artikel_holen( $id );
+	$h = mxa_css() . mxa_entdecken_css() . '<style>.mxa-art{background:#120c2e;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px 16px;color:#e6e1ff;line-height:1.6;font-size:16px}.mxa-art h1{font-size:22px!important;line-height:1.25;color:#fff!important;margin:0 0 6px!important}.mxa-art h2,.mxa-art h3{color:#f3dfa6!important;line-height:1.3;margin:20px 0 8px!important}.mxa-art p{margin:0 0 14px!important;color:#e6e1ff!important}.mxa-art img,.mxa-art video{max-width:100%!important;height:auto!important;border-radius:12px}.mxa-art a{color:#c9b8ff!important}.mxa-art figure{margin:0 0 14px!important}.mxa-art .mxa-dat{font-size:12.5px;color:#a89fe0;margin:0 0 16px}.mxa-art ul,.mxa-art ol{margin:0 0 14px 20px!important;color:#e6e1ff}.mxa-art blockquote{margin:0 0 14px;padding:8px 14px;border-left:3px solid #7c4dff;color:#cfc8ff}</style>';
+	$nav = '<a class="mxa-gl" style="display:inline-block;margin:0 6px 12px 0" href="' . esc_url( $home ) . '">&larr; Zur Startseite</a><a class="mxa-gl" style="display:inline-block;margin:0 0 12px" href="' . esc_url( mxa_liste_url() ) . '">Zur Artikelübersicht</a>';
+	$h .= '<div class="mxa">' . $nav;
+	if ( ! $a ) { return $h . '<div class="mxa-art"><p>Dieser Artikel konnte gerade nicht geladen werden. Bitte versuche es später noch einmal.</p></div></div>'; }
+	$h .= '<article class="mxa-art"><h1>' . esc_html( $a['titel'] ) . '</h1>' . ( $a['datum'] ? '<p class="mxa-dat">' . esc_html( date_i18n( 'j. F Y', strtotime( $a['datum'] ) ) ) . ' · Artikel von Jonathan, Matrixblogger</p>' : '' ) . $a['html'];
+	if ( $a['url'] ) { $h .= '<p class="mxa-dat" style="margin-top:20px"><a href="' . esc_url( $a['url'] ) . '" target="_blank" rel="noopener noreferrer">Original auf matrixblogger.de ansehen</a></p>'; }
+	$h .= '</article><div class="mxa-bp"><div class="mxa-bt">Weitere Artikel</div><div class="mxa-ln" style="margin-top:10px">';
+	$n = 0; foreach ( mxa_blog_artikel() as $x ) { if ( (int) $x['id'] === (int) $id ) { continue; } $h .= mxa_blog_karte( $x ); if ( ++$n >= 4 ) { break; } }
+	return $h . '</div></div><div style="margin-top:14px"><a class="mxa-gl" style="display:inline-block;margin:0 6px 0 0" href="' . esc_url( $home ) . '">&larr; Zur Startseite</a><a class="mxa-gl" style="display:inline-block" href="' . esc_url( mxa_liste_url() ) . '">Zur Artikelübersicht</a></div></div>';
+}
+function mxa_shortcode() {
+	if ( isset( $_GET['artikel'] ) && 'liste' === sanitize_key( wp_unslash( $_GET['artikel'] ) ) ) { return mxa_artikel_liste_html(); }
+	if ( ! empty( $_GET['artikel'] ) ) { return mxa_artikel_html( absint( $_GET['artikel'] ) ); }
+	$uid = get_current_user_id();
+	$h = mxa_css() . '<script>(function(){var u=navigator.userAgent||"";var f=/[?&]app=1/.test(location.search);var a=f||/wpmobile|wpmobileapp|; wv\)/i.test(u)||(/(iPhone|iPad|iPod)/.test(u)&&!/Safari/.test(u))||window.navigator.standalone===true;if(a)document.documentElement.className+=" mxapp";})();</script>';
+	$h .= '<div class="mxa"><div class="mxa-kopf">';
+	if ( $uid ) {
+		$name = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : wp_get_current_user()->display_name;
+		$h .= '<h2>Hallo ' . esc_html( $name ) . '</h2><p>Schön, dass du da bist. Wo möchtest du heute hin?</p>';
+		$f = function_exists( 'mxu_fokus' ) ? mxu_fokus( $uid ) : null;
+		if ( $f ) { $h .= '<a class="mxa-weiter" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung', 'reihe' => $f['reihe'], 'schritt' => $f['schritt'] ) ) ) . '">Weiter üben<span>' . esc_html( $f['reihe_titel'] . ', Schritt ' . $f['schritt'] . ': ' . $f['titel'] ) . '</span></a>'; }
+	} else {
+		$login = add_query_arg( 'mxa_ziel', rawurlencode( ( get_queried_object_id() ? get_permalink( get_queried_object_id() ) : '' ) ?: home_url( '/app/' ) ), mxa_konto_url() );
+		$h .= '<h2>Willkommen bei Matrixxer</h2><p>Melde dich an, um deine Community, dein Traumprotokoll und deine Kurse zu sehen. Den kostenlosen Astralreise-Test kannst du auch ohne Konto starten.</p><a class="mxa-anm" href="' . esc_url( $login ) . '">Anmelden</a>';
+	}
+	$h .= '</div>' . ( $uid && function_exists( 'mxu_name' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>verfügbar ab 2027</span></a>' : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . '<div class="mxa-gitter">';
+	foreach ( mxa_kacheln() as $k ) {
+		$h .= '<a class="mxa-k' . ( ! empty( $k[4] ) ? ' mxa-' . esc_attr( $k[4] ) : '' ) . '" href="' . esc_url( $uid ? $k[3] : mxa_login_ziel( $k[3] ) ) . '"><div>' . ( '' !== $k[0] ? '<div class="mxa-ic">' . esc_html( $k[0] ) . '</div>' : '' ) . '<b>' . esc_html( $k[1] ) . '</b></div>' . ( '' !== $k[2] ? '<span class="mxa-u">' . esc_html( $k[2] ) . '</span>' : '' ) . '</a>';
+	}
+	return $h . '</div>' . mxa_entdecken_html() . '</div>';
+}
+add_shortcode( 'mx_app', 'mxa_shortcode' );
+
+// ---------------------------------------------------------------------------
+// Bereich "Entdecken": allgemeine Kacheln (hell, klar abgesetzt) und Artikel von matrixblogger.de
+// ---------------------------------------------------------------------------
+function mxa_ext( $u ) { $h = wp_parse_url( (string) $u, PHP_URL_HOST ); $e = wp_parse_url( home_url(), PHP_URL_HOST ); return $h && $h !== $e && 'www.' . $h !== $e && $h !== 'www.' . $e ? ' target="_blank" rel="noopener noreferrer"' : ''; }
+function mxa_allgemein() {
+	$m = 'https://matrixxer.com';
+	$l = array(
+		array( '✨', 'Energie-Essenzen', 'Alle Essenzen im Überblick', $m . '/matrixxer-energie-essenzen/' ),
+		array( '🔮', 'FLUX-Transmissionen', 'Energetische Übertragung von FLUX', $m . '/produkt-kategorie/flux-transmissionen/' ),
+		array( '🎓', 'Onlinekurse', 'Alle Kurse zum Kaufen', $m . '/produkt-kategorie/onlinekurse/' ),
+		array( '🎬', 'Lernvideos', 'Unsere Videos im Überblick', $m . '/matrixxer-youtube-videos-uebersicht/' ),
+		array( '📚', 'Matrix Wissen', 'Artikel und Hintergründe', $m . '/matrix-wissen/' ),
+		array( '✍️', 'Blog', 'Alle Beiträge', $m . '/blog-2/' ),
+		array( '🎬', 'Mediathek', 'Kongress, Interviews und Live-Meetings', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'mediathek' ) ) : $m . '/community/?ansicht=mediathek' ),
+		array( '💼', 'Partner werden', 'Geld verdienen als Affiliate', $m . '/partner-anmeldung/' ),
+	);
+	return apply_filters( 'mxa_allgemein', $l );
+}
+function mxa_gratis() {
+	return apply_filters( 'mxa_gratis', array(
+		array( 'Kostenloses Matrix-Seminar', 'https://matrixxer.com/courses/was-ist-die-matrix-kostenfreies-seminar/' ),
+		array( 'ChangeNow, Geschenk von FLUX', 'https://matrixxer.com/produkt/changenow-geschenk-von-flux/' ),
+		array( 'FLUX Light Reset', 'https://matrixxer.com/produkt/flux-light-reset-sanfte-rueckverbindung-mit-deinem-inneren-licht/' ),
+	) );
+}
+function mxa_blog_artikel() {
+	$c = get_transient( 'mxa_blog_feed2' );
+	if ( is_array( $c ) ) { return $c; }
+	$out = array();
+	$r = wp_remote_get( 'https://www.matrixblogger.de/wp-json/wp/v2/posts?per_page=10&_embed=wp:featuredmedia&_fields=id,link,title,_links,_embedded', array( 'timeout' => 4 ) );
+	if ( ! is_wp_error( $r ) && 200 === (int) wp_remote_retrieve_response_code( $r ) ) {
+		$d = json_decode( wp_remote_retrieve_body( $r ), true );
+		$out = mxa_blog_parse( $d );
+	}
+	set_transient( 'mxa_blog_feed2', $out, $out ? HOUR_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+	return $out;
+}
+function mxa_blog_parse( $d ) {
+	$out = array();
+	if ( ! is_array( $d ) ) { return $out; }
+	foreach ( $d as $p ) {
+		if ( empty( $p['link'] ) || empty( $p['title']['rendered'] ) ) { continue; }
+		$bild = '';
+		$m = $p['_embedded']['wp:featuredmedia'][0] ?? array();
+		if ( ! empty( $m['media_details']['sizes'] ) ) {
+			foreach ( array( 'medium_large', 'medium', 'large', 'full' ) as $g ) { if ( ! empty( $m['media_details']['sizes'][ $g ]['source_url'] ) ) { $bild = $m['media_details']['sizes'][ $g ]['source_url']; break; } }
+		}
+		if ( '' === $bild && ! empty( $m['source_url'] ) ) { $bild = $m['source_url']; }
+		$out[] = array( 'id' => (int) ( $p['id'] ?? 0 ), 'titel' => wp_strip_all_tags( html_entity_decode( $p['title']['rendered'], ENT_QUOTES, 'UTF-8' ) ), 'url' => esc_url_raw( $p['link'] ), 'bild' => esc_url_raw( $bild ) );
+	}
+	return $out;
+}
+function mxa_entdecken_css() {
+	return '<style>'
+	. '.mxa-ent{margin-top:26px}.mxa-gratis,.mxa-bp{scroll-margin-top:12px}.mxa-ent h3{margin:0 0 4px!important;color:#2a1f08!important;font-size:20px!important}.mxa-ent .mxa-sub{margin:0 0 12px;font-size:13.5px;color:#5b4713}'
+	. '.mxa-liste{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:560px){.mxa-liste{grid-template-columns:1fr 1fr}}'
+	. '.mxa a.mxa-r{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;background:linear-gradient(180deg,#f7ecc9,#e7d29a)!important;color:#2a1f08!important;text-decoration:none!important;border:1px solid #c9a95a;-webkit-tap-highlight-color:transparent}'
+	. '.mxa a.mxa-r:active{background:#e0c680!important}.mxa-r .mxa-ri{font-size:26px;line-height:1;flex:0 0 auto}.mxa-r b{display:block;font-size:15.5px;line-height:1.2;color:#2a1f08}.mxa-r span.mxa-ru{display:block;font-size:12.5px;line-height:1.3;color:#5b4713;margin-top:2px}'
+	. '.mxa-gratis{margin:10px 0 0;padding:14px;border-radius:16px;background:linear-gradient(180deg,#fff7de,#f0dca3);border:1px solid #c9a95a;color:#2a1f08}.mxa-gratis b.mxa-gt{display:block;font-size:15.5px;margin-bottom:8px}'
+	. '.mxa a.mxa-gl{display:block;margin-top:6px;padding:10px 12px;border-radius:12px;background:#2a1f08!important;color:#f7ecc9!important;text-decoration:none!important;font-size:14.5px;font-weight:600}'
+	. '.mxa-blog{display:flex;gap:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0 6px}.mxa-blog::-webkit-scrollbar{display:none}'
+	. '.mxa a.mxa-ba{flex:0 0 220px;min-height:96px;border-radius:16px;overflow:hidden;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important}'
+	. '.mxa-ba img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1e1550}.mxa-ba span{display:block;padding:14px 14px 16px;font-size:14.5px;line-height:1.35;color:#fff}'
+	. '.mxa a.mxa-bar{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 14px;padding:11px 16px;border-radius:14px;background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;color:#241800!important;text-decoration:none!important;font-size:15px}.mxa a.mxa-bar span+span{font-size:12.5px;opacity:.8}'
+	. '.mxa a.mxa-portal{grid-column:1/-1;min-height:96px!important;flex-direction:row!important;align-items:center;background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;border:1px solid #f3dfa6!important}'
+	. '.mxa a.mxa-portal b{color:#241800!important;font-size:18px!important}.mxa a.mxa-portal .mxa-u{color:#4a3508!important}.mxa a.mxa-portal .mxa-ic{margin:0 12px 0 0;font-size:32px}.mxa a.mxa-portal>div{display:flex;align-items:center}'
+	. '.mxa-bp{margin-top:26px;padding:18px 14px 16px;border-radius:24px;background:linear-gradient(140deg,#1a0b4d 0%,#5b2fd0 58%,#d4a73f 130%);border:2px solid #f3dfa6;box-shadow:0 8px 26px rgba(91,47,208,.45)}'
+	. '.mxa-bp .mxa-bt{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:23px;font-weight:800;color:#fff!important;line-height:1.2}.mxa-bp .mxa-bn{display:inline-block;padding:3px 9px;border-radius:99px;background:#f3dfa6;color:#2a1f08;font-size:12px;font-weight:800;letter-spacing:.04em}'
+	. '.mxa-bp .mxa-bs{margin:0 0 14px;color:#efe8ff;font-size:14px}'
+	. '.mxa-bp .mxa-blog a.mxa-ba{flex:0 0 232px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;background:#fff!important;border:0;box-shadow:0 4px 14px rgba(0,0,0,.28)}'
+	. '.mxa-bp .mxa-ba span.mxa-bz{padding:14px 14px 6px;font-size:16px;line-height:1.3;font-weight:700;color:#1a0b4d}.mxa-bp .mxa-ba span.mxa-bl{padding:0 14px 14px;font-size:14px;font-weight:800;color:#b8741a}'
+	. '.mxa-bp a.mxa-bal{display:block;margin-top:12px;padding:13px 16px;border-radius:14px;background:#f3dfa6!important;color:#2a1f08!important;text-decoration:none!important;font-weight:800;font-size:15.5px;text-align:center}'
+	. '.mxa-ln{display:grid;gap:10px}.mxa-bp .mxa-ln a.mxa-ba{flex:none;min-height:0;display:flex;flex-direction:column;background:#fff!important;border:0}.mxa-bp .mxa-ba span.mxa-bn{display:inline-block;padding:3px 9px;font-size:12px;color:#2a1f08}'
+	. '</style>';
+}
+function mxa_entdecken_html() {
+	$h = mxa_entdecken_css() . mxa_blog_panel() . '<div class="mxa-ent"><h3>Entdecken</h3><p class="mxa-sub">Shop, Kurse, Wissen und mehr.</p><div class="mxa-liste">';
+	foreach ( mxa_allgemein() as $k ) {
+		$h .= '<a class="mxa-r" href="' . esc_url( $k[3] ) . '"' . mxa_ext( $k[3] ) . '><span class="mxa-ri">' . esc_html( $k[0] ) . '</span><span><b>' . esc_html( $k[1] ) . '</b><span class="mxa-ru">' . esc_html( $k[2] ) . '</span></span></a>';
+	}
+	$h .= '</div><div class="mxa-gratis" id="kostenlos"><b class="mxa-gt">🎁 Kostenlos für dich</b>';
+	foreach ( mxa_gratis() as $g ) { $h .= '<a class="mxa-gl" href="' . esc_url( $g[1] ) . '">' . esc_html( $g[0] ) . '</a>'; }
+	$h .= '</div>';
+	return $h . '</div>';
+}
+add_action( 'wp_head', function () { if ( is_singular() && has_shortcode( (string) get_post_field( 'post_content', get_queried_object_id() ), 'mx_app' ) ) { echo '<meta name="robots" content="noindex,nofollow">' . "\n"; } } );
+
+
+// App-Erkennung: ?app=1 (merkt sich ein Cookie), Cookie "mxapp", oder App-Browser. ?app=0 schaltet aus.
+function mxa_mobil() { return (bool) preg_match( '/Mobile|Android|iPhone|iPad|iPod/i', isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '' ); }
+function mxa_ist_app() {
+	if ( isset( $_GET['app'] ) ) { return '1' === $_GET['app']; }
+	if ( ! empty( $_COOKIE['mxapp'] ) && mxa_mobil() ) { return true; }
+	$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
+	return (bool) preg_match( '/wpmobile|wpmobileapp|; wv\)/i', $ua );
+}
+function mxa_seite_hat() { return is_singular() && has_shortcode( (string) get_post_field( 'post_content', get_queried_object_id() ), 'mx_app' ); }
+add_action( 'init', function () {
+	if ( is_admin() || headers_sent() || ! isset( $_GET['app'] ) ) { return; }
+	$v = '1' === $_GET['app'] && mxa_mobil() ? '1' : '';
+	setcookie( 'mxapp', $v, $v ? time() + YEAR_IN_SECONDS : time() - DAY_IN_SECONDS, COOKIEPATH ?: '/', COOKIE_DOMAIN, is_ssl(), false );
+	if ( $v ) { $_COOKIE['mxapp'] = '1'; } else { unset( $_COOKIE['mxapp'] ); }
+} );
+add_filter( 'body_class', function ( $c ) { if ( mxa_ist_app() ) { $c[] = 'mxapp'; } return $c; } );
+// App-Ansicht auf ALLEN Seiten: Kopfzeile, Video-Leiste, Fussbereich, Seitenleiste, Seitentitel weg, Reiter der Community einzeilig
+add_action( 'wp_head', function () {
+	if ( is_admin() ) { return; }
+	echo '<script>(function(){var d=document,l=location,u=navigator.userAgent||"",m=l.search.match(/[?&]app=(\d)/);if(m&&m[1]==="0"){d.cookie="mxapp=; path=/; max-age=0";return;}var mob=/Mobile|Android|iPhone|iPad|iPod/i.test(u);var a=(m&&m[1]==="1")||(mob&&/(^|;\s*)mxapp=1/.test(d.cookie))||/wpmobile|wpmobileapp|; wv\)/i.test(u)||(/(iPhone|iPad|iPod)/.test(u)&&!/Safari/.test(u))||navigator.standalone===true;if(!a)return;if(mob)d.cookie="mxapp=1; path=/; max-age=31536000; SameSite=Lax";d.documentElement.className+=" mxapp";d.addEventListener("DOMContentLoaded",function(){d.body.className+=" mxapp";var t=d.querySelector(".mxco-tabs a.is-on,.mxkonto-nav a.is-active");if(t&&t.scrollIntoView){try{t.scrollIntoView({inline:"center",block:"nearest"});}catch(e){}}});})();</script>' . "\n";
+	echo '<style>'
+	. '.mxapp #masthead,.mxapp header.site-header,.mxapp .site-header,.mxapp .ast-mobile-header-wrap,.mxapp #ast-mobile-header,.mxapp .ast-above-header-wrap,.mxapp .ast-below-header-wrap,.mxapp .main-header-bar-wrap,.mxapp #mxyp,.mxapp #mxyp-row,.mxapp .site-footer,.mxapp #colophon,.mxapp footer,.mxapp .site-above-footer-wrap,.mxapp .site-primary-footer-wrap,.mxapp .site-below-footer-wrap,.mxapp .footer-adv,.mxapp .ast-footer-overlay,.mxapp .ast-small-footer,.mxapp .footer-widget-area-inner,.mxapp .footer-navigation,.mxapp [class*="ast-footer-"],.mxapp #ast-scroll-top,.mxapp .ast-scroll-top-icon,.mxapp .mxsz,.mxapp .mx-topbanner,.mxapp #wpadminbar,.mxapp #secondary,.mxapp .entry-header,.mxapp .entry-title,.mxapp .ast-breadcrumbs-wrapper,.mxapp .comments-area,.mxapp .mxtr-intro{display:none!important}'
+	. 'html.mxapp{margin-top:0!important}.mxapp #primary{width:100%!important;max-width:100%!important;float:none!important;margin:0!important}'
+	. '.mxapp .site-content .ast-container{padding:0 10px!important;display:block!important}.mxapp .ast-separate-container .ast-article-single,.mxapp .ast-separate-container .ast-article-post{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 0!important}'
+	. '.mxapp .mxco-tabs{display:none!important}.mxapp .mxco-tabs{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:8px 0 12px!important;padding:5px!important;gap:6px!important}.mxapp .mxco-tabs::-webkit-scrollbar{display:none}'
+	. '.mxapp .mxco-tabs a{flex:0 0 auto!important;padding:9px 14px!important;font-size:14px}'
+	. '.mxapp .mxkonto-hallo,.mxapp .mxkonto-sub,.mxapp .mxkonto-gt{display:none!important}'
+	. '.mxapp .mxkonto-nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:static!important;padding:5px!important;gap:6px!important;margin:8px 0 12px!important;border-radius:16px!important}'
+	. '.mxapp .mxkonto-nav::-webkit-scrollbar{display:none}.mxapp .mxkonto-grp,.mxapp .mxkonto-fuss{display:contents!important}'
+	. '.mxapp .mxkonto-nav a.mxkonto-item,.mxapp .mxkonto-nav a.mxkonto-out,.mxapp .mxkonto-nav a.mxkonto-del{flex:0 0 auto!important;white-space:nowrap;margin:0!important;padding:9px 14px!important;font-size:14px!important;border-top:0!important;width:auto!important}'
+	. '.mxapp .mxkonto-nav a.mxkonto-del{display:none!important}'
+	. '.mxapp .woocommerce{display:block!important}'
+	. '</style>' . "\n";
+}, 1 );
+
+
+// In der App ist die Startseite der Konto-Uebersicht die App-Startseite
+add_action( 'template_redirect', function () {
+	if ( is_admin() || ! is_user_logged_in() || ! mxa_ist_app() || isset( $_GET['mxa_ziel'] ) || 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { return; }
+	$id = (int) get_option( 'mxa_seite', 0 ); if ( ! $id || 'publish' !== get_post_status( $id ) ) { return; }
+	global $wp; $pfad = trim( (string) $wp->request, '/' ); $konto = trim( (string) wp_parse_url( mxa_konto_url(), PHP_URL_PATH ), '/' );
+	if ( '' !== $pfad && $pfad === $konto ) { wp_safe_redirect( get_permalink( $id ) ); exit; }
+}, 5 );
+
+// In der App oeffnet die Startseite der Website direkt die App-Startseite (WPMobile startet sonst mit der Website-Startseite)
+add_action( 'template_redirect', function () {
+	if ( is_admin() || 'nein' === get_option( 'mxa_front', 'ja' ) || 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! is_front_page() || isset( $_GET['artikel'] ) || isset( $_GET['mxa_ziel'] ) || ! mxa_ist_app() ) { return; }
+	$id = (int) get_option( 'mxa_seite', 0 ); if ( ! $id ) { $pg = get_page_by_path( 'app' ); $id = $pg ? (int) $pg->ID : 0; }
+	if ( ! $id || 'publish' !== get_post_status( $id ) || is_page( $id ) ) { return; }
+	wp_safe_redirect( get_permalink( $id ) ); exit;
+}, 6 );
+
+// Angemeldet bleiben, bis man sich abmeldet
+add_filter( 'auth_cookie_expiration', function ( $len, $uid, $remember ) { return 'nein' === get_option( 'mxa_bleiben', 'ja' ) ? $len : YEAR_IN_SECONDS; }, 99, 3 );
+add_action( 'wp_login', function ( $login, $user ) {
+	if ( 'nein' === get_option( 'mxa_bleiben', 'ja' ) || ! $user || empty( $user->ID ) || headers_sent() ) { return; }
+	wp_set_auth_cookie( $user->ID, true ); // dauerhaft statt nur bis zum Schliessen der App
+}, 99, 2 );
+
+// ---------------------------------------------------------------------------
+// Admin
+// ---------------------------------------------------------------------------
+add_action( 'admin_menu', function () { add_submenu_page( 'options-general.php', 'App-Startseite', 'App-Startseite', 'manage_options', 'mxa-admin', 'mxa_admin_page' ); } );
+add_action( 'admin_post_mxa_admin', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); }
+	check_admin_referer( 'mxa_admin' ); $was = sanitize_key( $_POST['was'] ?? '' );
+	if ( 'kacheln' === $was ) { update_option( 'mxa_kacheln', sanitize_textarea_field( wp_unslash( $_POST['kacheln'] ?? '' ) ), false ); }
+	if ( 'bleiben' === $was ) { update_option( 'mxa_bleiben', empty( $_POST['bleiben'] ) ? 'nein' : 'ja', false ); }
+	if ( 'seite' === $was ) {
+		$id = (int) get_option( 'mxa_seite', 0 );
+		if ( ! $id || ! get_post( $id ) || 'trash' === get_post_status( $id ) ) {
+			$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'App', 'post_name' => 'app', 'post_content' => '[mx_app]' ) );
+			if ( $id && ! is_wp_error( $id ) ) { update_option( 'mxa_seite', (int) $id, false ); }
+		}
+	}
+	wp_safe_redirect( admin_url( 'options-general.php?page=mxa-admin&ok=1' ) ); exit;
+} );
+function mxa_admin_page() {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+	$id = (int) get_option( 'mxa_seite', 0 ); $link = $id && 'publish' === get_post_status( $id ) ? get_permalink( $id ) : '';
+	echo '<div class="wrap"><h1>App-Startseite</h1>'; if ( isset( $_GET['ok'] ) ) { echo '<div class="notice notice-success"><p>Gespeichert.</p></div>'; }
+	echo '<h2>1. Seite</h2>';
+	if ( $link ) { echo '<p>Deine App-Seite: <a href="' . esc_url( $link ) . '" target="_blank">' . esc_html( $link ) . '</a><br>Diese Adresse trägst du in WPMobile.App als Startseite oder Menüpunkt ein. Zum Testen am Computer: <code>' . esc_html( $link ) . '?app=1</code> (zeigt die Seite ohne Kopf- und Fußzeile).</p>'; }
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxa_admin"><input type="hidden" name="was" value="seite">'; wp_nonce_field( 'mxa_admin' );
+	echo '<p><button class="button' . ( $link ? '' : ' button-primary' ) . '">' . ( $link ? 'Seite prüfen' : 'Seite „App" anlegen' ) . '</button> <span class="description">Alternativ legst du selbst eine Seite an und fügst <code>[mx_app]</code> ein.</span></p></form>';
+	echo '<h2>Angemeldet bleiben</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxa_admin"><input type="hidden" name="was" value="bleiben">'; wp_nonce_field( 'mxa_admin' );
+	echo '<p><label><input type="checkbox" name="bleiben" value="1"' . checked( get_option( 'mxa_bleiben', 'ja' ), 'ja', false ) . '> Mitglieder bleiben angemeldet (ein Jahr), bis sie sich selbst abmelden</label></p><p class="description" style="max-width:760px">Gilt für die Website und die App. Auf fremden Geräten sollte man sich weiterhin abmelden.</p><p><button class="button">Speichern</button></p></form>';
+	$q = function ( $u ) { return esc_html( add_query_arg( 'app', '1', $u ) ); };
+	echo '<h2>Adressen für die App-Leiste (WPMobile.App)</h2><p class="description" style="max-width:760px">Trage diese Adressen in der App für die Reiter ein. Das <code>?app=1</code> gehört immer dazu, damit die Seiten ohne Kopf- und Fußzeile erscheinen.</p><table class="widefat striped" style="max-width:860px"><tbody>';
+	$zeilen = array( array( 'HOME', $link ?: home_url( '/app/' ) ), array( 'Kurse', function_exists( 'mxkonto_endpoint_url' ) ? mxkonto_endpoint_url( 'meine-kurse' ) : mxa_konto_url() ), array( 'Zugänge', function_exists( 'mxkonto_endpoint_url' ) ? mxkonto_endpoint_url( 'meine-zugaenge' ) : mxa_konto_url() ) );
+	if ( function_exists( 'mxco_url' ) ) { $zeilen[] = array( 'Community', mxco_url() ); $zeilen[] = array( 'Journal (Tagebuch)', mxco_url( array( 'ansicht' => 'tagebuch' ) ) ); $zeilen[] = array( 'Zähler', mxco_url( array( 'ansicht' => 'zaehler' ) ) ); $zeilen[] = array( 'Atmen', mxco_url( array( 'ansicht' => 'atmen' ) ) ); $zeilen[] = array( 'Traumprotokoll', mxco_url( array( 'ansicht' => 'traum' ) ) . '#traumform' ); $zeilen[] = array( 'Training', mxco_url( array( 'ansicht' => 'uebung' ) ) ); }
+	$zeilen[] = array( 'Konto', mxa_konto_url() );
+	foreach ( $zeilen as $z ) { echo '<tr><td style="width:170px"><b>' . esc_html( $z[0] ) . '</b></td><td><code>' . $q( $z[1] ) . '</code></td></tr>'; }
+	echo '</tbody></table>';
+	echo '<h2>2. Kacheln</h2><p class="description" style="max-width:760px">Leer lassen = Standard (Community, Traumprotokoll, Training, Buddy, FLUX, Essenz-Test, Astralreise-Test, Kurse). Oder eine Zeile pro Kachel: <code>Titel | Untertitel | Adresse | Symbol</code>. Die Adresse darf mit / beginnen (z. B. <code>/community/</code>), das Symbol ist optional.</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxa_admin"><input type="hidden" name="was" value="kacheln">'; wp_nonce_field( 'mxa_admin' );
+	echo '<textarea name="kacheln" rows="10" style="width:100%;max-width:760px;font-family:monospace" placeholder="Community | Wochenimpuls und Tagebuch | /community/ | 👥">' . esc_textarea( (string) get_option( 'mxa_kacheln', '' ) ) . '</textarea><p><button class="button button-primary">Speichern</button></p></form></div>';
+}
+
+// Kurze Namen fuer die Community-Reiter und -Kacheln
+add_filter( 'mxco_tabs', function ( $t ) {
+	$kurz = array( 'woche' => 'Woche', 'lesen' => 'Beiträge', 'tagebuch' => 'Tagebuch', 'traum' => 'Träume', 'reise' => 'Reise', 'geschichten' => 'Geschichten', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
+	foreach ( $kurz as $k => $n ) { if ( isset( $t[ $k ] ) ) { $t[ $k ][0] = $n; } }
+	return $t;
+}, 99 );
+
+
+// ---------------------------------------------------------------------------
+// Community: Reihenfolge der Kacheln, Portal oben abgesetzt, persoenliche Kacheln, Zurueck-Knopf
+// ---------------------------------------------------------------------------
+add_filter( 'mxco_tabs', function ( $t ) {
+	$reihe = array( 'tag', 'woche', 'lesen', 'tagebuch', 'traum', 'zaehler', 'atmen', 'flux', 'buddy', 'mediathek', 'geschichten' ); $pers = array( 'reise', 'geschenke' ); $n = array();
+	foreach ( $reihe as $k ) { if ( isset( $t[ $k ] ) ) { $n[ $k ] = $t[ $k ]; } }
+	foreach ( $t as $k => $x ) { if ( 'uebung' === $k || in_array( $k, $pers, true ) || isset( $n[ $k ] ) ) { continue; } $n[ $k ] = $x; }
+	foreach ( $pers as $k ) { if ( isset( $t[ $k ] ) ) { $n[ $k ] = $t[ $k ]; } }
+	return $n;
+}, 100 );
+add_filter( 'mxco_oben', function ( $h, $uid ) {
+	if ( ! function_exists( 'mxco_url' ) ) { return $h; }
+	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
+	$css = '<style>'
+		. '.mxco-zur{margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px}.mxco-zur a{display:inline-block;padding:12px 18px;border-radius:14px;background:#fff;color:#14112b!important;border:1px solid #cdbfff;text-decoration:none!important;font-weight:700}'
+		. '.mxco-portal{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,#e9cf86,#b88a2e);color:#241800!important;text-decoration:none!important;font-size:16px}.mxco-portal b{font-size:17px}.mxco-portal span+span{font-size:13px;font-weight:700;opacity:.85}'
+		. '.mxa a.mxa-k[href*="ansicht=reise"],.mxa a.mxa-k[href*="ansicht=geschenke"]{background:#2a0f3d!important;border-color:rgba(255,150,210,.45)!important}'
+		. '.mxa-mini a[href*="ansicht=reise"]:not(.is-on),.mxa-mini a[href*="ansicht=geschenke"]:not(.is-on){background:#2a0f3d;border-color:rgba(255,150,210,.45)}'
+		. '.mxco-tabs a[href*="ansicht=reise"],.mxco-tabs a[href*="ansicht=geschenke"]{box-shadow:inset 0 -3px 0 #ff8fd0}'
+		. '</style>';
+	if ( '' !== $a ) {
+		$alle = ( 'zaehler' === $a && ! empty( $_GET['z'] ) ) || 'rc' === $a ? '<a href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Alle Zähler</a>' : '';
+		return $css . '<p class="mxco-zur"><a href="' . esc_url( mxa_ist_app() ? mxa_start_url() : mxco_url() ) . '">&larr; Zurück zur Übersicht</a>' . $alle . '</p>' . $h;
+	}
+	$portal = '';
+	if ( function_exists( 'mxu_name' ) ) {
+		$offen = ( function_exists( 'mxu_aktive_reihen' ) && mxu_aktive_reihen() ) || current_user_can( 'manage_options' );
+		$in = '<span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>verfügbar ab 2027</span>';
+		$portal = $offen ? '<a class="mxco-portal" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '">' . $in . '</a>' : '<div class="mxco-portal">' . $in . '</div>';
+	}
+	return $css . $portal . $h;
+}, 5, 2 );
+
+function mxa_start_url() {
+	$u = get_transient( 'mxa_start_url' ); if ( $u ) { return $u; }
+	global $wpdb; $id = (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_type='page' AND post_status='publish' AND post_content LIKE '%[mx\\_app%' ORDER BY (post_name='app') DESC, ID ASC LIMIT 1" );
+	$u = $id ? get_permalink( $id ) : home_url( '/app/' ); set_transient( 'mxa_start_url', $u, HOUR_IN_SECONDS ); return $u;
+}

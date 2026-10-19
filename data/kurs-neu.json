@@ -1,0 +1,578 @@
+{
+"kurs": {
+"titel": "Matrixxer Bewusstseinskurs (Portal)"
+},
+"bereiche": [
+{
+"t": "Ankommen und Grundlagen",
+"l": [
+{
+"t": "Willkommen",
+"q": "OC:1",
+"v": [
+"OC:1"
+],
+"a": [
+"OC:1"
+]
+},
+{
+"t": "Achtsamkeitstraining",
+"q": "OC:46",
+"v": [
+"OC:46"
+],
+"ers": [
+[
+"/Was wir mit dieser Energie.*?Videokurs\\.?/su",
+"Was du mit dieser Energie anfangen kannst, erklären wir dir im Bereich „Innere Stille“."
+]
+]
+},
+{
+"t": "Energiefeld-Übung",
+"q": "OC:45",
+"v": [
+"OC:45"
+],
+"a": [
+"OC:45"
+]
+},
+{
+"t": "Energetischer Schutz",
+"q": "OC:44",
+"v": [
+"OC:44"
+],
+"a": [
+"OC:44"
+]
+},
+{
+"t": "Das Spirituelle Auge",
+"q": "OC:69",
+"v": [
+"OC:69"
+],
+"a": [
+"OC:69"
+]
+},
+{
+"t": "Das Spirituelle Auge: Theorie (Video)",
+"h": "",
+"v": [
+"PK:2"
+]
+},
+{
+"t": "Das Spirituelle Auge: Praxis (Video)",
+"h": "",
+"v": [
+"PK:3"
+]
+}
+]
+},
+{
+"t": "Grundkurs: Die Techniken",
+"l": [
+{
+"t": "Silhouetten-Technik",
+"q": "OC:2",
+"v": [
+"OC:2"
+],
+"a": [
+"OC:2"
+]
+},
+{
+"t": "Blitz-Technik",
+"q": "OC:3",
+"v": [
+"OC:3"
+],
+"a": [
+"OC:3"
+]
+},
+{
+"t": "Fingerschnell-Technik",
+"q": "OC:4",
+"v": [
+"OC:4"
+],
+"a": [
+"OC:4"
+]
+},
+{
+"t": "DMT-Atemübung",
+"q": "OC:5",
+"v": [
+"OC:5"
+],
+"a": [
+"OC:5"
+]
+},
+{
+"t": "Zirbelwurm-Technik",
+"q": "OC:6",
+"v": [
+"OC:6"
+],
+"a": [
+"OC:6"
+]
+},
+{
+"t": "Planquadrat-Technik",
+"q": "OC:7",
+"v": [
+"OC:7"
+],
+"a": [
+"OC:7"
+]
+},
+{
+"t": "Planquadrat-Technik: Sonnengaffen",
+"q": "OC:8",
+"v": [
+"OC:8"
+],
+"a": [
+"OC:8"
+]
+},
+{
+"t": "3D-Technik",
+"q": "OC:9",
+"v": [
+"OC:9"
+],
+"a": [
+"OC:9"
+]
+},
+{
+"t": "Portal-Technik",
+"q": "OC:10",
+"v": [
+"OC:10"
+],
+"a": [
+"OC:10"
+]
+},
+{
+"t": "Traumsimulations-Technik",
+"q": "OC:11",
+"v": [
+"OC:11"
+],
+"a": [
+"OC:11"
+]
+},
+{
+"t": "Sprach-Technik",
+"q": "OC:12",
+"v": [
+"OC:12"
+],
+"a": [
+"OC:12"
+]
+},
+{
+"t": "Suggestions-Technik",
+"q": "OC:13",
+"v": [
+"OC:13"
+],
+"a": [
+"OC:13"
+]
+},
+{
+"t": "Traum-Mantra-Technik",
+"q": "OC:14",
+"v": [
+"OC:14"
+],
+"a": [
+"OC:14"
+]
+}
+]
+},
+{
+"t": "Innere Stille: Dissoziation und Ego",
+"l": [
+{
+"t": "Einführung: Innere Stille",
+"h": "<p>In dieser Übungseinheit lernst du, den dissoziativen Zustand zu erreichen. Das heißt: Du bringst den Verstand zum Schweigen und findest innere Stille. In diesem Zustand sind Erkenntnisse und Bewusstseinserweiterungen möglich, und du sammelst Energie, die sonst durch das Denken verbraucht wird. Gelingt es dir, die Gedanken zehn Minuten lang komplett zu stoppen, löst sich das Ego auf. Schon ein bis drei Minuten sind ein Erfolg.</p>\n<p>Die Energie, die du dabei sparst, staut sich wie hinter einem Damm und steht dir dann zur Verfügung. Übst du jeden Tag einmal, hast du nach einigen Wochen so viel Energie angesammelt, dass Selbstheilung möglich wird, die Traumerinnerung deutlich steigt oder außerkörperliche Erfahrungen auftreten. Auch dein Alltag wird leichter, weil du genug Energie hast, um ihn zu meistern.</p>\n<p>In dieser Einheit begleiten dich Nicki und Jonathan. Es geht um:</p>\n<ul><li>das Ego deaktivieren und auflösen</li><li>das Ego und seine Tarnungen erkennen</li><li>Astralreisen auslösen</li><li>die Matrix verlassen</li><li>Erkenntnisse und Wahrheiten erlangen</li></ul>",
+"v": [
+"OC:70",
+"PK:4"
+]
+},
+{
+"t": "Die 8 Schritte der Dissoziation",
+"h": "<p>Die Dissoziation ist ein Vorgang, der nur für Minuten erreicht werden soll. In dieser Zeit hegst du keinen einzigen Gedanken. Das Denken kostet uns die meiste Energie, auch wenn uns das nicht bewusst ist. Gedanken erschaffen unsere Interpretation der Welt und formen unsere Realität, und eine solche Kraft braucht viel Energie. Die Dissoziation sorgt deshalb automatisch dafür, dass deine geistige Energie zunimmt.</p>\n<p>Ziel der spirituellen Dissoziation ist es, den sogenannten Beobachter in dir zu erreichen. Er sieht die Welt, wie sie tatsächlich ist, und nicht so, wie man sie dir von Kindheit an durch unzählige Assoziationen beigebracht hat. Der Beobachter steht jenseits aller Vorurteile und Erwartungen. Von ihm aus kannst du deine persönlichen Fragen beantworten und die Menschen um dich herum lesen wie ein offenes Buch: Du erkennst ihre Probleme und ihre Absichten. In der Psychologie wird Dissoziation oft als Störung betrachtet, die spirituelle Dissoziation ist etwas anderes.</p>\n<p>Am Anfang genügt es, eine Minute am Stück kein einziges Wort zu denken und die Vorstellungskraft nicht zu nutzen. Sobald du etwas denkst, beginnst du von vorn. Für Anfänger ist das schwierig und baut sich erst mit der Zeit auf. Ziel ist ein bestimmtes Gefühl, das die Dissoziation innerhalb von Sekunden einleiten kann.</p>\n<h3>Zugang über Selbstbeobachtung</h3>\n<p>Ein erster Schritt ist die Selbstbeobachtung. Beobachte dich in einem Gespräch: wie du dich verhältst, wie du klingst, als würdest du dich von außen betrachten. Das bringt den Gedankenfluss ins Stocken.</p>\n<h3>Übung für den Astralkörper (3 Minuten)</h3>\n<p>Lege dich ins Bett und schließe die Augen. Konzentriere dich eine Minute lang darauf, über die Dissoziation in den Astralkörper zu wechseln. Danach hörst du mit dem Denken auf. Jeder Satz und jedes Wort, das trotzdem auftaucht, wird willentlich unterbrochen, egal wie wichtig es scheint. Sobald du auch nur ein Wort denkst, beginnt die Stoppuhr von vorn. Ziel: drei Minuten lang kein Wort denken. Wer das schafft, findet sich von allein außerhalb des Körpers wieder. Wenn du Angst vor solchen Erfahrungen hast, gehe es sanfter an. Auch Spontanheilungen und der psychische Wechsel in andere Realitäten sind auf diesem Weg möglich.</p>\n<h3>Die ersten Schritte der Dissoziation</h3>\n<ul><li>Leichte Verlangsamung der Wahrnehmung, leicht tranceartig</li><li>Man tritt einen kleinen Schritt zurück und distanziert sich von der Realität</li><li>Die Wahrnehmung wird klarer, und es entsteht leichter Druck im Hinterkopf</li><li>Dann taucht eine leichte innere Vibration auf, Körper und eventuell Beine können leicht vibrieren</li><li>Man bekommt das Gefühl, nicht mehr denken zu können, auch wenn man es jetzt wollte. Die Fähigkeit des Denkens friert schrittweise ein</li><li>Es taucht ein leichtes Gefühl der Bedrohung auf, eine unbestimmte, nicht erkennbare Bedrohung</li><li>Innere Unruhe taucht auf (durch die Energiezunahme)</li><li>Kleine Schockmomente können auftauchen: eine plötzliche Einsicht oder Erkenntnis, eine plötzliche Wahrnehmung oder eine ganz andere Interpretation einer Situation</li></ul>\n<h3>Tarnungen des Verstandes während der Dissoziation</h3>\n<ul><li>Müde werden</li><li>Sich schnell ablenken lassen</li><li>Plötzlich ertappt man sich dabei, über etwas anderes nachzudenken</li><li>Man vergisst plötzlich, dass man gerade dissoziieren wollte</li><li>Plötzlich passieren alle möglichen Ablenkungen in der Umgebung: Telefon klingelt, Katzen springen auf den Tisch, Hunde bellen, Kinder kommen hereingestürmt</li><li>Man neigt dazu, das Training auf später zu verschieben</li><li>Man fühlt sich bedroht, als würde gleich etwas Schlimmes passieren</li><li>Man wird plötzlich paranoid</li></ul>\n<h3>Techniken</h3>\n<ul><li>Bei jedem Gedanken STOP sagen. Keinen Satz zu Ende denken.</li><li>Wenn du dich dabei ertappst, über etwas Wichtiges nachzudenken, sage dir, dass du in zehn Minuten darüber nachdenkst, aber nicht jetzt.</li><li>Stelle dir 100 kleine Punkte vor den Augen vor und springe wahllos von einem zum anderen, etwa 3 bis 5 Punkte pro Sekunde, als würdest du nach etwas suchen.</li><li>Dissoziation kann überall geübt werden.</li></ul>",
+"v": [
+"OC:52",
+"PK:12"
+]
+},
+{
+"t": "Ego und wahres Selbst",
+"h": "<p>Jeder kennt es, das Ego. Doch was genau ist das Ego, und wie definiert es sich? Wie tarnt es sich, und wie drückt es sich aus? Kann man das Ego loswerden, und welche Folgen hätte das? Wie steuert es dich, und wie kannst du es steuern?</p>\n<p>Zu Beginn möchte ich, Nicki, sagen: Du bist nicht dein Ego. Das Ego ist ein Programm, das jedes Wesen installiert bekommt, das auf der Erde inkarniert. Es ist dein Verstand, sind deine Gedanken, die dich Tag für Tag umgeben und beschäftigen. Dieses Programm wählt je nach Situation einen für sich geeigneten Aspekt (Charaktereigenschaft) an, und das ist deine Reaktion auf eine bestimmte Aktion.</p>\n<p>Wenn man das Ego einmal kennengelernt und durchschaut hat, fühlt man sich ihm anfangs hilflos ausgeliefert, als Opfer der Umstände. Das Ego wählt Aspekte wie Wut oder Trauer an, und man hat das Gefühl, sich nicht dagegen wehren zu können. Man weiß genau: Das, was ich gerade an Emotionen wahrnehme, bin nicht ich, es gehört nicht zu mir, und doch fühle ich es. Man fragt sich, wie man das abschaltet, warum man sich hilflos fühlt, ob man dem Ego wirklich ausgeliefert ist. Auch wenn es sich so anfühlt: Man ist ihm nicht ausgeliefert.</p>\n<p>Jeder entscheidet in jedem Moment, ob er authentisch und integer handeln will oder sich für das Ego entscheidet. Es ist eine Entscheidung, nicht mehr und nicht weniger. Im Vergleich von Ego und wahrem Selbst wird schnell klar, wann man im Ego ist. Das Ego steuert die Emotionen, das wahre Selbst ist im Gefühl. Emotionen sind spontan und affektiv, sie kommen und gehen wie der Wind und gehören letztendlich nicht zu dir. Das Gefühl hingegen ist stetig und stabil, es kommt aus deinem Inneren und ist an Tiefe nicht zu übertreffen.</p>\n<p>Um mit überwältigenden Emotionen umzugehen, musst du dir zuerst bewusst machen: Das ist nur das Ego. Viel zu leicht nimmt man etwas persönlich und identifiziert sich in diesem Moment mit dem Ego.</p>\n<p>Sobald das klar vor dir liegt, weißt du: Ich habe mich selbst dafür entschieden. Ich habe das Ego angewählt und es durch mich Ausdruck finden lassen. Ich bin Schöpfer von allem, was ist: der Situationen, die ich erschaffe, der Emotionen und Gefühle, die ich fühle, der Reaktionen der Menschen auf mich und der Situation, in der ich mich befinde.</p>\n<p>Ich erkenne mich als Schöpfer und bin dankbar dafür, zu sehen, was mich bewegt und was mir wichtig ist. Denn auch das Ego ist ein Indikator dafür, was einem wichtig ist. Dir sollte aber klar sein, dass du durch den Ausdruck des Egos meist das Gegenteil von dem erreichst, was du eigentlich willst. Das Ego handelt, wie der Name schon sagt, egoistisch, aus egoistischen Motiven.</p>\n<p>Die wahre Absicht und der Seelenwunsch kommen vom Herzen. Doch oft sind wir nicht fähig, aus dem Herzen heraus zu handeln und den Wunsch Realität werden zu lassen. Dann wählt man das Ego an, damit es den Job übernimmt. Und das tut es. Es ist nur fraglich, ob der Wunsch so manifestiert wird, wie man ihn ursprünglich erschaffen wollte.</p>\n<p>Aus dem Herzen dienst du deinem Nächsten, alles ist leicht, und die Manifestation fließt ins Leben, ohne dass du dafür kämpfen musst. Im Ego kämpft man für seinen Wunsch. Alles wird zu einem ewigen großen Kampf, den man nicht gewinnen zu können glaubt, und so ist es meist auch. Je näher du dir selbst bist, je authentischer und integrer du bist, desto leichter fließt das Leben, es ist so leicht wie eine Feder im Wind. Im Vertrauen, dass alles richtig ist, wie es ist, gibt es keinen Kampf, meist nicht einmal mehr einen Wunsch.</p>\n<p>Wenn du das Ziel hast, die Matrix zu verlassen, wirst du dich deinen tiefsten inneren Wünschen stellen müssen. Um den Reinkarnationszyklus zu beenden, müssen alle Seelenwünsche erfüllt sein, alles muss gelebt worden sein, was das Wesen zu leben ersehnt hat. Die Absicht ist in Einklang mit deinem Herzen, und Herz und Absicht sind praktisch Synonyme. Die Absicht ist das höhere Selbst.</p>",
+"v": [
+"OC:34"
+]
+},
+{
+"t": "Widerstände und Angst",
+"h": "<p>Das Thema innere Widerstände wird oft unterschätzt. Wir nehmen unsere eigenen Widerstände häufig gar nicht mehr wahr, wir haben das Bewusstsein dafür verloren. Wir verdrängen, ohne dass es uns wirklich bewusst ist, und überspielen Widerstände, indem wir uns ablenken.</p>\n<p>Dabei ist die Auflösung von Widerständen der Kernpunkt, der uns hilft zu erwachen, zu heilen und wieder zu uns selbst zu finden. Wir verlieren uns zu oft in Kleinigkeiten und das Wesentliche aus dem Blick. Das eigene Wesen verdrängt, verschleiert und tarnt man. Die Tarnung sind Ängste und Widerstände, Verleugnung und Ablenkung. Durch Selbstbeobachtung lernst du, diese Tarnung zu durchschauen. Statt Widerstände und Ängste zu umgehen, stellst du dich ihnen offen und mutig. Das ist für die eigene spirituelle Entwicklung wesentlich.</p>\n<h3>Gefühle unterdrücken ist Widerstand</h3>\n<p>Wenn man Gedanken verdrängt oder beschwichtigt, ist das Widerstand. Wenn man Ängste schönredet und so tut, als wäre man stark und unberührt, ist das Widerstand. Dabei wäre es so einfach, sie aufzulösen und zum wahren Kern vorzudringen: zuerst zum Kern des Problems, dann zum Kern der Gefühle (dem Ursprung des Themas) und schließlich zum Kern deines wahren Wesens. Das ist so einfach anwendbar, dass es überall möglich ist, beim Einkaufen, Autofahren, Spazierengehen oder im Restaurant.</p>\n<h3>So gehst du vor</h3>\n<ol><li>Sobald ein Widerstand auftaucht, mache ihn dir bewusst und sage: „Da ist ein Widerstand. Ich nehme ihn bewusst wahr.“ Das nimmt dem Widerstand seine erste gebundene Energie.</li><li>Fühle den Widerstand bis in alle Tiefen, soweit es möglich ist, jedes Mal ein Stück mehr.</li><li>Übernimm die Verantwortung dafür und mache dir klar, dass du dich selbst, bewusst oder unbewusst, in diese Situation oder dieses Gefühl gebracht hast.</li><li>In dem Moment, in dem du dir deiner Verantwortung bewusst wirst und den Widerstand gleichzeitig wahrnimmst und fühlst, beginnt er sich aufzulösen. Du spürst, wie das Gefühl leichter wird, zu fließen beginnt und verschwindet. Lass es zu, lass los, entspanne dich und vertraue darauf, dass alles gut und richtig ist, wie es ist.</li></ol>\n<h3>Herzöffnung</h3>\n<p>Leite die gebundene Energie, wenn möglich, in dein Herz. Setze die Absicht, das Herz zu öffnen: „Mein Herz ist JETZT ganz offen und weit.“ Sei dabei absolut überzeugt, dass es so ist, denn es ist so. Lass die Energie dann, visualisiert oder gefühlt, in das geöffnete Herz fließen, wo sie sich augenblicklich in neutrale, reine Energie verwandelt.</p>\n<p>Lass einfach alles hochkommen und da sein, wie es ist. Bewerte es nicht. Sei neutraler Beobachter in diesem Prozess und identifiziere dich nicht.</p>\n<p>Es gibt kein Zuviel. Das höhere Selbst gibt dir nichts auf, was du nicht bewältigen könntest. Was dich glauben lässt, du könntest es nicht schaffen, ist nur der Verstand, das Ego, und es tut das voll bewusst. Es möchte das wahre Selbst tarnen, indem es dir vorgaukelt, du seist schwach. Das bist du nicht. Das Ego hat Angst um seine eigene Existenz und würde jede Tarnung auffahren, damit du nicht zum wahren Kern des Seins, der Gefühle und des Problems vordringst.</p>\n<p>Lass dich nicht täuschen. Jedes Mal, wenn du einen Widerstand erkennst und verstehst, dass du nur wieder verdrängst, verleugnest und dich ablenkst, hast du das Ego enttarnt. In diesem Moment hast du wieder die Chance, dich zu entscheiden: Folgst du dem Ego und verdrängst, oder folgst du dem wahren Kern und stellst dich mutig, beherzt und neutral beobachtend dem aktuellen Thema?</p>",
+"v": [
+"OC:35"
+]
+},
+{
+"t": "Jonathans Dissoziationssitzung",
+"h": "<p>Lege oder setze dich entspannt hin und folge der Sitzung. Trinke danach ausreichend Wasser. Notiere nach der Sitzung deine Eindrücke, Gefühle und Erlebnisse.</p>",
+"v": [
+"PK:13"
+],
+"a": [
+"PK:13"
+]
+},
+{
+"t": "Frequenz und Videofrequenz Dissoziation",
+"h": "<p>Diese Frequenzen helfen dir, den dissoziativen Zustand leichter zu finden, einen Zustand, in dem du nicht mehr denken kannst. Sie sind für den Wachzustand gedacht, nicht zum Einschlafen.</p>\n<p>Der Mensch denkt etwa 60.000 Gedanken am Tag und verbraucht nach dieser Schätzung einen großen Teil seiner psychischen Energie allein für das Denken. Die Dissoziation staut diese Energie wie ein Damm. Nach der Dissoziation wird sie frei und erweitert deine Wahrnehmung.</p>\n<h3>Was dich erwarten kann</h3>\n<p>Die Dissoziation ist eine kraftvolle Technik, und wer sie nicht kennt, kann überraschende Effekte erleben. Plötzlich können Erinnerungen an frühere Leben oder Erkenntnisse auftauchen, manchmal so überraschend, dass man für einen Moment irritiert oder geschockt ist. Das gehört dazu. Bleibe ruhig und beobachte.</p>\n<p>Möglich werden zum Beispiel:</p>\n<ul><li>Erleuchtungszustände und Selbsterkenntnisse</li><li>Luzides Träumen und Astralreisen</li><li>Spontanheilung des Körpers</li><li>Erkundung alternativer Realitäten und anderer Leben</li><li>höhere Bewusstseinszustände</li><li>Entwicklung außersinnlicher Fähigkeiten</li><li>Reaktivierung der Zirbeldrüse</li><li>Umprogrammierung der eigenen Realität</li></ul>\n<h3>Die Audio-Frequenz (MP3)</h3>\n<p>Die MP3 enthält reine Frequenzen (Binaural Beats) mit einem Rauschen darunter, ohne Musik, mit einigen Naturgeräuschen und 3D-Sound. Verwendet werden eine Beta-Frequenz mit 12 Hz und Hypergamma-Frequenzen.</p>\n<ul><li>Bitte nicht im Liegen hören, sondern im Sitzen.</li><li>Probiere aus, ob es mit geschlossenen oder geöffneten Augen leichter fällt.</li><li>Die Dissoziation ist keine Meditation, sie wird im Wachzustand genutzt. Du kannst sie überall hören, selbst beim Einkaufen oder Spazierengehen.</li><li>Bitte Kopfhörer verwenden.</li></ul>\n<h3>Die Video-Frequenz</h3>\n<p>Die Video-Frequenz wirkt doppelt, über Auge und Ohr. Sie wurde von Jonathan Dilas weiterentwickelt und trainiert das Gehirn darauf, möglichst schnell einen dissoziativen Zustand zu erreichen. Sie enthält reine Alpha-Frequenzen mit Rauschen darunter, ohne Musik und mit einigen Naturgeräuschen. Die Alpha-Frequenzen steigern zusätzlich die Traumerinnerung.</p>\n<ul><li>Am besten wirkt das Video in einem völlig abgedunkelten Raum vor dem Computer, mit konzentriertem und entspanntem Blick auf die Lichtblitze.</li><li>Du kannst es auch im Hintergrund laufen lassen, in jeder Situation.</li><li>Der Download ist etwa 600 MB groß. Das beste Abspielgerät ist der VLC Player.</li><li>Menschen mit Epilepsie oder Lichtempfindlichkeit sollten die Lichtblitze meiden.</li></ul>",
+"v": [
+"PK:15"
+],
+"a": [
+"PK:14"
+]
+}
+]
+},
+{
+"t": "Zirbeldrüse und DMT-Atmung",
+"l": [
+{
+"t": "Zirbeldrüse aktivieren",
+"q": "OC:53",
+"v": [
+"OC:53"
+],
+"a": [
+"OC:53"
+]
+},
+{
+"t": "DMT und die geführte Meditation",
+"h": "<p>Dimethyltryptamin (DMT) wird von der Zirbeldrüse im Gehirn hergestellt. Wird es ausgeschüttet und gelangt ins Blut, treten ungewöhnliche Wahrnehmungen auf. Man reist durch fremde Welten, hat intensive Träume und sieht Dinge, die andere nicht sehen. DMT öffnet dein Drittes Auge. Bei starker Ausschüttung erhält man sogar Zugang zu den sogenannten Maschinenelfen, die Terence McKenna beschrieben hat: Wesen einer anderen Ebene, die mit Energie handeln.</p>\n<p>Die Substanz DMT ist verboten. Die körpereigene Produktion ist dagegen legal, denn jeder Mensch produziert DMT täglich selbst, nur in sehr geringen Mengen. Diese Atemübung hilft der Zirbeldrüse, mit Unterstützung der Binaural Beats mehr davon auszuschütten.</p>\n<h3>Die Atemtechnik</h3>\n<p>Die Atemtechnik selbst findest du im Grundkurs in der Lektion „DMT-Atemübung“. Mache sie vor der geführten Meditation. Wichtig dabei:</p>\n<ul><li>Vor Beginn die Initialisierung der Zirbeldrüse nicht vergessen.</li><li>Setze oder lege dich sicher hin, in einen einigermaßen abgedunkelten Raum.</li><li>Die Atmung ist schnell und tief. Wenn dir schwindelig wird, atme normal weiter und ruhe dich aus.</li><li>Übe nicht im Auto, in der Badewanne oder an anderen Orten, an denen du dich bei Schwindel verletzen könntest.</li><li>Die Übung schüttet ein klein wenig DMT aus. Du kannst sie auch abends vor dem Schlafengehen oder vor dem Mittagsschlaf machen. Mache sie an drei Tagen hintereinander und tausche dich danach aus, wie sie auf dich gewirkt hat.</li></ul>\n<h3>Die geführte Meditation dazu</h3>\n<p>Zu dieser Atemübung gibt es eine geführte Audio-Meditation mit Sprache und Binaural Beats (46 Minuten, MP3). Sie führt dich durch den ganzen Vorgang und enthält zusätzliche Frequenzen und Töne, die den Prozess verstärken. Setze dich dafür aufrecht oder lege dich in einen abgedunkelten Raum.</p>",
+"v": [
+"OC:30",
+"PK:16",
+"OC:59"
+],
+"a": [
+"OC:30",
+"PK:16"
+]
+},
+{
+"t": "Fingerschnippen: Stimulation der Amygdala",
+"q": "OC:58",
+"v": [
+"OC:58"
+],
+"a": [
+"OC:58"
+]
+},
+{
+"t": "Technik für Hardliner",
+"q": "OC:57",
+"v": [
+"OC:57"
+],
+"a": [
+"OC:57"
+]
+},
+{
+"t": "Zirbeldrüse und Körper entgiften",
+"q": "OC:43",
+"v": [
+"OC:43"
+],
+"a": [
+"OC:43"
+]
+},
+{
+"t": "DMT-Mikrodosierung",
+"q": "OC:37",
+"v": [
+"OC:37"
+],
+"a": [
+"OC:37"
+]
+}
+]
+},
+{
+"t": "Luzides Träumen",
+"l": [
+{
+"t": "10 Techniken für Luzides Träumen",
+"q": "OC:61",
+"v": [
+"OC:61"
+],
+"a": [
+"OC:61"
+]
+},
+{
+"t": "Traumerinnerung steigern",
+"q": "OC:62",
+"v": [
+"OC:62"
+],
+"a": [
+"OC:62"
+]
+},
+{
+"t": "Suggestionen",
+"q": "OC:63",
+"v": [
+"OC:63"
+],
+"a": [
+"OC:63"
+]
+},
+{
+"t": "Kritikbewusstsein",
+"q": "OC:64",
+"v": [
+"OC:64"
+],
+"a": [
+"OC:64"
+]
+},
+{
+"t": "Traumzustand simulieren",
+"q": "OC:65",
+"v": [
+"OC:65"
+],
+"a": [
+"OC:65"
+]
+},
+{
+"t": "Reality Checks",
+"q": "OC:66",
+"v": [
+"OC:66"
+],
+"a": [
+"OC:66"
+]
+},
+{
+"t": "Die 7er-Kombinationstechnik",
+"q": "OC:67",
+"v": [
+"OC:67"
+],
+"a": [
+"OC:67"
+]
+}
+]
+},
+{
+"t": "Astralreisen",
+"l": [
+{
+"t": "Sternenfeld-Technik",
+"q": "OC:47",
+"v": [
+"OC:47"
+],
+"a": [
+"OC:47"
+]
+},
+{
+"t": "Fall- und Drehtechnik",
+"q": "OC:48",
+"v": [
+"OC:48"
+],
+"a": [
+"OC:48"
+]
+},
+{
+"t": "Die Fallprobe",
+"q": "OC:49",
+"v": [
+"OC:49"
+],
+"a": [
+"OC:49"
+]
+},
+{
+"t": "Schlafunterbrechung",
+"q": "OC:50",
+"v": [
+"OC:50"
+],
+"a": [
+"OC:50"
+]
+},
+{
+"t": "Die Kanone: Erklärung",
+"h": "",
+"v": [
+"PK:17"
+]
+},
+{
+"t": "Die Kanone: Praxis",
+"h": "",
+"v": [
+"PK:18"
+]
+},
+{
+"t": "Loslösung bei Astralreisen",
+"h": "",
+"v": [
+"OC:22"
+]
+}
+]
+},
+{
+"t": "Höheres Selbst und Loslösung",
+"l": [
+{
+"t": "Höheres Selbst: Geführte Meditation",
+"h": "<p>Verbinde dich jeden Tag mit deiner Seele. In dieser geführten Meditation begleitet dich Nicki. Sie führt dich in einen absolut entspannten, aber aufmerksamen Zustand. Du bereist ferne Dimensionen und begegnest am Ende dir selbst: deinem höheren Selbst. Du verbindest dich mit ihm und erkennst, dass ihr in Wahrheit niemals getrennt wart, sondern immer verbunden. Du lernst, dich bewusst mit deinem höheren Selbst zu verbinden und es Tag für Tag mehr in deinen Alltag zu integrieren, um immer mehr zu dem zu werden, wer du in Wirklichkeit bist: dein höchstes Selbst auf Erden.</p>\n<p>Die Meditation dauert etwa 20 Minuten. Als Grundton dient die Solfeggio-Frequenz 963 Hz, dazu kommen Binaural Beats und angenehme Meditationsmusik. Es gibt eine Version mit Einführung und eine Version nur mit der Meditation.</p>\n<h3>Das kann dir die Meditation geben</h3>\n<ul><li>höchste Bewusstseinszustände</li><li>tiefste Verbundenheit mit deinem wahren Selbst</li><li>Integration des höheren Selbst in dein Leben und deinen Alltag</li><li>tiefe Erkenntnisse</li><li>die Energien deines höheren Selbst spüren</li><li>eine Reise in die 5. bis 7. Dimension und die Begegnung mit deinem höheren Selbst</li><li>bedingungslose Liebe, absolute Freude und tiefen inneren Frieden</li></ul>\n<h3>Anwendung</h3>\n<p>Lege oder setze dich entspannt hin und folge der Meditation. Trinke danach ausreichend Wasser. Notiere nach der Meditation deine Eindrücke, Gefühle und Erlebnisse.</p>",
+"v": [
+"PK:7",
+"PK:8"
+],
+"a": [
+"PK:8",
+"PK:7"
+]
+},
+{
+"t": "Energetische Loslösung",
+"h": "<p>Diese geführte Meditation löst energetische Verstrickungen, zum Beispiel mit Eltern oder alten Freunden. Du befreist dich davon und holst die alten, in der Vergangenheit gefangenen Energien zurück in die Gegenwart. So kannst du wieder frei deinen eigenen Weg gehen, ohne jemandem aus der Vergangenheit etwas nachzutragen oder dich auf unangenehme Weise mit Personen verbunden zu fühlen. Das aktiviert zugleich deine Selbstheilungskräfte.</p>\n<h3>Was dich erwartet</h3>\n<p>Zur Einleitung erlebst du eine Tiefenentspannung sowie eine Reinigung und Heilung deines Körpers und deiner Chakren. Danach folgt mit entspannender Musik der Hauptteil. Du kannst dich von Fesseln lösen und aufräumen mit Altlasten, alten Konditionierungen und Verhaltensmustern, die dich dein ganzes Leben lang begleitet haben.</p>\n<p>Nicki hat die Meditation zusammengestellt und besprochen. Zur Unterstützung sind harmonische Solfeggio-Frequenzen eingearbeitet. Sie helfen bei der Heilung verstrickter Beziehungen, lösen verhärtete emotionale Muster und befreien von Schuld und Angst. Unerledigtes kann sich so auflösen, und Unangenehmes verliert seine Kraft.</p>\n<h3>Anwendung</h3>\n<p>Lege oder setze dich entspannt hin und folge der Meditation. Trinke danach ausreichend Wasser. Notiere nach der Meditation deine Eindrücke, Gefühle und Erlebnisse.</p>",
+"v": [
+"PK:10",
+"PK:11"
+],
+"a": [
+"PK:11",
+"PK:10"
+]
+},
+{
+"t": "Wahre Liebe",
+"q": "OC:38",
+"v": [
+"OC:38"
+],
+"a": [
+"OC:38"
+]
+},
+{
+"t": "Nickis Nahtoderfahrung",
+"q": "OC:39",
+"v": [
+"OC:39"
+],
+"a": [
+"OC:39"
+]
+}
+]
+},
+{
+"t": "Frequenzen",
+"l": [
+{
+"t": "Frequenz: Astralreisen",
+"h": "<p>Astralreisen zu lernen ist eine der spannendsten Fähigkeiten auf dem spirituellen Weg. Du löst dich vom Körper und wechselst in einen feinstofflicheren Körper. Du kannst Wände durchdringen, bist leicht wie eine Feder und kannst fliegen. Du kannst außerdem Astralebenen besuchen, die eine höhere Frequenz haben und noch wenig erforscht sind.</p>\n<p>Diese MP3 enthält reine Töne (Binaural Beats) mit einem Rauschen darunter und ist ganz darauf ausgelegt, den Astralkörper anzusprechen und eine temporäre Loslösung vom physischen Körper auszulösen.</p>\n<h3>So wirkt sie besser</h3>\n<ul><li>Nutze zusätzlich einen anderen Schlafrhythmus: Gehe zum Beispiel um 22 Uhr ins Bett, stehe um 2:30 Uhr auf, bleibe eine halbe Stunde wach, lege dich wieder hin und höre dann die Frequenz. Nach einigen Versuchen zeigen sich meist erste Erfolge.</li><li>Wenn du ganz sicher gehen möchtest, nutze vorher eine geführte Astralreise-Meditation, zum Beispiel die Kanone aus dem Bereich Astralreisen, und wechsle danach zu dieser Frequenz.</li><li>Bitte Kopfhörer verwenden.</li></ul>\n<p>Diese Frequenz ist nur für Fortgeschrittene geeignet.</p>",
+"v": [
+"OC:31",
+"OC:51"
+],
+"a": [
+"OC:31",
+"OC:51"
+]
+},
+{
+"t": "Frequenz: Klarträumen",
+"h": "<p>Luzides Träumen (Klarträumen) bedeutet, dass du dir mitten im Traum bewusst wirst, dass du träumst. Dann ist der Traum nicht mehr nur eine Erinnerung am Morgen, sondern Gegenwart, und du kannst seine Elemente willentlich beeinflussen. Das gibt ein Gefühl großer Freiheit und Selbstbestimmung und macht auch den Alltag energetischer.</p>\n<p>Die Gehirnfrequenzen (Binaural Beats) dieser MP3 versetzen dich in einen Zustand, in dem das Klarträumen viel leichter fällt. Sie enthält nur reine Töne, kaum hörbar, mit einem Rauschen darunter, und ist ganz auf das Erreichen der Luzidität im Traum ausgerichtet.</p>\n<ul><li>Dauer: 65 Minuten</li><li>Für Anfänger und Fortgeschrittene geeignet</li><li>Bitte Kopfhörer verwenden</li></ul>",
+"v": [
+"OC:32",
+"OC:68"
+],
+"a": [
+"OC:32",
+"OC:68"
+]
+},
+{
+"t": "Frequenz: Zirbeldrüse",
+"h": "<p>Die Zirbeldrüse reagiert auf Tonmuster und bestimmte Frequenzen. Diese MP3 stimuliert sie mit ausgewählten isochronischen Tönen. Die Frequenzen sind sehr intensiv und stark. Du kannst einen deutlichen Druck zwischen den Augenbrauen spüren, und auch seltsame Effekte und eine angeregte Fantasie sind möglich.</p>\n<p>Eine Zirbeldrüsen-Meditation unterstützt die Wirkung zusätzlich. Es findet bei dieser Frequenz keine Hemisphärensynchronisation statt, deshalb ist es gleichgültig, welches Gerät du benutzt. Kopfhörer sind nicht nötig, du kannst sie aber nutzen.</p>\n<h3>Anwendung</h3>\n<ul><li>Höre die Frequenz 3 bis 4 Mal pro Tag, am besten vor und nach dem Schlafen.</li><li>Die MP3 hat eine einleitende Erklärung und Vorbereitung.</li><li>Dauer: 35 Minuten</li></ul>\n<p>Wenn du den Druck zwischen den Augenbrauen als unangenehm empfindest, mache eine Pause.</p>",
+"v": [
+"OC:33",
+"OC:60"
+],
+"a": [
+"OC:33",
+"OC:60"
+]
+},
+{
+"t": "Frequenz: Höheres Selbst",
+"h": "<p>Mit diesen Binaural Beats kannst du dir deiner Verbindung zu deinem höheren Selbst wieder bewusst werden. Dein höheres Ich ist immer da und du bist mit ihm verbunden. Die Frequenzen stimulieren die Gehirnbereiche, die den Kontakt zum höheren Selbst erleichtern, und öffnen den Geist für Botschaften. Das ist hilfreich vor wichtigen Entscheidungen, bei der Suche nach höherem Wissen und für deinen spirituellen Weg.</p>\n<p>Die MP3 enthält Lambda-Frequenzen. Sie gelten als Trägerwellen für Epsilon- und Hypergamma-Frequenzen, sind mit höheren Bewusstseinsschwingungen verbunden und verstärken die Wirkung der Hauptfrequenz. Es sind nur die reinen Frequenzen (Binaural Beats) mit einem Rauschen darunter und leiser, melodischer Musik. Das Rauschen beugt Kopfschmerzen vor und lässt die Frequenzen angenehmer wahrnehmen.</p>\n<h3>Anwendung</h3>\n<ul><li>Setze oder lege dich entspannt hin.</li><li>Höre die Frequenz mindestens einmal, besser dreimal pro Tag, über drei Monate, damit sich deine neuronale Struktur ausbilden und anpassen kann.</li><li>Bitte Kopfhörer verwenden.</li></ul>",
+"v": [
+"PK:9"
+],
+"a": [
+"PK:9"
+]
+}
+]
+}
+]
+}

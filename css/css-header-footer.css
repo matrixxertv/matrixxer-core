@@ -1,0 +1,105 @@
+/* ===== Matrixxer Header & Footer – neuer Look ===== */
+
+/* weisse Leiste unter dem Header auf Seiten im neuen Design ausblenden */
+body:has(.mxh) .ast-header-breadcrumb{display:none!important}
+
+/* ---------- HEADER ---------- */
+#masthead{background:transparent!important;position:relative;z-index:50}
+#masthead #ast-desktop-header,#masthead .ast-above-header-wrap,#masthead .ast-main-header-wrap,#masthead .ast-below-header-wrap{background:transparent!important}
+#masthead .ast-above-header-bar{background:radial-gradient(900px 260px at 85% -20%,rgba(124,77,255,.55),transparent 62%),radial-gradient(600px 260px at 0% 120%,rgba(40,90,230,.4),transparent 60%),radial-gradient(1.2px 1.2px at 12% 30%,rgba(255,255,255,.75),transparent),radial-gradient(1px 1px at 27% 70%,rgba(255,255,255,.55),transparent),radial-gradient(1.4px 1.4px at 43% 25%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 58% 78%,rgba(255,255,255,.5),transparent),radial-gradient(1.3px 1.3px at 71% 35%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 84% 68%,rgba(255,255,255,.55),transparent),radial-gradient(1.2px 1.2px at 94% 22%,rgba(255,255,255,.7),transparent),#0b0720!important;border-bottom:0!important;padding:6px 0}
+#masthead .ast-main-header-bar-wrap .main-header-bar,#masthead .ast-primary-header-bar{background:rgba(11,7,32,.96)!important;border-top:1px solid rgba(255,255,255,.1)!important;border-bottom:1px solid rgba(124,77,255,.45)!important}
+#masthead .site-title a,#masthead .site-title a:hover{color:#fff!important;font-weight:800;letter-spacing:-.01em}
+#masthead .site-description{color:#cfc9ee!important}
+#masthead .custom-logo{filter:drop-shadow(0 4px 14px rgba(124,77,255,.55))}
+#masthead .main-header-menu>.menu-item>.menu-link{color:#e6e1ff!important;font-weight:600;border-radius:999px;margin:6px 2px;padding:0 13px!important;line-height:2.4;transition:background .15s,color .15s}
+#masthead .main-header-menu>.menu-item>.menu-link:hover,#masthead .main-header-menu>.menu-item:hover>.menu-link{background:rgba(255,255,255,.12);color:#fff!important}
+#masthead .main-header-menu>.current-menu-item>.menu-link,#masthead .main-header-menu>.current-menu-ancestor>.menu-link,#masthead .main-header-menu>.current_page_item>.menu-link{background:linear-gradient(135deg,#d03a38,#a62523);color:#fff!important}
+#masthead .main-header-menu .menu-link:after{display:none}
+#masthead .ast-menu-hover-style-underline>.menu-item>.menu-link:before{display:none}
+#masthead .main-header-menu .sub-menu{background:#14112b!important;border:1px solid rgba(124,77,255,.4)!important;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:8px;overflow:hidden}
+#masthead .main-header-menu .sub-menu .menu-link{color:#e6e1ff!important;border-radius:10px;border:0!important;padding:10px 14px!important}
+#masthead .main-header-menu .sub-menu .menu-item:hover>.menu-link{background:rgba(255,255,255,.1);color:#fff!important}
+#masthead .ast-header-social-wrap .ast-builder-social-element{background:rgba(255,255,255,.08)!important;border-radius:50%;padding:7px;margin:0 3px;transition:background .15s}
+#masthead .ast-header-social-wrap .ast-builder-social-element:hover{background:rgba(255,255,255,.2)!important}
+#masthead .ast-header-social-wrap svg{fill:#d8ccff!important}
+#masthead .ast-custom-button{background:linear-gradient(135deg,#d03a38,#a62523)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:10px 24px;font-weight:700;box-shadow:0 6px 18px rgba(184,48,47,.4)}
+#masthead .ast-header-account-wrap svg,#masthead .ast-search-icon svg,#masthead .ast-header-search svg{fill:#e6e1ff!important}
+#masthead .ast-icon svg{fill:currentColor}
+#ast-mobile-header,#masthead .ast-mobile-header-wrap .ast-primary-header-bar{background:#0b0720!important}
+#masthead .menu-toggle .ast-mobile-svg,#masthead .ast-button-wrap .menu-toggle svg{fill:#fff!important}
+#masthead .ast-mobile-header-content{background:#14112b!important}
+#masthead .ast-mobile-header-content .menu-link{color:#e6e1ff!important}
+
+/* ---------- FOOTER ---------- */
+#colophon{background:radial-gradient(900px 400px at 85% 0,rgba(124,77,255,.35),transparent 60%),radial-gradient(700px 400px at 0% 100%,rgba(40,90,230,.3),transparent 60%),#0b0720!important;color:#d8d3f2;margin-top:0}
+#colophon .site-above-footer-wrap,#colophon .site-primary-footer-wrap,#colophon .site-below-footer-wrap{background:transparent!important;border:0!important}
+#colophon .site-above-footer-wrap{padding:48px 0 18px}
+#colophon .site-above-footer-wrap .ast-builder-grid-row{gap:28px}
+#colophon p,#colophon li,#colophon .widget-title{color:#d8d3f2}
+#colophon a{color:#cdb8ff!important;text-decoration:none}
+#colophon a:hover{color:#fff!important}
+#colophon .ast-footer-html-2 p{color:#fff!important;font-size:17px!important;font-weight:800!important;margin:0 0 12px!important;letter-spacing:.01em}
+#colophon .mx-ft-list,#colophon .mx-ft-list li a{font-size:15px!important}
+#colophon .footer-navigation .menu-link{font-size:15px!important}
+#colophon .mx-ft-list li a{padding:6px 0!important;transition:padding-left .15s}
+#colophon .mx-ft-list li a:hover{padding-left:6px!important}
+#colophon .footer-navigation .menu-link{color:#cdb8ff!important;padding:6px 0!important}
+#colophon .footer-navigation .menu-link:hover{color:#fff!important}
+#colophon .ast-footer-html-1 .ast-builder-html-element{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:18px;text-align:center}
+#colophon .ast-footer-html-1 img{border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.4);margin-bottom:8px}
+#colophon .ast-footer-html-1 a,#colophon .ast-footer-html-1 a strong,#colophon .ast-footer-html-1 span{color:#fff!important}
+#colophon .ast-footer-html-1 span{color:#cfc9ee!important}
+#colophon .ast-footer-html-1 span a{color:#cdb8ff!important}
+#colophon .ast-footer-social-wrap .footer-social-inner-wrap{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+#colophon .ast-footer-social-wrap .ast-builder-social-element{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:9px 18px;margin:0;color:#fff!important;transition:background .15s}
+#colophon .ast-footer-social-wrap .ast-builder-social-element:hover{background:rgba(255,255,255,.18)!important}
+#colophon .ast-footer-social-wrap svg{fill:#d8ccff!important}
+#colophon .ast-footer-social-wrap .social-item-label{color:#fff!important;font-weight:600}
+#colophon .site-primary-footer-wrap{padding:6px 0}
+#colophon .site-primary-footer-wrap .ast-builder-grid-row{border-top:1px solid rgba(255,255,255,.14);padding-top:22px}
+#colophon .ast-footer-copyright p,#colophon .ast-footer-copyright span{font-size:13px!important;line-height:1.7}
+#colophon .ast-footer-copyright span,#colophon .ast-footer-copyright a{filter:none!important;-webkit-text-fill-color:#cfc9ee!important}
+#colophon .site-below-footer-wrap{padding:8px 0 34px}
+#colophon .site-below-footer-wrap img{border-radius:16px;opacity:.92;box-shadow:0 8px 22px rgba(0,0,0,.4);transition:opacity .15s,transform .15s}
+#colophon .site-below-footer-wrap img:hover{opacity:1;transform:translateY(-3px)}
+@media(max-width:921px){#colophon .site-above-footer-wrap{padding-top:34px}}
+
+/* ---------- Abgerundete Ecken wie die anderen Boxen ---------- */
+#masthead{margin:12px 12px 0}
+#masthead .ast-above-header-bar{border-radius:24px 24px 0 0}
+#masthead .ast-main-header-wrap .main-header-bar,#masthead .ast-primary-header-bar{border-radius:0 0 24px 24px}
+#colophon{margin:20px 12px 12px;border-radius:24px;overflow:hidden}
+
+/* ---------- Handy / Tablet: Header und Menue ---------- */
+@media(max-width:921px){
+#masthead #ast-mobile-header{border-radius:24px;overflow:hidden}
+#masthead .ast-primary-header-bar{border-radius:0!important;border-bottom:0!important}
+#masthead .ast-below-header-wrap{background:transparent!important}
+#masthead .ast-below-header-bar{background:rgba(11,7,32,.96)!important;border:0!important;border-top:1px solid rgba(255,255,255,.1)!important;border-radius:0!important}
+#masthead .menu-toggle.ast-mobile-menu-trigger-outline,#masthead .menu-toggle{border:1px solid rgba(255,255,255,.3)!important;border-radius:12px!important;background:rgba(255,255,255,.08)!important;color:#fff!important}
+#masthead .ast-mobile-header-content,#masthead #ast-hf-mobile-menu,#masthead .ast-mobile-header-content .main-navigation{background:#14112b!important}
+#masthead .ast-mobile-header-content{border-radius:0!important;border-top:0!important}
+#masthead #ast-hf-mobile-menu>.menu-item>.menu-link{background:transparent!important;color:#e6e1ff!important;border-radius:12px;margin:2px 6px;padding:0 14px!important}
+#masthead #ast-hf-mobile-menu>.menu-item>.menu-link:hover,#masthead #ast-hf-mobile-menu>.menu-item.focus>.menu-link{background:rgba(255,255,255,.1)!important}
+#masthead #ast-hf-mobile-menu>.current-menu-item>.menu-link,#masthead #ast-hf-mobile-menu>.current_page_item>.menu-link{background:linear-gradient(135deg,#d03a38,#a62523)!important;color:#fff!important}
+#masthead .ast-mobile-header-content .menu-link{color:#e6e1ff!important}
+#masthead .ast-mobile-header-content .ast-menu-toggle,#masthead .ast-mobile-header-content .dropdown-menu-toggle{color:#e6e1ff!important}
+#masthead .ast-mobile-header-content .ast-menu-toggle svg,#masthead .ast-mobile-header-content .dropdown-menu-toggle svg,#masthead .ast-mobile-header-content .ast-icon svg{fill:#e6e1ff!important}
+#masthead #ast-hf-mobile-menu .sub-menu{background:rgba(255,255,255,.05)!important;border:0!important;box-shadow:none}
+}
+
+/* Mobil: Submenü direkt unter dem Eintrag, dunkel, helle Schrift */
+@media(max-width:921px){
+#masthead #ast-hf-mobile-menu .menu-item-has-children{align-items:flex-start!important}
+#masthead #ast-hf-mobile-menu>.menu-item>.menu-link{height:auto!important;line-height:2.2!important;align-self:flex-start}
+#masthead #ast-hf-mobile-menu .sub-menu{margin:0 6px 8px!important;padding:6px!important;border-radius:14px}
+#masthead #ast-hf-mobile-menu .sub-menu .menu-link{background:transparent!important;color:#e6e1ff!important;height:auto!important;padding:10px 12px!important;border-radius:10px;line-height:1.4}
+#masthead #ast-hf-mobile-menu .sub-menu .menu-item{display:block}
+#masthead #ast-hf-mobile-menu .sub-menu .menu-link:hover{background:rgba(255,255,255,.1)!important}
+}
+
+/* Desktop: Untermenue direkt am Menuepunkt, damit es beim Runterfahren offen bleibt */
+@media(min-width:922px){
+#masthead .main-header-menu>.menu-item>.sub-menu{margin-top:0!important}
+#masthead .main-header-menu>.menu-item>.sub-menu::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+}

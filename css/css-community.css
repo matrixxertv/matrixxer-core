@@ -1,0 +1,220 @@
+/* ===== Matrixxer Community ===== */
+.mxco textarea{width:100%;box-sizing:border-box;border:1px solid #cdbfff;border-radius:14px;padding:12px 14px;font:inherit;color:#14112b;background:#fff;min-height:110px}
+.mxco textarea:focus{outline:2px solid #7c4dff;outline-offset:1px}
+.mxco-head .mxk-row{margin-bottom:4px}
+.mxco-titel{margin:26px 0 14px;color:#14112b;font-weight:800;line-height:1.25}
+.mxco-box h3{color:#2a1f5c}
+.mxco-aufgabe{background:#fff7e8;border-color:#f0dcae}
+.mxco-frage{background:#eef6ff;border-color:#c9def7}
+.mxco-box p:last-child{margin-bottom:0}
+.mxco-liste{margin:0 0 22px;background:#fff;border:1px solid #e4e0f2;border-radius:16px;padding:10px 18px}
+.mxco-liste summary{cursor:pointer;font-weight:700;color:#2a1f5c}
+.mxco-liste h4{margin:14px 0 4px;font-size:15px;color:#5a567a}
+.mxco-liste ul{margin:0;padding-left:18px;list-style:none}
+.mxco-liste li{margin:2px 0;font-size:15px}
+.mxco-liste li.mxco-an a{font-weight:800}
+.mxco-liste li.mxco-zu{color:#a9a5bf}
+.mxco-h{margin:30px 0 12px;color:#14112b}
+.mxco-entry{padding:16px 20px;margin-bottom:14px}
+.mxco-meta{font-size:14px;color:#5a567a;margin-bottom:4px}
+.mxco-entry p{margin:6px 0}
+.mxco-reply{margin:10px 0 0 14px;padding:10px 14px;border-left:3px solid #cdbfff;background:#fff;border-radius:0 12px 12px 0}
+.mxco-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+form.mxco-mini{display:inline-block;margin:0}
+a.mxk-btn.mxco-sm,button.mxk-btn.mxco-sm{padding:6px 14px;font-size:13px;box-shadow:none}
+.mxco-antwort{margin-top:10px}
+.mxco-antwort summary{cursor:pointer;color:#a62523;font-weight:700;font-size:15px}
+.mxco-antwort textarea{min-height:70px;margin:8px 0}
+.mxco-anz{text-align:center}
+.mxco-gate{text-align:left}
+.mxco-gate .mxk-reg input{width:100%;max-width:420px;box-sizing:border-box}
+@media(max-width:600px){.mxco-reply{margin-left:6px}}
+.mxco-zwei{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.mxco-info h2{margin:0 0 10px;color:#14112b;font-weight:800}
+.mxco-info h3{margin:22px 0 8px;color:#2a1f5c;font-size:19px}
+.mxco-pfadliste{margin:0;padding-left:22px}
+.mxco-pfadliste li{margin:0 0 10px}
+.mxco-blurb{color:#5a567a;font-size:15.5px}
+.mxco-anm{position:sticky;top:20px;margin:0}
+.mxco-pfad p{margin:6px 0}
+@media(max-width:860px){.mxco-zwei{grid-template-columns:1fr}.mxco-anm{position:static}}
+
+.mxco-willkommen{text-align:center;max-width:760px;margin:0 auto 34px}
+.mxco-willkommen h2{margin:0 0 8px;color:#14112b;font-weight:800;line-height:1.2}
+.mxco-willkommen .mxco-w1{font-size:19px;color:#2a1f5c;font-weight:600;margin:0 0 12px}
+.mxco-willkommen p{margin:0 0 12px}
+.mxco-willkommen .mxco-w3{background:#f5f3fb;border:1px solid #e4e0f2;border-radius:18px;padding:14px 20px;margin-top:18px}
+
+.mxco-zaehler{margin:14px 0 0;color:#4d4a63;font-size:.95rem}
+.mxco-geschenk h3{margin-top:0}
+.mxco-gs.ok{background:#f5f3fb;border:1px solid #e4e0f2;border-radius:14px;padding:12px 16px;margin:0 0 12px}
+.mxco-gs.ok p{margin:6px 0 0}
+.mxcx-mailform{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 4px}
+
+/* Reiter, Layout, Geschenke (Version 1.9) */
+.mxco-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px;padding:6px;background:#f5f3fb;border:1px solid #e4e0f2;border-radius:16px}
+.mxco-tabs a{flex:1 1 auto;text-align:center;padding:10px 16px;border-radius:12px;font-weight:700;color:#2a1f5c!important;text-decoration:none!important;white-space:nowrap}
+.mxco-tabs a:hover{background:#fff}
+.mxco-tabs a.is-on{background:#2a1f5c;color:#fff!important}
+.mxco-lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.mxco-aside{position:sticky;top:20px}
+.mxco-aside .mxk-card{margin:0 0 16px}
+.mxco-aside .mxco-liste{margin:0 0 16px}
+@media(max-width:900px){.mxco-lay{grid-template-columns:1fr}.mxco-aside{position:static;order:-1}.mxco-tabs a{flex:1 1 45%}}
+.mxco-3t{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.mxco-3t button{border:1px solid #d8d2f0;background:#fff;color:#2a1f5c;font-weight:700;padding:9px 18px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:15px}
+.mxco-3t button.is-on{background:#2a1f5c;color:#fff;border-color:#2a1f5c}
+.mxco-3:not(.js) .mxco-3t{display:none}
+.mxco-3:not(.js) .mxco-3p{margin:0 0 18px}
+.mxco-3.js .mxco-3p{display:none}.mxco-3.js .mxco-3p.is-on{display:block}
+.mxco-3 .mxco-3p h3{margin-top:0}
+.mxco-3.js .mxco-3p h3{display:none}
+.mxcx-mail{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff7e6;border:1px solid #f0d9a6;border-radius:16px;padding:14px 18px;margin:0 0 16px}
+.mxcx-mail b{display:block}.mxcx-mail span{display:block;font-size:.9rem;color:#4d4a63}
+.mxcx-mail.an{background:#eefaf1;border-color:#bfe3c8}
+.mxcx-mail.gross{padding:20px 24px;margin-top:20px}
+.mxcx-mail form{margin:0}
+.mxco-gg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mxco-gk{text-align:center;margin:0}
+.mxco-gk h4{margin:6px 0}
+.mxco-gl{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5b34d1}
+.mxco-gi{font-size:34px;margin:6px 0}
+.mxco-gk.ok{border-color:#7c4dff;box-shadow:0 6px 22px rgba(124,77,255,.2)}
+@media(max-width:860px){.mxco-gg{grid-template-columns:1fr}}
+
+.mxco-warum{background:#fff7e6;border:1px solid #f0d9a6;border-left:6px solid #e0a63a;border-radius:16px;padding:16px 20px;margin:0 0 22px}
+.mxco-warum h3{margin:0 0 8px;font-size:1.05rem;color:#14112b}
+.mxco-warum p{margin:0 0 .7em;color:#3d3a52}
+.mxco-warum p:last-child{margin:0}
+.mxco-willkommen+.mxco-warum{max-width:900px;margin:0 auto 30px}
+.mxco-anw{text-align:left;background:#fff;border:1px solid #e4e0f2;border-radius:12px;padding:10px 14px;margin:10px 0}
+.mxco-anw p{margin:.4em 0;font-size:.95rem}
+
+/* Geschenke in Zeilen (1.9.2) */
+.mxco-gg{grid-template-columns:1fr!important;gap:14px}
+.mxco-gk{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 18px;text-align:left;align-items:start}
+.mxco-gk .mxco-gi{font-size:40px;text-align:center;margin:0;padding-top:6px}
+.mxco-gk h4{margin:2px 0 6px;font-size:1.15rem}
+.mxco-gk .mxco-gb p{margin:0 0 .7em}
+.mxco-gk .mxco-anw{max-width:none}
+@media(max-width:560px){.mxco-gk{grid-template-columns:48px minmax(0,1fr);gap:4px 12px}.mxco-gk .mxco-gi{font-size:30px}}
+
+.mxco-wahl{text-align:left;margin:10px 0}
+.mxco-wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mxco-wk1{background:#fff;border:1px solid #e4e0f2;border-radius:14px;padding:12px 14px}
+.mxco-wk1 form{margin:8px 0 0}
+
+.mxco-ban{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:0 0 22px;padding:22px 26px;border-radius:20px;color:#ecEAff;background:radial-gradient(520px 260px at 92% 0,rgba(255,196,87,.35),transparent 65%),radial-gradient(520px 260px at 0 100%,rgba(124,77,255,.5),transparent 65%),#0b0720;box-shadow:0 6px 22px rgba(30,20,80,.18);border:1px solid rgba(255,196,87,.45)}
+.mxco-ban-k{flex:1 1 300px;min-width:0}
+.mxco-ban-k h2{margin:0 0 .35em;color:#fff;font-size:clamp(20px,2.6vw,27px)}
+.mxco-ban-k p{margin:0;color:#d9d3f5}
+.mxco-ban-g{flex:1.4 1 330px;display:flex;gap:10px;flex-wrap:wrap}
+.mxco-ban-1{flex:1 1 110px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px}
+.mxco-ban-1 span{display:block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffd48a;margin-bottom:3px}
+.mxco-ban-1 b{color:#fff;font-size:1rem;line-height:1.3}
+
+.mxcb-card h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mxcb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mxcb-b{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#f3f1f8;color:#8b87a8;font-size:.85rem;line-height:1.25}
+.mxcb-b.on{background:linear-gradient(135deg,#f1ebff,#fff3dc);color:#14112b;font-weight:600;border:1px solid #e4d9ff}
+.mxcb-i{font-size:1.3rem;flex:0 0 auto}
+.mxkonto-zg .mxcb-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.mxcb-neu{background:linear-gradient(135deg,#f1ebff,#fff3dc);border:1px solid #e4d9ff;margin-bottom:16px}
+.mxcb-meld.ok{border-left:6px solid #2e9e5b}.mxcb-meld.fehl{border-left:6px solid #b8302f}
+.mxcb-story h4{margin:0 0 .4em}
+.mxcb-story{border-left:6px solid #b794ff}
+.mxcb-eigen{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mxcb-eigen p{margin:0}
+.mxcb-story p.mxk-small{margin:.6em 0 0;color:#6b6786}
+
+.mxcb-zt{margin:22px 0 10px}
+.mxcb-fqq{margin:.2em 0 .6em;font-size:1.05rem}
+.mxcb-fa{background:#f5f3fb;border-left:5px solid #7c4dff;border-radius:12px;padding:12px 16px;margin:8px 0}
+.mxcb-fl{display:block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6a4bd6;margin-bottom:2px}
+.mxcb-fb{font-size:1.25rem}
+.mxcb-fa p{margin:.4em 0 0}
+.mxcb-fqa{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.mxcb-fqf{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mxcb-fq input[type=text]{width:100%}
+
+textarea.mxcb-frage{width:100%;min-height:120px;box-sizing:border-box;font-size:1.05rem;line-height:1.5}
+
+.mxcb-wrap{max-width:560px;margin:16px auto 0;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#0b0720,#1d1252 55%,#2a1a6e);box-shadow:0 6px 24px rgba(30,20,80,.25)}
+.mxcb-karte{display:block;width:100%;height:auto}
+.mxcb-bgs{fill:#fff;opacity:.45}.mxcb-bgs.tw{animation:mxcbTw 3.2s ease-in-out infinite}
+@keyframes mxcbTw{0%,100%{opacity:.2}50%{opacity:.9}}
+.mxcb-seg{stroke:rgba(255,255,255,.18);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 6}
+.mxcb-seg.on{stroke:#ffce6e;stroke-dasharray:none;stroke-width:3.5;filter:drop-shadow(0 0 4px rgba(255,206,110,.8))}
+.mxcb-n{cursor:pointer;outline:none}
+.mxcb-n .mxcb-c{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.35);stroke-width:1.5}
+.mxcb-n .mxcb-t{fill:rgba(255,255,255,.6);font:600 10px Arial,sans-serif;pointer-events:none}
+.mxcb-n.big .mxcb-t{font-size:12px}
+.mxcb-n.done .mxcb-c{fill:#ffce6e;stroke:#fff3cf;filter:drop-shadow(0 0 5px rgba(255,206,110,.9))}
+.mxcb-n.done .mxcb-t{fill:#3a2500}
+.mxcb-n.cur .mxcb-c{fill:#fff;stroke:#ffce6e;stroke-width:3;filter:drop-shadow(0 0 9px #ffce6e)}
+.mxcb-n.cur .mxcb-t{fill:#3a2500}
+.mxcb-puls{fill:none;stroke:#ffce6e;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:mxcbP 2.2s ease-out infinite}
+@keyframes mxcbP{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.5)}}
+.mxcb-hier{fill:#ffe2a8;font:700 12px Arial,sans-serif}
+.mxcb-n:hover .mxcb-c,.mxcb-n:focus .mxcb-c{stroke:#fff;stroke-width:2.5}
+.mxcb-pfad rect{fill:#2a1a6e;stroke:rgba(205,184,255,.6)}
+.mxcb-pfad text{fill:#e6dcff;font:600 11px Arial,sans-serif}
+.mxcb-sh{margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){.mxcb-bgs.tw,.mxcb-puls{animation:none}}
+
+/* Buddy */
+.mxbd-knoepfe{display:flex;flex-wrap:wrap;gap:8px}
+.mxbd-f{display:inline;margin:0}
+.mxbd-verlauf{display:flex;flex-direction:column;gap:8px}
+.mxbd-b{max-width:82%;padding:9px 13px;border-radius:16px;background:#f1edff;color:#14112b;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.mxbd-b small{font-size:11px;color:#7a7596}
+.mxbd-b.ich{align-self:flex-end;background:#e6dcff;border-bottom-right-radius:4px}
+.mxbd-b.er{align-self:flex-start;border-bottom-left-radius:4px;background:#fff;border:1px solid #e4e0f2}
+.mxbd-b.ans{background:#fff7e8;border:1px solid #f0dcae}
+.mxbd-neu{margin-top:10px}
+.mxbd-neu textarea{min-height:80px}
+.mxbd-fuss{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mxbd-aktionen{display:flex;gap:8px;flex-wrap:wrap}
+.mxbd-kopf h3{margin-bottom:.2em}
+
+/* Traumprotokoll */
+.mxtr-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.mxtr-chip{cursor:pointer;margin:0}
+.mxtr-chip input{position:absolute;opacity:0;pointer-events:none}
+.mxtr-chip span{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid #cdbfff;background:#fff;color:#14112b;font-size:14px;line-height:1.2;transition:.15s}
+.mxtr-chip input:checked+span{background:#7c4dff;border-color:#7c4dff;color:#fff!important}
+.mxtr-chip input:focus-visible+span{outline:2px solid #7c4dff;outline-offset:2px}
+.mxtr-lab{margin:14px 0 2px!important;font-weight:700;color:#2a1f5c}
+.mxtr-mehr{margin:10px 0;background:#faf8ff;border:1px solid #e4e0f2;border-radius:14px;padding:8px 14px}
+.mxtr-mehr summary{cursor:pointer;font-weight:700;color:#2a1f5c}
+.mxco select,.mxco input[type=date],.mxco input[type=text]{border:1px solid #cdbfff;border-radius:12px;padding:9px 12px;font:inherit;background:#fff;color:#14112b;max-width:100%;box-sizing:border-box}
+.mxtr-pills{margin:.4em 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mxtr-pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#f1edff;color:#2a1f5c;font-size:13px}
+.mxtr-zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 14px}
+.mxtr-zahlen div{background:#f6f2ff;border-radius:14px;padding:12px;text-align:center}
+.mxtr-zahlen b{display:block;font-size:24px;color:#2a1f5c}
+.mxtr-zahlen span{font-size:12px;color:#5a567a}
+.mxtr-aus h4{margin:18px 0 6px;color:#2a1f5c}
+.mxtr-bars{display:flex;gap:8px;align-items:flex-end;height:120px;padding:8px 4px 0;border-bottom:1px solid #e4e0f2}
+.mxtr-bar{flex:1;position:relative;height:100%;display:flex;align-items:flex-end}
+.mxtr-bar span{display:block;width:100%;min-height:3px;background:linear-gradient(#b794ff,#7c4dff);border-radius:6px 6px 0 0}
+.mxtr-bar b{position:absolute;top:0;left:0;right:0;text-align:center;font-size:11px;color:#5a567a}
+.mxtr-bar em{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;font-style:normal;color:#7a7596}
+.mxtr-bars+p{margin-top:24px}
+
+.mxtr-eigen{display:block;width:100%;margin:2px 0 6px}
+
+/* Astralreise-Test */
+.mxe .mxe-zeile{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mxe .mxe-zeile p{margin:0}
+.mxe .mxe-zu{opacity:.55}
+.mxe .mxe-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.mxe .mxe-form input[type=text],.mxe .mxe-form input[type=email]{width:100%;max-width:420px;border:1px solid #cdbfff;border-radius:12px;padding:10px 12px;font:inherit;box-sizing:border-box}
+.mxe .mxe-kopf h2{margin-top:0}
+.mxe .mxe-ende{background:linear-gradient(135deg,#f3edff,#fff7e8)}
+
+/* Uebungsreihen */
+.mxu-reihe{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.mxu-reihe h3,.mxu-reihe p{margin:.2em 0}
+.mxu-erdung{background:#eef6ff;border-color:#c9def7}
+.mxu-duo{background:#faf8ff}
