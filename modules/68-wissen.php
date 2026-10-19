@@ -374,9 +374,9 @@ function mxw_chat_html() {
 body.mxw-lock{overflow:hidden}
 </style>
 <div class="mxw-b" id="__ID__">
-<button type="button" class="mxw-start"><span>💬</span><div>Chat mit dem __NAME__<small>Frag uns zu Blog, Videos und Büchern</small></div></button>
-<p class="mxw-h">KI-Assistent. Antwortet nur aus den Inhalten von Nicki und Jonathan und nennt die Quellen. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p>
-<div class="mxw-ov"><div class="mxw-w"><div class="mxw-top"><b>__NAME__<small>KI der Matrixxer Academy</small></b><button type="button" class="mxw-x" aria-label="Schließen">×</button></div>
+<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button>
+<p class="mxw-h">KI-Assistent der Matrixxer Academy: antwortet in unserem Sinn aus unseren Inhalten und nennt die Quellen. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p>
+<div class="mxw-ov"><div class="mxw-w"><div class="mxw-top"><b>__NAME__<small>Nicki &amp; Jonathan · Matrixxer Academy</small></b><button type="button" class="mxw-x" aria-label="Schließen">×</button></div>
 <div class="mxw-log"></div>
 <div class="mxw-f"><textarea placeholder="Schreib uns deine Frage …" rows="1"></textarea><button type="button" class="mxw-go" aria-label="Senden">➤</button></div></div></div>
 </div>
@@ -388,7 +388,7 @@ function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/
 function add(c,h){var d=document.createElement("div");d.className="mxw-m "+c;d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function grow(){ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,140)+"px"}
 function open(){document.body.appendChild(ov);ov.classList.add("on");document.body.classList.add("mxw-lock");
-if(!init){init=true;add("mxw-a","Hallo, hier ist die KI der Matrixxer Academy. Ich antworte aus den Inhalten von Nicki und Jonathan: Blog, Videos und Büchern. Was möchtest du wissen?");
+if(!init){init=true;add("mxw-a","Hallo, schön, dass du da bist! Was beschäftigt dich gerade? Frag uns einfach, wir schauen, was wir dir aus unseren Videos, Büchern und Artikeln mitgeben können.");
 var s=document.createElement("div");s.className="mxw-s";["Wie lerne ich Klarträumen?","Was hilft beim Einschlafen?","Welche Artikel lohnen sich zum Einstieg?"].forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){s.remove();ta.value=t;send()};s.appendChild(b)});log.appendChild(s)}
 if(!touch){setTimeout(function(){ta.focus()},100)}}
 function close(){ov.classList.remove("on");document.body.classList.remove("mxw-lock");r.appendChild(ov)}
