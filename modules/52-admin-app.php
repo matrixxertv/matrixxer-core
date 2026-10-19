@@ -118,7 +118,7 @@ function mxap_html( $uid ) {
 	elseif ( 'woche' === $b ) { $h .= mxap_woche( $n ); }
 	elseif ( 'support' === $b ) { $h .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
 	elseif ( 'frei' === $b ) { $h .= mxap_frei( $n ); }
-	elseif ( 'wissen' === $b ) { $h .= '<div class="mxk-card"><h3>Wissens-Assistent</h3><p class="mxk-small" style="margin:0">Fragen an Blog, Videos und Bücher. Antwortet nur aus euren Inhalten.</p></div>' . mxw_chat_html(); }
+	elseif ( 'wissen' === $b ) { $h .= '<div class="mxk-card"><h3>Wissens-Assistent</h3><p class="mxk-small" style="margin:0">Fragen an Blog, Videos und Bücher. Antwortet nur aus euren Inhalten.</p><p class="mxk-small" style="margin:8px 0 0">Jonathans Blog: ' . ( function_exists( 'mxw_ext_status' ) ? mxw_ext_status() : '' ) . '</p></div>' . mxw_chat_html(); }
 	elseif ( 'stat' === $b ) { $h .= mxap_stat(); }
 	elseif ( 'buddy' === $b ) { $h .= mxap_buddy(); }
 	elseif ( 'zug' === $b ) { $h .= $id ? mxap_zug_detail( $id, $n ) : mxap_zug_suche( $n ); }

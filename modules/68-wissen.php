@@ -119,6 +119,106 @@ add_action( 'admin_post_mxw_index', function () {
 } );
 
 // ---------------------------------------------------------------------------
+// Fremder Blog (z. B. Jonathans Blog auf matrixblogger.de): Beitraege ueber die oeffentliche Schnittstelle
+// (wp-json) holen, sonst ueber die Sitemap. Laeuft in kleinen Paketen im Hintergrund.
+// ---------------------------------------------------------------------------
+function mxw_ext_get( $url ) {
+	$r = wp_remote_get( $url, array( 'timeout' => 25, 'redirection' => 5, 'user-agent' => 'Mozilla/5.0 (compatible; MatrixxerWissen/1.0)' ) );
+	if ( is_wp_error( $r ) ) { return array( 0, $r->get_error_message(), array() ); }
+	return array( (int) wp_remote_retrieve_response_code( $r ), (string) wp_remote_retrieve_body( $r ), $r );
+}
+function mxw_ext_seite_text( $html ) {
+	$t = '';
+	foreach ( array( '#<article\b[^>]*>(.*?)</article>#is', '#<div[^>]+class="[^"]*(?:entry-content|post-content)[^"]*"[^>]*>(.*)#is', '#<main\b[^>]*>(.*?)</main>#is' ) as $re ) {
+		if ( preg_match( $re, $html, $m ) ) { $t = $m[1]; break; }
+	}
+	if ( '' === $t ) { $t = $html; }
+	$t = preg_replace( '#<(script|style|nav|header|footer|aside|form)\b.*?</\1>#is', '', $t );
+	return mxw_klartext( $t );
+}
+function mxw_ext_sitemap_urls( $base ) {
+	$urls = array(); $todo = array( $base . '/sitemap_index.xml', $base . '/wp-sitemap.xml', $base . '/sitemap.xml' ); $seen = array();
+	while ( $todo && count( $seen ) < 60 ) {
+		$u = array_shift( $todo ); if ( isset( $seen[ $u ] ) ) { continue; } $seen[ $u ] = 1;
+		list( $code, $body ) = mxw_ext_get( $u ); if ( 200 !== $code || false === strpos( $body, '<loc>' ) ) { continue; }
+		preg_match_all( '#<loc>\s*([^<\s]+)\s*</loc>#', $body, $m );
+		foreach ( $m[1] as $loc ) {
+			$loc = html_entity_decode( $loc );
+			if ( preg_match( '#\.xml(\?.*)?$#i', $loc ) ) { if ( ! preg_match( '#(page|category|tag|author|product|attachment|taxonom|user)[-_]?(sitemap)?#i', basename( $loc ) ) || preg_match( '#post#i', basename( $loc ) ) ) { $todo[] = $loc; } }
+			else { $urls[ $loc ] = true; }
+		}
+		if ( $urls && count( $seen ) > 3 && ! $todo ) { break; }
+	}
+	return array_keys( $urls );
+}
+function mxw_ext_start( $base = '' ) {
+	$base = untrailingslashit( esc_url_raw( $base ? $base : 'https://matrixblogger.de' ) );
+	update_option( 'mxw_ext', array( 'base' => $base, 'state' => 'läuft', 'modus' => 'rest', 'seite' => 1, 'done' => 0, 'total' => 0, 'fehler' => '', 'zeit' => time() ), false );
+	wp_schedule_single_event( time() + 3, 'mxw_ext_batch' );
+}
+add_action( 'mxw_ext_batch', function () {
+	$st = get_option( 'mxw_ext', array() ); if ( ! is_array( $st ) || empty( $st['base'] ) || 'läuft' !== ( $st['state'] ?? '' ) ) { return; }
+	$weiter = true; $base = $st['base'];
+	if ( 'rest' === $st['modus'] ) {
+		$pg = max( 1, (int) $st['seite'] );
+		list( $code, $body, $r ) = mxw_ext_get( $base . '/wp-json/wp/v2/posts?per_page=25&page=' . $pg . '&_fields=id,link,title,content' );
+		$arr = json_decode( $body, true );
+		if ( 200 === $code && is_array( $arr ) ) {
+			if ( $r && ! is_wp_error( $r ) && wp_remote_retrieve_header( $r, 'x-wp-total' ) ) { $st['total'] = (int) wp_remote_retrieve_header( $r, 'x-wp-total' ); }
+			foreach ( $arr as $p ) {
+				$titel = html_entity_decode( wp_strip_all_tags( (string) ( $p['title']['rendered'] ?? '' ) ), ENT_QUOTES, 'UTF-8' );
+				mxw_speichern( 'ext', (int) ( $p['id'] ?? 0 ), $titel, (string) ( $p['link'] ?? '' ), 'de', $titel . "\n\n" . mxw_klartext( (string) ( $p['content']['rendered'] ?? '' ) ) );
+				$st['done']++;
+			}
+			$st['seite'] = $pg + 1;
+			if ( count( $arr ) < 25 ) { $weiter = false; }
+		} elseif ( 400 === $code && $pg > 1 ) { $weiter = false; } // hinter der letzten Seite
+		elseif ( $pg > 1 ) { $st['fehler'] = 'Seite ' . $pg . ' nicht lesbar (HTTP ' . $code . '), neuer Versuch.'; $st['retry'] = (int) ( $st['retry'] ?? 0 ) + 1; if ( $st['retry'] > 5 ) { $weiter = false; } }
+		else { // Schnittstelle gesperrt: Sitemap-Weg
+			$urls = mxw_ext_sitemap_urls( $base );
+			if ( ! $urls ) { $st['state'] = 'Fehler'; $st['fehler'] = 'Weder die Schnittstelle (HTTP ' . $code . ') noch eine Sitemap war erreichbar.'; update_option( 'mxw_ext', $st, false ); return; }
+			update_option( 'mxw_ext_urls', $urls, false ); $st['modus'] = 'sitemap'; $st['seite'] = 0; $st['total'] = count( $urls ); $st['fehler'] = '';
+		}
+	} else {
+		$urls = (array) get_option( 'mxw_ext_urls', array() ); $i = (int) $st['seite']; $t0 = time();
+		while ( $i < count( $urls ) && time() - $t0 < 40 ) {
+			$u = $urls[ $i ]; $i++;
+			list( $code, $html ) = mxw_ext_get( $u ); if ( 200 !== $code ) { continue; }
+			$titel = preg_match( '#<h1[^>]*>(.*?)</h1>#is', $html, $m ) ? trim( html_entity_decode( wp_strip_all_tags( $m[1] ), ENT_QUOTES, 'UTF-8' ) ) : ( preg_match( '#<title>(.*?)</title>#is', $html, $m ) ? trim( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ) ) : $u );
+			$txt = mxw_ext_seite_text( $html ); if ( mb_strlen( $txt ) < 300 ) { continue; }
+			mxw_speichern( 'ext', abs( crc32( $u ) ), $titel, $u, 'de', $titel . "\n\n" . $txt ); $st['done']++;
+		}
+		$st['seite'] = $i; if ( $i >= count( $urls ) ) { $weiter = false; }
+	}
+	$st['zeit'] = time();
+	if ( $weiter ) { update_option( 'mxw_ext', $st, false ); wp_schedule_single_event( time() + 3, 'mxw_ext_batch' ); }
+	else { $st['state'] = 'fertig'; update_option( 'mxw_ext', $st, false ); }
+} );
+// Beim ersten Admin-Besuch einmal automatisch starten
+add_action( 'admin_init', function () {
+	if ( false !== get_option( 'mxw_ext' ) || ! current_user_can( 'manage_options' ) || wp_doing_ajax() ) { return; }
+	mxw_ext_start( 'https://matrixblogger.de' );
+} );
+// Haengt ein Lauf (z. B. weil Cron nicht ausgeloest wurde), beim Admin-Besuch anstossen
+add_action( 'admin_init', function () {
+	$st = get_option( 'mxw_ext' ); if ( ! is_array( $st ) || 'läuft' !== ( $st['state'] ?? '' ) || time() - (int) ( $st['zeit'] ?? 0 ) < 180 || wp_doing_ajax() ) { return; }
+	if ( ! wp_next_scheduled( 'mxw_ext_batch' ) ) { wp_schedule_single_event( time() + 1, 'mxw_ext_batch' ); }
+} );
+add_action( 'admin_post_mxw_ext', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_ext' );
+	global $wpdb; $wpdb->delete( mxw_t(), array( 'typ' => 'ext' ) );
+	mxw_ext_start( sanitize_text_field( wp_unslash( $_POST['base'] ?? '' ) ) );
+	if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
+	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=ext' ) ); exit;
+} );
+function mxw_ext_status() {
+	global $wpdb; $st = get_option( 'mxw_ext', array() ); $st = is_array( $st ) ? $st : array();
+	$n = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='ext'" );
+	if ( empty( $st['base'] ) ) { return 'Noch nicht gestartet.'; }
+	return esc_html( $st['base'] ) . ': ' . $n . ' Beiträge eingelesen' . ( ! empty( $st['total'] ) ? ' von ca. ' . (int) $st['total'] : '' ) . '. Stand: ' . esc_html( $st['state'] ?? '' ) . ( ! empty( $st['fehler'] ) ? ' (' . esc_html( $st['fehler'] ) . ')' : '' ) . '.';
+}
+
+// ---------------------------------------------------------------------------
 // Suche
 // ---------------------------------------------------------------------------
 function mxw_stamm( $w ) {
@@ -344,7 +444,7 @@ function mxw_admin_page() {
 	global $wpdb;
 	$m = isset( $_GET['mxw'] ) ? sanitize_key( $_GET['mxw'] ) : '';
 	echo '<div class="wrap"><h1>Wissens-Assistent</h1>';
-	$ms = array( 'ok' => 'Gespeichert.', 'idx' => 'Das Einlesen der Beiträge läuft im Hintergrund. Diese Seite in ein bis zwei Minuten neu laden.', 'text' => 'Text gespeichert (' . ( isset( $_GET['n'] ) ? (int) $_GET['n'] : 0 ) . ' Abschnitte).', 'leer' => 'Bitte Titel und Text oder Datei angeben.', 'del' => 'Gelöscht.' );
+	$ms = array( 'ok' => 'Gespeichert.', 'idx' => 'Das Einlesen der Beiträge läuft im Hintergrund. Diese Seite in ein bis zwei Minuten neu laden.', 'text' => 'Text gespeichert (' . ( isset( $_GET['n'] ) ? (int) $_GET['n'] : 0 ) . ' Abschnitte).', 'leer' => 'Bitte Titel und Text oder Datei angeben.', 'del' => 'Gelöscht.', 'ext' => 'Das Einlesen läuft im Hintergrund. Diese Seite in ein paar Minuten neu laden.' );
 	if ( isset( $ms[ $m ] ) ) { echo '<div class="notice notice-success"><p>' . esc_html( $ms[ $m ] ) . '</p></div>'; }
 	echo '<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:16px 22px;margin:16px 0;max-width:900px"><h2 style="margin-top:0">Fragen ausprobieren</h2>' . mxw_chat_html() . '</div>';
 	// Quellen
@@ -354,6 +454,8 @@ function mxw_admin_page() {
 	echo '<p><strong>Blog-Beiträge:</strong> ' . $posts . ' Beiträge eingelesen (' . $pch . ' Abschnitte).' . ( ! empty( $st['state'] ) ? ' Stand: ' . esc_html( $st['state'] ) . ( 'läuft' === $st['state'] ? ' (' . (int) ( $st['done'] ?? 0 ) . ' von ca. ' . (int) ( $st['total'] ?? 0 ) . ')' : '' ) . '.' : '' ) . ' Neue und geänderte Beiträge werden automatisch aufgenommen.</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'; wp_nonce_field( 'mxw_index' );
 	echo '<input type="hidden" name="action" value="mxw_index"><button class="button">' . ( $posts ? 'Alle Beiträge neu einlesen' : 'Alle Beiträge jetzt einlesen' ) . '</button></form>';
+	echo '<h3 style="margin-top:22px">Jonathans Blog (fremde Adresse)</h3><p>' . mxw_ext_status() . '</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'; wp_nonce_field( 'mxw_ext' );
+	echo '<input type="hidden" name="action" value="mxw_ext"><input type="url" name="base" class="regular-text" value="' . esc_attr( ( get_option( 'mxw_ext' )['base'] ?? 'https://matrixblogger.de' ) ) . '"> <button class="button">Neu einlesen</button></form>';
 	$rows = (array) $wpdb->get_results( 'SELECT qid, titel, COUNT(*) n FROM ' . mxw_t() . " WHERE typ='text' GROUP BY qid, titel ORDER BY titel" );
 	echo '<h3 style="margin-top:22px">Eigene Texte (Bücher, Skripte)</h3>';
 	if ( $rows ) {
