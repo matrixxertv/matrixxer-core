@@ -664,24 +664,6 @@ function mxk_account_courses_html( $with_progress = true, $typ = '' ) {
 	return $h . '</div>';
 }
 
-// "Meine Kurse" als schmale Leiste ganz oben auf der Community-Startseite (vor Tagesziel und Spielelementen)
-add_filter( 'mxco_oben', function ( $h, $uid ) {
-	if ( ! $uid || ! empty( $_GET['ansicht'] ) || ! function_exists( 'mxk_my_courses' ) ) { return $h; }
-	$ids = mxk_my_courses( $uid );
-	if ( ! $ids ) { return $h; }
-	$o = '<style>.mxk-lt{margin:0 0 20px}.mxk-lt h3{margin:0 0 10px;color:#14112b;font-size:1.05rem}.mxk-lt-r{display:flex;flex-wrap:wrap;gap:12px}.mxk-lt-k{flex:1 1 230px;max-width:340px;background:#f5f3fb;border:1px solid #e4e0f2;border-radius:16px;padding:14px 16px}.mxk-lt-k strong{display:block;margin:0 0 6px;color:#14112b}.mxk-lt-k .mxk-btn{padding:8px 18px;font-size:14px;margin-top:8px;display:inline-block}.mxk-lt-m{font-size:.9rem;margin:6px 0 0}.mxk-lt-m a{color:#5b34d1;font-weight:600}</style>';
-	$o .= '<div class="mxk mxk-lt"><h3>Meine Kurse</h3><div class="mxk-lt-r">';
-	foreach ( array_slice( $ids, 0, 6 ) as $k ) {
-		$pr = function_exists( 'mxk_progress' ) ? mxk_progress( $uid, $k ) : array( 'total' => 0, 'done' => 0, 'pct' => 0 );
-		$o .= '<div class="mxk-lt-k"><strong>' . esc_html( get_the_title( $k ) ) . '</strong>';
-		if ( ! empty( $pr['total'] ) ) { $o .= mxk_bar( $pr['pct'] ) . '<span class="mxk-small">' . (int) $pr['done'] . ' von ' . (int) $pr['total'] . ' Lektionen</span><br>'; }
-		$o .= '<a class="mxk-btn" href="' . esc_url( mxk_ziel_url( $k, $uid ) ) . '">' . esc_html( ! empty( $pr['done'] ) ? 'Weiter lernen' : 'Öffnen' ) . '</a></div>';
-	}
-	$o .= '</div>';
-	if ( count( $ids ) > 6 && function_exists( 'wc_get_page_permalink' ) ) { $o .= '<p class="mxk-lt-m"><a href="' . esc_url( wc_get_page_permalink( 'myaccount' ) ) . '">Alle meine Kurse (' . count( $ids ) . ')</a></p>'; }
-	return $h . $o . '</div>';
-}, 5, 2 );
-
 // ===========================================================================
 // 9) Verwaltung: Zugaenge, Produkt-Zuordnung, Import, Adressen
 // ===========================================================================
