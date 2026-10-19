@@ -247,28 +247,64 @@ add_action( 'wp_ajax_mxw_frage', function () {
 // ---------------------------------------------------------------------------
 function mxw_chat_html() {
 	if ( ! mxw_darf() ) { return '<p>Dieser Bereich ist noch nicht freigeschaltet.</p>'; }
-	static $n = 0; $n++; $id = 'mxw' . $n; $non = wp_create_nonce( 'mxw' ); $aj = admin_url( 'admin-ajax.php' );
+	static $n = 0; $n++; $id = 'mxw' . $n;
 	$name = esc_html( mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) );
-	$h = '<style>.mxw-b{max-width:760px;margin:0 0 20px;font-family:inherit}.mxw-log{display:flex;flex-direction:column;gap:10px;margin:0 0 12px;max-height:60vh;overflow:auto;padding:4px}'
-		. '.mxw-m{padding:12px 16px;border-radius:16px;line-height:1.5;max-width:92%;word-wrap:break-word;color:#14112b}.mxw-u{align-self:flex-end;background:#ece6ff}.mxw-a{align-self:flex-start;background:#f5f3fb;border:1px solid #e4e0f2}'
-		. '.mxw-q{margin:8px 0 0;font-size:.85rem}.mxw-q a{color:#5b34d1;text-decoration:underline;display:block;margin:2px 0}'
-		. '.mxw-f{display:flex;gap:8px}.mxw-f textarea{flex:1;min-height:48px;padding:10px;border-radius:12px;border:1px solid #c9c2e6;font-size:16px;font-family:inherit;color:#14112b;background:#fff}'
-		. '.mxw-f button{padding:0 20px;border:0;border-radius:12px;background:#5b34d1;color:#fff;font-weight:700;cursor:pointer;font-size:15px}.mxw-f button[disabled]{opacity:.5}'
-		. '.mxw-h{font-size:.85rem;color:#5c5775;margin:0 0 10px}</style>';
-	$h .= '<div class="mxw-b" id="' . $id . '"><p class="mxw-h"><b>' . $name . '</b> (KI). Antwortet aus den Inhalten von Nicki und Jonathan und nennt die Quellen. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p>'
-		. '<div class="mxw-log"></div><div class="mxw-f"><textarea placeholder="Deine Frage …" rows="2"></textarea><button type="button">Fragen</button></div></div>';
-	$h .= '<script>(function(){var r=document.getElementById("' . $id . '");if(!r)return;var log=r.querySelector(".mxw-log"),ta=r.querySelector("textarea"),bt=r.querySelector("button"),v=[];'
-		. 'function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}'
-		. 'function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}'
-		. 'function add(c,html){var d=document.createElement("div");d.className="mxw-m "+c;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}'
-		. 'function send(){var q=ta.value.trim();if(!q||bt.disabled)return;ta.value="";add("mxw-u",esc(q));var w=add("mxw-a","Einen Moment, ich suche in den Inhalten …");bt.disabled=true;'
-		. 'var fd=new FormData();fd.append("action","mxw_frage");fd.append("_ajax_nonce","' . $non . '");fd.append("frage",q);fd.append("verlauf",JSON.stringify(v.slice(-6)));'
-		. 'fetch("' . esc_js( $aj ) . '",{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){bt.disabled=false;'
-		. 'if(!j.success){w.innerHTML=esc(j.data||"Das hat leider nicht geklappt.");return}var a=j.data.antwort,h=fmt(a);'
-		. 'if(j.data.quellen&&j.data.quellen.length){h+="<div class=mxw-q><b>Quellen</b>";j.data.quellen.forEach(function(s,i){h+=s.url?"<a href=\""+esc(s.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(s.titel)+"</a>":"<span style=\"display:block\">"+esc(s.titel)+"</span>"});h+="</div>"}'
-		. 'w.innerHTML=h;v.push({r:"u",t:q});v.push({r:"a",t:a});log.scrollTop=log.scrollHeight}).catch(function(){bt.disabled=false;w.innerHTML="Keine Verbindung. Bitte noch einmal versuchen."})}'
-		. 'bt.addEventListener("click",send);ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});})();</script>';
-	return $h;
+	$tpl = <<<'HTML'
+<style>
+.mxw-b{max-width:760px;margin:0 0 20px;font-family:inherit}
+.mxw-start{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border:0;border-radius:16px;background:#5b34d1;color:#fff;font-size:17px;font-weight:700;cursor:pointer;text-align:left}
+.mxw-start span{font-size:26px}.mxw-start small{display:block;font-weight:400;font-size:13px;opacity:.9}
+.mxw-h{font-size:.85rem;color:#5c5775;margin:10px 0 0}
+.mxw-ov{display:none;position:fixed;inset:0;z-index:999999;background:rgba(20,17,43,.55);align-items:center;justify-content:center}
+.mxw-ov.on{display:flex}
+.mxw-w{display:flex;flex-direction:column;background:#fff;width:100%;height:100%;height:100dvh;max-width:100%;overflow:hidden}
+@media(min-width:760px){.mxw-w{width:720px;height:86vh;max-height:860px;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}}
+.mxw-top{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#5b34d1;color:#fff;padding-top:max(14px,env(safe-area-inset-top))}
+.mxw-top b{flex:1;font-size:16px}.mxw-top small{display:block;font-weight:400;opacity:.85;font-size:12px}
+.mxw-x{border:0;background:rgba(255,255,255,.2);color:#fff;width:38px;height:38px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+.mxw-log{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;padding:16px;background:#faf9fe}
+.mxw-m{padding:12px 16px;border-radius:18px;line-height:1.5;max-width:88%;word-wrap:break-word;color:#14112b;font-size:16px}
+.mxw-u{align-self:flex-end;background:#5b34d1;color:#fff;border-bottom-right-radius:4px}
+.mxw-a{align-self:flex-start;background:#fff;border:1px solid #e4e0f2;border-bottom-left-radius:4px}
+.mxw-q{margin:10px 0 0;font-size:.85rem;border-top:1px solid #eee;padding-top:8px}.mxw-q a{color:#5b34d1;text-decoration:underline;display:block;margin:3px 0}
+.mxw-s{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.mxw-s button{border:1px solid #c9c2e6;background:#fff;color:#5b34d1;border-radius:20px;padding:8px 14px;font-size:14px;cursor:pointer}
+.mxw-f{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid #e4e0f2;background:#fff}
+.mxw-f textarea{flex:1;min-height:46px;max-height:140px;padding:12px 14px;border-radius:23px;border:1px solid #c9c2e6;font-size:16px;line-height:1.3;font-family:inherit;color:#14112b;background:#fff;resize:none;box-sizing:border-box;margin:0}
+.mxw-f button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#5b34d1;color:#fff;font-size:20px;cursor:pointer;padding:0}.mxw-f button[disabled]{opacity:.5}
+body.mxw-lock{overflow:hidden}
+</style>
+<div class="mxw-b" id="__ID__">
+<button type="button" class="mxw-start"><span>💬</span><div>Chat mit dem __NAME__<small>Frag uns zu Blog, Videos und Büchern</small></div></button>
+<p class="mxw-h">KI-Assistent. Antwortet nur aus den Inhalten von Nicki und Jonathan und nennt die Quellen. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p>
+<div class="mxw-ov"><div class="mxw-w"><div class="mxw-top"><b>__NAME__<small>KI der Matrixxer Academy</small></b><button type="button" class="mxw-x" aria-label="Schließen">×</button></div>
+<div class="mxw-log"></div>
+<div class="mxw-f"><textarea placeholder="Schreib uns deine Frage …" rows="1"></textarea><button type="button" class="mxw-go" aria-label="Senden">➤</button></div></div></div>
+</div>
+<script>(function(){
+var r=document.getElementById("__ID__");if(!r)return;
+var ov=r.querySelector(".mxw-ov"),log=r.querySelector(".mxw-log"),ta=r.querySelector("textarea"),bt=r.querySelector(".mxw-go"),v=[],init=false,touch=window.matchMedia&&matchMedia("(pointer:coarse)").matches;
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+function add(c,h){var d=document.createElement("div");d.className="mxw-m "+c;d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function grow(){ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,140)+"px"}
+function open(){document.body.appendChild(ov);ov.classList.add("on");document.body.classList.add("mxw-lock");
+if(!init){init=true;add("mxw-a","Hallo, hier ist die KI der Matrixxer Academy. Ich antworte aus den Inhalten von Nicki und Jonathan: Blog, Videos und Büchern. Was möchtest du wissen?");
+var s=document.createElement("div");s.className="mxw-s";["Wie lerne ich Klarträumen?","Was hilft beim Einschlafen?","Welche Artikel lohnen sich zum Einstieg?"].forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){s.remove();ta.value=t;send()};s.appendChild(b)});log.appendChild(s)}
+if(!touch){setTimeout(function(){ta.focus()},100)}}
+function close(){ov.classList.remove("on");document.body.classList.remove("mxw-lock");r.appendChild(ov)}
+function send(){var q=ta.value.trim();if(!q||bt.disabled)return;ta.value="";grow();var sg=log.querySelector(".mxw-s");if(sg)sg.remove();add("mxw-u",esc(q));var w=add("mxw-a","Einen Moment, ich suche in den Inhalten …");bt.disabled=true;
+var fd=new FormData();fd.append("action","mxw_frage");fd.append("_ajax_nonce","__NONCE__");fd.append("frage",q);fd.append("verlauf",JSON.stringify(v.slice(-6)));
+fetch("__AJ__",{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){bt.disabled=false;
+if(!j.success){w.innerHTML=esc(j.data||"Das hat leider nicht geklappt.");return}var a=j.data.antwort,h=fmt(a);
+if(j.data.quellen&&j.data.quellen.length){h+="<div class=mxw-q><b>Quellen</b>";j.data.quellen.forEach(function(s){h+=s.url?"<a href=\""+esc(s.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(s.titel)+"</a>":"<span style=\"display:block\">"+esc(s.titel)+"</span>"});h+="</div>"}
+w.innerHTML=h;v.push({r:"u",t:q});v.push({r:"a",t:a});log.scrollTop=log.scrollHeight}).catch(function(){bt.disabled=false;w.innerHTML="Keine Verbindung. Bitte noch einmal versuchen."})}
+r.querySelector(".mxw-start").addEventListener("click",open);r.querySelector(".mxw-x").addEventListener("click",close);
+ov.addEventListener("click",function(e){if(e.target===ov)close()});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov.classList.contains("on"))close()});
+bt.addEventListener("click",send);ta.addEventListener("input",grow);
+ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!touch){e.preventDefault();send()}});
+})();</script>
+HTML;
+	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ) ), $tpl );
 }
 add_shortcode( 'mx_wissen', 'mxw_chat_html' );
 
