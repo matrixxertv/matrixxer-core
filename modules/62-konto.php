@@ -64,7 +64,7 @@ function mxkonto_nav() {
 function mxkonto_dashboard() {
 	$uid = get_current_user_id();
 	$vor = mxkonto_vorname( $uid );
-	$h = '<div class="mxk mxkonto-dash"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><p class="mxkonto-sub">Schön, dass du da bist. Hier findest du alles auf einen Blick.</p><div class="mxkonto-cards">';
+	$h = '<div class="mxk mxkonto-dash"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><p class="mxkonto-sub">Schön, dass du da bist. Hier findest du alles auf einen Blick.</p>' . mxkonto_zugaenge( $uid, function_exists( 'mxk_my_courses' ) ? mxk_my_courses( $uid ) : array() ) . '<div class="mxkonto-cards">';
 
 	// 1) Weiter lernen
 	$k = 0; $meine = function_exists( 'mxk_my_courses' ) ? mxk_my_courses( $uid ) : array();
@@ -109,7 +109,7 @@ function mxkonto_dashboard() {
 			$h .= '<div class="mxk-card mxkonto-card"><span class="mxkonto-tag">Letzte Bestellung</span><h3>Nr. ' . esc_html( $o->get_order_number() ) . '</h3><p class="mxk-small">' . esc_html( wc_format_datetime( $o->get_date_created() ) ) . ' · ' . esc_html( wc_get_order_status_name( $o->get_status() ) ) . '</p><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxkonto_endpoint_url( 'orders' ) ) . '">Alle Bestellungen</a></p></div>';
 		}
 	}
-	$h .= '</div>' . apply_filters( 'mxkonto_dashboard_extra', '', $uid ) . mxkonto_zugaenge( $uid, $meine ) . '<p class="mxkonto-quick"><a href="' . esc_url( mxkonto_endpoint_url( 'edit-account' ) ) . '">Kontodetails und Passwort</a> · <a href="' . esc_url( mxkonto_endpoint_url( 'edit-address' ) ) . '">Adressen</a></p></div>';
+	$h .= '</div>' . apply_filters( 'mxkonto_dashboard_extra', '', $uid ) . '<p class="mxkonto-quick"><a href="' . esc_url( mxkonto_endpoint_url( 'edit-account' ) ) . '">Kontodetails und Passwort</a> · <a href="' . esc_url( mxkonto_endpoint_url( 'edit-address' ) ) . '">Adressen</a></p></div>';
 	return $h;
 }
 
@@ -118,10 +118,10 @@ function mxkonto_zugaenge( $uid, $meine ) {
 	$kurse = function_exists( 'mxk_account_courses_html' ) ? mxk_account_courses_html( true, 'mx_kurs' ) : '';
 	$bere  = function_exists( 'mxk_account_courses_html' ) ? mxk_account_courses_html( false, 'mx_bereich' ) : '';
 	$flux  = function_exists( 'mxff_account_html' ) ? mxff_account_html() : '';
-	$h = '<div class="mxkonto-zg"><h3 class="mxkonto-zt">Alle deine Zugänge</h3>';
+	$h = '<div class="mxkonto-zg"><h3 class="mxkonto-zt">Meine Zugänge</h3>';
 	$any = false;
 	if ( '' !== trim( (string) $kurse ) ) { $any = true; $h .= '<div class="mxkonto-zb" id="mx-kurse"><span class="mxkonto-tag">Meine Kurse</span>' . $kurse . '</div>'; }
-	if ( '' !== trim( (string) $bere ) ) { $any = true; $h .= '<div class="mxkonto-zb" id="mx-zugaenge"><span class="mxkonto-tag">Meine Zugänge</span>' . $bere . '</div>'; }
+	if ( '' !== trim( (string) $bere ) ) { $any = true; $h .= '<div class="mxkonto-zb" id="mx-zugaenge"><span class="mxkonto-tag">Meine Mitgliederbereiche</span>' . $bere . '</div>'; }
 	if ( function_exists( 'mxco_page_id' ) && mxco_page_id() ) {
 		$any = true;
 		$s = function_exists( 'mxco_stand' ) ? mxco_stand( $uid ) : array();
