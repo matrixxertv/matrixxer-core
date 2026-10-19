@@ -64,6 +64,25 @@ add_action( 'init', function () {
 		delete_post_meta( $id, 'mxyb_neu' ); mxap_melde( $uid, 'Als erledigt markiert.' );
 		wp_safe_redirect( mxap_url( array( 'bereich' => 'yt' ) ) ); exit;
 	}
+	if ( 'zug' === $akt && $id && function_exists( 'mxk_grant' ) && get_userdata( $id ) ) {
+		$ziel = mxap_url( array( 'bereich' => 'zug', 'id' => $id ) );
+		if ( 'bestellungen' === ( $P['modus'] ?? '' ) ) {
+			$n = 0; $u = get_userdata( $id );
+			if ( function_exists( 'wc_get_orders' ) ) { foreach ( wc_get_orders( array( 'billing_email' => $u->user_email, 'status' => array( 'completed', 'processing' ), 'limit' => 20 ) ) as $o ) { if ( $o instanceof WC_Order ) { mxk_order_paid( $o ); $n++; } } }
+			mxap_melde( $uid, $n ? 'Bezahlte Bestellungen (' . $n . ') neu geprüft. Zugänge sind jetzt freigeschaltet, soweit das Produkt einem Kurs zugeordnet ist.' : 'Keine bezahlten Bestellungen mit dieser E-Mail gefunden.' );
+		} else {
+			global $wpdb;
+			$want = isset( $P['kurs'] ) && is_array( $P['kurs'] ) ? array_map( 'intval', array_keys( $P['kurs'] ) ) : array();
+			$all = get_posts( array( 'post_type' => array( 'mx_kurs', 'mx_bereich' ), 'numberposts' => -1, 'post_status' => 'any', 'fields' => 'ids' ) );
+			$cur = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT kurs_id FROM ' . mxk_t( 'zugang' ) . ' WHERE user_id=%d', $id ) ) );
+			foreach ( $all as $k ) {
+				if ( in_array( $k, $want, true ) && ! in_array( $k, $cur, true ) ) { mxk_grant( $id, $k, 'manuell' ); }
+				if ( ! in_array( $k, $want, true ) && in_array( $k, $cur, true ) ) { mxk_revoke( $id, $k ); }
+			}
+			mxap_melde( $uid, 'Gespeichert.' );
+		}
+		wp_safe_redirect( $ziel ); exit;
+	}
 	if ( 'upd' === $akt && function_exists( 'mxc_upd_install' ) ) {
 		list( $ok, $txt ) = mxc_upd_install(); mxap_melde( $uid, ( $ok ? '' : 'Achtung: ' ) . $txt );
 		wp_safe_redirect( mxap_url() ); exit;
@@ -99,6 +118,7 @@ function mxap_html( $uid ) {
 	elseif ( 'woche' === $b ) { $h .= mxap_woche( $n ); }
 	elseif ( 'support' === $b ) { $h .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
 	elseif ( 'frei' === $b ) { $h .= mxap_frei( $n ); }
+	elseif ( 'zug' === $b ) { $h .= $id ? mxap_zug_detail( $id, $n ) : mxap_zug_suche( $n ); }
 	elseif ( 'yt' === $b ) { $h .= $id ? mxap_yt_detail( $id, $n ) : mxap_yt( $n ); }
 	else {
 		$upd = '';
@@ -112,6 +132,7 @@ function mxap_html( $uid ) {
 			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'woche' ) ) ) . '"><b>Wochenfragen' . mxap_badge( mxap_zaehl( 'woche' ) ) . '</b><small>Kostenlose Frage der Woche</small></a>'
 			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Nachrichten lesen und antworten</small></a>'
 			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'frei' ) ) ) . '"><b>Freigaben' . mxap_badge( mxap_zaehl( 'freq' ) ) . '</b><small>Eingesendete Frequenzen</small></a>'
+			. ( function_exists( 'mxk_grant' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'zug' ) ) ) . '"><b>Kurszugänge</b><small>Wer hat welche Kurse, Zugang geben oder nehmen</small></a>' : '' )
 			. ( function_exists( 'mxyb_open_count' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'yt' ) ) ) . '"><b>YouTube-Beiträge' . mxap_badge( mxap_zaehl( 'ytblog' ) ) . '</b><small>Neue Beiträge aus Videos prüfen</small></a>' : '' )
 			. '</div>';
 	}
@@ -140,6 +161,51 @@ function mxap_yt_detail( $id, $n ) {
 	$h .= mxap_form_kopf( 'ytpub', $id, $n ) . '<button type="submit" class="mxap-btn" onclick="return confirm(\'Diesen Beitrag jetzt veröffentlichen?\');">Veröffentlichen</button></form> '
 		. mxap_form_kopf( 'yt', $id, $n ) . '<button type="submit" class="mxap-btn">Nur als erledigt markieren</button></form>';
 	return $h;
+}
+function mxap_zug_suche( $n ) {
+	$q = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
+	$h = '<div class="mxk-card"><h3>Kurszugänge</h3><p class="mxk-small" style="margin:0 0 8px">E-Mail-Adresse, Name oder Benutzername eingeben.</p>'
+		. '<form method="get" action="' . esc_url( mxap_url() ) . '">';
+	foreach ( $_GET as $k => $v ) { if ( 'q' !== $k && is_scalar( $v ) ) { $h .= '<input type="hidden" name="' . esc_attr( sanitize_key( $k ) ) . '" value="' . esc_attr( (string) $v ) . '">'; } }
+	$h .= '<input type="text" name="q" value="' . esc_attr( $q ) . '" placeholder="E-Mail oder Name" autocomplete="off"> <button type="submit" class="mxap-btn">Suchen</button></form></div>';
+	if ( '' === $q ) { return $h; }
+	$users = get_users( array( 'search' => '*' . $q . '*', 'search_columns' => array( 'user_login', 'user_email', 'user_nicename', 'display_name' ), 'number' => 12, 'orderby' => 'registered', 'order' => 'DESC' ) );
+	if ( ! $users ) {
+		$h .= '<p><b>Kein Konto gefunden.</b></p>';
+		if ( is_email( $q ) && function_exists( 'wc_get_orders' ) ) {
+			$o = wc_get_orders( array( 'billing_email' => $q, 'limit' => 5 ) );
+			if ( $o ) { $h .= '<p>Es gibt aber ' . count( $o ) . ' Bestellung(en) mit dieser E-Mail, nur kein Konto dazu. Bitte unter Benutzer nach einer anderen E-Mail-Adresse der Person suchen.</p>'; }
+		}
+		return $h;
+	}
+	foreach ( $users as $u ) {
+		$h .= '<a class="mxap-k" style="margin:0 0 10px" href="' . esc_url( mxap_url( array( 'bereich' => 'zug', 'id' => $u->ID, 'q' => $q ) ) ) . '"><b>' . esc_html( $u->display_name ) . '</b><small>' . esc_html( $u->user_email ) . '</small></a>';
+	}
+	return $h;
+}
+function mxap_zug_detail( $uid, $n ) {
+	global $wpdb;
+	$u = get_userdata( $uid ); if ( ! $u ) { return '<p>Nicht gefunden.</p>'; }
+	$q = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
+	$has = array_flip( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT kurs_id FROM ' . mxk_t( 'zugang' ) . ' WHERE user_id=%d', $uid ) ) ) );
+	$h = '<div class="mxk-card"><h3>' . esc_html( $u->display_name ) . '</h3><p class="mxk-small" style="margin:0">' . esc_html( $u->user_email ) . ( user_can( $u, 'manage_options' ) ? '<br><b>Administrator: sieht automatisch alle Kurse.</b>' : '' ) . '</p></div>';
+	$h .= mxap_form_kopf( 'zug', $uid, $n ) . '<input type="hidden" name="modus" value="speichern">';
+	foreach ( get_posts( array( 'post_type' => array( 'mx_kurs', 'mx_bereich' ), 'numberposts' => -1, 'post_status' => 'any', 'orderby' => 'title', 'order' => 'ASC' ) ) as $k ) {
+		$h .= '<label class="mxap-f" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" name="kurs[' . (int) $k->ID . ']" value="1"' . checked( isset( $has[ $k->ID ] ), true, false ) . ' style="width:22px;height:22px;position:static;opacity:1"><span>' . esc_html( $k->post_title ) . ( 'mx_bereich' === $k->post_type ? ' <small>(Bereich)</small>' : '' ) . '</span></label>';
+	}
+	$h .= '<p><button type="submit" class="mxap-btn">Speichern</button></p></form>';
+	if ( function_exists( 'wc_get_orders' ) ) {
+		$orders = wc_get_orders( array( 'billing_email' => $u->user_email, 'limit' => 8, 'orderby' => 'date', 'order' => 'DESC' ) );
+		$h .= '<div class="mxk-card"><h3>Letzte Bestellungen</h3>';
+		if ( ! $orders ) { $h .= '<p class="mxk-small" style="margin:0">Keine Bestellung mit dieser E-Mail-Adresse. Falls die Person mit einer anderen Adresse gekauft hat, dort suchen.</p>'; }
+		foreach ( $orders as $o ) {
+			if ( ! $o instanceof WC_Order ) { continue; }
+			$names = array(); foreach ( $o->get_items() as $it ) { $names[] = $it->get_name(); }
+			$h .= '<p class="mxk-small" style="margin:0 0 8px"><b>#' . (int) $o->get_id() . '</b> · ' . esc_html( wc_get_order_status_name( $o->get_status() ) ) . ' · ' . esc_html( $o->get_date_created() ? $o->get_date_created()->date_i18n( 'd.m.Y' ) : '' ) . '<br>' . esc_html( implode( ', ', $names ) ) . '</p>';
+		}
+		$h .= '</div>' . mxap_form_kopf( 'zug', $uid, $n ) . '<input type="hidden" name="modus" value="bestellungen"><button type="submit" class="mxap-btn">Bezahlte Bestellungen neu prüfen und Zugang freischalten</button></form>';
+	}
+	return $h . '<p><a class="mxap-z" href="' . esc_url( mxap_url( array( 'bereich' => 'zug', 'q' => $q ) ) ) . '">&larr; Zurück zur Suche</a></p>';
 }
 function mxap_flux_liste() {
 	$q = get_posts( array( 'post_type' => 'mx_flux_frage', 'post_status' => 'any', 'numberposts' => 80, 'orderby' => 'date', 'order' => 'DESC' ) );
