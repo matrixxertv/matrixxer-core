@@ -242,7 +242,7 @@ function mxw_ext_status() {
 // ---------------------------------------------------------------------------
 function mxw_stamm( $w ) {
 	$l = mb_strlen( $w );
-	if ( $l <= 5 ) { return $w; }
+	if ( $l <= 5 ) { return ( $l >= 4 && 's' === mb_substr( $w, -1 ) ) ? mb_substr( $w, 0, $l - 1 ) : $w; } // NPCs findet auch NPC
 	return mb_substr( $w, 0, $l <= 7 ? $l - 2 : 6 ); // kurze Stamm-Anfaenge: finden Klartraum, Klartraeume und Klartraeumen gleichermassen
 }
 function mxw_woerter( $q ) {
@@ -272,7 +272,7 @@ function mxw_suche( $q, $max = 8 ) {
 		foreach ( $stamme as $s ) {
 			$c = max( substr_count( $low, $s ), substr_count( $lowf, $s ) );
 			if ( $c > 0 ) { $hit++; $score += 2 + min( $c, 4 ) * 0.5; }
-			if ( false !== strpos( $tl, $s ) || false !== strpos( $tlf, $s ) ) { $score += 3; }
+			if ( false !== strpos( $tl, $s ) || false !== strpos( $tlf, $s ) ) { $score += 3; if ( $c <= 0 ) { $hit++; } }
 		}
 		if ( ! $hit ) { continue; }
 		$score *= 1 + 0.15 * $hit;
@@ -325,6 +325,11 @@ function mxw_system() {
 		. "- Keine Heil- oder Wirkversprechen, keine Diagnosen, keine medizinischen oder psychotherapeutischen Ratschläge. Bei ernsten körperlichen oder seelischen Beschwerden oder einer Krise: einfühlsam auf ärztliche oder professionelle Hilfe hinweisen.\n"
 		. "- Spirituelle Erfahrungen und Sichtweisen gibst du als unsere Erfahrung und Sicht wieder („so haben wir es erlebt“, „das ist unsere Theorie“), nicht als bewiesene Tatsache.\n"
 		. "- Fragt jemand ernsthaft, ob er mit einer KI oder mit uns schreibt, antworte ehrlich, dass du der KI-Assistent der Matrixxer bist, der in unserem Sinn und mit unserem Wissen antwortet.\n\n"
+		. "Querdenken und konkrete Stellen:\n"
+		. "- Diese Begriffe meinen bei uns dasselbe, behandle sie als austauschbar (Statisten sind NPCs, Klartraum ist luzides Träumen usw.):\n" . mxw_glossar_text() . "\n"
+		. "- Sag nie, ein Wort käme in unseren Texten nicht vor. Du denkst wie wir und verbindest Begriffe, Artikel und Videos, die zum Thema passen, auch wenn die Frage ein anderes Wort nutzt.\n"
+		. "- Fragt jemand nach Artikeln, Stellen, Videos oder Empfehlungen, nenne konkret die 2 bis 4 passendsten mit ihrem Titel und gib die wichtigste Stelle daraus wieder: als kurzes wörtliches Zitat (ein bis drei Sätze) in Anführungszeichen, genau so wie im Auszug, dazu ein Satz, warum die Stelle wichtig ist. Zitiere nur, was wirklich in den Auszügen steht, und erfinde nichts. Stammt der Beitrag aus einem Video, sag das („das haben wir auch im Video dazu erklärt“).\n"
+		. "- Beziehe dich bei Rückfragen („such bitte konkrete Artikel raus“) auf das Thema der Frage davor.\n\n"
 		. mxw_haltung() . "\n"
 		. mxw_duo() . "\n"
 		. "Sprachstil (so klingen Nicki und Jonathan in ihren Videos):\n" . $stil . "\n\n"
@@ -424,6 +429,33 @@ function mxw_korrektur_html() {
 	}
 	return $h;
 }
+
+// Begriffe, die bei uns dasselbe meinen: der Bot soll querdenken (Statisten = NPCs usw.)
+function mxw_glossar_standard() {
+	return "npc = npcs = statisten = statist = komparsen = nebenfiguren = hintergrundfiguren = billig-npcs = kulissenmenschen\n"
+		. "klartraum = klarträume = klarträumen = luzides träumen = luzider traum = luzide träume = oneironaut\n"
+		. "astralreise = astralreisen = außerkörperliche erfahrung = obe = astralprojektion = astralkörper\n"
+		. "matrix = 3d matrix = simulation = alltagswelt = kulissen\n"
+		. "matrixschicht = matrixschichten = schichten = ebenen = zweite schicht = dritte schicht = freie matrix\n"
+		. "wahres selbst = höheres selbst = wahre selbst\n"
+		. "spirituelle dissoziation = dissoziation = hypnagoger zustand = hypnagoge = einschlafzustand\n"
+		. "ego = aspekte = rollen = persönlichkeitsaspekte = alltags-ich\n"
+		. "zirbeldrüse = drittes auge = pinealdrüse\n"
+		. "reality check = realitätscheck = realitätstest\n"
+		. "schlafparalyse = schlafstarre\n"
+		. "aufwachen = falsches aufwachen = erwachen = spirituelles erwachen\n"
+		. "hypnose = autosuggestion = selbsthypnose = glaubenssätze\n";
+}
+function mxw_glossar_text() { $g = trim( (string) mxw_set( 'glossar', '' ) ); return '' !== $g ? $g : trim( mxw_glossar_standard() ); }
+function mxw_glossar_erweitern( $q ) {
+	$low = mxw_falten( mb_strtolower( $q ) ); $extra = array();
+	foreach ( preg_split( '/\r\n|\r|\n/', mxw_glossar_text() ) as $z ) {
+		$t = array_values( array_filter( array_map( function ( $x ) { return trim( mb_strtolower( $x ) ); }, explode( '=', $z ) ) ) ); if ( count( $t ) < 2 ) { continue; }
+		$treffer = false; foreach ( $t as $x ) { if ( '' !== $x && false !== strpos( $low, mxw_falten( $x ) ) ) { $treffer = true; break; } }
+		if ( $treffer ) { foreach ( $t as $x ) { $extra[ $x ] = true; } }
+	}
+	return implode( ' ', array_keys( $extra ) );
+}
 function mxw_claude( $system, $messages, $max = 1400 ) {
 	$s = get_option( 'ytab_settings', array() ); $key = is_array( $s ) && ! empty( $s['claude_api_key'] ) ? $s['claude_api_key'] : '';
 	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Einstellungen > YouTube Auto Blogger).' ); }
@@ -440,7 +472,7 @@ function mxw_claude( $system, $messages, $max = 1400 ) {
 }
 
 function mxw_stichworte( $q ) {
-	list( $ok, $txt ) = mxw_claude( 'Du hilfst bei der Suche in einem deutschsprachigen Blog über Bewusstsein, Klarträume (luzides Träumen), Astralreisen, Matrix, Meditation, Zirbeldrüse, Träume, Spiritualität. Nenne zu der Frage 8 deutsche Suchbegriffe und Synonyme, die in passenden Artikeln stehen könnten (einzelne Wörter, auch Grundbegriffe und Anfänger-Themen). Antworte nur mit den Wörtern, durch Leerzeichen getrennt.', array( array( 'role' => 'user', 'content' => mb_substr( $q, 0, 600 ) ) ), 80 );
+	list( $ok, $txt ) = mxw_claude( 'Du hilfst bei der Suche in einem deutschsprachigen Blog über Bewusstsein, Klarträume (luzides Träumen), Astralreisen, Matrix, Meditation, Zirbeldrüse, Träume, Spiritualität. Nenne zu der Frage 8 deutsche Suchbegriffe und Synonyme, die in passenden Artikeln stehen könnten (einzelne Wörter, auch Grundbegriffe und Anfänger-Themen). Denke quer: Diese Begriffe meinen bei den Autoren dasselbe, nutze alle Varianten: ' . str_replace( "\n", '; ', mxw_glossar_text() ) . ' Antworte nur mit den Wörtern, durch Leerzeichen getrennt.', array( array( 'role' => 'user', 'content' => mb_substr( $q, 0, 600 ) ) ), 80 );
 	return $ok ? mb_substr( trim( $txt ), 0, 300 ) : '';
 }
 add_action( 'wp_ajax_mxw_frage', function () {
@@ -466,9 +498,11 @@ add_action( 'wp_ajax_mxw_frage', function () {
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
 	$chunks = mxw_suche( $q . ' ' . $letzte );
-	if ( count( $chunks ) < 3 ) { // Frage nutzt andere Worte als die Texte: Claude nennt Suchbegriffe und Verwandtes
-		$sw = mxw_stichworte( $q . ' ' . $letzte );
-		if ( $sw ) { $mehr = mxw_suche( $sw ); $ids = array(); foreach ( $chunks as $c ) { $ids[ $c->id ] = 1; } foreach ( $mehr as $c ) { if ( ! isset( $ids[ $c->id ] ) ) { $chunks[] = $c; } } }
+	$sw = trim( mxw_glossar_erweitern( $q . ' ' . $letzte ) . ' ' . mxw_stichworte( $q . ' ' . $letzte ) ); // immer querdenken: Glossar und Claude-Stichworte
+	if ( '' !== $sw ) {
+		$mehr = mxw_suche( $sw, 8 ); $ids = array(); foreach ( $chunks as $c ) { $ids[ $c->id ] = 1; } $neu = array();
+		foreach ( $mehr as $c ) { if ( ! isset( $ids[ $c->id ] ) ) { $neu[] = $c; } }
+		$chunks = array_merge( array_slice( $chunks, 0, 7 ), array_slice( $neu, 0, 6 ) );
 	}
 	$uebersicht = array();
 	if ( preg_match( '/artikel|beitr(ä|ae)ge|einstieg|anf(ä|ae)nger|anfang|empfiehl|empfehl|empfehlung|überblick|ueberblick|lesenswert|womit|beste[nrs]?\b|themen/iu', $q ) ) { // Frage nach Empfehlungen: Liste der meistgelesenen/-kommentierten Beitraege
@@ -576,6 +610,7 @@ add_action( 'admin_post_mxw_save', function () {
 		'regeln' => sanitize_textarea_field( wp_unslash( $_POST['regeln'] ?? '' ) ),
 		'stil'   => sanitize_textarea_field( wp_unslash( $_POST['stil'] ?? '' ) ),
 		'fakten' => sanitize_textarea_field( wp_unslash( $_POST['fakten'] ?? '' ) ),
+		'glossar' => sanitize_textarea_field( wp_unslash( $_POST['glossar'] ?? '' ) ),
 	), false );
 	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=ok' ) ); exit;
 } );
@@ -630,6 +665,7 @@ function mxw_admin_page() {
 	echo '<input type="hidden" name="action" value="mxw_save"><table class="form-table"><tr><th>Wer darf fragen?</th><td><select name="zugang"><option value="admin"' . selected( mxw_set( 'zugang', 'admin' ), 'admin', false ) . '>Nur Administratoren (Test)</option><option value="mitglieder"' . selected( mxw_set( 'zugang', 'admin' ), 'mitglieder', false ) . '>Alle angemeldeten Mitglieder</option></select></td></tr>';
 	echo '<tr><th>Fragen pro Person und Tag</th><td><input type="number" min="1" name="limit" value="' . (int) mxw_set( 'limit', 25 ) . '" class="small-text"> <small>(gilt nicht für Administratoren)</small></td></tr>';
 	echo '<tr><th>Name</th><td><input type="text" name="name" class="regular-text" value="' . esc_attr( mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) ) . '"></td></tr>';
+	echo '<tr><th>Begriffe, die dasselbe meinen</th><td><textarea name="glossar" rows="10" class="large-text">' . esc_textarea( mxw_glossar_text() ) . '</textarea><p class="description">Eine Zeile pro Gruppe, Begriffe mit = getrennt. Beispiel: npc = statisten = komparsen. Damit findet der Bot auch Artikel, die ein anderes Wort nutzen.</p></td></tr>';
 	echo '<tr><th>Fakten über euch</th><td><textarea name="fakten" rows="6" class="large-text">' . esc_textarea( '' !== trim( (string) mxw_set( 'fakten', '' ) ) ? mxw_set( 'fakten', '' ) : trim( mxw_fakten_standard() ) ) . '</textarea><p class="description">Was der Assistent über euch, eure Seiten und Angebote wissen soll (zum Beispiel gehirnkicker.de ist euer Shop). Leer lassen und speichern stellt den Standard wieder her.</p></td></tr>';
 	echo '<tr><th>Sprachstil</th><td><textarea name="stil" rows="12" class="large-text">' . esc_textarea( '' !== trim( (string) mxw_set( 'stil', '' ) ) ? mxw_set( 'stil', '' ) : trim( mxw_stil_standard() ) ) . '</textarea><p class="description">So klingt der Assistent. Das Profil stammt aus 6 Videos von euch. Leer lassen und speichern stellt es wieder auf den Standard.</p></td></tr>';
 	echo '<tr><th>Zusätzliche Regeln</th><td><textarea name="regeln" rows="4" class="large-text" placeholder="z. B. Verweise bei Kursfragen auf den Kursbereich.">' . esc_textarea( mxw_set( 'regeln', '' ) ) . '</textarea></td></tr></table><p><button class="button button-primary">Speichern</button></p></form>';
