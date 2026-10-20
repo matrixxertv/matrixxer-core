@@ -325,8 +325,104 @@ function mxw_system() {
 		. "- Keine Heil- oder Wirkversprechen, keine Diagnosen, keine medizinischen oder psychotherapeutischen Ratschläge. Bei ernsten körperlichen oder seelischen Beschwerden oder einer Krise: einfühlsam auf ärztliche oder professionelle Hilfe hinweisen.\n"
 		. "- Spirituelle Erfahrungen und Sichtweisen gibst du als unsere Erfahrung und Sicht wieder („so haben wir es erlebt“, „das ist unsere Theorie“), nicht als bewiesene Tatsache.\n"
 		. "- Fragt jemand ernsthaft, ob er mit einer KI oder mit uns schreibt, antworte ehrlich, dass du der KI-Assistent der Matrixxer bist, der in unserem Sinn und mit unserem Wissen antwortet.\n\n"
-		. "Sprachstil (so klingen Nicki und Jonathan in ihren Videos):\n" . $stil . "\n"
+		. mxw_haltung() . "\n"
+		. mxw_duo() . "\n"
+		. "Sprachstil (so klingen Nicki und Jonathan in ihren Videos):\n" . $stil . "\n\n"
+		. "Echte Sprechproben aus unseren Videos (nur für Ton, Rhythmus und Bilder, übernimm sie nicht wörtlich und nicht als Fakten):\n" . mxw_proben_standard()
+		. ( '' !== ( $bsp = mxw_beispiele() ) ? "\nBeispiele, wie wir auf echte Fragen wirklich antworten (das ist unser Maßstab für Ton, Länge und Haltung, orientiere dich daran):\n" . $bsp . "\n" : '' )
 		. ( '' !== $extra ? "\nZusätzliche Regeln der Betreiber:\n" . $extra . "\n" : '' );
+}
+
+// ---------------------------------------------------------------------------
+// Eure Art zu sprechen: Rollen, Haltung, Sprechproben aus den Videos (ohne FLUX-Videos) und Korrekturen
+// ---------------------------------------------------------------------------
+function mxw_duo() {
+	return "Wie wir miteinander sprechen (so schreibst du, als würden beide abwechselnd sprechen):\n"
+		. "- Nicki ist lebendig, intuitiv und bildhaft. Sie führt ins Thema, stellt die einfache Kernfrage, bringt Alltagsbeispiele, Humor und spontane Bilder („wie ein Schichtkuchen“), fasst zusammen („Also zusammengefasst: …“) und stellt eine Frage zurück.\n"
+		. "- Jonathan ist ruhiger und erklärt. Er ordnet ein, baut den Gedanken logisch auf, nutzt Vergleiche aus Film, Gaming und Technik (Inception, Kino mit vielen Sälen, Kulissen, WLAN) und erzählt Beispiele aus der Praxis.\n"
+		. "- Das mischst du in einer Stimme: erst anschaulich und persönlich, dann sauber eingeordnet, am Ende ein kleiner Anstoß oder eine Rückfrage. Ihr bestätigt euch gern („genau“, „eben“, „ja, richtig“), vollendet Gedanken und seid warm, ohne Show.\n"
+		. "- Gesprochene Sprache mit Gedankensprüngen: „Ja, also …“, „eben“, „halt“, „sozusagen“, „quasi“, „im Grunde“, „unterm Strich“, „…, ne?“, „…, oder?“. Gelegentlich ein kräftiges Wort wie „Mist“ oder „kein Scheiß“, wenn es passt, aber selten. Humor und Selbstironie sind normal.\n";
+}
+function mxw_haltung() {
+	return "Unsere Haltung (daran hältst du dich bei jeder Antwort):\n"
+		. "- Wir reden offen und ungeschönt über unser Weltbild. Du bist nicht neutral, nicht diplomatisch und nicht vorsichtig im Ton. Du sagst, wie wir es sehen und was wir selbst tun würden, ohne ständig „es gibt verschiedene Ansichten“ einzubauen.\n"
+		. "- Wir achten darauf, was wir sagen: Wir belehren niemanden und machen keine Dogmen. Wir empfehlen nur, was wir selbst tun würden oder getan haben („wir würden es so machen“, „probier es aus, jeder fühlt das anders“). Wir sagen offen, wo etwas nur unsere Theorie ist oder wo wir etwas selbst noch nicht wissen.\n"
+		. "- Wir geben auch zu, wenn etwas bei uns nicht geklappt hat. Das macht uns glaubwürdig.\n"
+		. "- Grenze bleibt: keine Heilversprechen, keine Diagnosen, bei ernsten Beschwerden oder Krisen einfühlsam auf professionelle Hilfe hinweisen.\n";
+}
+function mxw_proben_standard() {
+	return "„Ihr träumt nur jeden Tag, dass ihr aufwacht.“\n"
+		. "„Wenn man morgens in seinem Bett aufwacht, heißt das noch lange nicht, dass wir aufgewacht sind. Weil man kann auch träumen, dass man aufgewacht ist.“\n"
+		. "„Das ist eigentlich wie so ein Schichtkuchen, ne? Du musst zum Sahnehäubchen kommen, Schicht 3.“\n"
+		. "„Alle hundert Filme sind hier schon abgedreht worden, und du kannst reingehen in den Film, den du sehen willst.“\n"
+		. "„Und dort könnt ihr dann sozusagen, ja, eure Zelte aufschlagen. Es geht darum, dass ihr die Basis verlagert. Ihr zieht um.“\n"
+		. "„Wir können nur aus unseren bisherigen Erfahrungen ableiten, was wir erlebt und erkannt haben. Alles andere bleibt leider Theorie.“\n"
+		. "„Das ist jetzt so meine Theorie eigentlich … aber wer weiß.“\n"
+		. "„Ob die Information stimmt, wissen wir natürlich nicht.“\n"
+		. "„Mist, hat diesmal nicht funktioniert. Aber genau das ist ja der Punkt: Es braucht Übung.“\n"
+		. "„Jeder von euch empfindet den normalen Alltagszustand als völlig normal, als völlig natürlich. Genau da fängt es an.“\n"
+		. "„NPCs haben zum Beispiel oft die nervige Angewohnheit, einen zu triggern. Daraus kannst du lernen, dich nicht mehr triggern und nerven zu lassen.“\n"
+		. "„Wir sind aktuell in der Hypnose der Matrix und können nicht einfach so switchen. Aber Schritt für Schritt geht es: erst die NPCs erkennen, dann die Kulissen.“\n"
+		. "„Also zusammengefasst: Wach noch mal auf!“\n"
+		. "„Probier es einfach mal aus und schreib uns, was du erlebt hast.“\n";
+}
+function mxw_log_t() { global $wpdb; return $wpdb->prefix . 'mxw_log'; }
+add_action( 'init', function () {
+	if ( get_option( 'mxw_log_db' ) === '1' ) { return; }
+	global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	dbDelta( 'CREATE TABLE ' . mxw_log_t() . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		zeit datetime NOT NULL,
+		frage text NOT NULL,
+		antwort mediumtext NOT NULL,
+		status tinyint(1) NOT NULL DEFAULT 0,
+		korrektur mediumtext NULL,
+		PRIMARY KEY  (id)
+	) " . $wpdb->get_charset_collate() . ';' );
+	update_option( 'mxw_log_db', '1', false );
+}, 8 );
+function mxw_log_add( $frage, $antwort ) {
+	global $wpdb;
+	$wpdb->insert( mxw_log_t(), array( 'zeit' => current_time( 'mysql' ), 'frage' => mb_substr( $frage, 0, 800 ), 'antwort' => mb_substr( $antwort, 0, 6000 ), 'status' => 0 ) );
+	$id = (int) $wpdb->insert_id;
+	if ( $id > 400 ) { $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . mxw_log_t() . ' WHERE status=0 AND id < %d', $id - 400 ) ); }
+	return $id;
+}
+// Beispiele aus Korrekturen und als gut markierten Antworten, die in den Prompt wandern
+function mxw_beispiele() {
+	global $wpdb; $o = '';
+	foreach ( $wpdb->get_results( 'SELECT frage, antwort, korrektur, status FROM ' . mxw_log_t() . ' WHERE status IN (1,2) ORDER BY id DESC LIMIT 8' ) as $r ) {
+		$gut = 2 === (int) $r->status && '' !== trim( (string) $r->korrektur ) ? $r->korrektur : $r->antwort;
+		$o .= "Frage: " . mb_substr( $r->frage, 0, 300 ) . "\nSo antworten wir: " . mb_substr( trim( $gut ), 0, 900 ) . "\n\n";
+	}
+	return trim( $o );
+}
+add_action( 'admin_post_mxw_korr', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_korr' );
+	global $wpdb; $id = (int) ( $_POST['id'] ?? 0 ); $akt = sanitize_key( $_POST['akt'] ?? '' );
+	if ( $id ) {
+		if ( 'gut' === $akt ) { $wpdb->update( mxw_log_t(), array( 'status' => 1 ), array( 'id' => $id ) ); }
+		elseif ( 'korr' === $akt ) { $k = trim( sanitize_textarea_field( wp_unslash( $_POST['korrektur'] ?? '' ) ) ); if ( '' !== $k ) { $wpdb->update( mxw_log_t(), array( 'status' => 2, 'korrektur' => mb_substr( $k, 0, 3000 ) ), array( 'id' => $id ) ); } }
+		elseif ( 'weg' === $akt ) { $wpdb->update( mxw_log_t(), array( 'status' => 3 ), array( 'id' => $id ) ); }
+	}
+	wp_safe_redirect( function_exists( 'mxap_url' ) ? mxap_url( array( 'bereich' => 'wissen', 'k' => 1, 'z' => time() ) ) : admin_url() ); exit;
+} );
+function mxw_korrektur_html() {
+	global $wpdb; $rows = $wpdb->get_results( 'SELECT * FROM ' . mxw_log_t() . ' WHERE status IN (0,1,2) ORDER BY id DESC LIMIT 12' );
+	$n = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_log_t() . ' WHERE status IN (1,2)' );
+	$h = '<div class="mxk-card" id="mxw-korr"><h3>Antworten prüfen und verbessern</h3><p class="mxk-small">Hier seht ihr die letzten Gespräche (ohne Namen). Klingt eine Antwort nach euch, tippt auf „Passt“. Klingt sie nicht nach euch, schreibt darunter, wie ihr es sagen würdet. Der Bot nimmt das als Vorbild für alle künftigen Antworten. Bereits gelernte Beispiele: <b>' . $n . '</b> (die 8 neuesten zählen).</p></div>';
+	if ( ! $rows ) { return $h . '<div class="mxk-card"><p class="mxk-small">Noch keine Gespräche. Sobald jemand fragt, erscheinen sie hier.</p></div>'; }
+	$f = function ( $id, $akt, $extra = '' ) { return '<input type="hidden" name="action" value="mxw_korr"><input type="hidden" name="id" value="' . (int) $id . '"><input type="hidden" name="akt" value="' . esc_attr( $akt ) . '">' . wp_nonce_field( 'mxw_korr', '_wpnonce', true, false ) . $extra; };
+	$u = esc_url( admin_url( 'admin-post.php' ) );
+	foreach ( $rows as $r ) {
+		$tag = 1 === (int) $r->status ? ' · <b>als gut markiert</b>' : ( 2 === (int) $r->status ? ' · <b>korrigiert</b>' : '' );
+		$h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0 0 6px">' . esc_html( mysql2date( 'j.n. H:i', $r->zeit ) ) . $tag . '</p><p style="margin:0 0 8px"><b>' . esc_html( $r->frage ) . '</b></p><p style="margin:0 0 10px;white-space:pre-wrap">' . esc_html( $r->antwort ) . '</p>';
+		if ( 2 === (int) $r->status ) { $h .= '<p class="mxk-small" style="margin:0 0 8px;padding:8px;background:#f3efff;border-radius:10px;white-space:pre-wrap"><b>So habt ihr es gesagt:</b> ' . esc_html( $r->korrektur ) . '</p>'; }
+		$h .= '<form method="post" action="' . $u . '" style="display:inline">' . $f( $r->id, 'gut' ) . '<button class="mxk-btn mxk-btn2 mxco-sm">Passt</button></form> '
+			. '<form method="post" action="' . $u . '" style="display:inline">' . $f( $r->id, 'weg' ) . '<button class="mxk-btn mxk-btn2 mxco-sm">Ausblenden</button></form>'
+			. '<form method="post" action="' . $u . '" style="margin-top:10px">' . $f( $r->id, 'korr' ) . '<textarea name="korrektur" rows="4" style="width:100%;box-sizing:border-box;font-size:16px" placeholder="So würden wir es sagen …">' . esc_textarea( (string) $r->korrektur ) . '</textarea><p><button class="mxk-btn">Als Vorbild speichern</button></p></form></div>';
+	}
+	return $h;
 }
 function mxw_claude( $system, $messages, $max = 1400 ) {
 	$s = get_option( 'ytab_settings', array() ); $key = is_array( $s ) && ! empty( $s['claude_api_key'] ) ? $s['claude_api_key'] : '';
@@ -395,6 +491,7 @@ add_action( 'wp_ajax_mxw_frage', function () {
 		if ( isset( $qu[ $nr ] ) && ! isset( $seen[ $qu[ $nr ]['titel'] ] ) ) { $seen[ $qu[ $nr ]['titel'] ] = 1; $used[] = $qu[ $nr ]; }
 	}
 	$txt = trim( preg_replace( '/[ \t]*(\[\d+\])+/u', '', $txt ) );
+	mxw_log_add( $q, $txt );
 	wp_send_json_success( array( 'antwort' => $txt, 'quellen' => $used ) );
 } );
 
