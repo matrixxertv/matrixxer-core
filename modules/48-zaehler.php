@@ -69,7 +69,7 @@ function mxz_liste( $nur_aktive = true ) {
 }
 function mxz_c( $slug ) { $l = mxz_liste(); return $l[ $slug ] ?? null; }
 function mxz_ziele( $art ) { return 'minuten' === $art ? array( 10, 20, 30, 45, 60 ) : ( 'tipp' === $art ? array( 5, 10, 15, 20, 30 ) : array() ); }
-function mxz_ziel_wahl( $c ) { return 'dankbarkeit' === $c['slug'] ? array( 1, 3, 5 ) : mxz_ziele( $c['art'] ); }
+function mxz_ziel_wahl( $c ) { return 'dankbarkeit' === $c['slug'] ? array() : mxz_ziele( $c['art'] ); }
 function mxz_ziel( $uid, $c ) { $z = (int) get_user_meta( $uid, 'mxz_ziel_' . $c['slug'], true ); $ok = mxz_ziel_wahl( $c ); return $ok && in_array( $z, $ok, true ) ? $z : max( 1, (int) $c['ziel'] ); }
 function mxz_dank_eintrag() {
 	foreach ( mxz_standard() as $c ) { if ( 'dankbarkeit' === $c['slug'] ) { return $c; } }
@@ -124,9 +124,9 @@ function mxz_stand( $uid, $c ) {
 	$tage_gesamt = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT tag) FROM $t WHERE user_id=%d AND zaehler=%s AND art='a'", $uid, $z ) );
 	$ziel = mxz_ziel( $uid, $c ); $woche = 'tagesmal' === $art ? count( array_filter( $tage ) ) : array_sum( $tage );
 	$s = array( 'heute' => $a_heute, 'b_heute' => $b_heute, 'ziel' => $ziel, 'serie' => $serie, 'woche' => $woche, 'gesamt' => 'tagesmal' === $art ? $tage_gesamt : ( 'erfolg' === $art ? $gesamt_b : $gesamt_a ), 'gesamt_b' => $gesamt_b, 'tage' => $tage,
-		'pct' => in_array( $art, array( 'tipp', 'minuten' ), true ) ? min( 100, (int) round( 100 * $a_heute / max( 1, $ziel ) ) ) : ( $a_heute > 0 ? 100 : 0 ) );
+		'pct' => ( 'dankbarkeit' === $c['slug'] ) ? 0 : ( in_array( $art, array( 'tipp', 'minuten' ), true ) ? min( 100, (int) round( 100 * $a_heute / max( 1, $ziel ) ) ) : ( $a_heute > 0 ? 100 : 0 ) ) );
 	$s['heute_txt'] = 'tagesmal' === $art ? ( $a_heute > 0 ? '✓' : '–' ) : (string) $a_heute;
-	$s['klein'] = 'tipp' === $art || 'minuten' === $art ? '/ ' . $ziel . ( 'minuten' === $art ? ' Min.' : '' ) : ( 'erfolg' === $art ? ( $b_heute ? $b_heute . ' geklappt' : 'Versuche' ) : 'heute' );
+	$s['klein'] = 'dankbarkeit' === $c['slug'] ? '' : ( 'tipp' === $art || 'minuten' === $art ? '/ ' . $ziel . ( 'minuten' === $art ? ' Min.' : '' ) : ( 'erfolg' === $art ? ( $b_heute ? $b_heute . ' geklappt' : 'Versuche' ) : 'heute' ) );
 	$s['sub'] = $c['label2'] && $b_heute ? '✨ ' . $b_heute . ' ' . $c['label2'] . ' heute' : '';
 	return $s;
 }
@@ -263,7 +263,7 @@ function mxz_strip_html( $uid ) {
 	foreach ( $liste as $c ) {
 		$s = mxz_stand( $uid, $c ); $z = $c['slug']; $url = mxz_url( $c );
 		$h .= '<div class="mxz-mini"><a class="mxz-ml" href="' . esc_url( $url ) . '"><span class="mxz-mi">' . esc_html( $c['icon'] ) . '</span><span class="mxz-mz" data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span><span class="mxz-mk" data-mxz="' . esc_attr( $z ) . ':klein">' . esc_html( $s['klein'] ) . '</span><span class="mxz-mn">' . esc_html( $c['titel'] ) . '</span></a>';
-		if ( 'tipp' === $c['art'] && 'dankbarkeit' !== $z ) { $h .= mxz_form( 'mxz_plus', $c, '+ 1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) ); }
+		if ( 'tipp' === $c['art'] ) { $h .= mxz_form( 'mxz_plus', $c, '+ 1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) ); }
 		$h .= '</div>';
 	}
 	return $h . '</div>';
@@ -297,7 +297,7 @@ function mxz_detail( $uid, $c ) {
 	$s = mxz_stand( $uid, $c ); $z = $c['slug']; $max = max( 1, max( $s['tage'] ) ); $art = $c['art'];
 	$h = mxz_css_js() . ( function_exists( 'mxa_start_url' ) ? '' : '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Alle Zähler</a></p>' ) . ( 'atem' === $z && function_exists( 'mxat_html' ) ? '<div class="mxk-card"><h3>Atemübungen mit dem Ball</h3><p>Wähle eine Übung. Die Minuten landen automatisch hier im Zähler.</p><p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '">Zu den Atemübungen</a></p></div>' : '' ) . '<div class="mxz" id="mxz-' . esc_attr( $z ) . '"><div class="mxk-card mxz-haupt"><p class="mxk-small">' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . ' · heute</p>'
 		. '<div class="mxz-zahl"><span data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span><small data-mxz="' . esc_attr( $z ) . ':klein"> ' . esc_html( $s['klein'] ) . '</small></div>';
-	if ( in_array( $art, array( 'tipp', 'minuten' ), true ) ) { $h .= '<div class="mxz-balken" data-mxzbar="' . esc_attr( $z ) . '"><span style="width:' . (int) $s['pct'] . '%"></span></div>'; }
+	if ( 'dankbarkeit' !== $z && in_array( $art, array( 'tipp', 'minuten' ), true ) ) { $h .= '<div class="mxz-balken" data-mxzbar="' . esc_attr( $z ) . '"><span style="width:' . (int) $s['pct'] . '%"></span></div>'; }
 	if ( 'minuten' === $art ) {
 		$h .= '<p class="mxk-small">Timer starten oder Minuten eintragen</p><form id="mxz-timer-form" class="mxz-f" method="post" action="' . esc_url( mxz_post_url() ) . '"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="mxz_plus"><input type="hidden" name="z" value="' . esc_attr( $z ) . '"><input type="hidden" name="wert" value="0">' . wp_nonce_field( 'mxz_plus', '_wpnonce', true, false ) . '</form>'
 			. '<p><button type="button" class="mxk-btn mxz-gross" data-mxztimer="1">Timer starten</button></p><p class="mxk-small" id="mxz-timer-out" style="min-height:1.4em"></p><div class="mxz-min">';
@@ -306,6 +306,7 @@ function mxz_detail( $uid, $c ) {
 	} elseif ( 'tagesmal' === $art ) {
 		$h .= mxz_form( 'mxz_plus', $c, ( $s['heute'] ? 'Erledigt, nochmal tippen zum Zurücknehmen' : $c['knopf'] ), 'mxk-btn mxz-gross', array( 'art' => 'a' ) );
 	} elseif ( 'dankbarkeit' === $z ) {
+		$h .= mxz_form( 'mxz_plus', $c, '+ 1', 'mxk-btn mxz-gross', array( 'art' => 'a' ) );
 		foreach ( array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', (string) $c['hilfe'] ) ) ) ) as $zl ) { $h .= '<p class="mxz-erk">' . esc_html( $zl ) . '</p>'; }
 		$h .= '<form method="post" class="mxz-f mxz-zf mxz-dank" action="' . esc_url( mxz_post_url() ) . '"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="mxz_plus"><input type="hidden" name="z" value="' . esc_attr( $z ) . '"><input type="hidden" name="art" value="a">' . wp_nonce_field( 'mxz_plus', '_wpnonce', true, false )
 			. '<textarea name="notiz" maxlength="400" rows="3" placeholder="Wofür bist du gerade dankbar?"></textarea><button class="mxk-btn mxz-gross">Festhalten</button></form>';

@@ -258,10 +258,31 @@ function mxtg_ch_liste() {
 function mxtg_woche_start( $versatz = 0 ) {
 	$ts = current_time( 'timestamp' ); $n = (int) gmdate( 'N', $ts ); return gmdate( 'Y-m-d', $ts - ( $n - 1 ) * DAY_IN_SECONDS + $versatz * 7 * DAY_IN_SECONDS );
 }
+function mxtg_ch_nr( $start ) {
+	$ts = strtotime( $start . ' 12:00:00 UTC' );
+	return (int) gmdate( 'W', $ts ) + (int) gmdate( 'o', $ts );
+}
+function mxtg_ch_anker() {
+	$a = (string) get_option( 'mxtg_ch_anker', '' );
+	if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $a ) ) {
+		$a = mxtg_woche_start( 0 );
+		update_option( 'mxtg_ch_anker', $a, false );
+	}
+	return $a;
+}
 function mxtg_ch_aktuell( $versatz = 0 ) {
 	$l = mxtg_ch_liste(); if ( ! $l ) { return null; }
 	$start = mxtg_woche_start( $versatz ); $ende = gmdate( 'Y-m-d', strtotime( $start . ' 12:00:00 UTC' ) + 6 * DAY_IN_SECONDS );
-	$nr = (int) gmdate( 'W', strtotime( $start . ' 12:00:00 UTC' ) ) + (int) gmdate( 'o', strtotime( $start . ' 12:00:00 UTC' ) ); $c = $l[ $nr % count( $l ) ]; $c['start'] = $start; $c['ende'] = $ende; return $c;
+	$anker = mxtg_ch_anker(); $nr = mxtg_ch_nr( $start );
+	if ( $start <= $anker ) {
+		$idx = $nr % 4;
+	} else {
+		$weeks = (int) round( ( strtotime( $start . ' 12:00:00 UTC' ) - strtotime( $anker . ' 12:00:00 UTC' ) ) / ( 7 * DAY_IN_SECONDS ) );
+		$idx = ( ( mxtg_ch_nr( $anker ) % 4 ) + $weeks ) % count( $l );
+		if ( $idx < 0 ) { $idx += count( $l ); }
+	}
+	if ( ! isset( $l[ $idx ] ) ) { $idx = $idx % count( $l ); }
+	$c = $l[ $idx ]; $c['start'] = $start; $c['ende'] = $ende; return $c;
 }
 function mxtg_ch_stand( $c, $uid ) {
 	if ( ! function_exists( 'mxz_t' ) ) { return null; }
@@ -293,7 +314,7 @@ function mxtg_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
 	$txt = trim( (string) get_option( 'mxtg_challenges', '' ) ); if ( '' === $txt ) { $txt = mxtg_ch_standard(); }
 	echo '<div class="wrap"><h1>Challenges</h1>' . ( isset( $_GET['ok'] ) ? '<div class="notice notice-success"><p>Gespeichert.</p></div>' : '' );
-	echo '<p style="max-width:760px">Jede Woche (Montag bis Sonntag) läuft eine gemeinsame Challenge, alle Mitglieder zählen darauf ein. Die Challenges wechseln der Reihe nach. Eine Zeile pro Challenge: <code>Titel | Zähler-Kürzel | Ziel | Einheit</code>. Gültige Zähler-Kürzel: reality, bewusst, dankbarkeit, meditation, atem, einschlafen, austritte (oder eigene aus dem Reiter Zähler). Dankbarkeit ist der fünfte Punkt und kommt damit jede fünfte Woche dran.</p>';
+	echo '<p style="max-width:760px">Jede Woche (Montag bis Sonntag) läuft eine gemeinsame Challenge, alle Mitglieder zählen darauf ein. Die Challenges wechseln der Reihe nach. Eine Zeile pro Challenge: <code>Titel | Zähler-Kürzel | Ziel | Einheit</code>. Gültige Zähler-Kürzel: reality, bewusst, dankbarkeit, meditation, atem, einschlafen, austritte (oder eigene aus dem Reiter Zähler). Eine laufende Woche bleibt auf der Challenge, die schon läuft. Dankbarkeit kommt erst in einer späteren Woche dazu.</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtg_admin">'; wp_nonce_field( 'mxtg_admin' );
 	echo '<textarea name="ch" rows="8" style="width:100%;max-width:760px;font-family:monospace">' . esc_textarea( $txt ) . '</textarea><p><button class="button button-primary">Speichern</button></p></form>';
 	$c = mxtg_ch_aktuell(); if ( $c ) { echo '<p>Diese Woche läuft: <b>' . esc_html( $c['titel'] ) . '</b> (Ziel ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . ')</p>'; }
