@@ -37,7 +37,7 @@ function mxtr_t( $n ) { global $wpdb; return $wpdb->prefix . 'mxtr_' . $n; }
 function mxtr_len( $s, $n ) { return function_exists( 'mb_substr' ) ? mb_substr( $s, 0, $n ) : substr( $s, 0, $n ); }
 
 add_action( 'init', function () {
-	if ( get_option( 'mxtr_db_version' ) === '1' ) { return; }
+	if ( get_option( 'mxtr_db_version' ) === '2' ) { return; }
 	global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php'; $c = $wpdb->get_charset_collate();
 	dbDelta( 'CREATE TABLE ' . mxtr_t( 'eintrag' ) . " (
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -62,7 +62,10 @@ add_action( 'init', function () {
 		PRIMARY KEY  (id),
 		UNIQUE KEY user_tag (user_id,tag)
 	) $c;" );
-	update_option( 'mxtr_db_version', '1', false );
+	$st = $wpdb->suppress_errors( true ); $wpdb->get_results( 'SELECT eindruck FROM ' . mxtr_t( 'eintrag' ) . ' LIMIT 1' );
+	if ( '' !== $wpdb->last_error ) { $wpdb->query( 'ALTER TABLE ' . mxtr_t( 'eintrag' ) . ' ADD COLUMN eindruck mediumtext NULL' ); } // Spalte sicher nachruesten
+	$wpdb->suppress_errors( $st );
+	update_option( 'mxtr_db_version', '2', false );
 }, 7 );
 
 // ---------------------------------------------------------------------------
@@ -132,6 +135,29 @@ add_filter( 'mxco_eintrag_extra', function ( $h, $e ) {
 // ---------------------------------------------------------------------------
 // Handler
 // ---------------------------------------------------------------------------
+// Freie Felder fuer Eindruecke: ohne Vorauswahl, jeder schreibt, was er mag
+function mxtr_felder() { return array( 'bilder' => 'Bilder', 'duft' => 'Düfte', 'gefuehl' => 'Gefühle', 'ton' => 'Geräusche', 'orte' => 'Orte', 'personen' => 'Personen' ); }
+function mxtr_eindruck_lesen( $json ) { $a = json_decode( (string) $json, true ); return is_array( $a ) ? $a : array(); }
+function mxtr_eindruck_post( $alt = array(), $anhaengen = false ) {
+	$out = $alt; $in = isset( $_POST['ein'] ) && is_array( $_POST['ein'] ) ? wp_unslash( $_POST['ein'] ) : array();
+	foreach ( mxtr_felder() as $k => $l ) {
+		if ( ! isset( $in[ $k ] ) ) { continue; }
+		$v = mxtr_len( trim( sanitize_text_field( (string) $in[ $k ] ) ), 300 );
+		if ( $anhaengen ) { if ( '' === $v ) { continue; } $out[ $k ] = isset( $alt[ $k ] ) && '' !== trim( (string) $alt[ $k ] ) ? mxtr_len( $alt[ $k ] . ' · ' . $v, 300 ) : $v; }
+		else { $out[ $k ] = $v; }
+	}
+	return wp_json_encode( array_filter( $out, function ( $x ) { return '' !== trim( (string) $x ); } ), JSON_UNESCAPED_UNICODE );
+}
+function mxtr_felder_html( $vals = array() ) {
+	$h = '<div class="mxtr-ein"><p class="mxk-small mxtr-lab">Eindrücke, wenn du magst (frei, in deinen Worten)</p>';
+	foreach ( mxtr_felder() as $k => $l ) { $h .= '<label class="mxtr-e"><span>' . esc_html( $l ) . '</span><input type="text" name="ein[' . esc_attr( $k ) . ']" maxlength="300" value="' . esc_attr( $vals[ $k ] ?? '' ) . '" autocomplete="off"></label>'; }
+	return $h . '</div>';
+}
+function mxtr_eindruck_ro( $json ) {
+	$a = mxtr_eindruck_lesen( $json ); $o = '';
+	foreach ( mxtr_felder() as $k => $l ) { if ( ! empty( $a[ $k ] ) ) { $o .= '<span class="mxtr-eo"><b>' . esc_html( $l ) . ':</b> ' . esc_html( $a[ $k ] ) . '</span> '; } }
+	return '' !== $o ? '<p class="mxk-small mxtr-eoz">' . $o . '</p>' : '';
+}
 function mxtr_zurueck( $m = '', $x = array() ) { mxco_back( array( 'ansicht' => 'traum' ) + ( $m ? array( 'meld' => $m ) : array() ) + $x, '' ); }
 function mxtr_datum_ok( $d ) {
 	if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $d ) ) { return false; }
@@ -150,7 +176,7 @@ add_action( 'admin_post_mxtr_speichern', function () {
 	$es = trim( sanitize_text_field( wp_unslash( $_POST['essenz'] ?? '' ) ) ); $es = mxtr_len( $es, 80 ); $eg = trim( sanitize_text_field( wp_unslash( $_POST['essenz_eigen'] ?? '' ) ) ); if ( '' !== $eg ) { $es = mxtr_len( $eg, 80 ); }
 	$text = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ); $text = mxtr_len( $text, 5000 );
 	if ( ! mxco_limit( $uid, 60 ) ) { mxtr_zurueck( 'zuviel' ); }
-	$d = array( 'art' => $art, 'klarheit' => $kl, 'stimmung' => $st, 'tags' => $tags, 'essenz' => $es, 'text' => $text );
+	$d = array( 'art' => $art, 'klarheit' => $kl, 'stimmung' => $st, 'tags' => $tags, 'essenz' => $es, 'text' => $text, 'eindruck' => mxtr_eindruck_post() );
 	$id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
 	if ( $id ) { $wpdb->update( mxtr_t( 'eintrag' ), $d, array( 'id' => $id ) ); }
 	else { $wpdb->insert( mxtr_t( 'eintrag' ), $d + array( 'user_id' => $uid, 'tag' => $tag, 'datum' => current_time( 'mysql' ) ) ); }
@@ -165,15 +191,16 @@ add_action( 'admin_post_mxtr_schnell', function () {
 	$tag = current_time( 'Y-m-d' );
 	$nichts = ! empty( $_POST['nichts'] );
 	$text = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ); $text = mxtr_len( $text, 5000 );
-	if ( ! $nichts && '' === $text ) { mxtr_zurueck( 'leer' ); }
+	$ein_neu = $nichts ? '' : mxtr_eindruck_post( array(), true );
+	if ( ! $nichts && '' === $text && '{}' === $ein_neu || ( ! $nichts && '' === $text && '[]' === $ein_neu ) ) { mxtr_zurueck( 'leer' ); }
 	if ( ! mxco_limit( $uid, 60 ) ) { mxtr_zurueck( 'zuviel' ); }
 	$e = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
 	if ( $e ) {
 		$neu = $nichts ? $e->text : ( '' !== trim( (string) $e->text ) ? $e->text . "\n\n" . $text : $text );
 		$art = $nichts ? ( '' === trim( (string) $e->text ) ? 'nichts' : $e->art ) : ( 'nichts' === $e->art ? 'traum' : $e->art );
-		$wpdb->update( mxtr_t( 'eintrag' ), array( 'art' => $art, 'text' => mxtr_len( $neu, 5000 ) ), array( 'id' => (int) $e->id ) );
+		$wpdb->update( mxtr_t( 'eintrag' ), array( 'art' => $art, 'text' => mxtr_len( $neu, 5000 ), 'eindruck' => $nichts ? $e->eindruck : mxtr_eindruck_post( mxtr_eindruck_lesen( $e->eindruck ), true ) ), array( 'id' => (int) $e->id ) );
 	} else {
-		$wpdb->insert( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag, 'art' => $nichts ? 'nichts' : 'traum', 'klarheit' => 0, 'stimmung' => 0, 'tags' => '', 'essenz' => '', 'text' => $nichts ? '' : $text, 'datum' => current_time( 'mysql' ) ) );
+		$wpdb->insert( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag, 'art' => $nichts ? 'nichts' : 'traum', 'klarheit' => 0, 'stimmung' => 0, 'tags' => '', 'essenz' => '', 'text' => $nichts ? '' : $text, 'eindruck' => $nichts ? '' : $ein_neu, 'datum' => current_time( 'mysql' ) ) );
 	}
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
 	mxtr_zurueck( 'schnell', array( 'z' => time() ) );
@@ -325,22 +352,21 @@ function mxtr_form_html( $uid, $tag ) {
 	$h .= '<p class="mxk-small mxtr-lab">Essenz, die du gestern genutzt hast (optional)</p>';
 	if ( $list ) { $h .= '<select name="essenz"><option value="">keine</option>'; $cur = $e ? $e->essenz : ''; foreach ( $list as $x ) { $h .= '<option value="' . esc_attr( $x ) . '"' . selected( $cur, $x, false ) . '>' . esc_html( $x ) . '</option>'; } $h .= '</select> <input type="text" class="mxtr-eigen" name="essenz_eigen" maxlength="80" value="' . esc_attr( $cur && ! in_array( $cur, $list, true ) ? $cur : '' ) . '" placeholder="oder eine andere Essenz"> '; }
 	else { $h .= '<input type="text" name="essenz" maxlength="80" value="' . esc_attr( $e ? $e->essenz : '' ) . '" placeholder="Name der Essenz">'; }
-	$h .= '<p class="mxk-small mxtr-lab">Deine Worte (optional)</p><textarea name="text" rows="5" maxlength="5000" placeholder="Was ist passiert? Stichworte reichen.">' . esc_textarea( $e ? $e->text : '' ) . '</textarea>'
+	$h .= mxtr_felder_html( $e ? mxtr_eindruck_lesen( $e->eindruck ) : array() ) . '<p class="mxk-small mxtr-lab">Deine Worte (optional)</p><textarea name="text" rows="5" maxlength="5000" placeholder="Was ist passiert? Stichworte reichen.">' . esc_textarea( $e ? $e->text : '' ) . '</textarea>'
 		. '<p class="mxk-small">Nur du siehst dein Traumprotokoll. Es wird nirgends geteilt.</p><p><button class="mxk-btn">' . ( $e ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form></div>';
 	return $h;
 }
 function mxtr_schnell_html( $uid, $heute ) {
 	global $wpdb;
 	$e = $wpdb->get_row( $wpdb->prepare( 'SELECT art,text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) );
-	$h = '<style>.mxtr-sn textarea{width:100%;min-height:96px;font-size:16px;box-sizing:border-box}.mxtr-sn .mxtr-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.mxtr-mehr{margin:14px 0}.mxtr-mehr>summary{cursor:pointer;list-style:none;display:inline-block}.mxtr-mic{display:none}</style>';
+	$h = '<style>.mxtr-sn textarea{width:100%;min-height:96px;font-size:16px;box-sizing:border-box}.mxtr-sn .mxtr-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.mxtr-mehr{margin:14px 0}.mxtr-mehr>summary{cursor:pointer;list-style:none;display:inline-block}.mxtr-e{display:flex;gap:8px;align-items:center;margin:4px 0}.mxtr-e span{flex:0 0 86px;font-size:.9rem}.mxtr-e input{flex:1;min-width:0;font-size:16px}.mxtr-eoz{margin:6px 0}.mxtr-eo{display:inline-block;margin-right:10px}</style>';
 	$h .= '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>' . ( $e ? 'Noch etwas ergänzen?' : 'Schnell festhalten' ) . '</h3><p class="mxk-small">Ein paar Worte reichen. Alles andere ist freiwillig.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false )
-		. '<textarea name="text" maxlength="5000" placeholder="Was hast du heute Nacht erlebt? Stichworte reichen." aria-label="Traum"></textarea>'
-		. '<div class="mxtr-bt"><button class="mxk-btn">Speichern</button><button type="button" class="mxk-btn mxk-btn2 mxtr-mic" aria-label="Einsprechen">&#127908; Einsprechen</button>'
+		. '<textarea name="text" maxlength="5000" placeholder="Was hast du heute Nacht erlebt? Stichworte reichen." aria-label="Traum"></textarea>' . mxtr_felder_html()
+		. '<div class="mxtr-bt"><button class="mxk-btn">Speichern</button>'
 		. ( $e ? '' : '<button class="mxk-btn mxk-btn2" name="nichts" value="1" formnovalidate>Nichts erinnert</button>' ) . '</div></form>'
-		. '<p class="mxk-small">Tipp: Am Handy kannst du auch das Mikrofon deiner Tastatur zum Diktieren nutzen. Nur du siehst dein Traumprotokoll.</p></div>'
-		. '<script>(function(){var r=document.getElementById("traumschnell");if(!r)return;var b=r.querySelector(".mxtr-mic"),t=r.querySelector("textarea"),S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S||!b)return;b.style.display="inline-block";var rec=null,on=false;'
-		. 'b.addEventListener("click",function(){if(on&&rec){rec.stop();return}try{rec=new S();rec.lang="de-DE";rec.continuous=true;rec.interimResults=false;rec.onresult=function(e){var x="";for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)x+=e.results[i][0].transcript+" "}if(x)t.value=(t.value?t.value+" ":"")+x.trim()};rec.onend=function(){on=false;b.innerHTML="&#127908; Einsprechen"};rec.onerror=function(){on=false;b.innerHTML="&#127908; Einsprechen"};rec.start();on=true;b.innerHTML="&#9632; Stopp"}catch(e){b.style.display="none"}});})();</script>';
+		. '<p class="mxk-small">Tipp: Am Handy kannst du über das Mikrofon deiner Tastatur diktieren. Nur du siehst dein Traumprotokoll.</p></div>'
+;
 	return $h;
 }
 function mxtr_html( $uid ) {
@@ -360,7 +386,7 @@ function mxtr_html( $uid ) {
 		$h .= '<h3 class="mxco-h">Letzte Einträge</h3>';
 		foreach ( $rows as $r ) {
 			$h .= '<div class="mxk-card mxco-entry"><div class="mxco-meta"><b>' . esc_html( date_i18n( 'j. F Y', strtotime( $r->tag ) ) ) . '</b> · ' . esc_html( $arten[ $r->art ] ?? '' ) . ( $r->klarheit ? ' · Klarheit ' . (int) $r->klarheit . '/5' : '' ) . ( $r->essenz ? ' · ' . esc_html( $r->essenz ) : '' ) . '</div>'
-				. mxtr_tag_chips_ro( $r->tags, (int) $r->stimmung ) . ( '' !== $r->text ? '<p>' . mxco_fmt_text( $r->text ) . '</p>' : '' )
+				. mxtr_tag_chips_ro( $r->tags, (int) $r->stimmung ) . ( '' !== $r->text ? '<p>' . mxco_fmt_text( $r->text ) . '</p>' : '' ) . mxtr_eindruck_ro( $r->eindruck )
 				. '<div class="mxco-actions"><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum', 'datum' => $r->tag ) ) . '#traumform' ) . '">Bearbeiten</a>'
 				. '<form method="post" class="mxbd-f" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Eintrag löschen?\')"><input type="hidden" name="action" value="mxtr_loeschen"><input type="hidden" name="datum" value="' . esc_attr( $r->tag ) . '">' . wp_nonce_field( 'mxtr_loeschen', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm">Löschen</button></form></div></div>';
 		}
