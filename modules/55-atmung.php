@@ -29,7 +29,8 @@ add_action( 'admin_post_mxat_ergebnis', function () {
 	$hold = max( 0, min( 900, (int) ( $_POST['hold'] ?? 0 ) ) ); $dauer = max( 0, min( 7200, (int) ( $_POST['dauer'] ?? 0 ) ) );
 	$best = (int) get_user_meta( $uid, 'mxat_best_' . $p, true ); if ( $hold > $best ) { $best = $hold; update_user_meta( $uid, 'mxat_best_' . $p, $best ); }
 	if ( $dauer >= 30 && function_exists( 'mxz_c' ) && mxz_c( 'atem' ) ) {
-		$wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'atem', 'tag' => current_time( 'Y-m-d' ), 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => max( 1, (int) round( $dauer / 60 ) ) ) );
+		$titel = mxat_prog()[ $p ][0] ?? $p;
+		$wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'atem', 'tag' => current_time( 'Y-m-d' ), 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => max( 1, (int) round( $dauer / 60 ) ), 'notiz' => $titel ) );
 	}
 	wp_send_json_success( array( 'best' => $best ) );
 } );

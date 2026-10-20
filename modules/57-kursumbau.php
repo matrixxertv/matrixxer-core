@@ -336,17 +336,79 @@ function mxmd_seite() {
 
 // Community-Reiter "Mediathek"
 function mxmd_aktiv_id() { $i = mxmd_neu_id(); return $i && 'publish' === get_post_status( $i ) ? $i : 0; }
-add_filter( 'mxco_tabs', function ( $t ) { if ( mxmd_aktiv_id() ) { $t['mediathek'] = array( 'Mediathek', mxco_url( array( 'ansicht' => 'mediathek' ) ) ); } return $t; } );
+add_filter( 'mxco_tabs', function ( $t ) { if ( mxmd_aktiv_id() || function_exists( 'mxfq_html' ) ) { $t['mediathek'] = array( 'Mediathek', mxco_url( array( 'ansicht' => 'mediathek' ) ) ); } return $t; } );
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'mediathek' === $ans ? mxmd_html( $uid ) : $x; }, 10, 3 );
-function mxmd_html( $uid ) {
-	$k = mxmd_aktiv_id(); if ( ! $k ) { return '<p>Die Mediathek wird gerade vorbereitet.</p>'; }
-	$g = array();
-	foreach ( mxku_lektionen( $k ) as $l ) { if ( 'publish' === $l->post_status ) { $g[ (string) get_post_meta( $l->ID, '_mxk_abschnitt', true ) ][] = $l; } }
-	$h = '<h2 class="mxco-titel">Mediathek</h2><p>Kongress, Interviews und Live-Meetings zum Anschauen. Für alle Mitglieder frei.</p>';
-	foreach ( $g as $name => $ls ) {
-		$h .= '<details class="mxk-card" style="margin:12px 0" open><summary><b>' . esc_html( $name ) . '</b> <span class="mxk-small">(' . count( $ls ) . ' Videos)</span></summary><ul style="margin:10px 0 0 18px">';
-		foreach ( $ls as $l ) { $h .= '<li><a href="' . esc_url( get_permalink( $l ) ) . '">' . esc_html( $l->post_title ) . '</a></li>'; }
-		$h .= '</ul></details>';
+function mxmd_teile() {
+	return array(
+		'kongress'    => array( '🌅', 'Awakening Kongress', 'Global Awakening Onlinekongress', array( 'Onlinekongress', 'Kongress', 'Awakening', 'Global Awakening' ) ),
+		'interviews'  => array( '🎙', 'Interviews', 'Matrixxer Interviews', array( 'Interviews', 'Interview' ) ),
+		'frequenzen'  => array( '🔊', 'Frequenzen', 'Lieblingsfrequenzen und Klänge', array() ),
+	);
+}
+function mxmd_teil_url( $teil ) {
+	return mxco_url( array( 'ansicht' => 'mediathek', 'teil' => $teil ) );
+}
+function mxmd_abschnitt_treffer( $name, $keys ) {
+	$n = mb_strtolower( (string) $name );
+	foreach ( (array) $keys as $k ) { if ( '' !== $k && false !== mb_strpos( $n, mb_strtolower( $k ) ) ) { return true; } }
+	return false;
+}
+function mxmd_lektionen_fuer( $teil ) {
+	$teile = mxmd_teile();
+	if ( empty( $teile[ $teil ][3] ) ) { return array(); }
+	$k = mxmd_aktiv_id(); if ( ! $k ) { return array(); }
+	$ls = array();
+	foreach ( mxku_lektionen( $k ) as $l ) {
+		if ( 'publish' !== $l->post_status ) { continue; }
+		$abs = (string) get_post_meta( $l->ID, '_mxk_abschnitt', true );
+		if ( mxmd_abschnitt_treffer( $abs, $teile[ $teil ][3] ) ) { $ls[] = $l; }
 	}
-	return $h;
+	return $ls;
+}
+function mxmd_html( $uid ) {
+	$teile = mxmd_teile();
+	$teil = isset( $_GET['teil'] ) ? sanitize_key( wp_unslash( $_GET['teil'] ) ) : '';
+	$css = '<style>'
+		. '.mxmd-hub{margin:0 0 8px}.mxmd-hub>p{margin:0 0 14px}'
+		. '.mxmd-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}'
+		. '@media(min-width:700px){.mxmd-g{grid-template-columns:1fr 1fr 1fr}}'
+		. '.mxmd-g a.mxmd-k{display:flex;flex-direction:column;justify-content:space-between;min-height:128px;padding:16px 14px;border-radius:20px;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}'
+		. '.mxmd-g a.mxmd-k:active{background:#1e1550!important}'
+		. '.mxmd-g .mxmd-ic{font-size:28px;line-height:1;margin-bottom:10px}'
+		. '.mxmd-g a.mxmd-k b{display:block;font-size:16px;line-height:1.25;color:#fff}'
+		. '.mxmd-g a.mxmd-k span.mxmd-u{display:block;margin-top:4px;font-size:12.5px;line-height:1.3;color:#bdb5f0}'
+		. '.mxco-seite .mxmd-g a.mxmd-k{background:#fff!important;border:1px solid #cdbfff;color:#14112b!important}'
+		. '.mxco-seite .mxmd-g a.mxmd-k:active{background:#f5f3fb!important}'
+		. '.mxco-seite .mxmd-g a.mxmd-k b{color:#14112b}.mxco-seite .mxmd-g a.mxmd-k span.mxmd-u{color:#5a567a}'
+		. '.mxmd-zur{margin:0 0 14px}.mxmd-zur a{display:inline-block;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid #cdbfff;color:#14112b!important;text-decoration:none!important;font-weight:700}'
+		. '.mxa .mxmd-zur a{background:#120c2e;border-color:rgba(255,255,255,.14);color:#e6e1ff!important}'
+		. '</style>';
+
+	// Start der Mediathek: drei NEUE Kacheln (vorher gab es hier keine Kacheln, nur Listen).
+	if ( ! isset( $teile[ $teil ] ) ) {
+		$h = $css . '<div class="mxmd-hub"><h2 class="mxco-titel">Mediathek</h2><p>Wähle einen Bereich.</p><div class="mxmd-g">';
+		foreach ( $teile as $slug => $x ) {
+			$n = 'frequenzen' === $slug
+				? ( function_exists( 'mxfq_html' ) ? 'Lieblingsfrequenzen' : '' )
+				: ( ( $c = count( mxmd_lektionen_fuer( $slug ) ) ) ? $c . ( 1 === $c ? ' Video' : ' Videos' ) : $x[2] );
+			$h .= '<a class="mxmd-k" href="' . esc_url( mxmd_teil_url( $slug ) ) . '"><div><div class="mxmd-ic">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b></div><span class="mxmd-u">' . esc_html( $n ) . '</span></a>';
+		}
+		return $h . '</div></div>';
+	}
+
+	$h = $css . '<p class="mxmd-zur"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'mediathek' ) ) ) . '">&larr; Zur Mediathek</a></p>';
+	$h .= '<h2 class="mxco-titel">' . esc_html( $teile[ $teil ][1] ) . '</h2><p>' . esc_html( $teile[ $teil ][2] ) . '</p>';
+
+	if ( 'frequenzen' === $teil ) {
+		if ( function_exists( 'mxfq_html' ) && ( ! function_exists( 'mxfq_aktiv' ) || mxfq_aktiv() || current_user_can( 'manage_options' ) ) ) {
+			return $h . mxfq_html( $uid );
+		}
+		return $h . '<div class="mxk-card"><p>Die Frequenzen werden gerade vorbereitet.</p></div>';
+	}
+
+	$ls = mxmd_lektionen_fuer( $teil );
+	if ( ! $ls ) { return $h . '<div class="mxk-card"><p>Hier gibt es gerade noch keine Videos.</p></div>'; }
+	$h .= '<div class="mxk-card"><ul style="margin:0 0 0 18px">';
+	foreach ( $ls as $l ) { $h .= '<li style="margin:0 0 8px"><a href="' . esc_url( get_permalink( $l ) ) . '">' . esc_html( $l->post_title ) . '</a></li>'; }
+	return $h . '</ul></div>';
 }
