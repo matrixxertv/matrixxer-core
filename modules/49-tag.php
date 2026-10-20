@@ -186,8 +186,8 @@ function mxtg_werte( $uid ) {
 	$d = mxtg_daten( $uid ); $w = array( 'tage' => 0, 'karten' => 0, 'checkins' => 0 );
 	foreach ( $d as $e ) { if ( mxtg_tag_aktiv( $e ) ) { $w['tage']++; } if ( ! empty( $e['k'] ) ) { $w['karten']++; } if ( ! empty( $e['c'] ) && is_array( $e['c'] ) ) { $w['checkins'] += count( $e['c'] ); } }
 	$w['serie_max'] = max( mxtg_serie_max( $d ), mxtg_serie( $uid ) );
-	foreach ( array( 'reality', 'bewusst', 'atem', 'meditation' ) as $s ) { $w[ $s ] = mxtg_zsumme( $uid, $s ); }
-	$w['punkte'] = $w['tage'] * 10 + $w['karten'] * 3 + $w['checkins'] * 3 + (int) floor( ( $w['reality'] + $w['bewusst'] + $w['atem'] + $w['meditation'] ) / 5 );
+	foreach ( array( 'reality', 'bewusst', 'atem', 'meditation', 'dankbarkeit' ) as $s ) { $w[ $s ] = mxtg_zsumme( $uid, $s ); }
+	$w['punkte'] = $w['tage'] * 10 + $w['karten'] * 3 + $w['checkins'] * 3 + (int) floor( ( $w['reality'] + $w['bewusst'] + $w['atem'] + $w['meditation'] + $w['dankbarkeit'] ) / 5 );
 	return $w;
 }
 function mxtg_level_liste() { return array( array( 0, 'Neugieriger' ), array( 30, 'Beobachter' ), array( 90, 'Suchender' ), array( 180, 'Wanderer' ), array( 300, 'Reisender' ), array( 480, 'Wissender' ), array( 720, 'Klarträumer' ), array( 1050, 'Eingeweihter' ), array( 1500, 'Meister der Aufmerksamkeit' ) ); }
@@ -214,6 +214,7 @@ function mxtg_abzeichen( $w ) {
 		array( '🌬', '10 Stunden Atmen', '600 Minuten Atemübungen insgesamt', $w['atem'] >= 600 ),
 		array( '🧘', '1 Stunde Meditation', '60 Minuten Meditation insgesamt', $w['meditation'] >= 60 ),
 		array( '🧘', '10 Stunden Meditation', '600 Minuten Meditation insgesamt', $w['meditation'] >= 600 ),
+		array( '🙏', '30 Mal dankbar', '30 Momente der Dankbarkeit', ( $w['dankbarkeit'] ?? 0 ) >= 30 ),
 		array( '⭐', '50 Tage dabei', 'An 50 verschiedenen Tagen aktiv gewesen', $w['tage'] >= 50 ),
 		array( '🏆', '200 Tage dabei', 'An 200 verschiedenen Tagen aktiv gewesen', $w['tage'] >= 200 ),
 	);
@@ -235,8 +236,16 @@ function mxtg_level_html( $uid ) {
 // Gemeinsame Wochen-Challenge: alle Mitglieder zaehlen auf ein Ziel ein, jede Woche eine neue
 // ---------------------------------------------------------------------------
 function mxtg_ch_standard() {
-	return "Gemeinsam wach | reality | 300 | Reality Checks\nGemeinsam bewusst | bewusst | 300 | bewusste Momente\nGemeinsam still | meditation | 600 | Minuten Meditation\nGemeinsam atmen | atem | 600 | Minuten Atmen";
+	return "Gemeinsam wach | reality | 300 | Reality Checks\nGemeinsam bewusst | bewusst | 300 | bewusste Momente\nGemeinsam still | meditation | 600 | Minuten Meditation\nGemeinsam atmen | atem | 600 | Minuten Atmen\nGemeinsam dankbar | dankbarkeit | 200 | Momente der Dankbarkeit";
 }
+function mxtg_dank_sicher() {
+	if ( get_option( 'mxtg_dank_16511' ) ) { return; }
+	update_option( 'mxtg_dank_16511', 1, false );
+	$txt = (string) get_option( 'mxtg_challenges', '' );
+	if ( '' === trim( $txt ) || false !== strpos( $txt, 'dankbarkeit' ) ) { return; }
+	update_option( 'mxtg_challenges', rtrim( $txt ) . "\nGemeinsam dankbar | dankbarkeit | 200 | Momente der Dankbarkeit", false );
+}
+add_action( 'init', 'mxtg_dank_sicher', 12 );
 function mxtg_ch_liste() {
 	$txt = trim( (string) get_option( 'mxtg_challenges', '' ) ); if ( '' === $txt ) { $txt = mxtg_ch_standard(); } $o = array();
 	foreach ( preg_split( '/\r?\n/', $txt ) as $z ) {
@@ -267,7 +276,9 @@ function mxtg_ch_stand( $c, $uid ) {
 function mxtg_ch_html( $uid ) {
 	$c = mxtg_ch_aktuell(); if ( ! $c ) { return ''; } $s = mxtg_ch_stand( $c, $uid ); if ( ! $s ) { return ''; }
 	$rest = max( 0, (int) round( ( strtotime( $c['ende'] . ' 23:59:59 UTC' ) - strtotime( current_time( 'Y-m-d H:i:s' ) . ' UTC' ) ) / DAY_IN_SECONDS ) );
-	$h = mxtg_level_css() . '<div class="mxk-card mxtg-chcard"><h3>🤝 Challenge der Woche: ' . esc_html( $c['titel'] ) . '</h3><p>Alle zählen zusammen: <b>' . (int) $s['summe'] . ' von ' . (int) $c['ziel'] . '</b> ' . esc_html( $c['einheit'] ) . '</p><div class="mxtg-bar"><i style="width:' . (int) $s['pct'] . '%"></i></div>';
+	$h = mxtg_level_css() . '<div class="mxk-card mxtg-chcard"><h3>🤝 Challenge der Woche: ' . esc_html( $c['titel'] ) . '</h3>';
+	if ( 'dankbarkeit' === $c['z'] ) { $h .= '<p>Dankbarkeit ist ein kurzes Innehalten. Innere Demut heißt nicht, dich klein zu machen, sondern zu merken, dass vieles nicht nur von dir kommt. Auf der Seite schreibst du einen konkreten Satz.</p>'; }
+	$h .= '<p>Alle zählen zusammen: <b>' . (int) $s['summe'] . ' von ' . (int) $c['ziel'] . '</b> ' . esc_html( $c['einheit'] ) . '</p><div class="mxtg-bar"><i style="width:' . (int) $s['pct'] . '%"></i></div>';
 	$h .= '<p class="mxk-small">' . ( $s['pct'] >= 100 ? 'Geschafft! Gemeinsam habt ihr das Ziel erreicht. ' : '' ) . (int) $s['mitglieder'] . ' Mitglieder machen mit · Du hast ' . (int) $s['mein'] . ' beigetragen · noch ' . $rest . ' ' . ( 1 === $rest ? 'Tag' : 'Tage' ) . '</p>';
 	$h .= '<p><a class="mxk-btn mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => $c['z'] ) ) ) . '">Jetzt mitmachen</a></p></div>';
 	return $h;
@@ -282,7 +293,7 @@ function mxtg_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
 	$txt = trim( (string) get_option( 'mxtg_challenges', '' ) ); if ( '' === $txt ) { $txt = mxtg_ch_standard(); }
 	echo '<div class="wrap"><h1>Challenges</h1>' . ( isset( $_GET['ok'] ) ? '<div class="notice notice-success"><p>Gespeichert.</p></div>' : '' );
-	echo '<p style="max-width:760px">Jede Woche (Montag bis Sonntag) läuft eine gemeinsame Challenge, alle Mitglieder zählen darauf ein. Die Challenges wechseln der Reihe nach. Eine Zeile pro Challenge: <code>Titel | Zähler-Kürzel | Ziel | Einheit</code>. Gültige Zähler-Kürzel: reality, bewusst, meditation, atem, einschlafen, austritte (oder eigene aus dem Reiter Zähler).</p>';
+	echo '<p style="max-width:760px">Jede Woche (Montag bis Sonntag) läuft eine gemeinsame Challenge, alle Mitglieder zählen darauf ein. Die Challenges wechseln der Reihe nach. Eine Zeile pro Challenge: <code>Titel | Zähler-Kürzel | Ziel | Einheit</code>. Gültige Zähler-Kürzel: reality, bewusst, dankbarkeit, meditation, atem, einschlafen, austritte (oder eigene aus dem Reiter Zähler). Dankbarkeit ist der fünfte Punkt und kommt damit jede fünfte Woche dran.</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtg_admin">'; wp_nonce_field( 'mxtg_admin' );
 	echo '<textarea name="ch" rows="8" style="width:100%;max-width:760px;font-family:monospace">' . esc_textarea( $txt ) . '</textarea><p><button class="button button-primary">Speichern</button></p></form>';
 	$c = mxtg_ch_aktuell(); if ( $c ) { echo '<p>Diese Woche läuft: <b>' . esc_html( $c['titel'] ) . '</b> (Ziel ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . ')</p>'; }

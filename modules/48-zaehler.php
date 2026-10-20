@@ -9,7 +9,7 @@ if ( ! function_exists( 'mxco_url' ) ) { return; }
 
 function mxz_t() { global $wpdb; return $wpdb->prefix . 'mxz_log'; }
 add_action( 'init', function () {
-	if ( get_option( 'mxz_db_version' ) !== '1' ) {
+	if ( get_option( 'mxz_db_version' ) !== '2' ) {
 		global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php'; $c = $wpdb->get_charset_collate();
 		dbDelta( 'CREATE TABLE ' . mxz_t() . " (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -19,10 +19,12 @@ add_action( 'init', function () {
 			zeit datetime NOT NULL,
 			art varchar(2) NOT NULL DEFAULT 'a',
 			wert int(11) NOT NULL DEFAULT 1,
+			notiz text NULL,
 			PRIMARY KEY  (id),
 			KEY user_z_tag (user_id,zaehler,tag)
 		) $c;" );
-		update_option( 'mxz_db_version', '1', false );
+		if ( ! $wpdb->get_var( 'SHOW COLUMNS FROM ' . mxz_t() . " LIKE 'notiz'" ) ) { $wpdb->query( 'ALTER TABLE ' . mxz_t() . ' ADD notiz text NULL' ); }
+		update_option( 'mxz_db_version', '2', false );
 	}
 	// Daten des frueheren Reality-Check-Zaehlers uebernehmen (einmalig)
 	if ( ! get_option( 'mxz_migriert' ) ) {
@@ -33,7 +35,8 @@ add_action( 'init', function () {
 		}
 		update_option( 'mxz_migriert', 1, false );
 	}
-} );
+	mxz_dank_sicher();
+}, 0 );
 add_action( 'delete_user', function ( $uid ) { global $wpdb; $wpdb->delete( mxz_t(), array( 'user_id' => $uid ) ); } );
 
 // ---------------------------------------------------------------------------
@@ -46,6 +49,8 @@ function mxz_standard() {
 			'hilfe' => "Such dir einen Anker: einen Ort oder ein Ereignis, das in deinen Träumen oft vorkommt, zum Beispiel eine Toilette. Jedes Mal, wenn du im Alltag dort bist, machst du einen Reality Check. So machst du ihn irgendwann auch im Traum.\nHalte inne und frage dich ernsthaft: „Träume ich gerade?“ Dann prüfe wirklich:\nSchau auf deine Hände. Sind es normale Hände mit fünf Fingern?\nLies einen Text, schau weg und lies ihn nochmal. Bleibt er gleich?\nHalte dir die Nase zu und versuche zu atmen. Geht es trotzdem?\nTippe erst, wenn du es wirklich geprüft hast. Zehn echte am Tag sind besser als dreißig im Vorbeigehen." ),
 		array( 'slug' => 'bewusst', 'titel' => 'Bewusst geworden', 'icon' => '🌟', 'art' => 'tipp', 'knopf' => 'Ich bin bewusst', 'knopf2' => '', 'label2' => '', 'ziel' => 10, 'aktiv' => 1, 'gemeinsam' => 1,
 			'hilfe' => "Wie oft wirst du heute bewusst? Tippe, wenn du dich aus dem Autopiloten holst:\nIch bemerke meinen Atem.\nIch spüre meinen Körper.\nIch merke, wo meine Gedanken gerade sind.\nEin Moment reicht. Es geht um das Aufwachen, nicht um Perfektion." ),
+		array( 'slug' => 'dankbarkeit', 'titel' => 'Dankbarkeit', 'icon' => '🙏', 'art' => 'tipp', 'knopf' => 'Festhalten', 'knopf2' => '', 'label2' => '', 'ziel' => 3, 'aktiv' => 1, 'gemeinsam' => 1,
+			'hilfe' => "Dankbarkeit ist kein Abhaken. Es ist ein kurzes Innehalten: was ist schon da, das du sonst übergehst.\nInnere Demut heißt nicht, dich klein zu machen. Es heißt zu merken, dass vieles nicht nur von dir kommt. Ein Mensch, ein Moment, der Körper, der Atem, dass du hier bist.\nSchreib einen konkreten Satz, keine allgemeine Liste. Ein echter Satz ist mehr als zehn allgemeine." ),
 		array( 'slug' => 'meditation', 'titel' => 'Meditation', 'icon' => '🧘', 'art' => 'minuten', 'knopf' => 'Meditation eintragen', 'knopf2' => '', 'label2' => '', 'ziel' => 20, 'aktiv' => 1, 'gemeinsam' => 1,
 			'hilfe' => "Starte den Timer, wenn du dich hinsetzt, und beende ihn, wenn du fertig bist. Oder trage die Minuten danach ein.\nKurz und regelmäßig ist besser als selten und lang." ),
 		array( 'slug' => 'einschlafen', 'titel' => 'Einschlaf-Intention', 'icon' => '🌙', 'art' => 'tagesmal', 'knopf' => 'Intention gesetzt', 'knopf2' => '', 'label2' => '', 'ziel' => 1, 'aktiv' => 1,
@@ -64,7 +69,40 @@ function mxz_liste( $nur_aktive = true ) {
 }
 function mxz_c( $slug ) { $l = mxz_liste(); return $l[ $slug ] ?? null; }
 function mxz_ziele( $art ) { return 'minuten' === $art ? array( 10, 20, 30, 45, 60 ) : ( 'tipp' === $art ? array( 5, 10, 15, 20, 30 ) : array() ); }
-function mxz_ziel( $uid, $c ) { $z = (int) get_user_meta( $uid, 'mxz_ziel_' . $c['slug'], true ); $ok = mxz_ziele( $c['art'] ); return $ok && in_array( $z, $ok, true ) ? $z : max( 1, (int) $c['ziel'] ); }
+function mxz_ziel_wahl( $c ) { return 'dankbarkeit' === $c['slug'] ? array( 1, 3, 5 ) : mxz_ziele( $c['art'] ); }
+function mxz_ziel( $uid, $c ) { $z = (int) get_user_meta( $uid, 'mxz_ziel_' . $c['slug'], true ); $ok = mxz_ziel_wahl( $c ); return $ok && in_array( $z, $ok, true ) ? $z : max( 1, (int) $c['ziel'] ); }
+function mxz_dank_eintrag() {
+	foreach ( mxz_standard() as $c ) { if ( 'dankbarkeit' === $c['slug'] ) { return $c; } }
+	return null;
+}
+function mxz_dank_sicher() {
+	if ( get_option( 'mxz_dank_16511' ) ) { return; }
+	update_option( 'mxz_dank_16511', 1, false );
+	$d = get_option( 'mxz_def', false );
+	if ( ! is_array( $d ) || ! $d ) { return; }
+	foreach ( $d as $c ) { if ( ( $c['slug'] ?? '' ) === 'dankbarkeit' ) { return; } }
+	$e = mxz_dank_eintrag(); if ( ! $e ) { return; }
+	$neu = array(); $drin = false;
+	foreach ( $d as $c ) {
+		$neu[] = $c;
+		if ( ! $drin && ( $c['slug'] ?? '' ) === 'bewusst' ) { $neu[] = $e; $drin = true; }
+	}
+	if ( ! $drin ) { array_splice( $neu, min( 2, count( $neu ) ), 0, array( $e ) ); }
+	update_option( 'mxz_def', $neu, false );
+}
+function mxz_dank_liste_html( $uid ) {
+	global $wpdb;
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, zeit, notiz FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='dankbarkeit' AND notiz<>'' ORDER BY id DESC LIMIT 20", $uid ) );
+	if ( ! $rows ) { return ''; }
+	$h = '<div class="mxk-card"><h3>Wofür du dankbar warst</h3><ul class="mxz-notizen">';
+	foreach ( $rows as $n ) { $h .= '<li><small>' . esc_html( date_i18n( 'j. F', strtotime( $n->tag . ' 12:00:00' ) ) . ' · ' . mysql2date( 'H:i', $n->zeit ) ) . '</small><p>' . esc_html( $n->notiz ) . '</p></li>'; }
+	return $h . '</ul></div>';
+}
+function mxz_notiz_text() {
+	$t = isset( $_POST['notiz'] ) ? sanitize_textarea_field( wp_unslash( $_POST['notiz'] ) ) : '';
+	$t = trim( preg_replace( '/\s+/u', ' ', $t ) );
+	return mxz_len( $t, 400 );
+}
 
 // ---------------------------------------------------------------------------
 // Auswertung
@@ -152,7 +190,9 @@ add_action( 'admin_post_mxz_plus', function () {
 		$id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler=%s AND tag=%s AND art='a' LIMIT 1", $uid, $c['slug'], $heute ) );
 		if ( $id ) { $wpdb->delete( mxz_t(), array( 'id' => $id ) ); } else { $wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => $c['slug'], 'tag' => $heute, 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => 1 ) ); }
 	} elseif ( ( $vor >= 1 || $vor < 0 ) && $tagesn < 300 ) {
-		if ( false === $wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => $c['slug'], 'tag' => $heute, 'zeit' => current_time( 'mysql' ), 'art' => $art, 'wert' => $wert ) ) ) { $GLOBALS['mxz_dbg'] = 'Datenbank: ' . $wpdb->last_error; }
+		$row = array( 'user_id' => $uid, 'zaehler' => $c['slug'], 'tag' => $heute, 'zeit' => current_time( 'mysql' ), 'art' => $art, 'wert' => $wert );
+		if ( 'dankbarkeit' === $c['slug'] ) { $notiz = mxz_notiz_text(); if ( '' !== $notiz ) { $row['notiz'] = $notiz; } }
+		if ( false === $wpdb->insert( mxz_t(), $row ) ) { $GLOBALS['mxz_dbg'] = 'Datenbank: ' . $wpdb->last_error; }
 	} else { $GLOBALS['mxz_dbg'] = 'Zu schnell hintereinander oder Tageslimit (Sperre ' . $vor . ' s, heute ' . $tagesn . ').'; }
 	mxz_antwort( $uid, $c );
 } );
@@ -169,7 +209,7 @@ add_action( 'admin_post_mxz_anker', function () {
 } );
 add_action( 'admin_post_mxz_ziel', function () {
 	mxco_need_login(); mxz_pruefen(); $c = mxz_post_c(); $z = (int) ( $_POST['ziel'] ?? 0 );
-	if ( in_array( $z, mxz_ziele( $c['art'] ), true ) ) { update_user_meta( get_current_user_id(), 'mxz_ziel_' . $c['slug'], $z ); }
+	if ( in_array( $z, mxz_ziel_wahl( $c ), true ) ) { update_user_meta( get_current_user_id(), 'mxz_ziel_' . $c['slug'], $z ); }
 	mxz_antwort( get_current_user_id(), $c );
 } );
 
@@ -203,7 +243,9 @@ function mxz_css_js() {
 	. '.mxz-fuss{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.mxz-min{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.mxz-min .mxz-f{flex:1 1 60px}.mxz-min .mxk-btn{width:100%;padding:14px 6px!important}'
 	. '.mxz-eig{display:flex;gap:8px;margin:8px 0}.mxz-nach select,.mxz-nach input{display:block;width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #cfc8f0;font-size:16px;margin:4px 0 10px}.mxz-eig input{flex:1 1 0;width:0;min-width:0;padding:12px;border-radius:12px;border:1px solid #cfc8f0;font-size:16px}.mxz-eig button{flex:0 0 auto;width:auto!important;padding:12px 20px!important}'
 	. '.mxz-liste{display:grid;gap:12px}.mxz-liste .mxk-card{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0!important}.mxz-liste h3{margin:0 0 2px!important}.mxz-liste p{margin:0!important}'
-	. '.mxz-balken{height:8px;background:#ece8fa;border-radius:6px;overflow:hidden;margin:10px 0}.mxz-balken span{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#4b2fd0);border-radius:6px}';
+	. '.mxz-balken{height:8px;background:#ece8fa;border-radius:6px;overflow:hidden;margin:10px 0}.mxz-balken span{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#4b2fd0);border-radius:6px}'
+	. '.mxz-erk{text-align:left;font-size:15px;line-height:1.45;margin:10px 0!important;color:#2a1f5c}.mxz-dank textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;padding:12px;border-radius:12px;border:1px solid #cfc8f0;font-size:16px;margin:8px 0 10px;text-align:left}'
+	. '.mxz-notizen{list-style:none;margin:0;padding:0;text-align:left}.mxz-notizen li{padding:10px 0;border-top:1px solid #ece8fa}.mxz-notizen small{display:block;font-size:12px;opacity:.7}.mxz-notizen p{margin:3px 0 0!important}';
 	$js = '(function(){if(window.mxzInit)return;window.mxzInit=1;function mxLive(){if(!window.fetch||!window.DOMParser)return;setTimeout(function(){var u=location.href+(location.href.indexOf("?")<0?"?":"&")+"mxlive="+Date.now();fetch(u,{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html");[".mxz-gem",".mxtg-paar",".mxtg-ring-card",".mxtg-chcard"].forEach(function(q){var o=document.querySelectorAll(q),n=d.querySelectorAll(q);if(o.length&&o.length===n.length){for(var i=0;i<o.length;i++){o[i].replaceWith(document.importNode(n[i],true))}}})}).catch(function(){})},400)}var tm=null,t0=0;function set(z,k,v){document.querySelectorAll("[data-mxz=\""+z+":"+k+"\"]").forEach(function(n){n.textContent=v})}'
 	. 'document.addEventListener("submit",function(e){var f=e.target;if(!f.classList||!f.classList.contains("mxz-f"))return;if(f.classList.contains("mxz-zf"))return;e.preventDefault();if(!window.fetch){f.submit();return}var b=f.querySelector("button");var d=new FormData(f);d.append("ajax","1");'
 	. 'var opt=null;if(f.getAttribute("data-opt")){var zz=f.querySelector("[name=z]").value,el=document.querySelector("[data-mxz=\""+zz+":heute\"]");if(el&&/^\d+$/.test(el.textContent.trim())){opt=[zz,el.textContent.trim()];set(zz,"heute",String(parseInt(opt[1],10)+1))}}if(b)b.disabled=false;var url=f.action;try{var uu=new URL(f.action,location.href);url=location.origin+uu.pathname+uu.search}catch(q){}fetch(url,{method:"POST",body:d,credentials:"same-origin"}).then(function(x){if(!x.ok){throw new Error("Fehler "+x.status)}if(x.redirected){throw new Error("Umgeleitet nach "+x.url)}return x.text()}).then(function(t){var i=t.indexOf("{"),k=t.lastIndexOf("}");var vor=function(){return t.replace(/<style[^>]*>[^<]*<\/style>/g," ").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,110)};if(i<0||k<i){throw new Error("Antwort ohne Daten: "+vor())}try{return JSON.parse(t.slice(i,k+1))}catch(z){throw new Error("Keine Daten, Seite: "+vor())}}).then(function(j){if(!j||!j.success){if(opt)set(opt[0],"heute",opt[1]);set(f.querySelector("[name=z]").value,"sub","Das hat gerade nicht geklappt. Bitte Seite neu laden.");return}var s=j.data,z=s.z;set(z,"heute",s.heute_txt);set(z,"klein",s.klein);set(z,"serie",s.serie);set(z,"woche",s.woche);set(z,"gesamt",s.gesamt);set(z,"sub",s.dbg?("Nicht gespeichert: "+s.dbg):s.sub);mxLive();'
@@ -221,7 +263,7 @@ function mxz_strip_html( $uid ) {
 	foreach ( $liste as $c ) {
 		$s = mxz_stand( $uid, $c ); $z = $c['slug']; $url = mxz_url( $c );
 		$h .= '<div class="mxz-mini"><a class="mxz-ml" href="' . esc_url( $url ) . '"><span class="mxz-mi">' . esc_html( $c['icon'] ) . '</span><span class="mxz-mz" data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span><span class="mxz-mk" data-mxz="' . esc_attr( $z ) . ':klein">' . esc_html( $s['klein'] ) . '</span><span class="mxz-mn">' . esc_html( $c['titel'] ) . '</span></a>';
-		if ( 'tipp' === $c['art'] ) { $h .= mxz_form( 'mxz_plus', $c, '+ 1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) ); }
+		if ( 'tipp' === $c['art'] && 'dankbarkeit' !== $z ) { $h .= mxz_form( 'mxz_plus', $c, '+ 1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) ); }
 		$h .= '</div>';
 	}
 	return $h . '</div>';
@@ -263,12 +305,17 @@ function mxz_detail( $uid, $c ) {
 		$h .= '</div><form method="post" class="mxz-f mxz-eig" action="' . esc_url( mxz_post_url() ) . '"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="mxz_plus"><input type="hidden" name="z" value="' . esc_attr( $z ) . '">' . wp_nonce_field( 'mxz_plus', '_wpnonce', true, false ) . '<input type="number" name="wert" min="1" max="240" placeholder="Minuten" inputmode="numeric" required><button class="mxk-btn mxk-btn2">Eintragen</button></form>';
 	} elseif ( 'tagesmal' === $art ) {
 		$h .= mxz_form( 'mxz_plus', $c, ( $s['heute'] ? 'Erledigt, nochmal tippen zum Zurücknehmen' : $c['knopf'] ), 'mxk-btn mxz-gross', array( 'art' => 'a' ) );
+	} elseif ( 'dankbarkeit' === $z ) {
+		foreach ( array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', (string) $c['hilfe'] ) ) ) ) as $zl ) { $h .= '<p class="mxz-erk">' . esc_html( $zl ) . '</p>'; }
+		$h .= '<form method="post" class="mxz-f mxz-zf mxz-dank" action="' . esc_url( mxz_post_url() ) . '"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="mxz_plus"><input type="hidden" name="z" value="' . esc_attr( $z ) . '"><input type="hidden" name="art" value="a">' . wp_nonce_field( 'mxz_plus', '_wpnonce', true, false )
+			. '<textarea name="notiz" maxlength="400" rows="3" placeholder="Wofür bist du gerade dankbar?"></textarea><button class="mxk-btn mxz-gross">Festhalten</button></form>';
 	} else {
 		$h .= mxz_form( 'mxz_plus', $c, $c['knopf'], 'mxk-btn mxz-gross', array( 'art' => 'a' ) );
 		if ( '' !== $c['knopf2'] ) { $h .= mxz_form( 'mxz_plus', $c, $c['knopf2'], 'mxk-btn mxk-btn2 mxz-zweit', array( 'art' => 'b' ) ); }
 		if ( 'reality' === $z || ! empty( $c['knopf3'] ) ) { $h .= mxz_form( 'mxz_plus', $c, ! empty( $c['knopf3'] ) ? $c['knopf3'] : 'Gerade war ich im Programm', 'mxk-btn mxk-btn2 mxz-zweit', array( 'art' => 'c' ) ); }
 	}
 	$h .= '<p class="mxk-small mxz-meld" aria-live="polite" data-mxz="' . esc_attr( $z ) . ':sub">' . esc_html( $s['sub'] ) . '</p></div>';
+	if ( 'dankbarkeit' === $z ) { $h .= mxz_dank_liste_html( $uid ); }
 	if ( ! empty( $c['anker'] ) ) {
 		$an = (string) get_user_meta( $uid, 'mxz_anker_' . $z, true );
 		$h .= '<div class="mxk-card"><h3>Mein Anker</h3><p class="mxk-small">Ein Ort oder Moment, der in deinen Träumen oft vorkommt, zum Beispiel die Toilette. Immer dort machst du einen Reality Check.</p>'
@@ -281,9 +328,9 @@ function mxz_detail( $uid, $c ) {
 	$h .= '<div class="mxk-card"><h3>Die letzten 7 Tage</h3><div class="mxz-tage">';
 	foreach ( $s['tage'] as $d => $n ) { $h .= '<div class="mxz-tag"><span class="mxz-sb"><i style="height:' . (int) round( 100 * $n / $max ) . '%"></i></span><b>' . (int) $n . '</b><small>' . esc_html( date_i18n( 'D', strtotime( $d ) ) ) . '</small></div>'; }
 	$h .= '</div></div>';
-	$opt = ''; foreach ( mxz_ziele( $art ) as $zz ) { $opt .= '<option value="' . $zz . '"' . selected( $s['ziel'], $zz, false ) . '>' . $zz . '</option>'; }
+	$opt = ''; foreach ( mxz_ziel_wahl( $c ) as $zz ) { $opt .= '<option value="' . $zz . '"' . selected( $s['ziel'], $zz, false ) . '>' . $zz . '</option>'; }
 	$h .= '<div class="mxk-card mxz-fuss">' . ( $opt ? '<form method="post" class="mxz-f mxz-zf" action="' . esc_url( mxz_post_url() ) . '"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="mxz_ziel"><input type="hidden" name="z" value="' . esc_attr( $z ) . '">' . wp_nonce_field( 'mxz_plus', '_wpnonce', true, false ) . '<label class="mxk-small">Mein Tagesziel <select name="ziel" onchange="this.form.submit()">' . $opt . '</select>' . ( 'minuten' === $art ? ' Minuten' : '' ) . '</label></form>' : '<span></span>' ) . ( 'tagesmal' === $art ? '' : mxz_form( 'mxz_zurueck', $c, 'Letzten Eintrag rückgängig', 'mxk-btn mxk-btn2 mxco-sm' ) ) . '</div>';
-	if ( '' !== trim( $c['hilfe'] ) ) { $zeilen = array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', $c['hilfe'] ) ) ) ); $h .= '<div class="mxk-card"><details><summary><b>So geht das</b></summary>'; foreach ( $zeilen as $zl ) { $h .= '<p>' . esc_html( $zl ) . '</p>'; } $h .= '</details></div>'; }
+	if ( 'dankbarkeit' !== $z && '' !== trim( $c['hilfe'] ) ) { $zeilen = array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', $c['hilfe'] ) ) ) ); $h .= '<div class="mxk-card"><details><summary><b>So geht das</b></summary>'; foreach ( $zeilen as $zl ) { $h .= '<p>' . esc_html( $zl ) . '</p>'; } $h .= '</details></div>'; }
 	return $h . '</div>';
 }
 function mxz_uebersicht( $uid ) {
