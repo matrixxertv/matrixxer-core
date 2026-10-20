@@ -1,7 +1,7 @@
 <?php
 /**
  * Matrixxer Core: Praxis-Labor (Praefix mxlb_).
- * Wach / Nachtlabor / Gemeinsam oben auf Community-Start und App. Kacheln bleiben darunter.
+ * Wach / Nachtlabor / Gemeinsam oben auf Community-Start und App. Standard zugeklappt (nur Reiter + Pfeil).
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( ! function_exists( 'mxco_url' ) ) { return; }
