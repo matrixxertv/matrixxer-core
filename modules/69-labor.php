@@ -183,8 +183,12 @@ function mxlb_css() {
 	. '.mxlb a{color:#3b1fa8!important;font-weight:700;text-decoration:underline}'
 	. '.mxlb a.mxk-btn,.mxlb button.mxk-btn{text-decoration:none!important;background:#5b34d1!important;color:#fff!important;border:0!important;box-shadow:none}'
 	. '.mxlb a.mxk-btn2,.mxlb button.mxk-btn2{text-decoration:none!important;background:#fff!important;color:#14112b!important;border:2px solid #5b34d1!important}'
-	. '.mxlb-nav{display:flex;gap:6px;margin:0 0 12px}'
+	. '.mxlb-top{display:flex;align-items:stretch;gap:6px;margin:0 0 0}'
+	. '.mxlb-nav{display:flex;gap:6px;flex:1;min-width:0;margin:0}'
 	. '.mxlb-nav button{flex:1;padding:11px 6px;border-radius:12px;border:2px solid #5b34d1;background:#fff;color:#14112b;font-weight:800;font-size:13px;cursor:pointer}'
+	. '.mxlb-toggle{flex:0 0 44px;border-radius:12px;border:2px solid #5b34d1;background:#fff;color:#14112b;font-size:18px;line-height:1;cursor:pointer;font-weight:800}'
+	. '.mxlb.is-zu{padding-bottom:12px}.mxlb.is-zu .mxlb-top{margin:0}.mxlb.is-zu .mxlb-body{display:none}'
+	. '.mxlb:not(.is-zu) .mxlb-top{margin:0 0 12px}.mxlb-toggle .mxlb-pfeil{display:inline-block;transition:transform .15s ease}.mxlb:not(.is-zu) .mxlb-toggle .mxlb-pfeil{transform:rotate(180deg)}'
 	. '.mxlb[data-p=wach] .mxlb-nav [data-p=wach],.mxlb[data-p=nacht] .mxlb-nav [data-p=nacht],.mxlb[data-p=gemeinsam] .mxlb-nav [data-p=gemeinsam]{background:#5b34d1;color:#fff}'
 	. '.mxlb-w{display:none}.mxlb[data-p=wach] .mxlb-w[data-p=wach],.mxlb[data-p=nacht] .mxlb-w[data-p=nacht],.mxlb[data-p=gemeinsam] .mxlb-w[data-p=gemeinsam]{display:block}'
 	. '.mxlb-box{margin:0 0 12px;padding:14px;border-radius:16px;background:#fff;border:2px solid #5b34d1}'
@@ -202,18 +206,21 @@ function mxlb_css() {
 	. '.mxlb textarea{min-height:88px}'
 	. '.mxlb-ok{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#f3efff;color:#14112b;font-weight:700;border:2px solid #5b34d1}'
 	. '.mxlb-ok.fehl{background:#fdeaea;color:#14112b;border-color:#a62523}'
-	. '.mxlb-hin{margin:10px 0 0!important;font-size:12.5px;opacity:.75}'
 	. '.mxlb-hyp{margin:0 0 6px;font-size:13.5px}'
 	. '.mxlb-live{font-size:28px;font-weight:800;line-height:1.1;margin:0 0 6px}'
 	. '.mxa .mxlb{background:#efe8ff;border-color:#5b34d1;color:#14112b}'
-	. '.mxa .mxlb h3,.mxa .mxlb h4,.mxa .mxlb p,.mxa .mxlb .mxk-small,.mxa .mxlb-live,.mxa .mxlb-hin{color:#14112b}'
+	. '.mxa .mxlb h3,.mxa .mxlb h4,.mxa .mxlb p,.mxa .mxlb .mxk-small,.mxa .mxlb-live{color:#14112b}'
 	. '.mxa .mxlb-box{background:#fff;border-color:#5b34d1}'
 	. '.mxa .mxlb-ok{background:#f3efff;color:#14112b;border:2px solid #5b34d1}'
 	. '</style>';
 }
 function mxlb_js() {
-	return '<script>(function(){var box=document.querySelector(".mxlb");if(!box)return;var k="mxlb_tab";try{var s=localStorage.getItem(k);if(s&&!/mxlb=/.test(location.search))box.setAttribute("data-p",s)}catch(e){}'
-	. 'box.querySelectorAll(".mxlb-nav button").forEach(function(b){b.addEventListener("click",function(){var p=this.getAttribute("data-p");box.setAttribute("data-p",p);try{localStorage.setItem(k,p)}catch(e){}})});'
+	return '<script>(function(){var box=document.querySelector(".mxlb");if(!box)return;var k="mxlb_tab",kz="mxlb_zu";'
+	. 'try{var s=localStorage.getItem(k);if(s&&!/mxlb=/.test(location.search))box.setAttribute("data-p",s)}catch(e){}'
+	. 'var offen=/mxlb_ok=/.test(location.search);try{if(!offen&&localStorage.getItem(kz)!=="0")box.classList.add("is-zu")}catch(e){if(!offen)box.classList.add("is-zu")}'
+	. 'if(offen){box.classList.remove("is-zu");try{localStorage.setItem(kz,"0")}catch(e){}}'
+	. 'var tog=box.querySelector(".mxlb-toggle");if(tog)tog.addEventListener("click",function(){var zu=box.classList.toggle("is-zu");try{localStorage.setItem(kz,zu?"1":"0")}catch(e){}tog.setAttribute("aria-expanded",zu?"false":"true")});'
+	. 'box.querySelectorAll(".mxlb-nav button").forEach(function(b){b.addEventListener("click",function(){var p=this.getAttribute("data-p");box.setAttribute("data-p",p);box.classList.remove("is-zu");try{localStorage.setItem(k,p);localStorage.setItem(kz,"0")}catch(e){}if(tog)tog.setAttribute("aria-expanded","true")})});'
 	. 'box.querySelectorAll("form.mxlb-f, .mxlb-w form").forEach(function(f){f.addEventListener("submit",function(){var t=document.createElement("input");t.type="hidden";t.name="mxlb_tab";t.value=box.getAttribute("data-p")||"wach";if(!f.querySelector("[name=mxlb_tab]"))f.appendChild(t)})});})();</script>';
 }
 function mxlb_html( $uid, $app = false ) {
@@ -229,9 +236,11 @@ function mxlb_html( $uid, $app = false ) {
 		global $wpdb; $akt = $wpdb->get_row( $wpdb->prepare( 'SELECT art, text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, mxtr_vorsatz_abend() ) );
 	}
 	$typen = function_exists( 'mxtr_vtypen' ) ? mxtr_vtypen() : array();
-	$h = mxlb_css() . '<div class="mxlb" data-p="' . esc_attr( $def ) . '"><div class="mxlb-nav" role="tablist">'
+	$h = mxlb_css() . '<div class="mxlb is-zu" data-p="' . esc_attr( $def ) . '"><div class="mxlb-top">'
+		. '<div class="mxlb-nav" role="tablist">'
 		. '<button type="button" data-p="wach">Wach</button><button type="button" data-p="nacht">Nachtlabor</button><button type="button" data-p="gemeinsam">Gemeinsam</button></div>'
-		. mxlb_meld();
+		. '<button type="button" class="mxlb-toggle" aria-expanded="false" aria-label="Praxis-Labor aufklappen"><span class="mxlb-pfeil" aria-hidden="true">▼</span></button></div>'
+		. '<div class="mxlb-body">' . mxlb_meld();
 
 	$h .= '<div class="mxlb-w" data-p="wach"><h3>' . esc_html( $pr['titel'] ) . ( $w ? ' · Woche ' . (int) $w : '' ) . '</h3><p>' . esc_html( $pr['satz'] ) . '</p>';
 	if ( ! empty( $wk['aufgabe'] ) ) { $h .= '<p class="mxk-small">' . esc_html( wp_trim_words( wp_strip_all_tags( $wk['aufgabe'] ), 28 ) ) . '</p>'; }
@@ -295,7 +304,7 @@ function mxlb_html( $uid, $app = false ) {
 	if ( function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus() ) { $h .= '<a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'buddy' ) ) ) . '">Buddy</a>'; }
 	$h .= '</div></div>';
 
-	$h .= '<p class="mxlb-hin">Darunter bleiben alle Kacheln wie bisher.</p></div>' . mxlb_js();
+	$h .= '</div></div>' . mxlb_js();
 	return $h;
 }
 
