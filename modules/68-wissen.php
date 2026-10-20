@@ -4,7 +4,7 @@
  * Ein KI-Assistent, der Fragen aus den eigenen Inhalten beantwortet (Blog, Beitraege aus den Videos, eigene Texte wie Buecher)
  * und in eurem Ton spricht. Quellen werden genannt. Bei direkter Nachfrage sagt er ehrlich, dass er der Assistent ist.
  * Zugang: zuerst nur Administratoren (Schalter unter Werkzeuge > Wissens-Assistent). Die Texte liegen in einer eigenen Tabelle,
- * die Suche arbeitet mit Wortstaemmen, die Antwort kommt von Claude (Schluessel wie beim YouTube-Modul).
+ * die Suche arbeitet mit Embeddings (Inhalt, nicht nur Wort), YouTube-Transkripte liegen im selben Index.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -92,7 +92,34 @@ add_action( 'save_post_post', function ( $id, $p ) {
 	if ( wp_is_post_revision( $id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) { return; }
 	mxw_beitrag_einlesen( $id );
 }, 30, 2 );
-add_action( 'before_delete_post', function ( $id ) { global $wpdb; $wpdb->delete( mxw_t(), array( 'typ' => 'post', 'qid' => (int) $id ) ); } );
+add_action( 'before_delete_post', function ( $id ) { global $wpdb; $wpdb->delete( mxw_t(), array( 'typ' => 'post', 'qid' => (int) $id ) ); $wpdb->delete( mxw_t(), array( 'typ' => 'yt', 'qid' => (int) $id ) ); } );
+function mxw_yt_aus_beitrag( $id ) {
+	$id = (int) $id; $t = (string) get_post_meta( $id, 'ytab_transcript', true );
+	if ( '' === trim( $t ) ) { return 0; }
+	$p = get_post( $id ); if ( ! $p ) { return 0; }
+	$titel = get_the_title( $p ); if ( false === stripos( $titel, 'video' ) ) { $titel .= ' (Video)'; }
+	return mxw_speichern( 'yt', $id, $titel, get_permalink( $p ), 'de', $titel . "\n\n" . mxw_klartext( $t ) );
+}
+function mxw_yt_einlesen( $post_id, $titel, $url, $transcript ) {
+	$post_id = (int) $post_id; $transcript = trim( (string) $transcript );
+	if ( $post_id && $transcript ) { update_post_meta( $post_id, 'ytab_transcript', $transcript ); }
+	if ( ! $transcript ) { return 0; }
+	if ( $post_id ) { return mxw_yt_aus_beitrag( $post_id ); }
+	return mxw_speichern( 'yt', abs( crc32( (string) $url ) ), $titel . ' (Video)', $url, 'de', $titel . "\n\n" . mxw_klartext( $transcript ) );
+}
+add_action( 'mxw_yt_batch', function ( $off ) {
+	$off = (int) $off; $per = 15;
+	$ids = get_posts( array( 'post_type' => 'post', 'post_status' => array( 'publish', 'draft' ), 'numberposts' => $per, 'offset' => $off, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids', 'suppress_filters' => true, 'meta_key' => 'ytab_transcript' ) );
+	foreach ( $ids as $id ) { mxw_yt_aus_beitrag( $id ); }
+	if ( count( $ids ) >= $per ) { wp_schedule_single_event( time() + 4, 'mxw_yt_batch', array( $off + $per ) ); }
+}, 10, 1 );
+add_action( 'init', function () {
+	if ( ! current_user_can( 'manage_options' ) || wp_doing_ajax() || get_option( 'mxw_yt_scan' ) ) { return; }
+	$n = (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->postmeta} WHERE meta_key='ytab_transcript' AND meta_value<>''" );
+	if ( $n < 1 ) { update_option( 'mxw_yt_scan', 'leer', false ); return; }
+	update_option( 'mxw_yt_scan', 'läuft', false );
+	wp_schedule_single_event( time() + 8, 'mxw_yt_batch', array( 0 ) );
+}, 22 );
 
 // Alle Beitraege in Paketen im Hintergrund einlesen
 add_action( 'mxw_batch', function ( $off ) {
@@ -346,23 +373,36 @@ function mxw_suche_worte( $q, $max = 8 ) {
 	return $out;
 }
 function mxw_suche( $q, $max = 8 ) {
+	$q = trim( $q . ' ' . mxw_glossar_erweitern( $q ) );
 	$qv = mxw_embed_texte( array( $q ) );
 	if ( empty( $qv[0] ) ) { return mxw_suche_worte( $q, $max ); }
 	global $wpdb;
-	$rows = $wpdb->get_results( 'SELECT id,typ,qid,titel,url,teil,von,text,vec FROM ' . mxw_t() . " WHERE vec IS NOT NULL AND vec<>''" );
-	if ( ! $rows ) { return mxw_suche_worte( $q, $max ); }
+	$heads = $wpdb->get_results( 'SELECT id,typ,qid,titel,url,teil,von,vec FROM ' . mxw_t() . " WHERE teil=1 AND vec IS NOT NULL AND vec<>''" );
+	if ( ! $heads ) { return mxw_suche_worte( $q, $max ); }
+	$top = array();
+	foreach ( $heads as $r ) {
+		$v = json_decode( (string) $r->vec, true ); if ( ! is_array( $v ) ) { continue; }
+		$s = mxw_cos( $qv[0], $v ); if ( $s < 0.18 ) { continue; }
+		$top[] = array( $s, $r->typ, (int) $r->qid );
+	}
+	usort( $top, function ( $a, $b ) { return $b[0] <=> $a[0]; } );
+	$top = array_slice( $top, 0, 18 );
+	if ( ! $top ) { return mxw_suche_worte( $q, $max ); }
+	$or = array(); $args = array();
+	foreach ( $top as $x ) { $or[] = '(typ=%s AND qid=%d)'; $args[] = $x[1]; $args[] = $x[2]; }
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id,typ,qid,titel,url,teil,von,text,vec FROM ' . mxw_t() . ' WHERE (' . implode( ' OR ', $or ) . ") AND vec IS NOT NULL AND vec<>''", $args ) );
 	$scored = array();
 	foreach ( $rows as $r ) {
 		$v = json_decode( (string) $r->vec, true ); if ( ! is_array( $v ) ) { continue; }
-		$s = mxw_cos( $qv[0], $v ); if ( $s < 0.22 ) { continue; }
-		$scored[] = array( $s, $r );
+		$s = mxw_cos( $qv[0], $v ); if ( $s < 0.20 ) { continue; }
+		unset( $r->vec ); $scored[] = array( $s, $r );
 	}
 	usort( $scored, function ( $a, $b ) { return $b[0] <=> $a[0]; } );
 	$out = array(); $je = array();
 	foreach ( $scored as $x ) {
 		$r = $x[1]; $key = $r->typ . ':' . $r->qid;
 		if ( ( $je[ $key ] ?? 0 ) >= 3 ) { continue; }
-		$je[ $key ] = ( $je[ $key ] ?? 0 ) + 1; unset( $r->vec ); $out[] = $r;
+		$je[ $key ] = ( $je[ $key ] ?? 0 ) + 1; $out[] = $r;
 		if ( count( $out ) >= $max ) { break; }
 	}
 	return $out ?: mxw_suche_worte( $q, $max );
@@ -568,10 +608,6 @@ function mxw_claude( $system, $messages, $max = 1400 ) {
 	return array( false, 'Claude hat keinen Text geliefert.' );
 }
 
-function mxw_stichworte( $q ) {
-	list( $ok, $txt ) = mxw_claude( 'Du hilfst bei der Suche in einem deutschsprachigen Blog über Bewusstsein, Klarträume (luzides Träumen), Astralreisen, Matrix, Meditation, Zirbeldrüse, Träume, Spiritualität. Nenne zu der Frage 8 deutsche Suchbegriffe und Synonyme, die in passenden Artikeln stehen könnten (einzelne Wörter, auch Grundbegriffe und Anfänger-Themen). Denke quer: Diese Begriffe meinen bei den Autoren dasselbe, nutze alle Varianten: ' . str_replace( "\n", '; ', mxw_glossar_text() ) . ' Antworte nur mit den Wörtern, durch Leerzeichen getrennt.', array( array( 'role' => 'user', 'content' => mb_substr( $q, 0, 600 ) ) ), 80 );
-	return $ok ? mb_substr( trim( $txt ), 0, 300 ) : '';
-}
 add_action( 'wp_ajax_mxw_frage', function () {
 	check_ajax_referer( 'mxw' );
 	if ( ! mxw_darf() ) { wp_send_json_error( 'Kein Zugriff.' ); }
@@ -594,13 +630,7 @@ add_action( 'wp_ajax_mxw_frage', function () {
 	}
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
-	$chunks = mxw_suche( $q . ' ' . $letzte );
-	$sw = trim( mxw_glossar_erweitern( $q . ' ' . $letzte ) . ' ' . mxw_stichworte( $q . ' ' . $letzte ) ); // immer querdenken: Glossar und Claude-Stichworte
-	if ( '' !== $sw ) {
-		$mehr = mxw_suche( $sw, 8 ); $ids = array(); foreach ( $chunks as $c ) { $ids[ $c->id ] = 1; } $neu = array();
-		foreach ( $mehr as $c ) { if ( ! isset( $ids[ $c->id ] ) ) { $neu[] = $c; } }
-		$chunks = array_merge( array_slice( $chunks, 0, 7 ), array_slice( $neu, 0, 6 ) );
-	}
+	$chunks = mxw_suche( trim( $q . ' ' . $letzte ) );
 	$uebersicht = array();
 	if ( preg_match( '/artikel|beitr(ä|ae)ge|einstieg|anf(ä|ae)nger|anfang|empfiehl|empfehl|empfehlung|überblick|ueberblick|lesenswert|womit|beste[nrs]?\b|themen/iu', $q ) ) { // Frage nach Empfehlungen: Liste der meistgelesenen/-kommentierten Beitraege
 		foreach ( get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 40, 'orderby' => 'comment_count', 'order' => 'DESC', 'suppress_filters' => true ) ) as $p ) {
@@ -740,7 +770,9 @@ function mxw_admin_page() {
 	$posts = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='post'" ); $pch = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE typ='post'" );
 	$st = get_option( 'mxw_idx', array() ); $st = is_array( $st ) ? $st : array();
 	echo '<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:4px 22px 18px;margin:16px 0;max-width:900px"><h2>Quellen</h2>';
+	$ytn = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='yt'" );
 	echo '<p><strong>Blog-Beiträge:</strong> ' . $posts . ' Beiträge eingelesen (' . $pch . ' Abschnitte).' . ( ! empty( $st['state'] ) ? ' Stand: ' . esc_html( $st['state'] ) . ( 'läuft' === $st['state'] ? ' (' . (int) ( $st['done'] ?? 0 ) . ' von ca. ' . (int) ( $st['total'] ?? 0 ) . ')' : '' ) . '.' : '' ) . ' Neue und geänderte Beiträge werden automatisch aufgenommen.</p>';
+	echo '<p><strong>YouTube-Transkripte:</strong> ' . $ytn . ' Videos im selben Index (gesprochener Text, nicht nur der umgeschriebene Artikel). Neue Videos kommen automatisch dazu.</p>';
 	echo '<p>' . esc_html( mxw_vec_status() ) . '</p>';
 	if ( mxw_embed_key() ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 12px">'; wp_nonce_field( 'mxw_embed' );

@@ -102,10 +102,6 @@ function mxa_css() {
 	. '.mxa-kopf p{margin:4px 0 0!important;color:#cfc8ff!important;font-size:15px}'
 	. '.mxa a.mxa-weiter{display:block;margin-top:14px;padding:13px 16px;border-radius:14px;background:linear-gradient(180deg,#7c4dff,#4b2fd0)!important;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:15px}'
 	. '.mxa a.mxa-weiter span{display:block;font-weight:400;font-size:13px;opacity:.85}'
-	. '.mxa-hier{margin:0 0 14px;padding:4px 0 0;border-radius:18px;background:#120c2e;border:1px solid rgba(255,255,255,.14);overflow:hidden}'
-	. '.mxa-hier b.mxa-hier-k{display:block;padding:12px 16px 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#bdb5f0}'
-	. '.mxa-hier a{display:block;padding:11px 16px;color:#fff!important;text-decoration:none!important;border-top:1px solid rgba(255,255,255,.08)}'
-	. '.mxa-hier a strong{display:block;font-size:15px}.mxa-hier a span{display:block;font-size:13px;color:#bdb5f0}'
 	. '.mxa-gitter{display:grid;grid-template-columns:1fr 1fr;gap:12px}'
 	. '.mxa a.mxa-k{display:flex;flex-direction:column;justify-content:space-between;min-height:128px;padding:16px 14px;border-radius:20px;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}'
 	. '.mxa a.mxa-k:active{background:#1e1550!important}'
@@ -204,36 +200,6 @@ function mxa_artikel_html( $id ) {
 	$n = 0; foreach ( mxa_blog_artikel() as $x ) { if ( (int) $x['id'] === (int) $id ) { continue; } $h .= mxa_blog_karte( $x ); if ( ++$n >= 4 ) { break; } }
 	return $h . '</div></div><div style="margin-top:14px"><a class="mxa-gl" style="display:inline-block;margin:0 6px 0 0" href="' . esc_url( $home ) . '">&larr; Zur Startseite</a><a class="mxa-gl" style="display:inline-block" href="' . esc_url( mxa_liste_url() ) . '">Zur Artikelübersicht</a></div></div>';
 }
-function mxa_genau_hier( $uid ) {
-	$z = array();
-	if ( function_exists( 'mxk_naechste_lektion' ) ) {
-		$n = mxk_naechste_lektion( $uid );
-		if ( $n ) { $z[] = array( 'Lektion', $n['title'] . ' · ' . $n['kurs'], $n['url'] ); }
-	}
-	if ( function_exists( 'mxco_stand' ) && function_exists( 'mxco_weeks' ) ) {
-		$s = mxco_stand( $uid ); $nr = count( $s ); $w = mxco_weeks();
-		if ( $nr && isset( $w[ $nr ] ) ) { $z[] = array( 'Woche', 'Woche ' . $nr . ': ' . $w[ $nr ]['titel'], mxco_url( array( 'woche' => $nr ) ) ); }
-		elseif ( function_exists( 'mxco_url' ) ) { $z[] = array( 'Woche', 'Community starten', mxco_url() ); }
-	}
-	if ( function_exists( 'mxtr_t' ) && function_exists( 'mxco_url' ) ) {
-		global $wpdb; $r = $wpdb->get_row( $wpdb->prepare( 'SELECT tag, art FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 1', $uid ) );
-		$heute = current_time( 'Y-m-d' );
-		if ( ! $r || $r->tag !== $heute ) { $z[] = array( 'Traum', 'Heutiges Protokoll fehlt noch', mxco_url( array( 'ansicht' => 'traum' ) ) . '#traumform' ); }
-		else { $z[] = array( 'Traum', 'Zuletzt: ' . mysql2date( 'j.n.', $r->tag ), mxco_url( array( 'ansicht' => 'traum' ) ) ); }
-	}
-	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_daten' ) && function_exists( 'mxco_url' ) ) {
-		$d = mxtg_daten( $uid ); $e = $d[ current_time( 'Y-m-d' ) ] ?? array(); $k = mxtg_karte( current_time( 'Y-m-d' ) );
-		$titel = ! empty( $e['k'] ) && $k ? ( (string) ( $k['t'] ?? $k['titel'] ?? 'Tageskarte' ) ) : 'Tageskarte noch nicht aufgedeckt';
-		$z[] = array( 'Tageskarte', $titel, mxco_url( array( 'ansicht' => 'tag' ) ) );
-	}
-	return $z;
-}
-function mxa_genau_hier_html( $uid ) {
-	$z = mxa_genau_hier( $uid ); if ( ! $z ) { return ''; }
-	$h = '<div class="mxa-hier"><b class="mxa-hier-k">Genau hier weitermachen</b>';
-	foreach ( $z as $x ) { $h .= '<a href="' . esc_url( $x[2] ) . '"><strong>' . esc_html( $x[0] ) . '</strong><span>' . esc_html( $x[1] ) . '</span></a>'; }
-	return $h . '</div>';
-}
 function mxa_shortcode() {
 	if ( isset( $_GET['artikel'] ) && 'liste' === sanitize_key( wp_unslash( $_GET['artikel'] ) ) ) { return mxa_artikel_liste_html(); }
 	if ( ! empty( $_GET['artikel'] ) ) { return mxa_artikel_html( absint( $_GET['artikel'] ) ); }
@@ -249,7 +215,7 @@ function mxa_shortcode() {
 		$login = add_query_arg( 'mxa_ziel', rawurlencode( ( get_queried_object_id() ? get_permalink( get_queried_object_id() ) : '' ) ?: home_url( '/app/' ) ), mxa_konto_url() );
 		$h .= '<h2>Willkommen bei Matrixxer</h2><p>Melde dich an, um deine Community, dein Traumprotokoll und deine Kurse zu sehen. Den kostenlosen Astralreise-Test kannst du auch ohne Konto starten.</p><a class="mxa-anm" href="' . esc_url( $login ) . '">Anmelden</a>';
 	}
-	$h .= '</div>' . ( $uid ? mxa_genau_hier_html( $uid ) : '' ) . ( $uid && function_exists( 'mxu_name' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>verfügbar ab 2027</span></a>' : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . '<div class="mxa-gitter">';
+	$h .= '</div>' . ( $uid && function_exists( 'mxu_name' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>verfügbar ab 2027</span></a>' : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . '<div class="mxa-gitter">';
 	foreach ( mxa_kacheln() as $k ) {
 		$h .= '<a class="mxa-k' . ( ! empty( $k[4] ) ? ' mxa-' . esc_attr( $k[4] ) : '' ) . '" href="' . esc_url( $uid ? $k[3] : mxa_login_ziel( $k[3] ) ) . '"><div>' . ( '' !== $k[0] ? '<div class="mxa-ic">' . esc_html( $k[0] ) . '</div>' : '' ) . '<b>' . esc_html( $k[1] ) . '</b></div>' . ( '' !== $k[2] ? '<span class="mxa-u">' . esc_html( $k[2] ) . '</span>' : '' ) . '</a>';
 	}

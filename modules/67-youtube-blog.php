@@ -2001,7 +2001,12 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
             return 0;
         }
         update_post_meta($post_id, 'ytab_video_id', $video_id);
+        update_post_meta($post_id, 'ytab_transcript', $transcript);
         update_post_meta($post_id, 'mxyb_neu', '1');
+        if (function_exists('mxw_yt_einlesen')) {
+            mxw_yt_einlesen($post_id, $post_title, get_permalink($post_id), $transcript);
+            $log .= "  -> Transkript in den Wissens-Index gelegt.\n";
+        }
         $this->auto_categorize($post_id);
         if (!empty($seo['focus_keyword']))    update_post_meta($post_id, 'rank_math_focus_keyword', sanitize_text_field($seo['focus_keyword']));
         if (!empty($seo['seo_title']))        update_post_meta($post_id, 'rank_math_title', sanitize_text_field($seo['seo_title']));
