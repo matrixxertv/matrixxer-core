@@ -200,15 +200,15 @@ function mxlb_css() {
 	. '.mxlb-chips label{display:inline-flex;align-items:center;gap:4px;padding:8px 10px;border-radius:99px;background:#f4f0ff;border:1px solid #cdbfff;font-size:13px;color:#14112b}'
 	. '.mxlb input[type=text],.mxlb textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:2px solid #5b34d1;font-size:16px;background:#fff;color:#14112b}'
 	. '.mxlb textarea{min-height:88px}'
-	. '.mxlb-ok{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#1a7f37;color:#fff;font-weight:700}'
-	. '.mxlb-ok.fehl{background:#8a1f1d;color:#fff}'
+	. '.mxlb-ok{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#f3efff;color:#14112b;font-weight:700;border:2px solid #5b34d1}'
+	. '.mxlb-ok.fehl{background:#fdeaea;color:#14112b;border-color:#a62523}'
 	. '.mxlb-hin{margin:10px 0 0!important;font-size:12.5px;opacity:.75}'
 	. '.mxlb-hyp{margin:0 0 6px;font-size:13.5px}'
 	. '.mxlb-live{font-size:28px;font-weight:800;line-height:1.1;margin:0 0 6px}'
 	. '.mxa .mxlb{background:#efe8ff;border-color:#5b34d1;color:#14112b}'
 	. '.mxa .mxlb h3,.mxa .mxlb h4,.mxa .mxlb p,.mxa .mxlb .mxk-small,.mxa .mxlb-live,.mxa .mxlb-hin{color:#14112b}'
 	. '.mxa .mxlb-box{background:#fff;border-color:#5b34d1}'
-	. '.mxa .mxlb-ok{background:#1a7f37;color:#fff}'
+	. '.mxa .mxlb-ok{background:#f3efff;color:#14112b;border:2px solid #5b34d1}'
 	. '</style>';
 }
 function mxlb_js() {

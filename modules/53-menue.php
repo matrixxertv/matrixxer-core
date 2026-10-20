@@ -34,7 +34,7 @@ function mxm_eintraege() {
 	$add( 'Täglich', 'Frequenzen', $cpt( 'mx_freq' ), $hideTop( 'mx_freq' ), 'Lieblingsfrequenzen und Freigaben', 'freq' );
 	$add( 'Täglich', 'YouTube-Beiträge', function_exists( 'mxyb_open_count' ) ? 'admin.php?page=mxyb-admin' : '', null, 'Neues Video: deutschen und englischen Entwurf prüfen', 'ytblog' );
 	$add( 'Täglich', 'YouTube: Keys & Verbindung', 'admin.php?page=ytab-settings', array( 'sub', 'page=ytab-settings' ), 'YouTube- und Claude-API-Keys' );
-	$add( 'Täglich', 'Wissens-KI', 'admin.php?page=mxw', null, 'Chat, Index, Ton und Tabu — eure KI aus Blog, Videos, Büchern' );
+	$add( 'Täglich', 'Wissens-KI', 'tools.php?page=mxw', $hideSub( 'mxw' ), 'Chat, Index, Ton und Tabu — eure KI aus Blog, Videos, Büchern' );
 	// Community und Kurse
 	$add( 'Community und Kurse', 'Community', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', null, 'Wochen, Beiträge, Einrichtung' );
 	$add( 'Community und Kurse', 'Challenges', $url( 'mxtg-admin' ), null, 'Wochen-Challenges' );
@@ -44,7 +44,6 @@ function mxm_eintraege() {
 	$add( 'Community und Kurse', 'Kurs-Verwaltung', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs&page=mxk-admin' : '', null, 'Zugänge, Produkte, Adressen' );
 	// Werkzeuge
 	$add( 'Werkzeuge', 'EN-Übersetzer', $url( 'mxtr' ), $hideSub( 'mxtr' ), 'Englische Seiten übersetzen' );
-	$add( 'Werkzeuge', 'Wissens-KI', 'admin.php?page=mxw', null, 'KI-Fragen an Blog, Videos, Bücher' );
 	$add( 'Werkzeuge', 'Rezensionen prüfen', $url( 'mxrf' ), $hideSub( 'mxrf' ), 'Bewertungen kontrollieren' );
 	$add( 'Werkzeuge', 'Matrixxer Tabs', $cpt( 'mxt_group' ), $hideTop( 'mxt_group' ), 'Tab-Gruppen für Produktseiten' );
 	$add( 'Werkzeuge', 'Tabs: Product Tabs', $cpt( 'mxt_product_tab' ), null );
@@ -93,7 +92,7 @@ add_action( 'admin_menu', function () {
 	$P = 'matrixxer-core'; $cur = isset( $submenu[ $P ] ) ? $submenu[ $P ] : array(); $by = array(); foreach ( $cur as $it ) { $by[ $it[2] ] = $it; }
 	$out = array();
 	if ( isset( $by['matrixxer-zentrale'] ) ) { $out[] = $by['matrixxer-zentrale']; }
-	if ( isset( $by['mxw'] ) ) { $out[] = $by['mxw']; }
+	$out[] = array( 'Wissens-KI', 'manage_options', 'tools.php?page=mxw', 'Wissens-KI' );
 	foreach ( $mxm_E as $g => $items ) { $out[] = array( $g, 'manage_options', mxm_gurl( $g ), $g ); }
 	if ( isset( $by['matrixxer-core'] ) ) { $it = $by['matrixxer-core']; $it[0] = 'Module und Schalter'; $out[] = $it; }
 	$submenu[ $P ] = $out;
@@ -114,6 +113,7 @@ add_action( 'admin_head', function () {
 add_filter( 'parent_file', function ( $pf ) {
 	global $mxm_E, $submenu_file, $typenow; if ( ! mxm_an() || empty( $mxm_E ) ) { return $pf; }
 	$pg = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+	if ( 'mxw' === $pg ) { $submenu_file = 'tools.php?page=mxw'; return 'matrixxer-core'; }
 	foreach ( $mxm_E as $g => $items ) { foreach ( $items as $e ) {
 		if ( $pg && preg_match( '~[?&]page=' . preg_quote( $pg, '~' ) . '$~', $e['url'] ) ) { $submenu_file = mxm_gurl( $g ); return 'matrixxer-core'; }
 		if ( ! $pg && $typenow && $e['url'] === 'edit.php?post_type=' . $typenow ) { $submenu_file = mxm_gurl( $g ); return 'matrixxer-core'; }
