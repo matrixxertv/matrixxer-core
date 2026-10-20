@@ -107,18 +107,35 @@ function mxw_yt_einlesen( $post_id, $titel, $url, $transcript ) {
 	if ( $post_id ) { return mxw_yt_aus_beitrag( $post_id ); }
 	return mxw_speichern( 'yt', abs( crc32( (string) $url ) ), $titel . ' (Video)', $url, 'de', $titel . "\n\n" . mxw_klartext( $transcript ) );
 }
+function mxw_yt_meta_zahl() {
+	global $wpdb;
+	return (int) $wpdb->get_var( "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key='ytab_transcript' AND meta_value<>''" );
+}
+function mxw_yt_index_zahl() {
+	global $wpdb;
+	return (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='yt'" );
+}
 add_action( 'mxw_yt_batch', function ( $off ) {
 	$off = (int) $off; $per = 15;
-	$ids = get_posts( array( 'post_type' => 'post', 'post_status' => array( 'publish', 'draft' ), 'numberposts' => $per, 'offset' => $off, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids', 'suppress_filters' => true, 'meta_key' => 'ytab_transcript' ) );
+	$ids = get_posts( array( 'post_type' => 'post', 'post_status' => array( 'publish', 'draft', 'pending', 'future' ), 'numberposts' => $per, 'offset' => $off, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids', 'suppress_filters' => true, 'meta_key' => 'ytab_transcript' ) );
 	foreach ( $ids as $id ) { mxw_yt_aus_beitrag( $id ); }
-	if ( count( $ids ) >= $per ) { wp_schedule_single_event( time() + 4, 'mxw_yt_batch', array( $off + $per ) ); }
+	$st = array( 'state' => count( $ids ) >= $per ? 'läuft' : 'fertig', 'off' => $off + count( $ids ), 'zeit' => time() );
+	update_option( 'mxw_yt_scan', $st, false );
+	if ( count( $ids ) >= $per ) {
+		wp_schedule_single_event( time() + 4, 'mxw_yt_batch', array( $off + $per ) );
+		if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
+	}
 }, 10, 1 );
 add_action( 'init', function () {
-	if ( ! current_user_can( 'manage_options' ) || wp_doing_ajax() || get_option( 'mxw_yt_scan' ) ) { return; }
-	$n = (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->postmeta} WHERE meta_key='ytab_transcript' AND meta_value<>''" );
-	if ( $n < 1 ) { update_option( 'mxw_yt_scan', 'leer', false ); return; }
-	update_option( 'mxw_yt_scan', 'läuft', false );
-	wp_schedule_single_event( time() + 8, 'mxw_yt_batch', array( 0 ) );
+	if ( ! current_user_can( 'manage_options' ) || wp_doing_ajax() ) { return; }
+	$meta = mxw_yt_meta_zahl(); if ( $meta < 1 ) { return; }
+	if ( mxw_yt_index_zahl() >= $meta ) { return; }
+	$st = get_option( 'mxw_yt_scan' ); $off = is_array( $st ) ? (int) ( $st['off'] ?? 0 ) : 0;
+	if ( is_string( $st ) || ! is_array( $st ) || time() - (int) ( $st['zeit'] ?? 0 ) > 90 ) { $off = is_array( $st ) ? $off : 0; }
+	if ( wp_next_scheduled( 'mxw_yt_batch', array( $off ) ) ) { return; }
+	update_option( 'mxw_yt_scan', array( 'state' => 'läuft', 'off' => $off, 'zeit' => time() ), false );
+	wp_schedule_single_event( time() + 1, 'mxw_yt_batch', array( $off ) );
+	if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
 }, 22 );
 
 // Alle Beitraege in Paketen im Hintergrund einlesen
@@ -890,9 +907,14 @@ function mxw_admin_page() {
 	$posts = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='post'" ); $pch = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE typ='post'" );
 	$st = get_option( 'mxw_idx', array() ); $st = is_array( $st ) ? $st : array();
 	echo '<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:4px 22px 18px;margin:16px 0;max-width:900px"><h2>Quellen</h2>';
-	$ytn = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='yt'" );
+	$ytn = mxw_yt_index_zahl(); $ytmeta = mxw_yt_meta_zahl();
 	echo '<p><strong>Blog-Beiträge:</strong> ' . $posts . ' Beiträge eingelesen (' . $pch . ' Abschnitte).' . ( ! empty( $st['state'] ) ? ' Stand: ' . esc_html( $st['state'] ) . ( 'läuft' === $st['state'] ? ' (' . (int) ( $st['done'] ?? 0 ) . ' von ca. ' . (int) ( $st['total'] ?? 0 ) . ')' : '' ) . '.' : '' ) . ' Neue und geänderte Beiträge werden automatisch aufgenommen.</p>';
-	echo '<p><strong>YouTube-Transkripte:</strong> ' . $ytn . ' Videos im selben Index (gesprochener Text, nicht nur der umgeschriebene Artikel). Neue Videos kommen automatisch dazu.</p>';
+	echo '<p><strong>YouTube-Transkripte:</strong> ' . $ytn . ' Videos im Index. An den Beiträgen gespeichert: ' . $ytmeta . '.</p>';
+	if ( $ytmeta < 1 ) {
+		echo '<p>Der gesprochene Text liegt bei den älteren Videos nicht am Beitrag, nur der umgeschriebene Artikel. Der Artikel ist oben bei den Blog-Beiträgen schon drin. Ein neues Video kommt hier dazu, sobald beim Erstellen ein Transkript von YouTube ankommt und am Entwurf gespeichert wird.</p>';
+	} elseif ( $ytn < $ytmeta ) {
+		echo '<p>Die gespeicherten Transkripte werden jetzt nachgezogen. Diese Seite in ein, zwei Minuten neu laden, die Zahl steigt.</p>';
+	}
 	echo '<p id="mxw-vec">' . esc_html( mxw_vec_status() ) . '</p>';
 	if ( mxw_embed_key() ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 12px">'; wp_nonce_field( 'mxw_embed' );
