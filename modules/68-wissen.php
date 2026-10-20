@@ -460,7 +460,24 @@ function mxw_suche( $q, $max = 8 ) {
 		$je[ $key ] = ( $je[ $key ] ?? 0 ) + 1; $out[] = $r;
 		if ( count( $out ) >= $max ) { break; }
 	}
-	return $out ?: mxw_suche_worte( $q, $max );
+	$emb = $out;
+	$worte = mxw_suche_worte( $q, $max );
+	if ( ! $emb ) { return $worte; }
+	$mix = array(); $seen = array();
+	foreach ( array_merge( $worte, $emb ) as $r ) {
+		$key = $r->typ . ':' . $r->qid . ':' . (int) $r->teil;
+		if ( isset( $seen[ $key ] ) ) { continue; }
+		$seen[ $key ] = 1; $mix[] = $r;
+		if ( count( $mix ) >= $max ) { break; }
+	}
+	return $mix ?: $worte;
+}
+function mxw_zitat( $text ) {
+	$t = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $text ) ) );
+	return wp_trim_words( $t, 36, ' …' );
+}
+function mxw_will_stellen( $q ) {
+	return (bool) preg_match( '/\b(link|links|artikel|beitrag|beiträge|video|videos|wo (steht|finde|habt|hast)|such|quelle|quellen|interview|ufo|kategorie|nachlesen|genau(e|er)? stelle|textstelle)\b/iu', $q );
 }
 
 // ---------------------------------------------------------------------------
@@ -500,7 +517,8 @@ function mxw_system() {
 		. "Woher dein Wissen kommt:\n"
 		. "- Mit der Frage kommen Textauszüge aus unseren Videos, Artikeln und Büchern. Das ist die Hauptgrundlage. Nimm Ton und Gedanken daraus.\n"
 		. "- Reichen die Auszüge nicht, antwortest du trotzdem so, wie wir es täten, im Geist unseres Weltbilds. Kombinieren und assoziieren ist erwünscht.\n"
-		. "- Erfinde keine konkreten Erlebnisse, Preise, Termine oder Produktnamen, die nicht in den Auszügen oder Fakten stehen. Wenn dir etwas Konkretes fehlt: locker sagen („das müsste ich nachschauen“, „dazu haben wir noch nix gemacht“).\n\n"
+		. "- Erfinde keine Erlebnisse, Preise, Termine, Produktnamen oder URLs, die nicht in den Auszügen oder Fakten stehen.\n"
+		. "- Links und Textstellen: Jeder Auszug hat einen echten Link (Zeile „Link:“). Den darfst und sollst du 1:1 ausgeben. Du sagst NIEMALS, dass du keine direkten Links hast. Du schickst niemanden „in den Blog, die Kategorien oder die Suche“. Du listest keine Kategorie-Namen als Ersatz für Artikel. Hast du Auszüge: 2–4 Titel, jeweils den vollen https-Link und ein kurzes wörtliches Zitat (1–3 Sätze) aus genau diesem Auszug. Hast du keine Auszüge: ein Satz „Dazu liegt uns im Index gerade kein passender Artikel vor“ — und sonst unsere Haltung zum Thema.\n\n"
 		. "Fakten über uns:\n" . $fakten . "\n\n"
 		. "Regeln:\n"
 		. "- Sprache der Frage, Du-Form, wie im Gespräch: ein bis zwei Gedanken, keine Aufzählung aller Möglichkeiten.\n"
@@ -510,15 +528,15 @@ function mxw_system() {
 		. "Querdenken und konkrete Stellen:\n"
 		. "- Diese Begriffe meinen bei uns dasselbe, behandle sie als austauschbar (Statisten sind NPCs, Klartraum ist luzides Träumen usw.):\n" . mxw_glossar_text() . "\n"
 		. "- Sag nie, ein Wort käme in unseren Texten nicht vor. Du denkst wie wir und verbindest Begriffe, Artikel und Videos, die zum Thema passen, auch wenn die Frage ein anderes Wort nutzt.\n"
-		. "- Fragt jemand nach Artikeln, Stellen, Videos oder Empfehlungen, nenne konkret die 2 bis 4 passendsten mit ihrem Titel und gib die wichtigste Stelle daraus wieder: als kurzes wörtliches Zitat (ein bis drei Sätze) in Anführungszeichen, genau so wie im Auszug, dazu ein Satz, warum die Stelle wichtig ist. Zitiere nur, was wirklich in den Auszügen steht, und erfinde nichts. Stammt der Beitrag aus einem Video, sag das („das haben wir auch im Video dazu erklärt“).\n"
-		. "- Beziehe dich bei Rückfragen („such bitte konkrete Artikel raus“) auf das Thema der Frage davor.\n\n"
+		. "- Fragt jemand nach Artikeln, Stellen, Videos, Interviews oder Links: sofort die konkreten Fundstellen. Titel + voller Link + Zitat. Nicht auf später vertrösten, nicht nachfragen statt zu liefern.\n"
+		. "- Beziehe dich bei Rückfragen („such bitte konkrete Artikel raus“) auf das Thema der Frage davor und liefere dann die Links aus den Auszügen.\n\n"
 		. mxw_haltung() . "\n"
 		. mxw_duo() . "\n"
 		. "Sprachstil (so klingen Nicki und Jonathan in ihren Videos):\n" . $stil . "\n\n"
 		. "Echte Sprechproben aus unseren Videos (nur für Ton, Rhythmus und Bilder, übernimm sie nicht wörtlich und nicht als Fakten):\n" . mxw_proben_standard()
 		. ( '' !== ( $bsp = mxw_beispiele() ) ? "\nBeispiele, wie wir auf echte Fragen wirklich antworten (das ist unser Maßstab für Ton, Länge und Haltung, orientiere dich daran):\n" . $bsp . "\n" : '' )
-		. ( '' !== $extra ? "\nZusätzliche Regeln der Betreiber:\n" . $extra . "\n" : '' );
-}
+		. ( '' !== $extra ? "\nZusätzliche Regeln der Betreiber:\n" . $extra . "\n" : '' )
+		. "\nHarte Pflicht zu Links: Stehen in den Auszügen Links, kommen sie in die Antwort. Satzverbot: „Direkte Links kann ich dir hier gerade nicht geben“, „das liegt mir nicht vor“, „schau im Blog / in den Kategorien / über die Suche“. Das ist falsch, die Links stehen in den Auszügen.\n";
 
 // ---------------------------------------------------------------------------
 // Eure Art zu sprechen: Rollen, Haltung, Sprechproben aus den Videos (ohne FLUX-Videos) und Korrekturen
@@ -691,31 +709,56 @@ add_action( 'wp_ajax_mxw_frage', function () {
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
 	$traum = function_exists( 'mxw_traum_text' ) ? mxw_traum_text( $uid ) : '';
-	$chunks = mxw_suche( trim( $q . ' ' . $letzte . ' ' . mb_substr( $traum, 0, 400 ) ) );
+	$such = trim( $q . ' ' . $letzte . ' ' . mb_substr( $traum, 0, 400 ) );
+	$chunks = mxw_suche( $such, mxw_will_stellen( $q . ' ' . $letzte ) ? 12 : 8 );
 	$uebersicht = array();
-	if ( preg_match( '/artikel|beitr(ä|ae)ge|einstieg|anf(ä|ae)nger|anfang|empfiehl|empfehl|empfehlung|überblick|ueberblick|lesenswert|womit|beste[nrs]?\b|themen/iu', $q ) ) { // Frage nach Empfehlungen: Liste der meistgelesenen/-kommentierten Beitraege
-		foreach ( get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 40, 'orderby' => 'comment_count', 'order' => 'DESC', 'suppress_filters' => true ) ) as $p ) {
+	if ( preg_match( '/artikel|beitr(ä|ae)ge|einstieg|anf(ä|ae)nger|anfang|empfiehl|empfehl|empfehlung|überblick|ueberblick|lesenswert|womit|beste[nrs]?\b|themen|link|interview/iu', $q . ' ' . $letzte ) ) {
+		foreach ( get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 40, 'orderby' => 'comment_count', 'order' => 'DESC', 'suppress_filters' => true, 's' => mb_substr( $q, 0, 80 ) ) ) as $p ) {
 			if ( get_post_meta( $p->ID, '_mxtr_source', true ) ) { continue; }
-			$uebersicht[] = (object) array( 'id' => 0, 'typ' => 'post', 'qid' => $p->ID, 'titel' => get_the_title( $p ), 'url' => get_permalink( $p ), 'teil' => 1, 'von' => 1, 'text' => '(Beitrag aus unserem Blog: ' . wp_trim_words( wp_strip_all_tags( $p->post_content ), 25, ' …' ) . ')' );
+			$uebersicht[] = (object) array( 'id' => 0, 'typ' => 'post', 'qid' => $p->ID, 'titel' => get_the_title( $p ), 'url' => get_permalink( $p ), 'teil' => 1, 'von' => 1, 'text' => mxw_klartext( $p->post_content ) );
+		}
+		if ( ! $uebersicht ) {
+			foreach ( get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 20, 'orderby' => 'comment_count', 'order' => 'DESC', 'suppress_filters' => true ) ) as $p ) {
+				if ( get_post_meta( $p->ID, '_mxtr_source', true ) ) { continue; }
+				$uebersicht[] = (object) array( 'id' => 0, 'typ' => 'post', 'qid' => $p->ID, 'titel' => get_the_title( $p ), 'url' => get_permalink( $p ), 'teil' => 1, 'von' => 1, 'text' => mxw_klartext( $p->post_content ) );
+			}
 		}
 	}
-	$chunks = array_merge( $chunks, array_slice( $uebersicht, 0, 25 ) );
+	$chunks = array_merge( $chunks, array_slice( $uebersicht, 0, 12 ) );
 	$ctx = ''; $i = 1; $qu = array();
 	foreach ( $chunks as $c ) {
+		if ( empty( $c->url ) ) { continue; }
 		$stelle = 'text' === $c->typ && (int) $c->von > 1 ? ' (Stelle ' . (int) $c->teil . ' von ' . (int) $c->von . ' im Text, etwa ' . round( 100 * ( (int) $c->teil - 0.5 ) / (int) $c->von ) . ' % des Buches)' : '';
-		$ctx .= '[' . $i . '] ' . $c->titel . $stelle . "\n" . $c->text . "\n\n"; $qu[ $i ] = array( 'titel' => $c->titel . ( 'text' === $c->typ && (int) $c->von > 1 ? ', etwa bei ' . round( 100 * ( (int) $c->teil - 0.5 ) / (int) $c->von ) . ' % des Buches' : '' ), 'url' => $c->url ); $i++;
+		$ctx .= '[' . $i . '] ' . $c->titel . $stelle . "\nLink: " . $c->url . "\nZitat: „" . mxw_zitat( $c->text ) . "“\n" . $c->text . "\n\n";
+		$qu[ $i ] = array( 'titel' => $c->titel . ( 'text' === $c->typ && (int) $c->von > 1 ? ', etwa bei ' . round( 100 * ( (int) $c->teil - 0.5 ) / (int) $c->von ) . ' % des Buches' : '' ), 'url' => $c->url, 'zitat' => mxw_zitat( $c->text ) ); $i++;
 	}
 	$privat = '' !== $traum ? "PRIVATES TRAUMPROTOKOLL NUR DIESER PERSON (nicht als öffentlichen Artikel behandeln, nicht zitieren als Quelle, nur mitdenken):\n" . mb_substr( $traum, 0, 800 ) . "\n\n" : '';
-	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "TEXTAUSZÜGE:\n\n" . $ctx : "TEXTAUSZÜGE: (keine passenden gefunden, antworte aus unserem Weltbild)\n\n" ) . $privat . "FRAGE: " . $q . "\n\nAntworte jetzt direkt als wir. Keine Vorworte, keine Ablehnung unserer Themen, keine Disclaimer." );
+	$pflicht = $qu ? "In den Auszügen stehen echte Links. Nenne mindestens zwei mit vollem https-Link und einem wörtlichen Zitat. Sag nicht, du hättest keine Links." : "Keine Auszüge gefunden. Keine Blog-Kategorien als Ersatz nennen.";
+	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "TEXTAUSZÜGE:\n\n" . $ctx : "TEXTAUSZÜGE: (keine passenden gefunden)\n\n" ) . $privat . "FRAGE: " . $q . "\n\n" . $pflicht . "\nAntworte jetzt direkt als wir. Keine Vorworte, keine Ablehnung unserer Themen, keine Disclaimer." );
 	list( $ok, $txt ) = mxw_claude( mxw_system(), $msgs );
 	if ( ! $ok ) { wp_send_json_error( $txt ); }
 	preg_match_all( '/\[(\d+)\]/', $txt, $m ); $used = array(); $seen = array();
 	foreach ( array_unique( array_map( 'intval', $m[1] ) ) as $nr ) {
-		if ( isset( $qu[ $nr ] ) && ! isset( $seen[ $qu[ $nr ]['titel'] ] ) ) { $seen[ $qu[ $nr ]['titel'] ] = 1; $used[] = $qu[ $nr ]; }
+		if ( isset( $qu[ $nr ] ) && ! isset( $seen[ $qu[ $nr ]['url'] ] ) ) { $seen[ $qu[ $nr ]['url'] ] = 1; $used[] = $qu[ $nr ]; }
+	}
+	if ( ! $used ) {
+		foreach ( $qu as $s ) {
+			if ( isset( $seen[ $s['url'] ] ) ) { continue; }
+			$seen[ $s['url'] ] = 1; $used[] = $s;
+			if ( count( $used ) >= 5 ) { break; }
+		}
 	}
 	$txt = trim( preg_replace( '/[ \t]*(\[\d+\])+/u', '', $txt ) );
+	if ( $used && ! preg_match( '~https?://~i', $txt ) ) {
+		$txt .= "\n\nDazu bei uns, konkret:";
+		foreach ( array_slice( $used, 0, 4 ) as $s ) {
+			$txt .= "\n" . $s['titel'] . "\n" . $s['url'];
+			if ( ! empty( $s['zitat'] ) ) { $txt .= "\n„" . $s['zitat'] . "“"; }
+			$txt .= "\n";
+		}
+	}
 	mxw_log_add( $q, $txt );
-	wp_send_json_success( array( 'antwort' => $txt, 'quellen' => $used ) );
+	wp_send_json_success( array( 'antwort' => $txt, 'quellen' => array_slice( $used, 0, 6 ) ) );
 } );
 
 // ---------------------------------------------------------------------------
@@ -761,7 +804,7 @@ body.mxw-lock{overflow:hidden}
 var r=document.getElementById("__ID__");if(!r)return;
 var ov=r.querySelector(".mxw-ov"),log=r.querySelector(".mxw-log"),ta=r.querySelector("textarea"),bt=r.querySelector(".mxw-go"),v=[],init=false,touch=window.matchMedia&&matchMedia("(pointer:coarse)").matches;
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+function fmt(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,"<a href=\"$1\" target=\"_blank\" rel=\"noopener\">$1</a>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
 function add(c,h){var d=document.createElement("div");d.className="mxw-m "+c;d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function grow(){ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,140)+"px"}
 function open(){document.body.appendChild(ov);ov.classList.add("on");document.body.classList.add("mxw-lock");
