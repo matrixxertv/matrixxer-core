@@ -162,7 +162,7 @@ function mxtr_zurueck( $m = '', $x = array() ) { mxco_back( array( 'ansicht' => 
 function mxtr_datum_ok( $d ) {
 	if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $d ) ) { return false; }
 	$t = strtotime( $d . ' 12:00:00 UTC' ); $h = strtotime( current_time( 'Y-m-d' ) . ' 12:00:00 UTC' );
-	return $t && $t <= $h && $t >= $h - 60 * DAY_IN_SECONDS;
+	return $t && $t <= $h && $t >= $h - 3660 * DAY_IN_SECONDS; // beliebig weit zurueck (10 Jahre)
 }
 add_action( 'admin_post_mxtr_speichern', function () {
 	mxco_need_login(); check_admin_referer( 'mxtr_speichern' );
@@ -188,7 +188,7 @@ add_action( 'admin_post_mxtr_schnell', function () {
 	mxco_need_login(); check_admin_referer( 'mxtr_schnell' );
 	global $wpdb; $uid = get_current_user_id();
 	if ( ! mxco_stand( $uid ) ) { mxtr_zurueck(); }
-	$tag = current_time( 'Y-m-d' );
+	$tag = sanitize_text_field( wp_unslash( $_POST['datum'] ?? '' ) ); if ( ! mxtr_datum_ok( $tag ) ) { $tag = current_time( 'Y-m-d' ); }
 	$nichts = ! empty( $_POST['nichts'] );
 	$text = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ); $text = mxtr_len( $text, 5000 );
 	$ein_neu = $nichts ? '' : mxtr_eindruck_post( array(), true );
@@ -203,7 +203,7 @@ add_action( 'admin_post_mxtr_schnell', function () {
 		$wpdb->insert( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag, 'art' => $nichts ? 'nichts' : 'traum', 'klarheit' => 0, 'stimmung' => 0, 'tags' => '', 'essenz' => '', 'text' => $nichts ? '' : $text, 'eindruck' => $nichts ? '' : $ein_neu, 'datum' => current_time( 'mysql' ) ) );
 	}
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
-	mxtr_zurueck( 'schnell', array( 'z' => time() ) );
+	mxtr_zurueck( 'schnell', array( 'z' => time() ) + ( $tag !== current_time( 'Y-m-d' ) ? array( 'datum' => $tag ) : array() ) );
 } );
 add_action( 'admin_post_mxtr_loeschen', function () {
 	mxco_need_login(); check_admin_referer( 'mxtr_loeschen' );
@@ -340,7 +340,7 @@ function mxtr_auswertung( $uid ) {
 function mxtr_form_html( $uid, $tag ) {
 	global $wpdb;
 	$e = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
-	$heute = current_time( 'Y-m-d' ); $min = gmdate( 'Y-m-d', strtotime( $heute . ' -60 days' ) );
+	$heute = current_time( 'Y-m-d' ); $min = gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) );
 	$h = '<div class="mxk-card" id="traumform"><h3>' . ( $tag === $heute ? 'Was hast du heute Nacht erlebt?' : 'Eintrag vom ' . esc_html( date_i18n( 'j. F', strtotime( $tag ) ) ) ) . '</h3>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_speichern">' . wp_nonce_field( 'mxtr_speichern', '_wpnonce', true, false )
 		. '<p class="mxk-small mxtr-lab">Datum <input type="date" name="datum" value="' . esc_attr( $tag ) . '" min="' . esc_attr( $min ) . '" max="' . esc_attr( $heute ) . '" onchange="location.href=\'' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '&amp;datum=\'+this.value+\'#traumform\'"></p>'
@@ -361,7 +361,7 @@ function mxtr_schnell_html( $uid, $heute ) {
 	$e = $wpdb->get_row( $wpdb->prepare( 'SELECT art,text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) );
 	$h = '<style>.mxtr-sn textarea{width:100%;min-height:96px;font-size:16px;box-sizing:border-box}.mxtr-sn .mxtr-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.mxtr-mehr{margin:14px 0}.mxtr-sum{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:16px 18px;border-radius:16px;background:#f3efff;border:2px solid #5b34d1;color:#14112b;font-weight:700;font-size:1.05rem;-webkit-tap-highlight-color:transparent}.mxtr-sum::-webkit-details-marker{display:none}.mxtr-sum span{flex:1}.mxtr-sum small{display:block;font-weight:400;font-size:.85rem;opacity:.75;margin-top:2px}.mxtr-sum i{flex:none;width:12px;height:12px;border-right:3px solid #5b34d1;border-bottom:3px solid #5b34d1;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}.mxtr-mehr[open]>.mxtr-sum i{transform:rotate(-135deg);margin:4px 4px 0 0}.mxtr-mehr[open]>.mxtr-sum{margin-bottom:12px}.mxtr-e{display:flex;gap:8px;align-items:center;margin:4px 0}.mxtr-e span{flex:0 0 86px;font-size:.9rem}.mxtr-e input{flex:1;min-width:0;font-size:16px}.mxtr-eoz{margin:6px 0}.mxtr-eo{display:inline-block;margin-right:10px}</style>';
 	$h .= '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>' . ( $e ? 'Noch etwas ergänzen?' : 'Schnell festhalten' ) . '</h3><p class="mxk-small">Ein paar Worte reichen. Alles andere ist freiwillig.</p>'
-		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false )
+		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false ) . '<p class="mxk-small mxtr-lab">Für welche Nacht? <input type="date" name="datum" value="' . esc_attr( $heute ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '"><br><small>Du kannst auch einen früheren Tag wählen und nachtragen.</small></p>'
 		. '<textarea name="text" maxlength="5000" placeholder="Was hast du heute Nacht erlebt? Stichworte reichen." aria-label="Traum"></textarea>' . mxtr_felder_html()
 		. '<div class="mxtr-bt"><button class="mxk-btn">Speichern</button>'
 		. ( $e ? '' : '<button class="mxk-btn mxk-btn2" name="nichts" value="1" formnovalidate>Nichts erinnert</button>' ) . '</div></form>'
