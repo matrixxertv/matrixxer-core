@@ -579,6 +579,26 @@ function mxtr_schnell_html( $uid, $heute ) {
 ;
 	return $h;
 }
+function mxtr_wissen_html( $uid ) {
+	if ( ! function_exists( 'mxw_suche' ) || ! function_exists( 'mxw_darf' ) || ! mxw_darf() ) { return ''; }
+	$t = function_exists( 'mxw_traum_text' ) ? mxw_traum_text( $uid ) : '';
+	if ( mb_strlen( $t ) < 20 ) { return ''; }
+	$k = 'mxtr_w_' . $uid . '_' . md5( current_time( 'Y-m-d' ) . $t );
+	$chunks = get_transient( $k );
+	if ( ! is_array( $chunks ) ) {
+		$chunks = mxw_suche( $t, 3 );
+		set_transient( $k, $chunks, 6 * HOUR_IN_SECONDS );
+	}
+	if ( ! $chunks ) { return ''; }
+	$h = '<div class="mxk-card"><h3>Passend aus unserem Wissen</h3><p class="mxk-small">Dein Traum bleibt privat. Hier nur Artikel und Videos von uns, die thematisch nah sind.</p>';
+	foreach ( $chunks as $c ) {
+		$h .= '<p style="margin:0 0 10px"><a href="' . esc_url( $c->url ) . '"><strong>' . esc_html( $c->titel ) . '</strong></a><br><span class="mxk-small">' . esc_html( wp_trim_words( wp_strip_all_tags( $c->text ), 22 ) ) . '</span></p>';
+	}
+	if ( function_exists( 'mxa_wissen_url' ) ) {
+		$h .= '<p><a class="mxk-btn" href="' . esc_url( add_query_arg( 'traum', '1', mxa_wissen_url() ) ) . '">Dazu fragen</a></p>';
+	}
+	return $h . '</div>';
+}
 function mxtr_html( $uid ) {
 	global $wpdb;
 	$msg = array( 'ok' => 'Gespeichert.', 'schnell' => 'Festgehalten. Wenn du magst, kannst du unten noch Details ergänzen.', 'leer' => 'Schreib kurz ein paar Worte oder tippe auf „Nichts erinnert“.', 'geloescht' => 'Eintrag gelöscht.', 'einst' => 'Gespeichert.', 'art' => 'Bitte wähle zuerst, was es war.', 'zuviel' => 'Zu viele Versuche. Bitte später noch einmal.', 'vorsatz' => 'Intention gesetzt. Schlaf gut und träum schön.', 'vgeloescht' => 'Intention gelöscht.', 'vart' => 'Bitte wähle, wofür die Intention ist.', 'vleer' => 'Schreib bitte kurz deine Intention auf.', 'zeichen' => 'Gespeichert.' );
@@ -587,6 +607,7 @@ function mxtr_html( $uid ) {
 	$s = mxtr_serie_aktuell( $uid ); if ( $s >= 2 ) { $h .= '<p class="mxk-small">' . (int) $s . ' Tage in Folge eingetragen.</p>'; }
 	$h .= '</div>';
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'art', 'zuviel', 'leer', 'vart', 'vleer' ), true ) ? 'fehl' : 'ok' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
+	if ( in_array( $m, array( 'ok', 'schnell' ), true ) ) { $h .= mxtr_wissen_html( $uid ); }
 	$tag = isset( $_GET['datum'] ) ? sanitize_text_field( wp_unslash( $_GET['datum'] ) ) : ''; if ( ! mxtr_datum_ok( $tag ) ) { $tag = current_time( 'Y-m-d' ); }
 	$heute = current_time( 'Y-m-d' ); $ed = $tag !== $heute || isset( $_GET['details'] );
 	$rit = mxtr_vorsatz_html( $uid ); $va = (string) ( $GLOBALS['mxtr_va'] ?? '' );

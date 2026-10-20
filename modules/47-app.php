@@ -42,6 +42,12 @@ function mxa_standard() {
 	$k[] = array( '✨', 'Welche Essenz passt zu mir?', 'Der kurze Test', home_url( '/welche-essenz-passt-zu-mir/' ) );
 	return $k;
 }
+function mxa_traum_zeile( $uid ) {
+	if ( ! $uid || ! function_exists( 'mxw_darf' ) || ! mxw_darf() || ! function_exists( 'mxw_traum_text' ) ) { return ''; }
+	$t = mxw_traum_text( $uid );
+	if ( mb_strlen( $t ) < 20 ) { return ''; }
+	return '<a class="mxa-traum" href="' . esc_url( add_query_arg( 'traum', '1', mxa_wissen_url() ) ) . '"><span>Zu deinem Traum</span><span>Was wir dazu geschrieben haben</span></a>';
+}
 function mxa_wissen_url() {
 	$base = mxa_seite_hat() ? get_permalink( get_queried_object_id() ) : home_url( '/app/' );
 	return add_query_arg( array_filter( array( 'wissen' => 1, 'app' => mxa_ist_app() ? 1 : 0 ) ), $base );
@@ -115,6 +121,8 @@ function mxa_css() {
 	. '.mxa-k span.mxa-u{display:block;margin-top:4px;font-size:12.5px;line-height:1.3;color:#bdb5f0}'
 	. '.mxa-hinweis{margin:14px 2px 0;font-size:13px;color:#a89fe0;text-align:center}'
 	. '.mxa a.mxa-anm{display:inline-block;margin-top:12px;padding:12px 20px;border-radius:14px;background:linear-gradient(180deg,#7c4dff,#4b2fd0)!important;color:#fff!important;text-decoration:none!important;font-weight:700}'
+	. '.mxa a.mxa-traum{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#120c2e!important;border:1px solid rgba(243,223,166,.4);color:#f3dfa6!important;text-decoration:none!important;font-size:14px}'
+	. '.mxa a.mxa-traum span+span{font-size:12.5px;opacity:.85;color:#e6e1ff}'
 	. '@media(min-width:560px){.mxa-gitter{grid-template-columns:1fr 1fr 1fr}}'
 	. '#secondary,.widget-area,aside.sidebar,.ast-right-sidebar #secondary,.ast-left-sidebar #secondary{display:none!important}'
 	. '#primary,.ast-separate-container #primary{width:100%!important;max-width:100%!important;float:none!important;margin:0!important;padding-left:0!important;padding-right:0!important}'
@@ -231,7 +239,7 @@ function mxa_shortcode() {
 		$login = add_query_arg( 'mxa_ziel', rawurlencode( ( get_queried_object_id() ? get_permalink( get_queried_object_id() ) : '' ) ?: home_url( '/app/' ) ), mxa_konto_url() );
 		$h .= '<h2>Willkommen bei Matrixxer</h2><p>Melde dich an, um deine Community, dein Traumprotokoll und deine Kurse zu sehen. Den kostenlosen Astralreise-Test kannst du auch ohne Konto starten.</p><a class="mxa-anm" href="' . esc_url( $login ) . '">Anmelden</a>';
 	}
-	$h .= '</div>' . ( $uid && function_exists( 'mxu_name' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>verfügbar ab 2027</span></a>' : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . '<div class="mxa-gitter">';
+	$h .= '</div>' . ( $uid && function_exists( 'mxu_name' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>verfügbar ab 2027</span></a>' : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . mxa_traum_zeile( $uid ) . '<div class="mxa-gitter">';
 	foreach ( mxa_kacheln() as $k ) {
 		$h .= '<a class="mxa-k' . ( ! empty( $k[4] ) ? ' mxa-' . esc_attr( $k[4] ) : '' ) . '" href="' . esc_url( $uid ? $k[3] : mxa_login_ziel( $k[3] ) ) . '"><div>' . ( '' !== $k[0] ? '<div class="mxa-ic">' . esc_html( $k[0] ) . '</div>' : '' ) . '<b>' . esc_html( $k[1] ) . '</b></div>' . ( '' !== $k[2] ? '<span class="mxa-u">' . esc_html( $k[2] ) . '</span>' : '' ) . '</a>';
 	}

@@ -690,7 +690,8 @@ add_action( 'wp_ajax_mxw_frage', function () {
 	}
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
-	$chunks = mxw_suche( trim( $q . ' ' . $letzte ) );
+	$traum = function_exists( 'mxw_traum_text' ) ? mxw_traum_text( $uid ) : '';
+	$chunks = mxw_suche( trim( $q . ' ' . $letzte . ' ' . mb_substr( $traum, 0, 400 ) ) );
 	$uebersicht = array();
 	if ( preg_match( '/artikel|beitr(ä|ae)ge|einstieg|anf(ä|ae)nger|anfang|empfiehl|empfehl|empfehlung|überblick|ueberblick|lesenswert|womit|beste[nrs]?\b|themen/iu', $q ) ) { // Frage nach Empfehlungen: Liste der meistgelesenen/-kommentierten Beitraege
 		foreach ( get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 40, 'orderby' => 'comment_count', 'order' => 'DESC', 'suppress_filters' => true ) ) as $p ) {
@@ -704,7 +705,8 @@ add_action( 'wp_ajax_mxw_frage', function () {
 		$stelle = 'text' === $c->typ && (int) $c->von > 1 ? ' (Stelle ' . (int) $c->teil . ' von ' . (int) $c->von . ' im Text, etwa ' . round( 100 * ( (int) $c->teil - 0.5 ) / (int) $c->von ) . ' % des Buches)' : '';
 		$ctx .= '[' . $i . '] ' . $c->titel . $stelle . "\n" . $c->text . "\n\n"; $qu[ $i ] = array( 'titel' => $c->titel . ( 'text' === $c->typ && (int) $c->von > 1 ? ', etwa bei ' . round( 100 * ( (int) $c->teil - 0.5 ) / (int) $c->von ) . ' % des Buches' : '' ), 'url' => $c->url ); $i++;
 	}
-	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "TEXTAUSZÜGE:\n\n" . $ctx : "TEXTAUSZÜGE: (keine passenden gefunden, antworte aus unserem Weltbild)\n\n" ) . "FRAGE: " . $q . "\n\nAntworte jetzt direkt als wir. Keine Vorworte, keine Ablehnung unserer Themen, keine Disclaimer." );
+	$privat = '' !== $traum ? "PRIVATES TRAUMPROTOKOLL NUR DIESER PERSON (nicht als öffentlichen Artikel behandeln, nicht zitieren als Quelle, nur mitdenken):\n" . mb_substr( $traum, 0, 800 ) . "\n\n" : '';
+	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "TEXTAUSZÜGE:\n\n" . $ctx : "TEXTAUSZÜGE: (keine passenden gefunden, antworte aus unserem Weltbild)\n\n" ) . $privat . "FRAGE: " . $q . "\n\nAntworte jetzt direkt als wir. Keine Vorworte, keine Ablehnung unserer Themen, keine Disclaimer." );
 	list( $ok, $txt ) = mxw_claude( mxw_system(), $msgs );
 	if ( ! $ok ) { wp_send_json_error( $txt ); }
 	preg_match_all( '/\[(\d+)\]/', $txt, $m ); $used = array(); $seen = array();
@@ -753,7 +755,7 @@ body.mxw-lock{overflow:hidden}
 <p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos, Büchern und Artikeln.</p>
 <div class="mxw-ov"><div class="mxw-w"><div class="mxw-top"><b>__NAME__<small>Nicki &amp; Jonathan · Matrixxer Academy</small></b><button type="button" class="mxw-x" aria-label="Schließen">×</button></div>
 <div class="mxw-log"></div>
-<div class="mxw-f"><textarea placeholder="Schreib uns deine Frage …" rows="1"></textarea><button type="button" class="mxw-go" aria-label="Senden">➤</button></div></div></div>
+<div class="mxw-f"><textarea placeholder="Schreib uns deine Frage …" rows="1">__PRE__</textarea><button type="button" class="mxw-go" aria-label="Senden">➤</button></div></div></div>
 </div>
 <script>(function(){
 var r=document.getElementById("__ID__");if(!r)return;
@@ -774,12 +776,27 @@ if(!j.success){w.innerHTML=esc(j.data||"Das hat leider nicht geklappt.");return}
 if(j.data.quellen&&j.data.quellen.length){h+="<div class=mxw-q><b>Mehr dazu bei uns</b>";j.data.quellen.forEach(function(s){h+=s.url?"<a href=\""+esc(s.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(s.titel)+"</a>":"<span style=\"display:block\">"+esc(s.titel)+"</span>"});h+="</div>"}
 w.innerHTML=h;v.push({r:"u",t:q});v.push({r:"a",t:a});log.scrollTop=log.scrollHeight}).catch(function(){bt.disabled=false;w.innerHTML="Oh, die Verbindung ist kurz weggebrochen. Schick es bitte noch einmal ab."})}
 r.querySelector(".mxw-start").addEventListener("click",open);r.querySelector(".mxw-x").addEventListener("click",close);
+if(ta.value.trim()){open();grow();}
 ov.addEventListener("click",function(e){if(e.target===ov)close()});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov.classList.contains("on"))close()});
 bt.addEventListener("click",send);ta.addEventListener("input",grow);
 ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!touch){e.preventDefault();send()}});
 })();</script>
 HTML;
-	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ) ), $tpl );
+	$pre = '';
+	if ( ! empty( $_GET['traum'] ) ) {
+		$t = mxw_traum_text();
+		if ( '' !== $t ) { $pre = 'Heute Nacht: ' . mb_substr( $t, 0, 280 ) . "\n\nWas sagt ihr dazu aus euren Videos und Artikeln?"; }
+	}
+	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ) ), $tpl );
+}
+function mxw_traum_text( $uid = 0 ) {
+	if ( ! function_exists( 'mxtr_t' ) ) { return ''; }
+	$uid = $uid ? (int) $uid : get_current_user_id();
+	if ( ! $uid ) { return ''; }
+	global $wpdb;
+	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT art, text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, current_time( 'Y-m-d' ) ) );
+	if ( ! $r || 'nichts' === $r->art ) { return ''; }
+	return trim( (string) $r->text );
 }
 add_shortcode( 'mx_wissen', 'mxw_chat_html' );
 
