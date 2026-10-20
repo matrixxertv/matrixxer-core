@@ -157,7 +157,7 @@ add_action( 'admin_post_mxw_index', function () {
 	update_option( 'mxw_idx', array( 'state' => 'läuft', 'done' => 0, 'total' => $tot, 'zeit' => time() ), false );
 	wp_schedule_single_event( time() + 1, 'mxw_batch', array( 0 ) );
 	if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
-	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=idx' ) ); exit;
+	wp_safe_redirect( admin_url( 'admin.php?page=mxw&mxw=idx' ) ); exit;
 } );
 
 // ---------------------------------------------------------------------------
@@ -253,7 +253,7 @@ add_action( 'admin_post_mxw_ext', function () {
 	global $wpdb; $wpdb->delete( mxw_t(), array( 'typ' => 'ext' ) );
 	mxw_ext_start( sanitize_text_field( wp_unslash( $_POST['base'] ?? '' ) ) );
 	if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
-	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=ext' ) ); exit;
+	wp_safe_redirect( admin_url( 'admin.php?page=mxw&mxw=ext' ) ); exit;
 } );
 function mxw_vec_status() {
 	global $wpdb;
@@ -383,7 +383,7 @@ add_action( 'admin_post_mxw_embed', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_embed' );
 	delete_option( 'mxw_embed_err' );
 	mxw_embed_lauf( 25 );
-	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=emb' ) ); exit;
+	wp_safe_redirect( admin_url( 'admin.php?page=mxw&mxw=emb' ) ); exit;
 } );
 add_action( 'wp_ajax_mxw_embed_tick', function () {
 	check_ajax_referer( 'mxw_embed_tick' );
@@ -847,8 +847,11 @@ add_shortcode( 'mx_wissen', 'mxw_chat_html' );
 // Admin-Seite: Fragen, Quellen, Einstellungen
 // ---------------------------------------------------------------------------
 add_action( 'admin_menu', function () {
-	add_management_page( 'Wissens-KI', 'Wissens-KI', 'manage_options', 'mxw', 'mxw_admin_page' );
-} );
+	add_menu_page( 'Wissens-KI', 'Wissens-KI', 'manage_options', 'mxw', 'mxw_admin_page', 'dashicons-format-chat', 82 );
+	add_action( 'matrixxer-core_page_mxw', 'mxw_admin_page' );
+	add_action( 'admin_page_mxw', 'mxw_admin_page' );
+	add_action( 'tools_page_mxw', 'mxw_admin_page' );
+}, 9 );
 
 add_action( 'admin_post_mxw_save', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_save' );
@@ -862,22 +865,22 @@ add_action( 'admin_post_mxw_save', function () {
 		'glossar' => sanitize_textarea_field( wp_unslash( $_POST['glossar'] ?? '' ) ),
 		'tabu'   => sanitize_textarea_field( wp_unslash( $_POST['tabu'] ?? '' ) ),
 	), false );
-	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=ok' ) ); exit;
+	wp_safe_redirect( admin_url( 'admin.php?page=mxw&mxw=ok' ) ); exit;
 } );
 add_action( 'admin_post_mxw_text', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_text' );
 	$titel = sanitize_text_field( wp_unslash( $_POST['titel'] ?? '' ) ); $text = (string) wp_unslash( $_POST['text'] ?? '' );
 	if ( ! empty( $_FILES['datei']['tmp_name'] ) && is_uploaded_file( $_FILES['datei']['tmp_name'] ) ) { $text .= "\n\n" . (string) file_get_contents( $_FILES['datei']['tmp_name'] ); if ( '' === $titel ) { $titel = sanitize_text_field( pathinfo( (string) $_FILES['datei']['name'], PATHINFO_FILENAME ) ); } }
 	$text = trim( str_replace( "\r", '', $text ) );
-	if ( '' === $titel || '' === $text ) { wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=leer' ) ); exit; }
+	if ( '' === $titel || '' === $text ) { wp_safe_redirect( admin_url( 'admin.php?page=mxw&mxw=leer' ) ); exit; }
 	if ( ! mb_check_encoding( $text, 'UTF-8' ) ) { $text = mb_convert_encoding( $text, 'UTF-8', 'ISO-8859-1' ); }
 	$n = mxw_speichern( 'text', abs( crc32( $titel ) ), $titel, esc_url_raw( wp_unslash( $_POST['url'] ?? '' ) ), 'de', $text );
-	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=text&n=' . (int) $n ) ); exit;
+	wp_safe_redirect( admin_url( 'admin.php?page=mxw&mxw=text&n=' . (int) $n ) ); exit;
 } );
 add_action( 'admin_post_mxw_del', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_del' );
 	global $wpdb; $wpdb->delete( mxw_t(), array( 'typ' => 'text', 'qid' => (int) ( $_POST['qid'] ?? 0 ) ) );
-	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=del' ) ); exit;
+	wp_safe_redirect( admin_url( 'admin.php?page=mxw&mxw=del' ) ); exit;
 } );
 
 function mxw_admin_page() {
