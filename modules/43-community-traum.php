@@ -348,7 +348,8 @@ function mxtr_vorsatz_html( $uid ) {
 				. ' <form method="post" class="mxbd-f" style="display:inline" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Intention löschen?\')"><input type="hidden" name="action" value="mxtr_vloeschen"><input type="hidden" name="datum" value="' . esc_attr( $r->tag ) . '">' . wp_nonce_field( 'mxtr_vloeschen', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm" style="padding:2px 8px">Löschen</button></form></p>';
 		}
 	}
-	return $h . '</div>' . mxtr_vorsatz_auswertung( $v );
+	$GLOBALS['mxtr_va'] = mxtr_vorsatz_auswertung( $v );
+	return $h . '</div>';
 }
 function mxtr_vorsatz_auswertung( $v ) {
 	$typen = mxtr_vtypen(); $mit = array_values( array_filter( $v, function ( $r ) { return null !== $r->erfolg; } ) );
@@ -569,7 +570,7 @@ function mxtr_schnell_html( $uid, $heute ) {
 	global $wpdb;
 	$e = $wpdb->get_row( $wpdb->prepare( 'SELECT art,text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) );
 	$h = '<style>.mxtr-sn textarea{width:100%;min-height:96px;font-size:16px;box-sizing:border-box}.mxtr-sn .mxtr-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.mxtr-mehr{margin:14px 0}.mxtr-sum{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:16px 18px;border-radius:16px;background:#f3efff;border:2px solid #5b34d1;color:#14112b;font-weight:700;font-size:1.05rem;-webkit-tap-highlight-color:transparent}.mxtr-sum::-webkit-details-marker{display:none}.mxtr-sum span{flex:1}.mxtr-sum small{display:block;font-weight:400;font-size:.85rem;opacity:.75;margin-top:2px}.mxtr-sum i{flex:none;width:12px;height:12px;border-right:3px solid #5b34d1;border-bottom:3px solid #5b34d1;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}.mxtr-mehr[open]>.mxtr-sum i{transform:rotate(-135deg);margin:4px 4px 0 0}.mxtr-mehr[open]>.mxtr-sum{margin-bottom:12px}.mxtr-e{display:flex;gap:8px;align-items:center;margin:4px 0}.mxtr-e span{flex:0 0 86px;font-size:.9rem}.mxtr-e input{flex:1;min-width:0;font-size:16px}.mxtr-eoz{margin:6px 0}.mxtr-eo{display:inline-block;margin-right:10px}</style>';
-	$h .= '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>' . ( $e ? 'Noch etwas ergänzen?' : 'Schnell festhalten' ) . '</h3><p class="mxk-small">Ein paar Worte reichen. Alles andere ist freiwillig.</p>'
+	$h .= '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>Traumjournal</h3><p class="mxk-small">' . ( $e ? 'Heute schon eingetragen. Hier kannst du noch etwas ergänzen.' : 'Trag hier deinen Traum ein. Ein paar Worte reichen, alles andere ist freiwillig.' ) . '</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false ) . '<p class="mxk-small mxtr-lab">Für welche Nacht? <input type="date" name="datum" value="' . esc_attr( $heute ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '"><br><small>Du kannst auch einen früheren Tag wählen und nachtragen.</small></p>'
 		. '<textarea name="text" maxlength="5000" placeholder="Was hast du heute Nacht erlebt? Stichworte reichen." aria-label="Traum"></textarea>' . mxtr_felder_html()
 		. '<div class="mxtr-bt"><button class="mxk-btn">Speichern</button>'
@@ -588,7 +589,12 @@ function mxtr_html( $uid ) {
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'art', 'zuviel', 'leer', 'vart', 'vleer' ), true ) ? 'fehl' : 'ok' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$tag = isset( $_GET['datum'] ) ? sanitize_text_field( wp_unslash( $_GET['datum'] ) ) : ''; if ( ! mxtr_datum_ok( $tag ) ) { $tag = current_time( 'Y-m-d' ); }
 	$heute = current_time( 'Y-m-d' ); $ed = $tag !== $heute || isset( $_GET['details'] );
-	$h .= mxtr_wochenrueckblick( $uid ) . mxtr_vorsatz_html( $uid ) . mxtr_schnell_html( $uid, $heute );
+	$rit = mxtr_vorsatz_html( $uid ); $va = (string) ( $GLOBALS['mxtr_va'] ?? '' );
+	$tab = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : ( $m || isset( $_GET['datum'] ) || isset( $_GET['details'] ) ? 'traum' : ( (int) current_time( 'G' ) >= 15 ? 'intention' : 'traum' ) );
+	$h .= mxtr_wochenrueckblick( $uid )
+		. '<style>.mxtr-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:12px 0}.mxtr-duo .mxk-card{margin:0}.mxtr-tabs{display:none}.mxtr-tabs button{flex:1;padding:12px 8px;border:2px solid #5b34d1;border-radius:14px;background:#fff;color:#14112b;font-weight:700;font-size:1rem;cursor:pointer}.mxtr-duo[data-tab=traum] .mxtr-tabs [data-t=traum],.mxtr-duo[data-tab=intention] .mxtr-tabs [data-t=intention]{background:#5b34d1;color:#fff}@media(max-width:860px){.mxtr-duo{display:block}.mxtr-tabs{display:flex;gap:8px;margin-bottom:12px}.mxtr-col{display:none}.mxtr-duo[data-tab=traum] .mxtr-c-traum,.mxtr-duo[data-tab=intention] .mxtr-c-int{display:block}}</style>'
+		. '<div class="mxtr-duo" data-tab="' . esc_attr( $tab ) . '"><div class="mxtr-tabs"><button type="button" data-t="traum" onclick="this.closest(\'.mxtr-duo\').setAttribute(\'data-tab\',\'traum\')">Traum eintragen</button><button type="button" data-t="intention" onclick="this.closest(\'.mxtr-duo\').setAttribute(\'data-tab\',\'intention\')">Intention setzen</button></div>'
+		. '<div class="mxtr-col mxtr-c-traum">' . mxtr_schnell_html( $uid, $heute ) . '</div><div class="mxtr-col mxtr-c-int">' . $rit . '</div></div>' . $va;
 	$h .= '<details class="mxtr-mehr"' . ( $ed ? ' open' : '' ) . '><summary class="mxtr-sum"><span>Mehr Details ergänzen<small>Klarheit, Stimmung, Essenz</small></span><i aria-hidden="true"></i></summary>' . mxtr_form_html( $uid, $tag ) . '</details>' . mxtr_auswertung( $uid ) . mxtr_zeichen_html( $uid );
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 20', $uid ) ); $arten = mxtr_arten();
 	$vs = array(); foreach ( mxtr_vorsaetze( $uid, 400 ) as $vr ) { $vs[ gmdate( 'Y-m-d', strtotime( $vr->tag . ' +1 day' ) ) ] = $vr; }

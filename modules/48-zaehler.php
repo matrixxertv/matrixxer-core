@@ -59,7 +59,7 @@ function mxz_standard() {
 function mxz_liste( $nur_aktive = true ) {
 	$d = get_option( 'mxz_def', false ); if ( ! is_array( $d ) || ! $d ) { $d = mxz_standard(); }
 	$o = array();
-	foreach ( $d as $c ) { if ( empty( $c['slug'] ) ) { continue; } $c += array( 'titel' => '', 'icon' => '', 'art' => 'tipp', 'knopf' => 'Tippen', 'knopf2' => '', 'label2' => '', 'ziel' => 10, 'hilfe' => '', 'aktiv' => 1, 'anker' => 0, 'gemeinsam' => 0 ); if ( $nur_aktive && empty( $c['aktiv'] ) ) { continue; } $o[ $c['slug'] ] = $c; }
+	foreach ( $d as $c ) { if ( empty( $c['slug'] ) ) { continue; } $c += array( 'titel' => '', 'icon' => '', 'art' => 'tipp', 'knopf' => 'Tippen', 'knopf2' => '', 'label2' => '', 'ziel' => 10, 'hilfe' => '', 'aktiv' => 1, 'anker' => 0, 'gemeinsam' => 0 ); if ( $nur_aktive && ( empty( $c['aktiv'] ) || 'einschlafen' === $c['slug'] ) ) { continue; } /* Einschlaf-Intention steckt jetzt im Traumprotokoll */ $o[ $c['slug'] ] = $c; }
 	return $o;
 }
 function mxz_c( $slug ) { $l = mxz_liste(); return $l[ $slug ] ?? null; }
