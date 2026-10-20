@@ -850,21 +850,40 @@ function mxk_llms_module_aus() {
 	foreach ( array( 'woo-lifter', 'en-lifterlms', 'css-lifterlms' ) as $slug ) { $st[ $slug ] = 0; }
 	update_option( 'mxc_state', $st, false );
 }
+function mxk_llms_auto_fertig() {
+	if ( mxk_llms_aktiv() || get_option( 'mxk_llms_done' ) ) { return false; }
+	$n = wp_count_posts( 'mx_kurs' );
+	if ( ! $n || ( (int) $n->publish + (int) $n->draft ) < 1 ) { return false; }
+	if ( 'kurs' !== mxk_slug( 'kurs' ) ) {
+		update_option( 'mxk_slug_kurs', 'kurs' );
+		update_option( 'mxk_slug_lektion', 'lektion' );
+		update_option( 'mxk_slug_bereich', 'bereich' );
+		update_option( 'mxk_flush', 1 );
+	}
+	mxk_llms_module_aus();
+	update_option( 'mxk_llms_done', '1', false );
+	return true;
+}
+add_action( 'admin_init', function () {
+	if ( ! current_user_can( 'manage_options' ) || wp_doing_ajax() ) { return; }
+	mxk_llms_auto_fertig();
+}, 30 );
 function mxk_tab_adressen() {
 	$live = 'kurs' === mxk_slug( 'kurs' );
-	echo '<div style="background:#fff8e5;border:1px solid #dba617;padding:14px 18px;margin:0 0 18px;max-width:760px"><h3 style="margin-top:0">LifterLMS-Übergang beenden</h3>';
 	if ( mxk_llms_aktiv() ) {
-		echo '<p>LifterLMS ist noch aktiv. Bitte zuerst unter Plugins <strong>LifterLMS deaktivieren</strong>, dann hier den Knopf. Zugänge laufen danach nur noch über dieses Kurssystem (Produkte → Zugang).</p>';
+		echo '<div style="background:#fff8e5;border:1px solid #dba617;padding:14px 18px;margin:0 0 18px;max-width:760px"><h3 style="margin-top:0">LifterLMS noch aktiv</h3>';
+		echo '<p>Bitte zuerst unter Plugins <strong>LifterLMS deaktivieren</strong>. Zugänge laufen danach nur noch über dieses Kurssystem (Produkte → Zugang).</p></div>';
+	} elseif ( get_option( 'mxk_llms_done' ) || $live ) {
+		echo '<p>Kurse laufen unter <code>/kurs/</code> und <code>/lektion/</code>. LifterLMS ist aus.</p>';
 	} else {
-		echo '<p>LifterLMS ist nicht mehr geladen. Dieser Schritt stellt die Live-Adressen <code>/kurs/</code> und <code>/lektion/</code> ein und schaltet die alten LifterLMS-Module aus.</p>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Live-Adressen aktivieren und LifterLMS-Module ausschalten?\')">';
+		echo '<div style="background:#fff8e5;border:1px solid #dba617;padding:14px 18px;margin:0 0 18px;max-width:760px"><h3 style="margin-top:0">Live-Adressen</h3>';
+		echo '<p>LifterLMS ist nicht mehr geladen. Dieser Schritt stellt die Adressen <code>/kurs/</code> und <code>/lektion/</code> ein.</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'mxk_llms_fertig' );
-		echo '<input type="hidden" name="action" value="mxk_llms_fertig"><button class="button button-primary">Übergang jetzt beenden</button></form>';
+		echo '<input type="hidden" name="action" value="mxk_llms_fertig"><button class="button button-primary">Live-Adressen übernehmen</button></form></div>';
 	}
-	echo '</div>';
-	echo '<p>Solange LifterLMS noch läuft, haben die neuen Kurse die Adressen <code>/' . esc_html( mxk_slug( 'kurs' ) ) . '/…</code> und <code>/' . esc_html( mxk_slug( 'lektion' ) ) . '/…</code>. So können beide Systeme nebeneinander laufen. Beim Umschalten bekommen die neuen Kurse die alten Adressen <code>/kurs/…</code> und <code>/lektion/…</code>.</p>';
+	echo '<p>Aktuelle Adressen: <code>/' . esc_html( mxk_slug( 'kurs' ) ) . '/…</code> und <code>/' . esc_html( mxk_slug( 'lektion' ) ) . '/…</code>.</p>';
 	if ( $live ) { echo '<p><strong>Aktuell: Live-Adressen aktiv.</strong></p>'; }
-	echo '<p><strong>Reihenfolge beim Umschalten:</strong> 1. Import und Test fertig. 2. LifterLMS deaktivieren (Plugins). 3. Hier auf Live-Adressen umstellen. 4. Cache leeren.</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'; wp_nonce_field( 'mxk_adressen' );
 	echo '<input type="hidden" name="action" value="mxk_adressen"><p><label><input type="radio" name="modus" value="test"' . checked( $live, false, false ) . '> Testadressen (/kurs-neu/, /lektion-neu/)</label></p><p><label><input type="radio" name="modus" value="live"' . checked( $live, true, false ) . '> Live-Adressen (/kurs/, /lektion/) – nur mit abgeschaltetem LifterLMS</label></p><p><button class="button button-primary">Speichern</button></p></form>';
 	if ( 'live' === ( $live ? 'live' : '' ) && function_exists( 'llms' ) ) { echo '<p style="color:#b32d2e"><strong>Achtung:</strong> LifterLMS ist noch aktiv. Die Adressen würden sich überschneiden.</p>'; }
@@ -877,7 +896,8 @@ add_action( 'admin_post_mxk_llms_fertig', function () {
 	update_option( 'mxk_slug_bereich', 'bereich' );
 	update_option( 'mxk_flush', 1 );
 	mxk_llms_module_aus();
-	mxk_admin_back( 'adressen', 'Übergang beendet: Live-Adressen aktiv, LifterLMS-Module aus. Bitte LiteSpeed und Cloudflare leeren.' );
+	update_option( 'mxk_llms_done', '1', false );
+	mxk_admin_back( 'adressen', 'Live-Adressen aktiv, LifterLMS-Module aus. Bitte LiteSpeed und Cloudflare leeren.' );
 } );
 add_action( 'admin_post_mxk_adressen', function () {
 	mxk_admin_guard( 'mxk_adressen' );

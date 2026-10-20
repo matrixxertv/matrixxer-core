@@ -554,7 +554,8 @@ function mxw_glossar_erweitern( $q ) {
 }
 function mxw_claude( $system, $messages, $max = 1400 ) {
 	$s = get_option( 'ytab_settings', array() ); $key = is_array( $s ) && ! empty( $s['claude_api_key'] ) ? $s['claude_api_key'] : '';
-	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Einstellungen > YouTube Auto Blogger).' ); }
+	if ( '' === $key && defined( 'MX_CLAUDE_API_KEY' ) ) { $key = trim( (string) MX_CLAUDE_API_KEY ); }
+	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Matrixxer Core → Zugangsdaten, oder YouTube-Beiträge → Keys & Verbindung).' ); }
 	$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', array(
 		'timeout' => 90,
 		'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ),

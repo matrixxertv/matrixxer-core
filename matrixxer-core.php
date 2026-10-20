@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.62.0
+ * Version: 1.62.1
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.62.0' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.62.1' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -25,7 +25,8 @@ function mxc_key_names() {
 		'MX_DS_WEBHOOK_SECRET'                  => 'Webhook-Schlüssel Digistore24 → WooCommerce',
 		'MX_DIGISTORE_API_KEY'                  => 'Digistore24 API-Key (Rezensionen)',
 		'MX_REACH_API_TOKEN'                    => 'Reach Token (Rezensionen)',
-		'MX_YOUTUBE_API_KEY'                    => 'YouTube API-Key',
+		'MX_YOUTUBE_API_KEY'                    => 'YouTube API-Key (YouTube-Beiträge)',
+		'MX_CLAUDE_API_KEY'                     => 'Claude-API-Key (Wissen, YouTube-Beiträge, Übersetzer)',
 		'MXFF_KEY'                              => 'Flux-Fragen: Danke-Seiten-Schlüssel',
 		'MXC_GITHUB_TOKEN'                      => 'GitHub-Token für Plugin-Updates (nur Lesezugriff)',
 		'MXC_OPENAI_API_KEY'                    => 'OpenAI-Key für Wissens-Suche (Ähnlichkeit / Embeddings)',
@@ -34,6 +35,9 @@ function mxc_key_names() {
 foreach ( (array) get_option( 'mxc_keys', array() ) as $k => $v ) {
 	if ( '' !== $v && ! defined( $k ) && isset( mxc_key_names()[ $k ] ) ) { define( $k, $v ); }
 }
+$ytab = (array) get_option( 'ytab_settings', array() );
+if ( ! empty( $ytab['youtube_api_key'] ) && ! defined( 'MX_YOUTUBE_API_KEY' ) ) { define( 'MX_YOUTUBE_API_KEY', $ytab['youtube_api_key'] ); }
+if ( ! empty( $ytab['claude_api_key'] ) && ! defined( 'MX_CLAUDE_API_KEY' ) ) { define( 'MX_CLAUDE_API_KEY', $ytab['claude_api_key'] ); }
 if ( file_exists( MXC_DIR . 'config.php' ) ) { require_once MXC_DIR . 'config.php'; }
 
 // Update-System (GitHub-Releases)
@@ -150,6 +154,10 @@ add_action( 'admin_post_mxc_keys', function () {
 		if ( ! empty( $_POST['clear'][ $k ] ) ) { unset( $keys[ $k ] ); }
 	}
 	update_option( 'mxc_keys', $keys, false );
+	$yt = (array) get_option( 'ytab_settings', array() );
+	if ( ! empty( $keys['MX_YOUTUBE_API_KEY'] ) ) { $yt['youtube_api_key'] = $keys['MX_YOUTUBE_API_KEY']; }
+	if ( ! empty( $keys['MX_CLAUDE_API_KEY'] ) ) { $yt['claude_api_key'] = $keys['MX_CLAUDE_API_KEY']; }
+	if ( $yt ) { update_option( 'ytab_settings', $yt, false ); }
 	mxc_back( 'keys', 'saved' );
 } );
 
@@ -366,6 +374,11 @@ function mxc_tab_keys() {
 	$db = (array) get_option( 'mxc_keys', array() );
 	foreach ( mxc_key_names() as $c => $label ) {
 		$v = defined( $c ) ? (string) constant( $c ) : '';
+		if ( '' === $v ) {
+			$yt = (array) get_option( 'ytab_settings', array() );
+			if ( 'MX_YOUTUBE_API_KEY' === $c ) { $v = (string) ( $yt['youtube_api_key'] ?? '' ); }
+			if ( 'MX_CLAUDE_API_KEY' === $c ) { $v = (string) ( $yt['claude_api_key'] ?? '' ); }
+		}
 		$ok = '' !== $v && 0 !== strpos( $v, 'HIER_' );
 		echo '<tr><td>' . esc_html( $label ) . '<br><code style="font-size:11px">' . esc_html( $c ) . '</code></td><td>' . ( $ok ? '<span style="color:#1a7f37">gesetzt</span>' : '<span style="color:#b32d2e">fehlt</span>' ) . '</td>';
 		echo '<td><input type="password" name="key[' . esc_attr( $c ) . ']" autocomplete="new-password" style="width:100%" placeholder="' . ( $ok ? 'leer lassen = behalten' : 'hier eintragen' ) . '"></td>';

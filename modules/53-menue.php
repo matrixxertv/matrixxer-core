@@ -33,12 +33,14 @@ function mxm_eintraege() {
 	$add( 'Täglich', 'Fragen der Woche an FLUX', $url( 'mxcb-fragen' ), null, 'Kostenlose Wochenfragen aus der Community', 'woche' );
 	$add( 'Täglich', 'Frequenzen', $cpt( 'mx_freq' ), $hideTop( 'mx_freq' ), 'Lieblingsfrequenzen und Freigaben', 'freq' );
 	$add( 'Täglich', 'YouTube-Beiträge', function_exists( 'mxyb_open_count' ) ? 'admin.php?page=mxyb-admin' : '', null, 'Neues Video: deutschen und englischen Entwurf prüfen', 'ytblog' );
+	$add( 'Täglich', 'YouTube: Keys & Verbindung', 'admin.php?page=ytab-settings', array( 'sub', 'page=ytab-settings' ), 'YouTube- und Claude-API-Keys' );
 	// Community und Kurse
 	$add( 'Community und Kurse', 'Community', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', null, 'Wochen, Beiträge, Einrichtung' );
 	$add( 'Community und Kurse', 'Challenges', $url( 'mxtg-admin' ), null, 'Wochen-Challenges' );
 	$add( 'Community und Kurse', 'Zähler', $url( 'mxz-admin' ), null, 'Zähler der Community' );
 	$add( 'Community und Kurse', 'Statistik', $url( 'mxcs' ), null, 'Community-Statistik' );
 	$add( 'Community und Kurse', 'Kursbereich', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs' : '', null, 'Kurse, Lektionen, Bereiche' );
+	$add( 'Community und Kurse', 'Kurs-Verwaltung', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs&page=mxk-admin' : '', null, 'Zugänge, Produkte, Adressen' );
 	// Werkzeuge
 	$add( 'Werkzeuge', 'EN-Übersetzer', $url( 'mxtr' ), $hideSub( 'mxtr' ), 'Englische Seiten übersetzen' );
 	$add( 'Werkzeuge', 'Wissens-Assistent', $url( 'mxw' ), $hideSub( 'mxw' ), 'KI-Fragen an Blog, Videos, Bücher' );

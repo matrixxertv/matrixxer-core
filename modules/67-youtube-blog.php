@@ -50,6 +50,7 @@ class YT_Auto_Blogger {
     public function add_pages() {
         $n = mxyb_open_count();
         add_menu_page('YouTube-Beiträge', 'YouTube-Beiträge' . ($n ? ' <span class="awaiting-mod">' . (int) $n . '</span>' : ''), 'manage_options', 'mxyb-admin', [$this, 'render_main'], 'dashicons-video-alt3', 26);
+        add_submenu_page('mxyb-admin', 'Keys & Verbindung', 'Keys & Verbindung', 'manage_options', 'ytab-settings', [$this, 'render_settings_page']);
         add_options_page('YouTube Auto Blogger', 'YouTube Auto Blogger', 'manage_options', 'ytab-settings', [$this, 'render_settings_page']);
     }
 
@@ -194,7 +195,10 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
             'title_exclude'       => 'Livestream, Live Stream, Musikvideo, Katzen, Danke für, Outtakes',
             'new_days'            => 21,
         ];
-        return wp_parse_args(get_option(self::OPTION_KEY, []), $defaults);
+        $s = wp_parse_args(get_option(self::OPTION_KEY, []), $defaults);
+        if ($s['youtube_api_key'] === '' && defined('MX_YOUTUBE_API_KEY') && MX_YOUTUBE_API_KEY) $s['youtube_api_key'] = MX_YOUTUBE_API_KEY;
+        if ($s['claude_api_key'] === '' && defined('MX_CLAUDE_API_KEY') && MX_CLAUDE_API_KEY) $s['claude_api_key'] = MX_CLAUDE_API_KEY;
+        return $s;
     }
 
     // ------------------------------------------------------------------
@@ -236,7 +240,7 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
         $ts = $this->translator_status();
         if ($ts) echo '<div class="notice notice-warning"><p>' . esc_html($ts) . '</p></div>';
         if (!$s['channel_id'] || !$s['youtube_api_key'] || !$s['claude_api_key']) {
-            echo '<div class="notice notice-error"><p>Es fehlen Angaben (Channel-ID oder API-Keys). Bitte unter <a href="' . esc_url(admin_url('options-general.php?page=ytab-settings&tab=einstellungen')) . '">Einstellungen &amp; Verbindung</a> eintragen.</p></div>';
+            echo '<div class="notice notice-error"><p>Es fehlen Angaben (Channel-ID oder API-Keys). Bitte unter <a href="' . esc_url(admin_url('admin.php?page=ytab-settings&tab=einstellungen')) . '">Keys &amp; Verbindung</a> eintragen.</p></div>';
         }
 
         // 1) Offene Entwürfe
@@ -287,7 +291,7 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
         if (!empty($last['log'])) {
             echo '<div class="ytab-box"><h2>Letzter Durchlauf</h2><p>' . esc_html($last['time'] ?? '') . '</p><pre>' . esc_html($last['log']) . '</pre></div>';
         }
-        echo '<p><a class="button" href="' . esc_url(admin_url('options-general.php?page=ytab-settings&tab=einstellungen')) . '">Einstellungen &amp; Verbindung</a> <a class="button" href="' . esc_url(admin_url('options-general.php?page=ytab-settings&tab=struktur')) . '">Kategorien &amp; Struktur</a></p>';
+        echo '<p><a class="button" href="' . esc_url(admin_url('admin.php?page=ytab-settings&tab=einstellungen')) . '">Keys &amp; Verbindung</a> <a class="button" href="' . esc_url(admin_url('admin.php?page=ytab-settings&tab=struktur')) . '">Kategorien &amp; Struktur</a></p>';
         echo '</div>';
     }
 
@@ -316,7 +320,7 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
         }
 
         $s = $this->get_settings();
-        $redirect_uri = admin_url('options-general.php?page=ytab-settings');
+        $redirect_uri = admin_url('admin.php?page=ytab-settings');
 
         // OAuth-Rueckkehr von Google verarbeiten: Code gegen Tokens tauschen.
         if (isset($_GET['code'], $_GET['state']) && wp_verify_nonce($_GET['state'], 'ytab_oauth')) {
@@ -354,15 +358,15 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
         }
         $tab = isset($_GET['tab']) ? sanitize_key($_GET['tab']) : 'einstellungen';
         if (!in_array($tab, ['struktur', 'einstellungen'], true)) { $tab = 'einstellungen'; }
-        $ytab_base = admin_url('options-general.php?page=ytab-settings');
+        $ytab_base = admin_url('admin.php?page=ytab-settings');
         $ytab_uncat = $this->count_uncategorized_plugin_posts();
         $ytab_tabs = [
-            'einstellungen' => ['Einstellungen & Verbindung', 0],
+            'einstellungen' => ['Keys & Verbindung', 0],
             'struktur'      => ['Kategorien & Struktur', $ytab_uncat],
         ];
         ?>
         <div class="wrap">
-            <h1>YouTube Auto Blogger &ndash; Einstellungen</h1>
+            <h1>YouTube-Beiträge &ndash; Keys &amp; Verbindung</h1>
             <p><a href="<?php echo esc_url(admin_url('admin.php?page=mxyb-admin')); ?>">&larr; Zu YouTube-Beiträge (neue Beiträge, Einzelvideo)</a></p>
 <style>
 .ytab-box{background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:4px 22px 18px;margin:16px 0;max-width:1000px;box-shadow:0 1px 1px rgba(0,0,0,.04)}
@@ -957,7 +961,7 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
         if (empty($body['access_token'])) {
             $err = ($body['error'] ?? 'unbekannt') . (!empty($body['error_description']) ? ' - ' . $body['error_description'] : '');
             if (($body['error'] ?? '') === 'invalid_grant') {
-                $err .= ' (Die YouTube-Anmeldung ist abgelaufen oder wurde widerrufen. Bitte unter "Einstellungen & Verbindung" die Verbindung trennen und neu anmelden.)';
+                $err .= ' (Die YouTube-Anmeldung ist abgelaufen oder wurde widerrufen. Bitte unter "Keys & Verbindung" die Verbindung trennen und neu anmelden.)';
             }
             $this->last_oauth_error = 'Google hat die Anmeldung abgelehnt: ' . $err;
             return false;
@@ -1076,7 +1080,7 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
         if ($this->official_error !== '') {
             $t .= 'OFFIZIELLER WEG (YouTube-Anmeldung) fehlgeschlagen: ' . $this->official_error . ' | ';
         } elseif (!get_option('ytab_oauth_refresh_token')) {
-            $t .= 'Keine YouTube-Anmeldung hinterlegt (Reiter "Einstellungen & Verbindung"). | ';
+            $t .= 'Keine YouTube-Anmeldung hinterlegt (Reiter "Keys & Verbindung"). | ';
         }
         return $t . 'Fallback: ' . $this->last_transcript_error;
     }
@@ -2018,7 +2022,7 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
         $s = $this->get_settings();
         $log = '';
         if (!$s['channel_id'] || !$s['youtube_api_key'] || !$s['claude_api_key']) {
-            $log = "Fehler: Bitte Channel-ID und beide API-Keys unter Einstellungen > YouTube Auto Blogger eintragen.\n";
+            $log = "Fehler: Bitte Channel-ID und beide API-Keys unter YouTube-Beiträge → Keys & Verbindung eintragen.\n";
         } else {
             $cands = $this->recent_candidates($s, $log);
             if (!$cands) {
@@ -2044,7 +2048,7 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
         $settings = $this->get_settings();
         $log = '';
         if (!$settings['youtube_api_key'] || !$settings['claude_api_key']) {
-            $log = "Fehler: Bitte YouTube-API-Key und Claude-API-Key unter Einstellungen > YouTube Auto Blogger eintragen.\n";
+            $log = "Fehler: Bitte YouTube-API-Key und Claude-API-Key unter YouTube-Beiträge → Keys & Verbindung eintragen.\n";
         } elseif (!($video_id = $this->extract_video_id($url))) {
             $log = "Fehler: Konnte keine Video-ID aus der URL lesen. Bitte eine normale YouTube-Video-URL einfügen (z.B. https://www.youtube.com/watch?v=...).\n";
         } elseif (isset($this->get_posted_video_ids()[$video_id])) {
