@@ -359,7 +359,7 @@ function mxtr_form_html( $uid, $tag ) {
 function mxtr_schnell_html( $uid, $heute ) {
 	global $wpdb;
 	$e = $wpdb->get_row( $wpdb->prepare( 'SELECT art,text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) );
-	$h = '<style>.mxtr-sn textarea{width:100%;min-height:96px;font-size:16px;box-sizing:border-box}.mxtr-sn .mxtr-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.mxtr-mehr{margin:14px 0}.mxtr-mehr>summary{cursor:pointer;list-style:none;display:inline-block}.mxtr-e{display:flex;gap:8px;align-items:center;margin:4px 0}.mxtr-e span{flex:0 0 86px;font-size:.9rem}.mxtr-e input{flex:1;min-width:0;font-size:16px}.mxtr-eoz{margin:6px 0}.mxtr-eo{display:inline-block;margin-right:10px}</style>';
+	$h = '<style>.mxtr-sn textarea{width:100%;min-height:96px;font-size:16px;box-sizing:border-box}.mxtr-sn .mxtr-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.mxtr-mehr{margin:14px 0}.mxtr-sum{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:16px 18px;border-radius:16px;background:#f3efff;border:2px solid #5b34d1;color:#14112b;font-weight:700;font-size:1.05rem;-webkit-tap-highlight-color:transparent}.mxtr-sum::-webkit-details-marker{display:none}.mxtr-sum span{flex:1}.mxtr-sum small{display:block;font-weight:400;font-size:.85rem;opacity:.75;margin-top:2px}.mxtr-sum i{flex:none;width:12px;height:12px;border-right:3px solid #5b34d1;border-bottom:3px solid #5b34d1;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}.mxtr-mehr[open]>.mxtr-sum i{transform:rotate(-135deg);margin:4px 4px 0 0}.mxtr-mehr[open]>.mxtr-sum{margin-bottom:12px}.mxtr-e{display:flex;gap:8px;align-items:center;margin:4px 0}.mxtr-e span{flex:0 0 86px;font-size:.9rem}.mxtr-e input{flex:1;min-width:0;font-size:16px}.mxtr-eoz{margin:6px 0}.mxtr-eo{display:inline-block;margin-right:10px}</style>';
 	$h .= '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>' . ( $e ? 'Noch etwas ergänzen?' : 'Schnell festhalten' ) . '</h3><p class="mxk-small">Ein paar Worte reichen. Alles andere ist freiwillig.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false )
 		. '<textarea name="text" maxlength="5000" placeholder="Was hast du heute Nacht erlebt? Stichworte reichen." aria-label="Traum"></textarea>' . mxtr_felder_html()
@@ -380,7 +380,7 @@ function mxtr_html( $uid ) {
 	$tag = isset( $_GET['datum'] ) ? sanitize_text_field( wp_unslash( $_GET['datum'] ) ) : ''; if ( ! mxtr_datum_ok( $tag ) ) { $tag = current_time( 'Y-m-d' ); }
 	$heute = current_time( 'Y-m-d' ); $ed = $tag !== $heute || isset( $_GET['details'] );
 	$h .= mxtr_schnell_html( $uid, $heute );
-	$h .= '<details class="mxtr-mehr"' . ( $ed ? ' open' : '' ) . '><summary class="mxk-btn mxk-btn2">Mehr Details ergänzen (Klarheit, Stimmung, Essenz)</summary>' . mxtr_form_html( $uid, $tag ) . '</details>' . mxtr_auswertung( $uid );
+	$h .= '<details class="mxtr-mehr"' . ( $ed ? ' open' : '' ) . '><summary class="mxtr-sum"><span>Mehr Details ergänzen<small>Klarheit, Stimmung, Essenz</small></span><i aria-hidden="true"></i></summary>' . mxtr_form_html( $uid, $tag ) . '</details>' . mxtr_auswertung( $uid );
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 20', $uid ) ); $arten = mxtr_arten();
 	if ( $rows ) {
 		$h .= '<h3 class="mxco-h">Letzte Einträge</h3>';
