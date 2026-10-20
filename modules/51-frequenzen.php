@@ -122,7 +122,7 @@ function mxfq_html( $uid ) {
 	}
 	return $h;
 }
-add_filter( 'mxco_tabs', function ( $t ) { if ( mxfq_aktiv() || current_user_can( 'manage_options' ) ) { $t['frequenzen'] = array( 'Lieblingsfrequenzen' . ( mxfq_aktiv() ? '' : ' (Vorschau)' ), mxco_url( array( 'ansicht' => 'frequenzen' ) ) ); } return $t; }, 40 );
+// Frequenzen liegen in der Mediathek (drei Kacheln). Direkte Links ?ansicht=frequenzen bleiben gültig.
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'frequenzen' === $ans && ( mxfq_aktiv() || current_user_can( 'manage_options' ) ) ? mxfq_html( $uid ) : $x; }, 10, 3 );
 
 // Erste eigene Frequenz einmalig anlegen (Luzides Träumen, Gehirnkicker)

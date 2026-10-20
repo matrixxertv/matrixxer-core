@@ -36,7 +36,7 @@ function mxa_standard() {
 	if ( function_exists( 'mxtr_html' ) ) { $k[] = array( '🌙', 'Traumprotokoll', 'Träume und Erlebnisse festhalten', mxco_url( array( 'ansicht' => 'traum' ) ) . '#traumform' ); }
 	if ( function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus() ) { $k[] = array( '🤝', 'Buddy', 'Gemeinsam üben', mxco_url( array( 'ansicht' => 'buddy' ) ) ); }
 	$k[] = array( '🔮', 'Frage der Woche an FLUX', 'Deine Frage, FLUX antwortet', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'flux' ) ) : home_url( '/deine-fragen-an-flux/' ) );
-	$k[] = array( '🎬', 'Mediathek', 'Kongress, Interviews und Live-Meetings', mxco_url( array( 'ansicht' => 'mediathek' ) ) );
+	$k[] = array( '🎬', 'Mediathek', 'Awakening, Interviews und Frequenzen', mxco_url( array( 'ansicht' => 'mediathek' ) ) );
 	$k[] = array( '⭐', 'Erfolge', 'Erfolgsgeschichten der Community', mxco_url( array( 'ansicht' => 'geschichten' ) ) );
 	return $k;
 }
@@ -51,7 +51,9 @@ function mxa_wissen_url() {
 	return add_query_arg( array_filter( array( 'wissen' => 1, 'app' => mxa_ist_app() ? 1 : 0 ) ), $base );
 }
 function mxa_kacheln() {
-	return mxa_kacheln_roh();
+	$k = mxa_kacheln_roh();
+	if ( function_exists( 'mxap_ok' ) && mxap_ok() ) { $k[] = array( '🛠', 'Admin', 'Fragen, Support, Freigaben', mxap_url() ); }
+	return $k;
 }
 function mxa_kacheln_roh() {
 	$txt = trim( (string) get_option( 'mxa_kacheln', '' ) );
@@ -258,7 +260,7 @@ function mxa_allgemein() {
 		array( '🎬', 'Lernvideos', 'Unsere Videos im Überblick', $m . '/matrixxer-youtube-videos-uebersicht/' ),
 		array( '📚', 'Matrix Wissen', 'Artikel und Hintergründe', $m . '/matrix-wissen/' ),
 		array( '✍️', 'Blog', 'Alle Beiträge', $m . '/blog-2/' ),
-		array( '🎬', 'Mediathek', 'Kongress, Interviews und Live-Meetings', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'mediathek' ) ) : $m . '/community/?ansicht=mediathek' ),
+		array( '🎬', 'Mediathek', 'Awakening, Interviews und Frequenzen', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'mediathek' ) ) : $m . '/community/?ansicht=mediathek' ),
 		array( '💼', 'Partner werden', 'Geld verdienen als Affiliate', $m . '/partner-anmeldung/' ),
 	);
 	return apply_filters( 'mxa_allgemein', $l );
@@ -551,7 +553,7 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	$reihe = array( 'tag', 'woche', 'bereich', 'lesen', 'tagebuch', 'traum', 'atmen', 'flux', 'buddy', 'mediathek', 'geschichten' ); $n = array();
 	foreach ( $reihe as $k ) { if ( isset( $t[ $k ] ) ) { $n[ $k ] = $t[ $k ]; } }
 	foreach ( $t as $k => $x ) {
-		if ( 'uebung' === $k || in_array( $k, array( 'reise', 'geschenke', 'zaehler' ), true ) || isset( $n[ $k ] ) ) { continue; }
+		if ( 'uebung' === $k || in_array( $k, array( 'reise', 'geschenke', 'zaehler', 'frequenzen' ), true ) || isset( $n[ $k ] ) ) { continue; }
 		$n[ $k ] = $x;
 	}
 	return $n;
