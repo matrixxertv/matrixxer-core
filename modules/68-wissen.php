@@ -20,7 +20,7 @@ function mxw_darf() {
 // Tabelle
 // ---------------------------------------------------------------------------
 add_action( 'init', function () {
-	if ( get_option( 'mxw_db_version' ) === '3' ) { return; }
+	if ( get_option( 'mxw_db_version' ) === '4' ) { return; }
 	global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	dbDelta( 'CREATE TABLE ' . mxw_t() . " (
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -36,7 +36,7 @@ add_action( 'init', function () {
 		PRIMARY KEY  (id),
 		KEY quelle (typ,qid)
 	) " . $wpdb->get_charset_collate() . ';' );
-	update_option( 'mxw_db_version', '3' );
+	update_option( 'mxw_db_version', '4' );
 	if ( ! wp_next_scheduled( 'mxw_embed_batch' ) ) { wp_schedule_single_event( time() + 20, 'mxw_embed_batch' ); }
 } );
 
@@ -150,12 +150,6 @@ add_action( 'init', function () {
 	update_option( 'mxw_idx', array( 'state' => 'läuft', 'done' => 0, 'total' => (int) wp_count_posts( 'post' )->publish, 'zeit' => time() ), false );
 	wp_schedule_single_event( time() + 5, 'mxw_batch', array( 0 ) );
 } );
-add_action( 'admin_post_mxw_embed', function () {
-	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_embed' );
-	wp_schedule_single_event( time() + 1, 'mxw_embed_batch' );
-	if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
-	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=ok' ) ); exit;
-} );
 add_action( 'admin_post_mxw_index', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_index' );
 	global $wpdb; $wpdb->delete( mxw_t(), array( 'typ' => 'post' ) );
@@ -266,7 +260,13 @@ function mxw_vec_status() {
 	$all = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() );
 	$ok = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE vec IS NOT NULL AND vec<>''" );
 	if ( ! mxw_embed_key() ) { return 'Ähnlichkeitssuche: OpenAI-Key fehlt (Matrixxer Core → Zugangsdaten). Bis dahin Wortsuche.'; }
-	return 'Ähnlichkeitssuche: ' . $ok . ' von ' . $all . ' Abschnitten mit Vektor.' . ( $ok < $all ? ' Einlesen läuft im Hintergrund.' : '' );
+	$err = (string) get_option( 'mxw_embed_err', '' );
+	$st = get_option( 'mxw_embed_st', array() ); $st = is_array( $st ) ? $st : array();
+	$txt = 'Ähnlichkeitssuche: ' . $ok . ' von ' . $all . ' Abschnitten mit Vektor.';
+	if ( $ok < $all ) { $txt .= ' Läuft, solange diese Seite offen ist (nicht nur im Hintergrund).'; }
+	if ( ! empty( $st['zeit'] ) ) { $txt .= ' Zuletzt: ' . human_time_diff( (int) $st['zeit'] ) . ' her, ' . (int) ( $st['did'] ?? 0 ) . ' in dem Schritt.'; }
+	if ( '' !== $err ) { $txt .= ' Fehler: ' . $err; }
+	return $txt;
 }
 function mxw_blog_status() {
 	global $wpdb; $st = get_option( 'mxw_idx', array() ); $st = is_array( $st ) ? $st : array();
@@ -299,20 +299,37 @@ function mxw_woerter( $q ) {
 }
 function mxw_falten( $s ) { return str_replace( array( 'ä', 'ö', 'ü', 'ß' ), array( 'a', 'o', 'u', 'ss' ), $s ); }
 function mxw_embed_key() {
-	if ( defined( 'MXC_OPENAI_API_KEY' ) && MXC_OPENAI_API_KEY ) { return trim( (string) MXC_OPENAI_API_KEY ); }
-	$s = get_option( 'ytab_settings', array() );
-	return is_array( $s ) && ! empty( $s['openai_api_key'] ) ? trim( (string) $s['openai_api_key'] ) : '';
+	$v = '';
+	if ( defined( 'MXC_OPENAI_API_KEY' ) ) { $v = trim( (string) MXC_OPENAI_API_KEY ); }
+	if ( '' === $v ) { $k = (array) get_option( 'mxc_keys', array() ); $v = trim( (string) ( $k['MXC_OPENAI_API_KEY'] ?? '' ) ); }
+	if ( '' === $v ) { $s = get_option( 'ytab_settings', array() ); $v = is_array( $s ) ? trim( (string) ( $s['openai_api_key'] ?? '' ) ) : ''; }
+	if ( '' === $v || 0 === strpos( $v, 'HIER_' ) ) { return ''; }
+	return $v;
 }
 function mxw_embed_texte( $texte ) {
 	$key = mxw_embed_key(); if ( '' === $key || ! $texte ) { return array(); }
-	$in = array(); foreach ( $texte as $t ) { $in[] = mb_substr( trim( (string) $t ), 0, 7000 ); }
+	$in = array();
+	foreach ( $texte as $t ) {
+		$t = wp_check_invalid_utf8( (string) $t, true );
+		$t = trim( preg_replace( '/\s+/', ' ', $t ) );
+		if ( '' === $t ) { $t = '.'; }
+		$in[] = mb_substr( $t, 0, 2000 );
+	}
 	$res = wp_remote_post( 'https://api.openai.com/v1/embeddings', array(
-		'timeout' => 60,
+		'timeout' => 45,
 		'headers' => array( 'Authorization' => 'Bearer ' . $key, 'content-type' => 'application/json' ),
 		'body'    => wp_json_encode( array( 'model' => 'text-embedding-3-small', 'input' => $in ) ),
 	) );
-	if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) { return array(); }
-	$b = json_decode( wp_remote_retrieve_body( $res ), true ); $out = array();
+	if ( is_wp_error( $res ) ) { update_option( 'mxw_embed_err', 'Keine Verbindung zu OpenAI: ' . $res->get_error_message(), false ); return array(); }
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	$b = json_decode( wp_remote_retrieve_body( $res ), true );
+	if ( 200 !== $code ) {
+		$msg = (string) ( $b['error']['message'] ?? wp_remote_retrieve_body( $res ) );
+		update_option( 'mxw_embed_err', 'OpenAI HTTP ' . $code . ': ' . mb_substr( $msg, 0, 240 ), false );
+		return array();
+	}
+	update_option( 'mxw_embed_err', '', false );
+	$out = array();
 	foreach ( (array) ( $b['data'] ?? array() ) as $d ) { if ( isset( $d['embedding'] ) ) { $out[ (int) ( $d['index'] ?? count( $out ) ) ] = $d['embedding']; } }
 	ksort( $out ); return array_values( $out );
 }
@@ -327,17 +344,55 @@ function mxw_cos( $a, $b ) {
 	for ( $i = 0; $i < $n; $i++ ) { $x = (float) $a[ $i ]; $y = (float) $b[ $i ]; $dot += $x * $y; $na += $x * $x; $nb += $y * $y; }
 	return ( $na > 0 && $nb > 0 ) ? $dot / sqrt( $na * $nb ) : 0.0;
 }
-add_action( 'mxw_embed_batch', function () {
-	if ( ! mxw_embed_key() ) { return; }
+function mxw_embed_offen() {
 	global $wpdb;
-	$rows = $wpdb->get_results( 'SELECT id, text FROM ' . mxw_t() . " WHERE vec IS NULL OR vec='' LIMIT 20" );
-	if ( ! $rows ) { return; }
+	return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE vec IS NULL OR vec=''" );
+}
+function mxw_embed_paket() {
+	if ( ! mxw_embed_key() ) { update_option( 'mxw_embed_err', 'OpenAI-Key fehlt.', false ); return 0; }
+	global $wpdb;
+	$rows = $wpdb->get_results( 'SELECT id, text FROM ' . mxw_t() . " WHERE vec IS NULL OR vec='' ORDER BY id ASC LIMIT 12" );
+	if ( ! $rows ) { return 0; }
 	$vecs = mxw_embed_texte( wp_list_pluck( $rows, 'text' ) );
+	$n = 0;
 	foreach ( $rows as $i => $r ) {
 		if ( empty( $vecs[ $i ] ) ) { continue; }
-		$wpdb->update( mxw_t(), array( 'vec' => wp_json_encode( $vecs[ $i ] ) ), array( 'id' => (int) $r->id ) );
+		$ok = $wpdb->update( mxw_t(), array( 'vec' => wp_json_encode( $vecs[ $i ] ) ), array( 'id' => (int) $r->id ) );
+		if ( false !== $ok ) { $n++; }
 	}
-	if ( count( $rows ) >= 20 ) { wp_schedule_single_event( time() + 8, 'mxw_embed_batch' ); }
+	if ( $rows && ! $n && ! get_option( 'mxw_embed_err' ) ) { update_option( 'mxw_embed_err', 'OpenAI hat keine Vektoren geliefert. Key und Guthaben prüfen.', false ); }
+	update_option( 'mxw_embed_st', array( 'zeit' => time(), 'did' => $n ), false );
+	return $n;
+}
+function mxw_embed_lauf( $sek = 20 ) {
+	if ( ! is_numeric( $sek ) || (int) $sek < 5 || (int) $sek > 90 ) { $sek = 20; }
+	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( (int) $sek + 30 ); }
+	$n = 0; $t0 = time();
+	while ( ( time() - $t0 ) < (int) $sek ) {
+		$did = mxw_embed_paket();
+		if ( $did < 1 ) { break; }
+		$n += $did;
+		if ( get_option( 'mxw_embed_err' ) ) { break; }
+	}
+	wp_clear_scheduled_hook( 'mxw_embed_batch' );
+	if ( mxw_embed_offen() > 0 && ! get_option( 'mxw_embed_err' ) ) { wp_schedule_single_event( time() + 5, 'mxw_embed_batch' ); }
+	return $n;
+}
+add_action( 'mxw_embed_batch', 'mxw_embed_lauf' );
+add_action( 'admin_post_mxw_embed', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_embed' );
+	delete_option( 'mxw_embed_err' );
+	mxw_embed_lauf( 25 );
+	wp_safe_redirect( admin_url( 'tools.php?page=mxw&mxw=emb' ) ); exit;
+} );
+add_action( 'wp_ajax_mxw_embed_tick', function () {
+	check_ajax_referer( 'mxw_embed_tick' );
+	if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error(); }
+	$did = mxw_embed_lauf( 12 );
+	global $wpdb;
+	$all = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() );
+	$ok = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE vec IS NOT NULL AND vec<>''" );
+	wp_send_json_success( array( 'ok' => $ok, 'all' => $all, 'did' => $did, 'err' => (string) get_option( 'mxw_embed_err', '' ), 'fertig' => $ok >= $all ) );
 } );
 function mxw_suche_worte( $q, $max = 8 ) {
 	global $wpdb;
@@ -768,7 +823,7 @@ function mxw_admin_page() {
 	global $wpdb;
 	$m = isset( $_GET['mxw'] ) ? sanitize_key( $_GET['mxw'] ) : '';
 	echo '<div class="wrap"><h1>Wissens-Assistent</h1>';
-	$ms = array( 'ok' => 'Gespeichert.', 'idx' => 'Das Einlesen der Beiträge läuft im Hintergrund. Diese Seite in ein bis zwei Minuten neu laden.', 'text' => 'Text gespeichert (' . ( isset( $_GET['n'] ) ? (int) $_GET['n'] : 0 ) . ' Abschnitte).', 'leer' => 'Bitte Titel und Text oder Datei angeben.', 'del' => 'Gelöscht.', 'ext' => 'Das Einlesen läuft im Hintergrund. Diese Seite in ein paar Minuten neu laden.' );
+	$ms = array( 'ok' => 'Gespeichert.', 'emb' => 'Index arbeitet. Diese Seite offen lassen, die Zahl steigt von selbst.', 'idx' => 'Das Einlesen der Beiträge läuft im Hintergrund. Diese Seite in ein bis zwei Minuten neu laden.', 'text' => 'Text gespeichert (' . ( isset( $_GET['n'] ) ? (int) $_GET['n'] : 0 ) . ' Abschnitte).', 'leer' => 'Bitte Titel und Text oder Datei angeben.', 'del' => 'Gelöscht.', 'ext' => 'Das Einlesen läuft im Hintergrund. Diese Seite in ein paar Minuten neu laden.' );
 	if ( isset( $ms[ $m ] ) ) { echo '<div class="notice notice-success"><p>' . esc_html( $ms[ $m ] ) . '</p></div>'; }
 	echo '<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:16px 22px;margin:16px 0;max-width:900px"><h2 style="margin-top:0">Fragen ausprobieren</h2>' . mxw_chat_html() . '</div>';
 	// Quellen
@@ -778,10 +833,15 @@ function mxw_admin_page() {
 	$ytn = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT qid) FROM ' . mxw_t() . " WHERE typ='yt'" );
 	echo '<p><strong>Blog-Beiträge:</strong> ' . $posts . ' Beiträge eingelesen (' . $pch . ' Abschnitte).' . ( ! empty( $st['state'] ) ? ' Stand: ' . esc_html( $st['state'] ) . ( 'läuft' === $st['state'] ? ' (' . (int) ( $st['done'] ?? 0 ) . ' von ca. ' . (int) ( $st['total'] ?? 0 ) . ')' : '' ) . '.' : '' ) . ' Neue und geänderte Beiträge werden automatisch aufgenommen.</p>';
 	echo '<p><strong>YouTube-Transkripte:</strong> ' . $ytn . ' Videos im selben Index (gesprochener Text, nicht nur der umgeschriebene Artikel). Neue Videos kommen automatisch dazu.</p>';
-	echo '<p>' . esc_html( mxw_vec_status() ) . '</p>';
+	echo '<p id="mxw-vec">' . esc_html( mxw_vec_status() ) . '</p>';
 	if ( mxw_embed_key() ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 12px">'; wp_nonce_field( 'mxw_embed' );
 		echo '<input type="hidden" name="action" value="mxw_embed"><button class="button">Ähnlichkeits-Index jetzt anstoßen</button></form>';
+		$all = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() );
+		$okv = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_t() . " WHERE vec IS NOT NULL AND vec<>''" );
+		if ( $okv < $all ) {
+			echo '<script>(function(){var n=0,el=document.getElementById("mxw-vec");function t(){var d=new FormData();d.append("action","mxw_embed_tick");d.append("_ajax_nonce","' . esc_js( wp_create_nonce( 'mxw_embed_tick' ) ) . '");fetch("' . esc_url( admin_url( 'admin-ajax.php' ) ) . '",{method:"POST",credentials:"same-origin",body:d}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success){n++;if(n<8)setTimeout(t,4000);return;}var x=j.data||{};if(el)el.textContent="Ähnlichkeitssuche: "+x.ok+" von "+x.all+" Abschnitten mit Vektor."+(x.err?" Fehler: "+x.err:"");if(x.fertig)return;n=0;setTimeout(t,1500);}).catch(function(){n++;if(n<8)setTimeout(t,5000);});}t();})();</script>';
+		}
 	}
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'; wp_nonce_field( 'mxw_index' );
 	echo '<input type="hidden" name="action" value="mxw_index"><button class="button">' . ( $posts ? 'Alle Beiträge neu einlesen' : 'Alle Beiträge jetzt einlesen' ) . '</button></form>';
