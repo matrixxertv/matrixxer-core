@@ -42,8 +42,13 @@ function mxa_standard() {
 	$k[] = array( '✨', 'Welche Essenz passt zu mir?', 'Der kurze Test', home_url( '/welche-essenz-passt-zu-mir/' ) );
 	return $k;
 }
+function mxa_wissen_url() {
+	$base = mxa_seite_hat() ? get_permalink( get_queried_object_id() ) : home_url( '/app/' );
+	return add_query_arg( array_filter( array( 'wissen' => 1, 'app' => mxa_ist_app() ? 1 : 0 ) ), $base );
+}
 function mxa_kacheln() {
 	$k = mxa_kacheln_roh();
+	if ( get_current_user_id() && function_exists( 'mxw_darf' ) && mxw_darf() ) { $k[] = array( '💬', 'Fragen an uns', 'Aus Blog, Videos und Büchern', mxa_wissen_url() ); }
 	if ( function_exists( 'mxap_ok' ) && mxap_ok() ) { $k[] = array( '🛠', 'Admin', 'Fragen, Support, Freigaben', mxap_url() ); }
 	return $k;
 }
@@ -200,7 +205,18 @@ function mxa_artikel_html( $id ) {
 	$n = 0; foreach ( mxa_blog_artikel() as $x ) { if ( (int) $x['id'] === (int) $id ) { continue; } $h .= mxa_blog_karte( $x ); if ( ++$n >= 4 ) { break; } }
 	return $h . '</div></div><div style="margin-top:14px"><a class="mxa-gl" style="display:inline-block;margin:0 6px 0 0" href="' . esc_url( $home ) . '">&larr; Zur Startseite</a><a class="mxa-gl" style="display:inline-block" href="' . esc_url( mxa_liste_url() ) . '">Zur Artikelübersicht</a></div></div>';
 }
+function mxa_wissen_html() {
+	$home = remove_query_arg( array( 'wissen' ) );
+	$h = mxa_css() . '<div class="mxa"><a class="mxa-gl" style="display:inline-block;margin:0 0 12px" href="' . esc_url( $home ) . '">&larr; Zur Startseite</a>';
+	if ( ! is_user_logged_in() ) {
+		$login = add_query_arg( 'mxa_ziel', rawurlencode( ( get_queried_object_id() ? get_permalink( get_queried_object_id() ) : '' ) ?: home_url( '/app/' ) ), mxa_konto_url() );
+		return $h . '<p>Bitte zuerst anmelden.</p><a class="mxa-anm" href="' . esc_url( $login ) . '">Anmelden</a></div>';
+	}
+	if ( ! function_exists( 'mxw_chat_html' ) || ! mxw_darf() ) { return $h . '<p>Dieser Bereich ist noch nicht freigeschaltet.</p></div>'; }
+	return $h . mxw_chat_html() . '</div>';
+}
 function mxa_shortcode() {
+	if ( ! empty( $_GET['wissen'] ) ) { return mxa_wissen_html(); }
 	if ( isset( $_GET['artikel'] ) && 'liste' === sanitize_key( wp_unslash( $_GET['artikel'] ) ) ) { return mxa_artikel_liste_html(); }
 	if ( ! empty( $_GET['artikel'] ) ) { return mxa_artikel_html( absint( $_GET['artikel'] ) ); }
 	$uid = get_current_user_id();

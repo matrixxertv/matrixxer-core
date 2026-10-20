@@ -13,7 +13,7 @@ function mxw_set( $k, $d = '' ) { $s = get_option( 'mxw_einst', array() ); retur
 function mxw_darf() {
 	if ( ! is_user_logged_in() ) { return false; }
 	if ( current_user_can( 'manage_options' ) ) { return true; }
-	return 'mitglieder' === mxw_set( 'zugang', 'admin' );
+	return 'mitglieder' === mxw_set( 'zugang', 'mitglieder' );
 }
 
 // ---------------------------------------------------------------------------
@@ -530,8 +530,13 @@ function mxw_log_add( $frage, $antwort ) {
 	return $id;
 }
 // Beispiele aus Korrekturen und als gut markierten Antworten, die in den Prompt wandern
+function mxw_beispiele_standard() {
+	return "Frage: Kannst du mal checken, wie Klarträume gehen?\nSo antworten wir: Klarträume üben wir so: abends fest vornehmen, dass du merkst, dass du träumst, und tagsüber Reality Checks. Nicht irgendwas „checken“, sondern wirklich merken: bin ich wach oder nicht. Probier es ein paar Nächte und schreib uns, was du erlebt hast.\n\n"
+		. "Frage: Gibt’s da einen Artikel, den ich mir reinziehen kann, zu NPCs?\nSo antworten wir: Dazu haben wir den Artikel zu NPCs und Statisten. Lies den in Ruhe, vor allem die Stelle, wo wir sagen, dass NPCs einen oft triggern und du genau daran üben kannst, dich nicht mehr triggern zu lassen. Das ist der Einstieg. Wir sagen nicht „zieh dir das rein“.\n\n"
+		. "Frage: Ist FLUX und die Matrix überhaupt real oder nur Esoterik?\nSo antworten wir: Wir reden nicht drum rum. So haben wir es von FLUX und so haben wir es selbst erlebt: wir sind in der Hypnose der Matrix, Schicht für Schicht. Ob jede einzelne Information stimmt, wissen wir natürlich nicht. Aber wir weichen nicht auf Schulmeinung aus und wir nennen das nicht Esoterik. Probier die Übungen und spür selbst, was bei dir ankommt.\n";
+}
 function mxw_beispiele() {
-	global $wpdb; $o = '';
+	global $wpdb; $o = mxw_beispiele_standard() . "\n";
 	foreach ( $wpdb->get_results( 'SELECT frage, antwort, korrektur, status FROM ' . mxw_log_t() . ' WHERE status IN (1,2) ORDER BY id DESC LIMIT 8' ) as $r ) {
 		$gut = 2 === (int) $r->status && '' !== trim( (string) $r->korrektur ) ? $r->korrektur : $r->antwort;
 		$o .= "Frage: " . mb_substr( $r->frage, 0, 300 ) . "\nSo antworten wir: " . mb_substr( trim( $gut ), 0, 900 ) . "\n\n";
@@ -731,7 +736,7 @@ add_action( 'admin_menu', function () { add_management_page( 'Wissens-Assistent'
 add_action( 'admin_post_mxw_save', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_save' );
 	update_option( 'mxw_einst', array(
-		'zugang' => 'mitglieder' === ( $_POST['zugang'] ?? '' ) ? 'mitglieder' : 'admin',
+		'zugang' => 'admin' === ( $_POST['zugang'] ?? '' ) ? 'admin' : 'mitglieder',
 		'limit'  => max( 1, (int) ( $_POST['limit'] ?? 25 ) ),
 		'name'   => sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ?: 'Matrixxer Wissens-Assistent',
 		'regeln' => sanitize_textarea_field( wp_unslash( $_POST['regeln'] ?? '' ) ),
@@ -797,7 +802,7 @@ function mxw_admin_page() {
 	echo '<p><textarea name="text" rows="5" class="large-text" placeholder="Text einfügen …"></textarea></p><p>oder Datei (.txt / .md): <input type="file" name="datei" accept=".txt,.md,text/plain"></p><p><button class="button button-primary">Text hinzufügen</button></p></form></div>';
 	// Einstellungen
 	echo '<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:4px 22px 18px;margin:16px 0;max-width:900px"><h2>Einstellungen</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'; wp_nonce_field( 'mxw_save' );
-	echo '<input type="hidden" name="action" value="mxw_save"><table class="form-table"><tr><th>Wer darf fragen?</th><td><select name="zugang"><option value="admin"' . selected( mxw_set( 'zugang', 'admin' ), 'admin', false ) . '>Nur Administratoren (Test)</option><option value="mitglieder"' . selected( mxw_set( 'zugang', 'admin' ), 'mitglieder', false ) . '>Alle angemeldeten Mitglieder</option></select></td></tr>';
+	echo '<input type="hidden" name="action" value="mxw_save"><table class="form-table"><tr><th>Wer darf fragen?</th><td><select name="zugang"><option value="admin"' . selected( mxw_set( 'zugang', 'mitglieder' ), 'admin', false ) . '>Nur Administratoren (Test)</option><option value="mitglieder"' . selected( mxw_set( 'zugang', 'mitglieder' ), 'mitglieder', false ) . '>Alle angemeldeten Mitglieder</option></select></td></tr>';
 	echo '<tr><th>Fragen pro Person und Tag</th><td><input type="number" min="1" name="limit" value="' . (int) mxw_set( 'limit', 25 ) . '" class="small-text"> <small>(gilt nicht für Administratoren)</small></td></tr>';
 	echo '<tr><th>Name</th><td><input type="text" name="name" class="regular-text" value="' . esc_attr( mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) ) . '"></td></tr>';
 	echo '<tr><th>Begriffe, die dasselbe meinen</th><td><textarea name="glossar" rows="10" class="large-text">' . esc_textarea( mxw_glossar_text() ) . '</textarea><p class="description">Eine Zeile pro Gruppe, Begriffe mit = getrennt. Beispiel: npc = statisten = komparsen. Damit findet der Bot auch Artikel, die ein anderes Wort nutzen.</p></td></tr>';
