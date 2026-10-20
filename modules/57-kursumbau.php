@@ -353,22 +353,47 @@ function mxmd_abschnitt_treffer( $name, $keys ) {
 	foreach ( (array) $keys as $k ) { if ( '' !== $k && false !== mb_strpos( $n, mb_strtolower( $k ) ) ) { return true; } }
 	return false;
 }
+function mxmd_lektionen_fuer( $teil ) {
+	$teile = mxmd_teile();
+	if ( empty( $teile[ $teil ][3] ) ) { return array(); }
+	$k = mxmd_aktiv_id(); if ( ! $k ) { return array(); }
+	$ls = array();
+	foreach ( mxku_lektionen( $k ) as $l ) {
+		if ( 'publish' !== $l->post_status ) { continue; }
+		$abs = (string) get_post_meta( $l->ID, '_mxk_abschnitt', true );
+		if ( mxmd_abschnitt_treffer( $abs, $teile[ $teil ][3] ) ) { $ls[] = $l; }
+	}
+	return $ls;
+}
 function mxmd_html( $uid ) {
 	$teile = mxmd_teile();
 	$teil = isset( $_GET['teil'] ) ? sanitize_key( wp_unslash( $_GET['teil'] ) ) : '';
-	$css = '<style>.mxmd-g{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0 8px}@media(min-width:560px){.mxmd-g{grid-template-columns:1fr 1fr 1fr}}'
-		. '.mxmd-g a{display:flex;flex-direction:column;justify-content:space-between;min-height:120px;padding:16px 14px;border-radius:18px;background:#120c2e;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important}'
-		. '.mxmd-g a .ic{font-size:28px;line-height:1;margin-bottom:10px}.mxmd-g a b{display:block;font-size:16px;color:#fff}.mxmd-g a span{display:block;margin-top:4px;font-size:12.5px;color:#bdb5f0}'
-		. '.mxco-seite .mxmd-g a{background:#fff;border:1px solid #cdbfff;color:#14112b!important}.mxco-seite .mxmd-g a b{color:#14112b}.mxco-seite .mxmd-g a span{color:#5a567a}'
+	$css = '<style>'
+		. '.mxmd-hub{margin:0 0 8px}.mxmd-hub>p{margin:0 0 14px}'
+		. '.mxmd-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}'
+		. '@media(min-width:700px){.mxmd-g{grid-template-columns:1fr 1fr 1fr}}'
+		. '.mxmd-g a.mxmd-k{display:flex;flex-direction:column;justify-content:space-between;min-height:128px;padding:16px 14px;border-radius:20px;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}'
+		. '.mxmd-g a.mxmd-k:active{background:#1e1550!important}'
+		. '.mxmd-g .mxmd-ic{font-size:28px;line-height:1;margin-bottom:10px}'
+		. '.mxmd-g a.mxmd-k b{display:block;font-size:16px;line-height:1.25;color:#fff}'
+		. '.mxmd-g a.mxmd-k span.mxmd-u{display:block;margin-top:4px;font-size:12.5px;line-height:1.3;color:#bdb5f0}'
+		. '.mxco-seite .mxmd-g a.mxmd-k{background:#fff!important;border:1px solid #cdbfff;color:#14112b!important}'
+		. '.mxco-seite .mxmd-g a.mxmd-k:active{background:#f5f3fb!important}'
+		. '.mxco-seite .mxmd-g a.mxmd-k b{color:#14112b}.mxco-seite .mxmd-g a.mxmd-k span.mxmd-u{color:#5a567a}'
 		. '.mxmd-zur{margin:0 0 14px}.mxmd-zur a{display:inline-block;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid #cdbfff;color:#14112b!important;text-decoration:none!important;font-weight:700}'
+		. '.mxa .mxmd-zur a{background:#120c2e;border-color:rgba(255,255,255,.14);color:#e6e1ff!important}'
 		. '</style>';
 
+	// Start der Mediathek: drei NEUE Kacheln (vorher gab es hier keine Kacheln, nur Listen).
 	if ( ! isset( $teile[ $teil ] ) ) {
-		$h = $css . '<h2 class="mxco-titel">Mediathek</h2><p>Drei Bereiche: Awakening Kongress, Interviews und Frequenzen.</p><div class="mxmd-g">';
+		$h = $css . '<div class="mxmd-hub"><h2 class="mxco-titel">Mediathek</h2><p>Wähle einen Bereich.</p><div class="mxmd-g">';
 		foreach ( $teile as $slug => $x ) {
-			$h .= '<a href="' . esc_url( mxmd_teil_url( $slug ) ) . '"><span class="ic">' . $x[0] . '</span><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></a>';
+			$n = 'frequenzen' === $slug
+				? ( function_exists( 'mxfq_html' ) ? 'Lieblingsfrequenzen' : '' )
+				: ( ( $c = count( mxmd_lektionen_fuer( $slug ) ) ) ? $c . ( 1 === $c ? ' Video' : ' Videos' ) : $x[2] );
+			$h .= '<a class="mxmd-k" href="' . esc_url( mxmd_teil_url( $slug ) ) . '"><div><div class="mxmd-ic">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b></div><span class="mxmd-u">' . esc_html( $n ) . '</span></a>';
 		}
-		return $h . '</div>';
+		return $h . '</div></div>';
 	}
 
 	$h = $css . '<p class="mxmd-zur"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'mediathek' ) ) ) . '">&larr; Zur Mediathek</a></p>';
@@ -381,14 +406,7 @@ function mxmd_html( $uid ) {
 		return $h . '<div class="mxk-card"><p>Die Frequenzen werden gerade vorbereitet.</p></div>';
 	}
 
-	$k = mxmd_aktiv_id();
-	if ( ! $k ) { return $h . '<p>Dieser Bereich wird gerade vorbereitet.</p>'; }
-	$ls = array();
-	foreach ( mxku_lektionen( $k ) as $l ) {
-		if ( 'publish' !== $l->post_status ) { continue; }
-		$abs = (string) get_post_meta( $l->ID, '_mxk_abschnitt', true );
-		if ( mxmd_abschnitt_treffer( $abs, $teile[ $teil ][3] ) ) { $ls[] = $l; }
-	}
+	$ls = mxmd_lektionen_fuer( $teil );
 	if ( ! $ls ) { return $h . '<div class="mxk-card"><p>Hier gibt es gerade noch keine Videos.</p></div>'; }
 	$h .= '<div class="mxk-card"><ul style="margin:0 0 0 18px">';
 	foreach ( $ls as $l ) { $h .= '<li style="margin:0 0 8px"><a href="' . esc_url( get_permalink( $l ) ) . '">' . esc_html( $l->post_title ) . '</a></li>'; }
