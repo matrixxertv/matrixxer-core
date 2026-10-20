@@ -635,6 +635,6 @@ function mxco_jetzt_html( $uid, $app = false ) {
 }
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$ans = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
-	if ( $ans ) { return $h; }
+	if ( $ans || function_exists( 'mxlb_html' ) ) { return $h; }
 	return $h . mxco_jetzt_html( $uid );
 }, 25, 2 );

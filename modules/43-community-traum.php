@@ -213,6 +213,7 @@ add_action( 'admin_post_mxtr_schnell', function () {
 		$wpdb->insert( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag, 'art' => $nichts ? 'nichts' : 'traum', 'klarheit' => 0, 'stimmung' => 0, 'tags' => '', 'essenz' => '', 'text' => $nichts ? '' : $text, 'eindruck' => $nichts ? '' : $ein_neu, 'datum' => current_time( 'mysql' ) ) );
 	}
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
+	if ( ! $nichts && '' !== $text && ! empty( $_POST['mxlb_teilen'] ) && function_exists( 'mxlb_traum_teilen' ) ) { mxlb_traum_teilen( $uid, $text ); }
 	mxtr_zurueck( 'schnell', array( 'z' => time() ) + ( $tag !== current_time( 'Y-m-d' ) ? array( 'datum' => $tag ) : array() ) );
 } );
 add_action( 'admin_post_mxtr_loeschen', function () {
@@ -586,6 +587,7 @@ function mxtr_schnell_html( $uid, $heute ) {
 		. mxtr_nacht_vorsatz_html( $uid, $heute )
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false ) . '<p class="mxk-small mxtr-lab">Für welche Nacht? <input type="date" name="datum" value="' . esc_attr( $heute ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '"><br><small>Du kannst auch einen früheren Tag wählen und nachtragen.</small></p>'
 		. '<textarea name="text" maxlength="5000" placeholder="Was hast du heute Nacht erlebt? Stichworte reichen." aria-label="Traum"></textarea>' . mxtr_felder_html()
+		. '<p class="mxk-small"><label><input type="checkbox" name="mxlb_teilen" value="1"> Einen Satz als Antwort auf die Wochenfrage teilen (Traum bleibt privat, nur dieser Satz erscheint in den Beiträgen)</label></p>'
 		. '<div class="mxtr-bt"><button class="mxk-btn">Speichern</button>'
 		. ( $e ? '' : '<button class="mxk-btn mxk-btn2" name="nichts" value="1" formnovalidate>Nichts erinnert</button>' ) . '</div></form>'
 		. '<p class="mxk-small">Tipp: Am Handy kannst du über das Mikrofon deiner Tastatur diktieren. Nur du siehst dein Traumprotokoll.</p></div>'

@@ -141,7 +141,10 @@ function mxz_antwort( $uid, $c ) {
 function mxz_post_c() { $c = mxz_c( sanitize_key( $_POST['z'] ?? '' ) ); if ( ! $c ) { wp_safe_redirect( mxco_url( array( 'ansicht' => 'zaehler' ) ) ); exit; } return $c; }
 add_action( 'admin_post_mxz_plus', function () {
 	mxco_need_login(); mxz_pruefen(); global $wpdb; $uid = get_current_user_id(); $c = mxz_post_c();
-	$art = 'b' === ( $_POST['art'] ?? '' ) && '' !== $c['knopf2'] ? 'b' : 'a'; $heute = current_time( 'Y-m-d' );
+	$art = 'a';
+	if ( 'b' === ( $_POST['art'] ?? '' ) && '' !== $c['knopf2'] ) { $art = 'b'; }
+	if ( 'c' === ( $_POST['art'] ?? '' ) && ( 'reality' === $c['slug'] || ! empty( $c['knopf3'] ) ) ) { $art = 'c'; }
+	$heute = current_time( 'Y-m-d' );
 	$wert = 'minuten' === $c['art'] ? max( 1, min( 240, (int) ( $_POST['wert'] ?? 0 ) ) ) : 1;
 	$vor = $wpdb->get_var( $wpdb->prepare( 'SELECT TIMESTAMPDIFF(SECOND, zeit, %s) FROM ' . mxz_t() . ' WHERE user_id=%d AND zaehler=%s ORDER BY id DESC LIMIT 1', current_time( 'mysql' ), $uid, $c['slug'] ) ); $vor = null === $vor ? 999 : (int) $vor;
 	$tagesn = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . ' WHERE user_id=%d AND zaehler=%s AND tag=%s', $uid, $c['slug'], $heute ) );
@@ -263,6 +266,7 @@ function mxz_detail( $uid, $c ) {
 	} else {
 		$h .= mxz_form( 'mxz_plus', $c, $c['knopf'], 'mxk-btn mxz-gross', array( 'art' => 'a' ) );
 		if ( '' !== $c['knopf2'] ) { $h .= mxz_form( 'mxz_plus', $c, $c['knopf2'], 'mxk-btn mxk-btn2 mxz-zweit', array( 'art' => 'b' ) ); }
+		if ( 'reality' === $z || ! empty( $c['knopf3'] ) ) { $h .= mxz_form( 'mxz_plus', $c, ! empty( $c['knopf3'] ) ? $c['knopf3'] : 'Gerade war ich im Programm', 'mxk-btn mxk-btn2 mxz-zweit', array( 'art' => 'c' ) ); }
 	}
 	$h .= '<p class="mxk-small mxz-meld" aria-live="polite" data-mxz="' . esc_attr( $z ) . ':sub">' . esc_html( $s['sub'] ) . '</p></div>';
 	if ( ! empty( $c['anker'] ) ) {
