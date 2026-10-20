@@ -412,7 +412,7 @@ function mxa_admin_page() {
 
 // Kurze Namen fuer die Community-Reiter und -Kacheln
 add_filter( 'mxco_tabs', function ( $t ) {
-	$kurz = array( 'woche' => 'Woche', 'lesen' => 'Beiträge', 'tagebuch' => 'Tagebuch', 'traum' => 'Träume', 'reise' => 'Reise', 'geschichten' => 'Geschichten', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
+	$kurz = array( 'woche' => 'Woche', 'lesen' => 'Beiträge', 'tagebuch' => 'Tagebuch', 'traum' => 'Träume', 'reise' => 'Reise', 'geschichten' => 'Erfolge', 'frequenzen' => 'Frequenzen', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
 	foreach ( $kurz as $k => $n ) { if ( isset( $t[ $k ] ) ) { $t[ $k ][0] = $n; } }
 	return $t;
 }, 99 );
