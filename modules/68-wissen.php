@@ -13,7 +13,7 @@ function mxw_set( $k, $d = '' ) { $s = get_option( 'mxw_einst', array() ); retur
 function mxw_darf() {
 	if ( ! is_user_logged_in() ) { return false; }
 	if ( current_user_can( 'manage_options' ) ) { return true; }
-	return 'mitglieder' === mxw_set( 'zugang', 'mitglieder' );
+	return 'mitglieder' === mxw_set( 'zugang', 'admin' );
 }
 
 // ---------------------------------------------------------------------------
@@ -808,7 +808,7 @@ add_action( 'admin_menu', function () { add_management_page( 'Wissens-Assistent'
 add_action( 'admin_post_mxw_save', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxw_save' );
 	update_option( 'mxw_einst', array(
-		'zugang' => 'admin' === ( $_POST['zugang'] ?? '' ) ? 'admin' : 'mitglieder',
+		'zugang' => 'mitglieder' === ( $_POST['zugang'] ?? '' ) ? 'mitglieder' : 'admin',
 		'limit'  => max( 1, (int) ( $_POST['limit'] ?? 25 ) ),
 		'name'   => sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ?: 'Matrixxer Wissens-Assistent',
 		'regeln' => sanitize_textarea_field( wp_unslash( $_POST['regeln'] ?? '' ) ),
@@ -879,7 +879,7 @@ function mxw_admin_page() {
 	echo '<p><textarea name="text" rows="5" class="large-text" placeholder="Text einfügen …"></textarea></p><p>oder Datei (.txt / .md): <input type="file" name="datei" accept=".txt,.md,text/plain"></p><p><button class="button button-primary">Text hinzufügen</button></p></form></div>';
 	// Einstellungen
 	echo '<div style="background:#fff;border:1px solid #ccd0d4;border-radius:6px;padding:4px 22px 18px;margin:16px 0;max-width:900px"><h2>Einstellungen</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'; wp_nonce_field( 'mxw_save' );
-	echo '<input type="hidden" name="action" value="mxw_save"><table class="form-table"><tr><th>Wer darf fragen?</th><td><select name="zugang"><option value="admin"' . selected( mxw_set( 'zugang', 'mitglieder' ), 'admin', false ) . '>Nur Administratoren (Test)</option><option value="mitglieder"' . selected( mxw_set( 'zugang', 'mitglieder' ), 'mitglieder', false ) . '>Alle angemeldeten Mitglieder</option></select></td></tr>';
+	echo '<input type="hidden" name="action" value="mxw_save"><table class="form-table"><tr><th>Wer darf fragen?</th><td><select name="zugang"><option value="admin"' . selected( mxw_set( 'zugang', 'admin' ), 'admin', false ) . '>Nur Administratoren (Test)</option><option value="mitglieder"' . selected( mxw_set( 'zugang', 'admin' ), 'mitglieder', false ) . '>Alle angemeldeten Mitglieder</option></select></td></tr>';
 	echo '<tr><th>Fragen pro Person und Tag</th><td><input type="number" min="1" name="limit" value="' . (int) mxw_set( 'limit', 25 ) . '" class="small-text"> <small>(gilt nicht für Administratoren)</small></td></tr>';
 	echo '<tr><th>Name</th><td><input type="text" name="name" class="regular-text" value="' . esc_attr( mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) ) . '"></td></tr>';
 	echo '<tr><th>Begriffe, die dasselbe meinen</th><td><textarea name="glossar" rows="10" class="large-text">' . esc_textarea( mxw_glossar_text() ) . '</textarea><p class="description">Eine Zeile pro Gruppe, Begriffe mit = getrennt. Beispiel: npc = statisten = komparsen. Damit findet der Bot auch Artikel, die ein anderes Wort nutzen.</p></td></tr>';

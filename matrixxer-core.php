@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.64.0
+ * Version: 1.64.1
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.64.0' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.64.1' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -142,6 +142,13 @@ add_action( 'plugins_loaded', function () {
 	update_option( 'mxw_einst', $s, false );
 	update_option( 'mxc_tidy_1631', '1', false );
 }, 6 );
+add_action( 'plugins_loaded', function () {
+	if ( get_option( 'mxc_tidy_1641' ) ) { return; }
+	$s = get_option( 'mxw_einst', array() ); $s = is_array( $s ) ? $s : array();
+	$s['zugang'] = 'admin';
+	update_option( 'mxw_einst', $s, false );
+	update_option( 'mxc_tidy_1641', '1', false );
+}, 7 );
 
 // ---------------------------------------------------------------------------
 // Verwaltung
