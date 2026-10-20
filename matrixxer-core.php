@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.65.7
+ * Version: 1.65.8
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.65.7' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.65.8' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -316,13 +316,35 @@ function mxc_tab_edit() {
 
 function mxc_tab_url( $tab ) { return esc_url( admin_url( 'admin.php?page=matrixxer-core&tab=' . $tab ) ); }
 
+function mxc_wissen_admin() {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+	if ( function_exists( 'mxw_admin_page' ) ) { mxw_admin_page(); return; }
+	echo '<div class="wrap"><h1>Wissens-KI</h1><p>Das Modul Wissens-KI ist aus. Unter Matrixxer → Module einschalten, dann diese Seite neu laden.</p></div>';
+}
+add_action( 'admin_menu', function () {
+	add_submenu_page( 'matrixxer-core', 'Wissens-KI', 'Wissens-KI', 'manage_options', 'mxw', 'mxc_wissen_admin' );
+	global $submenu, $_registered_pages;
+	if ( ! empty( $submenu['matrixxer-core'] ) ) {
+		$rest = array(); $mxw = null;
+		foreach ( $submenu['matrixxer-core'] as $it ) {
+			if ( isset( $it[2] ) && 'mxw' === $it[2] ) { $mxw = $it; } else { $rest[] = $it; }
+		}
+		if ( $mxw ) { array_splice( $rest, 1, 0, array( $mxw ) ); $submenu['matrixxer-core'] = $rest; }
+	}
+	if ( ! is_array( $_registered_pages ) ) { $_registered_pages = array(); }
+	foreach ( array( 'toplevel_page_mxw', 'matrixxer-core_page_mxw', 'admin_page_mxw', 'tools_page_mxw' ) as $h ) {
+		$_registered_pages[ $h ] = true;
+		if ( ! has_action( $h, 'mxc_wissen_admin' ) ) { add_action( $h, 'mxc_wissen_admin' ); }
+	}
+}, 1000 );
+
 function mxc_page() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
 	$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'module';
 	$msgs = array( 'saved' => 'Gespeichert. Bei Änderungen am Aussehen bitte LiteSpeed und Cloudflare leeren.', 'deleted' => 'Modul gelöscht.',
 		'empty' => 'Bitte Titel und Code ausfüllen.', 'nodir' => 'Die Datei konnte nicht geschrieben werden (Ordner wp-content nicht beschreibbar).', 'syntax' => 'Der PHP-Code hat einen Syntaxfehler und wurde nicht gespeichert.', 'checked' => 'Update-Prüfung abgeschlossen.' );
 	echo '<div class="wrap"><h1>Matrixxer Core</h1><h2 class="nav-tab-wrapper">';
-	foreach ( array( 'module' => 'Module', 'custom' => 'Eigenes Modul / neu', 'keys' => 'Zugangsdaten', 'updates' => 'Updates' ) as $t => $l ) {
+	foreach ( array( 'module' => 'Module', 'wissen' => 'Wissens-KI', 'custom' => 'Eigenes Modul / neu', 'keys' => 'Zugangsdaten', 'updates' => 'Updates' ) as $t => $l ) {
 		echo '<a class="nav-tab' . ( $t === $tab ? ' nav-tab-active' : '' ) . '" href="' . mxc_tab_url( $t ) . '">' . esc_html( $l ) . '</a>';
 	}
 	echo '</h2>';
@@ -333,7 +355,7 @@ function mxc_page() {
 		echo '</p></div>';
 	}
 	if ( defined( 'MXC_SAFE_MODE' ) && MXC_SAFE_MODE ) { echo '<div class="notice notice-warning"><p><strong>Sicherer Modus aktiv:</strong> MXC_SAFE_MODE steht in der wp-config.php. Alle Module sind abgeschaltet.</p></div>'; }
-	if ( 'updates' === $tab ) { mxc_tab_updates(); } elseif ( 'keys' === $tab ) { mxc_tab_keys(); } elseif ( 'edit' === $tab ) { mxc_tab_edit(); } elseif ( 'custom' === $tab ) { mxc_tab_custom(); } else { mxc_tab_modules(); }
+	if ( 'wissen' === $tab ) { mxc_wissen_admin(); } elseif ( 'updates' === $tab ) { mxc_tab_updates(); } elseif ( 'keys' === $tab ) { mxc_tab_keys(); } elseif ( 'edit' === $tab ) { mxc_tab_edit(); } elseif ( 'custom' === $tab ) { mxc_tab_custom(); } else { mxc_tab_modules(); }
 	echo '</div>';
 }
 
