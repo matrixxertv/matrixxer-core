@@ -123,6 +123,8 @@ function mxa_css() {
 	. '.mxa a.mxa-anm{display:inline-block;margin-top:12px;padding:12px 20px;border-radius:14px;background:linear-gradient(180deg,#7c4dff,#4b2fd0)!important;color:#fff!important;text-decoration:none!important;font-weight:700}'
 	. '.mxa a.mxa-traum{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#120c2e!important;border:1px solid rgba(243,223,166,.4);color:#f3dfa6!important;text-decoration:none!important;font-size:14px}'
 	. '.mxa a.mxa-traum span+span{font-size:12.5px;opacity:.85;color:#e6e1ff}'
+	. '.mxa a.mxa-jetzt{display:block;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#1a1240!important;border:1px solid #7c4dff;color:#e6e1ff!important;text-decoration:none!important}'
+	. '.mxa a.mxa-jetzt b{display:block;font-size:15px;color:#fff}.mxa a.mxa-jetzt span{display:block;margin-top:4px;font-size:13px;color:#cfc8ff;font-weight:400}'
 	. '@media(min-width:560px){.mxa-gitter{grid-template-columns:1fr 1fr 1fr}}'
 	. '#secondary,.widget-area,aside.sidebar,.ast-right-sidebar #secondary,.ast-left-sidebar #secondary{display:none!important}'
 	. '#primary,.ast-separate-container #primary{width:100%!important;max-width:100%!important;float:none!important;margin:0!important;padding-left:0!important;padding-right:0!important}'
@@ -239,7 +241,7 @@ function mxa_shortcode() {
 		$login = add_query_arg( 'mxa_ziel', rawurlencode( ( get_queried_object_id() ? get_permalink( get_queried_object_id() ) : '' ) ?: home_url( '/app/' ) ), mxa_konto_url() );
 		$h .= '<h2>Willkommen bei Matrixxer</h2><p>Melde dich an, um deine Community, dein Traumprotokoll und deine Kurse zu sehen. Den kostenlosen Astralreise-Test kannst du auch ohne Konto starten.</p><a class="mxa-anm" href="' . esc_url( $login ) . '">Anmelden</a>';
 	}
-	$h .= '</div>' . ( $uid && function_exists( 'mxu_name' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>verfügbar ab 2027</span></a>' : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . mxa_traum_zeile( $uid ) . '<div class="mxa-gitter">';
+	$h .= '</div>' . ( $uid && function_exists( 'mxu_name' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>verfügbar ab 2027</span></a>' : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . ( $uid && function_exists( 'mxco_jetzt_html' ) ? mxco_jetzt_html( $uid, true ) : '' ) . mxa_traum_zeile( $uid ) . '<div class="mxa-gitter">';
 	foreach ( mxa_kacheln() as $k ) {
 		$h .= '<a class="mxa-k' . ( ! empty( $k[4] ) ? ' mxa-' . esc_attr( $k[4] ) : '' ) . '" href="' . esc_url( $uid ? $k[3] : mxa_login_ziel( $k[3] ) ) . '"><div>' . ( '' !== $k[0] ? '<div class="mxa-ic">' . esc_html( $k[0] ) . '</div>' : '' ) . '<b>' . esc_html( $k[1] ) . '</b></div>' . ( '' !== $k[2] ? '<span class="mxa-u">' . esc_html( $k[2] ) . '</span>' : '' ) . '</a>';
 	}

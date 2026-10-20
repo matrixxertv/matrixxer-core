@@ -284,6 +284,18 @@ function mxtr_vlinks_html( $typ ) {
 	return $h . '</p>';
 }
 function mxtr_vorsatz_abend() { return (int) current_time( 'G' ) < 5 ? gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -1 day' ) ) : current_time( 'Y-m-d' ); }
+function mxtr_nacht_vorsatz( $uid, $traum_tag = '' ) {
+	$traum_tag = $traum_tag ? $traum_tag : current_time( 'Y-m-d' );
+	$abend = gmdate( 'Y-m-d', strtotime( $traum_tag . ' -1 day' ) );
+	global $wpdb;
+	return $wpdb->get_row( $wpdb->prepare( 'SELECT art, text, tag FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, $abend ) );
+}
+function mxtr_nacht_vorsatz_html( $uid, $traum_tag ) {
+	$v = mxtr_nacht_vorsatz( $uid, $traum_tag );
+	if ( ! $v || '' === trim( (string) $v->text ) ) { return ''; }
+	$typ = mxtr_vtypen()[ $v->art ] ?? '';
+	return '<div class="mxtr-nachtint" style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#f3efff;border:1px solid #d4c8f5"><p class="mxk-small" style="margin:0 0 4px">Gestern Abend wolltest du' . ( $typ ? ' (' . esc_html( $typ ) . ')' : '' ) . ':</p><p style="margin:0"><b>„' . esc_html( $v->text ) . '“</b></p><p class="mxk-small" style="margin:6px 0 0">Passend dazu eintragen, was du erlebt hast — oder ehrlich „nichts erinnert“.</p></div>';
+}
 add_action( 'admin_post_mxtr_vorsatz', function () {
 	mxco_need_login(); check_admin_referer( 'mxtr_vorsatz' );
 	global $wpdb; $uid = get_current_user_id();
@@ -571,6 +583,7 @@ function mxtr_schnell_html( $uid, $heute ) {
 	$e = $wpdb->get_row( $wpdb->prepare( 'SELECT art,text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) );
 	$h = '<style>.mxtr-sn textarea{width:100%;min-height:96px;font-size:16px;box-sizing:border-box}.mxtr-sn .mxtr-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.mxtr-mehr{margin:14px 0}.mxtr-sum{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:16px 18px;border-radius:16px;background:#f3efff;border:2px solid #5b34d1;color:#14112b;font-weight:700;font-size:1.05rem;-webkit-tap-highlight-color:transparent}.mxtr-sum::-webkit-details-marker{display:none}.mxtr-sum span{flex:1}.mxtr-sum small{display:block;font-weight:400;font-size:.85rem;opacity:.75;margin-top:2px}.mxtr-sum i{flex:none;width:12px;height:12px;border-right:3px solid #5b34d1;border-bottom:3px solid #5b34d1;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}.mxtr-mehr[open]>.mxtr-sum i{transform:rotate(-135deg);margin:4px 4px 0 0}.mxtr-mehr[open]>.mxtr-sum{margin-bottom:12px}.mxtr-e{display:flex;gap:8px;align-items:center;margin:4px 0}.mxtr-e span{flex:0 0 86px;font-size:.9rem}.mxtr-e input{flex:1;min-width:0;font-size:16px}.mxtr-eoz{margin:6px 0}.mxtr-eo{display:inline-block;margin-right:10px}</style>';
 	$h .= '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>Traumjournal</h3><p class="mxk-small">' . ( $e ? 'Heute schon eingetragen. Hier kannst du noch etwas ergänzen.' : 'Trag hier deinen Traum ein. Ein paar Worte reichen, alles andere ist freiwillig.' ) . '</p>'
+		. mxtr_nacht_vorsatz_html( $uid, $heute )
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false ) . '<p class="mxk-small mxtr-lab">Für welche Nacht? <input type="date" name="datum" value="' . esc_attr( $heute ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '"><br><small>Du kannst auch einen früheren Tag wählen und nachtragen.</small></p>'
 		. '<textarea name="text" maxlength="5000" placeholder="Was hast du heute Nacht erlebt? Stichworte reichen." aria-label="Traum"></textarea>' . mxtr_felder_html()
 		. '<div class="mxtr-bt"><button class="mxk-btn">Speichern</button>'
