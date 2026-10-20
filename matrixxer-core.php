@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.61.4
+ * Version: 1.62.0
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.61.4' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.62.0' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -28,6 +28,7 @@ function mxc_key_names() {
 		'MX_YOUTUBE_API_KEY'                    => 'YouTube API-Key',
 		'MXFF_KEY'                              => 'Flux-Fragen: Danke-Seiten-Schlüssel',
 		'MXC_GITHUB_TOKEN'                      => 'GitHub-Token für Plugin-Updates (nur Lesezugriff)',
+		'MXC_OPENAI_API_KEY'                    => 'OpenAI-Key für Wissens-Suche (Ähnlichkeit / Embeddings)',
 	);
 }
 foreach ( (array) get_option( 'mxc_keys', array() ) as $k => $v ) {

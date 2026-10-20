@@ -46,6 +46,17 @@ add_action( 'init', function () {
 		mxap_melde( $uid, 'Gespeichert. Das Mitglied bekommt einmalig eine Mail, wenn eine Antwort dabei ist.' );
 		wp_safe_redirect( $ziel ); exit;
 	}
+	if ( 'spentwurf' === $akt && $id && 'mx_support' === get_post_type( $id ) && function_exists( 'mxw_claude' ) ) {
+		$p = get_post( $id ); $name = (string) get_post_meta( $id, 'mxsp_name', true );
+		$sys = function_exists( 'mxw_system' ) ? mxw_system() : 'Du antwortest als Nicki und Jonathan, die Matrixxer, in der Du-Form.';
+		$q = "Schreib eine Support-Antwort an " . ( $name ?: 'das Mitglied' ) . ". Nur den Antworttext, keine Anrede-Vorlage doppelt, nichts senden. Du-Form, wie wir sprechen. Keine FLUX-Antwort erfinden.\n\nNachricht:\n" . wp_strip_all_tags( (string) $p->post_content );
+		$chunks = function_exists( 'mxw_suche' ) ? mxw_suche( mb_substr( (string) $p->post_content, 0, 400 ), 5 ) : array();
+		$ctx = ''; $i = 1; foreach ( $chunks as $c ) { $ctx .= '[' . $i++ . '] ' . $c->titel . "\n" . $c->text . "\n\n"; }
+		list( $ok, $txt ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => ( $ctx ? "TEXTAUSZÜGE:\n\n$ctx\n" : '' ) . $q ) ), 800 );
+		if ( $ok ) { $txt = trim( preg_replace( '/[ \t]*(\[\d+\])+/u', '', $txt ) ); set_transient( 'mxap_entwurf_' . $id, $txt, 600 ); mxap_melde( $uid, 'Entwurf liegt im Feld. Prüfen und erst dann senden.' ); }
+		else { mxap_melde( $uid, $txt ?: 'Entwurf fehlgeschlagen.' ); }
+		wp_safe_redirect( mxap_url( array( 'bereich' => 'support', 'id' => $id ) ) ); exit;
+	}
 	if ( 'support' === $akt && $id && 'mx_support' === get_post_type( $id ) ) {
 		$ziel = mxap_url( array( 'bereich' => 'support', 'id' => $id ) );
 		delete_transient( 'mxsp_err_' . $uid ); delete_transient( 'mxsp_ok_' . $uid );
@@ -345,9 +356,12 @@ function mxap_support_detail( $id, $n ) {
 	foreach ( $alt as $a ) { if ( is_array( $a ) ) { $h .= '<div class="mxk-card" style="background:#e7f6ec"><p class="mxk-small">Deine Antwort am ' . esc_html( (string) ( $a['zeit'] ?? '' ) ) . '</p><p style="white-space:pre-wrap;margin:0">' . esc_html( (string) ( $a['text'] ?? '' ) ) . '</p></div>'; } }
 	if ( ! is_email( $mail ) ) { return $h . '<p>Keine gültige E-Mail-Adresse beim Absender.</p>'; }
 	$bs = function_exists( 'mxsp_bausteine' ) ? mxsp_bausteine() : array();
+	$ent = (string) get_transient( 'mxap_entwurf_' . $id );
 	$h .= '<div class="mxk-card">' . mxap_form_kopf( 'support', $id, $n );
 	if ( $bs ) { $h .= '<p><select id="mxap-bs" style="width:100%;padding:10px;border-radius:10px;font-size:16px"><option value="">Textbaustein einfügen …</option>'; foreach ( $bs as $i => $x ) { $h .= '<option value="' . (int) $i . '">' . esc_html( $x[0] ) . '</option>'; } $h .= '</select></p>'; }
-	$h .= '<textarea name="text" id="mxap-text" rows="7" placeholder="Deine Antwort an ' . esc_attr( $name ?: $mail ) . '"></textarea><button class="mxap-btn" name="modus" value="senden">Antwort senden</button><button class="mxap-btn zw" name="modus" value="erledigt">Als erledigt markieren</button></form></div>';
+	$h .= '<textarea name="text" id="mxap-text" rows="7" placeholder="Deine Antwort an ' . esc_attr( $name ?: $mail ) . '">' . esc_textarea( $ent ) . '</textarea><button class="mxap-btn" name="modus" value="senden">Antwort senden</button><button class="mxap-btn zw" name="modus" value="erledigt">Als erledigt markieren</button></form>';
+	if ( function_exists( 'mxw_claude' ) ) { $h .= mxap_form_kopf( 'spentwurf', $id, $n ) . '<button class="mxap-btn zw">Entwurf aus unserem Wissen</button></form>'; }
+	$h .= '</div>';
 	if ( $bs ) { $h .= '<script>(function(){var s=document.getElementById("mxap-bs"),t=document.getElementById("mxap-text"),B=' . wp_json_encode( array_column( $bs, 1 ) ) . ',N=' . wp_json_encode( $name ) . ';if(!s||!t)return;s.addEventListener("change",function(){if(s.value==="")return;t.value=(t.value?t.value+"\n\n":"")+(B[s.value]||"").replace(/\{name\}/g,N||"");s.value=""})})();</script>'; }
 	return $h;
 }

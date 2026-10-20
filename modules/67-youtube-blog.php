@@ -1264,79 +1264,74 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
             }
         }
 
-        // Inhaltliche Qualitaets- und Rechtsregeln (Mehrwert, Perspektive, keine Heilversprechen, kein Clickbait).
-        $rules_text = "\n\nWEITERE PFLICHT-REGELN FUER DEN ARTIKEL:\n"
-            . "1. PERSPEKTIVE: Schreibe in der Wir-Form aus Sicht von Nicki und Jonathan (den Matrixxern). Aussagen aus dem Video sind persoenliche Erfahrungen und ihr Weltbild und KEINE bewiesenen Tatsachen. "
-            . "Formuliere deshalb z.B. 'nach unserer Erfahrung', 'wir berichten', 'laut Flux', 'aus unserer Sicht' statt 'es ist bewiesen' oder 'die Wahrheit ist'. Behaupte nie, etwas sei wissenschaftlich belegt.\n"
-            . "2. KEINE HEIL- ODER GESUNDHEITSVERSPRECHEN: Verwende nicht die Begriffe Heilung, heilen, Linderung, Therapie, Krankheit(en), Schmerzen, Selbstheilung, Immunsystem, Stoffwechsel oder aehnliche medizinische Aussagen und versprich keine Wirkung auf den Koerper. "
-            . "Kommen solche Aussagen im Transkript vor, lasse sie weg oder formuliere sie neutral als persoenliche Erfahrung zu Bewusstsein, Wahrnehmung oder innerer Ruhe. Bei Energie-Essenzen oder Kursen nie Wirkungen versprechen, nur zum Interesse einladen.\n"
-            . "3. SACHLICHER, RUHIGER TON: Keine reisserischen Woerter wie 'schockierend', 'enthuellt', 'unglaublich', 'geheime Wahrheit(en)' und keine Floskeln. Erfinde keine Fakten, Namen, Zahlen oder Zitate, die nicht im Transkript stehen.\n"
-            . "4. STRUKTUR DES ARTIKELS (in dieser Reihenfolge): (a) Einleitungsabsatz in <p>, der das FOCUS_KEYWORD im ersten Satz enthaelt; "
-            . "(b) <h2>Das Wichtigste in Kuerze</h2> gefolgt von einer <ul> mit 3 bis 4 <li>-Kernaussagen aus dem Video; "
-            . "(c) der Hauptteil mit passenden <h2>/<h3>-Zwischenueberschriften (mindestens eine davon enthaelt das FOCUS_KEYWORD); "
-            . "(d) <h2>Haeufige Fragen zum Thema</h2> mit genau 3 Fragen, jeweils als <h3>Frage?</h3> und darunter ein <p> mit einer kurzen Antwort, die sich NUR auf den Inhalt des Videos stuetzt; "
-            . "(e) ein kurzer Schlussabsatz in <p> mit Hinweis auf weiterfuehrende Angebote (die Links unten). Das FOCUS_KEYWORD wird dabei insgesamt weiterhin nur 4 bis 6 Mal verwendet.\n"
-            . "5. LAENGE UND ECHTHEIT: Mindestens 600 Woerter. Formuliere eigenstaendig statt das Transkript nachzuerzaehlen und wiederhole nicht dieselben Saetze oder Ueberschriftenmuster. Gib dem Artikel einen klaren, individuellen Fokus auf genau dieses eine Video.\n";
+        $woerter = max(1, str_word_count(wp_strip_all_tags($transcript)));
+        $min_woerter = max(800, (int) round($woerter * 0.7));
 
-        $prompt = "Du bekommst das Transkript eines YouTube-Videos mit dem Titel \"{$title}\".\n\n"
-            . "Erstelle daraus SEO-optimierten Blog-Content fuer Rank Math SEO. Antworte GENAU in diesem Format, "
-            . "ohne zusaetzlichen Text, Erklaerungen oder Markdown-Codebloecke davor, dazwischen oder danach:\n\n"
-            . "FOCUS_KEYWORD: (ein SEO-Fokus-Keyword, 2-4 Woerter, Sprache '{$lang}'. Waehle es so, dass es natuerlich und wortwoertlich mehrfach im Artikeltext vorkommen kann - keine sehr spezielle/lange Wortkombination, die man im Fliesstext nie so schreiben wuerde)\n"
-            . "SEO_TITLE: (SEO-Titel, maximal 60 Zeichen. MUSS das FOCUS_KEYWORD WORTWOERTLICH (exakt derselbe Wortlaut, nicht umformuliert oder synonym ersetzt) enthalten, moeglichst am Anfang des Titels. "
-            . "Der Titel beschreibt das konkrete Thema genau dieses Videos sachlich und individuell. VERBOTEN sind Jahreszahlen (z.B. 2024, 2025, 2026), reisserische Woerter wie 'schockierend', 'enthuellt', 'unglaublich', 'Geheimnis', 'geheime Wahrheiten' sowie Titelschablonen der Form 'N geheime/ueberraschende ...'. "
-            . "Eine Zahl oder ein Power-Word ist nur erlaubt, wenn es sich ganz natuerlich aus dem Inhalt des Videos ergibt, z.B. eine echte Anzahl von Schritten oder Techniken.)\n"
-            . "SEO_DESCRIPTION: (Meta-Description, 120-155 Zeichen, klickfreundlich und sachlich. MUSS das FOCUS_KEYWORD WORTWOERTLICH (exakt derselbe Wortlaut) enthalten)\n"
+        $rules_text = "\n\nPFLICHT-REGELN FUER DEN ARTIKEL:\n"
+            . "1. Du schreibst als Nicki und Jonathan (wir/uns). Der Artikel soll klingen wie wir im Video, nur lesbar gemacht: gesprochene Sprache glätten, Fülllaute und Wiederholungen streichen, ALLE Aussagen und Beispiele behalten.\n"
+            . "2. VOLLSTAENDIGKEIT: Das ist kein Kurzbeitrag und keine Zusammenfassung. Ein langes Video ergibt einen langen Artikel. Zielgroesse mindestens {$min_woerter} Woerter. Jeder Gedanke, jede Technik, jedes Beispiel, jede FLUX-Aussage und jede Meinung aus dem Transkript kommt vor. Nichts weglassen, nichts entschärfen, nichts „aus Sicherheitsgründen“ streichen. Keine Schulmeinung, keine Disclaimer, keine Warnschilder, die wir so nicht gesagt haben.\n"
+            . "3. Erfinde keine Fakten, Namen, Zahlen, Zitate oder Erlebnisse, die nicht im Transkript stehen. Formuliere nah am Original, nicht als SEO-Aufsatz in anderen Worten, der den Inhalt ersetzt.\n"
+            . "4. STRUKTUR: (a) kurzer Einstieg in <p> mit dem FOCUS_KEYWORD im ersten Satz; "
+            . "(b) Hauptteil chronologisch bzw. nach den Themenbloecken des Videos, mit <h2>/<h3> (mindestens eine Ueberschrift enthaelt das FOCUS_KEYWORD); "
+            . "(c) optional <h2>Haeufige Fragen zum Thema</h2> mit 3 Fragen aus dem Video als <h3> plus <p>; "
+            . "(d) kurzer Schluss mit den Links unten. Kein Abschnitt „Das Wichtigste in Kuerze“, der den Rest ersetzt.\n"
+            . "5. Das FOCUS_KEYWORD wortwoertlich im ersten Satz und in einer Zwischenueberschrift. Im langen Text darf es oefter vorkommen, aber nicht in jedem Absatz.\n";
+
+        $prompt = "Du bekommst das vollstaendige Transkript unseres neuesten YouTube-Videos mit dem Titel \"{$title}\" ({$woerter} Woerter Transkript).\n\n"
+            . "Schreib daraus EINEN vollstaendigen Blogartikel: so nah am Original wie moeglich, unzensiert, mit allen unseren Aussagen. "
+            . "Antworte GENAU in diesem Format, ohne Text davor oder danach:\n\n"
+            . "FOCUS_KEYWORD: (2-4 Woerter, Sprache '{$lang}', kommt natuerlich im Video vor)\n"
+            . "SEO_TITLE: (maximal 60 Zeichen, FOCUS_KEYWORD wortwoertlich, moeglichst am Anfang. Keine Jahreszahl, kein 'schockierend/enthuellt')\n"
+            . "SEO_DESCRIPTION: (120-155 Zeichen, FOCUS_KEYWORD wortwoertlich)\n"
             . "ARTICLE_HTML_START\n"
-            . "(Der vollstaendige Blogartikel als HTML - Absaetze in <p>, Zwischenueberschriften in <h2>/<h3> - ca. 600-1000 Woerter, Aufbau gemaess den Pflicht-Regeln unten. "
-            . "Kein Wort-fuer-Wort-Abschreiben des Transkripts und keine reine Zusammenfassung, sondern ein eigenstaendig geschriebener, "
-            . "gut lesbarer Artikel in eigenen Worten. WICHTIG fuer SEO: Das FOCUS_KEYWORD muss WORTWOERTLICH (exakt derselbe Wortlaut wie oben, keine Synonyme oder Umformulierungen) an mindestens diesen Stellen vorkommen: "
-            . "(1) im allerersten Satz des Artikels, (2) in mindestens einer Zwischenueberschrift (H2 oder H3). "
-            . "Verwende das FOCUS_KEYWORD im GESAMTEN Artikel INSGESAMT NUR 4 bis 6 Mal (nicht mehr!) - bei ca. 700 Woertern ergibt das eine gesunde Keyword-Dichte von rund 1%. "
-            . "Eine hoehere Wiederholung wird von Suchmaschinen als Keyword-Ueberladung abgewertet und schadet dem Ranking, also lieber zu wenig als zu oft.)\n"
+            . "(Vollstaendiger Artikel als HTML: <p>, <h2>, <h3>. Laenge richtet sich nach dem Video, mindestens {$min_woerter} Woerter. Nicht kuerzen.)\n"
             . "ARTICLE_HTML_END"
             . $rules_text
             . $links_text
             . "\n\nTRANSKRIPT:\n{$transcript}";
 
-        $response = wp_remote_post('https://api.anthropic.com/v1/messages', [
-            'timeout' => 90,
-            'headers' => [
-                'x-api-key'         => $settings['claude_api_key'],
-                'anthropic-version' => '2023-06-01',
-                'content-type'      => 'application/json',
-            ],
-            'body' => wp_json_encode([
-                'model'      => 'claude-sonnet-5',
-                'max_tokens' => 6000,
-                'messages'   => [['role' => 'user', 'content' => $prompt]],
-            ]),
-        ]);
-
-        if (is_wp_error($response)) {
-            $this->last_api_error = 'Verbindung zur Claude-API fehlgeschlagen: ' . $response->get_error_message();
-            return false;
-        }
-
-        $http_code = wp_remote_retrieve_response_code($response);
-        $body = json_decode(wp_remote_retrieve_body($response), true);
-
-        if ($http_code !== 200) {
-            $msg = $body['error']['message'] ?? wp_remote_retrieve_body($response);
-            $this->last_api_error = "Claude-API antwortete mit HTTP {$http_code}: {$msg}";
-            return false;
-        }
-
-        $text = false;
-        foreach (($body['content'] ?? []) as $block) {
-            if (($block['type'] ?? '') === 'text') {
-                $text = $block['text'];
-                break;
+        $messages = [['role' => 'user', 'content' => $prompt]];
+        $text = '';
+        $stop = '';
+        for ($round = 0; $round < 4; $round++) {
+            $response = wp_remote_post('https://api.anthropic.com/v1/messages', [
+                'timeout' => 240,
+                'headers' => [
+                    'x-api-key'         => $settings['claude_api_key'],
+                    'anthropic-version' => '2023-06-01',
+                    'content-type'      => 'application/json',
+                ],
+                'body' => wp_json_encode([
+                    'model'      => 'claude-sonnet-5',
+                    'max_tokens' => 16000,
+                    'messages'   => $messages,
+                ]),
+            ]);
+            if (is_wp_error($response)) {
+                $this->last_api_error = 'Verbindung zur Claude-API fehlgeschlagen: ' . $response->get_error_message();
+                return false;
             }
-        }
-        if (!$text) {
-            $raw = wp_remote_retrieve_body($response);
-            $this->last_api_error = 'Claude-API lieferte HTTP 200, aber keinen Text-Inhalt. Rohe Antwort (erste 400 Zeichen): ' . substr($raw, 0, 400);
-            return false;
+            $http_code = wp_remote_retrieve_response_code($response);
+            $body = json_decode(wp_remote_retrieve_body($response), true);
+            if ($http_code !== 200) {
+                $msg = $body['error']['message'] ?? wp_remote_retrieve_body($response);
+                $this->last_api_error = "Claude-API antwortete mit HTTP {$http_code}: {$msg}";
+                return false;
+            }
+            $piece = '';
+            foreach (($body['content'] ?? []) as $block) {
+                if (($block['type'] ?? '') === 'text') { $piece = (string) $block['text']; break; }
+            }
+            if ($piece === '') {
+                $raw = wp_remote_retrieve_body($response);
+                $this->last_api_error = 'Claude-API lieferte HTTP 200, aber keinen Text-Inhalt. Rohe Antwort (erste 400 Zeichen): ' . substr($raw, 0, 400);
+                return false;
+            }
+            $text .= $piece;
+            $stop = (string) ($body['stop_reason'] ?? '');
+            if ($stop !== 'max_tokens') { break; }
+            $messages[] = ['role' => 'assistant', 'content' => $piece];
+            $messages[] = ['role' => 'user', 'content' => 'Setze den Artikel genau dort fort, wo du aufgehoert hast. Keine Wiederholung, keine neuen Marker, einfach weiter im HTML bis ARTICLE_HTML_END.'];
         }
 
         // Marker-Format parsen statt JSON - robuster, da article_html rohes HTML mit
@@ -1347,6 +1342,7 @@ https://www.youtube.com/playlist?list=PLW7HE_PB2hJSZljPRNSArjnda6pvte1ul',
         if (preg_match('/SEO_TITLE:\s*(.+)/', $text, $m)) $data['seo_title'] = trim($m[1]);
         if (preg_match('/SEO_DESCRIPTION:\s*(.+)/', $text, $m)) $data['seo_description'] = trim($m[1]);
         if (preg_match('/ARTICLE_HTML_START(.*?)ARTICLE_HTML_END/s', $text, $m)) $data['article_html'] = trim($m[1]);
+        elseif (preg_match('/ARTICLE_HTML_START(.*)$/s', $text, $m)) $data['article_html'] = trim($m[1]);
 
         if (empty($data['article_html'])) {
             $this->last_api_error = 'Antwort der Claude-API enthielt kein ARTICLE_HTML_START/END-Feld. Anfang der Antwort: ' . substr($text, 0, 300);
