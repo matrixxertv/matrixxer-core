@@ -37,7 +37,7 @@ function mxtr_t( $n ) { global $wpdb; return $wpdb->prefix . 'mxtr_' . $n; }
 function mxtr_len( $s, $n ) { return function_exists( 'mb_substr' ) ? mb_substr( $s, 0, $n ) : substr( $s, 0, $n ); }
 
 add_action( 'init', function () {
-	if ( get_option( 'mxtr_db_version' ) === '2' ) { return; }
+	if ( get_option( 'mxtr_db_version' ) === '3' ) { return; }
 	global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php'; $c = $wpdb->get_charset_collate();
 	dbDelta( 'CREATE TABLE ' . mxtr_t( 'eintrag' ) . " (
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -62,10 +62,20 @@ add_action( 'init', function () {
 		PRIMARY KEY  (id),
 		UNIQUE KEY user_tag (user_id,tag)
 	) $c;" );
+	dbDelta( 'CREATE TABLE ' . mxtr_t( 'vorsatz' ) . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		user_id bigint(20) unsigned NOT NULL,
+		tag date NOT NULL,
+		art varchar(12) NOT NULL DEFAULT 'klar',
+		text varchar(400) NOT NULL DEFAULT '',
+		datum datetime NOT NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY user_tag (user_id,tag)
+	) $c;" );
 	$st = $wpdb->suppress_errors( true ); $wpdb->get_results( 'SELECT eindruck FROM ' . mxtr_t( 'eintrag' ) . ' LIMIT 1' );
 	if ( '' !== $wpdb->last_error ) { $wpdb->query( 'ALTER TABLE ' . mxtr_t( 'eintrag' ) . ' ADD COLUMN eindruck mediumtext NULL' ); } // Spalte sicher nachruesten
 	$wpdb->suppress_errors( $st );
-	update_option( 'mxtr_db_version', '2', false );
+	update_option( 'mxtr_db_version', '3', false );
 }, 7 );
 
 // ---------------------------------------------------------------------------
@@ -223,11 +233,11 @@ add_action( 'admin_post_mxtr_export', function () {
 	nocache_headers();
 	header( 'Content-Type: ' . ( 'csv' === $fmt ? 'text/csv' : 'text/plain' ) . '; charset=utf-8' );
 	header( 'Content-Disposition: attachment; filename="traumprotokoll-' . current_time( 'Y-m-d' ) . '.' . $fmt . '"' );
-	$arten = mxtr_arten();
+	$arten = mxtr_arten(); $vm = array(); foreach ( mxtr_vorsaetze( $uid, 5000 ) as $vr ) { $vm[ gmdate( 'Y-m-d', strtotime( $vr->tag . ' +1 day' ) ) ] = $vr; }
 	if ( 'csv' === $fmt ) {
 		echo "\xEF\xBB\xBF"; $o = fopen( 'php://output', 'w' );
-		fputcsv( $o, array( 'Datum', 'Art', 'Klarheit', 'Stimmung', 'Eindrücke', 'Essenz', 'Text' ), ';' );
-		foreach ( $rows as $r ) { fputcsv( $o, array( $r->tag, $arten[ $r->art ] ?? $r->art, $r->klarheit ?: '', $r->stimmung ?: '', mxtr_tags_text( $r->tags ), $r->essenz, $r->text ), ';' ); }
+		fputcsv( $o, array( 'Datum', 'Art', 'Klarheit', 'Stimmung', 'Eindrücke', 'Essenz', 'Intention am Abend davor', 'Text' ), ';' );
+		foreach ( $rows as $r ) { $vi = $vm[ $r->tag ] ?? null; fputcsv( $o, array( $r->tag, $arten[ $r->art ] ?? $r->art, $r->klarheit ?: '', $r->stimmung ?: '', mxtr_tags_text( $r->tags ), $r->essenz, $vi ? ( mxtr_vtypen()[ $vi->art ] ?? '' ) . ': ' . $vi->text : '', $r->text ), ';' ); }
 		fclose( $o ); exit;
 	}
 	echo "Mein Traumprotokoll (Matrixxer)\nExportiert am " . current_time( 'j.n.Y' ) . "\n\n";
@@ -235,14 +245,201 @@ add_action( 'admin_post_mxtr_export', function () {
 		echo date_i18n( 'j. F Y', strtotime( $r->tag ) ) . ' · ' . ( $arten[ $r->art ] ?? $r->art ) . ( $r->klarheit ? ' · Klarheit ' . $r->klarheit . ' von 5' : '' ) . "\n";
 		$tt = mxtr_tags_text( $r->tags ); if ( $tt ) { echo 'Eindrücke: ' . $tt . "\n"; }
 		if ( $r->essenz ) { echo 'Essenz: ' . $r->essenz . "\n"; }
+		if ( isset( $vm[ $r->tag ] ) ) { echo 'Intention am Abend davor (' . ( mxtr_vtypen()[ $vm[ $r->tag ]->art ] ?? '' ) . '): ' . $vm[ $r->tag ]->text . "\n"; }
 		if ( '' !== $r->text ) { echo $r->text . "\n"; }
 		echo "\n----------\n\n";
 	}
 	exit;
 } );
+
+// ---------------------------------------------------------------------------
+// Einschlaf-Ritual: Intention pro Abend, passende gehirnkicker-Frequenz, Auswertung
+// ---------------------------------------------------------------------------
+function mxtr_vtypen() {
+	return array( 'klar' => 'Klartraum', 'astral' => 'Astralreise', 'hypno' => 'Hypnagoger Zustand', 'erinnern' => 'Traumerinnerung', 'einschlafen' => 'Tief einschlafen', 'zirbel' => 'Zirbeldrüse und Drittes Auge' );
+}
+function mxtr_vlinks_std() {
+	return array(
+		'klar' => "Binaurale Beats für Klarträume | https://www.gehirnkicker.de/binaural-beats/luzide-traeume-klartraeume/",
+		'astral' => "Astralreisen lernen mit Binaural Beats | https://www.gehirnkicker.de/astralreisen-im-schlaf/\nAußerkörperliche Erfahrung 8D | https://www.gehirnkicker.de/ausserkoerperliche-erfahrung-mit-8d-audio/",
+		'hypno' => "Hypnagoger Zustand erreichen | https://www.gehirnkicker.de/hypnagoger-zustand-erreichen/",
+		'erinnern' => "Binaurale Beats für Klarträume und Traumerinnerung | https://www.gehirnkicker.de/binaural-beats/luzide-traeume-klartraeume/",
+		'einschlafen' => "Einschlafmusik und Einschlafhilfen | https://www.gehirnkicker.de/binaural-beats/einschlafmusik-und-einschlafhilfen/",
+		'zirbel' => "Zirbeldrüse aktivieren | https://www.gehirnkicker.de/zirbeldruese-aktivieren/\nBinaurale Beats Zirbeldrüse und Drittes Auge | https://www.gehirnkicker.de/binaural-beats/zirbeldruese-drittes-auge/",
+	);
+}
+function mxtr_vlinks( $typ ) {
+	$opt = get_option( 'mxtr_vlinks', array() ); $std = mxtr_vlinks_std();
+	$txt = is_array( $opt ) && isset( $opt[ $typ ] ) ? (string) $opt[ $typ ] : ( $std[ $typ ] ?? '' ); $o = array();
+	foreach ( preg_split( '/\r\n|\r|\n/', $txt ) as $z ) {
+		$p = array_map( 'trim', explode( '|', $z, 2 ) ); if ( 2 !== count( $p ) || '' === $p[0] ) { continue; }
+		$u = esc_url_raw( $p[1] ); if ( ! $u || 0 !== strpos( $u, 'http' ) ) { continue; } $o[] = array( $p[0], $u );
+	}
+	return $o;
+}
+function mxtr_vlinks_html( $typ ) {
+	$l = mxtr_vlinks( $typ ); if ( ! $l ) { return ''; }
+	$h = '<p class="mxk-small" style="margin:10px 0 4px">Passend zu deiner Intention von gehirnkicker.de:</p><p>';
+	foreach ( $l as $x ) { $h .= '<a class="mxk-btn mxk-btn2 mxco-sm" style="margin:0 6px 6px 0" target="_blank" rel="noopener" href="' . esc_url( $x[1] ) . '">' . esc_html( $x[0] ) . '</a>'; }
+	return $h . '</p>';
+}
+function mxtr_vorsatz_abend() { return (int) current_time( 'G' ) < 5 ? gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -1 day' ) ) : current_time( 'Y-m-d' ); }
+add_action( 'admin_post_mxtr_vorsatz', function () {
+	mxco_need_login(); check_admin_referer( 'mxtr_vorsatz' );
+	global $wpdb; $uid = get_current_user_id();
+	if ( ! mxco_stand( $uid ) ) { mxtr_zurueck(); }
+	$tag = sanitize_text_field( wp_unslash( $_POST['datum'] ?? '' ) ); if ( ! mxtr_datum_ok( $tag ) ) { $tag = mxtr_vorsatz_abend(); }
+	$art = sanitize_key( $_POST['vart'] ?? '' ); if ( ! isset( mxtr_vtypen()[ $art ] ) ) { mxtr_zurueck( 'vart', array( 'z' => time() ) ); }
+	$text = mxtr_len( trim( sanitize_text_field( wp_unslash( $_POST['vtext'] ?? '' ) ) ), 400 );
+	if ( '' === $text ) { mxtr_zurueck( 'vleer', array( 'z' => time() ) ); }
+	if ( ! mxco_limit( $uid, 60 ) ) { mxtr_zurueck( 'zuviel' ); }
+	$id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
+	if ( $id ) { $wpdb->update( mxtr_t( 'vorsatz' ), array( 'art' => $art, 'text' => $text ), array( 'id' => $id ) ); }
+	else { $wpdb->insert( mxtr_t( 'vorsatz' ), array( 'user_id' => $uid, 'tag' => $tag, 'art' => $art, 'text' => $text, 'datum' => current_time( 'mysql' ) ) ); }
+	// Zaehler "Einschlaf-Intention" mit abhaken
+	if ( function_exists( 'mxz_t' ) ) {
+		$z = mxz_t(); $da = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $z WHERE user_id=%d AND zaehler='einschlafen' AND tag=%s AND art='a' LIMIT 1", $uid, $tag ) );
+		if ( ! $da ) { $wpdb->insert( $z, array( 'user_id' => $uid, 'zaehler' => 'einschlafen', 'tag' => $tag, 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => 1 ) ); }
+	}
+	mxtr_zurueck( 'vorsatz', array( 'z' => time() ) );
+} );
+add_action( 'admin_post_mxtr_vloeschen', function () {
+	mxco_need_login(); check_admin_referer( 'mxtr_vloeschen' );
+	global $wpdb; $uid = get_current_user_id(); $tag = sanitize_text_field( wp_unslash( $_POST['datum'] ?? '' ) );
+	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $tag ) ) { $wpdb->delete( mxtr_t( 'vorsatz' ), array( 'user_id' => $uid, 'tag' => $tag ) ); }
+	mxtr_zurueck( 'vgeloescht' );
+} );
+// Erfolg einer Intention: Klartraum/Astral/Hypnagog = genau diese Art; sonst = irgendeine Erinnerung. null = noch kein Eintrag am Morgen danach
+function mxtr_erfolg( $vart, $ea ) {
+	if ( null === $ea || '' === $ea ) { return null; }
+	if ( in_array( $vart, array( 'klar', 'astral', 'hypno' ), true ) ) { return $ea === $vart; }
+	return 'nichts' !== $ea;
+}
+function mxtr_vorsaetze( $uid, $limit = 400 ) {
+	global $wpdb;
+	$v = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT %d', $uid, $limit ) );
+	$e = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 3000', $uid ) ); $m = array();
+	foreach ( $e as $r ) { $m[ $r->tag ] = $r->art; }
+	foreach ( $v as $r ) { $r->folge = $m[ gmdate( 'Y-m-d', strtotime( $r->tag . ' +1 day' ) ) ] ?? null; $r->erfolg = mxtr_erfolg( $r->art, $r->folge ); }
+	return $v;
+}
+function mxtr_vorsatz_html( $uid ) {
+	$abend = mxtr_vorsatz_abend(); $heute = current_time( 'Y-m-d' ); $v = mxtr_vorsaetze( $uid, 400 ); $arten = mxtr_arten(); $typen = mxtr_vtypen(); $akt = null;
+	foreach ( $v as $r ) { if ( $r->tag === $abend ) { $akt = $r; break; } }
+	$z = get_user_meta( $uid, 'mxtr_zeichen', true ); $z = is_array( $z ) ? array_values( array_filter( $z ) ) : array();
+	$h = '<div class="mxk-card mxtr-rit" id="traumritual"><h3>Einschlaf-Ritual</h3><p class="mxk-small">Setze vor dem Einschlafen eine Intention. Hier siehst du später, welche bei dir am besten gewirkt hat.</p>';
+	if ( $z ) { $h .= '<p>Dein Traumzeichen für den Realitätscheck: <b>' . esc_html( implode( ', ', $z ) ) . '</b>. Wenn dir das heute begegnet, frag dich: Träume ich gerade?</p>'; }
+	if ( $akt ) { $h .= '<p class="mxtr-heute">Gesetzt für ' . ( $abend === $heute ? 'heute Nacht' : 'den ' . esc_html( date_i18n( 'j. F', strtotime( $abend ) ) ) ) . ' (' . esc_html( $typen[ $akt->art ] ?? '' ) . '): <b>„' . esc_html( $akt->text ) . '“</b></p>' . mxtr_vlinks_html( $akt->art ); }
+	$h .= '<details class="mxtr-mehr"' . ( $akt ? '' : ' open' ) . '><summary class="mxtr-sum"><span>' . ( $akt ? 'Intention ändern oder für einen anderen Abend setzen' : 'Intention setzen' ) . '</span><i aria-hidden="true"></i></summary>'
+		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_vorsatz">' . wp_nonce_field( 'mxtr_vorsatz', '_wpnonce', true, false )
+		. '<p class="mxk-small mxtr-lab">Wofür? ' . '</p>' . mxtr_chips( 'vart', $typen, $akt ? $akt->art : '', true )
+		. '<p class="mxk-small mxtr-lab">Deine Intention in deinen eigenen Worten</p><input type="text" name="vtext" maxlength="400" style="width:100%;box-sizing:border-box;font-size:16px" value="' . esc_attr( $akt ? $akt->text : '' ) . '" autocomplete="off" aria-label="Intention">'
+		. '<p class="mxk-small" style="margin-top:4px">Kurz und klar, so als wäre es schon entschieden. Du musst nichts Bestimmtes schreiben.</p>'
+		. '<p class="mxk-small mxtr-lab">Für den Abend vom <input type="date" name="datum" value="' . esc_attr( $abend ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '"></p>'
+		. '<p><button class="mxk-btn">Intention gesetzt</button></p></form></details>';
+	// Verlauf
+	$mit = array_values( array_filter( $v, function ( $r ) { return true; } ) );
+	if ( $mit ) {
+		$h .= '<h4>Deine letzten Intentionen</h4>';
+		foreach ( array_slice( $mit, 0, 6 ) as $r ) {
+			$ic = null === $r->erfolg ? '<span title="noch kein Eintrag am Morgen danach">&#9711;</span>' : ( $r->erfolg ? '<span title="hat geklappt">&#10003;</span>' : '<span title="diesmal nicht">&#8211;</span>' );
+			$res = null === $r->erfolg ? 'noch offen' : ( $r->folge ? ( $arten[ $r->folge ] ?? '' ) : '' );
+			$h .= '<p class="mxtr-vz">' . $ic . ' <b>' . esc_html( date_i18n( 'j.n.', strtotime( $r->tag ) ) ) . '</b> · ' . esc_html( $typen[ $r->art ] ?? '' ) . ': „' . esc_html( $r->text ) . '“ <span class="mxk-small">→ ' . esc_html( $res ) . '</span>'
+				. ' <form method="post" class="mxbd-f" style="display:inline" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Intention löschen?\')"><input type="hidden" name="action" value="mxtr_vloeschen"><input type="hidden" name="datum" value="' . esc_attr( $r->tag ) . '">' . wp_nonce_field( 'mxtr_vloeschen', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm" style="padding:2px 8px">Löschen</button></form></p>';
+		}
+	}
+	return $h . '</div>' . mxtr_vorsatz_auswertung( $v );
+}
+function mxtr_vorsatz_auswertung( $v ) {
+	$typen = mxtr_vtypen(); $mit = array_values( array_filter( $v, function ( $r ) { return null !== $r->erfolg; } ) );
+	if ( ! $v ) { return ''; }
+	$h = '<div class="mxk-card mxtr-aus"><h3>Welche Intention wirkt bei dir?</h3>';
+	if ( count( $mit ) < 3 ) { return $h . '<p>Sobald du für mindestens 3 Nächte eine Intention gesetzt und am Morgen danach eingetragen hast, zeigt dir die Seite hier, was bei dir am besten klappt. Bisher: ' . (int) count( $mit ) . '.</p></div>'; }
+	$grp = function ( $keyf ) use ( $mit ) { $g = array(); foreach ( $mit as $r ) { $k = $keyf( $r ); if ( ! isset( $g[ $k ] ) ) { $g[ $k ] = array( 'n' => 0, 'ok' => 0, 'label' => $r->text, 'art' => $r->art ); } $g[ $k ]['n']++; if ( $r->erfolg ) { $g[ $k ]['ok']++; } } return $g; };
+	$nach_art = $grp( function ( $r ) { return $r->art; } );
+	$h .= '<h4>Nach Art</h4>';
+	uasort( $nach_art, function ( $a, $b ) { return $b['ok'] / max( 1, $b['n'] ) <=> $a['ok'] / max( 1, $a['n'] ); } );
+	foreach ( $nach_art as $k => $g ) { $h .= '<p>' . esc_html( $typen[ $k ] ?? $k ) . ': <b>' . (int) $g['ok'] . ' von ' . (int) $g['n'] . '</b> Nächten (' . (int) round( 100 * $g['ok'] / $g['n'] ) . ' %)</p>'; }
+	$nach_text = $grp( function ( $r ) { return function_exists( 'mb_strtolower' ) ? mb_strtolower( trim( $r->text ) ) : strtolower( trim( $r->text ) ); } );
+	$nach_text = array_filter( $nach_text, function ( $g ) { return $g['n'] >= 2; } );
+	if ( $nach_text ) {
+		uasort( $nach_text, function ( $a, $b ) { return array( $b['ok'] / $b['n'], $b['n'] ) <=> array( $a['ok'] / $a['n'], $a['n'] ); } );
+		$h .= '<h4>Nach Formulierung</h4>';
+		foreach ( array_slice( $nach_text, 0, 5 ) as $g ) { $h .= '<p>„' . esc_html( $g['label'] ) . '“: <b>' . (int) $g['ok'] . ' von ' . (int) $g['n'] . '</b> (' . (int) round( 100 * $g['ok'] / $g['n'] ) . ' %)</p>'; }
+		$beste = reset( $nach_text );
+		if ( $beste['ok'] > 0 ) { $h .= '<p>Am besten hat bei dir bisher <b>„' . esc_html( $beste['label'] ) . '“</b> geklappt.</p>'; }
+	} else { $h .= '<p class="mxk-small">Setzt du dieselbe Formulierung mindestens zweimal, vergleicht die Seite auch einzelne Formulierungen.</p>'; }
+	return $h . '<p class="mxk-small">Als geklappt zählt bei Klartraum, Astralreise und Hypnagogem Zustand genau diese Erfahrung am Morgen danach, sonst jede erinnerte Nacht. Das ist ein Muster in deinen eigenen Einträgen und kein Beweis für eine Wirkung.</p></div>';
+}
+
+// Traumzeichen: was in deinen Eintraegen immer wiederkommt, als persoenlicher Ausloeser fuer den Realitaetscheck
+function mxtr_stopwoerter() {
+	return array_flip( explode( ' ', 'aber alle allem allen aller alles also andere anderen auch dass dann dazu dein deine dich dies diese diesem diesen dieser dieses doch dort durch eine einem einen einer eines einfach etwas euch gewesen habe haben hatte hatten hier immer jetzt kann konnte machen mehr mein meine meiner mich mir nach nicht noch nur ohne oder schon sehr sein seine sich sind sogar sowie über und uns unter viel viele waren warum was weil wenn werden wieder wird wir wollte worden wurde wurden zum zur zwar zwischen dabei danach davor damit daran darauf darin daher dafür davon gleich plötzlich irgendwie irgendwo glaube später vorher traum träume geträumt nacht heute gestern morgen kurz dann waren war ist bin bist sah sehen sehe sagte gesagt gehen ging kam kommen kamen wollen mussten musste wusste wissen weiß würde könnte hätte' ) );
+}
+function mxtr_zeichen_kandidaten( $uid ) {
+	global $wpdb; $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT eindruck, text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 400', $uid ) );
+	$low = function ( $s ) { return function_exists( 'mb_strtolower' ) ? mb_strtolower( $s ) : strtolower( $s ); };
+	$stop = mxtr_stopwoerter(); $ph = array(); $wo = array();
+	foreach ( $rows as $r ) {
+		$seen = array();
+		foreach ( mxtr_eindruck_lesen( $r->eindruck ) as $val ) {
+			foreach ( preg_split( '/[,;·\/\n]+/u', (string) $val ) as $p ) {
+				$p = trim( preg_replace( '/\s+/u', ' ', preg_replace( '/[^\p{L}\p{N} -]+/u', ' ', $low( $p ) ) ) ); $len = function_exists( 'mb_strlen' ) ? mb_strlen( $p ) : strlen( $p );
+				if ( $len < 3 || $len > 30 || substr_count( $p, ' ' ) > 2 || isset( $seen[ $p ] ) ) { continue; } $seen[ $p ] = 1; $ph[ $p ] = ( $ph[ $p ] ?? 0 ) + 1;
+			}
+		}
+		$seen = array();
+		preg_match_all( '/\p{L}{5,}/u', $low( (string) $r->text ), $mm );
+		foreach ( $mm[0] as $w ) { if ( isset( $stop[ $w ] ) || isset( $seen[ $w ] ) ) { continue; } $seen[ $w ] = 1; $wo[ $w ] = ( $wo[ $w ] ?? 0 ) + 1; }
+	}
+	$out = array();
+	foreach ( $ph as $k => $n ) { if ( $n >= 2 ) { $out[ $k ] = $n; } }
+	foreach ( $wo as $k => $n ) { if ( $n >= 3 && ! isset( $out[ $k ] ) ) { $out[ $k ] = $n; } }
+	arsort( $out ); return array_slice( $out, 0, 10, true );
+}
+add_action( 'admin_post_mxtr_zeichen', function () {
+	mxco_need_login(); check_admin_referer( 'mxtr_zeichen' );
+	$uid = get_current_user_id(); $o = array();
+	if ( empty( $_POST['entfernen'] ) ) {
+		$in = isset( $_POST['zeichen'] ) && is_array( $_POST['zeichen'] ) ? wp_unslash( $_POST['zeichen'] ) : array();
+		$in[] = $_POST['zeichen_neu'] ?? '';
+		foreach ( $in as $x ) { $x = mxtr_len( trim( sanitize_text_field( is_string( $x ) ? wp_unslash( $x ) : '' ) ), 40 ); if ( '' !== $x && ! in_array( $x, $o, true ) && count( $o ) < 3 ) { $o[] = $x; } }
+	}
+	if ( $o ) { update_user_meta( $uid, 'mxtr_zeichen', $o ); } else { delete_user_meta( $uid, 'mxtr_zeichen' ); }
+	mxtr_zurueck( 'zeichen' );
+} );
+function mxtr_zeichen_html( $uid ) {
+	$z = get_user_meta( $uid, 'mxtr_zeichen', true ); $z = is_array( $z ) ? array_values( array_filter( $z ) ) : array(); $k = mxtr_zeichen_kandidaten( $uid );
+	$h = '<div class="mxk-card mxtr-zei" id="traumzeichen"><h3>Deine Traumzeichen</h3>';
+	if ( $z ) { $h .= '<p>Aktuell gemerkt: <b>' . esc_html( implode( ', ', $z ) ) . '</b>. Wenn dir eins davon im Alltag begegnet, ist das dein Moment für den Realitätscheck.</p>'; }
+	$h .= '<p class="mxk-small">' . ( $k ? 'Das kommt in deinen Einträgen immer wieder vor. Wähle bis zu 3 als persönliches Zeichen, bei dem du dich fragst: Träume ich gerade?' : 'Sobald etwas in deinen Einträgen mehrfach vorkommt, erscheint es hier. Du kannst dir auch jetzt schon ein eigenes Zeichen merken.' ) . '</p>'
+		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_zeichen">' . wp_nonce_field( 'mxtr_zeichen', '_wpnonce', true, false );
+	if ( $k ) { $h .= '<div class="mxtr-chips">'; foreach ( $k as $w => $n ) { $h .= '<label class="mxtr-chip"><input type="checkbox" name="zeichen[]" value="' . esc_attr( $w ) . '"' . checked( in_array( $w, $z, true ), true, false ) . '><span>' . esc_html( $w ) . ' · ' . (int) $n . 'x</span></label>'; } $h .= '</div>'; }
+	$eig = array_values( array_diff( $z, array_keys( $k ) ) );
+	$h .= '<input type="text" class="mxtr-eigen" name="zeichen_neu" maxlength="40" value="' . esc_attr( $eig ? $eig[0] : '' ) . '" placeholder="Oder ein eigenes Zeichen">'
+		. '<p><button class="mxk-btn">Als Zeichen merken</button>' . ( $z ? ' <button class="mxk-btn mxk-btn2" name="entfernen" value="1">Zeichen entfernen</button>' : '' ) . '</p></form></div>';
+	return $h;
+}
+// Wochenrueckblick in zwei Saetzen
+function mxtr_wochenrueckblick( $uid ) {
+	global $wpdb; $h = current_time( 'Y-m-d' ); $a = gmdate( 'Y-m-d', strtotime( $h . ' -6 days' ) ); $b = gmdate( 'Y-m-d', strtotime( $h . ' -13 days' ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT 20', $uid, $b ) );
+	$n = 0; $r = 0; $k = 0; $n2 = 0; $r2 = 0;
+	foreach ( $rows as $x ) {
+		if ( $x->tag >= $a ) { $n++; if ( 'nichts' !== $x->art ) { $r++; } if ( 'klar' === $x->art ) { $k++; } }
+		else { $n2++; if ( 'nichts' !== $x->art ) { $r2++; } }
+	}
+	if ( ! $n ) { return ''; }
+	$s1 = 'In den letzten 7 Tagen hast du ' . $n . ( 1 === $n ? ' Mal' : ' Mal' ) . ' eingetragen und dich an ' . $r . ( 1 === $r ? ' Nacht' : ' Nächte' ) . ' erinnert' . ( $k ? ', davon ' . $k . ( 1 === $k ? ' Klartraum' : ' Klarträume' ) : '' ) . '.';
+	if ( ! $n2 ) { $s2 = 'Schön, dass du dranbleibst. Mit jedem Eintrag wird die Erinnerung leichter.'; }
+	elseif ( $r > $r2 ) { $s2 = 'Das sind ' . ( $r - $r2 ) . ' mehr als in der Woche davor, deine Erinnerung wächst.'; }
+	elseif ( $r === $r2 ) { $s2 = 'Das ist genauso viel wie in der Woche davor, bleib einfach dran.'; }
+	else { $s2 = 'Das ist etwas weniger als in der Woche davor, das schwankt ganz normal. Trag einfach weiter ein.'; }
+	return '<div class="mxk-card mxtr-rueck"><h3>Deine Woche</h3><p>' . esc_html( $s1 . ' ' . $s2 ) . '</p></div>';
+}
 function mxtr_tags_text( $tags ) { $o = array(); foreach ( array_filter( explode( ',', (string) $tags ) ) as $x ) { $l = mxtr_tag_label( $x ); if ( $l ) { $o[] = $l; } } return implode( ', ', $o ); }
 add_action( 'delete_user', function ( $uid ) {
-	global $wpdb; $wpdb->delete( mxtr_t( 'eintrag' ), array( 'user_id' => $uid ) ); $wpdb->delete( mxtr_t( 'tb' ), array( 'user_id' => $uid ) );
+	global $wpdb; $wpdb->delete( mxtr_t( 'eintrag' ), array( 'user_id' => $uid ) ); $wpdb->delete( mxtr_t( 'tb' ), array( 'user_id' => $uid ) ); $wpdb->delete( mxtr_t( 'vorsatz' ), array( 'user_id' => $uid ) );
 } );
 
 // ---------------------------------------------------------------------------
@@ -271,7 +468,7 @@ function mxtr_quote( $rows ) { if ( ! $rows ) { return 0; } $n = 0; foreach ( $r
 function mxtr_auswertung( $uid ) {
 	global $wpdb;
 	$alle = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 1000', $uid ) );
-	$h = '<div class="mxk-card mxtr-aus"><h3>Deine Auswertung</h3>';
+	$h = '<div class="mxk-card mxtr-aus" id="traumaus"><h3>Deine Auswertung</h3>';
 	if ( count( $alle ) < 3 ) {
 		return $h . '<p>Trage ein paar Tage ein, dann zeigt dir die Seite hier, wie oft du dich erinnerst, wie klar es ist und was bei dir immer wiederkommt. Schon ab 3 Einträgen geht es los. Auch „Nichts erinnert“ zählt, denn so sieht man den Fortschritt am besten.</p></div>';
 	}
@@ -280,23 +477,35 @@ function mxtr_auswertung( $uid ) {
 	$q = mxtr_quote( $l30 ); $klar30 = 0; $ast30 = 0; $ks = 0; $kn = 0;
 	foreach ( $l30 as $r ) { if ( 'klar' === $r->art ) { $klar30++; } if ( 'astral' === $r->art ) { $ast30++; } if ( $r->klarheit ) { $ks += $r->klarheit; $kn++; } }
 	$st = mxtr_stats( $uid );
+	$monat = 'monat' === ( isset( $_GET['stat'] ) ? sanitize_key( wp_unslash( $_GET['stat'] ) ) : '' ); $heute = current_time( 'Y-m-d' );
+	$von = $monat ? substr( $heute, 0, 8 ) . '01' : gmdate( 'Y-m-d', strtotime( $heute . ' -6 days' ) ); $tage = $monat ? (int) substr( $heute, 8, 2 ) : 7;
+	$per = array_values( array_filter( $alle, function ( $r ) use ( $von ) { return $r->tag >= $von; } ) ); $pk = 0; foreach ( $per as $r ) { if ( 'klar' === $r->art ) { $pk++; } }
+	$h .= '<p class="mxtr-umsch"><a class="mxk-btn' . ( $monat ? ' mxk-btn2' : '' ) . ' mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) . '#traumaus' ) . '">Woche</a> <a class="mxk-btn' . ( $monat ? '' : ' mxk-btn2' ) . ' mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum', 'stat' => 'monat' ) ) . '#traumaus' ) . '">Monat</a></p>'
+		. '<div class="mxtr-zahlen">'
+		. '<div><b>' . (int) count( $per ) . ' von ' . (int) $tage . '</b><span>Tage eingetragen (' . ( $monat ? 'dieser Monat' : 'letzte 7 Tage' ) . ')</span></div>'
+		. '<div><b>' . (int) mxtr_quote( $per ) . ' %</b><span>mit Erinnerung (' . ( $monat ? 'Monat' : 'Woche' ) . ')</span></div>'
+		. '<div><b>' . (int) mxtr_serie_aktuell( $uid ) . '</b><span>Tage Serie aktuell, beste ' . (int) $st['trserie'] . '</span></div>'
+		. '<div><b>' . (int) $pk . '</b><span>Klarträume (' . ( $monat ? 'Monat' : 'Woche' ) . ')</span></div></div><h4>Gesamt</h4>';
 	$h .= '<div class="mxtr-zahlen">'
 		. '<div><b>' . (int) count( $l30 ) . '</b><span>Einträge in 30 Tagen</span></div>'
 		. '<div><b>' . (int) $q . ' %</b><span>mit Erinnerung</span></div>'
 		. '<div><b>' . ( $kn ? number_format_i18n( $ks / $kn, 1 ) : '–' ) . '</b><span>Ø Klarheit (1–5)</span></div>'
 		. '<div><b>' . (int) $st['klar'] . '</b><span>Klarträume gesamt' . ( $klar30 ? ' (' . (int) $klar30 . ' in 30 Tagen)' : '' ) . '</span></div>'
 		. '<div><b>' . (int) $st['astral'] . '</b><span>Astralreisen gesamt' . ( $ast30 ? ' (' . (int) $ast30 . ' in 30 Tagen)' : '' ) . '</span></div></div>';
-	// Wochenverlauf: Anteil erinnerter Naechte der letzten 8 Wochen
-	$wk = array();
-	for ( $i = 7; $i >= 0; $i-- ) { $k = gmdate( 'o-W', strtotime( current_time( 'Y-m-d' ) . ' -' . $i . ' weeks' ) ); $wk[ $k ] = array(); }
-	foreach ( $alle as $r ) { $k = gmdate( 'o-W', strtotime( $r->tag ) ); if ( isset( $wk[ $k ] ) ) { $wk[ $k ][] = $r; } }
-	$h .= '<h4>Erinnerte Nächte pro Woche</h4><div class="mxtr-bars" role="img" aria-label="Erinnerte Nächte pro Woche">';
-	$i = 0;
+	// Verlauf: erinnerte Naechte der letzten 8 Wochen bzw. 6 Monate
+	$wk = array(); $fmt = $monat ? 'Y-m' : 'o-W';
+	if ( $monat ) { for ( $i = 5; $i >= 0; $i-- ) { $wk[ gmdate( 'Y-m', strtotime( substr( $heute, 0, 8 ) . '01 -' . $i . ' months' ) ) ] = array(); } }
+	else { for ( $i = 7; $i >= 0; $i-- ) { $wk[ gmdate( 'o-W', strtotime( $heute . ' -' . $i . ' weeks' ) ) ] = array(); } }
+	foreach ( $alle as $r ) { $k = gmdate( $fmt, strtotime( $r->tag ) ); if ( isset( $wk[ $k ] ) ) { $wk[ $k ][] = $r; } }
+	$h .= '<h4>Erinnerte Nächte pro ' . ( $monat ? 'Monat' : 'Woche' ) . '</h4><div class="mxtr-bars" role="img" aria-label="Erinnerte Nächte">';
+	$i = 0; $cnt_w = count( $wk );
 	foreach ( $wk as $k => $rs ) {
 		$i++; $n = 0; foreach ( $rs as $r ) { if ( 'nichts' !== $r->art ) { $n++; } }
-		$h .= '<div class="mxtr-bar" title="' . esc_attr( $n . ' von ' . count( $rs ) . ' Einträgen mit Erinnerung' ) . '"><span style="height:' . (int) min( 100, $n * 100 / 7 ) . '%"></span><em>' . ( 8 === $i ? 'jetzt' : '' ) . '</em><b>' . ( $n ?: '' ) . '</b></div>';
+		$mx = $monat ? (int) gmdate( 't', strtotime( $k . '-01' ) ) : 7;
+		$lab = $i === $cnt_w ? 'jetzt' : ( $monat ? date_i18n( 'M', strtotime( $k . '-01' ) ) : '' );
+		$h .= '<div class="mxtr-bar" title="' . esc_attr( $n . ' von ' . count( $rs ) . ' Einträgen mit Erinnerung' ) . '"><span style="height:' . (int) min( 100, $n * 100 / $mx ) . '%"></span><em>' . esc_html( $lab ) . '</em><b>' . ( $n ?: '' ) . '</b></div>';
 	}
-	$h .= '</div><p class="mxk-small">Je Woche höchstens 7. Höhere Balken heißen: Du erinnerst dich öfter.</p>';
+	$h .= '</div><p class="mxk-small">Höhere Balken heißen: Du erinnerst dich öfter.</p>';
 	// Haeufigstes
 	$cnt = array();
 	foreach ( $alle as $r ) { foreach ( array_filter( explode( ',', (string) $r->tags ) ) as $x ) { $cnt[ $x ] = ( $cnt[ $x ] ?? 0 ) + 1; } }
@@ -371,22 +580,23 @@ function mxtr_schnell_html( $uid, $heute ) {
 }
 function mxtr_html( $uid ) {
 	global $wpdb;
-	$msg = array( 'ok' => 'Gespeichert.', 'schnell' => 'Festgehalten. Wenn du magst, kannst du unten noch Details ergänzen.', 'leer' => 'Schreib kurz ein paar Worte oder tippe auf „Nichts erinnert“.', 'geloescht' => 'Eintrag gelöscht.', 'einst' => 'Gespeichert.', 'art' => 'Bitte wähle zuerst, was es war.', 'zuviel' => 'Zu viele Versuche. Bitte später noch einmal.' );
+	$msg = array( 'ok' => 'Gespeichert.', 'schnell' => 'Festgehalten. Wenn du magst, kannst du unten noch Details ergänzen.', 'leer' => 'Schreib kurz ein paar Worte oder tippe auf „Nichts erinnert“.', 'geloescht' => 'Eintrag gelöscht.', 'einst' => 'Gespeichert.', 'art' => 'Bitte wähle zuerst, was es war.', 'zuviel' => 'Zu viele Versuche. Bitte später noch einmal.', 'vorsatz' => 'Intention gesetzt. Schlaf gut und träum schön.', 'vgeloescht' => 'Intention gelöscht.', 'vart' => 'Bitte wähle, wofür die Intention ist.', 'vleer' => 'Schreib bitte kurz deine Intention auf.', 'zeichen' => 'Gespeichert.' );
 	$m = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
 	$h = '<div class="mxk-card mxtr-intro"><h3>Traumprotokoll</h3><p>Halte morgens in 30 Sekunden fest, was du erlebt hast: Traum, Klartraum, Astralreise oder auch nichts. Wenn du dranbleibst, zeigt dir die Seite Muster. Und mit der Zeit erinnerst du dich meist besser.</p>';
 	$s = mxtr_serie_aktuell( $uid ); if ( $s >= 2 ) { $h .= '<p class="mxk-small">' . (int) $s . ' Tage in Folge eingetragen.</p>'; }
 	$h .= '</div>';
-	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'art', 'zuviel', 'leer' ), true ) ? 'fehl' : 'ok' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
+	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'art', 'zuviel', 'leer', 'vart', 'vleer' ), true ) ? 'fehl' : 'ok' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$tag = isset( $_GET['datum'] ) ? sanitize_text_field( wp_unslash( $_GET['datum'] ) ) : ''; if ( ! mxtr_datum_ok( $tag ) ) { $tag = current_time( 'Y-m-d' ); }
 	$heute = current_time( 'Y-m-d' ); $ed = $tag !== $heute || isset( $_GET['details'] );
-	$h .= mxtr_schnell_html( $uid, $heute );
-	$h .= '<details class="mxtr-mehr"' . ( $ed ? ' open' : '' ) . '><summary class="mxtr-sum"><span>Mehr Details ergänzen<small>Klarheit, Stimmung, Essenz</small></span><i aria-hidden="true"></i></summary>' . mxtr_form_html( $uid, $tag ) . '</details>' . mxtr_auswertung( $uid );
+	$h .= mxtr_wochenrueckblick( $uid ) . mxtr_vorsatz_html( $uid ) . mxtr_schnell_html( $uid, $heute );
+	$h .= '<details class="mxtr-mehr"' . ( $ed ? ' open' : '' ) . '><summary class="mxtr-sum"><span>Mehr Details ergänzen<small>Klarheit, Stimmung, Essenz</small></span><i aria-hidden="true"></i></summary>' . mxtr_form_html( $uid, $tag ) . '</details>' . mxtr_auswertung( $uid ) . mxtr_zeichen_html( $uid );
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 20', $uid ) ); $arten = mxtr_arten();
+	$vs = array(); foreach ( mxtr_vorsaetze( $uid, 400 ) as $vr ) { $vs[ gmdate( 'Y-m-d', strtotime( $vr->tag . ' +1 day' ) ) ] = $vr; }
 	if ( $rows ) {
 		$h .= '<h3 class="mxco-h">Letzte Einträge</h3>';
 		foreach ( $rows as $r ) {
 			$h .= '<div class="mxk-card mxco-entry"><div class="mxco-meta"><b>' . esc_html( date_i18n( 'j. F Y', strtotime( $r->tag ) ) ) . '</b> · ' . esc_html( $arten[ $r->art ] ?? '' ) . ( $r->klarheit ? ' · Klarheit ' . (int) $r->klarheit . '/5' : '' ) . ( $r->essenz ? ' · ' . esc_html( $r->essenz ) : '' ) . '</div>'
-				. mxtr_tag_chips_ro( $r->tags, (int) $r->stimmung ) . ( '' !== $r->text ? '<p>' . mxco_fmt_text( $r->text ) . '</p>' : '' ) . mxtr_eindruck_ro( $r->eindruck )
+				. ( isset( $vs[ $r->tag ] ) ? '<p class="mxk-small">Intention am Abend davor (' . esc_html( mxtr_vtypen()[ $vs[ $r->tag ]->art ] ?? '' ) . '): „' . esc_html( $vs[ $r->tag ]->text ) . '“</p>' : '' ) . mxtr_tag_chips_ro( $r->tags, (int) $r->stimmung ) . ( '' !== $r->text ? '<p>' . mxco_fmt_text( $r->text ) . '</p>' : '' ) . mxtr_eindruck_ro( $r->eindruck )
 				. '<div class="mxco-actions"><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum', 'datum' => $r->tag ) ) . '#traumform' ) . '">Bearbeiten</a>'
 				. '<form method="post" class="mxbd-f" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Eintrag löschen?\')"><input type="hidden" name="action" value="mxtr_loeschen"><input type="hidden" name="datum" value="' . esc_attr( $r->tag ) . '">' . wp_nonce_field( 'mxtr_loeschen', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm">Löschen</button></form></div></div>';
 		}
@@ -441,6 +651,10 @@ add_action( 'admin_menu', function () {
 		if ( isset( $_POST['mxtr_ess'] ) && check_admin_referer( 'mxtr_admin' ) ) { update_option( 'mxtr_essenzen', implode( "\n", array_map( 'sanitize_text_field', preg_split( '/\r\n|\r|\n/', wp_unslash( $_POST['mxtr_ess'] ) ) ) ), false ); echo '<div class="notice notice-success"><p>Gespeichert.</p></div>'; }
 		global $wpdb; $n = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxtr_t( 'eintrag' ) ); $u = (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT user_id) FROM ' . mxtr_t( 'eintrag' ) );
 		echo '<div class="wrap"><h1>Traumprotokoll</h1><p>Bisher <b>' . $n . '</b> Einträge von <b>' . $u . '</b> Mitgliedern. Inhalte sind privat, hier siehst du nur die Zahlen.</p><form method="post">'; wp_nonce_field( 'mxtr_admin' );
-		echo '<h2>Essenzen zur Auswahl</h2><p>Eine Essenz pro Zeile, so wie sie Mitglieder im Protokoll auswählen sollen. Bleibt das Feld leer, tippen die Mitglieder den Namen selbst ein.</p><textarea name="mxtr_ess" rows="12" class="large-text" style="max-width:480px">' . esc_textarea( implode( "\n", mxtr_essenzen() ) ) . '</textarea><p><button class="button button-primary">Speichern</button></p></form></div>';
+		echo '<h2>Essenzen zur Auswahl</h2><p>Eine Essenz pro Zeile, so wie sie Mitglieder im Protokoll auswählen sollen. Bleibt das Feld leer, tippen die Mitglieder den Namen selbst ein.</p><textarea name="mxtr_ess" rows="12" class="large-text" style="max-width:480px">' . esc_textarea( implode( "\n", mxtr_essenzen() ) ) . '</textarea>';
+		echo '<h2>Frequenzen zum Einschlaf-Ritual</h2><p>Je nachdem, wofür ein Mitglied seine Intention setzt, zeigt die Seite die hier hinterlegten Links. Eine Frequenz pro Zeile im Format <code>Titel | https://www.gehirnkicker.de/…</code>. Mehrere Zeilen sind möglich. Leer lassen blendet die Links aus.</p>';
+		$opt = get_option( 'mxtr_vlinks', array() ); $std = mxtr_vlinks_std();
+		foreach ( mxtr_vtypen() as $k => $l ) { echo '<p><b>' . esc_html( $l ) . '</b><br><textarea name="vl[' . esc_attr( $k ) . ']" rows="3" class="large-text" style="max-width:640px">' . esc_textarea( is_array( $opt ) && isset( $opt[ $k ] ) ? $opt[ $k ] : ( $std[ $k ] ?? '' ) ) . '</textarea></p>'; }
+		echo '<p><button class="button button-primary">Speichern</button></p></form></div>';
 	} );
 } );
