@@ -537,6 +537,7 @@ function mxw_system() {
 		. ( '' !== ( $bsp = mxw_beispiele() ) ? "\nBeispiele, wie wir auf echte Fragen wirklich antworten (das ist unser Maßstab für Ton, Länge und Haltung, orientiere dich daran):\n" . $bsp . "\n" : '' )
 		. ( '' !== $extra ? "\nZusätzliche Regeln der Betreiber:\n" . $extra . "\n" : '' )
 		. "\nHarte Pflicht zu Links: Stehen in den Auszügen Links, kommen sie in die Antwort. Satzverbot: „Direkte Links kann ich dir hier gerade nicht geben“, „das liegt mir nicht vor“, „schau im Blog / in den Kategorien / über die Suche“. Das ist falsch, die Links stehen in den Auszügen.\n";
+}
 
 // ---------------------------------------------------------------------------
 // Eure Art zu sprechen: Rollen, Haltung, Sprechproben aus den Videos (ohne FLUX-Videos) und Korrekturen
