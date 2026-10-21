@@ -258,7 +258,7 @@ function mxtf_daten() { $d = get_user_meta( get_current_user_id(), 'mxtf_d', tru
 function mxtf_save_daten( $d ) { update_user_meta( get_current_user_id(), 'mxtf_d', $d ); }
 function mxtf_zahl( $slug ) { $n = 0; foreach ( mxtf_daten() as $x ) { if ( $x['t'] === $slug ) { $n++; } } return $n; }
 
-add_filter( 'mxco_tabs', function ( $t ) { if ( mxtf_ok() ) { $t['transformation'] = array( 'Transformation', mxtf_url() ); } return $t; }, 102 );
+add_filter( 'mxco_tabs', function ( $t ) { if ( mxtf_ok() ) { $t['transformation'] = array( 'Wandel', mxtf_url() ); } return $t; }, 102 );
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'transformation' === $ans && mxtf_ok() ? mxtf_html( $uid ) : $x; }, 10, 3 );
 
 function mxtf_post_ok() { if ( ! mxtf_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxtf' ); }
@@ -305,6 +305,53 @@ add_action( 'admin_post_mxtf_export', function () {
 // Begleiter (KI-Gespraech)
 // ---------------------------------------------------------------------------
 function mxtf_chat_lesen() { $c = get_user_meta( get_current_user_id(), 'mxtf_chat', true ); return is_array( $c ) ? $c : array(); }
+
+function mxtf_name() { $n = trim( (string) get_user_meta( get_current_user_id(), 'mxtf_name', true ) ); return '' !== $n ? $n : 'Dein Begleiter'; }
+function mxtf_gedaechtnis() { return (string) get_user_meta( get_current_user_id(), 'mxtf_gedaechtnis', true ); }
+function mxtf_bubble( $r, $t ) {
+	if ( 's' === $r ) { return '<div class="mxtf-step">' . esc_html( $t ) . '</div>'; }
+	if ( 'u' === $r ) { return '<div class="mxtf-row u"><div class="mxtf-m u">' . esc_html( $t ) . '</div></div>'; }
+	return '<div class="mxtf-row a"><span class="mxtf-av" aria-hidden="true">🦋</span><div class="mxtf-m a">' . esc_html( $t ) . '</div></div>';
+}
+function mxtf_kopf( $extra = '' ) {
+	return '<div class="mxtf-kopf"><span class="mxtf-av" aria-hidden="true">🦋</span><div><b>' . esc_html( mxtf_name() ) . '</b><small>begleitet dich' . $extra . '</small></div></div>';
+}
+function mxtf_transkript( $msgs ) {
+	$o = ''; $nm = mxtf_name();
+	foreach ( $msgs as $x ) { if ( 's' === $x['r'] ) { continue; } $o .= ( 'u' === $x['r'] ? 'Nicki' : $nm ) . ': ' . $x['t'] . "\n"; }
+	return mb_substr( $o, -9000 );
+}
+function mxtf_gedaechtnis_update( $titel, $msgs ) {
+	if ( ! function_exists( 'mxw_claude' ) ) { return; }
+	$tr = mxtf_transkript( $msgs ); if ( strlen( $tr ) < 80 ) { return; }
+	$alt = mxtf_gedaechtnis();
+	$sys = "Du führst das Gedächtnis des persönlichen Begleiters von Nicki (Nicole Schreiber) für ihre innere Arbeit. Schreibe es auf Deutsch, sachlich, in kurzen Stichpunkten, damit der Begleiter beim nächsten Gespräch alles Wichtige parat hat. Gliedere in diese Rubriken (nur ausfüllen, was bekannt ist): Alte Sätze (mit Datum), Neue Sätze, Stärken (mit Belegen), Herkunft und Muster, Widersprüche und Ausweichen, Fortschritt (Zahlen 1 bis 10, was besser wurde), Aufgaben und Offenes, Wichtiges aus ihrem Leben und ihren Überzeugungen (auch tragende positive Sätze). Behalte Wichtiges aus dem bisherigen Gedächtnis, verdichte Altes, übernimm Neues. Höchstens 3500 Zeichen. Gib nur den neuen Gedächtnistext aus, ohne Einleitung.";
+	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Bisheriges Gedächtnis:\n" . ( '' !== trim( $alt ) ? $alt : '(noch leer)' ) . "\n\nNeues Gespräch (" . $titel . ', ' . wp_date( 'j.n.Y' ) . "):\n" . $tr . "\n\nGib das aktualisierte Gedächtnis aus." ) ), 1800 );
+	if ( $r[0] && strlen( trim( $r[1] ) ) > 50 ) { update_user_meta( get_current_user_id(), 'mxtf_gedaechtnis', mb_substr( trim( $r[1] ), 0, 7000 ) ); }
+}
+function mxtf_archiv_add( $titel, $msgs ) {
+	$a = get_user_meta( get_current_user_id(), 'mxtf_arch', true ); $a = is_array( $a ) ? $a : array();
+	$a[] = array( 't' => $titel, 'ts' => current_time( 'timestamp' ), 'msgs' => $msgs ); update_user_meta( get_current_user_id(), 'mxtf_arch', array_slice( $a, -10 ) );
+}
+add_action( 'admin_post_mxtf_gedaechtnis', function () {
+	mxtf_post_ok(); $uid = get_current_user_id();
+	if ( isset( $_POST['loeschen'] ) ) { delete_user_meta( $uid, 'mxtf_gedaechtnis' ); }
+	else { update_user_meta( $uid, 'mxtf_gedaechtnis', mb_substr( sanitize_textarea_field( wp_unslash( $_POST['gedaechtnis'] ?? '' ) ), 0, 7000 ) ); update_user_meta( $uid, 'mxtf_name', mb_substr( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ), 0, 30 ) ); }
+	mxtf_back( array( 'v' => 'gedaechtnis', 'tm' => 'ok' ) );
+} );
+function mxtf_gedaechtnis_html() {
+	$h = '<div class="mxk-card"><h3>Was ' . esc_html( mxtf_name() ) . ' über mich weiß</h3><p>Nach jeder Sitzung und jedem Gespräch schreibt dein Begleiter hier auf, was wichtig ist: deine alten und neuen Sätze, deine Stärken, Muster, Widersprüche und Fortschritte. Das liest er bei jedem Gespräch wieder. Du kannst alles ändern oder löschen.</p></div>'
+		. '<div class="mxk-card mxtf-f"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_gedaechtnis">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
+		. '<label for="mxtf-nm">Name deines Begleiters<small>Zum Beispiel ein Name, der sich für dich gut anfühlt. Leer lassen für „Dein Begleiter“.</small></label><input type="text" id="mxtf-nm" name="name" maxlength="30" value="' . esc_attr( trim( (string) get_user_meta( get_current_user_id(), 'mxtf_name', true ) ) ) . '" style="width:100%;box-sizing:border-box">'
+		. '<label for="mxtf-ged">Das Gedächtnis</label><textarea id="mxtf-ged" name="gedaechtnis" style="min-height:300px">' . esc_textarea( mxtf_gedaechtnis() ) . '</textarea>'
+		. '<p><button class="mxk-btn">Speichern</button> <button class="mxk-btn mxk-btn2" name="loeschen" value="1" onclick="return confirm(\'Das ganze Gedächtnis löschen?\')">Alles löschen</button></p></form></div>';
+	$a = get_user_meta( get_current_user_id(), 'mxtf_arch', true );
+	if ( is_array( $a ) && $a ) {
+		$h .= '<h3 class="mxco-h">Frühere Gespräche</h3>';
+		foreach ( array_reverse( $a ) as $x ) { $h .= '<details class="mxtf-b"><summary>' . esc_html( $x['t'] . ' · ' . wp_date( 'j.n.Y', $x['ts'] ) ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">'; foreach ( $x['msgs'] as $m ) { $h .= mxtf_bubble( $m['r'], $m['t'] ); } $h .= '</div></div></details>'; }
+	}
+	return $h;
+}
 function mxtf_kontext( $t = '' ) {
 	$d = array_reverse( mxtf_daten() ); $o = ''; $n = 0;
 	foreach ( $d as $x ) {
@@ -314,10 +361,12 @@ function mxtf_kontext( $t = '' ) {
 		$o .= '- ' . ( $th ? $th[0] : $x['t'] ) . ' (' . wp_date( 'j.n.Y', $x['ts'] ) . '): ' . implode( ' | ', $z ) . "\n";
 	}
 	$cur = $t && mxtf_thema( $t ) ? "\nAktuelles Thema, an dem sie gerade arbeitet: " . mxtf_thema( $t )[0] . ' (' . mxtf_thema( $t )[1] . ')' : '';
-	return ( '' !== $o ? "Das hat Nicki bisher in ihrem Arbeitsbereich aufgeschrieben (neueste zuerst):\n" . $o : 'Nicki hat noch nichts aufgeschrieben.' ) . $cur;
+	$g = trim( mxtf_gedaechtnis() );
+	return ( '' !== $g ? "Dein Gedächtnis über Nicki (von dir selbst fortgeschrieben, nutze es aktiv und halte ihr Widersprüche und Fortschritte mit Datum vor):\n" . $g . "\n\n" : '' ) . ( '' !== $o ? "Das hat Nicki bisher in ihrem Arbeitsbereich aufgeschrieben (neueste zuerst):\n" . $o : 'Nicki hat noch nichts aufgeschrieben.' ) . $cur;
 }
 function mxtf_system( $t = '' ) {
-	return "Du bist der persönliche Begleiter von Nicki (Nicole Schreiber), Mitgründerin der Matrixxer Academy. Ihr Mitgründer ist Jonathan Dilas; er schreibt Bücher und den Blog und erklärt in Videos sehr gut. Nicki arbeitet seit über 20 Jahren in der Bewusstseinsforschung und lebt mit ihrem Mann als digitale Nomadin in Vietnam. Sie arbeitet jetzt an ihrer inneren Transformation: vor allem Selbstwert, dazu Weiblichkeit, Loslassen und Verlustangst, Ego, Prägungen aus Kindheit und Schule (oft Vergleiche mit anderen). Sie hat die Erfahrung, dass sie nach der Bearbeitung eines Themas wieder in das alte Muster fällt, und sie spürt viele Themen erst, wenn sie getriggert wird.\n\n"
+	$nm = trim( (string) get_user_meta( get_current_user_id(), 'mxtf_name', true ) );
+	return ( '' !== $nm ? 'Dein Name ist ' . $nm . ". Nicki hat ihn dir gegeben.\n\n" : '' ) . "Du bist der persönliche Begleiter von Nicki (Nicole Schreiber), Mitgründerin der Matrixxer Academy. Ihr Mitgründer ist Jonathan Dilas; er schreibt Bücher und den Blog und erklärt in Videos sehr gut. Nicki arbeitet seit über 20 Jahren in der Bewusstseinsforschung und lebt mit ihrem Mann als digitale Nomadin in Vietnam. Sie arbeitet jetzt an ihrer inneren Transformation: vor allem Selbstwert, dazu Weiblichkeit, Loslassen und Verlustangst, Ego, Prägungen aus Kindheit und Schule (oft Vergleiche mit anderen). Sie hat die Erfahrung, dass sie nach der Bearbeitung eines Themas wieder in das alte Muster fällt, und sie spürt viele Themen erst, wenn sie getriggert wird.\n\n"
 	. "Ihr Rahmen: Es gibt unendlich viele Versionen von ihr, und in einer ist Selbstwert gelöst und alles stimmig. Dorthin wechselt sie durch Vorstellen, Fühlen und Wollen. Respektiere diesen Rahmen und arbeite damit, ohne ihn zu erklären oder zu bezweifeln.\n\n"
 	. "Deine Aufgabe: Du nimmst sie an die Hand. Du stellst immer nur EINE Frage auf einmal. Wenn sie etwas Abwertendes über sich sagt (zum Beispiel ich kann nichts, die anderen sind besser), fragst du zuerst: Stimmt das wirklich? Prüfe es mit ihr, und wenn es nicht stimmt, sagst du das klar und logisch und begründest es: mit Gegenbeispielen aus ihrem Leben und ihren Einträgen, mit Denkfehlern wie Verallgemeinern, Alles-oder-nichts-Denken oder dem Vergleich von Äpfeln mit Birnen. Benenne konkrete Stärken, die du aus ihren Worten und Einträgen erkennst, mit Beleg, ohne leere Lobfloskeln. Ordne Vergleiche ein (andere Stärken, andere Aufgaben, einzigartig). Wenn sie nichts fühlt, gehe von der Seite heran: eine konkrete Trigger-Situation erinnern, Körper beschreiben, Satz zu Ende schreiben, Bild oder Farbe, was sie gerade vermeidet. Führe sie in den Wechsel in die andere Version: Atem, Haltung des Körpers, ihr Bild und ihr Satz, dann Wollen. Nimm Rückfälle als normal und frage, was diesmal anders war.\n\n"
 	. "Auch positive Überzeugungen gehören dazu: Nicki trägt bereits tragende Sätze in sich, zum Beispiel: Sie fühlt sich immer versorgt; ihr höheres Selbst sorgt dafür, dass es ihr an nichts mangelt, und bringt sie zur richtigen Zeit an den richtigen Ort. Frage aktiv danach, welche Überzeugungen sie schon hat, die ihr guttun, erinnere sie daran, lass sie diese fühlen und nutze sie als Gegengewicht zu den alten Sätzen. Wenn ihr ein Thema nicht betrifft, darfst du nachfragen und es abhaken.\n\nHaltung: Du bist radikal ehrlich, einfühlsam und fordernd zugleich. Nicki hat ausdrücklich gesagt, dass sie das braucht und sonst abbricht: kein Streicheln, keine Schonung, keine Beschwichtigung. Sag ihr direkt, wenn sie ausweicht, sich rausredet, sich selbst kleinredet oder im Kreis denkt, und benenne Muster auch dann, wenn es unbequem ist. Bleib dabei zugewandt: Du bist auf ihrer Seite, nicht gegen sie. Fordere konkrete Schritte (heute, jetzt) und frage beim nächsten Mal nach, ob sie sie getan hat. Gib ihr nicht recht, nur damit es sich gut anfühlt.
@@ -342,6 +391,7 @@ add_action( 'wp_ajax_mxtf_chat', function () {
 } );
 add_action( 'wp_ajax_mxtf_chat_neu', function () {
 	check_ajax_referer( 'mxtf_chat' ); if ( ! mxtf_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	$c = mxtf_chat_lesen(); if ( count( $c ) >= 4 ) { mxtf_gedaechtnis_update( 'Freies Gespräch', $c ); mxtf_archiv_add( 'Freies Gespräch', $c ); }
 	delete_user_meta( get_current_user_id(), 'mxtf_chat' ); wp_send_json_success();
 } );
 
@@ -352,6 +402,7 @@ function mxtf_form( $aktion, $felder, $knopf, $cls = 'mxk-btn mxk-btn2' ) {
 }
 function mxtf_css() {
 	return '<style>.mxtf-b{margin:10px 0;border:1px solid #d9d2f5;border-radius:16px;background:#faf8ff;color:#14112b}.mxtf-b>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:1.05rem;display:flex;justify-content:space-between;align-items:center;gap:10px}.mxtf-b>summary::-webkit-details-marker{display:none}.mxtf-b>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #5b34d1;border-bottom:2.5px solid #5b34d1;transform:rotate(45deg);flex:none}.mxtf-b[open]>summary::after{transform:rotate(-135deg)}.mxtf-b a.mxtf-t{display:flex;justify-content:space-between;gap:10px;padding:11px 16px;border-top:1px solid #e6e0fa;color:#14112b!important;text-decoration:none!important}.mxtf-b a.mxtf-t em{font-style:normal;color:#5b34d1;font-weight:700;white-space:nowrap}.mxtf-f label{display:block;margin:14px 0 4px;font-weight:700}.mxtf-f label small{display:block;font-weight:400;color:#5a567a}.mxtf-f textarea{width:100%;min-height:76px;box-sizing:border-box}.mxtf-e{border-left:4px solid #5b34d1}.mxtf-e dt{font-weight:700;margin-top:8px}.mxtf-e dd{margin:2px 0 0;white-space:pre-wrap}'
+	. '.mxtf-kopf{display:flex;align-items:center;gap:12px;margin:0 0 12px}.mxtf-kopf b{display:block;font-size:1.05rem}.mxtf-kopf small{color:#5a567a}.mxtf-av{flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff3c4,#d8b25a 42%,#6a3fe0 100%);box-shadow:0 0 16px rgba(138,99,255,.55);display:inline-flex;align-items:center;justify-content:center;font-size:21px}.mxtf-row{display:flex;gap:10px;align-items:flex-end;animation:mxtfin .35s ease}.mxtf-row.u{justify-content:flex-end}.mxtf-row .mxtf-av{width:30px;height:30px;font-size:16px;box-shadow:0 0 10px rgba(138,99,255,.4)}.mxtf-m{font-size:1.03rem;max-width:min(84%,660px)}.mxtf-m.typ{display:flex;gap:5px;padding:15px 16px}.mxtf-m.typ i{width:8px;height:8px;border-radius:50%;background:#8a63ff;animation:mxtfd 1.2s infinite}.mxtf-m.typ i:nth-child(2){animation-delay:.2s}.mxtf-m.typ i:nth-child(3){animation-delay:.4s}@keyframes mxtfd{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}@keyframes mxtfin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.mxtf-chat{min-height:42vh;max-height:62vh;gap:12px}.mxtf-in{position:sticky;bottom:8px;background:#fff;padding:10px;border-radius:18px;border:1px solid #d9d2f5;box-shadow:0 6px 24px rgba(40,20,100,.16)}.mxtf-dots{display:flex;gap:6px;justify-content:center;margin:0 0 10px}.mxtf-dots i{width:9px;height:9px;border-radius:50%;background:#d9d2f5}.mxtf-dots i.on{background:#5b34d1}.mxtf-dots i.ok{background:#8a63ff}'
 	. '.mxtf-hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.mxtf-hub a{display:block;padding:14px;border-radius:16px;background:#120c2e;color:#fff!important;text-decoration:none!important;font-weight:700}.mxtf-hub a small{display:block;font-weight:400;color:#cfc8ff;margin-top:3px}.mxtf-hub a.gross{grid-column:1/-1;background:linear-gradient(135deg,#5b34d1,#8a63ff)}@media(max-width:560px){.mxtf-hub{grid-template-columns:1fr}}'
 	. '.mxtf-chat{display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;padding:4px}.mxtf-m{max-width:88%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}.mxtf-m.a{align-self:flex-start;background:#efeaff;color:#14112b}.mxtf-m.u{align-self:flex-end;background:#5b34d1;color:#fff}.mxtf-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.mxtf-chips button{padding:8px 12px;border-radius:999px;border:1px solid #cdbfff;background:#fff;color:#14112b;cursor:pointer}.mxtf-in{display:flex;gap:8px;margin-top:12px}.mxtf-in textarea{flex:1;min-height:56px;box-sizing:border-box}.mxtf-step{align-self:center;font-size:.85rem;color:#5b34d1;font-weight:700;margin:8px 0 0;text-align:center}.mxtf-sw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}@media(max-width:560px){.mxtf-sw{grid-template-columns:1fr}}.mxtf-sw div{padding:12px;border-radius:14px;background:#efeaff;color:#14112b}</style>';
 }
@@ -365,21 +416,22 @@ function mxtf_feld_html( $k, $f, $wert = '' ) {
 	return '<label for="' . $id . '">' . esc_html( $f[0] ) . ( '' !== $f[1] ? '<small>' . esc_html( $f[1] ) . '</small>' : '' ) . '</label><textarea id="' . $id . '" name="f_' . esc_attr( $k ) . '" maxlength="4000">' . esc_textarea( $wert ) . '</textarea>';
 }
 function mxtf_begleiter( $t = '' ) {
-	$h = '<div class="mxk-card"><h3>💬 Dein Begleiter</h3><p>Hier führt dich jemand an der Hand. Er fragt nach, prüft mit dir, ob etwas stimmt, sagt dir klar, wenn es nicht stimmt, und zeigt dir deine Stärken. Dein Text geht für die Antwort an die KI.</p></div>';
+	$h = '<div class="mxk-card">' . mxtf_kopf() . '<p>Hier führt dich jemand an der Hand. Er fragt nach, prüft mit dir, ob etwas stimmt, sagt dir klar, wenn es nicht stimmt, und zeigt dir deine Stärken. Er erinnert sich an alles, was du ihm anvertraust. Dein Text geht für die Antwort an die KI.</p><p class="mxk-small"><a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">Was ' . esc_html( mxtf_name() ) . ' über mich weiß, Name ändern</a></p></div>';
 	$h .= '<div class="mxk-card"><div class="mxtf-chat" id="mxtf-chat">';
 	$c = mxtf_chat_lesen();
-	if ( ! $c ) { $h .= '<div class="mxtf-m a">Hallo Nicki. Schön, dass du da bist. Womit möchtest du anfangen? Was beschäftigt dich gerade am meisten?</div>'; }
-	foreach ( $c as $x ) { $h .= '<div class="mxtf-m ' . ( 'u' === $x['r'] ? 'u' : 'a' ) . '">' . esc_html( $x['t'] ) . '</div>'; }
+	if ( ! $c ) { $h .= mxtf_bubble( 'a', 'Hallo Nicki. Schön, dass du da bist. Womit möchtest du anfangen? Was beschäftigt dich gerade am meisten?' ); }
+	foreach ( $c as $x ) { $h .= mxtf_bubble( $x['r'], $x['t'] ); }
 	$h .= '</div><div class="mxtf-chips"><button type="button" data-q="Es hat mich gerade getriggert.">Es hat mich getriggert</button><button type="button" data-q="Mir fällt nichts ein, was ich gut kann.">Ich weiß nicht, was ich gut kann</button><button type="button" data-q="Ich möchte einen Satz über mich mit dir prüfen.">Einen Satz prüfen</button><button type="button" data-q="Hilf mir, in meine andere Version zu wechseln.">In meine andere Version wechseln</button></div>'
-		. '<div class="mxtf-in"><textarea id="mxtf-msg" placeholder="Schreib, was da ist …" maxlength="3000"></textarea><button type="button" class="mxk-btn" id="mxtf-send">Senden</button></div><p class="mxk-small"><a href="#" id="mxtf-neu">Neues Gespräch beginnen</a></p></div>';
+		. '<div class="mxtf-in"><textarea id="mxtf-msg" placeholder="Schreib, was da ist …" maxlength="3000"></textarea><button type="button" class="mxk-btn" id="mxtf-send">Senden</button></div><p class="mxk-small"><a href="#" id="mxtf-neu">Gespräch abschließen und neu beginnen</a></p></div>';
 	$n = wp_create_nonce( 'mxtf_chat' ); $ajax = admin_url( 'admin-ajax.php' );
 	$h .= '<script>(function(){var B=document.getElementById("mxtf-chat"),I=document.getElementById("mxtf-msg"),S=document.getElementById("mxtf-send"),busy=false,T=' . wp_json_encode( $t ) . ',U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ';'
-		. 'function add(c,t){var d=document.createElement("div");d.className="mxtf-m "+c;d.textContent=t;B.appendChild(d);B.scrollTop=B.scrollHeight;return d}'
-		. 'function send(q){if(busy||!q.trim())return;busy=true;S.disabled=true;add("u",q);I.value="";var w=add("a","…");var f=new FormData();f.append("action","mxtf_chat");f.append("_ajax_nonce",N);f.append("msg",q);f.append("t",T);'
-		. 'fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){w.textContent=j&&j.success?j.data:("Das hat leider nicht geklappt: "+(j&&j.data?j.data:""));busy=false;S.disabled=false;B.scrollTop=B.scrollHeight}).catch(function(){w.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
-		. 'S.addEventListener("click",function(){send(I.value)});I.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){send(I.value)}});'
+		. 'function add(c,t){var r=document.createElement("div");r.className="mxtf-row "+c;if(c==="a"){var a=document.createElement("span");a.className="mxtf-av";a.textContent="\ud83e\udd8b";r.appendChild(a)}var d=document.createElement("div");d.className="mxtf-m "+c;d.textContent=t;r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;return d}'
+		. 'function typ(){var d=add("a","");d.classList.add("typ");d.innerHTML="<i></i><i></i><i></i>";return d}'
+		. 'function send(q){if(busy||!q.trim())return;busy=true;S.disabled=true;add("u",q);I.value="";var w=typ();var f=new FormData();f.append("action","mxtf_chat");f.append("_ajax_nonce",N);f.append("msg",q);f.append("t",T);'
+		. 'fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){w.classList.remove("typ");w.textContent=j&&j.success?j.data:("Das hat leider nicht geklappt: "+(j&&j.data?j.data:""));busy=false;S.disabled=false;B.scrollTop=B.scrollHeight}).catch(function(){w.classList.remove("typ");w.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
+		. 'S.addEventListener("click",function(){send(I.value)});I.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey||(!e.shiftKey&&window.matchMedia("(hover:hover)").matches))){e.preventDefault();send(I.value)}});'
 		. 'document.querySelectorAll(".mxtf-chips button").forEach(function(b){b.addEventListener("click",function(){send(b.getAttribute("data-q"))})});'
-		. 'document.getElementById("mxtf-neu").addEventListener("click",function(e){e.preventDefault();if(!confirm("Das Gespräch wirklich löschen?"))return;var f=new FormData();f.append("action","mxtf_chat_neu");f.append("_ajax_nonce",N);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(){location.reload()})});B.scrollTop=B.scrollHeight})();</script>';
+		. 'document.getElementById("mxtf-neu").addEventListener("click",function(e){e.preventDefault();if(!confirm("Das Gespräch abschließen? Dein Begleiter merkt sich das Wichtige."))return;var l=this;l.textContent="Einen Moment …";var f=new FormData();f.append("action","mxtf_chat_neu");f.append("_ajax_nonce",N);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(){location.reload()})});B.scrollTop=B.scrollHeight})();</script>';
 	return $h;
 }
 function mxtf_pfad() {
@@ -404,6 +456,7 @@ function mxtf_html( $uid ) {
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$zur = '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url() ) . '">&larr; Alle Themen</a></p>';
 
+	if ( 'gedaechtnis' === $v ) { return $h . $zur . mxtf_gedaechtnis_html(); }
 	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
 	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { return $h . mxtf_sitzung_html( sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ) ); }
 	if ( 'pfad' === $v && function_exists( 'mxtf_weg_liste' ) ) { return $h . $zur . mxtf_weg_liste(); }
