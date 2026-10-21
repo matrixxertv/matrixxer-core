@@ -121,38 +121,28 @@ function mxkonto_mobil( $uid, $vor ) {
 	return $h;
 }
 
-// Der Programm-Block (Community-Startseite und App-Startseite)
-function mxkonto_programm_block() {
-	$pr = mxkonto_programm( get_current_user_id() );
-	$proz = $pr['akt'] ? min( 100, round( $pr['akt'] / $pr['gesamt'] * 100 ) ) : 0;
-	$h = '<style>.mxprog{max-width:1040px;margin:26px auto 10px;padding:24px 26px;border-radius:20px;background:linear-gradient(135deg,#7c4dff,#5b35d6);color:#fff;box-sizing:border-box}.mxprog h3{margin:0 0 10px;font-size:22px;color:#fff}.mxprog p{margin:0 0 14px;line-height:1.6;color:#efe9ff}.mxprog .mxprog-st{font-size:14px;margin:0 0 8px;color:#e6defc}.mxprog i{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin-bottom:18px}.mxprog i b{display:block;height:100%;background:#fff;border-radius:99px}.mxprog a.mxprog-btn{display:inline-block;padding:12px 26px;border-radius:999px;background:#fff;color:#4a2bbd;font-weight:700;text-decoration:none}</style>';
-	$h .= '<section class="mxprog"><h3>Dein 52-Wochen-Programm</h3>';
-	$h .= '<p>Echte Veränderung entsteht nicht durch einen einzigen großen Moment, sondern durch kleine Schritte, die du regelmäßig gehst. Deshalb begleiten wir dich ein Jahr lang, Woche für Woche.</p><p>Jede Woche bekommst du einen <b>Impuls</b>, der dich zu einem Thema einstimmt, eine kleine <b>Aufgabe</b> für deinen Alltag und eine <b>Frage</b>, mit der du in dich hineinspürst.</p><p>Die Themen bauen aufeinander auf: Wer im Alltag wach wird, seine Träume erinnert und innere Blockaden löst, erlebt Bewusstseinsreisen und spirituelle Erfahrungen leichter, klarer und tiefer. Deshalb lohnt es sich, auch bei Themen dabeizubleiben, die dich nicht sofort ansprechen.</p>';
-	if ( $pr['akt'] ) { $h .= '<p class="mxprog-st">Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . '</p><i><b style="width:' . (int) $proz . '%"></b></i>'; }
-	$h .= '<a class="mxprog-btn" href="' . esc_url( $pr['url'] ) . '">' . ( $pr['akt'] ? 'Weiter mit Woche ' . (int) $pr['akt'] : 'Mit Woche 1 starten' ) . '</a></section>';
-	return $h;
-}
+// ---------------------------------------------------------------------------
+// 52-Wochen-Programm: auffaellige Kachel vor "Woche" und eigene Seite (?ansicht=programm)
+// ---------------------------------------------------------------------------
+add_filter( 'mxco_tabs', function ( $t ) {
+	if ( ! function_exists( 'mxco_url' ) ) { return $t; }
+	$n = array(); $drin = false;
+	foreach ( $t as $k => $x ) {
+		if ( 'woche' === $k && ! $drin ) { $n['programm'] = array( '52 Wochen Programm', mxco_url( array( 'ansicht' => 'programm' ) ) ); $drin = true; }
+		if ( 'programm' !== $k ) { $n[ $k ] = $x; }
+	}
+	if ( ! $drin ) { $n = array( 'programm' => array( '52 Wochen Programm', mxco_url( array( 'ansicht' => 'programm' ) ) ) ) + $n; }
+	return $n;
+}, 200 );
 
-// 52-Wochen-Programm: Block auf der Startseite der Community, direkt unter den Kacheln (vor dem Ideen-Kasten)
-add_filter( 'the_content', function ( $c ) {
-	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! in_the_loop() || ! is_main_query() || ! is_user_logged_in() ) { return $c; }
-	if ( ! empty( $_GET['ansicht'] ) || ! empty( $_GET['bereich'] ) || ! empty( $_GET['woche'] ) ) { return $c; }
-	$h = mxkonto_programm_block();
-	return $c . $h;
-}, 98 );
-
-// Handy und App: breite Kachel zum 52-Wochen-Programm mit Kurzfassung und Fortschritt
-function mxkonto_programm_mob( $uid ) {
-	$pr = mxkonto_programm( $uid );
-	$proz = $pr['akt'] ? min( 100, round( $pr['akt'] / $pr['gesamt'] * 100 ) ) : 0;
-	return '<a class="mxkonto-progmob" href="' . esc_url( $pr['url'] ) . '"><strong>Dein 52-Wochen-Programm</strong><em>Echte Veränderung entsteht durch kleine Schritte, die du regelmäßig gehst. Ein Jahr lang, Woche für Woche: ein Impuls, eine kleine Aufgabe und eine Frage.</em><span>' . ( $pr['akt'] ? 'Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . ' · weiter' : 'Mit Woche 1 starten' ) . '</span>' . ( $pr['akt'] ? '<i><b style="width:' . (int) $proz . '%"></b></i>' : '' ) . '</a>';
-}
-
-// Kompakte 52-Wochen-Kachel auf der Community-Startseite, direkt unter den Zaehlern (zwei Spalten breit, nur so hoch wie eine Kachel)
-add_filter( 'mxco_oben', function ( $h, $uid ) {
-	if ( ! empty( $_GET['ansicht'] ) || ! empty( $_GET['bereich'] ) || ! empty( $_GET['woche'] ) ) { return $h; }
-	$pr = mxkonto_programm( $uid );
-	$proz = $pr['akt'] ? min( 100, round( $pr['akt'] / $pr['gesamt'] * 100 ) ) : 0;
-	$css = '<style>a.mxprog-k{display:block;box-sizing:border-box;width:50%;min-width:280px;margin:0 0 14px;padding:16px 20px;border-radius:18px;background:linear-gradient(135deg,#7c4dff,#5b35d6);color:#fff!important;text-decoration:none!important;min-height:110px}a.mxprog-k strong{display:block;font-size:17px;color:#fff}a.mxprog-k em{display:block;font-style:normal;margin:4px 0 8px;font-size:13.5px;line-height:1.4;color:#efe9ff}a.mxprog-k span{display:block;font-size:13px;font-weight:700;color:#fff;margin-bottom:6px}a.mxprog-k i{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}a.mxprog-k i b{display:block;height:100%;background:#fff;border-radius:99px}@media(max-width:700px){a.mxprog-k{width:100%}}.mxapp .mxprog{display:none!important}@media(max-width:860px){.mxprog{display:none!important}}</style>';
-	return $h . $css . '<a class="mxprog-k" href="' . esc_url( $pr['url'] ) . '"><strong>Dein 52-Wochen-Programm</strong><em>Kleine Schritte, regelmäßig gegangen: ein Jahr lang, Woche für Woche.</em><span>' . ( $pr['akt'] ? 'Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . ' · weiter' : 'Mit Woche 1 starten' ) . '</span>' . ( $pr['akt'] ? '<i><b style="width:' . (int) $proz . '%"></b></i>' : '' ) . '</a>';
-}, 21, 2 );
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
+	if ( 'programm' !== $ans || ! function_exists( 'mxco_info_html' ) ) { return $x; }
+	$weeks = mxco_weeks(); $pr = mxkonto_programm( $uid );
+	$h = '<div class="mxco-zwei">' . mxco_info_html( $weeks ) . '<div class="mxk-card mxco-gate mxco-anm"><h3>Schön, dass du da bist, ' . esc_html( mxco_name( $uid ) ) . '</h3>';
+	if ( $pr['akt'] ) {
+		$h .= '<p>Du bist in Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . ' und gehst in deinem eigenen Tempo weiter.</p><p><a class="mxk-btn" href="' . esc_url( $pr['url'] ) . '">Weiter mit Woche ' . (int) $pr['akt'] . '</a></p>';
+	} else {
+		$h .= '<p>Du startest mit Woche 1 und gehst in deinem eigenen Tempo weiter.</p>' . mxco_form( 'mxco_start', array(), 'Mit Woche 1 starten', 'mxk-btn', '<p class="mxk-small"><label><input type="checkbox" name="mxcx_mail" value="1"> Ich möchte einmal pro Woche eine Erinnerung per E-Mail mit meiner aktuellen Woche (jederzeit abbestellbar).</label></p>' );
+	}
+	return $h . '</div></div>';
+}, 10, 3 );
