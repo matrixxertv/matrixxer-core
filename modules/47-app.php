@@ -369,8 +369,7 @@ add_action( 'wp_head', function () {
 	. 'html.mxapp .mxa-blog{display:grid!important;grid-template-columns:1fr;gap:10px;overflow:visible!important;-webkit-overflow-scrolling:auto}'
 	. 'html.mxapp .mxa-blog a.mxa-ba,html.mxapp .mxa-bp .mxa-blog a.mxa-ba{flex:none!important;width:auto!important;min-height:0}'
 	. 'html.mxapp .mxa-chips{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;-webkit-overflow-scrolling:auto}'
-	. 'html.mxapp,html.mxapp body{overflow-x:clip!important;overflow-y:visible!important;height:auto!important;min-height:0;touch-action:pan-y pinch-zoom!important;overscroll-behavior:auto!important}'
-	. 'html.mxapp .mxa,html.mxapp .mxa *,html.mxapp .mxco *,html.mxapp .mxk *{box-sizing:border-box}html.mxapp .mxa,html.mxapp .mxco,html.mxapp .mxk{max-width:100%;overflow-x:clip}'
+	. 'html.mxapp .mxa,html.mxapp .mxa *,html.mxapp .mxco *,html.mxapp .mxk *{box-sizing:border-box}html.mxapp .mxa,html.mxapp .mxco,html.mxapp .mxk{max-width:100%}'
 	. 'html.mxapp .mxa a,html.mxapp .mxa .mxk-btn,html.mxapp .mxco .mxk-btn,html.mxapp .mxco button,html.mxapp .mxa button{max-width:100%;white-space:normal;overflow-wrap:anywhere}'
 	. 'html.mxapp .mxsz{display:none!important}'
 	. '</style>' . "\n";
