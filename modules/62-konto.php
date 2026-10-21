@@ -60,7 +60,6 @@ function mxkonto_nav() {
 	$hat = mxkonto_hat();
 	// Computer: Seitenmenue links
 	$h = '<nav class="mxkonto-nav mxkonto-side" aria-label="Kontobereich">' . $item( 'Übersicht', mxkonto_endpoint_url( 'dashboard' ), 'dashboard' === $cur );
-	$h .= '<div class="mxkonto-grp">' . $item( 'Community', home_url( '/community/' ) ) . '</div>';
 	$h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Mein Konto</span>'
 		. $item( 'Bestellungen', mxkonto_endpoint_url( 'orders' ), in_array( $cur, array( 'orders', 'view-order' ), true ) )
 		. $item( 'Kontodetails', mxkonto_endpoint_url( 'edit-account' ), 'edit-account' === $cur && 'passwort' !== $teil )
@@ -70,7 +69,8 @@ function mxkonto_nav() {
 	if ( $hat['kurse'] ) { $z .= $item( 'Meine Kurse', mxkonto_endpoint_url( 'meine-kurse' ), 'meine-kurse' === $cur ); }
 	if ( $hat['bereiche'] ) { $z .= $item( 'Meine Mitgliederbereiche', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ), 'meine-zugaenge' === $cur && 'flux' !== $nur ); }
 	if ( $hat['flux'] ) { $z .= $item( 'Fragen an FLUX', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ), 'meine-zugaenge' === $cur && 'flux' === $nur ); }
-	if ( '' !== $z ) { $h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Meine Zugänge</span>' . $z . '</div>'; }
+	$z .= $item( 'Community', home_url( '/community/' ) );
+	$h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Meine Zugänge</span>' . $z . '</div>';
 	$h .= '<div class="mxkonto-fuss"><a class="mxkonto-del' . ( 'delete-account' === $cur ? ' is-active' : '' ) . '" href="' . esc_url( mxkonto_endpoint_url( 'delete-account' ) ) . '">Konto löschen</a><a class="mxkonto-out" href="' . esc_url( wc_logout_url() ) . '">Abmelden</a></div></nav>';
 	// Handy und App: nur ein Zurueck-Knopf auf Unterseiten (auf der Startseite zeigt die Seite selbst das Menue)
 	if ( 'dashboard' !== $cur ) { $h .= '<nav class="mxkonto-nav mxkonto-back" aria-label="Kontobereich"><a class="mxkonto-item" href="' . esc_url( mxkonto_endpoint_url( 'dashboard' ) ) . '">← Mein Konto</a></nav>'; }
@@ -78,6 +78,14 @@ function mxkonto_nav() {
 }
 
 // Startseite des Kontos: Computer = Begruessung in der Mitte (Menue links), Handy und App = kompaktes Menue
+// 52-Wochen-Programm: wo steht die Person? (neu = Woche 1, sonst die aktuelle Woche)
+function mxkonto_programm( $uid ) {
+	if ( ! function_exists( 'mxco_weeks' ) || ! function_exists( 'mxco_stand' ) || ! function_exists( 'mxco_url' ) ) { return null; }
+	$gesamt = count( mxco_weeks() ); if ( ! $gesamt ) { return null; }
+	$st = mxco_stand( $uid ); $akt = count( $st );
+	return array( 'gesamt' => $gesamt, 'akt' => $akt, 'url' => $akt ? mxco_url( array( 'woche' => $akt ) ) : mxco_url() );
+}
+
 function mxkonto_dashboard() {
 	$uid = get_current_user_id(); $vor = mxkonto_vorname( $uid );
 	$hat = mxkonto_hat();
@@ -87,8 +95,8 @@ function mxkonto_dashboard() {
 	if ( $hat['bereiche'] ) { $k .= $kach( 'Meine Mitgliederbereiche', 'Deine Zugänge öffnen', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
 	if ( $hat['flux'] ) { $k .= $kach( 'Fragen an FLUX', 'Deine Fragen und Antworten', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
 	$k .= $kach( 'Meine Community', 'Austausch, Beiträge und Meine Woche', home_url( '/community/' ) );
-	$desk = '<div class="mxkonto-desk mxk"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><p class="mxkonto-sub">Schön, dass du da bist. Das hier ist dein Konto.</p><div class="mxkonto-kacheln">' . $k . '</div></div>';
-	return $desk . mxkonto_mobil( $uid, $vor );
+	$desk = '<div class="mxkonto-desk mxk"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><p class="mxkonto-sub">Schön, dass du da bist. Das hier ist dein Konto.</p><div class="mxkonto-kacheln">' . $k . '</div>' . mxkonto_programm_desk( $uid ) . '</div>';
+	return $desk . mxkonto_mobil( $uid, $vor ) . mxkonto_programm_mob( $uid );
 }
 
 // Hallo und ein kompaktes Menue. Mein Konto zuerst, danach nur, was die Person wirklich hat. Keine Community.
@@ -105,8 +113,25 @@ function mxkonto_mobil( $uid, $vor ) {
 	if ( $hat['kurse'] ) { $z .= $item( 'Meine Kurse', mxkonto_endpoint_url( 'meine-kurse' ), ' mxkonto-lang' ); }
 	if ( $hat['bereiche'] ) { $z .= $item( 'Meine Mitgliederbereiche', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ), ' mxkonto-lang' ); }
 	if ( $hat['flux'] ) { $z .= $item( 'Fragen an FLUX', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ), ' mxkonto-lang' ); }
-	if ( '' !== $z ) { $h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Meine Zugänge</span>' . $z . '</div>'; }
-	$h .= '<div class="mxkonto-grp">' . $item( 'Community', home_url( '/community/' ), ' mxkonto-lang' ) . '</div>';
+	$z .= $item( 'Community', home_url( '/community/' ), ' mxkonto-lang' );
+	$h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Meine Zugänge</span>' . $z . '</div>';
 	$h .= '<div class="mxkonto-fuss"><a class="mxkonto-del" href="' . esc_url( mxkonto_endpoint_url( 'delete-account' ) ) . '">Konto löschen</a><a class="mxkonto-out" href="' . esc_url( wc_logout_url() ) . '">Abmelden</a></div></nav></div>';
 	return $h;
+}
+
+function mxkonto_programm_desk( $uid ) {
+	$pr = mxkonto_programm( $uid ); if ( ! $pr ) { return ''; }
+	$h = '<section class="mxkonto-prog"><h3>Dein 52-Wochen-Programm</h3>';
+	$h .= '<p>Die Community ist aus diesem Programm entstanden. Die Idee dahinter: Echte Veränderung entsteht nicht durch einen einzigen großen Moment, sondern durch kleine Schritte, die du regelmäßig gehst. Deshalb begleiten wir dich ein Jahr lang, Woche für Woche.</p>';
+	$h .= '<p>Jede Woche bekommst du einen <b>Impuls</b>, der dich zu einem Thema einstimmt, eine kleine <b>Aufgabe</b> für deinen Alltag und eine <b>Frage</b>, mit der du in dich hineinspürst. Du schreibst auf, was du erlebst, entweder nur für dich in deinem privaten Tagebuch oder zum Austausch mit anderen in der Community.</p>';
+	$h .= '<p>Die Themen bauen aufeinander auf: Wer im Alltag wach wird, seine Träume erinnert und innere Blockaden löst, erlebt Bewusstseinsreisen und spirituelle Erfahrungen leichter, klarer und tiefer. Deshalb lohnt es sich, auch bei Themen dabeizubleiben, die dich nicht sofort ansprechen.</p>';
+	$h .= '<p>Du gehst in deinem eigenen Tempo. Jeder startet mit Woche 1, wann immer er dazukommt, und alle bisherigen Wochen kannst du jederzeit nachlesen. Das Programm ist kostenlos.</p>';
+	$h .= '<a class="mxkonto-progbtn" href="' . esc_url( $pr['url'] ) . '">' . ( $pr['akt'] ? 'Weiter mit Woche ' . (int) $pr['akt'] : 'Mit Woche 1 starten' ) . '</a></section>';
+	return $h;
+}
+
+function mxkonto_programm_mob( $uid ) {
+	$pr = mxkonto_programm( $uid ); if ( ! $pr ) { return ''; }
+	$proz = $pr['akt'] ? min( 100, round( $pr['akt'] / $pr['gesamt'] * 100 ) ) : 0;
+	return '<a class="mxkonto-progmob" href="' . esc_url( $pr['url'] ) . '"><strong>Mein 52-Wochen-Programm</strong><span>' . ( $pr['akt'] ? 'Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . ' · weiter' : 'Mit Woche 1 starten' ) . '</span><i><b style="width:' . (int) $proz . '%"></b></i></a>';
 }
