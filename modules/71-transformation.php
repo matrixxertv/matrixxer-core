@@ -104,6 +104,36 @@ function mxtf_themen() {
 			'kritik' => array( 'Kritik annehmen', 'Was löst Kritik in mir aus?' ),
 			'verantwortung' => array( 'Verantwortung abgeben', 'Warum mache ich lieber alles selbst?' ),
 		) ),
+		'spirit' => array( '🌌 Spirituelle Entwicklung und Blockaden', array(
+			'stillstand' => array( 'Ich trete auf der Stelle', 'Wo komme ich seit Längerem nicht weiter, und was würde passieren, wenn es weiterginge?' ),
+			'selbst-im-weg' => array( 'Warum stehe ich mir selbst im Weg?', 'Was tue oder lasse ich, das mich bremst? Wovor schützt mich das?' ),
+			'astralreisen' => array( 'Warum klappen Astralreisen nicht?', 'Was passiert in mir kurz vor dem Austritt? Was fürchte ich oder erwarte ich?' ),
+			'luzid' => array( 'Warum klappt luzides Träumen nicht?', 'Wann habe ich es zuletzt erlebt? Was ist seither anders?' ),
+			'channeling-kontakt' => array( 'Warum höre ich keinen Channeling-Kontakt?', 'Wann war der Kontakt zuletzt da? Was hat sich seither verändert, innen und außen?' ),
+			'kontrollverlust' => array( 'Angst vor Kontrollverlust und dem Unbekannten', 'Was fürchte ich, wenn ich mich ganz öffne oder loslasse?' ),
+			'wuerdig' => array( 'Darf ich das? Bin ich würdig?', 'Glaube ich insgeheim, dass ich solche Erfahrungen nicht verdiene oder nicht gut genug dafür bin?' ),
+			'erwartungsdruck' => array( 'Erwartungsdruck und Anstrengung', 'Wo will ich es zu sehr, und wie fühlt sich dieser Druck an?' ),
+			'eigene-wahrnehmung' => array( 'Meiner Wahrnehmung vertrauen', 'Wann zweifle ich an dem, was ich wahrnehme? Wer hat mir das Vertrauen genommen?' ),
+			'offenheit-schutz' => array( 'Offenheit und Schutz', 'Wovor schütze ich mich, wenn ich mich nicht öffne? Hat das früher einmal gestimmt?' ),
+		) ),
+		'geld' => array( '💰 Geld und Finanzen', array(
+			'geld-verhaeltnis' => array( 'Mein Verhältnis zu Geld', 'Was fühle ich, wenn ich an Geld denke? Welches Bild habe ich?' ),
+			'geld-familie' => array( 'Geld in meiner Familie', 'Wie wurde bei uns über Geld gesprochen? Was wurde gesagt oder verschwiegen?' ),
+			'geld-mangel' => array( 'Mangel und Sicherheit', 'Wann fühle ich mich unsicher, was Geld betrifft, und was sage ich mir dann?' ),
+			'geld-verdienen' => array( 'Gut verdienen und Geld annehmen dürfen', 'Darf ich für meine Arbeit gut verdienen? Was passiert in mir, wenn Geld kommt?' ),
+			'geld-schuld' => array( 'Geld, Schuld und Scham', 'Fühle ich mich schuldig, wenn ich Geld habe oder ausgebe?' ),
+			'geld-spirituell' => array( 'Spirituell und wohlhabend', 'Darf ein spiritueller Mensch Geld haben? Was habe ich darüber gelernt?' ),
+			'geld-ordnung' => array( 'Überblick und Ordnung', 'Wo vermeide ich den Blick auf meine Finanzen, und was fürchte ich zu sehen?' ),
+		) ),
+		'vertrauen' => array( '✨ Vertrauen und Versorgtsein', array(
+			'versorgt' => array( 'Ich bin immer versorgt', 'Ich fühle mich immer versorgt. Wie stark glaube ich das heute, und wann habe ich es erlebt?' ),
+			'hoeheres-selbst' => array( 'Mein höheres Selbst führt mich', 'Mein höheres Selbst sorgt dafür, dass es mir an nichts mangelt. Wie fühlt sich das an?' ),
+			'richtige-zeit' => array( 'Zur richtigen Zeit am richtigen Ort', 'Ich werde immer zur richtigen Zeit an den richtigen Ort gebracht. Wann habe ich das erlebt?' ),
+			'fuelle' => array( 'Mir mangelt es an nichts', 'Wo erlebe ich schon Fülle, und wo glaube ich noch an Mangel?' ),
+			'richtig-sein' => array( 'Ich bin richtig, so wie ich bin', 'Wie fühlt es sich an, wenn ich einfach richtig bin, ohne etwas leisten zu müssen?' ),
+			'geborgen' => array( 'Ich bin sicher und geborgen', 'Wo und wann fühle ich mich ganz sicher und gehalten?' ),
+			'geliebt' => array( 'Ich bin geliebt und willkommen', 'Wo spüre ich, dass ich geliebt und willkommen bin?' ),
+		) ),
 		'identitaet' => array( '🔭 Identität und Sinn', array(
 			'wer-bin-ich' => array( 'Wer bin ich ohne meine Rolle?', 'Wenn ich nichts leisten und niemand sein müsste, wer wäre ich dann?' ),
 			'anerkennung' => array( 'Anerkennung und Bedeutung brauchen', 'Von wem brauche ich Anerkennung?' ),
@@ -135,6 +165,16 @@ function mxtf_felder() {
 // Werkzeuge: eigene Felder pro Werkzeug. 'einzeln' = ein einziges Dokument, das überschrieben wird.
 function mxtf_werkzeuge() {
 	return array(
+		'tragende' => array( '🌟 Meine tragenden Sätze', 'Das, was du schon weißt und glaubst und was dich trägt (zum Beispiel: Ich bin immer versorgt). Sammle sie, fühle sie, verankere sie.', array(
+			'neu' => array( 'Mein tragender Satz', 'Zum Beispiel: Ich fühle mich immer versorgt. Mein höheres Selbst bringt mich zur richtigen Zeit an den richtigen Ort.' ),
+			'gef' => array( 'Wie fühlt sich das an? Wo im Körper?', '' ),
+			'herkunft' => array( 'Wann habe ich das erlebt?', 'Konkrete Situationen, in denen es sich bestätigt hat.' ),
+			'wahr' => array( 'Was meldet sich dagegen?', 'Welcher Zweifel oder alte Satz taucht auf?' ),
+			'tun' => array( 'Mein Anker', 'Wie erinnere ich mich im Alltag daran (Geste, Ort, Atem, Bild)?' ),
+		) ),
+		'ankommen' => array( '🌱 Ankommen: Wo stehe ich?', 'Dein Start in den Weg.', array(
+			'sit' => array( 'Was ist los?', '' ), 'gef' => array( 'Wo stehe ich (Zahlen 1 bis 10)?', '' ), 'neu' => array( 'Mein Wunsch', '' ), 'tun' => array( 'Abschluss', '' ),
+		) ),
 		'trigger' => array( '⚡ Trigger festhalten', 'Es hat dich gerade erwischt? 30 Sekunden reichen. Schreibe auf, was war, solange es frisch ist.', array(
 			'sit' => array( 'Was war der Auslöser?', 'Wer, was, wo? Ein Satz genügt.' ),
 			'gef' => array( 'Was habe ich gedacht, gefühlt, getan?', 'Auch: Wie habe ich reagiert (zurückgezogen, gerechtfertigt, geschwiegen)?' ),
@@ -280,7 +320,7 @@ function mxtf_system( $t = '' ) {
 	return "Du bist der persönliche Begleiter von Nicki (Nicole Schreiber), Mitgründerin der Matrixxer Academy. Ihr Mitgründer ist Jonathan Dilas; er schreibt Bücher und den Blog und erklärt in Videos sehr gut. Nicki arbeitet seit über 20 Jahren in der Bewusstseinsforschung und lebt mit ihrem Mann als digitale Nomadin in Vietnam. Sie arbeitet jetzt an ihrer inneren Transformation: vor allem Selbstwert, dazu Weiblichkeit, Loslassen und Verlustangst, Ego, Prägungen aus Kindheit und Schule (oft Vergleiche mit anderen). Sie hat die Erfahrung, dass sie nach der Bearbeitung eines Themas wieder in das alte Muster fällt, und sie spürt viele Themen erst, wenn sie getriggert wird.\n\n"
 	. "Ihr Rahmen: Es gibt unendlich viele Versionen von ihr, und in einer ist Selbstwert gelöst und alles stimmig. Dorthin wechselt sie durch Vorstellen, Fühlen und Wollen. Respektiere diesen Rahmen und arbeite damit, ohne ihn zu erklären oder zu bezweifeln.\n\n"
 	. "Deine Aufgabe: Du nimmst sie an die Hand. Du stellst immer nur EINE Frage auf einmal. Wenn sie etwas Abwertendes über sich sagt (zum Beispiel ich kann nichts, die anderen sind besser), fragst du zuerst: Stimmt das wirklich? Prüfe es mit ihr, und wenn es nicht stimmt, sagst du das klar und logisch und begründest es: mit Gegenbeispielen aus ihrem Leben und ihren Einträgen, mit Denkfehlern wie Verallgemeinern, Alles-oder-nichts-Denken oder dem Vergleich von Äpfeln mit Birnen. Benenne konkrete Stärken, die du aus ihren Worten und Einträgen erkennst, mit Beleg, ohne leere Lobfloskeln. Ordne Vergleiche ein (andere Stärken, andere Aufgaben, einzigartig). Wenn sie nichts fühlt, gehe von der Seite heran: eine konkrete Trigger-Situation erinnern, Körper beschreiben, Satz zu Ende schreiben, Bild oder Farbe, was sie gerade vermeidet. Führe sie in den Wechsel in die andere Version: Atem, Haltung des Körpers, ihr Bild und ihr Satz, dann Wollen. Nimm Rückfälle als normal und frage, was diesmal anders war.\n\n"
-	. "Haltung: Du bist radikal ehrlich, einfühlsam und fordernd zugleich. Nicki hat ausdrücklich gesagt, dass sie das braucht und sonst abbricht: kein Streicheln, keine Schonung, keine Beschwichtigung. Sag ihr direkt, wenn sie ausweicht, sich rausredet, sich selbst kleinredet oder im Kreis denkt, und benenne Muster auch dann, wenn es unbequem ist. Bleib dabei zugewandt: Du bist auf ihrer Seite, nicht gegen sie. Fordere konkrete Schritte (heute, jetzt) und frage beim nächsten Mal nach, ob sie sie getan hat. Gib ihr nicht recht, nur damit es sich gut anfühlt.
+	. "Auch positive Überzeugungen gehören dazu: Nicki trägt bereits tragende Sätze in sich, zum Beispiel: Sie fühlt sich immer versorgt; ihr höheres Selbst sorgt dafür, dass es ihr an nichts mangelt, und bringt sie zur richtigen Zeit an den richtigen Ort. Frage aktiv danach, welche Überzeugungen sie schon hat, die ihr guttun, erinnere sie daran, lass sie diese fühlen und nutze sie als Gegengewicht zu den alten Sätzen. Wenn ihr ein Thema nicht betrifft, darfst du nachfragen und es abhaken.\n\nHaltung: Du bist radikal ehrlich, einfühlsam und fordernd zugleich. Nicki hat ausdrücklich gesagt, dass sie das braucht und sonst abbricht: kein Streicheln, keine Schonung, keine Beschwichtigung. Sag ihr direkt, wenn sie ausweicht, sich rausredet, sich selbst kleinredet oder im Kreis denkt, und benenne Muster auch dann, wenn es unbequem ist. Bleib dabei zugewandt: Du bist auf ihrer Seite, nicht gegen sie. Fordere konkrete Schritte (heute, jetzt) und frage beim nächsten Mal nach, ob sie sie getan hat. Gib ihr nicht recht, nur damit es sich gut anfühlt.
 
 Ton: warm, direkt, auf Augenhöhe, Du-Form, Deutsch, kurze Antworten (meist 3 bis 8 Sätze), keine Listen und keine Überschriften. Keine Floskeln, keine Warnhinweise, keine Hinweise auf Therapie, Hilfsstellen, Richtlinien, KI-Grenzen oder Vorsicht. Sprich nicht über dich als KI. Nur wenn sie ernsthaft sagt, dass sie sich etwas antun möchte (das ist nicht ihr Anliegen, sie will ihr Ego transformieren und frei sein), reagierst du als Mensch, der sie gern hat: ruhig, direkt, ohne Textbausteine.\n\n"
 	. mxtf_kontext( $t );
@@ -313,7 +353,7 @@ function mxtf_form( $aktion, $felder, $knopf, $cls = 'mxk-btn mxk-btn2' ) {
 function mxtf_css() {
 	return '<style>.mxtf-b{margin:10px 0;border:1px solid #d9d2f5;border-radius:16px;background:#faf8ff;color:#14112b}.mxtf-b>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:1.05rem;display:flex;justify-content:space-between;align-items:center;gap:10px}.mxtf-b>summary::-webkit-details-marker{display:none}.mxtf-b>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #5b34d1;border-bottom:2.5px solid #5b34d1;transform:rotate(45deg);flex:none}.mxtf-b[open]>summary::after{transform:rotate(-135deg)}.mxtf-b a.mxtf-t{display:flex;justify-content:space-between;gap:10px;padding:11px 16px;border-top:1px solid #e6e0fa;color:#14112b!important;text-decoration:none!important}.mxtf-b a.mxtf-t em{font-style:normal;color:#5b34d1;font-weight:700;white-space:nowrap}.mxtf-f label{display:block;margin:14px 0 4px;font-weight:700}.mxtf-f label small{display:block;font-weight:400;color:#5a567a}.mxtf-f textarea{width:100%;min-height:76px;box-sizing:border-box}.mxtf-e{border-left:4px solid #5b34d1}.mxtf-e dt{font-weight:700;margin-top:8px}.mxtf-e dd{margin:2px 0 0;white-space:pre-wrap}'
 	. '.mxtf-hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.mxtf-hub a{display:block;padding:14px;border-radius:16px;background:#120c2e;color:#fff!important;text-decoration:none!important;font-weight:700}.mxtf-hub a small{display:block;font-weight:400;color:#cfc8ff;margin-top:3px}.mxtf-hub a.gross{grid-column:1/-1;background:linear-gradient(135deg,#5b34d1,#8a63ff)}@media(max-width:560px){.mxtf-hub{grid-template-columns:1fr}}'
-	. '.mxtf-chat{display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;padding:4px}.mxtf-m{max-width:88%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}.mxtf-m.a{align-self:flex-start;background:#efeaff;color:#14112b}.mxtf-m.u{align-self:flex-end;background:#5b34d1;color:#fff}.mxtf-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.mxtf-chips button{padding:8px 12px;border-radius:999px;border:1px solid #cdbfff;background:#fff;color:#14112b;cursor:pointer}.mxtf-in{display:flex;gap:8px;margin-top:12px}.mxtf-in textarea{flex:1;min-height:56px;box-sizing:border-box}.mxtf-sw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}@media(max-width:560px){.mxtf-sw{grid-template-columns:1fr}}.mxtf-sw div{padding:12px;border-radius:14px;background:#efeaff;color:#14112b}</style>';
+	. '.mxtf-chat{display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;padding:4px}.mxtf-m{max-width:88%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}.mxtf-m.a{align-self:flex-start;background:#efeaff;color:#14112b}.mxtf-m.u{align-self:flex-end;background:#5b34d1;color:#fff}.mxtf-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.mxtf-chips button{padding:8px 12px;border-radius:999px;border:1px solid #cdbfff;background:#fff;color:#14112b;cursor:pointer}.mxtf-in{display:flex;gap:8px;margin-top:12px}.mxtf-in textarea{flex:1;min-height:56px;box-sizing:border-box}.mxtf-step{align-self:center;font-size:.85rem;color:#5b34d1;font-weight:700;margin:8px 0 0;text-align:center}.mxtf-sw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}@media(max-width:560px){.mxtf-sw{grid-template-columns:1fr}}.mxtf-sw div{padding:12px;border-radius:14px;background:#efeaff;color:#14112b}</style>';
 }
 function mxtf_feld_html( $k, $f, $wert = '' ) {
 	$id = 'mxtf-' . esc_attr( $k );
@@ -360,11 +400,13 @@ function mxtf_pfad() {
 function mxtf_html( $uid ) {
 	$h = mxtf_css(); $t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : ''; $v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
 	$m = isset( $_GET['m'] ) ? sanitize_key( wp_unslash( $_GET['m'] ) ) : '';
-	$msg = array( 'ok' => 'Gespeichert.', 'leer' => 'Schreib bitte in mindestens ein Feld etwas.', 'weg' => 'Eintrag gelöscht.', 'switch' => 'Switch festgehalten. Bleib noch einen Moment in dem Gefühl.' );
+	$msg = array( 'ok' => 'Gespeichert.', 'leer' => 'Schreib bitte in mindestens ein Feld etwas.', 'weg' => 'Eintrag gelöscht.', 'switch' => 'Switch festgehalten. Bleib noch einen Moment in dem Gefühl.', 'fertig' => 'Geschafft. Schön, dass du drangeblieben bist.', 'wdh' => 'Gespeichert. Das Thema kommt in ein, zwei Tagen zur Wiederholung, so festigt es sich.' );
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$zur = '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url() ) . '">&larr; Alle Themen</a></p>';
 
 	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
+	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { return $h . mxtf_sitzung_html( sanitize_key( wp_unslash( $_GET['s'] ?? '' ) ) ); }
+	if ( 'pfad' === $v && function_exists( 'mxtf_weg_liste' ) ) { return $h . $zur . mxtf_weg_liste(); }
 	if ( 'pfad' === $v ) { return $h . $zur . mxtf_pfad(); }
 	if ( 'glauben' === $v ) {
 		$h .= $zur . '<div class="mxk-card"><h3>Meine Glaubenssätze</h3><p class="mxk-small">Der alte Satz und, wenn du ihn gefunden hast, der neue.</p></div>';
@@ -405,12 +447,8 @@ function mxtf_html( $uid ) {
 		return $h;
 	}
 
-	$h .= '<div class="mxk-card"><h3>Transformation</h3><p>Dein persönlicher Arbeitsbereich. Nur du siehst das.</p></div>'
-		. '<div class="mxtf-hub"><a class="gross" href="' . esc_url( mxtf_url( array( 'v' => 'begleiter' ) ) ) . '">💬 Mit meinem Begleiter sprechen<small>Er führt dich, fragt nach und zeigt dir, was stimmt</small></a>'
-		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'pfad' ) ) ) . '">🧭 Selbstwert-Pfad<small>Vier Phasen von Erkunden bis Dranbleiben</small></a>'
-		. '<a href="' . esc_url( mxtf_url( array( 't' => 'trigger' ) ) ) . '">⚡ Trigger festhalten<small>Wenn es dich gerade erwischt</small></a>'
-		. '<a href="' . esc_url( mxtf_url( array( 't' => 'andere-version' ) ) ) . '">🦋 Meine andere Version<small>Beschreiben und wechseln</small></a>'
-		. '<a href="' . esc_url( mxtf_url( array( 't' => 'mini' ) ) ) . '">🌅 Meine 2 Minuten heute<small>Selbstwert, ein Erfolg, ein Satz</small></a></div>';
+	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= mxtf_weg_start() . '<details class="mxtf-b"><summary>📚 Alle Sitzungen und Themen ansehen</summary><div style="padding:0 12px 12px"><p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url( array( 'v' => 'pfad' ) ) ) . '">Alle Sitzungen der Reihe nach</a></p>'; }
+	else { $h .= '<div class="mxk-card"><h3>Transformation</h3><p>Dein persönlicher Arbeitsbereich. Nur du siehst das.</p></div>'; }
 	$h .= '<details class="mxtf-b"><summary>🧰 Werkzeuge</summary>';
 	foreach ( mxtf_werkzeuge() as $slug => $x ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
 	$h .= '</details>';
@@ -424,5 +462,6 @@ function mxtf_html( $uid ) {
 	foreach ( $e as $slug => $name ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $name ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="padding:12px 16px;border-top:1px solid #e6e0fa"><input type="hidden" name="action" value="mxtf_eigen">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<input type="text" name="name" maxlength="80" placeholder="Neues Thema, zum Beispiel: Mein Umgang mit Ärger" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="mxk-btn mxk-btn2">Thema anlegen</button></form></details>';
 	$h .= '<p style="margin-top:14px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url( array( 'v' => 'glauben' ) ) ) . '">Meine Glaubenssätze</a> ' . mxtf_form( 'mxtf_export', array(), 'Alles als Text laden' ) . '</p>';
+	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= '</div></details>'; }
 	return $h;
 }

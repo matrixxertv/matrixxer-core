@@ -1,0 +1,253 @@
+<?php
+/* Matrixxer Core – Modul: Transformation, Mein Weg (geführtes Programm mit Begleiter, nur Admin) */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+// ---------------------------------------------------------------------------
+// Programm: Module und Sitzungen
+// ---------------------------------------------------------------------------
+function mxtf_erkl() {
+	return array(
+		'kein-selbstbewusstsein' => array( 'Fehlendes Selbstbewusstsein ist selten eine Tatsache. Meist ist es ein gelernter Blick auf dich selbst, der in der Kindheit entstanden ist, wenn man oft verglichen oder wenig gespiegelt wurde. Was gelernt wurde, kann umgelernt werden.', 'Sie sagt, sie könne nichts und finde nichts, was sie gut kann. Prüfe das konkret und fordere echte Beispiele.' ),
+		'nicht-gut-genug' => array( '„Nicht gut genug“ ist ein Maßstab, den man nie erreichen kann, weil er von außen kommt. Die eigentliche Frage ist: Wer hat ihn gesetzt, und warum hast du ihn übernommen?', 'Finde heraus, an wessen Maßstab sie sich misst und wann er entstanden ist.' ),
+		'vergleichen' => array( 'Als Kind wurdest du oft mit anderen verglichen, und das Muster läuft heute weiter, zum Beispiel im Vergleich mit Jonathan, der sehr gut schreibt und erklärt. Ein Vergleich misst immer nur eine einzige Eigenschaft und blendet alles andere aus.', 'Jonathan-Vergleich: Sie meint, sie könne nicht reden, schreiben oder erklären wie er. Arbeite heraus, was sie eigen und anders kann (Channeling, Menschen begleiten, über 20 Jahre Bewusstseinsforschung, Mut zum Neuanfang in Vietnam), ohne Schönrederei, mit Belegen.' ),
+		'innerer-kritiker' => array( 'Der innere Kritiker wirkt wie die Wahrheit, ist aber meist die verinnerlichte Stimme von Eltern, Lehrern oder anderen. Er will dich schützen, indem er dich klein hält, damit du nicht verletzt wirst.', 'Lass sie die Stimme des Kritikers wörtlich aufschreiben und frage, wessen Stimme das ursprünglich war.' ),
+		'staerken-nicht-sehen' => array( 'Wer als Kind ständig verglichen wurde, lernt, die eigenen Stärken als selbstverständlich abzutun. Du hast also Stärken, aber der Blick dafür wurde nicht trainiert. Das trainieren wir jetzt.', 'Sie sagt, ihr falle nichts ein, was sie gut kann. Sammle mit ihr konkrete Belege: Wofür bedanken sich Menschen? Was fällt ihr leicht? Was hat sie geschafft?' ),
+		'stillstand' => array( 'Auf der Stelle zu treten fühlt sich an wie Stehenbleiben, aber meistens bremst etwas Unsichtbares: ein Schutz, eine Angst oder ein alter Satz, der sagt, dass Weitergehen nicht sicher oder nicht erlaubt ist. Wir finden heraus, was es ist.', 'Sie hat das Gefühl, auf der Stelle zu treten, obwohl sie viel Erfahrung hat (hypnagoge Zustände, Dissoziation, Channeling, Astralreisen seit Anfang zwanzig). Frage, wo genau es hakt und seit wann, und was passieren würde, wenn es weiterginge.' ),
+		'selbst-im-weg' => array( 'Wer sich selbst im Weg steht, wird meistens von einem Teil gebremst, der schützen will. Dieser Teil hatte einmal einen guten Grund. Heute kostet er dich Entwicklung.', 'Suche den bremsenden Anteil, seinen Grund und wie lange er schon da ist.' ),
+		'astralreisen' => array( 'Astralreisen scheitern selten an der Technik. Oft sind es Angst vor Kontrollverlust, Erwartungsdruck, Selbstzweifel oder der Glaube, es nicht zu verdienen. Sie hat es früher erlebt, es geht also nicht um Können, sondern um das, was sich seither verändert hat.', 'Sie hat seit Anfang zwanzig bewusste Astralreisen erlebt, es klappt aber gerade nicht. Frage nach Zeitpunkt, Veränderungen, Angst vor dem Moment des Austritts, Erwartungsdruck und Selbstwert. Behandle ihre Erfahrungen als real und arbeite mit ihrem Rahmen.' ),
+		'luzid' => array( 'Luzides Träumen hängt stark an Entspannung, Erinnerung und Absicht. Druck und Selbstkritik blockieren es. Die Haltung, mit der du übst, entscheidet oft mehr als die Technik.', 'Frage nach ihrer Übung, dem Druck, den Erwartungen und was sie sich sagt, wenn es nicht klappt.' ),
+		'channeling-kontakt' => array( 'Wenn der Kontakt still wird, liegt es häufig nicht an der Verbindung, sondern an Anspannung, Zweifeln oder dem inneren Kritiker, der lauter ist als die leise Wahrnehmung. Wir schauen, was sich zwischen dich und den Kontakt gestellt hat.', 'Sie channelt (zum Beispiel FLUX), hört aber gerade keinen Kontakt. Frage, wann es zuletzt klar war, was sich seither verändert hat (Stress, Zweifel, Selbstwert, Erwartung), und ob der innere Kritiker mithört. Respektiere ihren Rahmen vollständig.' ),
+		'wuerdig' => array( 'Viele Menschen blockieren ihre Entwicklung, weil sie tief glauben, nicht gut genug dafür zu sein. Das hängt eng mit dem Selbstwert zusammen.', 'Verbinde das mit dem Selbstwert-Thema und prüfe den Satz „Ich bin dafür nicht gut genug“.' ),
+		'lob-annehmen' => array( 'Lob abzuwehren ist ein Schutz: Wer es nicht annimmt, kann nicht enttäuschen. Es zeigt aber auch, dass der alte Satz stärker ist als die Wirklichkeit.', 'Frage, was in ihr passiert, wenn jemand sie lobt, und was sie dann zu sich sagt.' ),
+		'sichtbarkeit' => array( 'Sichtbar sein heißt, bewertet werden zu können. Wer als Kind für das Zeigen kritisiert wurde, versteckt sich später, obwohl er etwas zu geben hat.', 'Es geht um das Zeigen ihrer Arbeit und ihrer selbst, auch in Videos oder Texten. Finde die Angst dahinter.' ),
+	);
+}
+function mxtf_programm() {
+	static $p = null; if ( null !== $p ) { return $p; }
+	$m = array(
+		array( 'start', '🌱 Ankommen', array( 'ankommen' ) ),
+		array( 'selbstwert', '🪞 Selbstwert', array( 'kein-selbstbewusstsein', 'nicht-gut-genug', 'vergleichen', 'innerer-kritiker', 'staerken-nicht-sehen', 'staerken', 'lob-annehmen', 'sichtbarkeit', 'andere-version', 'sich-klein-machen', 'perfektionismus', 'scham-schuld' ) ),
+		array( 'spirit', '🌌 Spirituelle Entwicklung und Blockaden', array( 'stillstand', 'selbst-im-weg', 'astralreisen', 'luzid', 'channeling-kontakt', 'wuerdig', 'kontrollverlust', 'erwartungsdruck', 'eigene-wahrnehmung', 'offenheit-schutz' ) ),
+		array( 'kindheit', '🧒 Kindheit und Herkunft', array( 'mutter', 'vater', 'schule', 'ausgrenzung', 'nicht-gesehen', 'erziehung', 'geschwister', 'zu-frueh-erwachsen', 'verlassen', 'familienregeln' ) ),
+		array( 'verlust', '🕊 Loslassen und Verlustangst', array( 'verlust-selbstwert', 'verlassenwerden', 'bindung', 'verlust', 'trennung-abschied', 'loslassen-rollen', 'kontrolle', 'ablehnung', 'fehler', 'erfolg', 'naehe', 'konflikt' ) ),
+		array( 'geld', '💰 Geld und Finanzen', array( 'geld-verhaeltnis', 'geld-familie', 'geld-mangel', 'existenz', 'geld-verdienen', 'wert-preis', 'geld-schuld', 'geld-spirituell', 'geld-ordnung' ) ),
+		array( 'weiblich', '🌹 Weiblichkeit', array( 'weiblichkeit-grund', 'mutterlinie', 'koerper-anziehung', 'empfangen', 'kraft-wut', 'lust-genuss', 'weiblich-nein' ) ),
+		array( 'anteile', '🎭 Ego und innere Anteile', array( 'inneres-kind', 'beschuetzer', 'antreiber', 'rebell', 'helfer', 'schatten', 'ego-stolz', 'spirituelles-ego' ) ),
+		array( 'gefuehle', '🌊 Gefühle und Körper', array( 'wut', 'trauer', 'eifersucht', 'taubheit', 'koerper' ) ),
+		array( 'glauben', '💭 Neue Sätze verankern', array( 'ueber-mich', 'ueber-liebe', 'ueber-erfolg', 'ueber-gaben', 'switch', 'rueckfaelle' ) ),
+		array( 'vertrauen', '✨ Vertrauen und Versorgtsein', array( 'tragende', 'versorgt', 'hoeheres-selbst', 'richtige-zeit', 'fuelle', 'richtig-sein', 'geborgen', 'geliebt' ) ),
+	);
+	$p = array(); $i = 0;
+	foreach ( $m as $mod ) {
+		$ses = array();
+		foreach ( $mod[2] as $slug ) {
+			$typ = in_array( $slug, array( 'ankommen' ), true ) ? 'ankommen' : ( in_array( $slug, array( 'staerken', 'andere-version', 'switch', 'tragende' ), true ) ? 'link' : ( in_array( $slug, array( 'versorgt', 'hoeheres-selbst', 'richtige-zeit', 'fuelle', 'richtig-sein', 'geborgen', 'geliebt' ), true ) ? 'positiv' : 'sitzung' ) );
+			if ( 'link' === $typ ) {
+				$t = array( 'staerken' => array( 'Meine Stärken sammeln', 'Du sammelst Belege dafür, was du kannst. Der Begleiter hilft dir dabei.', 'staerken' ), 'andere-version' => array( 'Meine andere Version beschreiben', 'Du beschreibst die Version von dir, bei der Selbstwert gelöst ist, so genau, dass du sie fühlen kannst. Nimm dir 10 Minuten.', 'andere-version' ), 'tragende' => array( 'Meine tragenden Sätze sammeln', 'Sammle die Sätze, die du schon in dir trägst und die dich halten, zum Beispiel: Ich bin immer versorgt. Der Begleiter fragt dich später danach.', 'tragende' ), 'switch' => array( 'Der Switch: in meine andere Version wechseln', 'Du übst den Wechsel: Atem, Körper, Satz und Bild. Mach ihn ein paar Mal und halte fest, wie es sich anfühlt.', 'andere-version' ) )[ $slug ];
+				$ses[] = array( 'id' => $slug, 'typ' => 'link', 'titel' => $t[0], 'text' => $t[1], 'ziel' => $t[2], 'nr' => ++$i );
+			} elseif ( 'ankommen' === $typ ) {
+				$ses[] = array( 'id' => 'ankommen', 'typ' => 'ankommen', 'titel' => 'Wo stehe ich?', 'nr' => ++$i );
+			} else {
+				$th = mxtf_thema( $slug ); if ( ! $th ) { continue; } $e = mxtf_erkl();
+				$ses[] = array( 'id' => $slug, 'typ' => $typ, 'titel' => $th[0], 'impuls' => $th[1], 'erkl' => isset( $e[ $slug ] ) ? $e[ $slug ][0] : '', 'fokus' => isset( $e[ $slug ] ) ? $e[ $slug ][1] : ( 'positiv' === $typ ? 'Sie trägt schon tragende Überzeugungen: Sie fühlt sich immer versorgt, ihr höheres Selbst sorgt dafür, dass es ihr an nichts mangelt und bringt sie zur richtigen Zeit an den richtigen Ort. Erinnere sie daran, lass sie es fühlen, und prüfe, wo es noch wackelt.' : '' ), 'nr' => ++$i );
+			}
+		}
+		$p[] = array( 'id' => $mod[0], 'titel' => $mod[1], 'sitzungen' => $ses );
+	}
+	return $p;
+}
+function mxtf_sitzungen() { $a = array(); foreach ( mxtf_programm() as $m ) { foreach ( $m['sitzungen'] as $s ) { $s['modul'] = $m['titel']; $a[ $s['id'] ] = $s; } } return $a; }
+
+// Schritte einer Sitzung: array( key, name, frage, feld )
+function mxtf_schritte( $s, $wdh = false, $alt = array() ) {
+	if ( 'ankommen' === $s['id'] ) {
+		return array(
+			array( 'a0', 'Ankommen', "Schön, dass du hier bist. Das hier ist dein Weg: Schritt für Schritt, in deinem Tempo, und ich bin bei jedem Schritt dabei.\n\nZuerst: Nimm drei langsame Atemzüge, lang ausatmen. Dann erzähl mir in deinen Worten: Was ist los? Wie geht es dir, und was hat dich hierhergebracht?", 'sit' ),
+			array( 'a1', 'Wo stehe ich?', "Gib dir selbst für jeden Bereich eine Zahl von 1 (sehr belastet) bis 10 (ganz in Ordnung): Selbstwert, Weiblichkeit, Loslassen und Verlustangst, Ängste, Kindheit und Familie. Du kannst sie einfach hintereinander schreiben.", 'gef' ),
+			array( 'a2', 'Mein Wunsch', "Wenn du in einem Jahr zurückschaust und alles gut gelaufen ist: Wie lebst du dann, wie fühlst du dich, was ist anders?", 'neu' ),
+			array( 'a3', 'Abschluss', "Das war dein Anfang. Du hast den schwersten Schritt schon gemacht, nämlich hinzusehen. Wie geht es dir jetzt, 1 bis 10? Und sag mir: Bist du bereit, mit dem Selbstwert zu beginnen?", 'tun' ),
+		);
+	}
+	$T = $s['titel'];
+	if ( 'positiv' === ( $s['typ'] ?? '' ) && ! $wdh ) {
+		return array(
+			array( 'p0', 'Ankommen', "Nimm drei langsame Atemzüge, lang ausatmen. Wie geht es dir gerade, 1 (sehr schlecht) bis 10 (sehr gut)?", '' ),
+			array( 'p1', 'Der Satz', "Heute geht es um etwas Gutes, das dich tragen darf: {$T}.\n\n" . ( $s['impuls'] ?? '' ) . "\n\nSchreib den Satz in deinen eigenen Worten auf. Und wie stark glaubst du ihn heute, von 1 bis 10?", 'neu' ),
+			array( 'p2', 'Belege aus meinem Leben', "Wann hast du das schon erlebt? Erinnere dich an konkrete Situationen, in denen es sich bestätigt hat, auch kleine.", 'herkunft' ),
+			array( 'p3', 'Was wackelt?', "Gibt es etwas in dir, das widerspricht? Ein Zweifel, ein alter Satz? Schreib ihn auf, wir schauen ihn uns ehrlich an.", 'wahr' ),
+			array( 'p4', 'Fühlen und verkörpern', "Schließ die Augen, wenn du magst. Stell dir vor, der Satz ist ganz wahr. Wie sitzt du, wie atmest du, was fühlst du im Körper? Beschreib es.", 'gef' ),
+			array( 'p5', 'Mein Anker', "Wie erinnerst du dich im Alltag daran: Geste, Ort, Atemzug, Bild oder ein Wort? Und was ist deine kleine Handlung dazu bis zur nächsten Sitzung?", 'tun' ),
+			array( 'p6', 'Abschluss', "Wie geht es dir jetzt, 1 bis 10? Wie stark glaubst du den Satz jetzt? Sag mir ehrlich: Fühlt er sich fest und wahr an, oder möchtest du noch üben?", '' ),
+		);
+	}
+	if ( $wdh ) {
+		$neu = $alt['neu'] ?? ''; $task = $alt['task'] ?? '';
+		return array(
+			array( 's0', 'Ankommen', "Wir kommen auf „{$T}“ zurück. Nimm drei langsame Atemzüge. Wie geht es dir gerade, 1 (sehr schlecht) bis 10 (sehr gut), und was ist heute da?", '' ),
+			array( 's1', 'Was hat sich bewegt?', "Letztes Mal hast du dir diesen Satz vorgenommen: " . ( $neu ? "„{$neu}“" : '(kein Satz gespeichert)' ) . ( $task ? "\nDeine Aufgabe war: {$task}" : '' ) . "\n\nHast du es versucht? Was hat sich seitdem verändert, und wann kam das Thema wieder?", 'sit' ),
+			array( 's2', 'Eine neue Situation', "Beschreibe eine Situation seit der letzten Sitzung, in der das Thema da war. Was ist passiert, was hast du gefühlt, und wie hast du reagiert?", 'gef' ),
+			array( 's3', 'Der alte Satz', "Wie stark ist der alte Satz noch? Was ist anders als früher, und was zieht noch an dir?", 'gedanke' ),
+			array( 's4', 'Neu verankern', "Welcher Satz fühlt sich jetzt stimmig an? Und welche kleine Handlung machst du bis zum nächsten Mal?", 'neu' ),
+			array( 's5', 'Abschluss', "Wie geht es dir jetzt, 1 bis 10? Fühlt sich das Thema nun gelöst an, oder braucht es noch eine Runde?", 'tun' ),
+		);
+	}
+	$aufg = ! empty( $alt['vor'] ) ? '' : '';
+	return array(
+		array( 's0', 'Ankommen', "Nimm drei langsame Atemzüge, lang ausatmen. Wie geht es dir gerade, 1 (sehr schlecht) bis 10 (sehr gut)? Und was ist heute da?", '' ),
+		array( 's1', 'Worum es geht', "Heute geht es um: {$T}.\n\n" . ( ! empty( $s['erkl'] ) ? $s['erkl'] . "\n\n" : '' ) . ( $s['impuls'] ?? '' ) . "\n\nErkennst du dich darin wieder? Wie zeigt sich das bei dir?", 'sit' ),
+		array( 's2', 'Die Situation und das Gefühl', "Denk an eine konkrete Situation aus letzter Zeit, in der das da war. Was ist passiert, und was hast du dabei gefühlt, im Körper oder im Bauch? Wenn du nichts spürst: Was bist du in dem Moment ausgewichen?", 'gef' ),
+		array( 's3', 'Der Satz dahinter', "Welcher Satz über dich steckt dahinter? Zum Beispiel: Ich bin nicht gut genug. Schreib ihn so, wie er in dir klingt. Wenn du ihn nicht findest, frag dich: Und was würde das über mich bedeuten?", 'gedanke' ),
+		array( 's4', 'Woher es kommt', "Woher kennst du diesen Satz? Wann hast du dich zum ersten Mal so gefühlt, und wer hat das gesagt oder vorgelebt? Und was wollte dieser Teil von dir damals schützen?", 'herkunft' ),
+		array( 's5', 'Ist das wahr?', "Jetzt prüfen wir den Satz. Ist er wirklich wahr? Wie reagierst du, wenn du ihn glaubst? Und welche echten Belege gibt es dagegen?", 'wahr' ),
+		array( 's6', 'Neuer Satz und Aufgabe', "Welcher neue, ehrliche Satz fühlt sich stimmiger an? Er muss nicht perfekt sein. Und welche kleine Handlung machst du bis zur nächsten Sitzung, die zu diesem Satz passt?", 'neu' ),
+		array( 's7', 'Abschluss', "Zum Abschluss: Wie geht es dir jetzt, 1 bis 10? Was nimmst du aus der Sitzung mit? Und sag mir ehrlich: Fühlt sich dieses Thema gelöst an, oder braucht es noch eine Runde?", 'tun' ),
+	);
+}
+
+// ---------------------------------------------------------------------------
+// Zustand
+// ---------------------------------------------------------------------------
+function mxtf_prog() { $p = get_user_meta( get_current_user_id(), 'mxtf_prog', true ); $p = is_array( $p ) ? $p : array(); return $p + array( 'done' => array(), 'wdh' => array(), 'task' => array(), 'neu' => array(), 'lasttask' => '' ); }
+function mxtf_prog_save( $p ) { update_user_meta( get_current_user_id(), 'mxtf_prog', $p ); }
+function mxtf_sess() { $s = get_user_meta( get_current_user_id(), 'mxtf_sess', true ); return is_array( $s ) ? $s : array(); }
+function mxtf_sess_save( $s ) { update_user_meta( get_current_user_id(), 'mxtf_sess', $s ); }
+function mxtf_naechste() {
+	$p = mxtf_prog(); $alle = mxtf_sitzungen(); $jetzt = current_time( 'timestamp' );
+	foreach ( $alle as $id => $s ) { if ( isset( $p['wdh'][ $id ] ) && (int) $p['wdh'][ $id ] <= $jetzt ) { return array( $s, true ); } }
+	foreach ( $alle as $id => $s ) { if ( ! isset( $p['done'][ $id ] ) ) { return array( $s, false ); } }
+	return null;
+}
+function mxtf_url_sitzung( $id ) { return mxtf_url( array( 'v' => 'sitzung', 's' => $id ) ); }
+
+// ---------------------------------------------------------------------------
+// Startseite "Mein Weg"
+// ---------------------------------------------------------------------------
+function mxtf_weg_start() {
+	$alle = mxtf_sitzungen(); $p = mxtf_prog(); $n = count( $alle ); $fertig = 0;
+	foreach ( $alle as $id => $s ) { if ( isset( $p['done'][ $id ] ) && ! isset( $p['wdh'][ $id ] ) ) { $fertig++; } }
+	$nx = mxtf_naechste(); $sess = mxtf_sess();
+	$h = '<div class="mxk-card"><h3>Mein Weg</h3><div style="height:10px;border-radius:99px;background:#e6e0fa;overflow:hidden;margin:6px 0 4px"><div style="height:100%;width:' . ( $n ? round( 100 * $fertig / $n ) : 0 ) . '%;background:linear-gradient(90deg,#5b34d1,#8a63ff)"></div></div><p class="mxk-small">' . (int) $fertig . ' von ' . (int) $n . ' Sitzungen geschafft</p>';
+	if ( $nx ) {
+		list( $s, $wdh ) = $nx; $laeuft = isset( $sess[ $s['id'] ] );
+		$h .= '<p class="mxk-small" style="margin:14px 0 2px">' . ( $wdh ? '🔁 Wiederholung' : 'Heute dran' ) . ' · ' . esc_html( $s['modul'] ) . ' · Sitzung ' . (int) $s['nr'] . ' von ' . (int) $n . '</p><h3 style="margin:0 0 8px">' . esc_html( $s['titel'] ) . '</h3><p><a class="mxk-btn" href="' . esc_url( mxtf_url_sitzung( $s['id'] ) ) . '">' . ( $laeuft ? 'Weitermachen' : 'Jetzt starten' ) . '</a></p>';
+		$h .= '<p class="mxk-small">Eine Sitzung dauert etwa 15 bis 20 Minuten. Empfohlen: eine pro Tag.</p>';
+	} else { $h .= '<p>Du hast alle Sitzungen geschafft. Du kannst jede jederzeit wiederholen.</p>'; }
+	$wd = array(); foreach ( $p['wdh'] as $id => $due ) { if ( (int) $due > current_time( 'timestamp' ) && isset( $alle[ $id ] ) ) { $wd[] = $alle[ $id ]['titel'] . ' (ab ' . wp_date( 'j.n.', (int) $due ) . ')'; } }
+	if ( $wd ) { $h .= '<p class="mxk-small">🔁 Kommt zur Wiederholung: ' . esc_html( implode( ', ', $wd ) ) . '</p>'; }
+	$h .= '</div><div class="mxtf-hub"><a href="' . esc_url( mxtf_url( array( 't' => 'trigger' ) ) ) . '">⚡ Mich hat etwas getriggert<small>In 30 Sekunden festhalten</small></a><a href="' . esc_url( mxtf_url( array( 't' => 'mini' ) ) ) . '">🌅 Meine 2 Minuten<small>Jeden Tag kurz</small></a><a class="gross" href="' . esc_url( mxtf_url( array( 'v' => 'begleiter' ) ) ) . '">💬 Einfach mit meinem Begleiter sprechen<small>Wenn du etwas auf dem Herzen hast</small></a></div>';
+	return $h;
+}
+function mxtf_weg_liste() {
+	$p = mxtf_prog(); $sess = mxtf_sess(); $jetzt = current_time( 'timestamp' );
+	$h = '<div class="mxk-card"><h3>Alle Sitzungen</h3><p class="mxk-small">✔ geschafft · 🔁 kommt zur Wiederholung · ▶ läuft. Du kannst jede Sitzung öffnen, auch außer der Reihe.</p></div>';
+	foreach ( mxtf_programm() as $i => $m ) {
+		$h .= '<details class="mxtf-b"' . ( 0 === $i || 1 === $i ? ' open' : '' ) . '><summary>' . esc_html( $m['titel'] ) . '</summary>';
+		foreach ( $m['sitzungen'] as $s ) {
+			$st = isset( $sess[ $s['id'] ] ) ? '▶' : ( isset( $p['wdh'][ $s['id'] ] ) ? '🔁' : ( isset( $p['done'][ $s['id'] ] ) ? '✔' : '○' ) );
+			$h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( $s['id'] ) ) . '"><span>' . $st . ' ' . esc_html( $s['titel'] ) . '</span><em>' . (int) $s['nr'] . '</em></a>';
+		}
+		$h .= '</details>';
+	}
+	$v = array(); foreach ( $p['done'] as $id => $d ) { if ( isset( $d['vor'], $d['nach'] ) && $d['vor'] && $d['nach'] ) { $a = mxtf_sitzungen(); $v[] = esc_html( ( $a[ $id ]['titel'] ?? $id ) . ': ' . $d['vor'] . ' → ' . $d['nach'] ); } }
+	if ( $v ) { $h .= '<div class="mxk-card"><h3>Wie es mir vor und nach den Sitzungen ging</h3><p class="mxk-small">' . implode( '<br>', $v ) . '</p></div>'; }
+	return $h;
+}
+
+// ---------------------------------------------------------------------------
+// Sitzung
+// ---------------------------------------------------------------------------
+function mxtf_sitzung_init( $s, $wdh ) {
+	$p = mxtf_prog(); $alt = array( 'neu' => $p['neu'][ $s['id'] ] ?? '', 'task' => $p['task'][ $s['id'] ] ?? '' ); $st = mxtf_schritte( $s, $wdh, $alt );
+	$vor = '';
+	$q = $st[0][2];
+	if ( ! $wdh && 'ankommen' !== $s['id'] ) {
+		// Aufgabe aus der letzten Sitzung ansprechen
+		$last = (string) $p['lasttask'];
+		if ( $last ) { $q = 'Deine Aufgabe aus der letzten Sitzung war: ' . $last . "\nHast du sie gemacht? Wie ist es gelaufen?\n\n" . $q; }
+	}
+	return array( 'wdh' => $wdh, 'step' => 0, 'n' => count( $st ), 'ans' => array(), 'vor' => 0, 'nach' => 0, 'ts' => time(), 'msgs' => array(
+		array( 'r' => 's', 't' => 'Schritt 1 von ' . count( $st ) . ': ' . $st[0][1] ), array( 'r' => 'q', 't' => $q ) ) );
+}
+function mxtf_sitzung_html( $id ) {
+	$alle = mxtf_sitzungen(); if ( ! isset( $alle[ $id ] ) ) { return '<div class="mxk-card"><p>Diese Sitzung gibt es nicht.</p></div>'; }
+	$s = $alle[ $id ]; $p = mxtf_prog();
+	$zur = '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url() ) . '">&larr; Zu Mein Weg (Pause)</a></p>';
+	if ( 'link' === $s['typ'] ) {
+		$fertig = isset( $p['done'][ $id ] );
+		return $zur . '<div class="mxk-card"><p class="mxk-small">' . esc_html( $s['modul'] ) . ' · Sitzung ' . (int) $s['nr'] . '</p><h3>' . esc_html( $s['titel'] ) . '</h3><p>' . esc_html( $s['text'] ) . '</p><p><a class="mxk-btn" href="' . esc_url( mxtf_url( array( 't' => $s['ziel'] ) ) ) . '">Jetzt öffnen</a> ' . mxtf_form( 'mxtf_s_link', array( 's' => $id ), $fertig ? '✔ Erledigt, weiter' : 'Erledigt, weiter', 'mxk-btn mxk-btn2' ) . '</p></div>';
+	}
+	$all = mxtf_sess(); $wdh = isset( $p['wdh'][ $id ] ) && (int) $p['wdh'][ $id ] <= current_time( 'timestamp' ) || ( isset( $p['done'][ $id ] ) && isset( $p['wdh'][ $id ] ) );
+	if ( ! isset( $all[ $id ] ) ) { $all[ $id ] = mxtf_sitzung_init( $s, $wdh ); mxtf_sess_save( $all ); }
+	$z = $all[ $id ]; $st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) );
+	$h = $zur . '<div class="mxk-card"><p class="mxk-small">' . esc_html( $s['modul'] ) . ' · Sitzung ' . (int) $s['nr'] . ( $z['wdh'] ? ' · Wiederholung' : '' ) . '</p><h3 style="margin:0">' . esc_html( $s['titel'] ) . '</h3></div>';
+	$h .= '<div class="mxk-card"><div class="mxtf-chat" id="mxtf-chat">';
+	foreach ( $z['msgs'] as $x ) {
+		if ( 's' === $x['r'] ) { $h .= '<div class="mxtf-step">' . esc_html( $x['t'] ) . '</div>'; }
+		else { $h .= '<div class="mxtf-m ' . ( 'u' === $x['r'] ? 'u' : 'a' ) . '">' . esc_html( $x['t'] ) . '</div>'; }
+	}
+	$letzt = $z['step'] >= $z['n'] - 1;
+	$h .= '</div><div class="mxtf-in"><textarea id="mxtf-msg" placeholder="Schreib, was da ist …" maxlength="3000"></textarea><button type="button" class="mxk-btn" id="mxtf-send">Senden</button></div>'
+		. '<p style="margin-top:12px"><button type="button" class="mxk-btn mxk-btn2" id="mxtf-weiter"' . ( $letzt ? ' style="display:none"' : '' ) . '>Weiter zum nächsten Schritt</button>'
+		. '<span id="mxtf-ende" style="' . ( $letzt ? '' : 'display:none' ) . '"><span class="mxk-small">' . ( 'positiv' === $s['typ'] ? 'Fühlt sich der Satz fest und wahr an?' : 'Fühlt sich das Thema gelöst an?' ) . '</span> <button type="button" class="mxk-btn" data-g="ja">' . ( 'positiv' === $s['typ'] ? 'Ja, fest' : 'Ja, gelöst' ) . '</button> <button type="button" class="mxk-btn mxk-btn2" data-g="nein">' . ( 'positiv' === $s['typ'] ? 'Noch üben' : 'Noch eine Runde' ) . '</button></span></p><p class="mxk-small"><a href="#" id="mxtf-skip">Dazu habe ich kein Thema, abhaken</a></p></div>';
+	$n = wp_create_nonce( 'mxtf_chat' ); $ajax = admin_url( 'admin-ajax.php' );
+	$h .= '<script>(function(){var B=document.getElementById("mxtf-chat"),I=document.getElementById("mxtf-msg"),S=document.getElementById("mxtf-send"),W=document.getElementById("mxtf-weiter"),E=document.getElementById("mxtf-ende"),busy=false,ID=' . wp_json_encode( $id ) . ',U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ';'
+		. 'function add(c,t){var d=document.createElement("div");d.className=c==="st"?"mxtf-step":"mxtf-m "+c;d.textContent=t;B.appendChild(d);B.scrollTop=B.scrollHeight;return d}'
+		. 'function call(a,x,cb){var f=new FormData();f.append("action",a);f.append("_ajax_nonce",N);f.append("s",ID);for(var k in x)f.append(k,x[k]);return fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(cb).catch(function(){busy=false;S.disabled=false;add("a","Keine Verbindung. Bitte noch einmal.")})}'
+		. 'function send(){var q=I.value;if(busy||!q.trim())return;busy=true;S.disabled=true;add("u",q);I.value="";var w=add("a","…");call("mxtf_s_senden",{msg:q},function(j){w.textContent=j&&j.success?j.data.reply:("Das hat leider nicht geklappt: "+(j&&j.data?j.data:""));if(j&&j.success&&j.data.abhaken){var sk=document.getElementById("mxtf-skip");sk.style.fontWeight="700";sk.textContent="Ja, abhaken und zur nächsten Sitzung"}if(j&&j.success&&j.data.weiter){W.className="mxk-btn";E.querySelectorAll("button").forEach(function(b){b.className=b.getAttribute("data-g")==="ja"?"mxk-btn":"mxk-btn mxk-btn2"})}busy=false;S.disabled=false;B.scrollTop=B.scrollHeight})}'
+		. 'S.addEventListener("click",send);I.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))send()});'
+		. 'W.addEventListener("click",function(){if(busy)return;busy=true;call("mxtf_s_weiter",{},function(j){if(j&&j.success){add("st",j.data.titel);add("a",j.data.frage);W.className="mxk-btn mxk-btn2";if(j.data.letzt){W.style.display="none";E.style.display="inline"}}else{add("a",(j&&j.data)||"Fehler")}busy=false})});'
+		. 'E.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){if(busy)return;busy=true;call("mxtf_s_ende",{g:b.getAttribute("data-g")},function(j){if(j&&j.success){location.href=j.data}else{busy=false;add("a",(j&&j.data)||"Fehler")}})})});document.getElementById("mxtf-skip").addEventListener("click",function(e){e.preventDefault();if(busy||!confirm("Dieses Thema abhaken? Es betrifft dich nicht?"))return;busy=true;call("mxtf_s_skip",{},function(j){if(j&&j.success){location.href=j.data}else{busy=false}})});B.scrollTop=B.scrollHeight})();</script>';
+	return $h;
+}
+
+function mxtf_s_pruefen() { check_ajax_referer( 'mxtf_chat' ); if ( ! mxtf_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); } $id = sanitize_key( $_POST['s'] ?? '' ); $alle = mxtf_sitzungen(); $all = mxtf_sess(); if ( ! isset( $alle[ $id ], $all[ $id ] ) ) { wp_send_json_error( 'Sitzung nicht gefunden.' ); } return array( $id, $alle[ $id ], $all ); }
+function mxtf_zahl_aus( $t ) { return preg_match( '/\b(10|[1-9])\b/', $t, $m ) ? (int) $m[1] : 0; }
+
+add_action( 'wp_ajax_mxtf_s_senden', function () {
+	list( $id, $s, $all ) = mxtf_s_pruefen(); $z = $all[ $id ]; $p = mxtf_prog();
+	$q = trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
+	$q = mb_substr( $q, 0, 3000 );
+	$st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) ); $i = min( $z['step'], count( $st ) - 1 ); $step = $st[ $i ];
+	$z['msgs'][] = array( 'r' => 'u', 't' => $q ); $key = $step[0]; $z['ans'][ $key ] = trim( ( $z['ans'][ $key ] ?? '' ) . "\n" . $q );
+	if ( 0 === $i || $i >= count( $st ) - 1 ) { $num = mxtf_zahl_aus( $q ); if ( $num ) { if ( 0 === $i && ! $z['vor'] ) { $z['vor'] = $num; } if ( $i >= count( $st ) - 1 ) { $z['nach'] = $num; } } }
+	$msgs = array(); foreach ( array_slice( $z['msgs'], -26 ) as $x ) { if ( 's' === $x['r'] ) { continue; } $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => $x['t'] ); }
+	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
+	$sys = mxtf_system( $id ) . "\n\n---\nSITZUNG: " . $s['titel'] . ( $z['wdh'] ? ' (Wiederholung)' : '' ) . ' im Modul ' . $s['modul'] . '. Sie hat ' . count( $st ) . ' Schritte und du führst Nicki hindurch. Aktueller Schritt ' . ( $i + 1 ) . ' von ' . count( $st ) . ': ' . $step[1] . ". Die Frage, die sie gerade beantwortet, lautete: \"" . $step[2] . "\"\n"
+		. 'Dein Auftrag in diesem Schritt: Reagiere ehrlich auf ihre Antwort. Stelle genau eine gezielte Nachfrage, prüfe, was nicht stimmt, widersprich mit Gründen, benenne echte Stärken mit Beleg, und hilf ihr, diesen Schritt wirklich zu Ende zu bringen (zum Beispiel einen Satz genau zu formulieren, die Herkunft zu finden, einen neuen ehrlichen Satz zu finden). ' . ( $s['fokus'] ?? '' ) . "\nWenn der Schritt für sie erledigt ist, setze in eine eigene letzte Zeile genau [WEITER] (nur dann, nicht zu früh; in der Regel erst nach mindestens einer Rückfrage). Wenn sie sagt, dass sie zu diesem Thema kein Problem hat, frage einmal kurz nach, ob das wirklich so ist, und wenn es für sie stimmt, bestätige es freundlich und setze in eine eigene Zeile [ABHAKEN]. Im Schritt 'Abschluss' fasse kurz zusammen, was sie erkannt hat, und nenne den neuen Satz und die Aufgabe.";
+	$r = function_exists( 'mxw_claude' ) ? mxw_claude( $sys, $msgs, 1000 ) : array( false, '' ); $weiter = false; $abhaken = false;
+	if ( ! $r[0] ) { $reply = 'Ich bin gerade nicht erreichbar, aber deine Antwort ist gespeichert. Du kannst mit „Weiter“ fortfahren.'; $weiter = true; }
+	else { $reply = trim( $r[1] ); if ( false !== strpos( $reply, '[ABHAKEN]' ) ) { $abhaken = true; $reply = trim( str_replace( '[ABHAKEN]', '', $reply ) ); } if ( false !== strpos( $reply, '[WEITER]' ) ) { $weiter = true; $reply = trim( str_replace( '[WEITER]', '', $reply ) ); } }
+	$z['msgs'][] = array( 'r' => 'a', 't' => $reply ); $all[ $id ] = $z; mxtf_sess_save( $all );
+	wp_send_json_success( array( 'reply' => $reply, 'weiter' => $weiter, 'abhaken' => $abhaken ) );
+} );
+add_action( 'wp_ajax_mxtf_s_weiter', function () {
+	list( $id, $s, $all ) = mxtf_s_pruefen(); $z = $all[ $id ]; $p = mxtf_prog();
+	$st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) );
+	if ( $z['step'] >= count( $st ) - 1 ) { wp_send_json_error( 'Das war der letzte Schritt.' ); }
+	$z['step']++; $x = $st[ $z['step'] ]; $titel = 'Schritt ' . ( $z['step'] + 1 ) . ' von ' . count( $st ) . ': ' . $x[1];
+	$z['msgs'][] = array( 'r' => 's', 't' => $titel ); $z['msgs'][] = array( 'r' => 'q', 't' => $x[2] ); $all[ $id ] = $z; mxtf_sess_save( $all );
+	wp_send_json_success( array( 'titel' => $titel, 'frage' => $x[2], 'letzt' => $z['step'] >= count( $st ) - 1 ) );
+} );
+add_action( 'wp_ajax_mxtf_s_ende', function () {
+	list( $id, $s, $all ) = mxtf_s_pruefen(); $z = $all[ $id ]; $p = mxtf_prog(); $ja = 'ja' === sanitize_key( $_POST['g'] ?? '' );
+	$st = mxtf_schritte( $s, $z['wdh'], array() ); $f = array();
+	foreach ( $st as $step ) { if ( '' !== $step[3] && ! empty( $z['ans'][ $step[0] ] ) ) { $f[ $step[3] ] = trim( ( $f[ $step[3] ] ?? '' ) . "\n" . $z['ans'][ $step[0] ] ); } }
+	$thema = 'ankommen' === $id ? 'ankommen' : $id;
+	if ( $f ) { $d = mxtf_daten(); $d[] = array( 'id' => wp_generate_password( 8, false ), 't' => $thema, 'ts' => current_time( 'timestamp' ), 'f' => $f ); mxtf_save_daten( $d ); }
+	if ( ! empty( $f['neu'] ) ) { $p['neu'][ $id ] = mb_substr( $f['neu'], 0, 400 ); }
+	if ( ! empty( $f['tun'] ) ) { $p['task'][ $id ] = mb_substr( $f['tun'], 0, 300 ); $p['lasttask'] = $p['task'][ $id ]; }
+	$n = (int) ( $p['done'][ $id ]['n'] ?? 0 ) + 1;
+	$p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'vor' => (int) $z['vor'], 'nach' => (int) $z['nach'], 'n' => $n, 'geloest' => $ja );
+	if ( $ja || $n >= 4 || 'ankommen' === $id ) { unset( $p['wdh'][ $id ] ); } else { $p['wdh'][ $id ] = current_time( 'timestamp' ) + ( $n < 2 ? 36 : 72 ) * HOUR_IN_SECONDS; }
+	mxtf_prog_save( $p ); unset( $all[ $id ] ); mxtf_sess_save( $all );
+	wp_send_json_success( mxtf_url( array( 'm' => $ja ? 'fertig' : 'wdh' ) ) );
+} );
+add_action( 'wp_ajax_mxtf_s_skip', function () {
+	list( $id, $s, $all ) = mxtf_s_pruefen(); $p = mxtf_prog();
+	$p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'n' => 1, 'geloest' => true, 'skip' => true ); unset( $p['wdh'][ $id ] ); mxtf_prog_save( $p ); unset( $all[ $id ] ); mxtf_sess_save( $all );
+	wp_send_json_success( mxtf_url( array( 'm' => 'fertig' ) ) );
+} );
+add_action( 'admin_post_mxtf_s_link', function () {
+	mxtf_post_ok(); $id = sanitize_key( $_POST['s'] ?? '' ); $alle = mxtf_sitzungen(); if ( isset( $alle[ $id ] ) ) { $p = mxtf_prog(); $p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'n' => 1, 'geloest' => true ); mxtf_prog_save( $p ); }
+	mxtf_back( array( 'm' => 'fertig' ) );
+} );
