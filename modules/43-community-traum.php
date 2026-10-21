@@ -225,6 +225,7 @@ add_action( 'admin_post_mxtr_loeschen', function () {
 add_action( 'admin_post_mxtr_einst', function () {
 	mxco_need_login(); check_admin_referer( 'mxtr_einst' );
 	update_user_meta( get_current_user_id(), 'mxtr_mail', empty( $_POST['mail'] ) ? '0' : '1' );
+	if ( isset( $_POST['zurueck'] ) && 'bereich' === $_POST['zurueck'] ) { mxco_back( array( 'ansicht' => 'bereich' ) ); }
 	mxtr_zurueck( 'einst' );
 } );
 add_action( 'admin_post_mxtr_export', function () {

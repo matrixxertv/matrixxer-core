@@ -111,6 +111,7 @@ add_action( 'admin_post_mxcx_mail', function () {
 	check_admin_referer( 'mxcx_mail' );
 	$uid = get_current_user_id();
 	if ( ! empty( $_POST['an'] ) ) { update_user_meta( $uid, 'mxcx_mail', '1' ); } else { delete_user_meta( $uid, 'mxcx_mail' ); }
+	if ( isset( $_POST['zurueck'] ) && 'bereich' === $_POST['zurueck'] ) { wp_safe_redirect( mxco_url( array( 'ansicht' => 'bereich' ) ) ); exit; }
 	wp_safe_redirect( mxco_url( array( 'z' => time() ) ) ); exit;
 } );
 
