@@ -179,3 +179,18 @@ add_action( 'admin_notices', function () {
 	$u = get_current_user_id();
 	foreach ( array( 'err' => 'error', 'ok' => 'success' ) as $k => $t ) { if ( $m = get_transient( 'mxsp_' . $k . '_' . $u ) ) { delete_transient( 'mxsp_' . $k . '_' . $u ); echo '<div class="notice notice-' . $t . '"><p>' . esc_html( $m ) . '</p></div>'; } }
 } );
+
+// Auf App-, Community- und Wissens-Seiten das Inhaltsverzeichnis-Plugin gar nicht erst laden (sein Skript beobachtet das Scrollen)
+add_action( 'wp_enqueue_scripts', function () {
+	$po = get_post();
+	if ( ! ( $po && is_singular() && preg_match( '/\[mx_(app|community|wissen)/', (string) $po->post_content ) ) && ! ( function_exists( 'mxco_is_page' ) && mxco_is_page() ) ) { return; }
+	foreach ( array( wp_scripts(), wp_styles() ) as $obj ) {
+		foreach ( array_keys( (array) $obj->registered ) as $h ) {
+			if ( 0 === strpos( $h, 'ez-toc' ) || 0 === strpos( $h, 'ez_toc' ) ) { $obj instanceof WP_Scripts ? wp_dequeue_script( $h ) : wp_dequeue_style( $h ); }
+		}
+	}
+}, 100 );
+add_filter( 'ez_toc_maybe_apply_the_content_filter', function ( $v ) {
+	$po = get_post();
+	return ( $po && preg_match( '/\[mx_(app|community|wissen)/', (string) $po->post_content ) ) ? false : $v;
+} );
