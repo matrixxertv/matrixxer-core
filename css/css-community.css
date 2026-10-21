@@ -218,3 +218,11 @@ textarea.mxcb-frage{width:100%;min-height:120px;box-sizing:border-box;font-size:
 .mxu-reihe h3,.mxu-reihe p{margin:.2em 0}
 .mxu-erdung{background:#eef6ff;border-color:#c9def7}
 .mxu-duo{background:#faf8ff}
+
+.mxco-lay.mxco-solo{display:block}
+.mxco-zwei2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch;margin:0 0 14px}
+.mxco-zwei2>div>.mxk-card{height:100%;margin:0;box-sizing:border-box}
+@media(max-width:900px){.mxco-zwei2{grid-template-columns:1fr;gap:0}.mxco-zwei2>div>.mxk-card{height:auto;margin:0 0 14px}}
+.mxco-allebeitr{display:flex;align-items:center;gap:14px;text-decoration:none!important;color:inherit!important}
+.mxco-allebeitr>span:nth-child(2){flex:1;min-width:0}.mxco-allebeitr b{display:block;font-size:17px}.mxco-allebeitr small{display:block;opacity:.75;margin-top:2px}
+.mxco-ab-i{font-size:28px}.mxco-ab-p{font-size:34px;line-height:1;opacity:.6}

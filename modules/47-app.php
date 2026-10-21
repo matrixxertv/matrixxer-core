@@ -510,9 +510,10 @@ function mxa_bereich_uebungen_html( $uid ) {
 function mxa_reise_karte( $uid ) {
 	$uid = (int) $uid; if ( ! function_exists( 'mxtg_werte' ) ) { return ''; }
 	$css = '<style>'
-		. '.mxr-t{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 12px}'
-		. '.mxr-t button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:12px 6px;border-radius:14px;border:1px solid rgba(128,128,128,.4);background:rgba(124,77,255,.08)}'
-		. '.mxr-t button b{display:block;font-size:22px;line-height:1.1}.mxr-t button span{display:block;font-size:12px;opacity:.8;margin-top:4px}.mxr-t button i{display:block;font-style:normal;font-size:11px;opacity:.6;margin-top:3px}'
+		. '.mxr-t{display:block;margin:10px 0 0}'
+		. '.mxr-t button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin:10px 0 0;border-radius:14px;border:1.5px solid rgba(124,77,255,.55);background:rgba(124,77,255,.1)}'
+		. '.mxr-t button:hover{background:rgba(124,77,255,.2)}.mxr-t button>span.mxr-tx{flex:1;min-width:0;display:block}.mxr-t button b{display:block;font-size:16px}.mxr-t button small{display:block;font-size:12px;opacity:.8;margin-top:2px}'
+		. '.mxr-pf{flex:none;width:34px;height:34px;border-radius:50%;background:#7c4dff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;transition:transform .2s}.mxr-t button.on .mxr-pf{transform:rotate(180deg)}'
 		. '.mxr-t button.on{border-color:#7c4dff;background:rgba(124,77,255,.2)}'
 		. '.mxr-bar{height:10px;border-radius:6px;background:rgba(128,128,128,.28);overflow:hidden;margin:6px 0}.mxr-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#e9cf86)}'
 		. '.mxr-p{margin:12px 0 0;padding:14px;border-radius:14px;border:1px solid rgba(128,128,128,.3)}.mxr-js .mxr-p{display:none}.mxr-js .mxr-p.on{display:block}'
@@ -536,12 +537,14 @@ function mxa_reise_karte( $uid ) {
 	$kachel = function ( $l ) { $o = ''; foreach ( $l as $a ) { $o .= '<div class="mxr-b ' . ( $a[3] ? 'an' : 'aus' ) . '"><em>' . $a[0] . '</em><b>' . esc_html( $a[1] ) . '</b><small>' . esc_html( $a[3] ? 'Geschafft' : $a[2] ) . '</small></div>'; } return $o; };
 	// Wochen
 	$weeks = function_exists( 'mxco_weeks' ) ? mxco_weeks() : array(); $cur = function_exists( 'mxco_stand' ) ? count( (array) mxco_stand( $uid ) ) : 0; $max = count( $weeks );
+	$pf = '<span class="mxr-pf" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>';
 	$h = $css . '<div class="mxk-card mxa-ber-sec mxr" id="mxr"><h3>Meine Reise</h3><div class="mxr-t">'
-		. '<button type="button" data-p="mxr-lv"><b>' . (int) $lv['nr'] . '</b><span>Level: ' . esc_html( $lv['name'] ) . '</span><i>' . (int) $w['punkte'] . ' Punkte</i></button>'
-		. '<button type="button" data-p="mxr-ab"><b>' . count( $ok ) . ' <small style="font-size:13px;font-weight:400">/ ' . count( $items ) . '</small></b><span>Abzeichen</span><i>ansehen</i></button>'
-		. ( $weeks && $cur ? '<button type="button" data-p="mxr-wo"><b>' . (int) $cur . ' <small style="font-size:13px;font-weight:400">/ ' . (int) $max . '</small></b><span>Woche</span><i>Du bist hier</i></button>' : '' )
+		. '<button type="button" data-p="mxr-lv"><span class="mxr-tx"><b>⭐ Level ' . (int) $lv['nr'] . ': ' . esc_html( $lv['name'] ) . '</b><small>' . (int) $w['punkte'] . ' Punkte · ' . ( $lv['next'] ? 'noch ' . (int) $lv['fehlt'] . ' bis „' . esc_html( $lv['next'] ) . '“' : 'höchstes Level' ) . '</small></span>' . $pf . '</button>'
+		. '<div class="mxr-p" id="mxr-lv">__LV__</div>'
+		. '<button type="button" data-p="mxr-ab"><span class="mxr-tx"><b>🏅 Abzeichen: ' . count( $ok ) . ' von ' . count( $items ) . '</b><small>Tippen zum Ansehen</small></span>' . $pf . '</button>'
+		. '<div class="mxr-p" id="mxr-ab">__AB__</div>'
+		. ( $weeks && $cur ? '<button type="button" data-p="mxr-wo"><span class="mxr-tx"><b>🧭 Woche ' . (int) $cur . ' von ' . (int) $max . '</b><small>Du bist hier · alle Wochen ansehen</small></span>' . $pf . '</button><div class="mxr-p" id="mxr-wo">__WO__</div>' : '' )
 		. '</div>';
-	$h .= '<p class="mxk-small" style="margin:0">' . ( $lv['next'] ? 'Noch ' . (int) $lv['fehlt'] . ' Punkte bis „' . esc_html( $lv['next'] ) . '“' : 'Höchstes Level erreicht. Wunderbar!' ) . '</p><div class="mxr-bar"><i style="width:' . (int) $lv['pct'] . '%"></i></div>';
 	// Geschenk
 	if ( function_exists( 'mxcx_aktiv' ) && mxcx_aktiv() ) {
 		$st = mxcx_stufen(); $e = mxcx_erreicht( $uid ); $tage = mxcx_tage( $uid ); $n = null; $gw = mxcx_gewaehlt( $uid ); $wahl = false;
@@ -555,26 +558,27 @@ function mxa_reise_karte( $uid ) {
 		$h .= $wahl ? '<p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Wähle jetzt deinen Kurs</a></p>' : '<p class="mxk-small"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Alle Geschenke ansehen</a></p>';
 	}
 	// Bereich Level
-	$h .= '<div class="mxr-p" id="mxr-lv"><h4>Die 9 Level</h4><ul class="mxr-lv">';
-	foreach ( mxtg_level_liste() as $i => $x ) { $cl = ( $i + 1 ) === (int) $lv['nr'] ? 'am' : ( $w['punkte'] >= $x[0] ? 'ok' : '' ); $h .= '<li class="' . $cl . '"><span>' . ( $w['punkte'] >= $x[0] ? '✅ ' : '' ) . ( $i + 1 ) . '. ' . esc_html( $x[1] ) . '</span><span>ab ' . number_format_i18n( $x[0] ) . ' Punkten</span></li>'; }
-	$h .= '</ul><p class="mxk-small" style="margin:8px 0 0"><b>So bekommst du Punkte:</b> jeder aktive Tag 10 (Tageskarte aufgedeckt oder eingecheckt), jede Tageskarte 3, jeder Check-in 3 und je 5 Einträge bei Atmen, Meditieren, Reality Check, Bewusst werden und Dankbarkeit 1.</p></div>';
+	$pl = '<h4>Die 9 Level</h4><ul class="mxr-lv">';
+	foreach ( mxtg_level_liste() as $i => $x ) { $cl = ( $i + 1 ) === (int) $lv['nr'] ? 'am' : ( $w['punkte'] >= $x[0] ? 'ok' : '' ); $pl .= '<li class="' . $cl . '"><span>' . ( $w['punkte'] >= $x[0] ? '✅ ' : '' ) . ( $i + 1 ) . '. ' . esc_html( $x[1] ) . '</span><span>ab ' . number_format_i18n( $x[0] ) . ' Punkten</span></li>'; }
+	$pl .= '</ul><p class="mxk-small" style="margin:8px 0 0"><b>So bekommst du Punkte:</b> jeder aktive Tag 10 (Tageskarte aufgedeckt oder eingecheckt), jede Tageskarte 3, jeder Check-in 3 und je 5 Einträge bei Atmen, Meditieren, Reality Check, Bewusst werden und Dankbarkeit 1.</p>';
 	// Bereich Abzeichen
 	$rc = function_exists( 'mxtg_zaehler_heute' ) ? mxtg_zaehler_heute( array( 'reality' ) ) : null; $bw = function_exists( 'mxtg_zaehler_heute' ) ? mxtg_zaehler_heute( array( 'bewusst' ) ) : null;
-	$h .= '<div class="mxr-p" id="mxr-ab"><h4>Abzeichen (' . count( $ok ) . ' von ' . count( $items ) . ')</h4>';
-	if ( null !== $rc || null !== $bw ) { $h .= '<p class="mxk-small" style="margin:0 0 6px"><b>Heute:</b> ' . ( null !== $rc ? ( $rc ? '✅' : '⚪' ) . ' Reality Check gemacht' : '' ) . ( null !== $rc && null !== $bw ? ' &nbsp; ' : '' ) . ( null !== $bw ? ( $bw ? '✅' : '⚪' ) . ' Bewusst geworden' : '' ) . '</p>'; }
-	$h .= '<div class="mxr-g">' . $kachel( array_merge( $ok, array_slice( $offen, 0, 3 ) ) ) . '</div>';
-	if ( count( $offen ) > 3 ) { $h .= '<details class="mxr-wk"><summary>Alle weiteren Abzeichen (' . ( count( $offen ) - 3 ) . ')</summary><div class="mxr-g">' . $kachel( array_slice( $offen, 3 ) ) . '</div></details>'; }
-	$h .= '</div>';
+	$pa = '<h4>Abzeichen (' . count( $ok ) . ' von ' . count( $items ) . ')</h4>';
+	if ( null !== $rc || null !== $bw ) { $pa .= '<p class="mxk-small" style="margin:0 0 6px"><b>Heute:</b> ' . ( null !== $rc ? ( $rc ? '✅' : '⚪' ) . ' Reality Check gemacht' : '' ) . ( null !== $rc && null !== $bw ? ' &nbsp; ' : '' ) . ( null !== $bw ? ( $bw ? '✅' : '⚪' ) . ' Bewusst geworden' : '' ) . '</p>'; }
+	$pa .= '<div class="mxr-g">' . $kachel( array_merge( $ok, array_slice( $offen, 0, 3 ) ) ) . '</div>';
+	if ( count( $offen ) > 3 ) { $pa .= '<details class="mxr-wk"><summary>Alle weiteren Abzeichen (' . ( count( $offen ) - 3 ) . ')</summary><div class="mxr-g">' . $kachel( array_slice( $offen, 3 ) ) . '</div></details>'; }
 	// Bereich Wochen
+	$pw = '';
 	if ( $weeks && $cur ) {
-		$h .= '<div class="mxr-p" id="mxr-wo"><h4>Du bist in Woche ' . (int) $cur . ' von ' . (int) $max . '</h4><div class="mxr-w">';
+		$pw = '<h4>Du bist in Woche ' . (int) $cur . ' von ' . (int) $max . '</h4><div class="mxr-w">';
 		foreach ( $weeks as $nr => $x ) {
 			$cl = $nr < $cur ? 'd' : ( $nr === $cur ? 'c' : '' ); $mil = in_array( $nr, array( 4, 10, 26, $max ), true ) ? ' m' : '';
-			$h .= '<a href="' . esc_url( mxco_url( array( 'woche' => $nr ) ) ) . '" class="' . $cl . $mil . '" title="' . esc_attr( 'Woche ' . $nr . ': ' . $x['titel'] ) . '">' . ( 'c' === $cl ? 'Du bist hier · ' . (int) $nr : (int) $nr ) . '</a>';
+			$pw .= '<a href="' . esc_url( mxco_url( array( 'woche' => $nr ) ) ) . '" class="' . $cl . $mil . '" title="' . esc_attr( 'Woche ' . $nr . ': ' . $x['titel'] ) . '">' . ( 'c' === $cl ? 'Du bist hier · ' . (int) $nr : (int) $nr ) . '</a>';
 		}
-		$h .= '</div></div>';
+		$pw .= '</div>';
 	}
 	$h .= '<script>(function(){var c=document.getElementById("mxr");if(!c)return;c.className+=" mxr-js";c.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-p]");if(!b)return;var id=b.getAttribute("data-p"),p=document.getElementById(id),an=p.className.indexOf(" on")>-1;[].forEach.call(c.querySelectorAll(".mxr-p"),function(x){x.className=x.className.replace(" on","")});[].forEach.call(c.querySelectorAll("button[data-p]"),function(x){x.className=""});if(!an){p.className+=" on";b.className="on";}});})();</script>';
+	$h = str_replace( array( '__LV__', '__AB__', '__WO__' ), array( $pl, $pa, isset( $pw ) ? $pw : '' ), $h );
 	return $h . '</div>';
 }
 function mxa_bereich_mails_html( $uid ) {

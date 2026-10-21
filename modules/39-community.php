@@ -166,7 +166,7 @@ add_action( 'admin_post_mxco_start', function () {
 add_action( 'admin_post_mxco_weiter', function () {
 	mxco_need_login(); check_admin_referer( 'mxco_weiter' );
 	$uid = get_current_user_id(); $s = mxco_stand( $uid );
-	if ( mxco_kann_weiter( $s ) ) { $s[] = time(); update_user_meta( $uid, 'mxco_stand', $s ); mxco_back( array( 'woche' => count( $s ), 'z' => time() ) ); }
+	// Vorzeitiges Weiterspringen ist abgeschaltet: die naechste Woche oeffnet sich nach Ablauf der Zeit von selbst
 	mxco_back( array( 'z' => time() ) );
 } );
 add_action( 'admin_post_mxco_save', function () {
@@ -263,7 +263,7 @@ function mxco_info_html( $weeks, $mit_warum = true ) {
 	foreach ( mxco_pfade( $weeks ) as $p ) {
 		$h .= '<li><b>' . esc_html( $p['name'] ) . '</b> <span class="mxk-small">(Woche ' . (int) $p['von'] . ' bis ' . (int) $p['bis'] . ')</span><br><span class="mxco-blurb">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</span></li>';
 	}
-	$h .= '</ol><h3>So funktioniert es</h3><ul class="mxco-pfadliste"><li>Die nächste Woche öffnet sich frühestens nach ' . (int) ( mxco_min_sek() / DAY_IN_SECONDS ) . ' Tagen, spätestens nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</li><li>Dein Tagebuch ist privat, wenn du es nicht ausdrücklich teilst.</li><li>Du kannst die geteilten Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</li></ul></div>';
+	$h .= '</ol><h3>So funktioniert es</h3><ul class="mxco-pfadliste"><li>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</li><li>Dein Tagebuch ist privat, wenn du es nicht ausdrücklich teilst.</li><li>Du kannst die geteilten Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</li></ul></div>';
 	return $h;
 }
 
@@ -329,6 +329,9 @@ function mxco_tagebuch( $uid, $weeks ) {
 	return $h;
 }
 
+function mxco_beitraege_kachel() {
+	return '<a class="mxk-card mxco-allebeitr" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen' ) ) ) . '"><span class="mxco-ab-i">&#128214;</span><span><b>Alle Beiträge der Community ansehen</b><small>Was andere in dieser und den anderen Wochen geteilt haben</small></span><span class="mxco-ab-p">&rsaquo;</span></a>';
+}
 function mxco_feed( $uid, $w, $cur ) {
 	global $wpdb;
 	$te = mxco_t( 'eintrag' ); $ta = mxco_t( 'antwort' );
@@ -422,42 +425,40 @@ function mxco_shortcode() {
 		$liste .= '<li class="' . ( $n > $cur ? 'mxco-zu' : ( $n === $w ? 'mxco-an' : '' ) ) . '"><a href="' . esc_url( mxco_url( array( 'woche' => $n ) ) ) . '">Woche ' . $n . ': ' . esc_html( $x['titel'] ) . '</a>' . ( $n > $cur ? ' <span class="mxk-small">(nur lesen)</span>' : '' ) . ( ! empty( $cnt[ $n ] ) ? ' <span class="mxk-small">· ' . (int) $cnt[ $n ] . ' Beitr.</span>' : '' ) . '</li>';
 	}
 	$liste .= '</ul></details>';
-	$aside = '<aside class="mxco-aside">' . ( function_exists( 'mxcx_aside_html' ) ? mxcx_aside_html( $uid ) : '' ) . apply_filters( 'mxco_aside', '', $uid ) . $liste . '</aside>';
+	$aside = ''; // Geschenke, Erinnerung, Abzeichen und Wochenliste stehen jetzt in Mein Fortschritt
 	// Hauptspalte
 	$main = '<h2 class="mxco-titel">Woche ' . $w . ': ' . esc_html( $wk['titel'] ) . '</h2>';
 	if ( $w > $cur ) {
 		$main .= '<div class="mxk-card mxco-weiter"><p>Diese Woche ist für dich noch nicht geöffnet. Du kannst schon lesen, was andere geteilt haben. Schreiben und antworten kannst du, sobald du in dieser Woche bist.</p><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url() ) . '">Zurück zu deiner Woche ' . (int) $cur . '</a></p></div>';
 		$main .= mxco_weekbox( 'Frage dieser Woche', $wk['frage'], 'mxco-frage' );
-		$main .= mxco_feed( $uid, $w, $cur );
-		return $h . '<div class="mxco-lay"><div class="mxco-main">' . $main . '</div>' . $aside . '</div></div>';
+		$main .= mxco_beitraege_kachel();
+		return $h . '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div></div>';
 	}
 	if ( $cur <= 2 && $w <= 2 ) { $main .= mxco_warum_html(); }
-	$main .= mxco_dreier( $wk );
+	$zwei_a = mxco_dreier( $wk );
 	// Tagebuch heute
 	global $wpdb;
 	$heute = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND woche=%d AND tag=%s', $uid, $w, current_time( 'Y-m-d' ) ) );
 	$meld = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
-	$main .= '<div class="mxk-card" id="tagebuch"><h3>Dein Tagebuch für heute</h3>' . mxco_meldung( $meld );
-	$main .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . $w . '">';
-	$main .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . ( $heute ? esc_textarea( $heute->text ) : '' ) . '</textarea>';
-	$main .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
-	$main .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute && $heute->geteilt ? ' checked' : '' ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
-	$main .= '<p><button class="mxk-btn">' . ( $heute ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form>';
-	$main .= '<p class="mxk-small">Du kannst jeden Tag zurückkommen und einen neuen Eintrag schreiben.</p></div>';
-	// Weiter
+	$main = isset( $main ) ? $main : '';
+	$tb = '<div class="mxk-card" id="tagebuch"><h3>Dein Tagebuch für heute</h3>' . mxco_meldung( $meld );
+	$tb .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . $w . '">';
+	$tb .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . ( $heute ? esc_textarea( $heute->text ) : '' ) . '</textarea>';
+	$tb .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
+	$tb .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute && $heute->geteilt ? ' checked' : '' ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
+	$tb .= '<p><button class="mxk-btn">' . ( $heute ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form>';
+	$tb .= '<p class="mxk-small">Du kannst jeden Tag zurückkommen und einen neuen Eintrag schreiben.</p></div>';
+	$main .= '<div class="mxco-zwei2"><div>' . $zwei_a . '</div><div>' . $tb . '</div></div>';
+	// Weiter: kein vorzeitiges Springen, die naechste Woche oeffnet sich von selbst
 	if ( $w === $cur && $cur < $max ) {
 		$last_ts = $s[ $cur - 1 ];
-		if ( mxco_kann_weiter( $s ) ) {
-			$main .= '<div class="mxk-card mxco-weiter"><p>Bereit für die nächste Woche? Sie öffnet sich sonst von selbst am <b>' . esc_html( mxco_datum( $last_ts + mxco_max_sek() ) ) . '</b>.</p>' . mxco_form( 'mxco_weiter', array(), 'Weiter zu Woche ' . ( $cur + 1 ), 'mxk-btn' ) . '</div>';
-		} else {
-			$main .= '<div class="mxk-card mxco-weiter"><p class="mxk-small">Woche ' . ( $cur + 1 ) . ' kannst du ab dem <b>' . esc_html( mxco_datum( $last_ts + mxco_min_sek() ) ) . '</b> öffnen. Spätestens am ' . esc_html( mxco_datum( $last_ts + mxco_max_sek() ) ) . ' öffnet sie sich von selbst.</p></div>';
-		}
+		$main .= '<div class="mxk-card mxco-weiter"><p class="mxk-small" style="margin:0">Woche ' . ( $cur + 1 ) . ' öffnet sich am <b>' . esc_html( mxco_datum( $last_ts + mxco_max_sek() ) ) . '</b>. Bis dahin hast du Zeit für diese Woche.</p></div>';
 	}
 	// Mitglieder in dieser Woche
 	$anz = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxco_aktuell' AND meta_value=%d", $w ) );
 	if ( $anz >= 2 ) { $main .= '<p class="mxk-small mxco-anz">' . ( $w === $cur ? 'Du und ' . ( $anz - 1 ) . ( 2 === $anz ? ' weitere Person sind' : ' weitere Personen sind' ) . ' gerade in dieser Woche.' : $anz . ' Personen sind gerade in dieser Woche.' ) . '</p>'; }
-	$main .= mxco_feed( $uid, $w, $cur );
-	return $h . '<div class="mxco-lay"><div class="mxco-main">' . $main . '</div>' . $aside . '</div></div>';
+	$main .= mxco_beitraege_kachel();
+	return $h . '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div></div>';
 }
 
 // Reiter oben: Meine Woche, Beitraege lesen, Mein Tagebuch, Geschenke
