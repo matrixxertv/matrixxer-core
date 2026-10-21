@@ -470,11 +470,15 @@ function mxco_shortcode() {
 }
 
 // Reiter oben: Meine Woche, Beitraege lesen, Mein Tagebuch, Geschenke
-function mxco_tabs( $aktiv ) {
+// Die Liste der Reiter/Kacheln (gleich fuer Computer, Handy und App)
+function mxco_tabs_liste() {
 	$t = array( 'woche' => array( 'Meine Woche', mxco_url( array( 'ansicht' => 'woche' ) ) ), 'lesen' => array( 'Beiträge lesen', mxco_url( array( 'ansicht' => 'lesen' ) ) ), 'tagebuch' => array( 'Mein Tagebuch', mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) );
 	if ( function_exists( 'mxcx_aktiv' ) && mxcx_aktiv() ) { $t['geschenke'] = array( 'Geschenke', mxco_url( array( 'ansicht' => 'geschenke' ) ) ); }
+	return apply_filters( 'mxco_tabs', $t );
+}
+function mxco_tabs( $aktiv ) {
+	$t = mxco_tabs_liste();
 	$h = '<nav class="mxco-tabs" aria-label="Community">';
-	$t = apply_filters( 'mxco_tabs', $t );
 	$fx = apply_filters( 'mxco_tabs_html', null, $aktiv, $t ); if ( is_string( $fx ) ) { return $fx; }
 	foreach ( $t as $k => $x ) { $h .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '>' . esc_html( $x[0] ) . '</a>'; }
 	return $h . '</nav>';

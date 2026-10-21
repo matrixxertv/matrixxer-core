@@ -50,6 +50,12 @@ function mxa_wissen_url() {
 	return add_query_arg( array_filter( array( 'wissen' => 1, 'app' => mxa_ist_app() ? 1 : 0 ) ), $base );
 }
 function mxa_kacheln() {
+	// Eine gemeinsame Liste fuer Computer, Handy-Browser und App: dieselben Kacheln in derselben Reihenfolge wie die Community-Reiter
+	if ( function_exists( 'mxco_tabs_liste' ) && is_user_logged_in() ) {
+		$ic = mxa_tab_icons(); $k = array();
+		foreach ( mxco_tabs_liste() as $key => $x ) { $i = $ic[ $key ] ?? array( '✦', '' ); $k[] = array( $i[0], $x[0], $i[1], $x[1], 'programm' === $key ? 'prog' : '' ); }
+		if ( $k ) { return $k; }
+	}
 	// Auch eine gespeicherte Kachel-Liste: Tageskarte und Erfolge entfallen, Mein Bereich heisst Mein Fortschritt
 	$k = array();
 	foreach ( mxa_kacheln_roh() as $x ) {
@@ -58,7 +64,7 @@ function mxa_kacheln() {
 		if ( false !== strpos( $u, 'ansicht=bereich' ) ) { $x[1] = 'Mein Fortschritt'; $x[2] = 'Woche, Übungen, Level, Abzeichen und Reise'; }
 		$k[] = $x;
 	}
-	if ( function_exists( 'mxco_url' ) ) { $k = array_merge( array( array( '🌱', '52 Wochen Programm', 'Ein Jahr, Woche für Woche', mxco_url( array( 'ansicht' => 'programm' ) ), 'prog' ) ), $k ); }
+	if ( false ) { $k = array_merge( array( array( '🌱', '52 Wochen Programm', 'Ein Jahr, Woche für Woche', mxco_url( array( 'ansicht' => 'programm' ) ), 'prog' ) ), $k ); }
 	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() ) { $k[] = array( '🦋', 'Transformation', 'Nur für dich', mxtf_url() ); }
 	if ( function_exists( 'mxap_ok' ) && mxap_ok() ) { $k[] = array( '🛠', 'Admin', 'Fragen, Support, Freigaben', mxap_url() ); }
 	return $k;
@@ -91,10 +97,14 @@ function mxa_css_kacheln() {
 	. '.mxa a.mxa-k.mxa-prog{background:linear-gradient(135deg,#7c4dff,#5b35d6)!important;border-color:rgba(255,255,255,.35)!important}.mxa a.mxa-k.mxa-prog span.mxa-u{color:#efe9ff}'
 	. '</style>';
 }
-// Kachel-Menue statt der Reiter auf der Community-Startseite (Computer); in der App bleiben die schmalen Reiter
-function mxa_tab_kachel( $k, $x ) {
+function mxa_tab_icons() {
 	$icons = array( 'programm' => array( '🌱', 'Ein Jahr, Woche für Woche' ), 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls der Woche' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', 'Kurz eintragen' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'atmen' => array( '🌬', 'Atemübungen' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
 		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'geschichten' => array( '⭐', 'Erfolgsgeschichten' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ), 'transformation' => array( '🦋', 'Nur für dich' ) );
+	return $icons;
+}
+// Kachel-Menue statt der Reiter auf der Community-Startseite (Computer); in der App bleiben die schmalen Reiter
+function mxa_tab_kachel( $k, $x ) {
+	$icons = mxa_tab_icons();
 	$i = $icons[ $k ] ?? array( '✦', '' );
 	return '<a class="mxa-k' . ( 'programm' === $k ? ' mxa-prog' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . ( $i[1] ? '<span class="mxa-u">' . esc_html( $i[1] ) . '</span>' : '' ) . '</a>';
 }
