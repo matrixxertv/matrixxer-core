@@ -6,6 +6,19 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+function mxap_person_html( $p ) {
+	$u = get_userdata( (int) $p->post_author ); if ( ! $u ) { return '<p class="mxk-small">Mitglied unbekannt</p>'; }
+	$vn = trim( $u->first_name . ' ' . $u->last_name ); $zeig = function_exists( 'mxcb_fq_wer' ) ? mxcb_fq_wer( $p ) : '';
+	$n = count( get_posts( array( 'post_type' => 'mx_flux_woche', 'author' => $u->ID, 'post_status' => 'any', 'fields' => 'ids', 'numberposts' => 100 ) ) );
+	$z = array( '<b>' . esc_html( '' !== $vn ? $vn : $u->display_name ) . '</b>' );
+	if ( '' !== $vn && $u->display_name !== $vn ) { $z[] = 'Anzeigename: ' . esc_html( $u->display_name ); }
+	$z[] = '<a href="mailto:' . esc_attr( $u->user_email ) . '">' . esc_html( $u->user_email ) . '</a>';
+	$z[] = 'Benutzername: ' . esc_html( $u->user_login );
+	$z[] = 'Mitglied seit ' . esc_html( wp_date( 'j.n.Y', strtotime( $u->user_registered ) ) );
+	$z[] = $n . ( 1 === $n ? ' Frage' : ' Fragen' ) . ' insgesamt';
+	if ( $zeig ) { $z[] = 'In der Community gezeigt als: ' . esc_html( $zeig ); }
+	return '<p class="mxk-small" style="line-height:1.7;margin:4px 0 8px">' . implode( '<br>', $z ) . '</p>';
+}
 function mxap_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
 function mxap_url( $a = array() ) { return mxco_url( array_merge( array( 'ansicht' => 'admin' ), $a ) ); }
 function mxap_antw() { return array( 'Ja' => 'Ja', 'Nein' => 'Nein', 'Vielleicht' => 'Vielleicht', 'Mehr oder weniger' => 'Mehr oder weniger', 'Keine Antwort' => 'Keine Antwort' ); }
@@ -332,7 +345,7 @@ function mxap_woche( $n ) {
 	$h = '<div class="mxk-card"><h3>Wochenfragen an FLUX</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
 	foreach ( array_merge( $o, $f ) as $p ) {
 		$a = (string) get_post_meta( $p->ID, 'mxcb_fq_a', true ); $t = (string) get_post_meta( $p->ID, 'mxcb_fq_t', true ); $fertig = in_array( $p, $f, true );
-		$h .= '<div class="mxk-card" id="mxap-w' . (int) $p->ID . '"><p class="mxk-small">' . esc_html( ( function_exists( 'mxcb_fq_wer' ) ? mxcb_fq_wer( $p ) : 'Mitglied' ) . ' · ' . get_the_date( 'j. F Y', $p ) ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></p><p><b>' . esc_html( $p->post_title ) . '</b></p>'
+		$h .= '<div class="mxk-card" id="mxap-w' . (int) $p->ID . '"><p class="mxk-small">' . esc_html( 'Gestellt am ' . get_the_date( 'j. F Y', $p ) ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></p>' . mxap_person_html( $p ) . '<p><b>' . esc_html( $p->post_title ) . '</b></p>'
 			. mxap_form_kopf( 'woche', $p->ID, $n ) . '<div class="mxap-opt">';
 		foreach ( mxap_antw() as $v => $l ) { $h .= '<label><input type="radio" name="a" value="' . esc_attr( $v ) . '"' . checked( $a, $v, false ) . '><span>' . esc_html( $l ) . '</span></label>'; }
 		$h .= '</div><textarea name="t" rows="2" maxlength="1000" placeholder="Eigene Worte (optional)">' . esc_textarea( $t ) . '</textarea><p class="mxk-small"><label><input type="checkbox" name="hide" value="1"' . checked( (bool) get_post_meta( $p->ID, 'mxcb_fq_hide', true ), true, false ) . '> Nicht öffentlich anzeigen</label></p><button class="mxap-btn">Speichern</button></form></div>';
