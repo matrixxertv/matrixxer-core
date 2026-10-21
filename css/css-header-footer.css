@@ -103,3 +103,32 @@ body:has(.mxh) .ast-header-breadcrumb{display:none!important}
 #masthead .main-header-menu>.menu-item>.sub-menu{margin-top:0!important}
 #masthead .main-header-menu>.menu-item>.sub-menu::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
 }
+
+/* ---------- Handy: kompakter Footer ---------- */
+@media(max-width:921px){
+#colophon .site-above-footer-wrap{padding:26px 0 8px}
+#colophon .site-above-footer-wrap .ast-builder-grid-row{gap:18px}
+#colophon .ast-footer-html-1 .ast-builder-html-element{padding:12px 14px}
+#colophon .ast-footer-html-1 img{width:84px!important;max-width:84px!important;height:auto!important;display:block;margin:0 auto 6px}
+#colophon .ast-footer-html-1 p,#colophon .ast-footer-html-1 span,#colophon .ast-footer-html-1 a{font-size:14px!important;line-height:1.5!important}
+#colophon .ast-footer-html-2 p{font-size:16px!important;margin:0 0 6px!important}
+#colophon .mx-ft-list,#colophon .mx-ft-list li a{font-size:14px!important}
+#colophon .mx-ft-list li a{padding:4px 0!important}
+#colophon .footer-navigation .menu,#colophon .footer-navigation ul{display:grid!important;grid-template-columns:1fr 1fr;column-gap:12px;text-align:left}
+#colophon .footer-navigation .menu-item{width:auto}
+#colophon .footer-navigation .menu-link{font-size:13.5px!important;padding:5px 0!important;line-height:1.3!important;text-align:left}
+#colophon .ast-footer-social-wrap .footer-social-inner-wrap{flex-direction:row!important;flex-wrap:wrap;gap:8px!important;justify-content:center;align-items:center}
+#colophon .ast-footer-social-wrap .ast-builder-social-element{padding:10px!important;min-width:44px;height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+#colophon .ast-footer-social-wrap .social-item-label{display:none}
+#colophon .ast-footer-social-wrap .ast-builder-social-element:last-child{padding:10px 16px!important}
+#colophon .ast-footer-social-wrap .ast-builder-social-element:last-child .social-item-label{display:inline;font-size:14px}
+#colophon .site-primary-footer-wrap .ast-builder-grid-row{padding-top:14px}
+#colophon .ast-footer-copyright p,#colophon .ast-footer-copyright span{font-size:12px!important;line-height:1.55!important}
+/* Banner: eine Zeile zum Wischen */
+#colophon .site-below-footer-wrap :has(> a > img){display:flex!important;flex-wrap:nowrap!important;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+#colophon .site-below-footer-wrap :has(> a > img)>a{flex:0 0 78%;max-width:78%;scroll-snap-align:center}
+#colophon .site-below-footer-wrap :has(> a > img)>a>img{width:100%;height:auto;display:block}
+#colophon .site-below-footer-wrap .ast-builder-grid-row:has(> .site-footer-section:nth-child(2) img){display:flex!important;flex-wrap:nowrap!important;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+#colophon .site-below-footer-wrap .ast-builder-grid-row:has(> .site-footer-section:nth-child(2) img)>.site-footer-section{flex:0 0 78%;max-width:78%;scroll-snap-align:center}
+#colophon .site-below-footer-wrap .ast-builder-grid-row:has(> .site-footer-section:nth-child(2) img) img{width:100%;height:auto}
+}
