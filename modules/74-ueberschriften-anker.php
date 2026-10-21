@@ -36,3 +36,10 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 }, 100 );
 add_action( 'wp_head', function () { echo '<style>#ez-toc-container,.ez-toc-container,.ez-toc-widget-container{display:none!important}</style>'; }, 99 );
+
+// Rank Math: den Test "Inhaltsverzeichnis" abstellen (wir nutzen unsichtbare Sprungmarken statt eines Verzeichnisses)
+add_filter( 'rank_math/researches/tests', function ( $tests ) {
+	if ( ! is_array( $tests ) ) { return $tests; }
+	if ( isset( $tests['contentHasTOC'] ) ) { unset( $tests['contentHasTOC'] ); return $tests; }
+	return array_values( array_diff( $tests, array( 'contentHasTOC' ) ) );
+}, 99 );
