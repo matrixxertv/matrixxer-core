@@ -362,6 +362,13 @@ function mxa_ist_app() {
 	$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
 	return (bool) preg_match( '/wpmobile|wpmobileapp|; wv\)/i', $ua );
 }
+// Handy-Browser (nicht die echte App): bekommt die App-Ansicht, aber behaelt die Website-Kopfzeile
+function mxa_web_modus() {
+	if ( isset( $_GET['app'] ) || ! mxa_mobil() ) { return false; }
+	$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
+	if ( preg_match( '/wpmobile|wpmobileapp|; wv\)/i', $ua ) || ( preg_match( '/iPhone|iPad|iPod/', $ua ) && false === stripos( $ua, 'Safari' ) ) ) { return false; }
+	return mxa_ist_app();
+}
 function mxa_seite_hat() { return is_singular() && has_shortcode( (string) get_post_field( 'post_content', get_queried_object_id() ), 'mx_app' ); }
 add_action( 'init', function () {
 	if ( is_admin() || headers_sent() || ! isset( $_GET['app'] ) ) { return; }
@@ -369,13 +376,13 @@ add_action( 'init', function () {
 	setcookie( 'mxapp', $v, $v ? time() + YEAR_IN_SECONDS : time() - DAY_IN_SECONDS, COOKIEPATH ?: '/', COOKIE_DOMAIN, is_ssl(), false );
 	if ( $v ) { $_COOKIE['mxapp'] = '1'; } else { unset( $_COOKIE['mxapp'] ); }
 } );
-add_filter( 'body_class', function ( $c ) { if ( mxa_ist_app() ) { $c[] = 'mxapp'; } return $c; } );
+add_filter( 'body_class', function ( $c ) { if ( mxa_ist_app() ) { $c[] = 'mxapp'; if ( mxa_web_modus() ) { $c[] = 'mxapp-web'; } } return $c; } );
 // App-Ansicht auf ALLEN Seiten: Kopfzeile, Video-Leiste, Fussbereich, Seitenleiste, Seitentitel weg, Reiter der Community einzeilig
 add_action( 'wp_head', function () {
 	if ( is_admin() ) { return; }
-	echo '<script>(function(){var d=document,l=location,u=navigator.userAgent||"",m=l.search.match(/[?&]app=(\d)/);if(m&&m[1]==="0"){d.cookie="mxapp=; path=/; max-age=0";return;}var mob=/Mobile|Android|iPhone|iPad|iPod/i.test(u);var a=(m&&m[1]==="1")||(mob&&!m&&/^\/(community|konto|app)(\/|$)/.test(l.pathname))||(mob&&/(^|;\s*)mxapp=1/.test(d.cookie))||/wpmobile|wpmobileapp|; wv\)/i.test(u)||(/(iPhone|iPad|iPod)/.test(u)&&!/Safari/.test(u))||navigator.standalone===true;if(!a)return;if(mob)d.cookie="mxapp=1; path=/; max-age=31536000; SameSite=Lax";d.documentElement.className+=" mxapp";d.addEventListener("DOMContentLoaded",function(){d.body.className+=" mxapp";});})();</script>' . "\n";
+	echo '<script>(function(){var d=document,l=location,u=navigator.userAgent||"",m=l.search.match(/[?&]app=(\d)/);if(m&&m[1]==="0"){d.cookie="mxapp=; path=/; max-age=0";return;}var mob=/Mobile|Android|iPhone|iPad|iPod/i.test(u);var a=(m&&m[1]==="1")||(mob&&!m&&/^\/(community|konto|app)(\/|$)/.test(l.pathname))||(mob&&/(^|;\s*)mxapp=1/.test(d.cookie))||/wpmobile|wpmobileapp|; wv\)/i.test(u)||(/(iPhone|iPad|iPod)/.test(u)&&!/Safari/.test(u))||navigator.standalone===true;if(!a)return;var web=mob&&!m&&!/wpmobile|wpmobileapp|; wv\)/i.test(u)&&!(/(iPhone|iPad|iPod)/.test(u)&&!/Safari/.test(u))&&!navigator.standalone;if(mob&&!web)d.cookie="mxapp=1; path=/; max-age=31536000; SameSite=Lax";d.documentElement.className+=" mxapp"+(web?" mxapp-web":"");d.addEventListener("DOMContentLoaded",function(){d.body.className+=" mxapp"+(web?" mxapp-web":"");});})();</script>' . "\n";
 	echo '<style>'
-	. '.mxapp #masthead,.mxapp header.site-header,.mxapp .site-header,.mxapp .ast-mobile-header-wrap,.mxapp #ast-mobile-header,.mxapp .ast-above-header-wrap,.mxapp .ast-below-header-wrap,.mxapp .main-header-bar-wrap,.mxapp #mxyp,.mxapp #mxyp-row,.mxapp .site-footer,.mxapp #colophon,.mxapp footer,.mxapp .site-above-footer-wrap,.mxapp .site-primary-footer-wrap,.mxapp .site-below-footer-wrap,.mxapp .footer-adv,.mxapp .ast-footer-overlay,.mxapp .ast-small-footer,.mxapp .footer-widget-area-inner,.mxapp .footer-navigation,.mxapp [class*="ast-footer-"],.mxapp #ast-scroll-top,.mxapp .ast-scroll-top-icon,.mxapp .mxsz,.mxapp .mx-topbanner,.mxapp #wpadminbar,.mxapp #secondary,.mxapp .entry-header,.mxapp .entry-title,.mxapp .ast-breadcrumbs-wrapper,.mxapp .comments-area,.mxapp .mxtr-intro{display:none!important}'
+	. '.mxapp:not(.mxapp-web) #masthead,.mxapp:not(.mxapp-web) header.site-header,.mxapp:not(.mxapp-web) .site-header,.mxapp:not(.mxapp-web) .ast-mobile-header-wrap,.mxapp:not(.mxapp-web) #ast-mobile-header,.mxapp:not(.mxapp-web) .ast-above-header-wrap,.mxapp:not(.mxapp-web) .ast-below-header-wrap,.mxapp:not(.mxapp-web) .main-header-bar-wrap,.mxapp:not(.mxapp-web) #mxyp,.mxapp:not(.mxapp-web) #mxyp-row,.mxapp .site-footer,.mxapp #colophon,.mxapp footer,.mxapp .site-above-footer-wrap,.mxapp .site-primary-footer-wrap,.mxapp .site-below-footer-wrap,.mxapp .footer-adv,.mxapp .ast-footer-overlay,.mxapp .ast-small-footer,.mxapp .footer-widget-area-inner,.mxapp .footer-navigation,.mxapp [class*="ast-footer-"],.mxapp #ast-scroll-top,.mxapp .ast-scroll-top-icon,.mxapp .mxsz,.mxapp .mx-topbanner,.mxapp #wpadminbar,.mxapp #secondary,.mxapp .entry-header,.mxapp .entry-title,.mxapp .ast-breadcrumbs-wrapper,.mxapp .comments-area,.mxapp .mxtr-intro{display:none!important}'
 	. 'html.mxapp{margin-top:0!important}.mxapp #primary{width:100%!important;max-width:100%!important;float:none!important;margin:0!important}'
 	. '.mxapp .site-content .ast-container{padding:0 10px!important;display:block!important}.mxapp .ast-separate-container .ast-article-single,.mxapp .ast-separate-container .ast-article-post{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 0!important}'
 	. '.mxapp .mxco-tabs{display:none!important}'
