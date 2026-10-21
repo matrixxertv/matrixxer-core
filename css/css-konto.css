@@ -83,7 +83,8 @@ a.mxkonto-progbtn{display:inline-block;margin-top:6px;padding:13px 26px;border-r
 @media(max-width:860px){
  a.mxkonto-progmob{display:block;margin-top:16px;padding:20px 22px;border-radius:22px;background:linear-gradient(135deg,#7c4dff,#5b35d6);color:#fff;text-decoration:none}
  a.mxkonto-progmob strong{display:block;font-size:18px;color:#fff}
- a.mxkonto-progmob span{display:block;margin:4px 0 12px;font-size:14px;color:#e6defc}
+ a.mxkonto-progmob em{display:block;font-style:normal;margin:8px 0 12px;font-size:14.5px;line-height:1.5;color:#efe9ff}
+ a.mxkonto-progmob span{display:block;margin:4px 0 10px;font-weight:700;font-size:14px;color:#e6defc}
  a.mxkonto-progmob i{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
  a.mxkonto-progmob i b{display:block;height:100%;background:#fff;border-radius:99px}
 }

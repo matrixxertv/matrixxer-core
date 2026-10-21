@@ -98,7 +98,7 @@ function mxkonto_dashboard() {
 	if ( $hat['flux'] ) { $k .= $kach( 'Fragen an FLUX', 'Deine Fragen und Antworten', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
 	$k .= $kach( 'Meine Community', 'Austausch, Beiträge und Meine Woche', home_url( '/community/' ) );
 	$desk = '<div class="mxkonto-desk mxk"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><p class="mxkonto-sub">Schön, dass du da bist. Das hier ist dein Konto.</p><div class="mxkonto-kacheln">' . $k . '</div>' . '</div>';
-	return $desk . mxkonto_mobil( $uid, $vor );
+	return $desk . mxkonto_mobil( $uid, $vor ) . mxkonto_programm_mob( $uid );
 }
 
 // Hallo und ein kompaktes Menue. Mein Konto zuerst, danach nur, was die Person wirklich hat. Keine Community.
@@ -134,3 +134,10 @@ add_filter( 'the_content', function ( $c ) {
 	$h .= '<a class="mxprog-btn" href="' . esc_url( $pr['url'] ) . '">' . ( $pr['akt'] ? 'Weiter mit Woche ' . (int) $pr['akt'] : 'Mit Woche 1 starten' ) . '</a></section>';
 	return $c . $h;
 }, 98 );
+
+// Handy und App: breite Kachel zum 52-Wochen-Programm mit Kurzfassung und Fortschritt
+function mxkonto_programm_mob( $uid ) {
+	$pr = mxkonto_programm( $uid );
+	$proz = $pr['akt'] ? min( 100, round( $pr['akt'] / $pr['gesamt'] * 100 ) ) : 0;
+	return '<a class="mxkonto-progmob" href="' . esc_url( $pr['url'] ) . '"><strong>Dein 52-Wochen-Programm</strong><em>Echte Veränderung entsteht durch kleine Schritte, die du regelmäßig gehst. Ein Jahr lang, Woche für Woche: ein Impuls, eine kleine Aufgabe und eine Frage.</em><span>' . ( $pr['akt'] ? 'Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . ' · weiter' : 'Mit Woche 1 starten' ) . '</span>' . ( $pr['akt'] ? '<i><b style="width:' . (int) $proz . '%"></b></i>' : '' ) . '</a>';
+}
