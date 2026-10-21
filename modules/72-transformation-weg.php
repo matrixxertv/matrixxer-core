@@ -137,11 +137,34 @@ function mxtf_weg_start() {
 	$h .= '</div><div class="mxtf-hub"><a href="' . esc_url( mxtf_url( array( 't' => 'trigger' ) ) ) . '">⚡ Mich hat etwas getriggert<small>In 30 Sekunden festhalten</small></a><a href="' . esc_url( mxtf_url( array( 't' => 'mini' ) ) ) . '">🌅 Meine 2 Minuten<small>Jeden Tag kurz</small></a><a class="gross" href="' . esc_url( mxtf_url( array( 'v' => 'begleiter' ) ) ) . '">💬 Einfach mit ' . esc_html( mxtf_name() ) . ' sprechen<small>Wenn du etwas auf dem Herzen hast</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Was er über mich weiß<small>Gedächtnis ansehen und ändern</small></a></div>';
 	return $h;
 }
+function mxtf_position( $id ) {
+	$p = mxtf_prog(); $gesamt = count( mxtf_sitzungen() ); $r = null; $fg = 0;
+	foreach ( mxtf_programm() as $m ) {
+		$n = count( $m['sitzungen'] ); $fm = 0; $idx = 0; $k = 0;
+		foreach ( $m['sitzungen'] as $x ) { $k++; if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $fm++; $fg++; } if ( $x['id'] === $id ) { $idx = $k; } }
+		if ( $idx ) { $r = array( 'modul' => $m['titel'], 'idx' => $idx, 'n' => $n, 'fm' => $fm ); }
+	}
+	if ( $r ) { $r['gesamt'] = $gesamt; $r['fg'] = $fg; }
+	return $r;
+}
+function mxtf_balken( $pr ) { return '<div style="height:8px;border-radius:99px;background:#e6e0fa;overflow:hidden;margin:4px 0 8px"><div style="height:100%;width:' . (int) max( 0, min( 100, $pr ) ) . '%;background:linear-gradient(90deg,#8a63ff,#5b34d1)"></div></div>'; }
+function mxtf_orientierung( $s, $wdh ) {
+	$q = mxtf_position( $s['id'] ); if ( ! $q ) { return '<h3 style="margin:0">' . esc_html( $s['titel'] ) . '</h3>'; }
+	$mod = $q['modul'];
+	$h = '<p class="mxk-small" style="margin:0 0 2px">Oberthema</p><p style="margin:0 0 8px;font-weight:700;font-size:1.05rem">' . esc_html( $mod ) . '</p>'
+		. '<p class="mxk-small" style="margin:0 0 2px">Unterthema' . ( $wdh ? ' · Wiederholung' : '' ) . '</p><h3 style="margin:0 0 10px">' . esc_html( $s['titel'] ) . '</h3>';
+	if ( 'ankommen' !== $s['id'] ) {
+		$h .= '<p class="mxk-small" style="margin:0">Sitzung ' . (int) $q['idx'] . ' von ' . (int) $q['n'] . ' in diesem Oberthema</p>' . mxtf_balken( 100 * $q['fm'] / max( 1, $q['n'] ) );
+	}
+	$h .= '<p class="mxk-small" style="margin:0">Im ganzen Programm: Sitzung ' . (int) $s['nr'] . ' von ' . (int) $q['gesamt'] . ' · ' . (int) $q['fg'] . ' geschafft</p>' . mxtf_balken( 100 * $q['fg'] / max( 1, $q['gesamt'] ) );
+	return $h;
+}
 function mxtf_weg_liste() {
 	$p = mxtf_prog(); $sess = mxtf_sess(); $jetzt = current_time( 'timestamp' );
 	$h = '<div class="mxk-card"><h3>Alle Sitzungen</h3><p class="mxk-small">✔ geschafft · 🔁 kommt zur Wiederholung · ▶ läuft. Du kannst jede Sitzung öffnen, auch außer der Reihe.</p></div>';
 	foreach ( mxtf_programm() as $i => $m ) {
-		$h .= '<details class="mxtf-b"' . ( 0 === $i || 1 === $i ? ' open' : '' ) . '><summary>' . esc_html( $m['titel'] ) . '</summary>';
+		$fm = 0; foreach ( $m['sitzungen'] as $x ) { if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $fm++; } }
+		$h .= '<details class="mxtf-b"' . ( 0 === $i || 1 === $i ? ' open' : '' ) . '><summary>' . esc_html( $m['titel'] ) . ' <small style="opacity:.7">· ' . $fm . ' von ' . count( $m['sitzungen'] ) . '</small></summary>';
 		foreach ( $m['sitzungen'] as $s ) {
 			$st = isset( $sess[ $s['id'] ] ) ? '▶' : ( isset( $p['wdh'][ $s['id'] ] ) ? '🔁' : ( isset( $p['done'][ $s['id'] ] ) ? '✔' : '○' ) );
 			$h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( $s['id'] ) ) . '"><span>' . $st . ' ' . esc_html( $s['titel'] ) . '</span><em>' . (int) $s['nr'] . '</em></a>';
@@ -180,7 +203,7 @@ function mxtf_sitzung_html( $id ) {
 	if ( ! isset( $all[ $id ] ) ) { $all[ $id ] = mxtf_sitzung_init( $s, $wdh ); mxtf_sess_save( $all ); }
 	$z = $all[ $id ]; $st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) );
 	$dots = ''; for ( $d = 0; $d < $z['n']; $d++ ) { $dots .= '<i class="' . ( $d < $z['step'] ? 'ok' : ( $d === $z['step'] ? 'on' : '' ) ) . '"></i>'; }
-	$h = $zur . '<div class="mxk-card">' . mxtf_kopf( ' · ' . esc_html( $s['modul'] ) . ', Sitzung ' . (int) $s['nr'] . ( $z['wdh'] ? ', Wiederholung' : '' ) ) . '<h3 style="margin:0">' . esc_html( $s['titel'] ) . '</h3></div>';
+	$h = $zur . '<div class="mxk-card">' . mxtf_kopf() . mxtf_orientierung( $s, $z['wdh'] ) . '</div>';
 	$h .= '<div class="mxk-card"><div class="mxtf-dots" id="mxtf-dots">' . $dots . '</div><div class="mxtf-chat" id="mxtf-chat">';
 	foreach ( $z['msgs'] as $x ) { $h .= mxtf_bubble( 'q' === $x['r'] ? 'a' : $x['r'], $x['t'] ); }
 	$letzt = $z['step'] >= $z['n'] - 1;
