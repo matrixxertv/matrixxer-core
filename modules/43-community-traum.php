@@ -659,11 +659,6 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	return isset( $n['traum'] ) ? $n : $t + array( 'traum' => array( 'Traumprotokoll', mxco_url( array( 'ansicht' => 'traum' ) ) ) );
 } );
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'traum' === $ans ? mxtr_html( $uid ) : $x; }, 10, 3 );
-add_filter( 'mxkonto_dashboard_extra', function ( $h, $uid ) {
-	if ( ! mxco_stand( $uid ) ) { return $h; }
-	$s = mxtr_serie_aktuell( $uid );
-	return $h . '<div class="mxkonto-zg"><div class="mxk-card"><h3>Traumprotokoll</h3><p class="mxk-small">' . ( $s >= 2 ? (int) $s . ' Tage in Folge. ' : '' ) . 'Halte fest, was du erlebt hast.</p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">Jetzt eintragen</a></div></div>';
-}, 11, 2 );
 
 // ---------------------------------------------------------------------------
 // Erinnerungs-Mail (stuendlicher Lauf, sendet nur morgens zwischen 7 und 11 Uhr)

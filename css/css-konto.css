@@ -47,15 +47,15 @@ body.mxkonto-seite .entry-title{margin-bottom:18px}
 .mxkonto-zb{margin:0 0 22px}
 .mxkonto-zb>.mxkonto-tag{display:inline-block;margin-bottom:10px}
 
-/* Handy und App: Konto zuerst, nur was die Person hat, keine Community */
-.mxkonto-mob{display:none}.mxkonto-m{display:none}
-@media(max-width:860px){
- .mxkonto-desk{display:none}.mxkonto-mob{display:block}
- body.mxkonto-dash-seite .woocommerce>.mxkonto-nav{display:none!important}
- body.mxkonto-seite .woocommerce>.mxkonto-nav .mxkonto-grp,body.mxkonto-seite .woocommerce>.mxkonto-nav .mxkonto-fuss{display:none!important}
- body.mxkonto-seite .woocommerce>.mxkonto-nav{padding:8px}
- .mxkonto-d{display:none}.mxkonto-m{display:inline}
- .mxkonto-mnav{display:block!important;margin-top:6px}
- .mxkonto-mnav .mxkonto-grp,.mxkonto-mnav .mxkonto-fuss{display:grid!important}
- .mxkonto-mnav .mxkonto-fuss{display:flex!important}
-}
+/* Konto: kompaktes Menue auf allen Geraeten, keine Community, nur was die Person hat */
+body.mxkonto-seite.woocommerce-account .woocommerce{display:block!important}
+.mxkonto-mob{display:block;max-width:640px}.mxkonto-mob .mxkonto-nav{position:static!important;display:block!important;margin-top:6px}
+.mxkonto-mnav .mxkonto-grp{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.mxkonto-mnav .mxkonto-gt{display:block;grid-column:1/-1;padding:6px 4px 0}
+.mxkonto-mnav a.mxkonto-item.mxkonto-lang,.mxkonto-mnav .mxkonto-grp a.mxkonto-item:last-child:nth-child(even){grid-column:1/-1}
+.mxkonto-mnav .mxkonto-fuss{display:flex!important}
+nav.mxkonto-back{position:static!important;display:block!important;background:none!important;border:0!important;padding:0!important;margin:0 0 16px!important}
+nav.mxkonto-back a.mxkonto-item{display:inline-block!important;width:auto!important;padding:10px 20px!important;border:1px solid #e4e0f2!important;border-radius:999px!important;background:#fff!important;font-size:15px!important}
+.mxkonto-mnav{padding:14px 16px!important;border-radius:22px}
+.mxkonto-mnav a.mxkonto-item{display:flex!important;align-items:center;justify-content:center;text-align:center;background:#fff!important;border:1px solid #e4e0f2!important;border-radius:14px!important;padding:13px 10px!important;margin:0!important;font-size:15.5px;min-height:46px;box-sizing:border-box}
+.mxkonto-mnav a.mxkonto-item:hover{background:#e9e4fb!important}
