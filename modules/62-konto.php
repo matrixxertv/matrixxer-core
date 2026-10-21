@@ -147,3 +147,12 @@ function mxkonto_programm_mob( $uid ) {
 	$proz = $pr['akt'] ? min( 100, round( $pr['akt'] / $pr['gesamt'] * 100 ) ) : 0;
 	return '<a class="mxkonto-progmob" href="' . esc_url( $pr['url'] ) . '"><strong>Dein 52-Wochen-Programm</strong><em>Echte Veränderung entsteht durch kleine Schritte, die du regelmäßig gehst. Ein Jahr lang, Woche für Woche: ein Impuls, eine kleine Aufgabe und eine Frage.</em><span>' . ( $pr['akt'] ? 'Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . ' · weiter' : 'Mit Woche 1 starten' ) . '</span>' . ( $pr['akt'] ? '<i><b style="width:' . (int) $proz . '%"></b></i>' : '' ) . '</a>';
 }
+
+// Kompakte 52-Wochen-Kachel auf der Community-Startseite, direkt unter den Zaehlern (zwei Spalten breit, nur so hoch wie eine Kachel)
+add_filter( 'mxco_oben', function ( $h, $uid ) {
+	if ( ! empty( $_GET['ansicht'] ) || ! empty( $_GET['bereich'] ) || ! empty( $_GET['woche'] ) ) { return $h; }
+	$pr = mxkonto_programm( $uid );
+	$proz = $pr['akt'] ? min( 100, round( $pr['akt'] / $pr['gesamt'] * 100 ) ) : 0;
+	$css = '<style>a.mxprog-k{display:block;box-sizing:border-box;width:50%;min-width:280px;margin:0 0 14px;padding:16px 20px;border-radius:18px;background:linear-gradient(135deg,#7c4dff,#5b35d6);color:#fff!important;text-decoration:none!important;min-height:110px}a.mxprog-k strong{display:block;font-size:17px;color:#fff}a.mxprog-k em{display:block;font-style:normal;margin:4px 0 8px;font-size:13.5px;line-height:1.4;color:#efe9ff}a.mxprog-k span{display:block;font-size:13px;font-weight:700;color:#fff;margin-bottom:6px}a.mxprog-k i{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}a.mxprog-k i b{display:block;height:100%;background:#fff;border-radius:99px}@media(max-width:700px){a.mxprog-k{width:100%}}.mxapp .mxprog{display:none!important}@media(max-width:860px){.mxprog{display:none!important}}</style>';
+	return $h . $css . '<a class="mxprog-k" href="' . esc_url( $pr['url'] ) . '"><strong>Dein 52-Wochen-Programm</strong><em>Kleine Schritte, regelmäßig gegangen: ein Jahr lang, Woche für Woche.</em><span>' . ( $pr['akt'] ? 'Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . ' · weiter' : 'Mit Woche 1 starten' ) . '</span>' . ( $pr['akt'] ? '<i><b style="width:' . (int) $proz . '%"></b></i>' : '' ) . '</a>';
+}, 21, 2 );
