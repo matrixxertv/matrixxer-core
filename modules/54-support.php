@@ -98,7 +98,8 @@ add_filter( 'the_content', function ( $c ) {
 
 // Inhaltsverzeichnis (Easy Table of Contents) auf der Community-Seite unsichtbar, bleibt aber im Code
 add_action( 'wp_head', function () {
-	if ( function_exists( 'mxco_is_page' ) && mxco_is_page() ) { echo '<style>#ez-toc-container{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}</style>'; }
+	$po = get_post(); $mx = $po && is_singular() && preg_match( '/\[mx_(app|community|wissen)/', (string) $po->post_content );
+	if ( $mx || ( function_exists( 'mxco_is_page' ) && mxco_is_page() ) ) { echo '<style>#ez-toc-container{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}</style>'; }
 }, 99 );
 
 // Footer: Link "Support & Feedback" (Deutsch /support/, Englisch /support-en/) direkt unter dem Datenschutz-Link
