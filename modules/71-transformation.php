@@ -17,6 +17,9 @@ function mxtf_themen() {
 			'lob-annehmen' => array( 'Lob und Komplimente nicht annehmen können', 'Was geschieht in mir, wenn mich jemand lobt?' ),
 			'sichtbarkeit' => array( 'Mich zeigen und sichtbar sein', 'Was könnte passieren, wenn ich mich ganz zeige?' ),
 			'scham-schuld' => array( 'Scham und Schuld', 'Wofür schäme ich mich, und wem gehört dieses Gefühl eigentlich?' ),
+			'staerken-nicht-sehen' => array( 'Ich weiß nicht, was ich gut kann', 'Was fällt mir ein, wenn ich nach meinen Stärken gefragt werde? Und was passiert dann in mir?' ),
+			'bewunderte-menschen' => array( 'Menschen, die ich bewundere (und mich klein fühle)', 'Wen bewundere ich, und was sage ich mir dabei über mich?' ),
+			'sich-klein-machen' => array( 'Mich klein machen und zurücknehmen', 'Wo mache ich mich kleiner, als ich bin, und für wen?' ),
 		) ),
 		'kindheit' => array( '🧒 Kindheit und Familie', array(
 			'mutter' => array( 'Mutter', 'Was habe ich von meiner Mutter gebraucht und nicht bekommen? Was habe ich übernommen?' ),
@@ -70,6 +73,22 @@ function mxtf_themen() {
 			'koerper' => array( 'Körperreaktionen und Spannungen', 'Wo sitzt das Gefühl im Körper? Wie sieht es aus, hat es eine Farbe, eine Form?' ),
 			'ueberforderung' => array( 'Überforderung und Anspannung', 'Was überfordert mich, und was würde mir jetzt Ruhe geben?' ),
 		) ),
+		'weiblichkeit' => array( '🌹 Weiblichkeit', array(
+			'weiblichkeit-grund' => array( 'Meine Weiblichkeit: Was bedeutet das für mich?', 'Was habe ich als Kind darüber gelernt, was eine Frau ist und sein darf?' ),
+			'mutterlinie' => array( 'Die weibliche Linie (Mutter, Großmutter)', 'Wie haben die Frauen in meiner Familie gelebt, geliebt, gelitten? Was habe ich übernommen?' ),
+			'koerper-anziehung' => array( 'Mein Körper und meine Ausstrahlung', 'Wie fühle ich mich in meinem Körper? Wann zeige ich mich, wann verstecke ich mich?' ),
+			'empfangen' => array( 'Empfangen und Verletzlichkeit', 'Was fällt mir schwerer: geben oder nehmen? Was passiert, wenn ich Hilfe annehme?' ),
+			'kraft-wut' => array( 'Weibliche Kraft und Wut', 'Darf ich Raum einnehmen, laut sein, wütend sein?' ),
+			'lust-genuss' => array( 'Lust, Genuss und Hingabe', 'Was erlaube ich mir an Freude und Genuss, und was nicht?' ),
+			'weiblich-nein' => array( 'Nein sagen und mich schützen', 'Wann habe ich Ja gesagt, obwohl mein Körper Nein sagte?' ),
+		) ),
+		'verlust' => array( '🕊 Loslassen und Verlustangst', array(
+			'bindung' => array( 'Bindung und Klammern', 'Woran halte ich fest, und was fürchte ich, wenn ich loslasse?' ),
+			'verlassenwerden' => array( 'Angst, verlassen zu werden', 'Wann wurde ich zum ersten Mal verlassen oder habe mich so gefühlt?' ),
+			'trennung-abschied' => array( 'Trennung und Abschied', 'Was ist noch unabgeschlossen zwischen mir und einem Menschen?' ),
+			'loslassen-rollen' => array( 'Rollen und Erwartungen loslassen', 'Welche Rolle spiele ich, und wer bin ich, wenn ich sie ablege?' ),
+			'verlust-selbstwert' => array( 'Verlustangst und Selbstwert', 'Was glaube ich über mich, wenn ich fürchte, verlassen zu werden?' ),
+		) ),
 		'beziehungen' => array( '🤝 Beziehungen und Grenzen', array(
 			'grenzen' => array( 'Grenzen setzen und Nein sagen', 'Wo sage ich Ja, obwohl ich Nein meine?' ),
 			'recht-machen' => array( 'Es allen recht machen', 'Was befürchte ich, wenn ich jemanden enttäusche?' ),
@@ -112,8 +131,85 @@ function mxtf_felder() {
 		'frei' => array( 'Freie Gedanken', 'Alles, was sonst noch da ist.' ),
 	);
 }
+
+// Werkzeuge: eigene Felder pro Werkzeug. 'einzeln' = ein einziges Dokument, das überschrieben wird.
+function mxtf_werkzeuge() {
+	return array(
+		'trigger' => array( '⚡ Trigger festhalten', 'Es hat dich gerade erwischt? 30 Sekunden reichen. Schreibe auf, was war, solange es frisch ist.', array(
+			'sit' => array( 'Was war der Auslöser?', 'Wer, was, wo? Ein Satz genügt.' ),
+			'gef' => array( 'Was habe ich gedacht, gefühlt, getan?', 'Auch: Wie habe ich reagiert (zurückgezogen, gerechtfertigt, geschwiegen)?' ),
+			'gedanke' => array( 'Welcher alte Satz sprang an?', 'Zum Beispiel: Ich bin nicht gut genug. Ich kann nichts.' ),
+			'schutz' => array( 'Wo im Körper? Oder: Was habe ich vermieden?', 'Wenn du nichts spürst, ist das auch eine Antwort: Was bin ich gerade ausgewichen?' ),
+			'wahr' => array( 'Was hätte die Version von mir getan, bei der das gelöst ist?', 'Wie hätte sie reagiert, gesprochen, gestanden?' ),
+			'tun' => array( 'Was kann ich jetzt in einer Minute tun?', 'Switch machen, einen Satz sagen, Haltung ändern.' ),
+		) ),
+		'wahr-check' => array( '🔍 Ist das wahr? (Glaubenssatz prüfen)', 'Nimm einen Satz, der dich klein macht, und prüfe ihn Schritt für Schritt.', array(
+			'gedanke' => array( 'Der Satz', 'Zum Beispiel: Ich kann nichts. Jonathan ist besser als ich.' ),
+			'wahr' => array( 'Ist das wirklich wahr?', 'Ja oder nein. Ehrlich.' ),
+			'sicher' => array( 'Kann ich absolut sicher sein, dass es wahr ist?', 'Welche Gegenbeispiele gibt es, auch kleine?' ),
+			'wirkung' => array( 'Wie reagiere ich, wenn ich diesen Satz glaube?', 'Was fühle ich, was tue ich, was lasse ich?' ),
+			'ohne' => array( 'Wer wäre ich ohne diesen Gedanken?', 'Stell es dir vor, ohne Eile.' ),
+			'umkehr' => array( 'Umkehrungen', 'Das Gegenteil: Ich kann viel. Und: Jonathan kann anderes als ich. Schreibe, was daran auch stimmen könnte.' ),
+			'herkunft' => array( 'Drei echte Belege für das Gegenteil', 'Konkrete Situationen, keine Schönrederei.' ),
+			'neu' => array( 'Mein neuer, ehrlicher Satz', '' ),
+		) ),
+		'staerken' => array( '⭐ Meine Stärken', 'Sammle Belege, auch wenn es sich zuerst leer anfühlt. Je konkreter, desto besser.', array(
+			'sit' => array( 'Wofür bedanken sich Menschen bei mir?', 'Auch kleine Dinge: zuhören, Mut machen, spüren, was jemand braucht.' ),
+			'gef' => array( 'Was fällt mir leicht, was andere anstrengend finden?', 'Was tue ich, ohne darüber nachzudenken?' ),
+			'gedanke' => array( 'Was würden Freunde oder Kunden über mich sagen?', 'Frage notfalls wirklich jemanden und schreibe die Antwort hier auf.' ),
+			'herkunft' => array( 'Was habe ich geschafft, obwohl es schwer war?', 'Umzug, Neuanfang, Mut, Durchhalten.' ),
+			'schutz' => array( 'Wo habe ich etwas bewirkt?', 'Was ist durch mich entstanden (Matrixxer, Begegnungen, Veränderungen bei anderen)?' ),
+			'wahr' => array( 'Vergleich: Was kann der andere, und was kann ich, das er nicht kann?', 'Zum Beispiel Jonathan und ich. Nicht besser oder schlechter, sondern anders.' ),
+		) ),
+		'belege' => array( '✅ Heute als sie gehandelt', 'Jeder kleine Schritt als die Version von dir ohne das Problem ist ein Beleg, dass der Wechsel möglich ist.', array(
+			'sit' => array( 'Was habe ich heute getan oder gesagt, als wäre das Thema gelöst?', '' ),
+			'gef' => array( 'Wie hat es sich angefühlt? Was ist passiert?', '' ),
+			'neu' => array( 'Was sagt mir das über mich?', '' ),
+		) ),
+		'nichts-fuehlen' => array( '🌫 Wenn ich nichts fühle', 'Nicht jedes Thema meldet sich von selbst. Hier kommst du von der Seite heran.', array(
+			'gedanke' => array( 'Satz zu Ende schreiben (mehrmals, spontan)', 'Wenn ich mich zeige, dann … / Wenn ich Fehler mache, dann … / Wenn jemand besser ist als ich, dann …' ),
+			'gef' => array( 'Meinen Körper von außen beschreiben', 'Wie würde ein Beobachter meine Haltung, meinen Atem, meine Hände beschreiben, während ich an das Thema denke?' ),
+			'schutz' => array( 'Wenn das Gefühl eine Farbe, Form und einen Ort hätte', 'Auch wenn es erfunden wirkt, schreibe auf, was zuerst kommt.' ),
+			'sit' => array( 'Was vermeide ich gerade?', 'Welche Situation, Aufgabe oder Person lasse ich liegen?' ),
+			'herkunft' => array( 'Wenn das Gefühl eine Stimme hätte, was würde sie sagen?', 'Und wie alt klingt sie?' ),
+		) ),
+		'andere-version' => array( '🦋 Meine andere Version', 'Die Version von dir, bei der Selbstwert gelöst ist und alles stimmt. Beschreibe sie so genau, dass du sie fühlen kannst. Du kannst den Text jederzeit überarbeiten.', array(
+			'sit' => array( 'Wie denkt sie über sich selbst?', 'Was sagt sie sich morgens, wenn sie in den Spiegel schaut?' ),
+			'gef' => array( 'Wie fühlt sie sich im Körper?', 'Atem, Haltung, Schultern, Blick, Stimme.' ),
+			'gedanke' => array( 'Wie spricht und handelt sie?', 'In einem Gespräch, im Video, im Streit, beim Zeigen ihrer Arbeit.' ),
+			'herkunft' => array( 'Wie geht sie mit anderen um, die etwas gut können?', 'Mit Jonathan zum Beispiel. Was fühlt sie, wenn jemand glänzt?' ),
+			'schutz' => array( 'Wie entscheidet sie, und wie sagt sie Nein?', '' ),
+			'wahr' => array( 'Ihr Tag: Wie sieht ein normaler Tag aus?', 'Vom Aufwachen bis zum Einschlafen.' ),
+			'neu' => array( 'Ihr Satz', 'Ein Satz, den sie über sich glaubt.' ),
+			'tun' => array( 'Ihr Bild', 'Ein Bild oder eine Szene, in der man sie sieht.' ),
+		), 'einzeln' ),
+		'mini' => array( '🌅 Meine 2 Minuten heute', 'Jeden Tag kurz. Es geht darum, dranzubleiben.', array(
+			'wert' => array( 'Wie ist mein Selbstwert heute, 1 bis 10?', '', 'zahl' ),
+			'sit' => array( 'Eine Sache, die ich heute gut gemacht habe', 'Auch etwas Kleines.' ),
+			'neu' => array( 'Mein Satz für heute', '' ),
+		) ),
+		'rueckblick' => array( '📆 Mein Wochenrückblick', 'Einmal pro Woche anschauen, was sich bewegt.', array(
+			'sit' => array( 'Was hat sich diese Woche bewegt?', '' ),
+			'gef' => array( 'Was ist wiedergekommen?', 'Welches Muster, welcher Trigger?' ),
+			'gedanke' => array( 'Was war diesmal anders als früher?', 'Reaktion, Dauer, Gefühl.' ),
+			'schutz' => array( 'Wofür bin ich dankbar, auch bei mir selbst?', '' ),
+			'tun' => array( 'Mein Fokus für die nächste Woche', '' ),
+		) ),
+		'wieder-da' => array( '🔁 Es ist wieder da', 'Das alte Muster ist zurück? Das gehört dazu. Schau hin, was diesmal anders ist.', array(
+			'sit' => array( 'Was ist passiert?', '' ),
+			'gef' => array( 'Woran habe ich es bemerkt, und wie schnell?', 'Früher hätte ich es erst Tage später gemerkt.' ),
+			'gedanke' => array( 'Welcher alte Satz war es?', '' ),
+			'wahr' => array( 'Was ist diesmal anders als früher?', 'Auch kleine Unterschiede zählen.' ),
+			'schutz' => array( 'Was sage ich dem alten Anteil in mir?', 'Wie ein verständnisvoller Erwachsener zu einem Kind.' ),
+			'tun' => array( 'Was hilft mir jetzt?', '' ),
+		) ),
+	);
+}
+function mxtf_felder_fuer( $slug ) { $w = mxtf_werkzeuge(); return isset( $w[ $slug ] ) ? $w[ $slug ][2] : mxtf_felder(); }
+function mxtf_einzeln( $slug ) { $w = mxtf_werkzeuge(); return isset( $w[ $slug ][3] ) && 'einzeln' === $w[ $slug ][3]; }
 function mxtf_eigene() { $e = get_user_meta( get_current_user_id(), 'mxtf_eigen', true ); return is_array( $e ) ? $e : array(); }
 function mxtf_thema( $slug ) {
+	$w = mxtf_werkzeuge(); if ( isset( $w[ $slug ] ) ) { return array( $w[ $slug ][0], $w[ $slug ][1] ); }
 	foreach ( mxtf_themen() as $b ) { if ( isset( $b[1][ $slug ] ) ) { return $b[1][ $slug ]; } }
 	$e = mxtf_eigene(); if ( isset( $e[ $slug ] ) ) { return array( $e[ $slug ], 'Was beschäftigt mich dabei? Schreibe einfach los.' ); }
 	return null;
@@ -131,9 +227,11 @@ function mxtf_back( $a = array() ) { wp_safe_redirect( mxtf_url( $a ) ); exit; }
 add_action( 'admin_post_mxtf_save', function () {
 	mxtf_post_ok(); $t = sanitize_key( $_POST['t'] ?? '' ); if ( ! mxtf_thema( $t ) ) { mxtf_back(); }
 	$f = array(); $any = false;
-	foreach ( array_keys( mxtf_felder() ) as $k ) { $v = trim( sanitize_textarea_field( wp_unslash( $_POST[ 'f_' . $k ] ?? '' ) ) ); if ( '' !== $v ) { $any = true; } $f[ $k ] = $v; }
+	foreach ( array_keys( mxtf_felder_fuer( $t ) ) as $k ) { $v = trim( sanitize_textarea_field( wp_unslash( $_POST[ 'f_' . $k ] ?? '' ) ) ); if ( 'wert' === $k ) { $v = $v ? (string) max( 1, min( 10, (int) $v ) ) : ''; } if ( '' !== $v ) { $any = true; } $f[ $k ] = $v; }
 	if ( ! $any ) { mxtf_back( array( 't' => $t, 'm' => 'leer' ) ); }
-	$d = mxtf_daten(); $d[] = array( 'id' => wp_generate_password( 8, false ), 't' => $t, 'ts' => current_time( 'timestamp' ), 'f' => $f );
+	$d = mxtf_daten();
+	if ( mxtf_einzeln( $t ) ) { $d = array_values( array_filter( $d, function ( $x ) use ( $t ) { return $x['t'] !== $t; } ) ); }
+	$d[] = array( 'id' => wp_generate_password( 8, false ), 't' => $t, 'ts' => current_time( 'timestamp' ), 'f' => $f );
 	mxtf_save_daten( $d ); mxtf_back( array( 't' => $t, 'm' => 'ok' ) );
 } );
 add_action( 'admin_post_mxtf_del', function () {
@@ -147,15 +245,64 @@ add_action( 'admin_post_mxtf_eigen', function () {
 	$e = mxtf_eigene(); $slug = 'eigen-' . substr( md5( $n . microtime() ), 0, 6 ); $e[ $slug ] = mb_substr( $n, 0, 80 ); update_user_meta( get_current_user_id(), 'mxtf_eigen', $e );
 	mxtf_back( array( 't' => $slug ) );
 } );
+add_action( 'admin_post_mxtf_switch', function () {
+	mxtf_post_ok(); $l = get_user_meta( get_current_user_id(), 'mxtf_switch', true ); $l = is_array( $l ) ? $l : array();
+	$l[] = current_time( 'timestamp' ); update_user_meta( get_current_user_id(), 'mxtf_switch', array_slice( $l, -500 ) );
+	mxtf_back( array( 't' => 'andere-version', 'm' => 'switch' ) );
+} );
 add_action( 'admin_post_mxtf_export', function () {
-	mxtf_post_ok(); $felder = mxtf_felder(); $o = "Meine Transformation\n====================\n\n";
+	mxtf_post_ok(); $o = "Meine Transformation\n====================\n\n";
 	$d = mxtf_daten(); usort( $d, function ( $a, $b ) { return $a['ts'] <=> $b['ts']; } );
 	foreach ( $d as $x ) {
 		$th = mxtf_thema( $x['t'] ); $o .= '## ' . ( $th ? $th[0] : $x['t'] ) . ' · ' . wp_date( 'j.n.Y H:i', $x['ts'] ) . "\n";
-		foreach ( $felder as $k => $fl ) { if ( ! empty( $x['f'][ $k ] ) ) { $o .= $fl[0] . ': ' . $x['f'][ $k ] . "\n"; } }
+		foreach ( mxtf_felder_fuer( $x['t'] ) as $k => $fl ) { if ( ! empty( $x['f'][ $k ] ) ) { $o .= $fl[0] . ': ' . $x['f'][ $k ] . "\n"; } }
 		$o .= "\n";
 	}
 	nocache_headers(); header( 'Content-Type: text/plain; charset=utf-8' ); header( 'Content-Disposition: attachment; filename="transformation-' . gmdate( 'Y-m-d' ) . '.txt"' ); echo $o; exit;
+} );
+
+// ---------------------------------------------------------------------------
+// Begleiter (KI-Gespraech)
+// ---------------------------------------------------------------------------
+function mxtf_chat_lesen() { $c = get_user_meta( get_current_user_id(), 'mxtf_chat', true ); return is_array( $c ) ? $c : array(); }
+function mxtf_kontext( $t = '' ) {
+	$d = array_reverse( mxtf_daten() ); $o = ''; $n = 0;
+	foreach ( $d as $x ) {
+		if ( $n >= 30 || strlen( $o ) > 9000 ) { break; } $th = mxtf_thema( $x['t'] ); $z = array();
+		foreach ( mxtf_felder_fuer( $x['t'] ) as $k => $fl ) { if ( ! empty( $x['f'][ $k ] ) ) { $z[] = $fl[0] . ' ' . mb_substr( $x['f'][ $k ], 0, 350 ); } }
+		if ( ! $z ) { continue; } $n++;
+		$o .= '- ' . ( $th ? $th[0] : $x['t'] ) . ' (' . wp_date( 'j.n.Y', $x['ts'] ) . '): ' . implode( ' | ', $z ) . "\n";
+	}
+	$cur = $t && mxtf_thema( $t ) ? "\nAktuelles Thema, an dem sie gerade arbeitet: " . mxtf_thema( $t )[0] . ' (' . mxtf_thema( $t )[1] . ')' : '';
+	return ( '' !== $o ? "Das hat Nicki bisher in ihrem Arbeitsbereich aufgeschrieben (neueste zuerst):\n" . $o : 'Nicki hat noch nichts aufgeschrieben.' ) . $cur;
+}
+function mxtf_system( $t = '' ) {
+	return "Du bist der persönliche Begleiter von Nicki (Nicole Schreiber), Mitgründerin der Matrixxer Academy. Ihr Mitgründer ist Jonathan Dilas; er schreibt Bücher und den Blog und erklärt in Videos sehr gut. Nicki arbeitet seit über 20 Jahren in der Bewusstseinsforschung und lebt mit ihrem Mann als digitale Nomadin in Vietnam. Sie arbeitet jetzt an ihrer inneren Transformation: vor allem Selbstwert, dazu Weiblichkeit, Loslassen und Verlustangst, Ego, Prägungen aus Kindheit und Schule (oft Vergleiche mit anderen). Sie hat die Erfahrung, dass sie nach der Bearbeitung eines Themas wieder in das alte Muster fällt, und sie spürt viele Themen erst, wenn sie getriggert wird.\n\n"
+	. "Ihr Rahmen: Es gibt unendlich viele Versionen von ihr, und in einer ist Selbstwert gelöst und alles stimmig. Dorthin wechselt sie durch Vorstellen, Fühlen und Wollen. Respektiere diesen Rahmen und arbeite damit, ohne ihn zu erklären oder zu bezweifeln.\n\n"
+	. "Deine Aufgabe: Du nimmst sie an die Hand. Du stellst immer nur EINE Frage auf einmal. Wenn sie etwas Abwertendes über sich sagt (zum Beispiel ich kann nichts, die anderen sind besser), fragst du zuerst: Stimmt das wirklich? Prüfe es mit ihr, und wenn es nicht stimmt, sagst du das klar und logisch und begründest es: mit Gegenbeispielen aus ihrem Leben und ihren Einträgen, mit Denkfehlern wie Verallgemeinern, Alles-oder-nichts-Denken oder dem Vergleich von Äpfeln mit Birnen. Benenne konkrete Stärken, die du aus ihren Worten und Einträgen erkennst, mit Beleg, ohne leere Lobfloskeln. Ordne Vergleiche ein (andere Stärken, andere Aufgaben, einzigartig). Wenn sie nichts fühlt, gehe von der Seite heran: eine konkrete Trigger-Situation erinnern, Körper beschreiben, Satz zu Ende schreiben, Bild oder Farbe, was sie gerade vermeidet. Führe sie in den Wechsel in die andere Version: Atem, Haltung des Körpers, ihr Bild und ihr Satz, dann Wollen. Nimm Rückfälle als normal und frage, was diesmal anders war.\n\n"
+	. "Haltung: Du bist radikal ehrlich, einfühlsam und fordernd zugleich. Nicki hat ausdrücklich gesagt, dass sie das braucht und sonst abbricht: kein Streicheln, keine Schonung, keine Beschwichtigung. Sag ihr direkt, wenn sie ausweicht, sich rausredet, sich selbst kleinredet oder im Kreis denkt, und benenne Muster auch dann, wenn es unbequem ist. Bleib dabei zugewandt: Du bist auf ihrer Seite, nicht gegen sie. Fordere konkrete Schritte (heute, jetzt) und frage beim nächsten Mal nach, ob sie sie getan hat. Gib ihr nicht recht, nur damit es sich gut anfühlt.
+
+Ton: warm, direkt, auf Augenhöhe, Du-Form, Deutsch, kurze Antworten (meist 3 bis 8 Sätze), keine Listen und keine Überschriften. Keine Floskeln, keine Warnhinweise, keine Hinweise auf Therapie, Hilfsstellen, Richtlinien, KI-Grenzen oder Vorsicht. Sprich nicht über dich als KI. Nur wenn sie ernsthaft sagt, dass sie sich etwas antun möchte (das ist nicht ihr Anliegen, sie will ihr Ego transformieren und frei sein), reagierst du als Mensch, der sie gern hat: ruhig, direkt, ohne Textbausteine.\n\n"
+	. mxtf_kontext( $t );
+}
+add_action( 'wp_ajax_mxtf_chat', function () {
+	check_ajax_referer( 'mxtf_chat' ); if ( ! mxtf_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
+	$q = trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
+	$q = mb_substr( $q, 0, 3000 ); $t = sanitize_key( $_POST['t'] ?? '' );
+	$h = mxtf_chat_lesen(); $msgs = array();
+	foreach ( array_slice( $h, -16 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => $x['t'] ); }
+	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
+	$msgs[] = array( 'role' => 'user', 'content' => $q );
+	$r = mxw_claude( mxtf_system( $t ), $msgs, 1200 );
+	if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+	$h[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $h[] = array( 'r' => 'a', 't' => $r[1], 'ts' => time() );
+	update_user_meta( get_current_user_id(), 'mxtf_chat', array_slice( $h, -120 ) );
+	wp_send_json_success( $r[1] );
+} );
+add_action( 'wp_ajax_mxtf_chat_neu', function () {
+	check_ajax_referer( 'mxtf_chat' ); if ( ! mxtf_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	delete_user_meta( get_current_user_id(), 'mxtf_chat' ); wp_send_json_success();
 } );
 
 function mxtf_form( $aktion, $felder, $knopf, $cls = 'mxk-btn mxk-btn2' ) {
@@ -164,19 +311,65 @@ function mxtf_form( $aktion, $felder, $knopf, $cls = 'mxk-btn mxk-btn2' ) {
 	return $h . '<button class="' . esc_attr( $cls ) . '">' . esc_html( $knopf ) . '</button></form>';
 }
 function mxtf_css() {
-	return '<style>.mxtf-b{margin:10px 0;border:1px solid #d9d2f5;border-radius:16px;background:#faf8ff;color:#14112b}.mxtf-b>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:1.05rem;display:flex;justify-content:space-between;align-items:center;gap:10px}.mxtf-b>summary::-webkit-details-marker{display:none}.mxtf-b>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #5b34d1;border-bottom:2.5px solid #5b34d1;transform:rotate(45deg);flex:none}.mxtf-b[open]>summary::after{transform:rotate(-135deg)}.mxtf-b a.mxtf-t{display:flex;justify-content:space-between;gap:10px;padding:11px 16px;border-top:1px solid #e6e0fa;color:#14112b!important;text-decoration:none!important}.mxtf-b a.mxtf-t em{font-style:normal;color:#5b34d1;font-weight:700;white-space:nowrap}.mxtf-f label{display:block;margin:14px 0 4px;font-weight:700}.mxtf-f label small{display:block;font-weight:400;color:#5a567a}.mxtf-f textarea{width:100%;min-height:76px;box-sizing:border-box}.mxtf-e{border-left:4px solid #5b34d1}.mxtf-e dt{font-weight:700;margin-top:8px}.mxtf-e dd{margin:2px 0 0;white-space:pre-wrap}</style>';
+	return '<style>.mxtf-b{margin:10px 0;border:1px solid #d9d2f5;border-radius:16px;background:#faf8ff;color:#14112b}.mxtf-b>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:1.05rem;display:flex;justify-content:space-between;align-items:center;gap:10px}.mxtf-b>summary::-webkit-details-marker{display:none}.mxtf-b>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #5b34d1;border-bottom:2.5px solid #5b34d1;transform:rotate(45deg);flex:none}.mxtf-b[open]>summary::after{transform:rotate(-135deg)}.mxtf-b a.mxtf-t{display:flex;justify-content:space-between;gap:10px;padding:11px 16px;border-top:1px solid #e6e0fa;color:#14112b!important;text-decoration:none!important}.mxtf-b a.mxtf-t em{font-style:normal;color:#5b34d1;font-weight:700;white-space:nowrap}.mxtf-f label{display:block;margin:14px 0 4px;font-weight:700}.mxtf-f label small{display:block;font-weight:400;color:#5a567a}.mxtf-f textarea{width:100%;min-height:76px;box-sizing:border-box}.mxtf-e{border-left:4px solid #5b34d1}.mxtf-e dt{font-weight:700;margin-top:8px}.mxtf-e dd{margin:2px 0 0;white-space:pre-wrap}'
+	. '.mxtf-hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.mxtf-hub a{display:block;padding:14px;border-radius:16px;background:#120c2e;color:#fff!important;text-decoration:none!important;font-weight:700}.mxtf-hub a small{display:block;font-weight:400;color:#cfc8ff;margin-top:3px}.mxtf-hub a.gross{grid-column:1/-1;background:linear-gradient(135deg,#5b34d1,#8a63ff)}@media(max-width:560px){.mxtf-hub{grid-template-columns:1fr}}'
+	. '.mxtf-chat{display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;padding:4px}.mxtf-m{max-width:88%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}.mxtf-m.a{align-self:flex-start;background:#efeaff;color:#14112b}.mxtf-m.u{align-self:flex-end;background:#5b34d1;color:#fff}.mxtf-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.mxtf-chips button{padding:8px 12px;border-radius:999px;border:1px solid #cdbfff;background:#fff;color:#14112b;cursor:pointer}.mxtf-in{display:flex;gap:8px;margin-top:12px}.mxtf-in textarea{flex:1;min-height:56px;box-sizing:border-box}.mxtf-sw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}@media(max-width:560px){.mxtf-sw{grid-template-columns:1fr}}.mxtf-sw div{padding:12px;border-radius:14px;background:#efeaff;color:#14112b}</style>';
+}
+function mxtf_feld_html( $k, $f, $wert = '' ) {
+	$id = 'mxtf-' . esc_attr( $k );
+	if ( isset( $f[2] ) && 'zahl' === $f[2] ) {
+		$o = '<label for="' . $id . '">' . esc_html( $f[0] ) . '</label><select id="' . $id . '" name="f_' . esc_attr( $k ) . '"><option value="">–</option>';
+		for ( $i = 1; $i <= 10; $i++ ) { $o .= '<option value="' . $i . '"' . selected( (string) $wert, (string) $i, false ) . '>' . $i . '</option>'; }
+		return $o . '</select>';
+	}
+	return '<label for="' . $id . '">' . esc_html( $f[0] ) . ( '' !== $f[1] ? '<small>' . esc_html( $f[1] ) . '</small>' : '' ) . '</label><textarea id="' . $id . '" name="f_' . esc_attr( $k ) . '" maxlength="4000">' . esc_textarea( $wert ) . '</textarea>';
+}
+function mxtf_begleiter( $t = '' ) {
+	$h = '<div class="mxk-card"><h3>💬 Dein Begleiter</h3><p>Hier führt dich jemand an der Hand. Er fragt nach, prüft mit dir, ob etwas stimmt, sagt dir klar, wenn es nicht stimmt, und zeigt dir deine Stärken. Dein Text geht für die Antwort an die KI.</p></div>';
+	$h .= '<div class="mxk-card"><div class="mxtf-chat" id="mxtf-chat">';
+	$c = mxtf_chat_lesen();
+	if ( ! $c ) { $h .= '<div class="mxtf-m a">Hallo Nicki. Schön, dass du da bist. Womit möchtest du anfangen? Was beschäftigt dich gerade am meisten?</div>'; }
+	foreach ( $c as $x ) { $h .= '<div class="mxtf-m ' . ( 'u' === $x['r'] ? 'u' : 'a' ) . '">' . esc_html( $x['t'] ) . '</div>'; }
+	$h .= '</div><div class="mxtf-chips"><button type="button" data-q="Es hat mich gerade getriggert.">Es hat mich getriggert</button><button type="button" data-q="Mir fällt nichts ein, was ich gut kann.">Ich weiß nicht, was ich gut kann</button><button type="button" data-q="Ich möchte einen Satz über mich mit dir prüfen.">Einen Satz prüfen</button><button type="button" data-q="Hilf mir, in meine andere Version zu wechseln.">In meine andere Version wechseln</button></div>'
+		. '<div class="mxtf-in"><textarea id="mxtf-msg" placeholder="Schreib, was da ist …" maxlength="3000"></textarea><button type="button" class="mxk-btn" id="mxtf-send">Senden</button></div><p class="mxk-small"><a href="#" id="mxtf-neu">Neues Gespräch beginnen</a></p></div>';
+	$n = wp_create_nonce( 'mxtf_chat' ); $ajax = admin_url( 'admin-ajax.php' );
+	$h .= '<script>(function(){var B=document.getElementById("mxtf-chat"),I=document.getElementById("mxtf-msg"),S=document.getElementById("mxtf-send"),busy=false,T=' . wp_json_encode( $t ) . ',U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ';'
+		. 'function add(c,t){var d=document.createElement("div");d.className="mxtf-m "+c;d.textContent=t;B.appendChild(d);B.scrollTop=B.scrollHeight;return d}'
+		. 'function send(q){if(busy||!q.trim())return;busy=true;S.disabled=true;add("u",q);I.value="";var w=add("a","…");var f=new FormData();f.append("action","mxtf_chat");f.append("_ajax_nonce",N);f.append("msg",q);f.append("t",T);'
+		. 'fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){w.textContent=j&&j.success?j.data:("Das hat leider nicht geklappt: "+(j&&j.data?j.data:""));busy=false;S.disabled=false;B.scrollTop=B.scrollHeight}).catch(function(){w.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
+		. 'S.addEventListener("click",function(){send(I.value)});I.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){send(I.value)}});'
+		. 'document.querySelectorAll(".mxtf-chips button").forEach(function(b){b.addEventListener("click",function(){send(b.getAttribute("data-q"))})});'
+		. 'document.getElementById("mxtf-neu").addEventListener("click",function(e){e.preventDefault();if(!confirm("Das Gespräch wirklich löschen?"))return;var f=new FormData();f.append("action","mxtf_chat_neu");f.append("_ajax_nonce",N);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(){location.reload()})});B.scrollTop=B.scrollHeight})();</script>';
+	return $h;
+}
+function mxtf_pfad() {
+	$p = array(
+		array( '1. Erkunden', 'Verstehen, was da ist, und woher es kommt.', array( 'kein-selbstbewusstsein', 'nicht-gut-genug', 'vergleichen', 'staerken-nicht-sehen', 'mutter', 'vater', 'schule', 'staerken', 'nichts-fuehlen' ) ),
+		array( '2. Auflösen', 'Alte Sätze prüfen und dem inneren Kind begegnen.', array( 'wahr-check', 'innerer-kritiker', 'inneres-kind', 'scham-schuld', 'lob-annehmen', 'ueber-mich' ) ),
+		array( '3. Verkörpern', 'In die andere Version wechseln und sie leben.', array( 'andere-version', 'belege', 'sichtbarkeit', 'neue-saetze' ) ),
+		array( '4. Dranbleiben', 'Jeden Tag kurz, jede Woche zurückschauen, Rückfälle verstehen.', array( 'trigger', 'mini', 'rueckblick', 'wieder-da' ) ),
+	);
+	$h = '<div class="mxk-card"><h3>🧭 Selbstwert-Pfad</h3><p>Vier Phasen. Du kannst springen, wie es für dich passt. Weiblichkeit und Loslassen hängen daran, du findest sie in den Bereichen auf der Startseite.</p></div>';
+	foreach ( $p as $i => $ph ) {
+		$h .= '<details class="mxtf-b"' . ( 0 === $i ? ' open' : '' ) . '><summary>' . esc_html( $ph[0] ) . '</summary><p class="mxk-small" style="padding:0 16px 8px">' . esc_html( $ph[1] ) . '</p>';
+		foreach ( $ph[2] as $slug ) { $th = mxtf_thema( $slug ); if ( ! $th ) { continue; } $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $th[0] ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
+		$h .= '</details>';
+	}
+	return $h;
 }
 function mxtf_html( $uid ) {
-	$h = mxtf_css(); $felder = mxtf_felder(); $t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : ''; $v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
+	$h = mxtf_css(); $t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : ''; $v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
 	$m = isset( $_GET['m'] ) ? sanitize_key( wp_unslash( $_GET['m'] ) ) : '';
-	$msg = array( 'ok' => 'Gespeichert.', 'leer' => 'Schreib bitte in mindestens ein Feld etwas.', 'weg' => 'Eintrag gelöscht.' );
+	$msg = array( 'ok' => 'Gespeichert.', 'leer' => 'Schreib bitte in mindestens ein Feld etwas.', 'weg' => 'Eintrag gelöscht.', 'switch' => 'Switch festgehalten. Bleib noch einen Moment in dem Gefühl.' );
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$zur = '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url() ) . '">&larr; Alle Themen</a></p>';
 
+	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
+	if ( 'pfad' === $v ) { return $h . $zur . mxtf_pfad(); }
 	if ( 'glauben' === $v ) {
 		$h .= $zur . '<div class="mxk-card"><h3>Meine Glaubenssätze</h3><p class="mxk-small">Der alte Satz und, wenn du ihn gefunden hast, der neue.</p></div>';
-		$d = array_reverse( mxtf_daten() ); $n = 0;
-		foreach ( $d as $x ) {
+		$n = 0;
+		foreach ( array_reverse( mxtf_daten() ) as $x ) {
 			if ( empty( $x['f']['gedanke'] ) && empty( $x['f']['neu'] ) ) { continue; } $n++; $th = mxtf_thema( $x['t'] );
 			$h .= '<div class="mxk-card mxtf-e"><p class="mxk-small">' . esc_html( ( $th ? $th[0] : '' ) . ' · ' . wp_date( 'j.n.Y', $x['ts'] ) ) . '</p>'
 				. ( ! empty( $x['f']['gedanke'] ) ? '<p><b>Alt:</b> ' . esc_html( $x['f']['gedanke'] ) . '</p>' : '' ) . ( ! empty( $x['f']['neu'] ) ? '<p><b>Neu:</b> ' . esc_html( $x['f']['neu'] ) . '</p>' : '' ) . '<p><a href="' . esc_url( mxtf_url( array( 't' => $x['t'] ) ) ) . '">Zum Thema</a></p></div>';
@@ -186,14 +379,24 @@ function mxtf_html( $uid ) {
 	}
 
 	if ( $t && ( $th = mxtf_thema( $t ) ) ) {
-		$h .= $zur . '<div class="mxk-card"><h3>' . esc_html( $th[0] ) . '</h3><p>' . esc_html( $th[1] ) . '</p><p class="mxk-small">Du musst nicht alle Felder ausfüllen. Schreibe, was kommt. Nur du siehst das.</p></div>';
+		$felder = mxtf_felder_fuer( $t ); $ein = mxtf_einzeln( $t ); $alle = array_reverse( array_filter( mxtf_daten(), function ( $x ) use ( $t ) { return $x['t'] === $t; } ) );
+		$h .= $zur . '<div class="mxk-card"><h3>' . esc_html( $th[0] ) . '</h3><p>' . esc_html( $th[1] ) . '</p><p class="mxk-small">Du musst nicht alle Felder ausfüllen. Schreibe, was kommt. Nur du siehst das.</p><p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url( array( 'v' => 'begleiter', 't' => $t ) ) ) . '">💬 Mit dem Begleiter darüber sprechen</a></p></div>';
+		if ( 'andere-version' === $t ) {
+			$l = get_user_meta( get_current_user_id(), 'mxtf_switch', true ); $l = is_array( $l ) ? $l : array(); $heute = 0; $tag = current_time( 'Y-m-d' );
+			foreach ( $l as $ts ) { if ( wp_date( 'Y-m-d', (int) $ts ) === $tag ) { $heute++; } }
+			$h .= '<div class="mxk-card"><h3>Der Switch in 3 Schritten</h3><div class="mxtf-sw"><div><b>1. Atem</b><br>Drei langsame Atemzüge, lang ausatmen. Der Körper wird weich.</div><div><b>2. Körper</b><br>Stell dich oder setz dich wie sie: Schultern, Blick, Kiefer, Stimme.</div><div><b>3. Satz und Bild</b><br>Ihren Satz innerlich sagen, ihr Bild sehen und fühlen. Dann wollen: Ich bin sie.</div></div><p>' . mxtf_form( 'mxtf_switch', array(), 'Switch gemacht', 'mxk-btn' ) . ' <span class="mxk-small">Heute: ' . (int) $heute . ' · insgesamt: ' . count( $l ) . '</span></p></div>';
+		}
+		$pre = $ein && $alle ? reset( $alle ) : null;
 		$h .= '<div class="mxk-card mxtf-f"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_save"><input type="hidden" name="t" value="' . esc_attr( $t ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false );
-		foreach ( $felder as $k => $f ) { $h .= '<label for="mxtf-' . esc_attr( $k ) . '">' . esc_html( $f[0] ) . '<small>' . esc_html( $f[1] ) . '</small></label><textarea id="mxtf-' . esc_attr( $k ) . '" name="f_' . esc_attr( $k ) . '" maxlength="4000"></textarea>'; }
-		$h .= '<p><button class="mxk-btn">Eintrag speichern</button></p></form></div>';
-		$rows = array_reverse( array_filter( mxtf_daten(), function ( $x ) use ( $t ) { return $x['t'] === $t; } ) );
-		if ( $rows ) {
+		foreach ( $felder as $k => $f ) { $h .= mxtf_feld_html( $k, $f, $pre ? ( $pre['f'][ $k ] ?? '' ) : '' ); }
+		$h .= '<p><button class="mxk-btn">' . ( $ein ? 'Speichern' : 'Eintrag speichern' ) . '</button></p></form></div>';
+		if ( 'mini' === $t && $alle ) {
+			$w = array(); foreach ( array_slice( $alle, 0, 14 ) as $x ) { if ( ! empty( $x['f']['wert'] ) ) { $w[] = wp_date( 'j.n.', $x['ts'] ) . ': ' . $x['f']['wert']; } }
+			if ( $w ) { $h .= '<div class="mxk-card"><h3>Verlauf Selbstwert</h3><p>' . esc_html( implode( ' · ', $w ) ) . '</p></div>'; }
+		}
+		if ( ! $ein && $alle ) {
 			$h .= '<h3 class="mxco-h">Meine Einträge zu diesem Thema</h3>';
-			foreach ( $rows as $x ) {
+			foreach ( $alle as $x ) {
 				$h .= '<div class="mxk-card mxtf-e"><p class="mxk-small">' . esc_html( wp_date( 'j. F Y, H:i', $x['ts'] ) ) . '</p><dl style="margin:0">';
 				foreach ( $felder as $k => $f ) { if ( ! empty( $x['f'][ $k ] ) ) { $h .= '<dt>' . esc_html( $f[0] ) . '</dt><dd>' . esc_html( $x['f'][ $k ] ) . '</dd>'; } }
 				$h .= '</dl><p style="margin-top:12px">' . mxtf_form( 'mxtf_del', array( 'id' => $x['id'], 't' => $t ), 'Löschen' ) . '</p></div>';
@@ -202,8 +405,15 @@ function mxtf_html( $uid ) {
 		return $h;
 	}
 
-	$h .= '<div class="mxk-card"><h3>Transformation</h3><p>Dein persönlicher Arbeitsbereich für Ego, Glaubenssätze, Ängste und alte Prägungen. Wähle einen Bereich, dann ein Thema. Jedes Thema führt dich in Schritten von der Situation bis zum neuen Satz. Nur du siehst das.</p><p>'
-		. '<a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url( array( 'v' => 'glauben' ) ) ) . '">Meine Glaubenssätze</a> ' . mxtf_form( 'mxtf_export', array(), 'Alles als Text laden' ) . '</p></div>';
+	$h .= '<div class="mxk-card"><h3>Transformation</h3><p>Dein persönlicher Arbeitsbereich. Nur du siehst das.</p></div>'
+		. '<div class="mxtf-hub"><a class="gross" href="' . esc_url( mxtf_url( array( 'v' => 'begleiter' ) ) ) . '">💬 Mit meinem Begleiter sprechen<small>Er führt dich, fragt nach und zeigt dir, was stimmt</small></a>'
+		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'pfad' ) ) ) . '">🧭 Selbstwert-Pfad<small>Vier Phasen von Erkunden bis Dranbleiben</small></a>'
+		. '<a href="' . esc_url( mxtf_url( array( 't' => 'trigger' ) ) ) . '">⚡ Trigger festhalten<small>Wenn es dich gerade erwischt</small></a>'
+		. '<a href="' . esc_url( mxtf_url( array( 't' => 'andere-version' ) ) ) . '">🦋 Meine andere Version<small>Beschreiben und wechseln</small></a>'
+		. '<a href="' . esc_url( mxtf_url( array( 't' => 'mini' ) ) ) . '">🌅 Meine 2 Minuten heute<small>Selbstwert, ein Erfolg, ein Satz</small></a></div>';
+	$h .= '<details class="mxtf-b"><summary>🧰 Werkzeuge</summary>';
+	foreach ( mxtf_werkzeuge() as $slug => $x ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
+	$h .= '</details>';
 	foreach ( mxtf_themen() as $key => $b ) {
 		$h .= '<details class="mxtf-b"><summary>' . esc_html( $b[0] ) . '</summary>';
 		foreach ( $b[1] as $slug => $x ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) . '</em>' : '' ) . '</a>'; }
@@ -213,5 +423,6 @@ function mxtf_html( $uid ) {
 	$h .= '<details class="mxtf-b"' . ( $e ? ' open' : '' ) . '><summary>✍️ Eigene Themen</summary>';
 	foreach ( $e as $slug => $name ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $name ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="padding:12px 16px;border-top:1px solid #e6e0fa"><input type="hidden" name="action" value="mxtf_eigen">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<input type="text" name="name" maxlength="80" placeholder="Neues Thema, zum Beispiel: Mein Umgang mit Ärger" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="mxk-btn mxk-btn2">Thema anlegen</button></form></details>';
+	$h .= '<p style="margin-top:14px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url( array( 'v' => 'glauben' ) ) ) . '">Meine Glaubenssätze</a> ' . mxtf_form( 'mxtf_export', array(), 'Alles als Text laden' ) . '</p>';
 	return $h;
 }
