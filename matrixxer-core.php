@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.66.8
+ * Version: 1.66.9
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.66.8' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.66.9' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -348,7 +348,11 @@ add_action( 'admin_menu', function () {
 		foreach ( $submenu['matrixxer-core'] as $it ) {
 			if ( isset( $it[2] ) && 'mxw' === $it[2] ) { $mxw = $it; } else { $rest[] = $it; }
 		}
-		if ( $mxw ) { array_splice( $rest, 1, 0, array( $mxw ) ); $submenu['matrixxer-core'] = $rest; }
+		if ( $mxw ) {
+			$pos = count( $rest );
+			foreach ( $rest as $i => $r ) { if ( isset( $r[2] ) && false !== strpos( (string) $r[2], 'tab=keys' ) ) { $pos = $i; break; } }
+			array_splice( $rest, $pos, 0, array( $mxw ) ); $submenu['matrixxer-core'] = $rest;
+		}
 	}
 	if ( ! is_array( $_registered_pages ) ) { $_registered_pages = array(); }
 	foreach ( array( 'toplevel_page_mxw', 'matrixxer-core_page_mxw', 'admin_page_mxw', 'tools_page_mxw' ) as $h ) {
@@ -362,11 +366,15 @@ function mxc_page() {
 	$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'module';
 	$msgs = array( 'saved' => 'Gespeichert. Bei Änderungen am Aussehen bitte LiteSpeed und Cloudflare leeren.', 'deleted' => 'Modul gelöscht.',
 		'empty' => 'Bitte Titel und Code ausfüllen.', 'nodir' => 'Die Datei konnte nicht geschrieben werden (Ordner wp-content nicht beschreibbar).', 'syntax' => 'Der PHP-Code hat einen Syntaxfehler und wurde nicht gespeichert.', 'checked' => 'Update-Prüfung abgeschlossen.' );
-	echo '<div class="wrap"><h1>Matrixxer Core</h1><h2 class="nav-tab-wrapper">';
-	foreach ( array( 'module' => 'Module', 'wissen' => 'Wissens-KI', 'custom' => 'Eigenes Modul / neu', 'keys' => 'Zugangsdaten', 'updates' => 'Updates' ) as $t => $l ) {
-		echo '<a class="nav-tab' . ( $t === $tab ? ' nav-tab-active' : '' ) . '" href="' . mxc_tab_url( $t ) . '">' . esc_html( $l ) . '</a>';
+	$titel = array( 'keys' => 'Zugangsdaten', 'updates' => 'Updates', 'wissen' => 'Wissens-KI' );
+	echo '<div class="wrap"><h1>' . esc_html( $titel[ $tab ] ?? 'Code Snippets' ) . '</h1>';
+	if ( ! isset( $titel[ $tab ] ) ) {
+		echo '<h2 class="nav-tab-wrapper">';
+		foreach ( array( 'module' => 'Code Snippets', 'custom' => 'Eigenes Snippet / neu' ) as $t => $l ) {
+			echo '<a class="nav-tab' . ( $t === $tab ? ' nav-tab-active' : '' ) . '" href="' . mxc_tab_url( $t ) . '">' . esc_html( $l ) . '</a>';
+		}
+		echo '</h2>';
 	}
-	echo '</h2>';
 	if ( isset( $_GET['msg'], $msgs[ $_GET['msg'] ] ) ) {
 		$bad = in_array( $_GET['msg'], array( 'empty', 'nodir', 'syntax' ), true );
 		echo '<div class="notice notice-' . ( $bad ? 'error' : 'success' ) . '"><p>' . esc_html( $msgs[ $_GET['msg'] ] );
