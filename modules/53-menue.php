@@ -175,7 +175,7 @@ function mxm_tabs( $aktiv ) {
 add_action( 'admin_init', function () {
 	global $mxm_E; if ( ! mxm_an() || empty( $mxm_E ) || empty( $_GET['page'] ) || 'matrixxer-zentrale' !== sanitize_key( wp_unslash( $_GET['page'] ) ) || empty( $_GET['gruppe'] ) ) { return; }
 	$gw = sanitize_title( wp_unslash( $_GET['gruppe'] ) );
-	foreach ( $mxm_E as $g => $items ) { if ( sanitize_title( $g ) === $gw && 1 === count( $items ) ) { wp_safe_redirect( admin_url( $items[0]['url'] ) ); exit; } }
+	foreach ( $mxm_E as $g => $items ) { if ( sanitize_title( $g ) === $gw && ( 1 === count( $items ) || 'YouTube Auto Blogger' === $g ) ) { wp_safe_redirect( admin_url( $items[0]['url'] ) ); exit; } }
 } );
 function mxm_seite() {
 	global $mxm_E; if ( ! current_user_can( 'manage_options' ) ) { return; }
