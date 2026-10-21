@@ -139,5 +139,11 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	} else {
 		$h .= '<p>Du startest mit Woche 1 und gehst in deinem eigenen Tempo weiter.</p>' . mxco_form( 'mxco_start', array(), 'Mit Woche 1 starten', 'mxk-btn', '<p class="mxk-small"><label><input type="checkbox" name="mxcx_mail" value="1"> Ich möchte einmal pro Woche eine Erinnerung per E-Mail mit meiner aktuellen Woche (jederzeit abbestellbar).</label></p>' );
 	}
-	return $h . '</div></div>';
+	$h .= '</div></div>';
+	// Handy und App: wer schon dabei ist, sieht oben eine kleine Karte mit dem Weiter-Knopf (der lange Text folgt darunter)
+	if ( $pr['akt'] && function_exists( 'mxa_ist_app' ) && mxa_ist_app() ) {
+		$top = '<div class="mxk-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;margin:0 0 16px"><div><b>Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . '</b><br><span class="mxk-small">Du gehst in deinem eigenen Tempo weiter.</span></div><a class="mxk-btn" style="text-decoration:none" href="' . esc_url( $pr['url'] ) . '">Weiter</a></div>';
+		return $top . $h;
+	}
+	return $h;
 }, 10, 3 );
