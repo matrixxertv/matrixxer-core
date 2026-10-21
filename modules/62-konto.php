@@ -24,6 +24,7 @@ add_filter( 'body_class', function ( $c ) {
 		$c[] = 'mxkonto-seite'; global $wp; $ep = function_exists( 'WC' ) && WC()->query ? WC()->query->get_current_endpoint() : '';
 		foreach ( array( 'meine-kurse', 'meine-zugaenge', 'delete-account' ) as $own ) { if ( isset( $wp->query_vars[ $own ] ) ) { $ep = $own; } }
 		if ( '' === $ep ) { $c[] = 'mxkonto-dash-seite'; }
+		if ( 'edit-account' === $ep ) { $c[] = ( isset( $_GET['teil'] ) && 'passwort' === $_GET['teil'] ) ? 'mxkonto-teil-pw' : 'mxkonto-teil-det'; }
 	}
 	return $c;
 } );
@@ -53,6 +54,7 @@ function mxkonto_nav() {
 	global $wp;
 	foreach ( array( 'meine-kurse', 'meine-zugaenge', 'delete-account' ) as $own ) { if ( isset( $wp->query_vars[ $own ] ) ) { $cur = $own; } }
 	if ( '' === $cur ) { $cur = 'dashboard'; }
+	$teil = isset( $_GET['teil'] ) ? sanitize_key( wp_unslash( $_GET['teil'] ) ) : '';
 	$nur = isset( $_GET['nur'] ) ? sanitize_key( wp_unslash( $_GET['nur'] ) ) : '';
 	$item = function ( $label, $url, $active = false ) { return '<a class="mxkonto-item' . ( $active ? ' is-active' : '' ) . '" href="' . esc_url( $url ) . '"' . ( $active ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>'; };
 	$hat = mxkonto_hat();
@@ -60,7 +62,8 @@ function mxkonto_nav() {
 	$h = '<nav class="mxkonto-nav mxkonto-side" aria-label="Kontobereich">' . $item( 'Übersicht', mxkonto_endpoint_url( 'dashboard' ), 'dashboard' === $cur );
 	$h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Mein Konto</span>'
 		. $item( 'Bestellungen', mxkonto_endpoint_url( 'orders' ), in_array( $cur, array( 'orders', 'view-order' ), true ) )
-		. $item( 'Kontodetails & Passwort', mxkonto_endpoint_url( 'edit-account' ), 'edit-account' === $cur )
+		. $item( 'Kontodetails', mxkonto_endpoint_url( 'edit-account' ), 'edit-account' === $cur && 'passwort' !== $teil )
+		. $item( 'Passwort ändern', add_query_arg( 'teil', 'passwort', mxkonto_endpoint_url( 'edit-account' ) ), 'edit-account' === $cur && 'passwort' === $teil )
 		. $item( 'Adressen', mxkonto_endpoint_url( 'edit-address' ), 'edit-address' === $cur ) . '</div>';
 	$z = '';
 	if ( $hat['kurse'] ) { $z .= $item( 'Meine Kurse', mxkonto_endpoint_url( 'meine-kurse' ), 'meine-kurse' === $cur ); }
@@ -87,7 +90,8 @@ function mxkonto_mobil( $uid, $vor ) {
 	$h = '<div class="mxkonto-mob"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><nav class="mxkonto-nav mxkonto-mnav" aria-label="Mein Konto">';
 	$h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Mein Konto</span>'
 		. $item( 'Bestellungen', mxkonto_endpoint_url( 'orders' ) )
-		. $item( 'Kontodetails & Passwort', mxkonto_endpoint_url( 'edit-account' ) )
+		. $item( 'Kontodetails', mxkonto_endpoint_url( 'edit-account' ) )
+		. $item( 'Passwort ändern', add_query_arg( 'teil', 'passwort', mxkonto_endpoint_url( 'edit-account' ) ) )
 		. $item( 'Adressen', mxkonto_endpoint_url( 'edit-address' ), ' mxkonto-lang' ) . '</div>';
 	$z = '';
 	if ( $hat['kurse'] ) { $z .= $item( 'Meine Kurse', mxkonto_endpoint_url( 'meine-kurse' ), ' mxkonto-lang' ); }

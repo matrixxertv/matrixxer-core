@@ -62,3 +62,7 @@ body.mxkonto-seite .entry-title{margin-bottom:18px}
  nav.mxkonto-back{position:static!important;display:block!important;background:none!important;border:0!important;padding:0!important;margin:0 0 16px!important}
  nav.mxkonto-back a.mxkonto-item{display:inline-block!important;width:auto!important;padding:10px 20px!important;border:1px solid #e4e0f2!important;border-radius:999px!important;background:#fff!important;font-size:15px!important}
 }
+
+/* Kontodetails und Passwort getrennt (Felder bleiben im Formular, werden nur ausgeblendet) */
+body.mxkonto-teil-pw form.woocommerce-EditAccountForm>p.form-row,body.mxkonto-teil-pw form.woocommerce-EditAccountForm>.clear,body.mxkonto-teil-pw form.woocommerce-EditAccountForm>#account_display_name+em,body.mxkonto-teil-pw form.woocommerce-EditAccountForm>span:not(.password-input){display:none}
+body.mxkonto-teil-det form.woocommerce-EditAccountForm>fieldset{display:none}
