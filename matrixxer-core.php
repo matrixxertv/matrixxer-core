@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.65.22
+ * Version: 1.65.23
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.65.22' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.65.23' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -229,6 +229,7 @@ add_action( 'admin_post_mxc_reach_laden', function () {
 			if ( is_wp_error( $r ) ) { $res['log'][] = $pfad . ': ' . $r->get_error_message(); return null; }
 			$code = (int) wp_remote_retrieve_response_code( $r ); $body = (string) wp_remote_retrieve_body( $r );
 			$res['log'][] = $pfad . ': HTTP ' . $code . ( 200 !== $code ? ' ' . mb_substr( wp_strip_all_tags( $body ), 0, 120 ) : '' );
+			if ( 200 === $code && false !== strpos( $pfad, '/tags' ) ) { $res['roh'] = mb_substr( $body, 0, 2500 ); }
 			return 200 === $code ? json_decode( $body, true ) : null;
 		};
 		$prof = array(); mxc_reach_finde( $get( 'profiles' ), $prof );
@@ -501,6 +502,7 @@ function mxc_tab_keys() {
 		echo '<div style="background:#eaf7ee;border:1px solid #1a7f37;padding:14px 18px;margin:0 0 18px;max-width:900px"><h3 style="margin-top:0">Reach-Gruppen</h3>';
 		if ( $rr['liste'] ) { foreach ( $rr['liste'] as $pfad => $l ) { echo '<p><b>' . esc_html( $pfad ) . '</b></p><table class="widefat striped"><tbody>'; foreach ( $l as $u => $n ) { echo '<tr><td>' . esc_html( $n ) . '</td><td><input type="text" readonly onclick="this.select()" style="width:100%" value="' . esc_attr( $u ) . '"></td></tr>'; } echo '</tbody></table>'; } }
 		else { echo '<p>Nichts gefunden.</p>'; }
+		if ( ! empty( $rr['roh'] ) ) { echo '<p><b>Rohantwort der Tags:</b></p><textarea readonly rows="10" style="width:100%;font-family:monospace;font-size:12px" onclick="this.select()">' . esc_textarea( $rr['roh'] ) . '</textarea>'; }
 		echo '<p style="color:#646970;font-size:12px">' . esc_html( implode( ' | ', $rr['log'] ) ) . '</p></div>';
 	}
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 18px">'; wp_nonce_field( 'mxc_reach_laden' );
