@@ -58,6 +58,7 @@ function mxa_kacheln() {
 		if ( false !== strpos( $u, 'ansicht=bereich' ) ) { $x[1] = 'Mein Fortschritt'; $x[2] = 'Woche, Übungen, Level, Abzeichen und Reise'; }
 		$k[] = $x;
 	}
+	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() ) { $k[] = array( '🦋', 'Transformation', 'Nur für dich', mxtf_url() ); }
 	if ( function_exists( 'mxap_ok' ) && mxap_ok() ) { $k[] = array( '🛠', 'Admin', 'Fragen, Support, Freigaben', mxap_url() ); }
 	return $k;
 }
@@ -91,14 +92,14 @@ function mxa_css_kacheln() {
 // Kachel-Menue statt der Reiter auf der Community-Startseite (Computer); in der App bleiben die schmalen Reiter
 function mxa_tab_kachel( $k, $x ) {
 	$icons = array( 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls der Woche' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', 'Kurz eintragen' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'atmen' => array( '🌬', 'Atemübungen' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
-		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'geschichten' => array( '⭐', 'Erfolgsgeschichten' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ) );
+		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'geschichten' => array( '⭐', 'Erfolgsgeschichten' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ), 'transformation' => array( '🦋', 'Nur für dich' ) );
 	$i = $icons[ $k ] ?? array( '✦', '' );
 	return '<a class="mxa-k" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . ( $i[1] ? '<span class="mxa-u">' . esc_html( $i[1] ) . '</span>' : '' ) . '</a>';
 }
 add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 	if ( mxa_ist_app() ) { return $h; }
 	if ( 'uebersicht' !== $aktiv ) {
-		$ic = array( 'tag' => '🔮', 'woche' => '📅', 'lesen' => '📖', 'tagebuch' => '📓', 'traum' => '🌙', 'zaehler' => '🔢', 'atmen' => '🌬', 'bereich' => '👤', 'reise' => '🧭', 'geschenke' => '🎁', 'geschichten' => '⭐', 'flux' => '🔮', 'buddy' => '🤝', 'uebung' => '🎯', 'mediathek' => '🎬', 'admin' => '🛠' );
+		$ic = array( 'tag' => '🔮', 'woche' => '📅', 'lesen' => '📖', 'tagebuch' => '📓', 'traum' => '🌙', 'zaehler' => '🔢', 'atmen' => '🌬', 'bereich' => '👤', 'reise' => '🧭', 'geschenke' => '🎁', 'geschichten' => '⭐', 'flux' => '🔮', 'buddy' => '🤝', 'uebung' => '🎯', 'mediathek' => '🎬', 'admin' => '🛠', 'transformation' => '🦋' );
 		$o = '<style>.mxa-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:0 0 16px}.mxa-mini a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;background:#120c2e;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;font-size:13.5px;font-weight:700;line-height:1.2;text-align:center}.mxa-mini a i{font-style:normal;font-size:20px;line-height:1.1}.mxa-mini a.is-on{background:linear-gradient(180deg,#7c4dff,#4b2fd0);border-color:#9a7bff}</style><nav class="mxa-mini" aria-label="Community">';
 		foreach ( $t as $k => $x ) { $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . ( $ic[ $k ] ?? '✦' ) . '</i>' . esc_html( $x[0] ) . '</a>'; }
 		return $o . '</nav>';
