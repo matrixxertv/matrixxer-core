@@ -92,7 +92,7 @@ function mxkonto_mobil( $uid, $vor ) {
 		. $item( 'Bestellungen', mxkonto_endpoint_url( 'orders' ) )
 		. $item( 'Kontodetails', mxkonto_endpoint_url( 'edit-account' ) )
 		. $item( 'Passwort ändern', add_query_arg( 'teil', 'passwort', mxkonto_endpoint_url( 'edit-account' ) ) )
-		. $item( 'Adressen', mxkonto_endpoint_url( 'edit-address' ), ' mxkonto-lang' ) . '</div>';
+		. $item( 'Adressen', mxkonto_endpoint_url( 'edit-address' ) ) . '</div>';
 	$z = '';
 	if ( $hat['kurse'] ) { $z .= $item( 'Meine Kurse', mxkonto_endpoint_url( 'meine-kurse' ), ' mxkonto-lang' ); }
 	if ( $hat['bereiche'] ) { $z .= $item( 'Meine Mitgliederbereiche', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ), ' mxkonto-lang' ); }
