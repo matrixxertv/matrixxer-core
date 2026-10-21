@@ -257,12 +257,13 @@ function mxz_url( $c ) {
 	if ( 'atem' === $c['slug'] && function_exists( 'mxat_html' ) ) { return mxco_url( array( 'ansicht' => 'atmen' ) ); }
 	return mxco_url( array( 'ansicht' => 'zaehler', 'z' => $c['slug'] ) );
 }
-function mxz_strip_html( $uid ) {
+function mxz_strip_html( $uid, $nurplus = false ) {
 	$liste = mxz_liste(); if ( ! $liste ) { return ''; }
+	if ( $nurplus ) { $liste = array_filter( $liste, function ( $c ) { return 'tipp' === $c['art']; } ); if ( ! $liste ) { return ''; } }
 	$h = mxz_css_js() . '<div class="mxz-strip" style="--mxn:' . max( 1, min( 7, count( $liste ) ) ) . '">';
 	foreach ( $liste as $c ) {
 		$s = mxz_stand( $uid, $c ); $z = $c['slug']; $url = mxz_url( $c );
-		$h .= '<div class="mxz-mini"><a class="mxz-ml" href="' . esc_url( $url ) . '"><span class="mxz-mi">' . esc_html( $c['icon'] ) . '</span><span class="mxz-mz" data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span><span class="mxz-mk" data-mxz="' . esc_attr( $z ) . ':klein">' . esc_html( $s['klein'] ) . '</span><span class="mxz-mn">' . esc_html( $c['titel'] ) . '</span></a>';
+		$h .= '<div class="mxz-mini"><a class="mxz-ml"' . ( $nurplus ? ' style="pointer-events:none;cursor:default"' : ' href="' . esc_url( $url ) . '"' ) . '><span class="mxz-mi">' . esc_html( $c['icon'] ) . '</span><span class="mxz-mz" data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span><span class="mxz-mk" data-mxz="' . esc_attr( $z ) . ':klein">' . esc_html( $s['klein'] ) . '</span><span class="mxz-mn">' . esc_html( $c['titel'] ) . '</span></a>';
 		if ( 'tipp' === $c['art'] ) { $h .= mxz_form( 'mxz_plus', $c, '+ 1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) ); }
 		$h .= '</div>';
 	}
@@ -361,7 +362,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
 	if ( in_array( $a, array( 'zaehler', 'rc', 'atmen' ), true ) ) { return $h; }
-	return $h . mxz_strip_html( $uid );
+	return $h . mxz_strip_html( $uid, '' !== $a ); // auf Unterseiten nur die +1-Knoepfe, ohne Link zur Zaehler-Seite
 }, 20, 2 );
 
 // ---------------------------------------------------------------------------

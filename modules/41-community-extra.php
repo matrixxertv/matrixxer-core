@@ -90,6 +90,7 @@ add_filter( 'mxco_aside', function ( $h, $uid ) { return $h . mxcb_html( $uid );
 add_filter( 'mxkonto_dashboard_extra', function ( $h, $uid ) { return $h . '<div class="mxkonto-zg">' . mxcb_html( $uid, 'Deine Abzeichen' ) . '</div>'; }, 10, 2 );
 // Hinweis bei neuem Abzeichen (einmalig)
 add_filter( 'mxco_oben', function ( $h, $uid ) {
+	if ( ! empty( $_GET['ansicht'] ) ) { return $h; } // Meldung nur auf der Uebersicht
 	mxcb_pruefe( $uid );
 	$n = get_user_meta( $uid, 'mxcb_neu', true );
 	if ( ! is_array( $n ) || ! $n ) { return $h; }

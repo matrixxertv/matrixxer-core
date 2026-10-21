@@ -226,3 +226,9 @@ textarea.mxcb-frage{width:100%;min-height:120px;box-sizing:border-box;font-size:
 .mxco-allebeitr{display:flex;align-items:center;gap:14px;text-decoration:none!important;color:inherit!important}
 .mxco-allebeitr>span:nth-child(2){flex:1;min-width:0}.mxco-allebeitr b{display:block;font-size:17px}.mxco-allebeitr small{display:block;opacity:.75;margin-top:2px}
 .mxco-ab-i{font-size:28px}.mxco-ab-p{font-size:34px;line-height:1;opacity:.6}
+
+.mxco-info2>div>.mxk-card{height:100%}
+.mxco-zur2{margin:0 0 10px}.mxco-zur2 a{font-weight:700}
+.mxco-bz{padding:0!important;margin:0 0 8px}.mxco-bz>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:12px 16px}.mxco-bz>summary::-webkit-details-marker{display:none}
+.mxco-bz-p{margin-left:auto;font-size:12px;opacity:.6;transition:transform .2s}.mxco-bz[open] .mxco-bz-p{transform:rotate(180deg)}
+.mxco-bz>p,.mxco-bz>.mxco-actions,.mxco-bz>.mxco-reply,.mxco-bz>.mxco-antwort{margin-left:16px;margin-right:16px}.mxco-bz>.mxco-antwort{margin-bottom:14px}
