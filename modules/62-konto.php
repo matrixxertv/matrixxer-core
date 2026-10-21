@@ -142,7 +142,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	$h .= '</div></div>';
 	// Handy und App: wer schon dabei ist, sieht oben eine kleine Karte mit dem Weiter-Knopf (der lange Text folgt darunter)
 	if ( $pr['akt'] && function_exists( 'mxa_ist_app' ) && mxa_ist_app() ) {
-		$top = '<div class="mxk-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 16px;margin:0 0 12px;border-radius:999px"><b style="font-size:15px">Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . '</b><a class="mxk-btn" style="text-decoration:none;margin:0;padding:9px 20px;font-size:15px;min-height:0;line-height:1.2;white-space:nowrap" href="' . esc_url( $pr['url'] ) . '">Weiter</a></div>';
+		$top = '<div class="mxk-card" style="padding:14px 16px;margin:0 0 14px"><b style="font-size:16px">Dein 52-Wochen-Programm</b><p style="margin:4px 0 10px;font-size:14.5px;line-height:1.45">Jede Woche bekommst du einen Impuls, eine kleine Aufgabe und eine Frage. Du bist in <b>Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . '</b>.</p><a class="mxk-btn" style="text-decoration:none;margin:0;padding:10px 22px;font-size:15px;min-height:0;line-height:1.2" href="' . esc_url( $pr['url'] ) . '">Weiter mit Woche ' . (int) $pr['akt'] . '</a></div>';
 		return $top . $h;
 	}
 	return $h;
