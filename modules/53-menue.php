@@ -226,6 +226,12 @@ add_action( 'admin_init', function () {
 	$pg = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 	if ( ! current_user_can( 'manage_options' ) || wp_doing_ajax() || 'matrixxer-zentrale' === $pg ) { return; }
 	register_shutdown_function( function () {
+		if ( ! did_action( 'admin_footer' ) && 'GET' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+			$loc = false; foreach ( headers_list() as $hd ) { if ( 0 === stripos( $hd, 'Location:' ) ) { $loc = true; } }
+			$cf = isset( $GLOBALS['wp_current_filter'] ) ? implode( ' > ', (array) $GLOBALS['wp_current_filter'] ) : '?';
+			$le = error_get_last();
+			if ( ! $loc && did_action( 'in_admin_header' ) ) { update_option( 'mxc_letzter_abbruch', array( 'zeit' => current_time( 'mysql' ), 'text' => 'Seite endete vor dem Seitenende. Zuletzt aktiv: ' . $cf . ( $le ? ' | letzter PHP-Hinweis: ' . $le['message'] : '' ) . ' | Speicher ' . round( memory_get_peak_usage() / 1048576 ) . ' MB von ' . ini_get( 'memory_limit' ), 'datei' => $le ? basename( $le['file'] ) . ':' . $le['line'] : '-', 'url' => isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '' ), false ); return; }
+		}
 		$e = error_get_last();
 		if ( $e && in_array( $e['type'], array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_RECOVERABLE_ERROR ), true ) ) {
 			update_option( 'mxc_letzter_abbruch', array( 'zeit' => current_time( 'mysql' ), 'text' => $e['message'], 'datei' => basename( $e['file'] ) . ':' . $e['line'], 'url' => isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '' ), false );
