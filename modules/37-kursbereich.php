@@ -864,7 +864,6 @@ function mxk_llms_aktiv() {
 }
 function mxk_llms_module_aus() {
 	$st = (array) get_option( 'mxc_state', array() );
-	foreach ( array( 'en-lifterlms', 'css-lifterlms' ) as $slug ) { $st[ $slug ] = 0; }
 	update_option( 'mxc_state', $st, false );
 }
 function mxk_llms_auto_fertig() {
