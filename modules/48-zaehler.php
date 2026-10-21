@@ -259,11 +259,14 @@ function mxz_url( $c ) {
 }
 function mxz_strip_html( $uid, $nurplus = false ) {
 	$liste = mxz_liste(); if ( ! $liste ) { return ''; }
-	if ( $nurplus ) { $liste = array_filter( $liste, function ( $c ) { return 'tipp' === $c['art']; } ); if ( ! $liste ) { return ''; } }
-	$h = mxz_css_js() . '<div class="mxz-strip" style="--mxn:' . max( 1, min( 7, count( $liste ) ) ) . '">';
+	$css = '';
+	if ( $nurplus ) {
+		$css = '<style>.mxz-strip.mxz-slim{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;margin:0 0 10px!important}.mxz-slim .mxz-mini{min-height:0!important;border-radius:12px!important}.mxz-slim .mxz-mini a.mxz-ml{padding:6px 2px 4px!important;flex-direction:row!important;flex-wrap:wrap;gap:2px 5px;justify-content:center!important}.mxz-slim .mxz-mi{font-size:14px!important}.mxz-slim .mxz-mz{font-size:16px!important;margin:0!important}.mxz-slim .mxz-mk{display:none!important}.mxz-slim .mxz-mn{flex-basis:100%;font-size:10px!important;margin:0!important;text-align:center}.mxz-slim .mxz-mini form button{height:24px!important;font-size:12px!important}.mxz-slim .mxz-nl{padding-bottom:0}@media(max-width:860px){.mxz-strip.mxz-slim{grid-template-columns:repeat(3,minmax(0,1fr))!important}.mxz-slim .mxz-nl{display:none!important}.mxz-slim .mxz-mn{display:none!important}.mxz-slim .mxz-mini a.mxz-ml{padding:4px 2px!important}.mxz-slim .mxz-mz{font-size:15px!important}}</style>';
+	}
+	$h = $css . mxz_css_js() . '<div class="mxz-strip' . ( $nurplus ? ' mxz-slim' : '' ) . '" style="--mxn:' . max( 1, min( 7, count( $liste ) ) ) . '">';
 	foreach ( $liste as $c ) {
 		$s = mxz_stand( $uid, $c ); $z = $c['slug']; $url = mxz_url( $c );
-		$h .= '<div class="mxz-mini"><a class="mxz-ml"' . ( $nurplus ? ' style="pointer-events:none;cursor:default"' : ' href="' . esc_url( $url ) . '"' ) . '><span class="mxz-mi">' . esc_html( $c['icon'] ) . '</span><span class="mxz-mz" data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span><span class="mxz-mk" data-mxz="' . esc_attr( $z ) . ':klein">' . esc_html( $s['klein'] ) . '</span><span class="mxz-mn">' . esc_html( $c['titel'] ) . '</span></a>';
+		$h .= '<div class="mxz-mini' . ( 'tipp' === $c['art'] ? '' : ' mxz-nl' ) . '"><a class="mxz-ml"' . ( $nurplus ? ' style="pointer-events:none;cursor:default"' : ' href="' . esc_url( $url ) . '"' ) . '><span class="mxz-mi">' . esc_html( $c['icon'] ) . '</span><span class="mxz-mz" data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span><span class="mxz-mk" data-mxz="' . esc_attr( $z ) . ':klein">' . esc_html( $s['klein'] ) . '</span><span class="mxz-mn">' . esc_html( $c['titel'] ) . '</span></a>';
 		if ( 'tipp' === $c['art'] ) { $h .= mxz_form( 'mxz_plus', $c, '+ 1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) ); }
 		$h .= '</div>';
 	}

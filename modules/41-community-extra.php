@@ -281,12 +281,22 @@ function mxcb_fq_html( $uid ) {
 			$h .= $f( 'del', 'Löschen', 'mxk-btn mxk-btn2', '', 'Diese Frage wirklich löschen?' ) . '</div></div>';
 		}
 	}
-	$q = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => 60, 'orderby' => 'date', 'order' => 'DESC', 'meta_query' => array( array( 'key' => 'mxcb_fq_pub', 'value' => '1' ), array( 'key' => 'mxcb_fq_hide', 'compare' => 'NOT EXISTS' ) ) ) );
+	$q = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => 400, 'orderby' => 'date', 'order' => 'DESC', 'meta_query' => array( array( 'key' => 'mxcb_fq_pub', 'value' => '1' ), array( 'key' => 'mxcb_fq_hide', 'compare' => 'NOT EXISTS' ) ) ) );
 	if ( $q ) {
-		$h .= '<h3 class="mxcb-zt">Aus der Community</h3>';
-		foreach ( $q as $p ) {
-			$h .= '<div class="mxk-card mxcb-fq"><p class="mxk-small">' . esc_html( mxcb_fq_wer( $p ) ) . ' · ' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</p><p class="mxcb-fqq"><b>' . esc_html( $p->post_title ) . '</b></p>' . ( mxcb_fq_beantwortet( $p->ID ) ? mxcb_fq_antwort_html( $p->ID ) : '<p class="mxk-small">Wartet auf die Antwort von FLUX.</p>' ) . '</div>';
+		$gr = array();
+		foreach ( $q as $p ) { $gr[ get_the_date( 'o-W', $p ) ][] = $p; }
+		$h .= '<h3 class="mxcb-zt">Aus der Community</h3><p class="mxk-small">Tippe auf eine Woche, um die Fragen und Antworten zu lesen.</p><div class="mxcb-wk">';
+		$erste = true;
+		foreach ( $gr as $key => $ps ) {
+			list( $jj, $ww ) = array_map( 'intval', explode( '-', $key ) );
+			$von = ( new DateTime() )->setISODate( $jj, $ww, 1 ); $bis = ( new DateTime() )->setISODate( $jj, $ww, 7 );
+			$h .= '<details class="mxcb-wkk"' . ( $erste ? ' open' : '' ) . '><summary><span><b>Woche ' . $ww . '</b> <small>' . esc_html( $jj ) . ' · ' . esc_html( wp_date( 'j.n.', $von->getTimestamp() ) . ' bis ' . wp_date( 'j.n.', $bis->getTimestamp() ) ) . '</small></span><em>' . count( $ps ) . ( 1 === count( $ps ) ? ' Frage' : ' Fragen' ) . '</em></summary>';
+			foreach ( $ps as $p ) {
+				$h .= '<div class="mxk-card mxcb-fq"><p class="mxk-small">' . esc_html( mxcb_fq_wer( $p ) ) . ' · ' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</p><p class="mxcb-fqq"><b>' . esc_html( $p->post_title ) . '</b></p>' . ( mxcb_fq_beantwortet( $p->ID ) ? mxcb_fq_antwort_html( $p->ID ) : '<p class="mxk-small">Wartet auf die Antwort von FLUX.</p>' ) . '</div>';
+			}
+			$h .= '</details>'; $erste = false;
 		}
+		$h .= '</div><style>.mxcb-wkk{margin:8px 0}.mxcb-wkk>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:14px 16px;border:1px solid #d9d2f5;border-radius:16px;background:#faf8ff;color:#14112b}.mxcb-wkk>summary::-webkit-details-marker{display:none}.mxcb-wkk>summary b{font-size:1.05rem}.mxcb-wkk>summary small{color:#5a567a;margin-left:6px}.mxcb-wkk>summary em{font-style:normal;font-weight:600;color:#5b34d1;background:#ece6ff;border-radius:999px;padding:3px 12px;white-space:nowrap}.mxcb-wkk>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #5b34d1;border-bottom:2.5px solid #5b34d1;transform:rotate(45deg);flex:none}.mxcb-wkk[open]>summary::after{transform:rotate(-135deg)}.mxcb-wkk>.mxk-card{margin:8px 0 0 8px}</style><script>(function(){var d=document.querySelectorAll(".mxcb-wkk");d.forEach(function(x){x.addEventListener("toggle",function(){if(x.open)d.forEach(function(y){if(y!==x)y.open=false})})})})();</script>';
 	}
 	return $h;
 }

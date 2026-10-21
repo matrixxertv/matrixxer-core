@@ -232,3 +232,12 @@ textarea.mxcb-frage{width:100%;min-height:120px;box-sizing:border-box;font-size:
 .mxco-bz{padding:0!important;margin:0 0 8px}.mxco-bz>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:12px 16px}.mxco-bz>summary::-webkit-details-marker{display:none}
 .mxco-bz-p{margin-left:auto;font-size:12px;opacity:.6;transition:transform .2s}.mxco-bz[open] .mxco-bz-p{transform:rotate(180deg)}
 .mxco-bz>p,.mxco-bz>.mxco-actions,.mxco-bz>.mxco-reply,.mxco-bz>.mxco-antwort{margin-left:16px;margin-right:16px}.mxco-bz>.mxco-antwort{margin-bottom:14px}
+
+.mxco-grp details{margin:8px 0}
+.mxco-grp summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid #d9d2f5;border-radius:14px;background:#faf8ff;font-weight:700;color:#14112b}
+.mxco-grp summary::-webkit-details-marker{display:none}
+.mxco-grp summary small{font-weight:600;color:#5b34d1;background:#ece6ff;border-radius:999px;padding:2px 10px}
+.mxco-grp summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #5b34d1;border-bottom:2.5px solid #5b34d1;transform:rotate(45deg);margin-left:6px;flex:none}
+.mxco-grp details[open]>summary::after{transform:rotate(-135deg)}
+.mxco-grp details>details,.mxco-grp details>.mxk-card,.mxco-grp details>ul{margin-left:10px}
+.mxco-grp .mxgr-m>summary{font-size:.95rem}.mxco-grp .mxgr-w>summary{font-size:.9rem;font-weight:600;background:#fff}

@@ -167,15 +167,14 @@ function mxtg_ansicht( $uid ) {
 	}
 	$h .= '</div>';
 	// Verlauf: letzte 7 Tage und aufgedeckte Karten
-	$tage = array_slice( array_keys( $d ), 0, 400 ); rsort( $tage ); $v = '';
+	$tage = array_slice( array_keys( $d ), 0, 400 ); rsort( $tage ); $v = array();
 	foreach ( $tage as $t ) {
 		if ( $t === $heute || empty( $d[ $t ] ) ) { continue; } $en = $d[ $t ]; $zeile = '';
 		if ( ! empty( $en['k'] ) ) { $kk = mxtg_karte( $t ); if ( $kk ) { $zeile .= '🔮 ' . esc_html( $kk['t'] ); } }
 		if ( ! empty( $en['c'] ) && is_array( $en['c'] ) ) { $z = array(); foreach ( $en['c'] as $cc ) { $z[] = $st[ (int) $cc['s'] ][0] ?? ''; } $zeile .= ( $zeile ? ' · ' : '' ) . implode( ' ', $z ); }
-		if ( $zeile ) { $v .= '<li><b>' . esc_html( wp_date( 'j. F', strtotime( $t . ' 12:00:00' ) ) ) . '</b>' . $zeile . '</li>'; }
-		if ( substr_count( $v, '<li>' ) >= 14 ) { break; }
+		if ( $zeile ) { $v[] = array( 'tag' => $t, 'html' => '<ul class="mxtg-verl"><li><b>' . esc_html( wp_date( 'j. F', strtotime( $t . ' 12:00:00' ) ) ) . '</b>' . $zeile . '</li></ul>' ); }
 	}
-	if ( $v ) { $h .= '<div class="mxk-card"><h3>Meine letzten Tage</h3><ul class="mxtg-verl">' . $v . '</ul></div>'; }
+	if ( $v ) { $h .= '<div class="mxk-card"><h3>Meine letzten Tage</h3>' . mxco_gruppiert( $v ) . '</div>'; }
 	$h .= mxtg_heute_geuebt_html( $uid );
 	return $h;
 }

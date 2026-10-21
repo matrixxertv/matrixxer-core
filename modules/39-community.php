@@ -323,11 +323,13 @@ function mxco_tagebuch( $uid, $weeks ) {
 	$h = mxco_tb_form_oben( $uid, $weeks ) . '<div class="mxk-card"><h3>Meine bisherigen Einträge</h3>';
 	if ( ! $rows ) { return $h . '<p>Hier erscheinen deine Einträge, sobald du den ersten geschrieben hast.</p></div>'; }
 	$h .= '<p class="mxk-small">Nur du siehst deine privaten Einträge. Geteilte Einträge sind in der jeweiligen Woche für die Community sichtbar.</p></div>';
+	$liste = array();
 	foreach ( $rows as $e ) {
 		$wt = isset( $weeks[ $e->woche ] ) ? $weeks[ $e->woche ]['titel'] : '';
-		$h .= '<div class="mxk-card mxco-entry"><div class="mxco-meta"><b>' . esc_html( date_i18n( 'j. F Y', strtotime( $e->tag ) ) ) . '</b> · <a href="' . esc_url( mxco_url( array( 'woche' => (int) $e->woche ) ) ) . '">Woche ' . (int) $e->woche . ( $wt ? ': ' . esc_html( $wt ) : '' ) . '</a> · ' . ( $e->geteilt ? 'geteilt' : 'privat' ) . '</div><p>' . mxco_fmt_text( $e->text ) . '</p>' . apply_filters( 'mxco_eintrag_extra', '', $e ) . mxco_entry_forms( $e, true ) . '</div>';
+		$h2 = '<div class="mxk-card mxco-entry"><div class="mxco-meta"><b>' . esc_html( date_i18n( 'j. F Y', strtotime( $e->tag ) ) ) . '</b> · <a href="' . esc_url( mxco_url( array( 'woche' => (int) $e->woche ) ) ) . '">Woche ' . (int) $e->woche . ( $wt ? ': ' . esc_html( $wt ) : '' ) . '</a> · ' . ( $e->geteilt ? 'geteilt' : 'privat' ) . '</div><p>' . mxco_fmt_text( $e->text ) . '</p>' . apply_filters( 'mxco_eintrag_extra', '', $e ) . mxco_entry_forms( $e, true ) . '</div>';
+		$liste[] = array( 'tag' => $e->tag, 'html' => $h2 );
 	}
-	return $h;
+	return $h . mxco_gruppiert( $liste );
 }
 
 function mxco_beitraege_kachel() {
@@ -450,7 +452,7 @@ function mxco_shortcode() {
 	$tb .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
 	$tb .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute && $heute->geteilt ? ' checked' : '' ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
 	$tb .= '<p><button class="mxk-btn">' . ( $heute ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form>';
-	$tb .= '<p class="mxk-small">Du kannst jeden Tag zurückkommen und einen neuen Eintrag schreiben.</p></div>';
+	$tb .= '<p class="mxk-small">Du kannst jeden Tag zurückkommen und einen neuen Eintrag schreiben.</p><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) . '">Mein Tagebuch und alle Einträge</a></p></div>';
 	$main .= '<div class="mxco-zwei2"><div>' . $zwei_a . '</div><div>' . $tb . '</div></div>';
 	// Weiter: kein vorzeitiges Springen, die naechste Woche oeffnet sich von selbst
 	$inf = '';
@@ -645,3 +647,33 @@ add_filter( 'mxco_oben', function ( $h, $uid ) {
 	if ( $ans || function_exists( 'mxlb_html' ) ) { return $h; }
 	return $h . mxco_jetzt_html( $uid );
 }, 25, 2 );
+
+
+// Gruppiert Eintraege nach Jahr > Monat > Woche (aufklappbar). $items: array( array( 'tag' => 'Y-m-d', 'html' => '...' ), ... ), neueste zuerst.
+function mxco_gruppiert( $items ) {
+	if ( ! $items ) { return ''; }
+	$g = array();
+	foreach ( $items as $it ) {
+		$ts = strtotime( $it['tag'] . ' 12:00:00' );
+		$mo = (int) gmdate( 'n', $ts ) . '-' . gmdate( 'Y', $ts );
+		$mon = strtotime( 'monday this week', $ts );
+		$g[ gmdate( 'Y', $ts ) ][ gmdate( 'Y-m', $ts ) ][ gmdate( 'Y-m-d', $mon ) ][] = $it['html'];
+	}
+	$h = '<div class="mxco-grp">'; $ersteJ = true;
+	foreach ( $g as $j => $ms ) {
+		$n = 0; foreach ( $ms as $ws ) { foreach ( $ws as $l ) { $n += count( $l ); } }
+		$h .= '<details class="mxgr-j"' . ( $ersteJ ? ' open' : '' ) . '><summary><span>' . esc_html( $j ) . '</span><small>' . $n . '</small></summary>'; $ersteM = $ersteJ;
+		foreach ( $ms as $m => $ws ) {
+			$n = 0; foreach ( $ws as $l ) { $n += count( $l ); }
+			$h .= '<details class="mxgr-m"' . ( $ersteM ? ' open' : '' ) . '><summary><span>' . esc_html( wp_date( 'F', strtotime( $m . '-15 12:00:00' ) ) ) . '</span><small>' . $n . '</small></summary>'; $ersteW = $ersteM;
+			foreach ( $ws as $mo => $l ) {
+				$so = strtotime( $mo . ' +6 days' );
+				$h .= '<details class="mxgr-w"' . ( $ersteW ? ' open' : '' ) . '><summary><span>Woche vom ' . esc_html( wp_date( 'j.n.', strtotime( $mo . ' 12:00:00' ) ) ) . ' bis ' . esc_html( wp_date( 'j.n.', $so ) ) . '</span><small>' . count( $l ) . '</small></summary>' . implode( '', $l ) . '</details>';
+				$ersteW = false;
+			}
+			$h .= '</details>'; $ersteM = false;
+		}
+		$h .= '</details>'; $ersteJ = false;
+	}
+	return $h . '</div>';
+}

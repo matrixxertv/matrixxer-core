@@ -39,6 +39,7 @@ function mxa_standard() {
 	return $k;
 }
 function mxa_traum_zeile( $uid ) {
+	return ''; // Traumdeutung ruht vorerst
 	if ( ! $uid || ! function_exists( 'mxw_darf' ) || ! mxw_darf() || ! function_exists( 'mxw_traum_text' ) ) { return ''; }
 	$t = mxw_traum_text( $uid );
 	if ( mb_strlen( $t ) < 20 ) { return ''; }
