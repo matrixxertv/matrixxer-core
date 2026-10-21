@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.65.21
+ * Version: 1.65.22
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.65.21' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.65.22' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -215,7 +215,7 @@ add_action( 'admin_post_mxc_save', function () {
 
 function mxc_reach_finde( $d, &$out ) {
 	if ( ! is_array( $d ) ) { return; }
-	if ( ! empty( $d['uuid'] ) && ( ! empty( $d['name'] ) || ! empty( $d['title'] ) ) && is_string( $d['uuid'] ) ) { $out[ $d['uuid'] ] = (string) ( $d['name'] ?? $d['title'] ); }
+	if ( ! empty( $d['uuid'] ) && is_string( $d['uuid'] ) ) { $n = ''; foreach ( array( 'name', 'title', 'domain', 'email', 'label' ) as $f ) { if ( ! empty( $d[ $f ] ) && is_string( $d[ $f ] ) ) { $n = $d[ $f ]; break; } } $out[ $d['uuid'] ] = '' !== $n ? $n : '(ohne Namen)'; }
 	foreach ( $d as $v ) { if ( is_array( $v ) ) { mxc_reach_finde( $v, $out ); } }
 }
 add_action( 'admin_post_mxc_reach_laden', function () {
@@ -224,12 +224,19 @@ add_action( 'admin_post_mxc_reach_laden', function () {
 	$res = array( 'liste' => array(), 'log' => array() );
 	if ( '' === $tok ) { $res['log'][] = 'Es ist noch kein Reach-Token gespeichert.'; }
 	else {
-		foreach ( array( 'segments', 'tags', 'contacts/segments', 'contacts/tags', 'groups', 'lists' ) as $pfad ) {
+		$get = function ( $pfad ) use ( $tok, &$res ) {
 			$r = wp_remote_get( 'https://developers.hostinger.com/api/reach/v1/' . $pfad, array( 'headers' => array( 'Authorization' => 'Bearer ' . $tok, 'Accept' => 'application/json' ), 'timeout' => 15 ) );
-			if ( is_wp_error( $r ) ) { $res['log'][] = $pfad . ': ' . $r->get_error_message(); continue; }
+			if ( is_wp_error( $r ) ) { $res['log'][] = $pfad . ': ' . $r->get_error_message(); return null; }
 			$code = (int) wp_remote_retrieve_response_code( $r ); $body = (string) wp_remote_retrieve_body( $r );
 			$res['log'][] = $pfad . ': HTTP ' . $code . ( 200 !== $code ? ' ' . mb_substr( wp_strip_all_tags( $body ), 0, 120 ) : '' );
-			if ( 200 === $code ) { $out = array(); mxc_reach_finde( json_decode( $body, true ), $out ); if ( $out ) { $res['liste'][ $pfad ] = $out; } }
+			return 200 === $code ? json_decode( $body, true ) : null;
+		};
+		$prof = array(); mxc_reach_finde( $get( 'profiles' ), $prof );
+		foreach ( $prof as $pu => $pn ) {
+			foreach ( array( 'tags', 'segments' ) as $art ) {
+				$out = array(); mxc_reach_finde( $get( 'profiles/' . $pu . '/' . $art ), $out );
+				if ( $out ) { $res['liste'][ $pn . ' / ' . ( 'tags' === $art ? 'Tags' : 'Segmente' ) ] = $out; }
+			}
 		}
 	}
 	set_transient( 'mxc_reach_' . get_current_user_id(), $res, 600 );
