@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.65.20
+ * Version: 1.65.21
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.65.20' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.65.21' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -213,6 +213,28 @@ add_action( 'admin_post_mxc_save', function () {
 	mxc_back( 'module', 'saved' );
 } );
 
+function mxc_reach_finde( $d, &$out ) {
+	if ( ! is_array( $d ) ) { return; }
+	if ( ! empty( $d['uuid'] ) && ( ! empty( $d['name'] ) || ! empty( $d['title'] ) ) && is_string( $d['uuid'] ) ) { $out[ $d['uuid'] ] = (string) ( $d['name'] ?? $d['title'] ); }
+	foreach ( $d as $v ) { if ( is_array( $v ) ) { mxc_reach_finde( $v, $out ); } }
+}
+add_action( 'admin_post_mxc_reach_laden', function () {
+	mxc_guard( 'mxc_reach_laden' );
+	$tok = defined( 'MATRIXXER_REACH_API_TOKEN' ) ? MATRIXXER_REACH_API_TOKEN : '';
+	$res = array( 'liste' => array(), 'log' => array() );
+	if ( '' === $tok ) { $res['log'][] = 'Es ist noch kein Reach-Token gespeichert.'; }
+	else {
+		foreach ( array( 'segments', 'tags', 'contacts/segments', 'contacts/tags', 'groups', 'lists' ) as $pfad ) {
+			$r = wp_remote_get( 'https://developers.hostinger.com/api/reach/v1/' . $pfad, array( 'headers' => array( 'Authorization' => 'Bearer ' . $tok, 'Accept' => 'application/json' ), 'timeout' => 15 ) );
+			if ( is_wp_error( $r ) ) { $res['log'][] = $pfad . ': ' . $r->get_error_message(); continue; }
+			$code = (int) wp_remote_retrieve_response_code( $r ); $body = (string) wp_remote_retrieve_body( $r );
+			$res['log'][] = $pfad . ': HTTP ' . $code . ( 200 !== $code ? ' ' . mb_substr( wp_strip_all_tags( $body ), 0, 120 ) : '' );
+			if ( 200 === $code ) { $out = array(); mxc_reach_finde( json_decode( $body, true ), $out ); if ( $out ) { $res['liste'][ $pfad ] = $out; } }
+		}
+	}
+	set_transient( 'mxc_reach_' . get_current_user_id(), $res, 600 );
+	mxc_back( 'keys' );
+} );
 add_action( 'admin_post_mxc_ds_neu', function () {
 	mxc_guard( 'mxc_ds_neu' );
 	$keys = (array) get_option( 'mxc_keys', array() );
@@ -466,6 +488,16 @@ function mxc_tab_custom() {
 }
 
 function mxc_tab_keys() {
+	$rr = get_transient( 'mxc_reach_' . get_current_user_id() );
+	if ( $rr ) {
+		delete_transient( 'mxc_reach_' . get_current_user_id() );
+		echo '<div style="background:#eaf7ee;border:1px solid #1a7f37;padding:14px 18px;margin:0 0 18px;max-width:900px"><h3 style="margin-top:0">Reach-Gruppen</h3>';
+		if ( $rr['liste'] ) { foreach ( $rr['liste'] as $pfad => $l ) { echo '<p><b>' . esc_html( $pfad ) . '</b></p><table class="widefat striped"><tbody>'; foreach ( $l as $u => $n ) { echo '<tr><td>' . esc_html( $n ) . '</td><td><input type="text" readonly onclick="this.select()" style="width:100%" value="' . esc_attr( $u ) . '"></td></tr>'; } echo '</tbody></table>'; } }
+		else { echo '<p>Nichts gefunden.</p>'; }
+		echo '<p style="color:#646970;font-size:12px">' . esc_html( implode( ' | ', $rr['log'] ) ) . '</p></div>';
+	}
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 18px">'; wp_nonce_field( 'mxc_reach_laden' );
+	echo '<input type="hidden" name="action" value="mxc_reach_laden"><button class="button">Reach-Gruppen laden</button> <span style="color:#646970">zeigt die Namen deiner Reach-Gruppen mit ihren Kennungen</span></form>';
 	$ds_url = get_transient( 'mxc_ds_url_' . get_current_user_id() );
 	if ( $ds_url ) {
 		echo '<div style="background:#eaf7ee;border:1px solid #1a7f37;padding:14px 18px;margin:0 0 18px;max-width:900px"><h3 style="margin-top:0">Neue Digistore-Adresse</h3><p>Diese Adresse in Digistore24 eintragen (Einstellungen → Schnittstellen/IPN → URL ersetzen). Lang auf das Feld tippen, alles markieren, kopieren.</p><input type="text" readonly onclick="this.select()" style="width:100%" value="' . esc_attr( $ds_url ) . '"></div>';
