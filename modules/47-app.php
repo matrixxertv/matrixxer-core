@@ -507,6 +507,55 @@ function mxa_bereich_uebungen_html( $uid ) {
 	if ( '' === $zeilen ) { return ''; }
 	return '<div class="mxk-card mxa-ber-sec"><h3>Meine täglichen Übungen</h3><ul class="mxa-ber-ul">' . $zeilen . '</ul><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Übung eintragen</a></p></div>';
 }
+function mxa_reise_karte( $uid ) {
+	$uid = (int) $uid;
+	$h = '<style>.mxr-w{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}.mxr-w a{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:10px;text-decoration:none!important;border:1px solid rgba(128,128,128,.45);color:inherit!important;opacity:.55}'
+		. '.mxr-w a.d{background:#7c4dff;border-color:#7c4dff;color:#fff!important;opacity:1}.mxr-w a.c{background:#e9cf86;border-color:#e9cf86;color:#241800!important;opacity:1;width:auto;padding:0 10px;border-radius:12px;font-weight:700;font-size:11px}.mxr-w a.m{border-width:2px;opacity:.9}'
+		. '.mxr-h{margin:16px 0 6px}.mxr-wk summary{cursor:pointer;margin:10px 0}</style><div class="mxk-card mxa-ber-sec"><h3>Meine Reise</h3>';
+	if ( function_exists( 'mxtg_werte' ) ) {
+		$w = mxtg_werte( $uid ); $lv = mxtg_level( $w['punkte'] );
+		$h .= '<div class="mxtg-lv"><b>Level ' . (int) $lv['nr'] . ': ' . esc_html( $lv['name'] ) . '</b><span class="mxk-small">' . (int) $w['punkte'] . ' Punkte</span></div><div class="mxtg-bar"><i style="width:' . (int) $lv['pct'] . '%"></i></div>';
+		$h .= $lv['next'] ? '<p class="mxk-small">Noch ' . (int) $lv['fehlt'] . ' Punkte bis „' . esc_html( $lv['next'] ) . '“.</p>' : '<p class="mxk-small">Höchstes Level erreicht. Wunderbar!</p>';
+		$items = array();
+		foreach ( mxtg_abzeichen( $w ) as $x ) { $items[] = array( $x[0], $x[1], $x[2], (bool) $x[3] ); }
+		if ( function_exists( 'mxcb_defs' ) && function_exists( 'mxcb_pruefe' ) ) {
+			$have = mxcb_pruefe( $uid );
+			foreach ( mxcb_defs() as $k => $d ) { $t = $d[1]; if ( false !== strpos( $t, 'in Folge' ) ) { $t .= ' (Tagebuch)'; } $items[] = array( $d[0], $t, $d[2], isset( $have[ $k ] ) ); }
+		}
+		$ok = array_values( array_filter( $items, function ( $x ) { return $x[3]; } ) ); $offen = array_values( array_filter( $items, function ( $x ) { return ! $x[3]; } ) );
+		$sicht = array_merge( $ok, array_slice( $offen, 0, 3 ) ); $rest = array_slice( $offen, 3 );
+		$rc = mxtg_zaehler_heute( array( 'reality' ) ); $bw = mxtg_zaehler_heute( array( 'bewusst' ) );
+		$h .= '<h4 class="mxr-h">Abzeichen (' . count( $ok ) . ' von ' . count( $items ) . ')</h4>';
+		if ( null !== $rc || null !== $bw ) { $h .= '<p class="mxk-small" style="margin:0 0 6px"><b>Heute:</b> ' . ( null !== $rc ? ( $rc ? '✅' : '⚪' ) . ' Reality Check gemacht' : '' ) . ( null !== $rc && null !== $bw ? ' &nbsp; ' : '' ) . ( null !== $bw ? ( $bw ? '✅' : '⚪' ) . ' Bewusst geworden' : '' ) . '</p>'; }
+		$kachel = function ( $l ) { $o = ''; foreach ( $l as $a ) { $o .= '<div class="' . ( $a[3] ? 'an' : 'aus' ) . '" title="' . esc_attr( $a[2] ) . '"><span>' . $a[0] . '</span><b>' . esc_html( $a[1] ) . '</b><small>' . esc_html( $a[3] ? 'Geschafft' : $a[2] ) . '</small></div>'; } return $o; };
+		$h .= '<div class="mxtg-ab">' . $kachel( $sicht ) . '</div>';
+		if ( $rest ) { $h .= '<details class="mxr-wk"><summary>Alle weiteren Abzeichen (' . count( $rest ) . ')</summary><div class="mxtg-ab">' . $kachel( $rest ) . '</div></details>'; }
+	}
+	if ( function_exists( 'mxcx_aktiv' ) && mxcx_aktiv() ) {
+		$st = mxcx_stufen(); $e = mxcx_erreicht( $uid ); $tage = mxcx_tage( $uid ); $n = null; $gw = mxcx_gewaehlt( $uid ); $offen = false;
+		foreach ( $st as $k => $x ) {
+			if ( ! empty( $x['aktiv'] ) && '' !== $x['titel'] && ! isset( $e[ $k ] ) && null === $n ) { $n = $x; }
+			if ( isset( $e[ $k ] ) && ! empty( $x['wahl'] ) && $x['kurse'] && ! isset( $gw[ $k ] ) ) { $offen = true; }
+		}
+		$h .= '<h4 class="mxr-h">Mein Geschenk</h4>';
+		if ( $n ) { $h .= '<p class="mxk-small" style="margin:0">Nächstes Geschenk nach ' . esc_html( $n['label'] ) . ': <b>' . esc_html( $n['titel'] ) . '</b> · ' . (int) $tage . ' von ' . (int) $n['tage'] . ' Tagen</p>' . ( function_exists( 'mxk_bar' ) ? mxk_bar( (int) min( 100, round( 100 * $tage / $n['tage'] ) ) ) : '' ); }
+		else { $h .= '<p class="mxk-small" style="margin:0">Alle Geschenke sind freigeschaltet. Danke, dass du dabeibleibst!</p>'; }
+		if ( $offen ) { $h .= '<p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Wähle jetzt deinen Kurs</a></p>'; }
+		else { $h .= '<p class="mxk-small"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Alle Geschenke ansehen</a></p>'; }
+	}
+	if ( function_exists( 'mxco_weeks' ) && function_exists( 'mxco_stand' ) ) {
+		$weeks = mxco_weeks(); $cur = count( (array) mxco_stand( $uid ) ); $max = count( $weeks );
+		if ( $weeks && $cur ) {
+			$h .= '<h4 class="mxr-h">Meine Reise: Du bist in Woche ' . (int) $cur . ' von ' . (int) $max . '</h4><div class="mxr-w">';
+			foreach ( $weeks as $nr => $x ) {
+				$cl = $nr < $cur ? 'd' : ( $nr === $cur ? 'c' : '' ); $mil = in_array( $nr, array( 4, 10, 26, $max ), true ) ? ' m' : '';
+				$h .= '<a href="' . esc_url( mxco_url( array( 'woche' => $nr ) ) ) . '" class="' . $cl . $mil . '" title="' . esc_attr( 'Woche ' . $nr . ': ' . $x['titel'] ) . '">' . ( 'c' === $cl ? 'Du bist hier · ' . (int) $nr : (int) $nr ) . '</a>';
+			}
+			$h .= '</div>';
+		}
+	}
+	return $h . '</div>';
+}
 function mxa_bereich_html( $uid ) {
 	$uid = (int) $uid;
 	$h = '<style>'
@@ -521,18 +570,8 @@ function mxa_bereich_html( $uid ) {
 		. '<p class="mxa-ber-lead">Deine Woche, deine Übungen, dein Level, deine Abzeichen und deine Reise.</p>';
 	$h .= mxa_bereich_woche_html( $uid );
 	$h .= mxa_bereich_uebungen_html( $uid );
-	if ( function_exists( 'mxtg_level_karte' ) ) { $h .= mxtg_level_karte( $uid ) . mxtg_abzeichen_karte( $uid ); }
-	if ( function_exists( 'mxcb_html' ) ) { $h .= '<div class="mxa-ber-sec">' . mxcb_html( $uid, 'Community-Abzeichen' ) . '</div>'; }
-	if ( function_exists( 'mxcb_reise_html' ) ) {
-		$reise = mxcb_reise_html( $uid );
-		$h .= $reise ? '<div class="mxa-ber-sec mxa-ber-reise">' . $reise . '</div>' : '';
-	}
-	if ( function_exists( 'mxcx_aside_html' ) ) {
-		$g = mxcx_aside_html( $uid );
-		if ( $g ) { $h .= '<div class="mxa-ber-sec">' . $g . '</div>'; }
-	} elseif ( function_exists( 'mxcx_geschenke_tab' ) ) {
-		$h .= '<div class="mxa-ber-sec">' . mxcx_geschenke_tab( $uid ) . '</div>';
-	}
+	$h .= mxa_reise_karte( $uid );
+	if ( function_exists( 'mxcx_mail_form' ) ) { $h .= '<div class="mxa-ber-sec">' . mxcx_mail_form( $uid ) . '</div>'; }
 	return $h . '</div>';
 }
 add_filter( 'mxco_tabs', function ( $t ) {
@@ -545,6 +584,7 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	if ( ! isset( $n['bereich'] ) ) { $n = array( 'bereich' => array( 'Mein Fortschritt', mxco_url( array( 'ansicht' => 'bereich' ) ) ) ) + $n; }
 	return $n;
 }, 40 );
+add_filter( 'mxco_tabs', function ( $t ) { unset( $t['geschichten'] ); return $t; }, 999 );
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'bereich' === $ans ? mxa_bereich_html( $uid ) : $x; }, 10, 3 );
 
 // Kurze Namen fuer die Community-Reiter und -Kacheln
@@ -559,7 +599,7 @@ add_filter( 'mxco_tabs', function ( $t ) {
 // Community: Reihenfolge der Kacheln, Portal oben abgesetzt, Zurueck-Knopf
 // ---------------------------------------------------------------------------
 add_filter( 'mxco_tabs', function ( $t ) {
-	$reihe = array( 'tag', 'woche', 'bereich', 'lesen', 'tagebuch', 'traum', 'atmen', 'flux', 'buddy', 'mediathek', 'geschichten' ); $n = array();
+	$reihe = array( 'tag', 'woche', 'bereich', 'lesen', 'tagebuch', 'traum', 'atmen', 'flux', 'buddy', 'mediathek' ); $n = array();
 	foreach ( $reihe as $k ) { if ( isset( $t[ $k ] ) ) { $n[ $k ] = $t[ $k ]; } }
 	foreach ( $t as $k => $x ) {
 		if ( 'uebung' === $k || in_array( $k, array( 'reise', 'geschenke', 'zaehler', 'frequenzen', 'geschichten' ), true ) || isset( $n[ $k ] ) ) { continue; }

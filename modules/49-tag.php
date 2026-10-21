@@ -126,6 +126,26 @@ function mxtg_ring_html( $uid, $kompakt = false ) {
 	$h .= '</div></div></div>';
 	return $h;
 }
+// "Heute geuebt": was heute gemacht wurde (Atmen mit Name und Minuten, Meditation, Zaehler)
+function mxtg_heute_geuebt_html( $uid ) {
+	if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_stand' ) ) { return ''; }
+	global $wpdb; $heute = current_time( 'Y-m-d' ); $z = ''; $li = function ( $ok, $txt ) { return '<li>' . ( $ok ? '✅' : '⚪' ) . ' ' . $txt . '</li>'; };
+	$ca = mxz_c( 'atem' );
+	if ( $ca ) {
+		$has = (bool) $wpdb->get_var( 'SHOW COLUMNS FROM ' . mxz_t() . " LIKE 'notiz'" );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT wert' . ( $has ? ', notiz' : '' ) . ' FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='atem' AND tag=%s ORDER BY id ASC", $uid, $heute ) );
+		if ( $rows ) { $t = array(); foreach ( $rows as $r ) { $t[] = esc_html( ( $has && ! empty( $r->notiz ) ? $r->notiz : 'Atemübung' ) . ', ' . (int) $r->wert . ' Min.' ); } $z .= $li( true, '<b>Atmen:</b> ' . implode( ' · ', $t ) ); }
+		else { $z .= $li( false, '<b>Atmen:</b> noch nichts heute' ); }
+	}
+	$cm = mxz_c( 'meditation' );
+	if ( $cm ) { $st = mxz_stand( $uid, $cm ); $z .= (int) $st['heute'] > 0 ? $li( true, '<b>Meditiert:</b> ' . (int) $st['heute'] . ' Min.' ) : $li( false, '<b>Meditiert:</b> noch nicht heute' ); }
+	foreach ( array( 'reality' => 'Reality Checks', 'bewusst' => 'Bewusst geworden', 'dankbarkeit' => 'Dankbarkeit' ) as $slug => $name ) {
+		$c = mxz_c( $slug ); if ( ! $c ) { continue; } $st = mxz_stand( $uid, $c ); $n = (int) $st['heute'];
+		$z .= $li( $n > 0, '<b>' . esc_html( $name ) . ':</b> ' . $n . ' Mal' );
+	}
+	if ( '' === $z ) { return ''; }
+	return '<div class="mxk-card"><h3>Heute geübt</h3><ul class="mxtg-verl" style="list-style:none;padding:0;margin:0">' . $z . '</ul><p class="mxk-small" style="margin:10px 0 0"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Übung eintragen</a></p></div>';
+}
 function mxtg_ansicht( $uid ) {
 	$heute = mxtg_heute(); $d = mxtg_daten( $uid ); $e = $d[ $heute ] ?? array(); $k = mxtg_karte( $heute );
 	$h = mxtg_css() . mxtg_ring_html( $uid );
@@ -156,6 +176,7 @@ function mxtg_ansicht( $uid ) {
 		if ( substr_count( $v, '<li>' ) >= 14 ) { break; }
 	}
 	if ( $v ) { $h .= '<div class="mxk-card"><h3>Meine letzten Tage</h3><ul class="mxtg-verl">' . $v . '</ul></div>'; }
+	$h .= mxtg_heute_geuebt_html( $uid );
 	return $h;
 }
 
