@@ -224,6 +224,7 @@ function mxlb_js() {
 	. 'box.querySelectorAll("form.mxlb-f, .mxlb-w form").forEach(function(f){f.addEventListener("submit",function(){var t=document.createElement("input");t.type="hidden";t.name="mxlb_tab";t.value=box.getAttribute("data-p")||"wach";if(!f.querySelector("[name=mxlb_tab]"))f.appendChild(t)})});})();</script>';
 }
 function mxlb_html( $uid, $app = false ) {
+	return ''; // Labor-Zeile (Wach, Nachtlabor, Gemeinsam) ist vorerst abgeschaltet
 	$uid = (int) $uid; if ( ! $uid || ! function_exists( 'mxco_stand' ) || ! mxco_stand( $uid ) ) { return ''; }
 	$w = mxlb_woche( $uid ); $pr = mxlb_profil( $w ); $def = mxlb_tab();
 	$weeks = function_exists( 'mxco_weeks' ) ? mxco_weeks() : array(); $wk = $weeks[ $w ] ?? array();
