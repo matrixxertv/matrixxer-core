@@ -872,9 +872,7 @@ JS;
 /* ====================================================================
  * 8. Werkzeuge: Import aus Smart Tabs, Test-Seite, Einstellungen
  * ==================================================================== */
-add_action('admin_menu', function () {
-    add_submenu_page('edit.php?post_type=mxt_group', 'Import & Einstellungen', 'Import & Einstellungen', 'manage_options', 'mxt-tools', 'mxt_tools_page');
-});
+// Import-Seite (Smart Tabs) nicht mehr im Menue: wird nicht mehr gebraucht
 
 function mxt_map_opts($o) {
     $m = array();

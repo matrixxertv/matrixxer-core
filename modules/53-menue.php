@@ -47,7 +47,6 @@ function mxm_eintraege() {
 	$add( 'Werkzeuge', 'Rezensionen prüfen', $url( 'mxrf' ), $hideSub( 'mxrf' ), 'Bewertungen kontrollieren' );
 	$add( 'Werkzeuge', 'Matrixxer Tabs', $cpt( 'mxt_group' ), $hideTop( 'mxt_group' ), 'Tab-Gruppen für Produktseiten' );
 	$add( 'Werkzeuge', 'Tabs: Product Tabs', $cpt( 'mxt_product_tab' ), null );
-	$add( 'Selten gebraucht', 'Tabs: Import und Einstellungen', $url( 'mxt-tools' ), null, 'Import aus Smart Tabs' );
 	// Einstellungen
 	$add( 'Einstellungen', 'App-Startseite', $url( 'mxa-admin' ), $hideSub( 'mxa-admin' ), 'Kacheln der App' );
 	$add( 'Einstellungen', 'Android-App', $url( 'mxan' ), $hideSub( 'mxan' ), 'Anleitung „Als App installieren“' );
