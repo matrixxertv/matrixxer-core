@@ -28,8 +28,7 @@ add_action( 'woocommerce_before_customer_login_form', function () {
 function mxa_standard() {
 	$k = array();
 	$k[] = array( '📅', 'Meine Woche', 'Impuls, Aufgabe und Frage', function_exists( 'mxco_url' ) ? mxco_url() : home_url( '/community/' ) );
-	$k[] = array( '👤', 'Mein Bereich', 'Woche, Atmen, Reise und mehr', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'bereich' ) ) : home_url( '/community/' ) );
-	if ( function_exists( 'mxco_url' ) ) { $k[] = array( '🔮', 'Tageskarte', 'Karte, Check-in, Ritual', mxco_url( array( 'ansicht' => 'tag' ) ) ); }
+	$k[] = array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und Reise', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'bereich' ) ) : home_url( '/community/' ) );
 	$k[] = array( '📖', 'Beiträge', 'Was andere geteilt haben', mxco_url( array( 'ansicht' => 'lesen' ) ) );
 	$k[] = array( '📓', 'Tagebuch', 'Dein Eintrag zur Woche', mxco_url( array( 'ansicht' => 'tagebuch' ) ) );
 	if ( function_exists( 'mxat_html' ) ) { $k[] = array( '🌬', 'Atmen', 'Ball und Atemübungen', mxco_url( array( 'ansicht' => 'atmen' ) ) ); }
@@ -37,7 +36,6 @@ function mxa_standard() {
 	if ( function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus() ) { $k[] = array( '🤝', 'Buddy', 'Gemeinsam üben', mxco_url( array( 'ansicht' => 'buddy' ) ) ); }
 	$k[] = array( '🔮', 'Frage der Woche an FLUX', 'Deine Frage, FLUX antwortet', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'flux' ) ) : home_url( '/deine-fragen-an-flux/' ) );
 	$k[] = array( '🎬', 'Mediathek', 'Awakening, Interviews und Frequenzen', mxco_url( array( 'ansicht' => 'mediathek' ) ) );
-	$k[] = array( '⭐', 'Erfolge', 'Erfolgsgeschichten der Community', mxco_url( array( 'ansicht' => 'geschichten' ) ) );
 	return $k;
 }
 function mxa_traum_zeile( $uid ) {
@@ -51,7 +49,14 @@ function mxa_wissen_url() {
 	return add_query_arg( array_filter( array( 'wissen' => 1, 'app' => mxa_ist_app() ? 1 : 0 ) ), $base );
 }
 function mxa_kacheln() {
-	$k = mxa_kacheln_roh();
+	// Auch eine gespeicherte Kachel-Liste: Tageskarte und Erfolge entfallen, Mein Bereich heisst Mein Fortschritt
+	$k = array();
+	foreach ( mxa_kacheln_roh() as $x ) {
+		$u = (string) ( $x[3] ?? '' );
+		if ( false !== strpos( $u, 'ansicht=geschichten' ) || false !== strpos( $u, 'ansicht=tag' ) ) { continue; }
+		if ( false !== strpos( $u, 'ansicht=bereich' ) ) { $x[1] = 'Mein Fortschritt'; $x[2] = 'Woche, Übungen, Level, Abzeichen und Reise'; }
+		$k[] = $x;
+	}
 	if ( function_exists( 'mxap_ok' ) && mxap_ok() ) { $k[] = array( '🛠', 'Admin', 'Fragen, Support, Freigaben', mxap_url() ); }
 	return $k;
 }
@@ -85,7 +90,7 @@ function mxa_css_kacheln() {
 // Kachel-Menue statt der Reiter auf der Community-Startseite (Computer); in der App bleiben die schmalen Reiter
 function mxa_tab_kachel( $k, $x ) {
 	$icons = array( 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls der Woche' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', 'Kurz eintragen' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'atmen' => array( '🌬', 'Atemübungen' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
-		'bereich' => array( '👤', 'Kurse, Reise, Geschenke' ), 'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'geschichten' => array( '⭐', 'Erfolgsgeschichten' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ) );
+		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'geschichten' => array( '⭐', 'Erfolgsgeschichten' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ) );
 	$i = $icons[ $k ] ?? array( '✦', '' );
 	return '<a class="mxa-k" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . ( $i[1] ? '<span class="mxa-u">' . esc_html( $i[1] ) . '</span>' : '' ) . '</a>';
 }
@@ -232,8 +237,6 @@ function mxa_shortcode() {
 	if ( $uid ) {
 		$name = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : wp_get_current_user()->display_name;
 		$h .= '<h2>Hallo ' . esc_html( $name ) . '</h2><p>Schön, dass du da bist. Wo möchtest du heute hin?</p>';
-		$f = function_exists( 'mxu_fokus' ) ? mxu_fokus( $uid ) : null;
-		if ( $f ) { $h .= '<a class="mxa-weiter" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung', 'reihe' => $f['reihe'], 'schritt' => $f['schritt'] ) ) ) . '">Weiter üben<span>' . esc_html( $f['reihe_titel'] . ', Schritt ' . $f['schritt'] . ': ' . $f['titel'] ) . '</span></a>'; }
 	} else {
 		$login = add_query_arg( 'mxa_ziel', rawurlencode( ( get_queried_object_id() ? get_permalink( get_queried_object_id() ) : '' ) ?: home_url( '/app/' ) ), mxa_konto_url() );
 		$h .= '<h2>Willkommen bei Matrixxer</h2><p>Melde dich an, um deine Community, dein Traumprotokoll und deine Kurse zu sehen. Den kostenlosen Astralreise-Test kannst du auch ohne Konto starten.</p><a class="mxa-anm" href="' . esc_url( $login ) . '">Anmelden</a>';
@@ -493,6 +496,17 @@ function mxa_bereich_atem_html( $uid ) {
 	$h .= '<p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '">Jetzt atmen</a></p></div>';
 	return $h;
 }
+function mxa_bereich_uebungen_html( $uid ) {
+	if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_stand' ) ) { return ''; }
+	$z = array( 'atem' => 'Atmen', 'meditation' => 'Meditieren', 'reality' => 'Reality Check', 'bewusst' => 'Bewusst werden', 'dankbarkeit' => 'Dankbarkeit' ); $zeilen = '';
+	foreach ( $z as $slug => $name ) {
+		$c = mxz_c( $slug ); if ( ! $c ) { continue; }
+		$st = mxz_stand( $uid, $c ); $min = 'minuten' === $c['art']; $u = $min ? ' Min.' : ' Mal';
+		$zeilen .= '<li><b>' . esc_html( $c['icon'] . ' ' . $name ) . '</b><br><span class="mxk-small">Heute ' . (int) $st['heute'] . $u . ' · letzte 7 Tage ' . (int) $st['woche'] . $u . ' · insgesamt ' . (int) $st['gesamt'] . $u . '</span></li>';
+	}
+	if ( '' === $zeilen ) { return ''; }
+	return '<div class="mxk-card mxa-ber-sec"><h3>Meine täglichen Übungen</h3><ul class="mxa-ber-ul">' . $zeilen . '</ul><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Übung eintragen</a></p></div>';
+}
 function mxa_bereich_html( $uid ) {
 	$uid = (int) $uid;
 	$h = '<style>'
@@ -503,10 +517,12 @@ function mxa_bereich_html( $uid ) {
 		. '.mxa .mxa-ber-sec h3,.mxa .mxa-ber-sec h4,.mxa .mxa-ber-sec p,.mxa .mxa-ber-sec .mxk-small{color:#e6e1ff}'
 		. '.mxa .mxa-ber-sec a.mxk-btn{background:#7c4dff!important;color:#fff!important;border:0!important}'
 		. '.mxa .mxa-ber-sec a.mxk-btn2{background:transparent!important;color:#e6e1ff!important;border:1px solid rgba(255,255,255,.28)!important}'
-		. '</style><div class="mxa-ber"><h2>Mein Bereich</h2>'
-		. '<p class="mxa-ber-lead">Dein Community-Überblick: Woche, Atmen und Reise — ausgeführt, ohne Konto-Seiten.</p>';
+		. '</style><div class="mxa-ber"><h2>Mein Fortschritt</h2>'
+		. '<p class="mxa-ber-lead">Deine Woche, deine Übungen, dein Level, deine Abzeichen und deine Reise.</p>';
 	$h .= mxa_bereich_woche_html( $uid );
-	$h .= mxa_bereich_atem_html( $uid );
+	$h .= mxa_bereich_uebungen_html( $uid );
+	if ( function_exists( 'mxtg_level_karte' ) ) { $h .= mxtg_level_karte( $uid ) . mxtg_abzeichen_karte( $uid ); }
+	if ( function_exists( 'mxcb_html' ) ) { $h .= '<div class="mxa-ber-sec">' . mxcb_html( $uid, 'Community-Abzeichen' ) . '</div>'; }
 	if ( function_exists( 'mxcb_reise_html' ) ) {
 		$reise = mxcb_reise_html( $uid );
 		$h .= $reise ? '<div class="mxa-ber-sec mxa-ber-reise">' . $reise . '</div>' : '';
@@ -517,13 +533,6 @@ function mxa_bereich_html( $uid ) {
 	} elseif ( function_exists( 'mxcx_geschenke_tab' ) ) {
 		$h .= '<div class="mxa-ber-sec">' . mxcx_geschenke_tab( $uid ) . '</div>';
 	}
-	if ( function_exists( 'mxcb_html' ) ) {
-		$h .= '<div class="mxa-ber-sec">' . mxcb_html( $uid ) . '</div>';
-	}
-	if ( function_exists( 'mxz_liste' ) ) {
-		$h .= '<div class="mxk-card mxa-ber-sec"><h3>Zähler</h3><p class="mxk-small">Alle deine Übungs-Zähler und Auswertungen.</p>'
-			. '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Alle Zähler öffnen</a></p></div>';
-	}
 	return $h . '</div>';
 }
 add_filter( 'mxco_tabs', function ( $t ) {
@@ -531,16 +540,16 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	foreach ( $t as $k => $x ) {
 		if ( in_array( $k, array( 'reise', 'geschenke' ), true ) ) { continue; }
 		$n[ $k ] = $x;
-		if ( 'woche' === $k ) { $n['bereich'] = array( 'Mein Bereich', mxco_url( array( 'ansicht' => 'bereich' ) ) ); }
+		if ( 'woche' === $k ) { $n['bereich'] = array( 'Mein Fortschritt', mxco_url( array( 'ansicht' => 'bereich' ) ) ); }
 	}
-	if ( ! isset( $n['bereich'] ) ) { $n = array( 'bereich' => array( 'Mein Bereich', mxco_url( array( 'ansicht' => 'bereich' ) ) ) ) + $n; }
+	if ( ! isset( $n['bereich'] ) ) { $n = array( 'bereich' => array( 'Mein Fortschritt', mxco_url( array( 'ansicht' => 'bereich' ) ) ) ) + $n; }
 	return $n;
 }, 40 );
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'bereich' === $ans ? mxa_bereich_html( $uid ) : $x; }, 10, 3 );
 
 // Kurze Namen fuer die Community-Reiter und -Kacheln
 add_filter( 'mxco_tabs', function ( $t ) {
-	$kurz = array( 'woche' => 'Woche', 'bereich' => 'Mein Bereich', 'lesen' => 'Beiträge', 'tagebuch' => 'Tagebuch', 'traum' => 'Träume', 'reise' => 'Reise', 'geschichten' => 'Erfolge', 'frequenzen' => 'Frequenzen', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
+	$kurz = array( 'woche' => 'Woche', 'bereich' => 'Mein Fortschritt', 'lesen' => 'Beiträge', 'tagebuch' => 'Tagebuch', 'traum' => 'Träume', 'reise' => 'Reise', 'tag' => 'Tagesritual', 'frequenzen' => 'Frequenzen', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
 	foreach ( $kurz as $k => $n ) { if ( isset( $t[ $k ] ) ) { $t[ $k ][0] = $n; } }
 	return $t;
 }, 99 );
@@ -553,7 +562,7 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	$reihe = array( 'tag', 'woche', 'bereich', 'lesen', 'tagebuch', 'traum', 'atmen', 'flux', 'buddy', 'mediathek', 'geschichten' ); $n = array();
 	foreach ( $reihe as $k ) { if ( isset( $t[ $k ] ) ) { $n[ $k ] = $t[ $k ]; } }
 	foreach ( $t as $k => $x ) {
-		if ( 'uebung' === $k || in_array( $k, array( 'reise', 'geschenke', 'zaehler', 'frequenzen' ), true ) || isset( $n[ $k ] ) ) { continue; }
+		if ( 'uebung' === $k || in_array( $k, array( 'reise', 'geschenke', 'zaehler', 'frequenzen', 'geschichten' ), true ) || isset( $n[ $k ] ) ) { continue; }
 		$n[ $k ] = $x;
 	}
 	return $n;
