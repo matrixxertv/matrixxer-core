@@ -80,10 +80,12 @@ function mxkonto_nav() {
 // Startseite des Kontos: Computer = Begruessung in der Mitte (Menue links), Handy und App = kompaktes Menue
 // 52-Wochen-Programm: wo steht die Person? (neu = Woche 1, sonst die aktuelle Woche)
 function mxkonto_programm( $uid ) {
-	if ( ! function_exists( 'mxco_weeks' ) || ! function_exists( 'mxco_stand' ) || ! function_exists( 'mxco_url' ) ) { return null; }
-	$gesamt = count( mxco_weeks() ); if ( ! $gesamt ) { return null; }
-	$st = mxco_stand( $uid ); $akt = count( $st );
-	return array( 'gesamt' => $gesamt, 'akt' => $akt, 'url' => $akt ? mxco_url( array( 'woche' => $akt ) ) : mxco_url() );
+	$gesamt = 52; $akt = 0; $url = home_url( '/community/' );
+	if ( function_exists( 'mxco_weeks' ) ) { $g = count( mxco_weeks() ); if ( $g ) { $gesamt = $g; } }
+	if ( function_exists( 'mxco_stand' ) ) { $akt = count( (array) mxco_stand( $uid ) ); }
+	if ( function_exists( 'mxco_url' ) ) { $url = $akt ? mxco_url( array( 'woche' => $akt ) ) : mxco_url(); }
+	elseif ( $akt ) { $url = add_query_arg( 'woche', $akt, $url ); }
+	return array( 'gesamt' => $gesamt, 'akt' => $akt, 'url' => $url );
 }
 
 function mxkonto_dashboard() {
