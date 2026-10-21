@@ -142,7 +142,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	$h .= '</div></div>';
 	// Handy und App: wer schon dabei ist, sieht oben eine kleine Karte mit dem Weiter-Knopf (der lange Text folgt darunter)
 	if ( $pr['akt'] && function_exists( 'mxa_ist_app' ) && mxa_ist_app() ) {
-		$top = '<div class="mxk-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;margin:0 0 16px"><div><b>Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . '</b><br><span class="mxk-small">Du gehst in deinem eigenen Tempo weiter.</span></div><a class="mxk-btn" style="text-decoration:none" href="' . esc_url( $pr['url'] ) . '">Weiter</a></div>';
+		$top = '<div class="mxk-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 16px;margin:0 0 12px;border-radius:999px"><b style="font-size:15px">Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . '</b><a class="mxk-btn" style="text-decoration:none;margin:0;padding:9px 20px;font-size:15px;min-height:0;line-height:1.2;white-space:nowrap" href="' . esc_url( $pr['url'] ) . '">Weiter</a></div>';
 		return $top . $h;
 	}
 	return $h;
