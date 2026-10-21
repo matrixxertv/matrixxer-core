@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.66.13
+ * Version: 1.66.14
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.66.13' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.66.14' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -368,6 +368,7 @@ function mxc_page() {
 		'empty' => 'Bitte Titel und Code ausfüllen.', 'nodir' => 'Die Datei konnte nicht geschrieben werden (Ordner wp-content nicht beschreibbar).', 'syntax' => 'Der PHP-Code hat einen Syntaxfehler und wurde nicht gespeichert.', 'checked' => 'Update-Prüfung abgeschlossen.' );
 	$titel = array( 'keys' => 'Zugangsdaten', 'updates' => 'Updates', 'wissen' => 'Wissens-KI' );
 	echo '<div class="wrap"><h1>' . esc_html( $titel[ $tab ] ?? 'Code Snippets' ) . '</h1>';
+	if ( function_exists( 'mxm_tabs' ) ) { $ak = 'keys' === $tab ? 'zugangsdaten' : ( 'updates' === $tab ? 'updates' : ( 'wissen' === $tab ? 'wissens-ki' : 'code-snippets' ) ); mxm_tabs( $ak ); }
 	if ( ! isset( $titel[ $tab ] ) ) {
 		echo '<h2 class="nav-tab-wrapper">';
 		foreach ( array( 'module' => 'Code Snippets', 'custom' => 'Eigenes Snippet / neu' ) as $t => $l ) {
