@@ -97,8 +97,8 @@ function mxkonto_dashboard() {
 	if ( $hat['bereiche'] ) { $k .= $kach( 'Meine Mitgliederbereiche', 'Deine Zugänge öffnen', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
 	if ( $hat['flux'] ) { $k .= $kach( 'Fragen an FLUX', 'Deine Fragen und Antworten', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
 	$k .= $kach( 'Meine Community', 'Austausch, Beiträge und Meine Woche', home_url( '/community/' ) );
-	$desk = '<div class="mxkonto-desk mxk"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><p class="mxkonto-sub">Schön, dass du da bist. Das hier ist dein Konto.</p><div class="mxkonto-kacheln">' . $k . '</div>' . mxkonto_programm_desk( $uid ) . '</div>';
-	return $desk . mxkonto_mobil( $uid, $vor ) . mxkonto_programm_mob( $uid );
+	$desk = '<div class="mxkonto-desk mxk"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><p class="mxkonto-sub">Schön, dass du da bist. Das hier ist dein Konto.</p><div class="mxkonto-kacheln">' . $k . '</div>' . '</div>';
+	return $desk . mxkonto_mobil( $uid, $vor );
 }
 
 // Hallo und ein kompaktes Menue. Mein Konto zuerst, danach nur, was die Person wirklich hat. Keine Community.
@@ -121,19 +121,16 @@ function mxkonto_mobil( $uid, $vor ) {
 	return $h;
 }
 
-function mxkonto_programm_desk( $uid ) {
-	$pr = mxkonto_programm( $uid ); if ( ! $pr ) { return ''; }
-	$h = '<section class="mxkonto-prog"><h3>Dein 52-Wochen-Programm</h3>';
-	$h .= '<p>Die Community ist aus diesem Programm entstanden. Die Idee dahinter: Echte Veränderung entsteht nicht durch einen einzigen großen Moment, sondern durch kleine Schritte, die du regelmäßig gehst. Deshalb begleiten wir dich ein Jahr lang, Woche für Woche.</p>';
-	$h .= '<p>Jede Woche bekommst du einen <b>Impuls</b>, der dich zu einem Thema einstimmt, eine kleine <b>Aufgabe</b> für deinen Alltag und eine <b>Frage</b>, mit der du in dich hineinspürst. Du schreibst auf, was du erlebst, entweder nur für dich in deinem privaten Tagebuch oder zum Austausch mit anderen in der Community.</p>';
-	$h .= '<p>Die Themen bauen aufeinander auf: Wer im Alltag wach wird, seine Träume erinnert und innere Blockaden löst, erlebt Bewusstseinsreisen und spirituelle Erfahrungen leichter, klarer und tiefer. Deshalb lohnt es sich, auch bei Themen dabeizubleiben, die dich nicht sofort ansprechen.</p>';
-	$h .= '<p>Du gehst in deinem eigenen Tempo. Jeder startet mit Woche 1, wann immer er dazukommt, und alle bisherigen Wochen kannst du jederzeit nachlesen. Das Programm ist kostenlos.</p>';
-	$h .= '<a class="mxkonto-progbtn" href="' . esc_url( $pr['url'] ) . '">' . ( $pr['akt'] ? 'Weiter mit Woche ' . (int) $pr['akt'] : 'Mit Woche 1 starten' ) . '</a></section>';
-	return $h;
-}
-
-function mxkonto_programm_mob( $uid ) {
-	$pr = mxkonto_programm( $uid ); if ( ! $pr ) { return ''; }
+// 52-Wochen-Programm: Block auf der Startseite der Community, direkt unter den Kacheln (vor dem Ideen-Kasten)
+add_filter( 'the_content', function ( $c ) {
+	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! in_the_loop() || ! is_main_query() || ! is_user_logged_in() ) { return $c; }
+	if ( ! empty( $_GET['ansicht'] ) || ! empty( $_GET['bereich'] ) || ! empty( $_GET['woche'] ) ) { return $c; }
+	$pr = mxkonto_programm( get_current_user_id() );
 	$proz = $pr['akt'] ? min( 100, round( $pr['akt'] / $pr['gesamt'] * 100 ) ) : 0;
-	return '<a class="mxkonto-progmob" href="' . esc_url( $pr['url'] ) . '"><strong>Mein 52-Wochen-Programm</strong><span>' . ( $pr['akt'] ? 'Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . ' · weiter' : 'Mit Woche 1 starten' ) . '</span><i><b style="width:' . (int) $proz . '%"></b></i></a>';
-}
+	$h = '<style>.mxprog{max-width:1040px;margin:26px auto 10px;padding:24px 26px;border-radius:20px;background:linear-gradient(135deg,#7c4dff,#5b35d6);color:#fff;box-sizing:border-box}.mxprog h3{margin:0 0 10px;font-size:22px;color:#fff}.mxprog p{margin:0 0 14px;line-height:1.6;color:#efe9ff}.mxprog .mxprog-st{font-size:14px;margin:0 0 8px;color:#e6defc}.mxprog i{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin-bottom:18px}.mxprog i b{display:block;height:100%;background:#fff;border-radius:99px}.mxprog a.mxprog-btn{display:inline-block;padding:12px 26px;border-radius:999px;background:#fff;color:#4a2bbd;font-weight:700;text-decoration:none}</style>';
+	$h .= '<section class="mxprog"><h3>Dein 52-Wochen-Programm</h3>';
+	$h .= '<p>Die Community ist aus diesem Programm entstanden. Echte Veränderung entsteht durch kleine Schritte, die du regelmäßig gehst. Jede Woche bekommst du einen Impuls, eine kleine Aufgabe und eine Frage, und schreibst auf, was du erlebst. Du gehst in deinem eigenen Tempo, alle Wochen kannst du jederzeit nachlesen.</p>';
+	if ( $pr['akt'] ) { $h .= '<p class="mxprog-st">Woche ' . (int) $pr['akt'] . ' von ' . (int) $pr['gesamt'] . '</p><i><b style="width:' . (int) $proz . '%"></b></i>'; }
+	$h .= '<a class="mxprog-btn" href="' . esc_url( $pr['url'] ) . '">' . ( $pr['akt'] ? 'Weiter mit Woche ' . (int) $pr['akt'] : 'Mit Woche 1 starten' ) . '</a></section>';
+	return $c . $h;
+}, 98 );
