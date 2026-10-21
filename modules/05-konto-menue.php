@@ -73,6 +73,8 @@ add_action( 'woocommerce_account_delete-account_endpoint', function () {
 add_action( 'woocommerce_account_meine-zugaenge_endpoint', function () {
     $flux = function_exists( 'mxff_account_html' ) ? mxff_account_html() : '';
     $mxk  = function_exists( 'mxk_account_courses_html' ) ? mxk_account_courses_html( false, 'mx_bereich' ) : '';
+    $nur  = isset( $_GET['nur'] ) ? sanitize_key( wp_unslash( $_GET['nur'] ) ) : '';
+    if ( 'bereiche' === $nur ) { $flux = ''; } elseif ( 'flux' === $nur ) { $mxk = ''; }
 
     $membership_ids = array();
     if ( function_exists( 'llms_get_student' ) ) {
@@ -89,7 +91,7 @@ add_action( 'woocommerce_account_meine-zugaenge_endpoint', function () {
     }
 
     echo $mxk;
-    if ( ! empty( $membership_ids ) && '' === $mxk ) {
+    if ( ! empty( $membership_ids ) && '' === $mxk && '' === $nur ) {
         echo '<table class="woocommerce-orders-table"><thead><tr><th>Inhalt</th><th></th></tr></thead><tbody>';
         foreach ( $membership_ids as $membership_id ) {
             printf(
