@@ -66,3 +66,10 @@ body.mxkonto-seite .entry-title{margin-bottom:18px}
 /* Kontodetails und Passwort getrennt (Felder bleiben im Formular, werden nur ausgeblendet) */
 body.mxkonto-teil-pw form.woocommerce-EditAccountForm>p.form-row,body.mxkonto-teil-pw form.woocommerce-EditAccountForm>.clear,body.mxkonto-teil-pw form.woocommerce-EditAccountForm>#account_display_name+em,body.mxkonto-teil-pw form.woocommerce-EditAccountForm>span:not(.password-input){display:none}
 body.mxkonto-teil-det form.woocommerce-EditAccountForm>fieldset{display:none}
+
+/* Kacheln auf der Uebersicht (nur Computer) */
+.mxkonto-kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:26px}
+a.mxkonto-kachel{display:flex;flex-direction:column;gap:6px;padding:22px 20px;border-radius:20px;background:#f4f2fc;border:1px solid #e4e0f2;text-decoration:none;transition:transform .15s,box-shadow .15s}
+a.mxkonto-kachel:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(90,60,200,.15)}
+a.mxkonto-kachel strong{font-size:18px;color:#1a1033}
+a.mxkonto-kachel span{font-size:14px;color:#6b6585}
