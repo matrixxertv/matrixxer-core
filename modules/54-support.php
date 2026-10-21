@@ -96,12 +96,6 @@ add_filter( 'the_content', function ( $c ) {
 	return $c . '<div style="max-width:1040px;margin:26px auto 10px;padding:20px 22px;border-radius:18px;background:#f7f4ff;border:1px solid #cdbfff;color:#14112b;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b style="font-size:18px;color:#14112b">&#128161; Deine Ideen für die Community</b><br><span style="color:#14112b">Hast du eine Idee für ein neues Feature oder eine Verbesserung? Schreib sie uns, wir lesen alles.</span></div><a href="' . esc_url( $u ) . '" style="display:inline-block;padding:12px 22px;border-radius:12px;background:#6d4aff;color:#fff!important;font-weight:700;text-decoration:none!important">Idee einreichen</a></div>';
 }, 99 );
 
-// Inhaltsverzeichnis (Easy Table of Contents) auf der Community-Seite unsichtbar, bleibt aber im Code
-add_action( 'wp_head', function () {
-	$po = get_post(); $mx = $po && is_singular() && preg_match( '/\[mx_(app|community|wissen)/', (string) $po->post_content );
-	if ( $mx || ( function_exists( 'mxco_is_page' ) && mxco_is_page() ) ) { echo '<style>#ez-toc-container{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}</style>'; }
-}, 99 );
-
 // Footer: Link "Support & Feedback" (Deutsch /support/, Englisch /support-en/) direkt unter dem Datenschutz-Link
 function mxsp_footer( $html ) {
 	if ( ! preg_match( '#<footer\b.*?</footer>#si', $html, $m, PREG_OFFSET_CAPTURE ) ) { return $html; }
@@ -180,17 +174,3 @@ add_action( 'admin_notices', function () {
 	foreach ( array( 'err' => 'error', 'ok' => 'success' ) as $k => $t ) { if ( $m = get_transient( 'mxsp_' . $k . '_' . $u ) ) { delete_transient( 'mxsp_' . $k . '_' . $u ); echo '<div class="notice notice-' . $t . '"><p>' . esc_html( $m ) . '</p></div>'; } }
 } );
 
-// Auf App-, Community- und Wissens-Seiten das Inhaltsverzeichnis-Plugin gar nicht erst laden (sein Skript beobachtet das Scrollen)
-add_action( 'wp_enqueue_scripts', function () {
-	$po = get_post();
-	if ( ! ( $po && is_singular() && preg_match( '/\[mx_(app|community|wissen)/', (string) $po->post_content ) ) && ! ( function_exists( 'mxco_is_page' ) && mxco_is_page() ) ) { return; }
-	foreach ( array( wp_scripts(), wp_styles() ) as $obj ) {
-		foreach ( array_keys( (array) $obj->registered ) as $h ) {
-			if ( 0 === strpos( $h, 'ez-toc' ) || 0 === strpos( $h, 'ez_toc' ) ) { $obj instanceof WP_Scripts ? wp_dequeue_script( $h ) : wp_dequeue_style( $h ); }
-		}
-	}
-}, 100 );
-add_filter( 'ez_toc_maybe_apply_the_content_filter', function ( $v ) {
-	$po = get_post();
-	return ( $po && preg_match( '/\[mx_(app|community|wissen)/', (string) $po->post_content ) ) ? false : $v;
-} );
