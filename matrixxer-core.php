@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.66.6
+ * Version: 1.66.7
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.66.6' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.66.7' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -105,6 +105,8 @@ add_action( 'plugins_loaded', function () {
 }, 20 );
 
 function mxc_css_hier( $mod ) {
+	// Wie bis Version 1.61: alle Design-Dateien laden auf allen Seiten (die Seitenauswahl hat in der App Probleme gemacht)
+	return true;
 	$w = $mod['where'] ?? 'all';
 	if ( 'all' === $w || '' === $w ) { return true; }
 	$p = get_post();
