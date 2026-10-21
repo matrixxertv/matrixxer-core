@@ -191,7 +191,7 @@ add_action( 'admin_post_mxco_act', function () {
 	mxco_need_login(); check_admin_referer( 'mxco_act' );
 	global $wpdb;
 	$uid = get_current_user_id(); $do = sanitize_key( $_POST['do'] ?? '' ); $id = (int) ( $_POST['id'] ?? 0 ); $w = (int) ( $_POST['woche'] ?? 0 );
-	$ansicht = isset( $_POST['ansicht'] ) && 'tagebuch' === $_POST['ansicht'] ? array( 'ansicht' => 'tagebuch' ) : ( isset( $_POST['zurueck'] ) && 'lesen' === $_POST['zurueck'] ? array( 'ansicht' => 'lesen', 'w' => $w ) : array( 'woche' => $w ) );
+	$ansicht = isset( $_POST['ansicht'] ) && 'tagebuch' === $_POST['ansicht'] ? array( 'ansicht' => 'tagebuch' ) : ( isset( $_POST['zurueck'] ) && 'lesen' === $_POST['zurueck'] ? array( 'ansicht' => 'lesen', 'lw' => $w ) : array( 'woche' => $w ) );
 	$te = mxco_t( 'eintrag' ); $ta = mxco_t( 'antwort' );
 	$e = $id && in_array( $do, array( 'del', 'toggle', 'reply' ), true ) ? $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $te WHERE id=%d", $id ) ) : null;
 	if ( 'del' === $do && $e && (int) $e->user_id === $uid ) {
@@ -205,7 +205,7 @@ add_action( 'admin_post_mxco_act', function () {
 			$wpdb->insert( $ta, array( 'eintrag_id' => $id, 'user_id' => $uid, 'text' => $text, 'datum' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s' ) );
 		}
 		$ansicht = array( 'woche' => (int) $e->woche );
-		if ( isset( $_POST['zurueck'] ) && 'lesen' === $_POST['zurueck'] ) { $ansicht = array( 'ansicht' => 'lesen', 'w' => (int) $e->woche ); }
+		if ( isset( $_POST['zurueck'] ) && 'lesen' === $_POST['zurueck'] ) { $ansicht = array( 'ansicht' => 'lesen', 'lw' => (int) $e->woche ); }
 		mxco_back( $ansicht + array( 'z' => time() ), '#e' . $id );
 	} elseif ( 'replydel' === $do ) {
 		$a = $wpdb->get_row( $wpdb->prepare( "SELECT a.*, e.user_id AS eu FROM $ta a JOIN $te e ON e.id=a.eintrag_id WHERE a.id=%d", $id ) );
@@ -372,7 +372,7 @@ function mxco_counts() {
 
 function mxco_lesen( $uid, $weeks, $cur ) {
 	$cnt = mxco_counts();
-	$w = isset( $_GET['w'] ) ? (int) $_GET['w'] : 0;
+	$w = isset( $_GET['lw'] ) ? (int) $_GET['lw'] : 0;
 	if ( $w && isset( $weeks[ $w ] ) ) {
 		$h = '<p class="mxco-zur2"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen' ) ) ) . '">&larr; Alle Themen</a></p><h3 class="mxco-h">Beiträge zu Woche ' . (int) $w . ': ' . esc_html( $weeks[ $w ]['titel'] ) . '</h3>';
 		if ( $w > $cur ) { $h .= '<p class="mxk-small">Diese Woche ist für dich noch nicht geöffnet. Du kannst lesen, antworten geht erst, wenn du dort bist.</p>'; }
@@ -384,7 +384,7 @@ function mxco_lesen( $uid, $weeks, $cur ) {
 		foreach ( $p['wochen'] as $n ) { $sum += (int) ( $cnt[ $n ] ?? 0 ); if ( $n === $cur ) { $hat = true; } }
 		$h .= '<details class="mxco-liste mxco-pfad"' . ( $hat ? ' open' : '' ) . '><summary>Pfad ' . (int) $p['nr'] . ': ' . esc_html( $p['name'] ) . ' <span class="mxk-small">· ' . $sum . ' Beiträge</span></summary><p class="mxk-small">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</p><ul>';
 		foreach ( $p['wochen'] as $n ) {
-			$h .= '<li class="' . ( $n > $cur ? 'mxco-zu' : ( $n === $cur ? 'mxco-an' : '' ) ) . '"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'w' => $n ) ) ) . '">Woche ' . $n . ': ' . esc_html( $weeks[ $n ]['titel'] ) . '</a> <span class="mxk-small">· ' . (int) ( $cnt[ $n ] ?? 0 ) . ' Beiträge' . ( $n === $cur ? ' · du bist hier' : ( $n > $cur ? ' · nur lesen' : '' ) ) . '</span></li>';
+			$h .= '<li class="' . ( $n > $cur ? 'mxco-zu' : ( $n === $cur ? 'mxco-an' : '' ) ) . '"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'lw' => $n ) ) ) . '">Woche ' . $n . ': ' . esc_html( $weeks[ $n ]['titel'] ) . '</a> <span class="mxk-small">· ' . (int) ( $cnt[ $n ] ?? 0 ) . ' Beiträge' . ( $n === $cur ? ' · du bist hier' : ( $n > $cur ? ' · nur lesen' : '' ) ) . '</span></li>';
 		}
 		$h .= '</ul></details>';
 	}
