@@ -46,3 +46,18 @@ body.mxkonto-seite .entry-title{margin-bottom:18px}
 .mxkonto-zt{margin:0 0 14px;font-size:1.25rem}
 .mxkonto-zb{margin:0 0 22px}
 .mxkonto-zb>.mxkonto-tag{display:inline-block;margin-bottom:10px}
+
+/* Handy und App: Konto zuerst, nur was die Person hat, keine Community */
+.mxkonto-mob{display:none}.mxkonto-m{display:none}
+@media(max-width:860px){
+ .mxkonto-desk{display:none}.mxkonto-mob{display:block}
+ body.mxkonto-dash-seite .mxkonto-nav{display:none!important}
+ body.mxkonto-seite .mxkonto-nav .mxkonto-grp,body.mxkonto-seite .mxkonto-nav .mxkonto-fuss{display:none!important}
+ body.mxkonto-seite .mxkonto-nav{padding:8px}
+ .mxkonto-d{display:none}.mxkonto-m{display:inline}
+ .mxkonto-mk{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+ .mxkonto-mk a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid #e4e0f2;border-radius:14px;background:#fff;color:#14112b!important;text-decoration:none!important;font-size:16px}
+ .mxkonto-mk a small{color:#6b6790;font-size:13px}
+ .mxkonto-mf{display:flex;justify-content:space-between;gap:12px;margin:6px 2px 0;font-size:14px}
+ .mxkonto-mf a{color:#7a76a0}.mxkonto-mf a.mxkonto-out{color:#a62523;font-weight:700}
+}

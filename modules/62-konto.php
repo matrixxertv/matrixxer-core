@@ -20,7 +20,11 @@ add_filter( 'woocommerce_locate_template', function ( $template, $name ) {
 }, 20, 2 );
 
 add_filter( 'body_class', function ( $c ) {
-	if ( function_exists( 'is_account_page' ) && is_account_page() && is_user_logged_in() ) { $c[] = 'mxkonto-seite'; }
+	if ( function_exists( 'is_account_page' ) && is_account_page() && is_user_logged_in() ) {
+		$c[] = 'mxkonto-seite'; global $wp; $ep = function_exists( 'WC' ) && WC()->query ? WC()->query->get_current_endpoint() : '';
+		foreach ( array( 'meine-kurse', 'meine-zugaenge', 'delete-account' ) as $own ) { if ( isset( $wp->query_vars[ $own ] ) ) { $ep = $own; } }
+		if ( '' === $ep ) { $c[] = 'mxkonto-dash-seite'; }
+	}
 	return $c;
 } );
 
@@ -44,7 +48,7 @@ function mxkonto_nav() {
 	};
 	$app = function_exists( 'mxa_ist_app' ) && mxa_ist_app();
 	$h = '<nav class="mxkonto-nav" aria-label="Kontobereich">';
-	$h .= $item( 'Übersicht', mxkonto_endpoint_url( 'dashboard' ), 'dashboard' === $cur );
+	$h .= '<a class="mxkonto-item' . ( 'dashboard' === $cur ? ' is-active' : '' ) . '" href="' . esc_url( mxkonto_endpoint_url( 'dashboard' ) ) . '"' . ( 'dashboard' === $cur ? ' aria-current="page"' : '' ) . '><span class="mxkonto-d">Übersicht</span><span class="mxkonto-m">← Mein Konto</span></a>';
 	$h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Meine Zugänge</span>'
 		. $item( 'Meine Kurse', mxkonto_endpoint_url( 'meine-kurse' ), 'meine-kurse' === $cur, ' mxkonto-lang' )
 		. $item( $app ? 'Meine Zugänge' : 'Mitgliederbereiche & Fragen an FLUX', mxkonto_endpoint_url( 'meine-zugaenge' ), 'meine-zugaenge' === $cur, ' mxkonto-lang' ) . '</div>';
@@ -64,7 +68,7 @@ function mxkonto_nav() {
 function mxkonto_dashboard() {
 	$uid = get_current_user_id();
 	$vor = mxkonto_vorname( $uid );
-	$h = '<div class="mxk mxkonto-dash"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><p class="mxkonto-sub">Schön, dass du da bist. Hier findest du alles auf einen Blick.</p>' . mxkonto_zugaenge( $uid, function_exists( 'mxk_my_courses' ) ? mxk_my_courses( $uid ) : array() ) . '<div class="mxkonto-cards">';
+	$h = '<div class="mxkonto-desk"><div class="mxk mxkonto-dash"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><p class="mxkonto-sub">Schön, dass du da bist. Hier findest du alles auf einen Blick.</p>' . mxkonto_zugaenge( $uid, function_exists( 'mxk_my_courses' ) ? mxk_my_courses( $uid ) : array() ) . '<div class="mxkonto-cards">';
 
 	// 1) Weiter lernen
 	$k = 0; $meine = function_exists( 'mxk_my_courses' ) ? mxk_my_courses( $uid ) : array();
@@ -109,8 +113,30 @@ function mxkonto_dashboard() {
 			$h .= '<div class="mxk-card mxkonto-card"><span class="mxkonto-tag">Letzte Bestellung</span><h3>Nr. ' . esc_html( $o->get_order_number() ) . '</h3><p class="mxk-small">' . esc_html( wc_format_datetime( $o->get_date_created() ) ) . ' · ' . esc_html( wc_get_order_status_name( $o->get_status() ) ) . '</p><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxkonto_endpoint_url( 'orders' ) ) . '">Alle Bestellungen</a></p></div>';
 		}
 	}
-	$h .= '</div>' . apply_filters( 'mxkonto_dashboard_extra', '', $uid ) . '<p class="mxkonto-quick"><a href="' . esc_url( mxkonto_endpoint_url( 'edit-account' ) ) . '">Kontodetails und Passwort</a> · <a href="' . esc_url( mxkonto_endpoint_url( 'edit-address' ) ) . '">Adressen</a></p></div>';
+	$h .= '</div>' . apply_filters( 'mxkonto_dashboard_extra', '', $uid ) . '<p class="mxkonto-quick"><a href="' . esc_url( mxkonto_endpoint_url( 'edit-account' ) ) . '">Kontodetails und Passwort</a> · <a href="' . esc_url( mxkonto_endpoint_url( 'edit-address' ) ) . '">Adressen</a></p></div></div>' . mxkonto_mobil( $uid, $vor );
 	return $h;
+}
+
+// Handy und App: Mein Konto zuerst, danach nur, was die Person wirklich hat (Kurse, Mitgliederbereiche, Fragen an FLUX). Keine Community.
+function mxkonto_mobil( $uid, $vor ) {
+	$h = '<div class="mxkonto-mob mxk"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2>';
+	$letzte = '';
+	if ( function_exists( 'wc_get_orders' ) ) {
+		$o = wc_get_orders( array( 'customer_id' => $uid, 'limit' => 1, 'orderby' => 'date', 'order' => 'DESC' ) );
+		if ( $o ) { $letzte = '<small>Zuletzt Nr. ' . esc_html( $o[0]->get_order_number() ) . ' · ' . esc_html( wc_get_order_status_name( $o[0]->get_status() ) ) . '</small>'; }
+	}
+	$h .= '<div class="mxkonto-zb"><span class="mxkonto-tag">Mein Konto</span><div class="mxkonto-mk">'
+		. '<a href="' . esc_url( mxkonto_endpoint_url( 'orders' ) ) . '"><b>Bestellungen</b>' . $letzte . '</a>'
+		. '<a href="' . esc_url( mxkonto_endpoint_url( 'edit-account' ) ) . '"><b>Kontodetails & Passwort</b></a>'
+		. '<a href="' . esc_url( mxkonto_endpoint_url( 'edit-address' ) ) . '"><b>Adressen</b></a></div>'
+		. '<p class="mxkonto-mf"><a href="' . esc_url( wc_logout_url() ) . '" class="mxkonto-out">Abmelden</a> <a href="' . esc_url( mxkonto_endpoint_url( 'delete-account' ) ) . '">Konto löschen</a></p></div>';
+	$kurse = function_exists( 'mxk_account_courses_html' ) ? mxk_account_courses_html( true, 'mx_kurs' ) : '';
+	$bere  = function_exists( 'mxk_account_courses_html' ) ? mxk_account_courses_html( false, 'mx_bereich' ) : '';
+	$flux  = function_exists( 'mxff_account_html' ) ? mxff_account_html() : '';
+	if ( '' !== trim( (string) $kurse ) ) { $h .= '<div class="mxkonto-zb"><span class="mxkonto-tag">Meine Kurse</span>' . $kurse . '</div>'; }
+	if ( '' !== trim( (string) $bere ) ) { $h .= '<div class="mxkonto-zb"><span class="mxkonto-tag">Meine Mitgliederbereiche</span>' . $bere . '</div>'; }
+	if ( '' !== trim( (string) $flux ) ) { $h .= '<div class="mxkonto-zb"><span class="mxkonto-tag">Fragen an FLUX</span>' . $flux . '</div>'; }
+	return $h . '</div>';
 }
 
 // Alle Zugaenge direkt auf der Startseite (Kurse, Mitgliederbereiche, Community, Fragen an FLUX)
