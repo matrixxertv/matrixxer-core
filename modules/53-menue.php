@@ -32,15 +32,27 @@ function mxm_eintraege() {
 	$add( 'Täglich', 'Support', $cpt( 'mx_support' ), $hideTop( 'mx_support' ), 'Nachrichten lesen und beantworten', 'support' );
 	$add( 'Täglich', 'Fragen der Woche an FLUX', $url( 'mxcb-fragen' ), null, 'Kostenlose Wochenfragen aus der Community', 'woche' );
 	$add( 'Täglich', 'Frequenzen', $cpt( 'mx_freq' ), $hideTop( 'mx_freq' ), 'Lieblingsfrequenzen und Freigaben', 'freq' );
-	$add( 'Täglich', 'YouTube-Beiträge', function_exists( 'mxyb_open_count' ) ? 'admin.php?page=mxyb-admin' : '', null, 'Neues Video: deutschen und englischen Entwurf prüfen', 'ytblog' );
+	$add( 'Täglich', 'YouTube-Beiträge', function_exists( 'mxyb_open_count' ) ? 'admin.php?page=mxyb-admin' : '', array( 'top', 'toplevel_page_mxyb-admin' ), 'Neues Video: deutschen und englischen Entwurf prüfen', 'ytblog' );
 	$add( 'Täglich', 'YouTube: Keys & Verbindung', 'admin.php?page=ytab-settings', array( 'sub', 'page=ytab-settings' ), 'YouTube- und Claude-API-Keys' );
 	$add( 'Täglich', 'Wissens-KI', 'admin.php?page=matrixxer-core&tab=wissen', null, 'Chat, Index, Ton und Tabu — eure KI aus Blog, Videos, Büchern' );
 	// Community und Kurse
-	$add( 'Community und Kurse', 'Community', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', null, 'Wochen, Beiträge, Einrichtung' );
+	$kt = mxm_pt_aktiv( 'mx_kurs' ) ? $hideTop( 'mx_kurs' ) : null; $ct = mxm_pt_aktiv( 'mx_woche' ) ? $hideTop( 'mx_woche' ) : null;
+	$add( 'Community und Kurse', 'Wochen der Community', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', $ct, 'Wochen, Impulse und Aufgaben' );
+	$add( 'Community und Kurse', 'Einrichtung & Beiträge', $url( 'mxco-admin' ), null, 'Community einrichten, Beiträge der Mitglieder' );
+	$add( 'Community und Kurse', 'Erfolgsgeschichten', mxm_pt_aktiv( 'mx_geschichte' ) ? 'edit.php?post_type=mx_geschichte' : '', null, 'Eingereichte Geschichten freigeben' );
+	$add( 'Community und Kurse', 'Fragen der Woche (Texte)', mxm_pt_aktiv( 'mx_flux_woche' ) ? 'edit.php?post_type=mx_flux_woche' : '', null, 'Wochenfragen an FLUX anlegen' );
+	$add( 'Community und Kurse', 'Übungsschritte', mxm_pt_aktiv( 'mx_uebung' ) ? 'edit.php?post_type=mx_uebung' : '', null, 'Schritte der Übungsreihen' );
+	$add( 'Community und Kurse', 'Übungsreihen: Einstellungen', $url( 'mxu-admin' ), null, 'Reihen und Namen' );
+	$add( 'Community und Kurse', 'Geschenke', $url( 'mxcx-geschenke' ), null, 'Geschenke nach 3, 6 und 12 Monaten' );
+	$add( 'Community und Kurse', 'Buddy-System', $url( 'mxbd-admin' ), null, 'Gemeinsam üben' );
+	$add( 'Community und Kurse', 'Traumprotokoll', $url( 'mxtr-admin' ), null, 'Traumprotokoll: Einstellungen und Frequenzen' );
+	$add( 'Community und Kurse', 'Astralreise-Test', $url( 'mxe-admin' ), null, 'Test und Auswertung' );
 	$add( 'Community und Kurse', 'Challenges', $url( 'mxtg-admin' ), null, 'Wochen-Challenges' );
 	$add( 'Community und Kurse', 'Zähler', $url( 'mxz-admin' ), null, 'Zähler der Community' );
 	$add( 'Community und Kurse', 'Statistik', $url( 'mxcs' ), null, 'Community-Statistik' );
-	$add( 'Community und Kurse', 'Kursbereich', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs' : '', null, 'Kurse, Lektionen, Bereiche' );
+	$add( 'Community und Kurse', 'Kurse', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs' : '', $kt, 'Alle Kurse' );
+	$add( 'Community und Kurse', 'Lektionen', mxm_pt_aktiv( 'mx_lektion' ) ? 'edit.php?post_type=mx_lektion' : '', null, 'Alle Lektionen' );
+	$add( 'Community und Kurse', 'Mitgliederbereiche', mxm_pt_aktiv( 'mx_bereich' ) ? 'edit.php?post_type=mx_bereich' : '', null, 'Bonusbereiche' );
 	$add( 'Community und Kurse', 'Kurs-Verwaltung', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs&page=mxk-admin' : '', null, 'Zugänge, Produkte, Adressen' );
 	// Werkzeuge
 	$add( 'Werkzeuge', 'EN-Übersetzer', $url( 'mxtr' ), $hideSub( 'mxtr' ), 'Englische Seiten übersetzen' );
