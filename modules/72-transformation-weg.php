@@ -117,7 +117,7 @@ function mxtf_naechste() {
 	foreach ( $alle as $id => $s ) { if ( ! isset( $p['done'][ $id ] ) ) { return array( $s, false ); } }
 	return null;
 }
-function mxtf_url_sitzung( $id ) { return mxtf_url( array( 'v' => 'sitzung', 's' => $id ) ); }
+function mxtf_url_sitzung( $id ) { return mxtf_url( array( 'v' => 'sitzung', 'sz' => $id ) ); }
 
 // ---------------------------------------------------------------------------
 // Startseite "Mein Weg"
@@ -240,14 +240,14 @@ add_action( 'wp_ajax_mxtf_s_ende', function () {
 	$p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'vor' => (int) $z['vor'], 'nach' => (int) $z['nach'], 'n' => $n, 'geloest' => $ja );
 	if ( $ja || $n >= 4 || 'ankommen' === $id ) { unset( $p['wdh'][ $id ] ); } else { $p['wdh'][ $id ] = current_time( 'timestamp' ) + ( $n < 2 ? 36 : 72 ) * HOUR_IN_SECONDS; }
 	mxtf_prog_save( $p ); unset( $all[ $id ] ); mxtf_sess_save( $all );
-	wp_send_json_success( mxtf_url( array( 'm' => $ja ? 'fertig' : 'wdh' ) ) );
+	wp_send_json_success( mxtf_url( array( 'tm' => $ja ? 'fertig' : 'wdh' ) ) );
 } );
 add_action( 'wp_ajax_mxtf_s_skip', function () {
 	list( $id, $s, $all ) = mxtf_s_pruefen(); $p = mxtf_prog();
 	$p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'n' => 1, 'geloest' => true, 'skip' => true ); unset( $p['wdh'][ $id ] ); mxtf_prog_save( $p ); unset( $all[ $id ] ); mxtf_sess_save( $all );
-	wp_send_json_success( mxtf_url( array( 'm' => 'fertig' ) ) );
+	wp_send_json_success( mxtf_url( array( 'tm' => 'fertig' ) ) );
 } );
 add_action( 'admin_post_mxtf_s_link', function () {
 	mxtf_post_ok(); $id = sanitize_key( $_POST['s'] ?? '' ); $alle = mxtf_sitzungen(); if ( isset( $alle[ $id ] ) ) { $p = mxtf_prog(); $p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'n' => 1, 'geloest' => true ); mxtf_prog_save( $p ); }
-	mxtf_back( array( 'm' => 'fertig' ) );
+	mxtf_back( array( 'tm' => 'fertig' ) );
 } );

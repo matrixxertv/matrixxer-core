@@ -268,16 +268,16 @@ add_action( 'admin_post_mxtf_save', function () {
 	mxtf_post_ok(); $t = sanitize_key( $_POST['t'] ?? '' ); if ( ! mxtf_thema( $t ) ) { mxtf_back(); }
 	$f = array(); $any = false;
 	foreach ( array_keys( mxtf_felder_fuer( $t ) ) as $k ) { $v = trim( sanitize_textarea_field( wp_unslash( $_POST[ 'f_' . $k ] ?? '' ) ) ); if ( 'wert' === $k ) { $v = $v ? (string) max( 1, min( 10, (int) $v ) ) : ''; } if ( '' !== $v ) { $any = true; } $f[ $k ] = $v; }
-	if ( ! $any ) { mxtf_back( array( 't' => $t, 'm' => 'leer' ) ); }
+	if ( ! $any ) { mxtf_back( array( 't' => $t, 'tm' => 'leer' ) ); }
 	$d = mxtf_daten();
 	if ( mxtf_einzeln( $t ) ) { $d = array_values( array_filter( $d, function ( $x ) use ( $t ) { return $x['t'] !== $t; } ) ); }
 	$d[] = array( 'id' => wp_generate_password( 8, false ), 't' => $t, 'ts' => current_time( 'timestamp' ), 'f' => $f );
-	mxtf_save_daten( $d ); mxtf_back( array( 't' => $t, 'm' => 'ok' ) );
+	mxtf_save_daten( $d ); mxtf_back( array( 't' => $t, 'tm' => 'ok' ) );
 } );
 add_action( 'admin_post_mxtf_del', function () {
 	mxtf_post_ok(); $id = sanitize_text_field( $_POST['id'] ?? '' ); $t = sanitize_key( $_POST['t'] ?? '' );
 	$d = array_values( array_filter( mxtf_daten(), function ( $x ) use ( $id ) { return $x['id'] !== $id; } ) ); mxtf_save_daten( $d );
-	mxtf_back( $t ? array( 't' => $t, 'm' => 'weg' ) : array( 'v' => 'glauben' ) );
+	mxtf_back( $t ? array( 't' => $t, 'tm' => 'weg' ) : array( 'v' => 'glauben' ) );
 } );
 add_action( 'admin_post_mxtf_eigen', function () {
 	mxtf_post_ok(); $n = trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) );
@@ -288,7 +288,7 @@ add_action( 'admin_post_mxtf_eigen', function () {
 add_action( 'admin_post_mxtf_switch', function () {
 	mxtf_post_ok(); $l = get_user_meta( get_current_user_id(), 'mxtf_switch', true ); $l = is_array( $l ) ? $l : array();
 	$l[] = current_time( 'timestamp' ); update_user_meta( get_current_user_id(), 'mxtf_switch', array_slice( $l, -500 ) );
-	mxtf_back( array( 't' => 'andere-version', 'm' => 'switch' ) );
+	mxtf_back( array( 't' => 'andere-version', 'tm' => 'switch' ) );
 } );
 add_action( 'admin_post_mxtf_export', function () {
 	mxtf_post_ok(); $o = "Meine Transformation\n====================\n\n";
@@ -399,13 +399,13 @@ function mxtf_pfad() {
 }
 function mxtf_html( $uid ) {
 	$h = mxtf_css(); $t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : ''; $v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
-	$m = isset( $_GET['m'] ) ? sanitize_key( wp_unslash( $_GET['m'] ) ) : '';
+	$m = isset( $_GET['tm'] ) ? sanitize_key( wp_unslash( $_GET['tm'] ) ) : '';
 	$msg = array( 'ok' => 'Gespeichert.', 'leer' => 'Schreib bitte in mindestens ein Feld etwas.', 'weg' => 'Eintrag gelöscht.', 'switch' => 'Switch festgehalten. Bleib noch einen Moment in dem Gefühl.', 'fertig' => 'Geschafft. Schön, dass du drangeblieben bist.', 'wdh' => 'Gespeichert. Das Thema kommt in ein, zwei Tagen zur Wiederholung, so festigt es sich.' );
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$zur = '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url() ) . '">&larr; Alle Themen</a></p>';
 
 	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
-	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { return $h . mxtf_sitzung_html( sanitize_key( wp_unslash( $_GET['s'] ?? '' ) ) ); }
+	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { return $h . mxtf_sitzung_html( sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ) ); }
 	if ( 'pfad' === $v && function_exists( 'mxtf_weg_liste' ) ) { return $h . $zur . mxtf_weg_liste(); }
 	if ( 'pfad' === $v ) { return $h . $zur . mxtf_pfad(); }
 	if ( 'glauben' === $v ) {
