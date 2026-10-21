@@ -13,11 +13,6 @@ function matrixxer_enroll_lifter_members( $order ) {
         $order = wc_get_order( $order );
     }
     if ( ! $order ) return;
-    // Neues Kurssystem hat Vorrang: sobald Produkte dort zugeordnet sind, kein LifterLMS mehr.
-    if ( function_exists( 'mxk_order_paid' ) && (array) get_option( 'mxk_produkte', array() ) ) {
-        return;
-    }
-
     $paid_statuses = array( 'completed', 'processing' );
     if ( ! in_array( $order->get_status(), $paid_statuses, true ) ) return;
 

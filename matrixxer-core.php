@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.65.16
+ * Version: 1.65.17
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.65.16' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.65.17' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -109,13 +109,15 @@ function mxc_css_hier( $mod ) {
 	if ( 'all' === $w || '' === $w ) { return true; }
 	$p = get_post();
 	$sc = function ( $c ) use ( $p ) { return $p && has_shortcode( (string) $p->post_content, $c ); };
+	$mx_seite = $p && preg_match( '/\[mx_/', (string) $p->post_content );
 	if ( 'shop-blog' === $w ) {
+		if ( is_page() && ! $mx_seite && ! is_front_page() ) { return true; }
 		return is_singular( 'post' ) || is_home() || is_category() || is_tag() || is_date() || is_author() || is_search()
 			|| ( function_exists( 'is_shop' ) && ( is_shop() || is_product() || is_product_taxonomy() || is_cart() || is_checkout() ) );
 	}
 	if ( 'kommentare' === $w ) { return is_singular() && ( comments_open() || get_comments_number() ); }
 	if ( 'kurs' === $w ) { return is_singular( array( 'mx_kurs', 'mx_lektion' ) ) || is_post_type_archive( 'mx_kurs' ); }
-	if ( 'community' === $w ) { return $sc( 'mx_community' ) || is_singular( 'mx_woche' ); }
+	if ( 'community' === $w ) { return $mx_seite || is_singular( 'mx_woche' ); }
 	if ( 'konto' === $w ) { return function_exists( 'is_account_page' ) && is_account_page(); }
 	return true;
 }
@@ -127,6 +129,13 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_enqueue_style( 'mxc-' . $mod['slug'], $url, array(), MXC_VERSION );
 	}
 }, 20 );
+add_action( 'plugins_loaded', function () {
+	if ( get_option( 'mxc_tidy_16517' ) ) { return; }
+	$st = (array) get_option( 'mxc_state', array() );
+	$st['woo-lifter'] = 1;
+	update_option( 'mxc_state', $st, false );
+	update_option( 'mxc_tidy_16517', '1', false );
+}, 4 );
 add_action( 'plugins_loaded', function () {
 	if ( get_option( 'mxc_tidy_163' ) ) { return; }
 	$st = (array) get_option( 'mxc_state', array() );

@@ -633,7 +633,13 @@ function mxk_order_paid( $order ) {
 	if ( ! $uid ) { return; }
 	foreach ( $order->get_items() as $item ) {
 		$pid = (int) $item->get_product_id();
-		if ( empty( $map[ $pid ] ) ) { continue; }
+		if ( empty( $map[ $pid ] ) ) {
+			if ( ! function_exists( 'llms_enroll_student' ) && ! $order->get_meta( '_mxk_ohne_zuordnung_' . $pid ) ) {
+				$order->add_order_note( 'Matrixxer: Produkt ' . $pid . ' hat keine Kurs-Zuordnung (Kurse → Verwaltung → Produkte → Zugang). Es wurde kein Zugang vergeben.' );
+				$order->update_meta_data( '_mxk_ohne_zuordnung_' . $pid, 1 ); $order->save();
+			}
+			continue;
+		}
 		foreach ( (array) $map[ $pid ] as $k ) { mxk_grant( $uid, (int) $k, 'order:' . $order->get_id() ); }
 	}
 }
@@ -847,7 +853,7 @@ function mxk_llms_aktiv() {
 }
 function mxk_llms_module_aus() {
 	$st = (array) get_option( 'mxc_state', array() );
-	foreach ( array( 'woo-lifter', 'en-lifterlms', 'css-lifterlms' ) as $slug ) { $st[ $slug ] = 0; }
+	foreach ( array( 'en-lifterlms', 'css-lifterlms' ) as $slug ) { $st[ $slug ] = 0; }
 	update_option( 'mxc_state', $st, false );
 }
 function mxk_llms_auto_fertig() {
