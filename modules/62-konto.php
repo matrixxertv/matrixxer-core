@@ -126,13 +126,8 @@ function mxkonto_mobil( $uid, $vor ) {
 // ---------------------------------------------------------------------------
 add_filter( 'mxco_tabs', function ( $t ) {
 	if ( ! function_exists( 'mxco_url' ) ) { return $t; }
-	$n = array(); $drin = false;
-	foreach ( $t as $k => $x ) {
-		if ( 'woche' === $k && ! $drin ) { $n['programm'] = array( '52 Wochen Programm', mxco_url( array( 'ansicht' => 'programm' ) ) ); $drin = true; }
-		if ( 'programm' !== $k ) { $n[ $k ] = $x; }
-	}
-	if ( ! $drin ) { $n = array( 'programm' => array( '52 Wochen Programm', mxco_url( array( 'ansicht' => 'programm' ) ) ) ) + $n; }
-	return $n;
+	unset( $t['programm'] );
+	return array( 'programm' => array( '52 Wochen Programm', mxco_url( array( 'ansicht' => 'programm' ) ) ) ) + $t; // ganz vorne
 }, 200 );
 
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
