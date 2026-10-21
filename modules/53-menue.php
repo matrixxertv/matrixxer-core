@@ -224,7 +224,7 @@ add_action( 'in_admin_header', function () {
 // Diagnose: Bricht eine Matrixxer-Seite mit einem harten PHP-Fehler ab, merken wir uns den Grund und zeigen ihn auf der Übersicht
 add_action( 'admin_init', function () {
 	$pg = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-	if ( ! in_array( $pg, array( 'matrixxer-core', 'mxw' ), true ) ) { return; }
+	if ( ! current_user_can( 'manage_options' ) || wp_doing_ajax() || 'matrixxer-zentrale' === $pg ) { return; }
 	register_shutdown_function( function () {
 		$e = error_get_last();
 		if ( $e && in_array( $e['type'], array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_RECOVERABLE_ERROR ), true ) ) {
