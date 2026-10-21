@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.66.11
+ * Version: 1.66.12
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.66.11' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.66.12' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -382,7 +382,9 @@ function mxc_page() {
 		echo '</p></div>';
 	}
 	if ( defined( 'MXC_SAFE_MODE' ) && MXC_SAFE_MODE ) { echo '<div class="notice notice-warning"><p><strong>Sicherer Modus aktiv:</strong> MXC_SAFE_MODE steht in der wp-config.php. Alle Module sind abgeschaltet.</p></div>'; }
-	if ( 'wissen' === $tab ) { mxc_wissen_admin(); } elseif ( 'updates' === $tab ) { mxc_tab_updates(); } elseif ( 'keys' === $tab ) { mxc_tab_keys(); } elseif ( 'edit' === $tab ) { mxc_tab_edit(); } elseif ( 'custom' === $tab ) { mxc_tab_custom(); } else { mxc_tab_modules(); }
+	try {
+		if ( 'wissen' === $tab ) { mxc_wissen_admin(); } elseif ( 'updates' === $tab ) { mxc_tab_updates(); } elseif ( 'keys' === $tab ) { mxc_tab_keys(); } elseif ( 'edit' === $tab ) { mxc_tab_edit(); } elseif ( 'custom' === $tab ) { mxc_tab_custom(); } else { mxc_tab_modules(); }
+	} catch ( \Throwable $e ) { echo '<div class="notice notice-error"><p><strong>Diese Seite hat einen Fehler:</strong> ' . esc_html( $e->getMessage() ) . ' (' . esc_html( basename( $e->getFile() ) ) . ', Zeile ' . (int) $e->getLine() . ')</p></div>'; }
 	echo '</div>';
 }
 

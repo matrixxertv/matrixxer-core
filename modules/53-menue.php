@@ -214,6 +214,7 @@ add_action( 'in_admin_header', function () {
 	foreach ( $mxm_E as $g => $items ) { foreach ( $items as $e ) {
 		$hit = ( $pg && preg_match( '~[?&]page=' . preg_quote( $pg, '~' ) . '$~', $e['url'] ) ) || ( ! $pg && $typenow && $e['url'] === 'edit.php?post_type=' . $typenow );
 		if ( ! $hit ) { continue; }
+		echo '<div style="margin:12px 20px 0 2px">'; mxm_tabs( sanitize_title( $g ) ); echo '</div>';
 		echo '<div style="margin:12px 20px 0 2px;padding:8px 12px;background:#fff;border:1px solid #dcdcde;border-radius:8px;font-size:13px"><a href="' . esc_url( admin_url( 'admin.php?page=matrixxer-zentrale' ) ) . '"><b>Matrixxer</b></a> › <a href="' . esc_url( admin_url( mxm_gurl( $g ) ) ) . '">' . esc_html( $g ) . '</a> &nbsp;|&nbsp; ';
 		$t = array(); foreach ( $items as $x ) { $t[] = $x['url'] === $e['url'] ? '<b>' . esc_html( $x['label'] ) . '</b>' : '<a href="' . esc_url( admin_url( $x['url'] ) ) . '">' . esc_html( $x['label'] ) . '</a>'; }
 		echo implode( ' · ', $t ) . '</div>'; return;
