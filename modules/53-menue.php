@@ -40,9 +40,8 @@ function mxm_eintraege() {
 	$add( 'Täglich', 'Support', $cpt( 'mx_support' ), $hideTop( 'mx_support' ), 'Nachrichten lesen und beantworten', 'support' );
 	$add( 'Täglich', 'Fragen der Woche an FLUX', $url( 'mxcb-fragen' ), null, 'Kostenlose Wochenfragen aus der Community', 'woche' );
 	$add( 'Täglich', 'Frequenzen', $cpt( 'mx_freq' ), $hideTop( 'mx_freq' ), 'Lieblingsfrequenzen und Freigaben', 'freq' );
-	$add( 'Täglich', 'YouTube-Beiträge', function_exists( 'mxyb_open_count' ) ? 'admin.php?page=mxyb-admin' : '', array( 'top', 'toplevel_page_mxyb-admin' ), 'Neues Video: deutschen und englischen Entwurf prüfen', 'ytblog' );
-	$add( 'Täglich', 'YouTube: Keys & Verbindung', 'admin.php?page=ytab-settings', array( 'sub', 'page=ytab-settings' ), 'YouTube- und Claude-API-Keys' );
-	$add( 'Täglich', 'Wissens-KI', 'admin.php?page=matrixxer-core&tab=wissen', null, 'Chat, Index, Ton und Tabu — eure KI aus Blog, Videos, Büchern' );
+		$add( 'YouTube Auto Blogger', 'Beiträge prüfen', function_exists( 'mxyb_open_count' ) ? 'admin.php?page=mxyb-admin' : '', array( 'top', 'toplevel_page_mxyb-admin' ), 'Neues Video: deutschen und englischen Entwurf prüfen', 'ytblog' );
+	$add( 'YouTube Auto Blogger', 'Keys & Verbindung', 'admin.php?page=ytab-settings', array( 'sub', 'page=ytab-settings' ), 'YouTube- und Claude-API-Keys' );
 	// Community und Kurse
 	$kt = mxm_pt_aktiv( 'mx_kurs' ) ? $hideTop( 'mx_kurs' ) : null; $ct = mxm_pt_aktiv( 'mx_woche' ) ? $hideTop( 'mx_woche' ) : null;
 	$add( 'Community', 'Wochen der Community', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', $ct, 'Wochen, Impulse und Aufgaben' );
@@ -98,7 +97,7 @@ function mxm_eintraege() {
 			$add( $lab, $lab, $u, array( 'sub', 'page=' . $it[2] ) );
 		}
 	}
-	$ord = array(); foreach ( array( 'Täglich', 'Community', 'Kurse', 'Matrixxer Tabs', 'EN-Übersetzer', 'Einstellungen' ) as $og ) { if ( isset( $E[ $og ] ) ) { $ord[ $og ] = $E[ $og ]; } }
+	$ord = array(); foreach ( array( 'Täglich', 'Community', 'Kurse', 'YouTube Auto Blogger', 'Matrixxer Tabs', 'EN-Übersetzer', 'Einstellungen' ) as $og ) { if ( isset( $E[ $og ] ) ) { $ord[ $og ] = $E[ $og ]; } }
 	foreach ( $E as $g => $v ) { if ( ! isset( $ord[ $g ] ) ) { $ord[ $g ] = $v; } }
 	$E = $ord;
 	if ( isset( $E['Selten gebraucht'] ) ) { $sg = $E['Selten gebraucht']; unset( $E['Selten gebraucht'] ); $E['Selten gebraucht'] = $sg; }
@@ -165,16 +164,26 @@ add_action( 'admin_post_mxm_schalter', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxm_schalter' );
 	update_option( 'mxm_an', empty( $_POST['an'] ) ? 0 : 1 ); wp_safe_redirect( admin_url( 'admin.php?page=matrixxer-zentrale&ok=1' ) ); exit;
 } );
+function mxm_tabs( $aktiv ) {
+	global $mxm_E;
+	echo '<h2 class="nav-tab-wrapper" style="margin-bottom:16px"><a class="nav-tab' . ( 'alles' === $aktiv ? ' nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( 'admin.php?page=matrixxer-zentrale' ) ) . '">Alles</a>';
+	foreach ( (array) $mxm_E as $g => $items ) { echo '<a class="nav-tab' . ( sanitize_title( $g ) === $aktiv ? ' nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( mxm_gurl( $g ) ) ) . '">' . esc_html( $g ) . '</a>'; }
+	foreach ( mxm_system() as $sy ) { echo '<a class="nav-tab' . ( sanitize_title( $sy[0] ) === $aktiv ? ' nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( $sy[1] ) ) . '">' . esc_html( $sy[0] ) . '</a>'; }
+	echo '</h2>';
+}
+// Gruppe mit nur einem Eintrag: direkt zur Seite
+add_action( 'admin_init', function () {
+	global $mxm_E; if ( ! mxm_an() || empty( $mxm_E ) || empty( $_GET['page'] ) || 'matrixxer-zentrale' !== sanitize_key( wp_unslash( $_GET['page'] ) ) || empty( $_GET['gruppe'] ) ) { return; }
+	$gw = sanitize_title( wp_unslash( $_GET['gruppe'] ) );
+	foreach ( $mxm_E as $g => $items ) { if ( sanitize_title( $g ) === $gw && 1 === count( $items ) ) { wp_safe_redirect( admin_url( $items[0]['url'] ) ); exit; } }
+} );
 function mxm_seite() {
 	global $mxm_E; if ( ! current_user_can( 'manage_options' ) ) { return; }
 	if ( empty( $mxm_E ) ) { $mxm_E = mxm_eintraege(); }
 	$gw = isset( $_GET['gruppe'] ) ? sanitize_title( wp_unslash( $_GET['gruppe'] ) ) : '';
 	echo '<div class="wrap"><h1>Matrixxer</h1>' . ( isset( $_GET['ok'] ) ? '<div class="notice notice-success is-dismissible"><p>Gespeichert. Das Menü links ist nach dem nächsten Laden aktualisiert.</p></div>' : '' );
 	echo '<style>.mxm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:6px 0 26px;max-width:1100px}.mxm-k{display:block;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:16px 18px;text-decoration:none;color:#1d2327;box-shadow:0 1px 2px rgba(0,0,0,.04)}.mxm-k:hover{border-color:#6a3df0;box-shadow:0 4px 14px rgba(106,61,240,.15)}.mxm-k b{display:block;font-size:15px;margin-bottom:4px}.mxm-k span{color:#646970;font-size:13px}.mxm-z{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:99px;background:#b8302f;color:#fff;font-size:12px;font-weight:700}.mxm-z.n{background:#1a7f37}.mxm-k .mxm-z{color:#fff;font-size:12px}</style>';
-	echo '<h2 class="nav-tab-wrapper" style="margin-bottom:16px"><a class="nav-tab' . ( '' === $gw ? ' nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( 'admin.php?page=matrixxer-zentrale' ) ) . '">Alles</a>';
-	foreach ( $mxm_E as $g => $items ) { echo '<a class="nav-tab' . ( sanitize_title( $g ) === $gw ? ' nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( mxm_gurl( $g ) ) ) . '">' . esc_html( $g ) . '</a>'; }
-	foreach ( mxm_system() as $sy ) { echo '<a class="nav-tab" href="' . esc_url( admin_url( $sy[1] ) ) . '">' . esc_html( $sy[0] ) . '</a>'; }
-	echo '</h2>';
+	mxm_tabs( '' === $gw ? 'alles' : $gw );
 	foreach ( $mxm_E as $g => $items ) {
 		if ( '' !== $gw && sanitize_title( $g ) !== $gw ) { continue; }
 		echo '<h2>' . esc_html( $g ) . '</h2><div class="mxm-g">';
@@ -196,7 +205,12 @@ function mxm_seite() {
 // Schmale Leiste oben auf jeder Matrixxer-Seite: Gruppe, Geschwister-Seiten und Rueckweg zur Uebersicht
 add_action( 'in_admin_header', function () {
 	global $mxm_E, $typenow; if ( ! mxm_an() || empty( $mxm_E ) ) { return; }
-	$pg = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; if ( 'matrixxer-zentrale' === $pg || 'matrixxer-core' === $pg ) { return; }
+	$pg = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; if ( 'matrixxer-zentrale' === $pg ) { return; }
+	if ( 'matrixxer-core' === $pg || 'mxw' === $pg ) {
+		$tb = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'module';
+		$akt = 'mxw' === $pg || 'wissen' === $tb ? 'wissens-ki' : ( 'keys' === $tb ? 'zugangsdaten' : ( 'updates' === $tb ? 'updates' : 'code-snippets' ) );
+		echo '<div style="margin:12px 20px 0 2px">'; mxm_tabs( $akt ); echo '</div>'; return;
+	}
 	foreach ( $mxm_E as $g => $items ) { foreach ( $items as $e ) {
 		$hit = ( $pg && preg_match( '~[?&]page=' . preg_quote( $pg, '~' ) . '$~', $e['url'] ) ) || ( ! $pg && $typenow && $e['url'] === 'edit.php?post_type=' . $typenow );
 		if ( ! $hit ) { continue; }
