@@ -624,6 +624,16 @@ function mxk_order_user( $order ) {
 	if ( ! $uid ) { $u = get_user_by( 'email', $order->get_billing_email() ); $uid = $u ? $u->ID : 0; }
 	return (int) $uid;
 }
+// Neues Produkt ohne eigene Zeile: Zuordnung wie bei den anderen Produkten derselben Kategorie
+function mxk_kurse_fuer_produkt( $pid, $map ) {
+	if ( ! empty( $map[ $pid ] ) ) { return (array) $map[ $pid ]; }
+	$refs = array( 'energie-essenzen' => array( 20793, 24278, 20307, 21800, 21801, 23995, 16099, 21803, 20349, 21101, 20336, 21266, 20331, 20774, 20323, 20773, 21646, 23999, 19784, 15932, 15942, 20797, 27853 ), 'flux-transmissionen' => array( 28744, 28742, 28738, 28729, 28730 ) );
+	foreach ( $refs as $cat => $ids ) {
+		if ( ! has_term( $cat, 'product_cat', $pid ) ) { continue; }
+		foreach ( $ids as $r ) { if ( ! empty( $map[ $r ] ) ) { return (array) $map[ $r ]; } }
+	}
+	return array();
+}
 function mxk_order_paid( $order ) {
 	if ( ! $order instanceof WC_Order ) { $order = wc_get_order( $order ); }
 	if ( ! $order instanceof WC_Order || ! in_array( $order->get_status(), array( 'completed', 'processing' ), true ) ) { return; }
@@ -633,14 +643,15 @@ function mxk_order_paid( $order ) {
 	if ( ! $uid ) { return; }
 	foreach ( $order->get_items() as $item ) {
 		$pid = (int) $item->get_product_id();
-		if ( empty( $map[ $pid ] ) ) {
+		$ziele = mxk_kurse_fuer_produkt( $pid, $map );
+		if ( ! $ziele ) {
 			if ( ! function_exists( 'llms_enroll_student' ) && ! $order->get_meta( '_mxk_ohne_zuordnung_' . $pid ) ) {
 				$order->add_order_note( 'Matrixxer: Produkt ' . $pid . ' hat keine Kurs-Zuordnung (Kurse → Verwaltung → Produkte → Zugang). Es wurde kein Zugang vergeben.' );
 				$order->update_meta_data( '_mxk_ohne_zuordnung_' . $pid, 1 ); $order->save();
 			}
 			continue;
 		}
-		foreach ( (array) $map[ $pid ] as $k ) { mxk_grant( $uid, (int) $k, 'order:' . $order->get_id() ); }
+		foreach ( $ziele as $k ) { mxk_grant( $uid, (int) $k, 'order:' . $order->get_id() ); }
 	}
 }
 function mxk_order_refunded( $order_id ) {
