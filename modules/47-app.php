@@ -247,7 +247,7 @@ function mxa_shortcode() {
 	foreach ( mxa_kacheln() as $k ) {
 		$h .= '<a class="mxa-k' . ( ! empty( $k[4] ) ? ' mxa-' . esc_attr( $k[4] ) : '' ) . '" href="' . esc_url( $uid ? $k[3] : mxa_login_ziel( $k[3] ) ) . '"><div>' . ( '' !== $k[0] ? '<div class="mxa-ic">' . esc_html( $k[0] ) . '</div>' : '' ) . '<b>' . esc_html( $k[1] ) . '</b></div>' . ( '' !== $k[2] ? '<span class="mxa-u">' . esc_html( $k[2] ) . '</span>' : '' ) . '</a>';
 	}
-	return $h . '</div>' . mxa_entdecken_html() . '</div>';
+	return $h . '</div>' . ( $uid && function_exists( 'mxkonto_programm_block' ) ? mxkonto_programm_block() : '' ) . mxa_entdecken_html() . '</div>';
 }
 add_shortcode( 'mx_app', 'mxa_shortcode' );
 
