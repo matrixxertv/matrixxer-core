@@ -45,28 +45,28 @@ function mxm_eintraege() {
 	$add( 'Täglich', 'Wissens-KI', 'admin.php?page=matrixxer-core&tab=wissen', null, 'Chat, Index, Ton und Tabu — eure KI aus Blog, Videos, Büchern' );
 	// Community und Kurse
 	$kt = mxm_pt_aktiv( 'mx_kurs' ) ? $hideTop( 'mx_kurs' ) : null; $ct = mxm_pt_aktiv( 'mx_woche' ) ? $hideTop( 'mx_woche' ) : null;
-	$add( 'Community und Kurse', 'Wochen der Community', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', $ct, 'Wochen, Impulse und Aufgaben' );
-	$add( 'Community und Kurse', 'Einrichtung & Beiträge', $url( 'mxco-admin' ), null, 'Community einrichten, Beiträge der Mitglieder' );
-	$add( 'Community und Kurse', 'Erfolgsgeschichten', mxm_pt_aktiv( 'mx_geschichte' ) ? 'edit.php?post_type=mx_geschichte' : '', null, 'Eingereichte Geschichten freigeben' );
-	$add( 'Community und Kurse', 'Fragen der Woche (Texte)', mxm_pt_aktiv( 'mx_flux_woche' ) ? 'edit.php?post_type=mx_flux_woche' : '', null, 'Wochenfragen an FLUX anlegen' );
-	$add( 'Community und Kurse', 'Übungsschritte', mxm_pt_aktiv( 'mx_uebung' ) ? 'edit.php?post_type=mx_uebung' : '', null, 'Schritte der Übungsreihen' );
-	$add( 'Community und Kurse', 'Übungsreihen: Einstellungen', $url( 'mxu-admin' ), null, 'Reihen und Namen' );
-	$add( 'Community und Kurse', 'Geschenke', $url( 'mxcx-geschenke' ), null, 'Geschenke nach 3, 6 und 12 Monaten' );
-	$add( 'Community und Kurse', 'Buddy-System', $url( 'mxbd-admin' ), null, 'Gemeinsam üben' );
-	$add( 'Community und Kurse', 'Traumprotokoll', $url( 'mxtr-admin' ), null, 'Traumprotokoll: Einstellungen und Frequenzen' );
-	$add( 'Community und Kurse', 'Astralreise-Test', $url( 'mxe-admin' ), null, 'Test und Auswertung' );
-	$add( 'Community und Kurse', 'Challenges', $url( 'mxtg-admin' ), null, 'Wochen-Challenges' );
-	$add( 'Community und Kurse', 'Zähler', $url( 'mxz-admin' ), null, 'Zähler der Community' );
-	$add( 'Community und Kurse', 'Statistik', $url( 'mxcs' ), null, 'Community-Statistik' );
-	$add( 'Community und Kurse', 'Kurse', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs' : '', $kt, 'Alle Kurse' );
-	$add( 'Community und Kurse', 'Lektionen', mxm_pt_aktiv( 'mx_lektion' ) ? 'edit.php?post_type=mx_lektion' : '', null, 'Alle Lektionen' );
-	$add( 'Community und Kurse', 'Mitgliederbereiche', mxm_pt_aktiv( 'mx_bereich' ) ? 'edit.php?post_type=mx_bereich' : '', null, 'Bonusbereiche' );
-	$add( 'Community und Kurse', 'Kurs-Verwaltung', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs&page=mxk-admin' : '', null, 'Zugänge, Produkte, Adressen' );
+	$add( 'Community', 'Wochen der Community', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', $ct, 'Wochen, Impulse und Aufgaben' );
+	$add( 'Community', 'Einrichtung & Beiträge', $url( 'mxco-admin' ), null, 'Community einrichten, Beiträge der Mitglieder' );
+	$add( 'Community', 'Erfolgsgeschichten', mxm_pt_aktiv( 'mx_geschichte' ) ? 'edit.php?post_type=mx_geschichte' : '', null, 'Eingereichte Geschichten freigeben' );
+	$add( 'Community', 'Fragen der Woche (Texte)', mxm_pt_aktiv( 'mx_flux_woche' ) ? 'edit.php?post_type=mx_flux_woche' : '', null, 'Wochenfragen an FLUX anlegen' );
+	$add( 'Community', 'Übungsschritte', mxm_pt_aktiv( 'mx_uebung' ) ? 'edit.php?post_type=mx_uebung' : '', null, 'Schritte der Übungsreihen' );
+	$add( 'Community', 'Übungsreihen: Einstellungen', $url( 'mxu-admin' ), null, 'Reihen und Namen' );
+	$add( 'Community', 'Geschenke', $url( 'mxcx-geschenke' ), null, 'Geschenke nach 3, 6 und 12 Monaten' );
+	$add( 'Community', 'Buddy-System', $url( 'mxbd-admin' ), null, 'Gemeinsam üben' );
+	$add( 'Community', 'Traumprotokoll', $url( 'mxtr-admin' ), null, 'Traumprotokoll: Einstellungen und Frequenzen' );
+	$add( 'Community', 'Astralreise-Test', $url( 'mxe-admin' ), null, 'Test und Auswertung' );
+	$add( 'Community', 'Challenges', $url( 'mxtg-admin' ), null, 'Wochen-Challenges' );
+	$add( 'Community', 'Zähler', $url( 'mxz-admin' ), null, 'Zähler der Community' );
+	$add( 'Community', 'Statistik', $url( 'mxcs' ), null, 'Community-Statistik' );
+	$add( 'Kurse', 'Kurse', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs' : '', $kt, 'Alle Kurse' );
+	$add( 'Kurse', 'Lektionen', mxm_pt_aktiv( 'mx_lektion' ) ? 'edit.php?post_type=mx_lektion' : '', null, 'Alle Lektionen' );
+	$add( 'Kurse', 'Mitgliederbereiche', mxm_pt_aktiv( 'mx_bereich' ) ? 'edit.php?post_type=mx_bereich' : '', null, 'Bonusbereiche' );
+	$add( 'Kurse', 'Kurs-Verwaltung', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs&page=mxk-admin' : '', null, 'Zugänge, Produkte, Adressen' );
 	// Werkzeuge
-	$add( 'Werkzeuge', 'EN-Übersetzer', $url( 'mxtr' ), $hideSub( 'mxtr' ), 'Englische Seiten übersetzen' );
-	$add( 'Werkzeuge', 'Rezensionen prüfen', $url( 'mxrf' ), $hideSub( 'mxrf' ), 'Bewertungen kontrollieren' );
-	$add( 'Werkzeuge', 'Matrixxer Tabs', $cpt( 'mxt_group' ), $hideTop( 'mxt_group' ), 'Tab-Gruppen für Produktseiten' );
-	$add( 'Werkzeuge', 'Tabs: Product Tabs', $cpt( 'mxt_product_tab' ), null );
+	$add( 'EN-Übersetzer', 'EN-Übersetzer', $url( 'mxtr' ), $hideSub( 'mxtr' ), 'Englische Seiten übersetzen' );
+	$add( 'Einstellungen', 'Rezensionen prüfen', $url( 'mxrf' ), $hideSub( 'mxrf' ), 'Bewertungen kontrollieren' );
+	$add( 'Matrixxer Tabs', 'Tab-Gruppen', $cpt( 'mxt_group' ), $hideTop( 'mxt_group' ), 'Normale Tabs für Seiten und Produktseiten' );
+	$add( 'Matrixxer Tabs', 'Produkt-Tabs', $cpt( 'mxt_product_tab' ), null, 'Tabs, die in jeder Produktseite erscheinen' );
 	// Einstellungen
 	$add( 'Einstellungen', 'App-Startseite', $url( 'mxa-admin' ), $hideSub( 'mxa-admin' ), 'Kacheln der App' );
 	$add( 'Einstellungen', 'Android-App', $url( 'mxan' ), $hideSub( 'mxan' ), 'Anleitung „Als App installieren“' );
@@ -78,26 +78,29 @@ function mxm_eintraege() {
 	foreach ( (array) $menu as $m ) {
 		if ( empty( $m[2] ) || 'matrixxer-core' === $m[2] ) { continue; }
 		$lab = trim( wp_strip_all_tags( preg_replace( '~<span.*?</span>~is', '', (string) $m[0] ) ) );
-		if ( ! preg_match( $re, $lab ) ) { continue; }
+		if ( ! preg_match( $re, $lab ) || preg_match( '~youtube~i', $lab ) ) { continue; }
 		$u = false !== strpos( $m[2], '.php' ) ? $m[2] : 'admin.php?page=' . $m[2];
-		$add( 'Weitere Plugins', $lab, $u, ! empty( $m[5] ) ? array( 'top', (string) $m[5] ) : null );
+		$add( $lab, $lab, $u, ! empty( $m[5] ) ? array( 'top', (string) $m[5] ) : null );
 		foreach ( (array) ( $submenu[ $m[2] ] ?? array() ) as $si ) {
 			if ( $si[2] === $m[2] ) { continue; }
 			$sl = trim( wp_strip_all_tags( preg_replace( '~<span.*?</span>~is', '', (string) $si[0] ) ) );
 			$su = false !== strpos( $si[2], '.php' ) ? $si[2] : 'admin.php?page=' . $si[2];
-			$add( 'Weitere Plugins', $lab . ': ' . $sl, $su, null );
+			$add( $lab, $sl, $su, null );
 		}
 	}
 	foreach ( (array) $submenu as $par => $items ) {
 		if ( 'matrixxer-core' === $par ) { continue; }
 		foreach ( (array) $items as $it ) {
 			$lab = trim( wp_strip_all_tags( preg_replace( '~<span.*?</span>~is', '', (string) $it[0] ) ) );
-			if ( ! preg_match( $re, $lab ) ) { continue; }
+			if ( ! preg_match( $re, $lab ) || preg_match( '~youtube~i', $lab ) ) { continue; }
 			$u = false !== strpos( $it[2], '.php' ) ? $it[2] : $par . ( false !== strpos( $par, '?' ) ? '&' : '?' ) . 'page=' . $it[2];
 			if ( 'admin.php' === $par ) { $u = 'admin.php?page=' . $it[2]; }
-			$add( 'Weitere Plugins', $lab, $u, array( 'sub', 'page=' . $it[2] ) );
+			$add( $lab, $lab, $u, array( 'sub', 'page=' . $it[2] ) );
 		}
 	}
+	$ord = array(); foreach ( array( 'Täglich', 'Community', 'Kurse', 'Matrixxer Tabs', 'EN-Übersetzer', 'Einstellungen' ) as $og ) { if ( isset( $E[ $og ] ) ) { $ord[ $og ] = $E[ $og ]; } }
+	foreach ( $E as $g => $v ) { if ( ! isset( $ord[ $g ] ) ) { $ord[ $g ] = $v; } }
+	$E = $ord;
 	if ( isset( $E['Selten gebraucht'] ) ) { $sg = $E['Selten gebraucht']; unset( $E['Selten gebraucht'] ); $E['Selten gebraucht'] = $sg; }
 	return $E;
 }
