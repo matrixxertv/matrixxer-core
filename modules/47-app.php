@@ -373,6 +373,7 @@ add_action( 'wp_head', function () {
 	. 'html.mxapp .mxa,html.mxapp .mxa *,html.mxapp .mxco *,html.mxapp .mxk *{box-sizing:border-box}html.mxapp .mxa,html.mxapp .mxco,html.mxapp .mxk{max-width:100%}'
 	. 'html.mxapp .mxa a,html.mxapp .mxa .mxk-btn,html.mxapp .mxco .mxk-btn,html.mxapp .mxco button,html.mxapp .mxa button{max-width:100%;white-space:normal;overflow-wrap:anywhere}'
 	. 'html.mxapp .mxsz{display:none!important}'
+	. 'html.mxapp,html.mxapp body{overscroll-behavior-y:contain}'
 	. '</style>' . "\n";
 }, 1 );
 
