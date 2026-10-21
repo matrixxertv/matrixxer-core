@@ -365,11 +365,11 @@ add_action( 'wp_head', function () {
 	. 'html.mxapp{margin-top:0!important}.mxapp #primary{width:100%!important;max-width:100%!important;float:none!important;margin:0!important}'
 	. '.mxapp .site-content .ast-container{padding:0 10px!important;display:block!important}.mxapp .ast-separate-container .ast-article-single,.mxapp .ast-separate-container .ast-article-post{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 0!important}'
 	. '.mxapp .mxco-tabs{display:none!important}'
-	. '.mxapp .mxkonto-hallo,.mxapp .mxkonto-sub,.mxapp .mxkonto-gt{display:none!important}'
-	. '.mxapp .mxkonto-nav{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;overflow:visible!important;position:static!important;padding:5px!important;gap:6px!important;margin:8px 0 12px!important;border-radius:16px!important;-webkit-overflow-scrolling:auto}'
-	. '.mxapp .mxkonto-grp,.mxapp .mxkonto-fuss{display:contents!important}'
-	. '.mxapp .mxkonto-nav a.mxkonto-item,.mxapp .mxkonto-nav a.mxkonto-out,.mxapp .mxkonto-nav a.mxkonto-del{flex:1 1 auto!important;white-space:nowrap;margin:0!important;padding:9px 14px!important;font-size:14px!important;border-top:0!important;width:auto!important}'
-	. '.mxapp .mxkonto-nav a.mxkonto-del{display:none!important}'
+	. '.mxapp .mxkonto-sub,.mxapp .mxkonto-nav:not(.mxkonto-mnav) .mxkonto-gt{display:none!important}'
+	. '.mxapp .mxkonto-nav:not(.mxkonto-mnav){display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;overflow:visible!important;position:static!important;padding:5px!important;gap:6px!important;margin:8px 0 12px!important;border-radius:16px!important;-webkit-overflow-scrolling:auto}'
+	. '.mxapp .mxkonto-nav:not(.mxkonto-mnav) .mxkonto-grp,.mxapp .mxkonto-nav:not(.mxkonto-mnav) .mxkonto-fuss{display:contents!important}'
+	. '.mxapp .mxkonto-nav:not(.mxkonto-mnav) a.mxkonto-item,.mxapp .mxkonto-nav:not(.mxkonto-mnav) a.mxkonto-out,.mxapp .mxkonto-nav:not(.mxkonto-mnav) a.mxkonto-del{flex:1 1 auto!important;white-space:nowrap;margin:0!important;padding:9px 14px!important;font-size:14px!important;border-top:0!important;width:auto!important}'
+	. '.mxapp .mxkonto-nav:not(.mxkonto-mnav) a.mxkonto-del{display:none!important}'
 	. '.mxapp .woocommerce{display:block!important}'
 	. 'html.mxapp .mxa-blog{display:grid!important;grid-template-columns:1fr;gap:10px;overflow:visible!important;-webkit-overflow-scrolling:auto}'
 	. 'html.mxapp .mxa-blog a.mxa-ba,html.mxapp .mxa-bp .mxa-blog a.mxa-ba{flex:none!important;width:auto!important;min-height:0}'
@@ -377,14 +377,6 @@ add_action( 'wp_head', function () {
 	. '</style>' . "\n";
 }, 1 );
 
-
-// In der App ist die Startseite der Konto-Uebersicht die App-Startseite
-add_action( 'template_redirect', function () {
-	if ( is_admin() || ! is_user_logged_in() || ! mxa_ist_app() || isset( $_GET['mxa_ziel'] ) || 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { return; }
-	$id = (int) get_option( 'mxa_seite', 0 ); if ( ! $id || 'publish' !== get_post_status( $id ) ) { return; }
-	global $wp; $pfad = trim( (string) $wp->request, '/' ); $konto = trim( (string) wp_parse_url( mxa_konto_url(), PHP_URL_PATH ), '/' );
-	if ( '' !== $pfad && $pfad === $konto ) { wp_safe_redirect( get_permalink( $id ) ); exit; }
-}, 5 );
 
 // In der App oeffnet die Startseite der Website direkt die App-Startseite (WPMobile startet sonst mit der Website-Startseite)
 add_action( 'template_redirect', function () {
