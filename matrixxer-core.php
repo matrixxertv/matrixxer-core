@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.65.17
+ * Version: 1.65.18
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.65.17' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.65.18' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
@@ -213,6 +213,14 @@ add_action( 'admin_post_mxc_save', function () {
 	mxc_back( 'module', 'saved' );
 } );
 
+add_action( 'admin_post_mxc_ds_neu', function () {
+	mxc_guard( 'mxc_ds_neu' );
+	$keys = (array) get_option( 'mxc_keys', array() );
+	$keys['MX_DS_WEBHOOK_SECRET'] = wp_generate_password( 32, false );
+	update_option( 'mxc_keys', $keys, false );
+	set_transient( 'mxc_ds_url_' . get_current_user_id(), home_url( '/wp-json/matrixxer/v1/digistore-woo-order?secret=' . $keys['MX_DS_WEBHOOK_SECRET'] ), 600 );
+	mxc_back( 'keys' );
+} );
 // Zugangsdaten speichern
 add_action( 'admin_post_mxc_keys', function () {
 	mxc_guard( 'mxc_keys' );
@@ -458,6 +466,16 @@ function mxc_tab_custom() {
 }
 
 function mxc_tab_keys() {
+	$ds_url = get_transient( 'mxc_ds_url_' . get_current_user_id() );
+	if ( $ds_url ) {
+		echo '<div style="background:#eaf7ee;border:1px solid #1a7f37;padding:14px 18px;margin:0 0 18px;max-width:900px"><h3 style="margin-top:0">Neue Digistore-Adresse</h3><p>Diese Adresse in Digistore24 eintragen (Einstellungen → Schnittstellen/IPN → URL ersetzen). Lang auf das Feld tippen, alles markieren, kopieren.</p><input type="text" readonly onclick="this.select()" style="width:100%" value="' . esc_attr( $ds_url ) . '"></div>';
+		delete_transient( 'mxc_ds_url_' . get_current_user_id() );
+	}
+	if ( ! defined( 'MX_DS_WEBHOOK_SECRET' ) || '' === (string) MX_DS_WEBHOOK_SECRET ) {
+		echo '<div style="background:#fff8e5;border:1px solid #dba617;padding:14px 18px;margin:0 0 18px;max-width:900px"><h3 style="margin-top:0">Digistore-Schlüssel fehlt</h3><p>Ohne diesen Schlüssel lehnt die Website Bestellungen von Digistore ab. Ein Tipp erzeugt einen neuen Schlüssel und zeigt dir die fertige Adresse zum Eintragen in Digistore24.</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'mxc_ds_neu' );
+		echo '<input type="hidden" name="action" value="mxc_ds_neu"><button class="button button-primary">Neuen Digistore-Schlüssel erzeugen</button></form></div>';
+	}
 	echo '<p>Hier trägst du Schlüssel und Tokens ein. Gespeicherte Werte werden aus Sicherheitsgründen nie angezeigt. Feld leer lassen = Wert bleibt unverändert. Neu eingetragene Werte haben Vorrang vor der alten Datei config.php.</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" autocomplete="off">';
 	wp_nonce_field( 'mxc_keys' );
