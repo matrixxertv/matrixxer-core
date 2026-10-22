@@ -257,16 +257,27 @@ function mxco_warum_html() {
 }
 
 function mxco_info_html( $weeks, $mit_warum = true, $aus = false ) {
-	$h = '<div class="mxco-info"><h2>Dein Jahresprogramm</h2>';
-	$h .= '<p>Jede Woche bekommst du einen <b>Impuls</b>, eine kleine <b>Aufgabe</b> und eine <b>Frage</b>. Du schreibst auf, was du erlebst, entweder nur für dich in deinem Journal oder zum Austausch mit anderen. Du gehst in deinem eigenen Tempo und fängst mit Woche 1 an, wann immer du dazukommst. Es ist kostenlos.</p>' . ( $mit_warum ? mxco_warum_html() : '' );
-	$h .= '';
-	if ( $aus ) { $h .= '<style>.mxco-aus{margin:16px 0;border-radius:16px;border:1px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10)}.mxco-aus>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-weight:700;font-size:18px}.mxco-aus>summary::-webkit-details-marker{display:none}.mxco-aus>summary::after{content:"\25BE";transition:transform .2s}.mxco-aus[open]>summary::after{transform:rotate(180deg)}.mxco-aus>.mxco-aus-in{padding:0 18px 14px}</style><details class="mxco-aus"><summary><span>Diese Themen erwarten dich</span></summary><div class="mxco-aus-in">'; }
-	else { $h .= '<h3>Diese Themen erwarten dich</h3>'; }
-	$h .= '<ol class="mxco-pfadliste">';
-	foreach ( mxco_pfade( $weeks ) as $p ) {
-		$h .= '<li><b>' . esc_html( $p['name'] ) . '</b> <span class="mxk-small">(Woche ' . (int) $p['von'] . ' bis ' . (int) $p['bis'] . ')</span><br><span class="mxco-blurb">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</span></li>';
+	static $css = false; $h = '';
+	if ( ! $css ) {
+		$css = true;
+		$h .= '<style>.mxco-kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0 22px}.mxco-kt{padding:18px 18px 16px;border-radius:18px;background:#fff;border:1px solid #d9cffa;box-shadow:0 3px 14px rgba(60,40,140,.08);color:#14112b}.mxco-kt *{color:#14112b}'
+			. '.mxco-kt .ki{display:block;font-size:30px;line-height:1;margin:0 0 10px}.mxco-kt b{display:block;font-size:17px;line-height:1.3;margin:0 0 4px}.mxco-kt p,.mxco-kt span.t{margin:0;font-size:15px;line-height:1.45;opacity:.9}.mxco-kt .nr{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#5b34d1;color:#fff!important;font-weight:800;margin:0 0 10px}'
+			. '.mxco-kt .wo{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;background:#efe9ff;font-size:12.5px;font-weight:700}.mxco-info h2.mxco-h{margin:30px 0 4px}.mxco-info h3.mxco-h3{margin:26px 0 4px}'
+			. '.mxco-aus{margin:20px 0;border-radius:18px;border:2px solid rgba(124,77,255,.55);background:rgba(124,77,255,.10)}.mxco-aus>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 22px;font-weight:700;font-size:20px}.mxco-aus>summary::-webkit-details-marker{display:none}.mxco-aus>summary::after{content:"\25BE";transition:transform .2s}.mxco-aus[open]>summary::after{transform:rotate(180deg)}.mxco-aus>.mxco-aus-in{padding:0 20px 8px}'
+			. '@media(max-width:560px){.mxco-kg{grid-template-columns:1fr 1fr;gap:10px}.mxco-kt{padding:14px 12px}.mxco-kt p,.mxco-kt span.t{font-size:14px}.mxco-aus>summary{font-size:18px;padding:14px 16px}}</style>';
 	}
-	$h .= '</ol>' . ( $aus ? '</div></details>' : '' ) . '<h3>So funktioniert es</h3><ul class="mxco-pfadliste"><li>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</li><li>Dein Journal ist privat, wenn du es nicht ausdrücklich teilst.</li><li>Du kannst die geteilten Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</li></ul></div>';
+	$h .= '<div class="mxco-info"><h2 class="mxco-h">Dein Jahresprogramm</h2>';
+	$h .= '<p>Jede Woche bekommst du einen <b>Impuls</b>, eine kleine <b>Aufgabe</b> und eine <b>Frage</b>. Du schreibst auf, was du erlebst, entweder nur für dich in deinem Journal oder zum Austausch mit anderen. Du gehst in deinem eigenen Tempo und fängst mit Woche 1 an, wann immer du dazukommst. Es ist kostenlos.</p>';
+	$h .= '<div class="mxco-kg"><div class="mxco-kt"><span class="ki">&#128161;</span><b>Impuls</b><p>Ein Gedanke, der dich durch die Woche trägt.</p></div><div class="mxco-kt"><span class="ki">&#9997;&#65039;</span><b>Aufgabe</b><p>Eine kleine Übung für deinen Alltag.</p></div><div class="mxco-kt"><span class="ki">&#10067;</span><b>Frage</b><p>Zum Nachdenken und Aufschreiben.</p></div></div>';
+	$h .= ( $mit_warum ? mxco_warum_html() : '' );
+	$grid = '<div class="mxco-kg">';
+	foreach ( mxco_pfade( $weeks ) as $p ) {
+		$grid .= '<div class="mxco-kt"><span class="nr">' . (int) $p['nr'] . '</span><br><span class="wo">Woche ' . (int) $p['von'] . ' bis ' . (int) $p['bis'] . '</span><b>' . esc_html( $p['name'] ) . '</b><span class="t">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</span></div>';
+	}
+	$grid .= '</div>';
+	if ( $aus ) { $h .= '<details class="mxco-aus"><summary><span>Diese Themen erwarten dich<small style="display:block;margin-top:3px;font-size:14.5px;font-weight:400;opacity:.85">Anklicken, um die Themen zu sehen</small></span></summary><div class="mxco-aus-in">' . $grid . '</div></details>'; }
+	else { $h .= '<h3 class="mxco-h3">Diese Themen erwarten dich</h3>' . $grid; }
+	$h .= '<h3 class="mxco-h3">So funktioniert es</h3><div class="mxco-kg"><div class="mxco-kt"><span class="ki">&#128275;</span><b>Jede Woche neu</b><p>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</p></div><div class="mxco-kt"><span class="ki">&#128274;</span><b>Dein Journal ist privat</b><p>Es bleibt privat, wenn du es nicht ausdrücklich teilst.</p></div><div class="mxco-kt"><span class="ki">&#128172;</span><b>Austausch</b><p>Du kannst geteilte Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</p></div></div></div>';
 	return $h;
 }
 

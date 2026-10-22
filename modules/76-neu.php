@@ -77,8 +77,7 @@ function mxnw_gate_html() {
 		. '.mxnw-vh{margin:28px 0 0}.mxnw-vh h2{margin:0 0 4px}.mxnw-fa{margin:18px 0 0;border-radius:18px;border:2px solid #7c4dff;background:#efe9ff;color:#14112b}.mxnw-fa>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px;font-weight:700;font-size:20px;color:#14112b!important}.mxnw-fa>summary small{display:block;margin-top:4px;font-size:15px;font-weight:400}.mxnw-fa>summary::-webkit-details-marker{display:none}.mxnw-fa>summary::after{content:"\25BE";transition:transform .2s}.mxnw-fa[open]>summary::after{transform:rotate(180deg)}.mxnw-fa>.mxnw-in{padding:0 18px 14px}</style>';
 	$h .= '<div class="mxnw-vh"><h2>Das erwartet dich in der Community</h2><p>So sieht dein Bereich nach der Anmeldung aus. Jede Kachel ist ein Teil davon.</p></div><div class="mxnw-vg" aria-label="Vorschau der Bereiche">';
 	foreach ( mxnw_funktionen() as $f ) { $h .= '<div class="mxnw-vk"><div><div class="i">' . $f[0] . '</div><b>' . wp_kses( $f[1], array() ) . '</b></div>' . ( 'test' === $f[3] ? '<small>in Erprobung</small>' : '' ) . '</div>'; }
-	$h .= '</div><details class="mxnw-fa"><summary><span><b>Hier findest du alle Funktionen der Community</b><small>Tippe hier: Du siehst zu jeder Kachel, was sie kann und was du damit machen kannst.</small></span></summary><div class="mxnw-in">' . mxnw_funktionen_liste() . '</div></details>'
-		. '<p style="margin:16px 0 0"><a class="mxk-btn" href="#anmelden">Kostenlos dabei sein</a></p>';
+	$h .= '</div><details class="mxnw-fa"><summary><span><b>Hier findest du alle Funktionen der Community</b><small>Tippe hier: Du siehst zu jeder Kachel, was sie kann und was du damit machen kannst.</small></span></summary><div class="mxnw-in">' . mxnw_funktionen_liste() . '</div></details>';
 	return $h;
 }
 // Inhalt mit zwei Reitern
