@@ -456,6 +456,10 @@ function mxtf_html( $uid ) {
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$zur = '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url() ) . '">&larr; Alle Themen</a></p>';
 
+	if ( 'chat' === $v && function_exists( 'mxtf_sitzungen' ) ) {
+		$sz = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); $al = mxtf_sitzungen();
+		if ( isset( $al[ $sz ] ) ) { return $h . $zur . '<div class="mxk-card"><p class="mxk-small">' . esc_html( $al[ $sz ]['modul'] ) . '</p><h3>' . esc_html( $al[ $sz ]['titel'] ) . '</h3></div>' . mxtf_nachlesen_html( $sz, $al[ $sz ], true ) . '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url_sitzung( $sz ) ) . '">Zur Sitzung</a></p>'; }
+	}
 	if ( 'gedaechtnis' === $v ) { return $h . $zur . mxtf_gedaechtnis_html(); }
 	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
 	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { return $h . mxtf_sitzung_html( sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ) ); }
@@ -502,12 +506,13 @@ function mxtf_html( $uid ) {
 
 	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= mxtf_weg_start() . '<details class="mxtf-b"><summary>📚 Alle Sitzungen und Themen ansehen</summary><div style="padding:0 12px 12px"><p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url( array( 'v' => 'pfad' ) ) ) . '">Alle Sitzungen der Reihe nach</a></p>'; }
 	else { $h .= '<div class="mxk-card"><h3>Transformation</h3><p>Dein persönlicher Arbeitsbereich. Nur du siehst das.</p></div>'; }
+	if ( function_exists( 'mxtf_chatlink' ) ) { $h .= '<style>a.mxtf-cl{display:block;margin:-4px 0 8px 14px;font-size:13.5px;font-weight:600;color:#5b35d6;text-decoration:none}</style><details class="mxtf-b"><summary>🌱 Ankommen</summary><a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( 'ankommen' ) ) . '"><span>Wo stehe ich?</span></a>' . mxtf_chatlink( 'ankommen', 'Wo stehe ich?' ) . '</details>'; }
 	$h .= '<details class="mxtf-b"><summary>🧰 Werkzeuge</summary>';
 	foreach ( mxtf_werkzeuge() as $slug => $x ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
 	$h .= '</details>';
 	foreach ( mxtf_themen() as $key => $b ) {
 		$h .= '<details class="mxtf-b"><summary>' . esc_html( $b[0] ) . '</summary>';
-		foreach ( $b[1] as $slug => $x ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) . '</em>' : '' ) . '</a>'; }
+		foreach ( $b[1] as $slug => $x ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) . '</em>' : '' ) . '</a>' . ( function_exists( 'mxtf_chatlink' ) ? mxtf_chatlink( $slug, $x[0] ) : '' ); }
 		$h .= '</details>';
 	}
 	$e = mxtf_eigene();

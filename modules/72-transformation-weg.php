@@ -189,7 +189,7 @@ function mxtf_sitzung_init( $s, $wdh ) {
 	if ( ! $wdh && 'ankommen' !== $s['id'] ) {
 		// Aufgabe aus der letzten Sitzung ansprechen
 		$last = (string) $p['lasttask']; if ( empty( $p['taskv'] ) ) { $last = ''; } // alte Eintraege waren keine echten Aufgaben
-		if ( $last ) { $q = 'Deine Aufgabe aus der letzten Sitzung war: ' . $last . "\nHast du sie gemacht? Wie ist es gelaufen?\n\n" . $q; }
+		if ( $last ) { $q = 'Deine Übung aus der letzten Sitzung war: ' . $last . "\nHast du sie gemacht? Wie ist es gelaufen?\n\n" . $q; }
 	}
 	return array( 'wdh' => $wdh, 'step' => 0, 'n' => count( $st ), 'ans' => array(), 'vor' => 0, 'nach' => 0, 'ts' => time(), 'msgs' => array(
 		array( 'r' => 's', 't' => 'Schritt 1 von ' . count( $st ) . ': ' . $st[0][1] ), array( 'r' => 'q', 't' => $q ) ) );
@@ -241,9 +241,11 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$sys = mxtf_system( $id ) . "\n\n---\nSITZUNG: " . $s['titel'] . ( $z['wdh'] ? ' (Wiederholung)' : '' ) . ' im Modul ' . $s['modul'] . '. Sie hat ' . count( $st ) . ' Schritte und du führst Nicki hindurch. Aktueller Schritt ' . ( $i + 1 ) . ' von ' . count( $st ) . ': ' . $step[1] . ". Die Frage, die sie gerade beantwortet, lautete: \"" . $step[2] . "\"\n"
 		. 'Dein Auftrag in diesem Schritt: Reagiere ehrlich auf ihre Antwort. Stelle genau eine gezielte Nachfrage, prüfe, was nicht stimmt, widersprich mit Gründen, benenne echte Stärken mit Beleg, und hilf ihr, diesen Schritt wirklich zu Ende zu bringen (zum Beispiel einen Satz genau zu formulieren, die Herkunft zu finden, einen neuen ehrlichen Satz zu finden). ' . ( $s['fokus'] ?? '' ) . "\nWenn der Schritt für sie erledigt ist, setze in eine eigene letzte Zeile genau [WEITER] (nur dann, nicht zu früh; in der Regel erst nach mindestens einer Rückfrage). Wenn sie sagt, dass sie zu diesem Thema kein Problem hat, frage einmal kurz nach, ob das wirklich so ist, und wenn es für sie stimmt, bestätige es freundlich und setze in eine eigene Zeile [ABHAKEN]. Im Schritt 'Abschluss' fasse kurz zusammen, was sie erkannt hat, und nenne den neuen Satz und die Aufgabe.";
+	if ( 'tun' === $step[3] ) { $sys .= "\nIn diesem Schritt legt ihr die kleine Übung bis zur nächsten Sitzung fest. Halte sie konkret und klein (ein bis zwei Sätze, in wenigen Minuten machbar). Sobald die Übung steht, schreibe sie am Ende deiner Antwort in einer eigenen Zeile, die genau so beginnt: ÜBUNG: und dann die Übung in einem klaren Satz. Wenn noch nicht klar ist, was sie machen will, lass die ÜBUNG-Zeile weg und hilf ihr weiter."; }
 	$r = function_exists( 'mxw_claude' ) ? mxw_claude( $sys, $msgs, 1600 ) : array( false, '' ); $weiter = false; $abhaken = false;
 	if ( ! $r[0] ) { $reply = 'Ich bin gerade nicht erreichbar, aber deine Antwort ist gespeichert. Du kannst mit „Weiter“ fortfahren.'; $weiter = true; }
 	else { $reply = trim( $r[1] ); if ( false !== strpos( $reply, '[ABHAKEN]' ) ) { $abhaken = true; $reply = trim( str_replace( '[ABHAKEN]', '', $reply ) ); } if ( false !== strpos( $reply, '[WEITER]' ) ) { $weiter = true; $reply = trim( str_replace( '[WEITER]', '', $reply ) ); } }
+	if ( 'tun' === $step[3] && preg_match( '/^\s*ÜBUNG:\s*(.+)$/mu', $reply, $um ) ) { $z['uebung'] = mb_substr( trim( $um[1] ), 0, 300 ); $reply = trim( preg_replace( '/^\s*ÜBUNG:\s*(.+)$/mu', 'Deine Übung bis zur nächsten Sitzung: ' . $z['uebung'], $reply, 1 ) ); }
 	$z['msgs'][] = array( 'r' => 'a', 't' => $reply ); $all[ $id ] = $z; mxtf_sess_save( $all );
 	wp_send_json_success( array( 'reply' => $reply, 'weiter' => $weiter, 'abhaken' => $abhaken ) );
 } );
@@ -262,7 +264,8 @@ add_action( 'wp_ajax_mxtf_s_ende', function () {
 	$thema = 'ankommen' === $id ? 'ankommen' : $id;
 	if ( $f ) { $d = mxtf_daten(); $d[] = array( 'id' => wp_generate_password( 8, false ), 't' => $thema, 'ts' => current_time( 'timestamp' ), 'f' => $f ); mxtf_save_daten( $d ); }
 	if ( ! empty( $f['neu'] ) ) { $p['neu'][ $id ] = mb_substr( $f['neu'], 0, 400 ); }
-	if ( ! empty( $f['tun'] ) ) { $p['task'][ $id ] = mb_substr( $f['tun'], 0, 300 ); $p['lasttask'] = $p['task'][ $id ]; $p['taskv'] = 2; }
+	$uebung = ! empty( $z['uebung'] ) ? $z['uebung'] : ( ! empty( $f['tun'] ) ? $f['tun'] : '' );
+	if ( '' !== $uebung ) { $p['task'][ $id ] = mb_substr( $uebung, 0, 300 ); $p['lasttask'] = $p['task'][ $id ]; $p['taskv'] = 2; }
 	$n = (int) ( $p['done'][ $id ]['n'] ?? 0 ) + 1;
 	$p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'vor' => (int) $z['vor'], 'nach' => (int) $z['nach'], 'n' => $n, 'geloest' => $ja );
 	if ( $ja || $n >= 4 || 'ankommen' === $id ) { unset( $p['wdh'][ $id ] ); } else { $p['wdh'][ $id ] = current_time( 'timestamp' ) + ( $n < 2 ? 36 : 72 ) * HOUR_IN_SECONDS; }
@@ -294,20 +297,30 @@ function mxtf_chat_merken( $id, $titel, $msgs ) {
 	if ( count( $c ) > 100 ) { $c = array_slice( $c, -100, null, true ); }
 	update_user_meta( $uid, 'mxtf_chats', $c );
 }
-function mxtf_nachlesen_html( $id, $s ) {
+// Alle abgeschlossenen Runden einer Sitzung (aus dem Sitzungs-Speicher, sonst aus dem Archiv mit gleichem Titel)
+function mxtf_chat_liste( $id, $titel ) {
 	$c = get_user_meta( get_current_user_id(), 'mxtf_chats', true ); $liste = is_array( $c ) && isset( $c[ $id ] ) ? $c[ $id ] : array();
 	if ( isset( $liste['msgs'] ) ) { $liste = array( $liste ); }
-	if ( ! $liste ) { // Chats von vorher liegen nur im Archiv (gleicher Titel)
+	if ( ! $liste ) {
 		$a = get_user_meta( get_current_user_id(), 'mxtf_arch', true );
-		if ( is_array( $a ) ) { foreach ( $a as $e ) { if ( isset( $e['t'] ) && 0 === strpos( (string) $e['t'], (string) $s['titel'] ) ) { $liste[] = $e; } } }
+		if ( is_array( $a ) ) { foreach ( $a as $e ) { if ( isset( $e['t'] ) && 0 === strpos( (string) $e['t'], (string) $titel ) ) { $liste[] = $e; } } }
 	}
-	$liste = array_values( array_filter( $liste, function ( $x ) { return ! empty( $x['msgs'] ); } ) );
+	return array_values( array_filter( $liste, function ( $x ) { return ! empty( $x['msgs'] ); } ) );
+}
+function mxtf_nachlesen_html( $id, $s, $offen = false ) {
+	$liste = mxtf_chat_liste( $id, $s['titel'] );
 	if ( ! $liste ) { return ''; }
 	$n = count( $liste ); $h = '';
 	foreach ( array_reverse( $liste, true ) as $i => $x ) {
-		$h .= '<details class="mxtf-b"><summary>' . ( $n > 1 ? 'Runde ' . ( $i + 1 ) . ' nachlesen' : 'Chat nachlesen' ) . ' · ' . esc_html( wp_date( 'j.n.Y', (int) $x['ts'] ) ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">';
+		$h .= '<details class="mxtf-b"' . ( $offen && $i === $n - 1 ? ' open' : '' ) . '><summary>' . ( $n > 1 ? 'Runde ' . ( $i + 1 ) . ' nachlesen' : 'Chat nachlesen' ) . ' · ' . esc_html( wp_date( 'j.n.Y', (int) $x['ts'] ) ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">';
 		foreach ( $x['msgs'] as $m ) { if ( 's' === $m['r'] ) { $h .= '<div class="mxtf-step">' . esc_html( $m['t'] ) . '</div>'; continue; } $h .= mxtf_bubble( 'q' === $m['r'] ? 'a' : $m['r'], $m['t'] ); }
 		$h .= '</div></div></details>';
 	}
 	return $h;
+}
+// Link zum letzten Chat in der Themenliste
+function mxtf_chatlink( $id, $titel ) {
+	$l = mxtf_chat_liste( $id, $titel ); if ( ! $l ) { return ''; }
+	$x = end( $l );
+	return '<a class="mxtf-cl" href="' . esc_url( mxtf_url( array( 'v' => 'chat', 'sz' => $id ) ) ) . '">💬 Letzter Chat nachlesen · ' . esc_html( wp_date( 'j.n.', (int) $x['ts'] ) ) . '</a>';
 }
