@@ -268,6 +268,26 @@ function mxco_info_html( $weeks, $mit_warum = true ) {
 	return $h;
 }
 
+// Zwei Spalten zum Ausklappen ganz unten auf Woche & Journal: Ueber das Programm / Das Programm im Detail
+function mxco_programm_spalten( $weeks, $cur, $w ) {
+	$css = '<style>.mxco-psp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0 0;align-items:start}@media(max-width:760px){.mxco-psp{grid-template-columns:1fr}}'
+		. '.mxco-psp>details{border-radius:16px;border:1px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);line-height:1.5}'
+		. '.mxco-psp>details>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-weight:700;font-size:17px}'
+		. '.mxco-psp>details>summary::-webkit-details-marker{display:none}.mxco-psp>details>summary::after{content:"\25BE";transition:transform .2s}.mxco-psp>details[open]>summary::after{transform:rotate(180deg)}'
+		. '.mxco-psp .mxco-psp-in{padding:0 18px 16px}.mxco-psp .mxco-psp-in .mxco-info{margin:0;padding:0;border:0;background:none;box-shadow:none}.mxco-psp .mxco-psp-in h4{margin:14px 0 6px}.mxco-psp .mxco-psp-in ul{margin:0;padding-left:20px}.mxco-psp .mxco-psp-in li{margin:0 0 5px}.mxco-psp li.mxco-zu a{opacity:.65}.mxco-psp li.mxco-an a{font-weight:800}</style>';
+	$h = $css . '<div class="mxco-psp" id="programm"><details><summary><span>&#128214; Über das Programm</span></summary><div class="mxco-psp-in">' . mxco_info_html( $weeks, true ) . '</div></details>';
+	$h .= '<details><summary><span>&#128198; Das Programm im Detail</span></summary><div class="mxco-psp-in"><p class="mxk-small">Alle 52 Wochen nach Themen geordnet. Du bist in Woche ' . (int) $cur . '. Was noch vor dir liegt, kannst du schon lesen.</p>';
+	$last = -1;
+	foreach ( $weeks as $n => $x ) {
+		if ( $x['pfad_nr'] !== $last ) {
+			$h .= ( $last >= 0 ? '</ul>' : '' ) . '<h4>Thema ' . (int) $x['pfad_nr'] . ': ' . esc_html( $x['pfad'] ) . '</h4><p class="mxk-small" style="margin:0 0 6px">' . esc_html( mxco_pfad_blurb( $x['pfad_nr'] ) ) . '</p><ul>';
+			$last = $x['pfad_nr'];
+		}
+		$h .= '<li class="' . ( $n > $cur ? 'mxco-zu' : ( $n === $w ? 'mxco-an' : '' ) ) . '"><a href="' . esc_url( mxco_url( array( 'woche' => $n ) ) ) . '">Woche ' . (int) $n . ': ' . esc_html( $x['titel'] ) . '</a>' . ( $n === $cur ? ' <span class="mxk-small">· du bist hier</span>' : '' ) . '</li>';
+	}
+	return $h . '</ul></div></details></div>';
+}
+
 function mxco_gate( $weeks = array() ) {
 	$pid = mxco_page_id();
 	$h = '<div class="mxco-willkommen"><h2>Willkommen in der Matrixxer Community</h2><p class="mxco-w1">Alle an einem Ort: lernen, üben, erzählen und sich austauschen.</p>'
@@ -437,7 +457,7 @@ function mxco_shortcode() {
 		$main .= '<div class="mxk-card mxco-weiter"><p>Diese Woche ist für dich noch nicht geöffnet. Du kannst schon lesen, was andere geteilt haben. Schreiben und antworten kannst du, sobald du in dieser Woche bist.</p><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'woche' ) ) ) . '">Zurück zu deiner Woche ' . (int) $cur . '</a></p></div>';
 		$main .= mxco_weekbox( 'Frage dieser Woche', $wk['frage'], 'mxco-frage' );
 		$main .= mxco_beitraege_kachel();
-		return $h . '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div></div>';
+		return $h . '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div>' . mxco_programm_spalten( $weeks, $cur, $w ) . '</div>';
 	}
 	if ( $cur <= 2 && $w <= 2 ) { $main .= mxco_warum_html(); }
 	$zwei_a = mxco_dreier( $wk );
@@ -466,7 +486,7 @@ function mxco_shortcode() {
 	if ( $anz >= 2 ) { $an = '<div class="mxk-card mxco-anz"><p class="mxk-small" style="margin:0">' . ( $w === $cur ? 'Du und ' . ( $anz - 1 ) . ( 2 === $anz ? ' weitere Person sind' : ' weitere Personen sind' ) . ' gerade in dieser Woche.' : $anz . ' Personen sind gerade in dieser Woche.' ) . '</p></div>'; }
 	if ( $inf && $an ) { $main .= '<div class="mxco-zwei2 mxco-info2"><div>' . $inf . '</div><div>' . $an . '</div></div>'; } else { $main .= $inf . $an; }
 	$main .= mxco_beitraege_kachel();
-	return $h . '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div></div>';
+	return $h . '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div>' . mxco_programm_spalten( $weeks, $cur, $w ) . '</div>';
 }
 
 // Reiter oben: Meine Woche, Beitraege lesen, Mein Tagebuch, Geschenke

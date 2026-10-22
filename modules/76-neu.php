@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 function mxnw_liste() {
 	return array(
 		'2026-10-22' => array(
+			'Auf <b>Woche &amp; Journal</b> stehen ganz unten zwei aufklappbare Spalten: <b>Über das Programm</b> mit allen Erklärungen und <b>Das Programm im Detail</b> mit allen 52 Wochen nach Themen.',
 			'<b>Logbuch</b> (in Erprobung): dein Tagebuch, Körper und Muster nur für dich. Oben der klassische Tagebucheintrag, darunter aufklappbare Bausteine. Stimmung, Energie, Gefühle, Zyklus mit Prognose (aus Periodenbeginn, Periodenende und bestätigtem Eisprung), Ernährung mit Mahlzeiten und Fasten, mehrere Trigger am Tag mit Uhrzeit, Beziehung, Körper, Nahrungsergänzungen nach Einnahmezeit und tägliche Praxis zum Abhaken. Die Auswertung „Was fällt auf?“ verbindet die Bausteine und zeigt Muster.',
 			'Das Tagebuch zum 52-Wochen-Programm heißt jetzt <b>Journal</b> und steht zusammen mit der Wochenübung unter <b>Woche &amp; Journal</b>.',
 			'<b>Wandel</b> (in Erprobung): Bereich für die innere Arbeit mit Themen, geführten Sitzungen und Gesprächen zum Nachlesen.',
