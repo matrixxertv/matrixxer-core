@@ -4,8 +4,19 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function mxnw_liste() {
+	$l = mxnw_liste_roh();
+	if ( current_user_can( 'manage_options' ) ) { return $l; }
+	// Eintraege zu privaten Bereichen (Logbuch, Wandel, Klartraum, Wissens-KI, Portal) sehen nur Admins
+	foreach ( $l as $d => $items ) {
+		$items = array_values( array_filter( $items, function ( $t ) { return ! preg_match( '/^<b>(Klartraum|Logbuch|Wandel|Wissens|Portal)/u', $t ); } ) );
+		if ( $items ) { $l[ $d ] = $items; } else { unset( $l[ $d ] ); }
+	}
+	return $l;
+}
+function mxnw_liste_roh() {
 	return array(
 		'2026-10-22' => array(
+			'<b>Portal</b>: eigener, privater Bereich mit Wissens-KI, Wandel, Klartraum-Unterricht und Übungsreihen, oben der Knopf zurück zur Community und die sechs Zähler. Neu dazu: der Kostenzähler, der die KI-Kosten in US-Dollar zeigt.',
 			'<b>Klartraum-Unterricht</b> (in Erprobung): Einzelunterricht mit einem Traumlehrer. Diagnose, was blockiert, dann Lektionen und Trainings über mehrere Tage mit täglichem Check-in: Traumerinnerung, 16 Reality Checks, Auslöser und Sätze vor dem Einschlafen, 10 Klartraum-Techniken, Klarträume halten. Ranglisten zeigen, was bei dir wirkt, und der Lehrer kann eigene Übungen in den Lehrplan setzen.',
 			'<b>Logbuch</b>, Baustein Beziehung: getrennt festhalten, wie sich die Nähe angefühlt hat und wie es tatsächlich war.',
 			'Das Geschenke-Banner erwähnt jetzt auch Zähler, Level, Abzeichen und Mein Fortschritt.',

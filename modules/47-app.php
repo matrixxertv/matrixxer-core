@@ -64,7 +64,6 @@ function mxa_kacheln() {
 		$k[] = $x;
 	}
 	if ( false ) { $k = array_merge( array( array( '🌱', '52 Wochen Programm', 'Ein Jahr, Woche für Woche', mxco_url( array( 'ansicht' => 'programm' ) ), 'prog' ) ), $k ); }
-	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() ) { $k[] = array( '🦋', 'Transformation', 'Nur für dich', mxtf_url() ); }
 	if ( function_exists( 'mxap_ok' ) && mxap_ok() ) { $k[] = array( '🛠', 'Admin', 'Fragen, Support, Freigaben', mxap_url() ); }
 	return $k;
 }
@@ -674,7 +673,7 @@ add_filter( 'mxco_oben', function ( $h, $uid ) {
 		. '</style>';
 	if ( '' !== $a ) {
 		$alle = ( 'zaehler' === $a && ! empty( $_GET['z'] ) ) || 'rc' === $a ? '<a href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Alle Zähler</a>' : '';
-		return $css . '<p class="mxco-zur"><a href="' . esc_url( mxa_ist_app() ? mxa_start_url() : mxco_url() ) . '">&larr; Zurück zur Übersicht</a>' . $alle . '</p>' . $h;
+		return $css . '<p class="mxco-zur"><a href="' . esc_url( mxa_ist_app() ? mxa_start_url() : mxco_url() ) . '">&larr; ' . ( function_exists( 'mxp_ansichten' ) && in_array( $a, mxp_ansichten(), true ) ? 'Zurück zur Community' : 'Zurück zur Übersicht' ) . '</a>' . $alle . '</p>' . $h;
 	}
 	$portal = '';
 	if ( function_exists( 'mxu_name' ) ) {

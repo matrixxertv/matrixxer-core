@@ -65,7 +65,7 @@ add_action( 'init', function () {
 		$q = "Schreib eine Support-Antwort an " . ( $name ?: 'das Mitglied' ) . ". Nur den Antworttext, keine Anrede-Vorlage doppelt, nichts senden. Du-Form, wie wir sprechen. Keine FLUX-Antwort erfinden.\n\nNachricht:\n" . wp_strip_all_tags( (string) $p->post_content );
 		$chunks = function_exists( 'mxw_suche' ) ? mxw_suche( mb_substr( (string) $p->post_content, 0, 400 ), 5 ) : array();
 		$ctx = ''; $i = 1; foreach ( $chunks as $c ) { $ctx .= '[' . $i++ . '] ' . $c->titel . "\n" . $c->text . "\n\n"; }
-		list( $ok, $txt ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => ( $ctx ? "TEXTAUSZÜGE:\n\n$ctx\n" : '' ) . $q ) ), 800 );
+		list( $ok, $txt ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => ( $ctx ? "TEXTAUSZÜGE:\n\n$ctx\n" : '' ) . $q ) ), 800, 'admin' );
 		if ( $ok ) { $txt = trim( preg_replace( '/[ \t]*(\[\d+\])+/u', '', $txt ) ); set_transient( 'mxap_entwurf_' . $id, $txt, 600 ); mxap_melde( $uid, 'Entwurf liegt im Feld. Prüfen und erst dann senden.' ); }
 		else { mxap_melde( $uid, $txt ?: 'Entwurf fehlgeschlagen.' ); }
 		wp_safe_redirect( mxap_url( array( 'bereich' => 'support', 'id' => $id ) ) ); exit;

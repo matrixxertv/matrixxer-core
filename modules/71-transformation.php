@@ -330,7 +330,7 @@ function mxtf_gedaechtnis_update( $titel, $msgs ) {
 	$tr = mxtf_transkript( $msgs ); if ( strlen( $tr ) < 80 ) { return; }
 	$alt = mxtf_gedaechtnis();
 	$sys = "Du führst das Gedächtnis des persönlichen Begleiters von Nicki (Nicole Schreiber) für ihre innere Arbeit. Schreibe es auf Deutsch, sachlich, in kurzen Stichpunkten, damit der Begleiter beim nächsten Gespräch alles Wichtige parat hat. Gliedere in diese Rubriken (nur ausfüllen, was bekannt ist): Alte Sätze (mit Datum), Neue Sätze, Stärken (mit Belegen), Herkunft und Muster, Widersprüche und Ausweichen, Fortschritt (Zahlen 1 bis 10, was besser wurde), Aufgaben und Offenes, Wichtiges aus ihrem Leben und ihren Überzeugungen (auch tragende positive Sätze). Behalte Wichtiges aus dem bisherigen Gedächtnis, verdichte Altes, übernimm Neues. Höchstens 3500 Zeichen. Gib nur den neuen Gedächtnistext aus, ohne Einleitung.";
-	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Bisheriges Gedächtnis:\n" . ( '' !== trim( $alt ) ? $alt : '(noch leer)' ) . "\n\nNeues Gespräch (" . $titel . ', ' . wp_date( 'j.n.Y' ) . "):\n" . $tr . "\n\nGib das aktualisierte Gedächtnis aus." ) ), 1800 );
+	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Bisheriges Gedächtnis:\n" . ( '' !== trim( $alt ) ? $alt : '(noch leer)' ) . "\n\nNeues Gespräch (" . $titel . ', ' . wp_date( 'j.n.Y' ) . "):\n" . $tr . "\n\nGib das aktualisierte Gedächtnis aus." ) ), 1800, 'wandel' );
 	if ( $r[0] && strlen( trim( $r[1] ) ) > 50 ) { update_user_meta( get_current_user_id(), 'mxtf_gedaechtnis', mb_substr( trim( $r[1] ), 0, 7000 ) ); }
 }
 function mxtf_archiv_add( $titel, $msgs ) {
@@ -387,7 +387,7 @@ add_action( 'wp_ajax_mxtf_chat', function () {
 	foreach ( array_slice( $h, -16 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => $x['t'] ); }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
-	$r = mxw_claude( mxtf_system( $t ), $msgs, 1600 );
+	$r = mxw_claude( mxtf_system( $t ), $msgs, 1600, 'wandel' );
 	if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	$h[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $h[] = array( 'r' => 'a', 't' => $r[1], 'ts' => time() );
 	$h = array_slice( $h, -120 ); update_user_meta( get_current_user_id(), 'mxtf_chat', $h ); mxtf_gespr_speichern( $h );

@@ -12,8 +12,7 @@ function mxw_t() { global $wpdb; return $wpdb->prefix . 'mxw_chunk'; }
 function mxw_set( $k, $d = '' ) { $s = get_option( 'mxw_einst', array() ); return is_array( $s ) && isset( $s[ $k ] ) ? $s[ $k ] : $d; }
 function mxw_darf() {
 	if ( ! is_user_logged_in() ) { return false; }
-	if ( current_user_can( 'manage_options' ) ) { return true; }
-	return 'mitglieder' === mxw_set( 'zugang', 'admin' );
+	return current_user_can( 'manage_options' ); // Wissens-KI ist nur fuer die Admin-Person (Portal), auch wenn frueher 'mitglieder' eingestellt war
 }
 
 // ---------------------------------------------------------------------------
@@ -688,7 +687,7 @@ function mxw_glossar_erweitern( $q ) {
 	}
 	return implode( ' ', array_keys( $extra ) );
 }
-function mxw_claude( $system, $messages, $max = 1400 ) {
+function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 	$s = get_option( 'ytab_settings', array() ); $key = is_array( $s ) && ! empty( $s['claude_api_key'] ) ? $s['claude_api_key'] : '';
 	if ( '' === $key && defined( 'MX_CLAUDE_API_KEY' ) ) { $key = trim( (string) MX_CLAUDE_API_KEY ); }
 	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Matrixxer Core → Zugangsdaten, oder YouTube-Beiträge → Keys & Verbindung).' ); }
@@ -700,6 +699,7 @@ function mxw_claude( $system, $messages, $max = 1400 ) {
 	if ( is_wp_error( $res ) ) { return array( false, 'Keine Verbindung zu Claude: ' . $res->get_error_message() ); }
 	$code = (int) wp_remote_retrieve_response_code( $res ); $b = json_decode( wp_remote_retrieve_body( $res ), true );
 	if ( 200 !== $code ) { return array( false, 'Claude antwortete mit HTTP ' . $code . ': ' . ( $b['error']['message'] ?? '' ) ); }
+	if ( function_exists( 'mxp_kosten_log' ) && ! empty( $b['usage'] ) ) { mxp_kosten_log( $tag, (array) $b['usage'] ); }
 	foreach ( (array) ( $b['content'] ?? array() ) as $blk ) {
 		if ( 'text' === ( $blk['type'] ?? '' ) ) {
 			$txt = (string) $blk['text'];

@@ -408,7 +408,7 @@ function mxkt_ged_update( $titel, $msgs ) {
 	$tr = ''; foreach ( $msgs as $x ) { $tr .= ( 'u' === $x['r'] ? 'Nicki' : 'Lehrer' ) . ': ' . $x['t'] . "\n"; } $tr = mb_substr( $tr, -10000 ); if ( strlen( $tr ) < 80 ) { return; }
 	$alt = (string) get_user_meta( get_current_user_id(), 'mxkl_ged', true );
 	$sys = 'Du führst das Gedächtnis eines Klartraumlehrers über seine Schülerin Nicki. Deutsch, kurze Stichpunkte, sachlich, mit Datum wo sinnvoll. Rubriken (nur ausfüllen, was bekannt ist): Traumgeschichte (früher und heute), Blockaden-Profil (körperlich, innerlich, Gewohnheiten), Traumzeichen und wiederkehrende Themen, Was wirkt, Was nicht wirkt, Ihre Sätze und Auslöser, Vereinbarungen und nächste Schritte, Offene Fragen. Ergänze und verdichte das bisherige Gedächtnis, lösche nichts Wichtiges, höchstens 5000 Zeichen.';
-	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Bisheriges Gedächtnis:\n" . ( '' !== trim( $alt ) ? $alt : '(noch leer)' ) . "\n\nNeues Gespräch (" . $titel . ', ' . wp_date( 'j.n.Y' ) . "):\n" . $tr . "\n\nGib das aktualisierte Gedächtnis aus." ) ), 1800 );
+	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Bisheriges Gedächtnis:\n" . ( '' !== trim( $alt ) ? $alt : '(noch leer)' ) . "\n\nNeues Gespräch (" . $titel . ', ' . wp_date( 'j.n.Y' ) . "):\n" . $tr . "\n\nGib das aktualisierte Gedächtnis aus." ) ), 1800, 'klartraum' );
 	if ( $r[0] && strlen( trim( $r[1] ) ) > 40 ) { update_user_meta( get_current_user_id(), 'mxkl_ged', mb_substr( trim( $r[1] ), 0, 7000 ) ); }
 }
 function mxkt_dann( $daten, $fn ) { if ( function_exists( 'mxtf_senden_dann' ) ) { mxtf_senden_dann( $daten, $fn ); } $fn(); wp_send_json_success( $daten ); }
@@ -421,7 +421,7 @@ add_action( 'wp_ajax_mxkt_chat', function () {
 	foreach ( array_slice( $h, -20 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => $x['t'] ); }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
-	$r = mxw_claude( mxkt_system( $k ), $msgs, 1600 ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+	$r = mxw_claude( mxkt_system( $k ), $msgs, 1600, 'klartraum' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	list( $antwort, $neu ) = mxkt_uebung_aus( $r[1] );
 	$h[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $h[] = array( 'r' => 'a', 't' => $antwort, 'ts' => time() ); if ( '' !== $neu ) { $h[] = array( 'r' => 's', 't' => $neu, 'ts' => time() ); }
 	mxkt_chat_save( $k, $h );
