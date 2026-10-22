@@ -20,10 +20,10 @@ function mxnw_funktionen() {
 		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews und Frequenzen zum Anschauen und Anhören.', '' ),
 		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start.', '' ),
 		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus, Ernährung und Muster. Es zeigt dir, was zusammenhängt.', '' ),
-		array( '🧭', 'Portal', 'Dein eigener Bereich für die tiefe Arbeit: Wissens-KI, Wandel, Klartraum-Unterricht und Übungsreihen.', 'test' ),
-		array( '🧠', 'Wissens-KI', 'Fragen an das Wissen aus Blog, Videos und Büchern von Nicki und Jonathan.', 'test' ),
-		array( '🦋', 'Wandel', 'Innere Arbeit mit Alma für Ego-Transformation: geführte Sitzungen und Gespräche zum Nachlesen. Themen: Selbstwert und Selbstbild, Kindheit und Familie, Ängste und Blockaden, Glaubenssätze, Ego, Anteile und Schatten, Gefühle und Körper, Weiblichkeit, Loslassen und Verlustangst, Beziehungen und Grenzen, Arbeit, Erfolg und Geld, spirituelle Entwicklung, Vertrauen und Versorgtsein, Identität und Sinn, Neu verankern.', 'test' ),
-		array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna, deiner persönlichen Traumlehrerin, Schritt für Schritt bis zum Klartraum. Erst eine Bestandsaufnahme: Was bremst dich? Dann Lektionen und Trainings zu Traumerinnerung (10 Methoden), 16 Reality Checks, Auslösern und Einschlaf-Sätzen, 10 Klartraum-Techniken und Klarträume halten. Jede Übung trainierst du mehrere Tage mit täglichem Check-in, Ranglisten zeigen, was bei dir wirkt. Dazu das Nachtlabor mit Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Wecker-Plan, Fortschrittskurve, Traumzeichen und Wochenrückblick mit Luna.', 'test' ),
+		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger, kommt ab 2027 und gehört nicht zur kostenlosen Community: Wissens-KI, Wandel, Klartraum-Unterricht und Übungsreihen.', 'portal' ),
+		array( '🧠', 'Wissens-KI', 'Fragen an das Wissen aus Blog, Videos und Büchern von Nicki und Jonathan.', 'portal' ),
+		array( '🦋', 'Wandel', 'Innere Arbeit mit Alma für Ego-Transformation: geführte Sitzungen und Gespräche zum Nachlesen. Themen: Selbstwert und Selbstbild, Kindheit und Familie, Ängste und Blockaden, Glaubenssätze, Ego, Anteile und Schatten, Gefühle und Körper, Weiblichkeit, Loslassen und Verlustangst, Beziehungen und Grenzen, Arbeit, Erfolg und Geld, spirituelle Entwicklung, Vertrauen und Versorgtsein, Identität und Sinn, Neu verankern.', 'portal' ),
+		array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna, deiner persönlichen Traumlehrerin, Schritt für Schritt bis zum Klartraum. Erst eine Bestandsaufnahme: Was bremst dich? Dann Lektionen und Trainings zu Traumerinnerung (10 Methoden), 16 Reality Checks, Auslösern und Einschlaf-Sätzen, 10 Klartraum-Techniken und Klarträume halten. Jede Übung trainierst du mehrere Tage mit täglichem Check-in, Ranglisten zeigen, was bei dir wirkt. Dazu das Nachtlabor mit Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Wecker-Plan, Fortschrittskurve, Traumzeichen und Wochenrückblick mit Luna.', 'portal' ),
 	);
 	return $f;
 }
@@ -31,9 +31,9 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-22' => array(
-			array( 'test', '<b>Portal</b>: dein eigener Bereich für Wissens-KI, Wandel, Klartraum und Übungsreihen.' ),
-			array( 'test', '<b>Klartraum-Unterricht</b>: Einzelunterricht mit Luna bis zum Klartraum, mit eigenem Nachtlabor.' ),
-			array( 'test', '<b>Wandel</b>: innere Arbeit mit Alma, Schritt für Schritt.' ),
+			array( 'portal', '<b>Portal</b>: der Bereich für Tiefgänger mit Wissens-KI, Wandel, Klartraum und Übungsreihen.' ),
+			array( 'portal', '<b>Klartraum-Unterricht</b>: Einzelunterricht mit Luna bis zum Klartraum, mit eigenem Nachtlabor.' ),
+			array( 'portal', '<b>Wandel</b>: innere Arbeit mit Alma, Schritt für Schritt.' ),
 			array( 'neu', '<b>Logbuch</b>: dein privates Tagebuch für Körper, Zyklus, Ernährung und Muster.' ),
 			array( 'neu', '<b>Woche &amp; Journal</b>: das ganze Programm steht jetzt unten zum Aufklappen.' ),
 			array( 'neu', '<b>Geschenke</b>: mit Zählern, Leveln und Abzeichen.' ),
@@ -48,7 +48,7 @@ function mxnw_liste() {
 			array( 'neu', '<b>Traumprotokoll</b> und <b>Einschlaf-Ritual</b>.' ),
 			array( 'neu', '<b>Atemübungen</b> in drei Stufen.' ),
 			array( 'neu', '<b>Dankbarkeit</b> als dritter Zähler.' ),
-			array( 'test', '<b>Wissens-KI</b>: Fragen an Blog, Videos und Bücher.' ),
+			array( 'portal', '<b>Wissens-KI</b>: Fragen an Blog, Videos und Bücher.' ),
 		),
 	);
 }
@@ -64,7 +64,7 @@ function mxnw_css() {
 		. '.mxnw-in .mxnw-st{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:800;vertical-align:middle;background:#e5d9ff}.mxnw-in .mxnw-st.neu{background:#d8f0dc}.mxnw-in .mxnw-st.bald{background:#fdeccb}'
 		. '</style>';
 }
-function mxnw_status( $s ) { $t = array( 'neu' => 'neu', 'test' => 'in Erprobung', 'bald' => 'bald' ); return isset( $t[ $s ] ) ? ' <span class="mxnw-st ' . esc_attr( $s ) . '">' . esc_html( $t[ $s ] ) . '</span>' : ''; }
+function mxnw_status( $s ) { $t = array( 'neu' => 'neu', 'test' => 'in Erprobung', 'bald' => 'bald', 'portal' => 'Portal · ab 2027' ); return isset( $t[ $s ] ) ? ' <span class="mxnw-st ' . esc_attr( $s ) . '">' . esc_html( $t[ $s ] ) . '</span>' : ''; }
 function mxnw_funktionen_liste() {
 	$h = '';
 	foreach ( mxnw_funktionen() as $f ) { $h .= '<div class="mxnw-f"><span>' . $f[0] . '</span><div><b>' . wp_kses( $f[1], array() ) . mxnw_status( $f[3] ) . '</b><small>' . esc_html( $f[2] ) . '</small></div></div>'; }
@@ -72,12 +72,16 @@ function mxnw_funktionen_liste() {
 }
 // Startseite fuer Besucher ohne Anmeldung: alle Kacheln als Vorschau (nicht anklickbar) und die Funktionsliste zum Aufklappen
 function mxnw_gate_html() {
-	$h = mxnw_css() . '<style>.mxnw-vg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 0;pointer-events:none;user-select:none;-webkit-user-select:none}@media(max-width:900px){.mxnw-vg{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.mxnw-vg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxnw-vk{min-height:0!important;padding:10px 6px!important;border-radius:14px!important;align-items:center;text-align:center}.mxnw-vk .i{font-size:22px!important;margin-bottom:4px!important}.mxnw-vk b{font-size:12.5px!important}.mxnw-vk small{font-size:9.5px!important;margin-top:4px!important;padding:1px 6px!important;align-self:center!important}}'
+	$h = mxnw_css() . '<style>.mxnw-vg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 0;pointer-events:none;user-select:none;-webkit-user-select:none}@media(max-width:900px){.mxnw-vg{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.mxnw-pb{padding:16px}.mxnw-pk h3{font-size:19px}.mxnw-vg3 .mxnw-vk{align-items:flex-start;text-align:left}.mxnw-vg3 .mxnw-vk span{font-size:11.5px}.mxnw-vg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxnw-vk{min-height:0!important;padding:10px 6px!important;border-radius:14px!important;align-items:center;text-align:center}.mxnw-vk .i{font-size:22px!important;margin-bottom:4px!important}.mxnw-vk b{font-size:12.5px!important}.mxnw-vk small{font-size:9.5px!important;margin-top:4px!important;padding:1px 6px!important;align-self:center!important}}'
 		. '.mxnw-vk{display:flex;flex-direction:column;justify-content:space-between;min-height:96px;padding:12px 12px;border-radius:18px;background:#120c2e;border:1px solid rgba(255,255,255,.14);cursor:default}.mxnw-vk .i{font-size:28px;line-height:1;margin-bottom:8px}.mxnw-vk b{display:block;font-size:15.5px;line-height:1.25;color:#fff!important}.mxnw-vk small{display:inline-block;align-self:flex-start;margin-top:8px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14);color:#e6e1ff!important;font-size:11.5px;font-weight:700}'
-		. '.mxnw-vh{margin:28px 0 0}.mxnw-vh h2{margin:0 0 4px}.mxnw-fa{margin:18px 0 0;border-radius:18px;border:2px solid #7c4dff;background:#efe9ff;color:#14112b}.mxnw-fa>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px;font-weight:700;font-size:20px;color:#14112b!important}.mxnw-fa>summary small{display:block;margin-top:4px;font-size:15px;font-weight:400}.mxnw-fa>summary::-webkit-details-marker{display:none}.mxnw-fa>summary::after{content:"\25BE";transition:transform .2s}.mxnw-fa[open]>summary::after{transform:rotate(180deg)}.mxnw-fa>.mxnw-in{padding:0 18px 14px}</style>';
+		. '.mxnw-vp{background:linear-gradient(160deg,#2a1560,#120c2e)!important;border-color:rgba(243,210,122,.55)!important}.mxnw-vp span{display:block;margin-top:6px;font-size:13px;color:#e6e1ff!important;line-height:1.35}.mxnw-vg3{grid-template-columns:repeat(3,minmax(0,1fr))}.mxnw-pb{margin:22px 0 0;padding:22px;border-radius:22px;border:2px solid #e0a93a;background:linear-gradient(135deg,#1a1048,#0b0720);color:#fff}.mxnw-pk{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.mxnw-pk h3{margin:0 0 6px;color:#fff!important;font-size:22px}.mxnw-pk p{margin:0;max-width:640px;color:#d9d3f5!important;line-height:1.5}.mxnw-pz{padding:7px 14px;border-radius:999px;background:linear-gradient(135deg,#f3d27a,#e0a93a);color:#2a1c00;font-weight:800;font-size:14px;white-space:nowrap}.mxnw-vh{margin:28px 0 0}.mxnw-vh h2{margin:0 0 4px}.mxnw-fa{margin:18px 0 0;border-radius:18px;border:2px solid #7c4dff;background:#efe9ff;color:#14112b}.mxnw-fa>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px;font-weight:700;font-size:20px;color:#14112b!important}.mxnw-fa>summary small{display:block;margin-top:4px;font-size:15px;font-weight:400}.mxnw-fa>summary::-webkit-details-marker{display:none}.mxnw-fa>summary::after{content:"\25BE";transition:transform .2s}.mxnw-fa[open]>summary::after{transform:rotate(180deg)}.mxnw-fa>.mxnw-in{padding:0 18px 14px}</style>';
 	$h .= '<div class="mxnw-vh"><h2>Das erwartet dich in der Community</h2><p>So sieht dein Bereich nach der Anmeldung aus. Jede Kachel ist ein Teil davon.</p></div><div class="mxnw-vg" aria-label="Vorschau der Bereiche">';
-	foreach ( mxnw_funktionen() as $f ) { $h .= '<div class="mxnw-vk"><div><div class="i">' . $f[0] . '</div><b>' . wp_kses( $f[1], array() ) . '</b></div>' . ( 'test' === $f[3] ? '<small>in Erprobung</small>' : '' ) . '</div>'; }
-	$h .= '</div><details class="mxnw-fa"><summary><span><b>Hier findest du alle Funktionen der Community</b><small>Tippe hier: Du siehst zu jeder Kachel, was sie kann und was du damit machen kannst.</small></span></summary><div class="mxnw-in">' . mxnw_funktionen_liste() . '</div></details>';
+	foreach ( mxnw_funktionen() as $f ) { if ( 'portal' === $f[3] ) { continue; } $h .= '<div class="mxnw-vk"><div><div class="i">' . $f[0] . '</div><b>' . wp_kses( $f[1], array() ) . '</b></div></div>'; }
+	$h .= '</div>'
+		. '<div class="mxnw-pb"><div class="mxnw-pk"><div><h3>&#129517; Portal: für Tiefgänger</h3><p>Der vertiefende Bereich für alle, die noch tiefer gehen wollen. Er gehört nicht zur kostenlosen Community und ist für jeden sichtbar, damit du weißt, was kommt.</p></div><span class="mxnw-pz">Kommt ab 2027</span></div><div class="mxnw-vg mxnw-vg3">';
+	foreach ( array( array( '🧠', 'Wissens-KI', 'Fragen an das Wissen von Nicki und Jonathan' ), array( '🦋', 'Wandel', 'Innere Arbeit mit Alma' ), array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna' ) ) as $x ) { $h .= '<div class="mxnw-vk mxnw-vp"><div><div class="i">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>'; }
+	$h .= '</div></div>';
+	$h .= '<details class="mxnw-fa"><summary><span><b>Hier findest du alle Funktionen der Community</b><small>Tippe hier: Du siehst zu jeder Kachel, was sie kann und was du damit machen kannst.</small></span></summary><div class="mxnw-in">' . mxnw_funktionen_liste() . '</div></details>';
 	return $h;
 }
 // Inhalt mit zwei Reitern
