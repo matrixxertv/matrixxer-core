@@ -1,5 +1,5 @@
 <?php
-/* Matrixxer Core – Modul: "Was ist neu?" – Aufklappfeld mit zwei Reitern.
+/* Matrixxer Core – Modul: "Funktionen &amp; Neues" – Aufklappfeld mit zwei Reitern.
    Reiter "Funktionen": was jede Kachel kann (mxnw_funktionen).
    Reiter "Neu": kurze Roadmap-Einträge nach Datum (mxnw_liste), Status: neu | test | bald.
    Kommt etwas Neues dazu: oben in mxnw_liste() eintragen UND die Kachel in mxnw_funktionen() ergänzen oder anpassen.
@@ -98,7 +98,7 @@ function mxnw_kachel() {
 		. '.mxa button.mxnw-k .i{font-size:26px;line-height:1}.mxa button.mxnw-k b{font-size:15.5px;line-height:1.2;color:#fff}.mxa button.mxnw-k small{font-size:12.5px;color:#cfc8ff}.mxa button.mxnw-k[aria-expanded=true]{border-color:#f3d27a}'
 		. '.mxa .mxnw-k .mxnw-badge{position:absolute;top:10px;right:10px;padding:2px 8px;border-radius:999px;background:#d03a38;color:#fff;font-size:11px;font-weight:800}'
 		. '.mxa .mxnw-p{margin:0 0 14px;padding:14px 16px 16px;border-radius:20px;border:1px solid #b9a6f5;background:#efe9ff}</style>';
-	$k = '<button type="button" class="mxnw-k" id="mxnw-k" aria-expanded="false" aria-controls="mxnw-p"><span class="i">&#10024;</span><b>Was ist neu?</b><small>Antippen</small>' . ( $ung ? '<span class="mxnw-badge">Neu</span>' : '' ) . '</button>';
+	$k = '<button type="button" class="mxnw-k" id="mxnw-k" aria-expanded="false" aria-controls="mxnw-p"><span class="i">&#10024;</span><b>Funktionen &amp; Neues</b><small>Antippen</small>' . ( $ung ? '<span class="mxnw-badge">Neu</span>' : '' ) . '</button>';
 	$p = mxnw_css() . '<div class="mxnw-p" id="mxnw-p" hidden>' . mxnw_inhalt() . '</div><script>(function(){var k=document.getElementById("mxnw-k"),p=document.getElementById("mxnw-p");if(!k||!p)return;k.addEventListener("click",function(){var o=p.hidden;p.hidden=!o;k.setAttribute("aria-expanded",o?"true":"false");k.querySelector("small").textContent=o?"Schließen":"Antippen";if(o){p.scrollIntoView({behavior:"smooth",block:"nearest"});}});})();</script>';
 	return array( $css . $k, $p );
 }
@@ -108,7 +108,7 @@ function mxnw_html() {
 	$ung = mxnw_ungesehen();
 	return mxnw_css() . '<style>.mxnw{margin:0 0 14px;border-radius:16px;border:1px solid #b9a6f5;background:#efe9ff!important;color:#14112b!important;line-height:1.5}.mxnw summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;font-weight:700;font-size:17px;color:#14112b!important}'
 		. '.mxnw summary::-webkit-details-marker{display:none}.mxnw summary::after{content:"\25BE";font-size:16px;transition:transform .2s}.mxnw[open] summary::after{transform:rotate(180deg)}.mxnw .mxnw-badge{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#d03a38;color:#fff;font-size:12px;font-weight:800;vertical-align:middle}.mxnw>.mxnw-wrap{padding:0 18px 16px}</style>'
-		. '<details class="mxnw" id="mxnw"><summary><span>&#10024; Was ist neu?' . ( $ung ? '<span class="mxnw-badge">Neu</span>' : '' ) . '</span></summary><div class="mxnw-wrap">' . mxnw_inhalt() . '</div></details>';
+		. '<details class="mxnw" id="mxnw"><summary><span>&#10024; Funktionen der Community &amp; was neu ist' . ( $ung ? '<span class="mxnw-badge">Neu</span>' : '' ) . '</span></summary><div class="mxnw-wrap">' . mxnw_inhalt() . '</div></details>';
 }
 add_action( 'wp_ajax_mxnw_gesehen', function () {
 	check_ajax_referer( 'mxnw', 'n' ); update_user_meta( get_current_user_id(), 'mxnw_gesehen', mxnw_neuester() ); wp_send_json_success();
