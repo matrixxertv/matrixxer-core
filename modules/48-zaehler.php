@@ -64,7 +64,7 @@ function mxz_standard() {
 function mxz_liste( $nur_aktive = true ) {
 	$d = get_option( 'mxz_def', false ); if ( ! is_array( $d ) || ! $d ) { $d = mxz_standard(); }
 	$o = array();
-	foreach ( $d as $c ) { if ( empty( $c['slug'] ) ) { continue; } $c += array( 'titel' => '', 'icon' => '', 'art' => 'tipp', 'knopf' => 'Tippen', 'knopf2' => '', 'label2' => '', 'ziel' => 10, 'hilfe' => '', 'aktiv' => 1, 'anker' => 0, 'gemeinsam' => 0 ); if ( $nur_aktive && ( empty( $c['aktiv'] ) || 'einschlafen' === $c['slug'] ) ) { continue; } /* Einschlaf-Intention steckt jetzt im Traumprotokoll */ $o[ $c['slug'] ] = $c; }
+	foreach ( $d as $c ) { if ( empty( $c['slug'] ) ) { continue; } $c += array( 'titel' => '', 'icon' => '', 'art' => 'tipp', 'knopf' => 'Tippen', 'knopf2' => '', 'label2' => '', 'ziel' => 10, 'hilfe' => '', 'aktiv' => 1, 'anker' => 0, 'gemeinsam' => 0 ); if ( $nur_aktive && ( empty( $c['aktiv'] ) || 'einschlafen' === $c['slug'] ) ) { continue; } /* Einschlaf-Intention steckt jetzt im Traumprotokoll */ if ( 'reality' === $c['slug'] && 'Ich habe gemerkt: Ich träume!' === $c['knopf2'] ) { $c['knopf2'] = 'Klartraum-Moment (letzte Nacht)'; } $o[ $c['slug'] ] = $c; }
 	return $o;
 }
 function mxz_c( $slug ) { $l = mxz_liste(); return $l[ $slug ] ?? null; }
@@ -192,7 +192,7 @@ add_action( 'admin_post_mxz_plus', function () {
 	} elseif ( ( $vor >= 1 || $vor < 0 ) && $tagesn < 300 ) {
 		$row = array( 'user_id' => $uid, 'zaehler' => $c['slug'], 'tag' => $heute, 'zeit' => current_time( 'mysql' ), 'art' => $art, 'wert' => $wert );
 		if ( 'dankbarkeit' === $c['slug'] ) { $notiz = mxz_notiz_text(); if ( '' !== $notiz ) { $row['notiz'] = $notiz; } }
-		if ( false === $wpdb->insert( mxz_t(), $row ) ) { $GLOBALS['mxz_dbg'] = 'Datenbank: ' . $wpdb->last_error; }
+		if ( false === $wpdb->insert( mxz_t(), $row ) ) { $GLOBALS['mxz_dbg'] = 'Datenbank: ' . $wpdb->last_error; } elseif ( 'reality' === $c['slug'] && 'b' === $art ) { do_action( 'mxz_klartraum_moment', $uid, $heute ); }
 	} else { $GLOBALS['mxz_dbg'] = 'Zu schnell hintereinander oder Tageslimit (Sperre ' . $vor . ' s, heute ' . $tagesn . ').'; }
 	mxz_antwort( $uid, $c );
 } );

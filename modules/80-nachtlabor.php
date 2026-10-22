@@ -95,6 +95,14 @@ function mxnl_nav( $n ) {
 	foreach ( $t as $k => $l ) { $p = explode( ' ', $l, 2 ); $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( mxnl_url( $k ) ) . '"><span class="e">' . esc_html( $p[0] ) . '</span> ' . esc_html( $p[1] ) . '</a>'; }
 	return $h . '</nav>';
 }
+// Klartraum-Moment (Knopf im Reality-Check-Zaehler) traegt den Tag auch im Traumjournal als Klartraum ein
+add_action( 'mxz_klartraum_moment', function ( $uid, $tag ) {
+	if ( ! function_exists( 'mxtr_t' ) ) { return; }
+	global $wpdb; $e = $wpdb->get_row( $wpdb->prepare( 'SELECT id, art FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
+	if ( $e ) { if ( 'klar' !== $e->art ) { $wpdb->update( mxtr_t( 'eintrag' ), array( 'art' => 'klar' ), array( 'id' => (int) $e->id ) ); } }
+	else { $wpdb->insert( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag, 'art' => 'klar', 'klarheit' => 0, 'stimmung' => 0, 'tags' => '', 'essenz' => '', 'text' => '', 'eindruck' => '', 'datum' => current_time( 'mysql' ) ) ); }
+	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
+}, 10, 2 );
 function mxnl_zaehler_karte( $slug, $icon ) {
 	if ( ! function_exists( 'mxz_c' ) ) { return ''; }
 	$c = mxz_c( $slug ); if ( ! $c ) { return ''; }
@@ -102,7 +110,8 @@ function mxnl_zaehler_karte( $slug, $icon ) {
 	$h = '<div class="mxk-card mxnl-zk"><div class="mxnl-zh" style="display:flex;gap:12px;align-items:center"><div class="mxnl-zi" style="font-size:26px;line-height:1">' . $icon . '</div><div><b style="font-size:16px">' . esc_html( $c['titel'] ) . ': heute ' . esc_html( $s['heute_txt'] ) . '</b><br><span class="mxk-small mxnl-st">' . (int) $s['woche'] . ' in 7 Tagen · ' . (int) $s['serie'] . ' Tage in Folge · ' . (int) $s['gesamt'] . ' insgesamt</span></div></div><div class="mxnl-zb" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">';
 	$h .= mxz_form( 'mxz_plus', $c, 'austritte' === $slug ? 'Versuch, hat nicht geklappt' : $c['knopf'], 'mxk-btn', array( 'art' => 'a', 'zurueck' => $zur ) );
 	if ( '' !== $c['knopf2'] ) { $h .= mxz_form( 'mxz_plus', $c, 'austritte' === $slug ? 'Versuch, hat geklappt' : $c['knopf2'], 'mxk-btn mxk-btn2', array( 'art' => 'b', 'zurueck' => $zur ) ); }
-	return $h . '</div><p class="mxk-small mxnl-lk" style="margin:6px 0 0"><a href="' . esc_url( mxz_url( $c ) ) . '">So geht das und alle Zahlen</a></p></div>';
+	$kl = 'reality' === $slug ? array_sum( mxz_summen( get_current_user_id(), 'reality', 'b', wp_date( 'Y-m-d', current_time( 'timestamp' ) - 6 * DAY_IN_SECONDS ) ) ) : 0;
+	return $h . '</div>' . ( 'reality' === $slug ? '<p class="mxk-small" style="margin:6px 0 0">✨ ' . (int) $kl . ' Klartraum-' . ( 1 === $kl ? 'Moment' : 'Momente' ) . ' in 7 Tagen</p>' : '' ) . '<p class="mxk-small mxnl-lk" style="margin:6px 0 0"><a href="' . esc_url( mxz_url( $c ) ) . '">So geht das und alle Zahlen</a></p></div>';
 }
 function mxnl_heute() {
 	$ticks = mxnl_ticks_heute(); $plan = mxnl_plan(); $n = count( $ticks );
