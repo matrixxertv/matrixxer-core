@@ -625,7 +625,7 @@ function mxtr_html( $uid, $teil = 'alles' ) {
 		$rit = mxtr_vorsatz_html( $uid );
 		return $h . '<style>.mxtr-ein .mxk-card{margin:0 0 14px}</style><div class="mxtr-ein">' . $rit . '</div>' . (string) ( $GLOBALS['mxtr_va'] ?? '' );
 	}
-	$h = '<div class="mxk-card mxtr-intro"><h3>Traumprotokoll</h3><p>Halte morgens in 30 Sekunden fest, was du erlebt hast: Traum, Klartraum, Astralreise oder auch nichts. Wenn du dranbleibst, zeigt dir die Seite Muster. Und mit der Zeit erinnerst du dich meist besser.</p>';
+	$h = '<div class="mxk-card mxtr-intro"><h3>Traumjournal</h3><p>Halte morgens in 30 Sekunden fest, was du erlebt hast: Traum, Klartraum, Astralreise oder auch nichts. Wenn du dranbleibst, zeigt dir die Seite Muster. Und mit der Zeit erinnerst du dich meist besser.</p>';
 	$s = mxtr_serie_aktuell( $uid ); if ( $s >= 2 ) { $h .= '<p class="mxk-small">' . (int) $s . ' Tage in Folge eingetragen.</p>'; }
 	$h .= '</div>';
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'art', 'zuviel', 'leer', 'vart', 'vleer' ), true ) ? 'fehl' : 'ok' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }

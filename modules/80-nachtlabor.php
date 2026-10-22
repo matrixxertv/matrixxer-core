@@ -37,9 +37,9 @@ add_action( 'admin_post_mxnl_tag', function () {
 // ---------------------------------------------------------------------------
 function mxnl_lehrplan() {
 	return array(
-		1 => array( 'Traumerinnerung', "Wer sich nicht an Träume erinnert, kann sie auch nicht erkennen. Darum beginnt alles hier.\nDie ersten Sekunden nach dem Aufwachen sind entscheidend: Bleib liegen, bewege dich nicht und frage dich eine Minute lang: Was war gerade?", 'Jeden Morgen 60 Sekunden still liegen und ein Stichwort oder einen Satz aufschreiben. Auch „nichts erinnert“ eintragen. Der Reiter „Traum“ hilft dir dabei.' ),
+		1 => array( 'Traumerinnerung', "Wer sich nicht an Träume erinnert, kann sie auch nicht erkennen. Darum beginnt alles hier.\nDie ersten Sekunden nach dem Aufwachen sind entscheidend: Bleib liegen, bewege dich nicht und frage dich eine Minute lang: Was war gerade?", 'Jeden Morgen 60 Sekunden still liegen und ein Stichwort oder einen Satz aufschreiben. Auch „nichts erinnert“ eintragen. Der Reiter „Traumjournal“ hilft dir dabei.' ),
 		2 => array( 'Reality Checks', "Ein Reality Check ist eine ernst gemeinte Frage: Träume ich gerade? Und dann wirklich prüfen.\nHände anschauen, einen Text zweimal lesen, Nase zuhalten und atmen. Im Traum verhält sich das oft anders.\nWichtig ist die echte Erwartung. Nur wenn du es wirklich wissen willst, wird der Check zur Gewohnheit, die auch im Traum auftaucht.", 'Such dir einen Anker (zum Beispiel Toilette, Türklinke, Spiegel). Immer dort machst du einen Check. Ziel: zehn echte Checks am Tag, getippt im Zähler Reality Check.' ),
-		3 => array( 'Die Absicht vor dem Einschlafen', "Der Kopf nimmt mit in die Nacht, was zuletzt in ihm war. Ein klarer Satz vor dem Einschlafen lenkt die Aufmerksamkeit.\nSprich ihn ruhig und ohne Druck, zum Beispiel: „Heute Nacht erkenne ich, dass ich träume.“ Stell dir dabei kurz vor, wie du im Traum einen Check machst.", 'Jeden Abend deinen Satz sprechen, dir die Szene kurz vorstellen und unter „Intention“ eintragen. Morgens im Reiter „Traum“ schauen, was passiert ist.' ),
+		3 => array( 'Die Absicht vor dem Einschlafen', "Der Kopf nimmt mit in die Nacht, was zuletzt in ihm war. Ein klarer Satz vor dem Einschlafen lenkt die Aufmerksamkeit.\nSprich ihn ruhig und ohne Druck, zum Beispiel: „Heute Nacht erkenne ich, dass ich träume.“ Stell dir dabei kurz vor, wie du im Traum einen Check machst.", 'Jeden Abend deinen Satz sprechen, dir die Szene kurz vorstellen und unter „Intention“ eintragen. Morgens im Reiter „Traumjournal“ schauen, was passiert ist.' ),
 		4 => array( 'Traumzeichen finden', "Viele Träume haben Wiederholungen: dieselben Orte, Menschen, Dinge oder Gefühle. Das sind deine Traumzeichen.\nWenn du sie kennst, kannst du sie tagsüber üben: Immer wenn du so etwas siehst, machst du einen Check. Dasselbe Zeichen im Traum wird dann zum Weckruf.", 'Lies dein Traumprotokoll der letzten Wochen und trag mindestens drei Traumzeichen unter „Traumzeichen“ ein. Achte diese Woche auf sie im Alltag.' ),
 		5 => array( 'Das Traumfenster', "Gegen Ende der Nacht werden die Träume länger und lebendiger. Wer dann kurz wach wird, hat die besten Chancen auf einen Klartraum.\nDer Wecker-Plan rechnet dir aus, wann das Fenster ist. Nach dem Aufwachen bleibst du kurz wach, wiederholst deine Absicht und schläfst mit dem Gedanken wieder ein: Beim nächsten Traum erkenne ich es.", 'Rechne dir mit dem Wecker-Plan zwei Weckzeiten aus und probiere eine in dieser Woche aus. Danach Stichwort aufschreiben. Wenn die Nacht zu kurz wird, lass es lieber, Schlaf geht vor.' ),
 		6 => array( 'Bewusst bleiben', "Klarträume werden stabiler, wenn du tagsüber öfter bewusst bist. Wer im Alltag spürt, wo er ist und was er fühlt, tut das auch im Traum leichter.\nBei jedem Check: kurz anhalten, Körper spüren, Atem bemerken, schauen, was um dich ist.", 'Tippe jeden Tag mindestens fünf Mal „Bewusst geworden“ und mach dazu eine kleine Atempause. Atmen findest du in der Community.' ),
@@ -91,7 +91,7 @@ function mxnl_css() {
 		. '.mxnl-ue{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#fdf6df;border-left:5px solid #e0a93a}</style>';
 }
 function mxnl_nav( $n ) {
-	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traum', 'intention' => '🌙 Intention', 'entspannen' => '🌀 Entspannen', 'lehrplan' => '📚 Lehrplan', 'zeichen' => '🗝 Traumzeichen', 'kurve' => '📈 Fortschritt' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
+	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traumjournal', 'intention' => '🌙 Intention', 'entspannen' => '🌀 Entspannen', 'lehrplan' => '📚 Lehrplan', 'zeichen' => '🗝 Traumzeichen', 'kurve' => '📈 Fortschritt' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
 	foreach ( $t as $k => $l ) { $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( mxnl_url( $k ) ) . '">' . esc_html( $l ) . '</a>'; }
 	return $h . '</nav>';
 }
@@ -106,9 +106,13 @@ function mxnl_zaehler_karte( $slug, $icon ) {
 }
 function mxnl_heute() {
 	$ticks = mxnl_ticks_heute(); $plan = mxnl_plan(); $n = count( $ticks );
-	$intro = '<div class="mxk-card"><h3>🌙 Dein Nachtlabor</h3><p>Hier trainierst du, im Traum zu erkennen, dass du träumst. Alles für den Tag und die Nacht an einem Ort: Zähler, Tagesschritte, Wecker-Plan, Entspannen, Traumprotokoll, Traumzeichen und ein kleiner Lehrplan mit einer Übung pro Woche.</p></div>';
+	$intro = '<div class="mxk-card"><h3>🌙 Dein Nachtlabor</h3><p>Hier trainierst du, im Traum zu erkennen, dass du träumst. Alles für den Tag und die Nacht an einem Ort: Zähler, Tagesschritte, Wecker-Plan, Entspannen, Traumjournal, Traumzeichen und ein kleiner Lehrplan mit einer Übung pro Woche.</p></div>';
 	$schnell = '';
-	if ( function_exists( 'mxtr_schnell_html' ) ) { mxnl_von( 'nl' ); $schnell = mxtr_schnell_html( get_current_user_id(), current_time( 'Y-m-d' ) ); }
+	if ( function_exists( 'mxtr_t' ) ) {
+		mxnl_von( 'nl' );
+		$schnell = '<div class="mxk-card" id="traumschnell"><h3>Traumjournal</h3><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false )
+			. '<textarea name="text" maxlength="5000" rows="6" style="width:100%;box-sizing:border-box;font-size:16px" placeholder="Schnelleintrag: Was hast du geträumt?" aria-label="Traumjournal Schnelleintrag"></textarea><p style="margin:10px 0 0"><button class="mxk-btn">Speichern</button></p></form></div>';
+	}
 	$h = '<style>.mxnl-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:0 0 14px}.mxnl-duo>.mxk-card,.mxnl-duo .mxnl-l .mxk-card{margin:0 0 14px}.mxnl-duo>.mxk-card:last-child{margin:0}@media(max-width:860px){.mxnl-duo{display:block}}</style>'
 		. ( $schnell ? '<div class="mxnl-duo"><div class="mxnl-l">' . $intro . mxnl_zaehler_karte( 'reality', '👁' ) . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div>' . $schnell . '</div>'
 			: $intro . '<div class="mxnl-zaehl">' . mxnl_zaehler_karte( 'reality', '👁' ) . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div>' );
@@ -176,7 +180,7 @@ function mxnl_kurve_html() {
 	$vgl = $r28 > $rv ? 'Das sind mehr als in den 28 Tagen davor (' . $rv . ').' : ( $r28 < $rv ? 'In den 28 Tagen davor waren es ' . $rv . '.' : 'Genauso viele wie in den 28 Tagen davor.' );
 	$h = '<div class="mxk-card"><h3>📈 Dein Fortschritt</h3><p>Letzte 28 Tage: Traum erinnert an <b>' . (int) $r28 . ' Tagen</b>. ' . esc_html( $vgl ) . ' Klarträume: <b>' . (int) $k28 . '</b>.</p>' . $svg
 		. '<p class="mxk-small" style="margin:6px 0 0">Lila Säulen: Klarheit des Traums (1 bis 5) · Gold mit ★: Klartraum · graue Striche: nichts erinnert oder nichts eingetragen · rote Linie: Anteil der Tage mit Traum in den letzten 7 Tagen. Alles stammt aus deinem Traumprotokoll.</p></div>';
-	if ( ! $tr ) { $h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0">Noch keine Einträge: Schreib im Reiter „Traum“ auf, was du geträumt hast, dann füllt sich die Kurve.</p><p style="margin:10px 0 0"><a class="mxk-btn" href="' . esc_url( mxnl_url( 'traum' ) ) . '">Zum Traumprotokoll</a></p></div>'; }
+	if ( ! $tr ) { $h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0">Noch keine Einträge: Schreib im Reiter „Traumjournal“ auf, was du geträumt hast, dann füllt sich die Kurve.</p><p style="margin:10px 0 0"><a class="mxk-btn" href="' . esc_url( mxnl_url( 'traum' ) ) . '">Zum Traumjournal</a></p></div>'; }
 	foreach ( array( 'reality', 'austritte' ) as $s ) {
 		if ( ! function_exists( 'mxz_c' ) || ! ( $c = mxz_c( $s ) ) ) { continue; } $st = mxz_stand( get_current_user_id(), $c );
 		$h .= '<div class="mxk-card"><b>' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</b><br><span class="mxk-small">' . (int) $st['woche'] . ' in den letzten 7 Tagen · ' . (int) $st['serie'] . ' Tage in Folge · ' . (int) $st['gesamt'] . ' insgesamt</span></div>';
@@ -301,7 +305,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'nachtlabor' ==
 
 // Auch im Klartraum-Unterricht (Portal) nutzbar
 add_filter( 'mxkt_hub_extra', function ( $h ) {
-	return $h . '<a href="' . esc_url( mxkt_url( array( 'v' => 'traum' ) ) ) . '">✍️ Traumprotokoll<small>Traum eintragen, Details, letzte Einträge</small></a>'
+	return $h . '<a href="' . esc_url( mxkt_url( array( 'v' => 'traum' ) ) ) . '">✍️ Traumjournal<small>Traum eintragen, Details, letzte Einträge</small></a>'
 		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'intention' ) ) ) . '">🌙 Intention für die Nacht<small>Absicht setzen und auswerten</small></a>'
 		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'entspannen' ) ) ) . '">🌀 Entspannen und einschlafen<small>Sanfte Bilder, Klang und dein Satz für den Traum</small></a>';
 } );
