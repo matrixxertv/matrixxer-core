@@ -543,7 +543,7 @@ function mxtf_html( $uid ) {
 	$zw = '<details class="mxtf-b"><summary>⚡ Alltagstools</summary><div style="padding:0 12px 12px"><div class="mxtf-hub"><a href="' . esc_url( mxtf_url( array( 't' => 'trigger' ) ) ) . '">⚡ Mich hat etwas getriggert<small>In 30 Sekunden festhalten</small></a><a href="' . esc_url( mxtf_url( array( 't' => 'mini' ) ) ) . '">🌅 Meine 2 Minuten<small>Jeden Tag kurz</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Woran sich ' . esc_html( mxtf_name() ) . ' über dich erinnert<small>Ansehen und ändern</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gespraeche' ) ) ) . '">🗂 Meine Gespräche<small>Frühere Gespräche nachlesen</small></a></div>';
 	$tm = mxtf_themen();
 	if ( isset( $tm['verankern'] ) ) {
-		$zw .= '<details class="mxtf-b"><summary>' . esc_html( $tm['verankern'][0] ) . '</summary>';
+		$zw .= '<style>details.mxtf-verank{background:linear-gradient(135deg,#7c4dff,#5b35d6)!important;border-color:#5b35d6!important}details.mxtf-verank>summary{color:#fff!important;font-weight:800}details.mxtf-verank>a.mxtf-t{background:#fff}</style><details class="mxtf-b mxtf-verank"><summary>' . esc_html( $tm['verankern'][0] ) . '</summary>';
 		foreach ( $tm['verankern'][1] as $slug => $x ) { $n = mxtf_zahl( $slug ); $zw .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) . '</em>' : '' ) . '</a>'; }
 		$zw .= '</details>';
 	}
