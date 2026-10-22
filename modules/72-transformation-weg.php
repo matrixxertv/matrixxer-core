@@ -65,7 +65,8 @@ function mxtf_schritte( $s, $wdh = false, $alt = array() ) {
 			array( 'a0', 'Ankommen', "Schön, dass du hier bist. Das hier ist dein Weg: Schritt für Schritt, in deinem Tempo, und ich bin bei jedem Schritt dabei.\n\nZuerst: Nimm drei langsame Atemzüge, lang ausatmen. Dann erzähl mir in deinen Worten: Was ist los? Wie geht es dir, und was hat dich hierhergebracht?", 'sit' ),
 			array( 'a1', 'Wo stehe ich?', "Gib dir selbst für jeden Bereich eine Zahl von 1 (sehr belastet) bis 10 (ganz in Ordnung): Selbstwert, Weiblichkeit, Loslassen und Verlustangst, Ängste, Kindheit und Familie. Du kannst sie einfach hintereinander schreiben.", 'gef' ),
 			array( 'a2', 'Mein Wunsch', "Wenn du in einem Jahr zurückschaust und alles gut gelaufen ist: Wie lebst du dann, wie fühlst du dich, was ist anders?", 'neu' ),
-			array( 'a3', 'Abschluss', "Das war dein Anfang. Du hast den schwersten Schritt schon gemacht, nämlich hinzusehen. Wie geht es dir jetzt, 1 bis 10? Und sag mir: Bist du bereit, mit dem Selbstwert zu beginnen?", 'tun' ),
+			array( 'a3', 'Kleine Übung bis zum nächsten Mal', "Eine kleine Übung für die Zeit bis zur nächsten Sitzung: Was fühlt sich für dich machbar an? Zum Beispiel dreimal am Tag drei bewusste Atemzüge, oder abends zwei Sätze aufschreiben, wie der Tag war. Wenn du magst, schlage ich dir etwas vor.", 'tun' ),
+			array( 'a4', 'Abschluss', "Das war dein Anfang. Du hast den schwersten Schritt schon gemacht, nämlich hinzusehen. Wie geht es dir jetzt, 1 bis 10? Und sag mir: Bist du bereit, mit dem Selbstwert zu beginnen?", '' ),
 		);
 	}
 	$T = $s['titel'];
@@ -87,8 +88,9 @@ function mxtf_schritte( $s, $wdh = false, $alt = array() ) {
 			array( 's1', 'Was hat sich bewegt?', "Letztes Mal hast du dir diesen Satz vorgenommen: " . ( $neu ? "„{$neu}“" : '(kein Satz gespeichert)' ) . ( $task ? "\nDeine Aufgabe war: {$task}" : '' ) . "\n\nHast du es versucht? Was hat sich seitdem verändert, und wann kam das Thema wieder?", 'sit' ),
 			array( 's2', 'Eine neue Situation', "Beschreibe eine Situation seit der letzten Sitzung, in der das Thema da war. Was ist passiert, was hast du gefühlt, und wie hast du reagiert?", 'gef' ),
 			array( 's3', 'Der alte Satz', "Wie stark ist der alte Satz noch? Was ist anders als früher, und was zieht noch an dir?", 'gedanke' ),
-			array( 's4', 'Neu verankern', "Welcher Satz fühlt sich jetzt stimmig an? Und welche kleine Handlung machst du bis zum nächsten Mal?", 'neu' ),
-			array( 's5', 'Abschluss', "Wie geht es dir jetzt, 1 bis 10? Fühlt sich das Thema nun gelöst an, oder braucht es noch eine Runde?", 'tun' ),
+			array( 's4', 'Neu verankern', "Welcher Satz fühlt sich jetzt stimmig an? Er muss nicht perfekt sein.", 'neu' ),
+			array( 's5', 'Kleine Übung', "Welche kleine Übung oder Handlung machst du bis zur nächsten Sitzung, die zu diesem Satz passt? Es darf etwas ganz Kleines sein. Wenn du magst, schlage ich dir etwas vor.", 'tun' ),
+			array( 's6', 'Abschluss', "Wie geht es dir jetzt, 1 bis 10? Fühlt sich das Thema nun gelöst an, oder braucht es noch eine Runde?", '' ),
 		);
 	}
 	$aufg = ! empty( $alt['vor'] ) ? '' : '';
@@ -99,8 +101,9 @@ function mxtf_schritte( $s, $wdh = false, $alt = array() ) {
 		array( 's3', 'Der Satz dahinter', "Welcher Satz über dich steckt dahinter? Zum Beispiel: Ich bin nicht gut genug. Schreib ihn so, wie er in dir klingt. Wenn du ihn nicht findest, frag dich: Und was würde das über mich bedeuten?", 'gedanke' ),
 		array( 's4', 'Woher es kommt', "Woher kennst du diesen Satz? Wann hast du dich zum ersten Mal so gefühlt, und wer hat das gesagt oder vorgelebt? Und was wollte dieser Teil von dir damals schützen?", 'herkunft' ),
 		array( 's5', 'Ist das wahr?', "Jetzt prüfen wir den Satz. Ist er wirklich wahr? Wie reagierst du, wenn du ihn glaubst? Und welche echten Belege gibt es dagegen?", 'wahr' ),
-		array( 's6', 'Neuer Satz und Aufgabe', "Welcher neue, ehrliche Satz fühlt sich stimmiger an? Er muss nicht perfekt sein. Und welche kleine Handlung machst du bis zur nächsten Sitzung, die zu diesem Satz passt?", 'neu' ),
-		array( 's7', 'Abschluss', "Zum Abschluss: Wie geht es dir jetzt, 1 bis 10? Was nimmst du aus der Sitzung mit? Und sag mir ehrlich: Fühlt sich dieses Thema gelöst an, oder braucht es noch eine Runde?", 'tun' ),
+		array( 's6', 'Neuer Satz und Aufgabe', "Welcher neue, ehrliche Satz fühlt sich stimmiger an? Er muss nicht perfekt sein.", 'neu' ),
+		array( 's7', 'Kleine Übung bis zum nächsten Mal', "Welche kleine Übung oder Hausaufgabe nimmst du dir bis zur nächsten Sitzung vor, die zu diesem Satz passt? Es darf etwas ganz Kleines sein. Wenn du magst, schlage ich dir etwas vor.", 'tun' ),
+		array( 's8', 'Abschluss', "Zum Abschluss: Wie geht es dir jetzt, 1 bis 10? Was nimmst du aus der Sitzung mit? Und sag mir ehrlich: Fühlt sich dieses Thema gelöst an, oder braucht es noch eine Runde?", '' ),
 	);
 }
 
@@ -185,7 +188,7 @@ function mxtf_sitzung_init( $s, $wdh ) {
 	$q = $st[0][2];
 	if ( ! $wdh && 'ankommen' !== $s['id'] ) {
 		// Aufgabe aus der letzten Sitzung ansprechen
-		$last = (string) $p['lasttask']; if ( $last && isset( $p['task']['ankommen'] ) && $last === $p['task']['ankommen'] ) { $last = ''; } // die Ankommen-Antwort ist keine Aufgabe
+		$last = (string) $p['lasttask']; if ( empty( $p['taskv'] ) ) { $last = ''; } // alte Eintraege waren keine echten Aufgaben
 		if ( $last ) { $q = 'Deine Aufgabe aus der letzten Sitzung war: ' . $last . "\nHast du sie gemacht? Wie ist es gelaufen?\n\n" . $q; }
 	}
 	return array( 'wdh' => $wdh, 'step' => 0, 'n' => count( $st ), 'ans' => array(), 'vor' => 0, 'nach' => 0, 'ts' => time(), 'msgs' => array(
@@ -259,7 +262,7 @@ add_action( 'wp_ajax_mxtf_s_ende', function () {
 	$thema = 'ankommen' === $id ? 'ankommen' : $id;
 	if ( $f ) { $d = mxtf_daten(); $d[] = array( 'id' => wp_generate_password( 8, false ), 't' => $thema, 'ts' => current_time( 'timestamp' ), 'f' => $f ); mxtf_save_daten( $d ); }
 	if ( ! empty( $f['neu'] ) ) { $p['neu'][ $id ] = mb_substr( $f['neu'], 0, 400 ); }
-	if ( ! empty( $f['tun'] ) && 'ankommen' !== $id ) { $p['task'][ $id ] = mb_substr( $f['tun'], 0, 300 ); $p['lasttask'] = $p['task'][ $id ]; }
+	if ( ! empty( $f['tun'] ) ) { $p['task'][ $id ] = mb_substr( $f['tun'], 0, 300 ); $p['lasttask'] = $p['task'][ $id ]; $p['taskv'] = 2; }
 	$n = (int) ( $p['done'][ $id ]['n'] ?? 0 ) + 1;
 	$p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'vor' => (int) $z['vor'], 'nach' => (int) $z['nach'], 'n' => $n, 'geloest' => $ja );
 	if ( $ja || $n >= 4 || 'ankommen' === $id ) { unset( $p['wdh'][ $id ] ); } else { $p['wdh'][ $id ] = current_time( 'timestamp' ) + ( $n < 2 ? 36 : 72 ) * HOUR_IN_SECONDS; }
@@ -282,21 +285,29 @@ add_action( 'admin_post_mxtf_s_link', function () {
 	mxtf_back( array( 'tm' => 'fertig' ) );
 } );
 
-// Der letzte abgeschlossene Chat jeder Sitzung bleibt in dieser Sitzung zum Nachlesen
+// Jede abgeschlossene Runde einer Sitzung bleibt in dieser Sitzung zum Nachlesen (neueste zuerst)
 function mxtf_chat_merken( $id, $titel, $msgs ) {
 	$uid = get_current_user_id(); $c = get_user_meta( $uid, 'mxtf_chats', true ); $c = is_array( $c ) ? $c : array();
-	$c[ $id ] = array( 't' => $titel, 'ts' => current_time( 'timestamp' ), 'msgs' => $msgs );
+	$alt = isset( $c[ $id ] ) ? $c[ $id ] : array(); if ( isset( $alt['msgs'] ) ) { $alt = array( $alt ); }
+	$alt[] = array( 't' => $titel, 'ts' => current_time( 'timestamp' ), 'msgs' => $msgs );
+	$c[ $id ] = array_slice( $alt, -8 );
 	if ( count( $c ) > 100 ) { $c = array_slice( $c, -100, null, true ); }
 	update_user_meta( $uid, 'mxtf_chats', $c );
 }
 function mxtf_nachlesen_html( $id, $s ) {
-	$c = get_user_meta( get_current_user_id(), 'mxtf_chats', true ); $x = is_array( $c ) && isset( $c[ $id ] ) ? $c[ $id ] : null;
-	if ( ! $x ) { // Chats von vorher liegen nur im Archiv (gleicher Titel)
+	$c = get_user_meta( get_current_user_id(), 'mxtf_chats', true ); $liste = is_array( $c ) && isset( $c[ $id ] ) ? $c[ $id ] : array();
+	if ( isset( $liste['msgs'] ) ) { $liste = array( $liste ); }
+	if ( ! $liste ) { // Chats von vorher liegen nur im Archiv (gleicher Titel)
 		$a = get_user_meta( get_current_user_id(), 'mxtf_arch', true );
-		if ( is_array( $a ) ) { foreach ( array_reverse( $a ) as $e ) { if ( isset( $e['t'] ) && 0 === strpos( (string) $e['t'], (string) $s['titel'] ) ) { $x = $e; break; } } }
+		if ( is_array( $a ) ) { foreach ( $a as $e ) { if ( isset( $e['t'] ) && 0 === strpos( (string) $e['t'], (string) $s['titel'] ) ) { $liste[] = $e; } } }
 	}
-	if ( ! $x || empty( $x['msgs'] ) ) { return ''; }
-	$h = '<details class="mxtf-b"><summary>Letzten Chat zu dieser Sitzung nachlesen · ' . esc_html( wp_date( 'j.n.Y', (int) $x['ts'] ) ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">';
-	foreach ( $x['msgs'] as $m ) { if ( 's' === $m['r'] ) { $h .= '<div class="mxtf-step">' . esc_html( $m['t'] ) . '</div>'; continue; } $h .= mxtf_bubble( 'q' === $m['r'] ? 'a' : $m['r'], $m['t'] ); }
-	return $h . '</div></div></details>';
+	$liste = array_values( array_filter( $liste, function ( $x ) { return ! empty( $x['msgs'] ); } ) );
+	if ( ! $liste ) { return ''; }
+	$n = count( $liste ); $h = '';
+	foreach ( array_reverse( $liste, true ) as $i => $x ) {
+		$h .= '<details class="mxtf-b"><summary>' . ( $n > 1 ? 'Runde ' . ( $i + 1 ) . ' nachlesen' : 'Chat nachlesen' ) . ' · ' . esc_html( wp_date( 'j.n.Y', (int) $x['ts'] ) ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">';
+		foreach ( $x['msgs'] as $m ) { if ( 's' === $m['r'] ) { $h .= '<div class="mxtf-step">' . esc_html( $m['t'] ) . '</div>'; continue; } $h .= mxtf_bubble( 'q' === $m['r'] ? 'a' : $m['r'], $m['t'] ); }
+		$h .= '</div></div></details>';
+	}
+	return $h;
 }
