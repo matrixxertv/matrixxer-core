@@ -106,8 +106,12 @@ function mxnl_zaehler_karte( $slug, $icon ) {
 }
 function mxnl_heute() {
 	$ticks = mxnl_ticks_heute(); $plan = mxnl_plan(); $n = count( $ticks );
-	$h = '<div class="mxk-card"><h3>🌙 Dein Nachtlabor</h3><p>Hier trainierst du, im Traum zu erkennen, dass du träumst. Alles für den Tag und die Nacht an einem Ort: Zähler, Tagesschritte, Wecker-Plan, Traumzeichen und ein kleiner Lehrplan mit einer Übung pro Woche.</p></div>';
-	$h .= '<div class="mxnl-zaehl">' . mxnl_zaehler_karte( 'reality', '👁' ) . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div>';
+	$intro = '<div class="mxk-card"><h3>🌙 Dein Nachtlabor</h3><p>Hier trainierst du, im Traum zu erkennen, dass du träumst. Alles für den Tag und die Nacht an einem Ort: Zähler, Tagesschritte, Wecker-Plan, Entspannen, Traumprotokoll, Traumzeichen und ein kleiner Lehrplan mit einer Übung pro Woche.</p></div>';
+	$schnell = '';
+	if ( function_exists( 'mxtr_schnell_html' ) ) { mxnl_von( 'nl' ); $schnell = mxtr_schnell_html( get_current_user_id(), current_time( 'Y-m-d' ) ); }
+	$h = '<style>.mxnl-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:0 0 14px}.mxnl-duo>.mxk-card,.mxnl-duo .mxnl-l .mxk-card{margin:0 0 14px}.mxnl-duo>.mxk-card:last-child{margin:0}@media(max-width:860px){.mxnl-duo{display:block}}</style>'
+		. ( $schnell ? '<div class="mxnl-duo"><div class="mxnl-l">' . $intro . mxnl_zaehler_karte( 'reality', '👁' ) . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div>' . $schnell . '</div>'
+			: $intro . '<div class="mxnl-zaehl">' . mxnl_zaehler_karte( 'reality', '👁' ) . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div>' );
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxnl_tag">' . wp_nonce_field( 'mxnl', '_wpnonce', true, false )
 		. '<div class="mxk-card"><h4 style="margin:0 0 4px">☀️ Mein Tag im Nachtlabor</h4><p class="mxk-small" style="margin:0 0 6px"><b>' . (int) $n . ' von ' . count( $plan ) . '</b> Schritten heute. Du musst nicht alles schaffen, es zählt die Richtung.</p><div class="mxnl-chk">';
 	foreach ( $plan as $k => $l ) { $h .= '<label><input type="checkbox" name="t[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $ticks, true ) ? ' checked' : '' ) . '><span>' . esc_html( $l ) . '</span></label>'; }
