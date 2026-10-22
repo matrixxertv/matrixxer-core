@@ -143,6 +143,7 @@ function mxap_html( $uid ) {
 	elseif ( 'support' === $b ) { $h .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
 	elseif ( 'frei' === $b ) { $h .= mxap_frei( $n ); }
 	elseif ( 'wissen' === $b ) { $h .= '<div class="mxk-card"><h3>Wissens-Assistent</h3><p class="mxk-small" style="margin:0">Fragen an euer Wissen aus Blog, Videos und Büchern, in eurem Stil.</p><p class="mxk-small" style="margin:8px 0 0">Euer Blog: ' . ( function_exists( 'mxw_blog_status' ) ? mxw_blog_status() : '' ) . '<br>Jonathans Blog: ' . ( function_exists( 'mxw_ext_status' ) ? mxw_ext_status() : '' ) . '</p></div>' . mxw_chat_html(); }
+	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $h .= mxp_css() . mxp_kosten_html(); }
 	elseif ( 'stat' === $b ) { $h .= mxap_stat(); }
 	elseif ( 'buddy' === $b ) { $h .= mxap_buddy(); }
 	elseif ( 'zug' === $b ) { $h .= $id ? mxap_zug_detail( $id, $n ) : mxap_zug_suche( $n ); }
@@ -160,6 +161,7 @@ function mxap_html( $uid ) {
 			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Nachrichten lesen und antworten</small></a>'
 			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'frei' ) ) ) . '"><b>Freigaben' . mxap_badge( mxap_zaehl( 'freq' ) ) . '</b><small>Eingesendete Frequenzen</small></a>'
 			. ( function_exists( 'mxw_chat_html' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'wissen' ) ) ) . '"><b>Wissens-Assistent</b><small>Fragen an Blog, Videos, Bücher (Test)</small></a>' : '' )
+			. ( function_exists( 'mxp_kosten_html' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'kosten' ) ) ) . '"><b>KI-Kosten</b><small>Was Wandel, Klartraum und Wissens-KI gekostet haben ($)</small></a>' : '' )
 			. ( function_exists( 'mxcs_daten' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'stat' ) ) ) . '"><b>Community-Statistik</b><small>Wer ist aktiv, was wird genutzt</small></a>' : '' )
 			. ( function_exists( 'mxbd_t' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'buddy' ) ) ) . '"><b>Buddy-Statistik</b><small>Paare, Suchende, Nachrichten</small></a>' : '' )
 			. ( function_exists( 'mxk_grant' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'zug' ) ) ) . '"><b>Kurszugänge</b><small>Wer hat welche Kurse, Zugang geben oder nehmen</small></a>' : '' )

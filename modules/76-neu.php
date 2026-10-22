@@ -16,6 +16,9 @@ function mxnw_liste() {
 function mxnw_liste_roh() {
 	return array(
 		'2026-10-22' => array(
+			'<b>Klartraum-Unterricht</b>: die Lehrerin heißt fest Luna. Neu: Nachtlabor mit Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Wecker-Plan, Fortschrittskurve, Traumzeichen und Wochenrückblick mit Luna. Lektionen öffnen sich nacheinander, aus der Diagnose wurde die Bestandsaufnahme.',
+			'<b>Wandel</b>: die Begleiterin heißt fest Alma.',
+			'<b>Portal</b>: der Kostenzähler liegt jetzt im Admin-Bereich, die Portal-Kachel steht auf jeder Seite neben Admin.',
 			'<b>Portal</b>: eigener, privater Bereich mit Wissens-KI, Wandel, Klartraum-Unterricht und Übungsreihen, oben der Knopf zurück zur Community und die sechs Zähler. Neu dazu: der Kostenzähler, der die KI-Kosten in US-Dollar zeigt.',
 			'<b>Klartraum-Unterricht</b> (in Erprobung): Einzelunterricht mit einem Traumlehrer. Diagnose, was blockiert, dann Lektionen und Trainings über mehrere Tage mit täglichem Check-in: Traumerinnerung, 16 Reality Checks, Auslöser und Sätze vor dem Einschlafen, 10 Klartraum-Techniken, Klarträume halten. Ranglisten zeigen, was bei dir wirkt, und der Lehrer kann eigene Übungen in den Lehrplan setzen.',
 			'<b>Logbuch</b>, Baustein Beziehung: getrennt festhalten, wie sich die Nähe angefühlt hat und wie es tatsächlich war.',

@@ -83,10 +83,17 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! mxp_ok() ) { return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Portal' ) . '</h3><p>Das Portal ist ab 2027 verfügbar.</p></div>'; }
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html() : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && is_string( $x ) ) {
-		return mxp_css() . '<h2 class="mxco-titel">&#129517; Portal</h2><p>Dein privater Bereich: Wissens-KI, Wandel, Klartraum-Unterricht und die Übungsreihen.</p>' . mxp_kosten_html() . preg_replace( '#<h2 class="mxco-titel">.*?</h2><p>.*?</p>#su', '<h3 style="margin:18px 0 6px">Übungsreihen</h3>', $x, 1 );
+		return mxp_css() . '<h2 class="mxco-titel">&#129517; Portal</h2><p>Dein privater Bereich: Wissens-KI, Wandel, Klartraum-Unterricht und die Übungsreihen.</p>' . preg_replace( '#<h2 class="mxco-titel">.*?</h2><p>.*?</p>#su', '<h3 style="margin:18px 0 6px">Übungsreihen</h3>', $x, 1 );
 	}
 	return $x;
 }, 50, 3 );
 
 // Wandel und Klartraum wohnen im Portal, nicht in der Community
 add_filter( 'mxco_tabs', function ( $t ) { unset( $t['transformation'], $t['klartraum'] ); return $t; }, 1000 );
+
+// Portal-Kachel auf jeder Seite, direkt neben Admin (statt des alten Reiters)
+add_filter( 'mxco_tabs', function ( $t ) {
+	unset( $t['uebung'] );
+	if ( mxp_ok() ) { $t['portal'] = array( 'Portal', mxp_url() ); }
+	return $t;
+}, 1001 );
