@@ -65,13 +65,28 @@ function mxnw_css() {
 		. '</style>';
 }
 function mxnw_status( $s ) { $t = array( 'neu' => 'neu', 'test' => 'in Erprobung', 'bald' => 'bald' ); return isset( $t[ $s ] ) ? ' <span class="mxnw-st ' . esc_attr( $s ) . '">' . esc_html( $t[ $s ] ) . '</span>' : ''; }
+function mxnw_funktionen_liste() {
+	$h = '';
+	foreach ( mxnw_funktionen() as $f ) { $h .= '<div class="mxnw-f"><span>' . $f[0] . '</span><div><b>' . wp_kses( $f[1], array() ) . mxnw_status( $f[3] ) . '</b><small>' . esc_html( $f[2] ) . '</small></div></div>'; }
+	return $h;
+}
+// Startseite fuer Besucher ohne Anmeldung: alle Kacheln als Vorschau (nicht anklickbar) und die Funktionsliste zum Aufklappen
+function mxnw_gate_html() {
+	$h = mxnw_css() . '<style>.mxnw-vg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 0;pointer-events:none;user-select:none;-webkit-user-select:none}@media(max-width:900px){.mxnw-vg{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.mxnw-vg{grid-template-columns:repeat(2,minmax(0,1fr))}}'
+		. '.mxnw-vk{display:flex;flex-direction:column;justify-content:space-between;min-height:118px;padding:14px 12px;border-radius:18px;background:#120c2e;border:1px solid rgba(255,255,255,.14);cursor:default}.mxnw-vk .i{font-size:28px;line-height:1;margin-bottom:8px}.mxnw-vk b{display:block;font-size:15.5px;line-height:1.25;color:#fff!important}.mxnw-vk small{display:inline-block;align-self:flex-start;margin-top:8px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14);color:#e6e1ff!important;font-size:11.5px;font-weight:700}'
+		. '.mxnw-vh{margin:28px 0 0}.mxnw-vh h2{margin:0 0 4px}.mxnw-fa{margin:18px 0 0;border-radius:16px;border:1px solid #b9a6f5;background:#efe9ff;color:#14112b}.mxnw-fa>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-weight:700;font-size:18px;color:#14112b!important}.mxnw-fa>summary::-webkit-details-marker{display:none}.mxnw-fa>summary::after{content:"\25BE";transition:transform .2s}.mxnw-fa[open]>summary::after{transform:rotate(180deg)}.mxnw-fa>.mxnw-in{padding:0 18px 14px}</style>';
+	$h .= '<div class="mxnw-vh"><h2>Das erwartet dich in der Community</h2><p>So sieht dein Bereich nach der Anmeldung aus. Jede Kachel ist ein Teil davon.</p></div><div class="mxnw-vg" aria-label="Vorschau der Bereiche">';
+	foreach ( mxnw_funktionen() as $f ) { $h .= '<div class="mxnw-vk"><div><div class="i">' . $f[0] . '</div><b>' . wp_kses( $f[1], array() ) . '</b></div>' . ( 'test' === $f[3] ? '<small>in Erprobung</small>' : '' ) . '</div>'; }
+	$h .= '</div><details class="mxnw-fa"><summary><span>Alle Funktionen im Überblick</span></summary><div class="mxnw-in">' . mxnw_funktionen_liste() . '</div></details>';
+	return $h;
+}
 // Inhalt mit zwei Reitern
 function mxnw_inhalt() {
 	$ung = mxnw_ungesehen();
 	$h = '<div class="mxnw-in" data-n="' . esc_attr( wp_create_nonce( 'mxnw' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-ung="' . ( $ung ? '1' : '0' ) . '">'
 		. '<div class="mxnw-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-t="f">Funktionen</button><button type="button" role="tab" aria-selected="false" data-t="n">Neu' . ( $ung ? '<span class="mxnw-neu">&#9679;</span>' : '' ) . '</button></div>'
 		. '<div data-p="f">';
-	foreach ( mxnw_funktionen() as $f ) { $h .= '<div class="mxnw-f"><span>' . $f[0] . '</span><div><b>' . wp_kses( $f[1], array() ) . mxnw_status( $f[3] ) . '</b><small>' . esc_html( $f[2] ) . '</small></div></div>'; }
+	$h .= mxnw_funktionen_liste();
 	$h .= '</div><div data-p="n" hidden>';
 	$l = mxnw_liste(); krsort( $l );
 	foreach ( $l as $d => $items ) {

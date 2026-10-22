@@ -256,15 +256,17 @@ function mxco_warum_html() {
 	return '<div class="mxco-warum"><h3>Warum dieser Weg? Auch wenn dich nicht alles gleich stark interessiert</h3><p>Dieser Jahresweg ist so aufgebaut, dass du die bestmögliche Grundlage für Fortschritt und echte Ergebnisse bekommst. Ein Thema baut auf dem anderen auf. Wir wissen, dass sich manche von euch vor allem für einen Bereich interessieren, zum Beispiel nur für Astralreisen. Gerade dafür ist die Vorbereitung wichtig: Wer im Alltag wach ist, seine Träume erinnert und innere Blockaden löst, erlebt Astralreisen leichter, klarer und tiefer.</p><p>Wenn dir ein Thema mal weniger liegt, mach trotzdem mit. Nimm dir mit, was dich weiterbringt, und geh in deinem Tempo weiter. Alle Wochen kannst du jederzeit nachlesen.</p></div>';
 }
 
-function mxco_info_html( $weeks, $mit_warum = true ) {
+function mxco_info_html( $weeks, $mit_warum = true, $aus = false ) {
 	$h = '<div class="mxco-info"><h2>Ein Jahr, 52 Wochen</h2>';
 	$h .= '<p>Jede Woche bekommst du einen <b>Impuls</b>, eine kleine <b>Aufgabe</b> und eine <b>Frage</b>. Du schreibst auf, was du erlebst, entweder nur für dich in deinem Journal oder zum Austausch mit anderen. Du gehst in deinem eigenen Tempo und fängst mit Woche 1 an, wann immer du dazukommst. Es ist kostenlos.</p>' . ( $mit_warum ? mxco_warum_html() : '' );
 	$h .= '';
-	$h .= '<h3>Diese Themen erwarten dich</h3><ol class="mxco-pfadliste">';
+	if ( $aus ) { $h .= '<style>.mxco-aus{margin:16px 0;border-radius:16px;border:1px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10)}.mxco-aus>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-weight:700;font-size:18px}.mxco-aus>summary::-webkit-details-marker{display:none}.mxco-aus>summary::after{content:"\25BE";transition:transform .2s}.mxco-aus[open]>summary::after{transform:rotate(180deg)}.mxco-aus>.mxco-aus-in{padding:0 18px 14px}</style><details class="mxco-aus"><summary><span>Diese Themen erwarten dich</span></summary><div class="mxco-aus-in">'; }
+	else { $h .= '<h3>Diese Themen erwarten dich</h3>'; }
+	$h .= '<ol class="mxco-pfadliste">';
 	foreach ( mxco_pfade( $weeks ) as $p ) {
 		$h .= '<li><b>' . esc_html( $p['name'] ) . '</b> <span class="mxk-small">(Woche ' . (int) $p['von'] . ' bis ' . (int) $p['bis'] . ')</span><br><span class="mxco-blurb">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</span></li>';
 	}
-	$h .= '</ol><h3>So funktioniert es</h3><ul class="mxco-pfadliste"><li>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</li><li>Dein Journal ist privat, wenn du es nicht ausdrücklich teilst.</li><li>Du kannst die geteilten Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</li></ul></div>';
+	$h .= '</ol>' . ( $aus ? '</div></details>' : '' ) . '<h3>So funktioniert es</h3><ul class="mxco-pfadliste"><li>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</li><li>Dein Journal ist privat, wenn du es nicht ausdrücklich teilst.</li><li>Du kannst die geteilten Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</li></ul></div>';
 	return $h;
 }
 
@@ -295,7 +297,7 @@ function mxco_gate( $weeks = array() ) {
 		. '<p class="mxco-w3"><b>Nicki &amp; Jonathan laden dich ein.</b> Wir wünschen uns, dass wir hier alle an einem Ort zusammenkommen, uns gegenseitig inspirieren und nicht mehr jeder für sich allein unterwegs ist. Komm dazu, wir freuen uns auf dich.</p>' . ( function_exists( 'mxcx_zaehler_html' ) ? mxcx_zaehler_html() : '' ) . '</div>';
 	$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
 	$h .= mxco_warum_html();
-	$h .= '<div class="mxco-zwei">' . mxco_info_html( $weeks, false ) . '<div class="mxk-card mxco-gate mxco-anm"><h3>Kostenlos dabei sein</h3>';
+	$h .= '<div class="mxco-zwei">' . mxco_info_html( $weeks, false, true ) . '<div class="mxk-card mxco-gate mxco-anm"><h3>Kostenlos dabei sein</h3>';
 	$msgs = array( 'name' => 'Bitte gib deinen Vornamen ein.', 'email' => 'Bitte gib eine gültige E-Mail-Adresse ein.', 'passwort' => 'Das Passwort braucht mindestens 8 Zeichen.', 'vorhanden' => 'Zu dieser E-Mail-Adresse gibt es schon ein Konto. Bitte logge dich ein.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt. Bitte versuche es noch einmal.' );
 	$err = isset( $_GET['mxk_fehler'] ) ? sanitize_key( wp_unslash( $_GET['mxk_fehler'] ) ) : '';
 	if ( $err && isset( $msgs[ $err ] ) ) { $h .= '<p class="mxk-fehler">' . esc_html( $msgs[ $err ] ) . '</p>'; }
@@ -308,7 +310,7 @@ function mxco_gate( $weeks = array() ) {
 	$h .= '<p class="mxk-small"><label><input type="checkbox" name="mx_newsletter_optin" value="yes"> Ich möchte den kostenlosen Newsletter erhalten (jederzeit abbestellbar).</label></p>';
 	$h .= '<p><button class="mxk-btn">Kostenlos dabei sein</button></p></form>';
 	$h .= '<p class="mxk-small"><a href="' . esc_url( mxk_login_url_for( $pid ) ) . '">Schon ein Konto? Einloggen</a></p></div></div>';
-	return $h;
+	return $h . ( function_exists( 'mxnw_gate_html' ) ? mxnw_gate_html() : '' );
 }
 
 function mxco_weekbox( $titel, $inhalt, $cls = '' ) {
