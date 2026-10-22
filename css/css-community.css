@@ -241,3 +241,4 @@ textarea.mxcb-frage{width:100%;min-height:120px;box-sizing:border-box;font-size:
 .mxco-grp details[open]>summary::after{transform:rotate(-135deg)}
 .mxco-grp details>details,.mxco-grp details>.mxk-card,.mxco-grp details>ul{margin-left:10px}
 .mxco-grp .mxgr-m>summary{font-size:.95rem}.mxco-grp .mxgr-w>summary{font-size:.9rem;font-weight:600;background:#fff}
+@media(max-width:860px){.mxco{padding-bottom:48px}}

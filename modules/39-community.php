@@ -421,6 +421,11 @@ function mxco_shortcode() {
 	if ( ! is_user_logged_in() ) { return '<div class="mxk mxco">' . mxco_gate( $weeks ) . '</div>'; }
 	$uid = get_current_user_id(); $s = mxco_stand( $uid ); $max = count( $weeks );
 	$h = '<div class="mxk mxco">' . apply_filters( 'mxco_oben', '', $uid );
+	$ans0 = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
+	if ( ! $s && '' !== $ans0 && ! in_array( $ans0, array( 'woche', 'tagebuch', 'lesen', 'geschenke' ), true ) ) {
+		$fx0 = apply_filters( 'mxco_ansicht', null, $ans0, $uid ); // Bereiche wie Träume, Atmen, Wandel gehören nicht zum Wochenprogramm: kein Startkasten davor
+		if ( is_string( $fx0 ) ) { return $h . mxco_tabs( $ans0 ) . $fx0 . '</div>'; }
+	}
 	if ( ! $s ) {
 		$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
 		$h .= '<div class="mxco-zwei">' . mxco_info_html( $weeks ) . '<div class="mxk-card mxco-gate mxco-anm"><h3>Schön, dass du da bist, ' . esc_html( mxco_name( $uid ) ) . '</h3><p>Du startest mit Woche 1 und gehst in deinem eigenen Tempo weiter.</p>' . mxco_form( 'mxco_start', array(), 'Mit Woche 1 starten', 'mxk-btn', '<p class="mxk-small"><label><input type="checkbox" name="mxcx_mail" value="1"> Ich möchte einmal pro Woche eine Erinnerung per E-Mail mit meiner aktuellen Woche (jederzeit abbestellbar).</label></p>' ) . '</div></div></div>';

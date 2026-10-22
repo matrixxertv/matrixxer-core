@@ -30,7 +30,8 @@ function mxtb_bausteine() {
 			'tr_ausl' => array( 'chips', 'Wodurch?', array( 'Partner', 'Familie', 'Arbeit', 'Geld', 'Kritik', 'Vergleich', 'Social Media', 'Körper', 'Einsamkeit', 'Ablehnung' ), 'ver' ),
 		) ),
 		'beziehung' => array( '💞', 'Beziehung', 'Nähe oder Distanz, wie war es heute miteinander?', array(
-			'be_naehe' => array( 'skala', 'Nähe (1 = distanziert, 3 = mittel, 5 = sehr nah)' ),
+			'be_gefuehlt' => array( 'skala', 'Wie hat sich die Nähe für mich angefühlt? (1 = distanziert, 3 = mittel, 5 = sehr nah)' ),
+			'be_naehe' => array( 'skala', 'Wie war es tatsächlich miteinander? (1 = distanziert, 3 = mittel, 5 = sehr nah)' ),
 			'be_notiz' => array( 'text', 'Was war besonders? Wie hat sich der andere verhalten?' ),
 		) ),
 		'koerper' => array( '🫀', 'Körper', 'Schlaf (Dauer und Qualität), Gesamtgefühl und Beschwerden.', array(
@@ -562,7 +563,7 @@ function mxtb_f1( $n ) { return null === $n ? '–' : number_format_i18n( $n, 1 
 
 // Rolle eines Feldes: e = Ergebnis (Gefühl, Trigger, Beschwerde), a = möglicher Einfluss
 function mxtb_rolle( $k, $g ) {
-	if ( in_array( $k, array( 'ern_reakt', 'be_naehe', 'zy_besch', 'ko_besch', 'gf_tags' ), true ) || in_array( $g, array( 'gefuehle', 'trigger' ), true ) ) { return 'e'; }
+	if ( in_array( $k, array( 'ern_reakt', 'be_naehe', 'be_gefuehlt', 'zy_besch', 'ko_besch', 'gf_tags' ), true ) || in_array( $g, array( 'gefuehle', 'trigger' ), true ) ) { return 'e'; }
 	return 'a';
 }
 // Merkmale eines Tages: Anzeigename => array( Gruppe, Rolle ). Trigger und Zyklusphase werden hier eingerechnet.

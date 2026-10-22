@@ -6,6 +6,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 function mxnw_liste() {
 	return array(
 		'2026-10-22' => array(
+			'<b>Logbuch</b>, Baustein Beziehung: getrennt festhalten, wie sich die Nähe angefühlt hat und wie es tatsächlich war.',
+			'Das Geschenke-Banner erwähnt jetzt auch Zähler, Level, Abzeichen und Mein Fortschritt.',
 			'<b>Logbuch</b>: bei jeder Mahlzeit ausklappbar „Wie hat mein Körper reagiert?“, im Baustein Körper neu Schlafdauer, „genug Schlaf?“ und Gesamtgefühl des Körpers, alle 1-bis-5-Skalen mit Mitte beschriftet.',
 			'Auf <b>Woche &amp; Journal</b> stehen ganz unten zwei aufklappbare Spalten: <b>Über das Programm</b> mit allen Erklärungen und <b>Das Programm im Detail</b> mit allen 52 Wochen nach Themen.',
 			'<b>Logbuch</b> (in Erprobung): dein Tagebuch, Körper und Muster nur für dich. Oben der klassische Tagebucheintrag, darunter aufklappbare Bausteine. Stimmung, Energie, Gefühle, Zyklus mit Prognose (aus Periodenbeginn, Periodenende und bestätigtem Eisprung), Ernährung mit Mahlzeiten und Fasten, mehrere Trigger am Tag mit Uhrzeit, Beziehung, Körper, Nahrungsergänzungen nach Einnahmezeit und tägliche Praxis zum Abhaken. Die Auswertung „Was fällt auf?“ verbindet die Bausteine und zeigt Muster.',
@@ -35,7 +37,7 @@ function mxnw_html() {
 	$uid = get_current_user_id(); $neu = mxnw_neuester(); $gesehen = (string) get_user_meta( $uid, 'mxnw_gesehen', true );
 	$ist_neu = $neu && $gesehen < $neu;
 	$l = mxnw_liste(); krsort( $l );
-	$h = '<style>.mxnw{margin:0 0 14px;border-radius:16px;border:1px solid rgba(124,77,255,.45);background:rgba(124,77,255,.12);color:inherit;line-height:1.5}'
+	$h = '<style>.mxnw{margin:0 0 14px;border-radius:16px;border:1px solid #b9a6f5;background:#efe9ff!important;color:#14112b!important;line-height:1.5}.mxnw *{color:#14112b!important}.mxnw .mxnw-neu{color:#fff!important}'
 		. '.mxnw summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;font-weight:700;font-size:17px}'
 		. '.mxnw summary::-webkit-details-marker{display:none}.mxnw summary::after{content:"\25BE";font-size:16px;transition:transform .2s}.mxnw[open] summary::after{transform:rotate(180deg)}'
 		. '.mxnw .mxnw-neu{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#d03a38;color:#fff;font-size:12px;font-weight:800;vertical-align:middle}'

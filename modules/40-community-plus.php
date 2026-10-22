@@ -162,7 +162,7 @@ function mxcx_banner_html() {
 	$st = mxcx_stufen(); $z = array();
 	foreach ( $st as $x ) { if ( ! empty( $x['aktiv'] ) ) { $z[] = $x; } }
 	if ( ! $z ) { return ''; }
-	$h = '<div class="mxco-ban"><div class="mxco-ban-k"><h2>&#127873; Tolle Geschenke warten auf dich</h2><p>Schreib in der Community regelmäßig in dein Tagebuch und schalte nach und nach drei Geschenke frei. Je länger du dranbleibst, desto wertvoller werden sie.</p></div><div class="mxco-ban-g">';
+	$h = '<div class="mxco-ban"><div class="mxco-ban-k"><h2>&#127873; Tolle Geschenke warten auf dich</h2><p>Schreib in der Community regelmäßig in dein Tagebuch und schalte nach und nach drei Geschenke frei. Je länger du dranbleibst, desto wertvoller werden sie. Dazu sammelst du Punkte in deinen Zählern, steigst Level für Level auf, bekommst Abzeichen und kannst deine Reise unter „Mein Fortschritt“ verfolgen.</p></div><div class="mxco-ban-g">';
 	foreach ( $z as $x ) { $h .= '<div class="mxco-ban-1"><span>Nach ' . esc_html( str_replace( 'Monate', 'Monaten', $x['label'] ) ) . '</span><b>' . esc_html( '' !== $x['titel'] ? $x['titel'] : 'Eine Überraschung' ) . '</b></div>'; }
 	return $h . '</div></div>';
 }
