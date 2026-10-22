@@ -466,7 +466,7 @@ add_action( 'admin_post_mxtb_einst', function () {
 	$s['eigene'] = array_slice( $eig, 0, 12 );
 	$gz = array_map( 'sanitize_key', (array) ( $_POST['mz'] ?? array() ) ); $mz = array();
 	foreach ( array_keys( mxtb_zeiten() ) as $k ) { if ( in_array( $k, $gz, true ) ) { $mz[] = $k; } } $s['mz'] = $mz;
-	foreach ( array_keys( mxtb_zeiten() ) as $k ) { if ( isset( $_POST[ 'mzl_' . $k ] ) ) { $s['mzl'][ $k ] = mxtb_liste_aus_text( wp_unslash( $_POST[ 'mzl_' . $k ] ), 60 ); } }
+	foreach ( array_keys( mxtb_zeiten() ) as $k ) { if ( in_array( $k, $s['mz'], true ) && isset( $_POST[ 'mzl_' . $k ] ) ) { $s['mzl'][ $k ] = mxtb_liste_aus_text( wp_unslash( $_POST[ 'mzl_' . $k ] ), 60 ); } }
 	foreach ( array( 'zyk_text' => 'zyk', 'pe_text' => 'pe', 'ov_text' => 'ov' ) as $pk => $sk ) { if ( isset( $_POST[ $pk ] ) ) { $z = array(); foreach ( preg_split( '/[\s,;]+/', (string) wp_unslash( $_POST[ $pk ] ) ) as $dd ) { if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dd ) && strtotime( $dd ) ) { $z[] = $dd; } } sort( $z ); $s[ $sk ] = array_values( array_unique( $z ) ); } }
 	mxtb_set_save( $s ); mxtb_back( array( 'v' => 'einst', 'tm' => 'einst' ) );
 } );
@@ -496,14 +496,12 @@ function mxtb_einstellungen() {
 	$i = '<p class="mxk-small">Hake an, was in deinem Eintrag erscheinen soll. Bereits eingetragene Daten bleiben erhalten, auch wenn du einen Baustein ausschaltest.</p><div class="mxtb-chk">';
 	foreach ( $bs as $bid => $b ) { $i .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $bid ) . '"' . ( in_array( $bid, $s['an'], true ) ? ' checked' : '' ) . '><span><b>' . $b[0] . ' ' . esc_html( $b[1] ) . '</b><br><small>' . esc_html( $b[2] ) . '</small></span></label>'; }
 	$h = $act . mxtb_sec( 'Welche Bausteine willst du nutzen?', $i . '</div>' );
-	$i = '<p class="mxk-small">Wähle nur die Zeiten, die du brauchst. Sie erscheinen im Baustein „Nahrungsergänzungen und Mittel“. Keine Zeit ist vorausgewählt. Jede Zeit hat ihre eigene Liste.</p><div class="mxtb-chk">';
+	$i = '<p class="mxk-small">Hake die Zeiten an, zu denen du etwas nimmst. Direkt darunter erscheint für jede angehakte Zeit ein Feld, in das du schreibst, was du dann nimmst (mit Komma getrennt, zum Beispiel „Magnesium, Vitamin D“). Jede Zeit hat ihre eigene Liste. Keine Zeit ist vorausgewählt. Danach unten auf „Einstellungen speichern“ tippen.</p><div id="mxtb-zt-wrap"><div class="mxtb-chk">';
 	foreach ( mxtb_zeiten() as $k => $nm ) { $i .= '<label><input type="checkbox" name="mz[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $s['mz'], true ) ? ' checked' : '' ) . '>' . esc_html( $nm ) . '</label>'; }
 	$i .= '</div>';
-	if ( $s['mz'] ) {
-		$i .= '<p class="mxk-small" style="margin-top:12px">Was du zu welcher Zeit nimmst (mit Komma getrennt). Neue Wörter kannst du auch direkt im Eintrag eintragen.</p>';
-		foreach ( mxtb_zeiten() as $k => $nm ) { if ( in_array( $k, $s['mz'], true ) ) { $i .= '<label class="mxtb-l" for="mxtb-mzl-' . esc_attr( $k ) . '">' . esc_html( $nm ) . '</label><textarea id="mxtb-mzl-' . esc_attr( $k ) . '" name="mzl_' . esc_attr( $k ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', mxtb_mittel_liste( $k, $s ) ) ) . '</textarea>'; } }
-	} else { $i .= '<p class="mxk-small" style="margin-top:12px">Nach dem Speichern erscheint hier für jede gewählte Zeit ein eigenes Listenfeld.</p>'; }
-	$h .= mxtb_sec( '💊 Einnahmezeiten für Nahrungsergänzungen', $i, false );
+	foreach ( mxtb_zeiten() as $k => $nm ) { $i .= '<div id="mxtb-mzw-' . esc_attr( $k ) . '"><label class="mxtb-l" for="mxtb-mzl-' . esc_attr( $k ) . '">' . esc_html( $nm ) . ': was nehme ich?</label><textarea id="mxtb-mzl-' . esc_attr( $k ) . '" name="mzl_' . esc_attr( $k ) . '" style="min-height:56px" placeholder="z. B. Magnesium, Vitamin D">' . esc_textarea( implode( ', ', mxtb_mittel_liste( $k, $s ) ) ) . '</textarea></div>'; }
+	$i .= '</div><script>(function(){var w=document.getElementById("mxtb-zt-wrap");if(!w)return;function u(){var c=w.querySelectorAll("input[name=\'mz[]\']");for(var i=0;i<c.length;i++){var t=document.getElementById("mxtb-mzw-"+c[i].value);if(t)t.style.display=c[i].checked?"":"none"}}w.addEventListener("change",u);u()})();</script>';
+	$h .= mxtb_sec( '💊 Einnahmezeiten für Nahrungsergänzungen', $i, true );
 	$i = '<p class="mxk-small">Schreibe die Wörter mit Komma getrennt. Neue Wörter kannst du auch direkt im Eintrag bei „Anderes hinzufügen“ eintragen, sie landen dann automatisch hier.</p>';
 	foreach ( $bs as $bid => $b ) { foreach ( $b[3] as $k => $fl ) { if ( isset( $fl[2] ) && 'mi_tags' !== $k ) { $i .= '<label class="mxtb-l" for="mxtb-l-' . esc_attr( $k ) . '">' . $b[0] . ' ' . esc_html( $b[1] ) . ': ' . esc_html( $fl[1] ) . '</label><textarea id="mxtb-l-' . esc_attr( $k ) . '" name="l_' . esc_attr( $k ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', mxtb_liste( $k, $fl[2], $s ) ) ) . '</textarea>'; } } }
 	$h .= mxtb_sec( 'Stichworte und Abhak-Liste anpassen', $i, false );
