@@ -64,6 +64,10 @@ function mxtf_themen() {
 			'schatten' => array( 'Schattenanteile', 'Was kann ich an anderen nicht ertragen, und was hat das mit mir zu tun?' ),
 			'ego-stolz' => array( 'Stolz und Ego-Identifikation', 'Womit identifiziere ich mich (Rolle, Leistung, Titel), und was wäre ich ohne das?' ),
 			'spirituelles-ego' => array( 'Das spirituelle Ego', 'Wo benutze ich Spiritualität, um etwas nicht fühlen zu müssen?' ),
+			'besser-besonders' => array( 'Mich für besser oder besonders halten', 'Wo halte ich mich für klüger, weiter oder bewusster als andere, und was schützt mich davor, mich gewöhnlich zu fühlen?' ),
+			'selbstueberschaetzung' => array( 'Selbstüberschätzung', 'Wo glaube ich, mehr zu wissen oder zu können, als ich wirklich kann, und was passiert, wenn es auffliegt?' ),
+			'egoismus' => array( 'Egoismus und Ich zuerst', 'Wo stelle ich mich an die erste Stelle, wo nehme ich mehr, als ich gebe, und wo ist das auch gesund?' ),
+			'narzissmus' => array( 'Narzisstische Anteile', 'Wo brauche ich Bewunderung oder Bestätigung, wie reagiere ich auf Kritik, und wo fällt mir Einfühlen schwer?' ),
 		) ),
 		'gefuehle' => array( '🌊 Gefühle und Körper', array(
 			'wut' => array( 'Wut', 'Wann werde ich wütend, und was darf ich nicht ausdrücken?' ),
