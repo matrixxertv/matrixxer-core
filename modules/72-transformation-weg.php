@@ -220,7 +220,7 @@ function mxtf_sitzung_html( $id ) {
 		. 'function send(){var q=I.value;if(busy||!q.trim())return;busy=true;S.disabled=true;add("u",q);I.value="";var w=typ();call("mxtf_s_senden",{msg:q},function(j){w.classList.remove("typ");w.textContent=j&&j.success?j.data.reply:("Das hat leider nicht geklappt: "+(j&&j.data?j.data:""));if(j&&j.success&&j.data.abhaken){var sk=document.getElementById("mxtf-skip");sk.style.fontWeight="700";sk.textContent="Ja, abhaken und zur nächsten Sitzung"}if(j&&j.success&&j.data.weiter){W.className="mxk-btn";E.querySelectorAll("button").forEach(function(b){b.className=b.getAttribute("data-g")==="ja"?"mxk-btn":"mxk-btn mxk-btn2"})}busy=false;S.disabled=false;B.scrollTop=B.scrollHeight})}'
 		. 'S.addEventListener("click",send);I.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey||(!e.shiftKey&&window.matchMedia("(hover:hover)").matches))){e.preventDefault();send()}});'
 		. 'W.addEventListener("click",function(){if(busy)return;busy=true;call("mxtf_s_weiter",{},function(j){if(j&&j.success){add("st",j.data.titel);add("a",j.data.frage);dot(cur+1);W.className="mxk-btn mxk-btn2";if(j.data.letzt){W.style.display="none";E.style.display="inline"}}else{add("a",(j&&j.data)||"Fehler")}busy=false})});'
-		. 'E.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){if(busy)return;busy=true;call("mxtf_s_ende",{g:b.getAttribute("data-g")},function(j){if(j&&j.success){location.href=j.data}else{busy=false;add("a",(j&&j.data)||"Fehler")}})})});document.getElementById("mxtf-skip").addEventListener("click",function(e){e.preventDefault();if(busy||!confirm("Dieses Thema abhaken? Es betrifft dich nicht?"))return;busy=true;call("mxtf_s_skip",{},function(j){if(j&&j.success){location.href=j.data}else{busy=false}})});B.scrollTop=B.scrollHeight})();</script>';
+		. 'E.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){if(busy)return;busy=true;E.querySelectorAll("button").forEach(function(x){x.disabled=true});b.textContent="Speichere …";call("mxtf_s_ende",{g:b.getAttribute("data-g")},function(j){if(j&&j.success){location.href=j.data}else{busy=false;E.querySelectorAll("button").forEach(function(x){x.disabled=false});add("a",(j&&j.data)||"Fehler")}})})});document.getElementById("mxtf-skip").addEventListener("click",function(e){e.preventDefault();if(busy||!confirm("Dieses Thema abhaken? Es betrifft dich nicht?"))return;busy=true;call("mxtf_s_skip",{},function(j){if(j&&j.success){location.href=j.data}else{busy=false}})});B.scrollTop=B.scrollHeight})();</script>';
 	return $h;
 }
 
@@ -238,7 +238,7 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$sys = mxtf_system( $id ) . "\n\n---\nSITZUNG: " . $s['titel'] . ( $z['wdh'] ? ' (Wiederholung)' : '' ) . ' im Modul ' . $s['modul'] . '. Sie hat ' . count( $st ) . ' Schritte und du führst Nicki hindurch. Aktueller Schritt ' . ( $i + 1 ) . ' von ' . count( $st ) . ': ' . $step[1] . ". Die Frage, die sie gerade beantwortet, lautete: \"" . $step[2] . "\"\n"
 		. 'Dein Auftrag in diesem Schritt: Reagiere ehrlich auf ihre Antwort. Stelle genau eine gezielte Nachfrage, prüfe, was nicht stimmt, widersprich mit Gründen, benenne echte Stärken mit Beleg, und hilf ihr, diesen Schritt wirklich zu Ende zu bringen (zum Beispiel einen Satz genau zu formulieren, die Herkunft zu finden, einen neuen ehrlichen Satz zu finden). ' . ( $s['fokus'] ?? '' ) . "\nWenn der Schritt für sie erledigt ist, setze in eine eigene letzte Zeile genau [WEITER] (nur dann, nicht zu früh; in der Regel erst nach mindestens einer Rückfrage). Wenn sie sagt, dass sie zu diesem Thema kein Problem hat, frage einmal kurz nach, ob das wirklich so ist, und wenn es für sie stimmt, bestätige es freundlich und setze in eine eigene Zeile [ABHAKEN]. Im Schritt 'Abschluss' fasse kurz zusammen, was sie erkannt hat, und nenne den neuen Satz und die Aufgabe.";
-	$r = function_exists( 'mxw_claude' ) ? mxw_claude( $sys, $msgs, 1000 ) : array( false, '' ); $weiter = false; $abhaken = false;
+	$r = function_exists( 'mxw_claude' ) ? mxw_claude( $sys, $msgs, 1600 ) : array( false, '' ); $weiter = false; $abhaken = false;
 	if ( ! $r[0] ) { $reply = 'Ich bin gerade nicht erreichbar, aber deine Antwort ist gespeichert. Du kannst mit „Weiter“ fortfahren.'; $weiter = true; }
 	else { $reply = trim( $r[1] ); if ( false !== strpos( $reply, '[ABHAKEN]' ) ) { $abhaken = true; $reply = trim( str_replace( '[ABHAKEN]', '', $reply ) ); } if ( false !== strpos( $reply, '[WEITER]' ) ) { $weiter = true; $reply = trim( str_replace( '[WEITER]', '', $reply ) ); } }
 	$z['msgs'][] = array( 'r' => 'a', 't' => $reply ); $all[ $id ] = $z; mxtf_sess_save( $all );
@@ -263,8 +263,14 @@ add_action( 'wp_ajax_mxtf_s_ende', function () {
 	$n = (int) ( $p['done'][ $id ]['n'] ?? 0 ) + 1;
 	$p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'vor' => (int) $z['vor'], 'nach' => (int) $z['nach'], 'n' => $n, 'geloest' => $ja );
 	if ( $ja || $n >= 4 || 'ankommen' === $id ) { unset( $p['wdh'][ $id ] ); } else { $p['wdh'][ $id ] = current_time( 'timestamp' ) + ( $n < 2 ? 36 : 72 ) * HOUR_IN_SECONDS; }
-	mxtf_prog_save( $p ); mxtf_archiv_add( $s['titel'] . ( $z['wdh'] ? ' (Wiederholung)' : '' ), $z['msgs'] ); mxtf_gedaechtnis_update( $s['titel'], $z['msgs'] ); unset( $all[ $id ] ); mxtf_sess_save( $all );
-	wp_send_json_success( mxtf_url( array( 'tm' => $ja ? 'fertig' : 'wdh' ) ) );
+	mxtf_prog_save( $p ); mxtf_archiv_add( $s['titel'] . ( $z['wdh'] ? ' (Wiederholung)' : '' ), $z['msgs'] ); $msgs_kopie = $z['msgs']; $titel_kopie = $s['titel']; unset( $all[ $id ] ); mxtf_sess_save( $all );
+	// Erst antworten (Seite geht sofort weiter), danach das Gedaechtnis aktualisieren (KI-Aufruf kann dauern)
+	ignore_user_abort( true ); @set_time_limit( 120 );
+	$antwort = wp_json_encode( array( 'success' => true, 'data' => mxtf_url( array( 'tm' => $ja ? 'fertig' : 'wdh' ) ) ) );
+	nocache_headers(); header( 'Content-Type: application/json; charset=utf-8' ); header( 'Content-Length: ' . strlen( $antwort ) ); header( 'Connection: close' ); echo $antwort;
+	if ( function_exists( 'litespeed_finish_request' ) ) { litespeed_finish_request(); } elseif ( function_exists( 'fastcgi_finish_request' ) ) { fastcgi_finish_request(); } else { while ( ob_get_level() > 0 ) { @ob_end_flush(); } flush(); }
+	mxtf_gedaechtnis_update( $titel_kopie, $msgs_kopie );
+	exit;
 } );
 add_action( 'wp_ajax_mxtf_s_skip', function () {
 	list( $id, $s, $all ) = mxtf_s_pruefen(); $p = mxtf_prog();

@@ -700,7 +700,14 @@ function mxw_claude( $system, $messages, $max = 1400 ) {
 	if ( is_wp_error( $res ) ) { return array( false, 'Keine Verbindung zu Claude: ' . $res->get_error_message() ); }
 	$code = (int) wp_remote_retrieve_response_code( $res ); $b = json_decode( wp_remote_retrieve_body( $res ), true );
 	if ( 200 !== $code ) { return array( false, 'Claude antwortete mit HTTP ' . $code . ': ' . ( $b['error']['message'] ?? '' ) ); }
-	foreach ( (array) ( $b['content'] ?? array() ) as $blk ) { if ( 'text' === ( $blk['type'] ?? '' ) ) { return array( true, (string) $blk['text'] ); } }
+	foreach ( (array) ( $b['content'] ?? array() ) as $blk ) {
+		if ( 'text' === ( $blk['type'] ?? '' ) ) {
+			$txt = (string) $blk['text'];
+			// Wurde die Antwort wegen der Laengengrenze abgeschnitten, bis zum letzten vollstaendigen Satz kuerzen
+			if ( 'max_tokens' === ( $b['stop_reason'] ?? '' ) && preg_match( '/^(.*[.!?…"“”)])\s*[^.!?…"“”)]*$/su', $txt, $mm ) && mb_strlen( $mm[1] ) > 80 ) { $txt = $mm[1]; }
+			return array( true, $txt );
+		}
+	}
 	return array( false, 'Claude hat keinen Text geliefert.' );
 }
 

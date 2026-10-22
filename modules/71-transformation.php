@@ -383,7 +383,7 @@ add_action( 'wp_ajax_mxtf_chat', function () {
 	foreach ( array_slice( $h, -16 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => $x['t'] ); }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
-	$r = mxw_claude( mxtf_system( $t ), $msgs, 1200 );
+	$r = mxw_claude( mxtf_system( $t ), $msgs, 1600 );
 	if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	$h[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $h[] = array( 'r' => 'a', 't' => $r[1], 'ts' => time() );
 	update_user_meta( get_current_user_id(), 'mxtf_chat', array_slice( $h, -120 ) );
