@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 function mxnw_liste() {
 	return array(
 		'2026-10-22' => array(
-			'<b>Klartraum-Weg</b> (in Erprobung): offenes Stufen-Programm von der Traumerinnerung bis zu regelmäßigen Klarträumen, mit täglichen Übungen, Einflussfaktoren der Nacht, Auswertung aus dem Traumprotokoll und Traumgespräch am Morgen.',
+			'<b>Klartraum-Unterricht</b> (in Erprobung): Einzelunterricht mit einem Traumlehrer. Diagnose, was blockiert, dann Lektionen und Trainings über mehrere Tage mit täglichem Check-in: Traumerinnerung, 16 Reality Checks, Auslöser und Sätze vor dem Einschlafen, 10 Klartraum-Techniken, Klarträume halten. Ranglisten zeigen, was bei dir wirkt, und der Lehrer kann eigene Übungen in den Lehrplan setzen.',
 			'<b>Logbuch</b>, Baustein Beziehung: getrennt festhalten, wie sich die Nähe angefühlt hat und wie es tatsächlich war.',
 			'Das Geschenke-Banner erwähnt jetzt auch Zähler, Level, Abzeichen und Mein Fortschritt.',
 			'<b>Logbuch</b>: bei jeder Mahlzeit ausklappbar „Wie hat mein Körper reagiert?“, im Baustein Körper neu Schlafdauer, „genug Schlaf?“ und Gesamtgefühl des Körpers, alle 1-bis-5-Skalen mit Mitte beschriftet.',
