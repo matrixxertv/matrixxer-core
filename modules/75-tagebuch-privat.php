@@ -50,6 +50,8 @@ function mxtb_bausteine() {
 		) ),
 	);
 }
+// Eigene Liste je Einnahmezeit (solange keine gespeichert ist, gilt die frühere gemeinsame Liste)
+function mxtb_mittel_liste( $slot, $s = null ) { $s = $s ?: mxtb_set(); return isset( $s['mzl'][ $slot ] ) && is_array( $s['mzl'][ $slot ] ) ? $s['mzl'][ $slot ] : mxtb_liste( 'mi_tags', array(), $s ); }
 function mxtb_zeiten() {
 	return array( 'vorfrueh' => 'Vor dem Frühstück', 'frueh' => 'Frühstück', 'zw1' => 'Zwischendurch (vormittags)', 'mittag' => 'Mittag', 'zw2' => 'Zwischendurch (nachmittags)', 'abendbrot' => 'Abendbrot', 'abends' => 'Abends', 'nacht' => 'Nachts' );
 }
@@ -60,7 +62,7 @@ function mxtb_set() {
 	$s = get_user_meta( get_current_user_id(), 'mxtb_s', true ); $s = is_array( $s ) ? $s : array();
 	if ( ! isset( $s['an'] ) || ! is_array( $s['an'] ) ) { $s['an'] = array( 'zyklus', 'gefuehle', 'ernaehrung', 'trigger', 'beziehung', 'koerper', 'praxis' ); $s['v2'] = 1; }
 	elseif ( empty( $s['v2'] ) ) { if ( ! in_array( 'gefuehle', $s['an'], true ) ) { array_splice( $s['an'], in_array( 'zyklus', $s['an'], true ) ? 1 : 0, 0, array( 'gefuehle' ) ); } $s['v2'] = 1; }
-	foreach ( array( 'zyk', 'ov', 'pe', 'eigene', 'l', 'mz' ) as $k ) { if ( ! isset( $s[ $k ] ) || ! is_array( $s[ $k ] ) ) { $s[ $k ] = array(); } }
+	foreach ( array( 'zyk', 'ov', 'pe', 'eigene', 'l', 'mz', 'mzl' ) as $k ) { if ( ! isset( $s[ $k ] ) || ! is_array( $s[ $k ] ) ) { $s[ $k ] = array(); } }
 	return $s;
 }
 function mxtb_set_save( $s ) { update_user_meta( get_current_user_id(), 'mxtb_s', $s ); }
@@ -302,7 +304,7 @@ function mxtb_formular() {
 			$h .= mxtb_trigger_block( $cnt, array(), $opt ) . '</div><template id="mxtb-tpl">' . mxtb_trigger_block( '__I__', array(), $opt ) . '</template>'
 				. '<p style="margin:12px 0 0"><button type="button" class="mxk-btn mxk-btn2" id="mxtb-plus" data-n="' . ( $cnt + 1 ) . '" style="padding:9px 18px;font-size:15px">＋ Weiteren Trigger hinzufügen</button></p>';
 		}
-		if ( 'mittel' === $bid ) { $h .= mxtb_mittel_html( $f, $s, mxtb_liste( 'mi_tags', array(), $s ) ); }
+		if ( 'mittel' === $bid ) { $h .= mxtb_mittel_html( $f, $s ); }
 		foreach ( $b[3] as $k => $fl ) {
 			if ( ! empty( $fl[3] ) || 'trigger' === $bid ) { continue; }
 			if ( 'ernaehrung' === $bid && in_array( $k, array( 'ern_anz', 'ern_snack', 'ern_fasten' ), true ) ) { continue; }
@@ -332,13 +334,13 @@ function mxtb_meals_html( $f, $tags ) {
 	$o .= mxtb_feld_html( 'ern_fasten', 'wahl', 'Intermittierendes Fasten', mxtb_liste( 'ern_fasten', $def['ern_fasten'][2] ), $f['ern_fasten'] ?? null );
 	return $o;
 }
-function mxtb_mittel_html( $f, $s, $liste ) {
+function mxtb_mittel_html( $f, $s ) {
 	$z = $s['mz']; $zt = mxtb_zeiten(); $mz = isset( $f['mi_z'] ) && is_array( $f['mi_z'] ) ? $f['mi_z'] : array(); $o = '';
-	if ( ! $z ) { return '<p class="mxk-small">Wähle in den Einstellungen, zu welchen Zeiten du etwas nimmst (zum Beispiel Frühstück, Mittag, Abends). Dann erscheinen sie hier.</p>'; }
-	if ( ! $liste ) { $o .= '<p class="mxk-small">Noch keine Mittel angelegt. Schreibe sie bei einer Einnahmezeit unten bei „Anderes hinzufügen“ ein, zum Beispiel „Magnesium, Vitamin D“. Sie stehen dann überall zur Auswahl.</p>'; }
+	if ( ! $z ) { return '<p class="mxk-small">Wähle in den Einstellungen, zu welchen Zeiten du etwas nimmst (zum Beispiel Frühstück, Mittag, Abends). Dann erscheinen sie hier. Jede Zeit hat ihre eigene Liste.</p>'; }
 	foreach ( $zt as $k => $nm ) {
 		if ( ! in_array( $k, $z, true ) ) { continue; }
-		$o .= '<label class="mxtb-l">' . esc_html( $nm ) . '</label>' . ( $liste ? mxtb_chips_html( 'mz[' . $k . ']', $liste, $mz[ $k ] ?? array() ) : '' ) . mxtb_anderes_html( 'mz_an[' . $k . ']' );
+		$sel = $mz[ $k ] ?? array(); $liste = array_values( array_unique( array_merge( mxtb_mittel_liste( $k, $s ), $sel ) ) );
+		$o .= '<label class="mxtb-l">' . esc_html( $nm ) . '</label>' . ( $liste ? mxtb_chips_html( 'mz[' . $k . ']', $liste, $sel ) : '<p class="mxk-small">Noch nichts angelegt. Schreibe unten ein, was du zu dieser Zeit nimmst, zum Beispiel „Magnesium, Vitamin D“. Es bleibt nur für diese Zeit gespeichert.</p>' ) . mxtb_anderes_html( 'mz_an[' . $k . ']' );
 	}
 	return $o;
 }
@@ -363,7 +365,7 @@ function mxtb_liste_erweitern( &$s, $key, $aktuell, $neu ) { if ( ! $neu ) { ret
 add_action( 'admin_post_mxtb_save', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $d = mxtb_datum( $_POST['d'] ?? '' ); $fe = mxtb_felder( $s );
 	$x = array( 'st' => mxtb_wert( $_POST['st'] ?? 0 ), 'en' => mxtb_wert( $_POST['en'] ?? 0 ), 'tx' => mxtb_post_text( $_POST['tx'] ?? '' ), 'f' => array(), 'ts' => current_time( 'timestamp' ) );
-	$neuw = array();
+	$neuw = array(); $e0 = mxtb_eintraege(); $x_alt = isset( $e0[ $d ]['f']['mi_z'] ) && is_array( $e0[ $d ]['f']['mi_z'] ) ? $e0[ $d ]['f']['mi_z'] : array();
 	foreach ( $fe as $k => $fl ) {
 		$typ = $fl[0]; if ( ! empty( $fl[4] ) || 'trigger' === $fl[3] ) { continue; }
 		$raw = $_POST[ 'f_' . $k ] ?? null; $liste = $fl[2];
@@ -407,19 +409,20 @@ add_action( 'admin_post_mxtb_save', function () {
 		if ( $tr ) { $x['trig'] = array_slice( $tr, 0, 20 ); }
 		if ( $nw ) { mxtb_liste_erweitern( $s, 'tr_ausl', $fe['tr_ausl'][2] ?? array(), $nw ); }
 	}
-	// Nahrungsergänzungen je Einnahmezeit, abgeleitet: alle Mittel des Tages
+	// Nahrungsergänzungen je Einnahmezeit (jede Zeit hat ihre eigene Liste), abgeleitet: alle Mittel des Tages
 	if ( mxtb_ein( 'mittel', $s ) && $s['mz'] ) {
-		$liste = mxtb_liste( 'mi_tags', array(), $s ); $mz = array(); $alle = array(); $nw = array();
+		$mz = array(); $alle = array();
 		foreach ( mxtb_zeiten() as $k => $nm ) {
 			if ( ! in_array( $k, $s['mz'], true ) ) { continue; }
-			$an = mxtb_liste_aus_text( wp_unslash( $_POST['mz_an'][ $k ] ?? '' ), 6 ); $t = array();
-			foreach ( $an as $w ) { if ( ! in_array( $w, $liste, true ) ) { $liste[] = $w; $nw[] = $w; } }
-			foreach ( (array) ( $_POST['mz'][ $k ] ?? array() ) as $r ) { $r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $liste, true ) && ! in_array( $r, $t, true ) ) { $t[] = $r; } }
+			$liste = mxtb_mittel_liste( $k, $s ); $an = mxtb_liste_aus_text( wp_unslash( $_POST['mz_an'][ $k ] ?? '' ), 6 ); $t = array(); $nw = array();
+			foreach ( $an as $w ) { if ( ! in_array( $w, $liste, true ) ) { $nw[] = $w; } }
+			$gueltig = array_merge( $liste, $nw );
+			foreach ( (array) ( $_POST['mz'][ $k ] ?? array() ) as $r ) { $r = sanitize_text_field( wp_unslash( $r ) ); if ( ! in_array( $r, $t, true ) && ( in_array( $r, $gueltig, true ) || in_array( $r, (array) ( $x_alt[ $k ] ?? array() ), true ) ) ) { $t[] = $r; } }
 			foreach ( $an as $w ) { if ( ! in_array( $w, $t, true ) ) { $t[] = $w; } }
 			if ( $t ) { $mz[ $k ] = $t; $alle = array_merge( $alle, $t ); }
+			if ( $nw ) { $s['mzl'][ $k ] = array_slice( array_values( array_unique( array_merge( $liste, $nw ) ) ), 0, 60 ); }
 		}
 		if ( $mz ) { $x['f']['mi_z'] = $mz; $x['f']['mi_tags'] = array_values( array_unique( $alle ) ); }
-		if ( $nw ) { mxtb_liste_erweitern( $s, 'mi_tags', mxtb_liste( 'mi_tags', array(), $s ), $nw ); }
 	}
 	foreach ( $neuw as $k => $w ) {
 		if ( 0 === strpos( $k, 'e_' ) ) { foreach ( $s['eigene'] as $i => $ei ) { if ( 'e_' . $ei['id'] === $k ) { $s['eigene'][ $i ]['opt'] = array_slice( array_values( array_unique( array_merge( $ei['opt'], $w ) ) ), 0, 60 ); } } }
@@ -463,6 +466,7 @@ add_action( 'admin_post_mxtb_einst', function () {
 	$s['eigene'] = array_slice( $eig, 0, 12 );
 	$gz = array_map( 'sanitize_key', (array) ( $_POST['mz'] ?? array() ) ); $mz = array();
 	foreach ( array_keys( mxtb_zeiten() ) as $k ) { if ( in_array( $k, $gz, true ) ) { $mz[] = $k; } } $s['mz'] = $mz;
+	foreach ( array_keys( mxtb_zeiten() ) as $k ) { if ( isset( $_POST[ 'mzl_' . $k ] ) ) { $s['mzl'][ $k ] = mxtb_liste_aus_text( wp_unslash( $_POST[ 'mzl_' . $k ] ), 60 ); } }
 	foreach ( array( 'zyk_text' => 'zyk', 'pe_text' => 'pe', 'ov_text' => 'ov' ) as $pk => $sk ) { if ( isset( $_POST[ $pk ] ) ) { $z = array(); foreach ( preg_split( '/[\s,;]+/', (string) wp_unslash( $_POST[ $pk ] ) ) as $dd ) { if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dd ) && strtotime( $dd ) ) { $z[] = $dd; } } sort( $z ); $s[ $sk ] = array_values( array_unique( $z ) ); } }
 	mxtb_set_save( $s ); mxtb_back( array( 'v' => 'einst', 'tm' => 'einst' ) );
 } );
@@ -492,11 +496,16 @@ function mxtb_einstellungen() {
 	$i = '<p class="mxk-small">Hake an, was in deinem Eintrag erscheinen soll. Bereits eingetragene Daten bleiben erhalten, auch wenn du einen Baustein ausschaltest.</p><div class="mxtb-chk">';
 	foreach ( $bs as $bid => $b ) { $i .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $bid ) . '"' . ( in_array( $bid, $s['an'], true ) ? ' checked' : '' ) . '><span><b>' . $b[0] . ' ' . esc_html( $b[1] ) . '</b><br><small>' . esc_html( $b[2] ) . '</small></span></label>'; }
 	$h = $act . mxtb_sec( 'Welche Bausteine willst du nutzen?', $i . '</div>' );
-	$i = '<p class="mxk-small">Wähle nur die Zeiten, die du brauchst. Sie erscheinen im Baustein „Nahrungsergänzungen und Mittel“. Keine Zeit ist vorausgewählt.</p><div class="mxtb-chk">';
+	$i = '<p class="mxk-small">Wähle nur die Zeiten, die du brauchst. Sie erscheinen im Baustein „Nahrungsergänzungen und Mittel“. Keine Zeit ist vorausgewählt. Jede Zeit hat ihre eigene Liste.</p><div class="mxtb-chk">';
 	foreach ( mxtb_zeiten() as $k => $nm ) { $i .= '<label><input type="checkbox" name="mz[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $s['mz'], true ) ? ' checked' : '' ) . '>' . esc_html( $nm ) . '</label>'; }
-	$h .= mxtb_sec( '💊 Einnahmezeiten für Nahrungsergänzungen', $i . '</div>', false );
+	$i .= '</div>';
+	if ( $s['mz'] ) {
+		$i .= '<p class="mxk-small" style="margin-top:12px">Was du zu welcher Zeit nimmst (mit Komma getrennt). Neue Wörter kannst du auch direkt im Eintrag eintragen.</p>';
+		foreach ( mxtb_zeiten() as $k => $nm ) { if ( in_array( $k, $s['mz'], true ) ) { $i .= '<label class="mxtb-l" for="mxtb-mzl-' . esc_attr( $k ) . '">' . esc_html( $nm ) . '</label><textarea id="mxtb-mzl-' . esc_attr( $k ) . '" name="mzl_' . esc_attr( $k ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', mxtb_mittel_liste( $k, $s ) ) ) . '</textarea>'; } }
+	} else { $i .= '<p class="mxk-small" style="margin-top:12px">Nach dem Speichern erscheint hier für jede gewählte Zeit ein eigenes Listenfeld.</p>'; }
+	$h .= mxtb_sec( '💊 Einnahmezeiten für Nahrungsergänzungen', $i, false );
 	$i = '<p class="mxk-small">Schreibe die Wörter mit Komma getrennt. Neue Wörter kannst du auch direkt im Eintrag bei „Anderes hinzufügen“ eintragen, sie landen dann automatisch hier.</p>';
-	foreach ( $bs as $bid => $b ) { foreach ( $b[3] as $k => $fl ) { if ( isset( $fl[2] ) ) { $i .= '<label class="mxtb-l" for="mxtb-l-' . esc_attr( $k ) . '">' . $b[0] . ' ' . esc_html( $b[1] ) . ': ' . esc_html( $fl[1] ) . '</label><textarea id="mxtb-l-' . esc_attr( $k ) . '" name="l_' . esc_attr( $k ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', mxtb_liste( $k, $fl[2], $s ) ) ) . '</textarea>'; } } }
+	foreach ( $bs as $bid => $b ) { foreach ( $b[3] as $k => $fl ) { if ( isset( $fl[2] ) && 'mi_tags' !== $k ) { $i .= '<label class="mxtb-l" for="mxtb-l-' . esc_attr( $k ) . '">' . $b[0] . ' ' . esc_html( $b[1] ) . ': ' . esc_html( $fl[1] ) . '</label><textarea id="mxtb-l-' . esc_attr( $k ) . '" name="l_' . esc_attr( $k ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', mxtb_liste( $k, $fl[2], $s ) ) ) . '</textarea>'; } } }
 	$h .= mxtb_sec( 'Stichworte und Abhak-Liste anpassen', $i, false );
 	$i = '<p class="mxk-small">Zum Beispiel „Meditation“ mit den Stichworten „kurz, lang, Atemmeditation“. Jeder eigene Baustein ist eine Auswahl zum Antippen und wird mit ausgewertet.</p>';
 	foreach ( $s['eigene'] as $e ) { $i .= '<div class="mxtb-bs mxtb-a" style="padding:6px 16px 16px"><label class="mxtb-l">Name</label><input type="text" name="en_' . esc_attr( $e['id'] ) . '" value="' . esc_attr( $e['name'] ) . '"><label class="mxtb-l">Stichworte (mit Komma)</label><textarea name="eo_' . esc_attr( $e['id'] ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', $e['opt'] ) ) . '</textarea><div class="mxtb-chk" style="margin-top:8px"><label><input type="checkbox" name="edel_' . esc_attr( $e['id'] ) . '" value="1">Diesen Baustein entfernen</label></div></div>'; }
