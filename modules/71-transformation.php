@@ -386,13 +386,48 @@ add_action( 'wp_ajax_mxtf_chat', function () {
 	$r = mxw_claude( mxtf_system( $t ), $msgs, 1600 );
 	if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	$h[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $h[] = array( 'r' => 'a', 't' => $r[1], 'ts' => time() );
-	update_user_meta( get_current_user_id(), 'mxtf_chat', array_slice( $h, -120 ) );
+	$h = array_slice( $h, -120 ); update_user_meta( get_current_user_id(), 'mxtf_chat', $h ); mxtf_gespr_speichern( $h );
+	// Alle 3 neuen Nachrichten von dir: Gedaechtnis im Hintergrund nachziehen (die Antwort geht vorher raus)
+	$mem = (int) get_user_meta( get_current_user_id(), 'mxtf_chat_mem', true ); if ( $mem > count( $h ) ) { $mem = 0; }
+	if ( count( $h ) - $mem >= 6 ) { mxtf_senden_dann( $r[1], function () use ( $h, $mem ) { mxtf_gedaechtnis_update( 'Freies Gespräch', array_slice( $h, $mem ) ); update_user_meta( get_current_user_id(), 'mxtf_chat_mem', count( $h ) ); } ); }
 	wp_send_json_success( $r[1] );
 } );
+// Antwort sofort senden, danach die langsame Arbeit erledigen
+function mxtf_senden_dann( $daten, $fn ) {
+	ignore_user_abort( true ); @set_time_limit( 120 );
+	$a = wp_json_encode( array( 'success' => true, 'data' => $daten ) );
+	nocache_headers(); header( 'Content-Type: application/json; charset=utf-8' ); header( 'Content-Length: ' . strlen( $a ) ); header( 'Connection: close' ); echo $a;
+	if ( function_exists( 'litespeed_finish_request' ) ) { litespeed_finish_request(); } elseif ( function_exists( 'fastcgi_finish_request' ) ) { fastcgi_finish_request(); } else { while ( ob_get_level() > 0 ) { @ob_end_flush(); } flush(); }
+	$fn(); exit;
+}
+// Jedes freie Gespraech bleibt gespeichert (Liste "Meine Gespraeche"), schon waehrend du schreibst
+function mxtf_gespr_speichern( $h ) {
+	$uid = get_current_user_id(); $l = get_user_meta( $uid, 'mxtf_gespr', true ); $l = is_array( $l ) ? $l : array();
+	$cid = (string) get_user_meta( $uid, 'mxtf_chat_id', true ); if ( '' === $cid ) { $cid = wp_generate_password( 8, false ); update_user_meta( $uid, 'mxtf_chat_id', $cid ); }
+	$l[ $cid ] = array( 'ts' => isset( $l[ $cid ]['ts'] ) ? $l[ $cid ]['ts'] : current_time( 'timestamp' ), 'msgs' => $h );
+	if ( count( $l ) > 200 ) { $l = array_slice( $l, -200, null, true ); }
+	update_user_meta( $uid, 'mxtf_gespr', $l );
+}
+function mxtf_gespraeche_html() {
+	$l = get_user_meta( get_current_user_id(), 'mxtf_gespr', true ); $l = is_array( $l ) ? $l : array();
+	$h = '<div class="mxk-card"><h3>Meine Gespräche</h3><p class="mxk-small">Jedes freie Gespräch mit ' . esc_html( mxtf_name() ) . ' wird hier gespeichert, schon während du schreibst.</p></div>';
+	if ( ! $l ) { return $h . '<div class="mxk-card"><p>Noch kein Gespräch. Sobald du mit ' . esc_html( mxtf_name() ) . ' sprichst, erscheint es hier.</p></div>'; }
+	foreach ( array_reverse( $l, true ) as $x ) {
+		$erste = ''; foreach ( $x['msgs'] as $m ) { if ( 'u' === $m['r'] ) { $erste = mb_substr( $m['t'], 0, 60 ); break; } }
+		$h .= '<details class="mxtf-b"><summary>' . esc_html( wp_date( 'j.n.Y, H:i', (int) $x['ts'] ) . ( $erste ? ' · ' . $erste . ( mb_strlen( $erste ) >= 60 ? ' …' : '' ) : '' ) ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">';
+		foreach ( $x['msgs'] as $m ) { $h .= mxtf_bubble( 'u' === $m['r'] ? 'u' : 'a', $m['t'] ); }
+		$h .= '</div></div></details>';
+	}
+	return $h;
+}
 add_action( 'wp_ajax_mxtf_chat_neu', function () {
 	check_ajax_referer( 'mxtf_chat' ); if ( ! mxtf_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
-	$c = mxtf_chat_lesen(); if ( count( $c ) >= 4 ) { mxtf_gedaechtnis_update( 'Freies Gespräch', $c ); mxtf_archiv_add( 'Freies Gespräch', $c ); }
-	delete_user_meta( get_current_user_id(), 'mxtf_chat' ); wp_send_json_success();
+	$c = mxtf_chat_lesen(); $uid = get_current_user_id(); $mem = (int) get_user_meta( $uid, 'mxtf_chat_mem', true ); if ( $mem > count( $c ) ) { $mem = 0; }
+	if ( $c ) { mxtf_gespr_speichern( $c ); }
+	delete_user_meta( $uid, 'mxtf_chat' ); delete_user_meta( $uid, 'mxtf_chat_id' ); delete_user_meta( $uid, 'mxtf_chat_mem' );
+	$rest = array_slice( $c, $mem );
+	if ( count( $rest ) >= 2 ) { mxtf_senden_dann( null, function () use ( $rest ) { mxtf_gedaechtnis_update( 'Freies Gespräch', $rest ); } ); }
+	wp_send_json_success();
 } );
 
 function mxtf_form( $aktion, $felder, $knopf, $cls = 'mxk-btn mxk-btn2' ) {
@@ -460,6 +495,7 @@ function mxtf_html( $uid ) {
 		$sz = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); $al = mxtf_sitzungen();
 		if ( isset( $al[ $sz ] ) ) { return $h . $zur . '<div class="mxk-card"><p class="mxk-small">' . esc_html( $al[ $sz ]['modul'] ) . '</p><h3>' . esc_html( $al[ $sz ]['titel'] ) . '</h3></div>' . mxtf_nachlesen_html( $sz, $al[ $sz ], true ) . '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url_sitzung( $sz ) ) . '">Zur Sitzung</a></p>'; }
 	}
+	if ( 'gespraeche' === $v ) { return $h . $zur . mxtf_gespraeche_html(); }
 	if ( 'gedaechtnis' === $v ) { return $h . $zur . mxtf_gedaechtnis_html(); }
 	if ( 'begleiter' === $v ) { return $h . $zur . mxtf_begleiter( $t ); }
 	if ( 'sitzung' === $v && function_exists( 'mxtf_sitzung_html' ) ) { return $h . mxtf_sitzung_html( sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ) ); }
@@ -504,7 +540,7 @@ function mxtf_html( $uid ) {
 		return $h;
 	}
 
-	$zw = '<details class="mxtf-b"><summary>⚡ Alltagstools</summary><div style="padding:0 12px 12px"><div class="mxtf-hub"><a href="' . esc_url( mxtf_url( array( 't' => 'trigger' ) ) ) . '">⚡ Mich hat etwas getriggert<small>In 30 Sekunden festhalten</small></a><a href="' . esc_url( mxtf_url( array( 't' => 'mini' ) ) ) . '">🌅 Meine 2 Minuten<small>Jeden Tag kurz</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Woran sich ' . esc_html( mxtf_name() ) . ' über dich erinnert<small>Ansehen und ändern</small></a></div>';
+	$zw = '<details class="mxtf-b"><summary>⚡ Alltagstools</summary><div style="padding:0 12px 12px"><div class="mxtf-hub"><a href="' . esc_url( mxtf_url( array( 't' => 'trigger' ) ) ) . '">⚡ Mich hat etwas getriggert<small>In 30 Sekunden festhalten</small></a><a href="' . esc_url( mxtf_url( array( 't' => 'mini' ) ) ) . '">🌅 Meine 2 Minuten<small>Jeden Tag kurz</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Woran sich ' . esc_html( mxtf_name() ) . ' über dich erinnert<small>Ansehen und ändern</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gespraeche' ) ) ) . '">🗂 Meine Gespräche<small>Frühere Gespräche nachlesen</small></a></div>';
 	$tm = mxtf_themen();
 	if ( isset( $tm['verankern'] ) ) {
 		$zw .= '<details class="mxtf-b"><summary>' . esc_html( $tm['verankern'][0] ) . '</summary>';
