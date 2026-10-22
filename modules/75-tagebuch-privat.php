@@ -60,7 +60,7 @@ function mxtb_set() {
 	$s = get_user_meta( get_current_user_id(), 'mxtb_s', true ); $s = is_array( $s ) ? $s : array();
 	if ( ! isset( $s['an'] ) || ! is_array( $s['an'] ) ) { $s['an'] = array( 'zyklus', 'gefuehle', 'ernaehrung', 'trigger', 'beziehung', 'koerper', 'praxis' ); $s['v2'] = 1; }
 	elseif ( empty( $s['v2'] ) ) { if ( ! in_array( 'gefuehle', $s['an'], true ) ) { array_splice( $s['an'], in_array( 'zyklus', $s['an'], true ) ? 1 : 0, 0, array( 'gefuehle' ) ); } $s['v2'] = 1; }
-	foreach ( array( 'zyk', 'eigene', 'l', 'mz' ) as $k ) { if ( ! isset( $s[ $k ] ) || ! is_array( $s[ $k ] ) ) { $s[ $k ] = array(); } }
+	foreach ( array( 'zyk', 'ov', 'pe', 'eigene', 'l', 'mz' ) as $k ) { if ( ! isset( $s[ $k ] ) || ! is_array( $s[ $k ] ) ) { $s[ $k ] = array(); } }
 	return $s;
 }
 function mxtb_set_save( $s ) { update_user_meta( get_current_user_id(), 'mxtb_s', $s ); }
@@ -95,29 +95,53 @@ function mxtb_eintraege_save( $e ) { ksort( $e ); update_user_meta( get_current_
 function mxtb_datum( $d ) { $d = (string) $d; if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) && strtotime( $d ) && $d <= wp_date( 'Y-m-d' ) ) { return $d; } return wp_date( 'Y-m-d' ); }
 function mxtb_tage( $a, $b ) { return (int) round( ( strtotime( $b . ' 12:00' ) - strtotime( $a . ' 12:00' ) ) / DAY_IN_SECONDS ); }
 
-// Zyklus: Tag und Phase (Schätzung aus den Periodenstarts)
+// Zyklus: Modell aus Periodenstarts, Periodenende und bestätigtem Eisprung (je mehr Daten, desto genauer)
 function mxtb_zyklus_laenge( $s ) {
 	$z = $s['zyk']; sort( $z ); $iv = array();
 	for ( $i = 1; $i < count( $z ); $i++ ) { $n = mxtb_tage( $z[ $i - 1 ], $z[ $i ] ); if ( $n >= 20 && $n <= 45 ) { $iv[] = $n; } }
 	$iv = array_slice( $iv, -6 );
 	return $iv ? (int) round( array_sum( $iv ) / count( $iv ) ) : 28;
 }
+function mxtb_zyklus_modell( $s ) {
+	static $c = array(); $key = md5( wp_json_encode( array( $s['zyk'], $s['ov'], $s['pe'] ) ) ); if ( isset( $c[ $key ] ) ) { return $c[ $key ]; }
+	$z = $s['zyk']; sort( $z ); $ov = $s['ov']; sort( $ov ); $pe = $s['pe']; sort( $pe );
+	$len = mxtb_zyklus_laenge( $s ); $offs = array(); $lut = array(); $pl = array();
+	for ( $i = 0; $i < count( $z ); $i++ ) {
+		$nx = $z[ $i + 1 ] ?? null; $ende = $nx ?: wp_date( 'Y-m-d', strtotime( $z[ $i ] . ' 12:00' ) + 60 * DAY_IN_SECONDS );
+		foreach ( $ov as $o ) { if ( $o >= $z[ $i ] && $o < $ende ) { $offs[] = mxtb_tage( $z[ $i ], $o ) + 1; if ( $nx ) { $lut[] = mxtb_tage( $o, $nx ); } break; } }
+		foreach ( $pe as $p ) { if ( $p >= $z[ $i ] && $p < $ende && mxtb_tage( $z[ $i ], $p ) <= 12 ) { $pl[] = mxtb_tage( $z[ $i ], $p ) + 1; break; } }
+	}
+	$lut = array_slice( $lut, -6 ); $offs = array_slice( $offs, -6 ); $pl = array_slice( $pl, -6 );
+	$lt = $lut ? (int) round( array_sum( $lut ) / count( $lut ) ) : 14;
+	if ( $lut ) { $ovt = $len - $lt; } elseif ( $offs ) { $ovt = (int) round( array_sum( $offs ) / count( $offs ) ); } else { $ovt = $len - 14; }
+	return $c[ $key ] = array( 'len' => $len, 'ov' => max( 6, $ovt ), 'lut' => $lt, 'plen' => $pl ? (int) round( array_sum( $pl ) / count( $pl ) ) : 5, 'zyk' => max( 0, count( $z ) - 1 ), 'ovn' => count( $offs ) );
+}
 function mxtb_phase( $datum, $s = null ) {
 	$s = $s ?: mxtb_set(); if ( ! $s['zyk'] ) { return null; }
-	$z = $s['zyk']; sort( $z ); $start = null;
-	foreach ( $z as $x ) { if ( $x <= $datum ) { $start = $x; } }
+	$z = $s['zyk']; sort( $z ); $start = null; $nx = null;
+	foreach ( $z as $x ) { if ( $x <= $datum ) { $start = $x; } elseif ( null === $nx ) { $nx = $x; } }
 	if ( null === $start ) { return null; }
-	$tag = mxtb_tage( $start, $datum ) + 1; $len = mxtb_zyklus_laenge( $s );
+	$mo = mxtb_zyklus_modell( $s ); $tag = mxtb_tage( $start, $datum ) + 1;
+	$len = $nx ? mxtb_tage( $start, $nx ) : $mo['len']; // abgeschlossene Zyklen: echte Länge
 	if ( $tag > $len + 10 ) { return null; }
-	$ov = $len - 14; $bis = $len + 1 - $tag;
-	if ( $tag <= 5 ) { $p = 'periode'; } elseif ( $tag < $ov - 1 ) { $p = 'vor'; } elseif ( $tag <= $ov + 1 ) { $p = 'eisprung'; } elseif ( $bis <= 4 ) { $p = 'vorper'; } elseif ( $tag <= $ov + 6 ) { $p = 'nach1'; } else { $p = 'nach2'; }
-	return array( 'tag' => $tag, 'phase' => $p, 'len' => $len, 'bis_ov' => $ov - $tag, 'bis_per' => $bis );
+	$ov = $nx ? max( 6, $len - $mo['lut'] ) : $mo['ov']; $fest = false; $plen = $mo['plen'];
+	foreach ( $s['ov'] as $o ) { if ( $o >= $start && ( null === $nx || $o < $nx ) ) { $ov = mxtb_tage( $start, $o ) + 1; $fest = true; break; } }
+	foreach ( $s['pe'] as $p ) { if ( $p >= $start && ( null === $nx || $p < $nx ) && mxtb_tage( $start, $p ) <= 12 ) { $plen = mxtb_tage( $start, $p ) + 1; break; } }
+	$bis = $len + 1 - $tag;
+	if ( $tag <= $plen ) { $p = 'periode'; } elseif ( $tag < $ov - 1 ) { $p = 'vor'; } elseif ( $tag <= $ov + 1 ) { $p = 'eisprung'; } elseif ( $bis <= 4 ) { $p = 'vorper'; } elseif ( $tag <= $ov + 6 ) { $p = 'nach1'; } else { $p = 'nach2'; }
+	return array( 'tag' => $tag, 'phase' => $p, 'len' => $len, 'ov' => $ov, 'ov_fest' => $fest, 'plen' => $plen, 'bis_ov' => $ov - $tag, 'bis_per' => $bis, 'abgeschlossen' => (bool) $nx, 'modell' => $mo );
 }
 function mxtb_zyklus_text( $ph ) {
 	$o = $ph['bis_ov']; $p = $ph['bis_per'];
-	$t1 = $o > 1 ? 'noch <b>' . $o . ' Tage</b> bis zum Eisprung' : ( 1 === $o ? '<b>morgen</b> ist der Eisprung' : ( 0 === $o ? '<b>heute</b> ist der Eisprung' : 'Eisprung vor <b>' . abs( $o ) . ' Tag' . ( -1 === $o ? '' : 'en' ) . '</b>' ) );
+	if ( $ph['ov_fest'] ) { $t1 = 'Eisprung eingetragen: Zyklustag <b>' . (int) $ph['ov'] . '</b>' . ( $o < 0 ? ' (vor ' . abs( $o ) . ' Tag' . ( -1 === $o ? '' : 'en' ) . ')' : '' ); }
+	else { $t1 = $o > 1 ? 'noch <b>' . $o . ' Tage</b> bis zum Eisprung' : ( 1 === $o ? '<b>morgen</b> ist der Eisprung' : ( 0 === $o ? '<b>heute</b> ist der Eisprung' : 'Eisprung vor <b>' . abs( $o ) . ' Tag' . ( -1 === $o ? '' : 'en' ) . '</b>' ) ); }
+	if ( $ph['abgeschlossen'] ) { return $t1 . '<br>Zyklus dauerte ' . (int) $ph['len'] . ' Tage'; }
 	$t2 = $p > 1 ? 'noch <b>' . $p . ' Tage</b> bis zur nächsten Periode' : ( 1 === $p ? 'die nächste Periode wird <b>morgen</b> erwartet' : ( 0 === $p ? 'die nächste Periode wird <b>heute</b> erwartet' : 'die Periode ist seit <b>' . abs( $p ) . ' Tag' . ( -1 === $p ? '' : 'en' ) . '</b> überfällig' ) );
 	return $t1 . '<br>' . $t2;
+}
+function mxtb_zyklus_basis( $ph ) {
+	$m = $ph['modell'];
+	return 'Schätzung aus ' . ( $m['zyk'] ? ( 1 === $m['zyk'] ? '1 abgeschlossenen Zyklus' : (int) $m['zyk'] . ' abgeschlossenen Zyklen' ) : 'Standardwerten (noch kein abgeschlossener Zyklus)' ) . ': Zyklus ca. ' . (int) $m['len'] . ' Tage, Eisprung ca. Tag ' . (int) $m['ov'] . ', Periode ca. ' . (int) $m['plen'] . ' Tage' . ( $m['ovn'] ? ' (mit ' . (int) $m['ovn'] . ' eingetragenen Eisprüngen)' : '' ) . '.';
 }
 
 function mxtb_wert( $v ) { $v = (int) $v; return $v >= 1 && $v <= 5 ? $v : 0; }
@@ -132,7 +156,7 @@ function mxtb_hat_daten( $bid, $x, $s, $d ) {
 	if ( ! $x ) { return false; }
 	$b = mxtb_bausteine(); $f = $x['f'] ?? array();
 	if ( 'trigger' === $bid ) { return ! empty( $x['trig'] ); }
-	if ( 'zyklus' === $bid && in_array( $d, $s['zyk'], true ) ) { return true; }
+	if ( 'zyklus' === $bid && ( in_array( $d, $s['zyk'], true ) || in_array( $d, $s['ov'], true ) || in_array( $d, $s['pe'], true ) ) ) { return true; }
 	if ( 'ernaehrung' === $bid && ! empty( $f['ern_m'] ) ) { return true; }
 	if ( 'mittel' === $bid && ! empty( $f['mi_z'] ) ) { return true; }
 	if ( 0 === strpos( $bid, 'eigen-' ) ) { return ! empty( $f[ 'e_' . substr( $bid, 6 ) ] ); }
@@ -263,9 +287,12 @@ function mxtb_formular() {
 		$hat = mxtb_hat_daten( $bid, $x, $s, $d );
 		$h .= '<details class="mxtb-bs ' . ( 0 === $n % 2 ? 'mxtb-a' : 'mxtb-b' ) . '"' . ( $hat ? ' open' : '' ) . '><summary><span>' . $b[0] . ' ' . esc_html( $b[1] ) . ( $hat ? '<i class="mxtb-dot" title="Für diesen Tag eingetragen"></i>' : '' ) . '</span></summary>'; $n++;
 		if ( 'zyklus' === $bid ) {
-			$ph = mxtb_phase( $d, $s ); $pn = mxtb_phasen(); $ist_start = in_array( $d, $s['zyk'], true );
-			$h .= '<div class="mxtb-info">' . ( $ph ? 'Zyklustag <b>' . (int) $ph['tag'] . '</b> · ' . esc_html( $pn[ $ph['phase'] ] ) . '<br>' . mxtb_zyklus_text( $ph ) . '<br><span class="mxtb-mini">Schätzung, Zykluslänge ca. ' . (int) $ph['len'] . ' Tage</span>' : 'Trage unten den ersten Tag deiner Periode ein, dann erscheinen Zyklustag, Phase und die Tage bis Eisprung und Periode.' ) . '</div>'
-				. '<div class="mxtb-chk"><label><input type="checkbox" name="zyk_start" value="1"' . ( $ist_start ? ' checked' : '' ) . '>Meine Periode hat an diesem Tag begonnen</label></div>';
+			$ph = mxtb_phase( $d, $s ); $pn = mxtb_phasen(); $ist_start = in_array( $d, $s['zyk'], true ); $ist_ende = in_array( $d, $s['pe'], true ); $ist_ov = in_array( $d, $s['ov'], true );
+			$h .= '<div class="mxtb-info">' . ( $ph ? 'Zyklustag <b>' . (int) $ph['tag'] . '</b> · ' . esc_html( $pn[ $ph['phase'] ] ) . '<br>' . mxtb_zyklus_text( $ph ) . '<br><span class="mxtb-mini">' . esc_html( mxtb_zyklus_basis( $ph ) ) . '</span>' : 'Trage unten den ersten Tag deiner Periode ein, dann erscheinen Zyklustag, Phase und die Tage bis Eisprung und Periode.' ) . '</div>'
+				. '<div class="mxtb-chk"><label><input type="checkbox" name="zyk_start" value="1"' . ( $ist_start ? ' checked' : '' ) . '>Meine Periode hat an diesem Tag begonnen</label>'
+				. '<label><input type="checkbox" name="zyk_ende" value="1"' . ( $ist_ende ? ' checked' : '' ) . '>Letzter Tag der Blutung (Periode zu Ende)</label>'
+				. '<label><input type="checkbox" name="zyk_ov" value="1"' . ( $ist_ov ? ' checked' : '' ) . '>Eisprung war an diesem Tag (bestätigt, zum Beispiel Test oder Körpergefühl)</label></div>'
+				. '<p class="mxk-small">Tipp: Du kannst über „Tag davor“ oder das Datum auch frühere Perioden und Eisprünge nachtragen. Je mehr du einträgst, desto genauer wird die Zykluslänge berechnet.</p>';
 		}
 		if ( 'ernaehrung' === $bid ) { $h .= mxtb_meals_html( $f, mxtb_liste( 'ern_tags', $b[3]['ern_tags'][2], $s ) ); }
 		if ( 'trigger' === $bid ) {
@@ -398,15 +425,18 @@ add_action( 'admin_post_mxtb_save', function () {
 		if ( 0 === strpos( $k, 'e_' ) ) { foreach ( $s['eigene'] as $i => $ei ) { if ( 'e_' . $ei['id'] === $k ) { $s['eigene'][ $i ]['opt'] = array_slice( array_values( array_unique( array_merge( $ei['opt'], $w ) ) ), 0, 60 ); } } }
 		else { mxtb_liste_erweitern( $s, $k, $fe[ $k ][2], $w ); }
 	}
+	$zy_post = false;
 	if ( mxtb_ein( 'zyklus', $s ) ) {
-		$z = $s['zyk']; $ist = in_array( $d, $z, true );
-		if ( ! empty( $_POST['zyk_start'] ) && ! $ist ) { $z[] = $d; } elseif ( empty( $_POST['zyk_start'] ) && $ist ) { $z = array_values( array_diff( $z, array( $d ) ) ); }
-		sort( $z ); $s['zyk'] = array_values( array_unique( $z ) );
+		foreach ( array( 'zyk_start' => 'zyk', 'zyk_ende' => 'pe', 'zyk_ov' => 'ov' ) as $pk => $sk ) {
+			$z = $s[ $sk ]; $ist = in_array( $d, $z, true );
+			if ( ! empty( $_POST[ $pk ] ) ) { $zy_post = true; if ( ! $ist ) { $z[] = $d; } } elseif ( $ist ) { $z = array_values( array_diff( $z, array( $d ) ) ); }
+			sort( $z ); $s[ $sk ] = array_values( array_unique( $z ) );
+		}
 	}
 	mxtb_set_save( $s );
 	$e = mxtb_eintraege();
 	if ( ! $x['st'] && ! $x['en'] && '' === $x['tx'] && ! $x['f'] && empty( $x['trig'] ) ) {
-		if ( in_array( $d, $s['zyk'], true ) || ! empty( $_POST['zyk_start'] ) ) { mxtb_back( array( 'd' => $d, 'tm' => 'ok' ) ); }
+		if ( $zy_post || in_array( $d, $s['zyk'], true ) || in_array( $d, $s['ov'], true ) || in_array( $d, $s['pe'], true ) ) { mxtb_back( array( 'd' => $d, 'tm' => 'ok' ) ); }
 		mxtb_back( array( 'd' => $d, 'tm' => 'leer' ) );
 	}
 	$e[ $d ] = $x; mxtb_eintraege_save( $e );
@@ -433,7 +463,7 @@ add_action( 'admin_post_mxtb_einst', function () {
 	$s['eigene'] = array_slice( $eig, 0, 12 );
 	$gz = array_map( 'sanitize_key', (array) ( $_POST['mz'] ?? array() ) ); $mz = array();
 	foreach ( array_keys( mxtb_zeiten() ) as $k ) { if ( in_array( $k, $gz, true ) ) { $mz[] = $k; } } $s['mz'] = $mz;
-	if ( isset( $_POST['zyk_text'] ) ) { $z = array(); foreach ( preg_split( '/[\s,;]+/', (string) wp_unslash( $_POST['zyk_text'] ) ) as $dd ) { if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dd ) && strtotime( $dd ) ) { $z[] = $dd; } } sort( $z ); $s['zyk'] = array_values( array_unique( $z ) ); }
+	foreach ( array( 'zyk_text' => 'zyk', 'pe_text' => 'pe', 'ov_text' => 'ov' ) as $pk => $sk ) { if ( isset( $_POST[ $pk ] ) ) { $z = array(); foreach ( preg_split( '/[\s,;]+/', (string) wp_unslash( $_POST[ $pk ] ) ) as $dd ) { if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dd ) && strtotime( $dd ) ) { $z[] = $dd; } } sort( $z ); $s[ $sk ] = array_values( array_unique( $z ) ); } }
 	mxtb_set_save( $s ); mxtb_back( array( 'v' => 'einst', 'tm' => 'einst' ) );
 } );
 function mxtb_tag_text( $x, $fe, $s, $d ) {
@@ -472,7 +502,13 @@ function mxtb_einstellungen() {
 	foreach ( $s['eigene'] as $e ) { $i .= '<div class="mxtb-bs mxtb-a" style="padding:6px 16px 16px"><label class="mxtb-l">Name</label><input type="text" name="en_' . esc_attr( $e['id'] ) . '" value="' . esc_attr( $e['name'] ) . '"><label class="mxtb-l">Stichworte (mit Komma)</label><textarea name="eo_' . esc_attr( $e['id'] ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', $e['opt'] ) ) . '</textarea><div class="mxtb-chk" style="margin-top:8px"><label><input type="checkbox" name="edel_' . esc_attr( $e['id'] ) . '" value="1">Diesen Baustein entfernen</label></div></div>'; }
 	$i .= '<div class="mxtb-bs mxtb-b" style="padding:6px 16px 16px"><label class="mxtb-l" for="mxtb-nn">Neuer Baustein: Name</label><input type="text" id="mxtb-nn" name="neu_name" placeholder="z. B. Meditation"><label class="mxtb-l" for="mxtb-no">Stichworte (mit Komma)</label><textarea id="mxtb-no" name="neu_opt" style="min-height:56px" placeholder="z. B. kurz, lang, Atemmeditation"></textarea></div>';
 	$h .= mxtb_sec( 'Eigene Bausteine', $i, false );
-	if ( in_array( 'zyklus', $s['an'], true ) ) { $h .= mxtb_sec( 'Periodenbeginn (Zyklus)', '<p class="mxk-small">Ein Datum pro Zeile im Format 2026-10-03. Normalerweise trägst du den Beginn direkt im Eintrag ein. Hier kannst du frühere Zyklen nachtragen oder Fehler korrigieren.</p><textarea name="zyk_text" style="min-height:90px">' . esc_textarea( implode( "\n", $s['zyk'] ) ) . '</textarea>', false ); }
+	if ( in_array( 'zyklus', $s['an'], true ) ) {
+		$i = '<p class="mxk-small">Ein Datum pro Zeile im Format 2026-10-03. Normalerweise trägst du alles direkt im Eintrag ein. Hier kannst du frühere Zyklen nachtragen oder Fehler korrigieren. Je mehr Perioden und Eisprünge du einträgst, desto genauer rechnet das Tagebuch deine Zykluslänge und den Eisprung aus.</p>'
+			. '<label class="mxtb-l" for="mxtb-zt">Periodenbeginn (erster Tag der Blutung)</label><textarea id="mxtb-zt" name="zyk_text" style="min-height:90px">' . esc_textarea( implode( "\n", $s['zyk'] ) ) . '</textarea>'
+			. '<label class="mxtb-l" for="mxtb-pt">Letzter Tag der Blutung</label><textarea id="mxtb-pt" name="pe_text" style="min-height:70px">' . esc_textarea( implode( "\n", $s['pe'] ) ) . '</textarea>'
+			. '<label class="mxtb-l" for="mxtb-ot">Eisprung (bestätigt)</label><textarea id="mxtb-ot" name="ov_text" style="min-height:70px">' . esc_textarea( implode( "\n", $s['ov'] ) ) . '</textarea>';
+		$h .= mxtb_sec( '🌙 Zyklus: Daten nachtragen', $i, false );
+	}
 	$h .= '<p><button class="mxk-btn">Einstellungen speichern</button></p></form>';
 	$h .= mxtb_sec( 'Deine Daten', '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_export">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2">Alles als Text laden</button></form><p class="mxk-small">Löschen einzelner Tage geht im Verlauf.</p>', false );
 	return $h;
