@@ -32,6 +32,21 @@ function mxnw_liste() {
 	);
 }
 
+// Kachel neben "Hallo" (App und Handy): kleine Kachel, die Liste klappt darunter über die ganze Breite auf
+function mxnw_kachel() {
+	if ( ! is_user_logged_in() ) { return array( '', '' ); }
+	$uid = get_current_user_id(); $neu = mxnw_neuester(); $ist_neu = $neu && (string) get_user_meta( $uid, 'mxnw_gesehen', true ) < $neu;
+	$l = mxnw_liste(); krsort( $l ); $in = '';
+	foreach ( $l as $d => $items ) { $in .= '<h4>' . esc_html( date_i18n( 'j. F Y', strtotime( $d . ' 12:00' ) ) ) . '</h4><ul>'; foreach ( $items as $t ) { $in .= '<li>' . wp_kses( $t, array( 'b' => array() ) ) . '</li>'; } $in .= '</ul>'; }
+	$css = '<style>.mxa-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-bottom:14px;align-items:stretch}.mxa-top>.mxa-kopf{margin:0!important}'
+		. '.mxa button.mxnw-k{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:14px 12px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:radial-gradient(160px 120px at 90% 0,rgba(243,210,122,.28),transparent 70%),#0b0720;color:#fff;font:inherit;text-align:left;cursor:pointer;width:100%}'
+		. '.mxa button.mxnw-k .i{font-size:26px;line-height:1}.mxa button.mxnw-k b{font-size:15.5px;line-height:1.2;color:#fff}.mxa button.mxnw-k small{font-size:12.5px;color:#cfc8ff}.mxa button.mxnw-k[aria-expanded=true]{border-color:#f3d27a}'
+		. '.mxa .mxnw-k .mxnw-neu{position:absolute;top:10px;right:10px;padding:2px 8px;border-radius:999px;background:#d03a38;color:#fff;font-size:11px;font-weight:800}'
+		. '.mxa .mxnw-p{margin:0 0 14px;padding:4px 18px 16px;border-radius:20px;border:1px solid #b9a6f5;background:#efe9ff;color:#14112b;line-height:1.5;font-size:15px}.mxa .mxnw-p *{color:#14112b!important}.mxa .mxnw-p h4{margin:14px 0 6px;font-size:15px;font-weight:800;opacity:.85}.mxa .mxnw-p ul{margin:0;padding-left:20px}.mxa .mxnw-p li{margin:0 0 6px}</style>';
+	$k = '<button type="button" class="mxnw-k" id="mxnw-k" aria-expanded="false" aria-controls="mxnw-p"><span class="i">&#10024;</span><b>Was ist neu?</b><small>Antippen</small>' . ( $ist_neu ? '<span class="mxnw-neu">Neu</span>' : '' ) . '</button>';
+	$p = '<div class="mxnw-p" id="mxnw-p" hidden>' . $in . '</div><script>(function(){var k=document.getElementById("mxnw-k"),p=document.getElementById("mxnw-p");if(!k||!p)return;var g=' . ( $ist_neu ? 'false' : 'true' ) . ';k.addEventListener("click",function(){var o=p.hidden;p.hidden=!o;k.setAttribute("aria-expanded",o?"true":"false");k.querySelector("small").textContent=o?"Schließen":"Antippen";if(o){p.scrollIntoView({behavior:"smooth",block:"nearest"});}if(o&&!g){g=true;var b=k.querySelector(".mxnw-neu");if(b)b.remove();var f=new FormData();f.append("action","mxnw_gesehen");f.append("n","' . esc_js( wp_create_nonce( 'mxnw' ) ) . '");try{fetch("' . esc_js( admin_url( 'admin-ajax.php' ) ) . '",{method:"POST",credentials:"same-origin",body:f})}catch(e){}}});})();</script>';
+	return array( $css . $k, $p );
+}
 function mxnw_neuester() { $k = array_keys( mxnw_liste() ); rsort( $k ); return $k ? $k[0] : ''; }
 function mxnw_html() {
 	if ( ! is_user_logged_in() ) { return ''; }
