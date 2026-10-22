@@ -4,7 +4,7 @@
    Daten liegen als User-Meta (mxtb_e = Einträge nach Datum, mxtb_s = Einstellungen), nur der eigene Nutzer sieht sie. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxtb_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
+function mxtb_ok() { return is_user_logged_in(); } // Logbuch: fuer alle angemeldeten Mitglieder, jede Person sieht nur ihre eigenen Eintraege
 function mxtb_url( $a = array() ) { return mxco_url( array_merge( array( 'ansicht' => 'privat' ), $a ) ); }
 
 // ---------------------------------------------------------------------------
