@@ -185,7 +185,7 @@ function mxtf_sitzung_init( $s, $wdh ) {
 	$q = $st[0][2];
 	if ( ! $wdh && 'ankommen' !== $s['id'] ) {
 		// Aufgabe aus der letzten Sitzung ansprechen
-		$last = (string) $p['lasttask'];
+		$last = (string) $p['lasttask']; if ( $last && isset( $p['task']['ankommen'] ) && $last === $p['task']['ankommen'] ) { $last = ''; } // die Ankommen-Antwort ist keine Aufgabe
 		if ( $last ) { $q = 'Deine Aufgabe aus der letzten Sitzung war: ' . $last . "\nHast du sie gemacht? Wie ist es gelaufen?\n\n" . $q; }
 	}
 	return array( 'wdh' => $wdh, 'step' => 0, 'n' => count( $st ), 'ans' => array(), 'vor' => 0, 'nach' => 0, 'ts' => time(), 'msgs' => array(
@@ -203,7 +203,7 @@ function mxtf_sitzung_html( $id ) {
 	if ( ! isset( $all[ $id ] ) ) { $all[ $id ] = mxtf_sitzung_init( $s, $wdh ); mxtf_sess_save( $all ); }
 	$z = $all[ $id ]; $st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) );
 	$dots = ''; for ( $d = 0; $d < $z['n']; $d++ ) { $dots .= '<i class="' . ( $d < $z['step'] ? 'ok' : ( $d === $z['step'] ? 'on' : '' ) ) . '"></i>'; }
-	$h = $zur . '<div class="mxk-card">' . mxtf_kopf() . mxtf_orientierung( $s, $z['wdh'] ) . '</div>';
+	$h = $zur . mxtf_nachlesen_html( $id, $s ) . '<div class="mxk-card">' . mxtf_kopf() . mxtf_orientierung( $s, $z['wdh'] ) . '</div>';
 	$h .= '<div class="mxk-card"><div class="mxtf-dots" id="mxtf-dots">' . $dots . '</div><div class="mxtf-chat" id="mxtf-chat">';
 	foreach ( $z['msgs'] as $x ) { $h .= mxtf_bubble( 'q' === $x['r'] ? 'a' : $x['r'], $x['t'] ); }
 	$letzt = $z['step'] >= $z['n'] - 1;
@@ -259,11 +259,11 @@ add_action( 'wp_ajax_mxtf_s_ende', function () {
 	$thema = 'ankommen' === $id ? 'ankommen' : $id;
 	if ( $f ) { $d = mxtf_daten(); $d[] = array( 'id' => wp_generate_password( 8, false ), 't' => $thema, 'ts' => current_time( 'timestamp' ), 'f' => $f ); mxtf_save_daten( $d ); }
 	if ( ! empty( $f['neu'] ) ) { $p['neu'][ $id ] = mb_substr( $f['neu'], 0, 400 ); }
-	if ( ! empty( $f['tun'] ) ) { $p['task'][ $id ] = mb_substr( $f['tun'], 0, 300 ); $p['lasttask'] = $p['task'][ $id ]; }
+	if ( ! empty( $f['tun'] ) && 'ankommen' !== $id ) { $p['task'][ $id ] = mb_substr( $f['tun'], 0, 300 ); $p['lasttask'] = $p['task'][ $id ]; }
 	$n = (int) ( $p['done'][ $id ]['n'] ?? 0 ) + 1;
 	$p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'vor' => (int) $z['vor'], 'nach' => (int) $z['nach'], 'n' => $n, 'geloest' => $ja );
 	if ( $ja || $n >= 4 || 'ankommen' === $id ) { unset( $p['wdh'][ $id ] ); } else { $p['wdh'][ $id ] = current_time( 'timestamp' ) + ( $n < 2 ? 36 : 72 ) * HOUR_IN_SECONDS; }
-	mxtf_prog_save( $p ); mxtf_archiv_add( $s['titel'] . ( $z['wdh'] ? ' (Wiederholung)' : '' ), $z['msgs'] ); $msgs_kopie = $z['msgs']; $titel_kopie = $s['titel']; unset( $all[ $id ] ); mxtf_sess_save( $all );
+	mxtf_prog_save( $p ); mxtf_archiv_add( $s['titel'] . ( $z['wdh'] ? ' (Wiederholung)' : '' ), $z['msgs'] ); $msgs_kopie = $z['msgs']; $titel_kopie = $s['titel']; mxtf_chat_merken( $id, $s['titel'], $z['msgs'] ); unset( $all[ $id ] ); mxtf_sess_save( $all );
 	// Erst antworten (Seite geht sofort weiter), danach das Gedaechtnis aktualisieren (KI-Aufruf kann dauern)
 	ignore_user_abort( true ); @set_time_limit( 120 );
 	$antwort = wp_json_encode( array( 'success' => true, 'data' => mxtf_url( array( 'tm' => $ja ? 'fertig' : 'wdh' ) ) ) );
@@ -281,3 +281,22 @@ add_action( 'admin_post_mxtf_s_link', function () {
 	mxtf_post_ok(); $id = sanitize_key( $_POST['s'] ?? '' ); $alle = mxtf_sitzungen(); if ( isset( $alle[ $id ] ) ) { $p = mxtf_prog(); $p['done'][ $id ] = array( 'ts' => current_time( 'timestamp' ), 'n' => 1, 'geloest' => true ); mxtf_prog_save( $p ); }
 	mxtf_back( array( 'tm' => 'fertig' ) );
 } );
+
+// Der letzte abgeschlossene Chat jeder Sitzung bleibt in dieser Sitzung zum Nachlesen
+function mxtf_chat_merken( $id, $titel, $msgs ) {
+	$uid = get_current_user_id(); $c = get_user_meta( $uid, 'mxtf_chats', true ); $c = is_array( $c ) ? $c : array();
+	$c[ $id ] = array( 't' => $titel, 'ts' => current_time( 'timestamp' ), 'msgs' => $msgs );
+	if ( count( $c ) > 100 ) { $c = array_slice( $c, -100, null, true ); }
+	update_user_meta( $uid, 'mxtf_chats', $c );
+}
+function mxtf_nachlesen_html( $id, $s ) {
+	$c = get_user_meta( get_current_user_id(), 'mxtf_chats', true ); $x = is_array( $c ) && isset( $c[ $id ] ) ? $c[ $id ] : null;
+	if ( ! $x ) { // Chats von vorher liegen nur im Archiv (gleicher Titel)
+		$a = get_user_meta( get_current_user_id(), 'mxtf_arch', true );
+		if ( is_array( $a ) ) { foreach ( array_reverse( $a ) as $e ) { if ( isset( $e['t'] ) && 0 === strpos( (string) $e['t'], (string) $s['titel'] ) ) { $x = $e; break; } } }
+	}
+	if ( ! $x || empty( $x['msgs'] ) ) { return ''; }
+	$h = '<details class="mxtf-b"><summary>Letzten Chat zu dieser Sitzung nachlesen · ' . esc_html( wp_date( 'j.n.Y', (int) $x['ts'] ) ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">';
+	foreach ( $x['msgs'] as $m ) { if ( 's' === $m['r'] ) { $h .= '<div class="mxtf-step">' . esc_html( $m['t'] ) . '</div>'; continue; } $h .= mxtf_bubble( 'q' === $m['r'] ? 'a' : $m['r'], $m['t'] ); }
+	return $h . '</div></div></details>';
+}
