@@ -137,7 +137,7 @@ function mxtf_weg_start() {
 	} else { $h .= '<p>Du hast alle Sitzungen geschafft. Du kannst jede jederzeit wiederholen.</p>'; }
 	$wd = array(); foreach ( $p['wdh'] as $id => $due ) { if ( (int) $due > current_time( 'timestamp' ) && isset( $alle[ $id ] ) ) { $wd[] = $alle[ $id ]['titel'] . ' (ab ' . wp_date( 'j.n.', (int) $due ) . ')'; } }
 	if ( $wd ) { $h .= '<p class="mxk-small">🔁 Kommt zur Wiederholung: ' . esc_html( implode( ', ', $wd ) ) . '</p>'; }
-	$h .= '</div><div class="mxtf-hub"><a class="gross" href="' . esc_url( mxtf_url( array( 'v' => 'begleiter' ) ) ) . '">💬 Einfach mit ' . esc_html( mxtf_name() ) . ' sprechen<small>Wenn du etwas auf dem Herzen hast</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Was er über mich weiß<small>Gedächtnis ansehen und ändern</small></a></div>';
+	$h .= '</div><div class="mxtf-hub"><a class="gross" href="' . esc_url( mxtf_url( array( 'v' => 'begleiter' ) ) ) . '">💬 Einfach mit ' . esc_html( mxtf_name() ) . ' sprechen<small>Wenn du etwas auf dem Herzen hast</small></a></div>';
 	return $h;
 }
 function mxtf_position( $id ) {

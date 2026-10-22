@@ -340,7 +340,7 @@ add_action( 'admin_post_mxtf_gedaechtnis', function () {
 	mxtf_back( array( 'v' => 'gedaechtnis', 'tm' => 'ok' ) );
 } );
 function mxtf_gedaechtnis_html() {
-	$h = '<div class="mxk-card"><h3>Was ' . esc_html( mxtf_name() ) . ' über mich weiß</h3><p>Nach jeder Sitzung und jedem Gespräch schreibt dein Begleiter hier auf, was wichtig ist: deine alten und neuen Sätze, deine Stärken, Muster, Widersprüche und Fortschritte. Das liest er bei jedem Gespräch wieder. Du kannst alles ändern oder löschen.</p></div>'
+	$h = '<div class="mxk-card"><h3>Woran sich ' . esc_html( mxtf_name() ) . ' über dich erinnert</h3><p>Nach jeder Sitzung und jedem Gespräch schreibt dein Begleiter hier auf, was wichtig ist: deine alten und neuen Sätze, deine Stärken, Muster, Widersprüche und Fortschritte. Das liest er bei jedem Gespräch wieder. Du kannst alles ändern oder löschen.</p></div>'
 		. '<div class="mxk-card mxtf-f"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_gedaechtnis">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
 		. '<label for="mxtf-nm">Name deines Begleiters<small>Zum Beispiel ein Name, der sich für dich gut anfühlt. Leer lassen für „Dein Begleiter“.</small></label><input type="text" id="mxtf-nm" name="name" maxlength="30" value="' . esc_attr( trim( (string) get_user_meta( get_current_user_id(), 'mxtf_name', true ) ) ) . '" style="width:100%;box-sizing:border-box">'
 		. '<label for="mxtf-ged">Das Gedächtnis</label><textarea id="mxtf-ged" name="gedaechtnis" style="min-height:300px">' . esc_textarea( mxtf_gedaechtnis() ) . '</textarea>'
@@ -504,7 +504,7 @@ function mxtf_html( $uid ) {
 		return $h;
 	}
 
-	$zw = '<details class="mxtf-b"><summary>⚡ Für zwischendurch</summary><div style="padding:0 12px 12px"><div class="mxtf-hub"><a href="' . esc_url( mxtf_url( array( 't' => 'trigger' ) ) ) . '">⚡ Mich hat etwas getriggert<small>In 30 Sekunden festhalten</small></a><a href="' . esc_url( mxtf_url( array( 't' => 'mini' ) ) ) . '">🌅 Meine 2 Minuten<small>Jeden Tag kurz</small></a></div>';
+	$zw = '<details class="mxtf-b"><summary>⚡ Alltagstools</summary><div style="padding:0 12px 12px"><div class="mxtf-hub"><a href="' . esc_url( mxtf_url( array( 't' => 'trigger' ) ) ) . '">⚡ Mich hat etwas getriggert<small>In 30 Sekunden festhalten</small></a><a href="' . esc_url( mxtf_url( array( 't' => 'mini' ) ) ) . '">🌅 Meine 2 Minuten<small>Jeden Tag kurz</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Woran sich ' . esc_html( mxtf_name() ) . ' über dich erinnert<small>Ansehen und ändern</small></a></div>';
 	$tm = mxtf_themen();
 	if ( isset( $tm['verankern'] ) ) {
 		$zw .= '<details class="mxtf-b"><summary>' . esc_html( $tm['verankern'][0] ) . '</summary>';
