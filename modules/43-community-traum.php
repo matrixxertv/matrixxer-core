@@ -615,10 +615,16 @@ function mxtr_wissen_html( $uid ) {
 	}
 	return $h . '</div>';
 }
-function mxtr_html( $uid ) {
+function mxtr_html( $uid, $teil = 'alles' ) {
 	global $wpdb;
 	$msg = array( 'ok' => 'Gespeichert.', 'schnell' => 'Festgehalten. Wenn du magst, kannst du unten noch Details ergänzen.', 'leer' => 'Schreib kurz ein paar Worte oder tippe auf „Nichts erinnert“.', 'geloescht' => 'Eintrag gelöscht.', 'einst' => 'Gespeichert.', 'art' => 'Bitte wähle zuerst, was es war.', 'zuviel' => 'Zu viele Versuche. Bitte später noch einmal.', 'vorsatz' => 'Intention gesetzt. Schlaf gut und träum schön.', 'vgeloescht' => 'Intention gelöscht.', 'vart' => 'Bitte wähle, wofür die Intention ist.', 'vleer' => 'Schreib bitte kurz deine Intention auf.', 'zeichen' => 'Gespeichert.' );
 	$m = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
+	if ( 'intention' === $teil ) {
+		$h = '<div class="mxk-card mxtr-intro"><h3>🌙 Deine Intention für die Nacht</h3><p>Setze abends eine klare Absicht für deine Träume. Morgens trägst du ein, was passiert ist, und siehst mit der Zeit, welche Intentionen bei dir wirken.</p></div>';
+		if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'art', 'zuviel', 'leer', 'vart', 'vleer' ), true ) ? 'fehl' : 'ok' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
+		$rit = mxtr_vorsatz_html( $uid );
+		return $h . '<style>.mxtr-ein .mxk-card{margin:0 0 14px}</style><div class="mxtr-ein">' . $rit . '</div>' . (string) ( $GLOBALS['mxtr_va'] ?? '' );
+	}
 	$h = '<div class="mxk-card mxtr-intro"><h3>Traumprotokoll</h3><p>Halte morgens in 30 Sekunden fest, was du erlebt hast: Traum, Klartraum, Astralreise oder auch nichts. Wenn du dranbleibst, zeigt dir die Seite Muster. Und mit der Zeit erinnerst du dich meist besser.</p>';
 	$s = mxtr_serie_aktuell( $uid ); if ( $s >= 2 ) { $h .= '<p class="mxk-small">' . (int) $s . ' Tage in Folge eingetragen.</p>'; }
 	$h .= '</div>';
@@ -626,12 +632,15 @@ function mxtr_html( $uid ) {
 	if ( in_array( $m, array( 'ok', 'schnell' ), true ) ) { $h .= mxtr_wissen_html( $uid ); }
 	$tag = isset( $_GET['datum'] ) ? sanitize_text_field( wp_unslash( $_GET['datum'] ) ) : ''; if ( ! mxtr_datum_ok( $tag ) ) { $tag = current_time( 'Y-m-d' ); }
 	$heute = current_time( 'Y-m-d' ); $ed = $tag !== $heute || isset( $_GET['details'] );
-	$rit = mxtr_vorsatz_html( $uid ); $va = (string) ( $GLOBALS['mxtr_va'] ?? '' );
+	$rit = 'traum' === $teil ? '' : mxtr_vorsatz_html( $uid ); $va = 'traum' === $teil ? '' : (string) ( $GLOBALS['mxtr_va'] ?? '' );
 	$tab = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : ( $m || isset( $_GET['datum'] ) || isset( $_GET['details'] ) ? 'traum' : ( (int) current_time( 'G' ) >= 15 ? 'intention' : 'traum' ) );
-	$h .= mxtr_wochenrueckblick( $uid )
-		. '<style>.mxtr-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:12px 0}.mxtr-duo .mxk-card{margin:0}.mxtr-tabs{display:none}.mxtr-tabs button{flex:1;padding:12px 8px;border:2px solid #5b34d1;border-radius:14px;background:#fff;color:#14112b;font-weight:700;font-size:1rem;cursor:pointer}.mxtr-duo[data-tab=traum] .mxtr-tabs [data-t=traum],.mxtr-duo[data-tab=intention] .mxtr-tabs [data-t=intention]{background:#5b34d1;color:#fff}@media(max-width:860px){.mxtr-duo{display:block}.mxtr-tabs{display:flex;gap:8px;margin-bottom:12px}.mxtr-col{display:none}.mxtr-duo[data-tab=traum] .mxtr-c-traum,.mxtr-duo[data-tab=intention] .mxtr-c-int{display:block}}</style>'
+	$h .= mxtr_wochenrueckblick( $uid );
+	if ( 'traum' === $teil ) { $h .= mxtr_schnell_html( $uid, $heute ); }
+	else {
+	$h .= '<style>.mxtr-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:12px 0}.mxtr-duo .mxk-card{margin:0}.mxtr-tabs{display:none}.mxtr-tabs button{flex:1;padding:12px 8px;border:2px solid #5b34d1;border-radius:14px;background:#fff;color:#14112b;font-weight:700;font-size:1rem;cursor:pointer}.mxtr-duo[data-tab=traum] .mxtr-tabs [data-t=traum],.mxtr-duo[data-tab=intention] .mxtr-tabs [data-t=intention]{background:#5b34d1;color:#fff}@media(max-width:860px){.mxtr-duo{display:block}.mxtr-tabs{display:flex;gap:8px;margin-bottom:12px}.mxtr-col{display:none}.mxtr-duo[data-tab=traum] .mxtr-c-traum,.mxtr-duo[data-tab=intention] .mxtr-c-int{display:block}}</style>'
 		. '<div class="mxtr-duo" data-tab="' . esc_attr( $tab ) . '"><div class="mxtr-tabs"><button type="button" data-t="traum" onclick="this.closest(\'.mxtr-duo\').setAttribute(\'data-tab\',\'traum\')">Traum eintragen</button><button type="button" data-t="intention" onclick="this.closest(\'.mxtr-duo\').setAttribute(\'data-tab\',\'intention\')">Intention setzen</button></div>'
 		. '<div class="mxtr-col mxtr-c-traum">' . mxtr_schnell_html( $uid, $heute ) . '</div><div class="mxtr-col mxtr-c-int">' . $rit . '</div></div>' . $va;
+	}
 	$h .= ( $ed ? '<details class="mxtr-mehr" open><summary class="mxtr-sum"><span>Eintrag bearbeiten<small>' . esc_html( date_i18n( 'j. F Y', strtotime( $tag ) ) ) . '</small></span><i aria-hidden="true"></i></summary>' . mxtr_form_html( $uid, $tag ) . '</details>' : '' ) . mxtr_auswertung( $uid ) . mxtr_zeichen_html( $uid );
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 400', $uid ) ); $arten = mxtr_arten();
 	$vs = array(); foreach ( mxtr_vorsaetze( $uid, 400 ) as $vr ) { $vs[ gmdate( 'Y-m-d', strtotime( $vr->tag . ' +1 day' ) ) ] = $vr; }

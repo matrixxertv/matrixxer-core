@@ -37,9 +37,9 @@ add_action( 'admin_post_mxnl_tag', function () {
 // ---------------------------------------------------------------------------
 function mxnl_lehrplan() {
 	return array(
-		1 => array( 'Traumerinnerung', "Wer sich nicht an Träume erinnert, kann sie auch nicht erkennen. Darum beginnt alles hier.\nDie ersten Sekunden nach dem Aufwachen sind entscheidend: Bleib liegen, bewege dich nicht und frage dich eine Minute lang: Was war gerade?", 'Jeden Morgen 60 Sekunden still liegen und ein Stichwort oder einen Satz aufschreiben. Auch „nichts erinnert“ eintragen. Das Traumprotokoll in der Community hilft dir dabei.' ),
+		1 => array( 'Traumerinnerung', "Wer sich nicht an Träume erinnert, kann sie auch nicht erkennen. Darum beginnt alles hier.\nDie ersten Sekunden nach dem Aufwachen sind entscheidend: Bleib liegen, bewege dich nicht und frage dich eine Minute lang: Was war gerade?", 'Jeden Morgen 60 Sekunden still liegen und ein Stichwort oder einen Satz aufschreiben. Auch „nichts erinnert“ eintragen. Der Reiter „Traum“ hilft dir dabei.' ),
 		2 => array( 'Reality Checks', "Ein Reality Check ist eine ernst gemeinte Frage: Träume ich gerade? Und dann wirklich prüfen.\nHände anschauen, einen Text zweimal lesen, Nase zuhalten und atmen. Im Traum verhält sich das oft anders.\nWichtig ist die echte Erwartung. Nur wenn du es wirklich wissen willst, wird der Check zur Gewohnheit, die auch im Traum auftaucht.", 'Such dir einen Anker (zum Beispiel Toilette, Türklinke, Spiegel). Immer dort machst du einen Check. Ziel: zehn echte Checks am Tag, getippt im Zähler Reality Check.' ),
-		3 => array( 'Die Absicht vor dem Einschlafen', "Der Kopf nimmt mit in die Nacht, was zuletzt in ihm war. Ein klarer Satz vor dem Einschlafen lenkt die Aufmerksamkeit.\nSprich ihn ruhig und ohne Druck, zum Beispiel: „Heute Nacht erkenne ich, dass ich träume.“ Stell dir dabei kurz vor, wie du im Traum einen Check machst.", 'Jeden Abend deinen Satz sprechen, dir die Szene kurz vorstellen und im Einschlaf-Ritual abhaken. Morgens im Traumprotokoll schauen, was passiert ist.' ),
+		3 => array( 'Die Absicht vor dem Einschlafen', "Der Kopf nimmt mit in die Nacht, was zuletzt in ihm war. Ein klarer Satz vor dem Einschlafen lenkt die Aufmerksamkeit.\nSprich ihn ruhig und ohne Druck, zum Beispiel: „Heute Nacht erkenne ich, dass ich träume.“ Stell dir dabei kurz vor, wie du im Traum einen Check machst.", 'Jeden Abend deinen Satz sprechen, dir die Szene kurz vorstellen und unter „Intention“ eintragen. Morgens im Reiter „Traum“ schauen, was passiert ist.' ),
 		4 => array( 'Traumzeichen finden', "Viele Träume haben Wiederholungen: dieselben Orte, Menschen, Dinge oder Gefühle. Das sind deine Traumzeichen.\nWenn du sie kennst, kannst du sie tagsüber üben: Immer wenn du so etwas siehst, machst du einen Check. Dasselbe Zeichen im Traum wird dann zum Weckruf.", 'Lies dein Traumprotokoll der letzten Wochen und trag mindestens drei Traumzeichen unter „Traumzeichen“ ein. Achte diese Woche auf sie im Alltag.' ),
 		5 => array( 'Das Traumfenster', "Gegen Ende der Nacht werden die Träume länger und lebendiger. Wer dann kurz wach wird, hat die besten Chancen auf einen Klartraum.\nDer Wecker-Plan rechnet dir aus, wann das Fenster ist. Nach dem Aufwachen bleibst du kurz wach, wiederholst deine Absicht und schläfst mit dem Gedanken wieder ein: Beim nächsten Traum erkenne ich es.", 'Rechne dir mit dem Wecker-Plan zwei Weckzeiten aus und probiere eine in dieser Woche aus. Danach Stichwort aufschreiben. Wenn die Nacht zu kurz wird, lass es lieber, Schlaf geht vor.' ),
 		6 => array( 'Bewusst bleiben', "Klarträume werden stabiler, wenn du tagsüber öfter bewusst bist. Wer im Alltag spürt, wo er ist und was er fühlt, tut das auch im Traum leichter.\nBei jedem Check: kurz anhalten, Körper spüren, Atem bemerken, schauen, was um dich ist.", 'Tippe jeden Tag mindestens fünf Mal „Bewusst geworden“ und mach dazu eine kleine Atempause. Atmen findest du in der Community.' ),
@@ -91,7 +91,7 @@ function mxnl_css() {
 		. '.mxnl-ue{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#fdf6df;border-left:5px solid #e0a93a}</style>';
 }
 function mxnl_nav( $n ) {
-	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traum notieren', 'entspannen' => '🌀 Entspannen', 'lehrplan' => '📚 Lehrplan', 'zeichen' => '🗝 Traumzeichen', 'kurve' => '📈 Fortschritt' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
+	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traum', 'intention' => '🌙 Intention', 'entspannen' => '🌀 Entspannen', 'lehrplan' => '📚 Lehrplan', 'zeichen' => '🗝 Traumzeichen', 'kurve' => '📈 Fortschritt' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
 	foreach ( $t as $k => $l ) { $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( mxnl_url( $k ) ) . '">' . esc_html( $l ) . '</a>'; }
 	return $h . '</nav>';
 }
@@ -172,7 +172,7 @@ function mxnl_kurve_html() {
 	$vgl = $r28 > $rv ? 'Das sind mehr als in den 28 Tagen davor (' . $rv . ').' : ( $r28 < $rv ? 'In den 28 Tagen davor waren es ' . $rv . '.' : 'Genauso viele wie in den 28 Tagen davor.' );
 	$h = '<div class="mxk-card"><h3>📈 Dein Fortschritt</h3><p>Letzte 28 Tage: Traum erinnert an <b>' . (int) $r28 . ' Tagen</b>. ' . esc_html( $vgl ) . ' Klarträume: <b>' . (int) $k28 . '</b>.</p>' . $svg
 		. '<p class="mxk-small" style="margin:6px 0 0">Lila Säulen: Klarheit des Traums (1 bis 5) · Gold mit ★: Klartraum · graue Striche: nichts erinnert oder nichts eingetragen · rote Linie: Anteil der Tage mit Traum in den letzten 7 Tagen. Alles stammt aus deinem Traumprotokoll.</p></div>';
-	if ( ! $tr ) { $h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0">Noch keine Einträge: Schreib im Traumprotokoll auf, was du geträumt hast, dann füllt sich die Kurve.</p><p style="margin:10px 0 0"><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">Zum Traumprotokoll</a></p></div>'; }
+	if ( ! $tr ) { $h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0">Noch keine Einträge: Schreib im Reiter „Traum“ auf, was du geträumt hast, dann füllt sich die Kurve.</p><p style="margin:10px 0 0"><a class="mxk-btn" href="' . esc_url( mxnl_url( 'traum' ) ) . '">Zum Traumprotokoll</a></p></div>'; }
 	foreach ( array( 'reality', 'austritte' ) as $s ) {
 		if ( ! function_exists( 'mxz_c' ) || ! ( $c = mxz_c( $s ) ) ) { continue; } $st = mxz_stand( get_current_user_id(), $c );
 		$h .= '<div class="mxk-card"><b>' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</b><br><span class="mxk-small">' . (int) $st['woche'] . ' in den letzten 7 Tagen · ' . (int) $st['serie'] . ' Tage in Folge · ' . (int) $st['gesamt'] . ' insgesamt</span></div>';
@@ -258,46 +258,32 @@ JSX;
 }
 
 // ---------------------------------------------------------------------------
-// Schnelleintrag ins Traumtagebuch (gleiche Tabelle wie das Traumprotokoll der Community)
+// Traumprotokoll und Intention: kommen aus dem Traum-Modul (43), liegen jetzt im Nachtlabor
 // ---------------------------------------------------------------------------
-add_action( 'admin_post_mxnl_traum', function () {
-	mxnl_post_ok(); global $wpdb; $uid = get_current_user_id();
-	$ziel = 'kt' === ( $_POST['ziel'] ?? '' ) && function_exists( 'mxkt_url' ) ? 'kt' : 'nl';
-	$zur = function ( $m ) use ( $ziel ) { wp_safe_redirect( add_query_arg( 'tm', $m, 'kt' === $ziel ? mxkt_url( array( 'v' => 'traum' ) ) : mxnl_url( 'traum' ) ) ); exit; };
-	if ( ! function_exists( 'mxtr_t' ) ) { $zur( 'fehler' ); }
-	$tag = current_time( 'Y-m-d' ); $nichts = ! empty( $_POST['nichts'] );
-	$text = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ); $text = function_exists( 'mxtr_len' ) ? mxtr_len( $text, 5000 ) : substr( $text, 0, 5000 );
-	if ( ! $nichts && '' === $text ) { $zur( 'leer' ); }
-	$e = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
-	if ( $e ) {
-		$neu = $nichts ? $e->text : ( '' !== trim( (string) $e->text ) ? $e->text . "\n\n" . $text : $text );
-		$art = $nichts ? ( '' === trim( (string) $e->text ) ? 'nichts' : $e->art ) : ( 'nichts' === $e->art ? ( ! empty( $_POST['klar'] ) ? 'klar' : 'traum' ) : ( ! empty( $_POST['klar'] ) ? 'klar' : $e->art ) );
-		$wpdb->update( mxtr_t( 'eintrag' ), array( 'art' => $art, 'text' => $neu ), array( 'id' => (int) $e->id ) );
-	} else {
-		$wpdb->insert( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag, 'art' => $nichts ? 'nichts' : ( ! empty( $_POST['klar'] ) ? 'klar' : 'traum' ), 'klarheit' => 0, 'stimmung' => 0, 'tags' => '', 'essenz' => '', 'text' => $nichts ? '' : $text, 'eindruck' => '', 'datum' => current_time( 'mysql' ) ) );
-	}
-	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
-	$zur( 'ok' );
-} );
-function mxnl_traum_html( $ziel = 'nl' ) {
-	if ( ! function_exists( 'mxtr_t' ) ) { return '<div class="mxk-card"><p>Das Traumprotokoll ist gerade nicht verfügbar.</p></div>'; }
-	global $wpdb; $uid = get_current_user_id(); $tag = current_time( 'Y-m-d' );
-	$e = $wpdb->get_row( $wpdb->prepare( 'SELECT art, text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
-	$m = isset( $_GET['tm'] ) ? sanitize_key( wp_unslash( $_GET['tm'] ) ) : '';
-	$h = '<div class="mxk-card"><h3>✍️ Traum schnell notieren</h3><p class="mxk-small">Gleich nach dem Aufwachen: ein paar Worte reichen. Der Eintrag landet in deinem Traumprotokoll und füllt deine Kurve.</p>';
-	if ( 'ok' === $m ) { $h .= '<p><b>Gespeichert. 🌙</b></p>'; } elseif ( 'leer' === $m ) { $h .= '<p><b>Schreib bitte ein paar Worte oder wähle „Nichts erinnert“.</b></p>'; }
-	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxnl_traum"><input type="hidden" name="ziel" value="' . esc_attr( $ziel ) . '">' . wp_nonce_field( 'mxnl', '_wpnonce', true, false )
-		. '<label class="mxkt-l" for="mxnl-tt">Was hast du geträumt? (Stichworte genügen)</label><textarea id="mxnl-tt" name="text" maxlength="5000" style="min-height:130px" placeholder="zum Beispiel: Treppe, Wasser, meine Mutter, ich konnte fliegen"></textarea>'
-		. '<div style="display:flex;gap:16px;flex-wrap:wrap;margin:10px 0"><label><input type="checkbox" name="klar" value="1"> ⭐ Es war ein Klartraum</label><label><input type="checkbox" name="nichts" value="1"> Nichts erinnert</label></div>'
-		. '<p style="margin:0"><button class="mxk-btn">Speichern</button> <a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">Ganzes Traumprotokoll</a></p></form></div>';
-	if ( $e && ( 'nichts' !== $e->art || '' !== trim( (string) $e->text ) ) ) { $h .= '<div class="mxk-card"><b>Heute eingetragen</b><p class="mxk-small" style="white-space:pre-wrap;margin:6px 0 0">' . esc_html( $e->text ) . '</p></div>'; }
-	elseif ( $e ) { $h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0">Heute: nichts erinnert eingetragen.</p></div>'; }
-	return $h;
+function mxnl_von( $setzen = '' ) {
+	$u = get_current_user_id();
+	if ( '' !== $setzen ) { if ( get_user_meta( $u, 'mxnl_von', true ) !== $setzen ) { update_user_meta( $u, 'mxnl_von', $setzen ); } return $setzen; }
+	return 'kt' === get_user_meta( $u, 'mxnl_von', true ) && function_exists( 'mxkt_url' ) ? 'kt' : 'nl';
 }
+function mxnl_traum_teil( $teil, $von ) {
+	if ( ! function_exists( 'mxtr_html' ) ) { return '<div class="mxk-card"><p>Das Traumprotokoll ist gerade nicht verfügbar.</p></div>'; }
+	mxnl_von( $von );
+	return mxtr_html( get_current_user_id(), $teil );
+}
+// Alte Adresse ?ansicht=traum leitet ins Nachtlabor (oder in den Klartraum-Unterricht) um, damit alle Links und Formulare weiter passen
+add_action( 'template_redirect', function () {
+	if ( ! is_user_logged_in() || ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || 'traum' !== sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ) ) { return; }
+	$m = sanitize_key( wp_unslash( $_GET['meld'] ?? '' ) ); $teil = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : 'traum';
+	$rest = array(); foreach ( $_GET as $k => $v ) { if ( ! in_array( $k, array( 'ansicht', 'n', 'v' ), true ) && is_scalar( $v ) ) { $rest[ sanitize_key( $k ) ] = sanitize_text_field( wp_unslash( $v ) ); } }
+	$ziel = 'kt' === mxnl_von() ? mxkt_url( array( 'v' => $teil ) ) : mxnl_url( $teil );
+	wp_safe_redirect( add_query_arg( $rest, $ziel ) ); exit;
+} );
+add_filter( 'mxco_tabs', function ( $t ) { unset( $t['traum'] ); return $t; }, 30 );
+
 function mxnl_html() {
 	$n = isset( $_GET['n'] ) ? sanitize_key( wp_unslash( $_GET['n'] ) ) : 'heute';
-	if ( ! in_array( $n, array( 'heute', 'traum', 'entspannen', 'lehrplan', 'zeichen', 'kurve' ), true ) ) { $n = 'heute'; }
-	$in = 'traum' === $n ? mxnl_traum_html( 'nl' ) : ( 'entspannen' === $n ? mxnl_entspannen_html() : ( 'lehrplan' === $n ? mxnl_lehrplan_html() : ( 'zeichen' === $n ? mxnl_zeichen_html() : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) ) );
+	if ( ! in_array( $n, array( 'heute', 'traum', 'intention', 'entspannen', 'lehrplan', 'zeichen', 'kurve' ), true ) ) { $n = 'heute'; }
+	$in = 'traum' === $n || 'intention' === $n ? mxnl_traum_teil( $n, 'nl' ) : ( 'entspannen' === $n ? mxnl_entspannen_html() : ( 'lehrplan' === $n ? mxnl_lehrplan_html() : ( 'zeichen' === $n ? mxnl_zeichen_html() : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) ) );
 	return mxnl_css() . ( function_exists( 'mxz_css_js' ) ? mxz_css_js() : '' ) . mxnl_nav( $n ) . $in
 		. '<p class="mxk-small" style="text-align:center;margin:18px 0 4px">🔒 Nur du siehst deine Einträge. Persönlichen Einzelunterricht mit Luna gibt es im Portal ab 2027.</p>';
 }
@@ -311,6 +297,12 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'nachtlabor' ==
 
 // Auch im Klartraum-Unterricht (Portal) nutzbar
 add_filter( 'mxkt_hub_extra', function ( $h ) {
-	return $h . '<a href="' . esc_url( mxkt_url( array( 'v' => 'traum' ) ) ) . '">✍️ Traum schnell notieren<small>Stichworte direkt ins Traumprotokoll</small></a><a href="' . esc_url( mxkt_url( array( 'v' => 'entspannen' ) ) ) . '">🌀 Entspannen und einschlafen<small>Sanfte Bilder, Klang und dein Satz für den Traum</small></a>';
+	return $h . '<a href="' . esc_url( mxkt_url( array( 'v' => 'traum' ) ) ) . '">✍️ Traumprotokoll<small>Traum eintragen, Details, letzte Einträge</small></a>'
+		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'intention' ) ) ) . '">🌙 Intention für die Nacht<small>Absicht setzen und auswerten</small></a>'
+		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'entspannen' ) ) ) . '">🌀 Entspannen und einschlafen<small>Sanfte Bilder, Klang und dein Satz für den Traum</small></a>';
 } );
-add_filter( 'mxkt_view', function ( $x, $v ) { return 'entspannen' === $v ? mxnl_css() . mxnl_entspannen_html() : ( 'traum' === $v ? mxnl_traum_html( 'kt' ) : $x ); }, 10, 2 );
+add_filter( 'mxkt_view', function ( $x, $v ) {
+	if ( 'entspannen' === $v ) { return mxnl_css() . mxnl_entspannen_html(); }
+	if ( 'traum' === $v || 'intention' === $v ) { return mxnl_traum_teil( $v, 'kt' ); }
+	return $x;
+}, 10, 2 );
