@@ -459,7 +459,7 @@ function mxco_shortcode() {
 		$main .= mxco_beitraege_kachel();
 		return $h . '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div>' . mxco_programm_spalten( $weeks, $cur, $w ) . '</div>';
 	}
-	if ( $cur <= 2 && $w <= 2 ) { $main .= mxco_warum_html(); }
+	if ( $w <= 1 ) { $main .= mxco_warum_html(); }
 	$zwei_a = mxco_dreier( $wk );
 	// Tagebuch heute
 	global $wpdb;
