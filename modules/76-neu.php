@@ -11,28 +11,18 @@ function mxnw_liste() {
 			'<b>Wandel</b> (in Erprobung): Bereich für die innere Arbeit mit Themen, geführten Sitzungen und Gesprächen zum Nachlesen.',
 		),
 		'2026-10-21' => array(
-			'<b>52-Wochen-Programm</b> als erste Kachel mit eigener Seite: Einführung, Fortschritt und „Weiter“ zur aktuellen Woche.',
-			'Gleiche Kacheln in gleicher Reihenfolge am Computer, am Handy und in der App. Der Handy-Browser zeigt die App-Ansicht.',
-			'<b>Mein Konto</b> neu geordnet: Menü links in Gruppen, Kontodetails und Passwort getrennt, Kacheln für Meine Zugänge, Meine Kurse und Community.',
-			'<b>Mein Fortschritt</b> neu: Woche, Übungen, Level, Abzeichen und Reise als Kacheln, dazu eine Erklärung der Level.',
-			'<b>Mein Tagesritual</b> und <b>Meine Reise</b> neu gestaltet, Meine Woche übersichtlicher.',
-			'Beiträge nach Woche sortiert, Einträge nach Jahr, Monat und Woche. Zähler schmaler (am Handy 3, am Computer 6).',
-			'Fragen an FLUX nach Wochen geordnet.',
+			'<b>52-Wochen-Programm</b> als eigener Bereich mit Einführung, Fortschritt und „Weiter“ zur aktuellen Woche.',
+			'<b>Mein Fortschritt</b> mit Woche, Übungen, Level, Abzeichen und Reise, dazu eine Erklärung der Level.',
+			'Beiträge nach Woche sortiert, Einträge nach Jahr, Monat und Woche.',
 			'<b>Mediathek</b> mit Onlinekongress, Interviews und Frequenzen.',
 			'<b>Aktivierungscodes</b> für Essenzen und Transmissionen im Kundenbereich.',
-			'Käufe schalten Kurse und Zugänge zuverlässiger frei.',
-			'Fußbereich am Handy kompakter.',
 		),
 		'2026-10-20' => array(
 			'<b>Traumprotokoll</b>: Schnelleintrag mit einem Feld, freie Eindrucksfelder (Bilder, Düfte, Gefühle), Details-Bereich und Träume für ein früheres Datum nachtragen.',
-			'<b>Einschlaf-Ritual</b>: Abend-Intention, passende Frequenz, Traumzeichen, Auswertung nach Woche und Monat sowie Wochenrückblick. Traumjournal und Intention nebeneinander.',
+			'<b>Einschlaf-Ritual</b>: Abend-Intention, passende Frequenz, Traumzeichen, Auswertung nach Woche und Monat sowie Wochenrückblick.',
 			'<b>Atemübungen</b> mit Erklärungen, Buteyko-Hinweis, drei Stufen-Trainings, Atemzügen und Restzeit.',
 			'<b>Dankbarkeit</b> als dritter Zähler und als fünfte Wochen-Challenge.',
-			'Community und App übersichtlicher, mit Mein Bereich und Tagesritual.',
 			'<b>Wissens-Assistent</b> (in Erprobung): beantwortet Fragen aus Blog, Videos und Büchern von Nicki und Jonathan.',
-		),
-		'2026-10-19' => array(
-			'Mein Konto zeigt <b>Meine Zugänge</b> ganz oben.',
 		),
 	);
 }
@@ -63,9 +53,9 @@ function mxnw_html() {
 add_action( 'wp_ajax_mxnw_gesehen', function () {
 	check_ajax_referer( 'mxnw', 'n' ); update_user_meta( get_current_user_id(), 'mxnw_gesehen', mxnw_neuester() ); wp_send_json_success();
 } );
-// Community-Übersicht: direkt über den Kacheln (nur Startseite, nicht auf Unterseiten)
-add_filter( 'mxco_oben', function ( $h, $uid ) {
-	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
-	if ( '' !== $a ) { return $h; }
-	return $h . mxnw_html();
-}, 999, 2 );
+// Community-Startseite: unter der letzten Kachel, über dem Ideen-Kasten (Priorität 98, der Ideen-Kasten hängt bei 99 an)
+add_filter( 'the_content', function ( $c ) {
+	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! in_the_loop() || ! is_main_query() || ! is_user_logged_in() ) { return $c; }
+	if ( ! empty( $_GET['ansicht'] ) || ! empty( $_GET['bereich'] ) ) { return $c; }
+	return $c . '<div style="max-width:1040px;margin:26px auto 0">' . mxnw_html() . '</div>';
+}, 98 );
