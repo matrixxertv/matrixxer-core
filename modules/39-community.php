@@ -256,7 +256,7 @@ function mxco_warum_html() {
 	return '<div class="mxco-warum"><h3>Warum dieser Weg? Auch wenn dich nicht alles gleich stark interessiert</h3><p>Dieser Jahresweg ist so aufgebaut, dass du die bestmögliche Grundlage für Fortschritt und echte Ergebnisse bekommst. Ein Thema baut auf dem anderen auf. Wir wissen, dass sich manche von euch vor allem für einen Bereich interessieren, zum Beispiel nur für Astralreisen. Gerade dafür ist die Vorbereitung wichtig: Wer im Alltag wach ist, seine Träume erinnert und innere Blockaden löst, erlebt Astralreisen leichter, klarer und tiefer.</p><p>Wenn dir ein Thema mal weniger liegt, mach trotzdem mit. Nimm dir mit, was dich weiterbringt, und geh in deinem Tempo weiter. Alle Wochen kannst du jederzeit nachlesen.</p></div>';
 }
 
-function mxco_info_html( $weeks, $mit_warum = true, $aus = false ) {
+function mxco_info_html( $weeks, $mit_warum = true, $aus = false, $rahmen = false ) {
 	static $css = false; $h = '';
 	if ( ! $css ) {
 		$css = true;
@@ -265,6 +265,13 @@ function mxco_info_html( $weeks, $mit_warum = true, $aus = false ) {
 			. '.mxco-kt .wo{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;background:#efe9ff;font-size:12.5px;font-weight:700}.mxco-info h2.mxco-h{margin:30px 0 4px}.mxco-info h3.mxco-h3{margin:26px 0 4px}'
 			. '.mxco-aus{margin:20px 0;border-radius:18px;border:2px solid rgba(124,77,255,.55);background:rgba(124,77,255,.10)}.mxco-aus>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 22px;font-weight:700;font-size:20px}.mxco-aus>summary::-webkit-details-marker{display:none}.mxco-aus>summary::after{content:"\25BE";transition:transform .2s}.mxco-aus[open]>summary::after{transform:rotate(180deg)}.mxco-aus>.mxco-aus-in{padding:0 20px 8px}'
 			. '@media(max-width:560px){.mxco-kg{grid-template-columns:1fr 1fr;gap:10px}.mxco-kt{padding:14px 12px}.mxco-kt p,.mxco-kt span.t{font-size:14px}.mxco-aus>summary{font-size:18px;padding:14px 16px}}</style>';
+	}
+	if ( $rahmen ) {
+		$h .= '<style>.mxco-jp{margin:40px 0;border-radius:30px;border:3px solid #7c4dff;background:linear-gradient(180deg,#f6f2ff,#fff 160px);box-shadow:0 14px 44px rgba(91,52,209,.20);overflow:hidden}'
+			. '.mxco-jp-kopf{padding:30px 34px;background:linear-gradient(135deg,#3a1c9c,#6a3fe0 60%,#8a5cf0);color:#fff}.mxco-jp-kopf h2{margin:0 0 6px!important;color:#fff!important;font-size:clamp(26px,3.6vw,36px)!important}.mxco-jp-kopf p{margin:0;color:#e8e0ff!important;font-size:17px}'
+			. '.mxco-jp-in{padding:10px 34px 30px}.mxco-jp-in>.mxco-info>h2.mxco-h{display:none}.mxco-jp-ende{padding:18px 34px;background:linear-gradient(135deg,#f3d27a,#e0a93a);color:#2a1c00;font-weight:700;font-size:17px;text-align:center}'
+			. '@media(max-width:560px){.mxco-jp{border-radius:22px;margin:28px 0}.mxco-jp-kopf{padding:22px 18px}.mxco-jp-in{padding:6px 16px 22px}.mxco-jp-ende{padding:14px 16px;font-size:15.5px}}</style>'
+			. '<section class="mxco-jp" aria-label="Dein Jahresprogramm"><div class="mxco-jp-kopf"><h2>&#128197; Dein Jahresprogramm</h2><p>52 Wochen, Schritt für Schritt, in deinem Tempo. Hier beginnt dein Weg.</p></div><div class="mxco-jp-in">';
 	}
 	$h .= '<div class="mxco-info"><h2 class="mxco-h">Dein Jahresprogramm</h2>';
 	$h .= '<p>Jede Woche bekommst du einen <b>Impuls</b>, eine kleine <b>Aufgabe</b> und eine <b>Frage</b>. Du schreibst auf, was du erlebst, entweder nur für dich in deinem Journal oder zum Austausch mit anderen. Du gehst in deinem eigenen Tempo und fängst mit Woche 1 an, wann immer du dazukommst. Es ist kostenlos.</p>';
@@ -278,6 +285,7 @@ function mxco_info_html( $weeks, $mit_warum = true, $aus = false ) {
 	if ( $aus ) { $h .= '<details class="mxco-aus"><summary><span>Diese Themen erwarten dich<small style="display:block;margin-top:3px;font-size:14.5px;font-weight:400;opacity:.85">Anklicken, um die Themen zu sehen</small></span></summary><div class="mxco-aus-in">' . $grid . '</div></details>'; }
 	else { $h .= '<h3 class="mxco-h3">Diese Themen erwarten dich</h3>' . $grid; }
 	$h .= '<h3 class="mxco-h3">So funktioniert es</h3><div class="mxco-kg"><div class="mxco-kt"><span class="ki">&#128275;</span><b>Jede Woche neu</b><p>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</p></div><div class="mxco-kt"><span class="ki">&#128274;</span><b>Dein Journal ist privat</b><p>Es bleibt privat, wenn du es nicht ausdrücklich teilst.</p></div><div class="mxco-kt"><span class="ki">&#128172;</span><b>Austausch</b><p>Du kannst geteilte Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</p></div></div></div>';
+	if ( $rahmen ) { $h .= '</div><div class="mxco-jp-ende">&#127881; Das ist dein Jahresprogramm. Und jetzt du: Melde dich unten kostenlos an und starte mit Woche 1.</div></section>'; }
 	return $h;
 }
 
@@ -303,12 +311,17 @@ function mxco_programm_spalten( $weeks, $cur, $w ) {
 
 function mxco_gate( $weeks = array() ) {
 	$pid = mxco_page_id();
-	$h = '<div class="mxco-willkommen"><h2>Willkommen in der Matrixxer Community</h2><p class="mxco-w1">Alle an einem Ort: lernen, üben, erzählen und sich austauschen.</p>'
+	$h = '<style>.mxco-willkommen.mxco-hero{max-width:900px;margin:10px auto 36px;padding:44px 40px 36px;border-radius:30px;border:1px solid #d9cffa;background:radial-gradient(420px 220px at 100% 0,rgba(243,210,122,.45),transparent 70%),radial-gradient(420px 260px at 0 100%,rgba(124,77,255,.22),transparent 70%),linear-gradient(180deg,#faf7ff,#f1ebff);box-shadow:0 14px 40px rgba(60,40,140,.14)}'
+		. '.mxco-hero .mxco-hero-i{display:block;font-size:40px;line-height:1;margin:0 0 12px}.mxco-hero h2{font-size:clamp(28px,4.4vw,42px)!important;margin:0 0 12px!important;color:#1a1048!important}'
+		. '.mxco-hero .mxco-hero-l{width:70px;height:4px;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#e0a93a);margin:0 auto 18px}.mxco-hero .mxco-w1{font-size:clamp(18px,2.2vw,22px)!important;color:#4b2fd0!important}'
+		. '.mxco-hero .mxco-w3{background:#fff!important;border:1px solid #e4d9ff!important;border-left:5px solid #e0a93a!important;text-align:left;border-radius:18px;box-shadow:0 4px 16px rgba(60,40,140,.08)}'
+		. '@media(max-width:560px){.mxco-willkommen.mxco-hero{padding:28px 18px 22px;border-radius:22px}}</style>'
+		. '<div class="mxco-willkommen mxco-hero"><span class="mxco-hero-i" aria-hidden="true">&#10024;</span><h2>Willkommen in der Matrixxer Community</h2><div class="mxco-hero-l"></div><p class="mxco-w1">Alle an einem Ort: lernen, üben, erzählen und sich austauschen.</p>'
 		. '<p>Ob du gerade erst anfängst oder schon lange unterwegs bist: Hier bist du nicht allein. Wir gehen gemeinsam ein Jahr lang Schritt für Schritt voran, und du bestimmst dein Tempo.</p>'
-		. '<p class="mxco-w3"><b>Nicki &amp; Jonathan laden dich ein.</b> Wir wünschen uns, dass wir hier alle an einem Ort zusammenkommen, uns gegenseitig inspirieren und nicht mehr jeder für sich allein unterwegs ist. Komm dazu, wir freuen uns auf dich.</p></div>';
+		. '<p class="mxco-w3"><span aria-hidden="true">&#128140;</span> <b>Nicki &amp; Jonathan laden dich ein.</b> Wir wünschen uns, dass wir hier alle an einem Ort zusammenkommen, uns gegenseitig inspirieren und nicht mehr jeder für sich allein unterwegs ist. Komm dazu, wir freuen uns auf dich.</p></div>';
 	$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
 	$h .= function_exists( 'mxnw_gate_html' ) ? mxnw_gate_html() : '';
-	$h .= mxco_info_html( $weeks, true, true ) . '<div class="mxk-card mxco-gate mxco-anm" id="anmelden" style="max-width:none;margin-top:22px"><h3>Kostenlos dabei sein</h3>';
+	$h .= mxco_info_html( $weeks, true, true, true ) . '<div class="mxk-card mxco-gate mxco-anm" id="anmelden" style="max-width:none;margin-top:22px"><h3>Kostenlos dabei sein</h3>';
 	$msgs = array( 'name' => 'Bitte gib deinen Vornamen ein.', 'email' => 'Bitte gib eine gültige E-Mail-Adresse ein.', 'passwort' => 'Das Passwort braucht mindestens 8 Zeichen.', 'vorhanden' => 'Zu dieser E-Mail-Adresse gibt es schon ein Konto. Bitte logge dich ein.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt. Bitte versuche es noch einmal.' );
 	$err = isset( $_GET['mxk_fehler'] ) ? sanitize_key( wp_unslash( $_GET['mxk_fehler'] ) ) : '';
 	if ( $err && isset( $msgs[ $err ] ) ) { $h .= '<p class="mxk-fehler">' . esc_html( $msgs[ $err ] ) . '</p>'; }
