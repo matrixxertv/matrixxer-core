@@ -258,13 +258,13 @@ function mxco_warum_html() {
 
 function mxco_info_html( $weeks, $mit_warum = true ) {
 	$h = '<div class="mxco-info"><h2>Ein Jahr, 52 Wochen</h2>';
-	$h .= '<p>Jede Woche bekommst du einen <b>Impuls</b>, eine kleine <b>Aufgabe</b> und eine <b>Frage</b>. Du schreibst auf, was du erlebst, entweder nur für dich in deinem Tagebuch oder zum Austausch mit anderen. Du gehst in deinem eigenen Tempo und fängst mit Woche 1 an, wann immer du dazukommst. Es ist kostenlos.</p>' . ( $mit_warum ? mxco_warum_html() : '' );
+	$h .= '<p>Jede Woche bekommst du einen <b>Impuls</b>, eine kleine <b>Aufgabe</b> und eine <b>Frage</b>. Du schreibst auf, was du erlebst, entweder nur für dich in deinem Journal oder zum Austausch mit anderen. Du gehst in deinem eigenen Tempo und fängst mit Woche 1 an, wann immer du dazukommst. Es ist kostenlos.</p>' . ( $mit_warum ? mxco_warum_html() : '' );
 	$h .= '';
 	$h .= '<h3>Diese Themen erwarten dich</h3><ol class="mxco-pfadliste">';
 	foreach ( mxco_pfade( $weeks ) as $p ) {
 		$h .= '<li><b>' . esc_html( $p['name'] ) . '</b> <span class="mxk-small">(Woche ' . (int) $p['von'] . ' bis ' . (int) $p['bis'] . ')</span><br><span class="mxco-blurb">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</span></li>';
 	}
-	$h .= '</ol><h3>So funktioniert es</h3><ul class="mxco-pfadliste"><li>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</li><li>Dein Tagebuch ist privat, wenn du es nicht ausdrücklich teilst.</li><li>Du kannst die geteilten Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</li></ul></div>';
+	$h .= '</ol><h3>So funktioniert es</h3><ul class="mxco-pfadliste"><li>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</li><li>Dein Journal ist privat, wenn du es nicht ausdrücklich teilst.</li><li>Du kannst die geteilten Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</li></ul></div>';
 	return $h;
 }
 
@@ -309,7 +309,7 @@ function mxco_tb_form_oben( $uid, $weeks ) {
 	$s = mxco_stand( $uid ); $w = min( count( $s ), count( $weeks ) ); if ( $w < 1 || ! isset( $weeks[ $w ] ) ) { return ''; }
 	$heute = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND woche=%d AND tag=%s', $uid, $w, current_time( 'Y-m-d' ) ) );
 	$meld = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
-	$h = '<div class="mxk-card" id="tagebuch"><h3>Dein Tagebuch zu Woche ' . (int) $w . ': ' . esc_html( $weeks[ $w ]['titel'] ) . '</h3><p>Hier hältst du fest, was du in dieser Woche übst und erlebst. Jeder Eintrag gehört zu deiner aktuellen Woche. Unten findest du alle bisherigen Einträge.</p>' . mxco_meldung( $meld );
+	$h = '<div class="mxk-card" id="tagebuch"><h3>Dein Journal zu Woche ' . (int) $w . ': ' . esc_html( $weeks[ $w ]['titel'] ) . '</h3><p>Hier hältst du fest, was du in dieser Woche übst und erlebst. Jeder Eintrag gehört zu deiner aktuellen Woche. Unten findest du alle bisherigen Einträge.</p>' . mxco_meldung( $meld );
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save"><input type="hidden" name="ansicht" value="tagebuch">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . (int) $w . '">';
 	$h .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . ( $heute ? esc_textarea( $heute->text ) : '' ) . '</textarea>';
 	$h .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
@@ -342,7 +342,7 @@ function mxco_feed( $uid, $w, $cur, $mini = false ) {
 	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $te WHERE woche=%d AND geteilt=1 ORDER BY datum DESC LIMIT %d", $w, $per * $n + 1 ) );
 	$more = count( $rows ) > $per * $n; $rows = array_slice( $rows, 0, $per * $n );
 	$h = $mini ? '' : '<h3 class="mxco-h" id="community">Von der Community</h3>';
-	if ( ! $rows ) { return $h . '<div class="mxk-card"><p>Noch hat niemand etwas geteilt. ' . ( $w > $cur ? '' : 'Sei die oder der Erste: Schreibe oben in dein Tagebuch und setze den Haken bei „Mit der Community teilen“.' ) . '</p></div>'; }
+	if ( ! $rows ) { return $h . '<div class="mxk-card"><p>Noch hat niemand etwas geteilt. ' . ( $w > $cur ? '' : 'Sei die oder der Erste: Schreibe oben in dein Journal und setze den Haken bei „Mit der Community teilen“.' ) . '</p></div>'; }
 	$ids = array_map( function ( $r ) { return (int) $r->id; }, $rows );
 	$ans = $wpdb->get_results( 'SELECT * FROM ' . $ta . ' WHERE eintrag_id IN (' . implode( ',', $ids ) . ') ORDER BY datum ASC' );
 	$by = array(); foreach ( $ans as $a ) { $by[ $a->eintrag_id ][] = $a; }
@@ -446,13 +446,13 @@ function mxco_shortcode() {
 	$heute = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND woche=%d AND tag=%s', $uid, $w, current_time( 'Y-m-d' ) ) );
 	$meld = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
 	$main = isset( $main ) ? $main : '';
-	$tb = '<div class="mxk-card" id="tagebuch"><h3>Dein Tagebuch für heute</h3>' . mxco_meldung( $meld );
+	$tb = '<div class="mxk-card" id="tagebuch"><h3>Dein Journal für heute</h3>' . mxco_meldung( $meld );
 	$tb .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . $w . '">';
 	$tb .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . ( $heute ? esc_textarea( $heute->text ) : '' ) . '</textarea>';
 	$tb .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
 	$tb .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute && $heute->geteilt ? ' checked' : '' ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
 	$tb .= '<p><button class="mxk-btn">' . ( $heute ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form>';
-	$tb .= '<p class="mxk-small">Du kannst jeden Tag zurückkommen und einen neuen Eintrag schreiben.</p><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) . '">Mein Tagebuch und alle Einträge</a></p></div>';
+	$tb .= '<p class="mxk-small">Du kannst jeden Tag zurückkommen und einen neuen Eintrag schreiben.</p><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) . '">Mein Journal und alle Einträge</a></p></div>';
 	$main .= '<div class="mxco-zwei2"><div>' . $zwei_a . '</div><div>' . $tb . '</div></div>';
 	// Weiter: kein vorzeitiges Springen, die naechste Woche oeffnet sich von selbst
 	$inf = '';
@@ -627,15 +627,15 @@ function mxco_jetzt( $uid ) {
 		}
 		if ( $tag && ! $karte ) { return array( 'Tageskarte aufdecken', 'Ein Impuls für heute. Danach kannst du in der Community weiterlesen.', $tag, $lesen, 'Beiträge der anderen' ); }
 		if ( $check && empty( $cin['morgen'] ) ) { return array( 'Kurzer Check-in', 'Wie startest du in den Tag? Danach lohnt ein Blick in die Beiträge.', $check, $lesen, 'Community lesen' ); }
-		return array( 'In der Community weiter', 'Deine Woche, die Beiträge der anderen, dein Tagebuch.', mxco_url(), $lesen, 'Beiträge lesen' );
+		return array( 'In der Community weiter', 'Deine Woche, die Beiträge der anderen, dein Journal.', mxco_url(), $lesen, 'Beiträge lesen' );
 	}
 	if ( 'mittag' === $slot ) {
 		if ( $check && empty( $cin['mittag'] ) ) { return array( 'Mittags-Check-in', 'Kurz innehalten. Danach: was haben andere heute geteilt?', $check, $lesen, 'Beiträge lesen' ); }
-		return array( 'Community jetzt', 'Lies, was andere in deiner Woche geschrieben haben, oder trag ins Tagebuch nach.', $lesen, mxco_url(), 'Deine Woche' );
+		return array( 'Community jetzt', 'Lies, was andere in deiner Woche geschrieben haben, oder trag ins Journal nach.', $lesen, mxco_url(), 'Deine Woche' );
 	}
 	if ( $int && ! $int_da ) { return array( 'Intention für heute Nacht', 'Setz sie, bevor du ins Bett gehst. Morgen siehst du sie am Traum wieder.', $int, $lesen, 'Noch in der Community lesen' ); }
 	if ( $check && empty( $cin['abend'] ) ) { return array( 'Abend-Check-in', 'Wie war der Tag? Ein Satz reicht.', $check, mxco_url(), 'Deine Woche' ); }
-	return array( 'Noch in der Community', 'Beiträge lesen, Tagebuch, Woche. Kurz vorbeischauen reicht.', $lesen, mxco_url(), 'Deine Woche' );
+	return array( 'Noch in der Community', 'Beiträge lesen, Journal, Woche. Kurz vorbeischauen reicht.', $lesen, mxco_url(), 'Deine Woche' );
 }
 function mxco_jetzt_html( $uid, $app = false ) {
 	$j = mxco_jetzt( $uid );

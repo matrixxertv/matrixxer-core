@@ -27,10 +27,9 @@ add_action( 'woocommerce_before_customer_login_form', function () {
 } );
 function mxa_standard() {
 	$k = array();
-	$k[] = array( '📅', 'Meine Woche', 'Impuls, Aufgabe und Frage', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'woche' ) ) : home_url( '/community/' ) );
+	$k[] = array( '📅', 'Woche & Journal', 'Impuls, Aufgabe, Frage und Journal', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'woche' ) ) : home_url( '/community/' ) );
 	$k[] = array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und Reise', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'bereich' ) ) : home_url( '/community/' ) );
 	$k[] = array( '📖', 'Beiträge', 'Was andere geteilt haben', mxco_url( array( 'ansicht' => 'lesen' ) ) );
-	$k[] = array( '📓', 'Journal', 'Dein Eintrag zur Woche', mxco_url( array( 'ansicht' => 'tagebuch' ) ) );
 	if ( function_exists( 'mxat_html' ) ) { $k[] = array( '🌬', 'Atmen', 'Ball und Atemübungen', mxco_url( array( 'ansicht' => 'atmen' ) ) ); }
 	if ( function_exists( 'mxtr_html' ) ) { $k[] = array( '🌙', 'Traumprotokoll', 'Träume und Erlebnisse festhalten', mxco_url( array( 'ansicht' => 'traum' ) ) . '#traumform' ); }
 	if ( function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus() ) { $k[] = array( '🤝', 'Buddy', 'Gemeinsam üben', mxco_url( array( 'ansicht' => 'buddy' ) ) ); }
@@ -98,7 +97,7 @@ function mxa_css_kacheln() {
 	. '</style>';
 }
 function mxa_tab_icons() {
-	$icons = array( 'programm' => array( '🌱', 'Ein Jahr, Woche für Woche' ), 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls der Woche' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', '52-Wochen-Programm' ), 'privat' => array( '🔒', 'Nur für dich' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'atmen' => array( '🌬', 'Atemübungen' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
+	$icons = array( 'programm' => array( '🌱', 'Ein Jahr, Woche für Woche' ), 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls, Aufgabe, Journal' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', '52-Wochen-Programm' ), 'privat' => array( '🔒', 'Tagebuch, Körper, Muster' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'atmen' => array( '🌬', 'Atemübungen' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
 		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'geschichten' => array( '⭐', 'Erfolgsgeschichten' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ), 'transformation' => array( '🦋', 'Nur für dich' ) );
 	return $icons;
 }
@@ -478,7 +477,7 @@ function mxa_bereich_woche_html( $uid ) {
 		if ( trim( (string) $wk['frage'] ) ) { $h .= '<p><b>Frage</b></p>' . wpautop( wp_kses_post( $wk['frage'] ) ); }
 	}
 	$h .= '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url() ) . '">Woche öffnen</a> '
-		. '<a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) . '">Tagebuch</a></p></div>';
+		. '<a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) . '">Journal</a></p></div>';
 	return $h;
 }
 function mxa_bereich_atem_html( $uid ) {
@@ -639,12 +638,12 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	if ( ! isset( $n['bereich'] ) ) { $n = array( 'bereich' => array( 'Mein Fortschritt', mxco_url( array( 'ansicht' => 'bereich' ) ) ) ) + $n; }
 	return $n;
 }, 40 );
-add_filter( 'mxco_tabs', function ( $t ) { unset( $t['geschichten'] ); return $t; }, 999 );
+add_filter( 'mxco_tabs', function ( $t ) { unset( $t['geschichten'], $t['tagebuch'] ); return $t; }, 999 ); // Journal steht jetzt in Woche & Journal
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'bereich' === $ans ? mxa_bereich_html( $uid ) : $x; }, 10, 3 );
 
 // Kurze Namen fuer die Community-Reiter und -Kacheln
 add_filter( 'mxco_tabs', function ( $t ) {
-	$kurz = array( 'woche' => 'Woche', 'bereich' => 'Mein Fortschritt', 'lesen' => 'Beiträge', 'tagebuch' => 'Journal', 'traum' => 'Träume', 'reise' => 'Reise', 'tag' => 'Tagesritual', 'frequenzen' => 'Frequenzen', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
+	$kurz = array( 'woche' => 'Woche & Journal', 'bereich' => 'Mein Fortschritt', 'lesen' => 'Beiträge', 'tagebuch' => 'Journal', 'traum' => 'Träume', 'reise' => 'Reise', 'tag' => 'Tagesritual', 'frequenzen' => 'Frequenzen', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
 	foreach ( $kurz as $k => $n ) { if ( isset( $t[ $k ] ) ) { $t[ $k ][0] = $n; } }
 	return $t;
 }, 99 );

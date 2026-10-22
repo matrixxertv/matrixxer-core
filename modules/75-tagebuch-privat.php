@@ -173,7 +173,7 @@ function mxtb_sec( $titel, $inhalt, $offen = true, $cls = 'mxk-card mxtb-sec' ) 
 // ---------------------------------------------------------------------------
 // Ansicht
 // ---------------------------------------------------------------------------
-add_filter( 'mxco_tabs', function ( $t ) { if ( mxtb_ok() ) { $t['privat'] = array( 'Privates Tagebuch', mxtb_url() ); } return $t; }, 50 );
+add_filter( 'mxco_tabs', function ( $t ) { if ( mxtb_ok() ) { $t['privat'] = array( 'Logbuch', mxtb_url() ); } return $t; }, 50 );
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'privat' === $ans && mxtb_ok() ? mxtb_html( $uid ) : $x; }, 10, 3 );
 
 function mxtb_css() {
@@ -229,7 +229,7 @@ function mxtb_css() {
 
 function mxtb_nav( $v ) {
 	$t = array( 'heute' => 'Eintrag', 'verlauf' => 'Verlauf', 'muster' => 'Was fällt auf?', 'einst' => 'Einstellungen' );
-	$h = '<nav class="mxtb-nav" aria-label="Privates Tagebuch">';
+	$h = '<nav class="mxtb-nav" aria-label="Logbuch">';
 	foreach ( $t as $k => $n ) { $h .= '<a class="' . ( $k === $v ? 'is-on' : '' ) . '" href="' . esc_url( mxtb_url( 'heute' === $k ? array() : array( 'v' => $k ) ) ) . '">' . esc_html( $n ) . '</a>'; }
 	return $h . '</nav>';
 }
@@ -238,7 +238,7 @@ function mxtb_html( $uid ) {
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : 'heute';
 	$meld = isset( $_GET['tm'] ) ? sanitize_key( wp_unslash( $_GET['tm'] ) ) : '';
 	$m = array( 'ok' => 'Gespeichert. Nur du siehst diesen Eintrag.', 'weg' => 'Eintrag gelöscht.', 'einst' => 'Einstellungen gespeichert.', 'leer' => 'Bitte trage zuerst etwas ein.' );
-	$h = mxtb_css() . '<div class="mxtb"><h2 style="margin:0 0 4px">🔒 Privates Tagebuch</h2><p class="mxk-small" style="margin:0 0 14px">Nur für dich. Kein anderer Mensch sieht diese Einträge, auch nicht im Admin-Bereich.</p>' . mxtb_nav( $v );
+	$h = mxtb_css() . '<div class="mxtb"><h2 style="margin:0 0 4px">🔒 Logbuch</h2><p class="mxk-small" style="margin:0 0 14px">Dein Tagebuch, dein Körper, deine Muster. Nur für dich: Kein anderer Mensch sieht diese Einträge, auch nicht im Admin-Bereich.</p>' . mxtb_nav( $v );
 	if ( isset( $m[ $meld ] ) ) { $h .= '<p class="' . ( 'leer' === $meld ? 'mxk-fehler' : 'mxk-msg' ) . '">' . esc_html( $m[ $meld ] ) . '</p>'; }
 	if ( 'verlauf' === $v ) { return $h . mxtb_verlauf() . '</div>'; }
 	if ( 'muster' === $v ) { return $h . mxtb_muster() . '</div>'; }
@@ -278,9 +278,9 @@ function mxtb_formular() {
 		. ( $d < $heute ? '<a href="' . esc_url( mxtb_url( array( 'd' => $morgen ) ) ) . '">Tag danach ›</a>' : '' ) . '</div>';
 	$h .= '<p style="margin:4px 0 0"><b>' . esc_html( date_i18n( 'l, j. F Y', strtotime( $d . ' 12:00' ) ) ) . '</b>' . ( $x ? ' · schon eingetragen, du kannst ergänzen' : '' ) . '</p>';
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d ) . '">';
-	$h .= '<label class="mxtb-l">Wie geht es mir?</label><p class="mxk-small" style="margin:0 0 4px">Stimmung (1 = sehr schlecht, 5 = sehr gut)</p>' . mxtb_skala_html( 'st', $x['st'] ?? 0, array( '😞 1', '🙁 2', '😐 3', '🙂 4', '😊 5' ) )
+	$h .= '<label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Alles Weitere darunter ist freiwillig.</p><textarea id="mxtb-tx" name="tx" style="min-height:170px" placeholder="Liebes Tagebuch …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>'
+		. '<label class="mxtb-l">Wie geht es mir?</label><p class="mxk-small" style="margin:0 0 4px">Stimmung (1 = sehr schlecht, 5 = sehr gut)</p>' . mxtb_skala_html( 'st', $x['st'] ?? 0, array( '😞 1', '🙁 2', '😐 3', '🙂 4', '😊 5' ) )
 		. '<p class="mxk-small" style="margin:10px 0 4px">Energie (1 = leer, 5 = voller Energie)</p>' . mxtb_skala_html( 'en', $x['en'] ?? 0 )
-		. '<label class="mxtb-l" for="mxtb-tx">Was ist heute da?</label><textarea id="mxtb-tx" name="tx" placeholder="Frei schreiben …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>'
 		. '<p class="mxk-small" style="margin:14px 0 0">Tipp auf eine Überschrift, um einen Bereich aufzuklappen. Ein Punkt dahinter zeigt, dass dort für diesen Tag schon etwas steht.</p>';
 	$n = 0;
 	foreach ( mxtb_bausteine() as $bid => $b ) {
