@@ -1,0 +1,194 @@
+<?php
+/**
+ * Matrixxer Core – Modul: Nachtlabor (kostenlose Community-Version, ohne KI).
+ * Ansicht ?ansicht=nachtlabor mit Unterseiten ?n=heute|lehrplan|zeichen|kurve.
+ * Enthaelt: Tages-Checkliste, Reality-Check- und Austrittszaehler (aus dem Zaehler-Modul), Wecker-Plan,
+ * Traumzeichen, 28-Tage-Kurve und einen Mini-Lehrplan mit einer Lektion + Uebung pro Woche.
+ * Das grosse Nachtlabor mit Luna bleibt im Portal (79-klartraum-labor.php).
+ */
+defined( 'ABSPATH' ) || exit;
+
+function mxnl_url( $n = '' ) { return mxco_url( array( 'ansicht' => 'nachtlabor' ) + ( $n && 'heute' !== $n ? array( 'n' => $n ) : array() ) ); }
+
+// ---------------------------------------------------------------------------
+// Tages-Checkliste (kurz)
+// ---------------------------------------------------------------------------
+function mxnl_plan() {
+	return array(
+		'm1' => '🌅 Morgens still aufgewacht und nicht bewegt: Was war gerade?',
+		'm2' => '📓 Traum oder Stichwort aufgeschrieben (auch „nichts erinnert“ zählt)',
+		't1' => '☀️ Tagsüber Reality Checks gemacht, mit echter Erwartung',
+		'a1' => '🌆 Abends Absicht gesetzt: „Heute Nacht erkenne ich, dass ich träume.“',
+		'n1' => '🌙 Nachts Wecker fürs Traumfenster gestellt oder beim Aufwachen ein Stichwort notiert',
+	);
+}
+function mxnl_ticks() { $t = get_user_meta( get_current_user_id(), 'mxnl_tag', true ); return is_array( $t ) ? $t : array(); }
+function mxnl_ticks_heute() { return (array) ( mxnl_ticks()[ current_time( 'Y-m-d' ) ] ?? array() ); }
+function mxnl_post_ok() { if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxnl' ); }
+add_action( 'admin_post_mxnl_tag', function () {
+	mxnl_post_ok(); $t = mxnl_ticks(); $d = current_time( 'Y-m-d' );
+	$t[ $d ] = array_values( array_intersect( array_map( 'sanitize_key', (array) ( $_POST['t'] ?? array() ) ), array_keys( mxnl_plan() ) ) );
+	ksort( $t ); update_user_meta( get_current_user_id(), 'mxnl_tag', array_slice( $t, -120, null, true ) );
+	wp_safe_redirect( add_query_arg( 'ok', '1', mxnl_url() ) ); exit;
+} );
+
+// ---------------------------------------------------------------------------
+// Mini-Lehrplan: eine Lektion mit Uebung pro Woche (8 Wochen)
+// ---------------------------------------------------------------------------
+function mxnl_lehrplan() {
+	return array(
+		1 => array( 'Traumerinnerung', "Wer sich nicht an Träume erinnert, kann sie auch nicht erkennen. Darum beginnt alles hier.\nDie ersten Sekunden nach dem Aufwachen sind entscheidend: Bleib liegen, bewege dich nicht und frage dich eine Minute lang: Was war gerade?", 'Jeden Morgen 60 Sekunden still liegen und ein Stichwort oder einen Satz aufschreiben. Auch „nichts erinnert“ eintragen. Das Traumprotokoll in der Community hilft dir dabei.' ),
+		2 => array( 'Reality Checks', "Ein Reality Check ist eine ernst gemeinte Frage: Träume ich gerade? Und dann wirklich prüfen.\nHände anschauen, einen Text zweimal lesen, Nase zuhalten und atmen. Im Traum verhält sich das oft anders.\nWichtig ist die echte Erwartung. Nur wenn du es wirklich wissen willst, wird der Check zur Gewohnheit, die auch im Traum auftaucht.", 'Such dir einen Anker (zum Beispiel Toilette, Türklinke, Spiegel). Immer dort machst du einen Check. Ziel: zehn echte Checks am Tag, getippt im Zähler Reality Check.' ),
+		3 => array( 'Die Absicht vor dem Einschlafen', "Der Kopf nimmt mit in die Nacht, was zuletzt in ihm war. Ein klarer Satz vor dem Einschlafen lenkt die Aufmerksamkeit.\nSprich ihn ruhig und ohne Druck, zum Beispiel: „Heute Nacht erkenne ich, dass ich träume.“ Stell dir dabei kurz vor, wie du im Traum einen Check machst.", 'Jeden Abend deinen Satz sprechen, dir die Szene kurz vorstellen und im Einschlaf-Ritual abhaken. Morgens im Traumprotokoll schauen, was passiert ist.' ),
+		4 => array( 'Traumzeichen finden', "Viele Träume haben Wiederholungen: dieselben Orte, Menschen, Dinge oder Gefühle. Das sind deine Traumzeichen.\nWenn du sie kennst, kannst du sie tagsüber üben: Immer wenn du so etwas siehst, machst du einen Check. Dasselbe Zeichen im Traum wird dann zum Weckruf.", 'Lies dein Traumprotokoll der letzten Wochen und trag mindestens drei Traumzeichen unter „Traumzeichen“ ein. Achte diese Woche auf sie im Alltag.' ),
+		5 => array( 'Das Traumfenster', "Gegen Ende der Nacht werden die Träume länger und lebendiger. Wer dann kurz wach wird, hat die besten Chancen auf einen Klartraum.\nDer Wecker-Plan rechnet dir aus, wann das Fenster ist. Nach dem Aufwachen bleibst du kurz wach, wiederholst deine Absicht und schläfst mit dem Gedanken wieder ein: Beim nächsten Traum erkenne ich es.", 'Rechne dir mit dem Wecker-Plan zwei Weckzeiten aus und probiere eine in dieser Woche aus. Danach Stichwort aufschreiben. Wenn die Nacht zu kurz wird, lass es lieber, Schlaf geht vor.' ),
+		6 => array( 'Bewusst bleiben', "Klarträume werden stabiler, wenn du tagsüber öfter bewusst bist. Wer im Alltag spürt, wo er ist und was er fühlt, tut das auch im Traum leichter.\nBei jedem Check: kurz anhalten, Körper spüren, Atem bemerken, schauen, was um dich ist.", 'Tippe jeden Tag mindestens fünf Mal „Bewusst geworden“ und mach dazu eine kleine Atempause. Atmen findest du in der Community.' ),
+		7 => array( 'Im Traum stabil bleiben', "Wenn du im Traum erkennst, dass du träumst, ist die größte Herausforderung, ruhig zu bleiben. Aufregung weckt dich oft auf.\nMit diesen Dingen bleibst du dran: Hände aneinander reiben, den Boden spüren, in Ruhe schauen, dem Traum etwas Zeit geben. Und du musst nichts erreichen. Schauen und staunen reicht.", 'Stell dir jeden Abend vor, wie du im Traum erkennst, dass du träumst, ruhig atmest und die Hände reibst. Wenn es passiert, trage es im Zähler „Klartraum-Momente“ ein.' ),
+		8 => array( 'Rückblick und nächster Schritt', "Schau dir an, was in den acht Wochen passiert ist. Die Kurve zeigt dir, wie sich deine Traumerinnerung entwickelt hat, und die Zähler, wie oft du dran warst.\nFrag dich: Was hat bei mir am meisten gewirkt? Was lasse ich bleiben, was mache ich weiter?", 'Sieh dir die Kurve an und schreib auf, welche zwei Gewohnheiten du behältst. Wenn du tiefer gehen willst: Das Portal (ab 2027) bietet persönlichen Einzelunterricht mit Luna.' ),
+	);
+}
+function mxnl_start() {
+	$u = get_current_user_id(); $s = (string) get_user_meta( $u, 'mxnl_start', true );
+	if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $s ) ) { $s = current_time( 'Y-m-d' ); update_user_meta( $u, 'mxnl_start', $s ); }
+	return $s;
+}
+function mxnl_woche_jetzt() {
+	$tage = (int) floor( ( strtotime( current_time( 'Y-m-d' ) ) - strtotime( mxnl_start() ) ) / DAY_IN_SECONDS );
+	return max( 1, min( count( mxnl_lehrplan() ), 1 + intdiv( max( 0, $tage ), 7 ) ) );
+}
+function mxnl_frei( $w ) { return current_user_can( 'manage_options' ) || $w <= mxnl_woche_jetzt(); }
+
+// ---------------------------------------------------------------------------
+// Traumzeichen
+// ---------------------------------------------------------------------------
+function mxnl_zeichen() { $z = get_user_meta( get_current_user_id(), 'mxnl_zeichen', true ); return is_array( $z ) ? $z : array(); }
+add_action( 'admin_post_mxnl_zeichen', function () {
+	mxnl_post_ok(); $z = mxnl_zeichen(); $was = sanitize_key( $_POST['was'] ?? '' );
+	if ( 'add' === $was ) {
+		$n = mb_substr( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ), 0, 60 ); $b = mb_substr( sanitize_textarea_field( wp_unslash( $_POST['note'] ?? '' ) ), 0, 300 );
+		if ( '' !== $n ) { $z[] = array( 'n' => $n, 'b' => $b ); }
+	} elseif ( 'del' === $was ) { $i = (int) ( $_POST['i'] ?? -1 ); if ( isset( $z[ $i ] ) ) { unset( $z[ $i ] ); $z = array_values( $z ); } }
+	update_user_meta( get_current_user_id(), 'mxnl_zeichen', array_slice( $z, 0, 40 ) );
+	wp_safe_redirect( mxnl_url( 'zeichen' ) ); exit;
+} );
+function mxnl_traeume( $tage = 70 ) {
+	if ( ! function_exists( 'mxtr_t' ) ) { return array(); }
+	global $wpdb; $ab = wp_date( 'Y-m-d', current_time( 'timestamp' ) - $tage * DAY_IN_SECONDS );
+	$r = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag ASC', get_current_user_id(), $ab ) );
+	$o = array(); foreach ( (array) $r as $x ) { $o[ $x->tag ] = array( 'art' => $x->art, 'kl' => (int) $x->klarheit, 'tx' => (string) $x->text ); }
+	return $o;
+}
+
+// ---------------------------------------------------------------------------
+// Darstellung
+// ---------------------------------------------------------------------------
+function mxnl_css() {
+	static $f = false; if ( $f ) { return ''; } $f = true;
+	return '<style>.mxnl-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.mxnl-nav a{flex:1 1 auto;text-align:center;padding:10px 14px;border-radius:999px;border:1px solid #b9a6f5;background:#fff;color:#14112b!important;font-weight:800;font-size:15px;text-decoration:none!important}.mxnl-nav a.on{background:#5b34d1;border-color:#5b34d1;color:#fff!important}'
+		. '.mxnl-chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #e6e0fa;cursor:pointer;text-align:left}.mxnl-chk label:first-child{border-top:0}.mxnl-chk input{margin-top:3px;width:20px;height:20px;flex:0 0 auto}.mxnl-chk span{line-height:1.4}'
+		. '.mxnl-zl{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #e6e0fa}.mxnl-zaehl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}@media(max-width:560px){.mxnl-zaehl{grid-template-columns:1fr}}'
+		. '.mxnl-w{display:flex;gap:12px;align-items:flex-start}.mxnl-wn{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#efe9ff;color:#5b34d1;font-weight:800;display:flex;align-items:center;justify-content:center}.mxnl-w.jetzt .mxnl-wn{background:#5b34d1;color:#fff}.mxnl-w.zu{opacity:.6}'
+		. '.mxnl-ue{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#fdf6df;border-left:5px solid #e0a93a}</style>';
+}
+function mxnl_nav( $n ) {
+	$t = array( 'heute' => '🌙 Heute', 'lehrplan' => '📚 Lehrplan', 'zeichen' => '🗝 Traumzeichen', 'kurve' => '📈 Fortschritt' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
+	foreach ( $t as $k => $l ) { $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( mxnl_url( $k ) ) . '">' . esc_html( $l ) . '</a>'; }
+	return $h . '</nav>';
+}
+function mxnl_zaehler_karte( $slug, $icon ) {
+	if ( ! function_exists( 'mxz_c' ) ) { return ''; }
+	$c = mxz_c( $slug ); if ( ! $c ) { return ''; }
+	$s = mxz_stand( get_current_user_id(), $c ); $zur = home_url( add_query_arg( null, null ) );
+	$h = '<div class="mxk-card"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:32px;line-height:1">' . $icon . '</div><div><b style="font-size:17px">' . esc_html( $c['titel'] ) . ': heute ' . esc_html( $s['heute_txt'] ) . '</b><br><span class="mxk-small">' . (int) $s['woche'] . ' in 7 Tagen · ' . (int) $s['serie'] . ' Tage in Folge · ' . (int) $s['gesamt'] . ' insgesamt</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">';
+	$h .= mxz_form( 'mxz_plus', $c, $c['knopf'], 'mxk-btn', array( 'art' => 'a', 'zurueck' => $zur ) );
+	if ( '' !== $c['knopf2'] ) { $h .= mxz_form( 'mxz_plus', $c, $c['knopf2'], 'mxk-btn mxk-btn2', array( 'art' => 'b', 'zurueck' => $zur ) ); }
+	return $h . '</div><p class="mxk-small" style="margin:8px 0 0"><a href="' . esc_url( mxz_url( $c ) ) . '">So geht das und alle Zahlen</a></p></div>';
+}
+function mxnl_heute() {
+	$ticks = mxnl_ticks_heute(); $plan = mxnl_plan(); $n = count( $ticks );
+	$h = '<div class="mxk-card"><h3>🌙 Dein Nachtlabor</h3><p>Hier trainierst du, im Traum zu erkennen, dass du träumst. Alles für den Tag und die Nacht an einem Ort: Zähler, Tagesschritte, Wecker-Plan, Traumzeichen und ein kleiner Lehrplan mit einer Übung pro Woche.</p></div>';
+	$h .= '<div class="mxnl-zaehl">' . mxnl_zaehler_karte( 'reality', '👁' ) . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div>';
+	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxnl_tag">' . wp_nonce_field( 'mxnl', '_wpnonce', true, false )
+		. '<div class="mxk-card"><h4 style="margin:0 0 4px">☀️ Mein Tag im Nachtlabor</h4><p class="mxk-small" style="margin:0 0 6px"><b>' . (int) $n . ' von ' . count( $plan ) . '</b> Schritten heute. Du musst nicht alles schaffen, es zählt die Richtung.</p><div class="mxnl-chk">';
+	foreach ( $plan as $k => $l ) { $h .= '<label><input type="checkbox" name="t[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $ticks, true ) ? ' checked' : '' ) . '><span>' . esc_html( $l ) . '</span></label>'; }
+	$h .= '</div><p style="margin:10px 0 0"><button class="mxk-btn">Speichern</button>' . ( isset( $_GET['ok'] ) ? ' <span class="mxk-small">Gespeichert.</span>' : '' ) . '</p></div></form>';
+	$h .= '<div class="mxk-card"><h4 style="margin:0 0 6px">⏰ Wecker-Plan für das Traumfenster</h4><p class="mxk-small">Gegen Ende der Nacht sind Träume am längsten und lebendigsten. Gib ein, wann du ins Bett gehst, dann siehst du gute Weckzeiten (15 Minuten Einschlafen sind eingerechnet).</p>'
+		. '<label class="mxkt-l" for="mxnl-bett">Ich gehe ins Bett um</label><input type="time" id="mxnl-bett" value="23:00" style="max-width:160px;padding:10px 12px;border-radius:12px;border:1px solid #b9a6f5;font:inherit"><div id="mxnl-wz" style="margin-top:10px"></div>'
+		. '<script>(function(){var i=document.getElementById("mxnl-bett"),o=document.getElementById("mxnl-wz");function p(n){return(n<10?"0":"")+n}function r(){var v=i.value.split(":");if(v.length<2){o.textContent="";return}var m=parseInt(v[0],10)*60+parseInt(v[1],10)+15,t=[[4.5,"nach 3 Zyklen: kurzer Weckversuch, gut für ein Stichwort"],[6,"nach 4 Zyklen: gutes Fenster, um die Absicht zu wiederholen"],[7.5,"nach 5 Zyklen: lange Träume, sanft aufwachen"]],h="";t.forEach(function(x){var u=(m+x[0]*60)%1440;h+="<div style=\\"margin:4px 0\\"><b>"+p(Math.floor(u/60))+":"+p(Math.round(u%60)%60)+" Uhr</b> <span class=\\"mxk-small\\">· "+x[1]+"</span></div>"});o.innerHTML=h}i.addEventListener("input",r);r()})();</script></div>';
+	$w = mxnl_woche_jetzt(); $lp = mxnl_lehrplan();
+	$h .= '<div class="mxk-card"><h4 style="margin:0 0 4px">📚 Diese Woche im Lehrplan: Woche ' . (int) $w . ', ' . esc_html( $lp[ $w ][0] ) . '</h4><p class="mxk-small" style="margin:0 0 8px">' . esc_html( $lp[ $w ][2] ) . '</p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxnl_url( 'lehrplan' ) ) . '">Zur Lektion</a></div>';
+	return $h;
+}
+function mxnl_lehrplan_html() {
+	$lp = mxnl_lehrplan(); $jetzt = mxnl_woche_jetzt(); $st = strtotime( mxnl_start() );
+	$h = '<div class="mxk-card"><h3>📚 Dein Lehrplan: ' . count( $lp ) . ' Wochen</h3><p class="mxk-small">Jede Woche eine kurze Lektion mit einer Übung. Die nächste Woche öffnet sich automatisch. Alte Wochen kannst du jederzeit nachlesen. Starte in deinem Tempo und wiederhole eine Woche, wenn du magst.</p></div>';
+	foreach ( $lp as $nr => $x ) {
+		$frei = mxnl_frei( $nr );
+		$h .= '<div class="mxk-card"><div class="mxnl-w' . ( $nr === $jetzt ? ' jetzt' : '' ) . ( $frei ? '' : ' zu' ) . '"><div class="mxnl-wn">' . (int) $nr . '</div><div style="flex:1">';
+		if ( ! $frei ) {
+			$h .= '<b>Woche ' . (int) $nr . ': ' . esc_html( $x[0] ) . '</b> <span class="mxk-small">🔒 öffnet am ' . esc_html( wp_date( 'j. F', $st + ( $nr - 1 ) * 7 * DAY_IN_SECONDS ) ) . '</span>';
+		} else {
+			$h .= '<details' . ( $nr === $jetzt ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:17px">Woche ' . (int) $nr . ': ' . esc_html( $x[0] ) . ( $nr === $jetzt ? ' <span class="mxk-small">· diese Woche</span>' : '' ) . '</summary>';
+			foreach ( explode( "\n", $x[1] ) as $p ) { $h .= '<p>' . esc_html( $p ) . '</p>'; }
+			$h .= '<div class="mxnl-ue"><b>🎯 Übung dieser Woche</b><br>' . esc_html( $x[2] ) . '</div></details>';
+		}
+		$h .= '</div></div></div>';
+	}
+	return $h;
+}
+function mxnl_zeichen_html() {
+	$z = mxnl_zeichen(); $tr = mxnl_traeume( 400 );
+	$h = '<div class="mxk-card"><h3>🗝 Deine Traumzeichen</h3><p class="mxk-small">Dinge, Orte, Menschen oder Gefühle, die in deinen Träumen oft wiederkommen. Sie werden deine besten Auslöser für einen Reality Check. Die Zahl zeigt, in wie vielen Einträgen deines Traumprotokolls das Wort vorkommt.</p>';
+	if ( ! $z ) { $h .= '<p class="mxk-small">Noch keine Traumzeichen. Trag unten das erste ein.</p>'; }
+	foreach ( $z as $i => $x ) {
+		$n = 0; foreach ( $tr as $e ) { if ( '' !== $x['n'] && false !== mb_stripos( $e['tx'], $x['n'] ) ) { $n++; } }
+		$h .= '<div class="mxnl-zl"><div><b>' . esc_html( $x['n'] ) . '</b> <span class="mxk-small">· in ' . (int) $n . ( 1 === $n ? ' Traum' : ' Träumen' ) . '</span>' . ( '' !== $x['b'] ? '<br><span class="mxk-small">' . esc_html( $x['b'] ) . '</span>' : '' ) . '</div>'
+			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxnl_zeichen"><input type="hidden" name="was" value="del"><input type="hidden" name="i" value="' . (int) $i . '">' . wp_nonce_field( 'mxnl', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2">Entfernen</button></form></div>';
+	}
+	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px"><input type="hidden" name="action" value="mxnl_zeichen"><input type="hidden" name="was" value="add">' . wp_nonce_field( 'mxnl', '_wpnonce', true, false )
+		. '<label class="mxkt-l" for="mxnl-zn">Neues Traumzeichen</label><input type="text" id="mxnl-zn" name="name" maxlength="60" placeholder="zum Beispiel Wasser, eine Treppe, Fliegen">'
+		. '<label class="mxkt-l" for="mxnl-zb">Was daran ist besonders? (freiwillig)</label><textarea id="mxnl-zb" name="note" maxlength="300" style="min-height:70px"></textarea><p style="margin-top:10px"><button class="mxk-btn">Hinzufügen</button></p></form></div>';
+	return $h;
+}
+function mxnl_kurve_html() {
+	$tr = mxnl_traeume( 70 ); $heute = current_time( 'timestamp' ); $tage = array();
+	for ( $i = 55; $i >= 0; $i-- ) { $tage[] = wp_date( 'Y-m-d', $heute - $i * DAY_IN_SECONDS ); }
+	$rec = array(); $kl = array(); foreach ( $tage as $d ) { $e = $tr[ $d ] ?? null; $rec[ $d ] = $e && 'nichts' !== $e['art'] ? 1 : 0; $kl[ $d ] = $e && 'klar' === $e['art'] ? 1 : 0; }
+	$z28 = array_slice( $tage, -28 ); $v28 = array_slice( $tage, 0, 28 );
+	$r28 = array_sum( array_intersect_key( $rec, array_flip( $z28 ) ) ); $rv = array_sum( array_intersect_key( $rec, array_flip( $v28 ) ) );
+	$k28 = array_sum( array_intersect_key( $kl, array_flip( $z28 ) ) );
+	$w = 560; $hh = 150; $bw = $w / 28; $svg = '<svg viewBox="0 0 ' . $w . ' ' . ( $hh + 22 ) . '" width="100%" role="img" aria-label="Traumerinnerung und Klarträume der letzten 28 Tage" style="max-width:640px"><line x1="0" y1="' . $hh . '" x2="' . $w . '" y2="' . $hh . '" stroke="#b9a6f5" stroke-width="1"/>';
+	$pts = array();
+	foreach ( $z28 as $i => $d ) {
+		$e = $tr[ $d ] ?? null; $x = $i * $bw; $kg = $e && 'nichts' !== $e['art'] ? max( 1, (int) $e['kl'] ) : 0; $bh = round( $kg / 5 * ( $hh - 20 ) );
+		if ( $e && 'nichts' !== $e['art'] ) { $svg .= '<rect x="' . round( $x + 3, 1 ) . '" y="' . ( $hh - $bh ) . '" width="' . round( $bw - 6, 1 ) . '" height="' . $bh . '" rx="4" fill="' . ( $kl[ $d ] ? '#e5b93c' : '#7c4dff' ) . '"/>'; }
+		else { $svg .= '<rect x="' . round( $x + 3, 1 ) . '" y="' . ( $hh - 4 ) . '" width="' . round( $bw - 6, 1 ) . '" height="4" rx="2" fill="#d9d2f5"/>'; }
+		if ( $kl[ $d ] ) { $svg .= '<text x="' . round( $x + $bw / 2, 1 ) . '" y="' . ( $hh - $bh - 4 ) . '" font-size="13" text-anchor="middle">★</text>'; }
+		$von = max( 0, $i - 6 ); $s = 0; $n = 0; for ( $j = $von; $j <= $i; $j++ ) { $s += $rec[ $z28[ $j ] ]; $n++; }
+		$pts[] = round( $x + $bw / 2, 1 ) . ',' . round( $hh - ( $s / max( 1, $n ) ) * ( $hh - 20 ), 1 );
+	}
+	$svg .= '<polyline points="' . implode( ' ', $pts ) . '" fill="none" stroke="#d03a38" stroke-width="2.5" stroke-linejoin="round"/><text x="0" y="' . ( $hh + 16 ) . '" font-size="11" fill="#5a567a">vor 28 Tagen</text><text x="' . $w . '" y="' . ( $hh + 16 ) . '" font-size="11" fill="#5a567a" text-anchor="end">heute</text></svg>';
+	$vgl = $r28 > $rv ? 'Das sind mehr als in den 28 Tagen davor (' . $rv . ').' : ( $r28 < $rv ? 'In den 28 Tagen davor waren es ' . $rv . '.' : 'Genauso viele wie in den 28 Tagen davor.' );
+	$h = '<div class="mxk-card"><h3>📈 Dein Fortschritt</h3><p>Letzte 28 Tage: Traum erinnert an <b>' . (int) $r28 . ' Tagen</b>. ' . esc_html( $vgl ) . ' Klarträume: <b>' . (int) $k28 . '</b>.</p>' . $svg
+		. '<p class="mxk-small" style="margin:6px 0 0">Lila Säulen: Klarheit des Traums (1 bis 5) · Gold mit ★: Klartraum · graue Striche: nichts erinnert oder nichts eingetragen · rote Linie: Anteil der Tage mit Traum in den letzten 7 Tagen. Alles stammt aus deinem Traumprotokoll.</p></div>';
+	if ( ! $tr ) { $h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0">Noch keine Einträge: Schreib im Traumprotokoll auf, was du geträumt hast, dann füllt sich die Kurve.</p><p style="margin:10px 0 0"><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">Zum Traumprotokoll</a></p></div>'; }
+	foreach ( array( 'reality', 'austritte' ) as $s ) {
+		if ( ! function_exists( 'mxz_c' ) || ! ( $c = mxz_c( $s ) ) ) { continue; } $st = mxz_stand( get_current_user_id(), $c );
+		$h .= '<div class="mxk-card"><b>' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</b><br><span class="mxk-small">' . (int) $st['woche'] . ' in den letzten 7 Tagen · ' . (int) $st['serie'] . ' Tage in Folge · ' . (int) $st['gesamt'] . ' insgesamt</span></div>';
+	}
+	return $h;
+}
+function mxnl_html() {
+	$n = isset( $_GET['n'] ) ? sanitize_key( wp_unslash( $_GET['n'] ) ) : 'heute';
+	if ( ! in_array( $n, array( 'heute', 'lehrplan', 'zeichen', 'kurve' ), true ) ) { $n = 'heute'; }
+	$in = 'lehrplan' === $n ? mxnl_lehrplan_html() : ( 'zeichen' === $n ? mxnl_zeichen_html() : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) );
+	return mxnl_css() . ( function_exists( 'mxz_css_js' ) ? mxz_css_js() : '' ) . mxnl_nav( $n ) . $in
+		. '<p class="mxk-small" style="text-align:center;margin:18px 0 4px">🔒 Nur du siehst deine Einträge. Persönlichen Einzelunterricht mit Luna gibt es im Portal ab 2027.</p>';
+}
+
+add_filter( 'mxco_tabs', function ( $t ) {
+	$e = array( 'Nachtlabor', mxnl_url() ); $n = array();
+	foreach ( $t as $k => $x ) { $n[ $k ] = $x; if ( 'zaehler' === $k ) { $n['nachtlabor'] = $e; } }
+	return isset( $n['nachtlabor'] ) ? $n : $t + array( 'nachtlabor' => $e );
+}, 20 );
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'nachtlabor' === $ans ? mxnl_html() : $x; }, 10, 3 );

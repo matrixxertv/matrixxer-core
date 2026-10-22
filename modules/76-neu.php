@@ -15,6 +15,7 @@ function mxnw_funktionen() {
 		array( '📖', 'Beiträge', 'Lies, was andere aus der Community geteilt haben, sortiert nach Woche.', '' ),
 		array( '🌙', 'Träume', 'Träume festhalten, Traumzeichen entdecken und mit dem Einschlaf-Ritual abends in die Nacht gehen.', '' ),
 		array( '🌬', 'Atmen', 'Sechs Atemübungen mit Atemball und Erklärungen: Ruhige Atmung 4-6 und Tiefe Ruhe 4-8-3 für Ruhe, Entspannung und Erdung, die Atempause nach Buteyko und drei Stufen-Trainings, die Schritt für Schritt Stressresistenz und CO₂-Toleranz steigern.', '' ),
+		array( '🔬', 'Nachtlabor', 'Klartraum üben: Reality-Check- und Austrittszähler, Tagesschritte, Wecker-Plan fürs Traumfenster, Traumzeichen, deine 28-Tage-Kurve und ein Lehrplan mit einer Lektion und Übung pro Woche.', '' ),
 		array( '🔢', 'Zähler', 'Sechs Zähler für den Alltag: Reality Check, Bewusst geworden, Dankbarkeit, Meditation, Austritts-Versuche und Atemübung.', '' ),
 		array( '🔮', 'FLUX', 'Die Frage der Woche an FLUX: Stelle hier deine persönliche Frage.', '' ),
 		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews und Frequenzen zum Anschauen und Anhören.', '' ),
@@ -31,6 +32,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-22' => array(
+			array( 'neu', '<b>Nachtlabor</b>: Klartraum üben mit Zählern, Wecker-Plan, Traumzeichen, Kurve und Wochen-Lehrplan.' ),
 			array( 'portal', '<b>Portal</b>: der Bereich für Tiefgänger mit Wissens-KI, Wandel, Klartraum und Übungsreihen.' ),
 			array( 'portal', '<b>Klartraum-Unterricht</b>: Einzelunterricht mit Luna bis zum Klartraum, mit eigenem Nachtlabor.' ),
 			array( 'portal', '<b>Wandel</b>: innere Arbeit mit Alma, Schritt für Schritt.' ),
