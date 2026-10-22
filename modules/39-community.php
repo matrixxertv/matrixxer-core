@@ -472,7 +472,7 @@ function mxco_shortcode() {
 // Reiter oben: Meine Woche, Beitraege lesen, Mein Tagebuch, Geschenke
 // Die Liste der Reiter/Kacheln (gleich fuer Computer, Handy und App)
 function mxco_tabs_liste() {
-	$t = array( 'woche' => array( 'Meine Woche', mxco_url( array( 'ansicht' => 'woche' ) ) ), 'lesen' => array( 'Beiträge lesen', mxco_url( array( 'ansicht' => 'lesen' ) ) ), 'tagebuch' => array( 'Mein Tagebuch', mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) );
+	$t = array( 'woche' => array( 'Meine Woche', mxco_url( array( 'ansicht' => 'woche' ) ) ), 'lesen' => array( 'Beiträge lesen', mxco_url( array( 'ansicht' => 'lesen' ) ) ), 'tagebuch' => array( 'Journal', mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) );
 	if ( function_exists( 'mxcx_aktiv' ) && mxcx_aktiv() ) { $t['geschenke'] = array( 'Geschenke', mxco_url( array( 'ansicht' => 'geschenke' ) ) ); }
 	return apply_filters( 'mxco_tabs', $t );
 }

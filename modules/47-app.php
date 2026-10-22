@@ -30,7 +30,7 @@ function mxa_standard() {
 	$k[] = array( '📅', 'Meine Woche', 'Impuls, Aufgabe und Frage', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'woche' ) ) : home_url( '/community/' ) );
 	$k[] = array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und Reise', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'bereich' ) ) : home_url( '/community/' ) );
 	$k[] = array( '📖', 'Beiträge', 'Was andere geteilt haben', mxco_url( array( 'ansicht' => 'lesen' ) ) );
-	$k[] = array( '📓', 'Tagebuch', 'Dein Eintrag zur Woche', mxco_url( array( 'ansicht' => 'tagebuch' ) ) );
+	$k[] = array( '📓', 'Journal', 'Dein Eintrag zur Woche', mxco_url( array( 'ansicht' => 'tagebuch' ) ) );
 	if ( function_exists( 'mxat_html' ) ) { $k[] = array( '🌬', 'Atmen', 'Ball und Atemübungen', mxco_url( array( 'ansicht' => 'atmen' ) ) ); }
 	if ( function_exists( 'mxtr_html' ) ) { $k[] = array( '🌙', 'Traumprotokoll', 'Träume und Erlebnisse festhalten', mxco_url( array( 'ansicht' => 'traum' ) ) . '#traumform' ); }
 	if ( function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus() ) { $k[] = array( '🤝', 'Buddy', 'Gemeinsam üben', mxco_url( array( 'ansicht' => 'buddy' ) ) ); }
@@ -98,7 +98,7 @@ function mxa_css_kacheln() {
 	. '</style>';
 }
 function mxa_tab_icons() {
-	$icons = array( 'programm' => array( '🌱', 'Ein Jahr, Woche für Woche' ), 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls der Woche' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', 'Kurz eintragen' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'atmen' => array( '🌬', 'Atemübungen' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
+	$icons = array( 'programm' => array( '🌱', 'Ein Jahr, Woche für Woche' ), 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls der Woche' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', '52-Wochen-Programm' ), 'privat' => array( '🔒', 'Nur für dich' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'atmen' => array( '🌬', 'Atemübungen' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
 		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'geschichten' => array( '⭐', 'Erfolgsgeschichten' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ), 'transformation' => array( '🦋', 'Nur für dich' ) );
 	return $icons;
 }
@@ -111,7 +111,7 @@ function mxa_tab_kachel( $k, $x ) {
 add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 	if ( mxa_ist_app() ) { return $h; }
 	if ( 'uebersicht' !== $aktiv ) {
-		$ic = array( 'programm' => '🌱', 'tag' => '🔮', 'woche' => '📅', 'lesen' => '📖', 'tagebuch' => '📓', 'traum' => '🌙', 'zaehler' => '🔢', 'atmen' => '🌬', 'bereich' => '👤', 'reise' => '🧭', 'geschenke' => '🎁', 'geschichten' => '⭐', 'flux' => '🔮', 'buddy' => '🤝', 'uebung' => '🎯', 'mediathek' => '🎬', 'admin' => '🛠', 'transformation' => '🦋' );
+		$ic = array( 'programm' => '🌱', 'tag' => '🔮', 'woche' => '📅', 'lesen' => '📖', 'tagebuch' => '📓', 'privat' => '🔒', 'traum' => '🌙', 'zaehler' => '🔢', 'atmen' => '🌬', 'bereich' => '👤', 'reise' => '🧭', 'geschenke' => '🎁', 'geschichten' => '⭐', 'flux' => '🔮', 'buddy' => '🤝', 'uebung' => '🎯', 'mediathek' => '🎬', 'admin' => '🛠', 'transformation' => '🦋' );
 		$o = '<style>.mxa-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:0 0 16px}.mxa-mini a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;background:#120c2e;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;font-size:13.5px;font-weight:700;line-height:1.2;text-align:center}.mxa-mini a i{font-style:normal;font-size:20px;line-height:1.1}.mxa-mini a.is-on{background:linear-gradient(180deg,#7c4dff,#4b2fd0);border-color:#9a7bff}</style><nav class="mxa-mini" aria-label="Community">';
 		foreach ( $t as $k => $x ) { $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . ( $ic[ $k ] ?? '✦' ) . '</i>' . esc_html( $x[0] ) . '</a>'; }
 		return $o . '</nav>';
@@ -644,7 +644,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'bereich' === $
 
 // Kurze Namen fuer die Community-Reiter und -Kacheln
 add_filter( 'mxco_tabs', function ( $t ) {
-	$kurz = array( 'woche' => 'Woche', 'bereich' => 'Mein Fortschritt', 'lesen' => 'Beiträge', 'tagebuch' => 'Tagebuch', 'traum' => 'Träume', 'reise' => 'Reise', 'tag' => 'Tagesritual', 'frequenzen' => 'Frequenzen', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
+	$kurz = array( 'woche' => 'Woche', 'bereich' => 'Mein Fortschritt', 'lesen' => 'Beiträge', 'tagebuch' => 'Journal', 'traum' => 'Träume', 'reise' => 'Reise', 'tag' => 'Tagesritual', 'frequenzen' => 'Frequenzen', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
 	foreach ( $kurz as $k => $n ) { if ( isset( $t[ $k ] ) ) { $t[ $k ][0] = $n; } }
 	return $t;
 }, 99 );
@@ -654,7 +654,7 @@ add_filter( 'mxco_tabs', function ( $t ) {
 // Community: Reihenfolge der Kacheln, Portal oben abgesetzt, Zurueck-Knopf
 // ---------------------------------------------------------------------------
 add_filter( 'mxco_tabs', function ( $t ) {
-	$reihe = array( 'tag', 'woche', 'bereich', 'lesen', 'tagebuch', 'traum', 'atmen', 'flux', 'buddy', 'mediathek' ); $n = array();
+	$reihe = array( 'tag', 'woche', 'bereich', 'lesen', 'tagebuch', 'privat', 'traum', 'atmen', 'flux', 'buddy', 'mediathek' ); $n = array();
 	foreach ( $reihe as $k ) { if ( isset( $t[ $k ] ) ) { $n[ $k ] = $t[ $k ]; } }
 	foreach ( $t as $k => $x ) {
 		if ( 'uebung' === $k || in_array( $k, array( 'reise', 'geschenke', 'zaehler', 'frequenzen', 'geschichten' ), true ) || isset( $n[ $k ] ) ) { continue; }
