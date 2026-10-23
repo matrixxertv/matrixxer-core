@@ -124,11 +124,8 @@ function mxkonto_mobil( $uid, $vor ) {
 // ---------------------------------------------------------------------------
 // 52-Wochen-Programm: auffaellige Kachel vor "Woche" und eigene Seite (?ansicht=programm)
 // ---------------------------------------------------------------------------
-add_filter( 'mxco_tabs', function ( $t ) {
-	if ( ! function_exists( 'mxco_url' ) ) { return $t; }
-	unset( $t['programm'] );
-	return array( 'programm' => array( '52 Wochen Programm', mxco_url( array( 'ansicht' => 'programm' ) ) ) ) + $t; // ganz vorne
-}, 200 );
+// Kachel/Reiter "52 Wochen Programm" entfaellt: Start und Programm stehen im 52 Wochen Programm (Woche). Die Seite ?ansicht=programm bleibt fuer alte Links.
+add_filter( 'mxco_tabs', function ( $t ) { unset( $t['programm'] ); return $t; }, 200 );
 
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( 'programm' !== $ans || ! function_exists( 'mxco_info_html' ) ) { return $x; }

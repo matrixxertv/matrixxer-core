@@ -11,7 +11,7 @@ function mxnw_funktionen() {
 	$f = array(
 		array( '✅', 'Check-in', 'Tageskarte, kurzer Check-in für deinen Tag und die gemeinsame Wochenchallenge.', '' ),
 		array( '🤝', 'Wochenchallenge', 'Jede Woche zählt die ganze Community gemeinsam auf ein Ziel, zum Beispiel bewusste Momente. Jedes Plus von dir füllt den Balken auf der Startseite.', '' ),
-		array( '📅', 'Woche &amp; Journal', 'Impuls, Aufgabe und Frage der Woche aus dem 52-Wochen-Programm, dazu dein Journal. Ganz unten steht das ganze Programm zum Aufklappen.', '' ),
+		array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche aus dem 52-Wochen-Programm, dazu dein Journal und die Community-Beiträge. Hier startest du auch das Programm. Ganz unten steht das ganze Programm zum Aufklappen.', '' ),
 		array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und deine Reise auf einen Blick.', '' ),
 		array( '📖', 'Beiträge', 'Lies, was andere aus der Community geteilt haben, sortiert nach Woche.', '' ),
 		array( '🌬', 'Atmen', 'Sechs Atemübungen mit Atemball und Erklärungen: Ruhige Atmung 4-6 und Tiefe Ruhe 4-8-3 für Ruhe, Entspannung und Erdung, die Atempause nach Buteyko und drei Stufen-Trainings, die Schritt für Schritt Stressresistenz und CO₂-Toleranz steigern.', '' ),
@@ -32,8 +32,9 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-23' => array(
+			array( 'neu', '<b>52 Wochen Programm</b>: Start und Programm stehen jetzt an einer Stelle, die doppelte Kachel entfällt.' ),
 			array( 'neu', '<b>Wochenchallenge</b>: jede Woche ein gemeinsames Ziel für die ganze Community, der Balken füllt sich sofort, wenn du zählst.' ),
-			array( 'neu', '<b>Woche &amp; Journal</b>: drei Reiter auf einer Seite: Meine Woche, Mein Journal und Community-Beiträge, ohne Seitenwechsel.' ),
+			array( 'neu', '<b>52 Wochen Programm</b> (vorher Woche &amp; Journal): drei Reiter auf einer Seite: Meine Woche, Mein Journal und Community-Beiträge, ohne Seitenwechsel.' ),
 			array( 'neu', '<b>Zähler</b>: Kacheln zum Hochzählen mit Plus, Reiter für Meditation, Entspannen und Atmen auf einer Seite.' ),
 			array( 'neu', '<b>Mein Fortschritt</b>: Reiter für Heute, letzte 7 Tage und Insgesamt.' ),
 			array( 'neu', '<b>Atmen</b>: in Stufe 3 beginnt das normale Atmen früher, nach etwa 12 Minuten.' ),
@@ -46,7 +47,7 @@ function mxnw_liste() {
 			array( 'portal', '<b>Klartraum-Unterricht</b>: Einzelunterricht mit Luna bis zum Klartraum, mit eigenem Nachtlabor.' ),
 			array( 'portal', '<b>Wandel</b>: innere Arbeit mit Alma, Schritt für Schritt.' ),
 			array( 'neu', '<b>Logbuch</b>: dein privates Tagebuch für Körper, Zyklus, Ernährung und Muster.' ),
-			array( 'neu', '<b>Woche &amp; Journal</b>: das ganze Programm steht jetzt unten zum Aufklappen.' ),
+			array( 'neu', '<b>52 Wochen Programm</b>: das ganze Programm steht jetzt unten zum Aufklappen.' ),
 			array( 'neu', '<b>Geschenke</b>: mit Zählern, Leveln und Abzeichen.' ),
 		),
 		'2026-10-21' => array(
