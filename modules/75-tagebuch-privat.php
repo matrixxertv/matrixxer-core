@@ -263,7 +263,7 @@ function mxtb_css() {
 .mxtb .mxtb-ddl .mxtb-an{margin:8px 10px 2px;width:calc(100% - 20px)}
 .mxtb .mxtb-chk label,.mxtb .mxtb-ddl label,.mxtb label.mxtb-pk{display:grid!important;grid-template-columns:22px 1fr!important;column-gap:12px!important;justify-content:start!important;justify-items:start!important;align-items:center!important;text-align:left!important;direction:ltr!important}
 .mxtb .mxtb-chk label>input,.mxtb .mxtb-ddl label>input,.mxtb label.mxtb-pk>input{margin:0!important;float:none!important;position:static!important;justify-self:start!important}
-.mxtb .mxtb-chk label>span,.mxtb .mxtb-ddl label>span,.mxtb label.mxtb-pk>span,.mxtb .mxtb-pn{margin:0!important;text-align:left!important;justify-self:start!important}
+.mxtb .mxtb-chk label>span,.mxtb .mxtb-ddl label>span,.mxtb label.mxtb-pk>span,.mxtb .mxtb-pn,.mxtb .mxtb-pnm{margin:0!important;text-align:left!important;justify-self:start!important}
 .mxtb .mxtb-pc{direction:ltr!important}
 .mxtb .mxtb-all{width:auto!important;flex:none!important;min-width:64px;margin:0 0 0 auto!important}
 .mxtb input[type=time]{min-width:140px;min-height:46px;box-sizing:border-box}
@@ -282,7 +282,7 @@ function mxtb_css() {
 .mxtb .mxtb-pc{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 8px 0 14px;border-radius:14px;border:1px solid #b9a6f5;background:#fff;color:#14112b}
 .mxtb .mxtb-pc.is-done{background:#e8f6ec;border-color:#7cc49a}
 .mxtb .mxtb-pc.is-saved{box-shadow:0 0 0 2px rgba(124,77,255,.35)}
-.mxtb .mxtb-pn{flex:1;font-size:16px}
+.mxtb .mxtb-pnm{flex:1;font-size:16px;color:#14112b}
 .mxtb .mxtb-pz{font-size:15px;white-space:nowrap}
 .mxtb .mxtb-pc button{-webkit-appearance:none;appearance:none;min-width:48px;height:40px;border-radius:12px;border:0;font:inherit;font-weight:800;cursor:pointer}
 .mxtb .mxtb-pp{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff}
@@ -465,7 +465,7 @@ function mxtb_praxis_html( $f, $s, $liste ) {
 		$g = (int) ( $s['prx'][ $nm ] ?? 0 );
 		if ( $g >= 2 ) {
 			$c = (int) ( $cn[ $nm ] ?? 0 ); $done = $c >= $g;
-			$o .= '<div class="mxtb-pc' . ( $done ? ' is-done' : '' ) . '" data-g="' . $g . '"><span class="mxtb-pn">' . esc_html( $nm ) . '</span><span class="mxtb-pz"><b>' . $c . '</b>/' . $g . ( $done ? ' ✓' : '' ) . '</span>'
+			$o .= '<div class="mxtb-pc' . ( $done ? ' is-done' : '' ) . '" data-g="' . $g . '"><span class="mxtb-pnm">' . esc_html( $nm ) . '</span><span class="mxtb-pz"><b>' . $c . '</b>/' . $g . ( $done ? ' ✓' : '' ) . '</span>'
 				. '<button type="button" class="mxtb-pm" data-d="-1" aria-label="Eins weniger">−</button><button type="button" class="mxtb-pp" data-d="1" aria-label="Eins mehr">+1</button><input type="hidden" name="pr_n[' . mxtb_pr_key( $nm ) . ']" value="' . $c . '"></div>';
 		} else {
 			$o .= '<label class="mxtb-pk"><input type="checkbox" name="f_pr_tun[]" value="' . esc_attr( $nm ) . '"' . ( in_array( $nm, $sel, true ) ? ' checked' : '' ) . '><span>' . esc_html( $nm ) . '</span></label>';
