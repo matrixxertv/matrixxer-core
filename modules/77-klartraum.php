@@ -166,7 +166,7 @@ function mxkt_traeume( $tage = 120 ) {
 	$o = array(); foreach ( (array) $r as $x ) { $o[ $x->tag ] = array( 'art' => $x->art, 'kl' => (int) $x->klarheit, 'tx' => (string) $x->text ); }
 	return $o;
 }
-function mxkt_tage( $n ) { $o = array(); $t = current_time( 'timestamp' ); for ( $i = $n - 1; $i >= 0; $i-- ) { $o[] = wp_date( 'Y-m-d', $t - $i * DAY_IN_SECONDS ); } return $o; }
+
 
 // Bewertung eines Trainings aus Check-ins und Traumprotokoll: array( score, text )
 function mxkt_bewerten( $it ) {

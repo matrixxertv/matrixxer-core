@@ -202,16 +202,7 @@ function mxnl_kurve_html() {
 // ---------------------------------------------------------------------------
 // Entspannungs-Bildschirm: Bilder, Klang und Suggestion (alles im Browser erzeugt, keine Dateien)
 // ---------------------------------------------------------------------------
-function mxnl_saetze() {
-	return array(
-		'Das ist ein Traum. Ich träume.',
-		'Heute Nacht erkenne ich, dass ich träume.',
-		'Ich erinnere mich an meine Träume.',
-		'Im Traum bleibe ich ruhig und klar.',
-		'Wenn ich etwas Besonderes sehe, mache ich einen Reality Check.',
-		'Ich schaue auf meine Hände und weiß: Ich träume.',
-	);
-}
+
 function mxnl_saetze_abend() {
 	return array(
 		'Heute Nacht erkenne ich, dass ich träume.',

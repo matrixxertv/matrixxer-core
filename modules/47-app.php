@@ -64,7 +64,6 @@ function mxa_kacheln() {
 		if ( false !== strpos( $u, 'ansicht=atmen' ) || false !== strpos( $u, 'z=atem' ) ) { $x[1] = 'Atmen, Meditation, Suggestion'; $x[2] = ''; $x[3] = mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ); }
 		$k[] = $x;
 	}
-	if ( false ) { $k = array_merge( array( array( '🌱', '52 Wochen Programm', 'Ein Jahr, Woche für Woche', mxco_url( array( 'ansicht' => 'programm' ) ), 'prog' ) ), $k ); }
 	if ( function_exists( 'mxap_ok' ) && mxap_ok() ) { $k[] = array( '🛠', 'Admin', 'Fragen, Support, Freigaben', mxap_url() ); }
 	return $k;
 }
@@ -481,36 +480,7 @@ function mxa_bereich_woche_html( $uid ) {
 		. '</ul></div>';
 	return $h;
 }
-function mxa_bereich_atem_html( $uid ) {
-	if ( ! function_exists( 'mxz_t' ) ) { return ''; }
-	global $wpdb;
-	$has_notiz = (bool) $wpdb->get_var( 'SHOW COLUMNS FROM ' . mxz_t() . " LIKE 'notiz'" );
-	$cols = $has_notiz ? 'tag, zeit, wert, notiz' : 'tag, zeit, wert';
-	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT ' . $cols . ' FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='atem' ORDER BY id DESC LIMIT 12", $uid ) );
-	$sum7 = 0; $von = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -6 day' ) );
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT wert FROM " . mxz_t() . " WHERE user_id=%d AND zaehler='atem' AND tag>=%s", $uid, $von ) ) as $r ) { $sum7 += (int) $r->wert; }
-	$h = '<div class="mxk-card mxa-ber-sec"><h3>Atmen</h3><p class="mxk-small">Welche Übungen du gemacht hast und wie lange. Letzte 7 Tage: <b>' . (int) $sum7 . ' Min.</b></p>';
-	if ( function_exists( 'mxat_prog' ) ) {
-		$best = array();
-		foreach ( mxat_prog() as $slug => $p ) {
-			$b = (int) get_user_meta( $uid, 'mxat_best_' . $slug, true );
-			if ( $b > 0 ) { $best[] = esc_html( $p[0] ) . ': beste Atempause <b>' . $b . ' Sek.</b>'; }
-		}
-		if ( $best ) { $h .= '<ul class="mxa-ber-ul"><li>' . implode( '</li><li>', $best ) . '</li></ul>'; }
-	}
-	if ( $rows ) {
-		$h .= '<ul class="mxa-ber-ul">';
-		foreach ( $rows as $r ) {
-			$name = ( $has_notiz && ! empty( $r->notiz ) ) ? $r->notiz : 'Atemübung';
-			$h .= '<li><b>' . esc_html( $name ) . '</b> · ' . (int) $r->wert . ' Min. · ' . esc_html( date_i18n( 'j.n.Y, H:i', strtotime( $r->zeit ) ) ) . '</li>';
-		}
-		$h .= '</ul>';
-	} else {
-		$h .= '<p class="mxk-small">Noch keine Atemübungen gespeichert. Ab 30 Sekunden landen die Minuten hier.</p>';
-	}
-	$h .= '<p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '">Jetzt atmen</a></p></div>';
-	return $h;
-}
+
 function mxa_bereich_uebungen_html( $uid ) {
 	if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_stand' ) ) { return ''; }
 	if ( function_exists( 'mxz_statistik_html' ) ) { return mxz_statistik_html( $uid ); }
@@ -609,6 +579,7 @@ function mxa_bereich_mails_html( $uid ) {
 		$z .= '<form method="post" action="' . $post . '" class="mxm-r"><input type="hidden" name="action" value="mxtr_einst"><input type="hidden" name="zurueck" value="bereich">' . wp_nonce_field( 'mxtr_einst', '_wpnonce', true, false ) . ( $an ? '' : '<input type="hidden" name="mail" value="1">' )
 			. '<div><b>🌙 Traumtagebuch am Morgen</b><span class="mxk-small">Morgens eine kurze Mail, damit du deinen Traum festhältst.</span></div><button class="mxk-btn' . ( $an ? ' mxk-btn2' : '' ) . '">' . ( $an ? 'Ist an · ausschalten' : 'Einschalten' ) . '</button></form>';
 	}
+	if ( function_exists( 'mxpm_zeile' ) ) { $z .= mxpm_zeile( $uid ); }
 	if ( '' === $z ) { return ''; }
 	return '<style>.mxm-r{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.25)}.mxm-r:last-child{border:0;margin:0}.mxm-r>div{min-width:0;flex:1 1 200px}.mxm-r b{display:block}</style><div class="mxk-card mxa-ber-sec"><h3>E-Mail-Erinnerungen</h3>' . $z . '</div>';
 }

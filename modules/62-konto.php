@@ -88,18 +88,7 @@ function mxkonto_programm( $uid ) {
 	return array( 'gesamt' => $gesamt, 'akt' => $akt, 'url' => $url );
 }
 
-function mxkonto_dashboard() {
-	$uid = get_current_user_id(); $vor = mxkonto_vorname( $uid );
-	$hat = mxkonto_hat();
-	$kach = function ( $t, $txt, $url ) { return '<a class="mxkonto-kachel" href="' . esc_url( $url ) . '"><strong>' . esc_html( $t ) . '</strong><span>' . esc_html( $txt ) . '</span></a>'; };
-	$k = '';
-	if ( $hat['kurse'] ) { $k .= $kach( 'Meine Kurse', 'Deine gebuchten Kurse ansehen', mxkonto_endpoint_url( 'meine-kurse' ) ); }
-	if ( $hat['bereiche'] ) { $k .= $kach( 'Meine Mitgliederbereiche', 'Deine Zugänge öffnen', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
-	if ( $hat['flux'] ) { $k .= $kach( 'Fragen an FLUX', 'Deine Fragen und Antworten', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
-	$k .= $kach( 'Meine Community', 'Austausch, Beiträge und Meine Woche', home_url( '/community/' ) );
-	$desk = '<div class="mxkonto-desk mxk"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><p class="mxkonto-sub">Schön, dass du da bist. Das hier ist dein Konto.</p><div class="mxkonto-kacheln">' . $k . '</div>' . '</div>';
-	return $desk . mxkonto_mobil( $uid, $vor );
-}
+
 
 // Hallo und ein kompaktes Menue. Mein Konto zuerst, danach nur, was die Person wirklich hat. Keine Community.
 function mxkonto_mobil( $uid, $vor ) {

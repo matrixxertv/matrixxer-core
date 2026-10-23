@@ -18,13 +18,7 @@ function mxcx_zaehler() {
 	set_transient( 'mxcx_zaehler', $z, HOUR_IN_SECONDS );
 	return $z;
 }
-function mxcx_zaehler_html() {
-	$z = mxcx_zaehler();
-	if ( $z['mit'] < (int) apply_filters( 'mxcx_zaehler_min', 25 ) ) { return ''; }
-	$t = '<b>' . number_format_i18n( $z['mit'] ) . ' Menschen</b> sind schon dabei';
-	if ( $z['akt'] >= (int) apply_filters( 'mxcx_zaehler_akt_min', 5 ) ) { $t .= ', <b>' . number_format_i18n( $z['akt'] ) . '</b> haben in den letzten 7 Tagen geschrieben'; }
-	return '<p class="mxco-zaehler">' . $t . '.</p>';
-}
+
 
 // ===========================================================================
 // 2) Woechentliche Erinnerungsmail (nur wer sie eingeschaltet hat)
@@ -181,23 +175,7 @@ function mxcx_mail_form( $uid, $gross = false ) {
 	return $h;
 }
 // Schmale Spalte: naechstes Geschenk und Mail-Schalter
-function mxcx_aside_html( $uid ) {
-	$o = '';
-	if ( mxcx_aktiv() ) {
-		$st = mxcx_stufen(); $e = mxcx_erreicht( $uid ); $tage = mxcx_tage( $uid ); $n = null; $fertig = 0;
-		foreach ( $st as $k => $x ) { if ( empty( $x['aktiv'] ) || '' === $x['titel'] ) { continue; } if ( isset( $e[ $k ] ) ) { $fertig++; } elseif ( null === $n ) { $n = $x; } }
-		$o .= '<div class="mxk-card mxco-geschenk"><h3>Deine Geschenke</h3>';
-		if ( $n ) {
-			$pct = (int) min( 100, round( 100 * $tage / $n['tage'] ) );
-			$o .= '<p class="mxk-small">Nächstes Geschenk nach ' . esc_html( $n['label'] ) . ': <b>' . esc_html( $n['titel'] ) . '</b></p>' . ( function_exists( 'mxk_bar' ) ? mxk_bar( $pct ) : '' ) . '<p class="mxk-small">' . (int) $tage . ' von ' . (int) $n['tage'] . ' Tagen mit Eintrag</p>';
-		} else { $o .= '<p class="mxk-small">Alle Geschenke sind freigeschaltet. Danke, dass du dabeibleibst!</p>'; }
-		$gw = mxcx_gewaehlt( $uid ); $offen = false;
-		foreach ( $st as $k => $x ) { if ( isset( $e[ $k ] ) && ! empty( $x['wahl'] ) && $x['kurse'] && ! isset( $gw[ $k ] ) ) { $offen = true; } }
-		if ( $offen ) { $o .= '<p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Wähle jetzt deinen Kurs</a></p>'; }
-		$o .= '<p class="mxk-small"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Alle Geschenke ansehen</a></p></div>';
-	}
-	return $o . mxcx_mail_form( $uid );
-}
+
 function mxcx_gewaehlt( $uid ) { $w = get_user_meta( $uid, 'mxcx_wahl', true ); return is_array( $w ) ? $w : array(); }
 function mxcx_wahl_html( $uid, $k, $x ) {
 	$g = mxcx_gewaehlt( $uid );

@@ -33,7 +33,7 @@ function mxtg_speichern( $uid, $d ) {
 	krsort( $d ); $d = array_slice( $d, 0, 400, true ); update_user_meta( $uid, 'mxtg_d', $d );
 }
 function mxtg_slots() { return array( 'morgen' => array( 'Morgens', '🌅' ), 'mittag' => array( 'Mittags', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); }
-function mxtg_slot_jetzt() { $h = (int) current_time( 'G' ); return $h < 11 ? 'morgen' : ( $h < 17 ? 'mittag' : 'abend' ); }
+
 function mxtg_stimmungen() { return array( 1 => array( '😞', 'Schwer' ), 2 => array( '🙁', 'Mau' ), 3 => array( '😐', 'Okay' ), 4 => array( '🙂', 'Gut' ), 5 => array( '😄', 'Super' ) ); }
 function mxtg_tag_aktiv( $e ) { return ! empty( $e['k'] ) || ! empty( $e['c'] ); }
 function mxtg_aktive_tage( $uid, $von = '' ) {
@@ -229,29 +229,7 @@ function mxtg_auswertung_html( $uid ) {
 	}
 	return $h . '</ul></div>';
 }
-function mxtg_ansicht( $uid ) {
-	$heute = mxtg_heute(); $d = mxtg_daten( $uid ); $e = $d[ $heute ] ?? array(); $k = mxtg_karte( $heute );
-	// Tageskarte: Knopf unter dem Kreis, die Karte klappt auf
-	$extra = '';
-	if ( $k ) {
-		if ( ! empty( $e['k'] ) ) {
-			$extra = '<details class="mxtg-kd"' . ( isset( $_GET['karte'] ) ? ' open' : '' ) . '><summary class="mxk-btn mxk-btn2">🔮 Tageskarte ansehen</summary><div class="mxk-card mxtg-karte"><div class="nr">Tageskarte ' . (int) $k['nr'] . ' von ' . count( mxtg_karten() ) . ' · ' . esc_html( $k['k'] ) . '</div><h3>' . esc_html( $k['t'] ) . '</h3><p class="text">' . esc_html( $k['x'] ) . '</p><div class="aufg"><b>Zum Ausprobieren:</b> ' . esc_html( $k['a'] ) . '</div></div></details>';
-		} else {
-			$extra = '<div class="mxtg-kb">' . mxtg_form_start( 'karte' ) . '<button class="mxk-btn" type="submit">🔮 Tageskarte aufdecken</button></form></div>';
-		}
-	}
-	$h = mxtg_css() . mxtg_ring_html( $uid, false, $extra );
-	// Check-in: vier Ja/Nein-Fragen aus den Zaehlern, dazu Stimmung morgens, mittags, abends
-	$slots = mxtg_slots(); $st = mxtg_stimmungen(); $c = isset( $e['c'] ) && is_array( $e['c'] ) ? $e['c'] : array();
-	$h .= '<div class="mxk-card mxtg-form" id="mxtg-checkin"><h3>Check-in</h3>' . mxtg_ja_nein( $uid ) . '<h4 style="margin:0 0 4px">Wie geht es dir gerade?</h4>';
-	foreach ( $slots as $key => $x ) {
-		$h .= mxtg_form_start( 'checkin' ) . '<div class="mxtg-sm"><b>' . $x[1] . ' ' . esc_html( $x[0] ) . '</b><input type="hidden" name="slot" value="' . esc_attr( $key ) . '">';
-		foreach ( $st as $n => $sm ) { $h .= '<button type="submit" name="stimmung" value="' . (int) $n . '" class="' . ( isset( $c[ $key ] ) && (int) $c[ $key ]['s'] === (int) $n ? 'on' : '' ) . '" title="' . esc_attr( $sm[1] ) . '" aria-label="' . esc_attr( $x[0] . ': ' . $sm[1] ) . '">' . $sm[0] . '</button>'; }
-		$h .= '</div></form>';
-	}
-	$h .= '</div>';
-	return $h . mxtg_auswertung_html( $uid );
-}
+
 
 // Die Seite Tagesritual gibt es nicht mehr: alter Link fuehrt zu Mein Fortschritt
 add_action( 'template_redirect', function () { if ( isset( $_GET['ansicht'] ) && 'tag' === sanitize_key( wp_unslash( $_GET['ansicht'] ) ) && function_exists( 'mxco_url' ) ) { wp_safe_redirect( mxco_url( array( 'ansicht' => 'bereich' ) ) ); exit; } }, 1 );
@@ -332,7 +310,7 @@ function mxtg_abzeichen_karte( $uid ) {
 	foreach ( $ab as $a ) { $h .= '<div class="' . ( $a[3] ? 'an' : 'aus' ) . '"><span>' . $a[0] . '</span><b>' . esc_html( $a[1] ) . '</b><small>' . esc_html( $a[3] ? 'Geschafft' : $a[2] ) . '</small></div>'; }
 	return $h . '</div></div>';
 }
-function mxtg_level_html( $uid ) { return mxtg_level_karte( $uid ) . mxtg_abzeichen_karte( $uid ); }
+
 
 // ---------------------------------------------------------------------------
 // Gemeinsame Wochen-Challenge: alle Mitglieder zaehlen auf ein Ziel ein, jede Woche eine neue
@@ -397,16 +375,7 @@ function mxtg_ch_stand( $c, $uid ) {
 	global $wpdb; $mein = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(wert),0) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler=%s AND art='a' AND tag>=%s AND tag<=%s", $uid, $c['z'], $c['start'], $c['ende'] ) );
 	return array( 'summe' => $g[0], 'mitglieder' => $g[1], 'mein' => $mein, 'pct' => min( 100, (int) round( 100 * $g[0] / max( 1, $c['ziel'] ) ) ) );
 }
-function mxtg_ch_html( $uid ) {
-	$c = mxtg_ch_aktuell(); if ( ! $c ) { return ''; } $s = mxtg_ch_stand( $c, $uid ); if ( ! $s ) { return ''; }
-	$rest = max( 0, (int) round( ( strtotime( $c['ende'] . ' 23:59:59 UTC' ) - strtotime( current_time( 'Y-m-d H:i:s' ) . ' UTC' ) ) / DAY_IN_SECONDS ) );
-	$h = mxtg_level_css() . '<div class="mxk-card mxtg-chcard"><h3>🤝 Wochenchallenge: ' . esc_html( $c['titel'] ) . '</h3><p class="mxk-small" style="margin:0 0 8px">Läuft von Montag bis Sonntag: <b>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</b></p>';
-	if ( 'dankbarkeit' === $c['z'] ) { $h .= '<p>Dankbarkeit ist ein kurzes Innehalten. Innere Demut heißt nicht, dich klein zu machen, sondern zu merken, dass vieles nicht nur von dir kommt. Auf der Seite schreibst du einen konkreten Satz.</p>'; }
-	$h .= '<p>Alle zählen zusammen: <b>' . (int) $s['summe'] . ' von ' . (int) $c['ziel'] . '</b> ' . esc_html( $c['einheit'] ) . '</p><div class="mxtg-bar"><i style="width:' . (int) $s['pct'] . '%"></i></div>';
-	$h .= '<p class="mxk-small">' . ( $s['pct'] >= 100 ? 'Geschafft! Gemeinsam habt ihr das Ziel erreicht. ' : '' ) . (int) $s['mitglieder'] . ' Mitglieder machen mit · Du hast ' . (int) $s['mein'] . ' beigetragen · noch ' . $rest . ' ' . ( 1 === $rest ? 'Tag' : 'Tage' ) . '</p>';
-	$h .= '<p><a class="mxk-btn mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => $c['z'] ) ) ) . '">Jetzt mitmachen</a></p></div>';
-	return $h;
-}
+
 add_action( 'admin_menu', function () { add_submenu_page( 'edit.php?post_type=mx_woche', 'Challenges', 'Challenges', 'manage_options', 'mxtg-admin', 'mxtg_admin_page' ); } );
 add_action( 'admin_post_mxtg_admin', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxtg_admin' );

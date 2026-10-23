@@ -32,6 +32,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-23' => array(
+			array( 'neu', '<b>Erinnerung nach einer Pause</b>: in Mein Fortschritt einschaltbar. Nach 3 Tagen ohne Besuch kommt eine freundliche Mail, nur eine pro Pause.' ),
 			array( 'neu', '<b>52 Wochen Programm</b>: Start und Programm stehen jetzt an einer Stelle, die doppelte Kachel entfällt.' ),
 			array( 'neu', '<b>Wochenchallenge</b>: jede Woche ein gemeinsames Ziel für die ganze Community, der Balken füllt sich sofort, wenn du zählst.' ),
 			array( 'neu', '<b>52 Wochen Programm</b> (vorher Woche &amp; Journal): drei Reiter auf einer Seite: Meine Woche, Mein Journal und Community-Beiträge, ohne Seitenwechsel.' ),
