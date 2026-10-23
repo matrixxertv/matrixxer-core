@@ -638,10 +638,8 @@ add_filter( 'mxco_tabs', function ( $t ) {
 // "Zurück" als goldene Kachel: steht in der ersten Kachel- oder Reiterreihe der Seite, sonst als eigener goldener Knopf oben
 function mxa_zt_html( $url ) {
 	$css = '<style>.mxco-zt-wrap{margin:0 0 12px}.mxco-zt{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:14px;background:linear-gradient(135deg,#e9cf86,#b88a2e);color:#241800!important;border:1.5px solid #b88a2e;font-weight:800;font-size:15px;line-height:1.15;text-decoration:none!important;box-sizing:border-box;box-shadow:0 2px 8px rgba(184,138,46,.35)}'
-		. '.mxtb-kg .mxco-zt{flex-direction:column;gap:3px;min-height:60px;padding:6px 4px;font-size:12px}.mxtb-kg .mxco-zt .zi{font-size:21px;line-height:1}'
-		. '.mxz-tabs .mxco-zt,.mxco-pt .mxco-zt,.mxtg-tabs .mxco-zt{flex:0 0 auto;min-height:54px;padding:0 14px;width:auto!important}'
-		. '.mxnl-nav .mxco-zt{flex:0 0 auto;min-height:0;padding:10px 14px;border-radius:999px}</style>';
-	$js = '<script>(function(){function g(){var w=document.querySelector(".mxco-zt-wrap");if(!w)return;var a=w.querySelector("a"),c=document.querySelector(".mxtb-kg,.mxz-tabs,.mxnl-nav,.mxco-pt,.mxtg-tabs");if(!c||c===w||w.contains(c))return;var f=c.firstElementChild;if(c.classList.contains("mxtb-kg")&&f&&f.tagName==="H4"){c.insertBefore(a,f.nextSibling)}else{c.insertBefore(a,c.firstChild)}w.remove()}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",g)}else{g()}})();</script>';
+		. '.mxz-strip.mxz-hb{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.mxz-strip .mxco-zt{flex-direction:column;gap:2px;width:100%;min-height:52px;height:100%;padding:4px;font-size:12px;border-radius:14px}.mxz-strip .mxco-zt .zi{font-size:20px;line-height:1}</style>';
+	$js = '<script>(function(){function g(){var w=document.querySelector(".mxco-zt-wrap");if(!w)return;var a=w.querySelector("a"),c=document.querySelector(".mxz-strip");if(!c||w.contains(c))return;c.insertBefore(a,c.firstChild);c.classList.add("mxz-hb");w.remove()}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",g)}else{g()}})();</script>';
 	return $css . '<div class="mxco-zt-wrap"><a class="mxco-zt" href="' . esc_url( $url ) . '"><span class="zi">&larr;</span><span class="zl">Zurück</span></a></div>' . $js;
 }
 add_filter( 'mxco_oben', function ( $h, $uid ) {
