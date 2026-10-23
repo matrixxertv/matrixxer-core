@@ -277,7 +277,7 @@ function mxkt_html() {
 		$k = sanitize_key( wp_unslash( $_GET['k'] ?? 'frei' ) );
 		if ( 'frei' !== $k && 'woche' !== $k && ! isset( $items[ $k ] ) ) { $k = 'frei'; }
 		if ( isset( $items[ $k ] ) && ! mxkt_frei( $k ) ) { return $h . $zur . '<div class="mxk-card"><h3>Noch gesperrt</h3><p>Diese Lektion öffnet sich, sobald du die davor abgeschlossen hast. Aktuell ist dran: <b>' . esc_html( ( mxkt_aktuell()['titel'] ?? '' ) ) . '</b>.</p></div></div>'; }
-		return $h . $zur . mxkt_gespraech_html( $k ) . '</div>';
+		return $h . $zur . ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) : '' ) . mxkt_gespraech_html( $k ) . '</div>';
 	}
 	if ( 'plan' === $v ) { return $h . $zur . mxkt_plan_html() . '</div>'; }
 	if ( 'lehrer' === $v ) { return $h . $zur . mxkt_lehrer_html() . '</div>'; }
@@ -288,12 +288,26 @@ function mxkt_html() {
 	$p = mxkt_prog(); $it = mxkt_aktuell(); $plan = mxkt_plan();
 	$fertig = count( array_intersect_key( $p['done'], $items ) ); $ges = count( $items );
 	$h .= '<div class="mxkt-kopf"><small>🌌 Klartraum-Unterricht mit ' . esc_html( mxkt_name() ) . '</small><h3 style="margin:4px 0 2px">' . ( $it ? esc_html( $plan[ $it['modul'] ]['titel'] ) : 'Lehrplan geschafft' ) . '</h3><p style="margin:0">' . ( $it ? esc_html( $plan[ $it['modul'] ]['ziel'] ) : 'Du hast alle Schritte durchlaufen. Dein Lehrer begleitet dich weiter.' ) . '</p>'
-		. '<div class="mxkt-bar"><i style="width:' . ( $ges ? round( 100 * $fertig / $ges ) : 0 ) . '%"></i></div><small>' . (int) $fertig . ' von ' . (int) $ges . ' Schritten · offen, ohne Enddatum</small></div>';
+		. '<div class="mxkt-bar"><i style="width:' . ( $ges ? round( 100 * $fertig / $ges ) : 0 ) . '%"></i></div><small>' . (int) $fertig . ' von ' . (int) $ges . ' Schritten im Lehrplan geschafft · offen, ohne Enddatum</small></div>';
 	$h .= apply_filters( 'mxkt_start_extra', '' );
-	if ( $it ) { $h .= mxkt_schritt_html( $it ); }
+	if ( $it ) { $h .= mxkt_stufe_html( $it ) . mxkt_schritt_html( $it ); }
 	$h .= '<div class="mxkt-hub"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ) . '">💬 Mit ' . esc_html( mxkt_name() ) . ' sprechen<small>Morgens deinen Traum durchgehen, Fragen stellen, Ideen holen</small></a><a href="' . esc_url( function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'traum' ) ) : '#' ) . '">🌙 Traum eintragen<small>Im Traumprotokoll. Bitte auch „Nichts erinnert“ eintragen.</small></a>'
 		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">📚 Lehrplan und Ergebnisse<small>Alle Abschnitte, Ranglisten, was bei dir wirkt</small></a><a href="' . esc_url( mxkt_url( array( 'v' => 'lehrer' ) ) ) . '">🧑‍🏫 Deine Lehrerin<small>Was ' . esc_html( mxkt_name() ) . ' über dich weiß</small></a>' . apply_filters( 'mxkt_hub_extra', '' ) . '</div>';
 	$h .= mxkt_faktoren_html();
+	return $h . '</div>';
+}
+
+// Feste Zeile: Schritt x von y (und bei Trainings: Tag a von b)
+function mxkt_stufe_html( $it ) {
+	$items = mxkt_items(); $ges = count( $items ); $nr = 0; $i = 0;
+	foreach ( $items as $id => $x ) { $i++; if ( $id === $it['id'] ) { $nr = $i; break; } }
+	if ( ! $nr || ! $ges ) { return ''; }
+	$bar = function ( $pr ) { return '<div style="height:8px;border-radius:99px;background:#e6e0fa;overflow:hidden;margin:4px 0 2px"><div style="height:100%;width:' . (int) max( 0, min( 100, $pr ) ) . '%;background:linear-gradient(90deg,#8a63ff,#5b34d1)"></div></div>'; };
+	$h = '<div class="mxk-card" style="position:sticky;top:0;z-index:6;padding:10px 14px!important;margin:0 0 10px"><p style="margin:0;font-weight:700;font-size:1rem">Schritt ' . (int) $nr . ' von ' . (int) $ges . ': ' . esc_html( $it['titel'] ) . '</p>' . $bar( 100 * $nr / $ges );
+	if ( 'training' === $it['typ'] ) {
+		$lg = mxkt_item_log( $it['id'] ); $n = count( $lg ); $soll = max( 1, mxkt_tage_soll( $it ) );
+		$h .= '<p class="mxk-small" style="margin:6px 0 0">Training: ' . (int) min( $n, $soll ) . ' von ' . (int) $soll . ( 'technik' === $it['art'] ? ' Nächten' : ' Tagen' ) . ' geschafft</p>' . $bar( 100 * min( $n, $soll ) / $soll );
+	}
 	return $h . '</div>';
 }
 
