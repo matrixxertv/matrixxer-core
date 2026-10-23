@@ -138,8 +138,8 @@ JS;
 	return $h . '<script>' . $js . '</script>';
 }
 add_filter( 'mxco_tabs', function ( $t ) {
-	$n = array(); $e = array( 'Atmen', mxco_url( array( 'ansicht' => 'atmen' ) ) );
+	$n = array(); $e = array( 'Atmen, Meditation & Suggestion', mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ) );
 	foreach ( $t as $k => $x ) { $n[ $k ] = $x; if ( 'zaehler' === $k ) { $n['atmen'] = $e; } }
 	return isset( $n['atmen'] ) ? $n : $t + array( 'atmen' => $e );
 }, 30 );
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'atmen' === $ans ? mxat_html( $uid ) : $x; }, 10, 3 );
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { if ( 'atmen' !== $ans ) { return $x; } if ( function_exists( 'mxz_ansicht' ) ) { $_GET['z'] = 'atem'; return mxz_ansicht( $uid ); } return mxat_html( $uid ); }, 10, 3 );
