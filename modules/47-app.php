@@ -627,7 +627,7 @@ function mxa_bereich_html( $uid ) {
 	$h .= mxa_bereich_woche_html( $uid );
 	$h .= mxa_bereich_uebungen_html( $uid );
 	$mehr = mxa_reise_karte( $uid ) . mxa_bereich_mails_html( $uid );
-	if ( '' !== $mehr ) { $h .= '<details class="mxa-mehr" style="margin:6px 0 14px"><summary style="cursor:pointer;font-weight:700;font-size:17px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.25);min-height:46px;box-sizing:border-box;list-style:none">Mehr: Reise &amp; E-Mail-Einstellungen</summary><div style="margin-top:12px">' . $mehr . '</div></details>'; }
+	if ( '' !== $mehr ) { $h .= '<details class="mxa-mehr" style="margin:6px 0 14px"><summary style="cursor:pointer;font-weight:700;font-size:17px;padding:14px 16px;border-radius:14px;border:0;background:#c9a13b;color:#1b1533;min-height:46px;box-sizing:border-box;list-style:none">Mehr: Reise &amp; E-Mail-Einstellungen</summary><div style="margin-top:12px;padding:10px;border-radius:16px;background:rgba(201,161,59,.14);border:1px solid rgba(201,161,59,.45)">' . $mehr . '</div></details>'; }
 	return $h . '</div>';
 }
 add_filter( 'mxco_tabs', function ( $t ) {

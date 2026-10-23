@@ -243,7 +243,7 @@ var bilder={
 spirale:function(t,w,h,tag){var cx=w/2,cy=h/2,R=Math.min(w,h)*0.46,n=150;for(var i=0;i<n;i++){var u=i/n,a=u*Math.PI*10+t*0.25*(tag?1.4:1),r=R*u*(0.85+0.15*Math.sin(t*0.4+i*0.1));X.beginPath();X.fillStyle="hsla("+((t*8+u*220)%360)+",80%,"+(tag?66:58)+"%,"+(0.15+0.5*u)+")";X.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,2+u*7,0,7);X.fill()}},
 lichter:function(t,w,h,tag){if(!this.p){this.p=[];for(var i=0;i<70;i++)this.p.push({x:Math.random(),y:Math.random(),s:0.01+Math.random()*0.03,r:2+Math.random()*7,h:200+Math.random()*120,o:Math.random()*6})}this.p.forEach(function(p){p.y-=p.s*0.012*(tag?1.5:1);if(p.y<-0.05){p.y=1.05;p.x=Math.random()}var x=(p.x+Math.sin(t*0.3+p.o)*0.04)*w,y=p.y*h,r=p.r*(w>600?2:1.4)*(0.8+0.3*Math.sin(t+p.o)),gr=X.createRadialGradient(x,y,0,x,y,r*4);gr.addColorStop(0,"hsla("+p.h+",90%,80%,.9)");gr.addColorStop(1,"hsla("+p.h+",90%,60%,0)");X.fillStyle=gr;X.beginPath();X.arc(x,y,r*4,0,7);X.fill()})},
 farbe:function(t,w,h,tag){X.globalCompositeOperation="lighter";for(var i=0;i<5;i++){var x=w*(0.5+0.38*Math.sin(t*0.13+i*1.7)),y=h*(0.5+0.38*Math.cos(t*0.11+i*2.3)),r=Math.min(w,h)*(0.45+0.12*Math.sin(t*0.2+i)),gr=X.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,"hsla("+((t*6+i*60)%360)+",85%,"+(tag?40:30)+"%,.5)");gr.addColorStop(1,"hsla("+((t*6+i*60)%360)+",85%,30%,0)");X.fillStyle=gr;X.fillRect(0,0,w,h)}X.globalCompositeOperation="source-over"}};
-function ende(r,still){if(!r||r.zu)return;r.zu=true;if(performance.now()-r.t0>=60000&&window.mxnlEnt){var fd=new FormData();fd.append("action","mxnl_ent");fd.append("_ajax_nonce",window.mxnlEnt.n);fetch(window.mxnlEnt.u,{method:"POST",body:fd,credentials:"same-origin"}).catch(function(){})}clearInterval(r.iv);clearTimeout(r.tm);cancelAnimationFrame(r.raf);removeEventListener("resize",size);document.removeEventListener("keydown",r.key);document.removeEventListener("visibilitychange",r.vis);
+function ende(r,still){if(!r||r.zu)return;r.zu=true;if(performance.now()-r.t0>=60000&&window.mxnlEnt){var fd=new FormData();fd.append("action","mxnl_ent");fd.append("min",Math.max(1,Math.round((performance.now()-r.t0)/60000)));fd.append("_ajax_nonce",window.mxnlEnt.n);fetch(window.mxnlEnt.u,{method:"POST",body:fd,credentials:"same-origin"}).catch(function(){})}clearInterval(r.iv);clearTimeout(r.tm);cancelAnimationFrame(r.raf);removeEventListener("resize",size);document.removeEventListener("keydown",r.key);document.removeEventListener("visibilitychange",r.vis);
 if(r.wl){try{r.wl.release()}catch(e){}}
 if(document.fullscreenElement&&document.exitFullscreen){try{document.exitFullscreen()}catch(e){}}
 if(r.a){try{r.a.m.gain.setTargetAtTime(0,r.a.c.currentTime,0.6);setTimeout(function(){r.a.c.close()},3000)}catch(e){}}
@@ -280,7 +280,10 @@ JSX;
 add_action( 'wp_ajax_mxnl_ent', function () {
 	check_ajax_referer( 'mxnl_ent' ); if ( ! is_user_logged_in() ) { wp_send_json_error(); }
 	$u = get_current_user_id(); $m = get_user_meta( $u, 'mxnl_ent', true ); $m = is_array( $m ) ? $m : array(); $t = current_time( 'Y-m-d' ); $m[ $t ] = (int) ( $m[ $t ] ?? 0 ) + 1; krsort( $m );
-	update_user_meta( $u, 'mxnl_ent', array_slice( $m, 0, 90, true ) ); wp_send_json_success();
+	update_user_meta( $u, 'mxnl_ent', array_slice( $m, 0, 90, true ) );
+	// zaehlt auch als Meditationszeit
+	if ( function_exists( 'mxz_t' ) ) { global $wpdb; $min = max( 1, min( 240, (int) ( $_POST['min'] ?? 1 ) ) ); $wpdb->insert( mxz_t(), array( 'user_id' => $u, 'zaehler' => 'meditation', 'tag' => $t, 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => $min ) ); delete_transient( 'mxz_g_meditation_' . $t ); }
+	wp_send_json_success();
 } );
 
 // ---------------------------------------------------------------------------

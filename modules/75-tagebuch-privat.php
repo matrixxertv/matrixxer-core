@@ -45,8 +45,8 @@ function mxtb_bausteine() {
 		'praxis' => array( '✅', 'Tägliche Praxis', 'Was will ich heute tun? Zum Abhaken oder Hochzählen, du legst selbst fest, was dazugehört.', array(
 			'pr_tun' => array( 'check', 'Heute gemacht', array( 'Sport', 'Reality Check', 'Meditieren', 'Atmen', 'Selbstpflege' ) ),
 		) ),
-		'dank' => array( '🌟', 'Lichtblicke', 'Drei Dinge, die heute gut waren.', array(
-			'da_text' => array( 'text', 'Was war heute gut?' ),
+		'dank' => array( '🌟', 'Lichtblicke und Dankbarkeit', 'Drei Dinge, die heute gut waren, und wofür du dankbar bist.', array(
+			'da_text' => array( 'text', 'Was war heute gut? Wofür bin ich heute dankbar?' ),
 		) ),
 		'mittel' => array( '💊', 'Nahrungsergänzungen und Mittel', 'Was habe ich wann genommen? Die Einnahmezeiten wählst du in den Einstellungen.', array(
 			'mi_tags' => array( 'chips', 'Meine Ergänzungen und Mittel', array(), 'ver' ),
@@ -699,7 +699,7 @@ function mxtb_verlauf_tag( $x, $s ) {
 	$o .= mxtb_vz( 'Praxis', esc_html( implode( ', ', $pr ) ) );
 	$mt = array(); foreach ( (array) ( $f['mi_z'] ?? array() ) as $zk => $t ) { $mt[] = esc_html( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . mxtb_vl( $t ); }
 	$o .= mxtb_vz( 'Mittel', implode( '<br>', $mt ) );
-	$o .= mxtb_vz( 'Lichtblicke', esc_html( (string) ( $f['da_text'] ?? '' ) ) );
+	$o .= mxtb_vz( 'Lichtblicke und Dankbarkeit', esc_html( (string) ( $f['da_text'] ?? '' ) ) );
 	foreach ( $s['eigene'] as $ei ) { if ( ! empty( $f[ 'e_' . $ei['id'] ] ) ) { $o .= mxtb_vz( $ei['name'], mxtb_vl( $f[ 'e_' . $ei['id'] ] ) ); } }
 	foreach ( $x['trig'] ?? array() as $t ) {
 		$kopf = ( $t['z'] ? esc_html( $t['z'] ) . ' Uhr' : 'Trigger' ) . ( $t['st'] ? ' · Stärke ' . (int) $t['st'] . '/5' : '' ) . ( $t['a'] ? ' · ' . mxtb_vl( $t['a'] ) : '' );

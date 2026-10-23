@@ -64,7 +64,7 @@ function mxz_standard() {
 function mxz_liste( $nur_aktive = true ) {
 	$d = get_option( 'mxz_def', false ); if ( ! is_array( $d ) || ! $d ) { $d = mxz_standard(); }
 	$o = array();
-	foreach ( $d as $c ) { if ( empty( $c['slug'] ) ) { continue; } $c += array( 'titel' => '', 'icon' => '', 'art' => 'tipp', 'knopf' => 'Tippen', 'knopf2' => '', 'label2' => '', 'ziel' => 10, 'hilfe' => '', 'aktiv' => 1, 'anker' => 0, 'gemeinsam' => 0 ); if ( $nur_aktive && ( empty( $c['aktiv'] ) || 'einschlafen' === $c['slug'] ) ) { continue; } /* Einschlaf-Intention steckt jetzt im Traumprotokoll */ if ( 'reality' === $c['slug'] && 'Ich habe gemerkt: Ich träume!' === $c['knopf2'] ) { $c['knopf2'] = 'Klartraum-Moment (letzte Nacht)'; } $o[ $c['slug'] ] = $c; }
+	foreach ( $d as $c ) { if ( empty( $c['slug'] ) ) { continue; } $c += array( 'titel' => '', 'icon' => '', 'art' => 'tipp', 'knopf' => 'Tippen', 'knopf2' => '', 'label2' => '', 'ziel' => 10, 'hilfe' => '', 'aktiv' => 1, 'anker' => 0, 'gemeinsam' => 0 ); if ( $nur_aktive && ( empty( $c['aktiv'] ) || 'einschlafen' === $c['slug'] || 'austritte' === $c['slug'] ) ) { continue; } /* Einschlaf-Intention steckt jetzt im Traumprotokoll */ if ( 'reality' === $c['slug'] && 'Ich habe gemerkt: Ich träume!' === $c['knopf2'] ) { $c['knopf2'] = 'Klartraum-Moment (letzte Nacht)'; } $o[ $c['slug'] ] = $c; }
 	return $o;
 }
 function mxz_c( $slug ) { $l = mxz_liste(); return $l[ $slug ] ?? null; }
@@ -255,7 +255,8 @@ function mxz_css_js() {
 }
 function mxz_url( $c ) {
 	if ( 'atem' === $c['slug'] && function_exists( 'mxat_html' ) ) { return mxco_url( array( 'ansicht' => 'atmen' ) ); }
-	return mxco_url( array( 'ansicht' => 'zaehler', 'z' => $c['slug'] ) );
+	if ( 'meditation' === $c['slug'] ) { return mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'meditation' ) ); }
+	return '';
 }
 function mxz_strip_html( $uid, $nurplus = false ) {
 	$liste = mxz_liste(); if ( ! $liste ) { return ''; }
@@ -263,10 +264,11 @@ function mxz_strip_html( $uid, $nurplus = false ) {
 	if ( $nurplus ) {
 		$css = '<style>.mxz-strip.mxz-slim{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;margin:0 0 10px!important}.mxz-slim .mxz-mini{min-height:0!important;border-radius:12px!important}.mxz-slim .mxz-mini a.mxz-ml{padding:6px 2px 4px!important;flex-direction:row!important;flex-wrap:wrap;gap:2px 5px;justify-content:center!important}.mxz-slim .mxz-mi{font-size:14px!important}.mxz-slim .mxz-mz{font-size:16px!important;margin:0!important}.mxz-slim .mxz-mk{display:none!important}.mxz-slim .mxz-mn{flex-basis:100%;font-size:10px!important;margin:0!important;text-align:center}.mxz-slim .mxz-mini form button{height:24px!important;font-size:12px!important}.mxz-slim .mxz-nl{padding-bottom:0}@media(max-width:860px){.mxz-strip.mxz-slim{grid-template-columns:repeat(3,minmax(0,1fr))!important}.mxz-slim .mxz-nl{display:none!important}.mxz-slim .mxz-mn{display:none!important}.mxz-slim .mxz-mini a.mxz-ml{padding:4px 2px!important}.mxz-slim .mxz-mz{font-size:18px!important}.mxz-slim .mxz-mi{font-size:18px!important}.mxz-slim .mxz-mini a.mxz-ml{padding:8px 2px 6px!important}.mxz-slim .mxz-mini form button{height:46px!important;font-size:18px!important}.mxz-strip.mxz-slim{gap:8px!important}}</style>';
 	}
+	$css .= '<style>.mxz-strip .mxz-mini.mxz-t{position:relative}.mxz-strip .mxz-mini.mxz-t form{position:absolute;inset:0;margin:0!important}.mxz-strip .mxz-mini.mxz-t form button{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#e6e1ff!important;opacity:.8;display:flex!important;align-items:flex-end;justify-content:flex-end;padding:3px 8px!important;font-size:12px!important;cursor:pointer;border-radius:inherit}</style>';
 	$h = $css . mxz_css_js() . '<div class="mxz-strip' . ( $nurplus ? ' mxz-slim' : '' ) . '" style="--mxn:' . max( 1, min( 7, count( $liste ) ) ) . '">';
 	foreach ( $liste as $c ) {
 		$s = mxz_stand( $uid, $c ); $z = $c['slug']; $url = mxz_url( $c );
-		$h .= '<div class="mxz-mini' . ( 'tipp' === $c['art'] ? '' : ' mxz-nl' ) . '"><a class="mxz-ml"' . ( $nurplus ? ' style="pointer-events:none;cursor:default"' : ' href="' . esc_url( $url ) . '"' ) . '><span class="mxz-mi">' . esc_html( $c['icon'] ) . '</span><span class="mxz-mz" data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span><span class="mxz-mk" data-mxz="' . esc_attr( $z ) . ':klein">' . esc_html( $s['klein'] ) . '</span><span class="mxz-mn">' . esc_html( $c['titel'] ) . '</span></a>';
+		$h .= '<div class="mxz-mini' . ( 'tipp' === $c['art'] ? ' mxz-t' : ' mxz-nl' ) . '"><a class="mxz-ml"' . ( $nurplus || '' === $url ? ' style="pointer-events:none;cursor:default"' : ' href="' . esc_url( $url ) . '"' ) . '><span class="mxz-mi">' . esc_html( $c['icon'] ) . '</span><span class="mxz-mz" data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span><span class="mxz-mk" data-mxz="' . esc_attr( $z ) . ':klein">' . esc_html( $s['klein'] ) . '</span><span class="mxz-mn">' . esc_html( $c['titel'] ) . '</span></a>';
 		if ( 'tipp' === $c['art'] ) { $h .= mxz_form( 'mxz_plus', $c, '+ 1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) ); }
 		$h .= '</div>';
 	}
@@ -353,12 +355,13 @@ function mxz_statistik_html( $uid ) {
 	return $h;
 }
 function mxz_uebersicht( $uid ) {
-	$liste = mxz_liste(); if ( ! $liste ) { return '<div class="mxk-card"><p>Es sind gerade keine Zähler aktiv.</p></div>'; }
+	$liste = array_intersect_key( mxz_liste(), array( 'meditation' => 1 ) ); if ( ! $liste ) { return '<div class="mxk-card"><p>Es sind gerade keine Zähler aktiv.</p></div>'; }
 	$z = isset( $_GET['z'] ) ? sanitize_key( wp_unslash( $_GET['z'] ) ) : ''; if ( ! isset( $liste[ $z ] ) ) { $z = (string) array_key_first( $liste ); }
 	$h = mxz_css_js() . '<style>.mxz-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}.mxz-tabs a{flex:0 0 auto;min-height:46px;padding:0 14px;display:flex;align-items:center;gap:6px;border-radius:14px;border:1px solid rgba(128,128,128,.4);text-decoration:none!important;font-weight:700;font-size:15px;color:inherit!important;white-space:nowrap;box-sizing:border-box}.mxz-tabs a.on{background:#c9a13b;border-color:#c9a13b;color:#1b1533!important}</style><div class="mxz-tabs" id="mxz-tabs">';
 	foreach ( $liste as $c ) { $h .= '<a data-p="' . esc_attr( $c['slug'] ) . '" class="' . ( $c['slug'] === $z ? 'on' : '' ) . '" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => $c['slug'] ) ) ) . '">' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</a>'; }
+	if ( function_exists( 'mxat_html' ) ) { $h .= '<a href="' . esc_url( mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '">🌬 Atmen</a>'; }
 	$h .= '</div>';
-	foreach ( $liste as $c ) { $h .= '<div class="mxz-pane" data-p="' . esc_attr( $c['slug'] ) . '" style="display:' . ( $c['slug'] === $z ? 'block' : 'none' ) . '">' . mxz_detail( $uid, $c, true ) . '</div>'; }
+	foreach ( $liste as $c ) { $h .= '<div class="mxz-pane" data-p="' . esc_attr( $c['slug'] ) . '" style="display:' . ( $c['slug'] === $z ? 'block' : 'none' ) . '">' . mxz_detail( $uid, $c, true ) . ( 'meditation' === $c['slug'] && function_exists( 'mxnl_entspannen_html' ) ? mxnl_entspannen_html() : '' ) . '</div>'; }
 	return $h . '<script>(function(){var t=document.getElementById("mxz-tabs");if(!t)return;t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();var p=a.getAttribute("data-p");t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});document.querySelectorAll(".mxz-pane").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"})})})();</script>';
 }
 function mxz_ansicht( $uid ) {
