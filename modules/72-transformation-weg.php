@@ -161,9 +161,9 @@ function mxtf_orientierung( $s, $wdh ) {
 	$h = '<p class="mxk-small" style="margin:0 0 2px">Oberthema</p><p style="margin:0 0 8px;font-weight:700;font-size:1.05rem">' . esc_html( $mod ) . '</p>'
 		. '<p class="mxk-small" style="margin:0 0 2px">Unterthema' . ( $wdh ? ' · Wiederholung' : '' ) . '</p><h3 style="margin:0 0 10px">' . esc_html( $s['titel'] ) . '</h3>';
 	if ( 'ankommen' !== $s['id'] ) {
-		$h .= '<p class="mxk-small" style="margin:0">Sitzung ' . (int) $q['idx'] . ' von ' . (int) $q['n'] . ' in diesem Oberthema</p>' . mxtf_balken( 100 * $q['fm'] / max( 1, $q['n'] ) );
+		$h .= '<p class="mxk-small" style="margin:0">Unterthema ' . (int) $q['idx'] . ' von ' . (int) $q['n'] . ' in diesem Oberthema</p>' . mxtf_balken( 100 * $q['fm'] / max( 1, $q['n'] ) );
 	}
-	$h .= '<p class="mxk-small" style="margin:0">Im ganzen Programm: Sitzung ' . (int) $s['nr'] . ' von ' . (int) $q['gesamt'] . ' · ' . (int) $q['fg'] . ' geschafft</p>' . mxtf_balken( 100 * $q['fg'] / max( 1, $q['gesamt'] ) );
+	$h .= '<p class="mxk-small" style="margin:0">Im ganzen Programm: Unterthema ' . (int) $s['nr'] . ' von ' . (int) $q['gesamt'] . ' · ' . (int) $q['fg'] . ' geschafft</p>' . mxtf_balken( 100 * $q['fg'] / max( 1, $q['gesamt'] ) );
 	return $h;
 }
 function mxtf_weg_liste() {
@@ -212,7 +212,8 @@ function mxtf_sitzung_html( $id ) {
 	$z = $all[ $id ]; $st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) );
 	$dots = ''; for ( $d = 0; $d < $z['n']; $d++ ) { $dots .= '<i class="' . ( $d < $z['step'] ? 'ok' : ( $d === $z['step'] ? 'on' : '' ) ) . '"></i>'; }
 	$h = $zur . mxtf_nachlesen_html( $id, $s ) . '<div class="mxk-card">' . mxtf_kopf() . mxtf_orientierung( $s, $z['wdh'] ) . '</div>';
-	$h .= '<div class="mxk-card"><div class="mxtf-dots" id="mxtf-dots">' . $dots . '</div><div class="mxtf-chat" id="mxtf-chat">';
+	$namen = array_map( function ( $x ) { return $x[1]; }, $st ); $nn = count( $st ); $ak = min( (int) $z['step'], $nn - 1 );
+	$h .= '<div class="mxk-card"><div id="mxtf-sb" style="position:sticky;top:0;z-index:6;background:inherit;padding:8px 0 8px;margin:0 0 6px;border-bottom:1px solid rgba(128,128,128,.2)"><p id="mxtf-sbt" style="margin:0 0 5px;font-weight:700;font-size:1rem">Schritt ' . ( $ak + 1 ) . ' von ' . (int) $nn . ': ' . esc_html( $namen[ $ak ] ) . '</p>' . mxtf_balken( 100 * ( $ak + 1 ) / max( 1, $nn ) ) . '</div><script>window.mxtfNamen=' . wp_json_encode( array_values( $namen ) ) . ';</script><div class="mxtf-dots" id="mxtf-dots">' . $dots . '</div><div class="mxtf-chat" id="mxtf-chat">';
 	foreach ( $z['msgs'] as $x ) { $h .= mxtf_bubble( 'q' === $x['r'] ? 'a' : $x['r'], $x['t'] ); }
 	$letzt = $z['step'] >= $z['n'] - 1;
 	$h .= '</div><div class="mxtf-in"><textarea id="mxtf-msg" placeholder="Schreib, was da ist …" maxlength="3000"></textarea><button type="button" class="mxk-btn" id="mxtf-send">Senden</button></div>'
@@ -223,7 +224,7 @@ function mxtf_sitzung_html( $id ) {
 		. 'var DT=document.getElementById("mxtf-dots"),cur=DT.querySelectorAll("i.on").length?Array.prototype.indexOf.call(DT.children,DT.querySelector("i.on")):0;'
 		. 'function add(c,t){if(c==="st"){var d=document.createElement("div");d.className="mxtf-step";d.textContent=t;B.appendChild(d);B.scrollTop=B.scrollHeight;return d}var r=document.createElement("div");r.className="mxtf-row "+c;if(c==="a"){var a=document.createElement("span");a.className="mxtf-av";a.textContent="\ud83e\udd8b";r.appendChild(a)}var d=document.createElement("div");d.className="mxtf-m "+c;d.textContent=t;r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;return d}'
 		. 'function typ(){var d=add("a","");d.classList.add("typ");d.innerHTML="<i></i><i></i><i></i>";return d}'
-		. 'function dot(n){for(var i=0;i<DT.children.length;i++){DT.children[i].className=i<n?"ok":(i===n?"on":"")}cur=n}'
+		. 'function dot(n){for(var i=0;i<DT.children.length;i++){DT.children[i].className=i<n?"ok":(i===n?"on":"")}cur=n;var N=window.mxtfNamen||[],t=document.getElementById("mxtf-sbt"),sb=document.getElementById("mxtf-sb");if(t&&N.length){t.textContent="Schritt "+(n+1)+" von "+N.length+": "+(N[n]||"");var b=sb.querySelector("div div");if(b)b.style.width=Math.round(100*(n+1)/N.length)+"%"}}'
 		. 'function call(a,x,cb){var f=new FormData();f.append("action",a);f.append("_ajax_nonce",N);f.append("s",ID);for(var k in x)f.append(k,x[k]);return fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(cb).catch(function(){busy=false;S.disabled=false;add("a","Keine Verbindung. Bitte noch einmal.")})}'
 		. 'function send(){var q=I.value;if(busy||!q.trim())return;busy=true;S.disabled=true;add("u",q);I.value="";var w=typ();call("mxtf_s_senden",{msg:q},function(j){w.classList.remove("typ");w.textContent=j&&j.success?j.data.reply:("Das hat leider nicht geklappt: "+(j&&j.data?j.data:""));if(j&&j.success&&j.data.abhaken){var sk=document.getElementById("mxtf-skip");sk.style.fontWeight="700";sk.textContent="Ja, abhaken und zur nächsten Sitzung"}if(j&&j.success&&j.data.weiter){W.className="mxk-btn";E.querySelectorAll("button").forEach(function(b){b.className=b.getAttribute("data-g")==="ja"?"mxk-btn":"mxk-btn mxk-btn2"})}busy=false;S.disabled=false;B.scrollTop=B.scrollHeight})}'
 		. 'S.addEventListener("click",send);I.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey||(!e.shiftKey&&window.matchMedia("(hover:hover)").matches))){e.preventDefault();send()}});'
