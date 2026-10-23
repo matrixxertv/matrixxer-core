@@ -630,11 +630,23 @@ add_action( 'admin_post_mxtb_einst', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $bs = mxtb_bausteine(); $an = array();
 	$gew = array_map( 'sanitize_key', (array) ( $_POST['an'] ?? array() ) );
 	foreach ( array_keys( $bs ) as $bid ) { if ( in_array( $bid, $gew, true ) ) { $an[] = $bid; } }
-	$s['an'] = $an; $l = array();
+	$alt_pr = mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ); $s['an'] = $an; $l = array();
 	foreach ( $bs as $bid => $b ) { foreach ( $b[3] as $k => $fl ) { if ( isset( $fl[2] ) && isset( $_POST[ 'l_' . $k ] ) ) { $l[ $k ] = mxtb_liste_aus_text( wp_unslash( $_POST[ 'l_' . $k ] ), 60 ); } } }
 	$s['l'] = $l;
+	if ( isset( $_POST['pr_set'] ) ) {
+		$neu = array(); $ren = array(); $prn = (array) ( $_POST['prn'] ?? array() ); $prd = (array) ( $_POST['prd'] ?? array() ); $pg = (array) ( $_POST['prg'] ?? array() );
+		foreach ( $alt_pr as $nm ) {
+			$k = mxtb_pr_key( $nm ); if ( ! empty( $prd[ $k ] ) ) { continue; }
+			$n2 = mb_substr( trim( sanitize_text_field( wp_unslash( $prn[ $k ] ?? $nm ) ) ), 0, 40 ); if ( '' === $n2 ) { $n2 = $nm; }
+			if ( ! in_array( $n2, $neu, true ) ) { $neu[] = $n2; $ren[ $nm ] = $n2; }
+		}
+		foreach ( mxtb_liste_aus_text( wp_unslash( $_POST['prneu'] ?? '' ), 10 ) as $a ) { if ( ! in_array( $a, $neu, true ) ) { $neu[] = $a; } }
+		$s['l']['pr_tun'] = array_slice( $neu, 0, 60 ); $prx = array();
+		foreach ( $ren as $alt => $nw ) { $g = (int) ( $pg[ mxtb_pr_key( $alt ) ] ?? 0 ); if ( $g >= 2 && $g <= 99 ) { $prx[ $nw ] = $g; } }
+		$s['prx'] = $prx;
+	}
 	if ( isset( $_POST['auto_set'] ) ) { $s['auto'] = array_values( array_intersect( array_keys( mxtb_pr_auto_alle() ), array_map( 'sanitize_key', (array) ( $_POST['auto'] ?? array() ) ) ) ); }
-	if ( isset( $_POST['prg'] ) && is_array( $_POST['prg'] ) ) {
+	if ( ! isset( $_POST['pr_set'] ) && isset( $_POST['prg'] ) && is_array( $_POST['prg'] ) ) {
 		$prx = array(); $pg = $_POST['prg'];
 		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) { $g = (int) ( $pg[ mxtb_pr_key( $nm ) ] ?? 0 ); if ( $g >= 2 && $g <= 99 ) { $prx[ $nm ] = $g; } }
 		$s['prx'] = $prx;
@@ -690,13 +702,15 @@ function mxtb_einstellungen() {
 	$i .= '</div><script>(function(){var w=document.getElementById("mxtb-zt-wrap");if(!w)return;function u(){var c=w.querySelectorAll("input[name=\'mz[]\']");for(var i=0;i<c.length;i++){var t=document.getElementById("mxtb-mzw-"+c[i].value);if(t)t.style.display=c[i].checked?"":"none"}}w.addEventListener("change",u);u()})();</script>';
 	$h .= mxtb_sec( '💊 Einnahmezeiten für Nahrungsergänzungen', $i, true );
 	$i = '<p class="mxk-small">Schreibe die Wörter mit Komma getrennt. Neue Wörter kannst du auch direkt im Eintrag bei „Anderes hinzufügen“ eintragen, sie landen dann automatisch hier.</p>';
-	foreach ( $bs as $bid => $b ) { foreach ( $b[3] as $k => $fl ) { if ( isset( $fl[2] ) && 'mi_tags' !== $k ) { $i .= '<label class="mxtb-l" for="mxtb-l-' . esc_attr( $k ) . '">' . $b[0] . ' ' . esc_html( $b[1] ) . ': ' . esc_html( $fl[1] ) . '</label><textarea id="mxtb-l-' . esc_attr( $k ) . '" name="l_' . esc_attr( $k ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', mxtb_liste( $k, $fl[2], $s ) ) ) . '</textarea>'; } } }
+	foreach ( $bs as $bid => $b ) { foreach ( $b[3] as $k => $fl ) { if ( isset( $fl[2] ) && 'mi_tags' !== $k && 'pr_tun' !== $k ) { $i .= '<label class="mxtb-l" for="mxtb-l-' . esc_attr( $k ) . '">' . $b[0] . ' ' . esc_html( $b[1] ) . ': ' . esc_html( $fl[1] ) . '</label><textarea id="mxtb-l-' . esc_attr( $k ) . '" name="l_' . esc_attr( $k ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', mxtb_liste( $k, $fl[2], $s ) ) ) . '</textarea>'; } } }
 	$h .= mxtb_sec( 'Stichworte und Abhak-Liste anpassen', $i, false );
 	if ( in_array( 'praxis', $s['an'], true ) ) {
 		$i = '<p class="mxk-small"><b>Zahl kommt automatisch aus dem Bereich:</b> Was du im Bereich Meditation, Atem usw. zählst, steht hier ohne Eintippen. Das Ziel ist das Tagesziel des Bereichs.</p><input type="hidden" name="auto_set" value="1">';
 		foreach ( mxtb_pr_auto_alle() as $sl => $a ) { $i .= '<label class="mxtb-pk"><input type="checkbox" name="auto[]" value="' . esc_attr( $sl ) . '"' . ( in_array( $sl, mxtb_pr_auto( $s ), true ) ? ' checked' : '' ) . '><span>' . $a[0] . ' ' . esc_html( $a[1] ) . '</span></label>'; }
 		$i .= '<p class="mxk-small" style="margin-top:14px">Eigene Einträge:</p><p class="mxk-small">Leer lassen = zum Abhaken. Eine Zahl (zum Beispiel 5) = zum Hochzählen: Im Eintrag tippst du bei jedem Mal auf +1, und der Haken kommt von selbst, sobald du das Ziel erreicht hast. Neue Einträge siehst du hier nach dem Speichern.</p>';
-		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) { $g = (int) ( $s['prx'][ $nm ] ?? 0 ); $kk = mxtb_pr_key( $nm ); $i .= '<label class="mxtb-l" for="mxtb-prg-' . esc_attr( $kk ) . '">' . esc_html( $nm ) . ': Ziel pro Tag</label><input type="number" id="mxtb-prg-' . esc_attr( $kk ) . '" name="prg[' . esc_attr( $kk ) . ']" min="2" max="99" value="' . ( $g >= 2 ? $g : '' ) . '" placeholder="abhaken" style="max-width:140px">'; }
+		$i .= '<input type="hidden" name="pr_set" value="1">';
+		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) { $g = (int) ( $s['prx'][ $nm ] ?? 0 ); $kk = mxtb_pr_key( $nm ); $i .= '<div style="margin:0 0 12px;padding:10px;border-radius:12px;background:#fff;border:1px solid #cdbfff"><label class="mxtb-l" for="mxtb-prn-' . esc_attr( $kk ) . '">Name</label><input type="text" id="mxtb-prn-' . esc_attr( $kk ) . '" name="prn[' . esc_attr( $kk ) . ']" maxlength="40" value="' . esc_attr( $nm ) . '"><label class="mxtb-l" for="mxtb-prg-' . esc_attr( $kk ) . '">Ziel pro Tag (leer = abhaken)</label><input type="number" id="mxtb-prg-' . esc_attr( $kk ) . '" name="prg[' . esc_attr( $kk ) . ']" min="2" max="99" value="' . ( $g >= 2 ? $g : '' ) . '" placeholder="abhaken" style="max-width:140px"><label class="mxtb-pk" style="margin-top:8px"><input type="checkbox" name="prd[' . esc_attr( $kk ) . ']" value="1"><span>Diesen Eintrag löschen</span></label></div>'; }
+		$i .= '<label class="mxtb-l" for="mxtb-prneu">Neuer Eintrag (mehrere mit Komma)</label><input type="text" id="mxtb-prneu" name="prneu" maxlength="200" placeholder="z. B. Powermoves, Dehnen">';
 		$h .= mxtb_sec( '✅ Tägliche Praxis: abhaken oder zählen', $i, true );
 	}
 	$i = '<p class="mxk-small">Zum Beispiel „Meditation“ mit den Stichworten „kurz, lang, Atemmeditation“. Jeder eigene Baustein ist eine Auswahl zum Antippen und wird mit ausgewertet.</p>';
