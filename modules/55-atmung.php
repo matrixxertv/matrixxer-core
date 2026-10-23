@@ -138,7 +138,7 @@ JS;
 	return $h . '<script>' . $js . '</script>';
 }
 add_filter( 'mxco_tabs', function ( $t ) {
-	$n = array(); $e = array( 'Atmen, Meditation & Suggestion', mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ) );
+	$n = array(); $e = array( 'Atmen, Meditation, Suggestion', mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ) );
 	foreach ( $t as $k => $x ) { $n[ $k ] = $x; if ( 'zaehler' === $k ) { $n['atmen'] = $e; } }
 	return isset( $n['atmen'] ) ? $n : $t + array( 'atmen' => $e );
 }, 30 );

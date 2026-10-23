@@ -30,7 +30,7 @@ function mxa_standard() {
 	$k[] = array( '📅', 'Woche & Journal', 'Impuls, Aufgabe, Frage und Journal', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'woche' ) ) : home_url( '/community/' ) );
 	$k[] = array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und Reise', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'bereich' ) ) : home_url( '/community/' ) );
 	$k[] = array( '📖', 'Beiträge', 'Was andere geteilt haben', mxco_url( array( 'ansicht' => 'lesen' ) ) );
-	if ( function_exists( 'mxat_html' ) ) { $k[] = array( '🌬', 'Atmen, Meditation & Suggestion', '', mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ) ); }
+	if ( function_exists( 'mxat_html' ) ) { $k[] = array( '🌬', 'Atmen, Meditation, Suggestion', '', mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ) ); }
 	if ( function_exists( 'mxtr_html' ) ) { $k[] = array( '🔬', 'Nachtlabor', 'Traumjournal, Intention, Zähler, Entspannen', mxco_url( array( 'ansicht' => 'nachtlabor', 'n' => 'traum' ) ) ); }
 	if ( function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus() ) { $k[] = array( '🤝', 'Buddy', 'Gemeinsam üben', mxco_url( array( 'ansicht' => 'buddy' ) ) ); }
 	$k[] = array( '🔮', 'Frage der Woche an FLUX', 'Deine Frage, FLUX antwortet', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'flux' ) ) : home_url( '/deine-fragen-an-flux/' ) );
