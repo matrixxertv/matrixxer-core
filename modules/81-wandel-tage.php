@@ -1,0 +1,146 @@
+<?php
+/* Matrixxer Core – Modul: Wandel – Tagesseiten, die Alma für dich führt, und "Wo stehe ich" (nur Admin) */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+function mxwt_typen() {
+	return array(
+		'trigger'     => array( '⚡', 'Trigger' ),
+		'rueckfall'   => array( '🔁', 'Rückfall' ),
+		'erfolg'      => array( '🌟', 'Erfolg' ),
+		'beobachtung' => array( '👁', 'Beobachtung' ),
+		'satz'        => array( '💬', 'Neuer Satz' ),
+		'ritual'      => array( '🕯', 'Ritual' ),
+		'handlung'    => array( '🌱', 'Kleine Handlung' ),
+		'zwei'        => array( '🌅', 'Meine 2 Minuten' ),
+	);
+}
+function mxwt_marker() { return array( 'TRIGGER' => 'trigger', 'RÜCKFALL' => 'rueckfall', 'RUECKFALL' => 'rueckfall', 'ERFOLG' => 'erfolg', 'BEOBACHTUNG' => 'beobachtung', 'SATZ' => 'satz', 'RITUAL' => 'ritual', 'HANDLUNG' => 'handlung', 'ZWEI' => 'zwei' ); }
+function mxwt_tage() { $d = get_user_meta( get_current_user_id(), 'mxwt_tage', true ); return is_array( $d ) ? $d : array(); }
+function mxwt_save( $d ) { krsort( $d ); update_user_meta( get_current_user_id(), 'mxwt_tage', array_slice( $d, 0, 800, true ) ); }
+function mxwt_add( $typ, $text, $tag = '', $quelle = 'alma' ) {
+	$typen = mxwt_typen(); $text = trim( preg_replace( '/\s+/u', ' ', (string) $text ) ); if ( ! isset( $typen[ $typ ] ) || '' === $text ) { return false; }
+	if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $tag ) ) { $tag = current_time( 'Y-m-d' ); }
+	$d = mxwt_tage();
+	foreach ( (array) ( $d[ $tag ][ $typ ] ?? array() ) as $x ) { if ( 0 === strcasecmp( $x['t'], $text ) ) { return false; } }
+	$d[ $tag ][ $typ ][] = array( 'id' => wp_generate_password( 6, false ), 't' => mb_substr( $text, 0, 600 ), 'ts' => current_time( 'timestamp' ), 'q' => $quelle );
+	mxwt_save( $d ); return true;
+}
+// Alma schreibt am Ende ihrer Antwort Zeilen wie [[TRIGGER: ...]]. Hier werden sie gespeichert und aus dem Text genommen.
+function mxwt_verarbeiten( $reply ) {
+	if ( false === strpos( $reply, '[[' ) ) { return $reply; }
+	$map = mxwt_marker(); $typen = mxwt_typen(); $neu = array();
+	if ( preg_match_all( '/\[\[\s*([A-ZÄÖÜ]+)\s*:\s*(.+?)\s*\]\]/us', $reply, $m, PREG_SET_ORDER ) ) {
+		foreach ( $m as $x ) { $k = strtoupper( $x[1] ); if ( isset( $map[ $k ] ) && mxwt_add( $map[ $k ], $x[2], '', 'alma' ) ) { $neu[] = $typen[ $map[ $k ] ][1] . ': ' . $x[2]; } }
+		$reply = trim( preg_replace( '/\s*\[\[\s*[A-ZÄÖÜ]+\s*:\s*.+?\s*\]\]/us', '', $reply ) );
+	}
+	if ( $neu ) { $reply .= "\n\n📌 Für heute festgehalten:\n" . implode( "\n", array_map( function ( $s ) { return '• ' . mb_substr( $s, 0, 160 ); }, $neu ) ); }
+	return $reply;
+}
+function mxwt_prompt() {
+	$heute = current_time( 'Y-m-d' ); $d = mxwt_tage(); $e = $d[ $heute ] ?? array(); $typen = mxwt_typen(); $schon = ''; $zwei = ! empty( $e['zwei'] );
+	foreach ( $e as $typ => $liste ) { foreach ( $liste as $x ) { $schon .= '- ' . $typen[ $typ ][1] . ': ' . mb_substr( $x['t'], 0, 140 ) . "\n"; } }
+	$o = "\n\nFESTHALTEN (sehr wichtig): Nicki tippt nichts selbst in Formulare. DU trägst für sie ein, und alles landet auf ihrer Tagesseite. Sobald im Gespräch etwas geklärt oder von ihr bestätigt ist, hängst du am Ende deiner Antwort für jeden Eintrag eine eigene Zeile an, in genau dieser Form: [[TRIGGER: ein bis zwei Sätze aus ihrer Sicht]] . Mögliche Arten: TRIGGER (Auslöser und was darunter lag), RÜCKFALL (altes Muster war zurück, was half), ERFOLG, BEOBACHTUNG (was ihr an sich auffällt), SATZ (ein neuer, stimmiger Satz, genau so formuliert, wie sie ihn sagen will), RITUAL, HANDLUNG (kleine konkrete Handlung). Trage nur echte, geklärte Dinge ein, nicht jede Zwischenäußerung, und nichts doppelt. Die Zeilen mit [[ ]] sieht sie nicht, sie sieht danach nur ein kurzes Festgehalten.\n";
+	if ( ! $zwei ) { $o .= "MEINE 2 MINUTEN: Heute gibt es noch keinen 2-Minuten-Eintrag. Wenn sie ein neues Gespräch oder ein neues Thema beginnt, frage nach ihrer ersten Antwort kurz und eine Frage nach der anderen: Wie ist dein Selbstwert heute von 1 bis 10? Was hast du heute schon gut gemacht? Welcher Satz soll heute dein Satz sein? Trage das danach in einer Zeile ein: [[ZWEI: Selbstwert 6. Gut gemacht: ... Satz für heute: ...]]. Dränge nicht, wenn sie lieber gleich zu ihrem Thema will.\n"; }
+	if ( '' !== $schon ) { $o .= "Heute schon festgehalten (nicht doppelt eintragen):\n" . $schon; }
+	return $o;
+}
+
+// Logbuch-Trigger mit anzeigen
+function mxwt_logbuch_trigger( $tag ) {
+	static $e = null; if ( null === $e ) { $e = function_exists( 'mxtb_eintraege' ) ? mxtb_eintraege() : array(); }
+	$o = array();
+	foreach ( (array) ( $e[ $tag ]['trig'] ?? array() ) as $t ) {
+		$tx = trim( ( ! empty( $t['was'] ) ? $t['was'] : '' ) . ( ! empty( $t['re'] ) ? ' · Reaktion: ' . $t['re'] : '' ) . ( ! empty( $t['da'] ) ? ' · Darunter: ' . $t['da'] : '' ) );
+		if ( '' !== $tx ) { $o[] = array( 'id' => '', 't' => $tx, 'ts' => 0, 'q' => 'logbuch' ); }
+	}
+	return $o;
+}
+
+// ---------------------------------------------------------------------------
+// Aktionen
+// ---------------------------------------------------------------------------
+add_action( 'admin_post_mxwt_add', function () {
+	mxtf_post_ok(); $typ = sanitize_key( $_POST['typ'] ?? '' ); $tx = sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ); $tag = sanitize_text_field( $_POST['tag'] ?? '' );
+	mxwt_add( $typ, $tx, $tag, 'selbst' ); mxtf_back( array( 'v' => 'tage' ) );
+} );
+add_action( 'admin_post_mxwt_del', function () {
+	mxtf_post_ok(); $id = sanitize_text_field( $_POST['id'] ?? '' ); $d = mxwt_tage();
+	foreach ( $d as $tag => $arten ) { foreach ( $arten as $typ => $liste ) { foreach ( $liste as $i => $x ) { if ( $x['id'] === $id ) { unset( $d[ $tag ][ $typ ][ $i ] ); $d[ $tag ][ $typ ] = array_values( $d[ $tag ][ $typ ] ); if ( ! $d[ $tag ][ $typ ] ) { unset( $d[ $tag ][ $typ ] ); } if ( ! $d[ $tag ] ) { unset( $d[ $tag ] ); } } } } }
+	mxwt_save( $d ); mxtf_back( array( 'v' => 'tage' ) );
+} );
+add_action( 'admin_post_mxwt_stand_neu', function () { mxtf_post_ok(); mxwt_stand_update( true ); mxtf_back( array( 'v' => 'stand' ) ); } );
+
+// ---------------------------------------------------------------------------
+// Wo stehe ich (von Alma geschrieben, immer wenn es Neues gibt)
+// ---------------------------------------------------------------------------
+function mxwt_stand() { $s = get_user_meta( get_current_user_id(), 'mxwt_stand', true ); return is_array( $s ) ? $s : array(); }
+function mxwt_tage_text( $tage = 45, $max = 6000 ) {
+	$d = mxwt_tage(); $typen = mxwt_typen(); $o = ''; $grenze = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -' . (int) $tage . ' day' ) );
+	foreach ( $d as $tag => $arten ) { if ( $tag < $grenze ) { continue; } $o .= wp_date( 'j.n.Y', strtotime( $tag . ' 12:00:00' ) ) . ":\n"; foreach ( $arten as $typ => $liste ) { foreach ( $liste as $x ) { $o .= '  ' . $typen[ $typ ][1] . ': ' . $x['t'] . "\n"; } } if ( strlen( $o ) > $max ) { break; } }
+	return mb_substr( $o, 0, $max );
+}
+function mxwt_stand_update( $erzwingen = false ) {
+	if ( ! function_exists( 'mxw_claude' ) ) { return; }
+	$s = mxwt_stand(); if ( ! $erzwingen && ! empty( $s['ts'] ) && time() - (int) $s['ts'] < 600 ) { return; }
+	$ged = trim( mxtf_gedaechtnis() ); $tg = mxwt_tage_text(); if ( '' === $ged && '' === $tg ) { return; }
+	$sys = "Du bist Alma, die Begleiterin von Nicki (Nicole Schreiber). Schreibe für sie eine Standortbestimmung 'Wo stehe ich', damit sie ihren Erfolg sieht. Sprich sie direkt mit Du an, warm und ehrlich, auf Deutsch, ohne Listen-Symbole, ohne Floskeln. Gliedere in genau drei Abschnitte mit diesen Überschriften, jeweils in einer eigenen Zeile: Erkenntnisse / Was ich erreicht habe / Wo ich gerade stehe. Unter Erkenntnisse: was sie über sich verstanden hat (alte Muster, Herkunft, Wahrheiten). Unter Was ich erreicht habe: konkrete Veränderungen, Erfolge, neue Sätze, Rituale, mit Datum wo bekannt, und was diesmal anders war als früher. Unter Wo ich gerade stehe: ehrlich, was gelöst scheint, was noch offen ist, was als Nächstes dran ist. Erfinde nichts, nutze nur die Angaben. Insgesamt höchstens 350 Wörter.";
+	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Gedächtnis:\n" . ( '' !== $ged ? $ged : '(leer)' ) . "\n\nTagesseiten der letzten Wochen:\n" . ( '' !== $tg ? $tg : '(noch nichts)' ) . "\n\nBisheriger Stand (" . ( ! empty( $s['ts'] ) ? wp_date( 'j.n.Y', (int) $s['ts'] ) : 'keiner' ) . "):\n" . ( ! empty( $s['text'] ) ? $s['text'] : '(keiner)' ) . "\n\nSchreibe den neuen Stand." ) ), 1500, 'wandel' );
+	if ( ! $r[0] || strlen( trim( $r[1] ) ) < 80 ) { return; }
+	$hist = isset( $s['hist'] ) && is_array( $s['hist'] ) ? $s['hist'] : array();
+	if ( ! empty( $s['text'] ) ) { $hist[] = array( 'ts' => (int) $s['ts'], 'text' => $s['text'] ); }
+	update_user_meta( get_current_user_id(), 'mxwt_stand', array( 'ts' => time(), 'text' => mb_substr( trim( $r[1] ), 0, 4000 ), 'hist' => array_slice( $hist, -12 ) ) );
+}
+
+// ---------------------------------------------------------------------------
+// Anzeige
+// ---------------------------------------------------------------------------
+function mxwt_start() {
+	$heute = mxwt_tage()[ current_time( 'Y-m-d' ) ] ?? array(); $n = 0; foreach ( $heute as $l ) { $n += count( $l ); }
+	return '<div class="mxtf-hub">'
+		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'tage' ) ) ) . '">📅 Meine Tage<small>' . ( $n ? 'Heute ' . (int) $n . ' festgehalten' : 'Alles, was Alma für dich festhält' ) . '</small></a>'
+		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'stand' ) ) ) . '">🌱 Neu verankern: Wo stehe ich?<small>Erkenntnisse und Erfolge</small></a>'
+		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'gespraeche' ) ) ) . '">💬 Meine Gespräche<small>Nachlesen</small></a>'
+		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Was Alma über mich weiß<small>Ansehen und ändern</small></a></div>';
+}
+function mxwt_css() { return '<style>.mxwt-e{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #e6e0fa}.mxwt-e:first-of-type{border-top:0}.mxwt-e>span{flex:none;font-size:20px;line-height:1.3}.mxwt-e>div{flex:1;min-width:0}.mxwt-e b{display:block;font-size:13px;color:#5a567a}.mxwt-e p{margin:2px 0 0}.mxwt-e form{margin:0}.mxwt-e button{border:0;background:none;color:#8a63ff;cursor:pointer;min-height:36px;min-width:36px;font-size:15px}.mxwt-f label{display:block;margin:10px 0 4px;font-weight:600}.mxwt-f select,.mxwt-f input,.mxwt-f textarea{width:100%;box-sizing:border-box;font-size:16px}.mxwt-s p{margin:0 0 12px;line-height:1.55}.mxwt-s h4{margin:14px 0 4px}</style>'; }
+function mxwt_tage_html() {
+	$typen = mxwt_typen(); $d = mxwt_tage();
+	$h = mxwt_css() . '<div class="mxk-card"><h3>📅 Meine Tage</h3><p>Eine Seite pro Tag. Alma trägt hier ein, was du mit ihr durcharbeitest: Trigger, Rückfälle, Erfolge, Beobachtungen, neue Sätze, Rituale, kleine Handlungen und deine 2 Minuten. Du musst nichts selbst ausfüllen.</p><p><a class="mxk-btn" href="' . esc_url( mxtf_url( array( 'v' => 'begleiter' ) ) ) . '">💬 Mit Alma sprechen</a></p></div>';
+	$opt = ''; foreach ( $typen as $k => $x ) { $opt .= '<option value="' . esc_attr( $k ) . '">' . esc_html( $x[0] . ' ' . $x[1] ) . '</option>'; }
+	$h .= '<details class="mxtf-b"><summary>✍️ Selbst etwas nachtragen</summary><form class="mxwt-f" style="padding:0 16px 16px" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxwt_add">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
+		. '<label for="mxwt-typ">Was?</label><select id="mxwt-typ" name="typ">' . $opt . '</select><label for="mxwt-tx">Text</label><textarea id="mxwt-tx" name="text" maxlength="600" rows="3"></textarea><label for="mxwt-tag">Tag</label><input id="mxwt-tag" type="date" name="tag" value="' . esc_attr( current_time( 'Y-m-d' ) ) . '"><p><button class="mxk-btn">Eintragen</button></p></form></details>';
+	$tage = array_keys( $d ); $heute = current_time( 'Y-m-d' );
+	if ( function_exists( 'mxtb_eintraege' ) ) { foreach ( mxtb_eintraege() as $tag => $x ) { if ( ! empty( $x['trig'] ) && ! in_array( $tag, $tage, true ) ) { $tage[] = $tag; } } }
+	rsort( $tage ); $n = 0;
+	foreach ( array_slice( $tage, 0, 60 ) as $tag ) {
+		$arten = $d[ $tag ] ?? array(); $lb = mxwt_logbuch_trigger( $tag ); $zeilen = '';
+		foreach ( $typen as $typ => $x ) {
+			$liste = (array) ( $arten[ $typ ] ?? array() ); if ( 'trigger' === $typ ) { $liste = array_merge( $liste, $lb ); }
+			foreach ( $liste as $e ) {
+				$zeilen .= '<div class="mxwt-e"><span>' . $x[0] . '</span><div><b>' . esc_html( $x[1] ) . ( 'logbuch' === $e['q'] ? ' · aus dem Logbuch' : ( 'selbst' === $e['q'] ? ' · von dir' : '' ) ) . '</b><p>' . esc_html( $e['t'] ) . '</p></div>'
+					. ( $e['id'] ? '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxwt_del"><input type="hidden" name="id" value="' . esc_attr( $e['id'] ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<button aria-label="Löschen" onclick="return confirm(\'Eintrag löschen?\')">✕</button></form>' : '' ) . '</div>';
+			}
+		}
+		if ( '' === $zeilen ) { continue; } $n++;
+		$h .= '<div class="mxk-card"><h3>' . esc_html( $tag === $heute ? 'Heute' : wp_date( 'l, j. F Y', strtotime( $tag . ' 12:00:00' ) ) ) . '</h3>' . $zeilen . '</div>';
+	}
+	if ( ! $n ) { $h .= '<div class="mxk-card"><p>Noch nichts festgehalten. Sprich mit Alma, sie trägt es für dich ein.</p></div>'; }
+	return $h;
+}
+function mxwt_stand_html() {
+	$s = mxwt_stand(); $typen = mxwt_typen(); $d = mxwt_tage(); $z = array(); $grenze = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -30 day' ) );
+	foreach ( $d as $tag => $arten ) { if ( $tag < $grenze ) { continue; } foreach ( $arten as $typ => $l ) { $z[ $typ ] = ( $z[ $typ ] ?? 0 ) + count( $l ); } }
+	$h = mxwt_css() . '<div class="mxk-card"><h3>🌱 Neu verankern: Wo stehe ich?</h3><p>Alma schreibt hier auf, was du erkannt und erreicht hast und wo du stehst. Der Text wird erneuert, sobald es Neues gibt.</p>';
+	$zz = array(); foreach ( array( 'erfolg', 'trigger', 'rueckfall', 'satz' ) as $k ) { if ( ! empty( $z[ $k ] ) ) { $zz[] = $typen[ $k ][0] . ' ' . (int) $z[ $k ] . ' ' . $typen[ $k ][1]; } }
+	if ( $zz ) { $h .= '<p class="mxk-small">Letzte 30 Tage: ' . esc_html( implode( ' · ', $zz ) ) . '</p>'; }
+	$h .= '</div>';
+	if ( ! empty( $s['text'] ) ) {
+		$out = ''; foreach ( preg_split( '/\n{1,}/', $s['text'] ) as $zeile ) { $zeile = trim( $zeile ); if ( '' === $zeile ) { continue; } $out .= preg_match( '/^(Erkenntnisse|Was ich erreicht habe|Wo ich gerade stehe)\s*:?$/u', $zeile ) ? '<h4>' . esc_html( rtrim( $zeile, ':' ) ) . '</h4>' : '<p>' . esc_html( $zeile ) . '</p>'; }
+		$h .= '<div class="mxk-card mxwt-s"><p class="mxk-small">Stand vom ' . esc_html( wp_date( 'j. F Y, H:i', (int) $s['ts'] ) ) . '</p>' . $out . '</div>';
+	} else { $h .= '<div class="mxk-card"><p>Noch kein Stand. Sobald du mit Alma gesprochen hast, entsteht er hier. Du kannst ihn auch gleich erstellen lassen.</p></div>'; }
+	$h .= '<p>' . mxtf_form( 'mxwt_stand_neu', array(), 'Jetzt aktualisieren', 'mxk-btn' ) . ' <a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url( array( 'v' => 'tage' ) ) ) . '">Meine Tage</a></p>';
+	$sae = array(); foreach ( $d as $tag => $arten ) { foreach ( array( 'satz' => 'Satz', 'ritual' => 'Ritual', 'handlung' => 'Handlung' ) as $k => $nm ) { foreach ( (array) ( $arten[ $k ] ?? array() ) as $x ) { $sae[] = array( $tag, $k, $x['t'] ); } } }
+	if ( $sae ) { $h .= '<div class="mxk-card"><h3>Meine Sätze, Rituale und Handlungen</h3>'; foreach ( array_slice( $sae, 0, 25 ) as $x ) { $h .= '<div class="mxwt-e"><span>' . $typen[ $x[1] ][0] . '</span><div><b>' . esc_html( $typen[ $x[1] ][1] . ' · ' . wp_date( 'j.n.', strtotime( $x[0] . ' 12:00:00' ) ) ) . '</b><p>' . esc_html( $x[2] ) . '</p></div></div>'; } $h .= '</div>'; }
+	if ( ! empty( $s['hist'] ) ) { $h .= '<h3 class="mxco-h">Frühere Stände</h3>'; foreach ( array_reverse( $s['hist'] ) as $x ) { $h .= '<details class="mxtf-b"><summary>' . esc_html( wp_date( 'j. F Y', (int) $x['ts'] ) ) . '</summary><div class="mxwt-s" style="padding:0 16px 14px">' . wpautop( esc_html( $x['text'] ) ) . '</div></details>'; } }
+	return $h;
+}

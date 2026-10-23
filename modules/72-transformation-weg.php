@@ -249,6 +249,7 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 	$r = function_exists( 'mxw_claude' ) ? mxw_claude( $sys, $msgs, 1600, 'wandel' ) : array( false, '' ); $weiter = false; $abhaken = false;
 	if ( ! $r[0] ) { $reply = 'Ich bin gerade nicht erreichbar, aber deine Antwort ist gespeichert. Du kannst mit „Weiter“ fortfahren.'; $weiter = true; }
 	else { $reply = trim( $r[1] ); if ( false !== strpos( $reply, '[ABHAKEN]' ) ) { $abhaken = true; $reply = trim( str_replace( '[ABHAKEN]', '', $reply ) ); } if ( false !== strpos( $reply, '[WEITER]' ) ) { $weiter = true; $reply = trim( str_replace( '[WEITER]', '', $reply ) ); } }
+	if ( $r[0] && function_exists( 'mxwt_verarbeiten' ) ) { $reply = mxwt_verarbeiten( $reply ); }
 	if ( 'tun' === $step[3] && preg_match( '/^\s*ÜBUNG:\s*(.+)$/mu', $reply, $um ) ) { $z['uebung'] = mb_substr( trim( $um[1] ), 0, 300 ); $reply = trim( preg_replace( '/^\s*ÜBUNG:\s*(.+)$/mu', 'Deine Übung bis zur nächsten Sitzung: ' . $z['uebung'], $reply, 1 ) ); }
 	$z['msgs'][] = array( 'r' => 'a', 't' => $reply ); $all[ $id ] = $z; mxtf_sess_save( $all );
 	wp_send_json_success( array( 'reply' => $reply, 'weiter' => $weiter, 'abhaken' => $abhaken ) );
