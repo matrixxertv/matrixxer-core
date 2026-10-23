@@ -95,6 +95,9 @@ function mxtb_eintraege() {
 		}
 		if ( ! isset( $f['ern_m'] ) && ! empty( $f['ern_was'] ) ) { $e[ $d ]['f']['ern_m'] = array( array( 'tx' => (string) $f['ern_was'], 't' => (array) ( $f['ern_tags'] ?? array() ) ) ); }
 	}
+	if ( function_exists( 'mxtg_daten' ) ) { // Stimmung kommt jetzt aus den 3 Smiley-Reihen oben im Logbuch (Durchschnitt des Tages)
+		foreach ( mxtg_daten( get_current_user_id() ) as $d => $g ) { if ( isset( $e[ $d ] ) && empty( $e[ $d ]['st'] ) && ! empty( $g['c'] ) ) { $sum = 0; foreach ( $g['c'] as $c ) { $sum += (int) $c['s']; } $e[ $d ]['st'] = (int) round( $sum / count( $g['c'] ) ); } }
+	}
 	ksort( $e ); return $e;
 }
 function mxtb_eintraege_save( $e ) { ksort( $e ); update_user_meta( get_current_user_id(), 'mxtb_e', $e ); }
@@ -284,9 +287,10 @@ function mxtb_formular() {
 		. '<input type="date" value="' . esc_attr( $d ) . '" max="' . esc_attr( $heute ) . '" aria-label="Datum" onchange="if(this.value){location.href=\'' . esc_js( mxtb_url() ) . ( false === strpos( mxtb_url(), '?' ) ? '?' : '&' ) . 'd=\'+this.value}">'
 		. ( $d < $heute ? '<a href="' . esc_url( mxtb_url( array( 'd' => $morgen ) ) ) . '">Tag danach ›</a>' : '' ) . '</div>';
 	$h .= '<p style="margin:4px 0 0"><b>' . esc_html( date_i18n( 'l, j. F Y', strtotime( $d . ' 12:00' ) ) ) . '</b>' . ( $x ? ' · schon eingetragen, du kannst ergänzen' : '' ) . '</p>';
+	if ( function_exists( 'mxtg_stimmung_html' ) ) { $h .= mxtg_stimmung_html( get_current_user_id(), $d ); }
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d ) . '">';
 	$h .= '<label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Alles Weitere darunter ist freiwillig.</p><textarea id="mxtb-tx" name="tx" style="min-height:170px" placeholder="Liebes Tagebuch …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>'
-		. '<label class="mxtb-l">Wie geht es mir?</label><p class="mxk-small" style="margin:0 0 4px">Stimmung (1 = sehr schlecht, 3 = mittel, 5 = sehr gut)</p>' . mxtb_skala_html( 'st', $x['st'] ?? 0, array( '😞 1', '🙁 2', '😐 3', '🙂 4', '😊 5' ) )
+		. ( function_exists( 'mxtg_stimmung_html' ) ? '' : '<label class="mxtb-l">Wie geht es mir?</label><p class="mxk-small" style="margin:0 0 4px">Stimmung (1 = sehr schlecht, 3 = mittel, 5 = sehr gut)</p>' . mxtb_skala_html( 'st', $x['st'] ?? 0, array( '😞 1', '🙁 2', '😐 3', '🙂 4', '😊 5' ) ) )
 		. '<p class="mxk-small" style="margin:10px 0 4px">Energie (1 = leer, 3 = mittel, 5 = voller Energie)</p>' . mxtb_skala_html( 'en', $x['en'] ?? 0 )
 		. '<p class="mxk-small" style="margin:14px 0 0">Tipp auf eine Überschrift, um einen Bereich aufzuklappen. Ein Punkt dahinter zeigt, dass dort für diesen Tag schon etwas steht.</p>';
 	$n = 0;

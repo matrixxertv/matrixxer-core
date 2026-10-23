@@ -623,6 +623,7 @@ function mxa_bereich_html( $uid ) {
 		. '.mxa .mxa-ber-sec a.mxk-btn2{background:transparent!important;color:#e6e1ff!important;border:1px solid rgba(255,255,255,.28)!important}'
 		. '</style><div class="mxa-ber"><h2>Mein Fortschritt</h2>'
 		. '<p class="mxa-ber-lead">Deine Woche, deine Übungen, dein Level, deine Abzeichen und deine Reise.</p>';
+	if ( function_exists( 'mxtg_fortschritt_html' ) ) { $h .= mxtg_fortschritt_html( $uid ); }
 	$h .= mxa_bereich_woche_html( $uid );
 	$h .= mxa_bereich_uebungen_html( $uid );
 	$h .= mxa_reise_karte( $uid );

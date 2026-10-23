@@ -650,7 +650,7 @@ function mxco_jetzt( $uid ) {
 	$heute = current_time( 'Y-m-d' );
 	$lesen = mxco_url( array( 'ansicht' => 'lesen' ) );
 	$traum = function_exists( 'mxtr_t' ) ? mxco_url( array( 'ansicht' => 'traum' ) ) . '#traumschnell' : '';
-	$tag = function_exists( 'mxtg_slots' ) ? mxco_url( array( 'ansicht' => 'tag' ) ) : '';
+	$tag = function_exists( 'mxtg_slots' ) ? mxco_url( array( 'ansicht' => 'bereich' ) ) : '';
 	$check = $tag ? $tag . '#mxtg-checkin' : '';
 	$int = $traum ? mxco_url( array( 'ansicht' => 'traum' ) ) . '#traumritual' : '';
 	$traum_da = false;
