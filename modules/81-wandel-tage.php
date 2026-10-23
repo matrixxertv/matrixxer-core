@@ -36,12 +36,32 @@ function mxwt_verarbeiten( $reply ) {
 	if ( $neu ) { $reply .= "\n\n📌 Für heute festgehalten:\n" . implode( "\n", array_map( function ( $s ) { return '• ' . mb_substr( $s, 0, 160 ); }, $neu ) ); }
 	return $reply;
 }
+// Was sie heute (und gestern) schon eingetragen hat: Logbuch, Stimmung, Tagesseite. Alma soll das kennen und ansprechen.
+function mxwt_eingetragen( $tage = 1 ) {
+	$uid = get_current_user_id(); $heute = current_time( 'Y-m-d' ); $lb = function_exists( 'mxtb_eintraege' ) ? mxtb_eintraege() : array(); $tg = function_exists( 'mxtg_daten' ) ? mxtg_daten( $uid ) : array(); $d = mxwt_tage(); $typen = mxwt_typen(); $o = array();
+	$sm = function_exists( 'mxtg_stimmungen' ) ? mxtg_stimmungen() : array();
+	for ( $i = 0; $i < $tage; $i++ ) {
+		$tag = gmdate( 'Y-m-d', strtotime( $heute . ' 12:00:00 UTC' ) - $i * DAY_IN_SECONDS ); $w = 0 === $i ? 'Heute' : 'Gestern'; $z = array(); $x = $lb[ $tag ] ?? array();
+		foreach ( (array) ( $x['trig'] ?? array() ) as $t ) { $tx = trim( ( $t['was'] ?? '' ) . ( ! empty( $t['re'] ) ? ' (Reaktion: ' . $t['re'] . ')' : '' ) . ( ! empty( $t['da'] ) ? ' (darunter: ' . $t['da'] . ')' : '' ) ); if ( '' !== $tx ) { $z[] = 'Logbuch-Trigger: ' . mb_substr( $tx, 0, 300 ); } }
+		if ( ! empty( $x['tx'] ) ) { $z[] = 'Logbuch-Text: ' . mb_substr( $x['tx'], 0, 300 ); }
+		if ( ! empty( $tg[ $tag ]['c'] ) ) { $m = array(); foreach ( $tg[ $tag ]['c'] as $k => $c ) { $m[] = ( 'morgen' === $k ? 'morgens' : ( 'mittag' === $k ? 'mittags' : 'abends' ) ) . ' ' . ( $sm[ (int) $c['s'] ][1] ?? (int) $c['s'] ); } $z[] = 'Stimmung: ' . implode( ', ', $m ); }
+		foreach ( (array) ( $d[ $tag ] ?? array() ) as $typ => $l ) { foreach ( $l as $e ) { $z[] = $typen[ $typ ][1] . ': ' . mb_substr( $e['t'], 0, 200 ); } }
+		if ( $z ) { $o[ $w ] = $z; }
+	}
+	return $o;
+}
+function mxwt_opener_text() {
+	$e = mxwt_eingetragen( 1 ); if ( empty( $e['Heute'] ) ) { return ''; }
+	return "Bevor wir loslegen: Ich habe gesehen, was du heute schon eingetragen hast.\n" . implode( "\n", array_map( function ( $s ) { return '• ' . $s; }, array_slice( $e['Heute'], 0, 6 ) ) ) . "\nDas nehme ich mit in unser Gespräch, du musst es mir nicht noch einmal erzählen.";
+}
 function mxwt_prompt() {
 	$heute = current_time( 'Y-m-d' ); $d = mxwt_tage(); $e = $d[ $heute ] ?? array(); $typen = mxwt_typen(); $schon = ''; $zwei = ! empty( $e['zwei'] );
 	foreach ( $e as $typ => $liste ) { foreach ( $liste as $x ) { $schon .= '- ' . $typen[ $typ ][1] . ': ' . mb_substr( $x['t'], 0, 140 ) . "\n"; } }
 	$o = "\n\nFESTHALTEN (sehr wichtig): Nicki tippt nichts selbst in Formulare. DU trägst für sie ein, und alles landet auf ihrer Tagesseite. Sobald im Gespräch etwas geklärt oder von ihr bestätigt ist, hängst du am Ende deiner Antwort für jeden Eintrag eine eigene Zeile an, in genau dieser Form: [[TRIGGER: ein bis zwei Sätze aus ihrer Sicht]] . Mögliche Arten: TRIGGER (Auslöser und was darunter lag), RÜCKFALL (altes Muster war zurück, was half), ERFOLG, BEOBACHTUNG (was ihr an sich auffällt), SATZ (ein neuer, stimmiger Satz, genau so formuliert, wie sie ihn sagen will), RITUAL, HANDLUNG (kleine konkrete Handlung). Trage nur echte, geklärte Dinge ein, nicht jede Zwischenäußerung, und nichts doppelt. Die Zeilen mit [[ ]] sieht sie nicht, sie sieht danach nur ein kurzes Festgehalten.\n";
 	if ( ! $zwei ) { $o .= "MEINE 2 MINUTEN: Heute gibt es noch keinen 2-Minuten-Eintrag. Wenn sie ein neues Gespräch oder ein neues Thema beginnt, frage nach ihrer ersten Antwort kurz und eine Frage nach der anderen: Wie ist dein Selbstwert heute von 1 bis 10? Was hast du heute schon gut gemacht? Welcher Satz soll heute dein Satz sein? Trage das danach in einer Zeile ein: [[ZWEI: Selbstwert 6. Gut gemacht: ... Satz für heute: ...]]. Dränge nicht, wenn sie lieber gleich zu ihrem Thema will.\n"; }
 	if ( '' !== $schon ) { $o .= "Heute schon festgehalten (nicht doppelt eintragen):\n" . $schon; }
+	$ein = mxwt_eingetragen( 2 );
+	if ( $ein ) { $o .= "\nWAS NICKI SCHON SELBST EINGETRAGEN HAT (Logbuch, Stimmung, Tagesseite):\n"; foreach ( $ein as $w => $z ) { $o .= $w . ":\n- " . implode( "\n- ", array_slice( $z, 0, 8 ) ) . "\n"; } $o .= "Das ist dir bekannt. Frage NIE danach, was schon dasteht (zum Beispiel was sie getriggert hat, wenn der Trigger im Logbuch steht, oder wie es ihr geht, wenn ihre Stimmung eingetragen ist). Gehe in deiner ersten Antwort in einem Gespräch oder einer Sitzung zuerst konkret darauf ein, mit ihren eigenen Worten, und führe dann weiter in das, was dran ist.\n"; }
 	return $o;
 }
 

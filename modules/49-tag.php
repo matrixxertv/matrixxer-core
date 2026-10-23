@@ -126,6 +126,7 @@ function mxtg_css() {
 		. '.mxtg-tage{display:flex;gap:6px;margin:8px 0 12px}.mxtg-tage span{flex:1;text-align:center;font-size:12px}.mxtg-tage i{display:block;font-style:normal;font-size:22px;line-height:1.3}.mxtg-tage .heute{font-weight:800}'
 		. '.mxtg-paar .mxtg-ch{grid-column:1/-1}@media(min-width:900px){.mxtg-paar{grid-template-columns:repeat(3,1fr)}.mxtg-paar .mxtg-ch{grid-column:auto}}.mxtg-kk .tx>span{display:block}.mxtg-kk .mxk-btn{display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:6px;font-size:14px}.mxtg-kk .mxk-btn:not(.mxk-btn2){background:#c9a13b!important;border:0!important}.mxtg-kp{margin:0 0 14px}.mxtg-kp .mxtg-karte{margin:0}'
 		. '.mxtg-ci{display:block}.mxtg-ci-kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}.mxtg-ci-kopf .tx{flex:1}.mxtg-ci .mxtg-st4{display:grid!important;grid-template-columns:1fr 1fr;gap:4px 10px;margin:8px 0 0!important}.mxtg-ci .mxtg-st4 i{font-size:14px}.mxtg-paar .mxtg-ci,.mxtg-paar .mxtg-kk{grid-column:1/-1}@media(min-width:900px){.mxtg-paar .mxtg-ci,.mxtg-paar .mxtg-kk{grid-column:auto}.mxtg-ci .mxtg-st4{grid-template-columns:1fr}}'
+		. '.mxtg-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;margin:0 0 10px;align-items:stretch}.mxtg-rs{display:grid;grid-template-rows:1fr 1fr;gap:8px;min-width:0}.mxtg-g .mxtg-kompakt{margin:0;padding:8px 10px;height:100%;box-sizing:border-box;display:block;min-width:0}.mxtg-g .mxtg-kompakt svg{width:46px;height:46px}.mxtg-g .mxtg-kompakt svg text{font-size:21px}.mxtg-g .mxtg-ci .mxtg-st4{display:grid!important;grid-template-columns:1fr 1fr;gap:3px 6px;margin:6px 0 0!important}.mxtg-g .mxtg-ci .mxtg-st4 i{font-size:12.5px;white-space:nowrap}.mxtg-g .tx>b{display:block;font-size:13.5px;white-space:nowrap}.mxtg-g .tx>em{display:block;font-size:12px}.mxtg-g .tx>small{display:block;font-size:11.5px;opacity:.85}.mxtg-g .mxtg-kk .mxk-btn{margin:5px 0 0;min-height:40px;padding:6px 8px;font-size:13px}.mxtg-g .mxtg-ch .mxtg-mb{margin:4px 0 2px;height:7px}@media(min-width:900px){.mxtg-g{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.mxtg-g .mxtg-ci .mxtg-st4{grid-template-columns:repeat(4,1fr)}}'
 		. '.mxtg-tabs{display:flex;gap:8px;margin:0 0 14px}.mxtg-tabs a{flex:1;text-align:center;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid rgba(128,128,128,.4);text-decoration:none!important;font-weight:700;font-size:15px;color:inherit!important}.mxtg-tabs a.on{background:#c9a13b;border-color:#c9a13b;color:#1b1533!important}'
 		. '</style>';
 }
@@ -139,18 +140,17 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 	if ( $kompakt ) {
 		$kurz = ''; foreach ( $s as $x ) { $kurz .= '<i class="' . ( $x[1] ? 'ok' : '' ) . '">' . ( $x[1] ? '✅' : '⚪' ) . ' ' . esc_html( $x[3] ) . '</i>'; }
 		$lv = function_exists( 'mxtg_werte' ) ? (int) mxtg_level( mxtg_werte( $uid )['punkte'] )['nr'] : 0;
-		$h = '<div class="mxtg-wrap"><div class="mxtg-paar"><div class="mxtg-kompakt mxtg-ci"><div class="mxtg-ci-kopf"><span class="tx"><b>Check-in</b><em>' . ( $ok >= $n && $n ? 'Geschafft!' : 'Noch ' . ( $n - $ok ) . ' offen' ) . '</em><span>' . ( $serie >= 1 ? '🔥 ' . (int) $serie . ( 1 === $serie ? ' Tag' : ' Tage' ) : 'Starte heute' ) . ( $lv ? ' · Level ' . $lv : '' ) . '</span></span>' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '</div><span class="mxtg-st4">' . $kurz . '</span></div>';
+		$h = '<div class="mxtg-wrap"><div class="mxtg-g"><div class="mxtg-kompakt mxtg-ci"><div class="mxtg-ci-kopf"><span class="tx"><b>Check-in</b><em>' . ( $ok >= $n && $n ? 'Geschafft!' : 'Noch ' . ( $n - $ok ) . ' offen' ) . ' · ' . ( $serie >= 1 ? '🔥' . (int) $serie : 'Start' ) . '</em></span>' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '</div><span class="mxtg-st4">' . $kurz . '</span></div><div class="mxtg-rs">';
 		$panel = ''; $kk = mxtg_karte( mxtg_heute() );
 		if ( $kk ) {
-			$ed = mxtg_daten( $uid ); $auf = ! empty( $ed[ mxtg_heute() ]['k'] ); $offen = $auf && isset( $_GET['karte'] );
-			$h .= '<div class="mxtg-kompakt mxtg-kk"><span class="tx"><b>🔮 Tageskarte</b><em>' . ( $auf ? 'Heute aufgedeckt' : 'Deine Karte wartet' ) . '</em><span>'
-				. ( $auf ? '<button type="button" class="mxk-btn mxk-btn2" id="mxtg-kb" onclick="var p=document.getElementById(\'mxtg-kp\'),o=p.style.display===\'block\';p.style.display=o?\'none\':\'block\';this.textContent=o?\'Tageskarte anzeigen\':\'Tageskarte verbergen\'">' . ( $offen ? 'Tageskarte verbergen' : 'Tageskarte anzeigen' ) . '</button>' : mxtg_form_start( 'karte' ) . '<button class="mxk-btn" type="submit">Tageskarte aufdecken</button></form>' )
-				. '</span></span></div>';
-			if ( $auf ) { $panel = '<div id="mxtg-kp" class="mxtg-kp" style="display:' . ( $offen ? 'block' : 'none' ) . '"><div class="mxk-card mxtg-karte"><div class="nr">Tageskarte ' . (int) $kk['nr'] . ' von ' . count( mxtg_karten() ) . ' · ' . esc_html( $kk['k'] ) . '</div><h3>' . esc_html( $kk['t'] ) . '</h3><p class="text">' . esc_html( $kk['x'] ) . '</p><div class="aufg"><b>Zum Ausprobieren:</b> ' . esc_html( $kk['a'] ) . '</div></div></div>'; }
+			$ed = mxtg_daten( $uid ); $auf = ! empty( $ed[ mxtg_heute() ]['k'] ); $offen = isset( $_GET['karte'] );
+			$h .= '<div class="mxtg-kompakt mxtg-kk"><span class="tx"><b>🔮 Tageskarte</b>'
+				. '<button type="button" class="mxk-btn" id="mxtg-kb" data-auf="' . ( $auf ? '1' : '0' ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxtg' ) ) . '" data-u="' . esc_url( mxtg_post_url() ) . '" onclick="var p=document.getElementById(\'mxtg-kp\'),o=p.style.display===\'block\';p.style.display=o?\'none\':\'block\';this.textContent=o?\'Tageskarte anzeigen\':\'Tageskarte verbergen\';if(!o&&this.getAttribute(\'data-auf\')===\'0\'){this.setAttribute(\'data-auf\',\'1\');var f=new FormData();f.append(\'mxtg_fe\',\'1\');f.append(\'mxtg_a\',\'karte\');f.append(\'ajax\',\'1\');f.append(\'_mxtg\',this.getAttribute(\'data-n\'));fetch(this.getAttribute(\'data-u\'),{method:\'POST\',body:f,credentials:\'same-origin\'})}">' . ( $offen ? 'Tageskarte verbergen' : 'Tageskarte anzeigen' ) . '</button></span></div>';
+			$panel = '<div id="mxtg-kp" class="mxtg-kp" style="display:' . ( $offen ? 'block' : 'none' ) . '"><div class="mxk-card mxtg-karte"><div class="nr">Tageskarte ' . (int) $kk['nr'] . ' von ' . count( mxtg_karten() ) . ' · ' . esc_html( $kk['k'] ) . '</div><h3>' . esc_html( $kk['t'] ) . '</h3><p class="text">' . esc_html( $kk['x'] ) . '</p><div class="aufg"><b>Zum Ausprobieren:</b> ' . esc_html( $kk['a'] ) . '</div></div></div>';
 		}
 		$c = function_exists( 'mxtg_ch_aktuell' ) ? mxtg_ch_aktuell() : null; $cs = $c ? mxtg_ch_stand( $c, $uid ) : null;
-		if ( $c && $cs ) { $h .= '<div class="mxtg-kompakt mxtg-ch"><span class="tx"><b>🤝 Wochenchallenge<small style="display:block;font-weight:400;font-size:12.5px;opacity:.85">' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</small></b><span>' . esc_html( $c['titel'] ) . ': Alle zusammen schaffen diese Woche ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . '</span><i class="mxtg-mb"><u style="width:' . (int) $cs['pct'] . '%"></u></i><em>' . (int) $cs['summe'] . ' von ' . (int) $c['ziel'] . '</em></span></div>'; }
-		return $h . '</div>' . $panel . '</div>';
+		if ( $c && $cs ) { $h .= '<div class="mxtg-kompakt mxtg-ch"><span class="tx"><b>🤝 Wochenchallenge</b><small>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</small><i class="mxtg-mb"><u style="width:' . (int) $cs['pct'] . '%"></u></i><em>' . (int) $cs['summe'] . ' von ' . (int) $c['ziel'] . '</em></span></div>'; }
+		return $h . '</div></div>' . $panel . '</div>';
 	}
 	$h = '<div class="mxk-card mxa-ber-sec mxtg-ring-card"><h3>Heute</h3><div class="mxtg-ring">' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '<div><ul>';
 	foreach ( $s as $x ) { $h .= '<li class="' . ( $x[1] ? 'ok' : '' ) . '"><i>' . ( $x[1] ? '✅' : '⚪' ) . '</i><a href="' . esc_url( $x[2] ) . '">' . esc_html( $x[0] ) . '</a></li>'; }
@@ -478,16 +478,16 @@ function mxtg_gesamt_html( $uid ) {
 }
 function mxtg_fortschritt_html( $uid ) {
 	$bz = isset( $_GET['bz'] ) ? sanitize_key( wp_unslash( $_GET['bz'] ) ) : 'heute'; if ( ! in_array( $bz, array( 'heute', '7', 'alle' ), true ) ) { $bz = 'heute'; }
-	$tabs = array( 'heute' => 'Heute', '7' => 'Letzte 7 Tage', 'alle' => 'Insgesamt' ); $h = mxtg_css() . '<div class="mxtg-tabs">';
-	foreach ( $tabs as $k => $nm ) { $h .= '<a class="' . ( $k === $bz ? 'on' : '' ) . '" href="' . esc_url( mxco_url( array( 'ansicht' => 'bereich', 'bz' => $k ) ) ) . '">' . esc_html( $nm ) . '</a>'; }
+	$tabs = array( 'heute' => 'Heute', '7' => 'Letzte 7 Tage', 'alle' => 'Insgesamt' ); $h = mxtg_css() . '<div class="mxtg-tabs" id="mxtg-tabs">';
+	foreach ( $tabs as $k => $nm ) { $h .= '<a data-p="' . esc_attr( $k ) . '" class="' . ( $k === $bz ? 'on' : '' ) . '" href="' . esc_url( mxco_url( array( 'ansicht' => 'bereich', 'bz' => $k ) ) ) . '">' . esc_html( $nm ) . '</a>'; }
 	$h .= '</div>';
-	if ( 'heute' === $bz ) {
-		$h .= mxtg_ring_html( $uid, false );
-		$d = mxtg_daten( $uid ); $c = $d[ mxtg_heute() ]['c'] ?? array(); $st = mxtg_stimmungen(); $z = array();
-		foreach ( mxtg_slots() as $k => $x ) { $z[] = $x[1] . ' ' . ( isset( $c[ $k ] ) ? $st[ max( 1, min( 5, (int) $c[ $k ]['s'] ) ) ][0] : '–' ); }
-		$h .= '<div class="mxk-card mxa-ber-sec"><h3>Wie es dir heute geht</h3><p style="font-size:20px;margin:0 0 6px">' . implode( ' &nbsp; ', $z ) . '</p><p class="mxk-small"><a href="' . esc_url( function_exists( 'mxtb_url' ) ? mxtb_url() : mxco_url() ) . '">Im Logbuch eintragen</a></p></div>';
-		$h .= mxtg_heute_geuebt_html( $uid );
-	} elseif ( '7' === $bz ) { $h .= mxtg_auswertung_html( $uid ); }
-	else { $h .= mxtg_gesamt_html( $uid ); }
+	$d = mxtg_daten( $uid ); $c = $d[ mxtg_heute() ]['c'] ?? array(); $st = mxtg_stimmungen(); $z = array();
+	foreach ( mxtg_slots() as $k => $x ) { $z[] = $x[1] . ' ' . ( isset( $c[ $k ] ) ? $st[ max( 1, min( 5, (int) $c[ $k ]['s'] ) ) ][0] : '–' ); }
+	$heute = mxtg_ring_html( $uid, false )
+		. '<div class="mxk-card mxa-ber-sec"><h3>Wie es dir heute geht</h3><p style="font-size:20px;margin:0 0 6px">' . implode( ' &nbsp; ', $z ) . '</p><p class="mxk-small"><a href="' . esc_url( function_exists( 'mxtb_url' ) ? mxtb_url() : mxco_url() ) . '">Im Logbuch eintragen</a></p></div>'
+		. mxtg_heute_geuebt_html( $uid );
+	$pane = array( 'heute' => $heute, '7' => mxtg_auswertung_html( $uid ), 'alle' => mxtg_gesamt_html( $uid ) );
+	foreach ( $pane as $k => $inh ) { $h .= '<div class="mxtg-pane" data-p="' . esc_attr( $k ) . '" style="display:' . ( $k === $bz ? 'block' : 'none' ) . '">' . $inh . '</div>'; }
+	$h .= '<script>(function(){var t=document.getElementById("mxtg-tabs");if(!t)return;t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();var p=a.getAttribute("data-p");t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});document.querySelectorAll(".mxtg-pane").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"})})})();</script>';
 	return $h;
 }

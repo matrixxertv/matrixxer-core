@@ -195,8 +195,9 @@ function mxtf_sitzung_init( $s, $wdh ) {
 		$last = (string) $p['lasttask']; if ( empty( $p['taskv'] ) ) { $last = ''; } // alte Eintraege waren keine echten Aufgaben
 		if ( $last ) { $q = 'Deine Übung aus der letzten Sitzung war: ' . $last . "\nHast du sie gemacht? Wie ist es gelaufen?\n\n" . $q; }
 	}
-	return array( 'wdh' => $wdh, 'step' => 0, 'n' => count( $st ), 'ans' => array(), 'vor' => 0, 'nach' => 0, 'ts' => time(), 'msgs' => array(
-		array( 'r' => 's', 't' => 'Schritt 1 von ' . count( $st ) . ': ' . $st[0][1] ), array( 'r' => 'q', 't' => $q ) ) );
+	$op = function_exists( 'mxwt_opener_text' ) ? mxwt_opener_text() : '';
+	return array( 'wdh' => $wdh, 'step' => 0, 'n' => count( $st ), 'ans' => array(), 'vor' => 0, 'nach' => 0, 'ts' => time(), 'msgs' => array_merge( '' !== $op ? array( array( 'r' => 'q', 't' => $op ) ) : array(),
+		array( array( 'r' => 's', 't' => 'Schritt 1 von ' . count( $st ) . ': ' . $st[0][1] ), array( 'r' => 'q', 't' => $q ) ) ) );
 }
 function mxtf_sitzung_html( $id ) {
 	$alle = mxtf_sitzungen(); if ( ! isset( $alle[ $id ] ) ) { return '<div class="mxk-card"><p>Diese Sitzung gibt es nicht.</p></div>'; }
