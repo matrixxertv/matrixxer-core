@@ -91,9 +91,8 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 // Wandel und Klartraum wohnen im Portal, nicht in der Community
 add_filter( 'mxco_tabs', function ( $t ) { unset( $t['transformation'], $t['klartraum'] ); return $t; }, 1000 );
 
-// Portal-Kachel auf jeder Seite, direkt neben Admin (statt des alten Reiters)
+// Keine Portal-Kachel unten: der Zugang ist die goldene Leiste auf der Startseite
 add_filter( 'mxco_tabs', function ( $t ) {
-	unset( $t['uebung'] );
-	if ( mxp_ok() ) { $t['portal'] = array( 'Portal', mxp_url() ); }
+	unset( $t['uebung'], $t['portal'] );
 	return $t;
 }, 1001 );
