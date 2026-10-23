@@ -403,7 +403,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 				. '<p style="margin:12px 0 0"><button type="button" class="mxk-btn mxk-btn2" id="mxtb-plus" data-n="' . ( $cnt + 1 ) . '" style="padding:9px 18px;font-size:15px">＋ Weiteren Trigger hinzufügen</button></p>';
 		}
 		if ( 'mittel' === $bid ) { $h .= mxtb_mittel_html( $f, $s ); }
-		if ( 'praxis' === $bid ) { $h .= mxtb_praxis_html( $f, $s, mxtb_liste( 'pr_tun', $b[3]['pr_tun'][2], $s ) ); }
+		if ( 'praxis' === $bid ) { $h .= mxtb_praxis_html( $f, $s, mxtb_liste( 'pr_tun', $b[3]['pr_tun'][2], $s ), $d ); }
 		foreach ( $b[3] as $k => $fl ) {
 			if ( ! empty( $fl[3] ) || 'trigger' === $bid || 'praxis' === $bid ) { continue; }
 			if ( 'ernaehrung' === $bid && in_array( $k, array( 'ern_anz', 'ern_snack', 'ern_fasten' ), true ) ) { continue; }
@@ -457,11 +457,27 @@ function mxtb_meals_html( $f, $tags ) {
 	$o .= mxtb_feld_html( 'ern_fasten', 'wahl', 'Intermittierendes Fasten', mxtb_liste( 'ern_fasten', $def['ern_fasten'][2] ), $f['ern_fasten'] ?? null );
 	return $o;
 }
+// Praxis-Eintraege, deren Zahl automatisch aus dem jeweiligen Bereich (Zaehler) kommt
+function mxtb_pr_auto_alle() {
+	return array( 'meditation' => array( '🧘', 'Meditieren', array( 'meditieren', 'meditation' ) ), 'atem' => array( '🌬', 'Atmen', array( 'atmen', 'atemübung', 'atemübungen' ) ), 'reality' => array( '👁', 'Reality Check', array( 'reality check', 'reality checks' ) ), 'bewusst' => array( '🌟', 'Bewusst werden', array( 'bewusst werden', 'bewusst geworden' ) ), 'dankbarkeit' => array( '🙏', 'Dankbarkeit', array( 'dankbarkeit' ) ) );
+}
+function mxtb_pr_auto( $s ) { $a = isset( $s['auto'] ) && is_array( $s['auto'] ) ? $s['auto'] : array( 'meditation', 'atem' ); return array_values( array_intersect( array_keys( mxtb_pr_auto_alle() ), $a ) ); }
+function mxtb_pr_auto_werte( $s, $d ) {
+	$o = array(); if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_summen' ) ) { return $o; } $uid = get_current_user_id();
+	foreach ( mxtb_pr_auto( $s ) as $sl ) { $c = mxz_c( $sl ); if ( ! $c ) { continue; } $su = mxz_summen( $uid, $sl, 'a', $d ); $n = (int) ( $su[ $d ] ?? 0 ); $g = max( 1, (int) mxz_ziel( $uid, $c ) ); $a = mxtb_pr_auto_alle()[ $sl ]; $o[ $sl ] = array( 'name' => $a[1], 'icon' => $a[0], 'n' => $n, 'g' => $g, 'min' => 'minuten' === $c['art'] ); }
+	return $o;
+}
 function mxtb_pr_key( $nm ) { return substr( md5( (string) $nm ), 0, 8 ); }
 // Tägliche Praxis: je Eintrag entweder zum Abhaken oder zum Hochzählen (Ziel pro Tag in den Einstellungen), bei erreichtem Ziel kommt der Haken von selbst
-function mxtb_praxis_html( $f, $s, $liste ) {
+function mxtb_praxis_html( $f, $s, $liste, $d = '' ) {
 	$sel = (array) ( $f['pr_tun'] ?? array() ); $cn = isset( $f['pr_n'] ) && is_array( $f['pr_n'] ) ? $f['pr_n'] : array(); $o = '<div class="mxtb-pr">';
+	$d = $d ?: current_time( 'Y-m-d' ); $al = mxtb_pr_auto_alle(); $skip = array();
+	foreach ( mxtb_pr_auto_werte( $s, $d ) as $sl => $w ) {
+		$skip = array_merge( $skip, $al[ $sl ][2] ); $ok = $w['n'] >= $w['g'];
+		$o .= '<div class="mxtb-pc is-auto' . ( $ok ? ' is-done' : '' ) . '"><span class="mxtb-pnm">' . $w['icon'] . ' ' . esc_html( $w['name'] ) . '</span><span class="mxtb-pz"><b>' . $w['n'] . '</b>/' . $w['g'] . ( $w['min'] ? ' Min.' : '' ) . ( $ok ? ' ✓' : '' ) . '</span></div>';
+	}
 	foreach ( $liste as $nm ) {
+		if ( in_array( mb_strtolower( $nm ), $skip, true ) ) { continue; }
 		$g = (int) ( $s['prx'][ $nm ] ?? 0 );
 		if ( $g >= 2 ) {
 			$c = (int) ( $cn[ $nm ] ?? 0 ); $done = $c >= $g;
@@ -583,6 +599,7 @@ add_action( 'admin_post_mxtb_save', function () {
 			$c = isset( $pp[ mxtb_pr_key( $nm ) ] ) ? max( 0, min( 999, (int) $pp[ mxtb_pr_key( $nm ) ] ) ) : 0;
 			if ( $c > 0 ) { $pn[ $nm ] = $c; } if ( $c >= $g && ! in_array( $nm, $pt, true ) ) { $pt[] = $nm; }
 		}
+		foreach ( mxtb_pr_auto_werte( $s, $d ) as $w ) { if ( $w['n'] > 0 ) { $pn[ $w['name'] ] = $w['n']; } if ( $w['n'] >= $w['g'] && ! in_array( $w['name'], $pt, true ) ) { $pt[] = $w['name']; } }
 		if ( $pt ) { $x['f']['pr_tun'] = array_values( $pt ); } if ( $pn ) { $x['f']['pr_n'] = $pn; }
 	}
 	foreach ( $neuw as $k => $w ) {
@@ -616,6 +633,7 @@ add_action( 'admin_post_mxtb_einst', function () {
 	$s['an'] = $an; $l = array();
 	foreach ( $bs as $bid => $b ) { foreach ( $b[3] as $k => $fl ) { if ( isset( $fl[2] ) && isset( $_POST[ 'l_' . $k ] ) ) { $l[ $k ] = mxtb_liste_aus_text( wp_unslash( $_POST[ 'l_' . $k ] ), 60 ); } } }
 	$s['l'] = $l;
+	if ( isset( $_POST['auto_set'] ) ) { $s['auto'] = array_values( array_intersect( array_keys( mxtb_pr_auto_alle() ), array_map( 'sanitize_key', (array) ( $_POST['auto'] ?? array() ) ) ) ); }
 	if ( isset( $_POST['prg'] ) && is_array( $_POST['prg'] ) ) {
 		$prx = array(); $pg = $_POST['prg'];
 		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) { $g = (int) ( $pg[ mxtb_pr_key( $nm ) ] ?? 0 ); if ( $g >= 2 && $g <= 99 ) { $prx[ $nm ] = $g; } }
@@ -675,7 +693,9 @@ function mxtb_einstellungen() {
 	foreach ( $bs as $bid => $b ) { foreach ( $b[3] as $k => $fl ) { if ( isset( $fl[2] ) && 'mi_tags' !== $k ) { $i .= '<label class="mxtb-l" for="mxtb-l-' . esc_attr( $k ) . '">' . $b[0] . ' ' . esc_html( $b[1] ) . ': ' . esc_html( $fl[1] ) . '</label><textarea id="mxtb-l-' . esc_attr( $k ) . '" name="l_' . esc_attr( $k ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', mxtb_liste( $k, $fl[2], $s ) ) ) . '</textarea>'; } } }
 	$h .= mxtb_sec( 'Stichworte und Abhak-Liste anpassen', $i, false );
 	if ( in_array( 'praxis', $s['an'], true ) ) {
-		$i = '<p class="mxk-small">Leer lassen = zum Abhaken. Eine Zahl (zum Beispiel 5) = zum Hochzählen: Im Eintrag tippst du bei jedem Mal auf +1, und der Haken kommt von selbst, sobald du das Ziel erreicht hast. Neue Einträge siehst du hier nach dem Speichern.</p>';
+		$i = '<p class="mxk-small"><b>Zahl kommt automatisch aus dem Bereich:</b> Was du im Bereich Meditation, Atem usw. zählst, steht hier ohne Eintippen. Das Ziel ist das Tagesziel des Bereichs.</p><input type="hidden" name="auto_set" value="1">';
+		foreach ( mxtb_pr_auto_alle() as $sl => $a ) { $i .= '<label class="mxtb-pk"><input type="checkbox" name="auto[]" value="' . esc_attr( $sl ) . '"' . ( in_array( $sl, mxtb_pr_auto( $s ), true ) ? ' checked' : '' ) . '><span>' . $a[0] . ' ' . esc_html( $a[1] ) . '</span></label>'; }
+		$i .= '<p class="mxk-small" style="margin-top:14px">Eigene Einträge:</p><p class="mxk-small">Leer lassen = zum Abhaken. Eine Zahl (zum Beispiel 5) = zum Hochzählen: Im Eintrag tippst du bei jedem Mal auf +1, und der Haken kommt von selbst, sobald du das Ziel erreicht hast. Neue Einträge siehst du hier nach dem Speichern.</p>';
 		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) { $g = (int) ( $s['prx'][ $nm ] ?? 0 ); $kk = mxtb_pr_key( $nm ); $i .= '<label class="mxtb-l" for="mxtb-prg-' . esc_attr( $kk ) . '">' . esc_html( $nm ) . ': Ziel pro Tag</label><input type="number" id="mxtb-prg-' . esc_attr( $kk ) . '" name="prg[' . esc_attr( $kk ) . ']" min="2" max="99" value="' . ( $g >= 2 ? $g : '' ) . '" placeholder="abhaken" style="max-width:140px">'; }
 		$h .= mxtb_sec( '✅ Tägliche Praxis: abhaken oder zählen', $i, true );
 	}
