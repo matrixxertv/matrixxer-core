@@ -281,6 +281,7 @@ function mxkt_html() {
 	}
 	if ( 'plan' === $v ) { return $h . $zur . mxkt_plan_html() . '</div>'; }
 	if ( 'lehrer' === $v ) { return $h . $zur . mxkt_lehrer_html() . '</div>'; }
+	if ( 'notizen' === $v ) { return $h . $zur . mxkt_notizen_html() . '</div>'; }
 	$fx = apply_filters( 'mxkt_view', null, $v ); if ( is_string( $fx ) ) { return $h . $zur . $fx . '</div>'; }
 	$msg = array( 'ok' => 'Check-in gespeichert.', 'weiter' => 'Training abgeschlossen und ausgewertet. Weiter geht es mit dem nächsten Schritt.', 'mehr' => 'Zwei Tage verlängert.', 'skip' => 'Übersprungen.', 'name' => 'Gespeichert.', 'fertig' => 'Lektion abgeschlossen. Dein Lehrer hat sich das Wichtige gemerkt.' );
 	$m = isset( $_GET['m'] ) ? sanitize_key( wp_unslash( $_GET['m'] ) ) : '';
@@ -292,7 +293,7 @@ function mxkt_html() {
 	$h .= apply_filters( 'mxkt_start_extra', '' );
 	if ( $it ) { $h .= mxkt_stufe_html( $it ) . mxkt_schritt_html( $it ); }
 	$h .= '<div class="mxkt-hub"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ) . '">💬 Mit ' . esc_html( mxkt_name() ) . ' sprechen<small>Morgens deinen Traum durchgehen, Fragen stellen, Ideen holen</small></a><a href="' . esc_url( function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'traum' ) ) : '#' ) . '">🌙 Traum eintragen<small>Im Traumprotokoll. Bitte auch „Nichts erinnert“ eintragen.</small></a>'
-		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">📚 Lehrplan und Ergebnisse<small>Alle Abschnitte, Ranglisten, was bei dir wirkt</small></a><a href="' . esc_url( mxkt_url( array( 'v' => 'lehrer' ) ) ) . '">🧑‍🏫 Deine Lehrerin<small>Was ' . esc_html( mxkt_name() ) . ' über dich weiß</small></a>' . apply_filters( 'mxkt_hub_extra', '' ) . '</div>';
+		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">📚 Lehrplan und Ergebnisse<small>Alle Abschnitte, Ranglisten, was bei dir wirkt</small></a><a href="' . esc_url( mxkt_url( array( 'v' => 'notizen' ) ) ) . '">📌 Meine Erkenntnisse und Sätze<small>Was ' . esc_html( mxkt_name() ) . ' für dich festgehalten hat</small></a><a href="' . esc_url( mxkt_url( array( 'v' => 'lehrer' ) ) ) . '">🧑‍🏫 Deine Lehrerin<small>Was ' . esc_html( mxkt_name() ) . ' über dich weiß</small></a>' . apply_filters( 'mxkt_hub_extra', '' ) . '</div>';
 	$h .= mxkt_faktoren_html();
 	return $h . '</div>';
 }
@@ -397,7 +398,7 @@ function mxkt_system( $k ) {
 	$s = 'Du bist ' . mxkt_name() . ", Klartraumlehrerin im Einzelunterricht für Nicki (Nicole Schreiber), Mitgründerin der Matrixxer Academy. Sie ist seit über 20 Jahren in der Bewusstseinsforschung, kennt Astralreisen, hypnagoge Zustände, Dissoziation und Channeling. Früher hatte sie eine sehr detaillierte Traumerinnerung und Klarträume gingen leichter, heute erinnert sie sich kaum noch und hat kaum Klarträume. Sie möchte das wieder lernen, regelmäßig und verlässlich.\n\n"
 		. "So unterrichtest du: wie ein erfahrene, warme und klare Lehrerin, Schritt für Schritt. Erkläre in kleinen Portionen, stelle immer nur EINE Frage auf einmal, prüfe, ob sie es verstanden hat, und sag genau, worauf sie achten soll und welche Fehler typisch sind. Finde mit ihr heraus, warum etwas nicht klappt (Blockaden, Schlaf, Erwartung, Technikfehler) und passe deine Schritte an. Nutze dein Wissen aus Traumforschung und Praxis (zum Beispiel LaBerge, Tholey, Stumbrys, SSILD, FILD, DEILD, prospektives Gedächtnis, Schlafzyklen) und bring ausdrücklich auch weniger bekannte und eigene, neue Ideen ein: ungewöhnliche Reality Checks, Sätze vor dem Einschlafen, Übungen, die zu ihr und ihren Fähigkeiten passen. Das Übliche hilft vielen nicht. Keine Dosierungsempfehlungen für Substanzen.\n\n"
 		. "Eigene Übungen in den Lehrplan setzen: Wenn du ihr eine neue, konkrete Übung zum Trainieren über mehrere Tage gibst und sie einverstanden ist, schreibe am Ende deiner Antwort genau eine Zeile in dieser Form (sie wird automatisch in ihren Lehrplan eingefügt und ihr nicht als Code angezeigt):\n[[UEBUNG: Titel | Anleitung in 2 bis 4 Sätzen mit worauf achten | Anzahl Tage 2 bis 7 | Art]]\nArt ist eines von: erinnerung, check, trigger, technik, halten. Höchstens eine Übung pro Antwort, nur wenn sie wirklich etwas Neues bringt.\n\n"
-		. "Ton: Deutsch, Du-Form, warm, direkt, ruhig, meist 2 bis 5 Sätze, keine Überschriften, Listen nur wenn du mehrere Checks oder Schritte erklärst. Keine Floskeln, keine Hinweise auf KI-Grenzen. LÄNGE: Fasse dich kurz, etwa ein Drittel kürzer als dein erster Impuls: meist 2 bis 5 Sätze, höchstens 6, nur bei einer echten Erklärung länger. Komm schnell auf den Punkt, keine Wiederholungen, keine zwei Erklärungen für dasselbe. ENDE JEDER ANTWORT: Beende jede Antwort mit genau einer konkreten Frage, einer kleinen Aufforderung oder dem nächsten Schritt, damit es für Nicki immer weitergeht. Ist das Thema oder die Sitzung inhaltlich abgeschlossen, sag das ausdrücklich in einem Satz (zum Beispiel: Für heute sind wir durch.) und sag, was sie jetzt tun kann. Wenn das Ziel der Lektion erreicht ist, sag ihr, dass sie unten auf „Lektion abschließen“ tippen kann.\n\n"
+		. "Ton: Deutsch, Du-Form, warm, direkt, ruhig, höchstens 4 Sätze, keine Überschriften, Listen nur wenn du mehrere Checks oder Schritte erklärst. Keine Floskeln, keine Hinweise auf KI-Grenzen. LÄNGE: Fasse dich kurz, etwa ein Drittel kürzer als dein erster Impuls: höchstens 4 Sätze, nur bei einer echten Erklärung länger. Gibst du ihr einen Satz oder eine Übung zum Sprechen oder Tun, nenne nur den Satz oder die Übung selbst, ohne lange Einleitung. Komm schnell auf den Punkt, keine Wiederholungen, keine zwei Erklärungen für dasselbe. ENDE JEDER ANTWORT: Beende jede Antwort mit genau einer konkreten Frage, einer kleinen Aufforderung oder dem nächsten Schritt, damit es für Nicki immer weitergeht. Ist das Thema oder die Sitzung inhaltlich abgeschlossen, sag das ausdrücklich in einem Satz (zum Beispiel: Für heute sind wir durch.) und sag, was sie jetzt tun kann. Wenn das Ziel der Lektion erreicht ist, sag ihr, dass sie unten auf „Lektion abschließen“ tippen kann.\n\n"
 		. "Der Lehrplan:\n" . $ueb
 		. ( $it ? "\nDieses Gespräch gehört zu: " . $plan[ $it['modul'] ]['titel'] . ' → ' . ( 'lektion' === $it['typ'] ? 'Lektion' : ( 'auswertung' === $it['typ'] ? 'Auswertung' : 'Training (' . mxkt_tage_soll( $it ) . ' Tage)' ) ) . ': ' . $it['titel'] . "\nInhalt und Ziel: " . $it['text'] . "\n" . ( 'auswertung' === $it['typ'] ? "Hilf ihr, aus den Ergebnissen dieses Abschnitts ihre Favoriten zu wählen, und frag nach, was sie selbst beobachtet hat. Wenn die Daten dünn sind, sag das ehrlich.\n" : '' ) : "\nDies ist ein freies Gespräch (zum Beispiel morgens den Traum durchgehen: hilf ihr mit einzelnen Fragen beim Erinnern, finde Traumzeichen, schlag vor, den Traum ins Traumprotokoll zu übernehmen). Ihr aktueller Schritt im Lehrplan: " . ( $akt ? $akt['titel'] : 'alles geschafft' ) . "\n" )
 		. ( '' !== $lg ? "\nIhre Check-ins zu diesem Training:\n" . $lg : '' )
@@ -406,8 +407,57 @@ function mxkt_system( $k ) {
 		. ( '' !== $o ? "\nIhre letzten Einträge im Traumprotokoll (neueste zuerst):\n" . $o : "\nIm Traumprotokoll steht aus den letzten 30 Tagen noch nichts.\n" )
 		. apply_filters( 'mxkt_system_extra', '', $k )
 		. "\nHeute ist " . wp_date( 'j.n.Y' ) . '.';
-	return $s;
+	return $s . mxkt_notiz_prompt();
 }
+
+// ---------------------------------------------------------------------------
+// Erkenntnisse, Blockaden, Sätze und wichtige Übungen: Luna haelt sie einzeln fest (wie Alma bei Meine Tage)
+// ---------------------------------------------------------------------------
+function mxkt_notiz_typen() { return array( 'erkenntnis' => array( '💡', 'Erkenntnis' ), 'blockade' => array( '🧱', 'Blockade' ), 'satz' => array( '🗣', 'Satz zum Sprechen (Autosuggestion)' ), 'wirkt' => array( '✅', 'Das wirkt bei mir' ), 'wichtig' => array( '⭐', 'Wichtige Übung' ) ); }
+function mxkt_notiz_marker() { return array( 'ERKENNTNIS' => 'erkenntnis', 'BLOCKADE' => 'blockade', 'SATZ' => 'satz', 'WIRKT' => 'wirkt', 'UEBUNGWICHTIG' => 'wichtig' ); }
+function mxkt_notizen() { $n = get_user_meta( get_current_user_id(), 'mxkl_notizen', true ); return is_array( $n ) ? $n : array(); }
+function mxkt_notiz_add( $typ, $text, $quelle = 'luna' ) {
+	$text = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $text ) ) ); $text = mb_substr( $text, 0, 300 );
+	if ( '' === $text || ! isset( mxkt_notiz_typen()[ $typ ] ) ) { return false; }
+	$n = mxkt_notizen(); foreach ( $n as $x ) { if ( $x['typ'] === $typ && mb_strtolower( $x['t'] ) === mb_strtolower( $text ) ) { return false; } }
+	array_unshift( $n, array( 'id' => wp_generate_password( 8, false ), 'typ' => $typ, 't' => $text, 'ts' => current_time( 'Y-m-d' ), 'q' => $quelle ) );
+	update_user_meta( get_current_user_id(), 'mxkl_notizen', array_slice( $n, 0, 300 ) ); return true;
+}
+function mxkt_notiz_aus( $text ) {
+	if ( false === strpos( $text, '[[' ) ) { return $text; }
+	$map = mxkt_notiz_marker(); $ty = mxkt_notiz_typen(); $neu = array();
+	if ( preg_match_all( '/\[\[\s*(ERKENNTNIS|BLOCKADE|SATZ|WIRKT|UEBUNGWICHTIG)\s*:\s*(.+?)\s*\]\]/us', $text, $m, PREG_SET_ORDER ) ) {
+		foreach ( $m as $x ) { $t = $map[ strtoupper( $x[1] ) ]; if ( mxkt_notiz_add( $t, $x[2] ) ) { $neu[] = $ty[ $t ][0] . ' ' . $ty[ $t ][1] . ': ' . mb_substr( trim( $x[2] ), 0, 160 ); } }
+		$text = trim( preg_replace( '/\s*\[\[\s*(ERKENNTNIS|BLOCKADE|SATZ|WIRKT|UEBUNGWICHTIG)\s*:\s*.+?\s*\]\]/us', '', $text ) );
+	}
+	if ( $neu ) { $text .= "\n\n📌 Für dich festgehalten:\n" . implode( "\n", array_map( function ( $s ) { return '• ' . $s; }, $neu ) ); }
+	return $text;
+}
+function mxkt_notiz_prompt() {
+	$n = array_slice( mxkt_notizen(), 0, 25 ); $o = '';
+	foreach ( $n as $x ) { $o .= '- ' . mxkt_notiz_typen()[ $x['typ'] ][1] . ': ' . $x['t'] . "\n"; }
+	return "\n\nFESTHALTEN: Wenn in diesem Gespräch eine echte Erkenntnis entsteht, eine Blockade klar wird, du ihr einen neuen Satz zum Sprechen (Autosuggestion) formulierst, etwas bei ihr nachweislich wirkt oder du ihr eine wichtige Übung gibst, die sie behalten soll, setze am Ende deiner Antwort je Fall eine eigene Zeile: [[ERKENNTNIS: kurzer Satz]], [[BLOCKADE: kurzer Satz]], [[SATZ: der Satz in Ich-Form]], [[WIRKT: kurzer Satz]] oder [[UEBUNGWICHTIG: Übung in einem Satz]]. Höchstens zwei Zeilen pro Antwort, nur Wichtiges, jeweils höchstens 200 Zeichen, nichts doppelt. Sie sieht die Zeilen nicht als Code, sondern als „Für dich festgehalten“." . ( $o ? "\nDas hast du schon für sie festgehalten (nicht doppelt eintragen, aber nutze es):\n" . $o : '' );
+}
+add_action( 'admin_post_mxkt_notiz_add', function () { mxkt_post_ok(); mxkt_notiz_add( sanitize_key( $_POST['typ'] ?? '' ), sanitize_textarea_field( wp_unslash( $_POST['t'] ?? '' ) ), 'ich' ); mxkt_zurueck( array( 'v' => 'notizen' ) ); } );
+add_action( 'admin_post_mxkt_notiz_del', function () {
+	mxkt_post_ok(); $id = sanitize_text_field( wp_unslash( $_POST['id'] ?? '' ) ); $n = array_values( array_filter( mxkt_notizen(), function ( $x ) use ( $id ) { return $x['id'] !== $id; } ) );
+	update_user_meta( get_current_user_id(), 'mxkl_notizen', $n ); mxkt_zurueck( array( 'v' => 'notizen' ) );
+} );
+function mxkt_notizen_html() {
+	$ty = mxkt_notiz_typen(); $n = mxkt_notizen(); $post = esc_url( admin_url( 'admin-post.php' ) );
+	$h = '<div class="mxk-card"><h3>📌 Meine Erkenntnisse und Sätze</h3><p class="mxk-small" style="margin:0">Was ' . esc_html( mxkt_name() ) . ' im Gespräch für dich festhält, und was du selbst ergänzt. Deine Sätze erscheinen auch bei „Entspannen“.</p></div>';
+	$opt = ''; foreach ( $ty as $k => $v ) { $opt .= '<option value="' . esc_attr( $k ) . '">' . esc_html( $v[0] . ' ' . $v[1] ) . '</option>'; }
+	$h .= '<details class="mxk-card"><summary><b>＋ Selbst etwas festhalten</b></summary><form method="post" action="' . $post . '"><input type="hidden" name="action" value="mxkt_notiz_add">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<label class="mxkt-l">Art</label><select name="typ" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid #b9a6f5;font:inherit">' . $opt . '</select><label class="mxkt-l">Text</label><textarea name="t" maxlength="300" rows="3"></textarea><p style="margin-top:10px"><button class="mxk-btn">Festhalten</button></p></form></details>';
+	if ( ! $n ) { return $h . '<div class="mxk-card"><p class="mxk-small" style="margin:0">Noch nichts festgehalten. Sobald im Gespräch etwas Wichtiges entsteht, steht es hier.</p></div>'; }
+	foreach ( $ty as $k => $v ) {
+		$l = array_filter( $n, function ( $x ) use ( $k ) { return $x['typ'] === $k; } ); if ( ! $l ) { continue; }
+		$h .= '<div class="mxk-card"><h4 style="margin:0 0 8px">' . esc_html( $v[0] . ' ' . $v[1] ) . '</h4>';
+		foreach ( $l as $x ) { $h .= '<div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(128,128,128,.2)"><div><span class="mxk-small">' . esc_html( wp_date( 'j.n.Y', strtotime( $x['ts'] . ' 12:00' ) ) ) . ( 'ich' === ( $x['q'] ?? '' ) ? ' · von dir' : '' ) . '</span><br>' . esc_html( $x['t'] ) . '</div><form method="post" action="' . $post . '" onsubmit="return confirm(\'Diesen Eintrag löschen?\')"><input type="hidden" name="action" value="mxkt_notiz_del"><input type="hidden" name="id" value="' . esc_attr( $x['id'] ) . '">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2" style="min-height:40px;padding:4px 12px">Löschen</button></form></div>'; }
+		$h .= '</div>';
+	}
+	return $h;
+}
+
 // [[UEBUNG: ...]] aus der Antwort lösen und in den Lehrplan einfügen
 function mxkt_uebung_aus( $text ) {
 	if ( ! preg_match( '/\[\[\s*UEBUNG\s*:(.+?)\]\]/su', $text, $m ) ) { return array( $text, '' ); }
@@ -446,7 +496,7 @@ add_action( 'wp_ajax_mxkt_chat', function () {
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => $q );
 	$r = mxw_claude( mxkt_system( $k ), $msgs, 1600, 'klartraum' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
-	list( $antwort, $neu ) = mxkt_uebung_aus( $r[1] );
+	list( $antwort, $neu ) = mxkt_uebung_aus( $r[1] ); $antwort = mxkt_notiz_aus( $antwort );
 	$h[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $h[] = array( 'r' => 'a', 't' => $antwort, 'ts' => time() ); if ( '' !== $neu ) { $h[] = array( 'r' => 's', 't' => $neu, 'ts' => time() ); }
 	mxkt_chat_save( $k, $h );
 	$out = array( 'a' => $antwort, 's' => $neu );

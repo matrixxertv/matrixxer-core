@@ -232,8 +232,9 @@ function mxnl_saetze_tag() {
 		'Alles Seltsame ist einen Check wert.',
 	);
 }
+function mxnl_eigene_saetze() { $o = array(); if ( function_exists( 'mxkt_notizen' ) ) { foreach ( mxkt_notizen() as $x ) { if ( 'satz' === $x['typ'] ) { $o[] = $x['t']; } } } return array_slice( $o, 0, 15 ); }
 function mxnl_entspannen_html() {
-	$opt = ''; foreach ( mxnl_saetze_abend() as $i => $t ) { $opt .= '<option value="' . esc_attr( $t ) . '"' . ( 0 === $i ? ' selected' : '' ) . '>' . esc_html( $t ) . '</option>'; }
+	$opt = ''; foreach ( array_merge( mxnl_saetze_abend(), mxnl_eigene_saetze() ) as $i => $t ) { $opt .= '<option value="' . esc_attr( $t ) . '"' . ( 0 === $i ? ' selected' : '' ) . '>' . esc_html( $t ) . '</option>'; }
 	$chip = function ( $name, $val, $lab, $on = false ) { return '<label class="mxe-chip"><input type="radio" name="' . $name . '" value="' . $val . '"' . ( $on ? ' checked' : '' ) . '><span>' . $lab . '</span></label>'; };
 	$h = '<style>.mxe-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.mxe-chip input{position:absolute;opacity:0;pointer-events:none}.mxe-chip span{display:inline-block;padding:10px 16px;border-radius:999px;border:1px solid #b9a6f5;background:#fff;color:#14112b;font-weight:700;cursor:pointer}.mxe-chip input:checked+span{background:#5b34d1;border-color:#5b34d1;color:#fff}.mxe-chip input:focus-visible+span{outline:3px solid #e0a93a}'
 		. '#mxe-buehne{position:fixed;inset:0;z-index:2147483000;background:#05030f;display:none;overflow:hidden}#mxe-buehne.an{display:block}#mxe-cv{position:absolute;inset:0;width:100%;height:100%;transition:opacity 4s}#mxe-tx{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 9%;text-align:center;color:#fff;font-size:clamp(24px,5.4vw,46px);line-height:1.35;font-weight:300;letter-spacing:.02em;text-shadow:0 0 22px rgba(0,0,0,.8),0 0 40px rgba(124,77,255,.6);opacity:0;transition:opacity 2.6s ease-in-out}#mxe-tx.s{opacity:1}'
@@ -294,7 +295,7 @@ setTimeout(function(){ende(r)},tag?9000:14000)}
 };
 })();
 JSX;
-	return $h . '<script>window.mxeSaetze=' . wp_json_encode( array( 'nacht' => mxnl_saetze_abend(), 'tag' => mxnl_saetze_tag() ) ) . ';window.mxnlEnt=' . wp_json_encode( array( 'u' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxnl_ent' ) ) ) . ';' . $js . '</script>';
+	return $h . '<script>window.mxeSaetze=' . wp_json_encode( array( 'nacht' => array_merge( mxnl_saetze_abend(), mxnl_eigene_saetze() ), 'tag' => array_merge( mxnl_saetze_tag(), mxnl_eigene_saetze() ) ) ) . ';window.mxnlEnt=' . wp_json_encode( array( 'u' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxnl_ent' ) ) ) . ';' . $js . '</script>';
 }
 // Entspannungsuebung gemacht (mindestens eine Minute gelaufen): fuer den Check-in
 add_action( 'wp_ajax_mxnl_ent', function () {
