@@ -259,7 +259,8 @@ function mxtb_css() {
 .mxtb .mxtb-pc{direction:ltr!important}
 .mxtb .mxtb-all{width:auto!important;flex:none!important;min-width:64px;margin:0 0 0 auto!important}
 .mxtb input[type=time]{min-width:140px;min-height:46px;box-sizing:border-box}
-.mxtb .mxtb-sel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mxtb .mxtb-sel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.mxtb .mxtb-ddl label:has(input:checked){background:#efe9ff;font-weight:700}
 .mxtb .mxtb-sel:empty{display:none}
 .mxtb .mxtb-x{-webkit-appearance:none;appearance:none;padding:7px 13px;border-radius:999px;border:0;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .mxtb .mxtb-kurz{padding:10px 14px;line-height:1.5}
@@ -324,7 +325,7 @@ function mxtb_dd_html( $name, $opt, $sel, $an = '' ) {
 		$on = in_array( $o, $sel, true ); if ( $on ) { $n++; $chips .= '<button type="button" class="mxtb-x" data-i="' . (int) $i . '">' . esc_html( $o ) . ' ×</button>'; }
 		$l .= '<label><input type="checkbox" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $o ) . '"' . ( $on ? ' checked' : '' ) . '><span>' . esc_html( $o ) . '</span></label>';
 	}
-	return '<div class="mxtb-dd"><details class="mxtb-ddd"><summary><span class="mxtb-ddt">' . ( $n ? '＋ Weitere wählen' : '＋ Auswählen' ) . '</span></summary><div class="mxtb-ddl">' . $l . ( $an ? mxtb_anderes_html( $an ) : '' ) . '</div></details><div class="mxtb-sel">' . $chips . '</div></div>';
+	return '<div class="mxtb-dd"><div class="mxtb-sel">' . $chips . '</div><details class="mxtb-ddd"><summary><span class="mxtb-ddt">' . ( $n ? '＋ Weitere wählen' : '＋ Auswählen' ) . '</span></summary><div class="mxtb-ddl">' . $l . ( $an ? mxtb_anderes_html( $an ) : '' ) . '</div></details></div>';
 }
 function mxtb_skala_html( $name, $val, $labels = null ) {
 	$h = '<div class="mxtb-ch">';
