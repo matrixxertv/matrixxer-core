@@ -11,7 +11,7 @@ if ( ! function_exists( 'mxco_url' ) ) { return; }
 // Auswahllisten
 // ---------------------------------------------------------------------------
 function mxtr_arten() {
-	return array( 'traum' => 'Traum', 'klar' => 'Klartraum', 'astral' => 'Astralreise', 'mittag' => 'Mittagsschlaf-Traum', 'hypno_s' => 'Hypnagog: etwas gesehen', 'hypno_h' => 'Hypnagog: etwas gehört', 'hypno' => 'Hypnagoger Zustand (allgemein)', 'nichts' => 'Nichts erinnert' );
+	return array( 'traum' => 'Traum', 'klar' => 'Klartraum', 'astral' => 'Astralreise', 'hypno_s' => 'Hypnagog: etwas gesehen', 'hypno_h' => 'Hypnagog: etwas gehört', 'hypno' => 'Hypnagoger Zustand (allgemein)', 'nichts' => 'Nichts erinnert' );
 }
 function mxtr_stimmungen() {
 	return array( 1 => '&#128532; Schwer', 2 => '&#128564; Müde', 3 => '&#128578; Okay', 4 => '&#128522; Gut', 5 => '&#129321; Strahlend' );
@@ -156,7 +156,11 @@ function mxtr_eindruck_post( $alt = array(), $anhaengen = false ) {
 		if ( $anhaengen ) { if ( '' === $v ) { continue; } $out[ $k ] = isset( $alt[ $k ] ) && '' !== trim( (string) $alt[ $k ] ) ? mxtr_len( $alt[ $k ] . ' · ' . $v, 300 ) : $v; }
 		else { $out[ $k ] = $v; }
 	}
+	if ( isset( $_POST['schlaf'] ) ) { if ( 'mittag' === $_POST['schlaf'] ) { $out['schlaf'] = 'mittag'; } elseif ( ! $anhaengen ) { unset( $out['schlaf'] ); } }
 	return wp_json_encode( array_filter( $out, function ( $x ) { return '' !== trim( (string) $x ); } ), JSON_UNESCAPED_UNICODE );
+}
+function mxtr_schlaf_html( $akt = '' ) {
+	return '<p class="mxk-small mxtr-lab">Wann war es? <label style="margin-right:14px"><input type="radio" name="schlaf" value="nacht"' . ( 'mittag' === $akt ? '' : ' checked' ) . '> Nachtschlaf</label><label><input type="radio" name="schlaf" value="mittag"' . ( 'mittag' === $akt ? ' checked' : '' ) . '> Mittagsschlaf</label></p>';
 }
 function mxtr_felder_html( $vals = array() ) {
 	$h = '<div class="mxtr-ein"><p class="mxk-small mxtr-lab">Eindrücke, wenn du magst (frei, in deinen Worten)</p>';
@@ -164,7 +168,7 @@ function mxtr_felder_html( $vals = array() ) {
 	return $h . '</div>';
 }
 function mxtr_eindruck_ro( $json ) {
-	$a = mxtr_eindruck_lesen( $json ); $o = '';
+	$a = mxtr_eindruck_lesen( $json ); $o = ! empty( $a['schlaf'] ) && 'mittag' === $a['schlaf'] ? '<span class="mxtr-eo"><b>&#9728; Mittagsschlaf</b></span> ' : '';
 	foreach ( mxtr_felder() as $k => $l ) { if ( ! empty( $a[ $k ] ) ) { $o .= '<span class="mxtr-eo"><b>' . esc_html( $l ) . ':</b> ' . esc_html( $a[ $k ] ) . '</span> '; } }
 	return '' !== $o ? '<p class="mxk-small mxtr-eoz">' . $o . '</p>' : '';
 }
@@ -571,7 +575,7 @@ function mxtr_form_html( $uid, $tag ) {
 	$h = '<div class="mxk-card" id="traumform"><h3>' . ( $tag === $heute ? 'Was hast du heute Nacht erlebt?' : 'Eintrag vom ' . esc_html( date_i18n( 'j. F', strtotime( $tag ) ) ) ) . '</h3>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_speichern">' . wp_nonce_field( 'mxtr_speichern', '_wpnonce', true, false )
 		. '<p class="mxk-small mxtr-lab">Datum <input type="date" name="datum" value="' . esc_attr( $tag ) . '" min="' . esc_attr( $min ) . '" max="' . esc_attr( $heute ) . '" onchange="location.href=\'' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '&amp;details=1&amp;datum=\'+this.value+\'#traumform\'"></p>'
-		. '<p class="mxk-small mxtr-lab">Was war es?</p>' . mxtr_chips( 'art', mxtr_arten(), $e ? $e->art : '', true )
+		. mxtr_schlaf_html( $e ? ( mxtr_eindruck_lesen( $e->eindruck )['schlaf'] ?? '' ) : '' ) . '<p class="mxk-small mxtr-lab">Was war es?</p>' . mxtr_chips( 'art', mxtr_arten(), $e ? $e->art : '', true )
 		. '<p class="mxk-small mxtr-lab">Wie klar ist die Erinnerung? (1 verschwommen, 5 glasklar)</p>' . mxtr_chips( 'klarheit', array( 1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5' ), $e ? (int) $e->klarheit : 0, true )
 		. '<p class="mxk-small mxtr-lab">Stimmung heute Morgen</p>' . mxtr_chips( 'mxtr_stimmung', mxtr_stimmungen(), $e ? (int) $e->stimmung : 0, true )
 		. mxtr_chip_gruppen( $e ? $e->tags : '' );
@@ -590,7 +594,7 @@ function mxtr_schnell_html( $uid, $heute ) {
 	$h .= '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>Traumjournal</h3><p class="mxk-small">' . ( $e ? 'Heute schon eingetragen. Hier kannst du noch etwas ergänzen.' : 'Trag hier deinen Traum ein. Ein paar Worte reichen, alles andere ist freiwillig.' ) . '</p>'
 		. mxtr_nacht_vorsatz_html( $uid, $heute )
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false ) . '<p class="mxk-small mxtr-lab">Für welche Nacht? <input type="date" name="datum" value="' . esc_attr( $heute ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '"><br><small>Du kannst auch einen früheren Tag wählen und nachtragen.</small></p>'
-		. '<p class="mxk-small mxtr-lab">Was war es? <select name="art" style="font-size:16px;max-width:100%">' . implode( '', array_map( function ( $k, $l ) { return '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>'; }, array( 'traum', 'klar', 'astral', 'mittag', 'hypno_s', 'hypno_h' ), array( 'Traum (Nacht)', 'Klartraum', 'Astralreise', 'Mittagsschlaf-Traum', 'Hypnagog: etwas gesehen', 'Hypnagog: etwas gehört' ) ) ) . '</select></p>'
+		. mxtr_schlaf_html() . '<p class="mxk-small mxtr-lab">Was war es? <select name="art" style="font-size:16px;max-width:100%">' . implode( '', array_map( function ( $k, $l ) { return '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>'; }, array( 'traum', 'klar', 'astral', 'hypno_s', 'hypno_h' ), array( 'Traum', 'Klartraum', 'Astralreise', 'Hypnagog: etwas gesehen', 'Hypnagog: etwas gehört' ) ) ) . '</select></p>'
 		. '<textarea name="text" maxlength="5000" placeholder="Was hast du heute Nacht erlebt? Stichworte reichen." aria-label="Traum"></textarea>' . mxtr_felder_html()
 		. '<p class="mxk-small"><label><input type="checkbox" name="mxlb_teilen" value="1"> Einen Satz als Antwort auf die Wochenfrage teilen (Traum bleibt privat, nur dieser Satz erscheint in den Beiträgen)</label></p>'
 		. '<div class="mxtr-bt"><button class="mxk-btn">Speichern</button>'
