@@ -129,7 +129,7 @@ function mxap_css() {
 		. '.mxap-b{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:800;color:#fff!important;background:#b8302f}.mxap-b.n{background:#1a7f37}'
 		. '.mxap-opt{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mxap-opt label{cursor:pointer}.mxap-opt input{position:absolute;opacity:0;pointer-events:none}.mxap-opt span{display:inline-block;padding:10px 16px;border-radius:12px;border:2px solid #d6d0ee;background:#fff;font-weight:700}.mxap-opt input:checked+span{background:#6a3df0;border-color:#6a3df0;color:#fff!important}'
 		. '.mxap textarea,.mxap input[type=text],.mxap input[type=email]{width:100%;padding:10px;border-radius:10px;border:1px solid #c9c2e6;background:#fff;font-size:16px}.mxap-f{border-top:1px solid #e4e0f2;padding:14px 0}.mxap-btn{display:inline-block;margin:6px 8px 0 0;padding:13px 20px;border:0;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important}.mxap-btn.zw{background:#fff;border:2px solid #6a3df0;color:#4b2fd0!important}.mxap-btn.rot{background:#b8302f}'
-		. '</style>';
+		. '.mxap-k.on{border-color:#7c4dff;background:#f0eaff;box-shadow:0 0 0 2px #7c4dff inset}#mxap-panel{margin:0 0 18px;transition:opacity .15s}</style>';
 }
 function mxap_form_kopf( $akt, $id, $n ) { return '<form method="post" class="mxap-form"><input type="hidden" name="mxap_fe" value="1"><input type="hidden" name="akt" value="' . esc_attr( $akt ) . '"><input type="hidden" name="id" value="' . (int) $id . '"><input type="hidden" name="_wpnonce" value="' . esc_attr( $n ) . '">'; }
 function mxap_zaehl( $k ) { return function_exists( 'mxm_zaehler' ) ? mxm_zaehler( $k ) : null; }
@@ -137,37 +137,37 @@ function mxap_badge( $z ) { return null === $z ? '' : '<span class="mxap-b' . ( 
 function mxap_html( $uid ) {
 	$n = wp_create_nonce( 'mxap' ); $b = isset( $_GET['bereich'] ) ? sanitize_key( wp_unslash( $_GET['bereich'] ) ) : ''; $id = isset( $_GET['id'] ) ? (int) $_GET['id'] : 0;
 	$h = mxap_css() . '<div class="mxap">'; $m = mxap_n( $uid ); if ( $m ) { $h .= '<div class="mxap-meld">' . esc_html( $m ) . '</div>'; }
-	if ( '' !== $b ) { $h .= '<a class="mxap-z" href="' . esc_url( mxap_url() ) . '">&larr; Admin-Übersicht</a>'; }
-	if ( 'flux' === $b ) { $h .= $id ? mxap_flux_detail( $id, $n ) : mxap_flux_liste(); }
-	elseif ( 'woche' === $b ) { $h .= mxap_woche( $n ); }
-	elseif ( 'support' === $b ) { $h .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
-	elseif ( 'frei' === $b ) { $h .= mxap_frei( $n ); }
-	elseif ( 'wissen' === $b ) { $h .= '<div class="mxk-card"><h3>Wissens-Assistent</h3><p class="mxk-small" style="margin:0">Fragen an euer Wissen aus Blog, Videos und Büchern, in eurem Stil.</p><p class="mxk-small" style="margin:8px 0 0">Euer Blog: ' . ( function_exists( 'mxw_blog_status' ) ? mxw_blog_status() : '' ) . '<br>Jonathans Blog: ' . ( function_exists( 'mxw_ext_status' ) ? mxw_ext_status() : '' ) . '</p></div>' . mxw_chat_html(); }
-	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $h .= mxp_css() . mxp_kosten_html(); }
-	elseif ( 'stat' === $b ) { $h .= mxap_stat(); }
-	elseif ( 'buddy' === $b ) { $h .= mxap_buddy(); }
-	elseif ( 'zug' === $b ) { $h .= $id ? mxap_zug_detail( $id, $n ) : mxap_zug_suche( $n ); }
-	elseif ( 'yt' === $b ) { $h .= $id ? mxap_yt_detail( $id, $n ) : mxap_yt( $n ); }
-	else {
+	$inh = '';
+	if ( 'flux' === $b ) { $inh .= $id ? mxap_flux_detail( $id, $n ) : mxap_flux_liste(); }
+	elseif ( 'woche' === $b ) { $inh .= mxap_woche( $n ); }
+	elseif ( 'support' === $b ) { $inh .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
+	elseif ( 'frei' === $b ) { $inh .= mxap_frei( $n ); }
+	elseif ( 'wissen' === $b ) { $inh .= '<div class="mxk-card"><h3>Wissens-Assistent</h3><p class="mxk-small" style="margin:0">Fragen an euer Wissen aus Blog, Videos und Büchern, in eurem Stil.</p><p class="mxk-small" style="margin:8px 0 0">Euer Blog: ' . ( function_exists( 'mxw_blog_status' ) ? mxw_blog_status() : '' ) . '<br>Jonathans Blog: ' . ( function_exists( 'mxw_ext_status' ) ? mxw_ext_status() : '' ) . '</p></div>' . mxw_chat_html(); }
+	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $inh .= mxp_css() . mxp_kosten_html(); }
+	elseif ( 'stat' === $b ) { $inh .= mxap_stat(); }
+	elseif ( 'buddy' === $b ) { $inh .= mxap_buddy(); }
+	elseif ( 'zug' === $b ) { $inh .= $id ? mxap_zug_detail( $id, $n ) : mxap_zug_suche( $n ); }
+	elseif ( 'yt' === $b ) { $inh .= $id ? mxap_yt_detail( $id, $n ) : mxap_yt( $n ); }
 		$upd = '';
 		if ( function_exists( 'mxc_upd_latest' ) ) {
 			$li = mxc_upd_latest(); $neu = ! empty( $li['version'] ) && version_compare( $li['version'], MXC_VERSION, '>' );
 			$upd = '<div class="mxk-card"><p style="margin:0 0 8px"><b>Matrixxer Core ' . esc_html( MXC_VERSION ) . '</b>' . ( $neu ? ' <span class="mxap-b">Neue Version ' . esc_html( $li['version'] ) . '</span>' : ' <span class="mxap-b n">aktuell</span>' ) . '</p>'
 				. mxap_form_kopf( 'upd', 0, $n ) . '<button type="submit" class="mxap-btn">' . ( $neu ? 'Jetzt aktualisieren' : 'Nach Updates suchen und aktualisieren' ) . '</button></form></div>';
 		}
-		$h .= $upd . '<div class="mxk-card"><h3>Admin</h3><p class="mxk-small" style="margin:0">Hier beantwortest du alles direkt am Handy. Nur Administratoren sehen diesen Bereich.</p></div><div class="mxap-g">'
-			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'flux' ) ) ) . '"><b>20 Fragen an FLUX' . mxap_badge( mxap_zaehl( 'flux' ) ) . '</b><small>Bestellungen beantworten und senden</small></a>'
-			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'woche' ) ) ) . '"><b>Wochenfragen' . mxap_badge( mxap_zaehl( 'woche' ) ) . '</b><small>Kostenlose Frage der Woche</small></a>'
-			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Nachrichten lesen und antworten</small></a>'
-			. '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'frei' ) ) ) . '"><b>Freigaben' . mxap_badge( mxap_zaehl( 'freq' ) ) . '</b><small>Eingesendete Frequenzen</small></a>'
-			. ( function_exists( 'mxw_chat_html' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'wissen' ) ) ) . '"><b>Wissens-Assistent</b><small>Fragen an Blog, Videos, Bücher (Test)</small></a>' : '' )
-			. ( function_exists( 'mxp_kosten_html' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'kosten' ) ) ) . '"><b>KI-Kosten</b><small>Was Wandel, Klartraum und Wissens-KI gekostet haben ($)</small></a>' : '' )
-			. ( function_exists( 'mxcs_daten' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'stat' ) ) ) . '"><b>Community-Statistik</b><small>Wer ist aktiv, was wird genutzt</small></a>' : '' )
-			. ( function_exists( 'mxbd_t' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'buddy' ) ) ) . '"><b>Buddy-Statistik</b><small>Paare, Suchende, Nachrichten</small></a>' : '' )
-			. ( function_exists( 'mxk_grant' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'zug' ) ) ) . '"><b>Kurszugänge</b><small>Wer hat welche Kurse, Zugang geben oder nehmen</small></a>' : '' )
-			. ( function_exists( 'mxyb_open_count' ) ? '<a class="mxap-k" href="' . esc_url( mxap_url( array( 'bereich' => 'yt' ) ) ) . '"><b>YouTube-Beiträge' . mxap_badge( mxap_zaehl( 'ytblog' ) ) . '</b><small>Neue Beiträge aus Videos prüfen</small></a>' : '' )
+	$h .= $upd . '<div class="mxk-card"><h3>Admin</h3><p class="mxk-small" style="margin:0">Hier beantwortest du alles direkt am Handy. Nur Administratoren sehen diesen Bereich.</p></div><div class="mxap-g">'
+			. '<a class="mxap-k' . ( 'flux' === $b ? ' on' : '' ) . '" data-b="flux" href="' . esc_url( mxap_url( array( 'bereich' => 'flux' ) ) ) . '"><b>20 Fragen an FLUX' . mxap_badge( mxap_zaehl( 'flux' ) ) . '</b><small>Bestellungen beantworten und senden</small></a>'
+			. '<a class="mxap-k' . ( 'woche' === $b ? ' on' : '' ) . '" data-b="woche" href="' . esc_url( mxap_url( array( 'bereich' => 'woche' ) ) ) . '"><b>Wochenfragen' . mxap_badge( mxap_zaehl( 'woche' ) ) . '</b><small>Kostenlose Frage der Woche</small></a>'
+			. '<a class="mxap-k' . ( 'support' === $b ? ' on' : '' ) . '" data-b="support" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Nachrichten lesen und antworten</small></a>'
+			. '<a class="mxap-k' . ( 'frei' === $b ? ' on' : '' ) . '" data-b="frei" href="' . esc_url( mxap_url( array( 'bereich' => 'frei' ) ) ) . '"><b>Freigaben' . mxap_badge( mxap_zaehl( 'freq' ) ) . '</b><small>Eingesendete Frequenzen</small></a>'
+			. ( function_exists( 'mxw_chat_html' ) ? '<a class="mxap-k' . ( 'wissen' === $b ? ' on' : '' ) . '" data-b="wissen" href="' . esc_url( mxap_url( array( 'bereich' => 'wissen' ) ) ) . '"><b>Wissens-Assistent</b><small>Fragen an Blog, Videos, Bücher (Test)</small></a>' : '' )
+			. ( function_exists( 'mxp_kosten_html' ) ? '<a class="mxap-k' . ( 'kosten' === $b ? ' on' : '' ) . '" data-b="kosten" href="' . esc_url( mxap_url( array( 'bereich' => 'kosten' ) ) ) . '"><b>KI-Kosten</b><small>Was Wandel, Klartraum und Wissens-KI gekostet haben ($)</small></a>' : '' )
+			. ( function_exists( 'mxcs_daten' ) ? '<a class="mxap-k' . ( 'stat' === $b ? ' on' : '' ) . '" data-b="stat" href="' . esc_url( mxap_url( array( 'bereich' => 'stat' ) ) ) . '"><b>Community-Statistik</b><small>Wer ist aktiv, was wird genutzt</small></a>' : '' )
+			. ( function_exists( 'mxbd_t' ) ? '<a class="mxap-k' . ( 'buddy' === $b ? ' on' : '' ) . '" data-b="buddy" href="' . esc_url( mxap_url( array( 'bereich' => 'buddy' ) ) ) . '"><b>Buddy-Statistik</b><small>Paare, Suchende, Nachrichten</small></a>' : '' )
+			. ( function_exists( 'mxk_grant' ) ? '<a class="mxap-k' . ( 'zug' === $b ? ' on' : '' ) . '" data-b="zug" href="' . esc_url( mxap_url( array( 'bereich' => 'zug' ) ) ) . '"><b>Kurszugänge</b><small>Wer hat welche Kurse, Zugang geben oder nehmen</small></a>' : '' )
+			. ( function_exists( 'mxyb_open_count' ) ? '<a class="mxap-k' . ( 'yt' === $b ? ' on' : '' ) . '" data-b="yt" href="' . esc_url( mxap_url( array( 'bereich' => 'yt' ) ) ) . '"><b>YouTube-Beiträge' . mxap_badge( mxap_zaehl( 'ytblog' ) ) . '</b><small>Neue Beiträge aus Videos prüfen</small></a>' : '' )
 			. '</div>';
-	}
+	$h .= '<div id="mxap-panel">' . ( $b && $id ? '<a class="mxap-z" data-b="' . esc_attr( $b ) . '" href="' . esc_url( mxap_url( array( 'bereich' => $b ) ) ) . '">&larr; Zurück zur Liste</a>' : '' ) . $inh . '</div>';
+	$h .= '<script>(function(){var P=document.getElementById("mxap-panel");if(!P)return;function ex(){P.querySelectorAll("script").forEach(function(o){var n=document.createElement("script");for(var i=0;i<o.attributes.length;i++){n.setAttribute(o.attributes[i].name,o.attributes[i].value)}n.text=o.text;o.parentNode.replaceChild(n,o)})}function mark(b){document.querySelectorAll(".mxap-k[data-b]").forEach(function(t){t.classList.toggle("on",t.getAttribute("data-b")===b)})}function laden(u,b,zu){if(!window.fetch||!window.DOMParser){location.href=u;return}P.style.opacity=".5";fetch(u,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),q=d.getElementById("mxap-panel");if(!q){location.href=u;return}P.innerHTML=q.innerHTML;P.style.opacity="";ex();mark(b);try{history.replaceState(null,"",u)}catch(e){}if(zu!==false)P.scrollIntoView({behavior:"smooth",block:"start"})}).catch(function(){location.href=u})}document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var k=a.classList.contains("mxap-k")&&a.getAttribute("data-b");var inP=P.contains(a);if(!k&&!inP)return;var u=a.getAttribute("href");if(u.indexOf("bereich=")<0)return;var m=u.match(/bereich=(\w+)/),b=m?m[1]:"";if(a.classList.contains("mxap-k")&&a.classList.contains("on")&&!/[?&]id=/.test(u)){e.preventDefault();P.innerHTML="";mark("");try{history.replaceState(null,"",u.split("?")[0])}catch(x){}return}e.preventDefault();laden(u,b)})})();</script>';
 	return $h . '</div>';
 }
 function mxap_yt( $n ) {
