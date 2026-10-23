@@ -63,8 +63,8 @@ var $=function(i){return document.getElementById(i)},ball=$("mxat-ball"),wort=$(
 var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3"};
 var LISTEN={stufen:[1,3,5,8,10,13,16,20,25,30],stufen2:[3,5,8,10,13,15,18,20,23,25,28,30],stufen3:[3,3,6,6,9,9,12,12,15,15,18,18,21,21,24,24,27,27,30,30]};
 function istStufen(p){return !!LISTEN[p]}
-var FREI={stufen:6,stufen2:9,stufen3:14};
-function mx_frei(p,i){return FREI[p]!==undefined&&i>=FREI[p]}
+var FREI={stufen:6,stufen2:9,stufen3:16};
+function mx_frei(p,i){if(p==="stufen3"&&S&&S.fr!==undefined)return i>=S.fr;return FREI[p]!==undefined&&i>=FREI[p]}
 function mx_max(){return S&&S.prog==="s48"?.8:1}
 function mx_rest(){if(!S||S.prog==="s46"||S.prog==="s483")return null;var ph=S.ph,t=(Date.now()-S.t0)/1000;
  if(S.prog==="s48"){if(ph.t==="hold")return null;return Math.max(0,120-S.atemzeit-(ph.t==="ready"?0:Math.min(t,ph.d)))}
@@ -85,6 +85,7 @@ function mx_nextPhase(){var p=S.prog,q=S.queue;
   else if(p==="s483"){q.push({t:"ein",d:4},{t:"aus",d:8},{t:"halt",d:3})}
   else if(p==="s48"){ if(S.atemzeit>=120){ if(mxPos()==="ein")q.push({t:"ein",d:4}); q.push({t:"hold",d:0,ziel:30}); } else {q.push({t:"ein",d:4},{t:"aus",d:8})} }
   else if(istStufen(p)){ var L=LISTEN[p]; if(S.runde>=L.length)return null;
+   if(p==="stufen3"&&S.fr===undefined&&(Date.now()-S.start)/1000>=720)S.fr=S.runde;
    if(mx_frei(p,S.runde))q.push({t:"frei",d:30});
    for(var i=0;i<3;i++){q.push({t:"ein",d:4},{t:"aus",d:6})}
    if(mxPos()==="ein")q.push({t:"ein",d:4,extra:true});

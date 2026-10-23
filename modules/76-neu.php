@@ -30,6 +30,14 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-10-23' => array(
+			array( 'neu', '<b>Woche &amp; Journal</b>: drei Reiter auf einer Seite: Meine Woche, Mein Journal und Community-Beiträge, ohne Seitenwechsel.' ),
+			array( 'neu', '<b>Zähler</b>: Kacheln zum Hochzählen mit Plus, Reiter für Meditation, Entspannen und Atmen auf einer Seite.' ),
+			array( 'neu', '<b>Mein Fortschritt</b>: Reiter für Heute, letzte 7 Tage und Insgesamt.' ),
+			array( 'neu', '<b>Atmen</b>: in Stufe 3 beginnt das normale Atmen früher, nach etwa 12 Minuten.' ),
+			array( 'portal', '<b>Wandel</b>: Fortschrittsbalken zeigt, wo du im Thema stehst.' ),
+			array( 'portal', '<b>Klartraum-Unterricht</b>: Fortschrittsbalken, kürzere Antworten und Luna merkt sich deine Erkenntnisse und Sätze.' ),
+		),
 		'2026-10-22' => array(
 			array( 'neu', '<b>Nachtlabor</b>: Klartraum üben mit Zählern, Entspannungs-Bildschirm, Traumjournal und Intention (die Träume-Kachel ist hier aufgegangen), Wecker-Plan, Kurve und Wochen-Lehrplan.' ),
 			array( 'portal', '<b>Portal</b>: der Bereich für Tiefgänger mit Wissens-KI, Wandel, Klartraum und Übungsreihen.' ),
