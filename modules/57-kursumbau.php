@@ -342,7 +342,7 @@ function mxmd_teile() {
 	return array(
 		'kongress'    => array( '🌅', 'Awakening Kongress', 'Global Awakening Onlinekongress', array( 'Onlinekongress', 'Kongress', 'Awakening', 'Global Awakening' ) ),
 		'interviews'  => array( '🎙', 'Interviews', 'Matrixxer Interviews', array( 'Interviews', 'Interview' ) ),
-		'frequenzen'  => array( '🔊', 'Frequenzen', 'Lieblingsfrequenzen und Klänge', array() ),
+		'frequenzen'  => array( '🔊', 'Frequenzen und Binaurale Beats', 'Lieblingsfrequenzen, Klänge und binaurale Beats', array() ),
 	);
 }
 function mxmd_teil_url( $teil ) {

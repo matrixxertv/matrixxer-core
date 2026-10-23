@@ -18,7 +18,7 @@ function mxnw_funktionen() {
 		array( '🔬', 'Nachtlabor', 'Klartraum üben: Reality-Check- und Austrittszähler, Tagesschritte, Wecker-Plan fürs Traumfenster, das komplette Traumjournal, die Intention für die Nacht, ein hypnotischer Entspannungs-Bildschirm mit Klang und deinem Satz, Traumzeichen, deine 28-Tage-Kurve und ein Lehrplan mit einer Lektion und Übung pro Woche.', '' ),
 		array( '🔢', 'Zähler', 'Sechs Zähler für den Alltag: Reality Check, Bewusst geworden, Dankbarkeit, Meditation, Austritts-Versuche und Atemübung.', '' ),
 		array( '🔮', 'FLUX', 'Die Frage der Woche an FLUX: Stelle hier deine persönliche Frage.', '' ),
-		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews und Frequenzen zum Anschauen und Anhören.', '' ),
+		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews, Frequenzen und binaurale Beats zum Anschauen und Anhören. Du findest sie im Menü.', '' ),
 		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start.', '' ),
 		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus, Ernährung und Muster. Es zeigt dir, was zusammenhängt.', '' ),
 		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger, kommt ab 2027 und gehört nicht zur kostenlosen Community: Wissens-KI, Wandel, Klartraum-Unterricht und Übungsreihen.', 'portal' ),

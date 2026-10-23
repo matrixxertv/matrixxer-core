@@ -34,7 +34,6 @@ function mxa_standard() {
 	if ( function_exists( 'mxtr_html' ) ) { $k[] = array( '🔬', 'Nachtlabor', 'Traumjournal, Intention, Zähler, Entspannen', mxco_url( array( 'ansicht' => 'nachtlabor', 'n' => 'traum' ) ) ); }
 	if ( function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus() ) { $k[] = array( '🤝', 'Buddy', 'Gemeinsam üben', mxco_url( array( 'ansicht' => 'buddy' ) ) ); }
 	$k[] = array( '🔮', 'Frage der Woche an FLUX', 'Deine Frage, FLUX antwortet', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'flux' ) ) : home_url( '/deine-fragen-an-flux/' ) );
-	$k[] = array( '🎬', 'Mediathek', 'Awakening, Interviews und Frequenzen', mxco_url( array( 'ansicht' => 'mediathek' ) ) );
 	return $k;
 }
 function mxa_traum_zeile( $uid ) {
@@ -59,7 +58,7 @@ function mxa_kacheln() {
 	$k = array();
 	foreach ( mxa_kacheln_roh() as $x ) {
 		$u = (string) ( $x[3] ?? '' );
-		if ( false !== strpos( $u, 'ansicht=geschichten' ) || false !== strpos( $u, 'ansicht=tag' ) ) { continue; }
+		if ( false !== strpos( $u, 'ansicht=geschichten' ) || false !== strpos( $u, 'ansicht=tag' ) || false !== strpos( $u, 'ansicht=mediathek' ) ) { continue; }
 		if ( false !== strpos( $u, 'ansicht=bereich' ) ) { $x[1] = 'Mein Fortschritt'; $x[2] = 'Woche, Übungen, Level, Abzeichen und Reise'; }
 		if ( false !== strpos( $u, 'ansicht=atmen' ) || false !== strpos( $u, 'z=atem' ) ) { $x[1] = 'Atmen, Meditation, Suggestion'; $x[2] = ''; $x[3] = mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ); }
 		$k[] = $x;
@@ -612,7 +611,7 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	if ( ! isset( $n['bereich'] ) ) { $n = array( 'bereich' => array( 'Mein Fortschritt', mxco_url( array( 'ansicht' => 'bereich' ) ) ) ) + $n; }
 	return $n;
 }, 40 );
-add_filter( 'mxco_tabs', function ( $t ) { unset( $t['geschichten'], $t['tagebuch'] ); return $t; }, 999 ); // Journal steht jetzt in Woche & Journal
+add_filter( 'mxco_tabs', function ( $t ) { unset( $t['geschichten'], $t['tagebuch'], $t['mediathek'] ); return $t; }, 999 ); // Journal steht jetzt in Woche & Journal
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'bereich' === $ans ? mxa_bereich_html( $uid ) : $x; }, 10, 3 );
 
 // Kurze Namen fuer die Community-Reiter und -Kacheln
