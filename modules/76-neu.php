@@ -9,7 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 // Reiter "Funktionen": icon, name, text, status (leer | test)
 function mxnw_funktionen() {
 	$f = array(
-		array( '🔮', 'Tagesritual', 'Tageskarte, Check-in und ein kleines Ritual für deinen Tag.', '' ),
+		array( '✅', 'Check-in', 'Tageskarte, kurzer Check-in für deinen Tag und die gemeinsame Wochenchallenge.', '' ),
+		array( '🤝', 'Wochenchallenge', 'Jede Woche zählt die ganze Community gemeinsam auf ein Ziel, zum Beispiel bewusste Momente. Jedes Plus von dir füllt den Balken auf der Startseite.', '' ),
 		array( '📅', 'Woche &amp; Journal', 'Impuls, Aufgabe und Frage der Woche aus dem 52-Wochen-Programm, dazu dein Journal. Ganz unten steht das ganze Programm zum Aufklappen.', '' ),
 		array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und deine Reise auf einen Blick.', '' ),
 		array( '📖', 'Beiträge', 'Lies, was andere aus der Community geteilt haben, sortiert nach Woche.', '' ),
@@ -31,6 +32,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-23' => array(
+			array( 'neu', '<b>Wochenchallenge</b>: jede Woche ein gemeinsames Ziel für die ganze Community, der Balken füllt sich sofort, wenn du zählst.' ),
 			array( 'neu', '<b>Woche &amp; Journal</b>: drei Reiter auf einer Seite: Meine Woche, Mein Journal und Community-Beiträge, ohne Seitenwechsel.' ),
 			array( 'neu', '<b>Zähler</b>: Kacheln zum Hochzählen mit Plus, Reiter für Meditation, Entspannen und Atmen auf einer Seite.' ),
 			array( 'neu', '<b>Mein Fortschritt</b>: Reiter für Heute, letzte 7 Tage und Insgesamt.' ),
