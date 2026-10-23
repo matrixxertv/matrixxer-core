@@ -465,19 +465,20 @@ function mxa_bereich_woche_html( $uid ) {
 	$cur = count( $s ); $max = count( $weeks ); $wk = $weeks[ $cur ] ?? null;
 	if ( ! $wk ) { return ''; }
 	$streak = function_exists( 'mxco_streak' ) ? mxco_streak( $uid ) : 0;
-	$h = '<div class="mxk-card mxa-ber-sec"><h3>Meine Woche</h3>'
-		. '<p class="mxk-small"><b>Woche ' . (int) $cur . ' von ' . (int) $max . '</b>'
-		. ( $wk['pfad'] ? ' · Pfad ' . (int) $wk['pfad_nr'] . ': ' . esc_html( $wk['pfad'] ) : '' )
-		. ( $streak >= 2 ? ' · ' . (int) $streak . ' Tage in Folge' : '' ) . '</p>'
-		. '<h4 style="margin:8px 0 6px">' . esc_html( $wk['titel'] ) . '</h4>';
-	if ( function_exists( 'mxco_dreier' ) ) { $h .= mxco_dreier( $wk ); }
-	else {
-		if ( trim( (string) $wk['impuls'] ) ) { $h .= '<p><b>Impuls</b></p>' . wpautop( wp_kses_post( $wk['impuls'] ) ); }
-		if ( trim( (string) $wk['aufgabe'] ) ) { $h .= '<p><b>Aufgabe</b></p>' . wpautop( wp_kses_post( $wk['aufgabe'] ) ); }
-		if ( trim( (string) $wk['frage'] ) ) { $h .= '<p><b>Frage</b></p>' . wpautop( wp_kses_post( $wk['frage'] ) ); }
-	}
-	$h .= '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url() ) . '">Woche öffnen</a> '
-		. '<a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) . '">Journal</a></p></div>';
+	global $wpdb;
+	$start = (int) $s[ $cur - 1 ]; $von = wp_date( 'Y-m-d', $start );
+	$tage = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT tag) FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s', $uid, $von ) );
+	$pct = (int) round( 100 * $cur / max( 1, $max ) );
+	$h = '<div class="mxk-card mxa-ber-sec"><h3>Meine Auswertung</h3>'
+		. '<p style="margin:0 0 4px;font-size:18px"><b>Woche ' . (int) $cur . ' von ' . (int) $max . '</b></p>'
+		. ( $wk['pfad'] ? '<p class="mxk-small" style="margin:0 0 8px">Pfad ' . (int) $wk['pfad_nr'] . ': ' . esc_html( $wk['pfad'] ) . '</p>' : '' )
+		. '<div style="height:10px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden;margin:6px 0 12px"><div style="height:100%;width:' . $pct . '%;background:#c9a13b"></div></div>'
+		. '<ul class="mxtg-verl" style="list-style:none;padding:0;margin:0 0 12px">'
+		. '<li style="padding:6px 0"><b>Diese Woche bearbeitet:</b> an ' . $tage . ' von 7 Tagen</li>'
+		. '<li style="padding:6px 0"><b>Aktuelle Aufgabe:</b> ' . esc_html( $wk['titel'] ) . '</li>'
+		. ( $streak >= 2 ? '<li style="padding:6px 0"><b>🔥 ' . (int) $streak . ' Tage in Folge</b></li>' : '' )
+		. '</ul>'
+		. '<p style="margin:0"><a class="mxk-btn" href="' . esc_url( mxco_url() ) . '">Meine Woche öffnen</a></p></div>';
 	return $h;
 }
 function mxa_bereich_atem_html( $uid ) {

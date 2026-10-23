@@ -77,6 +77,7 @@ add_action( 'init', function () {
 	}
 	$d[ $heute ] = $e; mxtg_speichern( $uid, $d );
 	$ziel = wp_get_raw_referer(); if ( ! $ziel ) { $ziel = mxco_url( array( 'ansicht' => 'tag' ) ); }
+	if ( 'karte' === $a ) { $ziel = add_query_arg( 'karte', '1', $ziel ); }
 	wp_safe_redirect( $ziel ); exit;
 }, 1 );
 function mxtg_form_start( $aktion ) {
@@ -100,13 +101,17 @@ function mxtg_css() {
 		. '.mxtg-sl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.mxtg-sl label{cursor:pointer;padding:7px 14px;border:1px solid rgba(128,128,128,.4);border-radius:20px;font-size:14px}.mxtg-sl input{position:absolute;opacity:0}.mxtg-sl label:has(input:checked){border-color:#c9a13b;background:rgba(201,161,59,.22)}'
 		. '.mxtg-form textarea{width:100%;min-height:64px;box-sizing:border-box;border-radius:10px;padding:8px}'
 		. '.mxtg-verl{list-style:none;margin:0;padding:0}.mxtg-verl li{padding:8px 0;border-bottom:1px solid rgba(128,128,128,.2);font-size:14px}.mxtg-verl li b{display:block}'
+		. '.mxtg-kd{margin:14px 0 0}.mxtg-kd summary{list-style:none;cursor:pointer;display:block;text-align:center;min-height:46px;box-sizing:border-box}.mxtg-kd summary::-webkit-details-marker{display:none}.mxtg-kd .mxtg-karte{margin:12px 0 0}.mxtg-kb{margin:14px 0 0}.mxtg-kb button{display:block;width:100%;min-height:46px}'
+		. '.mxtg-ja{list-style:none;margin:6px 0 14px;padding:0}.mxtg-ja li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(128,128,128,.2);font-size:16px}.mxtg-ja li:first-child{border-top:0}.mxtg-ja a{white-space:nowrap;font-size:14px}'
+		. '.mxtg-sm{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}.mxtg-sm>b{flex:0 0 100px}.mxtg-sm button{flex:1 1 0;min-width:44px;max-width:64px;height:48px;font-size:26px;border-radius:14px;border:1px solid rgba(128,128,128,.4);background:#fff;cursor:pointer;padding:0;line-height:1}.mxtg-sm button.on{border:2px solid #c9a13b;background:rgba(201,161,59,.25)}@media(max-width:560px){.mxtg-sm>b{flex:0 0 100%}.mxtg-sm button{max-width:none}}'
+		. '.mxtg-tage{display:flex;gap:6px;margin:8px 0 12px}.mxtg-tage span{flex:1;text-align:center;font-size:12px}.mxtg-tage i{display:block;font-style:normal;font-size:22px;line-height:1.3}.mxtg-tage .heute{font-weight:800}'
 		. '</style>';
 }
 function mxtg_ring_svg( $pct, $zahl ) {
 	$u = 2 * M_PI * 46; $off = $u * ( 1 - max( 0, min( 100, $pct ) ) / 100 );
 	return '<svg viewBox="0 0 112 112" role="img" aria-label="Tagesritual ' . (int) $pct . ' Prozent"><circle class="bg" cx="56" cy="56" r="46" fill="none" stroke-width="10"/><circle class="fg" cx="56" cy="56" r="46" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="' . round( $u, 1 ) . '" stroke-dashoffset="' . round( $off, 1 ) . '" transform="rotate(-90 56 56)"/><text x="56" y="64" text-anchor="middle">' . esc_html( $zahl ) . '</text></svg>';
 }
-function mxtg_ring_html( $uid, $kompakt = false ) {
+function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 	$s = mxtg_schritte( $uid ); $n = count( $s ); $ok = 0; foreach ( $s as $x ) { if ( $x[1] ) { $ok++; } }
 	$pct = $n ? (int) round( 100 * $ok / $n ) : 0; $serie = mxtg_serie( $uid );
 	if ( $kompakt ) {
@@ -115,7 +120,7 @@ function mxtg_ring_html( $uid, $kompakt = false ) {
 		$lv = function_exists( 'mxtg_werte' ) ? (int) mxtg_level( mxtg_werte( $uid )['punkte'] )['nr'] : 0;
 		$h = '<div class="mxtg-paar"><a class="mxtg-kompakt" href="' . esc_url( mxco_url( array( 'ansicht' => 'tag' ) ) ) . '">' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '<span class="tx"><b>Mein Tagesritual</b><em>' . ( $ok >= $n && $n ? 'Geschafft!' : 'Noch ' . ( $n - $ok ) . ' offen' ) . '</em><span class="mxtg-st4">' . $kurz . '</span><span>' . ( $serie >= 1 ? '🔥 ' . (int) $serie . ( 1 === $serie ? ' Tag' : ' Tage' ) : 'Starte heute' ) . ( $lv ? ' · Level ' . $lv : '' ) . '</span></span></a>';
 		$c = function_exists( 'mxtg_ch_aktuell' ) ? mxtg_ch_aktuell() : null; $cs = $c ? mxtg_ch_stand( $c, $uid ) : null;
-		if ( $c && $cs ) { $h .= '<div class="mxtg-kompakt"><span class="tx"><b>🤝 Challenge der Woche</b><span>' . esc_html( $c['titel'] ) . ': Alle zusammen schaffen diese Woche ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . '</span><i class="mxtg-mb"><u style="width:' . (int) $cs['pct'] . '%"></u></i><em>' . (int) $cs['summe'] . ' von ' . (int) $c['ziel'] . '</em></span></div>'; }
+		if ( $c && $cs ) { $h .= '<div class="mxtg-kompakt"><span class="tx"><b>🤝 Challenge der Woche<small style="display:block;font-weight:400;font-size:12.5px;opacity:.85">' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</small></b><span>' . esc_html( $c['titel'] ) . ': Alle zusammen schaffen diese Woche ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . '</span><i class="mxtg-mb"><u style="width:' . (int) $cs['pct'] . '%"></u></i><em>' . (int) $cs['summe'] . ' von ' . (int) $c['ziel'] . '</em></span></div>'; }
 		return $h . '</div>';
 	}
 	$h = '<div class="mxk-card mxtg-ring-card"><h3>Mein Tagesritual</h3><div class="mxtg-ring">' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '<div><ul>';
@@ -123,7 +128,7 @@ function mxtg_ring_html( $uid, $kompakt = false ) {
 	$h .= '</ul>';
 	$h .= '<p class="mxtg-serie">' . ( $serie >= 2 ? '🔥 ' . (int) $serie . ' Tage in Folge' : ( $serie === 1 ? '🔥 Erster Tag, schön dass du da bist' : 'Starte heute deine Serie' ) ) . '</p>';
 	if ( $ok >= $n && $n ) { $h .= '<p class="mxk-small">Dein Tagesritual ist geschafft. Bis morgen!</p>'; }
-	$h .= '</div></div></div>';
+	$h .= '</div></div>' . $extra . '</div>';
 	return $h;
 }
 // "Heute geuebt": was heute gemacht wurde (Atmen mit Name und Minuten, Meditation, Zaehler)
@@ -146,37 +151,71 @@ function mxtg_heute_geuebt_html( $uid ) {
 	if ( '' === $z ) { return ''; }
 	return '<div class="mxk-card"><h3>Heute geübt</h3><ul class="mxtg-verl" style="list-style:none;padding:0;margin:0">' . $z . '</ul><p class="mxk-small" style="margin:10px 0 0"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Übung eintragen</a></p></div>';
 }
+function mxtg_ja_nein( $uid ) {
+	if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_stand' ) ) { return ''; }
+	$fr = array(
+		array( 'Warst du heute dankbar?', array( 'dankbarkeit' ), '🙏' ),
+		array( 'Bist du heute bewusst geworden?', array( 'bewusst' ), '🌟' ),
+		array( 'Hast du meditiert oder geatmet?', array( 'meditation', 'atem' ), '🧘' ),
+		array( 'Hast du einen Reality Check gemacht?', array( 'reality' ), '👁' ),
+	);
+	$h = '<ul class="mxtg-ja">';
+	foreach ( $fr as $x ) {
+		$ok = false; $url = ''; $da = false;
+		foreach ( $x[1] as $sl ) { $c = mxz_c( $sl ); if ( ! $c ) { continue; } $da = true; if ( '' === $url ) { $url = mxz_url( $c ); } $st = mxz_stand( $uid, $c ); if ( (int) $st['heute'] > 0 ) { $ok = true; } }
+		if ( ! $da ) { continue; }
+		$h .= '<li><span>' . ( $ok ? '✅' : '⚪' ) . ' ' . esc_html( $x[0] ) . '</span>' . ( $ok ? '<b>Ja</b>' : '<a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( $url ) . '">Eintragen</a>' ) . '</li>';
+	}
+	return $h . '</ul>';
+}
+function mxtg_auswertung_html( $uid ) {
+	$d = mxtg_daten( $uid ); $heute = mxtg_heute(); $t0 = strtotime( $heute . ' 12:00:00 UTC' ); $st = mxtg_stimmungen(); $slots = mxtg_slots();
+	$tage = array(); for ( $i = 6; $i >= 0; $i-- ) { $tage[] = gmdate( 'Y-m-d', $t0 - $i * DAY_IN_SECONDS ); }
+	$aktiv = 0; $sum = array(); $anz = array(); $punkte = '';
+	foreach ( $tage as $t ) {
+		$e = $d[ $t ] ?? array(); $a = mxtg_tag_aktiv( $e ); if ( $a ) { $aktiv++; }
+		foreach ( (array) ( $e['c'] ?? array() ) as $sl => $c ) { $sum[ $sl ] = ( $sum[ $sl ] ?? 0 ) + (int) $c['s']; $anz[ $sl ] = ( $anz[ $sl ] ?? 0 ) + 1; }
+		$punkte .= '<span class="' . ( $t === $heute ? 'heute' : '' ) . '"><i>' . ( $a ? '✅' : '⚪' ) . '</i>' . esc_html( wp_date( 'D', strtotime( $t . ' 12:00:00 UTC' ) ) ) . '</span>';
+	}
+	$h = '<div class="mxk-card"><h3>Meine letzten 7 Tage</h3><div class="mxtg-tage">' . $punkte . '</div>';
+	$serie = mxtg_serie( $uid );
+	$h .= '<ul class="mxtg-verl"><li><b>Tagesritual</b>An ' . (int) $aktiv . ' von 7 Tagen aktiv' . ( $serie >= 2 ? ' · 🔥 ' . (int) $serie . ' Tage in Folge' : '' ) . '</li>';
+	if ( $anz ) {
+		$z = array(); foreach ( $slots as $k => $x ) { if ( ! empty( $anz[ $k ] ) ) { $avg = (int) round( $sum[ $k ] / $anz[ $k ] ); $z[] = $x[1] . ' ' . $st[ max( 1, min( 5, $avg ) ) ][0]; } }
+		$h .= '<li><b>Wie es dir ging (Durchschnitt)</b>' . implode( ' &nbsp;·&nbsp; ', $z ) . '</li>';
+	}
+	if ( function_exists( 'mxz_c' ) && function_exists( 'mxz_summen' ) ) {
+		$von = $tage[0]; $z = array();
+		foreach ( array( 'reality' => array( '👁', 'Reality Checks', '' ), 'bewusst' => array( '🌟', 'Bewusst geworden', '' ), 'dankbarkeit' => array( '🙏', 'Dankbar', '' ), 'meditation' => array( '🧘', 'Meditation', ' Min.' ), 'atem' => array( '🌬', 'Atmen', ' Min.' ) ) as $sl => $x ) {
+			if ( ! mxz_c( $sl ) ) { continue; } $m = mxz_summen( $uid, $sl, 'a', $von ); $n = array_sum( $m ); $tg = count( array_filter( $m ) );
+			$z[] = $x[0] . ' ' . $x[1] . ': <strong>' . (int) $n . $x[2] . '</strong> an ' . (int) $tg . ( 1 === $tg ? ' Tag' : ' Tagen' );
+		}
+		if ( $z ) { $h .= '<li><b>Geübt</b>' . implode( '<br>', $z ) . '</li>'; }
+	}
+	return $h . '</ul></div>';
+}
 function mxtg_ansicht( $uid ) {
 	$heute = mxtg_heute(); $d = mxtg_daten( $uid ); $e = $d[ $heute ] ?? array(); $k = mxtg_karte( $heute );
-	$h = mxtg_css() . mxtg_ring_html( $uid );
-	if ( ! $k ) { return $h . '<div class="mxk-card"><p>Die Tageskarten sind gerade nicht verfügbar.</p></div>'; }
-	if ( ! empty( $e['k'] ) ) {
-		$h .= '<div class="mxk-card mxtg-karte"><div class="nr">Tageskarte ' . (int) $k['nr'] . ' von ' . count( mxtg_karten() ) . ' · ' . esc_html( $k['k'] ) . '</div><h3>' . esc_html( $k['t'] ) . '</h3><p class="text">' . esc_html( $k['x'] ) . '</p><div class="aufg"><b>Zum Ausprobieren:</b> ' . esc_html( $k['a'] ) . '</div></div>';
-	} else {
-		$h .= '<div class="mxk-card mxtg-karte mxtg-zu"><div class="back">🔮</div><h3>Deine Tageskarte wartet</h3><p class="text">Jeden Tag eine neue Karte, nie zweimal die gleiche. Tippe, um sie aufzudecken.</p>' . mxtg_form_start( 'karte' ) . '<button class="mxk-btn" type="submit">Karte aufdecken</button></form></div>';
+	// Tageskarte: Knopf unter dem Kreis, die Karte klappt auf
+	$extra = '';
+	if ( $k ) {
+		if ( ! empty( $e['k'] ) ) {
+			$extra = '<details class="mxtg-kd"' . ( isset( $_GET['karte'] ) ? ' open' : '' ) . '><summary class="mxk-btn mxk-btn2">🔮 Tageskarte ansehen</summary><div class="mxk-card mxtg-karte"><div class="nr">Tageskarte ' . (int) $k['nr'] . ' von ' . count( mxtg_karten() ) . ' · ' . esc_html( $k['k'] ) . '</div><h3>' . esc_html( $k['t'] ) . '</h3><p class="text">' . esc_html( $k['x'] ) . '</p><div class="aufg"><b>Zum Ausprobieren:</b> ' . esc_html( $k['a'] ) . '</div></div></details>';
+		} else {
+			$extra = '<div class="mxtg-kb">' . mxtg_form_start( 'karte' ) . '<button class="mxk-btn" type="submit">🔮 Tageskarte aufdecken</button></form></div>';
+		}
 	}
-	// Check-in
-	$slots = mxtg_slots(); $jetzt = mxtg_slot_jetzt(); $st = mxtg_stimmungen(); $c = isset( $e['c'] ) && is_array( $e['c'] ) ? $e['c'] : array();
-	$h .= '<div class="mxk-card mxtg-form" id="mxtg-checkin"><h3>Check-in</h3><p class="mxk-small">Wie geht es dir gerade? Du kannst morgens, mittags und abends einchecken. Ein Satz dazu ist freiwillig, zum Beispiel etwas Dankbares, ein Zeichen oder ein Traumfragment.</p>' . mxtg_form_start( 'checkin' ) . '<div class="mxtg-sl">';
-	foreach ( $slots as $key => $x ) { $h .= '<label><input type="radio" name="slot" value="' . esc_attr( $key ) . '"' . ( $key === $jetzt ? ' checked' : '' ) . '> ' . $x[1] . ' ' . esc_html( $x[0] ) . ( isset( $c[ $key ] ) ? ' ✓' : '' ) . '</label>'; }
-	$h .= '</div><div class="mxtg-st">';
-	foreach ( $st as $n => $x ) { $h .= '<label><input type="radio" name="stimmung" value="' . (int) $n . '"' . ( 3 === $n ? ' checked' : '' ) . '><span>' . $x[0] . '</span>' . esc_html( $x[1] ) . '</label>'; }
-	$h .= '</div><textarea name="text" maxlength="200" placeholder="Ein Satz dazu (freiwillig)"></textarea><p><button class="mxk-btn" type="submit">Eintragen</button></p></form>';
-	if ( $c ) {
-		$h .= '<ul class="mxtg-verl">'; foreach ( $slots as $key => $x ) { if ( isset( $c[ $key ] ) ) { $h .= '<li><b>' . $x[1] . ' ' . esc_html( $x[0] ) . ': ' . $st[ (int) $c[ $key ]['s'] ][0] . ' ' . esc_html( $st[ (int) $c[ $key ]['s'] ][1] ) . '</b>' . ( '' !== $c[ $key ]['t'] ? esc_html( $c[ $key ]['t'] ) : '' ) . '</li>'; } } $h .= '</ul>';
+	$h = mxtg_css() . mxtg_ring_html( $uid, false, $extra );
+	// Check-in: vier Ja/Nein-Fragen aus den Zaehlern, dazu Stimmung morgens, mittags, abends
+	$slots = mxtg_slots(); $st = mxtg_stimmungen(); $c = isset( $e['c'] ) && is_array( $e['c'] ) ? $e['c'] : array();
+	$h .= '<div class="mxk-card mxtg-form" id="mxtg-checkin"><h3>Check-in</h3>' . mxtg_ja_nein( $uid ) . '<h4 style="margin:0 0 4px">Wie geht es dir gerade?</h4>';
+	foreach ( $slots as $key => $x ) {
+		$h .= mxtg_form_start( 'checkin' ) . '<div class="mxtg-sm"><b>' . $x[1] . ' ' . esc_html( $x[0] ) . '</b><input type="hidden" name="slot" value="' . esc_attr( $key ) . '">';
+		foreach ( $st as $n => $sm ) { $h .= '<button type="submit" name="stimmung" value="' . (int) $n . '" class="' . ( isset( $c[ $key ] ) && (int) $c[ $key ]['s'] === (int) $n ? 'on' : '' ) . '" title="' . esc_attr( $sm[1] ) . '" aria-label="' . esc_attr( $x[0] . ': ' . $sm[1] ) . '">' . $sm[0] . '</button>'; }
+		$h .= '</div></form>';
 	}
 	$h .= '</div>';
-	// Verlauf: letzte 7 Tage und aufgedeckte Karten
-	$tage = array_slice( array_keys( $d ), 0, 400 ); rsort( $tage ); $v = array();
-	foreach ( $tage as $t ) {
-		if ( $t === $heute || empty( $d[ $t ] ) ) { continue; } $en = $d[ $t ]; $zeile = '';
-		if ( ! empty( $en['k'] ) ) { $kk = mxtg_karte( $t ); if ( $kk ) { $zeile .= '🔮 ' . esc_html( $kk['t'] ); } }
-		if ( ! empty( $en['c'] ) && is_array( $en['c'] ) ) { $z = array(); foreach ( $en['c'] as $cc ) { $z[] = $st[ (int) $cc['s'] ][0] ?? ''; } $zeile .= ( $zeile ? ' · ' : '' ) . implode( ' ', $z ); }
-		if ( $zeile ) { $v[] = array( 'tag' => $t, 'html' => '<ul class="mxtg-verl"><li><b>' . esc_html( wp_date( 'j. F', strtotime( $t . ' 12:00:00' ) ) ) . '</b>' . $zeile . '</li></ul>' ); }
-	}
-	if ( $v ) { $h .= '<div class="mxk-card"><h3>Meine letzten Tage</h3>' . mxco_gruppiert( $v ) . '</div>'; }
-	$h .= mxtg_heute_geuebt_html( $uid );
-	return $h;
+	return $h . mxtg_auswertung_html( $uid );
 }
 
 add_filter( 'mxco_tabs', function ( $t ) { return array( 'tag' => array( 'Tagesritual', mxco_url( array( 'ansicht' => 'tag' ) ) ) ) + $t; } );
@@ -312,6 +351,7 @@ function mxtg_ch_aktuell( $versatz = 0 ) {
 	if ( ! isset( $l[ $idx ] ) ) { $idx = $idx % count( $l ); }
 	$c = $l[ $idx ]; $c['start'] = $start; $c['ende'] = $ende; return $c;
 }
+function mxtg_ch_zeitraum( $c ) { return wp_date( 'j.n.', strtotime( $c['start'] . ' 12:00:00 UTC' ) ) . ' bis ' . wp_date( 'j.n.Y', strtotime( $c['ende'] . ' 12:00:00 UTC' ) ); }
 function mxtg_ch_stand( $c, $uid ) {
 	if ( ! function_exists( 'mxz_t' ) ) { return null; }
 	$key = 'mxtg_ch_' . md5( $c['z'] . $c['start'] ); $g = get_transient( $key );
@@ -325,7 +365,7 @@ function mxtg_ch_stand( $c, $uid ) {
 function mxtg_ch_html( $uid ) {
 	$c = mxtg_ch_aktuell(); if ( ! $c ) { return ''; } $s = mxtg_ch_stand( $c, $uid ); if ( ! $s ) { return ''; }
 	$rest = max( 0, (int) round( ( strtotime( $c['ende'] . ' 23:59:59 UTC' ) - strtotime( current_time( 'Y-m-d H:i:s' ) . ' UTC' ) ) / DAY_IN_SECONDS ) );
-	$h = mxtg_level_css() . '<div class="mxk-card mxtg-chcard"><h3>🤝 Challenge der Woche: ' . esc_html( $c['titel'] ) . '</h3>';
+	$h = mxtg_level_css() . '<div class="mxk-card mxtg-chcard"><h3>🤝 Challenge der Woche: ' . esc_html( $c['titel'] ) . '</h3><p class="mxk-small" style="margin:0 0 8px">Läuft von Montag bis Sonntag: <b>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</b></p>';
 	if ( 'dankbarkeit' === $c['z'] ) { $h .= '<p>Dankbarkeit ist ein kurzes Innehalten. Innere Demut heißt nicht, dich klein zu machen, sondern zu merken, dass vieles nicht nur von dir kommt. Auf der Seite schreibst du einen konkreten Satz.</p>'; }
 	$h .= '<p>Alle zählen zusammen: <b>' . (int) $s['summe'] . ' von ' . (int) $c['ziel'] . '</b> ' . esc_html( $c['einheit'] ) . '</p><div class="mxtg-bar"><i style="width:' . (int) $s['pct'] . '%"></i></div>';
 	$h .= '<p class="mxk-small">' . ( $s['pct'] >= 100 ? 'Geschafft! Gemeinsam habt ihr das Ziel erreicht. ' : '' ) . (int) $s['mitglieder'] . ' Mitglieder machen mit · Du hast ' . (int) $s['mein'] . ' beigetragen · noch ' . $rest . ' ' . ( 1 === $rest ? 'Tag' : 'Tage' ) . '</p>';
