@@ -297,9 +297,9 @@ add_action( 'admin_post_mxz_nachtrag', function () {
 	}
 	mxz_antwort( $uid, $c );
 } );
-function mxz_detail( $uid, $c ) {
+function mxz_detail( $uid, $c, $kurz = false ) {
 	$s = mxz_stand( $uid, $c ); $z = $c['slug']; $max = max( 1, max( $s['tage'] ) ); $art = $c['art'];
-	$h = mxz_css_js() . ( function_exists( 'mxa_start_url' ) ? '' : '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Alle Zähler</a></p>' ) . ( 'atem' === $z && function_exists( 'mxat_html' ) ? '<div class="mxk-card"><h3>Atemübungen mit dem Ball</h3><p>Wähle eine Übung. Die Minuten landen automatisch hier im Zähler.</p><p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '">Zu den Atemübungen</a></p></div>' : '' ) . '<div class="mxz" id="mxz-' . esc_attr( $z ) . '"><div class="mxk-card mxz-haupt"><p class="mxk-small">' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . ' · heute</p>'
+	$h = ( $kurz ? '' : mxz_css_js() ) . ( function_exists( 'mxa_start_url' ) || $kurz ? '' : '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Alle Zähler</a></p>' ) . ( 'atem' === $z && function_exists( 'mxat_html' ) ? '<div class="mxk-card"><h3>Atemübungen mit dem Ball</h3><p>Wähle eine Übung. Die Minuten landen automatisch hier im Zähler.</p><p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'atmen' ) ) ) . '">Zu den Atemübungen</a></p></div>' : '' ) . '<div class="mxz" id="mxz-' . esc_attr( $z ) . '"><div class="mxk-card mxz-haupt"><p class="mxk-small">' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . ' · heute</p>'
 		. '<div class="mxz-zahl"><span data-mxz="' . esc_attr( $z ) . ':heute">' . esc_html( $s['heute_txt'] ) . '</span><small data-mxz="' . esc_attr( $z ) . ':klein"> ' . esc_html( $s['klein'] ) . '</small></div>';
 	if ( 'dankbarkeit' !== $z && in_array( $art, array( 'tipp', 'minuten' ), true ) ) { $h .= '<div class="mxz-balken" data-mxzbar="' . esc_attr( $z ) . '"><span style="width:' . (int) $s['pct'] . '%"></span></div>'; }
 	if ( 'minuten' === $art ) {
@@ -320,7 +320,7 @@ function mxz_detail( $uid, $c ) {
 		if ( 'reality' === $z || ! empty( $c['knopf3'] ) ) { $h .= mxz_form( 'mxz_plus', $c, ! empty( $c['knopf3'] ) ? $c['knopf3'] : 'Gerade war ich im Programm', 'mxk-btn mxk-btn2 mxz-zweit', array( 'art' => 'c' ) ); }
 	}
 	$h .= '<p class="mxk-small mxz-meld" aria-live="polite" data-mxz="' . esc_attr( $z ) . ':sub">' . esc_html( $s['sub'] ) . '</p></div>';
-	if ( 'dankbarkeit' === $z ) { $h .= mxz_dank_liste_html( $uid ); }
+if ( ! $kurz ) { 	if ( 'dankbarkeit' === $z ) { $h .= mxz_dank_liste_html( $uid ); } }
 	if ( ! empty( $c['anker'] ) ) {
 		$an = (string) get_user_meta( $uid, 'mxz_anker_' . $z, true );
 		$h .= '<div class="mxk-card"><h3>Mein Anker</h3><p class="mxk-small">Ein Ort oder Moment, der in deinen Träumen oft vorkommt, zum Beispiel die Toilette. Immer dort machst du einen Reality Check.</p>'
@@ -328,29 +328,41 @@ function mxz_detail( $uid, $c ) {
 			. '<input type="text" name="anker" value="' . esc_attr( $an ) . '" maxlength="60" placeholder="z. B. Toilette, Spiegel, Türklinke"><button class="mxk-btn mxk-btn2">Speichern</button></form></div>';
 	}
 	$h .= mxz_gemeinsam( $c ) . mxz_nachtrag_html( $c );
-	$h .= '<div class="mxz-stats">'; foreach ( mxz_stats_text( $c, $s ) as $i => $x ) { $h .= '<div class="mxk-card"><b' . ( 0 === $i ? ' data-mxz="' . esc_attr( $z ) . ':serie"' : ( 1 === $i ? ' data-mxz="' . esc_attr( $z ) . ':woche"' : ' data-mxz="' . esc_attr( $z ) . ':gesamt"' ) ) . '>' . (int) $x[0] . '</b><span>' . esc_html( $x[1] ) . '</span></div>'; } $h .= '</div>';
-	$h .= mxz_erinnert( $uid, $c );
+if ( ! $kurz ) { 	$h .= '<div class="mxz-stats">'; foreach ( mxz_stats_text( $c, $s ) as $i => $x ) { $h .= '<div class="mxk-card"><b' . ( 0 === $i ? ' data-mxz="' . esc_attr( $z ) . ':serie"' : ( 1 === $i ? ' data-mxz="' . esc_attr( $z ) . ':woche"' : ' data-mxz="' . esc_attr( $z ) . ':gesamt"' ) ) . '>' . (int) $x[0] . '</b><span>' . esc_html( $x[1] ) . '</span></div>'; } $h .= '</div>'; }
+	if ( ! $kurz ) { $h .= mxz_erinnert( $uid, $c );
 	$h .= '<div class="mxk-card"><h3>Die letzten 7 Tage</h3><div class="mxz-tage">';
 	foreach ( $s['tage'] as $d => $n ) { $h .= '<div class="mxz-tag"><span class="mxz-sb"><i style="height:' . (int) round( 100 * $n / $max ) . '%"></i></span><b>' . (int) $n . '</b><small>' . esc_html( date_i18n( 'D', strtotime( $d ) ) ) . '</small></div>'; }
-	$h .= '</div></div>';
+	$h .= '</div></div>'; }
 	$opt = ''; foreach ( mxz_ziel_wahl( $c ) as $zz ) { $opt .= '<option value="' . $zz . '"' . selected( $s['ziel'], $zz, false ) . '>' . $zz . '</option>'; }
 	$h .= '<div class="mxk-card mxz-fuss">' . ( $opt ? '<form method="post" class="mxz-f mxz-zf" action="' . esc_url( mxz_post_url() ) . '"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="mxz_ziel"><input type="hidden" name="z" value="' . esc_attr( $z ) . '">' . wp_nonce_field( 'mxz_plus', '_wpnonce', true, false ) . '<label class="mxk-small">Mein Tagesziel <select name="ziel" onchange="this.form.submit()">' . $opt . '</select>' . ( 'minuten' === $art ? ' Minuten' : '' ) . '</label></form>' : '<span></span>' ) . ( 'tagesmal' === $art ? '' : mxz_form( 'mxz_zurueck', $c, 'Letzten Eintrag rückgängig', 'mxk-btn mxk-btn2 mxco-sm' ) ) . '</div>';
 	if ( 'dankbarkeit' !== $z && '' !== trim( $c['hilfe'] ) ) { $zeilen = array_values( array_filter( array_map( 'trim', preg_split( '/\r?\n/', $c['hilfe'] ) ) ) ); $h .= '<div class="mxk-card"><details><summary><b>So geht das</b></summary>'; foreach ( $zeilen as $zl ) { $h .= '<p>' . esc_html( $zl ) . '</p>'; } $h .= '</details></div>'; }
 	return $h . '</div>';
 }
-function mxz_uebersicht( $uid ) {
-	$h = mxz_css_js() . '<div class="mxk-card"><h3>Zähler</h3><p>Kleine Gewohnheiten, die dein Bewusstsein trainieren. Tippe einen Zähler an, um alles zu sehen.</p></div>' . mxz_strip_html( $uid ) . '<div class="mxz-liste">';
-	foreach ( mxz_liste() as $c ) {
-		$s = mxz_stand( $uid, $c );
-		$h .= '<div class="mxk-card"><div><h3>' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</h3><p class="mxk-small">Heute: ' . esc_html( $s['heute_txt'] . ' ' . ( 'tipp' === $c['art'] || 'minuten' === $c['art'] ? $s['klein'] : '' ) ) . ' · ' . (int) $s['serie'] . ' Tage in Folge</p></div><a class="mxk-btn" href="' . esc_url( mxz_url( $c ) ) . '">Öffnen</a></div>';
+function mxz_statistik_html( $uid ) {
+	$liste = mxz_liste(); if ( ! $liste ) { return ''; }
+	$h = mxz_css_js() . '<div class="mxk-card"><h3>Meine Übungen</h3><p class="mxk-small">Serie, Woche und Gesamt für jeden Zähler.</p></div>';
+	foreach ( $liste as $c ) {
+		$s = mxz_stand( $uid, $c ); $max = max( 1, max( $s['tage'] ) );
+		$h .= '<div class="mxk-card"><h3>' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</h3><div class="mxz-stats" style="margin-bottom:10px">';
+		foreach ( mxz_stats_text( $c, $s ) as $x ) { $h .= '<div class="mxk-card"><b>' . (int) $x[0] . '</b><span>' . esc_html( $x[1] ) . '</span></div>'; }
+		$h .= '</div><div class="mxz-tage">';
+		foreach ( $s['tage'] as $d => $n ) { $h .= '<div class="mxz-tag"><span class="mxz-sb"><i style="height:' . (int) round( 100 * $n / $max ) . '%"></i></span><b>' . (int) $n . '</b><small>' . esc_html( date_i18n( 'D', strtotime( $d . ' 12:00:00' ) ) ) . '</small></div>'; }
+		$h .= '</div>' . mxz_erinnert( $uid, $c ) . '</div>';
+		if ( 'dankbarkeit' === $c['slug'] ) { $h .= mxz_dank_liste_html( $uid ); }
 	}
-	$h .= '</div>'; $g = ''; foreach ( mxz_liste() as $c ) { $x = mxz_gemeinsam( $c ); if ( $x ) { $g .= '<p class="mxk-small" style="margin:.3em 0"><b>' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . ':</b> ' . trim( preg_replace( '~^.*?Gemeinsam heute: ~s', '', strip_tags( $x, '<b>' ) ) ) . '</p>'; } }
-	if ( $g ) { $h .= '<div class="mxk-card mxz-gem" style="margin-top:12px"><h3>&#127758; Gemeinsam heute</h3>' . $g . '</div>'; }
 	return $h;
 }
+function mxz_uebersicht( $uid ) {
+	$liste = mxz_liste(); if ( ! $liste ) { return '<div class="mxk-card"><p>Es sind gerade keine Zähler aktiv.</p></div>'; }
+	$z = isset( $_GET['z'] ) ? sanitize_key( wp_unslash( $_GET['z'] ) ) : ''; if ( ! isset( $liste[ $z ] ) ) { $z = (string) array_key_first( $liste ); }
+	$h = mxz_css_js() . '<style>.mxz-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}.mxz-tabs a{flex:0 0 auto;min-height:46px;padding:0 14px;display:flex;align-items:center;gap:6px;border-radius:14px;border:1px solid rgba(128,128,128,.4);text-decoration:none!important;font-weight:700;font-size:15px;color:inherit!important;white-space:nowrap;box-sizing:border-box}.mxz-tabs a.on{background:#c9a13b;border-color:#c9a13b;color:#1b1533!important}</style><div class="mxz-tabs" id="mxz-tabs">';
+	foreach ( $liste as $c ) { $h .= '<a data-p="' . esc_attr( $c['slug'] ) . '" class="' . ( $c['slug'] === $z ? 'on' : '' ) . '" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => $c['slug'] ) ) ) . '">' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</a>'; }
+	$h .= '</div>';
+	foreach ( $liste as $c ) { $h .= '<div class="mxz-pane" data-p="' . esc_attr( $c['slug'] ) . '" style="display:' . ( $c['slug'] === $z ? 'block' : 'none' ) . '">' . mxz_detail( $uid, $c, true ) . '</div>'; }
+	return $h . '<script>(function(){var t=document.getElementById("mxz-tabs");if(!t)return;t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();var p=a.getAttribute("data-p");t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});document.querySelectorAll(".mxz-pane").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"})})})();</script>';
+}
 function mxz_ansicht( $uid ) {
-	$z = isset( $_GET['z'] ) ? sanitize_key( wp_unslash( $_GET['z'] ) ) : ''; $c = $z ? mxz_c( $z ) : null;
-	return $c ? mxz_detail( $uid, $c ) : mxz_uebersicht( $uid );
+	return mxz_uebersicht( $uid );
 }
 add_filter( 'mxco_tabs', function ( $t ) {
 	$n = array(); $e = array( 'Zähler', mxco_url( array( 'ansicht' => 'zaehler' ) ) );

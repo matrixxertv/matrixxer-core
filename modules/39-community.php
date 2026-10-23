@@ -147,6 +147,7 @@ function mxco_streak( $uid ) {
 // ===========================================================================
 // 4) Aktionen (Start, weiter, Eintrag, Antwort)
 // ===========================================================================
+function mxco_zurueck( $url ) { return '<p class="mxco-zurueck" style="margin:0 0 14px"><a href="' . esc_url( $url ) . '" style="display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 18px;border-radius:14px;border:1.5px solid rgba(128,128,128,.55);font-weight:700;font-size:15px;text-decoration:none;color:inherit;box-sizing:border-box">&larr; Zurück</a></p>'; }
 function mxco_back( $args = array(), $anchor = '' ) { wp_safe_redirect( mxco_url( $args ) . $anchor ); exit; }
 function mxco_limit( $uid, $max = 40 ) {
 	$k = 'mxco_rl_' . $uid; $n = (int) get_transient( $k );
@@ -422,7 +423,7 @@ function mxco_lesen( $uid, $weeks, $cur ) {
 	$cnt = mxco_counts();
 	$w = isset( $_GET['lw'] ) ? (int) $_GET['lw'] : 0;
 	if ( $w && isset( $weeks[ $w ] ) ) {
-		$h = '<p class="mxco-zur2"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen' ) ) ) . '">&larr; Alle Themen</a></p><h3 class="mxco-h">Beiträge zu Woche ' . (int) $w . ': ' . esc_html( $weeks[ $w ]['titel'] ) . '</h3>';
+		$h = mxco_zurueck( mxco_url( array( 'ansicht' => 'lesen' ) ) ) . '<h3 class="mxco-h">Beiträge zu Woche ' . (int) $w . ': ' . esc_html( $weeks[ $w ]['titel'] ) . '</h3>';
 		if ( $w > $cur ) { $h .= '<p class="mxk-small">Diese Woche ist für dich noch nicht geöffnet. Du kannst lesen, antworten geht erst, wenn du dort bist.</p>'; }
 		return $h . mxco_feed( $uid, $w, $cur, true );
 	}

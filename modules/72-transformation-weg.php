@@ -202,7 +202,7 @@ function mxtf_sitzung_init( $s, $wdh ) {
 function mxtf_sitzung_html( $id ) {
 	$alle = mxtf_sitzungen(); if ( ! isset( $alle[ $id ] ) ) { return '<div class="mxk-card"><p>Diese Sitzung gibt es nicht.</p></div>'; }
 	$s = $alle[ $id ]; $p = mxtf_prog();
-	$zur = '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url() ) . '">&larr; Zu Mein Weg (Pause)</a></p>';
+	$zur = mxco_zurueck( mxtf_url() );
 	if ( 'link' === $s['typ'] ) {
 		$fertig = isset( $p['done'][ $id ] );
 		return $zur . '<div class="mxk-card"><p class="mxk-small">' . esc_html( $s['modul'] ) . ' · Sitzung ' . (int) $s['nr'] . '</p><h3>' . esc_html( $s['titel'] ) . '</h3><p>' . esc_html( $s['text'] ) . '</p><p><a class="mxk-btn" href="' . esc_url( mxtf_url( array( 't' => $s['ziel'] ) ) ) . '">Jetzt öffnen</a> ' . mxtf_form( 'mxtf_s_link', array( 's' => $id ), $fertig ? '✔ Erledigt, weiter' : 'Erledigt, weiter', 'mxk-btn mxk-btn2' ) . '</p></div>';

@@ -271,7 +271,7 @@ function mxkt_css() {
 function mxkt_html() {
 	$h = mxkt_css() . ( function_exists( 'mxtf_css' ) ? mxtf_css() : '' ) . '<div class="mxkt">';
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
-	$zur = '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxkt_url() ) . '">&larr; Klartraum-Unterricht</a></p>';
+	$zur = mxco_zurueck( mxkt_url() );
 	$items = mxkt_items();
 	if ( 'gespraech' === $v ) {
 		$k = sanitize_key( wp_unslash( $_GET['k'] ?? 'frei' ) );

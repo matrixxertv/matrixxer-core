@@ -460,7 +460,7 @@ function mxa_bereich_woche_html( $uid ) {
 	$s = function_exists( 'mxco_stand' ) ? mxco_stand( $uid ) : array();
 	$weeks = function_exists( 'mxco_weeks' ) ? mxco_weeks() : array();
 	if ( ! $s || ! $weeks ) {
-		return '<div class="mxk-card mxa-ber-sec"><h3>Meine Woche</h3><p>Du hast die Community noch nicht gestartet.</p><p><a class="mxk-btn" href="' . esc_url( mxco_url() ) . '">Zur Community</a></p></div>';
+		return '<div class="mxk-card mxa-ber-sec"><h3>Meine Woche</h3><p>Du hast die Community noch nicht gestartet.</p></div>';
 	}
 	$cur = count( $s ); $max = count( $weeks ); $wk = $weeks[ $cur ] ?? null;
 	if ( ! $wk ) { return ''; }
@@ -477,8 +477,7 @@ function mxa_bereich_woche_html( $uid ) {
 		. '<li style="padding:6px 0"><b>Diese Woche bearbeitet:</b> an ' . $tage . ' von 7 Tagen</li>'
 		. '<li style="padding:6px 0"><b>Aktuelle Aufgabe:</b> ' . esc_html( $wk['titel'] ) . '</li>'
 		. ( $streak >= 2 ? '<li style="padding:6px 0"><b>🔥 ' . (int) $streak . ' Tage in Folge</b></li>' : '' )
-		. '</ul>'
-		. '<p style="margin:0"><a class="mxk-btn" href="' . esc_url( mxco_url() ) . '">Meine Woche öffnen</a></p></div>';
+		. '</ul></div>';
 	return $h;
 }
 function mxa_bereich_atem_html( $uid ) {
@@ -513,6 +512,7 @@ function mxa_bereich_atem_html( $uid ) {
 }
 function mxa_bereich_uebungen_html( $uid ) {
 	if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_stand' ) ) { return ''; }
+	if ( function_exists( 'mxz_statistik_html' ) ) { return mxz_statistik_html( $uid ); }
 	$z = array( 'atem' => 'Atmen', 'meditation' => 'Meditieren', 'reality' => 'Reality Check', 'bewusst' => 'Bewusst werden', 'dankbarkeit' => 'Dankbarkeit' ); $zeilen = '';
 	foreach ( $z as $slug => $name ) {
 		$c = mxz_c( $slug ); if ( ! $c ) { continue; }
@@ -520,7 +520,7 @@ function mxa_bereich_uebungen_html( $uid ) {
 		$zeilen .= '<li><b>' . esc_html( $c['icon'] . ' ' . $name ) . '</b><br><span class="mxk-small">Heute ' . (int) $st['heute'] . $u . ' · letzte 7 Tage ' . (int) $st['woche'] . $u . ' · insgesamt ' . (int) $st['gesamt'] . $u . '</span></li>';
 	}
 	if ( '' === $zeilen ) { return ''; }
-	return '<div class="mxk-card mxa-ber-sec"><h3>Meine täglichen Übungen</h3><ul class="mxa-ber-ul">' . $zeilen . '</ul><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Übung eintragen</a></p></div>';
+	return '<div class="mxk-card mxa-ber-sec"><h3>Meine täglichen Übungen</h3><ul class="mxa-ber-ul">' . $zeilen . '</ul></div>';
 }
 function mxa_reise_karte( $uid ) {
 	$uid = (int) $uid; if ( ! function_exists( 'mxtg_werte' ) ) { return ''; }
@@ -570,7 +570,7 @@ function mxa_reise_karte( $uid ) {
 		$h .= '<h4 class="mxr-h">🎁 Mein Geschenk</h4>';
 		if ( $n ) { $h .= '<p class="mxk-small" style="margin:0">Nächstes Geschenk nach ' . esc_html( $n['label'] ) . ': <b>' . esc_html( $n['titel'] ) . '</b> · ' . (int) $tage . ' von ' . (int) $n['tage'] . ' Tagen</p><div class="mxr-bar"><i style="width:' . (int) min( 100, round( 100 * $tage / $n['tage'] ) ) . '%"></i></div>'; }
 		else { $h .= '<p class="mxk-small" style="margin:0">Alle Geschenke sind freigeschaltet. Danke, dass du dabeibleibst!</p>'; }
-		$h .= $wahl ? '<p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Wähle jetzt deinen Kurs</a></p>' : '<p class="mxk-small"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Alle Geschenke ansehen</a></p>';
+		$h .= $wahl ? '<p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Wähle jetzt deinen Kurs</a></p>' : '';
 	}
 	// Bereich Level
 	$pl = '<h4>Die 9 Level</h4><ul class="mxr-lv">';
@@ -588,7 +588,7 @@ function mxa_reise_karte( $uid ) {
 		$pw = '<h4>Du bist in Woche ' . (int) $cur . ' von ' . (int) $max . '</h4><div class="mxr-w">';
 		foreach ( $weeks as $nr => $x ) {
 			$cl = $nr < $cur ? 'd' : ( $nr === $cur ? 'c' : '' ); $mil = in_array( $nr, array( 4, 10, 26, $max ), true ) ? ' m' : '';
-			$pw .= '<a href="' . esc_url( mxco_url( array( 'woche' => $nr ) ) ) . '" class="' . $cl . $mil . '" title="' . esc_attr( 'Woche ' . $nr . ': ' . $x['titel'] ) . '">' . ( 'c' === $cl ? 'Du bist hier · ' . (int) $nr : (int) $nr ) . '</a>';
+			$pw .= '<a role="presentation" style="cursor:default" class="' . $cl . $mil . '" title="' . esc_attr( 'Woche ' . $nr . ': ' . $x['titel'] ) . '">' . ( 'c' === $cl ? 'Du bist hier · ' . (int) $nr : (int) $nr ) . '</a>';
 		}
 		$pw .= '</div>';
 	}
@@ -622,12 +622,12 @@ function mxa_bereich_html( $uid ) {
 		. '.mxa .mxa-ber-sec a.mxk-btn{background:#7c4dff!important;color:#fff!important;border:0!important}'
 		. '.mxa .mxa-ber-sec a.mxk-btn2{background:transparent!important;color:#e6e1ff!important;border:1px solid rgba(255,255,255,.28)!important}'
 		. '</style><div class="mxa-ber"><h2>Mein Fortschritt</h2>'
-		. '<p class="mxa-ber-lead">Deine Woche, deine Übungen, dein Level, deine Abzeichen und deine Reise.</p>';
+		. '<p class="mxa-ber-lead">Deine komplette Statistik aus der Community.</p>';
 	if ( function_exists( 'mxtg_fortschritt_html' ) ) { $h .= mxtg_fortschritt_html( $uid ); }
 	$h .= mxa_bereich_woche_html( $uid );
 	$h .= mxa_bereich_uebungen_html( $uid );
-	$h .= mxa_reise_karte( $uid );
-	$h .= mxa_bereich_mails_html( $uid );
+	$mehr = mxa_reise_karte( $uid ) . mxa_bereich_mails_html( $uid );
+	if ( '' !== $mehr ) { $h .= '<details class="mxa-mehr" style="margin:6px 0 14px"><summary style="cursor:pointer;font-weight:700;font-size:17px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.25);min-height:46px;box-sizing:border-box;list-style:none">Mehr: Reise &amp; E-Mail-Einstellungen</summary><div style="margin-top:12px">' . $mehr . '</div></details>'; }
 	return $h . '</div>';
 }
 add_filter( 'mxco_tabs', function ( $t ) {
@@ -674,8 +674,7 @@ add_filter( 'mxco_oben', function ( $h, $uid ) {
 		. '.mxco-tabs a[href*="ansicht=reise"],.mxco-tabs a[href*="ansicht=geschenke"]{box-shadow:inset 0 -3px 0 #ff8fd0}'
 		. '</style>';
 	if ( '' !== $a ) {
-		$alle = ( 'zaehler' === $a && ! empty( $_GET['z'] ) ) || 'rc' === $a ? '<a href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Alle Zähler</a>' : '';
-		return $css . '<p class="mxco-zur"><a href="' . esc_url( mxa_ist_app() ? mxa_start_url() : mxco_url() ) . '">&larr; ' . ( function_exists( 'mxp_ansichten' ) && in_array( $a, mxp_ansichten(), true ) ? 'Zurück zur Community' : 'Zurück zur Übersicht' ) . '</a>' . $alle . '</p>' . $h;
+		return $css . mxco_zurueck( mxa_ist_app() ? mxa_start_url() : mxco_url() ) . $h;
 	}
 	$portal = '';
 	if ( function_exists( 'mxu_name' ) ) {

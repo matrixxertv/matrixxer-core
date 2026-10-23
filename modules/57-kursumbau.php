@@ -396,7 +396,7 @@ function mxmd_html( $uid ) {
 		return $h . '</div></div>';
 	}
 
-	$h = $css . '<p class="mxmd-zur"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'mediathek' ) ) ) . '">&larr; Zur Mediathek</a></p>';
+	$h = $css . mxco_zurueck( mxco_url( array( 'ansicht' => 'mediathek' ) ) );
 	$h .= '<h2 class="mxco-titel">' . esc_html( $teile[ $teil ][1] ) . '</h2><p>' . esc_html( $teile[ $teil ][2] ) . '</p>';
 
 	if ( 'frequenzen' === $teil ) {
