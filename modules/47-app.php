@@ -61,6 +61,7 @@ function mxa_kacheln() {
 		$u = (string) ( $x[3] ?? '' );
 		if ( false !== strpos( $u, 'ansicht=geschichten' ) || false !== strpos( $u, 'ansicht=tag' ) ) { continue; }
 		if ( false !== strpos( $u, 'ansicht=bereich' ) ) { $x[1] = 'Mein Fortschritt'; $x[2] = 'Woche, Übungen, Level, Abzeichen und Reise'; }
+		if ( false !== strpos( $u, 'ansicht=atmen' ) || false !== strpos( $u, 'z=atem' ) ) { $x[1] = 'Atmen, Meditation, Suggestion'; $x[2] = ''; $x[3] = mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ); }
 		$k[] = $x;
 	}
 	if ( false ) { $k = array_merge( array( array( '🌱', '52 Wochen Programm', 'Ein Jahr, Woche für Woche', mxco_url( array( 'ansicht' => 'programm' ) ), 'prog' ) ), $k ); }
@@ -96,7 +97,7 @@ function mxa_css_kacheln() {
 	. '</style>';
 }
 function mxa_tab_icons() {
-	$icons = array( 'programm' => array( '🌱', 'Ein Jahr, Woche für Woche' ), 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls, Aufgabe, Journal' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', '52-Wochen-Programm' ), 'klartraum' => array( '🌌', 'Dein Einzelunterricht' ), 'privat' => array( '🔒', 'Tagebuch, Körper, Muster' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'nachtlabor' => array( '🔬', 'Klartraum üben' ), 'atmen' => array( '🌬', 'Atemübungen' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
+	$icons = array( 'programm' => array( '🌱', 'Ein Jahr, Woche für Woche' ), 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls, Aufgabe, Journal' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', '52-Wochen-Programm' ), 'klartraum' => array( '🌌', 'Dein Einzelunterricht' ), 'privat' => array( '🔒', 'Tagebuch, Körper, Muster' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'nachtlabor' => array( '🔬', 'Klartraum üben' ), 'atmen' => array( '🌬', '' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
 		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'geschichten' => array( '⭐', 'Erfolgsgeschichten' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ), 'portal' => array( '🧭', 'Dein privater Bereich' ), 'transformation' => array( '🦋', 'Nur für dich' ) );
 	return $icons;
 }
