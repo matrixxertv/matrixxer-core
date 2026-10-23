@@ -275,7 +275,7 @@ function mxa_allgemein() {
 		array( '🎬', 'Lernvideos', 'Unsere Videos im Überblick', $m . '/matrixxer-youtube-videos-uebersicht/' ),
 		array( '📚', 'Matrix Wissen', 'Artikel und Hintergründe', $m . '/matrix-wissen/' ),
 		array( '✍️', 'Blog', 'Alle Beiträge', $m . '/blog-2/' ),
-		array( '🎬', 'Mediathek', 'Awakening, Interviews und Frequenzen', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'mediathek' ) ) : $m . '/community/?ansicht=mediathek' ),
+		array( '🎬', 'Mediathek', 'Awakening, Interviews und Frequenzen', function_exists( 'mxmd_basis_url' ) ? mxmd_basis_url() : $m . '/mediathek/' ),
 		array( '💼', 'Partner werden', 'Geld verdienen als Affiliate', $m . '/partner-anmeldung/' ),
 	);
 	return apply_filters( 'mxa_allgemein', $l );

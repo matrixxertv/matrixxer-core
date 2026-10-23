@@ -336,17 +336,56 @@ function mxmd_seite() {
 
 // Community-Reiter "Mediathek"
 function mxmd_aktiv_id() { $i = mxmd_neu_id(); return $i && 'publish' === get_post_status( $i ) ? $i : 0; }
-add_filter( 'mxco_tabs', function ( $t ) { if ( mxmd_aktiv_id() || function_exists( 'mxfq_html' ) ) { $t['mediathek'] = array( 'Mediathek', mxco_url( array( 'ansicht' => 'mediathek' ) ) ); } return $t; } );
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'mediathek' === $ans ? mxmd_html( $uid ) : $x; }, 10, 3 );
+// Die Mediathek ist eine öffentliche Seite (ohne Anmeldung), nicht mehr Teil der Community
+function mxmd_seite_id() {
+	$id = (int) get_option( 'mxmd_seite', 0 );
+	if ( $id && 'publish' === get_post_status( $id ) ) { return $id; }
+	return 0;
+}
+add_action( 'init', function () {
+	if ( mxmd_seite_id() || get_option( 'mxmd_seite_versucht' ) || ! function_exists( 'mxmd_aktiv_id' ) ) { return; }
+	update_option( 'mxmd_seite_versucht', 1, false );
+	$vorh = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 's' => '[mx_mediathek]', 'numberposts' => 1, 'fields' => 'ids' ) );
+	if ( $vorh ) { update_option( 'mxmd_seite', (int) $vorh[0], false ); return; }
+	$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Mediathek', 'post_name' => 'mediathek', 'post_content' => '[mx_mediathek]' ) );
+	if ( $id && ! is_wp_error( $id ) ) { update_option( 'mxmd_seite', (int) $id, false ); }
+}, 30 );
+function mxmd_basis_url() { $id = mxmd_seite_id(); return $id ? get_permalink( $id ) : mxco_url( array( 'ansicht' => 'mediathek' ) ); }
+add_filter( 'body_class', function ( $c ) { $id = mxmd_seite_id(); if ( $id && is_page( $id ) ) { $c[] = 'mxk-seite'; $c[] = 'mxco-seite'; $c[] = 'mxmd-oeffentlich'; } return $c; } );
+add_shortcode( 'mx_mediathek', function () {
+	$GLOBALS['mxfq_public'] = 1;
+	$h = '<div class="mxk mxco mxmd-pub">' . mxmd_html( get_current_user_id() );
+	if ( ! is_user_logged_in() && function_exists( 'mxco_url' ) ) {
+		$h .= '<div class="mxk-card" style="margin-top:18px"><h3 style="margin:0 0 6px">Mehr aus der Matrixxer Community</h3><p>Das 52-Wochen-Programm mit Impuls, Aufgabe und Frage jede Woche, Tagebuch, Atemübungen und vieles mehr. Kostenlos.</p><p style="margin:0"><a class="mxk-btn" href="' . esc_url( mxco_url() ) . '">Kostenlos in der Community starten</a></p></div>';
+	}
+	return $h . '</div>';
+} );
+// Alte Community-Links (?ansicht=mediathek und ?ansicht=frequenzen) führen zur öffentlichen Seite
+add_action( 'template_redirect', function () {
+	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! mxmd_seite_id() ) { return; }
+	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
+	if ( 'mediathek' !== $a && 'frequenzen' !== $a ) { return; }
+	$args = array(); if ( 'frequenzen' === $a ) { $args['teil'] = 'frequenzen'; } elseif ( ! empty( $_GET['teil'] ) ) { $args['teil'] = sanitize_key( wp_unslash( $_GET['teil'] ) ); }
+	if ( ! empty( $_GET['kat'] ) ) { $args['kat'] = sanitize_key( wp_unslash( $_GET['kat'] ) ); }
+	wp_safe_redirect( add_query_arg( $args, mxmd_basis_url() ), 301 ); exit;
+}, 5 );
+// Videos der Mediathek sind für alle sichtbar
+add_action( 'init', function () {
+	if ( get_option( 'mxmd_pub_1' ) || ! function_exists( 'mxmd_aktiv_id' ) ) { return; }
+	$k = mxmd_aktiv_id(); if ( ! $k ) { return; }
+	update_option( 'mxmd_pub_1', 1, false );
+	foreach ( get_posts( array( 'post_type' => 'mx_lektion', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_mxk_kurs', 'meta_value' => $k, 'suppress_filters' => true ) ) as $lid ) { update_post_meta( $lid, '_mxk_vorschau', '1' ); }
+}, 40 );
 function mxmd_teile() {
 	return array(
 		'kongress'    => array( '🌅', 'Awakening Kongress', 'Global Awakening Onlinekongress', array( 'Onlinekongress', 'Kongress', 'Awakening', 'Global Awakening' ) ),
 		'interviews'  => array( '🎙', 'Interviews', 'Matrixxer Interviews', array( 'Interviews', 'Interview' ) ),
+		'zoom'        => array( '🎥', 'Live-Meetings', 'Zoom Live Meetings 2021 bis 2024', array( 'Zoom', 'Live' ) ),
 		'frequenzen'  => array( '🔊', 'Frequenzen und Binaurale Beats', 'Lieblingsfrequenzen, Klänge und binaurale Beats', array() ),
 	);
 }
 function mxmd_teil_url( $teil ) {
-	return mxco_url( array( 'ansicht' => 'mediathek', 'teil' => $teil ) );
+	return add_query_arg( 'teil', $teil, mxmd_basis_url() );
 }
 function mxmd_abschnitt_treffer( $name, $keys ) {
 	$n = mb_strtolower( (string) $name );
@@ -388,6 +427,7 @@ function mxmd_html( $uid ) {
 	if ( ! isset( $teile[ $teil ] ) ) {
 		$h = $css . '<div class="mxmd-hub"><h2 class="mxco-titel">Mediathek</h2><p>Wähle einen Bereich.</p><div class="mxmd-g">';
 		foreach ( $teile as $slug => $x ) {
+			if ( 'zoom' === $slug && ! mxmd_lektionen_fuer( 'zoom' ) ) { continue; }
 			$n = 'frequenzen' === $slug
 				? ( function_exists( 'mxfq_html' ) ? 'Lieblingsfrequenzen' : '' )
 				: ( ( $c = count( mxmd_lektionen_fuer( $slug ) ) ) ? $c . ( 1 === $c ? ' Video' : ' Videos' ) : $x[2] );
@@ -396,7 +436,7 @@ function mxmd_html( $uid ) {
 		return $h . '</div></div>';
 	}
 
-	$h = $css . mxco_zurueck( mxco_url( array( 'ansicht' => 'mediathek' ) ) );
+	$h = $css . mxco_zurueck( mxmd_basis_url() );
 	$h .= '<h2 class="mxco-titel">' . esc_html( $teile[ $teil ][1] ) . '</h2><p>' . esc_html( $teile[ $teil ][2] ) . '</p>';
 
 	if ( 'frequenzen' === $teil ) {

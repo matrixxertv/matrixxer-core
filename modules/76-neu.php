@@ -18,7 +18,7 @@ function mxnw_funktionen() {
 		array( '🔬', 'Nachtlabor', 'Klartraum üben: Reality-Check- und Austrittszähler, Tagesschritte, Wecker-Plan fürs Traumfenster, das komplette Traumjournal, die Intention für die Nacht, ein hypnotischer Entspannungs-Bildschirm mit Klang und deinem Satz, Traumzeichen, deine 28-Tage-Kurve und ein Lehrplan mit einer Lektion und Übung pro Woche.', '' ),
 		array( '🔢', 'Zähler', 'Sechs Zähler für den Alltag: Reality Check, Bewusst geworden, Dankbarkeit, Meditation, Austritts-Versuche und Atemübung.', '' ),
 		array( '🔮', 'FLUX', 'Die Frage der Woche an FLUX: Stelle hier deine persönliche Frage.', '' ),
-		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews, Frequenzen und binaurale Beats zum Anschauen und Anhören. Du findest sie im Menü.', '' ),
+		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews, Live-Meetings, Frequenzen und binaurale Beats zum Anschauen und Anhören, für alle ohne Anmeldung. Du findest sie im Menü der Website.', '' ),
 		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start.', '' ),
 		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus, Ernährung und Muster. Es zeigt dir, was zusammenhängt.', '' ),
 		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger, kommt ab 2027 und gehört nicht zur kostenlosen Community: Wissens-KI, Wandel, Klartraum-Unterricht und Übungsreihen.', 'portal' ),
@@ -32,6 +32,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-23' => array(
+			array( 'neu', '<b>Mediathek</b>: jetzt eine öffentliche Seite für alle, ohne Anmeldung, mit Kongress, Interviews, Live-Meetings, Frequenzen und binauralen Beats.' ),
 			array( 'neu', '<b>Logbuch</b>: alles in kleinen Kacheln (Tagebuch, Stimmung, Körper, Zyklus, Ernährung und mehr, dazu Verlauf, Was fällt auf? und Einstellungen). Tippst du eine an, öffnet sie sich direkt darunter.' ),
 			array( 'neu', '<b>Erinnerung nach einer Pause</b>: in Mein Fortschritt einschaltbar. Nach 3 Tagen ohne Besuch kommt eine freundliche Mail, nur eine pro Pause.' ),
 			array( 'neu', '<b>52 Wochen Programm</b>: Start und Programm stehen jetzt an einer Stelle, die doppelte Kachel entfällt.' ),

@@ -89,6 +89,10 @@ add_action( 'init', function () {
 	}
 }, 1 );
 
+function mxfq_url( $a = array() ) {
+	if ( ! empty( $GLOBALS['mxfq_public'] ) && function_exists( 'mxmd_basis_url' ) ) { return add_query_arg( array_merge( array( 'teil' => 'frequenzen' ), $a ), mxmd_basis_url() ); }
+	return mxco_url( array_merge( array( 'ansicht' => 'frequenzen' ), $a ) );
+}
 function mxfq_html( $uid ) {
 	$kats = mxfq_kats(); $fk = isset( $_GET['kat'] ) ? sanitize_key( wp_unslash( $_GET['kat'] ) ) : ''; if ( ! isset( $kats[ $fk ] ) ) { $fk = ''; }
 	$css = '<style>.mxfq-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.mxfq-chips a{padding:7px 14px;border-radius:99px;background:rgba(124,77,255,.12);color:inherit;text-decoration:none;font-size:14px}.mxfq-chips a.an{background:#6a3df0;color:#fff}'
@@ -99,8 +103,8 @@ function mxfq_html( $uid ) {
 	$m = isset( $_GET['mxfq_m'] ) ? sanitize_key( wp_unslash( $_GET['mxfq_m'] ) ) : '';
 	$meld = array( 'ok' => 'Danke! Wir schauen es uns an und schalten es frei.', 'zuoft' => 'Für heute hast du schon genug eingesendet. Morgen gern wieder.', 'link' => 'Bitte Titel, einen Satz und einen Link zu einem öffentlichen Video (YouTube, Vimeo oder SoundCloud) angeben.', 'heil' => 'Bitte ohne Heil- oder Gesundheitsversprechen formulieren, zum Beispiel „fühlt sich für mich entspannend an“.', 'abgelaufen' => 'Die Seite war zu lange offen. Bitte lade sie neu.', 'fehler' => 'Das hat nicht geklappt. Bitte versuche es noch einmal.' );
 	if ( isset( $meld[ $m ] ) ) { $h .= '<div class="mxk-card"><p style="margin:0"><b>' . esc_html( $meld[ $m ] ) . '</b></p></div>'; }
-	$h .= '<div class="mxfq-chips"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'frequenzen' ) ) ) . '" class="' . ( '' === $fk ? 'an' : '' ) . '">Alle</a>';
-	foreach ( $kats as $s => $n ) { $h .= '<a href="' . esc_url( mxco_url( array( 'ansicht' => 'frequenzen', 'kat' => $s ) ) ) . '" class="' . ( $s === $fk ? 'an' : '' ) . '">' . esc_html( $n ) . '</a>'; }
+	$h .= '<div class="mxfq-chips"><a href="' . esc_url( mxfq_url() ) . '" class="' . ( '' === $fk ? 'an' : '' ) . '">Alle</a>';
+	foreach ( $kats as $s => $n ) { $h .= '<a href="' . esc_url( mxfq_url( array( 'kat' => $s ) ) ) . '" class="' . ( $s === $fk ? 'an' : '' ) . '">' . esc_html( $n ) . '</a>'; }
 	$h .= '</div>';
 	$args = array( 'post_type' => 'mx_freq', 'post_status' => 'publish', 'posts_per_page' => 100, 'meta_key' => 'mxfq_herzen', 'orderby' => array( 'date' => 'DESC' ), 'no_found_rows' => true );
 	unset( $args['meta_key'] ); if ( $fk ) { $args['meta_query'] = array( array( 'key' => 'mxfq_kat', 'value' => $fk ) ); }
@@ -111,9 +115,9 @@ function mxfq_html( $uid ) {
 		$von = 'mitglied' === get_post_meta( $p->ID, 'mxfq_von', true ) ? 'Von der Community' : 'Von Matrixxer'; $mp3 = $l && (bool) preg_match( '~\.mp3$~i', (string) wp_parse_url( $l, PHP_URL_PATH ) );
 		$h .= '<div class="mxk-card mxfq-k" id="mxfq-' . (int) $p->ID . '"><div><h3>' . esc_html( $p->post_title ) . '</h3><p class="mxk-small" style="margin:0">' . esc_html( $p->post_excerpt ) . '</p><span class="von">' . esc_html( $kn . ' · ' . $von ) . '</span></div><div class="mxfq-akt">'
 			. ( $l && ! $mp3 ? '<a class="mxk-btn" href="' . esc_url( $l ) . '" target="_blank" rel="noopener nofollow ugc">Anhören</a>' : '' )
-			. '<form method="post" style="margin:0"><input type="hidden" name="mxfq_fe" value="1"><input type="hidden" name="mxfq_akt" value="herz"><input type="hidden" name="id" value="' . (int) $p->ID . '"><input type="hidden" name="_wpnonce" value="' . esc_attr( $n ) . '"><button class="mxfq-herz' . ( $an ? ' an' : '' ) . '" title="Gefällt mir">' . ( $an ? '❤️' : '🤍' ) . ' ' . $c . '</button></form></div>' . ( $mp3 ? '<audio controls preload="none" style="width:100%;flex-basis:100%" src="' . esc_url( $l ) . '"></audio>' : '' ) . '</div>';
+			. ( ! is_user_logged_in() ? '<span class="mxfq-herz">🤍 ' . $c . '</span></div>' . ( $mp3 ? '<audio controls preload="none" style="width:100%;flex-basis:100%" src="' . esc_url( $l ) . '"></audio>' : '' ) . '</div>' : '<form method="post" style="margin:0"><input type="hidden" name="mxfq_fe" value="1"><input type="hidden" name="mxfq_akt" value="herz"><input type="hidden" name="id" value="' . (int) $p->ID . '"><input type="hidden" name="_wpnonce" value="' . esc_attr( $n ) . '"><button class="mxfq-herz' . ( $an ? ' an' : '' ) . '" title="Gefällt mir">' . ( $an ? '❤️' : '🤍' ) . ' ' . $c . '</button></form></div>' . ( $mp3 ? '<audio controls preload="none" style="width:100%;flex-basis:100%" src="' . esc_url( $l ) . '"></audio>' : '' ) . '</div>' );
 	}
-	if ( mxfq_einsenden_an() ) {
+	if ( mxfq_einsenden_an() && is_user_logged_in() ) {
 		$h .= '<div class="mxk-card mxfq-form" id="mxfq-form"><h3>Deine Lieblingsfrequenz teilen</h3><p class="mxk-small">Wir schauen jede Einsendung an, bevor sie erscheint.</p><form method="post"><input type="hidden" name="mxfq_fe" value="1"><input type="hidden" name="mxfq_akt" value="senden"><input type="hidden" name="_wpnonce" value="' . esc_attr( $n ) . '">'
 			. '<label>Titel<input type="text" name="titel" maxlength="80" required></label><label>Link zu einem öffentlichen Video (YouTube, Vimeo, SoundCloud)<input type="url" name="link" placeholder="https://" required></label>'
 			. '<label>Ein Satz dazu (ohne Heil- oder Gesundheitsversprechen)<input type="text" name="satz" maxlength="200" required></label><label>Kategorie<select name="kat">';

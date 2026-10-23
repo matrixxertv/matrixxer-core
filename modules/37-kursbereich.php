@@ -215,6 +215,7 @@ function mxk_can_view_lektion( $lektion_id ) {
 	if ( current_user_can( 'edit_post', $lektion_id ) ) { return true; }
 	if ( get_post_meta( $lektion_id, '_mxk_vorschau', true ) ) { return true; }
 	$kurs = (int) get_post_meta( $lektion_id, '_mxk_kurs', true );
+	if ( $kurs && get_post_meta( $kurs, '_mxmd_neu', true ) ) { return true; } // Mediathek: für alle
 	return $kurs && mxk_has_access( $kurs );
 }
 
