@@ -253,6 +253,12 @@ function mxtb_css() {
 .mxtb .mxtb-ddl label{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;margin:0;cursor:pointer;color:#14112b;font-size:16px;border-bottom:1px solid rgba(124,77,255,.12)}
 .mxtb .mxtb-ddl input[type=checkbox]{width:22px;height:22px;accent-color:#7c4dff;flex:none}
 .mxtb .mxtb-ddl .mxtb-an{margin:8px 10px 2px;width:calc(100% - 20px)}
+.mxtb .mxtb-chk label,.mxtb .mxtb-ddl label,.mxtb label.mxtb-pk{display:grid!important;grid-template-columns:22px 1fr!important;column-gap:12px!important;justify-content:start!important;justify-items:start!important;align-items:center!important;text-align:left!important;direction:ltr!important}
+.mxtb .mxtb-chk label>input,.mxtb .mxtb-ddl label>input,.mxtb label.mxtb-pk>input{margin:0!important;float:none!important;position:static!important;justify-self:start!important}
+.mxtb .mxtb-chk label>span,.mxtb .mxtb-ddl label>span,.mxtb label.mxtb-pk>span,.mxtb .mxtb-pn{margin:0!important;text-align:left!important;justify-self:start!important}
+.mxtb .mxtb-pc{direction:ltr!important}
+.mxtb .mxtb-all{width:auto!important;flex:none!important;min-width:64px;margin:0 0 0 auto!important}
+.mxtb input[type=time]{min-width:140px;min-height:46px;box-sizing:border-box}
 .mxtb .mxtb-sel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mxtb .mxtb-sel:empty{display:none}
 .mxtb .mxtb-x{-webkit-appearance:none;appearance:none;padding:7px 13px;border-radius:999px;border:0;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -326,8 +332,8 @@ function mxtb_skala_html( $name, $val, $labels = null ) {
 	return $h . '</div>';
 }
 
-function mxtb_trigger_block( $i, $t, $opt ) {
-	$t = $t + array( 'z' => '', 'a' => array(), 'was' => '', 're' => '', 'da' => '', 'st' => 0 ); $p = 'tg[' . $i . ']';
+function mxtb_trigger_block( $i, $t, $opt, $std = '' ) {
+	$t = $t + array( 'z' => '', 'a' => array(), 'was' => '', 're' => '', 'da' => '', 'st' => 0 ); $p = 'tg[' . $i . ']'; if ( '' === $t['z'] ) { $t['z'] = $std; }
 	return '<div class="mxtb-tr"><label class="mxtb-l">Uhrzeit</label><input type="time" name="' . $p . '[z]" value="' . esc_attr( $t['z'] ) . '">'
 		. '<label class="mxtb-l">Wodurch?</label>' . mxtb_dd_html( $p . '[a]', $opt, $t['a'], $p . '[an]' )
 		. '<label class="mxtb-l">Was hat mich getriggert?</label><textarea name="' . $p . '[was]">' . esc_textarea( $t['was'] ) . '</textarea>'
@@ -367,8 +373,8 @@ function mxtb_formular() {
 		if ( 'trigger' === $bid ) {
 			$tr = $x['trig'] ?? array(); $opt = mxtb_liste( 'tr_ausl', $b[3]['tr_ausl'][2], $s ); $cnt = count( $tr );
 			$h .= '<div id="mxtb-trs">';
-			foreach ( $tr as $i => $t ) { $h .= mxtb_trigger_block( $i, $t, $opt ); }
-			$h .= mxtb_trigger_block( $cnt, array(), $opt ) . '</div><template id="mxtb-tpl">' . mxtb_trigger_block( '__I__', array(), $opt ) . '</template>'
+			foreach ( $tr as $i => $t ) { $h .= mxtb_trigger_block( $i, $t, $opt, $d === $heute ? wp_date( 'H:i' ) : '12:00' ); }
+			$std = $d === $heute ? wp_date( 'H:i' ) : '12:00'; $h .= mxtb_trigger_block( $cnt, array(), $opt, $std ) . '</div><template id="mxtb-tpl">' . mxtb_trigger_block( '__I__', array(), $opt, $std ) . '</template>'
 				. '<p style="margin:12px 0 0"><button type="button" class="mxk-btn mxk-btn2" id="mxtb-plus" data-n="' . ( $cnt + 1 ) . '" style="padding:9px 18px;font-size:15px">＋ Weiteren Trigger hinzufügen</button></p>';
 		}
 		if ( 'mittel' === $bid ) { $h .= mxtb_mittel_html( $f, $s ); }
