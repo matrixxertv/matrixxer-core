@@ -325,7 +325,9 @@ function mxnl_html() {
 	$n = isset( $_GET['n'] ) ? sanitize_key( wp_unslash( $_GET['n'] ) ) : 'heute';
 	if ( ! in_array( $n, array( 'heute', 'traum', 'intention', 'entspannen', 'lehrplan', 'zeichen', 'kurve' ), true ) ) { $n = 'heute'; }
 	$in = 'traum' === $n || 'intention' === $n ? mxnl_traum_teil( $n, 'nl' ) : ( 'entspannen' === $n ? mxnl_entspannen_html() : ( 'lehrplan' === $n ? mxnl_lehrplan_html() : ( 'zeichen' === $n ? mxnl_zeichen_html() : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) ) );
-	return mxnl_css() . ( function_exists( 'mxz_css_js' ) ? mxz_css_js() : '' ) . mxnl_nav( $n ) . $in
+	// Reiter laden den Inhalt darunter nach (keine neue Seite); ohne JavaScript bleiben es normale Links
+	$js = '<script>(function(){var nv=document.querySelector(".mxnl-nav"),pn=document.getElementById("mxnl-panel");if(!nv||!pn||!window.fetch||!window.DOMParser)return;nv.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var u=a.getAttribute("href");nv.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});pn.innerHTML="<p class=\"mxk-small\" style=\"text-align:center;padding:18px 0\">Lädt …</p>";fetch(u,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),n=d.getElementById("mxnl-panel");if(!n){location.href=u;return}pn.innerHTML=n.innerHTML;pn.querySelectorAll("script").forEach(function(s){var c=document.createElement("script");c.text=s.text;s.replaceWith(c)})}).catch(function(){location.href=u})})})();</script>';
+	return mxnl_css() . ( function_exists( 'mxz_css_js' ) ? mxz_css_js() : '' ) . mxnl_nav( $n ) . '<div id="mxnl-panel">' . $in . '</div>' . $js
 		. '<p class="mxk-small" style="text-align:center;margin:18px 0 4px">🔒 Nur du siehst deine Einträge. Persönlichen Einzelunterricht mit Luna gibt es im Portal ab 2027.</p>';
 }
 
