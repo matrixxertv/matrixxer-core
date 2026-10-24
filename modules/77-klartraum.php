@@ -328,9 +328,11 @@ function mxkt_stufe_html( $it ) {
 function mxkt_weiter_knopf( $it ) {
 	$gl = esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $it['id'] ) ) );
 	$st = 'display:block;text-align:center;margin:14px 0 0;background:linear-gradient(135deg,#e9cf86,#d4b46a)!important;color:#2a1670!important;font-weight:800;text-decoration:none!important';
-	return 'training' === $it['typ']
-		? '<a class="mxk-btn" style="' . $st . '" href="#checkin" onclick="var d=document.getElementById(\'mxkt-heute\');if(d){d.open=true;setTimeout(function(){var c=document.getElementById(\'checkin\');if(c)c.scrollIntoView({behavior:\'smooth\',block:\'start\'})},60)}return false">▶ Weitermachen: Check-in für heute</a>'
-		: '<a class="mxk-btn" style="' . $st . '" href="' . $gl . '">▶ Weitermachen mit ' . esc_html( mxkt_name() ) . '</a>';
+	$h = '<a class="mxk-btn" style="' . $st . '" href="' . $gl . '">▶ Weitermachen mit ' . esc_html( mxkt_name() ) . '</a>';
+	if ( 'training' === $it['typ'] ) {
+		$h .= '<a href="#checkin" style="display:block;text-align:center;margin:10px 0 0;color:#fff!important;font-weight:700;text-decoration:underline!important" onclick="var d=document.getElementById(\'mxkt-heute\');if(d){d.open=true;setTimeout(function(){var c=document.getElementById(\'checkin\');if(c)c.scrollIntoView({behavior:\'smooth\',block:\'start\'})},60)}return false">Zum Check-in für heute</a>';
+	}
+	return $h;
 }
 
 function mxkt_heute_karte( $it ) {
