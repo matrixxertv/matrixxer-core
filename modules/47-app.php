@@ -653,7 +653,10 @@ add_filter( 'mxco_oben', function ( $h, $uid ) {
 		. '.mxco-tabs a[href*="ansicht=reise"],.mxco-tabs a[href*="ansicht=geschenke"]{box-shadow:inset 0 -3px 0 #ff8fd0}'
 		. '</style>';
 	if ( '' !== $a ) {
-		return $css . mxa_zt_html( mxa_ist_app() ? mxa_start_url() : mxco_url() ) . $h;
+		$ziel = mxa_ist_app() ? mxa_start_url() : mxco_url();
+		// Im Portal führt Zurück auf die Portal-Startseite, nur von dort aus geht es zurück in die Community
+		if ( function_exists( 'mxp_ansichten' ) && function_exists( 'mxp_ok' ) && mxp_ok() && in_array( $a, mxp_ansichten(), true ) && ( 'uebung' !== $a || ! empty( $_GET['reihe'] ) || ! empty( $_GET['meld'] ) ) ) { $ziel = mxco_url( array( 'ansicht' => 'uebung' ) ); }
+		return $css . mxa_zt_html( $ziel ) . $h;
 	}
 	$portal = '';
 	if ( function_exists( 'mxu_name' ) ) {
