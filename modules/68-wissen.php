@@ -789,7 +789,8 @@ add_action( 'wp_ajax_mxw_frage', function () {
 // ---------------------------------------------------------------------------
 // Chat-Fenster (Shortcode, Admin-Seite und App)
 // ---------------------------------------------------------------------------
-function mxw_chat_html() {
+function mxw_chat_html( $inline = false ) {
+	$inline = true === $inline;
 	if ( ! mxw_darf() ) { return '<p>Dieser Bereich ist noch nicht freigeschaltet.</p>'; }
 	static $n = 0; $n++; $id = 'mxw' . $n;
 	$name = esc_html( mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) );
@@ -816,11 +817,12 @@ function mxw_chat_html() {
 .mxw-f textarea{flex:1;min-height:46px;max-height:140px;padding:12px 14px;border-radius:23px;border:1px solid #c9c2e6;font-size:16px;line-height:1.3;font-family:inherit;color:#14112b;background:#fff;resize:none;box-sizing:border-box;margin:0}
 .mxw-f button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#5b34d1;color:#fff;font-size:20px;cursor:pointer;padding:0}.mxw-f button[disabled]{opacity:.5}
 body.mxw-lock{overflow:hidden}
+.mxw-k{margin:0 0 12px;padding:14px 16px;border-radius:18px;background:#f1edff;border:1px solid #d9d2f5;color:#14112b}.mxw-k b{display:block;font-size:17px;margin:0 0 4px}.mxw-k p{margin:0;font-size:15px;line-height:1.45}
+.mxw-in .mxw-ov{display:block;position:static;background:none;inset:auto}.mxw-in .mxw-w{width:100%;height:68vh;height:68dvh;min-height:420px;max-height:680px;border-radius:20px;border:1px solid #d9d2f5;box-shadow:none}.mxw-in .mxw-x{display:none}.mxw-in .mxw-top{padding-top:14px}
 .mxw-t{display:inline-flex;gap:5px;align-items:center;height:22px}.mxw-t i{width:8px;height:8px;border-radius:50%;background:#9b8bd6;animation:mxwb 1.2s infinite ease-in-out}.mxw-t i:nth-child(2){animation-delay:.2s}.mxw-t i:nth-child(3){animation-delay:.4s}@keyframes mxwb{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
 </style>
-<div class="mxw-b" id="__ID__">
-<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button>
-<p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos, Büchern und Artikeln.</p>
+<div class="mxw-b__CLS__" id="__ID__">
+__KOPF__
 <div class="mxw-ov"><div class="mxw-w"><div class="mxw-top"><b>__NAME__<small>Nicki &amp; Jonathan · Matrixxer Academy</small></b><button type="button" class="mxw-x" aria-label="Schließen">×</button></div>
 <div class="mxw-log"></div>
 <div class="mxw-f"><textarea placeholder="Schreib uns deine Frage …" rows="1">__PRE__</textarea><button type="button" class="mxw-go" aria-label="Senden">➤</button></div></div></div>
@@ -832,19 +834,20 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 function fmt(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,"<a href=\"$1\" target=\"_blank\" rel=\"noopener\">$1</a>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
 function add(c,h){var d=document.createElement("div");d.className="mxw-m "+c;d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function grow(){ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,140)+"px"}
-function open(){document.body.appendChild(ov);ov.classList.add("on");document.body.classList.add("mxw-lock");
+var inl=__INL__;
+function open(){if(!inl){document.body.appendChild(ov);ov.classList.add("on");document.body.classList.add("mxw-lock")}
 if(!init){init=true;add("mxw-a","Hey, schön dass du da bist. Was treibt dich um?");
 var s=document.createElement("div");s.className="mxw-s";["Wie lerne ich Klarträumen?","Was hilft beim Einschlafen?","Welche Artikel lohnen sich zum Einstieg?"].forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){s.remove();ta.value=t;send()};s.appendChild(b)});log.appendChild(s)}
-if(!touch){setTimeout(function(){ta.focus()},100)}}
-function close(){ov.classList.remove("on");document.body.classList.remove("mxw-lock");r.appendChild(ov)}
+if(!touch&&!inl){setTimeout(function(){ta.focus()},100)}}
+function close(){if(inl)return;ov.classList.remove("on");document.body.classList.remove("mxw-lock");r.appendChild(ov)}
 function send(){var q=ta.value.trim();if(!q||bt.disabled)return;ta.value="";grow();var sg=log.querySelector(".mxw-s");if(sg)sg.remove();add("mxw-u",esc(q));var w=add("mxw-a","<span class=mxw-t><i></i><i></i><i></i></span>");bt.disabled=true;
 var fd=new FormData();fd.append("action","mxw_frage");fd.append("_ajax_nonce","__NONCE__");fd.append("frage",q);fd.append("verlauf",JSON.stringify(v.slice(-6)));
 fetch("__AJ__",{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){bt.disabled=false;
 if(!j.success){w.innerHTML=esc(j.data||"Das hat leider nicht geklappt.");return}var a=j.data.antwort,h=fmt(a);
 if(j.data.quellen&&j.data.quellen.length){h+="<div class=mxw-q><b>Mehr dazu bei uns</b>";j.data.quellen.forEach(function(s){h+=s.url?"<a href=\""+esc(s.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(s.titel)+"</a>":"<span style=\"display:block\">"+esc(s.titel)+"</span>"});h+="</div>"}
 w.innerHTML=h;v.push({r:"u",t:q});v.push({r:"a",t:a});log.scrollTop=log.scrollHeight}).catch(function(){bt.disabled=false;w.innerHTML="Oh, die Verbindung ist kurz weggebrochen. Schick es bitte noch einmal ab."})}
-r.querySelector(".mxw-start").addEventListener("click",open);r.querySelector(".mxw-x").addEventListener("click",close);
-if(ta.value.trim()){open();grow();}
+var st=r.querySelector(".mxw-start");if(st)st.addEventListener("click",open);r.querySelector(".mxw-x").addEventListener("click",close);
+if(inl){open();grow()}else if(ta.value.trim()){open();grow();}
 ov.addEventListener("click",function(e){if(e.target===ov)close()});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov.classList.contains("on"))close()});
 bt.addEventListener("click",send);ta.addEventListener("input",grow);
 ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!touch){e.preventDefault();send()}});
@@ -855,7 +858,10 @@ HTML;
 		$t = mxw_traum_text();
 		if ( '' !== $t ) { $pre = 'Heute Nacht: ' . mb_substr( $t, 0, 280 ) . "\n\nWas sagt ihr dazu aus euren Videos und Artikeln?"; }
 	}
-	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ) ), $tpl );
+	$kopf = $inline
+		? '<div class="mxw-k"><b>🧠 Wissens-KI</b><p>Frag zu Astralreisen, Klarträumen, Essenzen, FLUX und Meditation. Die Antworten kommen aus unseren Videos, Büchern und Artikeln, mit Quellen zum Nachlesen.</p></div>'
+		: '<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button><p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos, Büchern und Artikeln.</p>';
+	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false' ), $tpl );
 }
 function mxw_traum_text( $uid = 0 ) {
 	if ( ! function_exists( 'mxtr_t' ) ) { return ''; }

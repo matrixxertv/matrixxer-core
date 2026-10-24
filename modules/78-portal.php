@@ -81,7 +81,7 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! in_array( $ans, mxp_ansichten(), true ) ) { return $x; }
 	if ( ! mxp_ok() ) { return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Portal' ) . '</h3><p>Das Portal ist ab 2027 verfügbar.</p></div>'; }
-	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html() : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
+	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && is_string( $x ) ) {
 		return mxp_css() . '<h2 class="mxco-titel">&#129517; Portal</h2><p>Dein privater Bereich: Wissens-KI, Wandel, Klartraum-Unterricht und die Übungsreihen.</p>' . preg_replace( '#<h2 class="mxco-titel">.*?</h2><p>.*?</p>#su', '<h3 style="margin:18px 0 6px">Übungsreihen</h3>', $x, 1 );
 	}

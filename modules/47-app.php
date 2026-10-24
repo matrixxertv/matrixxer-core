@@ -236,7 +236,7 @@ function mxa_wissen_html() {
 		return $h . '<p>Bitte zuerst anmelden.</p><a class="mxa-anm" href="' . esc_url( $login ) . '">Anmelden</a></div>';
 	}
 	if ( ! function_exists( 'mxw_chat_html' ) || ! mxw_darf() ) { return $h . '<p>Dieser Bereich ist noch nicht freigeschaltet.</p></div>'; }
-	return $h . mxw_chat_html() . '</div>';
+	return $h . mxw_chat_html( true ) . '</div>';
 }
 function mxa_shortcode() {
 	if ( ! empty( $_GET['wissen'] ) ) { return mxa_wissen_html(); }
