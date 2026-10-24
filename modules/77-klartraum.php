@@ -334,9 +334,13 @@ function mxkt_heute_karte( $it ) {
 	}
 	$offen = isset( $_GET['d'] ) || isset( $_GET['m'] ) ? ' open' : '';
 	$in = str_replace( 'mxk-card mxkt-akt', 'mxkt-in', mxkt_schritt_html( $it ) );
-	return '<style>.mxkt details.mxkt-hk{border:2px solid #7c4dff;border-radius:20px;background:#f5f3fb;color:#14112b;margin:0 0 12px;padding:0 16px}.mxkt details.mxkt-hk>summary{cursor:pointer;list-style:none;padding:14px 0;display:block;position:relative;padding-right:28px}.mxkt details.mxkt-hk>summary::-webkit-details-marker{display:none}.mxkt details.mxkt-hk>summary::after{content:"\25BE";position:absolute;right:2px;top:14px;font-size:20px;transition:transform .2s}.mxkt details.mxkt-hk[open]>summary::after{transform:rotate(180deg)}.mxkt .mxkt-hk .mxkt-in{padding:0 0 14px}.mxkt .mxkt-hk .mxkt-sm{font-weight:700;font-size:1rem;display:block}</style>'
+	$gl = esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $it['id'] ) ) );
+	$weiter = 'training' === $it['typ']
+		? '<p style="margin:0 0 10px"><a class="mxk-btn" style="display:block;text-align:center" href="#checkin" onclick="var d=document.getElementById(\'mxkt-heute\');if(d){d.open=true;setTimeout(function(){var c=document.getElementById(\'checkin\');if(c)c.scrollIntoView({behavior:\'smooth\',block:\'start\'})},60)}return false">▶ Weitermachen: Check-in für heute</a></p>'
+		: '<p style="margin:0 0 10px"><a class="mxk-btn" style="display:block;text-align:center" href="' . $gl . '">▶ Weitermachen mit ' . esc_html( mxkt_name() ) . '</a></p>';
+	return $weiter . '<style>.mxkt details.mxkt-hk{border:2px solid #7c4dff;border-radius:20px;background:#f5f3fb;color:#14112b;margin:0 0 12px;padding:0 16px}.mxkt details.mxkt-hk>summary{cursor:pointer;list-style:none;padding:14px 0;display:block;position:relative;padding-right:28px}.mxkt details.mxkt-hk>summary::-webkit-details-marker{display:none}.mxkt details.mxkt-hk>summary::after{content:"\25BE";position:absolute;right:2px;top:14px;font-size:20px;transition:transform .2s}.mxkt details.mxkt-hk[open]>summary::after{transform:rotate(180deg)}.mxkt .mxkt-hk .mxkt-in{padding:0 0 14px}.mxkt .mxkt-hk .mxkt-sm{font-weight:700;font-size:1rem;display:block}</style>'
 		. '<details class="mxkt-hk" id="mxkt-heute"' . $offen . '><summary><span class="mxk-small" style="display:block">Heute dran · Schritt ' . (int) $nr . ' von ' . (int) $ges . '</span><span class="mxkt-sm">' . esc_html( $it['titel'] ) . '</span>' . $info . '<span class="mxk-small" style="display:block;margin-top:6px">Tippen für Anleitung und Check-in</span></summary>' . $in . '</details>'
-		. '<script>(function(){var d=document.getElementById("mxkt-heute");if(d&&location.hash==="#checkin"){d.open=true}})();</script>';
+		. '<script>(function(){var d=document.getElementById("mxkt-heute");if(d&&location.hash==="#checkin"){d.open=true}window.addEventListener("hashchange",function(){if(d&&location.hash==="#checkin"){d.open=true}})})();</script>';
 }
 
 function mxkt_schritt_html( $it ) {
