@@ -72,8 +72,8 @@ function mxp_mini( $aktiv ) {
 	$t = array(
 		'wissen' => array( '🧠', 'AI-Mind', mxp_url( 'wissen' ) ),
 		'transformation' => array( '🦋', 'Wandel', mxp_url( 'transformation' ) ),
-		'klartraum' => array( '🌌', 'Klartraum', mxp_url( 'klartraum' ) ),
-		'astral' => array( '🚀', 'Astral', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : mxp_url( 'uebung' ) ),
+		'klartraum' => array( '🌙', 'Klartraum', mxp_url( 'klartraum' ) ),
+		'astral' => array( '🌌', 'Astral', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : mxp_url( 'uebung' ) ),
 		'dissoziation' => array( '🧘', 'Dissoziation', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : mxp_url( 'uebung' ) ),
 	);
 	$o = mxp_css() . '<nav class="mxp-mini" aria-label="Portal">';
