@@ -678,3 +678,26 @@ function mxa_start_url() {
 	global $wpdb; $id = (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_type='page' AND post_status='publish' AND post_content LIKE '%[mx\\_app%' ORDER BY (post_name='app') DESC, ID ASC LIMIT 1" );
 	$u = $id ? get_permalink( $id ) : home_url( '/app/' ); set_transient( 'mxa_start_url', $u, HOUR_IN_SECONDS ); return $u;
 }
+
+// Seiten-Check (nur Administratoren): an eine beliebige Adresse ?mxcheck=1 anhängen, unten erscheint ein Kasten mit der Erkennung
+add_action( 'wp_footer', function () {
+	if ( ! isset( $_GET['mxcheck'] ) || ! current_user_can( 'manage_options' ) ) { return; }
+	$u = wp_get_current_user(); $id = (int) get_queried_object_id(); $ua = (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' );
+	$z = array(
+		'Plugin-Version' => defined( 'MXC_VERSION' ) ? MXC_VERSION : '?',
+		'Konto' => $u->ID . ' · ' . $u->display_name . ' · ' . $u->user_login,
+		'Seite' => $id . ' · ' . get_the_title( $id ) . ' · /' . ( $id ? get_post_field( 'post_name', $id ) : '' ) . ( is_front_page() ? ' · STARTSEITE' : '' ),
+		'Enthält' => $id ? implode( ', ', array_filter( array( has_shortcode( (string) get_post_field( 'post_content', $id ), 'mx_community' ) ? 'mx_community' : '', has_shortcode( (string) get_post_field( 'post_content', $id ), 'mx_app' ) ? 'mx_app' : '' ) ) ) : '',
+		'Community-Seite (Einstellung)' => function_exists( 'mxco_page_id' ) ? (int) mxco_page_id() . ( function_exists( 'mxco_is_page' ) && mxco_is_page() ? ' · diese Seite' : ' · nicht diese Seite' ) : '?',
+		'Handy erkannt' => mxa_mobil() ? 'ja' : 'nein',
+		'App-Ansicht (ist_app)' => mxa_ist_app() ? 'ja' : 'nein',
+		'Handy-Browser-Modus' => mxa_web_modus() ? 'ja' : 'nein',
+		'Cookie mxapp' => ! empty( $_COOKIE['mxapp'] ) ? 'ja' : 'nein',
+		'Adresse-Teile' => wp_json_encode( array_diff_key( $_GET, array( 'mxcheck' => 1 ) ) ),
+		'Browser' => substr( $ua, 0, 160 ),
+		'Zwischenspeicher' => defined( 'DONOTCACHEPAGE' ) ? 'für diese Seite aus' : 'nicht ausgeschaltet',
+	);
+	$h = '<div style="position:fixed;left:8px;right:8px;bottom:8px;max-height:70vh;overflow:auto;z-index:2147483647;background:#fff;color:#111;border:3px solid #7c4dff;border-radius:14px;padding:12px;font:14px/1.4 sans-serif;box-shadow:0 4px 24px rgba(0,0,0,.4)"><b style="font-size:16px">Seiten-Check</b><br>';
+	foreach ( $z as $k => $v ) { $h .= '<div style="padding:3px 0;border-top:1px solid #eee"><span style="color:#666">' . esc_html( $k ) . ':</span> <b>' . esc_html( (string) $v ) . '</b></div>'; }
+	echo $h . '</div>';
+}, 99999 );
