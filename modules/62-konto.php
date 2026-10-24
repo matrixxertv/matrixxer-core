@@ -94,7 +94,7 @@ function mxkonto_dashboard() {
 	$uid = get_current_user_id(); $vor = mxkonto_vorname( $uid ); $hat = mxkonto_hat();
 	$b = function ( $t, $url ) { return '<a class="mxkd-b" href="' . esc_url( $url ) . '">' . esc_html( $t ) . '</a>'; };
 	$t = function ( $titel, $txt, $url, $cls = '' ) { return '<a class="mxkd-k ' . $cls . '" href="' . esc_url( $url ) . '"><strong>' . esc_html( $titel ) . '</strong><span>' . esc_html( $txt ) . '</span></a>'; };
-	$css = '<style>body.mxkonto-dash-seite.woocommerce-account .woocommerce{display:block!important}body.mxkonto-dash-seite .mxkonto-nav.mxkonto-side,body.mxkonto-dash-seite .mxkonto-nav.mxkonto-back,body.mxkonto-dash-seite .mxkonto-sub{display:none!important}'
+	$css = '<style>body.mxkonto-dash-seite .mxkonto-sub{display:none!important}@media(max-width:860px){body.mxkonto-dash-seite.woocommerce-account .woocommerce{display:block!important}body.mxkonto-dash-seite .mxkonto-nav.mxkonto-side,body.mxkonto-dash-seite .mxkonto-nav.mxkonto-back{display:none!important}}'
 		. '.mxkd{max-width:760px}.mxkd .mxkonto-hallo{margin:0 0 14px;font-size:28px;color:#14112b;font-weight:800}'
 		. '.mxkd-det{padding:14px;border-radius:22px;background:#f4f2fc;border:1px solid #e4e0f2;margin:0 0 16px}.mxkd-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
 		. 'a.mxkd-b{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 8px;border-radius:14px;background:#fff;border:1px solid #e4e0f2;color:#14112b!important;font-weight:700;font-size:15px;text-decoration:none!important}'
