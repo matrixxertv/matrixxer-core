@@ -356,6 +356,16 @@ function mxtg_ch_stand( $c, $uid ) {
 	return array( 'summe' => $g[0], 'mitglieder' => $g[1], 'mein' => $mein, 'pct' => min( 100, (int) round( 100 * $g[0] / max( 1, $c['ziel'] ) ) ) );
 }
 
+function mxtg_ch_html( $uid ) {
+	$c = mxtg_ch_aktuell(); if ( ! $c ) { return ''; } $s = mxtg_ch_stand( $c, $uid ); if ( ! $s ) { return ''; }
+	$rest = max( 0, (int) round( ( strtotime( $c['ende'] . ' 23:59:59 UTC' ) - strtotime( current_time( 'Y-m-d H:i:s' ) . ' UTC' ) ) / DAY_IN_SECONDS ) );
+	$anteil = $s['summe'] > 0 ? (int) round( 100 * $s['mein'] / $s['summe'] ) : 0;
+	$h = mxtg_level_css() . '<div class="mxk-card mxa-ber-sec mxtg-chcard"><h3>🤝 Wochenchallenge: ' . esc_html( $c['titel'] ) . '</h3><p class="mxk-small" style="margin:0 0 8px">Läuft von Montag bis Sonntag: <b>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</b></p>';
+	$h .= '<p>Alle zählen zusammen: <b>' . (int) $s['summe'] . ' von ' . (int) $c['ziel'] . '</b> ' . esc_html( $c['einheit'] ) . '</p><div class="mxtg-bar"><i style="width:' . (int) $s['pct'] . '%"></i></div>';
+	$h .= '<p class="mxk-small">' . ( $s['pct'] >= 100 ? 'Geschafft! Gemeinsam habt ihr das Ziel erreicht. ' : '' ) . '<b>' . (int) $s['mitglieder'] . '</b> ' . ( 1 === (int) $s['mitglieder'] ? 'Mitglied macht' : 'Mitglieder machen' ) . ' mit · Dein Anteil: <b>' . (int) $s['mein'] . '</b>' . ( $s['mein'] > 0 ? ' (' . $anteil . ' %)' : '' ) . ' · noch ' . $rest . ' ' . ( 1 === $rest ? 'Tag' : 'Tage' ) . '</p>';
+	$h .= '<p><a class="mxk-btn mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => $c['z'] ) ) ) . '">Jetzt mitmachen</a></p></div>';
+	return $h;
+}
 add_action( 'admin_menu', function () { add_submenu_page( 'edit.php?post_type=mx_woche', 'Challenges', 'Challenges', 'manage_options', 'mxtg-admin', 'mxtg_admin_page' ); } );
 add_action( 'admin_post_mxtg_admin', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxtg_admin' );
@@ -441,7 +451,7 @@ function mxtg_fortschritt_html( $uid ) {
 	$heute = mxtg_ring_html( $uid, false )
 		. '<div class="mxk-card mxa-ber-sec"><h3>Wie es dir heute geht</h3><p style="font-size:20px;margin:0 0 6px">' . implode( ' &nbsp; ', $z ) . '</p></div>';
 	$kein = function ( $x ) { $x = preg_replace( '#<a [^>]*class="mxk-btn[^>]*>.*?</a>#s', '', $x ); $x = preg_replace( '#<p[^>]*>\s*<a [^>]*>Übung eintragen</a>\s*</p>#s', '', $x ); return preg_replace( '#<a [^>]*>(.*?)</a>#s', '$1', $x ); };
-	$heute = $kein( $heute );
+	$heute = $kein( $heute ) . mxtg_ch_html( $uid );
 	$pane = array( 'heute' => $heute, '7' => $kein( mxtg_auswertung_html( $uid ) ), 'alle' => $kein( mxtg_gesamt_html( $uid ) ) );
 	foreach ( $pane as $k => $inh ) { $h .= '<div class="mxtg-pane" data-p="' . esc_attr( $k ) . '" style="display:' . ( $k === $bz ? 'block' : 'none' ) . '">' . $inh . '</div>'; }
 	$h .= '<script>(function(){var t=document.getElementById("mxtg-tabs");if(!t)return;t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();var p=a.getAttribute("data-p");t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});document.querySelectorAll(".mxtg-pane").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"})})})();</script>';

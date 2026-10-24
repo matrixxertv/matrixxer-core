@@ -121,13 +121,7 @@ function mxtr_tag_chips_ro( $tags, $st = 0 ) {
 // ---------------------------------------------------------------------------
 // Kleine Auswahl im normalen Tagebuch
 // ---------------------------------------------------------------------------
-add_filter( 'mxco_form_extra', function ( $h, $uid, $heute ) {
-	global $wpdb;
-	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'tb' ) . ' WHERE user_id=%d AND tag=%s', $uid, current_time( 'Y-m-d' ) ) );
-	$o = '<details class="mxtr-mehr"' . ( $r ? ' open' : '' ) . '><summary>Stimmung festhalten (optional)</summary><input type="hidden" name="mxtr_tb" value="1">'
-		. '<p class="mxk-small mxtr-lab">Stimmung heute</p>' . mxtr_chips( 'mxtr_stimmung', mxtr_stimmungen(), $r ? (int) $r->stimmung : 0, true ) . '</details>';
-	return $h . $o;
-}, 10, 3 );
+// Stimmung gibt es nur noch im Logbuch und im Tagesritual (nicht mehr extra im Journal)
 add_action( 'mxco_gespeichert', function ( $uid ) {
 	if ( empty( $_POST['mxtr_tb'] ) || empty( $_POST['action'] ) || 'mxco_save' !== $_POST['action'] ) { return; }
 	global $wpdb; $tag = current_time( 'Y-m-d' ); $st = (int) ( $_POST['mxtr_stimmung'] ?? 0 ); $st = isset( mxtr_stimmungen()[ $st ] ) ? $st : 0; $tags = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT tags FROM ' . mxtr_t( 'tb' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
