@@ -469,7 +469,7 @@ function mxco_shortcode() {
 	$w = isset( $_GET['woche'] ) ? max( 1, min( $max, (int) $_GET['woche'] ) ) : $cur;
 	if ( ! isset( $weeks[ $w ] ) ) { $w = $cur; }
 	$wk = $weeks[ $w ]; $streak = mxco_streak( $uid );
-	$aktiv = in_array( $ans, array( 'tagebuch', 'lesen' ), true ) ? $ans : 'woche'; $kopf = '';
+	$aktiv = in_array( $ans, array_merge( array( 'tagebuch', 'lesen' ), array_keys( apply_filters( 'mxco_panes_namen', array() ) ) ), true ) ? $ans : 'woche'; $kopf = '';
 	// Kopf
 	$kopf .= '<div class="mxk-card mxco-head"><div class="mxk-row"><span><b>Woche ' . $w . ' von ' . $max . '</b>' . ( $wk['pfad'] ? ' · Pfad ' . (int) $wk['pfad_nr'] . ': ' . esc_html( $wk['pfad'] ) : '' ) . '</span><span class="mxk-small">' . ( $streak >= 2 ? esc_html( $streak ) . ' Tage in Folge dabei' : '' ) . '</span></div>' . mxk_bar( (int) round( 100 * $cur / $max ) ) . '</div>';
 	// Wochenliste (Seitenspalte)
@@ -523,12 +523,13 @@ function mxco_shortcode() {
 
 // Reiter auf einer Seite: Meine Woche | Mein Journal | Community-Beiträge (ohne Seitenwechsel)
 function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
-	$namen = array( 'woche' => 'Meine Woche', 'tagebuch' => 'Mein Journal', 'lesen' => 'Community-Beiträge' );
+	$namen = apply_filters( 'mxco_panes_namen', array( 'woche' => 'Meine Woche', 'tagebuch' => 'Mein Journal', 'lesen' => 'Community-Beiträge' ) );
 	$tabs = '<style>.mxco-pt{display:flex;gap:6px;margin:0 0 14px;padding:8px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxco-pt a{flex:1 1 0;min-width:0;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:15px;line-height:1.15}.mxco-pt a.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;border-color:#e9cf86!important;color:#241800!important}</style><div class="mxco-pt" id="mxco-pt">';
 	foreach ( $namen as $k => $n ) { $tabs .= '<a href="' . esc_url( mxco_url( array( 'ansicht' => $k ) ) ) . '" data-p="' . $k . '" class="' . ( $k === $aktiv ? 'on' : '' ) . '">' . esc_html( $n ) . '</a>'; }
 	$tabs .= '</div>';
 	$tb = str_replace( 'id="tagebuch"', 'id="tagebuch2"', mxco_tagebuch( $uid, $weeks ) );
 	$p = array( 'woche' => $kopf . $woche_html, 'tagebuch' => $tb, 'lesen' => mxco_lesen( $uid, $weeks, $cur ) );
+	foreach ( $namen as $k => $n ) { if ( ! isset( $p[ $k ] ) ) { $p[ $k ] = apply_filters( 'mxco_pane_inhalt', '', $k, $uid ); } }
 	$o = $h . ( function_exists( 'mxa_ist_app' ) && mxa_ist_app() ? '' : mxco_tabs( $aktiv ) ) . $tabs;
 	foreach ( $p as $k => $x ) { $o .= '<div class="mxco-pn" data-p="' . $k . '" style="display:' . ( $k === $aktiv ? 'block' : 'none' ) . '">' . $x . '</div>'; }
 	$o .= '<script>(function(){var t=document.getElementById("mxco-pt");if(!t)return;function go(p){t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===p)});document.querySelectorAll(".mxco-pn").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"});t.scrollIntoView({block:"start"})}t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();go(a.getAttribute("data-p"))});document.addEventListener("click",function(e){var a=e.target.closest("a[data-go]");if(!a)return;e.preventDefault();go(a.getAttribute("data-go"))})})();</script></div>';
