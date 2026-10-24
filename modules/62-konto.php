@@ -105,8 +105,8 @@ function mxkonto_dashboard() {
 		. 'a.mxkd-k.mxkd-lang{min-height:84px;background:linear-gradient(135deg,#8a6414,#c9a13b);box-shadow:0 6px 16px rgba(138,100,20,.3)}a.mxkd-k.mxkd-lang strong,a.mxkd-k.mxkd-lang span{color:#1d1400}'
 		. '@media(max-width:420px){a.mxkd-k{padding:16px 12px}a.mxkd-k strong{font-size:16px}}</style>';
 	$k = '';
-	if ( $hat['kurse'] ) { $k .= $t( 'Meine Kurse', 'Deine gebuchten Kurse', mxkonto_endpoint_url( 'meine-kurse' ) ); }
-	if ( $hat['bereiche'] ) { $k .= $t( 'Meine Zugänge', 'Deine Mitgliederbereiche', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
+	$k .= $t( 'Meine Kurse', 'Deine gebuchten Kurse', mxkonto_endpoint_url( 'meine-kurse' ) );
+	$k .= $t( 'Meine Zugänge', 'Deine Mitgliederbereiche', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ) );
 	if ( $hat['flux'] ) { $k .= $t( 'Fragen an FLUX', 'Deine Fragen und Antworten', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
 	return $css . '<div class="mxkd"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2>'
 		. '<div class="mxkd-det"><div class="mxkd-g">' . $b( 'Bestellungen', mxkonto_endpoint_url( 'orders' ) ) . $b( 'Kontodetails', mxkonto_endpoint_url( 'edit-account' ) ) . $b( 'Passwort ändern', add_query_arg( 'teil', 'passwort', mxkonto_endpoint_url( 'edit-account' ) ) ) . $b( 'Adressen', mxkonto_endpoint_url( 'edit-address' ) ) . '</div>'
