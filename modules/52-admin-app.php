@@ -113,6 +113,38 @@ add_action( 'init', function () {
 		}
 		wp_safe_redirect( $ziel ); exit;
 	}
+	if ( 'bestellneu' === $akt && function_exists( 'wc_create_order' ) ) {
+		$vn = sanitize_text_field( $P['vn'] ?? '' ); $nn = sanitize_text_field( $P['nn'] ?? '' ); $em = sanitize_email( $P['em'] ?? '' );
+		$zeilen = array();
+		foreach ( array( 1, 2, 3 ) as $i ) { $pid = (int) ( $P[ 'p' . $i ] ?? 0 ); $mg = max( 1, min( 50, (int) ( $P[ 'm' . $i ] ?? 1 ) ) ); if ( $pid && wc_get_product( $pid ) ) { $zeilen[] = array( $pid, $mg ); } }
+		if ( ! is_email( $em ) || ! $zeilen || ( '' === $vn && '' === $nn ) ) { mxap_melde( $uid, 'Bitte Name, E-Mail und mindestens ein Produkt angeben. Es wurde nichts gespeichert.' ); wp_safe_redirect( mxap_url( array( 'bereich' => 'best', 'neu' => 1 ) ) ); exit; }
+		$st = in_array( $P['status'] ?? '', array( 'completed', 'processing', 'on-hold' ), true ) ? $P['status'] : 'completed'; $mail = ! empty( $P['mail'] );
+		$off = array( 'customer_completed_order', 'customer_processing_order', 'customer_on_hold_order', 'new_order', 'customer_invoice', 'customer_note', 'customer_new_account' ); $fx = array();
+		if ( ! $mail ) { foreach ( $off as $e ) { $f = 'woocommerce_email_enabled_' . $e; add_filter( $f, '__return_false', 99 ); $fx[] = $f; } }
+		$ku = get_user_by( 'email', $em ); $neukonto = false;
+		if ( ! $ku && ! empty( $P['konto'] ) ) {
+			$nid = function_exists( 'wc_create_new_customer' ) ? wc_create_new_customer( $em, '', wp_generate_password( 20 ) ) : 0;
+			if ( $nid && ! is_wp_error( $nid ) ) { $ku = get_userdata( (int) $nid ); $neukonto = true; wp_update_user( array( 'ID' => (int) $nid, 'first_name' => $vn, 'last_name' => $nn, 'display_name' => trim( $vn . ' ' . $nn ) ) ); }
+		}
+		$o = wc_create_order( array( 'customer_id' => $ku ? $ku->ID : 0, 'created_via' => 'admin-app' ) );
+		if ( is_wp_error( $o ) ) { mxap_melde( $uid, 'Die Bestellung konnte nicht angelegt werden.' ); wp_safe_redirect( mxap_url( array( 'bereich' => 'best' ) ) ); exit; }
+		$o->set_billing_first_name( $vn ); $o->set_billing_last_name( $nn ); $o->set_billing_email( $em );
+		foreach ( array( 'str' => 'address_1', 'plz' => 'postcode', 'ort' => 'city', 'land' => 'country' ) as $k => $f ) { $v = sanitize_text_field( $P[ $k ] ?? '' ); if ( '' !== $v ) { $o->{ 'set_billing_' . $f }( $v ); } }
+		foreach ( $zeilen as $z ) { $o->add_product( wc_get_product( $z[0] ), $z[1] ); }
+		$o->set_payment_method_title( 'Manuell nachgetragen' );
+		$o->calculate_totals();
+		$nt = sanitize_text_field( $P['notiz'] ?? '' );
+		$o->add_order_note( 'Manuell nachgetragen über die Admin-App' . ( '' !== $nt ? ': ' . $nt : '.' ) );
+		$o->update_meta_data( '_mxap_nachtrag', 1 );
+		$o->set_status( $st ); $o->save();
+		if ( function_exists( 'mxk_order_paid' ) ) { mxk_order_paid( $o ); }
+		foreach ( $fx as $f ) { remove_filter( $f, '__return_false', 99 ); }
+		$zg = array();
+		if ( function_exists( 'mxk_t' ) && in_array( $st, array( 'completed', 'processing' ), true ) ) { global $wpdb; foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT kurs_id FROM ' . mxk_t( 'zugang' ) . ' WHERE quelle=%s', 'order:' . $o->get_id() ) ) as $kid ) { $zg[] = get_the_title( (int) $kid ); } }
+		$zt = in_array( $st, array( 'completed', 'processing' ), true ) ? ( $zg ? ' Eingetragen in: ' . implode( ', ', array_filter( $zg ) ) . '.' : ( $ku ? ' Dem Produkt ist kein Kurs oder Bereich zugeordnet, es wurde kein Zugang vergeben.' : ' Es gibt noch kein Konto mit dieser E-Mail, deshalb wurde noch kein Zugang vergeben.' ) ) : ' Der Zugang folgt, sobald die Bestellung bezahlt ist.';
+		mxap_melde( $uid, 'Bestellung #' . $o->get_order_number() . ' für ' . trim( $vn . ' ' . $nn ) . ' nachgetragen.' . ( $neukonto ? ' Konto angelegt.' : '' ) . $zt . ' ' . ( $mail ? 'Eine E-Mail wurde gesendet.' : 'Es wurde keine E-Mail gesendet.' ) );
+		wp_safe_redirect( mxap_url( array( 'bereich' => 'best', 'q' => $em ) ) ); exit;
+	}
 	if ( 'upd' === $akt && function_exists( 'mxc_upd_install' ) ) {
 		list( $ok, $txt ) = mxc_upd_install(); mxap_melde( $uid, ( $ok ? '' : 'Achtung: ' ) . $txt );
 		wp_safe_redirect( mxap_url() ); exit;
@@ -208,6 +240,18 @@ function mxap_bestell() {
 	foreach ( $_GET as $k => $v ) { if ( ! in_array( $k, array( 'q', 'seite' ), true ) && is_scalar( $v ) ) { $h .= '<input type="hidden" name="' . esc_attr( sanitize_key( $k ) ) . '" value="' . esc_attr( (string) $v ) . '">'; } }
 	$h .= '<input type="text" name="q" value="' . esc_attr( $q ) . '" placeholder="Name, E-Mail oder Produkt" autocomplete="off"> <button type="submit" class="mxap-btn">Suchen</button></form></div>';
 	if ( ! function_exists( 'wc_get_orders' ) ) { return $h . '<p>WooCommerce ist nicht aktiv.</p>'; }
+	$prods = function_exists( 'wc_get_products' ) ? wc_get_products( array( 'status' => 'publish', 'limit' => 400, 'orderby' => 'title', 'order' => 'ASC', 'return' => 'objects' ) ) : array();
+	$opt = '<option value="">– Produkt wählen –</option>'; foreach ( $prods as $pr ) { $opt .= '<option value="' . (int) $pr->get_id() . '">' . esc_html( $pr->get_name() ) . '</option>'; }
+	$h .= '<details class="mxk-card"' . ( isset( $_GET['neu'] ) ? ' open' : '' ) . ' style="padding:10px 14px"><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:40px">+ Bestellung nachtragen</summary><p class="mxk-small" style="margin:6px 0 10px">Für einen Kauf, der nicht im System steht. Die Bestellung wird angelegt wie eine normale. Die Kundin wird automatisch in den passenden Kurs oder Bereich eingetragen und Codes werden freigeschaltet.</p>'
+		. mxap_form_kopf( 'bestellneu', 0, wp_create_nonce( 'mxap' ) )
+		. '<p style="display:flex;gap:8px"><input type="text" name="vn" placeholder="Vorname" autocomplete="off" style="flex:1;min-width:0"><input type="text" name="nn" placeholder="Nachname" autocomplete="off" style="flex:1;min-width:0"></p><p><input type="email" name="em" placeholder="E-Mail" autocomplete="off" style="width:100%"></p>';
+	foreach ( array( 1, 2, 3 ) as $i ) { $h .= '<p style="display:flex;gap:8px;align-items:center"><select name="p' . $i . '" style="flex:1;min-width:0">' . $opt . '</select><input type="number" name="m' . $i . '" value="1" min="1" max="50" style="width:72px;flex:none" aria-label="Menge"></p>'; }
+	$h .= '<p><select name="status" style="width:100%"><option value="completed">Bezahlt (Zugang und Code sofort)</option><option value="processing">Bezahlt, noch zu bearbeiten</option><option value="on-hold">Wartet auf Zahlung</option></select></p>'
+		. '<p><input type="text" name="notiz" placeholder="Notiz (freiwillig)" style="width:100%"></p>'
+		. '<details style="margin:0 0 10px"><summary style="cursor:pointer">Adresse (freiwillig)</summary><p><input type="text" name="str" placeholder="Straße und Nr." style="width:100%"></p><p><input type="text" name="plz" placeholder="PLZ" style="width:90px"> <input type="text" name="ort" placeholder="Ort"> <input type="text" name="land" placeholder="Land (z. B. DE)" style="width:110px"></p></details>'
+		. '<p><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="konto" value="1" checked style="width:22px;height:22px;position:static;opacity:1"> Konto anlegen, falls es noch keins gibt (nötig für den Zugang)</label></p>'
+		. '<p><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="mail" value="1" style="width:22px;height:22px;position:static;opacity:1"> Kundin per E-Mail benachrichtigen</label></p>'
+		. '<p><button type="submit" class="mxap-btn" onclick="return confirm(\'Diese Bestellung jetzt anlegen?\');">Bestellung anlegen</button></p></form></details>';
 	$arg = array( 'type' => 'shop_order', 'status' => array_keys( wc_get_order_statuses() ), 'limit' => $pro + 1, 'paged' => $seite, 'orderby' => 'date', 'order' => 'DESC', 'return' => 'objects' );
 	if ( '' !== $q ) {
 		$ids = function_exists( 'wc_order_search' ) ? array_map( 'intval', (array) wc_order_search( $q ) ) : array();
