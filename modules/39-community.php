@@ -446,7 +446,7 @@ function mxco_shortcode() {
 	$weeks = mxco_weeks();
 	if ( ! $weeks ) { return '<p>Die Community wird gerade vorbereitet.</p>'; }
 	if ( ! is_user_logged_in() ) { return '<div class="mxk mxco">' . mxco_gate( $weeks ) . '</div>'; }
-	if ( empty( $_GET['ansicht'] ) && empty( $_GET['woche'] ) && function_exists( 'mxa_web_modus' ) && function_exists( 'mxa_shortcode' ) && mxa_web_modus() ) { return mxa_shortcode(); } // Handy-Browser: dieselbe Übersicht wie in der App
+	if ( empty( $_GET['ansicht'] ) && empty( $_GET['woche'] ) && function_exists( 'mxa_mobil' ) && function_exists( 'mxa_shortcode' ) && mxa_mobil() && ( ! isset( $_GET['app'] ) || '0' !== $_GET['app'] ) && ! preg_match( '/wpmobile|wpmobileapp|; wv\\)/i', (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ) && false !== stripos( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 'Safari' ) ) { return mxa_shortcode(); } // Handy-Browser: dieselbe Übersicht wie in der App
 	$uid = get_current_user_id(); $s = mxco_stand( $uid ); $max = count( $weeks );
 	$h = '<div class="mxk mxco">' . apply_filters( 'mxco_oben', '', $uid );
 	$ans0 = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
