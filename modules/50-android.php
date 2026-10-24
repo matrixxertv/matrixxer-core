@@ -40,6 +40,7 @@ add_action( 'wp_head', function () { if ( mxan_an() && ! is_admin() ) { echo '<l
 // Footer-Skript: Service Worker anmelden, Installieren-Knopf, Play-Store-Knopf ersetzen
 add_action( 'wp_footer', function () {
 	if ( ! mxan_an() || is_admin() ) { return; }
+	if ( preg_match( '/wpmobile|wpmobileapp|; wv\\)/i', isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '' ) ) { return; } // in der App: keine Installations-Hilfe, kein Service Worker
 	$box = wp_json_encode( mxan_block() );
 	?>
 <script>(function(){var dp=null,box=<?php echo $box; ?>;
