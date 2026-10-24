@@ -297,7 +297,7 @@ function mxkt_html() {
 	$fertig = count( array_intersect_key( $p['done'], $items ) ); $ges = count( $items );
 	$h .= '<div class="mxkt-kopf"><small>🌌 Klartraum-Unterricht mit ' . esc_html( mxkt_name() ) . '</small><h3 style="margin:4px 0 2px">' . ( $it ? esc_html( $plan[ $it['modul'] ]['titel'] ) : 'Lehrplan geschafft' ) . '</h3><p style="margin:0">' . ( $it ? esc_html( $plan[ $it['modul'] ]['ziel'] ) : 'Du hast alle Schritte durchlaufen. Dein Lehrer begleitet dich weiter.' ) . '</p>'
 		. '<div class="mxkt-bar"><i style="width:' . ( $ges ? round( 100 * $fertig / $ges ) : 0 ) . '%"></i></div><small>' . (int) $fertig . ' von ' . (int) $ges . ' Schritten im Lehrplan geschafft · offen, ohne Enddatum</small></div>';
-	if ( $it ) { $h .= mxkt_stufe_html( $it ) . mxkt_schritt_html( $it ); }
+	if ( $it ) { $h .= mxkt_heute_karte( $it ); }
 	$nl = function_exists( 'mxnl_url' ) ? mxnl_url() : mxkt_url( array( 'v' => 'labor' ) );
 	$kl = function_exists( 'mxkl_ticks_heute' ) ? ( count( mxkl_ticks_heute() ) . ' von ' . count( mxkl_tag_alle() ) . ' Schritten heute' ) : 'Tagesplan von morgens bis in die Nacht';
 	$h .= '<div class="mxkt-hub"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ) . '">💬 Mit ' . esc_html( mxkt_name() ) . ' sprechen<small>Morgens deinen Traum durchgehen, Fragen stellen, Ideen holen</small></a>'
@@ -322,6 +322,23 @@ function mxkt_stufe_html( $it ) {
 }
 
 // Der aktuelle Schritt: Lektion, Training mit Check-in oder Auswertung
+// Eine einzige zusammenklappbare Karte: oben Schritt und Fortschritt, aufgeklappt die Anleitung und der Check-in
+function mxkt_heute_karte( $it ) {
+	$items = mxkt_items(); $ges = count( $items ); $nr = 0; $i = 0;
+	foreach ( $items as $id => $x ) { $i++; if ( $id === $it['id'] ) { $nr = $i; break; } }
+	$bar = function ( $pr ) { return '<div style="height:8px;border-radius:99px;background:#e6e0fa;overflow:hidden;margin:6px 0 2px"><div style="height:100%;width:' . (int) max( 0, min( 100, $pr ) ) . '%;background:linear-gradient(90deg,#8a63ff,#5b34d1)"></div></div>'; };
+	$info = '';
+	if ( 'training' === $it['typ'] ) {
+		$lg = mxkt_item_log( $it['id'] ); $n = count( $lg ); $soll = max( 1, mxkt_tage_soll( $it ) );
+		$info = '<span class="mxk-small" style="display:block;margin-top:4px">Training: ' . (int) min( $n, $soll ) . ' von ' . (int) $soll . ( 'technik' === $it['art'] ? ' Nächten' : ' Tagen' ) . ' geschafft</span>' . $bar( 100 * min( $n, $soll ) / $soll );
+	}
+	$offen = isset( $_GET['d'] ) || isset( $_GET['m'] ) ? ' open' : '';
+	$in = str_replace( 'mxk-card mxkt-akt', 'mxkt-in', mxkt_schritt_html( $it ) );
+	return '<style>.mxkt details.mxkt-hk{border:2px solid #7c4dff;border-radius:20px;background:#f5f3fb;color:#14112b;margin:0 0 12px;padding:0 16px}.mxkt details.mxkt-hk>summary{cursor:pointer;list-style:none;padding:14px 0;display:block;position:relative;padding-right:28px}.mxkt details.mxkt-hk>summary::-webkit-details-marker{display:none}.mxkt details.mxkt-hk>summary::after{content:"\25BE";position:absolute;right:2px;top:14px;font-size:20px;transition:transform .2s}.mxkt details.mxkt-hk[open]>summary::after{transform:rotate(180deg)}.mxkt .mxkt-hk .mxkt-in{padding:0 0 14px}.mxkt .mxkt-hk .mxkt-sm{font-weight:700;font-size:1rem;display:block}</style>'
+		. '<details class="mxkt-hk" id="mxkt-heute"' . $offen . '><summary><span class="mxk-small" style="display:block">Heute dran · Schritt ' . (int) $nr . ' von ' . (int) $ges . '</span><span class="mxkt-sm">' . esc_html( $it['titel'] ) . '</span>' . $info . '<span class="mxk-small" style="display:block;margin-top:6px">Tippen für Anleitung und Check-in</span></summary>' . $in . '</details>'
+		. '<script>(function(){var d=document.getElementById("mxkt-heute");if(d&&location.hash==="#checkin"){d.open=true}})();</script>';
+}
+
 function mxkt_schritt_html( $it ) {
 	$at = mxkt_arten_text(); $p = mxkt_prog();
 	$kopf = '<p style="margin:0 0 6px"><span class="mxkt-tag">' . ( 'lektion' === $it['typ'] ? 'Lektion' : ( 'auswertung' === $it['typ'] ? 'Auswertung' : 'Training · ' . esc_html( $at[ $it['art'] ] ?? '' ) ) ) . '</span>' . ( $it['eigen'] ? '<span class="mxkt-tag">💡 Idee von ' . esc_html( mxkt_name() ) . '</span>' : '' ) . '</p><h3 style="margin:0 0 8px">' . esc_html( $it['titel'] ) . '</h3>';
