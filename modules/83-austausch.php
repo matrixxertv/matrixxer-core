@@ -34,6 +34,13 @@ add_action( 'init', function () {
 	update_option( 'mxax_db', '1', false );
 }, 7 );
 
+add_filter( 'mxco_neueste_items', function ( $items, $uid ) {
+	global $wpdb; $th = mxax_themen();
+	foreach ( (array) $wpdb->get_results( 'SELECT * FROM ' . mxax_t( 'post' ) . ' ORDER BY datum DESC LIMIT 15' ) as $e ) {
+		$items[] = array( 'ts' => strtotime( $e->datum ), 'name' => (int) $e->user_id === $uid ? 'Du' : mxco_name( $e->user_id ), 'label' => 'Austausch · ' . ( $th[ $e->thema ] ?? 'Sonstiges' ), 'text' => (string) $e->text, 'url' => mxax_url() . '#p' . (int) $e->id, 'btn' => 'Lesen und antworten' );
+	}
+	return $items;
+}, 10, 2 );
 add_filter( 'mxco_panes_namen', function ( $n ) { $n['austausch'] = 'Austausch'; return $n; } );
 add_filter( 'mxco_pane_inhalt', function ( $h, $k, $uid ) { return 'austausch' === $k ? mxax_html( $uid ) : $h; }, 10, 3 );
 

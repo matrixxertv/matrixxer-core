@@ -380,7 +380,7 @@ function mxco_tagebuch( $uid, $weeks ) {
 }
 
 function mxco_beitraege_kachel() {
-	return '<a class="mxk-card mxco-allebeitr" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen' ) ) ) . '"><span class="mxco-ab-i">&#128214;</span><span><b>Alle Beiträge der Community ansehen</b><small>Was andere in dieser und den anderen Wochen geteilt haben</small></span><span class="mxco-ab-p">&rsaquo;</span></a>';
+	return '<a class="mxk-card mxco-allebeitr" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'p' => 'community' ) ) ) . '"><span class="mxco-ab-i">&#128214;</span><span><b>Alle Beiträge der Community ansehen</b><small>Was andere in dieser und den anderen Wochen geteilt haben</small></span><span class="mxco-ab-p">&rsaquo;</span></a>';
 }
 function mxco_feed( $uid, $w, $cur, $mini = false ) {
 	global $wpdb;
@@ -522,15 +522,41 @@ function mxco_shortcode() {
 
 
 // Reiter auf einer Seite: Meine Woche | Mein Journal | Community-Beiträge (ohne Seitenwechsel)
+function mxco_neueste_html( $uid ) {
+	global $wpdb; $items = array();
+	foreach ( (array) $wpdb->get_results( 'SELECT id, user_id, woche, text, datum FROM ' . mxco_t( 'eintrag' ) . ' WHERE geteilt=1 ORDER BY datum DESC LIMIT 15' ) as $e ) {
+		$items[] = array( 'ts' => strtotime( $e->datum ), 'name' => (int) $e->user_id === $uid ? 'Du' : mxco_name( $e->user_id ), 'label' => 'Journal · Woche ' . (int) $e->woche, 'text' => (string) $e->text, 'url' => mxco_url( array( 'ansicht' => 'lesen', 'lw' => (int) $e->woche ) ) . '#e' . (int) $e->id, 'btn' => 'Lesen und antworten' );
+	}
+	$items = apply_filters( 'mxco_neueste_items', $items, $uid );
+	usort( $items, function ( $a, $b ) { return $b['ts'] <=> $a['ts']; } );
+	$items = array_slice( $items, 0, 15 );
+	$h = '<h3 class="mxco-h">Neueste Beiträge</h3><p class="mxk-small">Das Neueste aus dem Austausch und aus den geteilten Journal-Einträgen der Community.</p>';
+	if ( ! $items ) { return $h . '<div class="mxk-card"><p>Noch hat niemand etwas geteilt. Sei die oder der Erste!</p></div>'; }
+	foreach ( $items as $x ) {
+		$t = function_exists( 'mb_strimwidth' ) ? mb_strimwidth( $x['text'], 0, 320, '…' ) : substr( $x['text'], 0, 320 );
+		$h .= '<div class="mxk-card"><div class="mxco-meta"><b>' . esc_html( $x['name'] ) . '</b> · ' . esc_html( date_i18n( 'j. F', $x['ts'] ) ) . ' · <span class="mxk-small">' . esc_html( $x['label'] ) . '</span></div><p>' . mxco_fmt_text( $t ) . '</p><p style="margin:0"><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( $x['url'] ) . '">' . esc_html( $x['btn'] ) . '</a></p></div>';
+	}
+	return $h;
+}
 function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
-	$namen = apply_filters( 'mxco_panes_namen', array( 'woche' => 'Meine Woche', 'tagebuch' => 'Mein Journal', 'lesen' => 'Community-Beiträge' ) );
+	$wochen = in_array( $aktiv, array( 'woche', 'tagebuch' ), true );
+	if ( $wochen ) { $namen = array( 'woche' => 'Meine Woche', 'tagebuch' => 'Mein Journal' ); }
+	else {
+		$namen = apply_filters( 'mxco_panes_namen', array( 'neueste' => 'Neueste Beiträge', 'lesen' => 'Community-Beiträge' ) );
+		if ( 'lesen' === $aktiv && ( ! isset( $_GET['p'] ) || 'community' !== $_GET['p'] ) ) { $aktiv = 'neueste'; }
+	}
 	$tabs = '<style>.mxco-pt{display:flex;gap:6px;margin:0 0 14px;padding:8px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxco-pt a{flex:1 1 0;min-width:0;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:15px;line-height:1.15}.mxco-pt a.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;border-color:#e9cf86!important;color:#241800!important}</style><div class="mxco-pt" id="mxco-pt">';
-	foreach ( $namen as $k => $n ) { $tabs .= '<a href="' . esc_url( mxco_url( array( 'ansicht' => $k ) ) ) . '" data-p="' . $k . '" class="' . ( $k === $aktiv ? 'on' : '' ) . '">' . esc_html( $n ) . '</a>'; }
+	foreach ( $namen as $k => $n ) { $tabs .= '<a href="' . esc_url( mxco_url( 'neueste' === $k ? array( 'ansicht' => 'lesen' ) : ( 'lesen' === $k ? array( 'ansicht' => 'lesen', 'p' => 'community' ) : array( 'ansicht' => $k ) ) ) ) . '" data-p="' . $k . '" class="' . ( $k === $aktiv ? 'on' : '' ) . '">' . esc_html( $n ) . '</a>'; }
 	$tabs .= '</div>';
-	$tb = str_replace( 'id="tagebuch"', 'id="tagebuch2"', mxco_tagebuch( $uid, $weeks ) );
-	$p = array( 'woche' => $kopf . $woche_html, 'tagebuch' => $tb, 'lesen' => mxco_lesen( $uid, $weeks, $cur ) );
-	foreach ( $namen as $k => $n ) { if ( ! isset( $p[ $k ] ) ) { $p[ $k ] = apply_filters( 'mxco_pane_inhalt', '', $k, $uid ); } }
-	$o = $h . ( function_exists( 'mxa_ist_app' ) && mxa_ist_app() ? '' : mxco_tabs( $aktiv ) ) . $tabs;
+	$p = array();
+	foreach ( $namen as $k => $n ) {
+		if ( 'woche' === $k ) { $p[ $k ] = $kopf . $woche_html; }
+		elseif ( 'tagebuch' === $k ) { $p[ $k ] = str_replace( 'id="tagebuch"', 'id="tagebuch2"', mxco_tagebuch( $uid, $weeks ) ); }
+		elseif ( 'neueste' === $k ) { $p[ $k ] = mxco_neueste_html( $uid ); }
+		elseif ( 'lesen' === $k ) { $p[ $k ] = mxco_lesen( $uid, $weeks, $cur ); }
+		else { $p[ $k ] = apply_filters( 'mxco_pane_inhalt', '', $k, $uid ); }
+	}
+	$o = $h . ( function_exists( 'mxa_ist_app' ) && mxa_ist_app() ? '' : mxco_tabs( $wochen ? 'woche' : 'lesen' ) ) . $tabs;
 	foreach ( $p as $k => $x ) { $o .= '<div class="mxco-pn" data-p="' . $k . '" style="display:' . ( $k === $aktiv ? 'block' : 'none' ) . '">' . $x . '</div>'; }
 	$o .= '<script>(function(){var t=document.getElementById("mxco-pt");if(!t)return;function go(p){t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===p)});document.querySelectorAll(".mxco-pn").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"});t.scrollIntoView({block:"start"})}t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();go(a.getAttribute("data-p"))});document.addEventListener("click",function(e){var a=e.target.closest("a[data-go]");if(!a)return;e.preventDefault();go(a.getAttribute("data-go"))})})();</script></div>';
 	return $o;

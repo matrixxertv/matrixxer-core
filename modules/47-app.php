@@ -29,7 +29,7 @@ function mxa_standard() {
 	$k = array();
 	$k[] = array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe, Frage und Journal', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'woche' ) ) : home_url( '/community/' ) );
 	$k[] = array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und Reise', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'bereich' ) ) : home_url( '/community/' ) );
-	$k[] = array( '📖', 'Beiträge', 'Was andere geteilt haben', mxco_url( array( 'ansicht' => 'lesen' ) ) );
+	$k[] = array( '📖', 'Austausch & Beiträge', 'Neueste Beiträge, Community und Austausch', mxco_url( array( 'ansicht' => 'lesen' ) ) );
 	if ( function_exists( 'mxat_html' ) ) { $k[] = array( '🌬', 'Atmen, Meditation, Suggestion', '', mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ) ); }
 	if ( function_exists( 'mxtr_html' ) ) { $k[] = array( '🔬', 'Nachtlabor', 'Traumjournal, Intention, Zähler, Entspannen', mxco_url( array( 'ansicht' => 'nachtlabor', 'n' => 'traum' ) ) ); }
 	if ( function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus() ) { $k[] = array( '🤝', 'Buddy', 'Gemeinsam üben', mxco_url( array( 'ansicht' => 'buddy' ) ) ); }
@@ -616,7 +616,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'bereich' === $
 
 // Kurze Namen fuer die Community-Reiter und -Kacheln
 add_filter( 'mxco_tabs', function ( $t ) {
-	$kurz = array( 'woche' => '52 Wochen Programm', 'bereich' => 'Mein Fortschritt', 'lesen' => 'Beiträge', 'tagebuch' => 'Journal', 'klartraum' => 'Klartraum', 'traum' => 'Träume', 'reise' => 'Reise', 'tag' => 'Tagesritual', 'frequenzen' => 'Frequenzen', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
+	$kurz = array( 'woche' => '52 Wochen Programm', 'bereich' => 'Mein Fortschritt', 'lesen' => 'Austausch & Beiträge', 'tagebuch' => 'Journal', 'klartraum' => 'Klartraum', 'traum' => 'Träume', 'reise' => 'Reise', 'tag' => 'Tagesritual', 'frequenzen' => 'Frequenzen', 'flux' => 'FLUX', 'geschenke' => 'Geschenke' );
 	foreach ( $kurz as $k => $n ) { if ( isset( $t[ $k ] ) ) { $t[ $k ][0] = $n; } }
 	return $t;
 }, 99 );
