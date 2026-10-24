@@ -248,7 +248,8 @@ function mxa_shortcode() {
 	$GLOBALS['mxht_app'] = 1;
 	$ht = $uid && function_exists( 'mxht_kachel' ) ? mxht_kachel( $uid ) : array( '', '' );
 	if ( '' !== $ht[0] ) {
-		$h .= '<div class="mxa">' . mxht_gruss( $uid ) . '<div class="mxa-top mxht-top">' . $ht[0] . $nwk[0] . '</div>' . $ht[1] . $nwk[1] . '<div class="mxa-kopf" style="display:none">';
+		$GLOBALS['mxht_k'] = $ht[0]; $GLOBALS['mxht_p'] = $ht[1]; // Aufgaben-Kachel und Liste kommen weiter unten statt Check-in
+		$h .= '<div class="mxa"><div class="mxa-top mxht-top">' . mxht_hallo( $uid ) . $nwk[0] . '</div>' . $nwk[1] . '<div class="mxa-kopf" style="display:none">';
 	} else {
 	$h .= '<div class="mxa">' . ( '' !== $nwk[0] ? '<div class="mxa-top">' : '' ) . '<div class="mxa-kopf">';
 	}

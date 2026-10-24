@@ -146,7 +146,9 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 	if ( $kompakt ) {
 		$kurz = ''; foreach ( $s as $x ) { $kurz .= '<i class="' . ( $x[1] ? 'ok' : '' ) . '">' . ( $x[1] ? '✅' : '⚪' ) . ' ' . esc_html( $x[3] ) . '</i>'; }
 		$lv = function_exists( 'mxtg_werte' ) ? (int) mxtg_level( mxtg_werte( $uid )['punkte'] )['nr'] : 0;
-		$h = '<div class="mxtg-wrap">' . ( ( $vor = apply_filters( 'mxtg_g_vor', '', $uid ) ) ? '' : '' ) . '<div class="mxtg-g' . ( $vor ? ' mxtg-g3' : '' ) . '">' . $vor . '<div class="mxtg-kompakt mxtg-ci"><div class="mxtg-ci-kopf"><span class="tx"><b>Check-in</b><em>' . ( $ok >= $n && $n ? 'Geschafft!' : 'Noch ' . ( $n - $ok ) . ' offen' ) . ' · ' . ( $serie >= 1 ? '🔥' . (int) $serie : 'Start' ) . '</em></span>' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '</div><span class="mxtg-st4">' . $kurz . '</span></div><div class="mxtg-rs">';
+		$vor = apply_filters( 'mxtg_g_vor', '', $uid ); $ohne_ci = $vor && ! empty( $GLOBALS['mxht_app'] ); // App und Handy: Aufgaben-Kachel statt Check-in
+		$ci = '<div class="mxtg-kompakt mxtg-ci"><div class="mxtg-ci-kopf"><span class="tx"><b>Check-in</b><em>' . ( $ok >= $n && $n ? 'Geschafft!' : 'Noch ' . ( $n - $ok ) . ' offen' ) . ' · ' . ( $serie >= 1 ? '🔥' . (int) $serie : 'Start' ) . '</em></span>' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '</div><span class="mxtg-st4">' . $kurz . '</span></div>';
+		$h = '<div class="mxtg-wrap"><div class="mxtg-g' . ( $vor && ! $ohne_ci ? ' mxtg-g3' : '' ) . '">' . $vor . ( $ohne_ci ? '' : $ci ) . '<div class="mxtg-rs">';
 		$panel = ''; $kk = mxtg_karte( mxtg_heute() );
 		if ( $kk ) {
 			$ed = mxtg_daten( $uid ); $auf = ! empty( $ed[ mxtg_heute() ]['k'] ); $offen = isset( $_GET['karte'] );
@@ -156,7 +158,7 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 		}
 		$c = function_exists( 'mxtg_ch_aktuell' ) ? mxtg_ch_aktuell() : null; $cs = $c ? mxtg_ch_stand( $c, $uid ) : null;
 		if ( $c && $cs ) { $h .= '<div class="mxtg-kompakt mxtg-ch"><span class="tx"><b>🤝 Wochenchallenge - ' . esc_html( function_exists( 'mxz_c' ) && mxz_c( $c['z'] ) ? mxz_c( $c['z'] )['titel'] : $c['titel'] ) . '</b><small>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</small><i class="mxtg-mb"><u style="width:' . (int) $cs['pct'] . '%"></u></i><em>' . (int) $cs['summe'] . ' von ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . '</em></span></div>'; }
-		return $h . '</div></div>' . $panel . '</div>';
+		return $h . '</div></div>' . $panel . apply_filters( 'mxtg_g_nach', '', $uid ) . '</div>';
 	}
 	$h = '<div class="mxk-card mxa-ber-sec mxtg-ring-card"><h3>Heute</h3><div class="mxtg-ring">' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '<div><ul>';
 	foreach ( $s as $x ) { $h .= '<li class="' . ( $x[1] ? 'ok' : '' ) . '"><i>' . ( $x[1] ? '✅' : '⚪' ) . '</i><a href="' . esc_url( $x[2] ) . '">' . esc_html( $x[0] ) . '</a></li>'; }
