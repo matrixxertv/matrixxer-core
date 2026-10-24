@@ -66,7 +66,7 @@ function mxp_css() {
 	. '</style>';
 }
 function mxp_mini( $aktiv ) {
-	$t = array( 'wissen' => array( '🧠', 'Wissens-KI' ), 'transformation' => array( '🦋', 'Wandel' ), 'klartraum' => array( '🌌', 'Klartraum' ), 'uebung' => array( '🎯', 'Übungsreihen' ) );
+	$t = array( 'wissen' => array( '🧠', 'Unser Wissen' ), 'transformation' => array( '🦋', 'Wandel' ), 'klartraum' => array( '🌌', 'Klartraum' ), 'uebung' => array( '🎯', 'Übungsreihen' ) );
 	$o = mxp_css() . '<nav class="mxp-mini" aria-label="Portal">';
 	foreach ( $t as $k => $x ) { $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( mxp_url( $k ) ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . $x[0] . '</i>' . esc_html( $x[1] ) . '</a>'; }
 	return $o . '</nav>';
