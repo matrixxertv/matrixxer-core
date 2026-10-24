@@ -510,7 +510,7 @@ function mxtb_pr_auto_alle() {
 function mxtb_pr_auto( $s ) { $a = isset( $s['auto'] ) && is_array( $s['auto'] ) ? $s['auto'] : array( 'meditation', 'atem' ); return array_values( array_intersect( array_keys( mxtb_pr_auto_alle() ), $a ) ); }
 function mxtb_pr_auto_werte( $s, $d ) {
 	$o = array(); if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_summen' ) ) { return $o; } $uid = get_current_user_id();
-	foreach ( mxtb_pr_auto( $s ) as $sl ) { $c = mxz_c( $sl ); if ( ! $c ) { continue; } $su = mxz_summen( $uid, $sl, 'a', $d ); $n = (int) ( $su[ $d ] ?? 0 ); $g = max( 1, (int) mxz_ziel( $uid, $c ) ); $a = mxtb_pr_auto_alle()[ $sl ]; $o[ $sl ] = array( 'name' => $a[1], 'icon' => $a[0], 'n' => $n, 'g' => $g, 'min' => 'minuten' === $c['art'] ); }
+	foreach ( mxtb_pr_auto( $s ) as $sl ) { $c = mxz_c( $sl ); if ( ! $c ) { continue; } $su = mxz_summen( $uid, $sl, 'a', $d ); $n = (int) ( $su[ $d ] ?? 0 ); $g = (int) mxz_ziel( $uid, $c ); if ( $g < 1 && 'meditation' !== $sl ) { $g = 1; } $a = mxtb_pr_auto_alle()[ $sl ]; $o[ $sl ] = array( 'name' => $a[1], 'icon' => $a[0], 'n' => $n, 'g' => $g, 'min' => 'minuten' === $c['art'] ); }
 	return $o;
 }
 function mxtb_pr_key( $nm ) { return substr( md5( (string) $nm ), 0, 8 ); }
@@ -519,8 +519,8 @@ function mxtb_praxis_html( $f, $s, $liste, $d = '' ) {
 	$sel = (array) ( $f['pr_tun'] ?? array() ); $cn = isset( $f['pr_n'] ) && is_array( $f['pr_n'] ) ? $f['pr_n'] : array(); $o = '<div class="mxtb-pr">';
 	$d = $d ?: current_time( 'Y-m-d' ); $al = mxtb_pr_auto_alle(); $skip = array();
 	foreach ( mxtb_pr_auto_werte( $s, $d ) as $sl => $w ) {
-		$skip = array_merge( $skip, $al[ $sl ][2] ); $ok = $w['n'] >= $w['g'];
-		$o .= '<div class="mxtb-pc is-auto' . ( $ok ? ' is-done' : '' ) . '"><span class="mxtb-pnm">' . $w['icon'] . ' ' . esc_html( $w['name'] ) . '</span><span class="mxtb-pz"><b>' . $w['n'] . '</b>/' . $w['g'] . ( $w['min'] ? ' Min.' : '' ) . ( $ok ? ' ✓' : '' ) . '</span></div>';
+		$skip = array_merge( $skip, $al[ $sl ][2] ); $ok = $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0;
+		$o .= '<div class="mxtb-pc is-auto' . ( $ok ? ' is-done' : '' ) . '"><span class="mxtb-pnm">' . $w['icon'] . ' ' . esc_html( $w['name'] ) . '</span><span class="mxtb-pz"><b>' . $w['n'] . '</b>' . ( $w['g'] > 0 ? '/' . $w['g'] : '' ) . ( $w['min'] ? ' Min.' : '' ) . ( $ok ? ' ✓' : '' ) . '</span></div>';
 	}
 	foreach ( $liste as $nm ) {
 		if ( in_array( mb_strtolower( $nm ), $skip, true ) ) { continue; }
@@ -667,7 +667,7 @@ add_action( 'admin_post_mxtb_save', function () {
 			$c = isset( $pp[ mxtb_pr_key( $nm ) ] ) ? max( 0, min( 999, (int) $pp[ mxtb_pr_key( $nm ) ] ) ) : 0;
 			if ( $c > 0 ) { $pn[ $nm ] = $c; } if ( $c >= $g && ! in_array( $nm, $pt, true ) ) { $pt[] = $nm; }
 		}
-		foreach ( mxtb_pr_auto_werte( $s, $d ) as $w ) { if ( $w['n'] > 0 ) { $pn[ $w['name'] ] = $w['n']; } if ( $w['n'] >= $w['g'] && ! in_array( $w['name'], $pt, true ) ) { $pt[] = $w['name']; } }
+		foreach ( mxtb_pr_auto_werte( $s, $d ) as $w ) { if ( $w['n'] > 0 ) { $pn[ $w['name'] ] = $w['n']; } if ( ( $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0 ) && ! in_array( $w['name'], $pt, true ) ) { $pt[] = $w['name']; } }
 		if ( $pt ) { $x['f']['pr_tun'] = array_values( $pt ); } if ( $pn ) { $x['f']['pr_n'] = $pn; }
 	}
 	foreach ( $neuw as $k => $w ) {
