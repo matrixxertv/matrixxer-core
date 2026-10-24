@@ -39,6 +39,32 @@ function mxht_items( $uid ) {
 			$o[] = array( 'g' => $nm, 't' => 'Schritt ' . (int) $n . ': ' . ( $st[ $n ]['titel'] ?? '' ), 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'uebung', 'reihe' => $k, 'schritt' => $n ) ), 'k' => '' );
 		}
 	}
+	// Logbuch: Tägliche Praxis (Daily), jeder Punkt einzeln
+	if ( function_exists( 'mxtb_ok' ) && mxtb_ok() && function_exists( 'mxtb_set' ) && get_current_user_id() === (int) $uid ) {
+		$st = mxtb_set();
+		if ( mxtb_ein( 'praxis', $st ) ) {
+			$e = mxtb_eintraege(); $f = (array) ( $e[ $heute ]['f'] ?? array() ); $sel = (array) ( $f['pr_tun'] ?? array() ); $cn = isset( $f['pr_n'] ) && is_array( $f['pr_n'] ) ? $f['pr_n'] : array();
+			$bs = mxtb_bausteine(); $skip = array(); $u = mxtb_url();
+			if ( function_exists( 'mxtb_pr_auto_werte' ) && function_exists( 'mxtb_pr_auto_alle' ) ) {
+				$al = mxtb_pr_auto_alle();
+				foreach ( mxtb_pr_auto_werte( $st, $heute ) as $sl => $w ) {
+					$skip = array_merge( $skip, $al[ $sl ][2] );
+					$o[] = array( 'g' => 'Daily', 't' => $w['name'] . ( $w['g'] > 0 ? ' (' . (int) $w['n'] . ' von ' . (int) $w['g'] . ( $w['min'] ? ' Min.' : '' ) . ')' : '' ), 'ok' => $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0, 'u' => $u, 'k' => '' );
+				}
+			}
+			foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $st ) as $nm ) {
+				if ( in_array( mb_strtolower( $nm ), $skip, true ) ) { continue; }
+				$g = (int) ( $st['prx'][ $nm ] ?? 0 );
+				if ( $g >= 2 ) { $n = (int) ( $cn[ $nm ] ?? 0 ); $o[] = array( 'g' => 'Daily', 't' => $nm . ' (' . $n . ' von ' . $g . ')', 'ok' => $n >= $g, 'u' => $u, 'k' => '' ); }
+				else { $o[] = array( 'g' => 'Daily', 't' => $nm, 'ok' => in_array( $nm, $sel, true ), 'u' => $u, 'k' => '' ); }
+			}
+		}
+	}
+	// Nachtlabor: Tages-Checkliste
+	if ( function_exists( 'mxnl_plan' ) && function_exists( 'mxnl_ticks_heute' ) && get_current_user_id() === (int) $uid ) {
+		$tk = mxnl_ticks_heute();
+		foreach ( mxnl_plan() as $id => $t ) { $o[] = array( 'g' => 'Nachtlabor', 't' => trim( preg_replace( '/^[^\p{L}]+/u', '', $t ) ), 'ok' => in_array( $id, $tk, true ), 'u' => mxnl_url(), 'k' => '' ); }
+	}
 	return $c[ $uid ] = apply_filters( 'mxht_items', $o, $uid );
 }
 function mxht_zahlen( $uid ) { $m = 0; $ok = 0; foreach ( mxht_items( $uid ) as $x ) { $m++; if ( $x['ok'] ) { $ok++; } } return array( $ok, $m, $m - $ok ); }
