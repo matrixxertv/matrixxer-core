@@ -30,8 +30,27 @@ add_action( 'manage_mx_support_posts_custom_column', function ( $col, $id ) {
 add_action( 'add_meta_boxes', function () {
 	add_meta_box( 'mxsp_box', 'Absender', function ( $p ) {
 		$m = get_post_meta( $p->ID, 'mxsp_mail', true );
-		echo '<p><b>' . esc_html( get_post_meta( $p->ID, 'mxsp_name', true ) ) . '</b><br>' . esc_html( $m ) . '</p><p><a class="button button-primary" href="mailto:' . esc_attr( $m ) . '?subject=' . rawurlencode( 'Re: ' . $p->post_title ) . '">Per E-Mail antworten</a></p><p class="description">Seite: ' . esc_html( get_post_meta( $p->ID, 'mxsp_seite', true ) ) . '</p>';
+		echo '<p><b>' . esc_html( get_post_meta( $p->ID, 'mxsp_name', true ) ) . '</b><br>' . esc_html( $m ) . '</p><p><a class="button button-primary" href="mailto:' . esc_attr( $m ) . '?subject=' . rawurlencode( 'Re: ' . $p->post_title ) . '">Per E-Mail antworten</a> <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=mxsp_kopie&id=' . (int) $p->ID ), 'mxsp_kopie_' . (int) $p->ID ) ) . '">Noch einmal an mich mailen</a></p><p class="description">Seite: ' . esc_html( get_post_meta( $p->ID, 'mxsp_seite', true ) ) . '</p>';
 	}, 'mx_support', 'side' );
+} );
+
+// Gespeicherte Nachricht noch einmal per E-Mail an die Support-Adresse senden (falls die Mail versehentlich gelöscht wurde)
+function mxsp_kopie_mailen( $id ) {
+	$p = get_post( $id ); if ( ! $p || 'mx_support' !== $p->post_type ) { return false; }
+	$arten = mxsp_arten(); $art = (string) get_post_meta( $id, 'mxsp_art', true ); $name = (string) get_post_meta( $id, 'mxsp_name', true ); $mail = (string) get_post_meta( $id, 'mxsp_mail', true ); $uid = (int) get_post_meta( $id, 'mxsp_uid', true ); $seite = (string) get_post_meta( $id, 'mxsp_seite', true );
+	$body = "Noch einmal zugeschickt: Nachricht über das Support-Formular vom " . get_the_date( 'j. F Y, H:i', $p ) . "\n\nArt: " . ( $arten[ $art ] ?? $art ) . "\nName: $name\nE-Mail: $mail\n" . ( $uid ? "Mitglied: ja (ID $uid)\n" : '' ) . "Seite: $seite\n\n" . wp_strip_all_tags( (string) $p->post_content ) . "\n\n---\nAntworten kannst du direkt auf diese E-Mail.";
+	$h = is_email( $mail ) ? array( 'Reply-To: ' . ( $name ?: $mail ) . ' <' . $mail . '>' ) : array();
+	return (bool) wp_mail( mxsp_empfaenger(), '[Matrixxer Support] Kopie: ' . ( $arten[ $art ] ?? 'Nachricht' ) . ' von ' . $name, $body, $h );
+}
+add_action( 'admin_post_mxsp_kopie', function () {
+	$id = (int) ( $_GET['id'] ?? 0 );
+	if ( ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ), 'mxsp_kopie_' . $id ) ) { wp_die( 'Kein Zugriff.' ); }
+	$ok = mxsp_kopie_mailen( $id );
+	wp_safe_redirect( add_query_arg( 'mxsp_kopie', $ok ? 'ok' : 'fehler', get_edit_post_link( $id, 'url' ) ) ); exit;
+} );
+add_action( 'admin_notices', function () {
+	if ( empty( $_GET['mxsp_kopie'] ) ) { return; }
+	echo 'ok' === $_GET['mxsp_kopie'] ? '<div class="notice notice-success"><p>Die Nachricht wurde dir noch einmal per E-Mail geschickt.</p></div>' : '<div class="notice notice-error"><p>Die E-Mail konnte nicht gesendet werden.</p></div>';
 } );
 
 function mxsp_formular( $atts = array() ) {
