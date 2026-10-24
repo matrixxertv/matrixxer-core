@@ -12,7 +12,9 @@ add_action( 'wp_footer', function () {
 <style id="mx-ft-kompakt">
 #colophon .site-above-footer-wrap{padding:30px 0 10px!important}
 #colophon .site-above-footer-wrap .ast-builder-grid-row{gap:36px!important;align-items:start!important}
-#colophon .mx-ft-list li a,#colophon .footer-navigation .menu-link{padding:4px 0!important;line-height:1.4!important}
+#colophon .mx-ft-list,#colophon .mx-ft-list li{margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;line-height:1.4!important}
+#colophon .mx-ft-list li a,#colophon .footer-navigation .menu-link{display:block;padding:4px 0!important;line-height:1.4!important;min-height:0!important;height:auto!important}
+#colophon .mx-ft-list li{list-style-position:outside}
 #colophon .ast-footer-html-2 p,#colophon .footer-navigation::before,#colophon .mx-ft-bilder-wrap::before{display:block;color:#fff!important;font-size:17px!important;font-weight:800!important;margin:0 0 10px!important;letter-spacing:.01em;line-height:1.3}
 #colophon .footer-navigation::before{content:"Rechtliches"}
 #colophon .mx-ft-bilder-wrap::before{content:"Entdecken"}
