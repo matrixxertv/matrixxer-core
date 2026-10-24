@@ -792,7 +792,7 @@ function mxw_chat_html( $inline = false ) {
 	$inline = true === $inline;
 	if ( ! mxw_darf() ) { return '<p>Dieser Bereich ist noch nicht freigeschaltet.</p>'; }
 	static $n = 0; $n++; $id = 'mxw' . $n;
-	$name = $inline ? 'Unser Wissen' : esc_html( mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) );
+	$name = $inline ? 'Matrixxer AI-Mind' : esc_html( mxw_set( 'name', 'Matrixxer Wissens-Assistent' ) );
 	$tpl = <<<'HTML'
 <style>
 .mxw-b{max-width:760px;margin:0 0 20px;font-family:inherit}
@@ -858,7 +858,7 @@ HTML;
 		if ( '' !== $t ) { $pre = 'Heute Nacht: ' . mb_substr( $t, 0, 280 ) . "\n\nWas sagt ihr dazu aus euren Videos und Artikeln?"; }
 	}
 	$kopf = $inline
-		? '<div class="mxw-k"><b>🧠 Unser Wissen, unsere Stimme</b><p>Hier ist das gesammelte Wissen aus den Artikeln und Videos von Matrixxer und Matrixblogger. Eine KI antwortet dir in unserem Stil und so gut es geht aus diesem Wissen. Frag uns, was du willst.</p></div>'
+		? '<div class="mxw-k"><b>🧠 Matrixxer AI-Mind · Unser Wissen, unsere Stimme</b><p>Hier ist das gesammelte Wissen aus den Artikeln und Videos von Matrixxer und Matrixblogger. Eine KI antwortet dir in unserem Stil und so gut es geht aus diesem Wissen. Frag uns, was du willst.</p></div>'
 		: '<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button><p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos und Artikeln.</p>';
 	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy' ), $tpl );
 }

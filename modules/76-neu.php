@@ -21,8 +21,8 @@ function mxnw_funktionen() {
 		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews, Live-Meetings, Frequenzen und binaurale Beats zum Anschauen und Anhören, für alle ohne Anmeldung. Du findest sie im Menü der Website.', '' ),
 		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start.', '' ),
 		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus, Ernährung und Muster. Es zeigt dir, was zusammenhängt.', '' ),
-		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger, kommt ab 2027 und gehört nicht zur kostenlosen Community: Wissens-KI, Wandel, Klartraum-Unterricht und Übungsreihen.', 'portal' ),
-		array( '🧠', 'Wissens-KI', 'Fragen an das Wissen aus Blog und Videos von Nicki und Jonathan.', 'portal' ),
+		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger, kommt ab 2027 und gehört nicht zur kostenlosen Community: AI-Mind, Wandel, Klartraum-Unterricht und Übungsreihen.', 'portal' ),
+		array( '🧠', 'AI-Mind', 'Fragen an das Wissen aus Blog und Videos von Nicki und Jonathan.', 'portal' ),
 		array( '🦋', 'Wandel', 'Innere Arbeit mit Alma für Ego-Transformation: geführte Sitzungen und Gespräche zum Nachlesen. Themen: Selbstwert und Selbstbild, Kindheit und Familie, Ängste und Blockaden, Glaubenssätze, Ego, Anteile und Schatten, Gefühle und Körper, Weiblichkeit, Loslassen und Verlustangst, Beziehungen und Grenzen, Arbeit, Erfolg und Geld, spirituelle Entwicklung, Vertrauen und Versorgtsein, Identität und Sinn, Neu verankern.', 'portal' ),
 		array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna, deiner persönlichen Traumlehrerin, Schritt für Schritt bis zum Klartraum. Erst eine Bestandsaufnahme: Was bremst dich? Dann Lektionen und Trainings zu Traumerinnerung (10 Methoden), 16 Reality Checks, Auslösern und Einschlaf-Sätzen, 10 Klartraum-Techniken und Klarträume halten. Jede Übung trainierst du mehrere Tage mit täglichem Check-in, Ranglisten zeigen, was bei dir wirkt. Dazu das Nachtlabor mit Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Wecker-Plan, Fortschrittskurve, Traumzeichen und Wochenrückblick mit Luna.', 'portal' ),
 	);
@@ -47,7 +47,7 @@ function mxnw_liste() {
 		),
 		'2026-10-22' => array(
 			array( 'neu', '<b>Nachtlabor</b>: Klartraum üben mit Zählern, Entspannungs-Bildschirm, Traumjournal und Intention (die Träume-Kachel ist hier aufgegangen), Wecker-Plan, Kurve und Wochen-Lehrplan.' ),
-			array( 'portal', '<b>Portal</b>: der Bereich für Tiefgänger mit Wissens-KI, Wandel, Klartraum und Übungsreihen.' ),
+			array( 'portal', '<b>Portal</b>: der Bereich für Tiefgänger mit AI-Mind, Wandel, Klartraum und Übungsreihen.' ),
 			array( 'portal', '<b>Klartraum-Unterricht</b>: Einzelunterricht mit Luna bis zum Klartraum, mit eigenem Nachtlabor.' ),
 			array( 'portal', '<b>Wandel</b>: innere Arbeit mit Alma, Schritt für Schritt.' ),
 			array( 'neu', '<b>Logbuch</b>: dein privates Tagebuch für Körper, Zyklus, Ernährung und Muster.' ),
@@ -64,7 +64,7 @@ function mxnw_liste() {
 			array( 'neu', '<b>Traumprotokoll</b> und <b>Einschlaf-Ritual</b>.' ),
 			array( 'neu', '<b>Atemübungen</b> in drei Stufen.' ),
 			array( 'neu', '<b>Dankbarkeit</b> als dritter Zähler.' ),
-			array( 'portal', '<b>Wissens-KI</b>: Fragen an Blog und Videos.' ),
+			array( 'portal', '<b>AI-Mind</b>: Fragen an Blog und Videos.' ),
 		),
 	);
 }
@@ -95,7 +95,7 @@ function mxnw_gate_html() {
 	foreach ( mxnw_funktionen() as $f ) { if ( 'portal' === $f[3] ) { continue; } $h .= '<div class="mxnw-vk"><div><div class="i">' . $f[0] . '</div><b>' . wp_kses( $f[1], array() ) . '</b></div></div>'; }
 	$h .= '</div>'
 		. '<div class="mxnw-pb"><div class="mxnw-pk"><div><h3>&#129517; Portal: für Tiefgänger</h3><p>Der vertiefende Bereich für alle, die noch tiefer gehen wollen. Er gehört nicht zur kostenlosen Community und ist für jeden sichtbar, damit du weißt, was kommt.</p></div><span class="mxnw-pz">Kommt ab 2027</span></div><div class="mxnw-vg mxnw-vg3">';
-	foreach ( array( array( '🧠', 'Wissens-KI', 'Fragen an das Wissen von Nicki und Jonathan' ), array( '🦋', 'Wandel', 'Innere Arbeit mit Alma' ), array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna' ) ) as $x ) { $h .= '<div class="mxnw-vk mxnw-vp"><div><div class="i">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>'; }
+	foreach ( array( array( '🧠', 'AI-Mind', 'Fragen an das Wissen von Nicki und Jonathan' ), array( '🦋', 'Wandel', 'Innere Arbeit mit Alma' ), array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna' ) ) as $x ) { $h .= '<div class="mxnw-vk mxnw-vp"><div><div class="i">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>'; }
 	$h .= '</div></div>';
 	$h .= '<details class="mxnw-fa"><summary><span><b>Hier findest du alle Funktionen der Community</b><small>Tippe hier: Du siehst zu jeder Kachel, was sie kann und was du damit machen kannst.</small></span></summary><div class="mxnw-in">' . mxnw_funktionen_liste() . '</div></details>';
 	return $h;
