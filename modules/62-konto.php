@@ -66,8 +66,8 @@ function mxkonto_nav() {
 		. $item( 'Passwort ändern', add_query_arg( 'teil', 'passwort', mxkonto_endpoint_url( 'edit-account' ) ), 'edit-account' === $cur && 'passwort' === $teil )
 		. $item( 'Adressen', mxkonto_endpoint_url( 'edit-address' ), 'edit-address' === $cur ) . '</div>';
 	$z = '';
-	if ( $hat['kurse'] ) { $z .= $item( 'Meine Kurse', mxkonto_endpoint_url( 'meine-kurse' ), 'meine-kurse' === $cur ); }
-	if ( $hat['bereiche'] ) { $z .= $item( 'Meine Mitgliederbereiche', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ), 'meine-zugaenge' === $cur && 'flux' !== $nur ); }
+	$z .= $item( 'Meine Kurse', mxkonto_endpoint_url( 'meine-kurse' ), 'meine-kurse' === $cur );
+	{ $z .= $item( 'Meine Zugänge', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ), 'meine-zugaenge' === $cur && 'flux' !== $nur ); }
 	if ( $hat['flux'] ) { $z .= $item( 'Fragen an FLUX', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ), 'meine-zugaenge' === $cur && 'flux' === $nur ); }
 	$z .= $item( 'Community', home_url( '/community/' ) );
 	$h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Meine Zugänge</span>' . $z . '</div>';
