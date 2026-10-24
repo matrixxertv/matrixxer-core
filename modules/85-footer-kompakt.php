@@ -10,29 +10,37 @@ add_action( 'wp_footer', function () {
 	if ( is_admin() ) { return; }
 	?>
 <style id="mx-ft-kompakt">
-#colophon .site-above-footer-wrap{padding:26px 0 6px!important}
-#colophon .site-above-footer-wrap .ast-builder-grid-row{gap:20px!important}
-#colophon .mx-ft-list li a,#colophon .footer-navigation .menu-link{padding:3px 0!important;line-height:1.4!important}
-#colophon .ast-footer-html-2 p{margin:0 0 6px!important}
-#colophon .ast-footer-html-1 .ast-builder-html-element{padding:12px!important}
-#colophon .ast-footer-html-1 img{max-width:140px!important;height:auto;margin:0 auto 6px!important;display:block}
-#colophon .ast-footer-social-wrap .footer-social-inner-wrap{gap:7px!important}
-#colophon .ast-footer-social-wrap .ast-builder-social-element{padding:6px 14px!important}
-#colophon .site-primary-footer-wrap .ast-builder-grid-row{padding-top:12px!important}
+#colophon .site-above-footer-wrap{padding:30px 0 10px!important}
+#colophon .site-above-footer-wrap .ast-builder-grid-row{gap:36px!important;align-items:start!important}
+#colophon .mx-ft-list li a,#colophon .footer-navigation .menu-link{padding:4px 0!important;line-height:1.4!important}
+#colophon .ast-footer-html-2 p,#colophon .footer-navigation::before,#colophon .mx-ft-bilder-wrap::before{display:block;color:#fff!important;font-size:17px!important;font-weight:800!important;margin:0 0 10px!important;letter-spacing:.01em;line-height:1.3}
+#colophon .footer-navigation::before{content:"Rechtliches"}
+#colophon .mx-ft-bilder-wrap::before{content:"Entdecken"}
+html:lang(en) #colophon .footer-navigation::before{content:"Legal"}
+html:lang(en) #colophon .mx-ft-bilder-wrap::before{content:"Discover"}
+#colophon .ast-footer-html-1 .ast-builder-html-element{padding:14px!important}
+#colophon .ast-footer-html-1 img{max-width:150px!important;height:auto;margin:0 auto 8px!important;display:block}
+#colophon .ast-footer-html-1 p,#colophon .ast-footer-html-1 span,#colophon .ast-footer-html-1 strong{font-size:14px!important;line-height:1.5!important;margin:0 0 4px!important}
+#colophon .mx-ft-social{margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
+#colophon .mx-ft-social .footer-social-inner-wrap{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:10px!important;align-items:center!important;justify-content:flex-start}
+#colophon .mx-ft-social .ast-builder-social-element{display:inline-flex!important;align-items:center!important;gap:8px!important;width:auto!important;margin:0!important;padding:8px 16px!important;font-size:15px!important;line-height:1.2!important}
+#colophon .mx-ft-social .social-item-label{font-size:15px!important}
+#colophon .mx-ft-social svg{width:18px!important;height:18px!important;flex:0 0 18px}
+#colophon .site-primary-footer-wrap .ast-builder-grid-row{padding-top:14px!important}
 #colophon .site-below-footer-wrap.mx-leer{display:none!important}
-#colophon .mx-ft-bilder{display:flex;flex-direction:column;gap:8px;align-items:stretch}
-#colophon .mx-ft-bilder a,#colophon .mx-ft-bilder img{display:block;width:100%;height:auto;margin:0!important}
-#colophon .mx-ft-bilder img{border-radius:10px;opacity:.95}
-@media(min-width:922px){#colophon .ast-builder-grid-row.mx-ft5{grid-template-columns:1.2fr 1.1fr 1.2fr .9fr minmax(120px,150px)!important}}
-@media(max-width:921px){#colophon .mx-ft-bilder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+#colophon .mx-ft-bilder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;align-items:start}
+#colophon .mx-ft-b{display:block;text-decoration:none}
+#colophon .mx-ft-b img{display:block;width:100%;height:auto;margin:0!important;border-radius:10px;opacity:.95;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#colophon .mx-ft-b span{display:block;margin-top:5px;font-size:13px;line-height:1.3;font-weight:600;color:#cdb8ff!important;text-align:left}
+@media(min-width:922px){#colophon .ast-builder-grid-row.mx-ft5{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.2fr)!important}}
 </style>
 <script>
 (function(){function z(){try{var c=document.getElementById("colophon");if(!c||c.querySelector(".mx-ft-bilder"))return;
 var u=c.querySelector(".site-below-footer-wrap"),o=c.querySelector(".site-above-footer-wrap .ast-builder-grid-row");if(!u||!o)return;
 var im=u.querySelectorAll("img");if(im.length<2)return;
 var b=document.createElement("div");b.className="mx-ft-bilder";var seen=[];
-im.forEach(function(i){var n=i.closest("a")||i;if(seen.indexOf(n)>-1)return;seen.push(n);b.appendChild(n)});
-var w=document.createElement("div");w.className="site-footer-above-section-5 mx-ft-bilder-wrap";w.appendChild(b);o.appendChild(w);o.classList.add("mx-ft5");u.classList.add("mx-leer")}catch(e){}}
+im.forEach(function(i){var n=i.closest("a")||i;if(seen.indexOf(n)>-1)return;seen.push(n);var t=(i.getAttribute("alt")||"").trim();if(t.length<3||/\.(png|jpe?g|webp|gif)$/i.test(t)){t=((n.getAttribute&&n.getAttribute("title"))||"").trim()}if(t.length<3){var h=(n.getAttribute&&n.getAttribute("href"))||"";var sl=h.replace(/[#?].*$/,"").replace(/\/+$/,"").split("/").pop()||"";t=sl.replace(/[-_]+/g," ");t=t.charAt(0).toUpperCase()+t.slice(1)}if(n===i){var a=document.createElement("a");a.href="#";i.parentNode.insertBefore(a,i);a.appendChild(i);n=a}n.classList.add("mx-ft-b");if(t){var sp=document.createElement("span");sp.textContent=t;n.appendChild(sp)}b.appendChild(n)});
+var w=document.createElement("div");w.className="site-footer-above-section-5 mx-ft-bilder-wrap";w.appendChild(b);o.appendChild(w);o.classList.add("mx-ft5");var so=o.querySelector(".ast-footer-social-wrap");if(so){var sc=so.closest(".site-footer-above-section-4")||so.parentNode;if(sc===o)sc=so;var r=document.createElement("div");r.className="mx-ft-social";r.appendChild(so);o.parentNode.insertBefore(r,o.nextSibling);if(sc&&sc!==so&&!sc.children.length)sc.style.display="none"}u.classList.add("mx-leer")}catch(e){}}
 if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",z)}else{z()}})();
 </script>
 	<?php
