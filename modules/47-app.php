@@ -63,7 +63,7 @@ function mxa_kacheln() {
 		if ( false !== strpos( $u, 'ansicht=atmen' ) || false !== strpos( $u, 'z=atem' ) ) { $x[1] = 'Relax'; $x[2] = 'Atem, Meditation, Hypnose'; $x[3] = mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ); }
 		$k[] = $x;
 	}
-	if ( function_exists( 'mxap_ok' ) && mxap_ok() ) { $k[] = array( '🛠', 'Admin', 'Fragen, Support, Freigaben', mxap_url() ); }
+	if ( function_exists( 'mxap_kachel_ok' ) && mxap_kachel_ok() ) { $k[] = array( '🛠', 'Admin', 'Fragen, Support, Freigaben', mxap_url() ); }
 	return $k;
 }
 function mxa_kacheln_roh() {

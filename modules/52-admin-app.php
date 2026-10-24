@@ -20,12 +20,14 @@ function mxap_person_html( $p ) {
 	return '<p class="mxk-small" style="line-height:1.7;margin:4px 0 8px">' . implode( '<br>', $z ) . '</p>';
 }
 function mxap_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
+// Kachel Admin: am Computer und im Handy-Browser ja, in der echten App (wpmobile) nein
+function mxap_kachel_ok() { return mxap_ok() && ! preg_match( '/wpmobile|wpmobileapp|; wv\\)/i', isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '' ); }
 function mxap_url( $a = array() ) { return mxco_url( array_merge( array( 'ansicht' => 'admin' ), $a ) ); }
 function mxap_antw() { return array( 'Ja' => 'Ja', 'Nein' => 'Nein', 'Vielleicht' => 'Vielleicht', 'Mehr oder weniger' => 'Mehr oder weniger', 'Keine Antwort' => 'Keine Antwort' ); }
 function mxap_n( $uid ) { $k = 'mxap_m_' . $uid; $m = get_transient( $k ); if ( $m ) { delete_transient( $k ); } return $m ? (string) $m : ''; }
 function mxap_melde( $uid, $txt ) { set_transient( 'mxap_m_' . $uid, $txt, 120 ); }
 
-add_filter( 'mxco_tabs', function ( $t ) { if ( mxap_ok() ) { $t['admin'] = array( 'Admin', mxap_url() ); } return $t; }, 101 );
+add_filter( 'mxco_tabs', function ( $t ) { if ( mxap_kachel_ok() ) { $t['admin'] = array( 'Admin', mxap_url() ); } return $t; }, 101 );
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'admin' === $ans && mxap_ok() ? mxap_html( $uid ) : $x; }, 10, 3 );
 
 // ---------------------------------------------------------------------------
