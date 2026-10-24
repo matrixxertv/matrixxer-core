@@ -148,7 +148,7 @@ function mxap_html( $uid ) {
 	elseif ( 'woche' === $b ) { $inh .= mxap_woche( $n ); }
 	elseif ( 'support' === $b ) { $inh .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
 	elseif ( 'frei' === $b ) { $inh .= mxap_frei( $n ); }
-	elseif ( 'wissen' === $b ) { $inh .= '<div class="mxk-card"><h3>Wissens-Assistent</h3><p class="mxk-small" style="margin:0">Fragen an euer Wissen aus Blog, Videos und Büchern, in eurem Stil.</p><p class="mxk-small" style="margin:8px 0 0">Euer Blog: ' . ( function_exists( 'mxw_blog_status' ) ? mxw_blog_status() : '' ) . '<br>Jonathans Blog: ' . ( function_exists( 'mxw_ext_status' ) ? mxw_ext_status() : '' ) . '</p></div>' . mxw_chat_html(); }
+	elseif ( 'wissen' === $b ) { $inh .= '<div class="mxk-card"><h3>Wissens-Assistent</h3><p class="mxk-small" style="margin:0">Fragen an euer Wissen aus Blog und Videos, in eurem Stil.</p><p class="mxk-small" style="margin:8px 0 0">Euer Blog: ' . ( function_exists( 'mxw_blog_status' ) ? mxw_blog_status() : '' ) . '<br>Jonathans Blog: ' . ( function_exists( 'mxw_ext_status' ) ? mxw_ext_status() : '' ) . '</p></div>' . mxw_chat_html(); }
 	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $inh .= mxp_css() . mxp_kosten_html(); }
 	elseif ( 'stat' === $b ) { $inh .= mxap_stat(); }
 	elseif ( 'buddy' === $b ) { $inh .= mxap_buddy(); }

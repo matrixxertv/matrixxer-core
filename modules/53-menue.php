@@ -11,7 +11,7 @@ function mxm_an() { return (bool) get_option( 'mxm_an', 1 ); }
 function mxm_pt_aktiv( $pt ) { return post_type_exists( $pt ); }
 function mxm_system() {
 	return array(
-		array( 'Wissens-KI', 'admin.php?page=mxw', 'Chat, Index, Ton und Tabu: eure KI aus Blog, Videos und Büchern' ),
+		array( 'Wissens-KI', 'admin.php?page=mxw', 'Chat, Index, Ton und Tabu: eure KI aus Blog und Videos' ),
 		array( 'Zugangsdaten', 'admin.php?page=matrixxer-core&tab=keys', 'Schlüssel und Tokens (Digistore, Reach, Claude, YouTube, OpenAI)' ),
 		array( 'Updates', 'admin.php?page=matrixxer-core&tab=updates', 'Neue Version des Plugins einspielen' ),
 		array( 'Code Snippets', 'admin.php?page=matrixxer-core&tab=module', 'Alle Bausteine mit Schaltern, eigene Snippets' ),

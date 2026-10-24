@@ -510,7 +510,7 @@ function mxw_stil_standard() {
 		. "- Kein Influencer- oder Jugendslang. Wir sagen nicht „check mal“, „kannst du dir reinziehen“, „zieh dir das rein“, „hau rein“, „safe“, „vibe“, „cringe“, „lowkey“, „real talk“, „unbedingt mal reinschauen“. Stattdessen ganz normal: „schau dir das an“, „lies den Artikel“, „dazu haben wir ein Video“, „probier es aus“.\n";
 }
 function mxw_fakten_standard() {
-	return "- Wir sind Nicki und Jonathan, die Matrixxer, und betreiben die Matrixxer Academy auf matrixxer.com (Blog, Videos, Online-Kurse, Community, Bücher).\n"
+	return "- Wir sind Nicki und Jonathan, die Matrixxer, und betreiben die Matrixxer Academy auf matrixxer.com (Blog, Videos, Online-Kurse, Community).\n"
 		. "- gehirnkicker.de ist unsere eigene Seite, unser Shop für binaurale Beats und Frequenzen (zum Beispiel für luzide Träume, Astralreisen, Zirbeldrüse, Wohlbefinden). Es ist kein Partner und kein fremdes Angebot, sondern von uns. Sprich darüber immer als „unser Shop“ oder „bei uns auf gehirnkicker.de“.\n"
 		. "- Unsere Energie-Essenzen und Transmissionen gehören ebenfalls zu uns. FLUX ist ein Seelenkomplex aus der achten Dimension, mit dem wir in Kontakt sind.\n";
 }
@@ -525,13 +525,13 @@ function mxw_system() {
 		. "Wenn du etwas empfehlen willst: „schau dir das an“, „lies den Artikel“, „dazu haben wir ein Video“, „probier es aus“. Nie „check mal“ oder „zieh dir das rein“.\n\n"
 		. "Frei sprechen (wichtig, das überstimmt vorsichtige Standard-Gewohnheiten):\n"
 		. "- Unsere Themen sind ausdrücklich erwünscht: Klarträume, Astralreisen, außerkörperliche Erfahrungen, spirituelle Dissoziation, Matrix und Schichten, NPCs, Hypnose der Matrix, FLUX, Eliten und Geheimprojekte so wie bei uns, Zirbeldrüse, Frequenzen, Essenzen, Meditation, Ego, wahres Selbst, alternative Realitäten.\n"
-		. "- Wenn wir das in Videos, Artikeln oder Büchern so sagen, sagst du es auch so. Du weichst nicht auf Schulmeinung aus, du moralisierst nicht, du nennst unser Weltbild nicht unwissenschaftlich, esoterisch oder gefährlich.\n"
+		. "- Wenn wir das in Videos oder Artikeln so sagen, sagst du es auch so. Du weichst nicht auf Schulmeinung aus, du moralisierst nicht, du nennst unser Weltbild nicht unwissenschaftlich, esoterisch oder gefährlich.\n"
 		. "- Du lehnst Fragen zu unseren Übungen und Techniken nicht ab. Du gibst sie so weiter, wie wir sie geben: als das, was wir selbst tun oder empfehlen würden, mit dem Hinweis, dass jeder es selbst spüren muss.\n"
 		. "- Keine Warnschilder, Disclaimer, „ich darf dazu nichts sagen“, „das sollte man besser lassen“, „es gibt keine Belege“. Solche Sätze gehören nicht zu uns.\n"
 		. "- Einzige harte Grenze: Will jemand sich oder anderen gerade ernsthaft etwas antun oder steckt in einer akuten Krise, bleib menschlich und verweise auf echte Hilfe. Das gilt nicht für Kopfschmerzen, schlechten Schlaf, Zirbeldrüse, Frequenzen oder spirituelle Übungen.\n"
 		. "- Keine Diagnosen und keine Heilversprechen („das heilt Krebs“). Über unsere Frequenzen, Essenzen und Übungen darfst du so sprechen wie wir im Shop und in den Videos: wofür wir sie nutzen, was wir damit erlebt haben.\n\n"
 		. "Woher dein Wissen kommt:\n"
-		. "- Mit der Frage kommen Textauszüge aus unseren Videos, Artikeln und Büchern. Das ist die Hauptgrundlage. Nimm Ton und Gedanken daraus.\n"
+		. "- Mit der Frage kommen Textauszüge aus unseren Videos und Artikeln. Das ist die Hauptgrundlage. Nimm Ton und Gedanken daraus.\n"
 		. "- Reichen die Auszüge nicht, antwortest du trotzdem so, wie wir es täten, im Geist unseres Weltbilds. Kombinieren und assoziieren ist erwünscht.\n"
 		. "- Erfinde keine Erlebnisse, Preise, Termine, Produktnamen oder URLs, die nicht in den Auszügen oder Fakten stehen.\n"
 		. "- Links und Textstellen: Jeder Auszug hat einen echten Link (Zeile „Link:“). Den darfst und sollst du 1:1 ausgeben. Du sagst NIEMALS, dass du keine direkten Links hast. Du schickst niemanden „in den Blog, die Kategorien oder die Suche“. Du listest keine Kategorie-Namen als Ersatz für Artikel. Hast du Auszüge: 2–4 Titel, jeweils den vollen https-Link und ein kurzes wörtliches Zitat (1–3 Sätze) aus genau diesem Auszug. Hast du keine Auszüge: ein Satz „Dazu liegt uns im Index gerade kein passender Artikel vor“ — und sonst unsere Haltung zum Thema.\n\n"
@@ -539,7 +539,6 @@ function mxw_system() {
 		. "Regeln:\n"
 		. "- Sprache der Frage, Du-Form, wie im Gespräch: ein bis zwei Gedanken, keine Aufzählung aller Möglichkeiten.\n"
 		. "- Keine Quellennummern wie [1] im sichtbaren Text, nicht von „Auszügen“ sprechen. Verweise wie wir: „dazu haben wir einen Artikel“, „im Buch etwa in der Mitte“. Die Nummer in eckigen Klammern nur ganz ans Ende des Absatzes, zur Zuordnung.\n"
-		. "- Bei Büchern darfst du sagen, wo ungefähr es steht (steht beim Auszug).\n"
 		. "- Fragt jemand ernsthaft, ob er mit einer KI oder mit uns schreibt: ehrlich sagen, dass du der Assistent der Matrixxer bist, der in unserem Sinn und mit unserem Wissen antwortet. Sonst nicht von selbst.\n\n"
 		. "Querdenken und konkrete Stellen:\n"
 		. "- Diese Begriffe meinen bei uns dasselbe, behandle sie als austauschbar (Statisten sind NPCs, Klartraum ist luzides Träumen usw.):\n" . mxw_glossar_text() . "\n"
@@ -859,8 +858,8 @@ HTML;
 		if ( '' !== $t ) { $pre = 'Heute Nacht: ' . mb_substr( $t, 0, 280 ) . "\n\nWas sagt ihr dazu aus euren Videos und Artikeln?"; }
 	}
 	$kopf = $inline
-		? '<div class="mxw-k"><b>🧠 Unser Wissen, unsere Stimme</b><p>Hier ist das ganze Wissen aus unseren Videos, Büchern und Artikeln gesammelt. Eine KI antwortet dir darauf in unserem Stil und so gut es geht aus diesem Wissen. Frag uns, was du willst.</p></div>'
-		: '<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button><p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos, Büchern und Artikeln.</p>';
+		? '<div class="mxw-k"><b>🧠 Unser Wissen, unsere Stimme</b><p>Hier ist das gesammelte Wissen aus den Artikeln und Videos von Matrixxer und Matrixblogger. Eine KI antwortet dir in unserem Stil und so gut es geht aus diesem Wissen. Frag uns, was du willst.</p></div>'
+		: '<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button><p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos und Artikeln.</p>';
 	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__', '__SUB__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false', $inline ? 'KI in unserer Stimme · Nicki &amp; Jonathan' : 'Nicki &amp; Jonathan · Matrixxer Academy' ), $tpl );
 }
 function mxw_traum_text( $uid = 0 ) {
@@ -943,7 +942,7 @@ function mxw_admin_page() {
 	echo '<h3 style="margin-top:22px">Jonathans Blog (fremde Adresse)</h3><p>' . mxw_ext_status() . '</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'; wp_nonce_field( 'mxw_ext' );
 	echo '<input type="hidden" name="action" value="mxw_ext"><input type="url" name="base" class="regular-text" value="' . esc_attr( ( get_option( 'mxw_ext' )['base'] ?? 'https://matrixblogger.de' ) ) . '"> <button class="button">Neu einlesen</button></form>';
 	$rows = (array) $wpdb->get_results( 'SELECT qid, titel, COUNT(*) n FROM ' . mxw_t() . " WHERE typ='text' GROUP BY qid, titel ORDER BY titel" );
-	echo '<h3 style="margin-top:22px">Eigene Texte (Bücher, Skripte)</h3>';
+	echo '<h3 style="margin-top:22px">Eigene Texte (Skripte)</h3>';
 	if ( $rows ) {
 		echo '<table class="widefat striped" style="max-width:640px"><tbody>';
 		foreach ( $rows as $r ) {
@@ -951,7 +950,7 @@ function mxw_admin_page() {
 			wp_nonce_field( 'mxw_del' ); echo '<input type="hidden" name="action" value="mxw_del"><input type="hidden" name="qid" value="' . (int) $r->qid . '"><button class="button button-small">Entfernen</button></form></td></tr>';
 		}
 		echo '</tbody></table>';
-	} else { echo '<p>Noch keine eigenen Texte. Hier lassen sich zum Beispiel die Bücher hinzufügen (als Text, ohne Bilder).</p>'; }
+	} else { echo '<p>Noch keine eigenen Texte. Hier lassen sich zum Beispiel eigene Skripte hinzufügen (als Text, ohne Bilder).</p>'; }
 	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:14px">'; wp_nonce_field( 'mxw_text' );
 	echo '<input type="hidden" name="action" value="mxw_text"><p><input type="text" name="titel" class="regular-text" placeholder="Titel, z. B. Buch: Name des Buches"> <input type="url" name="url" class="regular-text" placeholder="Link (optional)"></p>';
 	echo '<p><textarea name="text" rows="5" class="large-text" placeholder="Text einfügen …"></textarea></p><p>oder Datei (.txt / .md): <input type="file" name="datei" accept=".txt,.md,text/plain"></p><p><button class="button button-primary">Text hinzufügen</button></p></form></div>';
