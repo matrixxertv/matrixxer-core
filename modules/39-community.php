@@ -447,8 +447,12 @@ function mxco_shortcode() {
 	if ( ! $weeks ) { return '<p>Die Community wird gerade vorbereitet.</p>'; }
 	if ( ! is_user_logged_in() ) { return '<div class="mxk mxco">' . mxco_gate( $weeks ) . '</div>'; }
 	if ( empty( $_GET['ansicht'] ) && empty( $_GET['woche'] ) && function_exists( 'mxa_mobil' ) && function_exists( 'mxa_shortcode' ) && mxa_mobil() && ( ! isset( $_GET['app'] ) || '0' !== $_GET['app'] ) && ! preg_match( '/wpmobile|wpmobileapp|; wv\\)/i', (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ) && false !== stripos( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 'Safari' ) ) { return mxa_shortcode(); } // Handy-Browser: dieselbe Übersicht wie in der App
+	$redir = ''; // schmaler Bildschirm im Browser (nicht in der App): die Startseite ist die App-Übersicht
+	if ( empty( $_GET['ansicht'] ) && empty( $_GET['woche'] ) && function_exists( 'mxa_start_url' ) && ( ! isset( $_GET['app'] ) || '0' !== $_GET['app'] ) ) {
+		$redir = '<script>(function(){try{if(innerWidth<900&&!/(^|\\s)mxapp(\\s|$)/.test(document.documentElement.className)&&!/[?&]app=0/.test(location.search)){location.replace(' . wp_json_encode( mxa_start_url() ) . ')}}catch(e){}})();</script>';
+	}
 	$uid = get_current_user_id(); $s = mxco_stand( $uid ); $max = count( $weeks );
-	$h = '<div class="mxk mxco">' . apply_filters( 'mxco_oben', '', $uid );
+	$h = $redir . '<div class="mxk mxco">' . apply_filters( 'mxco_oben', '', $uid );
 	$ans0 = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
 	if ( ! $s && '' !== $ans0 && ! in_array( $ans0, array( 'woche', 'tagebuch', 'lesen', 'geschenke' ), true ) ) {
 		$fx0 = apply_filters( 'mxco_ansicht', null, $ans0, $uid ); // Bereiche wie Träume, Atmen, Wandel gehören nicht zum Wochenprogramm: kein Startkasten davor
