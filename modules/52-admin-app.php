@@ -152,6 +152,7 @@ function mxap_html( $uid ) {
 	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $inh .= mxp_css() . mxp_kosten_html(); }
 	elseif ( 'stat' === $b ) { $inh .= mxap_stat(); }
 	elseif ( 'buddy' === $b ) { $inh .= mxap_buddy(); }
+	elseif ( 'best' === $b ) { $inh .= mxap_bestell(); }
 	elseif ( 'zug' === $b ) { $inh .= $id ? mxap_zug_detail( $id, $n ) : mxap_zug_suche( $n ); }
 	elseif ( 'yt' === $b ) { $inh .= $id ? mxap_yt_detail( $id, $n ) : mxap_yt( $n ); }
 		$upd = '';
@@ -165,10 +166,11 @@ function mxap_html( $uid ) {
 			. '<a class="mxap-k' . ( 'woche' === $b ? ' on' : '' ) . '" data-b="woche" href="' . esc_url( mxap_url( array( 'bereich' => 'woche' ) ) ) . '"><b>Wochenfragen' . mxap_badge( mxap_zaehl( 'woche' ) ) . '</b><small>Kostenlose Frage der Woche</small></a>'
 			. '<a class="mxap-k' . ( 'support' === $b ? ' on' : '' ) . '" data-b="support" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Nachrichten lesen und antworten</small></a>'
 			. '<a class="mxap-k' . ( 'frei' === $b ? ' on' : '' ) . '" data-b="frei" href="' . esc_url( mxap_url( array( 'bereich' => 'frei' ) ) ) . '"><b>Freigaben' . mxap_badge( mxap_zaehl( 'freq' ) ) . '</b><small>Eingesendete Frequenzen</small></a>'
-			. ( function_exists( 'mxw_chat_html' ) ? '<a class="mxap-k' . ( 'wissen' === $b ? ' on' : '' ) . '" data-b="wissen" href="' . esc_url( mxap_url( array( 'bereich' => 'wissen' ) ) ) . '"><b>Wissens-Assistent</b><small>Fragen an Blog, Videos, Bücher (Test)</small></a>' : '' )
+			. ( function_exists( 'mxw_chat_html' ) ? '<a class="mxap-k' . ( 'wissen' === $b ? ' on' : '' ) . '" data-b="wissen" href="' . esc_url( mxap_url( array( 'bereich' => 'wissen' ) ) ) . '"><b>Wissens-Assistent</b><small>Fragen an Blog und Videos (Test)</small></a>' : '' )
 			. ( function_exists( 'mxp_kosten_html' ) ? '<a class="mxap-k' . ( 'kosten' === $b ? ' on' : '' ) . '" data-b="kosten" href="' . esc_url( mxap_url( array( 'bereich' => 'kosten' ) ) ) . '"><b>KI-Kosten</b><small>Was Wandel, Klartraum und Wissens-KI gekostet haben ($)</small></a>' : '' )
 			. ( function_exists( 'mxcs_daten' ) ? '<a class="mxap-k' . ( 'stat' === $b ? ' on' : '' ) . '" data-b="stat" href="' . esc_url( mxap_url( array( 'bereich' => 'stat' ) ) ) . '"><b>Community-Statistik</b><small>Wer ist aktiv, was wird genutzt</small></a>' : '' )
 			. ( function_exists( 'mxbd_t' ) ? '<a class="mxap-k' . ( 'buddy' === $b ? ' on' : '' ) . '" data-b="buddy" href="' . esc_url( mxap_url( array( 'bereich' => 'buddy' ) ) ) . '"><b>Buddy-Statistik</b><small>Paare, Suchende, Nachrichten</small></a>' : '' )
+			. ( function_exists( 'wc_get_orders' ) ? '<a class="mxap-k' . ( 'best' === $b ? ' on' : '' ) . '" data-b="best" href="' . esc_url( mxap_url( array( 'bereich' => 'best' ) ) ) . '"><b>Bestellungen</b><small>Wer hat welche Essenz oder welchen Kurs gekauft</small></a>' : '' )
 			. ( function_exists( 'mxk_grant' ) ? '<a class="mxap-k' . ( 'zug' === $b ? ' on' : '' ) . '" data-b="zug" href="' . esc_url( mxap_url( array( 'bereich' => 'zug' ) ) ) . '"><b>Kurszugänge</b><small>Wer hat welche Kurse, Zugang geben oder nehmen</small></a>' : '' )
 			. ( function_exists( 'mxyb_open_count' ) ? '<a class="mxap-k' . ( 'yt' === $b ? ' on' : '' ) . '" data-b="yt" href="' . esc_url( mxap_url( array( 'bereich' => 'yt' ) ) ) . '"><b>YouTube-Beiträge' . mxap_badge( mxap_zaehl( 'ytblog' ) ) . '</b><small>Neue Beiträge aus Videos prüfen</small></a>' : '' )
 			. '</div>';
@@ -198,6 +200,35 @@ function mxap_yt_detail( $id, $n ) {
 	$h .= '<div class="mxap-f" style="overflow:auto;-webkit-overflow-scrolling:touch">' . wp_kses_post( wpautop( strip_shortcodes( $p->post_content ) ) ) . '</div>';
 	$h .= mxap_form_kopf( 'ytpub', $id, $n ) . '<button type="submit" class="mxap-btn" onclick="return confirm(\'Diesen Beitrag jetzt veröffentlichen?\');">Veröffentlichen</button></form> '
 		. mxap_form_kopf( 'yt', $id, $n ) . '<button type="submit" class="mxap-btn">Nur als erledigt markieren</button></form>';
+	return $h;
+}
+function mxap_bestell() {
+	$q = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : ''; $seite = isset( $_GET['seite'] ) ? max( 1, (int) $_GET['seite'] ) : 1; $pro = 30;
+	$h = '<div class="mxk-card"><h3>Bestellungen</h3><p class="mxk-small" style="margin:0 0 8px">Suche nach Name, E-Mail oder Produkt. Ohne Suche siehst du die neuesten Bestellungen.</p><form method="get" action="' . esc_url( mxap_url() ) . '">';
+	foreach ( $_GET as $k => $v ) { if ( ! in_array( $k, array( 'q', 'seite' ), true ) && is_scalar( $v ) ) { $h .= '<input type="hidden" name="' . esc_attr( sanitize_key( $k ) ) . '" value="' . esc_attr( (string) $v ) . '">'; } }
+	$h .= '<input type="text" name="q" value="' . esc_attr( $q ) . '" placeholder="Name, E-Mail oder Produkt" autocomplete="off"> <button type="submit" class="mxap-btn">Suchen</button></form></div>';
+	if ( ! function_exists( 'wc_get_orders' ) ) { return $h . '<p>WooCommerce ist nicht aktiv.</p>'; }
+	$arg = array( 'type' => 'shop_order', 'status' => array_keys( wc_get_order_statuses() ), 'limit' => $pro + 1, 'paged' => $seite, 'orderby' => 'date', 'order' => 'DESC', 'return' => 'objects' );
+	if ( '' !== $q ) {
+		$ids = function_exists( 'wc_order_search' ) ? array_map( 'intval', (array) wc_order_search( $q ) ) : array();
+		if ( is_email( $q ) ) { $ids = array_unique( array_merge( $ids, array_map( 'intval', (array) wc_get_orders( array( 'billing_email' => $q, 'limit' => 200, 'return' => 'ids', 'status' => $arg['status'] ) ) ) ) ); }
+		if ( ! $ids ) { return $h . '<p><b>Keine Bestellung gefunden.</b> Versuch es mit einem Teil des Namens oder nur mit der E-Mail-Adresse.</p>'; }
+		$arg['post__in'] = $ids;
+	}
+	$o = wc_get_orders( $arg );
+	if ( ! $o ) { return $h . '<p><b>Keine Bestellung gefunden.</b>' . ( '' !== $q ? ' Versuch es mit einem Teil des Namens oder nur mit der E-Mail-Adresse.' : '' ) . '</p>'; }
+	$mehr = count( $o ) > $pro; $o = array_slice( $o, 0, $pro );
+	foreach ( $o as $b ) {
+		if ( ! is_object( $b ) || ! method_exists( $b, 'get_items' ) ) { continue; }
+		$name = trim( $b->get_billing_first_name() . ' ' . $b->get_billing_last_name() ); if ( '' === $name ) { $name = '(ohne Name)'; }
+		$prod = array(); foreach ( $b->get_items() as $it ) { $prod[] = ( (int) $it->get_quantity() > 1 ? (int) $it->get_quantity() . ' × ' : '' ) . $it->get_name(); }
+		$d = $b->get_date_created(); $st = wc_get_order_status_name( $b->get_status() );
+		$h .= '<div class="mxap-f"><b>' . esc_html( $name ) . '</b> <span class="mxk-small">· ' . esc_html( $d ? $d->date_i18n( 'j. M Y, H:i' ) : '' ) . '</span><br><span class="mxk-small">' . esc_html( $b->get_billing_email() ) . '</span>'
+			. '<p style="margin:6px 0 4px">' . ( $prod ? esc_html( implode( ', ', $prod ) ) : '<i>(keine Produkte)</i>' ) . '</p>'
+			. '<span class="mxk-small">Bestellung #' . esc_html( $b->get_order_number() ) . ' · ' . esc_html( $st ) . ' · ' . wp_kses( $b->get_formatted_order_total(), array( 'span' => array( 'class' => true ), 'bdi' => array() ) ) . '</span></div>';
+	}
+	if ( $mehr ) { $h .= '<p><a class="mxap-btn" data-b="best" href="' . esc_url( mxap_url( array( 'bereich' => 'best', 'q' => $q, 'seite' => $seite + 1 ) ) ) . '">Weitere anzeigen</a></p>'; }
+	if ( $seite > 1 ) { $h .= '<p><a class="mxap-btn" data-b="best" href="' . esc_url( mxap_url( array( 'bereich' => 'best', 'q' => $q, 'seite' => $seite - 1 ) ) ) . '">Zurück</a></p>'; }
 	return $h;
 }
 function mxap_zug_suche( $n ) {
