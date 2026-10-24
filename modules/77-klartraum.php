@@ -127,7 +127,7 @@ function mxkt_faktoren() {
 }
 // Check-in-Felder pro Art: key => array( typ, label, optionen )
 function mxkt_felder( $art ) {
-	$traum = array( 'nein' => 'Nicht im Traum aufgetaucht', 'ja' => 'Im Traum aufgetaucht', 'klar' => 'Dadurch klar geworden' );
+	$traum = array( 'nein' => 'Nein', 'ja' => 'Ja, aufgetaucht', 'klar' => 'Ja, wurde klar' );
 	$f = array(
 		'erinnerung' => array(
 			'g'    => array( 'wahl', 'Hast du die Übung gemacht?', array( 'ja' => 'Ja', 'teil' => 'Teilweise', 'nein' => 'Nicht geschafft' ) ),
@@ -137,12 +137,12 @@ function mxkt_felder( $art ) {
 			'anz'    => array( 'zahl', 'Wie oft hast du den Check heute gemacht? (Ziel: etwa 20)' ),
 			'wach'   => array( 'skala', 'Wie wach hat er dich gemacht? (1 = mechanisch, 3 = mittel, 5 = ich war wirklich da)' ),
 			'alltag' => array( 'skala', 'Wie leicht ließ er sich einbauen? (1 = schwer, 3 = mittel, 5 = ganz leicht)' ),
-			'traum'  => array( 'wahl', 'Und in der Nacht?', $traum ),
+			'traum'  => array( 'wahl', 'Im Traum aufgetaucht? (nur wenn du dich erinnerst)', $traum ),
 		),
 		'trigger' => array(
 			'g'     => array( 'wahl', 'Hast du die Übung gemacht?', array( 'ja' => 'Ja', 'teil' => 'Teilweise', 'nein' => 'Nicht geschafft' ) ),
 			'dran'  => array( 'skala', 'Wie oft hast du von selbst daran gedacht? (1 = kaum, 3 = mittel, 5 = ständig)' ),
-			'traum' => array( 'wahl', 'Und in der Nacht?', $traum ),
+			'traum' => array( 'wahl', 'Im Traum aufgetaucht? (nur wenn du dich erinnerst)', $traum ),
 		),
 		'technik' => array(
 			'g'      => array( 'wahl', 'Hast du die Technik gemacht?', array( 'ja' => 'Ja', 'eingeschl' => 'Begonnen, dabei eingeschlafen', 'nein' => 'Nicht gemacht' ) ),
@@ -350,14 +350,14 @@ function mxkt_heute_karte( $it ) {
 	$warum = '';
 	if ( $eigen ) { $warum = '<span class="mxk-small" style="display:block;margin-top:2px">💡 ' . ( ! empty( $it['grund'] ) ? esc_html( 'Von ' . mxkt_name() . ' ergänzt. Warum: ' . $it['grund'] ) : esc_html( 'Von ' . mxkt_name() . ' aus deinem Gespräch ergänzt.' ) ) . '</span>'; }
 	if ( $tr ) { $warum .= '<span class="mxk-small" style="display:block;margin-top:2px">Eine Übung für ' . (int) mxkt_tage_soll( $it ) . ( 'technik' === $it['art'] ? ' Nächte' : ' Tage' ) . ', danach geht dein Lehrplan weiter.</span>'; }
-	$knopf = $tr ? '<a href="#checkin" class="mxk-btn" style="display:block;text-align:center;margin:12px 0 0;text-decoration:none!important" onclick="var d=document.getElementById(\'mxkt-heute\');if(d){d.open=true;setTimeout(function(){var c=document.getElementById(\'checkin\');if(c)c.scrollIntoView({behavior:\'smooth\',block:\'start\'})},60)}return false">✍️ Check-in für heute ausfüllen</a>' : '';
+	$knopf = $tr ? '<a href="#checkin" class="mxk-btn" style="display:block;text-align:center;margin:12px 0 0;text-decoration:none!important" onclick="var d=document.getElementById(\'mxkt-heute\');if(d){d.open=true;var pf=document.querySelector(\'.mxkt-pf\');if(pf)pf.classList.add(\'auf\');setTimeout(function(){var c=document.getElementById(\'checkin\');if(c)c.scrollIntoView({behavior:\'smooth\',block:\'start\'})},60)}return false">✍️ Check-in für heute ausfüllen</a>' : '';
 	$offen = isset( $_GET['d'] ) || isset( $_GET['m'] ) ? ' open' : '';
 	$in = str_replace( 'mxk-card mxkt-akt', 'mxkt-in', mxkt_schritt_html( $it, true ) );
-	return '<style>.mxkt div.mxkt-hk{border:2px solid #7c4dff;border-radius:20px;background:#f5f3fb;color:#14112b;margin:0 0 12px;padding:12px 16px;line-height:1.35}.mxkt div.mxkt-hk details.mxkt-dt{margin:10px 0 0;padding:0;border:0;background:none}.mxkt div.mxkt-hk details.mxkt-dt>summary{cursor:pointer;list-style:none;padding:8px 28px 8px 0;font-weight:700;position:relative;font-size:15px}.mxkt div.mxkt-hk details.mxkt-dt>summary::-webkit-details-marker{display:none}.mxkt div.mxkt-hk details.mxkt-dt>summary::after{content:"\\25BE";position:absolute;right:2px;top:6px;font-size:20px;transition:transform .2s}.mxkt div.mxkt-hk details.mxkt-dt[open]>summary::after{transform:rotate(180deg)}.mxkt .mxkt-hk .mxkt-in{padding:0 0 14px;border-top:1px solid #d9d2f5;padding-top:10px}.mxkt .mxkt-hk .mxkt-kh{font-weight:800;font-size:1.05rem;display:block}'
-		. '.mxkt .mxkt-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;margin:8px 0}.mxkt .mxkt-g label.mxkt-l{margin:0 0 3px;font-size:14px}.mxkt .mxkt-g small{display:block;font-weight:400;color:#5a567a;font-size:12.5px;line-height:1.3}.mxkt .mxkt-g select,.mxkt .mxkt-g input{width:100%!important;max-width:none!important;box-sizing:border-box;padding:9px 10px;border-radius:12px;border:1px solid #b9a6f5;font-size:16px;background:#fff;color:#14112b}'
+	return '<style>.mxkt div.mxkt-hk{border:2px solid #7c4dff;border-radius:20px;background:#f5f3fb;color:#14112b;margin:0 0 12px;padding:12px 16px;line-height:1.35}.mxkt div.mxkt-hk details.mxkt-dt{margin:10px 0 0;padding:0;border:0;background:none}.mxkt div.mxkt-hk{position:relative}.mxkt div.mxkt-hk .mxkt-hd{padding-right:54px}.mxkt div.mxkt-hk details.mxkt-dt>summary{display:none}.mxkt div.mxkt-hk .mxkt-pf{position:absolute;top:8px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid #b9a6f5;background:#fff;color:#4b2fd0;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .2s}.mxkt div.mxkt-hk .mxkt-pf.auf{transform:rotate(180deg)}.mxkt .mxkt-hk .mxkt-in{padding:0 0 14px;border-top:1px solid #d9d2f5;padding-top:10px}.mxkt .mxkt-hk .mxkt-kh{font-weight:800;font-size:1.05rem;display:block}'
+		. '.mxkt .mxkt-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;margin:8px 0}.mxkt .mxkt-g>div{display:flex;flex-direction:column;justify-content:flex-end}.mxkt .mxkt-g label.mxkt-l{margin:0 0 3px;font-size:14px}.mxkt .mxkt-g small{display:block;font-weight:400;color:#5a567a;font-size:12.5px;line-height:1.3}.mxkt .mxkt-g select,.mxkt .mxkt-g input{width:100%!important;max-width:none!important;box-sizing:border-box;height:44px;padding:0 10px;border-radius:12px;border:1px solid #b9a6f5;font-size:16px;line-height:1.2;background:#fff;color:#14112b;text-overflow:ellipsis;-webkit-appearance:menulist-button;appearance:auto}'
 		. '.mxkt .mxkt-in details{margin:8px 0;border-radius:12px;border:1px solid #d9d2f5;background:#fff;padding:0 12px}.mxkt .mxkt-in details>summary{cursor:pointer;padding:9px 0;font-weight:700;font-size:15px}.mxkt .mxkt-in details[open]{padding-bottom:10px}.mxkt .mxkt-in textarea{min-height:56px;height:56px}.mxkt .mxkt-in .mxk-btn{font-size:15px}</style>'
-		. '<div class="mxkt-hk"><span class="mxkt-kh">' . esc_html( $kopf ) . '</span>' . $zeilen . $warum . $knopf
-		. '<details class="mxkt-dt" id="mxkt-heute"' . $offen . '><summary>' . ( $tr ? 'Anleitung und Check-in' : 'Mehr anzeigen' ) . '</summary>' . $in . '</details></div>'
+		. '<div class="mxkt-hk"><button type="button" class="mxkt-pf' . ( $offen ? ' auf' : '' ) . '" aria-label="Aufklappen oder zuklappen" onclick="var d=document.getElementById(\'mxkt-heute\');d.open=!d.open;this.classList.toggle(\'auf\',d.open)">▾</button><div class="mxkt-hd"><span class="mxkt-kh">' . esc_html( $kopf ) . '</span>' . $zeilen . $warum . '</div>' . $knopf
+		. '<details class="mxkt-dt" id="mxkt-heute"' . $offen . '><summary>' . ( $tr ? 'Anleitung und Check-in' : 'Mehr' ) . '</summary>' . $in . '</details></div>'
 		. '<script>(function(){var d=document.getElementById("mxkt-heute");if(d&&location.hash==="#checkin"){d.open=true}window.addEventListener("hashchange",function(){if(d&&location.hash==="#checkin"){d.open=true}})})();</script>';
 }
 
@@ -377,26 +377,27 @@ function mxkt_schritt_html( $it, $kompakt = false ) {
 	$h = '<div class="mxk-card mxkt-akt" id="checkin">' . $kopf . '<p style="margin:0 0 8px">' . esc_html( $it['text'] ) . '</p><p style="margin:0 0 6px"><a class="mxk-btn mxk-btn2 mxco-sm" href="' . $gl . '">Mit ' . esc_html( mxkt_name() ) . ' dazu sprechen</a></p>';
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt_checkin">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false );
 	$h .= '<h4 style="margin:12px 0 2px">Check-in für heute</h4><div class="mxkt-g"><div><label class="mxkt-l" for="mxkt-d">Für welchen Tag?</label><input type="date" id="mxkt-d" name="d" value="' . esc_attr( $d ) . '" max="' . esc_attr( $heute ) . '" onchange="location.href=' . esc_attr( wp_json_encode( add_query_arg( 'd', '', mxkt_url() ) ) ) . '+this.value+\'#checkin\'"></div>';
-	$chips = '';
-	foreach ( mxkt_felder( $it['art'] ) as $k => $f ) {
+	$chips = ''; $nachtfeld = '';
+	$feld = function ( $k, $f ) use ( $x ) {
 		$teile = explode( ' (', $f[1], 2 ); $lab = $teile[0]; $hint = isset( $teile[1] ) ? rtrim( $teile[1], ')' ) : '';
+		$o = '<div><label class="mxkt-l" for="mxkt-f-' . esc_attr( $k ) . '">' . esc_html( $lab ) . ( $hint ? '<small>' . esc_html( $hint ) . '</small>' : '' ) . '</label>';
+		if ( 'zahl' === $f[0] ) { return $o . '<input type="number" id="mxkt-f-' . esc_attr( $k ) . '" name="f_' . esc_attr( $k ) . '" min="0" max="300" inputmode="numeric" value="' . esc_attr( (string) ( $x[ $k ] ?? '' ) ) . '"></div>'; }
+		$o .= '<select id="mxkt-f-' . esc_attr( $k ) . '" name="f_' . esc_attr( $k ) . '"><option value="">Bitte wählen …</option>';
+		if ( 'skala' === $f[0] || 'skala0' === $f[0] ) { for ( $q = ( 'skala0' === $f[0] ? 0 : 1 ); $q <= 5; $q++ ) { $o .= '<option value="' . $q . '"' . ( isset( $x[ $k ] ) && (int) $x[ $k ] === $q ? ' selected' : '' ) . '>' . $q . '</option>'; } }
+		else { foreach ( $f[2] as $ok => $ol ) { $o .= '<option value="' . esc_attr( $ok ) . '"' . ( ( $x[ $k ] ?? '' ) === $ok ? ' selected' : '' ) . '>' . esc_html( $ol ) . '</option>'; } }
+		return $o . '</select></div>';
+	};
+	foreach ( mxkt_felder( $it['art'] ) as $k => $f ) {
 		if ( 'multi' === $f[0] ) {
 			$chips .= '<p style="margin:8px 0 4px;font-weight:700;font-size:14px">' . esc_html( $f[1] ) . '</p><div class="mxkt-ch">';
 			foreach ( $f[2] as $ok => $ol ) { $chips .= '<label><input type="checkbox" name="f_' . esc_attr( $k ) . '[]" value="' . esc_attr( $ok ) . '"' . ( in_array( $ok, (array) ( $x[ $k ] ?? array() ), true ) ? ' checked' : '' ) . '><span>' . esc_html( $ol ) . '</span></label>'; }
 			$chips .= '</div>'; continue;
 		}
-		$h .= '<div><label class="mxkt-l" for="mxkt-f-' . esc_attr( $k ) . '">' . esc_html( $lab ) . ( $hint ? '<small>' . esc_html( $hint ) . '</small>' : '' ) . '</label>';
-		if ( 'zahl' === $f[0] ) { $h .= '<input type="number" id="mxkt-f-' . esc_attr( $k ) . '" name="f_' . esc_attr( $k ) . '" min="0" max="300" inputmode="numeric" value="' . esc_attr( (string) ( $x[ $k ] ?? '' ) ) . '">'; }
-		else {
-			$h .= '<select id="mxkt-f-' . esc_attr( $k ) . '" name="f_' . esc_attr( $k ) . '"><option value="">Bitte wählen …</option>';
-			if ( 'skala' === $f[0] || 'skala0' === $f[0] ) { for ( $q = ( 'skala0' === $f[0] ? 0 : 1 ); $q <= 5; $q++ ) { $h .= '<option value="' . $q . '"' . ( isset( $x[ $k ] ) && (int) $x[ $k ] === $q ? ' selected' : '' ) . '>' . $q . '</option>'; } }
-			else { foreach ( $f[2] as $ok => $ol ) { $h .= '<option value="' . esc_attr( $ok ) . '"' . ( ( $x[ $k ] ?? '' ) === $ok ? ' selected' : '' ) . '>' . esc_html( $ol ) . '</option>'; } }
-			$h .= '</select>';
-		}
-		$h .= '</div>';
+		if ( 'traum' === $k ) { $nachtfeld = $feld( $k, $f ); continue; }
+		$h .= $feld( $k, $f );
 	}
 	$h .= '</div>' . $chips;
-	$h .= '<details><summary>🛏 Letzte Nacht (freiwillig)</summary><div class="mxkt-ch" style="margin-top:6px">'; foreach ( mxkt_faktoren() as $k => $l ) { $h .= '<label><input type="checkbox" name="fk[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $fk, true ) ? ' checked' : '' ) . '><span>' . esc_html( $l ) . '</span></label>'; } $h .= '</div></details>';
+	$h .= '<details><summary>🛏 Nacht und Traum (freiwillig)</summary>' . ( $nachtfeld ? '<div class="mxkt-g">' . $nachtfeld . '</div>' : '' ) . '<div class="mxkt-ch" style="margin-top:6px">'; foreach ( mxkt_faktoren() as $k => $l ) { $h .= '<label><input type="checkbox" name="fk[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $fk, true ) ? ' checked' : '' ) . '><span>' . esc_html( $l ) . '</span></label>'; } $h .= '</div></details>';
 	$h .= '<label class="mxkt-l" for="mxkt-n" style="margin-top:8px">Was ist dir aufgefallen? (freiwillig)</label><textarea id="mxkt-n" name="n" maxlength="1500" placeholder="Wie hat es sich angefühlt? Was war schwer, was leicht?">' . esc_textarea( (string) ( $x['n'] ?? '' ) ) . '</textarea><p style="margin:10px 0 0"><button class="mxk-btn" style="width:100%">Check-in speichern</button></p></form>';
 	$h .= '<details><summary>Weitere Möglichkeiten</summary><p class="mxk-small" style="margin:0 0 6px">' . ( $n >= $soll ? '<b>Du hast alle Tage geschafft.</b> Werte jetzt aus, dann kommt der nächste Schritt.' : 'Nach ' . (int) $soll . ' Check-ins wird ausgewertet. Du kannst auch früher abschließen, verlängern oder überspringen.' ) . '</p>'
 		. ( $n ? mxkt_form( 'mxkt_schritt', array( 'was' => 'weiter' ), $n >= $soll ? 'Auswerten und weiter' : 'Jetzt schon auswerten', $n >= $soll ? 'mxk-btn mxco-sm' : 'mxk-btn mxk-btn2 mxco-sm' ) : '' ) . mxkt_form( 'mxkt_schritt', array( 'was' => 'mehr' ), '2 Tage verlängern', 'mxk-btn mxk-btn2 mxco-sm' ) . mxkt_form( 'mxkt_schritt', array( 'was' => 'skip' ), 'Überspringen', 'mxk-btn mxk-btn2 mxco-sm' ) . '</details>';
