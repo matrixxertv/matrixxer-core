@@ -29,7 +29,7 @@ function mxtb_bausteine() {
 		'trigger' => array( '⚡', 'Trigger', 'Was hat mich getriggert, und was war darunter? Beliebig viele am Tag, jeweils mit Uhrzeit.', array(
 			'tr_ausl' => array( 'chips', 'Wodurch?', array( 'Partner', 'Familie', 'Arbeit', 'Geld', 'Kritik', 'Vergleich', 'Social Media', 'Körper', 'Einsamkeit', 'Ablehnung' ), 'ver' ),
 		) ),
-		'beziehung' => array( '💞', 'Beziehung', 'Wie wirkt die Beziehung heute auf mich? Auf meine Stimmung, meine Gedanken und meinen Körper. So siehst du mit der Zeit, ob sich das mit deinem Zyklus oder deinen Hormonen verändert.', array(
+		'beziehung' => array( '💞', 'Beziehung', 'Wie wirkt die Beziehung heute auf mich? Auf meine Stimmung, meine Gedanken und meinen Körper. Für Frauen und Männer: Auch Männer haben Hormonrhythmen und Zyklen. So siehst du mit der Zeit, ob sich das mit deinem Zyklus oder deinen Hormonen verändert.', array(
 			'be_stim' => array( 'skala', 'Wie wirkt sich die Beziehung heute auf meine Stimmung aus? (1 = zieht mich runter, 3 = neutral, 5 = trägt und stärkt mich)' ),
 			'be_gedanken' => array( 'chips', 'Was geht mir zur Beziehung durch den Kopf?', array( 'Dankbar', 'Geborgen', 'Gelassen', 'Verbunden', 'Sehnsucht', 'Grübeln', 'Zweifel', 'Eifersucht', 'Verlustangst', 'Genervt', 'Verletzt', 'Gleichgültig' ) ),
 			'be_koerper' => array( 'chips', 'Wie reagiert mein Körper, mein Hormonhaushalt darauf?', array( 'Mehr Nähebedürfnis', 'Mehr Rückzugsbedürfnis', 'Mehr Lust', 'Weniger Lust', 'Reizbar', 'Sehr empfindlich', 'Ruhig im Körper', 'Anspannung', 'Herzklopfen' ) ),
@@ -400,7 +400,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 				. '<label><input type="checkbox" name="zyk_ende" value="1"' . ( $ist_ende ? ' checked' : '' ) . '><span>Periode vorbei</span></label>'
 				. '<label><input type="checkbox" name="zyk_ov" value="1"' . ( $ist_ov ? ' checked' : '' ) . '><span>Eisprung</span></label></div>';
 		}
-		if ( 'beziehung' === $bid ) { $h .= '<div class="mxtb-info mxtb-kurz">Hier geht es nicht darum, den anderen zu bewerten, sondern wie die Beziehung heute auf <b>dich</b> wirkt: auf deine Stimmung, deine Gedanken und deinen Körper. Wenn du das über mehrere Wochen einträgst, siehst du unter „Was fällt auf?“, ob sich dein Erleben mit deinem Zyklus oder deinen Hormonen verändert.</div>'; }
+		if ( 'beziehung' === $bid ) { $h .= '<div class="mxtb-info mxtb-kurz">Hier geht es nicht darum, den anderen zu bewerten, sondern wie die Beziehung heute auf <b>dich</b> wirkt: auf deine Stimmung, deine Gedanken und deinen Körper. <br><b>Gilt für Frauen und Männer:</b> Auch Männer haben Hormonrhythmen und Zyklen (über den Tag, die Woche und den Monat). Wenn du das über mehrere Wochen einträgst, siehst du unter „Was fällt auf?“, ob sich dein Erleben mit deinem Zyklus oder deinen Hormonen verändert.</div>'; }
 		if ( 'ernaehrung' === $bid ) { $h .= mxtb_meals_html( $f, mxtb_liste( 'ern_tags', $b[3]['ern_tags'][2], $s ) ); }
 		if ( 'trigger' === $bid ) {
 			$tr = $x['trig'] ?? array(); $opt = mxtb_liste( 'tr_ausl', $b[3]['tr_ausl'][2], $s ); $cnt = count( $tr );
