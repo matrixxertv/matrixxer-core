@@ -108,8 +108,8 @@ function mxkt_items() {
 	$p = mxkt_prog(); $o = array();
 	foreach ( mxkt_plan() as $mid => $m ) {
 		foreach ( $m['items'] as $id => $it ) {
-			$o[ $id ] = array( 'id' => $id, 'modul' => $mid, 'typ' => $it[0], 'art' => $it[1], 'titel' => $it[2], 'text' => $it[3], 'tage' => $it[4], 'eigen' => false );
-			foreach ( $p['extra'] as $x ) { if ( $x['nach'] === $id ) { $o[ $x['id'] ] = array( 'id' => $x['id'], 'modul' => $mid, 'typ' => 'training', 'art' => $x['art'], 'titel' => $x['titel'], 'text' => $x['text'], 'tage' => $x['tage'], 'eigen' => true ); } }
+			$o[ $id ] = array( 'id' => $id, 'modul' => $mid, 'typ' => $it[0], 'art' => $it[1], 'titel' => $it[2], 'text' => $it[3], 'tage' => $it[4], 'eigen' => false, 'grund' => '' );
+			foreach ( $p['extra'] as $x ) { if ( $x['nach'] === $id ) { $o[ $x['id'] ] = array( 'id' => $x['id'], 'modul' => $mid, 'typ' => 'training', 'art' => $x['art'], 'titel' => $x['titel'], 'text' => $x['text'], 'tage' => $x['tage'], 'eigen' => true, 'grund' => $x['grund'] ?? '' ); } }
 		}
 	}
 	return $o;
@@ -269,7 +269,7 @@ function mxkt_css() {
 }
 
 function mxkt_unt_nav( $v ) {
-	$t = array( 'plan' => '📚 Lehrplan', 'notizen' => '📌 Erkenntnisse und Sätze', 'lehrer' => '🧑‍🏫 ' . mxkt_name() );
+	$t = array( 'plan' => '📚 Lehrplan', 'uebungen' => '🏋 Übungen', 'notizen' => '📌 Erkenntnisse und Sätze', 'lehrer' => '🧑‍🏫 ' . mxkt_name() );
 	$h = '<style>.mxkt-unav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxkt .mxkt-unav a{flex:1 1 auto;text-align:center;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff!important;font-weight:800;font-size:15px;text-decoration:none!important}.mxkt .mxkt-unav a.on{background:linear-gradient(135deg,#e9cf86,#d4b46a);color:#2a1670!important;border-color:transparent}</style><nav class="mxkt-unav" aria-label="Mein Unterricht">';
 	foreach ( $t as $k => $l ) { $h .= '<a class="' . ( $k === $v ? 'on' : '' ) . '" href="' . esc_url( mxkt_url( array( 'v' => $k ) ) ) . '">' . esc_html( $l ) . '</a>'; }
 	return $h . '</nav>';
@@ -286,6 +286,7 @@ function mxkt_html() {
 		if ( isset( $items[ $k ] ) && ! mxkt_frei( $k ) ) { return $h . $zur . '<div class="mxk-card"><h3>Noch gesperrt</h3><p>Diese Lektion öffnet sich, sobald du die davor abgeschlossen hast. Aktuell ist dran: <b>' . esc_html( ( mxkt_aktuell()['titel'] ?? '' ) ) . '</b>.</p></div></div>'; }
 		return $h . $zur . ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) : '' ) . mxkt_gespraech_html( $k ) . '</div>';
 	}
+	if ( 'uebungen' === $v ) { return $h . $zur . mxkt_unt_nav( 'uebungen' ) . mxkt_uebungen_html() . '</div>'; }
 	if ( 'plan' === $v ) { return $h . $zur . mxkt_unt_nav( 'plan' ) . mxkt_plan_html() . '</div>'; }
 	if ( 'lehrer' === $v ) { return $h . $zur . mxkt_unt_nav( 'lehrer' ) . mxkt_lehrer_html() . '</div>'; }
 	if ( 'notizen' === $v ) { return $h . $zur . mxkt_unt_nav( 'notizen' ) . mxkt_notizen_html() . '</div>'; }
@@ -302,7 +303,7 @@ function mxkt_html() {
 	$kl = function_exists( 'mxkl_ticks_heute' ) ? ( count( mxkl_ticks_heute() ) . ' von ' . count( mxkl_tag_alle() ) . ' Schritten heute' ) : 'Tagesplan von morgens bis in die Nacht';
 	$h .= '<div class="mxkt-hub"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ) . '">💬 Mit ' . esc_html( mxkt_name() ) . ' sprechen<small>Morgens deinen Traum durchgehen, Fragen stellen, Ideen holen</small></a>'
 		. '<a href="' . esc_url( $nl ) . '">🔬 Nachtlabor<small>Traumjournal, Intention, Zähler, Entspannen, Fortschritt</small></a>'
-		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">📚 Mein Unterricht<small>Lehrplan, Erkenntnisse und Sätze, ' . esc_html( mxkt_name() ) . '</small></a>'
+		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">📚 Mein Unterricht<small>Lehrplan, Übungen, Erkenntnisse und Sätze, ' . esc_html( mxkt_name() ) . '</small></a>'
 		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'tag' ) ) ) . '">☀️ Mein Tag im Kloster<small>' . esc_html( $kl ) . '</small></a></div>';
 	return $h . '</div>';
 }
@@ -332,6 +333,9 @@ function mxkt_heute_karte( $it ) {
 		$lg = mxkt_item_log( $it['id'] ); $n = count( $lg ); $soll = max( 1, mxkt_tage_soll( $it ) );
 		$info = '<span class="mxk-small" style="display:block;margin-top:4px">Training: ' . (int) min( $n, $soll ) . ' von ' . (int) $soll . ( 'technik' === $it['art'] ? ' Nächten' : ' Tagen' ) . ' geschafft</span>' . $bar( 100 * min( $n, $soll ) / $soll );
 	}
+	$art_lbl = ! empty( $it['eigen'] ) ? '💡 Zusatzübung von ' . mxkt_name() : ( 'training' === $it['typ'] ? 'Grundübung' : ( 'lektion' === $it['typ'] ? 'Lektion' : 'Auswertung' ) );
+	$warum = ! empty( $it['eigen'] ) ? '<span class="mxk-small" style="display:block;margin-top:4px">' . ( ! empty( $it['grund'] ) ? esc_html( 'Warum: ' . $it['grund'] ) : esc_html( mxkt_name() ) . ' hat diese Übung aus deinem Gespräch für dich ergänzt.' ) . '</span>' : '';
+	if ( 'training' === $it['typ'] ) { $warum .= '<span class="mxk-small" style="display:block;margin-top:4px">Eine Übung für ' . (int) mxkt_tage_soll( $it ) . ( 'technik' === $it['art'] ? ' Nächte' : ' Tage' ) . '. Danach geht dein Lehrplan weiter.</span>'; }
 	$offen = isset( $_GET['d'] ) || isset( $_GET['m'] ) ? ' open' : '';
 	$in = str_replace( 'mxk-card mxkt-akt', 'mxkt-in', mxkt_schritt_html( $it ) );
 	$gl = esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $it['id'] ) ) );
@@ -339,7 +343,7 @@ function mxkt_heute_karte( $it ) {
 		? '<p style="margin:0 0 10px"><a class="mxk-btn" style="display:block;text-align:center" href="#checkin" onclick="var d=document.getElementById(\'mxkt-heute\');if(d){d.open=true;setTimeout(function(){var c=document.getElementById(\'checkin\');if(c)c.scrollIntoView({behavior:\'smooth\',block:\'start\'})},60)}return false">▶ Weitermachen: Check-in für heute</a></p>'
 		: '<p style="margin:0 0 10px"><a class="mxk-btn" style="display:block;text-align:center" href="' . $gl . '">▶ Weitermachen mit ' . esc_html( mxkt_name() ) . '</a></p>';
 	return $weiter . '<style>.mxkt details.mxkt-hk{border:2px solid #7c4dff;border-radius:20px;background:#f5f3fb;color:#14112b;margin:0 0 12px;padding:0 16px}.mxkt details.mxkt-hk>summary{cursor:pointer;list-style:none;padding:14px 0;display:block;position:relative;padding-right:28px}.mxkt details.mxkt-hk>summary::-webkit-details-marker{display:none}.mxkt details.mxkt-hk>summary::after{content:"\25BE";position:absolute;right:2px;top:14px;font-size:20px;transition:transform .2s}.mxkt details.mxkt-hk[open]>summary::after{transform:rotate(180deg)}.mxkt .mxkt-hk .mxkt-in{padding:0 0 14px}.mxkt .mxkt-hk .mxkt-sm{font-weight:700;font-size:1rem;display:block}</style>'
-		. '<details class="mxkt-hk" id="mxkt-heute"' . $offen . '><summary><span class="mxk-small" style="display:block">Heute dran · Schritt ' . (int) $nr . ' von ' . (int) $ges . '</span><span class="mxkt-sm">' . esc_html( $it['titel'] ) . '</span>' . $info . '<span class="mxk-small" style="display:block;margin-top:6px">Tippen für Anleitung und Check-in</span></summary>' . $in . '</details>'
+		. '<details class="mxkt-hk" id="mxkt-heute"' . $offen . '><summary><span class="mxk-small" style="display:block">' . esc_html( $art_lbl ) . ' · Schritt ' . (int) $nr . ' von ' . (int) $ges . '</span><span class="mxkt-sm">' . esc_html( $it['titel'] ) . '</span>' . $info . '' . $warum . '<span class="mxk-small" style="display:block;margin-top:6px">Tippen für Anleitung und Check-in</span></summary>' . $in . '</details>'
 		. '<script>(function(){var d=document.getElementById("mxkt-heute");if(d&&location.hash==="#checkin"){d.open=true}window.addEventListener("hashchange",function(){if(d&&location.hash==="#checkin"){d.open=true}})})();</script>';
 }
 
@@ -383,6 +387,31 @@ function mxkt_rangliste_html( $modul ) {
 	foreach ( $r as $i => $x ) { $h .= '<div class="mxkt-rang"><b>' . ( $i + 1 ) . '. ' . esc_html( $x[0]['titel'] ) . '</b> <span class="mxk-small">· Punkte ' . esc_html( number_format_i18n( $x[1]['score'], 1 ) ) . '</span><br><span class="mxk-small">' . esc_html( $x[1]['res'] ) . '</span></div>'; }
 	return $h;
 }
+function mxkt_uebungen_html() {
+	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $at = mxkt_arten_text();
+	$zeile = function ( $id, $it ) use ( $p, $akt, $at ) {
+		$dn = $p['done'][ $id ] ?? null; $ist = $akt && $akt['id'] === $id; $t = mxkt_tage_soll( $it );
+		$kl = ( 'technik' === $it['art'] ? $t . ' Nächte' : $t . ' Tage' ) . ' · ' . ( $at[ $it['art'] ] ?? '' );
+		$w = ! empty( $it['eigen'] ) ? ( ! empty( $it['grund'] ) ? 'Warum: ' . $it['grund'] : 'Von ' . mxkt_name() . ' aus deinem Gespräch ergänzt.' ) : mb_substr( $it['text'], 0, 120 ) . ( mb_strlen( $it['text'] ) > 120 ? ' …' : '' );
+		return '<div class="mxkt-it"><span>' . ( $dn ? '✅' : ( $ist ? '👉' : '○' ) ) . '</span><div><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . esc_html( $it['titel'] ) . '</a><small>' . esc_html( $kl ) . '</small><small>' . esc_html( $dn ? $dn['res'] : $w ) . '</small></div></div>';
+	};
+	$h = '<div class="mxk-card"><h3>🏋 Deine Übungen</h3><p class="mxk-small" style="margin:0">Alles, was du trainierst, an einem Ort. Die <b>Grundübungen</b> gehören fest zum Lehrplan. <b>Zusatzübungen</b> ergänzt ' . esc_html( mxkt_name() ) . ', wenn sie im Gespräch merkt, was dir hilft. ✅ geschafft · 👉 jetzt dran · ○ kommt noch.</p></div>';
+	if ( $akt ) { $h .= '<h4 style="margin:14px 0 6px">👉 Jetzt dran</h4>' . mxkt_heute_karte( $akt ); }
+	$z = ''; $anz = 0;
+	foreach ( $items as $id => $it ) { if ( 'training' === $it['typ'] && ! empty( $it['eigen'] ) ) { $z .= $zeile( $id, $it ); $anz++; } }
+	$h .= '<h4 style="margin:14px 0 6px">💡 Zusatzübungen von ' . esc_html( mxkt_name() ) . '</h4><div class="mxk-card">' . ( $z ?: '<p class="mxk-small" style="margin:0">Noch keine. Wenn ' . esc_html( mxkt_name() ) . ' dir im Gespräch eine zusätzliche Übung vorschlägt, steht sie hier mit dem Grund dazu.</p>' ) . '</div>';
+	$h .= '<h4 style="margin:14px 0 6px">📚 Grundübungen im Lehrplan</h4>';
+	foreach ( mxkt_plan() as $mid => $m ) {
+		$z = ''; $n = 0; $ok = 0;
+		foreach ( $items as $id => $it ) { if ( $it['modul'] === $mid && 'training' === $it['typ'] && empty( $it['eigen'] ) ) { $z .= $zeile( $id, $it ); $n++; if ( isset( $p['done'][ $id ] ) ) { $ok++; } } }
+		if ( ! $n ) { continue; }
+		$h .= '<details class="mxkt-m"' . ( $akt && $akt['modul'] === $mid ? ' open' : '' ) . '><summary>' . esc_html( $m['titel'] ) . ' <small style="font-weight:400">(' . (int) $ok . ' von ' . (int) $n . ')</small></summary>' . $z . '</details>';
+	}
+	$fr = '<a href="' . esc_url( mxkt_url( array( 'v' => 'tag' ) ) ) . '">☀️ Mein Tag im Kloster</a>';
+	if ( function_exists( 'mxnl_url' ) ) { $fr = '<a href="' . esc_url( mxnl_url() ) . '">🔬 Nachtlabor: Zähler für Reality Checks und Austritte</a> · <a href="' . esc_url( mxnl_url( 'entspannen' ) ) . '">🌀 Entspannen</a> · ' . $fr; }
+	return $h . '<h4 style="margin:14px 0 6px">🌿 Frei üben</h4><div class="mxk-card"><p class="mxk-small" style="margin:0 0 6px">Das kannst du jederzeit machen, auch unabhängig vom Lehrplan:</p><p style="margin:0;line-height:1.9">' . $fr . '</p></div>';
+}
+
 function mxkt_plan_html() {
 	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $h = '<div class="mxk-card"><h3>Lehrplan und Ergebnisse</h3><p class="mxk-small">Offen, ohne Enddatum. Jeder Schritt baut auf dem vorigen auf. Mitglieder schalten eine Lektion erst frei, wenn die vorige abgeschlossen ist; als Admin kannst du überall hin springen. Übungen mit 💡 hat Luna für dich hinzugefügt.</p>';
 	foreach ( mxkt_plan() as $mid => $m ) {
@@ -427,7 +456,7 @@ function mxkt_system( $k ) {
 	$g = trim( (string) get_user_meta( get_current_user_id(), 'mxkl_ged', true ) );
 	$s = 'Du bist ' . mxkt_name() . ", Klartraumlehrerin im Einzelunterricht für Nicki (Nicole Schreiber), Mitgründerin der Matrixxer Academy. Sie ist seit über 20 Jahren in der Bewusstseinsforschung, kennt Astralreisen, hypnagoge Zustände, Dissoziation und Channeling. Früher hatte sie eine sehr detaillierte Traumerinnerung und Klarträume gingen leichter, heute erinnert sie sich kaum noch und hat kaum Klarträume. Sie möchte das wieder lernen, regelmäßig und verlässlich.\n\n"
 		. "So unterrichtest du: wie ein erfahrene, warme und klare Lehrerin, Schritt für Schritt. Erkläre in kleinen Portionen, stelle immer nur EINE Frage auf einmal, prüfe, ob sie es verstanden hat, und sag genau, worauf sie achten soll und welche Fehler typisch sind. Finde mit ihr heraus, warum etwas nicht klappt (Blockaden, Schlaf, Erwartung, Technikfehler) und passe deine Schritte an. Nutze dein Wissen aus Traumforschung und Praxis (zum Beispiel LaBerge, Tholey, Stumbrys, SSILD, FILD, DEILD, prospektives Gedächtnis, Schlafzyklen) und bring ausdrücklich auch weniger bekannte und eigene, neue Ideen ein: ungewöhnliche Reality Checks, Sätze vor dem Einschlafen, Übungen, die zu ihr und ihren Fähigkeiten passen. Das Übliche hilft vielen nicht. Keine Dosierungsempfehlungen für Substanzen.\n\n"
-		. "Eigene Übungen in den Lehrplan setzen: Wenn du ihr eine neue, konkrete Übung zum Trainieren über mehrere Tage gibst und sie einverstanden ist, schreibe am Ende deiner Antwort genau eine Zeile in dieser Form (sie wird automatisch in ihren Lehrplan eingefügt und ihr nicht als Code angezeigt):\n[[UEBUNG: Titel | Anleitung in 2 bis 4 Sätzen mit worauf achten | Anzahl Tage 2 bis 7 | Art]]\nArt ist eines von: erinnerung, check, trigger, technik, halten. Höchstens eine Übung pro Antwort, nur wenn sie wirklich etwas Neues bringt.\n\n"
+		. "Eigene Übungen in den Lehrplan setzen: Wenn du ihr eine neue, konkrete Übung zum Trainieren über mehrere Tage gibst und sie einverstanden ist, schreibe am Ende deiner Antwort genau eine Zeile in dieser Form (sie wird automatisch in ihren Lehrplan eingefügt und ihr nicht als Code angezeigt):\n[[UEBUNG: Titel | Anleitung in 2 bis 4 Sätzen mit worauf achten | Anzahl Tage 2 bis 7 | Art | Grund in einem kurzen Satz, warum du ihr diese Übung gibst (zum Beispiel: weil sie gesagt hat, dass …)]]\nArt ist eines von: erinnerung, check, trigger, technik, halten. Höchstens eine Übung pro Antwort, nur wenn sie wirklich etwas Neues bringt.\n\n"
 		. "Ton: Deutsch, Du-Form, warm, direkt, ruhig, höchstens 4 Sätze, keine Überschriften, Listen nur wenn du mehrere Checks oder Schritte erklärst. Keine Floskeln, keine Hinweise auf KI-Grenzen. LÄNGE: Fasse dich kurz, etwa ein Drittel kürzer als dein erster Impuls: höchstens 4 Sätze, nur bei einer echten Erklärung länger. Gibst du ihr einen Satz oder eine Übung zum Sprechen oder Tun, nenne nur den Satz oder die Übung selbst, ohne lange Einleitung. Komm schnell auf den Punkt, keine Wiederholungen, keine zwei Erklärungen für dasselbe. ENDE JEDER ANTWORT: Beende jede Antwort mit genau einer konkreten Frage, einer kleinen Aufforderung oder dem nächsten Schritt, damit es für Nicki immer weitergeht. Ist das Thema oder die Sitzung inhaltlich abgeschlossen, sag das ausdrücklich in einem Satz (zum Beispiel: Für heute sind wir durch.) und sag, was sie jetzt tun kann. Wenn das Ziel der Lektion erreicht ist, sag ihr, dass sie unten auf „Lektion abschließen“ tippen kann.\n\n"
 		. "Der Lehrplan:\n" . $ueb
 		. ( $it ? "\nDieses Gespräch gehört zu: " . $plan[ $it['modul'] ]['titel'] . ' → ' . ( 'lektion' === $it['typ'] ? 'Lektion' : ( 'auswertung' === $it['typ'] ? 'Auswertung' : 'Training (' . mxkt_tage_soll( $it ) . ' Tage)' ) ) . ': ' . $it['titel'] . "\nInhalt und Ziel: " . $it['text'] . "\n" . ( 'auswertung' === $it['typ'] ? "Hilf ihr, aus den Ergebnissen dieses Abschnitts ihre Favoriten zu wählen, und frag nach, was sie selbst beobachtet hat. Wenn die Daten dünn sind, sag das ehrlich.\n" : '' ) : "\nDies ist ein freies Gespräch (zum Beispiel morgens den Traum durchgehen: hilf ihr mit einzelnen Fragen beim Erinnern, finde Traumzeichen, schlag vor, den Traum ins Traumprotokoll zu übernehmen). Ihr aktueller Schritt im Lehrplan: " . ( $akt ? $akt['titel'] : 'alles geschafft' ) . "\n" )
@@ -497,7 +526,7 @@ function mxkt_uebung_aus( $text ) {
 	$tage = max( 2, min( 7, (int) ( $x[2] ?? 3 ) ) ); $akt = mxkt_aktuell(); $p = mxkt_prog();
 	$nach = $akt ? $akt['id'] : 'p1';
 	// Bei Lektionen und Auswertungen direkt danach, bei Trainings nach dem laufenden Training
-	$p['extra'][] = array( 'id' => 'x' . substr( md5( $x[0] . microtime() ), 0, 8 ), 'nach' => $nach, 'art' => $art, 'titel' => mb_substr( sanitize_text_field( $x[0] ), 0, 80 ), 'text' => mb_substr( sanitize_textarea_field( $x[1] ), 0, 900 ), 'tage' => $tage );
+	$p['extra'][] = array( 'id' => 'x' . substr( md5( $x[0] . microtime() ), 0, 8 ), 'nach' => $nach, 'art' => $art, 'titel' => mb_substr( sanitize_text_field( $x[0] ), 0, 80 ), 'text' => mb_substr( sanitize_textarea_field( $x[1] ), 0, 900 ), 'tage' => $tage, 'grund' => mb_substr( sanitize_text_field( $x[4] ?? '' ), 0, 200 ), 'ts' => current_time( 'timestamp' ) );
 	mxkt_prog_save( $p );
 	return array( $t, '💡 Neue Übung in deinem Lehrplan: ' . sanitize_text_field( $x[0] ) );
 }
