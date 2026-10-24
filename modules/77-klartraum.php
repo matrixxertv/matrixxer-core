@@ -329,9 +329,6 @@ function mxkt_weiter_knopf( $it ) {
 	$gl = esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $it['id'] ) ) );
 	$st = 'display:block;text-align:center;margin:14px 0 0;background:linear-gradient(135deg,#e9cf86,#d4b46a)!important;color:#2a1670!important;font-weight:800;text-decoration:none!important';
 	$h = '<a class="mxk-btn" style="' . $st . '" href="' . $gl . '">▶ Weitermachen mit ' . esc_html( mxkt_name() ) . '</a>';
-	if ( 'training' === $it['typ'] ) {
-		$h .= '<a href="#checkin" style="display:block;text-align:center;margin:10px 0 0;color:#fff!important;font-weight:700;text-decoration:underline!important" onclick="var d=document.getElementById(\'mxkt-heute\');if(d){d.open=true;setTimeout(function(){var c=document.getElementById(\'checkin\');if(c)c.scrollIntoView({behavior:\'smooth\',block:\'start\'})},60)}return false">Zum Check-in für heute</a>';
-	}
 	return $h;
 }
 
@@ -353,12 +350,14 @@ function mxkt_heute_karte( $it ) {
 	$warum = '';
 	if ( $eigen ) { $warum = '<span class="mxk-small" style="display:block;margin-top:2px">💡 ' . ( ! empty( $it['grund'] ) ? esc_html( 'Von ' . mxkt_name() . ' ergänzt. Warum: ' . $it['grund'] ) : esc_html( 'Von ' . mxkt_name() . ' aus deinem Gespräch ergänzt.' ) ) . '</span>'; }
 	if ( $tr ) { $warum .= '<span class="mxk-small" style="display:block;margin-top:2px">Eine Übung für ' . (int) mxkt_tage_soll( $it ) . ( 'technik' === $it['art'] ? ' Nächte' : ' Tage' ) . ', danach geht dein Lehrplan weiter.</span>'; }
+	$knopf = $tr ? '<a href="#checkin" class="mxk-btn" style="display:block;text-align:center;margin:12px 0 0;text-decoration:none!important" onclick="var d=document.getElementById(\'mxkt-heute\');if(d){d.open=true;setTimeout(function(){var c=document.getElementById(\'checkin\');if(c)c.scrollIntoView({behavior:\'smooth\',block:\'start\'})},60)}return false">✍️ Check-in für heute ausfüllen</a>' : '';
 	$offen = isset( $_GET['d'] ) || isset( $_GET['m'] ) ? ' open' : '';
 	$in = str_replace( 'mxk-card mxkt-akt', 'mxkt-in', mxkt_schritt_html( $it, true ) );
-	return '<style>.mxkt details.mxkt-hk{border:2px solid #7c4dff;border-radius:20px;background:#f5f3fb;color:#14112b;margin:0 0 12px;padding:0 16px}.mxkt details.mxkt-hk>summary{cursor:pointer;list-style:none;padding:12px 28px 12px 0;display:block;position:relative;line-height:1.35}.mxkt details.mxkt-hk>summary::-webkit-details-marker{display:none}.mxkt details.mxkt-hk>summary::after{content:"\\25BE";position:absolute;right:2px;top:12px;font-size:20px;transition:transform .2s}.mxkt details.mxkt-hk[open]>summary::after{transform:rotate(180deg)}.mxkt .mxkt-hk .mxkt-in{padding:0 0 14px;border-top:1px solid #d9d2f5;padding-top:10px}.mxkt .mxkt-hk .mxkt-kh{font-weight:800;font-size:1.05rem;display:block}'
+	return '<style>.mxkt div.mxkt-hk{border:2px solid #7c4dff;border-radius:20px;background:#f5f3fb;color:#14112b;margin:0 0 12px;padding:12px 16px;line-height:1.35}.mxkt div.mxkt-hk details.mxkt-dt{margin:10px 0 0;padding:0;border:0;background:none}.mxkt div.mxkt-hk details.mxkt-dt>summary{cursor:pointer;list-style:none;padding:8px 28px 8px 0;font-weight:700;position:relative;font-size:15px}.mxkt div.mxkt-hk details.mxkt-dt>summary::-webkit-details-marker{display:none}.mxkt div.mxkt-hk details.mxkt-dt>summary::after{content:"\\25BE";position:absolute;right:2px;top:6px;font-size:20px;transition:transform .2s}.mxkt div.mxkt-hk details.mxkt-dt[open]>summary::after{transform:rotate(180deg)}.mxkt .mxkt-hk .mxkt-in{padding:0 0 14px;border-top:1px solid #d9d2f5;padding-top:10px}.mxkt .mxkt-hk .mxkt-kh{font-weight:800;font-size:1.05rem;display:block}'
 		. '.mxkt .mxkt-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;margin:8px 0}.mxkt .mxkt-g label.mxkt-l{margin:0 0 3px;font-size:14px}.mxkt .mxkt-g small{display:block;font-weight:400;color:#5a567a;font-size:12.5px;line-height:1.3}.mxkt .mxkt-g select,.mxkt .mxkt-g input{width:100%!important;max-width:none!important;box-sizing:border-box;padding:9px 10px;border-radius:12px;border:1px solid #b9a6f5;font-size:16px;background:#fff;color:#14112b}'
 		. '.mxkt .mxkt-in details{margin:8px 0;border-radius:12px;border:1px solid #d9d2f5;background:#fff;padding:0 12px}.mxkt .mxkt-in details>summary{cursor:pointer;padding:9px 0;font-weight:700;font-size:15px}.mxkt .mxkt-in details[open]{padding-bottom:10px}.mxkt .mxkt-in textarea{min-height:56px;height:56px}.mxkt .mxkt-in .mxk-btn{font-size:15px}</style>'
-		. '<details class="mxkt-hk" id="mxkt-heute"' . $offen . '><summary><span class="mxkt-kh">' . esc_html( $kopf ) . '</span>' . $zeilen . $warum . '</summary>' . $in . '</details>'
+		. '<div class="mxkt-hk"><span class="mxkt-kh">' . esc_html( $kopf ) . '</span>' . $zeilen . $warum . $knopf
+		. '<details class="mxkt-dt" id="mxkt-heute"' . $offen . '><summary>' . ( $tr ? 'Anleitung und Check-in' : 'Mehr anzeigen' ) . '</summary>' . $in . '</details></div>'
 		. '<script>(function(){var d=document.getElementById("mxkt-heute");if(d&&location.hash==="#checkin"){d.open=true}window.addEventListener("hashchange",function(){if(d&&location.hash==="#checkin"){d.open=true}})})();</script>';
 }
 
