@@ -209,9 +209,8 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'privat' === $a
 
 function mxtb_css() {
 	return '<style>
-.mxtb-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.mxtb-nav a{padding:9px 16px;border-radius:999px;border:1px solid rgba(124,77,255,.45);text-decoration:none!important;font-weight:700;font-size:15px;color:inherit!important;background:rgba(124,77,255,.08)}
-.mxtb-nav a.is-on{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important;border-color:#7c4dff}
+.mxtb-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:8px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}
+.mxtb-nav a{flex:1 1 auto;min-width:0;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:15px;line-height:1.15}.mxtb-nav a.on,.mxtb-nav a.is-on{background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;border-color:#e9cf86!important;color:#241800!important}
 .mxtb,.mxtb label,.mxtb summary,.mxtb p{text-align:left!important}
 .mxtb .mxtb-chk label,.mxtb .mxtb-ch label{justify-content:flex-start!important}
 .mxtb label.mxtb-l{display:block;font-weight:700;margin:14px 0 6px}
