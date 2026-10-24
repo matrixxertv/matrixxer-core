@@ -125,7 +125,7 @@ function mxnl_heute() {
 	$schnell = '';
 	if ( function_exists( 'mxtr_t' ) ) {
 		mxnl_von( 'nl' );
-		$schnell = '<div class="mxk-card mxnl-tj" id="traumschnell"><h3 style="margin:0 0 10px">Traumjournal und Schnelleintrag</h3><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false )
+		$schnell = '<div class="mxk-card mxnl-tj" id="traumschnell"><h3 style="margin:0 0 10px">Traumjournal - Schnelleintrag</h3><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false )
 			. '<textarea name="text" maxlength="5000" placeholder="Schnelleintrag: Was hast du geträumt?" aria-label="Traumjournal Schnelleintrag"></textarea><p style="margin:10px 0 0"><button class="mxk-btn">Speichern</button></p></form></div>';
 	}
 	$h = '<style>.mxnl-top{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch;margin:0 0 14px}.mxnl-top .mxk-card{margin:0}.mxnl-top .mxnl-l{display:flex;flex-direction:column;gap:14px}.mxnl-top .mxnl-l .mxk-card:last-child{flex:1}'
