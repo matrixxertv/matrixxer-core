@@ -524,20 +524,28 @@ function mxco_shortcode() {
 // Reiter auf einer Seite: Meine Woche | Mein Journal | Community-Beiträge (ohne Seitenwechsel)
 function mxco_neueste_html( $uid ) {
 	global $wpdb; $items = array();
-	foreach ( (array) $wpdb->get_results( 'SELECT id, user_id, woche, text, datum FROM ' . mxco_t( 'eintrag' ) . ' WHERE geteilt=1 ORDER BY datum DESC LIMIT 31' ) as $e ) {
-		$items[] = array( 'ts' => strtotime( $e->datum ), 'name' => (int) $e->user_id === $uid ? 'Du' : mxco_name( $e->user_id ), 'quelle' => 'woche', 'label' => 'Aus dem 52-Wochen-Programm · Woche ' . (int) $e->woche, 'text' => (string) $e->text, 'url' => mxco_url( array( 'ansicht' => 'lesen', 'lw' => (int) $e->woche ) ) . '#e' . (int) $e->id, 'btn' => 'Lesen und antworten' );
+	foreach ( (array) $wpdb->get_results( 'SELECT id, user_id, woche, text, datum FROM ' . mxco_t( 'eintrag' ) . ' WHERE geteilt=1 ORDER BY datum DESC LIMIT 3' ) as $e ) {
+		$items[] = array( 'ts' => strtotime( $e->datum ), 'name' => (int) $e->user_id === $uid ? 'Du' : mxco_name( $e->user_id ), 'quelle' => 'woche', 'label' => 'Woche ' . (int) $e->woche, 'text' => (string) $e->text, 'url' => mxco_url( array( 'ansicht' => 'lesen', 'lw' => (int) $e->woche ) ) . '#e' . (int) $e->id );
 	}
 	$items = apply_filters( 'mxco_neueste_items', $items, $uid );
 	usort( $items, function ( $a, $b ) { return $b['ts'] <=> $a['ts']; } );
-	$n = max( 1, min( 6, (int) ( $_GET['nz'] ?? 1 ) ) ); $mehr = count( $items ) > 5 * $n; $items = array_slice( $items, 0, 5 * $n );
-	$h = '<h3 class="mxco-h">Neueste Beiträge</h3><p class="mxk-small">Das Neueste aus dem Austausch (💬) und aus dem 52-Wochen-Programm (📅).</p>';
-	if ( ! $items ) { return $h . '<div class="mxk-card"><p>Noch hat niemand etwas geteilt. Sei die oder der Erste!</p></div>'; }
-	foreach ( $items as $x ) {
-		$t = function_exists( 'mb_strimwidth' ) ? mb_strimwidth( $x['text'], 0, 320, '…' ) : substr( $x['text'], 0, 320 );
-		$h .= '<div class="mxk-card"><div class="mxco-meta"><span style="display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:800;margin:0 8px 6px 0;' . ( 'woche' === ( $x['quelle'] ?? '' ) ? 'background:#f6e7b8;color:#4a3500' : 'background:#e7dfff;color:#3a1fa8' ) . '">' . ( 'woche' === ( $x['quelle'] ?? '' ) ? '📅 ' : '💬 ' ) . esc_html( $x['label'] ) . '</span><br><b>' . esc_html( $x['name'] ) . '</b> · ' . esc_html( date_i18n( 'j. F', $x['ts'] ) ) . '</div><p>' . mxco_fmt_text( $t ) . '</p><p style="margin:0"><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( $x['url'] ) . '">' . esc_html( $x['btn'] ) . '</a></p></div>';
-	}
-	if ( $mehr ) { $h .= '<p><a class="mxk-btn mxk-btn2" style="display:inline-block" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'nz' => $n + 1 ) ) ) . '">Mehr anzeigen</a></p>'; }
-	return $h;
+	$grp = array( 'austausch' => array(), 'woche' => array() );
+	foreach ( $items as $x ) { $g = 'woche' === ( $x['quelle'] ?? '' ) ? 'woche' : 'austausch'; if ( count( $grp[ $g ] ) < 3 ) { $grp[ $g ][] = $x; } }
+	$css = '<style>.mxnb{display:block;margin:0 0 16px;padding:18px 16px 16px;border-radius:22px;color:#fff}.mxnb h3{margin:0 0 2px!important;color:inherit!important;font-size:20px!important}.mxnb .mxnb-s{margin:0 0 12px;font-size:14px;opacity:.85}'
+		. '.mxnb-a{background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 6px 18px rgba(43,22,112,.35)}.mxnb-c{background:linear-gradient(135deg,#8a6414,#c9a13b);color:#1d1400;box-shadow:0 6px 18px rgba(138,100,20,.3)}'
+		. '.mxnb-i{display:block;margin:0 0 8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.16);text-decoration:none!important;color:inherit!important}.mxnb-c .mxnb-i{background:rgba(255,255,255,.4)}.mxnb-i b{display:block;font-size:14px}.mxnb-i small{opacity:.8;font-weight:400}.mxnb-i span{display:block;margin-top:3px;font-size:15px;line-height:1.35}'
+		. '.mxnb-m{display:block;text-align:center;margin-top:6px;padding:13px 14px;border-radius:999px;background:#fff;color:#241800!important;font-weight:800;text-decoration:none!important}.mxnb-a .mxnb-m{color:#2a1670!important}</style>';
+	$blk = function ( $cls, $icon, $titel, $sub, $liste, $go, $url, $leer ) {
+		$h = '<div class="mxnb ' . $cls . '"><h3>' . $icon . ' ' . esc_html( $titel ) . '</h3><p class="mxnb-s">' . esc_html( $sub ) . '</p>';
+		if ( ! $liste ) { $h .= '<p style="margin:0 0 8px">' . esc_html( $leer ) . '</p>'; }
+		foreach ( $liste as $x ) {
+			$t = function_exists( 'mb_strimwidth' ) ? mb_strimwidth( preg_replace( '/\s+/u', ' ', $x['text'] ), 0, 140, '…' ) : substr( $x['text'], 0, 140 );
+			$h .= '<a class="mxnb-i" href="' . esc_url( $x['url'] ) . '"><b>' . esc_html( $x['name'] ) . ' <small>· ' . esc_html( date_i18n( 'j. F', $x['ts'] ) ) . ' · ' . esc_html( $x['label'] ) . '</small></b><span>' . esc_html( $t ) . '</span></a>';
+		}
+		return $h . '<a class="mxnb-m" data-go="' . esc_attr( $go ) . '" href="' . esc_url( $url ) . '">Mehr anzeigen</a></div>';
+	};
+	return $css . $blk( 'mxnb-a', '💬', 'Austausch', 'Die 3 neuesten Beiträge aus dem freien Austausch', $grp['austausch'], 'austausch', mxco_url( array( 'ansicht' => 'austausch' ) ), 'Noch nichts hier. Schreib den ersten Beitrag!' )
+		. $blk( 'mxnb-c', '📅', 'Community', 'Die 3 neuesten geteilten Einträge aus dem 52-Wochen-Programm', $grp['woche'], 'lesen', mxco_url( array( 'ansicht' => 'lesen', 'p' => 'community' ) ), 'Noch hat niemand etwas geteilt.' );
 }
 function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
 	$wochen = in_array( $aktiv, array( 'woche', 'tagebuch' ), true );
