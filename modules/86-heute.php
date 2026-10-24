@@ -1,0 +1,123 @@
+<?php
+/**
+ * Heute für dich: alles Offene des Tages an einer Stelle (Tagesritual, Zähler, Logbuch, Nachtlabor,
+ * Wandel, Klartraum, Übungsreihen). Erledigtes rutscht nach unten und wird grau.
+ * Kachel in der App (oben), Kachel auf dem Desktop (ganz vorne), Eintrag im Schnellzugriff.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function mxht_zk() { return array( 'Dankbar' => 'dankbarkeit', 'Bewusst' => 'bewusst', 'Reality' => 'reality' ); }
+
+// Eintraege: array( 'g' => Gruppe, 't' => Titel, 'ok' => bool, 'u' => Link, 'k' => Kurzname )
+function mxht_items( $uid ) {
+	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	$o = array(); $heute = current_time( 'Y-m-d' );
+	if ( function_exists( 'mxtg_schritte' ) ) {
+		foreach ( mxtg_schritte( $uid ) as $x ) { $o[] = array( 'g' => 'Tagesritual', 't' => $x[0], 'ok' => (bool) $x[1], 'u' => $x[2], 'k' => $x[3] ); }
+	}
+	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() && function_exists( 'mxtf_naechste' ) ) {
+		$n = mxtf_naechste();
+		if ( $n && ! empty( $n[0]['id'] ) ) { $s = $n[0]; $o[] = array( 'g' => 'Wandel', 't' => ( $n[1] ? 'Wiederholen: ' : 'Weitermachen: ' ) . ( $s['titel'] ?? $s['id'] ), 'ok' => false, 'u' => mxtf_url_sitzung( $s['id'] ), 'k' => '' ); }
+	}
+	if ( function_exists( 'mxkt_ok' ) && mxkt_ok() && function_exists( 'mxkt_aktuell' ) ) {
+		$it = mxkt_aktuell();
+		if ( $it ) {
+			if ( 'training' === $it['typ'] ) {
+				$lg = mxkt_log(); $ok = isset( $lg[ $heute ][ $it['id'] ] );
+				$o[] = array( 'g' => 'Klartraum', 't' => 'Check-in: ' . $it['titel'], 'ok' => $ok, 'u' => mxkt_url() . '#checkin', 'k' => '' );
+			} else {
+				$o[] = array( 'g' => 'Klartraum', 't' => 'Weiter mit Luna: ' . $it['titel'], 'ok' => false, 'u' => mxkt_url( array( 'v' => 'gespraech', 'k' => $it['id'] ) ), 'k' => '' );
+			}
+		}
+	}
+	if ( function_exists( 'mxp_ok' ) && mxp_ok() && function_exists( 'mxu_aktive_reihen' ) ) {
+		$akt = mxu_aktive_reihen();
+		foreach ( array( 'astral' => 'Astralreisen', 'dissoziation' => 'Spirituelle Dissoziation' ) as $k => $nm ) {
+			if ( ! isset( $akt[ $k ] ) ) { continue; }
+			$x = mxu_pf_reihe( $uid, $k ); if ( empty( $x['start'] ) || ! empty( $x['pause'] ) ) { continue; }
+			$st = mxu_schritte( $k ); $n = mxu_aktueller_schritt( $x, $st ); if ( ! $n || time() < mxu_offen_ab( $x, $n ) ) { continue; }
+			$o[] = array( 'g' => $nm, 't' => 'Schritt ' . (int) $n . ': ' . ( $st[ $n ]['titel'] ?? '' ), 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'uebung', 'reihe' => $k, 'schritt' => $n ) ), 'k' => '' );
+		}
+	}
+	return $c[ $uid ] = apply_filters( 'mxht_items', $o, $uid );
+}
+function mxht_zahlen( $uid ) { $m = 0; $ok = 0; foreach ( mxht_items( $uid ) as $x ) { $m++; if ( $x['ok'] ) { $ok++; } } return array( $ok, $m, $m - $ok ); }
+
+function mxht_css() {
+	static $f = false; if ( $f ) { return ''; } $f = true;
+	return '<style>'
+	. '.mxht{border:2px solid #7c4dff;border-radius:20px;background:#f5f3fb;color:#14112b;margin:0 0 14px;padding:14px 16px 8px;line-height:1.35}.mxht[hidden]{display:none}'
+	. '.mxht-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.mxht-kopf b{font-size:18px}.mxht-kopf span{font-size:14px;font-weight:700;color:#4b2fd0}'
+	. '.mxht-bar{display:block;height:8px;border-radius:99px;background:#e0d9f7;overflow:hidden;margin:8px 0 6px}.mxht-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#c9a13b);transition:width .4s}'
+	. '.mxht ul{list-style:none;margin:0;padding:0}.mxht li{display:flex;align-items:center;gap:8px;border-top:1px solid #e0d9f7;padding:0}'
+	. '.mxht li a.mxht-a{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:11px 0;min-height:46px;color:#14112b!important;text-decoration:none!important;font-size:16px}'
+	. '.mxht li .ic{flex:none;font-size:19px;line-height:1}.mxht li .tt{flex:1;min-width:0}.mxht li .tag{flex:none;font-size:11.5px;font-weight:700;color:#4b2fd0;background:#e6e0fa;border-radius:999px;padding:3px 9px;white-space:nowrap}'
+	. '.mxht li.ok a.mxht-a{opacity:.55}.mxht li.ok .tt{text-decoration:line-through}.mxht li.ok .tag{background:#ece9f6;color:#6b6585}'
+	. '.mxht li form{margin:0;flex:none}.mxht li form button{min-width:52px;min-height:38px;border-radius:12px;border:0;background:#7c4dff;color:#fff;font-weight:800;font-size:15px;cursor:pointer}'
+	. '.mxht-leer{margin:8px 0 10px;font-weight:700}.mxht:not(.voll) li.mxht-mehr{display:none}.mxht-alle{display:block;width:100%;margin:6px 0 8px;min-height:40px;border-radius:12px;border:1px solid #b9a6f5;background:#fff;color:#4b2fd0;font-weight:700;font-size:15px;cursor:pointer}'
+	. '.mxa .mxa-gruss,.mxht-gruss{padding:12px 18px;border-radius:18px;background:radial-gradient(260px 100px at 95% 0,rgba(124,77,255,.45),transparent 70%),#0b0720;border:1px solid rgba(255,255,255,.14);color:#fff;margin:0 0 12px;font-size:16px;line-height:1.3}.mxa-gruss b,.mxht-gruss b{color:#fff;font-size:18px}.mxa-gruss span,.mxht-gruss span{color:#cfc8ff}'
+	. '.mxht-t{display:block;border:2px solid #7c4dff;border-radius:16px;background:#f5f3fb;color:#14112b!important;padding:10px 12px;min-width:0;box-sizing:border-box}.mxht-t b{display:block;font-size:16px}.mxht-t small{display:block;font-size:13px;color:#4b2fd0;font-weight:700;margin:2px 0}.mxht-t ul{list-style:none;margin:6px 0 0;padding:0}.mxht-t li{font-size:14px;padding:3px 0;border-top:1px solid #e0d9f7}.mxht-t li a{color:#14112b!important;text-decoration:none!important}.mxht-t button{margin-top:6px;width:100%;min-height:38px;border-radius:12px;border:0;background:#7c4dff;color:#fff;font-weight:700;cursor:pointer}'
+	. '@media(min-width:900px){.mxtg-g.mxtg-g3{grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr)}.mxtg-g3 .mxtg-ci .mxtg-st4{grid-template-columns:1fr 1fr!important}.mxtg-g3 .mxtg-ci .mxtg-st4 i{font-size:13px!important;white-space:normal}}@media(max-width:899px){.mxtg-g3>.mxht-t{grid-column:1/-1}}'
+	. '.mxht-k{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:14px 14px;border-radius:22px;border:2px solid #f3d27a;background:radial-gradient(160px 80px at 95% 0,rgba(124,77,255,.5),transparent 70%),#0b0720;color:#fff;text-align:left;cursor:pointer;width:100%;font-family:inherit;position:relative}.mxht-k b{font-size:16px;color:#fff;line-height:1.2}.mxht-k small{font-size:13px;color:#cfc8ff}.mxht-k .n{font-size:26px;font-weight:800;color:#f3d27a;line-height:1}'
+	. '.mxa-top.mxht-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-bottom:14px;align-items:stretch}'
+	. '</style>';
+}
+
+function mxht_zeilen( $uid ) {
+	$it = mxht_items( $uid ); $off = array(); $fer = array();
+	foreach ( $it as $x ) { if ( $x['ok'] ) { $fer[] = $x; } else { $off[] = $x; } }
+	$h = '<ul>'; $i = 0;
+	foreach ( array_merge( $off, $fer ) as $x ) {
+		$h .= '<li class="' . ( $x['ok'] ? 'ok' : '' ) . ( ++$i > 7 ? ' mxht-mehr' : '' ) . '"><a class="mxht-a" href="' . esc_url( $x['u'] ) . '"><span class="ic">' . ( $x['ok'] ? '✅' : '⚪' ) . '</span><span class="tt">' . esc_html( $x['t'] ) . '</span><span class="tag">' . esc_html( $x['g'] ) . '</span></a>';
+		$sl = mxht_zk()[ $x['k'] ] ?? '';
+		if ( '' !== $sl && ! $x['ok'] && function_exists( 'mxz_c' ) && function_exists( 'mxz_form' ) && ( $c = mxz_c( $sl ) ) && 'tipp' === $c['art'] ) {
+			$h .= mxz_form( 'mxz_plus', $c, '+1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) );
+		}
+		$h .= '</li>';
+	}
+	$h .= '</ul>';
+	if ( $i > 7 ) { $h .= '<button type="button" class="mxht-alle" onclick="var p=this.closest(\'.mxht\');p.classList.toggle(\'voll\');this.textContent=p.classList.contains(\'voll\')?\'Weniger anzeigen\':\'Alle \' + (this.getAttribute(\'data-n\')) + \' anzeigen\'" data-n="' . (int) $i . '">Alle ' . (int) $i . ' anzeigen</button>'; }
+	return $h;
+}
+function mxht_panel( $uid, $verborgen = false, $id = 'mxht' ) {
+	list( $ok, $m, $offen ) = mxht_zahlen( $uid ); if ( ! $m ) { return ''; }
+	$pct = $m ? (int) round( 100 * $ok / $m ) : 0;
+	$js = '<script>(function(){var p=document.getElementById("' . $id . '");if(!p||p.getAttribute("data-js"))return;p.setAttribute("data-js","1");if(location.hash==="#mxht"){p.hidden=false}document.addEventListener("submit",function(e){var f=e.target;if(!f||!f.closest||!f.closest("#' . $id . ' li"))return;var li=f.closest("li");setTimeout(function(){li.classList.add("ok");var ic=li.querySelector(".ic");if(ic)ic.textContent="✅";var fm=li.querySelector("form");if(fm)fm.remove();var ul=li.parentNode;ul.appendChild(li);var all=ul.children.length,d=ul.querySelectorAll("li.ok").length;var s=p.querySelector(".mxht-kopf span");if(s)s.textContent=d+" von "+all+" erledigt";var b=p.querySelector(".mxht-bar i");if(b)b.style.width=Math.round(100*d/all)+"%"},350)},true)})();</script>';
+	return mxht_css() . '<section class="mxht" id="' . esc_attr( $id ) . '"' . ( $verborgen ? ' hidden' : '' ) . '><div class="mxht-kopf"><b>Heute für dich</b><span>' . (int) $ok . ' von ' . (int) $m . ' erledigt</span></div><span class="mxht-bar"><i style="width:' . $pct . '%"></i></span>'
+		. ( 0 === $offen ? '<p class="mxht-leer">Alles geschafft für heute. Schön!</p>' : '' ) . mxht_zeilen( $uid ) . '</section>' . $js;
+}
+
+// App und Handy: kleine Kachel oben, das Feld klappt darunter über die ganze Breite auf (standardmäßig offen)
+function mxht_kachel( $uid ) {
+	list( $ok, $m, $offen ) = mxht_zahlen( $uid ); if ( ! $m ) { return array( '', '' ); }
+	$k = '<button type="button" class="mxht-k" id="mxht-k" aria-expanded="true" aria-controls="mxht"><span class="n">' . ( $offen ? (int) $offen : '✅' ) . '</span><b>' . ( $offen ? 'Heute noch offen' : 'Heute geschafft' ) . '</b><small>' . (int) $ok . ' von ' . (int) $m . ' erledigt</small></button>';
+	$p = mxht_panel( $uid, false, 'mxht' ) . '<script>(function(){var k=document.getElementById("mxht-k"),p=document.getElementById("mxht");if(!k||!p)return;k.addEventListener("click",function(){var o=!p.hidden;p.hidden=o;k.setAttribute("aria-expanded",o?"false":"true")})})();</script>';
+	return array( mxht_css() . $k, $p );
+}
+function mxht_gruss( $uid ) {
+	$name = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : wp_get_current_user()->display_name;
+	return mxht_css() . '<div class="mxa-gruss mxht-gruss"><b>Hallo ' . esc_html( $name ) . '</b> <span>· Schön, dass du da bist.</span></div>';
+}
+
+// Desktop (Community-Startseite): Gruß ganz oben und die Kachel ganz vorne in der Check-in-Reihe
+add_filter( 'mxco_oben', function ( $h, $uid ) {
+	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
+	if ( '' !== $a || ! $uid || ! empty( $GLOBALS['mxht_app'] ) ) { return $h; }
+	return mxht_gruss( $uid ) . $h . mxht_panel( $uid, true, 'mxht' );
+}, 11, 2 );
+add_filter( 'mxtg_g_vor', function ( $h, $uid ) {
+	if ( ! empty( $GLOBALS['mxht_app'] ) ) { return $h; }
+	$m = mxht_zahlen( $uid ); if ( ! $m[1] ) { return $h; }
+	$off = array(); foreach ( mxht_items( $uid ) as $x ) { if ( ! $x['ok'] ) { $off[] = $x; } }
+	$l = '<ul>'; foreach ( array_slice( $off, 0, 4 ) as $x ) { $l .= '<li><a href="' . esc_url( $x['u'] ) . '">⚪ ' . esc_html( $x['t'] ) . '</a></li>'; } $l .= '</ul>';
+	$mehr = count( $off ) > 4 ? '<small>+ ' . ( count( $off ) - 4 ) . ' weitere</small>' : '';
+	return '<div class="mxht-t"><b>Heute für dich</b><small>' . ( $m[2] ? (int) $m[2] . ' offen' : 'Alles geschafft ✅' ) . ' · ' . (int) $m[0] . ' von ' . (int) $m[1] . '</small>' . ( $m[2] ? $l . $mehr : '' ) . '<button type="button" onclick="var p=document.getElementById(\'mxht\');if(p){p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:\'smooth\',block:\'center\'})}">Alles anzeigen</button></div>' . mxht_css();
+}, 10, 2 );
+
+// Schnellzugriff: Zeile "Heute offen"
+add_filter( 'mxsz_items', function ( $i ) {
+	if ( ! is_user_logged_in() ) { return $i; }
+	$m = mxht_zahlen( get_current_user_id() ); if ( ! $m[1] ) { return $i; }
+	array_unshift( $i, array( $m[2] ? '✅ Heute offen: ' . (int) $m[2] : '✅ Heute geschafft', function_exists( 'mxco_url' ) ? mxco_url() . '#mxht' : home_url( '/community/' ), (int) $m[0] . ' von ' . (int) $m[1] . ' erledigt' ) );
+	return $i;
+} );

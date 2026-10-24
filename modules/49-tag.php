@@ -146,7 +146,7 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 	if ( $kompakt ) {
 		$kurz = ''; foreach ( $s as $x ) { $kurz .= '<i class="' . ( $x[1] ? 'ok' : '' ) . '">' . ( $x[1] ? '✅' : '⚪' ) . ' ' . esc_html( $x[3] ) . '</i>'; }
 		$lv = function_exists( 'mxtg_werte' ) ? (int) mxtg_level( mxtg_werte( $uid )['punkte'] )['nr'] : 0;
-		$h = '<div class="mxtg-wrap"><div class="mxtg-g"><div class="mxtg-kompakt mxtg-ci"><div class="mxtg-ci-kopf"><span class="tx"><b>Check-in</b><em>' . ( $ok >= $n && $n ? 'Geschafft!' : 'Noch ' . ( $n - $ok ) . ' offen' ) . ' · ' . ( $serie >= 1 ? '🔥' . (int) $serie : 'Start' ) . '</em></span>' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '</div><span class="mxtg-st4">' . $kurz . '</span></div><div class="mxtg-rs">';
+		$h = '<div class="mxtg-wrap">' . ( ( $vor = apply_filters( 'mxtg_g_vor', '', $uid ) ) ? '' : '' ) . '<div class="mxtg-g' . ( $vor ? ' mxtg-g3' : '' ) . '">' . $vor . '<div class="mxtg-kompakt mxtg-ci"><div class="mxtg-ci-kopf"><span class="tx"><b>Check-in</b><em>' . ( $ok >= $n && $n ? 'Geschafft!' : 'Noch ' . ( $n - $ok ) . ' offen' ) . ' · ' . ( $serie >= 1 ? '🔥' . (int) $serie : 'Start' ) . '</em></span>' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '</div><span class="mxtg-st4">' . $kurz . '</span></div><div class="mxtg-rs">';
 		$panel = ''; $kk = mxtg_karte( mxtg_heute() );
 		if ( $kk ) {
 			$ed = mxtg_daten( $uid ); $auf = ! empty( $ed[ mxtg_heute() ]['k'] ); $offen = isset( $_GET['karte'] );

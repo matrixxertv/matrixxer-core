@@ -160,7 +160,7 @@ function mxap_html( $uid ) {
 			$upd = '<div class="mxk-card"><p style="margin:0 0 8px"><b>Matrixxer Core ' . esc_html( MXC_VERSION ) . '</b>' . ( $neu ? ' <span class="mxap-b">Neue Version ' . esc_html( $li['version'] ) . '</span>' : ' <span class="mxap-b n">aktuell</span>' ) . '</p>'
 				. mxap_form_kopf( 'upd', 0, $n ) . '<button type="submit" class="mxap-btn">' . ( $neu ? 'Jetzt aktualisieren' : 'Nach Updates suchen und aktualisieren' ) . '</button></form></div>';
 		}
-	$h .= $upd . '<div class="mxk-card"><h3>Admin</h3><p class="mxk-small" style="margin:0">Hier beantwortest du alles direkt am Handy. Nur Administratoren sehen diesen Bereich.</p></div><div class="mxap-g">'
+	$h .= $upd . '<div class="mxap-g">'
 			. '<a class="mxap-k' . ( 'flux' === $b ? ' on' : '' ) . '" data-b="flux" href="' . esc_url( mxap_url( array( 'bereich' => 'flux' ) ) ) . '"><b>20 Fragen an FLUX' . mxap_badge( mxap_zaehl( 'flux' ) ) . '</b><small>Bestellungen beantworten und senden</small></a>'
 			. '<a class="mxap-k' . ( 'woche' === $b ? ' on' : '' ) . '" data-b="woche" href="' . esc_url( mxap_url( array( 'bereich' => 'woche' ) ) ) . '"><b>Wochenfragen' . mxap_badge( mxap_zaehl( 'woche' ) ) . '</b><small>Kostenlose Frage der Woche</small></a>'
 			. '<a class="mxap-k' . ( 'support' === $b ? ' on' : '' ) . '" data-b="support" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Nachrichten lesen und antworten</small></a>'
