@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 add_action( 'wp_footer', function () {
     ?>
     <!-- Begin of Digistore24 Trusted Badge Code -->
-    <script type="text/javascript">(function(){var u=navigator.userAgent||"";var app=/wpmobile|wpmobileapp|; wv\)/i.test(u)||(/(iPhone|iPad|iPod)/.test(u)&&!/Safari/.test(u))||window.navigator.standalone===true;if(app){document.documentElement.className+=" mxapp";}else{document.write('<scr'+'ipt type="text/javascript" src="https://www.digistore24.com/trusted-badge/35064/sumE09nTs5fPKA3/salespage"></scr'+'ipt>');}})();</script>
+    <script type="text/javascript">(function(){var u=navigator.userAgent||"";var app=/wpmobile|wpmobileapp|; wv\)/i.test(u)||(/(iPhone|iPad|iPod)/.test(u)&&!/Safari/.test(u))||window.navigator.standalone===true||/(^|\s)mxapp(\s|$)/.test(document.documentElement.className)||/[?&]app=1/.test(location.search);if(app){document.documentElement.className+=" mxapp";}else{document.write('<scr'+'ipt type="text/javascript" src="https://www.digistore24.com/trusted-badge/35064/sumE09nTs5fPKA3/salespage"></scr'+'ipt>');}})();</script>
     <!-- End of Digistore24 Trusted Badge Code -->
     <?php
 } );
