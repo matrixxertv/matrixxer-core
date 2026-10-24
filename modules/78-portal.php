@@ -57,18 +57,27 @@ function mxp_kosten_html() {
 // ---------------------------------------------------------------------------
 function mxp_css() {
 	return '<style>'
-	. '.mxp-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 16px}'
+	. '.mxp-mini{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0 18px;padding-top:14px;border-top:1px solid rgba(128,128,160,.3)}'
 	. '.mxp-mini a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;border-radius:14px;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;font-size:12.5px;font-weight:700;line-height:1.2;text-align:center}'
 	. '.mxp-mini a i{font-style:normal;font-size:22px;line-height:1.1}.mxp-mini a.is-on{background:linear-gradient(135deg,#7c4dff,#5b35d6)!important;border-color:rgba(255,255,255,.4)}'
 	. '.mxp-tab{margin:10px 0}.mxp-z{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.7fr);gap:8px;padding:8px 0;border-bottom:1px solid rgba(128,128,160,.3);font-size:15px;text-align:left}'
 	. '.mxp-z span+span{text-align:right}.mxp-kopf{font-size:12.5px;opacity:.75;font-weight:700}.mxp-sum{font-weight:800;border-bottom:0}'
-	. '@media(max-width:520px){.mxp-z{font-size:13.5px;gap:4px}}'
+	. '@media(max-width:520px){.mxp-z{font-size:13.5px;gap:4px}.mxp-mini{gap:4px}.mxp-mini a{font-size:10.5px;padding:8px 1px;border-radius:12px;letter-spacing:-.2px}.mxp-mini a i{font-size:19px}}'
 	. '</style>';
 }
 function mxp_mini( $aktiv ) {
-	$t = array( 'wissen' => array( '🧠', 'AI-Mind' ), 'transformation' => array( '🦋', 'Wandel' ), 'klartraum' => array( '🌌', 'Klartraum' ), 'uebung' => array( '🎯', 'Übungsreihen' ) );
+	$akt = function_exists( 'mxu_aktive_reihen' ) ? mxu_aktive_reihen() : array();
+	$reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : '';
+	if ( 'uebung' === $aktiv ) { $aktiv = in_array( $reihe, array( 'astral', 'dissoziation' ), true ) ? $reihe : ( 'luzid' === $reihe ? 'klartraum' : '' ); }
+	$t = array(
+		'wissen' => array( '🧠', 'AI-Mind', mxp_url( 'wissen' ) ),
+		'transformation' => array( '🦋', 'Wandel', mxp_url( 'transformation' ) ),
+		'klartraum' => array( '🌌', 'Klartraum', mxp_url( 'klartraum' ) ),
+		'astral' => array( '🚀', 'Astral', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : mxp_url( 'uebung' ) ),
+		'dissoziation' => array( '🧘', 'Dissoziation', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : mxp_url( 'uebung' ) ),
+	);
 	$o = mxp_css() . '<nav class="mxp-mini" aria-label="Portal">';
-	foreach ( $t as $k => $x ) { $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( mxp_url( $k ) ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . $x[0] . '</i>' . esc_html( $x[1] ) . '</a>'; }
+	foreach ( $t as $k => $x ) { $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[2] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . $x[0] . '</i>' . esc_html( $x[1] ) . '</a>'; }
 	return $o . '</nav>';
 }
 
