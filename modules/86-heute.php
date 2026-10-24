@@ -90,8 +90,8 @@ function mxht_panel( $uid, $verborgen = false, $id = 'mxht' ) {
 // App und Handy: kleine Kachel oben, das Feld klappt darunter über die ganze Breite auf (standardmäßig offen)
 function mxht_kachel( $uid ) {
 	list( $ok, $m, $offen ) = mxht_zahlen( $uid ); if ( ! $m ) { return array( '', '' ); }
-	$k = '<button type="button" class="mxht-k" id="mxht-k" aria-expanded="true" aria-controls="mxht"><span class="n">' . ( $offen ? (int) $offen : '✅' ) . '</span><b>' . ( $offen ? 'Heute noch offen' : 'Heute geschafft' ) . '</b><small>' . (int) $ok . ' von ' . (int) $m . ' erledigt</small></button>';
-	$p = mxht_panel( $uid, false, 'mxht' ) . '<script>(function(){var k=document.getElementById("mxht-k"),p=document.getElementById("mxht");if(!k||!p)return;k.addEventListener("click",function(){var o=!p.hidden;p.hidden=o;k.setAttribute("aria-expanded",o?"false":"true")})})();</script>';
+	$k = '<button type="button" class="mxht-k" id="mxht-k" aria-expanded="false" aria-controls="mxht"><span class="n">' . ( $offen ? (int) $offen : '✅' ) . '</span><b>' . ( $offen ? 'Heute noch offen' : 'Heute geschafft' ) . '</b><small>' . (int) $ok . ' von ' . (int) $m . ' erledigt</small></button>';
+	$p = mxht_panel( $uid, true, 'mxht' ) . '<script>(function(){var k=document.getElementById("mxht-k"),p=document.getElementById("mxht");if(!k||!p)return;k.addEventListener("click",function(){var o=!p.hidden;p.hidden=o;k.setAttribute("aria-expanded",o?"false":"true")})})();</script>';
 	return array( mxht_css() . $k, $p );
 }
 function mxht_gruss( $uid ) {
