@@ -835,7 +835,7 @@ function add(c,h){var d=document.createElement("div");d.className="mxw-m "+c;d.i
 function grow(){ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,140)+"px"}
 var inl=__INL__;
 function open(){if(!inl){document.body.appendChild(ov);ov.classList.add("on");document.body.classList.add("mxw-lock")}
-if(!init){init=true;add("mxw-a","Hey, schön dass du da bist. Was treibt dich um?");
+if(!init){init=true;add("mxw-a","Hey, schön, dass du da bist. Stell uns einfach deine Frage, wir antworten dir aus unserem Wissen.");
 var s=document.createElement("div");s.className="mxw-s";["Wie lerne ich Klarträumen?","Was hilft beim Einschlafen?","Welche Artikel lohnen sich zum Einstieg?"].forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){s.remove();ta.value=t;send()};s.appendChild(b)});log.appendChild(s)}
 if(!touch&&!inl){setTimeout(function(){ta.focus()},100)}}
 function close(){if(inl)return;ov.classList.remove("on");document.body.classList.remove("mxw-lock");r.appendChild(ov)}
