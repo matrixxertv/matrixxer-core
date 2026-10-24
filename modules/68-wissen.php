@@ -859,7 +859,7 @@ HTML;
 		if ( '' !== $t ) { $pre = 'Heute Nacht: ' . mb_substr( $t, 0, 280 ) . "\n\nWas sagt ihr dazu aus euren Videos und Artikeln?"; }
 	}
 	$kopf = $inline
-		? '<div class="mxw-k"><b>🧠 Wissens-KI</b><p>Frag zu Astralreisen, Klarträumen, Essenzen, FLUX und Meditation. Die Antworten kommen aus unseren Videos, Büchern und Artikeln, mit Quellen zum Nachlesen.</p></div>'
+		? '<div class="mxw-k"><b>🧠 Wissens-KI</b><p>Hier ist das Wissen aus unseren Videos, Büchern und Artikeln gesammelt. Du kannst uns alles fragen, und wir antworten dir so gut es geht aus diesem Wissen.</p></div>'
 		: '<button type="button" class="mxw-start"><span>💬</span><div>Chat mit uns<small>Frag uns, was dich beschäftigt</small></div></button><p class="mxw-h">Chat mit Nicki und Jonathan — aus unseren Videos, Büchern und Artikeln.</p>';
 	return str_replace( array( '__ID__', '__NAME__', '__NONCE__', '__AJ__', '__PRE__', '__KOPF__', '__CLS__', '__INL__' ), array( $id, $name, wp_create_nonce( 'mxw' ), esc_js( admin_url( 'admin-ajax.php' ) ), esc_textarea( $pre ), $kopf, $inline ? ' mxw-in' : '', $inline ? 'true' : 'false' ), $tpl );
 }
