@@ -268,6 +268,13 @@ function mxkt_css() {
 		. '</style>';
 }
 
+function mxkt_unt_nav( $v ) {
+	$t = array( 'plan' => '📚 Lehrplan', 'notizen' => '📌 Erkenntnisse und Sätze', 'lehrer' => '🧑‍🏫 ' . mxkt_name() );
+	$h = '<style>.mxkt-unav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxkt .mxkt-unav a{flex:1 1 auto;text-align:center;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff!important;font-weight:800;font-size:15px;text-decoration:none!important}.mxkt .mxkt-unav a.on{background:linear-gradient(135deg,#e9cf86,#d4b46a);color:#2a1670!important;border-color:transparent}</style><nav class="mxkt-unav" aria-label="Mein Unterricht">';
+	foreach ( $t as $k => $l ) { $h .= '<a class="' . ( $k === $v ? 'on' : '' ) . '" href="' . esc_url( mxkt_url( array( 'v' => $k ) ) ) . '">' . esc_html( $l ) . '</a>'; }
+	return $h . '</nav>';
+}
+
 function mxkt_html() {
 	$h = mxkt_css() . ( function_exists( 'mxtf_css' ) ? mxtf_css() : '' ) . '<div class="mxkt">';
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
@@ -279,9 +286,9 @@ function mxkt_html() {
 		if ( isset( $items[ $k ] ) && ! mxkt_frei( $k ) ) { return $h . $zur . '<div class="mxk-card"><h3>Noch gesperrt</h3><p>Diese Lektion öffnet sich, sobald du die davor abgeschlossen hast. Aktuell ist dran: <b>' . esc_html( ( mxkt_aktuell()['titel'] ?? '' ) ) . '</b>.</p></div></div>'; }
 		return $h . $zur . ( isset( $items[ $k ] ) ? mxkt_stufe_html( $items[ $k ] ) : '' ) . mxkt_gespraech_html( $k ) . '</div>';
 	}
-	if ( 'plan' === $v ) { return $h . $zur . mxkt_plan_html() . '</div>'; }
-	if ( 'lehrer' === $v ) { return $h . $zur . mxkt_lehrer_html() . '</div>'; }
-	if ( 'notizen' === $v ) { return $h . $zur . mxkt_notizen_html() . '</div>'; }
+	if ( 'plan' === $v ) { return $h . $zur . mxkt_unt_nav( 'plan' ) . mxkt_plan_html() . '</div>'; }
+	if ( 'lehrer' === $v ) { return $h . $zur . mxkt_unt_nav( 'lehrer' ) . mxkt_lehrer_html() . '</div>'; }
+	if ( 'notizen' === $v ) { return $h . $zur . mxkt_unt_nav( 'notizen' ) . mxkt_notizen_html() . '</div>'; }
 	$fx = apply_filters( 'mxkt_view', null, $v ); if ( is_string( $fx ) ) { return $h . $zur . $fx . '</div>'; }
 	$msg = array( 'ok' => 'Check-in gespeichert.', 'weiter' => 'Training abgeschlossen und ausgewertet. Weiter geht es mit dem nächsten Schritt.', 'mehr' => 'Zwei Tage verlängert.', 'skip' => 'Übersprungen.', 'name' => 'Gespeichert.', 'fertig' => 'Lektion abgeschlossen. Dein Lehrer hat sich das Wichtige gemerkt.' );
 	$m = isset( $_GET['m'] ) ? sanitize_key( wp_unslash( $_GET['m'] ) ) : '';
@@ -290,11 +297,13 @@ function mxkt_html() {
 	$fertig = count( array_intersect_key( $p['done'], $items ) ); $ges = count( $items );
 	$h .= '<div class="mxkt-kopf"><small>🌌 Klartraum-Unterricht mit ' . esc_html( mxkt_name() ) . '</small><h3 style="margin:4px 0 2px">' . ( $it ? esc_html( $plan[ $it['modul'] ]['titel'] ) : 'Lehrplan geschafft' ) . '</h3><p style="margin:0">' . ( $it ? esc_html( $plan[ $it['modul'] ]['ziel'] ) : 'Du hast alle Schritte durchlaufen. Dein Lehrer begleitet dich weiter.' ) . '</p>'
 		. '<div class="mxkt-bar"><i style="width:' . ( $ges ? round( 100 * $fertig / $ges ) : 0 ) . '%"></i></div><small>' . (int) $fertig . ' von ' . (int) $ges . ' Schritten im Lehrplan geschafft · offen, ohne Enddatum</small></div>';
-	$h .= apply_filters( 'mxkt_start_extra', '' );
 	if ( $it ) { $h .= mxkt_stufe_html( $it ) . mxkt_schritt_html( $it ); }
-	$h .= '<div class="mxkt-hub"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ) . '">💬 Mit ' . esc_html( mxkt_name() ) . ' sprechen<small>Morgens deinen Traum durchgehen, Fragen stellen, Ideen holen</small></a><a href="' . esc_url( function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'traum' ) ) : '#' ) . '">🌙 Traum eintragen<small>Im Traumprotokoll. Bitte auch „Nichts erinnert“ eintragen.</small></a>'
-		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">📚 Lehrplan und Ergebnisse<small>Alle Abschnitte, Ranglisten, was bei dir wirkt</small></a><a href="' . esc_url( mxkt_url( array( 'v' => 'notizen' ) ) ) . '">📌 Meine Erkenntnisse und Sätze<small>Was ' . esc_html( mxkt_name() ) . ' für dich festgehalten hat</small></a><a href="' . esc_url( mxkt_url( array( 'v' => 'lehrer' ) ) ) . '">🧑‍🏫 Deine Lehrerin<small>Was ' . esc_html( mxkt_name() ) . ' über dich weiß</small></a>' . apply_filters( 'mxkt_hub_extra', '' ) . '</div>';
-	$h .= mxkt_faktoren_html();
+	$nl = function_exists( 'mxnl_url' ) ? mxnl_url() : mxkt_url( array( 'v' => 'labor' ) );
+	$kl = function_exists( 'mxkl_ticks_heute' ) ? ( count( mxkl_ticks_heute() ) . ' von ' . count( mxkl_tag_alle() ) . ' Schritten heute' ) : 'Tagesplan von morgens bis in die Nacht';
+	$h .= '<div class="mxkt-hub"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ) . '">💬 Mit ' . esc_html( mxkt_name() ) . ' sprechen<small>Morgens deinen Traum durchgehen, Fragen stellen, Ideen holen</small></a>'
+		. '<a href="' . esc_url( $nl ) . '">🔬 Nachtlabor<small>Traumjournal, Intention, Zähler, Entspannen, Fortschritt</small></a>'
+		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">📚 Mein Unterricht<small>Lehrplan, Erkenntnisse und Sätze, ' . esc_html( mxkt_name() ) . '</small></a>'
+		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'tag' ) ) ) . '">☀️ Mein Tag im Kloster<small>' . esc_html( $kl ) . '</small></a></div>';
 	return $h . '</div>';
 }
 

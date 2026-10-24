@@ -197,6 +197,7 @@ function mxnl_kurve_html() {
 		if ( ! function_exists( 'mxz_c' ) || ! ( $c = mxz_c( $s ) ) ) { continue; } $st = mxz_stand( get_current_user_id(), $c );
 		$h .= '<div class="mxk-card"><b>' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</b><br><span class="mxk-small">' . (int) $st['woche'] . ' in den letzten 7 Tagen · ' . (int) $st['serie'] . ' Tage in Folge · ' . (int) $st['gesamt'] . ' insgesamt</span></div>';
 	}
+	if ( function_exists( 'mxkt_faktoren_html' ) && function_exists( 'mxkt_ok' ) && mxkt_ok() ) { $h .= ( function_exists( 'mxkt_css' ) ? mxkt_css() : '' ) . '<div class="mxkt">' . mxkt_faktoren_html() . '</div>'; }
 	return $h;
 }
 
