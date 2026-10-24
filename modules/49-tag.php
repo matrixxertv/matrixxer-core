@@ -166,26 +166,6 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 	$h .= '</div></div>' . $extra . '</div>';
 	return $h;
 }
-// "Heute geuebt": was heute gemacht wurde (Atmen mit Name und Minuten, Meditation, Zaehler)
-function mxtg_heute_geuebt_html( $uid ) {
-	if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_stand' ) ) { return ''; }
-	global $wpdb; $heute = current_time( 'Y-m-d' ); $z = ''; $li = function ( $ok, $txt ) { return '<li>' . ( $ok ? '✅' : '⚪' ) . ' ' . $txt . '</li>'; };
-	$ca = mxz_c( 'atem' );
-	if ( $ca ) {
-		$has = (bool) $wpdb->get_var( 'SHOW COLUMNS FROM ' . mxz_t() . " LIKE 'notiz'" );
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT wert' . ( $has ? ', notiz' : '' ) . ' FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='atem' AND tag=%s ORDER BY id ASC", $uid, $heute ) );
-		if ( $rows ) { $t = array(); foreach ( $rows as $r ) { $t[] = esc_html( ( $has && ! empty( $r->notiz ) ? $r->notiz : 'Atemübung' ) . ', ' . (int) $r->wert . ' Min.' ); } $z .= $li( true, '<strong>Atmen:</strong> ' . implode( ' · ', $t ) ); }
-		else { $z .= $li( false, '<strong>Atmen:</strong> noch nichts heute' ); }
-	}
-	$cm = mxz_c( 'meditation' );
-	if ( $cm ) { $st = mxz_stand( $uid, $cm ); $z .= (int) $st['heute'] > 0 ? $li( true, '<strong>Meditiert:</strong> ' . (int) $st['heute'] . ' Min.' ) : $li( false, '<strong>Meditiert:</strong> noch nicht heute' ); }
-	foreach ( array( 'reality' => 'Reality Checks', 'bewusst' => 'Bewusst geworden', 'dankbarkeit' => 'Dankbarkeit' ) as $slug => $name ) {
-		$c = mxz_c( $slug ); if ( ! $c ) { continue; } $st = mxz_stand( $uid, $c ); $n = (int) $st['heute'];
-		$z .= $li( $n > 0, '<strong>' . esc_html( $name ) . ':</strong> ' . $n . ' Mal' );
-	}
-	if ( '' === $z ) { return ''; }
-	return '<div class="mxk-card mxa-ber-sec"><h3>Heute im Einzelnen</h3><ul class="mxtg-verl" style="list-style:none;padding:0;margin:0">' . $z . '</ul><p class="mxk-small" style="margin:10px 0 0"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler' ) ) ) . '">Übung eintragen</a></p></div>';
-}
 function mxtg_ja_nein( $uid ) {
 	if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_stand' ) ) { return ''; }
 	$fr = array(
@@ -459,8 +439,7 @@ function mxtg_fortschritt_html( $uid ) {
 	$d = mxtg_daten( $uid ); $c = $d[ mxtg_heute() ]['c'] ?? array(); $st = mxtg_stimmungen(); $z = array();
 	foreach ( mxtg_slots() as $k => $x ) { $z[] = $x[1] . ' ' . ( isset( $c[ $k ] ) ? $st[ max( 1, min( 5, (int) $c[ $k ]['s'] ) ) ][0] : '–' ); }
 	$heute = mxtg_ring_html( $uid, false )
-		. '<div class="mxk-card mxa-ber-sec"><h3>Wie es dir heute geht</h3><p style="font-size:20px;margin:0 0 6px">' . implode( ' &nbsp; ', $z ) . '</p></div>'
-		. mxtg_heute_geuebt_html( $uid );
+		. '<div class="mxk-card mxa-ber-sec"><h3>Wie es dir heute geht</h3><p style="font-size:20px;margin:0 0 6px">' . implode( ' &nbsp; ', $z ) . '</p></div>';
 	$kein = function ( $x ) { $x = preg_replace( '#<a [^>]*class="mxk-btn[^>]*>.*?</a>#s', '', $x ); $x = preg_replace( '#<p[^>]*>\s*<a [^>]*>Übung eintragen</a>\s*</p>#s', '', $x ); return preg_replace( '#<a [^>]*>(.*?)</a>#s', '$1', $x ); };
 	$heute = $kein( $heute );
 	$pane = array( 'heute' => $heute, '7' => $kein( mxtg_auswertung_html( $uid ) ), 'alle' => $kein( mxtg_gesamt_html( $uid ) ) );
