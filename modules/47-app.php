@@ -243,7 +243,7 @@ function mxa_shortcode() {
 	if ( isset( $_GET['artikel'] ) && 'liste' === sanitize_key( wp_unslash( $_GET['artikel'] ) ) ) { return mxa_artikel_liste_html(); }
 	if ( ! empty( $_GET['artikel'] ) ) { return mxa_artikel_html( absint( $_GET['artikel'] ) ); }
 	$uid = get_current_user_id();
-	$h = mxa_css() . '<script>(function(){var u=navigator.userAgent||"";var f=/[?&]app=1/.test(location.search);var a=f||/wpmobile|wpmobileapp|; wv\)/i.test(u)||(/(iPhone|iPad|iPod)/.test(u)&&!/Safari/.test(u))||window.navigator.standalone===true;if(a)document.documentElement.className+=" mxapp";})();</script>';
+	$h = mxa_css() . '<style>.entry-header,h1.entry-title,.ast-page-title,.page-title{display:none!important}</style><script>(function(){var u=navigator.userAgent||"";var f=/[?&]app=1/.test(location.search);var a=f||/wpmobile|wpmobileapp|; wv\)/i.test(u)||(/(iPhone|iPad|iPod)/.test(u)&&!/Safari/.test(u))||window.navigator.standalone===true;if(a)document.documentElement.className+=" mxapp";})();</script>';
 	$nwk = $uid && function_exists( 'mxnw_kachel' ) ? mxnw_kachel() : array( '', '' );
 	$GLOBALS['mxht_app'] = 1;
 	$ht = $uid && function_exists( 'mxht_kachel' ) ? mxht_kachel( $uid ) : array( '', '' );
