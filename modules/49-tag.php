@@ -219,7 +219,7 @@ add_action( 'template_redirect', function () { if ( isset( $_GET['ansicht'] ) &&
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
 	if ( '' !== $a ) { return $h; }
-	return $h . mxtg_css() . mxtg_ring_html( $uid, true );
+	return $h . ( function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid, false ) : '' ) . mxtg_css() . mxtg_ring_html( $uid, true ); // Zähler-Reihe über den Kacheln
 }, 12, 2 );
 
 // ---------------------------------------------------------------------------

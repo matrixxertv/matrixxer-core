@@ -407,6 +407,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 // Minikacheln oben auf der Community-Startseite (Meine Woche)
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
+	if ( '' === $a && function_exists( 'mxtg_ring_html' ) ) { return $h; } // Startseite: Zähler stehen schon über den Kacheln (49-tag.php)
 	if ( function_exists( 'mxp_ansichten' ) && in_array( $a, mxp_ansichten(), true ) ) { return $h . mxz_strip_html( $uid, false ); } // im Portal alle sechs Zaehler
 	return $h . mxz_strip_html( $uid, '' !== $a ); // auf Unterseiten nur die +1-Knoepfe, ohne Link zur Zaehler-Seite
 }, 20, 2 );
