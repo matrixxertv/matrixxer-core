@@ -91,16 +91,28 @@ function mxkonto_programm( $uid ) {
 
 
 function mxkonto_dashboard() {
-	$uid = get_current_user_id(); $vor = mxkonto_vorname( $uid );
-	$hat = mxkonto_hat();
-	$kach = function ( $t, $txt, $url ) { return '<a class="mxkonto-kachel" href="' . esc_url( $url ) . '"><strong>' . esc_html( $t ) . '</strong><span>' . esc_html( $txt ) . '</span></a>'; };
+	$uid = get_current_user_id(); $vor = mxkonto_vorname( $uid ); $hat = mxkonto_hat();
+	$b = function ( $t, $url ) { return '<a class="mxkd-b" href="' . esc_url( $url ) . '">' . esc_html( $t ) . '</a>'; };
+	$t = function ( $titel, $txt, $url, $cls = '' ) { return '<a class="mxkd-k ' . $cls . '" href="' . esc_url( $url ) . '"><strong>' . esc_html( $titel ) . '</strong><span>' . esc_html( $txt ) . '</span></a>'; };
+	$css = '<style>body.mxkonto-dash-seite.woocommerce-account .woocommerce{display:block!important}body.mxkonto-dash-seite .mxkonto-nav.mxkonto-side,body.mxkonto-dash-seite .mxkonto-nav.mxkonto-back,body.mxkonto-dash-seite .mxkonto-sub{display:none!important}'
+		. '.mxkd{max-width:760px}.mxkd .mxkonto-hallo{margin:0 0 14px;font-size:28px;color:#14112b;font-weight:800}'
+		. '.mxkd-det{padding:14px;border-radius:22px;background:#f4f2fc;border:1px solid #e4e0f2;margin:0 0 16px}.mxkd-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
+		. 'a.mxkd-b{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 8px;border-radius:14px;background:#fff;border:1px solid #e4e0f2;color:#14112b!important;font-weight:700;font-size:15px;text-decoration:none!important}'
+		. '.mxkd-f{display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid #e4e0f2}.mxkd-f a{font-size:14px;text-decoration:none!important;color:#7a76a0!important}.mxkd-f a.mxkd-out{color:#a62523!important;font-weight:700}'
+		. '.mxkd-t{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}.mxkd-t a.mxkd-k:last-child:nth-child(odd){grid-column:1/-1}'
+		. 'a.mxkd-k{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:110px;padding:18px 16px;border-radius:20px;text-decoration:none!important;color:#fff!important;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 6px 16px rgba(43,22,112,.28)}'
+		. 'a.mxkd-k strong{font-size:18px;line-height:1.25;color:#fff}a.mxkd-k span{font-size:13.5px;line-height:1.35;opacity:.85;color:#fff}'
+		. 'a.mxkd-k.mxkd-lang{min-height:84px;background:linear-gradient(135deg,#8a6414,#c9a13b);box-shadow:0 6px 16px rgba(138,100,20,.3)}a.mxkd-k.mxkd-lang strong,a.mxkd-k.mxkd-lang span{color:#1d1400}'
+		. '@media(max-width:420px){a.mxkd-k{padding:16px 12px}a.mxkd-k strong{font-size:16px}}</style>';
 	$k = '';
-	if ( $hat['kurse'] ) { $k .= $kach( 'Meine Kurse', 'Deine gebuchten Kurse ansehen', mxkonto_endpoint_url( 'meine-kurse' ) ); }
-	if ( $hat['bereiche'] ) { $k .= $kach( 'Meine Mitgliederbereiche', 'Deine Zugänge öffnen', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
-	if ( $hat['flux'] ) { $k .= $kach( 'Fragen an FLUX', 'Deine Fragen und Antworten', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
-	$k .= $kach( 'Meine Community', 'Austausch, Beiträge und Meine Woche', home_url( '/community/' ) );
-	$desk = '<div class="mxkonto-desk mxk"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><p class="mxkonto-sub">Schön, dass du da bist. Das hier ist dein Konto.</p><div class="mxkonto-kacheln">' . $k . '</div>' . '</div>';
-	return $desk . mxkonto_mobil( $uid, $vor );
+	if ( $hat['kurse'] ) { $k .= $t( 'Meine Kurse', 'Deine gebuchten Kurse', mxkonto_endpoint_url( 'meine-kurse' ) ); }
+	if ( $hat['bereiche'] ) { $k .= $t( 'Meine Zugänge', 'Deine Mitgliederbereiche', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
+	if ( $hat['flux'] ) { $k .= $t( 'Fragen an FLUX', 'Deine Fragen und Antworten', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ) ); }
+	return $css . '<div class="mxkd"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2>'
+		. '<div class="mxkd-det"><div class="mxkd-g">' . $b( 'Bestellungen', mxkonto_endpoint_url( 'orders' ) ) . $b( 'Kontodetails', mxkonto_endpoint_url( 'edit-account' ) ) . $b( 'Passwort ändern', add_query_arg( 'teil', 'passwort', mxkonto_endpoint_url( 'edit-account' ) ) ) . $b( 'Adressen', mxkonto_endpoint_url( 'edit-address' ) ) . '</div>'
+		. '<div class="mxkd-f"><a href="' . esc_url( mxkonto_endpoint_url( 'delete-account' ) ) . '">Konto löschen</a><a class="mxkd-out" href="' . esc_url( wc_logout_url() ) . '">Abmelden</a></div></div>'
+		. ( $k ? '<div class="mxkd-t">' . $k . '</div>' : '' )
+		. $t( 'Community', 'Austausch, Beiträge und Meine Woche', home_url( '/community/' ), 'mxkd-lang' ) . '</div>';
 }
 
 // Hallo und ein kompaktes Menue. Mein Konto zuerst, danach nur, was die Person wirklich hat. Keine Community.
