@@ -197,7 +197,6 @@ function mxku_seite() {
 	} else { echo '<button class="button button-primary">Neuen Kurs anlegen</button>'; }
 	echo '</form>';
 	if ( $id ) { mxku_ui_zugang( $id ); }
-	echo '<hr><h2>Fehlende Audio- und Videodateien nachtragen</h2>' . mxku_dateien_bericht() . '<p>Sucht für jede Lektion des neuen Kurses die Datei in den alten Kursen und trägt sie ein, wenn sie fehlt. Bereits vorhandene Dateien bleiben unverändert.</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxku_dateien">' . wp_nonce_field( 'mxku_dateien', '_wpnonce', true, false ) . '<button class="button button-primary">Fehlende Dateien jetzt nachtragen</button></form>';
 	echo '</div>';
 }
 function mxku_ui_zugang( $id ) {
@@ -407,76 +406,10 @@ function mxmd_frequenzen_zurueck() {
 	foreach ( get_posts( array( 'post_type' => 'mx_lektion', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_mxmd_freq_von', 'suppress_filters' => true ) ) as $i ) { wp_delete_post( $i, true ); } // Kopien aus 1.85.79
 	return $n;
 }
-// Fehlende Audio- und Videodateien im neuen Kurs aus den alten Kursen nachtragen (Meta-Feld, Datei im Text, Mediathek-Anhang)
-function mxku_quell_datei( $p, $art ) {
-	$keys = 'a' === $art ? array( '_mxk_audio', '_audio_embed' ) : array( '_mxk_video', '_video_embed' );
-	foreach ( $keys as $k ) { $v = trim( (string) get_post_meta( $p->ID, $k, true ) ); if ( '' !== $v ) { return $v; } }
-	$c = (string) $p->post_content;
-	$re = 'a' === $art ? '~https?://[^\s"\'<>\]\)]+\.(?:mp3|m4a|wav|ogg)(?:\?[^\s"\'<>\]\)]*)?~i'
-		: '~https?://(?:www\.)?(?:youtube\.com/(?:watch\?v=|embed/)|youtu\.be/|player\.vimeo\.com/video/|vimeo\.com/)[^\s"\'<>\]\)]+|https?://[^\s"\'<>\]\)]+\.mp4(?:\?[^\s"\'<>\]\)]*)?~i';
-	if ( preg_match( $re, html_entity_decode( $c ), $m ) ) { return $m[0]; }
-	foreach ( get_posts( array( 'post_type' => 'attachment', 'post_parent' => $p->ID, 'post_status' => 'any', 'numberposts' => 5, 'post_mime_type' => 'a' === $art ? 'audio' : 'video' ) ) as $at ) { $u = wp_get_attachment_url( $at->ID ); if ( $u ) { return $u; } }
-	return '';
-}
-function mxku_dateien_ergaenzen() {
-	$d = mxku_daten(); $kurse = mxku_alte_kurse(); $r = array( 'ok' => array(), 'fehlt' => array(), 'schon' => 0 );
-	$r['diag'] = array(); $r['diag'][] = 'Neuer Kurs gefunden: ' . ( mxku_neu_id() ? 'ja' : 'NEIN' ) . '. Alte Kurse gefunden: ' . ( $kurse ? implode( ', ', array_map( function ( $k, $i ) { return $k . ' (' . count( mxku_lektionen( $i ) ) . ' Lektionen)'; }, array_keys( $kurse ), $kurse ) ) : 'KEINE (Titel „Online Campus“ / „Praxiskurs“ nicht gefunden)' ) . '.';
-	if ( ! $d || ! $kurse ) { update_option( 'mxku_dateien_ergebnis', $r + array( 'zeit' => current_time( 'mysql' ) ), false ); return $r; }
-	$neu = array(); $nid = mxku_neu_id();
-	foreach ( get_posts( array( 'post_type' => 'mx_lektion', 'post_status' => 'any', 'numberposts' => -1, 'meta_key' => '_mxku_neu', 'meta_value' => '1', 'suppress_filters' => true ) ) as $q ) { if ( ! get_post_meta( $q->ID, '_mxmd_neu', true ) && (int) get_post_meta( $q->ID, '_mxk_kurs', true ) === $nid ) { $neu[ $q->post_title ] = $q; } }
-	foreach ( $d['bereiche'] as $b ) {
-		foreach ( $b['l'] as $l ) {
-			if ( empty( $l['v'] ) && empty( $l['a'] ) || empty( $neu[ $l['t'] ] ) ) { continue; }
-			$q = $neu[ $l['t'] ]; $refs = array_unique( array_merge( (array) ( $l['v'] ?? array() ), (array) ( $l['a'] ?? array() ), ! empty( $l['q'] ) ? array( $l['q'] ) : array() ) );
-			foreach ( array( 'a' => '_mxk_audio', 'v' => '_mxk_video' ) as $art => $key ) {
-				if ( empty( $l[ $art ] ) ) { continue; }
-				if ( '' !== trim( (string) get_post_meta( $q->ID, $key, true ) ) ) { $r['schon']++; continue; }
-				$f = ''; foreach ( $refs as $ref ) { $p = mxku_quelle( $ref, $kurse ); if ( $p && '' !== ( $f = mxku_quell_datei( $p, $art ) ) ) { break; } }
-				if ( '' === $f && 0 === strpos( $l['t'], 'Frequenz:' ) ) { // Notfalls in der Mediathek nach Dateiname/Titel suchen, nur bei genau einem Treffer
-					$w = trim( substr( $l['t'], 9 ) ); $tr = array();
-					foreach ( get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any', 'numberposts' => 40, 's' => $w, 'post_mime_type' => 'a' === $art ? 'audio' : 'video' ) ) as $at ) { $tr[] = wp_get_attachment_url( $at->ID ); }
-					$tr = array_values( array_filter( array_unique( $tr ) ) ); if ( 1 === count( $tr ) ) { $f = $tr[0]; }
-				}
-				if ( '' !== $f ) { update_post_meta( $q->ID, $key, $f ); $r['ok'][] = $l['t'] . ( 'a' === $art ? ' (Audio)' : ' (Video)' ); } else { $r['fehlt'][] = $l['t'] . ( 'a' === $art ? ' (Audio)' : ' (Video)' ); }
-			}
-		}
-	}
-	foreach ( array( 'Frequenz: Astralreisen', 'Frequenz: Klarträumen', 'Frequenz: Zirbeldrüse', 'Frequenz: Höheres Selbst' ) as $t ) {
-		if ( empty( $neu[ $t ] ) ) { $r['diag'][] = $t . ': Lektion im neuen Kurs nicht gefunden.'; continue; }
-		$q = $neu[ $t ]; $x = array();
-		foreach ( $d['bereiche'] as $b ) { foreach ( $b['l'] as $l ) { if ( $l['t'] === $t ) { $x = array_unique( array_merge( (array) ( $l['v'] ?? array() ), (array) ( $l['a'] ?? array() ) ) ); } } }
-		$t2 = array(); foreach ( $x as $ref ) { $p = mxku_quelle( $ref, $kurse ); if ( ! $p ) { $t2[] = $ref . ' = nicht gefunden'; continue; } $m = array(); foreach ( get_post_meta( $p->ID ) as $k => $v ) { if ( 0 === strpos( $k, '_mxk_' ) && ! in_array( $k, array( '_mxk_kurs', '_mxk_reihe', '_mxk_abschnitt' ), true ) && '' !== trim( (string) $v[0] ) ) { $m[] = $k; } } $t2[] = $ref . ' = „' . $p->post_title . '“ (Text ' . strlen( $p->post_content ) . ' Zeichen' . ( $m ? ', Felder: ' . implode( '/', $m ) : '' ) . ')'; }
-		$r['diag'][] = $t . ' → Quelle: ' . ( $t2 ? implode( '; ', $t2 ) : 'keine' ) . '. Jetzt: Audio ' . ( '' !== (string) get_post_meta( $q->ID, '_mxk_audio', true ) ? 'ja' : 'nein' ) . ', Video ' . ( '' !== (string) get_post_meta( $q->ID, '_mxk_video', true ) ? 'ja' : 'nein' ) . '.';
-	}
-	$f2 = array(); foreach ( array_unique( array_map( function ( $x ) { return preg_replace( '~ \((?:Audio|Video)\)$~', '', $x ); }, $r['fehlt'] ) ) as $t ) { if ( ! empty( $neu[ $t ] ) && '' === trim( (string) get_post_meta( $neu[ $t ]->ID, '_mxk_audio', true ) ) && '' === trim( (string) get_post_meta( $neu[ $t ]->ID, '_mxk_video', true ) ) ) { $f2[] = $t; } }
-	$r['fehlt'] = $f2;
-	update_option( 'mxku_dateien_ergebnis', $r + array( 'zeit' => current_time( 'mysql' ) ), false );
-	return $r;
-}
 add_action( 'init', function () {
 	if ( ! post_type_exists( 'mx_lektion' ) ) { return; }
 	if ( ! get_option( 'mxmd_freq_zurueck' ) ) { update_option( 'mxmd_freq_zurueck', 1, false ); mxmd_frequenzen_zurueck(); }
-	if ( ! get_option( 'mxku_dateien_3' ) && mxku_neu_id() ) { update_option( 'mxku_dateien_3', 1, false ); mxku_dateien_ergaenzen(); }
 }, 45 );
-add_action( 'admin_post_mxku_dateien', function () {
-	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); }
-	check_admin_referer( 'mxku_dateien' ); @set_time_limit( 120 ); mxku_dateien_ergaenzen();
-	wp_safe_redirect( admin_url( 'tools.php?page=mxku&dateien=1' ) ); exit;
-} );
-function mxku_dateien_bericht() {
-	$r = get_option( 'mxku_dateien_ergebnis' ); if ( ! is_array( $r ) ) { return ''; }
-	$h = '<p><b>Dateien nachtragen</b> (' . esc_html( (string) ( $r['zeit'] ?? '' ) ) . '): ' . count( $r['ok'] ) . ' ergänzt, ' . (int) $r['schon'] . ' waren schon da, ' . count( $r['fehlt'] ) . ' nicht gefunden.</p>';
-	if ( $r['ok'] ) { $h .= '<p>Ergänzt: ' . esc_html( implode( ', ', $r['ok'] ) ) . '</p>'; }
-	if ( $r['fehlt'] ) { $h .= '<p><b>Nicht gefunden (bitte Datei in der Lektion selbst hochladen):</b> ' . esc_html( implode( ', ', $r['fehlt'] ) ) . '</p>'; }
-	if ( ! empty( $r['diag'] ) ) { $h .= '<p><b>Genaue Prüfung:</b></p><ul style="list-style:disc;margin-left:22px"><li>' . implode( '</li><li>', array_map( 'esc_html', $r['diag'] ) ) . '</li></ul>'; }
-	return $h;
-}
-add_action( 'admin_notices', function () {
-	if ( ! current_user_can( 'manage_options' ) || get_option( 'mxku_dateien_gelesen' ) === (string) ( ( get_option( 'mxku_dateien_ergebnis' )['zeit'] ?? '' ) ) ) { return; }
-	$b = mxku_dateien_bericht(); if ( '' === $b ) { return; }
-	if ( isset( $_GET['mxku_gelesen'] ) ) { update_option( 'mxku_dateien_gelesen', (string) ( get_option( 'mxku_dateien_ergebnis' )['zeit'] ?? '' ), false ); return; }
-	echo '<div class="notice notice-info">' . $b . '<p><a class="button" href="' . esc_url( add_query_arg( 'mxku_gelesen', 1 ) ) . '">Gelesen</a></p></div>';
-} );
 // Videos der Mediathek sind für alle sichtbar
 add_action( 'init', function () {
 	if ( get_option( 'mxmd_pub_1' ) || ! function_exists( 'mxmd_aktiv_id' ) ) { return; }
