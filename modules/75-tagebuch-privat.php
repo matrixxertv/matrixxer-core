@@ -364,6 +364,12 @@ function mxtb_skala_html( $name, $val, $labels = null ) {
 	return $h . '</div>';
 }
 
+// Häkchen „Mit Alma teilen“ und „Mit Luna teilen“ (für alle; neue Einträge bekommen die Voreinstellung aus den Einstellungen)
+function mxtb_teilen_html( $na, $nl, $da, $x, $was ) {
+	if ( ! function_exists( 'mxtr_teilen_zeile' ) ) { return ''; }
+	$al = $da ? ! empty( $x['alma'] ) : mxtr_teilen_std( 'alma' ); $lu = $da ? ! empty( $x['luna'] ) : mxtr_teilen_std( 'luna' );
+	return mxtr_teilen_css() . '<div class="mxk-small mxal-c">' . mxtr_teilen_zeile( $na, $al, 'Alma', $was, mxtr_alma_ok() ) . mxtr_teilen_zeile( $nl, $lu, 'Luna', $was, mxtr_luna_ok() ) . '</div>';
+}
 function mxtb_trigger_block( $i, $t, $opt, $std = '' ) {
 	$t = $t + array( 'z' => '', 'a' => array(), 'was' => '', 're' => '', 'da' => '', 'st' => 0 ); $p = 'tg[' . $i . ']'; if ( '' === $t['z'] ) { $t['z'] = $std; }
 	return '<div class="mxtb-tr"><label class="mxtb-l">Uhrzeit</label><input type="time" name="' . $p . '[z]" value="' . esc_attr( $t['z'] ) . '">'
@@ -372,7 +378,7 @@ function mxtb_trigger_block( $i, $t, $opt, $std = '' ) {
 		. '<label class="mxtb-l">Wie habe ich reagiert?</label><textarea name="' . $p . '[re]">' . esc_textarea( $t['re'] ) . '</textarea>'
 		. '<label class="mxtb-l">Was war darunter (Gefühl, alte Geschichte)?</label><textarea name="' . $p . '[da]">' . esc_textarea( $t['da'] ) . '</textarea>'
 		. '<label class="mxtb-l">Wie stark? (1 = leicht, 3 = mittel, 5 = sehr stark)</label>' . mxtb_skala_html( $p . '[st]', (int) $t['st'] )
-		. ( function_exists( 'mxtr_alma_ok' ) && mxtr_alma_ok() ? '<label class="mxtb-alma"><input type="checkbox" name="' . $p . '[alma]" value="1"' . ( ! empty( $t['alma'] ) ? ' checked' : '' ) . '> 🦋 Diesen Trigger mit Alma teilen</label>' : '' ) . '</div>';
+		. mxtb_teilen_html( $p . '[alma]', $p . '[luna]', '' !== $t['was'] || '' !== $t['re'] || '' !== $t['da'] || ! empty( $t['a'] ), $t, 'Diesen Trigger' ) . '</div>';
 }
 
 function mxtb_p() { return sanitize_key( wp_unslash( $_POST['p'] ?? '' ) ); }
@@ -385,7 +391,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$h .= '<p class="mxtb-dt"><b>' . esc_html( date_i18n( 'l, j. F Y', strtotime( $d . ' 12:00' ) ) ) . '</b>' . ( $x ? ' · schon eingetragen, du kannst ergänzen' : '' ) . '</p>';
 	$h .= '@@KACHELN@@';
 	$h .= '<form method="post" id="mxtb-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d ) . '">';
-	$h .= '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Alles Weitere darunter ist freiwillig.</p><textarea id="mxtb-tx" name="tx" style="min-height:170px" placeholder="Liebes Tagebuch …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>' . ( function_exists( 'mxtr_alma_ok' ) && mxtr_alma_ok() ? '<label class="mxtb-alma"><input type="checkbox" name="alma_tx" value="1"' . ( ! empty( $x['alma'] ) ? ' checked' : '' ) . '> 🦋 Diesen Tagebucheintrag mit Alma teilen</label>' : '' )
+	$h .= '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Alles Weitere darunter ist freiwillig.</p><textarea id="mxtb-tx" name="tx" style="min-height:170px" placeholder="Liebes Tagebuch …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>' . mxtb_teilen_html( 'alma_tx', 'luna_tx', ! empty( $x['tx'] ), $x, 'Diesen Tagebucheintrag' )
 		. '</div><div class="mxtb-pn mxtb-b" data-p="stim" style="display:none"><h3>🙂 Stimmung und Energie</h3>' . ( function_exists( 'mxtg_stimmung_html' ) ? mxtg_stimmung_html( get_current_user_id(), $d ) : '' )
 		. ( function_exists( 'mxtg_stimmung_html' ) ? '' : '<label class="mxtb-l">Wie geht es mir?</label><p class="mxk-small" style="margin:0 0 4px">Stimmung (1 = sehr schlecht, 3 = mittel, 5 = sehr gut)</p>' . mxtb_skala_html( 'st', $x['st'] ?? 0, array( '😞 1', '🙁 2', '😐 3', '🙂 4', '😊 5' ) ) )
 		. '<p class="mxk-small" style="margin:10px 0 4px">Energie (1 = leer, 3 = mittel, 5 = voller Energie)</p>' . mxtb_skala_html( 'en', $x['en'] ?? 0 )
@@ -575,6 +581,7 @@ add_action( 'admin_post_mxtb_save', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $d = mxtb_datum( $_POST['d'] ?? '' ); $fe = mxtb_felder( $s );
 	$x = array( 'st' => mxtb_wert( $_POST['st'] ?? 0 ), 'en' => mxtb_wert( $_POST['en'] ?? 0 ), 'tx' => mxtb_post_text( $_POST['tx'] ?? '' ), 'f' => array(), 'ts' => current_time( 'timestamp' ) );
 	if ( ! empty( $_POST['alma_tx'] ) && '' !== $x['tx'] ) { $x['alma'] = 1; } // mit Alma teilen
+	if ( ! empty( $_POST['luna_tx'] ) && '' !== $x['tx'] ) { $x['luna'] = 1; } // mit Luna teilen
 	$neuw = array(); $e0 = mxtb_eintraege(); $x_alt = isset( $e0[ $d ]['f']['mi_z'] ) && is_array( $e0[ $d ]['f']['mi_z'] ) ? $e0[ $d ]['f']['mi_z'] : array();
 	foreach ( $fe as $k => $fl ) {
 		$typ = $fl[0]; if ( ! empty( $fl[4] ) || 'trigger' === $fl[3] ) { continue; }
@@ -629,7 +636,7 @@ add_action( 'admin_post_mxtb_save', function () {
 			foreach ( $an as $w ) { if ( ! in_array( $w, $a, true ) ) { $a[] = $w; } }
 			$z = isset( $b['z'] ) && preg_match( '/^\d{1,2}:\d{2}$/', (string) $b['z'] ) ? (string) $b['z'] : '';
 			$t = array( 'z' => $z, 'a' => $a, 'was' => mxtb_post_text( $b['was'] ?? '' ), 're' => mxtb_post_text( $b['re'] ?? '' ), 'da' => mxtb_post_text( $b['da'] ?? '' ), 'st' => mxtb_wert( $b['st'] ?? 0 ) );
-			if ( $t['a'] || '' !== $t['was'] || '' !== $t['re'] || '' !== $t['da'] || $t['st'] ) { if ( ! empty( $b['alma'] ) ) { $t['alma'] = 1; } $tr[] = $t; }
+			if ( $t['a'] || '' !== $t['was'] || '' !== $t['re'] || '' !== $t['da'] || $t['st'] ) { if ( ! empty( $b['alma'] ) ) { $t['alma'] = 1; } if ( ! empty( $b['luna'] ) ) { $t['luna'] = 1; } $tr[] = $t; }
 		}
 		usort( $tr, function ( $p, $q ) { return strcmp( str_pad( $p['z'], 5, '0', STR_PAD_LEFT ), str_pad( $q['z'], 5, '0', STR_PAD_LEFT ) ); } );
 		if ( $tr ) { $x['trig'] = array_slice( $tr, 0, 20 ); }

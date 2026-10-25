@@ -163,6 +163,7 @@ function mxkt_traeume( $tage = 120 ) {
 	if ( ! function_exists( 'mxtr_t' ) ) { return array(); }
 	global $wpdb; $ab = wp_date( 'Y-m-d', current_time( 'timestamp' ) - $tage * DAY_IN_SECONDS );
 	$r = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag ASC', get_current_user_id(), $ab ) );
+	if ( function_exists( 'mxtr_luna_tage' ) ) { $lm = mxtr_luna_tage( get_current_user_id() ); $r = array_values( array_filter( (array) $r, function ( $x ) use ( $lm ) { return ! isset( $lm[ $x->tag ] ) || (int) $lm[ $x->tag ] === 1; } ) ); } // nur Träume, die mit Luna geteilt sind
 	$o = array(); foreach ( (array) $r as $x ) { $o[ $x->tag ] = array( 'art' => $x->art, 'kl' => (int) $x->klarheit, 'tx' => (string) $x->text ); }
 	return $o;
 }
