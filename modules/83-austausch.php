@@ -79,7 +79,8 @@ add_action( 'admin_post_mxax_act', function () {
 	if ( 'antwort' === $do ) {
 		$t = mxax_text( 'text', 1000 ); if ( '' === $t || ! $id ) { $back( 'leer', '#mxax' ); }
 		if ( ! mxco_limit( $uid, 40 ) ) { $back( 'zuviel', '#mxax' ); }
-		if ( $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxax_t( 'post' ) . ' WHERE id=%d AND geloescht IS NULL', $id ) ) ) { $wpdb->insert( mxax_t( 'antw' ), array( 'post_id' => $id, 'user_id' => $uid, 'text' => $t, 'datum' => current_time( 'mysql' ) ) ); }
+		$own = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT user_id FROM ' . mxax_t( 'post' ) . ' WHERE id=%d AND geloescht IS NULL', $id ) );
+		if ( $own ) { $wpdb->insert( mxax_t( 'antw' ), array( 'post_id' => $id, 'user_id' => $uid, 'text' => $t, 'datum' => current_time( 'mysql' ) ) ); if ( function_exists( 'mxco_antwort_mail' ) ) { mxco_antwort_mail( $own, $uid, 'a' . $id, $t, mxax_url() . '#p' . $id ); } }
 		$back( 'ok', '#p' . $id );
 	}
 	if ( 'loeschen' === $do && $id ) {

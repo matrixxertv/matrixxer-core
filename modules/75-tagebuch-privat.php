@@ -365,9 +365,9 @@ function mxtb_skala_html( $name, $val, $labels = null ) {
 }
 
 // Häkchen „Mit Alma teilen“ und „Mit Luna teilen“ (für alle; neue Einträge bekommen die Voreinstellung aus den Einstellungen)
-function mxtb_teilen_html( $na, $nl, $da, $x, $was ) {
+function mxtb_teilen_html( $na, $nl, $da, $x, $was, $typ = 'tagebuch' ) {
 	if ( ! function_exists( 'mxtr_teilen_zeile' ) ) { return ''; }
-	$al = $da ? ! empty( $x['alma'] ) : mxtr_teilen_std( 'alma' ); $lu = $da ? ! empty( $x['luna'] ) : mxtr_teilen_std( 'luna' );
+	$al = $da ? ! empty( $x['alma'] ) : mxtr_teilen_std( 'alma', $typ ); $lu = $da ? ! empty( $x['luna'] ) : mxtr_teilen_std( 'luna', $typ );
 	return mxtr_teilen_css() . '<div class="mxk-small mxal-c">' . mxtr_teilen_zeile( $na, $al, 'Alma', $was, mxtr_alma_ok() ) . mxtr_teilen_zeile( $nl, $lu, 'Luna', $was, mxtr_luna_ok() ) . '</div>';
 }
 function mxtb_trigger_block( $i, $t, $opt, $std = '' ) {
@@ -378,7 +378,7 @@ function mxtb_trigger_block( $i, $t, $opt, $std = '' ) {
 		. '<label class="mxtb-l">Wie habe ich reagiert?</label><textarea name="' . $p . '[re]">' . esc_textarea( $t['re'] ) . '</textarea>'
 		. '<label class="mxtb-l">Was war darunter (Gefühl, alte Geschichte)?</label><textarea name="' . $p . '[da]">' . esc_textarea( $t['da'] ) . '</textarea>'
 		. '<label class="mxtb-l">Wie stark? (1 = leicht, 3 = mittel, 5 = sehr stark)</label>' . mxtb_skala_html( $p . '[st]', (int) $t['st'] )
-		. mxtb_teilen_html( $p . '[alma]', $p . '[luna]', '' !== $t['was'] || '' !== $t['re'] || '' !== $t['da'] || ! empty( $t['a'] ), $t, 'Diesen Trigger' ) . '</div>';
+		. mxtb_teilen_html( $p . '[alma]', $p . '[luna]', '' !== $t['was'] || '' !== $t['re'] || '' !== $t['da'] || ! empty( $t['a'] ), $t, 'Diesen Trigger', 'trigger' ) . '</div>';
 }
 
 function mxtb_p() { return sanitize_key( wp_unslash( $_POST['p'] ?? '' ) ); }

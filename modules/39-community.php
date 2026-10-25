@@ -204,6 +204,7 @@ add_action( 'admin_post_mxco_act', function () {
 		$text = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ); $text = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 1500 ) : substr( $text, 0, 1500 );
 		if ( $s && (int) $e->woche <= count( $s ) && '' !== $text && mxco_limit( $uid ) ) {
 			$wpdb->insert( $ta, array( 'eintrag_id' => $id, 'user_id' => $uid, 'text' => $text, 'datum' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s' ) );
+			mxco_antwort_mail( (int) $e->user_id, $uid, 'w' . $id, $text, mxco_url( array( 'woche' => (int) $e->woche ) ) . '#e' . $id );
 		}
 		$ansicht = array( 'woche' => (int) $e->woche );
 		if ( isset( $_POST['zurueck'] ) && 'lesen' === $_POST['zurueck'] ) { $ansicht = array( 'ansicht' => 'lesen', 'lw' => (int) $e->woche ); }
@@ -360,7 +361,7 @@ function mxco_tb_form_oben( $uid, $weeks ) {
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save"><input type="hidden" name="ansicht" value="tagebuch">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . (int) $w . '">';
 	$h .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . ( $heute ? esc_textarea( $heute->text ) : '' ) . '</textarea>';
 	$h .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
-	$h .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute && $heute->geteilt ? ' checked' : '' ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
+	$h .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute ? ( $heute->geteilt ? ' checked' : '' ) : ( mxco_teilen_std() ? ' checked' : '' ) ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
 	$h .= '<p><button class="mxk-btn">' . ( $heute ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form></div>';
 	return $h;
 }
@@ -507,7 +508,7 @@ function mxco_shortcode() {
 	$tb .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . $w . '">';
 	$tb .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . ( $heute ? esc_textarea( $heute->text ) : '' ) . '</textarea>';
 	$tb .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
-	$tb .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute && $heute->geteilt ? ' checked' : '' ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
+	$tb .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute ? ( $heute->geteilt ? ' checked' : '' ) : ( mxco_teilen_std() ? ' checked' : '' ) ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
 	$tb .= '<p><button class="mxk-btn">' . ( $heute ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form>';
 	$tb .= '<p class="mxk-small">Du kannst jeden Tag zurückkommen und einen neuen Eintrag schreiben.</p><p><a class="mxk-btn mxk-btn2" data-go="tagebuch" href="' . esc_url( mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) . '">Mein Journal und alle Einträge</a></p></div>';
 	$main .= '<div class="mxco-zwei2"><div>' . $zwei_a . '</div><div>' . $tb . '</div></div>';
@@ -793,6 +794,17 @@ function mxco_gruppiert( $items ) {
 // Kacheln, die darunter aufklappen (Mein Fortschritt, Einstellungen, Logbuch-Einstellungen)
 // $items: array( array( 'k' => key, 'i' => Icon, 't' => Titel, 's' => Untertitel, 'h' => Inhalt ) ). Mit ?k=key in der Adresse ist die Kachel offen.
 // ---------------------------------------------------------------------------
+// Mail an die Person, deren Beitrag beantwortet wurde (in den Einstellungen abschaltbar; höchstens eine Mail pro Beitrag und Stunde)
+function mxco_antwort_mail_an( $uid ) { return '0' !== (string) get_user_meta( $uid, 'mxse_antwort_mail', true ); }
+function mxco_antwort_mail( $an, $von, $schluessel, $text, $url ) {
+	if ( ! $an || $an === (int) $von || ! mxco_antwort_mail_an( $an ) ) { return; }
+	$t = 'mxam_' . $an . '_' . $schluessel; if ( get_transient( $t ) ) { return; } set_transient( $t, 1, HOUR_IN_SECONDS );
+	$u = get_userdata( $an ); if ( ! $u || ! $u->user_email ) { return; }
+	$kurz = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 300 ) : substr( $text, 0, 300 );
+	wp_mail( $u->user_email, 'Neue Antwort auf deinen Beitrag', 'Hallo ' . mxco_name( $an ) . ",\n\n" . mxco_name( $von ) . " hat auf deinen Beitrag geantwortet:\n\n„" . $kurz . "“\n\nHier liest du die Antwort und kannst zurückschreiben:\n" . $url . "\n\nDiese Mail kannst du unter Einstellungen → E-Mails abschalten.\n\n--\nMatrixxer · matrixxer.com" );
+}
+// Voreinstellung aus den Einstellungen: Wochen-Journal grundsätzlich teilen (Häkchen schon gesetzt) oder jedes Mal selbst entscheiden
+function mxco_teilen_std() { $s = get_user_meta( get_current_user_id(), 'mxse_std', true ); return is_array( $s ) && ! empty( $s['woche'] ); }
 function mxco_kacheln( $id, $items ) {
 	static $css = false; $o = '';
 	if ( ! $css ) {

@@ -24,13 +24,21 @@ add_filter( 'wp_redirect', function ( $loc ) {
 	return mxse_url( array_filter( array( 'k' => $k, 'gespeichert' => 1 ) ) );
 }, 99 );
 
-// Voreinstellung für die Häkchen „Mit Alma teilen“ und „Mit Luna teilen“
+// Voreinstellungen fürs Teilen: Wochen-Journal mit der Community, und für Alma und Luna je Traum, Tagebuch und Trigger
+function mxse_typen() { return array( 'traum' => 'Träume', 'tagebuch' => 'Tagebucheinträge', 'trigger' => 'Trigger' ); }
 add_action( 'admin_post_mxse_teilen', function () {
 	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxse_teilen' );
-	update_user_meta( get_current_user_id(), 'mxse_std', array( 'alma' => empty( $_POST['alma'] ) ? 0 : 1, 'luna' => empty( $_POST['luna'] ) ? 0 : 1 ) );
+	$s = array( 'woche' => empty( $_POST['woche'] ) ? 0 : 1 );
+	foreach ( array( 'alma', 'luna' ) as $w ) { foreach ( array_keys( mxse_typen() ) as $t ) { $s[ $w . '_' . $t ] = empty( $_POST[ $w . '_' . $t ] ) ? 0 : 1; } }
+	update_user_meta( get_current_user_id(), 'mxse_std', $s );
 	wp_safe_redirect( mxse_url( array( 'k' => 'teilen', 'gespeichert' => 1 ) ) ); exit;
 } );
 
+add_action( 'admin_post_mxse_amail', function () {
+	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxse_amail' );
+	update_user_meta( get_current_user_id(), 'mxse_antwort_mail', empty( $_POST['an'] ) ? '0' : '1' );
+	wp_safe_redirect( mxse_url( array( 'k' => 'mail', 'gespeichert' => 1 ) ) ); exit;
+} );
 function mxse_versteckt( $k ) { return '<input type="hidden" name="zurueck" value="einstellungen"><input type="hidden" name="k" value="' . esc_attr( $k ) . '">'; }
 // Formulare anderer Bereiche auf diese Seite zurückleiten
 function mxse_umleiten( $html, $k ) {
@@ -45,25 +53,30 @@ function mxse_mails( $uid ) {
 		$h .= '<div class="mxk-card"><form method="post" class="mxm-r" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxbd_mail">' . wp_nonce_field( 'mxbd_mail', '_wpnonce', true, false ) . ( $an ? '' : '<input type="hidden" name="mail" value="1">' )
 			. '<div><b>🤝 Nachricht von deinem Buddy</b><span class="mxk-small">Eine kurze Mail, wenn dein Buddy dir schreibt.</span></div><button class="mxk-btn' . ( $an ? ' mxk-btn2' : '' ) . '">' . ( $an ? 'Ist an · ausschalten' : 'Einschalten' ) . '</button></form></div>';
 	}
-	if ( '' === $h ) { return ''; }
+	$an = function_exists( 'mxco_antwort_mail_an' ) ? mxco_antwort_mail_an( $uid ) : true;
+	$h .= '<div class="mxk-card"><form method="post" class="mxm-r" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_amail">' . wp_nonce_field( 'mxse_amail', '_wpnonce', true, false ) . ( $an ? '' : '<input type="hidden" name="an" value="1">' )
+		. '<div><b>💬 Antwort auf meinen Beitrag</b><span class="mxk-small">Eine Mail, sobald jemand auf deinen Beitrag im Austausch oder auf deinen geteilten Wochen-Eintrag antwortet.</span></div><button class="mxk-btn' . ( $an ? ' mxk-btn2' : '' ) . '">' . ( $an ? 'Ist an · ausschalten' : 'Einschalten' ) . '</button></form></div>';
 	return mxse_umleiten( '<p class="mxk-small" style="margin:0 0 10px">Wähle, welche E-Mails du von uns bekommen möchtest. Wichtige Mails zu Bestellungen und deinem Konto kommen immer.</p>' . $h, 'mail' );
 }
 
 function mxse_teilen( $uid ) {
-	$std = get_user_meta( $uid, 'mxse_std', true ); $std = is_array( $std ) ? $std : array();
-	$al = isset( $std['alma'] ) ? (bool) $std['alma'] : false; $lu = isset( $std['luna'] ) ? (bool) $std['luna'] : true;
 	$hatA = function_exists( 'mxtr_alma_ok' ) && mxtr_alma_ok(); $hatL = function_exists( 'mxtr_luna_ok' ) && mxtr_luna_ok();
-	$name = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : wp_get_current_user()->display_name;
+	$std = function ( $w, $t ) { return function_exists( 'mxtr_teilen_std' ) ? mxtr_teilen_std( $w, $t ) : 'luna' === $w; };
+	$name = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : wp_get_current_user()->display_name; $wo = function_exists( 'mxco_teilen_std' ) && mxco_teilen_std();
 	$h = '<div class="mxk-card"><h3 style="margin-top:0">Was ist privat, was sehen andere?</h3><ul class="mxse-ul">'
 		. '<li>🔒 <b>Nur du:</b> Traumjournal, Logbuch und Tagebuch, Zähler, Intentionen und deine Auswertung.</li>'
-		. '<li>👥 <b>Die Community:</b> Beiträge und Antworten im Austausch und in den Wochen-Beiträgen. Sie erscheinen mit deinem Namen „' . esc_html( $name ) . '“.</li>'
+		. '<li>👥 <b>Die Community:</b> Beiträge und Antworten im Austausch, und Wochen-Journal-Einträge, die du teilst. Sie erscheinen mit deinem Namen „' . esc_html( $name ) . '“.</li>'
 		. '<li>🤝 <b>Dein Buddy:</b> nur das, was du im Buddy-Bereich teilst.</li></ul></div>';
-	$h .= '<form class="mxk-card" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_teilen">' . wp_nonce_field( 'mxse_teilen', '_wpnonce', true, false )
-		. '<h3 style="margin-top:0">Mit Alma und Luna teilen</h3><p class="mxk-small">Bei jedem Traum, Tagebucheintrag und Trigger kannst du einzeln anklicken, ob Alma oder Luna ihn sehen dürfen. Alma begleitet dich im Wandel, Luna beim Klarträumen. Beide sehen nur, was du angeklickt hast. Hier legst du fest, ob das Häkchen bei neuen Einträgen schon gesetzt ist.</p>'
-		. '<label class="mxse-c"><input type="checkbox" name="alma" value="1"' . ( $al ? ' checked' : '' ) . '> 🦋 „Mit Alma teilen“ ist bei neuen Einträgen schon angehakt' . ( $hatA ? '' : '<small>(Alma gibt es im Portal ab 2027)</small>' ) . '</label>'
-		. '<label class="mxse-c"><input type="checkbox" name="luna" value="1"' . ( $lu ? ' checked' : '' ) . '> 🌙 „Mit Luna teilen“ ist bei neuen Einträgen schon angehakt' . ( $hatL ? '' : '<small>(Luna gibt es im Portal ab 2027)</small>' ) . '</label>'
-		. '<p style="margin:12px 0 0"><button class="mxk-btn">Speichern</button></p></form>';
-	return $h;
+	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_teilen">' . wp_nonce_field( 'mxse_teilen', '_wpnonce', true, false );
+	$h .= '<div class="mxk-card"><h3 style="margin-top:0">📅 52 Wochen Programm: dein Journal</h3><p class="mxk-small">Unter jedem Journal-Eintrag steht „Mit der Community teilen“. Wie soll es sein, wenn du einen neuen Eintrag schreibst?</p>'
+		. '<label class="mxse-c"><input type="radio" name="woche" value="0"' . ( $wo ? '' : ' checked' ) . '> Jedes Mal selbst entscheiden (Häkchen ist aus)</label>'
+		. '<label class="mxse-c"><input type="radio" name="woche" value="1"' . ( $wo ? ' checked' : '' ) . '> Grundsätzlich teilen (Häkchen ist schon gesetzt, du kannst es abwählen)</label></div>';
+	foreach ( array( 'alma' => array( '🦋 Alma', 'begleitet dich im Wandel', $hatA ), 'luna' => array( '🌙 Luna', 'begleitet dich beim Klarträumen', $hatL ) ) as $w => $x ) {
+		$h .= '<div class="mxk-card"><h3 style="margin-top:0">' . $x[0] . '</h3><p class="mxk-small">' . esc_html( mb_substr( $x[0], 2 ) ) . ' ' . $x[1] . ' und sieht nur, was du bei einem Eintrag angeklickt hast.' . ( $x[2] ? '' : ' ' . esc_html( mb_substr( $x[0], 2 ) ) . ' gibt es im Portal ab 2027.' ) . ' Hier legst du fest, was bei neuen Einträgen schon angehakt ist:</p>';
+		foreach ( mxse_typen() as $t => $l ) { $h .= '<label class="mxse-c"><input type="checkbox" name="' . $w . '_' . $t . '" value="1"' . ( $std( $w, $t ) ? ' checked' : '' ) . '> ' . esc_html( $l ) . ' mit ' . esc_html( mb_substr( $x[0], 2 ) ) . ' teilen</label>'; }
+		$h .= '</div>';
+	}
+	return $h . '<p style="margin:12px 0 0"><button class="mxk-btn">Speichern</button></p></form>';
 }
 
 function mxse_logbuch() {
