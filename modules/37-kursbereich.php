@@ -418,10 +418,12 @@ function mxk_render_kurs( $p, $content ) {
 	if ( $L ) {
 		$done = mxk_done_ids( $uid, $id );
 		$h .= '<div class="mxk-syll"><h2>' . esc_html( mxk_s( 'Inhalt', 'Course content', $id ) ) . '</h2>';
-		foreach ( mxk_abschnitte( $id ) as $abs => $items ) {
+		$GLOBALS['mxk_ctx'] = function_exists( 'mxmd_campus_abschnitte' ) && mxmd_campus_abschnitte( $id ) ? $id : 0;
+		$alle = mxk_abschnitte( $id ); if ( $GLOBALS['mxk_ctx'] ) { $alle += mxmd_campus_abschnitte( $id ); $done = array_merge( $done, mxk_done_ids( $uid, mxmd_aktiv_id() ) ); }
+		foreach ( $alle as $abs => $items ) {
 			$h .= '<div class="mxk-sec">' . ( '' !== $abs ? '<div class="mxk-sec-t">' . esc_html( $abs ) . '</div>' : '' );
 			foreach ( $items as $l ) {
-				$open = $acc || $l['vorschau'];
+				$open = $acc || $l['vorschau'] || ( $GLOBALS['mxk_ctx'] && 0 === strpos( (string) $abs, '🎬 Mediathek' ) );
 				$ic = in_array( $l['id'], $done, true ) ? 'done' : ( $open ? 'open' : 'lock' );
 				$h .= '<a class="mxk-les mxk-' . $ic . '" href="' . esc_url( get_permalink( $l['id'] ) ) . '"><span class="mxk-ic"></span><span class="mxk-lt">' . esc_html( $l['title'] ) . '</span>' . ( $l['vorschau'] && ! $acc ? '<span class="mxk-tag">' . esc_html( mxk_s( 'Vorschau', 'Preview', $id ) ) . '</span>' : '' ) . '</a>';
 			}
@@ -434,6 +436,10 @@ function mxk_render_kurs( $p, $content ) {
 
 function mxk_render_lektion( $p, $content ) {
 	$id = $p->ID; $kurs = (int) get_post_meta( $id, '_mxk_kurs', true ); $uid = get_current_user_id();
+	// Online Campus: Mediathek-Abschnitte stehen mit in der Liste, und wer eine Mediathek-Lektion von dort öffnet, bleibt im Kurs
+	$ctx = 0;
+	if ( function_exists( 'mxmd_im_campus' ) ) { $ctx = mxmd_im_campus( $kurs ) ? $kurs : ( function_exists( 'mxmd_aktiv_id' ) && $kurs === mxmd_aktiv_id() ? mxmd_ctx_aus_url() : 0 ); }
+	$GLOBALS['mxk_ctx'] = $ctx; $seite = $ctx ?: $kurs; // $seite: Kurs, in dem die Liste und der Zurück-Link stehen
 	$can = mxk_can_view_lektion( $id );
 	$L = $kurs ? mxk_lektionen( $kurs ) : array();
 	$h = '<div class="mxk mxk-lektion">';
@@ -441,7 +447,7 @@ function mxk_render_lektion( $p, $content ) {
 	foreach ( $L as $i => $l ) { if ( $l['id'] === $id ) { $pos = $i + 1; $prev = $i > 0 ? $L[ $i - 1 ]['id'] : 0; $next = isset( $L[ $i + 1 ] ) ? $L[ $i + 1 ]['id'] : 0; } }
 	$nav = '';
 	if ( $kurs ) {
-		$h .= '<div class="mxk-top"><a href="' . esc_url( add_query_arg( 'uebersicht', 1, get_permalink( $kurs ) ) ) . '">&larr; ' . esc_html( get_the_title( $kurs ) ) . '</a>';
+		$h .= '<div class="mxk-top"><a href="' . esc_url( add_query_arg( 'uebersicht', 1, get_permalink( $seite ) ) ) . '">&larr; ' . esc_html( get_the_title( $seite ) ) . '</a>';
 		if ( $pos ) { $h .= '<span>' . esc_html( mxk_s( 'Lektion', 'Lesson', $kurs ) ) . ' ' . $pos . ' / ' . count( $L ) . '</span>'; }
 		$h .= '</div>';
 		if ( $uid && mxk_has_access( $kurs ) ) { $pr = mxk_progress( $uid, $kurs ); $h .= mxk_bar( $pr['pct'] ); }
@@ -454,14 +460,15 @@ function mxk_render_lektion( $p, $content ) {
 	$h .= '<div class="mxk-wrap">';
 	// Linke Seite: aufklappbare Abschnitte mit allen Lektionen
 	if ( $kurs ) {
-		$done_ids = mxk_done_ids( $uid, $kurs ); $acc = mxk_has_access( $kurs );
-		$h .= '<aside class="mxk-side"><div class="mxk-side-t">' . esc_html( mxk_s( 'Alle Lektionen', 'All lessons', $kurs ) ) . '</div>';
-		foreach ( mxk_abschnitte( $kurs ) as $abs => $items ) {
+		$acc = mxk_has_access( $seite ); $done_ids = mxk_done_ids( $uid, $seite ); $liste = mxk_abschnitte( $seite );
+		if ( $ctx ) { $liste += mxmd_campus_abschnitte( $ctx ); $done_ids = array_merge( $done_ids, mxk_done_ids( $uid, mxmd_aktiv_id() ) ); }
+		$h .= '<aside class="mxk-side"><div class="mxk-side-t">' . esc_html( mxk_s( 'Alle Lektionen', 'All lessons', $seite ) ) . '</div>';
+		foreach ( $liste as $abs => $items ) {
 			$hat = false; foreach ( $items as $l ) { if ( $l['id'] === $id ) { $hat = true; } }
 			$cnt_done = 0; foreach ( $items as $l ) { if ( in_array( $l['id'], $done_ids, true ) ) { $cnt_done++; } }
 			$h .= '<details class="mxk-secd"' . ( $hat || '' === $abs ? ' open' : '' ) . '><summary><span>' . esc_html( '' !== $abs ? $abs : mxk_s( 'Lektionen', 'Lessons', $kurs ) ) . '</span><em>' . (int) $cnt_done . '/' . count( $items ) . '</em></summary><div class="mxk-sec">';
 			foreach ( $items as $l ) {
-				$ic = in_array( $l['id'], $done_ids, true ) ? 'done' : ( ( $acc || $l['vorschau'] ) ? 'open' : 'lock' );
+				$ic = in_array( $l['id'], $done_ids, true ) ? 'done' : ( ( $acc || $l['vorschau'] || ( $ctx && 0 === strpos( (string) $abs, '🎬 Mediathek' ) ) ) ? 'open' : 'lock' );
 				$h .= '<a class="mxk-les mxk-' . $ic . ( $l['id'] === $id ? ' mxk-cur' : '' ) . '" href="' . esc_url( get_permalink( $l['id'] ) ) . '"><span class="mxk-ic"></span><span class="mxk-lt">' . esc_html( $l['title'] ) . '</span></a>';
 			}
 			$h .= '</div></details>';
@@ -474,9 +481,9 @@ function mxk_render_lektion( $p, $content ) {
 	if ( $au ) { $h .= '<div class="mxk-audio">' . wp_audio_shortcode( array( 'src' => esc_url_raw( $au ) ) ) . '</div>'; }
 	$h .= '<div class="mxk-body">' . $content . '</div>';
 	if ( $kurs ) {
-		if ( $uid && mxk_has_access( $kurs ) ) {
+		if ( $uid && ( mxk_has_access( $kurs ) || ( $ctx && mxk_has_access( $ctx ) ) ) ) {
 			$done = in_array( $id, mxk_done_ids( $uid, $kurs ), true );
-			$h .= '<form class="mxk-doneform" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'mxk_done', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="mxk_done"><input type="hidden" name="lektion" value="' . (int) $id . '">';
+			$h .= '<form class="mxk-doneform" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'mxk_done', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="mxk_done"><input type="hidden" name="lektion" value="' . (int) $id . '">' . ( $ctx ? '<input type="hidden" name="ctx" value="' . (int) $ctx . '">' : '' );
 			if ( $done ) { $h .= '<input type="hidden" name="undo" value="1"><button class="mxk-btn mxk-btn2">' . esc_html( mxk_s( 'Als unerledigt markieren', 'Mark incomplete', $kurs ) ) . '</button>'; }
 			else { $h .= '<button class="mxk-btn">' . esc_html( $next ? mxk_s( 'Erledigt – weiter', 'Mark complete – next', $kurs ) : mxk_s( 'Kurs abschließen', 'Finish course', $kurs ) ) . '</button>'; }
 			$h .= '</form>';
@@ -495,7 +502,9 @@ add_action( 'admin_post_mxk_done', function () {
 	$uid = get_current_user_id(); $les = (int) ( $_POST['lektion'] ?? 0 );
 	if ( ! $uid || 'mx_lektion' !== get_post_type( $les ) ) { wp_safe_redirect( home_url( '/' ) ); exit; }
 	$kurs = (int) get_post_meta( $les, '_mxk_kurs', true );
-	if ( ! $kurs || ! mxk_has_access( $kurs ) ) { wp_safe_redirect( get_permalink( $les ) ); exit; }
+	$ctx = (int) ( $_POST['ctx'] ?? 0 ); $ctx = $ctx && function_exists( 'mxmd_im_campus' ) && mxmd_im_campus( $ctx ) && mxk_has_access( $ctx ) ? $ctx : 0; // aus dem Online Campus heraus
+	if ( ! $kurs || ( ! mxk_has_access( $kurs ) && ! $ctx ) ) { wp_safe_redirect( get_permalink( $les ) ); exit; }
+	$GLOBALS['mxk_ctx'] = $ctx;
 	if ( ! empty( $_POST['undo'] ) ) { mxk_set_done( $uid, $les, false ); wp_safe_redirect( get_permalink( $les ) ); exit; }
 	mxk_set_done( $uid, $les, true );
 	$next = 0; $L = mxk_lektionen( $kurs ); foreach ( $L as $i => $l ) { if ( $l['id'] === $les && isset( $L[ $i + 1 ] ) ) { $next = $L[ $i + 1 ]['id']; } }

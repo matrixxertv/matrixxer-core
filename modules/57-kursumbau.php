@@ -369,20 +369,29 @@ add_action( 'template_redirect', function () {
 	if ( ! empty( $_GET['kat'] ) ) { $args['kat'] = sanitize_key( wp_unslash( $_GET['kat'] ) ); }
 	wp_safe_redirect( add_query_arg( $args, mxmd_basis_url() ), 301 ); exit;
 }, 5 );
-// Die Mediathek erscheint zusätzlich als eigener Bereich im Online Campus (der Kurs selbst bleibt unverändert, die Mediathek bleibt für alle offen)
+// Die Mediathek ist zusätzlich Teil des Online Campus: ihre Abschnitte erscheinen in der Lektionsliste des Kurses (die Lektionen selbst bleiben in der Mediathek, sie ist weiter für alle offen)
 function mxmd_im_campus( $kurs_id ) {
-	if ( ! $kurs_id || ! function_exists( 'mxmd_aktiv_id' ) || ! mxmd_aktiv_id() || mxmd_aktiv_id() === (int) $kurs_id ) { return false; }
-	return get_post_meta( $kurs_id, '_mxku_neu', true ) || false !== stripos( get_the_title( $kurs_id ), 'Online Campus' );
+	$kurs_id = (int) $kurs_id; $m = function_exists( 'mxmd_aktiv_id' ) ? mxmd_aktiv_id() : 0;
+	if ( ! $kurs_id || ! $m || $m === $kurs_id || 'mx_kurs' !== get_post_type( $kurs_id ) ) { return false; }
+	$t = get_the_title( $kurs_id );
+	return (bool) ( get_post_meta( $kurs_id, '_mxku_neu', true ) || false !== stripos( $t, 'Online Campus' ) || false !== stripos( $t, 'OnlineCampus' ) );
 }
-add_filter( 'the_content', function ( $c ) {
-	if ( ! is_singular( 'mx_kurs' ) || ! in_the_loop() || ! is_main_query() || ! mxmd_im_campus( get_the_ID() ) || false === strpos( $c, 'mxk-syll' ) ) { return $c; }
-	$_teil = $_GET['teil'] ?? null; unset( $_GET['teil'] );
-	$hub = mxmd_html( get_current_user_id() );
-	if ( null !== $_teil ) { $_GET['teil'] = $_teil; }
-	$hub = preg_replace( '#<h2 class="mxco-titel">Mediathek</h2><p>Wähle einen Bereich\.</p>#', '', $hub, 1 );
-	$box = '<div class="mxk-card mxmd-campus"><h2 style="margin:0 0 4px">🎬 Matrixxer Mediathek</h2><p style="margin:0 0 12px">Onlinekongress, Interviews, Live-Meetings und Frequenzen. Die Mediathek ist für alle offen und gehört auch zu deinem Online Campus.</p><div class="mxco-seite">' . $hub . '</div></div>';
-	return preg_replace( '#<div class="mxk-syll">#', $box . '<div class="mxk-syll">', $c, 1 );
-}, 25 );
+// Abschnitte der Mediathek für die Liste im Campus: Name => Lektionen
+function mxmd_campus_abschnitte( $kurs_id ) {
+	if ( ! mxmd_im_campus( $kurs_id ) ) { return array(); }
+	$out = array();
+	foreach ( mxk_abschnitte( mxmd_aktiv_id() ) as $abs => $items ) { $out[ '🎬 Mediathek: ' . ( '' !== $abs ? $abs : 'Videos' ) ] = $items; }
+	return $out;
+}
+// Öffnet jemand eine Mediathek-Lektion aus dem Campus (?kurs=ID), bleibt er im Campus
+function mxmd_ctx_aus_url() {
+	$c = isset( $_GET['kurs'] ) ? (int) $_GET['kurs'] : 0;
+	return $c && mxmd_im_campus( $c ) ? $c : 0;
+}
+add_filter( 'post_type_link', function ( $url, $post ) {
+	if ( empty( $GLOBALS['mxk_ctx'] ) || 'mx_lektion' !== $post->post_type || ! function_exists( 'mxmd_aktiv_id' ) || (int) get_post_meta( $post->ID, '_mxk_kurs', true ) !== mxmd_aktiv_id() ) { return $url; }
+	return add_query_arg( 'kurs', (int) $GLOBALS['mxk_ctx'], $url );
+}, 10, 2 );
 // Videos der Mediathek sind für alle sichtbar
 add_action( 'init', function () {
 	if ( get_option( 'mxmd_pub_1' ) || ! function_exists( 'mxmd_aktiv_id' ) ) { return; }
