@@ -386,6 +386,7 @@ function mxz_uebersicht( $uid ) {
 	$z = isset( $_GET['z'] ) ? sanitize_key( wp_unslash( $_GET['z'] ) ) : 'meditation';
 	$tabs = array( 'meditation' => '🧘 Meditation' );
 	if ( function_exists( 'mxnl_entspannen_html' ) ) { $tabs['entspannen'] = '🌀 Entspannen'; }
+	if ( function_exists( 'mxz_gefuehrt_html' ) && mxz_gefuehrt_liste() ) { $tabs['gefuehrt'] = '🎧 Geführt'; }
 	if ( function_exists( 'mxat_html' ) ) { $tabs['atem'] = '🌬 Atmen'; }
 	if ( ! isset( $tabs[ $z ] ) ) { $z = 'meditation'; }
 	$h = mxz_css_js() . '<style>.mxz-tabs{display:flex;gap:6px;margin:0 0 14px;padding:8px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxz-tabs a{flex:1 1 0;min-width:0;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:15px;line-height:1.15}.mxz-tabs a.on,.mxz-tabs a.is-on{background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;border-color:#e9cf86!important;color:#241800!important}</style><div class="mxz-tabs" id="mxz-tabs">';
@@ -393,9 +394,34 @@ function mxz_uebersicht( $uid ) {
 	$h .= '</div>';
 	$in = array( 'meditation' => mxz_detail( $uid, $liste['meditation'], true ) );
 	if ( isset( $tabs['entspannen'] ) ) { $in['entspannen'] = '<p class="mxk-small" style="margin:0 0 10px">Die Zeit, die du hier entspannst (ab einer Minute), zählt auch zu deiner Meditationszeit.</p>' . mxnl_entspannen_html(); }
+	if ( isset( $tabs['gefuehrt'] ) ) { $in['gefuehrt'] = mxz_gefuehrt_html(); }
 	if ( isset( $tabs['atem'] ) ) { $in['atem'] = mxat_html( $uid ); }
 	foreach ( $in as $k => $x ) { $h .= '<div class="mxz-pane" data-p="' . esc_attr( $k ) . '" style="display:' . ( $k === $z ? 'block' : 'none' ) . '">' . $x . '</div>'; }
 	return $h . '<script>(function(){var t=document.getElementById("mxz-tabs");if(!t)return;t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();var p=a.getAttribute("data-p");t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});document.querySelectorAll(".mxz-pane").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"});window.scrollTo(0,0)})})();</script>';
+}
+// ---------------------------------------------------------------------------
+// Geführte Meditationen (Audio, einmal gesprochen und als Datei im Plugin). Die Hörzeit zählt zur Meditationszeit.
+// Neue Meditation = ein Eintrag hier + die Datei unter data/meditation/
+// ---------------------------------------------------------------------------
+function mxz_gefuehrt_liste() {
+	$l = array(
+		'koerperreise' => array( 'titel' => 'Körperreise zur Tiefenentspannung', 'min' => 10, 'datei' => 'data/meditation/koerperreise.mp3', 'text' => 'Du wanderst mit deiner Aufmerksamkeit langsam durch deinen ganzen Körper, von den Füßen bis zum Gesicht, und lässt dabei Stück für Stück los. Am Ende zählst du dich in eine tiefe Ruhe hinein. Gut vor dem Einschlafen oder als Pause mitten am Tag.' ),
+	);
+	foreach ( $l as $k => $x ) { if ( ! defined( 'MXC_DIR' ) || ! file_exists( MXC_DIR . $x['datei'] ) ) { unset( $l[ $k ] ); } }
+	return $l;
+}
+function mxz_gefuehrt_html() {
+	$liste = mxz_gefuehrt_liste(); if ( ! $liste ) { return ''; }
+	$h = '<style>.mxg-a{display:block;width:100%;margin:10px 0 4px;height:48px}.mxg-tipps{margin:8px 0 0;padding-left:20px}.mxg-tipps li{margin:3px 0}</style>'
+		. '<div class="mxk-card"><h3>🎧 Geführte Meditation</h3><p style="margin:0">Eine ruhige Stimme führt dich durch die Übung. Du musst nichts tun, außer zuzuhören. Die Zeit, die du zuhörst (ab einer Minute), zählt zu deiner Meditationszeit.</p>'
+		. '<ul class="mxg-tipps"><li>Lege dich bequem hin oder setze dich entspannt hin.</li><li>Stell das Handy auf „Bitte nicht stören“ und die Lautstärke leise.</li><li>Du darfst dabei einschlafen. Die Aufnahme endet von selbst.</li></ul></div>';
+	foreach ( $liste as $k => $x ) {
+		$h .= '<div class="mxk-card"><h3>' . esc_html( $x['titel'] . ' (' . (int) $x['min'] . ' Minuten)' ) . '</h3><p style="margin:0 0 6px">' . esc_html( $x['text'] ) . '</p>'
+			. '<audio class="mxg-a" controls preload="none" controlslist="nodownload" data-k="' . esc_attr( $k ) . '" src="' . esc_url( plugins_url( $x['datei'], MXC_FILE ) . '?v=' . MXC_VERSION ) . '">Dein Browser kann die Aufnahme nicht abspielen.</audio></div>';
+	}
+	return $h . '<script>(function(){var u=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',n=' . wp_json_encode( wp_create_nonce( 'mxnl_ent' ) ) . ';document.querySelectorAll("audio.mxg-a").forEach(function(a){var t0=0,sek=0;
+function stop(){if(t0){sek+=(Date.now()-t0)/1000;t0=0}if(sek>=60){var f=new FormData();f.append("action","mxnl_ent");f.append("min",Math.max(1,Math.round(sek/60)));f.append("_ajax_nonce",n);try{fetch(u,{method:"POST",body:f,credentials:"same-origin"}).catch(function(){})}catch(e){}sek=0}}
+a.addEventListener("playing",function(){if(!t0)t0=Date.now()});a.addEventListener("pause",stop);a.addEventListener("ended",stop);window.addEventListener("pagehide",stop)})})();</script>';
 }
 function mxz_ansicht( $uid ) {
 	return mxz_uebersicht( $uid );
