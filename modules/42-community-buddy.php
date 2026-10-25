@@ -309,12 +309,12 @@ function mxbd_html( $uid ) {
 	return $h;
 }
 add_filter( 'mxco_tabs', function ( $t ) {
-	if ( 'aus' === mxbd_modus() || ! is_user_logged_in() ) { return $t; }
-	$n = mxbd_ungelesen( get_current_user_id() );
+	if ( ! is_user_logged_in() ) { return $t; } // Buddy-Kachel ist immer sichtbar
+	$n = 'aus' === mxbd_modus() ? 0 : mxbd_ungelesen( get_current_user_id() );
 	$t['buddy'] = array( 'Buddy' . ( $n ? ' (' . $n . ')' : '' ), mxco_url( array( 'ansicht' => 'buddy' ) ) );
 	return $t;
 } );
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'buddy' === $ans && 'aus' !== mxbd_modus() ? mxbd_html( $uid ) : $x; }, 10, 3 );
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { if ( 'buddy' !== $ans ) { return $x; } return 'aus' !== mxbd_modus() ? mxbd_html( $uid ) : '<div class="mxk-card"><h3>🤝 Buddy</h3><p>Das Buddy-System ist gerade noch nicht freigeschaltet. Sobald es startet, findest du hier deinen Buddy.</p></div>'; }, 10, 3 );
 
 // ---------------------------------------------------------------------------
 // Admin: Einstellungen, Paare, Meldungen
