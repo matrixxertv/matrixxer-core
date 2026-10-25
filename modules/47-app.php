@@ -84,7 +84,7 @@ function mxa_css_kacheln() {
 }
 function mxa_tab_icons() {
 	$icons = array( 'programm' => array( '🌱', 'Ein Jahr, Woche für Woche' ), 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls, Aufgabe, Journal' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', '52-Wochen-Programm' ), 'klartraum' => array( '🌌', 'Dein Einzelunterricht' ), 'privat' => array( '🔒', 'Tagebuch, Körper, Muster' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'nachtlabor' => array( '🔬', 'Klartraum üben' ), 'atmen' => array( '🌬', 'Atem, Meditation, Hypnose' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
-		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ), 'portal' => array( '🧭', 'Dein privater Bereich' ), 'transformation' => array( '🦋', 'Nur für dich' ), 'einstellungen' => array( '⚙️', 'E-Mails, Teilen, Konto' ) );
+		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'beobachter' => array( '🎭', 'Aspekte, Brüche, Beobachter' ), 'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ), 'portal' => array( '🧭', 'Dein privater Bereich' ), 'transformation' => array( '🦋', 'Nur für dich' ), 'einstellungen' => array( '⚙️', 'E-Mails, Teilen, Konto' ) );
 	return $icons;
 }
 // Kachel-Menue statt der Reiter auf der Community-Startseite (Computer); in der App bleiben die schmalen Reiter

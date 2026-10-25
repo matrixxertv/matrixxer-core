@@ -74,7 +74,7 @@ function mxtb_set() {
 	$s = get_user_meta( get_current_user_id(), 'mxtb_s', true ); $s = is_array( $s ) ? $s : array();
 	if ( ! isset( $s['an'] ) || ! is_array( $s['an'] ) ) { $s['an'] = array( 'zyklus', 'gefuehle', 'ernaehrung', 'trigger', 'beziehung', 'koerper', 'praxis' ); $s['v2'] = 1; }
 	elseif ( empty( $s['v2'] ) ) { if ( ! in_array( 'gefuehle', $s['an'], true ) ) { array_splice( $s['an'], in_array( 'zyklus', $s['an'], true ) ? 1 : 0, 0, array( 'gefuehle' ) ); } $s['v2'] = 1; }
-	foreach ( array( 'zyk', 'ov', 'pe', 'eigene', 'l', 'mz', 'mzl', 'prx' ) as $k ) { if ( ! isset( $s[ $k ] ) || ! is_array( $s[ $k ] ) ) { $s[ $k ] = array(); } }
+	foreach ( array( 'zyk', 'ov', 'pe', 'in', 'eigene', 'l', 'mz', 'mzl', 'prx' ) as $k ) { if ( ! isset( $s[ $k ] ) || ! is_array( $s[ $k ] ) ) { $s[ $k ] = array(); } }
 	return $s;
 }
 function mxtb_set_save( $s ) { update_user_meta( get_current_user_id(), 'mxtb_s', $s ); }
@@ -187,7 +187,7 @@ function mxtb_hat_daten( $bid, $x, $s, $d ) {
 	if ( ! $x ) { return false; }
 	$b = mxtb_bausteine(); $f = $x['f'] ?? array();
 	if ( 'trigger' === $bid ) { return ! empty( $x['trig'] ); }
-	if ( 'zyklus' === $bid && ( in_array( $d, $s['zyk'], true ) || in_array( $d, $s['ov'], true ) || in_array( $d, $s['pe'], true ) ) ) { return true; }
+	if ( 'zyklus' === $bid && ( in_array( $d, $s['zyk'], true ) || in_array( $d, $s['ov'], true ) || in_array( $d, $s['pe'], true ) || in_array( $d, $s['in'], true ) ) ) { return true; }
 	if ( 'ernaehrung' === $bid && ! empty( $f['ern_m'] ) ) { return true; }
 	if ( 'sport' === $bid && ! empty( $f['sp_m'] ) ) { return true; }
 	if ( 'mittel' === $bid && ! empty( $f['mi_z'] ) ) { return true; }
@@ -397,12 +397,13 @@ function mxtb_formular( $vh = '', $v = '' ) {
 		$hat = mxtb_hat_daten( $bid, $x, $s, $d ); if ( $hat ) { $irgendwas = true; }
 		$h .= '<div class="mxtb-pn ' . ( 0 === $n % 2 ? 'mxtb-a' : 'mxtb-b' ) . '" data-p="' . esc_attr( $bid ) . '" style="display:none"><h3>' . $b[0] . ' ' . esc_html( $b[1] ) . ( 'mittel' === $bid && $s['mz'] ? ' <small class="mxtb-cnt" id="mxtb-mcnt">' . (int) mxtb_mittel_zaehl( $f, $s )[0] . '/' . (int) mxtb_mittel_zaehl( $f, $s )[1] . ' genommen</small>' : '' ) . '</h3>'; $kach[] = array( $bid, $b[0], $b[1], $hat ); $n++;
 		if ( 'zyklus' === $bid ) {
-			$ph = mxtb_phase( $d, $s ); $pn = mxtb_phasen(); $ist_start = in_array( $d, $s['zyk'], true ); $ist_ende = in_array( $d, $s['pe'], true ); $ist_ov = in_array( $d, $s['ov'], true );
+			$ph = mxtb_phase( $d, $s ); $pn = mxtb_phasen(); $ist_start = in_array( $d, $s['zyk'], true ); $ist_ende = in_array( $d, $s['pe'], true ); $ist_ov = in_array( $d, $s['ov'], true ); $ist_in = in_array( $d, $s['in'], true );
 			$mehr = '<details class="mxtb-det"><summary>ⓘ Mehr dazu</summary><p class="mxk-small" style="margin:6px 0 0">' . ( $ph ? mxtb_zyklus_text( $ph ) . '<br>' . esc_html( mxtb_zyklus_basis( $ph ) ) . ' ' : '' ) . 'Frühere Perioden und Eisprünge kannst du über „Tag davor“ oder das Datum nachtragen. Je mehr du einträgst, desto genauer wird die Zykluslänge berechnet.</p></details>';
 			$h .= '<div class="mxtb-info mxtb-kurz">' . ( $ph ? 'Zyklustag <b>' . (int) $ph['tag'] . '</b> · ' . esc_html( $pn[ $ph['phase'] ] ) . '<br>' . mxtb_zyklus_kurz( $ph ) : 'Trage den ersten Tag deiner Periode ein, dann erscheinen Zyklustag und Phase.' ) . $mehr . '</div>'
 				. '<div class="mxtb-ch mxtb-3"><label><input type="checkbox" name="zyk_start" value="1"' . ( $ist_start ? ' checked' : '' ) . '><span>Periode gestartet</span></label>'
 				. '<label><input type="checkbox" name="zyk_ende" value="1"' . ( $ist_ende ? ' checked' : '' ) . '><span>Periode vorbei</span></label>'
-				. '<label><input type="checkbox" name="zyk_ov" value="1"' . ( $ist_ov ? ' checked' : '' ) . '><span>Eisprung</span></label></div>';
+				. '<label><input type="checkbox" name="zyk_ov" value="1"' . ( $ist_ov ? ' checked' : '' ) . '><span>Eisprung</span></label></div>'
+				. '<div class="mxtb-ch mxtb-3"><label><input type="checkbox" name="zyk_in" value="1"' . ( $ist_in ? ' checked' : '' ) . '><span>Intim gewesen</span></label></div>';
 		}
 		if ( 'beziehung' === $bid ) { $h .= '<div class="mxtb-info mxtb-kurz">Hier geht es nicht darum, den anderen zu bewerten, sondern wie die Beziehung heute auf <b>dich</b> wirkt: auf deine Stimmung, deine Gedanken und deinen Körper. <br><b>Gilt für Frauen und Männer:</b> Auch Männer haben Hormonrhythmen und Zyklen (über den Tag, die Woche und den Monat). Wenn du das über mehrere Wochen einträgst, siehst du unter „Was fällt auf?“, ob sich dein Erleben mit deinem Zyklus oder deinen Hormonen verändert.</div>'; }
 		if ( 'ernaehrung' === $bid ) { $h .= mxtb_meals_html( $f, mxtb_liste( 'ern_tags', $b[3]['ern_tags'][2], $s ) ); }
@@ -678,7 +679,7 @@ add_action( 'admin_post_mxtb_save', function () {
 	}
 	$zy_post = false;
 	if ( mxtb_ein( 'zyklus', $s ) ) {
-		foreach ( array( 'zyk_start' => 'zyk', 'zyk_ende' => 'pe', 'zyk_ov' => 'ov' ) as $pk => $sk ) {
+		foreach ( array( 'zyk_start' => 'zyk', 'zyk_ende' => 'pe', 'zyk_ov' => 'ov', 'zyk_in' => 'in' ) as $pk => $sk ) {
 			$z = $s[ $sk ]; $ist = in_array( $d, $z, true );
 			if ( ! empty( $_POST[ $pk ] ) ) { $zy_post = true; if ( ! $ist ) { $z[] = $d; } } elseif ( $ist ) { $z = array_values( array_diff( $z, array( $d ) ) ); }
 			sort( $z ); $s[ $sk ] = array_values( array_unique( $z ) );
@@ -687,7 +688,7 @@ add_action( 'admin_post_mxtb_save', function () {
 	mxtb_set_save( $s );
 	$e = mxtb_eintraege();
 	if ( ! $x['st'] && ! $x['en'] && '' === $x['tx'] && ! $x['f'] && empty( $x['trig'] ) ) {
-		if ( $zy_post || in_array( $d, $s['zyk'], true ) || in_array( $d, $s['ov'], true ) || in_array( $d, $s['pe'], true ) ) { mxtb_back( array( 'd' => $d, 'tm' => 'ok', 'p' => mxtb_p() ) ); }
+		if ( $zy_post || in_array( $d, $s['zyk'], true ) || in_array( $d, $s['ov'], true ) || in_array( $d, $s['pe'], true ) || in_array( $d, $s['in'], true ) ) { mxtb_back( array( 'd' => $d, 'tm' => 'ok', 'p' => mxtb_p() ) ); }
 		mxtb_back( array( 'd' => $d, 'tm' => 'leer' ) );
 	}
 	$e[ $d ] = $x; mxtb_eintraege_save( $e );
@@ -849,7 +850,7 @@ function mxtb_verlauf() {
 	$alle = isset( $_GET['alle'] ); $n = 0; $h = '<p class="mxk-small" style="margin:0 0 6px">Tipp auf einen Tag, um ihn ganz zu öffnen.</p>';
 	foreach ( $e as $d => $x ) {
 		if ( ! $alle && ++$n > 60 ) { $h .= '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtb_url( array( 'v' => 'verlauf', 'alle' => 1 ) ) ) . '">Alle Einträge zeigen</a></p>'; break; }
-		$ph = mxtb_phase( $d, $s ); list( $kurz, $voll ) = mxtb_verlauf_tag( $x, $s );
+		$ph = mxtb_phase( $d, $s ); list( $kurz, $voll ) = mxtb_verlauf_tag( $x, $s ); if ( in_array( $d, $s['in'], true ) ) { $voll .= '<p class="mxtb-vz"><b>Zyklus</b> intim gewesen</p>'; }
 		$b = ''; if ( ! empty( $x['st'] ) ) { $b .= '<span class="mxtb-vb">Stimmung ' . (int) $x['st'] . '/5</span>'; } if ( ! empty( $x['en'] ) ) { $b .= '<span class="mxtb-vb">Energie ' . (int) $x['en'] . '/5</span>'; }
 		$h .= '<details class="mxtb-vk"><summary><span class="mxtb-vs"><b>' . esc_html( date_i18n( 'D, j. F Y', strtotime( $d . ' 12:00' ) ) ) . '</b>' . ( $ph ? '<small>Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( $pn[ $ph['phase'] ] ) . '</small>' : '' ) . ( $b ? '<span class="mxtb-vbs">' . $b . '</span>' : '' ) . $kurz . '</span></summary>' . ( '' !== $voll ? $voll : '<p class="mxk-small">Nur Stimmung und Energie eingetragen.</p>' )
 			. '<div class="mxtb-sw" style="margin-top:12px"><a class="mxk-btn mxk-btn2" style="padding:8px 18px;font-size:14px" href="' . esc_url( mxtb_url( array( 'd' => $d ) ) ) . '">Bearbeiten</a>'
