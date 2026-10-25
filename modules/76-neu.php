@@ -9,8 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 // Reiter "Funktionen": icon, name, text, status (leer | test)
 function mxnw_funktionen() {
 	$f = array(
-		array( '✅', 'Check-in', 'Tageskarte, kurzer Check-in für deinen Tag und die gemeinsame Wochenchallenge.', '' ),
+		array( '✅', 'Heute für dich', 'Deine Liste für den Tag auf der Startseite. Alles lässt sich abhaken, Dinge mit Zähler zählst du direkt mit Plus hoch. Tippst du auf den Namen, springst du in den passenden Bereich. Meditation, Atmen und die Arbeit mit Alma und Luna haken sich selbst ab, wenn du sie gemacht hast.', '' ),
+		array( '🔮', 'Tageskarte', 'Jeden Tag eine andere Karte mit Impuls und einer kleinen Übung. Du findest sie als Knopf in der Hallo-Kachel. Sie öffnet sich als Fenster, nichts verschiebt sich.', '' ),
 		array( '🤝', 'Wochenchallenge', 'Jede Woche zählt die ganze Community gemeinsam auf ein Ziel, zum Beispiel bewusste Momente. Jedes Plus von dir füllt den Balken auf der Startseite.', '' ),
+		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Reiter Aspekte: zähle, wie oft du deine Rollen wechselst (mit Aspekt und Ort), lerne Ego, Aspekte und den Beobachter kennen und übe mit zehn kleinen Werkzeugen. Reiter Realitätssprünge: halte Bewusstseinsbrüche (Mikro-Filmrisse), Realitätsbrüche und Realitätssprünge fest, erfahre mehr dazu und werte deine Einträge nach Mustern aus. Die vier Zähler stehen auch auf der Startseite zum Antippen.', 'neu' ),
 		array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche aus dem 52-Wochen-Programm, dazu dein Journal und die Community-Beiträge. Hier startest du auch das Programm. Ganz unten steht das ganze Programm zum Aufklappen.', '' ),
 		array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und deine Reise auf einen Blick.', '' ),
 		array( '📖', 'Beiträge', 'Lies, was andere aus der Community geteilt haben, sortiert nach Woche.', '' ),
@@ -19,8 +21,9 @@ function mxnw_funktionen() {
 		array( '🔢', 'Zähler', 'Sechs Zähler für den Alltag: Reality Check, Bewusst geworden, Dankbarkeit, Meditation, Austritts-Versuche und Atemübung.', '' ),
 		array( '🔮', 'FLUX', 'Die Frage der Woche an FLUX: Stelle hier deine persönliche Frage.', '' ),
 		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews, Live-Meetings, Frequenzen und binaurale Beats zum Anschauen und Anhören, für alle ohne Anmeldung. Du findest sie im Menü der Website.', '' ),
+		array( '🤝', 'Buddy', 'Üben zu zweit: Die Kachel ist immer da. Sobald das Buddy-System startet, findest du hier deinen Buddy.', 'bald' ),
 		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start.', '' ),
-		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus, Ernährung und Muster. Es zeigt dir, was zusammenhängt.', '' ),
+		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus (auch, ob du intim warst), Ernährung und Muster. Es zeigt dir, was zusammenhängt.', '' ),
 		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger, kommt ab 2027 und gehört nicht zur kostenlosen Community: AI-Mind, Wandel, Klartraum-Unterricht und Übungsreihen.', 'portal' ),
 		array( '🧠', 'AI-Mind', 'Fragen an das Wissen aus Blog und Videos von Nicki und Jonathan.', 'portal' ),
 		array( '🦋', 'Wandel', 'Innere Arbeit mit Alma für Ego-Transformation: geführte Sitzungen und Gespräche zum Nachlesen. Themen: Selbstwert und Selbstbild, Kindheit und Familie, Ängste und Blockaden, Glaubenssätze, Ego, Anteile und Schatten, Gefühle und Körper, Weiblichkeit, Loslassen und Verlustangst, Beziehungen und Grenzen, Arbeit, Erfolg und Geld, spirituelle Entwicklung, Vertrauen und Versorgtsein, Identität und Sinn, Neu verankern.', 'portal' ),
@@ -31,6 +34,15 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-10-25' => array(
+			array( 'neu', '<b>Beobachter</b>: neue Kachel mit zwei Reitern. Aspekte: Rollenwechsel zählen, Wissen und Werkzeug. Realitätssprünge: Bewusstseinsbrüche, Realitätsbrüche und Realitätssprünge festhalten und auswerten.' ),
+			array( 'neu', '<b>Startseite</b>: die vier Beobachter-Zähler zum Antippen stehen neben den Aufgaben, die Wochenchallenge darunter. Am Computer erscheinen sie auch oben auf jeder Unterseite.' ),
+			array( 'neu', '<b>Tageskarte</b>: jetzt ein Knopf in der Hallo-Kachel, die Karte öffnet sich als Fenster.' ),
+			array( 'neu', '<b>Heute für dich</b>: alles abhakbar, Zähler mit Plus, Tipp auf den Namen führt in den Bereich. Meditation, Atmen, Alma und Luna haken sich selbst ab.' ),
+			array( 'neu', '<b>Mein Fortschritt</b>: die Wochenchallenge steht direkt unter den Kacheln, und in der Statistik (Heute, 7 Tage, Insgesamt) sind mehr Zahlen zu sehen.' ),
+			array( 'neu', '<b>Logbuch</b>: im Zyklus lässt sich für jeden Tag eintragen, ob du intim warst.' ),
+			array( 'neu', '<b>Kacheln</b>: neue Reihenfolge, Buddy ist immer sichtbar und Mein Fortschritt steht direkt vor den Einstellungen.' ),
+		),
 		'2026-10-23' => array(
 			array( 'neu', '<b>Nachtlabor</b>: die Reiter laden ihren Inhalt direkt darunter, ohne neue Seite.' ),
 			array( 'neu', '<b>Mediathek</b>: jetzt eine öffentliche Seite für alle, ohne Anmeldung, mit Kongress, Interviews, Live-Meetings, Frequenzen und binauralen Beats.' ),
@@ -75,7 +87,7 @@ function mxnw_css() {
 		. '.mxnw-tabs{display:flex;gap:8px;margin:0 0 12px}.mxnw-tabs button{flex:1;position:relative;padding:11px 10px;border-radius:12px;border:1px solid #b9a6f5;background:#fff;color:#14112b!important;font:inherit;font-weight:800;font-size:15px;cursor:pointer}'
 		. '.mxnw-tabs button[aria-selected=true]{background:#5b34d1;border-color:#5b34d1;color:#fff!important}.mxnw-in .mxnw-tabs button[aria-selected=true]{color:#fff!important}'
 		. '.mxnw-in .mxnw-neu{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#d03a38;font-size:11.5px;font-weight:800;vertical-align:middle}'
-		. '.mxnw-in h4{margin:14px 0 6px;font-size:15px;opacity:.85;font-weight:800}.mxnw-in ul{margin:0;padding-left:20px}.mxnw-in li{margin:0 0 7px}'
+		. '.mxnw-in .mxnw-zu{display:block;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:12px;border:2px solid #c9a13b;background:#fff3d0;color:#14112b!important;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:none}.mxnw-in .mxnw-zu2{margin:14px 0 0}.mxnw-in h4{margin:14px 0 6px;font-size:15px;opacity:.85;font-weight:800}.mxnw-in ul{margin:0;padding-left:20px}.mxnw-in li{margin:0 0 7px}'
 		. '.mxnw-f{display:flex;gap:12px;padding:9px 0;border-top:1px solid #d9cffa}.mxnw-f:first-child{border-top:0}.mxnw-f>span{font-size:22px;line-height:1.3}.mxnw-f b{display:block}.mxnw-f small{font-size:14.5px;display:block;opacity:.9}'
 		. '.mxnw-in .mxnw-st{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:800;vertical-align:middle;background:#e5d9ff}.mxnw-in .mxnw-st.neu{background:#d8f0dc}.mxnw-in .mxnw-st.bald{background:#fdeccb}'
 		. '</style>';
@@ -104,6 +116,7 @@ function mxnw_gate_html() {
 function mxnw_inhalt() {
 	$ung = mxnw_ungesehen();
 	$h = '<div class="mxnw-in" data-n="' . esc_attr( wp_create_nonce( 'mxnw' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-ung="' . ( $ung ? '1' : '0' ) . '">'
+		. '<button type="button" class="mxnw-zu">▴ Zuklappen</button>'
 		. '<div class="mxnw-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-t="f">Funktionen</button><button type="button" role="tab" aria-selected="false" data-t="n">Neu' . ( $ung ? '<span class="mxnw-neu">&#9679;</span>' : '' ) . '</button></div>'
 		. '<div data-p="f">';
 	$h .= mxnw_funktionen_liste();
@@ -114,11 +127,11 @@ function mxnw_inhalt() {
 		foreach ( $items as $x ) { $h .= '<li>' . wp_kses( $x[1], array( 'b' => array() ) ) . mxnw_status( $x[0] ) . '</li>'; }
 		$h .= '</ul>';
 	}
-	$h .= '</div></div>';
+	$h .= '</div><button type="button" class="mxnw-zu mxnw-zu2">▴ Liste zuklappen</button></div>';
 	static $js = false;
 	if ( ! $js ) {
 		$js = true;
-		$h .= '<script>(function(){document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".mxnw-tabs button");if(!b)return;var r=b.closest(".mxnw-in");r.querySelectorAll(".mxnw-tabs button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});r.querySelectorAll("[data-p]").forEach(function(p){p.hidden=p.getAttribute("data-p")!==b.getAttribute("data-t")});'
+		$h .= '<script>(function(){document.addEventListener("click",function(e){var z=e.target.closest&&e.target.closest(".mxnw-zu");if(z){var pp=z.closest("#mxnw-p"),kk=document.getElementById("mxnw-k");if(pp){pp.hidden=true;if(kk){kk.setAttribute("aria-expanded","false");var sm=kk.querySelector("small");if(sm)sm.textContent="Antippen";kk.scrollIntoView({behavior:"smooth",block:"center"})}}else{var dd=z.closest("details.mxnw");if(dd){dd.open=false;dd.scrollIntoView({behavior:"smooth",block:"center"})}}return}var b=e.target.closest&&e.target.closest(".mxnw-tabs button");if(!b)return;var r=b.closest(".mxnw-in");r.querySelectorAll(".mxnw-tabs button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});r.querySelectorAll("[data-p]").forEach(function(p){p.hidden=p.getAttribute("data-p")!==b.getAttribute("data-t")});'
 			. 'if(b.getAttribute("data-t")==="n"&&r.getAttribute("data-ung")==="1"){r.setAttribute("data-ung","0");document.querySelectorAll(".mxnw-neu,.mxnw-badge").forEach(function(x){x.remove()});var f=new FormData();f.append("action","mxnw_gesehen");f.append("n",r.getAttribute("data-n"));try{fetch(r.getAttribute("data-u"),{method:"POST",credentials:"same-origin",body:f})}catch(x){}}});})();</script>';
 	}
 	return $h;
