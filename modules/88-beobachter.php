@@ -84,7 +84,7 @@ function mxbo_css() {
 	. '.mxbo-tab{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 10px}.mxbo-tab th,.mxbo-tab td{padding:6px 4px;text-align:center;border-bottom:1px solid #e6e0fa}.mxbo-tab th:first-child,.mxbo-tab td:first-child{text-align:left}'
 	. '.mxbo-bar{display:flex;align-items:center;gap:8px;margin:0 0 6px}.mxbo-bar span{flex:0 0 46%;min-width:0;font-size:14px;overflow-wrap:anywhere}.mxbo-bar i{display:block;height:10px;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#c9a13b)}.mxbo-bar b{font-size:13px;color:#4b2fd0}'
 	. '.mxbo details{background:#fff;border:1px solid #ddd5f6;border-radius:14px;margin:0 0 10px;padding:0}.mxbo summary{cursor:pointer;padding:13px 14px;font-weight:700;list-style:none}.mxbo summary::-webkit-details-marker{display:none}.mxbo summary:after{content:"+";float:right;font-size:20px;line-height:1;color:#7c4dff}.mxbo details[open] summary:after{content:"\2212"}.mxbo details>div{padding:0 14px 8px}'
-	. '.mxbo a{color:#4b2fd0}.mxbo-q{font-size:14px;color:#5a567a}.mxbo ul.mxbo-pt{margin:0 0 10px;padding-left:20px}.mxbo ul.mxbo-pt li{margin:0 0 5px}'
+	. '.mxbo-sel{width:100%;min-height:48px;border:1px solid #cfc6f0;border-radius:12px;padding:10px 12px;font-size:16px;background:#fff;color:#14112b;margin:0 0 10px}.mxbo a{color:#4b2fd0}.mxbo-q{font-size:14px;color:#5a567a}.mxbo ul.mxbo-pt{margin:0 0 10px;padding-left:20px}.mxbo ul.mxbo-pt li{margin:0 0 5px}'
 	. '</style>';
 }
 
@@ -150,9 +150,9 @@ function mxbo_chips( $id, $liste ) {
 // ---- Reiter 1: Aspekte -----------------------------------------------------
 function mxbo_a_eintragen( $uid ) {
 	$h = '<div class="mxbo-card"><div class="mxbo-art"><h3>🎭 Aspekt gewechselt</h3><small>Du bemerkst, dass du gerade eine andere Rolle trägst: andere Stimme, anderer Ausdruck, andere Stimmung. Wähle den Aspekt aus, wenn du ihn benennen kannst. Wenn nicht, trage einfach +1 ein.</small>'
-		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Welcher Aspekt?</b></p>' . mxbo_select()
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Welcher Aspekt?</b></p>' . mxbo_select( 'mxbo-asp', mxbo_aspekte(), 'Aspekt auswählen …' )
 		. '<input type="text" id="mxbo-eigen" maxlength="60" placeholder="Anderer Aspekt (zum Beispiel: Die Perfektionistin)" aria-label="Anderer Aspekt">'
-		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wo oder mit wem?</b> (freiwillig)</p>' . mxbo_chips( 'mxbo-sit-a', mxbo_situationen() )
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wo oder mit wem?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-sit-a', mxbo_situationen(), 'Ort oder Person auswählen …' )
 		. '<button type="button" class="mxbo-go" data-k="a">+1 Aspektwechsel eintragen</button></div></div>';
 	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-a">' . mxbo_heute_html( $uid, 'a' ) . '</div></div>';
 }
@@ -195,9 +195,9 @@ function mxbo_a_wissen() {
 	. '';
 }
 
-function mxbo_select() {
-	$o = '<option value="">Aspekt auswählen …</option>'; foreach ( mxbo_aspekte() as $a ) { $o .= '<option value="' . esc_attr( $a ) . '">' . esc_html( $a ) . '</option>'; }
-	return '<select id="mxbo-asp" aria-label="Aspekt auswählen" style="width:100%;min-height:48px;border:1px solid #cfc6f0;border-radius:12px;padding:10px 12px;font-size:16px;background:#fff;color:#14112b;margin:0 0 10px">' . $o . '</select>';
+function mxbo_select( $id, $liste, $leer ) {
+	$o = '<option value="">' . esc_html( $leer ) . '</option>'; foreach ( $liste as $a ) { $o .= '<option value="' . esc_attr( $a ) . '">' . esc_html( $a ) . '</option>'; }
+	return '<select id="' . esc_attr( $id ) . '" class="mxbo-sel" aria-label="' . esc_attr( $leer ) . '">' . $o . '</select>';
 }
 function mxbo_a_werkzeug() {
 	return '<p class="mxbo-lead">Kleine Übungen, mit denen du zum Beobachter wirst. Such dir eine aus und bleib eine Woche dabei.</p>'
@@ -216,7 +216,7 @@ function mxbo_a_werkzeug() {
 // ---- Reiter 2: Realitätssprünge --------------------------------------------
 function mxbo_s_eintragen( $uid ) {
 	$h = '<div class="mxbo-card"><h3>Brüche und Sprünge notieren</h3><p class="mxbo-q">Wähle, was es war, und schreib kurz dazu, was genau los war (Ort, Uhrzeit, was war vorher anders). Das hilft dir später, Muster zu erkennen. Nichts muss gedeutet werden.</p>'
-		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Was war es?</b> (freiwillig)</p>' . mxbo_chips( 'mxbo-chips-s', mxbo_sprung_arten() )
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Was war es?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-chips-s', mxbo_sprung_arten(), 'Was war es? …' )
 		. '<textarea id="mxbo-notiz" maxlength="300" placeholder="Was genau war los?" aria-label="Notiz"></textarea>';
 	foreach ( array( 'b' => '', 'r' => 'rot', 's' => 'gold' ) as $k => $cl ) { $a = mxbo_arten()[ $k ]; $h .= '<button type="button" class="mxbo-go ' . $cl . '" data-k="' . $k . '">' . $a[0] . ' ' . esc_html( $a[1] ) . ' eintragen</button><p class="mxbo-q" style="margin:-6px 0 12px">' . esc_html( $a[2] ) . '</p>'; }
 	$h .= '</div>';
@@ -266,8 +266,8 @@ function mxbo_html() {
 		. 'var sel={};R.addEventListener("click",function(e){var b=e.target.closest(".mxbo-chips button");if(!b)return;var c=b.parentNode,on=b.classList.contains("on");c.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});sel[c.id]="";if(!on){b.classList.add("on");sel[c.id]=b.getAttribute("data-w");}});'
 		. 'function put(id,h){var el=document.getElementById(id);if(el)el.innerHTML=h}'
 		. 'function send(f){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);return fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){put("mxbo-heute-a",j.data.ha);put("mxbo-heute-s",j.data.hs);put("mxbo-aus-a",j.data.aa);put("mxbo-aus-s",j.data.as);return true}alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.");return false}).catch(function(){alert("Keine Verbindung. Bitte versuche es gleich noch einmal.");return false})}'
-		. 'function clr(){R.querySelectorAll(".mxbo-chips button.on").forEach(function(x){x.classList.remove("on")});sel={};var a=document.getElementById("mxbo-eigen");if(a)a.value="";var as2=document.getElementById("mxbo-asp");if(as2)as2.value="";var n=document.getElementById("mxbo-notiz");if(n)n.value=""}'
-		. 'R.addEventListener("click",function(e){var g=e.target.closest(".mxbo-go");if(g){e.preventDefault();var k=g.getAttribute("data-k"),w="",t="",o="";if(k==="a"){var eg=document.getElementById("mxbo-eigen");var as=document.getElementById("mxbo-asp");w=(eg&&eg.value.trim())||(as?as.value:"");o=sel["mxbo-sit-a"]||""}else{w=sel["mxbo-chips-s"]||"";var nt=document.getElementById("mxbo-notiz");t=nt?nt.value.trim():""}g.disabled=true;send({action:"mxbo_add",k:k,w:w,t:t,o:o}).then(function(ok){g.disabled=false;if(ok){clr();var q=g.textContent;g.textContent="✅ Eingetragen";setTimeout(function(){g.textContent=q},1400)}});return}'
+		. 'function clr(){R.querySelectorAll(".mxbo-chips button.on").forEach(function(x){x.classList.remove("on")});sel={};var a=document.getElementById("mxbo-eigen");if(a)a.value="";R.querySelectorAll(".mxbo-sel").forEach(function(x){x.value=""});var n=document.getElementById("mxbo-notiz");if(n)n.value=""}'
+		. 'R.addEventListener("click",function(e){var g=e.target.closest(".mxbo-go");if(g){e.preventDefault();var k=g.getAttribute("data-k"),w="",t="",o="";if(k==="a"){var eg=document.getElementById("mxbo-eigen");var as=document.getElementById("mxbo-asp");w=(eg&&eg.value.trim())||(as?as.value:"");var so=document.getElementById("mxbo-sit-a");o=so?so.value:""}else{var ws=document.getElementById("mxbo-chips-s");w=ws?ws.value:"";var nt=document.getElementById("mxbo-notiz");t=nt?nt.value.trim():""}g.disabled=true;send({action:"mxbo_add",k:k,w:w,t:t,o:o}).then(function(ok){g.disabled=false;if(ok){clr();var q=g.textContent;g.textContent="✅ Eingetragen";setTimeout(function(){g.textContent=q},1400)}});return}'
 		. 'var d=e.target.closest(".x[data-id]");if(d){e.preventDefault();if(confirm("Eintrag löschen?"))send({action:"mxbo_del",id:d.getAttribute("data-id")})}});'
 		. '})();</script>';
 	$sub = '<div class="mxbo-sub"><button type="button" data-s="eintragen">Eintragen</button><button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
