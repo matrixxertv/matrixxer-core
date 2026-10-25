@@ -8,6 +8,20 @@ defined( 'ABSPATH' ) || exit;
 
 function mxht_zk() { return array( 'Dankbar' => 'dankbarkeit', 'Bewusst' => 'bewusst', 'Reality' => 'reality' ); }
 
+// Heute schon mit Alma oder Luna gearbeitet? Dann ist die Zeile von selbst abgehakt.
+function mxht_alma_heute( $id ) {
+	if ( ! function_exists( 'mxtf_sess' ) || ! function_exists( 'mxtf_prog' ) ) { return false; } $heute = current_time( 'Y-m-d' );
+	$sess = mxtf_sess(); $z = $sess[ $id ] ?? null;
+	if ( is_array( $z ) ) { foreach ( (array) ( $z['msgs'] ?? array() ) as $m ) { if ( ! empty( $m['ts'] ) && 'u' === ( $m['r'] ?? '' ) && wp_date( 'Y-m-d', (int) $m['ts'] ) === $heute ) { return true; } } }
+	$p = mxtf_prog(); foreach ( (array) $p['done'] as $d ) { if ( ! empty( $d['ts'] ) && gmdate( 'Y-m-d', (int) $d['ts'] ) === $heute ) { return true; } }
+	return false;
+}
+function mxht_luna_heute( $id ) {
+	if ( ! function_exists( 'mxkt_chat' ) || ! function_exists( 'mxkt_prog' ) ) { return false; } $heute = current_time( 'Y-m-d' );
+	foreach ( (array) mxkt_chat( $id ) as $m ) { if ( ! empty( $m['ts'] ) && 'u' === ( $m['r'] ?? '' ) && wp_date( 'Y-m-d', (int) $m['ts'] ) === $heute ) { return true; } }
+	$p = mxkt_prog(); foreach ( (array) $p['done'] as $d ) { if ( ! empty( $d['ts'] ) && wp_date( 'Y-m-d', (int) $d['ts'] ) === $heute ) { return true; } }
+	return false;
+}
 // Eintraege: array( 'g' => Gruppe, 't' => Titel, 'ok' => bool, 'u' => Link, 'k' => Kurzname )
 function mxht_items( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
@@ -17,7 +31,7 @@ function mxht_items( $uid ) {
 	}
 	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() && function_exists( 'mxtf_naechste' ) ) {
 		$n = mxtf_naechste();
-		if ( $n && ! empty( $n[0]['id'] ) ) { $s = $n[0]; $o[] = array( 'g' => 'Wandel', 't' => ( $n[1] ? 'Wiederholen: ' : 'Weitermachen: ' ) . ( $s['titel'] ?? $s['id'] ), 'ok' => false, 'u' => mxtf_url_sitzung( $s['id'] ), 'k' => '' ); }
+		if ( $n && ! empty( $n[0]['id'] ) ) { $s = $n[0]; $o[] = array( 'g' => 'Wandel', 't' => ( $n[1] ? 'Wiederholen: ' : 'Weitermachen: ' ) . ( $s['titel'] ?? $s['id'] ), 'ok' => mxht_alma_heute( $s['id'] ), 'u' => mxtf_url_sitzung( $s['id'] ), 'k' => '' ); }
 	}
 	if ( function_exists( 'mxkt_ok' ) && mxkt_ok() && function_exists( 'mxkt_aktuell' ) ) {
 		$it = mxkt_aktuell();
@@ -26,7 +40,7 @@ function mxht_items( $uid ) {
 				$lg = mxkt_log(); $ok = isset( $lg[ $heute ][ $it['id'] ] );
 				$o[] = array( 'g' => 'Klartraum', 't' => 'Check-in: ' . $it['titel'], 'ok' => $ok, 'u' => mxkt_url() . '#checkin', 'k' => '' );
 			} else {
-				$o[] = array( 'g' => 'Klartraum', 't' => 'Weiter mit Luna: ' . $it['titel'], 'ok' => false, 'u' => mxkt_url( array( 'v' => 'gespraech', 'k' => $it['id'] ) ), 'k' => '' );
+				$o[] = array( 'g' => 'Klartraum', 't' => 'Weiter mit Luna: ' . $it['titel'], 'ok' => mxht_luna_heute( $it['id'] ), 'u' => mxkt_url( array( 'v' => 'gespraech', 'k' => $it['id'] ) ), 'k' => '' );
 			}
 		}
 	}
