@@ -1,8 +1,10 @@
 <?php
 /**
  * Matrixxer Core: Beobachter (Präfix mxbo_)
- * Kachel in der Community: Aspektwechsel zählen, Bewusstseinsbrüche, Realitätsbrüche und Realitätssprünge notieren,
- * dazu Wissen (Ego besteht aus Aspekten, der Beobachter) und Handwerkszeug. Nur die Person selbst sieht ihre Einträge.
+ * Kachel in der Community mit zwei Reitern:
+ *  1. Aspekte: Aspektwechsel zählen (mit Situation), Wissen zu Ego, Aspekten und Beobachter, Werkzeug, Auswertung.
+ *  2. Realitätssprünge: Bewusstseinsbrüche, Realitätsbrüche und Realitätssprünge notieren, Wissen, Werkzeug, Auswertung.
+ * Nur die Person selbst sieht ihre Einträge.
  * Grundlage: Video "Die 12 Aspekte und Rollen" (Matrixxer) und Artikel von matrixblogger.de.
  */
 defined( 'ABSPATH' ) || exit;
@@ -11,13 +13,21 @@ function mxbo_url() { return function_exists( 'mxco_url' ) ? mxco_url( array( 'a
 function mxbo_arten() {
 	return array(
 		'a' => array( '🎭', 'Aspektwechsel', 'Ich habe bemerkt, dass ich in eine andere Rolle gewechselt bin.' ),
-		'b' => array( '🌀', 'Bewusstseinsbruch', 'Der Faden riss kurz: Zeitlücke, Fremdheit, Orientierungslosigkeit.' ),
+		'b' => array( '🌀', 'Bewusstseinsbruch', 'Mikro-Filmriss: eine winzige Veränderung, ein Detail ist anders oder fehlt, wie ein Schnitt im Film.' ),
 		'r' => array( '⚡', 'Realitätsbruch', 'Etwas passte nicht ins Bild: Glitch, Déjà-vu, unmöglicher Zufall.' ),
 		's' => array( '🔀', 'Realitätssprung', 'Etwas ist plötzlich anders als vorher: Ort, Ding, Erinnerung.' ),
 	);
 }
+// Reiter 'a' = Aspekte, Reiter 's' = Realitätssprünge
+function mxbo_gruppen() { return array( 'a' => array( 'a' ), 's' => array( 'b', 'r', 's' ) ); }
 function mxbo_aspekte() {
 	return array( 'Der Wütende', 'Der Ängstliche', 'Der Optimist', 'Der Pessimist', 'Der Tollpatsch', 'Der Verliebte', 'Der Streber', 'Der Clown', 'Der Schüchterne', 'Der Lügner', 'Der Helfer', 'Der Kontrollierende', 'Der Müde', 'Das Kind', 'Die Chef-Rolle', 'Die Partner-Rolle' );
+}
+function mxbo_situationen() {
+	return array( 'Arbeit', 'Zuhause', 'Partner', 'Familie', 'Freunde', 'Behörde / Amt', 'Telefon', 'Streit', 'Social Media', 'Allein', 'Unterwegs' );
+}
+function mxbo_sprung_arten() {
+	return array( 'Detail kurz anders', 'Mikro-Filmriss / Schnitt', 'Gegenstand verschoben oder weg', 'Gegenstand wieder da', 'Erinnerung anders (Mandela-Effekt)', 'Zeitlücke', 'Déjà-vu', 'Unmöglicher Zufall', 'Stillstand / Freezing', 'Mensch verhält sich fremd', 'Ort oder Umgebung anders', 'Fremder kennt mich', 'Doppelte Szene', 'Zeitgefühl falsch', 'Anderes' );
 }
 function mxbo_alle( $uid ) { $e = get_user_meta( $uid, 'mxbo_e', true ); return is_array( $e ) ? $e : array(); }
 function mxbo_speichern( $uid, $e ) { if ( count( $e ) > 800 ) { $e = array_slice( $e, -800 ); } update_user_meta( $uid, 'mxbo_e', array_values( $e ) ); }
@@ -27,6 +37,9 @@ function mxbo_zaehlen( $e, $von = '', $bis = '' ) {
 	foreach ( $e as $x ) { $d = mxbo_tag( $x['ts'] ); if ( ( '' !== $von && $d < $von ) || ( '' !== $bis && $d > $bis ) ) { continue; } if ( isset( $z[ $x['k'] ] ) ) { $z[ $x['k'] ]++; } }
 	return $z;
 }
+function mxbo_antwort( $uid ) {
+	return array( 'ha' => mxbo_heute_html( $uid, 'a' ), 'hs' => mxbo_heute_html( $uid, 's' ), 'aa' => mxbo_auswertung_html( $uid, 'a' ), 'as' => mxbo_auswertung_html( $uid, 's' ) );
+}
 
 // ---------------------------------------------------------------------------
 // Eintragen und löschen (AJAX, nur eigene Daten)
@@ -35,16 +48,17 @@ add_action( 'wp_ajax_mxbo_add', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
 	$k = sanitize_key( $_POST['k'] ?? '' ); if ( ! isset( mxbo_arten()[ $k ] ) ) { wp_send_json_error(); }
 	$w = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['w'] ?? '' ) ) ), 0, 60 ); $no = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['t'] ?? '' ) ) ), 0, 300 );
+	$o = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['o'] ?? '' ) ) ), 0, 40 );
 	$e = mxbo_alle( $uid ); $heute = mxbo_tag( time() ); $n = 0; foreach ( $e as $x ) { if ( mxbo_tag( $x['ts'] ) === $heute ) { $n++; } }
 	if ( $n >= 150 ) { wp_send_json_error( 'Für heute reicht es. Bis morgen!' ); }
-	$e[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 'k' => $k, 'w' => $w, 't' => $no ); mxbo_speichern( $uid, $e );
-	wp_send_json_success( array( 'heute' => mxbo_heute_html( $uid ), 'aus' => mxbo_auswertung_html( $uid ) ) );
+	$e[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 'k' => $k, 'w' => $w, 't' => $no, 'o' => $o ); mxbo_speichern( $uid, $e );
+	wp_send_json_success( mxbo_antwort( $uid ) );
 } );
 add_action( 'wp_ajax_mxbo_del', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
 	$id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) ); $e = array();
 	foreach ( mxbo_alle( $uid ) as $x ) { if ( ( $x['id'] ?? '' ) !== $id ) { $e[] = $x; } }
-	mxbo_speichern( $uid, $e ); wp_send_json_success( array( 'heute' => mxbo_heute_html( $uid ), 'aus' => mxbo_auswertung_html( $uid ) ) );
+	mxbo_speichern( $uid, $e ); wp_send_json_success( mxbo_antwort( $uid ) );
 } );
 
 // ---------------------------------------------------------------------------
@@ -55,10 +69,11 @@ function mxbo_css() {
 	return '<style>'
 	. '.mxbo{color:#14112b;line-height:1.55;font-size:16px}.mxbo *{box-sizing:border-box}.mxbo h2{margin:0 0 4px;font-size:22px;color:#14112b}.mxbo h3{margin:0 0 8px;font-size:18px;color:#14112b}.mxbo h4{margin:12px 0 4px;font-size:16px;color:#14112b}.mxbo p{margin:0 0 10px}'
 	. '.mxbo-lead{color:#5a567a;margin:0 0 14px!important}'
-	. '.mxbo-nav{display:flex;gap:6px;margin:0 0 14px;padding:6px;border-radius:18px;background:linear-gradient(135deg,#2a1670,#5b34d1)}.mxbo-nav button{flex:1 1 0;min-width:0;min-height:44px;border:0;border-radius:13px;background:transparent;color:#e6e1ff;font-weight:700;font-size:14px;cursor:pointer;padding:6px 4px;line-height:1.15;box-shadow:none}.mxbo-nav button.on{background:#fff;color:#2a1670}'
-	. '.mxbo-pane{display:none}.mxbo-pane.on{display:block}'
+	. '.mxbo-nav{display:flex;gap:6px;margin:0 0 12px;padding:6px;border-radius:18px;background:linear-gradient(135deg,#2a1670,#5b34d1)}.mxbo-nav button{flex:1 1 0;min-width:0;min-height:46px;border:0;border-radius:13px;background:transparent;color:#e6e1ff;font-weight:700;font-size:15px;cursor:pointer;padding:6px 4px;line-height:1.15;box-shadow:none}.mxbo-nav button.on{background:#fff;color:#2a1670}'
+	. '.mxbo-sub{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.mxbo-sub button{flex:1 1 0;min-width:0;min-height:40px;border:1px solid #b9a6f5;border-radius:999px;background:#fff;color:#4b2fd0;font-weight:700;font-size:13px;cursor:pointer;padding:6px 2px;line-height:1.15;box-shadow:none}.mxbo-sub button.on{background:#7c4dff;color:#fff;border-color:#7c4dff}'
+	. '.mxbo-pane,.mxbo-sp{display:none}.mxbo-pane.on,.mxbo-sp.on{display:block}'
 	. '.mxbo-card{background:#f5f3fb;border:1px solid #ddd5f6;border-radius:18px;padding:16px 16px 8px;margin:0 0 14px;color:#14112b}.mxbo-card.hell{background:#fff}'
-	. '.mxbo-z{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}.mxbo-z div{background:#fff;border:1px solid #ddd5f6;border-radius:14px;padding:8px 4px;text-align:center}.mxbo-z b{display:block;font-size:26px;line-height:1.1;color:#4b2fd0}.mxbo-z span{display:block;font-size:11.5px;color:#5a567a;line-height:1.2}.mxbo-z i{font-style:normal;font-size:18px}@media(max-width:560px){.mxbo-z{grid-template-columns:repeat(2,minmax(0,1fr))}.mxbo-z div{padding:8px 6px}}'
+	. '.mxbo-z{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}.mxbo-z.eins{grid-template-columns:minmax(0,1fr)}.mxbo-z div{background:#fff;border:1px solid #ddd5f6;border-radius:14px;padding:8px 4px;text-align:center}.mxbo-z b{display:block;font-size:26px;line-height:1.1;color:#4b2fd0}.mxbo-z span{display:block;font-size:11.5px;color:#5a567a;line-height:1.2}.mxbo-z i{font-style:normal;font-size:18px}@media(max-width:380px){.mxbo-z{grid-template-columns:repeat(2,minmax(0,1fr))}}'
 	. '.mxbo-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mxbo-chips button{border:1px solid #b9a6f5;background:#fff;color:#4b2fd0;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer;min-height:36px;box-shadow:none}.mxbo-chips button.on{background:#7c4dff;color:#fff;border-color:#7c4dff}'
 	. '.mxbo input[type=text],.mxbo textarea{width:100%;border:1px solid #cfc6f0;border-radius:12px;padding:10px 12px;font-size:16px;background:#fff;color:#14112b;margin:0 0 10px;font-family:inherit}.mxbo textarea{min-height:64px}'
 	. '.mxbo-go{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin:0 0 12px;box-shadow:none}.mxbo-go.rot{background:linear-gradient(135deg,#d03a38,#a62523)}.mxbo-go.gold{background:linear-gradient(135deg,#c9a13b,#a47f1f)}'
@@ -69,117 +84,216 @@ function mxbo_css() {
 	. '.mxbo-tab{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 10px}.mxbo-tab th,.mxbo-tab td{padding:6px 4px;text-align:center;border-bottom:1px solid #e6e0fa}.mxbo-tab th:first-child,.mxbo-tab td:first-child{text-align:left}'
 	. '.mxbo-bar{display:flex;align-items:center;gap:8px;margin:0 0 6px}.mxbo-bar span{flex:0 0 46%;min-width:0;font-size:14px;overflow-wrap:anywhere}.mxbo-bar i{display:block;height:10px;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#c9a13b)}.mxbo-bar b{font-size:13px;color:#4b2fd0}'
 	. '.mxbo details{background:#fff;border:1px solid #ddd5f6;border-radius:14px;margin:0 0 10px;padding:0}.mxbo summary{cursor:pointer;padding:13px 14px;font-weight:700;list-style:none}.mxbo summary::-webkit-details-marker{display:none}.mxbo summary:after{content:"+";float:right;font-size:20px;line-height:1;color:#7c4dff}.mxbo details[open] summary:after{content:"\2212"}.mxbo details>div{padding:0 14px 8px}'
-	. '.mxbo a{color:#4b2fd0}.mxbo-q{font-size:14px;color:#5a567a}'
+	. '.mxbo a{color:#4b2fd0}.mxbo-q{font-size:14px;color:#5a567a}.mxbo ul.mxbo-pt{margin:0 0 10px;padding-left:20px}.mxbo ul.mxbo-pt li{margin:0 0 5px}'
 	. '</style>';
 }
 
-function mxbo_heute_html( $uid ) {
-	$e = mxbo_alle( $uid ); $heute = mxbo_tag( time() ); $z = mxbo_zaehlen( $e, $heute, $heute ); $arten = mxbo_arten();
-	$h = '<div class="mxbo-z">';
-	foreach ( $arten as $k => $a ) { $h .= '<div><i>' . $a[0] . '</i><b>' . (int) $z[ $k ] . '</b><span>' . esc_html( $a[1] ) . '</span></div>'; }
+function mxbo_heute_html( $uid, $g = 'a' ) {
+	$e = mxbo_alle( $uid ); $heute = mxbo_tag( time() ); $z = mxbo_zaehlen( $e, $heute, $heute ); $arten = mxbo_arten(); $ks = mxbo_gruppen()[ $g ];
+	$h = '<div class="mxbo-z' . ( 1 === count( $ks ) ? ' eins' : '' ) . '">';
+	foreach ( $ks as $k ) { $a = $arten[ $k ]; $h .= '<div><i>' . $a[0] . '</i><b>' . (int) $z[ $k ] . '</b><span>' . esc_html( 'a' === $k ? 'Aspektwechsel heute' : $a[1] ) . '</span></div>'; }
 	$h .= '</div>';
-	$heut = array_reverse( array_filter( $e, function ( $x ) use ( $heute ) { return mxbo_tag( $x['ts'] ) === $heute; } ) );
+	$heut = array_reverse( array_filter( $e, function ( $x ) use ( $heute, $ks ) { return mxbo_tag( $x['ts'] ) === $heute && in_array( $x['k'], $ks, true ); } ) );
 	if ( ! $heut ) { return $h . '<p class="mxbo-q">Heute ist noch nichts eingetragen. Ein Eintrag dauert nur ein paar Sekunden.</p>'; }
 	$h .= '<ul class="mxbo-liste">';
 	foreach ( $heut as $x ) {
 		$a = $arten[ $x['k'] ] ?? array( '•', '' );
-		$h .= '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b>' . ( '' !== $x['w'] ? ': ' . esc_html( $x['w'] ) : '' ) . '<small>' . esc_html( wp_date( 'H:i', (int) $x['ts'] ) ) . ' Uhr' . ( '' !== $x['t'] ? ' · ' . esc_html( $x['t'] ) : '' ) . '</small></span><button type="button" class="x" data-id="' . esc_attr( $x['id'] ) . '" aria-label="Eintrag löschen">✕</button></li>';
+		$h .= '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b>' . ( '' !== $x['w'] ? ': ' . esc_html( $x['w'] ) : '' ) . '<small>' . esc_html( wp_date( 'H:i', (int) $x['ts'] ) ) . ' Uhr' . ( ! empty( $x['o'] ) ? ' · ' . esc_html( $x['o'] ) : '' ) . ( '' !== $x['t'] ? ' · ' . esc_html( $x['t'] ) : '' ) . '</small></span><button type="button" class="x" data-id="' . esc_attr( $x['id'] ) . '" aria-label="Eintrag löschen">✕</button></li>';
 	}
 	return $h . '</ul>';
 }
 
-function mxbo_auswertung_html( $uid ) {
-	$e = mxbo_alle( $uid ); $arten = mxbo_arten(); $t0 = strtotime( mxbo_tag( time() ) . ' 12:00:00 UTC' );
+function mxbo_balken( $liste, $max_w = 40 ) {
+	if ( ! $liste ) { return ''; } $max = max( $liste ); $h = '';
+	foreach ( $liste as $nm => $n ) { $h .= '<div class="mxbo-bar"><span>' . esc_html( $nm ) . '</span><i style="width:' . (int) round( $max_w * $n / $max ) . '%"></i><b>' . (int) $n . '</b></div>'; }
+	return $h;
+}
+
+function mxbo_auswertung_html( $uid, $g = 'a' ) {
+	$e = mxbo_alle( $uid ); $arten = mxbo_arten(); $ks = mxbo_gruppen()[ $g ]; $t0 = strtotime( mxbo_tag( time() ) . ' 12:00:00 UTC' );
+	$von = gmdate( 'Y-m-d', $t0 - 29 * DAY_IN_SECONDS );
 	$h = '<h3>Letzte 7 Tage</h3><table class="mxbo-tab"><tr><th>Tag</th>';
-	foreach ( $arten as $a ) { $h .= '<th title="' . esc_attr( $a[1] ) . '">' . $a[0] . '</th>'; }
+	foreach ( $ks as $k ) { $h .= '<th title="' . esc_attr( $arten[ $k ][1] ) . '">' . $arten[ $k ][0] . '</th>'; }
 	$h .= '</tr>';
-	for ( $i = 0; $i < 7; $i++ ) { $d = gmdate( 'Y-m-d', $t0 - $i * DAY_IN_SECONDS ); $z = mxbo_zaehlen( $e, $d, $d ); $h .= '<tr><td>' . esc_html( 0 === $i ? 'Heute' : wp_date( 'D j.n.', strtotime( $d . ' 12:00:00 UTC' ) ) ) . '</td>'; foreach ( $arten as $k => $a ) { $h .= '<td>' . ( $z[ $k ] ? '<b>' . (int) $z[ $k ] . '</b>' : '·' ) . '</td>'; } $h .= '</tr>'; }
+	for ( $i = 0; $i < 7; $i++ ) { $d = gmdate( 'Y-m-d', $t0 - $i * DAY_IN_SECONDS ); $z = mxbo_zaehlen( $e, $d, $d ); $h .= '<tr><td>' . esc_html( 0 === $i ? 'Heute' : wp_date( 'D j.n.', strtotime( $d . ' 12:00:00 UTC' ) ) ) . '</td>'; foreach ( $ks as $k ) { $h .= '<td>' . ( $z[ $k ] ? '<b>' . (int) $z[ $k ] . '</b>' : '·' ) . '</td>'; } $h .= '</tr>'; }
 	$h .= '</table>';
-	$ges = mxbo_zaehlen( $e ); $h .= '<p><b>Insgesamt:</b> ' . (int) $ges['a'] . ' Aspektwechsel · ' . (int) $ges['b'] . ' Bewusstseinsbrüche · ' . (int) $ges['r'] . ' Realitätsbrüche · ' . (int) $ges['s'] . ' Realitätssprünge</p>';
-	$von = gmdate( 'Y-m-d', $t0 - 29 * DAY_IN_SECONDS ); $top = array();
-	foreach ( $e as $x ) { if ( 'a' === $x['k'] && '' !== $x['w'] && mxbo_tag( $x['ts'] ) >= $von ) { $top[ $x['w'] ] = ( $top[ $x['w'] ] ?? 0 ) + 1; } }
-	arsort( $top ); $top = array_slice( $top, 0, 6, true );
-	if ( $top ) {
-		$h .= '<h3>Deine häufigsten Aspekte (30 Tage)</h3><p class="mxbo-q">Das sind die Kammern deines Rades, die du am meisten anwählst.</p>'; $max = max( $top );
-		foreach ( $top as $nm => $n ) { $h .= '<div class="mxbo-bar"><span>' . esc_html( $nm ) . '</span><i style="width:' . (int) round( 40 * $n / $max ) . '%"></i><b>' . (int) $n . '</b></div>'; }
-	} else { $h .= '<p class="mxbo-q">Sobald du Aspekte mit Namen einträgst, siehst du hier, welche du am häufigsten anwählst.</p>'; }
-	$bru = array_filter( $e, function ( $x ) { return in_array( $x['k'], array( 'b', 'r', 's' ), true ); } );
-	if ( $bru ) {
-		$h .= '<h3>Letzte Brüche und Sprünge</h3><ul class="mxbo-liste">'; $n = 0;
-		foreach ( array_reverse( $bru ) as $x ) { if ( ++$n > 8 ) { break; } $a = $arten[ $x['k'] ]; $h .= '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b> · ' . esc_html( wp_date( 'j.n. H:i', (int) $x['ts'] ) ) . ( '' !== $x['w'] ? '<small>' . esc_html( $x['w'] ) . '</small>' : '' ) . ( '' !== $x['t'] ? '<small>' . esc_html( $x['t'] ) . '</small>' : '' ) . '</span></li>'; }
-		$h .= '</ul>';
+	$ges = mxbo_zaehlen( $e ); $t = array(); foreach ( $ks as $k ) { $t[] = (int) $ges[ $k ] . ' ' . ( 'a' === $k ? 'Aspektwechsel' : $arten[ $k ][1] . ( 1 === (int) $ges[ $k ] ? '' : ( 's' === $k ? 'sprünge' : 'e' ) ) ); }
+	$h .= '<p><b>Insgesamt:</b> ' . esc_html( implode( ' · ', $t ) ) . '</p>';
+	$mine = array_filter( $e, function ( $x ) use ( $ks, $von ) { return in_array( $x['k'], $ks, true ) && mxbo_tag( $x['ts'] ) >= $von; } );
+	if ( 'a' === $g ) {
+		$top = array(); $sit = array(); $std = array_fill( 0, 24, 0 );
+		foreach ( $mine as $x ) { if ( '' !== $x['w'] ) { $top[ $x['w'] ] = ( $top[ $x['w'] ] ?? 0 ) + 1; } if ( ! empty( $x['o'] ) ) { $sit[ $x['o'] ] = ( $sit[ $x['o'] ] ?? 0 ) + 1; } $std[ (int) wp_date( 'G', (int) $x['ts'] ) ]++; }
+		arsort( $top ); arsort( $sit ); $top = array_slice( $top, 0, 6, true ); $sit = array_slice( $sit, 0, 6, true );
+		if ( $top ) { $h .= '<h3>Deine häufigsten Aspekte (30 Tage)</h3><p class="mxbo-q">Das sind die Kammern deines Rades, die du am meisten anwählst.</p>' . mxbo_balken( $top ); }
+		else { $h .= '<p class="mxbo-q">Sobald du Aspekte mit Namen einträgst, siehst du hier, welche du am häufigsten anwählst.</p>'; }
+		if ( $sit ) { $h .= '<h3>Wo wechselst du? (30 Tage)</h3><p class="mxbo-q">Das sind deine Wechselstellen. Dort lohnt sich der 3-Sekunden-Stopp.</p>' . mxbo_balken( $sit ); }
+		if ( count( $mine ) >= 5 ) { $b = array_keys( $std, max( $std ) ); $h .= '<p class="mxbo-q">Die meisten Wechsel bemerkst du gegen <b>' . (int) $b[0] . ' Uhr</b>.</p>'; }
+	} else {
+		$top = array(); foreach ( $mine as $x ) { if ( '' !== $x['w'] ) { $top[ $x['w'] ] = ( $top[ $x['w'] ] ?? 0 ) + 1; } }
+		arsort( $top ); $top = array_slice( $top, 0, 6, true );
+		if ( $top ) { $h .= '<h3>Was du am häufigsten bemerkst (30 Tage)</h3>' . mxbo_balken( $top ); }
+		$bru = array_filter( $e, function ( $x ) use ( $ks ) { return in_array( $x['k'], $ks, true ); } );
+		if ( $bru ) {
+			$h .= '<h3>Letzte Einträge</h3><ul class="mxbo-liste">'; $n = 0;
+			foreach ( array_reverse( $bru ) as $x ) { if ( ++$n > 8 ) { break; } $a = $arten[ $x['k'] ]; $h .= '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b> · ' . esc_html( wp_date( 'j.n. H:i', (int) $x['ts'] ) ) . ( '' !== $x['w'] ? '<small>' . esc_html( $x['w'] ) . '</small>' : '' ) . ( '' !== $x['t'] ? '<small>' . esc_html( $x['t'] ) . '</small>' : '' ) . '</span></li>'; }
+			$h .= '</ul>';
+		} else { $h .= '<p class="mxbo-q">Noch nichts eingetragen. Nach ein paar Wochen siehst du hier, ob sich ein Muster zeigt.</p>'; }
 	}
 	return $h;
 }
 
-function mxbo_beobachten_html( $uid ) {
-	$chips = ''; foreach ( mxbo_aspekte() as $a ) { $chips .= '<button type="button" data-w="' . esc_attr( $a ) . '">' . esc_html( $a ) . '</button>'; }
-	$h = '<div class="mxbo-card"><div class="mxbo-art"><h3>🎭 Aspekt gewechselt</h3><small>Du bemerkst, dass du gerade eine andere Rolle trägst: andere Stimme, anderer Ausdruck, andere Stimmung. Wähle den Aspekt aus, wenn du ihn benennen kannst. Wenn nicht, trage einfach +1 ein.</small>'
-		. '<div class="mxbo-chips" id="mxbo-chips">' . $chips . '</div><input type="text" id="mxbo-eigen" maxlength="60" placeholder="Anderer Aspekt (zum Beispiel: Die Perfektionistin)" aria-label="Anderer Aspekt"><button type="button" class="mxbo-go" data-k="a">+1 Aspektwechsel eintragen</button></div></div>';
-	$h .= '<div class="mxbo-card"><h3>Brüche und Sprünge</h3><p class="mxbo-q">Schreib kurz dazu, was genau war. Das hilft dir später, Muster zu erkennen. Nichts muss gedeutet werden.</p><textarea id="mxbo-notiz" maxlength="300" placeholder="Was war los? (Ort, Uhrzeit, was war vorher anders?)" aria-label="Notiz"></textarea>';
-	foreach ( array( 'b' => '', 'r' => 'rot', 's' => 'gold' ) as $k => $cl ) { $a = mxbo_arten()[ $k ]; $h .= '<button type="button" class="mxbo-go ' . $cl . '" data-k="' . $k . '">' . $a[0] . ' ' . esc_html( $a[1] ) . ' eintragen</button><p class="mxbo-q" style="margin:-6px 0 12px">' . esc_html( $a[2] ) . '</p>'; }
-	$h .= '</div>';
-	$h .= '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute">' . mxbo_heute_html( $uid ) . '</div></div>';
-	return $h;
+function mxbo_chips( $id, $liste ) {
+	$c = ''; foreach ( $liste as $a ) { $c .= '<button type="button" data-w="' . esc_attr( $a ) . '">' . esc_html( $a ) . '</button>'; }
+	return '<div class="mxbo-chips" id="' . esc_attr( $id ) . '">' . $c . '</div>';
 }
 
-function mxbo_verstehen_html() {
+// ---- Reiter 1: Aspekte -----------------------------------------------------
+function mxbo_a_eintragen( $uid ) {
+	$h = '<div class="mxbo-card"><div class="mxbo-art"><h3>🎭 Aspekt gewechselt</h3><small>Du bemerkst, dass du gerade eine andere Rolle trägst: andere Stimme, anderer Ausdruck, andere Stimmung. Wähle den Aspekt aus, wenn du ihn benennen kannst. Wenn nicht, trage einfach +1 ein.</small>'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Welcher Aspekt?</b></p>' . mxbo_select()
+		. '<input type="text" id="mxbo-eigen" maxlength="60" placeholder="Anderer Aspekt (zum Beispiel: Die Perfektionistin)" aria-label="Anderer Aspekt">'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wo oder mit wem?</b> (freiwillig)</p>' . mxbo_chips( 'mxbo-sit-a', mxbo_situationen() )
+		. '<button type="button" class="mxbo-go" data-k="a">+1 Aspektwechsel eintragen</button></div></div>';
+	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-a">' . mxbo_heute_html( $uid, 'a' ) . '</div></div>';
+}
+
+function mxbo_a_wissen() {
 	return '<div class="mxbo-card hell"><h3>Du bist nicht dein Ego</h3>'
-	. '<p>Jeder kennt das Ego. Aus unserer Sicht besteht es aus vielen <b>Aspekten</b>, also Rollen und Charakterzügen: der Wütende, der Ängstliche, der Optimist, der Tollpatsch, der Verliebte. Je nach Situation wählt dein Ego einen davon an. Das geschieht meist, ohne dass du es merkst.</p>'
-	. '<p>Du kennst das: Mit deinem Partner sprichst du anders als mit deinem Chef, bei einer Behörde wieder anders. Die Stimme, der Gesichtsausdruck, die Haltung und sogar das Gefühl ändern sich. Du trägst dann eine andere Rolle, als wärst du kurz ein anderer Mensch.</p></div>'
+	. '<p>Jeder kennt das Ego, auch wenn er das Wort selten benutzt. Eckhart Tolle nennt es ein „Phantomselbst“: ein falsches Selbst, das entsteht, während wir heranwachsen und konditioniert werden. Es besteht aus Verstandesaktivität, und wir halten uns für diese Gedanken. Das nennt Tolle die unbewusste <b>Identifikation mit dem Verstand</b>.</p>'
+	. '<p>Das Ego lebt von Vergangenheit und Zukunft. Den jetzigen Moment sieht es „durch die Augen der Vergangenheit“. Jonathan beschreibt den Verstand als Strategen und Taktiker, der seine Position sichern will. Es geht nicht darum, den Verstand loszuwerden. Er ist ein praktisches Werkzeug. Das Ziel ist Flexibilität: ihn ein- und ausschalten zu können, statt von ihm geschaltet zu werden.</p>'
+	. '<p>Aus unserer Sicht besteht das Ego aus vielen <b>Aspekten</b>: Rollen, Charaktere, „Emotionsträger“. Je nach Situation wählt dein Ego einen davon an, meist ohne dass du es merkst.</p>'
+	. '<p>Du kennst das: Mit deinem Partner sprichst du anders als mit deinem Chef, bei einer Behörde wieder anders. Stimme, Gesichtsausdruck, Haltung und sogar das Gefühl ändern sich. Du trägst dann eine andere Rolle, als wärst du kurz ein anderer Mensch.</p></div>'
 	. '<div class="mxbo-card hell"><h3>Das Rad mit den 12 Kammern</h3>'
 	. '<p>Stell dir ein Roulette-Rad mit 12 Kammern vor. Aus diesen wählst du im Alltag ständig die Rolle, die du gerade brauchst. Meist sind es <b>vier Hauptaspekte</b> und <b>acht Nebenaspekte</b>. Mit den vier Hauptaspekten meisterst du den Alltag. In Wahrheit gibt es viel mehr: Nicki hat in der Dissoziation eine riesige „Halle der Aspekte“ mit Hunderten Aspekten gesehen. Jeder bringt eine eigene Fähigkeit mit.</p>'
 	. '<h4>Wie kommen die Aspekte aufs Rad?</h4><p>Schon als Kind lernst du, welcher Aspekt bei anderen etwas auslöst, was dir Vorteile bringt. Wer mit dem Schüchternen oder dem Tollpatsch Sympathie bekam, nimmt diesen Aspekt mit ins Erwachsenenleben. Das Ego wählt, was den größten Vorteil verspricht.</p>'
 	. '<h4>Jeder Aspekt hat zwei Seiten</h4><p>Wut gibt dir Energie, kann aber andere abschrecken. Der Optimist beflügelt andere, wirkt aber manchmal naiv. Der Pessimist wirkt klug, trägt aber oft eine versteckte Hoffnung. Es geht nicht darum, Aspekte zu bewerten oder wegzumachen. Es geht darum, sie kennenzulernen und bewusst zu wählen.</p></div>'
 	. '<div class="mxbo-card hell"><h3>Der Beobachter</h3>'
-	. '<p>Der <b>Beobachter</b> ist der Teil in dir, der zusieht, ohne zu bewerten. Er identifiziert sich nicht mit dem, was gerade läuft: nicht mit der Wut, nicht mit der Angst, nicht mit dem Gedanken. Er bemerkt nur: „Aha, jetzt ist der Wütende am Steuer.“</p>'
-	. '<p>In der spirituellen Dissoziation ist es das Ziel, diesen Beobachter zu erreichen. Von dort aus siehst du die Welt, wie sie ist, jenseits aller Vorurteile und Erwartungen, die dir von Kindheit an beigebracht wurden. Das üben wir hier in klein: im Alltag, ohne Technik, ohne Vorkenntnisse.</p>'
+	. '<p>Der <b>Beobachter</b> ist der Teil in dir, der zusieht, ohne zu bewerten. Er identifiziert sich nicht mit dem, was gerade läuft: nicht mit der Wut, nicht mit der Angst, nicht mit dem Gedanken. Er bemerkt nur: „Aha, jetzt ist der Wütende am Steuer.“ Er sieht, wie die Dinge sind, ohne Erwartungen und ohne Vorurteile.</p>'
+	. '<p>Tolle sagt dazu schlicht: „Beobachte deinen Verstand, und du wirst sehen, dass es so ist.“ In den Kommentaren auf matrixblogger.de wird der Weg so beschrieben: Gedanken ohne Bewertung durchlassen, oder sich fragen, was die Sinne gerade liefern und wie der Körper reagiert. Dadurch wird der Mechanismus des Verstandes erkennbar.</p>'
 	. '<div class="mxbo-tip"><b>Der erste Schritt:</b> Mach dir bewusst, welchen Aspekt du in welcher Situation anwählst. Das reicht. Zählen hilft dabei, denn was du zählst, bemerkst du.</div></div>'
-	. '<div class="mxbo-card hell"><h3>Bewusstseinsbrüche, Realitätsbrüche und Realitätssprünge</h3>'
-	. '<p>Wer beobachtet, bemerkt irgendwann Momente, in denen etwas nicht ganz glatt läuft. Wir unterscheiden drei Arten. Das ist unsere persönliche Sicht und Erfahrung, kein Anspruch auf absolute Wahrheit.</p>'
-	. '<details><summary>🌀 Bewusstseinsbruch</summary><div><p>Dein Bewusstsein „reißt“ für einen Moment. Typisch: eine <b>Zeitlücke</b> („Wo ist die Zeit hin?“), ein Augenblick plötzlicher <b>Fremdheit oder Orientierungslosigkeit</b>, ein Aussetzer nach dem Aufwachen, in dem du nicht weißt, wo oder wer du gerade bist.</p><p>Solche Momente sind für den Beobachter wertvoll, denn der Autopilot ist kurz aus. Statt sie zu übergehen, halte kurz inne und notiere sie.</p></div></details>'
-	. '<details><summary>⚡ Realitätsbruch</summary><div><p>Etwas passt nicht ins Bild, es wirkt wie ein <b>Fehler in der Matrix</b>: ein starkes <b>Déjà-vu</b>, ein <b>unmöglicher Zufall</b>, mehrere Menschen in derselben Kleidung, Menschen, die sich auf einmal sonderbar verhalten, oder plötzlich reden alle um dich herum über dasselbe Thema.</p></div></details>'
-	. '<details><summary>🔀 Realitätssprung</summary><div><p>Du merkst, dass etwas <b>anders ist als vorher</b>: ein Gegenstand, ein Ort, eine Aussage, an die du dich anders erinnerst. Aus unserer Sicht kann das ein Wechsel der Zeitlinie sein, ein „Reality Shift“. Bekannt ist der Mandela-Effekt: Viele erinnern sich an etwas anders, als es heute ist.</p><p>Bei kollektiven Wechseln fällt es kaum auf, weil die neue Version sofort selbstverständlich wirkt. Darum gilt: <b>sofort aufschreiben</b>, mit Datum, und wenn möglich mit Beleg (Foto, Nachricht).</p></div></details>'
-	. '<div class="mxbo-warn"><b>Nüchtern bleiben:</b> Unsere Erinnerung kann uns täuschen. Deshalb sammeln wir erst, ohne zu deuten. Nach ein paar Wochen siehst du in der Auswertung, ob sich ein Muster zeigt. Wenn dich solche Erlebnisse ängstigen oder du dich im Alltag beeinträchtigt fühlst, sprich bitte mit einer Ärztin, einem Arzt oder einer Therapeutin. Das ist kein Widerspruch zu Spiritualität.</div></div>'
-	. '<div class="mxbo-card hell"><h3>Mehr dazu</h3><p>Hintergründe von Jonathan und Nicki:</p><ul class="mxbo-steps">'
-	. '<li><a href="https://youtu.be/biazZrY5FJQ" target="_blank" rel="noopener">Video: Die 12 Aspekte und Rollen (Teil 1)</a></li>'
-	. '<li><a href="https://www.matrixblogger.de/die-dissoziation/" target="_blank" rel="noopener">Technik: Die Dissoziation und der Beobachter</a></li>'
-	. '<li><a href="https://www.matrixblogger.de/zeitlinienwechsel-und-realitaet-veraendern-mit-dissoziation/" target="_blank" rel="noopener">Zeitlinienwechsel und Realität verändern</a></li>'
-	. '<li><a href="https://www.matrixblogger.de/verblueffende-fehler-in-der-matrix-anomalien/" target="_blank" rel="noopener">Fehler und Anomalien in der Matrix</a></li>'
-	. '<li><a href="https://www.matrixblogger.de/fuer-anfaenger-was-ist-dissoziation-was-ist-spirituelle-dissoziation/" target="_blank" rel="noopener">Für Anfänger: Was ist spirituelle Dissoziation?</a></li></ul></div>';
+	. '<div class="mxbo-card hell"><h3>Dein Weg vom Mitspieler zum Beobachter</h3>'
+	. '<p>Jonathan beschreibt in seinen Artikeln zur spirituellen Dissoziation fünf Stufen. Die ersten drei betreffen genau das, was du hier übst:</p>'
+	. '<ol class="mxbo-steps"><li><b>Selbstbeobachtung und Distanz.</b> Du beobachtest dich verstärkt selbst, zum Beispiel im Gespräch: dein Verhalten, deine Stimme, als sähst du dir von außen zu. Das unterbricht den automatischen Fluss der Gedanken.</li>'
+	. '<li><b>Selbsthinterfragung.</b> Du fragst dich: Warum reagiere ich so? Wer reagiert da?</li>'
+	. '<li><b>Wahrnehmung der Persönlichkeitsaspekte.</b> Du erkennst deine Rollen und auch die der anderen. Menschen als Schauspieler zu sehen, die Rollen spielen, gilt in dieser Lehre als Zeichen von Fortschritt. Dazu kommt eine stärkere Beobachterposition und mehr Empathie.</li>'
+	. '<li><b>Wahrnehmung des wahren Selbst.</b></li><li><b>Integration des wahren Selbst.</b></li></ol>'
+	. '<p class="mxbo-q">Die Stufen 4 und 5 sind Zukunftsmusik. Hier in der Kachel geht es um die Stufen 1 bis 3.</p></div>'
+	. '<div class="mxbo-card hell"><h3>Wie die Psyche aufgebaut sein kann</h3>'
+	. '<p>Jonathan beschreibt in einem Artikel ein persönliches Modell mit sechs Teilen. Es ist seine Sicht und kein wissenschaftlich belegter Befund:</p>'
+	. '<ol class="mxbo-steps"><li><b>Das Alltags-Ich (Ego):</b> zuständig für die Alltagsrealität. Es schätzt Chancen und Risiken ab und blendet andere Realitäten aus, damit du deine Pflichten erledigen kannst.</li>'
+	. '<li><b>Andere Egos auf dem Zeitstrahl:</b> Selbste aus anderen Epochen. Aus höherer Sicht existieren alle Leben gleichzeitig.</li>'
+	. '<li><b>Persönlichkeitsaspekte:</b> Jedes Ego besteht aus meist zwölf Aspekten. Das Ego wählt nur wenige für sein Selbstbild aus.</li>'
+	. '<li><b>Alternative Selbste:</b> Egos aus parallelen Realitäten, die unabhängig leben.</li>'
+	. '<li><b>Der Schauspieler (inneres Ich):</b> wählt die Aspekte bewusst aus: Gedanken, Gefühle, Charaktere, Fähigkeiten und Handlungen. Dem entspricht am ehesten der Beobachter, der entscheidet, statt mitzulaufen.</li>'
+	. '<li><b>Das Traumselbst:</b> bewegt sich in alternativen Realitäten und hat einen Überblick über alle Egos und Selbste.</li></ol>'
+	. '<p>Zusammen bilden sie die „Ganzheit des Selbst“ (auch höheres Selbst, Seele oder Gesamtpersönlichkeit genannt). Die spirituelle Suche besteht in dieser Sicht darin, diese Ganzheit wieder zu erreichen. Das ist immer eine persönliche Angelegenheit.</p></div>'
+	. '<div class="mxbo-warn"><b>Gut zu wissen:</b> Die Techniken zur Dissoziation sind laut Jonathan nicht für Menschen mit labiler Psyche gedacht. Wenn du dich beim Beobachten unwohl, ängstlich oder losgelöst fühlst, hör auf, öffne die Augen, spür deine Füße am Boden und sprich bei Bedarf mit einer Vertrauensperson oder einer Fachperson. Beobachten heißt nicht, sich zu verlieren.</div>'
+	. mxbo_links( array(
+		array( 'https://youtu.be/biazZrY5FJQ', 'Video: Die 12 Aspekte und Rollen (Teil 1)' ),
+		array( 'https://www.matrixblogger.de/fragen-antworten-wie-ist-die-psyche-aufgebaut/', 'Fragen und Antworten: Wie ist die menschliche Psyche aufgebaut?' ),
+		array( 'https://www.matrixblogger.de/ego-und-verstand/', 'Ego und Verstand (Zitat von Eckhart Tolle)' ),
+		array( 'https://www.matrixblogger.de/die-dissoziation/', 'Technik: Die Dissoziation und der Beobachter' ),
+		array( 'https://www.matrixblogger.de/fuer-anfaenger-was-ist-dissoziation-was-ist-spirituelle-dissoziation/', 'Für Anfänger: Was ist spirituelle Dissoziation?' ),
+	) );
 }
 
-function mxbo_werkzeug_html() {
+function mxbo_select() {
+	$o = '<option value="">Aspekt auswählen …</option>'; foreach ( mxbo_aspekte() as $a ) { $o .= '<option value="' . esc_attr( $a ) . '">' . esc_html( $a ) . '</option>'; }
+	return '<select id="mxbo-asp" aria-label="Aspekt auswählen" style="width:100%;min-height:48px;border:1px solid #cfc6f0;border-radius:12px;padding:10px 12px;font-size:16px;background:#fff;color:#14112b;margin:0 0 10px">' . $o . '</select>';
+}
+function mxbo_links( $l ) {
+	$h = '<div class="mxbo-card hell"><h3>Mehr dazu</h3><p>Hintergründe von Jonathan und Nicki:</p><ul class="mxbo-steps">';
+	foreach ( $l as $x ) { $h .= '<li><a href="' . esc_url( $x[0] ) . '" target="_blank" rel="noopener">' . esc_html( $x[1] ) . '</a></li>'; }
+	return $h . '</ul></div>';
+}
+
+function mxbo_a_werkzeug() {
 	return '<p class="mxbo-lead">Kleine Übungen, mit denen du zum Beobachter wirst. Such dir eine aus und bleib eine Woche dabei.</p>'
-	. '<div class="mxbo-card hell"><details open><summary>1. Der 3-Sekunden-Stopp</summary><div><ol class="mxbo-steps"><li>Halte mehrmals am Tag kurz inne, zum Beispiel beim Türöffnen, vor einem Gespräch oder beim Griff zum Handy.</li><li>Frage dich: <b>„Wer ist gerade am Steuer?“</b></li><li>Prüfe: Wie klingt meine Stimme? Wie ist meine Haltung? Welche Stimmung ist da?</li><li>Benenne den Aspekt, wenn du kannst, und trage ihn unter „Beobachten“ ein.</li></ol></div></details>'
+	. '<div class="mxbo-card hell"><details open><summary>1. Der 3-Sekunden-Stopp</summary><div><ol class="mxbo-steps"><li>Halte mehrmals am Tag kurz inne, zum Beispiel beim Türöffnen, vor einem Gespräch oder beim Griff zum Handy.</li><li>Frage dich: <b>„Wer ist gerade am Steuer?“</b></li><li>Prüfe: Wie klingt meine Stimme? Wie ist meine Haltung? Welche Stimmung ist da?</li><li>Benenne den Aspekt, wenn du kannst, und trage ihn ein.</li></ol></div></details>'
 	. '<details><summary>2. „Ich bemerke, dass …“</summary><div><p>Sag dir innerlich: <b>„Ich bemerke, dass ich wütend werde.“</b> oder <b>„Ich bemerke, dass ich denke …“</b>. Dieser kleine Zusatz schafft Abstand. Du bist nicht die Wut, du siehst sie.</p></div></details>'
-	. '<details><summary>3. Gedanken wie Wolken (5 Minuten)</summary><div><ol class="mxbo-steps"><li>Setz dich ruhig hin und atme ein paar Mal tief durch.</li><li>Beobachte deine Gedanken wie Wolken, die vorbeiziehen.</li><li>Du musst nichts stoppen und nichts bewerten. Sag dir nur: „Ich bemerke, dass ich denke …“.</li><li>Geräusche, Müdigkeit oder Unruhe sind normal. Bewerte auch sie nicht und mach einfach weiter.</li></ol></div></details>'
-	. '<details><summary>4. Einen Menschen beobachten (der leichteste Einstieg)</summary><div><p>Im Außen ist es oft leichter als bei dir selbst. Such dir <b>einen</b> Menschen aus: Partner, Mutter, Bruder, Kollege. Achte einen Tag lang darauf, wie er sich verändert, wenn er mit verschiedenen Menschen spricht oder wenn er wütend, verliebt oder müde ist: die Stimme, das Gesicht, die Haltung. Du erkennst im Außen, was du in dir trägst.</p></div></details>'
-	. '<details><summary>5. Sich beim Sprechen zuhören</summary><div><p>Hör dir in einem Gespräch selbst zu und versuch, dich von außen zu sehen. Wie klingt deine Stimme gerade? Dadurch gerät der automatische Fluss ins Stocken, und du bist für einen Moment im Beobachter.</p></div></details>'
-	. '<details><summary>6. Die Wechselstellen finden</summary><div><p>Aspekte wechseln oft an Schwellen: wenn du zur Arbeit kommst, nach Hause kommst, das Telefon klingelt oder jemand den Raum betritt. Wähle zwei Schwellen aus und achte nur auf diese. Zähle dort deine Wechsel.</p></div></details>'
-	. '<details><summary>7. Der Abend-Rückblick (3 Minuten)</summary><div><ol class="mxbo-steps"><li>Welche drei Aspekte waren heute am häufigsten am Steuer?</li><li>Was haben sie dir gebracht (Vorteil) und was gekostet (Nachteil)?</li><li>Welchen Aspekt möchtest du morgen bewusst anwählen?</li></ol><p>Schau danach in die Auswertung. So wird aus dem Gefühl ein Bild.</p></div></details>'
-	. '<details><summary>8. Momente der Fremdheit nutzen</summary><div><p>Wenn du kurz orientierungslos bist (zum Beispiel nach dem Aufwachen), geh nicht gleich weiter. Schließe die Augen und versuche dich zu erinnern, was gerade eben war. Bleib einen Atemzug lang in diesem Zwischenraum und trage ihn danach als Bewusstseinsbruch ein.</p></div></details>'
-	. '<details><summary>9. Brüche und Sprünge richtig notieren</summary><div><ol class="mxbo-steps"><li>Sofort eintragen, solange du dich genau erinnerst.</li><li>Was genau? Ort, Uhrzeit, wer war dabei?</li><li>Was war vorher anders (oder woran erinnerst du dich anders)?</li><li>Wenn möglich: Foto, Nachricht oder eine Person fragen, ob sie es auch so kennt.</li><li>Noch nicht deuten. Lies deine Einträge nach einer Woche noch einmal.</li></ol></div></details>'
-	. '<details><summary>10. Wenn es unangenehm wird</summary><div><ol class="mxbo-steps"><li>Öffne die Augen und spüre deine Füße am Boden.</li><li>Benenne fünf Dinge, die du siehst.</li><li>Trink ein Glas Wasser und atme langsam aus.</li><li>Bleib in der Gegenwart. Der Zustand geht vorüber.</li><li>Wenn Angst oder Verwirrung bleiben, sprich mit einer Vertrauensperson oder einer Fachperson.</li></ol></div></details></div>';
+	. '<details><summary>3. Sich beim Sprechen zuhören</summary><div><p>Hör dir in einem Gespräch selbst zu und versuch, dich von außen zu sehen. Wie klingt deine Stimme gerade? Wie bewegst du dich? Dadurch gerät der automatische Fluss ins Stocken, und du bist für einen Moment im Beobachter. Das ist die erste Stufe der Selbstbeobachtung.</p></div></details>'
+	. '<details><summary>4. Gedanken wie Wolken (5 Minuten)</summary><div><ol class="mxbo-steps"><li>Setz dich ruhig hin und atme ein paar Mal tief durch.</li><li>Beobachte deine Gedanken wie Wolken, die vorbeiziehen.</li><li>Du musst nichts stoppen und nichts bewerten. Sag dir nur: „Ich bemerke, dass ich denke …“.</li><li>Geräusche, Müdigkeit, Hunger oder Unruhe sind normal. Bewerte auch sie nicht und mach einfach weiter.</li></ol><p class="mxbo-q">Wichtig: Nicht erzwingen. Wer die Gedanken mit Gewalt abstellen will, bekommt Widerstand vom Ego. Wer nur zusieht, erlebt meist nach einiger Übung kurze Lücken ohne Gedanken.</p></div></details>'
+	. '<details><summary>5. Verlorener Faden nutzen</summary><div><p>Wenn du mitten im Satz den Faden verlierst oder gerade aufgewacht bist und kurz nicht weißt, woran du gedacht hast: Genau dieser Moment ist eine Tür. Halte ihn fest, schließe die Augen und versuche, dich zu erinnern, was dein letzter Gedanke war. Je länger du in dieser kurzen Leere bleibst, desto mehr bist du im Beobachter.</p></div></details>'
+	. '<details><summary>6. Einen Menschen beobachten (der leichteste Einstieg)</summary><div><p>Im Außen ist es oft leichter als bei dir selbst. Such dir <b>einen</b> Menschen aus: Partner, Mutter, Bruder, Kollege. Achte einen Tag lang darauf, wie er sich verändert, wenn er mit verschiedenen Menschen spricht oder wenn er wütend, verliebt oder müde ist: die Stimme, das Gesicht, die Haltung. Du erkennst im Außen, was du in dir trägst. Wenn du Menschen wie Schauspieler siehst, die Rollen spielen, bist du auf dem richtigen Weg.</p></div></details>'
+	. '<details><summary>7. Die Wechselstellen finden</summary><div><p>Aspekte wechseln oft an Schwellen: wenn du zur Arbeit kommst, nach Hause kommst, das Telefon klingelt oder jemand den Raum betritt. Wähle zwei Schwellen aus und achte nur auf diese. Zähle dort deine Wechsel. In der Auswertung siehst du, wo du am häufigsten wechselst.</p></div></details>'
+	. '<details><summary>8. Den Aspekt bewusst wählen</summary><div><ol class="mxbo-steps"><li>Überlege vor einer Situation (Gespräch, Amt, Streit), welcher Aspekt dir dort am meisten helfen würde.</li><li>Atme einmal aus und stell dir vor, du trittst in diese Rolle wie in ein Kostüm.</li><li>Beobachte, was sich ändert, und ob die Situation anders verläuft.</li></ol><p class="mxbo-q">Das ist die Rolle des „Schauspielers“: nicht mitgerissen werden, sondern wählen.</p></div></details>'
+	. '<details><summary>9. Die zwei Seiten eines Aspekts</summary><div><p>Such dir einen Aspekt aus, der dich öfter steuert. Schreib auf: Was bringt er mir (Vorteil)? Was kostet er mich (Nachteil)? Woher kenne ich ihn? Bei wem hat er früher funktioniert? Du bewertest ihn nicht. Du lernst ihn kennen.</p></div></details>'
+	. '<details><summary>10. Der Abend-Rückblick (3 Minuten)</summary><div><ol class="mxbo-steps"><li>Welche drei Aspekte waren heute am häufigsten am Steuer?</li><li>Was haben sie dir gebracht und was gekostet?</li><li>Welchen Aspekt möchtest du morgen bewusst anwählen?</li></ol><p>Schau danach in die Auswertung. So wird aus dem Gefühl ein Bild.</p></div></details></div>';
+}
+
+// ---- Reiter 2: Realitätssprünge --------------------------------------------
+function mxbo_s_eintragen( $uid ) {
+	$h = '<div class="mxbo-card"><h3>Brüche und Sprünge notieren</h3><p class="mxbo-q">Wähle, was es war, und schreib kurz dazu, was genau los war (Ort, Uhrzeit, was war vorher anders). Das hilft dir später, Muster zu erkennen. Nichts muss gedeutet werden.</p>'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Was war es?</b> (freiwillig)</p>' . mxbo_chips( 'mxbo-chips-s', mxbo_sprung_arten() )
+		. '<textarea id="mxbo-notiz" maxlength="300" placeholder="Was genau war los?" aria-label="Notiz"></textarea>';
+	foreach ( array( 'b' => '', 'r' => 'rot', 's' => 'gold' ) as $k => $cl ) { $a = mxbo_arten()[ $k ]; $h .= '<button type="button" class="mxbo-go ' . $cl . '" data-k="' . $k . '">' . $a[0] . ' ' . esc_html( $a[1] ) . ' eintragen</button><p class="mxbo-q" style="margin:-6px 0 12px">' . esc_html( $a[2] ) . '</p>'; }
+	$h .= '</div>';
+	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-s">' . mxbo_heute_html( $uid, 's' ) . '</div></div>';
+}
+
+function mxbo_s_wissen() {
+	return '<div class="mxbo-card hell"><h3>Wenn die Realität nicht glatt läuft</h3>'
+	. '<p>Wer beginnt, sich zu beobachten, bemerkt irgendwann Momente, in denen etwas nicht ganz glatt läuft. Jonathan sammelt auf matrixblogger.de solche Erlebnisse unter Begriffen wie „Fehler in der Matrix“, „Matrix-Glitches“, Zeitverzerrungen und Realitätswechsel. Wir unterscheiden hier drei Arten. Das ist unsere persönliche Ordnung und Erfahrung, kein Anspruch auf absolute Wahrheit.</p>'
+	. '<details><summary>🌀 Bewusstseinsbruch</summary><div><p>Ein Bewusstseinsbruch ist ein <b>Mikro-Filmriss</b>, also eine <b>winzige Veränderung</b>: Es fühlt sich an wie ein kleiner Schnitt im Film. Für einen Wimpernschlag fehlt etwas, springt etwas oder ist ein Detail anders, ohne dass du es gleich greifen kannst. Jonathan spricht bei solchen Fällen von „minimalen Realitätswechseln“, die man meist nicht bemerkt, weil man sich danach kaum daran erinnert und die neue Version sofort selbstverständlich wirkt.</p><ul class="mxbo-pt"><li>ein Gegenstand liegt <b>ein Stück weiter</b> oder an einem anderen Platz als eben</li><li>ein Detail wirkt <b>kurz anders</b> (Farbe, Form, Beschriftung, Zahl) und ist gleich wieder normal</li><li>ein <b>Mini-Aussetzer</b>: Du hast einen Moment verpasst, eine Zeitlücke von Sekunden, ein „Moment, was war gerade?“</li><li>ein Gespräch oder Geschehen springt, als wäre ein Stück herausgeschnitten</li><li>eine Kleinigkeit, an die du dich <b>anders erinnerst</b>, als sie jetzt ist</li></ul><p>Wichtig für den Beobachter: Der Autopilot ist in solchen Momenten kurz aus. Halte inne und notiere sofort, was du bemerkt hast, bevor die Erinnerung verblasst.</p></div></details><details><summary>⚡ Realitätsbruch</summary><div><p>Etwas passt nicht ins Bild. Es wirkt wie ein <b>Fehler in der Matrix</b>, aber nichts ist danach anders. Typische Beispiele aus den Artikeln:</p><ul class="mxbo-pt"><li>ein starkes <b>Déjà-vu</b></li><li>ein <b>unmöglicher Zufall</b> (Koinzidenz)</li><li>mehrere Menschen in derselben Kleidung, zum Beispiel im Bus oder Restaurant</li><li>Menschen, die sich auf einmal sonderbar verhalten</li><li>plötzlich reden alle um dich herum über dasselbe Thema</li><li><b>Freezing</b>: Menschen oder Tiere wirken mitten in der Bewegung eingefroren</li></ul></div></details>'
+	. '<details><summary>🔀 Realitätssprung</summary><div><p>Du merkst, dass etwas <b>anders ist als vorher</b>: ein Gegenstand, ein Ort, eine Aussage, an die du dich anders erinnerst. Jonathan nennt das auch Realitätsverschiebung oder Realitätswechsel. Aus unserer Sicht kann das ein Wechsel der Zeitlinie sein. Ein Beispiel aus den Leserberichten: Ein verlorener Ohrring taucht einen Monat später in einem selten genutzten Schmuckkästchen wieder auf. Oder: Eine verlorene Karte liegt plötzlich im Portemonnaie, genau als die Ersatzkarte ankommt. Ein anderes Beispiel: Eine Erinnerung, die dir (und anderen) eindeutig vorkommt, stimmt nicht mehr mit dem überein, was jetzt zu sehen ist (Mandela-Effekt).</p><p>Bei kollektiven Wechseln fällt es kaum auf, weil die neue Version sofort selbstverständlich wirkt. Darum gilt: <b>sofort aufschreiben</b>, mit Datum, und wenn möglich mit Beleg (Foto, Nachricht).</p></div></details>'
+	. '<div class="mxbo-warn"><b>Nüchtern bleiben:</b> Unsere Erinnerung kann uns täuschen. Viele solcher Berichte lassen sich auch mit Gedächtnisfehlern, Verwechslungen oder ungewöhnlichen Zufällen erklären, und die Artikel liefern keine überprüfbaren Belege. Deshalb sammeln wir erst, ohne zu deuten. Nach ein paar Wochen siehst du in der Auswertung, ob sich ein Muster zeigt.</div></div>'
+	. '<div class="mxbo-card hell"><h3>Was Jonathan darüber schreibt</h3>'
+	. '<h4>Fehler und Anomalien</h4><p>In seinem Artikel über „verblüffende Fehler in der Matrix“ nennt er fünf Gruppen: kollektive Erinnerungsfehler (Mandela-Effekt), Déjà-vu, Zeitverzerrungen und „verlorene“ Zeit, unmögliche Koinzidenzen und physikalische Unstimmigkeiten. Er meint: Eine Welt, die rein von klassischen Naturwissenschaften getragen wird, dürfte solche Fehler gar nicht aufweisen.</p>'
+	. '<h4>Zeugenberichte</h4><p>Im Artikel „10 verrückte Matrixfehler“ sammelt er zehn Berichte, zum Beispiel von einem Spielzeug, das am Strand verloren ging und mit noch anklebendem Sand vor der Haustür lag, einer Katze, die kurz nach dem Hinauslassen wieder im Zimmer sitzt, oder einem fremden Jungen, der einen mit Namen begrüßt. Er nennt die Phänomene Realitätsverschiebungen. Im Artikel über Zeitlinienwechsel beschreibt er, dass sich dabei oft nur Kleinigkeiten ändern, etwa Details aus Filmen, Logos oder Zitate. Meist merkt man es nicht, weil die Umgebung die Veränderung mitmacht. Eine rationale Erklärung gebe es nicht.</p>'
+	. '<h4>Freezing</h4><p>Beschrieben werden Menschen und Tiere, die plötzlich bewegungslos wirken, etwa ein Vogel, der in der Luft zu stehen scheint. Der Artikel nennt zehn mögliche Erklärungen, vom Hänger in der Matrix über Zeitlöcher bis zur optischen Täuschung, und lässt die Frage offen.</p>'
+	. '<h4>Realitätswechsel durch Dissoziation</h4><p>In seiner Reihe „Lebensberatung“ erzählt Jonathan die Geschichte von George, der mit spiritueller Dissoziation in eine andere Realität wechseln will, in der seine verstorbene Frau lebt. Dort steht auch die Warnung: Zu lange Dissoziation kann in einen Bereich führen, der psychische Probleme und starke Realitätsverschiebungen auslöst und Menschen desorientiert. Dosiert angewendet, könne die Technik aber helfen. Er rät außerdem, sich nicht auf eine einzige Quelle zu verlassen.</p></div>'
+	. '<div class="mxbo-card hell"><h3>Zwei Deutungen, beide ernst nehmen</h3>'
+	. '<p><b>Simulationsthese:</b> Der Philosoph Nick Bostrom argumentierte 2003, dass wir wahrscheinlich in einer Simulation leben könnten. Fehler wie Mandela-Effekt oder Freezing wären dann Hinweise auf Programmfehler oder Eingriffe.</p>'
+	. '<p><b>Gegenposition:</b> Die These ist nicht widerlegbar und damit keine wissenschaftliche Theorie. Es gibt keine Beweise, und viele Erlebnisse lassen sich mit Gedächtnis- und Wahrnehmungsprozessen erklären.</p>'
+	. '<p>Du musst dich nicht entscheiden. Der Beobachter sammelt, ohne sich festzulegen. Nach einigen Wochen siehst du in deinen eigenen Daten, was häufig vorkommt und wann.</p></div>'
+	. '<div class="mxbo-warn"><b>Wenn es dich ängstigt:</b> Wenn solche Erlebnisse dich ängstigen, häufig auftreten oder dich im Alltag beeinträchtigen (Orientierungslosigkeit, Gedächtnislücken, Gefühl der Unwirklichkeit), sprich bitte mit einer Ärztin, einem Arzt oder einer Therapeutin. Das ist kein Widerspruch zu Spiritualität.</div>'
+	. mxbo_links( array(
+		array( 'https://www.matrixblogger.de/verblueffende-fehler-in-der-matrix-anomalien/', 'Fehler und Anomalien in der Matrix' ),
+		array( 'https://www.matrixblogger.de/10-verrueckte-matrixfehler-und-matrix-glitches-teil-1/', '10 verrückte Matrixfehler und Matrix-Glitches' ),
+		array( 'https://www.matrixblogger.de/freezing-people-und-freezing-matrix/', 'Freezing People und Freezing Matrix' ),
+		array( 'https://www.matrixblogger.de/lebensberatung-dissoziation-und-physische-realitaetswechsel-teil-2/', 'Lebensberatung: Dissoziation und physische Realitätswechsel' ),
+		array( 'https://www.matrixblogger.de/die-andere-seite-realitatswechsel-mit-hindernissen/', 'Die andere Seite: Realitätswechsel mit Hindernissen' ),
+		array( 'https://www.matrixblogger.de/die-dissoziation/', 'Technik: Die Dissoziation' ),
+	) );
+}
+
+function mxbo_s_werkzeug() {
+	return '<p class="mxbo-lead">Handwerkszeug für den Beobachter von Brüchen und Sprüngen. Der Kern: notieren, prüfen, Muster suchen, nüchtern bleiben.</p>'
+	. '<div class="mxbo-card hell"><details open><summary>1. Sofort richtig notieren</summary><div><ol class="mxbo-steps"><li>Trag es ein, solange du dich genau erinnerst.</li><li>Was genau? Ort, Uhrzeit, wer war dabei?</li><li>Was war vorher anders, oder woran erinnerst du dich anders?</li><li>Wenn möglich: Foto, Nachricht oder eine Person fragen, ob sie es auch so kennt.</li><li>Noch nicht deuten. Lies deine Einträge nach einer Woche noch einmal.</li></ol></div></details>'
+	. '<details><summary>2. Der Realitäts-Check</summary><div><ol class="mxbo-steps"><li>Halte inne und atme aus.</li><li>Prüfe, was du prüfen kannst: Datum, Uhrzeit, Ort, deine Taschen, dein Handy.</li><li>Frage dich: Gab es eine einfache Erklärung (Müdigkeit, Ablenkung, ein Gedächtnisfehler, jemand hat etwas verlegt)?</li><li>Wenn nicht, notiere es trotzdem als Bruch oder Sprung. Die Einordnung kommt später.</li></ol></div></details>'
+	. '<details><summary>3. Mikro-Filmrisse einfangen</summary><div><ol class="mxbo-steps"><li>Wenn dir eine Kleinigkeit komisch vorkommt (ein Gegenstand, ein Detail, ein Aussetzer), bleib stehen.</li><li>Schau noch einmal hin und frag dich: Was genau war eben anders?</li><li>Trag es sofort als Bewusstseinsbruch ein, mit einem Stichwort wie „Tasse stand links, jetzt rechts“.</li><li>Gewöhne dir an, bei Lieblingsdingen (Schlüssel, Handy, Tasse) kurz zu merken, wo sie liegen. So fällt dir eine winzige Veränderung eher auf.</li></ol></div></details><details><summary>4. Das Beleg-Tagebuch</summary><div><p>Mach bei Auffälligem ein Foto (mit Datum) vom Ort, vom Gegenstand oder vom Bildschirm. Bei Erinnerungen, die plötzlich nicht mehr stimmen: Frag zwei andere Menschen, wie sie es in Erinnerung haben, und schreib die Antworten auf. So trennst du eigene Gedächtnisfehler von Dingen, die auch andere so erleben.</p></div></details>'
+	. '<details><summary>5. Muster suchen (1 Mal pro Woche)</summary><div><ol class="mxbo-steps"><li>Schau in die Auswertung. Wann treten Brüche gehäuft auf?</li><li>Gibt es Gemeinsamkeiten: Tageszeit, Schlafmangel, Stress, Meditation vorher, bestimmte Orte?</li><li>Was haben die Tage davor gemeinsam?</li></ol><p class="mxbo-q">Häufen sich Brüche nach wenig Schlaf oder hohem Stress, ist das eine wichtige Erkenntnis für dich.</p></div></details>'
+	. '<details><summary>6. Beobachter statt Bewerter</summary><div><p>Sag dir bei einem Bruch: „Ich bemerke, dass etwas nicht passt.“ Nicht: „Die Matrix hat einen Fehler!“ und auch nicht: „Ich spinne.“ Beides ist eine Bewertung. Der Beobachter hält fest, was ist, und lässt die Deutung offen.</p></div></details>'
+	. '<details><summary>7. Wenn der Faden reißt (Aussetzer)</summary><div><p>Wenn du kurz orientierungslos bist oder einen Moment verpasst hast: Bleib ruhig, atme aus, spür deine Füße am Boden. Frag dich: Wo bin ich? Was habe ich zuletzt getan? Meist kommt die Orientierung nach Sekunden zurück. Schließe kurz die Augen und versuche dich zu erinnern, was dein letzter Gedanke war. Trag es danach als Bewusstseinsbruch ein.</p></div></details><details><summary>8. Dosieren statt überdrehen</summary><div><p>Jonathan warnt, dass zu lange Dissoziation zu starker Desorientierung und Realitätsverschiebungen führen kann. Wenn du merkst, dass Brüche häufiger werden, je mehr du übst: Mach Pausen, übe kürzer (drei Minuten reichen), geh viel an die frische Luft, iss regelmäßig, schlaf genug. Wer Angst bekommt, stoppt.</p></div></details>'
+	. '<details><summary>9. Mit anderen vergleichen</summary><div><p>Frag in der Community oder im Freundeskreis, ob andere Ähnliches kennen. Vergleiche Berichte, ohne zu überhöhen. Wenn zwei Menschen unabhängig dasselbe erinnern, ist das eine Beobachtung wert. Wenn nur du es erinnerst, ist es ebenfalls eine, aber eine andere.</p></div></details>'
+	. '<details><summary>10. Wenn es unangenehm wird (Erdung)</summary><div><ol class="mxbo-steps"><li>Öffne die Augen und spüre deine Füße am Boden.</li><li>Benenne fünf Dinge, die du siehst.</li><li>Trink ein Glas Wasser und atme langsam aus.</li><li>Bleib in der Gegenwart. Der Zustand geht vorüber.</li><li>Wenn Angst oder Verwirrung bleiben, sprich mit einer Vertrauensperson oder einer Fachperson.</li></ol></div></details></div>';
 }
 
 function mxbo_html() {
 	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
 	$js = '<script>(function(){var R=document.getElementById("mxbo");if(!R||R.getAttribute("data-js"))return;R.setAttribute("data-js","1");var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxbo' ) ) . ';'
-		. 'function tab(n){R.querySelectorAll(".mxbo-nav button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-t")===n)});R.querySelectorAll(".mxbo-pane").forEach(function(p){p.classList.toggle("on",p.getAttribute("data-t")===n)});try{sessionStorage.setItem("mxbo_tab",n)}catch(e){}}'
+		. 'function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){}return null}'
+		. 'function tab(n){R.querySelectorAll(".mxbo-nav button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-t")===n)});R.querySelectorAll(".mxbo-pane").forEach(function(p){p.classList.toggle("on",p.getAttribute("data-t")===n)});ss("mxbo_tab",n)}'
+		. 'function sub(p,s){p.querySelectorAll(".mxbo-sub button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-s")===s)});p.querySelectorAll(".mxbo-sp").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-s")===s)});ss("mxbo_sub_"+p.getAttribute("data-t"),s)}'
 		. 'R.querySelector(".mxbo-nav").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b)tab(b.getAttribute("data-t"))});'
-		. 'var t0="beobachten";try{t0=sessionStorage.getItem("mxbo_tab")||t0}catch(e){}tab(t0);'
-		. 'var sel="";var ch=document.getElementById("mxbo-chips");if(ch)ch.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var on=b.classList.contains("on");ch.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});if(!on){b.classList.add("on");sel=b.getAttribute("data-w")}else sel="";var eg=document.getElementById("mxbo-eigen");if(eg&&!on)eg.value=""});'
-		. 'function send(f){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);return fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){document.getElementById("mxbo-heute").innerHTML=j.data.heute;var a=document.getElementById("mxbo-aus");if(a)a.innerHTML=j.data.aus;return true}alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.");return false}).catch(function(){alert("Keine Verbindung. Bitte versuche es gleich noch einmal.");return false})}'
-		. 'R.addEventListener("click",function(e){var g=e.target.closest(".mxbo-go");if(g){e.preventDefault();var k=g.getAttribute("data-k"),w="",t="";if(k==="a"){var eg=document.getElementById("mxbo-eigen");w=(eg&&eg.value.trim())||sel}else{var nt=document.getElementById("mxbo-notiz");t=nt?nt.value.trim():""}g.disabled=true;send({action:"mxbo_add",k:k,w:w,t:t}).then(function(ok){g.disabled=false;if(ok){if(k==="a"){sel="";var eg2=document.getElementById("mxbo-eigen");if(eg2)eg2.value="";R.querySelectorAll("#mxbo-chips button").forEach(function(x){x.classList.remove("on")})}else{var n2=document.getElementById("mxbo-notiz");if(n2)n2.value=""}var o=g.textContent;g.textContent="✅ Eingetragen";setTimeout(function(){g.textContent=o},1400)}});return}'
+		. 'R.querySelectorAll(".mxbo-pane").forEach(function(p){p.querySelector(".mxbo-sub").addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(b)sub(p,b.getAttribute("data-s"))});sub(p,ss("mxbo_sub_"+p.getAttribute("data-t"))||"eintragen")});'
+		. 'tab(ss("mxbo_tab")||"aspekte");'
+		. 'var sel={};R.addEventListener("click",function(e){var b=e.target.closest(".mxbo-chips button");if(!b)return;var c=b.parentNode,on=b.classList.contains("on");c.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});sel[c.id]="";if(!on){b.classList.add("on");sel[c.id]=b.getAttribute("data-w");}});'
+		. 'function put(id,h){var el=document.getElementById(id);if(el)el.innerHTML=h}'
+		. 'function send(f){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);return fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){put("mxbo-heute-a",j.data.ha);put("mxbo-heute-s",j.data.hs);put("mxbo-aus-a",j.data.aa);put("mxbo-aus-s",j.data.as);return true}alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.");return false}).catch(function(){alert("Keine Verbindung. Bitte versuche es gleich noch einmal.");return false})}'
+		. 'function clr(){R.querySelectorAll(".mxbo-chips button.on").forEach(function(x){x.classList.remove("on")});sel={};var a=document.getElementById("mxbo-eigen");if(a)a.value="";var as2=document.getElementById("mxbo-asp");if(as2)as2.value="";var n=document.getElementById("mxbo-notiz");if(n)n.value=""}'
+		. 'R.addEventListener("click",function(e){var g=e.target.closest(".mxbo-go");if(g){e.preventDefault();var k=g.getAttribute("data-k"),w="",t="",o="";if(k==="a"){var eg=document.getElementById("mxbo-eigen");var as=document.getElementById("mxbo-asp");w=(eg&&eg.value.trim())||(as?as.value:"");o=sel["mxbo-sit-a"]||""}else{w=sel["mxbo-chips-s"]||"";var nt=document.getElementById("mxbo-notiz");t=nt?nt.value.trim():""}g.disabled=true;send({action:"mxbo_add",k:k,w:w,t:t,o:o}).then(function(ok){g.disabled=false;if(ok){clr();var q=g.textContent;g.textContent="✅ Eingetragen";setTimeout(function(){g.textContent=q},1400)}});return}'
 		. 'var d=e.target.closest(".x[data-id]");if(d){e.preventDefault();if(confirm("Eintrag löschen?"))send({action:"mxbo_del",id:d.getAttribute("data-id")})}});'
 		. '})();</script>';
-	return mxbo_css() . '<div class="mxbo" id="mxbo"><h2>🎭 Beobachter</h2><p class="mxbo-lead">Werde zum Beobachter deiner selbst: Wie oft wechselst du deine Aspekte? Wann reißt der Faden oder springt die Realität? Nur du siehst deine Einträge.</p>'
-		. '<div class="mxbo-nav" role="tablist"><button type="button" data-t="beobachten">Beobachten</button><button type="button" data-t="verstehen">Verstehen</button><button type="button" data-t="werkzeug">Werkzeug</button><button type="button" data-t="auswertung">Auswertung</button></div>'
-		. '<div class="mxbo-pane" data-t="beobachten">' . mxbo_beobachten_html( $uid ) . '</div>'
-		. '<div class="mxbo-pane" data-t="verstehen">' . mxbo_verstehen_html() . '</div>'
-		. '<div class="mxbo-pane" data-t="werkzeug">' . mxbo_werkzeug_html() . '</div>'
-		. '<div class="mxbo-pane" data-t="auswertung"><div class="mxbo-card hell" id="mxbo-aus">' . mxbo_auswertung_html( $uid ) . '</div></div>'
+	$sub = '<div class="mxbo-sub"><button type="button" data-s="eintragen">Eintragen</button><button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
+	return mxbo_css() . '<div class="mxbo" id="mxbo"><h2>🎭 Beobachter</h2><p class="mxbo-lead">Werde zum Beobachter deiner selbst: Wie oft wechselst du deine Aspekte? Wo ändert sich eine Kleinigkeit, wo springt die Realität? Nur du siehst deine Einträge.</p>'
+		. '<div class="mxbo-nav" role="tablist"><button type="button" data-t="aspekte">🎭 Aspekte</button><button type="button" data-t="spruenge">🔀 Realitätssprünge</button></div>'
+		. '<div class="mxbo-pane" data-t="aspekte">' . $sub
+		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_a_eintragen( $uid ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_a_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_a_werkzeug() . '</div>'
+		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-a">' . mxbo_auswertung_html( $uid, 'a' ) . '</div></div></div>'
+		. '<div class="mxbo-pane" data-t="spruenge">' . $sub
+		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_s_eintragen( $uid ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_s_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_s_werkzeug() . '</div>'
+		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_auswertung_html( $uid, 's' ) . '</div></div></div>'
 		. '<p class="mxk-small" style="text-align:center;margin:14px 0 4px">🔒 Nur du siehst deine Einträge.</p></div>' . $js;
 }
 
