@@ -213,7 +213,7 @@ function mxtb_css() {
 .mxtb-nav a{flex:1 1 auto;min-width:0;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:15px;line-height:1.15}.mxtb-nav a.on,.mxtb-nav a.is-on{background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;border-color:#e9cf86!important;color:#241800!important}
 .mxtb,.mxtb label,.mxtb summary,.mxtb p{text-align:left!important}
 .mxtb .mxtb-chk label,.mxtb .mxtb-ch label{justify-content:flex-start!important}
-.mxtb label.mxtb-l{display:block;font-weight:700;margin:14px 0 6px}
+.mxtb label.mxtb-l{display:block;font-weight:700;margin:14px 0 6px}.mxtb label.mxtb-alma{display:flex;gap:8px;align-items:center;margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-weight:600;font-size:14px;cursor:pointer}.mxtb label.mxtb-alma input{width:20px;height:20px;margin:0}
 .mxtb .mxtb-ch{display:flex;flex-wrap:wrap;gap:8px}
 .mxtb .mxtb-ch label{position:relative;cursor:pointer}
 .mxtb .mxtb-ch input{position:absolute;opacity:0;pointer-events:none}
@@ -371,7 +371,8 @@ function mxtb_trigger_block( $i, $t, $opt, $std = '' ) {
 		. '<label class="mxtb-l">Was hat mich getriggert?</label><textarea name="' . $p . '[was]">' . esc_textarea( $t['was'] ) . '</textarea>'
 		. '<label class="mxtb-l">Wie habe ich reagiert?</label><textarea name="' . $p . '[re]">' . esc_textarea( $t['re'] ) . '</textarea>'
 		. '<label class="mxtb-l">Was war darunter (Gefühl, alte Geschichte)?</label><textarea name="' . $p . '[da]">' . esc_textarea( $t['da'] ) . '</textarea>'
-		. '<label class="mxtb-l">Wie stark? (1 = leicht, 3 = mittel, 5 = sehr stark)</label>' . mxtb_skala_html( $p . '[st]', (int) $t['st'] ) . '</div>';
+		. '<label class="mxtb-l">Wie stark? (1 = leicht, 3 = mittel, 5 = sehr stark)</label>' . mxtb_skala_html( $p . '[st]', (int) $t['st'] )
+		. ( function_exists( 'mxtr_alma_ok' ) && mxtr_alma_ok() ? '<label class="mxtb-alma"><input type="checkbox" name="' . $p . '[alma]" value="1"' . ( ! empty( $t['alma'] ) ? ' checked' : '' ) . '> 🦋 Diesen Trigger mit Alma teilen</label>' : '' ) . '</div>';
 }
 
 function mxtb_p() { return sanitize_key( wp_unslash( $_POST['p'] ?? '' ) ); }
@@ -384,7 +385,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$h .= '<p class="mxtb-dt"><b>' . esc_html( date_i18n( 'l, j. F Y', strtotime( $d . ' 12:00' ) ) ) . '</b>' . ( $x ? ' · schon eingetragen, du kannst ergänzen' : '' ) . '</p>';
 	$h .= '@@KACHELN@@';
 	$h .= '<form method="post" id="mxtb-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d ) . '">';
-	$h .= '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Alles Weitere darunter ist freiwillig.</p><textarea id="mxtb-tx" name="tx" style="min-height:170px" placeholder="Liebes Tagebuch …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>'
+	$h .= '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Alles Weitere darunter ist freiwillig.</p><textarea id="mxtb-tx" name="tx" style="min-height:170px" placeholder="Liebes Tagebuch …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>' . ( function_exists( 'mxtr_alma_ok' ) && mxtr_alma_ok() ? '<label class="mxtb-alma"><input type="checkbox" name="alma_tx" value="1"' . ( ! empty( $x['alma'] ) ? ' checked' : '' ) . '> 🦋 Diesen Tagebucheintrag mit Alma teilen</label>' : '' )
 		. '</div><div class="mxtb-pn mxtb-b" data-p="stim" style="display:none"><h3>🙂 Stimmung und Energie</h3>' . ( function_exists( 'mxtg_stimmung_html' ) ? mxtg_stimmung_html( get_current_user_id(), $d ) : '' )
 		. ( function_exists( 'mxtg_stimmung_html' ) ? '' : '<label class="mxtb-l">Wie geht es mir?</label><p class="mxk-small" style="margin:0 0 4px">Stimmung (1 = sehr schlecht, 3 = mittel, 5 = sehr gut)</p>' . mxtb_skala_html( 'st', $x['st'] ?? 0, array( '😞 1', '🙁 2', '😐 3', '🙂 4', '😊 5' ) ) )
 		. '<p class="mxk-small" style="margin:10px 0 4px">Energie (1 = leer, 3 = mittel, 5 = voller Energie)</p>' . mxtb_skala_html( 'en', $x['en'] ?? 0 )
@@ -573,6 +574,7 @@ function mxtb_liste_erweitern( &$s, $key, $aktuell, $neu ) { if ( ! $neu ) { ret
 add_action( 'admin_post_mxtb_save', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $d = mxtb_datum( $_POST['d'] ?? '' ); $fe = mxtb_felder( $s );
 	$x = array( 'st' => mxtb_wert( $_POST['st'] ?? 0 ), 'en' => mxtb_wert( $_POST['en'] ?? 0 ), 'tx' => mxtb_post_text( $_POST['tx'] ?? '' ), 'f' => array(), 'ts' => current_time( 'timestamp' ) );
+	if ( ! empty( $_POST['alma_tx'] ) && '' !== $x['tx'] ) { $x['alma'] = 1; } // mit Alma teilen
 	$neuw = array(); $e0 = mxtb_eintraege(); $x_alt = isset( $e0[ $d ]['f']['mi_z'] ) && is_array( $e0[ $d ]['f']['mi_z'] ) ? $e0[ $d ]['f']['mi_z'] : array();
 	foreach ( $fe as $k => $fl ) {
 		$typ = $fl[0]; if ( ! empty( $fl[4] ) || 'trigger' === $fl[3] ) { continue; }
@@ -627,7 +629,7 @@ add_action( 'admin_post_mxtb_save', function () {
 			foreach ( $an as $w ) { if ( ! in_array( $w, $a, true ) ) { $a[] = $w; } }
 			$z = isset( $b['z'] ) && preg_match( '/^\d{1,2}:\d{2}$/', (string) $b['z'] ) ? (string) $b['z'] : '';
 			$t = array( 'z' => $z, 'a' => $a, 'was' => mxtb_post_text( $b['was'] ?? '' ), 're' => mxtb_post_text( $b['re'] ?? '' ), 'da' => mxtb_post_text( $b['da'] ?? '' ), 'st' => mxtb_wert( $b['st'] ?? 0 ) );
-			if ( $t['a'] || '' !== $t['was'] || '' !== $t['re'] || '' !== $t['da'] || $t['st'] ) { $tr[] = $t; }
+			if ( $t['a'] || '' !== $t['was'] || '' !== $t['re'] || '' !== $t['da'] || $t['st'] ) { if ( ! empty( $b['alma'] ) ) { $t['alma'] = 1; } $tr[] = $t; }
 		}
 		usort( $tr, function ( $p, $q ) { return strcmp( str_pad( $p['z'], 5, '0', STR_PAD_LEFT ), str_pad( $q['z'], 5, '0', STR_PAD_LEFT ) ); } );
 		if ( $tr ) { $x['trig'] = array_slice( $tr, 0, 20 ); }

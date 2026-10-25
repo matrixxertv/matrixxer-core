@@ -302,7 +302,7 @@ function mxkt_html() {
 	$nl = function_exists( 'mxnl_url' ) ? mxnl_url() : mxkt_url( array( 'v' => 'labor' ) );
 	$kl = function_exists( 'mxkl_ticks_heute' ) ? ( count( mxkl_ticks_heute() ) . ' von ' . count( mxkl_tag_alle() ) . ' Schritten heute' ) : 'Tagesplan von morgens bis in die Nacht';
 	$h .= '<div class="mxkt-hub"><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => 'frei' ) ) ) . '">💬 Mit ' . esc_html( mxkt_name() ) . ' sprechen<small>Morgens deinen Traum durchgehen, Fragen stellen, Ideen holen</small></a>'
-		. '<a href="' . esc_url( $nl ) . '">🔬 Nachtlabor<small>Traumjournal, Intention, Zähler, Entspannen, Fortschritt</small></a>'
+		. '<a href="' . esc_url( $nl ) . '">🔬 Nachtlabor<small>Traumjournal, Intention, Zähler, Entspannen, Auswertung</small></a>'
 		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'uebungen' ) ) ) . '">🏋 Übungen<small>Grundübungen, Zusatzübungen von ' . esc_html( mxkt_name() ) . ', frei üben</small></a>'
 		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'plan' ) ) ) . '">📚 Mein Unterricht<small>Lehrplan, Erkenntnisse und Sätze, ' . esc_html( mxkt_name() ) . '</small></a>'
 		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'tag' ) ) ) . '">☀️ Mein Tag im Kloster<small>' . esc_html( $kl ) . '</small></a></div>';

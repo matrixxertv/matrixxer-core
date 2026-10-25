@@ -157,9 +157,20 @@ function mxtr_schlaf_html( $akt = '' ) {
 	return '<p class="mxk-small mxtr-lab">Wann war es? <label style="margin-right:14px"><input type="radio" name="schlaf" value="nacht"' . ( 'mittag' === $akt ? '' : ' checked' ) . '> Nachtschlaf</label><label><input type="radio" name="schlaf" value="mittag"' . ( 'mittag' === $akt ? ' checked' : '' ) . '> Mittagsschlaf</label></p>';
 }
 function mxtr_felder_html( $vals = array() ) {
-	$h = '<div class="mxtr-ein"><p class="mxk-small mxtr-lab">Eindrücke, wenn du magst (frei, in deinen Worten)</p>';
+	$voll = false; foreach ( mxtr_felder() as $k => $l ) { if ( '' !== trim( (string) ( $vals[ $k ] ?? '' ) ) ) { $voll = true; } }
+	$h = '<style>.mxtr-eind{margin:10px 0}.mxtr-eind>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 16px;border-radius:14px;background:#f3efff;border:2px dashed #7c4dff;color:#14112b;font-weight:700;-webkit-tap-highlight-color:transparent}.mxtr-eind>summary::-webkit-details-marker{display:none}.mxtr-eind>summary span{flex:1}.mxtr-eind>summary small{display:block;font-weight:400;font-size:.85rem;opacity:.75;margin-top:2px}.mxtr-eind>summary b{flex:none;width:30px;height:30px;border-radius:50%;background:#7c4dff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}.mxtr-eind[open]>summary{border-style:solid;margin-bottom:8px}.mxtr-eind[open]>summary b{transform:rotate(45deg)}</style>';
+	$h .= '<details class="mxtr-ein mxtr-eind"' . ( $voll ? ' open' : '' ) . '><summary><span>✨ Eindrücke hinzufügen<small>Bilder, Düfte, Gefühle, Geräusche, Orte, Personen (freiwillig, in deinen Worten)</small></span><b aria-hidden="true">+</b></summary>';
 	foreach ( mxtr_felder() as $k => $l ) { $h .= '<label class="mxtr-e"><span>' . esc_html( $l ) . '</span><input type="text" name="ein[' . esc_attr( $k ) . ']" maxlength="300" value="' . esc_attr( $vals[ $k ] ?? '' ) . '" autocomplete="off"></label>'; }
-	return $h . '</div>';
+	return $h . '</details>';
+}
+// Mit Alma teilen (nur wer Alma hat): Tage, deren Traum Alma sehen darf
+function mxtr_alma_ok() { return function_exists( 'mxtf_ok' ) && mxtf_ok(); }
+function mxtr_alma_tage( $uid ) { $a = get_user_meta( $uid, 'mxtr_alma', true ); return is_array( $a ) ? $a : array(); }
+function mxtr_alma_hat( $uid, $tag ) { return isset( mxtr_alma_tage( $uid )[ $tag ] ); }
+function mxtr_alma_set( $uid, $tag, $an ) { $a = mxtr_alma_tage( $uid ); if ( $an ) { $a[ $tag ] = 1; } else { unset( $a[ $tag ] ); } krsort( $a ); update_user_meta( $uid, 'mxtr_alma', array_slice( $a, 0, 400, true ) ); }
+function mxtr_alma_html( $tag = '', $an = false ) {
+	if ( ! mxtr_alma_ok() ) { return ''; }
+	return '<style>.mxal-c label{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-weight:600;cursor:pointer}.mxal-c input{width:20px;height:20px;margin:0}</style><p class="mxk-small mxal-c"><label><input type="checkbox" name="alma" value="1"' . ( $an ? ' checked' : '' ) . '> 🦋 Diesen Traum mit Alma teilen</label></p>';
 }
 function mxtr_eindruck_ro( $json ) {
 	$a = mxtr_eindruck_lesen( $json ); $o = ! empty( $a['schlaf'] ) && 'mittag' === $a['schlaf'] ? '<span class="mxtr-eo"><b>&#9728; Mittagsschlaf</b></span> ' : '';
@@ -189,6 +200,7 @@ add_action( 'admin_post_mxtr_speichern', function () {
 	if ( $id ) { $wpdb->update( mxtr_t( 'eintrag' ), $d, array( 'id' => $id ) ); }
 	else { $wpdb->insert( mxtr_t( 'eintrag' ), $d + array( 'user_id' => $uid, 'tag' => $tag, 'datum' => current_time( 'mysql' ) ) ); }
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
+	if ( mxtr_alma_ok() ) { mxtr_alma_set( $uid, $tag, ! empty( $_POST['alma'] ) ); }
 	mxtr_zurueck( 'ok', array( 'z' => time() ) );
 } );
 // Schnelleintrag: nur ein Textfeld (oder "nichts erinnert"), alles andere kann spaeter ergaenzt werden
@@ -214,12 +226,13 @@ add_action( 'admin_post_mxtr_schnell', function () {
 	}
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
 	if ( ! $nichts && '' !== $text && ! empty( $_POST['mxlb_teilen'] ) && function_exists( 'mxlb_traum_teilen' ) ) { mxlb_traum_teilen( $uid, $text ); }
+	if ( mxtr_alma_ok() && ! $nichts ) { mxtr_alma_set( $uid, $tag, ! empty( $_POST['alma'] ) ); }
 	mxtr_zurueck( 'schnell', array( 'z' => time() ) );
 } );
 add_action( 'admin_post_mxtr_loeschen', function () {
 	mxco_need_login(); check_admin_referer( 'mxtr_loeschen' );
 	global $wpdb; $uid = get_current_user_id(); $tag = sanitize_text_field( wp_unslash( $_POST['datum'] ?? '' ) );
-	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $tag ) ) { $wpdb->delete( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag ) ); }
+	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $tag ) ) { $wpdb->delete( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag ) ); mxtr_alma_set( $uid, $tag, false ); }
 	mxtr_zurueck( 'geloescht' );
 } );
 add_action( 'admin_post_mxtr_einst', function () {
@@ -496,7 +509,7 @@ function mxtr_auswertung( $uid ) {
 	$monat = 'monat' === ( isset( $_GET['stat'] ) ? sanitize_key( wp_unslash( $_GET['stat'] ) ) : '' ); $heute = current_time( 'Y-m-d' );
 	$von = $monat ? substr( $heute, 0, 8 ) . '01' : gmdate( 'Y-m-d', strtotime( $heute . ' -6 days' ) ); $tage = $monat ? (int) substr( $heute, 8, 2 ) : 7;
 	$per = array_values( array_filter( $alle, function ( $r ) use ( $von ) { return $r->tag >= $von; } ) ); $pk = 0; foreach ( $per as $r ) { if ( 'klar' === $r->art ) { $pk++; } }
-	$h .= '<p class="mxtr-umsch"><a class="mxk-btn' . ( $monat ? ' mxk-btn2' : '' ) . ' mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) . '#traumaus' ) . '">Woche</a> <a class="mxk-btn' . ( $monat ? '' : ' mxk-btn2' ) . ' mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum', 'stat' => 'monat' ) ) . '#traumaus' ) . '">Monat</a></p>'
+	$h .= '<p class="mxtr-umsch"><a class="mxk-btn' . ( $monat ? ' mxk-btn2' : '' ) . ' mxco-sm" href="' . esc_url( remove_query_arg( 'stat', $GLOBALS['mxtr_aus_base'] ?? mxco_url( array( 'ansicht' => 'traum' ) ) ) . '#traumaus' ) . '">Woche</a> <a class="mxk-btn' . ( $monat ? '' : ' mxk-btn2' ) . ' mxco-sm" href="' . esc_url( add_query_arg( 'stat', 'monat', $GLOBALS['mxtr_aus_base'] ?? mxco_url( array( 'ansicht' => 'traum' ) ) ) . '#traumaus' ) . '">Monat</a></p>'
 		. '<div class="mxtr-zahlen">'
 		. '<div><b>' . (int) count( $per ) . ' von ' . (int) $tage . '</b><span>Tage eingetragen (' . ( $monat ? 'dieser Monat' : 'letzte 7 Tage' ) . ')</span></div>'
 		. '<div><b>' . (int) mxtr_quote( $per ) . ' %</b><span>mit Erinnerung (' . ( $monat ? 'Monat' : 'Woche' ) . ')</span></div>'
@@ -578,7 +591,7 @@ function mxtr_form_html( $uid, $tag ) {
 	if ( $list ) { $h .= '<select name="essenz"><option value="">keine</option>'; $cur = $e ? $e->essenz : ''; foreach ( $list as $x ) { $h .= '<option value="' . esc_attr( $x ) . '"' . selected( $cur, $x, false ) . '>' . esc_html( $x ) . '</option>'; } $h .= '</select> <input type="text" class="mxtr-eigen" name="essenz_eigen" maxlength="80" value="' . esc_attr( $cur && ! in_array( $cur, $list, true ) ? $cur : '' ) . '" placeholder="oder eine andere Essenz"> '; }
 	else { $h .= '<input type="text" name="essenz" maxlength="80" value="' . esc_attr( $e ? $e->essenz : '' ) . '" placeholder="Name der Essenz">'; }
 	$h .= mxtr_felder_html( $e ? mxtr_eindruck_lesen( $e->eindruck ) : array() ) . '<p class="mxk-small mxtr-lab">Deine Worte (optional)</p><textarea name="text" rows="5" maxlength="5000" placeholder="Was ist passiert? Stichworte reichen.">' . esc_textarea( $e ? $e->text : '' ) . '</textarea>'
-		. '<p class="mxk-small">Nur du siehst dein Traumprotokoll. Es wird nirgends geteilt.</p><p><button class="mxk-btn">' . ( $e ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form></div>';
+		. mxtr_alma_html( $tag, $e ? mxtr_alma_hat( $uid, $tag ) : false ) . '<p><button class="mxk-btn">' . ( $e ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form></div>';
 	return $h;
 }
 function mxtr_schnell_html( $uid, $heute ) {
@@ -590,10 +603,11 @@ function mxtr_schnell_html( $uid, $heute ) {
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false ) . '<p class="mxk-small mxtr-lab">Für welche Nacht? <input type="date" name="datum" value="' . esc_attr( $heute ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '"><br><small>Du kannst auch einen früheren Tag wählen und nachtragen.</small></p>'
 		. mxtr_schlaf_html() . '<p class="mxk-small mxtr-lab">Was war es? <select name="art" style="font-size:16px;max-width:100%">' . implode( '', array_map( function ( $k, $l ) { return '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>'; }, array( 'traum', 'klar', 'astral', 'hypno_s', 'hypno_h' ), array( 'Traum', 'Klartraum', 'Astralreise', 'Hypnagog: etwas gesehen', 'Hypnagog: etwas gehört' ) ) ) . '</select></p>'
 		. '<textarea name="text" maxlength="5000" placeholder="Was hast du heute Nacht erlebt? Stichworte reichen." aria-label="Traum"></textarea>' . mxtr_felder_html()
+		. mxtr_alma_html( $heute, $e ? mxtr_alma_hat( $uid, $heute ) : false )
 		. '<p class="mxk-small"><label><input type="checkbox" name="mxlb_teilen" value="1"> Einen Satz als Antwort auf die Wochenfrage teilen (Traum bleibt privat, nur dieser Satz erscheint in den Beiträgen)</label></p>'
 		. '<div class="mxtr-bt"><button class="mxk-btn">Speichern</button>'
 		. ( $e ? '' : '<button class="mxk-btn mxk-btn2" name="nichts" value="1" formnovalidate>Nichts erinnert</button>' ) . '</div></form>'
-		. '<p class="mxk-small">Tipp: Am Handy kannst du über das Mikrofon deiner Tastatur diktieren. Nur du siehst dein Traumprotokoll.</p></div>'
+		. '<p class="mxk-small">Tipp: Am Handy kannst du über das Mikrofon deiner Tastatur diktieren.</p></div>'
 ;
 	return $h;
 }
@@ -627,15 +641,15 @@ function mxtr_html( $uid, $teil = 'alles' ) {
 		$rit = mxtr_vorsatz_html( $uid );
 		return $h . '<style>.mxtr-ein .mxk-card{margin:0 0 14px}</style><div class="mxtr-ein">' . $rit . '</div>' . (string) ( $GLOBALS['mxtr_va'] ?? '' );
 	}
-	$h = '<div class="mxk-card mxtr-intro"><h3>Traumjournal</h3><p>Halte morgens in 30 Sekunden fest, was du erlebt hast: Traum, Klartraum, Astralreise oder auch nichts. Wenn du dranbleibst, zeigt dir die Seite Muster. Und mit der Zeit erinnerst du dich meist besser.</p>';
-	$s = mxtr_serie_aktuell( $uid ); if ( $s >= 2 ) { $h .= '<p class="mxk-small">' . (int) $s . ' Tage in Folge eingetragen.</p>'; }
-	$h .= '</div>';
+	$oben = '<div class="mxk-card mxtr-intro"><h3>Traumjournal</h3><p>Halte morgens in 30 Sekunden fest, was du erlebt hast: Traum, Klartraum, Astralreise oder auch nichts. Wenn du dranbleibst, zeigt dir die Seite Muster. Und mit der Zeit erinnerst du dich meist besser.</p>';
+	$s = mxtr_serie_aktuell( $uid ); if ( $s >= 2 ) { $oben .= '<p class="mxk-small">' . (int) $s . ' Tage in Folge eingetragen.</p>'; }
+	$oben .= '</div>'; $h = ''; // Einleitung und Wochenrückblick stehen unter dem Journal
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'art', 'zuviel', 'leer', 'vart', 'vleer' ), true ) ? 'fehl' : 'ok' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$tag = isset( $_GET['datum'] ) ? sanitize_text_field( wp_unslash( $_GET['datum'] ) ) : ''; if ( ! mxtr_datum_ok( $tag ) ) { $tag = current_time( 'Y-m-d' ); }
 	$heute = current_time( 'Y-m-d' ); $ed = $tag !== $heute || isset( $_GET['details'] );
 	$rit = 'traum' === $teil ? '' : mxtr_vorsatz_html( $uid ); $va = 'traum' === $teil ? '' : (string) ( $GLOBALS['mxtr_va'] ?? '' );
 	$tab = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : ( $m || isset( $_GET['datum'] ) || isset( $_GET['details'] ) ? 'traum' : ( (int) current_time( 'G' ) >= 15 ? 'intention' : 'traum' ) );
-	$h .= mxtr_wochenrueckblick( $uid );
+	$oben .= mxtr_wochenrueckblick( $uid );
 	if ( $ed ) { $h .= '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">← Abbrechen</a></p>' . mxtr_form_html( $uid, $tag ); }
 	elseif ( 'traum' === $teil ) { $h .= mxtr_schnell_html( $uid, $heute ); }
 	else {
@@ -643,6 +657,7 @@ function mxtr_html( $uid, $teil = 'alles' ) {
 		. '<div class="mxtr-duo" data-tab="' . esc_attr( $tab ) . '"><div class="mxtr-tabs"><button type="button" data-t="traum" onclick="this.closest(\'.mxtr-duo\').setAttribute(\'data-tab\',\'traum\')">Traum eintragen</button><button type="button" data-t="intention" onclick="this.closest(\'.mxtr-duo\').setAttribute(\'data-tab\',\'intention\')">Intention setzen</button></div>'
 		. '<div class="mxtr-col mxtr-c-traum">' . mxtr_schnell_html( $uid, $heute ) . '</div><div class="mxtr-col mxtr-c-int">' . $rit . '</div></div>' . $va;
 	}
+	$h .= $oben;
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 400', $uid ) ); $arten = mxtr_arten();
 	$vs = array(); foreach ( mxtr_vorsaetze( $uid, 400 ) as $vr ) { $vs[ gmdate( 'Y-m-d', strtotime( $vr->tag . ' +1 day' ) ) ] = $vr; }
 	if ( $rows ) {
@@ -656,12 +671,11 @@ function mxtr_html( $uid, $teil = 'alles' ) {
 		}
 		$h .= mxco_gruppiert( $liste ) . '</div></details>';
 	}
-	$h .= '<details class="mxtr-z"><summary><span>Auswertung<small>Muster, Statistik, Traumzeichen</small></span></summary><div class="zin">' . mxtr_auswertung( $uid ) . mxtr_zeichen_html( $uid ) . '</div></details>';
+	if ( 'traum' !== $teil ) { $h .= '<details class="mxtr-z"><summary><span>Auswertung<small>Muster, Statistik, Traumzeichen</small></span></summary><div class="zin">' . mxtr_auswertung( $uid ) . mxtr_zeichen_html( $uid ) . '</div></details>'; }
 	$exp = function ( $f, $l ) { return '<form method="post" class="mxbd-f" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_export"><input type="hidden" name="fmt" value="' . $f . '">' . wp_nonce_field( 'mxtr_export', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm">' . $l . '</button></form>'; };
 	$h .= '<div class="mxk-card mxbd-fuss"><form method="post" class="mxbd-f" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_einst">' . wp_nonce_field( 'mxtr_einst', '_wpnonce', true, false )
 		. '<label class="mxk-small"><input type="checkbox" name="mail" value="1"' . checked( '1', (string) get_user_meta( $uid, 'mxtr_mail', true ), false ) . ' onchange="this.form.submit()"> Morgens eine kurze Erinnerungs-Mail bekommen</label></form>'
 		. '<div class="mxbd-aktionen">' . $exp( 'txt', 'Als Text herunterladen' ) . $exp( 'csv', 'Als Tabelle (CSV)' ) . '</div></div>';
-	$h .= '<p class="mxk-small mxtr-privat" style="text-align:center;margin:14px 0 4px">&#128274; Nur du siehst deine Träume. Dein Traumprotokoll ist privat und wird nicht mit der Community geteilt.</p>';
 	return $h;
 }
 add_filter( 'mxco_tabs', function ( $t ) {

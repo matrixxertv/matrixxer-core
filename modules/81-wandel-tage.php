@@ -42,13 +42,24 @@ function mxwt_eingetragen( $tage = 1 ) {
 	$sm = function_exists( 'mxtg_stimmungen' ) ? mxtg_stimmungen() : array();
 	for ( $i = 0; $i < $tage; $i++ ) {
 		$tag = gmdate( 'Y-m-d', strtotime( $heute . ' 12:00:00 UTC' ) - $i * DAY_IN_SECONDS ); $w = 0 === $i ? 'Heute' : 'Gestern'; $z = array(); $x = $lb[ $tag ] ?? array();
-		foreach ( (array) ( $x['trig'] ?? array() ) as $t ) { $tx = trim( ( $t['was'] ?? '' ) . ( ! empty( $t['re'] ) ? ' (Reaktion: ' . $t['re'] . ')' : '' ) . ( ! empty( $t['da'] ) ? ' (darunter: ' . $t['da'] . ')' : '' ) ); if ( '' !== $tx ) { $z[] = 'Logbuch-Trigger: ' . mb_substr( $tx, 0, 300 ); } }
-		if ( ! empty( $x['tx'] ) ) { $z[] = 'Logbuch-Text: ' . mb_substr( $x['tx'], 0, 300 ); }
-		if ( ! empty( $tg[ $tag ]['c'] ) ) { $m = array(); foreach ( $tg[ $tag ]['c'] as $k => $c ) { $m[] = ( 'morgen' === $k ? 'morgens' : ( 'mittag' === $k ? 'mittags' : 'abends' ) ) . ' ' . ( $sm[ (int) $c['s'] ][1] ?? (int) $c['s'] ); } $z[] = 'Stimmung: ' . implode( ', ', $m ); }
+		foreach ( (array) ( $x['trig'] ?? array() ) as $t ) { if ( empty( $t['alma'] ) ) { continue; } $tx = trim( ( $t['was'] ?? '' ) . ( ! empty( $t['re'] ) ? ' (Reaktion: ' . $t['re'] . ')' : '' ) . ( ! empty( $t['da'] ) ? ' (darunter: ' . $t['da'] . ')' : '' ) ); if ( '' !== $tx ) { $z[] = 'Logbuch-Trigger: ' . mb_substr( $tx, 0, 300 ); } }
+		if ( ! empty( $x['tx'] ) && ! empty( $x['alma'] ) ) { $z[] = 'Tagebuch: ' . mb_substr( $x['tx'], 0, 300 ); }
+		if ( false && ! empty( $tg[ $tag ]['c'] ) ) { /* Stimmung sieht Alma nicht mehr automatisch, nur Angeklicktes */ $m = array(); foreach ( $tg[ $tag ]['c'] as $k => $c ) { $m[] = ( 'morgen' === $k ? 'morgens' : ( 'mittag' === $k ? 'mittags' : 'abends' ) ) . ' ' . ( $sm[ (int) $c['s'] ][1] ?? (int) $c['s'] ); } $z[] = 'Stimmung: ' . implode( ', ', $m ); }
 		foreach ( (array) ( $d[ $tag ] ?? array() ) as $typ => $l ) { foreach ( $l as $e ) { $z[] = $typen[ $typ ][1] . ': ' . mb_substr( $e['t'], 0, 200 ); } }
 		if ( $z ) { $o[ $w ] = $z; }
 	}
 	return $o;
+}
+// Träume, die sie im Traumjournal mit „Mit Alma teilen“ angeklickt hat
+function mxwt_traeume_geteilt( $tage = 14 ) {
+	if ( ! function_exists( 'mxtr_alma_tage' ) || ! function_exists( 'mxtr_t' ) ) { return array(); }
+	global $wpdb; $uid = get_current_user_id(); $grenze = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -' . (int) $tage . ' day' ) ); $o = array(); $arten = function_exists( 'mxtr_arten' ) ? mxtr_arten() : array();
+	foreach ( array_keys( mxtr_alma_tage( $uid ) ) as $tag ) {
+		if ( $tag < $grenze ) { continue; }
+		$r = $wpdb->get_row( $wpdb->prepare( 'SELECT art, text FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
+		if ( $r && '' !== trim( (string) $r->text ) ) { $o[] = wp_date( 'j.n.', strtotime( $tag . ' 12:00:00' ) ) . ' (' . ( $arten[ $r->art ] ?? 'Traum' ) . '): ' . mb_substr( preg_replace( '/\s+/u', ' ', $r->text ), 0, 400 ); }
+	}
+	return array_slice( $o, 0, 8 );
 }
 function mxwt_opener_text() {
 	$e = mxwt_eingetragen( 1 ); if ( empty( $e['Heute'] ) ) { return ''; }
@@ -61,7 +72,8 @@ function mxwt_prompt() {
 	if ( ! $zwei ) { $o .= "MEINE 2 MINUTEN: Heute gibt es noch keinen 2-Minuten-Eintrag. Wenn sie ein neues Gespräch oder ein neues Thema beginnt, frage nach ihrer ersten Antwort kurz und eine Frage nach der anderen: Wie ist dein Selbstwert heute von 1 bis 10? Was hast du heute schon gut gemacht? Welcher Satz soll heute dein Satz sein? Trage das danach in einer Zeile ein: [[ZWEI: Selbstwert 6. Gut gemacht: ... Satz für heute: ...]]. Dränge nicht, wenn sie lieber gleich zu ihrem Thema will.\n"; }
 	if ( '' !== $schon ) { $o .= "Heute schon festgehalten (nicht doppelt eintragen):\n" . $schon; }
 	$ein = mxwt_eingetragen( 2 );
-	if ( $ein ) { $o .= "\nWAS NICKI SCHON SELBST EINGETRAGEN HAT (Logbuch, Stimmung, Tagesseite):\n"; foreach ( $ein as $w => $z ) { $o .= $w . ":\n- " . implode( "\n- ", array_slice( $z, 0, 8 ) ) . "\n"; } $o .= "Das ist dir bekannt. Frage NIE danach, was schon dasteht (zum Beispiel was sie getriggert hat, wenn der Trigger im Logbuch steht, oder wie es ihr geht, wenn ihre Stimmung eingetragen ist). Gehe in deiner ersten Antwort in einem Gespräch oder einer Sitzung zuerst konkret darauf ein, mit ihren eigenen Worten, und führe dann weiter in das, was dran ist.\n"; }
+	$tr = mxwt_traeume_geteilt( 14 ); if ( $tr ) { $o .= "\nTRÄUME, DIE NICKI MIT DIR GETEILT HAT (letzte 14 Tage):\n- " . implode( "\n- ", $tr ) . "\n"; }
+	if ( $ein ) { $o .= "\nWAS NICKI MIT DIR GETEILT HAT (Tagebuch und Trigger, die sie für dich angeklickt hat, dazu deine Tagesseite):\n"; foreach ( $ein as $w => $z ) { $o .= $w . ":\n- " . implode( "\n- ", array_slice( $z, 0, 8 ) ) . "\n"; } $o .= "Das ist dir bekannt. Frage NIE danach, was schon dasteht (zum Beispiel was sie getriggert hat, wenn der Trigger im Logbuch steht, oder wie es ihr geht, wenn ihre Stimmung eingetragen ist). Gehe in deiner ersten Antwort in einem Gespräch oder einer Sitzung zuerst konkret darauf ein, mit ihren eigenen Worten, und führe dann weiter in das, was dran ist.\n"; }
 	return $o;
 }
 
@@ -70,6 +82,7 @@ function mxwt_logbuch_trigger( $tag ) {
 	static $e = null; if ( null === $e ) { $e = function_exists( 'mxtb_eintraege' ) ? mxtb_eintraege() : array(); }
 	$o = array();
 	foreach ( (array) ( $e[ $tag ]['trig'] ?? array() ) as $t ) {
+		if ( empty( $t['alma'] ) ) { continue; } // nur mit Alma geteilte Trigger
 		$tx = trim( ( ! empty( $t['was'] ) ? $t['was'] : '' ) . ( ! empty( $t['re'] ) ? ' · Reaktion: ' . $t['re'] : '' ) . ( ! empty( $t['da'] ) ? ' · Darunter: ' . $t['da'] : '' ) );
 		if ( '' !== $tx ) { $o[] = array( 'id' => '', 't' => $tx, 'ts' => 0, 'q' => 'logbuch' ); }
 	}
