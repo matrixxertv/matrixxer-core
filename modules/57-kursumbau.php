@@ -380,7 +380,7 @@ function mxmd_im_campus( $kurs_id ) {
 function mxmd_campus_abschnitte( $kurs_id ) {
 	if ( ! mxmd_im_campus( $kurs_id ) ) { return array(); }
 	$out = array();
-	foreach ( mxk_abschnitte( mxmd_aktiv_id() ) as $abs => $items ) { $out[ '🎬 Mediathek: ' . ( '' !== $abs ? $abs : 'Videos' ) ] = $items; }
+	foreach ( mxk_abschnitte( mxmd_aktiv_id() ) as $abs => $items ) { if ( 'Frequenzen' === $abs ) { continue; } /* die vier Frequenzen stehen im Campus schon als eigener Abschnitt */ $out[ '🎬 Mediathek: ' . ( '' !== $abs ? $abs : 'Videos' ) ] = $items; }
 	return $out;
 }
 // Öffnet jemand eine Mediathek-Lektion aus dem Campus (?kurs=ID), bleibt er im Campus
@@ -392,6 +392,34 @@ add_filter( 'post_type_link', function ( $url, $post ) {
 	if ( empty( $GLOBALS['mxk_ctx'] ) || 'mx_lektion' !== $post->post_type || ! function_exists( 'mxmd_aktiv_id' ) || (int) get_post_meta( $post->ID, '_mxk_kurs', true ) !== mxmd_aktiv_id() ) { return $url; }
 	return add_query_arg( 'kurs', (int) $GLOBALS['mxk_ctx'], $url );
 }, 10, 2 );
+// Die vier Frequenzen (Astralreisen, Klarträumen, Zirbeldrüse, Höheres Selbst) kommen als Kopien in die Mediathek (Abschnitt „Frequenzen“, für alle offen). Einmalig und ohne Doppelungen.
+function mxmd_frequenzen_kopieren() {
+	$m = mxmd_aktiv_id(); if ( ! $m ) { return 0; }
+	$vorh = array();
+	foreach ( get_posts( array( 'post_type' => 'mx_lektion', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_mxk_kurs', 'meta_value' => $m, 'suppress_filters' => true ) ) as $i ) { $v = (int) get_post_meta( $i, '_mxmd_freq_von', true ); if ( $v ) { $vorh[ $v ] = 1; } }
+	$quellen = array();
+	foreach ( get_posts( array( 'post_type' => 'mx_lektion', 'post_status' => 'publish', 'numberposts' => -1, 'meta_key' => '_mxk_abschnitt', 'meta_value' => 'Frequenzen', 'suppress_filters' => true ) ) as $q ) {
+		if ( (int) get_post_meta( $q->ID, '_mxk_kurs', true ) === $m || 0 !== strpos( $q->post_title, 'Frequenz:' ) ) { continue; }
+		$bevorzugt = get_post_meta( $q->ID, '_mxku_neu', true ) ? 1 : 0;
+		if ( ! isset( $quellen[ $q->post_title ] ) || $bevorzugt ) { $quellen[ $q->post_title ] = $q; }
+	}
+	usort( $quellen, function ( $a, $b ) { $d = (int) get_post_meta( $a->ID, '_mxk_reihe', true ) - (int) get_post_meta( $b->ID, '_mxk_reihe', true ); return $d ?: $a->ID - $b->ID; } );
+	$reihe = 1000; $neu = 0;
+	foreach ( $quellen as $q ) {
+		$reihe++; if ( isset( $vorh[ $q->ID ] ) ) { continue; }
+		$id = wp_insert_post( wp_slash( array( 'post_type' => 'mx_lektion', 'post_status' => 'publish', 'post_title' => $q->post_title, 'post_content' => $q->post_content, 'post_author' => $q->post_author ) ) );
+		if ( ! $id || is_wp_error( $id ) ) { continue; }
+		foreach ( array( '_mxk_video', '_mxk_audio' ) as $k ) { $v = get_post_meta( $q->ID, $k, true ); if ( '' !== $v && false !== $v ) { update_post_meta( $id, $k, $v ); } }
+		update_post_meta( $id, '_mxmd_neu', '1' ); update_post_meta( $id, '_mxmd_freq_von', (int) $q->ID ); update_post_meta( $id, '_mxk_kurs', $m ); update_post_meta( $id, '_mxk_abschnitt', 'Frequenzen' );
+		update_post_meta( $id, '_mxk_reihe', $reihe ); update_post_meta( $id, '_mxk_zugang', 'frei' ); update_post_meta( $id, '_mxk_sprache', 'de' ); update_post_meta( $id, '_mxk_vorschau', '1' );
+		$neu++;
+	}
+	return $neu;
+}
+add_action( 'init', function () {
+	if ( get_option( 'mxmd_freq_kopiert' ) || ! function_exists( 'mxmd_aktiv_id' ) || ! mxmd_aktiv_id() || ! post_type_exists( 'mx_lektion' ) ) { return; }
+	if ( mxmd_frequenzen_kopieren() >= 1 ) { update_option( 'mxmd_freq_kopiert', 1, false ); }
+}, 45 );
 // Videos der Mediathek sind für alle sichtbar
 add_action( 'init', function () {
 	if ( get_option( 'mxmd_pub_1' ) || ! function_exists( 'mxmd_aktiv_id' ) ) { return; }
@@ -404,7 +432,7 @@ function mxmd_teile() {
 		'kongress'    => array( '🌅', 'Awakening Kongress', 'Global Awakening Onlinekongress', array( 'Onlinekongress', 'Kongress', 'Awakening', 'Global Awakening' ) ),
 		'interviews'  => array( '🎙', 'Interviews', 'Matrixxer Interviews', array( 'Interviews', 'Interview' ) ),
 		'zoom'        => array( '🎥', 'Live-Meetings', 'Zoom Live Meetings 2021 bis 2024', array( 'Zoom', 'Live' ) ),
-		'frequenzen'  => array( '🔊', 'Frequenzen und Binaurale Beats', 'Lieblingsfrequenzen, Klänge und binaurale Beats', array() ),
+		'frequenzen'  => array( '🔊', 'Frequenzen und Binaurale Beats', 'Frequenzen zum Anhören, Klänge und binaurale Beats', array( 'Frequenzen' ) ),
 	);
 }
 function mxmd_teil_url( $teil ) {
@@ -451,9 +479,7 @@ function mxmd_html( $uid ) {
 		$h = $css . '<div class="mxmd-hub"><h2 class="mxco-titel">Mediathek</h2><p>Wähle einen Bereich.</p><div class="mxmd-g">';
 		foreach ( $teile as $slug => $x ) {
 			if ( 'zoom' === $slug && ! mxmd_lektionen_fuer( 'zoom' ) ) { continue; }
-			$n = 'frequenzen' === $slug
-				? ( function_exists( 'mxfq_html' ) ? 'Lieblingsfrequenzen' : '' )
-				: ( ( $c = count( mxmd_lektionen_fuer( $slug ) ) ) ? $c . ( 1 === $c ? ' Video' : ' Videos' ) : $x[2] );
+			$n = ( $c = count( mxmd_lektionen_fuer( $slug ) ) ) ? $c . ( 'frequenzen' === $slug ? ( 1 === $c ? ' Frequenz' : ' Frequenzen' ) : ( 1 === $c ? ' Video' : ' Videos' ) ) : ( 'frequenzen' === $slug ? ( function_exists( 'mxfq_html' ) ? 'Lieblingsfrequenzen' : '' ) : $x[2] );
 			$h .= '<a class="mxmd-k" href="' . esc_url( mxmd_teil_url( $slug ) ) . '"><div><div class="mxmd-ic">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b></div><span class="mxmd-u">' . esc_html( $n ) . '</span></a>';
 		}
 		return $h . '</div></div>';
@@ -463,10 +489,14 @@ function mxmd_html( $uid ) {
 	$h .= '<h2 class="mxco-titel">' . esc_html( $teile[ $teil ][1] ) . '</h2><p>' . esc_html( $teile[ $teil ][2] ) . '</p>';
 
 	if ( 'frequenzen' === $teil ) {
-		if ( function_exists( 'mxfq_html' ) && ( ! function_exists( 'mxfq_aktiv' ) || mxfq_aktiv() || current_user_can( 'manage_options' ) ) ) {
-			return $h . mxfq_html( $uid );
+		$fl = mxmd_lektionen_fuer( 'frequenzen' ); $aus = '';
+		if ( $fl ) {
+			$aus .= '<div class="mxk-card"><ul style="margin:0 0 0 18px">';
+			foreach ( $fl as $l ) { $aus .= '<li style="margin:0 0 8px"><a href="' . esc_url( get_permalink( $l ) ) . '">' . esc_html( $l->post_title ) . '</a></li>'; }
+			$aus .= '</ul></div>';
 		}
-		return $h . '<div class="mxk-card"><p>Die Frequenzen werden gerade vorbereitet.</p></div>';
+		if ( function_exists( 'mxfq_html' ) && ( ! function_exists( 'mxfq_aktiv' ) || mxfq_aktiv() || current_user_can( 'manage_options' ) ) ) { $aus .= mxfq_html( $uid ); }
+		return $h . ( '' !== $aus ? $aus : '<div class="mxk-card"><p>Die Frequenzen werden gerade vorbereitet.</p></div>' );
 	}
 
 	$ls = mxmd_lektionen_fuer( $teil );
