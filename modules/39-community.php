@@ -745,6 +745,12 @@ add_action( 'wp_footer', function () {
 	echo '<script>(function(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(z&&document.cookie.indexOf("mx_tz="+encodeURIComponent(z))<0){document.cookie="mx_tz="+encodeURIComponent(z)+";path=/;max-age=31536000;SameSite=Lax"}}catch(e){}})();</script>';
 }, 99 );
 function mxzt_ok( $z ) { if ( '' === (string) $z || ! preg_match( '#^[A-Za-z_]+(/[A-Za-z_+\-0-9]+){0,2}$#', (string) $z ) ) { return false; } try { new DateTimeZone( (string) $z ); return true; } catch ( Exception $e ) { return false; } }
+// Vorname der Person (leer, wenn keiner bekannt ist oder nur eine E-Mail-Adresse vorliegt)
+function mxzt_name( $uid = 0 ) {
+	$u = get_userdata( (int) ( $uid ?: get_current_user_id() ) ); if ( ! $u ) { return ''; }
+	$n = trim( (string) get_user_meta( $u->ID, 'first_name', true ) ); if ( '' === $n ) { $n = trim( (string) strtok( (string) $u->display_name, ' ' ) ); }
+	return ( '' === $n || false !== strpos( $n, '@' ) ) ? '' : mb_substr( $n, 0, 30 );
+}
 function mxzt_tz( $uid = 0 ) {
 	$uid = (int) ( $uid ?: get_current_user_id() );
 	$z = isset( $_COOKIE['mx_tz'] ) ? sanitize_text_field( rawurldecode( wp_unslash( $_COOKIE['mx_tz'] ) ) ) : '';
@@ -772,7 +778,7 @@ function mxzt_msgs( $h, $n, $uid = 0 ) {
 }
 // Hinweis für den System-Text: jetzige Ortszeit, wie lange die letzte Nachricht her ist, ob pausiert wurde
 function mxzt_system( $h, $uid = 0, $pause = 0 ) {
-	$jetzt = time(); $o = "\n\nZEIT: Jetzt ist " . mxzt_tag( $jetzt, $uid ) . ', ' . wp_date( 'j.n.Y, H:i', $jetzt, new DateTimeZone( mxzt_tz( $uid ) ) ) . ' Uhr in der Zeitzone ' . mxzt_tz( $uid ) . ' (Ortszeit der Person).';
+	$jetzt = time(); $o = "\n\nZEIT: Jetzt ist " . mxzt_tag( $jetzt, $uid ) . ', ' . wp_date( 'j.n.Y, H:i', $jetzt, new DateTimeZone( mxzt_tz( $uid ) ) ) . ' Uhr in der Zeitzone ' . mxzt_tz( $uid ) . ' (Ortszeit von {{NAME}}).';
 	$letzte = 0; foreach ( array_reverse( (array) $h ) as $x ) { if ( ! empty( $x['ts'] ) ) { $letzte = (int) $x['ts']; break; } }
 	if ( $letzte ) { $o .= ' Ihre vorige Nachricht in diesem Gespräch war ' . mxzt_vor( $jetzt - $letzte ) . ' (' . mxzt_fmt( $letzte, $uid ) . ').'; }
 	if ( $pause ) { $o .= ' Sie hatte das Gespräch am ' . mxzt_fmt( $pause, $uid ) . ' auf Pause gesetzt und kehrt jetzt zurück.'; }
