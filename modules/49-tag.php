@@ -441,8 +441,8 @@ function mxtg_fortschritt_html( $uid ) {
 	$heute = mxtg_ring_html( $uid, false )
 		. '<div class="mxk-card mxa-ber-sec"><h3>Wie es dir heute geht</h3><p style="font-size:20px;margin:0 0 6px">' . implode( ' &nbsp; ', $z ) . '</p></div>';
 	$kein = function ( $x ) { $x = preg_replace( '#<a [^>]*class="mxk-btn[^>]*>.*?</a>#s', '', $x ); $x = preg_replace( '#<p[^>]*>\s*<a [^>]*>Übung eintragen</a>\s*</p>#s', '', $x ); return preg_replace( '#<a [^>]*>(.*?)</a>#s', '$1', $x ); };
-	$heute = $kein( $heute ) . mxtg_heute_plus_html( $uid );
-	$pane = array( 'heute' => $heute, '7' => $kein( mxtg_auswertung_html( $uid ) ), 'alle' => $kein( mxtg_gesamt_html( $uid ) ) );
+	$heute = $kein( $heute ) . mxtg_heute_plus_html( $uid ) . ( function_exists( 'mxbo_fortschritt_html' ) ? mxbo_fortschritt_html( $uid, 'heute' ) : '' );
+	$pane = array( 'heute' => $heute, '7' => $kein( mxtg_auswertung_html( $uid ) ) . ( function_exists( 'mxbo_fortschritt_html' ) ? mxbo_fortschritt_html( $uid, '7' ) : '' ), 'alle' => $kein( mxtg_gesamt_html( $uid ) ) . ( function_exists( 'mxbo_fortschritt_html' ) ? mxbo_fortschritt_html( $uid, 'alle' ) : '' ) );
 	foreach ( $pane as $k => $inh ) { $h .= '<div class="mxtg-pane" data-p="' . esc_attr( $k ) . '" style="display:' . ( $k === $bz ? 'block' : 'none' ) . '">' . $inh . '</div>'; }
 	$h .= '<script>(function(){var t=document.getElementById("mxtg-tabs");if(!t)return;t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();var p=a.getAttribute("data-p");t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});document.querySelectorAll(".mxtg-pane").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"})})})();</script>';
 	return $h;
