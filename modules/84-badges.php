@@ -19,8 +19,8 @@ function mxbd_zahlen() {
 	if ( $neu ) { update_user_meta( $uid, 'mxbd_seen', $s ); }
 	$a = 0;
 	if ( function_exists( 'mxax_t' ) && get_option( 'mxax_db' ) ) {
-		$a = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxax_t( 'post' ) . ' WHERE user_id<>%d AND datum>%s', $uid, $s['austausch'] ) )
-			+ (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxax_t( 'antw' ) . ' WHERE user_id<>%d AND datum>%s', $uid, $s['austausch'] ) );
+		$a = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxax_t( 'post' ) . ' WHERE geloescht IS NULL AND user_id<>%d AND datum>%s', $uid, $s['austausch'] ) )
+			+ (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxax_t( 'antw' ) . ' WHERE geloescht IS NULL AND user_id<>%d AND datum>%s', $uid, $s['austausch'] ) );
 	}
 	$m = 0;
 	if ( function_exists( 'mxco_t' ) ) { $m = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'eintrag' ) . ' WHERE geteilt=1 AND user_id<>%d AND datum>%s', $uid, $s['community'] ) ); }
