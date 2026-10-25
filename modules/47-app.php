@@ -630,12 +630,13 @@ add_filter( 'mxco_tabs', function ( $t ) {
 // Community: Reihenfolge der Kacheln, Portal oben abgesetzt, Zurueck-Knopf
 // ---------------------------------------------------------------------------
 add_filter( 'mxco_tabs', function ( $t ) {
-	$reihe = array( 'tag', 'woche', 'bereich', 'lesen', 'tagebuch', 'privat', 'klartraum', 'nachtlabor', 'traum', 'atmen', 'flux', 'buddy', 'mediathek' ); $n = array();
+	$reihe = array( 'woche', 'beobachter', 'privat', 'nachtlabor', 'atmen', 'lesen', 'flux', 'buddy', 'bereich', 'tag', 'tagebuch', 'klartraum', 'traum', 'mediathek' ); $n = array();
 	foreach ( $reihe as $k ) { if ( isset( $t[ $k ] ) ) { $n[ $k ] = $t[ $k ]; } }
 	foreach ( $t as $k => $x ) {
 		if ( 'uebung' === $k || in_array( $k, array( 'reise', 'geschenke', 'zaehler', 'frequenzen' ), true ) || isset( $n[ $k ] ) ) { continue; }
 		$n[ $k ] = $x;
 	}
+	if ( isset( $n['einstellungen'] ) ) { $es = $n['einstellungen']; unset( $n['einstellungen'] ); $n['einstellungen'] = $es; } // Einstellungen immer zuletzt
 	return $n;
 }, 100 );
 
