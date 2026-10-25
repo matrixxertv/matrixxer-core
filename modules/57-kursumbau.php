@@ -420,7 +420,8 @@ function mxku_quell_datei( $p, $art ) {
 }
 function mxku_dateien_ergaenzen() {
 	$d = mxku_daten(); $kurse = mxku_alte_kurse(); $r = array( 'ok' => array(), 'fehlt' => array(), 'schon' => 0 );
-	if ( ! $d || ! $kurse ) { return $r; }
+	$r['diag'] = array(); $r['diag'][] = 'Neuer Kurs gefunden: ' . ( mxku_neu_id() ? 'ja' : 'NEIN' ) . '. Alte Kurse gefunden: ' . ( $kurse ? implode( ', ', array_map( function ( $k, $i ) { return $k . ' (' . count( mxku_lektionen( $i ) ) . ' Lektionen)'; }, array_keys( $kurse ), $kurse ) ) : 'KEINE (Titel „Online Campus“ / „Praxiskurs“ nicht gefunden)' ) . '.';
+	if ( ! $d || ! $kurse ) { update_option( 'mxku_dateien_ergebnis', $r + array( 'zeit' => current_time( 'mysql' ) ), false ); return $r; }
 	$neu = array(); $nid = mxku_neu_id();
 	foreach ( get_posts( array( 'post_type' => 'mx_lektion', 'post_status' => 'any', 'numberposts' => -1, 'meta_key' => '_mxku_neu', 'meta_value' => '1', 'suppress_filters' => true ) ) as $q ) { if ( ! get_post_meta( $q->ID, '_mxmd_neu', true ) && (int) get_post_meta( $q->ID, '_mxk_kurs', true ) === $nid ) { $neu[ $q->post_title ] = $q; } }
 	foreach ( $d['bereiche'] as $b ) {
@@ -440,6 +441,13 @@ function mxku_dateien_ergaenzen() {
 			}
 		}
 	}
+	foreach ( array( 'Frequenz: Astralreisen', 'Frequenz: Klarträumen', 'Frequenz: Zirbeldrüse', 'Frequenz: Höheres Selbst' ) as $t ) {
+		if ( empty( $neu[ $t ] ) ) { $r['diag'][] = $t . ': Lektion im neuen Kurs nicht gefunden.'; continue; }
+		$q = $neu[ $t ]; $x = array();
+		foreach ( $d['bereiche'] as $b ) { foreach ( $b['l'] as $l ) { if ( $l['t'] === $t ) { $x = array_unique( array_merge( (array) ( $l['v'] ?? array() ), (array) ( $l['a'] ?? array() ) ) ); } } }
+		$t2 = array(); foreach ( $x as $ref ) { $p = mxku_quelle( $ref, $kurse ); if ( ! $p ) { $t2[] = $ref . ' = nicht gefunden'; continue; } $m = array(); foreach ( get_post_meta( $p->ID ) as $k => $v ) { if ( 0 === strpos( $k, '_mxk_' ) && ! in_array( $k, array( '_mxk_kurs', '_mxk_reihe', '_mxk_abschnitt' ), true ) && '' !== trim( (string) $v[0] ) ) { $m[] = $k; } } $t2[] = $ref . ' = „' . $p->post_title . '“ (Text ' . strlen( $p->post_content ) . ' Zeichen' . ( $m ? ', Felder: ' . implode( '/', $m ) : '' ) . ')'; }
+		$r['diag'][] = $t . ' → Quelle: ' . ( $t2 ? implode( '; ', $t2 ) : 'keine' ) . '. Jetzt: Audio ' . ( '' !== (string) get_post_meta( $q->ID, '_mxk_audio', true ) ? 'ja' : 'nein' ) . ', Video ' . ( '' !== (string) get_post_meta( $q->ID, '_mxk_video', true ) ? 'ja' : 'nein' ) . '.';
+	}
 	$f2 = array(); foreach ( array_unique( array_map( function ( $x ) { return preg_replace( '~ \((?:Audio|Video)\)$~', '', $x ); }, $r['fehlt'] ) ) as $t ) { if ( ! empty( $neu[ $t ] ) && '' === trim( (string) get_post_meta( $neu[ $t ]->ID, '_mxk_audio', true ) ) && '' === trim( (string) get_post_meta( $neu[ $t ]->ID, '_mxk_video', true ) ) ) { $f2[] = $t; } }
 	$r['fehlt'] = $f2;
 	update_option( 'mxku_dateien_ergebnis', $r + array( 'zeit' => current_time( 'mysql' ) ), false );
@@ -448,7 +456,7 @@ function mxku_dateien_ergaenzen() {
 add_action( 'init', function () {
 	if ( ! post_type_exists( 'mx_lektion' ) ) { return; }
 	if ( ! get_option( 'mxmd_freq_zurueck' ) ) { update_option( 'mxmd_freq_zurueck', 1, false ); mxmd_frequenzen_zurueck(); }
-	if ( ! get_option( 'mxku_dateien_2' ) && mxku_neu_id() ) { update_option( 'mxku_dateien_2', 1, false ); mxku_dateien_ergaenzen(); }
+	if ( ! get_option( 'mxku_dateien_3' ) && mxku_neu_id() ) { update_option( 'mxku_dateien_3', 1, false ); mxku_dateien_ergaenzen(); }
 }, 45 );
 add_action( 'admin_post_mxku_dateien', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); }
@@ -460,6 +468,7 @@ function mxku_dateien_bericht() {
 	$h = '<p><b>Dateien nachtragen</b> (' . esc_html( (string) ( $r['zeit'] ?? '' ) ) . '): ' . count( $r['ok'] ) . ' ergänzt, ' . (int) $r['schon'] . ' waren schon da, ' . count( $r['fehlt'] ) . ' nicht gefunden.</p>';
 	if ( $r['ok'] ) { $h .= '<p>Ergänzt: ' . esc_html( implode( ', ', $r['ok'] ) ) . '</p>'; }
 	if ( $r['fehlt'] ) { $h .= '<p><b>Nicht gefunden (bitte Datei in der Lektion selbst hochladen):</b> ' . esc_html( implode( ', ', $r['fehlt'] ) ) . '</p>'; }
+	if ( ! empty( $r['diag'] ) ) { $h .= '<p><b>Genaue Prüfung:</b></p><ul style="list-style:disc;margin-left:22px"><li>' . implode( '</li><li>', array_map( 'esc_html', $r['diag'] ) ) . '</li></ul>'; }
 	return $h;
 }
 add_action( 'admin_notices', function () {
