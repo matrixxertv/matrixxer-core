@@ -38,7 +38,7 @@ function mxbo_zaehlen( $e, $von = '', $bis = '' ) {
 	return $z;
 }
 function mxbo_antwort( $uid ) {
-	return array( 'ha' => mxbo_heute_html( $uid, 'a' ), 'hs' => mxbo_heute_html( $uid, 's' ), 'aa' => mxbo_auswertung_html( $uid, 'a' ), 'as' => mxbo_auswertung_html( $uid, 's' ) );
+	return array( 'z' => mxbo_zaehlen( mxbo_alle( $uid ), mxbo_tag( time() ), mxbo_tag( time() ) ), 'ha' => mxbo_heute_html( $uid, 'a' ), 'hs' => mxbo_heute_html( $uid, 's' ), 'aa' => mxbo_auswertung_html( $uid, 'a' ), 'as' => mxbo_auswertung_html( $uid, 's' ) );
 }
 
 // ---------------------------------------------------------------------------
@@ -278,6 +278,23 @@ function mxbo_html() {
 		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_s_eintragen( $uid ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_s_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_s_werkzeug() . '</div>'
 		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_auswertung_html( $uid, 's' ) . '</div></div></div>'
 		. '<p class="mxk-small" style="text-align:center;margin:14px 0 4px">🔒 Nur du siehst deine Einträge.</p></div>' . $js;
+}
+
+
+// ---------------------------------------------------------------------------
+// Übersicht: vier Zähler zum Antippen (+1), ersetzt dort die Tageskarte
+// ---------------------------------------------------------------------------
+function mxbo_uebersicht_html( $uid ) {
+	if ( ! $uid ) { return ''; }
+	static $js = false; $z = mxbo_zaehlen( mxbo_alle( $uid ), mxbo_tag( time() ), mxbo_tag( time() ) ); $arten = mxbo_arten();
+	$kurz = array( 'a' => 'Aspekte', 'b' => 'Bewusstseinsbrüche', 'r' => 'Realitätsbrüche', 's' => 'Realitätssprünge' );
+	$h = '<div class="mxtg-kompakt mxtg-kk mxbo-uz-box"><span class="tx"><b>🎭 Beobachter heute</b><span class="mxbo-uz">';
+	foreach ( $arten as $k => $a ) { $h .= '<button type="button" data-k="' . esc_attr( $k ) . '" aria-label="' . esc_attr( $a[1] . ' +1' ) . '"><i>' . $a[0] . '</i><b>' . (int) $z[ $k ] . '</b><u>' . esc_html( $kurz[ $k ] ) . '</u></button>'; }
+	$h .= '</span><a class="mxbo-uz-l" href="' . esc_url( mxbo_url() ) . '">Beobachter öffnen ›</a></span></div>';
+	if ( $js ) { return $h; } $js = true;
+	$css = '<style>.mxbo-uz{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 4px!important}.mxbo-uz button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;min-height:52px;padding:6px 8px;border:1px solid rgba(27,21,51,.22);border-radius:12px;background:#fff;cursor:pointer;text-align:left;box-shadow:none;margin:0;font-family:inherit;transition:transform .12s}.mxbo-uz button:active{transform:scale(.96)}.mxbo-uz button.ok{background:#ece4ff}.mxbo-uz i{font-style:normal;font-size:20px;grid-row:1/3}.mxbo-uz b{display:block!important;font-size:20px!important;line-height:1.05;white-space:normal!important;margin:0!important;color:#4b2fd0!important}.mxbo-uz u{text-decoration:none;font-size:11px;line-height:1.15;color:#3a3560!important;overflow-wrap:anywhere}.mxbo-uz-l{display:inline-block;font-size:12.5px;font-weight:700;color:#4b2fd0!important;text-decoration:none!important}</style>';
+	$js_c = '<script>(function(){if(window.mxboUz)return;window.mxboUz=1;var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxbo' ) ) . ';document.addEventListener("click",function(e){var b=e.target.closest(".mxbo-uz button");if(!b||b.disabled)return;e.preventDefault();b.disabled=true;var f=new FormData();f.append("action","mxbo_add");f.append("k",b.getAttribute("data-k"));f.append("w","");f.append("t","");f.append("o","");f.append("n",N);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){b.disabled=false;if(j&&j.success&&j.data.z){document.querySelectorAll(".mxbo-uz button").forEach(function(x){var c=j.data.z[x.getAttribute("data-k")];x.querySelector("b").textContent=c});b.classList.add("ok");setTimeout(function(){b.classList.remove("ok")},700)}else{alert(j&&j.data?j.data:"Das hat leider nicht geklappt.")}}).catch(function(){b.disabled=false;alert("Keine Verbindung.")})})})();</script>';
+	return $css . $h . $js_c;
 }
 
 // In die Community einhängen (Reiter/Kachel hinter dem Nachtlabor)

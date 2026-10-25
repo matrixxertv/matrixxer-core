@@ -143,7 +143,8 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 	if ( $kompakt ) {
 		$vor = apply_filters( 'mxtg_g_vor', '', $uid ); // Kachel „Heute für dich“ (Modul Heute)
 		$h = '<div class="mxtg-wrap"><div class="mxtg-g' . ( $vor && empty( $GLOBALS['mxht_app'] ) ? ' mxtg-g3' : '' ) . '">' . $vor . '<div class="mxtg-rs">';
-		$panel = ''; $kk = mxtg_karte( mxtg_heute() );
+		$panel = ''; $kk = null; // Tageskarte entfällt in der Übersicht, dort stehen die Beobachter-Zähler
+		if ( function_exists( 'mxbo_uebersicht_html' ) ) { $h .= mxbo_uebersicht_html( $uid ); }
 		if ( $kk ) {
 			$ed = mxtg_daten( $uid ); $auf = ! empty( $ed[ mxtg_heute() ]['k'] ); $offen = isset( $_GET['karte'] );
 			$h .= '<div class="mxtg-kompakt mxtg-kk"><span class="tx"><b>🔮 Tageskarte</b>'
