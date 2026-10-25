@@ -49,14 +49,14 @@ function mxht_items( $uid ) {
 				$al = mxtb_pr_auto_alle();
 				foreach ( mxtb_pr_auto_werte( $st, $heute ) as $sl => $w ) {
 					$skip = array_merge( $skip, $al[ $sl ][2] );
-					$o[] = array( 'g' => 'Daily', 't' => $w['name'] . ( $w['g'] > 0 ? ' (' . (int) $w['n'] . ' von ' . (int) $w['g'] . ( $w['min'] ? ' Min.' : '' ) . ')' : '' ), 'ok' => $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0, 'u' => $u, 'k' => '' );
+					$o[] = array( 'g' => 'Daily', 't' => $w['name'] . ( $w['g'] > 0 ? ' (' . (int) $w['n'] . ' von ' . (int) $w['g'] . ( $w['min'] ? ' Min.' : '' ) . ')' : '' ), 'ok' => $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0, 'u' => function_exists( 'mxco_url' ) && mxz_c( $sl ) ? mxco_url( array( 'ansicht' => 'zaehler', 'z' => $sl ) ) : $u, 'k' => '', 'z' => $sl, 'zn' => (int) $w['n'], 'zg' => (int) $w['g'] );
 				}
 			}
 			foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $st ) as $nm ) {
 				if ( in_array( mb_strtolower( $nm ), $skip, true ) ) { continue; }
 				$g = (int) ( $st['prx'][ $nm ] ?? 0 );
-				if ( $g >= 2 ) { $n = (int) ( $cn[ $nm ] ?? 0 ); $o[] = array( 'g' => 'Daily', 't' => $nm . ' (' . $n . ' von ' . $g . ')', 'ok' => $n >= $g, 'u' => $u, 'k' => '' ); }
-				else { $o[] = array( 'g' => 'Daily', 't' => $nm, 'ok' => in_array( $nm, $sel, true ), 'u' => $u, 'k' => '' ); }
+				if ( $g >= 2 ) { $n = (int) ( $cn[ $nm ] ?? 0 ); $o[] = array( 'g' => 'Daily', 't' => $nm . ' (' . $n . ' von ' . $g . ')', 'ok' => $n >= $g, 'u' => $u, 'k' => '', 'pr' => $nm, 'zn' => $n, 'zg' => $g ); }
+				else { $o[] = array( 'g' => 'Daily', 't' => $nm, 'ok' => in_array( $nm, $sel, true ), 'u' => $u, 'k' => '', 'pr' => $nm ); }
 			}
 		}
 	}
@@ -75,11 +75,29 @@ add_action( 'wp_ajax_mxht_tick', function () {
 	$k = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['k'] ?? '' ) ); if ( '' === $k ) { wp_send_json_error(); }
 	$d = current_time( 'Y-m-d' ); $m = get_user_meta( $uid, 'mxht_man', true ); $t = is_array( $m ) ? (array) ( $m[ $d ] ?? array() ) : array();
 	if ( ! empty( $_POST['v'] ) ) { $t[ $k ] = 1; } else { unset( $t[ $k ] ); }
-	update_user_meta( $uid, 'mxht_man', array( $d => $t ) ); wp_send_json_success();
+	update_user_meta( $uid, 'mxht_man', array( $d => $t ) );
+	foreach ( mxht_items( $uid ) as $x ) { if ( ( $x['key'] ?? '' ) === $k && isset( $x['pr'] ) ) { mxht_pr_schreiben( $uid, $x['pr'], ! empty( $_POST['v'] ) ? 'tick' : 'untick' ); } }
+	wp_send_json_success();
+} );
+// Daily im Logbuch: Haken oder Zählstand von hier aus eintragen (gleiche Felder wie im Logbuch)
+function mxht_pr_schreiben( $uid, $nm, $aktion ) {
+	if ( ! function_exists( 'mxtb_set' ) ) { return 0; } $d = current_time( 'Y-m-d' ); $e = get_user_meta( $uid, 'mxtb_e', true ); $e = is_array( $e ) ? $e : array();
+	$x = isset( $e[ $d ] ) && is_array( $e[ $d ] ) ? $e[ $d ] : array(); $x += array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => array() ); $f = (array) $x['f']; $pt = (array) ( $f['pr_tun'] ?? array() ); $pn = isset( $f['pr_n'] ) && is_array( $f['pr_n'] ) ? $f['pr_n'] : array();
+	$st = mxtb_set(); $g = (int) ( $st['prx'][ $nm ] ?? 0 ); $n = (int) ( $pn[ $nm ] ?? 0 );
+	if ( 'plus' === $aktion ) { $n = min( 999, $n + 1 ); $pn[ $nm ] = $n; if ( $g >= 2 && $n >= $g && ! in_array( $nm, $pt, true ) ) { $pt[] = $nm; } }
+	elseif ( 'tick' === $aktion ) { if ( ! in_array( $nm, $pt, true ) ) { $pt[] = $nm; } }
+	else { $pt = array_values( array_diff( $pt, array( $nm ) ) ); }
+	$f['pr_tun'] = array_values( $pt ); if ( $pn ) { $f['pr_n'] = $pn; } $x['f'] = $f; $e[ $d ] = $x; ksort( $e ); update_user_meta( $uid, 'mxtb_e', $e ); return $n;
+}
+add_action( 'wp_ajax_mxht_plus', function () {
+	check_ajax_referer( 'mxht', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+	$k = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['k'] ?? '' ) );
+	foreach ( mxht_items( $uid ) as $x ) { if ( ( $x['key'] ?? '' ) === $k && isset( $x['pr'] ) && isset( $x['zg'] ) ) { wp_send_json_success( array( 'n' => mxht_pr_schreiben( $uid, $x['pr'], 'plus' ) ) ); } }
+	wp_send_json_error();
 } );
 function mxht_js() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
-	return '<script>(function(){var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxht' ) ) . ';function cnt(){var p=document.getElementById("mxht");if(!p)return;var all=p.querySelectorAll("ul li").length,d=p.querySelectorAll("ul li.ok").length,o=all-d,s=p.querySelector(".mxht-kopf span");if(s)s.textContent=d+" von "+all+" erledigt";var b=p.querySelector(".mxht-bar i");if(b)b.style.width=Math.round(100*d/Math.max(all,1))+"%";var n=document.querySelector(".mxht-k .n");if(n)n.textContent=o?o+" offen":"✅ Alles geschafft";document.querySelectorAll(".mxht-k small,.mxht-t small:first-of-type").forEach(function(e){e.innerHTML=e.innerHTML.replace(/\d+ von \d+/,d+" von "+all).replace(/^\d+ offen/,o+" offen")});var kb=document.querySelector(".mxht-k .mxht-bar i");if(kb)kb.style.width=Math.round(100*d/Math.max(all,1))+"%"}document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".mxht-tick");if(!b)return;e.preventDefault();var ok=b.getAttribute("data-ok")==="1",man=b.getAttribute("data-man")==="1";if(ok&&!man)return;var v=ok?0:1,k=b.getAttribute("data-k");document.querySelectorAll(".mxht-tick").forEach(function(t){if(t.getAttribute("data-k")!==k)return;t.setAttribute("data-ok",v);t.setAttribute("data-man",v?"1":"0");t.textContent=v?"✅":"⚪";var li=t.closest("li");if(li){li.classList.toggle("ok",!!v);if(v&&li.parentNode.classList.contains("mxht-mini")===false)li.parentNode.appendChild(li)}});cnt();var f=new FormData();f.append("action","mxht_tick");f.append("n",N);f.append("k",k);f.append("v",v);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).catch(function(){})})})();</script>';
+	return '<script>(function(){var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxht' ) ) . ';function cnt(){var p=document.getElementById("mxht");if(!p)return;var all=p.querySelectorAll("ul li").length,d=p.querySelectorAll("ul li.ok").length,o=all-d,s=p.querySelector(".mxht-kopf span");if(s)s.textContent=d+" von "+all+" erledigt";var b=p.querySelector(".mxht-bar i");if(b)b.style.width=Math.round(100*d/Math.max(all,1))+"%";var n=document.querySelector(".mxht-k .n");if(n)n.textContent=o?o+" offen":"✅ Alles geschafft";document.querySelectorAll(".mxht-k small,.mxht-t small:first-of-type").forEach(function(e){e.innerHTML=e.innerHTML.replace(/\d+ von \d+/,d+" von "+all).replace(/^\d+ offen/,o+" offen")});var kb=document.querySelector(".mxht-k .mxht-bar i");if(kb)kb.style.width=Math.round(100*d/Math.max(all,1))+"%"}document.addEventListener("click",function(e){var pb=e.target.closest&&e.target.closest(".mxht-prp");if(pb){e.preventDefault();var li=pb.closest("li");if(!li)return;var g=+li.getAttribute("data-g")||0,nn=(+li.getAttribute("data-n")||0)+1;li.setAttribute("data-n",nn);var tt=li.querySelector(".tt");if(tt)tt.textContent=tt.textContent.replace(/\(\d+ von/,"("+nn+" von");if(g>0&&nn>=g&&!li.classList.contains("ok")){li.classList.add("ok");var ic=li.querySelector(".mxht-tick");if(ic){ic.textContent="✅";ic.setAttribute("data-ok","1")}cnt()}var f2=new FormData();f2.append("action","mxht_plus");f2.append("n",N);f2.append("k",pb.getAttribute("data-k"));fetch(U,{method:"POST",body:f2,credentials:"same-origin"}).catch(function(){});return}var b=e.target.closest&&e.target.closest(".mxht-tick");if(!b)return;e.preventDefault();var ok=b.getAttribute("data-ok")==="1",man=b.getAttribute("data-man")==="1";if(ok&&!man)return;var v=ok?0:1,k=b.getAttribute("data-k");document.querySelectorAll(".mxht-tick").forEach(function(t){if(t.getAttribute("data-k")!==k)return;t.setAttribute("data-ok",v);t.setAttribute("data-man",v?"1":"0");t.textContent=v?"✅":"⚪";var li=t.closest("li");if(li){li.classList.toggle("ok",!!v);if(v&&li.parentNode.classList.contains("mxht-mini")===false)li.parentNode.appendChild(li)}});cnt();var f=new FormData();f.append("action","mxht_tick");f.append("n",N);f.append("k",k);f.append("v",v);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).catch(function(){})})})();</script>';
 }
 function mxht_zahlen( $uid ) { $m = 0; $ok = 0; foreach ( mxht_items( $uid ) as $x ) { $m++; if ( $x['ok'] ) { $ok++; } } return array( $ok, $m, $m - $ok ); }
 
@@ -94,6 +112,7 @@ function mxht_css() {
 	. '.mxht li .ic{flex:none;font-size:19px;line-height:1}.mxht li .tt{flex:1;min-width:0}.mxht li .tag{flex:none;font-size:11.5px;font-weight:700;color:#4b2fd0;background:#e6e0fa;border-radius:999px;padding:3px 9px;white-space:nowrap}'
 	. '.mxht li.ok a.mxht-a{opacity:.55}.mxht li.ok .tt{text-decoration:line-through}.mxht li.ok .tag{background:#ece9f6;color:#6b6585}'
 	. '.mxht li form{margin:0;flex:none}.mxht li form button{min-width:52px;min-height:38px;border-radius:12px;border:0;background:#7c4dff;color:#fff;font-weight:800;font-size:15px;cursor:pointer}'
+	. '.mxht li .mxht-go{flex:none;display:flex;align-items:center;justify-content:center;width:36px;min-height:36px;border-radius:12px;background:#e6e0fa;color:#4b2fd0!important;font-size:22px;font-weight:800;text-decoration:none!important;line-height:1}.mxht li .mxht-prp{flex:none;min-width:52px;min-height:38px;border-radius:12px;border:0;background:#7c4dff;color:#fff;font-weight:800;font-size:15px;cursor:pointer}'
 	. '.mxht-leer{margin:8px 0 10px;font-weight:700}.mxht:not(.voll) li.mxht-mehr{display:none}.mxht-alle,.mxht-alle:hover,.mxht-alle:focus{display:block;width:100%;margin:6px 0 8px;min-height:40px;border-radius:12px;border:1px solid #b9a6f5!important;background:#fff!important;color:#4b2fd0!important;font-weight:700;font-size:15px;cursor:pointer;box-shadow:none!important}'
 	. '.mxa .mxa-gruss,.mxht-gruss{padding:12px 18px;border-radius:18px;background:radial-gradient(260px 100px at 95% 0,rgba(124,77,255,.45),transparent 70%),#0b0720;border:1px solid rgba(255,255,255,.14);color:#fff;margin:0 0 12px;font-size:16px;line-height:1.3}.mxa-gruss b,.mxht-gruss b{color:#fff;font-size:18px}.mxa-gruss span,.mxht-gruss span{color:#cfc8ff}'
 	. '.mxht-t{display:block;border:2px solid #7c4dff;border-radius:16px;background:#f5f3fb;color:#14112b!important;padding:10px 12px;min-width:0;box-sizing:border-box}.mxht-t b{display:block;font-size:16px}.mxht-t small{display:block;font-size:13px;color:#4b2fd0;font-weight:700;margin:2px 0}.mxht-t ul{list-style:none;margin:6px 0 0;padding:0}.mxht-t li{font-size:14px;padding:3px 0;border-top:1px solid #e0d9f7}.mxht-t li a{color:#14112b!important;text-decoration:none!important}.mxht-t button{margin-top:6px;width:100%;min-height:38px;border-radius:12px;border:0;background:#7c4dff;color:#fff;font-weight:700;cursor:pointer}'
@@ -107,14 +126,20 @@ function mxht_css() {
 function mxht_zeilen( $uid ) {
 	$it = mxht_items( $uid ); $off = array(); $fer = array();
 	foreach ( $it as $x ) { if ( $x['ok'] ) { $fer[] = $x; } else { $off[] = $x; } }
-	$h = '<ul>'; $i = 0;
+	$h = '<ul>'; $i = 0; $zk = mxht_zk();
 	foreach ( array_merge( $off, $fer ) as $x ) {
-		$h .= '<li class="' . ( $x['ok'] ? 'ok' : '' ) . ( ++$i > 7 ? ' mxht-mehr' : '' ) . '">' . mxht_tick( $x ) . '<a class="mxht-a" href="' . esc_url( $x['u'] ) . '"><span class="tt">' . esc_html( $x['t'] ) . '</span><span class="tag">' . esc_html( $x['g'] ) . '</span></a>';
-		$sl = mxht_zk()[ $x['k'] ] ?? '';
-		if ( '' !== $sl && ! $x['ok'] && function_exists( 'mxz_c' ) && function_exists( 'mxz_form' ) && ( $c = mxz_c( $sl ) ) && 'tipp' === $c['art'] ) {
+		$z = (string) ( $x['z'] ?? '' ); $cz = ( '' !== $z && function_exists( 'mxz_c' ) ) ? mxz_c( $z ) : null;
+		$da = ( isset( $x['zg'] ) ? ' data-g="' . (int) $x['zg'] . '" data-n="' . (int) ( $x['zn'] ?? 0 ) . '"' : '' ) . ( $cz ? ' data-z="1"' : '' );
+		$h .= '<li class="' . ( $x['ok'] ? 'ok' : '' ) . ( ++$i > 7 ? ' mxht-mehr' : '' ) . '"' . $da . '>' . mxht_tick( $x ) . '<a class="mxht-a" href="' . esc_url( $x['u'] ) . '"><span class="tt">' . esc_html( $x['t'] ) . '</span><span class="tag">' . esc_html( $x['g'] ) . '</span></a>';
+		$sl = $zk[ $x['k'] ] ?? '';
+		if ( $cz && function_exists( 'mxz_form' ) && in_array( $cz['art'], array( 'tipp', 'minuten' ), true ) ) {
+			$h .= mxz_form( 'mxz_plus', $cz, 'minuten' === $cz['art'] ? '+5 Min.' : '+1', '', array( 'art' => 'a', 'wert' => 5, 'zurueck' => home_url( add_query_arg( null, null ) ) ) );
+		} elseif ( isset( $x['pr'], $x['zg'] ) ) {
+			$h .= '<button type="button" class="mxht-prp" data-k="' . esc_attr( $x['key'] ) . '" aria-label="Eins hochzählen">+1</button>';
+		} elseif ( '' !== $sl && ! $x['ok'] && function_exists( 'mxz_c' ) && function_exists( 'mxz_form' ) && ( $c = mxz_c( $sl ) ) && 'tipp' === $c['art'] ) {
 			$h .= mxz_form( 'mxz_plus', $c, '+1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) );
 		}
-		$h .= '</li>';
+		$h .= '<a class="mxht-go" href="' . esc_url( $x['u'] ) . '" aria-label="Zum Bereich: ' . esc_attr( $x['t'] ) . '" title="Zum Bereich">&rsaquo;</a></li>';
 	}
 	$h .= '</ul>';
 	if ( $i > 7 ) { $h .= '<button type="button" class="mxht-alle" onclick="var p=this.closest(\'.mxht\');p.classList.toggle(\'voll\');this.textContent=p.classList.contains(\'voll\')?\'Weniger anzeigen\':\'Alle \' + (this.getAttribute(\'data-n\')) + \' anzeigen\'" data-n="' . (int) $i . '">Alle ' . (int) $i . ' anzeigen</button>'; }
@@ -123,7 +148,7 @@ function mxht_zeilen( $uid ) {
 function mxht_panel( $uid, $verborgen = false, $id = 'mxht' ) {
 	list( $ok, $m, $offen ) = mxht_zahlen( $uid ); if ( ! $m ) { return ''; }
 	$pct = $m ? (int) round( 100 * $ok / $m ) : 0;
-	$js = '<script>(function(){var p=document.getElementById("' . $id . '");if(!p||p.getAttribute("data-js"))return;p.setAttribute("data-js","1");if(location.hash==="#mxht"){p.hidden=false}document.addEventListener("submit",function(e){var f=e.target;if(!f||!f.closest||!f.closest("#' . $id . ' li"))return;var li=f.closest("li");setTimeout(function(){li.classList.add("ok");var ic=li.querySelector(".mxht-tick");if(ic){ic.textContent="✅";ic.setAttribute("data-ok","1")}var fm=li.querySelector("form");if(fm)fm.remove();var ul=li.parentNode;ul.appendChild(li);var all=ul.children.length,d=ul.querySelectorAll("li.ok").length;var s=p.querySelector(".mxht-kopf span");if(s)s.textContent=d+" von "+all+" erledigt";var b=p.querySelector(".mxht-bar i");if(b)b.style.width=Math.round(100*d/all)+"%"},350)},true)})();</script>';
+	$js = '<script>(function(){var p=document.getElementById("' . $id . '");if(!p||p.getAttribute("data-js"))return;p.setAttribute("data-js","1");if(location.hash==="#mxht"){p.hidden=false}document.addEventListener("submit",function(e){var f=e.target;if(!f||!f.closest||!f.closest("#' . $id . ' li"))return;var li=f.closest("li");var cz=li.hasAttribute("data-z"),g=+li.getAttribute("data-g")||0,nn=(+li.getAttribute("data-n")||0),w=f.querySelector("[name=wert]");if(cz){nn+=(w&&w.value&&li.querySelector(".tt").textContent.indexOf("Min")>-1)?(+w.value||1):1;li.setAttribute("data-n",nn);var tt=li.querySelector(".tt");if(tt)tt.textContent=tt.textContent.replace(/\(\d+ von/,"("+nn+" von");if((g>0&&nn<g)||li.classList.contains("ok"))return}setTimeout(function(){li.classList.add("ok");var ic=li.querySelector(".mxht-tick");if(ic){ic.textContent="✅";ic.setAttribute("data-ok","1")}var fm=li.querySelector("form");if(fm&&!cz)fm.remove();var ul=li.parentNode;ul.appendChild(li);var all=ul.children.length,d=ul.querySelectorAll("li.ok").length;var s=p.querySelector(".mxht-kopf span");if(s)s.textContent=d+" von "+all+" erledigt";var b=p.querySelector(".mxht-bar i");if(b)b.style.width=Math.round(100*d/all)+"%"},350)},true)})();</script>';
 	return mxht_css() . '<section class="mxht" id="' . esc_attr( $id ) . '"' . ( $verborgen ? ' hidden' : '' ) . '><div class="mxht-kopf"><b>Heute für dich</b><span>' . (int) $ok . ' von ' . (int) $m . ' erledigt</span></div><span class="mxht-bar"><i style="width:' . $pct . '%"></i></span>'
 		. ( 0 === $offen ? '<p class="mxht-leer">Alles geschafft für heute. Schön!</p>' : '' ) . mxht_zeilen( $uid ) . '</section>' . $js . mxht_js();
 }
