@@ -192,7 +192,7 @@ function mxnl_kurve_html() {
 	$vgl = $r28 > $rv ? 'Das sind mehr als in den 28 Tagen davor (' . $rv . ').' : ( $r28 < $rv ? 'In den 28 Tagen davor waren es ' . $rv . '.' : 'Genauso viele wie in den 28 Tagen davor.' );
 	$h = '<div class="mxk-card"><h3>📈 Deine Traumkurve</h3><p>Letzte 28 Tage: Traum erinnert an <b>' . (int) $r28 . ' Tagen</b>. ' . esc_html( $vgl ) . ' Klarträume: <b>' . (int) $k28 . '</b>.</p>' . $svg
 		. '<p class="mxk-small" style="margin:6px 0 0">Lila Säulen: Klarheit des Traums (1 bis 5) · Gold mit ★: Klartraum · graue Striche: nichts erinnert oder nichts eingetragen · rote Linie: Anteil der Tage mit Traum in den letzten 7 Tagen. Alles stammt aus deinem Traumprotokoll.</p></div>';
-	if ( function_exists( 'mxtr_auswertung' ) ) { $GLOBALS['mxtr_aus_base'] = mxnl_url( 'kurve' ); $h .= mxtr_auswertung( get_current_user_id() ); } // Auswertung aus dem Traumjournal
+	if ( function_exists( 'mxtr_auswertung' ) ) { if ( empty( $GLOBALS['mxtr_aus_base'] ) ) { $GLOBALS['mxtr_aus_base'] = mxnl_url( 'kurve' ); } $h .= mxtr_auswertung( get_current_user_id() ); } // Auswertung aus dem Traumjournal
 	if ( ! $tr ) { $h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0">Noch keine Einträge: Schreib im Reiter „Traumjournal“ auf, was du geträumt hast, dann füllt sich die Kurve.</p><p style="margin:10px 0 0"><a class="mxk-btn" href="' . esc_url( mxnl_url( 'traum' ) ) . '">Zum Traumjournal</a></p></div>'; }
 	foreach ( array( 'reality', 'austritte' ) as $s ) {
 		if ( ! function_exists( 'mxz_c' ) || ! ( $c = mxz_c( $s ) ) ) { continue; } $st = mxz_stand( get_current_user_id(), $c );

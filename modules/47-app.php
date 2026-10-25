@@ -600,17 +600,21 @@ function mxa_bereich_html( $uid ) {
 		. '.mxa .mxa-ber-sec a.mxk-btn{background:#7c4dff!important;color:#fff!important;border:0!important}'
 		. '.mxa .mxa-ber-sec a.mxk-btn2{background:transparent!important;color:#e6e1ff!important;border:1px solid rgba(255,255,255,.28)!important}'
 		. '</style><div class="mxa-ber"><h2>Mein Fortschritt</h2>'
-		. '<p class="mxa-ber-lead">Deine komplette Statistik aus der Community.</p>';
+		. '<p class="mxa-ber-lead">Alle deine Auswertungen und Statistiken an einem Ort.</p>';
 	// Als Kacheln, die darunter aufklappen; E-Mails stehen jetzt unter Einstellungen
 	$GLOBALS['mxz_ohne_dank'] = 1; $ueb = mxa_bereich_uebungen_html( $uid ); unset( $GLOBALS['mxz_ohne_dank'] );
+	$traum = ''; if ( function_exists( 'mxnl_kurve_html' ) ) { $GLOBALS['mxtr_aus_base'] = mxco_url( array( 'ansicht' => 'bereich', 'k' => 'traum' ) ); $traum = mxnl_kurve_html(); unset( $GLOBALS['mxtr_aus_base'] ); }
+	$logb = ''; if ( function_exists( 'mxtb_muster' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ) { $logb = ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb">' . mxtb_muster() . '</div>'; }
 	$h .= mxco_kacheln( 'mxa-ber-k', array(
 		array( 'k' => 'stat', 'i' => '📊', 't' => 'Statistik', 's' => 'Heute, 7 Tage, insgesamt', 'h' => function_exists( 'mxtg_fortschritt_html' ) ? mxtg_fortschritt_html( $uid ) : '' ),
+		array( 'k' => 'traum', 'i' => '🌙', 't' => 'Träume', 's' => 'Traumkurve, Woche und Monat', 'h' => $traum ),
+		array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Was fällt auf?', 'h' => $logb ),
 		array( 'k' => 'woche', 'i' => '📅', 't' => 'Meine Woche', 's' => '52 Wochen Programm', 'h' => mxa_bereich_woche_html( $uid ) ),
 		array( 'k' => 'uebungen', 'i' => '🧘', 't' => 'Meine Übungen', 's' => 'Zähler im Verlauf', 'h' => $ueb ),
 		array( 'k' => 'dank', 'i' => '🙏', 't' => 'Dankbarkeit', 's' => 'Zähler und Logbuch', 'h' => function_exists( 'mxz_dank_liste_html' ) ? mxz_dank_liste_html( $uid, true ) : '' ),
 		array( 'k' => 'reise', 'i' => '🧭', 't' => 'Meine Reise', 's' => 'Level und Abzeichen', 'h' => mxa_reise_karte( $uid ) ),
 	) );
-	if ( function_exists( 'mxse_url' ) ) { $h .= '<p class="mxk-small" style="text-align:center">E-Mails und Teilen stellst du unter <a href="' . esc_url( mxse_url() ) . '">⚙️ Einstellungen</a> ein.</p>'; }
+	if ( function_exists( 'mxse_url' ) ) { $h .= '<p style="text-align:center;margin:16px 0 0"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxse_url() ) . '">⚙️ Einstellungen öffnen</a><br><span class="mxk-small">E-Mails, Teilen und Privatsphäre, Logbuch, Konto</span></p>'; }
 	return $h . '</div>';
 }
 add_filter( 'mxco_tabs', function ( $t ) {
@@ -666,6 +670,7 @@ add_filter( 'mxco_oben', function ( $h, $uid ) {
 		. '</style>';
 	if ( '' !== $a ) {
 		$ziel = mxa_ist_app() ? mxa_start_url() : mxco_url();
+		if ( 'admin' === $a && function_exists( 'mxse_url' ) ) { $ziel = mxse_url(); }
 		// Im Portal führt Zurück auf die Portal-Startseite, nur von dort aus geht es zurück in die Community
 		if ( function_exists( 'mxp_ansichten' ) && function_exists( 'mxp_ok' ) && mxp_ok() && in_array( $a, mxp_ansichten(), true ) && ( 'uebung' !== $a || ! empty( $_GET['reihe'] ) || ! empty( $_GET['meld'] ) ) ) { $ziel = mxco_url( array( 'ansicht' => 'uebung' ) ); }
 		return $css . mxa_zt_html( $ziel ) . $h;

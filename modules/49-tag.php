@@ -446,7 +446,7 @@ function mxtg_gesamt_html( $uid ) {
 function mxtg_fortschritt_html( $uid ) {
 	$bz = isset( $_GET['bz'] ) ? sanitize_key( wp_unslash( $_GET['bz'] ) ) : 'heute'; if ( ! in_array( $bz, array( 'heute', '7', 'alle' ), true ) ) { $bz = 'heute'; }
 	$tabs = array( 'heute' => 'Heute', '7' => 'Letzte 7 Tage', 'alle' => 'Insgesamt' ); $h = mxtg_css() . '<div class="mxtg-tabs" id="mxtg-tabs">';
-	foreach ( $tabs as $k => $nm ) { $h .= '<a data-p="' . esc_attr( $k ) . '" class="' . ( $k === $bz ? 'on' : '' ) . '" href="' . esc_url( mxco_url( array( 'ansicht' => 'bereich', 'bz' => $k ) ) ) . '">' . esc_html( $nm ) . '</a>'; }
+	foreach ( $tabs as $k => $nm ) { $h .= '<a data-p="' . esc_attr( $k ) . '" class="' . ( $k === $bz ? 'on' : '' ) . '" href="' . esc_url( mxco_url( array( 'ansicht' => 'bereich', 'k' => 'stat', 'bz' => $k ) ) ) . '">' . esc_html( $nm ) . '</a>'; }
 	$h .= '</div>';
 	$d = mxtg_daten( $uid ); $c = $d[ mxtg_heute() ]['c'] ?? array(); $st = mxtg_stimmungen(); $z = array();
 	foreach ( mxtg_slots() as $k => $x ) { $z[] = $x[1] . ' ' . ( isset( $c[ $k ] ) ? $st[ max( 1, min( 5, (int) $c[ $k ]['s'] ) ) ][0] : '–' ); }

@@ -71,11 +71,22 @@ function mxse_teilen( $uid ) {
 	$h .= '<div class="mxk-card"><h3 style="margin-top:0">📅 52 Wochen Programm: dein Journal</h3><p class="mxk-small">Unter jedem Journal-Eintrag steht „Mit der Community teilen“. Wie soll es sein, wenn du einen neuen Eintrag schreibst?</p>'
 		. '<label class="mxse-c"><input type="radio" name="woche" value="0"' . ( $wo ? '' : ' checked' ) . '> Jedes Mal selbst entscheiden (Häkchen ist aus)</label>'
 		. '<label class="mxse-c"><input type="radio" name="woche" value="1"' . ( $wo ? ' checked' : '' ) . '> Grundsätzlich teilen (Häkchen ist schon gesetzt, du kannst es abwählen)</label></div>';
-	foreach ( array( 'alma' => array( '🦋 Alma', 'begleitet dich im Wandel', $hatA ), 'luna' => array( '🌙 Luna', 'begleitet dich beim Klarträumen', $hatL ) ) as $w => $x ) {
-		$h .= '<div class="mxk-card"><h3 style="margin-top:0">' . $x[0] . '</h3><p class="mxk-small">' . esc_html( mb_substr( $x[0], 2 ) ) . ' ' . $x[1] . ' und sieht nur, was du bei einem Eintrag angeklickt hast.' . ( $x[2] ? '' : ' ' . esc_html( mb_substr( $x[0], 2 ) ) . ' gibt es im Portal ab 2027.' ) . ' Hier legst du fest, was bei neuen Einträgen schon angehakt ist:</p>';
-		foreach ( mxse_typen() as $t => $l ) { $h .= '<label class="mxse-c"><input type="checkbox" name="' . $w . '_' . $t . '" value="1"' . ( $std( $w, $t ) ? ' checked' : '' ) . '> ' . esc_html( $l ) . ' mit ' . esc_html( mb_substr( $x[0], 2 ) ) . ' teilen</label>'; }
-		$h .= '</div>';
+	// Übersicht: Tabelle mit Häkchen für Alma und Luna je Art des Eintrags
+	$sp = array( 'alma' => array( '🦋', 'Alma', $hatA ), 'luna' => array( '🌙', 'Luna', $hatL ) );
+	$h .= '<div class="mxk-card"><h3 style="margin-top:0">🔒 Alma und Luna: Was sehen sie?</h3><p class="mxk-small">Alma und Luna sehen nur, was du bei einem Eintrag selbst angeklickt hast. Hier legst du fest, was bei neuen Einträgen schon angehakt ist. Du kannst es bei jedem Eintrag ändern.</p>'
+		. '<table class="mxse-t"><thead><tr><th></th>';
+	foreach ( $sp as $x ) { $h .= '<th>' . $x[0] . ' ' . $x[1] . '</th>'; }
+	$h .= '</tr></thead><tbody>';
+	foreach ( mxse_typen() as $t => $l ) {
+		$h .= '<tr><th scope="row">' . esc_html( $l ) . '</th>';
+		foreach ( $sp as $w => $x ) { $h .= '<td><label class="mxse-ck"><input type="checkbox" name="' . $w . '_' . $t . '" value="1"' . ( $std( $w, $t ) ? ' checked' : '' ) . ' aria-label="' . esc_attr( $l . ' mit ' . $x[1] . ' teilen' ) . '"><span>teilen</span></label></td>'; }
+		$h .= '</tr>';
 	}
+	$h .= '</tbody></table>';
+	foreach ( $sp as $w => $x ) { if ( ! $x[2] ) { $h .= '<p class="mxk-small" style="margin:6px 0 0">' . esc_html( $x[1] ) . ' gibt es im Portal ab 2027.</p>'; } }
+	$h .= '</div>';
+	$z = array(); foreach ( $sp as $w => $x ) { $an = array(); foreach ( mxse_typen() as $t => $l ) { if ( $std( $w, $t ) ) { $an[] = $l; } } $z[] = '<b>' . esc_html( $x[1] ) . '</b>: ' . ( $an ? esc_html( implode( ', ', $an ) ) . ' sind vorab angehakt' : 'nichts ist vorab angehakt' ); }
+	$h .= '<p class="mxk-small" style="margin:8px 0 0">Gerade eingestellt: ' . implode( ' · ', $z ) . '. Das 52 Wochen Journal: ' . ( $wo ? 'grundsätzlich teilen' : 'jedes Mal selbst entscheiden' ) . '.</p>';
 	return $h . '<p style="margin:12px 0 0"><button class="mxk-btn">Speichern</button></p></form>';
 }
 
@@ -98,13 +109,14 @@ function mxse_konto() {
 }
 
 function mxse_html( $uid ) {
-	$h = '<style>.mxse-ul{margin:6px 0 0;padding-left:0;list-style:none}.mxse-ul li{margin:0 0 8px;line-height:1.45}.mxse-c{display:flex;gap:10px;align-items:center;margin:8px 0;padding:12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-weight:600;cursor:pointer}.mxse-c input{width:20px;height:20px;margin:0;flex:none}.mxse-c small{font-weight:400;opacity:.75;margin-left:4px}.mxse-b{display:flex;flex-wrap:wrap;gap:8px}</style>'
+	$h = '<style>.mxse-ul{margin:6px 0 0;padding-left:0;list-style:none}.mxse-ul li{margin:0 0 8px;line-height:1.45}.mxse-c{display:flex;gap:10px;align-items:center;margin:8px 0;padding:12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-weight:600;cursor:pointer}.mxse-c input{width:20px;height:20px;margin:0;flex:none}.mxse-c small{font-weight:400;opacity:.75;margin-left:4px}.mxse-b{display:flex;flex-wrap:wrap;gap:8px}.mxse-t{width:100%;border-collapse:separate;border-spacing:0 8px}.mxse-t{table-layout:fixed}.mxse-t th{text-align:center;font-size:14px;padding:4px}.mxse-t thead th:first-child,.mxse-t tbody th{width:38%}.mxse-t tbody th{text-align:left;font-weight:700}.mxse-t td{text-align:center}.mxse-ck{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-size:12px;cursor:pointer;width:100%;box-sizing:border-box}.mxse-ck input{width:24px;height:24px;margin:0}</style>'
 		. '<h2 style="margin:0 0 4px">⚙️ Einstellungen</h2><p class="mxk-small" style="margin:0 0 14px">Alles an einem Ort: E-Mails, Teilen und Privatsphäre, Logbuch und Konto. Tippe eine Kachel an.</p>'
 		. ( isset( $_GET['gespeichert'] ) ? '<p class="mxk-msg">Gespeichert.</p>' : '' );
-	return $h . mxco_kacheln( 'mxse-k', array(
+	return $h . mxco_kacheln( 'mxse-k', array_filter( array(
 		array( 'k' => 'mail', 'i' => '✉️', 't' => 'E-Mails', 's' => 'Welche Mails du bekommst', 'h' => mxse_mails( $uid ) ),
 		array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Teilen und Privatsphäre', 's' => 'Privat, Community, Alma, Luna', 'h' => mxse_teilen( $uid ) ),
 		array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Bausteine, Listen, Zyklus', 'h' => mxse_logbuch() ),
 		array( 'k' => 'konto', 'i' => '👤', 't' => 'Konto', 's' => 'Name, E-Mail, Passwort', 'h' => mxse_konto() ),
-	) );
+		( function_exists( 'mxap_ok' ) && mxap_ok() && function_exists( 'mxap_url' ) ? array( 'k' => 'admin', 'i' => '🛠', 't' => 'Admin', 's' => 'Fragen, Support, Freigaben', 'u' => mxap_url(), 'h' => '' ) : null ),
+	) ) );
 }
