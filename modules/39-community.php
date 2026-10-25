@@ -772,7 +772,7 @@ function mxzt_msgs( $h, $n, $uid = 0 ) {
 }
 // Hinweis für den System-Text: jetzige Ortszeit, wie lange die letzte Nachricht her ist, ob pausiert wurde
 function mxzt_system( $h, $uid = 0, $pause = 0 ) {
-	$jetzt = time(); $o = "\n\nZEIT: Jetzt ist " . mxzt_tag( $jetzt, $uid ) . ', ' . wp_date( 'j.n.Y, H:i', $jetzt, new DateTimeZone( mxzt_tz( $uid ) ) ) . ' Uhr in der Zeitzone ' . mxzt_tz( $uid ) . ' (Ortszeit von Nicki).';
+	$jetzt = time(); $o = "\n\nZEIT: Jetzt ist " . mxzt_tag( $jetzt, $uid ) . ', ' . wp_date( 'j.n.Y, H:i', $jetzt, new DateTimeZone( mxzt_tz( $uid ) ) ) . ' Uhr in der Zeitzone ' . mxzt_tz( $uid ) . ' (Ortszeit der Person).';
 	$letzte = 0; foreach ( array_reverse( (array) $h ) as $x ) { if ( ! empty( $x['ts'] ) ) { $letzte = (int) $x['ts']; break; } }
 	if ( $letzte ) { $o .= ' Ihre vorige Nachricht in diesem Gespräch war ' . mxzt_vor( $jetzt - $letzte ) . ' (' . mxzt_fmt( $letzte, $uid ) . ').'; }
 	if ( $pause ) { $o .= ' Sie hatte das Gespräch am ' . mxzt_fmt( $pause, $uid ) . ' auf Pause gesetzt und kehrt jetzt zurück.'; }

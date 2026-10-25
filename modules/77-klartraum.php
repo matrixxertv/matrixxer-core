@@ -604,7 +604,7 @@ add_action( 'wp_ajax_mxkt_chat', function () {
 	$msgs = function_exists( 'mxzt_msgs' ) ? mxzt_msgs( $h, 20, $uid ) : array();
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => ( function_exists( 'mxzt_fmt' ) ? '[' . mxzt_fmt( time(), $uid ) . '] ' : '' ) . $q );
-	$r = mxw_claude( mxkt_system( $k ) . ( function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid, $pz ) : '' ), $msgs, 1600, 'klartraum' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+	$r = mxw_claude( array( mxkt_system( $k ), function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid, $pz ) : '' ), $msgs, 1600, 'klartraum' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	if ( $pz ) { $pm = get_user_meta( $uid, 'mxkl_pause', true ); unset( $pm[ $k ] ); update_user_meta( $uid, 'mxkl_pause', $pm ); }
 	list( $antwort, $neu ) = mxkt_uebung_aus( $r[1] ); $antwort = mxkt_notiz_aus( $antwort );
 	$h[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $h[] = array( 'r' => 'a', 't' => $antwort, 'ts' => time() ); if ( '' !== $neu ) { $h[] = array( 'r' => 's', 't' => $neu, 'ts' => time() ); }

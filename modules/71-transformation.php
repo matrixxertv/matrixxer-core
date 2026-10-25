@@ -386,7 +386,7 @@ add_action( 'wp_ajax_mxtf_chat', function () {
 	$msgs = function_exists( 'mxzt_msgs' ) ? mxzt_msgs( $h, 16, $uid ) : array();
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => ( function_exists( 'mxzt_fmt' ) ? '[' . mxzt_fmt( time(), $uid ) . '] ' : '' ) . $q );
-	$r = mxw_claude( mxtf_system( $t ) . ( function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid ) : '' ), $msgs, 1600, 'wandel' );
+	$r = mxw_claude( array( mxtf_system( $t ), function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid ) : '' ), $msgs, 1600, 'wandel' );
 	if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	if ( function_exists( 'mxwt_verarbeiten' ) ) { $r[1] = mxwt_verarbeiten( $r[1] ); }
 	$h[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $h[] = array( 'r' => 'a', 't' => $r[1], 'ts' => time() );

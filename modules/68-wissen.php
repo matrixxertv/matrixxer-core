@@ -670,6 +670,17 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 	$s = get_option( 'ytab_settings', array() ); $key = is_array( $s ) && ! empty( $s['claude_api_key'] ) ? $s['claude_api_key'] : '';
 	if ( '' === $key && defined( 'MX_CLAUDE_API_KEY' ) ) { $key = trim( (string) MX_CLAUDE_API_KEY ); }
 	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Matrixxer Core → Zugangsdaten, oder YouTube-Beiträge → Keys & Verbindung).' ); }
+	// Prompt-Caching: wird $system als Liste uebergeben (array( gleichbleibender Teil, wechselnder Teil wie Uhrzeit )), liest die API den gleichbleibenden Teil
+	// und den bisherigen Gespraechsverlauf zum Bruchteil des Preises aus dem Zwischenspeicher (5 Minuten, wird bei jeder Nachricht verlaengert)
+	if ( is_array( $system ) ) {
+		$fix = (string) ( $system[0] ?? '' ); $var = trim( (string) ( $system[1] ?? '' ) );
+		$system = array( array( 'type' => 'text', 'text' => $fix, 'cache_control' => array( 'type' => 'ephemeral' ) ) );
+		if ( '' !== $var ) { $system[] = array( 'type' => 'text', 'text' => $var ); }
+		$n = count( $messages );
+		if ( $n >= 2 && is_string( $messages[ $n - 2 ]['content'] ?? null ) ) {
+			$messages[ $n - 2 ]['content'] = array( array( 'type' => 'text', 'text' => $messages[ $n - 2 ]['content'], 'cache_control' => array( 'type' => 'ephemeral' ) ) );
+		}
+	}
 	$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', array(
 		'timeout' => 90,
 		'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ),
