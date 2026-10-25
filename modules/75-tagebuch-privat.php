@@ -321,12 +321,6 @@ function mxtb_css() {
 </style>';
 }
 
-function mxtb_nav( $v ) {
-	$t = array( 'heute' => 'Eintrag', 'verlauf' => 'Verlauf', 'muster' => 'Was fällt auf?', 'einst' => 'Einstellungen' );
-	$h = '<nav class="mxtb-nav" aria-label="Logbuch">';
-	foreach ( $t as $k => $n ) { $h .= '<a class="' . ( $k === $v ? 'is-on' : '' ) . '" href="' . esc_url( mxtb_url( 'heute' === $k ? array() : array( 'v' => $k ) ) ) . '">' . esc_html( $n ) . '</a>'; }
-	return $h . '</nav>';
-}
 
 function mxtb_html( $uid ) {
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : 'heute';

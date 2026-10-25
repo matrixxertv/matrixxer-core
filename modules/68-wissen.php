@@ -349,11 +349,6 @@ function mxw_embed_texte( $texte ) {
 	foreach ( (array) ( $b['data'] ?? array() ) as $d ) { if ( isset( $d['embedding'] ) ) { $out[ (int) ( $d['index'] ?? count( $out ) ) ] = $d['embedding']; } }
 	ksort( $out ); return array_values( $out );
 }
-function mxw_embed_id( $id, $text ) {
-	if ( ! $id || '' === trim( (string) $text ) || ! mxw_embed_key() ) { return; }
-	$v = mxw_embed_texte( array( $text ) ); if ( empty( $v[0] ) ) { return; }
-	global $wpdb; $wpdb->update( mxw_t(), array( 'vec' => wp_json_encode( $v[0] ) ), array( 'id' => (int) $id ) );
-}
 function mxw_cos( $a, $b ) {
 	$n = min( count( $a ), count( $b ) ); if ( $n < 8 ) { return 0.0; }
 	$dot = 0.0; $na = 0.0; $nb = 0.0;
@@ -642,23 +637,6 @@ add_action( 'admin_post_mxw_korr', function () {
 	}
 	wp_safe_redirect( function_exists( 'mxap_url' ) ? mxap_url( array( 'bereich' => 'wissen', 'k' => 1, 'z' => time() ) ) : admin_url() ); exit;
 } );
-function mxw_korrektur_html() {
-	global $wpdb; $rows = $wpdb->get_results( 'SELECT * FROM ' . mxw_log_t() . ' WHERE status IN (0,1,2) ORDER BY id DESC LIMIT 12' );
-	$n = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxw_log_t() . ' WHERE status IN (1,2)' );
-	$h = '<div class="mxk-card" id="mxw-korr"><h3>Antworten prüfen und verbessern</h3><p class="mxk-small">Hier seht ihr die letzten Gespräche (ohne Namen). Klingt eine Antwort nach euch, tippt auf „Passt“. Klingt sie nicht nach euch, schreibt darunter, wie ihr es sagen würdet. Der Bot nimmt das als Vorbild für alle künftigen Antworten. Bereits gelernte Beispiele: <b>' . $n . '</b> (die 8 neuesten zählen).</p></div>';
-	if ( ! $rows ) { return $h . '<div class="mxk-card"><p class="mxk-small">Noch keine Gespräche. Sobald jemand fragt, erscheinen sie hier.</p></div>'; }
-	$f = function ( $id, $akt, $extra = '' ) { return '<input type="hidden" name="action" value="mxw_korr"><input type="hidden" name="id" value="' . (int) $id . '"><input type="hidden" name="akt" value="' . esc_attr( $akt ) . '">' . wp_nonce_field( 'mxw_korr', '_wpnonce', true, false ) . $extra; };
-	$u = esc_url( admin_url( 'admin-post.php' ) );
-	foreach ( $rows as $r ) {
-		$tag = 1 === (int) $r->status ? ' · <b>als gut markiert</b>' : ( 2 === (int) $r->status ? ' · <b>korrigiert</b>' : '' );
-		$h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0 0 6px">' . esc_html( mysql2date( 'j.n. H:i', $r->zeit ) ) . $tag . '</p><p style="margin:0 0 8px"><b>' . esc_html( $r->frage ) . '</b></p><p style="margin:0 0 10px;white-space:pre-wrap">' . esc_html( $r->antwort ) . '</p>';
-		if ( 2 === (int) $r->status ) { $h .= '<p class="mxk-small" style="margin:0 0 8px;padding:8px;background:#f3efff;border-radius:10px;white-space:pre-wrap"><b>So habt ihr es gesagt:</b> ' . esc_html( $r->korrektur ) . '</p>'; }
-		$h .= '<form method="post" action="' . $u . '" style="display:inline">' . $f( $r->id, 'gut' ) . '<button class="mxk-btn mxk-btn2 mxco-sm">Passt</button></form> '
-			. '<form method="post" action="' . $u . '" style="display:inline">' . $f( $r->id, 'weg' ) . '<button class="mxk-btn mxk-btn2 mxco-sm">Ausblenden</button></form>'
-			. '<form method="post" action="' . $u . '" style="margin-top:10px">' . $f( $r->id, 'korr' ) . '<textarea name="korrektur" rows="4" style="width:100%;box-sizing:border-box;font-size:16px" placeholder="So würden wir es sagen …">' . esc_textarea( (string) $r->korrektur ) . '</textarea><p><button class="mxk-btn">Als Vorbild speichern</button></p></form></div>';
-	}
-	return $h;
-}
 
 // Begriffe, die bei uns dasselbe meinen: der Bot soll querdenken (Statisten = NPCs usw.)
 function mxw_glossar_standard() {

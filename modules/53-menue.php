@@ -46,7 +46,6 @@ function mxm_eintraege() {
 	$kt = mxm_pt_aktiv( 'mx_kurs' ) ? $hideTop( 'mx_kurs' ) : null; $ct = mxm_pt_aktiv( 'mx_woche' ) ? $hideTop( 'mx_woche' ) : null;
 	$add( 'Community', 'Wochen der Community', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', $ct, 'Wochen, Impulse und Aufgaben' );
 	$add( 'Community', 'Einrichtung & Beiträge', $url( 'mxco-admin' ), null, 'Community einrichten, Beiträge der Mitglieder' );
-	$add( 'Community', 'Erfolgsgeschichten', mxm_pt_aktiv( 'mx_geschichte' ) ? 'edit.php?post_type=mx_geschichte' : '', null, 'Eingereichte Geschichten freigeben' );
 	$add( 'Community', 'Fragen der Woche (Texte)', mxm_pt_aktiv( 'mx_flux_woche' ) ? 'edit.php?post_type=mx_flux_woche' : '', null, 'Wochenfragen an FLUX anlegen' );
 	$add( 'Community', 'Übungsschritte', mxm_pt_aktiv( 'mx_uebung' ) ? 'edit.php?post_type=mx_uebung' : '', null, 'Schritte der Übungsreihen' );
 	$add( 'Community', 'Übungsreihen: Einstellungen', $url( 'mxu-admin' ), null, 'Reihen und Namen' );

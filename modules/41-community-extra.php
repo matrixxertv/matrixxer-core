@@ -1,6 +1,6 @@
 <?php
 /**
- * Matrixxer Core: Community Extra (Abzeichen und Erfolgsgeschichten).
+ * Matrixxer Core: Community Extra (Abzeichen, Frage der Woche an FLUX, Reise).
  * Haengt sich per Filter in die Community ein. Praefix mxcb_.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -98,100 +98,6 @@ add_filter( 'mxco_oben', function ( $h, $uid ) {
 	foreach ( $n as $k ) { if ( isset( $defs[ $k ] ) ) { $t[] = $defs[ $k ][0] . ' ' . esc_html( $defs[ $k ][1] ); } }
 	return $t ? $h . '<div class="mxk-card mxcb-neu"><b>Neues Abzeichen!</b> ' . implode( ' &nbsp; ', $t ) . '</div>' : $h;
 }, 10, 2 );
-
-// ===========================================================================
-// 2) Erfolgsgeschichten
-// ===========================================================================
-add_action( 'init', function () {
-	register_post_type( 'mx_geschichte', array(
-		'labels' => array( 'name' => 'Erfolgsgeschichten', 'singular_name' => 'Erfolgsgeschichte', 'edit_item' => 'Geschichte prüfen', 'all_items' => 'Erfolgsgeschichten' ),
-		'public' => false, 'show_ui' => true, 'show_in_menu' => 'edit.php?post_type=mx_woche', 'supports' => array( 'title', 'editor' ), 'capability_type' => 'post', 'has_archive' => false, 'rewrite' => false,
-	) );
-}, 7 );
-add_action( 'add_meta_boxes_mx_geschichte', function () {
-	add_meta_box( 'mxcb_info', 'Einreichung', function ( $p ) {
-		$u = get_userdata( (int) $p->post_author );
-		echo '<p><b>Von:</b> ' . esc_html( $u ? $u->display_name . ' (' . $u->user_email . ')' : 'unbekannt' ) . '</p><p><b>Anzeige:</b> ' . ( 'vorname' === get_post_meta( $p->ID, 'mxcb_name', true ) ? 'mit Vorname' : 'anonym' ) . '</p><p><b>Woche beim Einreichen:</b> ' . (int) get_post_meta( $p->ID, 'mxcb_woche', true ) . '</p><p><b>Einverständnis:</b> ' . ( get_post_meta( $p->ID, 'mxcb_ok', true ) ? esc_html( date_i18n( 'j.n.Y H:i', (int) get_post_meta( $p->ID, 'mxcb_ok', true ) ) ) : 'fehlt' ) . '</p><p class="description">Zum Freigeben oben rechts auf „Veröffentlichen“ klicken. Bitte Heilversprechen und medizinische Aussagen vorher herausnehmen.</p>';
-	}, 'mx_geschichte', 'side', 'high' );
-} );
-
-function mxcb_darf_einreichen( $uid ) {
-	if ( count( mxco_stand( $uid ) ) >= 4 ) { return true; }
-	return function_exists( 'mxcx_erreicht' ) && (bool) mxcx_erreicht( $uid );
-}
-function mxcb_eigene( $uid ) {
-	return get_posts( array( 'post_type' => 'mx_geschichte', 'post_status' => array( 'pending', 'publish' ), 'author' => $uid, 'numberposts' => 10, 'orderby' => 'date', 'order' => 'DESC' ) );
-}
-add_action( 'admin_post_mxcb_senden', function () {
-	mxco_need_login(); check_admin_referer( 'mxcb_senden' );
-	$uid = get_current_user_id(); $zu = array( 'ansicht' => 'geschichten' );
-	if ( ! mxcb_darf_einreichen( $uid ) ) { mxco_back( $zu + array( 'meld' => 'nochnicht' ) ); }
-	if ( empty( $_POST['einverstanden'] ) ) { mxco_back( $zu + array( 'meld' => 'zustimmung' ) ); }
-	$titel = sanitize_text_field( wp_unslash( $_POST['titel'] ?? '' ) );
-	$text  = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) );
-	$text  = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 1800 ) : substr( $text, 0, 1800 );
-	$titel = function_exists( 'mb_substr' ) ? mb_substr( $titel, 0, 90 ) : substr( $titel, 0, 90 );
-	if ( strlen( $text ) < 40 ) { mxco_back( $zu + array( 'meld' => 'kurz' ) ); }
-	if ( ! mxco_limit( $uid, 10 ) ) { mxco_back( $zu + array( 'meld' => 'zuviel' ) ); }
-	foreach ( mxcb_eigene( $uid ) as $x ) { if ( 'pending' === $x->post_status ) { mxco_back( $zu + array( 'meld' => 'offen' ) ); } }
-	$id = wp_insert_post( array( 'post_type' => 'mx_geschichte', 'post_status' => 'pending', 'post_author' => $uid, 'post_title' => '' !== $titel ? $titel : 'Meine Erfahrung', 'post_content' => $text ), true );
-	if ( is_wp_error( $id ) || ! $id ) { mxco_back( $zu + array( 'meld' => 'fehler' ) ); }
-	update_post_meta( $id, 'mxcb_name', isset( $_POST['anzeige'] ) && 'vorname' === $_POST['anzeige'] ? 'vorname' : 'anonym' );
-	update_post_meta( $id, 'mxcb_woche', count( mxco_stand( $uid ) ) );
-	update_post_meta( $id, 'mxcb_ok', time() );
-	wp_mail( get_option( 'admin_email' ), 'Neue Erfolgsgeschichte zur Freigabe', "Es wartet eine neue Erfolgsgeschichte in der Community auf Freigabe:\n\n" . admin_url( 'post.php?post=' . $id . '&action=edit' ) );
-	mxco_back( $zu + array( 'meld' => 'gesendet' ) );
-} );
-add_action( 'admin_post_mxcb_zurueck', function () {
-	mxco_need_login(); check_admin_referer( 'mxcb_zurueck' );
-	$uid = get_current_user_id(); $p = get_post( (int) ( $_POST['id'] ?? 0 ) );
-	if ( $p && 'mx_geschichte' === $p->post_type && (int) $p->post_author === $uid ) { wp_delete_post( $p->ID, true ); mxco_back( array( 'ansicht' => 'geschichten', 'meld' => 'zurueck' ) ); }
-	mxco_back( array( 'ansicht' => 'geschichten' ) );
-} );
-
-function mxcb_geschichten_html( $uid ) {
-	$msg = array(
-		'gesendet' => 'Danke! Deine Geschichte ist angekommen. Wir lesen sie durch und geben sie frei.', 'zurueck' => 'Deine Geschichte wurde gelöscht.', 'zustimmung' => 'Bitte setze das Häkchen bei der Einverständniserklärung.',
-		'kurz' => 'Bitte schreibe etwas mehr (mindestens ein paar Sätze).', 'offen' => 'Deine letzte Geschichte wartet noch auf Freigabe.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'nochnicht' => 'Du kannst ab Woche 4 oder nach deinem ersten Geschenk eine Geschichte einreichen.', 'fehler' => 'Das hat leider nicht geklappt.',
-	);
-	$m = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
-	$h = '<div class="mxk-card"><h3>Erfolgsgeschichten</h3><p>Hier erzählen Mitglieder, was sie erlebt haben. Das kann Mut machen, wenn du gerade am Anfang stehst.</p></div>';
-	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'gesendet', 'zurueck' ), true ) ? 'ok' : 'fehl' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
-	$eig = mxcb_eigene( $uid ); $offen = false;
-	foreach ( $eig as $x ) { if ( 'pending' === $x->post_status ) { $offen = true; } }
-	foreach ( $eig as $x ) {
-		$h .= '<div class="mxk-card mxcb-eigen"><p class="mxk-small"><b>Deine Geschichte „' . esc_html( $x->post_title ) . '“</b> · ' . ( 'pending' === $x->post_status ? 'wartet auf Freigabe' : 'veröffentlicht' ) . '</p>'
-			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Diese Geschichte wirklich löschen?\')"><input type="hidden" name="action" value="mxcb_zurueck"><input type="hidden" name="id" value="' . (int) $x->ID . '">' . wp_nonce_field( 'mxcb_zurueck', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2">Löschen</button></form></div>';
-	}
-	if ( ! $offen ) {
-		if ( mxcb_darf_einreichen( $uid ) ) {
-			$h .= '<div class="mxk-card"><h3>Deine Geschichte teilen</h3><p class="mxk-small">Was hat sich für dich verändert? Was hast du erlebt? Bitte schreibe nur von deinen eigenen Erfahrungen und keine medizinischen Versprechen oder Heilaussagen. Wir lesen jede Geschichte, bevor sie erscheint, und können sie behutsam kürzen.</p>'
-				. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxcb_senden">' . wp_nonce_field( 'mxcb_senden', '_wpnonce', true, false )
-				. '<p><label>Überschrift (optional)<br><input type="text" name="titel" maxlength="90"></label></p>'
-				. '<p><label>Deine Geschichte<br><textarea name="text" rows="6" maxlength="1800" required></textarea></label></p>'
-				. '<p class="mxk-small"><b>Wie sollen wir dich zeigen?</b><br><label><input type="radio" name="anzeige" value="vorname" checked> Mit meinem Vornamen</label><br><label><input type="radio" name="anzeige" value="anonym"> Anonym (als „Mitglied“)</label></p>'
-				. '<p class="mxk-small"><label><input type="checkbox" name="einverstanden" value="1" required> Ich bin einverstanden, dass meine Geschichte nach Prüfung für Mitglieder der Matrixxer Community sichtbar veröffentlicht wird. Ich kann sie jederzeit hier selbst löschen.</label></p>'
-				. '<p><button class="mxk-btn">Geschichte einsenden</button></p></form></div>';
-		} else {
-			$h .= '<div class="mxk-card"><p class="mxk-small">Eigene Geschichten kannst du ab Woche 4 oder nach deinem ersten Geschenk einreichen. Du bist jetzt in Woche ' . (int) count( mxco_stand( $uid ) ) . '.</p></div>';
-		}
-	}
-	$q = get_posts( array( 'post_type' => 'mx_geschichte', 'post_status' => 'publish', 'numberposts' => 40, 'orderby' => 'date', 'order' => 'DESC' ) );
-	if ( $q ) {
-		$h .= '<div class="mxcb-liste">';
-		foreach ( $q as $p ) {
-			$wer = 'vorname' === get_post_meta( $p->ID, 'mxcb_name', true ) ? mxco_name( (int) $p->post_author ) : 'Mitglied';
-			$wk = (int) get_post_meta( $p->ID, 'mxcb_woche', true );
-			$h .= '<div class="mxk-card mxcb-story"><h4>' . esc_html( $p->post_title ) . '</h4>' . wpautop( wp_kses_post( $p->post_content ) ) . '<p class="mxk-small">' . esc_html( $wer ) . ( $wk ? ' · in Woche ' . $wk . ' geschrieben' : '' ) . '</p></div>';
-		}
-		$h .= '</div>';
-	} else {
-		$h .= '<div class="mxk-card"><p class="mxk-small">Hier erscheinen bald die ersten Geschichten.</p></div>';
-	}
-	return $h;
-}
-add_filter( 'mxco_tabs', function ( $t ) { $t['geschichten'] = array( 'Erfolgsgeschichten', mxco_url( array( 'ansicht' => 'geschichten' ) ) ); return $t; } );
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'geschichten' === $ans ? mxcb_geschichten_html( $uid ) : $x; }, 10, 3 );
 
 // ===========================================================================
 // 3) Frage der Woche an FLUX (eine kostenlose Frage pro Woche und Mitglied)

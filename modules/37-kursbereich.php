@@ -180,20 +180,6 @@ function mxk_done_ids( $user_id, $kurs_id ) {
 	global $wpdb;
 	return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT lektion_id FROM ' . mxk_t( 'fortschritt' ) . ' WHERE user_id=%d AND kurs_id=%d', $user_id, $kurs_id ) ) );
 }
-function mxk_naechste_lektion( $user_id = 0 ) {
-	$user_id = $user_id ?: get_current_user_id();
-	if ( ! $user_id ) { return null; }
-	foreach ( mxk_my_courses( $user_id ) as $kid ) {
-		if ( 'mx_kurs' !== get_post_type( $kid ) ) { continue; }
-		$done = mxk_done_ids( $user_id, $kid );
-		foreach ( mxk_lektionen( $kid ) as $l ) {
-			if ( ! in_array( (int) $l['id'], $done, true ) ) {
-				return array( 'kurs_id' => $kid, 'kurs' => get_the_title( $kid ), 'id' => (int) $l['id'], 'title' => $l['title'], 'url' => get_permalink( $l['id'] ) );
-			}
-		}
-	}
-	return null;
-}
 function mxk_progress( $user_id, $kurs_id ) {
 	$ids = wp_list_pluck( mxk_lektionen( $kurs_id ), 'id' );
 	$done = array_intersect( mxk_done_ids( $user_id, $kurs_id ), $ids );
@@ -932,10 +918,6 @@ function mxk_ll_posts( $type ) {
 	return get_posts( array( 'post_type' => $type, 'post_status' => array( 'publish', 'draft', 'private', 'pending' ), 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC', 'suppress_filters' => true ) );
 }
 function mxk_ll_table() { global $wpdb; $t = $wpdb->prefix . 'lifterlms_user_postmeta'; return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) === $t ? $t : ''; }
-function mxk_find_new( $type, $src ) {
-	$p = get_posts( array( 'post_type' => $type, 'post_status' => 'any', 'numberposts' => 1, 'meta_key' => '_mxk_src', 'meta_value' => (string) $src, 'fields' => 'ids', 'suppress_filters' => true ) );
-	return $p ? (int) $p[0] : 0;
-}
 
 function mxk_tab_import() {
 	global $wpdb;

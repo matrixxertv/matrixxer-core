@@ -104,9 +104,6 @@ add_action( 'init', function () {
 	if ( 'karte' === $a ) { $ziel = add_query_arg( 'karte', '1', remove_query_arg( 'karte', $ziel ) ); }
 	wp_safe_redirect( $ziel ); exit;
 }, 1 );
-function mxtg_form_start( $aktion ) {
-	return '<form method="post" action="' . esc_url( mxtg_post_url() ) . '"><input type="hidden" name="mxtg_fe" value="1"><input type="hidden" name="mxtg_a" value="' . esc_attr( $aktion ) . '">' . wp_nonce_field( 'mxtg', '_mxtg', true, false );
-}
 
 // ---------------------------------------------------------------------------
 // Darstellung
@@ -130,8 +127,8 @@ function mxtg_css() {
 		. '.mxtg-sm{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}.mxtg-sm>b{flex:0 0 100px}.mxtg-sm button{flex:1 1 0;min-width:44px;max-width:64px;height:48px;font-size:26px;border-radius:14px;border:1px solid rgba(128,128,128,.4);background:#fff;cursor:pointer;padding:0;line-height:1}.mxtg-sm button.on{border:2px solid #c9a13b;background:rgba(201,161,59,.25)}@media(max-width:560px){.mxtg-sm>b{flex:0 0 100%}.mxtg-sm button{max-width:none}}'
 		. '.mxtg-tage{display:flex;gap:6px;margin:8px 0 12px}.mxtg-tage span{flex:1;text-align:center;font-size:12px}.mxtg-tage i{display:block;font-style:normal;font-size:22px;line-height:1.3}.mxtg-tage .heute{font-weight:800}'
 		. '.mxtg-paar .mxtg-ch{grid-column:1/-1}@media(min-width:900px){.mxtg-paar{grid-template-columns:repeat(3,1fr)}.mxtg-paar .mxtg-ch{grid-column:auto}}.mxtg-kk .tx>span{display:block}.mxtg-kk .mxk-btn{display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:6px;font-size:14px}.mxtg-kk .mxk-btn:not(.mxk-btn2){background:#c9a13b!important;border:0!important}.mxtg-kp{margin:0 0 14px}.mxtg-kp .mxtg-karte{margin:0}'
-		. '.mxtg-ci{display:block}.mxtg-ci-kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}.mxtg-ci-kopf .tx{flex:1}.mxtg-ci .mxtg-st4{display:grid!important;grid-template-columns:1fr 1fr;gap:4px 10px;margin:8px 0 0!important}.mxtg-ci .mxtg-st4 i{font-size:14px}.mxtg-paar .mxtg-ci,.mxtg-paar .mxtg-kk{grid-column:1/-1}@media(min-width:900px){.mxtg-paar .mxtg-ci,.mxtg-paar .mxtg-kk{grid-column:auto}.mxtg-ci .mxtg-st4{grid-template-columns:1fr}}@media(max-width:899px){.mxtg-g .mxtg-ci .mxtg-st4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px 6px!important}.mxtg-g .mxtg-ci .mxtg-st4 i{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important}.mxtg-g{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important}}'
-		. '.mxtg-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;margin:0 0 10px;align-items:stretch}.mxtg-rs{display:grid;grid-template-rows:1fr 1fr;gap:8px;min-width:0}.mxtg-g .mxtg-kompakt{margin:0;padding:8px 10px;height:100%;box-sizing:border-box;display:block;min-width:0}.mxtg-g .mxtg-kompakt svg{width:46px;height:46px}.mxtg-g .mxtg-kompakt svg text{font-size:21px}.mxtg-g .mxtg-ci .mxtg-st4{display:grid!important;grid-template-columns:1fr 1fr;gap:3px 6px;margin:6px 0 0!important}.mxtg-g .mxtg-ci .mxtg-st4 i{font-size:12.5px;white-space:nowrap}.mxtg-g .mxtg-ci .mxtg-st4 i.voll{grid-column:1/-1}@media(min-width:900px){.mxtg-g .mxtg-ci .mxtg-st4 i.voll{grid-column:auto}}.mxtg-g .tx>b{display:block;font-size:13.5px;white-space:nowrap}.mxtg-g .tx>em{display:block;font-size:12px}.mxtg-g .tx>small{display:block;font-size:11.5px;opacity:.9;line-height:1.3}.mxtg-g .mxtg-kk .mxk-btn{margin:5px 0 0;min-height:40px;padding:6px 8px;font-size:13px}.mxtg-g .mxtg-ch .mxtg-mb{margin:4px 0 2px;height:7px}@media(min-width:900px){.mxtg-g{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.mxtg-g .mxtg-ci .mxtg-st4{grid-template-columns:repeat(4,1fr)}}'
+		. '.mxtg-paar .mxtg-kk{grid-column:1/-1}@media(min-width:900px){.mxtg-paar .mxtg-kk{grid-column:auto}}@media(max-width:899px){.mxtg-g{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important}}'
+		. '.mxtg-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;margin:0 0 10px;align-items:stretch}.mxtg-rs{display:grid;grid-template-rows:1fr 1fr;gap:8px;min-width:0}.mxtg-g .mxtg-kompakt{margin:0;padding:8px 10px;height:100%;box-sizing:border-box;display:block;min-width:0}.mxtg-g .mxtg-kompakt svg{width:46px;height:46px}.mxtg-g .mxtg-kompakt svg text{font-size:21px}.mxtg-g .tx>b{display:block;font-size:13.5px;white-space:nowrap}.mxtg-g .tx>em{display:block;font-size:12px}.mxtg-g .tx>small{display:block;font-size:11.5px;opacity:.9;line-height:1.3}.mxtg-g .mxtg-kk .mxk-btn{margin:5px 0 0;min-height:40px;padding:6px 8px;font-size:13px}.mxtg-g .mxtg-ch .mxtg-mb{margin:4px 0 2px;height:7px}@media(min-width:900px){.mxtg-g{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}'
 		. '.mxtg-kp .mxtg-karte,.mxtg-kp .mxtg-karte *{color:#1b1533!important}.mxtg-kp .mxtg-karte{background:#fbf6e6!important}.mxtg-kp .mxtg-karte .aufg{background:rgba(27,21,51,.08)!important}'
 		. '.mxtg-tabs{display:flex;gap:6px;margin:0 0 14px;padding:8px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxtg-tabs a{flex:1 1 0;min-width:0;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:15px;line-height:1.15}.mxtg-tabs a.on,.mxtg-tabs a.is-on{background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;border-color:#e9cf86!important;color:#241800!important}'
 		. '</style>';
@@ -144,11 +141,8 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 	$s = mxtg_schritte( $uid ); $n = count( $s ); $ok = 0; foreach ( $s as $x ) { if ( $x[1] ) { $ok++; } }
 	$pct = $n ? (int) round( 100 * $ok / $n ) : 0; $serie = mxtg_serie( $uid );
 	if ( $kompakt ) {
-		$kurz = ''; foreach ( $s as $x ) { $kurz .= '<i class="' . ( $x[1] ? 'ok' : '' ) . '">' . ( $x[1] ? '✅' : '⚪' ) . ' ' . esc_html( $x[3] ) . '</i>'; }
-		$lv = function_exists( 'mxtg_werte' ) ? (int) mxtg_level( mxtg_werte( $uid )['punkte'] )['nr'] : 0;
-		$vor = apply_filters( 'mxtg_g_vor', '', $uid ); $ohne_ci = (bool) $vor; // App und Handy: Aufgaben-Kachel statt Check-in
-		$ci = '<div class="mxtg-kompakt mxtg-ci"><div class="mxtg-ci-kopf"><span class="tx"><b>Check-in</b><em>' . ( $ok >= $n && $n ? 'Geschafft!' : 'Noch ' . ( $n - $ok ) . ' offen' ) . ' · ' . ( $serie >= 1 ? '🔥' . (int) $serie : 'Start' ) . '</em></span>' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '</div><span class="mxtg-st4">' . $kurz . '</span></div>';
-		$h = '<div class="mxtg-wrap"><div class="mxtg-g' . ( $vor && empty( $GLOBALS['mxht_app'] ) ? ' mxtg-g3' : '' ) . '">' . $vor . ( $ohne_ci ? '' : $ci ) . '<div class="mxtg-rs">';
+		$vor = apply_filters( 'mxtg_g_vor', '', $uid ); // Kachel „Heute für dich“ (Modul Heute)
+		$h = '<div class="mxtg-wrap"><div class="mxtg-g' . ( $vor && empty( $GLOBALS['mxht_app'] ) ? ' mxtg-g3' : '' ) . '">' . $vor . '<div class="mxtg-rs">';
 		$panel = ''; $kk = mxtg_karte( mxtg_heute() );
 		if ( $kk ) {
 			$ed = mxtg_daten( $uid ); $auf = ! empty( $ed[ mxtg_heute() ]['k'] ); $offen = isset( $_GET['karte'] );
@@ -167,23 +161,6 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 	if ( $ok >= $n && $n ) { $h .= '<p class="mxk-small">Dein Tagesritual ist geschafft. Bis morgen!</p>'; }
 	$h .= '</div></div>' . $extra . '</div>';
 	return $h;
-}
-function mxtg_ja_nein( $uid ) {
-	if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_stand' ) ) { return ''; }
-	$fr = array(
-		array( 'Warst du heute dankbar?', array( 'dankbarkeit' ), '🙏' ),
-		array( 'Bist du heute bewusst geworden?', array( 'bewusst' ), '🌟' ),
-		array( 'Hast du meditiert oder geatmet?', array( 'meditation', 'atem' ), '🧘' ),
-		array( 'Hast du einen Reality Check gemacht?', array( 'reality' ), '👁' ),
-	);
-	$h = '<ul class="mxtg-ja">';
-	foreach ( $fr as $x ) {
-		$ok = false; $url = ''; $da = false;
-		foreach ( $x[1] as $sl ) { $c = mxz_c( $sl ); if ( ! $c ) { continue; } $da = true; if ( '' === $url ) { $url = mxz_url( $c ); } $st = mxz_stand( $uid, $c ); if ( (int) $st['heute'] > 0 ) { $ok = true; } }
-		if ( ! $da ) { continue; }
-		$h .= '<li><span>' . ( $ok ? '✅' : '⚪' ) . ' ' . esc_html( $x[0] ) . '</span>' . ( $ok ? '<b>Ja</b>' : '<a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( $url ) . '">Eintragen</a>' ) . '</li>';
-	}
-	return $h . '</ul>';
 }
 function mxtg_auswertung_html( $uid ) {
 	$d = mxtg_daten( $uid ); $heute = mxtg_heute(); $t0 = strtotime( $heute . ' 12:00:00 UTC' ); $st = mxtg_stimmungen(); $slots = mxtg_slots();
@@ -274,23 +251,6 @@ function mxtg_abzeichen( $w ) {
 function mxtg_level_css() {
 	return '<style>.mxtg-lv{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.mxtg-lv b{font-size:20px}.mxtg-bar{height:12px;border-radius:8px;background:rgba(128,128,128,.25);overflow:hidden;margin:8px 0}.mxtg-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a13b,#e9cf86)}'
 		. '.mxtg-ab{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}.mxtg-ab div{text-align:center;padding:12px 8px;border-radius:14px;border:1px solid rgba(128,128,128,.35);font-size:13px;line-height:1.3}.mxtg-ab div span{display:block;font-size:30px;margin-bottom:4px}.mxtg-ab div.aus{opacity:.45;filter:grayscale(1)}.mxtg-ab div.an{border-color:#c9a13b;background:rgba(201,161,59,.14)}.mxtg-ab small{display:block;opacity:.8;margin-top:3px}</style>';
-}
-function mxtg_level_karte( $uid ) {
-	$w = mxtg_werte( $uid ); $lv = mxtg_level( $w['punkte'] );
-	$h = mxtg_level_css() . '<div class="mxk-card mxa-ber-sec"><h3>Mein Level</h3><div class="mxtg-lv"><b>Level ' . (int) $lv['nr'] . ': ' . esc_html( $lv['name'] ) . '</b><span class="mxk-small">' . (int) $w['punkte'] . ' Punkte</span></div><div class="mxtg-bar"><i style="width:' . (int) $lv['pct'] . '%"></i></div>';
-	$h .= $lv['next'] ? '<p class="mxk-small">Noch ' . (int) $lv['fehlt'] . ' Punkte bis „' . esc_html( $lv['next'] ) . '“. Punkte gibt es für jeden aktiven Tag, Karten, Check-ins und deine Zähler.</p>' : '<p class="mxk-small">Höchstes Level erreicht. Wunderbar!</p>';
-	return $h . '</div>';
-}
-function mxtg_abzeichen_karte( $uid ) {
-	$w = mxtg_werte( $uid ); $ab = mxtg_abzeichen( $w ); $an = 0; foreach ( $ab as $a ) { if ( $a[3] ) { $an++; } }
-	$h = mxtg_level_css() . '<div class="mxk-card mxa-ber-sec"><h3>Meine Abzeichen (' . $an . ' von ' . count( $ab ) . ')</h3>';
-	$rc = mxtg_zaehler_heute( array( 'reality' ) ); $bw = mxtg_zaehler_heute( array( 'bewusst' ) );
-	if ( null !== $rc || null !== $bw ) {
-		$h .= '<p class="mxk-small" style="margin:0 0 6px"><b>Heute:</b> ' . ( null !== $rc ? ( $rc ? '✅' : '⚪' ) . ' Reality Check gemacht' : '' ) . ( null !== $rc && null !== $bw ? ' &nbsp; ' : '' ) . ( null !== $bw ? ( $bw ? '✅' : '⚪' ) . ' Bewusst geworden' : '' ) . '</p>';
-	}
-	$h .= '<div class="mxtg-ab">';
-	foreach ( $ab as $a ) { $h .= '<div class="' . ( $a[3] ? 'an' : 'aus' ) . '"><span>' . $a[0] . '</span><b>' . esc_html( $a[1] ) . '</b><small>' . esc_html( $a[3] ? 'Geschafft' : $a[2] ) . '</small></div>'; }
-	return $h . '</div></div>';
 }
 
 

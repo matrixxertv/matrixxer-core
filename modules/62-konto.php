@@ -115,25 +115,6 @@ function mxkonto_dashboard() {
 		. $t( 'Community', 'Austausch, Beiträge und Meine Woche', home_url( '/community/' ), 'mxkd-lang' ) . '</div>';
 }
 
-// Hallo und ein kompaktes Menue. Mein Konto zuerst, danach nur, was die Person wirklich hat. Keine Community.
-function mxkonto_mobil( $uid, $vor ) {
-	$hat = mxkonto_hat();
-	$item = function ( $label, $url, $extra = '' ) { return '<a class="mxkonto-item' . $extra . '" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>'; };
-	$h = '<div class="mxkonto-mob"><h2 class="mxkonto-hallo">Hallo' . ( $vor ? ' ' . esc_html( $vor ) : '' ) . '</h2><nav class="mxkonto-nav mxkonto-mnav" aria-label="Mein Konto">';
-	$h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Mein Konto</span>'
-		. $item( 'Bestellungen', mxkonto_endpoint_url( 'orders' ) )
-		. $item( 'Kontodetails', mxkonto_endpoint_url( 'edit-account' ) )
-		. $item( 'Passwort ändern', add_query_arg( 'teil', 'passwort', mxkonto_endpoint_url( 'edit-account' ) ) )
-		. $item( 'Adressen', mxkonto_endpoint_url( 'edit-address' ) ) . '</div>';
-	$z = '';
-	if ( $hat['kurse'] ) { $z .= $item( 'Meine Kurse', mxkonto_endpoint_url( 'meine-kurse' ), ' mxkonto-lang' ); }
-	if ( $hat['bereiche'] ) { $z .= $item( 'Meine Mitgliederbereiche', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ), ' mxkonto-lang' ); }
-	if ( $hat['flux'] ) { $z .= $item( 'Fragen an FLUX', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ), ' mxkonto-lang' ); }
-	$z .= $item( 'Community', home_url( '/community/' ), ' mxkonto-lang' );
-	$h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Meine Zugänge</span>' . $z . '</div>';
-	$h .= '<div class="mxkonto-fuss"><a class="mxkonto-del" href="' . esc_url( mxkonto_endpoint_url( 'delete-account' ) ) . '">Konto löschen</a><a class="mxkonto-out" href="' . esc_url( wc_logout_url() ) . '">Abmelden</a></div></nav></div>';
-	return $h;
-}
 
 // ---------------------------------------------------------------------------
 // 52-Wochen-Programm: auffaellige Kachel vor "Woche" und eigene Seite (?ansicht=programm)

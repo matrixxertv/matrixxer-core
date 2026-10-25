@@ -2,6 +2,8 @@
 /**
  * Nachtlabor zum Klartraum-Unterricht: Tag im Kloster (Tagesplan), Reality-Check-Zaehler, Wecker-Plan,
  * Fortschrittskurve, Traumzeichen-Verzeichnis, Wochenrueckblick mit Luna. Nur fuer die Admin-Person.
+ * Gespeichert wird in denselben Quellen wie im Nachtlabor der Community (Tagesplan: mxnl_tag, Traumzeichen: mxnl_zeichen,
+ * Kurve: Traumjournal). Die Ansicht bleibt im Portal, es wird nicht in die Community umgeleitet.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -36,12 +38,11 @@ function mxkl_plan_tag() {
 	);
 }
 function mxkl_tag_alle() { $o = array(); foreach ( mxkl_plan_tag() as $b ) { foreach ( $b[1] as $k => $l ) { $o[ $k ] = $l; } } return $o; }
-function mxkl_ticks() { $t = get_user_meta( get_current_user_id(), 'mxkl_tag', true ); return is_array( $t ) ? $t : array(); }
-function mxkl_ticks_heute() { return (array) ( mxkl_ticks()[ current_time( 'Y-m-d' ) ] ?? array() ); }
+// Häkchen: dieselbe Quelle wie das Nachtlabor (die 5 Kernschritte dort haben dieselben Schlüssel)
+function mxkl_ticks() { return function_exists( 'mxnl_ticks' ) ? mxnl_ticks() : array(); }
+function mxkl_ticks_heute() { $alle = array_keys( mxkl_tag_alle() ); return array_values( array_intersect( (array) ( mxkl_ticks()[ current_time( 'Y-m-d' ) ] ?? array() ), $alle ) ); }
 add_action( 'admin_post_mxkt_tag', function () {
-	mxkt_post_ok(); $t = mxkl_ticks(); $d = current_time( 'Y-m-d' );
-	$t[ $d ] = array_values( array_intersect( array_map( 'sanitize_key', (array) ( $_POST['t'] ?? array() ) ), array_keys( mxkl_tag_alle() ) ) );
-	ksort( $t ); update_user_meta( get_current_user_id(), 'mxkl_tag', array_slice( $t, -150, null, true ) );
+	mxkt_post_ok(); if ( function_exists( 'mxnl_ticks_setzen' ) ) { mxnl_ticks_setzen( array_keys( mxkl_tag_alle() ), (array) ( $_POST['t'] ?? array() ) ); }
 	mxkt_zurueck( array( 'v' => 'tag', 'm' => 'ok' ) );
 } );
 
@@ -92,44 +93,16 @@ function mxkl_css() {
 // ---------------------------------------------------------------------------
 // Nachtlabor: Fortschrittskurve, Traumzeichen, Wochenrueckblick
 // ---------------------------------------------------------------------------
-function mxkl_kurve_html() {
-	$tr = mxkt_traeume( 70 ); $heute = current_time( 'timestamp' ); $tage = array();
-	for ( $i = 55; $i >= 0; $i-- ) { $tage[] = wp_date( 'Y-m-d', $heute - $i * DAY_IN_SECONDS ); }
-	$rec = array(); $kl = array(); foreach ( $tage as $d ) { $e = $tr[ $d ] ?? null; $rec[ $d ] = $e && 'nichts' !== $e['art'] ? 1 : 0; $kl[ $d ] = $e && 'klar' === $e['art'] ? 1 : 0; }
-	$z28 = array_slice( $tage, -28 ); $v28 = array_slice( $tage, 0, 28 );
-	$r28 = array_sum( array_intersect_key( $rec, array_flip( $z28 ) ) ); $rv = array_sum( array_intersect_key( $rec, array_flip( $v28 ) ) );
-	$k28 = array_sum( array_intersect_key( $kl, array_flip( $z28 ) ) ); $kv = array_sum( array_intersect_key( $kl, array_flip( $v28 ) ) );
-	$w = 560; $hh = 150; $bw = $w / 28; $svg = '<svg viewBox="0 0 ' . $w . ' ' . ( $hh + 22 ) . '" width="100%" role="img" aria-label="Traumerinnerung und Klarträume der letzten 28 Tage" style="max-width:640px">';
-	$svg .= '<line x1="0" y1="' . $hh . '" x2="' . $w . '" y2="' . $hh . '" stroke="#b9a6f5" stroke-width="1"/>';
-	$pts = array();
-	foreach ( $z28 as $i => $d ) {
-		$e = $tr[ $d ] ?? null; $x = $i * $bw; $kg = $e && 'nichts' !== $e['art'] ? max( 1, (int) $e['kl'] ) : 0; $bh = round( $kg / 5 * ( $hh - 20 ) );
-		if ( $e && 'nichts' !== $e['art'] ) { $svg .= '<rect x="' . round( $x + 3, 1 ) . '" y="' . ( $hh - $bh ) . '" width="' . round( $bw - 6, 1 ) . '" height="' . $bh . '" rx="4" fill="' . ( $kl[ $d ] ? '#e5b93c' : '#7c4dff' ) . '"/>'; }
-		else { $svg .= '<rect x="' . round( $x + 3, 1 ) . '" y="' . ( $hh - 4 ) . '" width="' . round( $bw - 6, 1 ) . '" height="4" rx="2" fill="#d9d2f5"/>'; }
-		if ( $kl[ $d ] ) { $svg .= '<text x="' . round( $x + $bw / 2, 1 ) . '" y="' . ( $hh - $bh - 4 ) . '" font-size="13" text-anchor="middle">★</text>'; }
-		// 7-Tage-Anteil der Tage mit Traum
-		$von = max( 0, $i - 6 ); $s = 0; $n = 0; for ( $j = $von; $j <= $i; $j++ ) { $s += $rec[ $z28[ $j ] ]; $n++; }
-		$pts[] = round( $x + $bw / 2, 1 ) . ',' . round( $hh - ( $s / max( 1, $n ) ) * ( $hh - 20 ), 1 );
-	}
-	$svg .= '<polyline points="' . implode( ' ', $pts ) . '" fill="none" stroke="#d03a38" stroke-width="2.5" stroke-linejoin="round"/>';
-	$svg .= '<text x="0" y="' . ( $hh + 16 ) . '" font-size="11" fill="#5a567a">vor 28 Tagen</text><text x="' . $w . '" y="' . ( $hh + 16 ) . '" font-size="11" fill="#5a567a" text-anchor="end">heute</text></svg>';
-	$vgl = $r28 > $rv ? 'Das sind mehr als in den 28 Tagen davor (' . $rv . ').' : ( $r28 < $rv ? 'In den 28 Tagen davor waren es ' . $rv . '.' : 'Genauso viele wie in den 28 Tagen davor.' );
-	return '<div class="mxk-card"><h3>📈 Dein Fortschritt</h3><p>Letzte 28 Tage: Traum erinnert an <b>' . (int) $r28 . ' Tagen</b>. ' . esc_html( $vgl ) . ' Klarträume: <b>' . (int) $k28 . '</b>' . ( $kv ? ' (davor ' . (int) $kv . ')' : '' ) . '.</p>' . $svg
-		. '<p class="mxk-small" style="margin:6px 0 0">Lila Säulen: Klarheit des Traums (1 bis 5) · Gold mit ★: Klartraum · graue Striche: nichts erinnert oder nichts eingetragen · rote Linie: Anteil der Tage mit Traum in den letzten 7 Tagen. Alles stammt aus deinem Traumprotokoll.</p></div>';
-}
+function mxkl_kurve_html() { return function_exists( 'mxnl_kurve_karte' ) ? mxnl_kurve_karte() : ''; } // gleiche Kurve wie im Nachtlabor
 
-function mxkl_zeichen() { $z = get_user_meta( get_current_user_id(), 'mxkl_zeichen', true ); return is_array( $z ) ? $z : array(); }
+// Traumzeichen: dieselbe Liste wie im Traumjournal und Nachtlabor
+function mxkl_zeichen() { return function_exists( 'mxnl_zeichen' ) ? mxnl_zeichen() : array(); }
 add_action( 'admin_post_mxkt_zeichen', function () {
-	mxkt_post_ok(); $z = mxkl_zeichen(); $was = sanitize_key( $_POST['was'] ?? '' );
-	if ( 'add' === $was ) {
-		$n = mb_substr( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ), 0, 60 ); $b = mb_substr( sanitize_textarea_field( wp_unslash( $_POST['note'] ?? '' ) ), 0, 300 );
-		if ( '' !== $n ) { $z[] = array( 'n' => $n, 'b' => $b ); }
-	} elseif ( 'del' === $was ) { $i = (int) ( $_POST['i'] ?? -1 ); if ( isset( $z[ $i ] ) ) { unset( $z[ $i ] ); $z = array_values( $z ); } }
-	update_user_meta( get_current_user_id(), 'mxkl_zeichen', array_slice( $z, 0, 60 ) );
+	mxkt_post_ok(); if ( function_exists( 'mxnl_zeichen_post' ) ) { mxnl_zeichen_post(); }
 	mxkt_zurueck( array( 'v' => 'labor', 'm' => 'ok' ) );
 } );
 function mxkl_zeichen_html() {
-	$z = mxkl_zeichen(); $tr = mxkt_traeume( 400 );
+	$z = mxkl_zeichen(); $tr = function_exists( 'mxnl_traeume' ) ? mxnl_traeume( 400 ) : mxkt_traeume( 400 );
 	$h = '<div class="mxk-card"><h3>🗝 Deine Traumzeichen</h3><p class="mxk-small">Dinge, Orte, Menschen oder Gefühle, die in deinen Träumen immer wiederkommen. Sie werden deine besten Auslöser. Luna kennt diese Liste und arbeitet damit. Die Zahl zeigt, in wie vielen Traumeinträgen das Wort vorkommt.</p>';
 	if ( ! $z ) { $h .= '<p class="mxk-small">Noch keine Traumzeichen. Trag unten das erste ein.</p>'; }
 	foreach ( $z as $i => $x ) {

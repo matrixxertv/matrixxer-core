@@ -11,24 +11,39 @@ defined( 'ABSPATH' ) || exit;
 function mxnl_url( $n = '' ) { return mxco_url( array( 'ansicht' => 'nachtlabor' ) + ( $n && 'heute' !== $n ? array( 'n' => $n ) : array() ) ); }
 
 // ---------------------------------------------------------------------------
-// Tages-Checkliste (kurz)
+// Tages-Checkliste. EINE Quelle (user_meta mxnl_tag) für Nachtlabor und Klartraum-Unterricht im Portal:
+// Das Nachtlabor zeigt die 5 Kernschritte, der Unterricht den ganzen Tagesplan (gleiche Schlüssel, z. B. m1, a5).
 // ---------------------------------------------------------------------------
 function mxnl_plan() {
 	return array(
 		'm1' => '🌅 Morgens still aufgewacht und nicht bewegt: Was war gerade?',
 		'm2' => '📓 Traum oder Stichwort aufgeschrieben (auch „nichts erinnert“ zählt)',
 		't1' => '☀️ Tagsüber Reality Checks gemacht, mit echter Erwartung',
-		'a1' => '🌆 Abends Absicht gesetzt: „Heute Nacht erkenne ich, dass ich träume.“',
+		'a5' => '🌆 Abends Absicht gesetzt: „Heute Nacht erkenne ich, dass ich träume.“',
 		'n1' => '🌙 Nachts Wecker fürs Traumfenster gestellt oder beim Aufwachen ein Stichwort notiert',
 	);
 }
-function mxnl_ticks() { $t = get_user_meta( get_current_user_id(), 'mxnl_tag', true ); return is_array( $t ) ? $t : array(); }
-function mxnl_ticks_heute() { return (array) ( mxnl_ticks()[ current_time( 'Y-m-d' ) ] ?? array() ); }
+function mxnl_ticks( $uid = 0 ) {
+	$uid = (int) ( $uid ?: get_current_user_id() ); $t = get_user_meta( $uid, 'mxnl_tag', true ); $t = is_array( $t ) ? $t : array();
+	if ( $uid && ! get_user_meta( $uid, 'mxnl_tag_eins', true ) ) {
+		// Einmalig: altes „a1“ (Absicht) heißt jetzt „a5“, und die Häkchen aus dem Klartraum-Unterricht (mxkl_tag) kommen dazu
+		foreach ( $t as $d => $l ) { $t[ $d ] = array_values( array_unique( array_map( function ( $k ) { return 'a1' === $k ? 'a5' : $k; }, (array) $l ) ) ); }
+		foreach ( (array) get_user_meta( $uid, 'mxkl_tag', true ) as $d => $l ) { if ( is_array( $l ) ) { $t[ $d ] = array_values( array_unique( array_merge( (array) ( $t[ $d ] ?? array() ), $l ) ) ); } }
+		ksort( $t ); update_user_meta( $uid, 'mxnl_tag', array_slice( $t, -150, null, true ) ); update_user_meta( $uid, 'mxnl_tag_eins', 1 );
+	}
+	return $t;
+}
+function mxnl_ticks_heute() { return array_values( array_intersect( (array) ( mxnl_ticks()[ current_time( 'Y-m-d' ) ] ?? array() ), array_keys( mxnl_plan() ) ) ); } // nur die 5 Kernschritte
+// Speichert die Häkchen eines Formulars: nur die dort gezeigten Schritte ändern sich, alle anderen bleiben.
+function mxnl_ticks_setzen( $sichtbar, $angehakt ) {
+	$t = mxnl_ticks(); $d = current_time( 'Y-m-d' ); $sichtbar = array_map( 'strval', (array) $sichtbar );
+	$an = array_intersect( array_map( 'sanitize_key', (array) $angehakt ), $sichtbar );
+	$t[ $d ] = array_values( array_unique( array_merge( array_diff( (array) ( $t[ $d ] ?? array() ), $sichtbar ), $an ) ) );
+	ksort( $t ); update_user_meta( get_current_user_id(), 'mxnl_tag', array_slice( $t, -150, null, true ) );
+}
 function mxnl_post_ok() { if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxnl' ); }
 add_action( 'admin_post_mxnl_tag', function () {
-	mxnl_post_ok(); $t = mxnl_ticks(); $d = current_time( 'Y-m-d' );
-	$t[ $d ] = array_values( array_intersect( array_map( 'sanitize_key', (array) ( $_POST['t'] ?? array() ) ), array_keys( mxnl_plan() ) ) );
-	ksort( $t ); update_user_meta( get_current_user_id(), 'mxnl_tag', array_slice( $t, -120, null, true ) );
+	mxnl_post_ok(); mxnl_ticks_setzen( array_keys( mxnl_plan() ), (array) ( $_POST['t'] ?? array() ) );
 	wp_safe_redirect( add_query_arg( 'ok', '1', mxnl_url() ) ); exit;
 } );
 
@@ -55,7 +70,6 @@ function mxnl_start() {
 // Lektionen: alle sind offen. "Jetzt" ist die erste, die du noch nicht als erledigt markiert hast.
 function mxnl_erledigt() { $d = get_user_meta( get_current_user_id(), 'mxnl_done', true ); return is_array( $d ) ? array_map( 'intval', $d ) : array(); }
 function mxnl_woche_jetzt() { $e = mxnl_erledigt(); $n = count( mxnl_lehrplan() ); for ( $i = 1; $i <= $n; $i++ ) { if ( ! in_array( $i, $e, true ) ) { return $i; } } return $n; }
-function mxnl_frei( $w ) { return true; }
 add_action( 'admin_post_mxnl_lekt', function () {
 	mxnl_post_ok(); $nr = (int) ( $_POST['nr'] ?? 0 ); $e = mxnl_erledigt();
 	if ( $nr >= 1 && $nr <= count( mxnl_lehrplan() ) ) { $e = in_array( $nr, $e, true ) ? array_values( array_diff( $e, array( $nr ) ) ) : array_merge( $e, array( $nr ) ); update_user_meta( get_current_user_id(), 'mxnl_done', array_values( array_unique( $e ) ) ); }
@@ -65,14 +79,18 @@ add_action( 'admin_post_mxnl_lekt', function () {
 // ---------------------------------------------------------------------------
 // Traumzeichen
 // ---------------------------------------------------------------------------
-function mxnl_zeichen() { $z = get_user_meta( get_current_user_id(), 'mxnl_zeichen', true ); return is_array( $z ) ? $z : array(); }
+// Gemeinsame Liste mit Traumjournal und Klartraum-Unterricht (siehe mxtr_zeichen_liste im Traumjournal)
+function mxnl_zeichen() {
+	if ( function_exists( 'mxtr_zeichen_liste' ) ) { return mxtr_zeichen_liste(); }
+	$z = get_user_meta( get_current_user_id(), 'mxnl_zeichen', true ); return is_array( $z ) ? $z : array();
+}
+function mxnl_zeichen_post() {
+	$was = sanitize_key( $_POST['was'] ?? '' );
+	$n = mb_substr( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ), 0, 60 ); $b = mb_substr( sanitize_textarea_field( wp_unslash( $_POST['note'] ?? '' ) ), 0, 300 );
+	if ( function_exists( 'mxtr_zeichen_aendern' ) ) { mxtr_zeichen_aendern( get_current_user_id(), $was, $n, $b, (int) ( $_POST['i'] ?? -1 ) ); }
+}
 add_action( 'admin_post_mxnl_zeichen', function () {
-	mxnl_post_ok(); $z = mxnl_zeichen(); $was = sanitize_key( $_POST['was'] ?? '' );
-	if ( 'add' === $was ) {
-		$n = mb_substr( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ), 0, 60 ); $b = mb_substr( sanitize_textarea_field( wp_unslash( $_POST['note'] ?? '' ) ), 0, 300 );
-		if ( '' !== $n ) { $z[] = array( 'n' => $n, 'b' => $b ); }
-	} elseif ( 'del' === $was ) { $i = (int) ( $_POST['i'] ?? -1 ); if ( isset( $z[ $i ] ) ) { unset( $z[ $i ] ); $z = array_values( $z ); } }
-	update_user_meta( get_current_user_id(), 'mxnl_zeichen', array_slice( $z, 0, 40 ) );
+	mxnl_post_ok(); mxnl_zeichen_post();
 	wp_safe_redirect( mxnl_url( 'zeichen' ) ); exit;
 } );
 function mxnl_traeume( $tage = 70 ) {
@@ -171,8 +189,9 @@ function mxnl_zeichen_html() {
 		. '<label class="mxkt-l" for="mxnl-zb">Was daran ist besonders? (freiwillig)</label><textarea id="mxnl-zb" name="note" maxlength="300" style="min-height:70px"></textarea><p style="margin-top:10px"><button class="mxk-btn">Hinzufügen</button></p></form></div>';
 	return $h;
 }
-function mxnl_kurve_html() {
-	$tr = mxnl_traeume( 70 ); $heute = current_time( 'timestamp' ); $tage = array();
+// Die 28-Tage-Kurve als Karte (auch im Klartraum-Unterricht im Portal), Quelle: Traumjournal
+function mxnl_kurve_karte( $tr = null ) {
+	if ( null === $tr ) { $tr = mxnl_traeume( 70 ); } $heute = current_time( 'timestamp' ); $tage = array();
 	for ( $i = 55; $i >= 0; $i-- ) { $tage[] = wp_date( 'Y-m-d', $heute - $i * DAY_IN_SECONDS ); }
 	$rec = array(); $kl = array(); foreach ( $tage as $d ) { $e = $tr[ $d ] ?? null; $rec[ $d ] = $e && 'nichts' !== $e['art'] ? 1 : 0; $kl[ $d ] = $e && 'klar' === $e['art'] ? 1 : 0; }
 	$z28 = array_slice( $tage, -28 ); $v28 = array_slice( $tage, 0, 28 );
@@ -190,8 +209,11 @@ function mxnl_kurve_html() {
 	}
 	$svg .= '<polyline points="' . implode( ' ', $pts ) . '" fill="none" stroke="#d03a38" stroke-width="2.5" stroke-linejoin="round"/><text x="0" y="' . ( $hh + 16 ) . '" font-size="11" fill="#5a567a">vor 28 Tagen</text><text x="' . $w . '" y="' . ( $hh + 16 ) . '" font-size="11" fill="#5a567a" text-anchor="end">heute</text></svg>';
 	$vgl = $r28 > $rv ? 'Das sind mehr als in den 28 Tagen davor (' . $rv . ').' : ( $r28 < $rv ? 'In den 28 Tagen davor waren es ' . $rv . '.' : 'Genauso viele wie in den 28 Tagen davor.' );
-	$h = '<div class="mxk-card"><h3>📈 Deine Traumkurve</h3><p>Letzte 28 Tage: Traum erinnert an <b>' . (int) $r28 . ' Tagen</b>. ' . esc_html( $vgl ) . ' Klarträume: <b>' . (int) $k28 . '</b>.</p>' . $svg
+	return '<div class="mxk-card"><h3>📈 Deine Traumkurve</h3><p>Letzte 28 Tage: Traum erinnert an <b>' . (int) $r28 . ' Tagen</b>. ' . esc_html( $vgl ) . ' Klarträume: <b>' . (int) $k28 . '</b>.</p>' . $svg
 		. '<p class="mxk-small" style="margin:6px 0 0">Lila Säulen: Klarheit des Traums (1 bis 5) · Gold mit ★: Klartraum · graue Striche: nichts erinnert oder nichts eingetragen · rote Linie: Anteil der Tage mit Traum in den letzten 7 Tagen. Alles stammt aus deinem Traumprotokoll.</p></div>';
+}
+function mxnl_kurve_html() {
+	$tr = mxnl_traeume( 70 ); $h = mxnl_kurve_karte( $tr );
 	if ( function_exists( 'mxtr_auswertung' ) ) { if ( empty( $GLOBALS['mxtr_aus_base'] ) ) { $GLOBALS['mxtr_aus_base'] = mxnl_url( 'kurve' ); } $h .= mxtr_auswertung( get_current_user_id() ); } // Auswertung aus dem Traumjournal
 	if ( ! $tr ) { $h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0">Noch keine Einträge: Schreib im Reiter „Traumjournal“ auf, was du geträumt hast, dann füllt sich die Kurve.</p><p style="margin:10px 0 0"><a class="mxk-btn" href="' . esc_url( mxnl_url( 'traum' ) ) . '">Zum Traumjournal</a></p></div>'; }
 	foreach ( array( 'reality', 'austritte' ) as $s ) {

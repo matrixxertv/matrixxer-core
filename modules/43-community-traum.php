@@ -365,9 +365,9 @@ function mxtr_vorsaetze( $uid, $limit = 400 ) {
 function mxtr_vorsatz_html( $uid ) {
 	$abend = mxtr_vorsatz_abend(); $heute = current_time( 'Y-m-d' ); $v = mxtr_vorsaetze( $uid, 400 ); $arten = mxtr_arten(); $typen = mxtr_vtypen(); $akt = null;
 	foreach ( $v as $r ) { if ( $r->tag === $abend ) { $akt = $r; break; } }
-	$z = get_user_meta( $uid, 'mxtr_zeichen', true ); $z = is_array( $z ) ? array_values( array_filter( $z ) ) : array();
+	$z = mxtr_zeichen_namen( $uid );
 	$h = '<div class="mxk-card mxtr-rit" id="traumritual"><h3>Einschlaf-Ritual</h3><p class="mxk-small">Setze vor dem Einschlafen eine Intention. Hier siehst du später, welche bei dir am besten gewirkt hat.</p>';
-	if ( $z ) { $h .= '<p>Dein Traumzeichen für den Realitätscheck: <b>' . esc_html( implode( ', ', $z ) ) . '</b>. Wenn dir das heute begegnet, frag dich: Träume ich gerade?</p>'; }
+	if ( $z ) { $h .= '<p>Deine Traumzeichen für den Realitätscheck: <b>' . esc_html( implode( ', ', $z ) ) . '</b>. Wenn dir das heute begegnet, frag dich: Träume ich gerade?</p>'; }
 	if ( $akt ) { $h .= '<p class="mxtr-heute">Gesetzt für ' . ( $abend === $heute ? 'heute Nacht' : 'den ' . esc_html( date_i18n( 'j. F', strtotime( $abend ) ) ) ) . ' (' . esc_html( $typen[ $akt->art ] ?? '' ) . '): <b>„' . esc_html( $akt->text ) . '“</b></p>' . mxtr_vlinks_html( $akt->art ); }
 	$h .= '<details class="mxtr-mehr"' . ( $akt ? '' : ' open' ) . '><summary class="mxtr-sum"><span>' . ( $akt ? 'Intention ändern oder für einen anderen Abend setzen' : 'Intention setzen' ) . '</span><i aria-hidden="true"></i></summary>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_vorsatz">' . wp_nonce_field( 'mxtr_vorsatz', '_wpnonce', true, false )
@@ -412,7 +412,34 @@ function mxtr_vorsatz_auswertung( $v ) {
 	return $h . '<p class="mxk-small">Als geklappt zählt bei Klartraum, Astralreise und Hypnagogem Zustand genau diese Erfahrung am Morgen danach, sonst jede erinnerte Nacht. Das ist ein Muster in deinen eigenen Einträgen und kein Beweis für eine Wirkung.</p></div>';
 }
 
-// Traumzeichen: was in deinen Eintraegen immer wiederkommt, als persoenlicher Ausloeser fuer den Realitaetscheck
+// Traumzeichen: EINE Liste für Traumjournal, Nachtlabor und Klartraum-Unterricht (user_meta mxnl_zeichen, je Eintrag n = Name, b = Notiz).
+// Beim ersten Aufruf werden die alten getrennten Listen (mxtr_zeichen, mxkl_zeichen) einmalig übernommen.
+function mxtr_zeichen_klein( $s ) { return function_exists( 'mb_strtolower' ) ? mb_strtolower( trim( (string) $s ) ) : strtolower( trim( (string) $s ) ); }
+function mxtr_zeichen_liste( $uid = 0 ) {
+	$uid = (int) ( $uid ?: get_current_user_id() ); if ( ! $uid ) { return array(); }
+	$z = get_user_meta( $uid, 'mxnl_zeichen', true ); $z = is_array( $z ) ? array_values( array_filter( $z, function ( $x ) { return is_array( $x ) && '' !== trim( (string) ( $x['n'] ?? '' ) ); } ) ) : array();
+	if ( ! get_user_meta( $uid, 'mxtr_zeichen_eins', true ) ) {
+		$da = array(); foreach ( $z as $x ) { $da[ mxtr_zeichen_klein( $x['n'] ) ] = 1; }
+		$alt = get_user_meta( $uid, 'mxkl_zeichen', true );
+		foreach ( (array) $alt as $x ) { if ( is_array( $x ) && '' !== trim( (string) ( $x['n'] ?? '' ) ) && ! isset( $da[ mxtr_zeichen_klein( $x['n'] ) ] ) ) { $z[] = array( 'n' => (string) $x['n'], 'b' => (string) ( $x['b'] ?? '' ) ); $da[ mxtr_zeichen_klein( $x['n'] ) ] = 1; } }
+		$alt = get_user_meta( $uid, 'mxtr_zeichen', true );
+		foreach ( (array) $alt as $x ) { if ( is_string( $x ) && '' !== trim( $x ) && ! isset( $da[ mxtr_zeichen_klein( $x ) ] ) ) { $z[] = array( 'n' => $x, 'b' => '' ); $da[ mxtr_zeichen_klein( $x ) ] = 1; } }
+		update_user_meta( $uid, 'mxnl_zeichen', array_slice( $z, 0, 60 ) ); update_user_meta( $uid, 'mxtr_zeichen_eins', 1 );
+	}
+	return $z;
+}
+function mxtr_zeichen_speichern( $uid, $z ) { update_user_meta( (int) $uid, 'mxnl_zeichen', array_slice( array_values( $z ), 0, 60 ) ); }
+function mxtr_zeichen_namen( $uid = 0 ) { return array_map( function ( $x ) { return (string) $x['n']; }, mxtr_zeichen_liste( $uid ) ); }
+// Ein Zeichen hinzufügen (wenn noch nicht da) oder per Index entfernen; gemeinsam für alle Formulare
+function mxtr_zeichen_aendern( $uid, $was, $name = '', $notiz = '', $i = -1 ) {
+	$z = mxtr_zeichen_liste( $uid );
+	if ( 'add' === $was && '' !== trim( $name ) ) {
+		$da = false; foreach ( $z as $x ) { if ( mxtr_zeichen_klein( $x['n'] ) === mxtr_zeichen_klein( $name ) ) { $da = true; } }
+		if ( ! $da ) { $z[] = array( 'n' => $name, 'b' => $notiz ); }
+	} elseif ( 'del' === $was && isset( $z[ $i ] ) ) { unset( $z[ $i ] ); }
+	mxtr_zeichen_speichern( $uid, $z );
+}
+// Traumzeichen-Vorschläge: was in deinen Eintraegen immer wiederkommt, als persoenlicher Ausloeser fuer den Realitaetscheck
 function mxtr_stopwoerter() {
 	return array_flip( explode( ' ', 'aber alle allem allen aller alles also andere anderen auch dass dann dazu dein deine dich dies diese diesem diesen dieser dieses doch dort durch eine einem einen einer eines einfach etwas euch gewesen habe haben hatte hatten hier immer jetzt kann konnte machen mehr mein meine meiner mich mir nach nicht noch nur ohne oder schon sehr sein seine sich sind sogar sowie über und uns unter viel viele waren warum was weil wenn werden wieder wird wir wollte worden wurde wurden zum zur zwar zwischen dabei danach davor damit daran darauf darin daher dafür davon gleich plötzlich irgendwie irgendwo glaube später vorher traum träume geträumt nacht heute gestern morgen kurz dann waren war ist bin bist sah sehen sehe sagte gesagt gehen ging kam kommen kamen wollen mussten musste wusste wissen weiß würde könnte hätte' ) );
 }
@@ -439,25 +466,26 @@ function mxtr_zeichen_kandidaten( $uid ) {
 }
 add_action( 'admin_post_mxtr_zeichen', function () {
 	mxco_need_login(); check_admin_referer( 'mxtr_zeichen' );
-	$uid = get_current_user_id(); $o = array();
-	if ( empty( $_POST['entfernen'] ) ) {
-		$in = isset( $_POST['zeichen'] ) && is_array( $_POST['zeichen'] ) ? wp_unslash( $_POST['zeichen'] ) : array();
-		$in[] = $_POST['zeichen_neu'] ?? '';
-		foreach ( $in as $x ) { $x = mxtr_len( trim( sanitize_text_field( is_string( $x ) ? wp_unslash( $x ) : '' ) ), 40 ); if ( '' !== $x && ! in_array( $x, $o, true ) && count( $o ) < 3 ) { $o[] = $x; } }
-	}
-	if ( $o ) { update_user_meta( $uid, 'mxtr_zeichen', $o ); } else { delete_user_meta( $uid, 'mxtr_zeichen' ); }
+	$uid = get_current_user_id();
+	// Vorschläge: angehakt = in der Liste, abgehakt = raus. Eigene Zeichen kommen dazu. Alles in der gemeinsamen Liste.
+	$an = array(); foreach ( (array) ( $_POST['zeichen'] ?? array() ) as $x ) { $an[ mxtr_zeichen_klein( sanitize_text_field( wp_unslash( (string) $x ) ) ) ] = 1; }
+	$z = mxtr_zeichen_liste( $uid ); $kand = array_keys( mxtr_zeichen_kandidaten( $uid ) ); $neu = array(); $hat = array();
+	foreach ( $z as $x ) { $k = mxtr_zeichen_klein( $x['n'] ); if ( in_array( $k, $kand, true ) && ! isset( $an[ $k ] ) ) { continue; } $neu[] = $x; $hat[ $k ] = 1; }
+	foreach ( $an as $k => $_ ) { if ( '' !== $k && ! isset( $hat[ $k ] ) && in_array( $k, $kand, true ) ) { $neu[] = array( 'n' => $k, 'b' => '' ); $hat[ $k ] = 1; } }
+	$e = mxtr_len( trim( sanitize_text_field( wp_unslash( (string) ( $_POST['zeichen_neu'] ?? '' ) ) ) ), 60 );
+	if ( '' !== $e && ! isset( $hat[ mxtr_zeichen_klein( $e ) ] ) ) { $neu[] = array( 'n' => $e, 'b' => '' ); }
+	mxtr_zeichen_speichern( $uid, $neu );
 	mxtr_zurueck( 'zeichen' );
 } );
 function mxtr_zeichen_html( $uid ) {
-	$z = get_user_meta( $uid, 'mxtr_zeichen', true ); $z = is_array( $z ) ? array_values( array_filter( $z ) ) : array(); $k = mxtr_zeichen_kandidaten( $uid );
+	$z = mxtr_zeichen_namen( $uid ); $zk = array_map( 'mxtr_zeichen_klein', $z ); $k = mxtr_zeichen_kandidaten( $uid );
 	$h = '<div class="mxk-card mxtr-zei" id="traumzeichen"><h3>Deine Traumzeichen</h3>';
 	if ( $z ) { $h .= '<p>Aktuell gemerkt: <b>' . esc_html( implode( ', ', $z ) ) . '</b>. Wenn dir eins davon im Alltag begegnet, ist das dein Moment für den Realitätscheck.</p>'; }
-	$h .= '<p class="mxk-small">' . ( $k ? 'Das kommt in deinen Einträgen immer wieder vor. Wähle bis zu 3 als persönliches Zeichen, bei dem du dich fragst: Träume ich gerade?' : 'Sobald etwas in deinen Einträgen mehrfach vorkommt, erscheint es hier. Du kannst dir auch jetzt schon ein eigenes Zeichen merken.' ) . '</p>'
+	$h .= '<p class="mxk-small">' . ( $k ? 'Das kommt in deinen Einträgen immer wieder vor. Hake an, was dein Traumzeichen sein soll. Begegnet es dir, fragst du dich: Träume ich gerade?' : 'Sobald etwas in deinen Einträgen mehrfach vorkommt, erscheint es hier. Du kannst dir auch jetzt schon ein eigenes Zeichen merken.' ) . '</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_zeichen">' . wp_nonce_field( 'mxtr_zeichen', '_wpnonce', true, false );
-	if ( $k ) { $h .= '<div class="mxtr-chips">'; foreach ( $k as $w => $n ) { $h .= '<label class="mxtr-chip"><input type="checkbox" name="zeichen[]" value="' . esc_attr( $w ) . '"' . checked( in_array( $w, $z, true ), true, false ) . '><span>' . esc_html( $w ) . ' · ' . (int) $n . 'x</span></label>'; } $h .= '</div>'; }
-	$eig = array_values( array_diff( $z, array_keys( $k ) ) );
-	$h .= '<input type="text" class="mxtr-eigen" name="zeichen_neu" maxlength="40" value="' . esc_attr( $eig ? $eig[0] : '' ) . '" placeholder="Oder ein eigenes Zeichen">'
-		. '<p><button class="mxk-btn">Als Zeichen merken</button>' . ( $z ? ' <button class="mxk-btn mxk-btn2" name="entfernen" value="1">Zeichen entfernen</button>' : '' ) . '</p></form></div>';
+	if ( $k ) { $h .= '<div class="mxtr-chips">'; foreach ( $k as $w => $n ) { $h .= '<label class="mxtr-chip"><input type="checkbox" name="zeichen[]" value="' . esc_attr( $w ) . '"' . checked( in_array( mxtr_zeichen_klein( $w ), $zk, true ), true, false ) . '><span>' . esc_html( $w ) . ' · ' . (int) $n . 'x</span></label>'; } $h .= '</div>'; }
+	$h .= '<input type="text" class="mxtr-eigen" name="zeichen_neu" maxlength="60" value="" placeholder="Oder ein eigenes Zeichen dazu">'
+		. '<p><button class="mxk-btn">Speichern</button>' . ( function_exists( 'mxnl_url' ) ? ' <a class="mxk-btn mxk-btn2" href="' . esc_url( mxnl_url( 'zeichen' ) ) . '">Alle Traumzeichen mit Notizen</a>' : '' ) . '</p></form></div>';
 	return $h;
 }
 // Wochenrueckblick in zwei Saetzen
@@ -620,26 +648,6 @@ function mxtr_schnell_html( $uid, $heute ) {
 		. '<p class="mxk-small">Tipp: Am Handy kannst du über das Mikrofon deiner Tastatur diktieren.</p></div>'
 ;
 	return $h;
-}
-function mxtr_wissen_html( $uid ) {
-	if ( ! function_exists( 'mxw_suche' ) || ! function_exists( 'mxw_darf' ) || ! mxw_darf() ) { return ''; }
-	$t = function_exists( 'mxw_traum_text' ) ? mxw_traum_text( $uid ) : '';
-	if ( mb_strlen( $t ) < 20 ) { return ''; }
-	$k = 'mxtr_w_' . $uid . '_' . md5( current_time( 'Y-m-d' ) . $t );
-	$chunks = get_transient( $k );
-	if ( ! is_array( $chunks ) ) {
-		$chunks = mxw_suche( $t, 3 );
-		set_transient( $k, $chunks, 6 * HOUR_IN_SECONDS );
-	}
-	if ( ! $chunks ) { return ''; }
-	$h = '<div class="mxk-card"><h3>Passend aus unserem Wissen</h3><p class="mxk-small">Dein Traum bleibt privat. Hier nur Artikel und Videos von uns, die thematisch nah sind.</p>';
-	foreach ( $chunks as $c ) {
-		$h .= '<p style="margin:0 0 10px"><a href="' . esc_url( $c->url ) . '"><strong>' . esc_html( $c->titel ) . '</strong></a><br><span class="mxk-small">' . esc_html( wp_trim_words( wp_strip_all_tags( $c->text ), 22 ) ) . '</span></p>';
-	}
-	if ( function_exists( 'mxa_wissen_url' ) ) {
-		$h .= '<p><a class="mxk-btn" href="' . esc_url( add_query_arg( 'traum', '1', mxa_wissen_url() ) ) . '">Dazu fragen</a></p>';
-	}
-	return $h . '</div>';
 }
 function mxtr_html( $uid, $teil = 'alles' ) {
 	global $wpdb;
