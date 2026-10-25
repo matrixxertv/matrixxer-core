@@ -94,7 +94,7 @@ function mxht_css() {
 	. '.mxht li .ic{flex:none;font-size:19px;line-height:1}.mxht li .tt{flex:1;min-width:0}.mxht li .tag{flex:none;font-size:11.5px;font-weight:700;color:#4b2fd0;background:#e6e0fa;border-radius:999px;padding:3px 9px;white-space:nowrap}'
 	. '.mxht li.ok a.mxht-a{opacity:.55}.mxht li.ok .tt{text-decoration:line-through}.mxht li.ok .tag{background:#ece9f6;color:#6b6585}'
 	. '.mxht li form{margin:0;flex:none}.mxht li form button{min-width:52px;min-height:38px;border-radius:12px;border:0;background:#7c4dff;color:#fff;font-weight:800;font-size:15px;cursor:pointer}'
-	. '.mxht-leer{margin:8px 0 10px;font-weight:700}.mxht:not(.voll) li.mxht-mehr{display:none}.mxht-alle{display:block;width:100%;margin:6px 0 8px;min-height:40px;border-radius:12px;border:1px solid #b9a6f5;background:#fff;color:#4b2fd0;font-weight:700;font-size:15px;cursor:pointer}'
+	. '.mxht-leer{margin:8px 0 10px;font-weight:700}.mxht:not(.voll) li.mxht-mehr{display:none}.mxht-alle,.mxht-alle:hover,.mxht-alle:focus{display:block;width:100%;margin:6px 0 8px;min-height:40px;border-radius:12px;border:1px solid #b9a6f5!important;background:#fff!important;color:#4b2fd0!important;font-weight:700;font-size:15px;cursor:pointer;box-shadow:none!important}'
 	. '.mxa .mxa-gruss,.mxht-gruss{padding:12px 18px;border-radius:18px;background:radial-gradient(260px 100px at 95% 0,rgba(124,77,255,.45),transparent 70%),#0b0720;border:1px solid rgba(255,255,255,.14);color:#fff;margin:0 0 12px;font-size:16px;line-height:1.3}.mxa-gruss b,.mxht-gruss b{color:#fff;font-size:18px}.mxa-gruss span,.mxht-gruss span{color:#cfc8ff}'
 	. '.mxht-t{display:block;border:2px solid #7c4dff;border-radius:16px;background:#f5f3fb;color:#14112b!important;padding:10px 12px;min-width:0;box-sizing:border-box}.mxht-t b{display:block;font-size:16px}.mxht-t small{display:block;font-size:13px;color:#4b2fd0;font-weight:700;margin:2px 0}.mxht-t ul{list-style:none;margin:6px 0 0;padding:0}.mxht-t li{font-size:14px;padding:3px 0;border-top:1px solid #e0d9f7}.mxht-t li a{color:#14112b!important;text-decoration:none!important}.mxht-t button{margin-top:6px;width:100%;min-height:38px;border-radius:12px;border:0;background:#7c4dff;color:#fff;font-weight:700;cursor:pointer}'
 	. '@media(min-width:900px){.mxtg-g.mxtg-g3{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.mxtg-g3 .mxtg-ci .mxtg-st4{grid-template-columns:1fr 1fr!important}.mxtg-g3 .mxtg-ci .mxtg-st4 i{font-size:13px!important;white-space:normal}.mxtg-g3 .mxht-t{padding:6px 10px}.mxtg-g3 .mxht-t small{margin:0}.mxtg-g3 .mxht-t ul{margin:3px 0 0}.mxtg-g3 .mxht-t li{padding:2px 0;font-size:13.5px}.mxht-t li{display:flex;align-items:center;gap:4px}.mxht-t li a{flex:1;min-width:0;color:#14112b!important;text-decoration:none!important}.mxht-t li.ok a{opacity:.55;text-decoration:line-through!important}.mxht-t .mxht-tick,.mxht-t .mxht-tick:hover,.mxht-t .mxht-tick:focus,.mxht-t .mxht-tick:active{font-size:16px!important;width:26px!important;min-width:26px!important;max-width:26px!important;flex:0 0 26px!important;height:24px!important;padding:0!important}.mxtg-g3 .mxht-t button{margin-top:6px;padding:6px 10px;min-height:0;font-size:14px}.mxtg-g3 .mxtg-kompakt{padding:6px 10px}.mxtg-g3 .mxtg-ci .mxtg-st4{gap:0 6px;margin:3px 0 0!important}.mxtg-g3 .mxtg-ci .mxtg-st4 i{line-height:1.5}.mxtg-g3 .mxtg-kk .mxk-btn{min-height:30px;margin:3px 0 0;padding:4px 8px}.mxtg-g3 .mxtg-ch .mxtg-mb{margin:3px 0 1px}.mxtg-rs{gap:6px}}@media(max-width:899px){.mxtg-g3>.mxht-t,.mxtg-g3>.mxtg-rs{grid-column:1/-1}}'
@@ -164,16 +164,22 @@ function mxht_gruss( $uid ) {
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
 	if ( '' !== $a || ! $uid || ! empty( $GLOBALS['mxht_app'] ) ) { return $h; }
-	return mxht_gruss( $uid ) . $h . mxht_panel( $uid, true, 'mxht' );
+	return mxht_gruss( $uid ) . $h; // die Liste steht unter den Kacheln (mxtg_g_nach)
 }, 11, 2 );
-add_filter( 'mxtg_g_nach', function ( $h ) { return $h . ( ! empty( $GLOBALS['mxht_app'] ) ? (string) ( $GLOBALS['mxht_p'] ?? '' ) : '' ); } );
+add_filter( 'mxtg_g_nach', function ( $h, $uid = 0 ) {
+	if ( ! empty( $GLOBALS['mxht_app'] ) ) { return $h . (string) ( $GLOBALS['mxht_p'] ?? '' ); }
+	if ( ! $uid || ! mxht_zahlen( $uid )[1] ) { return $h; }
+	// Desktop: die volle Liste klappt unter den Kacheln auf und lässt sich wieder zuklappen
+	return $h . str_replace( '</section>', '<button type="button" class="mxht-zu" id="mxht-zu">▴ Liste zuklappen</button></section>', mxht_panel( $uid, true, 'mxht' ) )
+		. '<script>(function(){var p=document.getElementById("mxht"),b=document.getElementById("mxht-tb"),z=document.getElementById("mxht-zu");if(!p)return;var t=b?b.textContent:"";function st(){if(b)b.textContent=p.hidden?t:"▴ Liste schließen"}if(b)b.addEventListener("click",function(){p.hidden=!p.hidden;st();if(!p.hidden)p.scrollIntoView({behavior:"smooth",block:"start"})});if(z)z.addEventListener("click",function(){p.hidden=true;st();var k=document.querySelector(".mxht-t");if(k)k.scrollIntoView({behavior:"smooth",block:"center"})});st()})();</script>';
+}, 10, 2 );
 add_filter( 'mxtg_g_vor', function ( $h, $uid ) {
 	if ( ! empty( $GLOBALS['mxht_app'] ) ) { return $h . (string) ( $GLOBALS['mxht_k'] ?? '' ); }
 	$m = mxht_zahlen( $uid ); if ( ! $m[1] ) { return $h; }
 	$off = array(); foreach ( mxht_items( $uid ) as $x ) { if ( ! $x['ok'] ) { $off[] = $x; } }
 	$l = '<ul>'; foreach ( array_slice( $off, 0, 5 ) as $x ) { $l .= '<li>' . mxht_tick( $x ) . '<a href="' . esc_url( $x['u'] ) . '">' . esc_html( $x['t'] ) . '</a></li>'; } $l .= '</ul>';
 	$mehr = '';
-	return '<div class="mxht-t"><b>Heute für dich</b><small>' . ( $m[2] ? (int) $m[2] . ' offen' : 'Alles geschafft ✅' ) . ' · ' . (int) $m[0] . ' von ' . (int) $m[1] . ( function_exists( 'mxtg_serie' ) && ( $se = (int) mxtg_serie( $uid ) ) >= 1 ? ' · 🔥' . $se : '' ) . '</small>' . ( $m[2] ? $l . $mehr : '' ) . '<button type="button" onclick="var p=document.getElementById(\'mxht\');if(p){p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:\'smooth\',block:\'center\'})}">Alle ' . (int) $m[1] . ' anzeigen</button></div>' . mxht_css();
+	return '<div class="mxht-t"><b>Heute für dich</b><small>' . ( $m[2] ? (int) $m[2] . ' offen' : 'Alles geschafft ✅' ) . ' · ' . (int) $m[0] . ' von ' . (int) $m[1] . ( function_exists( 'mxtg_serie' ) && ( $se = (int) mxtg_serie( $uid ) ) >= 1 ? ' · 🔥' . $se : '' ) . '</small>' . ( $m[2] ? $l . $mehr : '' ) . '<button type="button" id="mxht-tb">Alle ' . (int) $m[1] . ' anzeigen ▾</button></div>' . mxht_css();
 }, 10, 2 );
 
 // Schnellzugriff: Zeile "Heute offen"

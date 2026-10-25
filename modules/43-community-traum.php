@@ -163,14 +163,26 @@ function mxtr_felder_html( $vals = array() ) {
 	foreach ( mxtr_felder() as $k => $l ) { $h .= '<label class="mxtr-e"><span>' . esc_html( $l ) . '</span><input type="text" name="ein[' . esc_attr( $k ) . ']" maxlength="300" value="' . esc_attr( $vals[ $k ] ?? '' ) . '" autocomplete="off"></label>'; }
 	return $h . '</details>';
 }
-// Mit Alma teilen (nur wer Alma hat): Tage, deren Traum Alma sehen darf
+// Mit Alma und Luna teilen: für alle sichtbar (Alma und Luna gibt es im Portal ab 2027); gelesen wird nur, was angeklickt ist
 function mxtr_alma_ok() { return function_exists( 'mxtf_ok' ) && mxtf_ok(); }
+function mxtr_luna_ok() { return function_exists( 'mxkt_ok' ) && mxkt_ok(); }
 function mxtr_alma_tage( $uid ) { $a = get_user_meta( $uid, 'mxtr_alma', true ); return is_array( $a ) ? $a : array(); }
 function mxtr_alma_hat( $uid, $tag ) { return isset( mxtr_alma_tage( $uid )[ $tag ] ); }
 function mxtr_alma_set( $uid, $tag, $an ) { $a = mxtr_alma_tage( $uid ); if ( $an ) { $a[ $tag ] = 1; } else { unset( $a[ $tag ] ); } krsort( $a ); update_user_meta( $uid, 'mxtr_alma', array_slice( $a, 0, 400, true ) ); }
-function mxtr_alma_html( $tag = '', $an = false ) {
-	if ( ! mxtr_alma_ok() ) { return ''; }
-	return '<style>.mxal-c label{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-weight:600;cursor:pointer}.mxal-c input{width:20px;height:20px;margin:0}</style><p class="mxk-small mxal-c"><label><input type="checkbox" name="alma" value="1"' . ( $an ? ' checked' : '' ) . '> 🦋 Diesen Traum mit Alma teilen</label></p>';
+// Luna: ältere Träume ohne Angabe gelten als geteilt (so wie bisher), abgewählte Tage stehen mit 0 drin
+function mxtr_luna_tage( $uid ) { $a = get_user_meta( $uid, 'mxtr_luna', true ); return is_array( $a ) ? $a : array(); }
+function mxtr_luna_hat( $uid, $tag ) { $a = mxtr_luna_tage( $uid ); return ! isset( $a[ $tag ] ) || (int) $a[ $tag ] === 1; }
+function mxtr_luna_set( $uid, $tag, $an ) { $a = mxtr_luna_tage( $uid ); $a[ $tag ] = $an ? 1 : 0; krsort( $a ); update_user_meta( $uid, 'mxtr_luna', array_slice( $a, 0, 600, true ) ); }
+function mxtr_luna_weg( $uid, $tag ) { $a = mxtr_luna_tage( $uid ); unset( $a[ $tag ] ); update_user_meta( $uid, 'mxtr_luna', $a ); }
+// Voreinstellung aus den Einstellungen: Alma aus, Luna an
+function mxtr_teilen_std( $k ) { $s = get_user_meta( get_current_user_id(), 'mxse_std', true ); $s = is_array( $s ) ? $s : array(); return isset( $s[ $k ] ) ? (bool) $s[ $k ] : ( 'luna' === $k ); }
+function mxtr_teilen_css() { static $f = false; if ( $f ) { return ''; } $f = true; return '<style>.mxal-c{display:flex;flex-direction:column;gap:6px;margin:10px 0}.mxal-c label{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-weight:600;font-size:14px;cursor:pointer;margin:0}.mxal-c input{width:20px;height:20px;margin:0;flex:none}.mxal-c small{font-weight:400;opacity:.75;margin-left:4px}</style>'; }
+function mxtr_teilen_zeile( $name, $an, $wer, $was, $hat ) { return '<label><input type="checkbox" name="' . esc_attr( $name ) . '" value="1"' . ( $an ? ' checked' : '' ) . '> ' . ( 'Alma' === $wer ? '🦋' : '🌙' ) . ' ' . esc_html( $was ) . ' mit ' . $wer . ' teilen' . ( $hat ? '' : '<small>(' . $wer . ' gibt es im Portal ab 2027)</small>' ) . '</label>'; }
+// $tag leer = neuer Eintrag (Voreinstellung), sonst die gespeicherte Wahl dieses Tages
+function mxtr_alma_html( $tag = '', $an = null ) {
+	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
+	$al = '' !== $tag ? mxtr_alma_hat( $uid, $tag ) : mxtr_teilen_std( 'alma' ); $lu = '' !== $tag ? mxtr_luna_hat( $uid, $tag ) : mxtr_teilen_std( 'luna' );
+	return mxtr_teilen_css() . '<div class="mxk-small mxal-c"><input type="hidden" name="teilen_da" value="1">' . mxtr_teilen_zeile( 'alma', $al, 'Alma', 'Diesen Traum', mxtr_alma_ok() ) . mxtr_teilen_zeile( 'luna', $lu, 'Luna', 'Diesen Traum', mxtr_luna_ok() ) . '</div>';
 }
 function mxtr_eindruck_ro( $json ) {
 	$a = mxtr_eindruck_lesen( $json ); $o = ! empty( $a['schlaf'] ) && 'mittag' === $a['schlaf'] ? '<span class="mxtr-eo"><b>&#9728; Mittagsschlaf</b></span> ' : '';
@@ -200,7 +212,7 @@ add_action( 'admin_post_mxtr_speichern', function () {
 	if ( $id ) { $wpdb->update( mxtr_t( 'eintrag' ), $d, array( 'id' => $id ) ); }
 	else { $wpdb->insert( mxtr_t( 'eintrag' ), $d + array( 'user_id' => $uid, 'tag' => $tag, 'datum' => current_time( 'mysql' ) ) ); }
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
-	if ( mxtr_alma_ok() ) { mxtr_alma_set( $uid, $tag, ! empty( $_POST['alma'] ) ); }
+	if ( ! empty( $_POST['teilen_da'] ) ) { mxtr_alma_set( $uid, $tag, ! empty( $_POST['alma'] ) ); mxtr_luna_set( $uid, $tag, ! empty( $_POST['luna'] ) ); }
 	mxtr_zurueck( 'ok', array( 'z' => time() ) );
 } );
 // Schnelleintrag: nur ein Textfeld (oder "nichts erinnert"), alles andere kann spaeter ergaenzt werden
@@ -225,14 +237,13 @@ add_action( 'admin_post_mxtr_schnell', function () {
 		$wpdb->insert( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag, 'art' => $nichts ? 'nichts' : $artw, 'klarheit' => 0, 'stimmung' => 0, 'tags' => '', 'essenz' => '', 'text' => $nichts ? '' : $text, 'eindruck' => $nichts ? '' : $ein_neu, 'datum' => current_time( 'mysql' ) ) );
 	}
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
-	if ( ! $nichts && '' !== $text && ! empty( $_POST['mxlb_teilen'] ) && function_exists( 'mxlb_traum_teilen' ) ) { mxlb_traum_teilen( $uid, $text ); }
-	if ( mxtr_alma_ok() && ! $nichts ) { mxtr_alma_set( $uid, $tag, ! empty( $_POST['alma'] ) ); }
+	if ( ! $nichts && ! empty( $_POST['teilen_da'] ) ) { mxtr_alma_set( $uid, $tag, ! empty( $_POST['alma'] ) ); mxtr_luna_set( $uid, $tag, ! empty( $_POST['luna'] ) ); }
 	mxtr_zurueck( 'schnell', array( 'z' => time() ) );
 } );
 add_action( 'admin_post_mxtr_loeschen', function () {
 	mxco_need_login(); check_admin_referer( 'mxtr_loeschen' );
 	global $wpdb; $uid = get_current_user_id(); $tag = sanitize_text_field( wp_unslash( $_POST['datum'] ?? '' ) );
-	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $tag ) ) { $wpdb->delete( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag ) ); mxtr_alma_set( $uid, $tag, false ); }
+	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $tag ) ) { $wpdb->delete( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag ) ); mxtr_alma_set( $uid, $tag, false ); mxtr_luna_weg( $uid, $tag ); }
 	mxtr_zurueck( 'geloescht' );
 } );
 add_action( 'admin_post_mxtr_einst', function () {
@@ -591,7 +602,7 @@ function mxtr_form_html( $uid, $tag ) {
 	if ( $list ) { $h .= '<select name="essenz"><option value="">keine</option>'; $cur = $e ? $e->essenz : ''; foreach ( $list as $x ) { $h .= '<option value="' . esc_attr( $x ) . '"' . selected( $cur, $x, false ) . '>' . esc_html( $x ) . '</option>'; } $h .= '</select> <input type="text" class="mxtr-eigen" name="essenz_eigen" maxlength="80" value="' . esc_attr( $cur && ! in_array( $cur, $list, true ) ? $cur : '' ) . '" placeholder="oder eine andere Essenz"> '; }
 	else { $h .= '<input type="text" name="essenz" maxlength="80" value="' . esc_attr( $e ? $e->essenz : '' ) . '" placeholder="Name der Essenz">'; }
 	$h .= mxtr_felder_html( $e ? mxtr_eindruck_lesen( $e->eindruck ) : array() ) . '<p class="mxk-small mxtr-lab">Deine Worte (optional)</p><textarea name="text" rows="5" maxlength="5000" placeholder="Was ist passiert? Stichworte reichen.">' . esc_textarea( $e ? $e->text : '' ) . '</textarea>'
-		. mxtr_alma_html( $tag, $e ? mxtr_alma_hat( $uid, $tag ) : false ) . '<p><button class="mxk-btn">' . ( $e ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form></div>';
+		. mxtr_alma_html( $e ? $tag : '' ) . '<p><button class="mxk-btn">' . ( $e ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form></div>';
 	return $h;
 }
 function mxtr_schnell_html( $uid, $heute ) {
@@ -603,8 +614,7 @@ function mxtr_schnell_html( $uid, $heute ) {
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false ) . '<p class="mxk-small mxtr-lab">Für welche Nacht? <input type="date" name="datum" value="' . esc_attr( $heute ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '"><br><small>Du kannst auch einen früheren Tag wählen und nachtragen.</small></p>'
 		. mxtr_schlaf_html() . '<p class="mxk-small mxtr-lab">Was war es? <select name="art" style="font-size:16px;max-width:100%">' . implode( '', array_map( function ( $k, $l ) { return '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>'; }, array( 'traum', 'klar', 'astral', 'hypno_s', 'hypno_h' ), array( 'Traum', 'Klartraum', 'Astralreise', 'Hypnagog: etwas gesehen', 'Hypnagog: etwas gehört' ) ) ) . '</select></p>'
 		. '<textarea name="text" maxlength="5000" placeholder="Was hast du heute Nacht erlebt? Stichworte reichen." aria-label="Traum"></textarea>' . mxtr_felder_html()
-		. mxtr_alma_html( $heute, $e ? mxtr_alma_hat( $uid, $heute ) : false )
-		. '<p class="mxk-small"><label><input type="checkbox" name="mxlb_teilen" value="1"> Einen Satz als Antwort auf die Wochenfrage teilen (Traum bleibt privat, nur dieser Satz erscheint in den Beiträgen)</label></p>'
+		. mxtr_alma_html( $e ? $heute : '' )
 		. '<div class="mxtr-bt"><button class="mxk-btn">Speichern</button>'
 		. ( $e ? '' : '<button class="mxk-btn mxk-btn2" name="nichts" value="1" formnovalidate>Nichts erinnert</button>' ) . '</div></form>'
 		. '<p class="mxk-small">Tipp: Am Handy kannst du über das Mikrofon deiner Tastatur diktieren.</p></div>'

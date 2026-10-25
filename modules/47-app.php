@@ -601,11 +601,16 @@ function mxa_bereich_html( $uid ) {
 		. '.mxa .mxa-ber-sec a.mxk-btn2{background:transparent!important;color:#e6e1ff!important;border:1px solid rgba(255,255,255,.28)!important}'
 		. '</style><div class="mxa-ber"><h2>Mein Fortschritt</h2>'
 		. '<p class="mxa-ber-lead">Deine komplette Statistik aus der Community.</p>';
-	if ( function_exists( 'mxtg_fortschritt_html' ) ) { $h .= mxtg_fortschritt_html( $uid ); }
-	$h .= mxa_bereich_woche_html( $uid );
-	$h .= mxa_bereich_uebungen_html( $uid );
-	$mehr = mxa_reise_karte( $uid ) . mxa_bereich_mails_html( $uid );
-	if ( '' !== $mehr ) { $h .= '<details class="mxa-mehr" open style="margin:6px 0 14px"><summary style="cursor:pointer;font-weight:700;font-size:17px;padding:14px 16px;border-radius:14px;border:0;background:#c9a13b;color:#1b1533;min-height:46px;box-sizing:border-box;list-style:none">Mehr: Reise &amp; E-Mail-Einstellungen</summary><div style="margin-top:12px;padding:10px;border-radius:16px;background:rgba(201,161,59,.14);border:1px solid rgba(201,161,59,.45)">' . $mehr . '</div></details>'; }
+	// Als Kacheln, die darunter aufklappen; E-Mails stehen jetzt unter Einstellungen
+	$GLOBALS['mxz_ohne_dank'] = 1; $ueb = mxa_bereich_uebungen_html( $uid ); unset( $GLOBALS['mxz_ohne_dank'] );
+	$h .= mxco_kacheln( 'mxa-ber-k', array(
+		array( 'k' => 'stat', 'i' => '📊', 't' => 'Statistik', 's' => 'Heute, 7 Tage, insgesamt', 'h' => function_exists( 'mxtg_fortschritt_html' ) ? mxtg_fortschritt_html( $uid ) : '' ),
+		array( 'k' => 'woche', 'i' => '📅', 't' => 'Meine Woche', 's' => '52 Wochen Programm', 'h' => mxa_bereich_woche_html( $uid ) ),
+		array( 'k' => 'uebungen', 'i' => '🧘', 't' => 'Meine Übungen', 's' => 'Zähler im Verlauf', 'h' => $ueb ),
+		array( 'k' => 'dank', 'i' => '🙏', 't' => 'Dankbarkeit', 's' => 'Zähler und Logbuch', 'h' => function_exists( 'mxz_dank_liste_html' ) ? mxz_dank_liste_html( $uid, true ) : '' ),
+		array( 'k' => 'reise', 'i' => '🧭', 't' => 'Meine Reise', 's' => 'Level und Abzeichen', 'h' => mxa_reise_karte( $uid ) ),
+	) );
+	if ( function_exists( 'mxse_url' ) ) { $h .= '<p class="mxk-small" style="text-align:center">E-Mails und Teilen stellst du unter <a href="' . esc_url( mxse_url() ) . '">⚙️ Einstellungen</a> ein.</p>'; }
 	return $h . '</div>';
 }
 add_filter( 'mxco_tabs', function ( $t ) {

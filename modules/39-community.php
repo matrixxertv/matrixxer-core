@@ -788,3 +788,30 @@ function mxco_gruppiert( $items ) {
 	}
 	return $h . '</div>';
 }
+
+// ---------------------------------------------------------------------------
+// Kacheln, die darunter aufklappen (Mein Fortschritt, Einstellungen, Logbuch-Einstellungen)
+// $items: array( array( 'k' => key, 'i' => Icon, 't' => Titel, 's' => Untertitel, 'h' => Inhalt ) ). Mit ?k=key in der Adresse ist die Kachel offen.
+// ---------------------------------------------------------------------------
+function mxco_kacheln( $id, $items ) {
+	static $css = false; $o = '';
+	if ( ! $css ) {
+		$css = true;
+		$o .= '<style>.mxkf{margin:0 0 16px}.mxkf-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}'
+			. '.mxkf-g button.mxkf-k,.mxkf-g button.mxkf-k:hover,.mxkf-g button.mxkf-k:focus{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:96px;padding:12px 38px 12px 14px;border-radius:16px;border:2px solid #e3defa!important;background:#fff!important;color:#14112b!important;text-align:left;cursor:pointer;font-family:inherit;box-shadow:none!important;-webkit-tap-highlight-color:transparent;width:100%}'
+			. '.mxkf-k .i{font-size:24px;line-height:1}.mxkf-k b{font-size:15px;line-height:1.25;color:#14112b}.mxkf-k small{font-size:12.5px;line-height:1.3;color:#5a567a}'
+			. '.mxkf-k .pf{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:#efe9ff;display:flex;align-items:center;justify-content:center;transition:transform .2s}.mxkf-k .pf:before{content:"";width:7px;height:7px;border-right:2.5px solid #5b34d1;border-bottom:2.5px solid #5b34d1;transform:rotate(45deg);margin-top:-3px}'
+			. '.mxkf-g button.mxkf-k.on{border-color:#7c4dff!important;background:#f3efff!important}.mxkf-k.on .pf{transform:rotate(180deg);background:#7c4dff}.mxkf-k.on .pf:before{border-color:#fff}'
+			. '.mxkf-p{margin:12px 0 0}.mxkf-p[hidden]{display:none!important}.mxkf-p>.mxkf-zu{display:block;margin:6px auto 0;padding:8px 16px;border-radius:12px;border:1px solid #cfc3f5;background:#fff;color:#4b2fd0;font-weight:700;font-family:inherit;cursor:pointer}</style>';
+	}
+	$auf = isset( $_GET['k'] ) ? sanitize_key( wp_unslash( $_GET['k'] ) ) : '';
+	$g = '<div class="mxkf-g">'; $p = '';
+	foreach ( $items as $x ) {
+		if ( '' === trim( (string) $x['h'] ) ) { continue; }
+		$on = $auf === $x['k'];
+		$g .= '<button type="button" class="mxkf-k' . ( $on ? ' on' : '' ) . '" data-k="' . esc_attr( $x['k'] ) . '" aria-expanded="' . ( $on ? 'true' : 'false' ) . '"><span class="i">' . $x['i'] . '</span><b>' . esc_html( $x['t'] ) . '</b>' . ( ! empty( $x['s'] ) ? '<small>' . esc_html( $x['s'] ) . '</small>' : '' ) . '<span class="pf" aria-hidden="true"></span></button>';
+		$p .= '<div class="mxkf-p" data-k="' . esc_attr( $x['k'] ) . '"' . ( $on ? '' : ' hidden' ) . '>' . $x['h'] . '<button type="button" class="mxkf-zu">▴ Zuklappen</button></div>';
+	}
+	$js = '<script>(function(){var w=document.getElementById(' . wp_json_encode( $id ) . ');if(!w)return;function zu(){w.querySelectorAll(".mxkf-k").forEach(function(b){b.classList.remove("on");b.setAttribute("aria-expanded","false")});w.querySelectorAll(".mxkf-p").forEach(function(p){p.hidden=true})}w.addEventListener("click",function(e){var z=e.target.closest(".mxkf-zu");if(z&&z.parentNode.parentNode===w){zu();w.scrollIntoView({block:"start",behavior:"smooth"});return}var b=e.target.closest(".mxkf-k");if(!b||b.parentNode.parentNode!==w)return;var k=b.getAttribute("data-k"),offen=b.classList.contains("on");zu();if(offen)return;b.classList.add("on");b.setAttribute("aria-expanded","true");var p=w.querySelector(".mxkf-p[data-k=\""+k+"\"]");if(p){p.hidden=false;setTimeout(function(){p.scrollIntoView({block:"start",behavior:"smooth"})},60)}})})();</script>';
+	return $o . '<div class="mxkf" id="' . esc_attr( $id ) . '">' . $g . '</div>' . $p . '</div>' . $js;
+}
