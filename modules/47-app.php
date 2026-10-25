@@ -630,13 +630,13 @@ add_filter( 'mxco_tabs', function ( $t ) {
 // Community: Reihenfolge der Kacheln, Portal oben abgesetzt, Zurueck-Knopf
 // ---------------------------------------------------------------------------
 add_filter( 'mxco_tabs', function ( $t ) {
-	$reihe = array( 'woche', 'beobachter', 'privat', 'nachtlabor', 'atmen', 'lesen', 'flux', 'buddy', 'bereich', 'tag', 'tagebuch', 'klartraum', 'traum', 'mediathek' ); $n = array();
+	$reihe = array( 'woche', 'beobachter', 'privat', 'nachtlabor', 'atmen', 'lesen', 'flux', 'buddy', 'tag', 'tagebuch', 'klartraum', 'traum', 'mediathek' ); $n = array();
 	foreach ( $reihe as $k ) { if ( isset( $t[ $k ] ) ) { $n[ $k ] = $t[ $k ]; } }
 	foreach ( $t as $k => $x ) {
 		if ( 'uebung' === $k || in_array( $k, array( 'reise', 'geschenke', 'zaehler', 'frequenzen' ), true ) || isset( $n[ $k ] ) ) { continue; }
 		$n[ $k ] = $x;
 	}
-	if ( isset( $n['einstellungen'] ) ) { $es = $n['einstellungen']; unset( $n['einstellungen'] ); $n['einstellungen'] = $es; } // Einstellungen immer zuletzt
+	foreach ( array( 'bereich', 'einstellungen' ) as $zk ) { if ( isset( $n[ $zk ] ) ) { $zv = $n[ $zk ]; unset( $n[ $zk ] ); $n[ $zk ] = $zv; } } // Mein Fortschritt und Einstellungen immer ganz am Ende
 	return $n;
 }, 100 );
 
