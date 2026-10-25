@@ -292,7 +292,7 @@ function mxkt_html() {
 	if ( 'lehrer' === $v ) { return $h . $zur . mxkt_unt_nav( 'lehrer' ) . mxkt_lehrer_html() . '</div>'; }
 	if ( 'notizen' === $v ) { return $h . $zur . mxkt_unt_nav( 'notizen' ) . mxkt_notizen_html() . '</div>'; }
 	$fx = apply_filters( 'mxkt_view', null, $v ); if ( is_string( $fx ) ) { return $h . $zur . $fx . '</div>'; }
-	$msg = array( 'ok' => 'Check-in gespeichert.', 'weiter' => 'Training abgeschlossen und ausgewertet. Weiter geht es mit dem nächsten Schritt.', 'mehr' => 'Zwei Tage verlängert.', 'skip' => 'Übersprungen.', 'name' => 'Gespeichert.', 'fertig' => 'Lektion abgeschlossen. Dein Lehrer hat sich das Wichtige gemerkt.' );
+	$msg = array( 'pause' => 'Pause gespeichert. Das Gespräch bleibt genau so, wie es ist. Du kannst jederzeit weitermachen.', 'ok' => 'Check-in gespeichert.', 'weiter' => 'Training abgeschlossen und ausgewertet. Weiter geht es mit dem nächsten Schritt.', 'mehr' => 'Zwei Tage verlängert.', 'skip' => 'Übersprungen.', 'name' => 'Gespeichert.', 'fertig' => 'Lektion abgeschlossen. Dein Lehrer hat sich das Wichtige gemerkt.' );
 	$m = isset( $_GET['m'] ) ? sanitize_key( wp_unslash( $_GET['m'] ) ) : '';
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p style="margin:0">' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$p = mxkt_prog(); $it = mxkt_aktuell(); $plan = mxkt_plan();
@@ -576,11 +576,12 @@ add_action( 'wp_ajax_mxkt_chat', function () {
 	check_ajax_referer( 'mxkt_chat' ); if ( ! mxkt_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
 	$k = mxkt_kanal(); $q = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ), 0, 3000 ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
-	$h = mxkt_chat( $k ); $msgs = array();
-	foreach ( array_slice( $h, -20 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => $x['t'] ); }
+	$h = mxkt_chat( $k ); $uid = get_current_user_id(); $pz = (int) ( ( get_user_meta( $uid, 'mxkl_pause', true ) ?: array() )[ $k ] ?? 0 );
+	$msgs = function_exists( 'mxzt_msgs' ) ? mxzt_msgs( $h, 20, $uid ) : array();
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
-	$msgs[] = array( 'role' => 'user', 'content' => $q );
-	$r = mxw_claude( mxkt_system( $k ), $msgs, 1600, 'klartraum' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+	$msgs[] = array( 'role' => 'user', 'content' => ( function_exists( 'mxzt_fmt' ) ? '[' . mxzt_fmt( time(), $uid ) . '] ' : '' ) . $q );
+	$r = mxw_claude( mxkt_system( $k ) . ( function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid, $pz ) : '' ), $msgs, 1600, 'klartraum' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+	if ( $pz ) { $pm = get_user_meta( $uid, 'mxkl_pause', true ); unset( $pm[ $k ] ); update_user_meta( $uid, 'mxkl_pause', $pm ); }
 	list( $antwort, $neu ) = mxkt_uebung_aus( $r[1] ); $antwort = mxkt_notiz_aus( $antwort );
 	$h[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $h[] = array( 'r' => 'a', 't' => $antwort, 'ts' => time() ); if ( '' !== $neu ) { $h[] = array( 'r' => 's', 't' => $neu, 'ts' => time() ); }
 	mxkt_chat_save( $k, $h );
@@ -591,6 +592,13 @@ add_action( 'wp_ajax_mxkt_chat', function () {
 		if ( count( $h ) - $mem >= 8 ) { mxkt_dann( $out, function () use ( $h, $mem ) { mxkt_ged_update( 'Freies Gespräch', array_slice( $h, $mem ) ); update_user_meta( get_current_user_id(), 'mxkl_mem', count( $h ) ); } ); }
 	}
 	wp_send_json_success( $out );
+} );
+// Pause für den Moment: das Gespräch bleibt, Luna weiß beim Weitermachen, wann pausiert wurde
+add_action( 'wp_ajax_mxkt_pause', function () {
+	check_ajax_referer( 'mxkt_chat' ); if ( ! mxkt_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	$k = mxkt_kanal(); $uid = get_current_user_id(); $pm = get_user_meta( $uid, 'mxkl_pause', true ); $pm = is_array( $pm ) ? $pm : array();
+	if ( mxkt_chat( $k ) ) { $pm[ $k ] = time(); update_user_meta( $uid, 'mxkl_pause', $pm ); }
+	wp_send_json_success( array( 'url' => mxkt_url( array( 'm' => 'pause' ) ) ) );
 } );
 // Lektion oder Auswertung abschließen (oder freies Gespräch neu beginnen)
 add_action( 'wp_ajax_mxkt_fertig', function () {
@@ -634,11 +642,13 @@ function mxkt_gespraech_html( $k ) {
 		$h .= mxkt_bubble( 'a', $start );
 	}
 	foreach ( $c as $x ) { $h .= mxkt_bubble( $x['r'], $x['t'] ); }
+	$pz = (int) ( ( get_user_meta( get_current_user_id(), 'mxkl_pause', true ) ?: array() )[ $k ] ?? 0 );
+	if ( $c && $pz && function_exists( 'mxzt_fmt' ) ) { $h .= '<div class="mxtf-step">⏸ Pause seit ' . esc_html( mxzt_fmt( $pz ) ) . '. Schreib einfach weiter, ' . esc_html( $nm ) . ' weiß Bescheid.</div>'; }
 	$chips = $it ? ( 'lektion' === $it['typ'] ? array( 'Ja, los geht\'s.', 'Erklär mir das bitte genauer.', 'Warum funktioniert das bei mir nicht?', 'Hast du eine ungewöhnliche Idee für mich?' ) : array( 'Worauf soll ich genau achten?', 'Es klappt nicht, was mache ich falsch?', 'Hast du eine eigene Idee für mich?' ) ) : ( 'woche' === $k ? array( 'Was hat diese Woche am besten gewirkt?', 'Was sollte ich ändern?', 'Mach mir einen Plan für die nächste Woche.' ) : array( 'Ich erinnere mich an fast nichts, nur ein Gefühl.', 'Hilf mir, mehr Details zu finden.', 'Ich hatte einen Klartraum!', 'Was soll ich heute Nacht ausprobieren?' ) );
 	$h .= '</div><div class="mxtf-chips">'; foreach ( $chips as $q ) { $h .= '<button type="button" data-q="' . esc_attr( $q ) . '">' . esc_html( $q ) . '</button>'; } $h .= '</div>';
 	$h .= '<div class="mxtf-in"><textarea id="mxkt-msg" placeholder="Schreib deine Antwort …" maxlength="3000"></textarea><button type="button" class="mxk-btn" id="mxkt-send">Senden</button></div>';
 	$fertig_txt = 'woche' === $k ? 'Rückblick abschließen (Luna merkt sich das Wichtige)' : ( ! $it ? 'Gespräch abschließen und neu beginnen' : ( in_array( $it['typ'], array( 'lektion', 'auswertung' ), true ) ? ( isset( $p['done'][ $k ] ) ? 'Gespräch beenden (Luna merkt sich das Neue)' : ( 'lektion' === $it['typ'] ? 'Lektion abschließen' : 'Auswertung abschließen' ) ) : 'Gespräch beenden (Luna merkt sich das Wichtige)' ) );
-	$h .= '<p style="margin-top:12px"><button type="button" class="mxk-btn mxk-btn2" id="mxkt-fertig">' . esc_html( $fertig_txt ) . '</button></p></div>';
+	$h .= '<p style="margin-top:12px"><button type="button" class="mxk-btn" id="mxkt-pause">⏸ Pause für den Moment</button> <button type="button" class="mxk-btn mxk-btn2" id="mxkt-fertig">' . esc_html( $fertig_txt ) . '</button></p><p class="mxk-small" style="margin:6px 0 0">Bei „Pause“ bleibt das Gespräch genau so, wie es ist. Du machst später weiter.</p></div>';
 	$n = wp_create_nonce( 'mxkt_chat' ); $ajax = admin_url( 'admin-ajax.php' );
 	$h .= '<script>(function(){var B=document.getElementById("mxkt-chat"),I=document.getElementById("mxkt-msg"),S=document.getElementById("mxkt-send"),busy=false,U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ',K=' . wp_json_encode( $k ) . ';'
 		. 'function add(c,t){if(c==="s"){var s=document.createElement("div");s.className="mxtf-step";s.textContent=t;B.appendChild(s);return s}var r=document.createElement("div");r.className="mxtf-row "+c;if(c==="a"){var a=document.createElement("span");a.className="mxtf-av";a.textContent="🌙";r.appendChild(a)}var d=document.createElement("div");d.className="mxtf-m "+c;d.textContent=t;r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;return d}'
@@ -646,6 +656,7 @@ function mxkt_gespraech_html( $k ) {
 		. 'fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){w.classList.remove("typ");if(j&&j.success){w.textContent=j.data.a;if(j.data.s)add("s",j.data.s)}else{w.textContent="Das hat leider nicht geklappt: "+(j&&j.data?j.data:"")}busy=false;S.disabled=false;B.scrollTop=B.scrollHeight}).catch(function(){w.classList.remove("typ");w.textContent="Keine Verbindung. Bitte noch einmal.";busy=false;S.disabled=false})}'
 		. 'S.addEventListener("click",function(){send(I.value)});I.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey||(!e.shiftKey&&window.matchMedia("(hover:hover)").matches))){e.preventDefault();send(I.value)}});'
 		. 'document.querySelectorAll(".mxtf-chips button").forEach(function(b){b.addEventListener("click",function(){send(b.getAttribute("data-q"))})});'
+		. 'document.getElementById("mxkt-pause").addEventListener("click",function(){var b=this;if(b.disabled)return;b.disabled=true;b.textContent="Pause wird gespeichert …";var f=new FormData();f.append("action","mxkt_pause");f.append("_ajax_nonce",N);f.append("k",K);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){location.href=j&&j.data&&j.data.url?j.data.url:location.href}).catch(function(){location.reload()})});'
 		. 'document.getElementById("mxkt-fertig").addEventListener("click",function(){var b=this;if(b.disabled)return;b.disabled=true;b.textContent="Einen Moment, ' . esc_js( $nm ) . ' merkt sich das Wichtige …";var f=new FormData();f.append("action","mxkt_fertig");f.append("_ajax_nonce",N);f.append("k",K);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){location.href=j&&j.data&&j.data.url?j.data.url:location.href}).catch(function(){location.reload()})});B.scrollTop=B.scrollHeight})();</script>';
 	return $h;
 }

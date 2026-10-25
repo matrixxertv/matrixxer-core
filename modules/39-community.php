@@ -737,6 +737,47 @@ function mxco_antwort_mail( $an, $von, $schluessel, $text, $url ) {
 	$kurz = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 300 ) : substr( $text, 0, 300 );
 	wp_mail( $u->user_email, 'Neue Antwort auf deinen Beitrag', 'Hallo ' . mxco_name( $an ) . ",\n\n" . mxco_name( $von ) . " hat auf deinen Beitrag geantwortet:\n\n„" . $kurz . "“\n\nHier liest du die Antwort und kannst zurückschreiben:\n" . $url . "\n\nDiese Mail kannst du unter Einstellungen → E-Mails abschalten.\n\n--\nMatrixxer · matrixxer.com" );
 }
+// ---------------------------------------------------------------------------
+// Zeit für Alma und Luna: Ortszeit der Person (Browser-Zeitzone), Zeitstempel der Nachrichten, Abstand zur letzten Nachricht
+// ---------------------------------------------------------------------------
+add_action( 'wp_footer', function () {
+	if ( is_admin() || ! is_user_logged_in() ) { return; }
+	echo '<script>(function(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(z&&document.cookie.indexOf("mx_tz="+encodeURIComponent(z))<0){document.cookie="mx_tz="+encodeURIComponent(z)+";path=/;max-age=31536000;SameSite=Lax"}}catch(e){}})();</script>';
+}, 99 );
+function mxzt_ok( $z ) { if ( '' === (string) $z || ! preg_match( '#^[A-Za-z_]+(/[A-Za-z_+\-0-9]+){0,2}$#', (string) $z ) ) { return false; } try { new DateTimeZone( (string) $z ); return true; } catch ( Exception $e ) { return false; } }
+function mxzt_tz( $uid = 0 ) {
+	$uid = (int) ( $uid ?: get_current_user_id() );
+	$z = isset( $_COOKIE['mx_tz'] ) ? sanitize_text_field( rawurldecode( wp_unslash( $_COOKIE['mx_tz'] ) ) ) : '';
+	if ( mxzt_ok( $z ) ) { if ( $uid && get_user_meta( $uid, 'mx_tz', true ) !== $z ) { update_user_meta( $uid, 'mx_tz', $z ); } return $z; }
+	$m = $uid ? (string) get_user_meta( $uid, 'mx_tz', true ) : ''; if ( mxzt_ok( $m ) ) { return $m; }
+	return wp_timezone_string();
+}
+function mxzt_tag( $ts, $uid = 0 ) { $w = array( 1 => 'Montag', 2 => 'Dienstag', 3 => 'Mittwoch', 4 => 'Donnerstag', 5 => 'Freitag', 6 => 'Samstag', 7 => 'Sonntag' ); return $w[ (int) wp_date( 'N', (int) $ts, new DateTimeZone( mxzt_tz( $uid ) ) ) ]; }
+function mxzt_fmt( $ts, $uid = 0 ) { return mxzt_tag( $ts, $uid ) . ', ' . wp_date( 'j.n., H:i', (int) $ts, new DateTimeZone( mxzt_tz( $uid ) ) ) . ' Uhr'; }
+function mxzt_vor( $sek ) {
+	$sek = max( 0, (int) $sek ); $min = (int) round( $sek / 60 ); $h = (int) round( $sek / 3600 ); $t = (int) round( $sek / 86400 );
+	if ( $sek < 90 ) { return 'gerade eben'; } if ( $min < 60 ) { return 'vor ' . $min . ' Minuten'; }
+	if ( $h < 24 ) { return 'vor ' . $h . ( 1 === $h ? ' Stunde' : ' Stunden' ); }
+	return 'vor ' . $t . ( 1 === $t ? ' Tag' : ' Tagen' );
+}
+// Verlauf -> Nachrichtenliste für die KI. Ihre Nachrichten bekommen den Zeitpunkt vorangestellt (nur für die KI).
+function mxzt_msgs( $h, $n, $uid = 0 ) {
+	$m = array();
+	foreach ( array_slice( (array) $h, -$n ) as $x ) {
+		if ( ! isset( $x['r'], $x['t'] ) || ! in_array( $x['r'], array( 'u', 'a' ), true ) ) { continue; }
+		$t = (string) $x['t']; if ( 'u' === $x['r'] && ! empty( $x['ts'] ) ) { $t = '[' . mxzt_fmt( $x['ts'], $uid ) . '] ' . $t; }
+		$m[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => $t );
+	}
+	return $m;
+}
+// Hinweis für den System-Text: jetzige Ortszeit, wie lange die letzte Nachricht her ist, ob pausiert wurde
+function mxzt_system( $h, $uid = 0, $pause = 0 ) {
+	$jetzt = time(); $o = "\n\nZEIT: Jetzt ist " . mxzt_tag( $jetzt, $uid ) . ', ' . wp_date( 'j.n.Y, H:i', $jetzt, new DateTimeZone( mxzt_tz( $uid ) ) ) . ' Uhr in der Zeitzone ' . mxzt_tz( $uid ) . ' (Ortszeit von Nicki).';
+	$letzte = 0; foreach ( array_reverse( (array) $h ) as $x ) { if ( ! empty( $x['ts'] ) ) { $letzte = (int) $x['ts']; break; } }
+	if ( $letzte ) { $o .= ' Ihre vorige Nachricht in diesem Gespräch war ' . mxzt_vor( $jetzt - $letzte ) . ' (' . mxzt_fmt( $letzte, $uid ) . ').'; }
+	if ( $pause ) { $o .= ' Sie hatte das Gespräch am ' . mxzt_fmt( $pause, $uid ) . ' auf Pause gesetzt und kehrt jetzt zurück.'; }
+	return $o . ' Zeitangaben in eckigen Klammern vor ihren Nachrichten sind nur für dich: schreibe sie nie in deine Antwort. Sprich nur dann von „eben“, „vorhin“ oder „gerade“, wenn es höchstens etwa zwei Stunden her ist. Liegt mehr Zeit dazwischen, sage zum Beispiel „gestern“, „am Samstag“ oder „vor ein paar Tagen“ und frag kurz, wie es ihr damit jetzt geht, statt so zu tun, als wäre das Gespräch nie unterbrochen worden.' . "\n";
+}
 // Voreinstellung aus den Einstellungen: Wochen-Journal grundsätzlich teilen (Häkchen schon gesetzt) oder jedes Mal selbst entscheiden
 function mxco_teilen_std() { $s = get_user_meta( get_current_user_id(), 'mxse_std', true ); return is_array( $s ) && ! empty( $s['woche'] ); }
 function mxco_kacheln( $id, $items ) {

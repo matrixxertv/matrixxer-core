@@ -382,11 +382,11 @@ add_action( 'wp_ajax_mxtf_chat', function () {
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
 	$q = trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
 	$q = mb_substr( $q, 0, 3000 ); $t = sanitize_key( $_POST['t'] ?? '' );
-	$h = mxtf_chat_lesen(); $msgs = array();
-	foreach ( array_slice( $h, -16 ) as $x ) { $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => $x['t'] ); }
+	$h = mxtf_chat_lesen(); $uid = get_current_user_id();
+	$msgs = function_exists( 'mxzt_msgs' ) ? mxzt_msgs( $h, 16, $uid ) : array();
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
-	$msgs[] = array( 'role' => 'user', 'content' => $q );
-	$r = mxw_claude( mxtf_system( $t ), $msgs, 1600, 'wandel' );
+	$msgs[] = array( 'role' => 'user', 'content' => ( function_exists( 'mxzt_fmt' ) ? '[' . mxzt_fmt( time(), $uid ) . '] ' : '' ) . $q );
+	$r = mxw_claude( mxtf_system( $t ) . ( function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid ) : '' ), $msgs, 1600, 'wandel' );
 	if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	if ( function_exists( 'mxwt_verarbeiten' ) ) { $r[1] = mxwt_verarbeiten( $r[1] ); }
 	$h[] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $h[] = array( 'r' => 'a', 't' => $r[1], 'ts' => time() );

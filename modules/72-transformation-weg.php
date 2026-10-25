@@ -264,11 +264,12 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 	$q = trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
 	$q = mb_substr( $q, 0, 3000 );
 	$st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) ); $i = min( $z['step'], count( $st ) - 1 ); $step = $st[ $i ];
-	$z['msgs'][] = array( 'r' => 'u', 't' => $q ); $key = $step[0]; $z['ans'][ $key ] = trim( ( $z['ans'][ $key ] ?? '' ) . "\n" . $q );
+	$z['msgs'][] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $key = $step[0]; $z['ans'][ $key ] = trim( ( $z['ans'][ $key ] ?? '' ) . "\n" . $q );
 	if ( 0 === $i || $i >= count( $st ) - 1 ) { $num = mxtf_zahl_aus( $q ); if ( $num ) { if ( 0 === $i && ! $z['vor'] ) { $z['vor'] = $num; } if ( $i >= count( $st ) - 1 ) { $z['nach'] = $num; } } }
-	$msgs = array(); foreach ( array_slice( $z['msgs'], -26 ) as $x ) { if ( 's' === $x['r'] ) { continue; } $msgs[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => $x['t'] ); }
+	$msgs = function_exists( 'mxzt_msgs' ) ? mxzt_msgs( array_slice( $z['msgs'], 0, -1 ), 25 ) : array();
+	if ( function_exists( 'mxzt_fmt' ) ) { $msgs[] = array( 'role' => 'user', 'content' => '[' . mxzt_fmt( time() ) . '] ' . $q ); } else { $msgs[] = array( 'role' => 'user', 'content' => $q ); }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
-	$sys = mxtf_system( $id ) . "\n\n---\nSITZUNG: " . $s['titel'] . ( $z['wdh'] ? ' (Wiederholung)' : '' ) . ' im Modul ' . $s['modul'] . '. Sie hat ' . count( $st ) . ' Schritte und du führst Nicki hindurch. Aktueller Schritt ' . ( $i + 1 ) . ' von ' . count( $st ) . ': ' . $step[1] . ". Die Frage, die sie gerade beantwortet, lautete: \"" . $step[2] . "\"\n"
+	$sys = mxtf_system( $id ) . ( function_exists( 'mxzt_system' ) ? mxzt_system( array_slice( $z['msgs'], 0, -1 ) ) : '' ) . "\n\n---\nSITZUNG: " . $s['titel'] . ( $z['wdh'] ? ' (Wiederholung)' : '' ) . ' im Modul ' . $s['modul'] . '. Sie hat ' . count( $st ) . ' Schritte und du führst Nicki hindurch. Aktueller Schritt ' . ( $i + 1 ) . ' von ' . count( $st ) . ': ' . $step[1] . ". Die Frage, die sie gerade beantwortet, lautete: \"" . $step[2] . "\"\n"
 		. 'Dein Auftrag in diesem Schritt: Reagiere ehrlich auf ihre Antwort. Stelle genau eine gezielte Nachfrage, prüfe, was nicht stimmt, widersprich mit Gründen, benenne echte Stärken mit Beleg, und hilf ihr, diesen Schritt wirklich zu Ende zu bringen (zum Beispiel einen Satz genau zu formulieren, die Herkunft zu finden, einen neuen ehrlichen Satz zu finden). ' . ( $s['fokus'] ?? '' ) . "\nWenn der Schritt für sie erledigt ist, setze in eine eigene letzte Zeile genau [WEITER] (nur dann, nicht zu früh; in der Regel erst nach mindestens einer Rückfrage). Wenn sie sagt, dass sie zu diesem Thema kein Problem hat, frage einmal kurz nach, ob das wirklich so ist, und wenn es für sie stimmt, bestätige es freundlich und setze in eine eigene Zeile [ABHAKEN]. Im Schritt 'Abschluss' fasse kurz zusammen, was sie erkannt hat, und nenne den neuen Satz und die Aufgabe. Wenn du [WEITER] setzt, sag in einem Satz, dass sie unten auf „Weiter zum nächsten Schritt“ tippen kann; im letzten Schritt sag, dass die Sitzung geschafft ist und sie unten abschließen kann.";
 	if ( 'tun' === $step[3] ) { $sys .= "\nIn diesem Schritt legt ihr die kleine Übung bis zur nächsten Sitzung fest. Halte sie konkret und klein (ein bis zwei Sätze, in wenigen Minuten machbar). Sobald die Übung steht, schreibe sie am Ende deiner Antwort in einer eigenen Zeile, die genau so beginnt: ÜBUNG: und dann die Übung in einem klaren Satz. Wenn noch nicht klar ist, was sie machen will, lass die ÜBUNG-Zeile weg und hilf ihr weiter."; }
 	$sys .= mxtf_loes_hinweis( $step[0] );
@@ -279,7 +280,7 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 	else { $reply = trim( $r[1] ); if ( false !== strpos( $reply, '[ABHAKEN]' ) ) { $abhaken = true; $reply = trim( str_replace( '[ABHAKEN]', '', $reply ) ); } if ( false !== strpos( $reply, '[WEITER]' ) ) { $weiter = true; $reply = trim( str_replace( '[WEITER]', '', $reply ) ); } }
 	if ( $r[0] && function_exists( 'mxwt_verarbeiten' ) ) { $reply = mxwt_verarbeiten( $reply ); }
 	if ( 'tun' === $step[3] && preg_match( '/^\s*ÜBUNG:\s*(.+)$/mu', $reply, $um ) ) { $z['uebung'] = mb_substr( trim( $um[1] ), 0, 300 ); $reply = trim( preg_replace( '/^\s*ÜBUNG:\s*(.+)$/mu', 'Deine Übung bis zur nächsten Sitzung: ' . $z['uebung'], $reply, 1 ) ); }
-	$z['msgs'][] = array( 'r' => 'a', 't' => $reply ); $all[ $id ] = $z; mxtf_sess_save( $all );
+	$z['msgs'][] = array( 'r' => 'a', 't' => $reply, 'ts' => time() ); $all[ $id ] = $z; mxtf_sess_save( $all );
 	wp_send_json_success( array( 'reply' => $reply, 'weiter' => $weiter, 'abhaken' => $abhaken ) );
 } );
 add_action( 'wp_ajax_mxtf_s_weiter', function () {
