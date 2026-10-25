@@ -369,6 +369,20 @@ add_action( 'template_redirect', function () {
 	if ( ! empty( $_GET['kat'] ) ) { $args['kat'] = sanitize_key( wp_unslash( $_GET['kat'] ) ); }
 	wp_safe_redirect( add_query_arg( $args, mxmd_basis_url() ), 301 ); exit;
 }, 5 );
+// Die Mediathek erscheint zusätzlich als eigener Bereich im Online Campus (der Kurs selbst bleibt unverändert, die Mediathek bleibt für alle offen)
+function mxmd_im_campus( $kurs_id ) {
+	if ( ! $kurs_id || ! function_exists( 'mxmd_aktiv_id' ) || ! mxmd_aktiv_id() || mxmd_aktiv_id() === (int) $kurs_id ) { return false; }
+	return get_post_meta( $kurs_id, '_mxku_neu', true ) || false !== stripos( get_the_title( $kurs_id ), 'Online Campus' );
+}
+add_filter( 'the_content', function ( $c ) {
+	if ( ! is_singular( 'mx_kurs' ) || ! in_the_loop() || ! is_main_query() || ! mxmd_im_campus( get_the_ID() ) || false === strpos( $c, 'mxk-syll' ) ) { return $c; }
+	$_teil = $_GET['teil'] ?? null; unset( $_GET['teil'] );
+	$hub = mxmd_html( get_current_user_id() );
+	if ( null !== $_teil ) { $_GET['teil'] = $_teil; }
+	$hub = preg_replace( '#<h2 class="mxco-titel">Mediathek</h2><p>Wähle einen Bereich\.</p>#', '', $hub, 1 );
+	$box = '<div class="mxk-card mxmd-campus"><h2 style="margin:0 0 4px">🎬 Matrixxer Mediathek</h2><p style="margin:0 0 12px">Onlinekongress, Interviews, Live-Meetings und Frequenzen. Die Mediathek ist für alle offen und gehört auch zu deinem Online Campus.</p><div class="mxco-seite">' . $hub . '</div></div>';
+	return preg_replace( '#<div class="mxk-syll">#', $box . '<div class="mxk-syll">', $c, 1 );
+}, 25 );
 // Videos der Mediathek sind für alle sichtbar
 add_action( 'init', function () {
 	if ( get_option( 'mxmd_pub_1' ) || ! function_exists( 'mxmd_aktiv_id' ) ) { return; }
