@@ -142,8 +142,9 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 	$pct = $n ? (int) round( 100 * $ok / $n ) : 0; $serie = mxtg_serie( $uid );
 	if ( $kompakt ) {
 		$vor = apply_filters( 'mxtg_g_vor', '', $uid ); // Kachel „Heute für dich“ (Modul Heute)
-		$h = '<div class="mxtg-wrap"><div class="mxtg-g' . ( $vor && empty( $GLOBALS['mxht_app'] ) ? ' mxtg-g3' : '' ) . '">' . $vor . '<div class="mxtg-rs">';
-		$panel = ''; $kk = null; // Tageskarte entfällt in der Übersicht (die Beobachter-Zähler stehen als Reihe unter den Zählern)
+		$bz = function_exists( 'mxbo_uebersicht_html' ) ? mxbo_uebersicht_html( $uid, 'spalte' ) : '';
+		$h = '<div class="mxtg-wrap"><div class="mxtg-g' . ( $vor && empty( $GLOBALS['mxht_app'] ) ? ' mxtg-g3' : '' ) . '">' . $vor . '<div class="mxtg-rs' . ( '' !== $bz ? ' mxbo-rs' : '' ) . '">' . $bz;
+		$panel = ''; $kk = null; // Tageskarte entfällt in der Übersicht, dort stehen die Beobachter-Zähler (rechte Spalte)
 		if ( $kk ) {
 			$ed = mxtg_daten( $uid ); $auf = ! empty( $ed[ mxtg_heute() ]['k'] ); $offen = isset( $_GET['karte'] );
 			$h .= '<div class="mxtg-kompakt mxtg-kk"><span class="tx"><b>🔮 Tageskarte</b>'
@@ -151,8 +152,9 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 			$panel = '<div id="mxtg-kp" class="mxtg-kp" style="display:' . ( $offen ? 'block' : 'none' ) . '"><div class="mxk-card mxtg-karte"><div class="nr">Tageskarte ' . (int) $kk['nr'] . ' von ' . count( mxtg_karten() ) . ' · ' . esc_html( $kk['k'] ) . '</div><h3>' . esc_html( $kk['t'] ) . '</h3><p class="text">' . esc_html( $kk['x'] ) . '</p><div class="aufg"><b>Zum Ausprobieren:</b> ' . esc_html( $kk['a'] ) . '</div></div></div>';
 		}
 		$c = function_exists( 'mxtg_ch_aktuell' ) ? mxtg_ch_aktuell() : null; $cs = $c ? mxtg_ch_stand( $c, $uid ) : null;
-		if ( $c && $cs ) { $h .= '<div class="mxtg-kompakt mxtg-ch"><span class="tx"><b>🤝 Wochenchallenge - ' . esc_html( function_exists( 'mxz_c' ) && mxz_c( $c['z'] ) ? mxz_c( $c['z'] )['titel'] : $c['titel'] ) . '</b><small>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</small><i class="mxtg-mb"><u style="width:' . (int) $cs['pct'] . '%"></u></i><em>' . (int) $cs['summe'] . ' von ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . '</em></span></div>'; }
-		return $h . '</div></div>' . $panel . apply_filters( 'mxtg_g_nach', '', $uid ) . '</div>';
+		$ch = '';
+		if ( $c && $cs ) { $ch = '<style>.mxtg-wrap>.mxtg-ch{display:block}.mxtg-wrap>.mxtg-ch .tx>b,.mxtg-wrap>.mxtg-ch .tx>small,.mxtg-wrap>.mxtg-ch .tx>em{display:block}</style><div class="mxtg-kompakt mxtg-ch" style="margin:0 0 12px"><span class="tx"><b>🤝 Wochenchallenge - ' . esc_html( function_exists( 'mxz_c' ) && mxz_c( $c['z'] ) ? mxz_c( $c['z'] )['titel'] : $c['titel'] ) . '</b><small>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</small><i class="mxtg-mb"><u style="width:' . (int) $cs['pct'] . '%"></u></i><em>' . (int) $cs['summe'] . ' von ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . '</em></span></div>'; }
+		return $h . '</div></div>' . $ch . $panel . apply_filters( 'mxtg_g_nach', '', $uid ) . '</div>';
 	}
 	$h = '<div class="mxk-card mxa-ber-sec mxtg-ring-card"><h3>Heute</h3><div class="mxtg-ring">' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '<div><ul>';
 	foreach ( $s as $x ) { $h .= '<li class="' . ( $x[1] ? 'ok' : '' ) . '"><i>' . ( $x[1] ? '✅' : '⚪' ) . '</i><a href="' . esc_url( $x[2] ) . '">' . esc_html( $x[0] ) . '</a></li>'; }
@@ -196,7 +198,7 @@ add_action( 'template_redirect', function () { if ( isset( $_GET['ansicht'] ) &&
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
 	if ( '' !== $a ) { return $h; }
-	return $h . ( function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid, false ) : '' ) . ( function_exists( 'mxbo_uebersicht_html' ) ? mxbo_uebersicht_html( $uid ) : '' ) . mxtg_css() . mxtg_ring_html( $uid, true ); // Zähler-Reihe über den Kacheln
+	return $h . ( function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid, false ) : '' ) . mxtg_css() . mxtg_ring_html( $uid, true ); // Zähler-Reihe über den Kacheln
 }, 12, 2 );
 
 // ---------------------------------------------------------------------------
