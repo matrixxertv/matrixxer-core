@@ -143,8 +143,7 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 	if ( $kompakt ) {
 		$vor = apply_filters( 'mxtg_g_vor', '', $uid ); // Kachel „Heute für dich“ (Modul Heute)
 		$h = '<div class="mxtg-wrap"><div class="mxtg-g' . ( $vor && empty( $GLOBALS['mxht_app'] ) ? ' mxtg-g3' : '' ) . '">' . $vor . '<div class="mxtg-rs">';
-		$panel = ''; $kk = null; // Tageskarte entfällt in der Übersicht, dort stehen die Beobachter-Zähler
-		if ( function_exists( 'mxbo_uebersicht_html' ) ) { $h .= mxbo_uebersicht_html( $uid ); }
+		$panel = ''; $kk = null; // Tageskarte entfällt in der Übersicht (die Beobachter-Zähler stehen als Reihe unter den Zählern)
 		if ( $kk ) {
 			$ed = mxtg_daten( $uid ); $auf = ! empty( $ed[ mxtg_heute() ]['k'] ); $offen = isset( $_GET['karte'] );
 			$h .= '<div class="mxtg-kompakt mxtg-kk"><span class="tx"><b>🔮 Tageskarte</b>'
@@ -197,7 +196,7 @@ add_action( 'template_redirect', function () { if ( isset( $_GET['ansicht'] ) &&
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
 	if ( '' !== $a ) { return $h; }
-	return $h . ( function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid, false ) : '' ) . mxtg_css() . mxtg_ring_html( $uid, true ); // Zähler-Reihe über den Kacheln
+	return $h . ( function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid, false ) : '' ) . ( function_exists( 'mxbo_uebersicht_html' ) ? mxbo_uebersicht_html( $uid ) : '' ) . mxtg_css() . mxtg_ring_html( $uid, true ); // Zähler-Reihe über den Kacheln
 }, 12, 2 );
 
 // ---------------------------------------------------------------------------
