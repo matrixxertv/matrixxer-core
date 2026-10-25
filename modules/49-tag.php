@@ -403,6 +403,32 @@ function mxtg_gesamt_html( $uid ) {
 	if ( $z ) { $h .= '<li><b>Eingetragen</b>' . implode( '<br>', $z ) . '</li>'; }
 	return $h . '</ul></div>';
 }
+// Mein Fortschritt, Reiter „Heute“: was heute geübt und eingetragen wurde, Satz zum Tag, Vergleich mit gestern
+function mxtg_heute_plus_html( $uid ) {
+	global $wpdb; $heute = mxtg_heute(); $gestern = gmdate( 'Y-m-d', strtotime( $heute . ' 12:00:00 UTC' ) - DAY_IN_SECONDS );
+	$z = array(); $sh = 0; $sg = 0;
+	if ( function_exists( 'mxz_c' ) && function_exists( 'mxz_summen' ) ) {
+		foreach ( array( 'reality' => array( '👁', 'Reality Checks', '' ), 'bewusst' => array( '🌟', 'Bewusste Momente', '' ), 'dankbarkeit' => array( '🙏', 'Dankbarkeit', '' ), 'meditation' => array( '🧘', 'Meditation', ' Min.' ), 'atem' => array( '🌬', 'Atemübung', ' Min.' ) ) as $sl => $x ) {
+			if ( ! mxz_c( $sl ) ) { continue; }
+			$m = mxz_summen( $uid, $sl, 'a', $gestern ); $n = (int) ( $m[ $heute ] ?? 0 ); $g = (int) ( $m[ $gestern ] ?? 0 ); $sh += $n; $sg += $g;
+			$z[] = $x[0] . ' ' . $x[1] . ': <strong>' . $n . $x[2] . '</strong>';
+		}
+	}
+	$h = '<div class="mxk-card mxa-ber-sec"><h3>Heute geübt</h3>' . ( $z ? '<p style="margin:0;line-height:1.9">' . implode( '<br>', $z ) . '</p>' : '<p>Noch nichts geübt.</p>' );
+	if ( $sh > 0 || $sg > 0 ) {
+		$h .= '<p class="mxk-small" style="margin:10px 0 0">' . ( $sh > $sg ? '⬆️ Mehr als gestern' : ( $sh < $sg ? '⬇️ Etwas weniger als gestern' : '➡️ So viel wie gestern' ) ) . '.</p>';
+	}
+	$h .= '</div>';
+	$lb = function_exists( 'mxtb_eintraege' ) ? mxtb_eintraege() : array(); $lb = isset( $lb[ $heute ] ) && ( ! empty( $lb[ $heute ]['tx'] ) || ! empty( $lb[ $heute ]['f'] ) || ! empty( $lb[ $heute ]['trig'] ) );
+	$tr = function_exists( 'mxtr_t' ) ? (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'eintrag' ) . " WHERE user_id=%d AND tag=%s AND art IN ('traum','klar')", $uid, $heute ) ) : 0;
+	$jo = function_exists( 'mxco_t' ) ? (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) ) : 0;
+	$ein = array( ( $lb ? '✅' : '⚪' ) . ' Logbuch', ( $tr ? '✅' : '⚪' ) . ' Traumtagebuch', ( $jo ? '✅' : '⚪' ) . ' Wochen-Journal' );
+	$h .= '<div class="mxk-card mxa-ber-sec"><h3>Heute eingetragen</h3><p style="margin:0;line-height:1.9">' . implode( '<br>', $ein ) . '</p></div>';
+	$serie = (int) mxtg_serie( $uid ); $akt = ! empty( mxtg_aktive_tage( $uid, $heute )[ $heute ] );
+	if ( $akt ) { $satz = $serie >= 2 ? '🔥 Heute zum ' . $serie . '. Tag in Folge aktiv. Schön, dass du dranbleibst!' : '🌱 Heute hast du etwas für dich getan. Das ist ein guter Anfang!'; }
+	else { $satz = $serie >= 1 ? '💜 Heute ist noch nichts eingetragen. Schon ein kleiner Schritt hält deine Serie von ' . $serie . ' ' . ( 1 === $serie ? 'Tag' : 'Tagen' ) . ' am Leben.' : '💜 Heute ist noch nichts eingetragen. Ein kleiner Schritt reicht, zum Beispiel ein bewusster Moment.'; }
+	return '<div class="mxk-card mxa-ber-sec"><h3>Dein Tag</h3><p style="margin:0">' . esc_html( $satz ) . '</p></div>' . $h;
+}
 function mxtg_fortschritt_html( $uid ) {
 	$bz = isset( $_GET['bz'] ) ? sanitize_key( wp_unslash( $_GET['bz'] ) ) : 'heute'; if ( ! in_array( $bz, array( 'heute', '7', 'alle' ), true ) ) { $bz = 'heute'; }
 	$tabs = array( 'heute' => 'Heute', '7' => 'Letzte 7 Tage', 'alle' => 'Insgesamt' ); $h = mxtg_css() . '<div class="mxtg-tabs" id="mxtg-tabs">';
@@ -413,7 +439,7 @@ function mxtg_fortschritt_html( $uid ) {
 	$heute = mxtg_ring_html( $uid, false )
 		. '<div class="mxk-card mxa-ber-sec"><h3>Wie es dir heute geht</h3><p style="font-size:20px;margin:0 0 6px">' . implode( ' &nbsp; ', $z ) . '</p></div>';
 	$kein = function ( $x ) { $x = preg_replace( '#<a [^>]*class="mxk-btn[^>]*>.*?</a>#s', '', $x ); $x = preg_replace( '#<p[^>]*>\s*<a [^>]*>Übung eintragen</a>\s*</p>#s', '', $x ); return preg_replace( '#<a [^>]*>(.*?)</a>#s', '$1', $x ); };
-	$heute = $kein( $heute );
+	$heute = $kein( $heute ) . mxtg_heute_plus_html( $uid );
 	$pane = array( 'heute' => $heute, '7' => $kein( mxtg_auswertung_html( $uid ) ), 'alle' => $kein( mxtg_gesamt_html( $uid ) ) );
 	foreach ( $pane as $k => $inh ) { $h .= '<div class="mxtg-pane" data-p="' . esc_attr( $k ) . '" style="display:' . ( $k === $bz ? 'block' : 'none' ) . '">' . $inh . '</div>'; }
 	$h .= '<script>(function(){var t=document.getElementById("mxtg-tabs");if(!t)return;t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();var p=a.getAttribute("data-p");t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});document.querySelectorAll(".mxtg-pane").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"})})})();</script>';
