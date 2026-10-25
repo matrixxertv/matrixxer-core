@@ -600,6 +600,8 @@ function mxa_bereich_html( $uid ) {
 		array( 'k' => 'dank', 'i' => '🙏', 't' => 'Dankbarkeit', 's' => 'Zähler und Logbuch', 'h' => function_exists( 'mxz_dank_liste_html' ) ? mxz_dank_liste_html( $uid, true ) : '' ),
 		array( 'k' => 'reise', 'i' => '🧭', 't' => 'Meine Reise', 's' => 'Level und Abzeichen', 'h' => mxa_reise_karte( $uid ) ),
 	) );
+	// Wochenchallenge direkt unter den Kacheln, immer sichtbar
+	if ( function_exists( 'mxtg_ch_html' ) ) { $h .= '<div style="margin-top:16px">' . mxtg_ch_html( $uid ) . '</div>'; }
 	if ( function_exists( 'mxse_url' ) ) { $h .= '<p style="text-align:center;margin:16px 0 0"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxse_url() ) . '">⚙️ Einstellungen öffnen</a><br><span class="mxk-small">E-Mails, Teilen und Privatsphäre, Logbuch, Konto</span></p>'; }
 	return $h . '</div>';
 }
