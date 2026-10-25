@@ -22,13 +22,22 @@ function mxkt_plan() {
 	$L = function ( $titel, $text ) { return array( 'lektion', '', $titel, $text, 0 ); };
 	$T = function ( $art, $titel, $text, $tage ) { return array( 'training', $art, $titel, $text, $tage ); };
 	$A = function ( $art, $titel ) { return array( 'auswertung', $art, $titel, 'Gemeinsam schaut ihr auf die Ergebnisse dieses Abschnitts: Was hat bei dir am besten gewirkt, was gar nicht, und warum? Daraus wählst du, was du mitnimmst.', 0 ); };
+	$P = function ( $art, $titel, $text ) { return array( 'pruefung', $art, $titel, $text, 0 ); };
 	return array(
-		'diagnose' => array( 'titel' => 'Bestandsaufnahme: Was bremst dich?', 'ziel' => 'Verstehen, wo du gerade stehst und was dich bremst, egal ob du schon Klarträume hattest oder gerade erst beginnst.', 'items' => array(
+		'diagnose' => array( 'titel' => 'Klasse 0: Start, Körper und Bremsen', 'ziel' => 'Verstehen, wo du gerade stehst und was dich bremst, egal ob du schon Klarträume hattest oder gerade erst beginnst.', 'items' => array(
+			'd0' => $L( 'So funktioniert deine Schule', 'Luna erklärt dir kurz, wie die Schule aufgebaut ist (Klassen, Theorie, Übungen, Klassenarbeit) und beantwortet deine Fragen dazu.' ),
 			'd1' => $L( 'Dein Startpunkt', 'Luna fragt dich zuerst, wo du stehst: Hattest du schon einmal einen Klartraum, oder fängst du gerade erst an? Wie ist deine Traumerinnerung heute? Wenn es früher leichter ging: Was war damals anders (Schlafzeiten, Lebensphase, Interesse, Übungen, Erwartung), und wann hat es nachgelassen? Wenn du noch nie einen Klartraum hattest: Was hast du schon ausprobiert, wo hakt es, und was wünschst du dir? Ziel: deinen Startpunkt klar bestimmen, ohne Annahmen. Die meisten Menschen beginnen ganz am Anfang, das ist völlig in Ordnung.' ),
 			'd2' => $L( 'Schlaf, Körper und Rhythmus', 'Schlafzeiten und Schlafdauer, Aufwachen (Wecker oder von selbst), Licht und Bildschirm am Abend, Koffein, Alkohol, spätes Essen, Nahrungsergänzungen und Medikamente (manche dämpfen die Traumphasen), Zyklus und Hormone, Bewegung, Stress, Arbeiten neben dem Partner. Ziel: körperliche Bremsen für Traumschlaf und Erinnerung erkennen.' ),
 			'd3' => $L( 'Innere Blockaden', 'Erwartungsdruck („ich müsste das doch können“), Ungeduld, Angst vor Kontrollverlust, vor Schlafparalyse oder davor, aufzuwachen, unbewusste Sätze über Träume („Träume sind nicht so wichtig“, „ich erinnere mich eh nicht“), wie viel Raum Träume gerade in deinem Leben haben, ob ein Teil von dir gerade lieber tief schlafen will. Ziel: dein persönliches Blockaden-Profil und erste Gegen-Sätze.' ),
 		) ),
-		'erinnerung' => array( 'titel' => 'Traumerinnerung trainieren', 'ziel' => 'Jede Methode einzeln testen und herausfinden, welche deine Erinnerung am stärksten zurückbringt.', 'items' => array(
+		'grundlagen' => array( 'titel' => 'Klasse 1: Grundlagen', 'ziel' => 'Verstehen, was Klarträume sind, wie Schlaf und Träume zusammenhängen und was dabei sicher ist.', 'items' => array(
+			'g1' => $L( 'Was ist ein Klartraum?', 'Luna vertieft den Lehrtext: was Klarträume sind, wie man sie wissenschaftlich nachgewiesen hat und warum sie sich lernen lassen. Sie fragt nach, was du schon gehört oder erlebt hast.' ),
+			'g2' => $L( 'Schlaf und Träume', 'Luna vertieft den Lehrtext zu Schlafzyklen und REM-Phasen und zeigt, was das für deine Nächte und den besten Zeitpunkt für Klarträume bedeutet.' ),
+			'g3' => $L( 'Mythen und Sicherheit', 'Luna vertieft den Lehrtext zu Schlafparalyse, falschem Erwachen, Albträumen und den häufigsten Ängsten. Du darfst alle Fragen stellen.' ),
+			'g4' => $L( 'Realistische Erwartungen', 'Luna vertieft den Lehrtext: wie lange es dauert, was der größte Anfängerfehler ist und wie du dranbleibst, ohne Druck.' ),
+			'g_p' => $P( 'wissen', 'Klassenarbeit Klasse 1: Grundlagen', 'Sechs kurze Fragen zu den Texten. Bestanden ab 5 richtigen Antworten.' ),
+		) ),
+		'erinnerung' => array( 'titel' => 'Klasse 2: Traumerinnerung trainieren', 'ziel' => 'Jede Methode einzeln testen und herausfinden, welche deine Erinnerung am stärksten zurückbringt.', 'items' => array(
 			'e0' => $L( 'Wie Erinnerung funktioniert', 'Warum Träume in Sekunden verblassen (das Gehirn speichert im REM-Schlaf kaum ins Langzeitgedächtnis), warum die ersten 60 Sekunden entscheiden, warum Bewegung und Gedanken an den Tag den Traum überschreiben, kontextabhängiges Erinnern (gleiche Körperlage, gleicher Duft, gleiches Gefühl), wann in der Nacht die langen Träume kommen. Luna erklärt, wie die nächsten Trainings aufgebaut sind und worauf du achten sollst.' ),
 			'e1' => $T( 'erinnerung', 'Stilles Aufwachen', 'Beim Aufwachen: nicht bewegen, Augen zu, nicht an den Tag denken. 60 bis 120 Sekunden einfach fragen „Was war gerade?“ und warten, ohne zu suchen. Erst dann aufschreiben. Worauf achten: Schon ein Augenaufschlag oder ein Gedanke an Termine kann den Faden reißen lassen.', 3 ),
 			'e2' => $T( 'erinnerung', 'Der Faden rückwärts', 'Nimm das letzte Bild, das noch da ist, und frage: „Was war direkt davor?“ Schritt für Schritt rückwärts, wie wenn du ein Band zurückspulst. Jede Szene kurz festhalten. Worauf achten: Nicht nach dem Anfang suchen, sondern nur nach dem jeweils Vorherigen.', 3 ),
@@ -41,8 +50,9 @@ function mxkt_plan() {
 			'e9' => $T( 'erinnerung', 'Skizze statt Text', 'Statt (oder vor) dem Schreiben eine schnelle Skizze machen: Raum, Wege, Personen als Punkte. Räumliches Erinnern ist eine andere Spur im Gedächtnis als Sprache.', 3 ),
 			'e10' => $T( 'erinnerung', 'Abendrückblick rückwärts', 'Vor dem Einschlafen den Tag in 3 Minuten rückwärts durchgehen, vom Zubettgehen bis zum Aufwachen. Das trainiert genau die Fähigkeit, die du morgens brauchst, und sagt deinem Gehirn: Erinnern ist jetzt wichtig.', 3 ),
 			'e_a' => $A( 'erinnerung', 'Auswertung: Deine besten Erinnerungs-Methoden' ),
+			'e_p' => $P( 'erinnerung', 'Klassenarbeit Klasse 2: Traumerinnerung', 'Trage 7 Tage lang jeden Morgen etwas ins Traumprotokoll ein (auch „nichts erinnert“). Bestanden, wenn du dich an mindestens 4 von 7 Morgen an etwas erinnert hast.' ),
 		) ),
-		'checks' => array( 'titel' => 'Reality Checks', 'ziel' => 'Viele Checks kennenlernen, jeden einzeln trainieren und die 2 finden, die dich wirklich wach machen und im Traum auftauchen.', 'items' => array(
+		'checks' => array( 'titel' => 'Klasse 3: Reality Checks', 'ziel' => 'Viele Checks kennenlernen, jeden einzeln trainieren und die 2 finden, die dich wirklich wach machen und im Traum auftauchen.', 'items' => array(
 			'c0' => $L( 'Warum die meisten Reality Checks nicht wirken', 'Ein Check wirkt nur, wenn er mit echter Erwartung gemacht wird („es könnte wirklich ein Traum sein“), an einen Auslöser gebunden ist und kurz die ganze Situation hinterfragt. Mechanisch nebenbei gemacht, taucht er im Traum genauso mechanisch auf, ohne dass du klar wirst. Luna erklärt, wie du jeden Check machst: anhalten, prüfen, die Umgebung genau ansehen, die Frage ernst stellen, kurz überlegen, wie du hierher gekommen bist. Ziel pro Tag: etwa 20 echte Checks.' ),
 			'c1' => $T( 'check', 'Finger durch die Handfläche', 'Mit dem Zeigefinger fest gegen die andere Handfläche drücken und erwarten, dass er durchgeht. Im Traum rutscht er oft hindurch.', 2 ),
 			'c2' => $T( 'check', 'Nase zuhalten und atmen', 'Nase zuhalten, Mund zu und trotzdem versuchen einzuatmen. Im Traum geht das. Einer der zuverlässigsten Checks.', 2 ),
@@ -61,8 +71,9 @@ function mxkt_plan() {
 			'c15' => $T( 'check', 'Atem und Körper spüren', 'Drei bewusste Atemzüge, dabei den ganzen Körper von innen spüren und fragen: „Fühlt sich mein Körper gerade echt und schwer an?“ Im Traum fühlt sich der Körper oft leicht, unscharf oder kribbelnd an. Für Menschen mit gutem Körpergespür oft der stärkste Check.', 2 ),
 			'c16' => $T( 'check', 'Gegen die Wand drücken', 'Die Hand flach gegen eine Wand drücken und erwarten, dass sie hineinsinkt. Im Traum gibt die Wand oft nach.', 2 ),
 			'c_a' => $A( 'check', 'Auswertung: Deine 2 besten Reality Checks' ),
+			'c_p' => $P( 'check', 'Klassenarbeit Klasse 3: Reality Checks', 'Du hast mindestens 2 Reality Checks über mindestens 2 Tage ausprobiert, bei denen du im Schnitt wirklich wach warst (3 oder mehr von 5).' ),
 		) ),
-		'trigger' => array( 'titel' => 'Trigger setzen und Absicht', 'ziel' => 'Dafür sorgen, dass die Frage „Träume ich?“ im Traum von selbst auftaucht.', 'items' => array(
+		'trigger' => array( 'titel' => 'Klasse 4: Auslöser und Absicht', 'ziel' => 'Dafür sorgen, dass die Frage „Träume ich?“ im Traum von selbst auftaucht.', 'items' => array(
 			't0' => $L( 'Prospektives Gedächtnis und Traumzeichen', 'Klarträumen ist vor allem prospektives Gedächtnis: sich im richtigen Moment an eine Absicht erinnern. Luna geht mit dir deine Träume aus dem Traumprotokoll durch und baut deinen Katalog an Traumzeichen (Orte, Personen, Handlungen, Gefühle, Unmögliches). Dazu: wie man Auslöser wählt, die es im Alltag und im Traum gibt.' ),
 			't1' => $T( 'trigger', 'Feste Auslöser', 'Wähle 3 feste Auslöser, die es oft gibt (zum Beispiel Türen, Wasser, das Handy) und mache bei jedem einen Check. Worauf achten: jedes Mal kurz anhalten, nicht im Vorbeigehen.', 3 ),
 			't2' => $T( 'trigger', 'Dein Traumzeichen als Auslöser', 'Nimm dein häufigstes Traumzeichen und mache im Alltag bei allem, was ihm ähnelt, einen Check. Abends: „Wenn ich das nächste Mal [Traumzeichen] sehe, erkenne ich, dass ich träume.“', 3 ),
@@ -73,8 +84,9 @@ function mxkt_plan() {
 			't7' => $T( 'trigger', 'Tagesszenen als Traum umdeuten', 'Abends 3 Szenen des Tages nehmen und dir vorstellen, sie wären ein Traum gewesen: Wo hättest du es merken können? Dann dir vorstellen, wie du in genau dieser Szene klar wirst. Eine Variante der Reflexionstechnik nach Tholey.', 3 ),
 			't8' => $T( 'trigger', 'Farbe des Tages', 'Morgens eine Farbe wählen (zum Beispiel Rot). Jedes Mal, wenn du sie siehst: Check. Trainiert prospektives Gedächtnis mit einem Auslöser, den du nicht planen kannst. Am nächsten Tag eine neue Farbe.', 3 ),
 			't_a' => $A( 'trigger', 'Auswertung: Deine besten Auslöser und dein Satz' ),
+			't_p' => $P( 'trigger', 'Klassenarbeit Klasse 4: Auslöser', 'Du hast mindestens 3 Auslöser-Übungen gemacht und einen eigenen Satz festgehalten.' ),
 		) ),
-		'techniken' => array( 'titel' => 'Klartraum-Techniken', 'ziel' => 'Jede Technik einige Nächte testen und deine wirksamste finden.', 'items' => array(
+		'techniken' => array( 'titel' => 'Klasse 5: Klartraum-Techniken', 'ziel' => 'Jede Technik einige Nächte testen und deine wirksamste finden.', 'items' => array(
 			'k0' => $L( 'Techniken im Überblick', 'Luna erklärt, was hinter den Techniken steckt: DILD (aus dem Traum heraus klar werden) und WILD (aus dem Wachsein direkt in den Traum), warum die zweite Nachthälfte und Wach-zurück-ins-Bett so viel bringen, und wie du die Nächte planst (nicht jede Nacht unterbrechen, am besten vor freien Morgen). Er schaut auf dein Blockaden-Profil und sagt, womit ihr anfangt.' ),
 			'k1' => $T( 'technik', 'MILD', 'Beim Einschlafen (oder nach nächtlichem Aufwachen): den letzten Traum innerlich nachspielen, an einer seltsamen Stelle erkennen „Ich träume“, und den Satz sagen: „Beim nächsten Traum erkenne ich, dass ich träume.“ Mit Gefühl wiederholen, bis du einschläfst.', 4 ),
 			'k2' => $T( 'technik', 'Wach-zurück-ins-Bett mit MILD', 'Wecker auf etwa 5 bis 6 Stunden, 15 bis 30 Minuten wach bleiben (lesen über Klarträume, Traumprotokoll), dann mit MILD wieder einschlafen. Worauf achten: wach genug werden, aber nicht so wach, dass du nicht mehr einschläfst.', 4 ),
@@ -87,17 +99,26 @@ function mxkt_plan() {
 			'k9' => $T( 'technik', 'Mittagsschlaf-Versuch', 'Tagsüber 20 bis 90 Minuten hinlegen, besonders nach einer kurzen Nacht. Im Mittagsschlaf kommt REM-Schlaf oft schnell. Mit WILD oder MILD einschlafen.', 4 ),
 			'k10' => $T( 'technik', 'Wach-Haltung', 'Beim Wach-zurück-ins-Bett einen Unterarm aufgestellt lassen oder eine leicht unübliche Haltung einnehmen. Der Körper schläft ein, ein Teil der Aufmerksamkeit bleibt wach, und das Wegsacken des Arms wird zum Signal. Wenig bekannt, gut für Menschen, die sonst zu schnell wegdämmern.', 4 ),
 			'k_a' => $A( 'technik', 'Auswertung: Deine wirksamste Technik' ),
+			'k_p' => $P( 'technik', 'Klassenarbeit Klasse 5: Techniken', 'Du hast mindestens 3 Techniken getestet (nicht übersprungen).' ),
 		) ),
-		'halten' => array( 'titel' => 'Klarträume halten und vertiefen', 'ziel' => 'Länger klar bleiben und Klarträume bewusst nutzen.', 'items' => array(
+		'halten' => array( 'titel' => 'Klasse 6: Dein erster Klartraum und Halten', 'ziel' => 'Länger klar bleiben und Klarträume bewusst nutzen.', 'items' => array(
 			'h0' => $L( 'Warum Klarträume enden', 'Die zwei häufigsten Enden: zu viel Aufregung (du wachst auf) oder zu wenig Klarheit (du rutschst zurück in den normalen Traum). Luna erklärt die Stabilisierungsmethoden und hilft dir, ein erstes Ziel für deine Klarträume zu wählen.' ),
 			'h1' => $T( 'halten', 'Hände reiben und Boden fühlen', 'Sobald du klar bist: Hände kräftig reiben und den Boden oder eine Wand anfassen. Berührung verankert dich im Traum.', 7 ),
 			'h2' => $T( 'halten', 'Drehen', 'Wenn der Traum blass wird oder du merkst, dass du aufwachst: Dich im Traum um die eigene Achse drehen und erwarten, in einer stabilen Szene anzukommen.', 7 ),
 			'h3' => $T( 'halten', 'Klarheit jetzt', 'Laut im Traum sagen: „Klarheit jetzt!“ oder „Mehr Klarheit!“. Viele erleben, dass Farben und Schärfe sofort zunehmen.', 7 ),
 			'h4' => $T( 'halten', 'Ruhige Freude', 'Die Aufregung bewusst in ruhige Freude verwandeln: einmal tief im Traum atmen, lächeln, langsamer werden. Dann erst dein Ziel angehen.', 7 ),
 			'h_a' => $A( 'halten', 'Auswertung: So hältst du deine Klarträume' ),
+			'h_p' => $P( 'halten', 'Klassenarbeit Klasse 6: Erster Klartraum', 'Du hattest mindestens einen Klartraum (im Traumprotokoll als Klartraum eingetragen oder im Check-in angegeben).' ),
 		) ),
-		'protokoll' => array( 'titel' => 'Dein persönliches Protokoll', 'ziel' => 'Alles, was bei dir wirkt, zu einem festen Ablauf verbinden.', 'items' => array(
+		'protokoll' => array( 'titel' => 'Klasse 7: Dein persönliches Protokoll', 'ziel' => 'Alles, was bei dir wirkt, zu einem festen Ablauf verbinden.', 'items' => array(
 			'p1' => $L( 'Dein Klartraum-Protokoll', 'Luna stellt aus allen Ergebnissen deinen persönlichen Ablauf zusammen: deine beste Erinnerungsmethode, deine 2 Checks, deine Auslöser und deinen Satz, deine Technik mit Nachtplan pro Woche und deine Stabilisierung. Dazu: wie du dranbleibst und was du bei einem Durchhänger tust.' ),
+		) ),
+		'anwenden' => array( 'titel' => 'Klasse 8: Anwenden, was du im Klartraum tust', 'ziel' => 'Klarträume bewusst nutzen: erkunden, dich selbst begegnen, heilen, kreativ sein.', 'items' => array(
+			'a1' => $L( 'Kontrolle, Fliegen und Erkunden', 'Luna zeigt dir, wie du im Klartraum die Szene beeinflusst, fliegst, Orte wechselst und neugierig erkundest, ohne dass der Traum kippt.' ),
+			'a2' => $L( 'Traumfiguren und Schatten ansprechen', 'Wie du Traumfiguren freundlich ansprichst, was sie dir zeigen können und wie du mit Schattenanteilen und Ängsten im Traum umgehst.' ),
+			'a3' => $L( 'Fragen an das Unterbewusstsein', 'Wie du im Klartraum gezielte Fragen stellst, Antworten wahrnimmst und sie danach im Wachzustand prüfst.' ),
+			'a4' => $L( 'Heilung, Üben und Kreativität', 'Albträume verwandeln, Ängste üben, Fähigkeiten trainieren, Ideen finden: wie Klarträume dein Wachleben unterstützen.' ),
+			'a5' => $L( 'Klartraum, Außerkörpererfahrung und Astralreise', 'Luna erklärt Gemeinsamkeiten und Unterschiede dieser Erfahrungen und wie manche Menschen aus einem Klartraum bewusst in eine Außerkörpererfahrung übergehen. Sie wertet nicht, was dahinter steckt, und stellt nichts als bewiesen dar.' ),
 		) ),
 	);
 }
@@ -238,6 +259,106 @@ add_action( 'admin_post_mxkt_checkin', function () {
 	$p = mxkt_prog(); if ( empty( $p['start'][ $it['id'] ] ) ) { $p['start'][ $it['id'] ] = $d; mxkt_prog_save( $p ); }
 	mxkt_zurueck( array( 'm' => 'ok' ) );
 } );
+
+// ---------------------------------------------------------------------------
+// Lehrtexte (feste Theorie, die Schülerin liest sie; Luna vertieft im Gespräch) und Klassenarbeiten
+// ---------------------------------------------------------------------------
+function mxkt_lehrtexte() {
+	return array(
+		'd0' => "Du lernst Klarträume Schritt für Schritt, wie in einer Schule. Jede Klasse hat vier Teile: erst Theorie, dann eine einfache Übung, dann eine schwerere, am Ende eine Klassenarbeit. Wenn du sie schaffst, kommst du in die nächste Klasse.\n\nSchaffst du sie nicht, ist das kein Misserfolg: Luna sucht mit dir den Grund und gibt dir einen anderen Weg. Du brauchst keine Vorkenntnisse. Wenn du schon Klarträume hattest, kannst du nach dem Startgespräch Klassen überspringen.",
+		'd1' => "Luna fragt dich: Hattest du schon einmal einen Klartraum? Wie oft erinnerst du dich an Träume? Wie schläfst du? Was erwartest du von dem Kurs?\n\nDaraus entsteht dein Startplan. Es gibt keine falschen Antworten.",
+		'd2' => "Träume entstehen vor allem in den REM-Phasen. Ist dein Schlaf kurz oder unruhig, fehlen sie. Wichtig sind: gleichbleibende Zeiten, 7 bis 8 Stunden, wenig Alkohol und spätes Essen, kein Bildschirm direkt vor dem Einschlafen.\n\nManche Medikamente verändern Träume. Das besprichst du mit deiner Ärztin oder deinem Arzt, nicht mit Luna.",
+		'd3' => "Die häufigsten inneren Bremsen sind Druck („ich muss das jetzt schaffen“), Ungeduld und der Gedanke „Träume sind nicht wichtig“. Wer sich entspannt dafür interessiert, lernt schneller.\n\nLuna fragt dich nach deinen Bremsen und hilft dir, sie zu finden.",
+		'g1' => "Ein Klartraum ist ein Traum, in dem du weißt: Ich träume gerade. Du schläfst, aber dein Bewusstsein ist wach.\n\nDas ist wissenschaftlich belegt: Die Forscher Keith Hearne (1975) und Stephen LaBerge (Stanford) konnten es messen. Träumende gaben mit vorher vereinbarten Augenbewegungen ein Signal, während sie schliefen. Etwa jeder zweite Mensch hat in seinem Leben mindestens einen Klartraum, und er lässt sich üben.",
+		'g2' => "Eine Nacht hat 4 bis 6 Zyklen von je etwa 90 Minuten. In jedem Zyklus gibt es eine REM-Phase, in der die lebhaftesten Träume entstehen. Die erste ist kurz (5 bis 10 Minuten), die letzte am Morgen kann 30 bis 60 Minuten dauern.\n\nDeshalb sind die frühen Morgenstunden die beste Zeit für Klarträume, und deshalb arbeiten viele Techniken mit einem Aufwachen in der zweiten Nachthälfte.",
+		'g3' => "Du kannst im Traum nicht „stecken bleiben“: Du wachst von selbst auf, spätestens wenn die Schlafphase endet. Schlafparalyse (du wachst auf und kannst dich kurz nicht bewegen) ist harmlos, deine Atmung läuft normal weiter, und sie dauert meist unter einer Minute.\n\nAlbträume gehören zum Träumen, und im Klartraum kannst du lernen, sie zu verändern. Wenn du stark belastet bist oder Traumata hast, sprich vorher mit einer Therapeutin oder einem Therapeuten.",
+		'g4' => "Klarträume lernt man nicht an einem Abend. Viele erleben ihren ersten nach einigen Wochen regelmäßigen Übens, manche schneller, andere später. Der größte Fehler ist, zu viel auf einmal zu wollen.\n\nWichtiger als Perfektion: jeden Tag ein bisschen.",
+	);
+}
+function mxkt_wissensfragen() {
+	return array(
+		'g_p' => array(
+			array( 'Was ist ein Klartraum?', array( 'Ein Traum, in dem du weißt, dass du träumst', 'Ein Traum nur mit Farben', 'Ein Wachzustand mit Bildern' ), 0, 'Im Klartraum weißt du, dass du träumst, während du schläfst.' ),
+			array( 'Wann sind die REM-Phasen am längsten?', array( 'Am Abend', 'Am frühen Morgen', 'Immer gleich lang' ), 1, 'Die REM-Phasen werden zum Morgen hin länger, die letzte kann 30 bis 60 Minuten dauern.' ),
+			array( 'Wie lang ist ein Schlafzyklus ungefähr?', array( '30 Minuten', '90 Minuten', '3 Stunden' ), 1, 'Ein Zyklus dauert etwa 90 Minuten, pro Nacht sind es 4 bis 6.' ),
+			array( 'Was stimmt über Schlafparalyse?', array( 'Sie ist harmlos, die Atmung läuft weiter', 'Sie ist gefährlich', 'Sie bedeutet Atemstillstand' ), 0, 'Schlafparalyse ist harmlos und dauert meist unter einer Minute.' ),
+			array( 'Kann man im Traum stecken bleiben?', array( 'Ja, manchmal für Tage', 'Nein, man wacht von selbst auf', 'Nur bei Klarträumen' ), 1, 'Du wachst von selbst auf, wenn die Schlafphase endet.' ),
+			array( 'Was ist der größte Anfängerfehler?', array( 'Zu wenig schlafen', 'Zu viel auf einmal wollen und Druck machen', 'Zu früh aufstehen' ), 1, 'Druck und zu viel auf einmal bremsen. Regelmäßig und entspannt lernt sich schneller.' ),
+		),
+	);
+}
+
+function mxkt_pruef_prompt( $it ) {
+	$p = mxkt_prog(); $o = "Das ist ihre Klassenarbeit. Sie wird von der App nach festen Kriterien aus ihren Daten bewertet, nicht von dir. Du hilfst ihr, die Gründe zu finden, wenn es noch nicht klappt, und schlägst einen anderen Weg vor (andere Methode, mehr Tage, kleinere Schritte). Sei ehrlich und aufbauend.\n";
+	$fr = mxkt_wissensfragen()[ $it['id'] ] ?? null;
+	if ( ! $fr ) { list( , $z ) = mxkt_krit( $it['id'] ); foreach ( $z as $x ) { $o .= ( $x[0] ? '- erfüllt: ' : '- noch offen: ' ) . $x[1] . "\n"; } }
+	elseif ( ! empty( $p['pruef_hinweis'][ $it['id'] ] ) ) { $o .= 'Ihr letzter Versuch: ' . $p['pruef_hinweis'][ $it['id'] ] . "\n"; }
+	return $o;
+}
+// Kriterien der Klassenarbeiten aus deinen Daten: array( bestanden, array( array( ok, text ), … ) )
+function mxkt_krit( $id ) {
+	$p = mxkt_prog(); $items = mxkt_items(); $z = array();
+	$echt = function ( $art ) use ( $p, $items ) { $o = array(); foreach ( $items as $i => $x ) { if ( 'training' === $x['typ'] && $x['art'] === $art && isset( $p['done'][ $i ] ) && 0 !== strpos( (string) $p['done'][ $i ]['res'], 'Übersprungen' ) ) { $o[] = $i; } } return $o; };
+	if ( 'e_p' === $id ) {
+		$tr = mxkt_traeume( 7 ); $n = 0; foreach ( $tr as $x ) { if ( 'nichts' !== $x['art'] ) { $n++; } }
+		$z[] = array( $n >= 4, 'Erinnerung an etwas im Traumprotokoll in den letzten 7 Tagen: ' . $n . ' von mindestens 4 Morgen' );
+	} elseif ( 'c_p' === $id ) {
+		$gut = 0; foreach ( $echt( 'check' ) as $i ) { $w = array(); foreach ( mxkt_item_log( $i ) as $x ) { if ( isset( $x['wach'] ) && '' !== $x['wach'] ) { $w[] = (int) $x['wach']; } } if ( count( $w ) >= 2 && array_sum( $w ) / count( $w ) >= 3 ) { $gut++; } }
+		$z[] = array( $gut >= 2, 'Reality Checks, bei denen du im Schnitt wach warst (mindestens 2 Tage Check-in, Wachheit ab 3): ' . $gut . ' von mindestens 2' );
+	} elseif ( 't_p' === $id ) {
+		$n = count( $echt( 'trigger' ) ); $sa = 0; foreach ( mxkt_notizen() as $x ) { if ( 'satz' === $x['typ'] ) { $sa++; } }
+		$z[] = array( $n >= 3, 'Auslöser-Übungen abgeschlossen: ' . $n . ' von mindestens 3' );
+		$z[] = array( $sa >= 1, 'Eigener Satz festgehalten (Erkenntnisse und Sätze): ' . $sa . ' von mindestens 1' );
+	} elseif ( 'k_p' === $id ) {
+		$n = count( $echt( 'technik' ) ); $z[] = array( $n >= 3, 'Techniken getestet und ausgewertet: ' . $n . ' von mindestens 3' );
+	} elseif ( 'h_p' === $id ) {
+		$k = 0; foreach ( mxkt_traeume( 400 ) as $x ) { if ( 'klar' === $x['art'] ) { $k++; } }
+		foreach ( mxkt_log() as $d => $e ) { foreach ( (array) $e as $i => $x ) { if ( is_array( $x ) && ( 'klar' === ( $x['traum'] ?? '' ) || in_array( 'klar', (array) ( $x['erlebt'] ?? array() ), true ) ) ) { $k++; } } }
+		$z[] = array( $k >= 1, 'Klarträume (Traumprotokoll oder Check-in): ' . $k . ' von mindestens 1' );
+	}
+	$ok = $z ? true : false; foreach ( $z as $x ) { if ( ! $x[0] ) { $ok = false; } }
+	return array( $ok, $z );
+}
+function mxkt_pruefung_html( $it ) {
+	$p = mxkt_prog(); $id = $it['id']; $dn = $p['done'][ $id ] ?? null; $fr = mxkt_wissensfragen()[ $id ] ?? null;
+	$h = '<div class="mxk-card mxkt-akt"><p style="margin:0 0 6px"><span class="mxkt-tag">📝 Klassenarbeit</span></p><h3 style="margin:0 0 6px">' . esc_html( $it['titel'] ) . '</h3><p>' . esc_html( $it['text'] ) . '</p>';
+	if ( $dn ) { return $h . '<p style="font-weight:700;color:#1f7a3d;margin:0">✅ ' . esc_html( $dn['res'] ) . '</p></div>'; }
+	$vers = (int) ( $p['pruef'][ $id ] ?? 0 );
+	if ( $fr && ! empty( $p['pruef_hinweis'][ $id ] ) ) { $h .= '<p style="padding:10px 12px;border-radius:12px;background:#fff4d6"><b>Noch nicht bestanden:</b> ' . esc_html( $p['pruef_hinweis'][ $id ] ) . '</p>'; }
+	if ( $fr ) {
+		$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxkt_pruefung"><input type="hidden" name="id" value="' . esc_attr( $id ) . '">' . wp_nonce_field( 'mxkt', '_wpnonce', true, false );
+		foreach ( $fr as $qi => $q ) {
+			$h .= '<p style="margin:12px 0 4px;font-weight:700">' . ( $qi + 1 ) . '. ' . esc_html( $q[0] ) . '</p>';
+			foreach ( $q[1] as $oi => $ot ) { $h .= '<label style="display:flex;gap:10px;align-items:flex-start;margin:4px 0"><input type="radio" name="a' . (int) $qi . '" value="' . (int) $oi . '" style="width:22px;height:22px;flex:none"> <span>' . esc_html( $ot ) . '</span></label>'; }
+		}
+		$h .= '<p style="margin:12px 0 0"><button class="mxk-btn" style="width:100%">Klassenarbeit abgeben</button></p></form>';
+	} else {
+		list( $ok, $z ) = mxkt_krit( $id );
+		foreach ( $z as $x ) { $h .= '<p style="margin:6px 0">' . ( $x[0] ? '✅' : '○' ) . ' ' . esc_html( $x[1] ) . '</p>'; }
+		$h .= '<p class="mxk-small">Diese Zahlen kommen aus deinen Check-ins, Notizen und dem Traumprotokoll. Du musst nichts extra eintragen.</p>' . mxkt_form( 'mxkt_pruefung', array( 'id' => $id ), 'Klassenarbeit abgeben' );
+	}
+	if ( $vers ) { $h .= '<p class="mxk-small" style="margin:8px 0 0">Bisherige Versuche: ' . (int) $vers . '. Beim Nicht-Bestehen sucht ' . esc_html( mxkt_name() ) . ' mit dir den Grund. <a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">Mit ' . esc_html( mxkt_name() ) . ' darüber sprechen</a></p>'; }
+	return $h . '</div>';
+}
+add_action( 'admin_post_mxkt_pruefung', function () {
+	mxkt_post_ok(); $id = sanitize_key( $_POST['id'] ?? '' ); $items = mxkt_items();
+	if ( ! isset( $items[ $id ] ) || 'pruefung' !== $items[ $id ]['typ'] ) { mxkt_zurueck(); }
+	$p = mxkt_prog(); if ( isset( $p['done'][ $id ] ) ) { mxkt_zurueck(); }
+	$fr = mxkt_wissensfragen()[ $id ] ?? null; $p['pruef'][ $id ] = (int) ( $p['pruef'][ $id ] ?? 0 ) + 1;
+	if ( $fr ) {
+		$r = 0; $falsch = array(); foreach ( $fr as $qi => $q ) { if ( isset( $_POST[ 'a' . $qi ] ) && (int) $_POST[ 'a' . $qi ] === (int) $q[2] ) { $r++; } else { $falsch[] = $q[0] . ' ' . $q[3]; } }
+		$ok = $r >= count( $fr ) - 1; $res = $r . ' von ' . count( $fr ) . ' richtig';
+		if ( ! $ok ) { $p['pruef_hinweis'][ $id ] = $res . '. Das war noch nicht genug. Schau dir diese Punkte nochmal an: ' . implode( ' ', array_slice( $falsch, 0, 3 ) ); }
+	} else { list( $ok ) = mxkt_krit( $id ); $res = 'nach Kriterien'; }
+	if ( $ok ) { $p['done'][ $id ] = array( 'ts' => time(), 'score' => null, 'res' => 'Bestanden am ' . wp_date( 'j.n.Y' ) . ' (' . $res . ').' ); unset( $p['pruef_hinweis'][ $id ] ); }
+	mxkt_prog_save( $p ); mxkt_zurueck( array( 'm' => $ok ? 'bestanden' : 'nichtbest' ) );
+} );
+// Eine ganze Klasse überspringen (zum Beispiel wenn du schon Erfahrung hast)
+add_action( 'admin_post_mxkt_klasse_skip', function () {
+	mxkt_post_ok(); $mid = sanitize_key( $_POST['modul'] ?? '' ); $p = mxkt_prog();
+	foreach ( mxkt_items() as $id => $it ) { if ( $it['modul'] === $mid && ! isset( $p['done'][ $id ] ) ) { $p['done'][ $id ] = array( 'ts' => time(), 'score' => null, 'res' => 'Übersprungen.' ); } }
+	mxkt_prog_save( $p ); mxkt_zurueck( array( 'v' => 'plan' ) );
+} );
 // Training abschließen (mit Bewertung), verlängern oder überspringen
 add_action( 'admin_post_mxkt_schritt', function () {
 	mxkt_post_ok(); $it = mxkt_aktuell(); $was = sanitize_key( $_POST['was'] ?? '' ); if ( ! $it ) { mxkt_zurueck(); }
@@ -286,7 +407,7 @@ function mxkt_css() {
 }
 
 function mxkt_unt_nav( $v ) {
-	$t = array( 'plan' => '📚 Lehrplan', 'uebungen' => '🏋 Übungen', 'notizen' => '📌 Erkenntnisse und Sätze', 'lehrer' => '🧑‍🏫 ' . mxkt_name() );
+	$t = array( 'plan' => '🏫 Meine Schule', 'uebungen' => '🏋 Übungen', 'notizen' => '📌 Erkenntnisse und Sätze', 'lehrer' => '🧑‍🏫 ' . mxkt_name() );
 	$h = '<style>.mxkt-unav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxkt .mxkt-unav a{flex:1 1 auto;text-align:center;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff!important;font-weight:800;font-size:15px;text-decoration:none!important}.mxkt .mxkt-unav a.on{background:linear-gradient(135deg,#e9cf86,#d4b46a);color:#2a1670!important;border-color:transparent}</style><nav class="mxkt-unav" aria-label="Mein Unterricht">';
 	foreach ( $t as $k => $l ) { $h .= '<a class="' . ( $k === $v ? 'on' : '' ) . '" href="' . esc_url( mxkt_url( array( 'v' => $k ) ) ) . '">' . esc_html( $l ) . '</a>'; }
 	return $h . '</nav>';
@@ -308,7 +429,7 @@ function mxkt_html() {
 	if ( 'lehrer' === $v ) { return $h . $zur . mxkt_unt_nav( 'lehrer' ) . mxkt_lehrer_html() . '</div>'; }
 	if ( 'notizen' === $v ) { return $h . $zur . mxkt_unt_nav( 'notizen' ) . mxkt_notizen_html() . '</div>'; }
 	$fx = apply_filters( 'mxkt_view', null, $v ); if ( is_string( $fx ) ) { return $h . $zur . $fx . '</div>'; }
-	$msg = array( 'pause' => 'Pause gespeichert. Das Gespräch bleibt genau so, wie es ist. Du kannst jederzeit weitermachen.', 'ok' => 'Check-in gespeichert.', 'weiter' => 'Training abgeschlossen und ausgewertet. Weiter geht es mit dem nächsten Schritt.', 'mehr' => 'Zwei Tage verlängert.', 'skip' => 'Übersprungen.', 'name' => 'Gespeichert.', 'neu' => 'Der Kurs beginnt neu. Dein alter Stand ist gesichert. Luna weiß jetzt nichts mehr über dich, sie lernt dich in der ersten Lektion kennen.', 'neu0' => 'Es wurde nichts geändert. Setz bitte das Häkchen, wenn du sicher neu beginnen willst.', 'fertig' => 'Lektion abgeschlossen. Dein Lehrer hat sich das Wichtige gemerkt.' );
+	$msg = array( 'pause' => 'Pause gespeichert. Das Gespräch bleibt genau so, wie es ist. Du kannst jederzeit weitermachen.', 'ok' => 'Check-in gespeichert.', 'weiter' => 'Training abgeschlossen und ausgewertet. Weiter geht es mit dem nächsten Schritt.', 'mehr' => 'Zwei Tage verlängert.', 'skip' => 'Übersprungen.', 'name' => 'Gespeichert.', 'neu' => 'Der Kurs beginnt neu. Dein alter Stand ist gesichert. Luna weiß jetzt nichts mehr über dich, sie lernt dich in der ersten Lektion kennen.', 'neu0' => 'Es wurde nichts geändert. Setz bitte das Häkchen, wenn du sicher neu beginnen willst.', 'bestanden' => 'Klassenarbeit bestanden. Glückwunsch, du kommst in die nächste Klasse.', 'nichtbest' => 'Das hat noch nicht gereicht, das ist okay. Schau dir die Hinweise an oder sprich mit Luna über die Gründe, dann versuchst du es nochmal.', 'fertig' => 'Lektion abgeschlossen. Dein Lehrer hat sich das Wichtige gemerkt.' );
 	$m = isset( $_GET['m'] ) ? sanitize_key( wp_unslash( $_GET['m'] ) ) : '';
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p style="margin:0">' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$p = mxkt_prog(); $it = mxkt_aktuell(); $plan = mxkt_plan();
@@ -354,7 +475,7 @@ function mxkt_heute_karte( $it ) {
 	foreach ( $items as $id => $x ) { $i++; if ( $id === $it['id'] ) { $nr = $i; break; } }
 	$bar = function ( $pr ) { return '<span style="display:block;height:7px;border-radius:99px;background:#e6e0fa;overflow:hidden;margin:7px 0 3px"><i style="display:block;height:100%;width:' . (int) max( 0, min( 100, $pr ) ) . '%;background:linear-gradient(90deg,#8a63ff,#5b34d1)"></i></span>'; };
 	$eigen = ! empty( $it['eigen'] ); $tr = 'training' === $it['typ'];
-	$kopf = $tr ? ( $eigen ? 'Zusatzübung' : 'Grundübung' ) . ' und Check-in für heute' : ( 'lektion' === $it['typ'] ? 'Lektion für heute' : 'Auswertung für heute' );
+	$kopf = $tr ? ( $eigen ? 'Zusatzübung' : 'Grundübung' ) . ' und Check-in für heute' : ( 'lektion' === $it['typ'] ? 'Lektion für heute' : ( 'pruefung' === $it['typ'] ? 'Klassenarbeit' : 'Auswertung für heute' ) );
 	$zeilen = '<span style="display:block;font-weight:700;margin-top:2px">' . esc_html( $it['titel'] ) . '</span>';
 	$meta = array( 'Schritt ' . (int) $nr . ' von ' . (int) $ges );
 	$bal = '';
@@ -390,6 +511,7 @@ function mxkt_schritt_html( $it, $kompakt = false ) {
 	if ( 'lektion' === $it['typ'] ) {
 		return '<div class="mxk-card mxkt-akt">' . $kopf . '<p>' . esc_html( $it['text'] ) . '</p><p class="mxk-small">Im Gespräch erklärt dir ' . esc_html( mxkt_name() ) . ' alles Schritt für Schritt und fragt nach. Etwa 15 bis 20 Minuten.</p><p><a class="mxk-btn" href="' . $gl . '">Lektion beginnen</a></p></div>';
 	}
+	if ( 'pruefung' === $it['typ'] ) { return mxkt_pruefung_html( $it ); }
 	if ( 'auswertung' === $it['typ'] ) {
 		return '<div class="mxk-card mxkt-akt">' . $kopf . mxkt_rangliste_html( $it['modul'] ) . '<p>' . esc_html( $it['text'] ) . '</p><p><a class="mxk-btn" href="' . $gl . '">Auswertung mit ' . esc_html( mxkt_name() ) . ' besprechen</a></p></div>';
 	}
@@ -460,14 +582,16 @@ function mxkt_uebungen_html() {
 }
 
 function mxkt_plan_html() {
-	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $h = '<div class="mxk-card"><h3>Lehrplan und Ergebnisse</h3><p class="mxk-small">Offen, ohne Enddatum. Jeder Schritt baut auf dem vorigen auf. Mitglieder schalten eine Lektion erst frei, wenn die vorige abgeschlossen ist; als Admin kannst du überall hin springen. Übungen mit 💡 hat Luna für dich hinzugefügt.</p>';
+	$p = mxkt_prog(); $items = mxkt_items(); $akt = mxkt_aktuell(); $h = '<div class="mxk-card"><h3>Meine Schule: Klassen und Zeugnisse</h3><p class="mxk-small">Offen, ohne Enddatum. Jeder Schritt baut auf dem vorigen auf. Mitglieder schalten eine Lektion erst frei, wenn die vorige abgeschlossen ist; als Admin kannst du überall hin springen. Übungen mit 💡 hat Luna für dich hinzugefügt.</p>';
 	foreach ( mxkt_plan() as $mid => $m ) {
-		$h .= '<details class="mxkt-m"' . ( $akt && $akt['modul'] === $mid ? ' open' : '' ) . '><summary>' . esc_html( $m['titel'] ) . '</summary><p class="mxk-small" style="margin:0 0 6px">' . esc_html( $m['ziel'] ) . '</p>';
+		$pid = ''; $alle = 0; $fert = 0; foreach ( $items as $xid => $xi ) { if ( $xi['modul'] === $mid ) { $alle++; if ( isset( $p['done'][ $xid ] ) ) { $fert++; } if ( 'pruefung' === $xi['typ'] ) { $pid = $xid; } } }
+		$zeug = $pid ? ( isset( $p['done'][ $pid ] ) ? '✅ Zeugnis: ' . esc_html( $p['done'][ $pid ]['res'] ) : '📝 Klassenarbeit noch offen' ) : ( $alle && $fert >= $alle ? '✅ Klasse abgeschlossen' : '' );
+		$h .= '<details class="mxkt-m"' . ( $akt && $akt['modul'] === $mid ? ' open' : '' ) . '><summary>' . esc_html( $m['titel'] ) . ' <small style="font-weight:400">(' . (int) $fert . ' von ' . (int) $alle . ')</small></summary><p class="mxk-small" style="margin:0 0 6px">' . esc_html( $m['ziel'] ) . '</p>' . ( '' !== $zeug ? '<p style="margin:0 0 6px;font-weight:700">' . $zeug . '</p>' : '' );
 		foreach ( $items as $id => $it ) {
 			if ( $it['modul'] !== $mid ) { continue; } $dn = $p['done'][ $id ] ?? null; $ist = $akt && $akt['id'] === $id;
 			$h .= '<div class="mxkt-it"><span>' . ( $dn ? '✅' : ( $ist ? '👉' : '○' ) ) . '</span><div><a href="' . esc_url( mxkt_url( array( 'v' => 'gespraech', 'k' => $id ) ) ) . '">' . ( $it['eigen'] ? '💡 ' : '' ) . esc_html( $it['titel'] ) . '</a><small>' . ( $dn ? esc_html( $dn['res'] ) : esc_html( mb_substr( $it['text'], 0, 140 ) . ( mb_strlen( $it['text'] ) > 140 ? ' …' : '' ) ) ) . '</small>' . ( $dn ? mxkt_form( 'mxkt_zurueck', array( 'id' => $id ), 'Wiederholen', 'mxk-btn mxk-btn2 mxco-sm' ) : '' ) . '</div></div>';
 		}
-		$h .= '<h4 style="margin:12px 0 4px">Rangliste</h4>' . mxkt_rangliste_html( $mid ) . '</details>';
+		$h .= '<h4 style="margin:12px 0 4px">Rangliste</h4>' . mxkt_rangliste_html( $mid ) . ( $fert < $alle ? '<p class="mxk-small" style="margin:10px 0 4px">Du kennst diese Klasse schon? Dann kannst du sie überspringen.</p>' . mxkt_form( 'mxkt_klasse_skip', array( 'modul' => $mid ), 'Diese Klasse überspringen', 'mxk-btn mxk-btn2 mxco-sm' ) : '' ) . '</details>';
 	}
 	$nu = mxkt_neu();
 	$h .= '</div><div class="mxk-card"><h3>Kurs ganz neu beginnen</h3><p class="mxk-small">' . ( '' !== $nu ? 'Du bist im Neustart seit ' . esc_html( wp_date( 'j.n.Y', strtotime( $nu . ' 12:00' ) ) ) . '. ' : '' ) . 'Der Unterricht fängt wieder bei Schritt 1 an, wie bei einem neuen Mitglied. ' . esc_html( mxkt_name() ) . ' weiß dann nichts mehr über dich und sieht nur Träume ab dem Neustart. Dein bisheriger Stand (Gespräche, Fortschritt, Check-ins, Erkenntnisse) wird vorher gesichert und nicht gelöscht. Dein Traumjournal und deine Einträge bleiben unverändert.</p>'
@@ -509,7 +633,7 @@ function mxkt_system( $k ) {
 		. "Eigene Übungen in den Lehrplan setzen: Wenn du ihr eine neue, konkrete Übung zum Trainieren über mehrere Tage gibst und sie einverstanden ist, schreibe am Ende deiner Antwort genau eine Zeile in dieser Form (sie wird automatisch in ihren Lehrplan eingefügt und ihr nicht als Code angezeigt):\n[[UEBUNG: Titel | Anleitung in 2 bis 4 Sätzen mit worauf achten | Anzahl Tage 2 bis 7 | Art | Grund in einem kurzen Satz, warum du ihr diese Übung gibst (zum Beispiel: weil sie gesagt hat, dass …)]]\nArt ist eines von: erinnerung, check, trigger, technik, halten. Höchstens eine Übung pro Antwort, nur wenn sie wirklich etwas Neues bringt.\n\n"
 		. "Ton: Deutsch, Du-Form, warm, direkt, ruhig, höchstens 4 Sätze, keine Überschriften, Listen nur wenn du mehrere Checks oder Schritte erklärst. Keine Floskeln, keine Hinweise auf KI-Grenzen. LÄNGE: Fasse dich kurz, etwa ein Drittel kürzer als dein erster Impuls: höchstens 4 Sätze, nur bei einer echten Erklärung länger. Gibst du ihr einen Satz oder eine Übung zum Sprechen oder Tun, nenne nur den Satz oder die Übung selbst, ohne lange Einleitung. Komm schnell auf den Punkt, keine Wiederholungen, keine zwei Erklärungen für dasselbe. ENDE JEDER ANTWORT: Beende jede Antwort mit genau einer konkreten Frage, einer kleinen Aufforderung oder dem nächsten Schritt, damit es für sie immer weitergeht. Sag NIE „Für heute sind wir durch“ oder „Schluss für heute“. Ist der Stoff für heute erledigt, sag in ein bis zwei Sätzen, was sie heute schon geschafft hat, was heute noch zu tun ist (zum Beispiel Check-in oder die Übung am Abend), und wann der nächste Schritt kommt. Sie darf trotzdem weiterfragen. Frage bei einer Übung zuerst, ob sie die kurze Theorie dazu haben möchte. Wenn das Ziel der Lektion erreicht ist, sag ihr, dass sie unten auf „Lektion abschließen“ tippen kann.\n\n"
 		. "Der Lehrplan:\n" . $ueb
-		. ( $it ? "\nDieses Gespräch gehört zu: " . $plan[ $it['modul'] ]['titel'] . ' → ' . ( 'lektion' === $it['typ'] ? 'Lektion' : ( 'auswertung' === $it['typ'] ? 'Auswertung' : 'Training (' . mxkt_tage_soll( $it ) . ' Tage)' ) ) . ': ' . $it['titel'] . "\nInhalt und Ziel: " . $it['text'] . "\n" . ( 'training' === $it['typ'] ? "THEORIE ZUERST: Beginne bei einem neuen Training mit einer kurzen Erklärung in höchstens 4 Sätzen: warum diese Übung wirkt, wie sie genau geht, der häufigste Fehler. Dann eine Verständnisfrage. Erst danach Fragen zum Üben.\n" : '' ) . ( 'auswertung' === $it['typ'] ? "Hilf ihr, aus den Ergebnissen dieses Abschnitts ihre Favoriten zu wählen, und frag nach, was sie selbst beobachtet hat. Wenn die Daten dünn sind, sag das ehrlich.\n" : '' ) : "\nDies ist ein freies Gespräch (zum Beispiel morgens den Traum durchgehen: hilf ihr mit einzelnen Fragen beim Erinnern, finde Traumzeichen, schlag vor, den Traum ins Traumprotokoll zu übernehmen). Ihr aktueller Schritt im Lehrplan: " . ( $akt ? $akt['titel'] : 'alles geschafft' ) . "\n" )
+		. ( $it ? "\nDieses Gespräch gehört zu: " . $plan[ $it['modul'] ]['titel'] . ' → ' . ( 'lektion' === $it['typ'] ? 'Lektion' : ( 'auswertung' === $it['typ'] ? 'Auswertung' : ( 'pruefung' === $it['typ'] ? 'Klassenarbeit' : 'Training (' . mxkt_tage_soll( $it ) . ' Tage)' ) ) ) . ': ' . $it['titel'] . "\nInhalt und Ziel: " . $it['text'] . "\n" . ( ! empty( mxkt_lehrtexte()[ $it['id'] ] ) ? "Diesen Lehrtext hat sie vor sich und liest ihn selbst. Wiederhole ihn nicht, sondern vertiefe ihn, beantworte ihre Fragen und prüfe mit höchstens zwei kurzen Verständnisfragen, ob sie es verstanden hat:\n" . mxkt_lehrtexte()[ $it['id'] ] . "\n" : '' ) . ( 'pruefung' === $it['typ'] ? mxkt_pruef_prompt( $it ) : '' ) . ( 'training' === $it['typ'] ? "THEORIE ZUERST: Beginne bei einem neuen Training mit einer kurzen Erklärung in höchstens 4 Sätzen: warum diese Übung wirkt, wie sie genau geht, der häufigste Fehler. Dann eine Verständnisfrage. Erst danach Fragen zum Üben.\n" : '' ) . ( 'auswertung' === $it['typ'] ? "Hilf ihr, aus den Ergebnissen dieses Abschnitts ihre Favoriten zu wählen, und frag nach, was sie selbst beobachtet hat. Wenn die Daten dünn sind, sag das ehrlich.\n" : '' ) : "\nDies ist ein freies Gespräch (zum Beispiel morgens den Traum durchgehen: hilf ihr mit einzelnen Fragen beim Erinnern, finde Traumzeichen, schlag vor, den Traum ins Traumprotokoll zu übernehmen). Ihr aktueller Schritt im Lehrplan: " . ( $akt ? $akt['titel'] : 'alles geschafft' ) . "\n" )
 		. ( '' !== $lg ? "\nIhre Check-ins zu diesem Training:\n" . $lg : '' )
 		. ( '' !== $erg ? "\nErgebnisse ihrer bisherigen Trainings:\n" . $erg : '' )
 		. ( '' !== $g ? "\nDein Gedächtnis über deine Schülerin (von dir fortgeschrieben, nutze es aktiv):\n" . $g . "\n" : '' )
@@ -658,17 +782,17 @@ function mxkt_bubble( $r, $t ) {
 function mxkt_gespraech_html( $k ) {
 	$items = mxkt_items(); $it = $items[ $k ] ?? null; $nm = mxkt_name(); $c = mxkt_chat( $k ); $p = mxkt_prog();
 	$titel = $it ? $it['titel'] : ( 'woche' === $k ? 'Wochenrückblick' : 'Freies Gespräch' );
-	$h = '<div class="mxk-card"><div class="mxtf-kopf"><span class="mxtf-av" aria-hidden="true">🌙</span><div><b>' . esc_html( $nm ) . '</b><small>' . esc_html( $titel ) . '</small></div></div>' . ( $it ? '<p class="mxk-small" style="margin:0">' . esc_html( $it['text'] ) . '</p>' : ( 'woche' === $k ? '<p class="mxk-small" style="margin:0">Luna schaut mit dir auf deine letzten sieben Tage: Check-ins, Traumprotokoll und Tagesplan. Dein Text geht für die Antwort an die KI.</p>' : '<p class="mxk-small" style="margin:0">Erzähl deinen Traum, auch nur einen Fetzen, stell Fragen oder hol dir Ideen. Dein Text geht für die Antwort an die KI.</p>' ) ) . '</div>';
+	$h = '<div class="mxk-card"><div class="mxtf-kopf"><span class="mxtf-av" aria-hidden="true">🌙</span><div><b>' . esc_html( $nm ) . '</b><small>' . esc_html( $titel ) . '</small></div></div>' . ( $it ? '<p class="mxk-small" style="margin:0">' . esc_html( $it['text'] ) . '</p>' . ( ! empty( mxkt_lehrtexte()[ $k ] ) ? '<div style="margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#f5f3fb;border:1px solid #d9d2f5;white-space:pre-wrap;line-height:1.55"><b>📖 Theorie zum Lesen</b>' . "\n\n" . esc_html( mxkt_lehrtexte()[ $k ] ) . '</div>' : '' ) : ( 'woche' === $k ? '<p class="mxk-small" style="margin:0">Luna schaut mit dir auf deine letzten sieben Tage: Check-ins, Traumprotokoll und Tagesplan. Dein Text geht für die Antwort an die KI.</p>' : '<p class="mxk-small" style="margin:0">Erzähl deinen Traum, auch nur einen Fetzen, stell Fragen oder hol dir Ideen. Dein Text geht für die Antwort an die KI.</p>' ) ) . '</div>';
 	if ( $it && 'auswertung' === $it['typ'] ) { $h .= '<div class="mxk-card">' . mxkt_rangliste_html( $it['modul'] ) . '</div>'; }
 	$h .= '<div class="mxk-card"><div class="mxtf-chat" id="mxkt-chat">';
 	if ( ! $c ) {
-		$start = $it ? ( 'lektion' === $it['typ'] ? mxkt_hallo() . ' Heute geht es um: ' . $it['titel'] . '. Ich erkläre dir alles Schritt für Schritt und frage zwischendurch nach. Bist du bereit?' : ( 'auswertung' === $it['typ'] ? mxkt_hallo() . ' Lass uns gemeinsam auf deine Ergebnisse schauen. Was ist dir selbst aufgefallen?' : mxkt_hallo() . ' Bevor du „' . $it['titel'] . '“ übst, erkläre ich dir kurz, warum es wirkt und worauf du achten musst. Magst du die kurze Erklärung zuerst, oder hast du schon eine Frage?' ) ) : ( 'woche' === $k ? mxkt_hallo() . ' Schauen wir auf deine Woche: was gut lief, was nicht, und was wir für die nächsten sieben Tage ändern. Wie war die Woche für dich?' : mxkt_hallo( 'Guten Tag' ) . ' Bleib noch einen Moment bei der Nacht. Was ist als Erstes da: ein Bild, ein Ort, ein Gefühl?' );
+		$start = $it ? ( 'pruefung' === $it['typ'] ? mxkt_hallo() . ' Hier können wir über deine Klassenarbeit sprechen: was schon klappt und was noch fehlt. Wo hakt es gerade?' : ( 'lektion' === $it['typ'] ? mxkt_hallo() . ' Heute geht es um: ' . $it['titel'] . '. Ich erkläre dir alles Schritt für Schritt und frage zwischendurch nach. Bist du bereit?' : ( 'auswertung' === $it['typ'] ? mxkt_hallo() . ' Lass uns gemeinsam auf deine Ergebnisse schauen. Was ist dir selbst aufgefallen?' : mxkt_hallo() . ' Bevor du „' . $it['titel'] . '“ übst, erkläre ich dir kurz, warum es wirkt und worauf du achten musst. Magst du die kurze Erklärung zuerst, oder hast du schon eine Frage?' ) ) ) : ( 'woche' === $k ? mxkt_hallo() . ' Schauen wir auf deine Woche: was gut lief, was nicht, und was wir für die nächsten sieben Tage ändern. Wie war die Woche für dich?' : mxkt_hallo( 'Guten Tag' ) . ' Bleib noch einen Moment bei der Nacht. Was ist als Erstes da: ein Bild, ein Ort, ein Gefühl?' );
 		$h .= mxkt_bubble( 'a', $start );
 	}
 	foreach ( $c as $x ) { $h .= mxkt_bubble( $x['r'], $x['t'] ); }
 	$pz = (int) ( ( get_user_meta( get_current_user_id(), 'mxkl_pause', true ) ?: array() )[ $k ] ?? 0 );
 	if ( $c && $pz && function_exists( 'mxzt_fmt' ) ) { $h .= '<div class="mxtf-step">⏸ Pause seit ' . esc_html( mxzt_fmt( $pz ) ) . '. Schreib einfach weiter, ' . esc_html( $nm ) . ' weiß Bescheid.</div>'; }
-	$chips = $it ? ( 'lektion' === $it['typ'] ? array( 'Ja, los geht\'s.', 'Erklär mir das bitte genauer.', 'Warum funktioniert das bei mir nicht?', 'Hast du eine ungewöhnliche Idee für mich?' ) : array( 'Erkläre mir zuerst kurz die Theorie.', 'Worauf soll ich genau achten?', 'Es klappt nicht, was mache ich falsch?', 'Hast du eine eigene Idee für mich?' ) ) : ( 'woche' === $k ? array( 'Was hat diese Woche am besten gewirkt?', 'Was sollte ich ändern?', 'Mach mir einen Plan für die nächste Woche.' ) : array( 'Ich erinnere mich an fast nichts, nur ein Gefühl.', 'Hilf mir, mehr Details zu finden.', 'Ich hatte einen Klartraum!', 'Was soll ich heute Nacht ausprobieren?' ) );
+	$chips = $it ? ( 'pruefung' === $it['typ'] ? array( 'Warum habe ich es nicht geschafft?', 'Was soll ich als Nächstes ändern?', 'Gibt es einen anderen Weg für mich?' ) : ( 'lektion' === $it['typ'] ? array( 'Ja, los geht\'s.', 'Erklär mir das bitte genauer.', 'Warum funktioniert das bei mir nicht?', 'Hast du eine ungewöhnliche Idee für mich?' ) : array( 'Erkläre mir zuerst kurz die Theorie.', 'Worauf soll ich genau achten?', 'Es klappt nicht, was mache ich falsch?', 'Hast du eine eigene Idee für mich?' ) ) ) : ( 'woche' === $k ? array( 'Was hat diese Woche am besten gewirkt?', 'Was sollte ich ändern?', 'Mach mir einen Plan für die nächste Woche.' ) : array( 'Ich erinnere mich an fast nichts, nur ein Gefühl.', 'Hilf mir, mehr Details zu finden.', 'Ich hatte einen Klartraum!', 'Was soll ich heute Nacht ausprobieren?' ) );
 	$h .= '</div><div class="mxtf-chips">'; foreach ( $chips as $q ) { $h .= '<button type="button" data-q="' . esc_attr( $q ) . '">' . esc_html( $q ) . '</button>'; } $h .= '</div>';
 	$h .= '<div class="mxtf-in"><textarea id="mxkt-msg" placeholder="Schreib deine Antwort …" maxlength="3000"></textarea><button type="button" class="mxk-btn" id="mxkt-send">Senden</button></div>';
 	$fertig_txt = 'woche' === $k ? 'Rückblick abschließen (Luna merkt sich das Wichtige)' : ( ! $it ? 'Gespräch abschließen und neu beginnen' : ( in_array( $it['typ'], array( 'lektion', 'auswertung' ), true ) ? ( isset( $p['done'][ $k ] ) ? 'Gespräch beenden (Luna merkt sich das Neue)' : ( 'lektion' === $it['typ'] ? 'Lektion abschließen' : 'Auswertung abschließen' ) ) : 'Gespräch beenden (Luna merkt sich das Wichtige)' ) );
