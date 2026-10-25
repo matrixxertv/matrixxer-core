@@ -125,7 +125,7 @@ function mxkl_labor_html() {
 // Luna kennt Traumzeichen, Tagesplan und die letzte Woche
 // ---------------------------------------------------------------------------
 add_filter( 'mxkt_system_extra', function ( $s, $k ) {
-	$z = mxkl_zeichen(); $o = '';
+	$z = '' !== mxkt_neu() ? array() : mxkl_zeichen(); $o = '';
 	if ( $z ) { $t = array(); foreach ( $z as $x ) { $t[] = $x['n'] . ( '' !== $x['b'] ? ' (' . $x['b'] . ')' : '' ); } $o .= "\nIhre selbst eingetragenen Traumzeichen: " . implode( '; ', $t ) . ".\n"; }
 	$o .= "\nIhr Alltag ist als Nachtlabor aufgebaut, wie ein Kloster für luzides Träumen: Tagesplan mit Morgen, Tagsüber, Abend und Nacht, ein Reality-Check-Zähler und ein Wecker-Plan fürs Traumfenster. Beziehe dich darauf, wenn es passt.\n";
 	if ( 'woche' === $k ) {
