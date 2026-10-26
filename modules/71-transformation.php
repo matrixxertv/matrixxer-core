@@ -558,9 +558,11 @@ function mxtf_html( $uid ) {
 	if ( function_exists( 'mxwt_start' ) ) { $zw = mxwt_start(); }
 	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= mxtf_weg_start() . $zw; }
 	else { $h .= '<div class="mxk-card"><h3>Transformation</h3><p>Dein persönlicher Arbeitsbereich. Nur du siehst das.</p></div>' . $zw; }
-	$h .= '<details class="mxtf-b"><summary>' . ( function_exists( 'mxwt_start' ) ? '🧰 Werkzeuge zum selbst Ausfüllen (optional)' : '🧰 Werkzeuge' ) . '</summary>';
-	foreach ( mxtf_werkzeuge() as $slug => $x ) { if ( in_array( $slug, array( 'trigger', 'mini', 'rueckblick', 'wieder-da' ), true ) ) { continue; } $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
+	if ( ! function_exists( 'mxwt_start' ) ) {
+		$h .= '<details class="mxtf-b"><summary>' . ( function_exists( 'mxwt_start' ) ? '🧰 Werkzeuge zum selbst Ausfüllen (optional)' : '🧰 Werkzeuge' ) . '</summary>';
+		foreach ( mxtf_werkzeuge() as $slug => $x ) { if ( in_array( $slug, array( 'trigger', 'mini', 'rueckblick', 'wieder-da' ), true ) ) { continue; } $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
 	$h .= '</details>';
+	}
 	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= '<details class="mxtf-b"><summary>📚 Alle Sitzungen und Themen ansehen</summary><div style="padding:0 12px 12px"><p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url( array( 'v' => 'pfad' ) ) ) . '">Alle Sitzungen der Reihe nach</a></p>'; }
 	if ( function_exists( 'mxtf_chatlink' ) && ! function_exists( 'mxwt_start' ) ) { $h .= '<style>a.mxtf-cl{display:block;margin:-4px 0 8px 14px;font-size:13.5px;font-weight:600;color:#5b35d6;text-decoration:none}</style><details class="mxtf-b"><summary>🌱 Ankommen</summary><a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( 'ankommen' ) ) . '"><span>Wo stehe ich?</span></a>' . mxtf_chatlink( 'ankommen', 'Wo stehe ich?' ) . '</details>'; }
 	foreach ( mxtf_themen() as $key => $b ) {

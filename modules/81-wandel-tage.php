@@ -138,7 +138,7 @@ function mxwt_start() {
 function mxwt_css() { return '<style>.mxwt-e{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #e6e0fa}.mxwt-e:first-of-type{border-top:0}.mxwt-e>span{flex:none;font-size:20px;line-height:1.3}.mxwt-e>div{flex:1;min-width:0}.mxwt-e b{display:block;font-size:13px;color:#5a567a}.mxwt-e p{margin:2px 0 0}.mxwt-e form{margin:0}.mxwt-e button{border:0;background:none;color:#8a63ff;cursor:pointer;min-height:36px;min-width:36px;font-size:15px}.mxwt-f label{display:block;margin:10px 0 4px;font-weight:600}.mxwt-f select,.mxwt-f input,.mxwt-f textarea{width:100%;box-sizing:border-box;font-size:16px}.mxwt-s p{margin:0 0 12px;line-height:1.55}.mxwt-s h4{margin:14px 0 4px}</style>'; }
 function mxwt_tage_html() {
 	$typen = mxwt_typen(); $d = mxwt_tage();
-	$h = mxwt_css() . '<div class="mxk-card"><h3>📅 Meine Tage</h3><p>Eine Seite pro Tag. Alma trägt hier ein, was du mit ihr durcharbeitest: Trigger, Rückfälle, Erfolge, Beobachtungen, neue Sätze, Rituale, kleine Handlungen und deine 2 Minuten. Du musst nichts selbst ausfüllen.</p></div>';
+	$h = mxwt_css() . '<p class="mxk-small">Eine Zeile pro Tag. Alma trägt hier ein, was ihr zusammen durcharbeitet. Du musst nichts selbst ausfüllen.</p>';
 	$tage = array_keys( $d ); $heute = current_time( 'Y-m-d' );
 	if ( function_exists( 'mxtb_eintraege' ) ) { foreach ( mxtb_eintraege() as $tag => $x ) { if ( ! empty( $x['trig'] ) && ! in_array( $tag, $tage, true ) ) { $tage[] = $tag; } } }
 	rsort( $tage ); $n = 0; $gr = array();
@@ -161,13 +161,15 @@ function mxwt_tage_html() {
 // Mein Weg: Wo ich stehe, meine Sätze, danach die Tage
 function mxwt_weg_html() {
 	$k = function ( $titel, $inhalt, $offen = false ) { return '<details class="mxtf-b"' . ( $offen ? ' open' : '' ) . '><summary>' . $titel . '</summary><div style="padding:0 12px 12px">' . $inhalt . '</div></details>'; };
-	return '<div class="mxk-card"><h3>🌱 Meine Entwicklung</h3><p class="mxk-small">Alles, was ' . esc_html( mxtf_name() ) . ' für dich festhält, an einem Ort. Tippe auf eine Kachel, dann klappt sie auf.</p></div>'
-		. ( function_exists( 'mxen_html' ) ? $k( '🧭 Wo will ich nach dem Kurs stehen?', mxen_html(), true ) : '' ) . $k( '🌱 Wo stehe ich?', mxwt_stand_html(), ! function_exists( 'mxen_html' ) ) . $k( '📅 Meine Tage', mxwt_tage_html() );
+	return '<div class="mxk-card"><h3>🌱 Meine Entwicklung</h3><p class="mxk-small">Tippe auf eine Kachel, dann klappt sie auf.</p></div>'
+		. ( function_exists( 'mxen_html' ) ? $k( '🧭 Mein Ziel: Wo will ich nach dem Kurs stehen?', mxen_html(), true ) : '' )
+		. $k( '📍 Wo stehe ich?', mxwt_stand_html() ) . $k( '📅 Meine Tage', mxwt_tage_html() )
+		. ( function_exists( 'mxen_zeitleiste_html' ) ? $k( '🕰 Mein Verlauf', mxen_zeitleiste_html() ) : '' );
 }
 function mxwt_stand_html() {
 	$s = mxwt_stand(); $typen = mxwt_typen(); $d = mxwt_tage(); $z = array(); $grenze = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -30 day' ) );
 	foreach ( $d as $tag => $arten ) { if ( $tag < $grenze ) { continue; } foreach ( $arten as $typ => $l ) { $z[ $typ ] = ( $z[ $typ ] ?? 0 ) + count( $l ); } }
-	$h = mxwt_css() . '<div class="mxk-card"><h3>🌱 Neu verankern: Wo stehe ich?</h3><p>Alma schreibt hier auf, was du erkannt und erreicht hast und wo du stehst. Der Text wird erneuert, sobald es Neues gibt.</p>';
+	$h = mxwt_css() . '<p class="mxk-small">Alma schreibt auf, was du erkannt und erreicht hast und wo du stehst.</p><div class="mxk-card" style="padding-bottom:4px">';
 	$zz = array(); foreach ( array( 'erfolg', 'trigger', 'rueckfall', 'satz' ) as $k ) { if ( ! empty( $z[ $k ] ) ) { $zz[] = $typen[ $k ][0] . ' ' . (int) $z[ $k ] . ' ' . $typen[ $k ][1]; } }
 	if ( $zz ) { $h .= '<p class="mxk-small">Letzte 30 Tage: ' . esc_html( implode( ' · ', $zz ) ) . '</p>'; }
 	$h .= '</div>';
