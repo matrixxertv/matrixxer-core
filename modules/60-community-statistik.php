@@ -69,17 +69,18 @@ function mxcs_daten() {
 		else { $bereiche[ $info[0] ] = array( 0, 0, 0 ); }
 	}
 	// KI-Analyse: wer sie erstellt hat und wer welche Datenquelle freigegeben hat (nur Zahlen, nicht in "aktiv" eingerechnet)
-	$ka = array( 'erst' => array( 'KI-Analyse: erstellt', array(), array(), 0 ), 'frei' => array( 'KI-Analyse: Freigaben gespeichert (mind. 1 Haken)', array(), array(), 0 ), 'auto' => array( 'KI-Analyse: automatisch alle 7 Tage an', array(), array(), 0 ) );
-	$qn = function_exists( 'mxan_quellen' ) ? mxan_quellen() : array(); foreach ( $qn as $qk => $qx ) { $ka[ 'q_' . $qk ] = array( 'KI-Analyse darf lesen: ' . trim( preg_replace( '/^[^\p{L}]+/u', '', $qx[0] ) ), array(), array(), 0 ); }
-	$ka['profil'] = array( 'KI-Analyse: Kurzes Profil erlaubt', array(), array(), 0 );
+	$ka = array( 'erst' => array( 'KI-Analyse: erstellt', array(), array(), 0 ) );
 	$reg = function ( $k, $uid, $t ) use ( &$ka, $ts7, $ts30 ) { if ( ! isset( $ka[ $k ] ) ) { return; } if ( $t >= $ts30 ) { $ka[ $k ][2][ $uid ] = 1; } if ( $t >= $ts7 ) { $ka[ $k ][1][ $uid ] = 1; } };
 	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxan_t'" ) as $r ) { $v = maybe_unserialize( $r->meta_value ); if ( is_array( $v ) && ! empty( $v['text'] ) ) { $ka['erst'][3]++; $reg( 'erst', (int) $r->user_id, (int) ( $v['ts'] ?? 0 ) ); } }
-	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxan_ok'" ) as $r ) {
-		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) || empty( $v['q'] ) ) { continue; } $t = (int) ( $v['ts'] ?? 0 ); $uid = (int) $r->user_id;
-		$reg( 'frei', $uid, $t ); $ka['frei'][3]++; if ( ! empty( $v['auto'] ) ) { $reg( 'auto', $uid, $t ); $ka['auto'][3]++; } if ( ! empty( $v['profil'] ) ) { $reg( 'profil', $uid, $t ); $ka['profil'][3]++; }
-		foreach ( (array) $v['q'] as $qk ) { $reg( 'q_' . $qk, $uid, $t ); if ( isset( $ka[ 'q_' . $qk ] ) ) { $ka[ 'q_' . $qk ][3]++; } }
+	// Geführte Meditationen: wer welche mindestens eine Minute gehört hat
+	if ( function_exists( 'mxz_gefuehrt_liste' ) ) {
+		foreach ( mxz_gefuehrt_liste() as $gk => $gx ) { $ka[ 'g_' . $gk ] = array( 'Geführte Meditation: ' . $gx['titel'], array(), array(), 0 ); }
+		foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxg_nutz'" ) as $r ) {
+			$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) ) { continue; }
+			foreach ( $v as $gk => $zs ) { foreach ( (array) $zs as $t ) { $reg( 'g_' . $gk, (int) $r->user_id, (int) $t ); if ( isset( $ka[ 'g_' . $gk ] ) && (int) $t >= $ts30 ) { $ka[ 'g_' . $gk ][3]++; } } }
+		}
 	}
-	foreach ( $ka as $x ) { $bereiche[ $x[0] ] = array( count( $x[1] ), count( $x[2] ), count( $x[2] ) ); }
+	foreach ( $ka as $x ) { $bereiche[ $x[0] ] = array( count( $x[1] ), count( $x[2] ), $x[3] ); }
 	// Nur wer in der Community aktiv war (nicht nur Kurs-Fortschritt)
 	$d['aktiv7'] = count( array_unique( $aktiv7 ) ); $d['aktiv30'] = count( array_unique( $aktiv30 ) ); $d['bereiche'] = $bereiche;
 	$d['buddy'] = (int) floor( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxbd_partner' AND meta_value<>'' AND meta_value<>'0'" ) / 2 );
@@ -98,8 +99,8 @@ function mxcs_seite() {
 	foreach ( $kart as $k ) { echo '<div><b>' . number_format_i18n( $k[0] ) . '</b><span>' . esc_html( $k[1] ) . '</span></div>'; }
 	echo '</div><p class="description">Aktiv heißt: irgendein Bereich der Community genutzt (Tagebuch, Beitrag, Austausch, Traumjournal, Logbuch, Nachtlabor, Beobachter, Buddy, Zähler und mehr). Kurs-Fortschritt zählt nicht dazu.</p>';
 
-	$nb = count( $d['bereiche'] ); $nk = 0; foreach ( $d['bereiche'] as $n => $x ) { if ( 0 === strpos( $n, 'KI-Analyse' ) ) { $nk++; } }
-	echo '<h2>Was wird genutzt (letzte 30 Tage)</h2><p><b>' . (int) $nb . ' Bereiche in der Liste</b> (davon ' . (int) ( $nb - $nk ) . ' Community-Bereiche und ' . (int) $nk . ' Zeilen zur KI-Analyse). Zähle unten nach: Die letzte Zeile muss die Nummer ' . (int) $nb . ' haben.</p><table class="widefat striped" style="max-width:820px"><thead><tr><th>Nr.</th><th>Bereich</th><th>Personen letzte 7 Tage</th><th>Personen letzte 30 Tage</th><th>Einträge letzte 30 Tage</th></tr></thead><tbody>';
+	$nb = count( $d['bereiche'] ); $nk = 0; foreach ( $d['bereiche'] as $n => $x ) { if ( 0 === strpos( $n, 'KI-Analyse' ) || 0 === strpos( $n, 'Geführte Meditation' ) ) { $nk++; } }
+	echo '<h2>Was wird genutzt (letzte 30 Tage)</h2><p><b>' . (int) $nb . ' Bereiche in der Liste</b> (davon ' . (int) ( $nb - $nk ) . ' Community-Bereiche und ' . (int) $nk . ' Zeilen zu KI-Analyse und geführten Meditationen). Zähle unten nach: Die letzte Zeile muss die Nummer ' . (int) $nb . ' haben.</p><table class="widefat striped" style="max-width:820px"><thead><tr><th>Nr.</th><th>Bereich</th><th>Personen letzte 7 Tage</th><th>Personen letzte 30 Tage</th><th>Einträge letzte 30 Tage</th></tr></thead><tbody>';
 	$i = 0; foreach ( $d['bereiche'] as $n => $x ) { $i++; echo '<tr><td>' . $i . '.</td><td>' . esc_html( $n ) . '</td><td>' . (int) $x[0] . '</td><td>' . (int) $x[1] . '</td><td>' . (int) $x[2] . '</td></tr>'; }
 	echo '</tbody></table>';
 

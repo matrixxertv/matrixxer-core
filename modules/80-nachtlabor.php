@@ -316,6 +316,9 @@ add_action( 'wp_ajax_mxnl_ent', function () {
 	check_ajax_referer( 'mxnl_ent' ); if ( ! is_user_logged_in() ) { wp_send_json_error(); }
 	$u = get_current_user_id(); $m = get_user_meta( $u, 'mxnl_ent', true ); $m = is_array( $m ) ? $m : array(); $t = current_time( 'Y-m-d' ); $m[ $t ] = (int) ( $m[ $t ] ?? 0 ) + 1; krsort( $m );
 	update_user_meta( $u, 'mxnl_ent', array_slice( $m, 0, 90, true ) );
+	// welche gefuehrte Meditation (nur Zaehlung fuer die Statistik)
+	$gk = isset( $_POST['k'] ) ? sanitize_key( wp_unslash( $_POST['k'] ) ) : '';
+	if ( '' !== $gk && function_exists( 'mxz_gefuehrt_liste' ) && isset( mxz_gefuehrt_liste()[ $gk ] ) ) { $gn = get_user_meta( $u, 'mxg_nutz', true ); $gn = is_array( $gn ) ? $gn : array(); $gl = isset( $gn[ $gk ] ) && is_array( $gn[ $gk ] ) ? $gn[ $gk ] : array(); $gl[] = time(); $gn[ $gk ] = array_slice( $gl, -60 ); update_user_meta( $u, 'mxg_nutz', $gn ); }
 	// zaehlt auch als Meditationszeit
 	if ( function_exists( 'mxz_t' ) ) { global $wpdb; $min = max( 1, min( 240, (int) ( $_POST['min'] ?? 1 ) ) ); $wpdb->insert( mxz_t(), array( 'user_id' => $u, 'zaehler' => 'meditation', 'tag' => $t, 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => $min ) ); delete_transient( 'mxz_g_meditation_' . $t ); }
 	wp_send_json_success();
