@@ -35,6 +35,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-26' => array(
+			array( 'neu', '<b>Traumjournal</b>: neuer Bereich „Schlaf“ mit Dropdowns: wie lange geschlafen, Schlafunterbrechung (wie oft, nach welcher Zeit, freiwillig oder von selbst) und wie ausgeruht. Der Kopfbereich ist kompakter.' ),
 			array( 'neu', '<b>Beobachter</b>: Selbstbeobachtung („In welchem Aspekt bin ich gerade?“) mit Wechsel-Eintrag, Erfahrung teilen im Austausch (neue Kategorien Aspekte und Realitätssprünge), eigene Beobachtungen nur für dich, neues Wissen „Jeder Aspekt verhält sich anders“.' ),
 		),
 		'2026-10-25' => array(

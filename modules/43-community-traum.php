@@ -150,8 +150,40 @@ function mxtr_eindruck_post( $alt = array(), $anhaengen = false ) {
 		if ( $anhaengen ) { if ( '' === $v ) { continue; } $out[ $k ] = isset( $alt[ $k ] ) && '' !== trim( (string) $alt[ $k ] ) ? mxtr_len( $alt[ $k ] . ' · ' . $v, 300 ) : $v; }
 		else { $out[ $k ] = $v; }
 	}
+	if ( isset( $_POST['sl'] ) && is_array( $_POST['sl'] ) ) {
+		$sin = wp_unslash( $_POST['sl'] );
+		foreach ( mxtr_schlaf_listen() as $k => $d ) { $v = isset( $sin[ $k ] ) ? sanitize_key( (string) $sin[ $k ] ) : ''; if ( '' !== $v && isset( $d[1][ $v ] ) ) { $out[ 'sl_' . $k ] = $v; } elseif ( ! $anhaengen ) { unset( $out[ 'sl_' . $k ] ); } }
+	}
 	if ( isset( $_POST['schlaf'] ) ) { if ( 'mittag' === $_POST['schlaf'] ) { $out['schlaf'] = 'mittag'; } elseif ( ! $anhaengen ) { unset( $out['schlaf'] ); } }
 	return wp_json_encode( array_filter( $out, function ( $x ) { return '' !== trim( (string) $x ); } ), JSON_UNESCAPED_UNICODE );
+}
+function mxtr_schlaf_listen() {
+	$std = array( 'u3' => 'Unter 3 Std', '3' => '3 bis 4 Std', '4' => '4 bis 5 Std', '5' => '5 bis 6 Std', '6' => '6 bis 7 Std', '7' => '7 bis 8 Std', '8' => '8 bis 9 Std', '9' => '9 bis 10 Std', 'u10' => 'Über 10 Std' );
+	$nach = array( 'n1' => 'Unter 1 Std', 'n2' => '1 bis 2 Std', 'n3' => '2 bis 3 Std', 'n4' => '3 bis 4 Std', 'n5' => '4 bis 5 Std', 'n6' => '5 bis 6 Std', 'n7' => 'Über 6 Std', 'nw' => 'Weiß ich nicht' );
+	return array(
+		'dauer' => array( 'Wie lange geschlafen?', $std + array( 'w' => 'Weiß ich nicht' ) ),
+		'unterbr' => array( 'Schlafunterbrechung?', array( 'keine' => 'Keine Unterbrechung', '1' => '1 Mal aufgewacht', '2' => '2 Mal aufgewacht', '3' => '3 Mal aufgewacht', '4' => '4 Mal oder öfter' ) ),
+		'nach' => array( 'Nach wie viel Schlaf?', $nach ),
+		'art' => array( 'Freiwillig oder von selbst?', array( 'frei' => 'Freiwillig (Wecker, Absicht, Technik)', 'selbst' => 'Von selbst aufgewacht', 'stoer' => 'Durch Geräusch oder Störung', 'koerper' => 'Durch Toilette, Durst oder Körper', 'traum' => 'Durch den Traum selbst' ) ),
+		'erholt' => array( 'Fühlst du dich ausgeruht?', array( '5' => 'Sehr ausgeruht', '4' => 'Ausgeruht', '3' => 'Es geht so', '2' => 'Müde', '1' => 'Völlig erschöpft' ) ),
+	);
+}
+function mxtr_schlafdaten_html( $vals = array() ) {
+	$voll = false; $o = '';
+	foreach ( mxtr_schlaf_listen() as $k => $d ) {
+		$v = (string) ( $vals[ 'sl_' . $k ] ?? '' ); if ( '' !== $v ) { $voll = true; }
+		$o .= '<label class="mxtr-e"><span>' . esc_html( $d[0] ) . '</span><select name="sl[' . esc_attr( $k ) . ']" style="font-size:16px;max-width:100%"><option value="">Keine Angabe</option>';
+		foreach ( $d[1] as $kk => $l ) { $o .= '<option value="' . esc_attr( $kk ) . '"' . selected( $v, (string) $kk, false ) . '>' . esc_html( $l ) . '</option>'; }
+		$o .= '</select></label>';
+	}
+	return '<details class="mxtr-ein mxtr-eind"' . ( $voll ? ' open' : '' ) . '><summary><span>😴 Schlaf<small>Dauer, Unterbrechung, Erholung (freiwillig)</small></span><b aria-hidden="true">+</b></summary>' . $o . '</details>';
+}
+function mxtr_schlafdaten_ro( $a ) {
+	$L = mxtr_schlaf_listen(); $g = function ( $k ) use ( $a, $L ) { $v = (string) ( $a[ 'sl_' . $k ] ?? '' ); return '' !== $v && isset( $L[ $k ][1][ $v ] ) ? $L[ $k ][1][ $v ] : ''; }; $t = array();
+	if ( $g( 'dauer' ) ) { $t[] = 'geschlafen: ' . $g( 'dauer' ); }
+	if ( $g( 'unterbr' ) ) { $u = $g( 'unterbr' ); if ( $g( 'nach' ) ) { $u .= ' nach ' . $g( 'nach' ); } if ( $g( 'art' ) ) { $u .= ' (' . $g( 'art' ) . ')'; } $t[] = $u; }
+	if ( $g( 'erholt' ) ) { $t[] = $g( 'erholt' ); }
+	return $t ? '<span class="mxtr-eo"><b>😴 Schlaf:</b> ' . esc_html( implode( ' · ', $t ) ) . '</span> ' : '';
 }
 function mxtr_schlaf_html( $akt = '' ) {
 	return '<p class="mxk-small mxtr-lab">Wann war es? <label style="margin-right:14px"><input type="radio" name="schlaf" value="nacht"' . ( 'mittag' === $akt ? '' : ' checked' ) . '> Nachtschlaf</label><label><input type="radio" name="schlaf" value="mittag"' . ( 'mittag' === $akt ? ' checked' : '' ) . '> Mittagsschlaf</label></p>';
@@ -187,6 +219,7 @@ function mxtr_alma_html( $tag = '', $an = null ) {
 function mxtr_eindruck_ro( $json ) {
 	$a = mxtr_eindruck_lesen( $json ); $o = ! empty( $a['schlaf'] ) && 'mittag' === $a['schlaf'] ? '<span class="mxtr-eo"><b>&#9728; Mittagsschlaf</b></span> ' : '';
 	foreach ( mxtr_felder() as $k => $l ) { if ( ! empty( $a[ $k ] ) ) { $o .= '<span class="mxtr-eo"><b>' . esc_html( $l ) . ':</b> ' . esc_html( $a[ $k ] ) . '</span> '; } }
+	$o .= mxtr_schlafdaten_ro( $a );
 	return '' !== $o ? '<p class="mxk-small mxtr-eoz">' . $o . '</p>' : '';
 }
 function mxtr_zurueck( $m = '', $x = array() ) { mxco_back( array( 'ansicht' => 'traum' ) + ( $m ? array( 'meld' => $m ) : array() ) + $x, '' ); }
@@ -449,7 +482,8 @@ function mxtr_zeichen_kandidaten( $uid ) {
 	$stop = mxtr_stopwoerter(); $ph = array(); $wo = array();
 	foreach ( $rows as $r ) {
 		$seen = array();
-		foreach ( mxtr_eindruck_lesen( $r->eindruck ) as $val ) {
+		foreach ( mxtr_eindruck_lesen( $r->eindruck ) as $ek => $val ) {
+			if ( 0 === strpos( (string) $ek, 'sl_' ) || 'schlaf' === $ek ) { continue; }
 			foreach ( preg_split( '/[,;·\/\n]+/u', (string) $val ) as $p ) {
 				$p = trim( preg_replace( '/\s+/u', ' ', preg_replace( '/[^\p{L}\p{N} -]+/u', ' ', $low( $p ) ) ) ); $len = function_exists( 'mb_strlen' ) ? mb_strlen( $p ) : strlen( $p );
 				if ( $len < 3 || $len > 30 || substr_count( $p, ' ' ) > 2 || isset( $seen[ $p ] ) ) { continue; } $seen[ $p ] = 1; $ph[ $p ] = ( $ph[ $p ] ?? 0 ) + 1;
@@ -489,6 +523,12 @@ function mxtr_zeichen_html( $uid ) {
 	return $h;
 }
 // Wochenrueckblick in zwei Saetzen
+function mxtr_woche_kurz( $uid ) {
+	global $wpdb; $a = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -6 days' ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT art FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s LIMIT 20', $uid, $a ) );
+	if ( ! $rows ) { return ''; } $r = 0; $k = 0; foreach ( $rows as $x ) { if ( 'nichts' !== $x->art ) { $r++; } if ( 'klar' === $x->art ) { $k++; } }
+	return '7 Tage: ' . count( $rows ) . ' Einträge, ' . $r . ' erinnert' . ( $k ? ', ' . $k . ( 1 === $k ? ' Klartraum' : ' Klarträume' ) : '' );
+}
 function mxtr_wochenrueckblick( $uid ) {
 	global $wpdb; $h = current_time( 'Y-m-d' ); $a = gmdate( 'Y-m-d', strtotime( $h . ' -6 days' ) ); $b = gmdate( 'Y-m-d', strtotime( $h . ' -13 days' ) );
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT 20', $uid, $b ) );
@@ -621,7 +661,7 @@ function mxtr_form_html( $uid, $tag ) {
 	$h = '<div class="mxk-card" id="traumform"><h3>' . ( $tag === $heute ? 'Was hast du heute Nacht erlebt?' : 'Eintrag vom ' . esc_html( date_i18n( 'j. F', strtotime( $tag ) ) ) ) . '</h3>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_speichern">' . wp_nonce_field( 'mxtr_speichern', '_wpnonce', true, false )
 		. '<p class="mxk-small mxtr-lab">Datum <input type="date" name="datum" value="' . esc_attr( $tag ) . '" min="' . esc_attr( $min ) . '" max="' . esc_attr( $heute ) . '" onchange="location.href=\'' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '&amp;details=1&amp;datum=\'+this.value+\'#traumform\'"></p>'
-		. mxtr_schlaf_html( $e ? ( mxtr_eindruck_lesen( $e->eindruck )['schlaf'] ?? '' ) : '' ) . '<p class="mxk-small mxtr-lab">Was war es?</p>' . mxtr_chips( 'art', mxtr_arten(), $e ? $e->art : '', true )
+		. mxtr_schlaf_html( $e ? ( mxtr_eindruck_lesen( $e->eindruck )['schlaf'] ?? '' ) : '' ) . mxtr_schlafdaten_html( $e ? mxtr_eindruck_lesen( $e->eindruck ) : array() ) . '<p class="mxk-small mxtr-lab">Was war es?</p>' . mxtr_chips( 'art', mxtr_arten(), $e ? $e->art : '', true )
 		. '<p class="mxk-small mxtr-lab">Wie klar ist die Erinnerung? (1 verschwommen, 5 glasklar)</p>' . mxtr_chips( 'klarheit', array( 1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5' ), $e ? (int) $e->klarheit : 0, true )
 		. '<p class="mxk-small mxtr-lab">Stimmung heute Morgen</p>' . mxtr_chips( 'mxtr_stimmung', mxtr_stimmungen(), $e ? (int) $e->stimmung : 0, true )
 		. mxtr_chip_gruppen( $e ? $e->tags : '' );
@@ -640,7 +680,7 @@ function mxtr_schnell_html( $uid, $heute ) {
 	$h .= '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>Traumjournal - Schnelleintrag</h3><p class="mxk-small">' . ( $e ? 'Heute schon eingetragen. Hier kannst du noch etwas ergänzen.' : 'Trag hier deinen Traum ein. Ein paar Worte reichen, alles andere ist freiwillig.' ) . '</p>'
 		. mxtr_nacht_vorsatz_html( $uid, $heute )
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false ) . '<p class="mxk-small mxtr-lab">Für welche Nacht? <input type="date" name="datum" value="' . esc_attr( $heute ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '"><br><small>Du kannst auch einen früheren Tag wählen und nachtragen.</small></p>'
-		. mxtr_schlaf_html() . '<p class="mxk-small mxtr-lab">Was war es? <select name="art" style="font-size:16px;max-width:100%">' . implode( '', array_map( function ( $k, $l ) { return '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>'; }, array( 'traum', 'klar', 'astral', 'hypno_s', 'hypno_h' ), array( 'Traum', 'Klartraum', 'Astralreise', 'Hypnagog: etwas gesehen', 'Hypnagog: etwas gehört' ) ) ) . '</select></p>'
+		. mxtr_schlaf_html() . mxtr_schlafdaten_html() . '<p class="mxk-small mxtr-lab">Was war es? <select name="art" style="font-size:16px;max-width:100%">' . implode( '', array_map( function ( $k, $l ) { return '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>'; }, array( 'traum', 'klar', 'astral', 'hypno_s', 'hypno_h' ), array( 'Traum', 'Klartraum', 'Astralreise', 'Hypnagog: etwas gesehen', 'Hypnagog: etwas gehört' ) ) ) . '</select></p>'
 		. '<textarea name="text" maxlength="5000" placeholder="Was hast du heute Nacht erlebt? Stichworte reichen." aria-label="Traum"></textarea>' . mxtr_felder_html()
 		. mxtr_alma_html( $e ? $heute : '' )
 		. '<div class="mxtr-bt"><button class="mxk-btn">Speichern</button>'
@@ -659,15 +699,16 @@ function mxtr_html( $uid, $teil = 'alles' ) {
 		$rit = mxtr_vorsatz_html( $uid );
 		return $h . '<style>.mxtr-ein .mxk-card{margin:0 0 14px}</style><div class="mxtr-ein">' . $rit . '</div>' . (string) ( $GLOBALS['mxtr_va'] ?? '' );
 	}
-	$oben = '<div class="mxk-card mxtr-intro"><h3>Traumjournal</h3><p>Halte morgens in 30 Sekunden fest, was du erlebt hast: Traum, Klartraum, Astralreise oder auch nichts. Wenn du dranbleibst, zeigt dir die Seite Muster. Und mit der Zeit erinnerst du dich meist besser.</p>';
-	$s = mxtr_serie_aktuell( $uid ); if ( $s >= 2 ) { $oben .= '<p class="mxk-small">' . (int) $s . ' Tage in Folge eingetragen.</p>'; }
+	$oben = '<div class="mxk-card mxtr-intro" style="padding:12px 16px"><h3 style="margin:0 0 4px">Traumjournal</h3><p class="mxk-small" style="margin:0">30 Sekunden am Morgen: Traum, Klartraum, Astralreise oder nichts. Mit der Zeit zeigt die Seite Muster.</p>';
+	$s = mxtr_serie_aktuell( $uid ); $wk = mxtr_woche_kurz( $uid ); $kz = array();
+	if ( $s >= 2 ) { $kz[] = '🔥 ' . (int) $s . ' Tage in Folge'; } if ( '' !== $wk ) { $kz[] = $wk; }
+	if ( $kz ) { $oben .= '<p class="mxk-small" style="margin:6px 0 0"><b>' . esc_html( implode( ' · ', $kz ) ) . '</b></p>'; }
 	$oben .= '</div>'; $h = ''; // Einleitung und Wochenrückblick stehen unter dem Journal
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'art', 'zuviel', 'leer', 'vart', 'vleer' ), true ) ? 'fehl' : 'ok' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$tag = isset( $_GET['datum'] ) ? sanitize_text_field( wp_unslash( $_GET['datum'] ) ) : ''; if ( ! mxtr_datum_ok( $tag ) ) { $tag = current_time( 'Y-m-d' ); }
 	$heute = current_time( 'Y-m-d' ); $ed = $tag !== $heute || isset( $_GET['details'] );
 	$rit = 'traum' === $teil ? '' : mxtr_vorsatz_html( $uid ); $va = 'traum' === $teil ? '' : (string) ( $GLOBALS['mxtr_va'] ?? '' );
 	$tab = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : ( $m || isset( $_GET['datum'] ) || isset( $_GET['details'] ) ? 'traum' : ( (int) current_time( 'G' ) >= 15 ? 'intention' : 'traum' ) );
-	$oben .= mxtr_wochenrueckblick( $uid );
 	if ( $ed ) { $h .= '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">← Abbrechen</a></p>' . mxtr_form_html( $uid, $tag ); }
 	elseif ( 'traum' === $teil ) { $h .= mxtr_schnell_html( $uid, $heute ); }
 	else {
