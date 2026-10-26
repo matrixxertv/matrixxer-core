@@ -90,6 +90,24 @@ function mxht_items_roh( $uid ) {
 		$o[] = array( 'g' => 'Realität', 'sid' => 'rl_bruch', 'sl' => 'Bewusstseinsbruch oder Realitätsbruch eintragen', 't' => 'Bewusstseinsbruch oder Realitätsbruch eingetragen', 'ok' => isset( $bz['b'] ) || isset( $bz['r'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
 		$o[] = array( 'g' => 'Realität', 'sid' => 'rl_sprung', 'sl' => 'Realitätssprung eintragen', 't' => 'Realitätssprung eingetragen', 'ok' => isset( $bz['s'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
 	}
+	// Weitere Bereiche der Community: alles zum Eintragen oder Anklicken ist wählbar (standardmäßig aus; ohne eigene Erkennung hakt man selbst ab)
+	if ( get_current_user_id() === (int) $uid && function_exists( 'mxco_url' ) ) {
+		if ( function_exists( 'mxz_liste' ) ) {
+			foreach ( mxz_liste() as $sl => $cz ) {
+				if ( in_array( $sl, array( 'reality', 'bewusst', 'dankbarkeit', 'meditation', 'atem', 'einschlafen' ), true ) ) { continue; } // stehen schon im Tagesritual
+				$st = function_exists( 'mxz_stand' ) ? mxz_stand( $uid, $cz ) : array( 'heute' => 0 );
+				$o[] = array( 'g' => 'Zähler', 'sid' => 'zk_' . $sl, 'sl' => $cz['titel'] . ' (Zähler)', 't' => $cz['titel'], 'ok' => (int) ( $st['heute'] ?? 0 ) > 0, 'u' => mxco_url( array( 'ansicht' => 'zaehler', 'z' => $sl ) ), 'k' => '', 'z' => $sl, 'aus' => 1 );
+			}
+		}
+		$gn = get_user_meta( $uid, 'mxg_nutz', true ); $gh = false; if ( is_array( $gn ) ) { foreach ( $gn as $zs ) { foreach ( (array) $zs as $t ) { if ( wp_date( 'Y-m-d', (int) $t ) === $heute ) { $gh = true; } } } }
+		$o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_gefuehrt', 'sl' => 'Geführte Meditation hören', 't' => 'Geführte Meditation gehört', 'ok' => $gh, 'u' => mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'meditation' ) ), 'k' => '', 'aus' => 1 );
+		$o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_flux', 'sl' => 'Frage an FLUX stellen', 't' => 'Frage an FLUX gestellt', 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'flux' ) ), 'k' => '', 'aus' => 1 );
+		$o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_lesen', 'sl' => 'Im Austausch lesen oder antworten', 't' => 'Im Austausch gelesen', 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'lesen' ) ), 'k' => '', 'aus' => 1 );
+		$o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_woche', 'sl' => '52-Wochen-Programm: Wochenaufgabe ansehen', 't' => 'Wochenaufgabe angesehen', 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'woche' ) ), 'k' => '', 'aus' => 1 );
+		if ( function_exists( 'mxbd_t' ) && get_user_meta( $uid, 'mxbd_partner', true ) ) { $o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_buddy', 'sl' => 'Mit dem Buddy schreiben', 't' => 'Mit dem Buddy geschrieben', 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'buddy' ) ), 'k' => '', 'aus' => 1 ); }
+		if ( function_exists( 'mxan_ok' ) && mxan_ok() ) { $o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_analyse', 'sl' => 'Meine Analyse ansehen', 't' => 'Meine Analyse angesehen', 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'bereich' ) ), 'k' => '', 'aus' => 1 ); }
+		if ( function_exists( 'mxp_url' ) ) { $o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_wissen', 'sl' => 'AI-Mind (Wissens-KI) fragen', 't' => 'AI-Mind gefragt', 'ok' => false, 'u' => mxp_url( 'wissen' ), 'k' => '', 'aus' => 1 ); }
+	}
 	return $c[ $uid ] = $o;
 }
 // Was die Person in den Einstellungen für ihre Liste gewählt hat (sid => 1/0). Nicht gewählt: Standard (neue Punkte aus, alle anderen an).
@@ -278,8 +296,8 @@ function mxht_einst_html( $uid ) {
 	$w = mxht_wahl( $uid ); $gr = array();
 	foreach ( mxht_items_roh( $uid ) as $x ) { if ( ! empty( $x['sid'] ) ) { $gr[ (string) $x['g'] ][ $x['sid'] ] = $x; } }
 	if ( ! $gr ) { return '<p class="mxk-small">Noch nichts in deiner Liste.</p>'; }
-	$ord = array( 'Tagesritual', 'Wandel', 'Klartraum', 'Astralreisen', 'Spirituelle Dissoziation', 'Daily', 'Nachtlabor', 'Aspekte', 'Realität' );
-	$ic = array( 'Tagesritual' => '🌅', 'Wandel' => '🦋', 'Klartraum' => '🌙', 'Astralreisen' => '🚀', 'Spirituelle Dissoziation' => '🌀', 'Daily' => '✅', 'Nachtlabor' => '🌌', 'Aspekte' => '🎭', 'Realität' => '⚡' );
+	$ord = array( 'Tagesritual', 'Wandel', 'Klartraum', 'Astralreisen', 'Spirituelle Dissoziation', 'Daily', 'Nachtlabor', 'Aspekte', 'Realität', 'Zähler', 'Weitere Bereiche' );
+	$ic = array( 'Tagesritual' => '🌅', 'Wandel' => '🦋', 'Klartraum' => '🌙', 'Astralreisen' => '🚀', 'Spirituelle Dissoziation' => '🌀', 'Daily' => '✅', 'Nachtlabor' => '🌌', 'Aspekte' => '🎭', 'Realität' => '⚡', 'Zähler' => '🔢', 'Weitere Bereiche' => '➕' );
 	$h = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mxht-ein"><input type="hidden" name="action" value="mxht_einst">' . wp_nonce_field( 'mxht_einst', '_wpnonce', true, false )
 		. '<style>.mxht-ein label{display:flex;gap:10px;align-items:flex-start;margin:6px 0;line-height:1.4;font-size:15px}.mxht-ein input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:1px}.mxht-ein h4{margin:14px 0 2px;font-size:16px}.mxht-ein .mxht-nb{display:flex;gap:8px;margin:8px 0}</style>'
 		. '<p class="mxk-small" style="margin:0 0 6px">Was soll in deiner Liste „Heute für dich“ stehen? Mit Haken steht es in der Liste, ohne Haken nicht. Punkte mit „neu“ sind erstmal aus. Alles, wo du etwas eintragen oder anklicken kannst, lässt sich hier wählen.</p>'
