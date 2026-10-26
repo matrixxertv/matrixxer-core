@@ -225,7 +225,8 @@ function mxtg_werte( $uid ) {
 	$gs = get_user_meta( $uid, 'mxbo_gs', true ); $w['glaub'] = is_array( $gs ) ? count( $gs ) : 0;
 	$gn = get_user_meta( $uid, 'mxg_nutz', true ); if ( is_array( $gn ) ) { foreach ( $gn as $k => $zs ) { $n = is_array( $zs ) ? count( $zs ) : 0; $w['gef'] += $n; if ( 'klartraum' === $k ) { $w['gef_kl'] = $n; } } }
 	$nt = get_user_meta( $uid, 'mxnl_tag', true ); if ( is_array( $nt ) ) { foreach ( $nt as $l ) { if ( ! empty( $l ) ) { $w['nacht']++; } } }
-	$w['punkte'] = $w['tage'] * 10 + $w['karten'] * 3 + $w['checkins'] * 3 + $w['trigger'] * 3 + $w['glaub'] * 3 + (int) floor( ( $w['reality'] + $w['bewusst'] + $w['atem'] + $w['meditation'] + $w['dankbarkeit'] + $w['asp'] + $w['bb'] + $w['rb'] + $w['rs'] ) / 5 );
+	$w['likes'] = function_exists( 'mxlk_erhalten' ) ? mxlk_erhalten( $uid ) : 0;
+	$w['punkte'] = $w['tage'] * 10 + $w['karten'] * 3 + $w['checkins'] * 3 + $w['trigger'] * 3 + $w['glaub'] * 3 + (int) floor( ( $w['reality'] + $w['bewusst'] + $w['atem'] + $w['meditation'] + $w['dankbarkeit'] + $w['asp'] + $w['bb'] + $w['rb'] + $w['rs'] ) / 5 ) + $w['likes'] * 2;
 	return $w;
 }
 function mxtg_level_liste() { return array( array( 0, 'Neugieriger' ), array( 30, 'Beobachter' ), array( 90, 'Suchender' ), array( 180, 'Wanderer' ), array( 320, 'Reisender' ), array( 520, 'Wissender' ), array( 800, 'Klarträumer' ), array( 1200, 'Eingeweihter' ), array( 1800, 'Meister der Aufmerksamkeit' ) ); }
@@ -273,6 +274,9 @@ function mxtg_abzeichen( $w ) {
 		array( '🌌', 'Klartraum-Meditation 10 Mal', 'Die Einschlafmeditation für Klarträume 10 Mal gehört', $w['gef_kl'] >= 10 ),
 		array( '🌙', '30 Tage Nachtlabor', 'An 30 Tagen im Nachtlabor aktiv gewesen', $w['nacht'] >= 30 ),
 		array( '🌙', '90 Tage Nachtlabor', 'An 90 Tagen im Nachtlabor aktiv gewesen', $w['nacht'] >= 90 ),
+		array( '❤', '10 Likes', '10 Likes für deine Beiträge bekommen', $w['likes'] >= 10 ),
+		array( '💖', '50 Likes', '50 Likes für deine Beiträge bekommen', $w['likes'] >= 50 ),
+		array( '💝', '200 Likes', '200 Likes für deine Beiträge bekommen', $w['likes'] >= 200 ),
 	);
 }
 function mxtg_level_css() {

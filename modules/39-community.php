@@ -395,15 +395,17 @@ function mxco_feed( $uid, $w, $cur, $mini = false ) {
 	$ids = array_map( function ( $r ) { return (int) $r->id; }, $rows );
 	$ans = $wpdb->get_results( 'SELECT * FROM ' . $ta . ' WHERE eintrag_id IN (' . implode( ',', $ids ) . ') ORDER BY datum ASC' );
 	$by = array(); foreach ( $ans as $a ) { $by[ $a->eintrag_id ][] = $a; }
+	$lk = function_exists( 'mxlk_btn' ); if ( $lk ) { $neuE = array(); foreach ( $rows as $e0 ) { $neuE[ (int) $e0->id ] = mxlk_ist_neu_w( $e0, $uid, $w ); } mxlk_markiere( 'w', array( (int) $w ) ); }
 	foreach ( $rows as $e ) {
 		$mine = (int) $e->user_id === $uid;
 		$zu = $mini ? array( 'zurueck' => 'lesen' ) : array();
 		$h .= $mini
-			? '<details class="mxk-card mxco-bz" id="e' . (int) $e->id . '"' . ( isset( $_GET['z'] ) && false ? ' open' : '' ) . '><summary><b>' . esc_html( $mine ? 'Du' : mxco_name( $e->user_id ) ) . '</b> · ' . esc_html( date_i18n( 'j. F', strtotime( $e->tag ) ) ) . '<span class="mxco-bz-p">&#9660;</span></summary><p>' . mxco_fmt_text( $e->text ) . '</p>'
-			: '<div class="mxk-card mxco-entry" id="e' . (int) $e->id . '"><div class="mxco-meta"><b>' . esc_html( $mine ? 'Du' : mxco_name( $e->user_id ) ) . '</b> · ' . esc_html( date_i18n( 'j. F', strtotime( $e->tag ) ) ) . '</div><p>' . mxco_fmt_text( $e->text ) . '</p>';
+			? '<details class="mxk-card mxco-bz" id="e' . (int) $e->id . '"' . ( isset( $_GET['z'] ) && false ? ' open' : '' ) . '><summary><b>' . esc_html( $mine ? 'Du' : mxco_name( $e->user_id ) ) . '</b> · ' . esc_html( date_i18n( 'j. F', strtotime( $e->tag ) ) ) . ( ! empty( $neuE[ (int) $e->id ] ) ? mxlk_neu_label( 1 ) : '' ) . '<span class="mxco-bz-p">&#9660;</span></summary><p>' . mxco_fmt_text( $e->text ) . '</p>'
+			: '<div class="mxk-card mxco-entry" id="e' . (int) $e->id . '"><div class="mxco-meta"><b>' . esc_html( $mine ? 'Du' : mxco_name( $e->user_id ) ) . '</b> · ' . esc_html( date_i18n( 'j. F', strtotime( $e->tag ) ) ) . ( ! empty( $neuE[ (int) $e->id ] ) ? mxlk_neu_label( 1 ) : '' ) . '</div><p>' . mxco_fmt_text( $e->text ) . '</p>';
+		if ( $lk ) { $h .= mxlk_btn( 'e', $e->id, $e->user_id, $uid ); }
 		if ( $mine ) { $h .= mxco_entry_forms( $e, false, $zu ); }
 		foreach ( (array) ( $by[ $e->id ] ?? array() ) as $a ) {
-			$h .= '<div class="mxco-reply"><div class="mxco-meta"><b>' . esc_html( (int) $a->user_id === $uid ? 'Du' : mxco_name( $a->user_id ) ) . '</b> · ' . esc_html( date_i18n( 'j. F', strtotime( $a->datum ) ) ) . '</div><p>' . mxco_fmt_text( $a->text ) . '</p>';
+			$h .= '<div class="mxco-reply"><div class="mxco-meta"><b>' . esc_html( (int) $a->user_id === $uid ? 'Du' : mxco_name( $a->user_id ) ) . '</b> · ' . esc_html( date_i18n( 'j. F', strtotime( $a->datum ) ) ) . '</div><p>' . mxco_fmt_text( $a->text ) . '</p>' . ( $lk ? mxlk_btn( 'ea', $a->id, $a->user_id, $uid ) : '' );
 			if ( (int) $a->user_id === $uid || $mine || current_user_can( 'manage_options' ) ) { $h .= mxco_form( 'mxco_act', array( 'do' => 'replydel', 'id' => (int) $a->id, 'woche' => $w ) + $zu, 'Antwort löschen', 'mxk-btn mxk-btn2 mxco-sm' ); }
 			$h .= '</div>';
 		}
@@ -429,13 +431,13 @@ function mxco_lesen( $uid, $weeks, $cur ) {
 		if ( $w > $cur ) { $h .= '<p class="mxk-small">Diese Woche ist für dich noch nicht geöffnet. Du kannst lesen, antworten geht erst, wenn du dort bist.</p>'; }
 		return $h . mxco_feed( $uid, $w, $cur, true );
 	}
-	$h = '<h3 class="mxco-h">Nach Themen</h3>';
+	$h = '<h3 class="mxco-h">Nach Themen</h3>'; $neu = function_exists( 'mxlk_neu_wochen' ) ? mxlk_neu_wochen( $uid ) : array(); if ( $neu ) { $h = mxlk_css() . $h; }
 	foreach ( mxco_pfade( $weeks ) as $p ) {
-		$sum = 0; $hat = false;
-		foreach ( $p['wochen'] as $n ) { $sum += (int) ( $cnt[ $n ] ?? 0 ); if ( $n === $cur ) { $hat = true; } }
-		$h .= '<details class="mxco-liste mxco-pfad"' . ( $hat ? ' open' : '' ) . '><summary>Pfad ' . (int) $p['nr'] . ': ' . esc_html( $p['name'] ) . ' <span class="mxk-small">· ' . $sum . ' Beiträge</span></summary><p class="mxk-small">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</p><ul>';
+		$sum = 0; $hat = false; $sn = 0;
+		foreach ( $p['wochen'] as $n ) { $sum += (int) ( $cnt[ $n ] ?? 0 ); $sn += (int) ( $neu[ $n ] ?? 0 ); if ( $n === $cur ) { $hat = true; } }
+		$h .= '<details class="mxco-liste mxco-pfad"' . ( $hat || $sn ? ' open' : '' ) . '><summary>Pfad ' . (int) $p['nr'] . ': ' . esc_html( $p['name'] ) . ' <span class="mxk-small">· ' . $sum . ' Beiträge</span>' . ( $sn ? mxlk_neu_badge( $sn ) : '' ) . '</summary><p class="mxk-small">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</p><ul>';
 		foreach ( $p['wochen'] as $n ) {
-			$h .= '<li class="' . ( $n > $cur ? 'mxco-zu' : ( $n === $cur ? 'mxco-an' : '' ) ) . '"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'lw' => $n ) ) ) . '">Woche ' . $n . ': ' . esc_html( $weeks[ $n ]['titel'] ) . '</a> <span class="mxk-small">· ' . (int) ( $cnt[ $n ] ?? 0 ) . ' Beiträge' . ( $n === $cur ? ' · du bist hier' : ( $n > $cur ? ' · nur lesen' : '' ) ) . '</span></li>';
+			$h .= '<li class="' . ( $n > $cur ? 'mxco-zu' : ( $n === $cur ? 'mxco-an' : '' ) ) . '"><a href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'lw' => $n ) ) ) . '">Woche ' . $n . ': ' . esc_html( $weeks[ $n ]['titel'] ) . '</a> <span class="mxk-small">· ' . (int) ( $cnt[ $n ] ?? 0 ) . ' Beiträge' . ( $n === $cur ? ' · du bist hier' : ( $n > $cur ? ' · nur lesen' : '' ) ) . '</span>' . ( ! empty( $neu[ $n ] ) ? mxlk_neu_badge( (int) $neu[ $n ] ) : '' ) . '</li>';
 		}
 		$h .= '</ul></details>';
 	}
