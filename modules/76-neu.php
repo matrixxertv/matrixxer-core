@@ -9,21 +9,20 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 // Reiter "Funktionen": icon, name, text, status (leer | test)
 function mxnw_funktionen() {
 	$f = array(
-		array( '✅', 'Heute für dich', 'Deine Liste für den Tag auf der Startseite. Alles lässt sich abhaken, Dinge mit Zähler zählst du direkt mit Plus hoch. Tippst du auf den Namen, springst du in den passenden Bereich. Meditation, Atmen und die Arbeit mit Alma und Luna haken sich selbst ab, wenn du sie gemacht hast.', '' ),
-		array( '🔮', 'Tageskarte', 'Jeden Tag eine andere Karte mit Impuls und einer kleinen Übung. Du findest sie als Knopf in der Hallo-Kachel. Sie öffnet sich als Fenster, nichts verschiebt sich.', '' ),
+		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Reiter Aspekte: zähle, wie oft du deine Rollen wechselst (mit Aspekt und Ort), lerne Ego, Aspekte und den Beobachter kennen, übe mit kleinen Werkzeugen, sammle Glaubenssätze und führe ein Gespräch mit dem Aspekt, der quer schießt. Reiter Trigger: halte fest, was dich getriggert hat, und lass dir einen Reaktions-Vorschlag machen. Reiter Realitätssprünge: halte Bewusstseinsbrüche, Realitätsbrüche und Realitätssprünge fest und werte deine Einträge nach Mustern aus. Die vier Zähler stehen auch auf der Startseite zum Antippen.', 'neu' ),
+		array( '🔬', 'Nachtlabor', 'Klartraum üben: Reality-Check- und Austrittszähler, Tagesschritte, Wecker-Plan fürs Traumfenster, das komplette Traumjournal mit Schlaf, die Intention für die Nacht, ein hypnotischer Entspannungs-Bildschirm mit Klang und deinem Satz, Traumzeichen, deine 28-Tage-Kurve und ein Lehrplan mit einer Lektion und Übung pro Woche.', '' ),
+		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus (auch, ob du intim warst), Ernährung und Muster. Es zeigt dir, was zusammenhängt. Nur du siehst es.', '' ),
+		array( '🌬', 'Relax', 'Zur Ruhe kommen mit Atemübungen (Atemball, Ruhige Atmung, Tiefe Ruhe, Atempause nach Buteyko und Stufen-Trainings), geführten Meditationen und Hypnose.', '' ),
+		array( '✅', 'Heute für dich', 'Deine Liste für den Tag auf der Startseite. Alles lässt sich abhaken, Dinge mit Zähler zählst du direkt mit Plus hoch. Tippst du auf den Namen, springst du in den passenden Bereich. Meditation, Atmen und die Arbeit mit Alma und Luna haken sich selbst ab. Die Tageskarte mit Impuls und kleiner Übung öffnest du mit dem Knopf in der Hallo-Kachel.', '' ),
+		array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche, dazu dein Journal und die Community-Beiträge. Hier startest du auch das Programm. Ein rotes +1 zeigt dir, wenn deine nächste Woche beginnt. Ganz unten steht das ganze Programm zum Aufklappen.', '' ),
+		array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und deine Reise auf einen Blick. Dazu Meine Analyse: Einmal pro Woche schreibt dir eine KI eine Auswertung aus deinen eigenen Daten, wenn du es erlaubst.', '' ),
 		array( '🤝', 'Wochenchallenge', 'Jede Woche zählt die ganze Community gemeinsam auf ein Ziel, zum Beispiel bewusste Momente. Jedes Plus von dir füllt den Balken auf der Startseite.', '' ),
-		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Reiter Aspekte: zähle, wie oft du deine Rollen wechselst (mit Aspekt und Ort), lerne Ego, Aspekte und den Beobachter kennen und übe mit zehn kleinen Werkzeugen. Reiter Realitätssprünge: halte Bewusstseinsbrüche (Mikro-Filmrisse), Realitätsbrüche und Realitätssprünge fest, erfahre mehr dazu und werte deine Einträge nach Mustern aus. Die vier Zähler stehen auch auf der Startseite zum Antippen.', 'neu' ),
-		array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche aus dem 52-Wochen-Programm, dazu dein Journal und die Community-Beiträge. Hier startest du auch das Programm. Ganz unten steht das ganze Programm zum Aufklappen.', '' ),
-		array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und deine Reise auf einen Blick.', '' ),
-		array( '📖', 'Beiträge', 'Lies, was andere aus der Community geteilt haben, sortiert nach Woche.', '' ),
-		array( '🌬', 'Atmen', 'Sechs Atemübungen mit Atemball und Erklärungen: Ruhige Atmung 4-6 und Tiefe Ruhe 4-8-3 für Ruhe, Entspannung und Erdung, die Atempause nach Buteyko und drei Stufen-Trainings, die Schritt für Schritt Stressresistenz und CO₂-Toleranz steigern.', '' ),
-		array( '🔬', 'Nachtlabor', 'Klartraum üben: Reality-Check- und Austrittszähler, Tagesschritte, Wecker-Plan fürs Traumfenster, das komplette Traumjournal, die Intention für die Nacht, ein hypnotischer Entspannungs-Bildschirm mit Klang und deinem Satz, Traumzeichen, deine 28-Tage-Kurve und ein Lehrplan mit einer Lektion und Übung pro Woche.', '' ),
-		array( '🔢', 'Zähler', 'Sechs Zähler für den Alltag: Reality Check, Bewusst geworden, Dankbarkeit, Meditation, Austritts-Versuche und Atemübung.', '' ),
+		array( '💬', 'Austausch & Beiträge', 'Lies, was andere aus der Community geteilt haben, teile selbst Erfahrungen und antworte. Neue Beiträge zeigt dir eine rote Zahl.', '' ),
+		array( '🔢', 'Zähler', 'Zähler für den Alltag auf der Startseite zum Hochzählen: Reality Check, Bewusst geworden, Dankbarkeit, Meditation, Atemübung und die vier Beobachter-Zähler.', '' ),
 		array( '🔮', 'FLUX', 'Die Frage der Woche an FLUX: Stelle hier deine persönliche Frage.', '' ),
 		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews, Live-Meetings, Frequenzen und binaurale Beats zum Anschauen und Anhören, für alle ohne Anmeldung. Du findest sie im Menü der Website.', '' ),
 		array( '🤝', 'Buddy', 'Üben zu zweit: Die Kachel ist immer da. Sobald das Buddy-System startet, findest du hier deinen Buddy.', 'bald' ),
-		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start.', '' ),
-		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus (auch, ob du intim warst), Ernährung und Muster. Es zeigt dir, was zusammenhängt.', '' ),
+		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start, nach 3, 6 und 12 Monaten.', '' ),
 		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger, kommt ab 2027 und gehört nicht zur kostenlosen Community: AI-Mind, Wandel, Klartraum-Unterricht und Übungsreihen.', 'portal' ),
 		array( '🧠', 'AI-Mind', 'Fragen an das Wissen aus Blog und Videos von Nicki und Jonathan.', 'portal' ),
 		array( '🦋', 'Wandel', 'Innere Arbeit mit Alma für Ego-Transformation: geführte Sitzungen und Gespräche zum Nachlesen. Themen: Selbstwert und Selbstbild, Kindheit und Familie, Ängste und Blockaden, Glaubenssätze, Ego, Anteile und Schatten, Gefühle und Körper, Weiblichkeit, Loslassen und Verlustangst, Beziehungen und Grenzen, Arbeit, Erfolg und Geld, spirituelle Entwicklung, Vertrauen und Versorgtsein, Identität und Sinn, Neu verankern.', 'portal' ),
@@ -35,6 +34,8 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-26' => array(
+			array( 'neu', '<b>Meine Entwicklung</b> (Wandel): Kacheln wie im Logbuch. Unter „Mein Ziel“ hältst du fest, wo du nach dem Kurs stehen willst (Zukunftsversion, andere Version, Stärken, tragende Sätze). Alma geht die Punkte nach jedem Überthema mit dir durch, jede Änderung bleibt mit Datum erhalten.' ),
+			array( 'neu', '<b>52 Wochen Programm</b>: ein rotes +1 zeigt dir, wenn deine nächste Woche beginnt.' ),
 			array( 'neu', '<b>Beobachter, Aspekte</b>: zwei neue Reiter. „Glaubenssätze“: eigene Glaubenssätze sammeln, einem Aspekt zuordnen und einen neuen Satz dazu formulieren. „Versöhnung &amp; Führung“: ein geführtes Gespräch mit dem Aspekt, der quer schießt, mit Vereinbarung am Ende. Beides ist nur für dich sichtbar.' ),
 			array( 'neu', '<b>Beobachter, Aspekte: Trigger</b>: Neuer Reiter „⚡ Trigger“ mit Erklärung (was ist ein Trigger, warum reagiert das Ego, wie kommst du in den Beobachter), Eintragen mit Auslöser, Reaktion, Aspekt und Stärke, Liste nach Jahr, Monat, Woche und Tag und Auswertung. Trigger stehen nicht mehr im Logbuch, bisherige Einträge bleiben erhalten und erscheinen hier.' ),
 			array( 'neu', '<b>Meine Analyse</b> für alle: Eine KI schreibt dir einmal alle 7 Tage eine Auswertung aus deinen eigenen Daten, kein Chat, mit Wunsch-Profil. Unter Einstellungen → KI-Analyse hakst du jede Datenquelle einzeln an. Ohne Haken liest und sendet sie nichts. Eigene Kachel in Mein Fortschritt.' ),
@@ -101,24 +102,55 @@ function mxnw_css() {
 		. '</style>';
 }
 function mxnw_status( $s ) { $t = array( 'neu' => 'neu', 'test' => 'in Erprobung', 'bald' => 'bald', 'portal' => 'Portal · ab 2027' ); return isset( $t[ $s ] ) ? ' <span class="mxnw-st ' . esc_attr( $s ) . '">' . esc_html( $t[ $s ] ) . '</span>' : ''; }
-function mxnw_funktionen_liste() {
+function mxnw_funktionen_liste( $ohne_portal = false ) {
 	$h = '';
-	foreach ( mxnw_funktionen() as $f ) { $h .= '<div class="mxnw-f"><span>' . $f[0] . '</span><div><b>' . wp_kses( $f[1], array() ) . mxnw_status( $f[3] ) . '</b><small>' . esc_html( $f[2] ) . '</small></div></div>'; }
+	foreach ( mxnw_funktionen() as $f ) { if ( $ohne_portal && 'portal' === $f[3] ) { continue; } $h .= '<div class="mxnw-f"><span>' . $f[0] . '</span><div><b>' . wp_kses( $f[1], array() ) . mxnw_status( $f[3] ) . '</b><small>' . esc_html( $f[2] ) . '</small></div></div>'; }
 	return $h;
 }
 // Startseite fuer Besucher ohne Anmeldung: alle Kacheln als Vorschau (nicht anklickbar) und die Funktionsliste zum Aufklappen
-function mxnw_gate_html() {
-	$h = mxnw_css() . '<style>.mxnw-vg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 0;pointer-events:none;user-select:none;-webkit-user-select:none}@media(max-width:900px){.mxnw-vg{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.mxnw-pb{padding:16px}.mxnw-pk h3{font-size:19px}.mxnw-vg3 .mxnw-vk{align-items:flex-start;text-align:left}.mxnw-vg3 .mxnw-vk span{font-size:11.5px}.mxnw-vg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxnw-vk{min-height:0!important;padding:10px 6px!important;border-radius:14px!important;align-items:center;text-align:center}.mxnw-vk .i{font-size:22px!important;margin-bottom:4px!important}.mxnw-vk b{font-size:12.5px!important}.mxnw-vk small{font-size:9.5px!important;margin-top:4px!important;padding:1px 6px!important;align-self:center!important}}'
+function mxnw_gate_css() {
+	static $d = false; if ( $d ) { return ''; } $d = true;
+	return mxnw_css() . '<style>.mxnw-vg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 0;pointer-events:none;user-select:none;-webkit-user-select:none}@media(max-width:900px){.mxnw-vg{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.mxnw-pb{padding:16px}.mxnw-pk h3{font-size:19px}.mxnw-vg3 .mxnw-vk{align-items:flex-start;text-align:left}.mxnw-vg3 .mxnw-vk span{font-size:11.5px}.mxnw-vg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxnw-vk{min-height:0!important;padding:10px 6px!important;border-radius:14px!important;align-items:center;text-align:center}.mxnw-vk .i{font-size:22px!important;margin-bottom:4px!important}.mxnw-vk b{font-size:12.5px!important}.mxnw-vk small{font-size:9.5px!important;margin-top:4px!important;padding:1px 6px!important;align-self:center!important}}'
 		. '.mxnw-vk{display:flex;flex-direction:column;justify-content:space-between;min-height:96px;padding:12px 12px;border-radius:18px;background:#120c2e;border:1px solid rgba(255,255,255,.14);cursor:default}.mxnw-vk .i{font-size:28px;line-height:1;margin-bottom:8px}.mxnw-vk b{display:block;font-size:15.5px;line-height:1.25;color:#fff!important}.mxnw-vk small{display:inline-block;align-self:flex-start;margin-top:8px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14);color:#e6e1ff!important;font-size:11.5px;font-weight:700}'
 		. '.mxnw-vp{background:linear-gradient(160deg,#2a1560,#120c2e)!important;border-color:rgba(243,210,122,.55)!important}.mxnw-vp span{display:block;margin-top:6px;font-size:13px;color:#e6e1ff!important;line-height:1.35}.mxnw-vg3{grid-template-columns:repeat(3,minmax(0,1fr))}.mxnw-pb{margin:22px 0 0;padding:22px;border-radius:22px;border:2px solid #e0a93a;background:linear-gradient(135deg,#1a1048,#0b0720);color:#fff}.mxnw-pk{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.mxnw-pk h3{margin:0 0 6px;color:#fff!important;font-size:22px}.mxnw-pk p{margin:0;max-width:640px;color:#d9d3f5!important;line-height:1.5}.mxnw-pz{padding:7px 14px;border-radius:999px;background:linear-gradient(135deg,#f3d27a,#e0a93a);color:#2a1c00;font-weight:800;font-size:14px;white-space:nowrap}.mxnw-vh{margin:28px 0 0}.mxnw-vh h2{margin:0 0 4px}.mxnw-fa{margin:18px 0 0;border-radius:18px;border:2px solid #7c4dff;background:#efe9ff;color:#14112b}.mxnw-fa>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px;font-weight:700;font-size:20px;color:#14112b!important}.mxnw-fa>summary small{display:block;margin-top:4px;font-size:15px;font-weight:400}.mxnw-fa>summary::-webkit-details-marker{display:none}.mxnw-fa>summary::after{content:"\25BE";transition:transform .2s}.mxnw-fa[open]>summary::after{transform:rotate(180deg)}.mxnw-fa>.mxnw-in{padding:0 18px 14px}</style>';
-	$h .= '<div class="mxnw-vh"><h2>Das erwartet dich in der Community</h2><p>So sieht dein Bereich nach der Anmeldung aus. Jede Kachel ist ein Teil davon.</p></div><div class="mxnw-vg" aria-label="Vorschau der Bereiche">';
-	foreach ( mxnw_funktionen() as $f ) { if ( 'portal' === $f[3] ) { continue; } $h .= '<div class="mxnw-vk"><div><div class="i">' . $f[0] . '</div><b>' . wp_kses( $f[1], array() ) . '</b></div></div>'; }
-	$h .= '</div>'
-		. '<div class="mxnw-pb"><div class="mxnw-pk"><div><h3>&#129517; Portal: für Tiefgänger</h3><p>Der vertiefende Bereich für alle, die noch tiefer gehen wollen. Er gehört nicht zur kostenlosen Community und ist für jeden sichtbar, damit du weißt, was kommt.</p></div><span class="mxnw-pz">Kommt ab 2027</span></div><div class="mxnw-vg mxnw-vg3">';
-	foreach ( array( array( '🧠', 'AI-Mind', 'Fragen an das Wissen von Nicki und Jonathan' ), array( '🦋', 'Wandel', 'Innere Arbeit mit Alma' ), array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna' ) ) as $x ) { $h .= '<div class="mxnw-vk mxnw-vp"><div><div class="i">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>'; }
+}
+// Neue Besucher-Startseite: Beobachter und Nachtlabor groß, Logbuch und Relax mittel, alles andere klein. Links Symbol, rechts Text.
+function mxnw_gate_html() {
+	$gross = array(
+		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Erkenne, wann welcher Teil von dir das Steuer übernimmt, halte Trigger, Glaubenssätze und Realitätssprünge fest und lass dir Muster zeigen.', array( 'Aspekte', 'Trigger', 'Glaubenssätze', 'Realitätssprünge' ) ),
+		array( '🔬', 'Nachtlabor', 'Klartraum üben, Schritt für Schritt. Dein Traumjournal, die Intention für die Nacht, Reality-Check-Zähler, Traumzeichen, die 28-Tage-Kurve und ein Lehrplan mit einer Übung pro Woche.', array( 'Traumjournal', 'Intention', 'Reality Checks', 'Lehrplan' ) ),
+	);
+	$mittel = array(
+		array( '🔒', 'Logbuch', 'Dein privates Tagebuch. Nur du siehst es, und es zeigt dir, was zusammenhängt.', array( 'Stimmung', 'Körper', 'Zyklus', 'Ernährung' ) ),
+		array( '🌬', 'Relax', 'Zur Ruhe kommen mit Atemübungen, geführten Meditationen und Hypnose.', array( 'Atem', 'Meditation', 'Hypnose' ) ),
+	);
+	$klein = array(
+		array( '✅', 'Heute für dich', 'Deine Liste für den Tag, mit Tageskarte' ), array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche' ), array( '👤', 'Mein Fortschritt', 'Level, Abzeichen, Reise und Analyse' ), array( '🤝', 'Wochenchallenge', 'Ein gemeinsames Ziel jede Woche' ),
+		array( '💬', 'Austausch & Beiträge', 'Lesen, teilen, antworten' ), array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX' ), array( '🎬', 'Mediathek', 'Kongress, Interviews, Frequenzen' ), array( '🤝', 'Buddy', 'Üben zu zweit (bald)' ),
+	);
+	$h = mxnw_gate_css() . '<style>.mxnw2{margin:30px 0 0}.mxnw2 h2{margin:0 0 4px}.mxnw2>p{margin:0 0 16px}.mxnw2-g{display:grid;gap:14px;margin:0 0 14px}.mxnw2-g.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.mxnw2-g.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}'
+		. '.mxnw2-k{display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:20px;background:linear-gradient(150deg,#241257,#120c2e);border:1.5px solid rgba(243,210,122,.6);color:#fff;box-sizing:border-box}.mxnw2-k .ic{flex:none;display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.12);font-size:34px;line-height:1}'
+		. '.mxnw2-k b{display:block;font-size:21px;line-height:1.2;color:#fff!important;margin:0 0 6px}.mxnw2-k p{margin:0 0 10px;font-size:15px;line-height:1.5;color:#e1dcf7!important}.mxnw2-k .ch{display:flex;flex-wrap:wrap;gap:6px}.mxnw2-k .ch i{font-style:normal;padding:2px 10px;border-radius:999px;background:rgba(243,210,122,.18);color:#f3d27a!important;font-size:12.5px;font-weight:700}'
+		. '.mxnw2-k.m{padding:16px;border-color:rgba(255,255,255,.22);background:#120c2e}.mxnw2-k.m .ic{width:52px;height:52px;font-size:28px;border-radius:15px}.mxnw2-k.m b{font-size:18px}.mxnw2-k.m p{font-size:14px}.mxnw2-k.m .ch i{background:rgba(255,255,255,.12);color:#e6e1ff!important}'
+		. '.mxnw2-s{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#120c2e;border:1px solid rgba(255,255,255,.14);color:#fff;box-sizing:border-box}.mxnw2-s .ic{flex:none;font-size:24px;line-height:1}.mxnw2-s b{display:block;font-size:13.5px;line-height:1.2;color:#fff!important}.mxnw2-s span.t{display:block;margin-top:2px;font-size:11.5px;line-height:1.3;color:#cfc8ee!important}'
+		. '@media(max-width:900px){.mxnw2-g.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.mxnw2-g.g2{grid-template-columns:1fr}.mxnw2-k{padding:16px;gap:12px}.mxnw2-k .ic{width:52px;height:52px;font-size:28px}.mxnw2-k b{font-size:19px}}@media(max-width:420px){.mxnw2-s{padding:9px 8px;gap:7px}.mxnw2-s .ic{font-size:20px}.mxnw2-s b{font-size:12.5px}.mxnw2-s span.t{font-size:10.5px}}</style>';
+	$h .= '<div class="mxnw2"><h2>Das erwartet dich in der Community</h2><p>So sieht dein Bereich nach der Anmeldung aus. Die wichtigsten Bereiche stehen vorn.</p>';
+	foreach ( array( array( $gross, '' ), array( $mittel, ' m' ) ) as $reihe ) {
+		$h .= '<div class="mxnw2-g g2">';
+		foreach ( $reihe[0] as $x ) { $h .= '<div class="mxnw2-k' . $reihe[1] . '"><span class="ic" aria-hidden="true">' . $x[0] . '</span><div><b>' . esc_html( $x[1] ) . '</b><p>' . esc_html( $x[2] ) . '</p><div class="ch">' . implode( '', array_map( function ( $c ) { return '<i>' . esc_html( $c ) . '</i>'; }, $x[3] ) ) . '</div></div></div>'; }
+		$h .= '</div>';
+	}
+	$h .= '<div class="mxnw2-g g4">';
+	foreach ( $klein as $x ) { $h .= '<div class="mxnw2-s"><span class="ic" aria-hidden="true">' . $x[0] . '</span><div><b>' . esc_html( $x[1] ) . '</b><span class="t">' . esc_html( $x[2] ) . '</span></div></div>'; }
 	$h .= '</div></div>';
 	$h .= '<details class="mxnw-fa"><summary><span><b>Hier findest du alle Funktionen der Community</b><small>Tippe hier: Du siehst zu jeder Kachel, was sie kann und was du damit machen kannst.</small></span></summary><div class="mxnw-in">' . mxnw_funktionen_liste() . '</div></details>';
 	return $h;
+}
+// Portal-Hinweis: steht ganz unten auf der Besucher-Seite
+function mxnw_portal_html() {
+	$h = mxnw_gate_css() . '<div class="mxnw-pb"><div class="mxnw-pk"><div><h3>&#129517; Portal: für Tiefgänger</h3><p>Der vertiefende Bereich für alle, die noch tiefer gehen wollen. Er gehört nicht zur kostenlosen Community und ist für jeden sichtbar, damit du weißt, was kommt.</p></div><span class="mxnw-pz">Kommt ab 2027</span></div><div class="mxnw-vg mxnw-vg3">';
+	foreach ( array( array( '🧠', 'AI-Mind', 'Fragen an das Wissen von Nicki und Jonathan' ), array( '🦋', 'Wandel', 'Innere Arbeit mit Alma' ), array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna' ) ) as $x ) { $h .= '<div class="mxnw-vk mxnw-vp"><div><div class="i">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>'; }
+	return $h . '</div></div>';
 }
 // Inhalt mit zwei Reitern
 function mxnw_inhalt() {

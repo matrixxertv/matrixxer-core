@@ -336,6 +336,7 @@ function mxco_gate( $weeks = array() ) {
 	$h .= '<p class="mxk-small"><label><input type="checkbox" name="mx_newsletter_optin" value="yes"> Ich möchte den kostenlosen Newsletter erhalten (jederzeit abbestellbar).</label></p>';
 	$h .= '<p><button class="mxk-btn">Kostenlos dabei sein</button></p></form>';
 	$h .= '<p class="mxk-small"><a href="' . esc_url( mxk_login_url_for( $pid ) ) . '">Schon ein Konto? Einloggen</a></p></div>';
+	$h .= function_exists( 'mxnw_portal_html' ) ? mxnw_portal_html() : '';
 	return $h;
 }
 
