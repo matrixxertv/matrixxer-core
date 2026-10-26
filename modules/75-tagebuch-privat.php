@@ -331,7 +331,8 @@ function mxtb_html( $uid ) {
 	if ( isset( $m[ $meld ] ) ) { $h .= '<p class="' . ( 'leer' === $meld ? 'mxk-fehler' : 'mxk-msg' ) . '">' . esc_html( $m[ $meld ] ) . '</p>'; }
 	$vh = '';
 	if ( 'verlauf' === $v ) { $vh = mxtb_verlauf(); } elseif ( 'muster' === $v ) { $vh = mxtb_muster(); } elseif ( 'einst' === $v ) { $vh = mxtb_einstellungen(); } else { $v = ''; }
-	return $h . mxtb_formular( $vh, $v ) . '</div>';
+	$em = ''; if ( function_exists( 'mxem_hinweis_themen' ) ) { $an = (array) ( mxtb_set()['an'] ?? array() ); $t = array(); if ( in_array( 'koerper', $an, true ) ) { $t[] = 'koerper'; } if ( in_array( 'beziehung', $an, true ) ) { $t[] = 'beziehung'; } if ( in_array( 'zyklus', $an, true ) ) { $t[] = 'zyklus'; $t[] = 'intimitaet'; } $em = mxem_hinweis_themen( $t ); }
+	return $h . mxtb_formular( $vh, $v ) . $em . '</div>';
 }
 
 // $name = Feldname, $opt = Auswahl, $sel = gewählt, $art = chips | check | wahl

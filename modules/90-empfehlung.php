@@ -17,6 +17,10 @@ function mxem_bereiche() {
 		'liebe'       => 'Liebe und Selbstliebe',
 		'flux'        => 'FLUX',
 		'dissoziation' => 'Spirituelle Dissoziation',
+		'koerper'     => 'Logbuch: Körper',
+		'beziehung'   => 'Logbuch: Beziehung',
+		'zyklus'      => 'Logbuch: Zyklus allgemein',
+		'intimitaet'  => 'Logbuch: Zyklus, Intimität',
 	);
 }
 // Startzuordnung nach Produktname (gilt, solange für ein Produkt noch nichts gespeichert wurde)
@@ -26,9 +30,9 @@ function mxem_standard() {
 		'offmatrix' => array( 'beobachter', 'dissoziation' ), 'raus aus der matrix' => array( 'beobachter' ), 'hinter den kulissen' => array( 'beobachter' ),
 		'astralreisen lernen kurs' => array( 'astral' ), 'astralreisen seminar' => array( 'astral' ), 'psychicpower' => array( 'astral' ), 'zirbeldrüse' => array( 'astral' ), 'astralreisen reiseservice' => array( 'astral' ),
 		'medicon' => array( 'meditation' ), 'harmonix' => array( 'meditation' ), 'sedona' => array( 'meditation' ), 'holistix' => array( 'meditation' ),
-		'rich&rise' => array( 'fuelle' ), 'cosmiclove' => array( 'fuelle', 'liebe' ),
+		'rich&rise' => array( 'fuelle' ), 'cosmiclove' => array( 'fuelle', 'liebe', 'beziehung' ), 'vitazen' => array( 'koerper' ), 'genosync' => array( 'koerper' ),
 		'omniguard' => array( 'schutz' ), 'garden of the gods' => array( 'schutz' ),
-		'goddessglow' => array( 'liebe' ), 'love&eros' => array( 'liebe' ),
+		'goddessglow' => array( 'liebe', 'zyklus' ), 'love&eros' => array( 'liebe', 'intimitaet' ),
 		'flux infinity' => array( 'flux' ), 'persönliche antworten von flux' => array( 'flux' ),
 		'spirituelle dissoziation' => array( 'dissoziation' ),
 	);
@@ -37,8 +41,9 @@ function mxem_standard() {
 function mxem_produkte() {
 	static $c = null; if ( null !== $c ) { return $c; }
 	$c = array(); if ( ! function_exists( 'wc_get_products' ) ) { return $c; }
+	$en = function_exists( 'mx_english_product_ids' ) ? array_map( 'intval', (array) mx_english_product_ids() ) : array();
 	foreach ( wc_get_products( array( 'limit' => -1, 'status' => 'publish', 'orderby' => 'title', 'order' => 'ASC' ) ) as $p ) {
-		if ( (float) $p->get_price() <= 0 ) { continue; }
+		if ( (float) $p->get_price() <= 0 || in_array( $p->get_id(), $en, true ) || get_post_meta( $p->get_id(), '_mxtr_source', true ) ) { continue; }
 		$sl = wp_get_post_terms( $p->get_id(), 'product_cat', array( 'fields' => 'slugs' ) ); $sl = is_array( $sl ) ? $sl : array();
 		$art = in_array( 'energie-essenzen', $sl, true ) ? 'essenz' : ( in_array( 'onlinekurse', $sl, true ) ? 'kurs' : 'andere' );
 		$c[ $p->get_id() ] = array( 'name' => html_entity_decode( wp_strip_all_tags( $p->get_name() ), ENT_QUOTES, 'UTF-8' ), 'link' => get_permalink( $p->get_id() ), 'art' => $art );
@@ -56,7 +61,7 @@ function mxem_zuord() {
 	return $o;
 }
 function mxem_gehoert( $uid, $pid ) {
-	if ( ! $uid || ! function_exists( 'wc_customer_bought_product' ) ) { return false; }
+	if ( ! $uid || ! function_exists( 'wc_customer_bought_product' ) || user_can( $uid, 'manage_options' ) ) { return false; }
 	$u = get_userdata( $uid ); return $u ? (bool) wc_customer_bought_product( $u->user_email, $uid, $pid ) : false;
 }
 // Ruhiger Hinweis an einer Stelle der Community
@@ -66,6 +71,17 @@ function mxem_hinweis_html( $bereich ) {
 	foreach ( mxem_zuord() as $id => $b ) { if ( in_array( $bereich, $b, true ) && isset( $P[ $id ] ) && ! mxem_gehoert( $uid, $id ) ) { $l[] = '<a class="mxem-l" data-p="' . (int) $id . '" href="' . esc_url( $P[ $id ]['link'] ) . '" target="_blank" rel="noopener">' . esc_html( $P[ $id ]['name'] ) . '</a>'; } }
 	if ( ! $l ) { return ''; } $l = array_slice( $l, 0, 3 );
 	return '<div class="mxem-h" style="margin:14px 0 4px;padding:10px 14px;border-radius:14px;background:#f5f1ff;border:1px solid #d8cdf7;font-size:14.5px;color:#2b1b6e">✨ Passend dazu: ' . implode( ' · ', $l ) . '</div>' . mxem_js();
+}
+// Mehrere Themen in einem Kasten (Logbuch): Thema: Produkt · Produkt
+function mxem_hinweis_themen( $bereiche ) {
+	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
+	$P = mxem_produkte(); $Z = mxem_zuord(); $B = mxem_bereiche(); $z = array();
+	foreach ( $bereiche as $b ) {
+		$l = array(); foreach ( $Z as $id => $bs ) { if ( in_array( $b, $bs, true ) && isset( $P[ $id ] ) && ! mxem_gehoert( $uid, $id ) ) { $l[] = '<a class="mxem-l" data-p="' . (int) $id . '" href="' . esc_url( $P[ $id ]['link'] ) . '" target="_blank" rel="noopener">' . esc_html( $P[ $id ]['name'] ) . '</a>'; } }
+		if ( $l ) { $z[] = '<b>' . esc_html( str_replace( 'Logbuch: ', '', $B[ $b ] ) ) . ':</b> ' . implode( ' · ', array_slice( $l, 0, 3 ) ); }
+	}
+	if ( ! $z ) { return ''; }
+	return '<div class="mxem-h" style="margin:14px 0 4px;padding:10px 14px;border-radius:14px;background:#f5f1ff;border:1px solid #d8cdf7;font-size:14.5px;color:#2b1b6e">✨ Passend dazu<br>' . implode( '<br>', $z ) . '</div>' . mxem_js();
 }
 function mxem_js() {
 	static $d = false; if ( $d ) { return ''; } $d = true;
@@ -104,7 +120,8 @@ add_action( 'init', function () {
 }, 5 );
 function mxem_admin_html() {
 	$P = mxem_produkte(); $Z = mxem_zuord(); $B = mxem_bereiche(); $K = get_option( 'mxem_klick', array() ); $K = is_array( $K ) ? $K : array(); $vor = time() - 30 * DAY_IN_SECONDS;
-	$h = '<div class="mxk-card"><h3>Produktempfehlungen</h3><p class="mxk-small" style="margin:0">Hier legst du fest, bei welchen Bereichen der Community ein Produkt empfohlen wird. Die KI-Analyse darf nur Produkte nennen, die mindestens einem Bereich zugeordnet sind. Kostenlose Produkte erscheinen hier nicht. Neue Produkte aus dem Shop stehen automatisch in der Liste.</p></div>';
+	$n_z = count( array_filter( $Z ) );
+	$h = '<div class="mxk-card"><h3>Produktempfehlungen</h3><p class="mxk-small" style="margin:0 0 6px"><b>' . count( $P ) . ' bezahlte Produkte gefunden, ' . $n_z . ' davon zugeordnet.</b> Als Admin siehst du die Hinweise immer, auch bei Produkten, die du selbst besitzt.</p><p class="mxk-small" style="margin:0">Hier legst du fest, bei welchen Bereichen der Community ein Produkt empfohlen wird. Die KI-Analyse darf nur Produkte nennen, die mindestens einem Bereich zugeordnet sind. Kostenlose Produkte erscheinen hier nicht. Neue Produkte aus dem Shop stehen automatisch in der Liste.</p></div>';
 	$h .= '<form method="post"><input type="hidden" name="mxem_fe" value="1"><input type="hidden" name="_wpnonce" value="' . esc_attr( wp_create_nonce( 'mxem' ) ) . '">';
 	foreach ( array( 'essenz' => 'Essenzen', 'kurs' => 'Kurse', 'andere' => 'Weitere Angebote' ) as $art => $tit ) {
 		$z = ''; foreach ( $P as $id => $p ) { if ( $p['art'] !== $art ) { continue; }
