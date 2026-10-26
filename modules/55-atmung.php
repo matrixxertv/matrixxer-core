@@ -13,7 +13,7 @@ function mxat_prog() {
 		's483'   => array( 'Tiefe Ruhe 4-8-3', '4 Sekunden ein, 8 Sekunden aus, 3 Sekunden Atem anhalten. Läuft, bis du beendest.', false,
 			'Das Ausatmen ist doppelt so lang wie das Einatmen, dazu kommt eine kurze, angenehme Pause. Das führt in eine besonders tiefe Entspannung. Ideal im Liegen vor dem Einschlafen, zum Loslassen von Gedanken und um den Körper für Intentionen, Meditation oder Astralreisen zu beruhigen.' ),
 		's48'    => array( 'Atempause nach 2 Minuten', 'Buteyko-Stil: 2 Minuten ganz sanft atmen, danach Atem anhalten, 30 Sekunden oder so lange du angenehm kannst.', true,
-			'Das ist die Buteyko-Art zu atmen: Du atmest nur etwa 70 bis 80 Prozent ein, ganz langsam und leicht, sodass der Atem fast unmerklich wird. Ausatmen ebenfalls sanft. Danach hältst du den Atem entspannt an. Dabei steigt das CO2 im Blut leicht an. Das trainiert, ruhig und gelassen zu bleiben und beruhigt die Atmung. Deine Atempause zeigt dir über die Wochen deinen Fortschritt. Wichtig: Nie kämpfen und nicht nach Luft ringen. Nach der Pause soll die Atmung gleich wieder ruhig sein. Die Zeit schwankt von Tag zu Tag, das ist ganz normal.' ),
+			'Das ist die Buteyko-Art zu atmen: Du atmest nur etwa 70 Prozent von dem ein, was du sonst einatmen würdest (statt 100 Prozent), ganz langsam und leicht, sodass der Atem fast unmerklich wird. Dabei darf eine ganz leichte Luftnot entstehen, ein leichtes Verlangen nach mehr Luft. Das ist der Kern der Übung. Ausatmen ebenfalls sanft. Danach hältst du den Atem entspannt an. Dabei steigt das CO2 im Blut leicht an. Das trainiert, ruhig und gelassen zu bleiben und beruhigt die Atmung. Deine Atempause zeigt dir über die Wochen deinen Fortschritt. Wichtig: Nie kämpfen und nicht nach Luft ringen. Nach der Pause soll die Atmung gleich wieder ruhig sein. Die Zeit schwankt von Tag zu Tag, das ist ganz normal.' ),
 		'stufen'  => array( 'Stufen-Training 1: Einstieg', 'Erst 3 ruhige Atemzüge, dann Atem anhalten in 10 Stufen: 1, 3, 5, 8, 10, 13, 16, 20, 25, 30 Sekunden. Du machst nur so lange, wie es dir gut tut.', true,
 			'Du atmest ruhig und hältst den Atem Stufe für Stufe etwas länger an. So gewöhnt sich dein Körper langsam an mehr CO2, du wirst gelassener und spürst deinen Körper besser. Die Stufen steigen am Anfang schneller, ein guter Start.' ),
 		'stufen2' => array( 'Stufen-Training 2: Fein abgestuft', 'Wie Stufe 1, aber mit 12 kleineren Schritten (3, 5, 8, 10, 13, 15, 18, 20, 23, 25, 28, 30 Sekunden). Der Zähler steigt langsamer.', true,
@@ -65,7 +65,7 @@ var LISTEN={stufen:[1,3,5,8,10,13,16,20,25,30],stufen2:[3,5,8,10,13,15,18,20,23,
 function istStufen(p){return !!LISTEN[p]}
 var FREI={stufen:6,stufen2:9,stufen3:16};
 function mx_frei(p,i){if(p==="stufen3"&&S&&S.fr!==undefined)return i>=S.fr;return FREI[p]!==undefined&&i>=FREI[p]}
-function mx_max(){return S&&S.prog==="s48"?.8:1}
+function mx_max(){return S&&S.prog==="s48"?.7:1}
 function mx_rest(){if(!S||S.prog==="s46"||S.prog==="s483")return null;var ph=S.ph,t=(Date.now()-S.t0)/1000;
  if(S.prog==="s48"){if(ph.t==="hold")return null;return Math.max(0,120-S.atemzeit-(ph.t==="ready"?0:Math.min(t,ph.d)))}
  var r=0;if(ph.t==="hold")r+=Math.max(0,ph.ziel-t);else r+=Math.max(0,ph.d-t);
@@ -95,7 +95,7 @@ function mx_nextPhase(){var p=S.prog,q=S.queue;
 function mx_setPhase(ph){S.ph=ph;S.t0=Date.now();S.hint="";
  if(ph.t==="ready"){wort.textContent="Mach dich bereit";ball.style.transition="transform .5s";ball.style.transform="scale(.5)";weiter.style.display="none";return}
  mx_vib();
- var but=S.prog==="s48"?"Nur etwa 70 bis 80 % einatmen, ganz leicht und langsam. Der Atem darf fast unmerklich werden.":"";
+ var but=S.prog==="s48"?"<b>Atme nur etwa 70 % ein (sonst 100 %).</b><br><b>Es darf sich nach einer ganz leichten Luftnot anfühlen. Das ist der Kern der Übung.</b><br>Ganz leicht und langsam, der Atem darf fast unmerklich werden.":"";
  if(ph.t==="ein"){wort.textContent="Einatmen";mx_scale(mx_max(),ph.d);weiter.style.display="none";S.hint=but}
  else if(ph.t==="aus"){wort.textContent="Ausatmen";mx_scale(.5,ph.d);weiter.style.display="none";S.hint=but}
  else if(ph.t==="halt"){wort.textContent="Anhalten";weiter.style.display="none"}
