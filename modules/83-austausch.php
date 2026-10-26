@@ -6,7 +6,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function mxax_t( $n ) { global $wpdb; return $wpdb->prefix . 'mxax_' . $n; }
-function mxax_themen() { return array( 'klartraum' => 'Klarträume', 'astral' => 'Astralreisen', 'meditation' => 'Meditation und Atmen', 'traum' => 'Träume', 'frage' => 'Fragen', 'erfolg' => 'Erfolge', 'sonst' => 'Sonstiges' ); }
+function mxax_themen() { return array( 'klartraum' => 'Klarträume', 'astral' => 'Astralreisen', 'meditation' => 'Meditation und Atmen', 'traum' => 'Träume', 'frage' => 'Fragen', 'erfolg' => 'Erfolge', 'aspekt' => 'Aspekte', 'sprung' => 'Realitätssprünge', 'sonst' => 'Sonstiges' ); }
 function mxax_url( $a = array() ) { return mxco_url( array( 'ansicht' => 'austausch' ) + $a ); }
 
 add_action( 'init', function () {

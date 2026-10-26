@@ -34,6 +34,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-10-26' => array(
+			array( 'neu', '<b>Beobachter</b>: Selbstbeobachtung („In welchem Aspekt bin ich gerade?“) mit Wechsel-Eintrag, Erfahrung teilen im Austausch (neue Kategorien Aspekte und Realitätssprünge), eigene Beobachtungen nur für dich, neues Wissen „Jeder Aspekt verhält sich anders“.' ),
+		),
 		'2026-10-25' => array(
 			array( 'neu', '<b>Beobachter</b>: neue Kachel mit zwei Reitern. Aspekte: Rollenwechsel zählen, Wissen und Werkzeug. Realitätssprünge: Bewusstseinsbrüche, Realitätsbrüche und Realitätssprünge festhalten und auswerten.' ),
 			array( 'neu', '<b>Startseite</b>: die vier Beobachter-Zähler zum Antippen stehen neben den Aufgaben, die Wochenchallenge darunter. Am Computer erscheinen sie auch oben auf jeder Unterseite.' ),

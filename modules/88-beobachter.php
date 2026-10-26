@@ -67,6 +67,7 @@ add_action( 'wp_ajax_mxbo_del', function () {
 function mxbo_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	return '<style>'
+	. '.mxbo-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}@media(max-width:760px){.mxbo-duo{grid-template-columns:1fr}}.mxbo textarea{display:block;width:100%;border-radius:12px;border:1px solid #b9a6f5;padding:10px;font:inherit;font-size:16px;margin:8px 0}.mxbo-not{border-top:1px solid #e3defa;padding:8px 0;font-size:15px}.mxbo-not .nx{all:unset;cursor:pointer;float:right;padding:0 6px;color:#8a7fb5}.mxbo-msg{font-size:14px;margin:8px 0 0}'
 	. '.mxbo{color:#14112b;line-height:1.55;font-size:16px}.mxbo *{box-sizing:border-box}.mxbo h2{margin:0 0 4px;font-size:22px;color:#14112b}.mxbo h3{margin:0 0 8px;font-size:18px;color:#14112b}.mxbo h4{margin:12px 0 4px;font-size:16px;color:#14112b}.mxbo p{margin:0 0 10px}'
 	. '.mxbo-lead{color:#5a567a;margin:0 0 14px!important}'
 	. '.mxbo-nav{display:flex;gap:6px;margin:0 0 12px;padding:6px;border-radius:18px;background:linear-gradient(135deg,#2a1670,#5b34d1)}.mxbo-nav button{flex:1 1 0;min-width:0;min-height:46px;border:0;border-radius:13px;background:transparent;color:#e6e1ff;font-weight:700;font-size:15px;cursor:pointer;padding:6px 4px;line-height:1.15;box-shadow:none}.mxbo-nav button.on{background:#fff;color:#2a1670}'
@@ -154,7 +155,8 @@ function mxbo_a_eintragen( $uid ) {
 		. '<input type="text" id="mxbo-eigen" maxlength="60" placeholder="Anderer Aspekt (zum Beispiel: Die Perfektionistin)" aria-label="Anderer Aspekt">'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wo oder mit wem?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-sit-a', mxbo_situationen(), 'Ort oder Person auswählen …' )
 		. '<button type="button" class="mxbo-go" data-k="a">+1 Aspektwechsel eintragen</button></div></div>';
-	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-a">' . mxbo_heute_html( $uid, 'a' ) . '</div></div>';
+	$h = '<div class="mxbo-card"><h3>🔎 Mich selbst beobachten</h3><small>Starte die Beobachtung, bevor der Wechsel passiert: In welchem Aspekt bist du gerade? Wenn du merkst, dass du gewechselt hast, trägst du den neuen Aspekt ein.</small><div id="mxbo-jetzt">' . mxbo_jetzt_html( $uid ) . '</div></div>' . $h;
+	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-a">' . mxbo_heute_html( $uid, 'a' ) . '</div></div>' . mxbo_felder_html( $uid, 'a' );
 }
 
 function mxbo_a_wissen() {
@@ -163,6 +165,10 @@ function mxbo_a_wissen() {
 	. '<p>Das Ego lebt von Vergangenheit und Zukunft. Den jetzigen Moment sieht es „durch die Augen der Vergangenheit“. Der Verstand ist ein Stratege und Taktiker, der seine Position sichern will. Es geht nicht darum, den Verstand loszuwerden. Er ist ein praktisches Werkzeug. Das Ziel ist Flexibilität: ihn ein- und ausschalten zu können, statt von ihm geschaltet zu werden.</p>'
 	. '<p>Das Ego besteht aus vielen <b>Aspekten</b>: Rollen, Charaktere, „Emotionsträger“. Je nach Situation wählt dein Ego einen davon an, meist ohne dass du es merkst.</p>'
 	. '<p>Du kennst das: Mit deinem Partner sprichst du anders als mit deinem Chef, bei einer Behörde wieder anders. Stimme, Gesichtsausdruck, Haltung und sogar das Gefühl ändern sich. Du trägst dann eine andere Rolle, als wärst du kurz ein anderer Mensch.</p></div></details>'
+	. '<details><summary>Jeder Aspekt verhält sich anders</summary><div>'
+	. '<p>Jeder Aspekt hat sein eigenes Gefühl und seine eigene Stimmung. Dazu kommen eine andere <b>Stimme und Stimmlage</b>, eine andere <b>Grundhaltung</b>, eine andere <b>Mimik</b> und andere <b>Gestik</b>. Es wirkt, als wäre es eigentlich eine andere Person.</p>'
+	. '<p>Am einfachsten lernst du das, indem du <b>andere Menschen beobachtest</b>: Wie verändern sich Stimme, Gesicht, Haltung und Bewegungen, wenn jemand vom Gespräch mit einem Freund ins Telefonat mit der Behörde wechselt? Wenn du das bei anderen siehst, erkennst du es auch bei dir.</p>'
+	. '<div class="mxbo-tip"><b>Merkmale zum Hinschauen:</b> Gefühl und Stimmung · Stimme und Stimmlage · Grundhaltung · Mimik · Gestik und Körperhaltung · Wortwahl und Sprechtempo.</div></div></details>'
 	. '<details><summary>Das Rad mit den 12 Kammern</summary><div>'
 	. '<p>Stell dir ein Roulette-Rad mit 12 Kammern vor. Aus diesen wählst du im Alltag ständig die Rolle, die du gerade brauchst. Meist sind es <b>vier Hauptaspekte</b> und <b>acht Nebenaspekte</b>. Mit den vier Hauptaspekten meisterst du den Alltag. In Wahrheit gibt es viel mehr: In der Dissoziation zeigt sich eine riesige „Halle der Aspekte“ mit Hunderten Aspekten. Jeder bringt eine eigene Fähigkeit mit.</p>'
 	. '<h4>Wie kommen die Aspekte aufs Rad?</h4><p>Schon als Kind lernst du, welcher Aspekt bei anderen etwas auslöst, was dir Vorteile bringt. Wer mit dem Schüchternen oder dem Tollpatsch Sympathie bekam, nimmt diesen Aspekt mit ins Erwachsenenleben. Das Ego wählt, was den größten Vorteil verspricht.</p>'
@@ -219,7 +225,7 @@ function mxbo_s_eintragen( $uid ) {
 		. '<textarea id="mxbo-notiz" maxlength="300" placeholder="Was genau war los?" aria-label="Notiz"></textarea>';
 	foreach ( array( 'b' => '', 'r' => 'rot', 's' => 'gold' ) as $k => $cl ) { $a = mxbo_arten()[ $k ]; $h .= '<button type="button" class="mxbo-go ' . $cl . '" data-k="' . $k . '">' . $a[0] . ' ' . esc_html( $a[1] ) . ' eintragen</button><p class="mxbo-q" style="margin:-6px 0 12px">' . esc_html( $a[2] ) . '</p>'; }
 	$h .= '</div>';
-	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-s">' . mxbo_heute_html( $uid, 's' ) . '</div></div>';
+	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-s">' . mxbo_heute_html( $uid, 's' ) . '</div></div>' . mxbo_felder_html( $uid, 's' );
 }
 
 function mxbo_s_wissen() {
@@ -252,6 +258,68 @@ function mxbo_s_werkzeug() {
 	. '<details><summary>10. Wenn es unangenehm wird (Erdung)</summary><div><ol class="mxbo-steps"><li>Öffne die Augen und spüre deine Füße am Boden.</li><li>Benenne fünf Dinge, die du siehst.</li><li>Trink ein Glas Wasser und atme langsam aus.</li><li>Bleib in der Gegenwart. Der Zustand geht vorüber.</li></ol></div></details></div>';
 }
 
+// ---------------------------------------------------------------------------
+// Selbstbeobachtung "Jetzt", Erfahrung teilen (Austausch) und eigene Notizen
+// ---------------------------------------------------------------------------
+function mxbo_jetzt_html( $uid ) {
+	$j = get_user_meta( $uid, 'mxbo_j', true ); $w = is_array( $j ) ? (string) ( $j['w'] ?? '' ) : '';
+	if ( '' === $w ) {
+		return '<p class="mxbo-q" style="margin:8px 0 4px"><b>In welchem Aspekt bin ich gerade?</b></p>' . mxbo_select( 'mxbo-j-start', mxbo_aspekte(), 'Aspekt auswählen …' )
+			. '<button type="button" class="mxbo-go" data-act="start">🔎 Beobachtung starten</button>';
+	}
+	return '<p class="mxbo-q" style="margin:8px 0">Du beobachtest dich seit <b>' . esc_html( wp_date( 'H:i', (int) $j['ts'] ) ) . ' Uhr</b>. Gerade bist du: <b>' . esc_html( $w ) . '</b>.</p>'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Gewechselt? Neuer Aspekt:</b></p>' . mxbo_select( 'mxbo-j-neu', mxbo_aspekte(), 'Neuen Aspekt auswählen …' )
+		. '<button type="button" class="mxbo-go" data-act="wechsel" data-w="' . esc_attr( $w ) . '">🎭 Wechsel eintragen (+1)</button>'
+		. '<button type="button" class="mxbo-go" style="background:#efe9ff;color:#4b2fd0" data-act="stop">Beobachtung beenden</button>';
+}
+function mxbo_notizen( $uid ) { $n = get_user_meta( $uid, 'mxbo_n', true ); return is_array( $n ) ? $n : array(); }
+function mxbo_notizen_html( $uid, $g ) {
+	$h = ''; $n = array_reverse( array_filter( mxbo_notizen( $uid ), function ( $x ) use ( $g ) { return ( $x['g'] ?? '' ) === $g; } ) );
+	foreach ( array_slice( $n, 0, 15 ) as $x ) {
+		$h .= '<div class="mxbo-not"><small>' . esc_html( wp_date( 'j. F, H:i', (int) $x['ts'] ) ) . '</small> <button type="button" class="nx" data-nid="' . esc_attr( $x['id'] ) . '" aria-label="Löschen">✕</button><div>' . nl2br( esc_html( $x['t'] ) ) . '</div></div>';
+	}
+	return $h ? $h : '<p class="mxbo-q">Noch keine eigene Beobachtung gespeichert.</p>';
+}
+function mxbo_felder_html( $uid, $g ) {
+	$ax = function_exists( 'mxax_themen' );
+	$ph = 'a' === $g ? 'Was ist dir bei anderen Aspekten aufgefallen (bei dir oder bei anderen Menschen)?' : 'Was hast du erlebt? Wo hat sich etwas verändert oder gesprungen?';
+	$l = '<div class="mxbo-card">' . ( $ax ? '<h3>💬 Erfahrung teilen</h3><small>Wird im Austausch veröffentlicht, in der Kategorie „' . ( 'a' === $g ? 'Aspekte' : 'Realitätssprünge' ) . '“. Alle in der Community können es lesen.</small>'
+		. '<textarea id="mxbo-teil-' . $g . '" maxlength="2000" rows="5" placeholder="' . esc_attr( $ph ) . '"></textarea><button type="button" class="mxbo-go" data-act="teilen" data-g="' . $g . '">Im Austausch veröffentlichen</button><p class="mxbo-msg" id="mxbo-tm-' . $g . '"></p>'
+		: '<h3>💬 Erfahrung teilen</h3><small>Der Austausch ist gerade nicht aktiv.</small>' ) . '</div>';
+	$r = '<div class="mxbo-card"><h3>📝 Eigene Beobachtungen</h3><small>Nur für dich. Wird nirgends geteilt.</small><textarea id="mxbo-priv-' . $g . '" maxlength="1000" rows="5" placeholder="Deine Notiz …"></textarea>'
+		. '<button type="button" class="mxbo-go" data-act="privat" data-g="' . $g . '">Für mich speichern</button><div id="mxbo-nl-' . $g . '">' . mxbo_notizen_html( $uid, $g ) . '</div></div>';
+	return '<div class="mxbo-duo">' . $l . $r . '</div>';
+}
+add_action( 'wp_ajax_mxbo_jetzt', function () {
+	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+	$w = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['w'] ?? '' ) ) ), 0, 60 );
+	if ( '' === $w ) { delete_user_meta( $uid, 'mxbo_j' ); } else { update_user_meta( $uid, 'mxbo_j', array( 'w' => $w, 'ts' => time() ) ); }
+	wp_send_json_success( array( 'html' => mxbo_jetzt_html( $uid ) ) );
+} );
+add_action( 'wp_ajax_mxbo_nadd', function () {
+	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+	$g = 's' === ( $_POST['g'] ?? '' ) ? 's' : 'a'; $t = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['t'] ?? '' ) ) ), 0, 1000 );
+	if ( '' === $t ) { wp_send_json_error( 'Bitte schreibe zuerst etwas.' ); }
+	$n = mxbo_notizen( $uid ); $n[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 'g' => $g, 't' => $t );
+	if ( count( $n ) > 200 ) { $n = array_slice( $n, -200 ); } update_user_meta( $uid, 'mxbo_n', array_values( $n ) );
+	wp_send_json_success( array( 'html' => mxbo_notizen_html( $uid, $g ) ) );
+} );
+add_action( 'wp_ajax_mxbo_ndel', function () {
+	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+	$id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) ); $g = 'a'; $n = array();
+	foreach ( mxbo_notizen( $uid ) as $x ) { if ( ( $x['id'] ?? '' ) === $id ) { $g = $x['g'] ?? 'a'; } else { $n[] = $x; } }
+	update_user_meta( $uid, 'mxbo_n', $n ); wp_send_json_success( array( 'html' => mxbo_notizen_html( $uid, $g ), 'g' => $g ) );
+} );
+add_action( 'wp_ajax_mxbo_teilen', function () {
+	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+	if ( ! function_exists( 'mxax_t' ) ) { wp_send_json_error( 'Der Austausch ist gerade nicht aktiv.' ); }
+	global $wpdb; $g = 's' === ( $_POST['g'] ?? '' ) ? 's' : 'a'; $t = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['t'] ?? '' ) ) ), 0, 2000 );
+	if ( '' === $t ) { wp_send_json_error( 'Bitte schreibe zuerst etwas.' ); }
+	if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid, 20 ) ) { wp_send_json_error( 'Das waren gerade sehr viele Beiträge. Bitte versuche es später noch einmal.' ); }
+	$wpdb->insert( mxax_t( 'post' ), array( 'user_id' => $uid, 'thema' => 'a' === $g ? 'aspekt' : 'sprung', 'text' => $t, 'datum' => current_time( 'mysql' ) ) );
+	wp_send_json_success( array( 'url' => mxax_url( array( 'thema' => 'a' === $g ? 'aspekt' : 'sprung' ) ) . '#mxax' ) );
+} );
+
 function mxbo_html() {
 	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
 	$js = '<script>(function(){var R=document.getElementById("mxbo");if(!R||R.getAttribute("data-js"))return;R.setAttribute("data-js","1");var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxbo' ) ) . ';'
@@ -265,8 +333,17 @@ function mxbo_html() {
 		. 'function put(id,h){var el=document.getElementById(id);if(el)el.innerHTML=h}'
 		. 'function send(f){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);return fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){put("mxbo-heute-a",j.data.ha);put("mxbo-heute-s",j.data.hs);put("mxbo-aus-a",j.data.aa);put("mxbo-aus-s",j.data.as);return true}alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.");return false}).catch(function(){alert("Keine Verbindung. Bitte versuche es gleich noch einmal.");return false})}'
 		. 'function clr(){R.querySelectorAll(".mxbo-chips button.on").forEach(function(x){x.classList.remove("on")});sel={};var a=document.getElementById("mxbo-eigen");if(a)a.value="";R.querySelectorAll(".mxbo-sel").forEach(function(x){x.value=""});var n=document.getElementById("mxbo-notiz");if(n)n.value=""}'
-		. 'R.addEventListener("click",function(e){var g=e.target.closest(".mxbo-go");if(g){e.preventDefault();var k=g.getAttribute("data-k"),w="",t="",o="";if(k==="a"){var eg=document.getElementById("mxbo-eigen");var as=document.getElementById("mxbo-asp");w=(eg&&eg.value.trim())||(as?as.value:"");var so=document.getElementById("mxbo-sit-a");o=so?so.value:""}else{var ws=document.getElementById("mxbo-chips-s");w=ws?ws.value:"";var nt=document.getElementById("mxbo-notiz");t=nt?nt.value.trim():""}g.disabled=true;send({action:"mxbo_add",k:k,w:w,t:t,o:o}).then(function(ok){g.disabled=false;if(ok){clr();var q=g.textContent;g.textContent="✅ Eingetragen";setTimeout(function(){g.textContent=q},1400)}});return}'
+		. 'R.addEventListener("click",function(e){var g=e.target.closest(".mxbo-go");if(g&&!g.getAttribute("data-act")){e.preventDefault();var k=g.getAttribute("data-k"),w="",t="",o="";if(k==="a"){var eg=document.getElementById("mxbo-eigen");var as=document.getElementById("mxbo-asp");w=(eg&&eg.value.trim())||(as?as.value:"");var so=document.getElementById("mxbo-sit-a");o=so?so.value:""}else{var ws=document.getElementById("mxbo-chips-s");w=ws?ws.value:"";var nt=document.getElementById("mxbo-notiz");t=nt?nt.value.trim():""}g.disabled=true;send({action:"mxbo_add",k:k,w:w,t:t,o:o}).then(function(ok){g.disabled=false;if(ok){clr();var q=g.textContent;g.textContent="✅ Eingetragen";setTimeout(function(){g.textContent=q},1400)}});return}'
 		. 'var d=e.target.closest(".x[data-id]");if(d){e.preventDefault();if(confirm("Eintrag löschen?"))send({action:"mxbo_del",id:d.getAttribute("data-id")})}});'
+		. 'function ax(f,cb){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){cb(j.data)}else{alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.")}}).catch(function(){alert("Keine Verbindung. Bitte versuche es gleich noch einmal.")})}'
+		. 'function jz(d){put("mxbo-jetzt",d.html)}'
+		. 'R.addEventListener("click",function(e){var nx=e.target.closest(".nx[data-nid]");if(nx){e.preventDefault();if(confirm("Notiz löschen?"))ax({action:"mxbo_ndel",id:nx.getAttribute("data-nid")},function(d){put("mxbo-nl-"+d.g,d.html)});return}var b=e.target.closest("[data-act]");if(!b)return;e.preventDefault();var a=b.getAttribute("data-act"),g=b.getAttribute("data-g"),v;'
+		. 'if(a==="start"){v=document.getElementById("mxbo-j-start").value;if(!v){alert("Bitte wähle zuerst einen Aspekt aus.");return}ax({action:"mxbo_jetzt",w:v},jz)}'
+		. 'else if(a==="stop"){ax({action:"mxbo_jetzt",w:""},jz)}'
+		. 'else if(a==="wechsel"){v=document.getElementById("mxbo-j-neu").value;if(!v){alert("Bitte wähle den neuen Aspekt aus.");return}send({action:"mxbo_add",k:"a",w:v,t:"Vorher: "+b.getAttribute("data-w"),o:""}).then(function(ok){if(ok)ax({action:"mxbo_jetzt",w:v},jz)})}'
+		. 'else if(a==="privat"){var pt=document.getElementById("mxbo-priv-"+g);ax({action:"mxbo_nadd",g:g,t:pt.value},function(d){pt.value="";put("mxbo-nl-"+g,d.html)})}'
+		. 'else if(a==="teilen"){var tt=document.getElementById("mxbo-teil-"+g);ax({action:"mxbo_teilen",g:g,t:tt.value},function(d){tt.value="";var m=document.getElementById("mxbo-tm-"+g);if(m)m.innerHTML="✅ Veröffentlicht. <a href=\""+d.url+"\">Im Austausch ansehen</a>"})}'
+		. '});'
 		. '})();</script>';
 	$sub = '<div class="mxbo-sub"><button type="button" data-s="eintragen">Eintragen</button><button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
 	return mxbo_css() . '<div class="mxbo" id="mxbo"><h2>🎭 Beobachter</h2><p class="mxbo-lead">Werde zum Beobachter deiner selbst: Wie oft wechselst du deine Aspekte? Wo ändert sich eine Kleinigkeit, wo springt die Realität? Nur du siehst deine Einträge.</p>'
