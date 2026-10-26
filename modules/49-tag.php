@@ -218,10 +218,17 @@ function mxtg_werte( $uid ) {
 	foreach ( $d as $e ) { if ( mxtg_tag_aktiv( $e ) ) { $w['tage']++; } if ( ! empty( $e['k'] ) ) { $w['karten']++; } if ( ! empty( $e['c'] ) && is_array( $e['c'] ) ) { $w['checkins'] += count( $e['c'] ); } }
 	$w['serie_max'] = max( mxtg_serie_max( $d ), mxtg_serie( $uid ) );
 	foreach ( array( 'reality', 'bewusst', 'atem', 'meditation', 'dankbarkeit' ) as $s ) { $w[ $s ] = mxtg_zsumme( $uid, $s ); }
-	$w['punkte'] = $w['tage'] * 10 + $w['karten'] * 3 + $w['checkins'] * 3 + (int) floor( ( $w['reality'] + $w['bewusst'] + $w['atem'] + $w['meditation'] + $w['dankbarkeit'] ) / 5 );
+	// Beobachter: Aspektwechsel, Brüche, Sprünge (Zähler), Trigger und Glaubenssätze
+	$w['asp'] = 0; $w['bb'] = 0; $w['rb'] = 0; $w['rs'] = 0; $w['trigger'] = 0; $w['glaub'] = 0; $w['gef'] = 0; $w['gef_kl'] = 0; $w['nacht'] = 0;
+	if ( function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_zaehlen' ) ) { $bz = mxbo_zaehlen( mxbo_alle( $uid ) ); $w['asp'] = (int) $bz['a']; $w['bb'] = (int) $bz['b']; $w['rb'] = (int) $bz['r']; $w['rs'] = (int) $bz['s']; }
+	$lb = get_user_meta( $uid, 'mxtb_e', true ); if ( is_array( $lb ) ) { foreach ( $lb as $e ) { if ( is_array( $e ) && ! empty( $e['trig'] ) && is_array( $e['trig'] ) ) { $w['trigger'] += count( $e['trig'] ); } } }
+	$gs = get_user_meta( $uid, 'mxbo_gs', true ); $w['glaub'] = is_array( $gs ) ? count( $gs ) : 0;
+	$gn = get_user_meta( $uid, 'mxg_nutz', true ); if ( is_array( $gn ) ) { foreach ( $gn as $k => $zs ) { $n = is_array( $zs ) ? count( $zs ) : 0; $w['gef'] += $n; if ( 'klartraum' === $k ) { $w['gef_kl'] = $n; } } }
+	$nt = get_user_meta( $uid, 'mxnl_tag', true ); if ( is_array( $nt ) ) { foreach ( $nt as $l ) { if ( ! empty( $l ) ) { $w['nacht']++; } } }
+	$w['punkte'] = $w['tage'] * 10 + $w['karten'] * 3 + $w['checkins'] * 3 + $w['trigger'] * 3 + $w['glaub'] * 3 + (int) floor( ( $w['reality'] + $w['bewusst'] + $w['atem'] + $w['meditation'] + $w['dankbarkeit'] + $w['asp'] + $w['bb'] + $w['rb'] + $w['rs'] ) / 5 );
 	return $w;
 }
-function mxtg_level_liste() { return array( array( 0, 'Neugieriger' ), array( 30, 'Beobachter' ), array( 90, 'Suchender' ), array( 180, 'Wanderer' ), array( 300, 'Reisender' ), array( 480, 'Wissender' ), array( 720, 'Klarträumer' ), array( 1050, 'Eingeweihter' ), array( 1500, 'Meister der Aufmerksamkeit' ) ); }
+function mxtg_level_liste() { return array( array( 0, 'Neugieriger' ), array( 30, 'Beobachter' ), array( 90, 'Suchender' ), array( 180, 'Wanderer' ), array( 320, 'Reisender' ), array( 520, 'Wissender' ), array( 800, 'Klarträumer' ), array( 1200, 'Eingeweihter' ), array( 1800, 'Meister der Aufmerksamkeit' ) ); }
 function mxtg_level( $p ) {
 	$l = mxtg_level_liste(); $i = 0; foreach ( $l as $n => $x ) { if ( $p >= $x[0] ) { $i = $n; } }
 	$nxt = $l[ $i + 1 ] ?? null; $von = $l[ $i ][0];
@@ -248,6 +255,24 @@ function mxtg_abzeichen( $w ) {
 		array( '🙏', '30 Mal dankbar', '30 Momente der Dankbarkeit', ( $w['dankbarkeit'] ?? 0 ) >= 30 ),
 		array( '⭐', '50 Tage dabei', 'An 50 verschiedenen Tagen aktiv gewesen', $w['tage'] >= 50 ),
 		array( '🏆', '200 Tage dabei', 'An 200 verschiedenen Tagen aktiv gewesen', $w['tage'] >= 200 ),
+		array( '🎭', '10 Aspektwechsel', '10 Aspektwechsel bemerkt', $w['asp'] >= 10 ),
+		array( '🎭', '100 Aspektwechsel', '100 Aspektwechsel bemerkt', $w['asp'] >= 100 ),
+		array( '🎭', '500 Aspektwechsel', '500 Aspektwechsel bemerkt', $w['asp'] >= 500 ),
+		array( '🌀', '10 Bewusstseinsbrüche', '10 Bewusstseinsbrüche eingetragen', $w['bb'] >= 10 ),
+		array( '🌀', '50 Bewusstseinsbrüche', '50 Bewusstseinsbrüche eingetragen', $w['bb'] >= 50 ),
+		array( '⚡', '10 Realitätsbrüche', '10 Realitätsbrüche eingetragen', $w['rb'] >= 10 ),
+		array( '⚡', '50 Realitätsbrüche', '50 Realitätsbrüche eingetragen', $w['rb'] >= 50 ),
+		array( '🔀', '10 Realitätssprünge', '10 Realitätssprünge eingetragen', $w['rs'] >= 10 ),
+		array( '🔀', '30 Realitätssprünge', '30 Realitätssprünge eingetragen', $w['rs'] >= 30 ),
+		array( '⚡', '10 Trigger erkannt', '10 Trigger im Beobachter eingetragen', $w['trigger'] >= 10 ),
+		array( '⚡', '50 Trigger erkannt', '50 Trigger im Beobachter eingetragen', $w['trigger'] >= 50 ),
+		array( '💭', '10 Glaubenssätze', '10 Glaubenssätze gesammelt', $w['glaub'] >= 10 ),
+		array( '💭', '30 Glaubenssätze', '30 Glaubenssätze gesammelt', $w['glaub'] >= 30 ),
+		array( '🎧', 'Erste geführte Meditation', 'Eine geführte Meditation gehört', $w['gef'] >= 1 ),
+		array( '🎧', '30 geführte Meditationen', '30 Mal eine geführte Meditation gehört', $w['gef'] >= 30 ),
+		array( '🌌', 'Klartraum-Meditation 10 Mal', 'Die Einschlafmeditation für Klarträume 10 Mal gehört', $w['gef_kl'] >= 10 ),
+		array( '🌙', '30 Tage Nachtlabor', 'An 30 Tagen im Nachtlabor aktiv gewesen', $w['nacht'] >= 30 ),
+		array( '🌙', '90 Tage Nachtlabor', 'An 90 Tagen im Nachtlabor aktiv gewesen', $w['nacht'] >= 90 ),
 	);
 }
 function mxtg_level_css() {
