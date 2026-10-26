@@ -344,8 +344,8 @@ function mxap_stat() {
 		array( number_format_i18n( $d['aktiv30'] ), 'aktiv in den letzten 30 Tagen (' . $p( $d['aktiv30'], $d['gestartet'] ) . ')' ),
 		array( number_format_i18n( $d['buddy'] ), 'Buddy-Paare' ),
 	) );
-	$z = array(); foreach ( $d['bereiche'] as $n => $x ) { $z[] = array( $n, (int) $x[0], (int) $x[1], (int) $x[2] ); }
-	$h .= '<div class="mxk-card"><h3>Was wird genutzt</h3><p class="mxk-small" style="margin:0 0 8px">Personen in 7 und 30 Tagen, Einträge in 30 Tagen.</p>' . mxap_tabelle( array( 'Bereich', '7 T', '30 T', 'Einträge' ), $z ) . '</div>';
+	$z = array(); $i = 0; $nb = count( $d['bereiche'] ); foreach ( $d['bereiche'] as $n => $x ) { $i++; $z[] = array( $i . '. ' . $n, (int) $x[0], (int) $x[1], (int) $x[2] ); }
+	$h .= '<div class="mxk-card"><h3>Was wird genutzt: ' . (int) $nb . ' Bereiche</h3><p class="mxk-small" style="margin:0 0 8px">Es sind ' . (int) $nb . ' Zeilen, die letzte hat die Nummer ' . (int) $nb . '. Personen in 7 und 30 Tagen, Einträge in 30 Tagen.</p>' . mxap_tabelle( array( 'Bereich', '7 T', '30 T', 'Einträge' ), $z ) . '</div>';
 	$wk = array(); for ( $i = 7; $i >= 0; $i-- ) { $wk[ strtotime( 'monday this week', time() - $i * WEEK_IN_SECONDS ) ] = 0; }
 	$keys = array_keys( $wk );
 	foreach ( $d['start'] as $ts ) { foreach ( array_reverse( $keys ) as $kv ) { if ( $ts >= $kv ) { $wk[ $kv ]++; break; } } }

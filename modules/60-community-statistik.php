@@ -98,8 +98,9 @@ function mxcs_seite() {
 	foreach ( $kart as $k ) { echo '<div><b>' . number_format_i18n( $k[0] ) . '</b><span>' . esc_html( $k[1] ) . '</span></div>'; }
 	echo '</div><p class="description">Aktiv heißt: irgendein Bereich der Community genutzt (Tagebuch, Beitrag, Austausch, Traumjournal, Logbuch, Nachtlabor, Beobachter, Buddy, Zähler und mehr). Kurs-Fortschritt zählt nicht dazu.</p>';
 
-	echo '<h2>Was wird genutzt (letzte 30 Tage)</h2><table class="widefat striped" style="max-width:820px"><thead><tr><th>Bereich</th><th>Personen letzte 7 Tage</th><th>Personen letzte 30 Tage</th><th>Einträge letzte 30 Tage</th></tr></thead><tbody>';
-	foreach ( $d['bereiche'] as $n => $x ) { echo '<tr><td>' . esc_html( $n ) . '</td><td>' . (int) $x[0] . '</td><td>' . (int) $x[1] . '</td><td>' . (int) $x[2] . '</td></tr>'; }
+	$nb = count( $d['bereiche'] ); $nk = 0; foreach ( $d['bereiche'] as $n => $x ) { if ( 0 === strpos( $n, 'KI-Analyse' ) ) { $nk++; } }
+	echo '<h2>Was wird genutzt (letzte 30 Tage)</h2><p><b>' . (int) $nb . ' Bereiche in der Liste</b> (davon ' . (int) ( $nb - $nk ) . ' Community-Bereiche und ' . (int) $nk . ' Zeilen zur KI-Analyse). Zähle unten nach: Die letzte Zeile muss die Nummer ' . (int) $nb . ' haben.</p><table class="widefat striped" style="max-width:820px"><thead><tr><th>Nr.</th><th>Bereich</th><th>Personen letzte 7 Tage</th><th>Personen letzte 30 Tage</th><th>Einträge letzte 30 Tage</th></tr></thead><tbody>';
+	$i = 0; foreach ( $d['bereiche'] as $n => $x ) { $i++; echo '<tr><td>' . $i . '.</td><td>' . esc_html( $n ) . '</td><td>' . (int) $x[0] . '</td><td>' . (int) $x[1] . '</td><td>' . (int) $x[2] . '</td></tr>'; }
 	echo '</tbody></table>';
 
 	// Neue Starter pro Woche (letzte 8 Wochen)

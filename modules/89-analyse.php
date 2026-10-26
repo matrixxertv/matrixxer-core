@@ -19,8 +19,7 @@ function mxan_quellen() {
 		'zeichen' => array( '🔮 Traumzeichen', 'Wiederkehrende Symbole aus deinen Träumen', function_exists( 'mxtr_t' ) ),
 		'nacht' => array( '🧪 Nachtlabor', 'An welchen Tagen du Übungen abgehakt hast', function_exists( 'mxnl_ticks' ) ),
 		'stimm' => array( '😊 Stimmung und Tageseindrücke', 'Smileys morgens, mittags, abends', function_exists( 'mxtg_daten' ) ),
-		'logb' => array( '📓 Logbuch (ohne Zyklus)', 'Ernährung, Bewegung, Schlaf, Trigger, Beziehung und mehr', function_exists( 'mxtb_set' ) ),
-		'zyklus' => array( '🌸 Logbuch: Zyklus und Intimes', 'Zyklusdaten, Beschwerden und ob du intim warst', function_exists( 'mxtb_set' ) ),
+		'@logbuch' => array(),
 		'wochen' => array( '📅 52-Wochen-Journal', 'Deine Journal-Einträge im Wochenprogramm', function_exists( 'mxco_t' ) ),
 		'austausch' => array( '💬 Austausch und Antworten', 'Deine Beiträge und Antworten in der Community', function_exists( 'mxax_t' ) || function_exists( 'mxco_t' ) ),
 		'zaehl' => array( '🔢 Zähler und Atmen', 'Reality Check, Meditation, Atemübungen und Bestzeiten', function_exists( 'mxz_t' ) ),
@@ -28,6 +27,12 @@ function mxan_quellen() {
 		'alma' => array( '🦋 Gespräche mit Alma', 'Gedächtnis und deine Nachrichten', $a && function_exists( 'mxtf_ok' ) ),
 		'luna' => array( '🌙 Gespräche mit Luna', 'Gedächtnis, Notizen und deine Nachrichten', $a && function_exists( 'mxkt_ok' ) ),
 	);
+	if ( function_exists( 'mxtb_bausteine' ) ) { // Logbuch: jeder Baustein einzeln, z. B. Beziehung
+		$lb = array( 'lb_basis' => array( '📓 Logbuch: Stimmung, Energie und Freitext', 'Smiley-Stimmung, Energie und dein Text zum Tag', true ) );
+		foreach ( mxtb_bausteine() as $bid => $b ) { $kurz = preg_split( '/(?<=[.?!])\s/u', (string) $b[2] ); $lb[ 'lb_' . $bid ] = array( $b[0] . ' Logbuch: ' . $b[1], trim( (string) ( $kurz[0] ?? '' ) ), true ); }
+		$lb['lb_eigen'] = array( '✏️ Logbuch: Eigene Felder', 'Felder, die du dir selbst im Logbuch angelegt hast', true );
+		$neu = array(); foreach ( $q as $k => $x ) { if ( '@logbuch' === $k ) { $neu += $lb; } else { $neu[ $k ] = $x; } } $q = $neu;
+	} else { unset( $q['@logbuch'] ); }
 	return array_filter( $q, function ( $x ) { return ! empty( $x[2] ); } );
 }
 // Gespeicherte Freigaben der Person. Ohne gespeicherte Einstellung ist NICHTS erlaubt (nur die Administratorin hat vorab alles freigegeben)
@@ -38,7 +43,23 @@ function mxan_einst( $uid ) {
 	return array( 'q' => array(), 'profil' => 0, 'auto' => 0, 'ts' => 0 );
 }
 function mxan_erlaubt( $uid ) { $e = mxan_einst( $uid ); $v = array(); foreach ( array_keys( mxan_quellen() ) as $k ) { $v[ $k ] = in_array( $k, (array) $e['q'], true ); } return $v; }
-function mxan_ohne_zyklus( $x ) { if ( ! is_array( $x ) ) { return $x; } $o = array(); foreach ( $x as $k => $v ) { if ( is_string( $k ) && 0 === strpos( $k, 'zy' ) ) { continue; } $o[ $k ] = mxan_ohne_zyklus( $v ); } return $o; }
+// Logbuch-Eintraege auf die erlaubten Bausteine kuerzen
+function mxan_lb_filter( $lb, $E ) {
+	$map = array( 'ern_m' => 'ernaehrung', 'sp_m' => 'sport', 'mi_z' => 'mittel', 'pr_n' => 'praxis' );
+	foreach ( mxtb_bausteine() as $bid => $b ) { foreach ( array_keys( $b[3] ) as $k ) { $map[ $k ] = $bid; } }
+	$o = array();
+	foreach ( $lb as $d => $x ) {
+		if ( ! is_array( $x ) ) { continue; } $n = array();
+		if ( $E( 'lb_basis' ) ) { foreach ( array( 'st', 'en', 'tx' ) as $k ) { if ( isset( $x[ $k ] ) ) { $n[ $k ] = $x[ $k ]; } } }
+		if ( $E( 'lb_trigger' ) && ! empty( $x['trig'] ) ) { $n['trig'] = $x['trig']; }
+		foreach ( (array) ( $x['f'] ?? array() ) as $k => $v ) {
+			$bid = $map[ $k ] ?? ( 0 === strpos( (string) $k, 'tr_' ) ? 'trigger' : ( 0 === strpos( (string) $k, 'e_' ) ? 'eigen' : '' ) );
+			if ( '' !== $bid && $E( 'lb_' . $bid ) ) { $n['f'][ $k ] = $v; }
+		}
+		if ( $n ) { $o[ $d ] = $n; }
+	}
+	return $o;
+}
 function mxan_kurz( $t, $n ) { $t = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $t ) ) ); return function_exists( 'mb_substr' ) ? mb_substr( $t, 0, $n ) : substr( $t, 0, $n ); }
 function mxan_kuerzen_rek( $x, $n ) { if ( is_array( $x ) ) { foreach ( $x as $k => $v ) { $x[ $k ] = mxan_kuerzen_rek( $v, $n ); } return $x; } return is_string( $x ) ? mxan_kurz( $x, $n ) : $x; }
 function mxan_meta( $uid, $k ) { $v = get_user_meta( $uid, $k, true ); return is_array( $v ) ? $v : array(); }
@@ -114,8 +135,9 @@ function mxan_sammeln( $uid, $mit_logbuch = true ) {
 	if ( $E( 'stimm' ) && $st ) { ksort( $st ); $o[] = 'STIMMUNG (Datum Tageszeit:1 schlecht bis 5 sehr gut): ' . implode( ', ', array_slice( $st, 0, 120 ) ); }
 	// Logbuch
 	$lb = mxan_meta( $uid, 'mxtb_e' ); $lb = array_filter( $lb, function ( $x, $d ) use ( $von ) { return $d >= $von; }, ARRAY_FILTER_USE_BOTH );
-	if ( $E( 'logb' ) && $lb && $mit_logbuch ) { krsort( $lb ); $lb = array_slice( $lb, 0, 30, true ); if ( ! $E( 'zyklus' ) ) { $lb = mxan_ohne_zyklus( $lb ); } $j = wp_json_encode( mxan_kuerzen_rek( $lb, 140 ), JSON_UNESCAPED_UNICODE ); $o[] = 'LOGBUCH (Tage mit Einträgen: Ernährung, Bewegung, Schlaf, Trigger u.a., als Rohdaten):' . "\n" . mxan_kurz( $j, 7000 ); }
-	if ( $E( 'zyklus' ) ) {
+	$lb = $lb ? mxan_lb_filter( $lb, $E ) : array();
+	if ( $lb && $mit_logbuch ) { krsort( $lb ); $lb = array_slice( $lb, 0, 30, true ); $j = wp_json_encode( mxan_kuerzen_rek( $lb, 140 ), JSON_UNESCAPED_UNICODE ); $o[] = 'LOGBUCH (nur die von der Person freigegebenen Bereiche, Tage mit Einträgen, als Rohdaten):' . "\n" . mxan_kurz( $j, 7000 ); }
+	if ( $E( 'lb_zyklus' ) ) {
 		$zs = mxan_meta( $uid, 'mxtb_s' ); $zz = array();
 		foreach ( array( 'zyk' => 'Periodenbeginn', 'ov' => 'Eisprung', 'pe' => 'Periode', 'in' => 'intim' ) as $k => $lab ) { $d = array_filter( array_map( 'strval', (array) ( $zs[ $k ] ?? array() ) ), function ( $x ) use ( $von ) { return $x >= $von; } ); sort( $d ); if ( $d ) { $zz[] = $lab . ': ' . implode( ', ', array_slice( $d, -40 ) ); } }
 		if ( $zz ) { $o[] = 'ZYKLUS UND INTIMES (Daten):' . "\n" . implode( "\n", $zz ); }
@@ -163,7 +185,7 @@ add_action( 'admin_post_mxan_neu', function () {
 	$zurueck = isset( $_POST['zurueck'] ) ? esc_url_raw( wp_unslash( $_POST['zurueck'] ) ) : admin_url();
 	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true );
 	if ( $l && time() - $l < 4 * MINUTE_IN_SECONDS ) { wp_safe_redirect( add_query_arg( 'mxan', 'laeuft', $zurueck ) . '#mxan' ); exit; }
-	$t = mxan_meta( $uid, 'mxan_t' ); if ( ! empty( $t['ts'] ) && time() < (int) $t['ts'] + 7 * DAY_IN_SECONDS ) { wp_safe_redirect( add_query_arg( 'mxan', 'woche', $zurueck ) . '#mxan' ); exit; }
+	$t = mxan_meta( $uid, 'mxan_t' ); if ( ! current_user_can( 'manage_options' ) && ! empty( $t['ts'] ) && time() < (int) $t['ts'] + 7 * DAY_IN_SECONDS ) { wp_safe_redirect( add_query_arg( 'mxan', 'woche', $zurueck ) . '#mxan' ); exit; }
 	$ei = mxan_einst( $uid ); if ( ! $ei['q'] ) { wp_safe_redirect( add_query_arg( 'mxan', 'keine', $zurueck ) . '#mxan' ); exit; }
 	update_user_meta( $uid, 'mxan_laeuft', time() ); delete_user_meta( $uid, 'mxan_fehler' );
 	// Zuerst zurueckleiten und die Verbindung beenden, danach laeuft die KI im Hintergrund weiter (die Seite wartet nicht)
@@ -191,7 +213,7 @@ function mxan_einst_html( $uid ) {
 	$h .= '<div class="mxk-card"><h3 style="margin-top:0">🧠 KI-Analyse: Was darf die KI lesen?</h3><p class="mxk-small">Die „Meine Analyse“ wird von einer KI (Claude) geschrieben. Dafür werden die Daten, die du hier anhakst, an die KI gesendet. <b>Ohne Haken wird nichts gelesen und nichts gesendet.</b> Gelesen werden nur deine eigenen Daten, seit du dabei bist (höchstens 120 Tage). Du kannst jeden Haken jederzeit wieder entfernen.</p></div>';
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxan_einst"><input type="hidden" name="zurueck" value="einstellungen"><input type="hidden" name="k" value="analyse">' . wp_nonce_field( 'mxan_einst', '_wpnonce', true, false );
 	$h .= '<div class="mxk-card"><h3 style="margin-top:0">Datenquellen</h3><p class="mxk-small" style="margin-top:0"><a href="#" onclick="document.querySelectorAll(\'.mxan-q\').forEach(function(c){c.checked=true});return false">Alle anhaken</a> · <a href="#" onclick="document.querySelectorAll(\'.mxan-q\').forEach(function(c){c.checked=false});return false">Alle abwählen</a></p>';
-	foreach ( mxan_quellen() as $k => $x ) { $h .= '<label class="mxan-c"><input class="mxan-q" type="checkbox" name="q[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $e['q'], true ) ? ' checked' : '' ) . '><span><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></span></label>'; }
+	$gr = 0; foreach ( mxan_quellen() as $k => $x ) { if ( 0 === strpos( $k, 'lb_' ) && ! $gr ) { $gr = 1; $h .= '</div><div class="mxk-card"><h3 style="margin-top:0">📓 Logbuch: genau auswählen</h3><p class="mxk-small" style="margin-top:0">Du entscheidest je Bereich. Wenn die KI z. B. deine Beziehung nicht auswerten soll, lass genau diesen Haken leer.</p>'; } $h .= '<label class="mxan-c"><input class="mxan-q" type="checkbox" name="q[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $e['q'], true ) ? ' checked' : '' ) . '><span><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></span></label>'; }
 	$h .= '</div><div class="mxk-card"><h3 style="margin-top:0">Auswertung</h3>'
 		. '<label class="mxan-c"><input type="checkbox" name="profil" value="1"' . ( $e['profil'] ? ' checked' : '' ) . '><span><b>Kurzes Profil dazu schreiben</b><small>Eine vorsichtige Einschätzung, was gut läuft und woran du arbeiten könntest</small></span></label>'
 		. '<label class="mxan-c"><input type="checkbox" name="auto" value="1"' . ( $e['auto'] ? ' checked' : '' ) . '><span><b>Automatisch alle 7 Tage neu schreiben</b><small>Sonst startest du sie selbst per Knopf (auch dann nur einmal alle 7 Tage)</small></span></label></div>'
@@ -224,15 +246,17 @@ function mxan_karte_html( $zurueck ) {
 	$ei = mxan_einst( $uid ); $su = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse' ) ) : '';
 	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true ); $laeuft = $l && time() - $l < 4 * MINUTE_IN_SECONDS; $fe = (string) get_user_meta( $uid, 'mxan_fehler', true );
 	if ( $l && ! $laeuft && '' === $fe ) { $fe = 'Die letzte Erstellung wurde unterbrochen, bevor ein Text fertig war. Bitte versuche es noch einmal.'; }
-	$frei = empty( $d['ts'] ) || time() >= (int) $d['ts'] + 7 * DAY_IN_SECONDS;
+	$frei = current_user_can( 'manage_options' ) || empty( $d['ts'] ) || time() >= (int) $d['ts'] + 7 * DAY_IN_SECONDS;
 	if ( 'keine' === $m ) { $h .= '<p class="mxk-fehler"><b>Es ist noch nichts angehakt.</b> Die KI liest nichts, solange du keine Daten freigibst.</p>'; }
 	if ( $laeuft ) { $h .= '<p class="mxk-msg"><b>⏳ Die Analyse wird gerade geschrieben.</b> Das dauert etwa eine Minute. Diese Seite lädt sich selbst neu.</p><script>setTimeout(function(){location.reload()},8000)</script>'; }
 	elseif ( '' !== $fe ) { $h .= '<p class="mxk-fehler"><b>Das hat nicht geklappt:</b> ' . esc_html( $fe ) . '</p>'; }
 	if ( ! empty( $d['text'] ) ) { $h .= '<p class="mxk-small"><b>Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) . '</b></p>' . mxan_text_html( $d['text'] ); }
 	elseif ( ! $laeuft ) { $h .= '<p>Noch keine Analyse erstellt. Tippe auf den Knopf, dann liest die KI deine Daten und schreibt sie. Das dauert etwa eine Minute.</p>'; }
-	$lnk = '<p class="mxk-small" style="margin-top:10px">' . ( $su ? '<a href="' . esc_url( $su ) . '">⚙️ Einstellungen: Was darf die KI lesen?</a>' : 'Einstellungen: Was darf die KI lesen? (Einstellungen → KI-Analyse)' ) . '</p>';
+	$lnk = '';
+	$grosz = '<div style="background:#ede7ff;border:3px solid #5b34d1;border-radius:14px;padding:16px;margin:12px 0"><p style="margin:0 0 8px;font-size:17px;font-weight:800;color:#2a1f5c">🔒 Ohne Angaben keine Analyse. Es wird nur genutzt, was du freigibst. Ohne Freigaben keine Analyse.</p>' . ( $su ? '<a href="' . esc_url( $su ) . '" style="display:block;text-align:center;text-decoration:none;background:#e65100;color:#fff;font-size:20px;font-weight:800;padding:16px;border-radius:12px;line-height:1.3">⚙️ Einstellungen: Was darf die KI lesen?</a>' : '<p style="margin:0;font-weight:800">Einstellungen → KI-Analyse: Was darf die KI lesen?</p>' ) . '</div>'; $h .= $grosz;
 	$btn = $su ? '<a href="' . esc_url( $su ) . '" class="mxk-btn" style="display:inline-block;text-decoration:none;margin-top:8px;background:#e65100">⚙️ Jetzt in den Einstellungen anhaken</a>' : '';
-	if ( ! $ei['q'] && ! $laeuft ) { return $h . '<div style="background:#fff3e0;border:3px solid #e65100;border-radius:14px;padding:16px;margin:12px 0"><p style="margin:0 0 6px;font-size:18px;font-weight:800;color:#bf360c">⚠️ Bitte zuerst anhaken, was die KI nutzen darf</p><p style="margin:0;color:#3e2723">Bevor die Analyse gestartet werden kann, musst du in den Einstellungen bei <b>KI-Analyse</b> jede Datenquelle anhaken, die die KI lesen darf. Ohne Haken liest und sendet sie nichts.</p>' . $btn . '</div></div>'; }
+	if ( ! $ei['q'] && ! $laeuft ) { return $h . '<div style="display:none"></div>' . '<p style="font-weight:800;color:#bf360c">⚠️ Noch nichts angehakt. Hake zuerst in den Einstellungen an, was die KI nutzen darf.</p></div>'; }
+	if ( false ) { return $h . '<div style="background:#fff3e0;border:3px solid #e65100;border-radius:14px;padding:16px;margin:12px 0"><p style="margin:0 0 6px;font-size:18px;font-weight:800;color:#bf360c">⚠️ Bitte zuerst anhaken, was die KI nutzen darf</p><p style="margin:0;color:#3e2723">Bevor die Analyse gestartet werden kann, musst du in den Einstellungen bei <b>KI-Analyse</b> jede Datenquelle anhaken, die die KI lesen darf. Ohne Haken liest und sendet sie nichts.</p>' . $btn . '</div></div>'; }
 	$anz = count( $ei['q'] ); $hinw = '<div style="background:#fff3e0;border:2px solid #e65100;border-radius:12px;padding:12px;margin:12px 0"><p style="margin:0;color:#3e2723"><b>Vor dem Start prüfen:</b> Die KI darf aktuell <b>' . (int) $anz . ' von ' . (int) count( mxan_quellen() ) . '</b> Datenquellen lesen. Bitte kontrolliere in den Einstellungen, ob alles angehakt ist, was genutzt werden darf.</p>' . $btn . '</div>';
 	if ( ! $laeuft && $frei ) { $h .= $hinw; }
 	if ( ! $laeuft && ! $frei ) { return $h . '<p class="mxk-small" style="margin-top:12px"><b>🌙 Komm nächste Woche wieder.</b> Die Analyse gibt es einmal alle 7 Tage. Die nächste ist ab ' . esc_html( wp_date( 'l, j. F', (int) $d['ts'] + 7 * DAY_IN_SECONDS ) ) . ' möglich.</p>' . $lnk . '</div>'; }
