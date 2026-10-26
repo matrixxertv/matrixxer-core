@@ -260,16 +260,23 @@ function mxtg_level_css() {
 // Gemeinsame Wochen-Challenge: alle Mitglieder zaehlen auf ein Ziel ein, jede Woche eine neue
 // ---------------------------------------------------------------------------
 function mxtg_ch_standard() {
-	return "Gemeinsam wach | reality | 300 | Reality Checks\nGemeinsam bewusst | bewusst | 300 | bewusste Momente\nGemeinsam still | meditation | 600 | Minuten Meditation\nGemeinsam atmen | atem | 600 | Minuten Atmen\nGemeinsam dankbar | dankbarkeit | 200 | Momente der Dankbarkeit";
+	return "Gemeinsam wach | reality | 300 | Reality Checks\nGemeinsam bewusst | bewusst | 300 | bewusste Momente\nGemeinsam still | meditation | 100 | Minuten Meditation\nGemeinsam atmen | atem | 250 | Minuten Atmen\nGemeinsam dankbar | dankbarkeit | 300 | Momente der Dankbarkeit";
 }
 function mxtg_dank_sicher() {
 	if ( get_option( 'mxtg_dank_16511' ) ) { return; }
 	update_option( 'mxtg_dank_16511', 1, false );
 	$txt = (string) get_option( 'mxtg_challenges', '' );
 	if ( '' === trim( $txt ) || false !== strpos( $txt, 'dankbarkeit' ) ) { return; }
-	update_option( 'mxtg_challenges', rtrim( $txt ) . "\nGemeinsam dankbar | dankbarkeit | 200 | Momente der Dankbarkeit", false );
+	update_option( 'mxtg_challenges', rtrim( $txt ) . "\nGemeinsam dankbar | dankbarkeit | 300 | Momente der Dankbarkeit", false );
 }
 add_action( 'init', 'mxtg_dank_sicher', 12 );
+// Einmalig: neue Standardziele (Meditation 100, Atmen 250, Dankbarkeit 300). Nur die alten Standardwerte werden ersetzt, selbst geänderte Zahlen bleiben.
+add_action( 'init', function () {
+	if ( get_option( 'mxtg_ziele_v2' ) ) { return; } update_option( 'mxtg_ziele_v2', 1, false );
+	$txt = (string) get_option( 'mxtg_challenges', '' ); if ( '' === trim( $txt ) ) { return; }
+	$n = preg_replace( array( '/^(.*\|\s*meditation\s*\|\s*)600(\s*(\|.*)?)$/mi', '/^(.*\|\s*atem\s*\|\s*)600(\s*(\|.*)?)$/mi', '/^(.*\|\s*dankbarkeit\s*\|\s*)200(\s*(\|.*)?)$/mi' ), array( '${1}100${2}', '${1}250${2}', '${1}300${2}' ), $txt );
+	if ( $n !== $txt ) { update_option( 'mxtg_challenges', $n, false ); }
+}, 13 );
 function mxtg_ch_liste() {
 	$txt = trim( (string) get_option( 'mxtg_challenges', '' ) ); if ( '' === $txt ) { $txt = mxtg_ch_standard(); } $o = array();
 	foreach ( preg_split( '/\r?\n/', $txt ) as $z ) {
