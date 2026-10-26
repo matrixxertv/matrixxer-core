@@ -55,18 +55,17 @@ function mxal_finden( $uid, $key ) { foreach ( mxal_eintraege( $uid ) as $e ) { 
 function mxal_html() {
 	$uid = get_current_user_id(); $A = mxal_arten(); $filter = isset( $_GET['art'] ) ? sanitize_key( wp_unslash( $_GET['art'] ) ) : '';
 	$h = '<div class="mxk-card"><h3>💬 Mit ' . esc_html( mxtf_name() ) . ' über ein Thema sprechen</h3><p>Such dir einen Eintrag aus. ' . esc_html( mxtf_name() ) . ' bekommt genau diesen Eintrag mit allen Feldern und beginnt dort. Der Text geht für die Antwort an die KI.</p>';
-	$h .= '<p style="display:flex;flex-wrap:wrap;gap:6px"><a class="mxk-btn' . ( '' === $filter ? '' : ' mxk-btn2' ) . '" href="' . esc_url( mxtf_url( array( 'v' => 'thema' ) ) ) . '">Alle</a>';
-	foreach ( $A as $k => $a ) { $h .= '<a class="mxk-btn' . ( $filter === $k ? '' : ' mxk-btn2' ) . '" href="' . esc_url( mxtf_url( array( 'v' => 'thema', 'art' => $k ) ) ) . '">' . $a[0] . ' ' . esc_html( $a[1] ) . '</a>'; }
-	$h .= '</p></div>';
-	$it = array();
+	$h .= '<p class="mxk-small" style="margin:0">So geht es: 1. Tippe auf eine Kachel, zum Beispiel Trigger. 2. Such den Eintrag. 3. Tippe auf „Darüber sprechen“.</p></div>';
+	$grp = array();
 	foreach ( mxal_eintraege( $uid ) as $e ) {
-		if ( '' !== $filter && $e['art'] !== $filter ) { continue; }
-		$it[] = array( 'tag' => $e['tag'], 'html' => '<div class="mxbo-not" style="padding:10px 0;border-top:1px solid #e6e0fa"><small><b>' . esc_html( $A[ $e['art'] ][0] . ' ' . $A[ $e['art'] ][1] . ' · ' . wp_date( 'j. F', strtotime( $e['tag'] . ' 12:00:00' ) ) ) . '</b></small><p style="margin:4px 0 8px">' . esc_html( $e['titel'] ) . '</p>' . mxtf_form( 'mxal_start', array( 'w' => $e['key'] ), 'Darüber sprechen', 'mxk-btn' ) . '</div>' );
+		$grp[ $e['art'] ][] = array( 'tag' => $e['tag'], 'html' => '<div class="mxbo-not" style="padding:10px 0;border-top:1px solid #e6e0fa"><small><b>' . esc_html( $A[ $e['art'] ][0] . ' ' . $A[ $e['art'] ][1] . ' · ' . wp_date( 'j. F', strtotime( $e['tag'] . ' 12:00:00' ) ) ) . '</b></small><p style="margin:4px 0 8px">' . esc_html( $e['titel'] ) . '</p>' . mxtf_form( 'mxal_start', array( 'w' => $e['key'] ), 'Darüber sprechen', 'mxk-btn' ) . '</div>' );
 	}
-	if ( ! $it ) { return $h . '<div class="mxk-card"><p>Hier gibt es noch nichts zum Auswählen. Trage zuerst Trigger, Glaubenssätze, Logbuch-, Tagebuch- oder Traumeinträge ein.</p></div>'; }
-	$h .= '<div class="mxk-card">' . mxco_gruppiert( $it ) . '</div>';
-	// Frühere Gespräche
-	$h .= '<h3 class="mxco-h" style="margin-top:20px">Frühere Gespräche</h3>' . ( function_exists( 'mxtf_gespraeche_html' ) ? preg_replace( '/^<div class="mxk-card"><h3>Meine Gespräche<\/h3>.*?<\/div>/s', '', mxtf_gespraeche_html(), 1 ) : '' );
+	foreach ( $A as $k => $a ) {
+		$n = count( $grp[ $k ] ?? array() );
+		$h .= '<details class="mxtf-b"><summary>' . $a[0] . ' ' . esc_html( $a[1] . ( 'trigger' === $k ? '' : '' ) ) . ' <small>(' . $n . ')</small></summary><div style="padding:0 12px 12px">'
+			. ( $n ? mxco_gruppiert( $grp[ $k ] ) : '<p class="mxk-small">Hier gibt es noch nichts. Trage zuerst etwas ein.</p>' ) . '</div></details>';
+	}
+	if ( function_exists( 'mxtf_gespraeche_html' ) ) { $h .= '<details class="mxtf-b"><summary>🗂 Frühere Gespräche</summary><div style="padding:0 12px 12px">' . preg_replace( '/^<div class="mxk-card"><h3>Meine Gespräche<\/h3>.*?<\/div>/s', '', mxtf_gespraeche_html(), 1 ) . '</div></details>'; }
 	return $h;
 }
 add_action( 'admin_post_mxal_start', function () {

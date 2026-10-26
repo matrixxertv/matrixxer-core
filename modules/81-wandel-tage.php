@@ -131,7 +131,7 @@ function mxwt_start() {
 	$heute = mxwt_tage()[ current_time( 'Y-m-d' ) ] ?? array(); $n = 0; foreach ( $heute as $l ) { $n += count( $l ); }
 	return '<div class="mxtf-hub">'
 		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'thema' ) ) ) . '">💬 Mit ' . esc_html( mxtf_name() ) . ' über ein Thema sprechen<small>Eintrag wählen und besprechen, Gespräche nachlesen</small></a>'
-		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">🌱 Mein Weg<small>' . ( $n ? 'Heute ' . (int) $n . ' festgehalten' : 'Wo ich stehe, meine Tage, meine Sätze' ) . '</small></a>'
+		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">🌱 Meine Entwicklung<small>' . ( $n ? 'Heute ' . (int) $n . ' festgehalten' : 'Wo ich stehe, meine Tage, meine Sätze' ) . '</small></a>'
 		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Was Alma über mich weiß<small>Ansehen und ändern</small></a></div>';
 }
 function mxwt_css() { return '<style>.mxwt-e{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #e6e0fa}.mxwt-e:first-of-type{border-top:0}.mxwt-e>span{flex:none;font-size:20px;line-height:1.3}.mxwt-e>div{flex:1;min-width:0}.mxwt-e b{display:block;font-size:13px;color:#5a567a}.mxwt-e p{margin:2px 0 0}.mxwt-e form{margin:0}.mxwt-e button{border:0;background:none;color:#8a63ff;cursor:pointer;min-height:36px;min-width:36px;font-size:15px}.mxwt-f label{display:block;margin:10px 0 4px;font-weight:600}.mxwt-f select,.mxwt-f input,.mxwt-f textarea{width:100%;box-sizing:border-box;font-size:16px}.mxwt-s p{margin:0 0 12px;line-height:1.55}.mxwt-s h4{margin:14px 0 4px}</style>'; }
@@ -158,7 +158,11 @@ function mxwt_tage_html() {
 	return $h;
 }
 // Mein Weg: Wo ich stehe, meine Sätze, danach die Tage
-function mxwt_weg_html() { return mxwt_stand_html() . mxwt_tage_html(); }
+function mxwt_weg_html() {
+	$k = function ( $titel, $inhalt, $offen = false ) { return '<details class="mxtf-b"' . ( $offen ? ' open' : '' ) . '><summary>' . $titel . '</summary><div style="padding:0 12px 12px">' . $inhalt . '</div></details>'; };
+	return '<div class="mxk-card"><h3>🌱 Meine Entwicklung</h3><p class="mxk-small">Alles, was ' . esc_html( mxtf_name() ) . ' für dich festhält, an einem Ort. Tippe auf eine Kachel, dann klappt sie auf.</p></div>'
+		. $k( '🌱 Wo stehe ich?', mxwt_stand_html(), true ) . $k( '📅 Meine Tage', mxwt_tage_html() );
+}
 function mxwt_stand_html() {
 	$s = mxwt_stand(); $typen = mxwt_typen(); $d = mxwt_tage(); $z = array(); $grenze = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -30 day' ) );
 	foreach ( $d as $tag => $arten ) { if ( $tag < $grenze ) { continue; } foreach ( $arten as $typ => $l ) { $z[ $typ ] = ( $z[ $typ ] ?? 0 ) + count( $l ); } }
