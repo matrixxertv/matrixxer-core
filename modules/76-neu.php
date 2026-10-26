@@ -117,12 +117,12 @@ function mxnw_gate_css() {
 // Neue Besucher-Startseite: Beobachter und Nachtlabor groß, Logbuch und Relax mittel, alles andere klein. Links Symbol, rechts Text.
 function mxnw_gate_html() {
 	$gross = array(
-		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Erkenne, wann welcher Teil von dir das Steuer übernimmt, halte Trigger, Glaubenssätze und Realitätssprünge fest und lass dir Muster zeigen.', array( 'Aspekte', 'Trigger', 'Glaubenssätze', 'Realitätssprünge' ) ),
-		array( '🔬', 'Nachtlabor', 'Klartraum üben, Schritt für Schritt. Dein Traumjournal, die Intention für die Nacht, Reality-Check-Zähler, Traumzeichen, die 28-Tage-Kurve und ein Lehrplan mit einer Übung pro Woche.', array( 'Traumjournal', 'Intention', 'Reality Checks', 'Lehrplan' ) ),
+		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Erkenne, wann welcher Teil von dir das Steuer übernimmt, halte Trigger, Glaubenssätze und Realitätssprünge fest und lass dir Muster zeigen.', array( 'Aspekte', 'Rollenwechsel zählen', 'Trigger', 'Glaubenssätze', 'Versöhnung & Führung', 'Bewusstseinsbrüche', 'Realitätsbrüche', 'Realitätssprünge', 'Selbstbeobachtung', 'Auswertung', 'Werkzeuge' ) ),
+		array( '🔬', 'Nachtlabor', 'Klartraum üben, Schritt für Schritt. Dein Traumjournal, die Intention für die Nacht, Reality-Check-Zähler, Traumzeichen, die 28-Tage-Kurve und ein Lehrplan mit einer Übung pro Woche.', array( 'Traumjournal', 'Schlaf', 'Intention', 'Reality Checks', 'Austritts-Zähler', 'Wecker-Plan', 'Entspannen', 'Traumzeichen', '28-Tage-Kurve', 'Lehrplan' ) ),
 	);
 	$mittel = array(
-		array( '🔒', 'Logbuch', 'Dein privates Tagebuch. Nur du siehst es, und es zeigt dir, was zusammenhängt.', array( 'Stimmung', 'Körper', 'Zyklus', 'Ernährung' ) ),
-		array( '🌬', 'Relax', 'Zur Ruhe kommen mit Atemübungen, geführten Meditationen und Hypnose.', array( 'Atem', 'Meditation', 'Hypnose' ) ),
+		array( '🔒', 'Logbuch', 'Dein privates Tagebuch. Nur du siehst es, und es zeigt dir, was zusammenhängt.', array( 'Tagebuch', 'Stimmung & Energie', 'Zyklus', 'Gefühle', 'Ernährung', 'Beziehung', 'Körper', 'Tägliche Praxis', 'Lichtblicke & Dank', 'Mittel', 'Verlauf', 'Was fällt auf?' ) ),
+		array( '🌬', 'Relax', 'Zur Ruhe kommen mit Atemübungen, geführten Meditationen und Hypnose.', array( 'Atemübungen', 'Atemball', 'Meditation', 'Hypnose' ) ),
 	);
 	$klein = array(
 		array( '✅', 'Heute für dich', 'Deine Liste für den Tag, mit Tageskarte' ), array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche' ), array( '👤', 'Mein Fortschritt', 'Level, Abzeichen, Reise und Analyse' ), array( '🤝', 'Wochenchallenge', 'Ein gemeinsames Ziel jede Woche' ),
