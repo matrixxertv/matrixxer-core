@@ -68,6 +68,18 @@ function mxcs_daten() {
 		if ( $alle ) { $bereiche[ $info[0] ] = array( count( $u7 ), count( $u30 ), $n30 ); $aktiv7 = array_merge( $aktiv7, array_keys( $u7 ) ); $aktiv30 = array_merge( $aktiv30, array_keys( $u30 ) ); }
 		else { $bereiche[ $info[0] ] = array( 0, 0, 0 ); }
 	}
+	// KI-Analyse: wer sie erstellt hat und wer welche Datenquelle freigegeben hat (nur Zahlen, nicht in "aktiv" eingerechnet)
+	$ka = array( 'erst' => array( 'KI-Analyse: erstellt', array(), array(), 0 ), 'frei' => array( 'KI-Analyse: Freigaben gespeichert (mind. 1 Haken)', array(), array(), 0 ), 'auto' => array( 'KI-Analyse: automatisch alle 7 Tage an', array(), array(), 0 ) );
+	$qn = function_exists( 'mxan_quellen' ) ? mxan_quellen() : array(); foreach ( $qn as $qk => $qx ) { $ka[ 'q_' . $qk ] = array( 'KI-Analyse darf lesen: ' . trim( preg_replace( '/^[^\p{L}]+/u', '', $qx[0] ) ), array(), array(), 0 ); }
+	$ka['profil'] = array( 'KI-Analyse: Kurzes Profil erlaubt', array(), array(), 0 );
+	$reg = function ( $k, $uid, $t ) use ( &$ka, $ts7, $ts30 ) { if ( ! isset( $ka[ $k ] ) ) { return; } if ( $t >= $ts30 ) { $ka[ $k ][2][ $uid ] = 1; } if ( $t >= $ts7 ) { $ka[ $k ][1][ $uid ] = 1; } };
+	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxan_t'" ) as $r ) { $v = maybe_unserialize( $r->meta_value ); if ( is_array( $v ) && ! empty( $v['text'] ) ) { $ka['erst'][3]++; $reg( 'erst', (int) $r->user_id, (int) ( $v['ts'] ?? 0 ) ); } }
+	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxan_ok'" ) as $r ) {
+		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) || empty( $v['q'] ) ) { continue; } $t = (int) ( $v['ts'] ?? 0 ); $uid = (int) $r->user_id;
+		$reg( 'frei', $uid, $t ); $ka['frei'][3]++; if ( ! empty( $v['auto'] ) ) { $reg( 'auto', $uid, $t ); $ka['auto'][3]++; } if ( ! empty( $v['profil'] ) ) { $reg( 'profil', $uid, $t ); $ka['profil'][3]++; }
+		foreach ( (array) $v['q'] as $qk ) { $reg( 'q_' . $qk, $uid, $t ); if ( isset( $ka[ 'q_' . $qk ] ) ) { $ka[ 'q_' . $qk ][3]++; } }
+	}
+	foreach ( $ka as $x ) { $bereiche[ $x[0] ] = array( count( $x[1] ), count( $x[2] ), count( $x[2] ) ); }
 	// Nur wer in der Community aktiv war (nicht nur Kurs-Fortschritt)
 	$d['aktiv7'] = count( array_unique( $aktiv7 ) ); $d['aktiv30'] = count( array_unique( $aktiv30 ) ); $d['bereiche'] = $bereiche;
 	$d['buddy'] = (int) floor( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxbd_partner' AND meta_value<>'' AND meta_value<>'0'" ) / 2 );

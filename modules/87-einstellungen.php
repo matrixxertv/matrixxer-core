@@ -115,6 +115,7 @@ function mxse_html( $uid ) {
 	return $h . mxco_kacheln( 'mxse-k', array_filter( array(
 		array( 'k' => 'mail', 'i' => '✉️', 't' => 'E-Mails', 's' => 'Welche Mails du bekommst', 'h' => mxse_mails( $uid ) ),
 		array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Teilen und Privatsphäre', 's' => 'Privat, Community, Alma, Luna', 'h' => mxse_teilen( $uid ) ),
+		( function_exists( 'mxan_ok' ) && mxan_ok() ? array( 'k' => 'analyse', 'i' => '🧠', 't' => 'KI-Analyse', 's' => 'Was die KI lesen darf', 'h' => mxan_einst_html( $uid ) ) : null ),
 		array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Bausteine, Listen, Zyklus', 'h' => mxse_logbuch() ),
 		array( 'k' => 'konto', 'i' => '👤', 't' => 'Konto', 's' => 'Name, E-Mail, Passwort', 'h' => mxse_konto() ),
 		( function_exists( 'mxap_ok' ) && mxap_ok() && function_exists( 'mxap_url' ) ? array( 'k' => 'admin', 'i' => '🛠', 't' => 'Admin', 's' => 'Fragen, Support, Freigaben', 'u' => mxap_url(), 'h' => '' ) : null ),
