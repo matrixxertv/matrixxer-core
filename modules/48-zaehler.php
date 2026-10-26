@@ -406,6 +406,7 @@ function mxz_uebersicht( $uid ) {
 function mxz_gefuehrt_liste() {
 	$l = array(
 		'koerperreise' => array( 'titel' => 'Körperreise zur Tiefenentspannung', 'min' => 10, 'datei' => 'data/meditation/koerperreise.mp3', 'text' => 'Du wanderst mit deiner Aufmerksamkeit langsam durch deinen ganzen Körper, von den Füßen bis zum Gesicht, und lässt dabei Stück für Stück los. Am Ende zählst du dich in eine tiefe Ruhe hinein. Gut vor dem Einschlafen oder als Pause mitten am Tag.' ),
+		'klartraum' => array( 'titel' => 'Einschlafmeditation für Klarträume', 'min' => 14, 'datei' => 'data/meditation/klartraum-1.mp3', 'teile' => array( 'data/meditation/klartraum-1.mp3', 'data/meditation/klartraum-2.mp3', 'data/meditation/klartraum-3.mp3' ), 'text' => 'Du entspannst deinen Körper, sinkst in den Zustand zwischen Wachen und Schlafen und nimmst dort Suggestionen auf, die dich im Traum erkennen lassen, dass du träumst. Den Suggestions-Teil (Teil 2) kannst du mehrmals hintereinander hören. Gedacht zum Einschlafen.' ),
 	);
 	foreach ( $l as $k => $x ) { if ( ! defined( 'MXC_DIR' ) || ! file_exists( MXC_DIR . $x['datei'] ) ) { unset( $l[ $k ] ); } }
 	return $l;
@@ -418,14 +419,28 @@ function mxz_gefuehrt_html() {
 		. '<p style="margin:12px 0 4px"><b>🎵 Hintergrundklang</b> (läuft leise unter der Stimme)</p><select id="mxg-kl" style="width:100%;min-height:46px;border-radius:12px;border:1px solid #cfc8f0;padding:8px 10px;font-size:16px;background:#fff;color:#14112b"><option value="">Ohne Musik</option><option value="pad">Sanfter Klangteppich</option><option value="meer">Meeresrauschen</option><option value="regen">Regen</option><option value="schale">Klangschale</option></select>'
 		. '<p style="margin:10px 0 0" class="mxk-small">Lautstärke des Hintergrunds: <input type="range" id="mxg-lt" min="5" max="100" value="35" style="vertical-align:middle;width:55%"></p></div>';
 	foreach ( $liste as $k => $x ) {
-		$h .= '<div class="mxk-card"><h3>' . esc_html( $x['titel'] . ' (' . (int) $x['min'] . ' Minuten)' ) . '</h3><p style="margin:0 0 6px">' . esc_html( $x['text'] ) . '</p>'
-			. '<audio class="mxg-a" controls preload="none" controlslist="nodownload" data-k="' . esc_attr( $k ) . '" src="' . esc_url( plugins_url( $x['datei'], MXC_FILE ) . '?v=' . MXC_VERSION ) . '">Dein Browser kann die Aufnahme nicht abspielen.</audio></div>';
+		$tl = ''; $src = plugins_url( $x['datei'], MXC_FILE ) . '?v=' . MXC_VERSION; $min = (int) $x['min'] . ' Minuten';
+		if ( ! empty( $x['teile'] ) ) {
+			$u = array(); foreach ( $x['teile'] as $t ) { $u[] = plugins_url( $t, MXC_FILE ) . '?v=' . MXC_VERSION; }
+			$tl = ' data-teile="' . esc_attr( wp_json_encode( $u ) ) . '"'; $min = 'ca. ' . (int) $x['min'] . ' Minuten, mit Wiederholung länger';
+		}
+		$h .= '<div class="mxk-card"><h3>' . esc_html( $x['titel'] . ' (' . $min . ')' ) . '</h3><p style="margin:0 0 6px">' . esc_html( $x['text'] ) . '</p>';
+		if ( $tl ) {
+			$h .= '<p style="margin:10px 0 4px"><b>🔁 Teil 2 (Hypnose und Suggestionen) wiederholen</b></p><select class="mxg-wd" style="width:100%;min-height:46px;border-radius:12px;border:1px solid #cfc8f0;padding:8px 10px;font-size:16px;background:#fff;color:#14112b">';
+			foreach ( array( 1 => '1× (ca. 14 Minuten gesamt)', 2 => '2× (ca. 18 Minuten gesamt)', 3 => '3× (ca. 23 Minuten gesamt)', 4 => '4× (ca. 28 Minuten gesamt)', 5 => '5× (ca. 32 Minuten gesamt)', 7 => '7× (ca. 41 Minuten gesamt)', 10 => '10× (ca. 55 Minuten gesamt)' ) as $n => $lb ) { $h .= '<option value="' . (int) $n . '">' . esc_html( $lb ) . '</option>'; }
+			$h .= '</select><p class="mxk-small mxg-st" style="margin:6px 0 0"></p>';
+		}
+		$h .= '<audio class="mxg-a" controls preload="none" controlslist="nodownload" data-k="' . esc_attr( $k ) . '"' . $tl . ' src="' . esc_url( $src ) . '">Dein Browser kann die Aufnahme nicht abspielen.</audio></div>';
 	}
 	return $h . '<script>(function(){var u=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',n=' . wp_json_encode( wp_create_nonce( 'mxnl_ent' ) ) . ';document.querySelectorAll("audio.mxg-a").forEach(function(a){var t0=0,sek=0;
 function stop(){if(t0){sek+=(Date.now()-t0)/1000;t0=0}if(sek>=60){var f=new FormData();f.append("action","mxnl_ent");f.append("min",Math.max(1,Math.round(sek/60)));f.append("k",a.getAttribute("data-k")||"");f.append("_ajax_nonce",n);try{fetch(u,{method:"POST",body:f,credentials:"same-origin"}).catch(function(){})}catch(e){}sek=0}}
 var ks=document.getElementById("mxg-kl"),lt=document.getElementById("mxg-lt");function kl(an){if(!window.mxKlang)return;if(!an||!ks||!ks.value){window.mxKlang("");return}if(window.mxAudioInit)window.mxAudioInit();window.mxKlang(ks.value);if(window.mxKlangLaut&&lt)window.mxKlangLaut(lt.value/100)}
 if(ks&&!ks.getAttribute("data-i")){ks.setAttribute("data-i","1");try{var sv=localStorage.getItem("mxgkl"),sl=localStorage.getItem("mxglt");if(sv)ks.value=sv;if(sl&&lt)lt.value=sl}catch(e){}ks.addEventListener("change",function(){try{localStorage.setItem("mxgkl",ks.value)}catch(e){}var l=document.querySelector("audio.mxg-a");kl(l&&!l.paused&&!l.ended)});if(lt)lt.addEventListener("input",function(){try{localStorage.setItem("mxglt",lt.value)}catch(e){}if(window.mxKlangLaut)window.mxKlangLaut(lt.value/100)})}
-a.addEventListener("playing",function(){if(!t0)t0=Date.now();kl(true)});a.addEventListener("pause",function(){stop();kl(false)});a.addEventListener("ended",function(){stop();kl(false)});window.addEventListener("pagehide",stop)})})();</script>';
+var tl=null,ti=0,td=0,sel=null,st=null;try{tl=JSON.parse(a.getAttribute("data-teile")||"null")}catch(e){}if(tl){var cd=a.closest(".mxk-card");sel=cd.querySelector(".mxg-wd");st=cd.querySelector(".mxg-st");try{var sw=localStorage.getItem("mxgwd");if(sw&&sel)sel.value=sw}catch(e){}if(sel)sel.addEventListener("change",function(){try{localStorage.setItem("mxgwd",sel.value)}catch(e){}stx()})}
+function stx(){if(!st)return;var N=sel?parseInt(sel.value,10)||1:1;st.textContent=ti===0?"Jetzt: Teil 1 (Entspannung)":ti===1?"Jetzt: Teil 2, Durchgang "+(td+1)+" von "+N:"Jetzt: Teil 3 (Ausleitung)"}
+function go(i){ti=i;a.src=tl[i];a.play();stx()}
+a.addEventListener("playing",function(){if(!t0)t0=Date.now();kl(true);stx()});a.addEventListener("pause",function(){stop();kl(false)});
+a.addEventListener("ended",function(){if(tl){var N=sel?parseInt(sel.value,10)||1:1;if(ti===0){td=0;go(1);return}if(ti===1){td++;if(td<N){a.currentTime=0;a.play();stx()}else{go(2)}return}ti=0;td=0;a.src=tl[0];if(st)st.textContent="Fertig. Gute Nacht."}stop();kl(false)});window.addEventListener("pagehide",stop)})})();</script>';
 }
 function mxz_ansicht( $uid ) {
 	return mxz_uebersicht( $uid );
