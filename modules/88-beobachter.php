@@ -454,6 +454,17 @@ function mxbo_t_liste_html( $uid ) {
 		if ( '' !== (string) $t['asp'] ) { $h .= '<small>Reagiert hat der Aspekt: <b>' . esc_html( $t['asp'] ) . '</b></small><br>'; }
 		if ( '' !== (string) ( $t['wu'] ?? '' ) ) { $h .= '<small>So wäre ich als wahres Selbst: <b>' . esc_html( $t['wu'] ) . '</b></small><br>'; }
 		if ( ! empty( $t['st'] ) ) { $h .= '<small>Stärke: ' . (int) $t['st'] . ' von 5</small>'; }
+		$tid = $r['d'] . '|' . mxbo_t_id( $r['d'], $t ); $ki = is_array( $t['ki'] ?? null ) ? $t['ki'] : array();
+		if ( ! empty( $ki['du'] ) ) {
+			$h .= '<div class="mxbo-tip" style="margin-top:8px"><b>💡 Aus deiner Sicht</b> wäre die optimale Reaktion gewesen: ' . esc_html( $ki['du'] ) . '<br><b>✨ Aus Sicht deines wahren Selbst</b> wäre die optimale Reaktion gewesen: ' . esc_html( $ki['ws'] ) . '</div>';
+			if ( ( $t['wu'] ?? '' ) !== ( $ki['ws'] ?? '' ) ) { $h .= '<button type="button" class="mxbo-go" data-act="tueb" data-tid="' . esc_attr( $tid ) . '" style="background:#efe9ff;color:#4b2fd0;margin-top:6px">Wahres-Selbst-Satz als meine Reaktion übernehmen</button>'; }
+		} else { $h .= '<button type="button" class="mxbo-go" data-act="tki" data-tid="' . esc_attr( $tid ) . '" style="background:#efe9ff;color:#4b2fd0;margin-top:8px">💡 Reaktions-Vorschlag</button>'; }
+		$h .= '<button type="button" class="mxbo-go" data-act="tedit" style="background:#efe9ff;color:#4b2fd0;margin-top:6px">✏️ Bearbeiten</button>'
+			. '<div class="mxbo-ted" style="display:none;margin-top:8px"><p class="mxbo-q" style="margin:0 0 4px"><b>Was hat mich getriggert?</b></p><textarea data-f="was" maxlength="600" rows="3">' . esc_textarea( $t['was'] ) . '</textarea>'
+			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>Wie habe ich reagiert?</b></p><textarea data-f="re" maxlength="600" rows="2">' . esc_textarea( $t['re'] ) . '</textarea>'
+			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>Was lag darunter?</b></p><textarea data-f="da" maxlength="600" rows="2">' . esc_textarea( $t['da'] ) . '</textarea>'
+			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>So wäre ich als wahres Selbst</b></p><textarea data-f="wu" maxlength="600" rows="2">' . esc_textarea( $t['wu'] ) . '</textarea>'
+			. '<button type="button" class="mxbo-go" data-act="tsave" data-tid="' . esc_attr( $tid ) . '">Änderungen speichern</button><button type="button" class="mxbo-go" data-act="tedit" style="background:#efe9ff;color:#4b2fd0">Abbrechen</button></div>';
 		$it[] = array( 'tag' => $r['d'], 'html' => $h . '</div>' );
 	}
 	if ( ! $it ) { return '<p class="mxbo-q">Noch kein Trigger eingetragen.</p>'; }
@@ -493,9 +504,55 @@ function mxbo_trigger_pane( $uid ) {
 		. '<div><p class="mxbo-q" style="margin:0 0 4px"><b>Wie stark war es?</b> (1 bis 5)</p>' . mxbo_select( 'mxbo-t-s', array( '1', '2', '3', '4', '5' ), 'Auswählen …' ) . '</div></div>'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wie hätte ich gern reagiert?</b> Wie würde ich reagieren, wenn ich mein wahres Selbst wäre?</p><textarea id="mxbo-t-wu" maxlength="600" rows="3" placeholder="Ruhig, klar, liebevoll … was würde ich sagen oder tun?" aria-label="Reaktion als wahres Selbst"></textarea>'
 		. '<button type="button" class="mxbo-go" data-act="tadd">Trigger speichern</button></div>';
-	return $wissen . $ein . '<div class="mxbo-card hell"><h3>Meine Trigger</h3><div id="mxbo-t-liste">' . mxbo_t_liste_html( $uid ) . '</div><p class="mxk-small" style="margin:10px 0 0">🔒 Nur du siehst sie. Sie erscheinen auch in deinem Logbuch-Verlauf.</p></div>'
+	return $wissen . $ein . '<div class="mxbo-card hell"><h3>Meine Trigger</h3><div id="mxbo-t-liste">' . mxbo_t_liste_html( $uid ) . '</div><p class="mxk-small" style="margin:10px 0 0">🔒 Nur du siehst sie. Sie erscheinen auch in deinem Logbuch-Verlauf.</p><p class="mxk-small" style="margin:6px 0 0">💡 Mit „Reaktions-Vorschlag“ schickst du den Text dieses einen Triggers an die KI (Claude). Das passiert nur, wenn du den Knopf drückst. Jeder Trigger bekommt einen Vorschlag.</p></div>'
 		. '<div class="mxbo-card hell"><h3>Meine Auswertung</h3><div id="mxbo-t-aus">' . mxbo_t_aus_html( $uid ) . '</div></div>';
 }
+// Reaktions-Vorschlag der KI für einen einzelnen Trigger (einmal pro Trigger, höchstens 5 pro Tag, Admin unbegrenzt)
+add_action( 'wp_ajax_mxbo_tki', function () {
+	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxbo_t_ok() ) { wp_send_json_error(); }
+	$p = explode( '|', (string) wp_unslash( $_POST['tid'] ?? '' ) ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' );
+	$e = mxtb_eintraege(); $ix = -1;
+	foreach ( (array) ( $e[ $d ]['trig'] ?? array() ) as $i => $t ) { if ( is_array( $t ) && mxbo_t_id( $d, $t + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) === $id ) { $ix = $i; break; } }
+	if ( $ix < 0 ) { wp_send_json_error( 'Diesen Trigger finde ich nicht mehr.' ); }
+	$t = $e[ $d ]['trig'][ $ix ] + array( 'z' => '', 'a' => array(), 'was' => '', 're' => '', 'da' => '', 'st' => 0, 'asp' => '', 'wu' => '' );
+	if ( ! empty( $t['ki']['du'] ) ) { wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) ); }
+	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
+	$heute = wp_date( 'Y-m-d' ); $lim = get_user_meta( $uid, 'mxbo_ki_tag', true ); $lim = is_array( $lim ) ? $lim : array(); $n = (int) ( $lim[ $heute ] ?? 0 );
+	if ( $n >= 5 && ! user_can( $uid, 'manage_options' ) ) { wp_send_json_error( 'Für heute reichen die Vorschläge (5 pro Tag). Morgen geht es weiter.' ); }
+	$txt = "Was hat getriggert: " . $t['was'] . "\n" . ( $t['a'] ? 'Auslöser: ' . implode( ', ', (array) $t['a'] ) . "\n" : '' ) . ( '' !== $t['re'] ? 'Meine Reaktion: ' . $t['re'] . "\n" : '' ) . ( '' !== $t['da'] ? 'Darunter lag: ' . $t['da'] . "\n" : '' ) . ( '' !== (string) $t['asp'] ? 'Reagiert hat der Aspekt: ' . $t['asp'] . "\n" : '' ) . ( ! empty( $t['st'] ) ? 'Stärke: ' . (int) $t['st'] . ' von 5' : '' );
+	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Sie hat einen Trigger eingetragen. Schreibe genau zwei Zeilen auf Deutsch, per Du, warm und konkret, jeweils ein Satz mit höchstens 40 Wörtern. Format exakt:\n"
+		. "DEINE SICHT: <ein Satz: was in dieser Situation aus Sicht der Person (und des Aspekts, in dem sie war, falls genannt) eine gute, machbare Reaktion gewesen wäre>\n"
+		. "WAHRES SELBST: <ein Satz: was das wahre Selbst, also ruhig, klar, liebevoll und aus dem Beobachter heraus, in dieser Situation gesagt oder getan hätte>\n"
+		. "Stütze dich nur auf die Angaben und erfinde nichts. Keine Warnhinweise, keine Diagnosen, keine Fragen, kein weiterer Text.";
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $txt ) ), 400, 'trigger' );
+	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
+	$du = ''; $ws = ''; if ( preg_match( '/DEINE SICHT:\s*(.+)/u', (string) $out, $m ) ) { $du = trim( $m[1] ); } if ( preg_match( '/WAHRES SELBST:\s*(.+)/u', (string) $out, $m ) ) { $ws = trim( $m[1] ); }
+	if ( '' === $du || '' === $ws ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte versuche es gleich noch einmal.' ); }
+	$e[ $d ]['trig'][ $ix ]['ki'] = array( 'du' => mxbo_kurz( $du, 400 ), 'ws' => mxbo_kurz( $ws, 400 ), 'ts' => time() ); mxtb_eintraege_save( $e );
+	$lim[ $heute ] = $n + 1; update_user_meta( $uid, 'mxbo_ki_tag', array_slice( $lim, -7, 7, true ) );
+	wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
+} );
+add_action( 'wp_ajax_mxbo_tsave', function () {
+	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxbo_t_ok() ) { wp_send_json_error(); }
+	$p = explode( '|', (string) wp_unslash( $_POST['tid'] ?? '' ) ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' );
+	$T = function ( $k ) { return mxbo_kurz( trim( sanitize_textarea_field( wp_unslash( $_POST[ $k ] ?? '' ) ) ), 600 ); };
+	$was = $T( 'tw' ); $re = $T( 'tr' ); $da = $T( 'tu' ); $wu = $T( 'tx' );
+	if ( '' === $was && '' === $re ) { wp_send_json_error( 'Bitte schreibe auf, was dich getriggert hat.' ); }
+	$e = mxtb_eintraege();
+	foreach ( (array) ( $e[ $d ]['trig'] ?? array() ) as $i => $t ) {
+		if ( is_array( $t ) && mxbo_t_id( $d, $t + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) === $id ) { $e[ $d ]['trig'][ $i ] = array( 'was' => $was, 're' => $re, 'da' => $da, 'wu' => $wu ) + $t; mxtb_eintraege_save( $e ); break; }
+	}
+	wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
+} );
+add_action( 'wp_ajax_mxbo_tueb', function () {
+	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxbo_t_ok() ) { wp_send_json_error(); }
+	$p = explode( '|', (string) wp_unslash( $_POST['tid'] ?? '' ) ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' );
+	$e = mxtb_eintraege();
+	foreach ( (array) ( $e[ $d ]['trig'] ?? array() ) as $i => $t ) {
+		if ( is_array( $t ) && ! empty( $t['ki']['ws'] ) && mxbo_t_id( $d, $t + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) === $id ) { $e[ $d ]['trig'][ $i ]['wu'] = mxbo_kurz( $t['ki']['ws'], 600 ); mxtb_eintraege_save( $e ); break; }
+	}
+	wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
+} );
 foreach ( array( 'tadd', 'tdel' ) as $mxbo_a ) {
 	add_action( 'wp_ajax_mxbo_' . $mxbo_a, function () use ( $mxbo_a ) {
 		check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxbo_t_ok() ) { wp_send_json_error(); }
@@ -552,6 +609,9 @@ function mxbo_html() {
 		. 'else if(a==="gmore"){e.preventDefault();var th=b.getAttribute("data-th"),se=document.getElementById("mxbo-g-th"),te=document.getElementById("mxbo-g-th-e"),hit=false;if(se){for(var oi=0;oi<se.options.length;oi++){if(se.options[oi].value===th){se.value=th;hit=true}}}if(te)te.value=hit?"":th;var ta=document.getElementById("mxbo-g-t");if(ta){ta.scrollIntoView({behavior:"smooth",block:"center"});ta.focus()}}'
 		. 'else if(a==="vadd"){e.preventDefault();ax({action:"mxbo_vadd",w:V("mxbo-v-we")||V("mxbo-v-w"),was:V("mxbo-v-was-e")||V("mxbo-v-was"),wann:V("mxbo-v-wann-e")||V("mxbo-v-wann"),a1:V("mxbo-v-a1"),a2:V("mxbo-v-a2"),a3:V("mxbo-v-a3"),ang:V("mxbo-v-ang"),gef:V("mxbo-v-gef-e")||V("mxbo-v-gef")},function(d){Z(["mxbo-v-w","mxbo-v-we","mxbo-v-was","mxbo-v-was-e","mxbo-v-wann","mxbo-v-wann-e","mxbo-v-a1","mxbo-v-a2","mxbo-v-a3","mxbo-v-ang","mxbo-v-gef","mxbo-v-gef-e"]);put("mxbo-v-liste",d.html)})}'
 		. 'else if(a==="vdel"){e.preventDefault();if(confirm("Gespräch löschen?"))ax({action:"mxbo_vdel",id:b.getAttribute("data-id")},function(d){put("mxbo-v-liste",d.html)})}'
+		. 'else if(a==="tedit"){e.preventDefault();var ed=b.closest(".mxbo-not").querySelector(".mxbo-ted");ed.style.display=ed.style.display==="none"?"block":"none"}'
+		. 'else if(a==="tsave"){e.preventDefault();var ed2=b.closest(".mxbo-ted"),q=function(f){return ed2.querySelector("[data-f="+f+"]").value};ax({action:"mxbo_tsave",tid:b.getAttribute("data-tid"),tw:q("was"),tr:q("re"),tu:q("da"),tx:q("wu")},function(d){put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus)})}'
+		. 'else if(a==="tki"||a==="tueb"){e.preventDefault();var tid=b.getAttribute("data-tid");if(a==="tki"){b.disabled=true;b.textContent="Die KI überlegt …"}ax({action:"mxbo_"+a,tid:tid},function(d){put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus)})}'
 		. 'else if(a==="tadd"){e.preventDefault();ax({action:"mxbo_tadd",td:V("mxbo-t-d"),tz:V("mxbo-t-z"),tw:V("mxbo-t-was"),ta:V("mxbo-t-ae")||V("mxbo-t-a"),tr:V("mxbo-t-re"),tu:V("mxbo-t-da"),tp:V("mxbo-t-pe")||V("mxbo-t-p"),ts:V("mxbo-t-s"),tx:V("mxbo-t-wu")},function(d){Z(["mxbo-t-was","mxbo-t-a","mxbo-t-ae","mxbo-t-re","mxbo-t-da","mxbo-t-p","mxbo-t-pe","mxbo-t-s","mxbo-t-wu"]);put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus)})}'
 		. '});'
 		. 'R.addEventListener("click",function(e){var tx=e.target.closest(".nx[data-tid]");if(tx){e.preventDefault();if(confirm("Trigger löschen?"))ax({action:"mxbo_tdel",tid:tx.getAttribute("data-tid")},function(d){put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus)})}});'
