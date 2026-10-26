@@ -470,6 +470,22 @@ function mxbo_uebersicht_html( $uid, $form = 'reihe' ) {
 // ---------------------------------------------------------------------------
 // Mein Fortschritt: Auswertung der Aspekte und Brüche (Heute, 7 Tage, Insgesamt)
 // ---------------------------------------------------------------------------
+function mxbo_fp_plus( $uid, $zr, $von, $heute, $in ) {
+	$h = ''; $arten = mxbo_arten(); $inz = function ( $l ) use ( $von, $zr, $heute ) { return array_filter( $l, function ( $x ) use ( $von, $zr, $heute ) { $d = mxbo_tag( (int) ( $x['ts'] ?? 0 ) ); return ( '' === $von || $d >= $von ) && ( 'alle' === $zr || $d <= $heute ); } ); };
+	$std = array_fill( 0, 24, 0 ); $na = 0; foreach ( $in as $x ) { if ( 'a' === $x['k'] ) { $std[ (int) wp_date( 'G', (int) $x['ts'] ) ]++; $na++; } }
+	if ( $na >= 5 ) { $b = array_keys( $std, max( $std ) ); $h .= '<p class="mxbo-q">Die meisten Aspektwechsel bemerkst du gegen <b>' . (int) $b[0] . ' Uhr</b>.</p>'; }
+	$gs = $inz( mxbo_liste_von( $uid, 'mxbo_gs' ) ); $nn = $inz( mxbo_liste_von( $uid, 'mxbo_n' ) ); $vv = $inz( mxbo_liste_von( $uid, 'mxbo_v' ) );
+	$t = array(); if ( $gs ) { $t[] = count( $gs ) . ( 1 === count( $gs ) ? ' Glaubenssatz' : ' Glaubenssätze' ); } if ( $vv ) { $t[] = count( $vv ) . ( 1 === count( $vv ) ? ' Gespräch' : ' Gespräche' ) . ' mit Aspekten'; } if ( $nn ) { $t[] = count( $nn ) . ( 1 === count( $nn ) ? ' eigene Beobachtung' : ' eigene Beobachtungen' ); }
+	if ( $t ) { $h .= '<p class="mxbo-q"><b>Notiert:</b> ' . esc_html( implode( ' · ', $t ) ) . '</p>'; }
+	if ( 'alle' === $zr ) {
+		if ( $gs ) { $ga = array(); foreach ( $gs as $x ) { $k = '' !== ( $x['w'] ?? '' ) ? $x['w'] : 'Ohne Aspekt'; $ga[ $k ] = ( $ga[ $k ] ?? 0 ) + 1; } arsort( $ga ); $h .= '<h4>Glaubenssätze nach Aspekt</h4>' . mxbo_balken( array_slice( $ga, 0, 6, true ) ); }
+		if ( $vv ) { $va = array(); foreach ( $vv as $x ) { $va[ $x['w'] ] = ( $va[ $x['w'] ] ?? 0 ) + 1; } arsort( $va ); $h .= '<h4>Gespräche: mit welchem Aspekt</h4>' . mxbo_balken( array_slice( $va, 0, 6, true ) ); }
+		$bru = array_filter( $in, function ( $x ) { return 'a' !== $x['k']; } );
+		if ( $bru ) { $h .= '<h4>Letzte Brüche und Sprünge</h4><ul class="mxbo-liste">'; $n = 0; foreach ( array_reverse( $bru ) as $x ) { if ( ++$n > 5 ) { break; } $a = $arten[ $x['k'] ]; $h .= '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b> · ' . esc_html( wp_date( 'j.n. H:i', (int) $x['ts'] ) ) . ( '' !== $x['w'] ? ' · ' . esc_html( $x['w'] ) : '' ) . '</span></li>'; } $h .= '</ul>'; }
+	}
+	return $h;
+}
+function mxbo_liste_von( $uid, $key ) { $n = get_user_meta( $uid, $key, true ); return is_array( $n ) ? $n : array(); }
 function mxbo_fortschritt_html( $uid, $zr = 'heute' ) {
 	$e = mxbo_alle( $uid ); $arten = mxbo_arten(); $heute = mxbo_tag( time() ); $t0 = strtotime( $heute . ' 12:00:00 UTC' );
 	$von = 'heute' === $zr ? $heute : ( '7' === $zr ? gmdate( 'Y-m-d', $t0 - 6 * DAY_IN_SECONDS ) : '' );
@@ -479,7 +495,7 @@ function mxbo_fortschritt_html( $uid, $zr = 'heute' ) {
 	foreach ( $arten as $k => $a ) { $h .= '<div><i>' . $a[0] . '</i><b>' . (int) $z[ $k ] . '</b><span>' . esc_html( $a[1] ) . '</span></div>'; }
 	$h .= '</div>';
 	$in = array_filter( $e, function ( $x ) use ( $von, $zr, $heute ) { $d = mxbo_tag( $x['ts'] ); return ( '' === $von || $d >= $von ) && ( 'alle' === $zr || $d <= $heute ); } );
-	if ( ! $in ) { return $h . '<p class="mxbo-q">In diesem Zeitraum ist noch nichts eingetragen.</p></div></div>'; }
+	if ( ! $in ) { return $h . '<p class="mxbo-q">In diesem Zeitraum ist noch nichts eingetragen.</p>' . mxbo_fp_plus( $uid, $zr, $von, $heute, array() ) . '</div></div>'; }
 	if ( '7' === $zr ) {
 		$h .= '<table class="mxbo-tab"><tr><th>Tag</th>'; foreach ( $arten as $a ) { $h .= '<th title="' . esc_attr( $a[1] ) . '">' . $a[0] . '</th>'; } $h .= '</tr>';
 		for ( $i = 0; $i < 7; $i++ ) { $d = gmdate( 'Y-m-d', $t0 - $i * DAY_IN_SECONDS ); $zz = mxbo_zaehlen( $e, $d, $d ); $h .= '<tr><td>' . esc_html( 0 === $i ? 'Heute' : wp_date( 'D j.n.', strtotime( $d . ' 12:00:00 UTC' ) ) ) . '</td>'; foreach ( $arten as $k => $a ) { $h .= '<td>' . ( $zz[ $k ] ? '<b>' . (int) $zz[ $k ] . '</b>' : '·' ) . '</td>'; } $h .= '</tr>'; }
@@ -495,7 +511,7 @@ function mxbo_fortschritt_html( $uid, $zr = 'heute' ) {
 	if ( $sit ) { $h .= '<h4>Wo du wechselst</h4>' . mxbo_balken( array_slice( $sit, 0, $n, true ) ); }
 	if ( $wie ) { $h .= '<h4>Brüche und Sprünge: was es war</h4>' . mxbo_balken( array_slice( $wie, 0, $n, true ) ); }
 	if ( 'alle' === $zr ) { $tage = array(); foreach ( $in as $x ) { $tage[ mxbo_tag( $x['ts'] ) ] = 1; } $h .= '<p class="mxbo-q" style="margin-top:8px">An ' . count( $tage ) . ' ' . ( 1 === count( $tage ) ? 'Tag' : 'Tagen' ) . ' hast du beobachtet.</p>'; }
-	return $h . '</div></div>';
+	return $h . mxbo_fp_plus( $uid, $zr, $von, $heute, $in ) . '</div></div>';
 }
 
 // Desktop: die vier Zähler oben auf jeder Unterseite (in der App nicht, dort ist kein Platz)

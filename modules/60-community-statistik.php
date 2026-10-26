@@ -31,6 +31,12 @@ function mxcs_daten() {
 		$q['Antworten auf Beiträge'] = array( mxco_t( 'antwort' ), 'datum', '' );
 	}
 	if ( function_exists( 'mxtr_t' ) ) { $q['Traumprotokoll'] = array( mxtr_t( 'eintrag' ), 'datum', '' ); }
+	if ( function_exists( 'mxtr_t' ) ) { $q['Traumjournal: Intentionen für die Nacht'] = array( mxtr_t( 'vorsatz' ), 'datum', '' ); }
+	if ( function_exists( 'mxax_t' ) ) {
+		$q['Austausch: Beiträge'] = array( mxax_t( 'post' ), 'datum', ' AND geloescht IS NULL' );
+		$q['Austausch: Antworten'] = array( mxax_t( 'antw' ), 'datum', ' AND geloescht IS NULL' );
+	}
+	if ( function_exists( 'mxbd_t' ) ) { $q['Buddy-Nachrichten'] = array( mxbd_t(), 'erstellt', '' ); }
 	if ( function_exists( 'mxz_t' ) ) {
 		$q['Zähler (alle zusammen)'] = array( mxz_t(), 'zeit', '' );
 		if ( function_exists( 'mxz_liste' ) ) { foreach ( mxz_liste() as $c ) { $q['Zähler: ' . $c['titel']] = array( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', $c['slug'] ) ); } }
@@ -43,6 +49,24 @@ function mxcs_daten() {
 		$n30 = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$x[0]} WHERE {$x[1]} >= '$t30'{$x[2]}" );
 		$bereiche[ $name ] = array( count( $a7 ), count( $a30 ), $n30 );
 		if ( 0 !== strpos( $name, 'Zähler: ' ) && 'Kurse und Mediathek (Lektionen erledigt)' !== $name ) { $aktiv7 = array_merge( $aktiv7, $a7 ); $aktiv30 = array_merge( $aktiv30, $a30 ); }
+	}
+	// Bereiche, die in den Benutzerdaten liegen: nach Datum (Logbuch, Nachtlabor, Heute für dich) oder mit Zeitstempel (Beobachter)
+	$s7 = gmdate( 'Y-m-d', time() - 7 * DAY_IN_SECONDS ); $s30 = gmdate( 'Y-m-d', time() - 30 * DAY_IN_SECONDS ); $ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS;
+	$um = array( 'mxtb_e' => array( 'Logbuch (Tage mit Einträgen)', 'tag' ), 'mxnl_tag' => array( 'Nachtlabor (Tage mit Häkchen)', 'tag' ), 'mxtg_d' => array( 'Heute für dich (Tage)', 'tag' ),
+		'mxbo_e' => array( 'Beobachter: Zähler und Einträge', 'ts' ), 'mxbo_gs' => array( 'Beobachter: Glaubenssätze', 'ts' ), 'mxbo_n' => array( 'Beobachter: eigene Beobachtungen', 'ts' ), 'mxbo_v' => array( 'Beobachter: Versöhnung und Führung', 'ts' ) );
+	foreach ( $um as $key => $info ) {
+		$u7 = array(); $u30 = array(); $n30 = 0; $alle = 0;
+		foreach ( mxcs_rows( $wpdb->prepare( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key=%s", $key ) ) as $r ) {
+			$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) || ! $v ) { continue; } $alle++; $uid = (int) $r->user_id;
+			foreach ( $v as $k => $x ) {
+				$ok7 = false; $ok30 = false;
+				if ( 'tag' === $info[1] ) { $dk = (string) $k; $ok7 = $dk >= $s7; $ok30 = $dk >= $s30; }
+				else { $t = (int) ( is_array( $x ) ? ( $x['ts'] ?? 0 ) : 0 ); $ok7 = $t >= $ts7; $ok30 = $t >= $ts30; }
+				if ( $ok7 ) { $u7[ $uid ] = 1; } if ( $ok30 ) { $u30[ $uid ] = 1; $n30++; }
+			}
+		}
+		if ( $alle ) { $bereiche[ $info[0] ] = array( count( $u7 ), count( $u30 ), $n30 ); $aktiv7 = array_merge( $aktiv7, array_keys( $u7 ) ); $aktiv30 = array_merge( $aktiv30, array_keys( $u30 ) ); }
+		else { $bereiche[ $info[0] ] = array( 0, 0, 0 ); }
 	}
 	// Nur wer in der Community aktiv war (nicht nur Kurs-Fortschritt)
 	$d['aktiv7'] = count( array_unique( $aktiv7 ) ); $d['aktiv30'] = count( array_unique( $aktiv30 ) ); $d['bereiche'] = $bereiche;
@@ -60,7 +84,7 @@ function mxcs_seite() {
 	echo '<div class="mxcs-k">';
 	$kart = array( array( $d['konten'], 'Konten insgesamt' ), array( $d['gestartet'], 'haben die Community gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ' aller Konten)' ), array( $d['aktiv30'], 'waren in den letzten 30 Tagen aktiv (' . $p( $d['aktiv30'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['aktiv7'], 'waren in den letzten 7 Tagen aktiv (' . $p( $d['aktiv7'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['buddy'], 'Buddy-Paare' ) );
 	foreach ( $kart as $k ) { echo '<div><b>' . number_format_i18n( $k[0] ) . '</b><span>' . esc_html( $k[1] ) . '</span></div>'; }
-	echo '</div><p class="description">Aktiv heißt: Tagebuch, Beitrag, Antwort, Traumprotokoll oder ein Zähler genutzt.</p>';
+	echo '</div><p class="description">Aktiv heißt: irgendein Bereich der Community genutzt (Tagebuch, Beitrag, Austausch, Traumjournal, Logbuch, Nachtlabor, Beobachter, Buddy, Zähler und mehr). Kurs-Fortschritt zählt nicht dazu.</p>';
 
 	echo '<h2>Was wird genutzt (letzte 30 Tage)</h2><table class="widefat striped" style="max-width:820px"><thead><tr><th>Bereich</th><th>Personen letzte 7 Tage</th><th>Personen letzte 30 Tage</th><th>Einträge letzte 30 Tage</th></tr></thead><tbody>';
 	foreach ( $d['bereiche'] as $n => $x ) { echo '<tr><td>' . esc_html( $n ) . '</td><td>' . (int) $x[0] . '</td><td>' . (int) $x[1] . '</td><td>' . (int) $x[2] . '</td></tr>'; }
