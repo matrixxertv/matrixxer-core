@@ -12,6 +12,7 @@ function mxan_quellen() {
 	$q = array(
 		'beo' => array( '🎭 Beobachter', 'Zähler, Aspekte, Wechselstellen, Brüche und Sprünge', function_exists( 'mxbo_alle' ) ),
 		'glaub' => array( '💭 Glaubenssätze', 'Deine gesammelten Sätze mit Aspekt und Herkunft', function_exists( 'mxbo_alle' ) ),
+		'trig' => array( '⚡ Trigger', 'Deine Trigger mit Auslöser, Reaktion und Aspekt', function_exists( 'mxbo_t_alle' ) ),
 		'notiz' => array( '📝 Eigene Beobachtungen', 'Deine privaten Notizen im Beobachter', function_exists( 'mxbo_alle' ) ),
 		'gesp' => array( '🤝 Gespräche mit Aspekten', 'Versöhnung und Führung', function_exists( 'mxbo_alle' ) ),
 		'traum' => array( '🌙 Traumjournal', 'Träume, Klarheit, Eindrücke und Schlafangaben', function_exists( 'mxtr_t' ) ),
@@ -29,7 +30,7 @@ function mxan_quellen() {
 	);
 	if ( function_exists( 'mxtb_bausteine' ) ) { // Logbuch: jeder Baustein einzeln, z. B. Beziehung
 		$lb = array( 'lb_basis' => array( '📓 Logbuch: Stimmung, Energie und Freitext', 'Smiley-Stimmung, Energie und dein Text zum Tag', true ) );
-		foreach ( mxtb_bausteine() as $bid => $b ) { $kurz = preg_split( '/(?<=[.?!])\s/u', (string) $b[2] ); $lb[ 'lb_' . $bid ] = array( $b[0] . ' Logbuch: ' . $b[1], trim( (string) ( $kurz[0] ?? '' ) ), true ); }
+		foreach ( mxtb_bausteine() as $bid => $b ) { if ( 'trigger' === $bid ) { continue; } $kurz = preg_split( '/(?<=[.?!])\s/u', (string) $b[2] ); $lb[ 'lb_' . $bid ] = array( $b[0] . ' Logbuch: ' . $b[1], trim( (string) ( $kurz[0] ?? '' ) ), true ); }
 		$lb['lb_eigen'] = array( '✏️ Logbuch: Eigene Felder', 'Felder, die du dir selbst im Logbuch angelegt hast', true );
 		$neu = array(); foreach ( $q as $k => $x ) { if ( '@logbuch' === $k ) { $neu += $lb; } else { $neu[ $k ] = $x; } } $q = $neu;
 	} else { unset( $q['@logbuch'] ); }
@@ -51,10 +52,10 @@ function mxan_lb_filter( $lb, $E ) {
 	foreach ( $lb as $d => $x ) {
 		if ( ! is_array( $x ) ) { continue; } $n = array();
 		if ( $E( 'lb_basis' ) ) { foreach ( array( 'st', 'en', 'tx' ) as $k ) { if ( isset( $x[ $k ] ) ) { $n[ $k ] = $x[ $k ]; } } }
-		if ( $E( 'lb_trigger' ) && ! empty( $x['trig'] ) ) { $n['trig'] = $x['trig']; }
+		if ( $E( 'trig' ) && ! empty( $x['trig'] ) ) { $n['trig'] = $x['trig']; }
 		foreach ( (array) ( $x['f'] ?? array() ) as $k => $v ) {
 			$bid = $map[ $k ] ?? ( 0 === strpos( (string) $k, 'tr_' ) ? 'trigger' : ( 0 === strpos( (string) $k, 'e_' ) ? 'eigen' : '' ) );
-			if ( '' !== $bid && $E( 'lb_' . $bid ) ) { $n['f'][ $k ] = $v; }
+			if ( '' !== $bid && 'trigger' !== $bid && $E( 'lb_' . $bid ) ) { $n['f'][ $k ] = $v; }
 		}
 		if ( $n ) { $o[ $d ] = $n; }
 	}
@@ -136,7 +137,7 @@ function mxan_sammeln( $uid, $mit_logbuch = true ) {
 	// Logbuch
 	$lb = mxan_meta( $uid, 'mxtb_e' ); $lb = array_filter( $lb, function ( $x, $d ) use ( $von ) { return $d >= $von; }, ARRAY_FILTER_USE_BOTH );
 	$lb = $lb ? mxan_lb_filter( $lb, $E ) : array();
-	if ( $lb && $mit_logbuch ) { krsort( $lb ); $lb = array_slice( $lb, 0, 30, true ); $j = wp_json_encode( mxan_kuerzen_rek( $lb, 140 ), JSON_UNESCAPED_UNICODE ); $o[] = 'LOGBUCH (nur die von der Person freigegebenen Bereiche, Tage mit Einträgen, als Rohdaten):' . "\n" . mxan_kurz( $j, 7000 ); }
+	if ( $lb && $mit_logbuch ) { krsort( $lb ); $lb = array_slice( $lb, 0, 30, true ); $j = wp_json_encode( mxan_kuerzen_rek( $lb, 140 ), JSON_UNESCAPED_UNICODE ); $o[] = 'LOGBUCH UND TRIGGER (nur die von der Person freigegebenen Bereiche, Tage mit Einträgen, als Rohdaten):' . "\n" . mxan_kurz( $j, 7000 ); }
 	if ( $E( 'lb_zyklus' ) ) {
 		$zs = mxan_meta( $uid, 'mxtb_s' ); $zz = array();
 		foreach ( array( 'zyk' => 'Periodenbeginn', 'ov' => 'Eisprung', 'pe' => 'Periode', 'in' => 'intim' ) as $k => $lab ) { $d = array_filter( array_map( 'strval', (array) ( $zs[ $k ] ?? array() ) ), function ( $x ) use ( $von ) { return $x >= $von; } ); sort( $d ); if ( $d ) { $zz[] = $lab . ': ' . implode( ', ', array_slice( $d, -40 ) ); } }

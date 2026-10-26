@@ -405,6 +405,97 @@ foreach ( array( 'gadd', 'gdel', 'vadd', 'vdel' ) as $mxbo_a ) {
 	} );
 }
 
+// ---------------------------------------------------------------------------
+// Trigger: Erkennen, Eintragen, Liste, Auswertung (die Daten liegen weiter in den Logbuch-Einträgen, Feld "trig")
+// ---------------------------------------------------------------------------
+function mxbo_t_ok() { return function_exists( 'mxtb_eintraege' ) && function_exists( 'mxtb_eintraege_save' ); }
+function mxbo_t_id( $d, $t ) { return substr( md5( $d . '|' . ( $t['z'] ?? '' ) . '|' . ( $t['was'] ?? '' ) . '|' . ( $t['re'] ?? '' ) . '|' . ( $t['da'] ?? '' ) ), 0, 10 ); }
+function mxbo_t_alle() {
+	$o = array(); if ( ! mxbo_t_ok() ) { return $o; }
+	foreach ( mxtb_eintraege() as $d => $x ) { foreach ( (array) ( $x['trig'] ?? array() ) as $t ) { if ( is_array( $t ) ) { $o[] = array( 'd' => (string) $d, 't' => $t + array( 'z' => '', 'a' => array(), 'was' => '', 're' => '', 'da' => '', 'st' => 0, 'asp' => '' ) ); } } }
+	usort( $o, function ( $p, $q ) { return strcmp( $q['d'] . ' ' . str_pad( $q['t']['z'], 5, '0', STR_PAD_LEFT ), $p['d'] . ' ' . str_pad( $p['t']['z'], 5, '0', STR_PAD_LEFT ) ); } );
+	return $o;
+}
+function mxbo_t_optionen() {
+	$std = function_exists( 'mxtb_bausteine' ) ? ( mxtb_bausteine()['trigger'][3]['tr_ausl'][2] ?? array() ) : array();
+	return function_exists( 'mxtb_liste' ) ? mxtb_liste( 'tr_ausl', $std ) : $std;
+}
+function mxbo_t_liste_html( $uid ) {
+	$it = array();
+	foreach ( mxbo_t_alle() as $r ) {
+		$t = $r['t']; $z = $t['z'] ? ' um ' . $t['z'] . ' Uhr' : '';
+		$h = '<div class="mxbo-not"><small><b>' . esc_html( wp_date( 'D, j. F', strtotime( $r['d'] . ' 12:00' ) ) . $z ) . '</b></small> <button type="button" class="nx" data-tid="' . esc_attr( $r['d'] . '|' . mxbo_t_id( $r['d'], $t ) ) . '" aria-label="Löschen">✕</button>';
+		if ( '' !== $t['was'] ) { $h .= '<div><b>' . nl2br( esc_html( $t['was'] ) ) . '</b></div>'; }
+		if ( $t['a'] ) { $h .= '<small>Auslöser: ' . esc_html( implode( ', ', (array) $t['a'] ) ) . '</small><br>'; }
+		if ( '' !== $t['re'] ) { $h .= '<small>Meine Reaktion: ' . esc_html( $t['re'] ) . '</small><br>'; }
+		if ( '' !== $t['da'] ) { $h .= '<small>Darunter lag: ' . esc_html( $t['da'] ) . '</small><br>'; }
+		if ( '' !== (string) $t['asp'] ) { $h .= '<small>Reagiert hat der Aspekt: <b>' . esc_html( $t['asp'] ) . '</b></small><br>'; }
+		if ( ! empty( $t['st'] ) ) { $h .= '<small>Stärke: ' . (int) $t['st'] . ' von 5</small>'; }
+		$it[] = array( 'tag' => $r['d'], 'html' => $h . '</div>' );
+	}
+	if ( ! $it ) { return '<p class="mxbo-q">Noch kein Trigger eingetragen.</p>'; }
+	return function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) );
+}
+function mxbo_t_aus_html( $uid ) {
+	$al = mxbo_t_alle(); if ( ! $al ) { return '<p class="mxbo-q">Sobald du Trigger eingetragen hast, siehst du hier, was dich am häufigsten auslöst und welcher Aspekt dann reagiert.</p>'; }
+	$n = count( $al ); $a = array(); $p = array(); $tz = array( 'morgens' => 0, 'tagsüber' => 0, 'abends' => 0 ); $st = array(); $re = array();
+	foreach ( $al as $r ) {
+		$t = $r['t']; foreach ( (array) $t['a'] as $x ) { $a[ $x ] = ( $a[ $x ] ?? 0 ) + 1; } if ( '' !== (string) $t['asp'] ) { $p[ $t['asp'] ] = ( $p[ $t['asp'] ] ?? 0 ) + 1; }
+		if ( preg_match( '/^(\d{1,2}):/', (string) $t['z'], $m ) ) { $hh = (int) $m[1]; $tz[ $hh < 12 ? 'morgens' : ( $hh < 18 ? 'tagsüber' : 'abends' ) ]++; }
+		if ( ! empty( $t['st'] ) ) { $st[] = (int) $t['st']; } if ( '' !== $t['re'] ) { $re[] = $t['re']; }
+	}
+	$bar = function ( $l ) { arsort( $l ); $l = array_slice( $l, 0, 6, true ); $mx = max( $l ); $h = ''; foreach ( $l as $k => $v ) { $h .= '<div class="mxbo-bar"><span>' . esc_html( $k ) . '</span><i style="width:' . max( 6, (int) round( 40 * $v / $mx ) ) . '%"></i><b>' . (int) $v . '</b></div>'; } return $h; };
+	$h = '<p><b>' . $n . '</b> Trigger insgesamt' . ( $st ? ', durchschnittliche Stärke <b>' . number_format_i18n( array_sum( $st ) / count( $st ), 1 ) . '</b> von 5' : '' ) . '.</p>';
+	if ( $a ) { $h .= '<p class="mxbo-q" style="margin:8px 0 4px"><b>Das löst dich am häufigsten aus</b></p>' . $bar( $a ); }
+	if ( $p ) { $h .= '<p class="mxbo-q" style="margin:10px 0 4px"><b>Diese Aspekte reagieren am häufigsten</b></p>' . $bar( $p ); }
+	$tzs = array_filter( $tz ); if ( $tzs ) { $h .= '<p class="mxbo-q" style="margin:10px 0 4px"><b>Wann es passiert</b></p>' . $bar( $tzs ); }
+	return $h . '<p class="mxbo-q" style="margin:10px 0 0">Wer seine Auslöser und Reaktionen kennt, kann sie verändern. Schau, was sich wiederholt: Dort sitzt meist ein Aspekt, der auf ein altes Muster reagiert.</p>';
+}
+function mxbo_trigger_pane( $uid ) {
+	if ( ! mxbo_t_ok() ) { return '<div class="mxbo-card"><p>Der Trigger-Bereich ist gerade nicht verfügbar.</p></div>'; }
+	$w = mxbo_aspekte();
+	$wissen = '<div class="mxbo-card hell"><h3>⚡ Trigger erkennen: Der Weg zum Beobachter</h3>'
+		. '<details open><summary>Was ist ein Trigger?</summary><div><p>Ein Trigger ist ein Auslöser: eine Situation, ein Satz, ein Blick, ein Tonfall oder eine Erinnerung, die in Sekunden eine starke innere Reaktion auslöst. Es kann Ärger sein, Angst, Rückzug, Rechtfertigung oder Scham. Die Reaktion ist meistens viel größer, als die Situation es erklärt.</p></div></details>'
+		. '<details><summary>Warum reagiert das Ego?</summary><div><p>Das Ego, dein Alltags-Ich, hat früh gelernt, Verletzungen zu vermeiden. Wenn etwas im Heute an eine alte Wunde erinnert, etwa abgelehnt zu werden, die Kontrolle zu verlieren oder nicht gut genug zu sein, schaltet es auf sein altes Schutzprogramm: angreifen, fliehen, erstarren oder sich anpassen.</p><p>Dabei übernimmt blitzschnell ein bestimmter Aspekt das Steuer, noch bevor du es bemerkst. Die Reaktion gehört dann zur alten Situation und nicht zu der von heute.</p></div></details>'
+		. '<details><summary>Warum ist es wichtig, Trigger zu erkennen?</summary><div><p>Solange ein Trigger unbewusst ist, steuert er dich. Sobald du ihn kennst, entsteht eine kleine Lücke zwischen dem Auslöser und deiner Reaktion. In dieser Lücke kannst du wählen.</p><p>Jeder Trigger zeigt dir außerdem, wo noch etwas Ungelöstes liegt: ein Glaubenssatz, ein Aspekt, ein altes Bedürfnis. Wer das erkennt, muss sich nicht mehr verteidigen, und die Realität, die er erlebt, verändert sich mit ihm.</p></div></details>'
+		. '<details><summary>Warum nicht mehr ins alte Muster fallen?</summary><div><p>Jede Wiederholung einer Reaktion festigt das Muster. Jedes Mal, wenn du bemerkst, statt automatisch zu reagieren, wird es schwächer. Nach und nach verliert der Trigger seine Kraft, und du bleibst im Beobachter, statt vom Aspekt mitgerissen zu werden.</p><p>Es geht nicht darum, die Reaktion zu unterdrücken. Du fühlst sie, benennst sie und handelst nicht aus ihr heraus.</p></div></details>'
+		. '<details><summary>So kommst du vom Reagieren in den Beobachter</summary><div><ol class="mxbo-steps"><li><b>Stopp:</b> Atme einmal lang aus, bevor du etwas sagst oder tust.</li><li><b>Benennen:</b> Sag innerlich „Das ist ein Trigger“.</li><li><b>Spüren:</b> Wo spürst du es im Körper? Bleib kurz dabei.</li><li><b>Fragen:</b> Welcher Aspekt reagiert gerade? Wie alt fühlt er sich an?</li><li><b>Wählen:</b> Was würde der Beobachter jetzt tun?</li><li><b>Aufschreiben:</b> Trage den Trigger hier ein. Später fragst du: Was lag darunter?</li></ol></div></details></div>';
+	$ein = '<div class="mxbo-card"><h3>⚡ Trigger eintragen</h3><small>Halte fest, was dich ausgelöst hat und wie du reagiert hast. Nur du siehst es.</small>'
+		. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:8px 0 4px"><b>Tag</b></p><input type="date" id="mxbo-t-d" value="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" class="mxbo-sel"></div><div><p class="mxbo-q" style="margin:8px 0 4px"><b>Uhrzeit</b></p><input type="time" id="mxbo-t-z" value="' . esc_attr( wp_date( 'H:i' ) ) . '" class="mxbo-sel"></div></div>'
+		. '<p class="mxbo-q" style="margin:4px 0 4px"><b>Was hat mich getriggert?</b></p><textarea id="mxbo-t-was" maxlength="600" rows="3" placeholder="Was ist passiert?" aria-label="Was hat mich getriggert"></textarea>'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Auslöser</b></p>' . mxbo_select( 'mxbo-t-a', mxbo_t_optionen(), 'Auswählen …' ) . '<input type="text" id="mxbo-t-ae" maxlength="60" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wie habe ich reagiert?</b></p><textarea id="mxbo-t-re" maxlength="600" rows="2" placeholder="Was habe ich gedacht, gesagt oder getan?" aria-label="Meine Reaktion"></textarea>'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Was lag darunter?</b> (freiwillig)</p><textarea id="mxbo-t-da" maxlength="600" rows="2" placeholder="Angst, Verletzung, ein Bedürfnis …" aria-label="Was lag darunter"></textarea>'
+		. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:0 0 4px"><b>Welcher Aspekt hat reagiert?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-t-p', $w, 'Auswählen …' ) . '<input type="text" id="mxbo-t-pe" maxlength="60" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt"></div>'
+		. '<div><p class="mxbo-q" style="margin:0 0 4px"><b>Wie stark war es?</b> (1 bis 5)</p>' . mxbo_select( 'mxbo-t-s', array( '1', '2', '3', '4', '5' ), 'Auswählen …' ) . '</div></div>'
+		. '<button type="button" class="mxbo-go" data-act="tadd">Trigger speichern</button></div>';
+	return $wissen . $ein . '<div class="mxbo-card hell"><h3>Meine Trigger</h3><div id="mxbo-t-liste">' . mxbo_t_liste_html( $uid ) . '</div><p class="mxk-small" style="margin:10px 0 0">🔒 Nur du siehst sie. Sie erscheinen auch in deinem Logbuch-Verlauf.</p></div>'
+		. '<div class="mxbo-card hell"><h3>Meine Auswertung</h3><div id="mxbo-t-aus">' . mxbo_t_aus_html( $uid ) . '</div></div>';
+}
+foreach ( array( 'tadd', 'tdel' ) as $mxbo_a ) {
+	add_action( 'wp_ajax_mxbo_' . $mxbo_a, function () use ( $mxbo_a ) {
+		check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxbo_t_ok() ) { wp_send_json_error(); }
+		$T = function ( $k, $n ) { return mxbo_kurz( trim( sanitize_textarea_field( wp_unslash( $_POST[ $k ] ?? '' ) ) ), $n ); };
+		$e = mxtb_eintraege();
+		if ( 'tdel' === $mxbo_a ) {
+			$p = explode( '|', (string) wp_unslash( $_POST['tid'] ?? '' ) ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' );
+			if ( isset( $e[ $d ]['trig'] ) ) { $n = array(); foreach ( $e[ $d ]['trig'] as $t ) { if ( mxbo_t_id( $d, $t + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) !== $id ) { $n[] = $t; } } if ( $n ) { $e[ $d ]['trig'] = $n; } else { unset( $e[ $d ]['trig'] ); if ( empty( $e[ $d ]['st'] ) && empty( $e[ $d ]['en'] ) && '' === (string) ( $e[ $d ]['tx'] ?? '' ) && empty( $e[ $d ]['f'] ) ) { unset( $e[ $d ] ); } } mxtb_eintraege_save( $e ); }
+		} else {
+			$d = preg_replace( '/[^0-9-]/', '', $T( 'td', 10 ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) || $d > wp_date( 'Y-m-d' ) || $d < wp_date( 'Y-m-d', time() - 400 * DAY_IN_SECONDS ) ) { $d = wp_date( 'Y-m-d' ); }
+			$z = $T( 'tz', 5 ); if ( ! preg_match( '/^\d{1,2}:\d{2}$/', $z ) ) { $z = ''; }
+			$was = $T( 'tw', 600 ); $a = $T( 'ta', 60 ); $re = $T( 'tr', 600 ); $da = $T( 'tu', 600 ); $asp = $T( 'tp', 60 ); $st = $T( 'ts', 1 );
+			if ( '' === $was && '' === $a && '' === $re ) { wp_send_json_error( 'Bitte schreibe auf, was dich getriggert hat.' ); }
+			$t = array( 'z' => $z, 'a' => '' !== $a ? array( $a ) : array(), 'was' => $was, 're' => $re, 'da' => $da, 'st' => in_array( $st, array( '1', '2', '3', '4', '5' ), true ) ? (int) $st : 0, 'asp' => $asp );
+			if ( '' !== $a ) { $s = mxtb_set(); $opt = mxbo_t_optionen(); if ( ! in_array( $a, $opt, true ) ) { mxtb_liste_erweitern( $s, 'tr_ausl', $opt, array( $a ) ); mxtb_set_save( $s ); } }
+			if ( ! isset( $e[ $d ] ) ) { $e[ $d ] = array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => array(), 'ts' => current_time( 'timestamp' ) ); }
+			$l = (array) ( $e[ $d ]['trig'] ?? array() ); $l[] = $t;
+			usort( $l, function ( $p, $q ) { return strcmp( str_pad( (string) ( $p['z'] ?? '' ), 5, '0', STR_PAD_LEFT ), str_pad( (string) ( $q['z'] ?? '' ), 5, '0', STR_PAD_LEFT ) ); } );
+			$e[ $d ]['trig'] = array_slice( $l, 0, 20 ); mxtb_eintraege_save( $e );
+		}
+		wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
+	} );
+}
+
 function mxbo_html() {
 	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
 	$js = '<script>(function(){var R=document.getElementById("mxbo");if(!R||R.getAttribute("data-js"))return;R.setAttribute("data-js","1");var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxbo' ) ) . ';'
@@ -433,14 +524,16 @@ function mxbo_html() {
 		. 'if(a==="gadd"){e.preventDefault();ax({action:"mxbo_gadd",t:V("mxbo-g-t"),w:V("mxbo-g-we")||V("mxbo-g-w"),q:V("mxbo-g-q-e")||V("mxbo-g-q"),s:V("mxbo-g-s"),neu:V("mxbo-g-n")},function(d){Z(["mxbo-g-t","mxbo-g-w","mxbo-g-we","mxbo-g-q","mxbo-g-q-e","mxbo-g-s","mxbo-g-n"]);put("mxbo-g-liste",d.html)})}'
 		. 'else if(a==="vadd"){e.preventDefault();ax({action:"mxbo_vadd",w:V("mxbo-v-we")||V("mxbo-v-w"),was:V("mxbo-v-was-e")||V("mxbo-v-was"),wann:V("mxbo-v-wann-e")||V("mxbo-v-wann"),a1:V("mxbo-v-a1"),a2:V("mxbo-v-a2"),a3:V("mxbo-v-a3"),ang:V("mxbo-v-ang"),gef:V("mxbo-v-gef-e")||V("mxbo-v-gef")},function(d){Z(["mxbo-v-w","mxbo-v-we","mxbo-v-was","mxbo-v-was-e","mxbo-v-wann","mxbo-v-wann-e","mxbo-v-a1","mxbo-v-a2","mxbo-v-a3","mxbo-v-ang","mxbo-v-gef","mxbo-v-gef-e"]);put("mxbo-v-liste",d.html)})}'
 		. 'else if(a==="vdel"){e.preventDefault();if(confirm("Gespräch löschen?"))ax({action:"mxbo_vdel",id:b.getAttribute("data-id")},function(d){put("mxbo-v-liste",d.html)})}'
+		. 'else if(a==="tadd"){e.preventDefault();ax({action:"mxbo_tadd",td:V("mxbo-t-d"),tz:V("mxbo-t-z"),tw:V("mxbo-t-was"),ta:V("mxbo-t-ae")||V("mxbo-t-a"),tr:V("mxbo-t-re"),tu:V("mxbo-t-da"),tp:V("mxbo-t-pe")||V("mxbo-t-p"),ts:V("mxbo-t-s")},function(d){Z(["mxbo-t-was","mxbo-t-a","mxbo-t-ae","mxbo-t-re","mxbo-t-da","mxbo-t-p","mxbo-t-pe","mxbo-t-s"]);put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus)})}'
 		. '});'
+		. 'R.addEventListener("click",function(e){var tx=e.target.closest(".nx[data-tid]");if(tx){e.preventDefault();if(confirm("Trigger löschen?"))ax({action:"mxbo_tdel",tid:tx.getAttribute("data-tid")},function(d){put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus)})}});'
 		. '})();</script>';
-	$sub6 = '<div class="mxbo-sub mxbo-sub6"><button type="button" data-s="eintragen">Eintragen</button><button type="button" data-s="glaub">Glaubenssätze</button><button type="button" data-s="fuehr">Versöhnung &amp; Führung</button><button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
+	$sub6 = '<div class="mxbo-sub mxbo-sub6"><button type="button" data-s="eintragen">Eintragen</button><button type="button" data-s="glaub">Glaubenssätze</button><button type="button" data-s="fuehr">Versöhnung &amp; Führung</button><button type="button" data-s="trigger">⚡ Trigger</button><button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
 	$sub = '<div class="mxbo-sub"><button type="button" data-s="eintragen">Eintragen</button><button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
 	return mxbo_css() . '<div class="mxbo" id="mxbo"><h2>🎭 Beobachter</h2><p class="mxbo-lead">Werde zum Beobachter deiner selbst: Wie oft wechselst du deine Aspekte? Wo ändert sich eine Kleinigkeit, wo springt die Realität? Nur du siehst deine Einträge.</p>'
 		. '<div class="mxbo-nav" role="tablist"><button type="button" data-t="aspekte">🎭 Aspekte</button><button type="button" data-t="spruenge">🔀 Realitätssprünge</button></div>'
 		. '<div class="mxbo-pane" data-t="aspekte">' . $sub6
-		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_a_eintragen( $uid ) . '</div><div class="mxbo-sp" data-s="glaub">' . mxbo_glaub_pane( $uid ) . '</div><div class="mxbo-sp" data-s="fuehr">' . mxbo_fuehr_pane( $uid ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_a_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_a_werkzeug() . '</div>'
+		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_a_eintragen( $uid ) . '</div><div class="mxbo-sp" data-s="glaub">' . mxbo_glaub_pane( $uid ) . '</div><div class="mxbo-sp" data-s="fuehr">' . mxbo_fuehr_pane( $uid ) . '</div><div class="mxbo-sp" data-s="trigger">' . mxbo_trigger_pane( $uid ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_a_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_a_werkzeug() . '</div>'
 		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-a">' . mxbo_auswertung_html( $uid, 'a' ) . '</div></div></div>'
 		. '<div class="mxbo-pane" data-t="spruenge">' . $sub
 		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_s_eintragen( $uid ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_s_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_s_werkzeug() . '</div>'

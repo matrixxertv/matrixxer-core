@@ -75,6 +75,7 @@ function mxtb_set() {
 	if ( ! isset( $s['an'] ) || ! is_array( $s['an'] ) ) { $s['an'] = array( 'zyklus', 'gefuehle', 'ernaehrung', 'trigger', 'beziehung', 'koerper', 'praxis' ); $s['v2'] = 1; }
 	elseif ( empty( $s['v2'] ) ) { if ( ! in_array( 'gefuehle', $s['an'], true ) ) { array_splice( $s['an'], in_array( 'zyklus', $s['an'], true ) ? 1 : 0, 0, array( 'gefuehle' ) ); } $s['v2'] = 1; }
 	foreach ( array( 'zyk', 'ov', 'pe', 'in', 'eigene', 'l', 'mz', 'mzl', 'prx' ) as $k ) { if ( ! isset( $s[ $k ] ) || ! is_array( $s[ $k ] ) ) { $s[ $k ] = array(); } }
+	$s['an'] = array_values( array_diff( $s['an'], array( 'trigger' ) ) ); // Trigger wohnen jetzt im Beobachter (Aspekte), die Daten bleiben in den Logbuch-Einträgen
 	return $s;
 }
 function mxtb_set_save( $s ) { update_user_meta( get_current_user_id(), 'mxtb_s', $s ); }
@@ -687,6 +688,7 @@ add_action( 'admin_post_mxtb_save', function () {
 	}
 	mxtb_set_save( $s );
 	$e = mxtb_eintraege();
+	if ( empty( $x['trig'] ) && ! empty( $e[ $d ]['trig'] ) ) { $x['trig'] = $e[ $d ]['trig']; } // Trigger gehören jetzt in Aspekte, hier bleiben sie erhalten
 	if ( ! $x['st'] && ! $x['en'] && '' === $x['tx'] && ! $x['f'] && empty( $x['trig'] ) ) {
 		if ( $zy_post || in_array( $d, $s['zyk'], true ) || in_array( $d, $s['ov'], true ) || in_array( $d, $s['pe'], true ) || in_array( $d, $s['in'], true ) ) { mxtb_back( array( 'd' => $d, 'tm' => 'ok', 'p' => mxtb_p() ) ); }
 		mxtb_back( array( 'd' => $d, 'tm' => 'leer' ) );
@@ -695,7 +697,7 @@ add_action( 'admin_post_mxtb_save', function () {
 	mxtb_back( array( 'd' => $d, 'tm' => 'ok', 'p' => mxtb_p() ) );
 } );
 add_action( 'admin_post_mxtb_del', function () {
-	mxtb_post_ok(); $d = mxtb_datum( $_POST['d'] ?? '' ); $e = mxtb_eintraege(); unset( $e[ $d ] ); mxtb_eintraege_save( $e ); mxtb_back( array( 'v' => 'verlauf', 'tm' => 'weg' ) );
+	mxtb_post_ok(); $d = mxtb_datum( $_POST['d'] ?? '' ); $e = mxtb_eintraege(); $tk = $e[ $d ]['trig'] ?? array(); unset( $e[ $d ] ); if ( $tk ) { $e[ $d ] = array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => array(), 'trig' => $tk, 'ts' => current_time( 'timestamp' ) ); } mxtb_eintraege_save( $e ); mxtb_back( array( 'v' => 'verlauf', 'tm' => 'weg' ) );
 } );
 add_action( 'admin_post_mxtb_einst', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $bs = mxtb_bausteine(); $an = array();
@@ -765,7 +767,7 @@ add_action( 'admin_post_mxtb_export', function () {
 function mxtb_einstellungen() {
 	$s = mxtb_set(); $bs = mxtb_bausteine(); $act = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_einst">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false );
 	$i = '<p class="mxk-small">Hake an, was in deinem Eintrag erscheinen soll. Bereits eingetragene Daten bleiben erhalten, auch wenn du einen Baustein ausschaltest.</p><div class="mxtb-chk">';
-	foreach ( $bs as $bid => $b ) { $i .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $bid ) . '"' . ( in_array( $bid, $s['an'], true ) ? ' checked' : '' ) . '><span><b>' . $b[0] . ' ' . esc_html( $b[1] ) . '</b><br><small>' . esc_html( $b[2] ) . '</small></span></label>'; }
+	foreach ( $bs as $bid => $b ) { if ( 'trigger' === $bid ) { continue; } $i .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $bid ) . '"' . ( in_array( $bid, $s['an'], true ) ? ' checked' : '' ) . '><span><b>' . $b[0] . ' ' . esc_html( $b[1] ) . '</b><br><small>' . esc_html( $b[2] ) . '</small></span></label>'; }
 	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bausteine', 's' => 'Was in deinem Eintrag erscheint', 'h' => $i . '</div>' ) ); // Logbuch-Einstellungen als Kacheln
 	$i = '<p class="mxk-small">Hake die Zeiten an, zu denen du etwas nimmst. Direkt darunter erscheint für jede angehakte Zeit ein Feld, in das du schreibst, was du dann nimmst (mit Komma getrennt, zum Beispiel „Magnesium, Vitamin D“). Jede Zeit hat ihre eigene Liste. Keine Zeit ist vorausgewählt. Danach unten auf „Einstellungen speichern“ tippen.</p><div id="mxtb-zt-wrap"><div class="mxtb-chk">';
 	foreach ( mxtb_zeiten() as $k => $nm ) { $i .= '<label><input type="checkbox" name="mz[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $s['mz'], true ) ? ' checked' : '' ) . '>' . esc_html( $nm ) . '</label>'; }
@@ -881,7 +883,7 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 	}
 	foreach ( $x['f']['mi_z'] ?? array() as $zk => $t ) { foreach ( $t as $o ) { $m[ 'Mittel ' . mb_strtolower( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . $o ] = array( 'mittel', 'a' ); } }
 	$tr = $x['trig'] ?? array();
-	if ( $tr && mxtb_ein( 'trigger', $s ) ) {
+	if ( $tr ) {
 		$m['Trigger: ja'] = array( 'trigger', 'e' ); if ( count( $tr ) >= 2 ) { $m['Trigger: mehrere am Tag'] = array( 'trigger', 'e' ); }
 		foreach ( $tr as $t ) {
 			foreach ( $t['a'] as $o ) { $m[ 'Trigger durch ' . $o ] = array( 'trigger', 'e' ); }

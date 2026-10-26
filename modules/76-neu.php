@@ -36,6 +36,7 @@ function mxnw_liste() {
 	return array(
 		'2026-10-26' => array(
 			array( 'neu', '<b>Beobachter, Aspekte</b>: zwei neue Reiter. „Glaubenssätze“: eigene Glaubenssätze sammeln, einem Aspekt zuordnen und einen neuen Satz dazu formulieren. „Versöhnung &amp; Führung“: ein geführtes Gespräch mit dem Aspekt, der quer schießt, mit Vereinbarung am Ende. Beides ist nur für dich sichtbar.' ),
+			array( 'neu', '<b>Beobachter, Aspekte: Trigger</b>: Neuer Reiter „⚡ Trigger“ mit Erklärung (was ist ein Trigger, warum reagiert das Ego, wie kommst du in den Beobachter), Eintragen mit Auslöser, Reaktion, Aspekt und Stärke, Liste nach Jahr, Monat, Woche und Tag und Auswertung. Trigger stehen nicht mehr im Logbuch, bisherige Einträge bleiben erhalten und erscheinen hier.' ),
 			array( 'neu', '<b>Meine Analyse</b> für alle: Eine KI schreibt dir einmal alle 7 Tage eine Auswertung aus deinen eigenen Daten, kein Chat, mit Wunsch-Profil. Unter Einstellungen → KI-Analyse hakst du jede Datenquelle einzeln an. Ohne Haken liest und sendet sie nichts. Eigene Kachel in Mein Fortschritt.' ),
 			array( 'neu', '<b>Mein Fortschritt</b>: Die Beobachter-Auswertungen sind jetzt vollständig dabei (Tageszeit der Wechsel, Glaubenssätze, Gespräche, eigene Beobachtungen, letzte Brüche und Sprünge).' ),
 			array( 'neu', '<b>Traumjournal</b>: neuer Bereich „Schlaf“ mit Dropdowns: wie lange geschlafen, Schlafunterbrechung (wie oft, nach welcher Zeit, freiwillig oder von selbst) und wie ausgeruht. Der Kopfbereich ist kompakter.' ),
