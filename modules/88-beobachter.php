@@ -412,7 +412,7 @@ function mxbo_t_ok() { return function_exists( 'mxtb_eintraege' ) && function_ex
 function mxbo_t_id( $d, $t ) { return substr( md5( $d . '|' . ( $t['z'] ?? '' ) . '|' . ( $t['was'] ?? '' ) . '|' . ( $t['re'] ?? '' ) . '|' . ( $t['da'] ?? '' ) ), 0, 10 ); }
 function mxbo_t_alle() {
 	$o = array(); if ( ! mxbo_t_ok() ) { return $o; }
-	foreach ( mxtb_eintraege() as $d => $x ) { foreach ( (array) ( $x['trig'] ?? array() ) as $t ) { if ( is_array( $t ) ) { $o[] = array( 'd' => (string) $d, 't' => $t + array( 'z' => '', 'a' => array(), 'was' => '', 're' => '', 'da' => '', 'st' => 0, 'asp' => '' ) ); } } }
+	foreach ( mxtb_eintraege() as $d => $x ) { foreach ( (array) ( $x['trig'] ?? array() ) as $t ) { if ( is_array( $t ) ) { $o[] = array( 'd' => (string) $d, 't' => $t + array( 'z' => '', 'a' => array(), 'was' => '', 're' => '', 'da' => '', 'st' => 0, 'asp' => '', 'wu' => '' ) ); } } }
 	usort( $o, function ( $p, $q ) { return strcmp( $q['d'] . ' ' . str_pad( $q['t']['z'], 5, '0', STR_PAD_LEFT ), $p['d'] . ' ' . str_pad( $p['t']['z'], 5, '0', STR_PAD_LEFT ) ); } );
 	return $o;
 }
@@ -430,6 +430,7 @@ function mxbo_t_liste_html( $uid ) {
 		if ( '' !== $t['re'] ) { $h .= '<small>Meine Reaktion: ' . esc_html( $t['re'] ) . '</small><br>'; }
 		if ( '' !== $t['da'] ) { $h .= '<small>Darunter lag: ' . esc_html( $t['da'] ) . '</small><br>'; }
 		if ( '' !== (string) $t['asp'] ) { $h .= '<small>Reagiert hat der Aspekt: <b>' . esc_html( $t['asp'] ) . '</b></small><br>'; }
+		if ( '' !== (string) ( $t['wu'] ?? '' ) ) { $h .= '<small>So wäre ich als wahres Selbst: <b>' . esc_html( $t['wu'] ) . '</b></small><br>'; }
 		if ( ! empty( $t['st'] ) ) { $h .= '<small>Stärke: ' . (int) $t['st'] . ' von 5</small>'; }
 		$it[] = array( 'tag' => $r['d'], 'html' => $h . '</div>' );
 	}
@@ -468,6 +469,7 @@ function mxbo_trigger_pane( $uid ) {
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Was lag darunter?</b> (freiwillig)</p><textarea id="mxbo-t-da" maxlength="600" rows="2" placeholder="Angst, Verletzung, ein Bedürfnis …" aria-label="Was lag darunter"></textarea>'
 		. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:0 0 4px"><b>Welcher Aspekt hat reagiert?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-t-p', $w, 'Auswählen …' ) . '<input type="text" id="mxbo-t-pe" maxlength="60" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt"></div>'
 		. '<div><p class="mxbo-q" style="margin:0 0 4px"><b>Wie stark war es?</b> (1 bis 5)</p>' . mxbo_select( 'mxbo-t-s', array( '1', '2', '3', '4', '5' ), 'Auswählen …' ) . '</div></div>'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wie hätte ich gern reagiert?</b> Wie würde ich reagieren, wenn ich mein wahres Selbst wäre?</p><textarea id="mxbo-t-wu" maxlength="600" rows="3" placeholder="Ruhig, klar, liebevoll … was würde ich sagen oder tun?" aria-label="Reaktion als wahres Selbst"></textarea>'
 		. '<button type="button" class="mxbo-go" data-act="tadd">Trigger speichern</button></div>';
 	return $wissen . $ein . '<div class="mxbo-card hell"><h3>Meine Trigger</h3><div id="mxbo-t-liste">' . mxbo_t_liste_html( $uid ) . '</div><p class="mxk-small" style="margin:10px 0 0">🔒 Nur du siehst sie. Sie erscheinen auch in deinem Logbuch-Verlauf.</p></div>'
 		. '<div class="mxbo-card hell"><h3>Meine Auswertung</h3><div id="mxbo-t-aus">' . mxbo_t_aus_html( $uid ) . '</div></div>';
@@ -483,9 +485,9 @@ foreach ( array( 'tadd', 'tdel' ) as $mxbo_a ) {
 		} else {
 			$d = preg_replace( '/[^0-9-]/', '', $T( 'td', 10 ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) || $d > wp_date( 'Y-m-d' ) || $d < wp_date( 'Y-m-d', time() - 400 * DAY_IN_SECONDS ) ) { $d = wp_date( 'Y-m-d' ); }
 			$z = $T( 'tz', 5 ); if ( ! preg_match( '/^\d{1,2}:\d{2}$/', $z ) ) { $z = ''; }
-			$was = $T( 'tw', 600 ); $a = $T( 'ta', 60 ); $re = $T( 'tr', 600 ); $da = $T( 'tu', 600 ); $asp = $T( 'tp', 60 ); $st = $T( 'ts', 1 );
+			$was = $T( 'tw', 600 ); $a = $T( 'ta', 60 ); $re = $T( 'tr', 600 ); $da = $T( 'tu', 600 ); $asp = $T( 'tp', 60 ); $st = $T( 'ts', 1 ); $wu = $T( 'tx', 600 );
 			if ( '' === $was && '' === $a && '' === $re ) { wp_send_json_error( 'Bitte schreibe auf, was dich getriggert hat.' ); }
-			$t = array( 'z' => $z, 'a' => '' !== $a ? array( $a ) : array(), 'was' => $was, 're' => $re, 'da' => $da, 'st' => in_array( $st, array( '1', '2', '3', '4', '5' ), true ) ? (int) $st : 0, 'asp' => $asp );
+			$t = array( 'z' => $z, 'a' => '' !== $a ? array( $a ) : array(), 'was' => $was, 're' => $re, 'da' => $da, 'st' => in_array( $st, array( '1', '2', '3', '4', '5' ), true ) ? (int) $st : 0, 'asp' => $asp, 'wu' => $wu );
 			if ( '' !== $a ) { $s = mxtb_set(); $opt = mxbo_t_optionen(); if ( ! in_array( $a, $opt, true ) ) { mxtb_liste_erweitern( $s, 'tr_ausl', $opt, array( $a ) ); mxtb_set_save( $s ); } }
 			if ( ! isset( $e[ $d ] ) ) { $e[ $d ] = array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => array(), 'ts' => current_time( 'timestamp' ) ); }
 			$l = (array) ( $e[ $d ]['trig'] ?? array() ); $l[] = $t;
@@ -524,7 +526,7 @@ function mxbo_html() {
 		. 'if(a==="gadd"){e.preventDefault();ax({action:"mxbo_gadd",t:V("mxbo-g-t"),w:V("mxbo-g-we")||V("mxbo-g-w"),q:V("mxbo-g-q-e")||V("mxbo-g-q"),s:V("mxbo-g-s"),neu:V("mxbo-g-n")},function(d){Z(["mxbo-g-t","mxbo-g-w","mxbo-g-we","mxbo-g-q","mxbo-g-q-e","mxbo-g-s","mxbo-g-n"]);put("mxbo-g-liste",d.html)})}'
 		. 'else if(a==="vadd"){e.preventDefault();ax({action:"mxbo_vadd",w:V("mxbo-v-we")||V("mxbo-v-w"),was:V("mxbo-v-was-e")||V("mxbo-v-was"),wann:V("mxbo-v-wann-e")||V("mxbo-v-wann"),a1:V("mxbo-v-a1"),a2:V("mxbo-v-a2"),a3:V("mxbo-v-a3"),ang:V("mxbo-v-ang"),gef:V("mxbo-v-gef-e")||V("mxbo-v-gef")},function(d){Z(["mxbo-v-w","mxbo-v-we","mxbo-v-was","mxbo-v-was-e","mxbo-v-wann","mxbo-v-wann-e","mxbo-v-a1","mxbo-v-a2","mxbo-v-a3","mxbo-v-ang","mxbo-v-gef","mxbo-v-gef-e"]);put("mxbo-v-liste",d.html)})}'
 		. 'else if(a==="vdel"){e.preventDefault();if(confirm("Gespräch löschen?"))ax({action:"mxbo_vdel",id:b.getAttribute("data-id")},function(d){put("mxbo-v-liste",d.html)})}'
-		. 'else if(a==="tadd"){e.preventDefault();ax({action:"mxbo_tadd",td:V("mxbo-t-d"),tz:V("mxbo-t-z"),tw:V("mxbo-t-was"),ta:V("mxbo-t-ae")||V("mxbo-t-a"),tr:V("mxbo-t-re"),tu:V("mxbo-t-da"),tp:V("mxbo-t-pe")||V("mxbo-t-p"),ts:V("mxbo-t-s")},function(d){Z(["mxbo-t-was","mxbo-t-a","mxbo-t-ae","mxbo-t-re","mxbo-t-da","mxbo-t-p","mxbo-t-pe","mxbo-t-s"]);put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus)})}'
+		. 'else if(a==="tadd"){e.preventDefault();ax({action:"mxbo_tadd",td:V("mxbo-t-d"),tz:V("mxbo-t-z"),tw:V("mxbo-t-was"),ta:V("mxbo-t-ae")||V("mxbo-t-a"),tr:V("mxbo-t-re"),tu:V("mxbo-t-da"),tp:V("mxbo-t-pe")||V("mxbo-t-p"),ts:V("mxbo-t-s"),tx:V("mxbo-t-wu")},function(d){Z(["mxbo-t-was","mxbo-t-a","mxbo-t-ae","mxbo-t-re","mxbo-t-da","mxbo-t-p","mxbo-t-pe","mxbo-t-s","mxbo-t-wu"]);put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus)})}'
 		. '});'
 		. 'R.addEventListener("click",function(e){var tx=e.target.closest(".nx[data-tid]");if(tx){e.preventDefault();if(confirm("Trigger löschen?"))ax({action:"mxbo_tdel",tid:tx.getAttribute("data-tid")},function(d){put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus)})}});'
 		. '})();</script>';

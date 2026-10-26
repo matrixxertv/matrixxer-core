@@ -56,10 +56,10 @@ function mxat_html( $uid ) {
 	}
 	$h .= '</div><div class="mxk-card"><p class="mxk-small"><b>Bitte beachte:</b> Übe im Sitzen oder Liegen, nie beim Autofahren, im Wasser oder im Stehen. Höre sofort auf, wenn dir schwindelig wird oder es sich nicht gut anfühlt. Atem anhalten ist nichts für Schwangere und für Menschen mit Herz-Kreislauf- oder Lungenproblemen ohne ärztliche Rücksprache. Es ist keine Therapie.</p></div></div>';
 	$h .= '<div class="mxat-buehne" id="mxat-buehne"><p class="mxat-name" id="mxat-name"></p><div class="mxat-ballwrap"><div class="mxat-ball" id="mxat-ball"></div><div class="mxat-mitte"><span class="mxat-wort" id="mxat-wort"></span><span class="mxat-zahl" id="mxat-zahl"></span></div></div>'
-		. '<p class="mxat-info" id="mxat-info"></p><div><button type="button" class="mxat-btn" id="mxat-go" style="display:none">Starten</button><button type="button" class="mxat-btn" id="mxat-weiter" style="display:none">Weiter</button><button type="button" class="mxat-btn zw" id="mxat-pause">Pause</button><button type="button" class="mxat-btn zw" id="mxat-ende">Beenden</button></div><div class="mxat-erg" id="mxat-erg"></div></div></div>';
+		. '<p class="mxat-info" id="mxat-info"></p><div><button type="button" class="mxat-btn" id="mxat-go" style="display:none">Starten</button><button type="button" class="mxat-btn" id="mxat-nochmal" style="display:none">Übung noch einmal starten</button><button type="button" class="mxat-btn" id="mxat-weiter" style="display:none">Weiter</button><button type="button" class="mxat-btn zw" id="mxat-pause">Pause</button><button type="button" class="mxat-btn zw" id="mxat-ende">Beenden</button></div><div class="mxat-erg" id="mxat-erg"></div></div></div>';
 	$js = <<<'JS'
 (function(){var root=document.getElementById("mxat");if(!root)return;
-var $=function(i){return document.getElementById(i)},ball=$("mxat-ball"),wort=$("mxat-wort"),zahl=$("mxat-zahl"),info=$("mxat-info"),weiter=$("mxat-weiter"),ende=$("mxat-ende"),go=$("mxat-go"),vorP=null,pbtn=$("mxat-pause"),erg=$("mxat-erg");
+var $=function(i){return document.getElementById(i)},ball=$("mxat-ball"),wort=$("mxat-wort"),zahl=$("mxat-zahl"),info=$("mxat-info"),weiter=$("mxat-weiter"),ende=$("mxat-ende"),go=$("mxat-go"),nochmal=$("mxat-nochmal"),lastP=null,vorP=null,pbtn=$("mxat-pause"),erg=$("mxat-erg");
 var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3"};
 var LISTEN={stufen:[1,3,5,8,10,13,16,20,25,30],stufen2:[3,5,8,10,13,15,18,20,23,25,28,30],stufen3:[3,3,6,6,9,9,12,12,15,15,18,18,21,21,24,24,27,27,30,30]};
 function istStufen(p){return !!LISTEN[p]}
@@ -72,7 +72,7 @@ function mx_rest(){if(!S||S.prog==="s46"||S.prog==="s483")return null;var ph=S.p
  S.queue.forEach(function(q){r+=q.t==="hold"?q.ziel:q.d});var L=LISTEN[S.prog];for(var i=S.runde;i<L.length;i++){r+=30+(mx_frei(S.prog,i)?30:0)+(mxPos()==="ein"?4:0)+L[i]}return r}
 function mx_status(){var p=S.prog,ph=S.ph,a=[];
  if(istStufen(p)){a.push((p==="stufen3"?"Runde ":"Stufe ")+S.runde+" von "+LISTEN[p].length);if(ph.t==="ein"||ph.t==="aus")a.push("Atemzug "+Math.min(3,S.rz+1)+" von 3")}
- a.push("Atemzüge gesamt: "+S.zug);var r=mx_rest();a.push(r===null?"Zeit "+mx_fmt(S.gesamt):"Noch "+mx_fmt(r));return a.join(" · ")}
+ if(p==="s48")a.push("Runde "+((S.zyk||0)+1));a.push("Atemzüge gesamt: "+S.zug);var r=mx_rest();a.push(r===null?"Zeit "+mx_fmt(S.gesamt):"Noch "+mx_fmt(r));return a.join(" · ")}
 function mx_info(){if(!S||pausiert)return;info.innerHTML=(S.hint?S.hint+"<br>":"")+mx_status()}
 var S=null,timer=null,wl=null,pausiert=false,pStart=0;
 function mxPos(){var r=document.querySelector("input[name=mxat-pos]:checked");return r?r.value:"aus"}
@@ -101,7 +101,7 @@ function mx_setPhase(ph){S.ph=ph;S.t0=Date.now();S.hint="";
  else if(ph.t==="halt"){wort.textContent="Anhalten";weiter.style.display="none"}
  else if(ph.t==="frei"){wort.textContent="Normal atmen";mx_scale(.7,2);weiter.style.display="inline-block";weiter.textContent="Überspringen";S.hint="30 Sekunden ganz normal atmen, ohne zu zählen. Erhol dich in Ruhe."}
  else{wort.textContent="Atem anhalten";weiter.style.display="inline-block";weiter.textContent=(S.prog==="s48")?"Fertig":"Weiter";
-  S.hint=(ph.stufe?(ph.ziel+" Sekunden anhalten. Mit „Weiter“ geht es früher weiter."):"Ziel: "+ph.ziel+" Sekunden, danach gern weiter, solange es angenehm ist.")+" Wird dir schwindelig, atme normal weiter oder pausiere."}}
+  S.hint=(S.prog==="s48"?"<b>Halte den Atem so lange, wie du angenehm kannst.</b> Tippe dann auf „Fertig“. Es geht mit 2 Minuten sanftem Atmen weiter und wieder mit einer Atempause, bis du auf „Beenden“ tippst.":(ph.stufe?(ph.ziel+" Sekunden anhalten. Mit „Weiter“ geht es früher weiter."):"Ziel: "+ph.ziel+" Sekunden, danach gern weiter, solange es angenehm ist."))+" Wird dir schwindelig, atme normal weiter oder pausiere."}}
 function mx_pause(){if(!S||pausiert)return;pausiert=true;pStart=Date.now();var m=getComputedStyle(ball).transform;ball.style.transition="none";ball.style.transform=(m&&m!=="none")?m:"scale(.5)";pbtn.textContent="Fortsetzen";info.textContent="Pause. Nimm dir die Zeit, die du brauchst."}
 function mx_resume(){if(!S||!pausiert)return;var dt=Date.now()-pStart;S.t0+=dt;S.start+=dt;pausiert=false;pbtn.textContent="Pause";info.textContent="";var ph=S.ph,rest=Math.max(.2,ph.d-(Date.now()-S.t0)/1000);void ball.offsetWidth;if(ph.t==="ein")mx_scale(mx_max(),rest);else if(ph.t==="aus")mx_scale(.5,rest)}
 function mx_tick(){if(!S||pausiert)return;var now=Date.now(),ph=S.ph,t=(now-S.t0)/1000;
@@ -113,28 +113,29 @@ function mx_tick(){if(!S||pausiert)return;var now=Date.now(),ph=S.ph,t=(now-S.t0
   return}
  zahl.textContent=Math.max(0,Math.ceil(ph.d-t));mx_info();
  if(t>=ph.d){if(ph.t==="ein"||ph.t==="aus")S.atemzeit+=ph.d;if(ph.t==="aus"){S.zug++;S.rz++}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}}
-function mx_haltEnde(t){S.hold=Math.max(S.hold,Math.floor(t));if(S.prog==="s48"){mx_finish();return}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}
-function mx_vor(p,inf){vorP=p;S=null;$("mxat-start").style.display="none";$("mxat-buehne").classList.add("an");erg.classList.remove("an");erg.innerHTML="";$("mxat-name").textContent=NAMEN[p];ball.style.transition="none";ball.style.transform="scale(.5)";wort.textContent="Bereit?";zahl.textContent="";info.textContent=inf||"";weiter.style.display="none";pbtn.style.display="none";go.style.display="inline-block";ende.textContent="Zurück zur Auswahl"}
-function mx_start(p){go.style.display="none";S={prog:p,queue:[],zug:0,rz:0,hint:"",atemzeit:0,runde:0,hold:0,start:Date.now(),t0:Date.now(),ph:null,gesamt:0};
+function mx_haltEnde(t){S.hold=Math.max(S.hold,Math.floor(t));if(S.prog==="s48"){(S.holds=S.holds||[]).push(Math.floor(t));S.zyk=(S.zyk||0)+1;S.atemzeit=0;S.queue=[];S.rz=0;var n8=mx_nextPhase();if(!n8){mx_finish();return}mx_setPhase(n8);return}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}
+function mx_vor(p,inf){nochmal.style.display="none";vorP=p;S=null;$("mxat-start").style.display="none";$("mxat-buehne").classList.add("an");erg.classList.remove("an");erg.innerHTML="";$("mxat-name").textContent=NAMEN[p];ball.style.transition="none";ball.style.transform="scale(.5)";wort.textContent="Bereit?";zahl.textContent="";info.textContent=inf||"";weiter.style.display="none";pbtn.style.display="none";go.style.display="inline-block";ende.textContent="Zurück zur Auswahl"}
+function mx_start(p){go.style.display="none";nochmal.style.display="none";lastP=p;S={prog:p,queue:[],zug:0,rz:0,hint:"",atemzeit:0,runde:0,hold:0,start:Date.now(),t0:Date.now(),ph:null,gesamt:0};
  $("mxat-start").style.display="none";$("mxat-buehne").classList.add("an");erg.classList.remove("an");erg.innerHTML="";ende.textContent="Beenden";pausiert=false;pbtn.textContent="Pause";pbtn.style.display="inline-block";
  $("mxat-name").textContent=NAMEN[p];ball.style.transition="none";ball.style.transform="scale(.5)";void ball.offsetWidth;
  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}
  mx_setPhase({t:"ready",d:3});if(timer)clearInterval(timer);timer=setInterval(mx_tick,100)}
 function mx_finish(){if(!S)return;if(pausiert){var dt=Date.now()-pStart;S.t0+=dt;S.start+=dt;pausiert=false}pbtn.style.display="none";pbtn.textContent="Pause";clearInterval(timer);timer=null;
- if(S.ph&&S.ph.t==="hold")S.hold=Math.max(S.hold,Math.floor((Date.now()-S.t0)/1000));
- var d=S.ph&&S.ph.t==="ready"?0:Math.round((Date.now()-S.start)/1000),p=S.prog,hold=S.hold,z=S.zug;S=null;
+ if(S.ph&&S.ph.t==="hold"){S.hold=Math.max(S.hold,Math.floor((Date.now()-S.t0)/1000));if(S.prog==="s48"){var cur=Math.floor((Date.now()-S.t0)/1000);if(cur>=3)(S.holds=S.holds||[]).push(cur)}}
+ var d=S.ph&&S.ph.t==="ready"?0:Math.round((Date.now()-S.start)/1000),p=S.prog,hold=S.hold,z=S.zug,hs=S.holds||[];S=null;nochmal.style.display="inline-block";
  if(wl){try{wl.release()}catch(e){}wl=null}
  ball.style.transition="transform 1s";ball.style.transform="scale(.5)";
  wort.textContent="Geschafft";zahl.textContent="";weiter.style.display="none";ende.textContent="Zurück zur Auswahl";info.textContent="";
- var t="<b>Gut gemacht.</b><br>Dauer: "+mx_fmt(d)+" · Atemzüge: "+z+(hold?"<br>Längste Atempause: <b>"+hold+" Sekunden</b>":"");
+ var t="<b>Gut gemacht.</b><br>Dauer: "+mx_fmt(d)+" · Atemzüge: "+z+(hold?"<br>Längste Atempause: <b>"+hold+" Sekunden</b>":"")+(hs.length>1?"<br>Alle Atempausen: "+hs.join(" s, ")+" s":"");
  erg.innerHTML=t;erg.classList.add("an");
  if(window.fetch&&d>=30){var f=new FormData();f.append("action","mxat_ergebnis");f.append("_wpnonce",root.getAttribute("data-nonce"));f.append("prog",p);f.append("hold",hold);f.append("dauer",d);
   fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success&&hold){erg.innerHTML=t+(j.data.best===hold?"<br>&#127881; Neuer Rekord!":"<br>Dein Rekord: "+j.data.best+" Sekunden")}}).catch(function(){})}}
-ende.addEventListener("click",function(){if(S){mx_finish()}else{$("mxat-buehne").classList.remove("an");$("mxat-start").style.display="block";ball.style.transition="none";ball.style.transform="scale(.5)"}});
+ende.addEventListener("click",function(){if(S){mx_finish()}else{nochmal.style.display="none";$("mxat-buehne").classList.remove("an");$("mxat-start").style.display="block";ball.style.transition="none";ball.style.transform="scale(.5)"}});
 pbtn.addEventListener("click",function(){if(pausiert)mx_resume();else mx_pause()});
 weiter.addEventListener("click",function(){if(S&&!pausiert&&S.ph&&S.ph.t==="hold"){mx_haltEnde((Date.now()-S.t0)/1000)}else if(S&&!pausiert&&S.ph&&S.ph.t==="frei"){var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}});
 root.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mxat]");if(b)mx_vor(b.getAttribute("data-mxat"),b.getAttribute("data-info"))});
 go.addEventListener("click",function(){if(vorP&&!S)mx_start(vorP)});
+nochmal.addEventListener("click",function(){if(lastP&&!S)mx_start(lastP)});
 })();
 JS;
 	return $h . '<script>' . $js . '</script>';
