@@ -157,7 +157,7 @@ function mxbo_a_eintragen( $uid ) {
 		. '<input type="text" id="mxbo-eigen" maxlength="60" placeholder="Anderer Aspekt (zum Beispiel: Die Perfektionistin)" aria-label="Anderer Aspekt">'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wo, mit wem oder wann?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-sit-a', mxbo_situationen_plus(), 'Ort, Person oder Zeitpunkt auswählen …' ) . '<input type="text" id="mxbo-sit-a-e" maxlength="60" placeholder="Oder selbst eintragen: Ort, Person, Zeitpunkt" aria-label="Oder selbst eintragen: Ort, Person, Zeitpunkt">'
 		. '<button type="button" class="mxbo-go" data-k="a">+1 Aspektwechsel eintragen</button></div></div>';
-	$h = '<div class="mxbo-card"><h3>🔎 Mich selbst beobachten</h3><small>Starte die Beobachtung, bevor der Wechsel passiert: In welchem Aspekt bist du gerade? Wenn du merkst, dass du gewechselt hast, trägst du den neuen Aspekt ein.</small><div id="mxbo-jetzt">' . mxbo_jetzt_html( $uid ) . '</div></div>' . $h;
+	$h = '<div class="mxbo-card"><h3>🔎 Mich selbst beobachten</h3><small>Wähle einmal am Tag den Aspekt, in dem du gerade bist. Er gilt dann als gesetzt. Jeden späteren Wechsel trägst du unten bei „Aspekt gewechselt“ ein.</small><div id="mxbo-jetzt">' . mxbo_jetzt_html( $uid ) . '</div></div>' . $h;
 	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-a">' . mxbo_heute_html( $uid, 'a' ) . '</div></div>' . mxbo_felder_html( $uid, 'a' );
 }
 
@@ -265,14 +265,15 @@ function mxbo_s_werkzeug() {
 // ---------------------------------------------------------------------------
 function mxbo_jetzt_html( $uid ) {
 	$j = get_user_meta( $uid, 'mxbo_j', true ); $w = is_array( $j ) ? (string) ( $j['w'] ?? '' ) : '';
+	// gilt nur fuer heute: am naechsten Tag waehlt man den Start-Aspekt neu
+	if ( '' !== $w && wp_date( 'Y-m-d', (int) ( $j['ts'] ?? 0 ) ) !== current_time( 'Y-m-d' ) ) { $w = ''; }
+	$form = '<p class="mxbo-q" style="margin:8px 0 4px"><b>In welchem Aspekt bin ich gerade?</b></p>' . mxbo_select( 'mxbo-j-start', mxbo_aspekte(), 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-j-start-e" maxlength="60" placeholder="Oder selbst eintragen: anderer Aspekt" aria-label="Oder selbst eintragen: anderer Aspekt">';
 	if ( '' === $w ) {
-		return '<p class="mxbo-q" style="margin:8px 0 4px"><b>In welchem Aspekt bin ich gerade?</b></p>' . mxbo_select( 'mxbo-j-start', mxbo_aspekte(), 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-j-start-e" maxlength="60" placeholder="Oder selbst eintragen: anderer Aspekt" aria-label="Oder selbst eintragen: anderer Aspekt">'
-			. '<button type="button" class="mxbo-go" data-act="start">🔎 Beobachtung starten</button>';
+		return $form . '<button type="button" class="mxbo-go" data-act="start">🔎 Start-Aspekt festlegen</button>';
 	}
-	return '<p class="mxbo-q" style="margin:8px 0">Du beobachtest dich seit <b>' . esc_html( wp_date( 'H:i', (int) $j['ts'] ) ) . ' Uhr</b>. Gerade bist du: <b>' . esc_html( $w ) . '</b>.</p>'
-		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Gewechselt? Neuer Aspekt:</b></p>' . mxbo_select( 'mxbo-j-neu', mxbo_aspekte(), 'Neuen Aspekt auswählen …' ) . '<input type="text" id="mxbo-j-neu-e" maxlength="60" placeholder="Oder selbst eintragen: neuer Aspekt" aria-label="Oder selbst eintragen: neuer Aspekt">'
-		. '<button type="button" class="mxbo-go" data-act="wechsel" data-w="' . esc_attr( $w ) . '">🎭 Wechsel eintragen (+1)</button>'
-		. '<button type="button" class="mxbo-go" style="background:#efe9ff;color:#4b2fd0" data-act="stop">Beobachtung beenden</button>';
+	return '<div id="mxbo-j-set"><p class="mxbo-q" style="margin:8px 0">✅ Dein Start-Aspekt heute: <b>' . esc_html( $w ) . '</b> <small>(gesetzt um ' . esc_html( wp_date( 'H:i', (int) $j['ts'] ) ) . ' Uhr)</small></p>'
+		. '<button type="button" class="mxbo-go" style="background:#efe9ff;color:#4b2fd0" data-act="jedit">✏️ Bearbeiten</button></div>'
+		. '<div id="mxbo-j-form" style="display:none">' . $form . '<button type="button" class="mxbo-go" data-act="start">Speichern</button><button type="button" class="mxbo-go" style="background:#efe9ff;color:#4b2fd0" data-act="jcancel">Abbrechen</button></div>';
 }
 function mxbo_notizen( $uid ) { $n = get_user_meta( $uid, 'mxbo_n', true ); return is_array( $n ) ? $n : array(); }
 function mxbo_notizen_html( $uid, $g ) {
@@ -517,6 +518,7 @@ function mxbo_html() {
 		. 'function jz(d){put("mxbo-jetzt",d.html)}'
 		. 'R.addEventListener("click",function(e){var nx=e.target.closest(".nx[data-nid]");if(nx){e.preventDefault();if(confirm("Notiz löschen?"))ax({action:"mxbo_ndel",id:nx.getAttribute("data-nid")},function(d){put("mxbo-nl-"+d.g,d.html)});return}var b=e.target.closest("[data-act]");if(!b)return;e.preventDefault();var a=b.getAttribute("data-act"),g=b.getAttribute("data-g"),v;'
 		. 'if(a==="start"){v=document.getElementById("mxbo-j-start-e").value.trim()||document.getElementById("mxbo-j-start").value;if(!v){alert("Bitte wähle zuerst einen Aspekt aus.");return}ax({action:"mxbo_jetzt",w:v},jz)}'
+		. 'else if(a==="jedit"||a==="jcancel"){var se=document.getElementById("mxbo-j-set"),fo=document.getElementById("mxbo-j-form");if(se&&fo){se.style.display=a==="jedit"?"none":"";fo.style.display=a==="jedit"?"":"none"}}'
 		. 'else if(a==="stop"){ax({action:"mxbo_jetzt",w:""},jz)}'
 		. 'else if(a==="wechsel"){v=document.getElementById("mxbo-j-neu-e").value.trim()||document.getElementById("mxbo-j-neu").value;if(!v){alert("Bitte wähle den neuen Aspekt aus.");return}send({action:"mxbo_add",k:"a",w:v,t:"Vorher: "+b.getAttribute("data-w"),o:""}).then(function(ok){if(ok)ax({action:"mxbo_jetzt",w:v},jz)})}'
 		. 'else if(a==="privat"){var pt=document.getElementById("mxbo-priv-"+g);ax({action:"mxbo_nadd",g:g,t:pt.value},function(d){pt.value="";put("mxbo-nl-"+g,d.html)})}'
