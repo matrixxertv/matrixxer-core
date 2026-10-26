@@ -274,11 +274,12 @@ function mxbo_jetzt_html( $uid ) {
 }
 function mxbo_notizen( $uid ) { $n = get_user_meta( $uid, 'mxbo_n', true ); return is_array( $n ) ? $n : array(); }
 function mxbo_notizen_html( $uid, $g ) {
-	$h = ''; $n = array_reverse( array_filter( mxbo_notizen( $uid ), function ( $x ) use ( $g ) { return ( $x['g'] ?? '' ) === $g; } ) );
-	foreach ( array_slice( $n, 0, 15 ) as $x ) {
-		$h .= '<div class="mxbo-not"><small>' . esc_html( wp_date( 'j. F, H:i', (int) $x['ts'] ) ) . '</small> <button type="button" class="nx" data-nid="' . esc_attr( $x['id'] ) . '" aria-label="Löschen">✕</button><div>' . nl2br( esc_html( $x['t'] ) ) . '</div></div>';
+	$n = array_reverse( array_filter( mxbo_notizen( $uid ), function ( $x ) use ( $g ) { return ( $x['g'] ?? '' ) === $g; } ) ); $it = array();
+	foreach ( $n as $x ) {
+		$it[] = array( 'tag' => wp_date( 'Y-m-d', (int) $x['ts'] ), 'html' => '<div class="mxbo-not"><small><b>' . esc_html( wp_date( 'D, j. F, H:i', (int) $x['ts'] ) ) . '</b></small> <button type="button" class="nx" data-nid="' . esc_attr( $x['id'] ) . '" aria-label="Löschen">✕</button><div>' . nl2br( esc_html( $x['t'] ) ) . '</div></div>' );
 	}
-	return $h ? $h : '<p class="mxbo-q">Noch keine eigene Beobachtung gespeichert.</p>';
+	if ( ! $it ) { return '<p class="mxbo-q">Noch keine eigene Beobachtung gespeichert.</p>'; }
+	return function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) );
 }
 function mxbo_felder_html( $uid, $g ) {
 	$ax = function_exists( 'mxax_themen' );
@@ -358,12 +359,13 @@ function mxbo_glaub_pane( $uid ) {
 function mxbo_fuehr_html( $uid ) {
 	$l = array_reverse( mxbo_liste( 'mxbo_v' ) ); if ( ! $l ) { return '<p class="mxbo-q">Noch kein Gespräch gespeichert.</p>'; } $h = '';
 	$F = array( 'was' => 'Was er blockiert', 'wann' => 'Wann er auftaucht', 'a1' => 'Was er für mich erreichen will', 'a2' => 'Wovor er Angst hat', 'a3' => 'Was er von mir braucht', 'ang' => 'Meine Vereinbarung', 'gef' => 'Danach fühle ich mich' );
-	foreach ( array_slice( $l, 0, 30 ) as $x ) {
-		$h .= '<details><summary>' . esc_html( $x['w'] ) . ' · ' . esc_html( wp_date( 'j. F', (int) $x['ts'] ) ) . '</summary><div>';
+	foreach ( $l as $x ) {
+		$h = '<details><summary>' . esc_html( $x['w'] ) . ' · ' . esc_html( wp_date( 'D, j. F', (int) $x['ts'] ) ) . '</summary><div>';
 		foreach ( $F as $k => $lab ) { if ( '' !== ( $x[ $k ] ?? '' ) ) { $h .= '<p><b>' . esc_html( $lab ) . ':</b> ' . nl2br( esc_html( $x[ $k ] ) ) . '</p>'; } }
 		$h .= '<button type="button" class="mxbo-go" style="background:#efe9ff;color:#4b2fd0" data-act="vdel" data-id="' . esc_attr( $x['id'] ) . '">Gespräch löschen</button></div></details>';
+		$it[] = array( 'tag' => wp_date( 'Y-m-d', (int) $x['ts'] ), 'html' => $h );
 	}
-	return $h;
+	return function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) );
 }
 function mxbo_fuehr_pane( $uid ) {
 	$blk = array( 'Schiebt Pläne auf', 'Macht mich klein oder zweifelt', 'Sabotiert Beziehungen', 'Zieht mich zurück', 'Lenkt mich ab (Essen, Handy, Serien)', 'Wird wütend oder streitet', 'Verlangt Perfektion', 'Hält mich vom Erfolg ab', 'Etwas anderes' );
