@@ -478,7 +478,6 @@ function mxtf_pfad() {
 		array( '1. Erkunden', 'Verstehen, was da ist, und woher es kommt.', array( 'kein-selbstbewusstsein', 'nicht-gut-genug', 'vergleichen', 'staerken-nicht-sehen', 'mutter', 'vater', 'schule', 'staerken', 'nichts-fuehlen' ) ),
 		array( '2. Auflösen', 'Alte Sätze prüfen und dem inneren Kind begegnen.', array( 'wahr-check', 'innerer-kritiker', 'inneres-kind', 'scham-schuld', 'lob-annehmen', 'ueber-mich' ) ),
 		array( '3. Verkörpern', 'In die andere Version wechseln und sie leben.', array( 'andere-version', 'belege', 'sichtbarkeit', 'neue-saetze' ) ),
-		array( '4. Dranbleiben', 'Jeden Tag kurz, jede Woche zurückschauen, Rückfälle verstehen.', array( 'trigger', 'mini', 'rueckblick', 'wieder-da' ) ),
 	);
 	$h = '<div class="mxk-card"><h3>🧭 Selbstwert-Pfad</h3><p>Vier Phasen. Du kannst springen, wie es für dich passt. Weiblichkeit und Loslassen hängen daran, du findest sie in den Bereichen auf der Startseite.</p></div>';
 	foreach ( $p as $i => $ph ) {
@@ -523,7 +522,7 @@ function mxtf_html( $uid ) {
 
 	if ( $t && ( $th = mxtf_thema( $t ) ) ) {
 		$felder = mxtf_felder_fuer( $t ); $ein = mxtf_einzeln( $t ); $alle = array_reverse( array_filter( mxtf_daten(), function ( $x ) use ( $t ) { return $x['t'] === $t; } ) );
-		$h .= $zur . '<div class="mxk-card"><h3>' . esc_html( $th[0] ) . '</h3><p>' . esc_html( $th[1] ) . '</p><p class="mxk-small">Du musst nicht alle Felder ausfüllen. Schreibe, was kommt. Nur du siehst das.</p><p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url( array( 'v' => 'begleiter', 't' => $t ) ) ) . '">💬 Mit dem Begleiter darüber sprechen</a></p></div>';
+		$h .= $zur . '<div class="mxk-card"><h3>' . esc_html( $th[0] ) . '</h3><p>' . esc_html( $th[1] ) . '</p><p class="mxk-small">Du musst nicht alle Felder ausfüllen. Schreibe, was kommt. Nur du siehst das.</p></div>';
 		if ( 'andere-version' === $t ) {
 			$l = get_user_meta( get_current_user_id(), 'mxtf_switch', true ); $l = is_array( $l ) ? $l : array(); $heute = 0; $tag = current_time( 'Y-m-d' );
 			foreach ( $l as $ts ) { if ( wp_date( 'Y-m-d', (int) $ts ) === $tag ) { $heute++; } }
@@ -560,7 +559,7 @@ function mxtf_html( $uid ) {
 	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= mxtf_weg_start() . $zw; }
 	else { $h .= '<div class="mxk-card"><h3>Transformation</h3><p>Dein persönlicher Arbeitsbereich. Nur du siehst das.</p></div>' . $zw; }
 	$h .= '<details class="mxtf-b"><summary>' . ( function_exists( 'mxwt_start' ) ? '🧰 Werkzeuge zum selbst Ausfüllen (optional)' : '🧰 Werkzeuge' ) . '</summary>';
-	foreach ( mxtf_werkzeuge() as $slug => $x ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
+	foreach ( mxtf_werkzeuge() as $slug => $x ) { if ( in_array( $slug, array( 'trigger', 'mini', 'rueckblick', 'wieder-da' ), true ) ) { continue; } $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
 	$h .= '</details>';
 	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= '<details class="mxtf-b"><summary>📚 Alle Sitzungen und Themen ansehen</summary><div style="padding:0 12px 12px"><p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url( array( 'v' => 'pfad' ) ) ) . '">Alle Sitzungen der Reihe nach</a></p>'; }
 	if ( function_exists( 'mxtf_chatlink' ) && ! function_exists( 'mxwt_start' ) ) { $h .= '<style>a.mxtf-cl{display:block;margin:-4px 0 8px 14px;font-size:13.5px;font-weight:600;color:#5b35d6;text-decoration:none}</style><details class="mxtf-b"><summary>🌱 Ankommen</summary><a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( 'ankommen' ) ) . '"><span>Wo stehe ich?</span></a>' . mxtf_chatlink( 'ankommen', 'Wo stehe ich?' ) . '</details>'; }

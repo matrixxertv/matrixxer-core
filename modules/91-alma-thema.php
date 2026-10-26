@@ -81,11 +81,13 @@ function mxal_thema() { $t = get_user_meta( get_current_user_id(), 'mxal_thema',
 // Zusatz für Almas Anweisung
 function mxal_prompt() {
 	$t = mxal_thema(); if ( ! $t ) { return ''; } $A = mxal_arten();
+	if ( 'zukunft' === $t['art'] && function_exists( 'mxen_prompt' ) ) { return mxen_prompt( $t ); }
 	return "\n\nTHEMA DIESES GESPRÄCHS: {{NAME}} hat für dieses Gespräch bewusst einen Eintrag gewählt (" . ( $A[ $t['art'] ][1] ?? 'Eintrag' ) . ' vom ' . wp_date( 'j.n.Y', strtotime( $t['tag'] . ' 12:00:00' ) ) . "). Der Eintrag mit allen Feldern:\n" . $t['text'] . "\n\nBeginne bei diesem Eintrag und bleibe bei diesem Thema, solange {{NAME}} nicht selbst wechselt. Nimm nichts hinzu, was nicht im Eintrag oder in deinem Gedächtnis steht. Stelle weiterhin nur EINE Frage auf einmal.";
 }
 // Erste Sprechblase, wenn ein Thema gewählt wurde
 function mxal_opener() {
 	$t = mxal_thema(); if ( ! $t ) { return ''; } $A = mxal_arten();
+	if ( 'zukunft' === $t['art'] && function_exists( 'mxen_opener' ) ) { return mxen_opener( $t ); }
 	$n = function_exists( 'mxzt_name' ) ? mxzt_name() : '';
 	return ( '' !== $n ? 'Hallo ' . $n . '.' : 'Hallo.' ) . ' Du hast ' . ( 'glaub' === $t['art'] ? 'diesen Glaubenssatz' : ( 'trigger' === $t['art'] ? 'diesen Trigger' : 'diesen Eintrag' ) ) . ' mitgebracht (' . ( $A[ $t['art'] ][1] ?? '' ) . ', ' . wp_date( 'j. F', strtotime( $t['tag'] . ' 12:00:00' ) ) . '):' . "\n\n„" . mxal_kurz( $t['text'], 400 ) . "“\n\nWas daran beschäftigt dich gerade am meisten?";
 }

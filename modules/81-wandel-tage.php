@@ -28,6 +28,7 @@ function mxwt_add( $typ, $text, $tag = '', $quelle = 'alma' ) {
 // Alma schreibt am Ende ihrer Antwort Zeilen wie [[TRIGGER: ...]]. Hier werden sie gespeichert und aus dem Text genommen.
 function mxwt_verarbeiten( $reply ) {
 	if ( false === strpos( $reply, '[[' ) ) { return $reply; }
+	if ( function_exists( 'mxen_marker_verarbeiten' ) ) { $reply = mxen_marker_verarbeiten( $reply ); }
 	$map = mxwt_marker(); $typen = mxwt_typen(); $neu = array();
 	if ( preg_match_all( '/\[\[\s*([A-ZÄÖÜ]+)\s*:\s*(.+?)\s*\]\]/us', $reply, $m, PREG_SET_ORDER ) ) {
 		foreach ( $m as $x ) { $k = strtoupper( $x[1] ); if ( isset( $map[ $k ] ) && mxwt_add( $map[ $k ], $x[2], '', 'alma' ) ) { $neu[] = $typen[ $map[ $k ] ][1] . ': ' . $x[2]; } }
@@ -129,7 +130,7 @@ function mxwt_stand_update( $erzwingen = false ) {
 // ---------------------------------------------------------------------------
 function mxwt_start() {
 	$heute = mxwt_tage()[ current_time( 'Y-m-d' ) ] ?? array(); $n = 0; foreach ( $heute as $l ) { $n += count( $l ); }
-	return '<div class="mxtf-hub">'
+	return ( function_exists( 'mxen_karte' ) ? mxen_karte() : '' ) . '<div class="mxtf-hub">'
 		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'thema' ) ) ) . '">💬 Mit ' . esc_html( mxtf_name() ) . ' über ein Thema sprechen<small>Eintrag wählen und besprechen, Gespräche nachlesen</small></a>'
 		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">🌱 Meine Entwicklung<small>' . ( $n ? 'Heute ' . (int) $n . ' festgehalten' : 'Wo ich stehe, meine Tage, meine Sätze' ) . '</small></a>'
 		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Was Alma über mich weiß<small>Ansehen und ändern</small></a></div>';
@@ -161,7 +162,7 @@ function mxwt_tage_html() {
 function mxwt_weg_html() {
 	$k = function ( $titel, $inhalt, $offen = false ) { return '<details class="mxtf-b"' . ( $offen ? ' open' : '' ) . '><summary>' . $titel . '</summary><div style="padding:0 12px 12px">' . $inhalt . '</div></details>'; };
 	return '<div class="mxk-card"><h3>🌱 Meine Entwicklung</h3><p class="mxk-small">Alles, was ' . esc_html( mxtf_name() ) . ' für dich festhält, an einem Ort. Tippe auf eine Kachel, dann klappt sie auf.</p></div>'
-		. $k( '🌱 Wo stehe ich?', mxwt_stand_html(), true ) . $k( '📅 Meine Tage', mxwt_tage_html() );
+		. ( function_exists( 'mxen_html' ) ? $k( '🧭 Wo will ich nach dem Kurs stehen?', mxen_html(), true ) : '' ) . $k( '🌱 Wo stehe ich?', mxwt_stand_html(), ! function_exists( 'mxen_html' ) ) . $k( '📅 Meine Tage', mxwt_tage_html() );
 }
 function mxwt_stand_html() {
 	$s = mxwt_stand(); $typen = mxwt_typen(); $d = mxwt_tage(); $z = array(); $grenze = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -30 day' ) );
