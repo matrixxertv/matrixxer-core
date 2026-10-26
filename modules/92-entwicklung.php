@@ -43,22 +43,28 @@ function mxen_karte() {
 	$id = array_key_last( $o ); $t = $o[ $id ]; $start = 'start' === $id;
 	return '<div class="mxk-card" style="border-left:4px solid #7c4dff"><h3>🌱 ' . ( $start ? 'Zum Start: Wo willst du nach dem Kurs stehen?' : 'Rückblick nach ' . esc_html( $t ) ) . '</h3><p>' . esc_html( mxtf_name() ) . ' geht mit dir die vier Punkte durch und hält fest, was sich verändert hat. So siehst du später, wie du dich entwickelt hast.</p><p>' . mxtf_form( 'mxen_start', array( 'm' => $id ), 'Jetzt mit ' . mxtf_name() . ' durchgehen', 'mxk-btn' ) . '</p></div>';
 }
+function mxen_css() { return '<style>.mxen-g{display:grid;gap:8px;margin:12px 0}.mxen-g.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.mxen-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:8px 4px;border-radius:14px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);color:inherit!important;text-decoration:none!important;text-align:center;box-sizing:border-box}.mxen-k i{font-style:normal;font-size:22px;line-height:1}.mxen-k span{font-size:12px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}.mxen-k.on{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important;border-color:#7c4dff}.mxen-g.klein .mxen-k{min-height:54px;background:rgba(201,161,59,.12);border-color:#c9a13b}.mxen-g.klein .mxen-k.on{background:#c9a13b;color:#1b1533!important}@media(max-width:420px){.mxen-k span{font-size:11px}}</style>'; }
+function mxen_kachel_reihe( $items, $aktiv, $key, $basis, $cls = '' ) {
+	$h = '<div class="mxen-g g4 ' . esc_attr( $cls ) . '">';
+	foreach ( $items as $k => $x ) { $h .= '<a class="mxen-k' . ( $k === $aktiv ? ' on' : '' ) . '" href="' . esc_url( mxtf_url( array_merge( $basis, array( $key => $k ) ) ) ) . '"><i>' . $x[0] . '</i><span>' . esc_html( $x[1] ) . '</span></a>'; }
+	return $h . '</div>';
+}
 function mxen_html() {
-	$P = mxen_punkte(); $h = mxen_karte();
-	foreach ( $P as $k => $x ) {
-		$a = mxen_aktuell( $k ); $l = mxen_daten()[ $k ] ?? array();
-		$h .= '<div class="mxk-card"><h3>' . $x[0] . ' ' . esc_html( $x[1] ) . '</h3>'
-			. ( $a ? '<p style="white-space:pre-wrap;margin:0 0 6px">' . esc_html( $a['t'] ) . '</p><p class="mxk-small" style="margin:0">Stand: ' . esc_html( wp_date( 'j. F Y', (int) ( $a['bt'] ?? $a['ts'] ) ) ) . ( ! empty( $a['a'] ) ? ' · ' . esc_html( $a['a'] ) : '' ) . '</p>' : '<p class="mxk-small" style="margin:0">' . esc_html( $x[2] ) . ' Noch nichts eingetragen.</p>' )
-			. '<details class="mxtf-b"><summary>✏️ ' . ( $a ? 'Bearbeiten' : 'Eintragen' ) . '</summary><div style="padding:0 12px 12px"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxen_save">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
-			. '<textarea name="p_' . esc_attr( $k ) . '" rows="4" maxlength="3000" style="width:100%;box-sizing:border-box">' . esc_textarea( $a['t'] ?? '' ) . '</textarea><p style="margin:8px 0 0"><button class="mxk-btn mxco-sm">Speichern</button></p></form></div></details>';
-		if ( count( $l ) > 1 ) {
-			$h .= '<details class="mxtf-b"><summary>🕰 Verlauf <small>(' . count( $l ) . ')</small></summary><div style="padding:0 12px 12px">';
-			foreach ( $l as $v ) { $h .= '<div style="padding:8px 0;border-top:1px solid #e6e0fa"><small><b>' . esc_html( wp_date( 'j. F Y', (int) $v['ts'] ) ) . ' · ' . ( 'alma' === ( $v['q'] ?? '' ) ? esc_html( mxtf_name() ) : 'selbst' ) . ( ! empty( $v['a'] ) ? ' · ' . esc_html( $v['a'] ) : '' ) . '</b></small><p style="margin:4px 0 0;white-space:pre-wrap">' . esc_html( $v['t'] ) . '</p></div>'; }
-			$h .= '</div></details>';
-		}
+	$P = mxen_punkte(); $pk = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : 'zukunft'; if ( ! isset( $P[ $pk ] ) ) { $pk = 'zukunft'; }
+	$kurz = array( 'zukunft' => 'Zukunftsversion', 'version' => 'Andere Version', 'staerken' => 'Stärken', 'tragsatz' => 'Tragende Sätze' ); $it = array(); foreach ( $P as $k => $x ) { $it[ $k ] = array( $x[0], $kurz[ $k ] ); }
+	$h = mxen_karte() . '<div class="mxk-card"><h3>🧭 Wo will ich nach dem Kurs stehen?</h3><p class="mxk-small" style="margin:0">Wähle einen Punkt. Du kannst ihn selbst schreiben oder ändern, ' . esc_html( mxtf_name() ) . ' trägt ihn auch mit dir ein. Jede Änderung bleibt mit Datum erhalten.</p></div>'
+		. mxen_kachel_reihe( $it, $pk, 'wp', array( 'v' => 'weg', 'wt' => 'ziel' ), 'klein' );
+	$x = $P[ $pk ]; $a = mxen_aktuell( $pk ); $l = mxen_daten()[ $pk ] ?? array();
+	$h .= '<div class="mxk-card"><h3>' . $x[0] . ' ' . esc_html( $x[1] ) . '</h3><p class="mxk-small">' . esc_html( $x[2] ) . '</p>'
+		. ( $a ? '<p class="mxk-small" style="margin:0 0 6px">Stand: ' . esc_html( wp_date( 'j. F Y', (int) ( $a['bt'] ?? $a['ts'] ) ) ) . ( ! empty( $a['a'] ) ? ' · ' . esc_html( $a['a'] ) : '' ) . '</p>' : '<p class="mxk-small">Noch nichts eingetragen.</p>' )
+		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxen_save"><input type="hidden" name="wp" value="' . esc_attr( $pk ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
+		. '<textarea name="p_' . esc_attr( $pk ) . '" rows="6" maxlength="3000" style="width:100%;box-sizing:border-box">' . esc_textarea( $a['t'] ?? '' ) . '</textarea><p style="margin:8px 0 0"><button class="mxk-btn">Speichern</button> ' . '</p></form>'
+		. '<p style="margin:12px 0 0">' . mxtf_form( 'mxen_start', array( 'm' => '' ), 'Mit ' . mxtf_name() . ' durchgehen', 'mxk-btn mxk-btn2' ) . '</p></div>';
+	if ( count( $l ) > 1 ) {
+		$h .= '<h3 class="mxco-h">Verlauf: ' . esc_html( $x[1] ) . '</h3><div class="mxk-card">';
+		foreach ( array_reverse( $l ) as $n => $v ) { $h .= '<div style="padding:10px 0;' . ( $n ? 'border-top:1px solid #e6e0fa' : '' ) . '"><small><b>' . esc_html( wp_date( 'j. F Y', (int) $v['ts'] ) ) . ' · ' . ( 'alma' === ( $v['q'] ?? '' ) ? esc_html( mxtf_name() ) : 'selbst' ) . ( ! empty( $v['a'] ) ? ' · ' . esc_html( $v['a'] ) : '' ) . '</b></small><p style="margin:4px 0 0;white-space:pre-wrap">' . esc_html( $v['t'] ) . '</p></div>'; }
 		$h .= '</div>';
 	}
-	$h .= '<p>' . mxtf_form( 'mxen_start', array( 'm' => '' ), 'Jetzt mit ' . mxtf_name() . ' durchgehen', 'mxk-btn mxk-btn2' ) . '</p>';
 	return $h;
 }
 // Zeitleiste aller Rückblicke: pro Tag, was sich bei welchem Punkt geändert hat
@@ -77,7 +83,7 @@ function mxen_zeitleiste_html() {
 add_action( 'admin_post_mxen_save', function () {
 	mxtf_post_ok();
 	foreach ( mxen_punkte() as $k => $x ) { mxen_add( $k, sanitize_textarea_field( wp_unslash( $_POST[ 'p_' . $k ] ?? '' ) ), 'selbst', 'von dir eingetragen' ); }
-	mxtf_back( array( 'v' => 'weg', 'tm' => 'ok' ) );
+	mxtf_back( array( 'v' => 'weg', 'wt' => 'ziel', 'wp' => sanitize_key( $_POST['wp'] ?? '' ), 'tm' => 'ok' ) );
 } );
 add_action( 'admin_post_mxen_start', function () {
 	mxtf_post_ok(); $uid = get_current_user_id(); $m = sanitize_key( $_POST['m'] ?? '' );

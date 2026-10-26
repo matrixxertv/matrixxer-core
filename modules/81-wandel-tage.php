@@ -160,11 +160,15 @@ function mxwt_tage_html() {
 }
 // Mein Weg: Wo ich stehe, meine Sätze, danach die Tage
 function mxwt_weg_html() {
-	$k = function ( $titel, $inhalt, $offen = false ) { return '<details class="mxtf-b"' . ( $offen ? ' open' : '' ) . '><summary>' . $titel . '</summary><div style="padding:0 12px 12px">' . $inhalt . '</div></details>'; };
-	return '<div class="mxk-card"><h3>🌱 Meine Entwicklung</h3><p class="mxk-small">Tippe auf eine Kachel, dann klappt sie auf.</p></div>'
-		. ( function_exists( 'mxen_html' ) ? $k( '🧭 Mein Ziel: Wo will ich nach dem Kurs stehen?', mxen_html(), true ) : '' )
-		. $k( '📍 Wo stehe ich?', mxwt_stand_html() ) . $k( '📅 Meine Tage', mxwt_tage_html() )
-		. ( function_exists( 'mxen_zeitleiste_html' ) ? $k( '🕰 Mein Verlauf', mxen_zeitleiste_html() ) : '' );
+	$T = array( 'ziel' => array( '🧭', 'Mein Ziel' ), 'stand' => array( '📍', 'Wo stehe ich' ), 'tage' => array( '📅', 'Meine Tage' ), 'verlauf' => array( '🕰', 'Mein Verlauf' ) );
+	$t = isset( $_GET['wt'] ) ? sanitize_key( wp_unslash( $_GET['wt'] ) ) : 'ziel'; if ( ! isset( $T[ $t ] ) ) { $t = 'ziel'; }
+	if ( 'ziel' === $t && ! function_exists( 'mxen_html' ) ) { $t = 'stand'; }
+	$h = ( function_exists( 'mxen_css' ) ? mxen_css() : '' ) . '<div class="mxk-card"><h3>🌱 Meine Entwicklung</h3><p class="mxk-small" style="margin:0">Alles, was ' . esc_html( mxtf_name() ) . ' für dich festhält, an einem Ort.</p></div>';
+	if ( function_exists( 'mxen_kachel_reihe' ) ) { $h .= mxen_kachel_reihe( $T, $t, 'wt', array( 'v' => 'weg' ) ); }
+	if ( 'ziel' === $t ) { return $h . mxen_html(); }
+	if ( 'stand' === $t ) { return $h . mxwt_stand_html(); }
+	if ( 'tage' === $t ) { return $h . mxwt_tage_html(); }
+	return $h . ( function_exists( 'mxen_zeitleiste_html' ) ? mxen_zeitleiste_html() : '' );
 }
 function mxwt_stand_html() {
 	$s = mxwt_stand(); $typen = mxwt_typen(); $d = mxwt_tage(); $z = array(); $grenze = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -30 day' ) );
