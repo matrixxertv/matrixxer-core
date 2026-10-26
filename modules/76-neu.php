@@ -36,6 +36,7 @@ function mxnw_liste() {
 	return array(
 		'2026-10-26' => array(
 			array( 'neu', '<b>Beobachter, Aspekte</b>: zwei neue Reiter. „Glaubenssätze“: eigene Glaubenssätze sammeln, einem Aspekt zuordnen und einen neuen Satz dazu formulieren. „Versöhnung &amp; Führung“: ein geführtes Gespräch mit dem Aspekt, der quer schießt, mit Vereinbarung am Ende. Beides ist nur für dich sichtbar.' ),
+			array( 'neu', '<b>Meine Analyse</b> (nur Administratorin): Die KI liest deine eigenen Daten der letzten 60 Tage und schreibt eine Auswertung, kein Chat. Einmal pro Woche automatisch, in Mein Fortschritt unter „Insgesamt“.' ),
 			array( 'neu', '<b>Mein Fortschritt</b>: Die Beobachter-Auswertungen sind jetzt vollständig dabei (Tageszeit der Wechsel, Glaubenssätze, Gespräche, eigene Beobachtungen, letzte Brüche und Sprünge).' ),
 			array( 'neu', '<b>Traumjournal</b>: neuer Bereich „Schlaf“ mit Dropdowns: wie lange geschlafen, Schlafunterbrechung (wie oft, nach welcher Zeit, freiwillig oder von selbst) und wie ausgeruht. Der Kopfbereich ist kompakter.' ),
 			array( 'neu', '<b>Beobachter</b>: Selbstbeobachtung („In welchem Aspekt bin ich gerade?“) mit Wechsel-Eintrag, Erfahrung teilen im Austausch (neue Kategorien Aspekte und Realitätssprünge), eigene Beobachtungen nur für dich, neues Wissen „Jeder Aspekt verhält sich anders“.' ),
