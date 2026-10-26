@@ -179,6 +179,7 @@ function mxap_html( $uid ) {
 	elseif ( 'support' === $b ) { $inh .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
 	elseif ( 'frei' === $b ) { $inh .= mxap_frei( $n ); }
 	elseif ( 'wissen' === $b ) { $inh .= '<div class="mxk-card"><h3>Wissens-Assistent</h3><p class="mxk-small" style="margin:0">Fragen an euer Wissen aus Blog und Videos, in eurem Stil.</p><p class="mxk-small" style="margin:8px 0 0">Euer Blog: ' . ( function_exists( 'mxw_blog_status' ) ? mxw_blog_status() : '' ) . '<br>Jonathans Blog: ' . ( function_exists( 'mxw_ext_status' ) ? mxw_ext_status() : '' ) . '</p></div>' . mxw_chat_html(); }
+	elseif ( 'empfehlung' === $b && function_exists( 'mxem_admin_html' ) ) { $inh .= mxem_admin_html(); }
 	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $inh .= mxp_css() . mxp_kosten_html(); }
 	elseif ( 'stat' === $b ) { $inh .= mxap_stat(); }
 	elseif ( 'analyse' === $b && function_exists( 'mxan_karte_html' ) ) { $inh .= mxan_karte_html( mxap_url( array( 'bereich' => 'analyse' ) ) ); }
@@ -197,6 +198,7 @@ function mxap_html( $uid ) {
 			. '<a class="mxap-k' . ( 'woche' === $b ? ' on' : '' ) . '" data-b="woche" href="' . esc_url( mxap_url( array( 'bereich' => 'woche' ) ) ) . '"><b>Wochenfragen' . mxap_badge( mxap_zaehl( 'woche' ) ) . '</b><small>Kostenlose Frage der Woche</small></a>'
 			. '<a class="mxap-k' . ( 'support' === $b ? ' on' : '' ) . '" data-b="support" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Nachrichten lesen und antworten</small></a>'
 			. '<a class="mxap-k' . ( 'frei' === $b ? ' on' : '' ) . '" data-b="frei" href="' . esc_url( mxap_url( array( 'bereich' => 'frei' ) ) ) . '"><b>Freigaben' . mxap_badge( mxap_zaehl( 'freq' ) ) . '</b><small>Eingesendete Frequenzen</small></a>'
+			. ( function_exists( 'mxem_admin_html' ) ? '<a class="mxap-k' . ( 'empfehlung' === $b ? ' on' : '' ) . '" data-b="empfehlung" href="' . esc_url( mxap_url( array( 'bereich' => 'empfehlung' ) ) ) . '"><b>Produktempfehlungen</b><small>Welche Essenz oder welcher Kurs wo empfohlen wird</small></a>' : '' )
 			. ( function_exists( 'mxp_kosten_html' ) ? '<a class="mxap-k' . ( 'kosten' === $b ? ' on' : '' ) . '" data-b="kosten" href="' . esc_url( mxap_url( array( 'bereich' => 'kosten' ) ) ) . '"><b>KI-Kosten</b><small>Was Wandel, Klartraum und Wissens-KI gekostet haben ($)</small></a>' : '' )
 			. ( function_exists( 'mxcs_daten' ) ? '<a class="mxap-k' . ( 'stat' === $b ? ' on' : '' ) . '" data-b="stat" href="' . esc_url( mxap_url( array( 'bereich' => 'stat' ) ) ) . '"><b>Community-Statistik</b><small>Wer ist aktiv, was wird genutzt</small></a>' : '' )
 			. ( function_exists( 'mxbd_t' ) ? '<a class="mxap-k' . ( 'buddy' === $b ? ' on' : '' ) . '" data-b="buddy" href="' . esc_url( mxap_url( array( 'bereich' => 'buddy' ) ) ) . '"><b>Buddy-Statistik</b><small>Paare, Suchende, Nachrichten</small></a>' : '' )

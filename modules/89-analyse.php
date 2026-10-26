@@ -157,6 +157,7 @@ function mxan_system( $profil = true ) {
 		. "Gliedere genau so, mit diesen Überschriften, jeweils eine Zeile mit '## ' davor:\n"
 		. "## Das Wichtigste in drei Sätzen\n## Aspekte und Glaubenssätze\n## Träume und Schlaf\n## Stimmung und Alltag\n## Muster und Zusammenhänge\n" . $p . "## Was gut läuft\n## Woran du arbeiten könntest\n## Vorschläge für die nächste Woche\n"
 		. "" . ( $profil ? "Der Abschnitt 'Kurzes Profil' ist eine vorsichtige, wertschätzende Einschätzung in fünf bis acht Sätzen: Wie wirkt die Person in ihren Daten (Antrieb, Umgang mit Gefühlen, Selbstbild, Beziehung zu den eigenen Aspekten, Art zu lernen), welche Stärken zeigen sich, welche inneren Spannungen. Formuliere es als Beobachtung mit Begriffen wie 'es wirkt', 'es deutet darauf hin', nie als feste Wahrheit, und nenne bei jedem Punkt, woran in den Daten du ihn erkennst. " : "" ) . "Lass Abschnitte weg, zu denen du keine Daten bekommst. Du bekommst nur Daten, die die Person selbst freigegeben hat; erwähne nie, was fehlt oder was sie nicht freigegeben hat. "
+		. ( function_exists( 'mxem_ki_liste' ) && '' !== mxem_ki_liste() ? "Wenn es wirklich klar passt, schließe mit dem Abschnitt '## Passend für dich'. Dort nennst du höchstens zwei Essenzen und nur in seltenen, eindeutigen Fällen einen Kurs, jeweils mit einem Satz Begründung aus den Daten der Person. Schreibe den Namen genau so wie in der Liste und setze ihn in doppelte eckige Klammern, zum Beispiel [[Name]]. Nimm ausschließlich Produkte aus dieser Liste, erfinde keine, und lass den ganzen Abschnitt weg, wenn nichts eindeutig passt. Keine Versprechen zur Wirkung, keine Heilaussagen:\n" . mxem_ki_liste() . "\n" : '' )
 		. "Bei 'Woran du arbeiten könntest' höchstens drei Punkte, freundlich und konkret. Bei den Vorschlägen höchstens fünf, kurz und machbar. Fließtext, Aufzählungen nur mit '- '. Keine anderen Formatierungen. Maximal etwa 800 Wörter.";
 	return $s;
 }
@@ -236,8 +237,8 @@ function mxan_text_html( $t ) {
 		$z = trim( $z );
 		if ( '' === $z ) { if ( $in ) { $h .= '</ul>'; $in = false; } continue; }
 		if ( 0 === strpos( $z, '## ' ) ) { if ( $in ) { $h .= '</ul>'; $in = false; } $h .= '<h4>' . esc_html( substr( $z, 3 ) ) . '</h4>'; continue; }
-		if ( 0 === strpos( $z, '- ' ) ) { if ( ! $in ) { $h .= '<ul style="margin:4px 0 10px 18px">'; $in = true; } $h .= '<li>' . esc_html( substr( $z, 2 ) ) . '</li>'; continue; }
-		if ( $in ) { $h .= '</ul>'; $in = false; } $h .= '<p>' . esc_html( $z ) . '</p>';
+		if ( 0 === strpos( $z, '- ' ) ) { if ( ! $in ) { $h .= '<ul style="margin:4px 0 10px 18px">'; $in = true; } $h .= '<li>' . ( function_exists( 'mxem_ki_links' ) ? mxem_ki_links( esc_html( substr( $z, 2 ) ) ) : esc_html( substr( $z, 2 ) ) ) . '</li>'; continue; }
+		if ( $in ) { $h .= '</ul>'; $in = false; } $h .= '<p>' . ( function_exists( 'mxem_ki_links' ) ? mxem_ki_links( esc_html( $z ) ) : esc_html( $z ) ) . '</p>';
 	}
 	return $h . ( $in ? '</ul>' : '' );
 }
