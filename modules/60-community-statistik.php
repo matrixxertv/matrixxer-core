@@ -76,8 +76,8 @@ function mxcs_daten() {
 
 function mxcs_seite() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
-	$d = get_transient( 'mxcs_cache' );
-	if ( ! empty( $_GET['neu'] ) || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache', $d, 10 * MINUTE_IN_SECONDS ); }
+	$d = get_transient( 'mxcs_cache2' );
+	if ( ! empty( $_GET['neu'] ) || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache2', $d, 10 * MINUTE_IN_SECONDS ); }
 	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
 	echo '<div class="wrap"><h1>Community-Statistik</h1><p>Nur Zahlen. Inhalte von Tagebuch und Traumprotokoll werden hier nie angezeigt. Die Werte werden 10 Minuten zwischengespeichert. <a href="' . esc_url( add_query_arg( 'neu', 1 ) ) . '">Jetzt neu berechnen</a></p>';
 	echo '<style>.mxcs-k{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.mxcs-k div{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:14px 18px;min-width:170px}.mxcs-k b{display:block;font-size:28px;color:#2a1f5c}.mxcs-k span{color:#50575e;font-size:13px}.mxcs-bar{background:#ece8fa;border-radius:6px;height:10px;width:220px;display:inline-block;vertical-align:middle}.mxcs-bar i{display:block;height:100%;background:#7c4dff;border-radius:6px}</style>';

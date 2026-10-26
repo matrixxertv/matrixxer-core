@@ -591,7 +591,8 @@ function mxa_bereich_html( $uid ) {
 	$GLOBALS['mxz_ohne_dank'] = 1; $ueb = mxa_bereich_uebungen_html( $uid ); unset( $GLOBALS['mxz_ohne_dank'] );
 	$traum = ''; if ( function_exists( 'mxnl_kurve_html' ) ) { $GLOBALS['mxtr_aus_base'] = mxco_url( array( 'ansicht' => 'bereich', 'k' => 'traum' ) ); $traum = mxnl_kurve_html(); unset( $GLOBALS['mxtr_aus_base'] ); }
 	$logb = ''; if ( function_exists( 'mxtb_muster' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ) { $logb = ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb">' . mxtb_muster() . '</div>'; }
-	$h .= mxco_kacheln( 'mxa-ber-k', array(
+	$an_k = array(); if ( function_exists( 'mxan_ok' ) && mxan_ok() ) { $an_k[] = array( 'k' => 'analyse', 'i' => '🧠', 't' => 'Meine Analyse', 's' => 'KI-Auswertung deiner Daten (nur Administratorin)', 'h' => mxan_karte_html( mxco_url( array( 'ansicht' => 'bereich', 'k' => 'analyse' ) ) ) ); }
+	$h .= mxco_kacheln( 'mxa-ber-k', array_merge( $an_k, array(
 		array( 'k' => 'stat', 'i' => '📊', 't' => 'Statistik', 's' => 'Heute, 7 Tage, insgesamt', 'h' => function_exists( 'mxtg_fortschritt_html' ) ? mxtg_fortschritt_html( $uid ) : '' ),
 		array( 'k' => 'traum', 'i' => '🌙', 't' => 'Träume', 's' => 'Traumkurve, Woche und Monat', 'h' => $traum ),
 		array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Was fällt auf?', 'h' => $logb ),
@@ -599,7 +600,7 @@ function mxa_bereich_html( $uid ) {
 		array( 'k' => 'uebungen', 'i' => '🧘', 't' => 'Meine Übungen', 's' => 'Zähler im Verlauf', 'h' => $ueb ),
 		array( 'k' => 'dank', 'i' => '🙏', 't' => 'Dankbarkeit', 's' => 'Zähler und Logbuch', 'h' => function_exists( 'mxz_dank_liste_html' ) ? mxz_dank_liste_html( $uid, true ) : '' ),
 		array( 'k' => 'reise', 'i' => '🧭', 't' => 'Meine Reise', 's' => 'Level und Abzeichen', 'h' => mxa_reise_karte( $uid ) ),
-	) );
+	) ) );
 	// Wochenchallenge direkt unter den Kacheln, immer sichtbar
 	if ( function_exists( 'mxtg_ch_html' ) ) { $h .= '<div style="margin-top:16px">' . mxtg_ch_html( $uid ) . '</div>'; }
 	if ( function_exists( 'mxse_url' ) ) { $h .= '<p style="text-align:center;margin:16px 0 0"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxse_url() ) . '">⚙️ Einstellungen öffnen</a><br><span class="mxk-small">E-Mails, Teilen und Privatsphäre, Logbuch, Konto</span></p>'; }

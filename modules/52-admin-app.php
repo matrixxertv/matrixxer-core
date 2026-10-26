@@ -181,6 +181,7 @@ function mxap_html( $uid ) {
 	elseif ( 'wissen' === $b ) { $inh .= '<div class="mxk-card"><h3>Wissens-Assistent</h3><p class="mxk-small" style="margin:0">Fragen an euer Wissen aus Blog und Videos, in eurem Stil.</p><p class="mxk-small" style="margin:8px 0 0">Euer Blog: ' . ( function_exists( 'mxw_blog_status' ) ? mxw_blog_status() : '' ) . '<br>Jonathans Blog: ' . ( function_exists( 'mxw_ext_status' ) ? mxw_ext_status() : '' ) . '</p></div>' . mxw_chat_html(); }
 	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $inh .= mxp_css() . mxp_kosten_html(); }
 	elseif ( 'stat' === $b ) { $inh .= mxap_stat(); }
+	elseif ( 'analyse' === $b && function_exists( 'mxan_karte_html' ) ) { $inh .= mxan_karte_html( mxap_url( array( 'bereich' => 'analyse' ) ) ); }
 	elseif ( 'buddy' === $b ) { $inh .= mxap_buddy(); }
 	elseif ( 'best' === $b ) { $inh .= mxap_bestell(); }
 	elseif ( 'zug' === $b ) { $inh .= $id ? mxap_zug_detail( $id, $n ) : mxap_zug_suche( $n ); }
@@ -199,6 +200,7 @@ function mxap_html( $uid ) {
 			. ( function_exists( 'mxw_chat_html' ) ? '<a class="mxap-k' . ( 'wissen' === $b ? ' on' : '' ) . '" data-b="wissen" href="' . esc_url( mxap_url( array( 'bereich' => 'wissen' ) ) ) . '"><b>Wissens-Assistent</b><small>Fragen an Blog und Videos (Test)</small></a>' : '' )
 			. ( function_exists( 'mxp_kosten_html' ) ? '<a class="mxap-k' . ( 'kosten' === $b ? ' on' : '' ) . '" data-b="kosten" href="' . esc_url( mxap_url( array( 'bereich' => 'kosten' ) ) ) . '"><b>KI-Kosten</b><small>Was Wandel, Klartraum und Wissens-KI gekostet haben ($)</small></a>' : '' )
 			. ( function_exists( 'mxcs_daten' ) ? '<a class="mxap-k' . ( 'stat' === $b ? ' on' : '' ) . '" data-b="stat" href="' . esc_url( mxap_url( array( 'bereich' => 'stat' ) ) ) . '"><b>Community-Statistik</b><small>Wer ist aktiv, was wird genutzt</small></a>' : '' )
+			. ( function_exists( 'mxan_karte_html' ) ? '<a class="mxap-k' . ( 'analyse' === $b ? ' on' : '' ) . '" data-b="analyse" href="' . esc_url( mxap_url( array( 'bereich' => 'analyse' ) ) ) . '"><b>🧠 Meine Analyse</b><small>KI-Auswertung deiner eigenen Daten</small></a>' : '' )
 			. ( function_exists( 'mxbd_t' ) ? '<a class="mxap-k' . ( 'buddy' === $b ? ' on' : '' ) . '" data-b="buddy" href="' . esc_url( mxap_url( array( 'bereich' => 'buddy' ) ) ) . '"><b>Buddy-Statistik</b><small>Paare, Suchende, Nachrichten</small></a>' : '' )
 			. ( function_exists( 'wc_get_orders' ) ? '<a class="mxap-k' . ( 'best' === $b ? ' on' : '' ) . '" data-b="best" href="' . esc_url( mxap_url( array( 'bereich' => 'best' ) ) ) . '"><b>Bestellungen</b><small>Wer hat welche Essenz oder welchen Kurs gekauft</small></a>' : '' )
 			. ( function_exists( 'mxk_grant' ) ? '<a class="mxap-k' . ( 'zug' === $b ? ' on' : '' ) . '" data-b="zug" href="' . esc_url( mxap_url( array( 'bereich' => 'zug' ) ) ) . '"><b>Kurszugänge</b><small>Wer hat welche Kurse, Zugang geben oder nehmen</small></a>' : '' )
@@ -331,8 +333,8 @@ function mxap_tabelle( $kopf, $zeilen ) {
 	return $h . '</tbody></table></div>';
 }
 function mxap_stat() {
-	$d = get_transient( 'mxcs_cache' );
-	if ( ! empty( $_GET['neu'] ) || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache', $d, 10 * MINUTE_IN_SECONDS ); }
+	$d = get_transient( 'mxcs_cache2' );
+	if ( ! empty( $_GET['neu'] ) || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache2', $d, 10 * MINUTE_IN_SECONDS ); }
 	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
 	$h = '<div class="mxk-card"><h3>Community-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Inhalte. Werte 10 Minuten zwischengespeichert. <a href="' . esc_url( mxap_url( array( 'bereich' => 'stat', 'neu' => 1 ) ) ) . '">Neu berechnen</a></p></div>';
 	$h .= mxap_kacheln( array(
