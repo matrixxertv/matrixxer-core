@@ -11,7 +11,7 @@ function mxan_kuerzen_rek( $x, $n ) { if ( is_array( $x ) ) { foreach ( $x as $k
 function mxan_meta( $uid, $k ) { $v = get_user_meta( $uid, $k, true ); return is_array( $v ) ? $v : array(); }
 
 // Sammelt die eigenen Daten der letzten 60 Tage als kompakten Text
-function mxan_sammeln( $uid ) {
+function mxan_sammeln( $uid, $mit_logbuch = true ) {
 	global $wpdb; $tage = 60; $von = gmdate( 'Y-m-d', time() - $tage * DAY_IN_SECONDS ); $vts = time() - $tage * DAY_IN_SECONDS; $o = array();
 	$o[] = 'ZEITRAUM: letzte ' . $tage . ' Tage bis ' . current_time( 'Y-m-d' );
 	// Beobachter
@@ -52,7 +52,7 @@ function mxan_sammeln( $uid ) {
 	if ( $st ) { ksort( $st ); $o[] = 'STIMMUNG (Datum Tageszeit:1 schlecht bis 5 sehr gut): ' . implode( ', ', array_slice( $st, 0, 120 ) ); }
 	// Logbuch
 	$lb = mxan_meta( $uid, 'mxtb_e' ); $lb = array_filter( $lb, function ( $x, $d ) use ( $von ) { return $d >= $von; }, ARRAY_FILTER_USE_BOTH );
-	if ( $lb ) { krsort( $lb ); $lb = array_slice( $lb, 0, 30, true ); $j = wp_json_encode( mxan_kuerzen_rek( $lb, 140 ), JSON_UNESCAPED_UNICODE ); $o[] = 'LOGBUCH (Tage mit Einträgen: Ernährung, Bewegung, Schlaf, Zyklus, Trigger u.a., als Rohdaten):' . "\n" . mxan_kurz( $j, 7000 ); }
+	if ( $lb && $mit_logbuch ) { krsort( $lb ); $lb = array_slice( $lb, 0, 30, true ); $j = wp_json_encode( mxan_kuerzen_rek( $lb, 140 ), JSON_UNESCAPED_UNICODE ); $o[] = 'LOGBUCH (Tage mit Einträgen: Ernährung, Bewegung, Schlaf, Zyklus, Trigger u.a., als Rohdaten):' . "\n" . mxan_kurz( $j, 7000 ); }
 	return mb_substr( implode( "\n", $o ), 0, 26000 );
 }
 
@@ -69,8 +69,10 @@ function mxan_system() {
 function mxan_erstellen( $uid ) {
 	if ( ! function_exists( 'mxw_claude' ) ) { return array( false, 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
 	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 150 ); }
-	$daten = mxan_sammeln( $uid );
-	list( $ok, $txt ) = mxw_claude( mxan_system(), array( array( 'role' => 'user', 'content' => $daten ) ), 2600, 'analyse' );
+	list( $ok, $txt ) = mxw_claude( mxan_system(), array( array( 'role' => 'user', 'content' => mxan_sammeln( $uid ) ) ), 6000, 'analyse' );
+	if ( ! $ok && false !== strpos( (string) $txt, 'keinen Text' ) ) { // zweiter Versuch ohne die Logbuch-Rohdaten
+		list( $ok, $txt ) = mxw_claude( mxan_system(), array( array( 'role' => 'user', 'content' => mxan_sammeln( $uid, false ) ) ), 6000, 'analyse' );
+	}
 	if ( ! $ok ) { return array( false, (string) $txt ); }
 	update_user_meta( $uid, 'mxan_t', array( 'text' => (string) $txt, 'ts' => time() ) ); update_user_meta( $uid, 'mxan_an', 1 );
 	return array( true, (string) $txt );
@@ -80,18 +82,29 @@ function mxan_erstellen( $uid ) {
 add_action( 'init', function () { if ( ! wp_next_scheduled( 'mxan_woche' ) ) { wp_schedule_event( time() + 6 * HOUR_IN_SECONDS, 'weekly', 'mxan_woche' ); } } );
 add_filter( 'cron_schedules', function ( $s ) { if ( ! isset( $s['weekly'] ) ) { $s['weekly'] = array( 'interval' => WEEK_IN_SECONDS, 'display' => 'Einmal pro Woche' ); } return $s; } );
 add_action( 'mxan_woche', function () {
-	foreach ( get_users( array( 'meta_key' => 'mxan_an', 'meta_value' => '1', 'fields' => 'ID' ) ) as $uid ) { if ( user_can( (int) $uid, 'manage_options' ) ) { mxan_erstellen( (int) $uid ); } }
+	foreach ( get_users( array( 'meta_key' => 'mxan_an', 'meta_value' => '1', 'fields' => 'ID' ) ) as $uid ) { if ( user_can( (int) $uid, 'manage_options' ) ) { mxan_lauf( (int) $uid ); } }
 } );
 
 add_action( 'admin_post_mxan_neu', function () {
 	if ( ! mxan_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxan_neu' ); $uid = get_current_user_id();
 	$zurueck = isset( $_POST['zurueck'] ) ? esc_url_raw( wp_unslash( $_POST['zurueck'] ) ) : admin_url();
-	if ( get_transient( 'mxan_sperre_' . $uid ) ) { wp_safe_redirect( add_query_arg( 'mxan', 'warte', $zurueck ) . '#mxan' ); exit; }
-	set_transient( 'mxan_sperre_' . $uid, 1, 10 * MINUTE_IN_SECONDS );
-	list( $ok, $m ) = mxan_erstellen( $uid ); if ( ! $ok ) { set_transient( 'mxan_fehler_' . $uid, $m, 10 * MINUTE_IN_SECONDS ); }
-	wp_safe_redirect( add_query_arg( 'mxan', $ok ? 'ok' : 'fehler', $zurueck ) . '#mxan' ); exit;
+	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true );
+	if ( $l && time() - $l < 4 * MINUTE_IN_SECONDS ) { wp_safe_redirect( add_query_arg( 'mxan', 'laeuft', $zurueck ) . '#mxan' ); exit; }
+	update_user_meta( $uid, 'mxan_laeuft', time() ); delete_user_meta( $uid, 'mxan_fehler' );
+	// Zuerst zurueckleiten und die Verbindung beenden, danach laeuft die KI im Hintergrund weiter (die Seite wartet nicht)
+	ignore_user_abort( true ); if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 200 ); }
+	wp_safe_redirect( add_query_arg( 'mxan', 'laeuft', $zurueck ) . '#mxan' );
+	if ( function_exists( 'litespeed_finish_request' ) ) { @litespeed_finish_request(); }
+	elseif ( function_exists( 'fastcgi_finish_request' ) ) { @fastcgi_finish_request(); }
+	else { header( 'Connection: close' ); }
+	mxan_lauf( $uid ); exit;
 } );
-add_action( 'delete_user', function ( $uid ) { delete_user_meta( $uid, 'mxan_t' ); delete_user_meta( $uid, 'mxan_an' ); } );
+function mxan_lauf( $uid ) {
+	try { list( $ok, $m ) = mxan_erstellen( $uid ); if ( ! $ok ) { update_user_meta( $uid, 'mxan_fehler', mxan_kurz( $m, 400 ) ); } }
+	catch ( \Throwable $e ) { update_user_meta( $uid, 'mxan_fehler', 'Fehler: ' . mxan_kurz( $e->getMessage(), 300 ) ); }
+	delete_user_meta( $uid, 'mxan_laeuft' );
+}
+add_action( 'delete_user', function ( $uid ) { delete_user_meta( $uid, 'mxan_t' ); delete_user_meta( $uid, 'mxan_an' ); delete_user_meta( $uid, 'mxan_fehler' ); delete_user_meta( $uid, 'mxan_laeuft' ); } );
 
 function mxan_text_html( $t ) {
 	$h = ''; $in = false;
@@ -108,12 +121,12 @@ function mxan_text_html( $t ) {
 function mxan_karte_html( $zurueck ) {
 	if ( ! mxan_ok() ) { return ''; } $uid = get_current_user_id(); $d = mxan_meta( $uid, 'mxan_t' ); $m = isset( $_GET['mxan'] ) ? sanitize_key( wp_unslash( $_GET['mxan'] ) ) : '';
 	$h = '<div class="mxk-card" id="mxan" style="border:2px solid #7c4dff"><h3>🧠 Meine Analyse</h3><p class="mxk-small" style="margin:0 0 8px">Nur für dich (Administratorin). Die KI liest deine eigenen Daten der letzten 60 Tage und schreibt eine Auswertung. Es ist kein Chat. Sie wird einmal pro Woche automatisch neu geschrieben. Dafür werden deine Daten an die KI (Claude) gesendet.</p>';
-	if ( 'ok' === $m ) { $h .= '<p class="mxk-msg">Die Analyse ist neu geschrieben.</p>'; }
-	if ( 'warte' === $m ) { $h .= '<p class="mxk-fehler">Bitte warte ein paar Minuten, bevor du sie noch einmal neu schreiben lässt.</p>'; }
-	if ( 'fehler' === $m ) { $h .= '<p class="mxk-fehler">' . esc_html( (string) get_transient( 'mxan_fehler_' . $uid ) ?: 'Das hat leider nicht geklappt.' ) . '</p>'; }
+	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true ); $laeuft = $l && time() - $l < 4 * MINUTE_IN_SECONDS; $fe = (string) get_user_meta( $uid, 'mxan_fehler', true );
+	if ( $laeuft ) { $h .= '<p class="mxk-msg"><b>⏳ Die Analyse wird gerade geschrieben.</b> Das dauert etwa eine Minute. Diese Seite lädt sich selbst neu.</p><script>setTimeout(function(){location.reload()},8000)</script>'; }
+	elseif ( '' !== $fe ) { $h .= '<p class="mxk-fehler"><b>Das hat nicht geklappt:</b> ' . esc_html( $fe ) . '</p>'; }
 	if ( ! empty( $d['text'] ) ) { $h .= '<p class="mxk-small"><b>Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) . '</b></p>' . mxan_text_html( $d['text'] ); }
 	else { $h .= '<p>Noch keine Analyse erstellt. Tippe auf den Knopf, dann liest die KI deine Daten und schreibt sie. Das dauert etwa eine Minute.</p>'; }
-	return $h . '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="this.querySelector(\'button\').disabled=true;this.querySelector(\'button\').textContent=\'Wird geschrieben … bitte warten\'"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxk-btn">' . ( ! empty( $d['text'] ) ? 'Jetzt neu schreiben' : 'Analyse erstellen' ) . '</button></form></div>';
+	return $h . '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="var b=this.querySelector(\'button\');setTimeout(function(){b.disabled=true;b.textContent=\'Wird gestartet …\'},10)"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxk-btn"' . ( $laeuft ? ' disabled' : '' ) . '>' . ( ! empty( $d['text'] ) ? 'Jetzt neu schreiben' : 'Analyse erstellen' ) . '</button></form></div>';
 }
 
 add_action( 'admin_menu', function () {

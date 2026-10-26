@@ -704,7 +704,7 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 			return array( true, $txt );
 		}
 	}
-	return array( false, 'Claude hat keinen Text geliefert.' );
+	return array( false, 'Claude hat keinen Text geliefert (Grund: ' . ( $b['stop_reason'] ?? 'unbekannt' ) . ', Ausgabe-Tokens: ' . (int) ( $b['usage']['output_tokens'] ?? 0 ) . ', Inhaltsarten: ' . implode( ',', array_map( function ( $x ) { return $x['type'] ?? '?'; }, (array) ( $b['content'] ?? array() ) ) ) . ').' );
 }
 
 add_action( 'wp_ajax_mxw_frage', function () {
