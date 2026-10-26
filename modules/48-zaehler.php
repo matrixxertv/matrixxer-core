@@ -426,7 +426,7 @@ function mxz_gefuehrt_html() {
 		}
 		$h .= '<div class="mxk-card"><h3>' . esc_html( $x['titel'] . ' (' . $min . ')' ) . '</h3><p style="margin:0 0 6px">' . esc_html( $x['text'] ) . '</p>';
 		if ( $tl ) {
-			$h .= '<p style="margin:10px 0 4px"><b>🔁 Teil 2 (Hypnose und Suggestionen) wiederholen</b></p><select class="mxg-wd" style="width:100%;min-height:46px;border-radius:12px;border:1px solid #cfc8f0;padding:8px 10px;font-size:16px;background:#fff;color:#14112b">';
+			$h .= '<ul class="mxg-tipps"><li><b>Teil 1: Einleitung und Entspannung</b>, ca. 8 Minuten</li><li><b>Teil 2: Hypnose und Suggestionen</b>, ca. 4,5 Minuten pro Durchgang</li><li><b>Teil 3: Ausleitung in den Schlaf</b>, ca. 1 Minute</li></ul><p style="margin:10px 0 4px"><b>🔁 Teil 2 (Hypnose und Suggestionen) wiederholen</b></p><select class="mxg-wd" style="width:100%;min-height:46px;border-radius:12px;border:1px solid #cfc8f0;padding:8px 10px;font-size:16px;background:#fff;color:#14112b">';
 			foreach ( array( 1 => '1× (ca. 14 Minuten gesamt)', 2 => '2× (ca. 18 Minuten gesamt)', 3 => '3× (ca. 23 Minuten gesamt)', 4 => '4× (ca. 28 Minuten gesamt)', 5 => '5× (ca. 32 Minuten gesamt)', 7 => '7× (ca. 41 Minuten gesamt)', 10 => '10× (ca. 55 Minuten gesamt)' ) as $n => $lb ) { $h .= '<option value="' . (int) $n . '">' . esc_html( $lb ) . '</option>'; }
 			$h .= '</select><p class="mxk-small mxg-st" style="margin:6px 0 0"></p>';
 		}
@@ -439,7 +439,7 @@ if(ks&&!ks.getAttribute("data-i")){ks.setAttribute("data-i","1");try{var sv=loca
 var tl=null,ti=0,td=0,sel=null,st=null;try{tl=JSON.parse(a.getAttribute("data-teile")||"null")}catch(e){}if(tl){var cd=a.closest(".mxk-card");sel=cd.querySelector(".mxg-wd");st=cd.querySelector(".mxg-st");try{var sw=localStorage.getItem("mxgwd");if(sw&&sel)sel.value=sw}catch(e){}if(sel)sel.addEventListener("change",function(){try{localStorage.setItem("mxgwd",sel.value)}catch(e){}stx()})}
 function stx(){if(!st)return;var N=sel?parseInt(sel.value,10)||1:1;st.textContent=ti===0?"Jetzt: Teil 1 (Entspannung)":ti===1?"Jetzt: Teil 2, Durchgang "+(td+1)+" von "+N:"Jetzt: Teil 3 (Ausleitung)"}
 function go(i){ti=i;a.src=tl[i];a.play();stx()}
-a.addEventListener("playing",function(){if(!t0)t0=Date.now();kl(true);stx()});a.addEventListener("pause",function(){stop();kl(false)});
+a.addEventListener("playing",function(){if(!t0)t0=Date.now();kl(true);stx()});a.addEventListener("pause",function(){if(tl&&a.ended&&ti<2)return;stop();kl(false)});
 a.addEventListener("ended",function(){if(tl){var N=sel?parseInt(sel.value,10)||1:1;if(ti===0){td=0;go(1);return}if(ti===1){td++;if(td<N){a.currentTime=0;a.play();stx()}else{go(2)}return}ti=0;td=0;a.src=tl[0];if(st)st.textContent="Fertig. Gute Nacht."}stop();kl(false)});window.addEventListener("pagehide",stop)})})();</script>';
 }
 function mxz_ansicht( $uid ) {
