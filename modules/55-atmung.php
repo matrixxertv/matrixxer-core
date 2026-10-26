@@ -52,14 +52,14 @@ function mxat_html( $uid ) {
 		. '<p class="mxat-opt"><b>Atem anhalten:</b> <label><input type="radio" name="mxat-pos" value="aus" checked> nach dem Ausatmen</label><label><input type="radio" name="mxat-pos" value="ein"> nach dem Einatmen</label></p></div><div class="mxat-wahl">';
 	foreach ( mxat_prog() as $k => $p ) {
 		$best = (int) get_user_meta( $uid, 'mxat_best_' . $k, true );
-		$h .= '<div class="mxk-card"><div><h3>' . esc_html( $p[0] ) . '</h3><p class="mxk-small">' . esc_html( $p[1] ) . ( $p[2] && $best ? ' Dein Rekord: <b>' . $best . ' Sekunden</b>.' : '' ) . '</p>' . ( $p[2] ? '<p class="mxk-small mxat-warn">&#127807; Bei dieser Übung wird der Atem mehrmals angehalten. Wird dir schwindelig oder unwohl, hör bitte auf oder pausiere und atme ruhig normal weiter.</p>' : '' ) . '<details class="mxat-wozu"><summary>Wozu ist das? Was bewirkt es?</summary><p class="mxk-small">' . esc_html( $p[3] ) . '</p></details></div><button type="button" class="mxk-btn" data-mxat="' . esc_attr( $k ) . '">Starten</button></div>';
+		$h .= '<div class="mxk-card"><div><h3>' . esc_html( $p[0] ) . '</h3><p class="mxk-small">' . esc_html( $p[1] ) . ( $p[2] && $best ? ' Dein Rekord: <b>' . $best . ' Sekunden</b>.' : '' ) . '</p>' . ( $p[2] ? '<p class="mxk-small mxat-warn">&#127807; Bei dieser Übung wird der Atem mehrmals angehalten. Wird dir schwindelig oder unwohl, hör bitte auf oder pausiere und atme ruhig normal weiter.</p>' : '' ) . '<details class="mxat-wozu"><summary>Wozu ist das? Was bewirkt es?</summary><p class="mxk-small">' . esc_html( $p[3] ) . '</p></details></div><button type="button" class="mxk-btn" data-mxat="' . esc_attr( $k ) . '" data-info="' . esc_attr( $p[1] ) . '">Zur Übung</button></div>';
 	}
 	$h .= '</div><div class="mxk-card"><p class="mxk-small"><b>Bitte beachte:</b> Übe im Sitzen oder Liegen, nie beim Autofahren, im Wasser oder im Stehen. Höre sofort auf, wenn dir schwindelig wird oder es sich nicht gut anfühlt. Atem anhalten ist nichts für Schwangere und für Menschen mit Herz-Kreislauf- oder Lungenproblemen ohne ärztliche Rücksprache. Es ist keine Therapie.</p></div></div>';
 	$h .= '<div class="mxat-buehne" id="mxat-buehne"><p class="mxat-name" id="mxat-name"></p><div class="mxat-ballwrap"><div class="mxat-ball" id="mxat-ball"></div><div class="mxat-mitte"><span class="mxat-wort" id="mxat-wort"></span><span class="mxat-zahl" id="mxat-zahl"></span></div></div>'
-		. '<p class="mxat-info" id="mxat-info"></p><div><button type="button" class="mxat-btn" id="mxat-weiter" style="display:none">Weiter</button><button type="button" class="mxat-btn zw" id="mxat-pause">Pause</button><button type="button" class="mxat-btn zw" id="mxat-ende">Beenden</button></div><div class="mxat-erg" id="mxat-erg"></div></div></div>';
+		. '<p class="mxat-info" id="mxat-info"></p><div><button type="button" class="mxat-btn" id="mxat-go" style="display:none">Starten</button><button type="button" class="mxat-btn" id="mxat-weiter" style="display:none">Weiter</button><button type="button" class="mxat-btn zw" id="mxat-pause">Pause</button><button type="button" class="mxat-btn zw" id="mxat-ende">Beenden</button></div><div class="mxat-erg" id="mxat-erg"></div></div></div>';
 	$js = <<<'JS'
 (function(){var root=document.getElementById("mxat");if(!root)return;
-var $=function(i){return document.getElementById(i)},ball=$("mxat-ball"),wort=$("mxat-wort"),zahl=$("mxat-zahl"),info=$("mxat-info"),weiter=$("mxat-weiter"),ende=$("mxat-ende"),pbtn=$("mxat-pause"),erg=$("mxat-erg");
+var $=function(i){return document.getElementById(i)},ball=$("mxat-ball"),wort=$("mxat-wort"),zahl=$("mxat-zahl"),info=$("mxat-info"),weiter=$("mxat-weiter"),ende=$("mxat-ende"),go=$("mxat-go"),vorP=null,pbtn=$("mxat-pause"),erg=$("mxat-erg");
 var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3"};
 var LISTEN={stufen:[1,3,5,8,10,13,16,20,25,30],stufen2:[3,5,8,10,13,15,18,20,23,25,28,30],stufen3:[3,3,6,6,9,9,12,12,15,15,18,18,21,21,24,24,27,27,30,30]};
 function istStufen(p){return !!LISTEN[p]}
@@ -114,7 +114,8 @@ function mx_tick(){if(!S||pausiert)return;var now=Date.now(),ph=S.ph,t=(now-S.t0
  zahl.textContent=Math.max(0,Math.ceil(ph.d-t));mx_info();
  if(t>=ph.d){if(ph.t==="ein"||ph.t==="aus")S.atemzeit+=ph.d;if(ph.t==="aus"){S.zug++;S.rz++}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}}
 function mx_haltEnde(t){S.hold=Math.max(S.hold,Math.floor(t));if(S.prog==="s48"){mx_finish();return}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}
-function mx_start(p){S={prog:p,queue:[],zug:0,rz:0,hint:"",atemzeit:0,runde:0,hold:0,start:Date.now(),t0:Date.now(),ph:null,gesamt:0};
+function mx_vor(p,inf){vorP=p;S=null;$("mxat-start").style.display="none";$("mxat-buehne").classList.add("an");erg.classList.remove("an");erg.innerHTML="";$("mxat-name").textContent=NAMEN[p];ball.style.transition="none";ball.style.transform="scale(.5)";wort.textContent="Bereit?";zahl.textContent="";info.textContent=inf||"";weiter.style.display="none";pbtn.style.display="none";go.style.display="inline-block";ende.textContent="Zurück zur Auswahl"}
+function mx_start(p){go.style.display="none";S={prog:p,queue:[],zug:0,rz:0,hint:"",atemzeit:0,runde:0,hold:0,start:Date.now(),t0:Date.now(),ph:null,gesamt:0};
  $("mxat-start").style.display="none";$("mxat-buehne").classList.add("an");erg.classList.remove("an");erg.innerHTML="";ende.textContent="Beenden";pausiert=false;pbtn.textContent="Pause";pbtn.style.display="inline-block";
  $("mxat-name").textContent=NAMEN[p];ball.style.transition="none";ball.style.transform="scale(.5)";void ball.offsetWidth;
  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}
@@ -132,7 +133,8 @@ function mx_finish(){if(!S)return;if(pausiert){var dt=Date.now()-pStart;S.t0+=dt
 ende.addEventListener("click",function(){if(S){mx_finish()}else{$("mxat-buehne").classList.remove("an");$("mxat-start").style.display="block";ball.style.transition="none";ball.style.transform="scale(.5)"}});
 pbtn.addEventListener("click",function(){if(pausiert)mx_resume();else mx_pause()});
 weiter.addEventListener("click",function(){if(S&&!pausiert&&S.ph&&S.ph.t==="hold"){mx_haltEnde((Date.now()-S.t0)/1000)}else if(S&&!pausiert&&S.ph&&S.ph.t==="frei"){var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}});
-root.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mxat]");if(b)mx_start(b.getAttribute("data-mxat"))});
+root.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mxat]");if(b)mx_vor(b.getAttribute("data-mxat"),b.getAttribute("data-info"))});
+go.addEventListener("click",function(){if(vorP&&!S)mx_start(vorP)});
 })();
 JS;
 	return $h . '<script>' . $js . '</script>';
