@@ -12,8 +12,9 @@ function mxan_meta( $uid, $k ) { $v = get_user_meta( $uid, $k, true ); return is
 
 // Sammelt die eigenen Daten der letzten 60 Tage als kompakten Text
 function mxan_sammeln( $uid, $mit_logbuch = true ) {
-	global $wpdb; $tage = 60; $von = gmdate( 'Y-m-d', time() - $tage * DAY_IN_SECONDS ); $vts = time() - $tage * DAY_IN_SECONDS; $o = array();
-	$o[] = 'ZEITRAUM: letzte ' . $tage . ' Tage bis ' . current_time( 'Y-m-d' );
+	global $wpdb; $u = get_userdata( $uid ); $dabei = $u ? max( 1, (int) ceil( ( time() - strtotime( $u->user_registered . ' UTC' ) ) / DAY_IN_SECONDS ) ) : 60; $tage = min( 60, $dabei );
+	$von = gmdate( 'Y-m-d', time() - $tage * DAY_IN_SECONDS ); $vts = time() - $tage * DAY_IN_SECONDS; $o = array();
+	$o[] = 'ZEITRAUM: ' . ( $dabei < 60 ? 'alle Daten seit Beginn, die Person ist erst seit ' . $dabei . ' Tagen dabei' : 'letzte 60 Tage' ) . ', bis ' . current_time( 'Y-m-d' );
 	// Beobachter
 	if ( function_exists( 'mxbo_alle' ) ) {
 		$e = array_filter( mxbo_alle( $uid ), function ( $x ) use ( $vts ) { return (int) $x['ts'] >= $vts; } ); $arten = mxbo_arten(); $z = array(); $asp = array(); $sit = array(); $std = array_fill( 0, 24, 0 ); $tagea = array();
@@ -40,6 +41,15 @@ function mxan_sammeln( $uid, $mit_logbuch = true ) {
 		$vs = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT 20', $uid, $von ) );
 		if ( $vs ) { $o[] = 'INTENTIONEN FÜR DIE NACHT:'; foreach ( $vs as $r ) { $o[] = '- ' . $r->tag . ' ' . $r->art . ': ' . mxan_kurz( $r->text, 160 ); } }
 	}
+	// Alma (Wandel) und Luna (Klartraum): Gedächtnis, Notizen und die eigenen Nachrichten der Person
+	$nach = function ( $msgs, $max ) { $r = array(); foreach ( array_reverse( (array) $msgs ) as $m ) { if ( is_array( $m ) && 'u' === ( $m['r'] ?? '' ) && ! empty( $m['t'] ) ) { $r[] = '- ' . mxan_kurz( $m['t'], 220 ); if ( count( $r ) >= $max ) { break; } } } return array_reverse( $r ); };
+	$ag = trim( (string) get_user_meta( $uid, 'mxtf_gedaechtnis', true ) ); if ( '' !== $ag ) { $o[] = 'ALMA (Wandel-Begleiterin), Gedächtnis der Gespräche:' . "\n" . mxan_kurz( $ag, 3000 ); }
+	$al = array(); foreach ( array_reverse( mxan_meta( $uid, 'mxtf_gespr' ) ) as $g ) { $al = array_merge( $al, $nach( $g['msgs'] ?? array(), 6 ) ); if ( count( $al ) >= 24 ) { break; } }
+	if ( $al ) { $o[] = 'ALMA, eigene Nachrichten der Person (neueste Gespräche):' . "\n" . implode( "\n", array_slice( $al, 0, 24 ) ); }
+	$lg = trim( (string) get_user_meta( $uid, 'mxkl_ged', true ) ); if ( '' !== $lg ) { $o[] = 'LUNA (Klartraum-Lehrerin), Gedächtnis der Gespräche:' . "\n" . mxan_kurz( $lg, 3000 ); }
+	$ln = mxan_meta( $uid, 'mxkl_notizen' ); if ( $ln ) { $o[] = 'LUNA, Notizen (Erkenntnisse, Blockaden, Sätze):'; $n = 0; foreach ( $ln as $x ) { if ( ++$n > 40 ) { break; } $o[] = '- ' . ( $x['typ'] ?? '' ) . ': ' . mxan_kurz( $x['t'] ?? '', 220 ); } }
+	$lc = array(); foreach ( mxan_meta( $uid, 'mxkl_chat' ) as $k => $msgs ) { $lc = array_merge( $lc, $nach( $msgs, 6 ) ); }
+	if ( $lc ) { $o[] = 'LUNA, eigene Nachrichten der Person:' . "\n" . implode( "\n", array_slice( $lc, -24 ) ); }
 	// Zähler
 	if ( function_exists( 'mxz_t' ) && function_exists( 'mxz_liste' ) ) {
 		$zt = array(); foreach ( mxz_liste() as $c ) { $n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . ' WHERE user_id=%d AND zaehler=%s AND tag>=%s', $uid, $c['slug'], $von ) ); if ( $n ) { $zt[] = $c['titel'] . ': ' . $n; } }
@@ -53,17 +63,19 @@ function mxan_sammeln( $uid, $mit_logbuch = true ) {
 	// Logbuch
 	$lb = mxan_meta( $uid, 'mxtb_e' ); $lb = array_filter( $lb, function ( $x, $d ) use ( $von ) { return $d >= $von; }, ARRAY_FILTER_USE_BOTH );
 	if ( $lb && $mit_logbuch ) { krsort( $lb ); $lb = array_slice( $lb, 0, 30, true ); $j = wp_json_encode( mxan_kuerzen_rek( $lb, 140 ), JSON_UNESCAPED_UNICODE ); $o[] = 'LOGBUCH (Tage mit Einträgen: Ernährung, Bewegung, Schlaf, Zyklus, Trigger u.a., als Rohdaten):' . "\n" . mxan_kurz( $j, 7000 ); }
-	return mb_substr( implode( "\n", $o ), 0, 26000 );
+	return mb_substr( implode( "\n", $o ), 0, 34000 );
 }
 
 function mxan_system() {
-	return "Du schreibst eine persönliche Wochenauswertung für eine Person, die ihr Bewusstsein erforscht (Aspekte, Realitätssprünge, Träume, Klarträume, Atmen, Logbuch). "
-		. "Du bekommst ihre eigenen Daten der letzten 60 Tage. Das ist KEIN Chat: Du schreibst einmal eine in sich geschlossene Auswertung auf Deutsch, per Du, warm, klar und konkret. "
-		. "Stütze dich ausschließlich auf die Daten. Wenn Daten zu dünn sind, sag das offen und erfinde nichts. Keine Diagnosen, keine Heilversprechen, keine Warnhinweise, keine Fragen an die Person. "
-		. "Nenne Zahlen und konkrete Beispiele aus den Daten (zum Beispiel einzelne Aspekte, Glaubenssätze, Orte, Uhrzeiten, Träume). "
+	return "Du schreibst eine persönliche Auswertung für eine Person, die ihr Bewusstsein erforscht (Aspekte, Realitätssprünge, Träume, Klarträume, Atmen, Logbuch, Gespräche mit den Begleiterinnen Alma und Luna). "
+		. "Du bekommst ihre eigenen Daten seit sie dabei ist (höchstens 60 Tage). Ist der Zeitraum kurz, sagst du das am Anfang in einem Satz und nutzt trotzdem alles, was da ist. "
+		. "Das ist KEIN Chat: Du schreibst einmal eine in sich geschlossene Auswertung auf Deutsch, per Du, warm, klar und konkret. "
+		. "Stütze dich ausschließlich auf die Daten und erfinde nichts. Keine medizinischen Diagnosen, keine Heilversprechen, keine Warnhinweise, keine Fragen an die Person. "
+		. "Nenne Zahlen und konkrete Beispiele aus den Daten (einzelne Aspekte, Glaubenssätze, Orte, Uhrzeiten, Träume, Sätze aus den Gesprächen). "
 		. "Gliedere genau so, mit diesen Überschriften, jeweils eine Zeile mit '## ' davor:\n"
-		. "## Das Wichtigste in drei Sätzen\n## Aspekte und Glaubenssätze\n## Träume und Schlaf\n## Stimmung und Alltag\n## Muster und Zusammenhänge\n## Was gut läuft\n## Vorschläge für die nächste Woche\n"
-		. "Bei den Vorschlägen: höchstens fünf, kurz und machbar. Fließtext, Aufzählungen nur mit '- '. Keine anderen Formatierungen. Maximal etwa 600 Wörter.";
+		. "## Das Wichtigste in drei Sätzen\n## Aspekte und Glaubenssätze\n## Träume und Schlaf\n## Stimmung und Alltag\n## Muster und Zusammenhänge\n## Kurzes Profil\n## Was gut läuft\n## Woran du arbeiten könntest\n## Vorschläge für die nächste Woche\n"
+		. "Der Abschnitt 'Kurzes Profil' ist eine vorsichtige, wertschätzende Einschätzung in fünf bis acht Sätzen: Wie wirkt die Person in ihren Daten (Antrieb, Umgang mit Gefühlen, Selbstbild, Beziehung zu den eigenen Aspekten, Art zu lernen), welche Stärken zeigen sich, welche inneren Spannungen. Formuliere es als Beobachtung mit Begriffen wie 'es wirkt', 'es deutet darauf hin', nie als feste Wahrheit, und nenne bei jedem Punkt, woran in den Daten du ihn erkennst. "
+		. "Bei 'Woran du arbeiten könntest' höchstens drei Punkte, freundlich und konkret. Bei den Vorschlägen höchstens fünf, kurz und machbar. Fließtext, Aufzählungen nur mit '- '. Keine anderen Formatierungen. Maximal etwa 800 Wörter.";
 }
 
 function mxan_erstellen( $uid ) {
@@ -120,7 +132,7 @@ function mxan_text_html( $t ) {
 // Karte fuer "Mein Fortschritt" und die Admin-Seite. $zurueck: Adresse, zu der nach dem Erstellen zurueckgekehrt wird
 function mxan_karte_html( $zurueck ) {
 	if ( ! mxan_ok() ) { return ''; } $uid = get_current_user_id(); $d = mxan_meta( $uid, 'mxan_t' ); $m = isset( $_GET['mxan'] ) ? sanitize_key( wp_unslash( $_GET['mxan'] ) ) : '';
-	$h = '<div class="mxk-card" id="mxan" style="border:2px solid #7c4dff"><h3>🧠 Meine Analyse</h3><p class="mxk-small" style="margin:0 0 8px">Nur für dich (Administratorin). Die KI liest deine eigenen Daten der letzten 60 Tage und schreibt eine Auswertung. Es ist kein Chat. Sie wird einmal pro Woche automatisch neu geschrieben. Dafür werden deine Daten an die KI (Claude) gesendet.</p>';
+	$h = '<div class="mxk-card" id="mxan" style="border:2px solid #7c4dff"><h3>🧠 Meine Analyse</h3><p class="mxk-small" style="margin:0 0 8px">Nur für dich (Administratorin). Die KI liest deine eigenen Daten (seit du dabei bist, höchstens 60 Tage, auch die Gespräche mit Alma und Luna) und schreibt eine Auswertung mit einem kurzen Profil. Es ist kein Chat. Sie wird einmal pro Woche automatisch neu geschrieben. Dafür werden deine Daten an die KI (Claude) gesendet.</p>';
 	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true ); $laeuft = $l && time() - $l < 4 * MINUTE_IN_SECONDS; $fe = (string) get_user_meta( $uid, 'mxan_fehler', true );
 	if ( $laeuft ) { $h .= '<p class="mxk-msg"><b>⏳ Die Analyse wird gerade geschrieben.</b> Das dauert etwa eine Minute. Diese Seite lädt sich selbst neu.</p><script>setTimeout(function(){location.reload()},8000)</script>'; }
 	elseif ( '' !== $fe ) { $h .= '<p class="mxk-fehler"><b>Das hat nicht geklappt:</b> ' . esc_html( $fe ) . '</p>'; }
