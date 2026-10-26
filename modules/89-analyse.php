@@ -112,7 +112,7 @@ function mxan_erstellen( $uid ) {
 add_action( 'init', function () { if ( ! wp_next_scheduled( 'mxan_woche' ) ) { wp_schedule_event( time() + 6 * HOUR_IN_SECONDS, 'weekly', 'mxan_woche' ); } } );
 add_filter( 'cron_schedules', function ( $s ) { if ( ! isset( $s['weekly'] ) ) { $s['weekly'] = array( 'interval' => WEEK_IN_SECONDS, 'display' => 'Einmal pro Woche' ); } return $s; } );
 add_action( 'mxan_woche', function () {
-	foreach ( get_users( array( 'meta_key' => 'mxan_an', 'meta_value' => '1', 'fields' => 'ID' ) ) as $uid ) { if ( user_can( (int) $uid, 'manage_options' ) ) { mxan_lauf( (int) $uid ); } }
+	foreach ( get_users( array( 'meta_key' => 'mxan_an', 'meta_value' => '1', 'fields' => 'ID' ) ) as $uid ) { if ( user_can( (int) $uid, 'manage_options' ) ) { $t = mxan_meta( (int) $uid, 'mxan_t' ); if ( empty( $t['ts'] ) || time() >= (int) $t['ts'] + 6 * DAY_IN_SECONDS ) { mxan_lauf( (int) $uid ); } } }
 } );
 
 add_action( 'admin_post_mxan_neu', function () {
@@ -120,6 +120,7 @@ add_action( 'admin_post_mxan_neu', function () {
 	$zurueck = isset( $_POST['zurueck'] ) ? esc_url_raw( wp_unslash( $_POST['zurueck'] ) ) : admin_url();
 	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true );
 	if ( $l && time() - $l < 4 * MINUTE_IN_SECONDS ) { wp_safe_redirect( add_query_arg( 'mxan', 'laeuft', $zurueck ) . '#mxan' ); exit; }
+	$t = mxan_meta( $uid, 'mxan_t' ); if ( ! empty( $t['ts'] ) && time() < (int) $t['ts'] + 7 * DAY_IN_SECONDS ) { wp_safe_redirect( add_query_arg( 'mxan', 'woche', $zurueck ) . '#mxan' ); exit; }
 	update_user_meta( $uid, 'mxan_laeuft', time() ); delete_user_meta( $uid, 'mxan_fehler' );
 	// Zuerst zurueckleiten und die Verbindung beenden, danach laeuft die KI im Hintergrund weiter (die Seite wartet nicht)
 	ignore_user_abort( true ); if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 200 ); }
@@ -150,13 +151,16 @@ function mxan_text_html( $t ) {
 // Karte fuer "Mein Fortschritt" und die Admin-Seite. $zurueck: Adresse, zu der nach dem Erstellen zurueckgekehrt wird
 function mxan_karte_html( $zurueck ) {
 	if ( ! mxan_ok() ) { return ''; } $uid = get_current_user_id(); $d = mxan_meta( $uid, 'mxan_t' ); $m = isset( $_GET['mxan'] ) ? sanitize_key( wp_unslash( $_GET['mxan'] ) ) : '';
-	$h = '<div class="mxk-card" id="mxan" style="border:2px solid #7c4dff"><h3>🧠 Meine Analyse</h3><p class="mxk-small" style="margin:0 0 8px">Nur für dich (Administratorin). Die KI liest deine eigenen Daten (seit du dabei bist, höchstens 120 Tage, auch die Gespräche mit Alma und Luna) und schreibt eine Auswertung mit einem kurzen Profil. Es ist kein Chat. Sie wird einmal pro Woche automatisch neu geschrieben. Dafür werden deine Daten an die KI (Claude) gesendet.</p>';
+	$h = '<div class="mxk-card" id="mxan" style="border:2px solid #7c4dff"><h3>🧠 Meine Analyse</h3><p class="mxk-small" style="margin:0 0 8px">Nur für dich (Administratorin). Die KI liest deine eigenen Daten (seit du dabei bist, höchstens 120 Tage, auch die Gespräche mit Alma und Luna) und schreibt eine Auswertung mit einem kurzen Profil. Es ist kein Chat. Sie wird einmal alle 7 Tage neu geschrieben, automatisch oder per Knopf. Dafür werden deine Daten an die KI (Claude) gesendet.</p>';
 	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true ); $laeuft = $l && time() - $l < 4 * MINUTE_IN_SECONDS; $fe = (string) get_user_meta( $uid, 'mxan_fehler', true );
+	if ( $l && ! $laeuft && '' === $fe ) { $fe = 'Die letzte Erstellung wurde unterbrochen, bevor ein Text fertig war. Bitte versuche es noch einmal.'; }
+	$frei = empty( $d['ts'] ) || time() >= (int) $d['ts'] + 7 * DAY_IN_SECONDS;
 	if ( $laeuft ) { $h .= '<p class="mxk-msg"><b>⏳ Die Analyse wird gerade geschrieben.</b> Das dauert etwa eine Minute. Diese Seite lädt sich selbst neu.</p><script>setTimeout(function(){location.reload()},8000)</script>'; }
 	elseif ( '' !== $fe ) { $h .= '<p class="mxk-fehler"><b>Das hat nicht geklappt:</b> ' . esc_html( $fe ) . '</p>'; }
 	if ( ! empty( $d['text'] ) ) { $h .= '<p class="mxk-small"><b>Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) . '</b></p>' . mxan_text_html( $d['text'] ); }
-	else { $h .= '<p>Noch keine Analyse erstellt. Tippe auf den Knopf, dann liest die KI deine Daten und schreibt sie. Das dauert etwa eine Minute.</p>'; }
-	return $h . '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="var b=this.querySelector(\'button\');setTimeout(function(){b.disabled=true;b.textContent=\'Wird gestartet …\'},10)"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxk-btn"' . ( $laeuft ? ' disabled' : '' ) . '>' . ( ! empty( $d['text'] ) ? 'Jetzt neu schreiben' : 'Analyse erstellen' ) . '</button></form></div>';
+	elseif ( ! $laeuft ) { $h .= '<p>Noch keine Analyse erstellt. Tippe auf den Knopf, dann liest die KI deine Daten und schreibt sie. Das dauert etwa eine Minute.</p>'; }
+	if ( ! $laeuft && ! $frei ) { return $h . '<p class="mxk-small" style="margin-top:12px"><b>🌙 Komm nächste Woche wieder.</b> Die Analyse gibt es einmal alle 7 Tage. Die nächste ist ab ' . esc_html( wp_date( 'l, j. F', (int) $d['ts'] + 7 * DAY_IN_SECONDS ) ) . ' möglich.</p></div>'; }
+	return $h . '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="var b=this.querySelector(\'button\');setTimeout(function(){b.disabled=true;b.textContent=\'Wird gestartet …\'},10)"><input type="hidden" name="action" value="mxan_neu"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">' . wp_nonce_field( 'mxan_neu', '_wpnonce', true, false ) . '<button class="mxk-btn"' . ( $laeuft ? ' disabled' : '' ) . '>' . ( ! empty( $d['text'] ) ? 'Neue Analyse schreiben' : 'Analyse erstellen' ) . '</button></form></div>';
 }
 
 add_action( 'admin_menu', function () {
