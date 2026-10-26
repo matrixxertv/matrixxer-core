@@ -80,6 +80,15 @@ function mxcs_daten() {
 			foreach ( $v as $gk => $zs ) { foreach ( (array) $zs as $t ) { $reg( 'g_' . $gk, (int) $r->user_id, (int) $t ); if ( isset( $ka[ 'g_' . $gk ] ) && (int) $t >= $ts30 ) { $ka[ 'g_' . $gk ][3]++; } } }
 		}
 	}
+	// Heute für dich: wer hat Bereiche abgewählt, wer hat zusätzliche (Aspekte, Realität) angehakt
+	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxht_sel'" ) as $r ) {
+		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) || empty( $v['s'] ) ) { continue; } $t = (int) ( $v['ts'] ?? 0 ); $uid = (int) $r->user_id;
+		foreach ( (array) $v['s'] as $sid => $an ) {
+			$gp = (string) ( $v['g'][ $sid ] ?? '' ); $std = ! empty( $v['d'][ $sid ] ); if ( '' === $gp || (int) $an === (int) $std ) { continue; }
+			$k = 'h_' . ( $std ? 'aus_' : 'an_' ) . $gp; if ( ! isset( $ka[ $k ] ) ) { $ka[ $k ] = array( 'Heute für dich: ' . $gp . ( $std ? ' abgewählt' : ' zusätzlich angehakt' ), array(), array(), 0 ); }
+			$ka[ $k ][3]++; $reg( $k, $uid, $t );
+		}
+	}
 	foreach ( $ka as $x ) { $bereiche[ $x[0] ] = array( count( $x[1] ), count( $x[2] ), $x[3] ); }
 	// Nur wer in der Community aktiv war (nicht nur Kurs-Fortschritt)
 	$d['aktiv7'] = count( array_unique( $aktiv7 ) ); $d['aktiv30'] = count( array_unique( $aktiv30 ) ); $d['bereiche'] = $bereiche;
@@ -99,8 +108,8 @@ function mxcs_seite() {
 	foreach ( $kart as $k ) { echo '<div><b>' . number_format_i18n( $k[0] ) . '</b><span>' . esc_html( $k[1] ) . '</span></div>'; }
 	echo '</div><p class="description">Aktiv heißt: irgendein Bereich der Community genutzt (Tagebuch, Beitrag, Austausch, Traumjournal, Logbuch, Nachtlabor, Beobachter, Buddy, Zähler und mehr). Kurs-Fortschritt zählt nicht dazu.</p>';
 
-	$nb = count( $d['bereiche'] ); $nk = 0; foreach ( $d['bereiche'] as $n => $x ) { if ( 0 === strpos( $n, 'KI-Analyse' ) || 0 === strpos( $n, 'Geführte Meditation' ) ) { $nk++; } }
-	echo '<h2>Was wird genutzt (letzte 30 Tage)</h2><p><b>' . (int) $nb . ' Bereiche in der Liste</b> (davon ' . (int) ( $nb - $nk ) . ' Community-Bereiche und ' . (int) $nk . ' Zeilen zu KI-Analyse und geführten Meditationen). Zähle unten nach: Die letzte Zeile muss die Nummer ' . (int) $nb . ' haben.</p><table class="widefat striped" style="max-width:820px"><thead><tr><th>Nr.</th><th>Bereich</th><th>Personen letzte 7 Tage</th><th>Personen letzte 30 Tage</th><th>Einträge letzte 30 Tage</th></tr></thead><tbody>';
+	$nb = count( $d['bereiche'] ); $nk = 0; foreach ( $d['bereiche'] as $n => $x ) { if ( 0 === strpos( $n, 'KI-Analyse' ) || 0 === strpos( $n, 'Geführte Meditation' ) || 0 === strpos( $n, 'Heute für dich' ) ) { $nk++; } }
+	echo '<h2>Was wird genutzt (letzte 30 Tage)</h2><p><b>' . (int) $nb . ' Bereiche in der Liste</b> (davon ' . (int) ( $nb - $nk ) . ' Community-Bereiche und ' . (int) $nk . ' Zeilen zu KI-Analyse, geführten Meditationen und Heute für dich). Zähle unten nach: Die letzte Zeile muss die Nummer ' . (int) $nb . ' haben.</p><table class="widefat striped" style="max-width:820px"><thead><tr><th>Nr.</th><th>Bereich</th><th>Personen letzte 7 Tage</th><th>Personen letzte 30 Tage</th><th>Einträge letzte 30 Tage</th></tr></thead><tbody>';
 	$i = 0; foreach ( $d['bereiche'] as $n => $x ) { $i++; echo '<tr><td>' . $i . '.</td><td>' . esc_html( $n ) . '</td><td>' . (int) $x[0] . '</td><td>' . (int) $x[1] . '</td><td>' . (int) $x[2] . '</td></tr>'; }
 	echo '</tbody></table>';
 

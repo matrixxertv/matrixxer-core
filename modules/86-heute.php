@@ -23,24 +23,24 @@ function mxht_luna_heute( $id ) {
 	return false;
 }
 // Eintraege: array( 'g' => Gruppe, 't' => Titel, 'ok' => bool, 'u' => Link, 'k' => Kurzname )
-function mxht_items( $uid ) {
+function mxht_items_roh( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
 	$o = array(); $heute = current_time( 'Y-m-d' );
 	if ( function_exists( 'mxtg_schritte' ) ) {
-		foreach ( mxtg_schritte( $uid ) as $x ) { $o[] = array( 'g' => 'Tagesritual', 't' => $x[0], 'ok' => (bool) $x[1], 'u' => $x[2], 'k' => $x[3] ); }
+		foreach ( mxtg_schritte( $uid ) as $x ) { $o[] = array( 'g' => 'Tagesritual', 't' => $x[0], 'ok' => (bool) $x[1], 'u' => $x[2], 'k' => $x[3], 'sid' => 'tr_' . substr( md5( $x[0] ), 0, 6 ), 'sl' => $x[0] ); }
 	}
 	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() && function_exists( 'mxtf_naechste' ) ) {
 		$n = mxtf_naechste();
-		if ( $n && ! empty( $n[0]['id'] ) ) { $s = $n[0]; $o[] = array( 'g' => 'Wandel', 't' => ( $n[1] ? 'Wiederholen: ' : 'Weitermachen: ' ) . ( $s['titel'] ?? $s['id'] ), 'ok' => mxht_alma_heute( $s['id'] ), 'u' => mxtf_url_sitzung( $s['id'] ), 'k' => '' ); }
+		if ( $n && ! empty( $n[0]['id'] ) ) { $s = $n[0]; $o[] = array( 'g' => 'Wandel', 't' => ( $n[1] ? 'Wiederholen: ' : 'Weitermachen: ' ) . ( $s['titel'] ?? $s['id'] ), 'ok' => mxht_alma_heute( $s['id'] ), 'u' => mxtf_url_sitzung( $s['id'] ), 'k' => '', 'sid' => 'g_wandel', 'sl' => 'Nächste Wandel-Sitzung' ); }
 	}
 	if ( function_exists( 'mxkt_ok' ) && mxkt_ok() && function_exists( 'mxkt_aktuell' ) ) {
 		$it = mxkt_aktuell();
 		if ( $it ) {
 			if ( 'training' === $it['typ'] ) {
 				$lg = mxkt_log(); $ok = isset( $lg[ $heute ][ $it['id'] ] );
-				$o[] = array( 'g' => 'Klartraum', 't' => 'Check-in: ' . $it['titel'], 'ok' => $ok, 'u' => mxkt_url() . '#checkin', 'k' => '' );
+				$o[] = array( 'g' => 'Klartraum', 't' => 'Check-in: ' . $it['titel'], 'ok' => $ok, 'u' => mxkt_url() . '#checkin', 'k' => '', 'sid' => 'g_klartraum', 'sl' => 'Klartraum: Check-in oder Luna' );
 			} else {
-				$o[] = array( 'g' => 'Klartraum', 't' => 'Weiter mit Luna: ' . $it['titel'], 'ok' => mxht_luna_heute( $it['id'] ), 'u' => mxkt_url( array( 'v' => 'gespraech', 'k' => $it['id'] ) ), 'k' => '' );
+				$o[] = array( 'g' => 'Klartraum', 't' => 'Weiter mit Luna: ' . $it['titel'], 'ok' => mxht_luna_heute( $it['id'] ), 'u' => mxkt_url( array( 'v' => 'gespraech', 'k' => $it['id'] ) ), 'k' => '', 'sid' => 'g_klartraum', 'sl' => 'Klartraum: Check-in oder Luna' );
 			}
 		}
 	}
@@ -50,7 +50,7 @@ function mxht_items( $uid ) {
 			if ( ! isset( $akt[ $k ] ) ) { continue; }
 			$x = mxu_pf_reihe( $uid, $k ); if ( empty( $x['start'] ) || ! empty( $x['pause'] ) ) { continue; }
 			$st = mxu_schritte( $k ); $n = mxu_aktueller_schritt( $x, $st ); if ( ! $n || time() < mxu_offen_ab( $x, $n ) ) { continue; }
-			$o[] = array( 'g' => $nm, 't' => 'Schritt ' . (int) $n . ': ' . ( $st[ $n ]['titel'] ?? '' ), 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'uebung', 'reihe' => $k, 'schritt' => $n ) ), 'k' => '' );
+			$o[] = array( 'g' => $nm, 't' => 'Schritt ' . (int) $n . ': ' . ( $st[ $n ]['titel'] ?? '' ), 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'uebung', 'reihe' => $k, 'schritt' => $n ) ), 'k' => '', 'sid' => 'g_' . $k, 'sl' => 'Nächster Schritt: ' . $nm );
 		}
 	}
 	// Logbuch: Tägliche Praxis (Daily), jeder Punkt einzeln
@@ -63,22 +63,42 @@ function mxht_items( $uid ) {
 				$al = mxtb_pr_auto_alle();
 				foreach ( mxtb_pr_auto_werte( $st, $heute ) as $sl => $w ) {
 					$skip = array_merge( $skip, $al[ $sl ][2] );
-					$o[] = array( 'g' => 'Daily', 't' => $w['name'] . ( $w['g'] > 0 ? ' (' . (int) $w['n'] . ' von ' . (int) $w['g'] . ( $w['min'] ? ' Min.' : '' ) . ')' : '' ), 'ok' => $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0, 'u' => function_exists( 'mxco_url' ) && mxz_c( $sl ) ? mxco_url( array( 'ansicht' => 'zaehler', 'z' => $sl ) ) : $u, 'k' => '', 'z' => $sl, 'zn' => (int) $w['n'], 'zg' => (int) $w['g'] );
+					if ( 'reality' === $sl ) { continue; } // steht schon im Tagesritual (Reality Check gemacht)
+					$o[] = array( 'g' => 'Daily', 'sid' => 'dy_' . substr( md5( $w['name'] ), 0, 6 ), 'sl' => $w['name'], 't' => $w['name'] . ( $w['g'] > 0 ? ' (' . (int) $w['n'] . ' von ' . (int) $w['g'] . ( $w['min'] ? ' Min.' : '' ) . ')' : '' ), 'ok' => $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0, 'u' => function_exists( 'mxco_url' ) && mxz_c( $sl ) ? mxco_url( array( 'ansicht' => 'zaehler', 'z' => $sl ) ) : $u, 'k' => '', 'z' => $sl, 'zn' => (int) $w['n'], 'zg' => (int) $w['g'] );
 				}
 			}
 			foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $st ) as $nm ) {
 				if ( in_array( mb_strtolower( $nm ), $skip, true ) ) { continue; }
 				$g = (int) ( $st['prx'][ $nm ] ?? 0 );
-				if ( $g >= 2 ) { $n = (int) ( $cn[ $nm ] ?? 0 ); $o[] = array( 'g' => 'Daily', 't' => $nm . ' (' . $n . ' von ' . $g . ')', 'ok' => $n >= $g, 'u' => $u, 'k' => '', 'pr' => $nm, 'zn' => $n, 'zg' => $g ); }
-				else { $o[] = array( 'g' => 'Daily', 't' => $nm, 'ok' => in_array( $nm, $sel, true ), 'u' => $u, 'k' => '', 'pr' => $nm ); }
+				if ( $g >= 2 ) { $n = (int) ( $cn[ $nm ] ?? 0 ); $o[] = array( 'g' => 'Daily', 'sid' => 'dy_' . substr( md5( $nm ), 0, 6 ), 'sl' => $nm, 't' => $nm . ' (' . $n . ' von ' . $g . ')', 'ok' => $n >= $g, 'u' => $u, 'k' => '', 'pr' => $nm, 'zn' => $n, 'zg' => $g ); }
+				else { $o[] = array( 'g' => 'Daily', 'sid' => 'dy_' . substr( md5( $nm ), 0, 6 ), 'sl' => $nm, 't' => $nm, 'ok' => in_array( $nm, $sel, true ), 'u' => $u, 'k' => '', 'pr' => $nm ); }
 			}
 		}
 	}
 	// Nachtlabor: Tages-Checkliste
 	if ( function_exists( 'mxnl_plan' ) && function_exists( 'mxnl_ticks_heute' ) && get_current_user_id() === (int) $uid ) {
 		$tk = mxnl_ticks_heute();
-		foreach ( mxnl_plan() as $id => $t ) { $o[] = array( 'g' => 'Nachtlabor', 't' => trim( preg_replace( '/^[^\p{L}]+/u', '', $t ) ), 'ok' => in_array( $id, $tk, true ), 'u' => mxnl_url(), 'k' => '' ); }
+		foreach ( mxnl_plan() as $id => $t ) { if ( 't1' === $id ) { continue; } /* Reality Check steht schon im Tagesritual */ $tt = trim( preg_replace( '/^[^\p{L}]+/u', '', $t ) ); $o[] = array( 'g' => 'Nachtlabor', 'sid' => 'nl_' . $id, 'sl' => $tt, 't' => $tt, 'ok' => in_array( $id, $tk, true ), 'u' => mxnl_url(), 'k' => '' ); }
 	}
+	// Aspekte und Realität: Eintragen kann man hier nur, wenn man es in den Einstellungen anhakt (standardmäßig aus)
+	if ( get_current_user_id() === (int) $uid && function_exists( 'mxbo_alle' ) && function_exists( 'mxco_url' ) ) {
+		$bz = array(); foreach ( mxbo_alle( $uid ) as $b ) { if ( mxbo_tag( $b['ts'] ?? 0 ) === $heute ) { $bz[ $b['k'] ?? '' ] = 1; } }
+		$bj = get_user_meta( $uid, 'mxbo_j', true ); $bu = mxco_url( array( 'ansicht' => 'beobachter' ) );
+		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_start', 'sl' => 'Start-Aspekt des Tages festlegen', 't' => 'Start-Aspekt festlegen', 'ok' => is_array( $bj ) && ! empty( $bj['w'] ) && mxbo_tag( $bj['ts'] ?? 0 ) === $heute, 'u' => $bu, 'k' => '', 'aus' => 1 );
+		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_wechsel', 'sl' => 'Aspektwechsel eintragen', 't' => 'Aspektwechsel eingetragen', 'ok' => isset( $bz['a'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
+		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_trigger', 'sl' => 'Trigger eintragen', 't' => 'Trigger eingetragen', 'ok' => function_exists( 'mxtb_eintraege' ) && ! empty( ( mxtb_eintraege()[ $heute ]['trig'] ?? array() ) ), 'u' => $bu, 'k' => '', 'aus' => 1 );
+		$o[] = array( 'g' => 'Realität', 'sid' => 'rl_bruch', 'sl' => 'Bewusstseinsbruch oder Realitätsbruch eintragen', 't' => 'Bewusstseinsbruch oder Realitätsbruch eingetragen', 'ok' => isset( $bz['b'] ) || isset( $bz['r'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
+		$o[] = array( 'g' => 'Realität', 'sid' => 'rl_sprung', 'sl' => 'Realitätssprung eintragen', 't' => 'Realitätssprung eingetragen', 'ok' => isset( $bz['s'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
+	}
+	return $c[ $uid ] = $o;
+}
+// Was die Person in den Einstellungen für ihre Liste gewählt hat (sid => 1/0). Nicht gewählt: Standard (neue Punkte aus, alle anderen an).
+function mxht_wahl( $uid ) { $m = get_user_meta( $uid, 'mxht_sel', true ); return is_array( $m ) && is_array( $m['s'] ?? null ) ? $m['s'] : array(); }
+function mxht_sichtbar( $x, $w ) { $sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid ) { return true; } return isset( $w[ $sid ] ) ? (bool) $w[ $sid ] : empty( $x['aus'] ); }
+function mxht_items( $uid ) {
+	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	$heute = current_time( 'Y-m-d' ); $w = mxht_wahl( $uid ); $o = array();
+	foreach ( mxht_items_roh( $uid ) as $x ) { if ( mxht_sichtbar( $x, $w ) ) { $o[] = $x; } }
 	$man = get_user_meta( $uid, 'mxht_man', true ); $man = is_array( $man ) ? (array) ( $man[ $heute ] ?? array() ) : array();
 	foreach ( $o as $i => $x ) { $o[ $i ]['key'] = substr( md5( $x['g'] . '|' . $x['t'] ), 0, 10 ); $o[ $i ]['man'] = false; if ( ! $x['ok'] && isset( $man[ $o[ $i ]['key'] ] ) ) { $o[ $i ]['ok'] = true; $o[ $i ]['man'] = true; } }
 	return $c[ $uid ] = apply_filters( 'mxht_items', $o, $uid );
@@ -119,6 +139,7 @@ function mxht_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	return '<style>'
 	. '.mxht{border:2px solid #7c4dff;border-radius:20px;background:#f5f3fb;color:#14112b;margin:0 0 14px;padding:14px 16px 8px;line-height:1.35}.mxht[hidden]{display:none}'
+	. '.mxht-set{margin:8px 0 6px;text-align:center;font-size:13.5px}.mxht-set a{color:#4b2fd0;font-weight:700;text-decoration:none}'
 	. '.mxht-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.mxht-kopf b{font-size:18px}.mxht-kopf span{font-size:14px;font-weight:700;color:#4b2fd0}'
 	. '.mxht-bar{display:block;height:8px;border-radius:99px;background:#e0d9f7;overflow:hidden;margin:8px 0 6px}.mxht-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#c9a13b);transition:width .4s}'
 	. '.mxht ul{list-style:none;margin:0;padding:0}.mxht li{display:flex;align-items:center;gap:8px;border-top:1px solid #e0d9f7;padding:0}'
@@ -156,6 +177,7 @@ function mxht_zeilen( $uid ) {
 		$h .= '<a class="mxht-go" href="' . esc_url( $x['u'] ) . '" aria-label="Zum Bereich: ' . esc_attr( $x['t'] ) . '" title="Zum Bereich">&rsaquo;</a></li>';
 	}
 	$h .= '</ul>';
+	if ( function_exists( 'mxse_url' ) ) { $h .= '<p class="mxht-set"><a href="' . esc_url( mxse_url( array( 'k' => 'heute' ) ) ) . '">⚙️ Was soll hier stehen?</a></p>'; }
 	if ( $i > 7 ) { $h .= '<button type="button" class="mxht-alle" onclick="var p=this.closest(\'.mxht\');p.classList.toggle(\'voll\');this.textContent=p.classList.contains(\'voll\')?\'Weniger anzeigen\':\'Alle \' + (this.getAttribute(\'data-n\')) + \' anzeigen\'" data-n="' . (int) $i . '">Alle ' . (int) $i . ' anzeigen</button>'; }
 	return $h;
 }
@@ -238,3 +260,37 @@ add_filter( 'mxsz_items', function ( $i ) {
 	array_unshift( $i, array( $m[2] ? '✅ Heute offen: ' . (int) $m[2] : '✅ Heute geschafft', function_exists( 'mxco_url' ) ? mxco_url() . '#mxht' : home_url( '/community/' ), (int) $m[0] . ' von ' . (int) $m[1] . ' erledigt' ) );
 	return $i;
 } );
+
+// ---------------------------------------------------------------------------
+// Einstellungen: Was steht in meiner Liste "Heute für dich"? (jeder Punkt einzeln wählbar)
+// ---------------------------------------------------------------------------
+add_action( 'admin_post_mxht_einst', function () {
+	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxht_einst' ); $uid = get_current_user_id();
+	$an = isset( $_POST['an'] ) && is_array( $_POST['an'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['an'] ) ) : array();
+	$s = array(); $g = array(); $d = array();
+	foreach ( mxht_items_roh( $uid ) as $x ) { $sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid ) { continue; } $s[ $sid ] = in_array( $sid, $an, true ) ? 1 : 0; $g[ $sid ] = (string) $x['g']; $d[ $sid ] = empty( $x['aus'] ) ? 1 : 0; }
+	$alt = get_user_meta( $uid, 'mxht_sel', true ); // Punkte, die heute nicht in der Liste sind, behalten ihre Wahl
+	if ( is_array( $alt ) ) { foreach ( (array) ( $alt['s'] ?? array() ) as $k => $v ) { if ( ! isset( $s[ $k ] ) ) { $s[ $k ] = (int) $v; $g[ $k ] = (string) ( $alt['g'][ $k ] ?? '' ); $d[ $k ] = (int) ( $alt['d'][ $k ] ?? 1 ); } } }
+	update_user_meta( $uid, 'mxht_sel', array( 's' => $s, 'g' => $g, 'd' => $d, 'ts' => time() ) );
+	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute', 'gespeichert' => 1 ) ) : home_url( '/' ) ); exit;
+} );
+function mxht_einst_html( $uid ) {
+	$w = mxht_wahl( $uid ); $gr = array();
+	foreach ( mxht_items_roh( $uid ) as $x ) { if ( ! empty( $x['sid'] ) ) { $gr[ (string) $x['g'] ][ $x['sid'] ] = $x; } }
+	if ( ! $gr ) { return '<p class="mxk-small">Noch nichts in deiner Liste.</p>'; }
+	$ord = array( 'Tagesritual', 'Wandel', 'Klartraum', 'Astralreisen', 'Spirituelle Dissoziation', 'Daily', 'Nachtlabor', 'Aspekte', 'Realität' );
+	$ic = array( 'Tagesritual' => '🌅', 'Wandel' => '🦋', 'Klartraum' => '🌙', 'Astralreisen' => '🚀', 'Spirituelle Dissoziation' => '🌀', 'Daily' => '✅', 'Nachtlabor' => '🌌', 'Aspekte' => '🎭', 'Realität' => '⚡' );
+	$h = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mxht-ein"><input type="hidden" name="action" value="mxht_einst">' . wp_nonce_field( 'mxht_einst', '_wpnonce', true, false )
+		. '<style>.mxht-ein label{display:flex;gap:10px;align-items:flex-start;margin:6px 0;line-height:1.4;font-size:15px}.mxht-ein input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:1px}.mxht-ein h4{margin:14px 0 2px;font-size:16px}.mxht-ein .mxht-nb{display:flex;gap:8px;margin:8px 0}</style>'
+		. '<p class="mxk-small" style="margin:0 0 6px">Was soll in deiner Liste „Heute für dich“ stehen? Mit Haken steht es in der Liste, ohne Haken nicht. Punkte mit „neu“ sind erstmal aus. Alles, wo du etwas eintragen oder anklicken kannst, lässt sich hier wählen.</p>'
+		. '<div class="mxht-nb"><button type="button" class="mxk-btn mxk-btn2" onclick="this.closest(\'form\').querySelectorAll(\'input[type=checkbox]\').forEach(function(c){c.checked=true})">Alle an</button><button type="button" class="mxk-btn mxk-btn2" onclick="this.closest(\'form\').querySelectorAll(\'input[type=checkbox]\').forEach(function(c){c.checked=false})">Alle aus</button></div>';
+	foreach ( array_merge( $ord, array_diff( array_keys( $gr ), $ord ) ) as $g ) {
+		if ( empty( $gr[ $g ] ) ) { continue; }
+		$h .= '<h4>' . esc_html( ( $ic[ $g ] ?? '•' ) . ' ' . $g ) . '</h4>';
+		foreach ( $gr[ $g ] as $sid => $x ) {
+			$an = isset( $w[ $sid ] ) ? (bool) $w[ $sid ] : empty( $x['aus'] );
+			$h .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $sid ) . '"' . ( $an ? ' checked' : '' ) . '><span>' . esc_html( $x['sl'] ?? $x['t'] ) . ( ! empty( $x['aus'] ) && ! isset( $w[ $sid ] ) ? ' <small>(neu)</small>' : '' ) . '</span></label>';
+		}
+	}
+	return $h . '<button class="mxk-btn" style="margin-top:12px">Speichern</button></form>';
+}
