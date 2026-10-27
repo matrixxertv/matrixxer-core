@@ -31,6 +31,11 @@ add_action( 'init', function () {
 	update_option( 'mxer_db', '1', false );
 } );
 
+add_action( 'init', function () {
+	if ( get_option( 'mxer_mig1' ) === '1' || get_option( 'mxer_db' ) !== '1' || ! function_exists( 'mxax_t' ) ) { return; }
+	global $wpdb; $wpdb->query( 'UPDATE ' . mxax_t( 'post' ) . ' SET thema=\'erlebt\' WHERE id IN (SELECT post_id FROM ' . mxer_t( 'teil' ) . ')' );
+	update_option( 'mxer_mig1', '1', false );
+}, 20 );
 function mxer_ok() { return function_exists( 'mxbo_alle' ) && function_exists( 'mxax_t' ); }
 function mxer_arten3() { return array( 'b', 'r', 's' ); }
 
@@ -71,7 +76,7 @@ function mxer_btns( $x ) {
 	// Teilen-Formular
 	if ( $teilbar ) {
 		if ( $aktiv ) {
-			$f .= '<div class="mxer-f mxer-fs" hidden data-id="' . $id . '"><p>✅ Dieser Eintrag ist mit der Community geteilt' . ( $z->anon ? ' (anonym)' : '' ) . '. <a href="' . esc_url( mxax_url( array( 'thema' => 'sprung' ) ) . '#p' . (int) $z->post_id ) . '">Im Austausch ansehen</a></p><p><button type="button" class="mxer-b del" data-a="zurueck">Nicht mehr teilen</button> <button type="button" class="mxer-b" data-a="cancel">Schließen</button></p></div>';
+			$f .= '<div class="mxer-f mxer-fs" hidden data-id="' . $id . '"><p>✅ Dieser Eintrag ist mit der Community geteilt' . ( $z->anon ? ' (anonym)' : '' ) . '. <a href="' . esc_url( mxax_url( array( 'thema' => 'erlebt' ) ) . '#p' . (int) $z->post_id ) . '">Im Austausch ansehen</a></p><p><button type="button" class="mxer-b del" data-a="zurueck">Nicht mehr teilen</button> <button type="button" class="mxer-b" data-a="cancel">Schließen</button></p></div>';
 		} else {
 			$nm = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : '';
 			$f .= '<div class="mxer-f mxer-fs" hidden data-id="' . $id . '"><p class="mxer-q"><b>Mit der Community teilen</b><br>Dein Text erscheint im Austausch und im Bereich „Wer hat was erlebt“. Andere können antworten und liken. Du kannst ihn ändern.</p>'
@@ -152,7 +157,7 @@ add_action( 'wp_ajax_mxer', function () {
 		$z = mxer_teil_zeile( $uid, $id ); if ( $z && mxer_post_lebt( (int) $z->post_id ) ) { wp_send_json_error( 'Der Eintrag ist schon geteilt.' ); }
 		$t = $S( 'text', 2000, true ); if ( '' === $t ) { wp_send_json_error( 'Bitte schreibe zuerst etwas.' ); }
 		if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid, 20 ) ) { wp_send_json_error( 'Das waren gerade sehr viele Beiträge. Bitte versuche es später noch einmal.' ); }
-		$wpdb->insert( mxax_t( 'post' ), array( 'user_id' => $uid, 'thema' => 'sprung', 'text' => $t, 'datum' => current_time( 'mysql' ) ) ); $pid = (int) $wpdb->insert_id;
+		$wpdb->insert( mxax_t( 'post' ), array( 'user_id' => $uid, 'thema' => 'erlebt', 'text' => $t, 'datum' => current_time( 'mysql' ) ) ); $pid = (int) $wpdb->insert_id;
 		$wpdb->insert( mxer_t( 'teil' ), array( 'user_id' => $uid, 'eid' => $id, 'k' => $k, 'post_id' => $pid, 'anon' => ! empty( $_POST['anon'] ) && '1' === (string) $_POST['anon'] ? 1 : 0, 'datum' => current_time( 'mysql' ) ) );
 		wp_send_json_success( array( 'post' => $pid ) );
 	}
@@ -215,7 +220,7 @@ function mxer_pane( $uid ) {
 	foreach ( $by as $k => $l ) { $grenze = mxer_seen( $uid, $k ); $neu[ $k ] = 0; foreach ( $l as $r ) { if ( (int) $r->user_id !== (int) $uid && (string) $r->datum > $grenze ) { $neu[ $k ]++; } } if ( null === $erst && ( $neu[ $k ] || $l ) ) { $erst = $k; } }
 	foreach ( array( 'b', 'r', 's' ) as $k ) { if ( $neu[ $k ] ) { $erst = $k; break; } }
 	if ( null === $erst ) { $erst = 'b'; }
-	$h = mxer_css_js() . '<div class="mxbo-card"><h3>👥 Wer hat was erlebt?</h3><p class="mxbo-q">Erlebnisse, die andere aus der Community geteilt haben, sortiert nach Art. Das Teilen ist freiwillig: Tippe bei einem eigenen Eintrag auf 🌍. Antworten und Austausch gibt es im Austausch unter „Realitätssprünge“.</p></div>'
+	$h = mxer_css_js() . '<div class="mxbo-card"><h3>👥 Wer hat was erlebt?</h3><p class="mxbo-q">Erlebnisse, die andere aus der Community geteilt haben, sortiert nach Art. Das Teilen ist freiwillig: Tippe bei einem eigenen Eintrag auf 🌍. Antworten und Austausch gibt es im Austausch unter „Realitätserlebnisse“.</p></div>'
 		. '<div class="mxer-wrap"><div class="mxer-tk">';
 	foreach ( array( 'b', 'r', 's' ) as $k ) { $h .= '<button type="button" data-k="' . $k . '" class="' . ( $k === $erst ? 'on' : '' ) . '"><i>' . $arten[ $k ][0] . '</i>' . esc_html( $nm[ $k ] ) . '<small>' . count( $by[ $k ] ) . '</small>' . ( $neu[ $k ] ? '<span class="mxer-nb">' . (int) $neu[ $k ] . ' neu</span>' : '' ) . '</button>'; }
 	$h .= '</div>';
@@ -237,7 +242,7 @@ function mxer_pane( $uid ) {
 						$h .= '<div class="mxer-k' . ( $ist_neu ? ' neu' : '' ) . '" id="er' . $pid . '"><div class="m"><b>' . esc_html( $wer ) . '</b> · ' . esc_html( date_i18n( 'j. F Y', strtotime( $r->datum ) ) ) . ( $ist_neu ? ' <span class="mxer-nb" style="position:static">neu</span>' : '' ) . '</div><p>' . nl2br( esc_html( $r->text ) ) . '</p><div class="a">'
 							. ( $lk ? mxlk_btn( 'ap', $pid, (int) $r->user_id, $uid ) : '' )
 							. '<button type="button" class="mxer-kn' . ( ! empty( $mine[ $pid ] ) ? ' on' : '' ) . '" data-p="' . $pid . '"' . ( $mi ? ' disabled' : '' ) . '>🙋 Kenne ich <em style="font-style:normal">' . (int) ( $kn[ $pid ] ?? 0 ) . '</em></button>'
-							. '<a href="' . esc_url( mxax_url( array( 'thema' => 'sprung' ) ) . '#p' . $pid ) . '">Antworten im Austausch</a></div></div>';
+							. '<a href="' . esc_url( mxax_url( array( 'thema' => 'erlebt' ) ) . '#p' . $pid ) . '">Antworten im Austausch</a></div></div>';
 					}
 					$h .= '</div></details>';
 				}

@@ -106,7 +106,7 @@ function mxlk_neu_themen( $uid ) {
 function mxlk_ist_neu_a( $row, $thema, $uid ) { return (int) $row->user_id !== (int) $uid && (string) $row->datum > mxlk_grenze( $uid, 'a', $thema ); }
 // Themen als Kachelreihe im Austausch
 function mxlk_themen_reihe( $aktiv, $uid ) {
-	$ic = array( 'klartraum' => '🌙', 'astral' => '✨', 'meditation' => '🧘', 'traum' => '💭', 'frage' => '❓', 'erfolg' => '🏆', 'aspekt' => '🎭', 'sprung' => '🌀', 'sonst' => '💬' );
+	$ic = array( 'klartraum' => '🌙', 'astral' => '✨', 'meditation' => '🧘', 'traum' => '💭', 'frage' => '❓', 'erfolg' => '🏆', 'aspekt' => '🎭', 'sprung' => '🌀', 'erlebt' => '🌌', 'sonst' => '💬' );
 	$neu = mxlk_neu_themen( $uid ); $h = mxlk_css() . '<div class="mxlk-tk">';
 	$h .= '<a class="mxlk-t' . ( '' === $aktiv ? ' on' : '' ) . '" href="' . esc_url( mxax_url() . '#mxax' ) . '"><i>📚</i><span>Alle Themen</span>' . ( array_sum( $neu ) ? mxlk_neu_badge( array_sum( $neu ) ) : '' ) . '</a>';
 	foreach ( mxax_themen() as $k => $n ) { $h .= '<a class="mxlk-t' . ( $k === $aktiv ? ' on' : '' ) . '" href="' . esc_url( mxax_url( array( 'thema' => $k ) ) . '#mxax' ) . '"><i>' . ( $ic[ $k ] ?? '💬' ) . '</i><span>' . esc_html( $n ) . '</span>' . mxlk_neu_badge( (int) ( $neu[ $k ] ?? 0 ) ) . '</a>'; }

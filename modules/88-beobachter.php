@@ -586,7 +586,7 @@ function mxbo_html() {
 		. 'function sub(p,s){p.querySelectorAll(".mxbo-sub button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-s")===s)});p.querySelectorAll(".mxbo-sp").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-s")===s)});ss("mxbo_sub_"+p.getAttribute("data-t"),s)}'
 		. 'R.querySelector(".mxbo-nav").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b)tab(b.getAttribute("data-t"))});'
 		. 'R.querySelectorAll(".mxbo-pane").forEach(function(p){p.querySelector(".mxbo-sub").addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(b)sub(p,b.getAttribute("data-s"))});sub(p,ss("mxbo_sub_"+p.getAttribute("data-t"))||"eintragen")});'
-		. 'tab("aspekte");'
+		. 'tab(ss("mxbo_tab")||"aspekte");'
 		. 'var sel={};R.addEventListener("click",function(e){var b=e.target.closest(".mxbo-chips button");if(!b)return;var c=b.parentNode,on=b.classList.contains("on");c.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});sel[c.id]="";if(!on){b.classList.add("on");sel[c.id]=b.getAttribute("data-w");}});'
 		. 'function put(id,h){var el=document.getElementById(id);if(el)el.innerHTML=h}'
 		. 'function send(f){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);return fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){put("mxbo-heute-a",j.data.ha);put("mxbo-heute-s",j.data.hs);put("mxbo-aus-a",j.data.aa);put("mxbo-aus-s",j.data.as);return true}alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.");return false}).catch(function(){alert("Keine Verbindung. Bitte versuche es gleich noch einmal.");return false})}'
