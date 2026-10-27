@@ -38,7 +38,7 @@ add_action( 'init', function () {
 	update_option( 'mxer_mig1', '1', false );
 }, 20 );
 function mxer_ok() { return function_exists( 'mxbo_alle' ) && function_exists( 'mxax_t' ); }
-function mxer_arten3() { return array( 'b', 'r', 's' ); }
+function mxer_arten3() { return array( 'b', 'r', 's', 't' ); }
 
 // Austausch: anonyme Beiträge
 function mxer_anon_ids() {
@@ -96,7 +96,7 @@ function mxer_css_js() {
 		. '.mxer-r label{display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0}.mxer-r input{width:auto!important;margin:0!important}.mxer-q{font-size:14px;margin:0 0 8px}'
 		. '.mxer-b{border:1px solid #b9a6f5;background:#fff;color:#4b2fd0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:none}.mxer-b.ok{background:#7c4dff;color:#fff;border-color:#7c4dff}.mxer-b.del{color:#a62523;border-color:#e0b0b0}'
 		. '.mxbo-liste li{flex-wrap:wrap}.mxer-grp{margin:0 0 8px}.mxer-grp>details{margin:0 0 8px;background:#fff;border:1px solid #ddd5f6;border-radius:14px}.mxer-grp details details{border-color:#e6e0fa;margin:0 8px 8px}.mxer-grp summary{cursor:pointer;padding:11px 14px;font-weight:700;list-style:none;color:#14112b}.mxer-grp summary::-webkit-details-marker{display:none}.mxer-grp summary small{font-weight:400;opacity:.7;margin-left:4px}.mxer-grp .mxbo-liste{padding:0 12px}'
-		. '.mxer-tk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.mxer-tk button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 4px;border-radius:16px;border:2px solid #cfc3f5;background:#fff;color:#14112b;font-weight:700;font-size:12.5px;line-height:1.2;cursor:pointer;box-shadow:none;overflow-wrap:anywhere;hyphens:auto}.mxer-tk button i{font-style:normal;font-size:24px;line-height:1}.mxer-tk button small{font-weight:400;opacity:.75}.mxer-tk button.on{background:#5b34d1;border-color:#5b34d1;color:#fff}.mxer-tk .mxlk-neu,.mxer-nb{position:absolute;top:-7px;right:-4px;padding:1px 8px;border-radius:999px;background:#d03a38;color:#fff;font-size:11.5px;font-weight:800}'
+		. '.mxer-tk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}.mxer-tk button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 4px;border-radius:16px;border:2px solid #cfc3f5;background:#fff;color:#14112b;font-weight:700;font-size:12.5px;line-height:1.2;cursor:pointer;box-shadow:none;overflow-wrap:anywhere;hyphens:auto}.mxer-tk button i{font-style:normal;font-size:24px;line-height:1}.mxer-tk button small{font-weight:400;opacity:.75}.mxer-tk button.on{background:#5b34d1;border-color:#5b34d1;color:#fff}.mxer-tk .mxlk-neu,.mxer-nb{position:absolute;top:-7px;right:-4px;padding:1px 8px;border-radius:999px;background:#d03a38;color:#fff;font-size:11.5px;font-weight:800}'
 		. '.mxer-pn{display:none}.mxer-pn.on{display:block}.mxer-k{background:#fff;border:1px solid #ddd5f6;border-radius:16px;padding:12px 14px;margin:0 0 10px;color:#14112b}.mxer-k.neu{border-left:5px solid #d03a38}.mxer-k .m{font-size:13.5px;color:#5a567a;margin:0 0 4px}.mxer-k .m b{color:#14112b}.mxer-k p{margin:0 0 8px;overflow-wrap:anywhere}.mxer-k .a{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mxer-kn{border:1px solid #b9a6f5;background:#fff;color:#4b2fd0;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:none}.mxer-kn.on{background:#efe9ff;border-color:#7c4dff}.mxer-k .a a{font-size:14px}</style>';
 	$js = <<<'JS'
 <script>(function(){if(window.mxerJ)return;window.mxerJ=1;var U=__U__,N=__N__;
@@ -190,14 +190,15 @@ function mxer_eintrag_li( $x, $arten ) {
 	$a = $arten[ $x['k'] ] ?? array( '•', '' ); $bf = mxer_btns( $x ); $b = is_array( $bf ) ? $bf[0] : ''; $f = is_array( $bf ) ? $bf[1] : '';
 	return '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b>' . ( '' !== (string) $x['w'] ? ': ' . esc_html( $x['w'] ) : '' ) . '<small>' . esc_html( wp_date( 'j.n.Y, H:i', (int) $x['ts'] ) ) . ' Uhr' . ( ! empty( $x['o'] ) ? ' · ' . esc_html( $x['o'] ) : '' ) . ( '' !== (string) $x['t'] ? ' · ' . esc_html( $x['t'] ) : '' ) . '</small></span>' . $b . $f . '</li>';
 }
-function mxer_historie_html( $uid, $g = 's' ) {
+function mxer_historie_html( $uid, $g = 's' ) { if ( ! mxer_ok() ) { return ''; } return mxer_css_js() . '<div id="mxer-hist-' . esc_attr( $g ) . '">' . mxer_historie_inner( $uid, $g ) . '</div>'; }
+function mxer_historie_inner( $uid, $g = 's' ) {
 	if ( ! mxer_ok() ) { return ''; }
 	$ks = mxbo_gruppen()[ $g ] ?? array(); $arten = mxbo_arten();
 	$alle = array_values( array_filter( mxbo_alle( $uid ), function ( $x ) use ( $ks ) { return in_array( $x['k'], $ks, true ); } ) );
 	usort( $alle, function ( $p, $q ) { return (int) $q['ts'] - (int) $p['ts']; } );
-	if ( ! $alle ) { return mxer_css_js(); }
+	if ( ! $alle ) { return ''; }
 	$jahr = array(); foreach ( $alle as $x ) { $t = (int) $x['ts']; $jahr[ wp_date( 'Y', $t ) ][ wp_date( 'Y-m', $t ) ][ wp_date( 'o-\WW', $t ) ][] = $x; }
-	$nowY = wp_date( 'Y' ); $nowM = wp_date( 'Y-m' ); $nowW = wp_date( 'o-\WW' ); $h = mxer_css_js() . '<div class="mxbo-card hell"><h3>Alle Einträge ändern, löschen oder teilen</h3><p class="mxbo-q">Nach Jahr, Monat und Woche sortiert. ✎ ändert den Eintrag' . ( 'a' === $g ? '' : ', 🌍 teilt ihn mit der Community' ) . '.</p><div class="mxer-grp">';
+	$nowY = wp_date( 'Y' ); $nowM = wp_date( 'Y-m' ); $nowW = wp_date( 'o-\WW' ); $h = '<div class="mxbo-card hell"><h3>Alle Einträge ändern, löschen oder teilen</h3><p class="mxbo-q">Nach Jahr, Monat und Woche sortiert. ✎ ändert den Eintrag' . ( 'a' === $g ? '' : ', 🌍 teilt ihn mit der Community' ) . '.</p><div class="mxer-grp">';
 	foreach ( $jahr as $y => $mons ) {
 		$cy = array_sum( array_map( function ( $m ) { return array_sum( array_map( 'count', $m ) ); }, $mons ) );
 		$h .= '<details' . ( $y === $nowY ? ' open' : '' ) . '><summary>' . esc_html( $y ) . '<small>' . $cy . '</small></summary>';
@@ -227,19 +228,19 @@ function mxer_seen( $uid, $k ) {
 function mxer_pane( $uid ) {
 	if ( ! mxer_ok() ) { return ''; } global $wpdb;
 	$rows = $wpdb->get_results( 'SELECT t.id tid, t.k, t.anon, t.post_id, p.user_id, p.text, p.datum FROM ' . mxer_t( 'teil' ) . ' t JOIN ' . mxax_t( 'post' ) . ' p ON p.id=t.post_id WHERE p.geloescht IS NULL ORDER BY p.datum DESC LIMIT 400' );
-	$arten = mxbo_arten(); $by = array( 'b' => array(), 'r' => array(), 's' => array() ); foreach ( (array) $rows as $r ) { $by[ $r->k ][] = $r; }
+	$arten = mxbo_arten(); $by = array( 'b' => array(), 'r' => array(), 's' => array(), 't' => array() ); foreach ( (array) $rows as $r ) { $by[ $r->k ][] = $r; }
 	$ids = array_map( function ( $r ) { return (int) $r->post_id; }, (array) $rows ); $kn = array(); $mine = array();
 	if ( $ids ) { $in = implode( ',', $ids ); foreach ( (array) $wpdb->get_results( "SELECT post_id, COUNT(*) n, SUM(user_id=" . (int) $uid . ") m FROM " . mxer_t( 'kenne' ) . " WHERE post_id IN ($in) GROUP BY post_id" ) as $r ) { $kn[ (int) $r->post_id ] = (int) $r->n; $mine[ (int) $r->post_id ] = (int) $r->m > 0; } }
-	$lk = function_exists( 'mxlk_btn' ); $nm = array( 'b' => 'Bewusstseinsbrüche', 'r' => 'Realitätsbrüche', 's' => 'Realitätssprünge' );
+	$lk = function_exists( 'mxlk_btn' ); $nm = array( 'b' => 'Bewusstseinsbrüche', 'r' => 'Realitätsbrüche', 's' => 'Realitätssprünge', 't' => 'Traumzeichen im Alltag' );
 	$neu = array(); $erst = null;
 	foreach ( $by as $k => $l ) { $grenze = mxer_seen( $uid, $k ); $neu[ $k ] = 0; foreach ( $l as $r ) { if ( (int) $r->user_id !== (int) $uid && (string) $r->datum > $grenze ) { $neu[ $k ]++; } } if ( null === $erst && ( $neu[ $k ] || $l ) ) { $erst = $k; } }
-	foreach ( array( 'b', 'r', 's' ) as $k ) { if ( $neu[ $k ] ) { $erst = $k; break; } }
+	foreach ( mxer_arten3() as $k ) { if ( $neu[ $k ] ) { $erst = $k; break; } }
 	if ( null === $erst ) { $erst = 'b'; }
 	$h = mxer_css_js() . '<div class="mxbo-card"><h3>👥 Wer hat was erlebt?</h3><p class="mxbo-q">Erlebnisse, die andere aus der Community geteilt haben, sortiert nach Art. Das Teilen ist freiwillig: Tippe bei einem eigenen Eintrag auf 🌍. Antworten und Austausch gibt es im Austausch unter „Realität“.</p></div>'
 		. '<div class="mxer-wrap"><div class="mxer-tk">';
-	foreach ( array( 'b', 'r', 's' ) as $k ) { $h .= '<button type="button" data-k="' . $k . '" class="' . ( $k === $erst ? 'on' : '' ) . '"><i>' . $arten[ $k ][0] . '</i>' . esc_html( $nm[ $k ] ) . '<small>' . count( $by[ $k ] ) . '</small>' . ( $neu[ $k ] ? '<span class="mxer-nb">' . (int) $neu[ $k ] . ' neu</span>' : '' ) . '</button>'; }
+	foreach ( mxer_arten3() as $k ) { $h .= '<button type="button" data-k="' . $k . '" class="' . ( $k === $erst ? 'on' : '' ) . '"><i>' . $arten[ $k ][0] . '</i>' . esc_html( $nm[ $k ] ) . '<small>' . count( $by[ $k ] ) . '</small>' . ( $neu[ $k ] ? '<span class="mxer-nb">' . (int) $neu[ $k ] . ' neu</span>' : '' ) . '</button>'; }
 	$h .= '</div>';
-	foreach ( array( 'b', 'r', 's' ) as $k ) {
+	foreach ( mxer_arten3() as $k ) {
 		$h .= '<div class="mxer-pn' . ( $k === $erst ? ' on' : '' ) . '" data-k="' . $k . '"><p class="mxbo-q">' . esc_html( $arten[ $k ][2] ) . '</p>';
 		if ( ! $by[ $k ] ) { $h .= '<p class="mxbo-q">Noch hat niemand etwas geteilt. Sei die oder der Erste: Trag im Reiter „Eintragen“ etwas ein und tippe auf 🌍.</p></div>'; continue; }
 		$grenze = mxer_seen( $uid, $k ); $jahr = array();

@@ -16,10 +16,11 @@ function mxbo_arten() {
 		'b' => array( '🌀', 'Bewusstseinsbruch', 'Mikro-Filmriss: eine winzige Veränderung, ein Detail ist anders oder fehlt, wie ein Schnitt im Film.' ),
 		'r' => array( '⚡', 'Realitätsbruch', 'Etwas passte nicht ins Bild: Glitch, Déjà-vu, unmöglicher Zufall.' ),
 		's' => array( '🔀', 'Realitätssprung', 'Etwas ist plötzlich anders als vorher: Ort, Ding, Erinnerung.' ),
+		't' => array( '✨', 'Traumzeichen im Alltag', 'Luzid werden im Alltag heißt, den Alltag als Traum zu durchschauen. Der beste Weg dahin ist das Wundern: Du trainierst, auch im Wachleben Traumzeichen zu bemerken. Der Verstand rechtfertigt und filtert nämlich fast alles weg und sucht sofort eine Erklärung. Trag ein, was ungewöhnlich war, und lass es erst einmal unerklärt stehen.' ),
 	);
 }
 // Reiter 'a' = Aspekte, Reiter 's' = Realitätssprünge
-function mxbo_gruppen() { return array( 'a' => array( 'a' ), 's' => array( 'b', 'r', 's' ) ); }
+function mxbo_gruppen() { return array( 'a' => array( 'a' ), 's' => array( 'b', 'r', 's', 't' ) ); }
 function mxbo_aspekte() {
 	return array( 'Der Wütende', 'Der Ängstliche', 'Der Optimist', 'Der Pessimist', 'Der Tollpatsch', 'Der Verliebte', 'Der Streber', 'Der Clown', 'Der Schüchterne', 'Der Lügner', 'Der Helfer', 'Der Kontrollierende', 'Der Müde', 'Das Kind', 'Die Chef-Rolle', 'Die Partner-Rolle' );
 }
@@ -35,12 +36,12 @@ function mxbo_alle( $uid ) { $e = get_user_meta( $uid, 'mxbo_e', true ); return 
 function mxbo_speichern( $uid, $e ) { if ( count( $e ) > 800 ) { $e = array_slice( $e, -800 ); } update_user_meta( $uid, 'mxbo_e', array_values( $e ) ); }
 function mxbo_tag( $ts ) { return wp_date( 'Y-m-d', (int) $ts ); }
 function mxbo_zaehlen( $e, $von = '', $bis = '' ) {
-	$z = array( 'a' => 0, 'b' => 0, 'r' => 0, 's' => 0 );
+	$z = array( 'a' => 0, 'b' => 0, 'r' => 0, 's' => 0, 't' => 0 );
 	foreach ( $e as $x ) { $d = mxbo_tag( $x['ts'] ); if ( ( '' !== $von && $d < $von ) || ( '' !== $bis && $d > $bis ) ) { continue; } if ( isset( $z[ $x['k'] ] ) ) { $z[ $x['k'] ]++; } }
 	return $z;
 }
 function mxbo_antwort( $uid ) {
-	return array( 'z' => mxbo_zaehlen( mxbo_alle( $uid ), mxbo_tag( time() ), mxbo_tag( time() ) ), 'ha' => mxbo_heute_html( $uid, 'a' ), 'hs' => mxbo_heute_html( $uid, 's' ), 'aa' => mxbo_auswertung_html( $uid, 'a' ), 'as' => mxbo_auswertung_html( $uid, 's' ) );
+	return array( 'z' => mxbo_zaehlen( mxbo_alle( $uid ), mxbo_tag( time() ), mxbo_tag( time() ) ), 'ha' => mxbo_heute_html( $uid, 'a' ), 'hs' => mxbo_heute_html( $uid, 's' ), 'hi' => function_exists( 'mxer_historie_inner' ) ? mxer_historie_inner( $uid, 's' ) : '', 'aa' => mxbo_auswertung_html( $uid, 'a' ), 'as' => mxbo_auswertung_html( $uid, 's' ) );
 }
 
 // ---------------------------------------------------------------------------
@@ -57,7 +58,7 @@ add_action( 'wp_ajax_mxbo_add', function () {
 	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) ) { if ( ! preg_match( '/^\d{1,2}:\d{2}$/', $zz ) ) { $zz = '12:00'; } try { $nt = ( new DateTime( $d . ' ' . $zz . ':00', wp_timezone() ) )->getTimestamp(); if ( $nt <= time() + 60 && $nt > time() - 1200 * DAY_IN_SECONDS ) { $ts = $nt; } } catch ( Exception $ex ) {} }
 	$nid = substr( md5( $uid . microtime() ), 0, 10 );
 	$e[] = array( 'id' => $nid, 'ts' => $ts, 'k' => $k, 'w' => $w, 't' => $no, 'o' => $o ); mxbo_speichern( $uid, $e );
-	if ( ! empty( $_POST['sh'] ) && function_exists( 'mxer_teilen' ) && in_array( $k, array( 'b', 'r', 's' ), true ) ) { mxer_teilen( $uid, $nid, '', ! empty( $_POST['an'] ) && '1' === (string) $_POST['an'] ); }
+	if ( ! empty( $_POST['sh'] ) && function_exists( 'mxer_teilen' ) && in_array( $k, array( 'b', 'r', 's', 't' ), true ) ) { mxer_teilen( $uid, $nid, '', ! empty( $_POST['an'] ) && '1' === (string) $_POST['an'] ); }
 	wp_send_json_success( mxbo_antwort( $uid ) );
 } );
 add_action( 'wp_ajax_mxbo_del', function () {
@@ -83,7 +84,7 @@ function mxbo_css() {
 	. '.mxbo-z{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}.mxbo-z.eins{grid-template-columns:minmax(0,1fr)}.mxbo-z div{background:#fff;border:1px solid #ddd5f6;border-radius:14px;padding:8px 4px;text-align:center}.mxbo-z b{display:block;font-size:26px;line-height:1.1;color:#4b2fd0}.mxbo-z span{display:block;font-size:11.5px;color:#5a567a;line-height:1.2}.mxbo-z i{font-style:normal;font-size:18px}@media(max-width:380px){.mxbo-z{grid-template-columns:repeat(2,minmax(0,1fr))}}'
 	. '.mxbo-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mxbo-chips button{border:1px solid #b9a6f5;background:#fff;color:#4b2fd0;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer;min-height:36px;box-shadow:none}.mxbo-chips button.on{background:#7c4dff;color:#fff;border-color:#7c4dff}'
 	. '.mxbo input[type=text],.mxbo textarea{width:100%;border:1px solid #cfc6f0;border-radius:12px;padding:10px 12px;font-size:16px;background:#fff;color:#14112b;margin:0 0 10px;font-family:inherit}.mxbo textarea{min-height:64px}'
-	. '.mxbo-go{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin:0 0 12px;box-shadow:none}.mxbo-go.rot{background:linear-gradient(135deg,#d03a38,#a62523)}.mxbo-go.gold{background:linear-gradient(135deg,#c9a13b,#a47f1f)}'
+	. '.mxbo-go{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin:0 0 12px;box-shadow:none}.mxbo-go.rot{background:linear-gradient(135deg,#d03a38,#a62523)}.mxbo-go.gold{background:linear-gradient(135deg,#c9a13b,#a47f1f)}.mxbo-go.blau{background:linear-gradient(135deg,#2e9fc4,#1b6f8f)}.mxbo-z.vier{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:560px){.mxbo-z.vier{grid-template-columns:repeat(2,minmax(0,1fr))}}'
 	. '.mxbo-art{border-top:1px solid #ddd5f6;padding:12px 0 4px}.mxbo-art:first-child{border-top:0;padding-top:0}.mxbo-art small{display:block;color:#5a567a;margin:-4px 0 8px}'
 	. '.mxbo-liste{list-style:none;margin:0 0 6px;padding:0}.mxbo-liste li{display:flex;gap:8px;align-items:flex-start;border-top:1px solid #e6e0fa;padding:9px 0}.mxbo-liste li:first-child{border-top:0}.mxbo-liste .ic{flex:none;font-size:20px;line-height:1.2}.mxbo-liste .tx{flex:1;min-width:0;overflow-wrap:anywhere}.mxbo-liste .tx small{display:block;color:#5a567a}.mxbo-liste .x{flex:none;width:34px;min-height:34px;border:0;border-radius:10px;background:#ece9f6;color:#6b6585;font-size:16px;cursor:pointer;padding:0;box-shadow:none}'
 	. '.mxbo-tip{background:#fff7e0;border:1px solid #ecd48a;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:15px;color:#4a3b05}.mxbo-warn{background:#eef4ff;border:1px solid #bcd0f5;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:15px;color:#1c2f57}'
@@ -97,7 +98,7 @@ function mxbo_css() {
 
 function mxbo_heute_html( $uid, $g = 'a' ) {
 	$e = mxbo_alle( $uid ); $heute = mxbo_tag( time() ); $z = mxbo_zaehlen( $e, $heute, $heute ); $arten = mxbo_arten(); $ks = mxbo_gruppen()[ $g ];
-	$h = '<div class="mxbo-z' . ( 1 === count( $ks ) ? ' eins' : '' ) . '">';
+	$h = '<div class="mxbo-z' . ( 1 === count( $ks ) ? ' eins' : ( 4 === count( $ks ) ? ' vier' : '' ) ) . '">';
 	foreach ( $ks as $k ) { $a = $arten[ $k ]; $h .= '<div><i>' . $a[0] . '</i><b>' . (int) $z[ $k ] . '</b><span>' . esc_html( 'a' === $k ? 'Aspektwechsel heute' : $a[1] ) . '</span></div>'; }
 	$h .= '</div>';
 	$heut = array_reverse( array_filter( $e, function ( $x ) use ( $heute, $ks ) { return mxbo_tag( $x['ts'] ) === $heute && in_array( $x['k'], $ks, true ); } ) );
@@ -125,7 +126,7 @@ function mxbo_auswertung_html( $uid, $g = 'a' ) {
 	$h .= '</tr>';
 	for ( $i = 0; $i < 7; $i++ ) { $d = gmdate( 'Y-m-d', $t0 - $i * DAY_IN_SECONDS ); $z = mxbo_zaehlen( $e, $d, $d ); $h .= '<tr><td>' . esc_html( 0 === $i ? 'Heute' : wp_date( 'D j.n.', strtotime( $d . ' 12:00:00 UTC' ) ) ) . '</td>'; foreach ( $ks as $k ) { $h .= '<td>' . ( $z[ $k ] ? '<b>' . (int) $z[ $k ] . '</b>' : '·' ) . '</td>'; } $h .= '</tr>'; }
 	$h .= '</table>';
-	$ges = mxbo_zaehlen( $e ); $t = array(); foreach ( $ks as $k ) { $t[] = (int) $ges[ $k ] . ' ' . ( 'a' === $k ? 'Aspektwechsel' : $arten[ $k ][1] . ( 1 === (int) $ges[ $k ] ? '' : ( 's' === $k ? 'sprünge' : 'e' ) ) ); }
+	$ges = mxbo_zaehlen( $e ); $t = array(); foreach ( $ks as $k ) { $t[] = (int) $ges[ $k ] . ' ' . ( 'a' === $k ? 'Aspektwechsel' : $arten[ $k ][1] . ( 1 === (int) $ges[ $k ] ? '' : ( 's' === $k ? 'sprünge' : ( 't' === $k ? '' : 'e' ) ) ) ); }
 	$h .= '<p><b>Insgesamt:</b> ' . esc_html( implode( ' · ', $t ) ) . '</p>';
 	$mine = array_filter( $e, function ( $x ) use ( $ks, $von ) { return in_array( $x['k'], $ks, true ) && mxbo_tag( $x['ts'] ) >= $von; } );
 	if ( 'a' === $g ) {
@@ -230,7 +231,7 @@ function mxbo_s_eintragen( $uid ) {
 	$h = '<div class="mxbo-card"><h3>Brüche und Sprünge notieren</h3><p class="mxbo-q">Wähle, was es war, und schreib kurz dazu, was genau los war (Ort, Uhrzeit, was war vorher anders). Das hilft dir später, Muster zu erkennen. Nichts muss gedeutet werden.</p>'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Was war es?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-chips-s', mxbo_sprung_arten(), 'Was war es? …' )
 		. '<textarea id="mxbo-notiz" maxlength="300" placeholder="Was genau war los?" aria-label="Notiz"></textarea>' . ( function_exists( 'mxer_eintrag_felder' ) ? mxer_eintrag_felder( $uid ) : '' );
-	foreach ( array( 'b' => '', 'r' => 'rot', 's' => 'gold' ) as $k => $cl ) { $a = mxbo_arten()[ $k ]; $h .= '<button type="button" class="mxbo-go ' . $cl . '" data-k="' . $k . '">' . $a[0] . ' ' . esc_html( $a[1] ) . ' eintragen</button><p class="mxbo-q" style="margin:-6px 0 12px">' . esc_html( $a[2] ) . '</p>'; }
+	foreach ( array( 'b' => '', 'r' => 'rot', 's' => 'gold', 't' => 'blau' ) as $k => $cl ) { $a = mxbo_arten()[ $k ]; $h .= '<button type="button" class="mxbo-go ' . $cl . '" data-k="' . $k . '">' . $a[0] . ' ' . esc_html( $a[1] ) . ' eintragen</button><p class="mxbo-q" style="margin:-6px 0 12px">' . esc_html( $a[2] ) . '</p>'; }
 	$h .= '</div>';
 	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-s">' . mxbo_heute_html( $uid, 's' ) . '</div></div>' . ( function_exists( 'mxer_historie_html' ) ? mxer_historie_html( $uid, 's' ) : '' ) . mxbo_felder_html( $uid, 's' );
 }
@@ -593,7 +594,7 @@ function mxbo_html() {
 		. 'tab(ss("mxbo_tab")||"aspekte");'
 		. 'var sel={};R.addEventListener("click",function(e){var b=e.target.closest(".mxbo-chips button");if(!b)return;var c=b.parentNode,on=b.classList.contains("on");c.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});sel[c.id]="";if(!on){b.classList.add("on");sel[c.id]=b.getAttribute("data-w");}});'
 		. 'function put(id,h){var el=document.getElementById(id);if(el)el.innerHTML=h}'
-		. 'function send(f){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);return fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){put("mxbo-heute-a",j.data.ha);put("mxbo-heute-s",j.data.hs);put("mxbo-aus-a",j.data.aa);put("mxbo-aus-s",j.data.as);return true}alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.");return false}).catch(function(){alert("Keine Verbindung. Bitte versuche es gleich noch einmal.");return false})}'
+		. 'function send(f){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);return fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){put("mxbo-heute-a",j.data.ha);put("mxbo-heute-s",j.data.hs);if(j.data.hi!==undefined)put("mxer-hist-s",j.data.hi);put("mxbo-aus-a",j.data.aa);put("mxbo-aus-s",j.data.as);return true}alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.");return false}).catch(function(){alert("Keine Verbindung. Bitte versuche es gleich noch einmal.");return false})}'
 		. 'function clr(){R.querySelectorAll(".mxbo-chips button.on").forEach(function(x){x.classList.remove("on")});sel={};var a=document.getElementById("mxbo-eigen");if(a)a.value="";var se2=document.getElementById("mxbo-sit-a-e");if(se2)se2.value="";R.querySelectorAll(".mxbo-sel").forEach(function(x){x.value=""});var n=document.getElementById("mxbo-notiz");if(n)n.value=""}'
 		. 'R.addEventListener("click",function(e){var g=e.target.closest(".mxbo-go");if(g&&!g.getAttribute("data-act")){e.preventDefault();var k=g.getAttribute("data-k"),w="",t="",o="";if(k==="a"){var eg=document.getElementById("mxbo-eigen");var as=document.getElementById("mxbo-asp");w=(eg&&eg.value.trim())||(as?as.value:"");var so=document.getElementById("mxbo-sit-a"),se=document.getElementById("mxbo-sit-a-e");o=(se&&se.value.trim())||(so?so.value:"")}else{var ws=document.getElementById("mxbo-chips-s");w=ws?ws.value:"";var nt=document.getElementById("mxbo-notiz");t=nt?nt.value.trim():""}var q2=function(i){var el=document.getElementById(i);return el?el.value:""},f={action:"mxbo_add",k:k,w:w,t:t,o:o};if(k!=="a"){f.d=q2("mxbo-wann-d");f.z=q2("mxbo-wann-z");var shc=document.getElementById("mxbo-teil-c");if(shc&&shc.checked){f.sh="1";var an=document.querySelector("input[name=mxbo-teil-n]:checked");f.an=an?an.value:"0"}}g.disabled=true;send(f).then(function(ok){g.disabled=false;if(ok){clr();["mxbo-wann-d","mxbo-wann-z"].forEach(function(i){var el=document.getElementById(i);if(el)el.value=""});var sc=document.getElementById("mxbo-teil-c");if(sc){sc.checked=false;var bx=document.getElementById("mxbo-teil-b");if(bx)bx.hidden=true}var q=g.textContent;g.textContent="✅ Eingetragen";setTimeout(function(){g.textContent=q},1400)}});return}'
 		. 'var d=e.target.closest(".x[data-id]");if(d){e.preventDefault();if(confirm("Eintrag löschen?"))send({action:"mxbo_del",id:d.getAttribute("data-id")})}});'
@@ -644,7 +645,7 @@ function mxbo_uebersicht_html( $uid, $form = 'reihe' ) {
 	$kurz = array( 'a' => 'Aspekt&shy;wechsel', 'b' => 'Bewusstseins&shy;bruch', 'r' => 'Realitäts&shy;bruch', 's' => 'Realitäts&shy;sprung' );
 	if ( 'spalte' === $form ) { $kurz = array( 'a' => 'Aspekt&shy;wechsel', 'b' => 'Bewusst&shy;seins&shy;bruch', 'r' => 'Realitäts&shy;bruch', 's' => 'Realitäts&shy;sprung' ); }
 	$h = '<div class="mxbo-st' . ( 'spalte' === $form ? ' mxbo-sp1' : '' ) . '">';
-	foreach ( $arten as $k => $a ) { $h .= '<div class="mxbo-mt" role="button" tabindex="0" data-k="' . esc_attr( $k ) . '" aria-label="' . esc_attr( $a[1] . ' +1' ) . '"><span class="mi">' . $a[0] . '</span><span class="mz">' . (int) $z[ $k ] . '</span><span class="mn">' . $kurz[ $k ] . '</span><span class="pl" aria-hidden="true">+</span></div>'; }
+	foreach ( $arten as $k => $a ) { if ( 't' === $k ) { continue; } $h .= '<div class="mxbo-mt" role="button" tabindex="0" data-k="' . esc_attr( $k ) . '" aria-label="' . esc_attr( $a[1] . ' +1' ) . '"><span class="mi">' . $a[0] . '</span><span class="mz">' . (int) $z[ $k ] . '</span><span class="mn">' . $kurz[ $k ] . '</span><span class="pl" aria-hidden="true">+</span></div>'; }
 	$h .= '</div>';
 	if ( $fertig ) { return $h; } $fertig = true;
 	$css = '<style>@media(max-width:700px){body.mxapp-web:has(.mxco-zt) .mxbo-st:not(.mxbo-sp1),body:not(.mxapp):has(.mxco-zt) .mxbo-st:not(.mxbo-sp1){display:none!important}}.mxbo-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0 12px}.mxbo-st.mxbo-sp1{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}.mxbo-sp1 .mxbo-mt{min-height:58px;padding:7px 2px 4px 6px}.mxbo-sp1 .mxbo-mt .mz{font-size:16px}.mxbo-sp1 .mxbo-mt .mn{font-size:10px;margin-top:2px}.mxbo-sp1 .mxbo-mt .pl{width:17px;height:17px;line-height:17px;font-size:13px;right:-2px;top:-6px}.mxtg-rs.mxbo-rs{display:flex!important;flex-direction:column;gap:8px}.mxtg-rs.mxbo-rs .mxtg-ch{flex:1 1 auto;height:auto!important}.mxbo-mt{position:relative;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:0 3px;min-height:74px;padding:9px 3px 6px 7px;border-radius:18px;background:#120c2e;border:1px solid rgba(255,255,255,.14);cursor:pointer;text-align:left;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}.mxbo-mt:active{transform:scale(.95)}.mxbo-mt.ok{background:#2a1670}.mxbo-mt .mi{font-size:14px;line-height:1}.mxbo-mt .mz{font-size:17px;font-weight:800;color:#fff;line-height:1.1}.mxbo-mt .mn{flex-basis:100%;font-size:10.5px;color:#e6e1ff;line-height:1.15;margin-top:3px;hyphens:manual;overflow-wrap:normal;word-break:normal}.mxbo-mt .pl{position:absolute;right:-3px;top:-8px;width:20px;height:20px;border-radius:50%;background:#c9a13b;color:#1b1533;font-weight:700;font-size:15px;line-height:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}.mxz-strip.mxz-all{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px!important}.mxz-all>*{min-width:0}.mxz-all .mxco-zt{min-height:52px;font-size:11px;padding:2px}.mxz-all .mxbo-mt{min-height:0;height:100%;padding:6px 2px 4px 5px;border-radius:12px;align-content:center}.mxz-all .mxbo-mt .mn{font-size:9.5px;margin-top:2px}.mxz-all .mxbo-mt .mz{font-size:16px}.mxz-all .mxbo-mt .pl{right:-2px;top:-6px;width:17px;height:17px;line-height:17px;font-size:13px}.mxz-all .mxz-mini a.mxz-ml{padding:6px 1px 4px!important}.mxz-all .mxz-mn{font-size:9.5px!important}</style>';
