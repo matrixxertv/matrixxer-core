@@ -146,7 +146,7 @@ function mxnl_klar_summen( $uid, $tage = 7 ) {
 }
 function mxnl_klar_zeile() {
 	$n = mxnl_klar_summen( get_current_user_id() ); $teil = array(); if ( $n['p'] ) { $teil[] = $n['p'] . ' präluzid'; } if ( $n['z'] ) { $teil[] = $n['z'] . ' Traumzeichen'; }
-	return '<br><span class="mxk-small mxnl-klz">✨ ' . (int) $n['b'] . ' Klartraum-' . ( 1 === $n['b'] ? 'Moment' : 'Momente' ) . ' in 7 Tagen' . ( $teil ? ' · ' . esc_html( implode( ' · ', $teil ) ) : '' ) . '</span>';
+	return '<span class="mxk-small mxnl-klz" style="display:block;margin-top:4px">✨ ' . (int) $n['b'] . ' Klartraum-' . ( 1 === $n['b'] ? 'Moment' : 'Momente' ) . ' in 7 Tagen' . ( $teil ? ' · ' . esc_html( implode( ' · ', $teil ) ) : '' ) . '</span>';
 }
 // Luna bekommt die drei Ereignisarten
 add_filter( 'mxkt_system_extra', function ( $s ) {
