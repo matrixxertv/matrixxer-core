@@ -9,15 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 // Reiter "Funktionen": icon, name, text, status (leer | test)
 function mxnw_funktionen() {
 	$f = array(
-		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Reiter Aspekte: zähle, wie oft du deine Rollen wechselst (mit Aspekt und Ort), lerne Ego, Aspekte und den Beobachter kennen, übe mit kleinen Werkzeugen, sammle Glaubenssätze und führe ein Gespräch mit dem Aspekt, der quer schießt. Reiter Trigger: halte fest, was dich getriggert hat, und lass dir einen Reaktions-Vorschlag machen. Reiter Realitätssprünge: halte Bewusstseinsbrüche, Realitätsbrüche und Realitätssprünge fest und werte deine Einträge nach Mustern aus. Die vier Zähler stehen auch auf der Startseite zum Antippen.', 'neu' ),
-		array( '🔬', 'Nachtlabor', 'Klartraum üben: Reality-Check- und Austrittszähler, Tagesschritte, Wecker-Plan fürs Traumfenster, das komplette Traumjournal mit Schlaf, die Intention für die Nacht, ein hypnotischer Entspannungs-Bildschirm mit Klang und deinem Satz, Traumzeichen, deine 28-Tage-Kurve und ein Lehrplan mit einer Lektion und Übung pro Woche.', '' ),
+		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Reiter Aspekte: zähle, wie oft du deine Rollen wechselst (mit Aspekt und Ort), lerne Ego, Aspekte und den Beobachter kennen, übe mit kleinen Werkzeugen, sammle Glaubenssätze und führe ein Gespräch mit dem Aspekt, der quer schießt. Reiter Trigger: halte fest, was dich getriggert hat, und lass dir einen Reaktions-Vorschlag machen. Reiter Realitätssprünge: halte Bewusstseinsbrüche, Realitätsbrüche, Realitätssprünge und Traumzeichen im Alltag fest (mit Datum, änderbar), teile sie auf Wunsch mit der Community und lies unter „Wer hat was erlebt“, was andere erlebt haben. Dazu Wissen zur Luzidität im Alltag. Die vier Zähler stehen auch auf der Startseite zum Antippen.', 'neu' ),
+		array( '🔬', 'Nachtlabor', 'Klartraum üben: Reality-Check-Zähler mit Klartraum, Präluzid und Traumzeichen, Austrittszähler, Tagesschritte, Wecker-Plan fürs Traumfenster, das komplette Traumjournal mit Schlaf, die Intention für die Nacht, ein hypnotischer Entspannungs-Bildschirm mit Klang und deinem Satz, Traumzeichen, deine 28-Tage-Kurve und ein Lehrplan mit einer Lektion und Übung pro Woche.', '' ),
 		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus (auch, ob du intim warst), Ernährung und Muster. Es zeigt dir, was zusammenhängt. Nur du siehst es.', '' ),
 		array( '🌬', 'Relax', 'Zur Ruhe kommen mit Atemübungen (Atemball, Ruhige Atmung, Tiefe Ruhe, Atempause nach Buteyko und Stufen-Trainings), geführten Meditationen und Hypnose.', '' ),
 		array( '✅', 'Heute für dich', 'Deine Liste für den Tag auf der Startseite. Alles lässt sich abhaken, Dinge mit Zähler zählst du direkt mit Plus hoch. Tippst du auf den Namen, springst du in den passenden Bereich. Meditation, Atmen und die Arbeit mit Alma und Luna haken sich selbst ab. Die Tageskarte mit Impuls und kleiner Übung öffnest du mit dem Knopf in der Hallo-Kachel.', '' ),
 		array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche, dazu dein Journal und die Community-Beiträge. Hier startest du auch das Programm. Ein rotes +1 zeigt dir, wenn deine nächste Woche beginnt. Ganz unten steht das ganze Programm zum Aufklappen.', '' ),
 		array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und deine Reise auf einen Blick. Dazu Meine Analyse: Einmal pro Woche schreibt dir eine KI eine Auswertung aus deinen eigenen Daten, wenn du es erlaubst.', '' ),
 		array( '🤝', 'Wochenchallenge', 'Jede Woche zählt die ganze Community gemeinsam auf ein Ziel, zum Beispiel bewusste Momente. Jedes Plus von dir füllt den Balken auf der Startseite.', '' ),
-		array( '💬', 'Austausch & Beiträge', 'Lies, was andere aus der Community geteilt haben, teile selbst Erfahrungen und antworte. Neue Beiträge zeigt dir eine rote Zahl.', '' ),
+		array( '💬', 'Austausch & Beiträge', 'Lies, was andere aus der Community geteilt haben, teile selbst Erfahrungen und antworte. Neue Beiträge zeigt dir eine rote Zahl. Beiträge und Antworten kannst du liken. Die Kategorie „Realität“ sammelt geteilte Brüche, Sprünge und Traumzeichen.', '' ),
 		array( '🔢', 'Zähler', 'Zähler für den Alltag auf der Startseite zum Hochzählen: Reality Check, Bewusst geworden, Dankbarkeit, Meditation, Atemübung und die vier Beobachter-Zähler.', '' ),
 		array( '🔮', 'FLUX', 'Die Frage der Woche an FLUX: Stelle hier deine persönliche Frage.', '' ),
 		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews, Live-Meetings, Frequenzen und binaurale Beats zum Anschauen und Anhören, für alle ohne Anmeldung. Du findest sie im Menü der Website.', '' ),
@@ -33,6 +33,17 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-10-27' => array(
+			array( 'neu', '<b>Beobachter, Realitätssprünge</b>: Einträge lassen sich jetzt ändern (Art, Text, Datum, Uhrzeit) und löschen. Beim Eintragen kannst du angeben, wann es war, und den Eintrag gleich mit der Community teilen, mit Vornamen oder anonym. Unter „Alle Einträge“ stehen alle früheren nach Jahr, Monat und Woche.' ),
+			array( 'neu', '<b>Beobachter, Wer hat was erlebt</b>: neuer Reiter mit den geteilten Erlebnissen der Community, getrennt nach Bewusstseinsbrüchen, Realitätsbrüchen, Realitätssprüngen und Traumzeichen im Alltag. Mit ❤ Like, „🙋 Kenne ich“ und roten neu-Markierungen. Im Austausch gibt es dafür die Kategorie „Realität“, dort können andere antworten.' ),
+			array( 'neu', '<b>Beobachter, Traumzeichen im Alltag</b>: neuer Eintrag für alles, was so ungewöhnlich ist, dass du dich wundern solltest. Neu im Wissen: „Luzidität im Alltag“ mit Erklärung und Übung.' ),
+			array( 'neu', '<b>Nachtlabor</b>: am Reality-Check-Zähler stehen die Knöpfe „Klartraum“, „Präluzid“ und „Traumzeichen“. Darunter zählt die Karte, wie viele davon in den letzten 7 Tagen vorkamen. Luna kennt die Zahlen.' ),
+			array( 'neu', '<b>Traumjournal</b>: das Datum zeigt jetzt klar die Nacht („In der Nacht vom 25.10. auf den 26.10.“), beim Mittagsschlaf nur den Tag.' ),
+			array( 'neu', '<b>Logbuch, Beziehung</b>: nur noch drei einfache Fragen, alles Weitere liegt eingeklappt unter „Genauer, wenn du magst“.' ),
+			array( 'neu', '<b>Likes und Austausch</b>: ❤ Likes mit Namen für Beiträge und Antworten, Punkte und Abzeichen dafür, rote neu-Markierungen je Woche und Thema und Themen-Kacheln im Austausch.' ),
+			array( 'neu', '<b>Wochenchallenge</b>: das Meditationsziel liegt jetzt bei 600 Minuten. <b>Relax</b>: die Reiter sind am Handy übersichtlicher, Symbol über dem Wort.' ),
+			array( 'neu', '<b>Startseite für Besucher</b>: neu gestaltet mit großem Anmelden-Knopf, den vier Bereichen, einem Blick in die App und Fragen zum Aufklappen.' ),
+		),
 		'2026-10-26' => array(
 			array( 'neu', '<b>Meine Entwicklung</b> (Wandel): Kacheln wie im Logbuch. Unter „Mein Ziel“ hältst du fest, wo du nach dem Kurs stehen willst (Zukunftsversion, andere Version, Stärken, tragende Sätze). Alma geht die Punkte nach jedem Überthema mit dir durch, jede Änderung bleibt mit Datum erhalten.' ),
 			array( 'neu', '<b>52 Wochen Programm</b>: ein rotes +1 zeigt dir, wenn deine nächste Woche beginnt.' ),
