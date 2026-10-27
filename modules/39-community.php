@@ -258,7 +258,7 @@ function mxco_warum_html() {
 	return '<div class="mxco-warum"><h3>Warum dieser Weg? Auch wenn dich nicht alles gleich stark interessiert</h3><p>Dieser Jahresweg ist so aufgebaut, dass du die bestmögliche Grundlage für Fortschritt und echte Ergebnisse bekommst. Ein Thema baut auf dem anderen auf. Wir wissen, dass sich manche von euch vor allem für einen Bereich interessieren, zum Beispiel nur für Astralreisen. Gerade dafür ist die Vorbereitung wichtig: Wer im Alltag wach ist, seine Träume erinnert und innere Blockaden löst, erlebt Astralreisen leichter, klarer und tiefer.</p><p>Wenn dir ein Thema mal weniger liegt, mach trotzdem mit. Nimm dir mit, was dich weiterbringt, und geh in deinem Tempo weiter. Alle Wochen kannst du jederzeit nachlesen.</p></div>';
 }
 
-function mxco_info_html( $weeks, $mit_warum = true, $aus = false, $rahmen = false ) {
+function mxco_info_html( $weeks, $mit_warum = true, $aus = false, $rahmen = false, $nur_css = false ) {
 	static $css = false; $h = '';
 	if ( ! $css ) {
 		$css = true;
@@ -268,6 +268,7 @@ function mxco_info_html( $weeks, $mit_warum = true, $aus = false, $rahmen = fals
 			. '.mxco-aus{margin:20px 0;border-radius:18px;border:2px solid rgba(124,77,255,.55);background:rgba(124,77,255,.10)}.mxco-aus>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 22px;font-weight:700;font-size:20px}.mxco-aus>summary::-webkit-details-marker{display:none}.mxco-aus>summary::after{content:"\25BE";transition:transform .2s}.mxco-aus[open]>summary::after{transform:rotate(180deg)}.mxco-aus>.mxco-aus-in{padding:0 20px 8px}'
 			. '@media(max-width:560px){.mxco-kg{grid-template-columns:1fr 1fr;gap:10px}.mxco-kt{padding:14px 12px}.mxco-kt p,.mxco-kt span.t{font-size:14px}.mxco-aus>summary{font-size:18px;padding:14px 16px}}</style>';
 	}
+	if ( $nur_css ) { return $h; }
 	if ( $rahmen ) {
 		$h .= '<style>.mxco-jp{margin:40px 0;border-radius:30px;border:3px solid #7c4dff;background:linear-gradient(180deg,#f6f2ff,#fff 160px);box-shadow:0 14px 44px rgba(91,52,209,.20);overflow:hidden}'
 			. '.mxco-jp-kopf{padding:30px 34px;background:linear-gradient(135deg,#3a1c9c,#6a3fe0 60%,#8a5cf0);color:#fff}.mxco-jp-kopf h2{margin:0 0 6px!important;color:#fff!important;font-size:clamp(26px,3.6vw,36px)!important}.mxco-jp-kopf p{margin:0;color:#e8e0ff!important;font-size:17px}'
@@ -311,32 +312,61 @@ function mxco_programm_spalten( $weeks, $cur, $w ) {
 	return $h . '</ul></div></details></div>';
 }
 
+function mxco_lp_css() {
+	return '<style>.mxlp-hero{max-width:900px;margin:10px auto 30px;padding:44px 40px 34px;border-radius:30px;border:1px solid #d9cffa;background:radial-gradient(420px 220px at 100% 0,rgba(243,210,122,.45),transparent 70%),radial-gradient(420px 260px at 0 100%,rgba(124,77,255,.22),transparent 70%),linear-gradient(180deg,#faf7ff,#f1ebff);box-shadow:0 14px 40px rgba(60,40,140,.14);text-align:center;color:#14112b}'
+		. '.mxlp-hero .ey{display:inline-block;margin:0 0 14px;padding:4px 14px;border-radius:999px;background:#fff;border:1px solid #e4d9ff;color:#4b2fd0;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}'
+		. '.mxlp-hero h2{font-size:clamp(28px,4.6vw,44px)!important;line-height:1.15!important;margin:0 0 12px!important;color:#1a1048!important}.mxlp-hero .su{font-size:clamp(17px,2.2vw,21px);line-height:1.5;color:#3b2d86!important;margin:0 auto 22px;max-width:640px}'
+		. '.mxlp-cta{display:inline-block;padding:16px 34px;border-radius:999px;background:linear-gradient(135deg,#f3d27a,#e0a93a);color:#2a1c00!important;font-weight:800;font-size:19px;text-decoration:none!important;box-shadow:0 8px 24px rgba(224,169,58,.45)}.mxlp-cta:hover{filter:brightness(1.05)}'
+		. '.mxlp-hero .kl{margin:12px 0 0;font-size:14.5px;color:#4b3f94!important}'
+		. '.mxlp-hero .ein{margin:26px auto 0;max-width:720px;padding:16px 20px;background:#fff;border:1px solid #e4d9ff;border-left:5px solid #e0a93a;border-radius:18px;text-align:left;font-size:16px;line-height:1.55;box-shadow:0 4px 16px rgba(60,40,140,.08);color:#14112b!important}.mxlp-hero .ein *{color:#14112b!important}.mxlp-hero .ein small{display:block;margin-top:8px;font-size:14px;opacity:.85}'
+		. '.mxlp-drei{max-width:900px;margin:0 auto 30px}.mxlp-drei h2{margin:0 0 8px}.mxlp-drei>p{margin:0 0 6px}'
+		. '.mxlp-anm .mxlp-chk{display:flex!important;gap:10px;align-items:flex-start;text-align:left;line-height:1.45}.mxlp-anm .mxlp-chk input{width:20px!important;height:20px!important;min-width:20px;flex:0 0 20px;margin:2px 0 0!important;padding:0!important}.mxlp-anm .mxlp-chk span{flex:1}'
+		. '.mxlp-priv{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#efe9ff;color:#14112b!important;font-size:14.5px}'
+		. '.mxlp-fq{margin:28px 0 0}.mxlp-fq>h2{margin:0 0 10px}.mxlp-fq details{margin:0 0 10px;border-radius:16px;border:1px solid rgba(124,77,255,.45);background:#efe9ff;color:#14112b}.mxlp-fq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:15px 18px;font-weight:700;font-size:17px;color:#14112b!important}.mxlp-fq summary::-webkit-details-marker{display:none}.mxlp-fq summary::after{content:"\25BE";transition:transform .2s}.mxlp-fq details[open]>summary::after{transform:rotate(180deg)}.mxlp-fq .in{padding:0 18px 14px;line-height:1.55}.mxlp-fq .in *{color:#14112b}.mxlp-fq .in .mxnw-f small,.mxlp-fq .in .mxnw-f b{color:#14112b!important}'
+		. '.mxlp-bar{display:none}@media(max-width:560px){.mxlp-drei .mxco-kg{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.mxlp-drei .mxco-kt{padding:12px 8px!important}.mxlp-drei .mxco-kt b{font-size:15px!important}.mxlp-drei .mxco-kt p{font-size:12.5px!important}.mxlp-drei .mxco-kt .ki{font-size:24px!important}.mxlp-hero .ey{font-size:11px;padding:4px 10px}}@media(max-width:700px){.mxlp-hero{padding:28px 18px 22px;border-radius:22px}.mxlp-cta{display:block;padding:15px 18px;font-size:18px}.mxlp-bar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(20,12,50,.96);box-shadow:0 -6px 22px rgba(0,0,0,.3);transition:transform .25s}.mxlp-bar.weg{transform:translateY(120%)}.mxlp-bar a{display:block;text-align:center;padding:13px;border-radius:999px;background:linear-gradient(135deg,#f3d27a,#e0a93a);color:#2a1c00!important;font-weight:800;font-size:17px;text-decoration:none!important}.mxlp-pad{height:76px}}</style>';
+}
 function mxco_gate( $weeks = array() ) {
 	$pid = mxco_page_id();
-	$h = '<style>.mxco-willkommen.mxco-hero{max-width:900px;margin:10px auto 36px;padding:44px 40px 36px;border-radius:30px;border:1px solid #d9cffa;background:radial-gradient(420px 220px at 100% 0,rgba(243,210,122,.45),transparent 70%),radial-gradient(420px 260px at 0 100%,rgba(124,77,255,.22),transparent 70%),linear-gradient(180deg,#faf7ff,#f1ebff);box-shadow:0 14px 40px rgba(60,40,140,.14)}'
-		. '.mxco-hero .mxco-hero-i{display:block;font-size:40px;line-height:1;margin:0 0 12px}.mxco-hero h2{font-size:clamp(28px,4.4vw,42px)!important;margin:0 0 12px!important;color:#1a1048!important}'
-		. '.mxco-hero .mxco-hero-l{width:70px;height:4px;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#e0a93a);margin:0 auto 18px}.mxco-hero .mxco-w1{font-size:clamp(18px,2.2vw,22px)!important;color:#4b2fd0!important}'
-		. '.mxco-hero .mxco-w3{background:#fff!important;border:1px solid #e4d9ff!important;border-left:5px solid #e0a93a!important;text-align:left;border-radius:18px;box-shadow:0 4px 16px rgba(60,40,140,.08)}'
-		. '@media(max-width:560px){.mxco-willkommen.mxco-hero{padding:28px 18px 22px;border-radius:22px}}</style>'
-		. '<div class="mxco-willkommen mxco-hero"><span class="mxco-hero-i" aria-hidden="true">&#10024;</span><h2>Willkommen in der Matrixxer Community</h2><div class="mxco-hero-l"></div><p class="mxco-w1">Alle an einem Ort: lernen, üben, erzählen und sich austauschen.</p>'
-		. '<p>Ob du gerade erst anfängst oder schon lange unterwegs bist: Hier bist du nicht allein. Wir gehen gemeinsam ein Jahr lang Schritt für Schritt voran, und du bestimmst dein Tempo.</p>'
-		. '<p class="mxco-w3"><span aria-hidden="true">&#128140;</span> <b>Nicki &amp; Jonathan laden dich ein.</b> Wir wünschen uns, dass wir hier alle an einem Ort zusammenkommen, uns gegenseitig inspirieren und nicht mehr jeder für sich allein unterwegs ist. Komm dazu, wir freuen uns auf dich.</p></div>';
+	$h = mxco_info_html( $weeks, true, false, false, true ) . mxco_lp_css();
+	// 1. Versprechen mit Knopf
+	$h .= '<div class="mxlp-hero"><span class="ey">Kostenlos · 52 Wochen · dein Tempo</span><h2>Ein Jahr, das dich verändert: kostenlos, in deinem Tempo</h2>'
+		. '<p class="su">Lernen, üben, erzählen und sich austauschen: Alles an einem Ort, Schritt für Schritt, gemeinsam mit anderen.</p>'
+		. '<a class="mxlp-cta" href="#anmelden">Kostenlos dabei sein</a><p class="kl">Dein Journal und dein Logbuch bleiben privat.</p>'
+		. '<p class="ein"><span aria-hidden="true">&#128140;</span> <b>Nicki &amp; Jonathan laden dich ein.</b> Wir wünschen uns, dass wir hier alle an einem Ort zusammenkommen, uns gegenseitig inspirieren und nicht mehr jeder für sich unterwegs ist.<small>Nicki ist seit über 20 Jahren in der Bewusstseinsforschung tätig und hat viele Menschen auf ihrem Weg begleitet.</small></p></div>';
+	// 2. Die Wochen in drei Sätzen
+	$h .= '<div class="mxlp-drei"><h2>So läuft dein Jahr</h2><p>Jede Woche bekommst du einen <b>Impuls</b>, eine kleine <b>Aufgabe</b> und eine <b>Frage</b>. Du schreibst auf, was du erlebst, privat im Journal oder zum Austausch mit anderen. Du startest mit Woche 1, wann immer du dazukommst, und gehst in deinem Tempo.</p>'
+		. '<div class="mxco-kg"><div class="mxco-kt"><span class="ki">&#128161;</span><b>Impuls</b><p>Ein Gedanke, der dich durch die Woche trägt.</p></div><div class="mxco-kt"><span class="ki">&#9997;&#65039;</span><b>Aufgabe</b><p>Eine kleine Übung für deinen Alltag.</p></div><div class="mxco-kt"><span class="ki">&#10067;</span><b>Frage</b><p>Zum Nachdenken und Aufschreiben.</p></div></div></div>';
+	// 3. Die vier Hauptbereiche
+	$h .= function_exists( 'mxnw_gate_html' ) ? mxnw_gate_html( true ) : '';
+	// 4. Die Geschenke
 	$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
-	$h .= function_exists( 'mxnw_gate_html' ) ? mxnw_gate_html() : '';
-	$h .= mxco_info_html( $weeks, true, true, true ) . '<div class="mxk-card mxco-gate mxco-anm" id="anmelden" style="max-width:none;margin-top:22px"><h3>Kostenlos dabei sein</h3>';
+	// 5. Das Formular
+	$h .= '<div class="mxk-card mxco-gate mxco-anm mxlp-anm" id="anmelden" style="max-width:none;margin-top:22px"><h3>Kostenlos dabei sein</h3>';
 	$msgs = array( 'name' => 'Bitte gib deinen Vornamen ein.', 'email' => 'Bitte gib eine gültige E-Mail-Adresse ein.', 'passwort' => 'Das Passwort braucht mindestens 8 Zeichen.', 'vorhanden' => 'Zu dieser E-Mail-Adresse gibt es schon ein Konto. Bitte logge dich ein.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt. Bitte versuche es noch einmal.' );
 	$err = isset( $_GET['mxk_fehler'] ) ? sanitize_key( wp_unslash( $_GET['mxk_fehler'] ) ) : '';
 	if ( $err && isset( $msgs[ $err ] ) ) { $h .= '<p class="mxk-fehler">' . esc_html( $msgs[ $err ] ) . '</p>'; }
 	$h .= '<form class="mxk-reg" style="max-width:560px" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxk_register"><input type="hidden" name="kurs" value="' . (int) $pid . '">';
 	$h .= '<p><label>Vorname<br><input type="text" name="mxk_vorname" required autocomplete="given-name"></label></p>';
-	$h .= '<p><label>Nachname (optional)<br><input type="text" name="mxk_nachname" autocomplete="family-name"></label></p>';
 	$h .= '<p><label>E-Mail-Adresse<br><input type="email" name="mxk_email" required autocomplete="email"></label></p>';
 	$h .= '<p><label>Passwort (mindestens 8 Zeichen)<br><input type="password" name="mxk_pass" required minlength="8" autocomplete="new-password"></label></p>';
 	$h .= '<p style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input type="text" name="mxk_website" tabindex="-1" autocomplete="off"></label></p>';
-	$h .= '<p class="mxk-small"><label><input type="checkbox" name="mx_newsletter_optin" value="yes"> Ich möchte den kostenlosen Newsletter erhalten (jederzeit abbestellbar).</label></p>';
-	$h .= '<p><button class="mxk-btn">Kostenlos dabei sein</button></p></form>';
+	$h .= '<p class="mxk-small"><label class="mxlp-chk"><input type="checkbox" name="mx_newsletter_optin" value="yes"><span>Ich möchte den kostenlosen Newsletter erhalten (jederzeit abbestellbar).</span></label></p>';
+	$h .= '<p><button class="mxk-btn">Kostenlos dabei sein</button></p><p class="mxlp-priv">&#128274; Dein Journal und dein Logbuch bleiben privat. Nur du siehst sie, es sei denn, du teilst etwas ausdrücklich.</p></form>';
 	$h .= '<p class="mxk-small"><a href="' . esc_url( mxk_login_url_for( $pid ) ) . '">Schon ein Konto? Einloggen</a></p></div>';
+	// 6. Fragen und Antworten zum Aufklappen
+	$grid = '<div class="mxco-kg">';
+	foreach ( mxco_pfade( $weeks ) as $p ) { $grid .= '<div class="mxco-kt"><span class="nr">' . (int) $p['nr'] . '</span><br><span class="wo">Woche ' . (int) $p['von'] . ' bis ' . (int) $p['bis'] . '</span><b>' . esc_html( $p['name'] ) . '</b><span class="t">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</span></div>'; }
+	$grid .= '</div>';
+	$h .= '<section class="mxlp-fq" aria-label="Fragen und Antworten"><h2>Fragen und Antworten</h2>'
+		. '<details><summary>Was kostet die Community?</summary><div class="in"><p>Nichts. Die Community und das Jahresprogramm sind kostenlos.</p></div></details>'
+		. '<details><summary>Ist mein Journal wirklich privat?</summary><div class="in"><p>Ja. Dein Journal und dein Logbuch bleiben privat, wenn du sie nicht ausdrücklich teilst.</p></div></details>'
+		. '<details><summary>Wie läuft das Jahr ab, und welche Themen erwarten mich?</summary><div class="in"><p>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen. Du kannst alle Wochen jederzeit nachlesen und in den Wochen antworten, in denen du schon bist.</p>' . $grid . '</div></details>'
+		. '<details><summary>Muss mich jedes Thema interessieren?</summary><div class="in"><p>Der Jahresweg baut aufeinander auf: Wer im Alltag wach ist, seine Träume erinnert und innere Blockaden löst, erlebt zum Beispiel Astralreisen leichter, klarer und tiefer. Wenn dir ein Thema mal weniger liegt, mach trotzdem mit, nimm mit, was dich weiterbringt, und geh in deinem Tempo weiter.</p></div></details>'
+		. ( function_exists( 'mxnw_funktionen_liste' ) ? '<details><summary>Alle Funktionen der Community im Überblick</summary><div class="in">' . mxnw_funktionen_liste() . '</div></details>' : '' )
+		. '</section>';
 	$h .= function_exists( 'mxnw_portal_html' ) ? mxnw_portal_html() : '';
+	// Handy: schmale Leiste unten, verschwindet am Formular
+	$h .= '<div class="mxlp-pad"></div><div class="mxlp-bar" id="mxlp-bar"><a href="#anmelden">Kostenlos dabei sein</a></div><script>(function(){var b=document.getElementById("mxlp-bar"),f=document.getElementById("anmelden"),k=document.querySelector(".mxlp-cta");if(!b||!f||!("IntersectionObserver"in window))return;var s={a:false,c:false};function u(){b.classList.toggle("weg",s.a||s.c)}new IntersectionObserver(function(e){s.a=e[0].isIntersecting;u()}).observe(f);if(k)new IntersectionObserver(function(e){s.c=e[0].isIntersecting;u()}).observe(k)})();</script>';
 	return $h;
 }
 
