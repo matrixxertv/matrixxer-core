@@ -164,7 +164,7 @@ function mxbo_a_eintragen( $uid ) {
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wo, mit wem oder wann?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-sit-a', mxbo_situationen_plus(), 'Ort, Person oder Zeitpunkt auswählen …' ) . '<input type="text" id="mxbo-sit-a-e" maxlength="60" placeholder="Oder selbst eintragen: Ort, Person, Zeitpunkt" aria-label="Oder selbst eintragen: Ort, Person, Zeitpunkt">'
 		. '<button type="button" class="mxbo-go" data-k="a">+1 Aspektwechsel eintragen</button></div></div>';
 	$h = '<div class="mxbo-card"><h3>🔎 Mich selbst beobachten</h3><small>Wähle einmal am Tag den Aspekt, in dem du gerade bist. Er gilt dann als gesetzt. Jeden späteren Wechsel trägst du unten bei „Aspekt gewechselt“ ein.</small><div id="mxbo-jetzt">' . mxbo_jetzt_html( $uid ) . '</div></div>' . $h;
-	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-a">' . mxbo_heute_html( $uid, 'a' ) . '</div></div>' . mxbo_felder_html( $uid, 'a' );
+	return $h . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'aspekte' ) : '' ) . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-a">' . mxbo_heute_html( $uid, 'a' ) . '</div></div>' . mxbo_felder_html( $uid, 'a' );
 }
 
 function mxbo_a_wissen() {
@@ -233,7 +233,7 @@ function mxbo_s_eintragen( $uid ) {
 		. '<textarea id="mxbo-notiz" maxlength="300" placeholder="Was genau war los?" aria-label="Notiz"></textarea>' . ( function_exists( 'mxer_eintrag_felder' ) ? mxer_eintrag_felder( $uid ) : '' );
 	foreach ( array( 'b' => '', 'r' => 'rot', 's' => 'gold', 't' => 'blau' ) as $k => $cl ) { $a = mxbo_arten()[ $k ]; $h .= '<button type="button" class="mxbo-go ' . $cl . '" data-k="' . $k . '">' . $a[0] . ' ' . esc_html( $a[1] ) . ' eintragen</button><p class="mxbo-q" style="margin:-6px 0 12px">' . esc_html( $a[2] ) . '</p>'; }
 	$h .= '</div>';
-	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-s">' . mxbo_heute_html( $uid, 's' ) . '</div></div>' . ( function_exists( 'mxer_historie_html' ) ? mxer_historie_html( $uid, 's' ) : '' ) . mxbo_felder_html( $uid, 's' );
+	return $h . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'realitaet' ) : '' ) . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-s">' . mxbo_heute_html( $uid, 's' ) . '</div></div>' . ( function_exists( 'mxer_historie_html' ) ? mxer_historie_html( $uid, 's' ) : '' ) . mxbo_felder_html( $uid, 's' );
 }
 
 function mxbo_s_wissen() {
@@ -633,10 +633,10 @@ function mxbo_html() {
 	$erl = function_exists( 'mxer_pane' ); $sub = '<div class="mxbo-sub"><button type="button" data-s="eintragen">Eintragen</button>' . ( $erl ? '<button type="button" data-s="erlebt">👥 Wer hat was erlebt</button>' : '' ) . '<button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
 	return mxbo_css() . '<div class="mxbo" id="mxbo"><h2>🎭 Beobachter</h2><p class="mxbo-lead">Werde zum Beobachter deiner selbst: Wie oft wechselst du deine Aspekte? Wo ändert sich eine Kleinigkeit, wo springt die Realität? Nur du siehst deine Einträge.</p>'
 		. '<div class="mxbo-nav" role="tablist"><button type="button" data-t="aspekte">🎭 Aspekte</button><button type="button" data-t="spruenge">🔀 Realitätssprünge</button></div>'
-		. '<div class="mxbo-pane" data-t="aspekte">' . $sub6 . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'aspekte' ) : '' )
+		. '<div class="mxbo-pane" data-t="aspekte">' . $sub6
 		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_a_eintragen( $uid ) . '</div><div class="mxbo-sp" data-s="glaub">' . mxbo_glaub_pane( $uid ) . '</div><div class="mxbo-sp" data-s="fuehr">' . mxbo_fuehr_pane( $uid ) . '</div><div class="mxbo-sp" data-s="trigger">' . mxbo_trigger_pane( $uid ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_a_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_a_werkzeug() . '</div>'
 		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-a">' . mxbo_auswertung_html( $uid, 'a' ) . '</div></div>' . '' . '</div>'
-		. '<div class="mxbo-pane" data-t="spruenge">' . $sub . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'realitaet' ) : '' )
+		. '<div class="mxbo-pane" data-t="spruenge">' . $sub
 		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_s_eintragen( $uid ) . '</div>' . ( $erl ? '<div class="mxbo-sp" data-s="erlebt">' . mxer_pane( $uid ) . '</div>' : '' ) . '<div class="mxbo-sp" data-s="wissen">' . mxbo_s_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_s_werkzeug() . '</div>'
 		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_auswertung_html( $uid, 's' ) . '</div></div>' . '' . '</div>'
 		. '<p class="mxk-small" style="text-align:center;margin:14px 0 4px">🔒 Deine Einträge sieht nur du. Nur was du selbst mit 🌍 teilst, sehen andere.</p></div>' . $js;

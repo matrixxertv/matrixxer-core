@@ -398,6 +398,7 @@ function mxz_uebersicht( $uid ) {
 	if ( isset( $tabs['gefuehrt'] ) ) { $in['gefuehrt'] = mxz_gefuehrt_html(); }
 	if ( isset( $tabs['atem'] ) ) { $in['atem'] = mxat_html( $uid ); }
 	foreach ( $in as $k => $x ) { $h .= '<div class="mxz-pane" data-p="' . esc_attr( $k ) . '" style="display:' . ( $k === $z ? 'block' : 'none' ) . '">' . $x . '</div>'; }
+	if ( function_exists( 'mxem_karte' ) ) { $h .= mxem_karte( 'relax' ); }
 	return $h . '<script>(function(){var t=document.getElementById("mxz-tabs");if(!t)return;t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();var p=a.getAttribute("data-p");t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});document.querySelectorAll(".mxz-pane").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"});window.scrollTo(0,0)})})();</script>';
 }
 // ---------------------------------------------------------------------------
@@ -433,7 +434,6 @@ function mxz_gefuehrt_html() {
 		}
 		$h .= '<audio class="mxg-a" controls preload="none" controlslist="nodownload" data-k="' . esc_attr( $k ) . '"' . $tl . ' src="' . esc_url( $src ) . '">Dein Browser kann die Aufnahme nicht abspielen.</audio></div>';
 	}
-	if ( function_exists( 'mxem_karte' ) ) { $h .= mxem_karte( 'relax' ); }
 	return $h . '<script>(function(){var u=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',n=' . wp_json_encode( wp_create_nonce( 'mxnl_ent' ) ) . ';document.querySelectorAll("audio.mxg-a").forEach(function(a){var t0=0,sek=0;
 function stop(){if(t0){sek+=(Date.now()-t0)/1000;t0=0}if(sek>=60){var f=new FormData();f.append("action","mxnl_ent");f.append("min",Math.max(1,Math.round(sek/60)));f.append("k",a.getAttribute("data-k")||"");f.append("_ajax_nonce",n);try{fetch(u,{method:"POST",body:f,credentials:"same-origin"}).catch(function(){})}catch(e){}sek=0}}
 var ks=document.getElementById("mxg-kl"),lt=document.getElementById("mxg-lt");function kl(an){if(!window.mxKlang)return;if(!an||!ks||!ks.value){window.mxKlang("");return}if(window.mxAudioInit)window.mxAudioInit();window.mxKlang(ks.value);if(window.mxKlangLaut&&lt)window.mxKlangLaut(lt.value/100)}

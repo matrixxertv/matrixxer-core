@@ -378,6 +378,17 @@ function mxtb_trigger_block( $i, $t, $opt, $std = '' ) {
 }
 
 function mxtb_p() { return sanitize_key( wp_unslash( $_POST['p'] ?? '' ) ); }
+// Empfehlungen unter dem Speichern-Knopf: nur die Karte des gerade geöffneten Bausteins, Intimität nur bei gesetztem Haken
+function mxtb_empf_unten( $ids ) {
+	if ( ! function_exists( 'mxem_karte' ) ) { return ''; }
+	$sp = array( 'tag' => 'tagebuch', 'stim' => 'stimmung' ); $o = '';
+	foreach ( $ids as $bid ) {
+		$c = mxem_karte( $sp[ $bid ] ?? $bid ); if ( '' !== $c ) { $o .= '<div class="mxem-lb" data-for="' . esc_attr( $bid ) . '" style="display:none">' . $c . '</div>'; }
+		if ( 'zyklus' === $bid ) { $c = mxem_karte( 'intimitaet' ); if ( '' !== $c ) { $o .= '<div class="mxem-lb" data-for="zyklus" data-cond="zyk_in" style="display:none">' . $c . '</div>'; } }
+	}
+	if ( '' === $o ) { return ''; }
+	return '<div id="mxem-lbw">' . $o . '</div><script>(function(){function sync(){var pn={};document.querySelectorAll(".mxtb-pn[data-p]").forEach(function(p){pn[p.getAttribute("data-p")]=getComputedStyle(p).display!=="none"});document.querySelectorAll(".mxem-lb").forEach(function(c){var on=!!pn[c.getAttribute("data-for")],cd=c.getAttribute("data-cond");if(on&&cd){var i=document.querySelector("input[name="+cd+"]");on=!!(i&&i.checked)}c.style.display=on?"block":"none"})}document.addEventListener("click",function(){setTimeout(sync,0)});document.addEventListener("change",sync);sync()})();</script>';
+}
 function mxtb_formular( $vh = '', $v = '' ) {
 	$s = mxtb_set(); $e = mxtb_eintraege(); $d = mxtb_datum( $_GET['d'] ?? '' ); $x = isset( $e[ $d ] ) ? $e[ $d ] : array(); $f = $x['f'] ?? array();
 	$heute = wp_date( 'Y-m-d' ); $gestern = wp_date( 'Y-m-d', strtotime( $d . ' 12:00' ) - DAY_IN_SECONDS ); $morgen = wp_date( 'Y-m-d', strtotime( $d . ' 12:00' ) + DAY_IN_SECONDS );
@@ -388,11 +399,11 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$h .= '@@KACHELN@@';
 	$h .= '<form method="post" id="mxtb-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d ) . '">';
 	$h .= '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Alles Weitere darunter ist freiwillig.</p><textarea id="mxtb-tx" name="tx" style="min-height:170px" placeholder="Liebes Tagebuch …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>' . mxtb_teilen_html( 'alma_tx', 'luna_tx', ! empty( $x['tx'] ), $x, 'Diesen Tagebucheintrag' )
-		. ( function_exists( 'mxem_karte' ) ? mxem_karte( 'tagebuch' ) : '' ) . '</div><div class="mxtb-pn mxtb-b" data-p="stim" style="display:none"><h3>🙂 Stimmung und Energie</h3>' . ( function_exists( 'mxtg_stimmung_html' ) ? mxtg_stimmung_html( get_current_user_id(), $d ) : '' )
+ . '</div><div class="mxtb-pn mxtb-b" data-p="stim" style="display:none"><h3>🙂 Stimmung und Energie</h3>' . ( function_exists( 'mxtg_stimmung_html' ) ? mxtg_stimmung_html( get_current_user_id(), $d ) : '' )
 		. ( function_exists( 'mxtg_stimmung_html' ) ? '' : '<label class="mxtb-l">Wie geht es mir?</label><p class="mxk-small" style="margin:0 0 4px">Stimmung (1 = sehr schlecht, 3 = mittel, 5 = sehr gut)</p>' . mxtb_skala_html( 'st', $x['st'] ?? 0, array( '😞 1', '🙁 2', '😐 3', '🙂 4', '😊 5' ) ) )
 		. '<p class="mxk-small" style="margin:10px 0 4px">Energie (1 = leer, 3 = mittel, 5 = voller Energie)</p>' . mxtb_skala_html( 'en', $x['en'] ?? 0 )
-		. ( function_exists( 'mxem_karte' ) ? mxem_karte( 'stimmung' ) : '' ) . '</div>';
-	$n = 0; $irgendwas = false; $kach = array( array( 'tag', '📓', 'Tagebuch', ! empty( $x['tx'] ) ), array( 'stim', '🙂', 'Stimmung und Energie', ! empty( $x['st'] ) || ! empty( $x['en'] ) ) );
+		. '</div>';
+	$emp_b = array( 'tag', 'stim' ); $n = 0; $irgendwas = false; $kach = array( array( 'tag', '📓', 'Tagebuch', ! empty( $x['tx'] ) ), array( 'stim', '🙂', 'Stimmung und Energie', ! empty( $x['st'] ) || ! empty( $x['en'] ) ) );
 	foreach ( mxtb_bausteine() as $bid => $b ) {
 		if ( ! mxtb_ein( $bid, $s ) ) { continue; }
 		if ( ! $b[3] && 'zyklus' !== $bid ) { continue; }
@@ -427,7 +438,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 			if ( in_array( $k, $mehr_k, true ) ) { $mehr_h .= $fh; } else { $h .= $fh; }
 		}
 		if ( '' !== $mehr_h ) { $h .= '<details class="mxtb-det"' . ( ! empty( $f['be_koerper'] ) || ! empty( $f['be_ich'] ) || ! empty( $f['be_ich_tags'] ) || ! empty( $f['be_partner'] ) || ! empty( $f['be_partner_tags'] ) ? ' open' : '' ) . '><summary>＋ Genauer, wenn du magst</summary>' . $mehr_h . '</details>'; }
-		if ( function_exists( 'mxem_karte' ) ) { $h .= mxem_karte( array( 'zyklus' => array( 'zyklus', 'intimitaet' ) )[ $bid ] ?? $bid ); }
+		$emp_b[] = $bid;
 		$h .= '</div>';
 	}
 	foreach ( $s['eigene'] as $ei ) {
@@ -443,7 +454,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$kg .= '</div><div class="mxk-card" id="mxtb-fc" style="display:' . ( '' === $p0 ? 'none' : 'block' ) . '">';
 	$h = str_replace( '@@KACHELN@@', $kg, $h );
 	$h = str_replace( 'data-p="' . $p0 . '" style="display:none"', 'data-p="' . $p0 . '" style="display:block"', $h );
-	$h .= '<input type="hidden" name="p" id="mxtb-p" value="' . esc_attr( $p0 ) . '"><p id="mxtb-save" style="margin:20px 0 0;display:' . ( '' === $p0 ? 'none' : 'block' ) . '"><button class="mxk-btn">Speichern</button></p></form></div><div id="mxtb-vp" style="display:' . ( '' === $v ? 'none' : 'block' ) . '"><div id="mxtb-vpin">' . $vh . '</div></div>';
+	$h .= '<input type="hidden" name="p" id="mxtb-p" value="' . esc_attr( $p0 ) . '"><p id="mxtb-save" style="margin:20px 0 0;display:' . ( '' === $p0 ? 'none' : 'block' ) . '"><button class="mxk-btn">Speichern</button></p>' . mxtb_empf_unten( $emp_b ) . '</form></div><div id="mxtb-vp" style="display:' . ( '' === $v ? 'none' : 'block' ) . '"><div id="mxtb-vpin">' . $vh . '</div></div>';
 	$h .= '<script>(function(){var g=document.getElementById("mxtb-kg");if(!g)return;var fc=document.getElementById("mxtb-fc"),vp=document.getElementById("mxtb-vp"),vi=document.getElementById("mxtb-vpin"),sv=document.getElementById("mxtb-save"),pi=document.getElementById("mxtb-p");'
 		. 'function zu(){g.querySelectorAll(".mxtb-k").forEach(function(x){x.classList.remove("on")});fc.style.display="none";sv.style.display="none";vp.style.display="none";document.querySelectorAll(".mxtb-pn").forEach(function(x){x.style.display="none"})}'
 		. 'function pane(p){var b=g.querySelector("[data-p=\\""+p+"\\"]"),was=b.classList.contains("on");zu();if(was)return;b.classList.add("on");fc.style.display="block";sv.style.display="block";var n=document.querySelector(".mxtb-pn[data-p=\\""+p+"\\"]");if(n)n.style.display="block";if(pi)pi.value=p}'

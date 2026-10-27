@@ -144,8 +144,8 @@ function mxem_karte( $stellen ) {
 	foreach ( (array) $stellen as $stelle ) {
 		if ( empty( $S[ $stelle ] ) ) { continue; }
 		$kand = array(); foreach ( $S[ $stelle ] as $kws ) { $id = mxem_finde( $kws ); if ( $id && ! mxem_gehoert( $uid, $id ) && ! isset( $gezeigt[ $id ] ) ) { $kand[] = $id; } }
-		$wahl = 0; if ( $kand ) { $wahl = $kand[ (int) wp_date( 'z' ) % count( $kand ) ]; }
-		if ( ! $wahl ) { foreach ( mxem_ausweich() as $kws ) { $id = mxem_finde( $kws ); if ( $id && ! mxem_gehoert( $uid, $id ) && ! isset( $gezeigt[ $id ] ) ) { $wahl = $id; break; } } }
+		$wahl = 0; if ( $kand ) { $wahl = $kand[0]; }
+		if ( ! $wahl && 'flux' !== $stelle ) { foreach ( mxem_ausweich() as $kws ) { $id = mxem_finde( $kws ); if ( $id && ! mxem_gehoert( $uid, $id ) && ! isset( $gezeigt[ $id ] ) ) { $wahl = $id; break; } } }
 		if ( ! $wahl ) { continue; }
 		$gezeigt[ $wahl ] = 1; $P = mxem_produkte(); $p = $P[ $wahl ]; $bild = get_the_post_thumbnail_url( $wahl, 'large' ); $satz = mxem_satz( $wahl );
 		$link = '<a class="kn mxem-l" data-p="' . (int) $wahl . '" href="' . esc_url( $p['link'] ) . '" target="_blank" rel="noopener">Ansehen</a>';
