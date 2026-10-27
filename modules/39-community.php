@@ -561,6 +561,7 @@ function mxco_shortcode() {
 	if ( $anz >= 2 ) { $an = '<div class="mxk-card mxco-anz"><p class="mxk-small" style="margin:0">' . ( $w === $cur ? 'Du und ' . ( $anz - 1 ) . ( 2 === $anz ? ' weitere Person sind' : ' weitere Personen sind' ) . ' gerade in dieser Woche.' : $anz . ' Personen sind gerade in dieser Woche.' ) . '</p></div>'; }
 	if ( $inf && $an ) { $main .= '<div class="mxco-zwei2 mxco-info2"><div>' . $inf . '</div><div>' . $an . '</div></div>'; } else { $main .= $inf . $an; }
 	$main .= mxco_beitraege_kachel();
+	if ( function_exists( 'mxem_karte' ) ) { $main .= mxem_karte( 'woche' ); }
 	return mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div>' . mxco_programm_spalten( $weeks, $cur, $w ) );
 }
 

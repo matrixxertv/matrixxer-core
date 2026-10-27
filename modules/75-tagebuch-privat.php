@@ -331,7 +331,7 @@ function mxtb_html( $uid ) {
 	if ( isset( $m[ $meld ] ) ) { $h .= '<p class="' . ( 'leer' === $meld ? 'mxk-fehler' : 'mxk-msg' ) . '">' . esc_html( $m[ $meld ] ) . '</p>'; }
 	$vh = '';
 	if ( 'verlauf' === $v ) { $vh = mxtb_verlauf(); } elseif ( 'muster' === $v ) { $vh = mxtb_muster(); } elseif ( 'einst' === $v ) { $vh = mxtb_einstellungen(); } else { $v = ''; }
-	$em = ''; if ( function_exists( 'mxem_hinweis_themen' ) ) { $an = (array) ( mxtb_set()['an'] ?? array() ); $t = array(); if ( in_array( 'koerper', $an, true ) ) { $t[] = 'koerper'; } if ( in_array( 'beziehung', $an, true ) ) { $t[] = 'beziehung'; } if ( in_array( 'zyklus', $an, true ) ) { $t[] = 'zyklus'; $t[] = 'intimitaet'; } $em = mxem_hinweis_themen( $t ); }
+	$em = ''; if ( false && function_exists( 'mxem_hinweis_themen' ) ) { $an = (array) ( mxtb_set()['an'] ?? array() ); $t = array(); if ( in_array( 'koerper', $an, true ) ) { $t[] = 'koerper'; } if ( in_array( 'beziehung', $an, true ) ) { $t[] = 'beziehung'; } if ( in_array( 'zyklus', $an, true ) ) { $t[] = 'zyklus'; $t[] = 'intimitaet'; } $em = mxem_hinweis_themen( $t ); }
 	return $h . mxtb_formular( $vh, $v ) . $em . '</div>';
 }
 
@@ -388,10 +388,10 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$h .= '@@KACHELN@@';
 	$h .= '<form method="post" id="mxtb-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d ) . '">';
 	$h .= '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Alles Weitere darunter ist freiwillig.</p><textarea id="mxtb-tx" name="tx" style="min-height:170px" placeholder="Liebes Tagebuch …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>' . mxtb_teilen_html( 'alma_tx', 'luna_tx', ! empty( $x['tx'] ), $x, 'Diesen Tagebucheintrag' )
-		. '</div><div class="mxtb-pn mxtb-b" data-p="stim" style="display:none"><h3>🙂 Stimmung und Energie</h3>' . ( function_exists( 'mxtg_stimmung_html' ) ? mxtg_stimmung_html( get_current_user_id(), $d ) : '' )
+		. ( function_exists( 'mxem_karte' ) ? mxem_karte( 'tagebuch' ) : '' ) . '</div><div class="mxtb-pn mxtb-b" data-p="stim" style="display:none"><h3>🙂 Stimmung und Energie</h3>' . ( function_exists( 'mxtg_stimmung_html' ) ? mxtg_stimmung_html( get_current_user_id(), $d ) : '' )
 		. ( function_exists( 'mxtg_stimmung_html' ) ? '' : '<label class="mxtb-l">Wie geht es mir?</label><p class="mxk-small" style="margin:0 0 4px">Stimmung (1 = sehr schlecht, 3 = mittel, 5 = sehr gut)</p>' . mxtb_skala_html( 'st', $x['st'] ?? 0, array( '😞 1', '🙁 2', '😐 3', '🙂 4', '😊 5' ) ) )
 		. '<p class="mxk-small" style="margin:10px 0 4px">Energie (1 = leer, 3 = mittel, 5 = voller Energie)</p>' . mxtb_skala_html( 'en', $x['en'] ?? 0 )
-		. '</div>';
+		. ( function_exists( 'mxem_karte' ) ? mxem_karte( 'stimmung' ) : '' ) . '</div>';
 	$n = 0; $irgendwas = false; $kach = array( array( 'tag', '📓', 'Tagebuch', ! empty( $x['tx'] ) ), array( 'stim', '🙂', 'Stimmung und Energie', ! empty( $x['st'] ) || ! empty( $x['en'] ) ) );
 	foreach ( mxtb_bausteine() as $bid => $b ) {
 		if ( ! mxtb_ein( $bid, $s ) ) { continue; }
@@ -427,6 +427,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 			if ( in_array( $k, $mehr_k, true ) ) { $mehr_h .= $fh; } else { $h .= $fh; }
 		}
 		if ( '' !== $mehr_h ) { $h .= '<details class="mxtb-det"' . ( ! empty( $f['be_koerper'] ) || ! empty( $f['be_ich'] ) || ! empty( $f['be_ich_tags'] ) || ! empty( $f['be_partner'] ) || ! empty( $f['be_partner_tags'] ) ? ' open' : '' ) . '><summary>＋ Genauer, wenn du magst</summary>' . $mehr_h . '</details>'; }
+		if ( function_exists( 'mxem_karte' ) ) { $h .= mxem_karte( array( 'zyklus' => array( 'zyklus', 'intimitaet' ) )[ $bid ] ?? $bid ); }
 		$h .= '</div>';
 	}
 	foreach ( $s['eigene'] as $ei ) {

@@ -164,6 +164,7 @@ function mxax_html( $uid ) {
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxax_act"><input type="hidden" name="do" value="neu">' . wp_nonce_field( 'mxax_act', '_wpnonce', true, false )
 		. '<div class="mxax-k"><label>Thema<select name="neuthema">' . $o . '</select></label></div><textarea name="text" rows="4" maxlength="2000" placeholder="Was möchtest du teilen oder fragen?" required></textarea><button class="mxk-btn">Veröffentlichen</button></form></details>';
 	if ( function_exists( 'mxlk_themen_reihe' ) ) { $h .= mxlk_themen_reihe( $f, $uid ); }
+	if ( function_exists( 'mxem_karte' ) ) { $h .= mxem_karte( 'austausch' ); }
 	$n = max( 1, min( 10, (int) ( $_GET['aseite'] ?? 1 ) ) ); $per = 10;
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxax_t( 'post' ) . ( $f ? ' WHERE geloescht IS NULL AND thema=%s' : ' WHERE geloescht IS NULL AND %s=%s' ) . ' ORDER BY datum DESC LIMIT %d', $f ? array( $f, $per * $n + 1 ) : array( '1', '1', $per * $n + 1 ) ) );
 	$more = count( $rows ) > $per * $n; $rows = array_slice( $rows, 0, $per * $n ); $lk = function_exists( 'mxlk_btn' );

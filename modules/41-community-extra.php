@@ -206,7 +206,7 @@ function mxcb_fq_html( $uid ) {
 	return $h;
 }
 add_filter( 'mxco_tabs', function ( $t ) { $t['flux'] = array( 'Frage an FLUX', mxco_url( array( 'ansicht' => 'flux' ) ) ); return $t; } );
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'flux' === $ans ? mxcb_fq_html( $uid ) : $x; }, 10, 3 );
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'flux' === $ans ? mxcb_fq_html( $uid ) . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'flux' ) : '' ) : $x; }, 10, 3 );
 
 function mxcb_fq_mail_antwort( $id, $a, $t ) {
 	if ( '' === $a && '' === $t ) { return; }
