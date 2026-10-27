@@ -58,7 +58,7 @@ function mxnl_lehrplan() {
 		4 => array( 'Traumzeichen finden', "Viele Träume haben Wiederholungen: dieselben Orte, Menschen, Dinge oder Gefühle. Das sind deine Traumzeichen.\nWenn du sie kennst, kannst du sie tagsüber üben: Immer wenn du so etwas siehst, machst du einen Check. Dasselbe Zeichen im Traum wird dann zum Weckruf.", 'Lies dein Traumprotokoll der letzten Zeit und trag mindestens drei Traumzeichen unter „Traumzeichen“ ein. Achte in den nächsten Tagen auf sie im Alltag.' ),
 		5 => array( 'Das Traumfenster', "Gegen Ende der Nacht werden die Träume länger und lebendiger. Wer dann kurz wach wird, hat die besten Chancen auf einen Klartraum.\nDer Wecker-Plan rechnet dir aus, wann das Fenster ist. Nach dem Aufwachen bleibst du kurz wach, wiederholst deine Absicht und schläfst mit dem Gedanken wieder ein: Beim nächsten Traum erkenne ich es.", 'Rechne dir mit dem Wecker-Plan zwei Weckzeiten aus und probiere eine davon aus. Danach Stichwort aufschreiben. Wenn die Nacht zu kurz wird, lass es lieber, Schlaf geht vor.' ),
 		6 => array( 'Bewusst bleiben', "Klarträume werden stabiler, wenn du tagsüber öfter bewusst bist. Wer im Alltag spürt, wo er ist und was er fühlt, tut das auch im Traum leichter.\nBei jedem Check: kurz anhalten, Körper spüren, Atem bemerken, schauen, was um dich ist.", 'Tippe jeden Tag mindestens fünf Mal „Bewusst geworden“ und mach dazu eine kleine Atempause. Atmen findest du in der Community.' ),
-		7 => array( 'Im Traum stabil bleiben', "Wenn du im Traum erkennst, dass du träumst, ist die größte Herausforderung, ruhig zu bleiben. Aufregung weckt dich oft auf.\nMit diesen Dingen bleibst du dran: Hände aneinander reiben, den Boden spüren, in Ruhe schauen, dem Traum etwas Zeit geben. Und du musst nichts erreichen. Schauen und staunen reicht.", 'Stell dir jeden Abend vor, wie du im Traum erkennst, dass du träumst, ruhig atmest und die Hände reibst. Wenn es passiert, trage es im Zähler „Klartraum-Momente“ ein.' ),
+		7 => array( 'Im Traum stabil bleiben', "Wenn du im Traum erkennst, dass du träumst, ist die größte Herausforderung, ruhig zu bleiben. Aufregung weckt dich oft auf.\nMit diesen Dingen bleibst du dran: Hände aneinander reiben, den Boden spüren, in Ruhe schauen, dem Traum etwas Zeit geben. Und du musst nichts erreichen. Schauen und staunen reicht.", 'Stell dir jeden Abend vor, wie du im Traum erkennst, dass du träumst, ruhig atmest und die Hände reibst. Wenn es passiert, trage es im Zähler unter „Klartraum“ ein.' ),
 		8 => array( 'Rückblick und nächster Schritt', "Schau dir an, was seit deinem Start passiert ist. Die Kurve zeigt dir, wie sich deine Traumerinnerung entwickelt hat, und die Zähler, wie oft du dran warst.\nFrag dich: Was hat bei mir am meisten gewirkt? Was lasse ich bleiben, was mache ich weiter?", 'Sieh dir die Kurve an und schreib auf, welche zwei Gewohnheiten du behältst. Wenn du tiefer gehen willst: Das Portal (ab 2027) bietet persönlichen Einzelunterricht mit Luna.' ),
 	);
 }
@@ -117,7 +117,7 @@ function mxnl_nav( $n ) {
 	foreach ( $t as $k => $l ) { $p = explode( ' ', $l, 2 ); $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( mxnl_url( $k ) ) . '"><span class="e">' . esc_html( $p[0] ) . '</span> ' . esc_html( $p[1] ) . '</a>'; }
 	return $h . '</nav>';
 }
-// Klartraum-Moment (Knopf im Reality-Check-Zaehler) traegt den Tag auch im Traumjournal als Klartraum ein
+// Klartraum (Knopf im Reality-Check-Zaehler) traegt den Tag auch im Traumjournal als Klartraum ein
 add_action( 'mxz_klartraum_moment', function ( $uid, $tag ) {
 	if ( ! function_exists( 'mxtr_t' ) ) { return; }
 	global $wpdb; $e = $wpdb->get_row( $wpdb->prepare( 'SELECT id, art FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
@@ -137,7 +137,7 @@ function mxnl_zaehler_karte( $slug, $icon ) {
 }
 
 // Klartraum-Momente: eigene Karte (getrennt vom Reality Check) mit drei Mini-Buttons
-function mxnl_klar_arten() { return array( 'b' => array( 'Klartraum-Moment', 'Klartraum-Momente', 'Klartraum-Moment' ), 'p' => array( 'Präluzid', 'Präluzid', 'Präluzid (kurz davor)' ), 'z' => array( 'Traumzeichen', 'Traumzeichen', 'Traumzeichen aufgetaucht, aber nicht luzid geworden' ) ); }
+function mxnl_klar_arten() { return array( 'b' => array( 'Klartraum', 'Klarträume', 'Klartraum' ), 'p' => array( 'Präluzid', 'Präluzid', 'Präluzid (kurz davor)' ), 'z' => array( 'Traumzeichen', 'Traumzeichen', 'Traumzeichen aufgetaucht, aber nicht luzid geworden' ) ); }
 function mxnl_klar_summen( $uid, $tage = 7 ) {
 	$o = array( 'b' => 0, 'p' => 0, 'z' => 0 ); if ( ! function_exists( 'mxz_summen' ) ) { return $o; }
 	$von = wp_date( 'Y-m-d', current_time( 'timestamp' ) - ( $tage - 1 ) * DAY_IN_SECONDS );
@@ -146,13 +146,13 @@ function mxnl_klar_summen( $uid, $tage = 7 ) {
 }
 function mxnl_klar_zeile() {
 	$n = mxnl_klar_summen( get_current_user_id() ); $teil = array(); if ( $n['p'] ) { $teil[] = $n['p'] . ' präluzid'; } if ( $n['z'] ) { $teil[] = $n['z'] . ' Traumzeichen'; }
-	return '<span class="mxk-small mxnl-klz" style="display:block;margin-top:4px">✨ ' . (int) $n['b'] . ' Klartraum-' . ( 1 === $n['b'] ? 'Moment' : 'Momente' ) . ' in 7 Tagen' . ( $teil ? ' · ' . esc_html( implode( ' · ', $teil ) ) : '' ) . '</span>';
+	return '<span class="mxk-small mxnl-klz" style="display:block;margin-top:4px">✨ ' . (int) $n['b'] . ' ' . ( 1 === $n['b'] ? 'Klartraum' : 'Klarträume' ) . ' in 7 Tagen' . ( $teil ? ' · ' . esc_html( implode( ' · ', $teil ) ) : '' ) . '</span>';
 }
 // Luna bekommt die drei Ereignisarten
 add_filter( 'mxkt_system_extra', function ( $s ) {
 	$u = get_current_user_id(); if ( ! $u ) { return $s; }
 	$a = mxnl_klar_summen( $u, 7 ); $b = mxnl_klar_summen( $u, 30 ); if ( ! array_sum( $b ) ) { return $s; }
-	return $s . "\nIhre Traumereignisse aus dem Zähler (sie tippt sie nach dem Aufwachen ein): letzte 7 Tage: " . $a['b'] . ' Klartraum-Momente, ' . $a['p'] . ' präluzid (kurz davor), ' . $a['z'] . ' Mal ein Traumzeichen ist aufgetaucht, ohne dass sie luzid wurde. Letzte 30 Tage: ' . $b['b'] . ' / ' . $b['p'] . ' / ' . $b['z'] . ". Nutze das: Traumzeichen ohne Luzidität und präluzide Träume zeigen, dass die Methode greift und nur der letzte Schritt fehlt.\n";
+	return $s . "\nIhre Traumereignisse aus dem Zähler (sie tippt sie nach dem Aufwachen ein): letzte 7 Tage: " . $a['b'] . ' Klarträume, ' . $a['p'] . ' präluzid (kurz davor), ' . $a['z'] . ' Mal ein Traumzeichen ist aufgetaucht, ohne dass sie luzid wurde. Letzte 30 Tage: ' . $b['b'] . ' / ' . $b['p'] . ' / ' . $b['z'] . ". Nutze das: Traumzeichen ohne Luzidität und präluzide Träume zeigen, dass die Methode greift und nur der letzte Schritt fehlt.\n";
 }, 10, 1 );
 function mxnl_heute() {
 	$ticks = mxnl_ticks_heute(); $plan = mxnl_plan(); $n = count( $ticks );

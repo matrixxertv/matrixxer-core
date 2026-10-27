@@ -101,7 +101,8 @@ function mxbo_heute_html( $uid, $g = 'a' ) {
 	$h .= '<ul class="mxbo-liste">';
 	foreach ( $heut as $x ) {
 		$a = $arten[ $x['k'] ] ?? array( '•', '' );
-		$h .= '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b>' . ( '' !== $x['w'] ? ': ' . esc_html( $x['w'] ) : '' ) . '<small>' . esc_html( wp_date( 'H:i', (int) $x['ts'] ) ) . ' Uhr' . ( ! empty( $x['o'] ) ? ' · ' . esc_html( $x['o'] ) : '' ) . ( '' !== $x['t'] ? ' · ' . esc_html( $x['t'] ) : '' ) . '</small></span><button type="button" class="x" data-id="' . esc_attr( $x['id'] ) . '" aria-label="Eintrag löschen">✕</button></li>';
+		$h .= '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b>' . ( '' !== $x['w'] ? ': ' . esc_html( $x['w'] ) : '' ) . '<small>' . esc_html( wp_date( 'H:i', (int) $x['ts'] ) ) . ' Uhr' . ( ! empty( $x['o'] ) ? ' · ' . esc_html( $x['o'] ) : '' ) . ( '' !== $x['t'] ? ' · ' . esc_html( $x['t'] ) : '' ) . '</small></span>' . ( function_exists( 'mxer_btns' ) && ( $bf = mxer_btns( $x ) ) ? $bf[0] : '' ) . '<button type="button" class="x" data-id="' . esc_attr( $x['id'] ) . '" aria-label="Eintrag löschen">✕</button>' . ( ! empty( $bf ) && is_array( $bf ) ? $bf[1] : '' ) . '</li>';
+		$bf = null;
 	}
 	return $h . '</ul>';
 }
@@ -227,7 +228,7 @@ function mxbo_s_eintragen( $uid ) {
 		. '<textarea id="mxbo-notiz" maxlength="300" placeholder="Was genau war los?" aria-label="Notiz"></textarea>';
 	foreach ( array( 'b' => '', 'r' => 'rot', 's' => 'gold' ) as $k => $cl ) { $a = mxbo_arten()[ $k ]; $h .= '<button type="button" class="mxbo-go ' . $cl . '" data-k="' . $k . '">' . $a[0] . ' ' . esc_html( $a[1] ) . ' eintragen</button><p class="mxbo-q" style="margin:-6px 0 12px">' . esc_html( $a[2] ) . '</p>'; }
 	$h .= '</div>';
-	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-s">' . mxbo_heute_html( $uid, 's' ) . '</div></div>' . mxbo_felder_html( $uid, 's' );
+	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-s">' . mxbo_heute_html( $uid, 's' ) . '</div></div>' . ( function_exists( 'mxer_historie_html' ) ? mxer_historie_html( $uid, 's' ) : '' ) . mxbo_felder_html( $uid, 's' );
 }
 
 function mxbo_s_wissen() {
@@ -617,16 +618,16 @@ function mxbo_html() {
 		. 'R.addEventListener("click",function(e){var tx=e.target.closest(".nx[data-tid]");if(tx){e.preventDefault();if(confirm("Trigger löschen?"))ax({action:"mxbo_tdel",tid:tx.getAttribute("data-tid")},function(d){put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus)})}});'
 		. '})();</script>';
 	$sub6 = '<div class="mxbo-sub mxbo-sub6"><button type="button" data-s="eintragen">Eintragen</button><button type="button" data-s="glaub">Glaubenssätze</button><button type="button" data-s="fuehr">Versöhnung &amp; Führung</button><button type="button" data-s="trigger">⚡ Trigger</button><button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
-	$sub = '<div class="mxbo-sub"><button type="button" data-s="eintragen">Eintragen</button><button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
+	$erl = function_exists( 'mxer_pane' ); $sub = '<div class="mxbo-sub"><button type="button" data-s="eintragen">Eintragen</button>' . ( $erl ? '<button type="button" data-s="erlebt">👥 Wer hat was erlebt</button>' : '' ) . '<button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
 	return mxbo_css() . '<div class="mxbo" id="mxbo"><h2>🎭 Beobachter</h2><p class="mxbo-lead">Werde zum Beobachter deiner selbst: Wie oft wechselst du deine Aspekte? Wo ändert sich eine Kleinigkeit, wo springt die Realität? Nur du siehst deine Einträge.</p>'
 		. '<div class="mxbo-nav" role="tablist"><button type="button" data-t="aspekte">🎭 Aspekte</button><button type="button" data-t="spruenge">🔀 Realitätssprünge</button></div>'
 		. '<div class="mxbo-pane" data-t="aspekte">' . $sub6
 		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_a_eintragen( $uid ) . '</div><div class="mxbo-sp" data-s="glaub">' . mxbo_glaub_pane( $uid ) . '</div><div class="mxbo-sp" data-s="fuehr">' . mxbo_fuehr_pane( $uid ) . '</div><div class="mxbo-sp" data-s="trigger">' . mxbo_trigger_pane( $uid ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_a_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_a_werkzeug() . '</div>'
 		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-a">' . mxbo_auswertung_html( $uid, 'a' ) . '</div></div>' . ( function_exists( 'mxem_hinweis_html' ) ? mxem_hinweis_html( 'trigger' ) : '' ) . '</div>'
 		. '<div class="mxbo-pane" data-t="spruenge">' . $sub
-		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_s_eintragen( $uid ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_s_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_s_werkzeug() . '</div>'
+		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_s_eintragen( $uid ) . '</div>' . ( $erl ? '<div class="mxbo-sp" data-s="erlebt">' . mxer_pane( $uid ) . '</div>' : '' ) . '<div class="mxbo-sp" data-s="wissen">' . mxbo_s_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_s_werkzeug() . '</div>'
 		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_auswertung_html( $uid, 's' ) . '</div></div>' . ( function_exists( 'mxem_hinweis_html' ) ? mxem_hinweis_html( 'beobachter' ) : '' ) . '</div>'
-		. '<p class="mxk-small" style="text-align:center;margin:14px 0 4px">🔒 Nur du siehst deine Einträge.</p></div>' . $js;
+		. '<p class="mxk-small" style="text-align:center;margin:14px 0 4px">🔒 Deine Einträge sieht nur du. Nur was du selbst mit 🌍 teilst, sehen andere.</p></div>' . $js;
 }
 
 

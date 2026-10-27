@@ -45,7 +45,7 @@ add_action( 'delete_user', function ( $uid ) { global $wpdb; $wpdb->delete( mxz_
 function mxz_arten() { return array( 'tipp' => 'Tippen (ein Tipp = +1)', 'minuten' => 'Minuten (Timer oder Eingabe)', 'tagesmal' => 'Einmal pro Tag abhaken', 'erfolg' => 'Versuch und Erfolg' ); }
 function mxz_standard() {
 	return array(
-		array( 'slug' => 'reality', 'titel' => 'Reality Check', 'icon' => '👁', 'art' => 'tipp', 'knopf' => 'Reality Check gemacht', 'knopf2' => 'Ich habe gemerkt: Ich träume!', 'label2' => 'Klartraum-Momente', 'ziel' => 10, 'aktiv' => 1, 'anker' => 1, 'gemeinsam' => 1,
+		array( 'slug' => 'reality', 'titel' => 'Reality Check', 'icon' => '👁', 'art' => 'tipp', 'knopf' => 'Reality Check gemacht', 'knopf2' => 'Klartraum', 'label2' => 'Klarträume', 'ziel' => 10, 'aktiv' => 1, 'anker' => 1, 'gemeinsam' => 1,
 			'hilfe' => "Such dir einen Anker: einen Ort oder ein Ereignis, das in deinen Träumen oft vorkommt, zum Beispiel eine Toilette. Jedes Mal, wenn du im Alltag dort bist, machst du einen Reality Check. So machst du ihn irgendwann auch im Traum.\nHalte inne und frage dich ernsthaft: „Träume ich gerade?“ Dann prüfe wirklich:\nSchau auf deine Hände. Sind es normale Hände mit fünf Fingern?\nLies einen Text, schau weg und lies ihn nochmal. Bleibt er gleich?\nHalte dir die Nase zu und versuche zu atmen. Geht es trotzdem?\nTippe erst, wenn du es wirklich geprüft hast. Zehn echte am Tag sind besser als dreißig im Vorbeigehen." ),
 		array( 'slug' => 'bewusst', 'titel' => 'Bewusst geworden', 'icon' => '🌟', 'art' => 'tipp', 'knopf' => 'Ich bin bewusst', 'knopf2' => '', 'label2' => '', 'ziel' => 10, 'aktiv' => 1, 'gemeinsam' => 1,
 			'hilfe' => "Wie oft wirst du heute bewusst? Tippe, wenn du dich aus dem Autopiloten holst:\nIch bemerke meinen Atem.\nIch spüre meinen Körper.\nIch merke, wo meine Gedanken gerade sind.\nEin Moment reicht. Es geht um das Aufwachen, nicht um Perfektion." ),
@@ -64,7 +64,7 @@ function mxz_standard() {
 function mxz_liste( $nur_aktive = true ) {
 	$d = get_option( 'mxz_def', false ); if ( ! is_array( $d ) || ! $d ) { $d = mxz_standard(); }
 	$o = array();
-	foreach ( $d as $c ) { if ( empty( $c['slug'] ) ) { continue; } $c += array( 'titel' => '', 'icon' => '', 'art' => 'tipp', 'knopf' => 'Tippen', 'knopf2' => '', 'label2' => '', 'ziel' => 10, 'hilfe' => '', 'aktiv' => 1, 'anker' => 0, 'gemeinsam' => 0 ); if ( $nur_aktive && ( empty( $c['aktiv'] ) || 'einschlafen' === $c['slug'] || 'austritte' === $c['slug'] ) ) { continue; } /* Einschlaf-Intention steckt jetzt im Traumprotokoll */ if ( 'reality' === $c['slug'] && 'Ich habe gemerkt: Ich träume!' === $c['knopf2'] ) { $c['knopf2'] = 'Klartraum-Moment (letzte Nacht)'; } $o[ $c['slug'] ] = $c; }
+	foreach ( $d as $c ) { if ( empty( $c['slug'] ) ) { continue; } $c += array( 'titel' => '', 'icon' => '', 'art' => 'tipp', 'knopf' => 'Tippen', 'knopf2' => '', 'label2' => '', 'ziel' => 10, 'hilfe' => '', 'aktiv' => 1, 'anker' => 0, 'gemeinsam' => 0 ); if ( $nur_aktive && ( empty( $c['aktiv'] ) || 'einschlafen' === $c['slug'] || 'austritte' === $c['slug'] ) ) { continue; } /* Einschlaf-Intention steckt jetzt im Traumprotokoll */ if ( 'reality' === $c['slug'] ) { if ( in_array( $c['knopf2'], array( 'Ich habe gemerkt: Ich träume!', 'Klartraum-Moment (letzte Nacht)', 'Klartraum-Moment' ), true ) ) { $c['knopf2'] = 'Klartraum'; } if ( 'Klartraum-Momente' === $c['label2'] ) { $c['label2'] = 'Klarträume'; } } $o[ $c['slug'] ] = $c; }
 	return $o;
 }
 function mxz_c( $slug ) { $l = mxz_liste(); return $l[ $slug ] ?? null; }
