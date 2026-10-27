@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-27' => array(
+			array( 'neu', '<b>Entwurf sichern</b>: Was du im Traumjournal, im Logbuch oder im Tagebuch schreibst, wird alle 30 Sekunden zwischengespeichert. Bricht etwas ab, zum Beispiel durch eine Sicherheitsabfrage, steht dein Text beim nächsten Öffnen wieder da.' ),
 			array( 'neu', '<b>Empfehlungen</b>: passende Essenzen und Kurse stehen jetzt als auffällige Karte mit Bild und Knopf an den passenden Stellen, zum Beispiel im Beobachter, Logbuch, Nachtlabor, Relax und im Austausch. Was du schon hast, siehst du nicht noch einmal.' ),
 			array( 'neu', '<b>Beobachter, Realitätssprünge</b>: Einträge lassen sich jetzt ändern (Art, Text, Datum, Uhrzeit) und löschen. Beim Eintragen kannst du angeben, wann es war, und den Eintrag gleich mit der Community teilen, mit Vornamen oder anonym. Unter „Alle Einträge“ stehen alle früheren nach Jahr, Monat und Woche.' ),
 			array( 'neu', '<b>Beobachter, Wer hat was erlebt</b>: neuer Reiter mit den geteilten Erlebnissen der Community, getrennt nach Bewusstseinsbrüchen, Realitätsbrüchen, Realitätssprüngen und Traumzeichen im Alltag. Mit ❤ Like, „🙋 Kenne ich“ und roten neu-Markierungen. Im Austausch gibt es dafür die Kategorie „Realität“, dort können andere antworten.' ),
