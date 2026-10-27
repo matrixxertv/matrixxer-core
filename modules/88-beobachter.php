@@ -53,7 +53,11 @@ add_action( 'wp_ajax_mxbo_add', function () {
 	$o = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['o'] ?? '' ) ) ), 0, 60 );
 	$e = mxbo_alle( $uid ); $heute = mxbo_tag( time() ); $n = 0; foreach ( $e as $x ) { if ( mxbo_tag( $x['ts'] ) === $heute ) { $n++; } }
 	if ( $n >= 150 ) { wp_send_json_error( 'Für heute reicht es. Bis morgen!' ); }
-	$e[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 'k' => $k, 'w' => $w, 't' => $no, 'o' => $o ); mxbo_speichern( $uid, $e );
+	$ts = time(); $d = sanitize_text_field( wp_unslash( $_POST['d'] ?? '' ) ); $zz = sanitize_text_field( wp_unslash( $_POST['z'] ?? '' ) );
+	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) ) { if ( ! preg_match( '/^\d{1,2}:\d{2}$/', $zz ) ) { $zz = '12:00'; } try { $nt = ( new DateTime( $d . ' ' . $zz . ':00', wp_timezone() ) )->getTimestamp(); if ( $nt <= time() + 60 && $nt > time() - 1200 * DAY_IN_SECONDS ) { $ts = $nt; } } catch ( Exception $ex ) {} }
+	$nid = substr( md5( $uid . microtime() ), 0, 10 );
+	$e[] = array( 'id' => $nid, 'ts' => $ts, 'k' => $k, 'w' => $w, 't' => $no, 'o' => $o ); mxbo_speichern( $uid, $e );
+	if ( ! empty( $_POST['sh'] ) && function_exists( 'mxer_teilen' ) && in_array( $k, array( 'b', 'r', 's' ), true ) ) { mxer_teilen( $uid, $nid, '', ! empty( $_POST['an'] ) && '1' === (string) $_POST['an'] ); }
 	wp_send_json_success( mxbo_antwort( $uid ) );
 } );
 add_action( 'wp_ajax_mxbo_del', function () {
@@ -97,7 +101,7 @@ function mxbo_heute_html( $uid, $g = 'a' ) {
 	foreach ( $ks as $k ) { $a = $arten[ $k ]; $h .= '<div><i>' . $a[0] . '</i><b>' . (int) $z[ $k ] . '</b><span>' . esc_html( 'a' === $k ? 'Aspektwechsel heute' : $a[1] ) . '</span></div>'; }
 	$h .= '</div>';
 	$heut = array_reverse( array_filter( $e, function ( $x ) use ( $heute, $ks ) { return mxbo_tag( $x['ts'] ) === $heute && in_array( $x['k'], $ks, true ); } ) );
-	if ( ! $heut ) { return $h . '<p class="mxbo-q">Heute ist noch nichts eingetragen. Ein Eintrag dauert nur ein paar Sekunden.</p>'; }
+	if ( ! $heut ) { $lz = 0; foreach ( $e as $x ) { if ( in_array( $x['k'], $ks, true ) && (int) $x['ts'] > $lz ) { $lz = (int) $x['ts']; } } return $h . '<p class="mxbo-q">Heute ist noch nichts eingetragen.' . ( $lz ? ' Dein letzter Eintrag war am ' . esc_html( wp_date( 'j.n.', $lz ) ) . ' (siehe „Alle Einträge“ unten).' : ' Ein Eintrag dauert nur ein paar Sekunden.' ) . '</p>'; }
 	$h .= '<ul class="mxbo-liste">';
 	foreach ( $heut as $x ) {
 		$a = $arten[ $x['k'] ] ?? array( '•', '' );
@@ -225,7 +229,7 @@ function mxbo_a_werkzeug() {
 function mxbo_s_eintragen( $uid ) {
 	$h = '<div class="mxbo-card"><h3>Brüche und Sprünge notieren</h3><p class="mxbo-q">Wähle, was es war, und schreib kurz dazu, was genau los war (Ort, Uhrzeit, was war vorher anders). Das hilft dir später, Muster zu erkennen. Nichts muss gedeutet werden.</p>'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Was war es?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-chips-s', mxbo_sprung_arten(), 'Was war es? …' )
-		. '<textarea id="mxbo-notiz" maxlength="300" placeholder="Was genau war los?" aria-label="Notiz"></textarea>';
+		. '<textarea id="mxbo-notiz" maxlength="300" placeholder="Was genau war los?" aria-label="Notiz"></textarea>' . ( function_exists( 'mxer_eintrag_felder' ) ? mxer_eintrag_felder( $uid ) : '' );
 	foreach ( array( 'b' => '', 'r' => 'rot', 's' => 'gold' ) as $k => $cl ) { $a = mxbo_arten()[ $k ]; $h .= '<button type="button" class="mxbo-go ' . $cl . '" data-k="' . $k . '">' . $a[0] . ' ' . esc_html( $a[1] ) . ' eintragen</button><p class="mxbo-q" style="margin:-6px 0 12px">' . esc_html( $a[2] ) . '</p>'; }
 	$h .= '</div>';
 	return $h . '<div class="mxbo-card hell"><h3>Heute beobachtet</h3><div id="mxbo-heute-s">' . mxbo_heute_html( $uid, 's' ) . '</div></div>' . ( function_exists( 'mxer_historie_html' ) ? mxer_historie_html( $uid, 's' ) : '' ) . mxbo_felder_html( $uid, 's' );
@@ -288,7 +292,7 @@ function mxbo_notizen_html( $uid, $g ) {
 function mxbo_felder_html( $uid, $g ) {
 	$ax = function_exists( 'mxax_themen' );
 	$ph = 'a' === $g ? 'Was ist dir bei anderen Aspekten aufgefallen (bei dir oder bei anderen Menschen)?' : 'Was hast du erlebt? Wo hat sich etwas verändert oder gesprungen?';
-	$l = '<div class="mxbo-card">' . ( $ax ? '<h3>💬 Erfahrung teilen</h3><small>Wird im Austausch veröffentlicht, in der Kategorie „' . ( 'a' === $g ? 'Aspekte' : 'Realitätssprünge' ) . '“. Alle in der Community können es lesen.</small>'
+	$l = '<div class="mxbo-card">' . ( $ax ? '<h3>💬 Erfahrung teilen</h3><small>Wird im Austausch veröffentlicht, in der Kategorie „' . ( 'a' === $g ? 'Aspekte' : 'Realität' ) . '“. Alle in der Community können es lesen.</small>'
 		. '<textarea id="mxbo-teil-' . $g . '" maxlength="2000" rows="5" placeholder="' . esc_attr( $ph ) . '"></textarea><button type="button" class="mxbo-go" data-act="teilen" data-g="' . $g . '">Im Austausch veröffentlichen</button><p class="mxbo-msg" id="mxbo-tm-' . $g . '"></p>'
 		: '<h3>💬 Erfahrung teilen</h3><small>Der Austausch ist gerade nicht aktiv.</small>' ) . '</div>';
 	$r = '<div class="mxbo-card"><h3>📝 Eigene Beobachtungen</h3><small>Nur für dich. Wird nirgends geteilt.</small><textarea id="mxbo-priv-' . $g . '" maxlength="1000" rows="5" placeholder="Deine Notiz …"></textarea>'
@@ -321,8 +325,8 @@ add_action( 'wp_ajax_mxbo_teilen', function () {
 	global $wpdb; $g = 's' === ( $_POST['g'] ?? '' ) ? 's' : 'a'; $t = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['t'] ?? '' ) ) ), 0, 2000 );
 	if ( '' === $t ) { wp_send_json_error( 'Bitte schreibe zuerst etwas.' ); }
 	if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid, 20 ) ) { wp_send_json_error( 'Das waren gerade sehr viele Beiträge. Bitte versuche es später noch einmal.' ); }
-	$wpdb->insert( mxax_t( 'post' ), array( 'user_id' => $uid, 'thema' => 'a' === $g ? 'aspekt' : 'sprung', 'text' => $t, 'datum' => current_time( 'mysql' ) ) );
-	wp_send_json_success( array( 'url' => mxax_url( array( 'thema' => 'a' === $g ? 'aspekt' : 'sprung' ) ) . '#mxax' ) );
+	$wpdb->insert( mxax_t( 'post' ), array( 'user_id' => $uid, 'thema' => 'a' === $g ? 'aspekt' : 'erlebt', 'text' => $t, 'datum' => current_time( 'mysql' ) ) );
+	wp_send_json_success( array( 'url' => mxax_url( array( 'thema' => 'a' === $g ? 'aspekt' : 'erlebt' ) ) . '#mxax' ) );
 } );
 
 // ---------------------------------------------------------------------------
@@ -591,7 +595,7 @@ function mxbo_html() {
 		. 'function put(id,h){var el=document.getElementById(id);if(el)el.innerHTML=h}'
 		. 'function send(f){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);return fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){put("mxbo-heute-a",j.data.ha);put("mxbo-heute-s",j.data.hs);put("mxbo-aus-a",j.data.aa);put("mxbo-aus-s",j.data.as);return true}alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.");return false}).catch(function(){alert("Keine Verbindung. Bitte versuche es gleich noch einmal.");return false})}'
 		. 'function clr(){R.querySelectorAll(".mxbo-chips button.on").forEach(function(x){x.classList.remove("on")});sel={};var a=document.getElementById("mxbo-eigen");if(a)a.value="";var se2=document.getElementById("mxbo-sit-a-e");if(se2)se2.value="";R.querySelectorAll(".mxbo-sel").forEach(function(x){x.value=""});var n=document.getElementById("mxbo-notiz");if(n)n.value=""}'
-		. 'R.addEventListener("click",function(e){var g=e.target.closest(".mxbo-go");if(g&&!g.getAttribute("data-act")){e.preventDefault();var k=g.getAttribute("data-k"),w="",t="",o="";if(k==="a"){var eg=document.getElementById("mxbo-eigen");var as=document.getElementById("mxbo-asp");w=(eg&&eg.value.trim())||(as?as.value:"");var so=document.getElementById("mxbo-sit-a"),se=document.getElementById("mxbo-sit-a-e");o=(se&&se.value.trim())||(so?so.value:"")}else{var ws=document.getElementById("mxbo-chips-s");w=ws?ws.value:"";var nt=document.getElementById("mxbo-notiz");t=nt?nt.value.trim():""}g.disabled=true;send({action:"mxbo_add",k:k,w:w,t:t,o:o}).then(function(ok){g.disabled=false;if(ok){clr();var q=g.textContent;g.textContent="✅ Eingetragen";setTimeout(function(){g.textContent=q},1400)}});return}'
+		. 'R.addEventListener("click",function(e){var g=e.target.closest(".mxbo-go");if(g&&!g.getAttribute("data-act")){e.preventDefault();var k=g.getAttribute("data-k"),w="",t="",o="";if(k==="a"){var eg=document.getElementById("mxbo-eigen");var as=document.getElementById("mxbo-asp");w=(eg&&eg.value.trim())||(as?as.value:"");var so=document.getElementById("mxbo-sit-a"),se=document.getElementById("mxbo-sit-a-e");o=(se&&se.value.trim())||(so?so.value:"")}else{var ws=document.getElementById("mxbo-chips-s");w=ws?ws.value:"";var nt=document.getElementById("mxbo-notiz");t=nt?nt.value.trim():""}var q2=function(i){var el=document.getElementById(i);return el?el.value:""},f={action:"mxbo_add",k:k,w:w,t:t,o:o};if(k!=="a"){f.d=q2("mxbo-wann-d");f.z=q2("mxbo-wann-z");var shc=document.getElementById("mxbo-teil-c");if(shc&&shc.checked){f.sh="1";var an=document.querySelector("input[name=mxbo-teil-n]:checked");f.an=an?an.value:"0"}}g.disabled=true;send(f).then(function(ok){g.disabled=false;if(ok){clr();["mxbo-wann-d","mxbo-wann-z"].forEach(function(i){var el=document.getElementById(i);if(el)el.value=""});var sc=document.getElementById("mxbo-teil-c");if(sc){sc.checked=false;var bx=document.getElementById("mxbo-teil-b");if(bx)bx.hidden=true}var q=g.textContent;g.textContent="✅ Eingetragen";setTimeout(function(){g.textContent=q},1400)}});return}'
 		. 'var d=e.target.closest(".x[data-id]");if(d){e.preventDefault();if(confirm("Eintrag löschen?"))send({action:"mxbo_del",id:d.getAttribute("data-id")})}});'
 		. 'function ax(f,cb){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){cb(j.data)}else{alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.")}}).catch(function(){alert("Keine Verbindung. Bitte versuche es gleich noch einmal.")})}'
 		. 'function jz(d){put("mxbo-jetzt",d.html)}'

@@ -32,6 +32,7 @@ add_action( 'init', function () {
 } );
 
 add_action( 'init', function () {
+	if ( get_option( 'mxer_mig2' ) !== '1' && get_option( 'mxer_mig1' ) === '1' && function_exists( 'mxax_t' ) ) { global $wpdb; $wpdb->query( 'UPDATE ' . mxax_t( 'post' ) . ' SET thema=\'erlebt\' WHERE thema=\'sprung\'' ); update_option( 'mxer_mig2', '1', false ); }
 	if ( get_option( 'mxer_mig1' ) === '1' || get_option( 'mxer_db' ) !== '1' || ! function_exists( 'mxax_t' ) ) { return; }
 	global $wpdb; $wpdb->query( 'UPDATE ' . mxax_t( 'post' ) . ' SET thema=\'erlebt\' WHERE id IN (SELECT post_id FROM ' . mxer_t( 'teil' ) . ')' );
 	update_option( 'mxer_mig1', '1', false );
@@ -125,6 +126,25 @@ JS;
 // Server: ändern, löschen, teilen, zurückziehen, Kenne ich, gesehen
 // ---------------------------------------------------------------------------
 function mxer_post_lebt( $post_id ) { global $wpdb; return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxax_t( 'post' ) . ' WHERE id=%d AND geloescht IS NULL', $post_id ) ); }
+// Teilt einen Eintrag. Gibt die Beitrags-ID zurück oder einen Fehlertext.
+function mxer_teilen( $uid, $id, $text, $anon ) {
+	global $wpdb; $x = mxer_eintrag( $uid, $id ); if ( ! $x ) { return 'Eintrag nicht gefunden.'; }
+	$k = $x['k']; if ( ! in_array( $k, mxer_arten3(), true ) ) { return 'Dieser Eintrag lässt sich nicht teilen.'; }
+	$z = mxer_teil_zeile( $uid, $id ); if ( $z && mxer_post_lebt( (int) $z->post_id ) ) { return 'Der Eintrag ist schon geteilt.'; }
+	$t = '' !== trim( (string) $text ) ? trim( (string) $text ) : mxer_text_vorschlag( $x ); if ( '' === $t ) { return 'Bitte schreibe zuerst etwas.'; }
+	if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid, 20 ) ) { return 'Das waren gerade sehr viele Beiträge. Bitte versuche es später noch einmal.'; }
+	$wpdb->insert( mxax_t( 'post' ), array( 'user_id' => $uid, 'thema' => 'erlebt', 'text' => $t, 'datum' => current_time( 'mysql' ) ) ); $pid = (int) $wpdb->insert_id;
+	$wpdb->insert( mxer_t( 'teil' ), array( 'user_id' => $uid, 'eid' => $id, 'k' => $k, 'post_id' => $pid, 'anon' => $anon ? 1 : 0, 'datum' => current_time( 'mysql' ) ) );
+	return $pid;
+}
+// Felder beim Eintragen: Wann war es? Gleich teilen?
+function mxer_eintrag_felder( $uid ) {
+	if ( ! mxer_ok() ) { return ''; }
+	$nm = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : '';
+	return mxer_css_js() . '<div class="mxer-f" style="margin-top:10px"><label>🕐 Wann war es? <small style="font-weight:400">(leer lassen = jetzt)</small></label><div style="display:flex;gap:8px"><input type="date" id="mxbo-wann-d" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" aria-label="Datum" style="flex:1.4"><input type="time" id="mxbo-wann-z" aria-label="Uhrzeit" style="flex:1"></div>'
+		. '<label style="display:flex;gap:8px;align-items:center;margin:12px 0 0"><input type="checkbox" id="mxbo-teil-c" style="width:auto;margin:0" onchange="document.getElementById(\'mxbo-teil-b\').hidden=!this.checked"> 🌍 Gleich mit der Community teilen</label>'
+		. '<div id="mxbo-teil-b" class="mxer-r" hidden><label><input type="radio" name="mxbo-teil-n" value="0" checked> Mit meinem Vornamen' . ( $nm ? ' (' . esc_html( $nm ) . ')' : '' ) . '</label><label><input type="radio" name="mxbo-teil-n" value="1"> Anonym</label></div></div>';
+}
 add_action( 'wp_ajax_mxer', function () {
 	check_ajax_referer( 'mxer' ); global $wpdb; $uid = get_current_user_id(); if ( ! $uid || ! mxer_ok() ) { wp_send_json_error(); }
 	$do = sanitize_key( $_POST['do'] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) );
@@ -153,13 +173,8 @@ add_action( 'wp_ajax_mxer', function () {
 	}
 	if ( 'del' === $do ) { array_splice( $e, $i, 1 ); mxbo_speichern( $uid, $e ); wp_send_json_success(); }
 	if ( 'teilen' === $do ) {
-		$k = $e[ $i ]['k']; if ( ! in_array( $k, mxer_arten3(), true ) ) { wp_send_json_error( 'Dieser Eintrag lässt sich nicht teilen.' ); }
-		$z = mxer_teil_zeile( $uid, $id ); if ( $z && mxer_post_lebt( (int) $z->post_id ) ) { wp_send_json_error( 'Der Eintrag ist schon geteilt.' ); }
-		$t = $S( 'text', 2000, true ); if ( '' === $t ) { wp_send_json_error( 'Bitte schreibe zuerst etwas.' ); }
-		if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid, 20 ) ) { wp_send_json_error( 'Das waren gerade sehr viele Beiträge. Bitte versuche es später noch einmal.' ); }
-		$wpdb->insert( mxax_t( 'post' ), array( 'user_id' => $uid, 'thema' => 'erlebt', 'text' => $t, 'datum' => current_time( 'mysql' ) ) ); $pid = (int) $wpdb->insert_id;
-		$wpdb->insert( mxer_t( 'teil' ), array( 'user_id' => $uid, 'eid' => $id, 'k' => $k, 'post_id' => $pid, 'anon' => ! empty( $_POST['anon'] ) && '1' === (string) $_POST['anon'] ? 1 : 0, 'datum' => current_time( 'mysql' ) ) );
-		wp_send_json_success( array( 'post' => $pid ) );
+		$r = mxer_teilen( $uid, $id, $S( 'text', 2000, true ), ! empty( $_POST['anon'] ) && '1' === (string) $_POST['anon'] );
+		if ( is_string( $r ) ) { wp_send_json_error( $r ); } wp_send_json_success( array( 'post' => $r ) );
 	}
 	if ( 'zurueck' === $do ) {
 		$z = mxer_teil_zeile( $uid, $id ); if ( $z ) { $wpdb->update( mxax_t( 'post' ), array( 'geloescht' => current_time( 'mysql' ) ), array( 'id' => (int) $z->post_id, 'user_id' => $uid ) ); $wpdb->delete( mxer_t( 'teil' ), array( 'id' => (int) $z->id ) ); }
@@ -220,7 +235,7 @@ function mxer_pane( $uid ) {
 	foreach ( $by as $k => $l ) { $grenze = mxer_seen( $uid, $k ); $neu[ $k ] = 0; foreach ( $l as $r ) { if ( (int) $r->user_id !== (int) $uid && (string) $r->datum > $grenze ) { $neu[ $k ]++; } } if ( null === $erst && ( $neu[ $k ] || $l ) ) { $erst = $k; } }
 	foreach ( array( 'b', 'r', 's' ) as $k ) { if ( $neu[ $k ] ) { $erst = $k; break; } }
 	if ( null === $erst ) { $erst = 'b'; }
-	$h = mxer_css_js() . '<div class="mxbo-card"><h3>👥 Wer hat was erlebt?</h3><p class="mxbo-q">Erlebnisse, die andere aus der Community geteilt haben, sortiert nach Art. Das Teilen ist freiwillig: Tippe bei einem eigenen Eintrag auf 🌍. Antworten und Austausch gibt es im Austausch unter „Realitätserlebnisse“.</p></div>'
+	$h = mxer_css_js() . '<div class="mxbo-card"><h3>👥 Wer hat was erlebt?</h3><p class="mxbo-q">Erlebnisse, die andere aus der Community geteilt haben, sortiert nach Art. Das Teilen ist freiwillig: Tippe bei einem eigenen Eintrag auf 🌍. Antworten und Austausch gibt es im Austausch unter „Realität“.</p></div>'
 		. '<div class="mxer-wrap"><div class="mxer-tk">';
 	foreach ( array( 'b', 'r', 's' ) as $k ) { $h .= '<button type="button" data-k="' . $k . '" class="' . ( $k === $erst ? 'on' : '' ) . '"><i>' . $arten[ $k ][0] . '</i>' . esc_html( $nm[ $k ] ) . '<small>' . count( $by[ $k ] ) . '</small>' . ( $neu[ $k ] ? '<span class="mxer-nb">' . (int) $neu[ $k ] . ' neu</span>' : '' ) . '</button>'; }
 	$h .= '</div>';
