@@ -188,6 +188,7 @@ add_action( 'admin_post_mxz_plus', function () {
 	$art = 'a';
 	if ( 'b' === ( $_POST['art'] ?? '' ) && '' !== $c['knopf2'] ) { $art = 'b'; }
 	if ( 'c' === ( $_POST['art'] ?? '' ) && ( 'reality' === $c['slug'] || ! empty( $c['knopf3'] ) ) ) { $art = 'c'; }
+	if ( in_array( $_POST['art'] ?? '', array( 'p', 'z' ), true ) && 'reality' === $c['slug'] ) { $art = sanitize_key( $_POST['art'] ); } /* p = präluzid, z = Traumzeichen aufgetaucht, nicht luzid geworden */
 	$heute = current_time( 'Y-m-d' );
 	$wert = 'minuten' === $c['art'] ? max( 1, min( 240, (int) ( $_POST['wert'] ?? 0 ) ) ) : 1;
 	$vor = $wpdb->get_var( $wpdb->prepare( 'SELECT TIMESTAMPDIFF(SECOND, zeit, %s) FROM ' . mxz_t() . ' WHERE user_id=%d AND zaehler=%s ORDER BY id DESC LIMIT 1', current_time( 'mysql' ), $uid, $c['slug'] ) ); $vor = null === $vor ? 999 : (int) $vor;

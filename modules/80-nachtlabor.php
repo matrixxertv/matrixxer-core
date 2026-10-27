@@ -129,12 +129,31 @@ function mxnl_zaehler_karte( $slug, $icon ) {
 	if ( ! function_exists( 'mxz_c' ) ) { return ''; }
 	$c = mxz_c( $slug ); if ( ! $c ) { return ''; }
 	$s = mxz_stand( get_current_user_id(), $c ); $zur = home_url( add_query_arg( null, null ) );
-	$h = '<div class="mxk-card mxnl-zk"><div class="mxnl-zh" style="display:flex;gap:12px;align-items:center"><div class="mxnl-zi" style="font-size:26px;line-height:1">' . $icon . '</div><div><b style="font-size:16px">' . esc_html( $c['titel'] ) . ': heute ' . esc_html( $s['heute_txt'] ) . '</b><br><span class="mxk-small mxnl-st">' . (int) $s['woche'] . ' in 7 Tagen · ' . (int) $s['serie'] . ' Tage in Folge · ' . (int) $s['gesamt'] . ' insgesamt</span></div></div><div class="mxnl-zb" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">';
+	$h = '<div class="mxk-card mxnl-zk"><div class="mxnl-zh" style="display:flex;gap:12px;align-items:center"><div class="mxnl-zi" style="font-size:26px;line-height:1">' . $icon . '</div><div><b style="font-size:16px">' . esc_html( $c['titel'] ) . ': heute ' . esc_html( $s['heute_txt'] ) . '</b><br><span class="mxk-small mxnl-st">' . (int) $s['woche'] . ' in 7 Tagen · ' . (int) $s['serie'] . ' Tage in Folge · ' . (int) $s['gesamt'] . ' insgesamt</span>' . ( 'reality' === $slug ? mxnl_klar_zeile() : '' ) . '</div></div><div class="mxnl-zb" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">';
 	$h .= mxz_form( 'mxz_plus', $c, 'austritte' === $slug ? 'Versuch, hat nicht geklappt' : $c['knopf'], 'mxk-btn', array( 'art' => 'a', 'zurueck' => $zur ) );
 	if ( '' !== $c['knopf2'] ) { $h .= mxz_form( 'mxz_plus', $c, 'austritte' === $slug ? 'Versuch, hat geklappt' : $c['knopf2'], 'mxk-btn mxk-btn2', array( 'art' => 'b', 'zurueck' => $zur ) ); }
-	$kl = 'reality' === $slug ? array_sum( mxz_summen( get_current_user_id(), 'reality', 'b', wp_date( 'Y-m-d', current_time( 'timestamp' ) - 6 * DAY_IN_SECONDS ) ) ) : 0;
-	return $h . '</div>' . ( 'reality' === $slug ? '<p class="mxk-small" style="margin:6px 0 0">✨ ' . (int) $kl . ' Klartraum-' . ( 1 === $kl ? 'Moment' : 'Momente' ) . ' in 7 Tagen</p>' : '' ) . '<p class="mxk-small mxnl-lk" style="margin:6px 0 0"><a href="' . esc_url( mxz_url( $c ) ) . '">So geht das und alle Zahlen</a></p></div>';
+	if ( 'reality' === $slug ) { foreach ( array_slice( mxnl_klar_arten(), 1, null, true ) as $a => $t ) { $h .= mxz_form( 'mxz_plus', $c, $t[0], 'mxk-btn mxk-btn2 mxnl-mini', array( 'art' => $a, 'zurueck' => $zur ) ); } }
+	return $h . '</div><p class="mxk-small mxnl-lk" style="margin:6px 0 0"><a href="' . esc_url( mxz_url( $c ) ) . '">So geht das und alle Zahlen</a></p></div>';
 }
+
+// Klartraum-Momente: eigene Karte (getrennt vom Reality Check) mit drei Mini-Buttons
+function mxnl_klar_arten() { return array( 'b' => array( 'Klartraum-Moment', 'Klartraum-Momente', 'Klartraum-Moment' ), 'p' => array( 'Präluzid', 'Präluzid', 'Präluzid (kurz davor)' ), 'z' => array( 'Traumzeichen', 'Traumzeichen', 'Traumzeichen aufgetaucht, aber nicht luzid geworden' ) ); }
+function mxnl_klar_summen( $uid, $tage = 7 ) {
+	$o = array( 'b' => 0, 'p' => 0, 'z' => 0 ); if ( ! function_exists( 'mxz_summen' ) ) { return $o; }
+	$von = wp_date( 'Y-m-d', current_time( 'timestamp' ) - ( $tage - 1 ) * DAY_IN_SECONDS );
+	foreach ( $o as $a => $x ) { $o[ $a ] = array_sum( mxz_summen( $uid, 'reality', $a, $von ) ); }
+	return $o;
+}
+function mxnl_klar_zeile() {
+	$n = mxnl_klar_summen( get_current_user_id() ); $teil = array(); if ( $n['p'] ) { $teil[] = $n['p'] . ' präluzid'; } if ( $n['z'] ) { $teil[] = $n['z'] . ' Traumzeichen'; }
+	return '<br><span class="mxk-small mxnl-klz">✨ ' . (int) $n['b'] . ' Klartraum-' . ( 1 === $n['b'] ? 'Moment' : 'Momente' ) . ' in 7 Tagen' . ( $teil ? ' · ' . esc_html( implode( ' · ', $teil ) ) : '' ) . '</span>';
+}
+// Luna bekommt die drei Ereignisarten
+add_filter( 'mxkt_system_extra', function ( $s ) {
+	$u = get_current_user_id(); if ( ! $u ) { return $s; }
+	$a = mxnl_klar_summen( $u, 7 ); $b = mxnl_klar_summen( $u, 30 ); if ( ! array_sum( $b ) ) { return $s; }
+	return $s . "\nIhre Traumereignisse aus dem Zähler (sie tippt sie nach dem Aufwachen ein): letzte 7 Tage: " . $a['b'] . ' Klartraum-Momente, ' . $a['p'] . ' präluzid (kurz davor), ' . $a['z'] . ' Mal ein Traumzeichen ist aufgetaucht, ohne dass sie luzid wurde. Letzte 30 Tage: ' . $b['b'] . ' / ' . $b['p'] . ' / ' . $b['z'] . ". Nutze das: Traumzeichen ohne Luzidität und präluzide Träume zeigen, dass die Methode greift und nur der letzte Schritt fehlt.\n";
+}, 10, 1 );
 function mxnl_heute() {
 	$ticks = mxnl_ticks_heute(); $plan = mxnl_plan(); $n = count( $ticks );
 	$w = mxnl_woche_jetzt(); $lp = mxnl_lehrplan();
@@ -148,7 +167,7 @@ function mxnl_heute() {
 	}
 	$h = '<style>.mxnl-top{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch;margin:0 0 14px}.mxnl-top .mxk-card{margin:0}.mxnl-top .mxnl-l{display:flex;flex-direction:column;gap:14px}.mxnl-top .mxnl-l .mxk-card:last-child{flex:1}'
 		. '.mxnl-tj{display:flex;flex-direction:column}.mxnl-tj form{flex:1;display:flex;flex-direction:column}.mxnl-tj textarea{flex:1;min-height:150px;width:100%;box-sizing:border-box;font-size:16px}'
-		. '.mxnl-cz{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.mxnl-l .mxnl-cz .mxk-card{flex:none!important}.mxnl-cz .mxk-card{margin:0;padding:14px 16px}.mxnl-cz .mxk-btn{padding:8px 13px!important;font-size:14px!important;min-height:0!important;margin:0!important}.mxnl-cz form{margin:0}'
+		. '.mxnl-cz{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.mxnl-l .mxnl-cz .mxk-card{flex:none!important}.mxnl-cz .mxk-card{margin:0;padding:14px 16px}.mxnl-cz .mxnl-mini{padding:5px 10px!important;font-size:12.5px!important}.mxnl-cz .mxk-btn{padding:8px 13px!important;font-size:14px!important;min-height:0!important;margin:0!important}.mxnl-cz form{margin:0}'
 		. '@media(max-width:860px){.mxnl-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mxnl-top .mxnl-l{display:contents}.mxnl-i{order:1}.mxnl-cz{display:contents}.mxnl-cz .mxk-card{order:2}.mxnl-tj{order:3;grid-column:1/-1}.mxnl-le{order:4;grid-column:1/-1}.mxnl-i h3{font-size:17px}.mxnl-tj textarea{min-height:120px}.mxnl-cz .mxk-card{padding:10px!important}.mxnl-zh{gap:8px!important;align-items:flex-start!important}.mxnl-zi{font-size:20px!important}.mxnl-zh b{font-size:14px!important;line-height:1.25;display:block}.mxnl-st,.mxnl-lk{display:none!important}.mxnl-zb{flex-direction:column;gap:6px!important;margin-top:8px!important}.mxnl-zb form{width:100%}.mxnl-zb .mxk-btn{width:100%!important;font-size:12.5px!important;line-height:1.2!important;padding:8px 6px!important;box-sizing:border-box;white-space:normal}}</style>'
 		. '<div class="mxnl-top"><div class="mxnl-l">' . $intro . '<div class="mxnl-cz">' . mxnl_zaehler_karte( 'reality', '👁' ) . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div>' . $lehr . '</div>' . $schnell . '</div>'; // Reality Check links oben, Schnelleintrag rechts über die ganze Höhe
 	$h .= '<div class="mxk-card"><h4 style="margin:0 0 6px">🌀 Entspannen: abends trainieren, tagsüber üben</h4><p class="mxk-small" style="margin:0 0 6px">🌙 <b>Abends trainieren:</b> dunkel und langsam, zum Einschlafen mit deinem Satz.<br>☀️ <b>Tagsüber üben:</b> kurz und hell, mit der Frage „Träume ich?“.</p><a class="mxk-btn" href="' . esc_url( mxnl_url( 'entspannen' ) ) . '">Bildschirm starten</a></div>';
