@@ -367,6 +367,7 @@ function mxnl_html() {
 	$js = '<script>(function(){var nv=document.querySelector(".mxnl-nav"),pn=document.getElementById("mxnl-panel");if(!nv||!pn||!window.fetch||!window.DOMParser)return;nv.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var u=a.getAttribute("href");nv.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});pn.innerHTML="<p class=\"mxk-small\" style=\"text-align:center;padding:18px 0\">Lädt …</p>";fetch(u,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),n=d.getElementById("mxnl-panel");if(!n){location.href=u;return}pn.innerHTML=n.innerHTML;pn.querySelectorAll("script").forEach(function(s){var c=document.createElement("script");c.text=s.text;s.replaceWith(c)})}).catch(function(){location.href=u})})})();</script>';
 	$sp = array( 'heute' => 'nachtlabor', 'zeichen' => 'nachtlabor', 'kurve' => 'nachtlabor', 'traum' => 'traumjournal', 'intention' => 'traumjournal', 'entspannen' => 'entspannen', 'lehrplan' => 'lehrplan' );
 	if ( function_exists( 'mxem_karte' ) ) { $in .= mxem_karte( $sp[ $n ] ); }
+	if ( 'traum' === $n ) { $in .= (string) ( $GLOBALS['mxtr_fuss'] ?? '' ); }
 	return mxnl_css() . ( function_exists( 'mxz_css_js' ) ? mxz_css_js() : '' ) . mxnl_nav( $n ) . '<div id="mxnl-panel">' . $in . '</div>' . $js
 		. '<p class="mxk-small" style="text-align:center;margin:18px 0 4px">🔒 Nur du siehst deine Einträge.</p>';
 }
@@ -386,6 +387,6 @@ add_filter( 'mxkt_hub_extra', function ( $h ) {
 } );
 add_filter( 'mxkt_view', function ( $x, $v ) {
 	if ( 'entspannen' === $v ) { return mxnl_css() . mxnl_entspannen_html(); }
-	if ( 'traum' === $v || 'intention' === $v ) { return mxnl_traum_teil( $v, 'kt' ); }
+	if ( 'traum' === $v || 'intention' === $v ) { return mxnl_traum_teil( $v, 'kt' ) . ( 'traum' === $v ? (string) ( $GLOBALS['mxtr_fuss'] ?? '' ) : '' ); }
 	return $x;
 }, 10, 2 );
