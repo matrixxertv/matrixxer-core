@@ -120,9 +120,8 @@ function mxnl_nav( $n ) {
 // Klartraum (Knopf im Reality-Check-Zaehler) traegt den Tag auch im Traumjournal als Klartraum ein
 add_action( 'mxz_klartraum_moment', function ( $uid, $tag ) {
 	if ( ! function_exists( 'mxtr_t' ) ) { return; }
-	global $wpdb; $e = $wpdb->get_row( $wpdb->prepare( 'SELECT id, art FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
-	if ( $e ) { if ( 'klar' !== $e->art ) { $wpdb->update( mxtr_t( 'eintrag' ), array( 'art' => 'klar' ), array( 'id' => (int) $e->id ) ); } }
-	else { $wpdb->insert( mxtr_t( 'eintrag' ), array( 'user_id' => $uid, 'tag' => $tag, 'art' => 'klar', 'klarheit' => 0, 'stimmung' => 0, 'tags' => '', 'essenz' => '', 'text' => '', 'eindruck' => '', 'datum' => current_time( 'mysql' ) ) ); }
+	global $wpdb; $n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND tag=%s AND art='klar'", $uid, $tag ) );
+	if ( ! $n ) { mxtr_seq_add( $uid, $tag, array( 'art' => 'klar' ) ); }
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
 }, 10, 2 );
 function mxnl_zaehler_karte( $slug, $icon ) {
@@ -159,22 +158,16 @@ function mxnl_heute() {
 	$w = mxnl_woche_jetzt(); $lp = mxnl_lehrplan();
 	$intro = '<div class="mxk-card mxnl-i"><h3 style="margin:0 0 6px">🌙 Dein Nachtlabor</h3><p class="mxk-small" style="margin:0">Hier übst du, im Traum zu erkennen, dass du träumst, und hypnagoge Zustände zu erkennen und wahrzunehmen.</p></div>';
 	$lehr = '<div class="mxk-card mxnl-le"><h4 style="margin:0 0 4px">📚 Lehrplan: Lektion ' . (int) $w . ', ' . esc_html( $lp[ $w ][0] ) . '</h4><p class="mxk-small" style="margin:0 0 10px">' . esc_html( $lp[ $w ][2] ) . '</p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxnl_url( 'lehrplan' ) ) . '">Zur Lektion</a></div>';
-	$schnell = '';
-	if ( function_exists( 'mxtr_t' ) ) {
-		mxnl_von( 'nl' );
-		$schnell = '<div class="mxk-card mxnl-tj" id="traumschnell"><h3 style="margin:0 0 10px">Traumjournal - Schnelleintrag</h3><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_schnell">' . wp_nonce_field( 'mxtr_schnell', '_wpnonce', true, false )
-			. '<textarea name="text" maxlength="5000" placeholder="Schnelleintrag: Was hast du geträumt?" aria-label="Traumjournal Schnelleintrag"></textarea><p style="margin:10px 0 0"><button class="mxk-btn">Speichern</button></p></form></div>';
-	}
+	$meintag = '<form style="display:contents" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxnl_tag">' . wp_nonce_field( 'mxnl', '_wpnonce', true, false )
+		. '<div class="mxk-card mxnl-tj"><h4 style="margin:0 0 4px">☀️ Mein Tag im Nachtlabor</h4><p class="mxk-small" style="margin:0 0 6px"><b>' . (int) $n . ' von ' . count( $plan ) . '</b> Schritten heute. Du musst nicht alles schaffen, es zählt die Richtung.</p><div class="mxnl-chk">';
+	foreach ( $plan as $k => $l ) { $meintag .= '<label><input type="checkbox" name="t[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $ticks, true ) ? ' checked' : '' ) . '><span>' . esc_html( $l ) . '</span></label>'; }
+	$meintag .= '</div><p style="margin:10px 0 0"><button class="mxk-btn">Speichern</button>' . ( isset( $_GET['ok'] ) ? ' <span class="mxk-small">Gespeichert.</span>' : '' ) . '</p></div></form>';
 	$h = '<style>.mxnl-top{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch;margin:0 0 14px}.mxnl-top .mxk-card{margin:0}.mxnl-top .mxnl-l{display:flex;flex-direction:column;gap:14px}.mxnl-top .mxnl-l .mxk-card:last-child{flex:1}'
 		. '.mxnl-tj{display:flex;flex-direction:column}.mxnl-tj form{flex:1;display:flex;flex-direction:column}.mxnl-tj textarea{flex:1;min-height:150px;width:100%;box-sizing:border-box;font-size:16px}'
 		. '.mxnl-cz{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.mxnl-l .mxnl-cz .mxk-card{flex:none!important}.mxnl-cz .mxk-card{margin:0;padding:14px 16px}.mxnl-cz .mxnl-mini{padding:5px 10px!important;font-size:12.5px!important}.mxnl-cz .mxk-btn{padding:8px 13px!important;font-size:14px!important;min-height:0!important;margin:0!important}.mxnl-cz form{margin:0}'
 		. '@media(max-width:860px){.mxnl-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mxnl-top .mxnl-l{display:contents}.mxnl-i{order:1}.mxnl-cz{display:contents}.mxnl-cz .mxk-card{order:2}.mxnl-tj{order:3;grid-column:1/-1}.mxnl-le{order:4;grid-column:1/-1}.mxnl-i h3{font-size:17px}.mxnl-tj textarea{min-height:120px}.mxnl-cz .mxk-card{padding:10px!important}.mxnl-zh{gap:8px!important;align-items:flex-start!important}.mxnl-zi{font-size:20px!important}.mxnl-zh b{font-size:14px!important;line-height:1.25;display:block}.mxnl-st,.mxnl-lk{display:none!important}.mxnl-zb{flex-direction:column;gap:6px!important;margin-top:8px!important}.mxnl-zb form{width:100%}.mxnl-zb .mxk-btn{width:100%!important;font-size:12.5px!important;line-height:1.2!important;padding:8px 6px!important;box-sizing:border-box;white-space:normal}}</style>'
-		. '<div class="mxnl-top"><div class="mxnl-l">' . $intro . '<div class="mxnl-cz">' . mxnl_zaehler_karte( 'reality', '👁' ) . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div>' . $lehr . '</div>' . $schnell . '</div>'; // Reality Check links oben, Schnelleintrag rechts über die ganze Höhe
+		. '<div class="mxnl-top"><div class="mxnl-l">' . $intro . '<div class="mxnl-cz">' . mxnl_zaehler_karte( 'reality', '👁' ) . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div>' . $lehr . '</div>' . $meintag . '</div>'; // Reality Check links oben, Mein Tag rechts
 	$h .= '<div class="mxk-card"><h4 style="margin:0 0 6px">🌀 Entspannen: abends trainieren, tagsüber üben</h4><p class="mxk-small" style="margin:0 0 6px">🌙 <b>Abends trainieren:</b> dunkel und langsam, zum Einschlafen mit deinem Satz.<br>☀️ <b>Tagsüber üben:</b> kurz und hell, mit der Frage „Träume ich?“.</p><a class="mxk-btn" href="' . esc_url( mxnl_url( 'entspannen' ) ) . '">Bildschirm starten</a></div>';
-	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxnl_tag">' . wp_nonce_field( 'mxnl', '_wpnonce', true, false )
-		. '<div class="mxk-card"><h4 style="margin:0 0 4px">☀️ Mein Tag im Nachtlabor</h4><p class="mxk-small" style="margin:0 0 6px"><b>' . (int) $n . ' von ' . count( $plan ) . '</b> Schritten heute. Du musst nicht alles schaffen, es zählt die Richtung.</p><div class="mxnl-chk">';
-	foreach ( $plan as $k => $l ) { $h .= '<label><input type="checkbox" name="t[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $ticks, true ) ? ' checked' : '' ) . '><span>' . esc_html( $l ) . '</span></label>'; }
-	$h .= '</div><p style="margin:10px 0 0"><button class="mxk-btn">Speichern</button>' . ( isset( $_GET['ok'] ) ? ' <span class="mxk-small">Gespeichert.</span>' : '' ) . '</p></div></form>';
 	$h .= '<div class="mxk-card"><h4 style="margin:0 0 6px">⏰ Wecker-Plan für das Traumfenster</h4><p class="mxk-small">Gegen Ende der Nacht sind Träume am längsten und lebendigsten. Gib ein, wann du ins Bett gehst, dann siehst du gute Weckzeiten (15 Minuten Einschlafen sind eingerechnet).</p>'
 		. '<label class="mxkt-l" for="mxnl-bett">Ich gehe ins Bett um</label><input type="time" id="mxnl-bett" value="23:00" style="max-width:160px;padding:10px 12px;border-radius:12px;border:1px solid #b9a6f5;font:inherit"><div id="mxnl-wz" style="margin-top:10px"></div>'
 		. '<script>(function(){var i=document.getElementById("mxnl-bett"),o=document.getElementById("mxnl-wz");function p(n){return(n<10?"0":"")+n}function r(){var v=i.value.split(":");if(v.length<2){o.textContent="";return}var m=parseInt(v[0],10)*60+parseInt(v[1],10)+15,t=[[4.5,"nach 3 Zyklen: kurzer Weckversuch, gut für ein Stichwort"],[6,"nach 4 Zyklen: gutes Fenster, um die Absicht zu wiederholen"],[7.5,"nach 5 Zyklen: lange Träume, sanft aufwachen"]],h="";t.forEach(function(x){var u=(m+x[0]*60)%1440;h+="<div style=\\"margin:4px 0\\"><b>"+p(Math.floor(u/60))+":"+p(Math.round(u%60)%60)+" Uhr</b> <span class=\\"mxk-small\\">· "+x[1]+"</span></div>"});o.innerHTML=h}i.addEventListener("input",r);r()})();</script></div>';
@@ -280,8 +273,8 @@ function mxnl_entspannen_html() {
 		. '<div class="mxe-kach"><label class="mxe-k mxe-kw"><span>🌗 Welcher Modus?</span><select name="modus"><option value="abend" selected>🌙 Abends trainieren</option><option value="tag">☀️ Tagsüber üben</option></select></label><label class="mxe-k"><span>🖼 Bilder</span><select name="bild"><option value="spirale" selected>🌀 Spirale</option><option value="lichter">✨ Lichtpunkte</option><option value="farbe">🌈 Farbfließen</option></select></label><label class="mxe-k"><span>⏱ Dauer</span><select name="dauer"><option value="3">3 Minuten</option><option value="5">5 Minuten</option><option value="10" selected>10 Minuten</option></select></label></div>'
 		. '<label class="mxkt-l" for="mxe-satz">Dein Satz</label><select id="mxe-satz">' . $opt . '</select>'
 		. '<label class="mxkt-l" for="mxe-eigen">Oder tippe deinen eigenen Satz</label><input type="text" id="mxe-eigen" maxlength="120" placeholder="zum Beispiel: Ich erwache im Traum.">'
-		. '<div class="mxe-chips" style="margin-top:14px"><label class="mxe-chip"><input type="checkbox" id="mxe-ton" checked><span>🔊 Klang an</span></label></div>'
-		. '<p style="margin:0"><button class="mxk-btn" id="mxe-start" type="button">▶ Starten</button></p></form></div>'
+		. '<div style="display:flex;gap:12px;align-items:center;flex-wrap:nowrap;margin-top:14px"><div class="mxe-chips" style="margin:0"><label class="mxe-chip"><input type="checkbox" id="mxe-ton" checked><span>🔊 Klang an</span></label></div>'
+		. '<button class="mxk-btn" id="mxe-start" type="button" style="margin:0">▶ Starten</button></div></form></div>'
 		. '<div id="mxe-buehne" role="dialog" aria-label="Entspannungs-Bildschirm"><canvas id="mxe-cv"></canvas><div id="mxe-tx" aria-live="polite"></div><button id="mxe-x" type="button">Beenden</button><div id="mxe-z"></div></div>';
 	$js = <<<'JSX'
 (function(){

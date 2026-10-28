@@ -93,14 +93,16 @@ function mxz_dank_sicher() {
 // Wofür du dankbar warst: Notizen aus dem Zähler Dankbarkeit und aus dem Logbuch (Lichtblicke und Dankbarkeit), neueste zuerst
 function mxz_dank_liste_html( $uid, $immer = false ) {
 	global $wpdb; $l = array();
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT tag, zeit, notiz FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='dankbarkeit' AND notiz<>'' ORDER BY id DESC LIMIT 30", $uid ) ) as $n ) { $l[] = array( $n->tag . ' ' . mysql2date( 'H:i', $n->zeit ), date_i18n( 'j. F', strtotime( $n->tag . ' 12:00:00' ) ) . ' · ' . mysql2date( 'H:i', $n->zeit ) . ' · Zähler', $n->notiz ); }
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT tag, zeit, notiz FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='dankbarkeit' AND notiz<>'' ORDER BY id DESC LIMIT 30", $uid ) ) as $n ) { $l[] = array( $n->tag . ' ' . mysql2date( 'H:i', $n->zeit ), date_i18n( 'j. F', strtotime( $n->tag . ' 12:00:00' ) ) . ' · ' . mysql2date( 'H:i', $n->zeit ) . ' · Zähler', $n->notiz, $n->tag ); }
 	if ( function_exists( 'mxtb_eintraege' ) && get_current_user_id() === (int) $uid ) {
 		foreach ( mxtb_eintraege() as $d => $x ) { $t = trim( (string) ( $x['f']['da_text'] ?? '' ) ); if ( '' !== $t ) { $l[] = array( $d . ' 23:59', date_i18n( 'j. F', strtotime( $d . ' 12:00:00' ) ) . ' · Logbuch', $t ); } }
 	}
 	if ( ! $l ) { return $immer ? '<div class="mxk-card"><h3>🙏 Wofür du dankbar warst</h3><p class="mxk-small" style="margin:0">Noch nichts eingetragen. Schreib im Logbuch bei „Lichtblicke und Dankbarkeit“ oder beim Zähler Dankbarkeit auf, wofür du dankbar bist. Dann erscheint es hier.</p></div>' : ''; }
 	usort( $l, function ( $a, $b ) { return strcmp( $b[0], $a[0] ); } );
-	$h = '<div class="mxk-card"><h3>🙏 Wofür du dankbar warst</h3><p class="mxk-small" style="margin:0 0 8px">Aus dem Logbuch (Lichtblicke und Dankbarkeit) und dem Zähler Dankbarkeit.</p><ul class="mxz-notizen">';
-	foreach ( array_slice( $l, 0, 30 ) as $n ) { $h .= '<li><small>' . esc_html( $n[1] ) . '</small><p>' . nl2br( esc_html( $n[2] ) ) . '</p></li>'; }
+	$heute = current_time( 'Y-m-d' ); $sm = mxz_summen( $uid, 'dankbarkeit', 'a', gmdate( 'Y-m-d', strtotime( $heute ) - 60 * DAY_IN_SECONDS ) ); $wt = array( 'So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa' ); $st = '';
+	for ( $i = 6; $i >= 0; $i-- ) { $dd = gmdate( 'Y-m-d', strtotime( $heute ) - $i * DAY_IN_SECONDS ); $st .= '<span style="display:inline-block;margin:0 6px 4px 0;padding:4px 10px;border-radius:999px;background:rgba(124,77,255,.12);font-size:13px"><b>' . esc_html( $wt[ (int) gmdate( 'w', strtotime( $dd ) ) ] ) . '</b> ' . (int) ( $sm[ $dd ] ?? 0 ) . '×</span>'; }
+	$h = '<div class="mxk-card"><h3>🙏 Wofür du dankbar warst</h3><p class="mxk-small" style="margin:0 0 4px"><b>Im Zähler gezählt, pro Tag:</b></p><div style="margin:0 0 10px">' . $st . '</div><p class="mxk-small" style="margin:0 0 8px">Aus dem Logbuch (Lichtblicke und Dankbarkeit) und dem Zähler Dankbarkeit.</p><ul class="mxz-notizen">';
+	foreach ( array_slice( $l, 0, 30 ) as $n ) { $h .= '<li><small>' . esc_html( $n[1] ) . ( ! empty( $n[3] ) && ! empty( $sm[ $n[3] ] ) ? ' · ' . (int) $sm[ $n[3] ] . '× an dem Tag gezählt' : '' ) . '</small><p>' . nl2br( esc_html( $n[2] ) ) . '</p></li>'; }
 	return $h . '</ul></div>';
 }
 function mxz_notiz_text() {
