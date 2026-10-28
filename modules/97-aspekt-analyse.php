@@ -39,6 +39,19 @@ function mxoa_zahlen( $uid ) {
 	return $z;
 }
 
+// Zerlegt die KI-Antwort anhand der Labels (mehrzeilig, Markdown wird entfernt)
+function mxoa_parse( $out ) {
+	$out = preg_replace( '/[*#_`]+/u', '', $out ); $labels = 'MUSTER|ERKENNTNIS|ASPEKT\s*\d|WECHSEL|UEBUNG|ÜBUNG|VERSTEHEN|DEINE SICHT|WAHRES SELBST';
+	$parts = preg_split( '/(?:^|\n)\s*(' . $labels . ')\s*:\s*/u', "\n" . $out, -1, PREG_SPLIT_DELIM_CAPTURE ); $k = function ( $x ) { return mb_substr( trim( preg_replace( '/\s*\n\s*/u', ' ', (string) $x ) ), 0, 1200 ); };
+	$r = array( 'muster' => '', 'erkenntnis' => '', 'aspekte' => array(), 'wechsel' => '', 'uebung' => '' ); $cur = null;
+	for ( $i = 1; $i + 1 < count( $parts ); $i += 2 ) {
+		$l = mb_strtoupper( preg_replace( '/\s+/u', ' ', $parts[ $i ] ) ); $v = $k( $parts[ $i + 1 ] );
+		if ( 'MUSTER' === $l ) { $r['muster'] = $v; } elseif ( 'ERKENNTNIS' === $l ) { $r['erkenntnis'] = $v; } elseif ( 'WECHSEL' === $l ) { $r['wechsel'] = $v; } elseif ( 'UEBUNG' === $l || 'ÜBUNG' === $l ) { $r['uebung'] = $v; }
+		elseif ( 0 === strpos( $l, 'ASPEKT' ) ) { $r['aspekte'][] = array( 'n' => $v, 'v' => '', 'd' => '', 'w' => '' ); $cur = count( $r['aspekte'] ) - 1; }
+		elseif ( null !== $cur ) { $f = 'VERSTEHEN' === $l ? 'v' : ( 'DEINE SICHT' === $l ? 'd' : 'w' ); $r['aspekte'][ $cur ][ $f ] = $v; }
+	}
+	return $r;
+}
 function mxoa_stat_html( $uid ) {
 	$z = mxoa_zahlen( $uid ); if ( ! $z['n'] ) { return '<p class="mxbo-q">In den letzten 90 Tagen gibt es noch keine Aspektwechsel mit Namen.</p>'; }
 	$h = '<h4>Nach Oberaspekten (90 Tage, ' . (int) $z['n'] . ' Wechsel)</h4>' . mxbo_balken( $z['ober'] );
@@ -65,7 +78,9 @@ function mxoa_ki_html( $uid ) {
 	$k = get_user_meta( $uid, 'mxoa_ki', true ); if ( ! is_array( $k ) || empty( $k['z'] ) ) { return '<p class="mxbo-q">Noch keine Analyse erstellt.</p>'; }
 	$h = '<p class="mxbo-q">Erstellt am ' . esc_html( wp_date( 'j.n.Y, H:i', (int) $k['ts'] ) ) . ' Uhr. Das ist eine Einordnung zum Ausprobieren, keine Wahrheit.</p>';
 	$z = $k['z'];
+	if ( ! empty( $z['roh'] ) ) { $h .= '<div class="mxbo-not" style="white-space:pre-wrap">' . esc_html( $z['roh'] ) . '</div>'; }
 	if ( ! empty( $z['muster'] ) ) { $h .= '<div class="mxbo-not"><b>🔎 Muster</b><div>' . esc_html( $z['muster'] ) . '</div></div>'; }
+	if ( ! empty( $z['erkenntnis'] ) ) { $h .= '<div class="mxbo-not"><b>💡 Was du über dich erkennen kannst</b><div>' . esc_html( $z['erkenntnis'] ) . '</div></div>'; }
 	foreach ( (array) ( $z['aspekte'] ?? array() ) as $a ) { $h .= '<div class="mxbo-not"><b>🎭 ' . esc_html( $a['n'] ) . '</b>' . ( $a['v'] ? '<div><b>Verstehen:</b> ' . esc_html( $a['v'] ) . '</div>' : '' ) . ( $a['d'] ? '<div><b>Deine Sicht:</b> ' . esc_html( $a['d'] ) . '</div>' : '' ) . ( $a['w'] ? '<div><b>Wahres Selbst:</b> ' . esc_html( $a['w'] ) . '</div>' : '' ) . '</div>'; }
 	if ( ! empty( $z['wechsel'] ) ) { $h .= '<div class="mxbo-not"><b>🔀 Wechsel</b><div>' . esc_html( $z['wechsel'] ) . '</div></div>'; }
 	if ( ! empty( $z['uebung'] ) ) { $h .= '<div class="mxbo-not"><b>🌱 Übung für die nächste Woche</b><div>' . esc_html( $z['uebung'] ) . '</div></div>'; }
@@ -127,20 +142,17 @@ add_action( 'wp_ajax_mxoa_analyse', function () {
 	$no = array_slice( $z['notiz'], -40 ); if ( $no ) { $t .= "\n\nIhre eigenen Notizen zu den Wechseln (neueste zuletzt):\n"; foreach ( $no as $q ) { $t .= '- ' . wp_date( 'j.n. H:i', $q['ts'] ) . ' ' . mb_substr( $q['w'], 0, 50 ) . ( $q['o'] ? ' [' . $q['o'] . ']' : '' ) . ': ' . str_replace( array( "\r", "\n" ), ' ', $q['t'] ) . "\n"; } }
 	$pn = array(); foreach ( (array) get_user_meta( $uid, 'mxbo_n', true ) as $q ) { if ( is_array( $q ) && 'a' === ( $q['g'] ?? '' ) && (int) ( $q['ts'] ?? 0 ) >= time() - 90 * DAY_IN_SECONDS && '' !== trim( (string) ( $q['t'] ?? '' ) ) ) { $pn[] = $q; } }
 	$pn = array_slice( $pn, -10 ); if ( $pn ) { $t .= "\nPersönliche Gedanken zu Aspekten:\n"; foreach ( $pn as $q ) { $t .= '- ' . mb_substr( str_replace( array( "\r", "\n" ), ' ', (string) $q['t'] ), 0, 400 ) . "\n"; } }
-	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Du bekommst ihre Aspektwechsel zusammengefasst, dazu ihre eigenen Notizen. Beziehe die Notizen ausdrücklich ein: greife Inhalte, Auslöser und Gefühle daraus auf und beziehe dich auf konkrete Formulierungen. Namen anderer Personen nennst du nicht. Schreibe auf Deutsch, per Du, warm und konkret, ohne Diagnosen, ohne Warnhinweise, ohne Fragen. Stütze dich nur auf die Angaben und Notizen und erfinde nichts. Jeder Satz höchstens 40 Wörter. Format exakt, jede Zeile mit ihrem Label:\n"
-		. "MUSTER: <zwei Sätze: was fällt in den Zahlen auf>\n"
-		. "ASPEKT 1: <Oberaspekt> | VERSTEHEN: <ein Satz: was dieser Aspekt vermutlich schützen oder erreichen will> | DEINE SICHT: <ein Satz: eine gute, machbare Reaktion, wenn du ihn bemerkst> | WAHRES SELBST: <ein Satz: was das wahre Selbst, also ruhig, klar, liebevoll und aus dem Beobachter heraus, hier tun würde>\n"
-		. "ASPEKT 2: (gleiches Format)\nASPEKT 3: (gleiches Format)\n"
-		. "WECHSEL: <ein Satz zu den häufigsten Wechseln und wo ein 3-Sekunden-Stopp helfen könnte>\n"
+	$sys = "Du begleitest eine Person, die sich selbst besser kennen und verstehen lernen will (Aspekte, Beobachter, wahres Selbst). Du bekommst ihre Aspektwechsel der letzten 90 Tage zusammengefasst, dazu ihre eigenen Notizen. Schreibe auf Deutsch, per Du, warm, konkret und ehrlich, ohne Diagnosen, ohne Warnhinweise, ohne Fragen am Ende. Beziehe die Notizen ausdrücklich ein: greife Inhalte, Auslöser, Gefühle und Formulierungen daraus auf. Stütze dich nur auf die Angaben und erfinde nichts. Namen anderer Personen nennst du nicht. Verwende kein Markdown (keine Sternchen, keine Rauten). Gib jeden Abschnitt mit genau diesem Label am Zeilenanfang aus, danach folgt der Text (gern mehrere Sätze):\n"
+		. "MUSTER: <4 bis 6 Sätze: was zeigt sich über die Zeit, wann und in welchen Situationen wechselst du, was verbindet die Aspekte>\n"
+		. "ERKENNTNIS: <3 bis 5 Sätze: was lernst du daraus über dich, über deine Bedürfnisse und deine Stärken>\n"
+		. "ASPEKT 1: <Name des Oberaspekts>\nVERSTEHEN: <2 bis 3 Sätze: was dieser Aspekt schützen oder erreichen will und was er in den Notizen zeigt>\nDEINE SICHT: <1 bis 2 Sätze: eine gute, machbare Reaktion, wenn du ihn bemerkst>\nWAHRES SELBST: <1 bis 2 Sätze: was das wahre Selbst, ruhig, klar und liebevoll aus dem Beobachter heraus, hier tun würde>\n"
+		. "ASPEKT 2: (gleiches Format)\nASPEKT 3: (gleiches Format)\nASPEKT 4: (gleiches Format)\n"
+		. "WECHSEL: <2 bis 3 Sätze zu den häufigsten Wechseln und wo ein 3-Sekunden-Stopp helfen könnte>\n"
 		. "UEBUNG: <ein konkreter kleiner Vorschlag für die nächste Woche>";
-	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $t ) ), 1300, 'aspekte' );
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $t ) ), 3000, 'aspekte' );
 	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
-	$r = array( 'muster' => '', 'aspekte' => array(), 'wechsel' => '', 'uebung' => '' ); $k = function ( $x ) { return mb_substr( trim( (string) $x ), 0, 500 ); };
-	if ( preg_match( '/MUSTER:\s*(.+)/u', $out, $m ) ) { $r['muster'] = $k( $m[1] ); }
-	if ( preg_match( '/WECHSEL:\s*(.+)/u', $out, $m ) ) { $r['wechsel'] = $k( $m[1] ); }
-	if ( preg_match( '/UEBUNG:\s*(.+)/u', $out, $m ) ) { $r['uebung'] = $k( $m[1] ); }
-	if ( preg_match_all( '/ASPEKT\s*\d:\s*([^|\n]+)\|\s*VERSTEHEN:\s*([^|\n]*)\|\s*DEINE SICHT:\s*([^|\n]*)\|\s*WAHRES SELBST:\s*(.+)/u', $out, $mm, PREG_SET_ORDER ) ) { foreach ( array_slice( $mm, 0, 3 ) as $a ) { $r['aspekte'][] = array( 'n' => $k( $a[1] ), 'v' => $k( $a[2] ), 'd' => $k( $a[3] ), 'w' => $k( $a[4] ) ); } }
-	if ( '' === $r['muster'] && ! $r['aspekte'] ) { wp_send_json_error( 'Die Analyse kam nicht richtig an. Bitte noch einmal versuchen.' ); }
+	$r = mxoa_parse( (string) $out );
+	if ( '' === $r['muster'] && ! $r['aspekte'] ) { $r['roh'] = mb_substr( trim( preg_replace( '/[*#]+/u', '', (string) $out ) ), 0, 6000 ); if ( '' === $r['roh'] ) { wp_send_json_error( 'Die Analyse kam nicht richtig an. Bitte noch einmal versuchen.' ); } }
 	update_user_meta( $uid, 'mxoa_ki', array( 'ts' => time(), 'z' => $r ) );
 	wp_send_json_success( array( 'html' => mxoa_inner( $uid ) ) );
 } );
