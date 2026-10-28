@@ -20,7 +20,56 @@ function mxat_prog() {
 			'Nach jeder Runde kommen nur 2 oder 3 Sekunden dazu. Dadurch ist der Anstieg sanfter und du hast mehr Zeit, dich an jede Stufe zu gewöhnen. Gut, wenn dir Stufe 1 zu sprunghaft ist.' ),
 		'stufen3' => array( 'Stufen-Training 3: Wiederholen', 'Jede Stufe zweimal: 3 Atemzüge, 3 Sekunden Pause, nochmal 3 Atemzüge, 3 Sekunden Pause, dann 6 Sekunden, 9 Sekunden und so weiter bis 30.', true,
 			'Die Intensivvariante: Jede Atempause machst du zweimal hintereinander, bevor es eine Stufe weitergeht (3, 3, 6, 6, 9, 9 … bis 30 Sekunden). Das gibt Sicherheit und trainiert Ausdauer und Ruhe. Es dauert am längsten, nimm dir also Zeit.' ),
+		'bolt'    => array( 'BOLT-Messung (Kontrollpause)', 'Der einfache Test für deine CO2-Toleranz: 3 ruhige Atemzüge, nach dem normalen Ausatmen Atem anhalten und beim ersten deutlichen Wunsch zu atmen auf „Fertig“ tippen. Am besten einmal pro Woche, immer zur gleichen Tageszeit.', true,
+			'BOLT heißt „Body Oxygen Level Test“. Du hältst den Atem nach einem ganz normalen Ausatmen an, bis du den ersten deutlichen Wunsch spürst, wieder zu atmen. Nicht kämpfen und nicht durchhalten: Die Atmung danach soll gleich wieder ruhig sein. Die Zeit zeigt, wie gut du mit CO2 zurechtkommst. Unter 10 Sekunden ist wenig, 20 bis 25 ist ordentlich, ab 25 bis 40 gut. Wichtig ist nicht die einzelne Zahl, sondern wie sie sich über die Wochen verändert. Miss immer unter ähnlichen Bedingungen, zum Beispiel morgens vor dem Essen.' ),
 	);
+}
+
+function mxat_bolt( $uid ) { $b = get_user_meta( $uid, 'mxat_bolt', true ); return is_array( $b ) ? $b : array(); }
+function mxat_plan( $uid ) { $p = get_user_meta( $uid, 'mxat_plan', true ); return is_array( $p ) ? $p : array(); }
+function mxat_slots() { return array( 'm' => 'Morgens', 'mi' => 'Mittags', 'a' => 'Abends' ); }
+function mxat_tage() { return array( 1 => 'Montag', 2 => 'Dienstag', 3 => 'Mittwoch', 4 => 'Donnerstag', 5 => 'Freitag', 6 => 'Samstag', 7 => 'Sonntag' ); }
+// Verlauf: BOLT-Werte und Übungsminuten pro Woche
+function mxat_verlauf_html( $uid ) {
+	global $wpdb; $h = '<div class="mxk-card mxat-vl"><h3>&#128200; Dein Verlauf</h3>';
+	$b = array_slice( mxat_bolt( $uid ), -12 );
+	if ( $b ) {
+		$max = max( 30, max( array_column( $b, 'v' ) ) ); $h .= '<p class="mxk-small" style="margin:0 0 4px"><b>BOLT-Wert (Sekunden)</b></p><div class="mxat-bars">';
+		foreach ( $b as $x ) { $h .= '<div><b>' . (int) $x['v'] . '</b><i style="height:' . max( 4, (int) round( 70 * $x['v'] / $max ) ) . 'px"></i><span>' . esc_html( wp_date( 'j.n.', (int) $x['ts'] ) ) . '</span></div>'; }
+		$h .= '</div>'; $n = count( $b ); $l = (int) $b[ $n - 1 ]['v'];
+		if ( $n > 1 ) { $d = $l - (int) $b[0]['v']; $h .= '<p class="mxk-small" style="margin:6px 0 0">Zuletzt <b>' . $l . ' s</b>. Seit der ersten angezeigten Messung: <b>' . ( $d > 0 ? '+' : '' ) . $d . ' s</b>. Einzelne Tage schwanken, schau auf den Verlauf.</p>'; }
+		else { $h .= '<p class="mxk-small" style="margin:6px 0 0">Erste Messung: <b>' . $l . ' s</b>. Miss gern einmal pro Woche, dann entsteht dein Verlauf.</p>'; }
+	} else { $h .= '<p class="mxk-small" style="margin:0 0 6px">Noch keine BOLT-Messung. Starte unten die „BOLT-Messung“, am besten einmal pro Woche zur gleichen Tageszeit.</p>'; }
+	$mo = ( new DateTime( 'monday this week 12:00', wp_timezone() ) )->getTimestamp(); $von = wp_date( 'Y-m-d', $mo - 7 * 7 * DAY_IN_SECONDS );
+	$z = array(); if ( function_exists( 'mxz_t' ) ) { $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, wert FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='atem' AND tag>=%s", $uid, $von ), ARRAY_A ); foreach ( (array) $rows as $r ) { $w = wp_date( 'o-W', strtotime( $r['tag'] . ' 12:00' ) ); $z[ $w ] = ( $z[ $w ] ?? 0 ) + (int) $r['wert']; } }
+	$wk = array(); for ( $i = 7; $i >= 0; $i-- ) { $t = $mo - $i * 7 * DAY_IN_SECONDS; $wk[] = array( wp_date( 'j.n.', $t ), (int) ( $z[ wp_date( 'o-W', $t ) ] ?? 0 ) ); }
+	$mx = max( 10, max( array_column( $wk, 1 ) ) ); $h .= '<p class="mxk-small" style="margin:14px 0 4px"><b>Atem-Minuten pro Woche</b> (die Wochen beginnen am Montag)</p><div class="mxat-bars">';
+	foreach ( $wk as $x ) { $h .= '<div><b>' . $x[1] . '</b><i style="height:' . max( 3, (int) round( 70 * $x[1] / $mx ) ) . 'px;background:#c9a13b"></i><span>' . esc_html( $x[0] ) . '</span></div>'; }
+	return $h . '</div></div>';
+}
+// Heute dran (nach Wochenplan) und Plan zum Bearbeiten
+function mxat_heute_html( $uid ) {
+	global $wpdb; $plan = mxat_plan( $uid ); $d = (int) wp_date( 'N' ); $sl = mxat_slots(); $pr = mxat_prog(); $heute = (array) ( $plan[ $d ] ?? array() ); $soll = array();
+	foreach ( $sl as $k => $nm ) { if ( ! empty( $heute[ $k ] ) && isset( $pr[ $heute[ $k ] ] ) ) { $soll[ $k ] = $heute[ $k ]; } }
+	if ( ! $soll ) { return ''; }
+	$ist = array(); if ( function_exists( 'mxz_t' ) ) { foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT notiz FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='atem' AND tag=%s", $uid, current_time( 'Y-m-d' ) ) ) as $n ) { $ist[ $n ] = ( $ist[ $n ] ?? 0 ) + 1; } }
+	$h = '<div class="mxk-card"><h3>&#128197; Heute dran</h3>';
+	foreach ( $soll as $k => $key ) {
+		$t = $pr[ $key ][0]; $ok = ! empty( $ist[ $t ] ); if ( $ok ) { $ist[ $t ]--; }
+		$h .= '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px"><span>' . ( $ok ? '&#9989; ' : '' ) . '<b>' . esc_html( $sl[ $k ] ) . ':</b> ' . esc_html( $t ) . '</span>' . ( $ok ? '' : '<button type="button" class="mxk-btn" data-mxat="' . esc_attr( $key ) . '" data-info="' . esc_attr( $pr[ $key ][1] ) . '">Zur Übung</button>' ) . '</div>';
+	}
+	return $h . '</div>';
+}
+function mxat_plan_html( $uid ) {
+	$plan = mxat_plan( $uid ); $pr = mxat_prog(); $sl = mxat_slots();
+	$opt = function ( $sel ) use ( $pr ) { $o = '<option value="">–</option>'; foreach ( $pr as $k => $x ) { $o .= '<option value="' . esc_attr( $k ) . '"' . ( $sel === $k ? ' selected' : '' ) . '>' . esc_html( $x[0] ) . '</option>'; } return $o; };
+	$h = '<div class="mxk-card"><details' . ( $plan ? '' : ' open' ) . '><summary style="cursor:pointer;font-weight:700;font-size:1.05rem">&#128197; Mein Wochenplan zusammenstellen</summary>'
+		. '<p class="mxk-small">Wähle für jeden Tag und jede Tageszeit eine Übung, oder lass es frei („–“). Am Plantag steht oben „Heute dran“.</p>'
+		. '<p class="mxk-small" style="margin:8px 0 4px"><b>Für alle 7 Tage auf einmal:</b></p>';
+	foreach ( $sl as $k => $nm ) { $h .= '<div class="mxat-pz"><span>' . esc_html( $nm ) . '</span><select id="mxat-all-' . esc_attr( $k ) . '">' . $opt( '' ) . '</select><button type="button" class="mxk-btn mxk-btn2" data-mxatall="' . esc_attr( $k ) . '">Alle Tage</button></div>'; }
+	$h .= '<hr style="margin:12px 0;border:0;border-top:1px solid #e3ddf7">';
+	foreach ( mxat_tage() as $d => $dn ) { $h .= '<p style="margin:10px 0 4px"><b>' . esc_html( $dn ) . '</b></p>'; foreach ( $sl as $k => $nm ) { $h .= '<div class="mxat-pz"><span>' . esc_html( $nm ) . '</span><select data-mxatp="' . (int) $d . '-' . esc_attr( $k ) . '">' . $opt( (string) ( $plan[ $d ][ $k ] ?? '' ) ) . '</select></div>'; } }
+	return $h . '<p style="margin:14px 0 0"><button type="button" class="mxk-btn" id="mxat-plan-save">Wochenplan speichern</button></p><p class="mxk-small" id="mxat-plan-m" style="margin:6px 0 0"></p></details></div>';
 }
 add_action( 'admin_post_mxat_ergebnis', function () {
 	if ( ! is_user_logged_in() ) { wp_send_json_error(); }
@@ -28,11 +77,18 @@ add_action( 'admin_post_mxat_ergebnis', function () {
 	if ( ! isset( mxat_prog()[ $p ] ) ) { wp_send_json_error(); }
 	$hold = max( 0, min( 900, (int) ( $_POST['hold'] ?? 0 ) ) ); $dauer = max( 0, min( 7200, (int) ( $_POST['dauer'] ?? 0 ) ) );
 	$best = (int) get_user_meta( $uid, 'mxat_best_' . $p, true ); if ( $hold > $best ) { $best = $hold; update_user_meta( $uid, 'mxat_best_' . $p, $best ); }
+	if ( 'bolt' === $p && $hold >= 1 ) { $bl = mxat_bolt( $uid ); $bl[] = array( 'ts' => time(), 'v' => min( 300, $hold ) ); update_user_meta( $uid, 'mxat_bolt', array_slice( $bl, -200 ) ); }
 	if ( $dauer >= 30 && function_exists( 'mxz_c' ) && mxz_c( 'atem' ) ) {
 		$titel = mxat_prog()[ $p ][0] ?? $p;
 		$wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'atem', 'tag' => current_time( 'Y-m-d' ), 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => max( 1, (int) round( $dauer / 60 ) ), 'notiz' => $titel ) );
 	}
 	wp_send_json_success( array( 'best' => $best ) );
+} );
+add_action( 'admin_post_mxat_plan', function () {
+	if ( ! is_user_logged_in() ) { wp_send_json_error(); }
+	check_admin_referer( 'mxat' ); $uid = get_current_user_id(); $j = json_decode( (string) wp_unslash( $_POST['plan'] ?? '{}' ), true ); $j = is_array( $j ) ? $j : array(); $pr = mxat_prog(); $neu = array();
+	foreach ( mxat_tage() as $d => $dn ) { foreach ( mxat_slots() as $k => $nm ) { $v = (string) ( $j[ $d ][ $k ] ?? '' ); if ( '' !== $v && isset( $pr[ $v ] ) ) { $neu[ $d ][ $k ] = $v; } } }
+	update_user_meta( $uid, 'mxat_plan', $neu ); wp_send_json_success();
 } );
 
 function mxat_html( $uid ) {
@@ -46,28 +102,27 @@ function mxat_html( $uid ) {
 	. '.mxat-info{min-height:1.5em;margin:6px 0 14px;font-size:15px;color:#e6e1ff}'
 	. '.mxat-btn{display:inline-block;margin:4px;padding:13px 22px;border-radius:14px;border:0;font-size:16px;font-weight:700;cursor:pointer;background:linear-gradient(180deg,#7c4dff,#4b2fd0);color:#fff}.mxat-btn.zw{background:rgba(255,255,255,.14)}'
 	. '.mxat-erg{display:none;margin-top:14px;padding:14px;border-radius:16px;background:rgba(255,255,255,.1);font-size:15px;line-height:1.5}.mxat-erg.an{display:block}'
-	. '.mxat-warn{margin:8px 0 0!important;padding:8px 10px;border-radius:10px;background:#f3efff}.mxat-wozu{margin-top:8px}.mxat-wozu summary{cursor:pointer;font-weight:700;color:#5b34d1;font-size:.9rem}.mxat-wozu p{margin:6px 0 0!important}.mxat-opt{margin:0 0 12px;font-size:14px}.mxat-opt label{margin-right:14px}';
+	. '.mxat-warn{margin:8px 0 0!important;padding:8px 10px;border-radius:10px;background:#f3efff}.mxat-wozu{margin-top:8px}.mxat-wozu summary{cursor:pointer;font-weight:700;color:#5b34d1;font-size:.9rem}.mxat-wozu p{margin:6px 0 0!important}.mxat-opt{margin:0 0 12px;font-size:14px}.mxat-opt label{margin-right:14px}.mxat-bars{display:flex;align-items:flex-end;gap:4px;min-height:110px;margin:6px 0 0}.mxat-bars>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px}.mxat-bars b{font-size:12px;color:#14112b}.mxat-bars i{display:block;width:70%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#8a63ff,#5b34d1);margin:2px 0}.mxat-bars span{color:#6b6490;font-size:10px;white-space:nowrap}.mxat-pz{display:flex;align-items:center;gap:8px;margin:0 0 6px}.mxat-pz>span{flex:0 0 74px;font-size:14px}.mxat-pz select{flex:1 1 auto;min-width:0;max-width:100%}';
 	$h = '<style>' . $css . '</style><div class="mxat" id="mxat" data-url="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'mxat' ) ) . '">';
-	$h .= '<div id="mxat-start"><div class="mxk-card"><h3>Atmen</h3><p>Ein Ball zeigt dir den Rhythmus: Er wird größer beim Einatmen und kleiner beim Ausatmen. Wähle eine Übung.</p>'
-		. '<p class="mxat-opt"><b>Atem anhalten:</b> <label><input type="radio" name="mxat-pos" value="aus" checked> nach dem Ausatmen</label><label><input type="radio" name="mxat-pos" value="ein"> nach dem Einatmen</label></p>'
+	$h .= '<div id="mxat-start">' . mxat_heute_html( $uid ) . '<div class="mxk-card"><h3>Atmen</h3><p>Ein Ball zeigt dir den Rhythmus: Er wird größer beim Einatmen und kleiner beim Ausatmen. Wähle eine Übung.</p>'
 		. '<p class="mxat-opt" style="margin-bottom:0"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="mxat-haptik" style="margin-top:4px"><span><b>&#128243; Haptik:</b> Das Handy gibt dir den Rhythmus mit Vibration vor (nur wenn du das hier anhakst).<br><span class="mxk-small">Android: sanftes Vibrieren beim Einatmen und Ausatmen. iPhone: leichte Tipp-Impulse, soweit dein Gerät sie zulässt. Beim Anhalten ist es still.</span></span></label></p></div><div class="mxat-wahl">';
 	foreach ( mxat_prog() as $k => $p ) {
 		$best = (int) get_user_meta( $uid, 'mxat_best_' . $k, true );
-		$h .= '<div class="mxk-card"><div><h3>' . esc_html( $p[0] ) . '</h3><p class="mxk-small">' . esc_html( $p[1] ) . ( $p[2] && $best ? ' Dein Rekord: <b>' . $best . ' Sekunden</b>.' : '' ) . '</p>' . ( $p[2] ? '<p class="mxk-small mxat-warn">&#127807; Bei dieser Übung wird der Atem mehrmals angehalten. Wird dir schwindelig oder unwohl, hör bitte auf oder pausiere und atme ruhig normal weiter.</p>' : '' ) . '<details class="mxat-wozu"><summary>Wozu ist das? Was bewirkt es?</summary><p class="mxk-small">' . esc_html( $p[3] ) . '</p></details></div><button type="button" class="mxk-btn" data-mxat="' . esc_attr( $k ) . '" data-info="' . esc_attr( $p[1] ) . '">Zur Übung</button></div>';
+		$h .= '<div class="mxk-card"><div><h3>' . esc_html( $p[0] ) . '</h3><p class="mxk-small">' . esc_html( $p[1] ) . ( 'bolt' === $k ? ( ( $bl = mxat_bolt( $uid ) ) ? ' Letzte Messung: <b>' . (int) end( $bl )['v'] . ' Sekunden</b>.' : '' ) : ( $p[2] && $best ? ' Dein Rekord: <b>' . $best . ' Sekunden</b>.' : '' ) ) . '</p>' . ( $p[2] ? '<p class="mxk-small mxat-warn">&#127807; Bei dieser Übung wird der Atem mehrmals angehalten. Wird dir schwindelig oder unwohl, hör bitte auf oder pausiere und atme ruhig normal weiter.</p>' : '' ) . '<details class="mxat-wozu"><summary>Wozu ist das? Was bewirkt es?</summary><p class="mxk-small">' . esc_html( $p[3] ) . '</p></details></div><button type="button" class="mxk-btn" data-mxat="' . esc_attr( $k ) . '" data-info="' . esc_attr( $p[1] ) . '">Zur Übung</button></div>';
 	}
-	$h .= '</div><div class="mxk-card"><p class="mxk-small"><b>Bitte beachte:</b> Übe im Sitzen oder Liegen, nie beim Autofahren, im Wasser oder im Stehen. Höre sofort auf, wenn dir schwindelig wird oder es sich nicht gut anfühlt. Atem anhalten ist nichts für Schwangere und für Menschen mit Herz-Kreislauf- oder Lungenproblemen ohne ärztliche Rücksprache. Es ist keine Therapie.</p></div></div>';
+	$h .= '</div>' . mxat_verlauf_html( $uid ) . mxat_plan_html( $uid ) . '<div class="mxk-card"><p class="mxk-small"><b>Bitte beachte:</b> Übe im Sitzen oder Liegen, nie beim Autofahren, im Wasser oder im Stehen. Höre sofort auf, wenn dir schwindelig wird oder es sich nicht gut anfühlt. Atem anhalten ist nichts für Schwangere und für Menschen mit Herz-Kreislauf- oder Lungenproblemen ohne ärztliche Rücksprache. Es ist keine Therapie.</p></div></div>';
 	$h .= '<div class="mxat-buehne" id="mxat-buehne"><p class="mxat-name" id="mxat-name"></p><div class="mxat-ballwrap"><div class="mxat-ball" id="mxat-ball"></div><div class="mxat-mitte"><span class="mxat-wort" id="mxat-wort"></span><span class="mxat-zahl" id="mxat-zahl"></span></div></div>'
 		. '<p class="mxat-info" id="mxat-info"></p><div><button type="button" class="mxat-btn" id="mxat-go" style="display:none">Starten</button><button type="button" class="mxat-btn" id="mxat-nochmal" style="display:none">Übung noch einmal starten</button><button type="button" class="mxat-btn" id="mxat-weiter" style="display:none">Weiter</button><button type="button" class="mxat-btn zw" id="mxat-pause">Pause</button><button type="button" class="mxat-btn zw" id="mxat-ende">Beenden</button></div><div class="mxat-erg" id="mxat-erg"></div></div></div>';
 	$js = <<<'JS'
 (function(){var root=document.getElementById("mxat");if(!root)return;
 var $=function(i){return document.getElementById(i)},ball=$("mxat-ball"),wort=$("mxat-wort"),zahl=$("mxat-zahl"),info=$("mxat-info"),weiter=$("mxat-weiter"),ende=$("mxat-ende"),go=$("mxat-go"),nochmal=$("mxat-nochmal"),lastP=null,vorP=null,pbtn=$("mxat-pause"),erg=$("mxat-erg");
-var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3"};
+var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3",bolt:"BOLT-Messung (Kontrollpause)"};
 var LISTEN={stufen:[1,3,5,8,10,13,16,20,25,30],stufen2:[3,5,8,10,13,15,18,20,23,25,28,30],stufen3:[3,3,6,6,9,9,12,12,15,15,18,18,21,21,24,24,27,27,30,30]};
 function istStufen(p){return !!LISTEN[p]}
 var FREI={stufen:6,stufen2:9,stufen3:16};
 function mx_frei(p,i){if(p==="stufen3"&&S&&S.fr!==undefined)return i>=S.fr;return FREI[p]!==undefined&&i>=FREI[p]}
 function mx_max(){return S&&S.prog==="s48"?.7:1}
-function mx_rest(){if(!S||S.prog==="s46"||S.prog==="s483")return null;var ph=S.ph,t=(Date.now()-S.t0)/1000;
+function mx_rest(){if(!S||S.prog==="s46"||S.prog==="s483"||S.prog==="bolt")return null;var ph=S.ph,t=(Date.now()-S.t0)/1000;
  if(S.prog==="s48"){if(ph.t==="hold")return null;return Math.max(0,120-S.atemzeit-(ph.t==="ready"?0:Math.min(t,ph.d)))}
  var r=0;if(ph.t==="hold")r+=Math.max(0,ph.ziel-t);else r+=Math.max(0,ph.d-t);
  S.queue.forEach(function(q){r+=q.t==="hold"?q.ziel:q.d});var L=LISTEN[S.prog];for(var i=S.runde;i<L.length;i++){r+=30+(mx_frei(S.prog,i)?30:0)+(mxPos()==="ein"?4:0)+L[i]}return r}
@@ -92,6 +147,7 @@ function mx_nextPhase(){var p=S.prog,q=S.queue;
  if(!q.length){
   if(p==="s46"){q.push({t:"ein",d:4},{t:"aus",d:6})}
   else if(p==="s483"){q.push({t:"ein",d:4},{t:"aus",d:8},{t:"halt",d:3})}
+  else if(p==="bolt"){ if(S.zug>=3){q.push({t:"hold",d:0,ziel:0,bolt:true})}else{q.push({t:"ein",d:4},{t:"aus",d:6})} }
   else if(p==="s48"){ if(S.atemzeit>=120){ if(mxPos()==="ein")q.push({t:"ein",d:4}); q.push({t:"hold",d:0,ziel:30}); } else {q.push({t:"ein",d:4},{t:"aus",d:8})} }
   else if(istStufen(p)){ var L=LISTEN[p]; if(S.runde>=L.length)return null;
    if(p==="stufen3"&&S.fr===undefined&&(Date.now()-S.start)/1000>=720)S.fr=S.runde;
@@ -109,20 +165,20 @@ function mx_setPhase(ph){S.ph=ph;S.t0=Date.now();S.hint="";
  else if(ph.t==="aus"){wort.textContent="Ausatmen";mx_scale(.5,ph.d);weiter.style.display="none";S.hint=but}
  else if(ph.t==="halt"){wort.textContent="Anhalten";weiter.style.display="none"}
  else if(ph.t==="frei"){wort.textContent="Normal atmen";mx_scale(.7,2);weiter.style.display="inline-block";weiter.textContent="Überspringen";S.hint="30 Sekunden ganz normal atmen, ohne zu zählen. Erhol dich in Ruhe."}
- else{wort.textContent="Atem anhalten";weiter.style.display="inline-block";weiter.textContent=(S.prog==="s48")?"Fertig":"Weiter";
-  S.hint=(S.prog==="s48"?"<b>Halte den Atem so lange, wie du angenehm kannst.</b> Tippe dann auf „Fertig“. Es geht mit 2 Minuten sanftem Atmen weiter und wieder mit einer Atempause, bis du auf „Beenden“ tippst.":(ph.stufe?(ph.ziel+" Sekunden anhalten. Mit „Weiter“ geht es früher weiter."):"Ziel: "+ph.ziel+" Sekunden, danach gern weiter, solange es angenehm ist."))+" Wird dir schwindelig, atme normal weiter oder pausiere."}}
+ else{wort.textContent="Atem anhalten";weiter.style.display="inline-block";weiter.textContent=(S.prog==="s48"||S.prog==="bolt")?"Fertig":"Weiter";
+  S.hint=(S.prog==="bolt"?"<b>Halte dir nach dem normalen Ausatmen die Nase zu.</b> Tippe auf „Fertig“, sobald du den ersten deutlichen Wunsch zu atmen spürst. Nicht kämpfen: Die Atmung danach soll gleich wieder ruhig sein.":S.prog==="s48"?"<b>Halte den Atem so lange, wie du angenehm kannst.</b> Tippe dann auf „Fertig“. Es geht mit 2 Minuten sanftem Atmen weiter und wieder mit einer Atempause, bis du auf „Beenden“ tippst.":(ph.stufe?(ph.ziel+" Sekunden anhalten. Mit „Weiter“ geht es früher weiter."):"Ziel: "+ph.ziel+" Sekunden, danach gern weiter, solange es angenehm ist."))+" Wird dir schwindelig, atme normal weiter oder pausiere."}}
 function mx_pause(){if(!S||pausiert)return;mx_hstop();pausiert=true;pStart=Date.now();var m=getComputedStyle(ball).transform;ball.style.transition="none";ball.style.transform=(m&&m!=="none")?m:"scale(.5)";pbtn.textContent="Fortsetzen";info.textContent="Pause. Nimm dir die Zeit, die du brauchst."}
 function mx_resume(){if(!S||!pausiert)return;var dt=Date.now()-pStart;S.t0+=dt;S.start+=dt;pausiert=false;pbtn.textContent="Pause";info.textContent="";var ph=S.ph,rest=Math.max(.2,ph.d-(Date.now()-S.t0)/1000);void ball.offsetWidth;if(ph.t==="ein")mx_scale(mx_max(),rest);else if(ph.t==="aus")mx_scale(.5,rest);mx_hphase(ph)}
 function mx_tick(){if(!S||pausiert)return;var now=Date.now(),ph=S.ph,t=(now-S.t0)/1000;
  if(ph.t==="ready"){zahl.textContent=Math.max(1,Math.ceil(ph.d-t));var r0=mx_rest();info.innerHTML=(r0===null?"":"Gesamtdauer etwa "+mx_fmt(r0)+"<br>")+(S.prog==="s46"||S.prog==="s483"?"":"Sanfter Hinweis: Wird dir schwindelig, hör bitte auf oder pausiere.");if(t>=ph.d){S.start=Date.now();var n0=mx_nextPhase();if(!n0){mx_finish();return}mx_setPhase(n0)}return}
  S.gesamt=(now-S.start)/1000;
  if(ph.t==="hold"){
-  if(S.prog==="s48"){zahl.textContent=Math.floor(t)+" s";mx_info()}
+  if(S.prog==="s48"||S.prog==="bolt"){zahl.textContent=Math.floor(t)+" s";mx_info()}
   else{zahl.textContent=Math.max(0,Math.ceil(ph.d-t))+" s";mx_info();if(t>=ph.d){mx_haltEnde(ph.d);return}}
   return}
  zahl.textContent=Math.max(0,Math.ceil(ph.d-t));mx_info();
  if(t>=ph.d){if(ph.t==="ein"||ph.t==="aus")S.atemzeit+=ph.d;if(ph.t==="aus"){S.zug++;S.rz++}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}}
-function mx_haltEnde(t){S.hold=Math.max(S.hold,Math.floor(t));if(S.prog==="s48"){(S.holds=S.holds||[]).push(Math.floor(t));S.zyk=(S.zyk||0)+1;S.atemzeit=0;S.queue=[];S.rz=0;var n8=mx_nextPhase();if(!n8){mx_finish();return}mx_setPhase(n8);return}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}
+function mx_haltEnde(t){S.hold=Math.max(S.hold,Math.floor(t));if(S.prog==="bolt"){mx_finish();return}if(S.prog==="s48"){(S.holds=S.holds||[]).push(Math.floor(t));S.zyk=(S.zyk||0)+1;S.atemzeit=0;S.queue=[];S.rz=0;var n8=mx_nextPhase();if(!n8){mx_finish();return}mx_setPhase(n8);return}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}
 function mx_vor(p,inf){nochmal.style.display="none";vorP=p;S=null;$("mxat-start").style.display="none";$("mxat-buehne").classList.add("an");erg.classList.remove("an");erg.innerHTML="";$("mxat-name").textContent=NAMEN[p];ball.style.transition="none";ball.style.transform="scale(.5)";wort.textContent="Bereit?";zahl.textContent="";info.textContent=inf||"";weiter.style.display="none";pbtn.style.display="none";go.style.display="inline-block";ende.textContent="Zurück zur Auswahl"}
 function mx_start(p){HP=!!($("mxat-haptik")&&$("mxat-haptik").checked);go.style.display="none";nochmal.style.display="none";lastP=p;S={prog:p,queue:[],zug:0,rz:0,hint:"",atemzeit:0,runde:0,hold:0,start:Date.now(),t0:Date.now(),ph:null,gesamt:0};
  $("mxat-start").style.display="none";$("mxat-buehne").classList.add("an");erg.classList.remove("an");erg.innerHTML="";ende.textContent="Beenden";pausiert=false;pbtn.textContent="Pause";pbtn.style.display="inline-block";
@@ -137,14 +193,17 @@ function mx_finish(){mx_hstop();if(!S)return;if(pausiert){var dt=Date.now()-pSta
  wort.textContent="Geschafft";zahl.textContent="";weiter.style.display="none";ende.textContent="Zurück zur Auswahl";info.textContent="";
  var t="<b>Gut gemacht.</b><br>Dauer: "+mx_fmt(d)+" · Atemzüge: "+z+(hold?"<br>Längste Atempause: <b>"+hold+" Sekunden</b>":"")+(hs.length>1?"<br>Alle Atempausen: "+hs.join(" s, ")+" s":"");
  erg.innerHTML=t;erg.classList.add("an");
- if(window.fetch&&d>=30){var f=new FormData();f.append("action","mxat_ergebnis");f.append("_wpnonce",root.getAttribute("data-nonce"));f.append("prog",p);f.append("hold",hold);f.append("dauer",d);
-  fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success&&hold){erg.innerHTML=t+(j.data.best===hold?"<br>&#127881; Neuer Rekord!":"<br>Dein Rekord: "+j.data.best+" Sekunden")}}).catch(function(){})}}
+ if(p==="bolt"&&hold>0){var bw=hold<10?"Das ist ein niedriger Wert. Mit regelmäßigem Üben steigt er meist.":hold<20?"Das ist ein Wert im unteren Bereich, es ist noch viel Luft nach oben.":hold<25?"Das ist ein ordentlicher Wert.":hold<40?"Das ist ein guter Wert.":"Das ist ein sehr guter Wert.";erg.innerHTML=t.replace("Längste Atempause","Deine Kontrollpause (BOLT)")+"<br>"+bw}
+ if(window.fetch&&(d>=30||p==="bolt")){var f=new FormData();f.append("action","mxat_ergebnis");f.append("_wpnonce",root.getAttribute("data-nonce"));f.append("prog",p);f.append("hold",hold);f.append("dauer",d);
+  fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success&&hold){erg.innerHTML=t+((p==="bolt"?erg.innerHTML+"<br>Gespeichert in deinem Verlauf.":(j.data.best===hold?"<br>&#127881; Neuer Rekord!":"<br>Dein Rekord: "+j.data.best+" Sekunden")))}}).catch(function(){})}}
 ende.addEventListener("click",function(){if(S){mx_finish()}else{nochmal.style.display="none";$("mxat-buehne").classList.remove("an");$("mxat-start").style.display="block";ball.style.transition="none";ball.style.transform="scale(.5)"}});
 pbtn.addEventListener("click",function(){if(pausiert)mx_resume();else mx_pause()});
 weiter.addEventListener("click",function(){if(S&&!pausiert&&S.ph&&S.ph.t==="hold"){mx_haltEnde((Date.now()-S.t0)/1000)}else if(S&&!pausiert&&S.ph&&S.ph.t==="frei"){var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}});
 root.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mxat]");if(b)mx_vor(b.getAttribute("data-mxat"),b.getAttribute("data-info"))});
 go.addEventListener("click",function(){if(vorP&&!S)mx_start(vorP)});
 nochmal.addEventListener("click",function(){if(lastP&&!S)mx_start(lastP)});
+root.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-mxatall]");if(!a)return;var k=a.getAttribute("data-mxatall"),v=$("mxat-all-"+k).value;root.querySelectorAll("select[data-mxatp]").forEach(function(s){if(s.getAttribute("data-mxatp").split("-")[1]===k)s.value=v})});
+var pl=$("mxat-plan-save");if(pl){pl.addEventListener("click",function(){var P={};root.querySelectorAll("select[data-mxatp]").forEach(function(s){if(!s.value)return;var a=s.getAttribute("data-mxatp").split("-");(P[a[0]]=P[a[0]]||{})[a[1]]=s.value});var m=$("mxat-plan-m");pl.disabled=true;m.textContent="Wird gespeichert …";var f=new FormData();f.append("action","mxat_plan");f.append("_wpnonce",root.getAttribute("data-nonce"));f.append("plan",JSON.stringify(P));fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){pl.disabled=false;if(j&&j.success){m.textContent="Gespeichert. Ich lade die Seite neu …";location.reload()}else{m.textContent="Das hat leider nicht geklappt. Bitte noch einmal versuchen."}}).catch(function(){pl.disabled=false;m.textContent="Keine Verbindung. Bitte noch einmal versuchen."})})}
 })();
 JS;
 	return $h . '<script>' . $js . '</script>';

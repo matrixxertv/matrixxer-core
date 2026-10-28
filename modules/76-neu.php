@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-28' => array(
+			array( 'neu', '<b>Atmen: BOLT-Messung, Verlauf und Wochenplan</b>: Die neue „BOLT-Messung“ zeigt dir, wie gut du mit CO2 zurechtkommst. Unter „Dein Verlauf“ siehst du deine Werte und deine Atem-Minuten pro Woche. Im Wochenplan stellst du dir für jeden Tag Übungen zusammen, am Plantag steht oben „Heute dran“. Das Atemanhalten erfolgt jetzt immer nach dem Ausatmen.' ),
 			array( 'neu', '<b>Atmen mit Haptik</b>: In allen Atemübungen kannst du „Haptik“ anhaken. Dann gibt dir das Handy den Rhythmus mit sanfter Vibration vor, beim Einatmen und Ausatmen, beim Anhalten ist es still. Ohne Haken vibriert nichts.' ),
 			array( 'neu', '<b>Deine Ideen für die Community</b>: Unten auf der Startseite kannst du deine Idee jetzt direkt in ein kleines Feld schreiben und mit „Idee einreichen“ abschicken.' ),
 			array( 'neu', '<b>Gebündeltes Menü, genauere Fehlersuche</b>: Bleibt eine Matrixxer-Seite grau, steht auf der Übersicht jetzt, welche Funktion sie zuletzt gestartet hat.' ),
