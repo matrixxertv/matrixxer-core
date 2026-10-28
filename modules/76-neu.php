@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-28' => array(
+			array( 'neu', '<b>Logbuch, drei Tageszeiten</b>: Ganz oben stehen jetzt die Kacheln Morgens, Mittags und Abends (zugeklappt). In jeder trägst du Stimmung, Energie, Gefühle und die Beziehung für diese Zeit ein. Tagebuch und Zyklus stehen ganz unten. Weitere Bereiche wie Körper, Essen und Mittel ziehen in den nächsten Updates in die Tageszeiten ein.' ),
 			array( 'neu', '<b>Logbuch, Stimmung und Energie</b>: Morgens, mittags und abends hat jetzt jeder Zeitpunkt eigene Auswahlfelder für Stimmung (Smileys), Energie (1 bis 5) und Gefühle. Alles ist freiwillig. Der Baustein „Gefühle“ ist hier mit eingezogen, deine alten Einträge und Auswertungen bleiben erhalten.' ),
 		),
 		'2026-10-27' => array(
