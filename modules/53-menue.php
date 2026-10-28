@@ -214,8 +214,40 @@ add_action( 'in_admin_header', function () {
 	try { $ok = mxm_kopfleiste(); } catch ( \Throwable $e ) { mxm_spur( 'Fehler in der Kopfleiste: ' . $e->getMessage() . ' (' . basename( $e->getFile() ) . ':' . $e->getLine() . ')' ); $ok = null; }
 	$o = ob_get_clean();
 	if ( null !== $ok ) { echo $o; }
-	if ( $ok ) { mxm_spur( 'Kopfleiste fertig' ); }
+	if ( $ok ) {
+		mxm_spur( 'Kopfleiste fertig' ); $GLOBALS['mxm_wrap'] = true;
+		register_shutdown_function( function () {
+			if ( did_action( 'admin_footer' ) ) { return; }
+			$e = error_get_last(); $cb = $GLOBALS['mxm_cb'] ?? '-';
+			mxm_spur( 'Seite brach ab. Zuletzt gestartete Funktion: ' . $cb . ' | Hook: ' . ( isset( $GLOBALS['wp_current_filter'] ) ? implode( ' > ', (array) $GLOBALS['wp_current_filter'] ) : '?' ) . ( $e ? ' | PHP: ' . $e['message'] . ' (' . basename( $e['file'] ) . ':' . $e['line'] . ')' : '' ) );
+		} );
+	}
 }, 99 );
+// Diagnose: Admin-Hinweise (admin_notices) einzeln benennen, damit man sieht, welche Funktion die Seite stoppt
+function mxm_cb_name( $f ) {
+	try {
+		if ( is_string( $f ) ) { return $f; }
+		if ( is_array( $f ) ) { return ( is_object( $f[0] ) ? get_class( $f[0] ) : (string) $f[0] ) . '::' . $f[1]; }
+		if ( $f instanceof \Closure ) { $r = new \ReflectionFunction( $f ); return 'Closure in ' . str_replace( WP_PLUGIN_DIR . '/', '', (string) $r->getFileName() ) . ':' . $r->getStartLine(); }
+		if ( is_object( $f ) ) { return get_class( $f ); }
+	} catch ( \Throwable $e ) {}
+	return '?';
+}
+function mxm_cb_wrap() {
+	global $wp_filter; if ( empty( $GLOBALS['mxm_wrap'] ) ) { return; }
+	foreach ( array( 'admin_notices', 'all_admin_notices' ) as $tag ) {
+		if ( empty( $wp_filter[ $tag ] ) || ! is_object( $wp_filter[ $tag ] ) || ! isset( $wp_filter[ $tag ]->callbacks ) ) { continue; }
+		foreach ( $wp_filter[ $tag ]->callbacks as $prio => $liste ) {
+			if ( $prio <= -99999 ) { continue; }
+			foreach ( $liste as $id => $c ) {
+				$f = $c['function']; $n = mxm_cb_name( $f );
+				$wp_filter[ $tag ]->callbacks[ $prio ][ $id ]['function'] = function () use ( $f, $n ) { $GLOBALS['mxm_cb'] = $n; $r = call_user_func_array( $f, func_get_args() ); $GLOBALS['mxm_cb'] = $n . ' (fertig)'; return $r; };
+			}
+		}
+	}
+}
+add_action( 'admin_notices', 'mxm_cb_wrap', -99999 );
+add_action( 'all_admin_notices', 'mxm_cb_wrap', -99999 );
 function mxm_kopfleiste() {
 	global $mxm_E, $typenow;
 	$pg = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; if ( 'matrixxer-zentrale' === $pg ) { return false; }

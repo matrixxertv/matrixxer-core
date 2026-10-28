@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-28' => array(
+			array( 'neu', '<b>Gebündeltes Menü, genauere Fehlersuche</b>: Bleibt eine Matrixxer-Seite grau, steht auf der Übersicht jetzt, welche Funktion sie zuletzt gestartet hat.' ),
 			array( 'neu', '<b>Logbuch repariert</b>: Bei Morgens, Mittags, Abends und Ganzer Tag ließ sich nichts mehr eintragen oder anklicken. Das geht wieder. Der Speichern-Knopf steht jetzt direkt unter dem Tagebuch, nicht mehr unter Daily.' ),
 			array( 'neu', '<b>Community-Seite</b>: Unter „Ein Blick in die App“ gibt es jetzt den Knopf „Matrixxer App herunterladen“.' ),
 			array( 'neu', '<b>Beobachter, Realitätssprünge neu geordnet</b>: Oben steht jetzt eine Karte „Heute“ mit allem, was du heute beobachtet hast, und darunter die Knöpfe zum Eintragen. Danach kommen die Empfehlung und der Verlauf deiner früheren Tage nach Jahr, Monat und Woche, genau wie bei den Aspekten. Im Wissen steht jetzt dazu, dass die Traumzeichen zusätzlich zu den drei Arten hier festgehalten werden.' ),
