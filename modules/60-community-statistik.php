@@ -1,7 +1,8 @@
 <?php
 /**
  * Matrixxer Core: Community-Statistik (nur Admin, nur Zahlen, keine Inhalte). Funktionen: mxcs_*
- * Community → Statistik
+ * Aufgebaut nach Bereichen (farbig). Gezählt werden immer PERSONEN: letzte 7 Tage, letzte 30 Tage und insgesamt.
+ * Wo ein Bereich kein Datum speichert (z. B. Lehrplan), steht nur „insgesamt“.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -13,117 +14,193 @@ add_action( 'admin_menu', function () {
 function mxcs_ids( $sql ) { global $wpdb; $wpdb->suppress_errors( true ); $r = $wpdb->get_col( $sql ); $wpdb->suppress_errors( false ); return array_map( 'intval', (array) $r ); }
 function mxcs_rows( $sql ) { global $wpdb; $wpdb->suppress_errors( true ); $r = $wpdb->get_results( $sql ); $wpdb->suppress_errors( false ); return (array) $r; }
 
+// Ansichten „Mein Fortschritt“ und „Einstellungen“ mitzählen (ab dem Update; höchstens eine Zählung pro Stunde und Person)
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
+	if ( $uid && in_array( $ans, array( 'bereich', 'einstellungen' ), true ) ) {
+		static $schon = array();
+		if ( empty( $schon[ $ans ] ) ) {
+			$schon[ $ans ] = 1; $m = get_user_meta( $uid, 'mxcs_ans', true ); $m = is_array( $m ) ? $m : array(); $l = isset( $m[ $ans ] ) && is_array( $m[ $ans ] ) ? $m[ $ans ] : array();
+			if ( ! $l || end( $l ) < time() - HOUR_IN_SECONDS ) { $l[] = time(); $m[ $ans ] = array_slice( $l, -40 ); update_user_meta( $uid, 'mxcs_ans', $m ); }
+		}
+	}
+	return $x;
+}, 1, 3 );
+
+// Personen aus einer Tabelle: array( 7 Tage, 30 Tage, insgesamt ) als Listen von Nutzer-IDs
+function mxcs_tab( $tab, $col, $extra = '' ) {
+	$t7 = gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ); $t30 = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS ); $uc = 'user_id';
+	return array(
+		mxcs_ids( "SELECT DISTINCT $uc FROM $tab WHERE $col >= '$t7'$extra" ),
+		mxcs_ids( "SELECT DISTINCT $uc FROM $tab WHERE $col >= '$t30'$extra" ),
+		mxcs_ids( "SELECT DISTINCT $uc FROM $tab WHERE 1=1$extra" ),
+	);
+}
+// Personen aus Benutzerdaten. $zeit( $k, $x ) = Zeitstempel des Eintrags (0 = ohne Datum), $ok( $k, $x ) = zählt der Eintrag?
+function mxcs_meta( $key, $zeit, $ok ) {
+	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS; $a7 = array(); $a30 = array(); $al = array(); $datiert = false;
+	foreach ( mxcs_rows( $GLOBALS['wpdb']->prepare( "SELECT user_id, meta_value FROM {$GLOBALS['wpdb']->usermeta} WHERE meta_key=%s", $key ) ) as $r ) {
+		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) || ! $v ) { continue; } $uid = (int) $r->user_id;
+		foreach ( $v as $k => $x ) {
+			if ( ! $ok( $k, $x ) ) { continue; } $al[ $uid ] = 1; $t = (int) $zeit( $k, $x );
+			if ( $t > 0 ) { $datiert = true; if ( $t >= $ts7 ) { $a7[ $uid ] = 1; } if ( $t >= $ts30 ) { $a30[ $uid ] = 1; } }
+		}
+	}
+	return array( array_keys( $a7 ), array_keys( $a30 ), array_keys( $al ), $datiert || ! $al );
+}
+function mxcs_ts_tag( $k, $x ) { return strtotime( (string) $k . ' 12:00:00' ) ?: 0; }
+function mxcs_ts_feld( $k, $x ) { return is_array( $x ) ? (int) ( $x['ts'] ?? 0 ) : 0; }
+
 function mxcs_daten() {
 	global $wpdb;
-	$d = array();
-	$u = count_users(); $d['konten'] = (int) $u['total_users'];
-	// Wer hat die Community gestartet, wann, wie weit
+	$d = array(); $u = count_users(); $d['konten'] = (int) $u['total_users'];
 	$start = array(); $wochen = array();
 	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxco_stand'" ) as $r ) {
 		$s = maybe_unserialize( $r->meta_value ); if ( ! is_array( $s ) || ! $s ) { continue; }
 		$start[ (int) $r->user_id ] = (int) $s[0]; $wochen[ (int) $r->user_id ] = count( $s );
 	}
 	$d['gestartet'] = count( $start ); $d['start'] = $start; $d['wochen'] = $wochen;
-	$t7 = gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ); $t30 = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
-	$q = array(); // Bereich => Tabelle, Spalte, Zusatz
-	if ( function_exists( 'mxco_t' ) ) {
-		$q['Tagebuch und Beiträge'] = array( mxco_t( 'eintrag' ), 'datum', '' );
-		$q['Antworten auf Beiträge'] = array( mxco_t( 'antwort' ), 'datum', '' );
-	}
-	if ( function_exists( 'mxtr_t' ) ) { $q['Traumprotokoll'] = array( mxtr_t( 'eintrag' ), 'datum', '' ); }
-	if ( function_exists( 'mxtr_t' ) ) { $q['Traumjournal: Intentionen für die Nacht'] = array( mxtr_t( 'vorsatz' ), 'datum', '' ); }
-	if ( function_exists( 'mxax_t' ) ) {
-		$q['Austausch: Beiträge'] = array( mxax_t( 'post' ), 'datum', ' AND geloescht IS NULL' );
-		$q['Austausch: Antworten'] = array( mxax_t( 'antw' ), 'datum', ' AND geloescht IS NULL' );
-	}
-	if ( function_exists( 'mxbd_t' ) ) { $q['Buddy-Nachrichten'] = array( mxbd_t(), 'erstellt', '' ); }
+	$akt7 = array(); $akt30 = array(); $B = array(); // $B[ Bereich ] = array( Farbe, Zeilen )
+	// $z = array( Liste7, Liste30, ListeAlle[, datiert] ); $zaehlt = in die Gesamt-Aktivität einrechnen
+	$add = function ( $bereich, $name, $z, $zaehlt = true ) use ( &$B, &$akt7, &$akt30 ) {
+		$dat = isset( $z[3] ) ? (bool) $z[3] : true;
+		$B[ $bereich ][] = array( $name, $dat ? count( array_unique( $z[0] ) ) : null, $dat ? count( array_unique( $z[1] ) ) : null, count( array_unique( $z[2] ) ) );
+		if ( $zaehlt ) { $akt7 = array_merge( $akt7, $z[0] ); $akt30 = array_merge( $akt30, $z[1] ); }
+	};
+	$leer = array( array(), array(), array() );
+	$nein = function ( $k, $x ) { return true; };
+	$kurz = function ( $a ) { return function ( $k, $x ) use ( $a ) { return is_array( $x ) && in_array( $x['k'] ?? '', $a, true ); }; };
+
+	// 1. 52-Wochen-Programm
+	$add( '52-Wochen-Programm', 'Aufgabe eingetragen (Wochen-Journal)', function_exists( 'mxco_t' ) ? mxcs_tab( mxco_t( 'eintrag' ), 'datum', " AND text<>''" ) : $leer );
+
+	// 2. Beobachter
+	$add( 'Beobachter', 'Aspekte', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 'a' ) ) ) );
+	$add( 'Beobachter', 'Glaubenssätze', mxcs_meta( 'mxbo_gs', 'mxcs_ts_feld', $nein ) );
+	$add( 'Beobachter', 'Versöhnung und Führung', mxcs_meta( 'mxbo_v', 'mxcs_ts_feld', $nein ) );
+	$add( 'Beobachter', 'Realitätssprünge (Brüche und Sprünge zusammen)', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 'b', 'r', 's' ) ) ) );
+	$add( 'Beobachter', 'Luzid werden im Alltag (Traumzeichen im Alltag)', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 't' ) ) ) );
+	$add( 'Beobachter', 'Trigger', mxcs_meta( 'mxtb_e', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['trig'] ); } ) );
+
+	// 3. Logbuch
+	$add( 'Logbuch', 'Tagebuch (Text eingetragen)', mxcs_meta( 'mxtb_e', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ) && '' !== trim( (string) ( $x['tx'] ?? '' ) ); } ) );
+	$add( 'Logbuch', 'Logbuch allgemein (irgendetwas eingetragen)', mxcs_meta( 'mxtb_e', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ) && ( '' !== trim( (string) ( $x['tx'] ?? '' ) ) || ! empty( $x['f'] ) ); } ) );
+
+	// 4. Nachtlabor
+	$add( 'Nachtlabor', 'Mein Tag im Nachtlabor (Häkchen)', mxcs_meta( 'mxnl_tag', 'mxcs_ts_tag', function ( $k, $x ) { return ! empty( $x ); } ) );
+	$add( 'Nachtlabor', 'Lehrplan (mindestens eine Lektion erledigt)', mxcs_meta( 'mxnl_done', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return true; } ) );
+	$add( 'Nachtlabor', 'Entspannen', mxcs_meta( 'mxnl_ent', 'mxcs_ts_tag', function ( $k, $x ) { return (int) $x > 0; } ) );
+	$add( 'Nachtlabor', 'Traumjournal: Einträge', function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'eintrag' ), 'datum' ) : $leer );
+	$add( 'Nachtlabor', 'Traumjournal: Intention für die Nacht', function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'vorsatz' ), 'datum' ) : $leer );
+	$add( 'Nachtlabor', 'Traumzeichen', mxcs_meta( 'mxnl_zeichen', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return is_array( $x ) && '' !== trim( (string) ( $x['n'] ?? '' ) ); } ) );
+
+	// 5. Relax
 	if ( function_exists( 'mxz_t' ) ) {
-		$q['Zähler (alle zusammen)'] = array( mxz_t(), 'zeit', '' );
-		if ( function_exists( 'mxz_liste' ) ) { foreach ( mxz_liste() as $c ) { $q['Zähler: ' . $c['titel']] = array( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', $c['slug'] ) ); } }
+		$add( 'Relax', 'Meditation (Zähler)', mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'meditation' ) ) );
+		$add( 'Relax', 'Atmen (Zähler)', mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'atem' ) ) );
 	}
-	if ( function_exists( 'mxk_t' ) ) { $q['Kurse und Mediathek (Lektionen erledigt)'] = array( mxk_t( 'fortschritt' ), 'datum', '' ); }
-	$aktiv7 = array(); $aktiv30 = array(); $bereiche = array();
-	foreach ( $q as $name => $x ) {
-		$a7 = mxcs_ids( "SELECT DISTINCT user_id FROM {$x[0]} WHERE {$x[1]} >= '$t7'{$x[2]}" );
-		$a30 = mxcs_ids( "SELECT DISTINCT user_id FROM {$x[0]} WHERE {$x[1]} >= '$t30'{$x[2]}" );
-		$n30 = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$x[0]} WHERE {$x[1]} >= '$t30'{$x[2]}" );
-		$bereiche[ $name ] = array( count( $a7 ), count( $a30 ), $n30 );
-		if ( 0 !== strpos( $name, 'Zähler: ' ) && 'Kurse und Mediathek (Lektionen erledigt)' !== $name ) { $aktiv7 = array_merge( $aktiv7, $a7 ); $aktiv30 = array_merge( $aktiv30, $a30 ); }
+	$gef = mxcs_meta( 'mxg_nutz', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return ! empty( $x ); } ); // je Meditation eine Liste von Zeitstempeln
+	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS; $g7 = array(); $g30 = array();
+	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxg_nutz'" ) as $r ) {
+		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) ) { continue; }
+		foreach ( $v as $zs ) { foreach ( (array) $zs as $t ) { if ( (int) $t >= $ts7 ) { $g7[] = (int) $r->user_id; } if ( (int) $t >= $ts30 ) { $g30[] = (int) $r->user_id; } } }
 	}
-	// Bereiche, die in den Benutzerdaten liegen: nach Datum (Logbuch, Nachtlabor, Heute für dich) oder mit Zeitstempel (Beobachter)
-	$s7 = gmdate( 'Y-m-d', time() - 7 * DAY_IN_SECONDS ); $s30 = gmdate( 'Y-m-d', time() - 30 * DAY_IN_SECONDS ); $ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS;
-	$um = array( 'mxtb_e' => array( 'Logbuch (Tage mit Einträgen)', 'tag' ), 'mxnl_tag' => array( 'Nachtlabor (Tage mit Häkchen)', 'tag' ), 'mxtg_d' => array( 'Heute für dich (Tage)', 'tag' ),
-		'mxbo_e' => array( 'Beobachter: Zähler und Einträge', 'ts' ), 'mxbo_gs' => array( 'Beobachter: Glaubenssätze', 'ts' ), 'mxbo_n' => array( 'Beobachter: eigene Beobachtungen', 'ts' ), 'mxbo_v' => array( 'Beobachter: Versöhnung und Führung', 'ts' ) );
-	foreach ( $um as $key => $info ) {
-		$u7 = array(); $u30 = array(); $n30 = 0; $alle = 0;
-		foreach ( mxcs_rows( $wpdb->prepare( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key=%s", $key ) ) as $r ) {
-			$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) || ! $v ) { continue; } $alle++; $uid = (int) $r->user_id;
-			foreach ( $v as $k => $x ) {
-				$ok7 = false; $ok30 = false;
-				if ( 'tag' === $info[1] ) { $dk = (string) $k; $ok7 = $dk >= $s7; $ok30 = $dk >= $s30; }
-				else { $t = (int) ( is_array( $x ) ? ( $x['ts'] ?? 0 ) : 0 ); $ok7 = $t >= $ts7; $ok30 = $t >= $ts30; }
-				if ( $ok7 ) { $u7[ $uid ] = 1; } if ( $ok30 ) { $u30[ $uid ] = 1; $n30++; }
-			}
+	$add( 'Relax', 'Geführte Meditation', array( $g7, $g30, $gef[2], true ) );
+
+	// 6. Austausch und Fragen an FLUX
+	$ax = array( array(), array(), array() );
+	foreach ( array( array( 'mxax_t', 'post', ' AND geloescht IS NULL' ), array( 'mxax_t', 'antw', ' AND geloescht IS NULL' ), array( 'mxco_t', 'antwort', '' ) ) as $q ) {
+		if ( ! function_exists( $q[0] ) ) { continue; } $r = mxcs_tab( $q[0]( $q[1] ), 'datum', $q[2] ); for ( $i = 0; $i < 3; $i++ ) { $ax[ $i ] = array_merge( $ax[ $i ], $r[ $i ] ); }
+	}
+	$add( 'Austausch und FLUX', 'Beitrag geschrieben oder geantwortet (zusammen)', $ax );
+	$a7 = gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ); $a30 = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
+	$add( 'Austausch und FLUX', 'Frage an FLUX gestellt', array(
+		mxcs_ids( "SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_type='mx_flux_woche' AND post_date_gmt >= '$a7'" ),
+		mxcs_ids( "SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_type='mx_flux_woche' AND post_date_gmt >= '$a30'" ),
+		mxcs_ids( "SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_type='mx_flux_woche' AND post_author>0" ),
+	) );
+
+	// 7. Buddy
+	$paare = (int) floor( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxbd_partner' AND meta_value<>'' AND meta_value<>'0'" ) / 2 );
+	$such = mxcs_ids( "SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key='mxbd_opt' AND meta_value<>'' AND meta_value<>'0'" );
+	$B['Buddy'][] = array( 'Buddy-Paare (aktuell, Anzahl Paare)', null, null, $paare );
+	$B['Buddy'][] = array( 'suchen gerade einen Buddy', null, null, count( $such ) );
+	if ( function_exists( 'mxbd_t' ) ) { $add( 'Buddy', 'Buddy-Nachricht oder Knopf geschickt', mxcs_tab( mxbd_t(), 'erstellt', '' ) ); }
+
+	// 8. KI-Analyse und Nutzung
+	$k7 = array(); $k30 = array(); $ka = array();
+	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxan_t'" ) as $r ) {
+		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) || empty( $v['text'] ) ) { continue; } $uid = (int) $r->user_id; $t = (int) ( $v['ts'] ?? 0 ); $ka[] = $uid;
+		if ( $t >= $ts7 ) { $k7[] = $uid; } if ( $t >= $ts30 ) { $k30[] = $uid; }
+	}
+	$add( 'KI-Analyse und Nutzung', 'KI-Analyse erstellt', array( $k7, $k30, $ka, true ), false );
+	foreach ( array( 'bereich' => 'Mein Fortschritt angesehen (Zählung ab Update 1.99.35)', 'einstellungen' => 'Einstellungen angesehen (Zählung ab Update 1.99.35)' ) as $ak => $an ) {
+		$p7 = array(); $p30 = array(); $pa = array();
+		foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxcs_ans'" ) as $r ) {
+			$v = maybe_unserialize( $r->meta_value ); $l = is_array( $v ) && isset( $v[ $ak ] ) ? (array) $v[ $ak ] : array(); if ( ! $l ) { continue; } $pa[] = (int) $r->user_id;
+			foreach ( $l as $t ) { if ( (int) $t >= $ts7 ) { $p7[ (int) $r->user_id ] = 1; } if ( (int) $t >= $ts30 ) { $p30[ (int) $r->user_id ] = 1; } }
 		}
-		if ( $alle ) { $bereiche[ $info[0] ] = array( count( $u7 ), count( $u30 ), $n30 ); $aktiv7 = array_merge( $aktiv7, array_keys( $u7 ) ); $aktiv30 = array_merge( $aktiv30, array_keys( $u30 ) ); }
-		else { $bereiche[ $info[0] ] = array( 0, 0, 0 ); }
+		$B['KI-Analyse und Nutzung'][] = array( $an, count( $p7 ), count( $p30 ), count( array_unique( $pa ) ) );
 	}
-	// KI-Analyse: wer sie erstellt hat und wer welche Datenquelle freigegeben hat (nur Zahlen, nicht in "aktiv" eingerechnet)
-	$ka = array( 'erst' => array( 'KI-Analyse: erstellt', array(), array(), 0 ) );
-	$reg = function ( $k, $uid, $t ) use ( &$ka, $ts7, $ts30 ) { if ( ! isset( $ka[ $k ] ) ) { return; } if ( $t >= $ts30 ) { $ka[ $k ][2][ $uid ] = 1; } if ( $t >= $ts7 ) { $ka[ $k ][1][ $uid ] = 1; } };
-	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxan_t'" ) as $r ) { $v = maybe_unserialize( $r->meta_value ); if ( is_array( $v ) && ! empty( $v['text'] ) ) { $ka['erst'][3]++; $reg( 'erst', (int) $r->user_id, (int) ( $v['ts'] ?? 0 ) ); } }
-	// Geführte Meditationen: wer welche mindestens eine Minute gehört hat
-	if ( function_exists( 'mxz_gefuehrt_liste' ) ) {
-		foreach ( mxz_gefuehrt_liste() as $gk => $gx ) { $ka[ 'g_' . $gk ] = array( 'Geführte Meditation: ' . $gx['titel'], array(), array(), 0 ); }
-		foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxg_nutz'" ) as $r ) {
-			$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) ) { continue; }
-			foreach ( $v as $gk => $zs ) { foreach ( (array) $zs as $t ) { $reg( 'g_' . $gk, (int) $r->user_id, (int) $t ); if ( isset( $ka[ 'g_' . $gk ] ) && (int) $t >= $ts30 ) { $ka[ 'g_' . $gk ][3]++; } } }
+
+	// 9. Zähler (ohne Meditation und Atmen, die stehen bei Relax)
+	if ( function_exists( 'mxz_t' ) && function_exists( 'mxz_liste' ) ) {
+		foreach ( mxz_liste() as $c ) {
+			if ( in_array( $c['slug'], array( 'meditation', 'atem' ), true ) ) { continue; }
+			$add( 'Zähler', $c['titel'], mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', $c['slug'] ) ) );
 		}
 	}
-	// Heute für dich: wer hat Bereiche abgewählt, wer hat zusätzliche (Aspekte, Realität) angehakt
-	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxht_sel'" ) as $r ) {
-		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) || empty( $v['s'] ) ) { continue; } $t = (int) ( $v['ts'] ?? 0 ); $uid = (int) $r->user_id;
-		foreach ( (array) $v['s'] as $sid => $an ) {
-			$gp = (string) ( $v['g'][ $sid ] ?? '' ); $std = ! empty( $v['d'][ $sid ] ); if ( '' === $gp || (int) $an === (int) $std ) { continue; }
-			$k = 'h_' . ( $std ? 'aus_' : 'an_' ) . $gp; if ( ! isset( $ka[ $k ] ) ) { $ka[ $k ] = array( 'Heute für dich: ' . $gp . ( $std ? ' abgewählt' : ' zusätzlich angehakt' ), array(), array(), 0 ); }
-			$ka[ $k ][3]++; $reg( $k, $uid, $t );
-		}
-	}
-	foreach ( $ka as $x ) { $bereiche[ $x[0] ] = array( count( $x[1] ), count( $x[2] ), $x[3] ); }
-	// Nur wer in der Community aktiv war (nicht nur Kurs-Fortschritt)
-	$d['aktiv7'] = count( array_unique( $aktiv7 ) ); $d['aktiv30'] = count( array_unique( $aktiv30 ) ); $d['bereiche'] = $bereiche;
-	$d['buddy'] = (int) floor( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxbd_partner' AND meta_value<>'' AND meta_value<>'0'" ) / 2 );
+	$d['bereiche'] = $B;
+	$d['aktiv7'] = count( array_unique( $akt7 ) ); $d['aktiv30'] = count( array_unique( $akt30 ) );
 	return $d;
 }
 
-function mxcs_seite() {
-	if ( ! current_user_can( 'manage_options' ) ) { return; }
-	$d = get_transient( 'mxcs_cache2' );
-	if ( ! empty( $_GET['neu'] ) || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache2', $d, 10 * MINUTE_IN_SECONDS ); }
+function mxcs_farben() {
+	return array(
+		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Beobachter' => array( '#7c4dff', '#f0eaff' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
+		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
+		'Buddy' => array( '#c43d84', '#fae8f1' ), 'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ),
+	);
+}
+// Gemeinsame Darstellung für den Admin-Bereich und die Admin-App
+function mxcs_html( $d, $neu_url ) {
 	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
-	echo '<div class="wrap"><h1>Community-Statistik</h1><p>Nur Zahlen. Inhalte von Tagebuch und Traumprotokoll werden hier nie angezeigt. Die Werte werden 10 Minuten zwischengespeichert. <a href="' . esc_url( add_query_arg( 'neu', 1 ) ) . '">Jetzt neu berechnen</a></p>';
-	echo '<style>.mxcs-k{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.mxcs-k div{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:14px 18px;min-width:170px}.mxcs-k b{display:block;font-size:28px;color:#2a1f5c}.mxcs-k span{color:#50575e;font-size:13px}.mxcs-bar{background:#ece8fa;border-radius:6px;height:10px;width:220px;display:inline-block;vertical-align:middle}.mxcs-bar i{display:block;height:100%;background:#7c4dff;border-radius:6px}</style>';
-	echo '<div class="mxcs-k">';
-	$kart = array( array( $d['konten'], 'Konten insgesamt' ), array( $d['gestartet'], 'haben die Community gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ' aller Konten)' ), array( $d['aktiv30'], 'waren in den letzten 30 Tagen aktiv (' . $p( $d['aktiv30'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['aktiv7'], 'waren in den letzten 7 Tagen aktiv (' . $p( $d['aktiv7'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['buddy'], 'Buddy-Paare' ) );
-	foreach ( $kart as $k ) { echo '<div><b>' . number_format_i18n( $k[0] ) . '</b><span>' . esc_html( $k[1] ) . '</span></div>'; }
-	echo '</div><p class="description">Aktiv heißt: irgendein Bereich der Community genutzt (Tagebuch, Beitrag, Austausch, Traumjournal, Logbuch, Nachtlabor, Beobachter, Buddy, Zähler und mehr). Kurs-Fortschritt zählt nicht dazu.</p>';
-
-	$nb = count( $d['bereiche'] ); $nk = 0; foreach ( $d['bereiche'] as $n => $x ) { if ( 0 === strpos( $n, 'KI-Analyse' ) || 0 === strpos( $n, 'Geführte Meditation' ) || 0 === strpos( $n, 'Heute für dich' ) ) { $nk++; } }
-	echo '<h2>Was wird genutzt (letzte 30 Tage)</h2><p><b>' . (int) $nb . ' Bereiche in der Liste</b> (davon ' . (int) ( $nb - $nk ) . ' Community-Bereiche und ' . (int) $nk . ' Zeilen zu KI-Analyse, geführten Meditationen und Heute für dich). Zähle unten nach: Die letzte Zeile muss die Nummer ' . (int) $nb . ' haben.</p><table class="widefat striped" style="max-width:820px"><thead><tr><th>Nr.</th><th>Bereich</th><th>Personen letzte 7 Tage</th><th>Personen letzte 30 Tage</th><th>Einträge letzte 30 Tage</th></tr></thead><tbody>';
-	$i = 0; foreach ( $d['bereiche'] as $n => $x ) { $i++; echo '<tr><td>' . $i . '.</td><td>' . esc_html( $n ) . '</td><td>' . (int) $x[0] . '</td><td>' . (int) $x[1] . '</td><td>' . (int) $x[2] . '</td></tr>'; }
-	echo '</tbody></table>';
-
-	// Neue Starter pro Woche (letzte 8 Wochen)
-	$wk = array(); for ( $i = 7; $i >= 0; $i-- ) { $von = strtotime( 'monday this week', time() - $i * WEEK_IN_SECONDS ); $wk[ $von ] = 0; }
+	$h = '<div class="mxk-card" style="background:#fff"><h3 style="margin:0 0 4px">Community-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Namen, keine Inhalte. Gezählt werden Personen. Die Werte werden 10 Minuten zwischengespeichert. <a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
+	$k = array( array( $d['konten'], 'Konten insgesamt' ), array( $d['gestartet'], 'haben die Community gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ), array( $d['aktiv30'], 'aktiv in den letzten 30 Tagen (' . $p( $d['aktiv30'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['aktiv7'], 'aktiv in den letzten 7 Tagen (' . $p( $d['aktiv7'], $d['gestartet'] ) . ')' ) );
+	$h .= '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">';
+	foreach ( $k as $x ) { $h .= '<div style="flex:1 1 150px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;color:#2a1f5c">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
+	$h .= '</div><p class="mxk-small" style="margin:0 0 14px">Aktiv heißt: irgendein Bereich der Community genutzt (ohne KI-Analyse, Ansehen von Seiten und Kurs-Fortschritt). „–“ bedeutet: Dieser Bereich speichert kein Datum, deshalb gibt es nur „insgesamt“.</p>';
+	$f = mxcs_farben();
+	foreach ( $d['bereiche'] as $bn => $zeilen ) {
+		$c = $f[ $bn ] ?? array( '#555', '#eee' );
+		$h .= '<div style="margin:0 0 18px;border:2px solid ' . $c[0] . ';border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:' . $c[0] . ';padding:10px 16px"><b style="color:#fff!important;font-size:17px">' . esc_html( $bn ) . '</b></div>'
+			. '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:' . $c[1] . '"><th style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Was</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">7 Tage</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">30 Tage</th><th style="padding:8px 10px;font-size:13px;width:90px;color:#14112b">insgesamt</th></tr></thead><tbody>';
+		foreach ( $zeilen as $z ) {
+			$h .= '<tr style="border-top:1px solid ' . $c[1] . '"><td style="padding:9px 14px;font-size:14px;color:#14112b">' . esc_html( $z[0] ) . '</td>';
+			for ( $i = 1; $i <= 3; $i++ ) { $h .= '<td style="text-align:center;padding:9px 6px;font-size:15px;font-weight:' . ( 3 === $i ? '700' : '500' ) . ';color:#14112b">' . ( null === $z[ $i ] ? '–' : (int) $z[ $i ] ) . '</td>'; }
+			$h .= '</tr>';
+		}
+		$h .= '</tbody></table></div>';
+	}
+	// Neue Starter pro Woche
+	$wk = array(); for ( $i = 7; $i >= 0; $i-- ) { $wk[ strtotime( 'monday this week', time() - $i * WEEK_IN_SECONDS ) ] = 0; }
 	$keys = array_keys( $wk );
 	foreach ( $d['start'] as $ts ) { foreach ( array_reverse( $keys ) as $kv ) { if ( $ts >= $kv ) { $wk[ $kv ]++; break; } } }
-	echo '<h2 style="margin-top:26px">Neue Teilnehmer pro Woche</h2><table class="widefat striped" style="max-width:420px"><thead><tr><th>Woche ab</th><th>Neu gestartet</th></tr></thead><tbody>';
-	foreach ( $wk as $ts => $n ) { echo '<tr><td>' . esc_html( date_i18n( 'j.n.Y', $ts ) ) . '</td><td>' . (int) $n . '</td></tr>'; }
-	echo '</tbody></table>';
-
-	// Wie weit sind die Teilnehmer
-	$v = array(); foreach ( $d['wochen'] as $n ) { $v[ $n ] = ( $v[ $n ] ?? 0 ) + 1; } ksort( $v ); $max = $v ? max( $v ) : 1;
-	echo '<h2 style="margin-top:26px">Bei welcher Woche stehen die Teilnehmer gerade?</h2><table class="widefat striped" style="max-width:520px"><thead><tr><th>Woche</th><th>Personen</th><th></th></tr></thead><tbody>';
-	foreach ( $v as $w => $n ) { echo '<tr><td>Woche ' . (int) $w . '</td><td>' . (int) $n . '</td><td><span class="mxcs-bar"><i style="width:' . round( 100 * $n / $max ) . '%"></i></span></td></tr>'; }
-	echo '</tbody></table><p class="description">Die Woche schaltet sich auch ohne Aktivität weiter. Sie zeigt also, wie lange jemand dabei ist, nicht wie fleißig.</p></div>';
+	$h .= '<div class="mxk-card" style="background:#fff;max-width:900px"><h3 style="margin:0 0 6px">Neue Teilnehmer pro Woche</h3><table style="border-collapse:collapse"><thead><tr><th style="text-align:left;padding:4px 18px 4px 0">Woche ab</th><th style="padding:4px 0">Neu gestartet</th></tr></thead><tbody>';
+	foreach ( $wk as $ts => $n ) { $h .= '<tr><td style="padding:3px 18px 3px 0">' . esc_html( date_i18n( 'j.n.Y', $ts ) ) . '</td><td style="text-align:center">' . (int) $n . '</td></tr>'; }
+	$h .= '</tbody></table></div>';
+	$v = array(); foreach ( $d['wochen'] as $n ) { $v[ $n ] = ( $v[ $n ] ?? 0 ) + 1; } ksort( $v );
+	$h .= '<div class="mxk-card" style="background:#fff;max-width:900px"><h3 style="margin:0 0 6px">Bei welcher Woche stehen die Teilnehmer?</h3><table style="border-collapse:collapse"><thead><tr><th style="text-align:left;padding:4px 18px 4px 0">Woche</th><th style="padding:4px 0">Personen</th></tr></thead><tbody>';
+	foreach ( $v as $w => $n ) { $h .= '<tr><td style="padding:3px 18px 3px 0">Woche ' . (int) $w . '</td><td style="text-align:center">' . (int) $n . '</td></tr>'; }
+	$h .= '</tbody></table><p class="mxk-small" style="margin:8px 0 0">Die Woche schaltet sich auch ohne Aktivität weiter. Sie zeigt, wie lange jemand dabei ist.</p></div>';
+	return $h;
+}
+function mxcs_daten_cache( $neu = false ) {
+	$d = get_transient( 'mxcs_cache3' );
+	if ( $neu || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache3', $d, 10 * MINUTE_IN_SECONDS ); }
+	return $d;
+}
+function mxcs_seite() {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+	$d = mxcs_daten_cache( ! empty( $_GET['neu'] ) );
+	echo '<div class="wrap">' . mxcs_html( $d, add_query_arg( 'neu', 1 ) ) . '</div>';
 }

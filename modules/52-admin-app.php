@@ -177,13 +177,11 @@ function mxap_html( $uid ) {
 	if ( 'flux' === $b ) { $inh .= $id ? mxap_flux_detail( $id, $n ) : mxap_flux_liste(); }
 	elseif ( 'woche' === $b ) { $inh .= mxap_woche( $n ); }
 	elseif ( 'support' === $b ) { $inh .= $id ? mxap_support_detail( $id, $n ) : mxap_support_liste(); }
-	elseif ( 'frei' === $b ) { $inh .= mxap_frei( $n ); }
 	elseif ( 'wissen' === $b ) { $inh .= '<div class="mxk-card"><h3>Wissens-Assistent</h3><p class="mxk-small" style="margin:0">Fragen an euer Wissen aus Blog und Videos, in eurem Stil.</p><p class="mxk-small" style="margin:8px 0 0">Euer Blog: ' . ( function_exists( 'mxw_blog_status' ) ? mxw_blog_status() : '' ) . '<br>Jonathans Blog: ' . ( function_exists( 'mxw_ext_status' ) ? mxw_ext_status() : '' ) . '</p></div>' . mxw_chat_html(); }
 	elseif ( 'empfehlung' === $b && function_exists( 'mxem_admin_html' ) ) { $inh .= mxem_admin_html(); }
 	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $inh .= mxp_css() . mxp_kosten_html(); }
 	elseif ( 'stat' === $b ) { $inh .= mxap_stat(); }
 	elseif ( 'analyse' === $b && function_exists( 'mxan_karte_html' ) ) { $inh .= mxan_karte_html( mxap_url( array( 'bereich' => 'analyse' ) ) ); }
-	elseif ( 'buddy' === $b ) { $inh .= mxap_buddy(); }
 	elseif ( 'best' === $b ) { $inh .= mxap_bestell(); }
 	elseif ( 'zug' === $b ) { $inh .= $id ? mxap_zug_detail( $id, $n ) : mxap_zug_suche( $n ); }
 	elseif ( 'yt' === $b ) { $inh .= $id ? mxap_yt_detail( $id, $n ) : mxap_yt( $n ); }
@@ -196,12 +194,10 @@ function mxap_html( $uid ) {
 	$h .= $upd . '<div class="mxap-g">'
 			. '<a class="mxap-k' . ( 'flux' === $b ? ' on' : '' ) . '" data-b="flux" href="' . esc_url( mxap_url( array( 'bereich' => 'flux' ) ) ) . '"><b>20 Fragen an FLUX' . mxap_badge( mxap_zaehl( 'flux' ) ) . '</b><small>Bestellungen beantworten und senden</small></a>'
 			. '<a class="mxap-k' . ( 'woche' === $b ? ' on' : '' ) . '" data-b="woche" href="' . esc_url( mxap_url( array( 'bereich' => 'woche' ) ) ) . '"><b>Wochenfragen' . mxap_badge( mxap_zaehl( 'woche' ) ) . '</b><small>Kostenlose Frage der Woche</small></a>'
-			. '<a class="mxap-k' . ( 'support' === $b ? ' on' : '' ) . '" data-b="support" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Nachrichten lesen und antworten</small></a>'
-			. '<a class="mxap-k' . ( 'frei' === $b ? ' on' : '' ) . '" data-b="frei" href="' . esc_url( mxap_url( array( 'bereich' => 'frei' ) ) ) . '"><b>Freigaben' . mxap_badge( mxap_zaehl( 'freq' ) ) . '</b><small>Eingesendete Frequenzen</small></a>'
-			. ( function_exists( 'mxem_admin_html' ) ? '<a class="mxap-k' . ( 'empfehlung' === $b ? ' on' : '' ) . '" data-b="empfehlung" href="' . esc_url( mxap_url( array( 'bereich' => 'empfehlung' ) ) ) . '"><b>Produktempfehlungen</b><small>Welche Essenz oder welcher Kurs wo empfohlen wird</small></a>' : '' )
+			. '<a class="mxap-k' . ( 'support' === $b ? ' on' : '' ) . '" data-b="support" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Ideen und E-Mails</small></a>'
+			. ( function_exists( 'mxem_admin_html' ) ? '<a class="mxap-k' . ( 'empfehlung' === $b ? ' on' : '' ) . '" data-b="empfehlung" href="' . esc_url( mxap_url( array( 'bereich' => 'empfehlung' ) ) ) . '"><b>Produktzuordnung</b><small>Welche Essenz oder welcher Kurs wo empfohlen wird</small></a>' : '' )
 			. ( function_exists( 'mxp_kosten_html' ) ? '<a class="mxap-k' . ( 'kosten' === $b ? ' on' : '' ) . '" data-b="kosten" href="' . esc_url( mxap_url( array( 'bereich' => 'kosten' ) ) ) . '"><b>KI-Kosten</b><small>Was Wandel, Klartraum und Wissens-KI gekostet haben ($)</small></a>' : '' )
 			. ( function_exists( 'mxcs_daten' ) ? '<a class="mxap-k' . ( 'stat' === $b ? ' on' : '' ) . '" data-b="stat" href="' . esc_url( mxap_url( array( 'bereich' => 'stat' ) ) ) . '"><b>Community-Statistik</b><small>Wer ist aktiv, was wird genutzt</small></a>' : '' )
-			. ( function_exists( 'mxbd_t' ) ? '<a class="mxap-k' . ( 'buddy' === $b ? ' on' : '' ) . '" data-b="buddy" href="' . esc_url( mxap_url( array( 'bereich' => 'buddy' ) ) ) . '"><b>Buddy-Statistik</b><small>Paare, Suchende, Nachrichten</small></a>' : '' )
 			. ( function_exists( 'wc_get_orders' ) ? '<a class="mxap-k' . ( 'best' === $b ? ' on' : '' ) . '" data-b="best" href="' . esc_url( mxap_url( array( 'bereich' => 'best' ) ) ) . '"><b>Bestellungen</b><small>Wer hat welche Essenz oder welchen Kurs gekauft</small></a>' : '' )
 			. ( function_exists( 'mxk_grant' ) ? '<a class="mxap-k' . ( 'zug' === $b ? ' on' : '' ) . '" data-b="zug" href="' . esc_url( mxap_url( array( 'bereich' => 'zug' ) ) ) . '"><b>Kurszugänge</b><small>Wer hat welche Kurse, Zugang geben oder nehmen</small></a>' : '' )
 			. ( function_exists( 'mxyb_open_count' ) ? '<a class="mxap-k' . ( 'yt' === $b ? ' on' : '' ) . '" data-b="yt" href="' . esc_url( mxap_url( array( 'bereich' => 'yt' ) ) ) . '"><b>YouTube-Beiträge' . mxap_badge( mxap_zaehl( 'ytblog' ) ) . '</b><small>Neue Beiträge aus Videos prüfen</small></a>' : '' )
@@ -333,28 +329,7 @@ function mxap_tabelle( $kopf, $zeilen ) {
 	return $h . '</tbody></table></div>';
 }
 function mxap_stat() {
-	$d = get_transient( 'mxcs_cache2' );
-	if ( ! empty( $_GET['neu'] ) || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache2', $d, 10 * MINUTE_IN_SECONDS ); }
-	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
-	$h = '<div class="mxk-card"><h3>Community-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Inhalte. Werte 10 Minuten zwischengespeichert. <a href="' . esc_url( mxap_url( array( 'bereich' => 'stat', 'neu' => 1 ) ) ) . '">Neu berechnen</a></p></div>';
-	$h .= mxap_kacheln( array(
-		array( number_format_i18n( $d['konten'] ), 'Konten insgesamt' ),
-		array( number_format_i18n( $d['gestartet'] ), 'Community gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ),
-		array( number_format_i18n( $d['aktiv7'] ), 'aktiv in den letzten 7 Tagen' ),
-		array( number_format_i18n( $d['aktiv30'] ), 'aktiv in den letzten 30 Tagen (' . $p( $d['aktiv30'], $d['gestartet'] ) . ')' ),
-		array( number_format_i18n( $d['buddy'] ), 'Buddy-Paare' ),
-	) );
-	$z = array(); $i = 0; $nb = count( $d['bereiche'] ); foreach ( $d['bereiche'] as $n => $x ) { $i++; $z[] = array( $i . '. ' . $n, (int) $x[0], (int) $x[1], (int) $x[2] ); }
-	$h .= '<div class="mxk-card"><h3>Was wird genutzt: ' . (int) $nb . ' Bereiche</h3><p class="mxk-small" style="margin:0 0 8px">Es sind ' . (int) $nb . ' Zeilen, die letzte hat die Nummer ' . (int) $nb . '. Personen in 7 und 30 Tagen, Einträge in 30 Tagen.</p>' . mxap_tabelle( array( 'Bereich', '7 T', '30 T', 'Einträge' ), $z ) . '</div>';
-	$wk = array(); for ( $i = 7; $i >= 0; $i-- ) { $wk[ strtotime( 'monday this week', time() - $i * WEEK_IN_SECONDS ) ] = 0; }
-	$keys = array_keys( $wk );
-	foreach ( $d['start'] as $ts ) { foreach ( array_reverse( $keys ) as $kv ) { if ( $ts >= $kv ) { $wk[ $kv ]++; break; } } }
-	$z = array(); foreach ( $wk as $ts => $n ) { $z[] = array( date_i18n( 'j.n.Y', $ts ), (int) $n ); }
-	$h .= '<div class="mxk-card"><h3>Neue Teilnehmer pro Woche</h3>' . mxap_tabelle( array( 'Woche ab', 'Neu gestartet' ), $z ) . '</div>';
-	$v = array(); foreach ( $d['wochen'] as $n ) { $v[ $n ] = ( $v[ $n ] ?? 0 ) + 1; } ksort( $v );
-	$z = array(); foreach ( $v as $w => $n ) { $z[] = array( 'Woche ' . (int) $w, (int) $n ); }
-	$h .= '<div class="mxk-card"><h3>Bei welcher Woche stehen die Teilnehmer?</h3>' . mxap_tabelle( array( 'Woche', 'Personen' ), $z ) . '<p class="mxk-small" style="margin:8px 0 0">Die Woche schaltet sich auch ohne Aktivität weiter. Sie zeigt, wie lange jemand dabei ist.</p></div>';
-	return $h;
+	return mxcs_html( mxcs_daten_cache( ! empty( $_GET['neu'] ) ), mxap_url( array( 'bereich' => 'stat', 'neu' => 1 ) ) );
 }
 function mxap_buddy() {
 	global $wpdb;
@@ -435,10 +410,24 @@ function mxap_woche( $n ) {
 	}
 	return $h;
 }
+function mxap_support_tabs( $akt ) {
+	$ni = function_exists( 'mxid_anzahl' ) ? mxid_anzahl() : 0; $nm = (int) mxap_zaehl( 'support' );
+	$t = function ( $k, $txt, $n ) use ( $akt ) { $on = $akt === $k; return '<a href="' . esc_url( mxap_url( array( 'bereich' => 'support', 'tab' => $k ) ) ) . '" style="flex:1;text-align:center;padding:11px 8px;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid #cdbfff;' . ( $on ? 'background:#6d4aff;color:#fff!important' : 'background:#fff;color:#2a1670!important' ) . '">' . esc_html( $txt ) . ( $n ? ' (' . (int) $n . ')' : '' ) . '</a>'; };
+	return '<div style="display:flex;gap:8px;margin:0 0 12px">' . $t( 'ideen', '💡 Ideen', $ni ) . $t( 'mails', '✉️ E-Mails offen', $nm ) . '</div>';
+}
+function mxap_ideen_liste() {
+	$q = post_type_exists( 'mx_idee' ) ? get_posts( array( 'post_type' => 'mx_idee', 'post_status' => 'any', 'numberposts' => 100, 'orderby' => 'date', 'order' => 'DESC' ) ) : array();
+	$h = '<div class="mxk-card"><h3>Ideen für die Community</h3><p class="mxk-small" style="margin:0">Nur Anzeige. Eingereicht über das Feld unten auf der Community-Startseite: ' . count( $q ) . '</p></div>';
+	if ( ! $q ) { return $h . '<p class="mxk-small">Noch keine Ideen eingereicht.</p>'; }
+	foreach ( $q as $p ) { $h .= '<div class="mxk-card" style="margin:0 0 10px"><p style="margin:0 0 6px;white-space:pre-wrap">' . esc_html( $p->post_content ) . '</p><p class="mxk-small" style="margin:0">' . esc_html( get_post_meta( $p->ID, 'mxid_name', true ) . ' · ' . get_the_date( 'j. F Y, H:i', $p ) ) . '</p></div>'; }
+	return $h;
+}
 function mxap_support_liste() {
+	$tab = isset( $_GET['tab'] ) && 'ideen' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ? 'ideen' : 'mails';
+	if ( 'ideen' === $tab ) { return mxap_support_tabs( 'ideen' ) . mxap_ideen_liste(); }
 	$q = get_posts( array( 'post_type' => 'mx_support', 'post_status' => 'any', 'numberposts' => 80, 'orderby' => 'date', 'order' => 'DESC' ) );
 	$o = array(); $f = array(); foreach ( $q as $p ) { if ( 'beantwortet' === get_post_meta( $p->ID, 'mxsp_status', true ) ) { $f[] = $p; } else { $o[] = $p; } }
-	$h = '<div class="mxk-card"><h3>Support</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
+	$h = mxap_support_tabs( 'mails' ) . '<div class="mxk-card"><h3>E-Mails</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
 	foreach ( array_merge( $o, $f ) as $p ) {
 		$fertig = 'beantwortet' === get_post_meta( $p->ID, 'mxsp_status', true );
 		$h .= '<a class="mxap-k" style="margin:0 0 10px" href="' . esc_url( mxap_url( array( 'bereich' => 'support', 'id' => $p->ID ) ) ) . '"><b>' . esc_html( $p->post_title ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></b><small>' . esc_html( get_post_meta( $p->ID, 'mxsp_name', true ) . ' · ' . get_the_date( 'j. F Y', $p ) ) . '</small></a>';
