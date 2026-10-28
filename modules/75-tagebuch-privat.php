@@ -75,7 +75,7 @@ function mxtb_set() {
 	if ( ! isset( $s['an'] ) || ! is_array( $s['an'] ) ) { $s['an'] = array( 'zyklus', 'gefuehle', 'ernaehrung', 'trigger', 'beziehung', 'koerper', 'praxis' ); $s['v2'] = 1; }
 	elseif ( empty( $s['v2'] ) ) { if ( ! in_array( 'gefuehle', $s['an'], true ) ) { array_splice( $s['an'], in_array( 'zyklus', $s['an'], true ) ? 1 : 0, 0, array( 'gefuehle' ) ); } $s['v2'] = 1; }
 	foreach ( array( 'zyk', 'ov', 'pe', 'in', 'eigene', 'l', 'mz', 'mzl', 'prx' ) as $k ) { if ( ! isset( $s[ $k ] ) || ! is_array( $s[ $k ] ) ) { $s[ $k ] = array(); } }
-	$s['an'] = array_values( array_diff( $s['an'], array( 'trigger' ) ) ); // Trigger wohnen jetzt im Beobachter (Aspekte), die Daten bleiben in den Logbuch-Einträgen
+	$s['an'] = array_values( array_diff( $s['an'], array( 'trigger', 'gefuehle' ) ) ); // Gefühle wohnen jetzt in Stimmung und Energie; Trigger wohnen jetzt im Beobachter (Aspekte), die Daten bleiben in den Logbuch-Einträgen
 	return $s;
 }
 function mxtb_set_save( $s ) { update_user_meta( get_current_user_id(), 'mxtb_s', $s ); }
@@ -354,6 +354,24 @@ function mxtb_dd_html( $name, $opt, $sel, $an = '' ) {
 	}
 	return '<div class="mxtb-dd"><div class="mxtb-sel">' . $chips . '</div><details class="mxtb-ddd"><summary><span class="mxtb-ddt">' . ( $n ? '＋ Weitere wählen' : '＋ Auswählen' ) . '</span></summary><div class="mxtb-ddl">' . $l . ( $an ? mxtb_anderes_html( $an ) : '' ) . '</div></details></div>';
 }
+function mxtb_gf_std() { $b = mxtb_bausteine(); return $b['gefuehle'][3]['gf_tags'][2] ?? array(); }
+function mxtb_stim_slots_html( $d, $x ) {
+	$uid = get_current_user_id(); $g = function_exists( 'mxtg_daten' ) ? mxtg_daten( $uid ) : array(); $c = isset( $g[ $d ]['c'] ) && is_array( $g[ $d ]['c'] ) ? $g[ $d ]['c'] : array();
+	$sl = function_exists( 'mxtg_slots' ) ? mxtg_slots() : array( 'morgen' => array( 'Morgens', '🌅' ), 'mittag' => array( 'Mittags', '☀️' ), 'abend' => array( 'Abends', '🌙' ) );
+	$sm = array( 1 => '😞 Schwer', 2 => '🙁 Mau', 3 => '😐 Okay', 4 => '🙂 Gut', 5 => '😄 Super' ); $f = (array) ( $x['f'] ?? array() ); $lst = mxtb_liste( 'gf_tags', mxtb_gf_std() );
+	$h = '<style>.mxtb-sl{border:1px solid rgba(128,128,128,.3);border-radius:12px;padding:10px 12px;margin:0 0 10px}.mxtb-sl select{width:100%;max-width:100%;padding:8px;border-radius:8px;font-size:16px}.mxtb-sl label.mxtb-l{margin-top:8px}</style><div data-mxbsw data-n="' . esc_attr( wp_create_nonce( 'mxtg' ) ) . '" data-u="' . esc_url( function_exists( 'mxtg_post_url' ) ? mxtg_post_url() : '' ) . '" data-tag="' . esc_attr( $d ) . '">';
+	foreach ( $sl as $k => $t ) {
+		$cur = isset( $c[ $k ]['s'] ) ? (int) $c[ $k ]['s'] : 0; $en = (int) ( $f[ 'en_' . $k ] ?? 0 );
+		$h .= '<div class="mxtb-sl"><b>' . $t[1] . ' ' . esc_html( $t[0] ) . '</b>';
+		$h .= '<label class="mxtb-l">Stimmung</label><select data-mxbs="' . esc_attr( $k ) . '"><option value="0">–</option>';
+		foreach ( $sm as $n => $l ) { $h .= '<option value="' . $n . '"' . ( $cur === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
+		$h .= '</select><label class="mxtb-l">Energie</label><select name="en_' . esc_attr( $k ) . '"><option value="0">–</option>';
+		foreach ( array( 1 => '1 · leer', 2 => '2', 3 => '3 · mittel', 4 => '4', 5 => '5 · voller Energie' ) as $n => $l ) { $h .= '<option value="' . $n . '"' . ( $en === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
+		$h .= '</select><label class="mxtb-l">Gefühle</label>' . mxtb_dd_html( 'f_gf_' . $k, $lst, (array) ( $f[ 'gf_' . $k ] ?? array() ), 'an_gf_' . $k ) . '</div>';
+	}
+	$h .= '</div><script>document.addEventListener("change",function(e){var s=e.target;if(!s.getAttribute||!s.getAttribute("data-mxbs"))return;var w=s.closest("[data-mxbsw]");if(!w||!s.value||s.value==="0")return;var f=new FormData();f.append("mxtg_fe","1");f.append("mxtg_a","checkin");f.append("ajax","1");f.append("_mxtg",w.getAttribute("data-n"));f.append("slot",s.getAttribute("data-mxbs"));f.append("stimmung",s.value);f.append("tag",w.getAttribute("data-tag"));fetch(w.getAttribute("data-u"),{method:"POST",body:f,credentials:"same-origin"})});</script>';
+	return $h;
+}
 function mxtb_skala_html( $name, $val, $labels = null ) {
 	$h = '<div class="mxtb-ch">';
 	for ( $i = 1; $i <= 5; $i++ ) { $h .= '<label><input type="radio" name="' . esc_attr( $name ) . '" value="' . $i . '"' . ( (int) $val === $i ? ' checked' : '' ) . '><span>' . ( $labels ? $labels[ $i - 1 ] : $i ) . '</span></label>'; }
@@ -399,11 +417,9 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$h .= '@@KACHELN@@';
 	$h .= '<form method="post" id="mxtb-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d ) . '">';
 	$h .= '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Alles Weitere darunter ist freiwillig.</p><textarea id="mxtb-tx" name="tx" style="min-height:170px" placeholder="Liebes Tagebuch …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>' . mxtb_teilen_html( 'alma_tx', 'luna_tx', ! empty( $x['tx'] ), $x, 'Diesen Tagebucheintrag' )
- . '</div><div class="mxtb-pn mxtb-b" data-p="stim" style="display:none"><h3>🙂 Stimmung und Energie</h3>' . ( function_exists( 'mxtg_stimmung_html' ) ? mxtg_stimmung_html( get_current_user_id(), $d ) : '' )
-		. ( function_exists( 'mxtg_stimmung_html' ) ? '' : '<label class="mxtb-l">Wie geht es mir?</label><p class="mxk-small" style="margin:0 0 4px">Stimmung (1 = sehr schlecht, 3 = mittel, 5 = sehr gut)</p>' . mxtb_skala_html( 'st', $x['st'] ?? 0, array( '😞 1', '🙁 2', '😐 3', '🙂 4', '😊 5' ) ) )
-		. '<p class="mxk-small" style="margin:10px 0 4px">Energie (1 = leer, 3 = mittel, 5 = voller Energie)</p>' . mxtb_skala_html( 'en', $x['en'] ?? 0 )
+ . '</div><div class="mxtb-pn mxtb-b" data-p="stim" style="display:none"><h3>🙂 Stimmung und Energie</h3><p class="mxk-small" style="margin:0 0 8px">Morgens, mittags und abends darf anders sein. Alles ist freiwillig.</p>' . mxtb_stim_slots_html( $d, $x )
 		. '</div>';
-	$emp_b = array( 'tag', 'stim' ); $n = 0; $irgendwas = false; $kach = array( array( 'tag', '📓', 'Tagebuch', ! empty( $x['tx'] ) ), array( 'stim', '🙂', 'Stimmung und Energie', ! empty( $x['st'] ) || ! empty( $x['en'] ) ) );
+	$emp_b = array( 'tag', 'stim' ); $n = 0; $irgendwas = false; $kach = array( array( 'tag', '📓', 'Tagebuch', ! empty( $x['tx'] ) ), array( 'stim', '🙂', 'Stimmung und Energie', ! empty( $x['st'] ) || ! empty( $x['en'] ) || ! empty( $x['f']['gf_tags'] ) ) );
 	foreach ( mxtb_bausteine() as $bid => $b ) {
 		if ( ! mxtb_ein( $bid, $s ) ) { continue; }
 		if ( ! $b[3] && 'zyklus' !== $bid ) { continue; }
@@ -607,6 +623,17 @@ add_action( 'admin_post_mxtb_save', function () {
 		} elseif ( 'skala' === $typ ) { $v = mxtb_wert( $raw ); } else { $v = mxtb_post_text( $raw ); }
 		if ( ! mxtb_feld_leer( $typ, $v ) ) { $x['f'][ $k ] = $v; }
 	}
+	$sg = array(); $ens = array(); $gfu = array(); $lg = mxtb_liste( 'gf_tags', mxtb_gf_std() ); $e_alt = mxtb_eintraege();
+	foreach ( array( 'morgen', 'mittag', 'abend' ) as $sk ) {
+		$ev = mxtb_wert( $_POST[ 'en_' . $sk ] ?? 0 ); if ( $ev ) { $x['f'][ 'en_' . $sk ] = $ev; $ens[] = $ev; }
+		$an = mxtb_liste_aus_text( wp_unslash( $_POST[ 'an_gf_' . $sk ] ?? '' ), 8 ); $v = array();
+		foreach ( $an as $w ) { if ( ! in_array( $w, $lg, true ) ) { $lg[] = $w; $neuw['gf_tags'][] = $w; } }
+		foreach ( (array) ( $_POST[ 'f_gf_' . $sk ] ?? array() ) as $r ) { $r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $lg, true ) && ! in_array( $r, $v, true ) ) { $v[] = $r; } }
+		foreach ( $an as $w ) { if ( ! in_array( $w, $v, true ) ) { $v[] = $w; } }
+		if ( $v ) { $x['f'][ 'gf_' . $sk ] = $v; $gfu = array_values( array_unique( array_merge( $gfu, $v ) ) ); }
+	}
+	if ( $ens ) { $x['en'] = (int) round( array_sum( $ens ) / count( $ens ) ); } elseif ( ! empty( $e_alt[ $d ]['en'] ) && ! isset( $_POST['en_morgen'] ) ) { $x['en'] = (int) $e_alt[ $d ]['en']; }
+	if ( $gfu ) { $x['f']['gf_tags'] = $gfu; } elseif ( ! empty( $e_alt[ $d ]['f']['gf_tags'] ) && ! isset( $_POST['en_morgen'] ) ) { $x['f']['gf_tags'] = $e_alt[ $d ]['f']['gf_tags']; }
 	// Mahlzeiten (je Zeile Text und Stichworte), abgeleitet: Stichworte des Tages
 	if ( mxtb_ein( 'ernaehrung', $s ) ) {
 		$liste = $fe['ern_tags'][2] ?? array(); $m = array(); $alle = array(); $leer = true; $nw = array(); $lr = mxtb_liste( 'ern_reakt', $fe['ern_reakt'][2] ?? array() ); $nwr = array(); $alle_r = array();
@@ -692,7 +719,7 @@ add_action( 'admin_post_mxtb_save', function () {
 	}
 	foreach ( $neuw as $k => $w ) {
 		if ( 0 === strpos( $k, 'e_' ) ) { foreach ( $s['eigene'] as $i => $ei ) { if ( 'e_' . $ei['id'] === $k ) { $s['eigene'][ $i ]['opt'] = array_slice( array_values( array_unique( array_merge( $ei['opt'], $w ) ) ), 0, 60 ); } } }
-		else { mxtb_liste_erweitern( $s, $k, $fe[ $k ][2], $w ); }
+		else { mxtb_liste_erweitern( $s, $k, $fe[ $k ][2] ?? mxtb_liste( $k, mxtb_gf_std(), $s ), $w ); }
 	}
 	$zy_post = false;
 	if ( mxtb_ein( 'zyklus', $s ) ) {

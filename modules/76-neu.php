@@ -33,6 +33,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-10-28' => array(
+			array( 'neu', '<b>Logbuch, Stimmung und Energie</b>: Morgens, mittags und abends hat jetzt jeder Zeitpunkt eigene Auswahlfelder für Stimmung (Smileys), Energie (1 bis 5) und Gefühle. Alles ist freiwillig. Der Baustein „Gefühle“ ist hier mit eingezogen, deine alten Einträge und Auswertungen bleiben erhalten.' ),
+		),
 		'2026-10-27' => array(
 			array( 'neu', '<b>Entwurf sichern</b>: Was du im Traumjournal, im Logbuch oder im Tagebuch schreibst, wird alle 30 Sekunden zwischengespeichert. Bricht etwas ab, zum Beispiel durch eine Sicherheitsabfrage, steht dein Text beim nächsten Öffnen wieder da.' ),
 			array( 'neu', '<b>Empfehlungen</b>: passende Essenzen und Kurse stehen jetzt als auffällige Karte mit Bild und Knopf an den passenden Stellen, zum Beispiel im Beobachter, Logbuch, Nachtlabor, Relax und im Austausch. Was du schon hast, siehst du nicht noch einmal.' ),
