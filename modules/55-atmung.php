@@ -20,8 +20,8 @@ function mxat_prog() {
 			'Nach jeder Runde kommen nur 2 oder 3 Sekunden dazu. Dadurch ist der Anstieg sanfter und du hast mehr Zeit, dich an jede Stufe zu gewöhnen. Gut, wenn dir Stufe 1 zu sprunghaft ist.' ),
 		'stufen3' => array( 'Stufen-Training 3: Wiederholen', 'Jede Stufe zweimal: 3 Atemzüge, 3 Sekunden Pause, nochmal 3 Atemzüge, 3 Sekunden Pause, dann 6 Sekunden, 9 Sekunden und so weiter bis 30.', true,
 			'Die Intensivvariante: Jede Atempause machst du zweimal hintereinander, bevor es eine Stufe weitergeht (3, 3, 6, 6, 9, 9 … bis 30 Sekunden). Das gibt Sicherheit und trainiert Ausdauer und Ruhe. Es dauert am längsten, nimm dir also Zeit.' ),
-		'bolt'    => array( 'BOLT-Messung (Kontrollpause)', 'Der einfache Test für deine CO2-Toleranz: 3 ruhige Atemzüge, nach dem normalen Ausatmen Atem anhalten und beim ersten deutlichen Wunsch zu atmen auf „Fertig“ tippen. Am besten einmal pro Woche, immer zur gleichen Tageszeit.', true,
-			'BOLT heißt „Body Oxygen Level Test“. Du hältst den Atem nach einem ganz normalen Ausatmen an, bis du den ersten deutlichen Wunsch spürst, wieder zu atmen. Nicht kämpfen und nicht durchhalten: Die Atmung danach soll gleich wieder ruhig sein. Die Zeit zeigt, wie gut du mit CO2 zurechtkommst. Unter 10 Sekunden ist wenig, 20 bis 25 ist ordentlich, ab 25 bis 40 gut. Wichtig ist nicht die einzelne Zahl, sondern wie sie sich über die Wochen verändert. Miss immer unter ähnlichen Bedingungen, zum Beispiel morgens vor dem Essen.' ),
+		'bolt'    => array( 'BOLT-Messung (Kontrollpause)', 'Der einfache Test für deine CO2-Toleranz: 3 ruhige Atemzüge, nach dem normalen Ausatmen Atem anhalten und beim ersten deutlichen Wunsch zu atmen auf „Fertig“ tippen. Am besten morgens direkt nach dem Aufwachen, gern täglich, mindestens einmal pro Woche.', true,
+			'BOLT heißt „Body Oxygen Level Test“. Du hältst den Atem nach einem ganz normalen Ausatmen an, bis du den ersten deutlichen Wunsch spürst, wieder zu atmen. Nicht kämpfen und nicht durchhalten: Die Atmung danach soll gleich wieder ruhig sein. Die Zeit zeigt, wie gut du mit CO2 zurechtkommst. Unter 10 Sekunden ist wenig, 20 bis 25 ist ordentlich, ab 25 bis 40 gut. Wichtig ist nicht die einzelne Zahl, sondern wie sie sich über die Wochen verändert. Miss immer unter ähnlichen Bedingungen, am besten morgens direkt nach dem Aufwachen und vor dem Essen. Viele messen täglich, so siehst du den Verlauf am genauesten. Mindestens einmal pro Woche reicht auch.' ),
 	);
 }
 
@@ -32,14 +32,14 @@ function mxat_tage() { return array( 1 => 'Montag', 2 => 'Dienstag', 3 => 'Mittw
 // Verlauf: BOLT-Werte und Übungsminuten pro Woche
 function mxat_verlauf_html( $uid ) {
 	global $wpdb; $h = '<div class="mxk-card mxat-vl"><h3>&#128200; Dein Verlauf</h3>';
-	$b = array_slice( mxat_bolt( $uid ), -12 );
+	$tg = array(); foreach ( mxat_bolt( $uid ) as $x ) { $tg[ wp_date( 'Y-m-d', (int) $x['ts'] ) ] = $x; } $b = array_slice( array_values( $tg ), -14 ); // pro Tag zählt die letzte Messung
 	if ( $b ) {
 		$max = max( 30, max( array_column( $b, 'v' ) ) ); $h .= '<p class="mxk-small" style="margin:0 0 4px"><b>BOLT-Wert (Sekunden)</b></p><div class="mxat-bars">';
 		foreach ( $b as $x ) { $h .= '<div><b>' . (int) $x['v'] . '</b><i style="height:' . max( 4, (int) round( 70 * $x['v'] / $max ) ) . 'px"></i><span>' . esc_html( wp_date( 'j.n.', (int) $x['ts'] ) ) . '</span></div>'; }
 		$h .= '</div>'; $n = count( $b ); $l = (int) $b[ $n - 1 ]['v'];
-		if ( $n > 1 ) { $d = $l - (int) $b[0]['v']; $h .= '<p class="mxk-small" style="margin:6px 0 0">Zuletzt <b>' . $l . ' s</b>. Seit der ersten angezeigten Messung: <b>' . ( $d > 0 ? '+' : '' ) . $d . ' s</b>. Einzelne Tage schwanken, schau auf den Verlauf.</p>'; }
-		else { $h .= '<p class="mxk-small" style="margin:6px 0 0">Erste Messung: <b>' . $l . ' s</b>. Miss gern einmal pro Woche, dann entsteht dein Verlauf.</p>'; }
-	} else { $h .= '<p class="mxk-small" style="margin:0 0 6px">Noch keine BOLT-Messung. Starte unten die „BOLT-Messung“, am besten einmal pro Woche zur gleichen Tageszeit.</p>'; }
+		if ( $n > 1 ) { $d = $l - (int) $b[0]['v']; $h .= '<p class="mxk-small" style="margin:6px 0 0">Zuletzt <b>' . $l . ' s</b>. Seit dem ersten angezeigten Tag: <b>' . ( $d > 0 ? '+' : '' ) . $d . ' s</b>. Einzelne Tage schwanken, schau auf den Verlauf.</p>'; }
+		else { $h .= '<p class="mxk-small" style="margin:6px 0 0">Erste Messung: <b>' . $l . ' s</b>. Miss gern täglich am Morgen, dann entsteht dein Verlauf.</p>'; }
+	} else { $h .= '<p class="mxk-small" style="margin:0 0 6px">Noch keine BOLT-Messung. Starte unten die „BOLT-Messung“, am besten morgens direkt nach dem Aufwachen, gern täglich.</p>'; }
 	$mo = ( new DateTime( 'monday this week 12:00', wp_timezone() ) )->getTimestamp(); $von = wp_date( 'Y-m-d', $mo - 7 * 7 * DAY_IN_SECONDS );
 	$z = array(); if ( function_exists( 'mxz_t' ) ) { $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, wert FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler='atem' AND tag>=%s", $uid, $von ), ARRAY_A ); foreach ( (array) $rows as $r ) { $w = wp_date( 'o-W', strtotime( $r['tag'] . ' 12:00' ) ); $z[ $w ] = ( $z[ $w ] ?? 0 ) + (int) $r['wert']; } }
 	$wk = array(); for ( $i = 7; $i >= 0; $i-- ) { $t = $mo - $i * 7 * DAY_IN_SECONDS; $wk[] = array( wp_date( 'j.n.', $t ), (int) ( $z[ wp_date( 'o-W', $t ) ] ?? 0 ) ); }
