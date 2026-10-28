@@ -22,13 +22,14 @@ function mxoa_zahlen( $uid ) {
 	$map = mxoa_map( $uid ); $von = time() - 90 * DAY_IN_SECONDS; $E = array();
 	foreach ( mxbo_alle( $uid ) as $x ) { if ( 'a' === ( $x['k'] ?? '' ) && (int) $x['ts'] >= $von && '' !== trim( (string) ( $x['w'] ?? '' ) ) ) { $E[] = $x; } }
 	usort( $E, function ( $a, $b ) { return (int) $a['ts'] <=> (int) $b['ts']; } );
-	$z = array( 'n' => count( $E ), 'ober' => array(), 'eigen' => array(), 'zeit' => array( 'Morgens' => 0, 'Mittags' => 0, 'Nachmittags' => 0, 'Abends' => 0, 'Nachts' => 0 ), 'sit' => array(), 'wechsel' => array(), 'offen' => 0 );
+	$z = array( 'n' => count( $E ), 'ober' => array(), 'eigen' => array(), 'zeit' => array( 'Morgens' => 0, 'Mittags' => 0, 'Nachmittags' => 0, 'Abends' => 0, 'Nachts' => 0 ), 'sit' => array(), 'wechsel' => array(), 'offen' => 0, 'notiz' => array() );
 	$vor = null;
 	foreach ( $E as $x ) {
 		$o = mxoa_ober( $x['w'], $map ); $name = trim( (string) $x['w'] ); $lab = '' === $o ? 'Noch nicht zugeordnet' : $o;
 		if ( '' === $o ) { $z['offen']++; }
 		$z['ober'][ $lab ] = ( $z['ober'][ $lab ] ?? 0 ) + 1; $z['eigen'][ $lab ][ $name ] = ( $z['eigen'][ $lab ][ $name ] ?? 0 ) + 1;
 		$h = (int) wp_date( 'G', (int) $x['ts'] ); $zk = $h >= 5 && $h < 11 ? 'Morgens' : ( $h < 14 && $h >= 11 ? 'Mittags' : ( $h >= 14 && $h < 18 ? 'Nachmittags' : ( $h >= 18 && $h < 23 ? 'Abends' : 'Nachts' ) ) ); $z['zeit'][ $zk ]++;
+		$nt = trim( (string) ( $x['t'] ?? '' ) ); if ( '' !== $nt ) { $z['notiz'][] = array( 'ts' => (int) $x['ts'], 'w' => $name, 'o' => $o, 't' => mb_substr( $nt, 0, 300 ) ); }
 		if ( ! empty( $x['o'] ) ) { $z['sit'][ $x['o'] ] = ( $z['sit'][ $x['o'] ] ?? 0 ) + 1; }
 		if ( $vor && wp_date( 'Y-m-d', (int) $vor['ts'] ) === wp_date( 'Y-m-d', (int) $x['ts'] ) && '' !== $o && '' !== $vor['o'] && $vor['o'] !== $o ) { $k = $vor['o'] . ' → ' . $o; $z['wechsel'][ $k ] = ( $z['wechsel'][ $k ] ?? 0 ) + 1; }
 		$vor = array( 'ts' => $x['ts'], 'o' => $o );
@@ -123,13 +124,16 @@ add_action( 'wp_ajax_mxoa_analyse', function () {
 	$t .= "\nTageszeit: "; foreach ( $z['zeit'] as $k => $n ) { $t .= $k . ' ' . $n . ', '; }
 	if ( $z['sit'] ) { $t .= "\nSituationen: "; foreach ( array_slice( $z['sit'], 0, 6, true ) as $k => $n ) { $t .= $k . ' ' . $n . ', '; } }
 	if ( $z['wechsel'] ) { $t .= "\nHäufige Wechsel am selben Tag: "; foreach ( array_slice( $z['wechsel'], 0, 6, true ) as $k => $n ) { $t .= $k . ' ' . $n . '×, '; } }
-	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Du bekommst ihre Aspektwechsel zusammengefasst. Schreibe auf Deutsch, per Du, warm und konkret, ohne Diagnosen, ohne Warnhinweise, ohne Fragen. Stütze dich nur auf die Angaben und erfinde nichts. Jeder Satz höchstens 40 Wörter. Format exakt, jede Zeile mit ihrem Label:\n"
+	$no = array_slice( $z['notiz'], -40 ); if ( $no ) { $t .= "\n\nIhre eigenen Notizen zu den Wechseln (neueste zuletzt):\n"; foreach ( $no as $q ) { $t .= '- ' . wp_date( 'j.n. H:i', $q['ts'] ) . ' ' . mb_substr( $q['w'], 0, 50 ) . ( $q['o'] ? ' [' . $q['o'] . ']' : '' ) . ': ' . str_replace( array( "\r", "\n" ), ' ', $q['t'] ) . "\n"; } }
+	$pn = array(); foreach ( (array) get_user_meta( $uid, 'mxbo_n', true ) as $q ) { if ( is_array( $q ) && 'a' === ( $q['g'] ?? '' ) && (int) ( $q['ts'] ?? 0 ) >= time() - 90 * DAY_IN_SECONDS && '' !== trim( (string) ( $q['t'] ?? '' ) ) ) { $pn[] = $q; } }
+	$pn = array_slice( $pn, -10 ); if ( $pn ) { $t .= "\nPersönliche Gedanken zu Aspekten:\n"; foreach ( $pn as $q ) { $t .= '- ' . mb_substr( str_replace( array( "\r", "\n" ), ' ', (string) $q['t'] ), 0, 400 ) . "\n"; } }
+	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Du bekommst ihre Aspektwechsel zusammengefasst, dazu ihre eigenen Notizen. Beziehe die Notizen ausdrücklich ein: greife Inhalte, Auslöser und Gefühle daraus auf und beziehe dich auf konkrete Formulierungen. Namen anderer Personen nennst du nicht. Schreibe auf Deutsch, per Du, warm und konkret, ohne Diagnosen, ohne Warnhinweise, ohne Fragen. Stütze dich nur auf die Angaben und Notizen und erfinde nichts. Jeder Satz höchstens 40 Wörter. Format exakt, jede Zeile mit ihrem Label:\n"
 		. "MUSTER: <zwei Sätze: was fällt in den Zahlen auf>\n"
 		. "ASPEKT 1: <Oberaspekt> | VERSTEHEN: <ein Satz: was dieser Aspekt vermutlich schützen oder erreichen will> | DEINE SICHT: <ein Satz: eine gute, machbare Reaktion, wenn du ihn bemerkst> | WAHRES SELBST: <ein Satz: was das wahre Selbst, also ruhig, klar, liebevoll und aus dem Beobachter heraus, hier tun würde>\n"
 		. "ASPEKT 2: (gleiches Format)\nASPEKT 3: (gleiches Format)\n"
 		. "WECHSEL: <ein Satz zu den häufigsten Wechseln und wo ein 3-Sekunden-Stopp helfen könnte>\n"
 		. "UEBUNG: <ein konkreter kleiner Vorschlag für die nächste Woche>";
-	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $t ) ), 1100, 'aspekte' );
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $t ) ), 1300, 'aspekte' );
 	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
 	$r = array( 'muster' => '', 'aspekte' => array(), 'wechsel' => '', 'uebung' => '' ); $k = function ( $x ) { return mb_substr( trim( (string) $x ), 0, 500 ); };
 	if ( preg_match( '/MUSTER:\s*(.+)/u', $out, $m ) ) { $r['muster'] = $k( $m[1] ); }
