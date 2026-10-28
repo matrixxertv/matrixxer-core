@@ -58,7 +58,7 @@ function mxoa_zuordnung_html( $uid ) {
 		$cur = (string) ( $map[ $nm ] ?? '' ); $o = '<option value="">– noch nicht zugeordnet –</option>'; foreach ( mxbo_aspekte() as $a ) { $o .= '<option value="' . esc_attr( $a ) . '"' . ( $a === $cur ? ' selected' : '' ) . '>' . esc_html( $a ) . '</option>'; }
 		$h .= '<div style="display:flex;gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap"><span style="flex:1 1 140px"><b>' . esc_html( $nm ) . '</b> <small>(' . (int) $c . '×)</small></span><select data-mxoa-n="' . esc_attr( $nm ) . '" style="flex:1 1 170px;max-width:100%">' . $o . '</select></div>';
 	}
-	return $h . '</div><p style="margin:10px 0 0"><button type="button" class="mxbo-go" data-mxoa="vorschlag" style="width:auto;padding:8px 14px">✨ KI-Vorschlag holen</button> <button type="button" class="mxbo-go" data-mxoa="speichern" style="width:auto;padding:8px 14px">Zuordnung speichern</button></p><p class="mxbo-q" id="mxoa-m" style="margin:6px 0 0"></p>';
+	return $h . '</div><p style="margin:10px 0 0"><button type="button" class="mxoa-b" data-mxoa="vorschlag" style="width:auto;padding:8px 14px">✨ KI-Vorschlag holen</button> <button type="button" class="mxoa-b" data-mxoa="speichern" style="width:auto;padding:8px 14px">Zuordnung speichern</button></p><p class="mxbo-q" id="mxoa-m" style="margin:6px 0 0"></p>';
 }
 function mxoa_ki_html( $uid ) {
 	$k = get_user_meta( $uid, 'mxoa_ki', true ); if ( ! is_array( $k ) || empty( $k['z'] ) ) { return '<p class="mxbo-q">Noch keine Analyse erstellt.</p>'; }
@@ -71,10 +71,10 @@ function mxoa_ki_html( $uid ) {
 	return $h;
 }
 function mxoa_inner( $uid ) {
-	return '<h3>🧭 Aspekt-Analyse <small style="font-weight:400">(Test, nur für dich als Admin)</small></h3>'
+	return '<style>.mxoa-b{border:0;border-radius:12px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin:0 6px 6px 0}.mxoa-b:disabled{opacity:.6}</style><h3>🧭 Aspekt-Analyse <small style="font-weight:400">(Test, nur für dich als Admin)</small></h3>'
 		. '<details open><summary><b>1. Deine Benennungen den Oberaspekten zuordnen</b></summary>' . mxoa_zuordnung_html( $uid ) . '</details>'
 		. '<details open style="margin-top:10px"><summary><b>2. Auswertung nach Oberaspekten</b></summary>' . mxoa_stat_html( $uid ) . '</details>'
-		. '<details open style="margin-top:10px"><summary><b>3. KI-Analyse mit Vorschlägen</b></summary><div id="mxoa-ki">' . mxoa_ki_html( $uid ) . '</div><p style="margin:10px 0 0"><button type="button" class="mxbo-go" data-mxoa="analyse" style="width:auto;padding:8px 14px">✨ Analyse erstellen</button></p><p class="mxbo-q" id="mxoa-m2" style="margin:6px 0 0"></p></details>';
+		. '<details open style="margin-top:10px"><summary><b>3. KI-Analyse mit Vorschlägen</b></summary><div id="mxoa-ki">' . mxoa_ki_html( $uid ) . '</div><p style="margin:10px 0 0"><button type="button" class="mxoa-b" data-mxoa="analyse" style="width:auto;padding:8px 14px">✨ Analyse erstellen</button></p><p class="mxbo-q" id="mxoa-m2" style="margin:6px 0 0"></p></details>';
 }
 // Karte unter der Aspekt-Auswertung (nur Admin)
 function mxoa_karte( $uid ) {
