@@ -38,6 +38,7 @@ function mxm_eintraege() {
 	// Taeglich
 	$add( 'Täglich', 'FLUX-Fragen (20 Fragen)', $cpt( 'mx_flux_frage' ), $hideTop( 'mx_flux_frage' ), 'Bestellungen mit 20 Fragen beantworten und senden', 'flux' );
 	$add( 'Täglich', 'Support', $cpt( 'mx_support' ), $hideTop( 'mx_support' ), 'Nachrichten lesen und beantworten', 'support' );
+	$add( 'Täglich', 'Ideen', $cpt( 'mx_idee' ), $hideTop( 'mx_idee' ), 'Ideen der Mitglieder für die Community (nur Anzeige)' );
 	$add( 'Täglich', 'Fragen der Woche an FLUX', $url( 'mxcb-fragen' ), null, 'Kostenlose Wochenfragen aus der Community', 'woche' );
 	$add( 'Täglich', 'Frequenzen', $cpt( 'mx_freq' ), $hideTop( 'mx_freq' ), 'Lieblingsfrequenzen und Freigaben', 'freq' );
 		$add( 'YouTube Auto Blogger', 'Beiträge prüfen', function_exists( 'mxyb_open_count' ) ? 'admin.php?page=mxyb-admin' : '', array( 'top', 'toplevel_page_mxyb-admin' ), 'Neues Video: deutschen und englischen Entwurf prüfen', 'ytblog' );

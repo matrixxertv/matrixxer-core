@@ -111,6 +111,7 @@ function mxsp_einst() {
 add_filter( 'the_content', function ( $c ) {
 	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! in_the_loop() || ! is_main_query() || ! is_user_logged_in() ) { return $c; }
 	if ( ! empty( $_GET['ansicht'] ) || ! empty( $_GET['bereich'] ) ) { return $c; } // nur auf der Startseite der Community, nicht auf den Unterseiten
+	if ( function_exists( 'mxid_box_html' ) ) { return $c . mxid_box_html(); }
 	$u = add_query_arg( 'art', 'anregung', home_url( '/support/' ) );
 	return $c . '<div style="max-width:1040px;margin:26px auto 10px;padding:20px 22px;border-radius:18px;background:#f7f4ff;border:1px solid #cdbfff;color:#14112b;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b style="font-size:18px;color:#14112b">&#128161; Deine Ideen für die Community</b><br><span style="color:#14112b">Hast du eine Idee für ein neues Feature oder eine Verbesserung? Schreib sie uns, wir lesen alles.</span></div><a href="' . esc_url( $u ) . '" style="display:inline-block;padding:12px 22px;border-radius:12px;background:#6d4aff;color:#fff!important;font-weight:700;text-decoration:none!important">Idee einreichen</a></div>';
 }, 99 );

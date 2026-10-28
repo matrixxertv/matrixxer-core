@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-28' => array(
+			array( 'neu', '<b>Deine Ideen für die Community</b>: Unten auf der Startseite kannst du deine Idee jetzt direkt in ein kleines Feld schreiben und mit „Idee einreichen“ abschicken.' ),
 			array( 'neu', '<b>Gebündeltes Menü, genauere Fehlersuche</b>: Bleibt eine Matrixxer-Seite grau, steht auf der Übersicht jetzt, welche Funktion sie zuletzt gestartet hat.' ),
 			array( 'neu', '<b>Logbuch repariert</b>: Bei Morgens, Mittags, Abends und Ganzer Tag ließ sich nichts mehr eintragen oder anklicken. Das geht wieder. Der Speichern-Knopf steht jetzt direkt unter dem Tagebuch, nicht mehr unter Daily.' ),
 			array( 'neu', '<b>Community-Seite</b>: Unter „Ein Blick in die App“ gibt es jetzt den Knopf „Matrixxer App herunterladen“.' ),
