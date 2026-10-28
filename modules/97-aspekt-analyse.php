@@ -99,12 +99,13 @@ add_action( 'wp_ajax_mxoa_vorschlag', function () {
 	$namen = json_decode( (string) wp_unslash( $_POST['namen'] ?? '[]' ), true ); $eig = array_keys( mxoa_namen( $uid ) );
 	$namen = array_values( array_intersect( is_array( $namen ) ? $namen : array(), $eig ) ); if ( ! $namen ) { wp_send_json_error( 'Es gibt keine eigenen Namen zum Zuordnen.' ); }
 	$ob = mxbo_aspekte();
-	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Sie hat eigene Namen für Aspekte vergeben. Ordne jeden Namen dem Oberaspekt aus der Liste zu, zu dem er am besten als Variation passt. Passt keiner, gib \"-\" an. Antworte NUR mit einem JSON-Objekt, Schlüssel = der Name exakt wie angegeben, Wert = ein Oberaspekt exakt aus der Liste oder \"-\". Kein weiterer Text.\nOberaspekte: " . implode( ' | ', $ob );
+	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Sie hat eigene Namen für Aspekte vergeben. Ordne JEDEN Namen dem Oberaspekt aus der Liste zu, der am ehesten passt (Bedeutung, Gefühl, Rolle), auch wenn die Passung nur ungefähr ist. Lasse keinen Namen aus. Antworte NUR mit einem JSON-Objekt, Schlüssel = der Name exakt wie angegeben, Wert = ein Oberaspekt exakt aus der Liste. Kein weiterer Text.\nOberaspekte: " . implode( ' | ', $ob );
 	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Namen:\n" . implode( "\n", array_map( function ( $x ) { return mb_substr( $x, 0, 80 ); }, $namen ) ) ) ), 1200, 'aspekte' );
 	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
 	if ( ! preg_match( '/\{.*\}/su', (string) $out, $m ) ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte noch einmal versuchen.' ); }
 	$j = json_decode( $m[0], true ); if ( ! is_array( $j ) ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte noch einmal versuchen.' ); }
-	$r = array(); foreach ( $namen as $nm ) { $v = isset( $j[ $nm ] ) ? trim( (string) $j[ $nm ] ) : ''; if ( in_array( $v, $ob, true ) ) { $r[ $nm ] = $v; } }
+	$nz = function ( $x ) { return mb_strtolower( trim( preg_replace( '/\s+/u', ' ', (string) $x ) ) ); }; $jn = array(); foreach ( $j as $kk => $vv ) { $jn[ $nz( $kk ) ] = is_array( $vv ) ? (string) reset( $vv ) : (string) $vv; }
+	$r = array(); foreach ( $namen as $nm ) { $v = trim( $jn[ $nz( $nm ) ] ?? '' ); if ( ! in_array( $v, $ob, true ) ) { foreach ( $ob as $o2 ) { if ( $nz( $o2 ) === $nz( $v ) ) { $v = $o2; } } } if ( in_array( $v, $ob, true ) ) { $r[ $nm ] = $v; } }
 	wp_send_json_success( $r );
 } );
 add_action( 'wp_ajax_mxoa_speichern', function () {
