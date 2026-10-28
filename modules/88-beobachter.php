@@ -773,7 +773,7 @@ function mxbo_fortschritt_html( $uid, $zr = 'heute' ) {
 // Desktop: die vier Zähler oben auf jeder Unterseite (in der App nicht, dort ist kein Platz)
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
-	if ( '' === $a || 'beobachter' === $a || ! $uid || ( function_exists( 'mxa_ist_app' ) && mxa_ist_app() ) || ( function_exists( 'mxa_mobil' ) && mxa_mobil() ) ) { return $h; }
+	if ( '' === $a || ! $uid || ( function_exists( 'mxa_ist_app' ) && mxa_ist_app() ) || ( function_exists( 'mxa_mobil' ) && mxa_mobil() ) ) { return $h; }
 	return $h . mxbo_uebersicht_html( $uid );
 }, 21, 2 );
 // In die Community einhängen (Reiter/Kachel hinter dem Nachtlabor)
