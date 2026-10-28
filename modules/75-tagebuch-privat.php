@@ -370,23 +370,27 @@ function mxtb_slot_html( $d, $x, $k ) {
 	$cur = isset( $c[ $k ]['s'] ) ? (int) $c[ $k ]['s'] : 0; $en = (int) ( $f[ 'en_' . $k ] ?? 0 );
 	$h = '<div data-mxbsw data-n="' . esc_attr( wp_create_nonce( 'mxtg' ) ) . '" data-u="' . esc_url( function_exists( 'mxtg_post_url' ) ? mxtg_post_url() : '' ) . '" data-tag="' . esc_attr( $d ) . '">';
 	$z = array(); if ( $cur ) { $z[] = $sm[ $cur ]; } if ( $en ) { $z[] = 'Energie ' . $en; } if ( ! empty( $f[ 'gf_' . $k ] ) ) { $z[] = count( $f[ 'gf_' . $k ] ) . ' Gefühle'; }
-	$h .= '<details class="mxtb-det mxtb-slot" open><summary>🙂 Stimmung, Energie, Gefühle' . ( $z ? ' · <small>' . esc_html( implode( ' · ', $z ) ) . '</small>' : '' ) . '</summary>';
-	$h .= '<label class="mxtb-l">Stimmung</label><select data-mxbs="' . esc_attr( $k ) . '"><option value="0">–</option>';
+	$h .= '<details class="mxtb-det mxtb-slot"' . ( $z ? '' : ' open' ) . '><summary>🙂 Stimmung, Energie, Gefühle' . ( $z ? ' · <small>' . esc_html( implode( ' · ', $z ) ) . '</small>' : '' ) . '</summary>';
+	$h .= '<div class="mxtb-2"><div><label class="mxtb-l">Stimmung</label><select data-mxbs="' . esc_attr( $k ) . '"><option value="0">–</option>';
 	foreach ( $sm as $n => $l ) { $h .= '<option value="' . $n . '"' . ( $cur === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
-	$h .= '</select><label class="mxtb-l">Energie</label><select name="en_' . esc_attr( $k ) . '"><option value="0">–</option>';
-	foreach ( array( 1 => '1 · leer', 2 => '2', 3 => '3 · mittel', 4 => '4', 5 => '5 · voller Energie' ) as $n => $l ) { $h .= '<option value="' . $n . '"' . ( $en === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
-	$h .= '</select><label class="mxtb-l">Gefühle</label>' . mxtb_dd_html( 'f_gf_' . $k, $lst, (array) ( $f[ 'gf_' . $k ] ?? array() ), 'an_gf_' . $k ) . '</details>';
+	$h .= '</select></div><div><label class="mxtb-l">Energie (1 leer, 5 voll)</label><select name="en_' . esc_attr( $k ) . '"><option value="0">–</option>';
+	foreach ( array( 1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5' ) as $n => $l ) { $h .= '<option value="' . $n . '"' . ( $en === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
+	$h .= '</select></div></div><label class="mxtb-l">Gefühle</label>' . mxtb_dd_html( 'f_gf_' . $k, $lst, (array) ( $f[ 'gf_' . $k ] ?? array() ), 'an_gf_' . $k ) . '</details>';
 	if ( mxtb_ein( 'beziehung', $s ) ) {
 		$bs = mxtb_bausteine(); $bf = $bs['beziehung'][3]; $mehr = array( 'be_koerper', 'be_ich', 'be_ich_tags', 'be_partner', 'be_partner_tags' ); $hb = ''; $hm = ''; $offen = false; $zb = array();
 		foreach ( $bf as $fk => $fl ) {
-			$v = $f[ $fk . '_' . $k ] ?? null; $fh = mxtb_feld_html( $fk . '_' . $k, $fl[0], $fl[1], mxtb_liste( $fk, $fl[2] ?? array(), $s ), $v );
-			if ( in_array( $fk, $mehr, true ) ) { $hm .= $fh; if ( ! empty( $v ) ) { $offen = true; } } else { $hb .= $fh; }
-			if ( ! empty( $v ) && 'be_stim' === $fk ) { $zb[] = 'Gefühl ' . (int) $v . '/5'; } elseif ( ! empty( $v ) && 'be_gedanken' === $fk ) { $zb[] = count( (array) $v ) . ' Stichworte'; }
+			$v = $f[ $fk . '_' . $k ] ?? null;
+			if ( 'be_stim' === $fk ) {
+				$o = '<option value="0">–</option>'; foreach ( array( 1 => '1 · schwer', 2 => '2', 3 => '3 · ganz okay', 4 => '4', 5 => '5 · wunderbar' ) as $n => $l ) { $o .= '<option value="' . $n . '"' . ( (int) $v === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
+				$hb .= '<label class="mxtb-l">Wie fühlt sich die Beziehung gerade an?</label><select name="f_' . esc_attr( $fk . '_' . $k ) . '">' . $o . '</select>'; if ( ! empty( $v ) ) { $zb[] = 'Gefühl ' . (int) $v . '/5'; } continue;
+			}
+			$fh = mxtb_feld_html( $fk . '_' . $k, $fl[0], $fl[1], mxtb_liste( $fk, $fl[2] ?? array(), $s ), $v );
+			if ( 'be_gedanken' === $fk ) { $hb .= $fh; if ( ! empty( $v ) ) { $zb[] = count( (array) $v ) . ' Stichworte'; } } else { $hm .= $fh; if ( ! empty( $v ) ) { $offen = true; } }
 		}
-		$h .= '<details class="mxtb-det mxtb-slot"' . ( $zb ? ' open' : '' ) . '><summary>💞 Beziehung' . ( $zb ? ' · <small>' . esc_html( implode( ' · ', $zb ) ) . '</small>' : '' ) . '</summary><p class="mxk-small" style="margin:4px 0 0">Immer aus deiner Sicht: Wie fühlt es sich gerade an, und was ist da?</p>' . $hb . '<details class="mxtb-det"' . ( $offen ? ' open' : '' ) . '><summary>＋ Genauer, wenn du magst</summary>' . $hm . '</details></details>';
+		$h .= '<details class="mxtb-det mxtb-slot"' . ( $zb ? ' open' : '' ) . '><summary>💞 Beziehung' . ( $zb ? ' · <small>' . esc_html( implode( ' · ', $zb ) ) . '</small>' : '' ) . '</summary>' . $hb . '<details class="mxtb-det"' . ( $offen ? ' open' : '' ) . '><summary>＋ Genauer, wenn du magst</summary>' . $hm . '</details></details>';
 	}
 	$h .= '</div>';
-	if ( ! $js ) { $js = true; $h .= '<style>.mxtb-slot{border-top:1px solid rgba(128,128,128,.25);padding-top:8px}.mxtb-slot>summary small{font-weight:400;opacity:.8}.mxtb-pn select{width:100%;max-width:100%;padding:8px;border-radius:8px;font-size:16px}</style><script>document.addEventListener("change",function(e){var s=e.target;if(!s.getAttribute||!s.getAttribute("data-mxbs"))return;var w=s.closest("[data-mxbsw]");if(!w||!s.value||s.value==="0")return;var f=new FormData();f.append("mxtg_fe","1");f.append("mxtg_a","checkin");f.append("ajax","1");f.append("_mxtg",w.getAttribute("data-n"));f.append("slot",s.getAttribute("data-mxbs"));f.append("stimmung",s.value);f.append("tag",w.getAttribute("data-tag"));fetch(w.getAttribute("data-u"),{method:"POST",body:f,credentials:"same-origin"})});</script>'; }
+	if ( ! $js ) { $js = true; $h .= '<style>.mxtb-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mxtb-pn .mxtb-l{margin-top:6px;font-size:14px}.mxtb-slot{border-top:1px solid rgba(128,128,128,.25);padding-top:8px}.mxtb-slot>summary small{font-weight:400;opacity:.8}.mxtb-pn select{width:100%;max-width:100%;padding:8px;border-radius:8px;font-size:16px}</style><script>document.addEventListener("change",function(e){var s=e.target;if(!s.getAttribute||!s.getAttribute("data-mxbs"))return;var w=s.closest("[data-mxbsw]");if(!w||!s.value||s.value==="0")return;var f=new FormData();f.append("mxtg_fe","1");f.append("mxtg_a","checkin");f.append("ajax","1");f.append("_mxtg",w.getAttribute("data-n"));f.append("slot",s.getAttribute("data-mxbs"));f.append("stimmung",s.value);f.append("tag",w.getAttribute("data-tag"));fetch(w.getAttribute("data-u"),{method:"POST",body:f,credentials:"same-origin"})});</script>'; }
 	return $h;
 }
 function mxtb_skala_html( $name, $val, $labels = null ) {
