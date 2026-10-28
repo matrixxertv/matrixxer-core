@@ -137,6 +137,7 @@ function mxbo_auswertung_html( $uid, $g = 'a' ) {
 		else { $h .= '<p class="mxbo-q">Sobald du Aspekte mit Namen einträgst, siehst du hier, welche du am häufigsten anwählst.</p>'; }
 		if ( $sit ) { $h .= '<h3>Wo wechselst du? (30 Tage)</h3><p class="mxbo-q">Das sind deine Wechselstellen. Dort lohnt sich der 3-Sekunden-Stopp.</p>' . mxbo_balken( $sit ); }
 		if ( count( $mine ) >= 5 ) { $b = array_keys( $std, max( $std ) ); $h .= '<p class="mxbo-q">Die meisten Wechsel bemerkst du gegen <b>' . (int) $b[0] . ' Uhr</b>.</p>'; }
+		if ( function_exists( 'mxoa_karte' ) ) { $h .= mxoa_karte( $uid ); }
 	} else {
 		$top = array(); foreach ( $mine as $x ) { if ( '' !== $x['w'] ) { $top[ $x['w'] ] = ( $top[ $x['w'] ] ?? 0 ) + 1; } }
 		arsort( $top ); $top = array_slice( $top, 0, 6, true );
