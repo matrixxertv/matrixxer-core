@@ -94,6 +94,7 @@ function mxem_stellen() {
 		'tagebuch'    => array( array( 'ultimate' ) ),
 		'austausch'   => array( array( 'ultimate' ) ),
 		'aspekte'     => array( array( 'mindshift' ), array( 'selfmastery' ) ),
+		'glaubenssaetze' => array( array( 'mindshift' ), array( 'selfmastery' ), array( 'ultimate' ) ),
 		'realitaet'   => array( array( 'offmatrix' ), array( 'rausausdermatrix' ) ),
 		'stimmung'    => array( array( 'harmonix' ), array( 'holistix' ) ),
 		'zyklus'      => array( array( 'goddessglow' ) ),

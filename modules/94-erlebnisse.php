@@ -245,13 +245,14 @@ function mxer_pane( $uid ) {
 		if ( ! $by[ $k ] ) { $h .= '<p class="mxbo-q">Noch hat niemand etwas geteilt. Sei die oder der Erste: Trag im Reiter „Eintragen“ etwas ein und tippe auf 🌍.</p></div>'; continue; }
 		$grenze = mxer_seen( $uid, $k ); $jahr = array();
 		foreach ( $by[ $k ] as $r ) { $t = strtotime( $r->datum ); $jahr[ wp_date( 'Y', $t ) ][ wp_date( 'Y-m', $t ) ][ wp_date( 'o-\WW', $t ) ][] = $r; }
-		$nowY = wp_date( 'Y' ); $nowM = wp_date( 'Y-m' ); $nowW = wp_date( 'o-\WW' ); $h .= '<div class="mxer-grp">';
+		$h .= '<div class="mxer-grp">'; $oy = true;
 		foreach ( $jahr as $y => $mons ) {
-			$h .= '<details' . ( $y === $nowY ? ' open' : '' ) . '><summary>' . esc_html( $y ) . '</summary>';
+			$h .= '<details' . ( $oy ? ' open' : '' ) . '><summary>' . esc_html( $y ) . '</summary>'; $om = $oy; $oy = false;
 			foreach ( $mons as $m => $wochen ) {
-				$h .= '<details' . ( $m === $nowM ? ' open' : '' ) . '><summary>' . esc_html( date_i18n( 'F', strtotime( $m . '-15' ) ) ) . '</summary>';
+				$h .= '<details' . ( $om ? ' open' : '' ) . '><summary>' . esc_html( date_i18n( 'F', strtotime( $m . '-15' ) ) ) . '</summary>';
+				$ow = $om; $om = false;
 				foreach ( $wochen as $w => $items ) {
-					$h .= '<details' . ( $w === $nowW ? ' open' : '' ) . '><summary>Woche ' . esc_html( substr( $w, 6 ) ) . '<small>' . count( $items ) . '</small></summary><div style="padding:0 10px 4px">';
+					$h .= '<details' . ( $ow ? ' open' : '' ) . '><summary>Woche ' . esc_html( substr( $w, 6 ) ) . '<small>' . count( $items ) . '</small></summary><div style="padding:0 10px 4px">';
 					foreach ( $items as $r ) {
 						$pid = (int) $r->post_id; $mi = (int) $r->user_id === (int) $uid; $ist_neu = ! $mi && (string) $r->datum > $grenze;
 						$wer = $mi ? 'Du' : ( $r->anon ? 'Anonym' : ( function_exists( 'mxco_name' ) ? mxco_name( $r->user_id ) : 'Mitglied' ) );
@@ -260,7 +261,7 @@ function mxer_pane( $uid ) {
 							. '<button type="button" class="mxer-kn' . ( ! empty( $mine[ $pid ] ) ? ' on' : '' ) . '" data-p="' . $pid . '"' . ( $mi ? ' disabled' : '' ) . '>🙋 Kenne ich <em style="font-style:normal">' . (int) ( $kn[ $pid ] ?? 0 ) . '</em></button>'
 							. '<a href="' . esc_url( mxax_url( array( 'thema' => 'erlebt' ) ) . '#p' . $pid ) . '">Antworten im Austausch</a></div></div>';
 					}
-					$h .= '</div></details>';
+					$h .= '</div></details>'; $ow = false;
 				}
 				$h .= '</details>';
 			}
