@@ -71,8 +71,8 @@ function mxer_btns( $x ) {
 	$f = '<div class="mxer-f mxer-fe" hidden data-id="' . $id . '"><label>Art<select data-f="k"' . ( count( $arts ) < 2 ? ' disabled' : '' ) . '>';
 	foreach ( $arts as $kk ) { $f .= '<option value="' . $kk . '"' . selected( $kk, $k, false ) . '>' . esc_html( $arten[ $kk ][0] . ' ' . $arten[ $kk ][1] ) . '</option>'; }
 	$f .= '</select></label><label>Datum<input type="date" data-f="d" value="' . esc_attr( wp_date( 'Y-m-d', $ts ) ) . '" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '"></label><label>Uhrzeit<input type="time" data-f="z" value="' . esc_attr( wp_date( 'H:i', $ts ) ) . '"></label>'
-		. '<label>' . ( 'a' === $k ? 'Aspekt' : 'Was war es?' ) . '<input type="text" data-f="w" maxlength="60" value="' . esc_attr( (string) $x['w'] ) . '"></label>'
-		. '<label>Was genau war los?<textarea data-f="t" maxlength="300" rows="3">' . esc_textarea( (string) $x['t'] ) . '</textarea></label>'
+		. '<label>' . ( 'a' === $k ? 'Aspekt' : 'Was war es?' ) . '<input type="text" data-f="w" maxlength="200" value="' . esc_attr( (string) $x['w'] ) . '"></label>'
+		. '<label>Was genau war los?<textarea data-f="t" maxlength="1000" rows="3">' . esc_textarea( (string) $x['t'] ) . '</textarea></label>'
 		. '<p><button type="button" class="mxer-b ok" data-a="save">Speichern</button> <button type="button" class="mxer-b" data-a="cancel">Abbrechen</button> <button type="button" class="mxer-b del" data-a="del">Löschen</button></p></div>';
 	// Teilen-Formular
 	if ( $teilbar ) {
@@ -168,7 +168,7 @@ add_action( 'wp_ajax_mxer', function () {
 		if ( in_array( $alt, mxer_arten3(), true ) ) { if ( ! in_array( $k, mxer_arten3(), true ) ) { $k = $alt; } } else { $k = $alt; }
 		$d = $S( 'd', 10 ); $z = $S( 'z', 5 ); $ts = (int) $e[ $i ]['ts'];
 		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) ) { if ( ! preg_match( '/^\d{1,2}:\d{2}$/', $z ) ) { $z = '12:00'; } try { $n = ( new DateTime( $d . ' ' . $z . ':00', wp_timezone() ) )->getTimestamp(); if ( $n <= time() + 60 && $n > time() - 1200 * DAY_IN_SECONDS ) { $ts = $n; } } catch ( Exception $x ) {} }
-		$e[ $i ]['k'] = $k; $e[ $i ]['ts'] = $ts; $e[ $i ]['w'] = $S( 'w', 60 ); $e[ $i ]['t'] = $S( 't', 300, true ); mxbo_speichern( $uid, $e );
+		$e[ $i ]['k'] = $k; $e[ $i ]['ts'] = $ts; $e[ $i ]['w'] = $S( 'w', 200 ); $e[ $i ]['t'] = $S( 't', 1000, true ); mxbo_speichern( $uid, $e );
 		wp_send_json_success();
 	}
 	if ( 'del' === $do ) { array_splice( $e, $i, 1 ); mxbo_speichern( $uid, $e ); wp_send_json_success(); }

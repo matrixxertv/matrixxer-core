@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-10-28' => array(
+			array( 'neu', '<b>Beobachter, Aspekte neu geordnet</b>: Oben steht jetzt eine Karte „Heute“. Dort trägst du den Start-Aspekt ein, danach im selben Feld jeden Wechsel (+1), und schreibst deine Beobachtung, auf Wunsch mit Häkchen „Mit der Community teilen“. Darunter kommen die Essenz und der Verlauf nach Jahr, Monat und Woche, mit Text. Die Felder nehmen jetzt deutlich längere Texte an. Neu in der Auswahl: „Beobachter (Oberaspekt)“, für das Wahrnehmen aus der übergeordneten Position.' ),
 			array( 'neu', '<b>Logbuch neu geordnet</b>: Ein Menü mit den Kacheln Morgens, Mittags, Abends und Daily. Morgens, Mittags und Abends sind gleich aufgebaut: Stimmung, Energie und Gefühle, Beziehung, Körper, Lichtblicke, Ernährung, Sport und Mittel. Morgens kommen Schlaf und Zyklus dazu. Unter Daily steht die Tägliche Praxis. Wer nur einmal am Tag einträgt, nimmt den goldenen Knopf „Ganzer Tag in einem“ mit allem auf einer Karte. Verlauf, Was fällt auf? und Einstellungen stehen als schmale Zeile darunter. Alle Abschnitte sind zuerst zugeklappt, nur das Tagebuch ist offen.' ),
 			array( 'neu', '<b>Logbuch, Stimmung und Energie</b>: Morgens, mittags und abends hat jetzt jeder Zeitpunkt eigene Auswahlfelder für Stimmung (Smileys), Energie (1 bis 5) und Gefühle. Alles ist freiwillig. Der Baustein „Gefühle“ ist hier mit eingezogen, deine alten Einträge und Auswertungen bleiben erhalten.' ),
 		),
