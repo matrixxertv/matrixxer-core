@@ -184,7 +184,7 @@ add_action( 'wp_ajax_mxer', function () {
 } );
 
 // ---------------------------------------------------------------------------
-// Alle Einträge: nach Jahr, Monat und Woche gruppiert, mit Ändern und Teilen
+// Verlauf: frühere Tage nach Jahr, Monat und Woche gruppiert, mit Ändern und Teilen (heute steht in der Karte „Heute“)
 // ---------------------------------------------------------------------------
 function mxer_eintrag_li( $x, $arten ) {
 	$a = $arten[ $x['k'] ] ?? array( '•', '' ); $bf = mxer_btns( $x ); $b = is_array( $bf ) ? $bf[0] : ''; $f = is_array( $bf ) ? $bf[1] : '';
@@ -194,11 +194,12 @@ function mxer_historie_html( $uid, $g = 's' ) { if ( ! mxer_ok() ) { return ''; 
 function mxer_historie_inner( $uid, $g = 's' ) {
 	if ( ! mxer_ok() ) { return ''; }
 	$ks = mxbo_gruppen()[ $g ] ?? array(); $arten = mxbo_arten();
-	$alle = array_values( array_filter( mxbo_alle( $uid ), function ( $x ) use ( $ks ) { return in_array( $x['k'], $ks, true ); } ) );
+	$heute = mxbo_tag( time() );
+	$alle = array_values( array_filter( mxbo_alle( $uid ), function ( $x ) use ( $ks, $heute ) { return in_array( $x['k'], $ks, true ) && mxbo_tag( $x['ts'] ) !== $heute; } ) );
 	usort( $alle, function ( $p, $q ) { return (int) $q['ts'] - (int) $p['ts']; } );
-	if ( ! $alle ) { return ''; }
+	if ( ! $alle ) { return '<div class="mxbo-card hell"><h3>Verlauf</h3><p class="mxbo-q">Hier erscheinen deine früheren Tage, sobald du etwas eingetragen hast.</p></div>'; }
 	$jahr = array(); foreach ( $alle as $x ) { $t = (int) $x['ts']; $jahr[ wp_date( 'Y', $t ) ][ wp_date( 'Y-m', $t ) ][ wp_date( 'o-\WW', $t ) ][] = $x; }
-	$nowY = wp_date( 'Y' ); $nowM = wp_date( 'Y-m' ); $nowW = wp_date( 'o-\WW' ); $h = '<div class="mxbo-card hell"><h3>Alle Einträge ändern, löschen oder teilen</h3><p class="mxbo-q">Nach Jahr, Monat und Woche sortiert. ✎ ändert den Eintrag' . ( 'a' === $g ? '' : ', 🌍 teilt ihn mit der Community' ) . '.</p><div class="mxer-grp">';
+	$nowY = wp_date( 'Y' ); $nowM = wp_date( 'Y-m' ); $nowW = wp_date( 'o-\WW' ); $h = '<div class="mxbo-card hell"><h3>Verlauf</h3><p class="mxbo-q">Deine früheren Tage, nach Jahr, Monat und Woche sortiert. ✎ ändert den Eintrag' . ( 'a' === $g ? '' : ', 🌍 teilt ihn mit der Community' ) . '.</p><div class="mxer-grp">';
 	foreach ( $jahr as $y => $mons ) {
 		$cy = array_sum( array_map( function ( $m ) { return array_sum( array_map( 'count', $m ) ); }, $mons ) );
 		$h .= '<details' . ( $y === $nowY ? ' open' : '' ) . '><summary>' . esc_html( $y ) . '<small>' . $cy . '</small></summary>';
