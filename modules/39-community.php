@@ -342,7 +342,7 @@ function mxco_gate( $weeks = array() ) {
 	// 3b. Ein Blick in die App
 	$ib = plugins_url( 'img/', MXC_FILE ); $ap = '';
 	foreach ( array( 'start' => 'Deine Startseite', 'beobachter' => 'Beobachter', 'nachtlabor' => 'Nachtlabor', 'logbuch' => 'Logbuch', 'relax' => 'Relax' ) as $k => $t ) { $ap .= '<figure><img src="' . esc_url( $ib . 'app-' . $k . '.jpg' ) . '" alt="' . esc_attr( 'Matrixxer App: ' . $t ) . '" width="420" height="871" loading="lazy" decoding="async"><figcaption>' . esc_html( $t ) . '</figcaption></figure>'; }
-	$h .= '<section class="mxlp-ap" aria-label="Ein Blick in die App"><h2>Ein Blick in die App</h2><p>So sieht die Community auf deinem Handy aus. Wische zur Seite.</p><div class="mxlp-aps">' . $ap . '</div></section>';
+	$h .= '<section class="mxlp-ap" aria-label="Ein Blick in die App"><h2>Ein Blick in die App</h2><p>So sieht die Community auf deinem Handy aus. Wische zur Seite.</p><div class="mxlp-aps">' . $ap . '</div><p style="text-align:center;margin:16px 0 0"><a class="mxk-btn" href="https://matrixxer.com/matrixxer-mobile-app/">&#128242; Matrixxer App herunterladen</a><br><span class="mxk-small">Die App aufs Handy holen und die Community immer dabei haben.</span></p></section>';
 	// 4. Die Geschenke
 	$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
 	// 5. Das Formular

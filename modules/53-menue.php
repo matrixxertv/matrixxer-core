@@ -202,13 +202,27 @@ function mxm_seite() {
 	echo '</div>';
 }
 // Schmale Leiste oben auf jeder Matrixxer-Seite: Gruppe, Geschwister-Seiten und Rueckweg zur Uebersicht
+// Spur: merkt sich, wie weit eine Matrixxer-Seite geladen wurde (hilft, wenn eine Seite grau bleibt)
+function mxm_spur( $stufe ) {
+	if ( ! is_admin() || wp_doing_ajax() || 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { return; }
+	update_option( 'mxc_spur', array( 'zeit' => current_time( 'mysql' ), 'stufe' => $stufe, 'url' => isset( $_SERVER['REQUEST_URI'] ) ? substr( (string) $_SERVER['REQUEST_URI'], 0, 200 ) : '', 'mb' => round( memory_get_peak_usage() / 1048576 ), 'sek' => round( microtime( true ) - ( isset( $_SERVER['REQUEST_TIME_FLOAT'] ) ? (float) $_SERVER['REQUEST_TIME_FLOAT'] : microtime( true ) ), 1 ) ), false );
+}
 add_action( 'in_admin_header', function () {
-	global $mxm_E, $typenow; if ( ! mxm_an() || empty( $mxm_E ) ) { return; }
-	$pg = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; if ( 'matrixxer-zentrale' === $pg ) { return; }
+	global $mxm_E; if ( ! mxm_an() || empty( $mxm_E ) ) { return; }
+	// Die Leiste wird erst komplett gebaut und dann in einem Stück ausgegeben. Geht dabei etwas schief, bleibt die Seite trotzdem normal.
+	$ok = false; ob_start();
+	try { $ok = mxm_kopfleiste(); } catch ( \Throwable $e ) { mxm_spur( 'Fehler in der Kopfleiste: ' . $e->getMessage() . ' (' . basename( $e->getFile() ) . ':' . $e->getLine() . ')' ); $ok = null; }
+	$o = ob_get_clean();
+	if ( null !== $ok ) { echo $o; }
+	if ( $ok ) { mxm_spur( 'Kopfleiste fertig' ); }
+}, 99 );
+function mxm_kopfleiste() {
+	global $mxm_E, $typenow;
+	$pg = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; if ( 'matrixxer-zentrale' === $pg ) { return false; }
 	if ( 'mxw' === $pg ) {
 		$tb = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'module';
 		$akt = 'mxw' === $pg || 'wissen' === $tb ? 'wissens-ki' : ( 'keys' === $tb ? 'zugangsdaten' : ( 'updates' === $tb ? 'updates' : 'code-snippets' ) );
-		echo '<div style="margin:12px 20px 0 2px">'; mxm_tabs( $akt ); echo '</div>'; return;
+		echo '<div style="margin:12px 20px 0 2px">'; mxm_tabs( $akt ); echo '</div>'; return true;
 	}
 	foreach ( $mxm_E as $g => $items ) { foreach ( $items as $e ) {
 		$hit = ( $pg && preg_match( '~[?&]page=' . preg_quote( $pg, '~' ) . '$~', $e['url'] ) ) || ( ! $pg && $typenow && $e['url'] === 'edit.php?post_type=' . $typenow );
@@ -216,9 +230,12 @@ add_action( 'in_admin_header', function () {
 		echo '<div style="margin:12px 20px 0 2px">'; mxm_tabs( sanitize_title( $g ) ); echo '</div>';
 		echo '<div style="margin:12px 20px 0 2px;padding:8px 12px;background:#fff;border:1px solid #dcdcde;border-radius:8px;font-size:13px"><a href="' . esc_url( admin_url( 'admin.php?page=matrixxer-zentrale' ) ) . '"><b>Matrixxer</b></a> › <a href="' . esc_url( admin_url( mxm_gurl( $g ) ) ) . '">' . esc_html( $g ) . '</a> &nbsp;|&nbsp; ';
 		$t = array(); foreach ( $items as $x ) { $t[] = $x['url'] === $e['url'] ? '<b>' . esc_html( $x['label'] ) . '</b>' : '<a href="' . esc_url( admin_url( $x['url'] ) ) . '">' . esc_html( $x['label'] ) . '</a>'; }
-		echo implode( ' · ', $t ) . '</div>'; return;
+		echo implode( ' · ', $t ) . '</div>'; return true;
 	} }
-}, 99 );
+	return false;
+}
+// Ende der Seite erreicht: Spur abschließen
+add_action( 'admin_footer', function () { global $mxm_E; if ( mxm_an() && ! empty( $mxm_E ) && get_option( 'mxc_spur' ) && ( get_option( 'mxc_spur' )['stufe'] ?? '' ) === 'Kopfleiste fertig' && ( get_option( 'mxc_spur' )['url'] ?? '' ) === substr( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), 0, 200 ) ) { mxm_spur( 'Seite komplett' ); } }, 99999 );
 
 // Diagnose: Bricht eine Matrixxer-Seite mit einem harten PHP-Fehler ab, merken wir uns den Grund und zeigen ihn auf der Übersicht
 add_action( 'admin_init', function () {
@@ -240,6 +257,8 @@ add_action( 'admin_init', function () {
 add_action( 'admin_notices', function () {
 	$pg = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 	if ( 'matrixxer-zentrale' !== $pg ) { return; }
+	$sp = get_option( 'mxc_spur' );
+	if ( is_array( $sp ) && 'Seite komplett' !== ( $sp['stufe'] ?? '' ) ) { echo '<div class="notice notice-warning"><p><strong>Zuletzt nicht ganz geladene Matrixxer-Seite:</strong> ' . esc_html( ( $sp['zeit'] ?? '' ) . ' – ' . ( $sp['stufe'] ?? '' ) . ' – ' . ( $sp['url'] ?? '' ) . ' – nach ' . ( $sp['sek'] ?? '?' ) . ' Sek., Speicher ' . ( $sp['mb'] ?? '?' ) . ' MB. Das kann auch passieren, wenn du eine Seite während des Ladens verlässt.' ) . '</p></div>'; }
 	$a = get_option( 'mxc_letzter_abbruch' );
 	if ( $a ) { echo '<div class="notice notice-error"><p><strong>Letzter Abbruch einer Matrixxer-Seite:</strong> ' . esc_html( $a['zeit'] . ' – ' . $a['text'] . ' (' . $a['datei'] . ') ' . $a['url'] ) . '</p></div>'; }
 } );
