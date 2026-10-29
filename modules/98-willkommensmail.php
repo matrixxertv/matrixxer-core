@@ -26,11 +26,18 @@ function mxwm_senden( $uid, $immer = false, $merken = true ) {
 	if ( ! $immer && get_user_meta( $uid, 'mxwm_gesendet', true ) ) { return false; }
 	list( $b, $t ) = mxwm_text( $u );
 	mxwm_fehler();
-	$von = sanitize_email( (string) get_option( 'admin_email' ) ); $hd = array();
-	// Absender = das Postfach, über das der Server wirklich sendet (sonst lehnt der Mail-Server ab)
-	$cb = function ( $m ) use ( $von ) { $a = ! empty( $m->Username ) && is_email( $m->Username ) ? $m->Username : ( is_email( $von ) ? $von : '' ); if ( $a ) { $m->setFrom( $a, 'Matrixxer', false ); $m->Sender = $a; } };
-	add_action( 'phpmailer_init', $cb, 999 );
-	$ok = (bool) wp_mail( $u->user_email, $b, $t, $hd ); remove_action( 'phpmailer_init', $cb, 999 ); $fe = mxwm_fehler(); $GLOBALS['mxwm_last'] = array_merge( (array) ( $GLOBALS['mxwm_last'] ?? array() ), $fe );
+	$hd = array(); $fe = array(); $ok = false;
+	// Absender: erst die gemerkte Adresse, dann das SMTP-Postfach, dann Admin-Adresse. Sagt der Server "gehört info@...", wird genau diese Adresse gemerkt und noch einmal gesendet.
+	for ( $v = 0; $v < 2 && ! $ok; $v++ ) {
+		$von = sanitize_email( (string) get_option( 'mxwm_von' ) );
+		$cb = function ( $m ) use ( $von ) { $a = is_email( $von ) ? $von : ( ! empty( $m->Username ) && is_email( $m->Username ) ? $m->Username : sanitize_email( (string) get_option( 'admin_email' ) ) ); if ( is_email( $a ) ) { $m->setFrom( $a, 'Matrixxer', false ); $m->Sender = $a; } };
+		add_action( 'phpmailer_init', $cb, 999 );
+		$ok = (bool) wp_mail( $u->user_email, $b, $t, $hd ); remove_action( 'phpmailer_init', $cb, 999 );
+		$f2 = mxwm_fehler(); $fe = array_merge( $fe, $f2 );
+		if ( ! $ok && preg_match( '/owned by user\s+([^\s,;<>]+@[^\s,;<>]+)/i', implode( ' ', $f2 ), $mm ) && is_email( $mm[1] ) && strtolower( $mm[1] ) !== strtolower( $von ) ) { update_option( 'mxwm_von', strtolower( $mm[1] ), false ); } else { break; }
+	}
+	if ( $ok ) { $fe = array(); }
+	$GLOBALS['mxwm_last'] = array_merge( (array) ( $GLOBALS['mxwm_last'] ?? array() ), $fe );
 	update_user_meta( $uid, 'mxwm_log', wp_date( 'j.n. H:i:s' ) . ( $ok ? ' Server hat die Mail angenommen' : ' Server hat abgelehnt' ) . ( $fe ? ': ' . implode( ' | ', array_slice( $fe, 0, 2 ) ) : '' ) . ' [' . 'Versand: ' . ( mxsm_cfg() ? 'eigenes SMTP' : 'Server-Einstellung' ) . ']' );
 	if ( $ok && $merken ) { update_user_meta( $uid, 'mxwm_gesendet', time() ); }
 	return $ok;
