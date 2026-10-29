@@ -34,7 +34,7 @@ function mxwm_neue() {
 		$g = '';
 		if ( user_can( $u, 'manage_options' ) ) { $g = 'Administrator'; }
 		elseif ( ! is_email( $u->user_email ) ) { $g = 'keine gültige E-Mail-Adresse'; }
-		elseif ( get_user_meta( $u->ID, 'mxwm_gesendet', true ) ) { $g = 'hat die Mail schon bekommen'; }
+		elseif ( $gz = (int) get_user_meta( $u->ID, 'mxwm_gesendet', true ) ) { $g = 'Mail schon gesendet am ' . wp_date( 'j.n. H:i', $gz ) . ' Uhr' . ( $gz < strtotime( $u->user_registered . ' UTC' ) + 120 ? ' (automatisch bei der Anmeldung)' : ' (nachgesendet)' ); }
 		elseif ( function_exists( 'wc_get_orders' ) && wc_get_orders( array( 'customer_id' => $u->ID, 'limit' => 1, 'return' => 'ids' ) ) ) { $g = 'Käufer:in, bekommt die Mail aus dem Shop'; }
 		$r[] = array( $u, $g );
 	}
