@@ -132,3 +132,8 @@ add_action( 'wp_ajax_mxsm_speichern', function () {
 	if ( $ok ) { wp_send_json_success( 'Gespeichert. Testmail an ' . $u->user_email . ' wurde gesendet. Bitte Postfach (und Spam) prüfen.' ); }
 	delete_option( 'mxsm_cfg' ); wp_send_json_error( 'Hat nicht geklappt, nichts gespeichert. ' . implode( ' | ', array_slice( $fe, 0, 2 ) ) );
 } );
+
+// Hat der Mail-Server uns einmal gesagt, welche Absenderadresse erlaubt ist (siehe mxwm_senden), gilt sie für alle Mails der Seite
+// (Shop-Bestätigung, "Passwort festlegen" nach einem Kauf usw.), sonst lehnt der Server sie ab.
+add_filter( 'wp_mail_from', function ( $f ) { $v = sanitize_email( (string) get_option( 'mxwm_von' ) ); return is_email( $v ) ? $v : $f; }, 98 );
+add_filter( 'woocommerce_email_from_address', function ( $f ) { $v = sanitize_email( (string) get_option( 'mxwm_von' ) ); return is_email( $v ) ? $v : $f; }, 98 );
