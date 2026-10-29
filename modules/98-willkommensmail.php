@@ -64,9 +64,11 @@ function mxwm_html( $n ) {
 	if ( $alle ) { $h .= '<ul style="margin:0 0 10px;padding-left:20px">'; foreach ( array_slice( $alle, 0, 40 ) as $x ) { $u2 = $x[0]; $h .= '<li>' . ( '' === $x[1] ? '&#9993;&#65039; ' : '&#9899; ' ) . esc_html( trim( $u2->first_name . ' ' . $u2->last_name ) ?: $u2->display_name ) . ' <small>' . esc_html( $u2->user_email ) . ( '' === $x[1] ? '' : ' · ' . esc_html( $x[1] ) ) . ( ( $lg = get_user_meta( $u2->ID, 'mxwm_log', true ) ) ? '<br>Protokoll: ' . esc_html( $lg ) : '' ) . '</small></li>'; } $h .= '</ul>'; }
 	elseif ( ! $k ) { $h .= '<p class="mxk-small">Niemand hat sich in den letzten 24 Stunden registriert.</p>'; }
 	$f = function ( $akt, $knopf, $cl = '', $conf = '' ) { return '<button type="button" class="mxap-btn ' . $cl . '" data-mxwm="' . esc_attr( $akt ) . '"' . ( $conf ? ' data-conf="' . esc_attr( $conf ) . '"' : '' ) . '>' . esc_html( $knopf ) . '</button> '; };
+	$offen = 0; foreach ( $alle as $x ) { if ( 0 === strpos( $x[1], 'Mail schon gesendet' ) && false !== strpos( (string) get_user_meta( $x[0]->ID, 'mxwm_log', true ), 'abgelehnt' ) ) { $offen++; } }
 	$erneut = 0; foreach ( $alle as $x ) { if ( '' === $x[1] || 0 === strpos( $x[1], 'Mail schon gesendet' ) ) { $erneut++; } }
 	$h .= '<div id="mxwm" data-n="' . esc_attr( wp_create_nonce( 'mxwm' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '">'
 		. $f( 'test', 'Probemail an mich', 'zw' ) . ( $k ? $f( 'alle', 'Jetzt an ' . count( $k ) . ' senden', '', 'Die Willkommensmail jetzt an ' . count( $k ) . ' Person(en) senden?' ) : '' )
+		. ( $offen ? $f( 'offen', 'Nur an die ' . $offen . ' offenen senden', '', 'Die Mail jetzt nur an die ' . $offen . ' Person(en) senden, bei denen der letzte Versand abgelehnt wurde?' ) : '' )
 		. ( $erneut ? $f( 'nochmal', 'Allen ' . $erneut . ' noch einmal senden', 'zw', 'Die Mail jetzt an ' . $erneut . ' Person(en) noch einmal senden, auch an die, die sie schon bekommen haben? Manche bekommen sie dann doppelt.' ) : '' )
 		. '<p class="mxk-small" id="mxwm-st" style="margin:10px 0 0;font-weight:700"></p></div>'
 		. '<script>(function(){if(window.mxwmJ)return;window.mxwmJ=1;var busy=false;document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-mxwm]"):null;if(!b||busy)return;var R=document.getElementById("mxwm");if(!R)return;var m=b.getAttribute("data-mxwm"),c=b.getAttribute("data-conf");if(c&&!confirm(c))return;busy=true;var st=document.getElementById("mxwm-st"),run=String(Date.now()),ok=0,bad=0,fe=[],tot=0;R.querySelectorAll("[data-mxwm]").forEach(function(x){x.disabled=true});st.textContent="Wird gesendet …";'
@@ -89,11 +91,12 @@ add_action( 'wp_ajax_mxwm_senden', function () {
 	foreach ( mxwm_neue() as $x ) {
 		if ( get_user_meta( $x[0]->ID, 'mxwm_lauf', true ) === $lauf ) { continue; }
 		if ( 'alle' === $modus && '' === $x[1] ) { $ziele[] = $x[0]; }
+		elseif ( 'offen' === $modus && 0 === strpos( $x[1], 'Mail schon gesendet' ) && false !== strpos( (string) get_user_meta( $x[0]->ID, 'mxwm_log', true ), 'abgelehnt' ) ) { $ziele[] = $x[0]; }
 		elseif ( 'nochmal' === $modus && ( '' === $x[1] || 0 === strpos( $x[1], 'Mail schon gesendet' ) ) ) { $ziele[] = $x[0]; }
 	}
 	foreach ( array_slice( $ziele, 0, 3 ) as $u ) {
 		update_user_meta( $u->ID, 'mxwm_lauf', $lauf );
-		if ( mxwm_senden( $u->ID, 'nochmal' === $modus, true ) ) { $ok++; } else { $bad++; }
+		if ( mxwm_senden( $u->ID, in_array( $modus, array( 'nochmal', 'offen' ), true ), true ) ) { $ok++; } else { $bad++; }
 	}
 	wp_send_json_success( array( 'ok' => $ok, 'bad' => $bad, 'rest' => max( 0, count( $ziele ) - 3 ), 'fehler' => array_values( array_unique( (array) ( $GLOBALS['mxwm_last'] ?? array() ) ) ) ) );
 } );
