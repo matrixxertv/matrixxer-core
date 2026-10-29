@@ -181,7 +181,6 @@ function mxap_html( $uid ) {
 	elseif ( 'empfehlung' === $b && function_exists( 'mxem_admin_html' ) ) { $inh .= mxem_admin_html(); }
 	elseif ( 'kosten' === $b && function_exists( 'mxp_kosten_html' ) ) { $inh .= mxp_css() . mxp_kosten_html(); }
 	elseif ( 'stat' === $b ) { $inh .= mxap_stat(); }
-	elseif ( 'wm' === $b && function_exists( 'mxwm_html' ) ) { $inh .= mxwm_html( $n ); }
 	elseif ( 'analyse' === $b && function_exists( 'mxan_karte_html' ) ) { $inh .= mxan_karte_html( mxap_url( array( 'bereich' => 'analyse' ) ) ); }
 	elseif ( 'best' === $b ) { $inh .= mxap_bestell(); }
 	elseif ( 'zug' === $b ) { $inh .= $id ? mxap_zug_detail( $id, $n ) : mxap_zug_suche( $n ); }
@@ -200,7 +199,6 @@ function mxap_html( $uid ) {
 			. ( function_exists( 'mxp_kosten_html' ) ? '<a class="mxap-k' . ( 'kosten' === $b ? ' on' : '' ) . '" data-b="kosten" href="' . esc_url( mxap_url( array( 'bereich' => 'kosten' ) ) ) . '"><b>KI-Kosten</b><small>Was Wandel, Klartraum und Wissens-KI gekostet haben ($)</small></a>' : '' )
 			. ( function_exists( 'mxcs_daten' ) ? '<a class="mxap-k' . ( 'stat' === $b ? ' on' : '' ) . '" data-b="stat" href="' . esc_url( mxap_url( array( 'bereich' => 'stat' ) ) ) . '"><b>Community-Statistik</b><small>Wer ist aktiv, was wird genutzt</small></a>' : '' )
 			. ( function_exists( 'wc_get_orders' ) || function_exists( 'mxk_grant' ) ? '<a class="mxap-k' . ( in_array( $b, array( 'best', 'zug' ), true ) ? ' on' : '' ) . '" data-b="best" data-b2="zug" href="' . esc_url( mxap_url( array( 'bereich' => function_exists( 'wc_get_orders' ) ? 'best' : 'zug' ) ) ) . '"><b>Kurse und Zugänge</b><small>Bestellungen und Kurszugänge</small></a>' : '' )
-			. ( function_exists( 'mxwm_html' ) ? '<a class="mxap-k' . ( 'wm' === $b ? ' on' : '' ) . '" data-b="wm" href="' . esc_url( mxap_url( array( 'bereich' => 'wm' ) ) ) . '"><b>Willkommensmail</b><small>Mail nach der Anmeldung, nachsenden</small></a>' : '' )
 			. ( function_exists( 'mxem_admin_html' ) ? '<a class="mxap-k' . ( 'empfehlung' === $b ? ' on' : '' ) . '" data-b="empfehlung" href="' . esc_url( mxap_url( array( 'bereich' => 'empfehlung' ) ) ) . '"><b>Produktzuordnung</b><small>Welche Essenz oder welcher Kurs wo empfohlen wird</small></a>' : '' )
 			. '</div>';
 	$h .= '<div id="mxap-panel">' . ( $b && $id ? '<a class="mxap-z" data-b="' . esc_attr( $b ) . '" href="' . esc_url( mxap_url( array( 'bereich' => $b ) ) ) . '">&larr; Zurück zur Liste</a>' : '' ) . $inh . '</div>';
