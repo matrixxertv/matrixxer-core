@@ -25,7 +25,8 @@ function mxwm_senden( $uid, $immer = false, $merken = true ) {
 	$u = get_userdata( $uid ); if ( ! $u || ! is_email( $u->user_email ) ) { return false; }
 	if ( ! $immer && get_user_meta( $uid, 'mxwm_gesendet', true ) ) { return false; }
 	list( $b, $t ) = mxwm_text( $u );
-	$ok = (bool) wp_mail( $u->user_email, $b, $t );
+	mxwm_fehler(); $ok = (bool) wp_mail( $u->user_email, $b, $t ); $fe = mxwm_fehler(); $GLOBALS['mxwm_last'] = array_merge( (array) ( $GLOBALS['mxwm_last'] ?? array() ), $fe );
+	update_user_meta( $uid, 'mxwm_log', wp_date( 'j.n. H:i:s' ) . ( $ok ? ' Server hat die Mail angenommen' : ' Server hat abgelehnt' ) . ( $fe ? ': ' . implode( ' | ', array_slice( $fe, 0, 2 ) ) : '' ) . ' [' . ( function_exists( 'wp_mail_smtp' ) ? 'SMTP-Plugin' : 'Standard-PHP-Mail' ) . ']' );
 	if ( $ok && $merken ) { update_user_meta( $uid, 'mxwm_gesendet', time() ); }
 	return $ok;
 }
@@ -48,7 +49,7 @@ function mxwm_html( $n ) {
 	$h = '<div class="mxk-card"><h3>Willkommensmail</h3><p class="mxk-small" style="margin:0 0 8px">Neue Mitglieder, die sich über das Formular auf der Community-Seite anmelden, bekommen die Mail jetzt automatisch (nur einmal). Hier kannst du sie für die letzten 24 Stunden nachsenden. Wer im Shop gekauft hat, bekommt die Mail aus dem Shop und wird hier ausgelassen.</p>';
 	$alle = mxwm_neue();
 	$h .= '<p><b>' . count( $alle ) . '</b> ' . ( 1 === count( $alle ) ? 'Person hat' : 'Personen haben' ) . ' sich in den letzten 24 Stunden registriert, davon bekommen <b>' . count( $k ) . '</b> die Mail.</p>';
-	if ( $alle ) { $h .= '<ul style="margin:0 0 10px;padding-left:20px">'; foreach ( array_slice( $alle, 0, 40 ) as $x ) { $u2 = $x[0]; $h .= '<li>' . ( '' === $x[1] ? '&#9993;&#65039; ' : '&#9899; ' ) . esc_html( trim( $u2->first_name . ' ' . $u2->last_name ) ?: $u2->display_name ) . ' <small>' . esc_html( $u2->user_email ) . ( '' === $x[1] ? '' : ' · ' . esc_html( $x[1] ) ) . '</small></li>'; } $h .= '</ul>'; }
+	if ( $alle ) { $h .= '<ul style="margin:0 0 10px;padding-left:20px">'; foreach ( array_slice( $alle, 0, 40 ) as $x ) { $u2 = $x[0]; $h .= '<li>' . ( '' === $x[1] ? '&#9993;&#65039; ' : '&#9899; ' ) . esc_html( trim( $u2->first_name . ' ' . $u2->last_name ) ?: $u2->display_name ) . ' <small>' . esc_html( $u2->user_email ) . ( '' === $x[1] ? '' : ' · ' . esc_html( $x[1] ) ) . ( ( $lg = get_user_meta( $u2->ID, 'mxwm_log', true ) ) ? '<br>Protokoll: ' . esc_html( $lg ) : '' ) . '</small></li>'; } $h .= '</ul>'; }
 	elseif ( ! $k ) { $h .= '<p class="mxk-small">Niemand hat sich in den letzten 24 Stunden registriert.</p>'; }
 	$f = function ( $akt, $knopf, $cl = '', $conf = '' ) { return '<button type="button" class="mxap-btn ' . $cl . '" data-mxwm="' . esc_attr( $akt ) . '"' . ( $conf ? ' data-conf="' . esc_attr( $conf ) . '"' : '' ) . '>' . esc_html( $knopf ) . '</button> '; };
 	$erneut = 0; foreach ( $alle as $x ) { if ( '' === $x[1] || 0 === strpos( $x[1], 'Mail schon gesendet' ) ) { $erneut++; } }
@@ -68,7 +69,7 @@ add_action( 'wp_ajax_mxwm_senden', function () {
 	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 120 ); }
 	$modus = sanitize_key( wp_unslash( $_POST['modus'] ?? '' ) ); $lauf = sanitize_key( wp_unslash( $_POST['lauf'] ?? '' ) ); $uid = get_current_user_id(); $ok = 0; $bad = 0;
 	if ( 'test' === $modus ) {
-		$r = mxwm_senden( $uid, true, false ); $fe = mxwm_fehler();
+		$r = mxwm_senden( $uid, true, false ); $fe = (array) ( $GLOBALS['mxwm_last'] ?? array() );
 		wp_send_json_success( array( 'ok' => $r ? 1 : 0, 'bad' => $r ? 0 : 1, 'rest' => 0, 'fehler' => $fe ) );
 	}
 	$ziele = array();
@@ -81,5 +82,5 @@ add_action( 'wp_ajax_mxwm_senden', function () {
 		update_user_meta( $u->ID, 'mxwm_lauf', $lauf );
 		if ( mxwm_senden( $u->ID, 'nochmal' === $modus, true ) ) { $ok++; } else { $bad++; }
 	}
-	wp_send_json_success( array( 'ok' => $ok, 'bad' => $bad, 'rest' => max( 0, count( $ziele ) - 3 ), 'fehler' => array_values( array_unique( mxwm_fehler() ) ) ) );
+	wp_send_json_success( array( 'ok' => $ok, 'bad' => $bad, 'rest' => max( 0, count( $ziele ) - 3 ), 'fehler' => array_values( array_unique( (array) ( $GLOBALS['mxwm_last'] ?? array() ) ) ) ) );
 } );
