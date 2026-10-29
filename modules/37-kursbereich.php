@@ -561,6 +561,7 @@ function mxk_register_handler() {
 	}
 	if ( is_wp_error( $uid ) ) { $fail( 'fehler', substr( sanitize_key( $uid->get_error_code() ), 0, 60 ) ); }
 	mxk_grant( $uid, $k, 'frei' );
+	if ( function_exists( 'mxwm_senden' ) ) { mxwm_senden( $uid ); }
 	if ( isset( $_POST['mx_newsletter_optin'] ) && 'yes' === $_POST['mx_newsletter_optin'] && function_exists( 'matrixxer_reach_add_contact' ) && defined( 'MATRIXXER_REACH_TAG_WEBSITE_SUBSCRIBER' ) ) {
 		matrixxer_reach_add_contact( $email, $vor, $nach, array( MATRIXXER_REACH_TAG_WEBSITE_SUBSCRIBER ), 'matrixxer_lifterlms_reach_last_response' );
 	}
