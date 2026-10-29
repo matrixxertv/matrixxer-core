@@ -27,20 +27,27 @@ function mxwm_senden( $uid, $immer = false ) {
 	if ( $ok && ! $immer ) { update_user_meta( $uid, 'mxwm_gesendet', time() ); }
 	return $ok;
 }
-// Personen der letzten 24 Stunden, die sich über das Anmeldeformular (kostenloser Kurs) registriert haben und noch keine Mail bekamen
-function mxwm_kandidaten() {
-	global $wpdb; if ( ! function_exists( 'mxk_t' ) ) { return array(); }
-	$von = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
-	$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT u.ID FROM ' . $wpdb->users . ' u INNER JOIN ' . mxk_t( 'zugang' ) . " z ON z.user_id=u.ID WHERE z.quelle='frei' AND u.user_registered >= %s ORDER BY u.ID DESC LIMIT 300", $von ) );
-	$r = array();
-	foreach ( (array) $ids as $id ) { $u = get_userdata( (int) $id ); if ( $u && ! user_can( $u, 'manage_options' ) && is_email( $u->user_email ) && ! get_user_meta( $u->ID, 'mxwm_gesendet', true ) ) { $r[] = $u; } }
+// Alle Neuanmeldungen der letzten 24 Stunden mit Stand: ok = bekommt die Mail, sonst Grund
+function mxwm_neue() {
+	$von = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ); $r = array();
+	foreach ( get_users( array( 'number' => 300, 'orderby' => 'registered', 'order' => 'DESC', 'date_query' => array( array( 'after' => $von, 'inclusive' => true, 'column' => 'user_registered' ) ) ) ) as $u ) {
+		$g = '';
+		if ( user_can( $u, 'manage_options' ) ) { $g = 'Administrator'; }
+		elseif ( ! is_email( $u->user_email ) ) { $g = 'keine gültige E-Mail-Adresse'; }
+		elseif ( get_user_meta( $u->ID, 'mxwm_gesendet', true ) ) { $g = 'hat die Mail schon bekommen'; }
+		elseif ( function_exists( 'wc_get_orders' ) && wc_get_orders( array( 'customer_id' => $u->ID, 'limit' => 1, 'return' => 'ids' ) ) ) { $g = 'Käufer:in, bekommt die Mail aus dem Shop'; }
+		$r[] = array( $u, $g );
+	}
 	return $r;
 }
+function mxwm_kandidaten() { $k = array(); foreach ( mxwm_neue() as $x ) { if ( '' === $x[1] ) { $k[] = $x[0]; } } return $k; }
 function mxwm_html( $n ) {
 	$k = mxwm_kandidaten(); $u = wp_get_current_user(); list( $b, $t ) = mxwm_text( $u );
-	$h = '<div class="mxk-card"><h3>Willkommensmail</h3><p class="mxk-small" style="margin:0 0 8px">Neue Mitglieder, die sich über das Formular auf der Community-Seite anmelden, bekommen die Mail jetzt automatisch (nur einmal). Hier kannst du sie für die letzten 24 Stunden nachsenden.</p>';
-	$h .= '<p><b>' . count( $k ) . '</b> ' . ( 1 === count( $k ) ? 'Person hat' : 'Personen haben' ) . ' sich in den letzten 24 Stunden angemeldet und noch keine Mail bekommen.</p>';
-	if ( $k ) { $h .= '<ul style="margin:0 0 10px;padding-left:20px">'; foreach ( array_slice( $k, 0, 30 ) as $x ) { $h .= '<li>' . esc_html( trim( $x->first_name . ' ' . $x->last_name ) ?: $x->display_name ) . ' <small>' . esc_html( $x->user_email ) . '</small></li>'; } $h .= '</ul>'; }
+	$h = '<div class="mxk-card"><h3>Willkommensmail</h3><p class="mxk-small" style="margin:0 0 8px">Neue Mitglieder, die sich über das Formular auf der Community-Seite anmelden, bekommen die Mail jetzt automatisch (nur einmal). Hier kannst du sie für die letzten 24 Stunden nachsenden. Wer im Shop gekauft hat, bekommt die Mail aus dem Shop und wird hier ausgelassen.</p>';
+	$alle = mxwm_neue();
+	$h .= '<p><b>' . count( $alle ) . '</b> ' . ( 1 === count( $alle ) ? 'Person hat' : 'Personen haben' ) . ' sich in den letzten 24 Stunden registriert, davon bekommen <b>' . count( $k ) . '</b> die Mail.</p>';
+	if ( $alle ) { $h .= '<ul style="margin:0 0 10px;padding-left:20px">'; foreach ( array_slice( $alle, 0, 40 ) as $x ) { $u2 = $x[0]; $h .= '<li>' . ( '' === $x[1] ? '&#9993;&#65039; ' : '&#9899; ' ) . esc_html( trim( $u2->first_name . ' ' . $u2->last_name ) ?: $u2->display_name ) . ' <small>' . esc_html( $u2->user_email ) . ( '' === $x[1] ? '' : ' · ' . esc_html( $x[1] ) ) . '</small></li>'; } $h .= '</ul>'; }
+	elseif ( ! $k ) { $h .= '<p class="mxk-small">Niemand hat sich in den letzten 24 Stunden registriert.</p>'; }
 	$f = function ( $akt, $knopf, $cl = '', $conf = '' ) use ( $n ) { return '<form method="post" style="display:inline"' . ( $conf ? ' onsubmit="return confirm(\'' . esc_js( $conf ) . '\')"' : '' ) . '><input type="hidden" name="mxwm_fe" value="1"><input type="hidden" name="akt" value="' . esc_attr( $akt ) . '"><input type="hidden" name="_wpnonce" value="' . esc_attr( $n ) . '"><button class="mxap-btn ' . $cl . '">' . esc_html( $knopf ) . '</button></form>'; };
 	$h .= $f( 'test', 'Probemail an mich', 'zw' ) . ( $k ? $f( 'alle', 'Jetzt an ' . count( $k ) . ' senden', '', 'Die Willkommensmail jetzt an ' . count( $k ) . ' Person(en) senden?' ) : '' );
 	$h .= '</div><div class="mxk-card"><h3>So sieht die Mail aus</h3><p class="mxk-small" style="margin:0 0 4px"><b>Betreff:</b> ' . esc_html( $b ) . '</p><pre style="white-space:pre-wrap;font:inherit;margin:0;font-size:14px">' . esc_html( $t ) . '</pre></div>';
