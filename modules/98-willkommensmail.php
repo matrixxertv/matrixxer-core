@@ -26,11 +26,12 @@ function mxwm_senden( $uid, $immer = false, $merken = true ) {
 	if ( ! $immer && get_user_meta( $uid, 'mxwm_gesendet', true ) ) { return false; }
 	list( $b, $t ) = mxwm_text( $u );
 	mxwm_fehler();
-	$von = sanitize_email( (string) get_option( 'woocommerce_email_from_address' ) ); if ( ! is_email( $von ) ) { $von = sanitize_email( (string) get_option( 'admin_email' ) ); }
-	$hd = array(); $cb = null;
-	if ( is_email( $von ) && ! mxsm_cfg() ) { $hd[] = 'From: Matrixxer <' . $von . '>'; $cb = function ( $m ) use ( $von ) { $m->Sender = $von; }; add_action( 'phpmailer_init', $cb ); }
-	$ok = (bool) wp_mail( $u->user_email, $b, $t, $hd ); if ( $cb ) { remove_action( 'phpmailer_init', $cb ); } $fe = mxwm_fehler(); $GLOBALS['mxwm_last'] = array_merge( (array) ( $GLOBALS['mxwm_last'] ?? array() ), $fe );
-	update_user_meta( $uid, 'mxwm_log', wp_date( 'j.n. H:i:s' ) . ( $ok ? ' Server hat die Mail angenommen' : ' Server hat abgelehnt' ) . ( $fe ? ': ' . implode( ' | ', array_slice( $fe, 0, 2 ) ) : '' ) . ' [' . ( function_exists( 'wp_mail_smtp' ) ? 'SMTP-Plugin' : 'Standard-PHP-Mail' ) . ']' );
+	$von = sanitize_email( (string) get_option( 'admin_email' ) ); $hd = array();
+	// Absender = das Postfach, über das der Server wirklich sendet (sonst lehnt der Mail-Server ab)
+	$cb = function ( $m ) use ( $von ) { $a = ! empty( $m->Username ) && is_email( $m->Username ) ? $m->Username : ( is_email( $von ) ? $von : '' ); if ( $a ) { $m->setFrom( $a, 'Matrixxer', false ); $m->Sender = $a; } };
+	add_action( 'phpmailer_init', $cb, 999 );
+	$ok = (bool) wp_mail( $u->user_email, $b, $t, $hd ); remove_action( 'phpmailer_init', $cb, 999 ); $fe = mxwm_fehler(); $GLOBALS['mxwm_last'] = array_merge( (array) ( $GLOBALS['mxwm_last'] ?? array() ), $fe );
+	update_user_meta( $uid, 'mxwm_log', wp_date( 'j.n. H:i:s' ) . ( $ok ? ' Server hat die Mail angenommen' : ' Server hat abgelehnt' ) . ( $fe ? ': ' . implode( ' | ', array_slice( $fe, 0, 2 ) ) : '' ) . ' [' . 'Versand: ' . ( mxsm_cfg() ? 'eigenes SMTP' : 'Server-Einstellung' ) . ']' );
 	if ( $ok && $merken ) { update_user_meta( $uid, 'mxwm_gesendet', time() ); }
 	return $ok;
 }
