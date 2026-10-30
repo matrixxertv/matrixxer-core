@@ -39,9 +39,19 @@ function mxdl_html( $uid ) {
 	$h = mxdl_css() . '<div class="mxdl" data-n="' . esc_attr( $nonce ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-s="' . esc_url( mxdl_url() ) . '"><h3 class="mxco-h" style="text-align:center">Mein Durchlauf</h3><div class="mxdl-bar"><i style="width:' . $pct . '%"></i></div><p class="mxdl-z">' . (int) $ok . ' von ' . (int) $tot . ' erledigt' . ( $uebersp ? ' · ' . count( $uebersp ) . ' noch offen' : '' ) . '</p>';
 	if ( ! $tot ) { return $h . '<div class="mxdl-k"><p class="mxdl-t">Hier steht noch nichts für heute.</p><a class="mxdl-b c" href="' . esc_url( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute' ) ) : mxco_url() ) . '">Was soll hier stehen?</a></div></div>'; }
 	if ( $aktuell ) {
-		$u = add_query_arg( 'dl', '1', $aktuell['u'] );
+		$u = add_query_arg( 'dl', '1', $aktuell['u'] ); $plus = '';
+		if ( isset( $aktuell['pr'], $aktuell['zg'] ) ) { // Daily mit Zählziel: direkt hochzählen
+			$plus = '<button type="button" class="mxdl-b a" data-a="plus" data-k="' . esc_attr( $aktuell['key'] ) . '">+1 eintragen</button>';
+		} else {
+			$sl = (string) ( $aktuell['z'] ?? ( function_exists( 'mxht_zk' ) ? ( mxht_zk()[ $aktuell['k'] ] ?? '' ) : '' ) ); $cz = ( '' !== $sl && function_exists( 'mxz_c' ) ) ? mxz_c( $sl ) : null;
+			if ( $cz && function_exists( 'mxz_form' ) && in_array( $cz['art'], array( 'tipp', 'minuten' ), true ) ) {
+				$stz = function_exists( 'mxz_stand' ) ? mxz_stand( $uid, $cz ) : array( 'heute' => 0 );
+				$plus = mxz_css_js() . '<p class="mxdl-zz" style="margin:0 0 10px;font-size:16px">Heute: <b data-mxz="' . esc_attr( $sl ) . ':heute">' . (int) ( $stz['heute'] ?? 0 ) . '</b>' . ( 'minuten' === $cz['art'] ? ' Min.' : '' ) . '</p>'
+					. mxz_form( 'mxz_plus', $cz, 'minuten' === $cz['art'] ? '+5 Min. eintragen' : '+1 eintragen', 'mxdl-b a', 'minuten' === $cz['art'] ? array( 'art' => 'a', 'wert' => 5 ) : array( 'art' => 'a' ) );
+			}
+		}
 		$h .= '<div class="mxdl-k"><span class="mxdl-g">' . esc_html( $aktuell['g'] ) . '</span><p class="mxdl-t">' . esc_html( $aktuell['t'] ) . '</p>'
-			. '<a class="mxdl-b a" data-a="open" data-k="' . esc_attr( $aktuell['key'] ) . '" href="' . esc_url( $u ) . '">Jetzt öffnen</a>'
+			. $plus . '<a class="mxdl-b ' . ( $plus ? 'c' : 'a' ) . '" data-a="open" data-k="' . esc_attr( $aktuell['key'] ) . '" href="' . esc_url( $u ) . '">Jetzt öffnen</a>'
 			. '<button type="button" class="mxdl-b b" data-a="done" data-k="' . esc_attr( $aktuell['key'] ) . '">&#10003; Erledigt</button>'
 			. '<button type="button" class="mxdl-b c" data-a="skip" data-k="' . esc_attr( $aktuell['key'] ) . '">Überspringen</button></div>'
 			. '<p class="mxk-small" style="text-align:center;margin:12px 0 0">Erledigtes wird in „Heute für dich“ abgehakt.</p>';
@@ -56,7 +66,7 @@ function mxdl_html( $uid ) {
 	}
 	$h .= '<p style="text-align:center;margin:16px 0 0"><a class="mxk-btn mxk-btn2" href="' . esc_url( add_query_arg( 'dlende', '1', $heute ) ) . '">Durchlauf beenden, zur Liste „Heute für dich“</a></p></div>';
 	$h .= '<script>(function(){var R=document.querySelector(".mxdl");if(!R||R.getAttribute("data-i"))return;R.setAttribute("data-i","1");function post(act,k,v,fn){var f=new FormData();f.append("action",act);f.append("n",R.getAttribute("data-n"));if(k)f.append("k",k);if(v)f.append("v",v);if(act==="mxdl_skip"&&v)f.append("wie",v);fetch(R.getAttribute("data-u"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){fn(j)}).catch(function(){fn(null)})}'
-		. 'R.addEventListener("click",function(e){var o=e.target.closest("a[data-a=open]");if(o){try{var f=new FormData();f.append("action","mxdl_skip");f.append("n",R.getAttribute("data-n"));f.append("k",o.getAttribute("data-k"));navigator.sendBeacon(R.getAttribute("data-u"),f)}catch(x){}return}var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;e.preventDefault();var a=b.getAttribute("data-a"),k=b.getAttribute("data-k");R.querySelectorAll("button").forEach(function(x){x.disabled=true});function weiter(j){if(j&&j.success){location.replace(R.getAttribute("data-s"))}else{R.querySelectorAll("button").forEach(function(x){x.disabled=false});alert("Das hat leider nicht geklappt. Bitte noch einmal versuchen.")}}'
+		. 'R.addEventListener("click",function(e){var o=e.target.closest("a[data-a=open]");if(o){try{var f=new FormData();f.append("action","mxdl_skip");f.append("n",R.getAttribute("data-n"));f.append("k",o.getAttribute("data-k"));navigator.sendBeacon(R.getAttribute("data-u"),f)}catch(x){}return}var zb=e.target.closest(".mxz-f button");if(zb){var sk=R.querySelector("button[data-a=skip]");if(sk)sk.textContent="Weiter ›"}var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;if(b.getAttribute("data-a")==="plus"){e.preventDefault();b.disabled=true;var f2=new FormData();f2.append("action","mxht_plus");f2.append("n",R.getAttribute("data-n"));f2.append("k",b.getAttribute("data-k"));fetch(R.getAttribute("data-u"),{method:"POST",body:f2,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){b.disabled=false;if(j&&j.success){var t=R.querySelector(".mxdl-t");if(t)t.textContent=t.textContent.replace(/\\(\\d+ von/,"("+j.data.n+" von");var sk2=R.querySelector("button[data-a=skip]");if(sk2)sk2.textContent="Weiter ›"}else{alert("Das hat leider nicht geklappt.")}}).catch(function(){b.disabled=false;alert("Keine Verbindung.")});return}e.preventDefault();var a=b.getAttribute("data-a"),k=b.getAttribute("data-k");R.querySelectorAll("button").forEach(function(x){x.disabled=true});function weiter(j){if(j&&j.success){location.replace(R.getAttribute("data-s"))}else{R.querySelectorAll("button").forEach(function(x){x.disabled=false});alert("Das hat leider nicht geklappt. Bitte noch einmal versuchen.")}}'
 		. 'if(a==="done"){post("mxht_tick",k,"1",weiter)}else if(a==="skip"){post("mxdl_skip",k,"",weiter)}else{post("mxdl_skip","","neu",weiter)}})})();</script>';
 	return $h;
 }
