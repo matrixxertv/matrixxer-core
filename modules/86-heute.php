@@ -27,6 +27,12 @@ function mxht_traum_heute( $uid ) {
 	global $wpdb; if ( ! function_exists( 'mxtr_t' ) ) { return false; }
 	return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND (tag=%s OR DATE(datum)=%s) LIMIT 1', $uid, current_time( 'Y-m-d' ), current_time( 'Y-m-d' ) ) );
 }
+// Hat die Person im Einschlaf-Ritual (Traumprotokoll) für heute Nacht eine Intention gesetzt?
+function mxht_vorsatz_heute( $uid ) {
+	global $wpdb; if ( ! function_exists( 'mxtr_t' ) ) { return false; } $tage = array( current_time( 'Y-m-d' ) ); if ( function_exists( 'mxtr_vorsatz_abend' ) ) { $tage[] = mxtr_vorsatz_abend(); }
+	$tage = array_values( array_unique( $tage ) ); $ph = implode( ',', array_fill( 0, count( $tage ), '%s' ) );
+	return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND tag IN ($ph) LIMIT 1", array_merge( array( $uid ), $tage ) ) );
+}
 // Eintraege: array( 'g' => Gruppe, 't' => Titel, 'ok' => bool, 'u' => Link, 'k' => Kurzname )
 function mxht_items_roh( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
@@ -83,7 +89,7 @@ function mxht_items_roh( $uid ) {
 	// Nachtlabor: Tages-Checkliste
 	if ( function_exists( 'mxnl_plan' ) && function_exists( 'mxnl_ticks_heute' ) && get_current_user_id() === (int) $uid ) {
 		$tk = mxnl_ticks_heute();
-		foreach ( mxnl_plan() as $id => $t ) { if ( 't1' === $id ) { continue; } /* Reality Check steht schon im Tagesritual */ $tt = trim( preg_replace( '/^[^\p{L}]+/u', '', $t ) ); $o[] = array( 'g' => 'Nachtlabor', 'sid' => 'nl_' . $id, 'sl' => $tt, 't' => $tt, 'ok' => in_array( $id, $tk, true ) || ( 'm2' === $id && mxht_traum_heute( $uid ) ), 'u' => mxnl_url(), 'k' => '' ); }
+		foreach ( mxnl_plan() as $id => $t ) { if ( 't1' === $id ) { continue; } /* Reality Check steht schon im Tagesritual */ $tt = trim( preg_replace( '/^[^\p{L}]+/u', '', $t ) ); $o[] = array( 'g' => 'Nachtlabor', 'sid' => 'nl_' . $id, 'sl' => $tt, 't' => $tt, 'ok' => in_array( $id, $tk, true ) || ( 'm2' === $id && mxht_traum_heute( $uid ) ) || ( 'a5' === $id && mxht_vorsatz_heute( $uid ) ), 'u' => mxnl_url(), 'k' => '' ); }
 	}
 	// Aspekte und Realität: Eintragen kann man hier nur, wenn man es in den Einstellungen anhakt (standardmäßig aus)
 	if ( get_current_user_id() === (int) $uid && function_exists( 'mxbo_alle' ) && function_exists( 'mxco_url' ) ) {
