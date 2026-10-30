@@ -98,8 +98,7 @@ function mxht_items_roh( $uid ) {
 		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_start', 'sl' => 'Start-Aspekt des Tages festlegen', 't' => 'Start-Aspekt festlegen', 'ok' => is_array( $bj ) && ! empty( $bj['w'] ) && mxbo_tag( $bj['ts'] ?? 0 ) === $heute, 'u' => $bu, 'k' => '', 'aus' => 1 );
 		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_wechsel', 'sl' => 'Aspektwechsel eintragen', 't' => 'Aspektwechsel eingetragen', 'ok' => isset( $bz['a'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
 		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_trigger', 'sl' => 'Trigger eintragen', 't' => 'Trigger eingetragen', 'ok' => function_exists( 'mxtb_eintraege' ) && ! empty( ( mxtb_eintraege()[ $heute ]['trig'] ?? array() ) ), 'u' => $bu, 'k' => '', 'aus' => 1 );
-		$o[] = array( 'g' => 'Realität', 'sid' => 'rl_bruch', 'sl' => 'Bewusstseinsbruch oder Realitätsbruch eintragen', 't' => 'Bewusstseinsbruch oder Realitätsbruch eingetragen', 'ok' => isset( $bz['b'] ) || isset( $bz['r'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
-		$o[] = array( 'g' => 'Realität', 'sid' => 'rl_sprung', 'sl' => 'Realitätssprung eintragen', 't' => 'Realitätssprung eingetragen', 'ok' => isset( $bz['s'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
+		$o[] = array( 'g' => 'Realität', 'sid' => 'rl_wechsel', 'sl' => 'Realitätswechsel eintragen (Bewusstseinsbruch, Realitätsbruch, Realitätssprung, Traumzeichen)', 't' => 'Realitätswechsel eingetragen', 'ok' => isset( $bz['b'] ) || isset( $bz['r'] ) || isset( $bz['s'] ) || isset( $bz['t'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
 	}
 	// Weitere Bereiche der Community: alles zum Eintragen oder Anklicken ist wählbar (standardmäßig aus; ohne eigene Erkennung hakt man selbst ab)
 	if ( get_current_user_id() === (int) $uid && function_exists( 'mxco_url' ) ) {
@@ -123,7 +122,7 @@ function mxht_items_roh( $uid ) {
 }
 // Was die Person in den Einstellungen für ihre Liste gewählt hat (sid => 1/0). Nicht gewählt: Standard (neue Punkte aus, alle anderen an).
 function mxht_wahl( $uid ) { $m = get_user_meta( $uid, 'mxht_sel', true ); return is_array( $m ) && is_array( $m['s'] ?? null ) ? $m['s'] : array(); }
-function mxht_sichtbar( $x, $w ) { $sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid ) { return true; } return isset( $w[ $sid ] ) ? (bool) $w[ $sid ] : empty( $x['aus'] ); }
+function mxht_sichtbar( $x, $w ) { $sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid ) { return true; } if ( 'rl_wechsel' === $sid && ! isset( $w['rl_wechsel'] ) && ( isset( $w['rl_bruch'] ) || isset( $w['rl_sprung'] ) ) ) { return ! empty( $w['rl_bruch'] ) || ! empty( $w['rl_sprung'] ); } /* früher zwei Punkte, jetzt einer */ return isset( $w[ $sid ] ) ? (bool) $w[ $sid ] : empty( $x['aus'] ); }
 function mxht_items( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
 	$heute = current_time( 'Y-m-d' ); $w = mxht_wahl( $uid ); $o = array();
