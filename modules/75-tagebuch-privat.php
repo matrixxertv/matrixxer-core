@@ -1131,12 +1131,12 @@ function mxtb_phase_trend( $ph ) {
 }
 
 function mxtb_phase_tipps() { return array(
-	'periode' => array( 'Eisenreiches essen (Linsen, Hülsenfrüchte, dunkles Blattgemüse, Kürbiskerne), am besten mit etwas Vitamin C dazu.', 'Wärme (Wärmflasche, warmes Bad) entspannt und kann Krämpfe lindern.', 'Viel trinken, warme Getränke und leichte, warme Mahlzeiten tun vielen gut.', 'Sanfte Bewegung wie Spazieren oder Yoga, und Ruhe ohne schlechtes Gewissen.', 'Magnesium nutzen viele bei Krämpfen. Bei sehr starken Schmerzen bitte ärztlich abklären.' ),
-	'vor' => array( 'Eiweiß, Gemüse und Ballaststoffe geben jetzt gute Energie.', 'Gute Zeit für Kraft- und Ausdauertraining und für neue Projekte.', 'Wer zu Krämpfen oder Kopfschmerzen neigt, kann sich jetzt schon vorbereiten: ausgewogen essen, genug trinken, ausreichend Magnesium aus Nüssen, Kernen und Hülsenfrüchten.' ),
-	'eisprung' => array( 'Viel trinken, frisches Gemüse und gesunde Fette (Nüsse, Olivenöl, Omega-3).', 'Deine Energie nutzen: wichtige Gespräche, Termine, Sport, Kontakte.', 'Manche spüren ein Ziehen im Unterbauch. Wärme und Ruhe helfen.' ),
-	'nach1' => array( 'Der Appetit steigt oft. Komplexe Kohlenhydrate (Haferflocken, Süßkartoffel, Vollkorn) halten den Blutzucker stabil.', 'Regelmäßig essen und eine feste Schlafroutine helfen dem Körper jetzt.', 'Ab hier beginnt für viele die Zeit, in der sich Wasser einlagert. Genug trinken hilft.' ),
-	'nach2' => array( 'Der Körper lagert jetzt oft mehr Wasser ein, Brüste und Bauch können spannen. Weniger Salz, Fertigprodukte und Alkohol können helfen, dazu viel Wasser und Kräutertees.', 'Viele Frauen berichten, dass sehr weizen- und zuckerreiche Kost Blähbauch, Brustspannen und Krämpfe verstärkt. Das ist nicht für alle belegt, aber einen Versuch wert: beobachte im Logbuch, wie es dir damit geht.', 'Weniger Koffein kann Brustspannen und innere Unruhe mildern.', 'Magnesiumreiche Lebensmittel (Nüsse, Kerne, Kakao, Hülsenfrüchte) oder Magnesium als Ergänzung nutzen viele zur Vorbeugung von Kopfschmerzen und Krämpfen.' ),
-	'vorper' => array( 'Zucker, Weißmehl, Alkohol und Koffein reduzieren, dafür Eiweiß, Gemüse und Magnesium. Das beruhigt bei vielen Stimmung und Heißhunger.', 'Schlaf hat jetzt Vorrang: abends runterfahren, Termine entzerren.', 'Spaziergänge, Yoga, Wärme und Aufschreiben der Gefühle helfen vielen durch diese Tage.', 'Wenn die Stimmung vor der Periode stark belastet, sprich bitte mit einer Ärztin oder einem Arzt (das kann PMDS sein und ist gut behandelbar).' ),
+	'periode' => array( 'Eisenreich essen, am besten mit Vitamin C zusammen.', 'Wärme (Wärmflasche, warmes Bad) entspannt und kann Krämpfe lindern.', 'Gluten zu meiden kann bei Krämpfen helfen. Viele Frauen berichten das.', 'Viel trinken, warme Getränke und leichte, warme Mahlzeiten tun vielen gut.', 'Sanfte Bewegung wie Spazieren oder Yoga, und Ruhe ohne schlechtes Gewissen.', 'Magnesium nutzen viele bei Krämpfen. Bei sehr starken Schmerzen bitte ärztlich abklären.' ),
+	'vor' => array( 'Eiweiß und Ballaststoffe geben jetzt gute Energie.', 'Gute Zeit für Kraft- und Ausdauertraining und für neue Projekte.', 'Wer zu Krämpfen, Brustspannen oder Kopfschmerzen neigt, kann sich schon jetzt vorbereiten: ausgewogen essen, genug trinken, ausreichend Magnesium und Gluten meiden.' ),
+	'eisprung' => array( 'Viel trinken und frisch und ausgewogen essen.', 'Deine Energie nutzen: wichtige Gespräche, Termine, Sport, Kontakte.', 'Manche spüren ein Ziehen im Unterbauch. Wärme und Ruhe helfen.' ),
+	'nach1' => array( 'Der Appetit steigt oft. Komplexe Kohlenhydrate halten den Blutzucker stabil.', 'Regelmäßig essen und eine feste Schlafroutine helfen dem Körper jetzt.', 'Ab hier beginnt für viele die Zeit, in der sich Wasser einlagert. Genug trinken hilft.' ),
+	'nach2' => array( 'Der Körper lagert jetzt oft mehr Wasser ein, Brüste und Bauch können spannen. Weniger Salz, Fertigprodukte und Alkohol können helfen, dazu viel Wasser und Kräutertees.', 'Gluten zu meiden kann Brustspannen, Blähbauch und Krämpfen vorbeugen. Viele Frauen berichten das. Beobachte im Logbuch, wie es dir damit geht.', 'Weniger Koffein kann Brustspannen und innere Unruhe mildern.', 'Magnesium nutzen viele zur Vorbeugung von Kopfschmerzen und Krämpfen.' ),
+	'vorper' => array( 'Gluten, Zucker, Alkohol und Koffein reduzieren, dafür Eiweiß und Magnesium. Das beruhigt bei vielen Stimmung, Heißhunger, Brustspannen und Krämpfe.', 'Schlaf hat jetzt Vorrang: abends runterfahren, Termine entzerren.', 'Spaziergänge, Yoga, Wärme und Aufschreiben der Gefühle helfen vielen durch diese Tage.', 'Wenn die Stimmung vor der Periode stark belastet, sprich bitte mit einer Ärztin oder einem Arzt (das kann PMDS sein und ist gut behandelbar).' ),
 ); }
 function mxtb_phase_traum() { return array(
 	'periode' => 'Hormone sind am tiefsten. Der Schlaf ist oft leichter, viele erinnern sich eher wenig oder eher ruhig.',
@@ -1156,6 +1156,13 @@ function mxtb_tipps_html( $ph ) {
 	elseif ( ! $ph['ov_fest'] && $ph['bis_ov'] >= 1 && $ph['bis_ov'] <= 3 && 'periode' !== $ph['phase'] ) { $bald = 'eisprung'; $tx = 'In ' . (int) $ph['bis_ov'] . ' Tag' . ( 1 === (int) $ph['bis_ov'] ? '' : 'en' ) . ' ist der Eisprung'; }
 	if ( $bald ) { $o .= '<p><b>Bald:</b> ' . esc_html( $tx ) . '. Du kannst dich schon vorbereiten:</p><ul style="margin:4px 0 6px 18px;padding:0;font-size:14px;line-height:1.45">'; foreach ( $t[ $bald ] as $x ) { $o .= '<li>' . esc_html( $x ) . '</li>'; } $o .= '</ul>'; }
 	return $o . '<p class="mxk-small">Anregungen aus allgemeinen Erfahrungen, kein medizinischer Rat.</p>';
+}
+
+function mxtb_traum_phase_eigen( $phase ) {
+	$d = mxtb_traum_daten(); $z = $d['ph'][ $phase ] ?? null;
+	if ( ! $z || $z['tage'] < 1 ) { return '<p class="mxk-small">Dein eigenes Muster in dieser Phase: noch keine Traumeinträge. Trage jeden Morgen ein, auch „Nichts erinnert“, dann entsteht hier dein Zusammenhang zwischen Hormonen, Erinnerung, klaren und wirren Träumen.</p>'; }
+	$t = array( (int) $z['tage'] . ' Nächte eingetragen', (int) $z['erinnert'] . ' erinnert', (int) $z['nichts'] . ' ohne Erinnerung', (int) $z['klar'] . ' klar', (int) $z['wirr'] . ' wirr', (int) $z['viel'] . ' viel geträumt' );
+	return '<p><b>Dein Muster in dieser Phase:</b> ' . esc_html( implode( ' · ', $t ) ) . '.' . ( $z['tage'] < 5 ? ' <span class="mxk-small">Noch wenige Nächte, es wird mit der Zeit aussagekräftiger.</span>' : '' ) . '</p>';
 }
 function mxtb_traum_status( $d ) {
 	global $wpdb; $uid = get_current_user_id(); if ( ! function_exists( 'mxtr_t' ) ) { return null; }
@@ -1184,7 +1191,7 @@ function mxtb_zeile_oben( $d, $s ) {
 	if ( $ph ) {
 		$i = $info[ $ph['phase'] ] ?? null;
 		$in .= '<p><b>' . esc_html( mxtb_phase_fach()[ $ph['phase'] ] ) . '</b> (' . esc_html( $pn[ $ph['phase'] ] ) . ') · ' . mxtb_zyklus_text( $ph ) . '</p><p><b>Heute:</b> ' . esc_html( mxtb_phase_trend( $ph ) ) . '</p>';
-		if ( $i ) { $in .= '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p><p><b>Träume in dieser Phase:</b> ' . esc_html( mxtb_phase_traum()[ $ph['phase'] ] ) . '</p>' . mxtb_tipps_html( $ph ) . '<p class="mxk-small">Das sind allgemeine Erfahrungswerte. Jeder Körper ist anders, und die Phase ist aus deinen Eintragungen geschätzt.</p>'; }
+		if ( $i ) { $in .= '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p><p><b>Träume in dieser Phase:</b> ' . esc_html( mxtb_phase_traum()[ $ph['phase'] ] ) . '</p>' . mxtb_traum_phase_eigen( $ph['phase'] ) . '' . mxtb_tipps_html( $ph ) . '<p class="mxk-small">Das sind allgemeine Erfahrungswerte. Jeder Körper ist anders, und die Phase ist aus deinen Eintragungen geschätzt.</p>'; }
 	}
 	if ( $st ) { $in .= '<p>' . esc_html( $tl ) . ( 'traum' === $st[0] || 'nichts' === $st[0] ? '' : '' ) . '. ' . $link . '</p>'; }
 	return '<details class="mxtb-zr"><summary>' . implode( ' &nbsp;·&nbsp; ', $kopf ) . '</summary>' . $in . '</details>';
@@ -1203,14 +1210,14 @@ function mxtb_traum_daten() {
 	$s = mxtb_set(); $e = mxtb_eintraege(); $kl = array();
 	foreach ( $tag as $t => $q ) {
 		$rows = count( $q['s'] ) >= count( $q['e'] ) ? $q['s'] : $q['e']; if ( ! $rows ) { continue; }
-		$echt = 0; $wirr = false; $lang = false;
-		foreach ( $rows as $r ) { if ( 'nichts' !== $r['art'] ) { $echt++; if ( false !== strpos( (string) $r['tags'], 'verwirrung' ) ) { $wirr = true; } if ( (int) $r['l'] > 1200 ) { $lang = true; } } }
-		$k = array( 'nichts' => ! $echt, 'erinnert' => (bool) $echt, 'wirr' => $wirr, 'viel' => $echt >= 2 || $lang );
+		$echt = 0; $wirr = false; $lang = false; $klar = false;
+		foreach ( $rows as $r ) { if ( 'nichts' !== $r['art'] ) { $echt++; if ( 'klar' === $r['art'] ) { $klar = true; } if ( false !== strpos( (string) $r['tags'], 'verwirrung' ) ) { $wirr = true; } if ( (int) $r['l'] > 1200 ) { $lang = true; } } }
+		$k = array( 'nichts' => ! $echt, 'erinnert' => (bool) $echt, 'wirr' => $wirr, 'viel' => $echt >= 2 || $lang, 'klar' => $klar );
 		$kl[ $t ] = $k;
 	}
 	$o['n'] = count( $kl ); if ( ! $kl ) { return $o; }
-	$leer = function () { return array( 'tage' => 0, 'nichts' => 0, 'erinnert' => 0, 'wirr' => 0, 'viel' => 0 ); };
-	$add = function ( $z, $k ) { $z['tage']++; foreach ( array( 'nichts', 'erinnert', 'wirr', 'viel' ) as $f ) { if ( $k[ $f ] ) { $z[ $f ]++; } } return $z; };
+	$leer = function () { return array( 'tage' => 0, 'nichts' => 0, 'erinnert' => 0, 'wirr' => 0, 'viel' => 0, 'klar' => 0 ); };
+	$add = function ( $z, $k ) { $z['tage']++; foreach ( array( 'nichts', 'erinnert', 'wirr', 'viel', 'klar' ) as $f ) { if ( $k[ $f ] ) { $z[ $f ]++; } } return $z; };
 	$pn = mxtb_phasen(); foreach ( $pn as $p => $l ) { $o['ph'][ $p ] = $leer(); }
 	$o['st'] = array( 'schwer' => $leer(), 'gut' => $leer() ); $o['ko'] = array( 'mit' => $leer(), 'ohne' => $leer() );
 	foreach ( $kl as $t => $k ) {
@@ -1229,9 +1236,9 @@ function mxtb_traum_html() {
 	$d = mxtb_traum_daten();
 	if ( $d['n'] < 5 ) { return mxtb_sec( '💭 Träume und Zyklus', '<p>Dafür fehlen noch Traumeinträge. Du hast bisher <b>' . (int) $d['n'] . '</b> Tag(e) im Traumprotokoll. Trage auch Nächte ein, in denen du dich an nichts erinnerst („Nichts erinnert“), sonst fehlt der Vergleich. Ab etwa 3 bis 4 Wochen, bei der Zyklusphase nach 2 Zyklen, werden Hinweise brauchbar.</p>', false ); }
 	$pn = mxtb_phasen(); $row = function ( $titel, $z ) { if ( ! $z['tage'] ) { return ''; } $p = function ( $n ) use ( $z ) { return (int) $n . ' (' . round( 100 * $n / $z['tage'] ) . ' %)'; };
-		return '<tr><td><b>' . esc_html( $titel ) . '</b><br><span class="mxtb-mini">' . (int) $z['tage'] . ' Nächte</span></td><td>' . $p( $z['erinnert'] ) . '</td><td>' . $p( $z['nichts'] ) . '</td><td>' . $p( $z['viel'] ) . '</td><td>' . $p( $z['wirr'] ) . '</td></tr>'; };
+		return '<tr><td><b>' . esc_html( $titel ) . '</b><br><span class="mxtb-mini">' . (int) $z['tage'] . ' Nächte</span></td><td>' . $p( $z['erinnert'] ) . '</td><td>' . $p( $z['nichts'] ) . '</td><td>' . $p( $z['viel'] ) . '</td><td>' . $p( $z['wirr'] ) . '</td><td>' . $p( $z['klar'] ) . '</td></tr>'; };
 	$hn = '<p class="mxk-small" style="margin:0 0 8px"><b>Träume, Erinnerung und Hormone:</b> Östrogen und Progesteron beeinflussen Schlaf, Traumphasen (REM) und Stimmung. Viele berichten in der <b>Lutealphase</b> (nach dem Eisprung bis zur Periode) von intensiveren, emotionaleren und wirreren Träumen und kurz vor der Periode von unruhigem Schlaf und wechselnder Erinnerung. Rund um den Eisprung erinnern sich viele eher gut. Die Forschung dazu ist nicht eindeutig, deshalb zählt vor allem, was <b>bei dir</b> auffällt:</p>';
-	$kopf = '<table><tr><th></th><th>Erinnert</th><th>Keine Erinnerung</th><th>Viel</th><th>Wirr</th></tr>';
+	$kopf = '<table><tr><th></th><th>Erinnert</th><th>Keine Erinnerung</th><th>Viel</th><th>Wirr</th><th>Klar</th></tr>';
 	$i = $hn . '<p class="mxk-small" style="margin:0 0 8px">Gezählt wird aus deinem Traumprotokoll: <b>Keine Erinnerung</b> = „Nichts erinnert“. <b>Viel</b> = zwei oder mehr Träume in einer Nacht oder ein sehr langer Eintrag. <b>Wirr</b> = du hast das Gefühl „Verwirrung“ angekreuzt. Nächte ohne jeden Eintrag zählen nicht mit.</p>';
 	if ( $d['ph'] ) { $t = $kopf; foreach ( $d['ph'] as $p => $z ) { $t .= $row( mxtb_phase_fach()[ $p ] . ' (' . $pn[ $p ] . ')', $z ); } $i .= '<h4>Nach Zyklusphase</h4>' . $t . '</table>'; }
 	$t = $kopf . $row( 'Abend davor: Stimmung schwer oder mau', $d['st']['schwer'] ) . $row( 'Abend davor: Stimmung gut oder super', $d['st']['gut'] ) . '</table>'; $i .= '<h4>Nach Stimmung am Vortag</h4>' . $t;
