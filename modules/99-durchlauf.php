@@ -18,7 +18,7 @@ add_action( 'wp_ajax_mxdl_skip', function () {
 	// Reine "ansehen"-Punkte (lesen, Wochenaufgabe, Analyse) gelten als erledigt, sobald man sie öffnet
 	if ( ! empty( $_POST['open'] ) && '' !== $k && function_exists( 'mxht_items' ) ) {
 		foreach ( mxht_items( $uid ) as $x ) {
-			if ( ( $x['key'] ?? '' ) === $k && in_array( (string) ( $x['sid'] ?? '' ), array( 'wb_lesen', 'wb_woche', 'wb_analyse' ), true ) ) {
+			if ( ( $x['key'] ?? '' ) === $k && in_array( (string) ( $x['sid'] ?? '' ), array( 'wb_lesen', 'wb_analyse' ), true ) ) {
 				$m = get_user_meta( $uid, 'mxht_man', true ); $t = is_array( $m ) ? (array) ( $m[ $d ] ?? array() ) : array(); $t[ $k ] = 1; update_user_meta( $uid, 'mxht_man', array( $d => $t ) );
 			}
 		}
