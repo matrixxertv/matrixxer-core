@@ -464,7 +464,6 @@ function mxtb_pane_inner( $sl, $d, $x, $s ) {
 		if ( mxtb_ein( 'ernaehrung', $s ) ) { $r[] = mxtb_sec_ern( $f, $s, $sl ); }
 		if ( mxtb_ein( 'sport', $s ) ) { $r[] = mxtb_sec_sport( $f, $s, $sl ); }
 		if ( mxtb_ein( 'mittel', $s ) && $s['mz'] ) { $r[] = mxtb_sec_mittel( $f, $s, $sl ); }
-		if ( mxtb_ein( 'zyklus', $s ) && in_array( $sl, array( 'morgen', 'ganz' ), true ) ) { $r[] = mxtb_sec_zyklus( $d, $x, $s ); }
 		if ( mxtb_ein( 'praxis', $s ) && 'ganz' === $sl ) { $r[] = mxtb_sec_praxis( $f, $s, $d, $x ); }
 		if ( in_array( $sl, array( 'abend', 'ganz' ), true ) ) {
 			foreach ( $s['eigene'] as $ei ) { $k = 'e_' . $ei['id']; $hv = ! empty( $f[ $k ] ); $r[] = array( mxtb_abschn( '✨ ' . esc_html( $ei['name'] ), mxtb_dd_html( 'f_' . $k, $ei['opt'], $f[ $k ] ?? array(), 'an_' . $k ), $hv ? 'eingetragen' : '' ), $hv ); }
@@ -1179,8 +1178,9 @@ function mxtb_traum_status( $d ) {
 	return array( 'traum', $t );
 }
 function mxtb_zeile_oben( $d, $s ) {
-	$st = mxtb_traum_status( $d ); $ph = mxtb_ein( 'zyklus', $s ) ? mxtb_phase( $d, $s ) : null; if ( ! $ph && ! $st ) { return ''; }
+	$st = mxtb_traum_status( $d ); $zy = mxtb_ein( 'zyklus', $s ); $ph = $zy ? mxtb_phase( $d, $s ) : null; if ( ! $zy && ! $st ) { return ''; }
 	$pn = mxtb_phasen(); $info = mxtb_phase_info(); $kopf = array(); $in = '';
+	if ( $zy && ! $ph ) { $kopf[] = '🌙 Zyklus: Periode eintragen'; }
 	if ( $ph ) { $kopf[] = '🌙 Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( mxtb_phase_fach()[ $ph['phase'] ] ); }
 	$tl = ''; $link = '<a href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">Im Traumprotokoll eintragen</a>';
 	if ( $st ) {
@@ -1195,11 +1195,16 @@ function mxtb_zeile_oben( $d, $s ) {
 		if ( $i ) { $in .= '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p><p><b>Träume in dieser Phase:</b> ' . esc_html( mxtb_phase_traum()[ $ph['phase'] ] ) . '</p>' . mxtb_traum_phase_eigen( $ph['phase'] ) . '' . mxtb_tipps_html( $ph ) . '<p class="mxk-small">Das sind allgemeine Erfahrungswerte. Jeder Körper ist anders, und die Phase ist aus deinen Eintragungen geschätzt.</p>'; }
 		$in .= '<p class="mxk-small">' . mxtb_zyklus_kurz( $ph ) . '<br>' . esc_html( mxtb_zyklus_basis( $ph ) ) . '. Frühere Perioden und Eisprünge kannst du über „Tag davor“ oder das Datum nachtragen. Je mehr du einträgst, desto genauer wird die Zykluslänge berechnet.</p>';
 	}
-	if ( $st ) { $in .= '<p>' . esc_html( $tl ) . ( 'traum' === $st[0] || 'nichts' === $st[0] ? '' : '' ) . '. ' . $link . '</p>'; }
+	if ( $st && $tl ) { $in .= '<p>' . esc_html( $tl ) . ( 'traum' === $st[0] || 'nichts' === $st[0] ? '' : '' ) . '. ' . $link . '</p>'; }
+	if ( $zy ) {
+		$ck = function ( $n, $l, $k ) use ( $d, $s ) { return '<label><input type="checkbox" name="' . $n . '" value="1"' . ( in_array( $d, $s[ $k ], true ) ? ' checked' : '' ) . '><span>' . $l . '</span></label>'; };
+		$in .= '<p><b>Heute eintragen:</b></p><div class="mxtb-ch mxtb-3">' . $ck( 'zyk_start', 'Periode gestartet', 'zyk' ) . $ck( 'zyk_ende', 'Periode vorbei', 'pe' ) . $ck( 'zyk_ov', 'Eisprung', 'ov' ) . '</div><div class="mxtb-ch mxtb-3">' . $ck( 'zyk_in', 'Intim gewesen', 'in' ) . '</div>';
+		if ( ! $ph ) { $in .= '<p class="mxk-small">Trage den ersten Tag deiner Periode ein, dann erscheinen Zyklustag, Phase und Anregungen.</p>'; }
+	}
 	return '<details class="mxtb-zr"><summary>' . implode( ' &nbsp;·&nbsp; ', $kopf ) . '</summary>' . $in . '</details>';
 }
 function mxtb_traum_daten() {
-	global $wpdb; $uid = get_current_user_id(); $o = array( 'n' => 0, 'ph' => array(), 'st' => array(), 'ko' => array() );
+	global $wpdb; $uid = get_current_user_id(); $o = array( 'n' => 0, 'tage' => array(), 'ph' => array(), 'st' => array(), 'ko' => array() );
 	if ( ! function_exists( 'mxtr_t' ) ) { return $o; }
 	$sup = $wpdb->suppress_errors( true ); $tag = array();
 	$r1 = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d', $uid ), ARRAY_A );
@@ -1217,7 +1222,7 @@ function mxtb_traum_daten() {
 		$k = array( 'nichts' => ! $echt, 'erinnert' => (bool) $echt, 'wirr' => $wirr, 'viel' => $echt >= 2 || $lang, 'klar' => $klar );
 		$kl[ $t ] = $k;
 	}
-	$o['n'] = count( $kl ); if ( ! $kl ) { return $o; }
+	$o['n'] = count( $kl ); $o['tage'] = $kl; if ( ! $kl ) { return $o; }
 	$leer = function () { return array( 'tage' => 0, 'nichts' => 0, 'erinnert' => 0, 'wirr' => 0, 'viel' => 0, 'klar' => 0 ); };
 	$add = function ( $z, $k ) { $z['tage']++; foreach ( array( 'nichts', 'erinnert', 'wirr', 'viel', 'klar' ) as $f ) { if ( $k[ $f ] ) { $z[ $f ]++; } } return $z; };
 	$pn = mxtb_phasen(); foreach ( $pn as $p => $l ) { $o['ph'][ $p ] = $leer(); }
@@ -1248,10 +1253,70 @@ function mxtb_traum_html() {
 	$i .= '<p class="mxk-small">Das sind Zählungen, kein Beweis. Phasen mit weniger als etwa 5 Nächten sind noch nicht aussagekräftig. Je mehr Nächte (auch ohne Erinnerung) du einträgst, desto besser wird der Vergleich.</p>';
 	return mxtb_sec( '💭 Träume und Zyklus', $i, false );
 }
+
+/* ===== KI-Auswertung im Logbuch (Zyklus, Traeume, Stimmung, Koerper) ===== */
+function mxtb_ki_ok() { return is_user_logged_in() && function_exists( 'mxw_claude' ) && function_exists( 'mxan_erlaubt' ); }
+function mxtb_ki_daten( $uid ) {
+	$erl = mxan_erlaubt( $uid ); $E = function ( $k ) use ( $erl ) { return ! empty( $erl[ $k ] ); };
+	$s = mxtb_set(); $e = mxtb_eintraege(); $fach = mxtb_phase_fach(); $tr = $E( 'traum' ) ? mxtb_traum_daten() : array( 'tage' => array(), 'ph' => array() );
+	$zy = $E( 'lb_zyklus' ) && mxtb_ein( 'zyklus', $s ); $ba = $E( 'lb_basis' ); $ko = $E( 'lb_koerper' );
+	$tage = array_unique( array_merge( array_keys( $e ), array_keys( (array) $tr['tage'] ) ) ); rsort( $tage ); $tage = array_slice( $tage, 0, 70 ); $zl = array();
+	foreach ( $tage as $d ) {
+		$x = $e[ $d ] ?? array(); $p = array();
+		if ( $zy ) { $ph = mxtb_phase( $d, $s ); if ( $ph ) { $p[] = 'Zyklustag ' . (int) $ph['tag'] . ' ' . $fach[ $ph['phase'] ]; } }
+		if ( $ba && ! empty( $x['st'] ) ) { $p[] = 'Stimmung ' . (int) $x['st'] . '/5'; }
+		if ( $ba && ! empty( $x['en'] ) ) { $p[] = 'Energie ' . (int) $x['en'] . '/5'; }
+		if ( $ko ) { $b = array_merge( (array) ( $x['f']['zy_besch'] ?? array() ), (array) ( $x['f']['ko_besch'] ?? array() ) ); if ( $b ) { $p[] = 'Beschwerden: ' . implode( '/', array_slice( $b, 0, 4 ) ); } if ( ! empty( $x['f']['ko_schlaf'] ) ) { $p[] = 'Schlaf ' . (int) $x['f']['ko_schlaf'] . '/5'; } }
+		$k = $tr['tage'][ $d ] ?? null;
+		if ( $k ) { $t = $k['nichts'] ? 'nichts erinnert' : implode( ', ', array_filter( array( 'erinnert', $k['klar'] ? 'klar' : '', $k['viel'] ? 'viel geträumt' : '', $k['wirr'] ? 'wirr' : '' ) ) ); $p[] = 'Traum in der Nacht davor: ' . $t; }
+		if ( $p ) { $zl[] = $d . ': ' . implode( '; ', $p ); }
+	}
+	if ( ! $zl ) { return ''; }
+	$o = array( 'HEUTE: ' . current_time( 'Y-m-d' ) );
+	$ph = $zy ? mxtb_phase( current_time( 'Y-m-d' ), $s ) : null; if ( $ph ) { $o[] = 'AKTUELL: Zyklustag ' . (int) $ph['tag'] . ', ' . $fach[ $ph['phase'] ] . ', bis Eisprung ' . (int) $ph['bis_ov'] . ' Tage, bis Periode ' . (int) $ph['bis_per'] . ' Tage'; }
+	if ( $zy && ! empty( $tr['ph'] ) ) { $l = array(); foreach ( $tr['ph'] as $pk => $z ) { $l[] = $fach[ $pk ] . ': ' . (int) $z['tage'] . ' Nächte, erinnert ' . (int) $z['erinnert'] . ', keine Erinnerung ' . (int) $z['nichts'] . ', viel ' . (int) $z['viel'] . ', wirr ' . (int) $z['wirr'] . ', klar ' . (int) $z['klar']; } $o[] = "TRÄUME NACH ZYKLUSPHASE:\n" . implode( "\n", $l ); }
+	$o[] = "TAGE (neueste zuerst):\n" . implode( "\n", $zl );
+	return implode( "\n\n", $o );
+}
+function mxtb_ki_system() {
+	return "Du schreibst eine sehr kurze, persönliche Auswertung für eine Frau, die in ihrem Logbuch Zyklus, Stimmung, Energie, Körper und ihr Traumprotokoll führt. Auf Deutsch, per Du, warm, einfach und klar. "
+		. "Verbinde die Daten: Was passiert in welcher Zyklusphase mit Träumen (viel, wirr, klar, nichts erinnert), Stimmung, Energie und Körper, und erkläre kurz in einfachen Worten, warum das zu den Hormonen passen kann (zum Beispiel Östrogen, Progesteron, Schlaf). "
+		. "Zähle nicht nur auf, was und wie viel, sondern sage, was es für sie bedeutet, etwa: 'In deiner späten Lutealphase träumst du viel und eher wirr, du fühlst dich dann …, das kann damit zusammenhängen, dass …'. "
+		. "Beginne mit der heutigen Phase und was heute wahrscheinlich ansteht, wenn die Phase bekannt ist. Stütze dich nur auf die Daten und erfinde nichts. Ist ein Muster noch unsicher oder gibt es zu wenige Nächte, sage das ehrlich in einem Satz. Hormone sind eine mögliche Erklärung, keine sichere. "
+		. "Keine Diagnosen, keine Heilversprechen, keine Tabellen, keine Überschriften, keine Sternchen. Höchstens 170 Wörter in drei kurzen Absätzen, am Ende ein bis zwei kleine, machbare Anregungen für die nächsten Tage.";
+}
+function mxtb_ki_frei( $uid ) {
+	$d = get_user_meta( $uid, 'mxtb_ki', true ); $d = is_array( $d ) ? $d : array();
+	if ( user_can( $uid, 'manage_options' ) ) { $heute = ! empty( $d['ts'] ) && wp_date( 'Y-m-d', (int) $d['ts'] ) === wp_date( 'Y-m-d' ); return array( ! $heute, $d, 'morgen wieder' ); }
+	$ok = empty( $d['ts'] ) || time() >= (int) $d['ts'] + 7 * DAY_IN_SECONDS; return array( $ok, $d, ! empty( $d['ts'] ) ? 'ab ' . wp_date( 'j. F', (int) $d['ts'] + 7 * DAY_IN_SECONDS ) . ' wieder' : '' );
+}
+add_action( 'wp_ajax_mxtb_ki', function () {
+	check_ajax_referer( 'mxtb_ki' ); if ( ! mxtb_ki_ok() ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
+	$uid = get_current_user_id(); list( $frei, , $wann ) = mxtb_ki_frei( $uid ); if ( ! $frei ) { wp_send_json_error( 'Die nächste Auswertung ist ' . $wann . ' möglich.' ); }
+	$ein = mxan_einst( $uid ); if ( empty( $ein['q'] ) ) { wp_send_json_error( 'Du hast noch keine Daten für die KI freigegeben (Fortschritt → Meine Analyse → Einstellungen).' ); }
+	$in = mxtb_ki_daten( $uid ); if ( '' === $in ) { wp_send_json_error( 'Es sind noch keine freigegebenen Daten da. Prüfe unter „Meine Analyse“ → Einstellungen, ob Logbuch Zyklus, Stimmung und Traumjournal angehakt sind.' ); }
+	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 120 ); }
+	list( $ok, $txt ) = mxw_claude( mxtb_ki_system(), array( array( 'role' => 'user', 'content' => $in ) ), 900, 'analyse' );
+	if ( ! $ok ) { wp_send_json_error( (string) $txt ); }
+	$txt = trim( str_replace( array( '**', '##', '#' ), '', (string) $txt ) );
+	update_user_meta( $uid, 'mxtb_ki', array( 'text' => $txt, 'ts' => time() ) );
+	wp_send_json_success( array( 'html' => mxtb_ki_text_html( $txt ), 'stand' => wp_date( 'j. F Y, H:i' ) ) );
+} );
+function mxtb_ki_text_html( $t ) { $h = ''; foreach ( preg_split( '/\n\s*\n|\r\n\s*\r\n/', trim( (string) $t ) ) as $a ) { $a = trim( $a ); if ( '' !== $a ) { $h .= '<p style="margin:0 0 10px;line-height:1.55">' . nl2br( esc_html( $a ) ) . '</p>'; } } return $h; }
+function mxtb_ki_karte() {
+	if ( ! mxtb_ki_ok() ) { return ''; } $uid = get_current_user_id(); list( $frei, $d, $wann ) = mxtb_ki_frei( $uid ); $adm = user_can( $uid, 'manage_options' );
+	$h = '<div class="mxk-card" id="mxtb-ki" style="border:2px solid #7c4dff"><h3>🤖 Kurz erklärt</h3><p class="mxk-small" style="margin:0 0 8px">Eine KI verbindet dein Logbuch mit deinen Träumen und deinem Zyklus und erklärt dir, was auffällt und warum. Sie liest nur die Daten, die du unter „Meine Analyse“ → Einstellungen angehakt hast, und nur, wenn du auf den Knopf tippst. Dafür werden diese Daten an die KI (Claude) gesendet. ' . ( $adm ? 'Du kannst sie einmal am Tag erstellen.' : 'Es gibt sie einmal alle 7 Tage.' ) . '</p>';
+	$h .= '<div id="mxtb-ki-t">' . ( ! empty( $d['text'] ) ? mxtb_ki_text_html( $d['text'] ) . '<p class="mxk-small">Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) . '</p>' : '' ) . '</div><p id="mxtb-ki-m" class="mxk-small" style="margin:6px 0"></p>';
+	if ( $frei ) { $h .= '<button type="button" class="mxk-btn" id="mxtb-ki-b" data-n="' . esc_attr( wp_create_nonce( 'mxtb_ki' ) ) . '">' . ( ! empty( $d['text'] ) ? '🔄 Neu auswerten' : '✨ Auswertung erstellen' ) . '</button>'; }
+	else { $h .= '<p class="mxk-small"><b>🌙 ' . esc_html( ucfirst( $wann ) ) . '.</b></p>'; }
+	$h .= '<script>(function(){var b=document.getElementById("mxtb-ki-b");if(!b)return;b.addEventListener("click",function(){var t=document.getElementById("mxtb-ki-t"),m=document.getElementById("mxtb-ki-m");b.disabled=true;m.textContent="Die KI schreibt gerade … das dauert etwa eine halbe Minute.";var f=new FormData();f.append("action","mxtb_ki");f.append("_ajax_nonce",b.getAttribute("data-n"));fetch("' . esc_js( admin_url( 'admin-ajax.php' ) ) . '",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){t.innerHTML=j.data.html+"<p class=\\"mxk-small\\">Stand: "+j.data.stand+"</p>";m.textContent="";b.style.display="none"}else{m.textContent=(j&&j.data)?j.data:"Das hat nicht geklappt.";b.disabled=false}}).catch(function(){m.textContent="Keine Verbindung. Bitte versuche es noch einmal.";b.disabled=false})})})();</script></div>';
+	return $h;
+}
 function mxtb_muster() {
 	$d = mxtb_muster_daten();
 	if ( $d['n'] < 7 ) { return '<div class="mxk-card"><h3>Was fällt auf?</h3><p>Dafür brauche ich noch etwas mehr Daten. Du hast <b>' . (int) $d['n'] . '</b> Tag(e) mit Stimmung oder Energie eingetragen. Ab etwa 7 Tagen gibt es erste Hinweise, wirklich aussagekräftig wird es nach 3 bis 4 Wochen. Beim Zyklus nach zwei bis drei Zyklen.</p><p class="mxk-small">Tipp: Trage jeden Tag wenigstens Stimmung und Energie ein, das dauert nur eine Sekunde.</p></div>'; }
 	$h = '<div class="mxk-card"><h3>Was fällt auf?</h3><p>Aus <b>' . (int) $d['n'] . '</b> Tagen. Im Schnitt: Stimmung <b>' . mxtb_f1( $d['gesamt'][0] ) . '</b>, Energie <b>' . mxtb_f1( $d['gesamt'][1] ) . '</b> (von 5).</p><p class="mxk-small">Das sind Zählungen und Durchschnitte aus deinen eigenen Einträgen. Sie zeigen, was zusammen auftritt, aber nicht sicher, was die Ursache ist. Ein Hinweis ist kein Beweis, und bei gesundheitlichen Fragen gehört die Deutung in ärztliche Hände.</p></div>';
+	$intro = $h; $h = '';
 	if ( $d['phasen'] ) {
 		$pn = mxtb_phasen();
 		$i = '<p class="mxk-small" style="margin:0 0 10px">Was in jeder Zyklusphase bei dir vorkam. Die Phasen sind aus deinen Periodenstarts geschätzt, Phasen mit wenigen Tagen sind noch nicht verlässlich.</p>';
@@ -1281,5 +1346,5 @@ function mxtb_muster() {
 		$i .= '<p class="mxk-small">„besser/schlechter“ heißt: Stimmung und Energie lagen an Tagen mit dem Stichwort im Schnitt mindestens 0,3 Punkte höher oder tiefer.</p>';
 		$h .= mxtb_sec( 'Stichworte im Vergleich', $i );
 	}
-	return $h;
+	return $intro . mxtb_ki_karte() . mxtb_sec( '📊 Zahlen im Detail (für Neugierige)', $h, false );
 }
