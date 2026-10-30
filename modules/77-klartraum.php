@@ -687,7 +687,7 @@ function mxkt_system( $k ) {
 		. ( '' !== $o ? "\nIhre letzten Einträge im Traumprotokoll (neueste zuerst):\n" . $o : "\nIm Traumprotokoll steht aus den letzten 30 Tagen noch nichts.\n" )
 		. apply_filters( 'mxkt_system_extra', '', $k )
 		. "\nHeute ist " . wp_date( 'j.n.Y' ) . '.';
-	return $s . mxkt_notiz_prompt();
+	return $s . mxkt_notiz_prompt() . ( function_exists( 'mxan_al_prompt' ) ? mxan_al_prompt( 'Luna' ) : '' );
 }
 
 // ---------------------------------------------------------------------------

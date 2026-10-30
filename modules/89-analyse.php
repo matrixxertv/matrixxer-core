@@ -66,8 +66,8 @@ function mxan_kuerzen_rek( $x, $n ) { if ( is_array( $x ) ) { foreach ( $x as $k
 function mxan_meta( $uid, $k ) { $v = get_user_meta( $uid, $k, true ); return is_array( $v ) ? $v : array(); }
 
 // Sammelt die eigenen Daten der letzten 60 Tage als kompakten Text
-function mxan_sammeln( $uid, $mit_logbuch = true ) {
-	global $wpdb; $erl = mxan_erlaubt( $uid ); $E = function ( $k ) use ( $erl ) { return ! empty( $erl[ $k ] ); }; $u = get_userdata( $uid ); $dabei = $u ? max( 1, (int) ceil( ( time() - strtotime( $u->user_registered . ' UTC' ) ) / DAY_IN_SECONDS ) ) : 60; $tage = min( 120, $dabei );
+function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null ) {
+	global $wpdb; $erl = null !== $erl_ov ? $erl_ov : mxan_erlaubt( $uid ); $E = function ( $k ) use ( $erl ) { return ! empty( $erl[ $k ] ); }; $u = get_userdata( $uid ); $dabei = $u ? max( 1, (int) ceil( ( time() - strtotime( $u->user_registered . ' UTC' ) ) / DAY_IN_SECONDS ) ) : 60; $tage = min( 120, $dabei );
 	$von = gmdate( 'Y-m-d', time() - $tage * DAY_IN_SECONDS ); $vts = time() - $tage * DAY_IN_SECONDS; $o = array();
 	$o[] = 'ZEITRAUM: ' . ( $dabei < 60 ? 'alle Daten seit Beginn, die Person ist erst seit ' . $dabei . ' Tagen dabei' : 'letzte 120 Tage' ) . ', bis ' . current_time( 'Y-m-d' );
 	// Beobachter
@@ -199,6 +199,46 @@ add_action( 'admin_post_mxan_neu', function () {
 	else { header( 'Connection: close' ); }
 	mxan_lauf( $uid ); exit;
 } );
+
+// ---- Alma und Luna: eigene Freigabe (Einstellungen), getrennt von der KI-Analyse ----
+function mxan_al_quellen() { $q = mxan_quellen(); unset( $q['alma'], $q['luna'] ); return $q; }
+function mxan_al_einst( $uid ) {
+	$e = get_user_meta( $uid, 'mxan_al', true );
+	if ( is_array( $e ) && isset( $e['q'] ) ) { return array_values( array_intersect( array_keys( mxan_al_quellen() ), (array) $e['q'] ) ); }
+	return user_can( (int) $uid, 'manage_options' ) ? array_keys( mxan_al_quellen() ) : array();
+}
+function mxan_al_daten( $uid ) {
+	$q = mxan_al_einst( $uid ); if ( ! $q ) { return ''; }
+	$key = 'mxan_al_' . $uid . '_' . substr( md5( implode( ',', $q ) . current_time( 'Y-m-d H' ) ), 0, 10 ); $c = get_transient( $key ); if ( is_string( $c ) ) { return $c; }
+	$erl = array(); foreach ( array_keys( mxan_quellen() ) as $k ) { $erl[ $k ] = in_array( $k, $q, true ); }
+	$t = mxan_sammeln( $uid, true, $erl ); $t = function_exists( 'mb_substr' ) ? mb_substr( $t, 0, 8000 ) : substr( $t, 0, 8000 );
+	if ( ! empty( $erl['lb_zyklus'] ) && function_exists( 'mxtb_phase' ) ) {
+		$ph = mxtb_phase( current_time( 'Y-m-d' ) ); $fach = function_exists( 'mxtb_phase_fach' ) ? mxtb_phase_fach() : array();
+		if ( is_array( $ph ) && ! empty( $ph['phase'] ) ) { $t .= "\nHEUTE: Zyklusphase " . ( $fach[ $ph['phase'] ] ?? $ph['phase'] ) . ', Zyklustag ' . (int) ( $ph['tag'] ?? 0 ); }
+	}
+	set_transient( $key, $t, HOUR_IN_SECONDS ); return $t;
+}
+// Textbaustein für Alma und Luna; leer, wenn die Person nichts freigegeben hat
+function mxan_al_prompt( $wer = 'Alma' ) {
+	if ( ! is_user_logged_in() ) { return ''; } $d = mxan_al_daten( get_current_user_id() ); if ( '' === trim( $d ) ) { return ''; }
+	return "\n\nFREIGEGEBENE DATEN: {{NAME}} hat dir erlaubt, die folgenden Daten aus ihrer App zu sehen (Logbuch, Zyklus, Körper, Ernährung und mehr, nur die Bereiche, die sie selbst ausgewählt hat). Nutze sie leise und nur, wenn sie zum Gespräch passen: erkenne Zusammenhänge (zum Beispiel Zyklusphase und Stimmung oder Schlaf) und sprich sie behutsam an. Zähle keine Rohdaten auf, stelle keine Diagnosen und gib keine medizinischen Ratschläge. Was nicht in den Daten steht, weißt du nicht. Wenn sie etwas nicht freigegeben hat, frag nicht danach.\n" . $d;
+}
+add_action( 'admin_post_mxan_al', function () {
+	if ( ! mxan_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxan_al' ); $uid = get_current_user_id();
+	$post = isset( $_POST['q'] ) && is_array( $_POST['q'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['q'] ) ) : array(); $q = array();
+	foreach ( array_keys( mxan_al_quellen() ) as $k ) { if ( in_array( $k, $post, true ) ) { $q[] = $k; } }
+	update_user_meta( $uid, 'mxan_al', array( 'q' => $q, 'ts' => time() ) );
+	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse', 'gespeichert' => 1 ) ) : admin_url() ); exit;
+} );
+function mxan_al_html( $uid ) {
+	if ( ! ( function_exists( 'mxtf_ok' ) && mxtf_ok() ) && ! ( function_exists( 'mxkt_ok' ) && mxkt_ok() ) ) { return ''; }
+	$q = mxan_al_einst( $uid ); $adm = user_can( (int) $uid, 'manage_options' ) && ! is_array( get_user_meta( $uid, 'mxan_al', true ) );
+	$h = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxan_al">' . wp_nonce_field( 'mxan_al', '_wpnonce', true, false );
+	$h .= '<div class="mxk-card"><h3 style="margin-top:0">🦋 Alma und 🌙 Luna: Was dürfen sie sehen?</h3><p class="mxk-small">Alma und Luna können deine Daten kennen, damit sie dich besser begleiten, zum Beispiel Zyklus und Stimmung zusammen sehen. Sie sehen <b>nur, was du hier anhakst</b>. Ohne Haken sehen sie nichts davon. Die Daten werden dafür an die KI (Claude) gesendet. Du kannst jeden Haken jederzeit wieder entfernen.</p><p class="mxk-small" style="margin-top:0"><a href="#" onclick="document.querySelectorAll(\'.mxan-al\').forEach(function(c){c.checked=true});return false">Alle anhaken</a> · <a href="#" onclick="document.querySelectorAll(\'.mxan-al\').forEach(function(c){c.checked=false});return false">Alle abwählen</a></p>';
+	foreach ( mxan_al_quellen() as $k => $x ) { $h .= '<label class="mxan-c"><input class="mxan-al" type="checkbox" name="q[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $q, true ) ? ' checked' : '' ) . '><span><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></span></label>'; }
+	$h .= '<button class="mxk-btn" style="margin-top:10px">Speichern</button>' . ( $adm ? '<p class="mxk-small">Für dich als Administratorin ist vorab alles angehakt, bis du hier einmal speicherst.</p>' : '' ) . '</div></form>';
+	return $h;
+}
 add_action( 'admin_post_mxan_einst', function () {
 	if ( ! mxan_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxan_einst' ); $uid = get_current_user_id();
 	$q = array(); $post = isset( $_POST['q'] ) && is_array( $_POST['q'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['q'] ) ) : array();
@@ -222,7 +262,7 @@ function mxan_einst_html( $uid ) {
 		. '<label class="mxan-c"><input type="checkbox" name="auto" value="1"' . ( $e['auto'] ? ' checked' : '' ) . '><span><b>Automatisch alle 7 Tage neu schreiben</b><small>Sonst startest du sie selbst per Knopf (auch dann nur einmal alle 7 Tage)</small></span></label></div>'
 		. '<button class="mxk-btn">Speichern</button></form>';
 	if ( $adm ) { $h .= '<p class="mxk-small">Für dich als Administratorin ist vorab alles angehakt, bis du hier einmal speicherst.</p>'; }
-	return $h;
+	return $h . mxan_al_html( $uid );
 }
 function mxan_lauf( $uid ) {
 	try { list( $ok, $m ) = mxan_erstellen( $uid ); if ( ! $ok ) { update_user_meta( $uid, 'mxan_fehler', mxan_kurz( $m, 400 ) ); } }
