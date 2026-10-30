@@ -295,10 +295,12 @@ function mxbo_a_werkzeug() {
 function mxbo_s_eintragen( $uid ) {
 	$h = ( function_exists( 'mxer_css_js' ) ? mxer_css_js() : '' ) . '<div class="mxbo-card"><h3>🔀 Heute</h3><div id="mxbo-heute-s">' . mxbo_heute_html( $uid, 's' ) . '</div>'
 		. '<h4 style="margin:14px 0 4px">Brüche und Sprünge notieren</h4><p class="mxbo-q">Wähle, was es war, und schreib kurz dazu, was genau los war (Ort, Uhrzeit, was war vorher anders). Das hilft dir später, Muster zu erkennen. Nichts muss gedeutet werden.</p>'
-		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Was war es?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-chips-s', mxbo_sprung_arten(), 'Was war es? …' )
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Worum ging es?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-chips-s', mxbo_sprung_arten(), 'Worum ging es? …' )
 		. '<textarea id="mxbo-notiz" maxlength="1000" placeholder="Was genau war los?" aria-label="Notiz"></textarea>' . ( function_exists( 'mxer_eintrag_felder' ) ? mxer_eintrag_felder( $uid ) : '' );
-	$h .= '<style>.mxbo-g4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}.mxbo-g4 .mxbo-go{margin:0;padding:12px 8px;font-size:15px;line-height:1.2}</style><div class="mxbo-g4">'; $erkl = '';
-	foreach ( array( 'b' => '', 'r' => 'rot', 's' => 'gold', 't' => 'blau' ) as $k => $cl ) { $a = mxbo_arten()[ $k ]; $h .= '<button type="button" class="mxbo-go ' . $cl . '" data-k="' . $k . '">' . $a[0] . ' ' . esc_html( $a[1] ) . '</button>'; $erkl .= '<p><b>' . $a[0] . ' ' . esc_html( $a[1] ) . ':</b> ' . esc_html( $a[2] ) . '</p>'; }
+	$h .= '<p class="mxbo-q" style="margin:10px 0 4px"><b>Art des Ereignisses</b></p><select id="mxbo-art" class="mxbo-sel" aria-label="Art des Ereignisses"><option value="">Bitte wählen …</option>'; $erkl = '';
+	foreach ( array( 'b', 'r', 's', 't' ) as $k ) { $a = mxbo_arten()[ $k ]; $h .= '<option value="' . $k . '">' . $a[0] . ' ' . esc_html( $a[1] ) . '</option>'; $erkl .= '<p><b>' . $a[0] . ' ' . esc_html( $a[1] ) . ':</b> ' . esc_html( $a[2] ) . '</p>'; }
+	$h .= '</select><p class="mxbo-msg" id="mxbo-art-m" style="display:none;color:#b3261e;font-weight:700;margin:0 0 6px">Bitte wähle zuerst die Art aus.</p><button type="button" class="mxbo-go" id="mxbo-art-go" data-k="b" style="margin-top:8px">Speichern</button>'
+		. '<script>(function(){var s=document.getElementById("mxbo-art"),g=document.getElementById("mxbo-art-go"),m=document.getElementById("mxbo-art-m");if(!s||!g||g.getAttribute("data-i"))return;g.setAttribute("data-i","1");s.addEventListener("change",function(){if(s.value){g.setAttribute("data-k",s.value);m.style.display="none"}});g.addEventListener("click",function(e){if(!s.value){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();m.style.display="block"}},true)})();</script>';
 	$h .= '</div><details><summary>Was bedeutet was?</summary><div>' . $erkl . '</div></details></div>';
 	return $h . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'realitaet' ) : '' ) . ( function_exists( 'mxer_historie_html' ) ? mxer_historie_html( $uid, 's' ) : '' );
 }
