@@ -604,6 +604,10 @@ add_action( 'wp_ajax_mxbo_tki', function () {
 	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
 	$du = ''; $ws = ''; if ( preg_match( '/DEINE SICHT:\s*(.+)/u', (string) $out, $m ) ) { $du = trim( $m[1] ); } if ( preg_match( '/WAHRES SELBST:\s*(.+)/u', (string) $out, $m ) ) { $ws = trim( $m[1] ); }
 	if ( '' === $du || '' === $ws ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte versuche es gleich noch einmal.' ); }
+	// Wichtig: die KI braucht lange. Darum Einträge JETZT frisch laden, sonst überschreibt der alte Stand alles, was inzwischen eingetragen wurde
+	$e = mxtb_eintraege(); $ix = -1;
+	foreach ( (array) ( $e[ $d ]['trig'] ?? array() ) as $i => $t2 ) { if ( is_array( $t2 ) && mxbo_t_id( $d, $t2 + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) === $id ) { $ix = $i; break; } }
+	if ( $ix < 0 ) { wp_send_json_error( 'Diesen Trigger finde ich nicht mehr.' ); }
 	$e[ $d ]['trig'][ $ix ]['ki'] = array( 'du' => mxbo_kurz( $du, 400 ), 'ws' => mxbo_kurz( $ws, 400 ), 'ts' => time() ); mxtb_eintraege_save( $e );
 	$lim[ $heute ] = $n + 1; update_user_meta( $uid, 'mxbo_ki_tag', array_slice( $lim, -7, 7, true ) );
 	wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
