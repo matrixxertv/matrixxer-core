@@ -1118,6 +1118,25 @@ function mxtb_phase_info() {
 		'vorper' => array( 'Östrogen und Progesteron fallen ab.', 'Viele werden reizbarer, empfindlicher oder traurig, brauchen mehr Pausen. Das ist das bekannte „PMS“-Fenster.', 'Schlafprobleme, Heißhunger, Kopfschmerzen, Spannen in der Brust und wirre oder schlecht erinnerte Träume kommen vor.' ),
 	);
 }
+
+function mxtb_phase_fach() { return array( 'periode' => 'Menstruationsphase', 'vor' => 'Follikelphase', 'eisprung' => 'Ovulationsphase', 'nach1' => 'Frühe Lutealphase', 'nach2' => 'Mittlere Lutealphase', 'vorper' => 'Späte Lutealphase (prämenstruell)' ); }
+function mxtb_phase_trend( $ph ) {
+	$p = $ph['phase']; $t = (int) $ph['tag'];
+	if ( 'periode' === $p ) { return $t <= 2 ? '↘ Heute meist der Tiefpunkt: Energie und Stimmung sind oft niedrig, Ruhe tut gut.' : '↗ Energie und Stimmung beginnen meist langsam wieder zu steigen.'; }
+	if ( 'vor' === $p ) { return '↗ Energie und Stimmung steigen jetzt meist von Tag zu Tag.'; }
+	if ( 'eisprung' === $p ) { return '⬆ Meist der Höhepunkt: viel Energie, gute Stimmung, offen für andere.'; }
+	if ( 'nach1' === $p ) { return '→ Energie hält sich oft noch oder sinkt leicht, du wirst ruhiger und fokussierter.'; }
+	if ( 'nach2' === $p ) { return '↘ Energie sinkt meist langsam, Gefühle werden oft intensiver, Rückzug tut gut.'; }
+	return '↘ Energie und Stimmung fallen jetzt häufig weiter, Tiefpunkt oft kurz vor der Periode. Sei nachsichtig mit dir.';
+}
+function mxtb_phase_traum() { return array(
+	'periode' => 'Hormone sind am tiefsten. Der Schlaf ist oft leichter, viele erinnern sich eher wenig oder eher ruhig.',
+	'vor' => 'Östrogen steigt. Viele erinnern sich gut, die Träume sind oft klarer und bildhafter.',
+	'eisprung' => 'Östrogen am Gipfel. Häufig gute Erinnerung und lebhafte, positive Träume.',
+	'nach1' => 'Progesteron steigt und macht müde. Der Schlaf verändert sich, manche träumen mehr, manche erinnern weniger.',
+	'nach2' => 'Progesteron hoch. Träume sind bei vielen intensiver, emotionaler und lebhafter, oft auch wirrer.',
+	'vorper' => 'Hormone fallen ab. Häufig unruhiger Schlaf, viele wache Phasen, dadurch oft viele und wirre oder unangenehme Träume, manche erinnern auch gar nichts.',
+); }
 function mxtb_traum_status( $d ) {
 	global $wpdb; $uid = get_current_user_id(); if ( ! function_exists( 'mxtr_t' ) ) { return null; }
 	$sup = $wpdb->suppress_errors( true );
@@ -1134,7 +1153,7 @@ function mxtb_traum_status( $d ) {
 function mxtb_zeile_oben( $d, $s ) {
 	$st = mxtb_traum_status( $d ); $ph = mxtb_ein( 'zyklus', $s ) ? mxtb_phase( $d, $s ) : null; if ( ! $ph && ! $st ) { return ''; }
 	$pn = mxtb_phasen(); $info = mxtb_phase_info(); $kopf = array(); $in = '';
-	if ( $ph ) { $kopf[] = '🌙 Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( $pn[ $ph['phase'] ] ); }
+	if ( $ph ) { $kopf[] = '🌙 Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( mxtb_phase_fach()[ $ph['phase'] ] ); }
 	$tl = ''; $link = '<a href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">Im Traumprotokoll eintragen</a>';
 	if ( $st ) {
 		if ( 'nein' === $st[0] ) { $tl = '💭 Traum: noch nicht eingetragen'; }
@@ -1144,8 +1163,8 @@ function mxtb_zeile_oben( $d, $s ) {
 	}
 	if ( $ph ) {
 		$i = $info[ $ph['phase'] ] ?? null;
-		$in .= '<p><b>' . esc_html( $pn[ $ph['phase'] ] ) . '</b> · ' . mxtb_zyklus_text( $ph ) . '</p>';
-		if ( $i ) { $in .= '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p><p class="mxk-small">Das sind allgemeine Erfahrungswerte. Jeder Körper ist anders, und die Phase ist aus deinen Eintragungen geschätzt.</p>'; }
+		$in .= '<p><b>' . esc_html( mxtb_phase_fach()[ $ph['phase'] ] ) . '</b> (' . esc_html( $pn[ $ph['phase'] ] ) . ') · ' . mxtb_zyklus_text( $ph ) . '</p><p><b>Heute:</b> ' . esc_html( mxtb_phase_trend( $ph ) ) . '</p>';
+		if ( $i ) { $in .= '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p><p><b>Träume in dieser Phase:</b> ' . esc_html( mxtb_phase_traum()[ $ph['phase'] ] ) . '</p><p class="mxk-small">Das sind allgemeine Erfahrungswerte. Jeder Körper ist anders, und die Phase ist aus deinen Eintragungen geschätzt.</p>'; }
 	}
 	if ( $st ) { $in .= '<p>' . esc_html( $tl ) . ( 'traum' === $st[0] || 'nichts' === $st[0] ? '' : '' ) . '. ' . $link . '</p>'; }
 	return '<details class="mxtb-zr"><summary>' . implode( ' &nbsp;·&nbsp; ', $kopf ) . '</summary>' . $in . '</details>';
@@ -1191,9 +1210,10 @@ function mxtb_traum_html() {
 	if ( $d['n'] < 5 ) { return mxtb_sec( '💭 Träume und Zyklus', '<p>Dafür fehlen noch Traumeinträge. Du hast bisher <b>' . (int) $d['n'] . '</b> Tag(e) im Traumprotokoll. Trage auch Nächte ein, in denen du dich an nichts erinnerst („Nichts erinnert“), sonst fehlt der Vergleich. Ab etwa 3 bis 4 Wochen, bei der Zyklusphase nach 2 Zyklen, werden Hinweise brauchbar.</p>', false ); }
 	$pn = mxtb_phasen(); $row = function ( $titel, $z ) { if ( ! $z['tage'] ) { return ''; } $p = function ( $n ) use ( $z ) { return (int) $n . ' (' . round( 100 * $n / $z['tage'] ) . ' %)'; };
 		return '<tr><td><b>' . esc_html( $titel ) . '</b><br><span class="mxtb-mini">' . (int) $z['tage'] . ' Nächte</span></td><td>' . $p( $z['erinnert'] ) . '</td><td>' . $p( $z['nichts'] ) . '</td><td>' . $p( $z['viel'] ) . '</td><td>' . $p( $z['wirr'] ) . '</td></tr>'; };
+	$hn = '<p class="mxk-small" style="margin:0 0 8px"><b>Träume, Erinnerung und Hormone:</b> Östrogen und Progesteron beeinflussen Schlaf, Traumphasen (REM) und Stimmung. Viele berichten in der <b>Lutealphase</b> (nach dem Eisprung bis zur Periode) von intensiveren, emotionaleren und wirreren Träumen und kurz vor der Periode von unruhigem Schlaf und wechselnder Erinnerung. Rund um den Eisprung erinnern sich viele eher gut. Die Forschung dazu ist nicht eindeutig, deshalb zählt vor allem, was <b>bei dir</b> auffällt:</p>';
 	$kopf = '<table><tr><th></th><th>Erinnert</th><th>Keine Erinnerung</th><th>Viel</th><th>Wirr</th></tr>';
-	$i = '<p class="mxk-small" style="margin:0 0 8px">Gezählt wird aus deinem Traumprotokoll: <b>Keine Erinnerung</b> = „Nichts erinnert“. <b>Viel</b> = zwei oder mehr Träume in einer Nacht oder ein sehr langer Eintrag. <b>Wirr</b> = du hast das Gefühl „Verwirrung“ angekreuzt. Nächte ohne jeden Eintrag zählen nicht mit.</p>';
-	if ( $d['ph'] ) { $t = $kopf; foreach ( $d['ph'] as $p => $z ) { $t .= $row( $pn[ $p ], $z ); } $i .= '<h4>Nach Zyklusphase</h4>' . $t . '</table>'; }
+	$i = $hn . '<p class="mxk-small" style="margin:0 0 8px">Gezählt wird aus deinem Traumprotokoll: <b>Keine Erinnerung</b> = „Nichts erinnert“. <b>Viel</b> = zwei oder mehr Träume in einer Nacht oder ein sehr langer Eintrag. <b>Wirr</b> = du hast das Gefühl „Verwirrung“ angekreuzt. Nächte ohne jeden Eintrag zählen nicht mit.</p>';
+	if ( $d['ph'] ) { $t = $kopf; foreach ( $d['ph'] as $p => $z ) { $t .= $row( mxtb_phase_fach()[ $p ] . ' (' . $pn[ $p ] . ')', $z ); } $i .= '<h4>Nach Zyklusphase</h4>' . $t . '</table>'; }
 	$t = $kopf . $row( 'Abend davor: Stimmung schwer oder mau', $d['st']['schwer'] ) . $row( 'Abend davor: Stimmung gut oder super', $d['st']['gut'] ) . '</table>'; $i .= '<h4>Nach Stimmung am Vortag</h4>' . $t;
 	$t = $kopf . $row( 'Vortag mit Beschwerden', $d['ko']['mit'] ) . $row( 'Vortag ohne Beschwerden', $d['ko']['ohne'] ) . '</table>'; $i .= '<h4>Nach Körper am Vortag</h4>' . $t;
 	$i .= '<p class="mxk-small">Das sind Zählungen, kein Beweis. Phasen mit weniger als etwa 5 Nächten sind noch nicht aussagekräftig. Je mehr Nächte (auch ohne Erinnerung) du einträgst, desto besser wird der Vergleich.</p>';
