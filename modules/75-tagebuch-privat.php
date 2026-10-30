@@ -1104,6 +1104,57 @@ function mxtb_muster_daten() {
 	}
 	return $o;
 }
+
+/* Traeume und Zyklus: Traumerinnerung (viel, wirr, keine Erinnerung) gegen Zyklusphase, Stimmung, Koerper */
+function mxtb_traum_daten() {
+	global $wpdb; $uid = get_current_user_id(); $o = array( 'n' => 0, 'ph' => array(), 'st' => array(), 'ko' => array() );
+	if ( ! function_exists( 'mxtr_t' ) ) { return $o; }
+	$sup = $wpdb->suppress_errors( true ); $tag = array();
+	$r1 = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d', $uid ), ARRAY_A );
+	$r2 = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d', $uid ), ARRAY_A );
+	$wpdb->suppress_errors( $sup );
+	foreach ( array( 'e' => (array) $r1, 's' => (array) $r2 ) as $q => $rows ) {
+		foreach ( $rows as $r ) { $t = $r['tag']; if ( ! isset( $tag[ $t ] ) ) { $tag[ $t ] = array( 'e' => array(), 's' => array() ); } $tag[ $t ][ $q ][] = $r; }
+	}
+	if ( ! $tag ) { return $o; }
+	$s = mxtb_set(); $e = mxtb_eintraege(); $kl = array();
+	foreach ( $tag as $t => $q ) {
+		$rows = count( $q['s'] ) >= count( $q['e'] ) ? $q['s'] : $q['e']; if ( ! $rows ) { continue; }
+		$echt = 0; $wirr = false; $lang = false;
+		foreach ( $rows as $r ) { if ( 'nichts' !== $r['art'] ) { $echt++; if ( false !== strpos( (string) $r['tags'], 'verwirrung' ) ) { $wirr = true; } if ( (int) $r['l'] > 1200 ) { $lang = true; } } }
+		$k = array( 'nichts' => ! $echt, 'erinnert' => (bool) $echt, 'wirr' => $wirr, 'viel' => $echt >= 2 || $lang );
+		$kl[ $t ] = $k;
+	}
+	$o['n'] = count( $kl ); if ( ! $kl ) { return $o; }
+	$leer = function () { return array( 'tage' => 0, 'nichts' => 0, 'erinnert' => 0, 'wirr' => 0, 'viel' => 0 ); };
+	$add = function ( &$z, $k ) { $z['tage']++; foreach ( array( 'nichts', 'erinnert', 'wirr', 'viel' ) as $f ) { if ( $k[ $f ] ) { $z[ $f ]++; } } };
+	$pn = mxtb_phasen(); foreach ( $pn as $p => $l ) { $o['ph'][ $p ] = $leer(); }
+	$o['st'] = array( 'schwer' => $leer(), 'gut' => $leer() ); $o['ko'] = array( 'mit' => $leer(), 'ohne' => $leer() );
+	foreach ( $kl as $t => $k ) {
+		if ( $s['zyk'] ) { $ph = mxtb_phase( $t, $s ); if ( $ph && isset( $o['ph'][ $ph['phase'] ] ) ) { $add( $o['ph'][ $ph['phase'] ], $k ); } }
+		$x = $e[ $t ] ?? null; if ( ! $x ) { continue; }
+		// Stimmung vom Vorabend (Tag davor) passt zur Nacht, deshalb Vortag, sonst gleicher Tag
+		$vor = gmdate( 'Y-m-d', strtotime( $t . ' -1 day' ) ); $xv = $e[ $vor ] ?? $x; $sv = (int) ( $xv['st'] ?? 0 );
+		if ( $sv && $sv <= 2 ) { $add( $o['st']['schwer'], $k ); } elseif ( $sv >= 4 ) { $add( $o['st']['gut'], $k ); }
+		$b = array_merge( (array) ( $xv['f']['zy_besch'] ?? array() ), (array) ( $xv['f']['ko_besch'] ?? array() ) );
+		if ( isset( $e[ $vor ] ) ) { $add( $b ? $o['ko']['mit'] : $o['ko']['ohne'], $k ); }
+	}
+	foreach ( $o['ph'] as $p => $z ) { if ( ! $z['tage'] ) { unset( $o['ph'][ $p ] ); } }
+	return $o;
+}
+function mxtb_traum_html() {
+	$d = mxtb_traum_daten();
+	if ( $d['n'] < 5 ) { return mxtb_sec( '💭 Träume und Zyklus', '<p>Dafür fehlen noch Traumeinträge. Du hast bisher <b>' . (int) $d['n'] . '</b> Tag(e) im Traumprotokoll. Trage auch Nächte ein, in denen du dich an nichts erinnerst („Nichts erinnert“), sonst fehlt der Vergleich. Ab etwa 3 bis 4 Wochen, bei der Zyklusphase nach 2 Zyklen, werden Hinweise brauchbar.</p>', false ); }
+	$pn = mxtb_phasen(); $row = function ( $titel, $z ) { if ( ! $z['tage'] ) { return ''; } $p = function ( $n ) use ( $z ) { return (int) $n . ' (' . round( 100 * $n / $z['tage'] ) . ' %)'; };
+		return '<tr><td><b>' . esc_html( $titel ) . '</b><br><span class="mxtb-mini">' . (int) $z['tage'] . ' Nächte</span></td><td>' . $p( $z['erinnert'] ) . '</td><td>' . $p( $z['nichts'] ) . '</td><td>' . $p( $z['viel'] ) . '</td><td>' . $p( $z['wirr'] ) . '</td></tr>'; };
+	$kopf = '<table><tr><th></th><th>Erinnert</th><th>Keine Erinnerung</th><th>Viel</th><th>Wirr</th></tr>';
+	$i = '<p class="mxk-small" style="margin:0 0 8px">Gezählt wird aus deinem Traumprotokoll: <b>Keine Erinnerung</b> = „Nichts erinnert“. <b>Viel</b> = zwei oder mehr Träume in einer Nacht oder ein sehr langer Eintrag. <b>Wirr</b> = du hast das Gefühl „Verwirrung“ angekreuzt. Nächte ohne jeden Eintrag zählen nicht mit.</p>';
+	if ( $d['ph'] ) { $t = $kopf; foreach ( $d['ph'] as $p => $z ) { $t .= $row( $pn[ $p ], $z ); } $i .= '<h4>Nach Zyklusphase</h4>' . $t . '</table>'; }
+	$t = $kopf . $row( 'Abend davor: Stimmung schwer oder mau', $d['st']['schwer'] ) . $row( 'Abend davor: Stimmung gut oder super', $d['st']['gut'] ) . '</table>'; $i .= '<h4>Nach Stimmung am Vortag</h4>' . $t;
+	$t = $kopf . $row( 'Vortag mit Beschwerden', $d['ko']['mit'] ) . $row( 'Vortag ohne Beschwerden', $d['ko']['ohne'] ) . '</table>'; $i .= '<h4>Nach Körper am Vortag</h4>' . $t;
+	$i .= '<p class="mxk-small">Das sind Zählungen, kein Beweis. Phasen mit weniger als etwa 5 Nächten sind noch nicht aussagekräftig. Je mehr Nächte (auch ohne Erinnerung) du einträgst, desto besser wird der Vergleich.</p>';
+	return mxtb_sec( '💭 Träume und Zyklus', $i, false );
+}
 function mxtb_muster() {
 	$d = mxtb_muster_daten();
 	if ( $d['n'] < 7 ) { return '<div class="mxk-card"><h3>Was fällt auf?</h3><p>Dafür brauche ich noch etwas mehr Daten. Du hast <b>' . (int) $d['n'] . '</b> Tag(e) mit Stimmung oder Energie eingetragen. Ab etwa 7 Tagen gibt es erste Hinweise, wirklich aussagekräftig wird es nach 3 bis 4 Wochen. Beim Zyklus nach zwei bis drei Zyklen.</p><p class="mxk-small">Tipp: Trage jeden Tag wenigstens Stimmung und Energie ein, das dauert nur eine Sekunde.</p></div>'; }
@@ -1119,6 +1170,7 @@ function mxtb_muster() {
 		}
 		$h .= mxtb_sec( '🌙 Zyklus im Detail', $i );
 	}
+	$h .= mxtb_traum_html();
 	if ( $d['kombi'] ) {
 		$i = '<p class="mxk-small" style="margin:0 0 8px">Hier werden die Bausteine miteinander verbunden: Was tritt an Tagen mit einem Einfluss (Zyklusphase, Essen, Fasten, Mittel, Schlaf, Praxis) auffällig oft oder selten zusammen mit einem Gefühl, einem Trigger oder einer Beschwerde auf?</p><table><tr><th>Wenn …</th><th>dann …</th><th>Mit</th><th>Sonst</th></tr>';
 		foreach ( array_slice( $d['kombi'], 0, 20 ) as $r ) {
