@@ -22,6 +22,11 @@ function mxht_luna_heute( $id ) {
 	$p = mxkt_prog(); foreach ( (array) $p['done'] as $d ) { if ( ! empty( $d['ts'] ) && wp_date( 'Y-m-d', (int) $d['ts'] ) === $heute ) { return true; } }
 	return false;
 }
+// Hat die Person heute schon einen Traum oder ein Stichwort im Traumprotokoll eingetragen? Dann gilt der Nachtlabor-Schritt "Traum aufgeschrieben" als erledigt.
+function mxht_traum_heute( $uid ) {
+	global $wpdb; if ( ! function_exists( 'mxtr_t' ) ) { return false; }
+	return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND (tag=%s OR DATE(datum)=%s) LIMIT 1', $uid, current_time( 'Y-m-d' ), current_time( 'Y-m-d' ) ) );
+}
 // Eintraege: array( 'g' => Gruppe, 't' => Titel, 'ok' => bool, 'u' => Link, 'k' => Kurzname )
 function mxht_items_roh( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
@@ -78,7 +83,7 @@ function mxht_items_roh( $uid ) {
 	// Nachtlabor: Tages-Checkliste
 	if ( function_exists( 'mxnl_plan' ) && function_exists( 'mxnl_ticks_heute' ) && get_current_user_id() === (int) $uid ) {
 		$tk = mxnl_ticks_heute();
-		foreach ( mxnl_plan() as $id => $t ) { if ( 't1' === $id ) { continue; } /* Reality Check steht schon im Tagesritual */ $tt = trim( preg_replace( '/^[^\p{L}]+/u', '', $t ) ); $o[] = array( 'g' => 'Nachtlabor', 'sid' => 'nl_' . $id, 'sl' => $tt, 't' => $tt, 'ok' => in_array( $id, $tk, true ), 'u' => mxnl_url(), 'k' => '' ); }
+		foreach ( mxnl_plan() as $id => $t ) { if ( 't1' === $id ) { continue; } /* Reality Check steht schon im Tagesritual */ $tt = trim( preg_replace( '/^[^\p{L}]+/u', '', $t ) ); $o[] = array( 'g' => 'Nachtlabor', 'sid' => 'nl_' . $id, 'sl' => $tt, 't' => $tt, 'ok' => in_array( $id, $tk, true ) || ( 'm2' === $id && mxht_traum_heute( $uid ) ), 'u' => mxnl_url(), 'k' => '' ); }
 	}
 	// Aspekte und Realität: Eintragen kann man hier nur, wenn man es in den Einstellungen anhakt (standardmäßig aus)
 	if ( get_current_user_id() === (int) $uid && function_exists( 'mxbo_alle' ) && function_exists( 'mxco_url' ) ) {
