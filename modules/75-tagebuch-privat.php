@@ -276,6 +276,7 @@ function mxtb_css() {
 .mxtb .mxtb-sb .mxtb-ml{margin:12px 0 0}
 .mxtb .mxtb-sb .mxtb-mla{margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mxtb .mxtb-sb .mxtb-mla select{width:auto;min-width:140px}
+.mxtb .mxtb-rz{padding:10px 12px;margin:0 0 8px;border-radius:12px;background:#fff;border:1px solid rgba(124,77,255,.25);font-size:14px;line-height:1.45}.mxtb .mxtb-rz .t{display:block;font-size:15px;font-weight:700}.mxtb .mxtb-rz .z{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mxtb .mxtb-rz .z span{flex:1 1 120px;background:rgba(124,77,255,.08);border-radius:8px;padding:5px 8px}
 .mxtb table{width:100%;border-collapse:collapse;font-size:15px}
 .mxtb th,.mxtb td{padding:8px 6px;border-bottom:1px solid rgba(124,77,255,.2);text-align:left;vertical-align:top}
 .mxtb .mxtb-gut{color:#1a7a3d;font-weight:700}.mxtb .mxtb-schl{color:#b3261e;font-weight:700}.mxtb .mxtb-neutral{opacity:.7}
@@ -439,7 +440,7 @@ function mxtb_sec_zyklus( $d, $x, $s ) {
 	$bid = 'zyklus'; $o = '';
 		$ph = mxtb_phase( $d, $s ); $pn = mxtb_phasen(); $ist_start = in_array( $d, $s['zyk'], true ); $ist_ende = in_array( $d, $s['pe'], true ); $ist_ov = in_array( $d, $s['ov'], true ); $ist_in = in_array( $d, $s['in'], true );
 		$mehr = '<details class="mxtb-det"><summary>ⓘ Mehr dazu</summary><p class="mxk-small" style="margin:6px 0 0">' . ( $ph ? mxtb_zyklus_text( $ph ) . '<br>' . esc_html( mxtb_zyklus_basis( $ph ) ) . ' ' : '' ) . 'Frühere Perioden und Eisprünge kannst du über „Tag davor“ oder das Datum nachtragen. Je mehr du einträgst, desto genauer wird die Zykluslänge berechnet.</p></details>';
-		$o .= '<div class="mxtb-info mxtb-kurz">' . ( $ph ? 'Zyklustag <b>' . (int) $ph['tag'] . '</b> · ' . esc_html( $pn[ $ph['phase'] ] ) . '<br>' . mxtb_zyklus_kurz( $ph ) : 'Trage den ersten Tag deiner Periode ein, dann erscheinen Zyklustag und Phase.' ) . $mehr . '</div>'
+		$o .= ( $ph ? '' : '<div class="mxtb-info mxtb-kurz">Trage den ersten Tag deiner Periode ein, dann erscheinen Zyklustag und Phase.</div>' )
 			. '<div class="mxtb-ch mxtb-3"><label><input type="checkbox" name="zyk_start" value="1"' . ( $ist_start ? ' checked' : '' ) . '><span>Periode gestartet</span></label>'
 			. '<label><input type="checkbox" name="zyk_ende" value="1"' . ( $ist_ende ? ' checked' : '' ) . '><span>Periode vorbei</span></label>'
 			. '<label><input type="checkbox" name="zyk_ov" value="1"' . ( $ist_ov ? ' checked' : '' ) . '><span>Eisprung</span></label></div>'
@@ -1192,6 +1193,7 @@ function mxtb_zeile_oben( $d, $s ) {
 		$i = $info[ $ph['phase'] ] ?? null;
 		$in .= '<p><b>' . esc_html( mxtb_phase_fach()[ $ph['phase'] ] ) . '</b> (' . esc_html( $pn[ $ph['phase'] ] ) . ') · ' . mxtb_zyklus_text( $ph ) . '</p><p><b>Heute:</b> ' . esc_html( mxtb_phase_trend( $ph ) ) . '</p>';
 		if ( $i ) { $in .= '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p><p><b>Träume in dieser Phase:</b> ' . esc_html( mxtb_phase_traum()[ $ph['phase'] ] ) . '</p>' . mxtb_traum_phase_eigen( $ph['phase'] ) . '' . mxtb_tipps_html( $ph ) . '<p class="mxk-small">Das sind allgemeine Erfahrungswerte. Jeder Körper ist anders, und die Phase ist aus deinen Eintragungen geschätzt.</p>'; }
+		$in .= '<p class="mxk-small">' . mxtb_zyklus_kurz( $ph ) . '<br>' . esc_html( mxtb_zyklus_basis( $ph ) ) . '. Frühere Perioden und Eisprünge kannst du über „Tag davor“ oder das Datum nachtragen. Je mehr du einträgst, desto genauer wird die Zykluslänge berechnet.</p>';
 	}
 	if ( $st ) { $in .= '<p>' . esc_html( $tl ) . ( 'traum' === $st[0] || 'nichts' === $st[0] ? '' : '' ) . '. ' . $link . '</p>'; }
 	return '<details class="mxtb-zr"><summary>' . implode( ' &nbsp;·&nbsp; ', $kopf ) . '</summary>' . $in . '</details>';
@@ -1236,13 +1238,13 @@ function mxtb_traum_html() {
 	$d = mxtb_traum_daten();
 	if ( $d['n'] < 5 ) { return mxtb_sec( '💭 Träume und Zyklus', '<p>Dafür fehlen noch Traumeinträge. Du hast bisher <b>' . (int) $d['n'] . '</b> Tag(e) im Traumprotokoll. Trage auch Nächte ein, in denen du dich an nichts erinnerst („Nichts erinnert“), sonst fehlt der Vergleich. Ab etwa 3 bis 4 Wochen, bei der Zyklusphase nach 2 Zyklen, werden Hinweise brauchbar.</p>', false ); }
 	$pn = mxtb_phasen(); $row = function ( $titel, $z ) { if ( ! $z['tage'] ) { return ''; } $p = function ( $n ) use ( $z ) { return (int) $n . ' (' . round( 100 * $n / $z['tage'] ) . ' %)'; };
-		return '<tr><td><b>' . esc_html( $titel ) . '</b><br><span class="mxtb-mini">' . (int) $z['tage'] . ' Nächte</span></td><td>' . $p( $z['erinnert'] ) . '</td><td>' . $p( $z['nichts'] ) . '</td><td>' . $p( $z['viel'] ) . '</td><td>' . $p( $z['wirr'] ) . '</td><td>' . $p( $z['klar'] ) . '</td></tr>'; };
+		return '<div class="mxtb-rz"><span class="t">' . esc_html( $titel ) . '</span><span class="mxtb-mini">' . (int) $z['tage'] . ' Nächte</span><div class="z"><span>Erinnert: ' . $p( $z['erinnert'] ) . '</span><span>Keine Erinnerung: ' . $p( $z['nichts'] ) . '</span><span>Viel: ' . $p( $z['viel'] ) . '</span><span>Wirr: ' . $p( $z['wirr'] ) . '</span><span>Klar: ' . $p( $z['klar'] ) . '</span></div></div>'; };
 	$hn = '<p class="mxk-small" style="margin:0 0 8px"><b>Träume, Erinnerung und Hormone:</b> Östrogen und Progesteron beeinflussen Schlaf, Traumphasen (REM) und Stimmung. Viele berichten in der <b>Lutealphase</b> (nach dem Eisprung bis zur Periode) von intensiveren, emotionaleren und wirreren Träumen und kurz vor der Periode von unruhigem Schlaf und wechselnder Erinnerung. Rund um den Eisprung erinnern sich viele eher gut. Die Forschung dazu ist nicht eindeutig, deshalb zählt vor allem, was <b>bei dir</b> auffällt:</p>';
-	$kopf = '<table><tr><th></th><th>Erinnert</th><th>Keine Erinnerung</th><th>Viel</th><th>Wirr</th><th>Klar</th></tr>';
+	$kopf = '';
 	$i = $hn . '<p class="mxk-small" style="margin:0 0 8px">Gezählt wird aus deinem Traumprotokoll: <b>Keine Erinnerung</b> = „Nichts erinnert“. <b>Viel</b> = zwei oder mehr Träume in einer Nacht oder ein sehr langer Eintrag. <b>Wirr</b> = du hast das Gefühl „Verwirrung“ angekreuzt. Nächte ohne jeden Eintrag zählen nicht mit.</p>';
-	if ( $d['ph'] ) { $t = $kopf; foreach ( $d['ph'] as $p => $z ) { $t .= $row( mxtb_phase_fach()[ $p ] . ' (' . $pn[ $p ] . ')', $z ); } $i .= '<h4>Nach Zyklusphase</h4>' . $t . '</table>'; }
-	$t = $kopf . $row( 'Abend davor: Stimmung schwer oder mau', $d['st']['schwer'] ) . $row( 'Abend davor: Stimmung gut oder super', $d['st']['gut'] ) . '</table>'; $i .= '<h4>Nach Stimmung am Vortag</h4>' . $t;
-	$t = $kopf . $row( 'Vortag mit Beschwerden', $d['ko']['mit'] ) . $row( 'Vortag ohne Beschwerden', $d['ko']['ohne'] ) . '</table>'; $i .= '<h4>Nach Körper am Vortag</h4>' . $t;
+	if ( $d['ph'] ) { $t = $kopf; foreach ( $d['ph'] as $p => $z ) { $t .= $row( mxtb_phase_fach()[ $p ] . ' (' . $pn[ $p ] . ')', $z ); } $i .= '<h4>Nach Zyklusphase</h4>' . $t . ''; }
+	$t = $kopf . $row( 'Abend davor: Stimmung schwer oder mau', $d['st']['schwer'] ) . $row( 'Abend davor: Stimmung gut oder super', $d['st']['gut'] ) . ''; $i .= '<h4>Nach Stimmung am Vortag</h4>' . $t;
+	$t = $kopf . $row( 'Vortag mit Beschwerden', $d['ko']['mit'] ) . $row( 'Vortag ohne Beschwerden', $d['ko']['ohne'] ) . ''; $i .= '<h4>Nach Körper am Vortag</h4>' . $t;
 	$i .= '<p class="mxk-small">Das sind Zählungen, kein Beweis. Phasen mit weniger als etwa 5 Nächten sind noch nicht aussagekräftig. Je mehr Nächte (auch ohne Erinnerung) du einträgst, desto besser wird der Vergleich.</p>';
 	return mxtb_sec( '💭 Träume und Zyklus', $i, false );
 }
@@ -1263,20 +1265,20 @@ function mxtb_muster() {
 	}
 	$h .= mxtb_traum_html();
 	if ( $d['kombi'] ) {
-		$i = '<p class="mxk-small" style="margin:0 0 8px">Hier werden die Bausteine miteinander verbunden: Was tritt an Tagen mit einem Einfluss (Zyklusphase, Essen, Fasten, Mittel, Schlaf, Praxis) auffällig oft oder selten zusammen mit einem Gefühl, einem Trigger oder einer Beschwerde auf?</p><table><tr><th>Wenn …</th><th>dann …</th><th>Mit</th><th>Sonst</th></tr>';
+		$i = '<p class="mxk-small" style="margin:0 0 8px">Hier werden die Bausteine miteinander verbunden: Was tritt an Tagen mit einem Einfluss (Zyklusphase, Essen, Fasten, Mittel, Schlaf, Praxis) auffällig oft oder selten zusammen mit einem Gefühl, einem Trigger oder einer Beschwerde auf?</p>';
 		foreach ( array_slice( $d['kombi'], 0, 20 ) as $r ) {
-			$i .= '<tr><td><b>' . esc_html( $r['a'] ) . '</b></td><td>' . esc_html( $r['b'] ) . '<br><span class="' . ( 'häufiger' === $r['ri'] ? 'mxtb-schl' : 'mxtb-gut' ) . '">' . esc_html( $r['ri'] ) . '</span></td><td>' . (int) $r['mit'][0] . ' von ' . (int) $r['mit'][1] . ' Tagen</td><td>' . (int) $r['ohne'][0] . ' von ' . (int) $r['ohne'][1] . ' Tagen</td></tr>';
+			$i .= '<div class="mxtb-rz"><span class="t">Wenn: ' . esc_html( $r['a'] ) . '</span>dann: ' . esc_html( $r['b'] ) . ' <span class="' . ( 'häufiger' === $r['ri'] ? 'mxtb-schl' : 'mxtb-gut' ) . '">' . esc_html( $r['ri'] ) . '</span><div class="z"><span>Mit: ' . (int) $r['mit'][0] . ' von ' . (int) $r['mit'][1] . ' Tagen</span><span>Sonst: ' . (int) $r['ohne'][0] . ' von ' . (int) $r['ohne'][1] . ' Tagen</span></div></div>';
 		}
-		$i .= '</table><p class="mxk-small">Gezeigt wird nur, was an mindestens 3 Tagen mit und 3 Tagen ohne den Einfluss vorkam und deutlich unterschiedlich ausfiel.</p>';
+		$i .= '<p class="mxk-small">Gezeigt wird nur, was an mindestens 3 Tagen mit und 3 Tagen ohne den Einfluss vorkam und deutlich unterschiedlich ausfiel.</p>';
 	} else { $i = '<p>Noch keine auffälligen Kombinationen. Sobald ein Gefühl, Trigger oder eine Beschwerde an Tagen mit einem bestimmten Einfluss deutlich häufiger oder seltener vorkommt, erscheint es hier. Dafür braucht es meist mehrere Wochen, beim Zyklus mehrere Zyklen.</p>'; }
 	$h .= mxtb_sec( '🔗 Kombinationen', $i );
 	if ( $d['vergleich'] ) {
-		$i = '<p class="mxk-small" style="margin:0 0 8px">Wie Stimmung und Energie an Tagen <b>mit</b> dem Stichwort aussahen und <b>ohne</b>. Nur Stichworte, die an mindestens 3 Tagen vorkamen und an mindestens 3 Tagen fehlten.</p><table><tr><th>Stichwort</th><th>Mit</th><th>Ohne</th><th></th></tr>';
+		$i = '<p class="mxk-small" style="margin:0 0 8px">Wie Stimmung und Energie an Tagen <b>mit</b> dem Stichwort aussahen und <b>ohne</b>. Nur Stichworte, die an mindestens 3 Tagen vorkamen und an mindestens 3 Tagen fehlten.</p>';
 		foreach ( array_slice( $d['vergleich'], 0, 25 ) as $r ) {
 			$df = $r['diff']; $auff = abs( $df ) >= 0.3; $cl = ! $auff ? 'mxtb-neutral' : ( $df > 0 ? 'mxtb-gut' : 'mxtb-schl' ); $lab = ! $auff ? 'kaum Unterschied' : ( $df > 0 ? 'besser' : 'schlechter' );
-			$i .= '<tr><td><b>' . esc_html( $r['txt'] ) . '</b></td><td>Stimmung ' . mxtb_f1( $r['mit'][0] ) . '<br>Energie ' . mxtb_f1( $r['mit'][1] ) . '<br><span class="mxtb-mini">' . (int) $r['mit'][2] . ' Tage</span></td><td>Stimmung ' . mxtb_f1( $r['ohne'][0] ) . '<br>Energie ' . mxtb_f1( $r['ohne'][1] ) . '<br><span class="mxtb-mini">' . (int) $r['ohne'][2] . ' Tage</span></td><td class="' . $cl . '">' . esc_html( $lab ) . '</td></tr>';
+			$i .= '<div class="mxtb-rz"><span class="t">' . esc_html( $r['txt'] ) . '</span><span class="' . $cl . '">' . esc_html( $lab ) . '</span><div class="z"><span>Mit: Stimmung ' . mxtb_f1( $r['mit'][0] ) . ' · Energie ' . mxtb_f1( $r['mit'][1] ) . '<br><span class="mxtb-mini">' . (int) $r['mit'][2] . ' Tage</span></span><span>Ohne: Stimmung ' . mxtb_f1( $r['ohne'][0] ) . ' · Energie ' . mxtb_f1( $r['ohne'][1] ) . '<br><span class="mxtb-mini">' . (int) $r['ohne'][2] . ' Tage</span></span></div></div>';
 		}
-		$i .= '</table><p class="mxk-small">„besser/schlechter“ heißt: Stimmung und Energie lagen an Tagen mit dem Stichwort im Schnitt mindestens 0,3 Punkte höher oder tiefer.</p>';
+		$i .= '<p class="mxk-small">„besser/schlechter“ heißt: Stimmung und Energie lagen an Tagen mit dem Stichwort im Schnitt mindestens 0,3 Punkte höher oder tiefer.</p>';
 		$h .= mxtb_sec( 'Stichworte im Vergleich', $i );
 	}
 	return $h;
