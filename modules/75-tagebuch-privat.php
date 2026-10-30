@@ -235,7 +235,7 @@ function mxtb_css() {
 .mxtb-k{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:6px 4px;border-radius:14px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);color:inherit;font:inherit;cursor:pointer;box-sizing:border-box;text-align:center}
 .mxtb-k i.ic{font-style:normal;font-size:21px;line-height:1}.mxtb-k span{font-size:12px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
 .mxtb-k.on{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;border-color:#7c4dff}.mxtb-k .mxtb-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#c9a13b}
-.mxtb-k.v{border-color:#c9a13b;background:rgba(201,161,59,.12)}.mxtb-kg .mxtb-g{background:linear-gradient(135deg,#f6e3a1,#c9a13b);border-color:#c9a13b;color:#2b1d00}.mxtb-kg .mxtb-g.on{background:linear-gradient(135deg,#c9a13b,#8a6a14);color:#fff}.mxtb-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}.mxtb-wrap .mxtb-dl{order:2}.mxtb-wrap .mxtb-sv{order:1}@media(min-width:900px){.mxtb-wrap{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}.mxtb-wrap .mxtb-dl{order:0;grid-column:1;grid-row:1/span 2}.mxtb-wrap .mxtb-a{grid-column:2;grid-row:1}.mxtb-wrap .mxtb-sv{order:1;grid-column:2;grid-row:2}}.mxtb-wrap .mxtb-pn{margin:0;width:auto;max-width:none;justify-self:stretch!important;width:100%!important;box-sizing:border-box}.mxtb-sm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 0}.mxtb-k.mxtb-s{min-height:0;flex-direction:row;padding:6px 12px;border-radius:999px;border-width:1px;font-size:13px}.mxtb-k.mxtb-s span{font-size:13px;font-weight:600}.mxtb-k.v.on{background:#c9a13b;color:#1b1533;border-color:#c9a13b}
+.mxtb-k.v{border-color:#c9a13b;background:rgba(201,161,59,.12)}.mxtb-kg .mxtb-g{background:linear-gradient(135deg,#f6e3a1,#c9a13b);border-color:#c9a13b;color:#2b1d00}.mxtb-kg .mxtb-g.on{background:linear-gradient(135deg,#c9a13b,#8a6a14);color:#fff}.mxtb-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}.mxtb-wrap .mxtb-dl{order:2}.mxtb-wrap .mxtb-sv{order:1}@media(min-width:900px){.mxtb-wrap{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}.mxtb-wrap .mxtb-dl{order:0;grid-column:1;grid-row:1/span 2}.mxtb-wrap .mxtb-a{grid-column:2;grid-row:1}.mxtb-wrap .mxtb-sv{order:1;grid-column:2;grid-row:2}}.mxtb-wrap .mxtb-pn{margin:0;width:auto;max-width:none;justify-self:stretch!important;width:100%!important;box-sizing:border-box}.mxtb-sm{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin:0}.mxtb-sm .mxtb-k{flex:1 1 0;min-width:0;min-height:38px;padding:4px 3px}.mxtb-sm .mxtb-k span{font-size:11.5px}.mxtb-zr{grid-column:1/-1;margin:0 0 10px;border:1.5px solid rgba(124,77,255,.35);border-radius:14px;background:rgba(124,77,255,.07);padding:8px 12px}.mxtb-zr summary{cursor:pointer;font-weight:700;font-size:14px;line-height:1.35}.mxtb-zr p{margin:8px 0 0;font-size:14px;line-height:1.45}.mxtb-zr .t{display:inline-block;padding:1px 9px;border-radius:99px;background:rgba(201,161,59,.22);font-size:12.5px;margin:2px 4px 0 0}.mxtb-k.mxtb-s{min-height:0;flex-direction:row;padding:6px 12px;border-radius:999px;border-width:1px;font-size:13px}.mxtb-k.mxtb-s span{font-size:13px;font-weight:600}.mxtb-k.v.on{background:#c9a13b;color:#1b1533;border-color:#c9a13b}
 .mxtb #mxtb-fc{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}.mxtb-pn{border-radius:18px;margin:0 0 12px;padding:14px 16px;color:#14112b;border:1px solid rgba(124,77,255,.25)}.mxtb-pn h3{margin:0 0 10px;font-size:19px;color:#14112b}.mxtb-pn .mxk-small{color:#3d3866}
 .mxtb details>summary{list-style:none;cursor:pointer}
 .mxtb details>summary::-webkit-details-marker{display:none}
@@ -532,7 +532,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	}
 	if ( mxtb_ein( 'zyklus', $s ) ) { array_unshift( $emp_b, 'zyklus@morgen', 'zyklus@ganz' ); } $emp_b[] = 'tag';
 	$h .= $pan;
-	$h .= '<div class="mxtb-wrap">' . $dl . str_replace( 'display:block;margin-top:14px', 'display:block;margin:0', $tagpane ) . '<p id="mxtb-save" class="mxtb-sv" style="margin:0;display:' . ( '' === $v ? 'block' : 'none' ) . '"><button class="mxk-btn">Speichern</button></p></div>';
+	$h .= '<div class="mxtb-wrap">' . mxtb_zeile_oben( $d, $s ) . $dl . str_replace( 'display:block;margin-top:14px', 'display:block;margin:0', $tagpane ) . '<p id="mxtb-save" class="mxtb-sv" style="margin:0;display:' . ( '' === $v ? 'block' : 'none' ) . '"><button class="mxk-btn">Speichern</button></p></div>';
 	$p0 = isset( $_GET['p'] ) ? sanitize_key( wp_unslash( $_GET['p'] ) ) : ''; if ( '' !== $p0 && ! in_array( $p0, array_column( $kach, 0 ), true ) ) { $p0 = ''; } if ( '' !== $v ) { $p0 = ''; }
 	if ( 'g' === $modus && '' === $p0 && '' === $v && false ) { $p0 = 'ganz'; }
 	$kg = '</div><div class="mxtb-kg" id="mxtb-kg" style="grid-template-columns:repeat(4,minmax(0,1fr))">';
@@ -541,7 +541,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 		$kg .= '<button type="button" class="mxtb-k' . ( $kk[0] === $p0 ? ' on' : '' ) . '" data-p="' . esc_attr( $kk[0] ) . '"><i class="ic">' . $kk[1] . '</i><span>' . esc_html( $kk[2] ) . '</span>' . ( $kk[3] ? '<i class="mxtb-dot" title="Für diesen Tag eingetragen"></i>' : '' ) . '</button>';
 	}
 	$kg .= '<div class="mxtb-sm">';
-	foreach ( array( 'verlauf' => '📈 Verlauf', 'muster' => '🔍 Was fällt auf?', 'einst' => '⚙️ Einstellungen' ) as $vk => $vx ) { $kg .= '<button type="button" class="mxtb-k v mxtb-s' . ( $vk === $v ? ' on' : '' ) . '" data-v="' . $vk . '" data-u="' . esc_url( mxtb_url( array( 'v' => $vk ) ) ) . '"><span>' . esc_html( $vx ) . '</span></button>'; }
+	foreach ( array( 'verlauf' => '📈 Verlauf', 'muster' => '🔍 Was fällt auf?', 'einst' => '⚙️ Einstellung' ) as $vk => $vx ) { $kg .= '<button type="button" class="mxtb-k v mxtb-s' . ( $vk === $v ? ' on' : '' ) . '" data-v="' . $vk . '" data-u="' . esc_url( mxtb_url( array( 'v' => $vk ) ) ) . '"><span>' . esc_html( $vx ) . '</span></button>'; }
 	$kg .= '</div>';
 	$kg .= '</div><div class="mxk-card" id="mxtb-fc" style="display:' . ( '' === $v ? 'block' : 'none' ) . '">';
 	$h = str_replace( '@@KACHELN@@', $kg, $h );
@@ -1106,6 +1106,50 @@ function mxtb_muster_daten() {
 }
 
 /* Traeume und Zyklus: Traumerinnerung (viel, wirr, keine Erinnerung) gegen Zyklusphase, Stimmung, Koerper */
+
+/* Zyklusphasen: Name, wie es sich anfuehlt, Merkmale (allgemein, bei vielen Frauen, jeder Koerper ist anders) */
+function mxtb_phase_info() {
+	return array(
+		'periode' => array( 'Die Hormone Östrogen und Progesteron sind am tiefsten. Die Gebärmutterschleimhaut wird abgestoßen.', 'Viele fühlen sich müde, ruhebedürftig und nach innen gekehrt, manche erleichtert nach der Anspannung davor. Krämpfe, Rücken- oder Kopfschmerzen sind häufig.', 'Wenig Energie am Anfang, sie steigt oft zum Ende hin. Gut für Ruhe, Wärme, Eisen und sanfte Bewegung.' ),
+		'vor' => array( 'Östrogen steigt langsam an, ein Eibläschen reift heran.', 'Oft kommt die Energie zurück: klarer im Kopf, optimistischer, neugierig, lern- und tatkräftig.', 'Die Stimmung wird meist stabiler, die Haut klarer, Pläne und neue Dinge fallen leichter.' ),
+		'eisprung' => array( 'Östrogen erreicht den Gipfel, kurz danach der Eisprung (LH-Anstieg). Auch etwas Testosteron steigt.', 'Viele fühlen sich offen, kommunikativ, anziehend und energiegeladen. Manche spüren ein Ziehen auf einer Seite oder mehr Lust.', 'Der Zervixschleim wird klar und fadenziehend, die Körpertemperatur steigt danach leicht an.' ),
+		'nach1' => array( 'Nach dem Eisprung steigt Progesteron an, Östrogen sinkt kurz ab.', 'Oft noch gute Energie, dann ruhiger, fokussiert und genussvoll. Manche erleben einen kurzen Stimmungsknick.', 'Der Körper wird wärmer, der Appetit kann zunehmen, Schlaf und Träume verändern sich bei manchen.' ),
+		'nach2' => array( 'Progesteron ist hoch, Östrogen hat ein zweites, kleineres Hoch.', 'Ruhe und Rückzug, bei vielen auch mehr Sensibilität, intensivere Gefühle und lebhafte Träume.', 'Brustspannen, Wassereinlagerungen, Heißhunger und leichtere Verdauungsbeschwerden sind häufig.' ),
+		'vorper' => array( 'Östrogen und Progesteron fallen ab.', 'Viele werden reizbarer, empfindlicher oder traurig, brauchen mehr Pausen. Das ist das bekannte „PMS“-Fenster.', 'Schlafprobleme, Heißhunger, Kopfschmerzen, Spannen in der Brust und wirre oder schlecht erinnerte Träume kommen vor.' ),
+	);
+}
+function mxtb_traum_status( $d ) {
+	global $wpdb; $uid = get_current_user_id(); if ( ! function_exists( 'mxtr_t' ) ) { return null; }
+	$sup = $wpdb->suppress_errors( true );
+	$r = $wpdb->get_results( $wpdb->prepare( 'SELECT art, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s', $uid, $d ), ARRAY_A );
+	if ( ! $r ) { $r = $wpdb->get_results( $wpdb->prepare( 'SELECT art, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $d ), ARRAY_A ); }
+	$wpdb->suppress_errors( $sup );
+	if ( ! $r ) { return array( 'nein', array() ); }
+	$echt = 0; $wirr = false; $lang = false; $klar = false;
+	foreach ( $r as $x ) { if ( 'nichts' !== $x['art'] ) { $echt++; if ( false !== strpos( (string) $x['tags'], 'verwirrung' ) ) { $wirr = true; } if ( (int) $x['l'] > 1200 ) { $lang = true; } if ( 'klar' === $x['art'] ) { $klar = true; } } }
+	if ( ! $echt ) { return array( 'nichts', array() ); }
+	$t = array(); if ( $klar ) { $t[] = 'klar'; } if ( $echt >= 2 || $lang ) { $t[] = 'viel geträumt'; } if ( $wirr ) { $t[] = 'wirr'; }
+	return array( 'traum', $t );
+}
+function mxtb_zeile_oben( $d, $s ) {
+	$st = mxtb_traum_status( $d ); $ph = mxtb_ein( 'zyklus', $s ) ? mxtb_phase( $d, $s ) : null; if ( ! $ph && ! $st ) { return ''; }
+	$pn = mxtb_phasen(); $info = mxtb_phase_info(); $kopf = array(); $in = '';
+	if ( $ph ) { $kopf[] = '🌙 Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( $pn[ $ph['phase'] ] ); }
+	$tl = ''; $link = '<a href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">Im Traumprotokoll eintragen</a>';
+	if ( $st ) {
+		if ( 'nein' === $st[0] ) { $tl = '💭 Traum: noch nicht eingetragen'; }
+		elseif ( 'nichts' === $st[0] ) { $tl = '💭 Traum: nichts erinnert'; }
+		else { $tl = '💭 Traum: ' . ( $st[1] ? implode( ', ', $st[1] ) : 'erinnert' ); }
+		$kopf[] = $tl;
+	}
+	if ( $ph ) {
+		$i = $info[ $ph['phase'] ] ?? null;
+		$in .= '<p><b>' . esc_html( $pn[ $ph['phase'] ] ) . '</b> · ' . mxtb_zyklus_text( $ph ) . '</p>';
+		if ( $i ) { $in .= '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p><p class="mxk-small">Das sind allgemeine Erfahrungswerte. Jeder Körper ist anders, und die Phase ist aus deinen Eintragungen geschätzt.</p>'; }
+	}
+	if ( $st ) { $in .= '<p>' . esc_html( $tl ) . ( 'traum' === $st[0] || 'nichts' === $st[0] ? '' : '' ) . '. ' . $link . '</p>'; }
+	return '<details class="mxtb-zr"><summary>' . implode( ' &nbsp;·&nbsp; ', $kopf ) . '</summary>' . $in . '</details>';
+}
 function mxtb_traum_daten() {
 	global $wpdb; $uid = get_current_user_id(); $o = array( 'n' => 0, 'ph' => array(), 'st' => array(), 'ko' => array() );
 	if ( ! function_exists( 'mxtr_t' ) ) { return $o; }
@@ -1127,17 +1171,17 @@ function mxtb_traum_daten() {
 	}
 	$o['n'] = count( $kl ); if ( ! $kl ) { return $o; }
 	$leer = function () { return array( 'tage' => 0, 'nichts' => 0, 'erinnert' => 0, 'wirr' => 0, 'viel' => 0 ); };
-	$add = function ( &$z, $k ) { $z['tage']++; foreach ( array( 'nichts', 'erinnert', 'wirr', 'viel' ) as $f ) { if ( $k[ $f ] ) { $z[ $f ]++; } } };
+	$add = function ( $z, $k ) { $z['tage']++; foreach ( array( 'nichts', 'erinnert', 'wirr', 'viel' ) as $f ) { if ( $k[ $f ] ) { $z[ $f ]++; } } return $z; };
 	$pn = mxtb_phasen(); foreach ( $pn as $p => $l ) { $o['ph'][ $p ] = $leer(); }
 	$o['st'] = array( 'schwer' => $leer(), 'gut' => $leer() ); $o['ko'] = array( 'mit' => $leer(), 'ohne' => $leer() );
 	foreach ( $kl as $t => $k ) {
-		if ( $s['zyk'] ) { $ph = mxtb_phase( $t, $s ); if ( $ph && isset( $o['ph'][ $ph['phase'] ] ) ) { $add( $o['ph'][ $ph['phase'] ], $k ); } }
+		if ( $s['zyk'] ) { $ph = mxtb_phase( $t, $s ); if ( $ph && isset( $o['ph'][ $ph['phase'] ] ) ) { $o['ph'][ $ph['phase'] ] = $add( $o['ph'][ $ph['phase'] ], $k ); } }
 		$x = $e[ $t ] ?? null; if ( ! $x ) { continue; }
 		// Stimmung vom Vorabend (Tag davor) passt zur Nacht, deshalb Vortag, sonst gleicher Tag
 		$vor = gmdate( 'Y-m-d', strtotime( $t . ' -1 day' ) ); $xv = $e[ $vor ] ?? $x; $sv = (int) ( $xv['st'] ?? 0 );
-		if ( $sv && $sv <= 2 ) { $add( $o['st']['schwer'], $k ); } elseif ( $sv >= 4 ) { $add( $o['st']['gut'], $k ); }
+		if ( $sv && $sv <= 2 ) { $o['st']['schwer'] = $add( $o['st']['schwer'], $k ); } elseif ( $sv >= 4 ) { $o['st']['gut'] = $add( $o['st']['gut'], $k ); }
 		$b = array_merge( (array) ( $xv['f']['zy_besch'] ?? array() ), (array) ( $xv['f']['ko_besch'] ?? array() ) );
-		if ( isset( $e[ $vor ] ) ) { $add( $b ? $o['ko']['mit'] : $o['ko']['ohne'], $k ); }
+		if ( isset( $e[ $vor ] ) ) { $kk = $b ? 'mit' : 'ohne'; $o['ko'][ $kk ] = $add( $o['ko'][ $kk ], $k ); }
 	}
 	foreach ( $o['ph'] as $p => $z ) { if ( ! $z['tage'] ) { unset( $o['ph'][ $p ] ); } }
 	return $o;
