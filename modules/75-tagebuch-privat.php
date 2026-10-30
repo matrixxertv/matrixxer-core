@@ -1129,6 +1129,15 @@ function mxtb_phase_trend( $ph ) {
 	if ( 'nach2' === $p ) { return '↘ Energie sinkt meist langsam, Gefühle werden oft intensiver, Rückzug tut gut.'; }
 	return '↘ Energie und Stimmung fallen jetzt häufig weiter, Tiefpunkt oft kurz vor der Periode. Sei nachsichtig mit dir.';
 }
+
+function mxtb_phase_tipps() { return array(
+	'periode' => array( 'Eisenreiches essen (Linsen, Hülsenfrüchte, dunkles Blattgemüse, Kürbiskerne), am besten mit etwas Vitamin C dazu.', 'Wärme (Wärmflasche, warmes Bad) entspannt und kann Krämpfe lindern.', 'Viel trinken, warme Getränke und leichte, warme Mahlzeiten tun vielen gut.', 'Sanfte Bewegung wie Spazieren oder Yoga, und Ruhe ohne schlechtes Gewissen.', 'Magnesium nutzen viele bei Krämpfen. Bei sehr starken Schmerzen bitte ärztlich abklären.' ),
+	'vor' => array( 'Eiweiß, Gemüse und Ballaststoffe geben jetzt gute Energie.', 'Gute Zeit für Kraft- und Ausdauertraining und für neue Projekte.', 'Wer zu Krämpfen oder Kopfschmerzen neigt, kann sich jetzt schon vorbereiten: ausgewogen essen, genug trinken, ausreichend Magnesium aus Nüssen, Kernen und Hülsenfrüchten.' ),
+	'eisprung' => array( 'Viel trinken, frisches Gemüse und gesunde Fette (Nüsse, Olivenöl, Omega-3).', 'Deine Energie nutzen: wichtige Gespräche, Termine, Sport, Kontakte.', 'Manche spüren ein Ziehen im Unterbauch. Wärme und Ruhe helfen.' ),
+	'nach1' => array( 'Der Appetit steigt oft. Komplexe Kohlenhydrate (Haferflocken, Süßkartoffel, Vollkorn) halten den Blutzucker stabil.', 'Regelmäßig essen und eine feste Schlafroutine helfen dem Körper jetzt.', 'Ab hier beginnt für viele die Zeit, in der sich Wasser einlagert. Genug trinken hilft.' ),
+	'nach2' => array( 'Der Körper lagert jetzt oft mehr Wasser ein, Brüste und Bauch können spannen. Weniger Salz, Fertigprodukte und Alkohol können helfen, dazu viel Wasser und Kräutertees.', 'Viele Frauen berichten, dass sehr weizen- und zuckerreiche Kost Blähbauch, Brustspannen und Krämpfe verstärkt. Das ist nicht für alle belegt, aber einen Versuch wert: beobachte im Logbuch, wie es dir damit geht.', 'Weniger Koffein kann Brustspannen und innere Unruhe mildern.', 'Magnesiumreiche Lebensmittel (Nüsse, Kerne, Kakao, Hülsenfrüchte) oder Magnesium als Ergänzung nutzen viele zur Vorbeugung von Kopfschmerzen und Krämpfen.' ),
+	'vorper' => array( 'Zucker, Weißmehl, Alkohol und Koffein reduzieren, dafür Eiweiß, Gemüse und Magnesium. Das beruhigt bei vielen Stimmung und Heißhunger.', 'Schlaf hat jetzt Vorrang: abends runterfahren, Termine entzerren.', 'Spaziergänge, Yoga, Wärme und Aufschreiben der Gefühle helfen vielen durch diese Tage.', 'Wenn die Stimmung vor der Periode stark belastet, sprich bitte mit einer Ärztin oder einem Arzt (das kann PMDS sein und ist gut behandelbar).' ),
+); }
 function mxtb_phase_traum() { return array(
 	'periode' => 'Hormone sind am tiefsten. Der Schlaf ist oft leichter, viele erinnern sich eher wenig oder eher ruhig.',
 	'vor' => 'Östrogen steigt. Viele erinnern sich gut, die Träume sind oft klarer und bildhafter.',
@@ -1137,6 +1146,17 @@ function mxtb_phase_traum() { return array(
 	'nach2' => 'Progesteron hoch. Träume sind bei vielen intensiver, emotionaler und lebhafter, oft auch wirrer.',
 	'vorper' => 'Hormone fallen ab. Häufig unruhiger Schlaf, viele wache Phasen, dadurch oft viele und wirre oder unangenehme Träume, manche erinnern auch gar nichts.',
 ); }
+
+function mxtb_tipps_html( $ph ) {
+	$t = mxtb_phase_tipps(); $o = '<p><b>Anregungen für diese Phase:</b></p><ul style="margin:4px 0 6px 18px;padding:0;font-size:14px;line-height:1.45">';
+	foreach ( $t[ $ph['phase'] ] as $x ) { $o .= '<li>' . esc_html( $x ) . '</li>'; }
+	$o .= '</ul>';
+	$bald = ''; $pn = mxtb_phasen();
+	if ( ! $ph['abgeschlossen'] && 'vorper' !== $ph['phase'] && $ph['bis_per'] >= 1 && $ph['bis_per'] <= 4 ) { $bald = 'vorper'; $tx = 'In ' . (int) $ph['bis_per'] . ' Tag' . ( 1 === (int) $ph['bis_per'] ? '' : 'en' ) . ' kommt die Zeit kurz vor der Periode'; }
+	elseif ( ! $ph['ov_fest'] && $ph['bis_ov'] >= 1 && $ph['bis_ov'] <= 3 && 'periode' !== $ph['phase'] ) { $bald = 'eisprung'; $tx = 'In ' . (int) $ph['bis_ov'] . ' Tag' . ( 1 === (int) $ph['bis_ov'] ? '' : 'en' ) . ' ist der Eisprung'; }
+	if ( $bald ) { $o .= '<p><b>Bald:</b> ' . esc_html( $tx ) . '. Du kannst dich schon vorbereiten:</p><ul style="margin:4px 0 6px 18px;padding:0;font-size:14px;line-height:1.45">'; foreach ( $t[ $bald ] as $x ) { $o .= '<li>' . esc_html( $x ) . '</li>'; } $o .= '</ul>'; }
+	return $o . '<p class="mxk-small">Anregungen aus allgemeinen Erfahrungen, kein medizinischer Rat.</p>';
+}
 function mxtb_traum_status( $d ) {
 	global $wpdb; $uid = get_current_user_id(); if ( ! function_exists( 'mxtr_t' ) ) { return null; }
 	$sup = $wpdb->suppress_errors( true );
@@ -1164,7 +1184,7 @@ function mxtb_zeile_oben( $d, $s ) {
 	if ( $ph ) {
 		$i = $info[ $ph['phase'] ] ?? null;
 		$in .= '<p><b>' . esc_html( mxtb_phase_fach()[ $ph['phase'] ] ) . '</b> (' . esc_html( $pn[ $ph['phase'] ] ) . ') · ' . mxtb_zyklus_text( $ph ) . '</p><p><b>Heute:</b> ' . esc_html( mxtb_phase_trend( $ph ) ) . '</p>';
-		if ( $i ) { $in .= '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p><p><b>Träume in dieser Phase:</b> ' . esc_html( mxtb_phase_traum()[ $ph['phase'] ] ) . '</p><p class="mxk-small">Das sind allgemeine Erfahrungswerte. Jeder Körper ist anders, und die Phase ist aus deinen Eintragungen geschätzt.</p>'; }
+		if ( $i ) { $in .= '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p><p><b>Träume in dieser Phase:</b> ' . esc_html( mxtb_phase_traum()[ $ph['phase'] ] ) . '</p>' . mxtb_tipps_html( $ph ) . '<p class="mxk-small">Das sind allgemeine Erfahrungswerte. Jeder Körper ist anders, und die Phase ist aus deinen Eintragungen geschätzt.</p>'; }
 	}
 	if ( $st ) { $in .= '<p>' . esc_html( $tl ) . ( 'traum' === $st[0] || 'nichts' === $st[0] ? '' : '' ) . '. ' . $link . '</p>'; }
 	return '<details class="mxtb-zr"><summary>' . implode( ' &nbsp;·&nbsp; ', $kopf ) . '</summary>' . $in . '</details>';
