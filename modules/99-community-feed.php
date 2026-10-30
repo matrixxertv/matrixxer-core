@@ -10,7 +10,7 @@ function mxfd_css() {
 	return '<style>.mxfd-schreib{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;padding:14px 18px;border-radius:999px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important;font-weight:800;font-size:17px;text-decoration:none!important;box-shadow:0 6px 16px rgba(75,47,208,.3)}'
 		. '.mxfd-i{display:block;margin:0 0 10px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid #e3defa;color:inherit!important;text-decoration:none!important}.mxfd-i.w{border-left:5px solid #d4a63c}.mxfd-i.a{border-left:5px solid #7c4dff}'
 		. '.mxfd-m{font-size:13px;color:#6a6585;margin:0 0 6px}.mxfd-m b{color:#14112b;font-size:15px}.mxfd-c{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#efe9ff;color:#4b2fd0}.mxfd-i.w .mxfd-c{background:#fbf0d3;color:#7a5a0c}'
-		. '.mxfd-t{margin:0;font-size:16px;line-height:1.45;color:#14112b}.mxfd-n{margin:8px 0 0;font-size:13px;font-weight:700;color:#4b2fd0}.mxfd-mehr{display:block;text-align:center;margin:6px 0 0;padding:13px;border-radius:999px;background:#fff;border:1.5px solid #7c4dff;color:#4b2fd0!important;font-weight:800;text-decoration:none!important}</style>';
+		. '.mxfd-neu{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#e5322d;color:#fff}.mxfd-i.n{box-shadow:0 0 0 2px #e5322d inset}.mxfd-t{margin:0;font-size:16px;line-height:1.45;color:#14112b}.mxfd-n{margin:8px 0 0;font-size:13px;font-weight:700;color:#4b2fd0}.mxfd-mehr{display:block;text-align:center;margin:6px 0 0;padding:13px;border-radius:999px;background:#fff;border:1.5px solid #7c4dff;color:#4b2fd0!important;font-weight:800;text-decoration:none!important}</style>';
 }
 function mxfd_kurz( $t, $n ) { $t = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $t ) ) ); if ( function_exists( 'mb_strimwidth' ) ) { return mb_strimwidth( $t, 0, $n, '…' ); } return strlen( $t ) > $n ? substr( $t, 0, $n ) . '…' : $t; }
 
@@ -18,14 +18,16 @@ function mxfd_kurz( $t, $n ) { $t = trim( preg_replace( '/\s+/u', ' ', wp_strip_
 function mxfd_alles( $uid ) {
 	global $wpdb; $per = 12; $n = max( 1, min( 8, (int) ( $_GET['as'] ?? 1 ) ) ); $lim = $per * $n + 1; $items = array();
 	$themen = function_exists( 'mxax_themen' ) ? mxax_themen() : array();
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, user_id, woche, text, datum FROM ' . mxco_t( 'eintrag' ) . ' WHERE geteilt=1 ORDER BY datum DESC LIMIT %d', $lim ) ) as $e ) {
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT e.id, e.user_id, e.woche, e.text, e.datum, GREATEST(e.datum, COALESCE((SELECT MAX(a.datum) FROM ' . mxco_t( 'antwort' ) . ' a WHERE a.eintrag_id=e.id), e.datum)) AS akt FROM ' . mxco_t( 'eintrag' ) . ' e WHERE e.geteilt=1 ORDER BY akt DESC LIMIT %d', $lim ) ) as $e ) {
 		$ant = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'antwort' ) . ' WHERE eintrag_id=%d', $e->id ) );
-		$items[] = array( 'ts' => strtotime( $e->datum ), 'k' => 'w', 'name' => (int) $e->user_id === $uid ? 'Du' : mxco_name( $e->user_id ), 'label' => 'Woche ' . (int) $e->woche, 'text' => $e->text, 'n' => $ant, 'url' => mxco_url( array( 'ansicht' => 'lesen', 'lw' => (int) $e->woche ) ) . '#e' . (int) $e->id );
+		$gr = function_exists( 'mxlk_grenze' ) ? mxlk_grenze( $uid, 'w', (int) $e->woche ) : '9999'; $nn = ( (int) $e->user_id !== $uid && (string) $e->datum > $gr ? 1 : 0 ) + (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'antwort' ) . ' WHERE eintrag_id=%d AND user_id<>%d AND datum>%s', $e->id, $uid, $gr ) );
+		$items[] = array( 'neu' => $nn, 'ts' => strtotime( $e->akt ), 'dt' => strtotime( $e->datum ), 'k' => 'w', 'name' => (int) $e->user_id === $uid ? 'Du' : mxco_name( $e->user_id ), 'label' => 'Woche ' . (int) $e->woche, 'text' => $e->text, 'n' => $ant, 'url' => mxco_url( array( 'ansicht' => 'lesen', 'lw' => (int) $e->woche ) ) . '#e' . (int) $e->id );
 	}
 	if ( function_exists( 'mxax_t' ) && get_option( 'mxax_db' ) === '2' ) {
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, user_id, thema, text, datum FROM ' . mxax_t( 'post' ) . ' WHERE geloescht IS NULL ORDER BY datum DESC LIMIT %d', $lim ) ) as $e ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT p.id, p.user_id, p.thema, p.text, p.datum, GREATEST(p.datum, COALESCE((SELECT MAX(a.datum) FROM ' . mxax_t( 'antw' ) . ' a WHERE a.geloescht IS NULL AND a.post_id=p.id), p.datum)) AS akt FROM ' . mxax_t( 'post' ) . ' p WHERE p.geloescht IS NULL ORDER BY akt DESC LIMIT %d', $lim ) ) as $e ) {
 			$ant = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxax_t( 'antw' ) . ' WHERE geloescht IS NULL AND post_id=%d', $e->id ) );
-			$items[] = array( 'ts' => strtotime( $e->datum ), 'k' => 'a', 'name' => (int) $e->user_id === $uid ? 'Du' : ( function_exists( 'mxer_ist_anon' ) && mxer_ist_anon( $e->id ) ? 'Anonym' : mxco_name( $e->user_id ) ), 'label' => $themen[ $e->thema ] ?? 'Sonstiges', 'text' => $e->text, 'n' => $ant, 'url' => mxax_url() . '#p' . (int) $e->id );
+			$gr = function_exists( 'mxlk_grenze' ) ? mxlk_grenze( $uid, 'a', $e->thema ) : '9999'; $nn = ( (int) $e->user_id !== $uid && (string) $e->datum > $gr ? 1 : 0 ) + (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxax_t( 'antw' ) . ' WHERE geloescht IS NULL AND post_id=%d AND user_id<>%d AND datum>%s', $e->id, $uid, $gr ) );
+			$items[] = array( 'neu' => $nn, 'ts' => strtotime( $e->akt ), 'dt' => strtotime( $e->datum ), 'k' => 'a', 'name' => (int) $e->user_id === $uid ? 'Du' : ( function_exists( 'mxer_ist_anon' ) && mxer_ist_anon( $e->id ) ? 'Anonym' : mxco_name( $e->user_id ) ), 'label' => $themen[ $e->thema ] ?? 'Sonstiges', 'text' => $e->text, 'n' => $ant, 'url' => mxax_url() . '#p' . (int) $e->id );
 		}
 	}
 	usort( $items, function ( $a, $b ) { return $b['ts'] <=> $a['ts']; } );
@@ -33,7 +35,7 @@ function mxfd_alles( $uid ) {
 	$h = mxfd_css() . '<a class="mxfd-schreib" href="' . esc_url( mxco_url( array( 'ansicht' => 'austausch', 'neu' => 1 ) ) . '#mxax' ) . '">&#9997;&#65039; Neuen Beitrag schreiben</a>';
 	if ( ! $items ) { return $h . '<div class="mxk-card"><p>Noch nichts hier. Schreib den ersten Beitrag!</p></div>'; }
 	foreach ( $items as $x ) {
-		$h .= '<a class="mxfd-i ' . $x['k'] . '" href="' . esc_url( $x['url'] ) . '"><div class="mxfd-m"><b>' . esc_html( $x['name'] ) . '</b> · ' . esc_html( date_i18n( 'j. F', $x['ts'] ) ) . '<span class="mxfd-c">' . esc_html( $x['label'] ) . '</span></div><p class="mxfd-t">' . esc_html( mxfd_kurz( $x['text'], 220 ) ) . '</p><p class="mxfd-n">' . ( $x['n'] ? '&#128172; ' . (int) $x['n'] . ( 1 === $x['n'] ? ' Antwort' : ' Antworten' ) . ' · ' : '' ) . 'Lesen und antworten &rsaquo;</p></a>';
+		$h .= '<a class="mxfd-i ' . $x['k'] . ( $x['neu'] ? ' n' : '' ) . '" href="' . esc_url( $x['url'] ) . '"><div class="mxfd-m"><b>' . esc_html( $x['name'] ) . '</b> · ' . esc_html( date_i18n( 'j. F', $x['dt'] ) ) . '<span class="mxfd-c">' . esc_html( $x['label'] ) . '</span>' . ( $x['neu'] ? '<span class="mxfd-neu">+' . (int) $x['neu'] . ' neu</span>' : '' ) . '</div><p class="mxfd-t">' . esc_html( mxfd_kurz( $x['text'], 220 ) ) . '</p><p class="mxfd-n">' . ( $x['n'] ? '&#128172; ' . (int) $x['n'] . ( 1 === $x['n'] ? ' Antwort' : ' Antworten' ) . ' · ' : '' ) . 'Lesen und antworten &rsaquo;</p></a>';
 	}
 	if ( $more ) { $h .= '<a class="mxfd-mehr" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'as' => $n + 1 ) ) ) . '">Mehr anzeigen</a>'; }
 	return $h;
