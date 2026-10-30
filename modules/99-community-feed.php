@@ -10,7 +10,7 @@ function mxfd_css() {
 	return '<style>.mxfd-schreib{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;padding:14px 18px;border-radius:999px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important;font-weight:800;font-size:17px;text-decoration:none!important;box-shadow:0 6px 16px rgba(75,47,208,.3)}'
 		. '.mxfd-i{display:block;margin:0 0 10px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid #e3defa;color:inherit!important;text-decoration:none!important}.mxfd-i.w{border-left:5px solid #d4a63c}.mxfd-i.a{border-left:5px solid #7c4dff}'
 		. '.mxfd-m{font-size:13px;color:#6a6585;margin:0 0 6px}.mxfd-m b{color:#14112b;font-size:15px}.mxfd-c{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#efe9ff;color:#4b2fd0}.mxfd-i.w .mxfd-c{background:#fbf0d3;color:#7a5a0c}'
-		. '.mxfd-neu{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#e5322d;color:#fff}.mxfd-i.n{box-shadow:0 0 0 2px #e5322d inset}.mxfd-a{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f6f3ff}.mxfd-eig{font-size:13px;font-weight:700;color:#4b2fd0!important}.mxfd-tg{background:none;border:0;padding:6px 0;font:inherit;font-weight:800;color:#4b2fd0;cursor:pointer;text-align:left}.mxfd-i .mxlk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:8px 0 0}.mxfd-i .mxlk-b{display:inline-flex!important;width:auto!important;max-width:none!important;flex:0 0 auto!important;min-height:30px;padding:2px 12px;font-size:14px}.mxfd-i .mxlk-n{flex:1 1 auto;font-size:12.5px}.mxfd-n{margin:2px 0 0}.mxfd-t{margin:0;font-size:16px;line-height:1.45;color:#14112b}.mxfd-n{margin:8px 0 0;font-size:13px;font-weight:700;color:#4b2fd0}.mxfd-mehr{display:block;text-align:center;margin:6px 0 0;padding:13px;border-radius:999px;background:#fff;border:1.5px solid #7c4dff;color:#4b2fd0!important;font-weight:800;text-decoration:none!important}</style>';
+		. '.mxfd-neu{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#e5322d;color:#fff}.mxfd-i.n{box-shadow:0 0 0 2px #e5322d inset}.mxfd-a{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f6f3ff}.mxfd-eig{font-size:13px;font-weight:700;color:#4b2fd0!important}.mxfd-tg{background:none;border:0;padding:6px 0;font:inherit;font-weight:800;color:#4b2fd0;cursor:pointer;text-align:left}.mxfd-i .mxlk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:8px 0 0}.mxfd-i .mxlk-b{display:inline-flex!important;width:auto!important;max-width:none!important;flex:0 0 auto!important;min-height:30px;padding:2px 12px;font-size:14px}.mxfd-i .mxlk-n{flex:1 1 auto;font-size:12.5px}.mxfd-n{margin:2px 0 0}.mxfd-f{margin:12px 0 0}.mxfd-f textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1.5px solid #b9a6f5;font:inherit;font-size:16px}.mxfd-send{margin-top:8px;padding:10px 18px;border-radius:999px;border:0;background:#4b2fd0;color:#fff;font:inherit;font-weight:800;cursor:pointer}.mxfd-send[disabled]{opacity:.6}.mxfd-msg{display:block;margin-top:6px;font-size:13px;color:#b3261e}.mxfd-t{margin:0;font-size:16px;line-height:1.45;color:#14112b}.mxfd-n{margin:8px 0 0;font-size:13px;font-weight:700;color:#4b2fd0}.mxfd-mehr{display:block;text-align:center;margin:6px 0 0;padding:13px;border-radius:999px;background:#fff;border:1.5px solid #7c4dff;color:#4b2fd0!important;font-weight:800;text-decoration:none!important}</style>';
 }
 // Pro Beitrag merken, bis wann du ihn gesehen hast (wird beim Antippen gesetzt)
 function mxfd_seen( $uid ) { $x = get_user_meta( $uid, 'mxfd_s', true ); return is_array( $x ) ? $x : array(); }
@@ -22,8 +22,40 @@ add_action( 'wp_ajax_mxfd_seen', function () {
 } );
 function mxfd_js() {
 	$u = esc_url( admin_url( 'admin-ajax.php' ) ); $n = esc_js( wp_create_nonce( 'mxfd' ) );
-	return '<script>(function(){var d=document;if(d.body.getAttribute("data-mxfd2"))return;d.body.setAttribute("data-mxfd2","1");d.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxfd-tg"):null;if(!b)return;var c=b.closest(".mxfd-i"),v=c.querySelector(".mxfd-voll"),k=c.querySelector(".mxfd-kurz"),o=v.hasAttribute("hidden"),s=b.querySelector("span");if(o){v.removeAttribute("hidden");if(k)k.style.display="none";if(s)s.textContent="Zuklappen ‹";var nl=c.querySelector(".mxfd-neu");if(nl){nl.remove();c.classList.remove("n");var f=new FormData();f.append("action","mxfd_seen");f.append("_ajax_nonce","' . $n . '");f.append("k",c.getAttribute("data-k"));try{fetch("' . $u . '",{method:"POST",body:f,credentials:"same-origin"})}catch(x){}}}else{v.setAttribute("hidden","");if(k)k.style.display="";if(s)s.textContent="Lesen und antworten ›"}})})();</script>';
+	return '<script>(function(){var d=document;if(d.body.getAttribute("data-mxfd2"))return;d.body.setAttribute("data-mxfd2","1");d.addEventListener("click",function(e){var sb=e.target.closest?e.target.closest(".mxfd-send"):null;if(sb){var c2=sb.closest(".mxfd-i"),ta=c2.querySelector(".mxfd-f textarea"),ms=c2.querySelector(".mxfd-msg");if(!ta.value.trim()){ms.textContent="Bitte schreibe zuerst etwas.";return}sb.disabled=true;ms.textContent="";var g=new FormData();g.append("action","mxfd_antw");g.append("_ajax_nonce","' . $n . '");g.append("k",c2.getAttribute("data-k"));g.append("text",ta.value);fetch("' . $u . '",{method:"POST",body:g,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){sb.disabled=false;if(j&&j.success){c2.querySelector(".mxfd-al").insertAdjacentHTML("beforeend",j.data.html);ta.value="";var tg=c2.querySelector(".mxfd-tg");if(tg){var tx=j.data.n+(j.data.n===1?" Antwort":" Antworten");var lb=tg.querySelector("em");if(!lb){lb=document.createElement("em");lb.style.fontStyle="normal";tg.insertBefore(lb,tg.firstChild)}lb.textContent="💬 "+tx+" · "}}else{ms.textContent=(j&&j.data)||"Das hat nicht geklappt."}}).catch(function(){sb.disabled=false;ms.textContent="Keine Verbindung. Bitte versuche es noch einmal."});return}var b=e.target.closest?e.target.closest(".mxfd-tg"):null;if(!b)return;var c=b.closest(".mxfd-i"),v=c.querySelector(".mxfd-voll"),k=c.querySelector(".mxfd-kurz"),o=v.hasAttribute("hidden"),s=b.querySelector("span");if(o){v.removeAttribute("hidden");if(k)k.style.display="none";if(s)s.textContent="Zuklappen ‹";var nl=c.querySelector(".mxfd-neu");if(nl){nl.remove();c.classList.remove("n");var f=new FormData();f.append("action","mxfd_seen");f.append("_ajax_nonce","' . $n . '");f.append("k",c.getAttribute("data-k"));try{fetch("' . $u . '",{method:"POST",body:f,credentials:"same-origin"})}catch(x){}}}else{v.setAttribute("hidden","");if(k)k.style.display="";if(s)s.textContent="Lesen und antworten ›"}})})();</script>';
 }
+function mxfd_antwort_html( $r, $w, $uid ) {
+	$lk = function_exists( 'mxlk_btn' );
+	return '<div class="mxfd-a"><div class="mxfd-m"><b>' . esc_html( (int) $r->user_id === $uid ? 'Du' : mxco_name( $r->user_id ) ) . '</b> · ' . esc_html( date_i18n( 'j. F', strtotime( $r->datum ) ) ) . '</div><p class="mxfd-t">' . mxco_fmt_text( $r->text ) . '</p>' . ( $lk ? mxlk_btn( $w ? 'ea' : 'aa', $r->id, $r->user_id, $uid ) : '' ) . '</div>';
+}
+add_action( 'wp_ajax_mxfd_antw', function () {
+	check_ajax_referer( 'mxfd' ); global $wpdb; $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error( 'Bitte melde dich an.' ); }
+	$k = (string) wp_unslash( $_POST['k'] ?? '' ); if ( ! preg_match( '/^([aw])([0-9]+)$/', $k, $m ) ) { wp_send_json_error( 'Das hat nicht geklappt.' ); }
+	$w = 'w' === $m[1]; $id = (int) $m[2]; $text = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) );
+	if ( '' === $text ) { wp_send_json_error( 'Bitte schreibe zuerst etwas.' ); }
+	if ( ! mxco_limit( $uid, 40 ) ) { wp_send_json_error( 'Das waren gerade ziemlich viele Antworten. Bitte warte einen Moment.' ); }
+	$jetzt = current_time( 'mysql' );
+	if ( $w ) {
+		$text = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 1500 ) : substr( $text, 0, 1500 ); $te = mxco_t( 'eintrag' ); $ta = mxco_t( 'antwort' );
+		$e = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $te WHERE id=%d", $id ) ); $s = mxco_stand( $uid );
+		if ( ! $e || ! $e->geteilt ) { wp_send_json_error( 'Diesen Beitrag gibt es nicht mehr.' ); }
+		if ( ! $s || (int) $e->woche > count( $s ) ) { wp_send_json_error( 'Diese Woche ist für dich noch nicht geöffnet. Antworten kannst du, sobald du dort bist.' ); }
+		$wpdb->insert( $ta, array( 'eintrag_id' => $id, 'user_id' => $uid, 'text' => $text, 'datum' => $jetzt ), array( '%d', '%d', '%s', '%s' ) ); $nid = (int) $wpdb->insert_id;
+		if ( function_exists( 'mxco_antwort_mail' ) ) { mxco_antwort_mail( (int) $e->user_id, $uid, 'w' . $id, $text, mxco_url( array( 'woche' => (int) $e->woche ) ) . '#e' . $id ); }
+		$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $ta WHERE eintrag_id=%d", $id ) );
+	} else {
+		if ( ! function_exists( 'mxax_t' ) ) { wp_send_json_error( 'Das hat nicht geklappt.' ); }
+		$text = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 1000 ) : substr( $text, 0, 1000 );
+		$own = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT user_id FROM ' . mxax_t( 'post' ) . ' WHERE id=%d AND geloescht IS NULL', $id ) );
+		if ( ! $own ) { wp_send_json_error( 'Diesen Beitrag gibt es nicht mehr.' ); }
+		$wpdb->insert( mxax_t( 'antw' ), array( 'post_id' => $id, 'user_id' => $uid, 'text' => $text, 'datum' => $jetzt ) ); $nid = (int) $wpdb->insert_id;
+		if ( function_exists( 'mxco_antwort_mail' ) ) { mxco_antwort_mail( $own, $uid, 'a' . $id, $text, mxax_url() . '#p' . $id ); }
+		$n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxax_t( 'antw' ) . ' WHERE geloescht IS NULL AND post_id=%d', $id ) );
+	}
+	if ( ! $nid ) { wp_send_json_error( 'Das hat nicht geklappt. Bitte versuche es noch einmal.' ); }
+	$r = (object) array( 'id' => $nid, 'user_id' => $uid, 'text' => $text, 'datum' => $jetzt );
+	wp_send_json_success( array( 'html' => mxfd_antwort_html( $r, $w, $uid ), 'n' => $n ) );
+} );
 function mxfd_kurz( $t, $n ) { $t = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $t ) ) ); if ( function_exists( 'mb_strimwidth' ) ) { return mb_strimwidth( $t, 0, $n, '…' ); } return strlen( $t ) > $n ? substr( $t, 0, $n ) . '…' : $t; }
 
 // "Alles": neueste Beiträge aus Austausch und 52 Wochen gemischt
@@ -33,7 +65,7 @@ function mxfd_alles( $uid ) {
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT e.id, e.user_id, e.woche, e.text, e.datum, GREATEST(e.datum, COALESCE((SELECT MAX(a.datum) FROM ' . mxco_t( 'antwort' ) . ' a WHERE a.eintrag_id=e.id), e.datum)) AS akt FROM ' . mxco_t( 'eintrag' ) . ' e WHERE e.geteilt=1 ORDER BY akt DESC LIMIT %d', $lim ) ) as $e ) {
 		$ant = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'antwort' ) . ' WHERE eintrag_id=%d', $e->id ) );
 		$gr = mxfd_grenze( $uid, 'w' . (int) $e->id ); $nn = ( (int) $e->user_id !== $uid && (string) $e->datum > $gr ? 1 : 0 ) + (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'antwort' ) . ' WHERE eintrag_id=%d AND user_id<>%d AND datum>%s', $e->id, $uid, $gr ) );
-		$items[] = array( 'id' => (int) $e->id, 'own' => (int) $e->user_id, 'key' => 'w' . (int) $e->id, 'neu' => $nn, 'ts' => strtotime( $e->akt ), 'dt' => strtotime( $e->datum ), 'k' => 'w', 'name' => (int) $e->user_id === $uid ? 'Du' : mxco_name( $e->user_id ), 'label' => 'Woche ' . (int) $e->woche, 'text' => $e->text, 'n' => $ant, 'url' => mxco_url( array( 'ansicht' => 'lesen', 'lw' => (int) $e->woche ) ) . '#e' . (int) $e->id );
+		$items[] = array( 'wo' => (int) $e->woche, 'id' => (int) $e->id, 'own' => (int) $e->user_id, 'key' => 'w' . (int) $e->id, 'neu' => $nn, 'ts' => strtotime( $e->akt ), 'dt' => strtotime( $e->datum ), 'k' => 'w', 'name' => (int) $e->user_id === $uid ? 'Du' : mxco_name( $e->user_id ), 'label' => 'Woche ' . (int) $e->woche, 'text' => $e->text, 'n' => $ant, 'url' => mxco_url( array( 'ansicht' => 'lesen', 'lw' => (int) $e->woche ) ) . '#e' . (int) $e->id );
 	}
 	if ( function_exists( 'mxax_t' ) && get_option( 'mxax_db' ) === '2' ) {
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT p.id, p.user_id, p.thema, p.text, p.datum, GREATEST(p.datum, COALESCE((SELECT MAX(a.datum) FROM ' . mxax_t( 'antw' ) . ' a WHERE a.geloescht IS NULL AND a.post_id=p.id), p.datum)) AS akt FROM ' . mxax_t( 'post' ) . ' p WHERE p.geloescht IS NULL ORDER BY akt DESC LIMIT %d', $lim ) ) as $e ) {
@@ -53,12 +85,12 @@ function mxfd_alles( $uid ) {
 		else { $rep = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, user_id, text, datum FROM ' . mxax_t( 'antw' ) . ' WHERE geloescht IS NULL AND post_id=%d ORDER BY datum ASC', $x['id'] ) ); }
 		$h .= '<div class="mxfd-i ' . $x['k'] . ( $x['neu'] ? ' n' : '' ) . '" data-k="' . esc_attr( $x['key'] ) . '"><div class="mxfd-m"><b>' . esc_html( $x['name'] ) . '</b> · ' . esc_html( date_i18n( 'j. F', $x['dt'] ) ) . '<span class="mxfd-c">' . esc_html( $x['label'] ) . '</span>' . ( $x['neu'] ? '<span class="mxfd-neu">+' . (int) $x['neu'] . ' neu</span>' : '' ) . '</div>'
 			. '<p class="mxfd-t mxfd-kurz">' . esc_html( mxfd_kurz( $x['text'], 220 ) ) . '</p><div class="mxfd-voll" hidden><p class="mxfd-t">' . mxco_fmt_text( $x['text'] ) . '</p>';
-		foreach ( $rep as $r ) {
-			$h .= '<div class="mxfd-a"><div class="mxfd-m"><b>' . esc_html( (int) $r->user_id === $uid ? 'Du' : mxco_name( $r->user_id ) ) . '</b> · ' . esc_html( date_i18n( 'j. F', strtotime( $r->datum ) ) ) . '</div><p class="mxfd-t">' . mxco_fmt_text( $r->text ) . '</p>' . ( $lk ? mxlk_btn( $w ? 'ea' : 'aa', $r->id, $r->user_id, $uid ) : '' ) . '</div>';
-		}
-		$h .= '<p style="margin:10px 0 0"><a class="mxfd-eig" href="' . esc_url( $x['url'] ) . '">Antworten und mehr auf der Beitragsseite ›</a></p></div>'
+		$h .= '<div class="mxfd-al">'; foreach ( $rep as $r ) { $h .= mxfd_antwort_html( $r, $w, $uid ); } $h .= '</div>';
+		$st = function_exists( 'mxco_stand' ) ? mxco_stand( $uid ) : array(); $ok_antw = ! $w || ( $st && (int) $x['wo'] <= count( $st ) );
+		$h .= $ok_antw ? '<div class="mxfd-f"><textarea rows="3" maxlength="1000" placeholder="Deine Antwort ..."></textarea><button type="button" class="mxfd-send">Antwort senden</button><span class="mxfd-msg"></span></div>' : '<p class="mxk-small">Diese Woche ist für dich noch nicht geöffnet. Antworten kannst du, sobald du dort bist.</p>';
+		$h .= '<p style="margin:10px 0 0"><a class="mxfd-eig" href="' . esc_url( $x['url'] ) . '">Zur Beitragsseite (Bearbeiten, Löschen) ›</a></p></div>'
 			. ( $lk ? mxlk_btn( $w ? 'e' : 'ap', $x['id'], $x['own'], $uid ) : '' )
-			. '<p class="mxfd-n"><button type="button" class="mxfd-tg">' . ( $x['n'] ? '&#128172; ' . (int) $x['n'] . ( 1 === $x['n'] ? ' Antwort' : ' Antworten' ) . ' · ' : '' ) . '<span>Lesen und antworten &rsaquo;</span></button></p></div>';
+			. '<p class="mxfd-n"><button type="button" class="mxfd-tg">' . ( $x['n'] ? '<em style="font-style:normal">&#128172; ' . (int) $x['n'] . ( 1 === $x['n'] ? ' Antwort' : ' Antworten' ) . ' · </em>' : '' ) . '<span>Lesen und antworten &rsaquo;</span></button></p></div>';
 	}
 	if ( $more ) { $h .= '<a class="mxfd-mehr" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'as' => $n + 1 ) ) ) . '">Mehr anzeigen</a>'; }
 	return $h . mxfd_js();
