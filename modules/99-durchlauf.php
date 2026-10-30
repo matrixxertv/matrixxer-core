@@ -1,0 +1,74 @@
+<?php
+/**
+ * Matrixxer Core: Durchlauf durch "Heute für dich" (Präfix mxdl_).
+ * Führt Schritt für Schritt durch die offenen Punkte des Tages. Erledigtes wird in "Heute für dich" abgehakt,
+ * Übersprungenes kann in einem zweiten Durchlauf noch einmal angeboten werden (nur was noch offen ist).
+ * Braucht modules/86-heute.php (mxht_items).
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+function mxdl_url( $a = array() ) { return mxco_url( array( 'ansicht' => 'durchlauf' ) + $a ); }
+function mxdl_skip_liste( $uid ) { $m = get_user_meta( $uid, 'mxdl_skip', true ); return is_array( $m ) ? (array) ( $m[ current_time( 'Y-m-d' ) ] ?? array() ) : array(); }
+
+add_action( 'wp_ajax_mxdl_skip', function () {
+	check_ajax_referer( 'mxht', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+	$k = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['k'] ?? '' ) ); $d = current_time( 'Y-m-d' );
+	$l = mxdl_skip_liste( $uid );
+	if ( 'neu' === ( $_POST['wie'] ?? '' ) ) { $l = array(); } elseif ( '' !== $k && ! in_array( $k, $l, true ) ) { $l[] = $k; }
+	update_user_meta( $uid, 'mxdl_skip', array( $d => $l ) ); wp_send_json_success();
+} );
+
+function mxdl_css() {
+	return '<style>.mxdl{max-width:560px;margin:0 auto}.mxdl-bar{height:10px;border-radius:99px;background:#e6e0fa;overflow:hidden;margin:6px 0 4px}.mxdl-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#d4a63c)}'
+		. '.mxdl-z{font-size:14px;font-weight:700;color:#4b2fd0;margin:0 0 14px}.mxdl-k{padding:22px 18px;border-radius:22px;background:#fff;border:2px solid #cdbfff;box-shadow:0 8px 24px rgba(75,47,208,.12);text-align:center}'
+		. '.mxdl-g{display:inline-block;padding:3px 12px;border-radius:999px;background:#efe9ff;color:#4b2fd0;font-size:13px;font-weight:800;margin:0 0 10px}.mxdl-t{font-size:22px;line-height:1.3;font-weight:800;color:#14112b;margin:0 0 18px}'
+		. '.mxdl-b{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:15px 18px;border-radius:999px;border:0;font:800 17px/1.2 inherit;text-align:center;text-decoration:none!important;cursor:pointer}.mxdl-b.a{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important}.mxdl-b.b{background:#e8f7ec;color:#17692f!important;border:2px solid #7fcf98}.mxdl-b.c{background:#fff;color:#4b2fd0!important;border:1.5px solid #cdbfff;font-weight:700}'
+		. '.mxdl-l{list-style:none;margin:10px 0 0;padding:0;text-align:left}.mxdl-l li{padding:6px 0;border-top:1px solid #eee9fb;font-size:15px}.mxdl-back{position:sticky;top:0;z-index:30;display:block;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#4b2fd0;color:#fff!important;font-weight:800;text-align:center;text-decoration:none!important}</style>';
+}
+
+function mxdl_html( $uid ) {
+	if ( ! function_exists( 'mxht_items' ) ) { return '<div class="mxk-card"><p>Der Durchlauf ist gerade nicht verfügbar.</p></div>'; }
+	$it = mxht_items( $uid ); $sk = mxdl_skip_liste( $uid ); $tot = count( $it ); $ok = 0; $aktuell = null; $uebersp = array();
+	foreach ( $it as $x ) {
+		if ( $x['ok'] ) { $ok++; continue; }
+		if ( in_array( $x['key'], $sk, true ) ) { $uebersp[] = $x; continue; }
+		if ( ! $aktuell ) { $aktuell = $x; }
+	}
+	$pct = $tot ? (int) round( 100 * $ok / $tot ) : 0; $nonce = wp_create_nonce( 'mxht' ); $heute = function_exists( 'mxa_start_url' ) ? mxa_start_url() : mxco_url();
+	$h = mxdl_css() . '<div class="mxdl" data-n="' . esc_attr( $nonce ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-s="' . esc_url( mxdl_url() ) . '"><h3 class="mxco-h" style="text-align:center">Mein Durchlauf</h3><div class="mxdl-bar"><i style="width:' . $pct . '%"></i></div><p class="mxdl-z">' . (int) $ok . ' von ' . (int) $tot . ' erledigt' . ( $uebersp ? ' · ' . count( $uebersp ) . ' übersprungen' : '' ) . '</p>';
+	if ( ! $tot ) { return $h . '<div class="mxdl-k"><p class="mxdl-t">Hier steht noch nichts für heute.</p><a class="mxdl-b c" href="' . esc_url( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute' ) ) : mxco_url() ) . '">Was soll hier stehen?</a></div></div>'; }
+	if ( $aktuell ) {
+		$u = add_query_arg( 'dl', '1', $aktuell['u'] );
+		$h .= '<div class="mxdl-k"><span class="mxdl-g">' . esc_html( $aktuell['g'] ) . '</span><p class="mxdl-t">' . esc_html( $aktuell['t'] ) . '</p>'
+			. '<a class="mxdl-b a" href="' . esc_url( $u ) . '">Jetzt öffnen</a>'
+			. '<button type="button" class="mxdl-b b" data-a="done" data-k="' . esc_attr( $aktuell['key'] ) . '">&#10003; Erledigt</button>'
+			. '<button type="button" class="mxdl-b c" data-a="skip" data-k="' . esc_attr( $aktuell['key'] ) . '">Überspringen</button></div>'
+			. '<p class="mxk-small" style="text-align:center;margin:12px 0 0">Erledigtes wird in „Heute für dich“ abgehakt.</p>';
+	} else {
+		$h .= '<div class="mxdl-k"><p class="mxdl-t">' . ( $uebersp ? 'Durchlauf geschafft' : '&#127881; Alles geschafft für heute' ) . '</p>';
+		if ( $uebersp ) {
+			$h .= '<p class="mxk-small">Du hast ' . count( $uebersp ) . ( 1 === count( $uebersp ) ? ' Punkt' : ' Punkte' ) . ' übersprungen:</p><ul class="mxdl-l">';
+			foreach ( $uebersp as $x ) { $h .= '<li>' . esc_html( $x['t'] ) . ' <small style="color:#6a6585">· ' . esc_html( $x['g'] ) . '</small></li>'; }
+			$h .= '</ul><p></p><button type="button" class="mxdl-b a" data-a="neu">Noch einmal durchgehen (nur Offenes)</button>';
+		}
+		$h .= '</div>';
+	}
+	$h .= '<p style="text-align:center;margin:16px 0 0"><a class="mxk-btn mxk-btn2" href="' . esc_url( $heute ) . '">Zur Liste „Heute für dich“</a></p></div>';
+	$h .= '<script>(function(){var R=document.querySelector(".mxdl");if(!R||R.getAttribute("data-i"))return;R.setAttribute("data-i","1");function post(act,k,v,fn){var f=new FormData();f.append("action",act);f.append("n",R.getAttribute("data-n"));if(k)f.append("k",k);if(v)f.append("v",v);if(act==="mxdl_skip"&&v)f.append("wie",v);fetch(R.getAttribute("data-u"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){fn(j)}).catch(function(){fn(null)})}'
+		. 'R.addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;e.preventDefault();var a=b.getAttribute("data-a"),k=b.getAttribute("data-k");R.querySelectorAll("button").forEach(function(x){x.disabled=true});function weiter(j){if(j&&j.success){location.replace(R.getAttribute("data-s"))}else{R.querySelectorAll("button").forEach(function(x){x.disabled=false});alert("Das hat leider nicht geklappt. Bitte noch einmal versuchen.")}}'
+		. 'if(a==="done"){post("mxht_tick",k,"1",weiter)}else if(a==="skip"){post("mxdl_skip",k,"",weiter)}else{post("mxdl_skip","","neu",weiter)}})})();</script>';
+	return $h;
+}
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'durchlauf' === $ans ? mxdl_html( $uid ) : $x; }, 10, 3 );
+
+// Kleiner Knopf "Zurück zum Durchlauf" oben auf den Seiten, die aus dem Durchlauf geöffnet wurden
+add_filter( 'mxco_oben', function ( $h, $uid ) {
+	if ( isset( $_GET['dl'] ) && 'durchlauf' !== ( $_GET['ansicht'] ?? '' ) ) { $h .= mxdl_css() . '<a class="mxdl-back" href="' . esc_url( mxdl_url() ) . '">&larr; Zurück zum Durchlauf</a>'; }
+	return $h;
+}, 50, 2 );
+
+// Startknopf in "Heute für dich"
+function mxdl_start_html( $offen ) {
+	if ( $offen < 1 ) { return ''; }
+	return '<p style="margin:10px 0 4px"><a class="mxdl-start" href="' . esc_url( mxdl_url() ) . '" style="display:block;text-align:center;padding:12px 16px;border-radius:999px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important;font-weight:800;font-size:16px;text-decoration:none">&#9654; Durchlauf starten</a></p>';
+}
