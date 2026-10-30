@@ -154,7 +154,7 @@ function mxax_css() {
 }
 function mxax_html( $uid ) {
 	global $wpdb; $admin = current_user_can( 'manage_options' ); $themen = mxax_themen();
-	$f = isset( $_GET['thema'] ) ? sanitize_key( wp_unslash( $_GET['thema'] ) ) : ''; if ( ! isset( $themen[ $f ] ) ) { $f = ''; }
+	$f = isset( $_GET['thema'] ) ? sanitize_key( wp_unslash( $_GET['thema'] ) ) : ''; $w52 = ( 'woche52' === $f && function_exists( 'mxfd_feed52' ) ); if ( ! isset( $themen[ $f ] ) ) { $f = ''; }
 	$msg = array( 'leer' => 'Bitte schreibe zuerst etwas.', 'zuviel' => 'Das waren gerade sehr viele Beiträge. Bitte versuche es später noch einmal.', 'ok' => 'Gespeichert.', 'gemeldet' => 'Danke, wir schauen uns den Beitrag an.', 'geloescht' => 'Gelöscht. Falls das ein Versehen war, kann die Administratorin es 30 Tage lang wiederherstellen.', 'wieder' => 'Wiederhergestellt.' );
 	$am = isset( $_GET['ameld'] ) ? sanitize_key( wp_unslash( $_GET['ameld'] ) ) : '';
 	$h = mxax_css() . '<div class="mxax" id="mxax">' . ( isset( $msg[ $am ] ) ? '<p class="' . ( in_array( $am, array( 'leer', 'zuviel' ), true ) ? 'mxk-fehler' : 'mxk-msg' ) . '">' . esc_html( $msg[ $am ] ) . '</p>' : '' );
@@ -163,7 +163,8 @@ function mxax_html( $uid ) {
 	$h .= '<details class="mxk-card mxlk-nf"' . ( isset( $_GET['neu'] ) ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:17px">✍ Neuen Beitrag schreiben</summary><p class="mxk-small" style="margin-top:8px">Frag etwas, erzähl von einem Erlebnis oder teile, was dir gerade hilft. Alle in der Community können lesen und antworten. Bitte bleib freundlich.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxax_act"><input type="hidden" name="do" value="neu">' . wp_nonce_field( 'mxax_act', '_wpnonce', true, false )
 		. '<div class="mxax-k"><label>Thema<select name="neuthema">' . $o . '</select></label></div><textarea name="text" rows="4" maxlength="2000" placeholder="Was möchtest du teilen oder fragen?" required></textarea><button class="mxk-btn">Veröffentlichen</button></form></details>';
-	if ( function_exists( 'mxlk_themen_reihe' ) ) { $h .= mxlk_themen_reihe( $f, $uid ); }
+	if ( function_exists( 'mxlk_themen_reihe' ) ) { $h .= mxlk_themen_reihe( $w52 ? 'woche52' : $f, $uid ); }
+	if ( $w52 ) { $ws = function_exists( 'mxco_weeks' ) ? mxco_weeks() : array(); return $h . mxfd_feed52( $uid, $ws, count( (array) mxco_stand( $uid ) ) ) . '</div>'; }
 	if ( function_exists( 'mxem_karte' ) ) { $h .= mxem_karte( 'austausch' ); }
 	$n = max( 1, min( 10, (int) ( $_GET['aseite'] ?? 1 ) ) ); $per = 10;
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxax_t( 'post' ) . ( $f ? ' WHERE geloescht IS NULL AND thema=%s' : ' WHERE geloescht IS NULL AND %s=%s' ) . ' ORDER BY datum DESC LIMIT %d', $f ? array( $f, $per * $n + 1 ) : array( '1', '1', $per * $n + 1 ) ) );

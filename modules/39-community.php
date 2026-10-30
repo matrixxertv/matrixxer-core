@@ -192,7 +192,7 @@ add_action( 'admin_post_mxco_act', function () {
 	mxco_need_login(); check_admin_referer( 'mxco_act' );
 	global $wpdb;
 	$uid = get_current_user_id(); $do = sanitize_key( $_POST['do'] ?? '' ); $id = (int) ( $_POST['id'] ?? 0 ); $w = (int) ( $_POST['woche'] ?? 0 );
-	$ansicht = isset( $_POST['ansicht'] ) && 'tagebuch' === $_POST['ansicht'] ? array( 'ansicht' => 'tagebuch' ) : ( isset( $_POST['zurueck'] ) && 'feed' === $_POST['zurueck'] ? array( 'ansicht' => 'lesen', 'p' => 'community' ) : ( isset( $_POST['zurueck'] ) && 'lesen' === $_POST['zurueck'] ? array( 'ansicht' => 'lesen', 'lw' => $w ) : array( 'woche' => $w ) ) );
+	$ansicht = isset( $_POST['ansicht'] ) && 'tagebuch' === $_POST['ansicht'] ? array( 'ansicht' => 'tagebuch' ) : ( isset( $_POST['zurueck'] ) && 'feed' === $_POST['zurueck'] ? array( 'ansicht' => 'austausch', 'thema' => 'woche52' ) : ( isset( $_POST['zurueck'] ) && 'lesen' === $_POST['zurueck'] ? array( 'ansicht' => 'lesen', 'lw' => $w ) : array( 'woche' => $w ) ) );
 	$te = mxco_t( 'eintrag' ); $ta = mxco_t( 'antwort' );
 	$e = $id && in_array( $do, array( 'del', 'toggle', 'reply' ), true ) ? $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $te WHERE id=%d", $id ) ) : null;
 	if ( 'del' === $do && $e && (int) $e->user_id === $uid ) {
@@ -208,7 +208,7 @@ add_action( 'admin_post_mxco_act', function () {
 		}
 		$ansicht = array( 'woche' => (int) $e->woche );
 		if ( isset( $_POST['zurueck'] ) && 'lesen' === $_POST['zurueck'] ) { $ansicht = array( 'ansicht' => 'lesen', 'lw' => (int) $e->woche ); }
-		if ( isset( $_POST['zurueck'] ) && 'feed' === $_POST['zurueck'] ) { $ansicht = array( 'ansicht' => 'lesen', 'p' => 'community' ); }
+		if ( isset( $_POST['zurueck'] ) && 'feed' === $_POST['zurueck'] ) { $ansicht = array( 'ansicht' => 'austausch', 'thema' => 'woche52' ); }
 		mxco_back( $ansicht + array( 'z' => time() ), '#e' . $id );
 	} elseif ( 'replydel' === $do ) {
 		$a = $wpdb->get_row( $wpdb->prepare( "SELECT a.*, e.user_id AS eu FROM $ta a JOIN $te e ON e.id=a.eintrag_id WHERE a.id=%d", $id ) );
@@ -600,8 +600,9 @@ function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
 	if ( $wochen ) { $namen = array( 'woche' => 'Meine Woche' ); }
 	else {
 		$namen = apply_filters( 'mxco_panes_namen', array( 'neueste' => 'Neueste Beiträge', 'lesen' => 'Community-Beiträge' ) );
-		$namen = array_merge( array( 'neueste' => 'Alles' ), isset( $namen['austausch'] ) ? array( 'austausch' => 'Austausch' ) : array(), array( 'lesen' => '52 Wochen' ) ) + $namen;
-		if ( 'lesen' === $aktiv && ( ! isset( $_GET['p'] ) || 'community' !== $_GET['p'] ) ) { $aktiv = 'neueste'; }
+		$namen = array_merge( array( 'neueste' => 'Alles' ), isset( $namen['austausch'] ) ? array( 'austausch' => 'Austausch' ) : array() ) + $namen; unset( $namen['lesen'] ); // 52 Wochen ist jetzt eine Kachel im Austausch
+		if ( 'lesen' === $aktiv && isset( $_GET['p'] ) && 'community' === $_GET['p'] && isset( $namen['austausch'] ) ) { $aktiv = 'austausch'; $_GET['thema'] = 'woche52'; }
+		if ( 'lesen' === $aktiv ) { $aktiv = 'neueste'; }
 	}
 	$tabs = '<style>.mxco-pt{display:flex;gap:6px;margin:0 0 14px;padding:8px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxco-pt a{flex:1 1 0;min-width:0;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:15px;line-height:1.15}.mxco-pt a.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;border-color:#e9cf86!important;color:#241800!important}</style><div class="mxco-pt" id="mxco-pt">';
 	foreach ( $namen as $k => $n ) { $tabs .= '<a href="' . esc_url( mxco_url( 'neueste' === $k ? array( 'ansicht' => 'lesen' ) : ( 'lesen' === $k ? array( 'ansicht' => 'lesen', 'p' => 'community' ) : array( 'ansicht' => $k ) ) ) ) . '" data-p="' . $k . '" class="' . ( $k === $aktiv ? 'on' : '' ) . '">' . esc_html( $n ) . '</a>'; }

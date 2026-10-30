@@ -64,7 +64,7 @@ function mxfd_feed52( $uid, $weeks, $cur ) {
 		} else { $h .= '<p class="mxk-small">Diese Woche ist für dich noch nicht geöffnet. Antworten kannst du, sobald du dort bist.</p>'; }
 		$h .= '</div>';
 	}
-	if ( $lk && $ws && isset( $_GET['p'] ) && 'community' === $_GET['p'] ) { mxlk_markiere( 'w', array_values( $ws ) ); }
-	if ( $more ) { $h .= '<a class="mxfd-mehr" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'p' => 'community', 'fs' => $n + 1 ) ) ) . '">Mehr anzeigen</a>'; }
+	if ( $lk && $ws && true ) { mxlk_markiere( 'w', array_values( $ws ) ); }
+	if ( $more ) { $h .= '<a class="mxfd-mehr" href="' . esc_url( mxco_url( array( 'ansicht' => 'austausch', 'thema' => 'woche52', 'fs' => $n + 1 ) ) ) . '">Mehr anzeigen</a>'; }
 	return $h;
 }

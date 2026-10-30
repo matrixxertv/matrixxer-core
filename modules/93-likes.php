@@ -110,5 +110,6 @@ function mxlk_themen_reihe( $aktiv, $uid ) {
 	$neu = mxlk_neu_themen( $uid ); $h = mxlk_css() . '<div class="mxlk-tk">';
 	$h .= '<a class="mxlk-t' . ( '' === $aktiv ? ' on' : '' ) . '" href="' . esc_url( mxax_url() . '#mxax' ) . '"><i>📚</i><span>Alle Themen</span>' . ( array_sum( $neu ) ? mxlk_neu_badge( array_sum( $neu ) ) : '' ) . '</a>';
 	foreach ( mxax_themen() as $k => $n ) { $h .= '<a class="mxlk-t' . ( $k === $aktiv ? ' on' : '' ) . '" href="' . esc_url( mxax_url( array( 'thema' => $k ) ) . '#mxax' ) . '"><i>' . ( $ic[ $k ] ?? '💬' ) . '</i><span>' . esc_html( $n ) . '</span>' . mxlk_neu_badge( (int) ( $neu[ $k ] ?? 0 ) ) . '</a>'; }
+	$h .= '<a class="mxlk-t' . ( 'woche52' === $aktiv ? ' on' : '' ) . '" href="' . esc_url( mxax_url( array( 'thema' => 'woche52' ) ) . '#mxax' ) . '"><i>📅</i><span>52 Wochen</span></a>';
 	return $h . '</div>';
 }
