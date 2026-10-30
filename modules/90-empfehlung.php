@@ -150,6 +150,10 @@ function mxem_karte( $stellen ) {
 		if ( ! $wahl ) { continue; }
 		$gezeigt[ $wahl ] = 1; $P = mxem_produkte(); $p = $P[ $wahl ]; $bild = get_the_post_thumbnail_url( $wahl, 'large' ); $satz = mxem_satz( $wahl );
 		$link = '<a class="kn mxem-l" data-p="' . (int) $wahl . '" href="' . esc_url( $p['link'] ) . '" target="_blank" rel="noopener">Ansehen</a>';
+		if ( 'austausch' === $stelle ) { // im Austausch nur eine kleine Zeile mit Link, kein großes Bild
+			$h .= '<p class="mxem-z" style="margin:12px 0;padding:10px 14px;border-radius:12px;background:#f6f2ff;font-size:14px;line-height:1.4;color:#2b1b6e">&#10024; Dazu passt: <a class="mxem-l" data-p="' . (int) $wahl . '" href="' . esc_url( $p['link'] ) . '" target="_blank" rel="noopener" style="font-weight:800;color:#4b2fd0">' . esc_html( $p['name'] ) . '</a>' . ( '' !== $satz ? ' &ndash; ' . esc_html( mxfd_kurz_satz( $satz ) ) : '' ) . '</p>';
+			continue;
+		}
 		if ( 'banner' === mxem_stil() ) {
 			$h .= '<div class="mxem-b"' . ( $bild ? ' style="background-image:url(' . esc_url( $bild ) . ')"' : '' ) . '><div class="ov"></div><div class="in"><p class="la">✨ Dazu passt</p><p class="na">' . esc_html( $p['name'] ) . '</p>' . ( '' !== $satz ? '<p class="sa">' . esc_html( $satz ) . '</p>' : '' ) . $link . '</div></div>';
 		} else {
@@ -214,3 +218,5 @@ function mxem_admin_html() {
 	}
 	return $h . '<button class="mxap-btn" type="submit">Speichern</button></form>';
 }
+
+function mxfd_kurz_satz( $t ) { $t = trim( (string) $t ); $p = preg_split( '/(?<=[.!?])\s/u', $t, 2 ); $e = $p[0] ?? $t; return function_exists( 'mb_strimwidth' ) ? mb_strimwidth( $e, 0, 110, '…' ) : substr( $e, 0, 110 ); }
