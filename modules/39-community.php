@@ -192,7 +192,7 @@ add_action( 'admin_post_mxco_act', function () {
 	mxco_need_login(); check_admin_referer( 'mxco_act' );
 	global $wpdb;
 	$uid = get_current_user_id(); $do = sanitize_key( $_POST['do'] ?? '' ); $id = (int) ( $_POST['id'] ?? 0 ); $w = (int) ( $_POST['woche'] ?? 0 );
-	$ansicht = isset( $_POST['ansicht'] ) && 'tagebuch' === $_POST['ansicht'] ? array( 'ansicht' => 'tagebuch' ) : ( isset( $_POST['zurueck'] ) && 'lesen' === $_POST['zurueck'] ? array( 'ansicht' => 'lesen', 'lw' => $w ) : array( 'woche' => $w ) );
+	$ansicht = isset( $_POST['ansicht'] ) && 'tagebuch' === $_POST['ansicht'] ? array( 'ansicht' => 'tagebuch' ) : ( isset( $_POST['zurueck'] ) && 'feed' === $_POST['zurueck'] ? array( 'ansicht' => 'lesen', 'p' => 'community' ) : ( isset( $_POST['zurueck'] ) && 'lesen' === $_POST['zurueck'] ? array( 'ansicht' => 'lesen', 'lw' => $w ) : array( 'woche' => $w ) ) );
 	$te = mxco_t( 'eintrag' ); $ta = mxco_t( 'antwort' );
 	$e = $id && in_array( $do, array( 'del', 'toggle', 'reply' ), true ) ? $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $te WHERE id=%d", $id ) ) : null;
 	if ( 'del' === $do && $e && (int) $e->user_id === $uid ) {
@@ -208,6 +208,7 @@ add_action( 'admin_post_mxco_act', function () {
 		}
 		$ansicht = array( 'woche' => (int) $e->woche );
 		if ( isset( $_POST['zurueck'] ) && 'lesen' === $_POST['zurueck'] ) { $ansicht = array( 'ansicht' => 'lesen', 'lw' => (int) $e->woche ); }
+		if ( isset( $_POST['zurueck'] ) && 'feed' === $_POST['zurueck'] ) { $ansicht = array( 'ansicht' => 'lesen', 'p' => 'community' ); }
 		mxco_back( $ansicht + array( 'z' => time() ), '#e' . $id );
 	} elseif ( 'replydel' === $do ) {
 		$a = $wpdb->get_row( $wpdb->prepare( "SELECT a.*, e.user_id AS eu FROM $ta a JOIN $te e ON e.id=a.eintrag_id WHERE a.id=%d", $id ) );
@@ -400,10 +401,10 @@ function mxco_tb_form_oben( $uid, $weeks ) {
 	$h .= '<p><button class="mxk-btn">' . ( $heute ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form></div>';
 	return $h;
 }
-function mxco_tagebuch( $uid, $weeks ) {
+function mxco_tagebuch( $uid, $weeks, $ohne_form = false ) {
 	global $wpdb;
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC, id DESC LIMIT 400', $uid ) );
-	$h = mxco_tb_form_oben( $uid, $weeks ) . '<div class="mxk-card"><h3>Meine bisherigen Einträge</h3>';
+	$h = ( $ohne_form ? '' : mxco_tb_form_oben( $uid, $weeks ) ) . '<div class="mxk-card" id="tagebuch2"><h3>Meine bisherigen Einträge</h3>';
 	if ( ! $rows ) { return $h . '<p>Hier erscheinen deine Einträge, sobald du den ersten geschrieben hast.</p></div>'; }
 	$h .= '<p class="mxk-small">Nur du siehst deine privaten Einträge. Geteilte Einträge sind in der jeweiligen Woche für die Community sichtbar.</p></div>';
 	$liste = array();
@@ -465,6 +466,7 @@ function mxco_lesen( $uid, $weeks, $cur ) {
 		if ( $w > $cur ) { $h .= '<p class="mxk-small">Diese Woche ist für dich noch nicht geöffnet. Du kannst lesen, antworten geht erst, wenn du dort bist.</p>'; }
 		return $h . mxco_feed( $uid, $w, $cur, true );
 	}
+	if ( function_exists( 'mxfd_feed52' ) ) { return mxfd_feed52( $uid, $weeks, $cur ); }
 	$h = '<h3 class="mxco-h">Nach Themen</h3>'; $neu = function_exists( 'mxlk_neu_wochen' ) ? mxlk_neu_wochen( $uid ) : array(); if ( $neu ) { $h = mxlk_css() . $h; }
 	foreach ( mxco_pfade( $weeks ) as $p ) {
 		$sum = 0; $hat = false; $sn = 0;
@@ -593,20 +595,23 @@ function mxco_neueste_html( $uid ) {
 		. $blk( 'mxnb-c', '📅', 'Community', 'Die 3 neuesten geteilten Einträge aus dem 52-Wochen-Programm', $grp['woche'], 'lesen', mxco_url( array( 'ansicht' => 'lesen', 'p' => 'community' ) ), 'Noch hat niemand etwas geteilt.' );
 }
 function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
+	if ( 'tagebuch' === $aktiv ) { $aktiv = 'woche'; } // Meine Woche und Mein Journal sind jetzt eine Seite
 	$wochen = in_array( $aktiv, array( 'woche', 'tagebuch' ), true );
-	if ( $wochen ) { $namen = array( 'woche' => 'Meine Woche', 'tagebuch' => 'Mein Journal' ); }
+	if ( $wochen ) { $namen = array( 'woche' => 'Meine Woche' ); }
 	else {
 		$namen = apply_filters( 'mxco_panes_namen', array( 'neueste' => 'Neueste Beiträge', 'lesen' => 'Community-Beiträge' ) );
+		$namen = array_merge( array( 'neueste' => 'Alles' ), isset( $namen['austausch'] ) ? array( 'austausch' => 'Austausch' ) : array(), array( 'lesen' => '52 Wochen' ) ) + $namen;
 		if ( 'lesen' === $aktiv && ( ! isset( $_GET['p'] ) || 'community' !== $_GET['p'] ) ) { $aktiv = 'neueste'; }
 	}
 	$tabs = '<style>.mxco-pt{display:flex;gap:6px;margin:0 0 14px;padding:8px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxco-pt a{flex:1 1 0;min-width:0;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:15px;line-height:1.15}.mxco-pt a.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;border-color:#e9cf86!important;color:#241800!important}</style><div class="mxco-pt" id="mxco-pt">';
 	foreach ( $namen as $k => $n ) { $tabs .= '<a href="' . esc_url( mxco_url( 'neueste' === $k ? array( 'ansicht' => 'lesen' ) : ( 'lesen' === $k ? array( 'ansicht' => 'lesen', 'p' => 'community' ) : array( 'ansicht' => $k ) ) ) ) . '" data-p="' . $k . '" class="' . ( $k === $aktiv ? 'on' : '' ) . '">' . esc_html( $n ) . '</a>'; }
 	$tabs .= '</div>';
+	if ( count( $namen ) < 2 ) { $tabs = ''; }
 	$p = array();
 	foreach ( $namen as $k => $n ) {
-		if ( 'woche' === $k ) { $p[ $k ] = $kopf . $woche_html; }
+		if ( 'woche' === $k ) { $p[ $k ] = $kopf . $woche_html . mxco_tagebuch( $uid, $weeks, true ); }
 		elseif ( 'tagebuch' === $k ) { $p[ $k ] = str_replace( 'id="tagebuch"', 'id="tagebuch2"', mxco_tagebuch( $uid, $weeks ) ); }
-		elseif ( 'neueste' === $k ) { $p[ $k ] = mxco_neueste_html( $uid ); }
+		elseif ( 'neueste' === $k ) { $p[ $k ] = function_exists( 'mxfd_alles' ) ? mxfd_alles( $uid ) : mxco_neueste_html( $uid ); }
 		elseif ( 'lesen' === $k ) { $p[ $k ] = mxco_lesen( $uid, $weeks, $cur ); }
 		else { $p[ $k ] = apply_filters( 'mxco_pane_inhalt', '', $k, $uid ); }
 	}
