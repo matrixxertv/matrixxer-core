@@ -1167,10 +1167,15 @@ function mxtb_traum_phase_eigen( $phase ) {
 function mxtb_traum_status( $d ) {
 	global $wpdb; $uid = get_current_user_id(); if ( ! function_exists( 'mxtr_t' ) ) { return null; }
 	$sup = $wpdb->suppress_errors( true );
-	$r = $wpdb->get_results( $wpdb->prepare( 'SELECT art, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s', $uid, $d ), ARRAY_A );
-	if ( ! $r ) { $r = $wpdb->get_results( $wpdb->prepare( 'SELECT art, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $d ), ARRAY_A ); }
+	$r = $wpdb->get_results( $wpdb->prepare( 'SELECT art, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND (tag=%s OR DATE(datum)=%s)', $uid, $d, $d ), ARRAY_A );
+	if ( ! $r ) { $r = $wpdb->get_results( $wpdb->prepare( 'SELECT art, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND (tag=%s OR DATE(datum)=%s)', $uid, $d, $d ), ARRAY_A ); }
 	$wpdb->suppress_errors( $sup );
-	if ( ! $r ) { return array( 'nein', array() ); }
+	if ( ! $r ) {
+		// Heute: gleiche Erkennung wie die Nachtlabor-Kachel (Ortszeit, Nacht von gestern auf heute)
+		$heute = array( current_time( 'Y-m-d' ) ); if ( function_exists( 'mxco_heute' ) ) { $heute[] = mxco_heute( $uid ); }
+		if ( in_array( $d, $heute, true ) && function_exists( 'mxa_nl_ok' ) ) { $nl = mxa_nl_ok( $uid, true ); if ( is_array( $nl ) && ! empty( $nl['traum'] ) ) { return array( 'traum', array() ); } }
+		return array( 'nein', array() );
+	}
 	$echt = 0; $wirr = false; $lang = false; $klar = false;
 	foreach ( $r as $x ) { if ( 'nichts' !== $x['art'] ) { $echt++; if ( false !== strpos( (string) $x['tags'], 'verwirrung' ) ) { $wirr = true; } if ( (int) $x['l'] > 1200 ) { $lang = true; } if ( 'klar' === $x['art'] ) { $klar = true; } } }
 	if ( ! $echt ) { return array( 'nichts', array() ); }
