@@ -557,7 +557,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$kach[] = array( 'log', '📋', 'Logbuch', $log_hat );
 	if ( '' !== $dl ) { $kach[] = array( 'daily', '✅', 'Daily', function_exists( 'mxtb_hat_daten' ) && mxtb_hat_daten( 'praxis', $x, $s, $d ) ); }
 	$zypane = '';
-	if ( mxtb_ein( 'zyklus', $s ) ) { $kach[] = array( 'zyklus', '🌙', 'Zyklus', mxtb_hat_daten( 'zyklus', $x, $s, $d ) ); $zypane = '<div class="mxtb-pn mxtb-b" data-p="zyklus" style="display:none;margin-top:14px">' . str_replace( '<details class="mxtb-zr">', '<details class="mxtb-zr" open>', mxtb_zeile_oben( $d, $s, 'zyklus' ) ) . '</div>'; }
+	if ( mxtb_ein( 'zyklus', $s ) ) { $kach[] = array( 'zyklus', '🌙', 'Zyklus', mxtb_hat_daten( 'zyklus', $x, $s, $d ) ); $zypane = '<div class="mxtb-pn mxtb-b" data-p="zyklus" style="display:none;margin-top:14px">' . mxtb_zyklus_pane( $d, $s ) . '</div>'; }
 	if ( '' !== $p0 && ! in_array( $p0, array_column( $kach, 0 ), true ) ) { $p0 = ''; } if ( '' === $p0 ) { $p0 = 'tag'; } if ( '' !== $v ) { $p0 = ''; }
 	$pan = mxtb_mix_html( $teile, 'log' === $p0 );
 	$dl = str_replace( 'class="mxtb-pn mxtb-b mxtb-dl" data-p="daily"', 'class="mxtb-pn mxtb-b mxtb-dl" data-p="daily" style="display:' . ( 'daily' === $p0 ? 'block' : 'none' ) . '"', $dl );
@@ -1011,7 +1011,10 @@ function mxtb_verlauf_tag( $x, $s ) {
 	$o .= mxtb_vz( 'Praxis', esc_html( implode( ', ', $pr ) ) );
 	$mt = array(); foreach ( (array) ( $f['mi_z'] ?? array() ) as $zk => $t ) { $mt[] = esc_html( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . mxtb_vl( $t ); }
 	$o .= mxtb_vz( 'Mittel', implode( '<br>', $mt ) );
-	$o .= mxtb_vz( 'Lichtblicke und Dankbarkeit', esc_html( (string) ( $f['da_text'] ?? '' ) ) );
+	$dk = array(); foreach ( array( 'morgen' => 'Morgens', 'mittag' => 'Mittags', 'abend' => 'Abends', 'ganz' => '' ) as $dsl => $dnm ) { $dv = trim( (string) ( $f[ 'da_text_' . $dsl ] ?? '' ) ); if ( '' !== $dv ) { $dk[] = array( $dnm, $dv ); } }
+	if ( ! $dk && '' !== trim( (string) ( $f['da_text'] ?? '' ) ) ) { $dk[] = array( '', trim( (string) $f['da_text'] ) ); }
+	$dh = array(); foreach ( $dk as $dz ) { $dh[] = ( '' !== $dz[0] && count( $dk ) > 1 ? '<i>' . esc_html( $dz[0] ) . ':</i> ' : '' ) . nl2br( esc_html( $dz[1] ) ); }
+	$o .= mxtb_vz( 'Lichtblicke und Dankbarkeit', implode( '<br>', $dh ) );
 	foreach ( $s['eigene'] as $ei ) { if ( ! empty( $f[ 'e_' . $ei['id'] ] ) ) { $o .= mxtb_vz( $ei['name'], mxtb_vl( $f[ 'e_' . $ei['id'] ] ) ); } }
 	foreach ( $x['trig'] ?? array() as $t ) {
 		$kopf = ( $t['z'] ? esc_html( $t['z'] ) . ' Uhr' : 'Trigger' ) . ( $t['st'] ? ' · Stärke ' . (int) $t['st'] . '/5' : '' ) . ( $t['a'] ? ' · ' . mxtb_vl( $t['a'] ) : '' );
@@ -1212,6 +1215,24 @@ function mxtb_traum_status( $d ) {
 	if ( ! $echt ) { return array( 'nichts', array() ); }
 	$t = array(); if ( $klar ) { $t[] = 'klar'; } if ( $echt >= 2 || $lang ) { $t[] = 'viel geträumt'; } if ( $wirr ) { $t[] = 'wirr'; }
 	return array( 'traum', $t );
+}
+// Zyklus-Kachel: in klare Bereiche gegliedert
+function mxtb_zyklus_pane( $d, $s ) {
+	$ph = mxtb_phase( $d, $s ); $info = mxtb_phase_info(); $pn = mxtb_phasen(); $i = $ph ? ( $info[ $ph['phase'] ] ?? null ) : null;
+	$karte = function ( $titel, $inhalt ) { return '' === $inhalt ? '' : '<div class="mxtb-zk"><h4>' . $titel . '</h4>' . $inhalt . '</div>'; };
+	$ck = function ( $n, $l, $k ) use ( $d, $s ) { return '<label><input type="checkbox" name="' . $n . '" value="1"' . ( in_array( $d, $s[ $k ], true ) ? ' checked' : '' ) . '><span>' . $l . '</span></label>'; };
+	$o = '<style>.mxtb .mxtb-zk{background:rgba(255,255,255,.7);border:1px solid #b9a6f5;border-radius:18px;padding:12px 14px;margin:0 0 14px;box-shadow:0 2px 6px rgba(60,30,140,.10)}.mxtb .mxtb-zk h4{margin:0 0 8px;font-size:15px;color:#2b1b6e}.mxtb .mxtb-zk p{margin:0 0 8px}</style>';
+	$o .= $karte( '✏️ Heute eintragen', '<div class="mxtb-ch mxtb-3">' . $ck( 'zyk_start', 'Periode gestartet', 'zyk' ) . $ck( 'zyk_ende', 'Periode vorbei', 'pe' ) . $ck( 'zyk_ov', 'Eisprung', 'ov' ) . '</div><div class="mxtb-ch mxtb-3">' . $ck( 'zyk_in', 'Intim gewesen', 'in' ) . '</div>' . ( $ph ? '' : '<p class="mxk-small">Trage den ersten Tag deiner Periode ein, dann erscheinen Zyklustag, Phase und Anregungen.</p>' ) );
+	if ( $ph ) {
+		$o .= $karte( '🌙 Wo bist du gerade?', '<p><b>Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( mxtb_phase_fach()[ $ph['phase'] ] ) . '</b> (' . esc_html( $pn[ $ph['phase'] ] ) . ')</p><p>' . mxtb_zyklus_text( $ph ) . '</p><p><b>Heute:</b> ' . esc_html( mxtb_phase_trend( $ph ) ) . '</p>' );
+		if ( $i ) {
+			$o .= $karte( '🧬 Hormone und Gefühl', '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p>' );
+			$o .= $karte( '💭 Träume in dieser Phase', '<p>' . esc_html( mxtb_phase_traum()[ $ph['phase'] ] ) . '</p>' . mxtb_traum_phase_eigen( $ph['phase'] ) );
+			$o .= $karte( '💡 Tipps', mxtb_tipps_html( $ph ) );
+		}
+		$o .= $karte( 'ⓘ Zur Berechnung', '<p class="mxk-small">' . mxtb_zyklus_kurz( $ph ) . '<br>' . esc_html( mxtb_zyklus_basis( $ph ) ) . '. Frühere Perioden und Eisprünge kannst du über „Tag davor“ oder das Datum nachtragen. Je mehr du einträgst, desto genauer wird die Zykluslänge berechnet. Das sind allgemeine Erfahrungswerte, jeder Körper ist anders.</p>' );
+	}
+	return $o;
 }
 function mxtb_zeile_oben( $d, $s, $teil = 'beide' ) {
 	$st = 'zyklus' === $teil ? null : mxtb_traum_status( $d ); $zy = 'traum' === $teil ? false : mxtb_ein( 'zyklus', $s ); $ph = $zy ? mxtb_phase( $d, $s ) : null; if ( ! $zy && ! $st ) { return ''; }
