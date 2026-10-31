@@ -41,7 +41,7 @@ function mxa_kachel_status( $key ) {
 	if ( ! is_user_logged_in() ) { return ''; } static $c = array(); if ( isset( $c[ $key ] ) ) { return $c[ $key ]; } $u = get_current_user_id(); $t = '';
 	if ( 'woche' === $key ) { $t = mxa_woche_ok() ? '✅ Für heute erledigt' : ''; }
 	elseif ( 'beobachter' === $key && function_exists( 'mxbo_start_heute' ) ) { $t = null !== mxbo_start_heute( $u ) ? '✅ Start-Aspekt gesetzt' : ''; }
-	elseif ( 'nachtlabor' === $key ) { $r = mxa_nl_ok( $u, true ); $t = $r['ok'] ? '✅ Traum und Intention eingetragen' : ( $r['traum'] ? 'Traumjournal ✓ · Intention fehlt noch' : ( $r['vors'] ? 'Intention ✓ · Traumjournal fehlt noch' : '' ) ); }
+	elseif ( 'nachtlabor' === $key ) { $r = mxa_nl_ok( $u, true ); $t = $r['ok'] ? '✅ Traumjournal geschrieben · ✅ Intention gesetzt' : ( $r['traum'] ? '✅ Traumjournal geschrieben · Intention fehlt noch' : ( $r['vors'] ? '✅ Intention gesetzt · Traumjournal fehlt noch' : '' ) ); }
 	return $c[ $key ] = $t;
 }
 // Nachtlabor-Kachel: Traumjournal geschrieben und Intention gesetzt? Zählt nach Server- und Ortszeit; am Vormittag zählt auch die Intention vom Vorabend.
@@ -49,7 +49,10 @@ function mxa_nl_ok( $u, $detail = false ) {
 	global $wpdb; if ( ! function_exists( 'mxtr_t' ) ) { return false; }
 	$lokal = function_exists( 'mxco_heute' ) ? mxco_heute( $u ) : current_time( 'Y-m-d' ); $tage = array_values( array_unique( array( current_time( 'Y-m-d' ), $lokal ) ) );
 	$ph = implode( ',', array_fill( 0, count( $tage ), '%s' ) ); $tk = array();
-	$traum = in_array( 'm2', $tk, true ) || (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . " WHERE user_id=%d AND tag IN ($ph) LIMIT 1", array_merge( array( $u ), $tage ) ) );
+	$td = $tage; try { $z0 = new DateTimeZone( function_exists( 'mxzt_tz' ) ? mxzt_tz( $u ) : wp_timezone_string() ); if ( (int) ( new DateTime( 'now', $z0 ) )->format( 'G' ) < 12 ) { foreach ( $tage as $d ) { $td[] = gmdate( 'Y-m-d', strtotime( $d . ' -1 day' ) ); } } } catch ( Exception $e ) {}
+	$td = array_values( array_unique( $td ) ); $pt = implode( ',', array_fill( 0, count( $td ), '%s' ) ); $ta = array_merge( array( $u ), $td, $td );
+	$traum = in_array( 'm2', $tk, true ) || (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . " WHERE user_id=%d AND (tag IN ($pt) OR DATE(datum) IN ($pt)) LIMIT 1", $ta ) )
+		|| (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND (tag IN ($pt) OR DATE(datum) IN ($pt)) LIMIT 1", $ta ) );
 	$vt = $tage; try { $z = new DateTimeZone( function_exists( 'mxzt_tz' ) ? mxzt_tz( $u ) : wp_timezone_string() ); if ( (int) ( new DateTime( 'now', $z ) )->format( 'G' ) < 12 ) { foreach ( $tage as $d ) { $vt[] = gmdate( 'Y-m-d', strtotime( $d . ' -1 day' ) ); } } } catch ( Exception $e ) {}
 	$vt = array_values( array_unique( $vt ) ); $ph2 = implode( ',', array_fill( 0, count( $vt ), '%s' ) );
 	$vors = in_array( 'a5', $tk, true ) || (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND tag IN ($ph2) LIMIT 1", array_merge( array( $u ), $vt ) ) );
