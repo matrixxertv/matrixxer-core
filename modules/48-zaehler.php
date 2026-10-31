@@ -391,7 +391,7 @@ function mxz_uebersicht( $uid ) {
 	$liste = array_intersect_key( mxz_liste(), array( 'meditation' => 1 ) ); if ( ! $liste ) { return '<div class="mxk-card"><p>Es sind gerade keine Zähler aktiv.</p></div>'; }
 	$z = isset( $_GET['z'] ) ? sanitize_key( wp_unslash( $_GET['z'] ) ) : 'meditation';
 	$tabs = array( 'meditation' => '🧘 Meditation' );
-	if ( function_exists( 'mxnl_entspannen_html' ) ) { $tabs['entspannen'] = '🌀 Entspannen'; }
+	if ( function_exists( 'mxnl_entspannen_html' ) ) { $tabs['entspannen'] = '🌀 Hypnose'; }
 	if ( function_exists( 'mxz_gefuehrt_html' ) && mxz_gefuehrt_liste() ) { $tabs['gefuehrt'] = '🎧 Geführt'; }
 	if ( function_exists( 'mxat_html' ) ) { $tabs['atem'] = '🌬 Atmen'; }
 	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() ) { $tabs['stress'] = '🧘 Stress'; }

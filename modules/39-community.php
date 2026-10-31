@@ -180,7 +180,7 @@ add_action( 'admin_post_mxco_save', function () {
 	$mxco_tb = isset( $_POST['ansicht'] ) && 'tagebuch' === $_POST['ansicht'] ? array( 'ansicht' => 'tagebuch' ) : array( 'woche' => $w );
 	if ( '' === $text ) { mxco_back( $mxco_tb + array( 'meld' => 'leer' ), '#tagebuch' ); }
 	if ( ! mxco_limit( $uid ) ) { mxco_back( $mxco_tb + array( 'meld' => 'zuviel' ), '#tagebuch' ); }
-	$geteilt = empty( $_POST['geteilt'] ) ? 0 : 1; $tag = current_time( 'Y-m-d' ); $t = mxco_t( 'eintrag' );
+	$geteilt = empty( $_POST['geteilt'] ) ? 0 : 1; $tag = mxco_heute( $uid ); $t = mxco_t( 'eintrag' );
 	$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE user_id=%d AND woche=%d AND tag=%s", $uid, $w, $tag ) );
 	if ( $id ) { $wpdb->update( $t, array( 'text' => $text, 'geteilt' => $geteilt ), array( 'id' => $id ), array( '%s', '%d' ), array( '%d' ) ); }
 	else { $wpdb->insert( $t, array( 'user_id' => $uid, 'woche' => $w, 'tag' => $tag, 'text' => $text, 'geteilt' => $geteilt, 'datum' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s', '%d', '%s' ) ); }
@@ -388,17 +388,21 @@ function mxco_entry_forms( $e, $ansicht_tagebuch = false, $extra = array() ) {
 		. mxco_form( 'mxco_act', $f + array( 'do' => 'del' ), 'Löschen', 'mxk-btn mxk-btn2 mxco-sm' ) . '</div>';
 }
 
+// Heutiges Datum nach der Ortszeit der Person (Zeitzone vom Handy), damit der Tag zur richtigen Uhrzeit wechselt
+function mxco_heute( $uid = 0 ) { try { return ( new DateTime( 'now', new DateTimeZone( mxzt_tz( $uid ) ) ) )->format( 'Y-m-d' ); } catch ( Exception $e ) { return current_time( 'Y-m-d' ); } }
+function mxco_tb_erledigt( $ganz = true ) { return '<div style="margin:6px 0 12px;padding:16px;border-radius:16px;background:#e8f7ee;border:2px solid #2e9e5b;text-align:center"><div style="font-size:42px;line-height:1">✅</div><p style="margin:8px 0 0;font-size:18px;font-weight:800;color:#1a7a3d">Für heute erledigt</p><p class="mxk-small" style="margin:6px 0 0">Dein Eintrag ist gespeichert. Morgen kannst du einen neuen schreiben. Ansehen und ändern kannst du ihn unter „Mein Journal und alle Einträge“.</p></div>'; }
 function mxco_tb_form_oben( $uid, $weeks ) {
 	global $wpdb;
 	$s = mxco_stand( $uid ); $w = min( count( $s ), count( $weeks ) ); if ( $w < 1 || ! isset( $weeks[ $w ] ) ) { return ''; }
-	$heute = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND woche=%d AND tag=%s', $uid, $w, current_time( 'Y-m-d' ) ) );
+	$heute = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND woche=%d AND tag=%s', $uid, $w, mxco_heute( $uid ) ) );
 	$meld = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
 	$h = '<div class="mxk-card" id="tagebuch"><h3>Dein Journal zu Woche ' . (int) $w . ': ' . esc_html( $weeks[ $w ]['titel'] ) . '</h3><p>Hier hältst du fest, was du in dieser Woche übst und erlebst. Jeder Eintrag gehört zu deiner aktuellen Woche. Unten findest du alle bisherigen Einträge.</p>' . mxco_meldung( $meld );
+	if ( $heute ) { return $h . mxco_tb_erledigt() . '</div>'; }
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save"><input type="hidden" name="ansicht" value="tagebuch">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . (int) $w . '">';
-	$h .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . ( $heute ? esc_textarea( $heute->text ) : '' ) . '</textarea>';
+	$h .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . '' . '</textarea>';
 	$h .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
 	$h .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute ? ( $heute->geteilt ? ' checked' : '' ) : ( mxco_teilen_std() ? ' checked' : '' ) ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
-	$h .= '<p><button class="mxk-btn">' . ( $heute ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form></div>';
+	$h .= '<p><button class="mxk-btn">' . 'Eintrag speichern' . '</button></p></form></div>';
 	return $h;
 }
 function mxco_tagebuch( $uid, $weeks, $ohne_form = false ) {
@@ -540,15 +544,17 @@ function mxco_shortcode() {
 	$zwei_a = mxco_dreier( $wk );
 	// Tagebuch heute
 	global $wpdb;
-	$heute = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND woche=%d AND tag=%s', $uid, $w, current_time( 'Y-m-d' ) ) );
+	$heute = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND woche=%d AND tag=%s', $uid, $w, mxco_heute( $uid ) ) );
 	$meld = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
 	$main = isset( $main ) ? $main : '';
 	$tb = '<div class="mxk-card" id="tagebuch"><h3>Dein Journal für heute</h3>' . mxco_meldung( $meld );
+	if ( $heute ) { $tb .= mxco_tb_erledigt(); } else {
 	$tb .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . $w . '">';
-	$tb .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . ( $heute ? esc_textarea( $heute->text ) : '' ) . '</textarea>';
+	$tb .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . '' . '</textarea>';
 	$tb .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
 	$tb .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute ? ( $heute->geteilt ? ' checked' : '' ) : ( mxco_teilen_std() ? ' checked' : '' ) ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
-	$tb .= '<p><button class="mxk-btn">' . ( $heute ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button></p></form>';
+	$tb .= '<p><button class="mxk-btn">' . 'Eintrag speichern' . '</button></p></form>';
+	}
 	$tb .= '<p class="mxk-small">Du kannst jeden Tag zurückkommen und einen neuen Eintrag schreiben.</p><p><a class="mxk-btn mxk-btn2" data-go="tagebuch" href="' . esc_url( mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) . '">Mein Journal und alle Einträge</a></p></div>';
 	$main .= '<div class="mxco-zwei2"><div>' . $zwei_a . '</div><div>' . $tb . '</div></div>';
 	// Weiter: kein vorzeitiges Springen, die naechste Woche oeffnet sich von selbst

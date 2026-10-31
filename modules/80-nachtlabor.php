@@ -273,8 +273,8 @@ function mxnl_entspannen_html() {
 		. '<div class="mxe-kach"><label class="mxe-k mxe-kw"><span>🌗 Welcher Modus?</span><select name="modus"><option value="abend" selected>🌙 Abends trainieren</option><option value="tag">☀️ Tagsüber üben</option></select></label><label class="mxe-k"><span>🖼 Bilder</span><select name="bild"><option value="spirale" selected>🌀 Spirale</option><option value="lichter">✨ Lichtpunkte</option><option value="farbe">🌈 Farbfließen</option></select></label><label class="mxe-k"><span>⏱ Dauer</span><select name="dauer"><option value="3">3 Minuten</option><option value="5">5 Minuten</option><option value="10" selected>10 Minuten</option></select></label></div>'
 		. '<label class="mxkt-l" for="mxe-satz">Dein Satz</label><select id="mxe-satz">' . $opt . '</select>'
 		. '<label class="mxkt-l" for="mxe-eigen">Oder tippe deinen eigenen Satz</label><input type="text" id="mxe-eigen" maxlength="120" placeholder="zum Beispiel: Ich erwache im Traum.">'
-		. '<div style="display:flex;gap:12px;align-items:center;flex-wrap:nowrap;margin-top:14px"><div class="mxe-chips" style="margin:0"><label class="mxe-chip"><input type="checkbox" id="mxe-ton" checked><span>🔊 Klang an</span></label></div>'
-		. '<button class="mxk-btn" id="mxe-start" type="button" style="margin:0">▶ Starten</button></div></form></div>'
+		. '<div style="display:flex;gap:10px;align-items:center;flex-wrap:nowrap;margin-top:14px"><div class="mxe-chips" style="margin:0;flex:0 0 auto"><label class="mxe-chip" style="white-space:nowrap"><input type="checkbox" id="mxe-ton" checked><span style="white-space:nowrap">🔊 Klang an</span></label></div>'
+		. '<button class="mxk-btn" id="mxe-start" type="button" style="margin:0;flex:0 1 150px;width:auto;min-width:0;padding-left:14px;padding-right:14px">▶ Starten</button></div></form></div>'
 		. '<div id="mxe-buehne" role="dialog" aria-label="Entspannungs-Bildschirm"><canvas id="mxe-cv"></canvas><div id="mxe-tx" aria-live="polite"></div><button id="mxe-x" type="button">Beenden</button><div id="mxe-z"></div></div>';
 	$js = <<<'JSX'
 (function(){
