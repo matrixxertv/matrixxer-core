@@ -78,7 +78,7 @@ function mxbo_css() {
 	. '.mxbo{color:#14112b;line-height:1.55;font-size:16px}.mxbo *{box-sizing:border-box}.mxbo h2{margin:0 0 4px;font-size:22px;color:#14112b}.mxbo h3{margin:0 0 8px;font-size:18px;color:#14112b}.mxbo h4{margin:12px 0 4px;font-size:16px;color:#14112b}.mxbo p{margin:0 0 10px}'
 	. '.mxbo-lead{color:#5a567a;margin:0 0 14px!important}'
 	. '.mxbo-nav{display:flex;gap:6px;margin:0 0 12px;padding:6px;border-radius:18px;background:linear-gradient(135deg,#2a1670,#5b34d1)}.mxbo-nav button{flex:1 1 0;min-width:0;min-height:46px;border:0;border-radius:13px;background:transparent;color:#e6e1ff;font-weight:700;font-size:15px;cursor:pointer;padding:6px 4px;line-height:1.15;box-shadow:none}.mxbo-nav button.on{background:#fff;color:#2a1670}'
-	. '.mxbo-sub{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.mxbo-sub button{flex:1 1 0;min-width:0;min-height:40px;border:1px solid #b9a6f5;border-radius:999px;background:#fff;color:#4b2fd0;font-weight:700;font-size:13px;cursor:pointer;padding:6px 2px;line-height:1.15;box-shadow:none}.mxbo-sub button.on{background:#7c4dff;color:#fff;border-color:#7c4dff}'
+	. '.mxbo-sub{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.mxbo-sub button{flex:1 1 auto!important;min-width:0;padding:8px 16px!important;white-space:nowrap;font-size:14px!important}.mxbo-sub button{flex:1 1 0;min-width:0;min-height:40px;border:1px solid #b9a6f5;border-radius:999px;background:#fff;color:#4b2fd0;font-weight:700;font-size:13px;cursor:pointer;padding:6px 2px;line-height:1.15;box-shadow:none}.mxbo-sub button.on{background:#7c4dff;color:#fff;border-color:#7c4dff}'
 	. '.mxbo-pane,.mxbo-sp{display:none}.mxbo-pane.on,.mxbo-sp.on{display:block}'
 	. '.mxbo-card{background:#f5f3fb;border:1px solid #ddd5f6;border-radius:18px;padding:16px 16px 8px;margin:0 0 14px;color:#14112b}.mxbo-card.hell{background:#fff}'
 	. '.mxbo-z{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}.mxbo-z.eins{grid-template-columns:minmax(0,1fr)}.mxbo-z div{background:#fff;border:1px solid #ddd5f6;border-radius:14px;padding:8px 4px;text-align:center}.mxbo-z b{display:block;font-size:26px;line-height:1.1;color:#4b2fd0}.mxbo-z span{display:block;font-size:11.5px;color:#5a567a;line-height:1.2}.mxbo-z i{font-style:normal;font-size:18px}@media(max-width:380px){.mxbo-z{grid-template-columns:repeat(2,minmax(0,1fr))}}'
@@ -214,7 +214,7 @@ function mxbo_a_eintragen( $uid ) {
 	$css = '<style>.mxbo-st1{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#efe9ff}.mxbo-st1 span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#6a54b5}.mxbo-st1 b{font-size:19px;color:#2d1b69}.mxbo-st1 em{font-style:normal;font-size:13px;color:#5a567a;margin-left:auto}.mxbo-tag{padding:10px 14px;border-bottom:1px solid #e6e0fa}.mxbo-tag:last-child{border:0}.mxbo-th{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mxbo-th small{opacity:.7}.mxbo-ch{margin:3px 0 4px;font-size:15px;color:#2d1b69;overflow-wrap:anywhere}.mxbo-tag details summary{cursor:pointer;font-size:13px;font-weight:700;color:#5b3fc4;padding:4px 0}.mxbo-chk{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px}.mxbo-chk input{width:auto;margin:0}</style>';
 	$h = $css . ( function_exists( 'mxer_css_js' ) ? mxer_css_js() : '' ) . '<div class="mxbo-card"><h3>🎭 Heute</h3><div id="mxbo-hk">' . mxbo_hk_html( $uid ) . '</div>'
 		. '<p class="mxbo-msg" id="mxbo-tm-a"></p></div>';
-	return $h . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'aspekte' ) : '' ) . '<div class="mxbo-card hell"><h3>Verlauf</h3><div id="mxbo-vl-a">' . mxbo_verlauf_a( $uid ) . '</div></div>';
+	return $h . '<div class="mxbo-card hell"><h3>Verlauf</h3><div id="mxbo-vl-a">' . mxbo_verlauf_a( $uid ) . '</div></div>' . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'aspekte' ) : '' );
 }
 
 function mxbo_t_wissen() {
@@ -303,7 +303,7 @@ function mxbo_s_eintragen( $uid ) {
 	$h .= '</select><p class="mxbo-msg" id="mxbo-art-m" style="display:none;color:#b3261e;font-weight:700;margin:0 0 6px">Bitte wähle zuerst die Art aus.</p><button type="button" class="mxbo-go" id="mxbo-art-go" data-k="b" style="margin-top:8px">Speichern</button>'
 		. '<script>(function(){var s=document.getElementById("mxbo-art"),g=document.getElementById("mxbo-art-go"),m=document.getElementById("mxbo-art-m");if(!s||!g||g.getAttribute("data-i"))return;g.setAttribute("data-i","1");s.addEventListener("change",function(){if(s.value){g.setAttribute("data-k",s.value);m.style.display="none"}});g.addEventListener("click",function(e){if(!s.value){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();m.style.display="block"}},true)})();</script>';
 	$h .= '</div><details><summary>Was bedeutet was?</summary><div>' . $erkl . '</div></details></div>';
-	return $h . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'realitaet' ) : '' ) . ( function_exists( 'mxer_historie_html' ) ? mxer_historie_html( $uid, 's' ) : '' );
+	return $h . ( function_exists( 'mxer_historie_html' ) ? mxer_historie_html( $uid, 's' ) : '' ) . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'realitaet' ) : '' );
 }
 
 function mxbo_s_wissen() {
