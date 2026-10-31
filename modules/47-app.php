@@ -41,7 +41,7 @@ function mxa_kachel_status( $key ) {
 	if ( ! is_user_logged_in() ) { return ''; } static $c = array(); if ( isset( $c[ $key ] ) ) { return $c[ $key ]; } $u = get_current_user_id(); $t = '';
 	if ( 'woche' === $key ) { $t = mxa_woche_ok() ? '✅ Für heute erledigt' : ''; }
 	elseif ( 'beobachter' === $key && function_exists( 'mxbo_start_heute' ) ) { $t = null !== mxbo_start_heute( $u ) ? '✅ Start-Aspekt' : ''; }
-	elseif ( 'nachtlabor' === $key ) { $r = mxa_nl_ok( $u, true ); $t = $r['ok'] ? '✅ Traumjournal · ✅ Intention' : ( $r['traum'] ? '✅ Traumjournal · Intention fehlt' : ( $r['vors'] ? '✅ Intention · Traumjournal fehlt' : '' ) ); }
+	elseif ( 'nachtlabor' === $key ) { $r = mxa_nl_ok( $u, true ); $t = $r['ok'] ? "✅ Traumjournal\n✅ Intention" : ( $r['traum'] ? "✅ Traumjournal\nIntention fehlt" : ( $r['vors'] ? "✅ Intention\nTraumjournal fehlt" : '' ) ); }
 	return $c[ $key ] = $t;
 }
 // Nachtlabor-Kachel: Traumjournal geschrieben und Intention gesetzt? Zählt nach Server- und Ortszeit; am Vormittag zählt auch die Intention vom Vorabend.
@@ -103,7 +103,7 @@ function mxa_css_kacheln() {
 	. '.mxa a.mxa-k:active{background:#1e1550!important}'
 	. '.mxa-ic{font-size:28px;line-height:1;margin-bottom:10px}'
 	. '.mxa-k b{display:block;font-size:16px;line-height:1.25;color:#fff}'
-	. '.mxa-k span.mxa-u{display:block;margin-top:4px;font-size:12.5px;line-height:1.3;color:#bdb5f0}'
+	. '.mxa-k span.mxa-u{display:block;white-space:pre-line;margin-top:4px;font-size:12.5px;line-height:1.3;color:#bdb5f0}'
 	. '.mxa a.mxa-k.mxa-ok{border-color:#2e9e5b!important;box-shadow:0 0 0 1px #2e9e5b inset}.mxa a.mxa-k.mxa-ok span.mxa-u{color:#7ee2a4;font-weight:800}'
 	. '.mxa-hinweis{margin:14px 2px 0;font-size:13px;color:#a89fe0;text-align:center}'
 	. '@media(min-width:560px){.mxa-gitter{grid-template-columns:1fr 1fr 1fr}}'
@@ -150,7 +150,7 @@ function mxa_css() {
 	. '.mxa a.mxa-k:active{background:#1e1550!important}'
 	. '.mxa-ic{font-size:28px;line-height:1;margin-bottom:10px}'
 	. '.mxa-k b{display:block;font-size:16px;line-height:1.25;color:#fff}'
-	. '.mxa-k span.mxa-u{display:block;margin-top:4px;font-size:12.5px;line-height:1.3;color:#bdb5f0}'
+	. '.mxa-k span.mxa-u{display:block;white-space:pre-line;margin-top:4px;font-size:12.5px;line-height:1.3;color:#bdb5f0}'
 	. '.mxa a.mxa-k.mxa-ok{border-color:#2e9e5b!important;box-shadow:0 0 0 1px #2e9e5b inset}.mxa a.mxa-k.mxa-ok span.mxa-u{color:#7ee2a4;font-weight:800}'
 	. '.mxa-hinweis{margin:14px 2px 0;font-size:13px;color:#a89fe0;text-align:center}'
 	. '.mxa a.mxa-anm{display:inline-block;margin-top:12px;padding:12px 20px;border-radius:14px;background:linear-gradient(180deg,#7c4dff,#4b2fd0)!important;color:#fff!important;text-decoration:none!important;font-weight:700}'
