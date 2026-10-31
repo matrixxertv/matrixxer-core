@@ -41,11 +41,11 @@ function mxa_kachel_status( $key ) {
 	if ( ! is_user_logged_in() ) { return ''; } static $c = array(); if ( isset( $c[ $key ] ) ) { return $c[ $key ]; } $u = get_current_user_id(); $t = '';
 	if ( 'woche' === $key ) { $t = mxa_woche_ok() ? '✅ Für heute erledigt' : ''; }
 	elseif ( 'beobachter' === $key && function_exists( 'mxbo_start_heute' ) ) { $t = null !== mxbo_start_heute( $u ) ? '✅ Start-Aspekt gesetzt' : ''; }
-	elseif ( 'nachtlabor' === $key ) { $t = mxa_nl_ok( $u ) ? '✅ Traum und Intention eingetragen' : ''; }
+	elseif ( 'nachtlabor' === $key ) { $r = mxa_nl_ok( $u, true ); $t = $r['ok'] ? '✅ Traum und Intention eingetragen' : ( $r['n'] > 0 ? 'Heute ' . (int) $r['n'] . ' von ' . (int) $r['von'] . ' Schritten' : '' ); }
 	return $c[ $key ] = $t;
 }
 // Nachtlabor-Kachel: Traum und Intention eingetragen? Zählt nach Server- und Ortszeit; am Vormittag zählt auch die Intention vom Vorabend. Auch die Haken im Nachtlabor gelten.
-function mxa_nl_ok( $u ) {
+function mxa_nl_ok( $u, $detail = false ) {
 	global $wpdb; if ( ! function_exists( 'mxtr_t' ) ) { return false; }
 	$lokal = function_exists( 'mxco_heute' ) ? mxco_heute( $u ) : current_time( 'Y-m-d' ); $tage = array_values( array_unique( array( current_time( 'Y-m-d' ), $lokal ) ) );
 	$ph = implode( ',', array_fill( 0, count( $tage ), '%s' ) ); $tk = function_exists( 'mxnl_ticks_heute' ) ? mxnl_ticks_heute() : array();
@@ -53,6 +53,7 @@ function mxa_nl_ok( $u ) {
 	$vt = $tage; try { $z = new DateTimeZone( function_exists( 'mxzt_tz' ) ? mxzt_tz( $u ) : wp_timezone_string() ); if ( (int) ( new DateTime( 'now', $z ) )->format( 'G' ) < 12 ) { foreach ( $tage as $d ) { $vt[] = gmdate( 'Y-m-d', strtotime( $d . ' -1 day' ) ); } } } catch ( Exception $e ) {}
 	$vt = array_values( array_unique( $vt ) ); $ph2 = implode( ',', array_fill( 0, count( $vt ), '%s' ) );
 	$vors = in_array( 'a5', $tk, true ) || (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND tag IN ($ph2) LIMIT 1", array_merge( array( $u ), $vt ) ) );
+	if ( $detail ) { $x = array_unique( array_merge( $tk, $traum ? array( 'm2' ) : array(), $vors ? array( 'a5' ) : array() ) ); return array( 'ok' => $traum && $vors, 'n' => count( array_intersect( $x, array_keys( function_exists( 'mxnl_plan' ) ? mxnl_plan() : array() ) ) ), 'von' => function_exists( 'mxnl_plan' ) ? count( mxnl_plan() ) : 5 ); }
 	return $traum && $vors;
 }
 function mxa_woche_ok() {
@@ -64,7 +65,7 @@ function mxa_kacheln() {
 	// Eine gemeinsame Liste fuer Computer, Handy-Browser und App: dieselben Kacheln in derselben Reihenfolge wie die Community-Reiter
 	if ( function_exists( 'mxco_tabs_liste' ) && is_user_logged_in() ) {
 		$ic = mxa_tab_icons(); $k = array();
-		foreach ( mxco_tabs_liste() as $key => $x ) { $i = $ic[ $key ] ?? array( '✦', '' ); $ok5 = ''; $st5 = mxa_kachel_status( $key ); if ( '' !== $st5 ) { $i[1] = $st5; $ok5 = 'ok'; } $k[] = array( $i[0], $x[0], $i[1], $x[1], 'programm' === $key ? 'prog' : $ok5 ); }
+		foreach ( mxco_tabs_liste() as $key => $x ) { $i = $ic[ $key ] ?? array( '✦', '' ); $ok5 = ''; $st5 = mxa_kachel_status( $key ); if ( '' !== $st5 ) { $i[1] = $st5; $ok5 = 0 === strpos( $st5, '✅' ) ? 'ok' : ''; } $k[] = array( $i[0], $x[0], $i[1], $x[1], 'programm' === $key ? 'prog' : $ok5 ); }
 		if ( $k ) { return $k; }
 	}
 	// Auch eine gespeicherte Kachel-Liste: Tageskarte und Erfolge entfallen, Mein Bereich heisst Mein Fortschritt
@@ -116,7 +117,7 @@ function mxa_tab_icons() {
 function mxa_tab_kachel( $k, $x ) {
 	$icons = mxa_tab_icons();
 	$i = $icons[ $k ] ?? array( '✦', '' );
-	$st5 = mxa_kachel_status( $k ); if ( '' !== $st5 ) { return '<a class="mxa-k mxa-ok" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div><span class="mxa-u">' . esc_html( $st5 ) . '</span></a>'; }
+	$st5 = mxa_kachel_status( $k ); if ( '' !== $st5 ) { return '<a class="mxa-k' . ( 0 === strpos( $st5, '✅' ) ? ' mxa-ok' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div><span class="mxa-u">' . esc_html( $st5 ) . '</span></a>'; }
 	return '<a class="mxa-k' . ( 'programm' === $k ? ' mxa-prog' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . ( $i[1] ? '<span class="mxa-u">' . esc_html( $i[1] ) . '</span>' : '' ) . '</a>';
 }
 add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {

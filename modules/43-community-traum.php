@@ -818,22 +818,22 @@ add_filter( 'mxco_tabs', function ( $t ) {
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'traum' === $ans ? mxtr_html( $uid ) : $x; }, 10, 3 );
 
 // ---------------------------------------------------------------------------
-// Erinnerungs-Mail (stuendlicher Lauf, sendet nur morgens zwischen 7 und 11 Uhr)
+// Erinnerungs-Mail: jeden Morgen um 9 Uhr Ortszeit der Person (stuendlicher Lauf), egal ob schon etwas eingetragen ist
 // ---------------------------------------------------------------------------
 add_action( 'init', function () { if ( ! wp_next_scheduled( 'mxtr_cron' ) ) { wp_schedule_event( time() + 300, 'hourly', 'mxtr_cron' ); } } );
 add_action( 'mxtr_cron', 'mxtr_erinnern' );
 function mxtr_erinnern( $stunde = null ) {
-	$h = null === $stunde ? (int) current_time( 'G' ) : (int) $stunde;
-	if ( $h < 7 || $h > 11 ) { return 0; }
-	global $wpdb; $heute = current_time( 'Y-m-d' ); $n = 0;
-	$ids = get_users( array( 'meta_key' => 'mxtr_mail', 'meta_value' => '1', 'fields' => 'ID', 'number' => 300 ) );
+	$n = 0;
+	$ids = get_users( array( 'meta_key' => 'mxtr_mail', 'meta_value' => '1', 'fields' => 'ID', 'number' => 500 ) );
 	foreach ( $ids as $uid ) {
 		$uid = (int) $uid;
+		$z = (string) get_user_meta( $uid, 'mx_tz', true ); try { $tz = new DateTimeZone( function_exists( 'mxzt_ok' ) && mxzt_ok( $z ) ? $z : wp_timezone_string() ); } catch ( Exception $e ) { $tz = wp_timezone(); }
+		$jetzt = new DateTime( 'now', $tz ); $h = null === $stunde ? (int) $jetzt->format( 'G' ) : (int) $stunde; $heute = $jetzt->format( 'Y-m-d' );
+		if ( $h < 9 || $h > 12 ) { continue; } // ab 9 Uhr; falls der Lauf sich verspätet, noch bis kurz vor 13 Uhr
 		if ( get_user_meta( $uid, 'mxtr_mail_tag', true ) === $heute ) { continue; }
-		if ( $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) ) ) { continue; }
 		update_user_meta( $uid, 'mxtr_mail_tag', $heute );
 		$u = get_userdata( $uid ); if ( ! $u ) { continue; }
-		wp_mail( $u->user_email, 'Was hast du heute Nacht erlebt?', 'Hallo ' . mxco_name( $uid ) . ",\n\nhalte kurz fest, was du heute Nacht erlebt hast, solange du dich noch erinnerst. Auch „nichts erinnert“ zählt.\n\n" . mxco_url( array( 'ansicht' => 'traum' ) ) . "\n\nDiese Erinnerung kannst du im Reiter Traumprotokoll jederzeit ausschalten." );
+		wp_mail( $u->user_email, 'Was hast du heute Nacht erlebt?', 'Guten Morgen ' . mxco_name( $uid ) . ",\n\nhalte kurz fest, was du heute Nacht erlebt hast, solange du dich noch erinnerst. Auch „nichts erinnert“ zählt.\n\n" . mxco_url( array( 'ansicht' => 'traum' ) ) . "\n\nDiese Erinnerung kannst du im Reiter Traumprotokoll jederzeit ausschalten." );
 		$n++;
 	}
 	return $n;
