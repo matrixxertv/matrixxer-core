@@ -41,8 +41,19 @@ function mxa_kachel_status( $key ) {
 	if ( ! is_user_logged_in() ) { return ''; } static $c = array(); if ( isset( $c[ $key ] ) ) { return $c[ $key ]; } $u = get_current_user_id(); $t = '';
 	if ( 'woche' === $key ) { $t = mxa_woche_ok() ? '✅ Für heute erledigt' : ''; }
 	elseif ( 'beobachter' === $key && function_exists( 'mxbo_start_heute' ) ) { $t = null !== mxbo_start_heute( $u ) ? '✅ Start-Aspekt gesetzt' : ''; }
-	elseif ( 'nachtlabor' === $key && function_exists( 'mxht_traum_heute' ) && function_exists( 'mxht_vorsatz_heute' ) ) { $t = ( mxht_traum_heute( $u ) && mxht_vorsatz_heute( $u ) ) ? '✅ Traum und Intention eingetragen' : ''; }
+	elseif ( 'nachtlabor' === $key ) { $t = mxa_nl_ok( $u ) ? '✅ Traum und Intention eingetragen' : ''; }
 	return $c[ $key ] = $t;
+}
+// Nachtlabor-Kachel: Traum und Intention eingetragen? Zählt nach Server- und Ortszeit; am Vormittag zählt auch die Intention vom Vorabend. Auch die Haken im Nachtlabor gelten.
+function mxa_nl_ok( $u ) {
+	global $wpdb; if ( ! function_exists( 'mxtr_t' ) ) { return false; }
+	$lokal = function_exists( 'mxco_heute' ) ? mxco_heute( $u ) : current_time( 'Y-m-d' ); $tage = array_values( array_unique( array( current_time( 'Y-m-d' ), $lokal ) ) );
+	$ph = implode( ',', array_fill( 0, count( $tage ), '%s' ) ); $tk = function_exists( 'mxnl_ticks_heute' ) ? mxnl_ticks_heute() : array();
+	$traum = in_array( 'm2', $tk, true ) || (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . " WHERE user_id=%d AND tag IN ($ph) LIMIT 1", array_merge( array( $u ), $tage ) ) );
+	$vt = $tage; try { $z = new DateTimeZone( function_exists( 'mxzt_tz' ) ? mxzt_tz( $u ) : wp_timezone_string() ); if ( (int) ( new DateTime( 'now', $z ) )->format( 'G' ) < 12 ) { foreach ( $tage as $d ) { $vt[] = gmdate( 'Y-m-d', strtotime( $d . ' -1 day' ) ); } } } catch ( Exception $e ) {}
+	$vt = array_values( array_unique( $vt ) ); $ph2 = implode( ',', array_fill( 0, count( $vt ), '%s' ) );
+	$vors = in_array( 'a5', $tk, true ) || (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND tag IN ($ph2) LIMIT 1", array_merge( array( $u ), $vt ) ) );
+	return $traum && $vors;
 }
 function mxa_woche_ok() {
 	static $ok = null; if ( null !== $ok ) { return $ok; } if ( ! is_user_logged_in() || ! function_exists( 'mxco_heute' ) || ! function_exists( 'mxco_t' ) ) { return $ok = false; }
