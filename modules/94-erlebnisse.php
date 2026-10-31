@@ -215,7 +215,7 @@ function mxer_historie_inner( $uid, $g = 's' ) {
 		}
 		$h .= '</details>';
 	}
-	return $h . '</div></div>';
+	return $h . '</div>';
 }
 
 // ---------------------------------------------------------------------------
