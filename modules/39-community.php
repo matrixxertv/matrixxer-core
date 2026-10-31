@@ -574,7 +574,7 @@ function mxco_shortcode() {
 	$main .= '<div class="mxco-zwei2"><div>' . $zwei_a . '</div><div>' . $tb . '</div></div>';
 	$nach = '';
 	if ( function_exists( 'mxem_karte' ) ) { $nach .= mxem_karte( 'woche' ); }
-	return mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div><!--MXCO_TB-->' . $nach . mxco_programm_spalten( $weeks, $cur, $w ) );
+	return mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div><!--MXCO_TB-->' . mxco_programm_spalten( $weeks, $cur, $w ) . $nach );
 }
 
 

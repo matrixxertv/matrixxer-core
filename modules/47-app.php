@@ -36,11 +36,17 @@ function mxa_standard() {
 	$k[] = array( '🔮', 'Frage der Woche an FLUX', 'Deine Frage, FLUX antwortet', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'flux' ) ) : home_url( '/deine-fragen-an-flux/' ) );
 	return $k;
 }
+// Journal im 52-Wochen-Programm für heute schon geschrieben? (Ortszeit der Person)
+function mxa_woche_ok() {
+	static $ok = null; if ( null !== $ok ) { return $ok; } if ( ! is_user_logged_in() || ! function_exists( 'mxco_heute' ) || ! function_exists( 'mxco_t' ) ) { return $ok = false; }
+	global $wpdb; $u = get_current_user_id();
+	return $ok = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $u, mxco_heute( $u ) ) ) > 0;
+}
 function mxa_kacheln() {
 	// Eine gemeinsame Liste fuer Computer, Handy-Browser und App: dieselben Kacheln in derselben Reihenfolge wie die Community-Reiter
 	if ( function_exists( 'mxco_tabs_liste' ) && is_user_logged_in() ) {
 		$ic = mxa_tab_icons(); $k = array();
-		foreach ( mxco_tabs_liste() as $key => $x ) { $i = $ic[ $key ] ?? array( '✦', '' ); $k[] = array( $i[0], $x[0], $i[1], $x[1], 'programm' === $key ? 'prog' : '' ); }
+		foreach ( mxco_tabs_liste() as $key => $x ) { $i = $ic[ $key ] ?? array( '✦', '' ); if ( 'woche' === $key && mxa_woche_ok() ) { $i[1] = '✅ Für heute erledigt'; } $k[] = array( $i[0], $x[0], $i[1], $x[1], 'programm' === $key ? 'prog' : '' ); }
 		if ( $k ) { return $k; }
 	}
 	// Auch eine gespeicherte Kachel-Liste: Tageskarte und Erfolge entfallen, Mein Bereich heisst Mein Fortschritt
@@ -91,6 +97,7 @@ function mxa_tab_icons() {
 function mxa_tab_kachel( $k, $x ) {
 	$icons = mxa_tab_icons();
 	$i = $icons[ $k ] ?? array( '✦', '' );
+	if ( 'woche' === $k && mxa_woche_ok() ) { return '<a class="mxa-k" href="' . esc_url( $x[1] ) . '" style="border-color:#2e9e5b!important"><div><div class="mxa-ic">📅</div><b>' . esc_html( $x[0] ) . '</b></div><span class="mxa-u" style="color:#7ee2a4;font-weight:800">✅ Für heute erledigt</span></a>'; }
 	return '<a class="mxa-k' . ( 'programm' === $k ? ' mxa-prog' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . ( $i[1] ? '<span class="mxa-u">' . esc_html( $i[1] ) . '</span>' : '' ) . '</a>';
 }
 add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
