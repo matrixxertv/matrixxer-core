@@ -37,6 +37,13 @@ function mxa_standard() {
 	return $k;
 }
 // Journal im 52-Wochen-Programm für heute schon geschrieben? (Ortszeit der Person)
+function mxa_kachel_status( $key ) {
+	if ( ! is_user_logged_in() ) { return ''; } static $c = array(); if ( isset( $c[ $key ] ) ) { return $c[ $key ]; } $u = get_current_user_id(); $t = '';
+	if ( 'woche' === $key ) { $t = mxa_woche_ok() ? '✅ Für heute erledigt' : ''; }
+	elseif ( 'beobachter' === $key && function_exists( 'mxbo_start_heute' ) ) { $t = null !== mxbo_start_heute( $u ) ? '✅ Start-Aspekt gesetzt' : ''; }
+	elseif ( 'nachtlabor' === $key && function_exists( 'mxht_traum_heute' ) && function_exists( 'mxht_vorsatz_heute' ) ) { $t = ( mxht_traum_heute( $u ) && mxht_vorsatz_heute( $u ) ) ? '✅ Traum und Intention eingetragen' : ''; }
+	return $c[ $key ] = $t;
+}
 function mxa_woche_ok() {
 	static $ok = null; if ( null !== $ok ) { return $ok; } if ( ! is_user_logged_in() || ! function_exists( 'mxco_heute' ) || ! function_exists( 'mxco_t' ) ) { return $ok = false; }
 	global $wpdb; $u = get_current_user_id();
@@ -46,7 +53,7 @@ function mxa_kacheln() {
 	// Eine gemeinsame Liste fuer Computer, Handy-Browser und App: dieselben Kacheln in derselben Reihenfolge wie die Community-Reiter
 	if ( function_exists( 'mxco_tabs_liste' ) && is_user_logged_in() ) {
 		$ic = mxa_tab_icons(); $k = array();
-		foreach ( mxco_tabs_liste() as $key => $x ) { $i = $ic[ $key ] ?? array( '✦', '' ); if ( 'woche' === $key && mxa_woche_ok() ) { $i[1] = '✅ Für heute erledigt'; } $k[] = array( $i[0], $x[0], $i[1], $x[1], 'programm' === $key ? 'prog' : '' ); }
+		foreach ( mxco_tabs_liste() as $key => $x ) { $i = $ic[ $key ] ?? array( '✦', '' ); $ok5 = ''; $st5 = mxa_kachel_status( $key ); if ( '' !== $st5 ) { $i[1] = $st5; $ok5 = 'ok'; } $k[] = array( $i[0], $x[0], $i[1], $x[1], 'programm' === $key ? 'prog' : $ok5 ); }
 		if ( $k ) { return $k; }
 	}
 	// Auch eine gespeicherte Kachel-Liste: Tageskarte und Erfolge entfallen, Mein Bereich heisst Mein Fortschritt
@@ -82,6 +89,7 @@ function mxa_css_kacheln() {
 	. '.mxa-ic{font-size:28px;line-height:1;margin-bottom:10px}'
 	. '.mxa-k b{display:block;font-size:16px;line-height:1.25;color:#fff}'
 	. '.mxa-k span.mxa-u{display:block;margin-top:4px;font-size:12.5px;line-height:1.3;color:#bdb5f0}'
+	. '.mxa a.mxa-k.mxa-ok{border-color:#2e9e5b!important;box-shadow:0 0 0 1px #2e9e5b inset}.mxa a.mxa-k.mxa-ok span.mxa-u{color:#7ee2a4;font-weight:800}'
 	. '.mxa-hinweis{margin:14px 2px 0;font-size:13px;color:#a89fe0;text-align:center}'
 	. '@media(min-width:560px){.mxa-gitter{grid-template-columns:1fr 1fr 1fr}}'
 	. '.mxa-comm{max-width:none;padding:0;margin:0 0 16px}.mxa-comm .mxa-gitter{grid-template-columns:repeat(2,1fr)}@media(min-width:700px){.mxa-comm .mxa-gitter{grid-template-columns:repeat(4,1fr)}}.mxa-comm a.mxa-k{min-height:104px;padding:14px}.mxa-comm .mxa-ic{font-size:24px;margin-bottom:6px}'
@@ -97,7 +105,7 @@ function mxa_tab_icons() {
 function mxa_tab_kachel( $k, $x ) {
 	$icons = mxa_tab_icons();
 	$i = $icons[ $k ] ?? array( '✦', '' );
-	if ( 'woche' === $k && mxa_woche_ok() ) { return '<a class="mxa-k" href="' . esc_url( $x[1] ) . '" style="border-color:#2e9e5b!important"><div><div class="mxa-ic">📅</div><b>' . esc_html( $x[0] ) . '</b></div><span class="mxa-u" style="color:#7ee2a4;font-weight:800">✅ Für heute erledigt</span></a>'; }
+	$st5 = mxa_kachel_status( $k ); if ( '' !== $st5 ) { return '<a class="mxa-k mxa-ok" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div><span class="mxa-u">' . esc_html( $st5 ) . '</span></a>'; }
 	return '<a class="mxa-k' . ( 'programm' === $k ? ' mxa-prog' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . ( $i[1] ? '<span class="mxa-u">' . esc_html( $i[1] ) . '</span>' : '' ) . '</a>';
 }
 add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
@@ -128,6 +136,7 @@ function mxa_css() {
 	. '.mxa-ic{font-size:28px;line-height:1;margin-bottom:10px}'
 	. '.mxa-k b{display:block;font-size:16px;line-height:1.25;color:#fff}'
 	. '.mxa-k span.mxa-u{display:block;margin-top:4px;font-size:12.5px;line-height:1.3;color:#bdb5f0}'
+	. '.mxa a.mxa-k.mxa-ok{border-color:#2e9e5b!important;box-shadow:0 0 0 1px #2e9e5b inset}.mxa a.mxa-k.mxa-ok span.mxa-u{color:#7ee2a4;font-weight:800}'
 	. '.mxa-hinweis{margin:14px 2px 0;font-size:13px;color:#a89fe0;text-align:center}'
 	. '.mxa a.mxa-anm{display:inline-block;margin-top:12px;padding:12px 20px;border-radius:14px;background:linear-gradient(180deg,#7c4dff,#4b2fd0)!important;color:#fff!important;text-decoration:none!important;font-weight:700}'
 	. '.mxa a.mxa-traum{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#120c2e!important;border:1px solid rgba(243,223,166,.4);color:#f3dfa6!important;text-decoration:none!important;font-size:14px}'
