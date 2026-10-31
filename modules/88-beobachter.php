@@ -658,6 +658,15 @@ foreach ( array( 'tadd', 'tdel' ) as $mxbo_a ) {
 	} );
 }
 
+// Haelt jeden Reiter-Inhalt in sich geschlossen: ueberzaehlige </div> entfernen, fehlende ergaenzen (Scripts bleiben unberuehrt)
+function mxbo_bal( $html ) {
+	$teile = preg_split( '#(<script\b.*?</script>)#is', (string) $html, -1, PREG_SPLIT_DELIM_CAPTURE ); $tiefe = 0; $o = '';
+	foreach ( $teile as $i => $t ) {
+		if ( 1 === $i % 2 ) { $o .= $t; continue; }
+		$o .= preg_replace_callback( '#<div\b[^>]*>|</div\s*>#i', function ( $m ) use ( &$tiefe ) { if ( '/' === $m[0][1] ) { if ( $tiefe <= 0 ) { return ''; } $tiefe--; return $m[0]; } $tiefe++; return $m[0]; }, $t );
+	}
+	return $o . str_repeat( '</div>', max( 0, $tiefe ) );
+}
 function mxbo_html() {
 	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
 	$js = '<script>(function(){var R=document.getElementById("mxbo");if(!R||R.getAttribute("data-js"))return;R.setAttribute("data-js","1");var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxbo' ) ) . ';'
@@ -703,11 +712,11 @@ function mxbo_html() {
 	return mxbo_css() . '<div class="mxbo" id="mxbo"><h2>🎭 Beobachter</h2><p class="mxbo-lead"><b>Du willst die Matrix verlassen und Herr über deine Realität werden? Dann ist das hier der erste Schritt, und es gibt keinen Weg daran vorbei. Nur wer sich selbst genau kennt, kann die Muster erkennen, die ihn festhalten.</b></p><p class="mxbo-lead">Hier findest du die wichtigste Übung im ganzen Programm: Wer sich selbst beobachtet, hört auf, Zuschauer seines Lebens zu sein, und wird zum Gestalter seiner Realität.</p>'
 		. '<div class="mxbo-nav" role="tablist"><button type="button" data-t="aspekte">🎭 Aspekte</button><button type="button" data-t="spruenge">🔀 Realitätssprünge</button></div>'
 		. '<div class="mxbo-pane" data-t="aspekte">' . $sub6
-		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_a_eintragen( $uid ) . '</div><div class="mxbo-sp" data-s="glaub">' . mxbo_glaub_pane( $uid ) . '</div><div class="mxbo-sp" data-s="fuehr">' . mxbo_fuehr_pane( $uid ) . '</div><div class="mxbo-sp" data-s="trigger">' . mxbo_trigger_pane( $uid ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_a_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_a_werkzeug() . '</div>'
-		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-a">' . mxbo_auswertung_html( $uid, 'a' ) . '</div></div>' . '' . '</div>'
+		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_bal( mxbo_a_eintragen( $uid ) ) . '</div><div class="mxbo-sp" data-s="glaub">' . mxbo_bal( mxbo_glaub_pane( $uid ) ) . '</div><div class="mxbo-sp" data-s="fuehr">' . mxbo_bal( mxbo_fuehr_pane( $uid ) ) . '</div><div class="mxbo-sp" data-s="trigger">' . mxbo_bal( mxbo_trigger_pane( $uid ) ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_bal( mxbo_a_wissen() ) . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_bal( mxbo_a_werkzeug() ) . '</div>'
+		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-a">' . mxbo_bal( mxbo_auswertung_html( $uid, 'a' ) ) . '</div></div>' . '' . '</div>'
 		. '<div class="mxbo-pane" data-t="spruenge">' . $sub
-		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_s_eintragen( $uid ) . '</div>' . ( $erl ? '<div class="mxbo-sp" data-s="erlebt">' . mxer_pane( $uid ) . '</div>' : '' ) . '<div class="mxbo-sp" data-s="wissen">' . mxbo_s_wissen() . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_s_werkzeug() . '</div>'
-		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_auswertung_html( $uid, 's' ) . '</div></div>' . '' . '</div>'
+		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_bal( mxbo_s_eintragen( $uid ) ) . '</div>' . ( $erl ? '<div class="mxbo-sp" data-s="erlebt">' . mxbo_bal( mxer_pane( $uid ) ) . '</div>' : '' ) . '<div class="mxbo-sp" data-s="wissen">' . mxbo_bal( mxbo_s_wissen() ) . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_bal( mxbo_s_werkzeug() ) . '</div>'
+		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_bal( mxbo_auswertung_html( $uid, 's' ) ) . '</div></div>' . '' . '</div>'
 		. '<p class="mxk-small" style="text-align:center;margin:14px 0 4px">🔒 Deine Einträge sieht nur du. Nur was du selbst mit 🌍 teilst, sehen andere.</p></div>' . $js;
 }
 
