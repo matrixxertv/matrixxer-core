@@ -40,7 +40,7 @@ function mxa_standard() {
 function mxa_kachel_status( $key ) {
 	if ( ! is_user_logged_in() ) { return ''; } static $c = array(); if ( isset( $c[ $key ] ) ) { return $c[ $key ]; } $u = get_current_user_id(); $t = '';
 	if ( 'woche' === $key ) { $t = mxa_woche_ok() ? '✅ Für heute erledigt' : ''; }
-	elseif ( 'beobachter' === $key && function_exists( 'mxbo_start_heute' ) ) { $t = null !== mxbo_start_heute( $u ) ? '✅ Start-Aspekt gesetzt' : ''; }
+	elseif ( 'beobachter' === $key && function_exists( 'mxbo_start_heute' ) ) { $t = null !== mxbo_start_heute( $u ) ? '✅ Start-Aspekt' : ''; }
 	elseif ( 'nachtlabor' === $key ) { $r = mxa_nl_ok( $u, true ); $t = $r['ok'] ? '✅ Traumjournal · ✅ Intention' : ( $r['traum'] ? '✅ Traumjournal · Intention fehlt' : ( $r['vors'] ? '✅ Intention · Traumjournal fehlt' : '' ) ); }
 	return $c[ $key ] = $t;
 }
