@@ -295,13 +295,15 @@ function mxco_info_html( $weeks, $mit_warum = true, $aus = false, $rahmen = fals
 
 // Zwei Spalten zum Ausklappen ganz unten auf Woche & Journal: Ueber das Programm / Das Programm im Detail
 function mxco_programm_spalten( $weeks, $cur, $w ) {
-	$css = '<style>.mxco-psp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0 0;align-items:start}@media(max-width:760px){.mxco-psp{grid-template-columns:1fr}}'
+	$css = '<style>.mxco-psp{display:block;margin:18px 0 0}'
 		. '.mxco-psp>details{border-radius:16px;border:1px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);line-height:1.5}'
 		. '.mxco-psp>details>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-weight:700;font-size:17px}'
 		. '.mxco-psp>details>summary::-webkit-details-marker{display:none}.mxco-psp>details>summary::after{content:"\25BE";transition:transform .2s}.mxco-psp>details[open]>summary::after{transform:rotate(180deg)}'
 		. '.mxco-psp .mxco-psp-in{padding:0 18px 16px}.mxco-psp .mxco-psp-in .mxco-info{margin:0;padding:0;border:0;background:none;box-shadow:none}.mxco-psp .mxco-psp-in h4{margin:14px 0 6px}.mxco-psp .mxco-psp-in ul{margin:0;padding-left:20px}.mxco-psp .mxco-psp-in li{margin:0 0 5px}.mxco-psp li.mxco-zu a{opacity:.65}.mxco-psp li.mxco-an a{font-weight:800}</style>';
-	$h = $css . '<div class="mxco-psp" id="programm"><details><summary><span>&#128214; Über das Programm</span></summary><div class="mxco-psp-in">' . mxco_info_html( $weeks, true ) . '</div></details>';
-	$h .= '<details><summary><span>&#128198; Das Programm im Detail</span></summary><div class="mxco-psp-in"><p class="mxk-small">Alle 52 Wochen nach Themen geordnet. Du bist in Woche ' . (int) $cur . '. Was noch vor dir liegt, kannst du schon lesen.</p>';
+	$h = mxco_info_html( $weeks, true, false, false, true ) . $css . '<div class="mxco-psp" id="programm"><details><summary><span>&#128214; Über das Programm</span></summary><div class="mxco-psp-in">'
+		. '<p>Jede Woche bekommst du einen <b>Impuls</b>, eine kleine <b>Aufgabe</b> und eine <b>Frage</b>. Du schreibst auf, was du erlebst, entweder nur für dich in deinem Journal oder zum Austausch mit anderen. Du gehst in deinem eigenen Tempo.</p>'
+		. '<h4>So funktioniert es</h4><div class="mxco-kg"><div class="mxco-kt"><span class="ki">&#128275;</span><b>Jede Woche neu</b><p>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</p></div><div class="mxco-kt"><span class="ki">&#128274;</span><b>Dein Journal ist privat</b><p>Es bleibt privat, wenn du es nicht ausdrücklich teilst.</p></div><div class="mxco-kt"><span class="ki">&#128172;</span><b>Austausch</b><p>Du kannst geteilte Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</p></div></div>'
+		. '<h4>Die 52 Wochen nach Themen</h4><p class="mxk-small">Du bist in Woche ' . (int) $cur . '. Was noch vor dir liegt, kannst du schon lesen.</p>';
 	$last = -1;
 	foreach ( $weeks as $n => $x ) {
 		if ( $x['pfad_nr'] !== $last ) {
@@ -390,7 +392,7 @@ function mxco_entry_forms( $e, $ansicht_tagebuch = false, $extra = array() ) {
 
 // Heutiges Datum nach der Ortszeit der Person (Zeitzone vom Handy), damit der Tag zur richtigen Uhrzeit wechselt
 function mxco_heute( $uid = 0 ) { try { return ( new DateTime( 'now', new DateTimeZone( mxzt_tz( $uid ) ) ) )->format( 'Y-m-d' ); } catch ( Exception $e ) { return current_time( 'Y-m-d' ); } }
-function mxco_tb_erledigt( $ganz = true ) { return '<div style="margin:6px 0 12px;padding:16px;border-radius:16px;background:#e8f7ee;border:2px solid #2e9e5b;text-align:center"><div style="font-size:42px;line-height:1">✅</div><p style="margin:8px 0 0;font-size:18px;font-weight:800;color:#1a7a3d">Für heute erledigt</p><p class="mxk-small" style="margin:6px 0 0">Dein Eintrag ist gespeichert. Morgen kannst du einen neuen schreiben. Ansehen und ändern kannst du ihn unter „Mein Journal und alle Einträge“.</p></div>'; }
+function mxco_tb_erledigt( $ganz = true ) { return '<div style="margin:6px 0 12px;padding:16px;border-radius:16px;background:#e8f7ee;border:2px solid #2e9e5b;text-align:center"><div style="font-size:42px;line-height:1">✅</div><p style="margin:8px 0 0;font-size:18px;font-weight:800;color:#1a7a3d">Für heute erledigt</p><p class="mxk-small" style="margin:6px 0 0">Dein Eintrag ist gespeichert. Morgen kannst du einen neuen schreiben. Ansehen und ändern kannst du ihn unten unter „Meine bisherigen Einträge“.</p></div>'; }
 function mxco_tb_form_oben( $uid, $weeks ) {
 	global $wpdb;
 	$s = mxco_stand( $uid ); $w = min( count( $s ), count( $weeks ) ); if ( $w < 1 || ! isset( $weeks[ $w ] ) ) { return ''; }
@@ -405,12 +407,21 @@ function mxco_tb_form_oben( $uid, $weeks ) {
 	$h .= '<p><button class="mxk-btn">' . 'Eintrag speichern' . '</button></p></form></div>';
 	return $h;
 }
+function mxco_tagebuch_kachel( $uid, $weeks ) {
+	$x = mxco_tagebuch( $uid, $weeks, 'kachel' ); if ( '' === $x ) { return ''; }
+	return '<style>.mxco-tbk{margin:14px 0 0;border-radius:16px;border:1px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10)}.mxco-tbk>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-weight:700;font-size:17px}.mxco-tbk>summary::-webkit-details-marker{display:none}.mxco-tbk>summary::after{content:"\25BE";transition:transform .2s}.mxco-tbk[open]>summary::after{transform:rotate(180deg)}.mxco-tbk>.mxco-tbk-in{padding:0 14px 14px}</style><details class="mxco-tbk" id="tagebuch2"><summary><span>&#128211; Meine bisherigen Einträge</span></summary><div class="mxco-tbk-in">' . $x . '</div></details>';
+}
 function mxco_tagebuch( $uid, $weeks, $ohne_form = false ) {
 	global $wpdb;
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC, id DESC LIMIT 400', $uid ) );
+	if ( 'kachel' === $ohne_form ) {
+		if ( ! $rows ) { return '<p class="mxk-small">Hier erscheinen deine Einträge, sobald du den ersten geschrieben hast.</p>'; }
+		$h = '<p class="mxk-small">Nur du siehst deine privaten Einträge. Geteilte Einträge sind in der jeweiligen Woche für die Community sichtbar. Hier kannst du Einträge auch ändern.</p>';
+	} else {
 	$h = ( $ohne_form ? '' : mxco_tb_form_oben( $uid, $weeks ) ) . '<div class="mxk-card" id="tagebuch2"><h3>Meine bisherigen Einträge</h3>';
 	if ( ! $rows ) { return $h . '<p>Hier erscheinen deine Einträge, sobald du den ersten geschrieben hast.</p></div>'; }
 	$h .= '<p class="mxk-small">Nur du siehst deine privaten Einträge. Geteilte Einträge sind in der jeweiligen Woche für die Community sichtbar.</p></div>';
+	}
 	$liste = array();
 	foreach ( $rows as $e ) {
 		$wt = isset( $weeks[ $e->woche ] ) ? $weeks[ $e->woche ]['titel'] : '';
@@ -520,8 +531,12 @@ function mxco_shortcode() {
 	if ( ! isset( $weeks[ $w ] ) ) { $w = $cur; }
 	$wk = $weeks[ $w ]; $streak = mxco_streak( $uid );
 	$aktiv = in_array( $ans, array_merge( array( 'tagebuch', 'lesen' ), array_keys( apply_filters( 'mxco_panes_namen', array() ) ) ), true ) ? $ans : 'woche'; $kopf = '';
-	// Kopf
-	$kopf .= '<div class="mxk-card mxco-head"><div class="mxk-row"><span><b>Woche ' . $w . ' von ' . $max . '</b>' . ( $wk['pfad'] ? ' · Pfad ' . (int) $wk['pfad_nr'] . ': ' . esc_html( $wk['pfad'] ) : '' ) . '</span><span class="mxk-small">' . ( $streak >= 2 ? esc_html( $streak ) . ' Tage in Folge dabei' : '' ) . '</span></div>' . mxk_bar( (int) round( 100 * $cur / $max ) ) . '</div>';
+	// Kopf: auch wann die nächste Woche aufgeht und wie viele gerade in dieser Woche sind
+	global $wpdb; $kz = '';
+	if ( $w === $cur && $cur < $max ) { $kz .= '<p class="mxk-small" style="margin:8px 0 0">Woche ' . ( $cur + 1 ) . ' öffnet sich am <b>' . esc_html( mxco_datum( $s[ $cur - 1 ] + mxco_max_sek() ) ) . '</b>.</p>'; }
+	$anz = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxco_aktuell' AND meta_value=%d", $w ) );
+	if ( $anz >= 2 ) { $kz .= '<p class="mxk-small" style="margin:4px 0 0">' . ( $w === $cur ? 'Du und ' . ( $anz - 1 ) . ( 2 === $anz ? ' weitere Person sind' : ' weitere Personen sind' ) . ' gerade in dieser Woche.' : $anz . ' Personen sind gerade in dieser Woche.' ) . '</p>'; }
+	$kopf .= '<div class="mxk-card mxco-head"><div class="mxk-row"><span><b>Woche ' . $w . ' von ' . $max . '</b>' . ( $wk['pfad'] ? ' · Pfad ' . (int) $wk['pfad_nr'] . ': ' . esc_html( $wk['pfad'] ) : '' ) . '</span><span class="mxk-small">' . ( $streak >= 2 ? esc_html( $streak ) . ' Tage in Folge dabei' : '' ) . '</span></div>' . mxk_bar( (int) round( 100 * $cur / $max ) ) . $kz . '</div>';
 	// Wochenliste (Seitenspalte)
 	$cnt = mxco_counts();
 	$liste = '<details class="mxco-liste"><summary>Alle Wochen</summary>';
@@ -555,22 +570,11 @@ function mxco_shortcode() {
 	$tb .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute ? ( $heute->geteilt ? ' checked' : '' ) : ( mxco_teilen_std() ? ' checked' : '' ) ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
 	$tb .= '<p><button class="mxk-btn">' . 'Eintrag speichern' . '</button></p></form>';
 	}
-	$tb .= '<p class="mxk-small">Du kannst jeden Tag zurückkommen und einen neuen Eintrag schreiben.</p><p><a class="mxk-btn mxk-btn2" data-go="tagebuch" href="' . esc_url( mxco_url( array( 'ansicht' => 'tagebuch' ) ) ) . '">Mein Journal und alle Einträge</a></p></div>';
+	$tb .= '</div>';
 	$main .= '<div class="mxco-zwei2"><div>' . $zwei_a . '</div><div>' . $tb . '</div></div>';
-	// Weiter: kein vorzeitiges Springen, die naechste Woche oeffnet sich von selbst
-	$inf = '';
-	if ( $w === $cur && $cur < $max ) {
-		$last_ts = $s[ $cur - 1 ];
-		$inf .= '<div class="mxk-card mxco-weiter"><p class="mxk-small" style="margin:0">Woche ' . ( $cur + 1 ) . ' öffnet sich am <b>' . esc_html( mxco_datum( $last_ts + mxco_max_sek() ) ) . '</b>. Bis dahin hast du Zeit für diese Woche.</p></div>';
-	}
-	// Mitglieder in dieser Woche
-	$anz = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxco_aktuell' AND meta_value=%d", $w ) );
-	$an = '';
-	if ( $anz >= 2 ) { $an = '<div class="mxk-card mxco-anz"><p class="mxk-small" style="margin:0">' . ( $w === $cur ? 'Du und ' . ( $anz - 1 ) . ( 2 === $anz ? ' weitere Person sind' : ' weitere Personen sind' ) . ' gerade in dieser Woche.' : $anz . ' Personen sind gerade in dieser Woche.' ) . '</p></div>'; }
-	if ( $inf && $an ) { $main .= '<div class="mxco-zwei2 mxco-info2"><div>' . $inf . '</div><div>' . $an . '</div></div>'; } else { $main .= $inf . $an; }
-	$main .= mxco_beitraege_kachel();
-	if ( function_exists( 'mxem_karte' ) ) { $main .= mxem_karte( 'woche' ); }
-	return mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div>' . mxco_programm_spalten( $weeks, $cur, $w ) );
+	$nach = '';
+	if ( function_exists( 'mxem_karte' ) ) { $nach .= mxem_karte( 'woche' ); }
+	return mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div><!--MXCO_TB-->' . $nach . mxco_programm_spalten( $weeks, $cur, $w ) );
 }
 
 
@@ -616,7 +620,7 @@ function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
 	if ( count( $namen ) < 2 ) { $tabs = ''; }
 	$p = array();
 	foreach ( $namen as $k => $n ) {
-		if ( 'woche' === $k ) { $p[ $k ] = $kopf . $woche_html . mxco_tagebuch( $uid, $weeks, true ); }
+		if ( 'woche' === $k ) { $tbk = mxco_tagebuch_kachel( $uid, $weeks ); $p[ $k ] = $kopf . ( false !== strpos( $woche_html, '<!--MXCO_TB-->' ) ? str_replace( '<!--MXCO_TB-->', $tbk, $woche_html ) : $woche_html . $tbk ); }
 		elseif ( 'tagebuch' === $k ) { $p[ $k ] = str_replace( 'id="tagebuch"', 'id="tagebuch2"', mxco_tagebuch( $uid, $weeks ) ); }
 		elseif ( 'neueste' === $k ) { $p[ $k ] = function_exists( 'mxfd_alles' ) ? mxfd_alles( $uid ) : mxco_neueste_html( $uid ); }
 		elseif ( 'lesen' === $k ) { $p[ $k ] = mxco_lesen( $uid, $weeks, $cur ); }
