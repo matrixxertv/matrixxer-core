@@ -108,21 +108,23 @@ add_action( 'wp_ajax_mxbo_aki', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
 	$id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) ); $e = mxbo_alle( $uid ); $x = null; foreach ( $e as $y ) { if ( ( $y['id'] ?? '' ) === $id && '' !== $id && 'a' === $y['k'] ) { $x = $y; } }
 	if ( ! $x ) { wp_send_json_error( 'Diesen Eintrag finde ich nicht mehr.' ); }
-	if ( ! empty( $x['ki']['as'] ) ) { wp_send_json_success( array( 'html' => mxbo_aki_inner( $x ) ) ); }
+	if ( ! empty( $x['ki']['as'] ) && ! empty( $x['ki']['sp'] ) ) { wp_send_json_success( array( 'html' => mxbo_aki_inner( $x ) ) ); }
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
 	$heute = wp_date( 'Y-m-d' ); $lim = get_user_meta( $uid, 'mxbo_ki_tag', true ); $lim = is_array( $lim ) ? $lim : array(); $n = (int) ( $lim[ $heute ] ?? 0 );
 	if ( $n >= 8 && ! user_can( $uid, 'manage_options' ) ) { wp_send_json_error( 'Für heute reichen die Vorschläge. Morgen geht es weiter.' ); }
 	$txt = 'Aspekt: ' . $x['w'] . "\n" . ( ! empty( $x['o'] ) ? 'Wo, mit wem oder wann: ' . $x['o'] . "\n" : '' ) . ( '' !== (string) $x['t'] ? 'Was los war: ' . $x['t'] : '' );
-	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Sie hat einen Aspektwechsel eingetragen. Schreibe genau drei Zeilen auf Deutsch, per Du, warm und konkret, jeweils ein Satz mit höchstens 40 Wörtern. Format exakt:\n"
+	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Sie hat einen Aspektwechsel eingetragen. Schreibe genau fünf Zeilen auf Deutsch, per Du, warm und konkret, jeweils ein Satz mit höchstens 40 Wörtern. Format exakt:\n"
 		. "ASPEKT: <ein Satz: was dieser Aspekt in der Situation schützen oder erreichen wollte>\n"
 		. "BEOBACHTER: <ein Satz: wie der Beobachter, der über allen Aspekten steht, die Situation von oben wahrnimmt, ohne sich zu identifizieren>\n"
 		. "WAHRES SELBST: <ein Satz: was in dieser Situation eine gute Reaktion gewesen wäre, aus dem wahren Selbst heraus: ruhig, klar, liebevoll>\n"
+		. "SPIEGEL: <ein Satz: was dir diese Situation über dein eigenes Leben, ein altes Thema oder ein inneres Muster spiegeln könnte, als Möglichkeit formuliert, nicht als Tatsache>\n"
+		. "WARUM: <ein Satz: warum du dir diese Situation vielleicht erschaffst, also welche Einladung oder Lernaufgabe darin liegen könnte, als Möglichkeit formuliert>\n"
 		. "Stütze dich nur auf die Angaben und erfinde nichts. Keine Warnhinweise, keine Diagnosen, keine Fragen, kein weiterer Text.";
 	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $txt ) ), 400, 'aspekte' );
 	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
-	$as = $be = $ws = ''; if ( preg_match( '/ASPEKT:\s*(.+)/u', (string) $out, $m ) ) { $as = trim( $m[1] ); } if ( preg_match( '/BEOBACHTER:\s*(.+)/u', (string) $out, $m ) ) { $be = trim( $m[1] ); } if ( preg_match( '/WAHRES SELBST:\s*(.+)/u', (string) $out, $m ) ) { $ws = trim( $m[1] ); }
-	if ( '' === $as || '' === $be || '' === $ws ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte versuche es gleich noch einmal.' ); }
-	$e = mxbo_alle( $uid ); $neu = null; foreach ( $e as $i => $y ) { if ( ( $y['id'] ?? '' ) === $id ) { $e[ $i ]['ki'] = array( 'as' => mxbo_kurz( $as, 400 ), 'be' => mxbo_kurz( $be, 400 ), 'ws' => mxbo_kurz( $ws, 400 ), 'ts' => time() ); $neu = $e[ $i ]; } }
+	$as = $be = $ws = $sp = $wa = ''; if ( preg_match( '/SPIEGEL:\\s*(.+)/u', (string) $out, $m ) ) { $sp = trim( $m[1] ); } if ( preg_match( '/WARUM:\\s*(.+)/u', (string) $out, $m ) ) { $wa = trim( $m[1] ); } if ( preg_match( '/ASPEKT:\s*(.+)/u', (string) $out, $m ) ) { $as = trim( $m[1] ); } if ( preg_match( '/BEOBACHTER:\s*(.+)/u', (string) $out, $m ) ) { $be = trim( $m[1] ); } if ( preg_match( '/WAHRES SELBST:\s*(.+)/u', (string) $out, $m ) ) { $ws = trim( $m[1] ); }
+	if ( '' === $as || '' === $be || '' === $ws || '' === $sp || '' === $wa ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte versuche es gleich noch einmal.' ); }
+	$e = mxbo_alle( $uid ); $neu = null; foreach ( $e as $i => $y ) { if ( ( $y['id'] ?? '' ) === $id ) { $e[ $i ]['ki'] = array( 'as' => mxbo_kurz( $as, 400 ), 'be' => mxbo_kurz( $be, 400 ), 'ws' => mxbo_kurz( $ws, 400 ), 'sp' => mxbo_kurz( $sp, 400 ), 'wa' => mxbo_kurz( $wa, 400 ), 'ts' => time() ); $neu = $e[ $i ]; } }
 	if ( ! $neu ) { wp_send_json_error( 'Diesen Eintrag finde ich nicht mehr.' ); }
 	mxbo_speichern( $uid, $e ); $lim[ $heute ] = $n + 1; update_user_meta( $uid, 'mxbo_ki_tag', array_slice( $lim, -3, null, true ) );
 	wp_send_json_success( array( 'html' => mxbo_aki_inner( $neu ) ) );
@@ -237,7 +239,8 @@ function mxbo_oa_zusatz( $x ) {
 function mxbo_aki_inner( $x ) {
 	$ki = is_array( $x['ki'] ?? null ) ? $x['ki'] : array();
 	if ( ! empty( $ki['as'] ) ) {
-		return '<div class="mxbo-tip" style="margin:8px 0 0;font-size:14px"><b>🎭 Was der Aspekt wollte:</b> ' . esc_html( $ki['as'] ) . '<br><b>👁 Sicht des Beobachters:</b> ' . esc_html( $ki['be'] ) . '<br><b>✨ Gute Reaktion aus dem wahren Selbst:</b> ' . esc_html( $ki['ws'] ) . '</div>';
+		return '<div class="mxbo-tip" style="margin:8px 0 0;font-size:14px"><b>🎭 Was der Aspekt wollte:</b> ' . esc_html( $ki['as'] ) . '<br><b>👁 Sicht des Beobachters:</b> ' . esc_html( $ki['be'] ) . '<br><b>✨ Gute Reaktion aus dem wahren Selbst:</b> ' . esc_html( $ki['ws'] ) . ( ! empty( $ki['sp'] ) ? '<br><b>🪞 Was dir das spiegelt:</b> ' . esc_html( $ki['sp'] ) . '<br><b>🌱 Warum du dir diese Situation erschaffst:</b> ' . esc_html( $ki['wa'] ) : '' ) . '</div>'
+			. ( empty( $ki['sp'] ) ? '<button type="button" class="mxbo-go mxbo-sm" data-act="aki" data-id="' . esc_attr( $x['id'] ) . '" style="background:#efe9ff;color:#4b2fd0;margin:6px 0 0;width:auto;padding:6px 12px">🪞 Spiegel ergänzen</button>' : '' );
 	}
 	return '<button type="button" class="mxbo-go mxbo-sm" data-act="aki" data-id="' . esc_attr( $x['id'] ) . '" style="background:#efe9ff;color:#4b2fd0;margin:6px 0 0;width:auto;padding:6px 12px">💡 Kurzanalyse</button>';
 }
@@ -649,7 +652,8 @@ function mxbo_t_liste_html( $uid ) {
 		if ( ! empty( $t['st'] ) ) { $h .= '<small>Stärke: ' . (int) $t['st'] . ' von 5</small>'; }
 		$tid = $r['d'] . '|' . mxbo_t_id( $r['d'], $t ); $ki = is_array( $t['ki'] ?? null ) ? $t['ki'] : array();
 		if ( ! empty( $ki['du'] ) ) {
-			$h .= '<div class="mxbo-tip" style="margin-top:8px"><b>💡 Aus deiner Sicht</b> wäre die optimale Reaktion gewesen: ' . esc_html( $ki['du'] ) . '<br><b>✨ Aus Sicht deines wahren Selbst</b> wäre die optimale Reaktion gewesen: ' . esc_html( $ki['ws'] ) . '</div>';
+			$h .= '<div class="mxbo-tip" style="margin-top:8px"><b>💡 Aus deiner Sicht</b> wäre die optimale Reaktion gewesen: ' . esc_html( $ki['du'] ) . '<br><b>✨ Aus Sicht deines wahren Selbst</b> wäre die optimale Reaktion gewesen: ' . esc_html( $ki['ws'] ) . ( ! empty( $ki['sp'] ) ? '<br><b>🪞 Was dir das spiegelt:</b> ' . esc_html( $ki['sp'] ) . '<br><b>🌱 Warum du dir diese Situation erschaffst:</b> ' . esc_html( $ki['wa'] ) : '' ) . '</div>';
+			if ( empty( $ki['sp'] ) ) { $h .= '<button type="button" class="mxbo-go" data-act="tki" data-tid="' . esc_attr( $tid ) . '" style="background:#efe9ff;color:#4b2fd0;margin-top:8px">🪞 Spiegel ergänzen</button>'; }
 		} else { $h .= '<button type="button" class="mxbo-go" data-act="tki" data-tid="' . esc_attr( $tid ) . '" style="background:#efe9ff;color:#4b2fd0;margin-top:8px">💡 Reaktions-Vorschlag</button>'; }
 		$h .= '<button type="button" class="mxbo-go" data-act="tedit" style="background:#efe9ff;color:#4b2fd0;margin-top:6px">✏️ Bearbeiten</button>'
 			. '<div class="mxbo-ted" style="display:none;margin-top:8px">'
@@ -706,24 +710,26 @@ add_action( 'wp_ajax_mxbo_tki', function () {
 	foreach ( (array) ( $e[ $d ]['trig'] ?? array() ) as $i => $t ) { if ( is_array( $t ) && mxbo_t_id( $d, $t + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) === $id ) { $ix = $i; break; } }
 	if ( $ix < 0 ) { wp_send_json_error( 'Diesen Trigger finde ich nicht mehr.' ); }
 	$t = $e[ $d ]['trig'][ $ix ] + array( 'z' => '', 'a' => array(), 'was' => '', 're' => '', 'da' => '', 'st' => 0, 'asp' => '', 'wu' => '' );
-	if ( ! empty( $t['ki']['du'] ) ) { wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) ); }
+	if ( ! empty( $t['ki']['du'] ) && ! empty( $t['ki']['sp'] ) ) { wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) ); }
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
 	$heute = wp_date( 'Y-m-d' ); $lim = get_user_meta( $uid, 'mxbo_ki_tag', true ); $lim = is_array( $lim ) ? $lim : array(); $n = (int) ( $lim[ $heute ] ?? 0 );
 	if ( $n >= 5 && ! user_can( $uid, 'manage_options' ) ) { wp_send_json_error( 'Für heute reichen die Vorschläge (5 pro Tag). Morgen geht es weiter.' ); }
 	$txt = "Was hat getriggert: " . $t['was'] . "\n" . ( $t['a'] ? 'Auslöser: ' . implode( ', ', (array) $t['a'] ) . "\n" : '' ) . ( '' !== $t['re'] ? 'Meine Reaktion: ' . $t['re'] . "\n" : '' ) . ( '' !== $t['da'] ? 'Darunter lag: ' . $t['da'] . "\n" : '' ) . ( '' !== (string) $t['asp'] ? 'Reagiert hat der Aspekt: ' . $t['asp'] . "\n" : '' ) . ( ! empty( $t['st'] ) ? 'Stärke: ' . (int) $t['st'] . ' von 5' : '' );
-	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Sie hat einen Trigger eingetragen. Schreibe genau zwei Zeilen auf Deutsch, per Du, warm und konkret, jeweils ein Satz mit höchstens 40 Wörtern. Format exakt:\n"
+	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Sie hat einen Trigger eingetragen. Schreibe genau vier Zeilen auf Deutsch, per Du, warm und konkret, jeweils ein Satz mit höchstens 40 Wörtern. Format exakt:\n"
 		. "DEINE SICHT: <ein Satz: was in dieser Situation aus Sicht der Person (und des Aspekts, in dem sie war, falls genannt) eine gute, machbare Reaktion gewesen wäre>\n"
 		. "WAHRES SELBST: <ein Satz: was das wahre Selbst, also ruhig, klar, liebevoll und aus dem Beobachter heraus, in dieser Situation gesagt oder getan hätte>\n"
+		. "SPIEGEL: <ein Satz: was dir dieser Trigger über dein eigenes Leben, ein altes Thema oder ein inneres Muster spiegeln könnte, als Möglichkeit formuliert, nicht als Tatsache>\n"
+		. "WARUM: <ein Satz: warum du dir diese Situation vielleicht erschaffst, also welche Einladung oder Lernaufgabe darin liegen könnte, als Möglichkeit formuliert>\n"
 		. "Stütze dich nur auf die Angaben und erfinde nichts. Keine Warnhinweise, keine Diagnosen, keine Fragen, kein weiterer Text.";
 	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $txt ) ), 400, 'trigger' );
 	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
-	$du = ''; $ws = ''; if ( preg_match( '/DEINE SICHT:\s*(.+)/u', (string) $out, $m ) ) { $du = trim( $m[1] ); } if ( preg_match( '/WAHRES SELBST:\s*(.+)/u', (string) $out, $m ) ) { $ws = trim( $m[1] ); }
-	if ( '' === $du || '' === $ws ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte versuche es gleich noch einmal.' ); }
+	$du = ''; $ws = ''; $sp = ''; $wa = ''; if ( preg_match( '/SPIEGEL:\\s*(.+)/u', (string) $out, $m ) ) { $sp = trim( $m[1] ); } if ( preg_match( '/WARUM:\\s*(.+)/u', (string) $out, $m ) ) { $wa = trim( $m[1] ); } if ( preg_match( '/DEINE SICHT:\s*(.+)/u', (string) $out, $m ) ) { $du = trim( $m[1] ); } if ( preg_match( '/WAHRES SELBST:\s*(.+)/u', (string) $out, $m ) ) { $ws = trim( $m[1] ); }
+	if ( '' === $du || '' === $ws || '' === $sp || '' === $wa ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte versuche es gleich noch einmal.' ); }
 	// Wichtig: die KI braucht lange. Darum Einträge JETZT frisch laden, sonst überschreibt der alte Stand alles, was inzwischen eingetragen wurde
 	$e = mxtb_eintraege(); $ix = -1;
 	foreach ( (array) ( $e[ $d ]['trig'] ?? array() ) as $i => $t2 ) { if ( is_array( $t2 ) && mxbo_t_id( $d, $t2 + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) === $id ) { $ix = $i; break; } }
 	if ( $ix < 0 ) { wp_send_json_error( 'Diesen Trigger finde ich nicht mehr.' ); }
-	$e[ $d ]['trig'][ $ix ]['ki'] = array( 'du' => mxbo_kurz( $du, 400 ), 'ws' => mxbo_kurz( $ws, 400 ), 'ts' => time() ); mxtb_eintraege_save( $e );
+	$e[ $d ]['trig'][ $ix ]['ki'] = array( 'du' => mxbo_kurz( $du, 400 ), 'ws' => mxbo_kurz( $ws, 400 ), 'sp' => mxbo_kurz( $sp, 400 ), 'wa' => mxbo_kurz( $wa, 400 ), 'ts' => time() ); mxtb_eintraege_save( $e );
 	$lim[ $heute ] = $n + 1; update_user_meta( $uid, 'mxbo_ki_tag', array_slice( $lim, -7, 7, true ) );
 	wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
 } );
