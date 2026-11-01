@@ -47,7 +47,7 @@ add_action( 'wp_footer', function () {
  function lang(f){var t=0;f.querySelectorAll("textarea").forEach(function(e){t+=e.value.trim().length});return t}
  function sammel(f){return felder(f).map(function(e){return{n:e.name,v:e.value}})}
  function bind(f){if(f.getAttribute("data-mxdr"))return;var k=key(f);if(!k||!f.querySelector("textarea"))return;f.setAttribute("data-mxdr","1");
-var lk=P+k,dirty=false,fertig=false;
+var lk=P+k,dirty=false,fertig=false,touched=false;
  function lokal(){return JSON.parse(ls(function(){return localStorage.getItem(lk)})||"null")}
  function setzen(o){ls(function(){localStorage.setItem(lk,JSON.stringify(o))})}
  function weg(){ls(function(){localStorage.removeItem(lk)});ax({do:"del",k:k})}
@@ -56,9 +56,9 @@ var n=document.createElement("p");n.className="mxk-small mxdr-n";n.style.cssText
 // beim Laden: gefüllt vom Server -> Entwurf überflüssig; leer -> Entwurf zurückholen (lokal oder vom Server, der neuere)
 if(lang(f)>0){weg()}else{var l=lokal();ax({do:"get",k:k},function(s){var b=l;if(s&&(!b||(s.t*1000)>(b.t||0)))b=s&&{t:s.t*1000,f:s.f};if(b&&b.f&&b.f.some(function(x){return x.v&&x.v.length>2})&&Date.now()-(b.t||0)<12*36e5&&lang(f)===0)anwenden(b)})}
  function merk(){dirty=true;var o={t:Date.now(),f:sammel(f)};if(lang(f)>0)setzen(o);else ls(function(){localStorage.removeItem(lk)})}
-var tm=null;f.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(merk,800)});f.addEventListener("change",merk);
+var tm=null;f.addEventListener("input",function(e){if(!e.isTrusted)return;touched=true;clearTimeout(tm);tm=setTimeout(merk,800)});f.addEventListener("change",function(e){if(!e.isTrusted)return;touched=true;merk()});
 setInterval(function(){if(!dirty||fertig||!document.body.contains(f))return;dirty=false;if(lang(f)>0)ax({do:"save",k:k,f:JSON.stringify(sammel(f))})},30000);
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&lang(f)>0&&!fertig){setzen({t:Date.now(),f:sammel(f)});ax({do:"save",k:k,f:JSON.stringify(sammel(f))})}});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&touched&&lang(f)>0&&!fertig){setzen({t:Date.now(),f:sammel(f)});ax({do:"save",k:k,f:JSON.stringify(sammel(f))})}});
 f.addEventListener("submit",function(){if(lang(f)>0){setzen({t:Date.now(),f:sammel(f)});ls(function(){localStorage.setItem(P+"sub",JSON.stringify({k:k,t:Date.now()}))});ax({do:"save",k:k,f:JSON.stringify(sammel(f))})}})}
 // Nach einem Speichern: Die nächste Seite lädt innerhalb weniger Sekunden und zeigt keinen Fehler -> Entwurf löschen
 var sub=JSON.parse(ls(function(){return localStorage.getItem(P+"sub")})||"null");
