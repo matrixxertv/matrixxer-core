@@ -41,7 +41,7 @@ function mxsr_erzeugen( $uid, $wer, $kontext = '', $modus = 'chat' ) {
 	$erl = array(); foreach ( array_keys( mxan_quellen() ) as $k ) { $erl[ $k ] = in_array( $k, $q, true ); }
 	$d = mxan_sammeln( $uid, true, $erl, $seit );
 	if ( mb_strlen( $d ) < 450 ) { set_transient( $lock, 1, 20 * MINUTE_IN_SECONDS ); return ''; }
-	$d = mb_substr( $d, 0, 9000 );
+	$d = mb_substr( $d, 0, 18000 ); // das Logbuch steht am Ende der Daten, deshalb großzügig
 	$nm = 'alma' === $wer ? 'Alma' : 'Luna';
 	$sys = 'Du bist ' . $nm . ', die persönliche Begleiterin von {{NAME}} in der Matrixxer Academy. {{NAME}} beginnt gerade eine neue Sitzung mit dir. Du bekommst unten alles, was {{NAME}} seit eurer letzten Sitzung selbst eingetragen hat (Logbuch, Traumjournal, Beobachter mit Aspekten, Triggern und Glaubenssätzen, 52-Wochen-Journal und mehr), nur die Bereiche, die sie für dich freigegeben hat.' . "\n\n"
 		. 'Schreibe daraus einen kurzen Rückblick: höchstens 5 Sätze, Deutsch, Du-Form, warm, ehrlich und direkt, als Fließtext ohne Liste und ohne Überschrift. Greife nur heraus, was wirklich auffällt: Positives (Fortschritt, Stärken, gute Tage), Belastendes oder Wiederkehrendes, Muster und Zusammenhänge (zum Beispiel Zyklusphase, Schlaf, Stimmung und Trigger), Selbsterkenntnisse und Brüche in Gewohnheiten. Belege jeden Punkt mit etwas Konkretem aus den Daten (Tag, Aspekt, Trigger, Satz, Traum). Zähle keine Rohdaten auf, stelle keine Diagnosen, gib keine medizinischen Ratschläge und keine Warnhinweise. Erfinde nichts, was nicht in den Daten steht.' . "\n\n"

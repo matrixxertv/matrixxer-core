@@ -54,7 +54,9 @@ function mxan_lb_filter( $lb, $E ) {
 		if ( $E( 'lb_basis' ) ) { foreach ( array( 'st', 'en', 'tx' ) as $k ) { if ( isset( $x[ $k ] ) ) { $n[ $k ] = $x[ $k ]; } } }
 		if ( $E( 'trig' ) && ! empty( $x['trig'] ) ) { $n['trig'] = $x['trig']; }
 		foreach ( (array) ( $x['f'] ?? array() ) as $k => $v ) {
-			$bid = $map[ $k ] ?? ( 0 === strpos( (string) $k, 'tr_' ) ? 'trigger' : ( 0 === strpos( (string) $k, 'e_' ) ? 'eigen' : '' ) );
+			// Felder je Tageszeit tragen ein Suffix (z. B. da_text_morgen, be_stim_abend, en_mittag): fürs Zuordnen weglassen
+			$bk = (string) $k; foreach ( array( 'morgen', 'mittag', 'abend', 'ganz' ) as $zs ) { $suf = '_' . $zs; if ( strlen( $bk ) > strlen( $suf ) && substr( $bk, -strlen( $suf ) ) === $suf ) { $bk = substr( $bk, 0, -strlen( $suf ) ); break; } }
+			$bid = $map[ $bk ] ?? ( in_array( $bk, array( 'en', 'st' ), true ) ? 'basis' : ( 0 === strpos( $bk, 'tr_' ) ? 'trigger' : ( 0 === strpos( $bk, 'e_' ) ? 'eigen' : '' ) ) );
 			if ( '' !== $bid && 'trigger' !== $bid && $E( 'lb_' . $bid ) ) { $n['f'][ $k ] = $v; }
 		}
 		if ( $n ) { $o[ $d ] = $n; }
@@ -137,7 +139,7 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
 	// Logbuch
 	$lb = mxan_meta( $uid, 'mxtb_e' ); $lb = array_filter( $lb, function ( $x, $d ) use ( $von ) { return $d >= $von; }, ARRAY_FILTER_USE_BOTH );
 	$lb = $lb ? mxan_lb_filter( $lb, $E ) : array();
-	if ( $lb && $mit_logbuch ) { krsort( $lb ); $lb = array_slice( $lb, 0, 30, true ); $j = wp_json_encode( mxan_kuerzen_rek( $lb, 140 ), JSON_UNESCAPED_UNICODE ); $o[] = 'LOGBUCH UND TRIGGER (nur die von der Person freigegebenen Bereiche, Tage mit Einträgen, als Rohdaten):' . "\n" . mxan_kurz( $j, 7000 ); }
+	if ( $lb && $mit_logbuch ) { krsort( $lb ); $lb = array_slice( $lb, 0, 30, true ); $j = wp_json_encode( mxan_kuerzen_rek( $lb, 140 ), JSON_UNESCAPED_UNICODE ); $o[] = 'LOGBUCH UND TRIGGER (nur die von der Person freigegebenen Bereiche, Tage mit Einträgen, als Rohdaten):' . "\n" . mxan_kurz( $j, $nur_neu ? 12000 : 7000 ); }
 	if ( $E( 'lb_zyklus' ) ) {
 		$zs = mxan_meta( $uid, 'mxtb_s' ); $zz = array();
 		foreach ( array( 'zyk' => 'Periodenbeginn', 'ov' => 'Eisprung', 'pe' => 'Periode', 'in' => 'intim' ) as $k => $lab ) { $d = array_filter( array_map( 'strval', (array) ( $zs[ $k ] ?? array() ) ), function ( $x ) use ( $von ) { return $x >= $von; } ); sort( $d ); if ( $d ) { $zz[] = $lab . ': ' . implode( ', ', array_slice( $d, -40 ) ); } }
