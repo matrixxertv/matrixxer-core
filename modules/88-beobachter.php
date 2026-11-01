@@ -207,12 +207,12 @@ function mxbo_oa_zusatz( $x ) {
 	if ( 'a' !== ( $x['k'] ?? '' ) || '' === trim( (string) $x['w'] ) ) { return ''; }
 	static $m = null; if ( null === $m ) { $m = get_user_meta( get_current_user_id(), 'mxoa_map', true ); $m = is_array( $m ) ? $m : array(); }
 	$n = mb_strtolower( trim( (string) $x['w'] ) );
-	foreach ( $m as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === $n && '' !== (string) $v ) { return ' · <em>KI-Vorschlag (' . esc_html( (string) $v ) . ')</em>'; } }
+	foreach ( $m as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === $n && '' !== (string) $v ) { return ' <em style="font-weight:400">(KI-Vorschlag: ' . esc_html( (string) $v ) . ')</em>'; } }
 	return '';
 }
 function mxbo_li( $x, $arten, $mit_datum = false ) {
 	$a = $arten[ $x['k'] ] ?? array( '•', '' ); $bf = function_exists( 'mxer_btns' ) ? mxer_btns( $x ) : '';
-	return '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b>' . ( '' !== (string) $x['w'] ? ': ' . esc_html( $x['w'] ) : '' ) . '<small>' . esc_html( wp_date( $mit_datum ? 'j.n.Y, H:i' : 'H:i', (int) $x['ts'] ) ) . ' Uhr' . ( ! empty( $x['o'] ) ? ' · ' . esc_html( $x['o'] ) : '' ) . ( '' !== (string) $x['t'] ? ' · ' . esc_html( $x['t'] ) : '' ) . mxbo_oa_zusatz( $x ) . '</small></span>' . ( is_array( $bf ) ? $bf[0] : '' ) . '<button type="button" class="x" data-id="' . esc_attr( $x['id'] ) . '" aria-label="Eintrag löschen">✕</button>' . ( is_array( $bf ) ? $bf[1] : '' ) . '</li>';
+	return '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b>' . ( '' !== (string) $x['w'] ? ': ' . esc_html( $x['w'] ) . mxbo_oa_zusatz( $x ) : '' ) . '<small>' . esc_html( wp_date( $mit_datum ? 'j.n.Y, H:i' : 'H:i', (int) $x['ts'] ) ) . ' Uhr' . ( ! empty( $x['o'] ) ? ' · ' . esc_html( $x['o'] ) : '' ) . ( '' !== (string) $x['t'] ? ' · ' . esc_html( $x['t'] ) : '' ) . '</small></span>' . ( is_array( $bf ) ? $bf[0] : '' ) . '<button type="button" class="x" data-id="' . esc_attr( $x['id'] ) . '" aria-label="Eintrag löschen">✕</button>' . ( is_array( $bf ) ? $bf[1] : '' ) . '</li>';
 }
 // Start-Aspekte je Tag (Verlauf): Datum => array( w, ts )
 function mxbo_starts( $uid ) { $s = get_user_meta( $uid, 'mxbo_js', true ); return is_array( $s ) ? $s : array(); }
