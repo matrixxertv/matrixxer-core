@@ -34,6 +34,8 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-01' => array(
+			array( 'neu', '<b>Alma und Luna: klarer Beginn und klares Ende</b>: Jede Sitzung und jede Stunde beginnt jetzt mit einem eigenen Startbildschirm („Sitzung beginnen“ / „Stunde beginnen“) und endet mit einer Abschlusskarte. Luna beendet ihre Lektionen selbst, sobald das Ziel erreicht ist. Mit „Pause“ kannst du jederzeit unterbrechen.' ),
+			array( 'neu', '<b>Luna wie Alma</b>: kompakte Orientierungskarte mit drei Zahlenkacheln, die Kacheln „Festgehalten“, „Nachlesen“ und „Alle Schritte“ und ein roter Faden, der die laufende Stunde zusammenfasst.' ),
 			array( 'neu', '<b>Logbuch: Auswahl als Kacheln</b>: Gefühle, Beziehung, Körper-Beschwerden und Reaktionen aufs Essen sind jetzt antippbare Kacheln in Gruppen, mit deutlich mehr und ausgewogeneren Stichworten (auch Histamin- und Mastzellen-Reaktionen und ungewöhnliche Beschwerden wie Nackenknacken oder brennende Augen). Deine eigenen Stichworte bleiben erhalten.' ),
 			array( 'neu', '<b>Aspekte und Trigger: differenzierter</b>: „Wo, mit wem oder wann“ (jetzt auch mit Haustieren) und der Auslöser bei Triggern sind Kacheln in Gruppen, mehrere sind auswählbar. Das gilt in App, Handy-Browser und Desktop.' ),
 			array( 'neu', '<b>Tagebuch am Desktop</b>: Das Schreibfeld nutzt jetzt die volle Breite.' ),

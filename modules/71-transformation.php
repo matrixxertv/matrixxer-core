@@ -491,7 +491,9 @@ function mxtf_html( $uid ) {
 	$h = mxtf_css(); $t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : ''; $v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
 	$m = isset( $_GET['tm'] ) ? sanitize_key( wp_unslash( $_GET['tm'] ) ) : '';
 	$msg = array( 'ok' => 'Gespeichert.', 'leer' => 'Schreib bitte in mindestens ein Feld etwas.', 'weg' => 'Eintrag gelöscht.', 'switch' => 'Switch festgehalten. Bleib noch einen Moment in dem Gefühl.', 'fertig' => 'Geschafft. Schön, dass du drangeblieben bist.', 'wdh' => 'Gespeichert. Das Thema kommt in ein, zwei Tagen zur Wiederholung, so festigt es sich.' );
-	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
+	$ez = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); $eal = ( $ez && function_exists( 'mxtf_sitzungen' ) && function_exists( 'mxtf_ende_karte' ) ) ? mxtf_sitzungen() : array();
+	if ( in_array( $m, array( 'fertig', 'wdh' ), true ) && isset( $eal[ $ez ] ) ) { $h .= mxtf_ende_karte( $eal[ $ez ], $ez, $m ); }
+	elseif ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$zur = mxco_zurueck( mxtf_url() );
 
 	if ( 'chat' === $v && function_exists( 'mxtf_sitzungen' ) ) {

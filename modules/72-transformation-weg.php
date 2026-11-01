@@ -262,10 +262,14 @@ function mxtf_kacheln( $st, $z, $seg, $bis, $ak, $zw ) {
 		$nl .= '<details class="mxtf-b"><summary>✔ Schritt ' . ( $i + 1 ) . ( isset( $st[ $i ] ) ? ': ' . esc_html( $st[ $i ][1] ) : '' ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">' . mxtf_msgs_html( $seg[ $i ], true ) . '</div></div></details>';
 	}
 	if ( '' === $nl ) { $nl = '<p class="mxk-small" style="margin:10px 0 0">Noch kein Schritt abgeschlossen. Danach kannst du hier jedes Gespräch einzeln nachlesen.</p>'; }
-	$k = array( array( 'f', '📝', 'Festgehalten', $nf ), array( 'n', '💬', 'Nachlesen', min( $bis, count( $seg ) ) ), array( 'a', '📋', 'Alle Schritte', $nn ) );
+	return mxtf_leiste( array( array( 'f', '📝', 'Festgehalten', $nf ), array( 'n', '💬', 'Nachlesen', min( $bis, count( $seg ) ) ), array( 'a', '📋', 'Alle Schritte', $nn ) ), array( 'f' => $fest, 'n' => $nl, 'a' => mxtf_schrittliste( $st, $ak, $zw ) ) );
+}
+// Kachelleiste mit aufklappbaren Bereichen (gemeinsam für Alma und Luna): $k = array( array( Schlüssel, Symbol, Name, Zahl ), … ), $pan = Schlüssel => HTML
+function mxtf_leiste( $k, $pan ) {
 	$h = '<div class="mxtf-kg" id="mxtf-kg">';
 	foreach ( $k as $x ) { $h .= '<div class="mxtf-k ' . $x[0] . '" role="button" tabindex="0" aria-expanded="false" data-p="' . $x[0] . '"><span class="ic">' . $x[1] . '</span><span>' . $x[2] . '</span><span class="ct">' . (int) $x[3] . '</span></div>'; }
-	$h .= '</div>' . '<div class="mxtf-panel f" id="mxtf-p-f">' . $fest . '<div class="mxtf-zu" role="button" tabindex="0">▲ Zuklappen</div></div><div class="mxtf-panel n" id="mxtf-p-n">' . $nl . '<div class="mxtf-zu" role="button" tabindex="0">▲ Zuklappen</div></div><div class="mxtf-panel a" id="mxtf-p-a">' . mxtf_schrittliste( $st, $ak, $zw ) . '<div class="mxtf-zu" role="button" tabindex="0">▲ Zuklappen</div></div>';
+	$h .= '</div>';
+	foreach ( $pan as $key => $html ) { $h .= '<div class="mxtf-panel ' . esc_attr( $key ) . '" id="mxtf-p-' . esc_attr( $key ) . '">' . $html . '<div class="mxtf-zu" role="button" tabindex="0">▲ Zuklappen</div></div>'; }
 	$h .= '<script>(function(){var R=document.getElementById("mxtf-kg");if(!R)return;var T=R.querySelectorAll(".mxtf-k");function tog(t){var o=t.classList.contains("on");T.forEach(function(x){x.classList.remove("on");x.setAttribute("aria-expanded","false")});document.querySelectorAll(".mxtf-panel").forEach(function(p){p.classList.remove("open")});if(!o){t.classList.add("on");t.setAttribute("aria-expanded","true");var p=document.getElementById("mxtf-p-"+t.getAttribute("data-p"));if(p)p.classList.add("open")}}T.forEach(function(t){t.addEventListener("click",function(){tog(t)});t.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tog(t)}})});document.querySelectorAll(".mxtf-zu").forEach(function(z){function c(){var on=R.querySelector(".mxtf-k.on");if(on)tog(on);R.scrollIntoView({behavior:"smooth",block:"center"})}z.addEventListener("click",c);z.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();c()}})})})();</script>';
 	return $h;
 }
@@ -322,6 +326,18 @@ function mxtf_sitzung_html( $id ) {
 	$call = 'function call(a,x,cb){var f=new FormData();f.append("action",a);f.append("_ajax_nonce",N);f.append("s",ID);for(var k in x)f.append(k,x[k]);return fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(cb).catch(function(){busy=false;S.disabled=false;add("a","Keine Verbindung. Bitte noch einmal.")})}';
 	$neu_laden = 'location.assign(location.pathname+location.search)';
 	$pause = '<button type="button" class="mxk-btn mxk-btn2" id="mxtf-pause" style="display:block;width:100%;max-width:520px;margin:8px auto;text-align:center" onclick="location.href=' . esc_attr( wp_json_encode( mxtf_url() ) ) . '">⏸ Pause für den Moment</button>';
+
+	// Klarer Beginn: Die Sitzung startet erst, wenn sie bewusst begonnen wird (laufende Sitzungen zählen als begonnen)
+	$gest = ! empty( $z['gest'] ) || $ak > 0 || (bool) array_filter( (array) $z['msgs'], function ( $m ) { return 'u' === ( $m['r'] ?? '' ); } );
+	if ( ! $gest && isset( $_GET['los'] ) ) { $gest = true; $z['gest'] = 1; $all[ $id ] = $z; mxtf_sess_save( $all ); }
+	if ( ! $gest ) {
+		return mxtf_sitzung_css() . $zur . mxtf_nachlesen_html( $id, $s ) . $kopf
+			. '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="background:linear-gradient(135deg,#5b34d1,#8a63ff)">🔔 Beginn der Sitzung</div>'
+			. '<div class="mxtf-fb"><h3>' . esc_html( $s['titel'] ) . ( $z['wdh'] ? ' · Wiederholung' : '' ) . '</h3><p>Das ist eine eigene Sitzung mit ' . (int) $nn . ' Schritten. Sie beginnt, wenn du unten auf den Knopf tippst, und endet, wenn du den letzten Schritt abgeschlossen hast. Mit „Pause“ kannst du jederzeit unterbrechen und später genau hier weitermachen.</p></div>'
+			. '<div class="mxtf-fa" style="background:#f6f3ff"><small>Der Ablauf</small>' . mxtf_schrittliste( $st, -1, false ) . '</div>'
+			. '<div class="mxtf-fk"><button type="button" class="mxk-btn" id="mxtf-los" style="display:block;width:100%;max-width:520px;margin:12px auto 8px;text-align:center">▶ Sitzung beginnen</button>' . $pause . '</div></div>'
+			. '<script>document.getElementById("mxtf-los").addEventListener("click",function(){this.textContent="Starte …";location.href=location.pathname+location.search+(location.search?"&":"?")+"los=1"})</script>';
+	}
 
 	// Zwischenbildschirm: Schritt ist abgeschlossen, der naechste startet erst auf Knopfdruck
 	if ( $zw ) {
@@ -448,7 +464,7 @@ add_action( 'wp_ajax_mxtf_s_ende', function () {
 	mxtf_prog_save( $p ); mxtf_archiv_add( $s['titel'] . ( $z['wdh'] ? ' (Wiederholung)' : '' ), $z['msgs'] ); $msgs_kopie = $z['msgs']; $titel_kopie = $s['titel']; mxtf_chat_merken( $id, $s['titel'], $z['msgs'] ); unset( $all[ $id ] ); mxtf_sess_save( $all );
 	// Erst antworten (Seite geht sofort weiter), danach das Gedaechtnis aktualisieren (KI-Aufruf kann dauern)
 	ignore_user_abort( true ); @set_time_limit( 120 );
-	$antwort = wp_json_encode( array( 'success' => true, 'data' => mxtf_url( array( 'tm' => $ja ? 'fertig' : 'wdh' ) ) ) );
+	$antwort = wp_json_encode( array( 'success' => true, 'data' => mxtf_url( array( 'tm' => $ja ? 'fertig' : 'wdh', 'sz' => $id ) ) ) );
 	nocache_headers(); header( 'Content-Type: application/json; charset=utf-8' ); header( 'Content-Length: ' . strlen( $antwort ) ); header( 'Connection: close' ); echo $antwort;
 	if ( function_exists( 'litespeed_finish_request' ) ) { litespeed_finish_request(); } elseif ( function_exists( 'fastcgi_finish_request' ) ) { fastcgi_finish_request(); } else { while ( ob_get_level() > 0 ) { @ob_end_flush(); } flush(); }
 	mxtf_gedaechtnis_update( $titel_kopie, $msgs_kopie );
@@ -499,4 +515,10 @@ function mxtf_chatlink( $id, $titel ) {
 	$l = mxtf_chat_liste( $id, $titel ); if ( ! $l ) { return ''; }
 	$x = end( $l );
 	return '<a class="mxtf-cl" href="' . esc_url( mxtf_url( array( 'v' => 'chat', 'sz' => $id ) ) ) . '">💬 Letzter Chat nachlesen · ' . esc_html( wp_date( 'j.n.', (int) $x['ts'] ) ) . '</a>';
+}
+
+// Klares Ende: die Abschlusskarte nach einer Sitzung
+function mxtf_ende_karte( $s, $id, $m ) {
+	return mxtf_sitzung_css() . '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh">✔ Sitzung beendet</div><div class="mxtf-fb"><h3>' . esc_html( $s['titel'] ) . '</h3><p>' . ( 'wdh' === $m ? 'Diese Sitzung ist beendet. Das Thema kommt in ein, zwei Tagen zur Wiederholung, so festigt es sich.' : 'Diese Sitzung ist abgeschlossen. Schön, dass du drangeblieben bist.' ) . ' Dein Gespräch ist gespeichert und lässt sich jederzeit nachlesen.</p></div>'
+		. '<div class="mxtf-fk"><a class="mxk-btn mxk-btn2" style="display:block;text-align:center;margin:8px 0" href="' . esc_url( mxtf_url( array( 'v' => 'chat', 'sz' => $id ) ) ) . '">💬 Gespräch nachlesen</a></div></div>';
 }
