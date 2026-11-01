@@ -16,6 +16,8 @@ function mxdr_nach_speichern( $uid, $teil ) {
 }
 function mxdr_key( $k ) { return substr( preg_replace( '/[^a-zA-Z0-9_:|\-\/.]/', '', (string) $k ), 0, 120 ); }
 
+// Einmaliger Neustart (1.99.136): alte, festhaengende Entwuerfe auf dem Server loeschen; im Browser gilt ein neuer Speicherschluessel
+add_action( 'init', function () { if ( '1' !== get_option( 'mxdr_reset_136' ) ) { delete_metadata( 'user', 0, 'mxdr_d', '', true ); delete_metadata( 'user', 0, 'mxdr_pur', '', true ); update_option( 'mxdr_reset_136', '1', false ); } } );
 add_action( 'wp_ajax_mxdr', function () {
 	check_ajax_referer( 'mxdr' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
 	$do = sanitize_key( $_POST['do'] ?? '' ); $k = mxdr_key( wp_unslash( $_POST['k'] ?? '' ) ); if ( '' === $k ) { wp_send_json_error(); }
@@ -39,7 +41,7 @@ add_action( 'wp_footer', function () {
 	if ( ! is_user_logged_in() || is_admin() ) { return; }
 	$u = get_current_user_id();
 	$js = <<<'JS'
-<script>(function(){if(window.mxdrJ)return;window.mxdrJ=1;var U=__U__,N=__N__,UID=__ID__,P="mxdr:"+UID+":",AKT=/^(mxtr_|mxtb_|mxco_save|mxtf_save)/;
+<script>(function(){if(window.mxdrJ)return;window.mxdrJ=1;var U=__U__,N=__N__,UID=__ID__,P="mxdr2:"+UID+":",AKT=/^(mxtr_|mxtb_|mxco_save|mxtf_save)/;
  function ls(f){try{return f()}catch(e){return null}}
  function ax(f,cb){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("action","mxdr");x.append("_ajax_nonce",N);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(cb)cb(j&&j.success?j.data:null)}).catch(function(){if(cb)cb(null)})}
  function felder(f){return Array.prototype.slice.call(f.querySelectorAll("textarea,select,input")).filter(function(e){var t=(e.type||"").toLowerCase();return e.name&&["hidden","password","submit","button","file","checkbox","radio","range"].indexOf(t)<0})}
