@@ -584,7 +584,6 @@ function mxbo_t_liste_html( $uid ) {
 		$tid = $r['d'] . '|' . mxbo_t_id( $r['d'], $t ); $ki = is_array( $t['ki'] ?? null ) ? $t['ki'] : array();
 		if ( ! empty( $ki['du'] ) ) {
 			$h .= '<div class="mxbo-tip" style="margin-top:8px"><b>💡 Aus deiner Sicht</b> wäre die optimale Reaktion gewesen: ' . esc_html( $ki['du'] ) . '<br><b>✨ Aus Sicht deines wahren Selbst</b> wäre die optimale Reaktion gewesen: ' . esc_html( $ki['ws'] ) . '</div>';
-			if ( ( $t['wu'] ?? '' ) !== ( $ki['ws'] ?? '' ) ) { $h .= '<button type="button" class="mxbo-go" data-act="tueb" data-tid="' . esc_attr( $tid ) . '" style="background:#efe9ff;color:#4b2fd0;margin-top:6px">Wahres-Selbst-Satz als meine Reaktion übernehmen</button>'; }
 		} else { $h .= '<button type="button" class="mxbo-go" data-act="tki" data-tid="' . esc_attr( $tid ) . '" style="background:#efe9ff;color:#4b2fd0;margin-top:8px">💡 Reaktions-Vorschlag</button>'; }
 		$h .= '<button type="button" class="mxbo-go" data-act="tedit" style="background:#efe9ff;color:#4b2fd0;margin-top:6px">✏️ Bearbeiten</button>'
 			. '<div class="mxbo-ted" style="display:none;margin-top:8px">'
@@ -703,15 +702,6 @@ add_action( 'wp_ajax_mxbo_tsave', function () {
 			}
 			mxtb_eintraege_save( $e ); break;
 		}
-	}
-	wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
-} );
-add_action( 'wp_ajax_mxbo_tueb', function () {
-	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxbo_t_ok() ) { wp_send_json_error(); }
-	$p = explode( '|', (string) wp_unslash( $_POST['tid'] ?? '' ) ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' );
-	$e = mxtb_eintraege();
-	foreach ( (array) ( $e[ $d ]['trig'] ?? array() ) as $i => $t ) {
-		if ( is_array( $t ) && ! empty( $t['ki']['ws'] ) && mxbo_t_id( $d, $t + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) === $id ) { $e[ $d ]['trig'][ $i ]['wu'] = mxbo_kurz( $t['ki']['ws'], 600 ); mxtb_eintraege_save( $e ); break; }
 	}
 	wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
 } );
