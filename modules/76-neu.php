@@ -33,6 +33,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-01' => array(
+			array( 'neu', '<b>Atmen: zwei neue Übungen</b>: Die „CO2-Treppe“ trainiert deine CO2-Toleranz (die Atempause passt sich deinem BOLT-Wert an). „Impuls und Erholung“ trainiert deine Stressresilienz. Du findest beide unter Atmen.' ),
+		),
 		'2026-10-28' => array(
 			array( 'neu', '<b>Atmen: BOLT-Messung, Verlauf und Wochenplan</b>: Die neue „BOLT-Messung“ zeigt dir, wie gut du mit CO2 zurechtkommst. Unter „Dein Verlauf“ siehst du deine Werte und deine Atem-Minuten pro Woche. Im Wochenplan stellst du dir für jeden Tag Übungen zusammen, am Plantag steht oben „Heute dran“. Das Atemanhalten erfolgt jetzt immer nach dem Ausatmen.' ),
 			array( 'neu', '<b>Deine Ideen für die Community</b>: Unten auf der Startseite kannst du deine Idee jetzt direkt in ein kleines Feld schreiben und mit „Idee einreichen“ abschicken.' ),

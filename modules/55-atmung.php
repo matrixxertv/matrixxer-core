@@ -20,6 +20,10 @@ function mxat_prog() {
 			'Nach jeder Runde kommen nur 2 oder 3 Sekunden dazu. Dadurch ist der Anstieg sanfter und du hast mehr Zeit, dich an jede Stufe zu gewöhnen. Gut, wenn dir Stufe 1 zu sprunghaft ist.' ),
 		'stufen3' => array( 'Stufen-Training 3: Wiederholen', 'Jede Stufe zweimal: 3 Atemzüge, 3 Sekunden Pause, nochmal 3 Atemzüge, 3 Sekunden Pause, dann 6 Sekunden, 9 Sekunden und so weiter bis 30.', true,
 			'Die Intensivvariante: Jede Atempause machst du zweimal hintereinander, bevor es eine Stufe weitergeht (3, 3, 6, 6, 9, 9 … bis 30 Sekunden). Das gibt Sicherheit und trainiert Ausdauer und Ruhe. Es dauert am längsten, nimm dir also Zeit.' ),
+		'co2'     => array( 'CO2-Treppe', 'CO2-Toleranz trainieren: 2 Minuten sanft einstimmen, dann 8 Runden mit gleich langer Atempause und immer kürzerer Erholung (90 bis 30 Sekunden). Dauer etwa 14 Minuten. Die Länge der Atempause richtet sich nach deinem letzten BOLT-Wert.', true,
+			'Die Atempause bleibt in jeder Runde gleich, nur die Erholung dazwischen wird kürzer. So steigt der CO2-Spiegel von Runde zu Runde etwas höher, und dein Körper gewöhnt sich daran, ohne dass du kämpfen musst. Mit der Zeit löst CO2 weniger schnell Atemnot aus, du wirst ruhiger und dein BOLT-Wert steigt meist. Am besten 3 bis 4 Mal pro Woche, nicht täglich.' ),
+		'resi'    => array( 'Impuls und Erholung', 'Stressresilienz trainieren: 5 Minuten gleichmäßig atmen, dann 3 Mal ein kleiner Stressreiz (Atempause) mit sofortiger Erholung durch den doppelten Seufzer-Atem, am Ende 2 Minuten nachspüren. Dauer etwa 11 Minuten.', true,
+			'Resilienz heißt, nach Stress schnell wieder herunterzufahren. Du setzt dem Körper einen kleinen, kontrollierten Reiz (die Atempause) und übst gleich danach die Erholung: zwei Einatemzüge und ein langes Ausatmen beruhigen das Nervensystem besonders schnell. Dieses Herunterfahren trainierst du hier, und es steht dir später im Alltag zur Verfügung. Die ruhige Basisatmung zu Beginn senkt außerdem das Grundniveau der Anspannung.' ),
 		'bolt'    => array( 'BOLT-Messung (Kontrollpause)', 'Der einfache Test für deine CO2-Toleranz: 3 ruhige Atemzüge, nach dem normalen Ausatmen Atem anhalten und beim ersten deutlichen Wunsch zu atmen auf „Fertig“ tippen. Gern täglich (optimalerweise morgens direkt nach dem Aufwachen, jede andere Tageszeit geht auch), mindestens einmal pro Woche.', true,
 			'BOLT heißt „Body Oxygen Level Test“. Du hältst den Atem nach einem ganz normalen Ausatmen an, bis du den ersten deutlichen Wunsch spürst, wieder zu atmen. Nicht kämpfen und nicht durchhalten: Die Atmung danach soll gleich wieder ruhig sein. Die Zeit zeigt, wie gut du mit CO2 zurechtkommst. Unter 10 Sekunden ist wenig, 20 bis 25 ist ordentlich, ab 25 bis 40 gut. Wichtig ist nicht die einzelne Zahl, sondern wie sie sich über die Wochen verändert. Miss immer unter ähnlichen Bedingungen, also möglichst zur gleichen Tageszeit und nicht direkt nach dem Essen. Optimalerweise misst du morgens direkt nach dem Aufwachen, aber jede andere Tageszeit funktioniert genauso, zum Beispiel abends. Viele messen täglich, so siehst du den Verlauf am genauesten. Mindestens einmal pro Woche reicht auch.' ),
 	);
@@ -113,7 +117,7 @@ function mxat_html( $uid ) {
 	. '.mxat-btn{display:inline-block;margin:4px;padding:13px 22px;border-radius:14px;border:0;font-size:16px;font-weight:700;cursor:pointer;background:linear-gradient(180deg,#7c4dff,#4b2fd0);color:#fff}.mxat-btn.zw{background:rgba(255,255,255,.14)}'
 	. '.mxat-erg{display:none;margin-top:14px;padding:14px;border-radius:16px;background:rgba(255,255,255,.1);font-size:15px;line-height:1.5}.mxat-erg.an{display:block}'
 	. '.mxat-warn{margin:10px 0 0!important;padding:0;background:none;color:#7a7399;font-size:12.5px}.mxat-wozu{margin:2px 0 0}.mxat-wozu summary{cursor:pointer;font-weight:700;color:#5b34d1;font-size:.9rem}.mxat-wozu p{margin:6px 0 0!important}.mxat-opt{margin:0 0 12px;font-size:14px}.mxat-opt label{margin-right:14px}.mxat-bars{display:flex;align-items:flex-end;gap:4px;min-height:110px;margin:6px 0 0}.mxat-bars>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px}.mxat-bars b{font-size:12px;color:#14112b}.mxat-bars i{display:block;width:70%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#8a63ff,#5b34d1);margin:2px 0}.mxat-bars span{color:#6b6490;font-size:10px;white-space:nowrap}.mxat-kt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.mxat-kt button{border:1px solid #d9d2f5;background:#f5f3fb;color:#2a1670;border-radius:16px;padding:12px 4px;font-size:13px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.mxat-kt button i{font-style:normal;font-size:20px}.mxat-kt button.on{background:#e6defb;border-color:#7c4dff}.mxat-pan{margin:0 0 12px}.mxat-pan .mxk-card{margin:0!important}.mxat-uv>div{display:flex;gap:10px;padding:8px 10px;border-radius:12px;margin:0 0 4px;font-size:14px;line-height:1.4}.mxat-uv>div.heute{background:#e6defb}.mxat-uv>div>b{flex:0 0 24px}.mxat-uv span{color:#6b6490}.mxat-pz{display:flex;align-items:center;gap:8px;margin:0 0 6px}.mxat-pz>span{flex:0 0 74px;font-size:14px}.mxat-pz select{flex:1 1 auto;min-width:0;max-width:100%}';
-	$h = '<style>' . $css . '</style><div class="mxat" id="mxat" data-url="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'mxat' ) ) . '">';
+	$h = '<style>' . $css . '</style><div class="mxat" id="mxat" data-url="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'mxat' ) ) . '" data-bolt="' . (int) ( ( $bl0 = mxat_bolt( $uid ) ) ? end( $bl0 )['v'] : 0 ) . '">';
 	$h .= '<div id="mxat-start">' . mxat_heute_html( $uid ) . '@@TILES@@<div class="mxat-wahl">';
 	$wahl = ''; $boltkarte = '';
 	foreach ( mxat_prog() as $k => $p ) {
@@ -135,19 +139,23 @@ function mxat_html( $uid ) {
 	$js = <<<'JS'
 (function(){var root=document.getElementById("mxat");if(!root)return;
 var $=function(i){return document.getElementById(i)},ball=$("mxat-ball"),wort=$("mxat-wort"),zahl=$("mxat-zahl"),info=$("mxat-info"),weiter=$("mxat-weiter"),ende=$("mxat-ende"),go=$("mxat-go"),nochmal=$("mxat-nochmal"),lastP=null,vorP=null,pbtn=$("mxat-pause"),erg=$("mxat-erg");
-var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3",bolt:"BOLT-Messung (Kontrollpause)"};
+var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3",co2:"CO2-Treppe",resi:"Impuls und Erholung",bolt:"BOLT-Messung (Kontrollpause)"};
+var CREST=[90,80,70,60,50,45,40,30];
+function co2H(){var b=parseInt(root.getAttribute("data-bolt"),10)||0;return b?Math.max(8,Math.min(45,Math.round(b*.75))):15}
+function mx_offen(p){return p==="s48"||p==="bolt"||p==="resi"}
 var LISTEN={stufen:[1,3,5,8,10,13,16,20,25,30],stufen2:[3,5,8,10,13,15,18,20,23,25,28,30],stufen3:[3,3,6,6,9,9,12,12,15,15,18,18,21,21,24,24,27,27,30,30]};
 function istStufen(p){return !!LISTEN[p]}
 var FREI={stufen:6,stufen2:9,stufen3:16};
 function mx_frei(p,i){if(p==="stufen3"&&S&&S.fr!==undefined)return i>=S.fr;return FREI[p]!==undefined&&i>=FREI[p]}
 function mx_max(){return S&&S.prog==="s48"?.7:1}
 function mx_rest(){if(!S||S.prog==="s46"||S.prog==="s483"||S.prog==="bolt")return null;var ph=S.ph,t=(Date.now()-S.t0)/1000;
+ if(S.prog==="co2"||S.prog==="resi"){var r2=ph.t==="hold"?Math.max(0,(ph.ziel||0)-t):Math.max(0,ph.d-t);S.queue.forEach(function(q){r2+=q.t==="hold"?(q.ziel||0):q.d});return r2}
  if(S.prog==="s48"){if(ph.t==="hold")return null;return Math.max(0,120-S.atemzeit-(ph.t==="ready"?0:Math.min(t,ph.d)))}
  var r=0;if(ph.t==="hold")r+=Math.max(0,ph.ziel-t);else r+=Math.max(0,ph.d-t);
  S.queue.forEach(function(q){r+=q.t==="hold"?q.ziel:q.d});var L=LISTEN[S.prog];for(var i=S.runde;i<L.length;i++){r+=30+(mx_frei(S.prog,i)?30:0)+(mxPos()==="ein"?4:0)+L[i]}return r}
 function mx_status(){var p=S.prog,ph=S.ph,a=[];
  if(istStufen(p)){a.push((p==="stufen3"?"Runde ":"Stufe ")+S.runde+" von "+LISTEN[p].length);if(ph.t==="ein"||ph.t==="aus")a.push("Atemzug "+Math.min(3,S.rz+1)+" von 3")}
- if(p==="s48")a.push("Runde "+((S.zyk||0)+1));a.push("Atemzüge gesamt: "+S.zug);var r=mx_rest();a.push(r===null?"Zeit "+mx_fmt(S.gesamt):"Noch "+mx_fmt(r));return a.join(" · ")}
+ if(ph.s)a.push(ph.s);if(p==="s48")a.push("Runde "+((S.zyk||0)+1));a.push("Atemzüge gesamt: "+S.zug);var r=mx_rest();a.push(r===null?"Zeit "+mx_fmt(S.gesamt):"Noch "+mx_fmt(r));return a.join(" · ")}
 function mx_info(){if(!S||pausiert)return;info.innerHTML=(S.hint?S.hint+"<br>":"")+mx_status()}
 var S=null,timer=null,wl=null,pausiert=false,pStart=0;
 function mxPos(){var r=document.querySelector("input[name=mxat-pos]:checked");return r?r.value:"aus"}
@@ -166,6 +174,18 @@ function mx_nextPhase(){var p=S.prog,q=S.queue;
  if(!q.length){
   if(p==="s46"){q.push({t:"ein",d:4},{t:"aus",d:6})}
   else if(p==="s483"){q.push({t:"ein",d:4},{t:"aus",d:8},{t:"halt",d:3})}
+  else if(p==="co2"){ if(S.built)return null; S.built=1; var H=co2H(),i;
+   for(i=0;i<10;i++){q.push({t:"ein",d:4,m:.7,s:"Einstimmen",h:"<b>Nur durch die Nase, ganz sanft und leicht: etwa 70 % der gewohnten Menge.</b>"},{t:"aus",d:8,s:"Einstimmen",h:"<b>Nur durch die Nase, ganz sanft und leicht: etwa 70 % der gewohnten Menge.</b>"})}
+   for(i=0;i<8;i++){q.push({t:"hold",d:H,ziel:H,stufe:true,s:"Runde "+(i+1)+" von 8",h:"<b>Atem nach normalem Ausatmen anhalten: "+H+" Sekunden.</b> Mit „Weiter“ geht es früher weiter. Ein leichter Luftmangel ist ab etwa Runde 5 in Ordnung. Wird dir schwindelig, atme normal weiter oder pausiere."});
+    q.push({t:"frei",d:CREST[i],w:i<7?"Erholen":"Letzte Erholung",s:"Runde "+(i+1)+" von 8",h:"Ruhig durch die Nase atmen. Am Ende normal ausatmen, dann beginnt die nächste Atempause."})}
+   for(i=0;i<12;i++){q.push({t:"ein",d:4,s:"Ausklang"},{t:"aus",d:6,s:"Ausklang"})}
+  }
+  else if(p==="resi"){ if(S.built)return null; S.built=1; var j,k;
+   for(j=0;j<27;j++){q.push({t:"ein",d:5.5,s:"Basis",h:"Gleichmäßig und weich atmen, etwa 5 bis 6 Atemzüge pro Minute."},{t:"aus",d:5.5,s:"Basis",h:"Gleichmäßig und weich atmen, etwa 5 bis 6 Atemzüge pro Minute."})}
+   for(j=0;j<3;j++){q.push({t:"hold",d:0,ziel:0,s:"Impuls "+(j+1)+" von 3",h:"<b>Nach dem Ausatmen den Atem anhalten, bis du den ersten deutlichen Wunsch zu atmen spürst.</b> Nicht kämpfen. Dann tippe auf „Fertig“. Wird dir schwindelig, atme normal weiter."});
+    for(k=0;k<6;k++){q.push({t:"ein",d:2.5,m:.85,w:"Einatmen",s:"Erholung "+(j+1)+" von 3",h:"Tief durch die Nase einatmen."},{t:"ein",d:1,m:1,w:"Nachatmen",s:"Erholung "+(j+1)+" von 3",h:"Gleich noch ein kurzer zweiter Zug obendrauf."},{t:"aus",d:6,s:"Erholung "+(j+1)+" von 3",h:"Lang und langsam ausatmen. Der Atem darf schnell wieder ruhig werden."})}}
+   q.push({t:"frei",d:120,w:"Nachspüren",s:"Ausklang",h:"Spüre in den Körper, mit weichem Blick. Was hat sich verändert? Mit „Überspringen“ kannst du früher beenden."})
+  }
   else if(p==="bolt"){ if(S.zug>=3){q.push({t:"hold",d:0,ziel:0,bolt:true})}else{q.push({t:"ein",d:4},{t:"aus",d:6})} }
   else if(p==="s48"){ if(S.atemzeit>=120){ if(mxPos()==="ein")q.push({t:"ein",d:4}); q.push({t:"hold",d:0,ziel:30}); } else {q.push({t:"ein",d:4},{t:"aus",d:8})} }
   else if(istStufen(p)){ var L=LISTEN[p]; if(S.runde>=L.length)return null;
@@ -180,25 +200,25 @@ function mx_setPhase(ph){S.ph=ph;S.t0=Date.now();S.hint="";
  if(ph.t==="ready"){wort.textContent="Mach dich bereit";ball.style.transition="transform .5s";ball.style.transform="scale(.5)";weiter.style.display="none";return}
  mx_hphase(ph);
  var but=S.prog==="s48"?"<b>Atme nur etwa 70 % ein (sonst 100 %).</b><br><b>Es darf sich nach einer ganz leichten Luftnot anfühlen. Das ist der Kern der Übung.</b><br>Ganz leicht und langsam, der Atem darf fast unmerklich werden.":"";
- if(ph.t==="ein"){wort.textContent="Einatmen";mx_scale(mx_max(),ph.d);weiter.style.display="none";S.hint=but}
+ if(ph.t==="ein"){wort.textContent="Einatmen";mx_scale(ph.m||mx_max(),ph.d);weiter.style.display="none";S.hint=but}
  else if(ph.t==="aus"){wort.textContent="Ausatmen";mx_scale(.5,ph.d);weiter.style.display="none";S.hint=but}
  else if(ph.t==="halt"){wort.textContent="Anhalten";weiter.style.display="none"}
  else if(ph.t==="frei"){wort.textContent="Normal atmen";mx_scale(.7,2);weiter.style.display="inline-block";weiter.textContent="Überspringen";S.hint="30 Sekunden ganz normal atmen, ohne zu zählen. Erhol dich in Ruhe."}
- else{wort.textContent="Atem anhalten";weiter.style.display="inline-block";weiter.textContent=(S.prog==="s48"||S.prog==="bolt")?"Fertig":"Weiter";
-  S.hint=(S.prog==="bolt"?"<b>Halte dir nach dem normalen Ausatmen die Nase zu.</b> Tippe auf „Fertig“, sobald du den ersten deutlichen Wunsch zu atmen spürst. Nicht kämpfen: Die Atmung danach soll gleich wieder ruhig sein.":S.prog==="s48"?"<b>Halte den Atem so lange, wie du angenehm kannst.</b> Tippe dann auf „Fertig“. Es geht mit 2 Minuten sanftem Atmen weiter und wieder mit einer Atempause, bis du auf „Beenden“ tippst.":(ph.stufe?(ph.ziel+" Sekunden anhalten. Mit „Weiter“ geht es früher weiter."):"Ziel: "+ph.ziel+" Sekunden, danach gern weiter, solange es angenehm ist."))+" Wird dir schwindelig, atme normal weiter oder pausiere."}}
+ else{wort.textContent="Atem anhalten";weiter.style.display="inline-block";weiter.textContent=mx_offen(S.prog)?"Fertig":"Weiter";
+  S.hint=(S.prog==="bolt"?"<b>Halte dir nach dem normalen Ausatmen die Nase zu.</b> Tippe auf „Fertig“, sobald du den ersten deutlichen Wunsch zu atmen spürst. Nicht kämpfen: Die Atmung danach soll gleich wieder ruhig sein.":S.prog==="s48"?"<b>Halte den Atem so lange, wie du angenehm kannst.</b> Tippe dann auf „Fertig“. Es geht mit 2 Minuten sanftem Atmen weiter und wieder mit einer Atempause, bis du auf „Beenden“ tippst.":(ph.stufe?(ph.ziel+" Sekunden anhalten. Mit „Weiter“ geht es früher weiter."):"Ziel: "+ph.ziel+" Sekunden, danach gern weiter, solange es angenehm ist."))+" Wird dir schwindelig, atme normal weiter oder pausiere."}if(ph.w)wort.textContent=ph.w;if(ph.h)S.hint=ph.h}
 function mx_pause(){if(!S||pausiert)return;mx_hstop();pausiert=true;pStart=Date.now();var m=getComputedStyle(ball).transform;ball.style.transition="none";ball.style.transform=(m&&m!=="none")?m:"scale(.5)";pbtn.textContent="Fortsetzen";info.textContent="Pause. Nimm dir die Zeit, die du brauchst."}
-function mx_resume(){if(!S||!pausiert)return;var dt=Date.now()-pStart;S.t0+=dt;S.start+=dt;pausiert=false;pbtn.textContent="Pause";info.textContent="";var ph=S.ph,rest=Math.max(.2,ph.d-(Date.now()-S.t0)/1000);void ball.offsetWidth;if(ph.t==="ein")mx_scale(mx_max(),rest);else if(ph.t==="aus")mx_scale(.5,rest);mx_hphase(ph)}
+function mx_resume(){if(!S||!pausiert)return;var dt=Date.now()-pStart;S.t0+=dt;S.start+=dt;pausiert=false;pbtn.textContent="Pause";info.textContent="";var ph=S.ph,rest=Math.max(.2,ph.d-(Date.now()-S.t0)/1000);void ball.offsetWidth;if(ph.t==="ein")mx_scale(ph.m||mx_max(),rest);else if(ph.t==="aus")mx_scale(.5,rest);mx_hphase(ph)}
 function mx_tick(){if(!S||pausiert)return;var now=Date.now(),ph=S.ph,t=(now-S.t0)/1000;
  if(ph.t==="ready"){zahl.textContent=Math.max(1,Math.ceil(ph.d-t));var r0=mx_rest();info.innerHTML=(r0===null?"":"Gesamtdauer etwa "+mx_fmt(r0)+"<br>")+(S.prog==="s46"||S.prog==="s483"?"":"Sanfter Hinweis: Wird dir schwindelig, hör bitte auf oder pausiere.");if(t>=ph.d){S.start=Date.now();var n0=mx_nextPhase();if(!n0){mx_finish();return}mx_setPhase(n0)}return}
  S.gesamt=(now-S.start)/1000;
  if(ph.t==="hold"){
-  if(S.prog==="s48"||S.prog==="bolt"){zahl.textContent=Math.floor(t)+" s";mx_info()}
+  if(mx_offen(S.prog)){zahl.textContent=Math.floor(t)+" s";mx_info()}
   else{zahl.textContent=Math.max(0,Math.ceil(ph.d-t))+" s";mx_info();if(t>=ph.d){mx_haltEnde(ph.d);return}}
   return}
  zahl.textContent=Math.max(0,Math.ceil(ph.d-t));mx_info();
  if(t>=ph.d){if(ph.t==="ein"||ph.t==="aus")S.atemzeit+=ph.d;if(ph.t==="aus"){S.zug++;S.rz++}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}}
 function mx_haltEnde(t){S.hold=Math.max(S.hold,Math.floor(t));if(S.prog==="bolt"){mx_finish();return}if(S.prog==="s48"){(S.holds=S.holds||[]).push(Math.floor(t));S.zyk=(S.zyk||0)+1;S.atemzeit=0;S.queue=[];S.rz=0;var n8=mx_nextPhase();if(!n8){mx_finish();return}mx_setPhase(n8);return}var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}
-function mx_vor(p,inf){nochmal.style.display="none";vorP=p;S=null;$("mxat-start").style.display="none";$("mxat-buehne").classList.add("an");erg.classList.remove("an");erg.innerHTML="";$("mxat-name").textContent=NAMEN[p];ball.style.transition="none";ball.style.transform="scale(.5)";wort.textContent="Bereit?";zahl.textContent="";info.textContent=inf||"";weiter.style.display="none";pbtn.style.display="none";go.style.display="inline-block";ende.textContent="Zurück zur Auswahl"}
+function mx_vor(p,inf){nochmal.style.display="none";vorP=p;S=null;$("mxat-start").style.display="none";$("mxat-buehne").classList.add("an");erg.classList.remove("an");erg.innerHTML="";$("mxat-name").textContent=NAMEN[p];ball.style.transition="none";ball.style.transform="scale(.5)";wort.textContent="Bereit?";zahl.textContent="";if(p==="co2")inf=(inf||"")+" Deine Atempause heute: "+co2H()+" Sekunden"+(parseInt(root.getAttribute("data-bolt"),10)?" (rund 75 % deines letzten BOLT-Werts).":". Miss zuerst einmal deinen BOLT-Wert, dann passt sie genau zu dir.");info.textContent=inf||"";weiter.style.display="none";pbtn.style.display="none";go.style.display="inline-block";ende.textContent="Zurück zur Auswahl"}
 function mx_start(p){HP=!!($("mxat-haptik")&&$("mxat-haptik").checked);go.style.display="none";nochmal.style.display="none";lastP=p;S={prog:p,queue:[],zug:0,rz:0,hint:"",atemzeit:0,runde:0,hold:0,start:Date.now(),t0:Date.now(),ph:null,gesamt:0};
  $("mxat-start").style.display="none";$("mxat-buehne").classList.add("an");erg.classList.remove("an");erg.innerHTML="";ende.textContent="Beenden";pausiert=false;pbtn.textContent="Pause";pbtn.style.display="inline-block";
  $("mxat-name").textContent=NAMEN[p];ball.style.transition="none";ball.style.transform="scale(.5)";void ball.offsetWidth;
