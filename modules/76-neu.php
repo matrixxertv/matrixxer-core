@@ -19,7 +19,7 @@ function mxnw_funktionen() {
 		array( '🤝', 'Wochenchallenge', 'Jede Woche zählt die ganze Community gemeinsam auf ein Ziel, zum Beispiel bewusste Momente. Jedes Plus von dir füllt den Balken auf der Startseite.', '' ),
 		array( '💬', 'Austausch & Beiträge', 'Lies, was andere aus der Community geteilt haben, teile selbst Erfahrungen und antworte. Neue Beiträge zeigt dir eine rote Zahl. Beiträge und Antworten kannst du liken. Die Kategorie „Realität“ sammelt geteilte Brüche, Sprünge und Traumzeichen.', '' ),
 		array( '🔢', 'Zähler', 'Zähler für den Alltag auf der Startseite zum Hochzählen: Reality Check, Bewusst geworden, Dankbarkeit, Meditation, Atemübung und die vier Beobachter-Zähler.', '' ),
-		array( '🔮', 'FLUX', 'Die Frage der Woche an FLUX: Stelle hier deine persönliche Frage.', '' ),
+		array( '🔮', 'FLUX', 'Die Frage der Woche an FLUX: eine allgemeine Frage zu Themen wie Astralreisen, Matrix oder Bewusstsein (keine persönlichen Fragen).', '' ),
 		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews, Live-Meetings, Frequenzen und binaurale Beats zum Anschauen und Anhören, für alle ohne Anmeldung. Du findest sie im Menü der Website.', '' ),
 		array( '🤝', 'Buddy', 'Üben zu zweit: Die Kachel ist immer da. Sobald das Buddy-System startet, findest du hier deinen Buddy.', 'bald' ),
 		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start, nach 3, 6 und 12 Monaten.', '' ),

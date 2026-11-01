@@ -124,6 +124,16 @@ function mxcb_fq_eigene( $uid, $n = 30 ) {
 }
 function mxcb_fq_wer( $p ) { return 'vorname' === get_post_meta( $p->ID, 'mxcb_fq_name', true ) ? mxco_name( (int) $p->post_author ) : 'Mitglied'; }
 
+// Kurze KI-Prüfung: true = persönliche Frage oder Frage zur Wirkung (wird nicht gesendet). Ist die KI nicht erreichbar, geht die Frage durch.
+function mxcb_fq_persoenlich( $q ) {
+	if ( ! function_exists( 'mxw_claude' ) ) { return false; }
+	$sys = "Du prüfst Fragen, die Mitglieder einer Bewusstseins-Community an FLUX stellen. FLUX beantwortet nur noch ALLGEMEINE Fragen zu Themen (zum Beispiel Astralreisen, Matrix, Bewusstsein, Träumen, Aspekte, Methoden), nicht persönliche Fragen und keine Fragen zur Wirkung.\n"
+		. "PERSOENLICH ist eine Frage, wenn sie sich auf die Person selbst, ihr Leben oder ihre Umstände bezieht: eigene Entscheidungen (Soll ich …?), Zukunft oder Schicksal der Person (Wird mir …?), Partner, Familie, Freunde, Beruf, Geld, Gesundheit, Krankheit, Ereignisse in ihrem Leben, ihre Seele, ihre Aspekte oder Fähigkeiten (Was ist mein …?, Habe ich …?, Bin ich …?), oder wenn sie nach einem Rat für sie fragt. Ebenso, wenn es um die WIRKUNG oder Wirksamkeit von Produkten, Essenzen, Programmen, Übungen oder Methoden geht (Hilft … bei …?, Wirkt …?, Bringt … etwas?).\n"
+		. "ALLGEMEIN ist eine Frage, die ein Thema oder einen Sachverhalt unabhängig von der fragenden Person betrifft (Ist es möglich, …? Gibt es …? Ist … so, dass …?), auch wenn sie „man“ oder „wir“ sagt.\n"
+		. "Antworte NUR mit einem Wort: PERSOENLICH oder ALLGEMEIN.";
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => 'Frage: ' . $q ) ), 12, 'flux' );
+	return $ok && false !== stripos( (string) $out, 'PERSOENLICH' );
+}
 add_action( 'admin_post_mxcb_fq_senden', function () {
 	mxco_need_login(); check_admin_referer( 'mxcb_fq_senden' );
 	$uid = get_current_user_id(); $zu = array( 'ansicht' => 'flux' );
@@ -133,6 +143,8 @@ add_action( 'admin_post_mxcb_fq_senden', function () {
 	if ( ! mxco_limit( $uid, 10 ) ) { mxco_back( $zu + array( 'meld' => 'zuviel' ) ); }
 	$wk = mxcb_fq_woche();
 	foreach ( mxcb_fq_eigene( $uid, 5 ) as $x ) { if ( get_post_meta( $x->ID, 'mxcb_fq_woche', true ) === $wk ) { mxco_back( $zu + array( 'meld' => 'schon' ) ); } }
+	// Prüfung vor dem Senden: persönliche Fragen und Fragen zur Wirkung werden nicht gesendet, der Text bleibt erhalten
+	if ( mxcb_fq_persoenlich( $q ) ) { set_transient( 'mxcb_fq_txt_' . $uid, $q, 600 ); mxco_back( $zu + array( 'meld' => 'persoenlich' ) ); }
 	$id = wp_insert_post( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'post_author' => $uid, 'post_title' => $q ), true );
 	if ( is_wp_error( $id ) || ! $id ) { mxco_back( $zu + array( 'meld' => 'fehler' ) ); }
 	update_post_meta( $id, 'mxcb_fq_woche', $wk );
@@ -157,15 +169,17 @@ add_action( 'admin_post_mxcb_fq_aktion', function () {
 } );
 
 function mxcb_fq_html( $uid ) {
-	$msg = array( 'gesendet' => 'Deine Frage ist bei FLUX angekommen. Sobald sie beantwortet ist, bekommst du eine Mail.', 'kurz' => 'Bitte schreibe deine Frage etwas ausführlicher.', 'schon' => 'Du hast diese Woche schon eine Frage gestellt. Ab Montag kannst du die nächste stellen.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt.', 'weg' => 'Deine Frage wurde gelöscht.', 'pub' => 'Deine Frage und die Antwort sind jetzt für die Community sichtbar.', 'priv' => 'Deine Frage ist wieder nur für dich sichtbar.' );
+	$msg = array( 'gesendet' => 'Deine Frage ist bei FLUX angekommen. Sobald sie beantwortet ist, bekommst du eine Mail.', 'kurz' => 'Bitte schreibe deine Frage etwas ausführlicher.', 'schon' => 'Du hast diese Woche schon eine Frage gestellt. Ab Montag kannst du die nächste stellen.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt.', 'weg' => 'Deine Frage wurde gelöscht.', 'pub' => 'Deine Frage und die Antwort sind jetzt für die Community sichtbar.', 'priv' => 'Deine Frage ist wieder nur für dich sichtbar.', 'persoenlich' => 'Das ist eine persönliche Frage oder eine Frage zur Wirkung. FLUX beantwortet so etwas nicht mehr. Bitte stelle eine allgemeine Frage zu einem Thema wie Astralreisen, der Matrix, Bewusstsein oder Träumen. Deinen Text habe ich dir gelassen, du kannst ihn ändern.' );
 	$m = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
 	$h = '<div class="mxk-card"><h3>Frage an FLUX</h3><p>Jede Woche kannst du <b>eine Frage</b> an FLUX stellen, kostenlos. Stelle sie so, dass man sie mit <b>Ja oder Nein</b> beantworten kann. FLUX antwortet meist mit Ja oder Nein, manchmal mit Vielleicht, Mehr oder weniger oder ein paar eigenen Worten. Die Antwort ist ein Impuls und eine Orientierung und ersetzt keine ärztliche, rechtliche oder finanzielle Beratung.</p></div>';
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'gesendet', 'weg', 'pub', 'priv' ), true ) ? 'ok' : 'fehl' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
+	$vor = ''; if ( 'persoenlich' === $m ) { $vor = (string) get_transient( 'mxcb_fq_txt_' . $uid ); } delete_transient( 'mxcb_fq_txt_' . $uid );
+	$h .= '<div class="mxk-card mxcb-hinweis"><p><b>FLUX beantwortet keine persönlichen Fragen mehr</b>, also nichts zu dir, deinem Leben, deiner Gesundheit, deinen Beziehungen oder Entscheidungen. Frag stattdessen zu Themen wie Astralreisen, der Matrix, Bewusstsein, Träumen oder den Matrixxer-Methoden.</p></div>';
 	$eig = mxcb_fq_eigene( $uid ); $wk = mxcb_fq_woche(); $diese = null;
 	foreach ( $eig as $x ) { if ( get_post_meta( $x->ID, 'mxcb_fq_woche', true ) === $wk ) { $diese = $x; break; } }
 	if ( ! $diese ) {
 		$h .= '<div class="mxk-card"><h3>Deine Frage für diese Woche</h3><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxcb_fq_senden">' . wp_nonce_field( 'mxcb_fq_senden', '_wpnonce', true, false )
-			. '<p><label>Deine Frage (höchstens 200 Zeichen)<br><textarea name="frage" rows="4" maxlength="200" required class="mxcb-frage" placeholder="Zum Beispiel: Ist es gut für mich, diese Woche mit der Essenz zu beginnen?"></textarea></label></p>'
+			. '<p><label>Deine Frage (höchstens 200 Zeichen)<br><textarea name="frage" rows="4" maxlength="200" required class="mxcb-frage" placeholder="Zum Beispiel: Ist es möglich, im Traum bewusst in den Astralkörper zu wechseln?">' . esc_textarea( $vor ) . '</textarea></label></p>'
 			. '<p class="mxk-small"><label><input type="checkbox" name="oeffentlich" value="1"> Meine Frage darf sofort in der Community gezeigt werden (die Antwort erscheint dort, sobald FLUX geantwortet hat).</label></p>'
 			. '<p class="mxk-small"><b>Falls öffentlich, wie sollen wir dich zeigen?</b><br><label><input type="radio" name="anzeige" value="vorname" checked> Mit Vornamen</label> &nbsp; <label><input type="radio" name="anzeige" value="anonym"> Anonym</label></p>'
 			. '<p><button class="mxk-btn">Frage an FLUX senden</button></p></form></div>';
