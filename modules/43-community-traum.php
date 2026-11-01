@@ -262,7 +262,7 @@ function mxtr_seq_label( $r ) {
 	$s = 'mittag' === $w ? 'Mittagsschlaf am ' . gmdate( 'j.n.Y', $t ) : ( 'hyp_mittag' === $w ? 'Hypnagog mittags am ' . gmdate( 'j.n.Y', $t ) : ( 'hyp_abend' === $w ? 'Hypnagog abends am ' . gmdate( 'j.n.Y', $t ) : 'Nacht vom ' . gmdate( 'j.n.', $t - DAY_IN_SECONDS ) . ' auf den ' . gmdate( 'j.n.Y', $t ) ) );
 	return $s . ( '' !== (string) $r->uhr ? ', ' . $r->uhr . ' Uhr' : '' );
 }
-function mxtr_seq_sync( $uid, $tag ) {
+function mxtr_seq_sync( $uid, $tag ) { if ( function_exists( 'mxdr_nach_speichern' ) && is_numeric( $uid ) ) { mxdr_nach_speichern( (int) $uid, 'mxtr_' ); }
 	global $wpdb; $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s ORDER BY id ASC', $uid, $tag ) );
 	$eid = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
 	if ( ! $rows ) { if ( $eid ) { $wpdb->delete( mxtr_t( 'eintrag' ), array( 'id' => $eid ) ); } return; }

@@ -8,6 +8,12 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function mxdr_alle( $uid ) { $d = get_user_meta( $uid, 'mxdr_d', true ); return is_array( $d ) ? $d : array(); }
+// Nach dem echten Speichern alle Entwuerfe eines Bereichs (z. B. Traumjournal) loeschen und kurz keine neuen annehmen
+function mxdr_nach_speichern( $uid, $teil ) {
+	$all = mxdr_alle( $uid ); $ch = false; foreach ( array_keys( $all ) as $k ) { if ( false !== strpos( $k, '|' . $teil ) ) { unset( $all[ $k ] ); $ch = true; } }
+	if ( $ch ) { update_user_meta( $uid, 'mxdr_d', $all ); }
+	$p = get_user_meta( $uid, 'mxdr_pur', true ); $p = is_array( $p ) ? $p : array(); $p[ $teil ] = time(); update_user_meta( $uid, 'mxdr_pur', $p );
+}
 function mxdr_key( $k ) { return substr( preg_replace( '/[^a-zA-Z0-9_:|\-\/.]/', '', (string) $k ), 0, 120 ); }
 
 add_action( 'wp_ajax_mxdr', function () {
@@ -18,6 +24,7 @@ add_action( 'wp_ajax_mxdr', function () {
 	if ( 'get' === $do ) { wp_send_json_success( isset( $all[ $k ] ) ? $all[ $k ] : null ); }
 	if ( 'del' === $do ) { unset( $all[ $k ] ); update_user_meta( $uid, 'mxdr_d', $all ); wp_send_json_success(); }
 	if ( 'save' === $do ) {
+		$pur = get_user_meta( $uid, 'mxdr_pur', true ); if ( is_array( $pur ) ) { foreach ( $pur as $tl => $ts ) { if ( false !== strpos( $k, '|' . $tl ) && (int) $ts > time() - 180 ) { wp_send_json_success(); } } }
 		$j = wp_unslash( $_POST['f'] ?? '' ); if ( ! is_string( $j ) || strlen( $j ) > 40000 ) { wp_send_json_error(); }
 		$f = json_decode( $j, true ); if ( ! is_array( $f ) ) { wp_send_json_error(); }
 		$o = array(); foreach ( array_slice( $f, 0, 60 ) as $x ) { if ( is_array( $x ) ) { $o[] = array( 'n' => mb_substr( sanitize_text_field( (string) ( $x['n'] ?? '' ) ), 0, 60 ), 'v' => mb_substr( sanitize_textarea_field( (string) ( $x['v'] ?? '' ) ), 0, 8000 ) ); } }
@@ -47,7 +54,7 @@ var lk=P+k,dirty=false,fertig=false;
  function anwenden(o){var fe=felder(f);(o.f||[]).forEach(function(x,i){var e=fe[i];if(e&&e.name===x.n&&x.v!==""&&e.value!==x.v){e.value=x.v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))}});
 var n=document.createElement("p");n.className="mxk-small mxdr-n";n.style.cssText="margin:8px 0;padding:8px 12px;border-radius:12px;background:#fff8e6;border:1px solid #d9b24c;color:#2b1b6e";n.innerHTML="📝 Dein nicht gespeicherter Text wurde wiederhergestellt. Bitte jetzt speichern. <button type=\"button\" style=\"border:0;background:none;color:#4b2fd0;font-weight:700;cursor:pointer;padding:0 0 0 6px;box-shadow:none\">Verwerfen</button>";n.querySelector("button").onclick=function(){weg();fe.forEach(function(e){if(e.tagName==="TEXTAREA")e.value=""});n.remove()};f.insertBefore(n,f.firstChild)}
 // beim Laden: gefüllt vom Server -> Entwurf überflüssig; leer -> Entwurf zurückholen (lokal oder vom Server, der neuere)
-if(lang(f)>0){weg()}else{var l=lokal();ax({do:"get",k:k},function(s){var b=l;if(s&&(!b||(s.t*1000)>(b.t||0)))b=s&&{t:s.t*1000,f:s.f};if(b&&b.f&&b.f.some(function(x){return x.v&&x.v.length>2})&&Date.now()-(b.t||0)<14*864e5&&lang(f)===0)anwenden(b)})}
+if(lang(f)>0){weg()}else{var l=lokal();ax({do:"get",k:k},function(s){var b=l;if(s&&(!b||(s.t*1000)>(b.t||0)))b=s&&{t:s.t*1000,f:s.f};if(b&&b.f&&b.f.some(function(x){return x.v&&x.v.length>2})&&Date.now()-(b.t||0)<12*36e5&&lang(f)===0)anwenden(b)})}
  function merk(){dirty=true;var o={t:Date.now(),f:sammel(f)};if(lang(f)>0)setzen(o);else ls(function(){localStorage.removeItem(lk)})}
 var tm=null;f.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(merk,800)});f.addEventListener("change",merk);
 setInterval(function(){if(!dirty||fertig||!document.body.contains(f))return;dirty=false;if(lang(f)>0)ax({do:"save",k:k,f:JSON.stringify(sammel(f))})},30000);
