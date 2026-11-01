@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-01' => array(
+			array( 'neu', '<b>Zyklus: Daten statt nur Tage</b>: Beim Zyklus steht jetzt der Starttag der Periode, das Datum des Eisprungs (eingetragen oder geschätzt, dann mit „ca.“) und das erwartete Datum der nächsten Periode.' ),
 			array( 'neu', '<b>Aspekte: Zuordnung beim Eintragen</b>: Trägst du einen eigenen Aspekt ein, kannst du direkt dabei den passenden Standardaspekt wählen oder von der KI vorschlagen lassen. Der Beobachter wird nie einem Aspekt zugeordnet, und Schreibweisen wie „Der Nüchterne“ und „Der nüchterne“ zählen zusammen.' ),
 			array( 'neu', '<b>Alma und Luna: klarer Beginn und klares Ende</b>: Jede Sitzung und jede Stunde beginnt jetzt mit einem eigenen Startbildschirm („Sitzung beginnen“ / „Stunde beginnen“) und endet mit einer Abschlusskarte. Luna beendet ihre Lektionen selbst, sobald das Ziel erreicht ist. Mit „Pause“ kannst du jederzeit unterbrechen.' ),
 			array( 'neu', '<b>Luna wie Alma</b>: kompakte Orientierungskarte mit drei Zahlenkacheln, die Kacheln „Festgehalten“, „Nachlesen“ und „Alle Schritte“ und ein roter Faden, der die laufende Stunde zusammenfasst.' ),

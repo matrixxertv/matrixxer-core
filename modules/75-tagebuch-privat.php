@@ -231,28 +231,33 @@ function mxtb_phase( $datum, $s = null ) {
 	foreach ( $s['pe'] as $p ) { if ( $p >= $start && ( null === $nx || $p < $nx ) && mxtb_tage( $start, $p ) <= 12 ) { $plen = mxtb_tage( $start, $p ) + 1; break; } }
 	$bis = $len + 1 - $tag;
 	if ( $tag <= $plen ) { $p = 'periode'; } elseif ( $tag < $ov - 1 ) { $p = 'vor'; } elseif ( $tag <= $ov + 1 ) { $p = 'eisprung'; } elseif ( $bis <= 4 ) { $p = 'vorper'; } elseif ( $tag <= $ov + 6 ) { $p = 'nach1'; } else { $p = 'nach2'; }
-	return array( 'tag' => $tag, 'phase' => $p, 'len' => $len, 'ov' => $ov, 'ov_fest' => $fest, 'plen' => $plen, 'bis_ov' => $ov - $tag, 'bis_per' => $bis, 'abgeschlossen' => (bool) $nx, 'modell' => $mo );
+	$dt = function ( $n ) use ( $start ) { return wp_date( 'Y-m-d', strtotime( $start . ' 12:00' ) + (int) $n * DAY_IN_SECONDS ); };
+	return array( 'start' => $start, 'ov_dat' => $dt( $ov - 1 ), 'per_dat' => $dt( $len ), 'tag' => $tag, 'phase' => $p, 'len' => $len, 'ov' => $ov, 'ov_fest' => $fest, 'plen' => $plen, 'bis_ov' => $ov - $tag, 'bis_per' => $bis, 'abgeschlossen' => (bool) $nx, 'modell' => $mo );
 }
+function mxtb_dat( $d ) { return wp_date( 'j.n.', strtotime( $d . ' 12:00' ) ); }
 function mxtb_zyklus_text( $ph ) {
 	$o = $ph['bis_ov']; $p = $ph['bis_per'];
 	if ( $ph['ov_fest'] ) { $t1 = 'Eisprung eingetragen: Zyklustag <b>' . (int) $ph['ov'] . '</b>' . ( $o < 0 ? ' (vor ' . abs( $o ) . ' Tag' . ( -1 === $o ? '' : 'en' ) . ')' : '' ); }
 	else { $t1 = $o > 1 ? 'noch <b>' . $o . ' Tage</b> bis zum Eisprung' : ( 1 === $o ? '<b>morgen</b> ist der Eisprung' : ( 0 === $o ? '<b>heute</b> ist der Eisprung' : 'Eisprung vor <b>' . abs( $o ) . ' Tag' . ( -1 === $o ? '' : 'en' ) . '</b>' ) ); }
+	$t1 = 'Periode gestartet am <b>' . mxtb_dat( $ph['start'] ) . '</b><br>' . $t1 . ' (' . ( $ph['ov_fest'] ? '' : 'ca. ' ) . '<b>' . mxtb_dat( $ph['ov_dat'] ) . '</b>)';
 	if ( $ph['abgeschlossen'] ) { return $t1 . '<br>Zyklus dauerte ' . (int) $ph['len'] . ' Tage'; }
 	$t2 = $p > 1 ? 'noch <b>' . $p . ' Tage</b> bis zur nächsten Periode' : ( 1 === $p ? 'die nächste Periode wird <b>morgen</b> erwartet' : ( 0 === $p ? 'die nächste Periode wird <b>heute</b> erwartet' : 'die Periode ist seit <b>' . abs( $p ) . ' Tag' . ( -1 === $p ? '' : 'en' ) . '</b> überfällig' ) );
-	return $t1 . '<br>' . $t2;
+	return $t1 . '<br>' . $t2 . ' (ca. <b>' . mxtb_dat( $ph['per_dat'] ) . '</b>)';
 }
 function mxtb_tage_text( $n ) { return 1 === (int) $n ? '1 Tag' : (int) $n . ' Tage'; }
 function mxtb_tagen_text( $n ) { return 1 === (int) $n ? '1 Tag' : (int) $n . ' Tagen'; } // nach „in“
 // Kurzfassung für den Eintrag: eine Zeile statt vier
 function mxtb_zyklus_kurz( $ph ) {
-	if ( $ph['abgeschlossen'] ) { return 'Zyklus dauerte <b>' . mxtb_tage_text( $ph['len'] ) . '</b>'; }
+	$sd = 'Periode ab <b>' . mxtb_dat( $ph['start'] ) . '</b> · ';
+	if ( $ph['abgeschlossen'] ) { return $sd . 'Zyklus dauerte <b>' . mxtb_tage_text( $ph['len'] ) . '</b>'; }
 	$o = (int) $ph['bis_ov']; $p = (int) $ph['bis_per']; $ca = 'ca. ';
-	if ( $p > 1 ) { $per = 'Periode in ' . $ca . '<b>' . mxtb_tagen_text( $p ) . '</b>'; }
+	$pd = ' (' . $ca . mxtb_dat( $ph['per_dat'] ) . ')';
+	if ( $p > 1 ) { $per = 'Periode in ' . $ca . '<b>' . mxtb_tagen_text( $p ) . '</b>' . $pd; }
 	elseif ( 1 === $p ) { $per = 'Periode <b>morgen</b> erwartet'; }
 	elseif ( 0 === $p ) { $per = 'Periode <b>heute</b> erwartet'; }
 	else { $per = 'Periode seit <b>' . mxtb_tage_text( abs( $p ) ) . '</b> überfällig'; }
-	if ( ! $ph['ov_fest'] && $o >= 0 ) { return 'Eisprung ' . ( 0 === $o ? '<b>heute</b>' : ( 1 === $o ? '<b>morgen</b>' : 'in ' . $ca . '<b>' . mxtb_tagen_text( $o ) . '</b>' ) ) . ' · ' . $per; }
-	return $per;
+	if ( ! $ph['ov_fest'] && $o >= 0 ) { return $sd . 'Eisprung ' . ( 0 === $o ? '<b>heute</b>' : ( 1 === $o ? '<b>morgen</b>' : 'in ' . $ca . '<b>' . mxtb_tagen_text( $o ) . '</b>' ) ) . ' (' . $ca . mxtb_dat( $ph['ov_dat'] ) . ') · ' . $per; }
+	return $sd . ( $ph['ov_fest'] ? 'Eisprung am <b>' . mxtb_dat( $ph['ov_dat'] ) . '</b> · ' : '' ) . $per;
 }
 function mxtb_zyklus_basis( $ph ) {
 	$m = $ph['modell'];
