@@ -30,7 +30,7 @@ function mxoa_zahlen( $uid ) {
 		$z['ober'][ $lab ] = ( $z['ober'][ $lab ] ?? 0 ) + 1; $z['eigen'][ $lab ][ $name ] = ( $z['eigen'][ $lab ][ $name ] ?? 0 ) + 1;
 		$h = (int) wp_date( 'G', (int) $x['ts'] ); $zk = $h >= 5 && $h < 11 ? 'Morgens' : ( $h < 14 && $h >= 11 ? 'Mittags' : ( $h >= 14 && $h < 18 ? 'Nachmittags' : ( $h >= 18 && $h < 23 ? 'Abends' : 'Nachts' ) ) ); $z['zeit'][ $zk ]++;
 		$nt = trim( (string) ( $x['t'] ?? '' ) ); if ( '' !== $nt ) { $z['notiz'][] = array( 'ts' => (int) $x['ts'], 'w' => $name, 'o' => $o, 't' => mb_substr( $nt, 0, 300 ) ); }
-		if ( ! empty( $x['o'] ) ) { $z['sit'][ $x['o'] ] = ( $z['sit'][ $x['o'] ] ?? 0 ) + 1; }
+		foreach ( mxbo_sit_teile( $x['o'] ?? '' ) as $sq ) { $z['sit'][ $sq ] = ( $z['sit'][ $sq ] ?? 0 ) + 1; }
 		if ( $vor && wp_date( 'Y-m-d', (int) $vor['ts'] ) === wp_date( 'Y-m-d', (int) $x['ts'] ) && '' !== $o && '' !== $vor['o'] && $vor['o'] !== $o ) { $k = $vor['o'] . ' → ' . $o; $z['wechsel'][ $k ] = ( $z['wechsel'][ $k ] ?? 0 ) + 1; }
 		$vor = array( 'ts' => $x['ts'], 'o' => $o );
 	}

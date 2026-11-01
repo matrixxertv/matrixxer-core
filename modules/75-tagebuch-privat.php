@@ -70,16 +70,99 @@ function mxtb_zeiten() {
 function mxtb_mahlzeiten() { return array( 'Mahlzeit 1', 'Mahlzeit 2', 'Mahlzeit 3', 'Snack' ); }
 function mxtb_phasen() { return array( 'periode' => 'Periode', 'vor' => 'Vor dem Eisprung', 'eisprung' => 'Rund um den Eisprung', 'nach1' => 'Kurz nach dem Eisprung', 'nach2' => 'Mitte der zweiten Zyklushälfte', 'vorper' => 'Kurz vor der Periode' ); }
 
+// ---------------------------------------------------------------------------
+// Auswahllisten in Gruppen (Gefühle, Beziehung, Körper, Trigger): die Standardlisten und ihre Gruppen
+// ---------------------------------------------------------------------------
+function mxtb_gruppen_def() {
+	static $d = null; if ( null !== $d ) { return $d; }
+	$d = array(
+		'gf_tags' => array(
+			'Freude und Leichtigkeit' => array( '😊', array( 'Euphorisch', 'Fröhlich', 'Glücklich', 'Zufrieden', 'Leicht', 'Verspielt', 'Begeistert', 'Lebendig', 'Dankbar', 'Stolz', 'Hoffnungsvoll' ) ),
+			'Ruhe und Verbundenheit' => array( '🕊️', array( 'Ausgeglichen', 'Ruhig', 'Gelassen', 'Entspannt', 'Friedlich', 'Zentriert', 'Geborgen', 'Voller Liebe', 'Verbunden', 'Offen', 'Mitfühlend' ) ),
+			'Antrieb und Kraft' => array( '🔥', array( 'Motiviert', 'Energiegeladen', 'Kreativ', 'Inspiriert', 'Klar im Kopf', 'Konzentriert', 'Mutig', 'Selbstbewusst', 'Entschlossen', 'Neugierig' ) ),
+			'Sensibel und nachdenklich' => array( '🌙', array( 'Sentimental', 'Nah am Wasser gebaut', 'Nachdenklich', 'Sehr empfindlich', 'Dünnhäutig', 'Verletzlich', 'Nostalgisch', 'Sehnsüchtig', 'Gerührt' ) ),
+			'Unruhe und Angst' => array( '🌀', array( 'Ängstlich', 'Unruhig', 'Nervös', 'Angespannt', 'Besorgt', 'Unsicher', 'Gestresst', 'Überfordert', 'Reizüberflutet', 'Getrieben', 'Panisch', 'Misstrauisch und paranoid' ) ),
+			'Traurig und schwer' => array( '🌧️', array( 'Schnell traurig', 'Niedergeschlagen', 'Traurig', 'Melancholisch', 'Einsam', 'Hoffnungslos', 'Hilflos', 'Schuldig', 'Beschämt', 'Antriebslos', 'Erschöpft' ) ),
+			'Ärger und Anspannung' => array( '⚡', array( 'Gereizt', 'Schnell wütend', 'Aggressiv', 'Genervt', 'Frustriert', 'Ungeduldig', 'Trotzig', 'Neidisch', 'Eifersüchtig', 'Verbittert' ) ),
+			'Leer und rückzugsbereit' => array( '🌫️', array( 'Zurückgezogen', 'Isoliert', 'Leer', 'Taub', 'Gleichgültig', 'Abwesend', 'Wie neben mir', 'Abgestumpft' ) ),
+		),
+		'be_gedanken' => array(
+			'Nähe und Verbundenheit' => array( '💞', array( 'Dankbar', 'Geborgen', 'Gelassen', 'Verbunden', 'Vertraut', 'Liebevoll', 'Verliebt', 'Zärtlich', 'Gesehen', 'Verstanden', 'Sicher', 'Zugehörig' ) ),
+			'Sehnsucht und Unsicherheit' => array( '🌀', array( 'Sehnsucht', 'Grübeln', 'Zweifel', 'Eifersucht', 'Verlustangst', 'Unsicher', 'Angst vor Ablehnung', 'Bindungsangst', 'Zerrissen', 'Vermissen' ) ),
+			'Ärger und Verletzung' => array( '⚡', array( 'Genervt', 'Verletzt', 'Wütend', 'Enttäuscht', 'Gekränkt', 'Missverstanden', 'Ungesehen', 'Eingeengt', 'Kritisiert', 'Überfordert', 'Gleichgültig' ) ),
+			'Nähe oder Rückzug' => array( '🧭', array( 'Mehr Nähebedürfnis', 'Mehr Rückzugsbedürfnis', 'Mehr Lust', 'Weniger Lust', 'Brauche Raum', 'Brauche Zuwendung', 'Sehr kuschelbedürftig' ) ),
+			'Körper und Hormone' => array( '🫀', array( 'Reizbar', 'Sehr empfindlich', 'Ruhig im Körper', 'Anspannung', 'Herzklopfen', 'Stimmungsschwankungen', 'Weinerlich', 'Kraftlos' ) ),
+		),
+		'be_koerper' => array(
+			'Nähe und Lust' => array( '💗', array( 'Mehr Nähebedürfnis', 'Mehr Rückzugsbedürfnis', 'Mehr Lust', 'Weniger Lust', 'Sehr kuschelbedürftig', 'Berührung ist mir unangenehm' ) ),
+			'Stimmung im Körper' => array( '🌊', array( 'Reizbar', 'Sehr empfindlich', 'Stimmungsschwankungen', 'Weinerlich', 'Ruhig im Körper', 'Anspannung', 'Herzklopfen', 'Unruhe' ) ),
+			'Hormone und Zyklus' => array( '🌙', array( 'Hitzewallungen', 'Brustspannen', 'Heißhunger', 'Krämpfe', 'Kopfschmerz', 'Schlafprobleme', 'Erschöpfung', 'Wassereinlagerungen', 'Blähbauch' ) ),
+		),
+		'be_rolle' => array(
+			'Zugewandt' => array( '💞', array( 'Liebevoll', 'Offen', 'Ausgeglichen', 'Geduldig', 'Zärtlich', 'Aufmerksam', 'Verständnisvoll', 'Humorvoll', 'Großzügig', 'Dankbar', 'Unterstützend' ) ),
+			'Zurückhaltend' => array( '🌫️', array( 'Zurückgezogen', 'Still', 'Verschlossen', 'Unsicher', 'Ängstlich', 'Vorsichtig', 'Anpassend', 'Abwesend' ) ),
+			'Angespannt' => array( '⚡', array( 'Gereizt', 'Fordernd', 'Kritisch', 'Ungeduldig', 'Rechthaberisch', 'Kontrollierend', 'Eifersüchtig', 'Vorwurfsvoll', 'Abweisend', 'Gestresst', 'Erschöpft' ) ),
+		),
+		'ko_besch' => array(
+			'Kopf und Nerven' => array( '🧠', array( 'Kopfschmerz', 'Migräne', 'Schwindel', 'Nebel im Kopf', 'Konzentrationsprobleme', 'Ohrdruck', 'Tinnitus', 'Lichtempfindlich', 'Geräuschempfindlich', 'Kribbeln', 'Taubheitsgefühl', 'Muskelzucken' ) ),
+			'Augen, Nase und Gesicht' => array( '👁️', array( 'Brennende Augen', 'Trockene Augen', 'Juckende Augen', 'Geschwollene Lider', 'Verschwommenes Sehen', 'Verstopfte Nase', 'Laufende Nase', 'Niesen', 'Halsschmerzen', 'Kloß im Hals', 'Gesichtsrötung', 'Geschwollenes Gesicht' ) ),
+			'Nacken, Rücken und Muskeln' => array( '💪', array( 'Nackenschmerzen', 'Verspannter Nacken', 'Verspannte Schultern', 'Rücken', 'Kiefer verspannt', 'Zähneknirschen', 'Knacken im Nacken', 'Muskelschmerzen', 'Muskelkater', 'Krämpfe', 'Schwere Beine' ) ),
+			'Gelenke' => array( '🦴', array( 'Gelenke', 'Gelenkknacken', 'Steifheit am Morgen', 'Geschwollene Gelenke', 'Schmerzende Hände', 'Knie', 'Hüfte' ) ),
+			'Herz und Kreislauf' => array( '❤️', array( 'Herzklopfen', 'Herzrasen', 'Herzstolpern', 'Blutdruck hoch', 'Blutdruck niedrig', 'Kreislauf schwach', 'Kalte Hände oder Füße', 'Hitze', 'Hitzewallungen', 'Schweißausbrüche', 'Wassereinlagerungen' ) ),
+			'Haut' => array( '🧴', array( 'Juckreiz', 'Quaddeln', 'Hautrötung', 'Ausschlag', 'Trockene Haut', 'Brennende Haut', 'Kribbelnde Haut', 'Hautunreinheiten', 'Hitzegefühl auf der Haut' ) ),
+			'Histamin und Mastzellen' => array( '🌡️', array( 'Flush', 'Juckreiz am ganzen Körper', 'Quaddeln nach dem Essen', 'Herzrasen nach dem Essen', 'Schleimhautschwellung', 'Reaktion auf Gerüche', 'Reaktion auf Hitze', 'Reaktion auf Stress', 'Reaktion auf Alkohol', 'Reaktion auf gereifte Lebensmittel', 'Kopfdruck nach dem Essen', 'Fließschnupfen', 'Plötzliche Unverträglichkeit' ) ),
+			'Verdauung' => array( '🍽️', array( 'Bauch', 'Blähbauch', 'Völlegefühl', 'Bauchkrämpfe', 'Übelkeit', 'Sodbrennen', 'Verstopfung', 'Durchfall', 'Reizdarm-Beschwerden', 'Aufstoßen' ) ),
+			'Atmung' => array( '🌬️', array( 'Engegefühl in der Brust', 'Kurzatmigkeit', 'Luftnot', 'Reizhusten', 'Husten', 'Atemnot bei Stress', 'Seufzeratmung' ) ),
+			'Schlaf und Energie' => array( '😴', array( 'Erschöpfung', 'Müdigkeit', 'Schlafprobleme', 'Durchschlafprobleme', 'Nachtschweiß', 'Zerschlagen', 'Schwäche', 'Kälteempfindlich' ) ),
+		),
+		'ern_reakt' => array(
+			'Gut vertragen' => array( '✅', array( 'Gut vertragen', 'Satt und zufrieden', 'Energiegeladen' ) ),
+			'Verdauung' => array( '🍽️', array( 'Verdauung', 'Blähbauch', 'Völlegefühl', 'Bauchkrämpfe', 'Übelkeit', 'Durchfall', 'Verstopfung', 'Sodbrennen' ) ),
+			'Haut und Histamin' => array( '🌡️', array( 'Haut', 'Juckreiz', 'Quaddeln', 'Flush', 'Herzrasen', 'Schleimhautschwellung', 'Fließschnupfen', 'Kopfdruck', 'Brennende Augen' ) ),
+			'Energie und Kopf' => array( '🧠', array( 'Kopfschmerz', 'Müdigkeit', 'Unruhe', 'Heißhunger', 'Nebel im Kopf', 'Schwindel', 'Stimmungseinbruch' ) ),
+		),
+		'tr_ausl' => array(
+			'Menschen' => array( '👥', array( 'Partner', 'Familie', 'Eltern', 'Kinder', 'Freunde', 'Kollegen', 'Chef / Vorgesetzte', 'Nachbarn', 'Fremde', 'Ex-Partner', 'Schwiegerfamilie', 'Haustiere' ) ),
+			'Worte und Verhalten' => array( '💬', array( 'Kritik', 'Vorwurf', 'Ablehnung', 'Ignoriert werden', 'Tonfall', 'Unterbrochen werden', 'Respektlosigkeit', 'Grenzüberschreitung', 'Vergleich', 'Bevormundung', 'Unehrlichkeit', 'Nicht gehört werden', 'Unzuverlässigkeit' ) ),
+			'Druck und Alltag' => array( '⏳', array( 'Arbeit', 'Geld', 'Zeitdruck', 'Termine', 'Verpflichtungen', 'Behörden / Amt', 'Verkehr', 'Lärm', 'Chaos oder Unordnung', 'Technikprobleme', 'Überforderung', 'Entscheidungen', 'Warten' ) ),
+			'Körper und Zustand' => array( '🫀', array( 'Körper', 'Müdigkeit', 'Hunger', 'Schmerzen', 'Hormone oder Zyklus', 'Schlafmangel', 'Reizüberflutung', 'Krankheit', 'Wetter' ) ),
+			'Innen und Gefühl' => array( '🌀', array( 'Einsamkeit', 'Angst', 'Scham', 'Schuld', 'Versagen', 'Kontrollverlust', 'Erinnerung an früher', 'Zukunftssorgen', 'Selbstzweifel', 'Perfektionismus', 'Eifersucht' ) ),
+			'Medien und Gesellschaft' => array( '📱', array( 'Social Media', 'Nachrichten', 'Politik', 'Gesellschaft', 'Werbung', 'Kommentare im Netz', 'Online-Vergleich' ) ),
+		),
+	);
+	return $d;
+}
+function mxtb_gk( $key ) { return in_array( $key, array( 'be_ich_tags', 'be_partner_tags' ), true ) ? 'be_rolle' : $key; }
+// Flache Standardliste (jeder Eintrag nur einmal, in der Reihenfolge der Gruppen)
+function mxtb_std_liste( $key ) {
+	$d = mxtb_gruppen_def()[ mxtb_gk( $key ) ] ?? array(); $o = array();
+	foreach ( $d as $g ) { foreach ( $g[1] as $x ) { if ( ! in_array( $x, $o, true ) ) { $o[] = $x; } } }
+	return $o;
+}
+// Die Einträge einer Liste, nach Gruppen sortiert: array( array( Name, Symbol, Einträge ), … ); Eigenes kommt in "Eigene"
+function mxtb_gruppiere( $key, $liste ) {
+	$liste = array_values( array_unique( (array) $liste ) ); $d = mxtb_gruppen_def()[ mxtb_gk( $key ) ] ?? null;
+	if ( ! $d ) { return array( array( '', '', $liste ) ); }
+	$o = array(); $used = array();
+	foreach ( $d as $n => $g ) { $in = array(); foreach ( $g[1] as $x ) { if ( in_array( $x, $liste, true ) && ! in_array( $x, $used, true ) ) { $in[] = $x; $used[] = $x; } } if ( $in ) { $o[] = array( $n, $g[0], $in ); } }
+	$rest = array_values( array_diff( $liste, $used ) ); if ( $rest ) { $o[] = array( 'Eigene', '✏️', $rest ); }
+	return $o;
+}
+
 function mxtb_set() {
 	$s = get_user_meta( get_current_user_id(), 'mxtb_s', true ); $s = is_array( $s ) ? $s : array();
 	if ( ! isset( $s['an'] ) || ! is_array( $s['an'] ) ) { $s['an'] = array( 'zyklus', 'gefuehle', 'ernaehrung', 'trigger', 'beziehung', 'koerper', 'praxis' ); $s['v2'] = 1; }
 	elseif ( empty( $s['v2'] ) ) { if ( ! in_array( 'gefuehle', $s['an'], true ) ) { array_splice( $s['an'], in_array( 'zyklus', $s['an'], true ) ? 1 : 0, 0, array( 'gefuehle' ) ); } $s['v2'] = 1; }
 	foreach ( array( 'zyk', 'ov', 'pe', 'in', 'eigene', 'l', 'mz', 'mzl', 'prx' ) as $k ) { if ( ! isset( $s[ $k ] ) || ! is_array( $s[ $k ] ) ) { $s[ $k ] = array(); } }
 	$s['an'] = array_values( array_diff( $s['an'], array( 'trigger', 'gefuehle' ) ) ); // Gefühle wohnen jetzt in Stimmung und Energie; Trigger wohnen jetzt im Beobachter (Aspekte), die Daten bleiben in den Logbuch-Einträgen
+	if ( empty( $s['m103'] ) && get_current_user_id() ) { // einmalig: die neuen, differenzierteren Standard-Stichworte zu schon gespeicherten Listen ergänzen, nichts geht verloren
+		foreach ( array_keys( mxtb_gruppen_def() ) as $gk ) { foreach ( ( 'be_rolle' === $gk ? array( 'be_ich_tags', 'be_partner_tags' ) : array( $gk ) ) as $lk ) { if ( isset( $s['l'][ $lk ] ) && is_array( $s['l'][ $lk ] ) ) { $s['l'][ $lk ] = array_slice( array_values( array_unique( array_merge( $s['l'][ $lk ], mxtb_std_liste( $lk ) ) ) ), 0, 200 ); } } }
+		$s['m103'] = 1; update_user_meta( get_current_user_id(), 'mxtb_s', $s );
+	}
 	return $s;
 }
 function mxtb_set_save( $s ) { update_user_meta( get_current_user_id(), 'mxtb_s', $s ); }
-function mxtb_liste( $feld, $std, $s = null ) { $s = $s ?: mxtb_set(); return isset( $s['l'][ $feld ] ) && is_array( $s['l'][ $feld ] ) ? $s['l'][ $feld ] : $std; }
+function mxtb_liste( $feld, $std, $s = null ) { $s = $s ?: mxtb_set(); $gs = mxtb_std_liste( $feld ); if ( $gs ) { $std = $gs; } return isset( $s['l'][ $feld ] ) && is_array( $s['l'][ $feld ] ) ? $s['l'][ $feld ] : $std; }
 // Alle Felder der eingeschalteten Bausteine: key => array( typ, label, optionen, baustein, 'ver' oder '' )
 function mxtb_felder( $s = null ) {
 	$s = $s ?: mxtb_set(); $o = array();
@@ -235,7 +318,7 @@ function mxtb_css() {
 .mxtb-k{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:6px 4px;border-radius:14px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);color:inherit;font:inherit;cursor:pointer;box-sizing:border-box;text-align:center}
 .mxtb-k i.ic{font-style:normal;font-size:21px;line-height:1}.mxtb-k span{font-size:12px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
 .mxtb-k.on{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;border-color:#7c4dff}.mxtb-k .mxtb-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#c9a13b}
-.mxtb-k.v{border-color:#c9a13b;background:rgba(201,161,59,.12)}.mxtb-kg .mxtb-g{background:linear-gradient(135deg,#f6e3a1,#c9a13b);border-color:#c9a13b;color:#2b1d00}.mxtb-kg .mxtb-g.on{background:linear-gradient(135deg,#c9a13b,#8a6a14);color:#fff}.mxtb-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}.mxtb-wrap .mxtb-dl{order:2}.mxtb-wrap .mxtb-sv{order:1}@media(min-width:900px){.mxtb-wrap{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}.mxtb-wrap .mxtb-dl{order:0;grid-column:1;grid-row:1/span 2}.mxtb-wrap .mxtb-a{grid-column:2;grid-row:1}.mxtb-wrap .mxtb-sv{order:1;grid-column:2;grid-row:2}}.mxtb-wrap .mxtb-pn{margin:0;width:auto;max-width:none;justify-self:stretch!important;width:100%!important;box-sizing:border-box}.mxtb-sm{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin:0}.mxtb-sm .mxtb-k{flex:1 1 0;min-width:0;min-height:38px;padding:4px 3px}.mxtb-sm .mxtb-k span{font-size:11.5px}.mxtb-zr{grid-column:1/-1;margin:0 0 10px;border:1.5px solid rgba(124,77,255,.35);border-radius:14px;background:rgba(124,77,255,.07);padding:8px 12px}.mxtb-zr summary{cursor:pointer;font-weight:700;font-size:14px;line-height:1.35}.mxtb-zr p{margin:8px 0 0;font-size:14px;line-height:1.45}.mxtb-zr .t{display:inline-block;padding:1px 9px;border-radius:99px;background:rgba(201,161,59,.22);font-size:12.5px;margin:2px 4px 0 0}.mxtb-k.mxtb-s{min-height:0;flex-direction:row;padding:6px 12px;border-radius:999px;border-width:1px;font-size:13px}.mxtb-k.mxtb-s span{font-size:13px;font-weight:600}.mxtb-k.v.on{background:#c9a13b;color:#1b1533;border-color:#c9a13b}
+.mxtb-k.v{border-color:#c9a13b;background:rgba(201,161,59,.12)}.mxtb-kg .mxtb-g{background:linear-gradient(135deg,#f6e3a1,#c9a13b);border-color:#c9a13b;color:#2b1d00}.mxtb-kg .mxtb-g.on{background:linear-gradient(135deg,#c9a13b,#8a6a14);color:#fff}.mxtb-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}.mxtb-wrap .mxtb-dl{order:2}.mxtb-wrap .mxtb-sv{order:1}@media(min-width:900px){.mxtb-wrap{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}.mxtb-wrap .mxtb-dl{order:0;grid-column:1;grid-row:1/span 2}.mxtb-wrap .mxtb-a{grid-column:1/-1;grid-row:1}.mxtb-wrap .mxtb-sv{order:1;grid-column:1/-1;grid-row:2}.mxtb-wrap:has(.mxtb-dl[style*="display:block"]) .mxtb-a,.mxtb-wrap:has(.mxtb-dl[style*="display: block"]) .mxtb-a{grid-column:2}.mxtb-wrap:has(.mxtb-dl[style*="display:block"]) .mxtb-sv,.mxtb-wrap:has(.mxtb-dl[style*="display: block"]) .mxtb-sv{grid-column:2}}.mxtb-wrap .mxtb-pn{margin:0;width:auto;max-width:none;justify-self:stretch!important;width:100%!important;box-sizing:border-box}.mxtb-sm{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin:0}.mxtb-sm .mxtb-k{flex:1 1 0;min-width:0;min-height:38px;padding:4px 3px}.mxtb-sm .mxtb-k span{font-size:11.5px}.mxtb-zr{grid-column:1/-1;margin:0 0 10px;border:1.5px solid rgba(124,77,255,.35);border-radius:14px;background:rgba(124,77,255,.07);padding:8px 12px}.mxtb-zr summary{cursor:pointer;font-weight:700;font-size:14px;line-height:1.35}.mxtb-zr p{margin:8px 0 0;font-size:14px;line-height:1.45}.mxtb-zr .t{display:inline-block;padding:1px 9px;border-radius:99px;background:rgba(201,161,59,.22);font-size:12.5px;margin:2px 4px 0 0}.mxtb-k.mxtb-s{min-height:0;flex-direction:row;padding:6px 12px;border-radius:999px;border-width:1px;font-size:13px}.mxtb-k.mxtb-s span{font-size:13px;font-weight:600}.mxtb-k.v.on{background:#c9a13b;color:#1b1533;border-color:#c9a13b}
 .mxtb #mxtb-fc{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}.mxtb-pn{border-radius:18px;margin:0 0 12px;padding:14px 16px;color:#14112b;border:1px solid rgba(124,77,255,.25)}.mxtb-pn h3{margin:0 0 10px;font-size:19px;color:#14112b}.mxtb-pn .mxk-small{color:#3d3866}
 .mxtb details>summary{list-style:none;cursor:pointer}
 .mxtb details>summary::-webkit-details-marker{display:none}
@@ -296,6 +379,7 @@ function mxtb_css() {
 .mxtb .mxtb-pc{direction:ltr!important}
 .mxtb .mxtb-all{width:auto!important;flex:none!important;min-width:64px;margin:0 0 0 auto!important}
 .mxtb input[type=time]{min-width:140px;min-height:46px;box-sizing:border-box}
+.mxtb .mxtb-dd .mxtb-cnt{margin:0 0 6px}.mxtb .mxtb-tgn{margin:12px 0 6px;font-size:14px;font-weight:800;color:#4b2fd0}.mxtb .mxtb-tg{display:flex;flex-wrap:wrap;gap:8px}.mxtb .mxtb-tk{position:relative;display:block!important;margin:0!important;cursor:pointer}.mxtb .mxtb-tk input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.mxtb .mxtb-tk span{display:block;padding:9px 14px;border-radius:999px;border:1px solid #b9a6f5;background:#fff;color:#14112b;font-size:15px;line-height:1.25;text-align:center;transition:background .12s}.mxtb .mxtb-tk input:checked+span{background:linear-gradient(135deg,#7c4dff,#4b2fd0);border-color:#4b2fd0;color:#fff;font-weight:700}.mxtb .mxtb-tk input:focus-visible+span{outline:3px solid #cdbfff}
 .mxtb .mxtb-sel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .mxtb .mxtb-ddl label:has(input:checked){background:#efe9ff;font-weight:700}
 .mxtb .mxtb-sel:empty{display:none}
@@ -363,17 +447,20 @@ function mxtb_chips_html( $name, $opt, $sel, $art = 'chips' ) {
 }
 function mxtb_anderes_html( $name ) { return '<input class="mxtb-an" type="text" name="' . esc_attr( $name ) . '" placeholder="Anderes hinzufügen (mit Komma trennen) …" maxlength="120" aria-label="Anderes hinzufügen">'; }
 // Auswahl als Dropdown mit Mehrfachauswahl: gewählte Einträge erscheinen darunter als kleine Chips (Tippen entfernt sie). Gleiche Feldnamen wie bei den Chips, das Speichern bleibt unverändert.
-function mxtb_dd_html( $name, $opt, $sel, $an = '' ) {
+function mxtb_dd_html( $name, $opt, $sel, $an = '', $key = '' ) {
 	$sel = (array) $sel;
 	if ( ! $opt ) { return '<div class="mxtb-dd"><p class="mxk-small">Noch keine Stichworte, schreibe unten etwas hinein.</p>' . ( $an ? mxtb_anderes_html( $an ) : '' ) . '</div>'; }
-	$l = ''; $chips = ''; $n = 0;
-	foreach ( $opt as $i => $o ) {
-		$on = in_array( $o, $sel, true ); if ( $on ) { $n++; $chips .= '<button type="button" class="mxtb-x" data-i="' . (int) $i . '">' . esc_html( $o ) . ' ×</button>'; }
-		$l .= '<label><input type="checkbox" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $o ) . '"' . ( $on ? ' checked' : '' ) . '><span>' . esc_html( $o ) . '</span></label>';
+	if ( '' === $key ) { $key = preg_replace( '/_(morgen|mittag|abend|ganz)$/', '', preg_replace( '/^f_/', '', $name ) ); }
+	$n = 0; $h = '';
+	foreach ( mxtb_gruppiere( $key, $opt ) as $g ) {
+		if ( '' !== $g[0] ) { $h .= '<p class="mxtb-tgn"><span>' . $g[1] . '</span> ' . esc_html( $g[0] ) . '</p>'; }
+		$h .= '<div class="mxtb-tg">';
+		foreach ( $g[2] as $o ) { $on = in_array( $o, $sel, true ); if ( $on ) { $n++; } $h .= '<label class="mxtb-tk"><input type="checkbox" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $o ) . '"' . ( $on ? ' checked' : '' ) . '><span>' . esc_html( $o ) . '</span></label>'; }
+		$h .= '</div>';
 	}
-	return '<div class="mxtb-dd"><div class="mxtb-sel">' . $chips . '</div><details class="mxtb-ddd"><summary><span class="mxtb-ddt">' . ( $n ? '＋ Weitere wählen' : '＋ Auswählen' ) . '</span></summary><div class="mxtb-ddl">' . $l . ( $an ? mxtb_anderes_html( $an ) : '' ) . '</div></details></div>';
+	return '<div class="mxtb-dd"><p class="mxtb-cnt mxk-small">' . ( $n ? $n . ' gewählt' : 'Tippe an, was passt (mehrere möglich)' ) . '</p>' . $h . ( $an ? mxtb_anderes_html( $an ) : '' ) . '</div>';
 }
-function mxtb_gf_std() { $b = mxtb_bausteine(); return $b['gefuehle'][3]['gf_tags'][2] ?? array(); }
+function mxtb_gf_std() { return mxtb_std_liste( 'gf_tags' ); }
 function mxtb_slots() { return function_exists( 'mxtg_slots' ) ? mxtg_slots() : array( 'morgen' => array( 'Morgens', '🌅' ), 'mittag' => array( 'Mittags', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); }
 function mxtb_slot_nr( $sl ) { $i = array_search( $sl, array( 'morgen', 'mittag', 'abend', 'ganz' ), true ); return false === $i ? 0 : (int) $i; }
 function mxtb_k_slot( $k ) { return 0 === (int) $k ? 'morgen' : ( 2 === (int) $k ? 'abend' : 'mittag' ); }
@@ -392,7 +479,7 @@ function mxtb_sec_stim( $d, $x, $sl ) {
 	foreach ( $sm as $n => $l ) { $h .= '<option value="' . $n . '"' . ( $cur === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 	$h .= '</select></div><div><label class="mxtb-l">Energie (1 leer, 5 voll)</label><select name="en_' . esc_attr( $sl ) . '"><option value="0">–</option>';
 	for ( $n = 1; $n <= 5; $n++ ) { $h .= '<option value="' . $n . '"' . ( $en === $n ? ' selected' : '' ) . '>' . $n . '</option>'; }
-	$h .= '</select></div></div><label class="mxtb-l">Gefühle</label>' . mxtb_dd_html( 'f_gf_' . $sl, $lst, $gf, 'an_gf_' . $sl ) . '</div>';
+	$h .= '</select></div></div><label class="mxtb-l">Gefühle</label>' . mxtb_dd_html( 'f_gf_' . $sl, $lst, $gf, 'an_gf_' . $sl, 'gf_tags' ) . '</div>';
 	if ( ! $js ) { $js = true; $h .= '<script>document.addEventListener("change",function(e){var s=e.target;if(!s.getAttribute||!s.getAttribute("data-mxbs"))return;var w=s.closest("[data-mxbsw]");if(!w||!s.value||s.value==="0")return;var f=new FormData();f.append("mxtg_fe","1");f.append("mxtg_a","checkin");f.append("ajax","1");f.append("_mxtg",w.getAttribute("data-n"));f.append("slot",s.getAttribute("data-mxbs"));f.append("stimmung",s.value);f.append("tag",w.getAttribute("data-tag"));fetch(w.getAttribute("data-u"),{method:"POST",body:f,credentials:"same-origin"})});</script>'; }
 	$z = array(); if ( $cur ) { $z[] = $sm[ $cur ]; } if ( $en ) { $z[] = 'Energie ' . $en; } if ( $gf ) { $z[] = 1 === count( $gf ) ? '1 Gefühl' : count( $gf ) . ' Gefühle'; }
 	return array( mxtb_abschn( '🙂 Stimmung, Energie, Gefühle', $h, implode( ' · ', $z ) ), (bool) $z );
@@ -513,7 +600,7 @@ function mxtb_teilen_html( $na, $nl, $da, $x, $was, $typ = 'tagebuch' ) {
 function mxtb_trigger_block( $i, $t, $opt, $std = '' ) {
 	$t = $t + array( 'z' => '', 'a' => array(), 'was' => '', 're' => '', 'da' => '', 'st' => 0 ); $p = 'tg[' . $i . ']'; if ( '' === $t['z'] ) { $t['z'] = $std; }
 	return '<div class="mxtb-tr"><label class="mxtb-l">Uhrzeit</label><input type="time" name="' . $p . '[z]" value="' . esc_attr( $t['z'] ) . '">'
-		. '<label class="mxtb-l">Wodurch?</label>' . mxtb_dd_html( $p . '[a]', $opt, $t['a'], $p . '[an]' )
+		. '<label class="mxtb-l">Wodurch?</label>' . mxtb_dd_html( $p . '[a]', $opt, $t['a'], $p . '[an]', 'tr_ausl' )
 		. '<label class="mxtb-l">Was hat mich getriggert?</label><textarea name="' . $p . '[was]">' . esc_textarea( $t['was'] ) . '</textarea>'
 		. '<label class="mxtb-l">Wie habe ich reagiert?</label><textarea name="' . $p . '[re]">' . esc_textarea( $t['re'] ) . '</textarea>'
 		. '<label class="mxtb-l">Was war darunter (Gefühl, alte Geschichte)?</label><textarea name="' . $p . '[da]">' . esc_textarea( $t['da'] ) . '</textarea>'
@@ -544,7 +631,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$h .= '<p class="mxtb-dt"><b>' . esc_html( date_i18n( 'l, j. F Y', strtotime( $d . ' 12:00' ) ) ) . '</b>' . ( $x ? ' · schon eingetragen, du kannst ergänzen' : '' ) . '</p>';
 	$h .= '@@KACHELN@@';
 	$h .= '<form method="post" id="mxtb-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d ) . '">';
-	$tagpane = '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none;margin-top:14px"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Alles Weitere darunter ist freiwillig.</p><textarea id="mxtb-tx" name="tx" style="min-height:170px" placeholder="Liebes Tagebuch …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>' . mxtb_teilen_html( 'alma_tx', 'luna_tx', ! empty( $x['tx'] ), $x, 'Diesen Tagebucheintrag' ) . '</div>';
+	$tagpane = '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none;margin-top:14px"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Alles Weitere darunter ist freiwillig.</p><textarea id="mxtb-tx" name="tx" style="min-height:220px;width:100%" placeholder="Liebes Tagebuch …">' . esc_textarea( $x['tx'] ?? '' ) . '</textarea>' . mxtb_teilen_html( 'alma_tx', 'luna_tx', ! empty( $x['tx'] ), $x, 'Diesen Tagebucheintrag' ) . '</div>';
 	$emp_b = array(); $dl = ''; $irgendwas = false; $kach = array(); $pan = ''; $modus = 'm'; $teile = array();
 	$reihe = array( 'morgen' => mxtb_slots()['morgen'], 'mittag' => mxtb_slots()['mittag'], 'abend' => mxtb_slots()['abend'] );
 	if ( mxtb_ein( 'praxis', $s ) ) { $reihe['daily'] = array( 'Daily', '✅' ); }
@@ -589,7 +676,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 		. 'g.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxtb-k"):null;if(!b)return;if(b.hasAttribute("data-p"))pane(b.getAttribute("data-p"));else view(b.getAttribute("data-v"))})})();</script>';
 	$h .= '<script>(function(){var kv=document.getElementById("mxtb-kv"),v=document.getElementById("mxtb-voll");if(kv&&v){var m=' . ( $irgendwas ? '"voll"' : 'null' ) . ';if(!m){try{m=localStorage.getItem("mxtbm")}catch(e){}}if(m!=="voll")m="kurz";function set(x){v.style.display=x==="voll"?"block":"none";kv.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-m")===x)});try{localStorage.setItem("mxtbm",x)}catch(e){}}set(m);kv.addEventListener("click",function(e){var b=e.target.closest("button[data-m]");if(b)set(b.getAttribute("data-m"))})}'
 		. 'var p=document.getElementById("mxtb-plus"),t=document.getElementById("mxtb-tpl"),w=document.getElementById("mxtb-trs");if(p&&t&&w){p.addEventListener("click",function(){var n=parseInt(p.getAttribute("data-n"),10)||1,d=document.createElement("div");d.innerHTML=t.innerHTML.replace(/__I__/g,n);while(d.firstChild)w.appendChild(d.firstChild);p.setAttribute("data-n",n+1)})}'
-		. 'function dd(w){var s=w.querySelector(".mxtb-sel"),t=w.querySelector(".mxtb-ddt"),c=w.querySelectorAll(".mxtb-ddl input[type=checkbox]"),n=0,i;if(!s)return;s.innerHTML="";for(i=0;i<c.length;i++){if(c[i].checked){n++;var b=document.createElement("button");b.type="button";b.className="mxtb-x";b.setAttribute("data-i",i);b.textContent=c[i].value+" ×";s.appendChild(b)}}if(t)t.textContent=n?"＋ Weitere wählen":"＋ Auswählen"}'
+		. 'function dd(w){var c=w.querySelectorAll(".mxtb-tk input"),n=0,i,t=w.querySelector(".mxtb-cnt");for(i=0;i<c.length;i++){if(c[i].checked)n++}if(t)t.textContent=n?n+" gewählt":"Tippe an, was passt (mehrere möglich)"}'
 		. 'function mc(){var e=document.getElementById("mxtb-mcnt");if(!e)return;var a=document.querySelectorAll("input[name^=\'mz[\']"),n=0,i;for(i=0;i<a.length;i++){if(a[i].checked)n++}e.textContent=n+"/"+a.length+" genommen"}'
 		. 'var st;function sv(r){var f=document.getElementById("mxtb-form");if(!f||!window.fetch||!window.FormData)return;clearTimeout(st);st=setTimeout(function(){fetch(f.action,{method:"POST",body:new FormData(f),credentials:"same-origin"}).then(function(x){if(x&&r){r.classList.add("is-saved");setTimeout(function(){r.classList.remove("is-saved")},1200)}})["catch"](function(){})},700)}'
 		. 'document.addEventListener("change",function(e){var w=e.target.closest?e.target.closest(".mxtb-dd"):null;if(w)dd(w);if(e.target.name&&e.target.name.indexOf("mz[")===0)mc()});'
@@ -609,7 +696,7 @@ function mxtb_meal_block( $j, $k, $x, $tags, $rl, $zz = '' ) {
 	return '<div class="mxtb-ml"><div class="mxtb-mlk"><b>' . esc_html( $nm ) . '</b><button type="button" class="mxtb-mlx" aria-label="Entfernen">×</button></div><input type="hidden" name="' . $p . '[k]" value="' . $kv . '"><input type="hidden" name="' . $p . '[z]" value="' . esc_attr( $zz ) . '">'
 		. '<input type="text" name="' . $p . '[tx]" value="' . esc_attr( $x['tx'] ) . '" placeholder="Was habe ich gegessen?" maxlength="300">'
 		. '<details class="mxtb-det"><summary>Stichworte zu dieser Mahlzeit</summary>' . mxtb_chips_html( $p . '[t]', $tags, $x['t'] ) . mxtb_anderes_html( $p . '[an]' ) . '</details>'
-		. '<details class="mxtb-det"><summary>Wie hat mein Körper darauf reagiert?</summary>' . mxtb_chips_html( $p . '[r]', $rl, $x['r'] ) . mxtb_anderes_html( $p . '[ran]' ) . '</details>'
+		. '<details class="mxtb-det"><summary>Wie hat mein Körper darauf reagiert?</summary>' . mxtb_dd_html( $p . '[r]', $rl, $x['r'], $p . '[ran]', 'ern_reakt' ) . '</details>'
 		. '<details class="mxtb-det"><summary>Nährwerte (freiwillig)</summary><div class="mxtb-nw">' . mxtb_num_feld( $p . '[kc]', 'kcal', $x['kc'], '' ) . mxtb_num_feld( $p . '[kh]', 'Kohlenhydrate (g)', $x['kh'], '' ) . mxtb_num_feld( $p . '[ep]', 'Eiweiß (g)', $x['ep'], '' ) . mxtb_num_feld( $p . '[fe]', 'Fett (g)', $x['fe'], '' ) . '</div></details></div>';
 }
 function mxtb_meals_html( $f, $tags, $sl = 'mittag' ) {
@@ -722,7 +809,7 @@ function mxtb_post_ok() { if ( ! mxtb_ok() ) { wp_die( 'Kein Zugriff.' ); } chec
 function mxtb_back( $a = array() ) { wp_safe_redirect( mxtb_url( $a ) ); exit; }
 function mxtb_post_text( $v ) { return trim( sanitize_textarea_field( wp_unslash( (string) $v ) ) ); }
 // neue Wörter in eine Liste der Einstellungen aufnehmen (dauerhaft als Auswahl)
-function mxtb_liste_erweitern( &$s, $key, $aktuell, $neu ) { if ( ! $neu ) { return; } $s['l'][ $key ] = array_slice( array_values( array_unique( array_merge( $aktuell, $neu ) ) ), 0, 60 ); }
+function mxtb_liste_erweitern( &$s, $key, $aktuell, $neu ) { if ( ! $neu ) { return; } $s['l'][ $key ] = array_slice( array_values( array_unique( array_merge( $aktuell, $neu ) ) ), 0, 200 ); }
 
 add_action( 'admin_post_mxtb_save', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $d = mxtb_datum( $_POST['d'] ?? '' ); $fe = mxtb_felder( $s );

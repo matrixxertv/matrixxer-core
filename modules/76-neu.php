@@ -34,6 +34,9 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-01' => array(
+			array( 'neu', '<b>Logbuch: Auswahl als Kacheln</b>: Gefühle, Beziehung, Körper-Beschwerden und Reaktionen aufs Essen sind jetzt antippbare Kacheln in Gruppen, mit deutlich mehr und ausgewogeneren Stichworten (auch Histamin- und Mastzellen-Reaktionen und ungewöhnliche Beschwerden wie Nackenknacken oder brennende Augen). Deine eigenen Stichworte bleiben erhalten.' ),
+			array( 'neu', '<b>Aspekte und Trigger: differenzierter</b>: „Wo, mit wem oder wann“ (jetzt auch mit Haustieren) und der Auslöser bei Triggern sind Kacheln in Gruppen, mehrere sind auswählbar. Das gilt in App, Handy-Browser und Desktop.' ),
+			array( 'neu', '<b>Tagebuch am Desktop</b>: Das Schreibfeld nutzt jetzt die volle Breite.' ),
 			array( 'neu', '<b>Atmen: Stufen-Training neu</b>: Es gibt jetzt ein Stufen-Training mit drei Niveaus (Einstieg, Aufbau, Intensiv). Die Zeiten passen sich deinem BOLT-Wert an, am Ende siehst du, welche Stufe du geschafft hast, und die App empfiehlt dir das passende Niveau.' ),
 			array( 'neu', '<b>Atmen: 6 neue Übungen und neue Übersicht</b>: Soforthilfe 1 Minute, Wach-Atmung, Zwerchfell-Atmung, Wechselatmung, Einschlafen 4-7-8 und Summen-Atmung. Alle Übungen stehen jetzt als Kacheln in farbigen Bereichen (Schnell wirken, Beruhigen, Einschlafen, Stressresilienz, CO2-Toleranz).' ),
 			array( 'neu', '<b>Atmen: zwei neue Übungen</b>: Die „CO2-Treppe“ trainiert deine CO2-Toleranz (die Atempause passt sich deinem BOLT-Wert an). „Impuls und Erholung“ trainiert deine Stressresilienz. Du findest beide unter Atmen.' ),

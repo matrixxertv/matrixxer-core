@@ -73,7 +73,7 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null ) {
 	// Beobachter
 	if ( $E( 'beo' ) && function_exists( 'mxbo_alle' ) ) {
 		$e = array_filter( mxbo_alle( $uid ), function ( $x ) use ( $vts ) { return (int) $x['ts'] >= $vts; } ); $arten = mxbo_arten(); $z = array(); $asp = array(); $sit = array(); $std = array_fill( 0, 24, 0 ); $tagea = array();
-		foreach ( $e as $x ) { $z[ $x['k'] ] = ( $z[ $x['k'] ] ?? 0 ) + 1; $tagea[ gmdate( 'Y-m-d', (int) $x['ts'] ) ] = 1; if ( 'a' === $x['k'] ) { $std[ (int) wp_date( 'G', (int) $x['ts'] ) ]++; if ( '' !== $x['w'] ) { $asp[ $x['w'] ] = ( $asp[ $x['w'] ] ?? 0 ) + 1; } if ( ! empty( $x['o'] ) ) { $sit[ $x['o'] ] = ( $sit[ $x['o'] ] ?? 0 ) + 1; } } }
+		foreach ( $e as $x ) { $z[ $x['k'] ] = ( $z[ $x['k'] ] ?? 0 ) + 1; $tagea[ gmdate( 'Y-m-d', (int) $x['ts'] ) ] = 1; if ( 'a' === $x['k'] ) { $std[ (int) wp_date( 'G', (int) $x['ts'] ) ]++; if ( '' !== $x['w'] ) { $asp[ $x['w'] ] = ( $asp[ $x['w'] ] ?? 0 ) + 1; } foreach ( function_exists( 'mxbo_sit_teile' ) ? mxbo_sit_teile( $x['o'] ?? '' ) : array() as $sq ) { $sit[ $sq ] = ( $sit[ $sq ] ?? 0 ) + 1; } } }
 		$l = array(); foreach ( $arten as $k => $a ) { $l[] = $a[1] . ': ' . (int) ( $z[ $k ] ?? 0 ); }
 		$o[] = "BEOBACHTER (Zähler): " . implode( ', ', $l ) . '; an ' . count( $tagea ) . ' Tagen beobachtet';
 		arsort( $asp ); arsort( $sit ); if ( $asp ) { $o[] = 'Häufigste Aspekte: ' . implode( ', ', array_map( function ( $k, $v ) { return "$k ($v)"; }, array_keys( array_slice( $asp, 0, 8, true ) ), array_slice( $asp, 0, 8, true ) ) ); }
