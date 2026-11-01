@@ -41,6 +41,7 @@ function mxa_kachel_status( $key ) {
 	if ( ! is_user_logged_in() ) { return ''; } static $c = array(); if ( isset( $c[ $key ] ) ) { return $c[ $key ]; } $u = get_current_user_id(); $t = '';
 	if ( 'woche' === $key ) { $t = mxa_woche_ok() ? '✅ Für heute erledigt' : ''; }
 	elseif ( 'beobachter' === $key && function_exists( 'mxbo_start_heute' ) ) { $t = null !== mxbo_start_heute( $u ) ? '✅ Start-Aspekt' : ''; }
+	elseif ( 'atmen' === $key ) { $t = mxa_relax_ok( $u ) ? '✅ Heute geübt' : ''; }
 	elseif ( 'nachtlabor' === $key ) { $r = mxa_nl_ok( $u, true ); $t = $r['ok'] ? "✅ Traumjournal\n✅ Intention" : ( $r['traum'] ? "✅ Traumjournal\nIntention fehlt" : ( $r['vors'] ? "✅ Intention\nTraumjournal fehlt" : '' ) ); }
 	elseif ( 'privat' === $key && function_exists( 'mxtb_pane_inner' ) && function_exists( 'mxtb_eintraege' ) && function_exists( 'mxtb_set' ) ) { $t = mxa_logbuch_status(); }
 	return $c[ $key ] = $t;
@@ -53,6 +54,19 @@ function mxa_logbuch_status() {
 	$sl = function_exists( 'mxtb_slots' ) ? mxtb_slots() : array( 'morgen' => array( 'Morgens' ), 'mittag' => array( 'Mittags' ), 'abend' => array( 'Abends' ) ); $z = array(); $n = 0;
 	foreach ( array( 'morgen', 'mittag', 'abend' ) as $k ) { if ( $hat( $k ) ) { $z[] = '✅ ' . $sl[ $k ][0]; $n++; } else { $z[] = $sl[ $k ][0] . ' offen'; } }
 	return 0 === $n ? '' : implode( "\n", $z );
+}
+// Relax-Kachel: heute etwas geübt? Zählt Meditation (auch geführt und Hypnose, sie landen im Meditations-Zähler), Atemübung oder eine BOLT-Messung. Ein Haken pro Tag, nach Server- und Ortszeit.
+function mxa_relax_ok( $u ) {
+	global $wpdb; $lokal = function_exists( 'mxco_heute' ) ? mxco_heute( $u ) : current_time( 'Y-m-d' ); $tage = array_values( array_unique( array( current_time( 'Y-m-d' ), $lokal ) ) );
+	if ( function_exists( 'mxz_t' ) ) {
+		$ph = implode( ',', array_fill( 0, count( $tage ), '%s' ) );
+		if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler IN ('meditation','atem') AND wert>0 AND tag IN ($ph)", array_merge( array( $u ), $tage ) ) ) > 0 ) { return true; }
+	}
+	if ( function_exists( 'mxat_bolt' ) ) {
+		$tz = function_exists( 'mxzt_tz' ) ? new DateTimeZone( mxzt_tz( $u ) ) : null;
+		foreach ( mxat_bolt( $u ) as $b ) { $ts = (int) ( $b['ts'] ?? 0 ); if ( $ts && ( in_array( wp_date( 'Y-m-d', $ts ), $tage, true ) || ( $tz && in_array( wp_date( 'Y-m-d', $ts, $tz ), $tage, true ) ) ) ) { return true; } }
+	}
+	return false;
 }
 // Nachtlabor-Kachel: Traumjournal geschrieben und Intention gesetzt? Zählt nach Server- und Ortszeit; am Vormittag zählt auch die Intention vom Vorabend.
 function mxa_nl_ok( $u, $detail = false ) {
