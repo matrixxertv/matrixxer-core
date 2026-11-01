@@ -9,13 +9,28 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function mxoa_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ) && function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_aspekte' ); }
 function mxoa_map( $uid ) { $m = get_user_meta( $uid, 'mxoa_map', true ); return is_array( $m ) ? $m : array(); }
-// Eigene Namen (Aspektwechsel) mit Häufigkeit, die nicht schon einem Standard-Aspekt entsprechen
+// Schreibweise vereinheitlichen (Gross-/Kleinschreibung, Leerzeichen)
+function mxoa_norm( $w ) { return mb_strtolower( trim( preg_replace( '/\s+/u', ' ', (string) $w ) ) ); }
+// Der Beobachter steht über allen Aspekten und wird nie einem Aspekt zugeordnet
+function mxoa_ist_beobachter( $w ) { $n = mxoa_norm( $w ); return false !== mb_strpos( $n, 'beobachter' ) || false !== mb_strpos( $n, 'wahres selbst' ); }
+// Eigene Namen (Aspektwechsel) mit Häufigkeit, die nicht schon einem Standard-Aspekt entsprechen (Schreibweisen zusammengefasst)
 function mxoa_namen( $uid ) {
-	$std = mxbo_aspekte(); $n = array();
-	foreach ( mxbo_alle( $uid ) as $x ) { if ( 'a' !== ( $x['k'] ?? '' ) ) { continue; } $w = trim( (string) ( $x['w'] ?? '' ) ); if ( '' === $w || in_array( $w, $std, true ) ) { continue; } $n[ $w ] = ( $n[ $w ] ?? 0 ) + 1; }
-	arsort( $n ); return $n;
+	$std = array_map( 'mxoa_norm', mxbo_aspekte() ); $n = array(); $anz = array(); $disp = array();
+	foreach ( mxbo_alle( $uid ) as $x ) {
+		if ( 'a' !== ( $x['k'] ?? '' ) ) { continue; } $w = trim( (string) ( $x['w'] ?? '' ) ); $k = mxoa_norm( $w );
+		if ( '' === $w || in_array( $k, $std, true ) || mxoa_ist_beobachter( $w ) ) { continue; }
+		$anz[ $k ] = ( $anz[ $k ] ?? 0 ) + 1; if ( ! isset( $disp[ $k ] ) ) { $disp[ $k ] = $w; }
+	}
+	arsort( $anz ); foreach ( $anz as $k => $c ) { $n[ $disp[ $k ] ] = $c; }
+	return $n;
 }
-function mxoa_ober( $w, $map ) { $w = trim( (string) $w ); if ( '' === $w ) { return ''; } if ( in_array( $w, mxbo_aspekte(), true ) ) { return $w; } return (string) ( $map[ $w ] ?? '' ); }
+function mxoa_ober( $w, $map ) {
+	$w = trim( (string) $w ); if ( '' === $w ) { return ''; } $k = mxoa_norm( $w );
+	if ( mxoa_ist_beobachter( $w ) ) { return 'Beobachter (Oberaspekt)'; }
+	foreach ( mxbo_aspekte() as $a ) { if ( mxoa_norm( $a ) === $k ) { return $a; } }
+	foreach ( $map as $mk => $mv ) { if ( mxoa_norm( $mk ) === $k ) { return (string) $mv; } }
+	return '';
+}
 
 // Zahlen für Auswertung und KI
 function mxoa_zahlen( $uid ) {
@@ -67,12 +82,12 @@ function mxoa_stat_html( $uid ) {
 }
 function mxoa_zuordnung_html( $uid ) {
 	$n = mxoa_namen( $uid ); $map = mxoa_map( $uid ); if ( ! $n ) { return '<p class="mxbo-q">Alle deine Aspekt-Namen stammen aus der Liste. Eigene Namen erscheinen hier, sobald du welche einträgst.</p>'; }
-	$h = '<p class="mxbo-q">Deine Benennungen bleiben unverändert in deinen Einträgen stehen. Hier ordnest du sie nur einem Oberaspekt zu, damit die Auswertung zusammenfassen kann.</p><div id="mxoa-liste">';
+	$h = '<p class="mxbo-q">Deine Benennungen bleiben unverändert in deinen Einträgen stehen. Hier ordnest du sie nur einem Standardaspekt zu, damit die Auswertung zusammenfassen kann. Der Beobachter steht über allen Aspekten und wird nie zugeordnet. Den KI-Vorschlag für die Zuordnung findest du direkt beim Eintragen eines eigenen Aspekts.</p><div id="mxoa-liste">';
 	foreach ( $n as $nm => $c ) {
 		$cur = (string) ( $map[ $nm ] ?? '' ); $o = '<option value="">– noch nicht zugeordnet –</option>'; foreach ( mxbo_aspekte() as $a ) { $o .= '<option value="' . esc_attr( $a ) . '"' . ( $a === $cur ? ' selected' : '' ) . '>' . esc_html( $a ) . '</option>'; }
 		$h .= '<div style="display:flex;gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap"><span style="flex:1 1 140px"><b>' . esc_html( $nm ) . '</b> <small>(' . (int) $c . '×)</small></span><select data-mxoa-n="' . esc_attr( $nm ) . '" style="flex:1 1 170px;max-width:100%">' . $o . '</select></div>';
 	}
-	return $h . '</div><p style="margin:10px 0 0"><button type="button" class="mxoa-b" data-mxoa="vorschlag" style="width:auto;padding:8px 14px">✨ KI-Vorschlag holen</button> <button type="button" class="mxoa-b" data-mxoa="speichern" style="width:auto;padding:8px 14px">Zuordnung speichern</button></p><p class="mxbo-q" id="mxoa-m" style="margin:6px 0 0"></p>';
+	return $h . '</div><p style="margin:10px 0 0"><button type="button" class="mxoa-b" data-mxoa="speichern" style="width:auto;padding:8px 14px">Zuordnung speichern</button></p><p class="mxbo-q" id="mxoa-m" style="margin:6px 0 0"></p>';
 }
 function mxoa_ki_html( $uid ) {
 	$k = get_user_meta( $uid, 'mxoa_ki', true ); if ( ! is_array( $k ) || empty( $k['z'] ) ) { return '<p class="mxbo-q">Noch keine Analyse erstellt.</p>'; }
@@ -115,7 +130,7 @@ add_action( 'wp_ajax_mxoa_vorschlag', function () {
 	$namen = json_decode( (string) wp_unslash( $_POST['namen'] ?? '[]' ), true ); $eig = array_keys( mxoa_namen( $uid ) );
 	$namen = array_values( array_intersect( is_array( $namen ) ? $namen : array(), $eig ) ); if ( ! $namen ) { wp_send_json_error( 'Es gibt keine eigenen Namen zum Zuordnen.' ); }
 	$ob = mxbo_aspekte();
-	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Sie hat eigene Namen für Aspekte vergeben. Ordne JEDEN Namen dem Oberaspekt aus der Liste zu, der am ehesten passt (Bedeutung, Gefühl, Rolle), auch wenn die Passung nur ungefähr ist. Lasse keinen Namen aus. Antworte NUR mit einem JSON-Objekt, Schlüssel = der Name exakt wie angegeben, Wert = ein Oberaspekt exakt aus der Liste. Kein weiterer Text.\nOberaspekte: " . implode( ' | ', $ob );
+	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Sie hat eigene Namen für Aspekte vergeben. Ordne jeden Namen dem Standardaspekt aus der Liste zu, der am ehesten passt (Bedeutung, Gefühl, Rolle). Den Beobachter oder das wahre Selbst ordnest du NIE zu: Sie stehen über allen Aspekten. Erfinde keinen neuen Aspekt. Passt wirklich keiner, lass den Namen weg. Antworte NUR mit einem JSON-Objekt, Schlüssel = der Name exakt wie angegeben, Wert = ein Oberaspekt exakt aus der Liste. Kein weiterer Text.\nOberaspekte: " . implode( ' | ', $ob );
 	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Namen:\n" . implode( "\n", array_map( function ( $x ) { return mb_substr( $x, 0, 80 ); }, $namen ) ) ) ), 1200, 'aspekte' );
 	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
 	if ( ! preg_match( '/\{.*\}/su', (string) $out, $m ) ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte noch einmal versuchen.' ); }
