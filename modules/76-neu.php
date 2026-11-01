@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-01' => array(
+			array( 'neu', '<b>Aspekte: Zuordnung in der Übersicht</b>: Hast du einem eigenen Aspekt einen Standardaspekt zugeordnet, steht er jetzt in der Eintragszeile (zum Beispiel „KI-Vorschlag (Der Kontrollierende)“). Der alte Zuordnungsblock in der Aspekt-Analyse entfällt.' ),
 			array( 'neu', '<b>Aspekte: Zuordnung auch nachträglich</b>: Beim Ändern eines Aspektwechsels (✎) kannst du jetzt den Standardaspekt wählen oder von der KI vorschlagen lassen. Mit Speichern wird die Zuordnung übernommen.' ),
 			array( 'neu', '<b>Zyklus: Daten statt nur Tage</b>: Beim Zyklus steht jetzt der Starttag der Periode, das Datum des Eisprungs (eingetragen oder geschätzt, dann mit „ca.“) und das erwartete Datum der nächsten Periode.' ),
 			array( 'neu', '<b>Aspekte: Zuordnung beim Eintragen</b>: Trägst du einen eigenen Aspekt ein, kannst du direkt dabei den passenden Standardaspekt wählen oder von der KI vorschlagen lassen. Der Beobachter wird nie einem Aspekt zugeordnet, und Schreibweisen wie „Der Nüchterne“ und „Der nüchterne“ zählen zusammen.' ),
