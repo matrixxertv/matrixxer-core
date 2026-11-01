@@ -49,13 +49,11 @@ function mxa_nl_ok( $u, $detail = false ) {
 	global $wpdb; if ( ! function_exists( 'mxtr_t' ) ) { return false; }
 	$lokal = function_exists( 'mxco_heute' ) ? mxco_heute( $u ) : current_time( 'Y-m-d' ); $tage = array_values( array_unique( array( current_time( 'Y-m-d' ), $lokal ) ) );
 	$ph = implode( ',', array_fill( 0, count( $tage ), '%s' ) ); $tk = array();
-	$td = $tage; try { $z0 = new DateTimeZone( function_exists( 'mxzt_tz' ) ? mxzt_tz( $u ) : wp_timezone_string() ); if ( (int) ( new DateTime( 'now', $z0 ) )->format( 'G' ) < 12 ) { foreach ( $tage as $d ) { $td[] = gmdate( 'Y-m-d', strtotime( $d . ' -1 day' ) ); } } } catch ( Exception $e ) {}
-	$td = array_values( array_unique( $td ) ); $pt = implode( ',', array_fill( 0, count( $td ), '%s' ) ); $ta = array_merge( array( $u ), $td, $td );
+	$pt = implode( ',', array_fill( 0, count( $tage ), '%s' ) ); $ta = array_merge( array( $u ), $tage, $tage );
 	$traum = in_array( 'm2', $tk, true ) || (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . " WHERE user_id=%d AND (tag IN ($pt) OR DATE(datum) IN ($pt)) LIMIT 1", $ta ) )
 		|| (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND (tag IN ($pt) OR DATE(datum) IN ($pt)) LIMIT 1", $ta ) );
-	$vt = $tage; try { $z = new DateTimeZone( function_exists( 'mxzt_tz' ) ? mxzt_tz( $u ) : wp_timezone_string() ); if ( (int) ( new DateTime( 'now', $z ) )->format( 'G' ) < 12 ) { foreach ( $tage as $d ) { $vt[] = gmdate( 'Y-m-d', strtotime( $d . ' -1 day' ) ); } } } catch ( Exception $e ) {}
-	$vt = array_values( array_unique( $vt ) ); $ph2 = implode( ',', array_fill( 0, count( $vt ), '%s' ) );
-	$vors = in_array( 'a5', $tk, true ) || (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND tag IN ($ph2) LIMIT 1", array_merge( array( $u ), $vt ) ) );
+	// Intention: nur wenn sie heute gesetzt wurde (Eintragsdatum oder Tag = heute); die von gestern Abend zaehlt nicht mehr
+	$vors = in_array( 'a5', $tk, true ) || (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND (tag IN ($pt) OR DATE(datum) IN ($pt)) LIMIT 1", $ta ) );
 	if ( $detail ) { return array( 'ok' => $traum && $vors, 'traum' => $traum, 'vors' => $vors ); }
 	return $traum && $vors;
 }
