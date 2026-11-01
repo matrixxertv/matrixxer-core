@@ -59,6 +59,13 @@ function mxer_text_vorschlag( $x ) {
 	return $kopf . ( '' !== (string) $x['t'] ? "\n" . $x['t'] : '' );
 }
 
+// Zuordnung eines eigenen Aspektnamens zu einem Standardaspekt (nie für den Beobachter)
+function mxer_oa_feld( $uid, $w ) {
+	if ( ! function_exists( 'mxbo_aspekte' ) ) { return ''; }
+	$cur = ''; foreach ( (array) get_user_meta( $uid, 'mxoa_map', true ) as $kk => $vv ) { if ( mb_strtolower( trim( (string) $kk ) ) === mb_strtolower( trim( $w ) ) ) { $cur = (string) $vv; } }
+	$o = '<option value="">Standardaspekt (freiwillig)</option>'; foreach ( mxbo_aspekte() as $a ) { $o .= '<option value="' . esc_attr( $a ) . '"' . selected( $a, $cur, false ) . '>' . esc_html( $a ) . '</option>'; }
+	return '<div class="mxer-oa"><label>Gehört zu Standardaspekt<select data-f="oa">' . $o . '</select></label><p><button type="button" class="mxer-b" data-a="oavor">✨ KI-Vorschlag holen</button> <small class="mxer-oam"></small></p></div>';
+}
 function mxer_btns( $x ) {
 	if ( ! mxer_ok() || empty( $x['id'] ) ) { return ''; }
 	$uid = get_current_user_id(); $id = esc_attr( $x['id'] ); $k = $x['k']; $arten = mxbo_arten();
@@ -72,6 +79,7 @@ function mxer_btns( $x ) {
 	foreach ( $arts as $kk ) { $f .= '<option value="' . $kk . '"' . selected( $kk, $k, false ) . '>' . esc_html( $arten[ $kk ][0] . ' ' . $arten[ $kk ][1] ) . '</option>'; }
 	$f .= '</select></label><label>Datum<input type="date" data-f="d" value="' . esc_attr( wp_date( 'Y-m-d', $ts ) ) . '" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '"></label><label>Uhrzeit<input type="time" data-f="z" value="' . esc_attr( wp_date( 'H:i', $ts ) ) . '"></label>'
 		. '<label>' . ( 'a' === $k ? 'Aspekt' : 'Was war es?' ) . '<input type="text" data-f="w" maxlength="200" value="' . esc_attr( (string) $x['w'] ) . '"></label>'
+		. ( 'a' === $k ? mxer_oa_feld( $uid, (string) $x['w'] ) : '' )
 		. '<label>Was genau war los?<textarea data-f="t" maxlength="1000" rows="3">' . esc_textarea( (string) $x['t'] ) . '</textarea></label>'
 		. '<p><button type="button" class="mxer-b ok" data-a="save">Speichern</button> <button type="button" class="mxer-b" data-a="cancel">Abbrechen</button> <button type="button" class="mxer-b del" data-a="del">Löschen</button></p></div>';
 	// Teilen-Formular
@@ -93,7 +101,7 @@ function mxer_css_js() {
 	static $d = false; if ( $d ) { return ''; } $d = true;
 	$css = '<style>.mxer-bt{flex:none;display:inline-flex;gap:4px;margin-right:4px}.mxer-bt button{width:34px;min-height:34px;border:0;border-radius:10px;background:#ece9f6;color:#4b2fd0;font-size:16px;cursor:pointer;padding:0;box-shadow:none}.mxer-bt .mxer-sh.on{background:#d8f0dc}'
 		. '.mxer-f{flex-basis:100%;width:100%;margin:6px 0 4px;padding:12px;border-radius:14px;background:#f5f3fb;border:1px solid #ddd5f6;color:#14112b}.mxer-f[hidden]{display:none}.mxer-f label{display:block;margin:0 0 8px;font-size:14px;font-weight:700;color:#14112b}.mxer-f input[type=text],.mxer-f input[type=date],.mxer-f input[type=time],.mxer-f select,.mxer-f textarea{display:block;width:100%;box-sizing:border-box;margin:3px 0 0;padding:9px 10px;border:1px solid #cfc6f0;border-radius:10px;background:#fff;color:#14112b;font:inherit;font-size:16px;font-weight:400}'
-		. '.mxer-r label{display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0}.mxer-r input{width:auto!important;margin:0!important}.mxer-q{font-size:14px;margin:0 0 8px}'
+		. '.mxer-oa p{margin:0 0 8px}.mxer-oa small{font-weight:400;color:#5a567a}.mxer-r label{display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0}.mxer-r input{width:auto!important;margin:0!important}.mxer-q{font-size:14px;margin:0 0 8px}'
 		. '.mxer-b{border:1px solid #b9a6f5;background:#fff;color:#4b2fd0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:none}.mxer-b.ok{background:#7c4dff;color:#fff;border-color:#7c4dff}.mxer-b.del{color:#a62523;border-color:#e0b0b0}'
 		. '.mxbo-liste li{flex-wrap:wrap}.mxer-grp{margin:0 0 8px}.mxer-grp>details{margin:0 0 8px;background:#fff;border:1px solid #ddd5f6;border-radius:14px}.mxer-grp details details{border-color:#e6e0fa;margin:0 8px 8px}.mxer-grp summary{cursor:pointer;padding:11px 14px;font-weight:700;list-style:none;color:#14112b}.mxer-grp summary::-webkit-details-marker{display:none}.mxer-grp summary small{font-weight:400;opacity:.7;margin-left:4px}.mxer-grp .mxbo-liste{padding:0 12px}'
 		. '.mxer-tk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}.mxer-tk button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 4px;border-radius:16px;border:2px solid #cfc3f5;background:#fff;color:#14112b;font-weight:700;font-size:12.5px;line-height:1.2;cursor:pointer;box-shadow:none;overflow-wrap:anywhere;hyphens:auto}.mxer-tk button i{font-style:normal;font-size:24px;line-height:1}.mxer-tk button small{font-weight:400;opacity:.75}.mxer-tk button.on{background:#5b34d1;border-color:#5b34d1;color:#fff}.mxer-tk .mxlk-neu,.mxer-nb{position:absolute;top:-7px;right:-4px;padding:1px 8px;border-radius:999px;background:#d03a38;color:#fff;font-size:11.5px;font-weight:800}'
@@ -108,7 +116,8 @@ if(t){e.preventDefault();var li=t.closest("li"),id=t.getAttribute("data-id"),wan
 var b=e.target.closest&&e.target.closest(".mxer-b[data-a]");
 if(b){e.preventDefault();var box=b.closest(".mxer-f"),id2=box.getAttribute("data-id"),a=b.getAttribute("data-a");
 if(a==="cancel"){box.hidden=true}
-else if(a==="save"){b.disabled=true;ax({do:"edit",id:id2,k:V(box,"k"),d:V(box,"d"),z:V(box,"z"),w:V(box,"w"),t:V(box,"t")},function(){location.reload()});setTimeout(function(){b.disabled=false},4000)}
+else if(a==="save"){b.disabled=true;ax({do:"edit",id:id2,k:V(box,"k"),d:V(box,"d"),z:V(box,"z"),w:V(box,"w"),oa:V(box,"oa"),t:V(box,"t")},function(){location.reload()});setTimeout(function(){b.disabled=false},4000)}
+else if(a==="oavor"){var wv=V(box,"w").trim(),mm=box.querySelector(".mxer-oam");if(!wv){mm.textContent="Schreib zuerst den Aspekt-Namen hinein.";return}b.disabled=true;mm.textContent="Einen Moment …";ax({do:"oavor",id:id2,w:wv},function(d){b.disabled=false;var se=box.querySelector("[data-f=oa]");if(d.oa&&se){se.value=d.oa;mm.textContent="Vorschlag: "+d.oa+". Mit Speichern übernehmen."}else{mm.textContent=d.msg||"Dazu passt keiner der Standardaspekte eindeutig."}});setTimeout(function(){b.disabled=false},20000)}
 else if(a==="del"){if(confirm("Eintrag löschen?"))ax({do:"del",id:id2},function(){location.reload()})}
 else if(a==="teilen"){var an=box.querySelector("[data-f=anon]:checked");b.disabled=true;ax({do:"teilen",id:id2,text:V(box,"text"),anon:an?an.value:"0"},function(){location.reload()});setTimeout(function(){b.disabled=false},4000)}
 else if(a==="zurueck"){if(confirm("Den Beitrag im Austausch entfernen?"))ax({do:"zurueck",id:id2},function(){location.reload()})}
@@ -161,6 +170,7 @@ add_action( 'wp_ajax_mxer', function () {
 		if ( $hat ) { $wpdb->delete( mxer_t( 'kenne' ), array( 'post_id' => $pid, 'user_id' => $uid ) ); } else { $wpdb->insert( mxer_t( 'kenne' ), array( 'post_id' => $pid, 'user_id' => $uid ) ); }
 		wp_send_json_success( array( 'on' => ! $hat, 'n' => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxer_t( 'kenne' ) . ' WHERE post_id=%d', $pid ) ) ) );
 	}
+	if ( 'oavor' === $do ) { $_POST['name'] = $_POST['w'] ?? ''; mxbo_oavor_los( $uid ); }
 	$e = mxbo_alle( $uid ); $i = null; foreach ( $e as $n => $x ) { if ( ( $x['id'] ?? '' ) === $id && '' !== $id ) { $i = $n; } }
 	if ( null === $i ) { wp_send_json_error( 'Eintrag nicht gefunden.' ); }
 	if ( 'edit' === $do ) {
@@ -169,6 +179,13 @@ add_action( 'wp_ajax_mxer', function () {
 		$d = $S( 'd', 10 ); $z = $S( 'z', 5 ); $ts = (int) $e[ $i ]['ts'];
 		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) ) { if ( ! preg_match( '/^\d{1,2}:\d{2}$/', $z ) ) { $z = '12:00'; } try { $n = ( new DateTime( $d . ' ' . $z . ':00', wp_timezone() ) )->getTimestamp(); if ( $n <= time() + 60 && $n > time() - 1200 * DAY_IN_SECONDS ) { $ts = $n; } } catch ( Exception $x ) {} }
 		$e[ $i ]['k'] = $k; $e[ $i ]['ts'] = $ts; $e[ $i ]['w'] = $S( 'w', 200 ); $e[ $i ]['t'] = $S( 't', 1000, true ); mxbo_speichern( $uid, $e );
+		if ( 'a' === $e[ $i ]['k'] && function_exists( 'mxbo_aspekte' ) ) {
+			$w2 = (string) $e[ $i ]['w']; $oa = $S( 'oa', 80 ); $mm = get_user_meta( $uid, 'mxoa_map', true ); $mm = is_array( $mm ) ? $mm : array();
+			if ( '' !== $w2 && ! in_array( $w2, mxbo_aspekte(), true ) && false === mb_stripos( $w2, 'beobachter' ) && false === mb_stripos( $w2, 'wahres selbst' ) ) {
+				if ( in_array( $oa, mxbo_aspekte(), true ) ) { $mm[ $w2 ] = $oa; update_user_meta( $uid, 'mxoa_map', array_slice( $mm, -300, null, true ) ); }
+				elseif ( '' === $oa && isset( $mm[ $w2 ] ) ) { unset( $mm[ $w2 ] ); update_user_meta( $uid, 'mxoa_map', $mm ); }
+			}
+		}
 		wp_send_json_success();
 	}
 	if ( 'del' === $do ) { array_splice( $e, $i, 1 ); mxbo_speichern( $uid, $e ); wp_send_json_success(); }

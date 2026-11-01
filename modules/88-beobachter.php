@@ -84,8 +84,8 @@ add_action( 'wp_ajax_mxbo_add', function () {
 	if ( ! empty( $_POST['sh'] ) && function_exists( 'mxer_teilen' ) && in_array( $k, array( 'b', 'r', 's', 't' ), true ) ) { mxer_teilen( $uid, $nid, '', ! empty( $_POST['an'] ) && '1' === (string) $_POST['an'] ); }
 	wp_send_json_success( mxbo_antwort( $uid ) );
 } );
-add_action( 'wp_ajax_mxbo_oavor', function () {
-	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+// KI-Vorschlag: Standardaspekt zu einem eigenen Aspektnamen (sendet selbst JSON)
+function mxbo_oavor_los( $uid ) {
 	$nm = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ), 0, 80 ); if ( '' === $nm ) { wp_send_json_error( 'Schreib zuerst deinen Aspekt hinein.' ); }
 	if ( false !== mb_stripos( $nm, 'beobachter' ) || false !== mb_stripos( $nm, 'wahres selbst' ) ) { wp_send_json_success( array( 'oa' => '', 'msg' => 'Der Beobachter steht über allen Aspekten und wird keinem zugeordnet.' ) ); }
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
@@ -99,6 +99,10 @@ add_action( 'wp_ajax_mxbo_oavor', function () {
 	$v = trim( (string) $out ); $r = '';
 	foreach ( $ob as $o2 ) { if ( mb_strtolower( $o2 ) === mb_strtolower( $v ) || false !== mb_stripos( $v, $o2 ) ) { $r = $o2; break; } }
 	wp_send_json_success( array( 'oa' => $r, 'msg' => '' ) );
+}
+add_action( 'wp_ajax_mxbo_oavor', function () {
+	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+	mxbo_oavor_los( $uid );
 } );
 add_action( 'wp_ajax_mxbo_del', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
