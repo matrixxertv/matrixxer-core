@@ -26,6 +26,18 @@ function mxat_prog() {
 			'Resilienz heißt, nach Stress schnell wieder herunterzufahren. Du setzt dem Körper einen kleinen, kontrollierten Reiz (die Atempause) und übst gleich danach die Erholung: zwei Einatemzüge und ein langes Ausatmen beruhigen das Nervensystem besonders schnell. Dieses Herunterfahren trainierst du hier, und es steht dir später im Alltag zur Verfügung. Die ruhige Basisatmung zu Beginn senkt außerdem das Grundniveau der Anspannung.' ),
 		'herz'    => array( 'Herzkohärenz', '5,5 Sekunden ein, 5,5 Sekunden aus, ohne Pausen (rund 5 bis 6 Atemzüge pro Minute). Wähle 5 oder 10 Minuten. Lege die Hand aufs Herz und halte ein warmes, dankbares Gefühl. Wirkt beruhigend und stärkt die Stressresistenz.', false,
 			'Bei etwa 5 bis 6 Atemzügen pro Minute schwingen Atmung, Herzschlag und Blutdruck besonders gut zusammen (Resonanzatmung). Dadurch steigt die Herzratenvariabilität, ein Zeichen für ein flexibles Nervensystem. Das beruhigt, hilft beim Loslassen von Anspannung und beim Einschlafen. Die Hand aufs Herz und ein warmes, dankbares Gefühl (Herzkohärenz nach HeartMath) unterstützen das. 5 Sekunden oder 6 Sekunden ein und aus wirken genauso gut. Gern 1 bis 3 Mal täglich.' ),
+		'sofort'  => array( 'Soforthilfe 1 Minute', 'Der doppelte Seufzer-Atem: zwei Einatemzüge durch die Nase, langes Ausatmen. Der schnellste bekannte Atemweg, um akuten Stress zu senken. Dauer etwa 1 Minute.', false,
+			'Beim ersten Einatmen füllt sich die Lunge, der zweite kurze Zug öffnet kollabierte Lungenbläschen noch einmal, und das lange Ausatmen gibt dem Körper das Signal zur Beruhigung. Der Puls wird in wenigen Atemzügen ruhiger. Gut bei akutem Stress, Herzklopfen, Aufregung oder vor einem schwierigen Gespräch, jederzeit und überall.' ),
+		'aktiv'   => array( 'Wach-Atmung', 'Sanfte Aktivierung am Morgen oder bei Müdigkeit: 3 Runden mit 30 Sekunden zügigem, rhythmischem Atmen durch die Nase, dazwischen 30 Sekunden Erholung. Ohne Atempausen. Dauer etwa 3 Minuten.', false,
+			'Der etwas schnellere Atemrhythmus (etwa 20 Atemzüge pro Minute, deutlich ruhiger als echte Kraftatmung) weckt den Kreislauf und macht klarer im Kopf, ohne zu überfordern. Zwischen den Runden atmest du wieder ganz normal. Nicht für Schwangere, bei Bluthochdruck, Epilepsie oder Herzproblemen ohne ärztliche Rücksprache. Wird dir schwindelig oder kribbelig, sofort normal weiteratmen.' ),
+		'zwerch'  => array( 'Zwerchfell-Atmung (Bauchatmung)', 'Die Grundlage aller Atemübungen: Hand auf den Bauch, der Bauch hebt sich beim Einatmen. 3 Minuten, 4 Sekunden ein, 6 Sekunden aus, mit Hinweisen für Bauch, Schultern und Kiefer.', false,
+			'Viele Menschen atmen zu flach in die Brust. Beim Atmen mit dem Zwerchfell arbeitet der große Atemmuskel, die Lunge füllt sich tiefer, und der Körper schaltet leichter in die Ruhe. Es ist die Grundlage für alle anderen Übungen. Übe sie ruhig öfter, bis sie sich ganz selbstverständlich anfühlt.' ),
+		'wechsel' => array( 'Wechselatmung', 'Der Yoga-Klassiker (Nadi Shodhana): abwechselnd durch das linke und das rechte Nasenloch atmen. Gleicht aus und beruhigt, gut vor Meditation und Klarträumen. 10 Runden, etwa 3 Minuten.', false,
+			'Du atmest abwechselnd durch ein Nasenloch ein und durch das andere aus. Das verlangsamt den Atem von selbst, hilft dem Kopf, bei einer Sache zu bleiben, und gleicht Anspannung aus. Ein Klassiker vor der Meditation oder um Gedanken zu sortieren.' ),
+		'e478'    => array( 'Einschlafen 4-7-8', 'Die bekannte Einschlaf-Atmung: 4 Sekunden ein, 7 Sekunden anhalten, 8 Sekunden aus. 8 Runden, etwa 2,5 Minuten. Am besten im Liegen.', false,
+			'Das lange Ausatmen und die kurze Pause nach dem Einatmen führen den Körper in die Ruhe. Viele schlafen damit schneller ein. Wenn dir die 7 Sekunden zu lang sind, halte kürzer und behalte das Verhältnis. Gerade am Anfang reichen 4 Runden.' ),
+		'summen'  => array( 'Summen-Atmung (Bienenatem)', 'Durch die Nase einatmen und beim Ausatmen mit geschlossenem Mund summen. Beruhigt sehr schnell und eignet sich zum Einschlafen. 10 Runden, etwa 2 Minuten.', false,
+			'Das Summen beim Ausatmen verlängert die Ausatmung von selbst und lässt den Kopf angenehm vibrieren. Das beruhigt den Geist sofort, ist leise genug für das Bett und hilft, in den Schlaf zu gleiten. Spüre die Schwingung im Gesicht und im Kopf.' ),
 		'bolt'    => array( 'BOLT-Messung (Kontrollpause)', 'Der einfache Test für deine CO2-Toleranz: 3 ruhige Atemzüge, nach dem normalen Ausatmen Atem anhalten und beim ersten deutlichen Wunsch zu atmen auf „Fertig“ tippen. Gern täglich (optimalerweise morgens direkt nach dem Aufwachen, jede andere Tageszeit geht auch), mindestens einmal pro Woche.', true,
 			'BOLT heißt „Body Oxygen Level Test“. Du hältst den Atem nach einem ganz normalen Ausatmen an, bis du den ersten deutlichen Wunsch spürst, wieder zu atmen. Nicht kämpfen und nicht durchhalten: Die Atmung danach soll gleich wieder ruhig sein. Die Zeit zeigt, wie gut du mit CO2 zurechtkommst. Unter 10 Sekunden ist wenig, 20 bis 25 ist ordentlich, ab 25 bis 40 gut. Wichtig ist nicht die einzelne Zahl, sondern wie sie sich über die Wochen verändert. Miss immer unter ähnlichen Bedingungen, also möglichst zur gleichen Tageszeit und nicht direkt nach dem Essen. Optimalerweise misst du morgens direkt nach dem Aufwachen, aber jede andere Tageszeit funktioniert genauso, zum Beispiel abends. Viele messen täglich, so siehst du den Verlauf am genauesten. Mindestens einmal pro Woche reicht auch.' ),
 	);
@@ -138,6 +150,9 @@ function mxat_html( $uid ) {
 				's48' => array( '&#127788;&#65039;', '2 Min. sanft atmen, dann Atempause.', 'läuft offen' ), 'stufen' => array( '&#129692;', '10 Stufen, 1 bis 30 s anhalten.', 'ca. 10 Min.' ),
 				'stufen2' => array( '&#129692;', '12 kleine Stufen, 3 bis 30 s anhalten.', 'ca. 12 Min.' ), 'stufen3' => array( '&#128257;', 'Jede Stufe zweimal, 3 bis 30 s anhalten.', 'ca. 20 Min.' ),
 				'co2' => array( '&#128200;', '8 Runden, die Erholung wird kürzer.', 'ca. 14 Min.' ),
+				'sofort' => array( '&#9889;', 'Doppelter Seufzer-Atem. Senkt akuten Stress schnell.', 'ca. 1 Min.' ), 'aktiv' => array( '&#9728;&#65039;', 'Sanft wach werden: 3 Runden zügig atmen.', 'ca. 3 Min.' ),
+				'zwerch' => array( '&#127880;', 'Bauchatmung lernen, die Basis für alles.', 'ca. 3 Min.' ), 'wechsel' => array( '&#9775;&#65039;', 'Links und rechts im Wechsel. Gleicht aus.', 'ca. 3 Min.' ),
+				'e478' => array( '&#128564;', '4 s ein, 7 s halten, 8 s aus. Zum Einschlafen.', 'ca. 2,5 Min.' ), 'summen' => array( '&#128029;', 'Beim Ausatmen summen. Beruhigt sofort.', 'ca. 2 Min.' ),
 			);
 			$z = $kz[ $k ] ?? array( '&#127807;', '', '' ); $meta = $z[2] . ( $p[2] && $best ? ' · Rekord ' . $best . ' s' : '' );
 			$kacheln[ $k ] = '<div class="mxat-t"><div class="mxat-tk"><i>' . $z[0] . '</i><b>' . esc_html( $p[0] ) . '</b></div><p class="mxat-tt">' . esc_html( $z[1] ) . '</p><div class="mxat-tm">' . ( 'herz' === $k ? '<label><input type="radio" name="mxat-dauer" value="5" checked> 5 Min.</label> <label><input type="radio" name="mxat-dauer" value="10"> 10 Min.</label>' : esc_html( $meta ) ) . '</div>'
@@ -148,7 +163,9 @@ function mxat_html( $uid ) {
 		}
 	}
 	$gruppen = array(
-		array( '&#127807; Beruhigen', 'Zum Runterkommen und Loslassen', '#eaf6f1', '#bfe3d3', '#1f8a5b', array( 's46', 's483' ) ),
+		array( '&#9889; Schnell wirken', 'Sofort ruhiger oder wacher', '#fdf0f3', '#f3c9d3', '#c23a5a', array( 'sofort', 'aktiv' ) ),
+		array( '&#127807; Beruhigen', 'Zum Runterkommen und Loslassen', '#eaf6f1', '#bfe3d3', '#1f8a5b', array( 'zwerch', 's46', 's483', 'wechsel' ) ),
+		array( '&#127769; Einschlafen', 'Zur Ruhe kommen und gut schlafen', '#eeeafb', '#d3c9f0', '#5b34d1', array( 'e478', 'summen' ) ),
 		array( '&#128737;&#65039; Stressresilienz', 'Ruhig bleiben und schnell wieder herunterfahren', '#fff3e3', '#f3d9b0', '#c9731a', array( 'herz', 'resi' ) ),
 		array( '&#128168; CO2-Toleranz und Atempause', 'Atem anhalten und CO2 besser vertragen', '#eaf0ff', '#c5d4f7', '#3a5bd0', array( 's48', 'stufen', 'stufen2', 'stufen3', 'co2' ) ),
 	);
@@ -165,10 +182,11 @@ function mxat_html( $uid ) {
 	$js = <<<'JS'
 (function(){var root=document.getElementById("mxat");if(!root)return;
 var $=function(i){return document.getElementById(i)},ball=$("mxat-ball"),wort=$("mxat-wort"),zahl=$("mxat-zahl"),info=$("mxat-info"),weiter=$("mxat-weiter"),ende=$("mxat-ende"),go=$("mxat-go"),nochmal=$("mxat-nochmal"),lastP=null,vorP=null,pbtn=$("mxat-pause"),erg=$("mxat-erg");
-var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3",co2:"CO2-Treppe",resi:"Impuls und Erholung",herz:"Herzkohärenz",bolt:"BOLT-Messung (Kontrollpause)"};
+var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3",co2:"CO2-Treppe",resi:"Impuls und Erholung",herz:"Herzkohärenz",sofort:"Soforthilfe 1 Minute",aktiv:"Wach-Atmung",zwerch:"Zwerchfell-Atmung",wechsel:"Wechselatmung",e478:"Einschlafen 4-7-8",summen:"Summen-Atmung",bolt:"BOLT-Messung (Kontrollpause)"};
 var CREST=[90,80,70,60,50,45,40,30];
 function co2H(){var b=parseInt(root.getAttribute("data-bolt"),10)||0;return b?Math.max(8,Math.min(45,Math.round(b*.75))):15}
 function mxDauer(){var r=document.querySelector("input[name=mxat-dauer]:checked");return r&&r.value==="10"?10:5}
+var QB={co2:1,resi:1,herz:1,sofort:1,aktiv:1,zwerch:1,wechsel:1,e478:1,summen:1};
 function mx_offen(p){return p==="s48"||p==="bolt"||p==="resi"}
 var LISTEN={stufen:[1,3,5,8,10,13,16,20,25,30],stufen2:[3,5,8,10,13,15,18,20,23,25,28,30],stufen3:[3,3,6,6,9,9,12,12,15,15,18,18,21,21,24,24,27,27,30,30]};
 function istStufen(p){return !!LISTEN[p]}
@@ -176,7 +194,7 @@ var FREI={stufen:6,stufen2:9,stufen3:16};
 function mx_frei(p,i){if(p==="stufen3"&&S&&S.fr!==undefined)return i>=S.fr;return FREI[p]!==undefined&&i>=FREI[p]}
 function mx_max(){return S&&S.prog==="s48"?.7:1}
 function mx_rest(){if(!S||S.prog==="s46"||S.prog==="s483"||S.prog==="bolt")return null;var ph=S.ph,t=(Date.now()-S.t0)/1000;
- if(S.prog==="co2"||S.prog==="resi"||S.prog==="herz"){var r2=ph.t==="hold"?Math.max(0,(ph.ziel||0)-t):Math.max(0,ph.d-t);S.queue.forEach(function(q){r2+=q.t==="hold"?(q.ziel||0):q.d});return r2}
+ if(QB[S.prog]){var r2=ph.t==="hold"?Math.max(0,(ph.ziel||0)-t):Math.max(0,ph.d-t);S.queue.forEach(function(q){r2+=q.t==="hold"?(q.ziel||0):q.d});return r2}
  if(S.prog==="s48"){if(ph.t==="hold")return null;return Math.max(0,120-S.atemzeit-(ph.t==="ready"?0:Math.min(t,ph.d)))}
  var r=0;if(ph.t==="hold")r+=Math.max(0,ph.ziel-t);else r+=Math.max(0,ph.d-t);
  S.queue.forEach(function(q){r+=q.t==="hold"?q.ziel:q.d});var L=LISTEN[S.prog];for(var i=S.runde;i<L.length;i++){r+=30+(mx_frei(S.prog,i)?30:0)+(mxPos()==="ein"?4:0)+L[i]}return r}
@@ -210,6 +228,27 @@ function mx_nextPhase(){var p=S.prog,q=S.queue;
   else if(p==="herz"){ if(S.built)return null; S.built=1; var M=mxDauer(),c,Hh="<b>Hand aufs Herz.</b> Atme weich und gleichmäßig, ohne Pause. Halte dabei ein warmes, dankbares Gefühl im Herzraum.";
    for(c=0;c<Math.round(M*60/11);c++){q.push({t:"ein",d:5.5,s:"Herzkohärenz "+M+" Min.",h:Hh},{t:"aus",d:5.5,s:"Herzkohärenz "+M+" Min.",h:Hh})}
    q.push({t:"frei",d:30,w:"Nachspüren",s:"Ausklang",h:"Atme wieder ganz natürlich und spüre nach. Mit „Überspringen“ kannst du früher beenden."})
+  }
+  else if(p==="sofort"){ if(S.built)return null; S.built=1;
+   for(var a=0;a<6;a++){q.push({t:"ein",d:2.5,m:.85,w:"Einatmen",s:"Runde "+(a+1)+" von 6",h:"Tief durch die Nase einatmen."},{t:"ein",d:1,m:1,w:"Nachatmen",s:"Runde "+(a+1)+" von 6",h:"Gleich noch ein kurzer zweiter Zug obendrauf."},{t:"aus",d:6,s:"Runde "+(a+1)+" von 6",h:"Lang und langsam ausatmen, am besten durch den Mund. Lass die Schultern sinken."})}
+  }
+  else if(p==="aktiv"){ if(S.built)return null; S.built=1;
+   for(var a=0;a<3;a++){for(var b=0;b<10;b++){q.push({t:"ein",d:1.5,s:"Runde "+(a+1)+" von 3",h:"<b>Zügig und gleichmäßig durch die Nase atmen.</b> Nicht übertreiben. Wird dir schwindelig oder kribbelig, atme sofort normal weiter."},{t:"aus",d:1.5,s:"Runde "+(a+1)+" von 3",h:"<b>Zügig und gleichmäßig durch die Nase atmen.</b> Nicht übertreiben. Wird dir schwindelig oder kribbelig, atme sofort normal weiter."})}
+    q.push({t:"frei",d:30,w:"Erholen",s:"Runde "+(a+1)+" von 3",h:"Atme ganz normal und spüre nach. Mit „Überspringen“ geht es früher weiter."})}
+  }
+  else if(p==="zwerch"){ if(S.built)return null; S.built=1;
+   var zh=["<b>Eine Hand auf den Bauch, die andere auf die Brust.</b> Atme durch die Nase so ein, dass sich vor allem der Bauch hebt. Die Brust bleibt fast ruhig.","<b>Lass die Schultern weich sinken.</b> Beim Ausatmen sinkt der Bauch von selbst wieder zur Wirbelsäule.","<b>Löse den Kiefer und die Zunge.</b> Der Atem darf ganz leicht und fließend werden."];
+   for(var a=0;a<18;a++){var hh=zh[Math.floor(a/6)];q.push({t:"ein",d:4,s:"Atemzug "+(a+1)+" von 18",h:hh},{t:"aus",d:6,s:"Atemzug "+(a+1)+" von 18",h:hh})}
+  }
+  else if(p==="wechsel"){ if(S.built)return null; S.built=1;
+   var wh=["Rechtes Nasenloch mit dem Daumen schließen. <b>Links einatmen.</b>","Linkes Nasenloch mit dem Ringfinger schließen. <b>Rechts ausatmen.</b>","Rechtes Nasenloch bleibt offen. <b>Rechts einatmen.</b>","Rechtes Nasenloch mit dem Daumen schließen. <b>Links ausatmen.</b>"];
+   for(var a=0;a<10;a++){q.push({t:"ein",d:4,w:"Links ein",s:"Runde "+(a+1)+" von 10",h:wh[0]},{t:"aus",d:6,w:"Rechts aus",s:"Runde "+(a+1)+" von 10",h:wh[1]},{t:"ein",d:4,w:"Rechts ein",s:"Runde "+(a+1)+" von 10",h:wh[2]},{t:"aus",d:6,w:"Links aus",s:"Runde "+(a+1)+" von 10",h:wh[3]})}
+  }
+  else if(p==="e478"){ if(S.built)return null; S.built=1;
+   for(var a=0;a<8;a++){q.push({t:"ein",d:4,s:"Runde "+(a+1)+" von 8",h:"Leise durch die Nase einatmen. Die Zunge liegt hinter den oberen Schneidezähnen."},{t:"halt",d:7,s:"Runde "+(a+1)+" von 8",h:"Atem sanft anhalten, ohne Druck. Wird es zu lang, halte kürzer und behalte das Verhältnis."},{t:"aus",d:8,s:"Runde "+(a+1)+" von 8",h:"Lang und leise durch den Mund ausatmen, wie ein sanftes Rauschen."})}
+  }
+  else if(p==="summen"){ if(S.built)return null; S.built=1;
+   for(var a=0;a<10;a++){q.push({t:"ein",d:4,s:"Runde "+(a+1)+" von 10",h:"Durch die Nase einatmen."},{t:"aus",d:8,w:"Summen",s:"Runde "+(a+1)+" von 10",h:"<b>Mund geschlossen, beim Ausatmen summen.</b> Spüre die Schwingung im Gesicht und im Kopf."})}
   }
   else if(p==="resi"){ if(S.built)return null; S.built=1; var j,k;
    for(j=0;j<27;j++){q.push({t:"ein",d:5.5,s:"Basis",h:"Gleichmäßig und weich atmen, etwa 5 bis 6 Atemzüge pro Minute."},{t:"aus",d:5.5,s:"Basis",h:"Gleichmäßig und weich atmen, etwa 5 bis 6 Atemzüge pro Minute."})}
