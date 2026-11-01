@@ -82,7 +82,8 @@ add_action( 'wp_ajax_mxbo_add', function () {
 	$oa = sanitize_text_field( wp_unslash( $_POST['oa'] ?? '' ) ); // gewählter Standardaspekt zu einem eigenen Aspekt (nie zum Beobachter)
 	if ( 'a' === $k && '' !== $w && in_array( $oa, mxbo_aspekte(), true ) && ! in_array( $w, mxbo_aspekte(), true ) && false === mb_stripos( $w, 'beobachter' ) && false === mb_stripos( $w, 'wahres selbst' ) ) { $mm = get_user_meta( $uid, 'mxoa_map', true ); $mm = is_array( $mm ) ? $mm : array(); $mm[ $w ] = $oa; update_user_meta( $uid, 'mxoa_map', array_slice( $mm, -300, null, true ) ); }
 	if ( ! empty( $_POST['sh'] ) && function_exists( 'mxer_teilen' ) && in_array( $k, array( 'b', 'r', 's', 't' ), true ) ) { mxer_teilen( $uid, $nid, '', ! empty( $_POST['an'] ) && '1' === (string) $_POST['an'] ); }
-	wp_send_json_success( mxbo_antwort( $uid ) );
+	$r = mxbo_antwort( $uid ); $r['nid'] = $nid; $r['nd'] = wp_date( 'Y-m-d', $ts ); $r['nz'] = wp_date( 'H:i', $ts ); $r['now'] = time(); // Zusatz: der Durchlauf braucht Nummer und Zeit des neuen Eintrags
+		wp_send_json_success( $r );
 } );
 // KI-Vorschlag: Standardaspekt zu einem eigenen Aspektnamen (sendet selbst JSON)
 function mxbo_oavor_los( $uid ) {
@@ -536,9 +537,11 @@ function mxbo_fuehr_html( $uid ) {
 	}
 	return function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) );
 }
+function mxbo_fuehr_blk() { return array( 'Schiebt Pläne auf', 'Macht mich klein oder zweifelt', 'Sabotiert Beziehungen', 'Zieht mich zurück', 'Lenkt mich ab (Essen, Handy, Serien)', 'Wird wütend oder streitet', 'Verlangt Perfektion', 'Hält mich vom Erfolg ab', 'Etwas anderes' ); }
+function mxbo_fuehr_gef() { return array( 'Angespannt wie vorher', 'Etwas ruhiger', 'Erleichtert', 'Versöhnt', 'Klar und führend' ); }
 function mxbo_fuehr_pane( $uid ) {
-	$blk = array( 'Schiebt Pläne auf', 'Macht mich klein oder zweifelt', 'Sabotiert Beziehungen', 'Zieht mich zurück', 'Lenkt mich ab (Essen, Handy, Serien)', 'Wird wütend oder streitet', 'Verlangt Perfektion', 'Hält mich vom Erfolg ab', 'Etwas anderes' );
-	$gef = array( 'Angespannt wie vorher', 'Etwas ruhiger', 'Erleichtert', 'Versöhnt', 'Klar und führend' );
+	$blk = mxbo_fuehr_blk();
+	$gef = mxbo_fuehr_gef();
 	$q = function ( $id, $frage, $ph ) { return '<div><p class="mxbo-q" style="margin:0 0 4px"><b>' . esc_html( $frage ) . '</b></p><textarea id="' . $id . '" maxlength="600" rows="4" placeholder="' . esc_attr( $ph ) . '"></textarea></div>'; };
 	return '<div class="mxbo-card"><h3>🤝 Gespräch mit meinem Aspekt</h3><small>Für den Aspekt, der gegen deine Wünsche arbeitet, dein Leben blockiert oder sabotiert. Du führst ein Gespräch mit ihm, schreibst seine Antworten auf und übernimmst danach die Führung. Nur du siehst es.</small>'
 		. '<p class="mxbo-q" style="margin:10px 0 4px"><b>1. Welcher Aspekt schießt quer?</b></p>' . mxbo_select( 'mxbo-v-w', mxbo_aspekte(), 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-v-we" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt">'
@@ -559,15 +562,15 @@ foreach ( array( 'gadd', 'gdel', 'gth', 'vadd', 'vdel' ) as $mxbo_a ) {
 		$id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) );
 		if ( 'gadd' === $mxbo_a ) {
 			$t = $T( 't', 300 ); if ( '' === $t ) { wp_send_json_error( 'Bitte schreibe zuerst den Glaubenssatz auf.' ); }
-			$th = $T( 'th', 60 ); if ( '' === $th ) { wp_send_json_error( 'Bitte wähle ein Thema aus oder trag ein eigenes ein.' ); }
-			$l = mxbo_liste( 'mxbo_gs' ); $l[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 't' => $t, 'th' => $th, 'w' => $T( 'w', 60 ), 'q' => $T( 'q', 60 ), 's' => in_array( $T( 's', 1 ), array( '1', '2', '3', '4', '5' ), true ) ? $T( 's', 1 ) : '', 'n' => $T( 'neu', 300 ) );
+			$th = $T( 'th', 200 ); if ( '' === $th ) { wp_send_json_error( 'Bitte wähle ein Thema aus oder trag ein eigenes ein.' ); }
+			$l = mxbo_liste( 'mxbo_gs' ); $l[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 't' => $t, 'th' => $th, 'w' => $T( 'w', 200 ), 'q' => $T( 'q', 200 ), 's' => in_array( $T( 's', 1 ), array( '1', '2', '3', '4', '5' ), true ) ? $T( 's', 1 ) : '', 'n' => $T( 'neu', 300 ) );
 			update_user_meta( $uid, 'mxbo_gs', array_slice( $l, -300 ) ); wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) );
 		}
-		if ( 'gth' === $mxbo_a ) { $th = $T( 'th', 60 ); $l = mxbo_liste( 'mxbo_gs' ); foreach ( $l as $i => $x ) { if ( ( $x['id'] ?? '' ) === $id && '' !== $th ) { $l[ $i ]['th'] = $th; } } update_user_meta( $uid, 'mxbo_gs', $l ); wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) ); }
+		if ( 'gth' === $mxbo_a ) { $th = $T( 'th', 200 ); $l = mxbo_liste( 'mxbo_gs' ); foreach ( $l as $i => $x ) { if ( ( $x['id'] ?? '' ) === $id && '' !== $th ) { $l[ $i ]['th'] = $th; } } update_user_meta( $uid, 'mxbo_gs', $l ); wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) ); }
 		if ( 'gdel' === $mxbo_a ) { $l = array(); foreach ( mxbo_liste( 'mxbo_gs' ) as $x ) { if ( ( $x['id'] ?? '' ) !== $id ) { $l[] = $x; } } update_user_meta( $uid, 'mxbo_gs', $l ); wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) ); }
 		if ( 'vadd' === $mxbo_a ) {
-			$w = $T( 'w', 60 ); if ( '' === $w ) { wp_send_json_error( 'Bitte wähle zuerst den Aspekt aus.' ); }
-			$l = mxbo_liste( 'mxbo_v' ); $l[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 'w' => $w, 'was' => $T( 'was', 60 ), 'wann' => $T( 'wann', 60 ), 'a1' => $T( 'a1', 600 ), 'a2' => $T( 'a2', 600 ), 'a3' => $T( 'a3', 600 ), 'ang' => $T( 'ang', 600 ), 'gef' => $T( 'gef', 60 ) );
+			$w = $T( 'w', 200 ); if ( '' === $w ) { wp_send_json_error( 'Bitte wähle zuerst den Aspekt aus.' ); }
+			$l = mxbo_liste( 'mxbo_v' ); $l[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 'w' => $w, 'was' => $T( 'was', 200 ), 'wann' => $T( 'wann', 300 ), 'a1' => $T( 'a1', 600 ), 'a2' => $T( 'a2', 600 ), 'a3' => $T( 'a3', 600 ), 'ang' => $T( 'ang', 600 ), 'gef' => $T( 'gef', 200 ) );
 			update_user_meta( $uid, 'mxbo_v', array_slice( $l, -100 ) ); wp_send_json_success( array( 'html' => mxbo_fuehr_html( $uid ) ) );
 		}
 		$l = array(); foreach ( mxbo_liste( 'mxbo_v' ) as $x ) { if ( ( $x['id'] ?? '' ) !== $id ) { $l[] = $x; } } update_user_meta( $uid, 'mxbo_v', $l ); wp_send_json_success( array( 'html' => mxbo_fuehr_html( $uid ) ) );
@@ -715,7 +718,7 @@ add_action( 'wp_ajax_mxbo_tsave', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxbo_t_ok() ) { wp_send_json_error(); }
 	$p = explode( '|', (string) wp_unslash( $_POST['tid'] ?? '' ) ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' );
 	$T = function ( $k, $n = 600 ) { return mxbo_kurz( trim( sanitize_textarea_field( wp_unslash( $_POST[ $k ] ?? '' ) ) ), $n ); };
-	$was = $T( 'tw' ); $re = $T( 'tr' ); $da = $T( 'tu' ); $wu = $T( 'tx' ); $a = $T( 'ta', 300 ); $al = mxbo_sit_teile( $a ); $asp = $T( 'tp', 60 ); $st = $T( 'ts', 1 );
+	$was = $T( 'tw' ); $re = $T( 'tr' ); $da = $T( 'tu' ); $wu = $T( 'tx' ); $a = $T( 'ta', 300 ); $al = mxbo_sit_teile( $a ); $asp = $T( 'tp', 200 ); $st = $T( 'ts', 1 );
 	if ( '' === $was && '' === $re ) { wp_send_json_error( 'Bitte schreibe auf, was dich getriggert hat.' ); }
 	// Tag: bei ungueltiger Eingabe bleibt der alte Tag
 	$nd = preg_replace( '/[^0-9-]/', '', $T( 'td', 10 ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $nd ) || $nd > wp_date( 'Y-m-d' ) || $nd < wp_date( 'Y-m-d', time() - 400 * DAY_IN_SECONDS ) ) { $nd = $d; }
@@ -746,7 +749,7 @@ foreach ( array( 'tadd', 'tdel' ) as $mxbo_a ) {
 	add_action( 'wp_ajax_mxbo_' . $mxbo_a, function () use ( $mxbo_a ) {
 		check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxbo_t_ok() ) { wp_send_json_error(); }
 		$T = function ( $k, $n ) { return mxbo_kurz( trim( sanitize_textarea_field( wp_unslash( $_POST[ $k ] ?? '' ) ) ), $n ); };
-		$e = mxtb_eintraege();
+		$e = mxtb_eintraege(); $tid_neu = '';
 		if ( 'tdel' === $mxbo_a ) {
 			$p = explode( '|', (string) wp_unslash( $_POST['tid'] ?? '' ) ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' );
 			foreach ( (array) ( $e[ $d ]['trig'] ?? array() ) as $t0 ) { if ( is_array( $t0 ) && ! empty( $t0['aid'] ) && mxbo_t_id( $d, $t0 + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) === $id ) { $t0['asp'] = ''; mxbo_t_asp_sync( $uid, $t0, $d ); } }
@@ -754,7 +757,7 @@ foreach ( array( 'tadd', 'tdel' ) as $mxbo_a ) {
 		} else {
 			$d = preg_replace( '/[^0-9-]/', '', $T( 'td', 10 ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) || $d > wp_date( 'Y-m-d' ) || $d < wp_date( 'Y-m-d', time() - 400 * DAY_IN_SECONDS ) ) { $d = wp_date( 'Y-m-d' ); }
 			$z = $T( 'tz', 5 ); if ( ! preg_match( '/^\d{1,2}:\d{2}$/', $z ) ) { $z = ''; }
-			$was = $T( 'tw', 600 ); $a = $T( 'ta', 300 ); $al = mxbo_sit_teile( $a ); $re = $T( 'tr', 600 ); $da = $T( 'tu', 600 ); $asp = $T( 'tp', 60 ); $st = $T( 'ts', 1 ); $wu = $T( 'tx', 600 );
+			$was = $T( 'tw', 600 ); $a = $T( 'ta', 300 ); $al = mxbo_sit_teile( $a ); $re = $T( 'tr', 600 ); $da = $T( 'tu', 600 ); $asp = $T( 'tp', 200 ); $st = $T( 'ts', 1 ); $wu = $T( 'tx', 600 );
 			if ( '' === $was && '' === $a && '' === $re ) { wp_send_json_error( 'Bitte schreibe auf, was dich getriggert hat.' ); }
 			$t = array( 'z' => $z, 'a' => $al, 'was' => $was, 're' => $re, 'da' => $da, 'st' => in_array( $st, array( '1', '2', '3', '4', '5' ), true ) ? (int) $st : 0, 'asp' => $asp, 'wu' => $wu );
 			if ( $al ) { $s = mxtb_set(); $opt = mxbo_t_optionen(); $nw = array_diff( $al, $opt ); if ( $nw ) { mxtb_liste_erweitern( $s, 'tr_ausl', $opt, array_values( $nw ) ); mxtb_set_save( $s ); } }
@@ -762,9 +765,9 @@ foreach ( array( 'tadd', 'tdel' ) as $mxbo_a ) {
 			mxbo_t_asp_sync( $uid, $t, $d );
 			$l = (array) ( $e[ $d ]['trig'] ?? array() ); $l[] = $t;
 			usort( $l, function ( $p, $q ) { return strcmp( str_pad( (string) ( $p['z'] ?? '' ), 5, '0', STR_PAD_LEFT ), str_pad( (string) ( $q['z'] ?? '' ), 5, '0', STR_PAD_LEFT ) ); } );
-			$e[ $d ]['trig'] = array_slice( $l, 0, 20 ); mxtb_eintraege_save( $e );
+			$e[ $d ]['trig'] = array_slice( $l, 0, 20 ); mxtb_eintraege_save( $e ); $tid_neu = $d . '|' . mxbo_t_id( $d, $t + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) );
 		}
-		wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
+		wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) , 'tid' => $tid_neu ) );
 	} );
 }
 
@@ -820,13 +823,13 @@ function mxbo_html() {
 	$sub6 = '<div class="mxbo-sub mxbo-sub6"><button type="button" data-s="eintragen">Eintragen</button><button type="button" data-s="glaub">Glaubenssätze</button><button type="button" data-s="fuehr">Integration</button><button type="button" data-s="trigger">⚡ Trigger</button><button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
 	$erl = function_exists( 'mxer_pane' ); $sub = '<div class="mxbo-sub"><button type="button" data-s="eintragen">Eintragen</button>' . ( $erl ? '<button type="button" data-s="erlebt">👥 Wer hat was erlebt</button>' : '' ) . '<button type="button" data-s="wissen">Wissen</button><button type="button" data-s="werkzeug">Werkzeug</button><button type="button" data-s="auswertung">Auswertung</button></div>';
 	return mxbo_css() . ( function_exists( 'mxse_css_js' ) ? mxse_css_js() : '' ) . '<div class="mxbo" id="mxbo"><h2>🎭 Beobachter</h2><p class="mxbo-lead"><b>Du willst die Matrix verlassen und Herr über deine Realität werden? Dann ist das hier der erste Schritt, und es gibt keinen Weg daran vorbei. Nur wer sich selbst genau kennt, kann die Muster erkennen, die ihn festhalten.</b></p><p class="mxbo-lead">Hier findest du die wichtigste Übung im ganzen Programm: Wer sich selbst beobachtet, hört auf, Zuschauer seines Lebens zu sein, und wird zum Gestalter seiner Realität.</p>'
-		. '<div class="mxbo-nav" role="tablist"><button type="button" data-t="aspekte">🎭 Aspekte</button><button type="button" data-t="spruenge">🔀 Realitätssprünge</button></div>'
+		. '<div class="mxbo-nav" role="tablist"><button type="button" data-t="aspekte">🎭 Aspekte</button><button type="button" data-t="spruenge">🔀 Realitätssprünge</button>' . apply_filters( 'mxbo_nav_extra', '', $uid ) . '</div>'
 		. '<div class="mxbo-pane" data-t="aspekte">' . $sub6
 		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_bal( mxbo_a_eintragen( $uid ) ) . '</div><div class="mxbo-sp" data-s="glaub">' . mxbo_bal( mxbo_glaub_pane( $uid ) ) . '</div><div class="mxbo-sp" data-s="fuehr">' . mxbo_bal( mxbo_fuehr_pane( $uid ) ) . '</div><div class="mxbo-sp" data-s="trigger">' . mxbo_bal( mxbo_trigger_pane( $uid ) ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_bal( mxbo_a_wissen() ) . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_bal( mxbo_a_werkzeug() ) . '</div>'
 		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-a">' . mxbo_bal( mxbo_auswertung_html( $uid, 'a' ) ) . '</div></div>' . '' . '</div>'
 		. '<div class="mxbo-pane" data-t="spruenge">' . $sub
 		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_bal( mxbo_s_eintragen( $uid ) ) . '</div>' . ( $erl ? '<div class="mxbo-sp" data-s="erlebt">' . mxbo_bal( mxer_pane( $uid ) ) . '</div>' : '' ) . '<div class="mxbo-sp" data-s="wissen">' . mxbo_bal( mxbo_s_wissen() ) . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_bal( mxbo_s_werkzeug() ) . '</div>'
-		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_bal( mxbo_auswertung_html( $uid, 's' ) ) . '</div></div>' . '' . '</div>'
+		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_bal( mxbo_auswertung_html( $uid, 's' ) ) . '</div></div>' . '' . '</div>' . apply_filters( 'mxbo_panes_extra', '', $uid )
 		. '<p class="mxk-small" style="text-align:center;margin:14px 0 4px">🔒 Deine Einträge sieht nur du. Nur was du selbst mit 🌍 teilst, sehen andere.</p></div>' . $js;
 }
 
