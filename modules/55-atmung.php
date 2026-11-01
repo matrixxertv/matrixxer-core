@@ -108,7 +108,7 @@ add_action( 'admin_post_mxat_plan', function () {
 } );
 
 function mxat_html( $uid ) {
-	$css = '.mxat-wahl{display:grid;gap:12px}.mxat-wahl .mxk-card{margin:0!important}.mxat-wahl h3{margin:0 0 6px!important}.mxat-bs{margin:0 0 12px!important;line-height:1.5}.mxat-go2{display:block;width:100%;text-align:center;margin:0 0 10px!important}.mxat-bolt>summary{cursor:pointer;font-weight:700;font-size:1.17rem;list-style:none}.mxat-bolt>summary::-webkit-details-marker{display:none}.mxat-bolt>summary::after{content:"\\25BE";float:right;color:#5b34d1}.mxat-bolt[open]>summary::after{content:"\\25B4"}.mxat-bolt>summary{margin:0 0 8px}'
+	$css = '.mxat-g{border:1px solid;border-radius:20px;padding:12px 12px 14px;margin:0!important}.mxat-g>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px;padding:2px 4px 10px;position:relative}.mxat-g>summary::-webkit-details-marker{display:none}.mxat-g>summary::after{content:"\\25B4";position:absolute;right:6px;top:2px;font-size:16px}.mxat-g:not([open])>summary::after{content:"\\25BE"}.mxat-g:not([open])>summary{padding-bottom:2px}.mxat-g>summary b{font-size:1.08rem}.mxat-g>summary small{color:#5a567a;font-size:.8rem}.mxat-tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}@media(min-width:720px){.mxat-tg{grid-template-columns:repeat(3,minmax(0,1fr))}}.mxat-t{background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 4px rgba(40,20,110,.08);color:#14112b;min-width:0}.mxat-tk{display:flex;align-items:center;gap:8px}.mxat-tk i{font-style:normal;font-size:22px}.mxat-tk b{font-size:.98rem;line-height:1.2}.mxat-tt{margin:6px 0 4px!important;font-size:.84rem;line-height:1.35;color:#3d3860}.mxat-tm{font-size:.74rem;font-weight:700;color:#5b34d1;margin:0 0 2px}.mxat-t .mxat-opt{font-size:12.5px;margin:4px 0 0}.mxat-t .mxat-opt label{margin-right:8px;white-space:nowrap}.mxat-t .mxat-go2{padding:9px 6px;font-size:14px;margin:8px 0 0!important}.mxat-ib{display:block;width:100%;margin:6px 0 0;padding:4px;border:0;background:none;color:#5b34d1;font-size:.8rem;font-weight:700;cursor:pointer;text-align:center}.mxat-tp{margin:6px 0 0;padding-top:6px;border-top:1px solid #eee9fb}.mxat-tp p{margin:0 0 6px!important}.mxat-wahl{display:grid;gap:12px}.mxat-wahl .mxk-card{margin:0!important}.mxat-wahl h3{margin:0 0 6px!important}.mxat-bs{margin:0 0 12px!important;line-height:1.5}.mxat-go2{display:block;width:100%;text-align:center;margin:0 0 10px!important}.mxat-bolt>summary{cursor:pointer;font-weight:700;font-size:1.17rem;list-style:none}.mxat-bolt>summary::-webkit-details-marker{display:none}.mxat-bolt>summary::after{content:"\\25BE";float:right;color:#5b34d1}.mxat-bolt[open]>summary::after{content:"\\25B4"}.mxat-bolt>summary{margin:0 0 8px}'
 	. '.mxat-buehne{display:none;text-align:center;padding:22px 14px 18px;border-radius:24px;background:radial-gradient(420px 220px at 50% 25%,rgba(124,77,255,.4),transparent 70%),#0b0720;color:#fff;border:1px solid rgba(255,255,255,.14)}'
 	. '.mxat-buehne.an{display:block}.mxat-name{margin:0 0 4px;font-size:14px;color:#bdb5f0}'
 	. '.mxat-ballwrap{position:relative;width:min(78vw,300px);height:min(78vw,300px);margin:12px auto}'
@@ -121,7 +121,7 @@ function mxat_html( $uid ) {
 	. '.mxat-warn{margin:10px 0 0!important;padding:0;background:none;color:#7a7399;font-size:12.5px}.mxat-wozu{margin:2px 0 0}.mxat-wozu summary{cursor:pointer;font-weight:700;color:#5b34d1;font-size:.9rem}.mxat-wozu p{margin:6px 0 0!important}.mxat-opt{margin:0 0 12px;font-size:14px}.mxat-opt label{margin-right:14px}.mxat-bars{display:flex;align-items:flex-end;gap:4px;min-height:110px;margin:6px 0 0}.mxat-bars>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px}.mxat-bars b{font-size:12px;color:#14112b}.mxat-bars i{display:block;width:70%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#8a63ff,#5b34d1);margin:2px 0}.mxat-bars span{color:#6b6490;font-size:10px;white-space:nowrap}.mxat-kt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.mxat-kt button{border:1px solid #d9d2f5;background:#f5f3fb;color:#2a1670;border-radius:16px;padding:12px 4px;font-size:13px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.mxat-kt button i{font-style:normal;font-size:20px}.mxat-kt button.on{background:#e6defb;border-color:#7c4dff}.mxat-pan{margin:0 0 12px}.mxat-pan .mxk-card{margin:0!important}.mxat-uv>div{display:flex;gap:10px;padding:8px 10px;border-radius:12px;margin:0 0 4px;font-size:14px;line-height:1.4}.mxat-uv>div.heute{background:#e6defb}.mxat-uv>div>b{flex:0 0 24px}.mxat-uv span{color:#6b6490}.mxat-pz{display:flex;align-items:center;gap:8px;margin:0 0 6px}.mxat-pz>span{flex:0 0 74px;font-size:14px}.mxat-pz select{flex:1 1 auto;min-width:0;max-width:100%}';
 	$h = '<style>' . $css . '</style><div class="mxat" id="mxat" data-url="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'mxat' ) ) . '" data-bolt="' . (int) ( ( $bl0 = mxat_bolt( $uid ) ) ? end( $bl0 )['v'] : 0 ) . '">';
 	$h .= '<div id="mxat-start">' . mxat_heute_html( $uid ) . '@@TILES@@<div class="mxat-wahl">';
-	$wahl = ''; $boltkarte = '';
+	$wahl = ''; $boltkarte = ''; $kacheln = array();
 	foreach ( mxat_prog() as $k => $p ) {
 		$best = (int) get_user_meta( $uid, 'mxat_best_' . $k, true );
 		$rek = 'bolt' === $k ? ( ( $bl = mxat_bolt( $uid ) ) ? ' Letzte Messung: <b>' . (int) end( $bl )['v'] . ' Sekunden</b>.' : '' ) : ( $p[2] && $best ? ' Dein Rekord: <b>' . $best . ' Sekunden</b>.' : '' );
@@ -131,7 +131,30 @@ function mxat_html( $uid ) {
 			. '<details class="mxat-wozu"><summary>Wozu ist das? Was bewirkt es?</summary><p class="mxk-small">' . esc_html( $p[3] ) . '</p></details>'
 			. ( $p[2] ? '<p class="mxk-small mxat-warn">&#127807; Der Atem wird angehalten. Wird dir schwindelig oder unwohl, hör bitte auf und atme ruhig normal weiter.</p>' : '' );
 		if ( 'bolt' === $k ) { $boltkarte = '<div class="mxk-card"><h3>' . esc_html( $p[0] ) . '</h3>' . $kern . '</div>'; }
-		else { $wahl .= '<div class="mxk-card"><h3>' . esc_html( $p[0] ) . '</h3>' . $kern . '</div>'; }
+		else {
+			$kz = array(
+				's46' => array( '&#127754;', '4 s ein, 6 s aus. Beruhigt und erdet.', 'läuft offen' ), 's483' => array( '&#127769;', '4 s ein, 8 s aus, 3 s Pause. Tiefe Entspannung.', 'läuft offen' ),
+				'herz' => array( '&#128151;', '5,5 s ein und aus. Beruhigt Herz und Nervensystem.', '5 oder 10 Min.' ), 'resi' => array( '&#128737;&#65039;', 'Kleiner Stressreiz, dann schnelle Erholung.', 'ca. 11 Min.' ),
+				's48' => array( '&#127788;&#65039;', '2 Min. sanft atmen, dann Atempause.', 'läuft offen' ), 'stufen' => array( '&#129692;', '10 Stufen, 1 bis 30 s anhalten.', 'ca. 10 Min.' ),
+				'stufen2' => array( '&#129692;', '12 kleine Stufen, 3 bis 30 s anhalten.', 'ca. 12 Min.' ), 'stufen3' => array( '&#128257;', 'Jede Stufe zweimal, 3 bis 30 s anhalten.', 'ca. 20 Min.' ),
+				'co2' => array( '&#128200;', '8 Runden, die Erholung wird kürzer.', 'ca. 14 Min.' ),
+			);
+			$z = $kz[ $k ] ?? array( '&#127807;', '', '' ); $meta = $z[2] . ( $p[2] && $best ? ' · Rekord ' . $best . ' s' : '' );
+			$kacheln[ $k ] = '<div class="mxat-t"><div class="mxat-tk"><i>' . $z[0] . '</i><b>' . esc_html( $p[0] ) . '</b></div><p class="mxat-tt">' . esc_html( $z[1] ) . '</p><div class="mxat-tm">' . esc_html( $meta ) . '</div>' . $dauer
+				. '<button type="button" class="mxk-btn mxat-go2" data-mxat="' . esc_attr( $k ) . '" data-info="' . esc_attr( $p[1] ) . '">Zur Übung</button>'
+				. '<button type="button" class="mxat-ib" aria-expanded="false" aria-label="Mehr Informationen zu ' . esc_attr( $p[0] ) . '">&#9432; Mehr</button>'
+				. '<div class="mxat-tp" hidden><p class="mxk-small mxat-bs">' . esc_html( $p[1] ) . $rek . '</p><p class="mxk-small"><b>Wozu ist das?</b> ' . esc_html( $p[3] ) . '</p>'
+				. ( $p[2] ? '<p class="mxk-small mxat-warn">&#127807; Der Atem wird angehalten. Wird dir schwindelig oder unwohl, hör bitte auf und atme ruhig normal weiter.</p>' : '' ) . '</div></div>';
+		}
+	}
+	$gruppen = array(
+		array( '&#127807; Beruhigen', 'Zum Runterkommen und Loslassen', '#eaf6f1', '#bfe3d3', '#1f8a5b', array( 's46', 's483' ) ),
+		array( '&#128737;&#65039; Stressresilienz', 'Ruhig bleiben und schnell wieder herunterfahren', '#fff3e3', '#f3d9b0', '#c9731a', array( 'herz', 'resi' ) ),
+		array( '&#128168; CO2-Toleranz und Atempause', 'Atem anhalten und CO2 besser vertragen', '#eaf0ff', '#c5d4f7', '#3a5bd0', array( 's48', 'stufen', 'stufen2', 'stufen3', 'co2' ) ),
+	);
+	foreach ( $gruppen as $g ) {
+		$in = ''; foreach ( $g[5] as $kk ) { $in .= $kacheln[ $kk ] ?? ''; }
+		if ( '' !== $in ) { $wahl .= '<details class="mxat-g" open style="background:' . $g[2] . ';border-color:' . $g[3] . '"><summary style="color:' . $g[4] . '"><b>' . $g[0] . '</b><small>' . esc_html( $g[1] ) . '</small></summary><div class="mxat-tg">' . $in . '</div></details>'; }
 	}
 	$kt = '<div class="mxat-kt"><button type="button" data-pan="bolt"><i>&#127788;&#65039;</i><span>BOLT-Messung</span></button><button type="button" data-pan="vl"><i>&#128200;</i><span>Verlauf</span></button><button type="button" data-pan="plan"><i>&#128197;</i><span>Wochenplan</span></button></div>'
 		. '<div class="mxat-pan" id="mxat-pan-bolt" hidden>' . $boltkarte . '</div><div class="mxat-pan" id="mxat-pan-vl" hidden>' . mxat_verlauf_html( $uid ) . '</div><div class="mxat-pan" id="mxat-pan-plan" hidden>' . mxat_plan_html( $uid ) . '</div>';
@@ -246,6 +269,7 @@ function mx_finish(){mx_hstop();if(!S)return;if(pausiert){var dt=Date.now()-pSta
 ende.addEventListener("click",function(){if(S){mx_finish()}else{nochmal.style.display="none";$("mxat-buehne").classList.remove("an");$("mxat-start").style.display="block";ball.style.transition="none";ball.style.transform="scale(.5)"}});
 pbtn.addEventListener("click",function(){if(pausiert)mx_resume();else mx_pause()});
 weiter.addEventListener("click",function(){if(S&&!pausiert&&S.ph&&S.ph.t==="hold"){mx_haltEnde((Date.now()-S.t0)/1000)}else if(S&&!pausiert&&S.ph&&S.ph.t==="frei"){var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}});
+root.addEventListener("click",function(e){var ib=e.target.closest&&e.target.closest(".mxat-ib");if(ib){var tp=ib.parentNode.querySelector(".mxat-tp");if(tp){tp.hidden=!tp.hidden;ib.setAttribute("aria-expanded",tp.hidden?"false":"true");ib.innerHTML=tp.hidden?"&#9432; Mehr":"&#9650; Weniger"}return}});
 root.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mxat]");if(b)mx_vor(b.getAttribute("data-mxat"),b.getAttribute("data-info"))});
 go.addEventListener("click",function(){if(vorP&&!S)mx_start(vorP)});
 nochmal.addEventListener("click",function(){if(lastP&&!S)mx_start(lastP)});
