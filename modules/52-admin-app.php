@@ -51,6 +51,13 @@ add_action( 'init', function () {
 		mxap_melde( $uid, $err ? (string) $err : ( $senden ? 'Gespeichert und an den Kunden gesendet.' : 'Gespeichert.' ) );
 		wp_safe_redirect( $ziel ); exit;
 	}
+	if ( 'woche_aus' === $akt ) {
+		// Alle bisher öffentlichen Fragen aus "Aus der Community" ausblenden (bei den Mitgliedern bleiben sie sichtbar, jederzeit wieder einblendbar)
+		$ids = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'meta_query' => array( array( 'key' => 'mxcb_fq_pub', 'value' => '1' ), array( 'key' => 'mxcb_fq_hide', 'compare' => 'NOT EXISTS' ) ) ) );
+		foreach ( $ids as $i ) { update_post_meta( $i, 'mxcb_fq_hide', 1 ); }
+		mxap_melde( $uid, count( $ids ) . ' öffentliche Fragen ausgeblendet. Bei den Mitgliedern bleiben sie unter „Deine Fragen“.' );
+		wp_safe_redirect( mxap_url( array( 'bereich' => 'woche' ) ) ); exit;
+	}
 	if ( 'woche' === $akt && $id && 'mx_flux_woche' === get_post_type( $id ) ) {
 		$ziel = mxap_url( array( 'bereich' => 'woche' ) ) . '#mxap-w' . $id;
 		$_POST = array( 'mxcb_fq_nonce' => wp_create_nonce( 'mxcb_fq_admin' ), 'mxcb_fq_a' => wp_slash( (string) ( $P['a'] ?? '' ) ), 'mxcb_fq_t' => wp_slash( (string) ( $P['t'] ?? '' ) ) );
@@ -405,6 +412,8 @@ function mxap_woche( $n ) {
 	$q = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => 40, 'orderby' => 'date', 'order' => 'DESC' ) );
 	$o = array(); $f = array(); foreach ( $q as $p ) { if ( function_exists( 'mxcb_fq_beantwortet' ) && mxcb_fq_beantwortet( $p->ID ) ) { $f[] = $p; } else { $o[] = $p; } }
 	$h = '<div class="mxk-card"><h3>Wochenfragen an FLUX</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
+	$oef = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'meta_query' => array( array( 'key' => 'mxcb_fq_pub', 'value' => '1' ), array( 'key' => 'mxcb_fq_hide', 'compare' => 'NOT EXISTS' ) ) ) );
+	if ( $oef ) { $h .= '<div class="mxk-card"><p class="mxk-small">' . count( $oef ) . ' Fragen sind aktuell in der Community öffentlich sichtbar.</p>' . mxap_form_kopf( 'woche_aus', 0, $n ) . '<button class="mxap-btn zw" onclick="return confirm(\'Alle öffentlichen Fragen aus der Community ausblenden? Bei den Mitgliedern bleiben sie sichtbar.\')">Alle öffentlichen Fragen ausblenden</button></form></div>'; }
 	foreach ( array_merge( $o, $f ) as $p ) {
 		$a = (string) get_post_meta( $p->ID, 'mxcb_fq_a', true ); $t = (string) get_post_meta( $p->ID, 'mxcb_fq_t', true ); $fertig = in_array( $p, $f, true );
 		$h .= '<div class="mxk-card" id="mxap-w' . (int) $p->ID . '"><p class="mxk-small">' . esc_html( 'Gestellt am ' . get_the_date( 'j. F Y', $p ) ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></p>' . mxap_person_html( $p ) . '<p><b>' . esc_html( $p->post_title ) . '</b></p>'
