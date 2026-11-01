@@ -522,6 +522,22 @@ foreach ( array( 'gadd', 'gdel', 'gth', 'vadd', 'vdel' ) as $mxbo_a ) {
 // ---------------------------------------------------------------------------
 function mxbo_t_ok() { return function_exists( 'mxtb_eintraege' ) && function_exists( 'mxtb_eintraege_save' ); }
 function mxbo_t_id( $d, $t ) { return substr( md5( $d . '|' . ( $t['z'] ?? '' ) . '|' . ( $t['was'] ?? '' ) . '|' . ( $t['re'] ?? '' ) . '|' . ( $t['da'] ?? '' ) ), 0, 10 ); }
+
+// Trigger mit Aspekt: legt den passenden Aspektwechsel an, haelt ihn aktuell und entfernt ihn wieder ('aid' im Trigger verknuepft beide)
+function mxbo_t_asp_sync( $uid, &$t, $d, $alt_asp = null ) {
+	$asp = trim( (string) ( $t['asp'] ?? '' ) ); $aid = (string) ( $t['aid'] ?? '' );
+	if ( null !== $alt_asp && '' === $aid && $asp === trim( (string) $alt_asp ) ) { return; } // alter Trigger ohne Verknuepfung, Aspekt unveraendert: nichts nachtragen
+	$e = mxbo_alle( $uid ); $idx = -1;
+	if ( '' !== $aid ) { foreach ( $e as $i => $x ) { if ( ( $x['id'] ?? '' ) === $aid && 'a' === ( $x['k'] ?? '' ) ) { $idx = $i; break; } } }
+	if ( '' === $asp ) { if ( $idx >= 0 ) { unset( $e[ $idx ] ); mxbo_speichern( $uid, $e ); } unset( $t['aid'] ); return; }
+	$zz = (string) ( $t['z'] ?? '' ); if ( ! preg_match( '/^\d{1,2}:\d{2}$/', $zz ) ) { $zz = '12:00'; }
+	$ts = time(); try { $nt = ( new DateTime( $d . ' ' . $zz . ':00', wp_timezone() ) )->getTimestamp(); if ( $nt <= time() ) { $ts = $nt; } } catch ( Exception $ex ) {}
+	$no = mb_substr( 'Aus Trigger: ' . (string) ( $t['was'] ?? '' ), 0, 1000 );
+	if ( $idx >= 0 ) { $e[ $idx ]['w'] = mb_substr( $asp, 0, 200 ); $e[ $idx ]['ts'] = $ts; $e[ $idx ]['t'] = $no; mxbo_speichern( $uid, $e ); return; }
+	foreach ( $e as $x ) { if ( 'a' === ( $x['k'] ?? '' ) && ( $x['w'] ?? '' ) === $asp && abs( (int) $x['ts'] - $ts ) < 120 ) { return; } } // gleicher Moment schon selbst eingetragen
+	$nid = substr( md5( $uid . microtime() . $asp ), 0, 10 );
+	$e[] = array( 'id' => $nid, 'ts' => $ts, 'k' => 'a', 'w' => mb_substr( $asp, 0, 200 ), 't' => $no, 'o' => '' ); mxbo_speichern( $uid, $e ); $t['aid'] = $nid;
+}
 function mxbo_t_alle() {
 	$o = array(); if ( ! mxbo_t_ok() ) { return $o; }
 	foreach ( mxtb_eintraege() as $d => $x ) { foreach ( (array) ( $x['trig'] ?? array() ) as $t ) { if ( is_array( $t ) ) { $o[] = array( 'd' => (string) $d, 't' => $t + array( 'z' => '', 'a' => array(), 'was' => '', 're' => '', 'da' => '', 'st' => 0, 'asp' => '', 'wu' => '' ) ); } } }
@@ -642,6 +658,7 @@ add_action( 'wp_ajax_mxbo_tsave', function () {
 			$neu = array( 'was' => $was, 're' => $re, 'da' => $da, 'wu' => $wu, 'a' => '' !== $a ? array( $a ) : array(), 'asp' => $asp, 'st' => in_array( $st, array( '1', '2', '3', '4', '5' ), true ) ? (int) $st : 0 );
 			if ( '' === $zr || preg_match( '/^\d{1,2}:\d{2}$/', $zr ) ) { $neu['z'] = $zr; }
 			$t2 = $neu + $t;
+			mxbo_t_asp_sync( $uid, $t2, $nd, (string) ( $t['asp'] ?? '' ) );
 			if ( $nd !== $d ) {
 				unset( $e[ $d ]['trig'][ $i ] ); $rest = array_values( (array) $e[ $d ]['trig'] );
 				if ( $rest ) { $e[ $d ]['trig'] = $rest; } else { unset( $e[ $d ]['trig'] ); if ( empty( $e[ $d ]['st'] ) && empty( $e[ $d ]['en'] ) && '' === (string) ( $e[ $d ]['tx'] ?? '' ) && empty( $e[ $d ]['f'] ) ) { unset( $e[ $d ] ); } }
@@ -671,6 +688,7 @@ foreach ( array( 'tadd', 'tdel' ) as $mxbo_a ) {
 		$e = mxtb_eintraege();
 		if ( 'tdel' === $mxbo_a ) {
 			$p = explode( '|', (string) wp_unslash( $_POST['tid'] ?? '' ) ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' );
+			foreach ( (array) ( $e[ $d ]['trig'] ?? array() ) as $t0 ) { if ( is_array( $t0 ) && ! empty( $t0['aid'] ) && mxbo_t_id( $d, $t0 + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) === $id ) { $t0['asp'] = ''; mxbo_t_asp_sync( $uid, $t0, $d ); } }
 			if ( isset( $e[ $d ]['trig'] ) ) { $n = array(); foreach ( $e[ $d ]['trig'] as $t ) { if ( mxbo_t_id( $d, $t + array( 'z' => '', 'was' => '', 're' => '', 'da' => '' ) ) !== $id ) { $n[] = $t; } } if ( $n ) { $e[ $d ]['trig'] = $n; } else { unset( $e[ $d ]['trig'] ); if ( empty( $e[ $d ]['st'] ) && empty( $e[ $d ]['en'] ) && '' === (string) ( $e[ $d ]['tx'] ?? '' ) && empty( $e[ $d ]['f'] ) ) { unset( $e[ $d ] ); } } mxtb_eintraege_save( $e ); }
 		} else {
 			$d = preg_replace( '/[^0-9-]/', '', $T( 'td', 10 ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) || $d > wp_date( 'Y-m-d' ) || $d < wp_date( 'Y-m-d', time() - 400 * DAY_IN_SECONDS ) ) { $d = wp_date( 'Y-m-d' ); }
@@ -680,6 +698,7 @@ foreach ( array( 'tadd', 'tdel' ) as $mxbo_a ) {
 			$t = array( 'z' => $z, 'a' => '' !== $a ? array( $a ) : array(), 'was' => $was, 're' => $re, 'da' => $da, 'st' => in_array( $st, array( '1', '2', '3', '4', '5' ), true ) ? (int) $st : 0, 'asp' => $asp, 'wu' => $wu );
 			if ( '' !== $a ) { $s = mxtb_set(); $opt = mxbo_t_optionen(); if ( ! in_array( $a, $opt, true ) ) { mxtb_liste_erweitern( $s, 'tr_ausl', $opt, array( $a ) ); mxtb_set_save( $s ); } }
 			if ( ! isset( $e[ $d ] ) ) { $e[ $d ] = array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => array(), 'ts' => current_time( 'timestamp' ) ); }
+			mxbo_t_asp_sync( $uid, $t, $d );
 			$l = (array) ( $e[ $d ]['trig'] ?? array() ); $l[] = $t;
 			usort( $l, function ( $p, $q ) { return strcmp( str_pad( (string) ( $p['z'] ?? '' ), 5, '0', STR_PAD_LEFT ), str_pad( (string) ( $q['z'] ?? '' ), 5, '0', STR_PAD_LEFT ) ); } );
 			$e[ $d ]['trig'] = array_slice( $l, 0, 20 ); mxtb_eintraege_save( $e );
