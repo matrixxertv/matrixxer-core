@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-01' => array(
+			array( 'neu', '<b>Aspekte: Kurzanalyse</b>: Bei jedem Aspektwechsel gibt es jetzt wie beim Trigger einen Knopf „💡 Kurzanalyse“. Die KI schreibt drei Zeilen: was der Aspekt wollte, wie der Beobachter es von oben sieht und was eine gute Reaktion aus dem wahren Selbst gewesen wäre. Das Ergebnis bleibt am Eintrag gespeichert.' ),
 			array( 'neu', '<b>Aspekte: Zuordnung in der Übersicht</b>: Hast du einem eigenen Aspekt einen Standardaspekt zugeordnet, steht er jetzt in der Eintragszeile (zum Beispiel „KI-Vorschlag (Der Kontrollierende)“). Der alte Zuordnungsblock in der Aspekt-Analyse entfällt.' ),
 			array( 'neu', '<b>Aspekte: Zuordnung auch nachträglich</b>: Beim Ändern eines Aspektwechsels (✎) kannst du jetzt den Standardaspekt wählen oder von der KI vorschlagen lassen. Mit Speichern wird die Zuordnung übernommen.' ),
 			array( 'neu', '<b>Zyklus: Daten statt nur Tage</b>: Beim Zyklus steht jetzt der Starttag der Periode, das Datum des Eisprungs (eingetragen oder geschätzt, dann mit „ca.“) und das erwartete Datum der nächsten Periode.' ),
