@@ -87,12 +87,12 @@ add_action( 'admin_post_mxat_ergebnis', function () {
 	$hold = max( 0, min( 900, (int) ( $_POST['hold'] ?? 0 ) ) ); $dauer = max( 0, min( 7200, (int) ( $_POST['dauer'] ?? 0 ) ) );
 	$best = (int) get_user_meta( $uid, 'mxat_best_' . $p, true ); if ( $hold > $best ) { $best = $hold; update_user_meta( $uid, 'mxat_best_' . $p, $best ); }
 	if ( 'bolt' === $p && $hold >= 1 ) { $bl = mxat_bolt( $uid ); $bl[] = array( 'ts' => time(), 'v' => min( 300, $hold ) ); update_user_meta( $uid, 'mxat_bolt', array_slice( $bl, -200 ) ); }
-	$gesp = false;
+	$gesp = false; $grund = $dauer < 30 ? 'kurz' : 'zaehler';
 	if ( $dauer >= 30 && function_exists( 'mxz_c' ) && mxz_c( 'atem' ) ) {
 		$titel = mxat_prog()[ $p ][0] ?? $p;
 		$wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'atem', 'tag' => current_time( 'Y-m-d' ), 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => max( 1, (int) round( $dauer / 60 ) ), 'notiz' => $titel ) ); $gesp = true;
 	}
-	wp_send_json_success( array( 'best' => $best, 'saved' => $gesp ) );
+	wp_send_json_success( array( 'best' => $best, 'saved' => $gesp, 'grund' => $gesp ? '' : $grund ) );
 } );
 add_action( 'admin_post_mxat_plan', function () {
 	if ( ! is_user_logged_in() ) { wp_send_json_error(); }
@@ -214,7 +214,7 @@ function mx_finish(){mx_hstop();if(!S)return;if(pausiert){var dt=Date.now()-pSta
  erg.innerHTML=t;erg.classList.add("an");
  if(p==="bolt"&&hold>0){var bw=hold<10?"Das ist ein niedriger Wert. Mit regelmäßigem Üben steigt er meist.":hold<20?"Das ist ein Wert im unteren Bereich, es ist noch viel Luft nach oben.":hold<25?"Das ist ein ordentlicher Wert.":hold<40?"Das ist ein guter Wert.":"Das ist ein sehr guter Wert.";erg.innerHTML=t.replace("Längste Atempause","Deine Kontrollpause (BOLT)")+"<br>"+bw}
  if(window.fetch&&(d>=30||p==="bolt")){var f=new FormData();f.append("action","mxat_ergebnis");f.append("_wpnonce",root.getAttribute("data-nonce"));f.append("prog",p);f.append("hold",hold);f.append("dauer",d);
-  fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success&&j.data.saved){var bt=document.querySelector('.mxat-hrow [data-mxat="'+p+'"]');if(bt){var rw=bt.parentNode,sp=rw.querySelector(".mxat-hl");if(sp&&sp.firstChild&&sp.firstChild.nodeType===1)sp.insertBefore(document.createTextNode("\u2705 "),sp.firstChild);bt.parentNode.removeChild(bt)}}if(j&&j.success&&hold){erg.innerHTML=t+((p==="bolt"?erg.innerHTML+"<br>Gespeichert in deinem Verlauf.":(j.data.best===hold?"<br>&#127881; Neuer Rekord!":"<br>Dein Rekord: "+j.data.best+" Sekunden")))}}).catch(function(){})}}
+  fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){var ms=function(m){erg.insertAdjacentHTML("beforeend","<br><span>"+m+"</span>")};if(!j||!j.success){ms("&#9888;&#65039; Nicht gespeichert. Bitte lade die Seite neu und probiere es noch einmal.")}else if(!j.data.saved){ms(j.data.grund==="kurz"?"Nicht als erledigt gezählt: Eine Übung zählt ab 30 Sekunden.":"Nicht als erledigt gezählt: Der Atem-Zähler ist nicht aktiv.")}else{ms("&#9989; Als erledigt gespeichert.")}if(j&&j.success&&j.data.saved){var bt=document.querySelector('.mxat-hrow [data-mxat="'+p+'"]');if(bt){var rw=bt.parentNode,sp=rw.querySelector(".mxat-hl");if(sp&&sp.firstChild&&sp.firstChild.nodeType===1)sp.insertBefore(document.createTextNode("\u2705 "),sp.firstChild);bt.parentNode.removeChild(bt)}}if(j&&j.success&&hold){erg.innerHTML=t+((p==="bolt"?erg.innerHTML+"<br>Gespeichert in deinem Verlauf.":(j.data.best===hold?"<br>&#127881; Neuer Rekord!":"<br>Dein Rekord: "+j.data.best+" Sekunden")))}}).catch(function(){erg.insertAdjacentHTML("beforeend","<br><span>&#9888;&#65039; Nicht gespeichert (keine Verbindung oder die Seite ist abgelaufen). Bitte lade die Seite neu und probiere es noch einmal.</span>")})}else{erg.insertAdjacentHTML("beforeend","<br><span>Nicht als erledigt gezählt: Eine Übung zählt ab 30 Sekunden.</span>")}}
 ende.addEventListener("click",function(){if(S){mx_finish()}else{nochmal.style.display="none";$("mxat-buehne").classList.remove("an");$("mxat-start").style.display="block";ball.style.transition="none";ball.style.transform="scale(.5)"}});
 pbtn.addEventListener("click",function(){if(pausiert)mx_resume();else mx_pause()});
 weiter.addEventListener("click",function(){if(S&&!pausiert&&S.ph&&S.ph.t==="hold"){mx_haltEnde((Date.now()-S.t0)/1000)}else if(S&&!pausiert&&S.ph&&S.ph.t==="frei"){var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}});
