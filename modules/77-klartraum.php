@@ -866,7 +866,7 @@ add_action( 'wp_ajax_mxkt_chat', function () {
 	$msgs = function_exists( 'mxzt_msgs' ) ? mxzt_msgs( $h, 20, $uid ) : array();
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => ( function_exists( 'mxzt_fmt' ) ? '[' . mxzt_fmt( time(), $uid ) . '] ' : '' ) . $q );
-	$r = mxw_claude( array( mxkt_system( $k ), function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid, $pz ) : '' ), $msgs, 1600, 'klartraum' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+	$r = mxw_claude( array( mxkt_system( $k ) . ( function_exists( 'mxsr_prompt' ) ? mxsr_prompt( 'luna', $k ) : '' ), function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid, $pz ) : '' ), $msgs, 1600, 'klartraum' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	if ( $pz ) { $pm = get_user_meta( $uid, 'mxkl_pause', true ); unset( $pm[ $k ] ); update_user_meta( $uid, 'mxkl_pause', $pm ); }
 	$it0 = mxkt_items()[ $k ] ?? null; $ende = false;
 	if ( false !== strpos( $r[1], '[[ENDE]]' ) ) { $r[1] = trim( str_replace( '[[ENDE]]', '', $r[1] ) ); $ende = $it0 && in_array( $it0['typ'], array( 'lektion', 'auswertung' ), true ); }
@@ -959,6 +959,7 @@ function mxkt_gespraech_html( $k ) {
 		. 'document.querySelectorAll(".mxtf-chips button").forEach(function(b){b.addEventListener("click",function(){send(b.getAttribute("data-q"))})});'
 		. 'document.getElementById("mxkt-pause").addEventListener("click",function(){var b=this;if(b.disabled)return;b.disabled=true;b.textContent="Pause wird gespeichert …";var f=new FormData();f.append("action","mxkt_pause");f.append("_ajax_nonce",N);f.append("k",K);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){location.href=j&&j.data&&j.data.url?j.data.url:location.href}).catch(function(){location.reload()})});'
 		. 'document.getElementById("mxkt-fertig").addEventListener("click",function(){var b=this;if(b.disabled)return;b.disabled=true;b.textContent="Einen Moment, ' . esc_js( $nm ) . ' merkt sich das Wichtige …";var f=new FormData();f.append("action","mxkt_fertig");f.append("_ajax_nonce",N);f.append("k",K);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){location.href=j&&j.data&&j.data.url?j.data.url:location.href}).catch(function(){location.reload()})});B.scrollTop=B.scrollHeight})();</script>';
+	if ( ! $c && function_exists( 'mxsr_js' ) ) { $h .= mxsr_js( 'luna', $k, 'mxkt-chat', "\u{1F319}" ); }
 	return $h;
 }
 require_once __DIR__ . '/79-klartraum-labor.php';

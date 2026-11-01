@@ -66,10 +66,10 @@ function mxan_kuerzen_rek( $x, $n ) { if ( is_array( $x ) ) { foreach ( $x as $k
 function mxan_meta( $uid, $k ) { $v = get_user_meta( $uid, $k, true ); return is_array( $v ) ? $v : array(); }
 
 // Sammelt die eigenen Daten der letzten 60 Tage als kompakten Text
-function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null ) {
-	global $wpdb; $erl = null !== $erl_ov ? $erl_ov : mxan_erlaubt( $uid ); $E = function ( $k ) use ( $erl ) { return ! empty( $erl[ $k ] ); }; $u = get_userdata( $uid ); $dabei = $u ? max( 1, (int) ceil( ( time() - strtotime( $u->user_registered . ' UTC' ) ) / DAY_IN_SECONDS ) ) : 60; $tage = min( 120, $dabei );
+function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
+	global $wpdb; $erl = null !== $erl_ov ? $erl_ov : mxan_erlaubt( $uid ); if ( (int) $ab_ts > 0 ) { $erl['alma'] = false; $erl['luna'] = false; $erl['kurse'] = false; $erl['zeichen'] = false; } $E = function ( $k ) use ( $erl ) { return ! empty( $erl[ $k ] ); }; $u = get_userdata( $uid ); $dabei = $u ? max( 1, (int) ceil( ( time() - strtotime( $u->user_registered . ' UTC' ) ) / DAY_IN_SECONDS ) ) : 60; $tage = min( 120, $dabei ); $nur_neu = (int) $ab_ts > 0; if ( $nur_neu ) { $tage = max( 1, min( 14, (int) ceil( ( time() - (int) $ab_ts ) / DAY_IN_SECONDS ) ) ); }
 	$von = gmdate( 'Y-m-d', time() - $tage * DAY_IN_SECONDS ); $vts = time() - $tage * DAY_IN_SECONDS; $o = array();
-	$o[] = 'ZEITRAUM: ' . ( $dabei < 60 ? 'alle Daten seit Beginn, die Person ist erst seit ' . $dabei . ' Tagen dabei' : 'letzte 120 Tage' ) . ', bis ' . current_time( 'Y-m-d' );
+	$o[] = $nur_neu ? 'ZEITRAUM: nur Neues seit der letzten Sitzung, ab ' . wp_date( 'j.n.Y, H:i', (int) $ab_ts ) . ' Uhr (höchstens ' . $tage . ' Tage), bis ' . current_time( 'Y-m-d H:i' ) : 'ZEITRAUM: ' . ( $dabei < 60 ? 'alle Daten seit Beginn, die Person ist erst seit ' . $dabei . ' Tagen dabei' : 'letzte 120 Tage' ) . ', bis ' . current_time( 'Y-m-d' );
 	// Beobachter
 	if ( $E( 'beo' ) && function_exists( 'mxbo_alle' ) ) {
 		$e = array_filter( mxbo_alle( $uid ), function ( $x ) use ( $vts ) { return (int) $x['ts'] >= $vts; } ); $arten = mxbo_arten(); $z = array(); $asp = array(); $sit = array(); $std = array_fill( 0, 24, 0 ); $tagea = array();
@@ -84,10 +84,10 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null ) {
 	}
 	foreach ( array( 'mxbo_gs' => 'GLAUBENSSÄTZE', 'mxbo_n' => 'EIGENE BEOBACHTUNGEN (Aspekte und Sprünge)' ) as $k => $titel ) {
 		if ( ( 'mxbo_gs' === $k && ! $E( 'glaub' ) ) || ( 'mxbo_n' === $k && ! $E( 'notiz' ) ) ) { continue; }
-		$l = mxan_meta( $uid, $k ); if ( ! $l ) { continue; } $o[] = $titel . ':'; $n = 0;
+		$l = mxan_meta( $uid, $k ); if ( $nur_neu ) { $l = array_filter( $l, function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['ts'] ?? 0 ) >= $vts; } ); } if ( ! $l ) { continue; } $o[] = $titel . ':'; $n = 0;
 		foreach ( array_reverse( $l ) as $x ) { if ( ++$n > ( 'mxbo_gs' === $k ? 40 : 15 ) ) { break; } $o[] = '- ' . ( 'mxbo_gs' === $k ? ( ( $x['th'] ?? '' ) ? 'Thema ' . $x['th'] . ' | ' : '' ) . ( ( $x['w'] ?? '' ) ? '[Aspekt: ' . $x['w'] . '] ' : '' ) . mxan_kurz( $x['t'], 200 ) . ( ! empty( $x['n'] ) ? ' → neuer Satz: ' . mxan_kurz( $x['n'], 150 ) : '' ) . ( ! empty( $x['q'] ) ? ' (von: ' . $x['q'] . ')' : '' ) . ( ! empty( $x['s'] ) ? ' (geglaubt ' . $x['s'] . '/5)' : '' ) : wp_date( 'j.n.', (int) $x['ts'] ) . ': ' . mxan_kurz( $x['t'], 250 ) ); }
 	}
-	$v = $E( 'gesp' ) ? mxan_meta( $uid, 'mxbo_v' ) : array();
+	$v = $E( 'gesp' ) ? mxan_meta( $uid, 'mxbo_v' ) : array(); if ( $nur_neu ) { $v = array_filter( $v, function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['ts'] ?? 0 ) >= $vts; } ); }
 	if ( $v ) { $o[] = 'GESPRÄCHE MIT ASPEKTEN (Versöhnung und Führung):'; $n = 0; foreach ( array_reverse( $v ) as $x ) { if ( ++$n > 6 ) { break; } $o[] = '- ' . wp_date( 'j.n.', (int) $x['ts'] ) . ' ' . $x['w'] . ' | blockiert: ' . ( $x['was'] ?? '' ) . ' | wann: ' . ( $x['wann'] ?? '' ) . ' | will erreichen: ' . mxan_kurz( $x['a1'] ?? '', 150 ) . ' | Angst: ' . mxan_kurz( $x['a2'] ?? '', 150 ) . ' | braucht: ' . mxan_kurz( $x['a3'] ?? '', 150 ) . ' | Vereinbarung: ' . mxan_kurz( $x['ang'] ?? '', 200 ) . ' | danach: ' . ( $x['gef'] ?? '' ); } }
 	// Traumjournal
 	if ( function_exists( 'mxtr_t' ) ) {

@@ -314,7 +314,10 @@ function mxtf_sitzung_html( $id ) {
 	}
 	$all = mxtf_sess(); $wdh = isset( $p['wdh'][ $id ] ) && (int) $p['wdh'][ $id ] <= current_time( 'timestamp' ) || ( isset( $p['done'][ $id ] ) && isset( $p['wdh'][ $id ] ) );
 	if ( ! isset( $all[ $id ] ) ) { $all[ $id ] = mxtf_sitzung_init( $s, $wdh ); mxtf_sess_save( $all ); }
-	$z = $all[ $id ]; $st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) );
+	$z = $all[ $id ];
+	// Rückblick seit der letzten Sitzung: einmal, beim bewussten Beginn der Sitzung
+	if ( function_exists( 'mxsr_sitzung' ) && isset( $_GET['los'] ) && empty( $z['gest'] ) && empty( $z['rb'] ) && ! array_filter( (array) $z['msgs'], function ( $m ) { return 'u' === ( $m['r'] ?? '' ); } ) ) { $z = mxsr_sitzung( $z, $s['titel'] ); $all[ $id ] = $z; mxtf_sess_save( $all ); }
+	$st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) );
 	$nn = count( $st ); $ak = max( 0, min( (int) $z['step'], $nn - 1 ) );
 	// Schrittzahl nachziehen, falls sich der Ablauf seit dem Start der Sitzung geaendert hat (sonst fehlt der Weiter-Knopf)
 	if ( (int) $z['n'] !== $nn || (int) $z['step'] !== $ak ) { $z['n'] = $nn; $z['step'] = $ak; $all[ $id ] = $z; mxtf_sess_save( $all ); }
@@ -398,6 +401,7 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 		. 'Dein Auftrag in diesem Schritt: Reagiere ehrlich auf ihre Antwort. Stelle genau eine gezielte Nachfrage, prüfe, was nicht stimmt, widersprich mit Gründen, benenne echte Stärken mit Beleg, und hilf ihr, diesen Schritt wirklich zu Ende zu bringen (zum Beispiel einen Satz genau zu formulieren, die Herkunft zu finden, einen neuen ehrlichen Satz zu finden). ' . ( $s['fokus'] ?? '' ) . "\nWenn der Schritt für sie erledigt ist, setze in eine eigene letzte Zeile genau [WEITER] (nur dann, nicht zu früh; in der Regel erst nach mindestens einer Rückfrage). Wenn sie sagt, dass sie zu diesem Thema kein Problem hat, frage einmal kurz nach, ob das wirklich so ist, und wenn es für sie stimmt, bestätige es freundlich und setze in eine eigene Zeile [ABHAKEN]. Im Schritt 'Abschluss' fasse kurz zusammen, was sie erkannt hat, und nenne den neuen Satz und die Aufgabe. Wenn du [WEITER] setzt, sag in einem Satz, dass sie unten auf „Schritt abschließen“ tippen kann; im letzten Schritt sag, dass die Sitzung geschafft ist und sie unten abschließen kann.";
 	if ( 'tun' === $step[3] ) { $sys .= "\nIn diesem Schritt legt ihr die kleine Übung bis zur nächsten Sitzung fest. Halte sie konkret und klein (ein bis zwei Sätze, in wenigen Minuten machbar). Sobald die Übung steht, schreibe sie am Ende deiner Antwort in einer eigenen Zeile, die genau so beginnt: ÜBUNG: und dann die Übung in einem klaren Satz. Wenn noch nicht klar ist, was sie machen will, lass die ÜBUNG-Zeile weg und hilf ihr weiter."; }
 	$sys .= mxtf_loes_hinweis( $step[0] );
+	if ( function_exists( 'mxsr_sitzung_prompt' ) ) { $sys .= mxsr_sitzung_prompt( $z ); }
 	$bisher = ''; for ( $k = 0; $k < $i; $k++ ) { $a = trim( (string) ( $z['ans'][ $st[ $k ][0] ] ?? '' ) ); if ( '' !== $a ) { $bisher .= ( $k + 1 ) . '. ' . $st[ $k ][1] . ': ' . mb_strimwidth( $a, 0, 700, ' …' ) . "\n"; } }
 	if ( '' !== $bisher ) { $sys .= "\n\nWAS SIE IN DEN BISHERIGEN SCHRITTEN DIESER SITZUNG GESAGT HAT (ihre eigenen Worte aus früheren Schritten; nutze sie, widersprich ihnen nicht und frage nichts doppelt):\n" . $bisher; }
 	$plan = array(); foreach ( $st as $k => $x ) { $plan[] = ( $k + 1 ) . '. ' . $x[1] . ( $k === $i ? '  <-- JETZT' : '' ); }
