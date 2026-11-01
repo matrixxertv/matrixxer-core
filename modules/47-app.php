@@ -41,7 +41,7 @@ function mxa_kachel_status( $key ) {
 	if ( ! is_user_logged_in() ) { return ''; } static $c = array(); if ( isset( $c[ $key ] ) ) { return $c[ $key ]; } $u = get_current_user_id(); $t = '';
 	if ( 'woche' === $key ) { $t = mxa_woche_ok() ? '✅ Für heute erledigt' : ''; }
 	elseif ( 'beobachter' === $key && function_exists( 'mxbo_start_heute' ) ) { $t = null !== mxbo_start_heute( $u ) ? '✅ Start-Aspekt' : ''; }
-	elseif ( 'atmen' === $key ) { $t = mxa_relax_ok( $u ) ? '✅ Heute geübt' : ''; }
+	elseif ( 'atmen' === $key ) { $l = mxa_relax_heute( $u ); $t = $l ? '✅ ' . implode( "\n✅ ", $l ) : ''; }
 	elseif ( 'nachtlabor' === $key ) { $r = mxa_nl_ok( $u, true ); $t = $r['ok'] ? "✅ Traumjournal\n✅ Intention" : ( $r['traum'] ? "✅ Traumjournal\nIntention fehlt" : ( $r['vors'] ? "✅ Intention\nTraumjournal fehlt" : '' ) ); }
 	elseif ( 'privat' === $key && function_exists( 'mxtb_pane_inner' ) && function_exists( 'mxtb_eintraege' ) && function_exists( 'mxtb_set' ) ) { $t = mxa_logbuch_status(); }
 	return $c[ $key ] = $t;
@@ -55,18 +55,24 @@ function mxa_logbuch_status() {
 	foreach ( array( 'morgen', 'mittag', 'abend' ) as $k ) { if ( $hat( $k ) ) { $z[] = '✅ ' . $sl[ $k ][0]; $n++; } else { $z[] = $sl[ $k ][0] . ' offen'; } }
 	return 0 === $n ? '' : implode( "\n", $z );
 }
-// Relax-Kachel: heute etwas geübt? Zählt Meditation (auch geführt und Hypnose, sie landen im Meditations-Zähler), Atemübung oder eine BOLT-Messung. Ein Haken pro Tag, nach Server- und Ortszeit.
-function mxa_relax_ok( $u ) {
-	global $wpdb; $lokal = function_exists( 'mxco_heute' ) ? mxco_heute( $u ) : current_time( 'Y-m-d' ); $tage = array_values( array_unique( array( current_time( 'Y-m-d' ), $lokal ) ) );
-	if ( function_exists( 'mxz_t' ) ) {
-		$ph = implode( ',', array_fill( 0, count( $tage ), '%s' ) );
-		if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler IN ('meditation','atem') AND wert>0 AND tag IN ($ph)", array_merge( array( $u ), $tage ) ) ) > 0 ) { return true; }
-	}
+// Relax-Kachel: was wurde heute geübt? Liefert die Namen der erledigten Übungen (Reihenfolge: Meditation, Geführte Meditation, Hypnose, Atmen, BOLT).
+// Hypnose und geführte Meditation landen zusätzlich im Meditations-Zähler (je ein Eintrag); sie werden hier herausgerechnet, damit "Meditation" nur echte Meditation meint.
+function mxa_relax_heute( $u ) {
+	global $wpdb; $heute = current_time( 'Y-m-d' ); $lokal = function_exists( 'mxco_heute' ) ? mxco_heute( $u ) : $heute; $tage = array_values( array_unique( array( $heute, $lokal ) ) ); $o = array();
+	$zeilen = function ( $z ) use ( $wpdb, $u, $tage ) { if ( ! function_exists( 'mxz_t' ) ) { return 0; } $ph = implode( ',', array_fill( 0, count( $tage ), '%s' ) ); return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler=%s AND wert>0 AND tag IN ($ph)", array_merge( array( $u, $z ), $tage ) ) ); };
+	$ent = get_user_meta( $u, 'mxnl_ent', true ); $ent = is_array( $ent ) ? (int) ( $ent[ $heute ] ?? 0 ) : 0; // Hypnose und geführte Meditationen heute zusammen
+	$gef = 0; $gn = get_user_meta( $u, 'mxg_nutz', true );
+	if ( is_array( $gn ) ) { foreach ( $gn as $zs ) { foreach ( (array) $zs as $t ) { if ( wp_date( 'Y-m-d', (int) $t ) === $heute ) { $gef++; } } } }
+	$hyp = max( 0, $ent - $gef );
+	if ( $zeilen( 'meditation' ) - $ent > 0 ) { $o[] = 'Meditation'; }
+	if ( $gef > 0 ) { $o[] = 'Geführte Meditation'; }
+	if ( $hyp > 0 ) { $o[] = 'Hypnose'; }
+	if ( $zeilen( 'atem' ) > 0 ) { $o[] = 'Atmen'; }
 	if ( function_exists( 'mxat_bolt' ) ) {
 		$tz = function_exists( 'mxzt_tz' ) ? new DateTimeZone( mxzt_tz( $u ) ) : null;
-		foreach ( mxat_bolt( $u ) as $b ) { $ts = (int) ( $b['ts'] ?? 0 ); if ( $ts && ( in_array( wp_date( 'Y-m-d', $ts ), $tage, true ) || ( $tz && in_array( wp_date( 'Y-m-d', $ts, $tz ), $tage, true ) ) ) ) { return true; } }
+		foreach ( mxat_bolt( $u ) as $b ) { $ts = (int) ( $b['ts'] ?? 0 ); if ( $ts && ( in_array( wp_date( 'Y-m-d', $ts ), $tage, true ) || ( $tz && in_array( wp_date( 'Y-m-d', $ts, $tz ), $tage, true ) ) ) ) { $o[] = 'BOLT'; break; } }
 	}
-	return false;
+	return $o;
 }
 // Nachtlabor-Kachel: Traumjournal geschrieben und Intention gesetzt? Zählt nach Server- und Ortszeit; am Vormittag zählt auch die Intention vom Vorabend.
 function mxa_nl_ok( $u, $detail = false ) {
@@ -90,7 +96,7 @@ function mxa_kacheln() {
 	// Eine gemeinsame Liste fuer Computer, Handy-Browser und App: dieselben Kacheln in derselben Reihenfolge wie die Community-Reiter
 	if ( function_exists( 'mxco_tabs_liste' ) && is_user_logged_in() ) {
 		$ic = mxa_tab_icons(); $k = array();
-		foreach ( mxco_tabs_liste() as $key => $x ) { $i = $ic[ $key ] ?? array( '✦', '' ); $ok5 = ''; $st5 = mxa_kachel_status( $key ); if ( '' !== $st5 ) { $i[1] = $i[1] . "\x01" . $st5; $ok5 = 0 === strpos( $st5, '✅' ) && ( 'privat' !== $key || false === strpos( $st5, 'offen' ) ) ? 'ok' : ''; } $k[] = array( $i[0], $x[0], $i[1], $x[1], 'programm' === $key ? 'prog' : $ok5 ); }
+		foreach ( mxco_tabs_liste() as $key => $x ) { $i = $ic[ $key ] ?? array( '✦', '' ); $ok5 = ''; $st5 = mxa_kachel_status( $key ); if ( '' !== $st5 ) { $i[1] = ( 'atmen' === $key ? '' : $i[1] ) . "\x01" . $st5; $ok5 = 0 === strpos( $st5, '✅' ) && ( 'privat' !== $key || false === strpos( $st5, 'offen' ) ) ? 'ok' : ''; } $k[] = array( $i[0], $x[0], $i[1], $x[1], 'programm' === $key ? 'prog' : $ok5 ); }
 		if ( $k ) { return $k; }
 	}
 	// Auch eine gespeicherte Kachel-Liste: Tageskarte und Erfolge entfallen, Mein Bereich heisst Mein Fortschritt
@@ -147,7 +153,7 @@ function mxa_tab_icons() {
 function mxa_tab_kachel( $k, $x ) {
 	$icons = mxa_tab_icons();
 	$i = $icons[ $k ] ?? array( '✦', '' );
-	$st5 = mxa_kachel_status( $k ); if ( '' !== $st5 ) { return '<a class="mxa-k' . ( 0 === strpos( $st5, '✅' ) && ( 'privat' !== $k || false === strpos( $st5, 'offen' ) ) ? ' mxa-ok' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . mxa_u_html( $i[1] . "\x01" . $st5 ) . '</a>'; }
+	$st5 = mxa_kachel_status( $k ); if ( '' !== $st5 ) { return '<a class="mxa-k' . ( 0 === strpos( $st5, '✅' ) && ( 'privat' !== $k || false === strpos( $st5, 'offen' ) ) ? ' mxa-ok' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . mxa_u_html( ( 'atmen' === $k ? '' : $i[1] ) . "\x01" . $st5 ) . '</a>'; }
 	return '<a class="mxa-k' . ( 'programm' === $k ? ' mxa-prog' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . mxa_u_html( $i[1] ) . '</a>';
 }
 add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
