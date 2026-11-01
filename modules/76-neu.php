@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-01' => array(
+			array( 'neu', '<b>Atmen: Stufen-Training neu</b>: Es gibt jetzt ein Stufen-Training mit drei Niveaus (Einstieg, Aufbau, Intensiv). Die Zeiten passen sich deinem BOLT-Wert an, am Ende siehst du, welche Stufe du geschafft hast, und die App empfiehlt dir das passende Niveau.' ),
 			array( 'neu', '<b>Atmen: 6 neue Übungen und neue Übersicht</b>: Soforthilfe 1 Minute, Wach-Atmung, Zwerchfell-Atmung, Wechselatmung, Einschlafen 4-7-8 und Summen-Atmung. Alle Übungen stehen jetzt als Kacheln in farbigen Bereichen (Schnell wirken, Beruhigen, Einschlafen, Stressresilienz, CO2-Toleranz).' ),
 			array( 'neu', '<b>Atmen: zwei neue Übungen</b>: Die „CO2-Treppe“ trainiert deine CO2-Toleranz (die Atempause passt sich deinem BOLT-Wert an). „Impuls und Erholung“ trainiert deine Stressresilienz. Du findest beide unter Atmen.' ),
 			array( 'neu', '<b>Atmen: Herzkohärenz</b>: 5,5 Sekunden ein, 5,5 Sekunden aus, wahlweise 5 oder 10 Minuten. Beruhigt und stärkt die Stressresistenz.' ),
