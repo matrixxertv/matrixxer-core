@@ -56,7 +56,7 @@ function mxat_heute_html( $uid ) {
 	$h = '<div class="mxk-card"><h3>&#128197; Heute dran</h3>';
 	foreach ( $soll as $k => $key ) {
 		$t = $pr[ $key ][0]; $ok = ! empty( $ist[ $t ] ); if ( $ok ) { $ist[ $t ]--; }
-		$h .= '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px"><span>' . ( $ok ? '&#9989; ' : '' ) . '<b>' . esc_html( $sl[ $k ] ) . ':</b> ' . esc_html( $t ) . '</span>' . ( $ok ? '' : '<button type="button" class="mxk-btn" data-mxat="' . esc_attr( $key ) . '" data-info="' . esc_attr( $pr[ $key ][1] ) . '">Zur Übung</button>' ) . '</div>';
+		$h .= '<div class="mxat-hrow" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px"><span>' . ( $ok ? '&#9989; ' : '' ) . '<b>' . esc_html( $sl[ $k ] ) . ':</b> ' . esc_html( $t ) . '</span>' . ( $ok ? '' : '<button type="button" class="mxk-btn" data-mxat="' . esc_attr( $key ) . '" data-info="' . esc_attr( $pr[ $key ][1] ) . '">Zur Übung</button>' ) . '</div>';
 	}
 	return $h . '</div>';
 }
@@ -87,11 +87,12 @@ add_action( 'admin_post_mxat_ergebnis', function () {
 	$hold = max( 0, min( 900, (int) ( $_POST['hold'] ?? 0 ) ) ); $dauer = max( 0, min( 7200, (int) ( $_POST['dauer'] ?? 0 ) ) );
 	$best = (int) get_user_meta( $uid, 'mxat_best_' . $p, true ); if ( $hold > $best ) { $best = $hold; update_user_meta( $uid, 'mxat_best_' . $p, $best ); }
 	if ( 'bolt' === $p && $hold >= 1 ) { $bl = mxat_bolt( $uid ); $bl[] = array( 'ts' => time(), 'v' => min( 300, $hold ) ); update_user_meta( $uid, 'mxat_bolt', array_slice( $bl, -200 ) ); }
+	$gesp = false;
 	if ( $dauer >= 30 && function_exists( 'mxz_c' ) && mxz_c( 'atem' ) ) {
 		$titel = mxat_prog()[ $p ][0] ?? $p;
-		$wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'atem', 'tag' => current_time( 'Y-m-d' ), 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => max( 1, (int) round( $dauer / 60 ) ), 'notiz' => $titel ) );
+		$wpdb->insert( mxz_t(), array( 'user_id' => $uid, 'zaehler' => 'atem', 'tag' => current_time( 'Y-m-d' ), 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => max( 1, (int) round( $dauer / 60 ) ), 'notiz' => $titel ) ); $gesp = true;
 	}
-	wp_send_json_success( array( 'best' => $best ) );
+	wp_send_json_success( array( 'best' => $best, 'saved' => $gesp ) );
 } );
 add_action( 'admin_post_mxat_plan', function () {
 	if ( ! is_user_logged_in() ) { wp_send_json_error(); }
@@ -113,8 +114,7 @@ function mxat_html( $uid ) {
 	. '.mxat-erg{display:none;margin-top:14px;padding:14px;border-radius:16px;background:rgba(255,255,255,.1);font-size:15px;line-height:1.5}.mxat-erg.an{display:block}'
 	. '.mxat-warn{margin:10px 0 0!important;padding:0;background:none;color:#7a7399;font-size:12.5px}.mxat-wozu{margin:2px 0 0}.mxat-wozu summary{cursor:pointer;font-weight:700;color:#5b34d1;font-size:.9rem}.mxat-wozu p{margin:6px 0 0!important}.mxat-opt{margin:0 0 12px;font-size:14px}.mxat-opt label{margin-right:14px}.mxat-bars{display:flex;align-items:flex-end;gap:4px;min-height:110px;margin:6px 0 0}.mxat-bars>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px}.mxat-bars b{font-size:12px;color:#14112b}.mxat-bars i{display:block;width:70%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#8a63ff,#5b34d1);margin:2px 0}.mxat-bars span{color:#6b6490;font-size:10px;white-space:nowrap}.mxat-kt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.mxat-kt button{border:1px solid #d9d2f5;background:#f5f3fb;color:#2a1670;border-radius:16px;padding:12px 4px;font-size:13px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.mxat-kt button i{font-style:normal;font-size:20px}.mxat-kt button.on{background:#e6defb;border-color:#7c4dff}.mxat-pan{margin:0 0 12px}.mxat-pan .mxk-card{margin:0!important}.mxat-uv>div{display:flex;gap:10px;padding:8px 10px;border-radius:12px;margin:0 0 4px;font-size:14px;line-height:1.4}.mxat-uv>div.heute{background:#e6defb}.mxat-uv>div>b{flex:0 0 24px}.mxat-uv span{color:#6b6490}.mxat-pz{display:flex;align-items:center;gap:8px;margin:0 0 6px}.mxat-pz>span{flex:0 0 74px;font-size:14px}.mxat-pz select{flex:1 1 auto;min-width:0;max-width:100%}';
 	$h = '<style>' . $css . '</style><div class="mxat" id="mxat" data-url="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'mxat' ) ) . '">';
-	$h .= '<div id="mxat-start">' . mxat_heute_html( $uid ) . '<div class="mxk-card"><h3>Atmen</h3><p>Ein Ball zeigt dir den Rhythmus: Er wird größer beim Einatmen und kleiner beim Ausatmen. Wähle eine Übung.</p>'
-		. '</div>@@TILES@@<div class="mxat-wahl">';
+	$h .= '<div id="mxat-start">' . mxat_heute_html( $uid ) . '@@TILES@@<div class="mxat-wahl">';
 	$wahl = ''; $boltkarte = '';
 	foreach ( mxat_prog() as $k => $p ) {
 		$best = (int) get_user_meta( $uid, 'mxat_best_' . $k, true );
@@ -214,7 +214,7 @@ function mx_finish(){mx_hstop();if(!S)return;if(pausiert){var dt=Date.now()-pSta
  erg.innerHTML=t;erg.classList.add("an");
  if(p==="bolt"&&hold>0){var bw=hold<10?"Das ist ein niedriger Wert. Mit regelmäßigem Üben steigt er meist.":hold<20?"Das ist ein Wert im unteren Bereich, es ist noch viel Luft nach oben.":hold<25?"Das ist ein ordentlicher Wert.":hold<40?"Das ist ein guter Wert.":"Das ist ein sehr guter Wert.";erg.innerHTML=t.replace("Längste Atempause","Deine Kontrollpause (BOLT)")+"<br>"+bw}
  if(window.fetch&&(d>=30||p==="bolt")){var f=new FormData();f.append("action","mxat_ergebnis");f.append("_wpnonce",root.getAttribute("data-nonce"));f.append("prog",p);f.append("hold",hold);f.append("dauer",d);
-  fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success&&hold){erg.innerHTML=t+((p==="bolt"?erg.innerHTML+"<br>Gespeichert in deinem Verlauf.":(j.data.best===hold?"<br>&#127881; Neuer Rekord!":"<br>Dein Rekord: "+j.data.best+" Sekunden")))}}).catch(function(){})}}
+  fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success&&j.data.saved){var bt=document.querySelector('.mxat-hrow [data-mxat="'+p+'"]');if(bt){var rw=bt.parentNode,sp=rw.querySelector(".mxat-hl");if(sp&&sp.firstChild&&sp.firstChild.nodeType===1)sp.insertBefore(document.createTextNode("\u2705 "),sp.firstChild);bt.parentNode.removeChild(bt)}}if(j&&j.success&&hold){erg.innerHTML=t+((p==="bolt"?erg.innerHTML+"<br>Gespeichert in deinem Verlauf.":(j.data.best===hold?"<br>&#127881; Neuer Rekord!":"<br>Dein Rekord: "+j.data.best+" Sekunden")))}}).catch(function(){})}}
 ende.addEventListener("click",function(){if(S){mx_finish()}else{nochmal.style.display="none";$("mxat-buehne").classList.remove("an");$("mxat-start").style.display="block";ball.style.transition="none";ball.style.transform="scale(.5)"}});
 pbtn.addEventListener("click",function(){if(pausiert)mx_resume();else mx_pause()});
 weiter.addEventListener("click",function(){if(S&&!pausiert&&S.ph&&S.ph.t==="hold"){mx_haltEnde((Date.now()-S.t0)/1000)}else if(S&&!pausiert&&S.ph&&S.ph.t==="frei"){var n=mx_nextPhase();if(!n){mx_finish();return}mx_setPhase(n)}});
