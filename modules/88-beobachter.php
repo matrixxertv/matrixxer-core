@@ -641,6 +641,19 @@ add_action( 'wp_ajax_mxbo_tki', function () {
 	$lim[ $heute ] = $n + 1; update_user_meta( $uid, 'mxbo_ki_tag', array_slice( $lim, -7, 7, true ) );
 	wp_send_json_success( array( 'html' => mxbo_t_liste_html( $uid ), 'aus' => mxbo_t_aus_html( $uid ) ) );
 } );
+// Einmalig: Trigger vom 01.11.2026 mit Aspekt bekommen nachtraeglich ihren Aspektwechsel
+add_action( 'wp', function () {
+	$uid = get_current_user_id(); if ( ! $uid || get_user_meta( $uid, 'mxbo_t_nach_20261101', true ) ) { return; }
+	if ( ! function_exists( 'mxtb_eintraege' ) || ! function_exists( 'mxtb_eintraege_save' ) || ! function_exists( 'mxbo_t_ok' ) || ! mxbo_t_ok() ) { return; }
+	update_user_meta( $uid, 'mxbo_t_nach_20261101', 1 );
+	$e = mxtb_eintraege(); $d = '2026-11-01'; if ( empty( $e[ $d ]['trig'] ) || ! is_array( $e[ $d ]['trig'] ) ) { return; }
+	$geaendert = false;
+	foreach ( $e[ $d ]['trig'] as $i => $t ) {
+		if ( ! is_array( $t ) || '' === trim( (string) ( $t['asp'] ?? '' ) ) || ! empty( $t['aid'] ) ) { continue; }
+		mxbo_t_asp_sync( $uid, $t, $d ); if ( ! empty( $t['aid'] ) ) { $e[ $d ]['trig'][ $i ] = $t; $geaendert = true; }
+	}
+	if ( $geaendert ) { mxtb_eintraege_save( $e ); }
+}, 20 );
 add_action( 'wp_ajax_mxbo_tsave', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxbo_t_ok() ) { wp_send_json_error(); }
 	$p = explode( '|', (string) wp_unslash( $_POST['tid'] ?? '' ) ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' );
