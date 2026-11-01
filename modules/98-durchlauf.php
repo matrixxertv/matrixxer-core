@@ -1,189 +1,211 @@
 <?php
 /**
  * Matrixxer Core: Durchlauf (Präfix mxdl_), Test, nur für Administratoren.
- * Dritter Reiter in der Kachel Beobachter (neben Aspekte und Realitätssprünge): ein geführter Weg durch
- * 1 Eintragen (Aspektwechsel), 2 Glaubenssatz, 3 Trigger, 4 Integration (Gespräch mit dem Aspekt) und 5 Auswertung mit den KI-Hilfen.
- * Jeder Schritt speichert sofort und über dieselben Wege wie die einzelnen Reiter (mxbo_add, mxbo_gadd, mxbo_tadd, mxbo_vadd),
- * mit denselben Feldern. Es gibt kein Zwischenlager: was gespeichert ist, steht in den normalen Reitern. Nichts geht verloren.
- * Die KI-Hilfen sind die vorhandenen: Standardaspekt-Vorschlag, Reaktions-Vorschlag, Selbsterkenntnis (Modul 97).
+ * Dritter Reiter in der Kachel Beobachter (neben Aspekte und Realitätssprünge): ein KI-geführtes Gespräch.
+ * Sobald etwas auftaucht (Aspektwechsel, Trigger, Reaktion), führt die KI Schritt für Schritt durch Situation, Körper, Trigger,
+ * Glaubenssatz, Selbsterkenntnis-Analyse, Themenzuordnung und Integration (sie simuliert das Gespräch mit dem Aspekt) bis zum Abschluss.
+ * Alles wird getrennt im Protokoll gespeichert (Nutzer-Meta mxdl_chats). Auf Knopfdruck wird es zusätzlich in die normalen Reiter übernommen
+ * (mxbo_add, mxbo_tadd, mxbo_gadd, mxbo_vadd und die Selbsterkenntnis-Felder), über dieselben Wege wie die einzelnen Formulare.
  */
 defined( 'ABSPATH' ) || exit;
 
 function mxdl_ok() {
-	return is_user_logged_in() && current_user_can( 'manage_options' ) && function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_select' ) && function_exists( 'mxbo_sit_kacheln' )
-		&& function_exists( 'mxbo_gruppen_kacheln' ) && function_exists( 'mxbo_glaub_themen' ) && function_exists( 'mxbo_fuehr_blk' ) && function_exists( 'mxbo_t_optionen' );
+	return is_user_logged_in() && current_user_can( 'manage_options' ) && function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_aspekte' ) && function_exists( 'mxbo_glaub_themen' ) && function_exists( 'mxw_claude' );
 }
-// Reihenfolge der Schritte (Schlüssel = data-s im Reiter)
-function mxdl_schritte() {
-	return array( 'eintragen' => array( '🎭', 'Eintragen' ), 'glaub' => array( '💭', 'Glaubenssatz' ), 'trigger' => array( '⚡', 'Trigger' ), 'fuehr' => array( '🤝', 'Integration' ), 'ende' => array( '🔎', 'Auswertung' ) );
+// Felder, die die KI aus dem Gespräch festhält (Schlüssel => [Beschriftung, maximale Länge])
+function mxdl_felder() {
+	return array(
+		'staerke_vor' => array( '📈 Belastung am Anfang (0 bis 10)', 2 ), 'aspekt' => array( '🎭 Aspekt', 200 ), 'was' => array( '📝 Was ist passiert', 600 ), 'wo' => array( '📍 Wo, mit wem, wann', 300 ),
+		'koerper' => array( '🫀 Im Körper', 200 ), 'ausloeser' => array( '⚡ Trigger (Auslöser)', 300 ), 'reaktion' => array( '↩️ Meine Reaktion', 600 ), 'darunter' => array( '🌊 Was darunter lag', 600 ),
+		'glaubenssatz' => array( '💭 Glaubenssatz', 300 ), 'glaub_thema' => array( '🏷 Thema des Glaubenssatzes', 200 ), 'glaub_quelle' => array( '🌱 Woher ich ihn kenne', 200 ), 'glaub_staerke' => array( '💪 Wie stark ich ihn glaube (1 bis 5)', 1 ), 'glaub_neu' => array( '✨ Neuer, hilfreicher Satz', 300 ),
+		'thema' => array( '🧩 Thema (Zuordnung)', 200 ), 'spiegel' => array( '🪞 Was mir das spiegelt', 600 ), 'warum' => array( '🌱 Warum ich es mir erschaffe', 600 ),
+		'an_aspekt' => array( '🎭 Analyse: was der Aspekt wollte', 400 ), 'an_beobachter' => array( '👁 Analyse: Sicht des Beobachters', 400 ), 'an_wahres_selbst' => array( '✨ Analyse: gute Reaktion aus dem wahren Selbst', 400 ),
+		'an_vergleich' => array( '🔎 Analyse: Vergleich', 500 ), 'an_rueckfrage' => array( '❓ Rückfrage', 400 ), 'an_uebung' => array( '🧪 Übung', 400 ),
+		'blockiert' => array( '🚧 Was der Aspekt blockiert', 200 ), 'a1' => array( '🤝 Aspekt: Was willst du für mich erreichen?', 600 ), 'a2' => array( '🤝 Aspekt: Wovor hast du Angst?', 600 ), 'a3' => array( '🤝 Aspekt: Was brauchst du von mir?', 600 ),
+		'vereinbarung' => array( '📜 Meine Vereinbarung mit ihm', 600 ), 'wahres_selbst' => array( '✨ Wie ich als wahres Selbst reagiere', 600 ), 'gefuehl' => array( '😌 Wie ich mich danach fühle', 200 ),
+		'staerke_nach' => array( '📉 Belastung am Ende (0 bis 10)', 2 ), 'mitnehmen' => array( '🎁 Das nehme ich mit', 600 ), 'loslassen' => array( '🕊 Das darf ich loslassen', 300 ),
+	);
 }
-function mxdl_kopf( $k ) {
-	$s = mxdl_schritte(); $i = 0; foreach ( $s as $key => $d ) { $i++; if ( $key === $k ) { break; } }
-	return '<div class="mxdl-kopf"><span>Schritt ' . (int) $i . ' von ' . count( $s ) . '</span><b>' . $s[ $k ][0] . ' ' . esc_html( $s[ $k ][1] ) . '</b></div><div class="mxdl-bar"><i style="width:' . (int) round( 100 * $i / count( $s ) ) . '%"></i></div>';
+function mxdl_laden( $uid ) { $a = get_user_meta( $uid, 'mxdl_chats', true ); return is_array( $a ) ? $a : array(); }
+function mxdl_sichern( $uid, $all ) { uasort( $all, function ( $p, $q ) { return (int) ( $q['upd'] ?? 0 ) - (int) ( $p['upd'] ?? 0 ); } ); update_user_meta( $uid, 'mxdl_chats', array_slice( $all, 0, 40, true ) ); }
+function mxdl_titel( $s ) { $a = trim( (string) ( $s['daten']['aspekt'] ?? '' ) ); return ( '' !== $a ? $a : 'Neuer Durchlauf' ) . ' · ' . wp_date( 'j.n. H:i', (int) ( $s['ts'] ?? time() ) ); }
+function mxdl_pub( $s ) {
+	return array( 'id' => (string) $s['id'], 'msgs' => array_values( (array) ( $s['msgs'] ?? array() ) ), 'daten' => (object) (array) ( $s['daten'] ?? array() ), 'vs' => array_values( (array) ( $s['vs'] ?? array() ) ), 'fertig' => ! empty( $s['fertig'] ) ? 1 : 0, 'saved' => ! empty( $s['saved'] ) ? 1 : 0, 'titel' => mxdl_titel( $s ) );
 }
-function mxdl_q( $t, $frei = false ) { return '<p class="mxbo-q" style="margin:8px 0 4px"><b>' . esc_html( $t ) . '</b>' . ( $frei ? ' <span style="font-weight:400">(freiwillig)</span>' : '' ) . '</p>'; }
-function mxdl_h( $t ) { return '<p class="mxdl-hint">' . $t . '</p>'; }
-function mxdl_nav( $zurueck, $weiter, $skip = '' ) {
-	return '<div class="mxdl-nav">' . ( $zurueck ? '<button type="button" class="mxdl-go zw" data-dl="to" data-to="' . esc_attr( $zurueck ) . '">← Zurück</button>' : '' ) . ( $skip ? '<button type="button" class="mxdl-go zw" data-dl="to" data-to="' . esc_attr( $weiter ) . '">' . esc_html( $skip ) . ' →</button>' : '' ) . '</div>';
+function mxdl_liste( $all ) {
+	$o = array(); uasort( $all, function ( $p, $q ) { return (int) ( $q['upd'] ?? 0 ) - (int) ( $p['upd'] ?? 0 ); } );
+	foreach ( $all as $s ) { $o[] = array( 'id' => (string) $s['id'], 'titel' => mxdl_titel( $s ), 'fertig' => ! empty( $s['fertig'] ) ? 1 : 0, 'saved' => ! empty( $s['saved'] ) ? 1 : 0, 'n' => count( array_filter( (array) ( $s['daten'] ?? array() ), function ( $v ) { return '' !== trim( (string) $v ); } ) ) ); }
+	return $o;
 }
-
-// ---- Schritt 1: Eintragen (Aspektwechsel), dieselben Felder wie im Reiter Eintragen ----------------
-function mxdl_s1() {
-	$asp = array_merge( array( '👁 Beobachter (Oberaspekt)' ), mxbo_aspekte() );
-	return '<div class="mxbo-card mxdl-k1">' . mxdl_kopf( 'eintragen' )
-		. mxdl_h( 'Der Durchlauf führt dich Schritt für Schritt durch das, was zusammengehört: Aspekt, Glaubenssatz, Trigger und das Gespräch mit dem Aspekt. Jeder Schritt wird sofort gespeichert und steht danach auch in den normalen Reitern. Du kannst jeden Schritt überspringen und jederzeit aufhören.' )
-		. mxdl_q( 'In welchem Aspekt bist du gerade oder in welchen hast du gewechselt?' ) . mxbo_select( 'mxdl-asp', $asp, 'Aspekt auswählen …' )
-		. mxdl_h( '<b>👁 Beobachter (Oberaspekt):</b> Wähle ihn, wenn du das Erlebte aus der übergeordneten Position wahrnimmst, also zusiehst, ohne dich mit einem Aspekt zu identifizieren.' )
-		. '<input type="text" id="mxdl-eigen" maxlength="200" placeholder="Oder selbst eintragen (zum Beispiel: Die Perfektionistin)" aria-label="Anderer Aspekt">'
-		. '<div id="mxdl-oa-w" style="display:none;margin:6px 0 0">' . mxdl_h( 'Zu welchem Standardaspekt gehört dein eigener Aspekt? Dein Name bleibt, die Auswertung kann ihn so zusammenfassen.' ) . mxbo_select( 'mxdl-oa', mxbo_aspekte(), 'Standardaspekt (freiwillig)' )
-		. '<button type="button" class="mxdl-go zw mxdl-sm" data-dl="oavor">✨ KI-Vorschlag holen</button> <span class="mxbo-q" id="mxdl-oa-m"></span></div>'
-		. mxdl_q( 'Wo, mit wem oder wann?', true ) . mxbo_sit_kacheln( 'mxdl-sit' ) . '<input type="text" id="mxdl-sit-e" maxlength="200" placeholder="Oder selbst eintragen: Ort, Person, Zeitpunkt" aria-label="Oder selbst eintragen">'
-		. mxdl_q( '📝 Meine Beobachtung', true ) . '<textarea id="mxdl-note" maxlength="1000" rows="4" placeholder="Was ist dir aufgefallen, bei dir oder bei anderen Menschen?"></textarea>'
-		. '<details class="mxbo-nach" style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700;color:#4b2fd0;padding:6px 0">🕐 Von einem früheren Tag nachtragen</summary>' . mxdl_h( 'Hast du an einem anderen Tag einen Wechsel bemerkt und nicht eingetragen? Wähle hier den Tag. Leer lassen = jetzt.' )
-		. '<div style="display:flex;gap:8px"><input type="date" id="mxdl-d" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" aria-label="Datum" style="flex:1.4"><input type="time" id="mxdl-z" aria-label="Uhrzeit" style="flex:1"></div></details>'
-		. '<button type="button" class="mxdl-go" data-dl="s1">Speichern und weiter →</button><p class="mxdl-m" id="mxdl-m1"></p></div>';
-}
-// ---- Schritt 2: Glaubenssatz, dieselben Felder wie im Reiter Glaubenssätze --------------------------
-function mxdl_s2() {
-	return '<div class="mxbo-card mxdl-k2">' . mxdl_kopf( 'glaub' )
-		. mxdl_h( 'Welchen Satz glaubt dieser Aspekt? Schreib ihn so auf, wie er ihn sagen würde, zum Beispiel „Geld ist schwer zu verdienen“. Du kannst mehrere Sätze nacheinander eintragen oder den Schritt überspringen.' )
-		. mxdl_q( 'Zu welchem Thema?' ) . mxbo_select( 'mxdl-g-th', mxbo_glaub_themen(), 'Thema auswählen …' ) . '<input type="text" id="mxdl-g-th-e" maxlength="200" placeholder="Oder eigenes Thema eintragen" aria-label="Eigenes Thema">'
-		. '<textarea id="mxdl-g-t" maxlength="300" rows="3" placeholder="Mein Glaubenssatz …" aria-label="Glaubenssatz"></textarea>'
-		. mxdl_q( 'Welcher Aspekt sagt das?' ) . mxbo_select( 'mxdl-g-w', mxbo_aspekte(), 'Aspekt auswählen …' ) . '<input type="text" id="mxdl-g-we" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt">'
-		. '<div class="mxbo-duo" style="gap:0 12px"><div>' . mxdl_q( 'Woher kenne ich ihn?', true ) . mxbo_select( 'mxdl-g-q', mxbo_glaub_quellen(), 'Auswählen …' ) . '<input type="text" id="mxdl-g-q-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen"></div>'
-		. '<div>' . mxdl_q( 'Wie stark glaube ich ihn? (1 bis 5)', true ) . mxbo_select( 'mxdl-g-s', array( '1', '2', '3', '4', '5' ), 'Auswählen …' ) . '</div></div>'
-		. '<input type="text" id="mxdl-g-n" maxlength="300" placeholder="Neuer, hilfreicher Satz (freiwillig)" aria-label="Neuer Satz">'
-		. '<button type="button" class="mxdl-go gold" data-dl="gadd">Glaubenssatz speichern</button><p class="mxdl-m" id="mxdl-m2"></p>'
-		. '<div class="mxdl-nav"><button type="button" class="mxdl-go zw" data-dl="to" data-to="eintragen">← Zurück</button><button type="button" class="mxdl-go zw" data-dl="to" data-to="trigger">Weiter zum Trigger →</button></div></div>';
-}
-// ---- Schritt 3: Trigger, dieselben Felder wie im Reiter Trigger --------------------------------------
-function mxdl_s3() {
-	if ( ! function_exists( 'mxbo_t_ok' ) || ! mxbo_t_ok() ) { return '<div class="mxbo-card mxdl-k3">' . mxdl_kopf( 'trigger' ) . '<p>Der Trigger-Bereich ist gerade nicht verfügbar.</p>' . mxdl_nav( 'glaub', 'fuehr', 'Weiter' ) . '</div>'; }
-	return '<div class="mxbo-card mxdl-k3">' . mxdl_kopf( 'trigger' )
-		. mxdl_h( 'Was hat die Reaktion ausgelöst? Der Tag und die Uhrzeit kommen aus Schritt 1, damit es zu demselben Moment gehört. Du kannst sie ändern.' ) . '<p class="mxdl-hint" id="mxdl-t-hint"></p>'
-		. '<div class="mxbo-duo" style="gap:0 12px"><div>' . mxdl_q( 'Tag' ) . '<input type="date" id="mxdl-t-d" value="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" data-h="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" class="mxbo-sel"></div><div>' . mxdl_q( 'Uhrzeit' ) . '<input type="time" id="mxdl-t-z" value="' . esc_attr( wp_date( 'H:i' ) ) . '" data-h="' . esc_attr( wp_date( 'H:i' ) ) . '" class="mxbo-sel"></div></div>'
-		. mxdl_q( 'Was hat mich getriggert?' ) . '<textarea id="mxdl-t-was" maxlength="600" rows="3" placeholder="Was ist passiert?" aria-label="Was hat mich getriggert"></textarea>'
-		. mxdl_q( 'Auslöser' ) . mxbo_gruppen_kacheln( mxbo_t_optionen(), 'id="mxdl-t-a"' ) . '<input type="text" id="mxdl-t-ae" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'
-		. mxdl_q( 'Wie habe ich reagiert?' ) . '<textarea id="mxdl-t-re" maxlength="600" rows="2" placeholder="Was habe ich gedacht, gesagt oder getan?" aria-label="Meine Reaktion"></textarea>'
-		. mxdl_q( 'Was lag darunter?', true ) . '<textarea id="mxdl-t-da" maxlength="600" rows="2" placeholder="Angst, Verletzung, ein Bedürfnis …" aria-label="Was lag darunter"></textarea>'
-		. '<div class="mxbo-duo" style="gap:0 12px"><div>' . mxdl_q( 'Welcher Aspekt hat reagiert?', true ) . mxbo_select( 'mxdl-t-p', mxbo_aspekte(), 'Auswählen …' ) . '<input type="text" id="mxdl-t-pe" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt"></div>'
-		. '<div>' . mxdl_q( 'Wie stark war es? (1 bis 5)', true ) . mxbo_select( 'mxdl-t-s', array( '1', '2', '3', '4', '5' ), 'Auswählen …' ) . '</div></div>'
-		. mxdl_q( 'Wie hätte ich gern reagiert? Wie würde ich reagieren, wenn ich mein wahres Selbst wäre?', true ) . '<textarea id="mxdl-t-wu" maxlength="600" rows="3" placeholder="Ruhig, klar, liebevoll … was würde ich sagen oder tun?" aria-label="Reaktion als wahres Selbst"></textarea>'
-		. '<button type="button" class="mxdl-go rot" data-dl="tadd">Trigger speichern und weiter →</button><p class="mxdl-m" id="mxdl-m3"></p>' . mxdl_nav( 'glaub', 'fuehr', 'Überspringen' ) . '</div>';
-}
-// ---- Schritt 4: Integration (Gespräch mit dem Aspekt), dieselben Felder wie im Reiter Integration --------
-function mxdl_s4() {
-	$q = function ( $id, $frage, $ph ) { return '<div>' . mxdl_q( $frage ) . '<textarea id="' . esc_attr( $id ) . '" maxlength="600" rows="4" placeholder="' . esc_attr( $ph ) . '"></textarea></div>'; };
-	return '<div class="mxbo-card mxdl-k4">' . mxdl_kopf( 'fuehr' )
-		. mxdl_h( 'Für den Aspekt, der gegen deine Wünsche arbeitet oder dein Leben blockiert. Du führst ein Gespräch mit ihm, schreibst seine Antworten auf und übernimmst danach die Führung.' )
-		. mxdl_q( '1. Welcher Aspekt schießt quer?' ) . mxbo_select( 'mxdl-v-w', mxbo_aspekte(), 'Aspekt auswählen …' ) . '<input type="text" id="mxdl-v-we" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt">'
-		. mxdl_q( '2. Was blockiert er?' ) . mxbo_select( 'mxdl-v-was', mxbo_fuehr_blk(), 'Auswählen …' ) . '<input type="text" id="mxdl-v-was-e" maxlength="200" placeholder="Oder eigene Angabe: Was blockiert er?" aria-label="Oder eigene Angabe: Was blockiert er?">'
-		. mxdl_q( '3. Wann taucht er auf? (Ort, Person oder Zeitpunkt)', true ) . mxbo_sit_kacheln( 'mxdl-v-wann' ) . '<input type="text" id="mxdl-v-wann-e" maxlength="200" placeholder="Oder eigene Angabe: Ort, Person, Zeitpunkt" aria-label="Oder eigene Angabe: Ort, Person, Zeitpunkt">'
-		. mxdl_h( '<b>4. Stell ihm die Fragen und schreib auf, was er antwortet.</b> Bleib freundlich und neugierig. Er hat eine Absicht, auch wenn die Wirkung stört.' )
-		. '<div class="mxbo-duo">' . $q( 'mxdl-v-a1', 'Was willst du für mich erreichen?', 'Seine Antwort …' ) . $q( 'mxdl-v-a2', 'Wovor hast du Angst?', 'Seine Antwort …' ) . '</div>'
-		. '<div class="mxbo-duo">' . $q( 'mxdl-v-a3', 'Was brauchst du von mir?', 'Seine Antwort …' ) . $q( 'mxdl-v-ang', '5. Meine Vereinbarung mit ihm', 'Zum Beispiel: Ich danke dir, dass du mich schützen willst. Ich übernehme jetzt die Führung, und du bekommst …' ) . '</div>'
-		. mxdl_q( '6. Wie fühlst du dich danach?' ) . mxbo_select( 'mxdl-v-gef', mxbo_fuehr_gef(), 'Auswählen …' ) . '<input type="text" id="mxdl-v-gef-e" maxlength="200" placeholder="Oder eigene Angabe: Wie fühlst du dich?" aria-label="Oder eigene Angabe: Wie fühlst du dich?">'
-		. '<button type="button" class="mxdl-go blau" data-dl="vadd">Gespräch speichern und weiter →</button><p class="mxdl-m" id="mxdl-m4"></p>' . mxdl_nav( 'trigger', 'ende', 'Überspringen' ) . '</div>';
-}
-// ---- Schritt 5: Auswertung (wird beim Öffnen vom Server geholt) -----------------------------------------
-function mxdl_s5() {
-	return '<div class="mxbo-card mxdl-k5">' . mxdl_kopf( 'ende' ) . '<div id="mxdl-ende">' . mxdl_h( 'Hier siehst du, was du in diesem Durchlauf festgehalten hast, und die KI-Hilfen dazu. Es erscheint, sobald du diesen Schritt öffnest.' ) . '</div></div>';
+function mxdl_antwort( $all, $id ) { return array( 'cur' => isset( $all[ $id ] ) ? mxdl_pub( $all[ $id ] ) : null, 'list' => mxdl_liste( $all ) ); }
+function mxdl_aktuell( $all ) {
+	foreach ( $all as $s ) { if ( empty( $s['saved'] ) && empty( $s['fertig'] ) && ( time() - (int) ( $s['upd'] ?? 0 ) ) < 3 * DAY_IN_SECONDS ) { return $s['id']; } }
+	return '';
 }
 
-// Zusammenfassung und KI-Hilfen am Ende: nur Einträge dieses Durchlaufs (Nummern aus Schritt 1 und 3, Zeitpunkt für Glaubenssätze und Gespräche)
-function mxdl_f( $label, $wert ) { $wert = trim( (string) $wert ); return '' === $wert ? '' : $label . ': ' . $wert; }
-function mxdl_zeile( $ic, $kopf, $kl ) { $kl = array_filter( $kl, function ( $v ) { return '' !== trim( (string) $v ); } ); return '<li><span class="ic">' . $ic . '</span><span class="tx">' . $kopf . ( $kl ? '<small>' . implode( '</small><small>', array_map( 'esc_html', $kl ) ) . '</small>' : '' ) . '</span></li>'; }
-function mxdl_ende_html( $uid, $aid, $tid, $since ) {
-	$a = null; if ( '' !== $aid ) { foreach ( mxbo_alle( $uid ) as $x ) { if ( ( $x['id'] ?? '' ) === $aid && 'a' === ( $x['k'] ?? '' ) ) { $a = $x; break; } } }
-	$t = null; if ( '' !== $tid && function_exists( 'mxbo_t_alle' ) ) { foreach ( mxbo_t_alle() as $r ) { if ( $r['d'] . '|' . mxbo_t_id( $r['d'], $r['t'] ) === $tid ) { $t = $r['t']; break; } } }
-	$gs = array(); $vs = array();
-	if ( $since > 0 ) { foreach ( mxbo_liste( 'mxbo_gs' ) as $x ) { if ( (int) ( $x['ts'] ?? 0 ) >= $since ) { $gs[] = $x; } } foreach ( mxbo_liste( 'mxbo_v' ) as $x ) { if ( (int) ( $x['ts'] ?? 0 ) >= $since ) { $vs[] = $x; } } }
-	$li = '';
-	if ( $a ) { $li .= mxdl_zeile( '🎭', '<b>Aspektwechsel</b>: ' . esc_html( $a['w'] ) . mxbo_oa_zusatz( $a ), array( wp_date( 'j.n.Y, H:i', (int) $a['ts'] ) . ' Uhr', mxdl_f( 'Wo, mit wem, wann', $a['o'] ?? '' ), mxdl_f( 'Beobachtung', $a['t'] ?? '' ) ) ); }
-	foreach ( $gs as $x ) { $li .= mxdl_zeile( '💭', '<b>Glaubenssatz</b>: „' . esc_html( $x['t'] ) . '“', array( mxdl_f( 'Thema', $x['th'] ?? '' ), mxdl_f( 'Aspekt', $x['w'] ?? '' ), mxdl_f( 'Woher', $x['q'] ?? '' ), '' !== (string) ( $x['s'] ?? '' ) ? 'Wie stark geglaubt: ' . $x['s'] . ' von 5' : '', mxdl_f( 'Neuer Satz', $x['n'] ?? '' ) ) ); }
-	if ( $t ) { $li .= mxdl_zeile( '⚡', '<b>Trigger</b>: ' . esc_html( $t['was'] ), array( ! empty( $t['a'] ) ? 'Auslöser: ' . implode( ', ', (array) $t['a'] ) : '', mxdl_f( 'Meine Reaktion', $t['re'] ), mxdl_f( 'Darunter lag', $t['da'] ), mxdl_f( 'Reagiert hat der Aspekt', $t['asp'] ), ! empty( $t['st'] ) ? 'Stärke: ' . (int) $t['st'] . ' von 5' : '', mxdl_f( 'So wäre ich als wahres Selbst', $t['wu'] ) ) ); }
-	foreach ( $vs as $x ) { $li .= mxdl_zeile( '🤝', '<b>Gespräch mit</b>: ' . esc_html( $x['w'] ), array( mxdl_f( 'Was er blockiert', $x['was'] ?? '' ), mxdl_f( 'Wann er auftaucht', $x['wann'] ?? '' ), mxdl_f( 'Was er erreichen will', $x['a1'] ?? '' ), mxdl_f( 'Wovor er Angst hat', $x['a2'] ?? '' ), mxdl_f( 'Was er braucht', $x['a3'] ?? '' ), mxdl_f( 'Meine Vereinbarung', $x['ang'] ?? '' ), mxdl_f( 'Danach fühle ich mich', $x['gef'] ?? '' ) ) ); }
-	if ( '' === $li ) { return mxdl_h( 'In diesem Durchlauf ist noch nichts gespeichert. Starte mit Schritt 1.' ) . '<button type="button" class="mxdl-go" data-dl="to" data-to="eintragen">Zu Schritt 1</button>'; }
-	$h = '<h4 style="margin:0 0 6px">Das hast du festgehalten</h4><ul class="mxbo-liste">' . $li . '</ul>';
-	$ki = '';
-	if ( $a && function_exists( 'mxse_inner' ) ) { $ki .= '<h4>🎭 Selbsterkenntnis zum Aspektwechsel</h4><div class="mxse" data-ref="a:' . esc_attr( $aid ) . '">' . mxse_inner( 'a', $a, is_array( $a['se'] ?? null ) ? $a['se'] : array(), true ) . '</div>'; }
-	if ( $t ) {
-		$tk = is_array( $t['ki'] ?? null ) ? $t['ki'] : array();
-		if ( ! empty( $tk['du'] ) ) { $ki .= '<div class="mxbo-tip"><b>💡 Aus deiner Sicht</b> wäre die optimale Reaktion gewesen: ' . esc_html( $tk['du'] ) . '<br><b>✨ Aus Sicht deines wahren Selbst</b> wäre die optimale Reaktion gewesen: ' . esc_html( $tk['ws'] ?? '' ) . '</div>'; }
-		else { $ki .= '<button type="button" class="mxdl-go zw" data-dl="tki" data-tid="' . esc_attr( $tid ) . '">💡 Reaktions-Vorschlag zum Trigger</button>'; }
-		if ( function_exists( 'mxse_inner' ) ) { $ki .= '<h4>⚡ Selbsterkenntnis zum Trigger</h4><div class="mxse" data-ref="t:' . esc_attr( $tid ) . '">' . mxse_inner( 't', $t, is_array( $t['se'] ?? null ) ? $t['se'] : array(), true ) . '</div>'; }
+// ---- KI -------------------------------------------------------------------------------------------------------
+function mxdl_system( $s, $uid ) {
+	$f = mxdl_felder(); $fl = ''; foreach ( $f as $k => $d ) { $fl .= $k . ' = ' . trim( preg_replace( '/^\S+\s/u', '', $d[0] ) ) . ' (höchstens ' . $d[1] . ' Zeichen)' . "\n"; }
+	$fix = "Du bist die einfühlsame, klare Begleitung im „Durchlauf“ der Matrixxer Academy. Eine Person hat gerade etwas erlebt (ein Aspektwechsel, ein Trigger, eine Reaktion) und will es SOFORT verarbeiten, damit sie es nicht mit sich herumschleppt, sondern weiterkommt. Du führst sie im Gespräch durch alles, damit alles festgehalten, verstanden und integriert wird.\n"
+		. "Begriffe: Aspekte sind innere Anteile (zum Beispiel die Perfektionistin). Der Beobachter steht über allen Aspekten, nimmt wahr, ohne sich zu identifizieren, und wird nie einem Aspekt zugeordnet. Das wahre Selbst ist ruhig, klar und liebevoll.\n\n"
+		. "Regeln: Deutsch, per Du, warm, klar und konkret. Jede Antwort höchstens etwa 90 Wörter. Immer nur EINE Frage auf einmal, nie ein Fragebogen. Gehe auf das ein, was sie schreibt, und frage nichts doppelt, was sie schon gesagt hat. Erfinde nichts, Vermutungen formulierst du als Möglichkeiten. Keine Diagnosen, keine Warnhinweise, keine Atemübungen. Zeigt sich eine akute Krise (zum Beispiel Gedanken, sich das Leben zu nehmen), beende den Durchlauf freundlich und ermutige sie dringend, sofort mit einem Menschen zu sprechen oder den Notruf zu wählen.\n\n"
+		. "Ablauf (die Reihenfolge passt du ihren Antworten an, es soll wie ein Gespräch wirken, nicht wie Formulare):\n"
+		. "1. Ankommen: Was ist aufgetaucht? Wie stark belastet es sie gerade von 0 bis 10 (staerke_vor)?\n"
+		. "2. Aspekt: Welcher Aspekt war am Steuer? Ist es unklar, schlage 2 bis 3 passende Standardaspekte vor. Dazu Wo, mit wem oder wann, und wo im Körper sie es gespürt hat.\n"
+		. "3. Trigger: Was genau hat es ausgelöst (ausloeser)? Wie hat sie reagiert (reaktion)? Was lag darunter (darunter)? Frage beim Aspekt immer nach dem Trigger.\n"
+		. "4. Glaubenssatz: Schlage 2 bis 3 mögliche Glaubenssätze vor, die dieser Aspekt glaubt (als vorschlaege, so, wie der Aspekt sie sagen würde). Sie wählt oder ändert. Dazu Thema (aus der Themenliste oder ein eigenes), woher sie ihn kennt, wie stark sie ihn glaubt (1 bis 5) und ein neuer, hilfreicher Satz (mache Vorschläge).\n"
+		. "5. Selbsterkenntnis wie in der Kurzanalyse: Zuerst sie selbst: Was spiegelt mir das? (spiegel) Warum erschaffe ich mir diese Situation? (warum). Danach deine Sicht (an_aspekt, an_beobachter, an_wahres_selbst, an_vergleich: würdige zuerst, was sie selbst erkannt hat, an_rueckfrage, an_uebung). Ordne alles einem Thema zu (thema). Zeigen die früheren Einträge unten ein Muster, nenne es als Möglichkeit.\n"
+		. "6. Integration: SIMULIERE das Gespräch mit dem Aspekt. Du sprichst dann selbst als der Aspekt in Ich-Form (beginne die Zeile mit 🎭 und dem Aspektnamen) und beantwortest die drei Fragen: Was willst du für mich erreichen? Wovor hast du Angst? Was brauchst du von mir? Stütze dich nur auf das, was sie dir erzählt hat. Sie bestätigt oder korrigiert (a1, a2, a3 halten ihre bestätigte Fassung fest). Dann: Was blockiert dieser Aspekt (blockiert)? Mache 2 bis 3 Vorschläge für ihre Vereinbarung mit ihm (vereinbarung) und für die Reaktion aus dem wahren Selbst (wahres_selbst). Zuletzt: wie sie sich jetzt fühlt (gefuehl).\n"
+		. "7. Abschluss: Frage erneut die Belastung von 0 bis 10 (staerke_nach), was sie mitnimmt (mitnehmen) und was sie loslassen darf (loslassen). Fasse in zwei bis drei Sätzen zusammen und setze fertig auf true. Sage ihr, dass sie unten auf „In meine Reiter übernehmen“ tippen kann.\n\n"
+		. "Antwortformat: Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach: {\"antwort\": \"dein Text an sie\", \"vorschlaege\": [\"bis zu 4 kurze Antworten in Ich-Form, die sie antippen kann, oder leer\"], \"daten\": {\"feld\": \"Wert\"}, \"fertig\": false}\n"
+		. "In daten stehen NUR Felder, die neu sind oder sich geändert haben, in ihren Worten (Zahlen als Text). Halte jede Angabe fest, sobald sie sie gemacht oder bestätigt hat. Erlaubte Felder:\n" . $fl;
+	$var = 'Jetzt: ' . wp_date( 'l, j.n.Y H:i' ) . "\nStandardaspekte: " . implode( ' | ', mxbo_aspekte() ) . "\nThemen für Glaubenssätze: " . implode( ' | ', mxbo_glaub_themen() ) . "\nQuellen: " . implode( ' | ', mxbo_glaub_quellen() ) . "\n";
+	if ( function_exists( 'mxse_alle' ) && function_exists( 'mxse_kurz' ) ) {
+		$z = array(); foreach ( array_slice( mxse_alle( $uid ), 0, 10 ) as $r ) { $z[] = wp_date( 'j.n.', $r['ts'] ) . ' ' . ( 'a' === $r['typ'] ? 'Aspektwechsel' : 'Trigger' ) . ': ' . mxse_kurz( $r['titel'], 80 ); }
+		if ( $z ) { $var .= "Frühere Einträge der Person (neueste zuerst):\n" . implode( "\n", $z ) . "\n"; }
 	}
-	if ( '' !== $ki ) { $h .= '<h3 style="margin:14px 0 4px">KI-Hilfen</h3>' . mxdl_h( 'Erst schreibst du selbst, dann kommt die KI. Die KI wird nur gefragt, wenn du den jeweiligen Knopf drückst.' ) . $ki; }
-	return $h . '<div class="mxdl-nav" style="margin-top:12px"><button type="button" class="mxdl-go zw" data-dl="goto" data-t="aspekte" data-s="auswertung">📊 Zur Auswertung</button><button type="button" class="mxdl-go gruen" data-dl="neu">🔄 Neuer Durchlauf</button></div>';
+	$var .= "Bisher in diesem Durchlauf festgehalten: " . wp_json_encode( (object) (array) ( $s['daten'] ?? array() ), JSON_UNESCAPED_UNICODE );
+	return array( $fix, $var );
 }
-add_action( 'wp_ajax_mxdl_ende', function () {
-	check_ajax_referer( 'mxbo', 'n' ); if ( ! mxdl_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
-	$uid = get_current_user_id();
-	$aid = preg_replace( '/[^a-f0-9]/', '', (string) wp_unslash( $_POST['aid'] ?? '' ) ); $tid = preg_replace( '/[^0-9a-f|\-]/', '', (string) wp_unslash( $_POST['tid'] ?? '' ) ); $since = (int) ( $_POST['since'] ?? 0 );
-	wp_send_json_success( array( 'html' => mxdl_ende_html( $uid, $aid, $tid, $since ) ) );
+function mxdl_parse( $txt ) {
+	$t = trim( (string) $txt ); $t = preg_replace( '/^```(?:json)?\s*|\s*```$/u', '', $t );
+	$a = strpos( $t, '{' ); $b = strrpos( $t, '}' );
+	if ( false !== $a && $b > $a ) { $j = json_decode( substr( $t, $a, $b - $a + 1 ), true ); if ( is_array( $j ) && isset( $j['antwort'] ) ) { return $j; } }
+	if ( false !== $a && preg_match( '/"antwort"\s*:\s*"((?:[^"\\\\]|\\\\.)*)"/su', $t, $m ) ) { $x = json_decode( '"' . $m[1] . '"' ); if ( is_string( $x ) && '' !== $x ) { return array( 'antwort' => $x ); } }
+	return array( 'antwort' => $t );
+}
+// Eine Runde: Nutzertext (leer beim Start) anhängen, KI fragen, Antwort und Daten übernehmen
+function mxdl_runde( $uid, $s, $text ) {
+	if ( count( (array) $s['msgs'] ) >= 90 ) { return array( false, 'Dieses Gespräch ist sehr lang geworden. Übernimm es in deine Reiter und starte einen neuen Durchlauf.' ); }
+	$msgs = (array) $s['msgs']; if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
+	$api = array( array( 'role' => 'user', 'content' => 'Ich möchte einen Durchlauf beginnen.' ) );
+	foreach ( $msgs as $m ) { $api[] = array( 'role' => 'u' === $m['r'] ? 'user' : 'assistant', 'content' => (string) $m['t'] ); }
+	list( $ok, $out ) = mxw_claude( mxdl_system( $s, $uid ), $api, 2200, 'aspekte' );
+	if ( ! $ok ) { return array( false, (string) $out ); }
+	$j = mxdl_parse( $out ); $antwort = trim( (string) ( $j['antwort'] ?? '' ) ); if ( '' === $antwort ) { return array( false, 'Die KI hat nichts geantwortet. Bitte versuche es noch einmal.' ); }
+	$msgs[] = array( 'r' => 'a', 't' => mb_substr( $antwort, 0, 3000 ) );
+	$fl = mxdl_felder(); $d = (array) ( $s['daten'] ?? array() );
+	foreach ( (array) ( $j['daten'] ?? array() ) as $k => $v ) {
+		if ( ! isset( $fl[ $k ] ) || ! is_scalar( $v ) ) { continue; }
+		$v = mb_substr( trim( sanitize_textarea_field( (string) $v ) ), 0, $fl[ $k ][1] ); if ( '' !== $v ) { $d[ $k ] = $v; }
+	}
+	$vs = array(); foreach ( (array) ( $j['vorschlaege'] ?? array() ) as $v ) { if ( is_string( $v ) && '' !== trim( $v ) ) { $vs[] = mb_substr( trim( sanitize_text_field( $v ) ), 0, 160 ); } }
+	$s['msgs'] = $msgs; $s['daten'] = $d; $s['vs'] = array_slice( $vs, 0, 4 ); $s['upd'] = time(); if ( ! empty( $j['fertig'] ) ) { $s['fertig'] = 1; }
+	return array( true, $s );
+}
+
+add_action( 'wp_ajax_mxdl', function () {
+	check_ajax_referer( 'mxbo', 'n' ); if ( ! mxdl_ok() ) { wp_send_json_error( 'Dieser Bereich ist nur für Administratoren.' ); }
+	$uid = get_current_user_id(); $do = sanitize_key( $_POST['do'] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) ); $all = mxdl_laden( $uid );
+	if ( 'start' === $do ) {
+		$s = array( 'id' => substr( md5( $uid . microtime() ), 0, 12 ), 'ts' => time(), 'upd' => time(), 'msgs' => array(), 'daten' => array(), 'vs' => array(), 'fertig' => 0, 'saved' => 0 );
+		$r = mxdl_runde( $uid, $s, '' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+		$all[ $r[1]['id'] ] = $r[1]; mxdl_sichern( $uid, $all ); wp_send_json_success( mxdl_antwort( $all, $r[1]['id'] ) );
+	}
+	if ( 'liste' === $do ) { wp_send_json_success( array( 'list' => mxdl_liste( $all ) ) ); }
+	if ( 'del' === $do ) { unset( $all[ $id ] ); mxdl_sichern( $uid, $all ); wp_send_json_success( array( 'cur' => null, 'list' => mxdl_liste( $all ) ) ); }
+	if ( ! isset( $all[ $id ] ) ) { wp_send_json_error( 'Dieses Gespräch finde ich nicht mehr.' ); }
+	if ( 'open' === $do ) { wp_send_json_success( mxdl_antwort( $all, $id ) ); }
+	if ( 'send' === $do ) {
+		$text = mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ), 0, 1500 ); if ( '' === $text ) { wp_send_json_error( 'Bitte schreibe zuerst etwas.' ); }
+		$r = mxdl_runde( $uid, $all[ $id ], $text ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+		$all[ $id ] = $r[1]; mxdl_sichern( $uid, $all ); wp_send_json_success( mxdl_antwort( $all, $id ) );
+	}
+	if ( 'gespeichert' === $do ) {
+		$aid = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['aid'] ?? '' ) ); $d = (array) ( $all[ $id ]['daten'] ?? array() );
+		// Selbsterkenntnis-Felder und Kurzanalyse am Aspektwechsel ergänzen
+		if ( '' !== $aid && function_exists( 'mxse_aendern' ) && function_exists( 'mxse_felder' ) ) {
+			$fl = mxse_felder(); $g = function ( $k ) use ( $d ) { return trim( (string) ( $d[ $k ] ?? '' ) ); };
+			$map = array( 'sp' => $g( 'spiegel' ), 'wa' => $g( 'warum' ), 'kp' => $g( 'koerper' ), 'sa' => trim( $g( 'a1' ) . ' ' . $g( 'a2' ) ), 'sw' => $g( 'wahres_selbst' ) );
+			$ki = '' !== $g( 'an_vergleich' ) ? array( 'vg' => $g( 'an_vergleich' ), 'rf' => $g( 'an_rueckfrage' ), 'ue' => $g( 'an_uebung' ), 'tr' => '', 'ts' => time(), 'as' => $g( 'an_aspekt' ), 'be' => $g( 'an_beobachter' ), 'ws' => $g( 'an_wahres_selbst' ) ) : null;
+			mxse_aendern( $uid, 'a:' . $aid, function ( $se ) use ( $map, $ki, $fl ) {
+				foreach ( $map as $k => $v ) { $v = mb_substr( $v, 0, (int) $fl[ $k ] ); if ( '' !== $v ) { $se[ $k ] = $v; } }
+				if ( empty( $se['t0'] ) && ( ! empty( $se['sp'] ) || ! empty( $se['wa'] ) ) ) { $se['t0'] = time(); }
+				if ( $ki ) { $se['ki'] = $ki; } return $se;
+			} );
+		}
+		$all[ $id ]['saved'] = 1; $all[ $id ]['upd'] = time(); mxdl_sichern( $uid, $all ); wp_send_json_success( mxdl_antwort( $all, $id ) );
+	}
+	wp_send_json_error();
 } );
 
-// ---- Darstellung: Stil, Reiter, Skript ------------------------------------------------------------------------
+// ---- Darstellung -----------------------------------------------------------------------------------------------
 function mxdl_css() {
-	return '<style>.mxdl-sub button.mxdl-ok:after{content:" ✓";color:#2e9d5f}.mxdl-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 6px}.mxdl-kopf b{font-size:18px;color:#14112b}.mxdl-kopf span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5a567a}'
-		. '.mxdl-bar{height:6px;border-radius:99px;background:#e6e0fa;margin:0 0 12px;overflow:hidden}.mxdl-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#c9a13b)}'
-		. '.mxdl-k1{border-left:6px solid #7c4dff}.mxdl-k2{border-left:6px solid #c9a13b}.mxdl-k3{border-left:6px solid #d03a38}.mxdl-k4{border-left:6px solid #2e9fc4}.mxdl-k5{border-left:6px solid #2e9d5f}'
-		. '.mxdl-hint{font-size:14px;color:#5a567a;margin:0 0 8px!important}.mxdl-m{font-size:14px;margin:0 0 8px;color:#2d1b69}.mxdl-badge{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:#fff7e0;border:1px solid #ecd48a;color:#4a3b05;font-size:12.5px;font-weight:700}'
-		. '.mxdl-go{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin:0 0 10px;box-shadow:none;padding:6px 10px;line-height:1.2}.mxdl-go.zw{background:#efe9ff;color:#4b2fd0}.mxdl-go.gold{background:linear-gradient(135deg,#c9a13b,#a47f1f)}.mxdl-go.rot{background:linear-gradient(135deg,#d03a38,#a62523)}.mxdl-go.blau{background:linear-gradient(135deg,#2e9fc4,#1b6f8f)}.mxdl-go.gruen{background:linear-gradient(135deg,#2e9d5f,#1f7344)}.mxdl-go:disabled{opacity:.6}'
-		. '.mxdl-go.mxdl-sm{display:inline-block;width:auto;min-height:40px;font-size:15px;padding:8px 14px;margin:6px 0 0}.mxdl-nav{display:flex;gap:8px;flex-wrap:wrap}.mxdl-nav .mxdl-go{flex:1 1 140px;font-size:15px;min-height:44px;margin:0 0 6px}@media(max-width:480px){.mxbo-nav button{font-size:13px;overflow-wrap:anywhere;hyphens:auto}}</style>';
+	return '<style>.mxdl-badge{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:#fff7e0;border:1px solid #ecd48a;color:#4a3b05;font-size:12.5px;font-weight:700}'
+		. '.mxdl-kopf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}.mxdl-kopf b{font-size:18px;color:#14112b}.mxdl-hint{font-size:14px;color:#5a567a;margin:0 0 8px!important}.mxdl-m{font-size:14px;margin:0 0 8px;color:#2d1b69}'
+		. '.mxdl-go{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin:0 0 10px;box-shadow:none;padding:6px 10px;line-height:1.2}.mxdl-go.zw{background:#efe9ff;color:#4b2fd0}.mxdl-go.gruen{background:linear-gradient(135deg,#2e9d5f,#1f7344)}.mxdl-go:disabled{opacity:.6}.mxdl-go.mxdl-sm{display:inline-block;width:auto;min-height:38px;font-size:14px;padding:6px 12px;margin:0}'
+		. '#mxdl-chat{margin:0 0 8px}.mxdl-b{max-width:94%;padding:10px 13px;border-radius:16px;margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.5}.mxdl-b.a{background:#fff;border:1px solid #ddd5f6;color:#14112b;border-bottom-left-radius:4px}.mxdl-b.u{background:#7c4dff;color:#fff;margin-left:auto;border-bottom-right-radius:4px}.mxdl-b.d{opacity:.7;font-style:italic}'
+		. '#mxdl-vs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#mxdl-vs button{border:1px solid #cfc3f5;background:#fff;color:#2a1670;border-radius:14px;padding:8px 12px;font-size:14.5px;font-weight:600;cursor:pointer;text-align:left;box-shadow:none;width:auto;line-height:1.3}'
+		. '#mxdl-t{min-height:64px}.mxdl-fest{margin:8px 0}.mxdl-fest>summary{cursor:pointer;font-weight:700;color:#4b2fd0;padding:6px 0}.mxdl-fest p{margin:0 0 6px;font-size:14.5px}.mxdl-fest small{color:#5a567a;display:block}'
+		. '.mxdl-li{display:flex;gap:8px;align-items:center;border-top:1px solid #e6e0fa;padding:9px 0}.mxdl-li:first-child{border-top:0}.mxdl-li span{flex:1;min-width:0;overflow-wrap:anywhere}.mxdl-li small{display:block;color:#5a567a}'
+		. '@media(max-width:480px){.mxbo-nav button{font-size:13px;overflow-wrap:anywhere;hyphens:auto}}</style>';
 }
-function mxdl_js() {
+function mxdl_js( $init ) {
 	$js = <<<'JS'
-<script>(function(){if(window.mxdlJ)return;window.mxdlJ=1;var U=__U__,N=__N__,KEY="mxdl_s";
+<script>(function(){if(window.mxdlJ)return;window.mxdlJ=1;var U=__U__,N=__N__,L=__L__,I=__I__;
+var C=I.cur||null,LIST=I.list||[],busy=false;
 function $(i){return document.getElementById(i)}
-function V(i){var e=$(i);return e?e.value.trim():""}
 function P(){return document.querySelector('.mxbo-pane[data-t="durchlauf"]')}
-var S={};try{S=JSON.parse(sessionStorage.getItem(KEY)||"{}")||{}}catch(e){S={}}
-function sv(){try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function put(id,h){var el=$(id);if(el&&h!==undefined)el.innerHTML=h}
-function ax(f,cb,er){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){cb(j.data)}else{if(er)er();alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.")}}).catch(function(){if(er)er();alert("Keine Verbindung. Bitte versuche es gleich noch einmal.")})}
-function mk(){var p=P();if(!p)return;p.querySelectorAll(".mxdl-sub button[data-s]").forEach(function(b){b.classList.toggle("mxdl-ok",!!(S.done&&S.done[b.getAttribute("data-s")]))})}
-function ok(s){S.done=S.done||{};S.done[s]=1;sv();mk()}
-function go(s){var p=P(),b=p&&p.querySelector('.mxdl-sub button[data-s="'+s+'"]');if(b){b.click();try{p.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}}}
-function msg(i,t){var e=$(i);if(e)e.textContent=t}
-function busy(b,on){if(b)b.disabled=on}
-function asp(sid,tid,v){if(!v||v.indexOf("👁")===0||/beobachter|wahres selbst/i.test(v))return;var s=$(sid),t=$(tid);if(!s||!t||s.value||t.value)return;for(var i=0;i<s.options.length;i++){if(s.options[i].value===v){s.value=v;return}}t.value=v}
-function clr(s){var p=P();if(!p)return;var sp=p.querySelector('.mxbo-sp[data-s="'+s+'"]');if(!sp)return;sp.querySelectorAll(".mxbo-sk button.on").forEach(function(x){x.classList.remove("on")});sp.querySelectorAll(".mxbo-ddt").forEach(function(x){x.textContent="Auswählen …"});sp.querySelectorAll("input,textarea,select").forEach(function(x){x.value=x.getAttribute("data-h")||"";x.removeAttribute("data-u")})}
-function load(){var e=$("mxdl-ende");if(!e)return;e.innerHTML='<p class="mxdl-hint">Wird geladen …</p>';ax({action:"mxdl_ende",aid:S.aid||"",tid:S.tid||"",since:S.since||0},function(d){e.innerHTML=d.html},function(){e.innerHTML=""})}
-function enter(s){
-if(s==="glaub"){asp("mxdl-g-w","mxdl-g-we",S.asp)}
-else if(s==="trigger"){var a=$("mxdl-t-d"),z=$("mxdl-t-z"),h=$("mxdl-t-hint");if(a&&S.d&&!a.getAttribute("data-u"))a.value=S.d;if(z&&S.z&&!z.getAttribute("data-u"))z.value=S.z;asp("mxdl-t-p","mxdl-t-pe",S.asp);if(h)h.textContent=S.note?"Deine Beobachtung aus Schritt 1: „"+S.note+"“":""}
-else if(s==="fuehr"){asp("mxdl-v-w","mxdl-v-we",S.asp)}
-else if(s==="ende"){load()}
-mk()}
-function neu(){var p=P();S={};sv();["eintragen","glaub","trigger","fuehr"].forEach(clr);var oaw=$("mxdl-oa-w");if(oaw)oaw.style.display="none";["mxdl-m1","mxdl-m2","mxdl-m3","mxdl-m4","mxdl-oa-m"].forEach(function(i){msg(i,"")});var e=$("mxdl-ende");if(e)e.innerHTML="";mk();go("eintragen")}
-document.addEventListener("input",function(e){var t=e.target;if(!t||!t.id)return;if(t.id==="mxdl-eigen"){var w=$("mxdl-oa-w");if(w)w.style.display=t.value.trim()?"block":"none"}if(t.id==="mxdl-t-d"||t.id==="mxdl-t-z")t.setAttribute("data-u","1")});
-document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var p=P();if(!p)return;
-var sb=t.closest(".mxdl-sub button[data-s]");if(sb&&p.contains(sb)){var st=sb.getAttribute("data-s");setTimeout(function(){enter(st)},0);return}
-var b=t.closest("[data-dl]");if(!b||!p.contains(b))return;e.preventDefault();var a=b.getAttribute("data-dl");
-if(a==="to"){go(b.getAttribute("data-to"))}
-else if(a==="goto"){var nb=document.querySelector('.mxbo-nav button[data-t="'+b.getAttribute("data-t")+'"]');if(nb)nb.click();var ss=b.getAttribute("data-s");setTimeout(function(){var x=document.querySelector('.mxbo-pane[data-t="'+b.getAttribute("data-t")+'"] .mxbo-sub button[data-s="'+ss+'"]');if(x)x.click()},0)}
-else if(a==="neu"){neu()}
-else if(a==="oavor"){var nm=V("mxdl-eigen"),om=$("mxdl-oa-m");if(!nm){if(om)om.textContent="Schreib zuerst deinen Aspekt oben hinein.";return}if(om)om.textContent="Die KI überlegt …";busy(b,true);ax({action:"mxbo_oavor",name:nm},function(d){busy(b,false);var os=$("mxdl-oa");if(d.oa&&os){os.value=d.oa;if(om)om.textContent="Vorschlag: "+d.oa+". Du kannst ihn ändern."}else if(om){om.textContent=d.msg||"Dazu passt kein Standardaspekt."}},function(){busy(b,false);if(om)om.textContent=""})}
-else if(a==="s1"){var eg=V("mxdl-eigen"),w=eg||V("mxdl-asp");if(!w){alert("Bitte wähle zuerst einen Aspekt aus oder trag einen ein.");return}var o=[V("mxdl-sit"),V("mxdl-sit-e")].filter(Boolean).join(" · "),tx=V("mxdl-note"),f={action:"mxbo_add",k:"a",w:w,t:tx,o:o},oa=V("mxdl-oa");if(oa&&eg)f.oa=oa;var da=V("mxdl-d");if(da){f.d=da;f.z=V("mxdl-z")}busy(b,true);ax(f,function(d){busy(b,false);S.asp=w;S.note=tx;S.aid=d.nid||"";S.d=d.nd||"";S.z=d.nz||"";S.since=(d.now||0)-5;S.g=0;S.tid="";sv();ok("eintragen");put("mxbo-heute-a",d.ha);put("mxbo-heute-s",d.hs);put("mxbo-aus-a",d.aa);put("mxbo-aus-s",d.as);put("mxbo-hk",d.hk);put("mxbo-vl-a",d.vl);clr("eintragen");var oaw=$("mxdl-oa-w");if(oaw)oaw.style.display="none";msg("mxdl-m1","");go("glaub")},function(){busy(b,false)})}
-else if(a==="gadd"){var g={action:"mxbo_gadd",th:V("mxdl-g-th-e")||V("mxdl-g-th"),t:V("mxdl-g-t"),w:V("mxdl-g-we")||V("mxdl-g-w"),q:V("mxdl-g-q-e")||V("mxdl-g-q"),s:V("mxdl-g-s"),neu:V("mxdl-g-n")},gt=g.t;busy(b,true);ax(g,function(d){busy(b,false);S.g=(S.g||0)+1;sv();ok("glaub");put("mxbo-g-liste",d.html);clr("glaub");asp("mxdl-g-w","mxdl-g-we",S.asp);msg("mxdl-m2","✅ Gespeichert: „"+gt+"“. Du kannst noch einen Satz eintragen oder weitergehen.")},function(){busy(b,false)})}
-else if(a==="tadd"){var tf={action:"mxbo_tadd",td:V("mxdl-t-d"),tz:V("mxdl-t-z"),tw:V("mxdl-t-was"),ta:[V("mxdl-t-a"),V("mxdl-t-ae")].filter(Boolean).join(" · "),tr:V("mxdl-t-re"),tu:V("mxdl-t-da"),tp:V("mxdl-t-pe")||V("mxdl-t-p"),ts:V("mxdl-t-s"),tx:V("mxdl-t-wu")};busy(b,true);ax(tf,function(d){busy(b,false);S.tid=d.tid||"";sv();ok("trigger");put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus);clr("trigger");msg("mxdl-m3","");go("fuehr")},function(){busy(b,false)})}
-else if(a==="vadd"){var vf={action:"mxbo_vadd",w:V("mxdl-v-we")||V("mxdl-v-w"),was:V("mxdl-v-was-e")||V("mxdl-v-was"),wann:[V("mxdl-v-wann"),V("mxdl-v-wann-e")].filter(Boolean).join(" · "),a1:V("mxdl-v-a1"),a2:V("mxdl-v-a2"),a3:V("mxdl-v-a3"),ang:V("mxdl-v-ang"),gef:V("mxdl-v-gef-e")||V("mxdl-v-gef")};busy(b,true);ax(vf,function(d){busy(b,false);ok("fuehr");put("mxbo-v-liste",d.html);clr("fuehr");msg("mxdl-m4","");go("ende")},function(){busy(b,false)})}
-else if(a==="tki"){b.textContent="Die KI überlegt …";busy(b,true);ax({action:"mxbo_tki",tid:b.getAttribute("data-tid")},function(d){put("mxbo-t-liste",d.html);put("mxbo-t-aus",d.aus);load()},function(){b.textContent="💡 Reaktions-Vorschlag zum Trigger";busy(b,false)})}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function ax(f,cb,er){var x=new FormData();if(!f.action)f.action="mxdl";for(var k in f)x.append(k,f[k]);x.append("n",N);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){cb(j.data)}else{if(er)er();alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.")}}).catch(function(){if(er)er();alert("Keine Verbindung. Bitte versuche es gleich noch einmal.")})}
+function DK(id){return "mxdl_done_"+id}
+function getDone(id){try{return JSON.parse(sessionStorage.getItem(DK(id))||"{}")||{}}catch(e){return{}}}
+function setDone(id,d){try{sessionStorage.setItem(DK(id),JSON.stringify(d))}catch(e){}}
+function s5(v){v=parseInt(v,10);if(isNaN(v))return"";return String(Math.max(1,Math.min(5,Math.ceil(v/2))))}
+function bubble(r,t,extra){var b=el("div","mxdl-b "+r+(extra?" "+extra:""),t);return b}
+function render(){var chat=$("mxdl-chat");if(!chat)return;chat.innerHTML="";
+var has=!!(C&&C.msgs&&C.msgs.length);$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has?"block":"none";
+if(has){C.msgs.forEach(function(m){chat.appendChild(bubble(m.r,m.t))})}
+if(busy){chat.appendChild(bubble("a","Die KI überlegt …","d"))}
+var vs=$("mxdl-vs");vs.innerHTML="";if(has&&!busy&&C.vs){C.vs.forEach(function(t){var b=el("button","",t);b.type="button";b.setAttribute("data-dl","chip");vs.appendChild(b)})}
+var fb=$("mxdl-fest-b"),n=0;fb.innerHTML="";if(C&&C.daten){L.forEach(function(f){var v=C.daten[f[0]];if(v){n++;var p=el("p");var s=el("small",null,f[1]);p.appendChild(s);p.appendChild(document.createTextNode(v));fb.appendChild(p)}})}
+$("mxdl-fest-n").textContent="("+n+")";$("mxdl-fest").style.display=has?"block":"none";
+var ub=$("mxdl-ue"),d=(C&&C.daten)||{},kann=has&&!C.saved&&(d.aspekt||d.ausloeser||d.glaubenssatz||d.a1);ub.style.display=kann?"block":"none";
+var sm=$("mxdl-sv");sm.textContent=has&&C.saved?"✅ Dieser Durchlauf ist in deine Reiter übernommen. Er bleibt zusätzlich im Protokoll.":"";
+var li=$("mxdl-liste");if(li){li.innerHTML="";if(!LIST.length){li.appendChild(el("p","mxdl-hint","Noch kein Durchlauf gespeichert."))}LIST.forEach(function(x){var r=el("div","mxdl-li"),s=el("span",null,x.titel),sm2=el("small",null,(x.saved?"✅ übernommen":x.fertig?"abgeschlossen":"begonnen")+" · "+x.n+" Angaben");s.appendChild(sm2);r.appendChild(s);var o=el("button","mxdl-go zw mxdl-sm","Öffnen");o.type="button";o.setAttribute("data-dl","open");o.setAttribute("data-id",x.id);r.appendChild(o);var dd=el("button","mxdl-go zw mxdl-sm","🗑");dd.type="button";dd.setAttribute("data-dl","del");dd.setAttribute("data-id",x.id);dd.setAttribute("aria-label","Durchlauf löschen");r.appendChild(dd);li.appendChild(r)})}
+try{chat.lastChild&&chat.lastChild.scrollIntoView({block:"nearest"})}catch(e){}}
+function zeig(){var p=P(),b=p&&p.querySelector('.mxbo-sub button[data-s="eintragen"]');if(b)b.click()}
+function start(){if(busy)return;busy=true;C={id:"",msgs:[],vs:[],daten:{}};render();$("mxdl-intro").style.display="none";$("mxdl-in").style.display="block";ax({do:"start"},function(d){busy=false;C=d.cur;LIST=d.list;render();zeig()},function(){busy=false;C=null;render()})}
+function senden(){if(busy||!C||!C.id)return;var t=$("mxdl-t"),v=t.value.trim();if(!v){return}busy=true;var vor=v;C.msgs.push({r:"u",t:v});t.value="";render();ax({do:"send",id:C.id,text:v},function(d){busy=false;C=d.cur;LIST=d.list;render()},function(){busy=false;C.msgs.pop();t.value=vor;render()})}
+function uebernehmen(b){var d=C.daten||{},id=C.id,D=getDone(id),S=[];
+S.push({k:"a",ok:!!d.aspekt,mk:function(){var t=[d.was,d.koerper?"Körper: "+d.koerper:""].filter(Boolean).join(" · ");return{action:"mxbo_add",k:"a",w:d.aspekt,t:t,o:d.wo||""}},after:function(r){D.aid=r.nid||"";D.d=r.nd||"";D.z=r.nz||""}});
+S.push({k:"t",ok:!!(d.ausloeser||d.reaktion),mk:function(){return{action:"mxbo_tadd",td:D.d||"",tz:D.z||"",tw:d.ausloeser||d.was||"",ta:"",tr:d.reaktion||"",tu:d.darunter||"",tp:d.aspekt||"",ts:s5(d.staerke_vor),tx:d.wahres_selbst||""}}});
+S.push({k:"g",ok:!!d.glaubenssatz,mk:function(){return{action:"mxbo_gadd",th:d.glaub_thema||d.thema||"Sonstiges",t:d.glaubenssatz,w:d.aspekt||"",q:d.glaub_quelle||"",s:d.glaub_staerke||"",neu:d.glaub_neu||""}}});
+S.push({k:"v",ok:!!(d.aspekt&&(d.a1||d.a2||d.a3||d.vereinbarung)),mk:function(){return{action:"mxbo_vadd",w:d.aspekt,was:d.blockiert||"",wann:d.wo||"",a1:d.a1||"",a2:d.a2||"",a3:d.a3||"",ang:d.vereinbarung||"",gef:d.gefuehl||""}}});
+b.disabled=true;b.textContent="Wird übernommen …";
+function run(i){if(i>=S.length){ax({do:"gespeichert",id:id,aid:D.aid||""},function(r){C=r.cur;LIST=r.list;b.disabled=false;b.textContent="✅ In meine Reiter übernehmen";render()},function(){b.disabled=false;b.textContent="✅ In meine Reiter übernehmen"});return}
+var s=S[i];if(!s.ok||D[s.k]){run(i+1);return}
+ax(s.mk(),function(r){D[s.k]=1;if(s.after)s.after(r);setDone(id,D);run(i+1)},function(){b.disabled=false;b.textContent="✅ In meine Reiter übernehmen (erneut versuchen)"})}
+run(0)}
+document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var p=P();if(!p)return;var b=t.closest("[data-dl]");if(!b||!p.contains(b))return;e.preventDefault();var a=b.getAttribute("data-dl");
+if(a==="neu"||a==="start"){if(a==="neu"&&C&&C.msgs&&C.msgs.length&&!C.saved&&!confirm("Der aktuelle Durchlauf bleibt im Protokoll. Einen neuen beginnen?"))return;start()}
+else if(a==="senden"){senden()}
+else if(a==="chip"){var ta=$("mxdl-t");ta.value=(ta.value?ta.value+" ":"")+b.textContent;ta.focus()}
+else if(a==="uebernehmen"){uebernehmen(b)}
+else if(a==="open"){ax({do:"open",id:b.getAttribute("data-id")},function(d){C=d.cur;LIST=d.list;render();zeig()})}
+else if(a==="del"){if(confirm("Diesen Durchlauf aus dem Protokoll löschen? Was schon in deine Reiter übernommen wurde, bleibt dort.")){ax({do:"del",id:b.getAttribute("data-id")},function(d){if(C&&C.id===b.getAttribute("data-id"))C=null;LIST=d.list;render()})}}
 });
-document.addEventListener("DOMContentLoaded",mk);mk();
+document.addEventListener("keydown",function(e){if(e.target&&e.target.id==="mxdl-t"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();senden()}});
+render();
 })();</script>
 JS;
-	return str_replace( array( '__U__', '__N__' ), array( wp_json_encode( admin_url( 'admin-ajax.php' ) ), wp_json_encode( wp_create_nonce( 'mxbo' ) ) ), $js );
+	$L = array(); foreach ( mxdl_felder() as $k => $d ) { $L[] = array( $k, $d[0] ); }
+	$j = function ( $x ) { return wp_json_encode( $x, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); };
+	return str_replace( array( '__U__', '__N__', '__L__', '__I__' ), array( $j( admin_url( 'admin-ajax.php' ) ), $j( wp_create_nonce( 'mxbo' ) ), $j( $L ), $j( $init ) ), $js );
 }
 function mxdl_pane( $uid ) {
-	$sub = '<div class="mxbo-sub mxdl-sub">';
-	$i = 0; foreach ( mxdl_schritte() as $k => $d ) { $i++; $sub .= '<button type="button" data-s="' . esc_attr( $k ) . '">' . $d[0] . ' ' . (int) $i . ' ' . esc_html( $d[1] ) . '</button>'; }
-	$sub .= '</div>';
-	$sp = array( 'eintragen' => mxdl_s1(), 'glaub' => mxdl_s2(), 'trigger' => mxdl_s3(), 'fuehr' => mxdl_s4(), 'ende' => mxdl_s5() );
-	$h = mxdl_css() . '<div class="mxbo-pane" data-t="durchlauf"><span class="mxdl-badge">🔒 Test: nur für Administratoren sichtbar</span>' . $sub;
-	foreach ( $sp as $k => $x ) { $h .= '<div class="mxbo-sp" data-s="' . esc_attr( $k ) . '">' . mxbo_bal( $x ) . '</div>'; }
-	return $h . '</div>' . mxdl_js();
+	$all = mxdl_laden( $uid ); $cid = mxdl_aktuell( $all ); $init = array( 'cur' => $cid ? mxdl_pub( $all[ $cid ] ) : null, 'list' => mxdl_liste( $all ) );
+	$sub = '<div class="mxbo-sub mxdl-sub"><button type="button" data-s="eintragen">💬 Gespräch</button><button type="button" data-s="protokoll">📜 Protokoll</button></div>';
+	$chat = '<div class="mxbo-card"><div class="mxdl-kopf"><b>🧭 Durchlauf</b><button type="button" class="mxdl-go zw mxdl-sm" data-dl="neu">＋ Neu</button></div>'
+		. '<div id="mxdl-intro"><p class="mxdl-hint">Ist gerade etwas aufgetaucht, ein Trigger oder ein Aspektwechsel? Dann verarbeite es jetzt, damit du es nicht mit dir herumträgst. Die KI führt dich im Gespräch durch alles: Situation, Trigger, Glaubenssatz, Analyse, Thema und die Integration mit deinem Aspekt. Du antwortest einfach, die KI hält alles fest.</p><button type="button" class="mxdl-go" data-dl="start">Jetzt verarbeiten</button></div>'
+		. '<div id="mxdl-chat"></div><div id="mxdl-vs"></div>'
+		. '<div id="mxdl-in" style="display:none"><textarea id="mxdl-t" rows="3" maxlength="1500" placeholder="Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)" aria-label="Deine Antwort"></textarea><button type="button" class="mxdl-go" data-dl="senden">Senden</button></div>'
+		. '<details class="mxdl-fest" id="mxdl-fest" style="display:none"><summary>📌 Das ist festgehalten <span id="mxdl-fest-n"></span></summary><div id="mxdl-fest-b"></div></details>'
+		. '<button type="button" class="mxdl-go gruen" id="mxdl-ue" data-dl="uebernehmen" style="display:none">✅ In meine Reiter übernehmen</button><p class="mxdl-m" id="mxdl-sv"></p>'
+		. '<p class="mxdl-hint">Alles wird automatisch im Protokoll gespeichert. Mit „In meine Reiter übernehmen“ landet es zusätzlich bei Aspekte, Trigger, Glaubenssätzen, Integration und Selbsterkenntnis.</p></div>';
+	$prot = '<div class="mxbo-card"><div class="mxdl-kopf"><b>📜 Meine Durchläufe</b></div><div id="mxdl-liste"></div></div>';
+	return mxdl_css() . '<div class="mxbo-pane" data-t="durchlauf"><span class="mxdl-badge">🔒 Test: nur für Administratoren sichtbar</span>' . $sub
+		. '<div class="mxbo-sp" data-s="eintragen">' . $chat . '</div><div class="mxbo-sp" data-s="protokoll">' . $prot . '</div></div>' . mxdl_js( $init );
 }
 add_filter( 'mxbo_nav_extra', function ( $h, $uid = 0 ) { return mxdl_ok() ? $h . '<button type="button" data-t="durchlauf">🧭 Durchlauf</button>' : $h; }, 10, 2 );
 add_filter( 'mxbo_panes_extra', function ( $h, $uid = 0 ) { return mxdl_ok() ? $h . mxdl_pane( (int) $uid ) : $h; }, 10, 2 );
