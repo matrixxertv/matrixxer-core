@@ -104,6 +104,7 @@ function mxse_kurz( $s, $n ) { return mb_strlen( (string) $s ) > $n ? mb_substr(
 function mxse_kontext( $typ, $x, $se ) {
 	if ( 'a' === $typ ) { $t = 'Aspekt: ' . $x['w'] . "\n" . ( ! empty( $x['o'] ) ? 'Wo, mit wem oder wann: ' . $x['o'] . "\n" : '' ) . ( '' !== (string) $x['t'] ? 'Was los war: ' . $x['t'] . "\n" : '' ); }
 	else { $t = 'Was hat getriggert: ' . $x['was'] . "\n" . ( $x['a'] ? 'Auslöser: ' . implode( ', ', (array) $x['a'] ) . "\n" : '' ) . ( '' !== $x['re'] ? 'Meine Reaktion: ' . $x['re'] . "\n" : '' ) . ( '' !== $x['da'] ? 'Darunter lag: ' . $x['da'] . "\n" : '' ) . ( '' !== (string) $x['asp'] ? 'Reagiert hat der Aspekt: ' . $x['asp'] . "\n" : '' ) . ( ! empty( $x['st'] ) ? 'Stärke: ' . (int) $x['st'] . ' von 5' . "\n" : '' ); }
+	if ( 'a' === $typ && ! empty( $x['art'] ) ) { $t .= 'Art des Wechsels: ' . ( 'rolle' === $x['art'] ? 'Rolle oder Situation (gewohnter Wechsel passend zur Situation, kein Trigger, deute ihn nicht als Reaktion)' : 'plötzlich ausgelöst' ) . "\n"; }
 	foreach ( array( 'sp' => 'Meine Antwort auf „Was spiegelt mir das?“', 'wa' => 'Meine Antwort auf „Warum erschaffe ich mir das?“', 'kp' => 'Im Körper gespürt', 'sa' => 'So würde der Aspekt sprechen', 'sw' => 'Mein wahres Selbst antwortet', 'vo' => 'Meine Vermutung vorab, was die Analyse sagt' ) as $k => $l ) { if ( ! empty( $se[ $k ] ) ) { $t .= $l . ': ' . $se[ $k ] . "\n"; } }
 	return $t;
 }
