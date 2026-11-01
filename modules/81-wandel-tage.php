@@ -44,7 +44,8 @@ function mxwt_eingetragen( $tage = 1 ) {
 	for ( $i = 0; $i < $tage; $i++ ) {
 		$tag = gmdate( 'Y-m-d', strtotime( $heute . ' 12:00:00 UTC' ) - $i * DAY_IN_SECONDS ); $w = 0 === $i ? 'Heute' : 'Gestern'; $z = array(); $x = $lb[ $tag ] ?? array();
 		foreach ( (array) ( $x['trig'] ?? array() ) as $t ) { if ( empty( $t['alma'] ) ) { continue; } $tx = trim( ( $t['was'] ?? '' ) . ( ! empty( $t['re'] ) ? ' (Reaktion: ' . $t['re'] . ')' : '' ) . ( ! empty( $t['da'] ) ? ' (darunter: ' . $t['da'] . ')' : '' ) ); if ( '' !== $tx ) { $z[] = 'Logbuch-Trigger: ' . mb_substr( $tx, 0, 300 ); } }
-		if ( ! empty( $x['tx'] ) && ! empty( $x['alma'] ) ) { $z[] = 'Tagebuch: ' . mb_substr( $x['tx'], 0, 300 ); }
+		$gt = function_exists( 'mxtb_tx_geteilt' ) ? mxtb_tx_geteilt( $x, 'alma' ) : ( ! empty( $x['tx'] ) && ! empty( $x['alma'] ) ? (string) $x['tx'] : '' );
+		if ( '' !== $gt ) { $z[] = 'Tagebuch: ' . mb_substr( $gt, 0, 300 ); }
 		if ( false && ! empty( $tg[ $tag ]['c'] ) ) { /* Stimmung sieht Alma nicht mehr automatisch, nur Angeklicktes */ $m = array(); foreach ( $tg[ $tag ]['c'] as $k => $c ) { $m[] = ( 'morgen' === $k ? 'morgens' : ( 'mittag' === $k ? 'mittags' : 'abends' ) ) . ' ' . ( $sm[ (int) $c['s'] ][1] ?? (int) $c['s'] ); } $z[] = 'Stimmung: ' . implode( ', ', $m ); }
 		foreach ( (array) ( $d[ $tag ] ?? array() ) as $typ => $l ) { foreach ( $l as $e ) { $z[] = $typen[ $typ ][1] . ': ' . mb_substr( $e['t'], 0, 200 ); } }
 		if ( $z ) { $o[ $w ] = $z; }
