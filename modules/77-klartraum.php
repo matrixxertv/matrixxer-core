@@ -143,12 +143,14 @@ function mxkt_arten_text() { return array( 'erinnerung' => 'Erinnerung', 'check'
 function mxkt_prog() { $p = get_user_meta( get_current_user_id(), 'mxkl_prog', true ); $p = is_array( $p ) ? $p : array(); return $p + array( 'done' => array(), 'start' => array(), 'plus' => array(), 'extra' => array() ); }
 function mxkt_prog_save( $p ) { update_user_meta( get_current_user_id(), 'mxkl_prog', $p ); }
 // Alle Items der Reihe nach, mit Abschnitt und eingefügten Übungen des Lehrers
+// Übungen, die nur erneut aufschreiben sollen, was schon im Traumprotokoll oder Logbuch steht (Zyklus, Schlaf, Stimmung, Energie)
+function mxkt_schon_erfasst( $txt ) { return (bool) preg_match( '/traum\s*-?\s*(tage)?buch|traumprotokoll|traum(erinnerung)?s?\s*(auf)?(schreiben|notieren|protokoll)|zyklus|logbuch|schlaf\s*-?\s*(protokoll|tagebuch)|stimmungs?\s*-?\s*(protokoll|tagebuch)|energie\s*-?\s*(protokoll|tagebuch)/iu', (string) $txt ); }
 function mxkt_items() {
 	$p = mxkt_prog(); $o = array();
 	foreach ( mxkt_plan() as $mid => $m ) {
 		foreach ( $m['items'] as $id => $it ) {
 			$o[ $id ] = array( 'id' => $id, 'modul' => $mid, 'typ' => $it[0], 'art' => $it[1], 'titel' => $it[2], 'text' => $it[3], 'tage' => $it[4], 'eigen' => false, 'grund' => '' );
-			foreach ( $p['extra'] as $x ) { if ( $x['nach'] === $id ) { $o[ $x['id'] ] = array( 'id' => $x['id'], 'modul' => $mid, 'typ' => 'training', 'art' => $x['art'], 'titel' => $x['titel'], 'text' => $x['text'], 'tage' => $x['tage'], 'eigen' => true, 'grund' => $x['grund'] ?? '' ); } }
+			foreach ( $p['extra'] as $x ) { if ( $x['nach'] === $id && ! mxkt_schon_erfasst( $x['titel'] . ' ' . $x['text'] ) ) { $o[ $x['id'] ] = array( 'id' => $x['id'], 'modul' => $mid, 'typ' => 'training', 'art' => $x['art'], 'titel' => $x['titel'], 'text' => $x['text'], 'tage' => $x['tage'], 'eigen' => true, 'grund' => $x['grund'] ?? '' ); } }
 		}
 	}
 	return $o;
@@ -731,6 +733,27 @@ function mxkt_lehrer_html() {
 function mxkt_chats() { $c = get_user_meta( get_current_user_id(), 'mxkl_chat', true ); return is_array( $c ) ? $c : array(); }
 function mxkt_chat( $k ) { $c = mxkt_chats(); return isset( $c[ $k ] ) && is_array( $c[ $k ] ) ? $c[ $k ] : array(); }
 function mxkt_chat_save( $k, $m ) { $c = mxkt_chats(); $c[ $k ] = array_slice( $m, -80 ); update_user_meta( get_current_user_id(), 'mxkl_chat', $c ); }
+// Daten aus dem Logbuch (Zyklus, Stimmung, Energie, Schlaf), damit Luna sie kennt und nicht erneut erfassen lässt
+function mxkt_logbuch_text() {
+	if ( ! function_exists( 'mxtb_set' ) || ! function_exists( 'mxtb_phase' ) ) { return ''; }
+	$s = mxtb_set(); $o = ''; $heute = current_time( 'Y-m-d' );
+	if ( ! empty( $s['zyk'] ) ) {
+		$z = $s['zyk']; sort( $z ); $ph = mxtb_phase( $heute, $s ); $dat = function ( $d ) { return wp_date( 'j.n.Y', strtotime( $d . ' 12:00' ) ); };
+		$o .= 'Zyklus (aus ihrem Logbuch): Periodenstarts ' . implode( ', ', array_map( $dat, array_slice( $z, -4 ) ) ) . '.';
+		if ( ! empty( $s['ov'] ) ) { $ov = $s['ov']; sort( $ov ); $o .= ' Bestätigte Eisprünge: ' . implode( ', ', array_map( $dat, array_slice( $ov, -4 ) ) ) . '.'; }
+		if ( $ph ) { $o .= ' Heute: Zyklustag ' . (int) $ph['tag'] . ', ' . ( mxtb_phasen()[ $ph['phase'] ] ?? '' ) . ', Eisprung ' . ( $ph['ov_fest'] ? 'am ' : 'geschätzt ca. ' ) . $dat( $ph['ov_dat'] ) . ', nächste Periode ca. ' . $dat( $ph['per_dat'] ) . '.'; }
+		$o .= "\n";
+	}
+	$e = function_exists( 'mxtb_eintraege' ) ? mxtb_eintraege() : array(); krsort( $e ); $n = 0; $z = '';
+	foreach ( $e as $d => $x ) {
+		if ( $n >= 10 ) { break; } $f = (array) ( $x['f'] ?? array() ); $t = array();
+		if ( ! empty( $x['st'] ) ) { $t[] = 'Stimmung ' . (int) $x['st'] . '/5'; } if ( ! empty( $x['en'] ) ) { $t[] = 'Energie ' . (int) $x['en'] . '/5'; }
+		if ( ! empty( $f['ko_schlaf'] ) ) { $t[] = 'Schlafqualität ' . (int) $f['ko_schlaf'] . '/5'; } if ( ! empty( $f['ko_dauer'] ) ) { $t[] = 'Schlaf ' . ( is_array( $f['ko_dauer'] ) ? implode( '/', $f['ko_dauer'] ) : $f['ko_dauer'] ); }
+		if ( $t ) { $n++; $z .= '- ' . wp_date( 'j.n.', strtotime( $d . ' 12:00' ) ) . ': ' . implode( ', ', $t ) . "\n"; }
+	}
+	if ( '' !== $z ) { $o .= "Logbuch der letzten Tage:\n" . $z; }
+	return $o;
+}
 function mxkt_system( $k ) {
 	$items = mxkt_items(); $plan = mxkt_plan(); $p = mxkt_prog(); $it = $items[ $k ] ?? null; $akt = mxkt_aktuell();
 	$ueb = ''; foreach ( $plan as $mid => $m ) { $ueb .= '- ' . $m['titel'] . ': '; $t = array(); foreach ( $items as $id => $x ) { if ( $x['modul'] === $mid ) { $t[] = $x['titel'] . ( isset( $p['done'][ $id ] ) ? ' (erledigt)' : '' ); } } $ueb .= implode( ', ', $t ) . "\n"; }
@@ -751,6 +774,7 @@ function mxkt_system( $k ) {
 		. ( '' !== $g ? "\nDein Gedächtnis über deine Schülerin (von dir fortgeschrieben, nutze es aktiv):\n" . $g . "\n" : '' )
 		. ( '' !== $o ? "\nIhre letzten Einträge im Traumprotokoll (neueste zuerst):\n" . $o : "\nIm Traumprotokoll steht aus den letzten 30 Tagen noch nichts.\n" )
 		. ( $it && in_array( $it['typ'], array( 'lektion', 'auswertung' ), true ) ? "\n\nSTUNDENENDE: Du leitest diese Stunde und beendest sie selbst. Eine Stunde hat einen klaren Anfang (die Begrüßung) und ein klares Ende. Sobald das Ziel der Stunde erreicht ist und sie die Kernpunkte verstanden hat (meist nach etwa 8 bis 14 Nachrichten von ihr), sprichst du eine kurze Schlussrunde: höchstens 3 Sätze, was sie mitnimmt und was sie bis zur nächsten Stunde tut. Setze danach als allerletzte Zeile genau: [[ENDE]]. Setze [[ENDE]] nie zu früh, nie mitten in einer Erklärung und nie, solange sie noch eine offene Frage hat. Fragt sie nach der Schlussrunde noch etwas, beantworte es und setze kein zweites [[ENDE]]." : '' )
+		. ( '' !== ( $lbt = mxkt_logbuch_text() ) ? "\nIHR LOGBUCH (hat sie selbst in der App eingetragen, du kannst es jederzeit nutzen):\n" . $lbt . "WICHTIG: Sie führt bereits ein Traumprotokoll (siehe oben) und im Logbuch Zyklus, Stimmung, Energie und Schlaf. Gib ihr deshalb KEINE Übung, bei der sie nur dasselbe aufschreiben oder beobachten soll (Traumtagebuch, Zyklus beobachten, Schlaf-, Stimmungs- oder Energieprotokoll). Frag auch nicht nach Daten, die dort schon stehen. Nutze sie stattdessen aktiv: verbinde ihre Träume mit Zyklusphase, Schlaf und Stimmung, und sag ihr, was dir auffällt.\n" : '' )
 		. apply_filters( 'mxkt_system_extra', '', $k )
 		. "\nHeute ist " . wp_date( 'j.n.Y' ) . '.';
 	return $s . mxkt_notiz_prompt() . ( function_exists( 'mxan_al_prompt' ) ? mxan_al_prompt( 'Luna' ) : '' );
@@ -809,6 +833,7 @@ function mxkt_uebung_aus( $text ) {
 	if ( ! preg_match( '/\[\[\s*UEBUNG\s*:(.+?)\]\]/su', $text, $m ) ) { return array( $text, '' ); }
 	$t = trim( preg_replace( '/\[\[\s*UEBUNG\s*:.+?\]\]/su', '', $text ) );
 	$x = array_map( 'trim', explode( '|', $m[1] ) ); if ( count( $x ) < 2 ) { return array( $t, '' ); }
+	if ( mxkt_schon_erfasst( ( $x[0] ?? '' ) . ' ' . ( $x[1] ?? '' ) ) ) { return array( $t, '' ); } // schon im Logbuch und Traumprotokoll erfasst
 	$art = sanitize_key( $x[3] ?? 'trigger' ); if ( ! isset( mxkt_arten_text()[ $art ] ) ) { $art = 'trigger'; }
 	$tage = max( 2, min( 7, (int) ( $x[2] ?? 3 ) ) ); $akt = mxkt_aktuell(); $p = mxkt_prog();
 	$nach = $akt ? $akt['id'] : 'p1';
