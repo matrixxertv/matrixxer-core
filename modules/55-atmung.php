@@ -24,6 +24,8 @@ function mxat_prog() {
 			'Die Atempause bleibt in jeder Runde gleich, nur die Erholung dazwischen wird kürzer. So steigt der CO2-Spiegel von Runde zu Runde etwas höher, und dein Körper gewöhnt sich daran, ohne dass du kämpfen musst. Mit der Zeit löst CO2 weniger schnell Atemnot aus, du wirst ruhiger und dein BOLT-Wert steigt meist. Am besten 3 bis 4 Mal pro Woche, nicht täglich.' ),
 		'resi'    => array( 'Impuls und Erholung', 'Stressresilienz trainieren: 5 Minuten gleichmäßig atmen, dann 3 Mal ein kleiner Stressreiz (Atempause) mit sofortiger Erholung durch den doppelten Seufzer-Atem, am Ende 2 Minuten nachspüren. Dauer etwa 11 Minuten.', true,
 			'Resilienz heißt, nach Stress schnell wieder herunterzufahren. Du setzt dem Körper einen kleinen, kontrollierten Reiz (die Atempause) und übst gleich danach die Erholung: zwei Einatemzüge und ein langes Ausatmen beruhigen das Nervensystem besonders schnell. Dieses Herunterfahren trainierst du hier, und es steht dir später im Alltag zur Verfügung. Die ruhige Basisatmung zu Beginn senkt außerdem das Grundniveau der Anspannung.' ),
+		'herz'    => array( 'Herzkohärenz', '5,5 Sekunden ein, 5,5 Sekunden aus, ohne Pausen (rund 5 bis 6 Atemzüge pro Minute). Wähle 5 oder 10 Minuten. Lege die Hand aufs Herz und halte ein warmes, dankbares Gefühl. Wirkt beruhigend und stärkt die Stressresistenz.', false,
+			'Bei etwa 5 bis 6 Atemzügen pro Minute schwingen Atmung, Herzschlag und Blutdruck besonders gut zusammen (Resonanzatmung). Dadurch steigt die Herzratenvariabilität, ein Zeichen für ein flexibles Nervensystem. Das beruhigt, hilft beim Loslassen von Anspannung und beim Einschlafen. Die Hand aufs Herz und ein warmes, dankbares Gefühl (Herzkohärenz nach HeartMath) unterstützen das. 5 Sekunden oder 6 Sekunden ein und aus wirken genauso gut. Gern 1 bis 3 Mal täglich.' ),
 		'bolt'    => array( 'BOLT-Messung (Kontrollpause)', 'Der einfache Test für deine CO2-Toleranz: 3 ruhige Atemzüge, nach dem normalen Ausatmen Atem anhalten und beim ersten deutlichen Wunsch zu atmen auf „Fertig“ tippen. Gern täglich (optimalerweise morgens direkt nach dem Aufwachen, jede andere Tageszeit geht auch), mindestens einmal pro Woche.', true,
 			'BOLT heißt „Body Oxygen Level Test“. Du hältst den Atem nach einem ganz normalen Ausatmen an, bis du den ersten deutlichen Wunsch spürst, wieder zu atmen. Nicht kämpfen und nicht durchhalten: Die Atmung danach soll gleich wieder ruhig sein. Die Zeit zeigt, wie gut du mit CO2 zurechtkommst. Unter 10 Sekunden ist wenig, 20 bis 25 ist ordentlich, ab 25 bis 40 gut. Wichtig ist nicht die einzelne Zahl, sondern wie sie sich über die Wochen verändert. Miss immer unter ähnlichen Bedingungen, also möglichst zur gleichen Tageszeit und nicht direkt nach dem Essen. Optimalerweise misst du morgens direkt nach dem Aufwachen, aber jede andere Tageszeit funktioniert genauso, zum Beispiel abends. Viele messen täglich, so siehst du den Verlauf am genauesten. Mindestens einmal pro Woche reicht auch.' ),
 	);
@@ -123,7 +125,8 @@ function mxat_html( $uid ) {
 	foreach ( mxat_prog() as $k => $p ) {
 		$best = (int) get_user_meta( $uid, 'mxat_best_' . $k, true );
 		$rek = 'bolt' === $k ? ( ( $bl = mxat_bolt( $uid ) ) ? ' Letzte Messung: <b>' . (int) end( $bl )['v'] . ' Sekunden</b>.' : '' ) : ( $p[2] && $best ? ' Dein Rekord: <b>' . $best . ' Sekunden</b>.' : '' );
-		$kern = '<p class="mxk-small mxat-bs">' . esc_html( $p[1] ) . $rek . '</p>'
+		$dauer = 'herz' === $k ? '<p class="mxat-opt"><b>Dauer:</b> <label><input type="radio" name="mxat-dauer" value="5" checked> 5 Minuten</label><label><input type="radio" name="mxat-dauer" value="10"> 10 Minuten</label></p>' : '';
+		$kern = $dauer . '<p class="mxk-small mxat-bs">' . esc_html( $p[1] ) . $rek . '</p>'
 			. '<button type="button" class="mxk-btn mxat-go2" data-mxat="' . esc_attr( $k ) . '" data-info="' . esc_attr( $p[1] ) . '">Zur Übung</button>'
 			. '<details class="mxat-wozu"><summary>Wozu ist das? Was bewirkt es?</summary><p class="mxk-small">' . esc_html( $p[3] ) . '</p></details>'
 			. ( $p[2] ? '<p class="mxk-small mxat-warn">&#127807; Der Atem wird angehalten. Wird dir schwindelig oder unwohl, hör bitte auf und atme ruhig normal weiter.</p>' : '' );
@@ -139,9 +142,10 @@ function mxat_html( $uid ) {
 	$js = <<<'JS'
 (function(){var root=document.getElementById("mxat");if(!root)return;
 var $=function(i){return document.getElementById(i)},ball=$("mxat-ball"),wort=$("mxat-wort"),zahl=$("mxat-zahl"),info=$("mxat-info"),weiter=$("mxat-weiter"),ende=$("mxat-ende"),go=$("mxat-go"),nochmal=$("mxat-nochmal"),lastP=null,vorP=null,pbtn=$("mxat-pause"),erg=$("mxat-erg");
-var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3",co2:"CO2-Treppe",resi:"Impuls und Erholung",bolt:"BOLT-Messung (Kontrollpause)"};
+var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3",co2:"CO2-Treppe",resi:"Impuls und Erholung",herz:"Herzkohärenz",bolt:"BOLT-Messung (Kontrollpause)"};
 var CREST=[90,80,70,60,50,45,40,30];
 function co2H(){var b=parseInt(root.getAttribute("data-bolt"),10)||0;return b?Math.max(8,Math.min(45,Math.round(b*.75))):15}
+function mxDauer(){var r=document.querySelector("input[name=mxat-dauer]:checked");return r&&r.value==="10"?10:5}
 function mx_offen(p){return p==="s48"||p==="bolt"||p==="resi"}
 var LISTEN={stufen:[1,3,5,8,10,13,16,20,25,30],stufen2:[3,5,8,10,13,15,18,20,23,25,28,30],stufen3:[3,3,6,6,9,9,12,12,15,15,18,18,21,21,24,24,27,27,30,30]};
 function istStufen(p){return !!LISTEN[p]}
@@ -149,7 +153,7 @@ var FREI={stufen:6,stufen2:9,stufen3:16};
 function mx_frei(p,i){if(p==="stufen3"&&S&&S.fr!==undefined)return i>=S.fr;return FREI[p]!==undefined&&i>=FREI[p]}
 function mx_max(){return S&&S.prog==="s48"?.7:1}
 function mx_rest(){if(!S||S.prog==="s46"||S.prog==="s483"||S.prog==="bolt")return null;var ph=S.ph,t=(Date.now()-S.t0)/1000;
- if(S.prog==="co2"||S.prog==="resi"){var r2=ph.t==="hold"?Math.max(0,(ph.ziel||0)-t):Math.max(0,ph.d-t);S.queue.forEach(function(q){r2+=q.t==="hold"?(q.ziel||0):q.d});return r2}
+ if(S.prog==="co2"||S.prog==="resi"||S.prog==="herz"){var r2=ph.t==="hold"?Math.max(0,(ph.ziel||0)-t):Math.max(0,ph.d-t);S.queue.forEach(function(q){r2+=q.t==="hold"?(q.ziel||0):q.d});return r2}
  if(S.prog==="s48"){if(ph.t==="hold")return null;return Math.max(0,120-S.atemzeit-(ph.t==="ready"?0:Math.min(t,ph.d)))}
  var r=0;if(ph.t==="hold")r+=Math.max(0,ph.ziel-t);else r+=Math.max(0,ph.d-t);
  S.queue.forEach(function(q){r+=q.t==="hold"?q.ziel:q.d});var L=LISTEN[S.prog];for(var i=S.runde;i<L.length;i++){r+=30+(mx_frei(S.prog,i)?30:0)+(mxPos()==="ein"?4:0)+L[i]}return r}
@@ -179,6 +183,10 @@ function mx_nextPhase(){var p=S.prog,q=S.queue;
    for(i=0;i<8;i++){q.push({t:"hold",d:H,ziel:H,stufe:true,s:"Runde "+(i+1)+" von 8",h:"<b>Atem nach normalem Ausatmen anhalten: "+H+" Sekunden.</b> Mit „Weiter“ geht es früher weiter. Ein leichter Luftmangel ist ab etwa Runde 5 in Ordnung. Wird dir schwindelig, atme normal weiter oder pausiere."});
     q.push({t:"frei",d:CREST[i],w:i<7?"Erholen":"Letzte Erholung",s:"Runde "+(i+1)+" von 8",h:"Ruhig durch die Nase atmen. Am Ende normal ausatmen, dann beginnt die nächste Atempause."})}
    for(i=0;i<12;i++){q.push({t:"ein",d:4,s:"Ausklang"},{t:"aus",d:6,s:"Ausklang"})}
+  }
+  else if(p==="herz"){ if(S.built)return null; S.built=1; var M=mxDauer(),c,Hh="<b>Hand aufs Herz.</b> Atme weich und gleichmäßig, ohne Pause. Halte dabei ein warmes, dankbares Gefühl im Herzraum.";
+   for(c=0;c<Math.round(M*60/11);c++){q.push({t:"ein",d:5.5,s:"Herzkohärenz "+M+" Min.",h:Hh},{t:"aus",d:5.5,s:"Herzkohärenz "+M+" Min.",h:Hh})}
+   q.push({t:"frei",d:30,w:"Nachspüren",s:"Ausklang",h:"Atme wieder ganz natürlich und spüre nach. Mit „Überspringen“ kannst du früher beenden."})
   }
   else if(p==="resi"){ if(S.built)return null; S.built=1; var j,k;
    for(j=0;j<27;j++){q.push({t:"ein",d:5.5,s:"Basis",h:"Gleichmäßig und weich atmen, etwa 5 bis 6 Atemzüge pro Minute."},{t:"aus",d:5.5,s:"Basis",h:"Gleichmäßig und weich atmen, etwa 5 bis 6 Atemzüge pro Minute."})}

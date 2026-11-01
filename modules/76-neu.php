@@ -35,6 +35,7 @@ function mxnw_liste() {
 	return array(
 		'2026-11-01' => array(
 			array( 'neu', '<b>Atmen: zwei neue Übungen</b>: Die „CO2-Treppe“ trainiert deine CO2-Toleranz (die Atempause passt sich deinem BOLT-Wert an). „Impuls und Erholung“ trainiert deine Stressresilienz. Du findest beide unter Atmen.' ),
+			array( 'neu', '<b>Atmen: Herzkohärenz</b>: 5,5 Sekunden ein, 5,5 Sekunden aus, wahlweise 5 oder 10 Minuten. Beruhigt und stärkt die Stressresistenz.' ),
 		),
 		'2026-10-28' => array(
 			array( 'neu', '<b>Atmen: BOLT-Messung, Verlauf und Wochenplan</b>: Die neue „BOLT-Messung“ zeigt dir, wie gut du mit CO2 zurechtkommst. Unter „Dein Verlauf“ siehst du deine Werte und deine Atem-Minuten pro Woche. Im Wochenplan stellst du dir für jeden Tag Übungen zusammen, am Plantag steht oben „Heute dran“. Das Atemanhalten erfolgt jetzt immer nach dem Ausatmen.' ),
