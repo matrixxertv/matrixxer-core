@@ -1407,7 +1407,7 @@ function mxtb_muster_daten() {
 			$a = $mw( $mit ); $b = $mw( $ohne );
 			$ds = null !== $a[0] && null !== $b[0] ? $a[0] - $b[0] : null; $de = null !== $a[1] && null !== $b[1] ? $a[1] - $b[1] : null;
 			$v = array_filter( array( $ds, $de ), function ( $q ) { return null !== $q; } );
-			$res[] = array( 'txt' => $l, 'mit' => $a, 'ohne' => $b, 'rolle' => $info[1], 'd_st' => $ds, 'd_en' => $de, 'diff' => $v ? array_sum( $v ) / count( $v ) : 0, 'maxd' => $v ? max( array_map( 'abs', $v ) ) : 0, 'phz' => $hinweis( $mt, $l ) );
+			$res[] = array( 'txt' => $l, 'mit' => $a, 'ohne' => $b, 'g' => $info[0], 'rolle' => $info[1], 'd_st' => $ds, 'd_en' => $de, 'diff' => $v ? array_sum( $v ) / count( $v ) : 0, 'maxd' => $v ? max( array_map( 'abs', $v ) ) : 0, 'phz' => $hinweis( $mt, $l ) );
 		}
 		usort( $res, function ( $p, $q ) { return $q['maxd'] <=> $p['maxd']; } );
 		return $res;
@@ -1436,7 +1436,7 @@ function mxtb_muster_daten() {
 				if ( $df >= 0.3 && $bm >= 2 ) { $ri = 'häufiger'; } elseif ( $df <= -0.3 && $bo >= 2 ) { $ri = 'seltener'; } else { continue; }
 				$on = ''; $t = array_sum( $ord );
 				if ( $t >= 2 ) { $on = $ord[0] / $t >= 0.7 ? 'Meist erst das Essen, dann der Trigger.' : ( $ord[1] / $t >= 0.7 ? 'Meist erst der Trigger, dann das Essen: es kann also auch umgekehrt sein.' : 'Die Reihenfolge ist mal so, mal so.' ); }
-				$res[] = array( 'a' => $la, 'b' => $lb, 'mit' => array( $bm, $mit ), 'ohne' => array( $bo, $ohne ), 'diff' => $df, 'ri' => $ri, 'phz' => $hinweis( $md, $la ), 'ordn' => $on );
+				$res[] = array( 'ga' => $ia[0], 'gb' => $ib[0], 'a' => $la, 'b' => $lb, 'mit' => array( $bm, $mit ), 'ohne' => array( $bo, $ohne ), 'diff' => $df, 'ri' => $ri, 'phz' => $hinweis( $md, $la ), 'ordn' => $on );
 			}
 		}
 		usort( $res, function ( $p, $q ) { $c = abs( $q['diff'] ) <=> abs( $p['diff'] ); return $c ?: $q['mit'][1] <=> $p['mit'][1]; } );
@@ -1657,7 +1657,7 @@ function mxtb_ki_ok() { return is_user_logged_in() && function_exists( 'mxw_clau
 function mxtb_ki_daten( $uid ) {
 	$erl = mxan_erlaubt( $uid ); $E = function ( $k ) use ( $erl ) { return ! empty( $erl[ $k ] ); };
 	$s = mxtb_set(); $e = mxtb_eintraege(); $fach = mxtb_phase_fach(); $tr = $E( 'traum' ) ? mxtb_traum_daten() : array( 'tage' => array(), 'ph' => array() );
-	$zy = $E( 'lb_zyklus' ) && mxtb_ein( 'zyklus', $s ); $ba = $E( 'lb_basis' ); $ko = $E( 'lb_koerper' );
+	$zy = $E( 'lb_zyklus' ) && mxtb_ein( 'zyklus', $s ); $ba = $E( 'lb_basis' ); $ko = $E( 'lb_koerper' ); $er = $E( 'lb_ernaehrung' ); $sp = $E( 'lb_sport' ); $be = $E( 'lb_beziehung' ); $tg = $E( 'trig' ); $gn = mxtb_ern_gname();
 	$tage = array_unique( array_merge( array_keys( $e ), array_keys( (array) $tr['tage'] ) ) ); rsort( $tage ); $tage = array_slice( $tage, 0, 70 ); $zl = array();
 	foreach ( $tage as $d ) {
 		$x = $e[ $d ] ?? array(); $p = array();
@@ -1665,6 +1665,13 @@ function mxtb_ki_daten( $uid ) {
 		if ( $ba && ! empty( $x['st'] ) ) { $p[] = 'Stimmung ' . (int) $x['st'] . '/5'; }
 		if ( $ba && ! empty( $x['en'] ) ) { $p[] = 'Energie ' . (int) $x['en'] . '/5'; }
 		if ( $ko ) { $b = array_merge( (array) ( $x['f']['zy_besch'] ?? array() ), (array) ( $x['f']['ko_besch'] ?? array() ) ); if ( $b ) { $p[] = 'Beschwerden: ' . implode( '/', array_slice( $b, 0, 4 ) ); } if ( ! empty( $x['f']['ko_schlaf'] ) ) { $p[] = 'Schlaf ' . (int) $x['f']['ko_schlaf'] . '/5'; } }
+		if ( $er ) {
+			$ml = array(); foreach ( (array) ( $x['f']['ern_m'] ?? array() ) as $z ) { if ( ! is_array( $z ) ) { continue; } $g = mxtb_ern_gruppen( $z ); if ( ! $g ) { continue; } $pp = array(); foreach ( $g as $gk => $li ) { $pp[] = $gn[ $gk ] . ' ' . implode( '/', array_slice( (array) $li, 0, 4 ) ); } $ml[] = ( ! empty( $z['z'] ) ? $z['z'] . ': ' : '' ) . implode( ', ', $pp ) . ( ! empty( $z['r'] ) ? ' → Körper: ' . implode( '/', array_slice( (array) $z['r'], 0, 3 ) ) : '' ); }
+			if ( $ml ) { $p[] = 'Essen: ' . implode( ' | ', array_slice( $ml, 0, 4 ) ); }
+		}
+		if ( $sp ) { $min = 0; foreach ( (array) ( $x['f']['sp_m'] ?? array() ) as $z ) { if ( is_array( $z ) ) { $min += (int) ( $z['m'] ?? 0 ); } } if ( $min > 0 ) { $p[] = 'Sport ' . $min . ' Min.'; } }
+		if ( $be && ! empty( $x['f']['be_stim'] ) ) { $p[] = 'Beziehung ' . (int) $x['f']['be_stim'] . '/5'; }
+		if ( $tg && ! empty( $x['trig'] ) ) { $mx = 0; $au = array(); foreach ( $x['trig'] as $t ) { $mx = max( $mx, (int) ( $t['st'] ?? 0 ) ); foreach ( (array) ( $t['a'] ?? array() ) as $a ) { $au[ $a ] = 1; } } $p[] = count( $x['trig'] ) . ' Trigger' . ( $mx ? ' (stärkster ' . $mx . '/5)' : '' ) . ( $au ? ' durch ' . implode( '/', array_slice( array_keys( $au ), 0, 3 ) ) : '' ); }
 		$k = $tr['tage'][ $d ] ?? null;
 		if ( $k ) { $t = $k['nichts'] ? 'nichts erinnert' : implode( ', ', array_filter( array( 'erinnert', $k['klar'] ? 'klar' : '', $k['viel'] ? 'viel geträumt' : '', $k['wirr'] ? 'wirr' : '' ) ) ); $p[] = 'Traum in der Nacht davor: ' . $t; }
 		if ( $p ) { $zl[] = $d . ': ' . implode( '; ', $p ); }
@@ -1673,15 +1680,36 @@ function mxtb_ki_daten( $uid ) {
 	$o = array( 'HEUTE: ' . current_time( 'Y-m-d' ) );
 	$ph = $zy ? mxtb_phase( current_time( 'Y-m-d' ), $s ) : null; if ( $ph ) { $o[] = 'AKTUELL: Zyklustag ' . (int) $ph['tag'] . ', ' . $fach[ $ph['phase'] ] . ', bis Eisprung ' . (int) $ph['bis_ov'] . ' Tage, bis Periode ' . (int) $ph['bis_per'] . ' Tage'; }
 	if ( $zy && ! empty( $tr['ph'] ) ) { $l = array(); foreach ( $tr['ph'] as $pk => $z ) { $l[] = $fach[ $pk ] . ': ' . (int) $z['tage'] . ' Nächte, erinnert ' . (int) $z['erinnert'] . ', keine Erinnerung ' . (int) $z['nichts'] . ', viel ' . (int) $z['viel'] . ', wirr ' . (int) $z['wirr'] . ', klar ' . (int) $z['klar']; } $o[] = "TRÄUME NACH ZYKLUSPHASE:\n" . implode( "\n", $l ); }
+	$zs = mxtb_ki_zusammenhaenge( $erl ); if ( $zs ) { $o[] = "ZUSAMMENHÄNGE (aus ihren Einträgen gezählt, nur belastbare):\n" . implode( "\n", $zs ); }
 	$o[] = "TAGE (neueste zuerst):\n" . implode( "\n", $zl );
 	return implode( "\n\n", $o );
 }
+// Belastbare Zusammenhänge aus „Was fällt auf?“ für die KI, nur aus Bereichen, die die Person freigegeben hat
+function mxtb_ki_zusammenhaenge( $erl ) {
+	$pm = array( 'ernaehrung' => 'lb_ernaehrung', 'koerper' => 'lb_koerper', 'gefuehle' => 'lb_gefuehle', 'beziehung' => 'lb_beziehung', 'zyklus' => 'lb_zyklus', 'phase' => 'lb_zyklus', 'intim' => 'lb_zyklus', 'trigger' => 'trig', 'sport' => 'lb_sport', 'mittel' => 'lb_mittel', 'praxis' => 'lb_praxis', 'dank' => 'lb_dank', 'traum' => 'traum' );
+	$ok = function ( $g ) use ( $pm, $erl ) { return isset( $pm[ $g ] ) && ! empty( $erl[ $pm[ $g ] ] ); };
+	$m = mxtb_muster_daten(); $z = array(); $ba = ! empty( $erl['lb_basis'] );
+	foreach ( array( 'vergleich' => 'am selben Tag', 'folge' => 'am Folgetag' ) as $k => $wann ) {
+		$n = 0; foreach ( (array) $m[ $k ] as $r ) {
+			if ( ! $ba || ! $ok( $r['g'] ) || $n >= 3 ) { continue; }
+			$t = array(); if ( null !== $r['d_st'] && abs( $r['d_st'] ) >= 0.3 ) { $t[] = 'Stimmung ' . ( $r['d_st'] > 0 ? 'höher' : 'niedriger' ) . ' (' . mxtb_f1( $r['mit'][0] ) . ' statt ' . mxtb_f1( $r['ohne'][0] ) . ')'; } if ( null !== $r['d_en'] && abs( $r['d_en'] ) >= 0.3 ) { $t[] = 'Energie ' . ( $r['d_en'] > 0 ? 'höher' : 'niedriger' ) . ' (' . mxtb_f1( $r['mit'][1] ) . ' statt ' . mxtb_f1( $r['ohne'][1] ) . ')'; }
+			if ( $t ) { $z[] = '- ' . $r['txt'] . ' (' . $r['mit'][2] . ' Tage, ' . $wann . '): ' . implode( ', ', $t ); $n++; }
+		}
+	}
+	foreach ( array( 'kombi' => 'am selben Tag', 'folge_kombi' => 'am Folgetag' ) as $k => $wann ) {
+		$n = 0; foreach ( (array) $m[ $k ] as $r ) { if ( ! $ok( $r['ga'] ) || ! $ok( $r['gb'] ) || $n >= 3 ) { continue; } $z[] = '- ' . $r['a'] . ' → ' . $r['b'] . ' (' . $wann . '): mit ' . $r['mit'][0] . ' von ' . $r['mit'][1] . ' Tagen, ohne ' . $r['ohne'][0] . ' von ' . $r['ohne'][1]; $n++; }
+	}
+	if ( ! empty( $erl['lb_ernaehrung'] ) ) { $n = 0; foreach ( (array) $m['essen'] as $r ) { if ( $n >= 3 ) { break; } $z[] = '- Mahlzeit mit ' . $r['a'] . ' → ' . $r['b'] . ': ' . $r['mit'][0] . ' von ' . $r['mit'][1] . ' Mahlzeiten, sonst ' . $r['ohne'][0] . ' von ' . $r['ohne'][1]; $n++; } }
+	return $z;
+}
 function mxtb_ki_system() {
-	return "Du schreibst eine sehr kurze, persönliche Auswertung für eine Frau, die in ihrem Logbuch Zyklus, Stimmung, Energie, Körper und ihr Traumprotokoll führt. Auf Deutsch, per Du, warm, einfach und klar. "
-		. "Verbinde die Daten: Was passiert in welcher Zyklusphase mit Träumen (viel, wirr, klar, nichts erinnert), Stimmung, Energie und Körper, und erkläre kurz in einfachen Worten, warum das zu den Hormonen passen kann (zum Beispiel Östrogen, Progesteron, Schlaf). "
-		. "Zähle nicht nur auf, was und wie viel, sondern sage, was es für sie bedeutet, etwa: 'In deiner späten Lutealphase träumst du viel und eher wirr, du fühlst dich dann …, das kann damit zusammenhängen, dass …'. "
-		. "Beginne mit der heutigen Phase und was heute wahrscheinlich ansteht, wenn die Phase bekannt ist. Stütze dich nur auf die Daten und erfinde nichts. Ist ein Muster noch unsicher oder gibt es zu wenige Nächte, sage das ehrlich in einem Satz. Hormone sind eine mögliche Erklärung, keine sichere. "
-		. "Keine Diagnosen, keine Heilversprechen, keine Tabellen, keine Überschriften, keine Sternchen. Höchstens 170 Wörter in drei kurzen Absätzen, am Ende ein bis zwei kleine, machbare Anregungen für die nächsten Tage.";
+	return "Du schreibst eine kurze, persönliche Auswertung für eine Person, die in ihrem Logbuch Stimmung, Energie, Körper, Ernährung, Trigger, Beziehung, Sport, Träume und gegebenenfalls ihren Zyklus festhält. Auf Deutsch, per Du, warm, einfach und klar. "
+		. "Gliedere genau so, mit diesen vier Überschriften, jeweils eine Zeile mit '## ' davor: \n## Heute\n## Was auffällt\n## Warum das so sein kann\n## Deine Anregungen\n"
+		. "Heute: ein bis zwei Sätze. Wenn der Zyklus bekannt ist, die heutige Phase und was heute wahrscheinlich ansteht, sonst wie die letzten Tage waren. "
+		. "Was auffällt: höchstens vier Punkte, jeder Punkt eine Zeile mit '- '. Jeder Punkt nennt klar, was womit zusammenhängt und in welche Richtung, mit Zahlen aus den Daten (zum Beispiel 'Nach ungesunden Kohlenhydraten ist deine Energie am selben Tag niedriger: 2,3 statt 3,8'). Nutze bevorzugt den Block ZUSAMMENHÄNGE, und nenne nur Muster, die an mehreren Tagen vorkamen. Ein einzelner Tag ist kein Muster. "
+		. "Warum das so sein kann: zwei bis drei Sätze in einfachen Worten, zum Beispiel Blutzucker, Schlaf, Stress oder Hormone (Östrogen, Progesteron), nur als mögliche Erklärung, nie als sicher. "
+		. "Deine Anregungen: ein bis zwei kleine, machbare Punkte mit '- ' für die nächsten Tage. "
+		. "Stütze dich nur auf die Daten und erfinde nichts. Fehlt ein Eintrag, heißt das nicht, dass etwas nicht war. Sind zu wenige Tage da, sage das in einem Satz. Keine Diagnosen, keine Heilversprechen, keine Tabellen, keine Sternchen, keine anderen Überschriften. Höchstens 220 Wörter.";
 }
 function mxtb_ki_frei( $uid ) {
 	$d = get_user_meta( $uid, 'mxtb_ki', true ); $d = is_array( $d ) ? $d : array();
@@ -1694,20 +1722,42 @@ add_action( 'wp_ajax_mxtb_ki', function () {
 	$ein = mxan_einst( $uid ); if ( empty( $ein['q'] ) ) { wp_send_json_error( 'Du hast noch keine Daten für die KI freigegeben (Fortschritt → Meine Analyse → Einstellungen).' ); }
 	$in = mxtb_ki_daten( $uid ); if ( '' === $in ) { wp_send_json_error( 'Es sind noch keine freigegebenen Daten da. Prüfe unter „Meine Analyse“ → Einstellungen, ob Logbuch Zyklus, Stimmung und Traumjournal angehakt sind.' ); }
 	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 120 ); }
-	list( $ok, $txt ) = mxw_claude( mxtb_ki_system(), array( array( 'role' => 'user', 'content' => $in ) ), 900, 'analyse' );
+	list( $ok, $txt ) = mxw_claude( mxtb_ki_system(), array( array( 'role' => 'user', 'content' => $in ) ), 1200, 'analyse' );
 	if ( ! $ok ) { wp_send_json_error( (string) $txt ); }
-	$txt = trim( str_replace( array( '**', '##', '#' ), '', (string) $txt ) );
+	$txt = trim( str_replace( '**', '', (string) $txt ) );
 	update_user_meta( $uid, 'mxtb_ki', array( 'text' => $txt, 'ts' => time() ) );
 	wp_send_json_success( array( 'html' => mxtb_ki_text_html( $txt ), 'stand' => wp_date( 'j. F Y, H:i' ) ) );
 } );
-function mxtb_ki_text_html( $t ) { $h = ''; foreach ( preg_split( '/\n\s*\n|\r\n\s*\r\n/', trim( (string) $t ) ) as $a ) { $a = trim( $a ); if ( '' !== $a ) { $h .= '<p style="margin:0 0 10px;line-height:1.55">' . nl2br( esc_html( $a ) ) . '</p>'; } } return $h; }
+// Text der KI als vier gleich gestaltete Kacheln (Heute, Was auffällt, Warum, Anregungen); ältere Texte ohne Überschriften bleiben Absätze
+function mxtb_ki_text_html( $t ) {
+	$t = trim( (string) $t ); $h = '';
+	if ( false === strpos( $t, '## ' ) ) { foreach ( preg_split( '/\n\s*\n|\r\n\s*\r\n/', $t ) as $a ) { $a = trim( $a ); if ( '' !== $a ) { $h .= '<p style="margin:0 0 10px;line-height:1.55">' . nl2br( esc_html( $a ) ) . '</p>'; } } return $h; }
+	$sec = array(); $cur = null;
+	foreach ( preg_split( '/\r\n|\r|\n/', $t ) as $z ) {
+		$z = trim( $z ); if ( '' === $z ) { continue; }
+		if ( 0 === strpos( $z, '## ' ) ) { $sec[] = array( trim( substr( $z, 3 ) ), array() ); $cur = count( $sec ) - 1; continue; }
+		if ( null === $cur ) { $sec[] = array( 'Heute', array() ); $cur = 0; } $sec[ $cur ][1][] = $z;
+	}
+	$st = array( array( '📍', '#f3efff', '#d9cffb' ), array( '🔍', '#fff7e0', '#f0d9a0' ), array( '💡', '#eaf4ff', '#c4dcf5' ), array( '🌱', '#e9f8ee', '#bfe3c9' ) );
+	foreach ( $sec as $i => $q ) {
+		$c = $st[ $i % 4 ]; $h .= '<div style="background:' . $c[1] . ';border:1px solid ' . $c[2] . ';border-radius:14px;padding:12px 14px;margin:0 0 10px;color:#2b2540"><div style="font-weight:700;margin:0 0 6px">' . $c[0] . ' ' . esc_html( $q[0] ) . '</div>'; $in = false;
+		foreach ( $q[1] as $z ) {
+			if ( 0 === strpos( $z, '- ' ) ) { if ( ! $in ) { $h .= '<ul style="margin:0 0 0 18px;padding:0">'; $in = true; } $h .= '<li style="margin:0 0 5px;line-height:1.5">' . esc_html( substr( $z, 2 ) ) . '</li>'; continue; }
+			if ( $in ) { $h .= '</ul>'; $in = false; } $h .= '<p style="margin:0 0 6px;line-height:1.55">' . esc_html( $z ) . '</p>';
+		}
+		$h .= ( $in ? '</ul>' : '' ) . '</div>';
+	}
+	return $h;
+}
 function mxtb_ki_karte() {
 	if ( ! mxtb_ki_ok() ) { return ''; } $uid = get_current_user_id(); list( $frei, $d, $wann ) = mxtb_ki_frei( $uid ); $adm = user_can( $uid, 'manage_options' );
-	$h = '<div class="mxk-card" id="mxtb-ki" style="border:2px solid #7c4dff"><h3>🤖 Kurz erklärt</h3><p class="mxk-small" style="margin:0 0 8px">Eine KI verbindet dein Logbuch mit deinen Träumen und deinem Zyklus und erklärt dir, was auffällt und warum. Sie liest nur die Daten, die du unter „Meine Analyse“ → Einstellungen angehakt hast, und nur, wenn du auf den Knopf tippst. Dafür werden diese Daten an die KI (Claude) gesendet. ' . ( $adm ? 'Du kannst sie so oft erstellen, wie du willst.' : 'Es gibt sie einmal alle 7 Tage.' ) . '</p>';
-	$h .= '<div id="mxtb-ki-t">' . ( ! empty( $d['text'] ) ? mxtb_ki_text_html( $d['text'] ) . '<p class="mxk-small">Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) . '</p>' : '' ) . '</div><p id="mxtb-ki-m" class="mxk-small" style="margin:6px 0"></p>';
+	$h = '<div class="mxk-card" id="mxtb-ki" style="border:2px solid #7c4dff"><h3>✨ Deine persönliche Auswertung</h3>';
+	$h .= '<p id="mxtb-ki-s" class="mxk-small" style="margin:0 0 8px">' . ( ! empty( $d['text'] ) ? 'Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) : 'Noch keine Auswertung erstellt.' ) . '</p>';
+	$h .= '<div id="mxtb-ki-t">' . ( ! empty( $d['text'] ) ? mxtb_ki_text_html( $d['text'] ) : '' ) . '</div><p id="mxtb-ki-m" class="mxk-small" style="margin:6px 0"></p>';
 	if ( $frei ) { $h .= '<button type="button" class="mxk-btn" id="mxtb-ki-b" data-n="' . esc_attr( wp_create_nonce( 'mxtb_ki' ) ) . '">' . ( ! empty( $d['text'] ) ? '🔄 Neu auswerten' : '✨ Auswertung erstellen' ) . '</button>'; }
 	else { $h .= '<p class="mxk-small"><b>🌙 ' . esc_html( ucfirst( $wann ) ) . '.</b></p>'; }
-	$h .= '<script>(function(){var b=document.getElementById("mxtb-ki-b");if(!b)return;b.addEventListener("click",function(){var t=document.getElementById("mxtb-ki-t"),m=document.getElementById("mxtb-ki-m");b.disabled=true;m.textContent="Die KI schreibt gerade … das dauert etwa eine halbe Minute.";var f=new FormData();f.append("action","mxtb_ki");f.append("_ajax_nonce",b.getAttribute("data-n"));fetch("' . esc_js( admin_url( 'admin-ajax.php' ) ) . '",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){t.innerHTML=j.data.html+"<p class=\\"mxk-small\\">Stand: "+j.data.stand+"</p>";m.textContent="";b.style.display="none"}else{m.textContent=(j&&j.data)?j.data:"Das hat nicht geklappt.";b.disabled=false}}).catch(function(){m.textContent="Keine Verbindung. Bitte versuche es noch einmal.";b.disabled=false})})})();</script></div>';
+	$h .= '<details style="margin-top:10px"><summary class="mxk-small" style="cursor:pointer">Wie funktioniert das?</summary><p class="mxk-small" style="margin:6px 0 0">Eine KI (Claude) liest die Logbuch-Daten, die du unter „Meine Analyse“ → Einstellungen angehakt hast, und erklärt dir, was auffällt und warum. Sie arbeitet nur, wenn du auf den Knopf tippst; dafür werden diese Daten an die KI gesendet. ' . ( $adm ? 'Du kannst sie so oft erstellen, wie du willst.' : 'Du kannst sie einmal alle 7 Tage erstellen.' ) . '</p></details>';
+	$h .= '<script>(function(){var b=document.getElementById("mxtb-ki-b");if(!b)return;b.addEventListener("click",function(){var t=document.getElementById("mxtb-ki-t"),m=document.getElementById("mxtb-ki-m"),s=document.getElementById("mxtb-ki-s");b.disabled=true;m.textContent="Die KI schreibt gerade … das dauert etwa eine halbe Minute.";var f=new FormData();f.append("action","mxtb_ki");f.append("_ajax_nonce",b.getAttribute("data-n"));fetch("' . esc_js( admin_url( 'admin-ajax.php' ) ) . '",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){t.innerHTML=j.data.html;s.textContent="Stand: "+j.data.stand;m.textContent="";b.style.display="none"}else{m.textContent=(j&&j.data)?j.data:"Das hat nicht geklappt.";b.disabled=false}}).catch(function(){m.textContent="Keine Verbindung. Bitte versuche es noch einmal.";b.disabled=false})})})();</script></div>';
 	return $h;
 }
 // Auswertung: Zyklus zuerst (wie fühle ich mich in welcher Phase), dann was sonst auffällt, dann der Verlauf (Kurve und alle Tage).
