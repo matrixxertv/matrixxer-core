@@ -163,7 +163,13 @@ add_action( 'wp_ajax_mxse', function () {
 } );
 
 // ---- Muster der letzten 90 Tage -----------------------------------------------------------------
+// Muster erkennen: höchstens einmal pro Woche. Rückgabe: verbleibende Tage (0 = darf wieder)
+function mxse_mu_rest( $uid ) {
+	$mu = get_user_meta( $uid, 'mxse_mu', true ); if ( ! is_array( $mu ) || empty( $mu['ts'] ) ) { return 0; }
+	$rest = (int) $mu['ts'] + 7 * DAY_IN_SECONDS - time(); return $rest > 0 ? (int) ceil( $rest / DAY_IN_SECONDS ) : 0;
+}
 function mxse_muster( $uid ) {
+	$rt = mxse_mu_rest( $uid ); if ( $rt > 0 ) { wp_send_json_error( 'Muster erkennen geht einmal pro Woche. Du darfst es in ' . $rt . ( 1 === $rt ? ' Tag' : ' Tagen' ) . ' wieder drücken.' ); }
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
 	$von = time() - 90 * DAY_IN_SECONDS; $z = array(); $n = 0;
 	foreach ( array_reverse( mxse_alle( $uid ) ) as $r ) {
@@ -210,9 +216,9 @@ function mxse_karte_inner( $uid ) {
 			. ( ! empty( $mu['p']['BEOBACHTER'] ) && false === mb_stripos( $mu['p']['BEOBACHTER'], 'keine Angaben' ) ? '<br><b>👁 Beobachter-Momente:</b> ' . mxse_txt( $mu['p']['BEOBACHTER'] ) : '' )
 			. ( ! empty( $mu['p']['FRAGE'] ) ? '<br><b>❓ Frage an dich:</b> ' . mxse_txt( $mu['p']['FRAGE'] ) : '' ) . '</div>';
 	}
-	$h .= '<p class="mxse-bt"><button type="button" class="mxse-bn" data-mxse="mu">🧭 Muster erkennen</button> <small class="mxse-m"></small></p>';
-	$zl = array(); foreach ( $alle as $r ) { $se = $r['se']; foreach ( array( 'sp' => '🪞', 'wa' => '🌱', 'rb7' => '🕐 7 Tage', 'rb30' => '🕐 30 Tage', 'rfa' => '❓', 'ue_e' => '🧪' ) as $k => $ic ) { if ( ! empty( $se[ $k ] ) ) { $zl[] = '<li><small>' . esc_html( wp_date( 'j.n.Y', $r['ts'] ) ) . ' · ' . esc_html( mxse_kurz( $r['titel'], 60 ) ) . '</small><br>' . $ic . ' ' . esc_html( mxse_kurz( $se[ $k ], 300 ) ) . '</li>'; } } }
-	$h .= '<details class="mxse-zl"><summary><b>📜 Das habe ich erkannt</b> <small>(' . count( $zl ) . ')</small></summary>' . ( $zl ? '<ul style="margin:8px 0 0;padding-left:18px">' . implode( '', array_slice( $zl, 0, 60 ) ) . '</ul>' : '<p style="margin:8px 0 0">Hier erscheinen deine eigenen Erkenntnisse, sobald du bei einem Eintrag die Fragen unter „🔎 Selbsterkenntnis“ beantwortest.</p>' ) . '</details>';
+	$rt = mxse_mu_rest( $uid );
+	if ( $rt > 0 ) { $h .= '<p class="mxbo-hint" style="margin:0 0 8px;font-size:14px;color:#5a567a">⏳ Muster erkennen geht einmal pro Woche. In ' . $rt . ( 1 === $rt ? ' Tag' : ' Tagen' ) . ' darfst du es wieder drücken.</p>'; }
+	else { $h .= '<p class="mxse-bt"><button type="button" class="mxse-bn" data-mxse="mu">🧭 Muster erkennen</button> <small class="mxse-m"></small></p>'; }
 	return $h;
 }
 function mxse_karte( $uid ) { if ( ! mxse_ok() ) { return ''; } return '<div class="mxbo-card hell"><h3>🔎 Meine Selbsterkenntnis</h3><div class="mxse-k" id="mxse-karte">' . mxse_karte_inner( $uid ) . '</div></div>'; }
