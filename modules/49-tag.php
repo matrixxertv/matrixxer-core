@@ -69,7 +69,7 @@ function mxtg_schritte( $uid ) {
 		$ok = mxtg_zaehler_heute( $z[0] ); if ( null === $ok ) { continue; }
 		$s[] = array( $z[1], $ok, 'atem' === $z[0][0] ? mxco_url( array( 'ansicht' => 'atmen' ) ) : mxco_url( array( 'ansicht' => 'zaehler' ) ), $z[2] );
 	}
-	$ib = mxtg_zaehler_heute( array( 'einschlafen' ) ); if ( function_exists( 'mxtr_t' ) ) { $ib = (bool) $ib || (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) ) > 0; }
+	$ib = mxtg_zaehler_heute( array( 'einschlafen' ) ); if ( function_exists( 'mxtr_t' ) ) { $vt = array( $heute, current_time( 'Y-m-d' ) ); if ( function_exists( 'mxtr_vorsatz_abend' ) ) { $vt[] = mxtr_vorsatz_abend(); } $vt = array_values( array_unique( $vt ) ); $vp = implode( ',', array_fill( 0, count( $vt ), '%s' ) ); $ib = (bool) $ib || (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND (tag IN ($vp) OR DATE(datum) IN ($vp))", array_merge( array( $uid ), $vt, $vt ) ) ) > 0; }
 	if ( null !== $ib ) { $s[] = array( 'Intention gesetzt', $ib, function_exists( 'mxnl_url' ) ? mxnl_url( 'intention' ) : mxco_url( array( 'ansicht' => 'zaehler' ) ), 'Intention', 1 ); }
 	if ( function_exists( 'mxnl_entspannen_html' ) ) { $em = get_user_meta( $uid, 'mxnl_ent', true ); $s[] = array( 'Entspannungsübung gemacht', is_array( $em ) && ! empty( $em[ $heute ] ), mxnl_url( 'entspannen' ), 'Entspannen', 1 ); }
 	if ( function_exists( 'mxtr_t' ) ) { $n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) ); $s[] = array( 'Traum eingetragen', $n > 0, mxco_url( array( 'ansicht' => 'traum' ) ), 'Traum' ); }

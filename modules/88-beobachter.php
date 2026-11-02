@@ -406,8 +406,8 @@ function mxbo_gruppiert( $items ) {
 	krsort( $wo ); $h = ''; $lm = ''; $ly = ''; $first = true; $nw = wp_date( 'Y-m-d', strtotime( 'monday this week', strtotime( mxbo_tag( time() ) . ' 12:00:00' ) ) );
 	foreach ( $wo as $ws => $l ) {
 		$ts = $l[0][1]; $mk = wp_date( 'Y-m', $ts ); $yk = wp_date( 'Y', $ts );
-		if ( $yk !== $ly ) { $h .= '<div class="mxbo-jt">' . esc_html( $yk ) . ' <small>' . (int) $jc[ $yk ] . '</small></div>'; $ly = $yk; $lm = ''; }
-		if ( $mk !== $lm ) { $h .= '<div class="mxbo-mt">' . esc_html( wp_date( 'F', $ts ) ) . ' <small>' . (int) $mc[ $mk ] . '</small></div>'; $lm = $mk; }
+		if ( $yk !== $ly ) { $h .= '<div class="mxbo-gj">' . esc_html( $yk ) . ' <small>' . (int) $jc[ $yk ] . '</small></div>'; $ly = $yk; $lm = ''; }
+		if ( $mk !== $lm ) { $h .= '<div class="mxbo-gm">' . esc_html( wp_date( 'F', $ts ) ) . ' <small>' . (int) $mc[ $mk ] . '</small></div>'; $lm = $mk; }
 		$mon = strtotime( $ws . ' 12:00:00' ); $so = $mon + 6 * DAY_IN_SECONDS;
 		$h .= '<details class="mxbo-wk"' . ( $first || $ws === $nw ? ' open' : '' ) . '><summary><span>Woche ' . esc_html( wp_date( 'W', $mon ) ) . ' · ' . esc_html( wp_date( 'j. M', $mon ) . ' – ' . wp_date( 'j. M', $so ) ) . '</span><small>' . count( $l ) . '</small></summary>' . implode( '', array_column( $l, 0 ) ) . '</details>';
 		$first = false;
@@ -425,7 +425,7 @@ function mxbo_vl_css() {
 		. 'details.mxbo-gk{border:2px solid var(--c2);border-radius:16px;margin:0 0 12px;background:var(--c3);overflow:hidden}details.mxbo-gk>summary{list-style:none;cursor:pointer;padding:11px 14px;background:var(--c1);color:#fff;font-weight:800;font-size:16px}details.mxbo-gk>summary::-webkit-details-marker{display:none}details.mxbo-gk>summary::marker{content:""}'
 		. 'details.mxbo-gk>div{padding:4px 12px 10px}details.mxbo-gk .mxbo-not{background:#fff;border:1px solid var(--c2);border-radius:12px;padding:10px 12px;margin:8px 0}'
 		. 'details.mxbo-wk{margin:0 0 10px}details.mxbo-wk>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#ece8fb;color:#2a1670;font-weight:700;margin:0 0 8px}details.mxbo-wk>summary::-webkit-details-marker{display:none}details.mxbo-wk>summary small{background:#fff;border-radius:99px;padding:1px 9px;font-size:12.5px}'
-		. '.mxbo-mt{margin:16px 0 8px;padding:0 0 4px;font-size:17px;font-weight:800;color:#2a1670;border-bottom:2px solid #cfc3f5}.mxbo-jt{margin:20px 0 6px;font-size:21px;font-weight:900;color:#4b2fd0}.mxbo-mt small,.mxbo-jt small{font-size:13px;font-weight:600;color:#5a567a}'
+		. '.mxbo-gm{margin:16px 0 8px;padding:0 0 4px;font-size:17px;font-weight:800;color:#2a1670;border-bottom:2px solid #cfc3f5}.mxbo-gj{margin:20px 0 6px;font-size:21px;font-weight:900;color:#4b2fd0}.mxbo-gm small,.mxbo-gj small{font-size:13px;font-weight:600;color:#5a567a}'
 		. '.mxbo-tc{border:2px solid #f0c36d;border-radius:16px;margin:0 0 12px;background:#fffaf0;overflow:hidden}.mxbo-tc .tch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#e59a00;color:#fff}.mxbo-tc .tcb{padding:10px 14px}</style>';
 }
 function mxbo_verlauf_a( $uid ) {

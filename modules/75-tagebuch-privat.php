@@ -603,7 +603,7 @@ function mxtb_pane_inner( $sl, $d, $x, $s ) {
 // Eine gemeinsame Eintragen-Ansicht: jeder Bereich hat sein eigenes Drop-down (Allgemein / Morgens / Mittags / Abends)
 function mxtb_mix_html( $teile, $offen = false ) {
 	if ( empty( $teile['ganz'] ) ) { return ''; }
-	$nm = array( 'ganz' => 'Allgemein', 'morgen' => 'Morgens', 'mittag' => 'Mittags', 'abend' => 'Abends' ); $o = '';
+	$nm = array( 'ganz' => '1x am Tag eintragen', 'morgen' => 'Morgens', 'mittag' => 'Mittags', 'abend' => 'Abends' ); $o = '';
 	foreach ( array_keys( $teile['ganz'] ) as $k ) {
 		if ( 'praxis' === $k ) { continue; }
 		$vars = in_array( $k, array( 'ern', 'sport', 'mittel' ), true ) ? array( 'ganz' ) : array_values( array_filter( array( 'ganz', 'morgen', 'mittag', 'abend' ), function ( $sk ) use ( $teile, $k ) { return isset( $teile[ $sk ][ $k ] ); } ) );
