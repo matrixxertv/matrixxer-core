@@ -124,6 +124,17 @@ function mxco_stand( $uid ) {
 	if ( $ch ) { update_user_meta( $uid, 'mxco_stand', $s ); }
 	return $s;
 }
+// Wie viele Personen stehen gerade in welcher Woche? Rechnet die Woche aus dem Start (auch ohne dass die Person die Seite geöffnet hat), 10 Minuten zwischengespeichert
+function mxco_wochen_zaehler() {
+	$c = get_transient( 'mxco_wz' ); if ( is_array( $c ) ) { return $c; }
+	global $wpdb; $max = count( mxco_weeks() ); $gap = max( 1, mxco_max_sek() ); $z = array(); $jetzt = time();
+	foreach ( (array) $wpdb->get_col( "SELECT meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxco_stand'" ) as $v ) {
+		$a = maybe_unserialize( $v ); if ( ! is_array( $a ) || ! $a ) { continue; } $a = array_values( array_map( 'intval', $a ) ); $n = count( $a );
+		if ( $n < $max && $jetzt >= $a[ $n - 1 ] + $gap ) { $n = min( $max, $n + (int) floor( ( $jetzt - $a[ $n - 1 ] ) / $gap ) ); }
+		$z[ $n ] = ( $z[ $n ] ?? 0 ) + 1;
+	}
+	set_transient( 'mxco_wz', $z, 10 * MINUTE_IN_SECONDS ); return $z;
+}
 function mxco_kann_weiter( $s ) { return $s && count( $s ) < count( mxco_weeks() ) && time() >= $s[ count( $s ) - 1 ] + mxco_min_sek(); }
 function mxco_datum( $ts ) { return date_i18n( 'j. F', $ts ); }
 function mxco_name( $uid ) {
@@ -543,7 +554,7 @@ function mxco_shortcode() {
 	// Kopf: auch wann die nächste Woche aufgeht und wie viele gerade in dieser Woche sind
 	global $wpdb; $kz = '';
 	if ( $w === $cur && $cur < $max ) { $kz .= '<p class="mxk-small" style="margin:8px 0 0">Woche ' . ( $cur + 1 ) . ' öffnet sich am <b>' . esc_html( mxco_datum( $s[ $cur - 1 ] + mxco_max_sek() ) ) . '</b>.</p>'; }
-	$anz = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxco_aktuell' AND meta_value=%d", $w ) );
+	$anz = (int) ( mxco_wochen_zaehler()[ $w ] ?? 0 );
 	if ( $anz >= 2 ) { $kz .= '<p class="mxk-small" style="margin:4px 0 0">' . ( $w === $cur ? 'Du und ' . ( $anz - 1 ) . ( 2 === $anz ? ' weitere Person sind' : ' weitere Personen sind' ) . ' gerade in dieser Woche.' : $anz . ' Personen sind gerade in dieser Woche.' ) . '</p>'; }
 	$nxt = $cur < $max ? '<b>Woche ' . ( $cur + 1 ) . '</b> öffnet am ' . esc_html( mxco_datum( $s[ $cur - 1 ] + mxco_max_sek() ) ) : '';
 	$zeile = array_filter( array( $streak >= 2 ? '&#128293; ' . (int) $streak . ' Tage dabei' : '', $nxt ) );
