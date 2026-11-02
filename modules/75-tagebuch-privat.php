@@ -1718,15 +1718,16 @@ function mxtb_ki_frei( $uid ) {
 }
 add_action( 'wp_ajax_mxtb_ki', function () {
 	check_ajax_referer( 'mxtb_ki' ); if ( ! mxtb_ki_ok() ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
-	$uid = get_current_user_id(); list( $frei, , $wann ) = mxtb_ki_frei( $uid ); if ( ! $frei ) { wp_send_json_error( 'Die nächste Auswertung ist ' . $wann . ' möglich.' ); }
+	$uid = get_current_user_id(); list( $frei, $vor, $wann ) = mxtb_ki_frei( $uid ); if ( ! $frei ) { wp_send_json_error( 'Die nächste Auswertung ist ' . $wann . ' möglich.' ); }
 	$ein = mxan_einst( $uid ); if ( empty( $ein['q'] ) ) { wp_send_json_error( 'Du hast noch keine Daten für die KI freigegeben (Fortschritt → Meine Analyse → Einstellungen).' ); }
 	$in = mxtb_ki_daten( $uid ); if ( '' === $in ) { wp_send_json_error( 'Es sind noch keine freigegebenen Daten da. Prüfe unter „Meine Analyse“ → Einstellungen, ob Logbuch Zyklus, Stimmung und Traumjournal angehakt sind.' ); }
 	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 120 ); }
 	list( $ok, $txt ) = mxw_claude( mxtb_ki_system(), array( array( 'role' => 'user', 'content' => $in ) ), 1200, 'analyse' );
 	if ( ! $ok ) { wp_send_json_error( (string) $txt ); }
 	$txt = trim( str_replace( '**', '', (string) $txt ) );
+	if ( ! empty( $vor['text'] ) ) { $al = get_user_meta( $uid, 'mxtb_ki_alt', true ); $al = is_array( $al ) ? $al : array(); array_unshift( $al, array( 'text' => $vor['text'], 'ts' => (int) ( $vor['ts'] ?? 0 ) ) ); update_user_meta( $uid, 'mxtb_ki_alt', array_slice( $al, 0, 12 ) ); }
 	update_user_meta( $uid, 'mxtb_ki', array( 'text' => $txt, 'ts' => time() ) );
-	wp_send_json_success( array( 'html' => mxtb_ki_text_html( $txt ), 'stand' => wp_date( 'j. F Y, H:i' ) ) );
+	wp_send_json_success( array( 'html' => mxtb_ki_text_html( $txt ), 'stand' => wp_date( 'j. F Y, H:i' ), 'alt' => mxtb_ki_alt_html( $uid ) ) );
 } );
 // Text der KI als vier gleich gestaltete Kacheln (Heute, Was auffällt, Warum, Anregungen); ältere Texte ohne Überschriften bleiben Absätze
 function mxtb_ki_text_html( $t ) {
@@ -1749,15 +1750,45 @@ function mxtb_ki_text_html( $t ) {
 	}
 	return $h;
 }
+// Frühere Auswertungen: bei jeder neuen Auswertung rutscht die alte hierher (die letzten 12)
+function mxtb_ki_alt_html( $uid ) {
+	$al = get_user_meta( $uid, 'mxtb_ki_alt', true ); if ( ! is_array( $al ) || ! $al ) { return ''; }
+	$h = '<div style="margin-top:14px"><div style="font-weight:700;margin:0 0 6px">🗂️ Frühere Auswertungen</div>';
+	foreach ( $al as $a ) { if ( empty( $a['text'] ) ) { continue; } $h .= '<details style="margin:0 0 6px;border:1px solid #e3defa;border-radius:12px;padding:8px 12px;background:#fff"><summary style="cursor:pointer;font-weight:600">' . esc_html( wp_date( 'j. F Y, H:i', (int) ( $a['ts'] ?? 0 ) ) ) . '</summary><div style="margin-top:8px">' . mxtb_ki_text_html( $a['text'] ) . '</div></details>'; }
+	return $h . '</div>';
+}
+// Freigabe: wie viele Bereiche darf die KI lesen (Einstellung wird mit „Meine Analyse“ geteilt)
+function mxtb_ki_frei_stand( $uid ) {
+	$alle = array_keys( mxan_al_quellen() ); $e = mxan_einst( $uid ); $n = count( array_intersect( $alle, (array) $e['q'] ) );
+	if ( 0 === $n ) { return array( false, 'Noch nichts freigegeben: die KI liest nichts.' ); }
+	return array( $n === count( $alle ), $n === count( $alle ) ? 'Alles freigegeben.' : $n . ' von ' . count( $alle ) . ' Bereichen freigegeben.' );
+}
+add_action( 'wp_ajax_mxtb_ki_frei', function () {
+	check_ajax_referer( 'mxtb_ki' ); if ( ! mxtb_ki_ok() ) { wp_send_json_error( 'Nicht verfügbar.' ); }
+	$uid = get_current_user_id(); $e = mxan_einst( $uid ); $an = ! empty( $_POST['alle'] );
+	$q = array_values( array_diff( (array) $e['q'], array_keys( mxan_al_quellen() ) ) ); // Alma und Luna bleiben, wie sie sind
+	if ( $an ) { $q = array_values( array_unique( array_merge( $q, array_keys( mxan_al_quellen() ) ) ) ); }
+	update_user_meta( $uid, 'mxan_ok', array( 'q' => $q, 'profil' => (int) $e['profil'], 'auto' => (int) $e['auto'], 'ts' => time() ) );
+	if ( ! $e['auto'] || ! $q ) { delete_user_meta( $uid, 'mxan_an' ); } elseif ( ! empty( mxan_meta( $uid, 'mxan_t' )['ts'] ) ) { update_user_meta( $uid, 'mxan_an', 1 ); }
+	list( , $txt ) = mxtb_ki_frei_stand( $uid ); wp_send_json_success( array( 'txt' => $txt ) );
+} );
 function mxtb_ki_karte() {
 	if ( ! mxtb_ki_ok() ) { return ''; } $uid = get_current_user_id(); list( $frei, $d, $wann ) = mxtb_ki_frei( $uid ); $adm = user_can( $uid, 'manage_options' );
-	$h = '<div class="mxk-card" id="mxtb-ki" style="border:2px solid #7c4dff"><h3>✨ Deine persönliche Auswertung</h3>';
+	$n = wp_create_nonce( 'mxtb_ki' ); list( $alle, $stand ) = mxtb_ki_frei_stand( $uid ); $ein_url = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse' ) ) : admin_url();
+	$h = '<div class="mxk-card" id="mxtb-ki" style="border:2px solid #7c4dff"><h3 style="margin-top:0">✨ Deine persönliche Auswertung</h3>';
+	$h .= '<div style="background:#f3efff;border-left:4px solid #7c4dff;border-radius:10px;padding:10px 12px;margin:0 0 12px;line-height:1.5;font-size:.92em">Eine KI liest die Daten, die du freigegeben hast, und erklärt dir, was in deinem Logbuch zusammenhängt und warum. Sie arbeitet nur, wenn du auf den Knopf tippst. ' . ( $adm ? 'Du kannst sie so oft erstellen, wie du willst.' : 'Du kannst sie einmal alle 7 Tage erstellen.' ) . '</div>';
 	$h .= '<p id="mxtb-ki-s" class="mxk-small" style="margin:0 0 8px">' . ( ! empty( $d['text'] ) ? 'Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) : 'Noch keine Auswertung erstellt.' ) . '</p>';
 	$h .= '<div id="mxtb-ki-t">' . ( ! empty( $d['text'] ) ? mxtb_ki_text_html( $d['text'] ) : '' ) . '</div><p id="mxtb-ki-m" class="mxk-small" style="margin:6px 0"></p>';
-	if ( $frei ) { $h .= '<button type="button" class="mxk-btn" id="mxtb-ki-b" data-n="' . esc_attr( wp_create_nonce( 'mxtb_ki' ) ) . '">' . ( ! empty( $d['text'] ) ? '🔄 Neu auswerten' : '✨ Auswertung erstellen' ) . '</button>'; }
+	if ( $frei ) { $h .= '<button type="button" class="mxk-btn" id="mxtb-ki-b" data-n="' . esc_attr( $n ) . '">' . ( ! empty( $d['text'] ) ? '🔄 Neu auswerten' : '✨ Auswertung erstellen' ) . '</button>'; }
 	else { $h .= '<p class="mxk-small"><b>🌙 ' . esc_html( ucfirst( $wann ) ) . '.</b></p>'; }
-	$h .= '<details style="margin-top:10px"><summary class="mxk-small" style="cursor:pointer">Wie funktioniert das?</summary><p class="mxk-small" style="margin:6px 0 0">Eine KI (Claude) liest die Logbuch-Daten, die du unter „Meine Analyse“ → Einstellungen angehakt hast, und erklärt dir, was auffällt und warum. Sie arbeitet nur, wenn du auf den Knopf tippst; dafür werden diese Daten an die KI gesendet. ' . ( $adm ? 'Du kannst sie so oft erstellen, wie du willst.' : 'Du kannst sie einmal alle 7 Tage erstellen.' ) . '</p></details>';
-	$h .= '<script>(function(){var b=document.getElementById("mxtb-ki-b");if(!b)return;b.addEventListener("click",function(){var t=document.getElementById("mxtb-ki-t"),m=document.getElementById("mxtb-ki-m"),s=document.getElementById("mxtb-ki-s");b.disabled=true;m.textContent="Die KI schreibt gerade … das dauert etwa eine halbe Minute.";var f=new FormData();f.append("action","mxtb_ki");f.append("_ajax_nonce",b.getAttribute("data-n"));fetch("' . esc_js( admin_url( 'admin-ajax.php' ) ) . '",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){t.innerHTML=j.data.html;s.textContent="Stand: "+j.data.stand;m.textContent="";b.style.display="none"}else{m.textContent=(j&&j.data)?j.data:"Das hat nicht geklappt.";b.disabled=false}}).catch(function(){m.textContent="Keine Verbindung. Bitte versuche es noch einmal.";b.disabled=false})})})();</script></div>';
+	$h .= '<div style="margin-top:14px;border:1px solid #d9cffb;border-radius:12px;padding:10px 12px;background:#fff"><div style="font-weight:700;margin:0 0 6px">🔐 Was darf die KI lesen?</div>'
+		. '<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.4"><input type="checkbox" id="mxtb-ki-all" data-n="' . esc_attr( $n ) . '"' . ( $alle ? ' checked' : '' ) . ' style="width:20px;height:20px;margin:1px 0 0;flex:none"><span><b>Alle Daten freigeben</b><br><small>Haken weg = die KI liest nichts mehr. Gilt auch für „Meine Analyse“.</small></span></label>'
+		. '<p id="mxtb-ki-f" class="mxk-small" style="margin:8px 0 4px">' . esc_html( $stand ) . '</p>'
+		. '<p class="mxk-small" style="margin:0">Oder nur bestimmte Daten freigeben: <a href="' . esc_url( $ein_url ) . '"><b>Zu den Einstellungen →</b></a></p></div>';
+	$h .= '<div id="mxtb-ki-h">' . mxtb_ki_alt_html( $uid ) . '</div>';
+	$h .= '<script>(function(){var u="' . esc_js( admin_url( 'admin-ajax.php' ) ) . '",b=document.getElementById("mxtb-ki-b"),c=document.getElementById("mxtb-ki-all");'
+		. 'if(c){c.addEventListener("change",function(){var f=new FormData(),x=document.getElementById("mxtb-ki-f");f.append("action","mxtb_ki_frei");f.append("_ajax_nonce",c.getAttribute("data-n"));if(c.checked)f.append("alle","1");c.disabled=true;fetch(u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){c.disabled=false;x.textContent=(j&&j.success)?j.data.txt:"Das hat nicht geklappt."}).catch(function(){c.disabled=false;x.textContent="Keine Verbindung."})})}'
+		. 'if(!b)return;b.addEventListener("click",function(){var t=document.getElementById("mxtb-ki-t"),m=document.getElementById("mxtb-ki-m"),s=document.getElementById("mxtb-ki-s"),h=document.getElementById("mxtb-ki-h");b.disabled=true;m.textContent="Die KI schreibt gerade … das dauert etwa eine halbe Minute.";var f=new FormData();f.append("action","mxtb_ki");f.append("_ajax_nonce",b.getAttribute("data-n"));fetch(u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){t.innerHTML=j.data.html;s.textContent="Stand: "+j.data.stand;h.innerHTML=j.data.alt;m.textContent="";b.style.display="none"}else{m.textContent=(j&&j.data)?j.data:"Das hat nicht geklappt.";b.disabled=false}}).catch(function(){m.textContent="Keine Verbindung. Bitte versuche es noch einmal.";b.disabled=false})})})();</script></div>';
 	return $h;
 }
 // Auswertung: Zyklus zuerst (wie fühle ich mich in welcher Phase), dann was sonst auffällt, dann der Verlauf (Kurve und alle Tage).
