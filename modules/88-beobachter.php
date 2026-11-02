@@ -185,7 +185,48 @@ function mxbo_balken( $liste, $max_w = 40 ) {
 	return $h;
 }
 
+// Neue, übersichtliche Auswertung für den Reiter Aspekte: vier farbige Bereiche, wenig Zahlen, Sätze statt Tabellen
+function mxbo_auswertung_a( $uid ) {
+	$e = mxbo_alle( $uid ); $t0 = strtotime( mxbo_tag( time() ) . ' 12:00:00 UTC' ); $heute = mxbo_tag( time() );
+	$v7 = gmdate( 'Y-m-d', $t0 - 6 * DAY_IN_SECONDS ); $v30 = gmdate( 'Y-m-d', $t0 - 29 * DAY_IN_SECONDS );
+	$map = get_user_meta( $uid, 'mxoa_map', true ); $map = is_array( $map ) ? $map : array();
+	$n0 = 0; $n7 = 0; $n30 = 0; $top = array(); $sit = array(); $std = array_fill( 0, 24, 0 );
+	foreach ( $e as $x ) {
+		if ( ! is_array( $x ) || 'a' !== ( $x['k'] ?? '' ) ) { continue; } $d = mxbo_tag( $x['ts'] );
+		if ( $d === $heute ) { $n0++; } if ( $d >= $v7 ) { $n7++; }
+		if ( $d >= $v30 ) { $n30++; $w = (string) ( $x['w'] ?? '' ); if ( '' !== $w ) { $ob = mxbo_ober( $w, $map ); $top[ $ob ] = ( $top[ $ob ] ?? 0 ) + 1; } foreach ( mxbo_sit_teile( $x['o'] ?? '' ) as $sq ) { $sit[ $sq ] = ( $sit[ $sq ] ?? 0 ) + 1; } $std[ (int) wp_date( 'G', (int) $x['ts'] ) ]++; }
+	}
+	arsort( $top ); arsort( $sit ); $top5 = array_slice( $top, 0, 5, true ); $sit3 = array_slice( $sit, 0, 3, true );
+	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxbo-sec ' . $cls . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
+	$css = '<style>.mxbo-sec.s-trg{--c1:#d97706;--c2:#f5d199;--c3:#fff6e8}.mxbo-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.mxbo-kp div{background:#fff;border:1px solid var(--c2);border-radius:14px;padding:12px 6px;text-align:center}.mxbo-kp b{display:block;font-size:28px;line-height:1.1;color:var(--c1)}.mxbo-kp small{font-size:13px;color:#5a567a}.mxbo-aus-s{margin:0 0 12px;font-size:16px;line-height:1.5;color:#14112b}</style>';
+	// 1) Überblick
+	$ue = '<div class="mxbo-kp"><div><b>' . $n0 . '</b><small>Heute</small></div><div><b>' . $n7 . '</b><small>Letzte 7 Tage</small></div><div><b>' . $n30 . '</b><small>Letzte 30 Tage</small></div></div><p class="mxbo-q" style="margin:0 0 10px">Anzahl deiner Aspektwechsel.</p>';
+	if ( $top ) { $k1 = key( $top ); $ue .= '<p class="mxbo-aus-s">In den letzten 30 Tagen warst du am häufigsten <b>' . esc_html( $k1 ) . '</b> (' . (int) $top[ $k1 ] . ' mal).</p>'; }
+	else { $ue .= '<p class="mxbo-aus-s">Sobald du Aspekte mit Namen einträgst, siehst du hier, welcher dich am häufigsten begleitet.</p>'; }
+	$out = $css . $sec( 's-neu', '📊 Dein Überblick', $ue );
+	// 2) Aspekte
+	$as = '';
+	if ( $top5 ) { $as .= '<p class="mxbo-q" style="margin:0 0 6px">Deine häufigsten Aspekte, zusammengefasst nach Oberaspekt (letzte 30 Tage):</p>' . mxbo_balken( $top5 ); }
+	if ( $sit3 ) { $as .= '<p class="mxbo-aus-s" style="margin-top:12px">📍 Am häufigsten wechselst du bei: <b>' . esc_html( implode( ', ', array_keys( $sit3 ) ) ) . '</b>.</p>'; }
+	if ( $n30 >= 5 ) { $b = array_keys( $std, max( $std ) ); $as .= '<p class="mxbo-aus-s">🕐 Die meisten Wechsel bemerkst du gegen <b>' . (int) $b[0] . ' Uhr</b>.</p>'; }
+	if ( '' === $as ) { $as = '<p class="mxbo-q">Hier erscheinen deine Aspekte, sobald du ein paar Wechsel eingetragen hast.</p>'; }
+	$out .= $sec( 's-heute', '🎭 Deine Aspekte', $as );
+	// 3) Trigger
+	if ( mxbo_t_ok() ) {
+		$ta = array(); $tp = array(); $tn = 0;
+		foreach ( mxbo_t_alle() as $r ) { if ( $r['d'] < $v30 ) { continue; } $tn++; foreach ( (array) $r['t']['a'] as $a ) { if ( '' !== (string) $a ) { $ta[ $a ] = ( $ta[ $a ] ?? 0 ) + 1; } } if ( '' !== (string) $r['t']['asp'] ) { $ob = mxbo_ober( $r['t']['asp'], $map ); $tp[ $ob ] = ( $tp[ $ob ] ?? 0 ) + 1; } }
+		arsort( $ta ); arsort( $tp ); $tg = '';
+		if ( $tn ) { $tg .= '<p class="mxbo-aus-s">In den letzten 30 Tagen hast du <b>' . $tn . ( 1 === $tn ? ' Trigger' : ' Trigger' ) . '</b> eingetragen.</p>'; }
+		if ( $ta ) { $tg .= '<p class="mxbo-aus-s">⚡ Das löst dich am häufigsten aus: <b>' . esc_html( implode( ', ', array_keys( array_slice( $ta, 0, 3, true ) ) ) ) . '</b>.</p>'; }
+		if ( $tp ) { $tg .= '<p class="mxbo-aus-s">🎭 Dann reagiert meistens: <b>' . esc_html( implode( ', ', array_keys( array_slice( $tp, 0, 3, true ) ) ) ) . '</b>.</p>'; }
+		if ( '' === $tg ) { $tg = '<p class="mxbo-q">Sobald du Trigger einträgst, siehst du hier, was dich am häufigsten auslöst und welcher Aspekt dann reagiert.</p>'; }
+		$out .= $sec( 's-trg', '⚡ Deine Trigger', $tg );
+	}
+	// 4) Selbsterkenntnis (Rückblick, Muster erkennen)
+	return $out . mxbo_a_selbst( $uid );
+}
 function mxbo_auswertung_html( $uid, $g = 'a' ) {
+	if ( 'a' === $g ) { return mxbo_auswertung_a( $uid ); }
 	$e = mxbo_alle( $uid ); $arten = mxbo_arten(); $ks = mxbo_gruppen()[ $g ]; $t0 = strtotime( mxbo_tag( time() ) . ' 12:00:00 UTC' );
 	$von = gmdate( 'Y-m-d', $t0 - 29 * DAY_IN_SECONDS );
 	$h = '<h3>Letzte 7 Tage</h3><table class="mxbo-tab"><tr><th>Tag</th>';
@@ -999,7 +1040,7 @@ function mxbo_html() {
 		. '<div class="mxbo-nav" role="tablist"><button type="button" data-t="aspekte">🎭 Aspekte</button><button type="button" data-t="spruenge">🔀 Realitätssprünge</button>' . apply_filters( 'mxbo_nav_extra', '', $uid ) . '</div>'
 		. '<div class="mxbo-pane" data-t="aspekte">' . $sub6
 		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_bal( mxbo_a_eintragen( $uid ) ) . '</div><div class="mxbo-sp" data-s="glaub">' . mxbo_bal( mxbo_glaub_pane( $uid ) ) . '</div><div class="mxbo-sp" data-s="fuehr">' . mxbo_bal( mxbo_fuehr_pane( $uid ) ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_bal( mxbo_a_wissen() ) . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_bal( mxbo_a_werkzeug() ) . '</div>'
-		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-a">' . mxbo_bal( mxbo_auswertung_html( $uid, 'a' ) ) . '</div>' . ( mxbo_t_ok() ? '<div class="mxbo-card hell"><h3>⚡ Trigger-Auswertung</h3><div id="mxbo-t-aus">' . mxbo_t_aus_html( $uid ) . '</div></div>' : '' ) . mxbo_bal( mxbo_a_selbst( $uid ) ) . '</div>' . '' . '</div>'
+		. '<div class="mxbo-sp" data-s="auswertung"><div id="mxbo-aus-a">' . mxbo_bal( mxbo_auswertung_html( $uid, 'a' ) ) . '</div></div>' . '' . '</div>'
 		. '<div class="mxbo-pane" data-t="spruenge">' . $sub
 		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_bal( mxbo_s_eintragen( $uid ) ) . '</div>' . ( $erl ? '<div class="mxbo-sp" data-s="erlebt">' . mxbo_bal( mxer_pane( $uid ) ) . '</div>' : '' ) . '<div class="mxbo-sp" data-s="wissen">' . mxbo_bal( mxbo_s_wissen() ) . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_bal( mxbo_s_werkzeug() ) . '</div>'
 		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_bal( mxbo_auswertung_html( $uid, 's' ) ) . '</div></div>' . '' . '</div>' . apply_filters( 'mxbo_panes_extra', '', $uid )
