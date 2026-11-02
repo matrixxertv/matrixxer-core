@@ -11,7 +11,7 @@ if ( ! function_exists( 'mxco_url' ) ) { return; }
 // Auswahllisten
 // ---------------------------------------------------------------------------
 function mxtr_arten() {
-	return array( 'traum' => 'Traum', 'klar' => 'Klartraum', 'astral' => 'Astralreise', 'hypno_s' => 'Hypnagog: etwas gesehen', 'hypno_h' => 'Hypnagog: etwas gehört', 'hypno' => 'Hypnagoger Zustand (allgemein)', 'nichts' => 'Nichts erinnert' );
+	return array( 'traum' => 'Traum', 'klar' => 'Klartraum', 'praeluzid' => 'Präluzid (kurz davor)', 'tzeichen' => 'Traum mit Traumzeichen', 'astral' => 'Astralreise', 'hypno_s' => 'Hypnagog: etwas gesehen', 'hypno_h' => 'Hypnagog: etwas gehört', 'hypno' => 'Hypnagoger Zustand (allgemein)', 'nichts' => 'Nichts erinnert' );
 }
 function mxtr_stimmungen() {
 	return array( 1 => '&#128532; Schwer', 2 => '&#128564; Müde', 3 => '&#128578; Okay', 4 => '&#128522; Gut', 5 => '&#129321; Strahlend' );
@@ -266,7 +266,7 @@ function mxtr_seq_sync( $uid, $tag ) { if ( function_exists( 'mxdr_nach_speicher
 	global $wpdb; $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s ORDER BY id ASC', $uid, $tag ) );
 	$eid = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
 	if ( ! $rows ) { if ( $eid ) { $wpdb->delete( mxtr_t( 'eintrag' ), array( 'id' => $eid ) ); } return; }
-	$prio = array( 'klar' => 6, 'astral' => 5, 'traum' => 4, 'hypno_s' => 3, 'hypno_h' => 3, 'hypno' => 2, 'nichts' => 1 ); $art = 'nichts'; $kl = 0; $st = 0; $es = ''; $tags = array(); $tx = array(); $ein = array(); $nacht = false; $mittag = false; $n = count( $rows ); $i = 0;
+	$prio = array( 'klar' => 6, 'astral' => 5, 'praeluzid' => 5, 'tzeichen' => 4, 'traum' => 4, 'hypno_s' => 3, 'hypno_h' => 3, 'hypno' => 2, 'nichts' => 1 ); $art = 'nichts'; $kl = 0; $st = 0; $es = ''; $tags = array(); $tx = array(); $ein = array(); $nacht = false; $mittag = false; $n = count( $rows ); $i = 0;
 	foreach ( $rows as $r ) {
 		$i++; if ( ( $prio[ $r->art ] ?? 0 ) > ( $prio[ $art ] ?? 0 ) ) { $art = $r->art; } $kl = max( $kl, (int) $r->klarheit ); if ( (int) $r->stimmung ) { $st = (int) $r->stimmung; } if ( '' !== (string) $r->essenz ) { $es = $r->essenz; }
 		foreach ( array_filter( explode( ',', (string) $r->tags ) ) as $g ) { $tags[ $g ] = 1; }
@@ -750,7 +750,7 @@ function mxtr_form_html( $uid, $tag, $r = null ) {
 }
 function mxtr_schnell_html( $uid, $heute ) {
 	$n = (int) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) );
-	return '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>Traumjournal: neuer Eintrag</h3><p class="mxk-small">' . ( $n ? 'Heute schon ' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) . '. Einen weiteren Traum, Mittagsschlaf oder Hypnagog-Moment trägst du als neuen Eintrag ein. Mehrere Szenen in einem Traum sind Sequenzen.' : 'Jeder Traum, Mittagsschlaf und Hypnagog-Moment ist ein eigener Eintrag. Mehrere Szenen in einem Traum trägst du als Sequenzen ein. Ein paar Worte reichen.' ) . '</p>'
+	return '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>✍️ Neuer Eintrag</h3>'
 		. mxtr_nacht_vorsatz_html( $uid, $heute ) . mxtr_seq_form( $uid, $heute ) . '</div>';
 }
 function mxtr_html( $uid, $teil = 'alles' ) {
@@ -774,13 +774,15 @@ function mxtr_html( $uid, $teil = 'alles' ) {
 	$rit = 'traum' === $teil ? '' : mxtr_vorsatz_html( $uid ); $va = 'traum' === $teil ? '' : (string) ( $GLOBALS['mxtr_va'] ?? '' );
 	$tab = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : ( $m || isset( $_GET['datum'] ) || isset( $_GET['details'] ) ? 'traum' : ( ( function_exists( 'mxnl_stunde' ) ? mxnl_stunde() : (int) current_time( 'G' ) ) >= 15 ? 'intention' : 'traum' ) ); if ( ! empty( $GLOBALS['mxnl_tab'] ) ) { $tab = 'intention'; }
 	$sid = (int) ( $_GET['sid'] ?? 0 ); $sr = $sid ? $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE id=%d AND user_id=%d', $sid, $uid ) ) : null; if ( $sr ) { $ed = true; $tag = $sr->tag; }
-	if ( $ed ) { $h .= '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">← Abbrechen</a></p>' . mxtr_form_html( $uid, $tag, $sr ); }
+	if ( ! empty( $GLOBALS['mxtr_nur_liste'] ) ) { $h = ''; }
+	elseif ( $ed ) { $h .= '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">← Abbrechen</a></p>' . mxtr_form_html( $uid, $tag, $sr ); }
 	elseif ( 'traum' === $teil ) { $h .= mxtr_schnell_html( $uid, $heute ); }
 	else {
 	$h .= '<style>.mxtr-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:12px 0}.mxtr-duo .mxk-card{margin:0}.mxtr-tabs{display:none}.mxtr-tabs button{flex:1;padding:12px 8px;border:2px solid #5b34d1;border-radius:14px;background:#fff;color:#14112b;font-weight:700;font-size:1rem;cursor:pointer}.mxtr-duo[data-tab=traum] .mxtr-tabs [data-t=traum],.mxtr-duo[data-tab=intention] .mxtr-tabs [data-t=intention]{background:#5b34d1;color:#fff}@media(max-width:860px){.mxtr-duo{display:block}.mxtr-tabs{display:flex;gap:8px;margin-bottom:12px}.mxtr-col{display:none}.mxtr-duo[data-tab=traum] .mxtr-c-traum,.mxtr-duo[data-tab=intention] .mxtr-c-int{display:block}}</style>'
 		. '<div class="mxtr-duo" data-tab="' . esc_attr( $tab ) . '"><div class="mxtr-tabs"><button type="button" data-t="traum" onclick="this.closest(\'.mxtr-duo\').setAttribute(\'data-tab\',\'traum\')">Traum eintragen</button><button type="button" data-t="intention" onclick="this.closest(\'.mxtr-duo\').setAttribute(\'data-tab\',\'intention\')">Intention setzen</button></div>'
 		. '<div class="mxtr-col mxtr-c-traum">' . mxtr_schnell_html( $uid, $heute ) . '</div><div class="mxtr-col mxtr-c-int">' . $rit . '</div></div>' . $va;
 	}
+	if ( ! empty( $GLOBALS['mxtr_nur_form'] ) ) { return $h; }
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d ORDER BY tag DESC, id DESC LIMIT 800', $uid ) ); $arten = mxtr_arten(); $wl = mxtr_wann(); $nr = array(); $ges = array();
 	foreach ( array_reverse( (array) $rows ) as $r ) { $k0 = $r->tag . '|' . $r->wann; $ges[ $k0 ] = ( $ges[ $k0 ] ?? 0 ) + 1; $nr[ (int) $r->id ] = $ges[ $k0 ]; }
 	$vs = array(); foreach ( mxtr_vorsaetze( $uid, 400 ) as $vr ) { $vs[ gmdate( 'Y-m-d', strtotime( $vr->tag . ' +1 day' ) ) ] = $vr; }
@@ -802,7 +804,7 @@ function mxtr_html( $uid, $teil = 'alles' ) {
 		foreach ( $kn as $k => $x ) { $h .= '<div class="mxtr-kp" data-k="' . $k . '"' . ( 'alle' === $k ? '' : ' hidden' ) . '>' . ( $x[1] ? mxco_gruppiert( $x[1] ) : '' ) . '</div>'; }
 		$h .= '<script>(function(){var t=document.querySelector(".mxtr-kt");if(!t)return;t.addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(!b||b.disabled)return;var k=b.getAttribute("data-k");t.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});document.querySelectorAll(".mxtr-kp").forEach(function(p){p.hidden=p.getAttribute("data-k")!==k})})})();</script></div></details>';
 	}
-	$h .= $oben;
+	if ( empty( $GLOBALS['mxtr_nur_liste'] ) ) { $h .= $oben; }
 	if ( 'traum' !== $teil ) { $h .= '<details class="mxtr-z"><summary><span>Auswertung<small>Muster, Statistik, Traumzeichen</small></span></summary><div class="zin">' . mxtr_auswertung( $uid ) . mxtr_zeichen_html( $uid ) . '</div></details>'; }
 	$exp = function ( $f, $l ) { return '<form method="post" class="mxbd-f" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_export"><input type="hidden" name="fmt" value="' . $f . '">' . wp_nonce_field( 'mxtr_export', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm">' . $l . '</button></form>'; };
 	$fuss = '<div class="mxk-card mxbd-fuss"><form method="post" class="mxbd-f" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_einst">' . wp_nonce_field( 'mxtr_einst', '_wpnonce', true, false )
