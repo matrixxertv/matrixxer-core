@@ -59,7 +59,7 @@ add_action( 'wp_ajax_mxfd_antw', function () {
 function mxfd_kurz( $t, $n ) { $t = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $t ) ) ); if ( function_exists( 'mb_strimwidth' ) ) { return mb_strimwidth( $t, 0, $n, '…' ); } return strlen( $t ) > $n ? substr( $t, 0, $n ) . '…' : $t; }
 
 // "Alles": neueste Beiträge aus Austausch und 52 Wochen gemischt
-function mxfd_alles( $uid ) {
+function mxfd_alles( $uid, $mit_btn = true ) {
 	global $wpdb; $per = 12; $n = max( 1, min( 8, (int) ( $_GET['as'] ?? 1 ) ) ); $lim = $per * $n + 1; $items = array();
 	$themen = function_exists( 'mxax_themen' ) ? mxax_themen() : array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT e.id, e.user_id, e.woche, e.text, e.datum, GREATEST(e.datum, COALESCE((SELECT MAX(a.datum) FROM ' . mxco_t( 'antwort' ) . ' a WHERE a.eintrag_id=e.id), e.datum)) AS akt FROM ' . mxco_t( 'eintrag' ) . ' e WHERE e.geteilt=1 ORDER BY akt DESC LIMIT %d', $lim ) ) as $e ) {
@@ -76,7 +76,7 @@ function mxfd_alles( $uid ) {
 	}
 	usort( $items, function ( $a, $b ) { return $b['ts'] <=> $a['ts']; } );
 	$more = count( $items ) > $per * $n; $items = array_slice( $items, 0, $per * $n );
-	$h = mxfd_css() . '<a class="mxfd-schreib" href="' . esc_url( mxco_url( array( 'ansicht' => 'austausch', 'neu' => 1 ) ) . '#mxax' ) . '">&#9997;&#65039; Neuen Beitrag schreiben</a>';
+	$h = mxfd_css() . ( $mit_btn ? '<a class="mxfd-schreib" href="' . esc_url( mxco_url( array( 'ansicht' => 'austausch', 'neu' => 1 ) ) . '#mxax' ) . '">&#9997;&#65039; Neuen Beitrag schreiben</a>' : '' );
 	if ( ! $items ) { return $h . '<div class="mxk-card"><p>Noch nichts hier. Schreib den ersten Beitrag!</p></div>'; }
 	$lk = function_exists( 'mxlk_btn' );
 	foreach ( $items as $x ) {
@@ -92,7 +92,7 @@ function mxfd_alles( $uid ) {
 			. ( $lk ? mxlk_btn( $w ? 'e' : 'ap', $x['id'], $x['own'], $uid ) : '' )
 			. '<p class="mxfd-n"><button type="button" class="mxfd-tg">' . ( $x['n'] ? '<em style="font-style:normal">&#128172; ' . (int) $x['n'] . ( 1 === $x['n'] ? ' Antwort' : ' Antworten' ) . ' · </em>' : '' ) . '<span>Lesen und antworten &rsaquo;</span></button></p></div>';
 	}
-	if ( $more ) { $h .= '<a class="mxfd-mehr" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'as' => $n + 1 ) ) ) . '">Mehr anzeigen</a>'; }
+	if ( $more ) { $h .= '<a class="mxfd-mehr" href="' . esc_url( mxco_url( array( 'ansicht' => 'austausch', 'as' => $n + 1 ) ) . '#mxax' ) . '">Mehr anzeigen</a>'; }
 	return $h . mxfd_js();
 }
 

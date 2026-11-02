@@ -610,9 +610,10 @@ function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
 	if ( $wochen ) { $namen = array( 'woche' => 'Meine Woche' ); }
 	else {
 		$namen = apply_filters( 'mxco_panes_namen', array( 'neueste' => 'Neueste Beiträge', 'lesen' => 'Community-Beiträge' ) );
-		$namen = array_merge( array( 'neueste' => 'Alles' ), isset( $namen['austausch'] ) ? array( 'austausch' => 'Austausch' ) : array() ) + $namen; unset( $namen['lesen'] ); // 52 Wochen ist jetzt eine Kachel im Austausch
+		if ( isset( $namen['austausch'] ) ) { $namen = array( 'austausch' => 'Austausch' ); } // Alles und Austausch sind eine Seite (Themen-Kacheln filtern)
+		else { $namen = array( 'neueste' => 'Alles' ) + $namen; unset( $namen['lesen'] ); }
 		if ( 'lesen' === $aktiv && isset( $_GET['p'] ) && 'community' === $_GET['p'] && isset( $namen['austausch'] ) ) { $aktiv = 'austausch'; $_GET['thema'] = 'woche52'; }
-		if ( 'lesen' === $aktiv ) { $aktiv = 'neueste'; }
+		if ( 'lesen' === $aktiv ) { $aktiv = isset( $namen['austausch'] ) ? 'austausch' : 'neueste'; }
 	}
 	$tabs = '<style>.mxco-pt{display:flex;gap:6px;margin:0 0 14px;padding:8px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxco-pt a{flex:1 1 0;min-width:0;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:15px;line-height:1.15}.mxco-pt a.on{background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;border-color:#e9cf86!important;color:#241800!important}</style><div class="mxco-pt" id="mxco-pt">';
 	foreach ( $namen as $k => $n ) { $tabs .= '<a href="' . esc_url( mxco_url( 'neueste' === $k ? array( 'ansicht' => 'lesen' ) : ( 'lesen' === $k ? array( 'ansicht' => 'lesen', 'p' => 'community' ) : array( 'ansicht' => $k ) ) ) ) . '" data-p="' . $k . '" class="' . ( $k === $aktiv ? 'on' : '' ) . '">' . esc_html( $n ) . '</a>'; }

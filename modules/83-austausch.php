@@ -166,6 +166,8 @@ function mxax_html( $uid ) {
 	if ( function_exists( 'mxlk_themen_reihe' ) ) { $h .= mxlk_themen_reihe( $w52 ? 'woche52' : $f, $uid ); }
 	if ( $w52 ) { $ws = function_exists( 'mxco_weeks' ) ? mxco_weeks() : array(); return $h . mxfd_feed52( $uid, $ws, count( (array) mxco_stand( $uid ) ) ) . '</div>'; }
 	if ( function_exists( 'mxem_karte' ) ) { $h .= mxem_karte( 'austausch' ); }
+	// "Alle Themen": ein gemeinsamer Feed aus Austausch und 52 Wochen (früher der Reiter "Alles")
+	if ( '' === $f && function_exists( 'mxfd_alles' ) ) { return $h . mxfd_alles( $uid, false ) . '</div>'; }
 	$n = max( 1, min( 10, (int) ( $_GET['aseite'] ?? 1 ) ) ); $per = 10;
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxax_t( 'post' ) . ( $f ? ' WHERE geloescht IS NULL AND thema=%s' : ' WHERE geloescht IS NULL AND %s=%s' ) . ' ORDER BY datum DESC LIMIT %d', $f ? array( $f, $per * $n + 1 ) : array( '1', '1', $per * $n + 1 ) ) );
 	$more = count( $rows ) > $per * $n; $rows = array_slice( $rows, 0, $per * $n ); $lk = function_exists( 'mxlk_btn' );
