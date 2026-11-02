@@ -1592,6 +1592,24 @@ function mxtb_muster() {
 				}
 			}
 		}
+		// 1b. Träume und Zyklus
+		$td = mxtb_traum_daten();
+		$h .= '<div class="mxtb-ab">💭 Träume und Zyklus</div>';
+		if ( $td['n'] < 5 ) { $h .= '<p class="mxk-small">Dafür fehlen noch Traumeinträge (bisher ' . (int) $td['n'] . ' Nächte). Trage auch Nächte ein, an die du dich nicht erinnerst („Nichts erinnert“), sonst fehlt der Vergleich.</p>'; }
+		else {
+			$zl = function ( $titel, $z, $c ) {
+				if ( ! $z['tage'] ) { return ''; } $pc = function ( $n ) use ( $z ) { return round( 100 * $n / $z['tage'] ) . ' %'; };
+				$chips = array( 'Erinnert' => $z['erinnert'], 'Keine Erinnerung' => $z['nichts'], 'Viel geträumt' => $z['viel'], 'Wirr' => $z['wirr'], 'Klar' => $z['klar'] ); $t = '';
+				foreach ( $chips as $l => $n ) { $t .= '<span class="c">' . esc_html( $l ) . '<i>' . $pc( $n ) . '</i></span>'; }
+				return '<div class="mxtb-fr" style="display:block"><div class="t"><small>' . (int) $z['tage'] . ' Nächte</small><b>' . esc_html( $titel ) . '</b></div><div class="mxtb-cr" style="border:0;margin:6px 0 0;padding:0">' . $t . '</div></div>';
+			};
+			$pn2 = mxtb_phasen(); $zz = '';
+			foreach ( $td['ph'] as $pk => $z ) { $zz .= $zl( ( mxtb_phase_fach()[ $pk ] ?? $pn2[ $pk ] ) . ' (' . $pn2[ $pk ] . ')', $z, '' ); }
+			if ( '' !== $zz ) { $h .= '<div class="mxtb-kc vi"><div class="kh">🌙 Nach Zyklusphase<small>Wie oft du dich an Träume erinnerst, in jeder Phase</small></div><div class="kb">' . $zz . '</div></div>'; }
+			$zv = $zl( 'Vortag: Stimmung schwer oder mau', $td['st']['schwer'], '' ) . $zl( 'Vortag: Stimmung gut oder super', $td['st']['gut'], '' ) . $zl( 'Vortag mit Beschwerden', $td['ko']['mit'], '' ) . $zl( 'Vortag ohne Beschwerden', $td['ko']['ohne'], '' );
+			if ( '' !== $zv ) { $h .= '<div class="mxtb-kc vi"><div class="kh">🌤 Nach dem Vortag<small>Wie die Nacht nach einem leichten oder schweren Tag war</small></div><div class="kb">' . $zv . '</div></div>'; }
+			$h .= '<p class="mxk-small">Wirr = Gefühl „Verwirrung“ angekreuzt. Viel = zwei oder mehr Träume oder ein langer Eintrag. Phasen mit weniger als 5 Nächten sind noch nicht aussagekräftig.</p>';
+		}
 		// 2. Was sonst auffällt
 		$gut = array(); $schl = array();
 		$zeile = function ( $txt, $diff, $mit, $ohne ) use ( $pkt ) {
