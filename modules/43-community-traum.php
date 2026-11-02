@@ -341,9 +341,8 @@ function mxtr_seq_form( $uid, $tag, $r = null ) {
 	); $tl = ''; $pp = '';
 	foreach ( $pan as $i => $x ) { $on = ! empty( $x[3] ); $tl .= '<button type="button" class="mxtr-tb' . ( $on ? ' on' : '' ) . '" data-i="' . $i . '"><span>' . $x[0] . '</span>' . esc_html( $x[1] ) . '</button>'; $pp .= '<div class="mxtr-pg mxtr-pgi' . $i . '"' . ( $on ? '' : ' hidden' ) . '>' . $x[2] . '</div>'; }
 	$h = mxtr_seq_js() . '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_speichern">' . wp_nonce_field( 'mxtr_speichern', '_wpnonce', true, false ) . ( $r ? '<input type="hidden" name="sid" value="' . (int) $r->id . '">' : '' )
-		. '<div class="mxtr-dz"><label>Datum<br><input type="date" name="datum" value="' . esc_attr( $tag ) . '" min="' . esc_attr( $min ) . '" max="' . esc_attr( $heute ) . '"></label><label>Wann war es?<br>' . $sel( 'wann', mxtr_wann(), $wann ) . '</label><label>Uhrzeit (freiwillig)<br><input type="time" name="uhr" value="' . esc_attr( $r ? (string) $r->uhr : '' ) . '"></label></div>'
+		. '<div class="mxtr-dz"><label>Datum<br><input type="date" name="datum" value="' . esc_attr( $tag ) . '" min="' . esc_attr( $min ) . '" max="' . esc_attr( $heute ) . '"></label><label>Wann war es?<br>' . $sel( 'wann', mxtr_wann(), $wann ) . '</label><label>Uhrzeit (freiwillig)<br><input type="time" name="uhr" value="' . esc_attr( $r ? (string) $r->uhr : '' ) . '"></label><label>Was war es?<br>' . $sel( 'art', $arten, $art ) . '</label></div>'
 		. '<p class="mxk-small" style="margin:6px 0 10px"><b class="mxtr-nl"></b></p>'
-		. '<p class="mxk-small mxtr-lab">Was war es? ' . $sel( 'art', $arten, $art ) . '</p>'
 		. '<div class="mxtr-sqs">' . $sqh . '</div><p style="margin:6px 0 0"><button type="button" class="mxtr-sqadd">+ Weitere Traumsequenz</button></p>'
 		. '<div class="mxtr-tl">' . $tl . '</div>' . $pp
 		. '<div class="mxtr-bt"><button class="mxk-btn">' . ( $r ? 'Eintrag aktualisieren' : 'Eintrag speichern' ) . '</button>' . ( $r ? '' : '<button class="mxk-btn mxk-btn2" name="nichts" value="1" formnovalidate>Nichts erinnert</button>' ) . '</div>' . mxtr_alma_html( $hat ? $tag : '' ) . '</form>';
@@ -430,7 +429,7 @@ function mxtr_nacht_vorsatz_html( $uid, $traum_tag ) {
 	$v = mxtr_nacht_vorsatz( $uid, $traum_tag );
 	if ( ! $v || '' === trim( (string) $v->text ) ) { return ''; }
 	$typ = mxtr_vtypen()[ $v->art ] ?? '';
-	return '<div class="mxtr-nachtint" style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#f3efff;border:1px solid #d4c8f5"><p class="mxk-small" style="margin:0 0 4px">Gestern Abend wolltest du' . ( $typ ? ' (' . esc_html( $typ ) . ')' : '' ) . ':</p><p style="margin:0"><b>„' . esc_html( $v->text ) . '“</b></p><p class="mxk-small" style="margin:6px 0 0">Passend dazu eintragen, was du erlebt hast — oder ehrlich „nichts erinnert“.</p></div>';
+	return '<div class="mxtr-nachtint" style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#f3efff;border:1px solid #d4c8f5"><p class="mxk-small" style="margin:0 0 4px">Gestern Abend wolltest du' . ( $typ ? ' (' . esc_html( $typ ) . ')' : '' ) . ':</p><p style="margin:0"><b>„' . esc_html( $v->text ) . '“</b></p></div>';
 }
 add_action( 'admin_post_mxtr_vorsatz', function () {
 	mxco_need_login(); check_admin_referer( 'mxtr_vorsatz' );
@@ -476,12 +475,12 @@ function mxtr_vorsatz_html( $uid ) {
 	$abend = mxtr_vorsatz_abend(); $heute = current_time( 'Y-m-d' ); $v = mxtr_vorsaetze( $uid, 400 ); $arten = mxtr_arten(); $typen = mxtr_vtypen(); $akt = null;
 	foreach ( $v as $r ) { if ( $r->tag === $abend ) { $akt = $r; break; } }
 	$z = mxtr_zeichen_namen( $uid );
-	$h = '<div class="mxk-card mxtr-rit" id="traumritual"><h3>🌙 Meine Intention</h3>';
+	$h = '<div class="mxk-card mxtr-rit" id="traumritual"><h3>🌙 Meine Intention</h3><style>.mxtr-rit .mxtr-mehr{border:0!important;padding:0!important;margin:0!important;background:none!important;box-shadow:none!important}</style><p class="mxk-small" style="margin:0 0 10px">Setz dir vor dem Einschlafen eine klare Absicht: Sie richtet deinen Geist aus und erhöht die Chance, im Traum bewusst zu werden.</p>';
 	if ( $akt ) { $h .= '<p class="mxtr-heute">Gesetzt für ' . ( $abend === $heute ? 'heute Nacht' : 'den ' . esc_html( date_i18n( 'j. F', strtotime( $abend ) ) ) ) . ' (' . esc_html( $typen[ $akt->art ] ?? '' ) . '): <b>„' . esc_html( $akt->text ) . '“</b></p>' . mxtr_vlinks_html( $akt->art ); }
 	$h .= '<div class="mxtr-mehr">'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_vorsatz">' . wp_nonce_field( 'mxtr_vorsatz', '_wpnonce', true, false )
 		. '<div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin:0 0 8px">' . '<input type="date" name="datum" aria-label="Für den Abend vom" title="Für den Abend vom" value="' . esc_attr( $abend ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '" style="width:auto;font-size:16px;padding:9px">' . '<select name="vart" required aria-label="Wofür" style="width:100%;min-width:0;box-sizing:border-box;font-size:16px;padding:10px"><option value="">Wofür? Bitte wählen …</option>' . implode( '', array_map( function ( $kk, $ll ) use ( $akt ) { return '<option value="' . esc_attr( $kk ) . '"' . ( $akt && $akt->art === $kk ? ' selected' : '' ) . '>' . esc_html( $ll ) . '</option>'; }, array_keys( $typen ), array_values( $typen ) ) ) . '</select></select></div>'
-		. '<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" name="vtext" placeholder="Deine Intention in eigenen Worten" maxlength="400" style="flex:1 1 220px;min-width:0;box-sizing:border-box;font-size:16px" value="' . esc_attr( $akt ? $akt->text : '' ) . '" autocomplete="off" aria-label="Intention"><button class="mxk-btn" style="padding:9px 16px;min-height:0">Intention gesetzt</button></div></form></div>';
+		. '<div style="display:grid;gap:8px"><input type="text" name="vtext" placeholder="Deine Intention in eigenen Worten" maxlength="400" style="width:100%;min-width:0;box-sizing:border-box;font-size:16px" value="' . esc_attr( $akt ? $akt->text : '' ) . '" autocomplete="off" aria-label="Intention"><button class="mxk-btn" style="width:100%;padding:11px 16px;min-height:0">Intention gesetzt</button></div></form></div>';
 	if ( empty( $GLOBALS['mxtr_ohne_verlauf'] ) ) { $h .= mxtr_vorsatz_verlauf( $v ); }
 	if ( empty( $GLOBALS['mxtr_ohne_verlauf'] ) ) {
 	$GLOBALS['mxtr_va'] = mxtr_vorsatz_auswertung( $v );
