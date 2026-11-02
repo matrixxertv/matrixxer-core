@@ -712,7 +712,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$h = '<div class="mxtb-kopf"><div class="mxtb-k1"><b>🔒 Logbuch</b><span>Nur für dich</span></div>'
 		. '<div class="mxtb-k2"><a class="p" href="' . esc_url( mxtb_url( array( 'd' => $gestern ) ) ) . '" aria-label="Tag davor">‹</a>'
 		. '<label class="mxtb-dp"><b>' . esc_html( $wt ) . '</b>' . ( '' !== $st ? '<i>' . esc_html( $st ) . '</i>' : '' ) . '<input type="date" value="' . esc_attr( $d ) . '" max="' . esc_attr( $heute ) . '" aria-label="Datum wählen" onchange="if(this.value){location.href=\'' . esc_js( mxtb_url() ) . ( false === strpos( mxtb_url(), '?' ) ? '?' : '&' ) . 'd=\'+this.value}"></label>'
-		. ( $d < $heute ? '<a class="p" href="' . esc_url( mxtb_url( array( 'd' => $morgen ) ) ) . '" aria-label="Tag danach">›</a>' : '<span class="p off">›</span>' ) . '</div></div><div class="mxk-card mxtb-dc2">';
+		. ( $d < $heute ? '<a class="p" href="' . esc_url( mxtb_url( array( 'd' => $morgen ) ) ) . '" aria-label="Tag danach">›</a>' : '<span class="p off">›</span>' ) . '</div></div>';
 	$h .= '@@KACHELN@@';
 	$h .= '<form method="post" id="mxtb-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d ) . '">';
 	$tagpane = '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none;margin-top:14px"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Nach dem Speichern steht dein Eintrag unten drunter, und das Feld ist wieder frei für Neues. Alles Weitere ist freiwillig.</p><textarea id="mxtb-tx" name="txn" style="min-height:220px;width:100%" placeholder="Liebes Tagebuch …"></textarea>' . mxtb_teilen_html( 'alma_tx', 'luna_tx', true, array( 'alma' => 1, 'luna' => 1 ), 'Diesen Tagebucheintrag' ) . '</div>';
@@ -740,7 +740,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	if ( mxtb_ein( 'zyklus', $s ) ) { array_unshift( $emp_b, 'zyklus@morgen', 'zyklus@ganz' ); } $emp_b[] = 'tag';
 	$h .= $pan . $zypane;
 	$h .= '<div class="mxtb-wrap">' . $dl .str_replace( 'display:none;margin-top:14px', 'display:none;margin:0', $tagpane ) . '<p id="mxtb-save" class="mxtb-sv" style="margin:0;display:' . ( '' === $v ? 'block' : 'none' ) . '"><button class="mxk-btn">Speichern</button></p></div>';
-	$kg = '</div><div class="mxtb-kg" id="mxtb-kg" style="grid-template-columns:repeat(' . max( 2, min( 4, count( $kach ) ) ) . ',minmax(0,1fr))">';
+	$kg = '<div class="mxtb-kg" id="mxtb-kg" style="grid-template-columns:repeat(' . max( 2, min( 4, count( $kach ) ) ) . ',minmax(0,1fr))">';
 	foreach ( $kach as $kk ) {
 		if ( 'ganz' === $kk[0] ) { $kg .= '<button type="button" class="mxtb-k mxtb-g' . ( $kk[0] === $p0 ? ' on' : '' ) . '" data-p="ganz"><i class="ic">⭐</i><span>Ganzer Tag</span>' . ( $kk[3] ? '<i class="mxtb-dot" title="Für diesen Tag eingetragen"></i>' : '' ) . '</button>'; continue; }
 		$kg .= '<button type="button" class="mxtb-k' . ( $kk[0] === $p0 ? ' on' : '' ) . '" data-p="' . esc_attr( $kk[0] ) . '"><i class="ic">' . $kk[1] . '</i><span>' . esc_html( $kk[2] ) . '</span>' . ( $kk[3] ? '<i class="mxtb-dot" title="Für diesen Tag eingetragen"></i>' : '' ) . '</button>';
