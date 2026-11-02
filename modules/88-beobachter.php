@@ -108,6 +108,12 @@ function mxbo_oa_ki( $nm ) {
 	}
 	return '';
 }
+// Ältere Aufrufer (Erlebnisse): KI-Vorschlag senden wie bisher
+function mxbo_oavor_los( $uid ) {
+	$nm = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ), 0, 80 ); if ( '' === $nm ) { wp_send_json_error( 'Schreib zuerst deinen Aspekt hinein.' ); }
+	if ( false !== mb_stripos( $nm, 'beobachter' ) || false !== mb_stripos( $nm, 'wahres selbst' ) ) { wp_send_json_success( array( 'oa' => '', 'msg' => 'Der Beobachter steht über allen Aspekten und wird keinem zugeordnet.' ) ); }
+	wp_send_json_success( array( 'oa' => mxbo_oa_ki( $nm ), 'msg' => '' ) );
+}
 // Beim Speichern: eigener Aspektname wird immer einem Oberaspekt zugeordnet (gemerkt pro Name). Rückgabe: Oberaspekt oder ''
 function mxbo_oa_auto( $uid, $w ) {
 	$w = trim( (string) $w ); if ( '' === $w || false !== mb_stripos( $w, 'beobachter' ) || false !== mb_stripos( $w, 'wahres selbst' ) || 0 === mb_strpos( $w, '👁' ) ) { return ''; }
@@ -120,7 +126,7 @@ function mxbo_oa_auto( $uid, $w ) {
 }
 add_action( 'wp_ajax_mxbo_oavor', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
-	wp_send_json_success( array( 'oa' => mxbo_oa_ki( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ), 'msg' => '' ) );
+	mxbo_oavor_los( $uid );
 } );
 add_action( 'wp_ajax_mxbo_del', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
