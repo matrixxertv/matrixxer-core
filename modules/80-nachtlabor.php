@@ -261,6 +261,34 @@ function mxnl_kurve_karte( $tr = null, $roh = false ) {
 	return $ko . '<p class="mxnl-s">Letzte 28 Tage: Traum erinnert an <b>' . (int) $r28 . ' Tagen</b>. ' . esc_html( $vgl ) . ' Klarträume: <b>' . (int) $k28 . '</b>.</p>' . $svg
 		. '<p class="mxk-small" style="margin:6px 0 0">Lila Säulen: Klarheit des Traums (1 bis 5) · Gold mit ★: Klartraum · graue Striche: nichts erinnert oder nichts eingetragen · rote Linie: Anteil der Tage mit Traum in den letzten 7 Tagen. Alles stammt aus deinem Traumprotokoll.</p>' . $kc;
 }
+// Alle Intentionen, die je gesetzt wurden: kompakt, neueste zuerst, nach Art der Intention auswählbar.
+// Das Filtern läuft im Browser (Auswahlfeld .mxnl-ifs, Skript in mxnl_kurve_html), darum gilt es für App, Handy-Browser und Desktop gleich.
+function mxnl_intentionen_liste( $alle ) {
+	$alle = array_values( (array) $alle ); if ( ! $alle ) { return ''; }
+	$typen = function_exists( 'mxtr_vtypen' ) ? mxtr_vtypen() : array(); $arten = function_exists( 'mxtr_arten' ) ? mxtr_arten() : array();
+	$post = esc_url( admin_url( 'admin-post.php' ) ); $nonce = wp_create_nonce( 'mxtr_vloeschen' );
+	$cnt = array(); foreach ( $alle as $v ) { $cnt[ $v->art ] = ( $cnt[ $v->art ] ?? 0 ) + 1; }
+	$opt = '<option value="">Alle Arten (' . count( $alle ) . ')</option>';
+	foreach ( $typen as $k => $l ) { if ( ! empty( $cnt[ $k ] ) ) { $opt .= '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . ' (' . (int) $cnt[ $k ] . ')</option>'; } }
+	foreach ( $cnt as $k => $n ) { if ( ! isset( $typen[ $k ] ) ) { $opt .= '<option value="' . esc_attr( $k ) . '">' . esc_html( $k ) . ' (' . (int) $n . ')</option>'; } }
+	$zeilen = '';
+	foreach ( $alle as $v ) {
+		$ic = null === $v->erfolg ? '<span class="ic" title="noch kein Eintrag am Morgen danach">&#9711;</span>' : ( $v->erfolg ? '<span class="ic ok" title="hat geklappt">&#10003;</span>' : '<span class="ic" title="diesmal nicht">&#8211;</span>' );
+		$res = null === $v->erfolg ? 'offen' : ( $v->folge ? (string) ( $arten[ $v->folge ] ?? '' ) : '' );
+		$zeilen .= '<div class="mxnl-ir" data-art="' . esc_attr( $v->art ) . '">' . $ic
+			. '<span class="kopf"><b>' . esc_html( date_i18n( 'j.n.y', strtotime( $v->tag ) ) ) . '</b> · ' . esc_html( $typen[ $v->art ] ?? $v->art ) . '</span>'
+			. '<span class="res">' . ( '' !== $res ? '→ ' . esc_html( $res ) : '' ) . '</span>'
+			. '<span class="txt">„' . esc_html( $v->text ) . '“</span>'
+			. '<form method="post" action="' . $post . '" onsubmit="return confirm(\'Intention löschen?\')"><input type="hidden" name="action" value="mxtr_vloeschen"><input type="hidden" name="datum" value="' . esc_attr( $v->tag ) . '"><input type="hidden" name="_wpnonce" value="' . esc_attr( $nonce ) . '"><button type="submit" aria-label="Intention löschen" title="Löschen">×</button></form></div>';
+	}
+	$css = '<style>.mxnl-ifs{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1px solid var(--c2);background:#fff;color:#14112b;font:inherit;font-size:16px;font-weight:700}'
+		. '.mxnl-il{max-height:440px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--c2);border-radius:14px;padding:0 12px;margin:0 0 6px}'
+		. '.mxnl-ir{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:1px 8px;align-items:baseline;padding:9px 0;border-bottom:1px solid #ece8fb}.mxnl-ir[hidden]{display:none}'
+		. '.mxnl-ir .ic{grid-row:1/span 2;text-align:center;font-weight:800;color:#8a7fb5}.mxnl-ir .ic.ok{color:#1a9d5a}.mxnl-ir .kopf{font-size:14px;color:#2a1670}.mxnl-ir .res{font-size:13px;color:#5a567a;text-align:right}'
+		. '.mxnl-ir .txt{grid-column:2;font-size:15px;line-height:1.35;color:#14112b;word-break:break-word}.mxnl-ir form{grid-column:3;grid-row:2;margin:0;justify-self:end}'
+		. '.mxnl-ir form button{width:28px;height:28px;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;color:#8a7fb5!important;font-size:18px;line-height:1;box-shadow:none!important;cursor:pointer}</style>';
+	return $css . '<div class="mxnl-iwrap"><h4>Alle Intentionen</h4><select class="mxnl-ifs" aria-label="Intentionen nach Art auswählen">' . $opt . '</select><div class="mxnl-il">' . $zeilen . '</div><p class="mxk-small" style="margin:0 0 10px">&#10003; geklappt · &#8211; diesmal nicht · &#9711; noch offen</p></div>';
+}
 // Auswertung im selben Aufbau wie bei den Aspekten: Zeitraum wählbar (Woche, Monat, Jahr, Gesamt), farbige Bereiche, Sätze statt Tabellen
 function mxnl_aus_html( $uid, $p = 'w', $o = 0, $huelle = true ) {
 	global $wpdb; if ( ! function_exists( 'mxbo_zeitraum' ) || ! function_exists( 'mxtr_t' ) ) { return '<p class="mxk-small">Die Auswertung ist gerade nicht verfügbar.</p>'; }
@@ -283,13 +311,14 @@ function mxnl_aus_html( $uid, $p = 'w', $o = 0, $huelle = true ) {
 	$ue = '<div class="mxnl-kp"><div><b>' . $n1 . '</b><small>Tage erinnert</small></div><div><b>' . $nein . '</b><small>Tage nicht erinnert</small></div><div><b>' . $qt . ' %</b><small>Erinnerungsquote</small></div></div>';
 	$out = $css . $sw . $sec( 's-neu', '📊 Traumerinnerung', $ue );
 	// 2) Träume
-	$za = array(); $ks = 0; $kn = 0; foreach ( $rows as $r ) { if ( 'nichts' === $r->art ) { continue; } $nm = $arten[ $r->art ] ?? $r->art; $za[ $nm ] = ( $za[ $nm ] ?? 0 ) + 1; if ( (int) $r->klarheit > 0 ) { $ks += (int) $r->klarheit; $kn++; } }
-	if ( $nein > 0 ) { $za['Nicht erinnert'] = $nein; } arsort( $za ); $tr = '';
-	if ( $za ) { $tr .= ( function_exists( 'mxbo_balken' ) ? mxbo_balken( $za ) : '' ); if ( $kn ) { $tr .= '<p class="mxnl-s" style="margin-top:10px">Die Erinnerung war im Schnitt <b>' . number_format_i18n( $ks / $kn, 1 ) . ' von 5</b> klar.</p>'; } }
-	else { $tr = '<p class="mxnl-s">In diesem Zeitraum gibt es noch keine Träume.</p>'; }
+	// Alle Arten aus dem Traumjournal werden gezeigt, auch mit 0 (so sieht man, was man schon erreicht hat und was noch fehlt)
+	$za = array(); foreach ( $arten as $k => $nm ) { $za[ 'nichts' === $k ? 'Nicht erinnert' : $nm ] = 0; }
+	$ks = 0; $kn = 0; foreach ( $rows as $r ) { if ( 'nichts' === $r->art ) { continue; } $nm = $arten[ $r->art ] ?? $r->art; $za[ $nm ] = ( $za[ $nm ] ?? 0 ) + 1; if ( (int) $r->klarheit > 0 ) { $ks += (int) $r->klarheit; $kn++; } }
+	$za['Nicht erinnert'] = $nein; arsort( $za ); $tr = ( function_exists( 'mxbo_balken' ) ? mxbo_balken( $za ) : '' );
+	if ( $kn ) { $tr .= '<p class="mxnl-s" style="margin-top:10px">Die Erinnerung war im Schnitt <b>' . number_format_i18n( $ks / $kn, 1 ) . ' von 5</b> klar.</p>'; }
 	$out .= $sec( 's-heute', '✍️ Arten von Träumen', $tr );
 	// 3) Intentionen
-	$vall = function_exists( 'mxtr_vorsaetze' ) ? (array) mxtr_vorsaetze( $uid, 400 ) : array(); $vf = array(); foreach ( $vall as $v ) { if ( $v->tag >= $von && $v->tag <= $bis ) { $vf[] = $v; } }
+	$vall = function_exists( 'mxtr_vorsaetze' ) ? (array) mxtr_vorsaetze( $uid, 3000 ) : array(); $vf = array(); foreach ( $vall as $v ) { if ( $v->tag >= $von && $v->tag <= $bis ) { $vf[] = $v; } }
 	$vn = count( $vf ); $ok = 0; $mit = 0; $byart = array(); $vt = function_exists( 'mxtr_vtypen' ) ? mxtr_vtypen() : array();
 	foreach ( $vf as $v ) { if ( null !== $v->erfolg ) { $mit++; if ( $v->erfolg ) { $ok++; } $k = $vt[ $v->art ] ?? $v->art; $byart[ $k ] = $byart[ $k ] ?? array( 0, 0 ); $byart[ $k ][1]++; if ( $v->erfolg ) { $byart[ $k ][0]++; } } }
 	$in = ''; $sa = array(); foreach ( $vf as $v ) { $k = $vt[ $v->art ] ?? $v->art; $sa[ $k ] = ( $sa[ $k ] ?? 0 ) + 1; } arsort( $sa );
@@ -297,15 +326,23 @@ function mxnl_aus_html( $uid, $p = 'w', $o = 0, $huelle = true ) {
 	if ( $vn ) {
 		if ( function_exists( 'mxbo_balken' ) ) { $in .= '<p class="mxnl-s"><b>Arten der Intention</b></p>' . mxbo_balken( $sa ); }
 		if ( $byart ) { uasort( $byart, function ( $a, $b ) { return array( $b[0] / $b[1], $b[1] ) <=> array( $a[0] / $a[1], $a[1] ); } ); $kb = key( $byart ); $in .= '<p class="mxnl-s">🏆 Am besten geklappt: <b>' . esc_html( $kb ) . '</b> (' . (int) $byart[ $kb ][0] . ' von ' . (int) $byart[ $kb ][1] . ')</p>'; }
-		$in .= function_exists( 'mxtr_vorsatz_verlauf' ) ? mxtr_vorsatz_verlauf( $vf ) : '';
 	}
+	$in .= mxnl_intentionen_liste( $vall ); // alle je gesetzten Intentionen, unabhängig vom Zeitraum
 	$out .= $sec( 's-int', '🌙 Deine Intentionen', $in );
-	// 4) Traumzeichen und Reality Checks
+	// 4) Traumzeichen, Reality Checks, Austritte für Astralreisen
 	$zeilen = array(); $zc = function ( $slug ) use ( $wpdb, $uid, $von, $bis ) { if ( ! function_exists( 'mxz_t' ) ) { return 0; } return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler=%s AND art='a' AND wert>0 AND tag>=%s AND tag<=%s", $uid, $slug, $von, $bis ) ); };
-	$rc = $zc( 'reality' ); $au = $zc( 'austritte' ); foreach ( $rows as $r ) { if ( 'astral' === $r->art ) { $au++; } } $zz = '<div class="mxnl-kp"><div><b>' . $rc . '</b><small>Reality Checks</small></div><div><b>' . $au . '</b><small>Austritte</small></div><div><b>' . ( function_exists( 'mxnl_zeichen' ) ? count( mxnl_zeichen() ) : 0 ) . '</b><small>Traumzeichen</small></div></div>';
+	$rc = $zc( 'reality' ); $au = $zc( 'austritte' ); foreach ( $rows as $r ) { if ( 'astral' === $r->art ) { $au++; } }
+	// Träume, in denen Traumzeichen vorkamen: als "Traum mit Traumzeichen" eingetragen oder ein eigenes Traumzeichen steht im Text (0, wenn keiner)
+	$zt = 0; $zliste = (array) mxnl_zeichen();
+	foreach ( $rows as $r ) {
+		if ( 'nichts' === $r->art ) { continue; } $treffer = 'tzeichen' === $r->art;
+		if ( ! $treffer ) { foreach ( $zliste as $x ) { if ( '' !== $x['n'] && false !== mb_stripos( (string) $r->text, $x['n'] ) ) { $treffer = true; break; } } }
+		if ( $treffer ) { $zt++; }
+	}
+	$zz = '<div class="mxnl-kp"><div><b>' . $zt . '</b><small>Träume mit Traumzeichen</small></div><div><b>' . $rc . '</b><small>Reality Checks</small></div><div><b>' . $au . '</b><small>Austritte</small></div></div>';
 	$zn = array(); foreach ( (array) mxnl_zeichen() as $x ) { $c = 0; foreach ( $rows as $r ) { if ( '' !== $x['n'] && false !== mb_stripos( (string) $r->text, $x['n'] ) ) { $c++; } } if ( $c ) { $zn[ $x['n'] ] = $c; } }
-	if ( $zn ) { arsort( $zn ); $zz .= '<p class="mxnl-s">🗝 In deinen Träumen kamen vor:</p>' . ( function_exists( 'mxbo_balken' ) ? mxbo_balken( $zn ) : '' ); } else { $zz .= '<p class="mxnl-s">Noch kein Traumzeichen in deinen Träumen gefunden.</p>'; }
-	$out .= $sec( 's-zei', '🗝 Traumzeichen und Reality Checks', $zz );
+	if ( $zn ) { arsort( $zn ); $zz .= '<p class="mxnl-s">🗝 In deinen Träumen kamen vor:</p>' . ( function_exists( 'mxbo_balken' ) ? mxbo_balken( $zn ) : '' ); }
+	$out .= $sec( 's-zei', '🗝 Traumzeichen, Reality Checks, Austritte für Astralreisen', $zz );
 	// 5) Entspannen
 	$em = get_user_meta( $uid, 'mxnl_ent', true ); $en = 0; if ( is_array( $em ) ) { foreach ( $em as $d => $c ) { if ( $d >= $von && $d <= $bis && $c ) { $en++; } } }
 	$out .= $sec( 's-trg', '🌀 Dein Training', '<p class="mxnl-s">Du hast an <b>' . $en . ( 1 === $en ? ' Tag' : ' Tagen' ) . '</b> entspannt oder geübt.</p>' );
@@ -317,7 +354,7 @@ add_action( 'wp_ajax_mxnl_aus', function () {
 } );
 function mxnl_kurve_html() {
 	$uid = get_current_user_id(); $h = ( function_exists( 'mxbo_css' ) ? mxbo_css() : '' ) . mxnl_aus_html( $uid );
-	$h .= '<script>(function(){if(window.mxnlAus)return;window.mxnlAus=1;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-nap]");if(!b||b.disabled)return;e.preventDefault();var d=new FormData();d.append("action","mxnl_aus");d.append("n",' . wp_json_encode( wp_create_nonce( 'mxnl_aus' ) ) . ');d.append("p",b.getAttribute("data-nap"));d.append("o",b.getAttribute("data-o"));fetch(' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){var t=document.getElementById("mxnl-aus-in");if(j&&j.success&&t)t.innerHTML=j.data.html})})})();</script>';
+	$h .= '<script>(function(){if(window.mxnlAus)return;window.mxnlAus=1;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-nap]");if(!b||b.disabled)return;e.preventDefault();var d=new FormData();d.append("action","mxnl_aus");d.append("n",' . wp_json_encode( wp_create_nonce( 'mxnl_aus' ) ) . ');d.append("p",b.getAttribute("data-nap"));d.append("o",b.getAttribute("data-o"));fetch(' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){var t=document.getElementById("mxnl-aus-in");if(j&&j.success&&t)t.innerHTML=j.data.html})});document.addEventListener("change",function(e){var s=e.target;if(!s||!s.classList||!s.classList.contains("mxnl-ifs"))return;var w=s.closest(".mxnl-iwrap");if(!w)return;var a=s.value;w.querySelectorAll(".mxnl-ir").forEach(function(r){r.hidden=a!==""&&r.getAttribute("data-art")!==a})})})();</script>';
 	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxbo-sec ' . $cls . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
 	$h .= '<style>.mxbo-sec.s-kur{--c1:#0e7490;--c2:#a5dbe6;--c3:#e6f6fa}.mxbo-sec.s-lst{--c1:#6d28d9;--c2:#d4c4f5;--c3:#f5f0ff}.mxbo-sec.s-ein{--c1:#475569;--c2:#cbd5e1;--c3:#f1f5f9}.mxbo-sec.s-kur h4{margin:14px 0 6px;font-size:16px}.mxbo-sec.s-kur .mxkt-m{margin:0}.mxbo-sec.s-lst .mxtr-z.mxtr-le>summary{display:none}.mxbo-sec.s-lst .mxtr-z.mxtr-le,.mxbo-sec.s-lst .mxtr-z.mxtr-le[open]{background:none;border:0;padding:0;margin:0}.mxbo-sec.s-lst .mxtr-z.mxtr-le>.zin{margin-top:0}.mxbo-sec.s-ein .mxk-card{background:none;border:0;box-shadow:none;padding:0;margin:0 0 10px}.mxbo-sec.s-ein .mxbd-aktionen{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}</style>';
 	$kur = mxnl_kurve_karte( mxnl_traeume( 70 ), true );

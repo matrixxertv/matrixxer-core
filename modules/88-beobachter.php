@@ -180,7 +180,7 @@ function mxbo_heute_html( $uid, $g = 'a' ) {
 }
 
 function mxbo_balken( $liste, $max_w = 40 ) {
-	if ( ! $liste ) { return ''; } $max = max( $liste ); $h = '';
+	if ( ! $liste ) { return ''; } $max = max( 1, max( $liste ) ); $h = '';
 	foreach ( $liste as $nm => $n ) { $h .= '<div class="mxbo-bar"><span>' . esc_html( $nm ) . '</span><i style="width:' . (int) round( $max_w * $n / $max ) . '%"></i><b>' . (int) $n . '</b></div>'; }
 	return $h;
 }
