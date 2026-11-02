@@ -191,6 +191,13 @@ function mxc_upd_install() {
 	delete_site_transient( 'update_plugins' );
 	wp_update_plugins();
 	$was = is_plugin_active( MXC_BASENAME );
+	// Sicherheitsnetz: bricht die Anfrage mitten im Update ab (Zeitlimit, Fehler), wird das Plugin trotzdem wieder eingeschaltet.
+	if ( $was ) {
+		register_shutdown_function( function () {
+			$act = (array) get_option( 'active_plugins', array() );
+			if ( ! in_array( MXC_BASENAME, $act, true ) ) { $act[] = MXC_BASENAME; sort( $act ); update_option( 'active_plugins', $act ); }
+		} );
+	}
 	$up  = new Plugin_Upgrader( new Automatic_Upgrader_Skin() );
 	$r   = $up->upgrade( MXC_BASENAME );
 	// Wieder eintragen, falls WordPress das Plugin fuer das Update abgeschaltet hat (ohne die Datei neu zu laden).
