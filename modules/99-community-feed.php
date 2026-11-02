@@ -79,7 +79,13 @@ function mxfd_alles( $uid, $mit_btn = true ) {
 	$h = mxfd_css() . ( $mit_btn ? '<a class="mxfd-schreib" href="' . esc_url( mxco_url( array( 'ansicht' => 'austausch', 'neu' => 1 ) ) . '#mxax' ) . '">&#9997;&#65039; Neuen Beitrag schreiben</a>' : '' );
 	if ( ! $items ) { return $h . '<div class="mxk-card"><p>Noch nichts hier. Schreib den ersten Beitrag!</p></div>'; }
 	$lk = function_exists( 'mxlk_btn' );
+	// Überschrift und Zeitblöcke (Heute, Gestern, Diese Woche, Früher)
+	$jetzt = strtotime( gmdate( 'Y-m-d', current_time( 'timestamp' ) ) ); $gnam = array( 'Heute', 'Gestern', 'Diese Woche', 'Früher' ); $gz = array( 0, 0, 0, 0 ); $gruppe = function ( $ts ) use ( $jetzt ) { $d = (int) floor( ( $jetzt - strtotime( gmdate( 'Y-m-d', $ts ) ) ) / 86400 ); return $d <= 0 ? 0 : ( 1 === $d ? 1 : ( $d < 7 ? 2 : 3 ) ); };
+	foreach ( $items as $x ) { $gz[ $gruppe( $x['ts'] ) ]++; }
+	$h .= '<style>.mxfd-kopf{margin:0 0 12px}.mxfd-kopf h3{margin:0 0 2px!important;font-size:22px!important}.mxfd-kopf p{margin:0;font-size:14px;color:#6a6585}.mxfd-g{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 10px;padding:9px 14px;border-radius:14px;font-weight:800;font-size:15px;border:1px solid}.mxfd-g:first-of-type{margin-top:6px}.mxfd-g em{font-style:normal;min-width:26px;text-align:center;padding:1px 9px;border-radius:999px;background:#fff;font-size:13px}.mxfd-g.g0{background:#efe9ff;border-color:#b9a6f5;color:#3d23a8}.mxfd-g.g1{background:#e8f6f3;border-color:#9fd8cd;color:#0f6f63}.mxfd-g.g2{background:#fff6e8;border-color:#f5d199;color:#8a5a00}.mxfd-g.g3{background:#f1f0f6;border-color:#d6d3e4;color:#4a4663}</style><div class="mxfd-kopf"><h3>&#127381; Neueste Beiträge</h3><p>Austausch und 52 Wochen, zuletzt Aktives zuerst</p></div>';
+	$vg = -1;
 	foreach ( $items as $x ) {
+		$g = $gruppe( $x['ts'] ); if ( $g !== $vg ) { $h .= '<div class="mxfd-g g' . $g . '"><span>' . esc_html( $gnam[ $g ] ) . '</span><em>' . (int) $gz[ $g ] . '</em></div>'; $vg = $g; }
 		$w = 'w' === $x['k']; $rep = array();
 		if ( $w ) { $rep = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, user_id, text, datum FROM ' . mxco_t( 'antwort' ) . ' WHERE eintrag_id=%d ORDER BY datum ASC', $x['id'] ) ); }
 		else { $rep = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, user_id, text, datum FROM ' . mxax_t( 'antw' ) . ' WHERE geloescht IS NULL AND post_id=%d ORDER BY datum ASC', $x['id'] ) ); }
