@@ -475,7 +475,7 @@ function mxtr_vorsatz_html( $uid ) {
 	$abend = mxtr_vorsatz_abend(); $heute = current_time( 'Y-m-d' ); $v = mxtr_vorsaetze( $uid, 400 ); $arten = mxtr_arten(); $typen = mxtr_vtypen(); $akt = null;
 	foreach ( $v as $r ) { if ( $r->tag === $abend ) { $akt = $r; break; } }
 	$z = mxtr_zeichen_namen( $uid );
-	$h = '<div class="mxk-card mxtr-rit" id="traumritual"><h3>Einschlaf-Ritual</h3><p class="mxk-small">Setze vor dem Einschlafen eine Intention. Hier siehst du später, welche bei dir am besten gewirkt hat.</p>';
+	$h = '<div class="mxk-card mxtr-rit" id="traumritual"><h3>🌙 Meine Intention</h3><p class="mxk-small">Setze vor dem Einschlafen eine Intention. Hier siehst du später, welche bei dir am besten gewirkt hat.</p>';
 	if ( $z ) { $h .= '<p>Deine Traumzeichen für den Realitätscheck: <b>' . esc_html( implode( ', ', $z ) ) . '</b>. Wenn dir das heute begegnet, frag dich: Träume ich gerade?</p>'; }
 	if ( $akt ) { $h .= '<p class="mxtr-heute">Gesetzt für ' . ( $abend === $heute ? 'heute Nacht' : 'den ' . esc_html( date_i18n( 'j. F', strtotime( $abend ) ) ) ) . ' (' . esc_html( $typen[ $akt->art ] ?? '' ) . '): <b>„' . esc_html( $akt->text ) . '“</b></p>' . mxtr_vlinks_html( $akt->art ); }
 	$h .= '<details class="mxtr-mehr"' . ( $akt ? '' : ' open' ) . '><summary class="mxtr-sum"><span>' . ( $akt ? 'Intention ändern oder für einen anderen Abend setzen' : 'Intention setzen' ) . '</span><i aria-hidden="true"></i></summary>'
@@ -485,7 +485,14 @@ function mxtr_vorsatz_html( $uid ) {
 		. '<p class="mxk-small" style="margin-top:4px">Kurz und klar, so als wäre es schon entschieden. Du musst nichts Bestimmtes schreiben.</p>'
 		. '<p class="mxk-small mxtr-lab">Für den Abend vom <input type="date" name="datum" value="' . esc_attr( $abend ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '"></p>'
 		. '<p><button class="mxk-btn">Intention gesetzt</button></p></form></details>';
-	// Verlauf
+	if ( empty( $GLOBALS['mxtr_ohne_verlauf'] ) ) { $h .= mxtr_vorsatz_verlauf( $v ); }
+	if ( empty( $GLOBALS['mxtr_ohne_verlauf'] ) ) {
+	$GLOBALS['mxtr_va'] = mxtr_vorsatz_auswertung( $v );
+	}
+	return $h . '</div>';
+}
+function mxtr_vorsatz_verlauf( $v ) {
+	$typen = mxtr_vtypen(); $arten = mxtr_arten(); $h = '';
 	$mit = array_values( array_filter( $v, function ( $r ) { return true; } ) );
 	if ( $mit ) {
 		$h .= '<h4>Deine letzten Intentionen</h4>';
@@ -496,8 +503,7 @@ function mxtr_vorsatz_html( $uid ) {
 				. ' <form method="post" class="mxbd-f" style="display:inline" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Intention löschen?\')"><input type="hidden" name="action" value="mxtr_vloeschen"><input type="hidden" name="datum" value="' . esc_attr( $r->tag ) . '">' . wp_nonce_field( 'mxtr_vloeschen', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm" style="padding:2px 8px">Löschen</button></form></p>';
 		}
 	}
-	$GLOBALS['mxtr_va'] = mxtr_vorsatz_auswertung( $v );
-	return $h . '</div>';
+	return $h;
 }
 function mxtr_vorsatz_auswertung( $v ) {
 	$typen = mxtr_vtypen(); $mit = array_values( array_filter( $v, function ( $r ) { return null !== $r->erfolg; } ) );
