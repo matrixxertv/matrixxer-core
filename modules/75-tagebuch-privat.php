@@ -1248,8 +1248,8 @@ function mxtb_f1( $n ) { return null === $n ? '–' : number_format_i18n( $n, 1 
 // Rolle eines Feldes: e = Ergebnis (Gefühl, Trigger, Beschwerde), a = möglicher Einfluss
 function mxtb_rolle( $k, $g ) {
 	if ( in_array( $k, array( 'ern_reakt', 'be_naehe', 'be_gefuehlt', 'be_stim', 'be_gedanken', 'be_koerper', 'zy_besch', 'ko_besch', 'ko_gesamt', 'gf_tags' ), true ) || in_array( $g, array( 'gefuehle', 'trigger' ), true ) ) { return 'e'; }
-	// x = weder Einfluss noch Ergebnis: Beziehung (wird täglich eingetragen und ist selbst ein Gefühl) und tägliche Praxis (fehlender Haken heißt nicht, dass sie nicht gemacht wurde)
-	if ( 'praxis' === $g || 0 === strpos( (string) $k, 'be_' ) ) { return 'x'; }
+	// x = weder Einfluss noch Ergebnis: Beziehung (wird täglich eingetragen und ist selbst ein Gefühl) tägliche Praxis, Mittel (täglich genommen, fehlender Haken heißt nicht, dass nichts genommen wurde) sowie Mahlzeiten-Anzahl, Snacks und Fasten (bleiben meist gleich)
+	if ( in_array( $g, array( 'praxis', 'mittel' ), true ) || in_array( $k, array( 'ern_anz', 'ern_snack', 'ern_fasten' ), true ) || 0 === strpos( (string) $k, 'be_' ) ) { return 'x'; }
 	return 'a';
 }
 // Merkmale eines Tages: Anzeigename => array( Gruppe, Rolle ). Trigger und Zyklusphase werden hier eingerechnet.
@@ -1261,7 +1261,7 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 		if ( in_array( $fl[0], array( 'chips', 'check', 'wahl' ), true ) ) { foreach ( (array) $v as $o ) { $m[ $gl . ': ' . $o ] = array( $g, $r ); } }
 		elseif ( 'skala' === $fl[0] ) { $kurz = preg_replace( '/\s*\(.*$/u', '', $fl[1] ); if ( $v <= 2 ) { $m[ $kurz . ' niedrig' ] = array( $g, $r ); } elseif ( $v >= 4 ) { $m[ $kurz . ' hoch' ] = array( $g, $r ); } }
 	}
-	foreach ( $x['f']['mi_z'] ?? array() as $zk => $t ) { foreach ( $t as $o ) { $m[ 'Mittel ' . mb_strtolower( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . $o ] = array( 'mittel', 'a' ); } }
+	foreach ( $x['f']['mi_z'] ?? array() as $zk => $t ) { foreach ( $t as $o ) { $m[ 'Mittel ' . mb_strtolower( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . $o ] = array( 'mittel', 'x' ); } }
 	$tr = $x['trig'] ?? array();
 	if ( $tr ) {
 		$m['Trigger: ja'] = array( 'trigger', 'e' ); if ( count( $tr ) >= 2 ) { $m['Trigger: mehrere am Tag'] = array( 'trigger', 'e' ); }
