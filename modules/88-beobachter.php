@@ -88,32 +88,39 @@ add_action( 'wp_ajax_mxbo_add', function () {
 	if ( $tr && '' === $w ) { $nid = ''; } // ausgelöst ohne bekannten Aspekt: nur der Trigger wird gespeichert
 	else { $e[] = array( 'id' => $nid, 'ts' => $ts, 'k' => $k, 'w' => $w, 't' => $no, 'o' => $o ) + ( '' !== $art ? array( 'art' => $art ) : array() ); mxbo_speichern( $uid, $e ); }
 	if ( $tr ) { $asp = ( '' !== $w && 0 !== mb_strpos( $w, '👁' ) && false === mb_stripos( $w, 'beobachter' ) && false === mb_stripos( $w, 'wahres selbst' ) ) ? $w : ''; $rt = mxbo_t_speichern( $uid, wp_date( 'Y-m-d', $ts ), wp_date( 'H:i', $ts ), $tr[0], $tr[1], $tr[2], $tr[3], $asp, $tr[4], $tr[5] ); if ( ! $rt[0] ) { wp_send_json_error( $rt[1] ); } }
-	$oa = sanitize_text_field( wp_unslash( $_POST['oa'] ?? '' ) ); // gewählter Standardaspekt zu einem eigenen Aspekt (nie zum Beobachter)
-	if ( 'a' === $k && '' !== $w && in_array( $oa, mxbo_aspekte(), true ) && ! in_array( $w, mxbo_aspekte(), true ) && false === mb_stripos( $w, 'beobachter' ) && false === mb_stripos( $w, 'wahres selbst' ) ) { $mm = get_user_meta( $uid, 'mxoa_map', true ); $mm = is_array( $mm ) ? $mm : array(); $mm[ $w ] = $oa; update_user_meta( $uid, 'mxoa_map', array_slice( $mm, -300, null, true ) ); }
+	if ( 'a' === $k && '' !== $w ) { mxbo_oa_auto( $uid, $w ); } // eigener Aspekt: immer einem Oberaspekt zuordnen
 	if ( ! empty( $_POST['sh'] ) && function_exists( 'mxer_teilen' ) && in_array( $k, array( 'b', 'r', 's', 't' ), true ) ) { mxer_teilen( $uid, $nid, '', ! empty( $_POST['an'] ) && '1' === (string) $_POST['an'] ); }
 	$r = mxbo_antwort( $uid ); $r['nid'] = $nid; $r['nd'] = wp_date( 'Y-m-d', $ts ); $r['nz'] = wp_date( 'H:i', $ts ); $r['now'] = time(); // Zusatz: der Durchlauf braucht Nummer und Zeit des neuen Eintrags
 	if ( $tr ) { $r['tl'] = mxbo_t_liste_html( $uid ); $r['tau'] = mxbo_t_aus_html( $uid ); }
 		wp_send_json_success( $r );
 } );
 // KI-Vorschlag: Standardaspekt zu einem eigenen Aspektnamen (sendet selbst JSON)
-function mxbo_oavor_los( $uid ) {
-	$nm = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ), 0, 80 ); if ( '' === $nm ) { wp_send_json_error( 'Schreib zuerst deinen Aspekt hinein.' ); }
-	if ( false !== mb_stripos( $nm, 'beobachter' ) || false !== mb_stripos( $nm, 'wahres selbst' ) ) { wp_send_json_success( array( 'oa' => '', 'msg' => 'Der Beobachter steht über allen Aspekten und wird keinem zugeordnet.' ) ); }
-	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
-	$heute = wp_date( 'Y-m-d' ); $lim = get_user_meta( $uid, 'mxbo_ki_tag', true ); $lim = is_array( $lim ) ? $lim : array(); $n = (int) ( $lim[ $heute ] ?? 0 );
-	if ( $n >= 8 && ! user_can( $uid, 'manage_options' ) ) { wp_send_json_error( 'Für heute reichen die Vorschläge. Morgen geht es weiter.' ); }
-	$ob = mxbo_aspekte();
+// KI ordnet einen eigenen Aspektnamen einem Standardaspekt (Oberaspekt) zu. Rückgabe: Oberaspekt oder ''
+function mxbo_oa_ki( $nm ) {
+	$nm = mb_substr( trim( (string) $nm ), 0, 80 ); $ob = mxbo_aspekte();
+	if ( '' === $nm || false !== mb_stripos( $nm, 'beobachter' ) || false !== mb_stripos( $nm, 'wahres selbst' ) || ! function_exists( 'mxw_claude' ) ) { return ''; }
 	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Es gibt nur einen Beobachter, er steht über allen Aspekten und wird nie zugeordnet. Sie hat einen eigenen Namen für einen Aspekt vergeben. Ordne ihn dem Standardaspekt aus der Liste zu, der am ehesten passt (Bedeutung, Gefühl, Rolle). Erfinde keinen neuen Aspekt. Passt wirklich keiner, antworte mit KEINER. Antworte NUR mit dem Namen des Standardaspekts exakt wie in der Liste, sonst nichts.\nStandardaspekte: " . implode( ' | ', $ob );
-	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => 'Name: ' . $nm ) ), 600, 'aspekte' );
-	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' . ( user_can( $uid, 'manage_options' ) ? ' (Admin-Info: ' . mb_substr( (string) $out, 0, 200 ) . ')' : '' ) ); }
-	$lim[ $heute ] = $n + 1; update_user_meta( $uid, 'mxbo_ki_tag', array_slice( $lim, -3, null, true ) );
-	$v = trim( (string) $out ); $r = '';
-	foreach ( $ob as $o2 ) { if ( mb_strtolower( $o2 ) === mb_strtolower( $v ) || false !== mb_stripos( $v, $o2 ) ) { $r = $o2; break; } }
-	wp_send_json_success( array( 'oa' => $r, 'msg' => '' ) );
+	for ( $try = 0; $try < 2; $try++ ) {
+		list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => 'Name: ' . $nm ) ), 600, 'aspekte' );
+		if ( ! $ok ) { continue; }
+		$v = trim( (string) $out );
+		foreach ( $ob as $o2 ) { if ( mb_strtolower( $o2 ) === mb_strtolower( $v ) || false !== mb_stripos( $v, $o2 ) ) { return $o2; } }
+	}
+	return '';
+}
+// Beim Speichern: eigener Aspektname wird immer einem Oberaspekt zugeordnet (gemerkt pro Name). Rückgabe: Oberaspekt oder ''
+function mxbo_oa_auto( $uid, $w ) {
+	$w = trim( (string) $w ); if ( '' === $w || false !== mb_stripos( $w, 'beobachter' ) || false !== mb_stripos( $w, 'wahres selbst' ) || 0 === mb_strpos( $w, '👁' ) ) { return ''; }
+	foreach ( mxbo_aspekte() as $a ) { if ( mb_strtolower( $a ) === mb_strtolower( $w ) ) { return $a; } }
+	$mm = get_user_meta( $uid, 'mxoa_map', true ); $mm = is_array( $mm ) ? $mm : array();
+	foreach ( $mm as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === mb_strtolower( $w ) && '' !== (string) $v ) { return (string) $v; } }
+	$oa = mxbo_oa_ki( $w ); if ( '' === $oa ) { return ''; }
+	$mm[ $w ] = $oa; update_user_meta( $uid, 'mxoa_map', array_slice( $mm, -300, null, true ) );
+	return $oa;
 }
 add_action( 'wp_ajax_mxbo_oavor', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
-	mxbo_oavor_los( $uid );
+	wp_send_json_success( array( 'oa' => mxbo_oa_ki( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ), 'msg' => '' ) );
 } );
 add_action( 'wp_ajax_mxbo_del', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
@@ -227,7 +234,7 @@ function mxbo_oa_zusatz( $x ) {
 	if ( 'a' !== ( $x['k'] ?? '' ) || '' === trim( (string) $x['w'] ) ) { return ''; }
 	static $m = null; if ( null === $m ) { $m = get_user_meta( get_current_user_id(), 'mxoa_map', true ); $m = is_array( $m ) ? $m : array(); }
 	$n = mb_strtolower( trim( (string) $x['w'] ) );
-	foreach ( $m as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === $n && '' !== (string) $v ) { return ' <em style="font-weight:400">(KI-Vorschlag: ' . esc_html( (string) $v ) . ')</em>'; } }
+	foreach ( $m as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === $n && '' !== (string) $v ) { return ' <em style="font-weight:400">(Oberaspekt: ' . esc_html( (string) $v ) . ')</em>'; } }
 	return '';
 }
 // Selbsterkenntnis-Bereich (eigene Antworten, Kurzanalyse, Rückfrage, Übung) unter einem Aspektwechsel, siehe Modul 97-selbsterkenntnis
@@ -265,7 +272,7 @@ function mxbo_hk_html( $uid ) {
 	// Schritt 1: Aspekt
 	$s1 = mxbo_select( 'mxbo-asp', array_merge( array( '👁 Beobachter (Oberaspekt)' ), mxbo_aspekte() ), 'Aspekt auswählen …' )
 		. '<input type="text" id="mxbo-eigen" maxlength="200" placeholder="Oder eigenen Unteraspekt eintragen" aria-label="Eigener Unteraspekt">'
-		. '<div id="mxbo-oa-w" style="display:block;margin:6px 0 0"><p class="mxbo-hint" style="margin:0 0 4px;font-size:13px;color:#5a567a">Zu welchem übergeordneten Aspekt gehört dein Unteraspekt? Dein Name bleibt, die Auswertung kann ihn so zusammenfassen.</p>' . mxbo_select( 'mxbo-oa', mxbo_aspekte(), 'Übergeordneter Aspekt (freiwillig)' ) . '<button type="button" class="mxbo-go mxbo-sm" data-act="oavor" style="width:auto;margin:6px 0 0;padding:8px 14px">✨ KI-Vorschlag für übergeordneten Aspekt</button> <span class="mxbo-q" id="mxbo-oa-m"></span></div>'
+		. '<p class="mxbo-hint" style="margin:4px 0 8px;font-size:13px;color:#5a567a">Eigene Unteraspekte ordnet die App automatisch einem übergeordneten Aspekt zu. Du siehst ihn danach im Verlauf und in der Auswertung.</p>'
 		. '<details class="mxbo-mini"><summary>👁 Was ist der Beobachter (Oberaspekt)?</summary><p>Wähle ihn, wenn du das Erlebte aus der übergeordneten Position wahrnimmst, also zusiehst, ohne dich mit einem Aspekt zu identifizieren.</p></details>';
 	$t1 = $st || $hw ? 'Aspekt gewechselt?' : 'In welchem Aspekt bist du gerade?';
 	if ( $st || $hw ) {
@@ -542,7 +549,8 @@ function mxbo_glaub_quellen() { return array( 'Eltern oder Familie', 'Schule ode
 function mxbo_glaub_themen() { return array( 'Geld', 'Beziehung und Liebe', 'Arbeit und Erfolg', 'Körper und Gesundheit', 'Sicherheit', 'Eigener Wert', 'Familie', 'Freiheit', 'Konflikt und Streit', 'Vertrauen' ); }
 function mxbo_glaub_eintrag( $x, $zeige, $grp = '' ) {
 	$t = (string) ( $x['th'] ?? '' ); $w = (string) ( $x['w'] ?? '' );
-	$kopf = 'th' === $zeige ? ( '' !== $w ? '<b>' . esc_html( $w ) . ':</b> ' : '' ) : ( ( '' !== $grp && '' !== $w && $w !== $grp ? '<small>Unteraspekt: <b>' . esc_html( $w ) . '</b></small><br>' : '' ) . ( '' !== $t ? '<small>Thema: ' . esc_html( $t ) . '</small><br>' : '' ) );
+	$ob = '' !== $w ? mxbo_ober( $w, (array) get_user_meta( (int) get_current_user_id(), 'mxoa_map', true ) ) : ''; $obz = ( '' !== $ob && $ob !== $w && 'th' === $zeige ) ? '<small>→ Oberaspekt: <b>' . esc_html( $ob ) . '</b></small><br>' : '';
+	$kopf = $obz . ( 'th' === $zeige ? ( '' !== $w ? '<b>' . esc_html( $w ) . ':</b> ' : '' ) : ( ( '' !== $grp && '' !== $w && $w !== $grp ? '<small>Unteraspekt: <b>' . esc_html( $w ) . '</b></small><br>' : '' ) . ( '' !== $t ? '<small>Thema: ' . esc_html( $t ) . '</small><br>' : '' ) ) );
 	$zu = '';
 	if ( '' === $t ) {
 		$ls = array_values( array_unique( array_merge( mxbo_glaub_themen(), array_filter( array_map( function ( $y ) { return (string) ( $y['th'] ?? '' ); }, mxbo_liste( 'mxbo_gs' ) ) ) ) ) );
@@ -583,8 +591,7 @@ function mxbo_glaub_pane( $uid ) {
 	$f .= $stp( '1', 'Zu welchem Thema?', 'nötig', mxbo_select( 'mxbo-g-th', mxbo_glaub_themen(), 'Thema auswählen …' ) . '<input type="text" id="mxbo-g-th-e" maxlength="200" placeholder="Oder eigenes Thema eintragen" aria-label="Eigenes Thema">' );
 	$f .= $stp( '2', 'Der Glaubenssatz', 'nötig', '<textarea id="mxbo-g-t" maxlength="300" rows="3" placeholder="Zum Beispiel: Geld ist schwer zu verdienen" aria-label="Glaubenssatz"></textarea>' );
 	$f .= $stp( '3', 'Welcher Aspekt sagt das?', 'freiwillig', mxbo_select( 'mxbo-g-w', $w, 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-g-we" maxlength="200" placeholder="Oder eigenen Unteraspekt eintragen" aria-label="Eigener Unteraspekt">'
-		. '<p class="mxbo-hint" style="margin:6px 0 4px;font-size:13px;color:#5a567a">Zu welchem übergeordneten Aspekt gehört dein Unteraspekt? Die Auswertung fasst alles unter dem übergeordneten Aspekt zusammen.</p>' . mxbo_select( 'mxbo-g-oa', mxbo_aspekte(), 'Übergeordneter Aspekt (freiwillig)' )
-		. '<button type="button" class="mxbo-go mxbo-sm" data-act="goavor" style="width:auto;margin:6px 0 0;padding:8px 14px">✨ KI-Vorschlag für übergeordneten Aspekt</button> <span class="mxbo-q" id="mxbo-g-oam"></span>' );
+		. '<p class="mxbo-hint" style="margin:6px 0 8px;font-size:13px;color:#5a567a">Eigene Unteraspekte ordnet die App automatisch einem übergeordneten Aspekt zu. Die Auswertung fasst alles unter diesem Oberaspekt zusammen.</p>' );
 	$f .= $stp( '4', 'Woher kenne ich ihn? Wie stark glaube ich ihn?', 'freiwillig',
 		'<p class="mxbo-sb3" style="margin:0 0 4px;font-weight:700;color:#5a567a">Woher kenne ich ihn?</p>' . mxbo_select( 'mxbo-g-q', mxbo_glaub_quellen(), 'Auswählen …' ) . '<input type="text" id="mxbo-g-q-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'
 		. '<p class="mxbo-sb3" style="margin:6px 0 4px;font-weight:700;color:#5a567a">Wie stark glaube ich ihn? (1 bis 5)</p>' . mxbo_select( 'mxbo-g-s', $st, 'Auswählen …' ) );
@@ -663,8 +670,7 @@ foreach ( array( 'gadd', 'gdel', 'gth', 'vadd', 'vdel' ) as $mxbo_a ) {
 			$th = $T( 'th', 200 ); if ( '' === $th ) { wp_send_json_error( 'Bitte wähle ein Thema aus oder trag ein eigenes ein.' ); }
 			$l = mxbo_liste( 'mxbo_gs' ); $l[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 't' => $t, 'th' => $th, 'w' => $T( 'w', 200 ), 'q' => $T( 'q', 200 ), 's' => in_array( $T( 's', 1 ), array( '1', '2', '3', '4', '5' ), true ) ? $T( 's', 1 ) : '', 'n' => $T( 'neu', 300 ), 'k' => $T( 'ki', 300 ) );
 			update_user_meta( $uid, 'mxbo_gs', array_slice( $l, -300 ) );
-			$gw = $T( 'w', 200 ); $goa = $T( 'oa', 80 );
-			if ( '' !== $gw && in_array( $goa, mxbo_aspekte(), true ) && ! in_array( $gw, mxbo_aspekte(), true ) && false === mb_stripos( $gw, 'beobachter' ) && false === mb_stripos( $gw, 'wahres selbst' ) ) { $mm = get_user_meta( $uid, 'mxoa_map', true ); $mm = is_array( $mm ) ? $mm : array(); $mm[ $gw ] = $goa; update_user_meta( $uid, 'mxoa_map', array_slice( $mm, -300, null, true ) ); }
+			$gw = $T( 'w', 200 ); if ( '' !== $gw ) { mxbo_oa_auto( $uid, $gw ); }
 			wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) );
 		}
 		if ( 'gth' === $mxbo_a ) { $th = $T( 'th', 200 ); $l = mxbo_liste( 'mxbo_gs' ); foreach ( $l as $i => $x ) { if ( ( $x['id'] ?? '' ) === $id && '' !== $th ) { $l[ $i ]['th'] = $th; } } update_user_meta( $uid, 'mxbo_gs', $l ); wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) ); }
