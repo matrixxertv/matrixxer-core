@@ -58,6 +58,11 @@ add_action( 'init', function () {
 		mxap_melde( $uid, count( $ids ) . ' öffentliche Fragen ausgeblendet. Bei den Mitgliedern bleiben sie unter „Deine Fragen“.' );
 		wp_safe_redirect( mxap_url( array( 'bereich' => 'woche' ) ) ); exit;
 	}
+	if ( 'woche_del' === $akt && $id && 'mx_flux_woche' === get_post_type( $id ) ) {
+		wp_delete_post( $id, true );
+		mxap_melde( $uid, 'Die Frage wurde gelöscht.' );
+		wp_safe_redirect( mxap_url( array( 'bereich' => 'woche' ) ) ); exit;
+	}
 	if ( 'woche' === $akt && $id && 'mx_flux_woche' === get_post_type( $id ) ) {
 		$ziel = mxap_url( array( 'bereich' => 'woche' ) ) . '#mxap-w' . $id;
 		$_POST = array( 'mxcb_fq_nonce' => wp_create_nonce( 'mxcb_fq_admin' ), 'mxcb_fq_a' => wp_slash( (string) ( $P['a'] ?? '' ) ), 'mxcb_fq_t' => wp_slash( (string) ( $P['t'] ?? '' ) ) );
@@ -419,7 +424,8 @@ function mxap_woche( $n ) {
 		$h .= '<div class="mxk-card" id="mxap-w' . (int) $p->ID . '"><p class="mxk-small">' . esc_html( 'Gestellt am ' . get_the_date( 'j. F Y', $p ) ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></p>' . mxap_person_html( $p ) . '<p><b>' . esc_html( $p->post_title ) . '</b></p>'
 			. mxap_form_kopf( 'woche', $p->ID, $n ) . '<div class="mxap-opt">';
 		foreach ( mxap_antw() as $v => $l ) { $h .= '<label><input type="radio" name="a" value="' . esc_attr( $v ) . '"' . checked( $a, $v, false ) . '><span>' . esc_html( $l ) . '</span></label>'; }
-		$h .= '</div><textarea name="t" rows="2" maxlength="1000" placeholder="Eigene Worte (optional)">' . esc_textarea( $t ) . '</textarea><p class="mxk-small"><label><input type="checkbox" name="hide" value="1"' . checked( (bool) get_post_meta( $p->ID, 'mxcb_fq_hide', true ), true, false ) . '> Nicht öffentlich anzeigen</label></p><button class="mxap-btn">Speichern</button></form></div>';
+		$h .= '</div><textarea name="t" rows="2" maxlength="1000" placeholder="Eigene Worte (optional)">' . esc_textarea( $t ) . '</textarea><p class="mxk-small"><label><input type="checkbox" name="hide" value="1"' . checked( (bool) get_post_meta( $p->ID, 'mxcb_fq_hide', true ), true, false ) . '> Nicht öffentlich anzeigen</label></p><button class="mxap-btn">Speichern</button></form>'
+			. mxap_form_kopf( 'woche_del', $p->ID, $n ) . '<button class="mxap-btn zw" style="color:#b42318" onclick="return confirm(\'Diese Frage endgültig löschen? Sie verschwindet auch bei dem Mitglied und lässt sich nicht wiederherstellen.\')">🗑 Frage löschen</button></form></div>';
 	}
 	return $h;
 }
