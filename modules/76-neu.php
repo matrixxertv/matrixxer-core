@@ -33,6 +33,10 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-02' => array(
+			array( 'neu', '<b>Logbuch, Ernährung</b>: Jede Mahlzeit trägst du jetzt in vier Gruppen ein: Protein, Gesunde Kohlenhydrate, Ungesunde Kohlenhydrate und Fett &amp; Gemüse (statt Wenig, Normal, Viel). Ältere Mahlzeiten werden automatisch zugeordnet.' ),
+			array( 'neu', '<b>Logbuch, Was fällt auf?</b>: Stimmung und Energie werden getrennt ausgewertet, auch für den nächsten Tag und im Tagesverlauf. Neu: „Ernährung und Energie“ (zum Beispiel ungesunde Kohlenhydrate), „Essen und Körper“ pro Mahlzeit und ein Hinweis, wenn der Zyklus mitspielen kann.' ),
+		),
 		'2026-11-01' => array(
 			array( 'neu', '<b>Beobachter, Aspekte: Trigger im Eintragen</b>: Beim Eintragen wählst du jetzt „Wie kam der Wechsel?“: 🎭 Rolle oder Situation (zum Beispiel Chef, Restaurant, Partner) oder ⚡ Plötzlich ausgelöst. Bei „ausgelöst“ klappen die Trigger-Felder auf, ein Tippen speichert Aspektwechsel und Trigger zusammen. Der Reiter „Trigger“ entfällt: die Trigger-Liste steht unter „Eintragen“, die Trigger-Auswertung unter „Auswertung“. Alle bisherigen Trigger bleiben erhalten.' ),
 			array( 'neu', '<b>Selbsterkenntnis bei Aspektwechseln und Triggern</b>: Unter jedem Eintrag schreibst du zuerst selbst auf, was dir das spiegelt und warum du dir die Situation erschaffst (dazu freiwillig Vermutung, Körper und die Stimmen von Aspekt und wahrem Selbst). Danach holst du die Kurzanalyse, die deine Sicht mit der der KI vergleicht, eine Rückfrage stellt und eine kleine Übung vorschlägt. Neu sind auch der Rückblick nach 7 und 30 Tagen, „Muster erkennen“ für die letzten 90 Tage und die Zeitlinie „Das habe ich erkannt“.' ),
