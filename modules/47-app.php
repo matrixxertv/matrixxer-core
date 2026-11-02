@@ -47,10 +47,15 @@ function mxa_kachel_status( $key ) {
 	return $c[ $key ] = $t;
 }
 // Logbuch-Kachel: Allgemein = ein Häkchen; wer Morgens/Mittags/Abends trennt = drei Häkchen, jedes grün sobald dort etwas steht. Grün umrandet erst, wenn nichts mehr offen ist.
+function mxa_logbuch_modus() {
+	if ( ! function_exists( 'mxtb_eintraege' ) ) { return 'd'; } $e = mxtb_eintraege(); if ( ! is_array( $e ) || ! $e ) { return 'd'; } $d = wp_date( 'Y-m-d' );
+	if ( isset( $e[ $d ]['mo'] ) ) { return 'g' === $e[ $d ]['mo'] ? 'g' : 'd'; }
+	krsort( $e ); foreach ( $e as $x ) { if ( isset( $x['mo'] ) ) { return 'g' === $x['mo'] ? 'g' : 'd'; } break; } return 'd';
+}
 function mxa_logbuch_status() {
 	$s = mxtb_set(); $d = wp_date( 'Y-m-d' ); $e = mxtb_eintraege(); $x = isset( $e[ $d ] ) ? $e[ $d ] : array(); if ( ! $x ) { return ''; }
 	$hat = function ( $sl ) use ( $d, $x, $s ) { $r = mxtb_pane_inner( $sl, $d, $x, $s ); return ! empty( $r[1] ); };
-	if ( $hat( 'ganz' ) ) { return '✅ Heute eingetragen'; }
+	if ( 'g' === mxa_logbuch_modus() ) { return $hat( 'ganz' ) ? '✅ Für heute eingetragen' : ''; }
 	$sl = function_exists( 'mxtb_slots' ) ? mxtb_slots() : array( 'morgen' => array( 'Morgens' ), 'mittag' => array( 'Mittags' ), 'abend' => array( 'Abends' ) ); $z = array(); $n = 0;
 	foreach ( array( 'morgen', 'mittag', 'abend' ) as $k ) { if ( $hat( $k ) ) { $z[] = '✅ ' . $sl[ $k ][0]; $n++; } else { $z[] = $sl[ $k ][0] . ' offen'; } }
 	return 0 === $n ? '' : implode( "\n", $z );
@@ -145,7 +150,7 @@ function mxa_u_html( $t ) {
 	return $h;
 }
 function mxa_tab_icons() {
-	$icons = array( 'programm' => array( '🌱', 'Ein Jahr, Woche für Woche' ), 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls, Aufgabe, Journal' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', '52-Wochen-Programm' ), 'klartraum' => array( '🌌', 'Dein Einzelunterricht' ), 'privat' => array( '🔒', 'Tagebuch, Körper, Muster' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'nachtlabor' => array( '🔬', 'Klartraum üben' ), 'atmen' => array( '🌬', 'Atem, Meditation, Hypnose' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
+	$icons = array( 'programm' => array( '🌱', 'Ein Jahr, Woche für Woche' ), 'tag' => array( '🔮', 'Karte, Check-in, Ritual' ), 'woche' => array( '📅', 'Impuls, Aufgabe, Journal' ), 'lesen' => array( '📖', 'Beiträge der Community' ), 'tagebuch' => array( '📓', '52-Wochen-Programm' ), 'klartraum' => array( '🌌', 'Dein Einzelunterricht' ), 'privat' => array( '🔒', ( is_user_logged_in() && function_exists( 'mxa_logbuch_modus' ) && 'g' === mxa_logbuch_modus() ) ? '1x am Tag eintragen' : 'Tagebuch, Körper, Muster' ), 'traum' => array( '🌙', 'Träume festhalten' ), 'zaehler' => array( '🔢', 'Deine Zähler' ), 'nachtlabor' => array( '🔬', 'Klartraum üben' ), 'atmen' => array( '🌬', 'Atem, Meditation, Hypnose' ), 'admin' => array( '🛠', 'Fragen, Support, Freigaben' ),
 		'bereich' => array( '👤', 'Woche, Übungen, Level, Reise' ), 'beobachter' => array( '🎭', 'Aspekte, Brüche, Beobachter' ), 'reise' => array( '🧭', 'Dein Weg' ), 'geschenke' => array( '🎁', 'Deine Geschenke' ), 'flux' => array( '🔮', 'Frage der Woche' ), 'buddy' => array( '🤝', 'Gemeinsam üben' ), 'uebung' => array( '🎯', 'Schritt für Schritt' ), 'portal' => array( '🧭', 'Dein privater Bereich' ), 'transformation' => array( '🦋', 'Nur für dich' ), 'einstellungen' => array( '⚙️', 'E-Mails, Teilen, Konto' ) );
 	return $icons;
 }
