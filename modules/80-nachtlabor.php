@@ -113,9 +113,41 @@ function mxnl_css() {
 		. '.mxnl-ue{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#fdf6df;border-left:5px solid #e0a93a}</style>';
 }
 function mxnl_nav( $n ) {
-	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traumjournal', 'intention' => '🌙 Intention', 'entspannen' => '🌀 Entspannen', 'lehrplan' => '📚 Lehrplan', 'zeichen' => '🗝 Traumzeichen', 'kurve' => '📈 Auswertung' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
+	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traumjournal', 'training' => '🎯 Training', 'kurve' => '📈 Auswertung' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
 	foreach ( $t as $k => $l ) { $p = explode( ' ', $l, 2 ); $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( mxnl_url( $k ) ) . '"><span class="e">' . esc_html( $p[0] ) . '</span> ' . esc_html( $p[1] ) . '</a>'; }
 	return $h . '</nav>';
+}
+// Uhrzeit (Stunde) in der Zeitzone der Person, nicht des Servers
+function mxnl_stunde() {
+	try { if ( function_exists( 'mxzt_tz' ) ) { return (int) ( new DateTime( 'now', new DateTimeZone( mxzt_tz( get_current_user_id() ) ) ) )->format( 'G' ); } } catch ( Exception $e ) { }
+	return (int) current_time( 'G' );
+}
+// Status für heute: Intention, Entspannen, Traum (haken sich von selbst ab)
+function mxnl_status_karte( $uid ) {
+	$r = function_exists( 'mxa_nl_ok' ) ? mxa_nl_ok( $uid, true ) : array( 'traum' => false, 'vors' => false ); if ( ! is_array( $r ) ) { $r = array( 'traum' => false, 'vors' => false ); }
+	$em = get_user_meta( $uid, 'mxnl_ent', true ); $lokal = function_exists( 'mxco_heute' ) ? mxco_heute( $uid ) : current_time( 'Y-m-d' ); $ent = is_array( $em ) && ( ! empty( $em[ current_time( 'Y-m-d' ) ] ) || ! empty( $em[ $lokal ] ) );
+	$zeilen = array(
+		'int' => array( '🌙', 'Intention für die Nacht', ! empty( $r['vors'] ), mxnl_url( 'traum' ) . '#traumritual', 'abend' ),
+		'ent' => array( '🌀', 'Entspannt / geübt', $ent, mxnl_url( 'training' ), 'abend' ),
+		'tra' => array( '✍️', 'Traum aufgeschrieben', ! empty( $r['traum'] ), mxnl_url( 'traum' ), 'morgen' ),
+	);
+	$abend = mxnl_stunde() >= 15; $reihe = $abend ? array( 'int', 'ent', 'tra' ) : array( 'tra', 'int', 'ent' ); $jetzt = false; $h = '';
+	foreach ( $reihe as $k ) {
+		$z = $zeilen[ $k ]; $dran = ! $z[2] && ! $jetzt && ( ( $abend && 'abend' === $z[4] ) || ( ! $abend && 'morgen' === $z[4] ) ); if ( $dran ) { $jetzt = true; }
+		$h .= '<a class="mxnl-sz' . ( $z[2] ? ' ok' : '' ) . ( $dran ? ' dran' : '' ) . '" href="' . esc_url( $z[3] ) . '"><span class="ic">' . $z[0] . '</span><span class="tx">' . esc_html( $z[1] ) . '</span><span class="st">' . ( $z[2] ? '✅' : ( $dran ? 'Jetzt dran' : '○' ) ) . '</span></a>';
+	}
+	return '<style>.mxnl-st2{padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#1c1250,#3b2a9a);color:#fff;margin:0 0 14px}.mxnl-st2 h3{margin:0 0 2px;color:#fff;font-size:19px}.mxnl-st2 p{margin:0 0 10px;font-size:13.5px;color:#d9d2ff}.mxnl-sz{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0 0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff!important;text-decoration:none!important;font-weight:700}.mxnl-sz .tx{flex:1}.mxnl-sz .st{font-size:13.5px;opacity:.9}.mxnl-sz.ok{background:rgba(70,200,120,.28)}.mxnl-sz.dran{background:#e9cf86;color:#241800!important}.mxnl-sz.dran .st{font-weight:800;opacity:1}</style>'
+		. '<div class="mxk-card mxnl-i mxnl-st2"><h3>🌙 Dein Nachtlabor heute</h3><p>Abends: Intention und Entspannen · Morgens: Traum aufschreiben</p>' . $h . '</div>';
+}
+// Training = Praxis (Entspannen, Traumzeichen) und Theorie (Lehrplan) in einem Reiter
+function mxnl_training_html( $offen = 'entspannen' ) {
+	$sec = function ( $id, $kopf, $sub, $inner, $farbe ) use ( $offen ) { return '<details class="mxnl-ts" id="mxnl-' . $id . '" style="--c:' . $farbe . '"' . ( $offen === $id ? ' open' : '' ) . '><summary><span><b>' . $kopf . '</b><small>' . esc_html( $sub ) . '</small></span></summary><div class="in">' . $inner . '</div></details>'; };
+	$h = '<style>.mxnl-ts{margin:0 0 14px;border-radius:18px;border:2px solid var(--c);background:#fff;overflow:hidden}.mxnl-ts>summary{cursor:pointer;list-style:none;padding:14px 16px;background:var(--c);color:#fff}.mxnl-ts>summary::-webkit-details-marker{display:none}.mxnl-ts>summary span{display:block}.mxnl-ts>summary b{display:block;font-size:18px}.mxnl-ts>summary small{display:block;font-size:13.5px;opacity:.92;margin-top:2px}.mxnl-ts .in{padding:12px}.mxnl-ts .in>.mxk-card:first-child{margin-top:0}</style>';
+	$h .= '<div class="mxk-card"><h3 style="margin:0 0 4px">🎯 Training</h3><p class="mxk-small" style="margin:0">Praxis und Theorie an einem Ort: Üben, Traumzeichen festlegen und der Lehrplan.</p></div>';
+	$h .= $sec( 'entspannen', '🌀 Praxis: Entspannen', 'Abends trainieren, tagsüber üben', mxnl_entspannen_html(), '#4b2fd0' );
+	$h .= $sec( 'zeichen', '🗝 Praxis: Traumzeichen', 'Einmal festlegen, jederzeit nachtragen', mxnl_zeichen_html(), '#0f8a7a' );
+	$h .= $sec( 'lehrplan', '📚 Theorie: Lehrplan', 'Kurze Lektionen mit je einer Übung', mxnl_lehrplan_html(), '#c2417d' );
+	return $h;
 }
 // Klartraum (Knopf im Reality-Check-Zaehler) traegt den Tag auch im Traumjournal als Klartraum ein
 add_action( 'mxz_klartraum_moment', function ( $uid, $tag ) {
@@ -165,7 +197,8 @@ add_action( 'wp_ajax_mxnl_qe', function () {
 function mxnl_heute() {
 	$ticks = mxnl_ticks_heute(); $plan = mxnl_plan(); $n = count( $ticks );
 	$w = mxnl_woche_jetzt(); $lp = mxnl_lehrplan();
-	$intro = '<div class="mxk-card mxnl-i"><h3 style="margin:0 0 6px">🌙 Dein Nachtlabor</h3><p class="mxk-small" style="margin:0">Hier übst du, im Traum zu erkennen, dass du träumst, und hypnagoge Zustände zu erkennen und wahrzunehmen.</p></div>';
+	$intro = mxnl_status_karte( get_current_user_id() ); $jetzt = '';
+	if ( mxnl_stunde() >= 15 && function_exists( 'mxtr_vorsatz_html' ) && function_exists( 'mxa_nl_ok' ) ) { $okk = mxa_nl_ok( get_current_user_id(), true ); if ( is_array( $okk ) && empty( $okk['vors'] ) ) { $jetzt = '<div class="mxnl-jetzt" style="margin:0 0 14px">' . mxtr_vorsatz_html( get_current_user_id() ) . (string) ( $GLOBALS['mxtr_va'] ?? '' ) . '</div>'; } }
 	$qe = '<div class="mxk-card mxnl-qe"><h4 style="margin:0 0 8px;font-size:16px;line-height:1.25">📓 Schnell notieren</h4><textarea id="mxnl-qt" rows="3" maxlength="2000" placeholder="Stichworte reichen …" aria-label="Traum" style="width:100%;box-sizing:border-box;font-size:16px;min-height:74px"></textarea><p style="margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="mxk-btn" id="mxnl-qb" style="padding:9px 16px;min-height:0">Speichern</button><button type="button" class="mxk-btn mxk-btn2" id="mxnl-qn" style="padding:9px 14px;min-height:0">Nichts erinnert</button></p><p class="mxk-small" id="mxnl-qm" style="margin:8px 0 0;font-size:13px;line-height:1.3;white-space:nowrap"><style>#mxnl-qm a{color:#4b2fd0!important;font-weight:700;text-decoration:underline}</style><a href="' . esc_url( function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'traum' ) ) : '#' ) . '">Zum Traumjournal &rsaquo;</a></p>'
 		. '<script>(function(){var b=document.getElementById("mxnl-qb"),n=document.getElementById("mxnl-qn"),t=document.getElementById("mxnl-qt"),m=document.getElementById("mxnl-qm");if(!b||b.getAttribute("data-js"))return;b.setAttribute("data-js","1");function go(x){var d=new FormData();d.append("action","mxnl_qe");d.append("n",' . wp_json_encode( wp_create_nonce( 'mxnl_qe' ) ) . ');d.append("t",t.value);if(x)d.append("nichts","1");fetch(' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){t.value="";m.textContent="✅ "+j.data.msg}else{m.textContent="Bitte erst etwas schreiben."}})["catch"](function(){m.textContent="Das hat nicht geklappt. Bitte noch einmal."})}b.addEventListener("click",function(){go(false)});n.addEventListener("click",function(){go(true)})})();</script></div>';
 	$lehr = '<div class="mxk-card mxnl-le"><h4 style="margin:0 0 4px">📚 Lehrplan: Lektion ' . (int) $w . ', ' . esc_html( $lp[ $w ][0] ) . '</h4><p class="mxk-small" style="margin:0 0 10px">' . esc_html( $lp[ $w ][2] ) . '</p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxnl_url( 'lehrplan' ) ) . '">Zur Lektion</a></div>';
@@ -177,7 +210,7 @@ function mxnl_heute() {
 		. '.mxnl-tj{display:flex;flex-direction:column}.mxnl-tj form{flex:1;display:flex;flex-direction:column}.mxnl-tj textarea{flex:1;min-height:150px;width:100%;box-sizing:border-box;font-size:16px}'
 		. '.mxnl-cz{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.mxnl-l .mxnl-cz .mxk-card{flex:none!important}.mxnl-cz .mxk-card{margin:0;padding:14px 16px}.mxnl-cz .mxnl-mini{padding:5px 10px!important;font-size:12.5px!important}.mxnl-cz .mxk-btn{padding:8px 13px!important;font-size:14px!important;min-height:0!important;margin:0!important}.mxnl-cz form{margin:0}'
 		. '@media(max-width:860px){.mxnl-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mxnl-top .mxnl-l{display:contents}.mxnl-i{order:1}.mxnl-cz{display:contents}.mxnl-cz .mxk-card,.mxnl-qe{order:2}.mxnl-tj{order:3;grid-column:1/-1}.mxnl-le{order:4;grid-column:1/-1}.mxnl-i h3{font-size:17px}.mxnl-tj textarea{min-height:120px}.mxnl-cz .mxk-card{padding:10px!important}.mxnl-zh{gap:8px!important;align-items:flex-start!important}.mxnl-zi{font-size:20px!important}.mxnl-zh b{font-size:14px!important;line-height:1.25;display:block}.mxnl-st,.mxnl-lk{display:none!important}.mxnl-zb{flex-direction:column;gap:6px!important;margin-top:8px!important}.mxnl-zb form{width:100%}.mxnl-zb .mxk-btn{width:100%!important;font-size:12.5px!important;line-height:1.2!important;padding:8px 6px!important;box-sizing:border-box;white-space:normal}}</style>'
-		. $intro . '<div class="mxnl-top"><div class="mxnl-l">' . $qe . '<div class="mxnl-cz">' . mxnl_zaehler_karte( 'reality', '👁' ) . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div>' . $lehr . '</div>' . $meintag . '</div>'; // Reality Check links oben, Mein Tag rechts
+		. $intro . $jetzt . '<div class="mxnl-top"><div class="mxnl-l">' . $qe . '<div class="mxnl-cz">' . mxnl_zaehler_karte( 'reality', '👁' ) . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div>' . $lehr . '</div>' . $meintag . '</div>'; // Reality Check links oben, Mein Tag rechts
 	$h .= '<div class="mxk-card"><h4 style="margin:0 0 6px">🌀 Entspannen: abends trainieren, tagsüber üben</h4><p class="mxk-small" style="margin:0 0 6px">🌙 <b>Abends trainieren:</b> dunkel und langsam, zum Einschlafen mit deinem Satz.<br>☀️ <b>Tagsüber üben:</b> kurz und hell, mit der Frage „Träume ich?“.</p><a class="mxk-btn" href="' . esc_url( mxnl_url( 'entspannen' ) ) . '">Bildschirm starten</a></div>';
 	$h .= '<div class="mxk-card"><h4 style="margin:0 0 6px">⏰ Wecker-Plan für das Traumfenster</h4><p class="mxk-small">Gegen Ende der Nacht sind Träume am längsten und lebendigsten. Gib ein, wann du ins Bett gehst, dann siehst du gute Weckzeiten (15 Minuten Einschlafen sind eingerechnet).</p>'
 		. '<label class="mxkt-l" for="mxnl-bett">Ich gehe ins Bett um</label><input type="time" id="mxnl-bett" value="23:00" style="max-width:160px;padding:10px 12px;border-radius:12px;border:1px solid #b9a6f5;font:inherit"><div id="mxnl-wz" style="margin-top:10px"></div>'
@@ -371,12 +404,15 @@ add_action( 'template_redirect', function () {
 add_filter( 'mxco_tabs', function ( $t ) { unset( $t['traum'] ); return $t; }, 30 );
 
 function mxnl_html() {
-	$n = isset( $_GET['n'] ) ? sanitize_key( wp_unslash( $_GET['n'] ) ) : 'heute';
-	if ( ! in_array( $n, array( 'heute', 'traum', 'intention', 'entspannen', 'lehrplan', 'zeichen', 'kurve' ), true ) ) { $n = 'heute'; }
-	$in = 'traum' === $n || 'intention' === $n ? mxnl_traum_teil( $n, 'nl' ) : ( 'entspannen' === $n ? mxnl_entspannen_html() : ( 'lehrplan' === $n ? mxnl_lehrplan_html() : ( 'zeichen' === $n ? mxnl_zeichen_html() : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) ) );
+	$n0 = isset( $_GET['n'] ) ? sanitize_key( wp_unslash( $_GET['n'] ) ) : 'heute'; $offen = 'entspannen';
+	// Alte Adressen bleiben gültig: Intention gehört ins Traumjournal, Entspannen, Traumzeichen und Lehrplan ins Training
+	if ( 'intention' === $n0 ) { $GLOBALS['mxnl_tab'] = 'intention'; $n = 'traum'; }
+	elseif ( in_array( $n0, array( 'entspannen', 'zeichen', 'lehrplan' ), true ) ) { $offen = $n0; $n = 'training'; }
+	else { $n = in_array( $n0, array( 'heute', 'traum', 'training', 'kurve' ), true ) ? $n0 : 'heute'; }
+	$in = 'traum' === $n ? mxnl_traum_teil( 'alles', 'nl' ) : ( 'training' === $n ? mxnl_training_html( $offen ) : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) );
 	// Reiter laden den Inhalt darunter nach (keine neue Seite); ohne JavaScript bleiben es normale Links
 	$js = '<script>(function(){var nv=document.querySelector(".mxnl-nav"),pn=document.getElementById("mxnl-panel");if(!nv||!pn||!window.fetch||!window.DOMParser)return;nv.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var u=a.getAttribute("href");nv.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});pn.innerHTML="<p class=\"mxk-small\" style=\"text-align:center;padding:18px 0\">Lädt …</p>";fetch(u,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),n=d.getElementById("mxnl-panel");if(!n){location.href=u;return}pn.innerHTML=n.innerHTML;pn.querySelectorAll("script").forEach(function(s){var c=document.createElement("script");c.text=s.text;s.replaceWith(c)})}).catch(function(){location.href=u})})})();</script>';
-	$sp = array( 'heute' => 'nachtlabor', 'zeichen' => 'nachtlabor', 'kurve' => 'nachtlabor', 'traum' => 'traumjournal', 'intention' => 'traumjournal', 'entspannen' => 'entspannen', 'lehrplan' => 'lehrplan' );
+	$sp = array( 'heute' => 'nachtlabor', 'kurve' => 'nachtlabor', 'traum' => 'traumjournal', 'training' => 'entspannen' );
 	if ( function_exists( 'mxem_karte' ) ) { $in .= mxem_karte( $sp[ $n ] ); }
 	if ( 'traum' === $n ) { $in .= (string) ( $GLOBALS['mxtr_fuss'] ?? '' ); }
 	return mxnl_css() . ( function_exists( 'mxz_css_js' ) ? mxz_css_js() : '' ) . mxnl_nav( $n ) . '<div id="mxnl-panel">' . $in . '</div>' . $js

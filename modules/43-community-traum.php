@@ -770,7 +770,7 @@ function mxtr_html( $uid, $teil = 'alles' ) {
 	$tag = isset( $_GET['datum'] ) ? sanitize_text_field( wp_unslash( $_GET['datum'] ) ) : ''; if ( ! mxtr_datum_ok( $tag ) ) { $tag = current_time( 'Y-m-d' ); }
 	$heute = current_time( 'Y-m-d' ); $ed = $tag !== $heute || isset( $_GET['details'] );
 	$rit = 'traum' === $teil ? '' : mxtr_vorsatz_html( $uid ); $va = 'traum' === $teil ? '' : (string) ( $GLOBALS['mxtr_va'] ?? '' );
-	$tab = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : ( $m || isset( $_GET['datum'] ) || isset( $_GET['details'] ) ? 'traum' : ( (int) current_time( 'G' ) >= 15 ? 'intention' : 'traum' ) );
+	$tab = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : ( $m || isset( $_GET['datum'] ) || isset( $_GET['details'] ) ? 'traum' : ( ( function_exists( 'mxnl_stunde' ) ? mxnl_stunde() : (int) current_time( 'G' ) ) >= 15 ? 'intention' : 'traum' ) ); if ( ! empty( $GLOBALS['mxnl_tab'] ) ) { $tab = 'intention'; }
 	$sid = (int) ( $_GET['sid'] ?? 0 ); $sr = $sid ? $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE id=%d AND user_id=%d', $sid, $uid ) ) : null; if ( $sr ) { $ed = true; $tag = $sr->tag; }
 	if ( $ed ) { $h .= '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum' ) ) ) . '">← Abbrechen</a></p>' . mxtr_form_html( $uid, $tag, $sr ); }
 	elseif ( 'traum' === $teil ) { $h .= mxtr_schnell_html( $uid, $heute ); }
