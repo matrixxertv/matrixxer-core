@@ -113,7 +113,7 @@ function mxse_zeilen( $out, $keys ) {
 	$r = array(); foreach ( $keys as $k ) { if ( preg_match( '/^\s*[*\-\s]*' . preg_quote( $k, '/' ) . '\s*:\s*(.+)$/miu', (string) $out, $m ) ) { $r[ $k ] = trim( $m[1], " \t*" ); } } return $r;
 }
 // Kurzanalyse: einmal am Tag, als Abschluss des Tages (gilt für alle, auch Admin)
-function mxse_ki_heute( $uid = 0 ) { $uid = $uid ? $uid : get_current_user_id(); return wp_date( 'Y-m-d' ) === (string) get_user_meta( $uid, 'mxse_ki_tag', true ); }
+function mxse_ki_heute( $uid = 0 ) { $uid = $uid ? $uid : get_current_user_id(); if ( user_can( $uid, 'manage_options' ) ) { return false; } return wp_date( 'Y-m-d' ) === (string) get_user_meta( $uid, 'mxse_ki_tag', true ); }
 function mxse_ki_hinweis() { return '<small class="mxse-m">✅ Die Kurzanalyse für heute ist schon gemacht. Sie geht einmal am Tag, als Abschluss deines Tages. Morgen wieder.</small>'; }
 // Tageslimit für KI-Vorschläge (Admin ohne Limit)
 function mxse_limit( $uid ) {
@@ -170,6 +170,7 @@ add_action( 'wp_ajax_mxse', function () {
 // ---- Muster der letzten 90 Tage -----------------------------------------------------------------
 // Muster erkennen: höchstens einmal pro Woche. Rückgabe: verbleibende Tage (0 = darf wieder)
 function mxse_mu_rest( $uid ) {
+	if ( user_can( $uid, 'manage_options' ) ) { return 0; } // Admin: so oft sie will
 	$mu = get_user_meta( $uid, 'mxse_mu', true ); if ( ! is_array( $mu ) || empty( $mu['ts'] ) ) { return 0; }
 	$rest = (int) $mu['ts'] + 7 * DAY_IN_SECONDS - time(); return $rest > 0 ? (int) ceil( $rest / DAY_IN_SECONDS ) : 0;
 }

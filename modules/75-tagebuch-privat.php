@@ -1489,7 +1489,7 @@ function mxtb_ki_system() {
 }
 function mxtb_ki_frei( $uid ) {
 	$d = get_user_meta( $uid, 'mxtb_ki', true ); $d = is_array( $d ) ? $d : array();
-	if ( user_can( $uid, 'manage_options' ) ) { $heute = ! empty( $d['ts'] ) && wp_date( 'Y-m-d', (int) $d['ts'] ) === wp_date( 'Y-m-d' ); return array( ! $heute, $d, 'morgen wieder' ); }
+	if ( user_can( $uid, 'manage_options' ) ) { return array( true, $d, '' ); }
 	$ok = empty( $d['ts'] ) || time() >= (int) $d['ts'] + 7 * DAY_IN_SECONDS; return array( $ok, $d, ! empty( $d['ts'] ) ? 'ab ' . wp_date( 'j. F', (int) $d['ts'] + 7 * DAY_IN_SECONDS ) . ' wieder' : '' );
 }
 add_action( 'wp_ajax_mxtb_ki', function () {
@@ -1507,7 +1507,7 @@ add_action( 'wp_ajax_mxtb_ki', function () {
 function mxtb_ki_text_html( $t ) { $h = ''; foreach ( preg_split( '/\n\s*\n|\r\n\s*\r\n/', trim( (string) $t ) ) as $a ) { $a = trim( $a ); if ( '' !== $a ) { $h .= '<p style="margin:0 0 10px;line-height:1.55">' . nl2br( esc_html( $a ) ) . '</p>'; } } return $h; }
 function mxtb_ki_karte() {
 	if ( ! mxtb_ki_ok() ) { return ''; } $uid = get_current_user_id(); list( $frei, $d, $wann ) = mxtb_ki_frei( $uid ); $adm = user_can( $uid, 'manage_options' );
-	$h = '<div class="mxk-card" id="mxtb-ki" style="border:2px solid #7c4dff"><h3>🤖 Kurz erklärt</h3><p class="mxk-small" style="margin:0 0 8px">Eine KI verbindet dein Logbuch mit deinen Träumen und deinem Zyklus und erklärt dir, was auffällt und warum. Sie liest nur die Daten, die du unter „Meine Analyse“ → Einstellungen angehakt hast, und nur, wenn du auf den Knopf tippst. Dafür werden diese Daten an die KI (Claude) gesendet. ' . ( $adm ? 'Du kannst sie einmal am Tag erstellen.' : 'Es gibt sie einmal alle 7 Tage.' ) . '</p>';
+	$h = '<div class="mxk-card" id="mxtb-ki" style="border:2px solid #7c4dff"><h3>🤖 Kurz erklärt</h3><p class="mxk-small" style="margin:0 0 8px">Eine KI verbindet dein Logbuch mit deinen Träumen und deinem Zyklus und erklärt dir, was auffällt und warum. Sie liest nur die Daten, die du unter „Meine Analyse“ → Einstellungen angehakt hast, und nur, wenn du auf den Knopf tippst. Dafür werden diese Daten an die KI (Claude) gesendet. ' . ( $adm ? 'Du kannst sie so oft erstellen, wie du willst.' : 'Es gibt sie einmal alle 7 Tage.' ) . '</p>';
 	$h .= '<div id="mxtb-ki-t">' . ( ! empty( $d['text'] ) ? mxtb_ki_text_html( $d['text'] ) . '<p class="mxk-small">Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) . '</p>' : '' ) . '</div><p id="mxtb-ki-m" class="mxk-small" style="margin:6px 0"></p>';
 	if ( $frei ) { $h .= '<button type="button" class="mxk-btn" id="mxtb-ki-b" data-n="' . esc_attr( wp_create_nonce( 'mxtb_ki' ) ) . '">' . ( ! empty( $d['text'] ) ? '🔄 Neu auswerten' : '✨ Auswertung erstellen' ) . '</button>'; }
 	else { $h .= '<p class="mxk-small"><b>🌙 ' . esc_html( ucfirst( $wann ) ) . '.</b></p>'; }
