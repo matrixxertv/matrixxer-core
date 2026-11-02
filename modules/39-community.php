@@ -324,6 +324,7 @@ function mxco_wochen_block( $weeks, $cur, $w ) {
 }
 // Zwei Spalten zum Ausklappen ganz unten auf Woche & Journal: Ueber das Programm / Das Programm im Detail
 function mxco_programm_spalten( $weeks, $cur, $w ) {
+	return mxco_info_html( $weeks, true, false, false, true ); // Das Feld "Über das Programm" ist entfernt, nur die Kachel-Gestaltung bleibt erhalten
 	$css = '<style>.mxco-psp{display:block;margin:18px 0 0}'
 		. '.mxco-psp>details{border-radius:16px;border:1px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);line-height:1.5}'
 		. '.mxco-psp>details>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-weight:700;font-size:17px}'
