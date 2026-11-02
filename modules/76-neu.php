@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-02' => array(
+			array( 'neu', '<b>Logbuch, Was fällt auf? genauer</b>: Es werden nur noch sinnvolle Zusammenhänge gezeigt (zum Beispiel Essen mit Körper, Gefühlen und Energie, die Beziehung nur mit Zyklus, Gefühlen und Triggern). Einzelne Speisen werden nicht mehr mit allem verglichen, sondern nur die Gruppen (zum Beispiel ungesunde Kohlenhydrate); eine einzelne Speise zählt nur bei der Körperreaktion derselben Mahlzeit. Gewohnheiten wie Massage, Praxis oder Mittel erscheinen nur, wenn du sie fast täglich einträgst, weil „nicht eingetragen“ nicht „nicht gemacht“ heißt.' ),
 			array( 'neu', '<b>Logbuch, Ernährung</b>: Jede Mahlzeit trägst du jetzt in vier Gruppen ein: Protein, Gesunde Kohlenhydrate, Ungesunde Kohlenhydrate und Fett &amp; Gemüse (statt Wenig, Normal, Viel). Ältere Mahlzeiten werden automatisch zugeordnet.' ),
 			array( 'neu', '<b>Logbuch, Was fällt auf?</b>: Stimmung und Energie werden getrennt ausgewertet, auch für den nächsten Tag und im Tagesverlauf. Neu: „Ernährung und Energie“ (zum Beispiel ungesunde Kohlenhydrate), „Essen und Körper“ pro Mahlzeit und ein Hinweis, wenn der Zyklus mitspielen kann.' ),
 		),

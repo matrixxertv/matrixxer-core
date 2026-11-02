@@ -1305,6 +1305,8 @@ function mxtb_ern_gruppen( $z ) {
 	if ( ! $g && '' !== trim( (string) ( $z['tx'] ?? '' ) ) ) { foreach ( mxtb_ern_zuordnen( $z['tx'] ) as $k => $l ) { if ( $l ) { $g[ $k ] = $l; } } }
 	return $g;
 }
+// Einzelne Speise (z. B. "Protein: Huhn") im Gegensatz zu den Gruppen ("Ernährung: Ungesunde Kohlenhydrate")
+function mxtb_einzelspeise( $l ) { foreach ( mxtb_ern_gname() as $n ) { if ( 0 === strpos( (string) $l, $n . ': ' ) ) { return true; } } return false; }
 // Merkmale eines Tages: Anzeigename => array( Gruppe, Rolle, Tageszeit ). Alles aus dem Logbuch: Felder, Mahlzeiten (nach Gruppen), Mittel, Praxis, Sport, Dank, Tagebuch, Zyklus, Trigger.
 function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 	$m = array(); $so = array( 'morgen' => 0, 'mittag' => 1, 'abend' => 2 ); $gn = mxtb_ern_gname();
@@ -1328,6 +1330,8 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 		foreach ( $gr as $gk => $li ) { foreach ( $li as $it ) { $put( $gn[ $gk ] . ': ' . mxtb_gross( $it ), 'ernaehrung', 'a', $sl ); } }
 		if ( ! empty( $gr['xu'] ) ) { $put( 'Ernährung: Ungesunde Kohlenhydrate', 'ernaehrung', 'a', $sl ); }
 		if ( ! empty( $gr['xk'] ) ) { $put( 'Ernährung: Gesunde Kohlenhydrate', 'ernaehrung', 'a', $sl ); }
+		if ( ! empty( $gr['xp'] ) ) { $put( 'Ernährung: Protein', 'ernaehrung', 'a', $sl ); }
+		if ( ! empty( $gr['xf'] ) ) { $put( 'Ernährung: Fett & Gemüse', 'ernaehrung', 'a', $sl ); }
 		if ( 3 !== $kk ) {
 			if ( empty( $gr['xk'] ) && empty( $gr['xu'] ) ) { $put( 'Ernährung: Mahlzeit ohne Kohlenhydrate', 'ernaehrung', 'a', $sl ); }
 			if ( empty( $gr['xp'] ) ) { $put( 'Ernährung: Mahlzeit ohne Protein', 'ernaehrung', 'a', $sl ); }
@@ -1357,12 +1361,26 @@ function mxtb_muster_daten() {
 	$mk = array(); $gr = array(); $used = array(); $cnt = array(); $tage = array(); $so = array( 'morgen' => 0, 'mittag' => 1, 'abend' => 2 );
 	$td = function_exists( 'mxtr_t' ) ? mxtb_traum_daten() : array( 'tage' => array() ); $tn = array( 'nichts' => 'Nichts erinnert', 'erinnert' => 'Traum erinnert', 'wirr' => 'Wirre Träume', 'viel' => 'Viel geträumt', 'klar' => 'Klartraum' );
 	foreach ( $e as $d => $x ) {
-		$mk[ $d ] = mxtb_merkmale( $d, $x, $s, $fe, $bs ); $u = array( 'trigger' => 1, 'praxis' => 1 );
+		$mk[ $d ] = mxtb_merkmale( $d, $x, $s, $fe, $bs ); $u = array( 'trigger' => 1 );
 		if ( isset( $td['tage'][ $d ] ) ) { $u['traum'] = 1; foreach ( $tn as $tk => $tl ) { if ( ! empty( $td['tage'][ $d ][ $tk ] ) ) { $mk[ $d ][ 'Traum: ' . $tl ] = array( 'traum', 'e', '' ); } } }
 		foreach ( $mk[ $d ] as $l => $info ) { $u[ $info[0] ] = 1; if ( ! isset( $gr[ $l ] ) ) { $gr[ $l ] = $info; } $cnt[ $l ] = ( $cnt[ $l ] ?? 0 ) + 1; }
 		$used[ $d ] = $u; if ( ! empty( $x['st'] ) || ! empty( $x['en'] ) ) { $tage[ $d ] = $x; }
 	}
 	$o['n'] = count( $tage ); if ( ! $tage ) { return $o; }
+	// Nur belastbare Vergleiche: keine Einzelspeisen gegen alles (nur Gruppen), Gewohnheiten (Praxis, Mittel, Dank, Tagebuch) nur wenn fast täglich eingetragen (sonst heißt "nicht eingetragen" nicht "nicht gemacht")
+	$nd = count( $e );
+	$ok = function ( $l, $info ) use ( $cnt, $nd ) {
+		if ( 'ernaehrung' === $info[0] && mxtb_einzelspeise( $l ) ) { return false; }
+		if ( in_array( $info[0], array( 'praxis', 'mittel', 'dank', 'tagebuch' ), true ) && ( $cnt[ $l ] ?? 0 ) < 0.8 * $nd ) { return false; }
+		return true;
+	};
+	// Sinnvolle Verbindungen: Essen, Mittel, Sport wirken auf Körper, Gefühle, Träume, Trigger; die Beziehung hängt nur mit Zyklus, Gefühlen und Triggern zusammen
+	$pl = function ( $ga, $gb ) {
+		$bz = array( 'phase', 'zyklus', 'intim', 'gefuehle', 'trigger', 'beziehung' );
+		if ( 'beziehung' === $ga || 'beziehung' === $gb ) { return in_array( $ga, $bz, true ) && in_array( $gb, $bz, true ); }
+		if ( in_array( $ga, array( 'ernaehrung', 'mittel', 'sport' ), true ) ) { return in_array( $gb, array( 'koerper', 'zyklus', 'gefuehle', 'trigger', 'traum', 'ernaehrung' ), true ); }
+		return true;
+	};
 	$st = array(); $en = array(); foreach ( $tage as $x ) { if ( ! empty( $x['st'] ) ) { $st[] = $x['st']; } if ( ! empty( $x['en'] ) ) { $en[] = $x['en']; } }
 	$o['gesamt'] = array( mxtb_avg( $st ), mxtb_avg( $en ) );
 	$mw = function ( $ds ) use ( $e ) { $a = array(); $b = array(); foreach ( $ds as $d ) { $x = $e[ $d ]; if ( ! empty( $x['st'] ) ) { $a[] = $x['st']; } if ( ! empty( $x['en'] ) ) { $b[] = $x['en']; } } return array( mxtb_avg( $a ), mxtb_avg( $b ), count( $ds ) ); };
@@ -1376,10 +1394,10 @@ function mxtb_muster_daten() {
 		return $sh >= 0.6 && $sh - $base >= 0.25 ? array( $p, $c[ $p ], $n ) : null;
 	};
 	// 1. Einfluss mit/ohne gegen Stimmung und Energie, am selben Tag (lag 0) oder am Folgetag (lag 1), Stimmung und Energie getrennt
-	$vergl = function ( $lag ) use ( $gr, $cnt, $mk, $used, $tage, $mw, $hinweis ) {
+	$vergl = function ( $lag ) use ( $gr, $cnt, $mk, $used, $tage, $mw, $hinweis, $ok ) {
 		$res = array();
 		foreach ( $gr as $l => $info ) {
-			if ( ( 'a' !== $info[1] && 'b' !== $info[1] ) || ( $cnt[ $l ] ?? 0 ) < 3 ) { continue; }
+			if ( ( 'a' !== $info[1] && 'b' !== $info[1] ) || ( $cnt[ $l ] ?? 0 ) < 3 || ! $ok( $l, $info ) ) { continue; }
 			$mit = array(); $ohne = array(); $mt = array();
 			foreach ( $used as $d => $u ) {
 				if ( empty( $u[ $info[0] ] ) ) { continue; } $w = $lag ? mxtb_plus_tage( $d, $lag ) : $d; if ( ! isset( $tage[ $w ] ) ) { continue; }
@@ -1396,12 +1414,12 @@ function mxtb_muster_daten() {
 	};
 	$o['vergleich'] = $vergl( 0 ); $o['folge'] = $vergl( 1 );
 	// 2. Kombinationen: Einfluss A gegen Ergebnis B (Gefühl, Trigger, Beschwerde, Traum), am selben Tag oder am Folgetag
-	$kombi = function ( $lag ) use ( $gr, $cnt, $mk, $used, $hinweis, $so ) {
+	$kombi = function ( $lag ) use ( $gr, $cnt, $mk, $used, $hinweis, $so, $ok, $pl ) {
 		$res = array();
 		foreach ( $gr as $la => $ia ) {
-			if ( ( 'a' !== $ia[1] && 'b' !== $ia[1] ) || ( $cnt[ $la ] ?? 0 ) < 3 ) { continue; }
+			if ( ( 'a' !== $ia[1] && 'b' !== $ia[1] ) || ( $cnt[ $la ] ?? 0 ) < 3 || ! $ok( $la, $ia ) ) { continue; }
 			foreach ( $gr as $lb => $ib ) {
-				if ( ( 'e' !== $ib[1] && 'b' !== $ib[1] ) || ( $cnt[ $lb ] ?? 0 ) < 2 || $la === $lb ) { continue; }
+				if ( ( 'e' !== $ib[1] && 'b' !== $ib[1] ) || ( $cnt[ $lb ] ?? 0 ) < 2 || $la === $lb || ! $pl( $ia[0], $ib[0] ) ) { continue; }
 				if ( $ia[0] === $ib[0] && ( 'koerper' !== $ia[0] || 'a' !== $ia[1] || 'e' !== $ib[1] ) ) { continue; } // gleicher Baustein nur bei Körper: Schlaf gegen Beschwerden
 				$mit = 0; $ohne = 0; $bm = 0; $bo = 0; $md = array(); $ord = array( 0, 0, 0 );
 				foreach ( $used as $d => $u ) {
@@ -1440,12 +1458,14 @@ function mxtb_muster_daten() {
 		$ic = array(); $rc = array();
 		foreach ( $ml as $q ) { foreach ( $q[0] as $i => $_ ) { $ic[ $i ] = ( $ic[ $i ] ?? 0 ) + 1; } foreach ( $q[1] as $r => $_ ) { $rc[ $r ] = ( $rc[ $r ] ?? 0 ) + 1; } }
 		foreach ( $ic as $i => $n1 ) {
-			if ( $n1 < 3 || $N - $n1 < 3 ) { continue; }
+			$ein = mxtb_einzelspeise( $i ); // einzelne Speisen nur bei klarerem Ergebnis
+				if ( $n1 < ( $ein ? 4 : 3 ) || $N - $n1 < 3 ) { continue; }
 			foreach ( $rc as $r => $nr ) {
 				if ( $nr < 2 ) { continue; } $bm = 0; $bo = 0;
 				foreach ( $ml as $q ) { $h = isset( $q[1][ $r ] ); if ( isset( $q[0][ $i ] ) ) { if ( $h ) { $bm++; } } elseif ( $h ) { $bo++; } }
 				$df = $bm / $n1 - $bo / ( $N - $n1 );
-				if ( ( $df >= 0.3 && $bm >= 2 ) || ( $df <= -0.3 && $bo >= 2 ) ) { $o['essen'][] = array( 'a' => $i, 'b' => (string) $r, 'mit' => array( $bm, $n1 ), 'ohne' => array( $bo, $N - $n1 ), 'diff' => $df, 'ri' => $df > 0 ? 'häufiger' : 'seltener' ); }
+				$sw = $ein ? 0.4 : 0.3; $mb = $ein ? 3 : 2;
+					if ( ( $df >= $sw && $bm >= $mb ) || ( $df <= -$sw && $bo >= $mb ) ) { $o['essen'][] = array( 'a' => $i, 'b' => (string) $r, 'mit' => array( $bm, $n1 ), 'ohne' => array( $bo, $N - $n1 ), 'diff' => $df, 'ri' => $df > 0 ? 'häufiger' : 'seltener' ); }
 			}
 		}
 		usort( $o['essen'], function ( $p, $q ) { $c = abs( $q['diff'] ) <=> abs( $p['diff'] ); return $c ?: $q['mit'][1] <=> $p['mit'][1]; } );
@@ -1453,7 +1473,7 @@ function mxtb_muster_daten() {
 	// 4. Tageszeit: Essen oder Mittel am Morgen/Mittag gegen die Energie in der nächsten Tageszeit desselben Tages
 	$folgezeit = array( 'morgen' => 'mittag', 'mittag' => 'abend' );
 	foreach ( $gr as $l => $info ) {
-		if ( ! in_array( $info[0], array( 'ernaehrung', 'mittel' ), true ) || 'a' !== $info[1] || ( $cnt[ $l ] ?? 0 ) < 3 ) { continue; }
+		if ( ! in_array( $info[0], array( 'ernaehrung', 'mittel' ), true ) || 'a' !== $info[1] || ( $cnt[ $l ] ?? 0 ) < 3 || ! $ok( $l, $info ) ) { continue; }
 		foreach ( $folgezeit as $von => $zu ) {
 			$mit = array(); $ohne = array();
 			foreach ( $e as $d => $x ) {
