@@ -86,6 +86,7 @@ function mxse_inner( $typ, $x, $se, $offen = false ) {
 }
 // Aufruf am Eintrag: $ref "a:<id>" oder "t:<datum>|<id>"
 function mxse_panel_html( $ref, $typ, $x ) {
+	return ''; // vorerst ausgeblendet: Wann und wo die Selbsterkenntnis-Analyse erscheint, wird später entschieden
 	if ( ! mxse_ok() || empty( $ref ) ) { return ''; }
 	$se = is_array( $x['se'] ?? null ) ? $x['se'] : array();
 	return '<div class="mxse" data-ref="' . esc_attr( $ref ) . '">' . mxse_inner( $typ, $x, $se ) . '</div>';

@@ -314,6 +314,18 @@ function mxbo_hk_html( $uid ) {
 	return $out;
 }
 // Verlauf: je Tag eine Zeile mit dem Weg durch die Aspekte, nach Jahr, Monat und Woche sortiert
+// Gemeinsame Darstellung für Verlauf (Tageskarten je Wochentag farbig), Trigger und Glaubenssätze
+function mxbo_vl_css() {
+	$f = array( 1 => array( '#2f6fe4', '#b9d0f7', '#eef4ff' ), 2 => array( '#7c4dff', '#cfc3f5', '#f3efff' ), 3 => array( '#2e9e5b', '#b6e0c7', '#e8f7ee' ), 4 => array( '#d97706', '#f5d199', '#fff6e8' ), 5 => array( '#d6457a', '#f4bdd2', '#fff0f5' ), 6 => array( '#0f9aa8', '#b4e1e6', '#e8f8fa' ), 7 => array( '#c0392b', '#f1bdb7', '#fdeeed' ) );
+	$c = '<style>'; foreach ( $f as $n => $v ) { $c .= '.wd' . $n . '{--c1:' . $v[0] . ';--c2:' . $v[1] . ';--c3:' . $v[2] . '}'; }
+	return $c . 'details.mxbo-tg{border:2px solid var(--c2);border-radius:16px;margin:0 0 12px;padding:0;background:var(--c3);overflow:hidden}details.mxbo-tg:last-child{border:2px solid var(--c2)}'
+		. 'details.mxbo-tg>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:3px 10px;align-items:baseline;padding:11px 14px;background:var(--c1);color:#fff;font-size:inherit;font-weight:inherit}details.mxbo-tg>summary::-webkit-details-marker{display:none}details.mxbo-tg>summary::marker{content:""}'
+		. 'details.mxbo-tg>summary .d{font-weight:800;font-size:16px}details.mxbo-tg>summary .n{margin-left:auto;font-size:13px;opacity:.95}details.mxbo-tg>summary .n::after{content:" ▾"}details.mxbo-tg[open]>summary .n::after{content:" ▴"}details.mxbo-tg>summary .c{flex-basis:100%;font-size:14px;line-height:1.35;color:#fff;overflow-wrap:anywhere}'
+		. 'details.mxbo-tg .tb{padding:4px 14px 10px}details.mxbo-tg .mxbo-liste li{border-color:var(--c2)}details.mxbo-tg .mxbo-not{background:#fff;border:1px solid var(--c2);border-radius:12px;padding:10px 12px;margin:8px 0}'
+		. 'details.mxbo-gk{border:2px solid var(--c2);border-radius:16px;margin:0 0 12px;background:var(--c3);overflow:hidden}details.mxbo-gk>summary{list-style:none;cursor:pointer;padding:11px 14px;background:var(--c1);color:#fff;font-weight:800;font-size:16px}details.mxbo-gk>summary::-webkit-details-marker{display:none}details.mxbo-gk>summary::marker{content:""}'
+		. 'details.mxbo-gk>div{padding:4px 12px 10px}details.mxbo-gk .mxbo-not{background:#fff;border:1px solid var(--c2);border-radius:12px;padding:10px 12px;margin:8px 0}'
+		. '.mxbo-tc{border:2px solid #f0c36d;border-radius:16px;margin:0 0 12px;background:#fffaf0;overflow:hidden}.mxbo-tc .tch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#e59a00;color:#fff}.mxbo-tc .tcb{padding:10px 14px}</style>';
+}
 function mxbo_verlauf_a( $uid ) {
 	$arten = mxbo_arten(); $heute = mxbo_tag( time() ); $tage = array();
 	foreach ( mxbo_alle( $uid ) as $x ) { if ( 'a' !== $x['k'] ) { continue; } $d = mxbo_tag( $x['ts'] ); if ( $d !== $heute ) { $tage[ $d ]['w'][] = $x; } }
@@ -326,8 +338,8 @@ function mxbo_verlauf_a( $uid ) {
 		$li = ''; if ( ! empty( $t['s'] ) ) { $li .= '<li><span class="ic">🌅</span><span class="tx"><b>Start</b>: ' . esc_html( $t['s']['w'] ) . '<small>' . esc_html( wp_date( 'H:i', (int) $t['s']['ts'] ) ) . ' Uhr</small></span></li>'; }
 		foreach ( $w as $x ) { $li .= mxbo_li( $x, $arten ); }
 		$no = ''; foreach ( array_reverse( $t['n'] ?? array() ) as $x ) { $no .= '<div class="mxbo-not"><small><b>📝 ' . esc_html( wp_date( 'H:i', (int) $x['ts'] ) ) . ' Uhr</b></small> <button type="button" class="nx" data-nid="' . esc_attr( $x['id'] ) . '" aria-label="Löschen">✕</button><div>' . nl2br( esc_html( $x['t'] ) ) . '</div></div>'; }
-		$cnt = count( $w ); $kopf = '<div class="mxbo-th"><b>' . esc_html( wp_date( 'D, j. F', strtotime( $d . ' 12:00:00' ) ) ) . '</b><small>' . ( $cnt ? $cnt . ( 1 === $cnt ? ' Wechsel' : ' Wechsel' ) : 'nur Notiz' ) . '</small></div>';
-		$it[] = array( 'tag' => $d, 'html' => '<div class="mxbo-tag">' . $kopf . ( $kette ? '<div class="mxbo-ch">' . esc_html( implode( ' → ', $kette ) ) . '</div>' : '' ) . '<details><summary>Einträge ansehen</summary>' . ( $li ? '<ul class="mxbo-liste">' . $li . '</ul>' : '' ) . $no . '</details></div>' );
+		$cnt = count( $w ); $wd = (int) wp_date( 'N', strtotime( $d . ' 12:00:00' ) );
+		$it[] = array( 'tag' => $d, 'html' => '<details class="mxbo-tag mxbo-tg wd' . $wd . '"><summary><span class="d">' . esc_html( wp_date( 'l, j. F', strtotime( $d . ' 12:00:00' ) ) ) . '</span><span class="n">' . ( $cnt ? $cnt . ' Wechsel' : 'nur Notiz' ) . '</span>' . ( $kette ? '<span class="c">' . esc_html( implode( ' → ', $kette ) ) . '</span>' : '' ) . '</summary><div class="tb">' . ( $li ? '<ul class="mxbo-liste">' . $li . '</ul>' : '' ) . $no . '</div></details>' );
 	}
 	return function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) );
 }
@@ -338,7 +350,7 @@ function mxbo_a_eintragen( $uid ) {
 	// Zwei Kacheln nebeneinander (Aspekte, Trigger): Tippen klappt darunter den Verlauf auf, immer nur einer offen
 	$na = 0; foreach ( mxbo_alle( $uid ) as $x ) { if ( is_array( $x ) && 'a' === ( $x['k'] ?? '' ) ) { $na++; } }
 	$tok = mxbo_t_ok(); $nt = $tok ? count( mxbo_t_alle() ) : 0;
-	$css2 = '<style>.mxbo-vt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.mxbo-vt2 button{display:block;width:100%;text-align:left;border:2px solid #cfc3f5;background:#fff;color:#2a1670;border-radius:18px;padding:14px 14px 12px;cursor:pointer;box-shadow:none;line-height:1.25;font:inherit;min-height:84px}.mxbo-vt2 button .i{display:block;font-size:26px;line-height:1;margin:0 0 6px}.mxbo-vt2 button b{display:block;font-size:17px}.mxbo-vt2 button small{display:block;font-size:13px;color:#5a567a;font-weight:400;margin-top:2px}.mxbo-vt2 button.on{background:#7c4dff;border-color:#7c4dff;color:#fff}.mxbo-vt2 button.on small{color:#e6e1ff}.mxbo-vp{display:none}.mxbo-vp.on{display:block}</style>';
+	$css2 = mxbo_vl_css() . '<style>.mxbo-vt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.mxbo-vt2 button{display:block;width:100%;text-align:left;border:2px solid #cfc3f5;background:#fff;color:#2a1670;border-radius:18px;padding:14px 14px 12px;cursor:pointer;box-shadow:none;line-height:1.25;font:inherit;min-height:84px}.mxbo-vt2 button .i{display:block;font-size:26px;line-height:1;margin:0 0 6px}.mxbo-vt2 button b{display:block;font-size:17px}.mxbo-vt2 button small{display:block;font-size:13px;color:#5a567a;font-weight:400;margin-top:2px}.mxbo-vt2 button.on{background:#7c4dff;border-color:#7c4dff;color:#fff}.mxbo-vt2 button.on small{color:#e6e1ff}.mxbo-vp{display:none}.mxbo-vp.on{display:block}</style>';
 	$kach = '<div class="mxbo-vt2" id="mxbo-vt2"><button type="button" data-vt="a" aria-expanded="false"><span class="i">🎭</span><b>Aspekte</b><small>' . (int) $na . ' ' . 'Wechsel' . ', Verlauf</small></button>'
 		. ( $tok ? '<button type="button" data-vt="t" aria-expanded="false"><span class="i">⚡</span><b>Trigger</b><small>' . (int) $nt . ' ' . ( 1 === $nt ? 'Eintrag' : 'Einträge' ) . ', Verlauf</small></button>' : '' ) . '</div>';
 	$pa = '<div class="mxbo-vp" id="mxbo-vp-a"><div class="mxbo-card hell"><h3>Verlauf</h3><div id="mxbo-vl-a">' . mxbo_verlauf_a( $uid ) . '</div></div></div>';
@@ -591,15 +603,16 @@ function mxbo_glaub_html( $uid ) {
 	ksort( $nt ); ksort( $na ); if ( isset( $nt['Ohne Thema'] ) ) { $o = $nt['Ohne Thema']; unset( $nt['Ohne Thema'] ); $nt['Ohne Thema'] = $o; }
 	$h = '<div style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="mxbo-go" data-act="gview" data-v="th" style="width:auto;flex:1;margin:0;padding:10px 6px">Nach Thema</button><button type="button" class="mxbo-go" data-act="gview" data-v="as" style="width:auto;flex:1;margin:0;padding:10px 6px;background:#efe9ff;color:#4b2fd0">Nach Oberaspekt</button></div>';
 	$h .= '<div class="mxbo-gv" data-v="th">';
+	$gi = 0;
 	foreach ( $nt as $t => $items ) {
-		$asp = array(); foreach ( $items as $x ) { if ( '' !== ( $x['w'] ?? '' ) ) { $asp[ $x['w'] ] = 1; } }
-		$h .= '<details open><summary>' . esc_html( $t ) . ' (' . count( $items ) . ')' . ( count( $asp ) >= 2 ? ' · ' . count( $asp ) . ' Aspekte mit eigener Sicht' : '' ) . '</summary><div>';
+		$gi++; $asp = array(); foreach ( $items as $x ) { if ( '' !== ( $x['w'] ?? '' ) ) { $asp[ $x['w'] ] = 1; } }
+		$h .= '<details open class="mxbo-gk wd' . ( 1 + ( $gi + 1 ) % 7 ) . '"><summary>' . esc_html( $t ) . ' (' . count( $items ) . ')' . ( count( $asp ) >= 2 ? ' · ' . count( $asp ) . ' Aspekte mit eigener Sicht' : '' ) . '</summary><div>';
 		usort( $items, function ( $a, $b ) { return strcmp( (string) ( $a['w'] ?? '' ), (string) ( $b['w'] ?? '' ) ); } );
 		foreach ( $items as $x ) { $h .= mxbo_glaub_eintrag( $x, 'th' ); }
 		$h .= '</div></details>';
 	}
 	$h .= '</div><div class="mxbo-gv" data-v="as" style="display:none">';
-	foreach ( $na as $w => $items ) { $h .= '<details open><summary>' . esc_html( $w ) . ' (' . count( $items ) . ')</summary><div>'; foreach ( $items as $x ) { $h .= mxbo_glaub_eintrag( $x, 'as', $w ); } $h .= '</div></details>'; }
+	$gj = 0; foreach ( $na as $w => $items ) { $gj++; $h .= '<details open class="mxbo-gk wd' . ( 1 + ( $gj + 1 ) % 7 ) . '"><summary>' . esc_html( $w ) . ' (' . count( $items ) . ')</summary><div>'; foreach ( $items as $x ) { $h .= mxbo_glaub_eintrag( $x, 'as', $w ); } $h .= '</div></details>'; }
 	return $h . '</div>';
 }
 function mxbo_glaub_pane( $uid ) {
@@ -619,7 +632,7 @@ function mxbo_glaub_pane( $uid ) {
 		. '<button type="button" class="mxbo-go mxbo-sm" data-act="gki" style="width:auto;margin:0 0 8px;padding:8px 14px">💡 KI-Vorschlag für neuen Glaubenssatz</button> <span class="mxbo-q" id="mxbo-g-m"></span>'
 		. '<div id="mxbo-g-kv" style="display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#efe9ff"><small>💡 KI-Vorschlag:</small><br><b id="mxbo-g-kt"></b><br><button type="button" class="mxbo-go mxbo-sm" data-act="gnehmf" style="width:auto;margin:8px 0 0;padding:8px 14px">Als meinen Satz übernehmen</button></div>' );
 	$f .= '<button type="button" class="mxbo-go" data-act="gadd" style="margin:0 0 14px">Glaubenssatz speichern</button>';
-	return '<style>.mxbo-sec.s-gl{--c1:#c2417d;--c2:#f0bcd6;--c3:#fdeef5}.mxbo-gact{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}.mxbo-gact .mxbo-go{flex:1 1 140px;width:auto;margin:0;padding:10px 12px;min-height:44px;font-size:15px}.mxbo-gedit input,.mxbo-gedit textarea{width:100%;box-sizing:border-box}</style>'
+	return mxbo_vl_css() . '<style>.mxbo-sec.s-gl{--c1:#c2417d;--c2:#f0bcd6;--c3:#fdeef5}.mxbo-gact{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}.mxbo-gact .mxbo-go{flex:1 1 140px;width:auto;margin:0;padding:10px 12px;min-height:44px;font-size:15px}.mxbo-gedit input,.mxbo-gedit textarea{width:100%;box-sizing:border-box}</style>'
 		. $sec( 's-gl', '💭 Glaubenssatz sammeln', $f )
 		. $sec( 's-selbst', '📚 Meine Glaubenssätze', '<div id="mxbo-g-liste">' . mxbo_glaub_html( $uid ) . '</div><p class="mxk-small" style="margin:10px 0 12px">🔒 Nur du siehst sie.</p>' )
 		. ( function_exists( 'mxem_karte' ) ? mxem_karte( 'glaubenssaetze' ) : '' );
@@ -769,7 +782,7 @@ function mxbo_t_liste_html( $uid ) {
 	$it = array(); $opt_a = mxbo_t_optionen(); $opt_p = mxbo_aspekte();
 	foreach ( mxbo_t_alle() as $r ) {
 		$t = $r['t']; $z = $t['z'] ? ' um ' . $t['z'] . ' Uhr' : '';
-		$h = '<div class="mxbo-not"><small><b>' . esc_html( wp_date( 'D, j. F', strtotime( $r['d'] . ' 12:00' ) ) . $z ) . '</b></small> <button type="button" class="nx" data-tid="' . esc_attr( $r['d'] . '|' . mxbo_t_id( $r['d'], $t ) ) . '" aria-label="Löschen">✕</button>';
+		$h = '<div class="mxbo-tc"><div class="tch"><b>⚡ ' . esc_html( wp_date( 'l, j. F', strtotime( $r['d'] . ' 12:00' ) ) . $z ) . '</b><button type="button" class="nx" data-tid="' . esc_attr( $r['d'] . '|' . mxbo_t_id( $r['d'], $t ) ) . '" aria-label="Löschen">✕</button></div><div class="tcb">';
 		if ( '' !== $t['was'] ) { $h .= '<div><b>' . nl2br( esc_html( $t['was'] ) ) . '</b></div>'; }
 		if ( $t['a'] ) { $h .= '<small>Auslöser: ' . esc_html( implode( ', ', (array) $t['a'] ) ) . '</small><br>'; }
 		if ( '' !== $t['re'] ) { $h .= '<small>Meine Reaktion: ' . esc_html( $t['re'] ) . '</small><br>'; }
@@ -793,7 +806,7 @@ function mxbo_t_liste_html( $uid ) {
 			. '<div><p class="mxbo-q" style="margin:6px 0 4px"><b>Wie stark war es?</b> (1 bis 5)</p>' . mxbo_select_f( 's', array( '1', '2', '3', '4', '5' ), 'Auswählen …', ! empty( $t['st'] ) ? (string) (int) $t['st'] : '' ) . '</div></div>'
 			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>So wäre ich als wahres Selbst</b></p><textarea data-f="wu" maxlength="600" rows="2">' . esc_textarea( $t['wu'] ) . '</textarea>'
 			. '<button type="button" class="mxbo-go" data-act="tsave" data-tid="' . esc_attr( $tid ) . '">Änderungen speichern</button><button type="button" class="mxbo-go" data-act="tedit" style="background:#efe9ff;color:#4b2fd0">Abbrechen</button></div>';
-		$it[] = array( 'tag' => $r['d'], 'html' => $h . '</div>' );
+		$it[] = array( 'tag' => $r['d'], 'html' => $h . '</div></div>' );
 	}
 	if ( ! $it ) { return '<p class="mxbo-q">Noch kein Trigger eingetragen.</p>'; }
 	return function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) );
