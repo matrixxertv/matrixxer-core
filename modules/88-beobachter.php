@@ -567,7 +567,16 @@ function mxbo_glaub_eintrag( $x, $zeige, $grp = '' ) {
 		. ( '' !== ( $x['q'] ?? '' ) ? '<small>Woher: ' . esc_html( $x['q'] ) . '</small><br>' : '' ) . ( '' !== ( $x['s'] ?? '' ) ? '<small>Wie stark geglaubt: ' . esc_html( $x['s'] ) . ' von 5</small><br>' : '' )
 		. ( '' !== ( $x['n'] ?? '' ) ? '<small>Mein neuer Satz: <b>' . esc_html( $x['n'] ) . '</b></small><br>' : '' )
 		. ( '' !== ( $x['k'] ?? '' ) ? '<small>💡 KI-Vorschlag: <b>' . esc_html( $x['k'] ) . '</b></small><br>' . ( ( $x['k'] ?? '' ) !== ( $x['n'] ?? '' ) ? '<button type="button" class="mxbo-go mxbo-sm" data-act="gnehm" data-gid="' . esc_attr( $x['id'] ) . '" style="width:auto;margin:6px 6px 0 0;padding:6px 12px;font-size:13px">Als meinen Satz übernehmen</button>' : '' ) : '' )
-		. '<button type="button" class="mxbo-go mxbo-sm" data-act="gkie" data-gid="' . esc_attr( $x['id'] ) . '" style="width:auto;margin:6px 0 0;padding:6px 12px;font-size:13px;opacity:.85">💡 ' . ( '' !== ( $x['k'] ?? '' ) ? 'Anderer KI-Vorschlag' : 'KI-Vorschlag für neuen Satz' ) . '</button>' . $zu . '</div>';
+		. '<div class="mxbo-gact"><button type="button" class="mxbo-go mxbo-sm" data-act="gedit" data-gid="' . esc_attr( $x['id'] ) . '" style="background:#efe9ff;color:#4b2fd0">✏️ Bearbeiten</button>'
+		. '<button type="button" class="mxbo-go mxbo-sm" data-act="gkie" data-gid="' . esc_attr( $x['id'] ) . '">💡 ' . ( '' !== ( $x['k'] ?? '' ) ? 'Anderer Vorschlag' : 'KI-Vorschlag' ) . '</button></div>'
+		. '<div class="mxbo-gedit" style="display:none"><p class="mxbo-q" style="margin:10px 0 4px"><b>Glaubenssatz</b></p><textarea data-f="t" maxlength="300" rows="3">' . esc_textarea( (string) $x['t'] ) . '</textarea>'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Thema</b></p><input type="text" data-f="th" maxlength="200" value="' . esc_attr( $t ) . '">'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Aspekt</b> (wird automatisch einem Oberaspekt zugeordnet)</p><input type="text" data-f="w" maxlength="200" value="' . esc_attr( $w ) . '">'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Woher kenne ich ihn?</b></p><input type="text" data-f="q" maxlength="200" value="' . esc_attr( (string) ( $x['q'] ?? '' ) ) . '">'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wie stark glaube ich ihn?</b> (1 bis 5)</p><input type="text" inputmode="numeric" data-f="s" maxlength="1" value="' . esc_attr( (string) ( $x['s'] ?? '' ) ) . '">'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Mein neuer Satz</b></p><input type="text" data-f="neu" maxlength="300" value="' . esc_attr( (string) ( $x['n'] ?? '' ) ) . '">'
+		. '<div class="mxbo-gact"><button type="button" class="mxbo-go mxbo-sm" data-act="gesave" data-gid="' . esc_attr( $x['id'] ) . '">Änderung speichern</button><button type="button" class="mxbo-go mxbo-sm" data-act="gedit" data-gid="' . esc_attr( $x['id'] ) . '" style="background:#efe9ff;color:#4b2fd0">Abbrechen</button></div></div>'
+		. $zu . '</div>';
 }
 function mxbo_glaub_html( $uid ) {
 	$l = array_reverse( mxbo_liste( 'mxbo_gs' ) );
@@ -606,7 +615,7 @@ function mxbo_glaub_pane( $uid ) {
 		. '<button type="button" class="mxbo-go mxbo-sm" data-act="gki" style="width:auto;margin:0 0 8px;padding:8px 14px">💡 KI-Vorschlag für neuen Glaubenssatz</button> <span class="mxbo-q" id="mxbo-g-m"></span>'
 		. '<div id="mxbo-g-kv" style="display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#efe9ff"><small>💡 KI-Vorschlag:</small><br><b id="mxbo-g-kt"></b><br><button type="button" class="mxbo-go mxbo-sm" data-act="gnehmf" style="width:auto;margin:8px 0 0;padding:8px 14px">Als meinen Satz übernehmen</button></div>' );
 	$f .= '<button type="button" class="mxbo-go" data-act="gadd" style="margin:0 0 14px">Glaubenssatz speichern</button>';
-	return '<style>.mxbo-sec.s-gl{--c1:#c2417d;--c2:#f0bcd6;--c3:#fdeef5}</style>'
+	return '<style>.mxbo-sec.s-gl{--c1:#c2417d;--c2:#f0bcd6;--c3:#fdeef5}.mxbo-gact{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}.mxbo-gact .mxbo-go{flex:1 1 140px;width:auto;margin:0;padding:10px 12px;min-height:44px;font-size:15px}.mxbo-gedit input,.mxbo-gedit textarea{width:100%;box-sizing:border-box}</style>'
 		. $sec( 's-gl', '💭 Glaubenssatz sammeln', $f )
 		. $sec( 's-selbst', '📚 Meine Glaubenssätze', '<div id="mxbo-g-liste">' . mxbo_glaub_html( $uid ) . '</div><p class="mxk-small" style="margin:10px 0 12px">🔒 Nur du siehst sie.</p>' )
 		. ( function_exists( 'mxem_karte' ) ? mxem_karte( 'glaubenssaetze' ) : '' );
@@ -659,6 +668,16 @@ add_action( 'wp_ajax_mxbo_gki', function () {
 	$lim[ $heute ] = $n + 1; update_user_meta( $uid, 'mxbo_ki_tag', array_slice( $lim, -7, 7, true ) );
 	if ( $ix >= 0 ) { $l[ $ix ]['k'] = $v; update_user_meta( $uid, 'mxbo_gs', $l ); wp_send_json_success( array( 'v' => $v, 'html' => mxbo_glaub_html( $uid ) ) ); }
 	wp_send_json_success( array( 'v' => $v ) );
+} );
+add_action( 'wp_ajax_mxbo_gedit', function () {
+	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+	$T = function ( $k, $n ) { return mxbo_kurz( trim( sanitize_textarea_field( wp_unslash( $_POST[ $k ] ?? '' ) ) ), $n ); };
+	$id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) ); $t = $T( 't', 300 ); if ( '' === $t ) { wp_send_json_error( 'Der Glaubenssatz darf nicht leer sein.' ); }
+	$l = mxbo_liste( 'mxbo_gs' ); $w = $T( 'w', 200 );
+	foreach ( $l as $i => $x ) { if ( ( $x['id'] ?? '' ) === $id ) { $l[ $i ]['t'] = $t; $l[ $i ]['th'] = $T( 'th', 200 ); $l[ $i ]['w'] = $w; $l[ $i ]['q'] = $T( 'q', 200 ); $sv = $T( 's', 1 ); $l[ $i ]['s'] = in_array( $sv, array( '1', '2', '3', '4', '5' ), true ) ? $sv : ''; $l[ $i ]['n'] = $T( 'neu', 300 ); } }
+	update_user_meta( $uid, 'mxbo_gs', $l );
+	if ( '' !== $w ) { mxbo_oa_auto( $uid, $w ); }
+	wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) );
 } );
 add_action( 'wp_ajax_mxbo_gnehm', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
@@ -922,6 +941,8 @@ function mxbo_html() {
 		. 'R.addEventListener("click",function(e){var nx=e.target.closest(".nx[data-nid]");if(nx){e.preventDefault();if(confirm("Notiz löschen?"))ax({action:"mxbo_ndel",id:nx.getAttribute("data-nid")},function(d){put("mxbo-nl-"+d.g,d.html);if(d.vl!==undefined)put("mxbo-vl-a",d.vl)});return}var b=e.target.closest("[data-act]");if(!b)return;e.preventDefault();var a=b.getAttribute("data-act"),g=b.getAttribute("data-g"),v;'
 		. 'if(a==="gki"){e.preventDefault();var gt=V("mxbo-g-t"),gm=document.getElementById("mxbo-g-m"),kt=document.getElementById("mxbo-g-kt"),kv=document.getElementById("mxbo-g-kv");if(!gt){if(gm)gm.textContent="Schreib zuerst deinen Glaubenssatz auf.";return}if(gm)gm.textContent="Die KI überlegt …";b.disabled=true;ax({action:"mxbo_gki",t:gt,th:V("mxbo-g-th-e")||V("mxbo-g-th"),w:V("mxbo-g-we")||V("mxbo-g-w"),nochmal:kt&&kt.textContent?"1":""},function(d){b.disabled=false;if(kt)kt.textContent=d.v;if(kv)kv.style.display="block";if(gm)gm.textContent=""});return}'
 		. 'if(a==="goavor"){e.preventDefault();var ge=document.getElementById("mxbo-g-we"),gnm=ge?ge.value.trim():"",gom=document.getElementById("mxbo-g-oam");if(!gnm){if(gom)gom.textContent="Trag zuerst oben deinen Unteraspekt ein.";return}if(gom)gom.textContent="Die KI überlegt …";b.disabled=true;ax({action:"mxbo_oavor",name:gnm},function(d){b.disabled=false;var gos=document.getElementById("mxbo-g-oa");if(d.oa&&gos){gos.value=d.oa;if(gom)gom.textContent="Vorschlag: "+d.oa+". Du kannst ihn ändern."}else if(gom){gom.textContent=d.msg||"Dazu passt kein Standardaspekt."}});return}'
+		. 'if(a==="gedit"){e.preventDefault();var gn0=b.closest(".mxbo-not"),ge0=gn0?gn0.querySelector(".mxbo-gedit"):null;if(ge0)ge0.style.display=ge0.style.display==="block"?"none":"block";return}'
+		. 'if(a==="gesave"){e.preventDefault();var gn1=b.closest(".mxbo-not"),o1={action:"mxbo_gedit",id:b.getAttribute("data-gid")};if(gn1)gn1.querySelectorAll(".mxbo-gedit [data-f]").forEach(function(f){o1[f.getAttribute("data-f")]=f.value});b.disabled=true;ax(o1,function(d){put("mxbo-g-liste",d.html)});return}'
 		. 'if(a==="gnehmf"){e.preventDefault();var kt2=document.getElementById("mxbo-g-kt"),gn2=document.getElementById("mxbo-g-n");if(kt2&&gn2){gn2.value=kt2.textContent}return}'
 		. 'if(a==="gnehm"){e.preventDefault();b.disabled=true;ax({action:"mxbo_gnehm",id:b.getAttribute("data-gid")},function(d){put("mxbo-g-liste",d.html)});return}'
 		. 'if(a==="gkie"){e.preventDefault();b.disabled=true;b.textContent="Die KI überlegt …";ax({action:"mxbo_gki",id:b.getAttribute("data-gid"),nochmal:"1"},function(d){put("mxbo-g-liste",d.html)});return}'
