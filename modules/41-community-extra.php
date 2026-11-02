@@ -113,8 +113,11 @@ add_action( 'init', function () {
 function mxcb_fq_antwort_html( $id ) {
 	$a = (string) get_post_meta( $id, 'mxcb_fq_a', true ); $t = (string) get_post_meta( $id, 'mxcb_fq_t', true );
 	if ( '' === $a && '' === $t ) { return ''; }
-	$map = mxcb_fq_antworten(); $o = '<div class="mxcb-fa"><span class="mxcb-fl">FLUX antwortet</span>';
-	if ( '' !== $a ) { $o .= '<b class="mxcb-fb">' . esc_html( isset( $map[ $a ] ) ? ( 'Keine Antwort' === $a ? 'Dazu gibt FLUX keine Antwort' : $a ) : $a ) . '</b>'; }
+	$map = mxcb_fq_antworten(); $o = '<div class="mxcb-fa mxfq-a"><span class="mxcb-fl">FLUX antwortet</span>';
+	if ( '' !== $a ) {
+		$kl = array( 'Ja' => 'ja', 'Nein' => 'nein', 'Vielleicht' => 'vl', 'Mehr oder weniger' => 'vl', 'Keine Antwort' => 'ka' );
+		$o .= '<b class="mxcb-fb mxfq-pill ' . esc_attr( isset( $kl[ $a ] ) ? $kl[ $a ] : 'ka' ) . '">' . esc_html( isset( $map[ $a ] ) ? ( 'Keine Antwort' === $a ? 'Dazu gibt FLUX keine Antwort' : $a ) : $a ) . '</b>';
+	}
 	if ( '' !== $t ) { $o .= '<p>' . nl2br( esc_html( $t ) ) . '</p>'; }
 	return $o . '</div>';
 }
@@ -168,55 +171,132 @@ add_action( 'admin_post_mxcb_fq_aktion', function () {
 	mxco_back( $zu );
 } );
 
+// Gestaltung der Seite „Frage an FLUX“ (einmal je Seite ausgegeben)
+function mxcb_fq_css() {
+	$c = <<<'CSS'
+.mxfq{max-width:820px}
+.mxfq *{box-sizing:border-box}
+.mxfq .mxfq-kopf{background:linear-gradient(135deg,#2a1670,#5b34d1);color:#fff;border-radius:22px;padding:22px 24px;margin:0 0 18px}
+.mxfq .mxfq-kopf h3{margin:0 0 14px;color:#fff;font-size:1.5rem}
+.mxfq .mxfq-kopf p{margin:14px 0 0;color:#e9e3ff;line-height:1.5}
+.mxfq .mxfq-kach{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mxfq .mxfq-kach>div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+.mxfq .mxfq-kach span{font-size:1.4rem;line-height:1}
+.mxfq .mxfq-kach b{font-size:.92rem;line-height:1.25;color:#fff}
+.mxfq .mxcb-meld{margin:0 0 18px}
+.mxfq .mxfq-sec{border:1px solid var(--c2);border-radius:22px;overflow:hidden;background:#fff;margin:0 0 18px}
+.mxfq .mxfq-sec .sh{background:var(--c3);border-bottom:1px solid var(--c2);padding:14px 20px;font-size:1.12rem;font-weight:800;color:var(--c1)}
+.mxfq .mxfq-sec .sb{padding:18px 20px}
+.mxfq .s-fr{--c1:#5b34d1;--c2:#cfc3f5;--c3:#f3efff}
+.mxfq .s-eig{--c1:#0f8a7a;--c2:#9fd8cd;--c3:#e8f6f3}
+.mxfq .s-com{--c1:#b45f06;--c2:#f5d199;--c3:#fff6e8}
+.mxfq .mxfq-lab{display:block;font-weight:700;color:#2d1b69;margin:0 0 6px}
+.mxfq textarea.mxfq-ta{width:100%;min-height:110px;font-size:16px;line-height:1.45;border:1.5px solid #b9a6f5;border-radius:14px;padding:12px 14px;background:#fff;resize:vertical}
+.mxfq .mxfq-z{text-align:right;font-size:.82rem;color:#6b6786;margin:4px 2px 12px}
+.mxfq .mxfq-ck{display:block;position:relative;margin:0 0 12px;cursor:pointer}
+.mxfq .mxfq-ck input,.mxfq .mxfq-rt input{position:absolute;opacity:0;width:1px;height:1px}
+.mxfq .mxfq-ck span{display:block;border:1.5px solid #cfc3f5;border-radius:14px;padding:12px 14px 12px 46px;background:#faf8ff;line-height:1.4;position:relative;font-weight:600;color:#2d1b69}
+.mxfq .mxfq-ck span::before{content:"";position:absolute;left:14px;top:50%;margin-top:-11px;width:22px;height:22px;border:2px solid #7c4dff;border-radius:7px;background:#fff}
+.mxfq .mxfq-ck input:checked+span{border-color:#5b34d1;background:#efe9ff}
+.mxfq .mxfq-ck input:checked+span::before{background:#5b34d1;box-shadow:inset 0 0 0 4px #fff}
+.mxfq .mxfq-ck small{display:block;font-weight:400;color:#5a567a;margin-top:2px}
+.mxfq .mxfq-an{margin:0 0 14px}
+.mxfq .mxfq-an[hidden]{display:none}
+.mxfq .mxfq-an .mxfq-ant{font-weight:700;color:#2d1b69;margin:0 0 8px;display:block}
+.mxfq .mxfq-ang{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mxfq .mxfq-rt{display:block;position:relative;cursor:pointer}
+.mxfq .mxfq-rt span{display:block;text-align:center;border:1.5px solid #cfc3f5;border-radius:14px;padding:12px 8px;background:#fff;font-weight:700;color:#2d1b69}
+.mxfq .mxfq-rt input:checked+span{border-color:#5b34d1;background:#5b34d1;color:#fff}
+.mxfq .mxfq-ck input:focus-visible+span,.mxfq .mxfq-rt input:focus-visible+span{outline:3px solid #ffb703;outline-offset:2px}
+.mxfq .mxfq-send{width:100%;min-height:50px;font-size:1.05rem}
+.mxfq .mxfq-done{margin:0;font-weight:600;color:#0f6f63}
+.mxfq .mxfq-q{background:#fff;border:1px solid var(--c2);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.mxfq .mxfq-q:last-child{margin-bottom:0}
+.mxfq .mxfq-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.mxfq .mxfq-p{display:inline-block;font-size:.8rem;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--c3);color:var(--c1);border:1px solid var(--c2)}
+.mxfq .mxfq-p.ok{background:#e4f6ec;color:#16784a;border-color:#a8dfc2}
+.mxfq .mxfq-p.wait{background:#fff3d6;color:#8a5a00;border-color:#f2d58f}
+.mxfq .mxfq-fq{margin:0 0 10px;font-size:1.05rem;line-height:1.45;color:#14112b}
+.mxfq .mxfq-q .mxfq-a{background:linear-gradient(135deg,#fff9e8,#fff3d1);border:1px solid #f2d58f;border-left:5px solid #e0a100;border-radius:14px;padding:12px 16px;margin:8px 0}
+.mxfq .mxfq-a .mxcb-fl{color:#8a5a00}
+.mxfq .mxfq-pill{display:inline-block;font-size:1.05rem;font-weight:800;border-radius:999px;padding:4px 16px;margin:2px 0}
+.mxfq .mxfq-pill.ja{background:#1a9d5a;color:#fff}
+.mxfq .mxfq-pill.nein{background:#c0392b;color:#fff}
+.mxfq .mxfq-pill.vl{background:#c88a00;color:#fff}
+.mxfq .mxfq-pill.ka{background:#6b6786;color:#fff}
+.mxfq .mxfq-wait{margin:0;color:#6b6786;font-size:.92rem}
+.mxfq .mxcb-fqa{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mxfq .mxcb-fqf{margin:0}
+.mxfq .mxcb-wkk{margin:0 0 10px}
+.mxfq .mxcb-wkk>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:13px 16px;border:1px solid #f5d199;border-radius:16px;background:#fff;color:#14112b}
+.mxfq .mxcb-wkk>summary::-webkit-details-marker{display:none}
+.mxfq .mxcb-wkk>summary b{font-size:1.05rem}
+.mxfq .mxcb-wkk>summary small{color:#5a567a;margin-left:6px}
+.mxfq .mxcb-wkk>summary em{font-style:normal;font-weight:700;color:#b45f06;background:#ffeccb;border-radius:999px;padding:3px 12px;white-space:nowrap}
+.mxfq .mxcb-wkk>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #b45f06;border-bottom:2.5px solid #b45f06;transform:rotate(45deg);flex:none}
+.mxfq .mxcb-wkk[open]>summary::after{transform:rotate(-135deg)}
+.mxfq .mxcb-wkk[open]>summary{background:#fff6e8}
+.mxfq .mxcb-wkk>.mxfq-q{margin:8px 0 0}
+.mxfq .mxfq-intro{margin:0 0 12px;color:#5a567a;font-size:.92rem}
+@media(max-width:480px){.mxfq .mxfq-kach{grid-template-columns:1fr}.mxfq .mxfq-kach>div{flex-direction:row;justify-content:flex-start;padding:10px 14px;text-align:left}.mxfq .mxfq-sec .sb{padding:16px}}
+CSS;
+	return '<style>' . $c . '</style>';
+}
 function mxcb_fq_html( $uid ) {
 	$msg = array( 'gesendet' => 'Deine Frage ist bei FLUX angekommen. Sobald sie beantwortet ist, bekommst du eine Mail.', 'kurz' => 'Bitte schreibe deine Frage etwas ausführlicher.', 'schon' => 'Du hast diese Woche schon eine Frage gestellt. Ab Montag kannst du die nächste stellen.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt.', 'weg' => 'Deine Frage wurde gelöscht.', 'pub' => 'Deine Frage und die Antwort sind jetzt für die Community sichtbar.', 'priv' => 'Deine Frage ist wieder nur für dich sichtbar.', 'persoenlich' => 'Diese Frage ist ziemlich persönlich. FLUX beantwortet allgemeine Fragen zu einem Thema. Magst du sie allgemeiner formulieren? Dein Text ist noch da.' );
 	$m = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
-	$h = '<div class="mxk-card"><h3>Frage an FLUX</h3><p>Jede Woche eine Frage, kostenlos. FLUX antwortet auf allgemeine Fragen zu Themen wie Astralreisen, Matrix, Bewusstsein oder Träumen, am besten mit Ja oder Nein zu beantworten. Persönliche Fragen beantwortet FLUX nicht.</p><p class="mxk-small">Die Antwort ist ein Impuls und ersetzt keine ärztliche, rechtliche oder finanzielle Beratung.</p></div>';
+	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxfq-sec ' . esc_attr( $cls ) . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
+	$h = '<div class="mxfq">' . mxcb_fq_css();
+	$h .= '<div class="mxfq-kopf"><h3>🔮 Frage an FLUX</h3><div class="mxfq-kach"><div><span>📅</span><b>Jede Woche eine Frage</b></div><div><span>🆓</span><b>Kostenlos</b></div><div><span>✅</span><b>Am besten Ja oder Nein</b></div></div><p>Allgemeine Fragen zu Themen wie Astralreisen, Matrix, Bewusstsein oder Träumen. Persönliche Fragen beantwortet FLUX nicht.</p></div>';
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'gesendet', 'weg', 'pub', 'priv' ), true ) ? 'ok' : 'fehl' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$vor = ''; if ( 'persoenlich' === $m ) { $vor = (string) get_transient( 'mxcb_fq_txt_' . $uid ); } delete_transient( 'mxcb_fq_txt_' . $uid );
 	$eig = mxcb_fq_eigene( $uid ); $wk = mxcb_fq_woche(); $diese = null;
 	foreach ( $eig as $x ) { if ( get_post_meta( $x->ID, 'mxcb_fq_woche', true ) === $wk ) { $diese = $x; break; } }
 	if ( ! $diese ) {
-		$h .= '<div class="mxk-card"><h3>Deine Frage für diese Woche</h3><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxcb_fq_senden">' . wp_nonce_field( 'mxcb_fq_senden', '_wpnonce', true, false )
-			. '<p><label>Deine Frage (höchstens 200 Zeichen)<br><textarea name="frage" rows="4" maxlength="200" required class="mxcb-frage" placeholder="Zum Beispiel: Ist es möglich, im Traum bewusst in den Astralkörper zu wechseln?">' . esc_textarea( $vor ) . '</textarea></label></p>'
-			. '<p class="mxk-small"><label><input type="checkbox" name="oeffentlich" value="1"> Meine Frage darf sofort in der Community gezeigt werden (die Antwort erscheint dort, sobald FLUX geantwortet hat).</label></p>'
-			. '<p class="mxk-small"><b>Falls öffentlich, wie sollen wir dich zeigen?</b><br><label><input type="radio" name="anzeige" value="vorname" checked> Mit Vornamen</label> &nbsp; <label><input type="radio" name="anzeige" value="anonym"> Anonym</label></p>'
-			. '<p><button class="mxk-btn">Frage an FLUX senden</button></p></form></div>';
+		$fo = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxcb_fq_senden">' . wp_nonce_field( 'mxcb_fq_senden', '_wpnonce', true, false )
+			. '<label class="mxfq-lab" for="mxfq-ta">Deine Frage</label><textarea id="mxfq-ta" name="frage" rows="4" maxlength="200" required class="mxcb-frage mxfq-ta" placeholder="Zum Beispiel: Ist es möglich, im Traum bewusst in den Astralkörper zu wechseln?">' . esc_textarea( $vor ) . '</textarea><div class="mxfq-z">0/200</div>'
+			. '<label class="mxfq-ck"><input type="checkbox" name="oeffentlich" value="1" id="mxfq-pub"><span>🌍 Meine Frage darf in der Community gezeigt werden<small>Die Antwort erscheint dort, sobald FLUX geantwortet hat.</small></span></label>'
+			. '<div class="mxfq-an"><span class="mxfq-ant">Wie sollen wir dich zeigen?</span><div class="mxfq-ang"><label class="mxfq-rt"><input type="radio" name="anzeige" value="vorname" checked><span>👤 Mit Vornamen</span></label><label class="mxfq-rt"><input type="radio" name="anzeige" value="anonym"><span>🎭 Anonym</span></label></div></div>'
+			. '<button class="mxk-btn mxfq-send">Frage an FLUX senden</button></form>'
+			. '<script>(function(){var t=document.querySelector(".mxfq-ta"),z=document.querySelector(".mxfq-z"),c=document.getElementById("mxfq-pub"),a=document.querySelector(".mxfq-an");if(t&&z){var u=function(){z.textContent=t.value.length+"/200"};t.addEventListener("input",u);u()}if(c&&a){var s=function(){a.hidden=!c.checked};c.addEventListener("change",s);s()}})();</script>';
+		$h .= $sec( 's-fr', '✍️ Deine Frage für diese Woche', $fo );
 	} else {
-		$h .= '<div class="mxk-card"><p class="mxk-small">Du hast diese Woche schon gefragt. Ab Montag kannst du die nächste Frage stellen.</p></div>';
+		$h .= $sec( 's-fr', '✍️ Deine Frage für diese Woche', '<p class="mxfq-done">✅ Du hast diese Woche schon gefragt. Ab Montag kannst du die nächste Frage stellen.</p>' );
 	}
 	if ( $eig ) {
-		$h .= '<h3 class="mxcb-zt">Deine Fragen</h3>';
+		$in = '';
 		foreach ( $eig as $x ) {
 			$ok = mxcb_fq_beantwortet( $x->ID ); $pub = (int) get_post_meta( $x->ID, 'mxcb_fq_pub', true );
-			$h .= '<div class="mxk-card mxcb-fq"><p class="mxk-small">' . esc_html( get_the_date( 'j. F Y', $x ) ) . ' · ' . ( $ok ? 'beantwortet' : 'wartet auf Antwort' ) . ( $pub ? ' · öffentlich' : ' · nur für dich' ) . '</p><p class="mxcb-fqq"><b>' . esc_html( $x->post_title ) . '</b></p>' . ( $ok ? mxcb_fq_antwort_html( $x->ID ) : '' );
+			$in .= '<div class="mxfq-q mxcb-fq"><div class="mxfq-pills"><span class="mxfq-p">' . esc_html( get_the_date( 'j. F Y', $x ) ) . '</span><span class="mxfq-p ' . ( $ok ? 'ok' : 'wait' ) . '">' . ( $ok ? '✅ beantwortet' : '⏳ wartet auf Antwort' ) . '</span><span class="mxfq-p">' . ( $pub ? '🌍 öffentlich' : '🔒 nur für dich' ) . '</span></div><p class="mxfq-fq mxcb-fqq"><b>' . esc_html( $x->post_title ) . '</b></p>' . ( $ok ? mxcb_fq_antwort_html( $x->ID ) : '' );
 			$f = function ( $do, $label, $cls = 'mxk-btn mxk-btn2', $extra = '', $conf = '' ) use ( $x ) {
 				return '<form class="mxcb-fqf" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"' . ( $conf ? ' onsubmit="return confirm(\'' . esc_js( $conf ) . '\')"' : '' ) . '><input type="hidden" name="action" value="mxcb_fq_aktion"><input type="hidden" name="do" value="' . esc_attr( $do ) . '"><input type="hidden" name="id" value="' . (int) $x->ID . '">' . wp_nonce_field( 'mxcb_fq_aktion', '_wpnonce', true, false ) . $extra . '<button class="' . esc_attr( $cls ) . '">' . esc_html( $label ) . '</button></form>';
 			};
-			$h .= '<div class="mxcb-fqa">';
-			if ( $ok && ! $pub ) { $h .= $f( 'pub', 'Frage und Antwort veröffentlichen', 'mxk-btn', '<label class="mxk-small"><input type="radio" name="anzeige" value="vorname" checked> Mit Vornamen</label> <label class="mxk-small"><input type="radio" name="anzeige" value="anonym"> Anonym</label> ' ); }
-			if ( $pub ) { $h .= $f( 'priv', 'Wieder nur für mich' ); }
-			$h .= $f( 'del', 'Löschen', 'mxk-btn mxk-btn2', '', 'Diese Frage wirklich löschen?' ) . '</div></div>';
+			$in .= '<div class="mxcb-fqa">';
+			if ( $ok && ! $pub ) { $in .= $f( 'pub', 'Frage und Antwort veröffentlichen', 'mxk-btn', '<label class="mxk-small"><input type="radio" name="anzeige" value="vorname" checked> Mit Vornamen</label> <label class="mxk-small"><input type="radio" name="anzeige" value="anonym"> Anonym</label> ' ); }
+			if ( $pub ) { $in .= $f( 'priv', 'Wieder nur für mich' ); }
+			$in .= $f( 'del', 'Löschen', 'mxk-btn mxk-btn2', '', 'Diese Frage wirklich löschen?' ) . '</div></div>';
 		}
+		$h .= $sec( 's-eig', '💬 Deine Fragen', $in );
 	}
 	$q = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => 400, 'orderby' => 'date', 'order' => 'DESC', 'meta_query' => array( array( 'key' => 'mxcb_fq_pub', 'value' => '1' ), array( 'key' => 'mxcb_fq_hide', 'compare' => 'NOT EXISTS' ) ) ) );
 	if ( $q ) {
 		$gr = array();
 		foreach ( $q as $p ) { $gr[ get_the_date( 'o-W', $p ) ][] = $p; }
-		$h .= '<h3 class="mxcb-zt">Aus der Community</h3><p class="mxk-small">Tippe auf eine Woche, um die Fragen und Antworten zu lesen.</p><div class="mxcb-wk">';
+		$in = '<p class="mxfq-intro">Tippe auf eine Woche, um die Fragen und Antworten zu lesen.</p><div class="mxcb-wk">';
 		$erste = true;
 		foreach ( $gr as $key => $ps ) {
 			list( $jj, $ww ) = array_map( 'intval', explode( '-', $key ) );
 			$von = ( new DateTime() )->setISODate( $jj, $ww, 1 ); $bis = ( new DateTime() )->setISODate( $jj, $ww, 7 );
-			$h .= '<details class="mxcb-wkk"' . ( $erste ? ' open' : '' ) . '><summary><span><b>Woche ' . $ww . '</b> <small>' . esc_html( $jj ) . ' · ' . esc_html( wp_date( 'j.n.', $von->getTimestamp() ) . ' bis ' . wp_date( 'j.n.', $bis->getTimestamp() ) ) . '</small></span><em>' . count( $ps ) . ( 1 === count( $ps ) ? ' Frage' : ' Fragen' ) . '</em></summary>';
+			$in .= '<details class="mxcb-wkk"' . ( $erste ? ' open' : '' ) . '><summary><span><b>Woche ' . $ww . '</b> <small>' . esc_html( $jj ) . ' · ' . esc_html( wp_date( 'j.n.', $von->getTimestamp() ) . ' bis ' . wp_date( 'j.n.', $bis->getTimestamp() ) ) . '</small></span><em>' . count( $ps ) . ( 1 === count( $ps ) ? ' Frage' : ' Fragen' ) . '</em></summary>';
 			foreach ( $ps as $p ) {
-				$h .= '<div class="mxk-card mxcb-fq"><p class="mxk-small">' . esc_html( mxcb_fq_wer( $p ) ) . ' · ' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</p><p class="mxcb-fqq"><b>' . esc_html( $p->post_title ) . '</b></p>' . ( mxcb_fq_beantwortet( $p->ID ) ? mxcb_fq_antwort_html( $p->ID ) : '<p class="mxk-small">Wartet auf die Antwort von FLUX.</p>' ) . '</div>';
+				$in .= '<div class="mxfq-q mxcb-fq"><div class="mxfq-pills"><span class="mxfq-p">👤 ' . esc_html( mxcb_fq_wer( $p ) ) . '</span><span class="mxfq-p">' . esc_html( get_the_date( 'j. F Y', $p ) ) . '</span></div><p class="mxfq-fq mxcb-fqq"><b>' . esc_html( $p->post_title ) . '</b></p>' . ( mxcb_fq_beantwortet( $p->ID ) ? mxcb_fq_antwort_html( $p->ID ) : '<p class="mxfq-wait">⏳ Wartet auf die Antwort von FLUX.</p>' ) . '</div>';
 			}
-			$h .= '</details>'; $erste = false;
+			$in .= '</details>'; $erste = false;
 		}
-		$h .= '</div><style>.mxcb-wkk{margin:8px 0}.mxcb-wkk>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:14px 16px;border:1px solid #d9d2f5;border-radius:16px;background:#faf8ff;color:#14112b}.mxcb-wkk>summary::-webkit-details-marker{display:none}.mxcb-wkk>summary b{font-size:1.05rem}.mxcb-wkk>summary small{color:#5a567a;margin-left:6px}.mxcb-wkk>summary em{font-style:normal;font-weight:600;color:#5b34d1;background:#ece6ff;border-radius:999px;padding:3px 12px;white-space:nowrap}.mxcb-wkk>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #5b34d1;border-bottom:2.5px solid #5b34d1;transform:rotate(45deg);flex:none}.mxcb-wkk[open]>summary::after{transform:rotate(-135deg)}.mxcb-wkk>.mxk-card{margin:8px 0 0 8px}</style><script>(function(){var d=document.querySelectorAll(".mxcb-wkk");d.forEach(function(x){x.addEventListener("toggle",function(){if(x.open)d.forEach(function(y){if(y!==x)y.open=false})})})})();</script>';
+		$in .= '</div><script>(function(){var d=document.querySelectorAll(".mxcb-wkk");d.forEach(function(x){x.addEventListener("toggle",function(){if(x.open)d.forEach(function(y){if(y!==x)y.open=false})})})})();</script>';
+		$h .= $sec( 's-com', '🌍 Aus der Community', $in );
 	}
-	return $h;
+	return $h . '</div>';
 }
 add_filter( 'mxco_tabs', function ( $t ) { $t['flux'] = array( 'Frage an FLUX', mxco_url( array( 'ansicht' => 'flux' ) ) ); return $t; } );
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'flux' === $ans ? mxcb_fq_html( $uid ) . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'flux' ) : '' ) : $x; }, 10, 3 );
