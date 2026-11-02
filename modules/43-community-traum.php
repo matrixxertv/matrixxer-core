@@ -429,7 +429,7 @@ function mxtr_nacht_vorsatz_html( $uid, $traum_tag ) {
 	$v = mxtr_nacht_vorsatz( $uid, $traum_tag );
 	if ( ! $v || '' === trim( (string) $v->text ) ) { return ''; }
 	$typ = mxtr_vtypen()[ $v->art ] ?? '';
-	return '<div class="mxtr-nachtint" style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#f3efff;border:1px solid #d4c8f5"><p class="mxk-small" style="margin:0 0 4px">Gestern Abend wolltest du' . ( $typ ? ' (' . esc_html( $typ ) . ')' : '' ) . ':</p><p style="margin:0"><b>„' . esc_html( $v->text ) . '“</b></p></div>';
+	return '<div class="mxtr-nachtint" style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#f3efff;border:1px solid #d4c8f5"><p class="mxk-small" style="margin:0 0 4px">Intention von letzter Nacht' . ( $typ ? ' (' . esc_html( $typ ) . ')' : '' ) . ':</p><p style="margin:0"><b>„' . esc_html( $v->text ) . '“</b></p></div>';
 }
 add_action( 'admin_post_mxtr_vorsatz', function () {
 	mxco_need_login(); check_admin_referer( 'mxtr_vorsatz' );
