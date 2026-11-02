@@ -1293,7 +1293,7 @@ function mxtb_muster_daten() {
 		if ( count( $mit ) < 3 || count( $ohne ) < 3 ) { continue; }
 		$a = $mw( $mit ); $b = $mw( $ohne ); $ds = array();
 		if ( null !== $a[0] && null !== $b[0] ) { $ds[] = $a[0] - $b[0]; } if ( null !== $a[1] && null !== $b[1] ) { $ds[] = $a[1] - $b[1]; }
-		$o['vergleich'][] = array( 'txt' => $l, 'mit' => $a, 'ohne' => $b, 'diff' => $ds ? array_sum( $ds ) / count( $ds ) : 0 );
+		$o['vergleich'][] = array( 'txt' => $l, 'mit' => $a, 'ohne' => $b, 'rolle' => $info[1], 'diff' => $ds ? array_sum( $ds ) / count( $ds ) : 0 );
 	}
 	usort( $o['vergleich'], function ( $p, $q ) { return abs( $q['diff'] ) <=> abs( $p['diff'] ); } );
 	// 2. Kombinationen: Einfluss A gegen Ergebnis B (Gefühl, Trigger, Beschwerde)
@@ -1539,7 +1539,38 @@ function mxtb_ki_karte() {
 	$h .= '<script>(function(){var b=document.getElementById("mxtb-ki-b");if(!b)return;b.addEventListener("click",function(){var t=document.getElementById("mxtb-ki-t"),m=document.getElementById("mxtb-ki-m");b.disabled=true;m.textContent="Die KI schreibt gerade … das dauert etwa eine halbe Minute.";var f=new FormData();f.append("action","mxtb_ki");f.append("_ajax_nonce",b.getAttribute("data-n"));fetch("' . esc_js( admin_url( 'admin-ajax.php' ) ) . '",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){t.innerHTML=j.data.html+"<p class=\\"mxk-small\\">Stand: "+j.data.stand+"</p>";m.textContent="";b.style.display="none"}else{m.textContent=(j&&j.data)?j.data:"Das hat nicht geklappt.";b.disabled=false}}).catch(function(){m.textContent="Keine Verbindung. Bitte versuche es noch einmal.";b.disabled=false})})})();</script></div>';
 	return $h;
 }
+// Was fällt auf? Einfach: ein paar klare Sätze statt Tabellen. Die ausführlichen Tabellen (mxtb_muster_alt) werden nicht mehr gezeigt.
 function mxtb_muster() {
+	$d = mxtb_muster_daten();
+	if ( $d['n'] < 7 ) { return mxtb_muster_alt(); }
+	$pkt = function ( $x ) { return number_format_i18n( abs( $x ), 1 ); };
+	$gut = array(); $schl = array();
+	foreach ( $d['vergleich'] as $r ) {
+		if ( 'a' !== ( $r['rolle'] ?? 'a' ) || abs( $r['diff'] ) < 0.3 ) { continue; }
+		$satz = 'An Tagen mit <b>' . esc_html( $r['txt'] ) . '</b> lagen Stimmung und Energie im Schnitt ' . $pkt( $r['diff'] ) . ' Punkte ' . ( $r['diff'] > 0 ? 'höher' : 'tiefer' ) . ' <span class="mxk-small">(' . (int) $r['mit'][2] . ' Tage mit, ' . (int) $r['ohne'][2] . ' ohne)</span>';
+		if ( $r['diff'] > 0 ) { $gut[] = $satz; } else { $schl[] = $satz; }
+	}
+	$gut = array_slice( $gut, 0, 3 ); $schl = array_slice( $schl, 0, 3 ); $kb = array();
+	foreach ( array_slice( $d['kombi'], 0, 3 ) as $r ) {
+		$kb[] = 'An Tagen mit <b>' . esc_html( $r['a'] ) . '</b> kam <b>' . esc_html( $r['b'] ) . '</b> ' . esc_html( $r['ri'] ) . ' vor <span class="mxk-small">(' . (int) $r['mit'][0] . ' von ' . (int) $r['mit'][1] . ' Tagen, sonst ' . (int) $r['ohne'][0] . ' von ' . (int) $r['ohne'][1] . ')</span>';
+	}
+	$zy = '';
+	if ( $d['phasen'] ) {
+		$pn = mxtb_phasen(); $ok = array_filter( $d['phasen'], function ( $r ) { return $r['tage'] >= 3 && null !== $r['st']; } );
+		if ( count( $ok ) >= 2 ) {
+			uasort( $ok, function ( $a, $b ) { return $b['st'] <=> $a['st']; } ); $hoch = array_key_first( $ok ); $tief = array_key_last( $ok );
+			if ( $ok[ $hoch ]['st'] - $ok[ $tief ]['st'] >= 0.3 ) { $zy = 'Deine Stimmung ist in der Phase <b>' . esc_html( $pn[ $hoch ] ) . '</b> am höchsten (Ø ' . mxtb_f1( $ok[ $hoch ]['st'] ) . ') und in der Phase <b>' . esc_html( $pn[ $tief ] ) . '</b> am niedrigsten (Ø ' . mxtb_f1( $ok[ $tief ]['st'] ) . ').'; }
+		}
+	}
+	$blk = function ( $icon, $titel, $liste, $farbe ) { if ( ! $liste ) { return ''; } $o = '<div class="mxtb-fb" style="border-left:5px solid ' . $farbe . '"><b>' . $icon . ' ' . esc_html( $titel ) . '</b><ul>'; foreach ( $liste as $l ) { $o .= '<li>' . $l . '</li>'; } return $o . '</ul></div>'; };
+	$css = '<style>.mxtb-fb{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #e3defa}.mxtb-fb b{display:block;margin:0 0 6px;font-size:16px;color:#14112b}.mxtb-fb ul{margin:0;padding-left:20px}.mxtb-fb li{margin:0 0 8px;line-height:1.45;color:#14112b}</style>';
+	$h = $css . '<div class="mxk-card"><h3 style="margin:0 0 4px">Das fällt auf</h3><p class="mxk-small" style="margin:0 0 12px">Aus <b>' . (int) $d['n'] . '</b> Tagen · im Schnitt Stimmung <b>' . mxtb_f1( $d['gesamt'][0] ) . '</b> und Energie <b>' . mxtb_f1( $d['gesamt'][1] ) . '</b> (von 5)</p>';
+	$inh = $blk( '✅', 'Das tut dir gut', $gut, '#2e9e5b' ) . $blk( '⚠️', 'Das zieht dich eher runter', $schl, '#d9822b' ) . $blk( '🔗', 'Das hängt zusammen', $kb, '#7c4dff' ) . $blk( '🌙', 'Dein Zyklus', $zy ? array( $zy ) : array(), '#5b34d1' );
+	$h .= '' !== $inh ? $inh : '<p>Noch keine klaren Muster. Trag weiter ein, nach ein paar Wochen werden sie deutlicher.</p>';
+	$h .= '<p class="mxk-small" style="margin:6px 0 0">Das sind Zählungen aus deinen eigenen Einträgen. Sie zeigen, was zusammen auftritt, nicht sicher, was die Ursache ist.</p></div>';
+	return $h . mxtb_ki_karte();
+}
+function mxtb_muster_alt() {
 	$d = mxtb_muster_daten();
 	if ( $d['n'] < 7 ) { return '<div class="mxk-card"><h3>Was fällt auf?</h3><p>Dafür brauche ich noch etwas mehr Daten. Du hast <b>' . (int) $d['n'] . '</b> Tag(e) mit Stimmung oder Energie eingetragen. Ab etwa 7 Tagen gibt es erste Hinweise, wirklich aussagekräftig wird es nach 3 bis 4 Wochen. Beim Zyklus nach zwei bis drei Zyklen.</p><p class="mxk-small">Tipp: Trage jeden Tag wenigstens Stimmung und Energie ein, das dauert nur eine Sekunde.</p></div>'; }
 	$h = '<div class="mxk-card"><h3>Was fällt auf?</h3><p>Aus <b>' . (int) $d['n'] . '</b> Tagen. Im Schnitt: Stimmung <b>' . mxtb_f1( $d['gesamt'][0] ) . '</b>, Energie <b>' . mxtb_f1( $d['gesamt'][1] ) . '</b> (von 5).</p><p class="mxk-small">Das sind Zählungen und Durchschnitte aus deinen eigenen Einträgen. Sie zeigen, was zusammen auftritt, aber nicht sicher, was die Ursache ist. Ein Hinweis ist kein Beweis, und bei gesundheitlichen Fragen gehört die Deutung in ärztliche Hände.</p></div>';
