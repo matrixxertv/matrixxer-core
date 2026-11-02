@@ -186,14 +186,22 @@ function mxse_muster( $uid ) {
 		foreach ( array( 'sp' => 'Spiegel', 'wa' => 'Warum', 'kp' => 'Körper' ) as $k => $b ) { if ( ! empty( $se[ $k ] ) ) { $l .= ' | ' . $b . ': ' . mxse_kurz( $se[ $k ], 140 ); } }
 		$z[] = mxse_kurz( $l, 520 );
 	}
+	// Glaubenssätze (alle gespeicherten, bis 40) mit Thema, Aspekt und Oberaspekt, Stärke und neuem Satz
+	$gl = array(); if ( function_exists( 'mxbo_liste' ) ) {
+		$gm = get_user_meta( $uid, 'mxoa_map', true ); $gm = is_array( $gm ) ? $gm : array();
+		foreach ( array_slice( array_reverse( mxbo_liste( 'mxbo_gs' ) ), 0, 40 ) as $g ) {
+			$w = (string) ( $g['w'] ?? '' ); $ob = '' !== $w && function_exists( 'mxbo_ober' ) ? mxbo_ober( $w, $gm ) : '';
+			$gl[] = mxse_kurz( 'Glaubenssatz | Thema: ' . ( $g['th'] ?? '' ) . ( '' !== $w ? ' | Aspekt: ' . $w . ( $ob !== $w && '' !== $ob ? ' (Oberaspekt ' . $ob . ')' : '' ) : '' ) . ' | Satz: ' . mxse_kurz( (string) ( $g['t'] ?? '' ), 150 ) . ( ! empty( $g['s'] ) ? ' | Stärke: ' . $g['s'] . '/5' : '' ) . ( ! empty( $g['n'] ) ? ' | Neuer Satz: ' . mxse_kurz( (string) $g['n'], 100 ) : '' ), 420 );
+		}
+	}
 	if ( $n < 5 ) { wp_send_json_error( 'Für Muster brauche ich mindestens 5 Einträge (Aspektwechsel oder Trigger) aus den letzten 90 Tagen. Du hast bisher ' . $n . '.' ); }
 	$l = mxse_limit( $uid ); if ( ! $l ) { wp_send_json_error( 'Für heute reichen die Vorschläge. Morgen geht es weiter.' ); }
 	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst) und mehr Selbsterkenntnis will. Sie gibt dir ihre Einträge der letzten 90 Tage. Finde Muster. Antworte auf Deutsch, per Du, warm und konkret, jede Zeile ein bis drei Sätze mit höchstens 70 Wörtern. Format exakt, jede Zeile mit dem Namen und Doppelpunkt:\n"
-		. "MUSTER: <welche Aspekte, Uhrzeiten, Auslöser, Orte oder Themen sich wiederholen, und welches Thema darunter wiederkehrt>\nKÖRPER: <wo im Körper sie es spürt, nur wenn Angaben da sind, sonst: keine Angaben>\nBEOBACHTER: <was an den Beobachter-Momenten anders war als an den übrigen, nur wenn welche da sind, sonst: keine Angaben>\nFRAGE: <eine einzige tiefe, offene Frage ohne Deutung, die sie selbst weiterführt>\n"
+		. "MUSTER: <welche Aspekte, Uhrzeiten, Auslöser, Orte oder Themen sich wiederholen, und welches Thema darunter wiederkehrt>\nKÖRPER: <wo im Körper sie es spürt, nur wenn Angaben da sind, sonst: keine Angaben>\nBEOBACHTER: <was an den Beobachter-Momenten anders war als an den übrigen, nur wenn welche da sind, sonst: keine Angaben>\nGLAUBENSSÄTZE: <welche Glaubenssätze zu den Mustern passen und welcher Aspekt sie trägt, nur wenn Glaubenssätze da sind, sonst: keine Angaben>\nFRAGE: <eine einzige tiefe, offene Frage ohne Deutung, die sie selbst weiterführt>\n"
 		. "Stütze dich nur auf die Einträge, erfinde nichts, formuliere Vermutungen als Möglichkeiten. Keine Diagnosen, keine Warnhinweise, kein weiterer Text.";
-	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => implode( "\n", array_slice( $z, -60 ) ) ) ), 900, 'aspekte' );
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => implode( "\n", array_slice( $z, -60 ) ) . ( $gl ? "\n\nGlaubenssätze der Person:\n" . implode( "\n", $gl ) : '' ) ) ), 1200, 'aspekte' );
 	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
-	$p = mxse_zeilen( $out, array( 'MUSTER', 'KÖRPER', 'BEOBACHTER', 'FRAGE' ) ); if ( empty( $p['MUSTER'] ) ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte versuche es gleich noch einmal.' ); }
+	$p = mxse_zeilen( $out, array( 'MUSTER', 'KÖRPER', 'BEOBACHTER', 'GLAUBENSSÄTZE', 'FRAGE' ) ); if ( empty( $p['MUSTER'] ) ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte versuche es gleich noch einmal.' ); }
 	update_user_meta( $uid, 'mxse_mu', array( 'p' => array_map( function ( $s ) { return mxse_kurz( $s, 700 ); }, $p ), 'ts' => time() ) ); mxse_zaehle( $uid, $l );
 	wp_send_json_success( array( 'html' => mxse_karte_inner( $uid ) ) );
 }
@@ -214,11 +222,13 @@ function mxse_karte_inner( $uid ) {
 			. '<label class="mxse-l">Stimmt das noch? Hat sich etwas verändert?<textarea rows="3" maxlength="600" placeholder="Was siehst du heute?"></textarea></label><p class="mxse-bt"><button type="button" class="mxse-bn ok" data-mxse="rb" data-ref="' . esc_attr( $r['ref'] ) . '" data-fld="' . $fld . '">Speichern</button></p></div>';
 	}
 	$mu = get_user_meta( $uid, 'mxse_mu', true );
-	$h .= '<h4 style="margin:14px 0 6px">🧭 Muster der letzten 90 Tage</h4>';
+	$h .= '<h4 style="margin:14px 0 6px">🧭 Muster der letzten 90 Tage</h4>'
+		. '<div class="mxbo-tip" style="margin:0 0 10px;font-size:14px"><b>Was wird einbezogen?</b><ul style="margin:6px 0 6px 18px;padding:0"><li>deine <b>Aspektwechsel</b> der letzten 90 Tage, mit Aspekt, Uhrzeit, Ort und deinem Text</li><li>deine <b>Beobachter-Momente</b></li><li>deine <b>Trigger</b>: was passiert ist, Auslöser, welcher Aspekt reagiert hat, was darunter lag</li><li>deine <b>Glaubenssätze</b> mit Thema, Aspekt, Stärke und neuem Satz</li><li>deine <b>eigenen Antworten</b> zur Selbsterkenntnis, soweit vorhanden</li></ul><small>Nicht einbezogen werden Logbuch, Träume und Zyklus. Die Daten gehen nur an die KI (Claude), wenn du „Muster erkennen“ tippst. Das geht einmal pro Woche und braucht mindestens 5 Einträge (Aspektwechsel oder Trigger).</small></div>';
 	if ( is_array( $mu ) && ! empty( $mu['p']['MUSTER'] ) ) {
 		$h .= '<div class="mxbo-tip" style="margin:0 0 8px;font-size:14px"><small>Stand: ' . esc_html( wp_date( 'j.n.Y', (int) $mu['ts'] ) ) . '</small><br><b>🔁 Muster:</b> ' . mxse_txt( $mu['p']['MUSTER'] )
 			. ( ! empty( $mu['p']['KÖRPER'] ) && false === mb_stripos( $mu['p']['KÖRPER'], 'keine Angaben' ) ? '<br><b>🫀 Körper:</b> ' . mxse_txt( $mu['p']['KÖRPER'] ) : '' )
 			. ( ! empty( $mu['p']['BEOBACHTER'] ) && false === mb_stripos( $mu['p']['BEOBACHTER'], 'keine Angaben' ) ? '<br><b>👁 Beobachter-Momente:</b> ' . mxse_txt( $mu['p']['BEOBACHTER'] ) : '' )
+			. ( ! empty( $mu['p']['GLAUBENSSÄTZE'] ) && false === mb_stripos( $mu['p']['GLAUBENSSÄTZE'], 'keine Angaben' ) ? '<br><b>💭 Glaubenssätze:</b> ' . mxse_txt( $mu['p']['GLAUBENSSÄTZE'] ) : '' )
 			. ( ! empty( $mu['p']['FRAGE'] ) ? '<br><b>❓ Frage an dich:</b> ' . mxse_txt( $mu['p']['FRAGE'] ) : '' ) . '</div>';
 	}
 	$rt = mxse_mu_rest( $uid );
