@@ -237,13 +237,33 @@ function mxnw_kachel() {
 	$p = mxnw_css() . '<div class="mxnw-p" id="mxnw-p" hidden>' . mxnw_inhalt() . '</div><script>(function(){var k=document.getElementById("mxnw-k"),p=document.getElementById("mxnw-p");if(!k||!p)return;k.addEventListener("click",function(){var o=p.hidden;p.hidden=!o;k.setAttribute("aria-expanded",o?"true":"false");k.querySelector("small").textContent=o?"Schließen":"Antippen";if(o){p.scrollIntoView({behavior:"smooth",block:"nearest"});}});})();</script>';
 	return array( $css . $k, $p );
 }
-// Computer: ausklappbare Zeile unter den Kacheln
+// Neu-Liste (nach Datum, neueste zuerst)
+function mxnw_neu_liste_html() {
+	$h = ''; $l = mxnw_liste(); krsort( $l );
+	foreach ( $l as $d => $items ) {
+		$h .= '<h4>' . esc_html( date_i18n( 'j. F Y', strtotime( $d . ' 12:00' ) ) ) . '</h4><ul>';
+		foreach ( $items as $x ) { $h .= '<li>' . wp_kses( $x[1], array( 'b' => array() ) ) . mxnw_status( $x[0] ) . '</li>'; }
+		$h .= '</ul>';
+	}
+	return $h;
+}
+// Computer: Überschrift mit zwei Kacheln (Funktionen, Neu), nichts vorausgeklappt, jede Kachel klappt mit Pfeil auf und zu
 function mxnw_html() {
 	if ( ! is_user_logged_in() ) { return ''; }
 	$ung = mxnw_ungesehen();
-	return mxnw_css() . '<style>.mxnw{margin:0 0 14px;border-radius:16px;border:1px solid #b9a6f5;background:#efe9ff!important;color:#14112b!important;line-height:1.5}.mxnw summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;font-weight:700;font-size:17px;color:#14112b!important}'
-		. '.mxnw summary::-webkit-details-marker{display:none}.mxnw summary::after{content:"\25BE";font-size:16px;transition:transform .2s}.mxnw[open] summary::after{transform:rotate(180deg)}.mxnw .mxnw-badge{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#d03a38;color:#fff;font-size:12px;font-weight:800;vertical-align:middle}.mxnw>.mxnw-wrap{padding:0 18px 16px}</style>'
-		. '<details class="mxnw" id="mxnw"><summary><span>&#10024; Funktionen der Community &amp; was neu ist' . ( $ung ? '<span class="mxnw-badge">Neu</span>' : '' ) . '</span></summary><div class="mxnw-wrap">' . mxnw_inhalt() . '</div></details>';
+	$css = '<style>.mxnd{margin:0 0 14px;padding:16px 18px 18px;border-radius:20px;border:1px solid #b9a6f5;background:#efe9ff;color:#14112b;line-height:1.5}.mxnd-h{margin:0 0 12px;font-weight:800;font-size:18px;color:#14112b}'
+		. '.mxnd-t{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mxnd button.mxnd-k{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;border-radius:16px;border:1.5px solid #b9a6f5;background:#fff;color:#14112b;font:inherit;font-weight:800;font-size:17px;text-align:left;cursor:pointer;box-shadow:none}'
+		. '.mxnd button.mxnd-k .i{font-size:26px;line-height:1}.mxnd button.mxnd-k b{flex:1;color:#14112b}.mxnd button.mxnd-k::after{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid #5b34d1;border-bottom:2.5px solid #5b34d1;transform:rotate(45deg);margin:-4px 2px 0 0;transition:transform .2s}'
+		. '.mxnd button.mxnd-k[aria-expanded=true]{background:#5b34d1;border-color:#5b34d1}.mxnd button.mxnd-k[aria-expanded=true] b{color:#fff}.mxnd button.mxnd-k[aria-expanded=true]::after{border-color:#fff;transform:rotate(-135deg);margin-top:4px}'
+		. '.mxnd .mxnw-neu{display:inline-block;padding:1px 8px;border-radius:999px;background:#d03a38;color:#fff;font-size:11.5px;font-weight:800}.mxnd-p{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid #d9cffa}.mxnd-p[hidden]{display:none}'
+		. '@media(max-width:560px){.mxnd-t{grid-template-columns:1fr}}</style>';
+	$k = '<div class="mxnd-t" role="group">'
+		. '<button type="button" class="mxnd-k" id="mxnd-kf" aria-expanded="false" aria-controls="mxnd-pf"><span class="i">&#10024;</span><b>Funktionen</b></button>'
+		. '<button type="button" class="mxnd-k" id="mxnd-kn" aria-expanded="false" aria-controls="mxnd-pn"><span class="i">&#127381;</span><b>Neu</b>' . ( $ung ? '<span class="mxnw-neu">Neu</span>' : '' ) . '</button></div>';
+	$js = '<script>(function(){var r=document.getElementById("mxnd");if(!r)return;var ks=r.querySelectorAll(".mxnd-k");ks.forEach(function(k){k.addEventListener("click",function(){var p=document.getElementById(k.getAttribute("aria-controls")),o=p.hidden;ks.forEach(function(x){x.setAttribute("aria-expanded","false");document.getElementById(x.getAttribute("aria-controls")).hidden=true});if(o){p.hidden=false;k.setAttribute("aria-expanded","true");'
+		. 'if(k.id==="mxnd-kn"&&r.getAttribute("data-ung")==="1"){r.setAttribute("data-ung","0");document.querySelectorAll(".mxnw-neu,.mxnw-badge").forEach(function(x){x.remove()});var f=new FormData();f.append("action","mxnw_gesehen");f.append("n",r.getAttribute("data-n"));try{fetch(r.getAttribute("data-u"),{method:"POST",credentials:"same-origin",body:f})}catch(x){}}}})})})();</script>';
+	return mxnw_css() . $css . '<div class="mxnd" id="mxnd" data-n="' . esc_attr( wp_create_nonce( 'mxnw' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-ung="' . ( $ung ? '1' : '0' ) . '"><div class="mxnd-h">&#10024; Funktionen der Community &amp; was neu ist</div>' . $k
+		. '<div class="mxnd-p mxnw-in" id="mxnd-pf" hidden>' . mxnw_funktionen_liste() . '</div><div class="mxnd-p mxnw-in" id="mxnd-pn" hidden>' . mxnw_neu_liste_html() . '</div></div>' . $js;
 }
 add_action( 'wp_ajax_mxnw_gesehen', function () {
 	check_ajax_referer( 'mxnw', 'n' ); update_user_meta( get_current_user_id(), 'mxnw_gesehen', mxnw_neuester() ); wp_send_json_success();
