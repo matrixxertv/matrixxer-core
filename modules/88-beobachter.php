@@ -185,46 +185,86 @@ function mxbo_balken( $liste, $max_w = 40 ) {
 	return $h;
 }
 
-// Neue, übersichtliche Auswertung für den Reiter Aspekte: vier farbige Bereiche, wenig Zahlen, Sätze statt Tabellen
-function mxbo_auswertung_a( $uid ) {
-	$e = mxbo_alle( $uid ); $t0 = strtotime( mxbo_tag( time() ) . ' 12:00:00 UTC' ); $heute = mxbo_tag( time() );
-	$v7 = gmdate( 'Y-m-d', $t0 - 6 * DAY_IN_SECONDS ); $v30 = gmdate( 'Y-m-d', $t0 - 29 * DAY_IN_SECONDS );
+// Zeitraum für die Auswertung: w = Woche, m = Monat, j = Jahr, g = Gesamt; $o = wie viele Zeiträume zurück
+function mxbo_zeitraum( $p, $o ) {
+	$n = new DateTimeImmutable( 'now', wp_timezone() ); $o = max( 0, (int) $o );
+	if ( 'm' === $p ) { $a = $n->modify( 'first day of this month' )->modify( '-' . $o . ' months' ); $lab = wp_date( 'F Y', $a->getTimestamp() ); return array( $a->format( 'Y-m-d' ), $a->modify( 'last day of this month' )->format( 'Y-m-d' ), $lab, $o ? $lab : 'Dieser Monat' ); }
+	if ( 'j' === $p ) { $y = (int) $n->format( 'Y' ) - $o; return array( $y . '-01-01', $y . '-12-31', (string) $y, $o ? (string) $y : 'Dieses Jahr' ); }
+	if ( 'g' === $p ) { return array( '0000-00-00', '9999-12-31', 'Gesamt', 'Gesamt' ); }
+	$a = $n->modify( 'monday this week' )->modify( '-' . ( 7 * $o ) . ' days' ); $e = $a->modify( '+6 days' );
+	$lab = 'Woche ' . $a->format( 'W' ) . ' · ' . wp_date( 'j. M', $a->getTimestamp() ) . ' – ' . wp_date( 'j. M', $e->getTimestamp() );
+	return array( $a->format( 'Y-m-d' ), $e->format( 'Y-m-d' ), $lab, 0 === $o ? 'Diese Woche' : ( 1 === $o ? 'Letzte Woche' : $lab ) );
+}
+// Neue, übersichtliche Auswertung für den Reiter Aspekte: Zeitraum wählbar, farbige Bereiche, Sätze statt Tabellen
+function mxbo_auswertung_a( $uid, $p = 'w', $o = 0, $huelle = true ) {
+	$p = in_array( $p, array( 'w', 'm', 'j', 'g' ), true ) ? $p : 'w'; $o = 'g' === $p ? 0 : max( 0, min( 120, (int) $o ) );
+	list( $von, $bis, $lab, $kurz ) = mxbo_zeitraum( $p, $o ); $pv = 'g' === $p ? null : mxbo_zeitraum( $p, $o + 1 );
 	$map = get_user_meta( $uid, 'mxoa_map', true ); $map = is_array( $map ) ? $map : array();
-	$n0 = 0; $n7 = 0; $n30 = 0; $top = array(); $sit = array(); $std = array_fill( 0, 24, 0 );
-	foreach ( $e as $x ) {
+	$n1 = 0; $n0 = 0; $top = array(); $sit = array(); $std = array_fill( 0, 24, 0 ); $tage = array();
+	foreach ( mxbo_alle( $uid ) as $x ) {
 		if ( ! is_array( $x ) || 'a' !== ( $x['k'] ?? '' ) ) { continue; } $d = mxbo_tag( $x['ts'] );
-		if ( $d === $heute ) { $n0++; } if ( $d >= $v7 ) { $n7++; }
-		if ( $d >= $v30 ) { $n30++; $w = (string) ( $x['w'] ?? '' ); if ( '' !== $w ) { $ob = mxbo_ober( $w, $map ); $top[ $ob ] = ( $top[ $ob ] ?? 0 ) + 1; } foreach ( mxbo_sit_teile( $x['o'] ?? '' ) as $sq ) { $sit[ $sq ] = ( $sit[ $sq ] ?? 0 ) + 1; } $std[ (int) wp_date( 'G', (int) $x['ts'] ) ]++; }
+		if ( $pv && $d >= $pv[0] && $d <= $pv[1] ) { $n0++; }
+		if ( $d < $von || $d > $bis ) { continue; }
+		$n1++; $tage[ $d ] = 1; $w = (string) ( $x['w'] ?? '' ); if ( '' !== $w ) { $ob = mxbo_ober( $w, $map ); $top[ $ob ] = ( $top[ $ob ] ?? 0 ) + 1; }
+		foreach ( mxbo_sit_teile( $x['o'] ?? '' ) as $sq ) { $sit[ $sq ] = ( $sit[ $sq ] ?? 0 ) + 1; } $std[ (int) wp_date( 'G', (int) $x['ts'] ) ]++;
 	}
 	arsort( $top ); arsort( $sit ); $top5 = array_slice( $top, 0, 5, true ); $sit3 = array_slice( $sit, 0, 3, true );
 	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxbo-sec ' . $cls . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
-	$css = '<style>.mxbo-sec.s-trg{--c1:#d97706;--c2:#f5d199;--c3:#fff6e8}.mxbo-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.mxbo-kp div{background:#fff;border:1px solid var(--c2);border-radius:14px;padding:12px 6px;text-align:center}.mxbo-kp b{display:block;font-size:28px;line-height:1.1;color:var(--c1)}.mxbo-kp small{font-size:13px;color:#5a567a}.mxbo-aus-s{margin:0 0 12px;font-size:16px;line-height:1.5;color:#14112b}</style>';
+	$css = '<style>.mxbo-sec.s-trg{--c1:#d97706;--c2:#f5d199;--c3:#fff6e8}.mxbo-sec.s-gla{--c1:#c2417d;--c2:#f0bcd6;--c3:#fdeef5}.mxbo-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.mxbo-kp div{background:#fff;border:1px solid var(--c2);border-radius:14px;padding:12px 6px;text-align:center}.mxbo-kp b{display:block;font-size:28px;line-height:1.1;color:var(--c1)}.mxbo-kp small{font-size:13px;color:#5a567a}.mxbo-aus-s{margin:0 0 12px;font-size:16px;line-height:1.5;color:#14112b}'
+		. '.mxbo-ap{display:flex;gap:6px;margin:0 0 8px}.mxbo-ap button{flex:1;width:auto;border:1px solid #cfc3f5;background:#fff;color:#2a1670;border-radius:999px;padding:9px 6px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:none;min-height:0}.mxbo-ap button.on{background:#7c4dff;border-color:#7c4dff;color:#fff}'
+		. '.mxbo-an{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}.mxbo-an b{flex:1;text-align:center;font-size:16px;color:#2a1670}.mxbo-an button{width:44px;min-height:0;height:40px;border:1px solid #cfc3f5;background:#fff;color:#4b2fd0;border-radius:12px;font-size:20px;font-weight:800;cursor:pointer;box-shadow:none;padding:0}.mxbo-an button:disabled{opacity:.35;cursor:default}</style>';
+	// Umschalter
+	$sw = '<div class="mxbo-ap">'; foreach ( array( 'w' => 'Woche', 'm' => 'Monat', 'j' => 'Jahr', 'g' => 'Gesamt' ) as $k => $t ) { $sw .= '<button type="button" data-act="aus" data-p="' . $k . '" data-o="0"' . ( $k === $p ? ' class="on"' : '' ) . '>' . $t . '</button>'; } $sw .= '</div>';
+	if ( 'g' !== $p ) { $sw .= '<div class="mxbo-an"><button type="button" data-act="aus" data-p="' . $p . '" data-o="' . ( $o + 1 ) . '" aria-label="Früher">‹</button><b>' . esc_html( $lab ) . '</b><button type="button" data-act="aus" data-p="' . $p . '" data-o="' . max( 0, $o - 1 ) . '"' . ( 0 === $o ? ' disabled' : '' ) . ' aria-label="Später">›</button></div>'; }
 	// 1) Überblick
-	$ue = '<div class="mxbo-kp"><div><b>' . $n0 . '</b><small>Heute</small></div><div><b>' . $n7 . '</b><small>Letzte 7 Tage</small></div><div><b>' . $n30 . '</b><small>Letzte 30 Tage</small></div></div><p class="mxbo-q" style="margin:0 0 10px">Anzahl deiner Aspektwechsel.</p>';
-	if ( $top ) { $k1 = key( $top ); $ue .= '<p class="mxbo-aus-s">In den letzten 30 Tagen warst du am häufigsten <b>' . esc_html( $k1 ) . '</b> (' . (int) $top[ $k1 ] . ' mal).</p>'; }
-	else { $ue .= '<p class="mxbo-aus-s">Sobald du Aspekte mit Namen einträgst, siehst du hier, welcher dich am häufigsten begleitet.</p>'; }
-	$out = $css . $sec( 's-neu', '📊 Dein Überblick', $ue );
+	if ( $pv ) { $diff = $n1 - $n0; $ue = '<div class="mxbo-kp"><div><b>' . $n1 . '</b><small>' . esc_html( $kurz ) . '</small></div><div><b>' . $n0 . '</b><small>' . esc_html( $pv[3] ) . '</small></div><div><b>' . ( $diff > 0 ? '+' : '' ) . $diff . '</b><small>Unterschied</small></div></div>'; }
+	else { $dn = count( $tage ); $ue = '<div class="mxbo-kp"><div><b>' . $n1 . '</b><small>Wechsel gesamt</small></div><div><b>' . $dn . '</b><small>Tage mit Einträgen</small></div><div><b>' . ( $dn ? number_format_i18n( $n1 / $dn, 1 ) : '0' ) . '</b><small>pro Tag</small></div></div>'; }
+	$ue .= '<p class="mxbo-q" style="margin:0 0 10px">Anzahl deiner Aspektwechsel.</p>';
+	if ( $top ) { $k1 = key( $top ); $ue .= '<p class="mxbo-aus-s">In diesem Zeitraum warst du am häufigsten <b>' . esc_html( $k1 ) . '</b> (' . (int) $top[ $k1 ] . ' mal).</p>'; }
+	else { $ue .= '<p class="mxbo-aus-s">In diesem Zeitraum gibt es noch keine Aspektwechsel mit Namen.</p>'; }
+	$out = $css . $sw . $sec( 's-neu', '📊 Dein Überblick', $ue );
 	// 2) Aspekte
 	$as = '';
-	if ( $top5 ) { $as .= '<p class="mxbo-q" style="margin:0 0 6px">Deine häufigsten Aspekte, zusammengefasst nach Oberaspekt (letzte 30 Tage):</p>' . mxbo_balken( $top5 ); }
+	if ( $top5 ) { $as .= '<p class="mxbo-q" style="margin:0 0 6px">Deine häufigsten Aspekte, zusammengefasst nach Oberaspekt:</p>' . mxbo_balken( $top5 ); }
 	if ( $sit3 ) { $as .= '<p class="mxbo-aus-s" style="margin-top:12px">📍 Am häufigsten wechselst du bei: <b>' . esc_html( implode( ', ', array_keys( $sit3 ) ) ) . '</b>.</p>'; }
-	if ( $n30 >= 5 ) { $b = array_keys( $std, max( $std ) ); $as .= '<p class="mxbo-aus-s">🕐 Die meisten Wechsel bemerkst du gegen <b>' . (int) $b[0] . ' Uhr</b>.</p>'; }
-	if ( '' === $as ) { $as = '<p class="mxbo-q">Hier erscheinen deine Aspekte, sobald du ein paar Wechsel eingetragen hast.</p>'; }
+	if ( $n1 >= 5 ) { $b = array_keys( $std, max( $std ) ); $as .= '<p class="mxbo-aus-s">🕐 Die meisten Wechsel bemerkst du gegen <b>' . (int) $b[0] . ' Uhr</b>.</p>'; }
+	if ( '' === $as ) { $as = '<p class="mxbo-q">In diesem Zeitraum gibt es noch keine Aspekte.</p>'; }
 	$out .= $sec( 's-heute', '🎭 Deine Aspekte', $as );
 	// 3) Trigger
 	if ( mxbo_t_ok() ) {
 		$ta = array(); $tp = array(); $tn = 0;
-		foreach ( mxbo_t_alle() as $r ) { if ( $r['d'] < $v30 ) { continue; } $tn++; foreach ( (array) $r['t']['a'] as $a ) { if ( '' !== (string) $a ) { $ta[ $a ] = ( $ta[ $a ] ?? 0 ) + 1; } } if ( '' !== (string) $r['t']['asp'] ) { $ob = mxbo_ober( $r['t']['asp'], $map ); $tp[ $ob ] = ( $tp[ $ob ] ?? 0 ) + 1; } }
+		foreach ( mxbo_t_alle() as $r ) { if ( $r['d'] < $von || $r['d'] > $bis ) { continue; } $tn++; foreach ( (array) $r['t']['a'] as $a ) { if ( '' !== (string) $a ) { $ta[ $a ] = ( $ta[ $a ] ?? 0 ) + 1; } } if ( '' !== (string) $r['t']['asp'] ) { $ob = mxbo_ober( $r['t']['asp'], $map ); $tp[ $ob ] = ( $tp[ $ob ] ?? 0 ) + 1; } }
 		arsort( $ta ); arsort( $tp ); $tg = '';
-		if ( $tn ) { $tg .= '<p class="mxbo-aus-s">In den letzten 30 Tagen hast du <b>' . $tn . ( 1 === $tn ? ' Trigger' : ' Trigger' ) . '</b> eingetragen.</p>'; }
+		if ( $tn ) { $tg .= '<p class="mxbo-aus-s">In diesem Zeitraum hast du <b>' . $tn . ' Trigger</b> eingetragen.</p>'; }
 		if ( $ta ) { $tg .= '<p class="mxbo-aus-s">⚡ Das löst dich am häufigsten aus: <b>' . esc_html( implode( ', ', array_keys( array_slice( $ta, 0, 3, true ) ) ) ) . '</b>.</p>'; }
 		if ( $tp ) { $tg .= '<p class="mxbo-aus-s">🎭 Dann reagiert meistens: <b>' . esc_html( implode( ', ', array_keys( array_slice( $tp, 0, 3, true ) ) ) ) . '</b>.</p>'; }
-		if ( '' === $tg ) { $tg = '<p class="mxbo-q">Sobald du Trigger einträgst, siehst du hier, was dich am häufigsten auslöst und welcher Aspekt dann reagiert.</p>'; }
+		if ( '' === $tg ) { $tg = '<p class="mxbo-q">In diesem Zeitraum hast du keine Trigger eingetragen.</p>'; }
 		$out .= $sec( 's-trg', '⚡ Deine Trigger', $tg );
 	}
-	// 4) Selbsterkenntnis (Rückblick, Muster erkennen)
-	return $out . mxbo_a_selbst( $uid );
+	// 4) Glaubenssätze
+	$gn = 0; $gt = array(); $go = array(); $gs = null;
+	foreach ( mxbo_liste( 'mxbo_gs' ) as $g ) {
+		$d = wp_date( 'Y-m-d', (int) ( $g['ts'] ?? 0 ) ); if ( $d < $von || $d > $bis ) { continue; } $gn++;
+		if ( '' !== (string) ( $g['th'] ?? '' ) ) { $gt[ $g['th'] ] = ( $gt[ $g['th'] ] ?? 0 ) + 1; }
+		if ( '' !== (string) ( $g['w'] ?? '' ) ) { $ob = mxbo_ober( $g['w'], $map ); $go[ $ob ] = ( $go[ $ob ] ?? 0 ) + 1; }
+		if ( ! empty( $g['s'] ) && ( null === $gs || (int) $g['s'] >= (int) $gs['s'] ) ) { $gs = $g; }
+	}
+	arsort( $gt ); arsort( $go ); $gl = '';
+	if ( $gn ) { $gl .= '<p class="mxbo-aus-s">In diesem Zeitraum hast du <b>' . $gn . ( 1 === $gn ? ' Glaubenssatz' : ' Glaubenssätze' ) . '</b> gesammelt.</p>'; }
+	if ( $gt ) { $gl .= '<p class="mxbo-aus-s">💭 Am häufigsten zu den Themen: <b>' . esc_html( implode( ', ', array_keys( array_slice( $gt, 0, 3, true ) ) ) ) . '</b>.</p>'; }
+	if ( $go ) { $gl .= '<p class="mxbo-aus-s">🎭 Die meisten gehören zu: <b>' . esc_html( implode( ', ', array_keys( array_slice( $go, 0, 3, true ) ) ) ) . '</b>.</p>'; }
+	if ( $gs ) { $gl .= '<p class="mxbo-aus-s">🔒 Am stärksten geglaubt (' . (int) $gs['s'] . ' von 5): <i>„' . esc_html( (string) $gs['t'] ) . '“</i></p>'; }
+	if ( '' === $gl ) { $gl = '<p class="mxbo-q">In diesem Zeitraum hast du keine Glaubenssätze gesammelt.</p>'; }
+	$out .= $sec( 's-gla', '💭 Deine Glaubenssätze', $gl );
+	// 5) Selbsterkenntnis (Rückblick, Muster erkennen), unabhängig vom Zeitraum
+	$out .= mxbo_a_selbst( $uid );
+	return $huelle ? '<div id="mxbo-aus-in">' . $out . '</div>' : $out;
 }
+// Zeitraum wechseln (AJAX)
+add_action( 'wp_ajax_mxbo_aus', function () {
+	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+	wp_send_json_success( array( 'html' => mxbo_bal( mxbo_auswertung_a( $uid, sanitize_key( $_POST['p'] ?? 'w' ), (int) ( $_POST['o'] ?? 0 ), false ) ) ) );
+} );
 function mxbo_auswertung_html( $uid, $g = 'a' ) {
 	if ( 'a' === $g ) { return mxbo_auswertung_a( $uid ); }
 	$e = mxbo_alle( $uid ); $arten = mxbo_arten(); $ks = mxbo_gruppen()[ $g ]; $t0 = strtotime( mxbo_tag( time() ) . ' 12:00:00 UTC' );
@@ -355,6 +395,25 @@ function mxbo_hk_html( $uid ) {
 	return $out;
 }
 // Verlauf: je Tag eine Zeile mit dem Weg durch die Aspekte, nach Jahr, Monat und Woche sortiert
+// Gruppierung für Verläufe: Jahr und Monat als schlanke Überschrift, Woche als zuklappbare Zeile, darin die Tageskarten
+function mxbo_gruppiert( $items ) {
+	if ( ! $items ) { return ''; }
+	$wo = array(); $mc = array(); $jc = array();
+	foreach ( $items as $it ) {
+		$ts = strtotime( $it['tag'] . ' 12:00:00' ); $ws = wp_date( 'Y-m-d', strtotime( 'monday this week', $ts ) ); $wo[ $ws ][] = array( $it['html'], $ts );
+		$mk = wp_date( 'Y-m', $ts ); $yk = wp_date( 'Y', $ts ); $mc[ $mk ] = ( $mc[ $mk ] ?? 0 ) + 1; $jc[ $yk ] = ( $jc[ $yk ] ?? 0 ) + 1;
+	}
+	krsort( $wo ); $h = ''; $lm = ''; $ly = ''; $first = true; $nw = wp_date( 'Y-m-d', strtotime( 'monday this week', strtotime( mxbo_tag( time() ) . ' 12:00:00' ) ) );
+	foreach ( $wo as $ws => $l ) {
+		$ts = $l[0][1]; $mk = wp_date( 'Y-m', $ts ); $yk = wp_date( 'Y', $ts );
+		if ( $yk !== $ly ) { $h .= '<div class="mxbo-jt">' . esc_html( $yk ) . ' <small>' . (int) $jc[ $yk ] . '</small></div>'; $ly = $yk; $lm = ''; }
+		if ( $mk !== $lm ) { $h .= '<div class="mxbo-mt">' . esc_html( wp_date( 'F', $ts ) ) . ' <small>' . (int) $mc[ $mk ] . '</small></div>'; $lm = $mk; }
+		$mon = strtotime( $ws . ' 12:00:00' ); $so = $mon + 6 * DAY_IN_SECONDS;
+		$h .= '<details class="mxbo-wk"' . ( $first || $ws === $nw ? ' open' : '' ) . '><summary><span>Woche ' . esc_html( wp_date( 'W', $mon ) ) . ' · ' . esc_html( wp_date( 'j. M', $mon ) . ' – ' . wp_date( 'j. M', $so ) ) . '</span><small>' . count( $l ) . '</small></summary>' . implode( '', array_column( $l, 0 ) ) . '</details>';
+		$first = false;
+	}
+	return $h;
+}
 // Gemeinsame Darstellung für Verlauf (Tageskarten je Wochentag farbig), Trigger und Glaubenssätze
 function mxbo_vl_css() {
 	$f = array( 1 => array( '#2f6fe4', '#b9d0f7', '#eef4ff' ), 2 => array( '#7c4dff', '#cfc3f5', '#f3efff' ), 3 => array( '#2e9e5b', '#b6e0c7', '#e8f7ee' ), 4 => array( '#d97706', '#f5d199', '#fff6e8' ), 5 => array( '#d6457a', '#f4bdd2', '#fff0f5' ), 6 => array( '#0f9aa8', '#b4e1e6', '#e8f8fa' ), 7 => array( '#c0392b', '#f1bdb7', '#fdeeed' ) );
@@ -365,6 +424,8 @@ function mxbo_vl_css() {
 		. 'details.mxbo-tg .tb{padding:4px 14px 10px}details.mxbo-tg .mxbo-liste li{border-color:var(--c2)}details.mxbo-tg .mxbo-not{background:#fff;border:1px solid var(--c2);border-radius:12px;padding:10px 12px;margin:8px 0}'
 		. 'details.mxbo-gk{border:2px solid var(--c2);border-radius:16px;margin:0 0 12px;background:var(--c3);overflow:hidden}details.mxbo-gk>summary{list-style:none;cursor:pointer;padding:11px 14px;background:var(--c1);color:#fff;font-weight:800;font-size:16px}details.mxbo-gk>summary::-webkit-details-marker{display:none}details.mxbo-gk>summary::marker{content:""}'
 		. 'details.mxbo-gk>div{padding:4px 12px 10px}details.mxbo-gk .mxbo-not{background:#fff;border:1px solid var(--c2);border-radius:12px;padding:10px 12px;margin:8px 0}'
+		. 'details.mxbo-wk{margin:0 0 10px}details.mxbo-wk>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#ece8fb;color:#2a1670;font-weight:700;margin:0 0 8px}details.mxbo-wk>summary::-webkit-details-marker{display:none}details.mxbo-wk>summary small{background:#fff;border-radius:99px;padding:1px 9px;font-size:12.5px}'
+		. '.mxbo-mt{margin:16px 0 8px;padding:0 0 4px;font-size:17px;font-weight:800;color:#2a1670;border-bottom:2px solid #cfc3f5}.mxbo-jt{margin:20px 0 6px;font-size:21px;font-weight:900;color:#4b2fd0}.mxbo-mt small,.mxbo-jt small{font-size:13px;font-weight:600;color:#5a567a}'
 		. '.mxbo-tc{border:2px solid #f0c36d;border-radius:16px;margin:0 0 12px;background:#fffaf0;overflow:hidden}.mxbo-tc .tch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#e59a00;color:#fff}.mxbo-tc .tcb{padding:10px 14px}</style>';
 }
 function mxbo_verlauf_a( $uid ) {
@@ -382,7 +443,7 @@ function mxbo_verlauf_a( $uid ) {
 		$cnt = count( $w ); $wd = (int) wp_date( 'N', strtotime( $d . ' 12:00:00' ) );
 		$it[] = array( 'tag' => $d, 'html' => '<details class="mxbo-tag mxbo-tg wd' . $wd . '"><summary><span class="d">' . esc_html( wp_date( 'l, j. F', strtotime( $d . ' 12:00:00' ) ) ) . '</span><span class="n">' . ( $cnt ? $cnt . ' Wechsel' : 'nur Notiz' ) . '</span>' . ( $kette ? '<span class="c">' . esc_html( implode( ' → ', $kette ) ) . '</span>' : '' ) . '</summary><div class="tb">' . ( $li ? '<ul class="mxbo-liste">' . $li . '</ul>' : '' ) . $no . '</div></details>' );
 	}
-	return function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) );
+	return mxbo_gruppiert( $it );
 }
 function mxbo_a_eintragen( $uid ) {
 	$css = '<style>.mxbo-art2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}@media(max-width:560px){.mxbo-art2{grid-template-columns:1fr}}.mxbo-art2 button{display:block;width:100%;text-align:left;border:1px solid #cfc3f5;background:#fff;color:#2a1670;border-radius:14px;padding:10px 12px;cursor:pointer;box-shadow:none;line-height:1.3}.mxbo-art2 button b{display:block;font-size:15px}.mxbo-art2 button small{display:block;font-size:12.5px;color:#5a567a;font-weight:400}.mxbo-art2 button.on{background:#7c4dff;border-color:#7c4dff;color:#fff}.mxbo-art2 button.on small{color:#e6e1ff}.mxbo-st1{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#efe9ff}.mxbo-st1 span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#6a54b5}.mxbo-st1 b{font-size:19px;color:#2d1b69}.mxbo-st1 em{font-style:normal;font-size:13px;color:#5a567a;margin-left:auto}.mxbo-tag{padding:10px 14px;border-bottom:1px solid #e6e0fa}.mxbo-tag:last-child{border:0}.mxbo-th{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mxbo-th small{opacity:.7}.mxbo-ch{margin:3px 0 4px;font-size:15px;color:#2d1b69;overflow-wrap:anywhere}.mxbo-tag details summary{cursor:pointer;font-size:13px;font-weight:700;color:#5b3fc4;padding:4px 0}.mxbo-chk{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px}.mxbo-chk input{width:auto;margin:0}.mxbo-sec{border-radius:20px;margin:0 0 16px;overflow:hidden;border:2px solid var(--c2)}.mxbo-sec .sh{padding:13px 16px;font-size:17px;font-weight:700;color:#fff;background:var(--c1)}.mxbo-sec .sb{padding:14px 14px 4px;background:var(--c3)}.mxbo-sec.s-heute{--c1:#6b46e5;--c2:#cfc3f5;--c3:#f3efff}.mxbo-sec.s-neu{--c1:#2f6fe4;--c2:#b9d0f7;--c3:#eef4ff}.mxbo-sec.s-verl{--c1:#b8860b;--c2:#ecd9a0;--c3:#fdf6e3}.mxbo-sec.s-selbst{--c1:#2e9e5b;--c2:#b6e0c7;--c3:#e8f7ee}.mxbo-stp{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:12px 12px 8px;margin:0 0 12px}.mxbo-stp .stph{display:flex;align-items:center;gap:10px;margin:0 0 10px}.mxbo-stp .stph .n{flex:none;min-width:28px;height:28px;border-radius:99px;background:var(--c1);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}.mxbo-stp .stph b{font-size:16px;color:#14112b}.mxbo-stp .stph em{margin-left:auto;flex:none;font-style:normal;font-size:12px;color:#5a567a;background:#eef0f6;border-radius:99px;padding:2px 9px}.mxbo-stp.trg{background:#fffaf0;border-color:#f0c36d}.mxbo-stp.trg .stph .n{background:#e59a00}.mxbo-sb3{margin:12px 0 6px;padding:6px 10px;border-radius:10px;background:#fff1cc;font-weight:700;font-size:14px;color:#6b4a00}.mxbo-mini summary{cursor:pointer;font-size:13px;font-weight:700;color:#4b2fd0;padding:4px 0}.mxbo-mini p{font-size:13px;color:#5a567a;margin:4px 0 6px}.mxbo-sec .mxbo-card{margin:0 0 12px}.mxbo-liste li .mxbo-chg{flex:none;margin-left:auto;align-self:center;font-size:13px;font-weight:700;color:#4b2fd0;text-decoration:none;padding:6px 12px;border-radius:99px;background:#efe9ff}.mxbo-sa{margin:6px 0 10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #cfc3f5}</style>';
@@ -850,7 +911,7 @@ function mxbo_t_liste_html( $uid ) {
 		$it[] = array( 'tag' => $r['d'], 'html' => $h . '</div></div>' );
 	}
 	if ( ! $it ) { return '<p class="mxbo-q">Noch kein Trigger eingetragen.</p>'; }
-	return function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) );
+	return mxbo_gruppiert( $it );
 }
 function mxbo_t_aus_html( $uid ) {
 	$al = mxbo_t_alle(); if ( ! $al ) { return '<p class="mxbo-q">Sobald du Trigger eingetragen hast, siehst du hier, was dich am häufigsten auslöst und welcher Aspekt dann reagiert.</p>'; }
@@ -1003,6 +1064,7 @@ function mxbo_html() {
 		. 'function ax(f,cb){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("n",N);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){cb(j.data)}else{alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.")}}).catch(function(){alert("Keine Verbindung. Bitte versuche es gleich noch einmal.")})}'
 		. 'function jz(d){put("mxbo-jetzt",d.html);if(d.hk!==undefined)put("mxbo-hk",d.hk);if(d.vl!==undefined)put("mxbo-vl-a",d.vl)}'
 		. 'R.addEventListener("click",function(e){var nx=e.target.closest(".nx[data-nid]");if(nx){e.preventDefault();if(confirm("Notiz löschen?"))ax({action:"mxbo_ndel",id:nx.getAttribute("data-nid")},function(d){put("mxbo-nl-"+d.g,d.html);if(d.vl!==undefined)put("mxbo-vl-a",d.vl)});return}var b=e.target.closest("[data-act]");if(!b)return;e.preventDefault();var a=b.getAttribute("data-act"),g=b.getAttribute("data-g"),v;'
+		. 'if(a==="aus"){e.preventDefault();if(b.disabled)return;ax({action:"mxbo_aus",p:b.getAttribute("data-p"),o:b.getAttribute("data-o")},function(d){put("mxbo-aus-in",d.html)});return}'
 		. 'if(a==="gki"){e.preventDefault();var gt=V("mxbo-g-t"),gm=document.getElementById("mxbo-g-m"),kt=document.getElementById("mxbo-g-kt"),kv=document.getElementById("mxbo-g-kv");if(!gt){if(gm)gm.textContent="Schreib zuerst deinen Glaubenssatz auf.";return}if(gm)gm.textContent="Die KI überlegt …";b.disabled=true;ax({action:"mxbo_gki",t:gt,th:V("mxbo-g-th-e")||V("mxbo-g-th"),w:V("mxbo-g-we")||V("mxbo-g-w"),nochmal:kt&&kt.textContent?"1":""},function(d){b.disabled=false;if(kt)kt.textContent=d.v;if(kv)kv.style.display="block";if(gm)gm.textContent=d.rest>0?"Noch "+d.rest+(d.rest===1?" Vorschlag":" Vorschläge")+" für diesen Satz.":"Das war der letzte Vorschlag für diesen Satz."});return}'
 		. 'if(a==="goavor"){e.preventDefault();var ge=document.getElementById("mxbo-g-we"),gnm=ge?ge.value.trim():"",gom=document.getElementById("mxbo-g-oam");if(!gnm){if(gom)gom.textContent="Trag zuerst oben deinen Unteraspekt ein.";return}if(gom)gom.textContent="Die KI überlegt …";b.disabled=true;ax({action:"mxbo_oavor",name:gnm},function(d){b.disabled=false;var gos=document.getElementById("mxbo-g-oa");if(d.oa&&gos){gos.value=d.oa;if(gom)gom.textContent="Vorschlag: "+d.oa+". Du kannst ihn ändern."}else if(gom){gom.textContent=d.msg||"Dazu passt kein Standardaspekt."}});return}'
 		. 'if(a==="gedit"){e.preventDefault();var gn0=b.closest(".mxbo-not"),ge0=gn0?gn0.querySelector(".mxbo-gedit"):null;if(ge0)ge0.style.display=ge0.style.display==="block"?"none":"block";return}'

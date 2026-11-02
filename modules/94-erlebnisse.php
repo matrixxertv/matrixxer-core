@@ -212,7 +212,7 @@ function mxer_eintrag_li( $x, $arten ) {
 }
 function mxer_historie_html( $uid, $g = 's' ) {
 	if ( ! mxer_ok() ) { return ''; }
-	$js = '<script>(function(){if(window.mxerFJ)return;window.mxerFJ=1;document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxer-fl button"):null;if(!b)return;var R=b.closest(".mxer-hw");if(!R)return;var f=b.getAttribute("data-f");R.querySelectorAll(".mxer-fl button").forEach(function(x){x.classList.toggle("on",x===b)});R.querySelectorAll("li.mxer-e").forEach(function(l){l.style.display=(f==="all"||l.getAttribute("data-k")===f)?"":"none"});R.querySelectorAll("details.mxbo-tg").forEach(function(d){var v=false;d.querySelectorAll("li.mxer-e").forEach(function(l){if(l.style.display!=="none")v=true});d.style.display=v?"":"none";if(v&&f!=="all")d.open=true})})})();</script>';
+	$js = '<script>(function(){if(window.mxerFJ)return;window.mxerFJ=1;document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxer-fl button"):null;if(!b)return;var R=b.closest(".mxer-hw");if(!R)return;var f=b.getAttribute("data-f");R.querySelectorAll(".mxer-fl button").forEach(function(x){x.classList.toggle("on",x===b)});R.querySelectorAll("li.mxer-e").forEach(function(l){l.style.display=(f==="all"||l.getAttribute("data-k")===f)?"":"none"});R.querySelectorAll("details.mxbo-tg").forEach(function(d){var v=false;d.querySelectorAll("li.mxer-e").forEach(function(l){if(l.style.display!=="none")v=true});d.style.display=v?"":"none";if(v&&f!=="all")d.open=true});R.querySelectorAll("details.mxbo-wk").forEach(function(w){var v=false;w.querySelectorAll("details.mxbo-tg").forEach(function(d){if(d.style.display!=="none")v=true});w.style.display=v?"":"none";if(v&&f!=="all")w.open=true})})})();</script>';
 	return mxer_css_js() . ( function_exists( 'mxbo_vl_css' ) ? mxbo_vl_css() : '' ) . '<style>.mxer-fl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.mxer-fl button{width:auto;border:1px solid #cfc3f5;background:#fff;color:#2a1670;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:none}.mxer-fl button.on{background:#7c4dff;border-color:#7c4dff;color:#fff}'
 		. 'li.mxer-e{align-items:flex-start}li.mxer-e .mxer-kd{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;margin:0 0 3px;background:#eee;color:#333}li.mxer-k-b .mxer-kd{background:#e3edff;color:#1e4fb3}li.mxer-k-r .mxer-kd{background:#fff0d9;color:#a85a00}li.mxer-k-s .mxer-kd{background:#ece6ff;color:#4b2fd0}li.mxer-k-t .mxer-kd{background:#fff6cf;color:#8a6a00}'
 		. 'li.mxer-e .mxer-ti{display:block;font-size:16px}li.mxer-e .mxer-txt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;color:#2c2850;cursor:pointer}li.mxer-e .mxer-txt.open{display:block}</style>'
@@ -229,12 +229,13 @@ function mxer_historie_inner( $uid, $g = 's' ) {
 	$tage = array(); foreach ( $alle as $x ) { $tage[ mxbo_tag( (int) $x['ts'] ) ][] = $x; }
 	$h = $kopf . '<p class="mxbo-q" style="margin:0 0 10px">Ein Tipp auf einen Tag klappt ihn auf. ✎ ändert den Eintrag' . ( 'a' === $g ? '' : ', 🌍 teilt ihn mit der Community' ) . '.</p>';
 	$fl = '<div class="mxer-fl"><button type="button" class="on" data-f="all">Alle</button>'; foreach ( array_intersect_key( $arten, array_flip( $ks ) ) as $kk => $ar ) { $fl .= '<button type="button" data-f="' . esc_attr( $kk ) . '">' . $ar[0] . ' ' . esc_html( $ar[1] ) . '</button>'; }
-	$h .= $fl . '</div>'; $i = 0;
+	$h .= $fl . '</div>'; $i = 0; $it = array();
 	foreach ( $tage as $d => $items ) {
 		$n = count( $items ); $wd = (int) wp_date( 'N', strtotime( $d . ' 12:00:00' ) ); $li = '';
 		foreach ( $items as $x ) { $li .= mxer_eintrag_li( $x, $arten ); }
-		$h .= '<details class="mxbo-tag mxbo-tg wd' . $wd . '"' . ( 0 === $i ? ' open' : '' ) . '><summary><span class="d">' . esc_html( wp_date( 'l, j. F', strtotime( $d . ' 12:00:00' ) ) ) . '</span><span class="n">' . $n . ( 1 === $n ? ' Ereignis' : ' Ereignisse' ) . '</span></summary><div class="tb"><ul class="mxbo-liste">' . $li . '</ul></div></details>'; $i++;
+		$it[] = array( 'tag' => $d, 'html' => '<details class="mxbo-tag mxbo-tg wd' . $wd . '"' . ( 0 === $i ? ' open' : '' ) . '><summary><span class="d">' . esc_html( wp_date( 'l, j. F', strtotime( $d . ' 12:00:00' ) ) ) . '</span><span class="n">' . $n . ( 1 === $n ? ' Ereignis' : ' Ereignisse' ) . '</span></summary><div class="tb"><ul class="mxbo-liste">' . $li . '</ul></div></details>' ); $i++;
 	}
+	$h .= function_exists( 'mxbo_gruppiert' ) ? mxbo_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) );
 	return $h . '</div></section>';
 }
 
