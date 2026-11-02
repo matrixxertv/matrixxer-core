@@ -293,6 +293,24 @@ function mxco_info_html( $weeks, $mit_warum = true, $aus = false, $rahmen = fals
 	return $h;
 }
 
+// Ganz oben auf Woche & Journal: bisherige Wochen (nochmal machen oder weiterschreiben), aktuelle Woche, kommende Wochen gesperrt
+function mxco_wochen_block( $weeks, $cur, $w ) {
+	$css = '<style>.mxco-wb{margin:0 0 12px;border-radius:16px;border:1px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);line-height:1.5}.mxco-wb>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;font-weight:800;font-size:17px}.mxco-wb>summary small{display:block;font-weight:500;font-size:13.5px;opacity:.85}.mxco-wb>summary::-webkit-details-marker{display:none}.mxco-wb>summary::after{content:"\25BE";transition:transform .2s}.mxco-wb[open]>summary::after{transform:rotate(180deg)}'
+		. '.mxco-wb .wb-in{padding:0 14px 14px}.mxco-wb .wb-in>p{margin:0 0 8px;font-size:14.5px}.mxco-wb h4{margin:12px 0 6px!important;font-size:14px!important;opacity:.85}'
+		. '.mxco-wb .wk{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:10px 12px;border-radius:12px;border:1.5px solid #cfc3f5;background:#fff;color:#14112b!important;text-decoration:none!important;font-size:15px;line-height:1.3}.mxco-wb .wk b{flex:none}.mxco-wb .wk em{flex:1;font-style:normal;min-width:0}.mxco-wb .wk i{flex:none;font-style:normal;font-size:12.5px;font-weight:800;padding:2px 10px;border-radius:999px}'
+		. '.mxco-wb .wk.ok{border-color:#9fd8a9;background:#f0faf2}.mxco-wb .wk.ok i{background:#d8f0dc;color:#17652f}.mxco-wb .wk.an{border-color:#5b34d1;background:#5b34d1;color:#fff!important}.mxco-wb .wk.an *{color:#fff!important}.mxco-wb .wk.an i{background:rgba(255,255,255,.22)}.mxco-wb .wk.sel{box-shadow:0 0 0 2px #5b34d1 inset}'
+		. '.mxco-wb .wk.zu{background:#f1f0f6;border-color:#d6d3e4;color:#6b6786!important;cursor:default}.mxco-wb .wk.zu *{color:#6b6786!important}</style>';
+	$ob = max( 1, count( (array) $weeks ) );
+	$h = $css . '<details class="mxco-wb" id="wochen"><summary><span>&#128197; Bisherige &amp; kommende Wochen<small>Du bist in Woche ' . (int) $cur . ' von ' . (int) $ob . '. Tippe, um frühere Wochen zu öffnen.</small></span></summary><div class="wb-in"><p>Frühere Wochen kannst du jederzeit nochmal machen oder weiterschreiben. Kommende Wochen öffnen sich automatisch und bleiben bis dahin gesperrt.</p>';
+	$last = -1;
+	foreach ( (array) $weeks as $n => $x ) {
+		if ( $x['pfad_nr'] !== $last ) { $h .= '<h4>Thema ' . (int) $x['pfad_nr'] . ': ' . esc_html( $x['pfad'] ) . '</h4>'; $last = $x['pfad_nr']; }
+		$t = '<b>' . (int) $n . '</b><em>' . esc_html( $x['titel'] ) . '</em>';
+		if ( $n > $cur ) { $h .= '<span class="wk zu" aria-disabled="true">' . $t . '<i>&#128274;</i></span>'; continue; }
+		$h .= '<a class="wk ' . ( $n === $cur ? 'an' : 'ok' ) . ( $n === $w && $w !== $cur ? ' sel' : '' ) . '" href="' . esc_url( mxco_url( array( 'woche' => $n ) ) ) . '">' . $t . '<i>' . ( $n === $cur ? 'du bist hier' : '&#10003; Öffnen' ) . '</i></a>';
+	}
+	return $h . '</div></details>';
+}
 // Zwei Spalten zum Ausklappen ganz unten auf Woche & Journal: Ueber das Programm / Das Programm im Detail
 function mxco_programm_spalten( $weeks, $cur, $w ) {
 	$css = '<style>.mxco-psp{display:block;margin:18px 0 0}'
@@ -302,17 +320,8 @@ function mxco_programm_spalten( $weeks, $cur, $w ) {
 		. '.mxco-psp .mxco-psp-in{padding:0 18px 16px}.mxco-psp .mxco-psp-in .mxco-info{margin:0;padding:0;border:0;background:none;box-shadow:none}.mxco-psp .mxco-psp-in h4{margin:14px 0 6px}.mxco-psp .mxco-psp-in ul{margin:0;padding-left:20px}.mxco-psp .mxco-psp-in li{margin:0 0 5px}.mxco-psp li.mxco-zu a{opacity:.65}.mxco-psp li.mxco-an a{font-weight:800}</style>';
 	$h = mxco_info_html( $weeks, true, false, false, true ) . $css . '<div class="mxco-psp" id="programm"><details><summary><span>&#128214; Über das Programm</span></summary><div class="mxco-psp-in">'
 		. '<p>Jede Woche bekommst du einen <b>Impuls</b>, eine kleine <b>Aufgabe</b> und eine <b>Frage</b>. Du schreibst auf, was du erlebst, entweder nur für dich in deinem Journal oder zum Austausch mit anderen. Du gehst in deinem eigenen Tempo.</p>'
-		. '<h4>So funktioniert es</h4><div class="mxco-kg"><div class="mxco-kt"><span class="ki">&#128275;</span><b>Jede Woche neu</b><p>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</p></div><div class="mxco-kt"><span class="ki">&#128274;</span><b>Dein Journal ist privat</b><p>Es bleibt privat, wenn du es nicht ausdrücklich teilst.</p></div><div class="mxco-kt"><span class="ki">&#128172;</span><b>Austausch</b><p>Du kannst geteilte Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</p></div></div>'
-		. '<h4>Die 52 Wochen nach Themen</h4><p class="mxk-small">Du bist in Woche ' . (int) $cur . '. Was noch vor dir liegt, kannst du schon lesen.</p>';
-	$last = -1;
-	foreach ( $weeks as $n => $x ) {
-		if ( $x['pfad_nr'] !== $last ) {
-			$h .= ( $last >= 0 ? '</ul>' : '' ) . '<h4>Thema ' . (int) $x['pfad_nr'] . ': ' . esc_html( $x['pfad'] ) . '</h4><p class="mxk-small" style="margin:0 0 6px">' . esc_html( mxco_pfad_blurb( $x['pfad_nr'] ) ) . '</p><ul>';
-			$last = $x['pfad_nr'];
-		}
-		$h .= '<li class="' . ( $n > $cur ? 'mxco-zu' : ( $n === $w ? 'mxco-an' : '' ) ) . '"><a href="' . esc_url( mxco_url( array( 'woche' => $n ) ) ) . '">Woche ' . (int) $n . ': ' . esc_html( $x['titel'] ) . '</a>' . ( $n === $cur ? ' <span class="mxk-small">· du bist hier</span>' : '' ) . '</li>';
-	}
-	return $h . '</ul></div></details></div>';
+		. '<h4>So funktioniert es</h4><div class="mxco-kg"><div class="mxco-kt"><span class="ki">&#128275;</span><b>Jede Woche neu</b><p>Die nächste Woche öffnet sich automatisch nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen.</p></div><div class="mxco-kt"><span class="ki">&#128274;</span><b>Dein Journal ist privat</b><p>Es bleibt privat, wenn du es nicht ausdrücklich teilst.</p></div><div class="mxco-kt"><span class="ki">&#128172;</span><b>Austausch</b><p>Du kannst geteilte Beiträge aller Wochen lesen und in den Wochen antworten, in denen du schon bist.</p></div></div>';
+	return $h . '</div></details></div>';
 }
 
 function mxco_lp_css() {
@@ -536,7 +545,9 @@ function mxco_shortcode() {
 	if ( $w === $cur && $cur < $max ) { $kz .= '<p class="mxk-small" style="margin:8px 0 0">Woche ' . ( $cur + 1 ) . ' öffnet sich am <b>' . esc_html( mxco_datum( $s[ $cur - 1 ] + mxco_max_sek() ) ) . '</b>.</p>'; }
 	$anz = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxco_aktuell' AND meta_value=%d", $w ) );
 	if ( $anz >= 2 ) { $kz .= '<p class="mxk-small" style="margin:4px 0 0">' . ( $w === $cur ? 'Du und ' . ( $anz - 1 ) . ( 2 === $anz ? ' weitere Person sind' : ' weitere Personen sind' ) . ' gerade in dieser Woche.' : $anz . ' Personen sind gerade in dieser Woche.' ) . '</p>'; }
-	$kopf .= '<div class="mxk-card mxco-head"><div class="mxk-row"><span><b>Woche ' . $w . ' von ' . $max . '</b>' . ( $wk['pfad'] ? ' · Pfad ' . (int) $wk['pfad_nr'] . ': ' . esc_html( $wk['pfad'] ) : '' ) . '</span><span class="mxk-small">' . ( $streak >= 2 ? esc_html( $streak ) . ' Tage in Folge dabei' : '' ) . '</span></div>' . mxk_bar( (int) round( 100 * $cur / $max ) ) . $kz . '</div>';
+	$nxt = $cur < $max ? '<b>Woche ' . ( $cur + 1 ) . '</b> öffnet am ' . esc_html( mxco_datum( $s[ $cur - 1 ] + mxco_max_sek() ) ) : '';
+	$zeile = array_filter( array( $streak >= 2 ? '&#128293; ' . (int) $streak . ' Tage dabei' : '', $nxt ) );
+	$kopf .= mxco_wochen_block( $weeks, $cur, $w ) . '<style>.mxco-hk{padding:12px 16px!important;margin:0 0 12px!important}.mxco-hk .mxk-bar{height:6px;margin:6px 0}.mxco-hk p{margin:0}</style><div class="mxk-card mxco-head mxco-hk"><div class="mxk-row"><span><b>Woche ' . $w . ' von ' . $max . '</b>' . ( $wk['pfad'] ? ' · ' . esc_html( $wk['pfad'] ) : '' ) . '</span></div>' . mxk_bar( (int) round( 100 * $cur / $max ) ) . ( $zeile ? '<p class="mxk-small">' . implode( ' · ', $zeile ) . '</p>' : '' ) . '</div>';
 	// Wochenliste (Seitenspalte)
 	$cnt = mxco_counts();
 	$liste = '<details class="mxco-liste"><summary>Alle Wochen</summary>';
