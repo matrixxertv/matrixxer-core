@@ -216,6 +216,13 @@ function mxbo_chips( $id, $liste ) {
 // ---- Reiter 1: Aspekte -----------------------------------------------------
 // Ein Eintrag (Aspektwechsel, Bruch, Sprung) als Listenzeile mit Ändern- und Löschen-Knopf
 // Zugeordneter Standardaspekt zu einem eigenen Aspektnamen, als Zusatz in der Eintragszeile
+// Oberaspekt zu einem Aspektnamen: Standardaspekt bleibt er selbst, eigene Unteraspekte laufen über die gemerkte Zuordnung
+function mxbo_ober( $w, $map ) {
+	$w = trim( (string) $w ); if ( '' === $w ) { return ''; }
+	foreach ( mxbo_aspekte() as $a ) { if ( mb_strtolower( $a ) === mb_strtolower( $w ) ) { return $a; } }
+	foreach ( (array) $map as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === mb_strtolower( $w ) && '' !== (string) $v ) { return (string) $v; } }
+	return $w;
+}
 function mxbo_oa_zusatz( $x ) {
 	if ( 'a' !== ( $x['k'] ?? '' ) || '' === trim( (string) $x['w'] ) ) { return ''; }
 	static $m = null; if ( null === $m ) { $m = get_user_meta( get_current_user_id(), 'mxoa_map', true ); $m = is_array( $m ) ? $m : array(); }
@@ -533,9 +540,9 @@ function mxbo_liste( $key ) { $n = get_user_meta( get_current_user_id(), $key, t
 function mxbo_kurz( $t, $n ) { return function_exists( 'mb_substr' ) ? mb_substr( (string) $t, 0, $n ) : substr( (string) $t, 0, $n ); }
 function mxbo_glaub_quellen() { return array( 'Eltern oder Familie', 'Schule oder Lehrer', 'Gesellschaft oder Medien', 'Eigene Erfahrung', 'Beziehung oder Partner', 'Religion oder Glaube', 'Weiß ich nicht' ); }
 function mxbo_glaub_themen() { return array( 'Geld', 'Beziehung und Liebe', 'Arbeit und Erfolg', 'Körper und Gesundheit', 'Sicherheit', 'Eigener Wert', 'Familie', 'Freiheit', 'Konflikt und Streit', 'Vertrauen' ); }
-function mxbo_glaub_eintrag( $x, $zeige ) {
+function mxbo_glaub_eintrag( $x, $zeige, $grp = '' ) {
 	$t = (string) ( $x['th'] ?? '' ); $w = (string) ( $x['w'] ?? '' );
-	$kopf = 'th' === $zeige ? ( '' !== $w ? '<b>' . esc_html( $w ) . ':</b> ' : '' ) : ( '' !== $t ? '<small>Thema: ' . esc_html( $t ) . '</small><br>' : '' );
+	$kopf = 'th' === $zeige ? ( '' !== $w ? '<b>' . esc_html( $w ) . ':</b> ' : '' ) : ( ( '' !== $grp && '' !== $w && $w !== $grp ? '<small>Unteraspekt: <b>' . esc_html( $w ) . '</b></small><br>' : '' ) . ( '' !== $t ? '<small>Thema: ' . esc_html( $t ) . '</small><br>' : '' ) );
 	$zu = '';
 	if ( '' === $t ) {
 		$ls = array_values( array_unique( array_merge( mxbo_glaub_themen(), array_filter( array_map( function ( $y ) { return (string) ( $y['th'] ?? '' ); }, mxbo_liste( 'mxbo_gs' ) ) ) ) ) );
@@ -551,10 +558,10 @@ function mxbo_glaub_eintrag( $x, $zeige ) {
 function mxbo_glaub_html( $uid ) {
 	$l = array_reverse( mxbo_liste( 'mxbo_gs' ) );
 	if ( ! $l ) { return '<p class="mxbo-q">Noch kein Glaubenssatz gesammelt.</p>'; }
-	$nt = array(); $na = array();
-	foreach ( $l as $x ) { $nt[ '' !== ( $x['th'] ?? '' ) ? $x['th'] : 'Ohne Thema' ][] = $x; $na[ '' !== ( $x['w'] ?? '' ) ? $x['w'] : 'Noch keinem Aspekt zugeordnet' ][] = $x; }
+	$nt = array(); $na = array(); $gmap = get_user_meta( $uid, 'mxoa_map', true ); $gmap = is_array( $gmap ) ? $gmap : array();
+	foreach ( $l as $x ) { $nt[ '' !== ( $x['th'] ?? '' ) ? $x['th'] : 'Ohne Thema' ][] = $x; $na[ '' !== ( $x['w'] ?? '' ) ? mxbo_ober( $x['w'], $gmap ) : 'Noch keinem Aspekt zugeordnet' ][] = $x; }
 	ksort( $nt ); ksort( $na ); if ( isset( $nt['Ohne Thema'] ) ) { $o = $nt['Ohne Thema']; unset( $nt['Ohne Thema'] ); $nt['Ohne Thema'] = $o; }
-	$h = '<div style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="mxbo-go" data-act="gview" data-v="th" style="width:auto;flex:1;margin:0;padding:10px 6px">Nach Thema</button><button type="button" class="mxbo-go" data-act="gview" data-v="as" style="width:auto;flex:1;margin:0;padding:10px 6px;background:#efe9ff;color:#4b2fd0">Nach Aspekt</button></div>';
+	$h = '<div style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="mxbo-go" data-act="gview" data-v="th" style="width:auto;flex:1;margin:0;padding:10px 6px">Nach Thema</button><button type="button" class="mxbo-go" data-act="gview" data-v="as" style="width:auto;flex:1;margin:0;padding:10px 6px;background:#efe9ff;color:#4b2fd0">Nach Oberaspekt</button></div>';
 	$h .= '<div class="mxbo-gv" data-v="th">';
 	foreach ( $nt as $t => $items ) {
 		$asp = array(); foreach ( $items as $x ) { if ( '' !== ( $x['w'] ?? '' ) ) { $asp[ $x['w'] ] = 1; } }
@@ -565,7 +572,7 @@ function mxbo_glaub_html( $uid ) {
 		$h .= '</div></details>';
 	}
 	$h .= '</div><div class="mxbo-gv" data-v="as" style="display:none">';
-	foreach ( $na as $w => $items ) { $h .= '<details open><summary>' . esc_html( $w ) . ' (' . count( $items ) . ')</summary><div>'; foreach ( $items as $x ) { $h .= mxbo_glaub_eintrag( $x, 'as' ); } $h .= '</div></details>'; }
+	foreach ( $na as $w => $items ) { $h .= '<details open><summary>' . esc_html( $w ) . ' (' . count( $items ) . ')</summary><div>'; foreach ( $items as $x ) { $h .= mxbo_glaub_eintrag( $x, 'as', $w ); } $h .= '</div></details>'; }
 	return $h . '</div>';
 }
 function mxbo_glaub_pane( $uid ) {
@@ -575,7 +582,9 @@ function mxbo_glaub_pane( $uid ) {
 	$f = '<p class="mxbo-hint" style="margin:0 0 12px;font-size:14px;color:#5a567a">Zu jedem Thema glauben verschiedene Aspekte Verschiedenes. Geh die Schritte der Reihe nach durch. Zum selben Thema kannst du später weitere Aspekte ergänzen.</p>';
 	$f .= $stp( '1', 'Zu welchem Thema?', 'nötig', mxbo_select( 'mxbo-g-th', mxbo_glaub_themen(), 'Thema auswählen …' ) . '<input type="text" id="mxbo-g-th-e" maxlength="200" placeholder="Oder eigenes Thema eintragen" aria-label="Eigenes Thema">' );
 	$f .= $stp( '2', 'Der Glaubenssatz', 'nötig', '<textarea id="mxbo-g-t" maxlength="300" rows="3" placeholder="Zum Beispiel: Geld ist schwer zu verdienen" aria-label="Glaubenssatz"></textarea>' );
-	$f .= $stp( '3', 'Welcher Aspekt sagt das?', 'freiwillig', mxbo_select( 'mxbo-g-w', $w, 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-g-we" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt">' );
+	$f .= $stp( '3', 'Welcher Aspekt sagt das?', 'freiwillig', mxbo_select( 'mxbo-g-w', $w, 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-g-we" maxlength="200" placeholder="Oder eigenen Unteraspekt eintragen" aria-label="Eigener Unteraspekt">'
+		. '<p class="mxbo-hint" style="margin:6px 0 4px;font-size:13px;color:#5a567a">Zu welchem übergeordneten Aspekt gehört dein Unteraspekt? Die Auswertung fasst alles unter dem übergeordneten Aspekt zusammen.</p>' . mxbo_select( 'mxbo-g-oa', mxbo_aspekte(), 'Übergeordneter Aspekt (freiwillig)' )
+		. '<button type="button" class="mxbo-go mxbo-sm" data-act="goavor" style="width:auto;margin:6px 0 0;padding:8px 14px">✨ KI-Vorschlag für übergeordneten Aspekt</button> <span class="mxbo-q" id="mxbo-g-oam"></span>' );
 	$f .= $stp( '4', 'Woher kenne ich ihn? Wie stark glaube ich ihn?', 'freiwillig',
 		'<p class="mxbo-sb3" style="margin:0 0 4px;font-weight:700;color:#5a567a">Woher kenne ich ihn?</p>' . mxbo_select( 'mxbo-g-q', mxbo_glaub_quellen(), 'Auswählen …' ) . '<input type="text" id="mxbo-g-q-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'
 		. '<p class="mxbo-sb3" style="margin:6px 0 4px;font-weight:700;color:#5a567a">Wie stark glaube ich ihn? (1 bis 5)</p>' . mxbo_select( 'mxbo-g-s', $st, 'Auswählen …' ) );
@@ -653,7 +662,10 @@ foreach ( array( 'gadd', 'gdel', 'gth', 'vadd', 'vdel' ) as $mxbo_a ) {
 			$t = $T( 't', 300 ); if ( '' === $t ) { wp_send_json_error( 'Bitte schreibe zuerst den Glaubenssatz auf.' ); }
 			$th = $T( 'th', 200 ); if ( '' === $th ) { wp_send_json_error( 'Bitte wähle ein Thema aus oder trag ein eigenes ein.' ); }
 			$l = mxbo_liste( 'mxbo_gs' ); $l[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 't' => $t, 'th' => $th, 'w' => $T( 'w', 200 ), 'q' => $T( 'q', 200 ), 's' => in_array( $T( 's', 1 ), array( '1', '2', '3', '4', '5' ), true ) ? $T( 's', 1 ) : '', 'n' => $T( 'neu', 300 ), 'k' => $T( 'ki', 300 ) );
-			update_user_meta( $uid, 'mxbo_gs', array_slice( $l, -300 ) ); wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) );
+			update_user_meta( $uid, 'mxbo_gs', array_slice( $l, -300 ) );
+			$gw = $T( 'w', 200 ); $goa = $T( 'oa', 80 );
+			if ( '' !== $gw && in_array( $goa, mxbo_aspekte(), true ) && ! in_array( $gw, mxbo_aspekte(), true ) && false === mb_stripos( $gw, 'beobachter' ) && false === mb_stripos( $gw, 'wahres selbst' ) ) { $mm = get_user_meta( $uid, 'mxoa_map', true ); $mm = is_array( $mm ) ? $mm : array(); $mm[ $gw ] = $goa; update_user_meta( $uid, 'mxoa_map', array_slice( $mm, -300, null, true ) ); }
+			wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) );
 		}
 		if ( 'gth' === $mxbo_a ) { $th = $T( 'th', 200 ); $l = mxbo_liste( 'mxbo_gs' ); foreach ( $l as $i => $x ) { if ( ( $x['id'] ?? '' ) === $id && '' !== $th ) { $l[ $i ]['th'] = $th; } } update_user_meta( $uid, 'mxbo_gs', $l ); wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) ); }
 		if ( 'gdel' === $mxbo_a ) { $l = array(); foreach ( mxbo_liste( 'mxbo_gs' ) as $x ) { if ( ( $x['id'] ?? '' ) !== $id ) { $l[] = $x; } } update_user_meta( $uid, 'mxbo_gs', $l ); wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) ); }
@@ -897,6 +909,7 @@ function mxbo_html() {
 		. 'function jz(d){put("mxbo-jetzt",d.html);if(d.hk!==undefined)put("mxbo-hk",d.hk);if(d.vl!==undefined)put("mxbo-vl-a",d.vl)}'
 		. 'R.addEventListener("click",function(e){var nx=e.target.closest(".nx[data-nid]");if(nx){e.preventDefault();if(confirm("Notiz löschen?"))ax({action:"mxbo_ndel",id:nx.getAttribute("data-nid")},function(d){put("mxbo-nl-"+d.g,d.html);if(d.vl!==undefined)put("mxbo-vl-a",d.vl)});return}var b=e.target.closest("[data-act]");if(!b)return;e.preventDefault();var a=b.getAttribute("data-act"),g=b.getAttribute("data-g"),v;'
 		. 'if(a==="gki"){e.preventDefault();var gt=V("mxbo-g-t"),gm=document.getElementById("mxbo-g-m"),kt=document.getElementById("mxbo-g-kt"),kv=document.getElementById("mxbo-g-kv");if(!gt){if(gm)gm.textContent="Schreib zuerst deinen Glaubenssatz auf.";return}if(gm)gm.textContent="Die KI überlegt …";b.disabled=true;ax({action:"mxbo_gki",t:gt,th:V("mxbo-g-th-e")||V("mxbo-g-th"),w:V("mxbo-g-we")||V("mxbo-g-w"),nochmal:kt&&kt.textContent?"1":""},function(d){b.disabled=false;if(kt)kt.textContent=d.v;if(kv)kv.style.display="block";if(gm)gm.textContent=""});return}'
+		. 'if(a==="goavor"){e.preventDefault();var ge=document.getElementById("mxbo-g-we"),gnm=ge?ge.value.trim():"",gom=document.getElementById("mxbo-g-oam");if(!gnm){if(gom)gom.textContent="Trag zuerst oben deinen Unteraspekt ein.";return}if(gom)gom.textContent="Die KI überlegt …";b.disabled=true;ax({action:"mxbo_oavor",name:gnm},function(d){b.disabled=false;var gos=document.getElementById("mxbo-g-oa");if(d.oa&&gos){gos.value=d.oa;if(gom)gom.textContent="Vorschlag: "+d.oa+". Du kannst ihn ändern."}else if(gom){gom.textContent=d.msg||"Dazu passt kein Standardaspekt."}});return}'
 		. 'if(a==="gnehmf"){e.preventDefault();var kt2=document.getElementById("mxbo-g-kt"),gn2=document.getElementById("mxbo-g-n");if(kt2&&gn2){gn2.value=kt2.textContent}return}'
 		. 'if(a==="gnehm"){e.preventDefault();b.disabled=true;ax({action:"mxbo_gnehm",id:b.getAttribute("data-gid")},function(d){put("mxbo-g-liste",d.html)});return}'
 		. 'if(a==="gkie"){e.preventDefault();b.disabled=true;b.textContent="Die KI überlegt …";ax({action:"mxbo_gki",id:b.getAttribute("data-gid"),nochmal:"1"},function(d){put("mxbo-g-liste",d.html)});return}'
@@ -911,7 +924,7 @@ function mxbo_html() {
 		. '});'
 		. 'document.addEventListener("input",function(e){var t=e.target;if(t&&t.id==="mxbo-eigen"){var w=document.getElementById("mxbo-oa-w");}});R.addEventListener("change",function(e){var g=e.target.closest(".mxbo-gth");if(g&&g.value)ax({action:"mxbo_gth",id:g.getAttribute("data-gid"),th:g.value},function(d){put("mxbo-g-liste",d.html)})});'
 		. 'R.addEventListener("click",function(e){var gx=e.target.closest(".nx[data-gid]");if(gx){e.preventDefault();if(confirm("Glaubenssatz löschen?"))ax({action:"mxbo_gdel",id:gx.getAttribute("data-gid")},function(d){put("mxbo-g-liste",d.html)});return}var b=e.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act");function V(i){var el=document.getElementById(i);return el?el.value.trim():""}function Z(l){l.forEach(function(i){var el=document.getElementById(i);if(el)el.value=""})}'
-		. 'if(a==="gadd"){e.preventDefault();ax({action:"mxbo_gadd",th:V("mxbo-g-th-e")||V("mxbo-g-th"),t:V("mxbo-g-t"),w:V("mxbo-g-we")||V("mxbo-g-w"),q:V("mxbo-g-q-e")||V("mxbo-g-q"),s:V("mxbo-g-s"),neu:V("mxbo-g-n"),ki:(document.getElementById("mxbo-g-kt")||{}).textContent||""},function(d){var kv3=document.getElementById("mxbo-g-kv"),kt3=document.getElementById("mxbo-g-kt");if(kv3)kv3.style.display="none";if(kt3)kt3.textContent="";Z(["mxbo-g-th","mxbo-g-th-e","mxbo-g-t","mxbo-g-w","mxbo-g-we","mxbo-g-q","mxbo-g-q-e","mxbo-g-s","mxbo-g-n"]);put("mxbo-g-liste",d.html)})}'
+		. 'if(a==="gadd"){e.preventDefault();ax({action:"mxbo_gadd",th:V("mxbo-g-th-e")||V("mxbo-g-th"),t:V("mxbo-g-t"),w:V("mxbo-g-we")||V("mxbo-g-w"),q:V("mxbo-g-q-e")||V("mxbo-g-q"),s:V("mxbo-g-s"),neu:V("mxbo-g-n"),ki:(document.getElementById("mxbo-g-kt")||{}).textContent||"",oa:V("mxbo-g-oa")},function(d){var kv3=document.getElementById("mxbo-g-kv"),kt3=document.getElementById("mxbo-g-kt");if(kv3)kv3.style.display="none";if(kt3)kt3.textContent="";Z(["mxbo-g-th","mxbo-g-th-e","mxbo-g-t","mxbo-g-w","mxbo-g-we","mxbo-g-q","mxbo-g-q-e","mxbo-g-s","mxbo-g-n","mxbo-g-oa"]);var goam=document.getElementById("mxbo-g-oam");if(goam)goam.textContent="";put("mxbo-g-liste",d.html)})}'
 		. 'else if(a==="gview"){e.preventDefault();var gv=b.getAttribute("data-v");document.querySelectorAll("#mxbo-g-liste .mxbo-gv").forEach(function(x){x.style.display=x.getAttribute("data-v")===gv?"":"none"});document.querySelectorAll("#mxbo-g-liste [data-act=gview]").forEach(function(x){var on=x.getAttribute("data-v")===gv;x.style.background=on?"":"#efe9ff";x.style.color=on?"":"#4b2fd0"})}'
 		. 'else if(a==="gmore"){e.preventDefault();var th=b.getAttribute("data-th"),se=document.getElementById("mxbo-g-th"),te=document.getElementById("mxbo-g-th-e"),hit=false;if(se){for(var oi=0;oi<se.options.length;oi++){if(se.options[oi].value===th){se.value=th;hit=true}}}if(te)te.value=hit?"":th;var ta=document.getElementById("mxbo-g-t");if(ta){ta.scrollIntoView({behavior:"smooth",block:"center"});ta.focus()}}'
 		. 'else if(a==="vadd"){e.preventDefault();ax({action:"mxbo_vadd",w:V("mxbo-v-we")||V("mxbo-v-w"),was:V("mxbo-v-was-e")||V("mxbo-v-was"),wann:[V("mxbo-v-wann"),V("mxbo-v-wann-e")].filter(Boolean).join(" · "),a1:V("mxbo-v-a1"),a2:V("mxbo-v-a2"),a3:V("mxbo-v-a3"),ang:V("mxbo-v-ang"),gef:V("mxbo-v-gef-e")||V("mxbo-v-gef")},function(d){Z(["mxbo-v-w","mxbo-v-we","mxbo-v-was","mxbo-v-was-e","mxbo-v-wann","mxbo-v-wann-e","mxbo-v-a1","mxbo-v-a2","mxbo-v-a3","mxbo-v-ang","mxbo-v-gef","mxbo-v-gef-e"]);put("mxbo-v-liste",d.html);skClr()})}'
@@ -966,7 +979,7 @@ function mxbo_fp_plus( $uid, $zr, $von, $heute, $in ) {
 	$t = array(); if ( $gs ) { $t[] = count( $gs ) . ( 1 === count( $gs ) ? ' Glaubenssatz' : ' Glaubenssätze' ); } if ( $vv ) { $t[] = count( $vv ) . ( 1 === count( $vv ) ? ' Gespräch' : ' Gespräche' ) . ' mit Aspekten'; } if ( $nn ) { $t[] = count( $nn ) . ( 1 === count( $nn ) ? ' eigene Beobachtung' : ' eigene Beobachtungen' ); }
 	if ( $t ) { $h .= '<p class="mxbo-q"><b>Notiert:</b> ' . esc_html( implode( ' · ', $t ) ) . '</p>'; }
 	if ( 'alle' === $zr ) {
-		if ( $gs ) { $ga = array(); foreach ( $gs as $x ) { $k = '' !== ( $x['w'] ?? '' ) ? $x['w'] : 'Ohne Aspekt'; $ga[ $k ] = ( $ga[ $k ] ?? 0 ) + 1; } arsort( $ga ); $h .= '<h4>Glaubenssätze nach Aspekt</h4>' . mxbo_balken( array_slice( $ga, 0, 6, true ) ); }
+		if ( $gs ) { $ga = array(); foreach ( $gs as $x ) { $gm2 = isset( $gm2 ) ? $gm2 : ( is_array( get_user_meta( $uid, 'mxoa_map', true ) ) ? get_user_meta( $uid, 'mxoa_map', true ) : array() ); $k = '' !== ( $x['w'] ?? '' ) ? mxbo_ober( $x['w'], $gm2 ) : 'Ohne Aspekt'; $ga[ $k ] = ( $ga[ $k ] ?? 0 ) + 1; } arsort( $ga ); $h .= '<h4>Glaubenssätze nach Oberaspekt</h4>' . mxbo_balken( array_slice( $ga, 0, 6, true ) ); }
 		if ( $vv ) { $va = array(); foreach ( $vv as $x ) { $va[ $x['w'] ] = ( $va[ $x['w'] ] ?? 0 ) + 1; } arsort( $va ); $h .= '<h4>Gespräche: mit welchem Aspekt</h4>' . mxbo_balken( array_slice( $va, 0, 6, true ) ); }
 		$bru = array_filter( $in, function ( $x ) { return 'a' !== $x['k']; } );
 		if ( $bru ) { $h .= '<h4>Letzte Brüche und Sprünge</h4><ul class="mxbo-liste">'; $n = 0; foreach ( array_reverse( $bru ) as $x ) { if ( ++$n > 5 ) { break; } $a = $arten[ $x['k'] ]; $h .= '<li><span class="ic">' . $a[0] . '</span><span class="tx"><b>' . esc_html( $a[1] ) . '</b> · ' . esc_html( wp_date( 'j.n. H:i', (int) $x['ts'] ) ) . ( '' !== $x['w'] ? ' · ' . esc_html( $x['w'] ) : '' ) . '</span></li>'; } $h .= '</ul>'; }
