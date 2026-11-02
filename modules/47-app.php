@@ -274,6 +274,7 @@ function mxa_artikel_holen( $id ) {
 function mxa_artikel_html( $id ) {
 	$home = remove_query_arg( array( 'artikel', 'kat', 'seite' ) );
 	$a = mxa_artikel_holen( $id );
+	if ( $a && function_exists( 'mxcs_blog_log' ) ) { mxcs_blog_log( $id, $a['titel'] ); }
 	$h = mxa_css() . mxa_entdecken_css() . '<style>.mxa-art{background:#120c2e;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px 16px;color:#e6e1ff;line-height:1.6;font-size:16px}.mxa-art h1{font-size:22px!important;line-height:1.25;color:#fff!important;margin:0 0 6px!important}.mxa-art h2,.mxa-art h3{color:#f3dfa6!important;line-height:1.3;margin:20px 0 8px!important}.mxa-art p{margin:0 0 14px!important;color:#e6e1ff!important}.mxa-art img,.mxa-art video{max-width:100%!important;height:auto!important;border-radius:12px}.mxa-art a{color:#c9b8ff!important}.mxa-art figure{margin:0 0 14px!important}.mxa-art .mxa-dat{font-size:12.5px;color:#a89fe0;margin:0 0 16px}.mxa-art ul,.mxa-art ol{margin:0 0 14px 20px!important;color:#e6e1ff}.mxa-art blockquote{margin:0 0 14px;padding:8px 14px;border-left:3px solid #7c4dff;color:#cfc8ff}</style>';
 	$nav = '<a class="mxa-gl" style="display:inline-block;margin:0 6px 12px 0" href="' . esc_url( $home ) . '">&larr; Zur Startseite</a><a class="mxa-gl" style="display:inline-block;margin:0 0 12px" href="' . esc_url( mxa_liste_url() ) . '">Zur Artikelübersicht</a>';
 	$h .= '<div class="mxa">' . $nav;

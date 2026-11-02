@@ -26,6 +26,31 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	return $x;
 }, 1, 3 );
 
+// Blog: Wer hat einen Beitrag in der App geöffnet? (angemeldete Personen, ab Update 1.144.0; derselbe Beitrag zählt höchstens einmal pro Stunde)
+function mxcs_blog_log( $id, $titel ) {
+	$uid = get_current_user_id(); $id = (int) $id; if ( ! $uid || $id < 1 ) { return; }
+	$m = get_user_meta( $uid, 'mxcs_blog', true ); $m = is_array( $m ) ? $m : array();
+	foreach ( array_slice( array_reverse( $m ), 0, 20 ) as $x ) { if ( (int) ( $x[1] ?? 0 ) === $id && (int) $x[0] > time() - HOUR_IN_SECONDS ) { return; } }
+	$m[] = array( time(), $id ); update_user_meta( $uid, 'mxcs_blog', array_slice( $m, -300 ) );
+	$t = get_option( 'mxcs_blog_titel', array() ); $t = is_array( $t ) ? $t : array(); $kurz = function_exists( 'mb_substr' ) ? mb_substr( (string) $titel, 0, 120 ) : substr( (string) $titel, 0, 120 );
+	if ( ( $t[ $id ] ?? '' ) !== $kurz ) { $t[ $id ] = $kurz; update_option( 'mxcs_blog_titel', array_slice( $t, -300, null, true ), false ); }
+}
+// Zeile für die Statistik und die meistgeöffneten Beiträge: array( array( Zeile ), array( Top-Liste ) )
+function mxcs_blog_daten() {
+	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS; $p7 = array(); $p30 = array(); $pa = array(); $art = array();
+	foreach ( mxcs_rows( $GLOBALS['wpdb']->prepare( "SELECT user_id, meta_value FROM {$GLOBALS['wpdb']->usermeta} WHERE meta_key=%s", 'mxcs_blog' ) ) as $r ) {
+		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) ) { continue; } $uid = (int) $r->user_id;
+		foreach ( $v as $x ) {
+			if ( ! is_array( $x ) || empty( $x[1] ) ) { continue; } $t = (int) $x[0]; $a = (int) $x[1]; $pa[ $uid ] = 1; $art[ $a ]['a'][ $uid ] = 1;
+			if ( $t >= $ts7 ) { $p7[ $uid ] = 1; $art[ $a ]['7'][ $uid ] = 1; } if ( $t >= $ts30 ) { $p30[ $uid ] = 1; $art[ $a ]['30'][ $uid ] = 1; }
+		}
+	}
+	$tit = get_option( 'mxcs_blog_titel', array() ); $tit = is_array( $tit ) ? $tit : array(); $top = array();
+	foreach ( $art as $aid => $s ) { $top[] = array( $tit[ $aid ] ?? ( 'Beitrag ' . $aid ), count( $s['7'] ?? array() ), count( $s['30'] ?? array() ), count( $s['a'] ) ); }
+	usort( $top, function ( $a, $b ) { return array( $b[3], $b[2], $b[1] ) <=> array( $a[3], $a[2], $a[1] ); } );
+	return array( array( 'Blog-Beitrag in der App geöffnet (Zählung ab Update 1.144.0)', count( $p7 ), count( $p30 ), count( $pa ) ), array_slice( $top, 0, 10 ) );
+}
+
 // Personen aus einer Tabelle: array( 7 Tage, 30 Tage, insgesamt ) als Listen von Nutzer-IDs
 function mxcs_tab( $tab, $col, $extra = '' ) {
 	$t7 = gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ); $t30 = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS ); $uc = 'user_id';
@@ -149,6 +174,7 @@ function mxcs_daten() {
 			$add( 'Zähler', $c['titel'], mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', $c['slug'] ) ) );
 		}
 	}
+	list( $bz, $d['blog_top'] ) = mxcs_blog_daten(); $B['Blog'][] = $bz;
 	$d['bereiche'] = $B;
 	$d['aktiv7'] = count( array_unique( $akt7 ) ); $d['aktiv30'] = count( array_unique( $akt30 ) );
 	return $d;
@@ -158,7 +184,7 @@ function mxcs_farben() {
 	return array(
 		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Beobachter' => array( '#7c4dff', '#f0eaff' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
 		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
-		'Buddy' => array( '#c43d84', '#fae8f1' ), 'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ),
+		'Buddy' => array( '#c43d84', '#fae8f1' ), 'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Blog' => array( '#b4234a', '#fde8ee' ),
 	);
 }
 // Gemeinsame Darstellung für den Admin-Bereich und die Admin-App
@@ -181,6 +207,11 @@ function mxcs_html( $d, $neu_url ) {
 		}
 		$h .= '</tbody></table></div>';
 	}
+	if ( ! empty( $d['blog_top'] ) ) {
+		$h .= '<div style="margin:0 0 18px;border:2px solid #b4234a;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:#b4234a;padding:10px 16px"><b style="color:#fff!important;font-size:17px">Blog: meistgeöffnete Beiträge (Personen)</b></div><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#fde8ee"><th style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Beitrag</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">7 Tage</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">30 Tage</th><th style="padding:8px 10px;font-size:13px;width:90px;color:#14112b">insgesamt</th></tr></thead><tbody>';
+		foreach ( $d['blog_top'] as $z ) { $h .= '<tr style="border-top:1px solid #fde8ee"><td style="padding:9px 14px;font-size:14px;color:#14112b">' . esc_html( $z[0] ) . '</td><td style="text-align:center;padding:9px 6px;color:#14112b">' . (int) $z[1] . '</td><td style="text-align:center;padding:9px 6px;color:#14112b">' . (int) $z[2] . '</td><td style="text-align:center;padding:9px 6px;font-weight:700;color:#14112b">' . (int) $z[3] . '</td></tr>'; }
+		$h .= '</tbody></table></div>';
+	}
 	// Neue Starter pro Woche
 	$wk = array(); for ( $i = 7; $i >= 0; $i-- ) { $wk[ strtotime( 'monday this week', time() - $i * WEEK_IN_SECONDS ) ] = 0; }
 	$keys = array_keys( $wk );
@@ -195,8 +226,8 @@ function mxcs_html( $d, $neu_url ) {
 	return $h;
 }
 function mxcs_daten_cache( $neu = false ) {
-	$d = get_transient( 'mxcs_cache3' );
-	if ( $neu || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache3', $d, 10 * MINUTE_IN_SECONDS ); }
+	$d = get_transient( 'mxcs_cache4' );
+	if ( $neu || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache4', $d, 10 * MINUTE_IN_SECONDS ); }
 	return $d;
 }
 function mxcs_seite() {
