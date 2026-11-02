@@ -23,7 +23,7 @@ function mxtb_bausteine() {
 			'ern_anz' => array( 'wahl', 'Wie viele Mahlzeiten?', array( '1 Mahlzeit', '2 Mahlzeiten', '3 Mahlzeiten' ) ),
 			'ern_snack' => array( 'wahl', 'Snacks', array( 'Keine Snacks', '1 Snack', '2 Snacks', '3 oder mehr Snacks' ) ),
 			'ern_fasten' => array( 'wahl', 'Intermittierendes Fasten', array( 'Kein Fasten', '12 Stunden', '14 Stunden', '16 Stunden', '18 Stunden', '20 Stunden', '24 Stunden oder mehr' ) ),
-			'ern_tags' => array( 'chips', 'Stichworte zu den Mahlzeiten', array( 'Milch', 'Histamin', 'Gluten', 'Zucker', 'Alkohol', 'Kaffee', 'Fleisch', 'Fertigessen' ), 'ver' ),
+			'ern_tags' => array( 'chips', 'Stichworte zu den Mahlzeiten', array( 'Milch', 'Histamin', 'Gluten', 'Zucker', 'Alkohol', 'Kaffee', 'Fleisch', 'Fertigessen', 'Wenig Carbs', 'Viele Carbs', 'Sauber gegessen' ), 'ver' ),
 			'ern_reakt' => array( 'chips', 'Wie hat mein Körper reagiert?', array( 'Gut vertragen', 'Verdauung', 'Blähbauch', 'Haut', 'Kopfschmerz', 'Müdigkeit', 'Unruhe' ), 'ver' ),
 		) ),
 		'trigger' => array( '⚡', 'Trigger', 'Was hat mich getriggert, und was war darunter? Beliebig viele am Tag, jeweils mit Uhrzeit.', array(
@@ -1248,8 +1248,8 @@ function mxtb_f1( $n ) { return null === $n ? '–' : number_format_i18n( $n, 1 
 // Rolle eines Feldes: e = Ergebnis (Gefühl, Trigger, Beschwerde), a = möglicher Einfluss
 function mxtb_rolle( $k, $g ) {
 	if ( in_array( $k, array( 'ern_reakt', 'be_naehe', 'be_gefuehlt', 'be_stim', 'be_gedanken', 'be_koerper', 'zy_besch', 'ko_besch', 'ko_gesamt', 'gf_tags' ), true ) || in_array( $g, array( 'gefuehle', 'trigger' ), true ) ) { return 'e'; }
-	// x = weder Einfluss noch Ergebnis: Beziehung (wird täglich eingetragen und ist selbst ein Gefühl) tägliche Praxis, Mittel (täglich genommen, fehlender Haken heißt nicht, dass nichts genommen wurde) sowie Mahlzeiten-Anzahl, Snacks und Fasten (bleiben meist gleich)
-	if ( in_array( $g, array( 'praxis', 'mittel' ), true ) || in_array( $k, array( 'ern_anz', 'ern_snack', 'ern_fasten' ), true ) || 0 === strpos( (string) $k, 'be_' ) ) { return 'x'; }
+	// x = weder Einfluss noch Ergebnis: Beziehung (wird täglich eingetragen und ist selbst ein Gefühl) Mittel (täglich genommen, fehlender Haken heißt nicht, dass nichts genommen wurde) sowie Mahlzeiten-Anzahl, Snacks und Fasten (bleiben meist gleich)
+	if ( in_array( $g, array( 'mittel' ), true ) || in_array( $k, array( 'ern_anz', 'ern_snack', 'ern_fasten' ), true ) || 0 === strpos( (string) $k, 'be_' ) ) { return 'x'; }
 	return 'a';
 }
 // Merkmale eines Tages: Anzeigename => array( Gruppe, Rolle ). Trigger und Zyklusphase werden hier eingerechnet.
@@ -1258,7 +1258,7 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 	foreach ( $fe as $k => $fl ) {
 		$g = $fl[3]; if ( 'trigger' === $g || ! isset( $x['f'][ $k ] ) ) { continue; }
 		$v = $x['f'][ $k ]; $gl = isset( $bs[ $g ] ) ? $bs[ $g ][1] : $fl[1]; $r = mxtb_rolle( $k, $g );
-		if ( in_array( $fl[0], array( 'chips', 'check', 'wahl' ), true ) ) { foreach ( (array) $v as $o ) { if ( 'ko_genug' === $k ) { $sm = array( 'Genug' => 'Genug Schlaf', 'Zu wenig' => 'Zu wenig Schlaf', 'Gerade so' => 'Gerade so genug Schlaf' ); $m[ 'Schlaf: ' . ( $sm[ $o ] ?? $o ) ] = array( $g, $r ); } else { $m[ $gl . ': ' . $o ] = array( $g, $r ); } } }
+		if ( in_array( $fl[0], array( 'chips', 'check', 'wahl' ), true ) ) { if ( 'ko_dauer' === $k ) { $gl = 'Schlaf'; } foreach ( (array) $v as $o ) { if ( 'ko_genug' === $k ) { $sm = array( 'Genug' => 'Genug Schlaf', 'Zu wenig' => 'Zu wenig Schlaf', 'Gerade so' => 'Gerade so genug Schlaf' ); $m[ 'Schlaf: ' . ( $sm[ $o ] ?? $o ) ] = array( $g, $r ); } else { $m[ $gl . ': ' . $o ] = array( $g, $r ); } } }
 		elseif ( 'skala' === $fl[0] ) { $kurz = preg_replace( '/\s*\(.*$/u', '', $fl[1] ); if ( $v <= 2 ) { $m[ $kurz . ' niedrig' ] = array( $g, $r ); } elseif ( $v >= 4 ) { $m[ $kurz . ' hoch' ] = array( $g, $r ); } }
 	}
 	foreach ( $x['f']['mi_z'] ?? array() as $zk => $t ) { foreach ( $t as $o ) { $m[ 'Mittel ' . mb_strtolower( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . $o ] = array( 'mittel', 'x' ); } }
