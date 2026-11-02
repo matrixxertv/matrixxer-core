@@ -178,6 +178,24 @@ function mxtb_ein( $bid, $s = null ) { $s = $s ?: mxtb_set(); return in_array( $
 // ---------------------------------------------------------------------------
 // Daten
 // ---------------------------------------------------------------------------
+// Mahlzeit: Protein, Kohlenhydrate, Fett und Gemüse (wenig, normal, viel). Alte Einträge werden aus Text und Stichworten geschätzt.
+function mxtb_nstufen() { return array( 'Wenig', 'Normal', 'Viel' ); }
+function mxtb_nfelder() { return array( 'np' => 'Protein', 'nk' => 'Kohlenhydrate', 'nf' => 'Fett &amp; Gemüse' ); }
+function mxtb_nschaetzen( $z ) {
+	$t = mb_strtolower( (string) ( $z['tx'] ?? '' ) . ' ' . implode( ' ', (array) ( $z['t'] ?? array() ) ) );
+	$w = array(
+		'np' => array( 'fleisch', 'hähnchen', 'hühn', 'huhn', 'pute', 'rind', 'schwein', 'steak', 'fisch', 'lachs', 'thunfisch', 'garnele', 'ei ', 'eier', 'rührei', 'omelett', 'käse', 'quark', 'joghurt', 'skyr', 'tofu', 'tempeh', 'linsen', 'bohnen', 'kichererbse', 'protein', 'wurst', 'schinken', 'speck', 'hack' ),
+		'nk' => array( 'brot', 'brötchen', 'semmel', 'toast', 'reis', 'nudel', 'pasta', 'spaghetti', 'kartoffel', 'pommes', 'müsli', 'haferflocken', 'porridge', 'pizza', 'kuchen', 'keks', 'zucker', 'süß', 'schokolade', 'nutella', 'banane', 'wrap', 'burger', 'croissant', 'knödel', 'couscous', 'quinoa', 'cornflakes', 'pancake', 'waffel', 'eis', 'chips', 'cracker' ),
+		'nf' => array( 'gemüse', 'salat', 'avocado', 'öl', 'nüsse', 'nuss', 'butter', 'brokkoli', 'spinat', 'gurke', 'tomate', 'zucchini', 'karotte', 'paprika', 'oliven', 'rucola', 'kohl', 'pilz', 'mandel', 'samen', 'sahne' ),
+	);
+	$o = array();
+	foreach ( $w as $k => $liste ) { foreach ( $liste as $wort ) { if ( false !== mb_strpos( ' ' . $t . ' ', $wort ) ) { $o[ $k ] = 'Normal'; break; } } }
+	if ( false !== mb_strpos( $t, 'viele carbs' ) ) { $o['nk'] = 'Viel'; }
+	if ( false !== mb_strpos( $t, 'wenig carbs' ) ) { $o['nk'] = 'Wenig'; }
+	if ( false !== mb_strpos( $t, 'zucker' ) && 'Viel' !== ( $o['nk'] ?? '' ) ) { $o['nk'] = 'Normal'; }
+	return $o;
+}
+function mxtb_ntext( $z ) { $t = array(); foreach ( mxtb_nfelder() as $k => $l ) { if ( ! empty( $z[ $k ] ) ) { $t[] = html_entity_decode( $l ) . ' ' . mb_strtolower( $z[ $k ] ); } } return implode( ' · ', $t ); }
 function mxtb_eintraege() {
 	$e = get_user_meta( get_current_user_id(), 'mxtb_e', true ); if ( ! is_array( $e ) ) { return array(); }
 	foreach ( $e as $d => $x ) { // ältere Einträge (ein Trigger, eine Zeile Essen) in die neue Form übersetzen
@@ -186,6 +204,9 @@ function mxtb_eintraege() {
 			$e[ $d ]['trig'] = array( array( 'z' => '', 'a' => (array) ( $f['tr_ausl'] ?? array() ), 'was' => (string) ( $f['tr_was'] ?? '' ), 're' => (string) ( $f['tr_reakt'] ?? '' ), 'da' => (string) ( $f['tr_dar'] ?? '' ), 'st' => (int) ( $f['tr_st'] ?? 0 ) ) );
 		}
 		if ( ! isset( $f['ern_m'] ) && ! empty( $f['ern_was'] ) ) { $e[ $d ]['f']['ern_m'] = array( array( 'tx' => (string) $f['ern_was'], 't' => (array) ( $f['ern_tags'] ?? array() ) ) ); }
+		if ( ! empty( $e[ $d ]['f']['ern_m'] ) && is_array( $e[ $d ]['f']['ern_m'] ) ) {
+			foreach ( $e[ $d ]['f']['ern_m'] as $mi => $mz ) { if ( is_array( $mz ) && ( $mz['k'] ?? 0 ) !== 3 && empty( $mz['np'] ) && empty( $mz['nk'] ) && empty( $mz['nf'] ) ) { $sch = mxtb_nschaetzen( $mz ); if ( $sch ) { $e[ $d ]['f']['ern_m'][ $mi ] = $mz + $sch + array( 'auto' => 1 ); } } }
+		}
 		// Tagebuch: früher ein Text pro Tag, jetzt eine Liste einzelner Einträge (txl). Alter Text wird zu einem Eintrag.
 		if ( empty( $x['txl'] ) && '' !== trim( (string) ( $x['tx'] ?? '' ) ) ) {
 			$e[ $d ]['txl'] = array( array( 'id' => 'alt', 'ts' => 0, 'tx' => (string) $x['tx'], 'alma' => ! empty( $x['alma'] ) ? 1 : 0, 'luna' => ! empty( $x['luna'] ) ? 1 : 0 ) );
@@ -383,6 +404,7 @@ function mxtb_css() {
 .mxtb .mxtb-sb .mxtb-ml{margin:12px 0 0}
 .mxtb .mxtb-sb .mxtb-mla{margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mxtb .mxtb-sb .mxtb-mla select{width:auto;min-width:140px}
+.mxtb .mxtb-nl{margin:8px 0 4px}.mxtb .mxtb-nr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}.mxtb .mxtb-nr>span{width:118px;flex:none;font-weight:700;font-size:14px;color:#2d1b69}.mxtb .mxtb-nr .mxtb-ch{margin:0}
 .mxtb .mxtb-rz{padding:10px 12px;margin:0 0 8px;border-radius:12px;background:#fff;border:1px solid rgba(124,77,255,.25);font-size:14px;line-height:1.45}.mxtb .mxtb-rz .t{display:block;font-size:15px;font-weight:700}.mxtb .mxtb-rz .z{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mxtb .mxtb-rz .z span{flex:1 1 120px;background:rgba(124,77,255,.08);border-radius:8px;padding:5px 8px}
 .mxtb table{width:100%;border-collapse:collapse;font-size:15px}
 .mxtb th,.mxtb td{padding:8px 6px;border-bottom:1px solid rgba(124,77,255,.2);text-align:left;vertical-align:top}
@@ -749,11 +771,13 @@ function mxtb_formular( $vh = '', $v = '' ) {
 }
 function mxtb_num_feld( $name, $label, $v, $ph ) { return '<label class="mxtb-nf"><span>' . esc_html( $label ) . '</span><input type="number" inputmode="decimal" min="0" step="any" name="' . esc_attr( $name ) . '" value="' . esc_attr( '' === (string) $v ? '' : (string) $v ) . '" placeholder="' . esc_attr( $ph ) . '"></label>'; }
 function mxtb_meal_block( $j, $k, $x, $tags, $rl, $zz = '' ) {
-	$x += array( 'tx' => '', 't' => array(), 'r' => array(), 'kc' => '', 'kh' => '', 'ep' => '', 'fe' => '' ); $p = 'ml[' . $j . ']';
+	$x += array( 'tx' => '', 't' => array(), 'r' => array(), 'kc' => '', 'kh' => '', 'ep' => '', 'fe' => '', 'np' => '', 'nk' => '', 'nf' => '' ); $p = 'ml[' . $j . ']'; $snack = ( '__K__' !== $k && 3 === (int) $k );
 	$nm = '__K__' === $k ? '__N__' : ( mxtb_mahlzeiten()[ (int) $k ] ?? 'Mahlzeit' ); $kv = '__K__' === $k ? '__K__' : (int) $k;
 	$nut = '' !== (string) $x['kc'] || '' !== (string) $x['kh'] || '' !== (string) $x['ep'] || '' !== (string) $x['fe'];
-	return '<div class="mxtb-ml"><div class="mxtb-mlk"><b>' . esc_html( $nm ) . '</b><button type="button" class="mxtb-mlx" aria-label="Entfernen">×</button></div><input type="hidden" name="' . $p . '[k]" value="' . $kv . '"><input type="hidden" name="' . $p . '[z]" value="' . esc_attr( $zz ) . '">'
+	$nl = ''; if ( ! $snack ) { $nl = '<div class="mxtb-nl">'; foreach ( mxtb_nfelder() as $nk => $nlb ) { $nl .= '<div class="mxtb-nr"><span>' . $nlb . '</span>' . mxtb_chips_html( $p . '[' . $nk . ']', mxtb_nstufen(), array( $x[ $nk ] ), 'wahl' ) . '</div>'; } $nl .= '</div>'; }
+	return '<div class="mxtb-ml" data-meal="' . ( '__K__' === $k ? '__M__' : ( $snack ? '0' : '1' ) ) . '"><div class="mxtb-mlk"><b class="mxtb-mn">' . esc_html( $nm ) . '</b><button type="button" class="mxtb-mlx" aria-label="Entfernen">×</button></div><input type="hidden" class="mxtb-kv" name="' . $p . '[k]" value="' . $kv . '"><input type="hidden" name="' . $p . '[z]" value="' . esc_attr( $zz ) . '">'
 		. '<input type="text" name="' . $p . '[tx]" value="' . esc_attr( $x['tx'] ) . '" placeholder="Was habe ich gegessen?" maxlength="300">'
+		. '<div class="mxtb-nsl">' . $nl . '</div>'
 		. '<details class="mxtb-det"><summary>Stichworte zu dieser Mahlzeit</summary>' . mxtb_chips_html( $p . '[t]', $tags, $x['t'] ) . mxtb_anderes_html( $p . '[an]' ) . '</details>'
 		. '<details class="mxtb-det"><summary>Wie hat mein Körper darauf reagiert?</summary>' . mxtb_dd_html( $p . '[r]', $rl, $x['r'], $p . '[ran]', 'ern_reakt' ) . '</details>'
 		. '<details class="mxtb-det"><summary>Nährwerte (freiwillig)</summary><div class="mxtb-nw">' . mxtb_num_feld( $p . '[kc]', 'kcal', $x['kc'], '' ) . mxtb_num_feld( $p . '[kh]', 'Kohlenhydrate (g)', $x['kh'], '' ) . mxtb_num_feld( $p . '[ep]', 'Eiweiß (g)', $x['ep'], '' ) . mxtb_num_feld( $p . '[fe]', 'Fett (g)', $x['fe'], '' ) . '</div></details></div>';
@@ -767,11 +791,12 @@ function mxtb_meals_html( $f, $tags, $sl = 'mittag' ) {
 		if ( ! $ganz && $es !== $sl ) { continue; }
 		$o .= mxtb_meal_block( $base + $j++, $kk, $z, $tags, $rl, $es );
 	}
-	$o .= '</div><template id="mxtb-mlt-' . $sid . '">' . mxtb_meal_block( '__J__', '__K__', array(), $tags, $rl, $zn ) . '</template><p class="mxtb-mla"><select id="mxtb-mlsel-' . $sid . '" aria-label="Mahlzeit wählen">';
-	$ok = $ganz ? array( 0, 1, 2, 3 ) : array( 'morgen' => 0, 'mittag' => 1, 'abend' => 2 ); $ok = $ganz ? $ok : array( $ok[ $sl ] ?? 1, 3 );
-	foreach ( $ok as $i ) { $o .= '<option value="' . (int) $i . '">' . esc_html( mxtb_mahlzeiten()[ $i ] ) . '</option>'; }
-	$o .= '</select> <button type="button" class="mxk-btn mxk-btn2" id="mxtb-mlplus-' . $sid . '" data-n="' . ( $base + $j ) . '">＋ Hinzufügen</button></p>'
-		. '<script>(function(){var b=document.getElementById("mxtb-mlplus-' . $sid . '"),t=document.getElementById("mxtb-mlt-' . $sid . '"),w=document.getElementById("mxtb-mls-' . $sid . '"),s=document.getElementById("mxtb-mlsel-' . $sid . '");if(!b||!t||!w||!s)return;b.addEventListener("click",function(){var n=parseInt(b.getAttribute("data-n"),10)||0,d=document.createElement("div");d.innerHTML=t.innerHTML.replace(/__J__/g,n).replace(/__K__/g,s.value).replace(/__N__/g,s.options[s.selectedIndex].text);var e=d.firstElementChild;w.appendChild(e);b.setAttribute("data-n",n+1);var i=e.querySelector("input[type=text]");if(i)i.focus()});w.addEventListener("click",function(e){var x=e.target.closest(".mxtb-mlx");if(x){var m=x.closest(".mxtb-ml");if(m)m.remove()}})})();</script>';
+	$o .= '</div><template id="mxtb-mlt-' . $sid . '">' . mxtb_meal_block( '__J__', '__K__', array(), $tags, $rl, $zn ) . '</template><p class="mxtb-mla"><button type="button" class="mxk-btn mxk-btn2" id="mxtb-mlplus-' . $sid . '" data-n="' . ( $base + $j ) . '" data-m="1">＋ Mahlzeit</button> <button type="button" class="mxk-btn mxk-btn2" id="mxtb-mlsn-' . $sid . '" data-m="0">＋ Snack</button></p>'
+		. '<script>(function(){var t=document.getElementById("mxtb-mlt-' . $sid . '"),w=document.getElementById("mxtb-mls-' . $sid . '"),b=document.getElementById("mxtb-mlplus-' . $sid . '"),c=document.getElementById("mxtb-mlsn-' . $sid . '");if(!b||!t||!w||!c)return;'
+		. 'function ren(){var a=document.querySelectorAll(".mxtb-ml[data-meal]"),i,n=0,m,x,k;for(i=0;i<a.length;i++){m=a[i].getAttribute("data-meal")==="1";x=a[i].querySelector(".mxtb-mn");k=a[i].querySelector(".mxtb-kv");if(m){n++;if(x)x.textContent="Mahlzeit "+n;if(k)k.value=Math.min(n-1,2)}else{if(x)x.textContent="Snack";if(k)k.value=3}}}'
+		. 'function add(bt){var n=parseInt(b.getAttribute("data-n"),10)||0,m=bt.getAttribute("data-m"),d=document.createElement("div");d.innerHTML=t.innerHTML.replace(/__J__/g,n).replace(/__K__/g,m==="1"?0:3).replace(/__M__/g,m).replace(/__N__/g,m==="1"?"Mahlzeit":"Snack");var e=d.firstElementChild;if(m!=="1"){var q=e.querySelector(".mxtb-nl");if(q)q.remove()}w.appendChild(e);b.setAttribute("data-n",n+1);ren();var i=e.querySelector("input[type=text]");if(i)i.focus()}'
+		. 'b.addEventListener("click",function(){add(b)});c.addEventListener("click",function(){add(c)});'
+		. 'w.addEventListener("click",function(e){var x=e.target.closest(".mxtb-mlx");if(x){var m=x.closest(".mxtb-ml");if(m){m.remove();ren()}}});ren();document.addEventListener("DOMContentLoaded",ren)})();</script>';
 	if ( in_array( $sl, array( 'morgen', 'ganz' ), true ) ) { $o .= mxtb_feld_html( 'ern_fasten', 'wahl', 'Intermittierendes Fasten', mxtb_liste( 'ern_fasten', $def['ern_fasten'][2] ), $f['ern_fasten'] ?? null ); }
 	return $o;
 }
@@ -940,13 +965,14 @@ add_action( 'admin_post_mxtb_save', function () {
 			foreach ( $ran as $w ) { if ( ! in_array( $w, $rr, true ) ) { $rr[] = $w; } }
 			$it = array( 'k' => $k, 'tx' => $tx, 't' => $t, 'r' => $rr, 'z' => in_array( $z['z'] ?? '', array( 'morgen', 'mittag', 'abend' ), true ) ? $z['z'] : mxtb_k_slot( $k ) );
 			foreach ( array( 'kc' => 9999, 'kh' => 999, 'ep' => 999, 'fe' => 999 ) as $nk => $mx ) { $nv = $zahl( $z[ $nk ] ?? '', $mx ); if ( '' !== $nv ) { $it[ $nk ] = $nv; } }
+			if ( 3 !== $k ) { foreach ( array_keys( mxtb_nfelder() ) as $nk ) { $nv = sanitize_text_field( wp_unslash( $z[ $nk ] ?? '' ) ); if ( in_array( $nv, mxtb_nstufen(), true ) ) { $it[ $nk ] = $nv; } } }
 			if ( '' === $tx && ! $t && ! $rr && count( $it ) <= 5 ) { continue; }
 			$leer = false; $m[] = $it; $alle = array_merge( $alle, $t ); $alle_r = array_merge( $alle_r, $rr );
-			if ( 3 === $k ) { $sn++; } else { $nm_k[ $k ] = 1; }
+			if ( 3 === $k ) { $sn++; } else { $nm_k[] = 1; }
 		}
 		if ( ! $leer ) {
 			$x['f']['ern_m'] = $m; $alle = array_values( array_unique( $alle ) ); if ( $alle ) { $x['f']['ern_tags'] = $alle; } $alle_r = array_values( array_unique( $alle_r ) ); if ( $alle_r ) { $x['f']['ern_reakt'] = $alle_r; }
-			$na = count( $nm_k ); if ( $na > 0 ) { $x['f']['ern_anz'] = 1 === $na ? '1 Mahlzeit' : $na . ' Mahlzeiten'; }
+			$na = min( 3, count( $nm_k ) ); if ( $na > 0 ) { $x['f']['ern_anz'] = 1 === $na ? '1 Mahlzeit' : $na . ' Mahlzeiten'; }
 			$x['f']['ern_snack'] = 0 === $sn ? 'Keine Snacks' : ( 1 === $sn ? '1 Snack' : ( 2 === $sn ? '2 Snacks' : '3 oder mehr Snacks' ) );
 		}
 		if ( $nw ) { mxtb_liste_erweitern( $s, 'ern_tags', $fe['ern_tags'][2] ?? array(), $nw ); }
@@ -1197,7 +1223,7 @@ function mxtb_verlauf_tag( $x, $s ) {
 	$bg = array_filter( array( $sk( 'be_ich' ) ? 'mein Zustand → Beziehung ' . $sk( 'be_ich' ) : '', mxtb_vl( $f['be_ich_tags'] ?? array() ), $sk( 'be_partner' ) ? 'Zustand des anderen → Beziehung ' . $sk( 'be_partner' ) : '', mxtb_vl( $f['be_partner_tags'] ?? array() ) ), 'strlen' ); $o .= mxtb_vz( 'Gegenseite', implode( ' · ', $bg ) ); $o .= mxtb_vz( 'Besonders', esc_html( (string) ( $f['be_notiz'] ?? '' ) ) );
 	$es = array(); $m = isset( $f['ern_m'] ) && is_array( $f['ern_m'] ) ? $f['ern_m'] : array();
 	$kopf = array_filter( array( $f['ern_anz'] ?? '', $f['ern_snack'] ?? '', ( $f['ern_fasten'] ?? '' ) && 'Kein Fasten' !== $f['ern_fasten'] ? 'Fasten ' . $f['ern_fasten'] : '' ), 'strlen' ); if ( $kopf ) { $es[] = '<i>' . esc_html( implode( ' · ', $kopf ) ) . '</i>'; }
-	foreach ( $m as $i => $z ) { if ( '' !== ( $z['tx'] ?? '' ) || ! empty( $z['t'] ) || ! empty( $z['r'] ) || mxtb_nw_text( $z ) ) { $es[] = esc_html( mxtb_ml_name( $z, $i ) ) . ': ' . esc_html( (string) ( $z['tx'] ?? '' ) ) . ( ! empty( $z['t'] ) ? ' [' . mxtb_vl( $z['t'] ) . ']' : '' ) . ( ! empty( $z['r'] ) ? ' → ' . mxtb_vl( $z['r'] ) : '' ) . ( mxtb_nw_text( $z ) ? ' <small>(' . esc_html( mxtb_nw_text( $z ) ) . ')</small>' : '' ); } }
+	foreach ( $m as $i => $z ) { if ( '' !== ( $z['tx'] ?? '' ) || ! empty( $z['t'] ) || ! empty( $z['r'] ) || mxtb_nw_text( $z ) ) { $es[] = esc_html( mxtb_ml_name( $z, $i ) ) . ': ' . esc_html( (string) ( $z['tx'] ?? '' ) ) . ( ! empty( $z['t'] ) ? ' [' . mxtb_vl( $z['t'] ) . ']' : '' ) . ( ! empty( $z['r'] ) ? ' → ' . mxtb_vl( $z['r'] ) : '' ) . ( mxtb_ntext( $z ) ? ' <small>(' . esc_html( mxtb_ntext( $z ) ) . ')</small>' : '' ) . ( mxtb_nw_text( $z ) ? ' <small>(' . esc_html( mxtb_nw_text( $z ) ) . ')</small>' : '' ); } }
 	if ( mxtb_nw_summe( $m ) ) { $es[] = '<b>Zusammen:</b> ' . esc_html( mxtb_nw_summe( $m ) ); }
 	$o .= mxtb_vz( 'Essen', implode( '<br>', $es ) );
 	$spl = array(); foreach ( (array) ( $f['sp_m'] ?? array() ) as $z ) { $spl[] = esc_html( mxtb_sp_text( $z ) ); } $o .= mxtb_vz( 'Sport', implode( '<br>', $spl ) );
@@ -1260,6 +1286,11 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 		$v = $x['f'][ $k ]; $gl = isset( $bs[ $g ] ) ? $bs[ $g ][1] : $fl[1]; $r = mxtb_rolle( $k, $g );
 		if ( in_array( $fl[0], array( 'chips', 'check', 'wahl' ), true ) ) { if ( 'ko_dauer' === $k ) { $gl = 'Schlaf'; } foreach ( (array) $v as $o ) { if ( 'ko_genug' === $k ) { $sm = array( 'Genug' => 'Genug Schlaf', 'Zu wenig' => 'Zu wenig Schlaf', 'Gerade so' => 'Gerade so genug Schlaf' ); $m[ 'Schlaf: ' . ( $sm[ $o ] ?? $o ) ] = array( $g, $r ); } else { $m[ $gl . ': ' . $o ] = array( $g, $r ); } } }
 		elseif ( 'skala' === $fl[0] ) { $kurz = preg_replace( '/\s*\(.*$/u', '', $fl[1] ); if ( $v <= 2 ) { $m[ $kurz . ' niedrig' ] = array( $g, $r ); } elseif ( $v >= 4 ) { $m[ $kurz . ' hoch' ] = array( $g, $r ); } }
+	}
+	$nst = array( 'np' => array( 'Protein', 'Viel Protein', 'Wenig Protein' ), 'nk' => array( 'Kohlenhydrate', 'Viele Kohlenhydrate', 'Wenig Kohlenhydrate' ), 'nf' => array( 'Fett & Gemüse', 'Viel Fett & Gemüse', 'Wenig Fett & Gemüse' ) );
+	foreach ( $nst as $nk => $nl ) {
+		$vals = array(); foreach ( (array) ( $x['f']['ern_m'] ?? array() ) as $mz ) { if ( is_array( $mz ) && ! empty( $mz[ $nk ] ) ) { $vals[] = $mz[ $nk ]; } }
+		if ( in_array( 'Viel', $vals, true ) ) { $m[ 'Ernährung: ' . $nl[1] ] = array( 'ernaehrung', 'a' ); } elseif ( $vals && ! array_diff( $vals, array( 'Wenig' ) ) ) { $m[ 'Ernährung: ' . $nl[2] ] = array( 'ernaehrung', 'a' ); }
 	}
 	foreach ( $x['f']['mi_z'] ?? array() as $zk => $t ) { foreach ( $t as $o ) { $m[ 'Mittel ' . mb_strtolower( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . $o ] = array( 'mittel', 'x' ); } }
 	$tr = $x['trig'] ?? array();
