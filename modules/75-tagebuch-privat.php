@@ -1560,44 +1560,57 @@ function mxtb_kurve() {
 }
 function mxtb_muster() {
 	$d = mxtb_muster_daten(); $s = mxtb_set();
-	$css = '<style>.mxtb-fb{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #e3defa}.mxtb-fb>b{display:block;margin:0 0 6px;font-size:16px;color:#14112b}.mxtb-fb ul{margin:0;padding-left:20px}.mxtb-fb li{margin:0 0 8px;line-height:1.45;color:#14112b}'
-		. '.mxtb-zp{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #e3defa;border-left-width:6px}.mxtb-zp h4{margin:0 0 6px!important;font-size:16px!important;color:#14112b}.mxtb-zp h4 small{font-weight:500;color:#6b6786}.mxtb-zp p{margin:4px 0 0;font-size:14.5px;line-height:1.4;color:#14112b}'
-		. '.mxtb-zb{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:14px;color:#14112b}.mxtb-zb>span:first-child{width:74px;flex:none}.mxtb-zb>i{flex:1;height:9px;border-radius:99px;background:#e9e5f7;overflow:hidden;display:block}.mxtb-zb>i>em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#4b2fd0)}.mxtb-zb>b{width:30px;text-align:right;flex:none;margin:0;font-size:14px}.mxtb-zb.e>i>em{background:linear-gradient(90deg,#f0c14b,#d9a21f)}</style>';
+	$css = '<style>.mxtb-kc{margin:0 0 12px;border-radius:16px;background:#fff;border:1px solid var(--kc2,#d9cffa);overflow:hidden}.mxtb-kc>.kh{padding:10px 14px;background:var(--kc3,#f3efff);border-bottom:1px solid var(--kc2,#d9cffa);font-weight:800;font-size:16px;color:var(--kc1,#3d23a8);line-height:1.3}.mxtb-kc>.kh small{display:block;font-weight:500;font-size:13px;color:#5a567a}.mxtb-kc>.kb{padding:12px 14px}'
+		. '.mxtb-kc.gr{--kc1:#17652f;--kc2:#a8dfc2;--kc3:#e8f6ee}.mxtb-kc.or{--kc1:#8a5a00;--kc2:#f2d58f;--kc3:#fff4dc}.mxtb-kc.vi{--kc1:#3d23a8;--kc2:#cfc3f5;--kc3:#f3efff}'
+		. '.mxtb-ab{margin:14px 0 8px;font-size:17px;font-weight:800;color:#14112b}.mxtb-bw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.mxtb-bw>div{padding:10px 12px;border-radius:14px;border:1.5px solid;text-align:center;line-height:1.3}.mxtb-bw small{display:block;font-size:12.5px;font-weight:700;opacity:.9}.mxtb-bw b{display:block;font-size:15px;margin:2px 0}.mxtb-bw span{font-size:13px}.mxtb-bw .b1{background:#e8f6ee;border-color:#a8dfc2;color:#17652f}.mxtb-bw .b2{background:#fff4dc;border-color:#f2d58f;color:#8a5a00}'
+		. '.mxtb-zb{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px;color:#14112b}.mxtb-zb>span:first-child{width:74px;flex:none}.mxtb-zb>i{flex:1;height:10px;border-radius:99px;background:#e9e5f7;overflow:hidden;display:block}.mxtb-zb>i>em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#4b2fd0)}.mxtb-zb>b{width:30px;text-align:right;flex:none;font-size:14px}.mxtb-zb.e>i>em{background:linear-gradient(90deg,#f0c14b,#d9a21f)}'
+		. '.mxtb-cr{margin:10px 0 0;padding:8px 0 0;border-top:1px dashed #e3defa}.mxtb-cr .l{display:block;margin:0 0 5px;font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#6b6786}.mxtb-cr .c{display:inline-block;margin:0 5px 5px 0;padding:3px 10px;border-radius:999px;background:#f3efff;color:#2d1b69;font-size:13.5px}.mxtb-cr .c i{font-style:normal;font-weight:800;margin-left:4px;color:#5b34d1}'
+		. '.mxtb-fr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid #eee9fb}.mxtb-fr:first-child{border-top:0;padding-top:0}.mxtb-fr .t small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#6b6786}.mxtb-fr .t b{font-size:16px;color:#14112b;line-height:1.3}.mxtb-fr .d{text-align:center;min-width:64px;padding:6px 10px;border-radius:12px;line-height:1.15}.mxtb-fr .d b{display:block;font-size:19px}.mxtb-fr .d small{font-size:11.5px;font-weight:600}.mxtb-fr .d.g{background:#e8f6ee;color:#17652f}.mxtb-fr .d.s{background:#fff0e0;color:#a24d00}.mxtb-fr .d.n{background:#f3efff;color:#3d23a8}.mxtb-fr .n{grid-column:1 / -1;font-size:13px;color:#6b6786}</style>';
 	$h = $css;
 	if ( $d['n'] < 7 ) { $h .= mxtb_muster_alt(); }
 	else {
 		$pkt = function ( $x ) { return number_format_i18n( abs( $x ), 1 ); };
-		$h .= '<div class="mxk-card"><h3 style="margin:0 0 4px">📊 Auswertung</h3><p class="mxk-small" style="margin:0 0 12px">Aus <b>' . (int) $d['n'] . '</b> Tagen · im Schnitt Stimmung <b>' . mxtb_f1( $d['gesamt'][0] ) . '</b> und Energie <b>' . mxtb_f1( $d['gesamt'][1] ) . '</b> (von 5)</p>';
+		$h .= '<div class="mxk-card"><h3 style="margin:0 0 4px">📊 Auswertung</h3><p class="mxk-small" style="margin:0 0 4px">Aus <b>' . (int) $d['n'] . '</b> Tagen · im Schnitt Stimmung <b>' . mxtb_f1( $d['gesamt'][0] ) . '</b> und Energie <b>' . mxtb_f1( $d['gesamt'][1] ) . '</b> (von 5)</p>';
 		// 1. Zyklus
 		if ( mxtb_ein( 'zyklus', $s ) && ! empty( $s['zyk'] ) ) {
 			$pn = mxtb_phasen(); $col = array( 'periode' => '#c0392b', 'vor' => '#2e9e5b', 'eisprung' => '#e0a93a', 'nach1' => '#3b82c4', 'nach2' => '#7c4dff', 'vorper' => '#d9822b' );
-			$h .= '<h4 style="margin:4px 0 6px;font-size:17px">🌙 So fühlst du dich in deinem Zyklus</h4>';
+			$h .= '<div class="mxtb-ab">🌙 So fühlst du dich in deinem Zyklus</div>';
 			if ( ! $d['phasen'] ) { $h .= '<p class="mxk-small">Dafür braucht es deine Periodenstarts im Zyklus-Bereich. Sobald Einträge zu den Phasen da sind, siehst du hier, wie du dich in jeder Phase fühlst.</p>'; }
 			else {
 				$ok = array_filter( $d['phasen'], function ( $r ) { return $r['tage'] >= 3 && null !== $r['st']; } );
-				if ( count( $ok ) >= 2 ) { uasort( $ok, function ( $a, $b ) { return $b['st'] <=> $a['st']; } ); $hoch = array_key_first( $ok ); $tief = array_key_last( $ok ); if ( $ok[ $hoch ]['st'] - $ok[ $tief ]['st'] >= 0.3 ) { $h .= '<p style="margin:0 0 10px">Am besten fühlst du dich in der Phase <b>' . esc_html( $pn[ $hoch ] ) . '</b> (Stimmung Ø ' . mxtb_f1( $ok[ $hoch ]['st'] ) . '), am schwersten in der Phase <b>' . esc_html( $pn[ $tief ] ) . '</b> (Ø ' . mxtb_f1( $ok[ $tief ]['st'] ) . ').</p>'; } }
+				if ( count( $ok ) >= 2 ) { uasort( $ok, function ( $a, $b ) { return $b['st'] <=> $a['st']; } ); $hoch = array_key_first( $ok ); $tief = array_key_last( $ok ); if ( $ok[ $hoch ]['st'] - $ok[ $tief ]['st'] >= 0.3 ) { $h .= '<div class="mxtb-bw"><div class="b1"><small>🌟 Am besten</small><b>' . esc_html( $pn[ $hoch ] ) . '</b><span>Stimmung Ø ' . mxtb_f1( $ok[ $hoch ]['st'] ) . '</span></div><div class="b2"><small>🌧 Am schwersten</small><b>' . esc_html( $pn[ $tief ] ) . '</b><span>Stimmung Ø ' . mxtb_f1( $ok[ $tief ]['st'] ) . '</span></div></div>'; } }
 				$bar = function ( $l, $v, $cl ) { return null === $v ? '' : '<div class="mxtb-zb ' . $cl . '"><span>' . $l . '</span><i><em style="width:' . round( 20 * max( 0, min( 5, $v ) ) ) . '%"></em></i><b>' . mxtb_f1( $v ) . '</b></div>'; };
 				foreach ( $pn as $pk => $pname ) {
-					if ( empty( $d['phasen'][ $pk ] ) ) { continue; } $r = $d['phasen'][ $pk ];
-					$h .= '<div class="mxtb-zp" style="border-left-color:' . esc_attr( $col[ $pk ] ?? '#7c4dff' ) . '"><h4>' . esc_html( $pname ) . ' <small>· ' . (int) $r['tage'] . ' Tag' . ( 1 === (int) $r['tage'] ? '' : 'e' ) . ( $r['tage'] < 3 ? ', noch zu wenig für eine sichere Aussage' : '' ) . '</small></h4>' . $bar( 'Stimmung', $r['st'], 's' ) . $bar( 'Energie', $r['en'], 'e' );
-					foreach ( array( 'Gefühle' => '💗 Oft', 'Beschwerden' => '🩹 Beschwerden', 'Trigger durch' => '⚡ Trigger durch' ) as $zk => $zl ) { if ( empty( $r['z'][ $zk ] ) ) { continue; } $t = array(); foreach ( $r['z'][ $zk ] as $w => $c ) { $t[] = esc_html( $w ) . ( $c > 1 ? ' (' . (int) $c . ')' : '' ); } $h .= '<p>' . $zl . ': ' . implode( ', ', $t ) . '</p>'; }
-					$h .= '</div>';
+					if ( empty( $d['phasen'][ $pk ] ) ) { continue; } $r = $d['phasen'][ $pk ]; $c = $col[ $pk ] ?? '#7c4dff';
+					$k = '<div class="mxtb-kc" style="border-left:6px solid ' . esc_attr( $c ) . '"><div class="kh" style="color:#14112b">' . esc_html( $pname ) . '<small>' . (int) $r['tage'] . ' Tag' . ( 1 === (int) $r['tage'] ? '' : 'e' ) . ' eingetragen' . ( $r['tage'] < 3 ? ' · noch zu wenig für eine sichere Aussage' : '' ) . '</small></div><div class="kb">' . $bar( 'Stimmung', $r['st'], 's' ) . $bar( 'Energie', $r['en'], 'e' );
+					foreach ( array( 'Gefühle' => '💗 Gefühle', 'Beschwerden' => '🩹 Beschwerden', 'Trigger durch' => '⚡ Trigger durch' ) as $zk => $zl ) {
+						if ( empty( $r['z'][ $zk ] ) ) { continue; } $t = '';
+						foreach ( $r['z'][ $zk ] as $w => $cn ) { $t .= '<span class="c">' . esc_html( $w ) . ( $cn > 1 ? '<i>' . (int) $cn . '×</i>' : '' ) . '</span>'; }
+						$k .= '<div class="mxtb-cr"><span class="l">' . $zl . '</span>' . $t . '</div>';
+					}
+					$h .= $k . '</div></div>';
 				}
 			}
 		}
 		// 2. Was sonst auffällt
 		$gut = array(); $schl = array();
+		$zeile = function ( $txt, $diff, $mit, $ohne ) use ( $pkt ) {
+			$p = explode( ': ', (string) $txt, 2 ); $grp = isset( $p[1] ) ? $p[0] : ''; $nm = isset( $p[1] ) ? $p[1] : $p[0];
+			return '<div class="mxtb-fr"><div class="t">' . ( '' !== $grp ? '<small>' . esc_html( $grp ) . '</small>' : '' ) . '<b>' . esc_html( $nm ) . '</b></div><div class="d ' . ( $diff > 0 ? 'g' : 's' ) . '"><b>' . ( $diff > 0 ? '+' : '−' ) . $pkt( $diff ) . '</b><small>Stimmung &amp; Energie</small></div><div class="n">' . (int) $mit . ' Tage mit · ' . (int) $ohne . ' Tage ohne</div></div>';
+		};
 		foreach ( $d['vergleich'] as $r ) {
 			if ( 'a' !== ( $r['rolle'] ?? 'a' ) || abs( $r['diff'] ) < 0.3 ) { continue; }
-			$satz = 'An Tagen mit <b>' . esc_html( $r['txt'] ) . '</b> lagen Stimmung und Energie im Schnitt ' . $pkt( $r['diff'] ) . ' Punkte ' . ( $r['diff'] > 0 ? 'höher' : 'tiefer' ) . ' <span class="mxk-small">(' . (int) $r['mit'][2] . ' Tage mit, ' . (int) $r['ohne'][2] . ' ohne)</span>';
-			if ( $r['diff'] > 0 ) { $gut[] = $satz; } else { $schl[] = $satz; }
+			if ( $r['diff'] > 0 ) { $gut[] = $zeile( $r['txt'], $r['diff'], $r['mit'][2], $r['ohne'][2] ); } else { $schl[] = $zeile( $r['txt'], $r['diff'], $r['mit'][2], $r['ohne'][2] ); }
 		}
 		$gut = array_slice( $gut, 0, 3 ); $schl = array_slice( $schl, 0, 3 ); $kb = array();
-		foreach ( array_slice( $d['kombi'], 0, 3 ) as $r ) { $kb[] = 'An Tagen mit <b>' . esc_html( $r['a'] ) . '</b> kam <b>' . esc_html( $r['b'] ) . '</b> ' . esc_html( $r['ri'] ) . ' vor <span class="mxk-small">(' . (int) $r['mit'][0] . ' von ' . (int) $r['mit'][1] . ' Tagen, sonst ' . (int) $r['ohne'][0] . ' von ' . (int) $r['ohne'][1] . ')</span>'; }
-		$blk = function ( $icon, $titel, $liste, $farbe ) { if ( ! $liste ) { return ''; } $o = '<div class="mxtb-fb" style="border-left:5px solid ' . $farbe . '"><b>' . $icon . ' ' . esc_html( $titel ) . '</b><ul>'; foreach ( $liste as $l ) { $o .= '<li>' . $l . '</li>'; } return $o . '</ul></div>'; };
-		$inh = $blk( '✅', 'Das tut dir gut', $gut, '#2e9e5b' ) . $blk( '⚠️', 'Das zieht dich eher runter', $schl, '#d9822b' ) . $blk( '🔗', 'Das hängt zusammen', $kb, '#7c4dff' );
-		if ( '' !== $inh ) { $h .= '<h4 style="margin:14px 0 6px;font-size:17px">🔍 Was sonst auffällt</h4>' . $inh; }
-		$h .= '<p class="mxk-small" style="margin:6px 0 0">Das sind Zählungen aus deinen eigenen Einträgen. Sie zeigen, was zusammen auftritt, nicht sicher, was die Ursache ist. Was du jeden Tag gleich machst (zum Beispiel immer dieselben Mittel), lässt sich nicht vergleichen und taucht deshalb nicht auf.</p></div>';
+		foreach ( array_slice( $d['kombi'], 0, 3 ) as $r ) {
+			$p = explode( ': ', (string) $r['a'], 2 ); $pb = explode( ': ', (string) $r['b'], 2 );
+			$kb[] = '<div class="mxtb-fr"><div class="t"><small>An Tagen mit ' . esc_html( isset( $p[1] ) ? $p[0] : 'Einfluss' ) . '</small><b>' . esc_html( isset( $p[1] ) ? $p[1] : $p[0] ) . '</b><small style="margin-top:4px">dann: ' . esc_html( isset( $pb[1] ) ? $pb[1] : $pb[0] ) . '</small></div><div class="d n"><b>' . esc_html( $r['ri'] ) . '</b></div><div class="n">' . (int) $r['mit'][0] . ' von ' . (int) $r['mit'][1] . ' Tagen mit · sonst ' . (int) $r['ohne'][0] . ' von ' . (int) $r['ohne'][1] . '</div></div>';
+		}
+		$kachel = function ( $cls, $titel, $sub, $zeilen ) { return $zeilen ? '<div class="mxtb-kc ' . $cls . '"><div class="kh">' . $titel . '<small>' . $sub . '</small></div><div class="kb">' . implode( '', $zeilen ) . '</div></div>' : ''; };
+		$inh = $kachel( 'gr', '✅ Das tut dir gut', 'An diesen Tagen waren Stimmung und Energie höher als sonst', $gut ) . $kachel( 'or', '⚠️ Das zieht dich eher runter', 'An diesen Tagen waren Stimmung und Energie tiefer als sonst', $schl ) . $kachel( 'vi', '🔗 Das hängt zusammen', 'Was an Tagen mit einem Einfluss auffällig oft oder selten vorkam', $kb );
+		if ( '' !== $inh ) { $h .= '<div class="mxtb-ab">🔍 Was sonst auffällt</div>' . $inh; }
+		$h .= '<p class="mxk-small" style="margin:6px 0 0">Das sind Zählungen aus deinen eigenen Einträgen. Sie zeigen, was zusammen auftritt, nicht sicher, was die Ursache ist. Was du jeden Tag gleich machst, lässt sich nicht vergleichen und taucht deshalb nicht auf.</p></div>';
 		$h .= mxtb_ki_karte();
 	}
 	// 3. Verlauf: Kurve und alle Tage
