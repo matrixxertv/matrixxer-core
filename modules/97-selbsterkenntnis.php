@@ -67,7 +67,7 @@ function mxse_inner( $typ, $x, $se, $offen = false ) {
 		. '</details>';
 	if ( $neu ) { $h .= ! empty( $se['vo'] ) ? '<p class="mxse-vo"><b>🎯 Meine Vermutung vorher:</b> ' . mxse_txt( $se['vo'] ) . '</p>' : ''; }
 	else { $h .= mxse_ta( 'vo', '🎯 Meine Vermutung, was die Analyse sagen wird', 'Ich glaube, es geht um …', $se['vo'] ?? '', 2 ); }
-	$h .= '<p class="mxse-bt"><button type="button" class="mxse-bn ok" data-mxse="save">Speichern</button>' . ( $neu ? '' : ( mxse_ki_heute() ? ' ' . mxse_ki_hinweis() : ' <button type="button" class="mxse-bn" data-mxse="ki">💡 Kurzanalyse (einmal am Tag, als Tagesabschluss)</button>' ) ) . ' <small class="mxse-m"></small></p>';
+	$h .= '<p class="mxse-bt"><button type="button" class="mxse-bn ok" data-mxse="save">Speichern</button>' . ( $neu || 't' !== $typ ? '' : ( ( $fe0 = mxse_t_fehlt( $x ) ) ? ' <small class="mxse-m">💡 Für die Kurzanalyse trag noch ein: ' . esc_html( implode( ', ', $fe0 ) ) . '.</small>' : ( mxse_ki_heute() ? ' ' . mxse_ki_hinweis() : ' <button type="button" class="mxse-bn" data-mxse="ki">💡 Kurzanalyse (einmal am Tag, als Tagesabschluss)</button>' ) ) ) . ' <small class="mxse-m"></small></p>';
 	$z = $neu ? $ki : $alt;
 	if ( $neu || ! empty( $alt['as'] ) ) {
 		$h .= '<div class="mxse-ki"><p class="mxse-q"><b>2. Kurzanalyse</b></p>';
@@ -86,7 +86,7 @@ function mxse_inner( $typ, $x, $se, $offen = false ) {
 }
 // Aufruf am Eintrag: $ref "a:<id>" oder "t:<datum>|<id>"
 function mxse_panel_html( $ref, $typ, $x ) {
-	return ''; // vorerst ausgeblendet: Wann und wo die Selbsterkenntnis-Analyse erscheint, wird später entschieden
+	if ( 't' !== $typ ) { return ''; } // Kurzanalyse gibt es nur bei Triggern
 	if ( ! mxse_ok() || empty( $ref ) ) { return ''; }
 	$se = is_array( $x['se'] ?? null ) ? $x['se'] : array();
 	return '<div class="mxse" data-ref="' . esc_attr( $ref ) . '">' . mxse_inner( $typ, $x, $se ) . '</div>';
@@ -111,6 +111,16 @@ function mxse_kontext( $typ, $x, $se ) {
 }
 function mxse_zeilen( $out, $keys ) {
 	$r = array(); foreach ( $keys as $k ) { if ( preg_match( '/^\s*[*\-\s]*' . preg_quote( $k, '/' ) . '\s*:\s*(.+)$/miu', (string) $out, $m ) ) { $r[ $k ] = trim( $m[1], " \t*" ); } } return $r;
+}
+// Kurzanalyse nur bei Triggern, die ausführlich genug ausgefüllt sind. Rückgabe: Liste dessen, was noch fehlt (leer = bereit)
+function mxse_t_fehlt( $x ) {
+	$f = array(); $l = function ( $k ) use ( $x ) { return mb_strlen( trim( (string) ( $x[ $k ] ?? '' ) ) ); };
+	if ( $l( 'was' ) < 20 ) { $f[] = 'was dich getriggert hat (mindestens ein bis zwei Sätze)'; }
+	if ( empty( $x['a'] ) ) { $f[] = 'der Auslöser'; }
+	if ( $l( 're' ) < 10 ) { $f[] = 'wie du reagiert hast'; }
+	if ( $l( 'da' ) < 10 ) { $f[] = 'was darunter lag'; }
+	if ( '' === trim( (string) ( $x['asp'] ?? '' ) ) ) { $f[] = 'welcher Aspekt reagiert hat'; }
+	return $f;
 }
 // Kurzanalyse: einmal am Tag, als Abschluss des Tages (gilt für alle, auch Admin)
 function mxse_ki_heute( $uid = 0 ) { $uid = $uid ? $uid : get_current_user_id(); if ( user_can( $uid, 'manage_options' ) ) { return false; } return wp_date( 'Y-m-d' ) === (string) get_user_meta( $uid, 'mxse_ki_tag', true ); }
@@ -144,6 +154,8 @@ add_action( 'wp_ajax_mxse', function () {
 		$h = mxse_hole( $uid, $ref ); list( $typ, $x, $se ) = $h;
 		if ( ! empty( $se['ki']['vg'] ) ) { wp_send_json_success( array( 'html' => mxse_inner( $typ, $x, $se, true ) ) ); }
 		if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
+		if ( 't' !== $typ ) { wp_send_json_error( 'Die Kurzanalyse gibt es nur bei Triggern.' ); }
+		$fe = mxse_t_fehlt( $x ); if ( $fe ) { wp_send_json_error( 'Für die Kurzanalyse fehlt noch: ' . implode( ', ', $fe ) . '.' ); }
 		if ( mxse_ki_heute( $uid ) ) { wp_send_json_error( 'Die Kurzanalyse geht einmal am Tag, als Abschluss deines Tages. Du hast sie heute schon gemacht, morgen geht es wieder.' ); }
 		$l = mxse_limit( $uid ); if ( ! $l ) { wp_send_json_error( 'Für heute reichen die Vorschläge. Morgen geht es weiter.' ); }
 		$eigen = ! empty( $se['sp'] ) || ! empty( $se['wa'] );
