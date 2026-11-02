@@ -547,7 +547,7 @@ function mxco_shortcode() {
 	if ( $anz >= 2 ) { $kz .= '<p class="mxk-small" style="margin:4px 0 0">' . ( $w === $cur ? 'Du und ' . ( $anz - 1 ) . ( 2 === $anz ? ' weitere Person sind' : ' weitere Personen sind' ) . ' gerade in dieser Woche.' : $anz . ' Personen sind gerade in dieser Woche.' ) . '</p>'; }
 	$nxt = $cur < $max ? '<b>Woche ' . ( $cur + 1 ) . '</b> öffnet am ' . esc_html( mxco_datum( $s[ $cur - 1 ] + mxco_max_sek() ) ) : '';
 	$zeile = array_filter( array( $streak >= 2 ? '&#128293; ' . (int) $streak . ' Tage dabei' : '', $nxt ) );
-	$kopf .= mxco_wochen_block( $weeks, $cur, $w ) . '<style>.mxco-hk{padding:12px 16px!important;margin:0 0 12px!important}.mxco-hk .mxk-bar{height:6px;margin:6px 0}.mxco-hk p{margin:0}</style><div class="mxk-card mxco-head mxco-hk"><div class="mxk-row"><span><b>Woche ' . $w . ' von ' . $max . '</b>' . ( $wk['pfad'] ? ' · ' . esc_html( $wk['pfad'] ) : '' ) . '</span></div>' . mxk_bar( (int) round( 100 * $cur / $max ) ) . ( $zeile ? '<p class="mxk-small">' . implode( ' · ', $zeile ) . '</p>' : '' ) . '</div>';
+	$kopf .= mxco_wochen_block( $weeks, $cur, $w ) . '<style>.mxco-hk{padding:12px 16px!important;margin:0 0 12px!important}.mxco-hk .mxk-bar{height:6px;margin:6px 0}.mxco-hk p{margin:0}.mxco-hk .mxco-hkt{font-size:20px;font-weight:800;line-height:1.25;margin:4px 0 0;color:#14112b}</style><div class="mxk-card mxco-head mxco-hk"><div class="mxk-row"><span><b>Woche ' . $w . ' von ' . $max . '</b>' . ( $anz >= 2 ? ' <span class="mxk-small">(' . (int) $anz . ' sind in dieser Woche)</span>' : '' ) . '</span></div><div class="mxco-hkt">' . esc_html( $wk['titel'] ) . '</div>' . mxk_bar( (int) round( 100 * $cur / $max ) ) . ( $zeile ? '<p class="mxk-small">' . implode( ' · ', $zeile ) . '</p>' : '' ) . '</div>';
 	// Wochenliste (Seitenspalte)
 	$cnt = mxco_counts();
 	$liste = '<details class="mxco-liste"><summary>Alle Wochen</summary>';
@@ -559,7 +559,7 @@ function mxco_shortcode() {
 	$liste .= '</ul></details>';
 	$aside = ''; // Geschenke, Erinnerung, Abzeichen und Wochenliste stehen jetzt in Mein Fortschritt
 	// Hauptspalte
-	$main = '<h2 class="mxco-titel">Woche ' . $w . ': ' . esc_html( $wk['titel'] ) . '</h2>';
+	$main = ''; // Die Überschrift der Woche steht jetzt in der Kopfkarte oben
 	if ( $w > $cur ) {
 		$main .= '<div class="mxk-card mxco-weiter"><p>Diese Woche ist für dich noch nicht geöffnet. Du kannst schon lesen, was andere geteilt haben. Schreiben und antworten kannst du, sobald du in dieser Woche bist.</p><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'woche' ) ) ) . '">Zurück zu deiner Woche ' . (int) $cur . '</a></p></div>';
 		$main .= mxco_weekbox( 'Frage dieser Woche', $wk['frage'], 'mxco-frage' );
