@@ -1247,7 +1247,9 @@ function mxtb_f1( $n ) { return null === $n ? '–' : number_format_i18n( $n, 1 
 
 // Rolle eines Feldes: e = Ergebnis (Gefühl, Trigger, Beschwerde), a = möglicher Einfluss
 function mxtb_rolle( $k, $g ) {
-	if ( in_array( $k, array( 'ern_reakt', 'be_naehe', 'be_gefuehlt', 'be_stim', 'be_gedanken', 'be_koerper', 'zy_besch', 'ko_besch', 'gf_tags' ), true ) || in_array( $g, array( 'gefuehle', 'trigger' ), true ) ) { return 'e'; }
+	if ( in_array( $k, array( 'ern_reakt', 'be_naehe', 'be_gefuehlt', 'be_stim', 'be_gedanken', 'be_koerper', 'zy_besch', 'ko_besch', 'ko_gesamt', 'gf_tags' ), true ) || in_array( $g, array( 'gefuehle', 'trigger' ), true ) ) { return 'e'; }
+	// x = weder Einfluss noch Ergebnis: Beziehung (wird täglich eingetragen und ist selbst ein Gefühl) und tägliche Praxis (fehlender Haken heißt nicht, dass sie nicht gemacht wurde)
+	if ( 'praxis' === $g || 0 === strpos( (string) $k, 'be_' ) ) { return 'x'; }
 	return 'a';
 }
 // Merkmale eines Tages: Anzeigename => array( Gruppe, Rolle ). Trigger und Zyklusphase werden hier eingerechnet.
