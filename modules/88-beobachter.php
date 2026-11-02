@@ -285,10 +285,9 @@ function mxbo_hk_html( $uid ) {
 			. '<p class="mxbo-q" style="margin:0 0 4px"><b>📝 Meine Beobachtung</b></p><textarea id="mxbo-priv-a" maxlength="1000" rows="4" placeholder="Was ist dir aufgefallen, bei dir oder bei anderen Menschen?"></textarea>'
 			. ( function_exists( 'mxax_themen' ) ? '<label class="mxbo-chk"><input type="checkbox" id="mxbo-teil-c"><span>🌍 Mit der Community teilen <small>(erscheint im Austausch bei „Aspekte“)</small></span></label>' : '' ) );
 		// Schritt 4: Wann war das? und Speichern
-		$f .= $stp( '4', 'Wann war das?', 'Standard: heute',
-			'<input type="date" id="mxbo-wann-a-d" value="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" aria-label="Datum"><p class="mxbo-hint" style="margin:0 0 10px;font-size:13px;color:#5a567a">Zum Nachtragen wählst du einen früheren Tag. Der Eintrag zählt dann für diesen Tag.</p>'
-			. '<button type="button" class="mxbo-go" data-k="a">+1 Aspektwechsel eintragen</button>' );
-		$out .= $sec( 's-neu', '✍️ Neuer Eintrag', $f );
+		$f .= '<button type="button" class="mxbo-go" data-k="a">+ Aspektwechsel / Trigger eintragen</button>';
+		$dk = '<span style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%"><span>✍️ Neuer Eintrag</span><input type="date" id="mxbo-wann-a-d" value="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" aria-label="Datum des Eintrags" style="width:auto;margin:0;padding:6px 10px;border-radius:10px;border:0;font-size:15px;font-weight:700;background:#fff;color:#1d3f9c"></span>';
+		$out .= $sec( 's-neu', $dk, $f );
 	} else {
 		$out .= $sec( 's-neu', '🌅 Start in den Tag', $stp( '1', $t1, 'nötig', $s1 ) . '<button type="button" class="mxbo-go" data-act="start">🔎 Start-Aspekt festlegen</button>' );
 	}
