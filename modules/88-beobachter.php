@@ -344,9 +344,12 @@ function mxbo_a_eintragen( $uid ) {
 	$pa = '<div class="mxbo-vp" id="mxbo-vp-a"><div class="mxbo-card hell"><h3>Verlauf</h3><div id="mxbo-vl-a">' . mxbo_verlauf_a( $uid ) . '</div></div></div>';
 	$pt = $tok ? '<div class="mxbo-vp" id="mxbo-vp-t"><div class="mxbo-card hell"><h3>⚡ Meine Trigger</h3><div id="mxbo-t-liste">' . mxbo_t_liste_html( $uid ) . '</div><p class="mxk-small" style="margin:10px 0 0">🔒 Nur du siehst sie. Sie erscheinen auch in deinem Logbuch-Verlauf.</p><p class="mxk-small" style="margin:6px 0 0">💡 Mit „Reaktions-Vorschlag“ schickst du den Text dieses einen Triggers an die KI (Claude). Das passiert nur, wenn du den Knopf drückst. Jeder Trigger bekommt einen Vorschlag.</p></div></div>' : '';
 	$js2 = '<script>(function(){var R=document.getElementById("mxbo-vt2");if(!R)return;var B=R.querySelectorAll("button");function zu(){B.forEach(function(b){b.classList.remove("on");b.setAttribute("aria-expanded","false");var p=document.getElementById("mxbo-vp-"+b.getAttribute("data-vt"));if(p)p.classList.remove("on")})}B.forEach(function(b){b.addEventListener("click",function(){var an=b.classList.contains("on");zu();if(an)return;b.classList.add("on");b.setAttribute("aria-expanded","true");var p=document.getElementById("mxbo-vp-"+b.getAttribute("data-vt"));if(p){p.classList.add("on");setTimeout(function(){try{p.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}},50)}})})})();</script>';
-	$selbst = ( function_exists( 'mxse_karte' ) ? mxse_karte( $uid ) : '' ) . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'aspekte' ) : '' );
-	return $h . $css2 . '<section class="mxbo-sec s-verl"><div class="sh">📜 Verlauf</div><div class="sb">' . $kach . $pa . $pt . '</div></section>' . $js2
-		. ( '' !== trim( $selbst ) ? '<section class="mxbo-sec s-selbst"><div class="sh">🔎 Selbsterkenntnis und Empfehlung</div><div class="sb">' . $selbst . '</div></section>' : '' );
+	return $h . $css2 . '<section class="mxbo-sec s-verl"><div class="sh">📜 Verlauf</div><div class="sb">' . $kach . $pa . $pt . '</div></section>' . $js2;
+}
+// Auswertung (Aspekte): Selbsterkenntnis mit Rückblick und Muster, dazu die passende Empfehlung
+function mxbo_a_selbst( $uid ) {
+	$selbst = ( function_exists( 'mxse_karte' ) ? mxse_karte( $uid ) : '' ) . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'aspekte' ) : '' ) . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'glaubenssaetze' ) : '' );
+	return '' !== trim( $selbst ) ? '<section class="mxbo-sec s-selbst"><div class="sh">🔎 Selbsterkenntnis und Empfehlung</div><div class="sb">' . $selbst . '</div></section>' : '';
 }
 
 function mxbo_t_wissen() {
@@ -443,7 +446,7 @@ function mxbo_s_eintragen( $uid ) {
 	$h .= '</select><a href="#" class="mxbo-wl" id="mxbo-wl">ℹ️ Ausführlich im Reiter Wissen &rsaquo;</a><p class="mxbo-msg" id="mxbo-art-m" style="display:none;color:#b3261e;font-weight:700;margin:0 0 6px">Bitte wähle zuerst die Art aus.</p><button type="button" class="mxbo-go" id="mxbo-art-go" data-k="b" style="margin-top:8px">Speichern</button>'
 		. '<script>(function(){var s=document.getElementById("mxbo-art"),g=document.getElementById("mxbo-art-go"),m=document.getElementById("mxbo-art-m");if(!s||!g||g.getAttribute("data-i"))return;g.setAttribute("data-i","1");var wl=document.getElementById("mxbo-wl");if(wl)wl.addEventListener("click",function(e){e.preventDefault();var wb=document.querySelector(".mxbo-pane[data-t=spruenge] .mxbo-sub button[data-s=wissen]");if(wb)wb.click();window.scrollTo({top:0,behavior:"smooth"})});s.addEventListener("change",function(){if(s.value){g.setAttribute("data-k",s.value);m.style.display="none"}});g.addEventListener("click",function(e){if(!s.value){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();m.style.display="block"}},true)})();</script>';
 	$h .= '</div>';
-	return $h . ( function_exists( 'mxer_historie_html' ) ? mxer_historie_html( $uid, 's' ) : '' ) . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'realitaet' ) : '' );
+	return $h . ( function_exists( 'mxer_historie_html' ) ? mxer_historie_html( $uid, 's' ) : '' );
 }
 
 function mxbo_s_wissen() {
@@ -617,8 +620,7 @@ function mxbo_glaub_pane( $uid ) {
 	$f .= '<button type="button" class="mxbo-go" data-act="gadd" style="margin:0 0 14px">Glaubenssatz speichern</button>';
 	return '<style>.mxbo-sec.s-gl{--c1:#c2417d;--c2:#f0bcd6;--c3:#fdeef5}.mxbo-gact{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}.mxbo-gact .mxbo-go{flex:1 1 140px;width:auto;margin:0;padding:10px 12px;min-height:44px;font-size:15px}.mxbo-gedit input,.mxbo-gedit textarea{width:100%;box-sizing:border-box}</style>'
 		. $sec( 's-gl', '💭 Glaubenssatz sammeln', $f )
-		. $sec( 's-selbst', '📚 Meine Glaubenssätze', '<div id="mxbo-g-liste">' . mxbo_glaub_html( $uid ) . '</div><p class="mxk-small" style="margin:10px 0 12px">🔒 Nur du siehst sie.</p>' )
-		. ( function_exists( 'mxem_karte' ) ? mxem_karte( 'glaubenssaetze' ) : '' );
+		. $sec( 's-selbst', '📚 Meine Glaubenssätze', '<div id="mxbo-g-liste">' . mxbo_glaub_html( $uid ) . '</div><p class="mxk-small" style="margin:10px 0 12px">🔒 Nur du siehst sie.</p>' );
 }
 function mxbo_fuehr_html( $uid ) {
 	$l = array_reverse( mxbo_liste( 'mxbo_v' ) ); if ( ! $l ) { return '<p class="mxbo-q">Noch kein Gespräch gespeichert.</p>'; } $h = '';
@@ -982,10 +984,10 @@ function mxbo_html() {
 		. '<div class="mxbo-nav" role="tablist"><button type="button" data-t="aspekte">🎭 Aspekte</button><button type="button" data-t="spruenge">🔀 Realitätssprünge</button>' . apply_filters( 'mxbo_nav_extra', '', $uid ) . '</div>'
 		. '<div class="mxbo-pane" data-t="aspekte">' . $sub6
 		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_bal( mxbo_a_eintragen( $uid ) ) . '</div><div class="mxbo-sp" data-s="glaub">' . mxbo_bal( mxbo_glaub_pane( $uid ) ) . '</div><div class="mxbo-sp" data-s="fuehr">' . mxbo_bal( mxbo_fuehr_pane( $uid ) ) . '</div><div class="mxbo-sp" data-s="wissen">' . mxbo_bal( mxbo_a_wissen() ) . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_bal( mxbo_a_werkzeug() ) . '</div>'
-		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-a">' . mxbo_bal( mxbo_auswertung_html( $uid, 'a' ) ) . '</div>' . ( mxbo_t_ok() ? '<div class="mxbo-card hell"><h3>⚡ Trigger-Auswertung</h3><div id="mxbo-t-aus">' . mxbo_t_aus_html( $uid ) . '</div></div>' : '' ) . '</div>' . '' . '</div>'
+		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-a">' . mxbo_bal( mxbo_auswertung_html( $uid, 'a' ) ) . '</div>' . ( mxbo_t_ok() ? '<div class="mxbo-card hell"><h3>⚡ Trigger-Auswertung</h3><div id="mxbo-t-aus">' . mxbo_t_aus_html( $uid ) . '</div></div>' : '' ) . mxbo_bal( mxbo_a_selbst( $uid ) ) . '</div>' . '' . '</div>'
 		. '<div class="mxbo-pane" data-t="spruenge">' . $sub
 		. '<div class="mxbo-sp" data-s="eintragen">' . mxbo_bal( mxbo_s_eintragen( $uid ) ) . '</div>' . ( $erl ? '<div class="mxbo-sp" data-s="erlebt">' . mxbo_bal( mxer_pane( $uid ) ) . '</div>' : '' ) . '<div class="mxbo-sp" data-s="wissen">' . mxbo_bal( mxbo_s_wissen() ) . '</div><div class="mxbo-sp" data-s="werkzeug">' . mxbo_bal( mxbo_s_werkzeug() ) . '</div>'
-		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_bal( mxbo_auswertung_html( $uid, 's' ) ) . '</div></div>' . '' . '</div>' . apply_filters( 'mxbo_panes_extra', '', $uid )
+		. '<div class="mxbo-sp" data-s="auswertung"><div class="mxbo-card hell" id="mxbo-aus-s">' . mxbo_bal( mxbo_auswertung_html( $uid, 's' ) ) . '</div>' . ( function_exists( 'mxem_karte' ) ? mxbo_bal( mxem_karte( 'realitaet' ) ) : '' ) . '</div>' . '' . '</div>' . apply_filters( 'mxbo_panes_extra', '', $uid )
 		. '<p class="mxk-small" style="text-align:center;margin:14px 0 4px">🔒 Deine Einträge sieht nur du. Nur was du selbst mit 🌍 teilst, sehen andere.</p></div>' . $js;
 }
 

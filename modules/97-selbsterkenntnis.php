@@ -67,7 +67,7 @@ function mxse_inner( $typ, $x, $se, $offen = false ) {
 		. '</details>';
 	if ( $neu ) { $h .= ! empty( $se['vo'] ) ? '<p class="mxse-vo"><b>🎯 Meine Vermutung vorher:</b> ' . mxse_txt( $se['vo'] ) . '</p>' : ''; }
 	else { $h .= mxse_ta( 'vo', '🎯 Meine Vermutung, was die Analyse sagen wird', 'Ich glaube, es geht um …', $se['vo'] ?? '', 2 ); }
-	$h .= '<p class="mxse-bt"><button type="button" class="mxse-bn ok" data-mxse="save">Speichern</button>' . ( $neu ? '' : ' <button type="button" class="mxse-bn" data-mxse="ki">💡 Kurzanalyse</button>' ) . ' <small class="mxse-m"></small></p>';
+	$h .= '<p class="mxse-bt"><button type="button" class="mxse-bn ok" data-mxse="save">Speichern</button>' . ( $neu ? '' : ( mxse_ki_heute() ? ' ' . mxse_ki_hinweis() : ' <button type="button" class="mxse-bn" data-mxse="ki">💡 Kurzanalyse (einmal am Tag, als Tagesabschluss)</button>' ) ) . ' <small class="mxse-m"></small></p>';
 	$z = $neu ? $ki : $alt;
 	if ( $neu || ! empty( $alt['as'] ) ) {
 		$h .= '<div class="mxse-ki"><p class="mxse-q"><b>2. Kurzanalyse</b></p>';
@@ -78,7 +78,7 @@ function mxse_inner( $typ, $x, $se, $offen = false ) {
 				. '<p><b>❓ Rückfrage an dich:</b> ' . mxse_txt( $ki['rf'] ?? '' ) . '</p>' . mxse_ta( 'rfa', 'Meine Antwort', 'Schreib, was dir dazu einfällt …', $se['rfa'] ?? '', 3 )
 				. '<p><b>🧪 Kleine Übung für das nächste Mal:</b> ' . mxse_txt( $ki['ue'] ?? '' ) . '</p>' . mxse_ta( 'ue_e', 'Wie ist es gelaufen?', 'Trag es hier ein, wenn du es ausprobiert hast.', $se['ue_e'] ?? '', 2 )
 				. '<p class="mxse-bt"><button type="button" class="mxse-bn ok" data-mxse="save">Speichern</button> <small class="mxse-m"></small></p>';
-		} else { $h .= '<p><button type="button" class="mxse-bn" data-mxse="ki">🪞 Vergleich, Rückfrage und Übung ergänzen</button> <small class="mxse-m"></small></p>'; }
+		} else { $h .= mxse_ki_heute() ? '<p>' . mxse_ki_hinweis() . '</p>' : '<p><button type="button" class="mxse-bn" data-mxse="ki">🪞 Vergleich, Rückfrage und Übung ergänzen</button> <small class="mxse-m"></small></p>'; }
 		$h .= '</div>';
 	}
 	foreach ( array( 'rb7' => 'Rückblick nach 7 Tagen', 'rb30' => 'Rückblick nach 30 Tagen' ) as $k => $l ) { if ( ! empty( $se[ $k ] ) ) { $h .= '<p class="mxse-vo"><b>🕐 ' . $l . ':</b> ' . mxse_txt( $se[ $k ] ) . '</p>'; } }
@@ -111,6 +111,9 @@ function mxse_kontext( $typ, $x, $se ) {
 function mxse_zeilen( $out, $keys ) {
 	$r = array(); foreach ( $keys as $k ) { if ( preg_match( '/^\s*[*\-\s]*' . preg_quote( $k, '/' ) . '\s*:\s*(.+)$/miu', (string) $out, $m ) ) { $r[ $k ] = trim( $m[1], " \t*" ); } } return $r;
 }
+// Kurzanalyse: einmal am Tag, als Abschluss des Tages (gilt für alle, auch Admin)
+function mxse_ki_heute( $uid = 0 ) { $uid = $uid ? $uid : get_current_user_id(); return wp_date( 'Y-m-d' ) === (string) get_user_meta( $uid, 'mxse_ki_tag', true ); }
+function mxse_ki_hinweis() { return '<small class="mxse-m">✅ Die Kurzanalyse für heute ist schon gemacht. Sie geht einmal am Tag, als Abschluss deines Tages. Morgen wieder.</small>'; }
 // Tageslimit für KI-Vorschläge (Admin ohne Limit)
 function mxse_limit( $uid ) {
 	$heute = wp_date( 'Y-m-d' ); $lim = get_user_meta( $uid, 'mxbo_ki_tag', true ); $lim = is_array( $lim ) ? $lim : array(); $n = (int) ( $lim[ $heute ] ?? 0 );
@@ -140,6 +143,7 @@ add_action( 'wp_ajax_mxse', function () {
 		$h = mxse_hole( $uid, $ref ); list( $typ, $x, $se ) = $h;
 		if ( ! empty( $se['ki']['vg'] ) ) { wp_send_json_success( array( 'html' => mxse_inner( $typ, $x, $se, true ) ) ); }
 		if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
+		if ( mxse_ki_heute( $uid ) ) { wp_send_json_error( 'Die Kurzanalyse geht einmal am Tag, als Abschluss deines Tages. Du hast sie heute schon gemacht, morgen geht es wieder.' ); }
 		$l = mxse_limit( $uid ); if ( ! $l ) { wp_send_json_error( 'Für heute reichen die Vorschläge. Morgen geht es weiter.' ); }
 		$eigen = ! empty( $se['sp'] ) || ! empty( $se['wa'] );
 		$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst) und mehr Selbsterkenntnis will. Sie hat " . ( 'a' === $typ ? 'einen Aspektwechsel' : 'einen Trigger' ) . " eingetragen und hat vielleicht selbst aufgeschrieben, was sie darin erkennt. Antworte auf Deutsch, per Du, warm und konkret, jede Zeile ein bis zwei Sätze mit höchstens 45 Wörtern. Format exakt, jede Zeile mit dem Namen und Doppelpunkt:\n"
@@ -156,7 +160,7 @@ add_action( 'wp_ajax_mxse', function () {
 		foreach ( $pfl as $k ) { if ( empty( $z[ $k ] ) ) { wp_send_json_error( 'Der Vorschlag kam nicht richtig an. Bitte versuche es gleich noch einmal.' ); } }
 		$k2 = array( 'vg' => mxse_kurz( $z['VERGLEICH'], 500 ), 'rf' => mxse_kurz( $z['RÜCKFRAGE'], 400 ), 'ue' => mxse_kurz( $z['ÜBUNG'], 400 ), 'tr' => mxse_kurz( $z['TREFFER'] ?? '', 400 ), 'ts' => time() );
 		if ( 'a' === $typ ) { $k2 += array( 'as' => mxse_kurz( $z['ASPEKT'], 400 ), 'be' => mxse_kurz( $z['BEOBACHTER'], 400 ), 'ws' => mxse_kurz( $z['WAHRES SELBST'], 400 ) ); }
-		mxse_aendern( $uid, $ref, function ( $se ) use ( $k2 ) { $se['ki'] = $k2; return $se; } ); mxse_zaehle( $uid, $l );
+		mxse_aendern( $uid, $ref, function ( $se ) use ( $k2 ) { $se['ki'] = $k2; return $se; } ); mxse_zaehle( $uid, $l ); update_user_meta( $uid, 'mxse_ki_tag', wp_date( 'Y-m-d' ) );
 		$h = mxse_hole( $uid, $ref ); wp_send_json_success( array( 'html' => mxse_inner( $h[0], $h[1], $h[2], true ) ) );
 	}
 	wp_send_json_error();
