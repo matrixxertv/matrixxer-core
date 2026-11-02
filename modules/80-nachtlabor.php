@@ -279,26 +279,26 @@ function mxnl_aus_html( $uid, $p = 'w', $o = 0, $huelle = true ) {
 	$sw = '<div class="mxnl-ap">'; foreach ( array( 'w' => 'Woche', 'm' => 'Monat', 'j' => 'Jahr', 'g' => 'Gesamt' ) as $k => $t ) { $sw .= '<button type="button" data-nap="' . $k . '" data-o="0"' . ( $k === $p ? ' class="on"' : '' ) . '>' . $t . '</button>'; } $sw .= '</div>';
 	if ( 'g' !== $p ) { $sw .= '<div class="mxnl-an"><button type="button" data-nap="' . $p . '" data-o="' . ( $o + 1 ) . '" aria-label="Früher">‹</button><b>' . esc_html( $lab ) . '</b><button type="button" data-nap="' . $p . '" data-o="' . max( 0, $o - 1 ) . '"' . ( 0 === $o ? ' disabled' : '' ) . ' aria-label="Später">›</button></div>'; }
 	// 1) Überblick
-	if ( $pv ) { $d = $n1 - $n0; $ue = '<div class="mxnl-kp"><div><b>' . $n1 . '</b><small>' . esc_html( $kurz ) . '</small></div><div><b>' . $n0 . '</b><small>' . esc_html( $pv[3] ) . '</small></div><div><b>' . ( $d > 0 ? '+' : '' ) . $d . '</b><small>Unterschied</small></div></div>'; }
-	else { $ue = '<div class="mxnl-kp"><div><b>' . count( $rows ) . '</b><small>Einträge gesamt</small></div><div><b>' . $n1 . '</b><small>Tage mit Traum</small></div><div><b>' . ( $tn ? (int) round( 100 * $n1 / $tn ) : 0 ) . ' %</b><small>Erinnerungsquote</small></div></div>'; }
-	$ue .= '<p class="mxnl-s">An <b>' . $n1 . ( $tn ? ' von ' . $tn : '' ) . ' Tagen</b> hast du dich an einen Traum erinnert' . ( $tn ? ' (' . (int) round( 100 * $n1 / $tn ) . ' %)' : '' ) . '.</p>';
-	$out = $css . $sw . $sec( 's-neu', '📊 Dein Überblick', $ue );
+	$nein = max( 0, $tn - $n1 ); $qt = $tn ? (int) round( 100 * $n1 / $tn ) : 0;
+	$ue = '<div class="mxnl-kp"><div><b>' . $n1 . '</b><small>Tage erinnert</small></div><div><b>' . $nein . '</b><small>Tage nicht erinnert</small></div><div><b>' . $qt . ' %</b><small>Erinnerungsquote</small></div></div>';
+	$out = $css . $sw . $sec( 's-neu', '📊 Traumerinnerung', $ue );
 	// 2) Träume
 	$za = array(); $ks = 0; $kn = 0; foreach ( $rows as $r ) { if ( 'nichts' === $r->art ) { continue; } $nm = $arten[ $r->art ] ?? $r->art; $za[ $nm ] = ( $za[ $nm ] ?? 0 ) + 1; if ( (int) $r->klarheit > 0 ) { $ks += (int) $r->klarheit; $kn++; } }
-	arsort( $za ); $tr = '';
-	if ( $za ) { $tr .= '<p class="mxnl-s">Das hast du erlebt:</p>' . ( function_exists( 'mxbo_balken' ) ? mxbo_balken( $za ) : '' ); if ( $kn ) { $tr .= '<p class="mxnl-s" style="margin-top:10px">Die Erinnerung war im Schnitt <b>' . number_format_i18n( $ks / $kn, 1 ) . ' von 5</b> klar.</p>'; } }
+	if ( $nein > 0 ) { $za['Nicht erinnert'] = $nein; } arsort( $za ); $tr = '';
+	if ( $za ) { $tr .= ( function_exists( 'mxbo_balken' ) ? mxbo_balken( $za ) : '' ); if ( $kn ) { $tr .= '<p class="mxnl-s" style="margin-top:10px">Die Erinnerung war im Schnitt <b>' . number_format_i18n( $ks / $kn, 1 ) . ' von 5</b> klar.</p>'; } }
 	else { $tr = '<p class="mxnl-s">In diesem Zeitraum gibt es noch keine Träume.</p>'; }
-	$out .= $sec( 's-heute', '✍️ Deine Träume', $tr );
+	$out .= $sec( 's-heute', '✍️ Arten von Träumen', $tr );
 	// 3) Intentionen
 	$vall = function_exists( 'mxtr_vorsaetze' ) ? (array) mxtr_vorsaetze( $uid, 400 ) : array(); $vf = array(); foreach ( $vall as $v ) { if ( $v->tag >= $von && $v->tag <= $bis ) { $vf[] = $v; } }
 	$vn = count( $vf ); $ok = 0; $mit = 0; $byart = array(); $vt = function_exists( 'mxtr_vtypen' ) ? mxtr_vtypen() : array();
 	foreach ( $vf as $v ) { if ( null !== $v->erfolg ) { $mit++; if ( $v->erfolg ) { $ok++; } $k = $vt[ $v->art ] ?? $v->art; $byart[ $k ] = $byart[ $k ] ?? array( 0, 0 ); $byart[ $k ][1]++; if ( $v->erfolg ) { $byart[ $k ][0]++; } } }
-	$in = '';
+	$in = ''; $sa = array(); foreach ( $vf as $v ) { $k = $vt[ $v->art ] ?? $v->art; $sa[ $k ] = ( $sa[ $k ] ?? 0 ) + 1; } arsort( $sa );
+	$in .= '<div class="mxnl-kp"><div><b>' . $vn . '</b><small>' . ( 1 === $vn ? 'Intention gesetzt' : 'Intentionen gesetzt' ) . '</small></div><div><b>' . $ok . '</b><small>geklappt</small></div><div><b>' . ( $mit ? (int) round( 100 * $ok / $mit ) : 0 ) . ' %</b><small>Trefferquote</small></div></div>';
 	if ( $vn ) {
-		$in .= '<p class="mxnl-s">Du hast <b>' . $vn . ( 1 === $vn ? ' Intention' : ' Intentionen' ) . '</b> gesetzt' . ( $mit ? ', davon haben <b>' . $ok . ' von ' . $mit . '</b> geklappt (' . (int) round( 100 * $ok / $mit ) . ' %)' : '' ) . '.</p>';
-		if ( $byart ) { uasort( $byart, function ( $a, $b ) { return array( $b[0] / $b[1], $b[1] ) <=> array( $a[0] / $a[1], $a[1] ); } ); $kb = key( $byart ); $in .= '<p class="mxnl-s">🏆 Am besten wirkt bei dir: <b>' . esc_html( $kb ) . '</b> (' . (int) $byart[ $kb ][0] . ' von ' . (int) $byart[ $kb ][1] . ').</p>'; }
-		$in .= ( function_exists( 'mxtr_vorsatz_auswertung' ) ? mxtr_vorsatz_auswertung( $vall ) : '' ) . ( function_exists( 'mxtr_vorsatz_verlauf' ) ? mxtr_vorsatz_verlauf( $vf ) : '' );
-	} else { $in = '<p class="mxnl-s">In diesem Zeitraum hast du keine Intention gesetzt.</p>' . ( function_exists( 'mxtr_vorsatz_auswertung' ) ? mxtr_vorsatz_auswertung( $vall ) : '' ); }
+		if ( function_exists( 'mxbo_balken' ) ) { $in .= '<p class="mxnl-s"><b>Arten der Intention</b></p>' . mxbo_balken( $sa ); }
+		if ( $byart ) { uasort( $byart, function ( $a, $b ) { return array( $b[0] / $b[1], $b[1] ) <=> array( $a[0] / $a[1], $a[1] ); } ); $kb = key( $byart ); $in .= '<p class="mxnl-s">🏆 Am besten geklappt: <b>' . esc_html( $kb ) . '</b> (' . (int) $byart[ $kb ][0] . ' von ' . (int) $byart[ $kb ][1] . ')</p>'; }
+		$in .= function_exists( 'mxtr_vorsatz_verlauf' ) ? mxtr_vorsatz_verlauf( $vf ) : '';
+	}
 	$out .= $sec( 's-int', '🌙 Deine Intentionen', $in );
 	// 4) Traumzeichen und Reality Checks
 	$zeilen = array(); $zc = function ( $slug ) use ( $wpdb, $uid, $von, $bis ) { if ( ! function_exists( 'mxz_t' ) ) { return 0; } return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler=%s AND art='a' AND wert>0 AND tag>=%s AND tag<=%s", $uid, $slug, $von, $bis ) ); };
