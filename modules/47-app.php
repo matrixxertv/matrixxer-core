@@ -666,7 +666,7 @@ function mxa_bereich_html( $uid ) {
 	$h .= mxco_kacheln( 'mxa-ber-k', array_merge( $an_k, array(
 		array( 'k' => 'stat', 'i' => '📊', 't' => 'Statistik', 's' => 'Heute, 7 Tage, insgesamt', 'h' => function_exists( 'mxtg_fortschritt_html' ) ? mxtg_fortschritt_html( $uid ) : '' ),
 		array( 'k' => 'traum', 'i' => '🌙', 't' => 'Träume', 's' => 'Traumkurve, Woche und Monat', 'h' => $traum ),
-		array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Was fällt auf?', 'h' => $logb ),
+		array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Auswertung', 'h' => $logb ),
 		array( 'k' => 'woche', 'i' => '📅', 't' => 'Meine Woche', 's' => '52 Wochen Programm', 'h' => mxa_bereich_woche_html( $uid ) ),
 		array( 'k' => 'uebungen', 'i' => '🧘', 't' => 'Meine Übungen', 's' => 'Zähler im Verlauf', 'h' => $ueb ),
 		array( 'k' => 'dank', 'i' => '🙏', 't' => 'Dankbarkeit', 's' => 'Zähler und Logbuch', 'h' => function_exists( 'mxz_dank_liste_html' ) ? mxz_dank_liste_html( $uid, true ) : '' ),

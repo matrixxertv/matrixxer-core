@@ -479,7 +479,7 @@ function mxtb_html( $uid ) {
 	$h = mxtb_css() . '<div class="mxtb"><h2 style="margin:0 0 4px">🔒 Logbuch</h2><p class="mxk-small" style="margin:0 0 14px">Dein Tagebuch, dein Körper, deine Muster. Nur für dich: Kein anderer Mensch sieht diese Einträge, auch nicht im Admin-Bereich.</p>';
 	if ( isset( $m[ $meld ] ) ) { $h .= '<p class="' . ( 'leer' === $meld ? 'mxk-fehler' : 'mxk-msg' ) . '">' . esc_html( $m[ $meld ] ) . '</p>'; }
 	$vh = '';
-	if ( 'verlauf' === $v ) { $vh = mxtb_verlauf(); } elseif ( 'muster' === $v ) { $vh = mxtb_muster(); } elseif ( 'einst' === $v ) { $vh = mxtb_einstellungen(); } else { $v = ''; }
+	if ( 'verlauf' === $v || 'muster' === $v ) { $v = 'muster'; $vh = mxtb_muster(); } elseif ( false ) { $vh = mxtb_muster(); } elseif ( 'einst' === $v ) { $vh = mxtb_einstellungen(); } else { $v = ''; }
 	$em = ''; if ( false && function_exists( 'mxem_hinweis_themen' ) ) { $an = (array) ( mxtb_set()['an'] ?? array() ); $t = array(); if ( in_array( 'koerper', $an, true ) ) { $t[] = 'koerper'; } if ( in_array( 'beziehung', $an, true ) ) { $t[] = 'beziehung'; } if ( in_array( 'zyklus', $an, true ) ) { $t[] = 'zyklus'; $t[] = 'intimitaet'; } $em = mxem_hinweis_themen( $t ); }
 	return $h . mxtb_formular( $vh, $v ) . $em . '</div>';
 }
@@ -720,7 +720,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 		$kg .= '<button type="button" class="mxtb-k' . ( $kk[0] === $p0 ? ' on' : '' ) . '" data-p="' . esc_attr( $kk[0] ) . '"><i class="ic">' . $kk[1] . '</i><span>' . esc_html( $kk[2] ) . '</span>' . ( $kk[3] ? '<i class="mxtb-dot" title="Für diesen Tag eingetragen"></i>' : '' ) . '</button>';
 	}
 	$kg .= '<div class="mxtb-sm">';
-	foreach ( array( 'verlauf' => '📈 Verlauf', 'muster' => '🔍 Was fällt auf?', 'einst' => '⚙️ Einstellung' ) as $vk => $vx ) { $kg .= '<button type="button" class="mxtb-k v mxtb-s' . ( $vk === $v ? ' on' : '' ) . '" data-v="' . $vk . '" data-u="' . esc_url( mxtb_url( array( 'v' => $vk ) ) ) . '"><span>' . esc_html( $vx ) . '</span></button>'; }
+	foreach ( array( 'muster' => '📊 Auswertung', 'einst' => '⚙️ Einstellung' ) as $vk => $vx ) { $kg .= '<button type="button" class="mxtb-k v mxtb-s' . ( $vk === $v ? ' on' : '' ) . '" data-v="' . $vk . '" data-u="' . esc_url( mxtb_url( array( 'v' => $vk ) ) ) . '"><span>' . esc_html( $vx ) . '</span></button>'; }
 	$kg .= '</div>';
 	$kg .= '</div><div class="mxk-card" id="mxtb-fc" style="display:' . ( '' === $v ? 'block' : 'none' ) . '">';
 	$h = str_replace( '@@KACHELN@@', $kg, $h );
@@ -1229,7 +1229,7 @@ function mxtb_verlauf() {
 	if ( ! $e ) { return '<div class="mxk-card"><p>Hier erscheinen deine Einträge, sobald du den ersten gespeichert hast.</p></div>'; }
 	$alle = isset( $_GET['alle'] ); $n = 0; $h = '<p class="mxk-small" style="margin:0 0 6px">Tipp auf einen Tag, um ihn ganz zu öffnen.</p>';
 	foreach ( $e as $d => $x ) {
-		if ( ! $alle && ++$n > 60 ) { $h .= '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtb_url( array( 'v' => 'verlauf', 'alle' => 1 ) ) ) . '">Alle Einträge zeigen</a></p>'; break; }
+		if ( ! $alle && ++$n > 60 ) { $h .= '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtb_url( array( 'v' => 'muster', 'alle' => 1 ) ) ) . '">Alle Einträge zeigen</a></p>'; break; }
 		$ph = mxtb_phase( $d, $s ); list( $kurz, $voll ) = mxtb_verlauf_tag( $x, $s ); if ( in_array( $d, $s['in'], true ) ) { $voll .= '<p class="mxtb-vz"><b>Zyklus</b> intim gewesen</p>'; }
 		$b = ''; if ( ! empty( $x['st'] ) ) { $b .= '<span class="mxtb-vb">Stimmung ' . (int) $x['st'] . '/5</span>'; } if ( ! empty( $x['en'] ) ) { $b .= '<span class="mxtb-vb">Energie ' . (int) $x['en'] . '/5</span>'; }
 		$h .= '<details class="mxtb-vk"><summary><span class="mxtb-vs"><b>' . esc_html( date_i18n( 'D, j. F Y', strtotime( $d . ' 12:00' ) ) ) . '</b>' . ( $ph ? '<small>Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( $pn[ $ph['phase'] ] ) . '</small>' : '' ) . ( $b ? '<span class="mxtb-vbs">' . $b . '</span>' : '' ) . $kurz . '</span></summary>' . ( '' !== $voll ? $voll : '<p class="mxk-small">Nur Stimmung und Energie eingetragen.</p>' )
@@ -1539,41 +1539,73 @@ function mxtb_ki_karte() {
 	$h .= '<script>(function(){var b=document.getElementById("mxtb-ki-b");if(!b)return;b.addEventListener("click",function(){var t=document.getElementById("mxtb-ki-t"),m=document.getElementById("mxtb-ki-m");b.disabled=true;m.textContent="Die KI schreibt gerade … das dauert etwa eine halbe Minute.";var f=new FormData();f.append("action","mxtb_ki");f.append("_ajax_nonce",b.getAttribute("data-n"));fetch("' . esc_js( admin_url( 'admin-ajax.php' ) ) . '",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){t.innerHTML=j.data.html+"<p class=\\"mxk-small\\">Stand: "+j.data.stand+"</p>";m.textContent="";b.style.display="none"}else{m.textContent=(j&&j.data)?j.data:"Das hat nicht geklappt.";b.disabled=false}}).catch(function(){m.textContent="Keine Verbindung. Bitte versuche es noch einmal.";b.disabled=false})})})();</script></div>';
 	return $h;
 }
-// Was fällt auf? Einfach: ein paar klare Sätze statt Tabellen. Die ausführlichen Tabellen (mxtb_muster_alt) werden nicht mehr gezeigt.
+// Auswertung: Zyklus zuerst (wie fühle ich mich in welcher Phase), dann was sonst auffällt, dann der Verlauf (Kurve und alle Tage).
+function mxtb_kurve() {
+	$e = mxtb_eintraege(); $heute = strtotime( current_time( 'Y-m-d' ) . ' 12:00' ); $px = 8; $py = 8; $pts = array( 'st' => array(), 'en' => array() ); $n = 0;
+	for ( $i = 29; $i >= 0; $i-- ) {
+		$d = gmdate( 'Y-m-d', $heute - $i * 86400 ); $x = $px + ( 300 - 2 * $px ) * ( 29 - $i ) / 29;
+		foreach ( array( 'st', 'en' ) as $k ) { $v = (int) ( $e[ $d ][ $k ] ?? 0 ); if ( $v >= 1 && $v <= 5 ) { $pts[ $k ][] = array( round( $x, 1 ), round( $py + ( 100 - 2 * $py ) * ( 5 - $v ) / 4, 1 ) ); $n++; } }
+	}
+	if ( $n < 3 ) { return ''; }
+	$s = '<svg viewBox="0 0 300 100" role="img" aria-label="Stimmung und Energie der letzten 30 Tage" style="width:100%;height:auto;display:block;background:#fff;border:1px solid #e3defa;border-radius:12px">';
+	for ( $g = 1; $g <= 5; $g++ ) { $y = $py + ( 100 - 2 * $py ) * ( 5 - $g ) / 4; $s .= '<line x1="8" x2="292" y1="' . $y . '" y2="' . $y . '" stroke="#ece8fa" stroke-width="1"/>'; }
+	foreach ( array( 'st' => '#7c4dff', 'en' => '#d9a21f' ) as $k => $c ) {
+		if ( ! $pts[ $k ] ) { continue; } $l = array(); foreach ( $pts[ $k ] as $p ) { $l[] = $p[0] . ',' . $p[1]; }
+		$s .= '<polyline fill="none" stroke="' . $c . '" stroke-width="2" stroke-linejoin="round" points="' . implode( ' ', $l ) . '"/>';
+		foreach ( $pts[ $k ] as $p ) { $s .= '<circle cx="' . $p[0] . '" cy="' . $p[1] . '" r="2.6" fill="' . $c . '"/>'; }
+	}
+	return $s . '</svg><p class="mxk-small" style="margin:6px 0 10px"><b style="color:#7c4dff">● Stimmung</b> &nbsp; <b style="color:#b8860b">● Energie</b> &nbsp; letzte 30 Tage (oben = gut, unten = niedrig)</p>';
+}
 function mxtb_muster() {
-	$d = mxtb_muster_daten();
-	if ( $d['n'] < 7 ) { return mxtb_muster_alt(); }
-	$pkt = function ( $x ) { return number_format_i18n( abs( $x ), 1 ); };
-	$gut = array(); $schl = array();
-	foreach ( $d['vergleich'] as $r ) {
-		if ( 'a' !== ( $r['rolle'] ?? 'a' ) || abs( $r['diff'] ) < 0.3 ) { continue; }
-		$satz = 'An Tagen mit <b>' . esc_html( $r['txt'] ) . '</b> lagen Stimmung und Energie im Schnitt ' . $pkt( $r['diff'] ) . ' Punkte ' . ( $r['diff'] > 0 ? 'höher' : 'tiefer' ) . ' <span class="mxk-small">(' . (int) $r['mit'][2] . ' Tage mit, ' . (int) $r['ohne'][2] . ' ohne)</span>';
-		if ( $r['diff'] > 0 ) { $gut[] = $satz; } else { $schl[] = $satz; }
-	}
-	$gut = array_slice( $gut, 0, 3 ); $schl = array_slice( $schl, 0, 3 ); $kb = array();
-	foreach ( array_slice( $d['kombi'], 0, 3 ) as $r ) {
-		$kb[] = 'An Tagen mit <b>' . esc_html( $r['a'] ) . '</b> kam <b>' . esc_html( $r['b'] ) . '</b> ' . esc_html( $r['ri'] ) . ' vor <span class="mxk-small">(' . (int) $r['mit'][0] . ' von ' . (int) $r['mit'][1] . ' Tagen, sonst ' . (int) $r['ohne'][0] . ' von ' . (int) $r['ohne'][1] . ')</span>';
-	}
-	$zy = '';
-	if ( $d['phasen'] ) {
-		$pn = mxtb_phasen(); $ok = array_filter( $d['phasen'], function ( $r ) { return $r['tage'] >= 3 && null !== $r['st']; } );
-		if ( count( $ok ) >= 2 ) {
-			uasort( $ok, function ( $a, $b ) { return $b['st'] <=> $a['st']; } ); $hoch = array_key_first( $ok ); $tief = array_key_last( $ok );
-			if ( $ok[ $hoch ]['st'] - $ok[ $tief ]['st'] >= 0.3 ) { $zy = 'Deine Stimmung ist in der Phase <b>' . esc_html( $pn[ $hoch ] ) . '</b> am höchsten (Ø ' . mxtb_f1( $ok[ $hoch ]['st'] ) . ') und in der Phase <b>' . esc_html( $pn[ $tief ] ) . '</b> am niedrigsten (Ø ' . mxtb_f1( $ok[ $tief ]['st'] ) . ').'; }
+	$d = mxtb_muster_daten(); $s = mxtb_set();
+	$css = '<style>.mxtb-fb{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #e3defa}.mxtb-fb>b{display:block;margin:0 0 6px;font-size:16px;color:#14112b}.mxtb-fb ul{margin:0;padding-left:20px}.mxtb-fb li{margin:0 0 8px;line-height:1.45;color:#14112b}'
+		. '.mxtb-zp{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #e3defa;border-left-width:6px}.mxtb-zp h4{margin:0 0 6px!important;font-size:16px!important;color:#14112b}.mxtb-zp h4 small{font-weight:500;color:#6b6786}.mxtb-zp p{margin:4px 0 0;font-size:14.5px;line-height:1.4;color:#14112b}'
+		. '.mxtb-zb{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:14px;color:#14112b}.mxtb-zb>span:first-child{width:74px;flex:none}.mxtb-zb>i{flex:1;height:9px;border-radius:99px;background:#e9e5f7;overflow:hidden;display:block}.mxtb-zb>i>em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#4b2fd0)}.mxtb-zb>b{width:30px;text-align:right;flex:none;margin:0;font-size:14px}.mxtb-zb.e>i>em{background:linear-gradient(90deg,#f0c14b,#d9a21f)}</style>';
+	$h = $css;
+	if ( $d['n'] < 7 ) { $h .= mxtb_muster_alt(); }
+	else {
+		$pkt = function ( $x ) { return number_format_i18n( abs( $x ), 1 ); };
+		$h .= '<div class="mxk-card"><h3 style="margin:0 0 4px">📊 Auswertung</h3><p class="mxk-small" style="margin:0 0 12px">Aus <b>' . (int) $d['n'] . '</b> Tagen · im Schnitt Stimmung <b>' . mxtb_f1( $d['gesamt'][0] ) . '</b> und Energie <b>' . mxtb_f1( $d['gesamt'][1] ) . '</b> (von 5)</p>';
+		// 1. Zyklus
+		if ( mxtb_ein( 'zyklus', $s ) && ! empty( $s['zyk'] ) ) {
+			$pn = mxtb_phasen(); $col = array( 'periode' => '#c0392b', 'vor' => '#2e9e5b', 'eisprung' => '#e0a93a', 'nach1' => '#3b82c4', 'nach2' => '#7c4dff', 'vorper' => '#d9822b' );
+			$h .= '<h4 style="margin:4px 0 6px;font-size:17px">🌙 So fühlst du dich in deinem Zyklus</h4>';
+			if ( ! $d['phasen'] ) { $h .= '<p class="mxk-small">Dafür braucht es deine Periodenstarts im Zyklus-Bereich. Sobald Einträge zu den Phasen da sind, siehst du hier, wie du dich in jeder Phase fühlst.</p>'; }
+			else {
+				$ok = array_filter( $d['phasen'], function ( $r ) { return $r['tage'] >= 3 && null !== $r['st']; } );
+				if ( count( $ok ) >= 2 ) { uasort( $ok, function ( $a, $b ) { return $b['st'] <=> $a['st']; } ); $hoch = array_key_first( $ok ); $tief = array_key_last( $ok ); if ( $ok[ $hoch ]['st'] - $ok[ $tief ]['st'] >= 0.3 ) { $h .= '<p style="margin:0 0 10px">Am besten fühlst du dich in der Phase <b>' . esc_html( $pn[ $hoch ] ) . '</b> (Stimmung Ø ' . mxtb_f1( $ok[ $hoch ]['st'] ) . '), am schwersten in der Phase <b>' . esc_html( $pn[ $tief ] ) . '</b> (Ø ' . mxtb_f1( $ok[ $tief ]['st'] ) . ').</p>'; } }
+				$bar = function ( $l, $v, $cl ) { return null === $v ? '' : '<div class="mxtb-zb ' . $cl . '"><span>' . $l . '</span><i><em style="width:' . round( 20 * max( 0, min( 5, $v ) ) ) . '%"></em></i><b>' . mxtb_f1( $v ) . '</b></div>'; };
+				foreach ( $pn as $pk => $pname ) {
+					if ( empty( $d['phasen'][ $pk ] ) ) { continue; } $r = $d['phasen'][ $pk ];
+					$h .= '<div class="mxtb-zp" style="border-left-color:' . esc_attr( $col[ $pk ] ?? '#7c4dff' ) . '"><h4>' . esc_html( $pname ) . ' <small>· ' . (int) $r['tage'] . ' Tag' . ( 1 === (int) $r['tage'] ? '' : 'e' ) . ( $r['tage'] < 3 ? ', noch zu wenig für eine sichere Aussage' : '' ) . '</small></h4>' . $bar( 'Stimmung', $r['st'], 's' ) . $bar( 'Energie', $r['en'], 'e' );
+					foreach ( array( 'Gefühle' => '💗 Oft', 'Beschwerden' => '🩹 Beschwerden', 'Trigger durch' => '⚡ Trigger durch' ) as $zk => $zl ) { if ( empty( $r['z'][ $zk ] ) ) { continue; } $t = array(); foreach ( $r['z'][ $zk ] as $w => $c ) { $t[] = esc_html( $w ) . ( $c > 1 ? ' (' . (int) $c . ')' : '' ); } $h .= '<p>' . $zl . ': ' . implode( ', ', $t ) . '</p>'; }
+					$h .= '</div>';
+				}
+			}
 		}
+		// 2. Was sonst auffällt
+		$gut = array(); $schl = array();
+		foreach ( $d['vergleich'] as $r ) {
+			if ( 'a' !== ( $r['rolle'] ?? 'a' ) || abs( $r['diff'] ) < 0.3 ) { continue; }
+			$satz = 'An Tagen mit <b>' . esc_html( $r['txt'] ) . '</b> lagen Stimmung und Energie im Schnitt ' . $pkt( $r['diff'] ) . ' Punkte ' . ( $r['diff'] > 0 ? 'höher' : 'tiefer' ) . ' <span class="mxk-small">(' . (int) $r['mit'][2] . ' Tage mit, ' . (int) $r['ohne'][2] . ' ohne)</span>';
+			if ( $r['diff'] > 0 ) { $gut[] = $satz; } else { $schl[] = $satz; }
+		}
+		$gut = array_slice( $gut, 0, 3 ); $schl = array_slice( $schl, 0, 3 ); $kb = array();
+		foreach ( array_slice( $d['kombi'], 0, 3 ) as $r ) { $kb[] = 'An Tagen mit <b>' . esc_html( $r['a'] ) . '</b> kam <b>' . esc_html( $r['b'] ) . '</b> ' . esc_html( $r['ri'] ) . ' vor <span class="mxk-small">(' . (int) $r['mit'][0] . ' von ' . (int) $r['mit'][1] . ' Tagen, sonst ' . (int) $r['ohne'][0] . ' von ' . (int) $r['ohne'][1] . ')</span>'; }
+		$blk = function ( $icon, $titel, $liste, $farbe ) { if ( ! $liste ) { return ''; } $o = '<div class="mxtb-fb" style="border-left:5px solid ' . $farbe . '"><b>' . $icon . ' ' . esc_html( $titel ) . '</b><ul>'; foreach ( $liste as $l ) { $o .= '<li>' . $l . '</li>'; } return $o . '</ul></div>'; };
+		$inh = $blk( '✅', 'Das tut dir gut', $gut, '#2e9e5b' ) . $blk( '⚠️', 'Das zieht dich eher runter', $schl, '#d9822b' ) . $blk( '🔗', 'Das hängt zusammen', $kb, '#7c4dff' );
+		if ( '' !== $inh ) { $h .= '<h4 style="margin:14px 0 6px;font-size:17px">🔍 Was sonst auffällt</h4>' . $inh; }
+		$h .= '<p class="mxk-small" style="margin:6px 0 0">Das sind Zählungen aus deinen eigenen Einträgen. Sie zeigen, was zusammen auftritt, nicht sicher, was die Ursache ist. Was du jeden Tag gleich machst (zum Beispiel immer dieselben Mittel), lässt sich nicht vergleichen und taucht deshalb nicht auf.</p></div>';
+		$h .= mxtb_ki_karte();
 	}
-	$blk = function ( $icon, $titel, $liste, $farbe ) { if ( ! $liste ) { return ''; } $o = '<div class="mxtb-fb" style="border-left:5px solid ' . $farbe . '"><b>' . $icon . ' ' . esc_html( $titel ) . '</b><ul>'; foreach ( $liste as $l ) { $o .= '<li>' . $l . '</li>'; } return $o . '</ul></div>'; };
-	$css = '<style>.mxtb-fb{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #e3defa}.mxtb-fb b{display:block;margin:0 0 6px;font-size:16px;color:#14112b}.mxtb-fb ul{margin:0;padding-left:20px}.mxtb-fb li{margin:0 0 8px;line-height:1.45;color:#14112b}</style>';
-	$h = $css . '<div class="mxk-card"><h3 style="margin:0 0 4px">Das fällt auf</h3><p class="mxk-small" style="margin:0 0 12px">Aus <b>' . (int) $d['n'] . '</b> Tagen · im Schnitt Stimmung <b>' . mxtb_f1( $d['gesamt'][0] ) . '</b> und Energie <b>' . mxtb_f1( $d['gesamt'][1] ) . '</b> (von 5)</p>';
-	$inh = $blk( '✅', 'Das tut dir gut', $gut, '#2e9e5b' ) . $blk( '⚠️', 'Das zieht dich eher runter', $schl, '#d9822b' ) . $blk( '🔗', 'Das hängt zusammen', $kb, '#7c4dff' ) . $blk( '🌙', 'Dein Zyklus', $zy ? array( $zy ) : array(), '#5b34d1' );
-	$h .= '' !== $inh ? $inh : '<p>Noch keine klaren Muster. Trag weiter ein, nach ein paar Wochen werden sie deutlicher.</p>';
-	$h .= '<p class="mxk-small" style="margin:6px 0 0">Das sind Zählungen aus deinen eigenen Einträgen. Sie zeigen, was zusammen auftritt, nicht sicher, was die Ursache ist.</p></div>';
-	return $h . mxtb_ki_karte();
+	// 3. Verlauf: Kurve und alle Tage
+	$h .= '<div class="mxk-card"><h3 style="margin:0 0 8px">📈 Verlauf</h3>' . mxtb_kurve() . '<details class="mxtb-det"' . ( isset( $_GET['alle'] ) ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:16px">📅 Alle Tage ansehen</summary><div style="margin-top:10px">' . mxtb_verlauf() . '</div></details></div>';
+	return $h;
 }
 function mxtb_muster_alt() {
 	$d = mxtb_muster_daten();
-	if ( $d['n'] < 7 ) { return '<div class="mxk-card"><h3>Was fällt auf?</h3><p>Dafür brauche ich noch etwas mehr Daten. Du hast <b>' . (int) $d['n'] . '</b> Tag(e) mit Stimmung oder Energie eingetragen. Ab etwa 7 Tagen gibt es erste Hinweise, wirklich aussagekräftig wird es nach 3 bis 4 Wochen. Beim Zyklus nach zwei bis drei Zyklen.</p><p class="mxk-small">Tipp: Trage jeden Tag wenigstens Stimmung und Energie ein, das dauert nur eine Sekunde.</p></div>'; }
-	$h = '<div class="mxk-card"><h3>Was fällt auf?</h3><p>Aus <b>' . (int) $d['n'] . '</b> Tagen. Im Schnitt: Stimmung <b>' . mxtb_f1( $d['gesamt'][0] ) . '</b>, Energie <b>' . mxtb_f1( $d['gesamt'][1] ) . '</b> (von 5).</p><p class="mxk-small">Das sind Zählungen und Durchschnitte aus deinen eigenen Einträgen. Sie zeigen, was zusammen auftritt, aber nicht sicher, was die Ursache ist. Ein Hinweis ist kein Beweis, und bei gesundheitlichen Fragen gehört die Deutung in ärztliche Hände.</p></div>';
+	if ( $d['n'] < 7 ) { return '<div class="mxk-card"><h3>📊 Auswertung</h3><p>Dafür brauche ich noch etwas mehr Daten. Du hast <b>' . (int) $d['n'] . '</b> Tag(e) mit Stimmung oder Energie eingetragen. Ab etwa 7 Tagen gibt es erste Hinweise, wirklich aussagekräftig wird es nach 3 bis 4 Wochen. Beim Zyklus nach zwei bis drei Zyklen.</p><p class="mxk-small">Tipp: Trage jeden Tag wenigstens Stimmung und Energie ein, das dauert nur eine Sekunde.</p></div>'; }
+	$h = '<div class="mxk-card"><h3>📊 Auswertung</h3><p>Aus <b>' . (int) $d['n'] . '</b> Tagen. Im Schnitt: Stimmung <b>' . mxtb_f1( $d['gesamt'][0] ) . '</b>, Energie <b>' . mxtb_f1( $d['gesamt'][1] ) . '</b> (von 5).</p><p class="mxk-small">Das sind Zählungen und Durchschnitte aus deinen eigenen Einträgen. Sie zeigen, was zusammen auftritt, aber nicht sicher, was die Ursache ist. Ein Hinweis ist kein Beweis, und bei gesundheitlichen Fragen gehört die Deutung in ärztliche Hände.</p></div>';
 	$intro = $h; $h = '';
 	if ( $d['phasen'] ) {
 		$pn = mxtb_phasen();
