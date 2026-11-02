@@ -570,19 +570,24 @@ function mxbo_glaub_html( $uid ) {
 }
 function mxbo_glaub_pane( $uid ) {
 	$w = mxbo_aspekte(); $st = array( '1', '2', '3', '4', '5' );
-	return '<div class="mxbo-card"><h3>💭 Glaubenssatz sammeln</h3><small>Zu jedem Thema glauben verschiedene Aspekte Verschiedenes. Wähle ein Thema (zum Beispiel Geld), den Aspekt, der gerade spricht, und schreib seinen Satz auf, zum Beispiel „Geld ist schwer zu verdienen“. Zum selben Thema kannst du später weitere Aspekte ergänzen.</small>'
-		. '<p class="mxbo-q" style="margin:8px 0 4px"><b>Zu welchem Thema?</b></p>' . mxbo_select( 'mxbo-g-th', mxbo_glaub_themen(), 'Thema auswählen …' ) . '<input type="text" id="mxbo-g-th-e" maxlength="200" placeholder="Oder eigenes Thema eintragen" aria-label="Eigenes Thema">'
-		. '<textarea id="mxbo-g-t" maxlength="300" rows="3" placeholder="Mein Glaubenssatz …" aria-label="Glaubenssatz"></textarea>'
-		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Welcher Aspekt sagt das?</b></p>' . mxbo_select( 'mxbo-g-w', $w, 'Aspekt auswählen …' )
-		. '<input type="text" id="mxbo-g-we" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt">'
-		. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:0 0 4px"><b>Woher kenne ich ihn?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-g-q', mxbo_glaub_quellen(), 'Auswählen …' ) . '<input type="text" id="mxbo-g-q-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">' . '</div>'
-		. '<div><p class="mxbo-q" style="margin:0 0 4px"><b>Wie stark glaube ich ihn?</b> (1 bis 5)</p>' . mxbo_select( 'mxbo-g-s', $st, 'Auswählen …' ) . '</div></div>'
-		. '<input type="text" id="mxbo-g-n" maxlength="300" placeholder="Neuer, hilfreicher Satz (freiwillig)" aria-label="Neuer Satz">'
+	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxbo-sec ' . $cls . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
+	$stp = function ( $nr, $titel, $opt, $inner ) { return '<div class="mxbo-stp"><div class="stph"><span class="n">' . $nr . '</span><b>' . $titel . '</b>' . ( '' !== $opt ? '<em>' . $opt . '</em>' : '' ) . '</div>' . $inner . '</div>'; };
+	$f = '<p class="mxbo-hint" style="margin:0 0 12px;font-size:14px;color:#5a567a">Zu jedem Thema glauben verschiedene Aspekte Verschiedenes. Geh die Schritte der Reihe nach durch. Zum selben Thema kannst du später weitere Aspekte ergänzen.</p>';
+	$f .= $stp( '1', 'Zu welchem Thema?', 'nötig', mxbo_select( 'mxbo-g-th', mxbo_glaub_themen(), 'Thema auswählen …' ) . '<input type="text" id="mxbo-g-th-e" maxlength="200" placeholder="Oder eigenes Thema eintragen" aria-label="Eigenes Thema">' );
+	$f .= $stp( '2', 'Der Glaubenssatz', 'nötig', '<textarea id="mxbo-g-t" maxlength="300" rows="3" placeholder="Zum Beispiel: Geld ist schwer zu verdienen" aria-label="Glaubenssatz"></textarea>' );
+	$f .= $stp( '3', 'Welcher Aspekt sagt das?', 'freiwillig', mxbo_select( 'mxbo-g-w', $w, 'Aspekt auswählen …' ) . '<input type="text" id="mxbo-g-we" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt">' );
+	$f .= $stp( '4', 'Woher kenne ich ihn? Wie stark glaube ich ihn?', 'freiwillig',
+		'<p class="mxbo-sb3" style="margin:0 0 4px;font-weight:700;color:#5a567a">Woher kenne ich ihn?</p>' . mxbo_select( 'mxbo-g-q', mxbo_glaub_quellen(), 'Auswählen …' ) . '<input type="text" id="mxbo-g-q-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'
+		. '<p class="mxbo-sb3" style="margin:6px 0 4px;font-weight:700;color:#5a567a">Wie stark glaube ich ihn? (1 bis 5)</p>' . mxbo_select( 'mxbo-g-s', $st, 'Auswählen …' ) );
+	$f .= $stp( '5', 'Mein neuer, hilfreicher Satz', 'freiwillig',
+		'<input type="text" id="mxbo-g-n" maxlength="300" placeholder="Neuer, hilfreicher Satz" aria-label="Neuer Satz">'
 		. '<button type="button" class="mxbo-go mxbo-sm" data-act="gki" style="width:auto;margin:0 0 8px;padding:8px 14px">💡 KI-Vorschlag für neuen Glaubenssatz</button> <span class="mxbo-q" id="mxbo-g-m"></span>'
-		. '<div id="mxbo-g-kv" style="display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#efe9ff"><small>💡 KI-Vorschlag:</small><br><b id="mxbo-g-kt"></b><br><button type="button" class="mxbo-go mxbo-sm" data-act="gnehmf" style="width:auto;margin:8px 0 0;padding:8px 14px">Als meinen Satz übernehmen</button></div>'
-		. '<button type="button" class="mxbo-go" data-act="gadd">Glaubenssatz speichern</button></div>'
-		. '<div class="mxbo-card hell"><h3>Meine Glaubenssätze</h3><div id="mxbo-g-liste">' . mxbo_glaub_html( $uid ) . '</div><p class="mxk-small" style="margin:10px 0 0">🔒 Nur du siehst sie.</p></div>'
-	. ( function_exists( 'mxem_karte' ) ? mxem_karte( 'glaubenssaetze' ) : '' );
+		. '<div id="mxbo-g-kv" style="display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#efe9ff"><small>💡 KI-Vorschlag:</small><br><b id="mxbo-g-kt"></b><br><button type="button" class="mxbo-go mxbo-sm" data-act="gnehmf" style="width:auto;margin:8px 0 0;padding:8px 14px">Als meinen Satz übernehmen</button></div>' );
+	$f .= '<button type="button" class="mxbo-go" data-act="gadd" style="margin:0 0 14px">Glaubenssatz speichern</button>';
+	return '<style>.mxbo-sec.s-gl{--c1:#c2417d;--c2:#f0bcd6;--c3:#fdeef5}</style>'
+		. $sec( 's-gl', '💭 Glaubenssatz sammeln', $f )
+		. $sec( 's-selbst', '📚 Meine Glaubenssätze', '<div id="mxbo-g-liste">' . mxbo_glaub_html( $uid ) . '</div><p class="mxk-small" style="margin:10px 0 12px">🔒 Nur du siehst sie.</p>' )
+		. ( function_exists( 'mxem_karte' ) ? mxem_karte( 'glaubenssaetze' ) : '' );
 }
 function mxbo_fuehr_html( $uid ) {
 	$l = array_reverse( mxbo_liste( 'mxbo_v' ) ); if ( ! $l ) { return '<p class="mxbo-q">Noch kein Gespräch gespeichert.</p>'; } $h = '';
