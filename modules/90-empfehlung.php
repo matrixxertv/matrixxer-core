@@ -151,7 +151,7 @@ function mxem_karte( $stellen ) {
 		$gezeigt[ $wahl ] = 1; $P = mxem_produkte(); $p = $P[ $wahl ]; $bild = get_the_post_thumbnail_url( $wahl, 'large' ); $satz = mxem_satz( $wahl );
 		$link = '<a class="kn mxem-l" data-p="' . (int) $wahl . '" href="' . esc_url( $p['link'] ) . '" target="_blank" rel="noopener">Ansehen</a>';
 		if ( 'austausch' === $stelle ) { // im Austausch nur eine kleine Zeile mit Link, kein großes Bild
-			$h .= '<p class="mxem-z" style="margin:12px 0;padding:10px 14px;border-radius:12px;background:#f6f2ff;font-size:14px;line-height:1.4;color:#2b1b6e">&#10024; Dazu passt: <a class="mxem-l" data-p="' . (int) $wahl . '" href="' . esc_url( $p['link'] ) . '" target="_blank" rel="noopener" style="font-weight:800;color:#4b2fd0">' . esc_html( $p['name'] ) . '</a>' . ( '' !== $satz ? ' &ndash; ' . esc_html( mxfd_kurz_satz( $satz ) ) : '' ) . '</p>';
+			$h .= '<p class="mxem-z" style="margin:12px 0;padding:10px 14px;border-radius:12px;background:#f6f2ff;font-size:14px;line-height:1.4;color:#2b1b6e">&#10024; Dazu passt: <a class="mxem-l" data-p="' . (int) $wahl . '" href="' . esc_url( $p['link'] ) . '" target="_blank" rel="noopener" style="font-weight:800;color:#4b2fd0">' . esc_html( $p['name'] ) . '</a></p>';
 			continue;
 		}
 		if ( 'banner' === mxem_stil() ) {
