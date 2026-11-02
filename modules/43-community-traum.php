@@ -475,14 +475,13 @@ function mxtr_vorsatz_html( $uid ) {
 	$abend = mxtr_vorsatz_abend(); $heute = current_time( 'Y-m-d' ); $v = mxtr_vorsaetze( $uid, 400 ); $arten = mxtr_arten(); $typen = mxtr_vtypen(); $akt = null;
 	foreach ( $v as $r ) { if ( $r->tag === $abend ) { $akt = $r; break; } }
 	$z = mxtr_zeichen_namen( $uid );
-	$h = '<div class="mxk-card mxtr-rit" id="traumritual"><h3>🌙 Meine Intention</h3><p class="mxk-small">Setze vor dem Einschlafen eine Intention. Hier siehst du später, welche bei dir am besten gewirkt hat.</p>';
-	if ( $z ) { $h .= '<p>Deine Traumzeichen für den Realitätscheck: <b>' . esc_html( implode( ', ', $z ) ) . '</b>. Wenn dir das heute begegnet, frag dich: Träume ich gerade?</p>'; }
+	$h = '<div class="mxk-card mxtr-rit" id="traumritual"><h3>🌙 Meine Intention</h3>';
 	if ( $akt ) { $h .= '<p class="mxtr-heute">Gesetzt für ' . ( $abend === $heute ? 'heute Nacht' : 'den ' . esc_html( date_i18n( 'j. F', strtotime( $abend ) ) ) ) . ' (' . esc_html( $typen[ $akt->art ] ?? '' ) . '): <b>„' . esc_html( $akt->text ) . '“</b></p>' . mxtr_vlinks_html( $akt->art ); }
 	$h .= '<details class="mxtr-mehr"' . ( $akt ? '' : ' open' ) . '><summary class="mxtr-sum"><span>' . ( $akt ? 'Intention ändern oder für einen anderen Abend setzen' : 'Intention setzen' ) . '</span><i aria-hidden="true"></i></summary>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_vorsatz">' . wp_nonce_field( 'mxtr_vorsatz', '_wpnonce', true, false )
-		. '<p class="mxk-small mxtr-lab">Wofür? ' . '</p>' . mxtr_chips( 'vart', $typen, $akt ? $akt->art : '', true )
-		. '<p class="mxk-small mxtr-lab">Deine Intention in deinen eigenen Worten</p><input type="text" name="vtext" maxlength="400" style="width:100%;box-sizing:border-box;font-size:16px" value="' . esc_attr( $akt ? $akt->text : '' ) . '" autocomplete="off" aria-label="Intention">'
-		. '<p class="mxk-small" style="margin-top:4px">Kurz und klar, so als wäre es schon entschieden. Du musst nichts Bestimmtes schreiben.</p>'
+		. '<select name="vart" required aria-label="Wofür" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:0 0 8px"><option value="">Wofür? Bitte wählen …</option>' . implode( '', array_map( function ( $kk, $ll ) use ( $akt ) { return '<option value="' . esc_attr( $kk ) . '"' . ( $akt && $akt->art === $kk ? ' selected' : '' ) . '>' . esc_html( $ll ) . '</option>'; }, array_keys( $typen ), array_values( $typen ) ) ) . '</select>'
+		. '<input type="text" name="vtext" placeholder="Deine Intention in eigenen Worten" maxlength="400" style="width:100%;box-sizing:border-box;font-size:16px" value="' . esc_attr( $akt ? $akt->text : '' ) . '" autocomplete="off" aria-label="Intention">'
+		. ''
 		. '<p class="mxk-small mxtr-lab">Für den Abend vom <input type="date" name="datum" value="' . esc_attr( $abend ) . '" max="' . esc_attr( $heute ) . '" min="' . esc_attr( gmdate( 'Y-m-d', strtotime( $heute . ' -3660 days' ) ) ) . '"></p>'
 		. '<p><button class="mxk-btn">Intention gesetzt</button></p></form></details>';
 	if ( empty( $GLOBALS['mxtr_ohne_verlauf'] ) ) { $h .= mxtr_vorsatz_verlauf( $v ); }
