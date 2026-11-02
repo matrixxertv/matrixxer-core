@@ -213,7 +213,7 @@ function mxnl_heute() {
 		. '.mxnl-tj{display:flex;flex-direction:column}.mxnl-tj form{flex:1;display:flex;flex-direction:column}.mxnl-tj textarea{flex:1;min-height:150px;width:100%;box-sizing:border-box;font-size:16px}'
 		. '.mxnl-cz{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.mxnl-l .mxnl-cz .mxk-card{flex:none!important}.mxnl-cz .mxk-card{margin:0;padding:14px 16px}.mxnl-cz .mxnl-mini{padding:5px 10px!important;font-size:12.5px!important}.mxnl-cz .mxk-btn{padding:8px 13px!important;font-size:14px!important;min-height:0!important;margin:0!important}.mxnl-cz form{margin:0}'
 		. '@media(max-width:860px){.mxnl-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mxnl-top .mxnl-l{display:contents}.mxnl-i{order:1}.mxnl-cz{display:contents}.mxnl-cz .mxk-card,.mxnl-qe{order:2}.mxnl-tj{order:3;grid-column:1/-1}.mxnl-le{order:4;grid-column:1/-1}.mxnl-i h3{font-size:17px}.mxnl-tj textarea{min-height:120px}.mxnl-cz .mxk-card{padding:10px!important}.mxnl-zh{gap:8px!important;align-items:flex-start!important}.mxnl-zi{font-size:20px!important}.mxnl-zh b{font-size:14px!important;line-height:1.25;display:block}.mxnl-st,.mxnl-lk{display:none!important}.mxnl-zb{flex-direction:column;gap:6px!important;margin-top:8px!important}.mxnl-zb form{width:100%}.mxnl-zb .mxk-btn{width:100%!important;font-size:12.5px!important;line-height:1.2!important;padding:8px 6px!important;box-sizing:border-box;white-space:normal}}</style>'
-		. $intro . '<div class="mxnl-duo">' . mxnl_zeichen_html() . mxnl_intention_karte( get_current_user_id() ) . '</div><div class="mxnl-top"><div class="mxnl-l">' . $qe . '</div><div class="mxnl-l"><div class="mxnl-cz">' . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div></div></div>';
+		. $intro . '<div class="mxnl-top" style="display:block"><div class="mxnl-l" style="margin:0 0 14px">' . $qe . '</div></div><div class="mxnl-duo">' . mxnl_zeichen_html() . mxnl_intention_karte( get_current_user_id() ) . '</div><div class="mxnl-top"><div class="mxnl-l"><div class="mxnl-cz">' . mxnl_zaehler_karte( 'austritte', '🚀' ) . '</div></div></div>';
 	$h .= '<div class="mxk-card"><h4 style="margin:0 0 6px">⏰ Wecker-Plan für das Traumfenster</h4><p class="mxk-small">Gegen Ende der Nacht sind Träume am längsten und lebendigsten. Gib ein, wann du ins Bett gehst, dann siehst du gute Weckzeiten (15 Minuten Einschlafen sind eingerechnet).</p>'
 		. '<label class="mxkt-l" for="mxnl-bett">Ich gehe ins Bett um</label><input type="time" id="mxnl-bett" value="23:00" style="max-width:160px;padding:10px 12px;border-radius:12px;border:1px solid #b9a6f5;font:inherit"><div id="mxnl-wz" style="margin-top:10px"></div>'
 		. '<script>(function(){var i=document.getElementById("mxnl-bett"),o=document.getElementById("mxnl-wz");function p(n){return(n<10?"0":"")+n}function r(){var v=i.value.split(":");if(v.length<2){o.textContent="";return}var m=parseInt(v[0],10)*60+parseInt(v[1],10)+15,t=[[4.5,"nach 3 Zyklen: kurzer Weckversuch, gut für ein Stichwort"],[6,"nach 4 Zyklen: gutes Fenster, um die Absicht zu wiederholen"],[7.5,"nach 5 Zyklen: lange Träume, sanft aufwachen"]],h="";t.forEach(function(x){var u=(m+x[0]*60)%1440;h+="<div style=\\"margin:4px 0\\"><b>"+p(Math.floor(u/60))+":"+p(Math.round(u%60)%60)+" Uhr</b> <span class=\\"mxk-small\\">· "+x[1]+"</span></div>"});o.innerHTML=h}i.addEventListener("input",r);r()})();</script></div>';
@@ -234,18 +234,20 @@ function mxnl_lehrplan_html() {
 	return $h;
 }
 function mxnl_zeichen_html() {
-	$z = mxnl_zeichen(); $tr = mxnl_traeume( 400 );
-	$h = '<div class="mxk-card"><h3>🗝 Meine Traumzeichen</h3>';
-	if ( ! $z ) { $h .= ''; }
-	foreach ( $z as $i => $x ) {
-		$n = 0; foreach ( $tr as $e ) { if ( '' !== $x['n'] && false !== mb_stripos( $e['tx'], $x['n'] ) ) { $n++; } }
-		$h .= '<div class="mxnl-zl"><div><b>' . esc_html( $x['n'] ) . '</b> <span class="mxk-small">· in ' . (int) $n . ( 1 === $n ? ' Traum' : ' Träumen' ) . '</span>' . ( '' !== $x['b'] ? '<br><span class="mxk-small">' . esc_html( $x['b'] ) . '</span>' : '' ) . '</div>'
-			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxnl_zeichen"><input type="hidden" name="was" value="del"><input type="hidden" name="i" value="' . (int) $i . '">' . wp_nonce_field( 'mxnl', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2">Entfernen</button></form></div>';
+	$z = mxnl_zeichen(); $tr = mxnl_traeume( 400 ); $post = esc_url( admin_url( 'admin-post.php' ) ); $nonce = wp_nonce_field( 'mxnl', '_wpnonce', true, false );
+	$h = '<style>.mxnl-zc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.mxnl-zc form{margin:0}.mxnl-zc span.c{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:#e8f6f3;border:1px solid #9fd8cd;color:#0b5c50;font-weight:700;font-size:15px}.mxnl-zc button{border:0;background:#fff;color:#0b5c50;width:24px;height:24px;border-radius:50%;font-size:15px;line-height:1;cursor:pointer;padding:0;min-height:0;box-shadow:none}</style>';
+	$h .= '<div class="mxk-card"><h3 style="margin:0 0 8px">🗝 Meine Traumzeichen</h3>'
+		. '<form method="post" action="' . $post . '" style="display:flex;gap:6px;flex-wrap:wrap"><input type="hidden" name="action" value="mxnl_zeichen"><input type="hidden" name="was" value="add">' . $nonce
+		. '<input type="text" id="mxnl-zn" name="name" maxlength="60" placeholder="Neues Traumzeichen, z. B. Wasser, Treppe" aria-label="Neues Traumzeichen" style="flex:1 1 180px;min-width:0"><button class="mxk-btn" style="padding:9px 16px;min-height:0">Hinzufügen</button></form>';
+	if ( $z ) {
+		$h .= '<div class="mxnl-zc">';
+		foreach ( $z as $i => $x ) {
+			$n = 0; foreach ( $tr as $e ) { if ( '' !== $x['n'] && false !== mb_stripos( $e['tx'], $x['n'] ) ) { $n++; } }
+			$h .= '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="mxnl_zeichen"><input type="hidden" name="was" value="del"><input type="hidden" name="i" value="' . (int) $i . '">' . $nonce . '<span class="c" title="' . esc_attr( 'in ' . $n . ( 1 === $n ? ' Traum' : ' Träumen' ) . ( '' !== $x['b'] ? ' · ' . $x['b'] : '' ) ) . '">' . esc_html( $x['n'] ) . '<button type="submit" aria-label="' . esc_attr( $x['n'] ) . ' entfernen">×</button></span></form>';
+		}
+		$h .= '</div>';
 	}
-	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px"><input type="hidden" name="action" value="mxnl_zeichen"><input type="hidden" name="was" value="add">' . wp_nonce_field( 'mxnl', '_wpnonce', true, false )
-		. '<input type="text" id="mxnl-zn" name="name" maxlength="60" placeholder="Neues Traumzeichen, z. B. Wasser, Treppe" aria-label="Neues Traumzeichen">'
-		. '<input type="text" id="mxnl-zb" name="note" maxlength="300" placeholder="Was ist besonders daran? (freiwillig)" style="margin-top:6px"><p style="margin-top:10px"><button class="mxk-btn">Hinzufügen</button></p></form></div>';
-	return $h;
+	return $h . '</div>';
 }
 // Die 28-Tage-Kurve als Karte (auch im Klartraum-Unterricht im Portal), Quelle: Traumjournal
 function mxnl_kurve_karte( $tr = null ) {
