@@ -1258,7 +1258,7 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 	foreach ( $fe as $k => $fl ) {
 		$g = $fl[3]; if ( 'trigger' === $g || ! isset( $x['f'][ $k ] ) ) { continue; }
 		$v = $x['f'][ $k ]; $gl = isset( $bs[ $g ] ) ? $bs[ $g ][1] : $fl[1]; $r = mxtb_rolle( $k, $g );
-		if ( in_array( $fl[0], array( 'chips', 'check', 'wahl' ), true ) ) { foreach ( (array) $v as $o ) { $m[ $gl . ': ' . $o ] = array( $g, $r ); } }
+		if ( in_array( $fl[0], array( 'chips', 'check', 'wahl' ), true ) ) { foreach ( (array) $v as $o ) { if ( 'ko_genug' === $k ) { $sm = array( 'Genug' => 'Genug Schlaf', 'Zu wenig' => 'Zu wenig Schlaf', 'Gerade so' => 'Gerade so genug Schlaf' ); $m[ 'Schlaf: ' . ( $sm[ $o ] ?? $o ) ] = array( $g, $r ); } else { $m[ $gl . ': ' . $o ] = array( $g, $r ); } } }
 		elseif ( 'skala' === $fl[0] ) { $kurz = preg_replace( '/\s*\(.*$/u', '', $fl[1] ); if ( $v <= 2 ) { $m[ $kurz . ' niedrig' ] = array( $g, $r ); } elseif ( $v >= 4 ) { $m[ $kurz . ' hoch' ] = array( $g, $r ); } }
 	}
 	foreach ( $x['f']['mi_z'] ?? array() as $zk => $t ) { foreach ( $t as $o ) { $m[ 'Mittel ' . mb_strtolower( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . $o ] = array( 'mittel', 'x' ); } }
