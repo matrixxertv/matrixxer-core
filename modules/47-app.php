@@ -101,7 +101,7 @@ function mxa_kacheln() {
 	// Eine gemeinsame Liste fuer Computer, Handy-Browser und App: dieselben Kacheln in derselben Reihenfolge wie die Community-Reiter
 	if ( function_exists( 'mxco_tabs_liste' ) && is_user_logged_in() ) {
 		$ic = mxa_tab_icons(); $k = array();
-		foreach ( mxco_tabs_liste() as $key => $x ) { $i = $ic[ $key ] ?? array( '✦', '' ); $ok5 = ''; $st5 = mxa_kachel_status( $key ); if ( '' !== $st5 ) { $i[1] = ( 'atmen' === $key ? '' : $i[1] ) . "\x01" . $st5; $ok5 = 0 === strpos( $st5, '✅' ) && ( 'privat' !== $key || false === strpos( $st5, 'offen' ) ) ? 'ok' : ''; } $k[] = array( $i[0], $x[0], $i[1], $x[1], 'programm' === $key ? 'prog' : $ok5 ); }
+		foreach ( mxco_tabs_liste() as $key => $x ) { $i = $ic[ $key ] ?? array( '✦', '' ); $ok5 = ''; $st5 = mxa_kachel_status( $key ); if ( '' !== $st5 ) { $i[1] = ( 'atmen' === $key ? '' : $i[1] ) . "\x01" . $st5; $ok5 = 0 === strpos( $st5, '✅' ) && false === strpos( $st5, 'offen' ) && false === strpos( $st5, 'fehlt' ) ? 'ok' : ''; } $k[] = array( $i[0], $x[0], $i[1], $x[1], 'programm' === $key ? 'prog' : $ok5 ); }
 		if ( $k ) { return $k; }
 	}
 	// Auch eine gespeicherte Kachel-Liste: Tageskarte und Erfolge entfallen, Mein Bereich heisst Mein Fortschritt
@@ -158,7 +158,7 @@ function mxa_tab_icons() {
 function mxa_tab_kachel( $k, $x ) {
 	$icons = mxa_tab_icons();
 	$i = $icons[ $k ] ?? array( '✦', '' );
-	$st5 = mxa_kachel_status( $k ); if ( '' !== $st5 ) { return '<a class="mxa-k' . ( 0 === strpos( $st5, '✅' ) && ( 'privat' !== $k || false === strpos( $st5, 'offen' ) ) ? ' mxa-ok' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . mxa_u_html( ( 'atmen' === $k ? '' : $i[1] ) . "\x01" . $st5 ) . '</a>'; }
+	$st5 = mxa_kachel_status( $k ); if ( '' !== $st5 ) { return '<a class="mxa-k' . ( 0 === strpos( $st5, '✅' ) && false === strpos( $st5, 'offen' ) && false === strpos( $st5, 'fehlt' ) ? ' mxa-ok' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . mxa_u_html( ( 'atmen' === $k ? '' : $i[1] ) . "\x01" . $st5 ) . '</a>'; }
 	return '<a class="mxa-k' . ( 'programm' === $k ? ' mxa-prog' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . mxa_u_html( $i[1] ) . '</a>';
 }
 add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
