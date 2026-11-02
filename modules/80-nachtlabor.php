@@ -238,7 +238,7 @@ function mxnl_zeichen_html() {
 	return $h . '</div>';
 }
 // Die 28-Tage-Kurve als Karte (auch im Klartraum-Unterricht im Portal), Quelle: Traumjournal
-function mxnl_kurve_karte( $tr = null ) {
+function mxnl_kurve_karte( $tr = null, $roh = false ) {
 	if ( null === $tr ) { $tr = mxnl_traeume( 70 ); } $heute = current_time( 'timestamp' ); $tage = array();
 	for ( $i = 55; $i >= 0; $i-- ) { $tage[] = wp_date( 'Y-m-d', $heute - $i * DAY_IN_SECONDS ); }
 	$rec = array(); $kl = array(); foreach ( $tage as $d ) { $e = $tr[ $d ] ?? null; $rec[ $d ] = $e && 'nichts' !== $e['art'] ? 1 : 0; $kl[ $d ] = $e && 'klar' === $e['art'] ? 1 : 0; }
@@ -257,8 +257,9 @@ function mxnl_kurve_karte( $tr = null ) {
 	}
 	$svg .= '<polyline points="' . implode( ' ', $pts ) . '" fill="none" stroke="#d03a38" stroke-width="2.5" stroke-linejoin="round"/><text x="0" y="' . ( $hh + 16 ) . '" font-size="11" fill="#5a567a">vor 28 Tagen</text><text x="' . $w . '" y="' . ( $hh + 16 ) . '" font-size="11" fill="#5a567a" text-anchor="end">heute</text></svg>';
 	$vgl = $r28 > $rv ? 'Das sind mehr als in den 28 Tagen davor (' . $rv . ').' : ( $r28 < $rv ? 'In den 28 Tagen davor waren es ' . $rv . '.' : 'Genauso viele wie in den 28 Tagen davor.' );
-	return '<div class="mxk-card"><h3>📈 Deine Traumkurve</h3><p>Letzte 28 Tage: Traum erinnert an <b>' . (int) $r28 . ' Tagen</b>. ' . esc_html( $vgl ) . ' Klarträume: <b>' . (int) $k28 . '</b>.</p>' . $svg
-		. '<p class="mxk-small" style="margin:6px 0 0">Lila Säulen: Klarheit des Traums (1 bis 5) · Gold mit ★: Klartraum · graue Striche: nichts erinnert oder nichts eingetragen · rote Linie: Anteil der Tage mit Traum in den letzten 7 Tagen. Alles stammt aus deinem Traumprotokoll.</p></div>';
+	$ko = $roh ? '' : '<div class="mxk-card"><h3>📈 Deine Traumkurve</h3>'; $kc = $roh ? '' : '</div>';
+	return $ko . '<p class="mxnl-s">Letzte 28 Tage: Traum erinnert an <b>' . (int) $r28 . ' Tagen</b>. ' . esc_html( $vgl ) . ' Klarträume: <b>' . (int) $k28 . '</b>.</p>' . $svg
+		. '<p class="mxk-small" style="margin:6px 0 0">Lila Säulen: Klarheit des Traums (1 bis 5) · Gold mit ★: Klartraum · graue Striche: nichts erinnert oder nichts eingetragen · rote Linie: Anteil der Tage mit Traum in den letzten 7 Tagen. Alles stammt aus deinem Traumprotokoll.</p>' . $kc;
 }
 // Auswertung im selben Aufbau wie bei den Aspekten: Zeitraum wählbar (Woche, Monat, Jahr, Gesamt), farbige Bereiche, Sätze statt Tabellen
 function mxnl_aus_html( $uid, $p = 'w', $o = 0, $huelle = true ) {
@@ -317,9 +318,14 @@ add_action( 'wp_ajax_mxnl_aus', function () {
 function mxnl_kurve_html() {
 	$uid = get_current_user_id(); $h = ( function_exists( 'mxbo_css' ) ? mxbo_css() : '' ) . mxnl_aus_html( $uid );
 	$h .= '<script>(function(){if(window.mxnlAus)return;window.mxnlAus=1;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-nap]");if(!b||b.disabled)return;e.preventDefault();var d=new FormData();d.append("action","mxnl_aus");d.append("n",' . wp_json_encode( wp_create_nonce( 'mxnl_aus' ) ) . ');d.append("p",b.getAttribute("data-nap"));d.append("o",b.getAttribute("data-o"));fetch(' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){var t=document.getElementById("mxnl-aus-in");if(j&&j.success&&t)t.innerHTML=j.data.html})})})();</script>';
-	$h .= mxnl_kurve_karte( mxnl_traeume( 70 ) );
-	if ( function_exists( 'mxtr_html' ) ) { $GLOBALS['mxtr_nur_liste'] = 1; $ls = mxtr_html( $uid, 'traum' ); unset( $GLOBALS['mxtr_nur_liste'] ); $h .= '<div class="mxk-card"><h3 style="margin:0">📖 Alle Träume und Einträge</h3></div>' . $ls . (string) ( $GLOBALS['mxtr_fuss'] ?? '' ); }
-	if ( function_exists( 'mxkt_faktoren_html' ) && function_exists( 'mxkt_ok' ) && mxkt_ok() ) { $h .= ( function_exists( 'mxkt_css' ) ? mxkt_css() : '' ) . '<div class="mxkt">' . mxkt_faktoren_html() . '</div>'; }
+	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxbo-sec ' . $cls . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
+	$h .= '<style>.mxbo-sec.s-kur{--c1:#0e7490;--c2:#a5dbe6;--c3:#e6f6fa}.mxbo-sec.s-lst{--c1:#6d28d9;--c2:#d4c4f5;--c3:#f5f0ff}.mxbo-sec.s-ein{--c1:#475569;--c2:#cbd5e1;--c3:#f1f5f9}.mxbo-sec.s-kur h4{margin:14px 0 6px;font-size:16px}.mxbo-sec.s-kur .mxkt-m{margin:0}.mxbo-sec.s-lst .mxtr-z.mxtr-le>summary{display:none}.mxbo-sec.s-lst .mxtr-z.mxtr-le,.mxbo-sec.s-lst .mxtr-z.mxtr-le[open]{background:none;border:0;padding:0;margin:0}.mxbo-sec.s-lst .mxtr-z.mxtr-le>.zin{margin-top:0}.mxbo-sec.s-ein .mxk-card{background:none;border:0;box-shadow:none;padding:0;margin:0 0 10px}.mxbo-sec.s-ein .mxbd-aktionen{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}</style>';
+	$kur = mxnl_kurve_karte( mxnl_traeume( 70 ), true );
+	if ( function_exists( 'mxkt_faktoren_html' ) && function_exists( 'mxkt_ok' ) && mxkt_ok() ) { $fk = mxkt_faktoren_html(); $fk = preg_replace( '#<details class="mxkt-m"><summary>(.*?)</summary>#s', '<h4>$1</h4>', $fk ); $fk = str_replace( '</details>', '', $fk ); $kur .= ( function_exists( 'mxkt_css' ) ? mxkt_css() : '' ) . '<div class="mxkt">' . $fk . '</div>'; }
+	$h .= $sec( 's-kur', '📈 Deine Traumkurve', $kur );
+	$fuss = '';
+	if ( function_exists( 'mxtr_html' ) ) { $GLOBALS['mxtr_nur_liste'] = 1; $ls = mxtr_html( $uid, 'traum' ); unset( $GLOBALS['mxtr_nur_liste'] ); $ls = str_replace( '<details class="mxtr-z mxtr-le">', '<details class="mxtr-z mxtr-le" open>', $ls ); $h .= $sec( 's-lst', '📖 Alle Träume und Einträge', $ls ); $fuss = (string) ( $GLOBALS['mxtr_fuss'] ?? '' ); }
+	if ( '' !== $fuss ) { $h .= $sec( 's-ein', '⚙️ Erinnerung und Export', $fuss ); }
 	return $h;
 }
 
