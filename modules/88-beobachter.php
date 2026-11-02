@@ -104,8 +104,8 @@ function mxbo_oavor_los( $uid ) {
 	if ( $n >= 8 && ! user_can( $uid, 'manage_options' ) ) { wp_send_json_error( 'Für heute reichen die Vorschläge. Morgen geht es weiter.' ); }
 	$ob = mxbo_aspekte();
 	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Es gibt nur einen Beobachter, er steht über allen Aspekten und wird nie zugeordnet. Sie hat einen eigenen Namen für einen Aspekt vergeben. Ordne ihn dem Standardaspekt aus der Liste zu, der am ehesten passt (Bedeutung, Gefühl, Rolle). Erfinde keinen neuen Aspekt. Passt wirklich keiner, antworte mit KEINER. Antworte NUR mit dem Namen des Standardaspekts exakt wie in der Liste, sonst nichts.\nStandardaspekte: " . implode( ' | ', $ob );
-	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => 'Name: ' . $nm ) ), 60, 'aspekte' );
-	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => 'Name: ' . $nm ) ), 600, 'aspekte' );
+	if ( ! $ok ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' . ( user_can( $uid, 'manage_options' ) ? ' (Admin-Info: ' . mb_substr( (string) $out, 0, 200 ) . ')' : '' ) ); }
 	$lim[ $heute ] = $n + 1; update_user_meta( $uid, 'mxbo_ki_tag', array_slice( $lim, -3, null, true ) );
 	$v = trim( (string) $out ); $r = '';
 	foreach ( $ob as $o2 ) { if ( mb_strtolower( $o2 ) === mb_strtolower( $v ) || false !== mb_stripos( $v, $o2 ) ) { $r = $o2; break; } }
@@ -285,7 +285,7 @@ function mxbo_hk_html( $uid ) {
 			. '<p class="mxbo-q" style="margin:0 0 4px"><b>📝 Meine Beobachtung</b></p><textarea id="mxbo-priv-a" maxlength="1000" rows="4" placeholder="Was ist dir aufgefallen, bei dir oder bei anderen Menschen?"></textarea>'
 			. ( function_exists( 'mxax_themen' ) ? '<label class="mxbo-chk"><input type="checkbox" id="mxbo-teil-c"><span>🌍 Mit der Community teilen <small>(erscheint im Austausch bei „Aspekte“)</small></span></label>' : '' ) );
 		// Schritt 4: Wann war das? und Speichern
-		$f .= '<button type="button" class="mxbo-go" data-k="a">+ Aspektwechsel / Trigger eintragen</button>';
+		$f .= '<button type="button" class="mxbo-go" data-k="a">Aspektwechsel speichern</button>';
 		$dk = '<span style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%"><span>✍️ Neuer Eintrag</span><input type="date" id="mxbo-wann-a-d" value="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" aria-label="Datum des Eintrags" style="width:auto;margin:0;padding:6px 10px;border-radius:10px;border:0;font-size:15px;font-weight:700;background:#fff;color:#1d3f9c"></span>';
 		$out .= $sec( 's-neu', $dk, $f );
 	} else {
@@ -626,9 +626,9 @@ add_action( 'wp_ajax_mxbo_gki', function () {
 	if ( $n >= 15 && ! user_can( $uid, 'manage_options' ) ) { wp_send_json_error( 'Für heute reichen die Vorschläge. Morgen geht es weiter.' ); }
 	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht, einen Glaubenssatz zu verwandeln. Du bekommst einen einschränkenden Glaubenssatz, oft mit Thema und dem Aspekt, der ihn sagt. Formuliere EINEN neuen, hilfreichen Satz: in der Ich-Form, positiv formuliert, ohne Verneinung, kurz (höchstens 15 Wörter), glaubwürdig und nicht übertrieben, so dass die Person ihn annehmen kann. Keine Therapie- oder Warnhinweise, keine Erklärung, keine Anführungszeichen. Antworte NUR mit dem neuen Satz.";
 	$msg = 'Glaubenssatz: ' . $t . ( '' !== $th ? "\nThema: " . $th : '' ) . ( '' !== $w ? "\nAspekt, der das sagt: " . $w : '' ) . ( ! empty( $_POST['nochmal'] ) ? "\nGib bitte eine andere Formulierung als zuvor." : '' );
-	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $msg ) ), 120, 'aspekte' );
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $msg ) ), 600, 'aspekte' );
 	$v = trim( trim( (string) $out ), " \t\n\r\"„“" ); $v = mxbo_kurz( $v, 300 );
-	if ( ! $ok || '' === $v ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' ); }
+	if ( ! $ok || '' === $v ) { wp_send_json_error( 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.' . ( user_can( $uid, 'manage_options' ) ? ' (Admin-Info: ' . mb_substr( (string) $out, 0, 200 ) . ')' : '' ) ); }
 	$lim[ $heute ] = $n + 1; update_user_meta( $uid, 'mxbo_ki_tag', array_slice( $lim, -7, 7, true ) );
 	if ( $ix >= 0 ) { $l[ $ix ]['k'] = $v; update_user_meta( $uid, 'mxbo_gs', $l ); wp_send_json_success( array( 'v' => $v, 'html' => mxbo_glaub_html( $uid ) ) ); }
 	wp_send_json_success( array( 'v' => $v ) );
