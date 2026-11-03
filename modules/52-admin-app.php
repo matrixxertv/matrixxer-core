@@ -417,16 +417,17 @@ function mxap_woche( $n ) {
 	$q = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => 40, 'orderby' => 'date', 'order' => 'DESC' ) );
 	$o = array(); $f = array(); foreach ( $q as $p ) { if ( function_exists( 'mxcb_fq_beantwortet' ) && mxcb_fq_beantwortet( $p->ID ) ) { $f[] = $p; } else { $o[] = $p; } }
 	$h = '<div class="mxk-card"><h3>Wochenfragen an FLUX</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
-	$oef = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'meta_query' => array( array( 'key' => 'mxcb_fq_pub', 'value' => '1' ), array( 'key' => 'mxcb_fq_hide', 'compare' => 'NOT EXISTS' ) ) ) );
-	if ( $oef ) { $h .= '<div class="mxk-card"><p class="mxk-small">' . count( $oef ) . ' Fragen sind aktuell in der Community öffentlich sichtbar.</p>' . mxap_form_kopf( 'woche_aus', 0, $n ) . '<button class="mxap-btn zw" onclick="return confirm(\'Alle öffentlichen Fragen aus der Community ausblenden? Bei den Mitgliedern bleiben sie sichtbar.\')">Alle öffentlichen Fragen ausblenden</button></form></div>'; }
+	$hf = '';
 	foreach ( array_merge( $o, $f ) as $p ) {
 		$a = (string) get_post_meta( $p->ID, 'mxcb_fq_a', true ); $t = (string) get_post_meta( $p->ID, 'mxcb_fq_t', true ); $fertig = in_array( $p, $f, true );
-		$h .= '<div class="mxk-card" id="mxap-w' . (int) $p->ID . '"><p class="mxk-small">' . esc_html( 'Gestellt am ' . get_the_date( 'j. F Y', $p ) ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></p>' . mxap_person_html( $p ) . '<p><b>' . esc_html( $p->post_title ) . '</b></p>'
+		$c = '<div class="mxk-card" id="mxap-w' . (int) $p->ID . '"><p class="mxk-small">' . esc_html( 'Gestellt am ' . get_the_date( 'j. F Y', $p ) ) . ' <span class="mxap-b' . ( $fertig ? ' n' : '' ) . '">' . ( $fertig ? 'beantwortet' : 'offen' ) . '</span></p>' . mxap_person_html( $p ) . '<p><b>' . esc_html( $p->post_title ) . '</b></p>'
 			. mxap_form_kopf( 'woche', $p->ID, $n ) . '<div class="mxap-opt">';
-		foreach ( mxap_antw() as $v => $l ) { $h .= '<label><input type="radio" name="a" value="' . esc_attr( $v ) . '"' . checked( $a, $v, false ) . '><span>' . esc_html( $l ) . '</span></label>'; }
-		$h .= '</div><textarea name="t" rows="2" maxlength="1000" placeholder="Eigene Worte (optional)">' . esc_textarea( $t ) . '</textarea><p class="mxk-small"><label><input type="checkbox" name="hide" value="1"' . checked( (bool) get_post_meta( $p->ID, 'mxcb_fq_hide', true ), true, false ) . '> Nicht öffentlich anzeigen</label></p><button class="mxap-btn">Speichern</button></form>'
+		foreach ( mxap_antw() as $v => $l ) { $c .= '<label><input type="radio" name="a" value="' . esc_attr( $v ) . '"' . checked( $a, $v, false ) . '><span>' . esc_html( $l ) . '</span></label>'; }
+		$c .= '</div><textarea name="t" rows="2" maxlength="1000" placeholder="Eigene Worte (optional)">' . esc_textarea( $t ) . '</textarea><p class="mxk-small"><label><input type="checkbox" name="hide" value="1"' . checked( (bool) get_post_meta( $p->ID, 'mxcb_fq_hide', true ), true, false ) . '> Nicht öffentlich anzeigen</label></p><button class="mxap-btn">Speichern</button></form>'
 			. mxap_form_kopf( 'woche_del', $p->ID, $n ) . '<button class="mxap-btn zw" style="color:#b42318" onclick="return confirm(\'Diese Frage endgültig löschen? Sie verschwindet auch bei dem Mitglied und lässt sich nicht wiederherstellen.\')">🗑 Frage löschen</button></form></div>';
+		if ( $fertig ) { $hf .= $c; } else { $h .= $c; }
 	}
+	if ( $hf ) { $h .= '<details class="mxk-card" style="background:#e8f6ee;border:1px solid #a8dfc2"><summary style="cursor:pointer;font-weight:700;color:#17652f">✅ Beantwortet (' . count( $f ) . ')</summary><div style="margin-top:12px">' . $hf . '</div></details>'; }
 	return $h;
 }
 function mxap_support_tabs( $akt ) {
