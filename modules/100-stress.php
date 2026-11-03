@@ -361,7 +361,7 @@ function mxst_css() {
 #mxst .mxst-kach button small{font-size:12px;line-height:1.2;color:#fff;opacity:.92}
 #mxst .mxst-kach button.sp{background:linear-gradient(135deg,#0e8a8a,#14b8a6)}
 #mxst .mxst-kach button.ue{background:linear-gradient(135deg,#d6336c,#f0646f)}
-#mxst .mxst-kach.k3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-4px}#mxst .mxst-kach.k3 button{min-height:84px;padding:8px 2px}#mxst .mxst-kach.k3 button span{font-size:24px}#mxst .mxst-kach.k3 button b{font-size:13.5px;max-width:100%;overflow-wrap:normal}#mxst .mxst-kach.k3 button small{font-size:11px}#mxst .mxst-kach button.nb{background:linear-gradient(135deg,#c92a2a,#f0646f)}#mxst .mxst-kach button.nv{background:linear-gradient(135deg,#5b34d1,#8b6cf0)}#mxst .mxst-kach button.pm{background:linear-gradient(135deg,#e67700,#f59f00)}#mxst .mxst-kach button.on{border-color:#2a1670;box-shadow:0 0 0 2px #fff inset}
+#mxst .mxst-kach.k4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:0}#mxst .mxst-kach.k4 button{min-height:74px;padding:8px 2px}#mxst .mxst-kach.k4 button span{font-size:22px}#mxst .mxst-kach.k4 button b{font-size:12.5px;max-width:100%;overflow-wrap:normal}#mxst .mxst-dr{display:grid;grid-template-columns:34px 1fr;gap:8px;padding:6px 0;border-top:1px solid #eee9fb;font-size:14px}#mxst .mxst-dr>div span{display:block;line-height:1.35}#mxst .mxst-kp .mxst-uw{padding-left:16px;padding-right:16px}#mxst .mxst-kach.k3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-4px}#mxst .mxst-kach.k3 button{min-height:84px;padding:8px 2px}#mxst .mxst-kach.k3 button span{font-size:24px}#mxst .mxst-kach.k3 button b{font-size:13.5px;max-width:100%;overflow-wrap:normal}#mxst .mxst-kach.k3 button small{font-size:11px}#mxst .mxst-kach button.nb{background:linear-gradient(135deg,#c92a2a,#f0646f)}#mxst .mxst-kach button.nv{background:linear-gradient(135deg,#5b34d1,#8b6cf0)}#mxst .mxst-kach button.pm{background:linear-gradient(135deg,#e67700,#f59f00)}#mxst .mxst-kach button.on{border-color:#2a1670;box-shadow:0 0 0 2px #fff inset}
 #mxst .mxst-kp{padding:0;overflow:hidden}
 #mxst .mxst-kh{padding:14px 16px;font-weight:800;font-size:17px;color:#fff}
 #mxst .mxst-kp>div:not(.mxst-kh),#mxst .mxst-kp>p{margin-left:16px;margin-right:16px}
@@ -576,8 +576,46 @@ function mxst_nb_html( $d ) {
 	foreach ( mxsb_notbremse() as $n ) { $h .= '<div class="mxst-nbk"><b>' . esc_html( $n[0] ) . ' · ' . esc_html( $n[1] ) . '</b><ol style="margin:6px 0 6px 20px;padding:0;line-height:1.45">'; foreach ( $n[2] as $st ) { $h .= '<li>' . esc_html( $st ) . '</li>'; } $h .= '</ol><a class="mxst-sb" href="' . esc_url( mxst_atem_url() ) . '">Atemübung öffnen ›</a></div>'; }
 	return $h . '</div></div>';
 }
+// Detailpläne: je Modul (Säule) und für die Atmung ein eigener Plan über 4 Wochen
+function mxst_detail_module() {
+	$S = mxsb_saeulen(); $o = array(); $kz = array( 'h' => 'Heraus&shy;forderung', 'n' => 'Nerven&shy;system' );
+	foreach ( $S as $k => $x ) { $o[ $k ] = array( $x[1], $kz[ $k ] ?? $x[0], $x[0], $x[2] ); }
+	if ( function_exists( 'mxat_detail_plan' ) ) { $o['atem'] = array( '🌬', 'Atmung', 'Atmung', '#3b6fd1' ); }
+	return $o;
+}
+function mxst_detail_tiles_html() {
+	$h = '<p class="mxst-m2" style="margin:0 0 6px"><b>📑 Detailpläne</b> · für jedes Modul ein eigener Plan über 4 Wochen</p><div class="mxst-kach k4">';
+	foreach ( mxst_detail_module() as $k => $m ) { $h .= '<button type="button" data-a="kt" data-t="dp_' . esc_attr( $k ) . '" style="background:' . esc_attr( $m[3] ) . '"><span>' . $m[0] . '</span><b>' . $m[1] . '</b></button>'; }
+	return $h . '</div>';
+}
+function mxst_detail_html( $uid, $d, $ak ) {
+	$bib = mxsb_bib(); $W = mxsb_wochen(); $bw = mxst_profil( (array) ( $d['f'] ?? array() ) )['bw']; $dn = array( 1 => 'Mo', 2 => 'Di', 3 => 'Mi', 4 => 'Do', 5 => 'Fr', 6 => 'Sa', 7 => 'So' ); $bn = array( 'm' => '🌅', 't' => '☀️', 'a' => '🌙' ); $p = $d['plan']; $h = '';
+	foreach ( mxst_detail_module() as $k => $m ) {
+		$h .= '<div class="mxst-card mxst-kp" data-p="dp_' . esc_attr( $k ) . '" hidden><div class="mxst-kh" style="background:' . esc_attr( $m[3] ) . '">' . $m[0] . ' Detailplan ' . esc_html( $m[2] ) . '</div>';
+		if ( 'atem' === $k ) { $h .= '<p class="mxst-m2" style="margin:10px 16px 6px">Morgens BOLT-Wert und sanfte Atmung, mittags kurze Übungen, abends Ruhe und Stufen-Training. Alle Atemübungen sind eingebaut, wo sie passen. Übernehmen kannst du einen Plan im Reiter „Atmen“ unter „Mein Wochenplan“.</p>'; }
+		else { $h .= '<p class="mxst-m2" style="margin:10px 16px 6px">Alle Übungen aus deinem Plan, die zu „' . esc_html( $m[2] ) . '“ gehören. Tippe in der Stundenplan-Kachel eine Übung an, dann siehst du die Anleitung.</p>'; }
+		for ( $w = 1; $w <= 4; $w++ ) {
+			$h .= '<div class="mxst-uw' . ( $w === $ak ? ' jetzt' : '' ) . '"><p class="mxst-ut">Woche ' . $w . ': ' . esc_html( $W[ $w - 1 ][0] ) . ( $w === $ak ? ' · jetzt' : '' ) . '</p>';
+			if ( 'atem' === $k ) {
+				$pl = mxat_detail_plan( $uid, $w ); $pr = mxat_prog();
+				foreach ( $dn as $dw => $nm ) { $z = ''; foreach ( array( 'm' => '🌅', 'mi' => '☀️', 'a' => '🌙' ) as $sl => $ic ) { if ( isset( $pl[ $dw ][ $sl ] ) ) { $z .= '<span>' . $ic . ' ' . esc_html( $pr[ $pl[ $dw ][ $sl ] ][0] ) . '</span>'; } } $h .= '<div class="mxst-dr"><b>' . $nm . '</b><div>' . ( $z ?: '<span>frei</span>' ) . '</div></div>'; }
+			} else {
+				$n = 0;
+				foreach ( $dn as $dw => $nm ) {
+					$z = '';
+					foreach ( array( 'm', 't', 'a' ) as $b ) { foreach ( (array) ( $p['t'][ $w ][ $dw ][ $b ] ?? array() ) as $id ) { $mm = 0 === strpos( $id, 'pm:' ) ? substr( $id, 3 ) : $id; if ( ! isset( $bib[ $mm ] ) || $bib[ $mm ][0] !== $k ) { continue; } $t = mxst_titel( $id, $bw ); $t = preg_replace( '/^(Logbuch|Atemübung|Meditation): ?/u', '', $t ); if ( '' !== $t ) { $z .= '<span>' . $bn[ $b ] . ' ' . esc_html( $t ) . '</span>'; $n++; } } }
+					if ( $z ) { $h .= '<div class="mxst-dr"><b>' . $nm . '</b><div>' . $z . '</div></div>'; }
+				}
+				if ( ! $n ) { $h .= '<p class="mxst-m2" style="margin:0">In dieser Woche stehen hier keine Übungen in deinem Plan.</p>'; }
+			}
+			$h .= '</div>';
+		}
+		$h .= '</div>';
+	}
+	return $h;
+}
 function mxst_kacheln_html( $uid, $d, $ak ) {
-	return '<div class="mxst-kach"><button type="button" class="sp" data-a="kt" data-t="sp"><span>🗓</span><b>Stundenplan</b><small>alle 4 Wochen</small></button><button type="button" class="ue" data-a="kt" data-t="ue"><span>📋</span><b>4-Wochen-Plan</b><small>Überblick je Woche</small></button></div><div class="mxst-kach k3"><button type="button" class="nb" data-a="kt" data-t="nb"><span>🆘</span><b>Not&shy;bremse</b><small>sofort helfen</small></button><button type="button" class="nv" data-a="kt" data-t="nv"><span>🫀</span><b>Werk&shy;zeug&shy;kasten</b><small>Nervensystem</small></button><button type="button" class="pm" data-a="kt" data-t="pm"><span>⚡</span><b>Power&shy;moves</b><small>30 Sekunden</small></button></div>' . mxst_stundenplan_html( $uid, $d, $ak ) . mxst_ueberblick_html( $uid, $d, $ak ) . mxst_nb_html( $d ) . mxst_nerv_liste_html( $d ) . mxst_pm_liste_html( $d );
+	return '<div class="mxst-kach"><button type="button" class="sp" data-a="kt" data-t="sp"><span>🗓</span><b>Stundenplan</b><small>alle 4 Wochen</small></button><button type="button" class="ue" data-a="kt" data-t="ue"><span>📋</span><b>4-Wochen-Plan</b><small>Überblick je Woche</small></button></div><div class="mxst-kach k3"><button type="button" class="nb" data-a="kt" data-t="nb"><span>🆘</span><b>Not&shy;bremse</b><small>sofort helfen</small></button><button type="button" class="nv" data-a="kt" data-t="nv"><span>🫀</span><b>Werk&shy;zeug&shy;kasten</b><small>Nervensystem</small></button><button type="button" class="pm" data-a="kt" data-t="pm"><span>⚡</span><b>Power&shy;moves</b><small>30 Sekunden</small></button></div>' . mxst_detail_tiles_html() . mxst_stundenplan_html( $uid, $d, $ak ) . mxst_ueberblick_html( $uid, $d, $ak ) . mxst_detail_html( $uid, $d, $ak ) . mxst_nb_html( $d ) . mxst_nerv_liste_html( $d ) . mxst_pm_liste_html( $d );
 }
 function mxst_inner( $uid ) {
 	$d = mxst_daten( $uid ); if ( ! mxst_plan_ok( $d ) ) { return mxst_intro_html() . mxst_form_html(); }

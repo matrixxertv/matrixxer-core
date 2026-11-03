@@ -96,6 +96,28 @@ function mxat_heute_html( $uid ) {
 	}
 	return $h . '</div>';
 }
+// Atem-Detailplan für 4 Wochen: alle Übungen, soweit sinnvoll. Je Zeile ein Slot, je Eintrag ein Tag (Mo bis So). '-' = frei, 'E' = Stufen-Training nach Empfehlung
+function mxat_detail_tabelle() {
+	return array(
+		1 => array( 'm' => 'bolt zwerch s46 bolt zwerch s46 bolt', 'mi' => 'sofort - sofort - sofort - -', 'a' => 's46 summen s46 stufen summen s46 e478' ),
+		2 => array( 'm' => 'bolt aktiv herz bolt aktiv herz bolt', 'mi' => 's483 sofort s483 sofort s483 - -', 'a' => 'E s483 summen E wechsel s46 e478' ),
+		3 => array( 'm' => 'bolt herz wechsel bolt aktiv herz bolt', 'mi' => 'resi sofort s483 resi sofort summen -', 'a' => 'E s483 summen E wechsel e478 s48' ),
+		4 => array( 'm' => 'bolt herz s48 bolt wechsel herz bolt', 'mi' => 'resi co2 s483 resi co2 sofort -', 'a' => 'E s48 e478 E s483 summen e478' ),
+	);
+}
+function mxat_detail_plan( $uid, $w ) {
+	$t = mxat_detail_tabelle(); $w = max( 1, min( 4, (int) $w ) ); $pr = mxat_prog(); $emp = mxat_stufen_empf( $uid ); $o = array();
+	foreach ( $t[ $w ] as $sl => $zeile ) {
+		foreach ( explode( ' ', $zeile ) as $i => $k ) { if ( 'E' === $k ) { $k = ( 1 === $w ) ? 'stufen' : $emp; } if ( '-' !== $k && isset( $pr[ $k ] ) ) { $o[ $i + 1 ][ $sl ] = $k; } }
+	}
+	return $o;
+}
+add_action( 'admin_post_mxat_plan_detail', function () {
+	if ( ! is_user_logged_in() ) { wp_send_json_error(); }
+	check_admin_referer( 'mxat' ); $uid = get_current_user_id(); $w = (int) ( $_POST['w'] ?? 0 );
+	if ( $w < 1 || $w > 4 ) { wp_send_json_error(); }
+	update_user_meta( $uid, 'mxat_plan', mxat_detail_plan( $uid, $w ) ); wp_send_json_success();
+} );
 function mxat_plan_uebersicht( $uid ) {
 	$plan = mxat_plan( $uid ); if ( ! $plan ) { return '<p class="mxk-small">Noch kein Plan gespeichert.</p>'; }
 	$pr = mxat_prog(); $sl = mxat_slots(); $heute = (int) wp_date( 'N' ); $h = '<div class="mxat-uv">';
@@ -110,11 +132,13 @@ function mxat_plan_html( $uid ) {
 	$opt = function ( $sel ) use ( $pr ) { $o = '<option value="">–</option>'; foreach ( $pr as $k => $x ) { $o .= '<option value="' . esc_attr( $k ) . '"' . ( $sel === $k ? ' selected' : '' ) . '>' . esc_html( $x[0] ) . '</option>'; } return $o; };
 	$h = '<div class="mxk-card"><h3>&#128197; Mein Wochenplan</h3>' . mxat_plan_uebersicht( $uid ) . '<details' . ( $plan ? '' : ' open' ) . '><summary style="cursor:pointer;font-weight:700;color:#5b34d1;margin:6px 0">' . ( $plan ? 'Plan ändern' : 'Plan zusammenstellen' ) . '</summary>'
 		. '<p class="mxk-small">Wähle für jeden Tag und jede Tageszeit eine Übung, oder lass es frei („–“). Am Plantag steht oben „Heute dran“.</p>'
+		. '<p class="mxk-small" style="margin:8px 0 4px"><b>Fertigen Atemplan übernehmen</b> (ersetzt deinen jetzigen Wochenplan; die Pläne siehst du im Detailplan unter Ruhepol):</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px">'
+		. implode( '', array_map( function ( $w ) { return '<button type="button" class="mxk-btn" data-mxatdp="' . (int) $w . '" style="padding:10px 4px">Woche ' . (int) $w . '</button>'; }, array( 1, 2, 3, 4 ) ) ) . '</div>'
 		. '<p class="mxk-small" style="margin:8px 0 4px"><b>Für alle 7 Tage auf einmal</b> (die Auswahl gilt sofort für jeden Tag, einzelne Tage änderst du darunter):</p>';
 	foreach ( $sl as $k => $nm ) { $h .= '<div class="mxat-pz"><span>' . esc_html( $nm ) . '</span><select id="mxat-all-' . esc_attr( $k ) . '" data-mxatall="' . esc_attr( $k ) . '">' . $opt( '' ) . '</select></div>'; }
 	$h .= '<hr style="margin:12px 0;border:0;border-top:1px solid #e3ddf7">';
 	foreach ( mxat_tage() as $d => $dn ) { $h .= '<p style="margin:10px 0 4px"><b>' . esc_html( $dn ) . '</b></p>'; foreach ( $sl as $k => $nm ) { $h .= '<div class="mxat-pz"><span>' . esc_html( $nm ) . '</span><select data-mxatp="' . (int) $d . '-' . esc_attr( $k ) . '">' . $opt( (string) ( $plan[ $d ][ $k ] ?? '' ) ) . '</select></div>'; } }
-	return $h . '<p style="margin:14px 0 0"><button type="button" class="mxk-btn" id="mxat-plan-save">Wochenplan speichern</button></p><p class="mxk-small" id="mxat-plan-m" style="margin:6px 0 0"></p></details></div>';
+	return $h . '<p style="margin:14px 0 0"><button type="button" class="mxk-btn" id="mxat-plan-save">Wochenplan speichern</button> <button type="button" class="mxk-btn" id="mxat-plan-del" style="background:#fff;color:#b42318;border:1px solid #b42318">Plan löschen und neu beginnen</button></p><p class="mxk-small" id="mxat-plan-m" style="margin:6px 0 0"></p></details></div>';
 }
 add_action( 'admin_post_mxat_ergebnis', function () {
 	if ( ! is_user_logged_in() ) { wp_send_json_error(); }
@@ -350,7 +374,7 @@ nochmal.addEventListener("click",function(){if(lastP&&!S)mx_start(lastP)});
 root.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-pan]");if(!t)return;var id=t.getAttribute("data-pan"),pn=$("mxat-pan-"+id),an=!pn.hidden;root.querySelectorAll(".mxat-pan").forEach(function(x){x.hidden=true});root.querySelectorAll(".mxat-kt button").forEach(function(x){x.classList.remove("on")});if(!an){pn.hidden=false;t.classList.add("on")}});
 root.addEventListener("change",function(e){var a=e.target.closest&&e.target.closest("[data-mxatall]");if(!a)return;var k=a.getAttribute("data-mxatall"),v=a.value;root.querySelectorAll("select[data-mxatp]").forEach(function(s){if(s.getAttribute("data-mxatp").split("-")[1]===k)s.value=v})});
 try{var oo=sessionStorage.getItem("mxat_open");if(oo){sessionStorage.removeItem("mxat_open");var ot=root.querySelector('[data-pan="'+oo+'"]');if(ot)ot.click()}}catch(e){}
-var pl=$("mxat-plan-save");if(pl){pl.addEventListener("click",function(){var P={};root.querySelectorAll("select[data-mxatp]").forEach(function(s){if(!s.value)return;var a=s.getAttribute("data-mxatp").split("-");(P[a[0]]=P[a[0]]||{})[a[1]]=s.value});var m=$("mxat-plan-m");if(!Object.keys(P).length){m.textContent="Du hast noch keine Übung ausgewählt. Wähle oben bei Mittags oder Abends eine Übung und tippe dann auf „Wochenplan speichern“.";return}pl.disabled=true;m.textContent="Wird gespeichert …";var f=new FormData();f.append("action","mxat_plan");f.append("_wpnonce",root.getAttribute("data-nonce"));f.append("plan",JSON.stringify(P));fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){pl.disabled=false;if(j&&j.success){m.textContent="Gespeichert. Ich lade die Seite neu …";try{sessionStorage.setItem("mxat_open","plan")}catch(e){}location.reload()}else{m.textContent="Das hat leider nicht geklappt. Bitte noch einmal versuchen."}}).catch(function(){pl.disabled=false;m.textContent="Keine Verbindung. Bitte noch einmal versuchen."})})}
+var mxpost=function(plan,w,msg){var f=new FormData();f.append("action",w?"mxat_plan_detail":"mxat_plan");f.append("_wpnonce",root.getAttribute("data-nonce"));if(w)f.append("w",w);else f.append("plan",plan);fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){try{sessionStorage.setItem("mxat_open","plan")}catch(e){}location.reload()}else{alert("Das hat leider nicht geklappt. Bitte noch einmal versuchen.")}}).catch(function(){alert("Keine Verbindung. Bitte noch einmal versuchen.")})};root.querySelectorAll("[data-mxatdp]").forEach(function(b){b.addEventListener("click",function(){if(confirm("Deinen jetzigen Wochenplan durch den Atemplan von Woche "+b.getAttribute("data-mxatdp")+" ersetzen?"))mxpost("",b.getAttribute("data-mxatdp"))})});var pd=$("mxat-plan-del");if(pd){pd.addEventListener("click",function(){if(confirm("Deinen Wochenplan komplett löschen und neu beginnen?"))mxpost("{}","")})}var pl=$("mxat-plan-save");if(pl){pl.addEventListener("click",function(){var P={};root.querySelectorAll("select[data-mxatp]").forEach(function(s){if(!s.value)return;var a=s.getAttribute("data-mxatp").split("-");(P[a[0]]=P[a[0]]||{})[a[1]]=s.value});var m=$("mxat-plan-m");if(!Object.keys(P).length){m.textContent="Du hast noch keine Übung ausgewählt. Wähle oben bei Mittags oder Abends eine Übung und tippe dann auf „Wochenplan speichern“.";return}pl.disabled=true;m.textContent="Wird gespeichert …";var f=new FormData();f.append("action","mxat_plan");f.append("_wpnonce",root.getAttribute("data-nonce"));f.append("plan",JSON.stringify(P));fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){pl.disabled=false;if(j&&j.success){m.textContent="Gespeichert. Ich lade die Seite neu …";try{sessionStorage.setItem("mxat_open","plan")}catch(e){}location.reload()}else{m.textContent="Das hat leider nicht geklappt. Bitte noch einmal versuchen."}}).catch(function(){pl.disabled=false;m.textContent="Keine Verbindung. Bitte noch einmal versuchen."})})}
 })();
 JS;
 	return $h . '<script>' . $js . '</script>';
