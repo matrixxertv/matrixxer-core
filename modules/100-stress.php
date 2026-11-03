@@ -174,7 +174,7 @@ function mxst_atem_vorschlag( $f, $w ) {
 	if ( ! function_exists( 'mxat_prog' ) || ! in_array( 'atmen', (array) ( $f['q7'] ?? array() ), true ) ) { return array(); }
 	$pr = mxat_prog(); $p = mxst_profil( $f ); $tags = $p['tags']; $n = max( 1, min( 3, $p['tier'] + ( 1 === $w ? 0 : 1 ) ) );
 	$abend = ( ! empty( $tags['schlaf'] ) || $p['nachts'] || ! empty( $tags['unruhe'] ) ) && $w >= 2 ? 's483' : ( $w >= 3 ? 'herz' : 's46' );
-	$mittag = $w >= 3 ? 'resi' : 'sofort'; $morgen = ! empty( $tags['erschoepft'] ) ? 'aktiv' : ( $w >= 2 ? 'herz' : 's46' );
+	$mittag = $w >= 3 ? 'resi' : 's483'; $morgen = ! empty( $tags['erschoepft'] ) ? 'aktiv' : ( $w >= 2 ? 'herz' : 's46' );
 	$slots = array( 'a' => array( $abend, range( 1, 7 ) ), 'mi' => array( $mittag, 1 === $w ? array( 1, 3, 5 ) : range( 1, 7 ) ), 'm' => array( $morgen, 2 === $w ? range( 1, 5 ) : range( 1, 7 ) ) );
 	$plan = array(); foreach ( array_slice( array_keys( $slots ), 0, $n ) as $sl ) { list( $k, $tage ) = $slots[ $sl ]; if ( ! isset( $pr[ $k ] ) ) { continue; } foreach ( $tage as $dd ) { $plan[ $dd ][ $sl ] = $k; } }
 	return $plan;
