@@ -269,6 +269,15 @@ function mxst_satz( $d, $art, $datum ) {
 	foreach ( mxsb_saetze() as $s ) { if ( $s[2] !== $art ) { continue; } $n = 0; foreach ( $s[1] as $t ) { if ( isset( $tags[ $t ] ) ) { $n++; } } if ( $n > $max ) { $max = $n; $c = array(); } if ( $n === $max ) { $c[] = $s[0]; } }
 	return $c ? $c[ crc32( $datum . $art ) % count( $c ) ] : '';
 }
+// Kachel für die Übersicht: 'strip' = in der Zählerreihe (zwei Plätze breit), 'spalte' = unter der Wochenchallenge
+function mxst_kachel( $uid, $form = 'strip' ) {
+	if ( ! $uid || ! mxst_sichtbar() ) { return ''; }
+	static $css = false; $d = mxst_daten( $uid ); $txt = 'Programm starten';
+	if ( mxst_plan_ok( $d ) ) { $z = mxst_zeilen( $uid, $d ); $txt = $z['soll'] ? 'Heute ' . (int) $z['ist'] . ' von ' . (int) $z['soll'] : 'Heute frei'; }
+	$h = '';
+	if ( ! $css ) { $css = true; $h .= '<style>.mxst-hk{box-sizing:border-box;display:flex;align-items:center;gap:8px;grid-column:span 2;min-height:58px;padding:8px 12px;border-radius:18px;background:linear-gradient(135deg,#2a1670,#5b34d1);border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;min-width:0}.mxst-hk span{font-size:22px;line-height:1;flex:0 0 auto}.mxst-hk div{min-width:0;line-height:1.2}.mxst-hk b{display:block;font-size:15px;color:#fff}.mxst-hk small{display:block;font-size:12px;color:#e6e1ff}.mxst-hk.sp{width:100%;margin:0}.mxz-all .mxst-hk{min-height:0;height:100%;padding:6px 8px;border-radius:12px}.mxz-all .mxst-hk b{font-size:13px}.mxz-all .mxst-hk small{font-size:10.5px}</style>'; }
+	return $h . '<a class="mxst-hk' . ( 'spalte' === $form ? ' sp' : '' ) . '" href="' . esc_url( mxst_url() ) . '"><span>🧘</span><div><b>Ruhepol</b><small>' . esc_html( $txt ) . '</small></div></a>';
+}
 function mxst_zeilen( $uid, $d, $datum = null ) {
 	$datum = $datum ?: mxst_heute(); $ak = max( 1, min( 4, mxst_woche_nr( $d, $datum ) ) ); $dow = mxst_dow( $datum );
 	$ids = $d['plan']['t'][ $ak ][ $dow ] ?? array( 'm' => array(), 't' => array(), 'a' => array() ); $bib = mxsb_bib(); $ers = (array) ( $d['ers'][ $datum ] ?? array() ); $erl = (array) ( $d['done'][ $datum ] ?? array() ); $au = mxst_auto( $uid, $datum );

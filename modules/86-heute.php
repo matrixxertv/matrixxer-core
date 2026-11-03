@@ -98,7 +98,7 @@ function mxht_items_roh( $uid ) {
 		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_start', 'sl' => 'Start-Aspekt des Tages festlegen', 't' => 'Start-Aspekt festlegen', 'ok' => is_array( $bj ) && ! empty( $bj['w'] ) && mxbo_tag( $bj['ts'] ?? 0 ) === $heute, 'u' => $bu, 'k' => '', 'aus' => 1 );
 		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_wechsel', 'sl' => 'Aspektwechsel eintragen', 't' => 'Aspektwechsel eingetragen', 'ok' => isset( $bz['a'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
 		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_trigger', 'sl' => 'Trigger eintragen', 't' => 'Trigger eingetragen', 'ok' => function_exists( 'mxtb_eintraege' ) && ! empty( ( mxtb_eintraege()[ $heute ]['trig'] ?? array() ) ), 'u' => $bu, 'k' => '', 'aus' => 1 );
-		$o[] = array( 'g' => 'Realität', 'sid' => 'rl_wechsel', 'sl' => 'Realitätswechsel eintragen (Bewusstseinsbruch, Realitätsbruch, Realitätssprung, Traumzeichen)', 't' => 'Realitätswechsel eingetragen', 'ok' => isset( $bz['b'] ) || isset( $bz['r'] ) || isset( $bz['s'] ) || isset( $bz['t'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
+		$o[] = array( 'g' => 'Realität', 'sid' => 'rl_wechsel', 'sl' => 'Reality Switch eintragen (mit Traumzeichen)', 't' => 'Realitätswechsel eingetragen', 'ok' => isset( $bz['b'] ) || isset( $bz['r'] ) || isset( $bz['s'] ) || isset( $bz['t'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
 	}
 	// Weitere Bereiche der Community: alles zum Eintragen oder Anklicken ist wählbar (standardmäßig aus; ohne eigene Erkennung hakt man selbst ab)
 	if ( get_current_user_id() === (int) $uid && function_exists( 'mxco_url' ) ) {

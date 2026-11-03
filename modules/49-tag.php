@@ -154,7 +154,7 @@ function mxtg_ring_html( $uid, $kompakt = false, $extra = '' ) {
 		$c = function_exists( 'mxtg_ch_aktuell' ) ? mxtg_ch_aktuell() : null; $cs = $c ? mxtg_ch_stand( $c, $uid ) : null;
 		$ch = '';
 		if ( $c && $cs ) { $ch = '<div class="mxtg-kompakt mxtg-ch"><span class="tx"><b>🤝 Wochenchallenge - ' . esc_html( function_exists( 'mxz_c' ) && mxz_c( $c['z'] ) ? mxz_c( $c['z'] )['titel'] : $c['titel'] ) . '</b><small>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</small><i class="mxtg-mb"><u style="width:' . (int) $cs['pct'] . '%"></u></i><em>' . (int) $cs['summe'] . ' von ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . '</em></span></div>'; }
-		return $h . $ch . '</div></div>' . $panel . apply_filters( 'mxtg_g_nach', '', $uid ) . '</div>';
+		return $h . $ch . ( function_exists( 'mxst_kachel' ) ? mxst_kachel( $uid, 'spalte' ) : '' ) . '</div></div>' . $panel . apply_filters( 'mxtg_g_nach', '', $uid ) . '</div>';
 	}
 	$h = '<div class="mxk-card mxa-ber-sec mxtg-ring-card"><h3>Heute</h3><div class="mxtg-ring">' . mxtg_ring_svg( $pct, $ok . '/' . $n ) . '<div><ul>';
 	foreach ( $s as $x ) { $h .= '<li class="' . ( $x[1] ? 'ok' : '' ) . '"><i>' . ( $x[1] ? '✅' : '⚪' ) . '</i><a href="' . esc_url( $x[2] ) . '">' . esc_html( $x[0] ) . '</a></li>'; }

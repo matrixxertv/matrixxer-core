@@ -142,7 +142,7 @@ function mxcs_daten() {
 	$add( 'Beobachter', 'Aspekte', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 'a' ) ) ) );
 	$add( 'Beobachter', 'Glaubenssätze', mxcs_meta( 'mxbo_gs', 'mxcs_ts_feld', $nein ) );
 	$add( 'Beobachter', 'Versöhnung und Führung', mxcs_meta( 'mxbo_v', 'mxcs_ts_feld', $nein ) );
-	$add( 'Beobachter', 'Realitätssprünge (Brüche und Sprünge zusammen)', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 'b', 'r', 's' ) ) ) );
+	$add( 'Beobachter', 'Reality Switch (mit früheren Brüchen und Sprüngen)', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 'b', 'r', 's' ) ) ) );
 	$add( 'Beobachter', 'Luzid werden im Alltag (Traumzeichen im Alltag)', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 't' ) ) ) );
 	$add( 'Beobachter', 'Trigger', mxcs_meta( 'mxtb_e', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['trig'] ); } ) );
 
