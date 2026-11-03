@@ -341,27 +341,3 @@ add_action('admin_notices', function () {
     $k = 'mxff_err_' . get_current_user_id();
     if ($m = get_transient($k)) { delete_transient($k); echo '<div class="notice notice-error"><p>' . esc_html($m) . '</p></div>'; }
 });
-
-/* ---- Admin-Liste: oben nur offene Einsendungen, beantwortete in aufklappbarer Kachel ---- */
-add_action('pre_get_posts', function ($q) {
-    if (!is_admin() || !$q->is_main_query() || $q->get('post_type') !== 'mx_flux_frage') return;
-    global $pagenow;
-    if ($pagenow !== 'edit.php') return;
-    $q->set('meta_query', array('relation' => 'OR',
-        array('key' => '_mxff_sent', 'compare' => 'NOT EXISTS'),
-        array('key' => '_mxff_sent', 'value' => '', 'compare' => '='),
-        array('key' => '_mxff_sent', 'value' => '0', 'compare' => '='),
-    ));
-});
-add_action('admin_footer-edit.php', function () {
-    if (get_current_screen()->post_type !== 'mx_flux_frage') return;
-    $ids = get_posts(array('post_type' => 'mx_flux_frage', 'post_status' => 'any', 'numberposts' => 200, 'orderby' => 'date', 'order' => 'DESC', 'fields' => 'ids',
-        'meta_query' => array(array('key' => '_mxff_sent', 'value' => array('', '0'), 'compare' => 'NOT IN'))));
-    $rows = '';
-    foreach ($ids as $id) {
-        $rows .= '<tr><td><a href="' . esc_url(get_edit_post_link($id)) . '"><strong>' . esc_html(get_the_title($id)) . '</strong></a></td><td>' . esc_html(get_post_meta($id, '_mxff_reply', true)) . '</td><td>' . esc_html(get_the_date('', $id)) . '</td></tr>';
-    }
-    echo '<div id="mxff-done" style="margin:18px 0"><details style="background:#e8f6ee;border:1px solid #a8dfc2;border-radius:12px;padding:10px 14px"><summary style="cursor:pointer;font-weight:700;color:#17652f">✅ Beantwortet (' . count($ids) . ')</summary>'
-        . ($rows ? '<table class="widefat striped" style="margin-top:10px"><thead><tr><th>Bestellung</th><th>E-Mail</th><th>Eingegangen</th></tr></thead><tbody>' . $rows . '</tbody></table>' : '<p>Noch keine beantworteten Einsendungen.</p>')
-        . '</details></div><script>(function(){var d=document.getElementById("mxff-done"),f=document.getElementById("posts-filter");if(d&&f)f.parentNode.insertBefore(d,f.nextSibling);})();</script>';
-});
