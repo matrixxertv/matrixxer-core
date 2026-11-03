@@ -1314,7 +1314,7 @@ function mxtb_histamin_liste() {
 	return array_values( array_unique( $o ) );
 }
 // Feste Ernährungs-Etiketten mit eigener Kachel (kommen deshalb nicht noch einmal unter „Das tut dir gut“)
-function mxtb_fest_ernaehrung() { return array( 'Ernährung: Ungesunde Kohlenhydrate', 'Ernährung: Gesunde Kohlenhydrate', 'Ernährung: Protein', 'Ernährung: Fett & Gemüse', 'Ernährung: Histamin-Reaktion' ); }
+function mxtb_fest_ernaehrung() { return array( 'Ernährung: Ungesunde Kohlenhydrate', 'Ernährung: Gesunde Kohlenhydrate', 'Ernährung: Protein ohne Kohlenhydrate', 'Ernährung: Wenig Carbs', 'Ernährung: Viele Carbs', 'Ernährung: Mahlzeit ohne Protein', 'Ernährung: Protein', 'Ernährung: Fett & Gemüse', 'Ernährung: Histamin-Reaktion' ); }
 // Merkmale eines Tages: Anzeigename => array( Gruppe, Rolle, Tageszeit ). Alles aus dem Logbuch: Felder, Mahlzeiten (nach Gruppen), Mittel, Praxis, Sport, Dank, Tagebuch, Zyklus, Trigger.
 function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 	$m = array(); $so = array( 'morgen' => 0, 'mittag' => 1, 'abend' => 2 ); $gn = mxtb_ern_gname();
@@ -1322,7 +1322,7 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 		if ( ! isset( $m[ $l ] ) ) { $m[ $l ] = array( $g, $r, $sl ); } elseif ( '' !== $sl && ( '' === $m[ $l ][2] || $so[ $sl ] < $so[ $m[ $l ][2] ] ) ) { $m[ $l ][2] = $sl; }
 	};
 	foreach ( $fe as $k => $fl ) {
-		$g = $fl[3]; if ( 'trigger' === $g || ! isset( $x['f'][ $k ] ) ) { continue; }
+		$g = $fl[3]; if ( 'trigger' === $g || ! isset( $x['f'][ $k ] ) || in_array( $k, array( 'ern_anz', 'ern_snack' ), true ) ) { continue; }
 		$v = $x['f'][ $k ]; $gl = isset( $bs[ $g ] ) ? $bs[ $g ][1] : $fl[1]; $r = mxtb_rolle( $k, $g );
 		if ( in_array( $fl[0], array( 'chips', 'check', 'wahl' ), true ) ) {
 			if ( 'ko_dauer' === $k ) { $gl = 'Schlaf'; }
@@ -1340,6 +1340,10 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 		if ( ! empty( $gr['xk'] ) ) { $put( 'Ernährung: Gesunde Kohlenhydrate', 'ernaehrung', 'a', $sl ); }
 		if ( ! empty( $gr['xp'] ) ) { $put( 'Ernährung: Protein', 'ernaehrung', 'a', $sl ); }
 		if ( ! empty( $gr['xf'] ) ) { $put( 'Ernährung: Fett & Gemüse', 'ernaehrung', 'a', $sl ); }
+			if ( 3 !== $kk ) {
+				if ( empty( $gr['xk'] ) && empty( $gr['xu'] ) && ! empty( $gr['xp'] ) ) { $put( 'Ernährung: Protein ohne Kohlenhydrate', 'ernaehrung', 'a', $sl ); }
+				if ( empty( $gr['xp'] ) ) { $put( 'Ernährung: Mahlzeit ohne Protein', 'ernaehrung', 'a', $sl ); }
+			}
 		
 	}
 	if ( array_intersect( array_merge( (array) ( $x['f']['ern_reakt'] ?? array() ), (array) ( $x['f']['ko_besch'] ?? array() ) ), mxtb_histamin_liste() ) ) { $put( 'Ernährung: Histamin-Reaktion', 'ernaehrung', 'a' ); }
@@ -1396,13 +1400,13 @@ function mxtb_muster_daten() {
 	$vergl = function ( $lag, $bereiche ) use ( $gr, $cnt, $mk, $used, $tage, $mw, $hinweis, $ok ) {
 		$res = array();
 		foreach ( $gr as $l => $info ) {
-			if ( ( 'a' !== $info[1] && 'b' !== $info[1] ) || ! in_array( $info[0], $bereiche, true ) || ( $cnt[ $l ] ?? 0 ) < 5 || ! $ok( $l, $info ) ) { continue; }
+			if ( ( 'a' !== $info[1] && 'b' !== $info[1] ) || ! in_array( $info[0], $bereiche, true ) || ( $cnt[ $l ] ?? 0 ) < 4 || ! $ok( $l, $info ) ) { continue; }
 				$mit = array(); $ohne = array(); $mt = array();
 			foreach ( $used as $d => $u ) {
 				if ( empty( $u[ $info[0] ] ) ) { continue; } $w = $lag ? mxtb_plus_tage( $d, $lag ) : $d; if ( ! isset( $tage[ $w ] ) ) { continue; }
 				if ( isset( $mk[ $d ][ $l ] ) ) { $mit[] = $w; $mt[] = $d; } else { $ohne[] = $w; }
 			}
-			if ( count( $mit ) < 5 || count( $ohne ) < 5 ) { continue; }
+			if ( count( $mit ) < 4 || count( $ohne ) < 4 ) { continue; }
 				$a = $mw( $mit ); $b = $mw( $ohne );
 			$ds = null !== $a[0] && null !== $b[0] ? $a[0] - $b[0] : null; $de = null !== $a[1] && null !== $b[1] ? $a[1] - $b[1] : null;
 			$v = array_filter( array( $ds, $de ), function ( $q ) { return null !== $q; } );
@@ -1443,14 +1447,14 @@ function mxtb_muster_daten() {
 	// 4. Tageszeit: Essen oder Mittel am Morgen/Mittag gegen die Energie in der nächsten Tageszeit desselben Tages
 	$folgezeit = array( 'morgen' => 'mittag', 'mittag' => 'abend' );
 	foreach ( $gr as $l => $info ) {
-		if ( ! in_array( $info[0], array( 'ernaehrung', 'mittel' ), true ) || 'a' !== $info[1] || ( $cnt[ $l ] ?? 0 ) < 5 || ! $ok( $l, $info ) ) { continue; }
+		if ( ! in_array( $info[0], array( 'ernaehrung', 'mittel' ), true ) || 'a' !== $info[1] || ( $cnt[ $l ] ?? 0 ) < 4 || ! $ok( $l, $info ) ) { continue; }
 		foreach ( $folgezeit as $von => $zu ) {
 			$mit = array(); $ohne = array();
 			foreach ( $e as $d => $x ) {
 				$en1 = (int) ( $x['f'][ 'en_' . $zu ] ?? 0 ); if ( ! $en1 || empty( $used[ $d ][ $info[0] ] ) ) { continue; }
 				if ( isset( $mk[ $d ][ $l ] ) ) { if ( $mk[ $d ][ $l ][2] === $von ) { $mit[] = $en1; } } else { $ohne[] = $en1; }
 			}
-			if ( count( $mit ) < 5 || count( $ohne ) < 5 ) { continue; }
+			if ( count( $mit ) < 4 || count( $ohne ) < 4 ) { continue; }
 				$df = mxtb_avg( $mit ) - mxtb_avg( $ohne );
 			if ( abs( $df ) >= 0.5 ) { $o['zeit'][] = array( 'txt' => $l, 'von' => $von, 'zu' => $zu, 'mit' => array( mxtb_avg( $mit ), count( $mit ) ), 'ohne' => array( mxtb_avg( $ohne ), count( $ohne ) ), 'diff' => $df ); }
 		}
@@ -1640,7 +1644,7 @@ function mxtb_ki_zusammenhaenge( $erl ) {
 	foreach ( array( 'vergleich' => 'am selben Tag', 'folge' => 'am Folgetag' ) as $k => $wann ) {
 		$n = 0; foreach ( (array) $m[ $k ] as $r ) {
 			if ( ! $ba || ! $ok( $r['g'] ) || $n >= 3 ) { continue; }
-			$t = array(); if ( null !== $r['d_st'] && abs( $r['d_st'] ) >= 0.5 ) { $t[] = 'Stimmung ' . ( $r['d_st'] > 0 ? 'höher' : 'niedriger' ) . ' (' . mxtb_f1( $r['mit'][0] ) . ' statt ' . mxtb_f1( $r['ohne'][0] ) . ')'; } if ( null !== $r['d_en'] && abs( $r['d_en'] ) >= 0.5 ) { $t[] = 'Energie ' . ( $r['d_en'] > 0 ? 'höher' : 'niedriger' ) . ' (' . mxtb_f1( $r['mit'][1] ) . ' statt ' . mxtb_f1( $r['ohne'][1] ) . ')'; }
+			$t = array(); if ( null !== $r['d_st'] && abs( $r['d_st'] ) >= 0.4 ) { $t[] = 'Stimmung ' . ( $r['d_st'] > 0 ? 'höher' : 'niedriger' ) . ' (' . mxtb_f1( $r['mit'][0] ) . ' statt ' . mxtb_f1( $r['ohne'][0] ) . ')'; } if ( null !== $r['d_en'] && abs( $r['d_en'] ) >= 0.4 ) { $t[] = 'Energie ' . ( $r['d_en'] > 0 ? 'höher' : 'niedriger' ) . ' (' . mxtb_f1( $r['mit'][1] ) . ' statt ' . mxtb_f1( $r['ohne'][1] ) . ')'; }
 			if ( $t ) { $z[] = '- ' . $r['txt'] . ' (' . $r['mit'][2] . ' Tage, ' . $wann . '): ' . implode( ', ', $t ); $n++; }
 		}
 	}
@@ -1806,7 +1810,7 @@ function mxtb_muster() {
 			// Gemeinsame Bausteine der folgenden Kacheln
 			$pn3 = mxtb_phasen();
 			$ph_hint = function ( $r ) use ( $pn3 ) { return empty( $r['phz'] ) ? '' : '<div class="n" style="color:#a24d00">Kommt vor allem in der ' . esc_html( $pn3[ $r['phz'][0] ] ) . ' vor (' . (int) $r['phz'][1] . ' von ' . (int) $r['phz'][2] . ' Tagen), kann also am Zyklus liegen.</div>'; };
-			$bd = function ( $l, $v ) use ( $pkt ) { if ( null === $v ) { return ''; } $kl = abs( $v ) < 0.5 ? 'n' : ( $v > 0 ? 'g' : 's' ); return '<div class="d ' . $kl . '"><b>' . ( abs( $v ) < 0.3 ? '±0' : ( $v > 0 ? '+' : '−' ) . $pkt( $v ) ) . '</b><small>' . esc_html( $l ) . '</small></div>'; };
+			$bd = function ( $l, $v ) use ( $pkt ) { if ( null === $v ) { return ''; } $kl = abs( $v ) < 0.4 ? 'n' : ( $v > 0 ? 'g' : 's' ); return '<div class="d ' . $kl . '"><b>' . ( abs( $v ) < 0.3 ? '±0' : ( $v > 0 ? '+' : '−' ) . $pkt( $v ) ) . '</b><small>' . esc_html( $l ) . '</small></div>'; };
 			$kachel = function ( $cls, $titel, $sub, $zeilen, $leer = '' ) { if ( ! $zeilen && '' === $leer ) { return ''; } return '<div class="mxtb-kc ' . $cls . '"><div class="kh">' . $titel . '<small>' . $sub . '</small></div><div class="kb">' . ( $zeilen ? implode( '', $zeilen ) : '<p class="mxk-small" style="margin:0">' . $leer . '</p>' ) . '</div></div>'; };
 			$fndr = function ( $liste, $t ) { foreach ( $liste as $r ) { if ( $t === $r['txt'] ) { return $r; } } return null; };
 			// 1c. Beziehung: wie sie mit Stimmung, Energie und Zyklus zusammenhängt
@@ -1832,7 +1836,7 @@ function mxtb_muster() {
 				$g = array(); $sc = array();
 				foreach ( $liste as $r ) {
 					if ( ! in_array( $r['rolle'], array( 'a', 'b' ), true ) || ! in_array( $r['g'], $gut_g, true ) || in_array( $r['txt'], $fest, true ) ) { continue; }
-					$ds = (float) ( $r['d_st'] ?? 0 ); $de = (float) ( $r['d_en'] ?? 0 ); $up = $ds >= 0.5 || $de >= 0.5; $dn = $ds <= -0.5 || $de <= -0.5;
+					$ds = (float) ( $r['d_st'] ?? 0 ); $de = (float) ( $r['d_en'] ?? 0 ); $up = $ds >= 0.4 || $de >= 0.4; $dn = $ds <= -0.4 || $de <= -0.4;
 					if ( $up === $dn ) { continue; } // nichts Klares, oder Stimmung und Energie gehen in verschiedene Richtungen
 					if ( $up ) { $g[] = $zeile( $r ); } else { $sc[] = $zeile( $r ); }
 				}
@@ -1844,14 +1848,14 @@ function mxtb_muster() {
 				$r0 = $fndr( $d['vergleich'], $lab ); $r1 = $fndr( $d['folge'], $lab ); $rz = $fndr( $d['zeit'], $lab ); if ( ! $r0 && ! $r1 && ! $rz ) { return ''; }
 				$w = array();
 				if ( $r0 ) { $w['Stimmung heute'] = $r0['d_st']; $w['Energie heute'] = $r0['d_en']; } if ( $rz ) { $w['Energie später'] = $rz['diff']; } if ( $r1 ) { $w['Stimmung morgen'] = $r1['d_st']; $w['Energie morgen'] = $r1['d_en']; }
-				$bk = null; foreach ( $w as $n => $v ) { if ( null !== $v && abs( $v ) >= 0.5 && ( null === $bk || abs( $v ) > abs( $w[ $bk ] ) ) ) { $bk = $n; } }
+				$bk = null; foreach ( $w as $n => $v ) { if ( null !== $v && abs( $v ) >= 0.4 && ( null === $bk || abs( $v ) > abs( $w[ $bk ] ) ) ) { $bk = $n; } }
 				$pl = ''; foreach ( $w as $n => $v ) { $pl .= $bd( $n, $v ); }
 				$sa = null === $bk ? '<div class="n">Kaum Unterschied bei Stimmung und Energie.</div>' : '<div class="n" style="font-size:14px;color:#14112b"><b>Am deutlichsten:</b> ' . esc_html( $bk ) . ' ' . ( $w[ $bk ] > 0 ? 'höher' : 'niedriger' ) . ' um ' . $pkt( $w[ $bk ] ) . '</div>';
 				$rr = $r0 ?: $r1;
 				return '<div class="mxtb-fr" style="display:block"><div class="t"><small>' . esc_html( $kopf ) . '</small><b>' . esc_html( $name ) . '</b></div><div class="dd" style="margin-top:6px">' . $pl . '</div>' . $sa . ( $rr ? '<div class="n">' . (int) $rr['mit'][2] . ' Tage mit · ' . (int) $rr['ohne'][2] . ' Tage ohne</div>' : '' ) . ( $r0 ? $ph_hint( $r0 ) : '' ) . '</div>';
 			};
 			$ev = array();
-			foreach ( array( 'Ernährung: Ungesunde Kohlenhydrate', 'Ernährung: Gesunde Kohlenhydrate', 'Ernährung: Protein', 'Ernährung: Fett & Gemüse' ) as $lab ) { $z = $tagzeile( $lab, 'An Tagen mit', str_replace( 'Ernährung: ', '', $lab ) ); if ( '' !== $z ) { $ev[] = $z; } }
+			foreach ( array( 'Ernährung: Ungesunde Kohlenhydrate', 'Ernährung: Gesunde Kohlenhydrate', 'Ernährung: Protein ohne Kohlenhydrate', 'Ernährung: Wenig Carbs', 'Ernährung: Viele Carbs', 'Ernährung: Mahlzeit ohne Protein', 'Ernährung: Protein', 'Ernährung: Fett & Gemüse' ) as $lab ) { $z = $tagzeile( $lab, 'An Tagen mit', str_replace( 'Ernährung: ', '', $lab ) ); if ( '' !== $z ) { $ev[] = $z; } }
 			// Essen, Körper und Histamin: Körperreaktion pro Mahlzeit und was Histamin mit Stimmung und Energie macht
 			$hi = array();
 			$z = $tagzeile( 'Ernährung: Histamin-Reaktion', 'An Tagen mit', 'Histamin-Reaktion' ); if ( '' !== $z ) { $hi[] = $z; }
@@ -1860,12 +1864,12 @@ function mxtb_muster() {
 				$p = explode( ': ', (string) $r['a'], 2 ); $hf = 'häufiger' === $r['ri']; $gutr = 'Gut vertragen' === $r['b']; $schlecht = $gutr ? ! $hf : $hf;
 				$er[] = '<div class="mxtb-fr" style="display:block"><div class="t"><small>Mahlzeiten mit · ' . esc_html( isset( $p[1] ) ? $p[0] : 'Essen' ) . '</small><b>' . esc_html( isset( $p[1] ) ? $p[1] : $p[0] ) . '</b></div><p style="margin:6px 0 4px;font-size:15px;color:#14112b">→ <b>' . esc_html( $r['b'] ) . '</b> kam <b style="color:' . ( $schlecht ? '#a24d00' : '#17652f' ) . '">' . ( $hf ? 'häufiger' : 'seltener' ) . '</b> vor</p><div class="n">Mit: ' . (int) $r['mit'][0] . ' von ' . (int) $r['mit'][1] . ' Mahlzeiten · ohne: ' . (int) $r['ohne'][0] . ' von ' . (int) $r['ohne'][1] . ' Mahlzeiten</div></div>';
 			}
-			$inh = $kachel( 'gr', '✅ Das tut dir gut', 'An diesen Tagen waren Stimmung und/oder Energie mindestens 0,5 höher als sonst', $gut, 'Noch nichts Eindeutiges. Je mehr Tage du einträgst (Meditation, Atmung, Sport, Schlaf, Essen), desto eher zeigt sich, was dir guttut.' )
-				. $kachel( 'or', '⚠️ Das zieht dich eher runter', 'An diesen Tagen waren Stimmung und/oder Energie mindestens 0,5 tiefer als sonst', $schl, 'Bisher fällt nichts auf. Trage ein, wenn du z. B. Alkohol, Zucker oder Histamin-Lebensmittel hattest oder zu wenig geschlafen hast, dann wird hier sichtbar, was dich runterzieht.' )
+			$inh = $kachel( 'gr', '✅ Das tut dir gut', 'An diesen Tagen waren Stimmung und/oder Energie mindestens 0,4 höher als sonst', $gut, 'Noch nichts Eindeutiges. Je mehr Tage du einträgst (Meditation, Atmung, Sport, Schlaf, Essen), desto eher zeigt sich, was dir guttut.' )
+				. $kachel( 'or', '⚠️ Das zieht dich eher runter', 'An diesen Tagen waren Stimmung und/oder Energie mindestens 0,4 tiefer als sonst', $schl, 'Bisher fällt nichts auf. Trage ein, wenn du z. B. Alkohol, Zucker oder Histamin-Lebensmittel hattest oder zu wenig geschlafen hast, dann wird hier sichtbar, was dich runterzieht.' )
 				. $kachel( 'or', '🍽 Ernährung, Stimmung und Energie', 'Heute, später am Tag und am nächsten Tag', $ev, 'Noch zu wenige Tage. Trage Mahlzeiten mit gesunden und ungesunden Kohlenhydrate, Protein sowie Fett und Gemüse ein, dann siehst du hier, was sie mit Stimmung und Energie machen.' )
 				. $kachel( 'vi', '🌡 Essen, Körper und Histamin', 'Wie dein Körper auf Mahlzeiten reagiert und was Histamin mit Stimmung und Energie macht', array_merge( $hi, $er ), 'Noch zu wenige Tage. Trage bei Mahlzeiten Stichworte (z. B. Histamin) und die Reaktion deines Körpers ein, dann siehst du hier Zusammenhänge.' );
 			$h .= '<div class="mxtb-ab">🔍 Was sonst auffällt</div>' . $inh;
-			$h .= '<p class="mxk-small" style="margin:6px 0 0">Gezählt aus deinen eigenen Einträgen, nur Vergleiche mit mindestens 5 Tagen mit und 5 Tagen ohne. Das zeigt, was zusammen auftritt, nicht sicher, was die Ursache ist. Wo der Zyklus mitspielen kann, steht ein Hinweis dabei. Was du jeden Tag gleich machst, lässt sich nicht vergleichen.</p></div>';
+			$h .= '<p class="mxk-small" style="margin:6px 0 0">Gezählt aus deinen eigenen Einträgen, nur Vergleiche mit mindestens 4 Tagen mit und 4 Tagen ohne. Das zeigt, was zusammen auftritt, nicht sicher, was die Ursache ist. Wo der Zyklus mitspielen kann, steht ein Hinweis dabei. Was du jeden Tag gleich machst, lässt sich nicht vergleichen.</p></div>';
 		$h .= mxtb_ki_karte();
 	}
 	// 3. Verlauf: Kurve und alle Tage
