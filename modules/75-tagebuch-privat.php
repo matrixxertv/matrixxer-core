@@ -1480,6 +1480,24 @@ function mxtb_muster_daten() {
 	return $o;
 }
 
+// Stimmung und Energie im Tagesverlauf (Morgens, Mittags, Abends) und nach Wochentag, für alle, auch ohne Zyklus
+function mxtb_tag_daten() {
+	$e = mxtb_eintraege(); $g = function_exists( 'mxtg_daten' ) ? mxtg_daten( get_current_user_id() ) : array();
+	$sl = array( 'morgen' => array( 's' => array(), 'e' => array() ), 'mittag' => array( 's' => array(), 'e' => array() ), 'abend' => array( 's' => array(), 'e' => array() ) );
+	foreach ( $g as $x ) { foreach ( (array) ( $x['c'] ?? array() ) as $k => $c ) { if ( isset( $sl[ $k ] ) && ! empty( $c['s'] ) ) { $sl[ $k ]['s'][] = (int) $c['s']; } } }
+	foreach ( $e as $x ) { foreach ( array_keys( $sl ) as $k ) { $v = (int) ( $x['f'][ 'en_' . $k ] ?? 0 ); if ( $v ) { $sl[ $k ]['e'][] = $v; } } }
+	$o = array( 'slots' => array(), 'wt' => array() );
+	foreach ( $sl as $k => $a ) { if ( count( $a['s'] ) >= 3 || count( $a['e'] ) >= 3 ) { $o['slots'][ $k ] = array( count( $a['s'] ) >= 3 ? mxtb_avg( $a['s'] ) : null, count( $a['e'] ) >= 3 ? mxtb_avg( $a['e'] ) : null ); } }
+	$w = array();
+	foreach ( $e as $d => $x ) { $n = (int) gmdate( 'N', strtotime( $d . ' 12:00:00 UTC' ) ); if ( ! empty( $x['st'] ) ) { $w[ $n ]['s'][] = (int) $x['st']; } if ( ! empty( $x['en'] ) ) { $w[ $n ]['e'][] = (int) $x['en']; } }
+	foreach ( $w as $n => $a ) {
+		$sa = $a['s'] ?? array(); $ea = $a['e'] ?? array(); if ( max( count( $sa ), count( $ea ) ) < 3 ) { continue; }
+		$sv = $sa ? mxtb_avg( $sa ) : null; $ev = $ea ? mxtb_avg( $ea ) : null; $v = array_filter( array( $sv, $ev ), function ( $q ) { return null !== $q; } );
+		$o['wt'][ $n ] = array( $sv, $ev, array_sum( $v ) / count( $v ) );
+	}
+	return $o;
+}
+
 /* Traeume und Zyklus: Traumerinnerung (viel, wirr, keine Erinnerung) gegen Zyklusphase, Stimmung, Koerper */
 
 /* Zyklusphasen: Name, wie es sich anfuehlt, Merkmale (allgemein, bei vielen Frauen, jeder Koerper ist anders) */
@@ -1598,6 +1616,8 @@ function mxtb_traum_daten() {
 	$leer = function () { return array( 'tage' => 0, 'nichts' => 0, 'erinnert' => 0, 'wirr' => 0, 'viel' => 0, 'klar' => 0 ); };
 	$add = function ( $z, $k ) { $z['tage']++; foreach ( array( 'nichts', 'erinnert', 'wirr', 'viel', 'klar' ) as $f ) { if ( $k[ $f ] ) { $z[ $f ]++; } } return $z; };
 	$pn = mxtb_phasen(); foreach ( $pn as $p => $l ) { $o['ph'][ $p ] = $leer(); }
+	$o['all'] = $leer(); $o['sl'] = array( 'gut' => $leer(), 'schlecht' => $leer() ); $e = mxtb_eintraege();
+	foreach ( $kl as $t => $k ) { $o['all'] = $add( $o['all'], $k ); $q = (int) ( $e[ $t ]['f']['ko_schlaf'] ?? 0 ); if ( $q >= 4 ) { $o['sl']['gut'] = $add( $o['sl']['gut'], $k ); } elseif ( $q && $q <= 2 ) { $o['sl']['schlecht'] = $add( $o['sl']['schlecht'], $k ); } }
 	foreach ( $kl as $t => $k ) {
 		if ( $s['zyk'] ) { $ph = mxtb_phase( $t, $s ); if ( $ph && isset( $o['ph'][ $ph['phase'] ] ) ) { $o['ph'][ $ph['phase'] ] = $add( $o['ph'][ $ph['phase'] ], $k ); } }
 	}
@@ -1764,7 +1784,7 @@ function mxtb_muster() {
 		. '.mxtb-ab{margin:14px 0 8px;font-size:17px;font-weight:800;color:#14112b}.mxtb-bw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.mxtb-bw>div{padding:10px 12px;border-radius:14px;border:1.5px solid;text-align:center;line-height:1.3}.mxtb-bw small{display:block;font-size:12.5px;font-weight:700;opacity:.9}.mxtb-bw b{display:block;font-size:15px;margin:2px 0}.mxtb-bw span{font-size:13px}.mxtb-bw .b1{background:#e8f6ee;border-color:#a8dfc2;color:#17652f}.mxtb-bw .b2{background:#fff4dc;border-color:#f2d58f;color:#8a5a00}'
 		. '.mxtb-zb{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px;color:#14112b}.mxtb-zb>span:first-child{width:74px;flex:none}.mxtb-zb>i{flex:1;height:10px;border-radius:99px;background:#e9e5f7;overflow:hidden;display:block}.mxtb-zb>i>em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#4b2fd0)}.mxtb-zb>b{width:30px;text-align:right;flex:none;font-size:14px}.mxtb-zb.e>i>em{background:linear-gradient(90deg,#f0c14b,#d9a21f)}'
 		. '.mxtb-cr{margin:10px 0 0;padding:8px 0 0;border-top:1px dashed #e3defa}.mxtb-cr .l{display:block;margin:0 0 5px;font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#6b6786}.mxtb-cr .c{display:inline-block;margin:0 5px 5px 0;padding:3px 10px;border-radius:999px;background:#f3efff;color:#2d1b69;font-size:13.5px}.mxtb-cr .c i{font-style:normal;font-weight:800;margin-left:4px;color:#5b34d1}'
-		. '.mxtb-fr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid #eee9fb}.mxtb-fr:first-child{border-top:0;padding-top:0}.mxtb-fr .t small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#6b6786}.mxtb-fr .t b{font-size:16px;color:#14112b;line-height:1.3}.mxtb-fr .d{text-align:center;min-width:64px;padding:6px 10px;border-radius:12px;line-height:1.15}.mxtb-fr .d b{display:block;font-size:19px}.mxtb-fr .d small{font-size:11.5px;font-weight:600}.mxtb-fr .d.g{background:#e8f6ee;color:#17652f}.mxtb-fr .d.s{background:#fff0e0;color:#a24d00}.mxtb-fr .d.n{background:#f3efff;color:#3d23a8}.mxtb-fr .n{grid-column:1 / -1;font-size:13px;color:#6b6786}.mxtb-fr .dd{display:flex;gap:6px;flex-wrap:wrap}.mxtb-fr .dd .d{min-width:64px}</style>';
+		. '.mxtb-fr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid #eee9fb}.mxtb-fr:first-child{border-top:0;padding-top:0}.mxtb-fr .t small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#6b6786}.mxtb-fr .t b{font-size:16px;color:#14112b;line-height:1.3}.mxtb-fr .d{text-align:center;min-width:64px;padding:6px 10px;border-radius:12px;line-height:1.15}.mxtb-fr .d b{display:block;font-size:19px}.mxtb-fr .d small{font-size:11.5px;font-weight:600}.mxtb-fr .d.g{background:#e8f6ee;color:#17652f}.mxtb-fr .d.s{background:#fff0e0;color:#a24d00}.mxtb-fr .d.n{background:#f3efff;color:#3d23a8}.mxtb-fr .n{grid-column:1 / -1;font-size:13px;color:#6b6786}.mxtb-fr .dd{display:flex;gap:6px;flex-wrap:wrap}.mxtb-fr .dd .d{min-width:64px}.mxtb-tz{display:flex;gap:10px;margin:0 0 12px}.mxtb-tz>div{flex:1;padding:10px 8px;border-radius:14px;border:1.5px solid #cfc3f5;background:#f3efff;text-align:center;line-height:1.4;color:#3d23a8}.mxtb-tz small{display:block;font-size:13px;font-weight:800;margin:0 0 2px}.mxtb-tz span{display:block;font-size:13px;color:#14112b}.mxtb-tz span b{font-size:17px}</style>';
 	$h = $css;
 	if ( $d['n'] < 7 ) { $h .= mxtb_muster_alt(); }
 	else {
@@ -1792,8 +1812,8 @@ function mxtb_muster() {
 			}
 		}
 		// 1b. Träume und Zyklus
-		$td = mxtb_traum_daten();
-		$h .= '<div class="mxtb-ab">💭 Träume und Zyklus</div>';
+		$td = mxtb_traum_daten(); $zy = mxtb_ein( 'zyklus', $s ) && ! empty( $s['zyk'] );
+			$h .= '<div class="mxtb-ab">' . ( $zy ? '💭 Träume und Zyklus' : '💭 Deine Träume' ) . '</div>';
 		if ( $td['n'] < 5 ) { $h .= '<p class="mxk-small">Dafür fehlen noch Traumeinträge (bisher ' . (int) $td['n'] . ' Nächte). Trage auch Nächte ein, an die du dich nicht erinnerst („Nichts erinnert“), sonst fehlt der Vergleich.</p>'; }
 		else {
 			$zl = function ( $titel, $z, $c ) {
@@ -1805,7 +1825,11 @@ function mxtb_muster() {
 			$pn2 = mxtb_phasen(); $zz = '';
 			foreach ( $td['ph'] as $pk => $z ) { $zz .= $zl( ( mxtb_phase_fach()[ $pk ] ?? $pn2[ $pk ] ) . ' (' . $pn2[ $pk ] . ')', $z, '' ); }
 			if ( '' !== $zz ) { $h .= '<div class="mxtb-kc vi"><div class="kh">🌙 Nach Zyklusphase<small>Wie oft du dich an Träume erinnerst, in jeder Phase</small></div><div class="kb">' . $zz . '</div></div>'; }
-			$h .= '<p class="mxk-small">Wirr = Gefühl „Verwirrung“ angekreuzt. Viel = zwei oder mehr Träume oder ein langer Eintrag. Phasen mit weniger als 5 Nächten sind noch nicht aussagekräftig.</p>';
+			if ( ! $zy ) {
+					$zn = $zl( 'Alle Nächte', $td['all'], '' ) . $zl( 'Nach gutem Schlaf (4–5)', $td['sl']['gut'], '' ) . $zl( 'Nach schlechtem Schlaf (1–2)', $td['sl']['schlecht'], '' );
+					if ( '' !== $zn ) { $h .= '<div class="mxtb-kc vi"><div class="kh">🌙 Deine Nächte<small>Wie oft du dich an Träume erinnerst, auch nach gutem oder schlechtem Schlaf</small></div><div class="kb">' . $zn . '</div></div>'; }
+				}
+				$h .= '<p class="mxk-small">Wirr = Gefühl „Verwirrung“ angekreuzt. Viel = zwei oder mehr Träume oder ein langer Eintrag.' . ( $zy ? ' Phasen mit weniger als 5 Nächten sind noch nicht aussagekräftig.' : '' ) . '</p>';
 		}
 			// Gemeinsame Bausteine der folgenden Kacheln
 			$pn3 = mxtb_phasen();
@@ -1825,7 +1849,18 @@ function mxtb_muster() {
 				if ( $bt[ $bh ] - $bt[ $bl ] >= 0.3 ) { $bzk .= '<div class="mxtb-bw" style="margin-top:12px"><div class="b1"><small>💞 Am besten</small><b>' . esc_html( $pn3[ $bh ] ) . '</b><span>Beziehung Ø ' . mxtb_f1( $bt[ $bh ] ) . '</span></div><div class="b2"><small>🌧 Am schwersten</small><b>' . esc_html( $pn3[ $bl ] ) . '</b><span>Beziehung Ø ' . mxtb_f1( $bt[ $bl ] ) . '</span></div></div>'; }
 				foreach ( $pn3 as $pk => $pname ) { if ( isset( $bph[ $pk ] ) ) { $bzk .= '<div class="mxtb-zb"><span style="width:120px">' . esc_html( $pname ) . '</span><i><em style="width:' . round( 20 * max( 0, min( 5, $bph[ $pk ] ) ) ) . '%"></em></i><b>' . mxtb_f1( $bph[ $pk ] ) . '</b></div>'; } }
 			}
-			if ( '' !== $bzk ) { $h .= '<div class="mxtb-ab">💞 Beziehung, Stimmung und Zyklus</div><div class="mxtb-kc vi"><div class="kh">💞 Wie hängt deine Beziehung mit Stimmung, Energie und Zyklus zusammen?<small>Beziehung von 1 (schwer) bis 5 (wunderbar), nach Zyklusphase und an Tagen mit guter oder schwerer Beziehung</small></div><div class="kb">' . $bzk . '</div></div>'; }
+			if ( '' !== $bzk ) { $h .= '<div class="mxtb-ab">' . ( $zy ? '💞 Beziehung, Stimmung und Zyklus' : '💞 Beziehung, Stimmung und Energie' ) . '</div><div class="mxtb-kc vi"><div class="kh">💞 Wie hängt deine Beziehung mit Stimmung und Energie ' . ( $zy ? 'und Zyklus ' : '' ) . 'zusammen?<small>Beziehung von 1 (schwer) bis 5 (wunderbar)' . ( $zy ? ', nach Zyklusphase und' : '' ) . ' an Tagen mit guter oder schwerer Beziehung</small></div><div class="kb">' . $bzk . '</div></div>'; }
+						// 1d. So verläuft dein Tag: Tageszeiten und Wochentage, für alle
+			$tg = mxtb_tag_daten(); $tgh = '';
+			if ( $tg['slots'] ) {
+				$tz = ''; foreach ( array( 'morgen' => '🌅 Morgens', 'mittag' => '☀️ Mittags', 'abend' => '🌙 Abends' ) as $k => $nm ) { if ( ! isset( $tg['slots'][ $k ] ) ) { continue; } $v = $tg['slots'][ $k ]; $tz .= '<div><small>' . $nm . '</small>' . ( null !== $v[0] ? '<span>Stimmung <b>' . mxtb_f1( $v[0] ) . '</b></span>' : '' ) . ( null !== $v[1] ? '<span>Energie <b>' . mxtb_f1( $v[1] ) . '</b></span>' : '' ) . '</div>'; }
+				$tgh .= '<div class="mxtb-tz">' . $tz . '</div>';
+			}
+			if ( count( $tg['wt'] ) >= 3 ) {
+				$wn = array( 1 => 'Montag', 2 => 'Dienstag', 3 => 'Mittwoch', 4 => 'Donnerstag', 5 => 'Freitag', 6 => 'Samstag', 7 => 'Sonntag' ); $wt = $tg['wt']; uasort( $wt, function ( $a, $b ) { return $b[2] <=> $a[2]; } ); $wh = array_key_first( $wt ); $wl = array_key_last( $wt );
+				if ( $wt[ $wh ][2] - $wt[ $wl ][2] >= 0.3 ) { $wf = function ( $r ) { return ( null !== $r[0] ? 'Stimmung Ø ' . mxtb_f1( $r[0] ) : '' ) . ( null !== $r[0] && null !== $r[1] ? ' · ' : '' ) . ( null !== $r[1] ? 'Energie Ø ' . mxtb_f1( $r[1] ) : '' ); }; $tgh .= '<div class="mxtb-bw"><div class="b1"><small>🌟 Bester Wochentag</small><b>' . esc_html( $wn[ $wh ] ) . '</b><span>' . esc_html( $wf( $wt[ $wh ] ) ) . '</span></div><div class="b2"><small>🌧 Schwerster Wochentag</small><b>' . esc_html( $wn[ $wl ] ) . '</b><span>' . esc_html( $wf( $wt[ $wl ] ) ) . '</span></div></div>'; }
+			}
+			if ( '' !== $tgh ) { $h .= '<div class="mxtb-ab">🕒 So verläuft dein Tag</div><div class="mxtb-kc vi"><div class="kh">🕒 Stimmung und Energie im Tagesverlauf und in der Woche<small>Durchschnitt aus deinen Einträgen (von 5)</small></div><div class="kb">' . $tgh . '</div></div>'; }
 			// 2. Was sonst auffällt: nur Einflüsse, die Stimmung und Energie plausibel verändern (Schlaf, Sport, Praxis, Mittel, Essen-Stichworte); Ernährung und Histamin haben eigene Kacheln
 			$zeile = function ( $r ) use ( $bd, $ph_hint ) {
 				$p = explode( ': ', (string) $r['txt'], 2 ); $grp = isset( $p[1] ) ? $p[0] : ''; $nm = isset( $p[1] ) ? $p[1] : $p[0];

@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-03' => array(
+			array( 'neu', '<b>Logbuch, Auswertung auch ohne Zyklus</b>: Neue Kachel „So verläuft dein Tag“ mit Stimmung und Energie morgens, mittags und abends sowie bestem und schwerstem Wochentag. Wer keinen Zyklus eingetragen hat, sieht bei den Träumen jetzt „Deine Träume“ (wie oft erinnert, klar, wirr, auch nach gutem oder schlechtem Schlaf) und eine Beziehungs-Kachel ohne Zyklus.' ),
 			array( 'neu', '<b>Logbuch, Auswertung klarer</b>: Die Auswertung zeigt nur noch Zusammenhänge, die Sinn ergeben und an mehreren Tagen belegt sind: Zyklus mit Stimmung, Energie und Träumen, Beziehung mit Stimmung, Energie und Zyklus sowie Ernährung (gesunde und ungesunde Kohlenhydrate, Protein, Fett und Gemüse) und Histamin mit Stimmung und Energie, heute, später am Tag und am nächsten Tag. Vergleiche brauchen jetzt mindestens 4 Tage mit und 4 Tage ohne, die Träume werden nur noch nach Zyklusphase ausgewertet.' ),
 			array( 'neu', '<b>Ruhepol: Notbremse, Werkzeugkasten und Powermoves als Kacheln</b>: Die drei stehen jetzt direkt unter dem Stundenplan und sind immer mit einem Tipp offen. Die Powermoves sind neu gemischt: jede Übung bringt dich in 30 Sekunden leicht außer Atem, auch im Sitzen.' ),
 			array( 'neu', '<b>Tag durchgehen: „Später“ im zweiten Durchgang</b>: Bei aufgeschobenen Aufgaben gibt es jetzt neben „Schon erledigt“ und „Heute nicht“ auch „Später“. Die Aufgabe bleibt offen und steht am Ende unter „Für später heute“.' ),
