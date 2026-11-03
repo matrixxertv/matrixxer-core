@@ -213,9 +213,10 @@ function mxst_pss_stufe( $w ) { return $w <= 6 ? 'niedrig' : ( $w <= 12 ? 'mitte
 function mxst_bereich_name( $b ) { $B = mxsb_bereiche(); return 'sonst' === $b ? 'Sonstiges' : ( isset( $B[ $b ] ) ? $B[ $b ][1] . ' ' . $B[ $b ][0] : '' ); }
 function mxst_mom_html( $d ) {
 	$heute = mxst_heute(); $liste = array(); foreach ( (array) ( $d['mom'] ?? array() ) as $e ) { if ( wp_date( 'Y-m-d', (int) $e[0] ) === $heute ) { $liste[] = $e; } }
-	$h = '<div class="mxst-card"><b>⏱ Wie ist dein Stress gerade?</b><p class="mxst-m2" style="margin:2px 0 10px"><span class="mxst-tipp">👆 Tippe die Zahl, die jetzt passt</span> Mit dem Tipp ist sie gespeichert.</p><div class="mxst-num">';
-	for ( $v = 1; $v <= 10; $v++ ) { $h .= '<button type="button" class="' . ( $v <= 3 ? 'l' : ( $v <= 6 ? 'm' : 'h' ) ) . '" data-a="mom" data-v="' . $v . '">' . $v . '</button>'; }
-	$h .= '</div><div class="mxst-skala"><span>1 · ganz ruhig</span><span>10 · sehr gestresst</span></div>';
+	$h = '<div class="mxst-card"><b>⏱ Wie ist dein Stress gerade?</b><p class="mxst-m2" style="margin:2px 0 10px">Wähle, was am besten passt, und tippe auf „Eintragen“.</p><div class="mxst-msel-w"><select class="mxst-msel" aria-label="Dein Stress gerade"><option value="">Bitte wählen …</option>';
+	$st = array( 1 => '🟢 1 · Tiefe Ruhe', 2 => '🟢 2 · Ruhig', 3 => '🟢 3 · Entspannt', 4 => '🟡 4 · Leicht angespannt', 5 => '🟡 5 · Angespannt', 6 => '🟡 6 · Spürbar gestresst', 7 => '🔴 7 · Gestresst', 8 => '🔴 8 · Sehr gestresst', 9 => '🔴 9 · Kurz vor dem Überlaufen', 10 => '🔴 10 · Am Limit' );
+	foreach ( $st as $v => $t ) { $h .= '<option value="' . (int) $v . '">' . esc_html( $t ) . '</option>'; }
+	$h .= '</select><button type="button" class="mxst-btn" data-a="mom_s">Eintragen</button></div>';
 	$l = $liste ? end( $liste ) : null;
 	if ( $l && empty( $l[2] ) && time() - (int) $l[0] < 20 * MINUTE_IN_SECONDS ) {
 		$h .= '<p class="mxst-m2" style="margin:12px 0 6px"><b>Gespeichert: ' . (int) $l[1] . '.</b> Was ist gerade los? (freiwillig)</p><div class="mxst-chips">';
@@ -344,7 +345,7 @@ function mxst_css() {
 #mxst .mxst-rk button{position:relative;display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 10px;border-radius:14px;border:2px solid #d9cffb;background:#fff;font-size:15px;font-weight:600;cursor:pointer;text-align:left;color:#2a1670}
 #mxst .mxst-rk button.on{border-color:#7c4dff;background:#f1ecff}
 #mxst .mxst-rk button em{position:absolute;top:-8px;right:-4px;min-width:24px;height:24px;border-radius:99px;background:#7c4dff;color:#fff;font-style:normal;font-size:13px;line-height:24px;text-align:center}
-#mxst .mxst-tipp{display:inline-block;margin:0 6px 2px 0;padding:3px 10px;border-radius:999px;background:#2a1670;color:#fff;font-weight:700;font-size:13px}#mxst .mxst-skala{display:flex;justify-content:space-between;margin:6px 2px 0;font-size:12px;font-weight:700;color:#5a567a}#mxst .mxst-num{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#mxst .mxst-msel-w{display:flex;gap:8px;align-items:stretch}#mxst .mxst-msel{flex:1 1 0;width:auto;min-width:0;min-height:50px;padding:8px 12px;border-radius:12px;border:2px solid #7c4dff;background:#fff;color:#2a1670;font-size:16px;font-weight:700;font-family:inherit}#mxst .mxst-msel-w .mxst-btn{flex:0 0 auto;width:auto!important;margin:0;min-height:50px;padding:0 18px;border-radius:12px;white-space:nowrap}#mxst .mxst-tipp{display:inline-block;margin:0 6px 2px 0;padding:3px 10px;border-radius:999px;background:#2a1670;color:#fff;font-weight:700;font-size:13px}#mxst .mxst-skala{display:flex;justify-content:space-between;margin:6px 2px 0;font-size:12px;font-weight:700;color:#5a567a}#mxst .mxst-num{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 #mxst .mxst-num button{min-height:50px;border-radius:12px;border:2px solid #d9cffb;background:#fff;font-size:18px;font-weight:800;cursor:pointer;color:#2a1670}
 #mxst .mxst-num button.l{background:#e8f7ec}#mxst .mxst-num button.m{background:#fff6dc}#mxst .mxst-num button.h{background:#fde6e6}
 #mxst .mxst-chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -653,6 +654,7 @@ else if(a==="done"){ax({"do":"done",k:b.getAttribute("data-k")},function(d){I.in
 else if(a==="wt"){ax({"do":"wt",b:b.getAttribute("data-b")},function(d){I.innerHTML=d.html},b)}
 else if(a==="pm"){ax({"do":"pm",v:b.getAttribute("data-v")},function(d){I.innerHTML=d.html},b)}
 else if(a==="swap"){ax({"do":"swap",k:b.getAttribute("data-k")},function(d){I.innerHTML=d.html},b)}
+else if(a==="mom_s"){var ms=R.querySelector(".mxst-msel");if(ms&&ms.value){ax({"do":"mom",v:ms.value},function(d){I.innerHTML=d.html},b)}else if(ms){ms.style.borderColor="#d6336c";ms.focus()}}
 else if(a==="mom"){ax({"do":"mom",v:b.getAttribute("data-v")},function(d){I.innerHTML=d.html},b)}
 else if(a==="mom_b"){ax({"do":"mom_b",b:b.getAttribute("data-b")},function(d){I.innerHTML=d.html},b)}
 else if(a==="wk"){var f2={"do":"wk",p:[]};R.querySelectorAll(".mxst-wp:checked").forEach(function(c){f2.p[parseInt(c.getAttribute("data-i"),10)]=c.value});if(f2.p.filter(function(x){return x!==undefined}).length<5){msg("Bitte beantworte alle 5 Fragen.");return}R.querySelectorAll(".mxst-wr").forEach(function(r){f2["r_"+r.getAttribute("data-b")]=r.value});ax(f2,function(d){I.innerHTML=d.html},b)}
