@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-03' => array(
+			array( 'neu', '<b>Ruhepol: Notbremse, Werkzeugkasten und Powermoves als Kacheln</b>: Die drei stehen jetzt direkt unter dem Stundenplan und sind immer mit einem Tipp offen. Die Powermoves sind neu gemischt: jede Übung bringt dich in 30 Sekunden leicht außer Atem, auch im Sitzen.' ),
 			array( 'neu', '<b>Tag durchgehen: „Später“ im zweiten Durchgang</b>: Bei aufgeschobenen Aufgaben gibt es jetzt neben „Schon erledigt“ und „Heute nicht“ auch „Später“. Die Aufgabe bleibt offen und steht am Ende unter „Für später heute“.' ),
 			array( 'neu', '<b>Übersicht: Reality Switch und Ruhepol</b>: Bewusstseinsbruch, Realitätsbruch und Realitätssprung sind jetzt ein Zähler: der „Reality Switch“. Deine bisherigen Einträge zählen mit. Dort, wo die zwei Zähler frei geworden sind, steht jetzt die Kachel „Ruhepol“. Sie zeigt deinen Stand von heute und öffnet das 4-Wochen-Programm.' ),
 			array( 'neu', '<b>Relax, Ruhepol</b>: Das neue 4-Wochen-Programm „Vom Überlebensmodus zurück in Ruhe und Gelassenheit“. Du wählst deine 3 bis 5 belastendsten Lebensbereiche und bekommst einen persönlichen Plan mit täglichen Übungen für Nervensystem, Atmen, Körper, Gedanken und Gefühle, mit Powermoves, tragenden Sätzen und Wochenaufgaben. Dazu ein Stundenplan für alle 4 Wochen, ein Nervensystem-Werkzeugkasten, eine Stress-Notbremse, ein Moment-Check und ein Wochen-Check mit Verlauf pro Lebensbereich. Du findest ihn unter Relax im Reiter „Ruhepol“.' ),

@@ -362,7 +362,7 @@ function mxst_css() {
 #mxst .mxst-kach button small{font-size:12px;line-height:1.2;color:#fff;opacity:.92}
 #mxst .mxst-kach button.sp{background:linear-gradient(135deg,#0e8a8a,#14b8a6)}
 #mxst .mxst-kach button.ue{background:linear-gradient(135deg,#d6336c,#f0646f)}
-#mxst .mxst-kach button.on{border-color:#2a1670;box-shadow:0 0 0 2px #fff inset}
+#mxst .mxst-kach.k3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-4px}#mxst .mxst-kach.k3 button{min-height:84px;padding:8px 2px}#mxst .mxst-kach.k3 button span{font-size:24px}#mxst .mxst-kach.k3 button b{font-size:13.5px;max-width:100%;overflow-wrap:normal}#mxst .mxst-kach.k3 button small{font-size:11px}#mxst .mxst-kach button.nb{background:linear-gradient(135deg,#c92a2a,#f0646f)}#mxst .mxst-kach button.nv{background:linear-gradient(135deg,#5b34d1,#8b6cf0)}#mxst .mxst-kach button.pm{background:linear-gradient(135deg,#e67700,#f59f00)}#mxst .mxst-kach button.on{border-color:#2a1670;box-shadow:0 0 0 2px #fff inset}
 #mxst .mxst-kp{padding:0;overflow:hidden}
 #mxst .mxst-kh{padding:14px 16px;font-weight:800;font-size:17px;color:#fff}
 #mxst .mxst-kp>div:not(.mxst-kh),#mxst .mxst-kp>p{margin-left:16px;margin-right:16px}
@@ -504,7 +504,7 @@ function mxst_pm_liste_html( $d ) {
 		$h .= '<details style="border-top:1px solid #eee9fb"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px"><span>⚡</span><span><b>' . esc_html( preg_replace( '/^Powermove( im Sitzen)?: /', '', $x[1] ) . ( false !== strpos( $x[1], 'im Sitzen' ) ? ' (sitzend)' : '' ) ) . '</b><br><small style="color:#5b34d1;font-weight:700">' . esc_html( mxsb_pm_vorgabe( $id, $p['bw'] ) ) . '</small></span></summary><ol style="margin:0 0 10px 20px;padding:0;line-height:1.45;font-size:14px">';
 		foreach ( $x[7] as $st ) { $h .= '<li>' . esc_html( $st ) . '</li>'; } $h .= '</ol></details>';
 	}
-	return '<div class="mxst-card"><details><summary style="cursor:pointer;font-weight:800;font-size:17px;min-height:44px;display:flex;align-items:center">⚡ Alle Powermoves für dich</summary><p class="mxst-m2" style="margin:2px 0 6px">Für zwischendurch, alle 2 Stunden oder wenn du Dampf ablassen willst. Angepasst an dein Bewegungslevel.</p>' . $h . '</details></div>';
+	return '<div class="mxst-card mxst-kp" data-p="pm" hidden><div class="mxst-kh" style="background:linear-gradient(135deg,#e67700,#f59f00)">⚡ Powermoves für dich</div><div style="margin-top:10px"><p class="mxst-m2" style="margin:0 0 6px">30 Sekunden, bis du leicht außer Atem bist. Für zwischendurch oder wenn du Dampf ablassen willst. Angepasst an dein Bewegungslevel.</p>' . $h . '</div></div>';
 }
 function mxst_nerv_liste_html( $d ) {
 	$p = mxst_profil( (array) ( $d['f'] ?? array() ) ); $G = mxsb_nerven_gruppen(); $bib = mxsb_bib(); $h = '';
@@ -517,7 +517,7 @@ function mxst_nerv_liste_html( $d ) {
 		}
 		if ( '' !== $z ) { $h .= '<p style="margin:14px 0 2px;font-weight:800">' . esc_html( $gi[1] . ' ' . $gi[0] ) . '</p><p class="mxst-m2" style="margin:0 0 4px">' . esc_html( $gi[2] ) . '</p>' . $z; }
 	}
-	return '<div class="mxst-card"><details><summary style="cursor:pointer;font-weight:800;font-size:17px;min-height:44px;display:flex;align-items:center">🫀 Nervensystem-Werkzeugkasten</summary><p class="mxst-m2" style="margin:2px 0 0">Bei Dauerstress schaltet dein Nervensystem auf Alarm. Diese Übungen zeigen ihm: Du bist sicher. Wähle, was gerade zu dir passt.</p>' . $h . '</details></div>';
+	return '<div class="mxst-card mxst-kp" data-p="nv" hidden><div class="mxst-kh" style="background:linear-gradient(135deg,#5b34d1,#8b6cf0)">🫀 Nervensystem-Werkzeugkasten</div><div style="margin-top:10px"><p class="mxst-m2" style="margin:0">Bei Dauerstress schaltet dein Nervensystem auf Alarm. Diese Übungen zeigen ihm: Du bist sicher. Wähle, was gerade zu dir passt.</p>' . $h . '</div></div>';
 }
 function mxst_titel( $id, $bw ) {
 	$bib = mxsb_bib(); if ( 0 === strpos( $id, 'pm:' ) ) { $m = substr( $id, 3 ); return isset( $bib[ $m ] ) ? '⚡ ' . preg_replace( '/^Powermove( im Sitzen)?: /', '', $bib[ $m ][1] ) . ': ' . mxsb_pm_vorgabe( $m, $bw ) : ''; }
@@ -571,8 +571,14 @@ function mxst_ueberblick_html( $uid, $d, $ak ) {
 	}
 	return $h . '</div>';
 }
+function mxst_nb_html( $d ) {
+	$heute = mxst_heute(); $h = '<div class="mxst-card mxst-kp" data-p="nb" hidden><div class="mxst-kh" style="background:linear-gradient(135deg,#c92a2a,#f0646f)">🆘 Stress-Notbremse: wenn es gerade zu viel ist</div><div style="margin-top:10px">';
+	$ns = mxst_satz( $d, 'n', $heute ); if ( $ns ) { $h .= '<p class="mxst-q2" style="margin:0 0 10px">Dein Notfall-Satz: „' . esc_html( $ns ) . '“</p>'; }
+	foreach ( mxsb_notbremse() as $n ) { $h .= '<div class="mxst-nbk"><b>' . esc_html( $n[0] ) . ' · ' . esc_html( $n[1] ) . '</b><ol style="margin:6px 0 6px 20px;padding:0;line-height:1.45">'; foreach ( $n[2] as $st ) { $h .= '<li>' . esc_html( $st ) . '</li>'; } $h .= '</ol><a class="mxst-sb" href="' . esc_url( mxst_atem_url() ) . '">Atemübung öffnen ›</a></div>'; }
+	return $h . '</div></div>';
+}
 function mxst_kacheln_html( $uid, $d, $ak ) {
-	return '<div class="mxst-kach"><button type="button" class="sp" data-a="kt" data-t="sp"><span>🗓</span><b>Stundenplan</b><small>alle 4 Wochen</small></button><button type="button" class="ue" data-a="kt" data-t="ue"><span>📋</span><b>4-Wochen-Plan</b><small>Überblick je Woche</small></button></div>' . mxst_stundenplan_html( $uid, $d, $ak ) . mxst_ueberblick_html( $uid, $d, $ak );
+	return '<div class="mxst-kach"><button type="button" class="sp" data-a="kt" data-t="sp"><span>🗓</span><b>Stundenplan</b><small>alle 4 Wochen</small></button><button type="button" class="ue" data-a="kt" data-t="ue"><span>📋</span><b>4-Wochen-Plan</b><small>Überblick je Woche</small></button></div><div class="mxst-kach k3"><button type="button" class="nb" data-a="kt" data-t="nb"><span>🆘</span><b>Not&shy;bremse</b><small>sofort helfen</small></button><button type="button" class="nv" data-a="kt" data-t="nv"><span>🫀</span><b>Werk&shy;zeug&shy;kasten</b><small>Nervensystem</small></button><button type="button" class="pm" data-a="kt" data-t="pm"><span>⚡</span><b>Power&shy;moves</b><small>30 Sekunden</small></button></div>' . mxst_stundenplan_html( $uid, $d, $ak ) . mxst_ueberblick_html( $uid, $d, $ak ) . mxst_nb_html( $d ) . mxst_nerv_liste_html( $d ) . mxst_pm_liste_html( $d );
 }
 function mxst_inner( $uid ) {
 	$d = mxst_daten( $uid ); if ( ! mxst_plan_ok( $d ) ) { return mxst_intro_html() . mxst_form_html(); }
@@ -606,12 +612,6 @@ function mxst_inner( $uid ) {
 		foreach ( $z['bl'][ $b ] as $r ) { $h .= mxst_zeile_html( $r, $d + array( 'bw' => mxst_profil( (array) ( $d['f'] ?? array() ) )['bw'] ) ); }
 		$h .= '</div>';
 	}
-	// Notbremse
-	$h .= '<div class="mxst-card"><details class="mxst-nb"><summary>🆘 Stress-Notbremse: wenn es gerade zu viel ist</summary>';
-	$ns = mxst_satz( $d, 'n', $heute ); if ( $ns ) { $h .= '<p class="mxst-q2" style="margin:10px 0">Dein Notfall-Satz: „' . esc_html( $ns ) . '“</p>'; }
-	foreach ( mxsb_notbremse() as $n ) { $h .= '<div class="mxst-nbk"><b>' . esc_html( $n[0] ) . ' · ' . esc_html( $n[1] ) . '</b><ol style="margin:6px 0 6px 20px;padding:0;line-height:1.45">'; foreach ( $n[2] as $st ) { $h .= '<li>' . esc_html( $st ) . '</li>'; } $h .= '</ol><a class="mxst-sb" href="' . esc_url( mxst_atem_url() ) . '">Atemübung öffnen ›</a></div>'; }
-	$h .= '</details></div>';
-	$h .= mxst_nerv_liste_html( $d ) . mxst_pm_liste_html( $d );
 	// Wochenaufgaben je Bereich
 	$B = mxsb_bereiche(); $AU = mxsb_aufgaben(); $wt = '';
 	foreach ( (array) ( $p['areas'] ?? array() ) as $bk ) {
