@@ -12,7 +12,14 @@ require_once dirname( __DIR__ ) . '/data/stress-bereiche.php';
 require_once dirname( __DIR__ ) . '/data/stress-nerven.php';
 
 function mxst_sichtbar() { return is_user_logged_in(); }
-function mxst_daten( $uid ) { $d = get_user_meta( $uid, 'mxst', true ); return is_array( $d ) ? $d : array(); }
+// Entfernte Powermoves (nicht fordernd genug) werden in bestehenden Plänen durch passende neue ersetzt
+function mxst_pm_ersatz() { return array( 'pm_sitz_schulter' => 'pm_sitz_knie', 'pm_sitz_dreh' => 'pm_sitz_pump', 'pm_sitz_arme' => 'pm_sitz_kreuz', 'pm_oeffnen' => 'pm_klatsch', 'pm_ruecken' => 'pm_stepjack', 'pm_zehen' => 'pm_stepjack', 'pm_armkreis' => 'pm_kreuz_jack', 'pm_schuetteln' => 'pm_marsch', 'pm_planke' => 'pm_tempohocke' ); }
+function mxst_pm_tausch( $v ) {
+	if ( is_array( $v ) ) { foreach ( $v as $k => $x ) { $v[ $k ] = mxst_pm_tausch( $x ); } return $v; }
+	if ( is_string( $v ) && 0 === strpos( $v, 'pm:' ) ) { $e = mxst_pm_ersatz(); $m = substr( $v, 3 ); if ( isset( $e[ $m ] ) ) { return 'pm:' . $e[ $m ]; } }
+	return $v;
+}
+function mxst_daten( $uid ) { $d = get_user_meta( $uid, 'mxst', true ); if ( ! is_array( $d ) ) { return array(); } if ( ! empty( $d['plan']['t'] ) ) { $d['plan']['t'] = mxst_pm_tausch( $d['plan']['t'] ); } return $d; }
 function mxst_speichern( $uid, $d ) { update_user_meta( $uid, 'mxst', $d ); }
 function mxst_kurz( $t, $n ) { $t = trim( wp_strip_all_tags( (string) $t ) ); return function_exists( 'mb_substr' ) ? mb_substr( $t, 0, $n ) : substr( $t, 0, $n ); }
 function mxst_heute() { return wp_date( 'Y-m-d' ); }

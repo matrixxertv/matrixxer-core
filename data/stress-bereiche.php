@@ -64,7 +64,6 @@ function mxsb_e( $s, $t, $d, $min, $zeit, $tags, $w, $sch, $art = 'u', $un = tru
 // Zusatzwerte für Übungen aus der ersten Bibliothek
 function mxsb_zusatz() {
 	return array(
-		'pm_schuetteln' => array( 'bw' => 1 ), 'pm_kniebeuge' => array( 'bw' => 2, 'ex' => array( 'knie' ) ), 'pm_hampel' => array( 'bw' => 2, 'ex' => array( 'knie', 'ruecken', 'gelenke' ) ), 'pm_boxen' => array( 'bw' => 2 ),
 		'pm_wand' => array( 'bw' => 2, 'ex' => array( 'gelenke' ) ), 'pm_marsch' => array( 'bw' => 1, 'ex' => array( 'knie' ) ), 'gehen' => array( 'bw' => 1 ), 'kalt' => array( 'bw' => 2 ),
 	);
 }
@@ -73,13 +72,9 @@ function mxsb_zusatz() {
 function mxsb_bib_neu() {
 	$tz = array( 'm', 't', 'a' ); $e = 'mxsb_e'; $b = array();
 	// ---------------- Bewegung: sitzend, sanft, sportlich
-	$b['pm_sitz_schulter'] = $e( 'k', 'Powermove im Sitzen: Schultern kreisen', '30 Sek.', 0.5, array( 't' ), array( 'verspannt', 'zeitdruck', 'kopf' ), 1, array( 'Setz dich aufrecht hin.', 'Kreise 30 Sekunden die Schultern groß nach hinten.', 'Lass sie fallen und atme aus.' ), 'pm', true, array( 'bw' => 0 ) );
-	$b['pm_sitz_dreh'] = $e( 'k', 'Powermove im Sitzen: Oberkörper drehen', '30 Sek.', 0.5, array( 't' ), array( 'verspannt', 'unruhe' ), 1, array( 'Setz dich aufrecht, Hände auf die Schultern.', 'Dreh den Oberkörper 30 Sekunden langsam nach links und rechts.', 'Atme beim Drehen aus.' ), 'pm', true, array( 'bw' => 0 ) );
-	$b['pm_sitz_arme'] = $e( 'k', 'Powermove im Sitzen: Arme hoch und fest', '30 Sek.', 0.5, array( 't' ), array( 'blockiert', 'erschoepft', 'funktion' ), 1, array( 'Streck die Arme nach oben und balle die Fäuste.', 'Spann 5 Sekunden alles an, dann lass los. 5-mal.', 'Atme einmal lang aus.' ), 'pm', true, array( 'bw' => 0 ) );
 	$b['pm_sitz_fuss'] = $e( 'k', 'Powermove im Sitzen: Füße trommeln', '30 Sek.', 0.5, array( 't' ), array( 'unruhe', 'wut', 'reizbar' ), 1, array( 'Setz dich und trommle 30 Sekunden schnell mit den Füßen auf den Boden.', 'Dann Füße flach hinstellen und 3 Atemzüge spüren.' ), 'pm', true, array( 'bw' => 0 ) );
 	$b['pm_burpee'] = $e( 'k', 'Powermove: Burpees', '30 Sek.', 0.5, array( 't' ), array( 'wut', 'blockiert', 'erschoepft' ), 1, array( 'Geh in die Hocke, spring in den Liegestütz, zurück und hoch.', 'So viele wie möglich in 30 Sekunden, sauber und kontrolliert.', 'Danach 3 tiefe Atemzüge.' ), 'pm', false, array( 'bw' => 3, 'ex' => array( 'knie', 'ruecken', 'gelenke' ) ) );
 	$b['pm_skater'] = $e( 'k', 'Powermove: Skater-Sprünge', '30 Sek.', 0.5, array( 't' ), array( 'unruhe', 'wut' ), 1, array( 'Spring seitlich von einem Bein auf das andere, wie beim Eisschnelllauf.', 'Schwing die Arme mit.', '30 Sekunden, dann ausatmen.' ), 'pm', false, array( 'bw' => 3, 'ex' => array( 'knie' ) ) );
-	$b['pm_planke'] = $e( 'k', 'Powermove: Unterarmstütz', '30 Sek.', 0.5, array( 't' ), array( 'blockiert', 'anspruch' ), 1, array( 'Stütz dich auf Unterarme und Zehen, der Körper ist eine gerade Linie.', 'Halte 30 Sekunden und atme gleichmäßig weiter.' ), 'pm', false, array( 'bw' => 3, 'ex' => array( 'ruecken', 'gelenke' ) ) );
 	$b['sitz_dehnen'] = $e( 'k', 'Dehnen im Sitzen', '3 Min.', 3, $tz, array( 'verspannt', 'kopf', 'ge_schmerz' ), 1, array( 'Neig den Kopf zur Seite und halte 20 Sekunden.', 'Zieh einen Arm quer vor die Brust und halte 20 Sekunden, dann wechseln.', 'Roll den Rücken rund und richte dich langsam auf.' ), 'u', true, array( 'bw' => 0 ) );
 	$b['dehnen'] = $e( 'k', 'Sanftes Dehnen', '5 Min.', 5, array( 'a', 'm' ), array( 'verspannt', 'schlaf', 'ge_schmerz', 'erschoepft' ), 1, array( 'Dehne Nacken, Schultern, Rücken und Hüfte nacheinander, je 30 Sekunden.', 'Atme in die Dehnung und geh nur so weit, dass es angenehm bleibt.' ), 'u', false, array( 'bw' => 1 ) );
 	$b['yoga'] = $e( 'k', 'Sanfter Yoga-Fluss', '8 Min.', 8, array( 'a', 'm' ), array( 'unruhe', 'verspannt', 'gruebeln', 'schlaf' ), 2, array( 'Beginn im Vierfüßlerstand: Katze und Kuh, 8-mal im Atemrhythmus.', 'Geh dann in die Kindhaltung und bleib 10 Atemzüge.', 'Leg dich hin und lass los.' ), 'u', false, array( 'bw' => 1, 'ex' => array( 'gelenke' ) ) );
@@ -160,27 +155,29 @@ function mxsb_bib_neu() {
 // ---------------------------------------------------------------------------
 function mxsb_pm_vorgabe( $id, $bw ) {
 	$v = array(
-		'pm_schuetteln' => '30 Sekunden Arme und Beine ausschütteln',
 		'pm_kniebeuge' => array( 1 => '10 langsame Kniebeugen', 2 => '20 schnelle Kniebeugen', 3 => '30 schnelle Kniebeugen' ),
 		'pm_hampel' => array( 2 => '30 Hampelmänner', 3 => '50 Hampelmänner' ),
 		'pm_boxen' => array( 2 => '30 Sekunden kraftvoll boxen', 3 => '45 Sekunden schnell boxen' ),
-		'pm_oeffnen' => '30 Sekunden Brust öffnen',
 		'pm_wand' => array( 2 => '10 Wand-Liegestütze', 3 => '20 Wand-Liegestütze' ),
 		'pm_marsch' => array( 1 => '30 Sekunden Knie-Marsch', 2 => '40 Sekunden Knie hoch marschieren', 3 => '60 Sekunden Knie hoch marschieren' ),
-		'pm_ruecken' => '30 Sekunden strecken',
-		'pm_sitz_schulter' => '10 Mal Schultern kreisen, vorwärts und rückwärts',
-		'pm_sitz_dreh' => '10 Mal Oberkörper drehen, links und rechts',
-		'pm_sitz_arme' => '30 Sekunden Arme hoch und Fäuste fest',
 		'pm_sitz_fuss' => '30 Sekunden schnell mit den Füßen trommeln',
 		'pm_burpee' => array( 3 => '10 Burpees' ),
 		'pm_skater' => array( 3 => '20 Skater-Sprünge' ),
-		'pm_planke' => array( 3 => '30 Sekunden Unterarmstütz' ),
+		'pm_sitz_knie' => '30 Sekunden Knie schnell heben, im Sitzen',
+		'pm_sitz_pump' => '30 Sekunden Arme schnell pumpen',
+		'pm_sitz_kreuz' => '30 Sekunden Arme schnell kreuzen, im Sitzen',
+		'pm_aufstehen' => array( 1 => '10 Mal schnell aufstehen und hinsetzen', 2 => '20 Mal schnell aufstehen und hinsetzen', 3 => '30 Mal aufstehen und hinsetzen' ),
+		'pm_stepjack' => array( 1 => '30 Sekunden Step-Jacks', 2 => '40 Sekunden Step-Jacks', 3 => '60 Sekunden Step-Jacks' ),
+		'pm_klatsch' => '30 Sekunden klatschen, oben und unten im Wechsel',
+		'pm_kreuz_jack' => '30 Sekunden Arme kreuzen mit Fußwechsel',
+		'pm_knie_hoch' => array( 2 => '30 Sekunden hohe Knie im Sprint', 3 => '45 Sekunden hohe Knie im Sprint' ),
+		'pm_fersen' => array( 2 => '30 Sekunden Fersen zum Po', 3 => '45 Sekunden Fersen zum Po' ),
+		'pm_seil' => array( 2 => '30 Sekunden Seilspringen ohne Seil', 3 => '45 Sekunden Seilspringen ohne Seil' ),
+		'pm_tempohocke' => array( 2 => '15 schnelle Hocken', 3 => '25 schnelle Hocken' ),
 		'pm_arme_kreuzen' => '30 Sekunden Arme schnell vor der Brust kreuzen',
 		'pm_ausfall' => array( 2 => '10 Ausfallschritte, links und rechts im Wechsel', 3 => '20 Ausfallschritte im Wechsel' ),
 		'pm_hocksprung' => array( 3 => '15 Hocksprünge' ),
 		'pm_bergsteiger' => array( 3 => '30 Sekunden Bergsteiger, so schnell du kannst' ),
-		'pm_zehen' => array( 1 => '15 Mal auf die Zehenspitzen', 2 => '25 Mal auf die Zehenspitzen', 3 => '40 Mal auf die Zehenspitzen' ),
-		'pm_armkreis' => '30 Sekunden große Armkreise, vorwärts und rückwärts',
 	);
 	if ( ! isset( $v[ $id ] ) ) { return '30 Sekunden'; }
 	if ( is_string( $v[ $id ] ) ) { return $v[ $id ]; }
@@ -189,11 +186,20 @@ function mxsb_pm_vorgabe( $id, $bw ) {
 }
 function mxsb_pm_neu() {
 	return array(
+		'pm_sitz_knie' => array( 'k', 'Powermove im Sitzen: Knie schnell heben', '30 Sek.', 0.5, array( 't' ), array( 'unruhe', 'erschoepft', 'zeitdruck' ), 1, array( 'Setz dich aufrecht an die Stuhlkante.', 'Heb abwechselnd schnell die Knie, als würdest du sitzend sprinten, und pump die Arme mit.', '30 Sekunden, bis du leicht außer Atem bist.' ), 'pm', true, array( 'bw' => 0 ) ),
+		'pm_sitz_pump' => array( 'k', 'Powermove im Sitzen: Arme schnell pumpen', '30 Sek.', 0.5, array( 't' ), array( 'wut', 'reizbar', 'unruhe' ), 1, array( 'Setz dich aufrecht hin, die Ellbogen sind gebeugt.', 'Pump die Arme 30 Sekunden schnell vor und zurück, wie beim Sprint.', 'Atme dabei mit, bis es leicht fordernd wird.' ), 'pm', true, array( 'bw' => 0 ) ),
+		'pm_sitz_kreuz' => array( 'k', 'Powermove im Sitzen: Arme schnell kreuzen', '30 Sek.', 0.5, array( 't' ), array( 'blockiert', 'unruhe', 'erschoepft' ), 1, array( 'Setz dich aufrecht hin, Arme seitlich ausgestreckt.', 'Kreuze die Arme schnell vor der Brust und öffne sie wieder weit.', '30 Sekunden im flotten Tempo.' ), 'pm', true, array( 'bw' => 0 ) ),
+		'pm_aufstehen' => array( 'k', 'Powermove: Vom Stuhl aufstehen und hinsetzen', '30 Sek.', 0.5, array( 't' ), array( 'erschoepft', 'blockiert', 'funktion' ), 1, array( 'Setz dich an die Stuhlkante, die Füße stehen fest.', 'Steh schnell auf und setz dich sofort wieder hin.', 'So viele wie möglich in 30 Sekunden.' ), 'pm', false, array( 'bw' => 1, 'ex' => array( 'knie' ) ) ),
+		'pm_stepjack' => array( 'k', 'Powermove: Step-Jacks', '30 Sek.', 0.5, array( 't' ), array( 'unruhe', 'erschoepft', 'gruebeln' ), 1, array( 'Mach Hampelmänner ohne Sprung: tritt mit einem Bein zur Seite und heb die Arme über den Kopf.', 'Wechsle schnell die Seiten.', '30 Sekunden, bis du leicht außer Atem bist.' ), 'pm', false, array( 'bw' => 1 ) ),
+		'pm_klatsch' => array( 'k', 'Powermove: Klatschen über dem Kopf und zu den Knien', '30 Sek.', 0.5, array( 't' ), array( 'unruhe', 'wut', 'blockiert' ), 1, array( 'Steh hüftbreit.', 'Klatsch über dem Kopf, dann tief unten bei den Knien, im schnellen Wechsel.', '30 Sekunden, der Rücken bleibt locker.' ), 'pm', false, array( 'bw' => 1, 'ex' => array( 'ruecken' ) ) ),
+		'pm_kreuz_jack' => array( 'k', 'Powermove: Arme kreuzen mit Fußwechsel', '30 Sek.', 0.5, array( 't' ), array( 'unruhe', 'erschoepft', 'reizbar' ), 1, array( 'Steh aufrecht, Füße hüftbreit.', 'Kreuze die Arme schnell vor der Brust und wechsle dabei die Füße vor und zurück.', '30 Sekunden im flotten Tempo.' ), 'pm', false, array( 'bw' => 1 ) ),
+		'pm_knie_hoch' => array( 'k', 'Powermove: Hohe Knie im Sprint', '30 Sek.', 0.5, array( 't' ), array( 'unruhe', 'wut', 'erschoepft' ), 2, array( 'Lauf 30 Sekunden schnell auf der Stelle.', 'Heb die Knie bis auf Hüfthöhe und pump die Arme mit.', 'Danach 3 ruhige Atemzüge.' ), 'pm', false, array( 'bw' => 2, 'ex' => array( 'knie', 'gelenke' ) ) ),
+		'pm_fersen' => array( 'k', 'Powermove: Fersen zum Po', '30 Sek.', 0.5, array( 't' ), array( 'unruhe', 'gruebeln', 'erschoepft' ), 2, array( 'Lauf 30 Sekunden schnell auf der Stelle.', 'Zieh die Fersen abwechselnd zum Po und schwing die Arme mit.', 'Atme dabei gleichmäßig weiter.' ), 'pm', false, array( 'bw' => 2, 'ex' => array( 'knie' ) ) ),
+		'pm_seil' => array( 'k', 'Powermove: Seilspringen ohne Seil', '30 Sek.', 0.5, array( 't' ), array( 'unruhe', 'wut', 'reizbar' ), 2, array( 'Hüpf 30 Sekunden leicht auf den Fußballen, als hättest du ein Seil.', 'Kreise die Handgelenke dazu.', 'Lande weich und atme gleichmäßig.' ), 'pm', false, array( 'bw' => 2, 'ex' => array( 'knie', 'gelenke' ) ) ),
+		'pm_tempohocke' => array( 'k', 'Powermove: Tempo-Hocke', '30 Sek.', 0.5, array( 't' ), array( 'blockiert', 'erschoepft', 'wut' ), 2, array( 'Füße hüftbreit, Arme vor der Brust.', 'Geh schnell in die Hocke und steh kraftvoll wieder auf.', '30 Sekunden im zügigen Tempo.' ), 'pm', false, array( 'bw' => 2, 'ex' => array( 'knie', 'ruecken' ) ) ),
 		'pm_arme_kreuzen' => array( 'k', 'Powermove: Arme kreuzen', '30 Sek.', 0.5, array( 't' ), array( 'unruhe', 'erschoepft', 'blockiert' ), 1, array( 'Steh aufrecht, Arme seitlich ausgestreckt.', 'Kreuze die Arme schnell vor der Brust und öffne sie wieder weit.', 'Atme dabei ruhig weiter und lass die Schultern locker.' ), 'pm', false, array( 'bw' => 1 ) ),
 		'pm_ausfall' => array( 'k', 'Powermove: Ausfallschritte', '30 Sek.', 0.5, array( 't' ), array( 'blockiert', 'erschoepft', 'funktion' ), 2, array( 'Geh einen großen Schritt nach vorn und senk das hintere Knie Richtung Boden.', 'Drück dich zurück und wechsle das Bein.', 'Halte den Oberkörper aufrecht.' ), 'pm', false, array( 'bw' => 2, 'ex' => array( 'knie', 'gelenke' ) ) ),
 		'pm_hocksprung' => array( 'k', 'Powermove: Hocksprünge', '30 Sek.', 0.5, array( 't' ), array( 'wut', 'reizbar', 'unruhe' ), 2, array( 'Geh in die tiefe Hocke.', 'Spring kraftvoll nach oben und lande weich.', 'Atme nach dem letzten Sprung dreimal tief aus.' ), 'pm', false, array( 'bw' => 3, 'ex' => array( 'knie', 'ruecken', 'gelenke' ) ) ),
 		'pm_bergsteiger' => array( 'k', 'Powermove: Bergsteiger', '30 Sek.', 0.5, array( 't' ), array( 'wut', 'unruhe', 'erschoepft' ), 2, array( 'Geh in den Liegestütz, Hände unter den Schultern.', 'Zieh abwechselnd schnell die Knie zur Brust.', 'Halte den Rücken gerade.' ), 'pm', false, array( 'bw' => 3, 'ex' => array( 'gelenke' ) ) ),
-		'pm_zehen' => array( 'k', 'Powermove: Zehenspitzen-Wippen', '30 Sek.', 0.5, array( 't' ), array( 'erschoepft', 'verspannt', 'unruhe' ), 1, array( 'Steh hüftbreit, halt dich bei Bedarf an einer Stuhllehne.', 'Heb die Fersen hoch und senk sie wieder.', 'Mach es in einem gleichmäßigen Rhythmus.' ), 'pm', false, array( 'bw' => 1 ) ),
-		'pm_armkreis' => array( 'k', 'Powermove: Armkreise', '30 Sek.', 0.5, array( 't' ), array( 'verspannt', 'blockiert', 'kopf' ), 1, array( 'Steh aufrecht, Arme seitlich ausgestreckt.', 'Kreise die Arme groß nach vorn, dann nach hinten.', 'Atme ruhig weiter.' ), 'pm', false, array( 'bw' => 1 ) ),
 	);
 }
