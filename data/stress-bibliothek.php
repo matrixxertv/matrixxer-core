@@ -14,6 +14,7 @@ function mxsb_saeulen() {
 		'e' => array( 'Emotional', '💛', '#d6336c', 'Du lernst, Gefühle wahrzunehmen und auszuhalten, ohne dass sie dich steuern.' ),
 		's' => array( 'Haltung', '🌟', '#b8891c', 'Tragende Sätze geben dir innen Halt, besonders wenn es eng wird.' ),
 		'r' => array( 'Erholung', '🌙', '#1f8fb5', 'Erholung ist Teil des Trainings. In der Ruhe verarbeitet dein Nervensystem, was du übst.' ),
+		'n' => array( 'Nervensystem', '🫀', '#c2255c', 'Dein Nervensystem schaltet bei Dauerstress auf Alarm. Diese Übungen zeigen ihm: Du bist sicher.' ),
 		'h' => array( 'Herausforderung', '🎯', '#2b8a3e', 'Du übst mit kleinen, kontrollierten Belastungen. So wächst deine Belastbarkeit Schritt für Schritt.' ),
 	);
 }
@@ -23,7 +24,7 @@ function mxsb_fragen() {
 	// typ: m = Mehrfachauswahl, e = eine Antwort
 	return array(
 		'q1' => array( 'Was löst bei dir am häufigsten Stress aus?', 'm', array( 'zeitdruck' => '⏰ Zeitdruck und Termine', 'viel' => '📚 Viele Aufgaben gleichzeitig', 'konflikt' => '💬 Konflikte und Kritik', 'erwartung' => '👥 Erwartungen anderer', 'anspruch' => '🎯 Eigene Ansprüche, Perfektionismus', 'gruebeln' => '🌀 Grübeln, Gedankenkreisen', 'sorgen' => '☁️ Sorgen (Geld, Zukunft, Gesundheit)', 'reiz' => '🔊 Zu viele Reize, Lärm, Handy' ) ),
-		'q4' => array( 'Wie reagierst du, wenn es dir zu viel wird?', 'm', array( 'reizbar' => '😤 Gereizt, schnell genervt', 'blockiert' => '🧊 Überfordert, wie blockiert', 'rueckzug' => '🐚 Rückzug, abschotten', 'unruhe' => '🌪 Innere Unruhe, kann nicht abschalten', 'wut' => '🔥 Wut', 'traurig' => '💧 Traurigkeit, Weinen', 'funktion' => '🤖 Ich funktioniere und spüre mich kaum', 'ablenkung' => '📱 Ich lenke mich ab (Handy, Essen, Serien)', 'antreiben' => '🏃 Ich treibe mich noch mehr an' ) ),
+		'q4' => array( 'Wie reagierst du, wenn es dir zu viel wird?', 'm', array( 'reizbar' => '😤 Gereizt, schnell genervt', 'blockiert' => '🧊 Überfordert, wie blockiert', 'rueckzug' => '🐚 Rückzug, abschotten', 'unruhe' => '🌪 Innere Unruhe, kann nicht abschalten', 'wut' => '🔥 Wut', 'traurig' => '💧 Traurigkeit, Weinen', 'funktion' => '🤖 Ich funktioniere und spüre mich kaum', 'ablenkung' => '📱 Ich lenke mich ab (Handy, Essen, Serien)', 'antreiben' => '🏃 Ich treibe mich noch mehr an', 'alarm' => '🚨 Dauernd unter Strom, wie im Alarm' ) ),
 		'gedanken' => array( 'Was geht dir dann durch den Kopf?', 'm', array( 'gruebeln' => '🌀 Gedanken kreisen immer wieder', 'sorgen' => '☁️ Ich male mir das Schlimmste aus', 's_kritik' => '🪞 Ich mache mir Vorwürfe', 's_vergleich' => '👀 Ich vergleiche mich mit anderen', 'anspruch' => '🎯 Es muss perfekt sein' ) ),
 		'q2' => array( 'Wann ist es am stärksten?', 'e', array( 'morgens' => '🌅 Morgens', 'tags' => '☀️ Tagsüber', 'abends' => '🌆 Abends', 'nachts' => '🌙 Nachts, beim Einschlafen', 'wechselt' => '🔄 Das wechselt' ) ),
 		'bew' => array( 'Wie viel Bewegung passt zu dir?', 'e', array( 'keine' => '🪑 Eher gar nicht, lieber im Sitzen', 'sanft' => '🚶 Sanft: gehen, dehnen', 'normal' => '🏃 Normal: ein bisschen Training ist okay', 'sportlich' => '🏋 Sportlich: ich trainiere gern intensiv' ) ),
@@ -32,7 +33,7 @@ function mxsb_fragen() {
 		'q5' => array( 'Wo bist du im Alltag meistens?', 'e', array( 'buero' => '🏢 Im Büro oder bei der Arbeit unter Leuten', 'zuhause' => '🏠 Zuhause (Homeoffice, Familie)', 'unterwegs' => '🚗 Viel unterwegs', 'gemischt' => '🔀 Gemischt' ) ),
 		'q6' => array( 'Wie viel Zeit hast du pro Tag für dich?', 'e', array( '5' => '⏱ Etwa 5 Minuten', '10' => '⏱ Etwa 10 Minuten', '20' => '⏱ Etwa 20 Minuten', '30' => '⏱ 30 Minuten oder mehr' ) ),
 		'q7' => array( 'Was magst du? Nur das kommt in deinen Plan.', 'm', array( 'atmen' => '🌬 Atemübungen', 'meditation' => '🧘 Meditation', 'powermoves' => '⚡ Powermoves (30 Sekunden Bewegung zwischendurch)', 'bewegung' => '🚶 Gehen, Dehnen, Training', 'schreiben' => '📓 Schreiben im Logbuch', 'alltag' => '🌿 Kleine Übungen im Alltag' ) ),
-		'ziel' => array( 'Was soll sich in 4 Wochen am meisten ändern?', 'e', array( 'ruhiger' => '😌 Ruhiger und gelassener werden', 'schlaf' => '😴 Besser schlafen', 'gruebeln' => '🌀 Weniger grübeln', 'energie' => '⚡ Mehr Energie', 'konflikt' => '💬 Ruhiger bleiben bei Streit und Kritik', 'selbst' => '🌟 Mehr Selbstvertrauen' ) ),
+		'ziel' => array( 'Was soll sich in 4 Wochen am meisten ändern?', 'e', array( 'ruhiger' => '😌 Ruhiger und gelassener werden', 'schlaf' => '😴 Besser schlafen', 'gruebeln' => '🌀 Weniger grübeln', 'energie' => '⚡ Mehr Energie', 'konflikt' => '💬 Ruhiger bleiben bei Streit und Kritik', 'selbst' => '🌟 Mehr Selbstvertrauen', 'nerven' => '🫀 Mein Nervensystem beruhigen' ) ),
 	);
 }
 
@@ -149,6 +150,7 @@ function mxsb_bib() {
 	);
 	$b = array_merge( $b, mxsb_bib_neu() );
 	$b = array_merge( $b, mxsb_pm_neu() );
+	if ( function_exists( 'mxsb_nerven' ) ) { $b = array_merge( $b, mxsb_nerven() ); }
 	foreach ( mxsb_zusatz() as $id => $z ) { if ( isset( $b[ $id ] ) ) { $b[ $id ][10] = $z; } }
 	return $b;
 }
@@ -157,6 +159,7 @@ function mxsb_bib() {
 function mxsb_notbremse() {
 	return array(
 		array( '1 Minute', 'Wenn es gerade hochkocht', array( 'Atme zweimal kurz hintereinander durch die Nase ein, dann lang durch den Mund aus. 5-mal.', 'Lass die Schultern fallen und entspann den Kiefer.', 'Sag dir deinen Notfall-Satz.' ), 'sofort' ),
+		array( '2 Minuten', 'Wenn dein Körper auf Alarm steht', array( 'Halte ein kaltes nasses Tuch auf Augen und Wangen oder lass kaltes Wasser über die Handgelenke laufen.', 'Brumm 5-mal lang beim Ausatmen und spür die Vibration im Gesicht.', 'Leg eine Hand aufs Herz, die andere auf den Bauch, und atme länger aus als ein.' ), 'sofort' ),
 		array( '3 Minuten', 'Wenn du raus musst aus dem Gedankenkarussell', array( 'Mach die 5-4-3-2-1-Übung: 5 Dinge sehen, 4 hören, 3 fühlen.', 'Atme 4 Sekunden ein und 6 Sekunden aus, 6-mal.', 'Frag dich: Was ist jetzt der kleinste nächste Schritt?' ), 's46' ),
 		array( '10 Minuten', 'Wenn du richtig runter musst', array( 'Geh raus oder in einen ruhigen Raum, Handy weg.', 'Atme 5 Minuten ruhig 5,5 Sekunden ein und 5,5 Sekunden aus.', 'Schreib 3 Minuten auf, was dich beschäftigt, und lass es auf dem Papier.' ), 'herz' ),
 	);

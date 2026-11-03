@@ -9,6 +9,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once dirname( __DIR__ ) . '/data/stress-bibliothek.php';
 require_once dirname( __DIR__ ) . '/data/stress-bereiche.php';
+require_once dirname( __DIR__ ) . '/data/stress-nerven.php';
 
 function mxst_sichtbar() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
 function mxst_daten( $uid ) { $d = get_user_meta( $uid, 'mxst', true ); return is_array( $d ) ? $d : array(); }
@@ -29,17 +30,18 @@ function mxst_tags( $f ) {
 	$t = array(); $B = mxsb_bereiche();
 	foreach ( (array) ( $f['bereiche'] ?? array() ) as $b ) { foreach ( (array) ( $f[ 'fo_' . $b ] ?? array() ) as $k ) { foreach ( (array) ( $B[ $b ][4][ $k ][1] ?? array() ) as $x ) { $t[ $x ] = 1; } } }
 	foreach ( array( 'q1', 'q4', 'gedanken' ) as $k ) { foreach ( (array) ( $f[ $k ] ?? array() ) as $v ) { $t[ $v ] = 1; } }
-	$z = ( (array) ( $f['ziel'] ?? array() ) )[0] ?? ''; $zm = array( 'schlaf' => 'schlaf', 'gruebeln' => 'gruebeln', 'energie' => 'erschoepft', 'konflikt' => 'konflikt', 'selbst' => 'anspruch' ); if ( isset( $zm[ $z ] ) ) { $t[ $zm[ $z ] ] = 1; }
+	$z = ( (array) ( $f['ziel'] ?? array() ) )[0] ?? ''; $zm = array( 'schlaf' => 'schlaf', 'gruebeln' => 'gruebeln', 'energie' => 'erschoepft', 'konflikt' => 'konflikt', 'selbst' => 'anspruch', 'nerven' => 'alarm' ); if ( isset( $zm[ $z ] ) ) { $t[ $zm[ $z ] ] = 1; }
 	return $t;
 }
 function mxst_profil( $f ) {
 	$tags = mxst_tags( $f ); $pref = array_flip( (array) ( $f['q7'] ?? array() ) ); $minuten = (int) ( ( (array) ( $f['q6'] ?? array() ) )[0] ?? 10 ); $tier = 5 >= $minuten ? 0 : ( 10 >= $minuten ? 1 : ( 20 >= $minuten ? 2 : 3 ) );
-	$w = array( 'k' => 1.0, 'm' => 1.0, 'e' => 1.0, 's' => 1.0, 'r' => 1.0, 'h' => 0.4 );
+	$w = array( 'k' => 1.0, 'm' => 1.0, 'e' => 1.0, 's' => 1.0, 'r' => 1.0, 'n' => 1.4, 'h' => 0.4 );
 	$map = array( 'herz' => 'k', 'atem' => 'k', 'verspannt' => 'k', 'magen' => 'k', 'kopf' => 'k', 'erschoepft' => 'r', 'schlaf' => 'r', 'reiz' => 'r', 'reizbar' => 'e', 'wut' => 'e', 'traurig' => 'e', 'rueckzug' => 'e', 'funktion' => 'e', 'unruhe' => 'm', 'blockiert' => 'm', 'gruebeln' => 'm', 'sorgen' => 'm', 'anspruch' => 's', 'zeitdruck' => 'm', 'viel' => 'm', 'konflikt' => 'e', 'erwartung' => 's', 's_kritik' => 's', 's_vergleich' => 's', 'ablenkung' => 'r', 'antreiben' => 'r' );
 	foreach ( $tags as $t => $_ ) { if ( isset( $map[ $t ] ) ) { $w[ $map[ $t ] ] += 0.7; } }
+	foreach ( array( 'alarm', 'unruhe', 'herz', 'atem', 'schlaf', 'reiz', 'blockiert', 'rueckzug', 'funktion' ) as $t ) { if ( isset( $tags[ $t ] ) ) { $w['n'] += 0.6; } }
 	if ( isset( $pref['bewegung'] ) || isset( $pref['powermoves'] ) ) { $w['k'] += 0.5; }
 	if ( isset( $pref['alltag'] ) ) { $w['m'] += 0.4; $w['s'] += 0.3; }
-	$z = ( (array) ( $f['ziel'] ?? array() ) )[0] ?? ''; $zs = array( 'schlaf' => 'r', 'gruebeln' => 'm', 'energie' => 'k', 'konflikt' => 'e', 'selbst' => 's' ); if ( isset( $zs[ $z ] ) ) { $w[ $zs[ $z ] ] += 1.0; }
+	$z = ( (array) ( $f['ziel'] ?? array() ) )[0] ?? ''; $zs = array( 'schlaf' => 'r', 'gruebeln' => 'm', 'energie' => 'k', 'konflikt' => 'e', 'selbst' => 's', 'nerven' => 'n' ); if ( isset( $zs[ $z ] ) ) { $w[ $zs[ $z ] ] += 1.0; }
 	$B = mxsb_bereiche(); $areas = array(); foreach ( (array) ( $f['bereiche'] ?? array() ) as $b ) { if ( isset( $B[ $b ] ) && ! in_array( $b, $areas, true ) ) { $areas[] = $b; } }
 	$bwm = array( 'keine' => 0, 'sanft' => 1, 'normal' => 2, 'sportlich' => 3 ); $bw = $bwm[ ( (array) ( $f['bew'] ?? array() ) )[0] ?? 'normal' ] ?? 2;
 	return array( 'tags' => $tags, 'pref' => $pref, 'tier' => $tier, 'w' => $w, 'areas' => array_slice( $areas, 0, 5 ), 'bw' => $bw, 'lim' => array_values( array_diff( (array) ( $f['lim'] ?? array() ), array( 'keine' ) ) ), 'umfeld' => (string) ( ( (array) ( $f['q5'] ?? array() ) )[0] ?? 'gemischt' ), 'nachts' => in_array( 'nachts', (array) ( $f['q2'] ?? array() ), true ) );
@@ -89,6 +91,18 @@ function mxst_waehle_bereich( $p, $w, $d, $area, $max, &$benutzt, $nicht, &$alle
 	if ( '' !== $best ) { $benutzt[ $best ] = (int) ( $benutzt[ $best ] ?? 0 ) + 1; $alle[ $best ] = (int) ( $alle[ $best ] ?? 0 ) + 1; }
 	return $best;
 }
+function mxst_waehle_n( $p, $w, $d, $max, &$benutzt, $nicht, &$alle ) {
+	$best = ''; $bs = -999;
+	foreach ( mxsb_bib() as $id => $x ) {
+		if ( 'n' !== $x[0] || in_array( $id, $nicht, true ) || $x[6] > $w || $x[3] > $max || ! mxst_erlaubt( $id, $x, $p ) ) { continue; }
+		$s = 1; foreach ( $x[5] as $t ) { if ( isset( $p['tags'][ $t ] ) ) { $s += 1.6; } }
+		if ( 't' === $p['umfeld'] ) { $s += 0; } if ( 'buero' === $p['umfeld'] ) { $s += $x[9] ? 1.2 : -1.5; }
+		$s -= 2.2 * (int) ( $benutzt[ $id ] ?? 0 ) + 0.5 * (int) ( $alle[ $id ] ?? 0 ); $s += ( crc32( 'n' . $id . '|' . $w . '|' . $d ) % 90 ) / 100;
+		if ( $s > $bs ) { $bs = $s; $best = $id; }
+	}
+	if ( '' !== $best ) { $benutzt[ $best ] = (int) ( $benutzt[ $best ] ?? 0 ) + 1; $alle[ $best ] = (int) ( $alle[ $best ] ?? 0 ) + 1; }
+	return $best;
+}
 function mxst_waehle_h( $p, $w, $d, $blk, &$benutzt ) {
 	$best = ''; $bs = -999;
 	foreach ( mxsb_bib() as $id => $x ) {
@@ -109,6 +123,8 @@ function mxst_plan_bauen( $f, $ziel_ki = '' ) {
 				for ( $k = 0; $k < $n && '' === $ax; $k++ ) { $ax = mxst_waehle_bereich( $p, $w, $d, $p['areas'][ ( $pat[ ( $d - 1 + 2 * ( $w - 1 ) ) % 7 ] + $k ) % $n ], $cap, $benutzt, $heute, $alle ); }
 				if ( '' !== $ax ) { $heute[] = $ax; $bz = $bib[ $ax ][4]; $axb = in_array( 't', $bz, true ) ? 't' : ( in_array( 'a', $bz, true ) ? 'a' : 'm' ); }
 			}
+			$nx = mxst_waehle_n( $p, $w, $d, 0 === $tier ? 3 : ( 1 === $tier ? 3 : 5 ), $benutzt, $heute, $alle );
+			if ( '' !== $nx ) { $heute[] = $nx; $nz = $bib[ $nx ][4]; $nb = in_array( 'm', $nz, true ) && 1 === ( $d % 2 ) ? 'm' : ( in_array( 't', $nz, true ) ? 't' : ( in_array( 'a', $nz, true ) ? 'a' : 'm' ) ); if ( 'm' === $nb ) { $m[] = $nx; } elseif ( 't' === $nb ) { $t[] = $nx; } else { $a[] = $nx; } }
 			if ( $tier >= 1 ) { $x = mxst_waehle( $p, $w, $d, 'm', $tier >= 2 ? 5 : 3, $benutzt, $heute ); if ( $x ) { $m[] = $x; $heute[] = $x; } }
 			if ( $tier >= 3 ) { $x = mxst_waehle( $p, $w, $d, 'm', 5, $benutzt, $heute ); if ( $x ) { $m[] = $x; $heute[] = $x; } }
 			if ( isset( $p['pref']['powermoves'] ) || isset( $p['pref']['bewegung'] ) ) { $x = mxst_waehle( $p, $w, $d, 't', 1, $benutzt, array(), 'pm' ); if ( $x ) { $t[] = 'pm:' . $x; } }
@@ -131,7 +147,7 @@ function mxst_plan_bauen( $f, $ziel_ki = '' ) {
 function mxst_liste_text( $l ) { $l = array_values( $l ); $n = count( $l ); return 0 === $n ? '' : ( 1 === $n ? $l[0] : implode( ', ', array_slice( $l, 0, $n - 1 ) ) . ' und ' . $l[ $n - 1 ] ); }
 function mxst_ziel_text( $f, $p ) {
 	$B = mxsb_bereiche(); $nm = array(); foreach ( array_slice( $p['areas'], 0, 3 ) as $b ) { $nm[] = $B[ $b ][0]; }
-	$z = ( (array) ( $f['ziel'] ?? array() ) )[0] ?? ''; $zt = array( 'ruhiger' => 'Du wirst insgesamt ruhiger und gelassener.', 'schlaf' => 'Du kommst abends besser zur Ruhe und schläfst besser.', 'gruebeln' => 'Du grübelst weniger und kommst schneller aus Gedankenkreisen heraus.', 'energie' => 'Du hast mehr Energie durch kleine Pausen und Bewegung.', 'konflikt' => 'Du bleibst bei Streit und Kritik ruhiger.', 'selbst' => 'Du gehst freundlicher und selbstsicherer mit dir um.' );
+	$z = ( (array) ( $f['ziel'] ?? array() ) )[0] ?? ''; $zt = array( 'ruhiger' => 'Du wirst insgesamt ruhiger und gelassener.', 'schlaf' => 'Du kommst abends besser zur Ruhe und schläfst besser.', 'gruebeln' => 'Du grübelst weniger und kommst schneller aus Gedankenkreisen heraus.', 'energie' => 'Du hast mehr Energie durch kleine Pausen und Bewegung.', 'konflikt' => 'Du bleibst bei Streit und Kritik ruhiger.', 'selbst' => 'Du gehst freundlicher und selbstsicherer mit dir um.', 'nerven' => 'Dein Nervensystem kommt schneller aus dem Alarm zurück in die Ruhe.' );
 	return 'In 4 Wochen fühlst du dich in ' . mxst_liste_text( $nm ) . ' gelassener und erkennst Stress früher. ' . ( $zt[ $z ] ?? 'Du findest schneller zurück zur Ruhe.' );
 }
 function mxst_ziel_ki( $f ) {
@@ -474,6 +490,19 @@ function mxst_pm_liste_html( $d ) {
 	}
 	return '<div class="mxst-card"><details><summary style="cursor:pointer;font-weight:800;font-size:17px;min-height:44px;display:flex;align-items:center">⚡ Alle Powermoves für dich</summary><p class="mxst-m2" style="margin:2px 0 6px">Für zwischendurch, alle 2 Stunden oder wenn du Dampf ablassen willst. Angepasst an dein Bewegungslevel.</p>' . $h . '</details></div>';
 }
+function mxst_nerv_liste_html( $d ) {
+	$p = mxst_profil( (array) ( $d['f'] ?? array() ) ); $G = mxsb_nerven_gruppen(); $bib = mxsb_bib(); $h = '';
+	foreach ( $G as $g => $gi ) {
+		$z = '';
+		foreach ( $bib as $id => $x ) {
+			if ( 'n' !== $x[0] || ( $x[10]['g'] ?? '' ) !== $g || (int) ( $x[10]['bw'] ?? 0 ) > $p['bw'] ) { continue; }
+			$z .= '<details style="border-top:1px solid #eee9fb"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px"><span>🫀</span><span><b>' . esc_html( $x[1] ) . '</b><br><small style="color:#c2255c;font-weight:700">' . esc_html( $x[2] ) . '</small></span></summary><ol style="margin:0 0 10px 20px;padding:0;line-height:1.45;font-size:14px">';
+			foreach ( $x[7] as $st ) { $z .= '<li>' . esc_html( $st ) . '</li>'; } $z .= '</ol></details>';
+		}
+		if ( '' !== $z ) { $h .= '<p style="margin:14px 0 2px;font-weight:800">' . esc_html( $gi[1] . ' ' . $gi[0] ) . '</p><p class="mxst-m2" style="margin:0 0 4px">' . esc_html( $gi[2] ) . '</p>' . $z; }
+	}
+	return '<div class="mxst-card"><details><summary style="cursor:pointer;font-weight:800;font-size:17px;min-height:44px;display:flex;align-items:center">🫀 Nervensystem-Werkzeugkasten</summary><p class="mxst-m2" style="margin:2px 0 0">Bei Dauerstress schaltet dein Nervensystem auf Alarm. Diese Übungen zeigen ihm: Du bist sicher. Wähle, was gerade zu dir passt.</p>' . $h . '</details></div>';
+}
 function mxst_titel( $id, $bw ) {
 	$bib = mxsb_bib(); if ( 0 === strpos( $id, 'pm:' ) ) { $m = substr( $id, 3 ); return isset( $bib[ $m ] ) ? '⚡ ' . preg_replace( '/^Powermove( im Sitzen)?: /', '', $bib[ $m ][1] ) . ': ' . mxsb_pm_vorgabe( $m, $bw ) : ''; }
 	return isset( $bib[ $id ] ) ? $bib[ $id ][1] : '';
@@ -566,7 +595,7 @@ function mxst_inner( $uid ) {
 	$ns = mxst_satz( $d, 'n', $heute ); if ( $ns ) { $h .= '<p class="mxst-q2" style="margin:10px 0">Dein Notfall-Satz: „' . esc_html( $ns ) . '“</p>'; }
 	foreach ( mxsb_notbremse() as $n ) { $h .= '<div class="mxst-nbk"><b>' . esc_html( $n[0] ) . ' · ' . esc_html( $n[1] ) . '</b><ol style="margin:6px 0 6px 20px;padding:0;line-height:1.45">'; foreach ( $n[2] as $st ) { $h .= '<li>' . esc_html( $st ) . '</li>'; } $h .= '</ol><a class="mxst-sb" href="' . esc_url( mxst_atem_url() ) . '">Atemübung öffnen ›</a></div>'; }
 	$h .= '</details></div>';
-	$h .= mxst_pm_liste_html( $d );
+	$h .= mxst_nerv_liste_html( $d ) . mxst_pm_liste_html( $d );
 	// Wochenaufgaben je Bereich
 	$B = mxsb_bereiche(); $AU = mxsb_aufgaben(); $wt = '';
 	foreach ( (array) ( $p['areas'] ?? array() ) as $bk ) {
