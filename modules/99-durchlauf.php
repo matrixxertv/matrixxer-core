@@ -46,8 +46,8 @@ add_filter( 'mxht_items', function ( $o, $uid ) {
 function mxdl_lauf( $uid ) {
 	$m = get_user_meta( $uid, 'mxdl_lauf', true ); $d = current_time( 'Y-m-d' );
 	if ( ! is_array( $m ) || ( $m['d'] ?? '' ) !== $d ) { $m = array(); }
-	$m += array( 'd' => $d, 'sp' => array(), 'nein' => array(), 'hist' => array(), 'seit' => 0 );
-	foreach ( array( 'sp', 'nein', 'hist' ) as $k ) { if ( ! is_array( $m[ $k ] ) ) { $m[ $k ] = array(); } }
+	$m += array( 'd' => $d, 'sp' => array(), 'nein' => array(), 'lat' => array(), 'hist' => array(), 'seit' => 0 );
+	foreach ( array( 'sp', 'nein', 'lat', 'hist' ) as $k ) { if ( ! is_array( $m[ $k ] ) ) { $m[ $k ] = array(); } }
 	return $m;
 }
 function mxdl_lauf_sichern( $uid, $m ) { $m['hist'] = array_slice( array_values( (array) $m['hist'] ), -30 ); update_user_meta( $uid, 'mxdl_lauf', $m ); }
@@ -58,13 +58,14 @@ function mxdl_finde( $uid, $id ) { if ( '' === $id || ! function_exists( 'mxht_i
 
 // Reihenfolge und Zählung: was jetzt dran ist (Tageszeit zuerst), was aufgeschoben ist, was für heute gelassen wurde, was erst später heute kommt
 function mxdl_plan( $uid ) {
-	$l = mxdl_lauf( $uid ); $jetzt = mxdl_slot( $uid ); $r = array( 'tot' => 0, 'ok' => 0, 'jetzt' => array(), 'sp' => array(), 'nein' => array(), 'slot' => array() ); $spm = array(); $zuerst = array(); $rest = array();
+	$l = mxdl_lauf( $uid ); $jetzt = mxdl_slot( $uid ); $r = array( 'tot' => 0, 'ok' => 0, 'jetzt' => array(), 'sp' => array(), 'nein' => array(), 'lat' => array(), 'slot' => array() ); $spm = array(); $zuerst = array(); $rest = array();
 	foreach ( mxht_items( $uid ) as $x ) {
 		$id = mxdl_id( $x );
 		if ( empty( $x['ok'] ) && ! empty( $x['zt'] ) && mxdl_slot_nr( $x['zt'] ) > mxdl_slot_nr( $jetzt ) ) { $r['slot'][] = $x; continue; }
 		$r['tot']++;
 		if ( ! empty( $x['ok'] ) ) { $r['ok']++; continue; }
 		if ( in_array( $id, $l['nein'], true ) ) { $r['nein'][] = $x; continue; }
+		if ( in_array( $id, $l['lat'], true ) ) { $r['lat'][] = $x; continue; }
 		if ( in_array( $id, $l['sp'], true ) ) { $spm[ $id ] = $x; continue; }
 		if ( ! empty( $x['zt'] ) && $x['zt'] === $jetzt ) { $zuerst[] = $x; } else { $rest[] = $x; }
 	}
@@ -115,6 +116,9 @@ add_action( 'wp_ajax_mxdl_akt', function () {
 		case 'sp': // später
 			if ( '' !== $id && ! in_array( $id, $l['sp'], true ) ) { $l['sp'][] = $id; $l['hist'][] = array( $id, 'sp', '' ); }
 			break;
+		case 'lat': // später heute (zweiter Durchgang): bleibt offen, kommt auf die Liste am Ende
+			if ( '' !== $id && ! in_array( $id, $l['lat'], true ) ) { $l['lat'][] = $id; $l['sp'] = array_values( array_diff( $l['sp'], array( $id ) ) ); $l['hist'][] = array( $id, 'lat', '' ); }
+			break;
 		case 'nein': // heute nicht (zweiter Durchgang)
 			if ( '' !== $id && ! in_array( $id, $l['nein'], true ) ) { $l['nein'][] = $id; $l['sp'] = array_values( array_diff( $l['sp'], array( $id ) ) ); $l['hist'][] = array( $id, 'nein', '' ); }
 			break;
@@ -123,11 +127,12 @@ add_action( 'wp_ajax_mxdl_akt', function () {
 			if ( is_array( $e ) ) {
 				if ( 'done' === ( $e[1] ?? '' ) ) { mxht_manuell( $uid, (string) ( $e[2] ?? '' ), false ); }
 				elseif ( 'sp' === ( $e[1] ?? '' ) ) { $l['sp'] = array_values( array_diff( $l['sp'], array( (string) $e[0] ) ) ); }
+				elseif ( 'lat' === ( $e[1] ?? '' ) ) { $l['lat'] = array_values( array_diff( $l['lat'], array( (string) $e[0] ) ) ); $l['sp'][] = (string) $e[0]; }
 				elseif ( 'nein' === ( $e[1] ?? '' ) ) { $l['nein'] = array_values( array_diff( $l['nein'], array( (string) $e[0] ) ) ); $l['sp'][] = (string) $e[0]; }
 			}
 			break;
 		case 'neu': // alles Offene noch einmal
-			$l['sp'] = array(); $l['nein'] = array();
+			$l['sp'] = array(); $l['nein'] = array(); $l['lat'] = array();
 			break;
 		case 'plus': // Daily mit Zählziel direkt hochzählen
 			if ( $x && isset( $x['pr'], $x['zg'] ) ) {
@@ -251,11 +256,14 @@ function mxdl_ende_html( $p, $ende ) {
 	if ( $p['slot'] ) {
 		$h .= '<ul class="mxdt-l">'; foreach ( $p['slot'] as $x ) { $h .= '<li>' . esc_html( mxdl_slots()[ $x['zt'] ] . ': ' . $x['t'] ) . ' <small>· später heute</small></li>'; } $h .= '</ul>';
 	}
-	if ( $p['nein'] ) {
+	if ( $p['lat'] ) {
+		$h .= '<p class="mxdt-t" style="font-size:15px">Für später heute</p><ul class="mxdt-l">'; foreach ( $p['lat'] as $x ) { $h .= '<li>' . esc_html( $x['t'] ) . ' <small>· ' . esc_html( $x['g'] ) . '</small></li>'; } $h .= '</ul>';
+	}
+	if ( $p['nein'] || $p['lat'] ) {
 		$h .= '<ul class="mxdt-l">'; foreach ( $p['nein'] as $x ) { $h .= '<li>' . esc_html( $x['t'] ) . ' <small>· ' . esc_html( $x['g'] ) . '</small></li>'; } $h .= '</ul>'
 			. '<button type="button" class="mxdt-b a" data-a="neu" style="margin:0 0 10px">Noch einmal ansehen</button>';
 	}
-	return $h . '<a class="mxdt-b ' . ( $p['nein'] ? 'c' : 'a' ) . '" href="' . esc_url( $ende ) . '">Zur Übersicht</a></div>';
+	return $h . '<a class="mxdt-b ' . ( ( $p['nein'] || $p['lat'] ) ? 'c' : 'a' ) . '" href="' . esc_url( $ende ) . '">Zur Übersicht</a></div>';
 }
 
 function mxdl_html( $uid ) {
@@ -269,7 +277,7 @@ function mxdl_html( $uid ) {
 		return mxdl_css() . '<div class="mxdt"' . $wurzel . '><div class="mxdt-ende"><p class="mxdt-t">Hier steht noch nichts für heute.</p><a class="mxdt-b c" href="' . esc_url( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute' ) ) : mxco_url() ) . '">Was soll hier stehen?</a></div></div>' . mxdl_zeitzone_js();
 	}
 	if ( $aktuell ) {
-		$pos = min( $tot, $ok + count( $p['sp'] ) + count( $p['nein'] ) + 1 );
+		$pos = min( $tot, $ok + count( $p['sp'] ) + count( $p['nein'] ) + count( $p['lat'] ) + 1 );
 		$mitte = 1 === $pass ? 'Schritt ' . $pos . ' von ' . $tot : 'Aufgeschoben · noch ' . count( $p['sp'] );
 		$pct = (int) round( 100 * ( 1 === $pass ? $pos - 1 : $ok ) / $tot );
 	} else { $mitte = $ok . ' von ' . $tot . ' erledigt'; $pct = (int) round( 100 * $ok / $tot ); }
@@ -292,8 +300,9 @@ function mxdl_html( $uid ) {
 	elseif ( 'haken' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="done">' . esc_html( $knopf ) . '</button>'; }
 	elseif ( 'seite' === $art ) { $karte .= '<a class="mxdt-b a" data-a="weg" href="' . esc_url( add_query_arg( 'dl', '1', $x['u'] ) ) . '">' . esc_html( $knopf ) . '</a>'; }
 	else { $karte .= '<button type="button" class="mxdt-b a" data-a="frame">' . esc_html( $knopf ) . '</button>'; }
-	if ( 'haken' !== $art ) { $karte .= '<button type="button" class="mxdt-b b" data-a="done">&#10003; Schon erledigt</button><button type="button" class="mxdt-b c" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
-	else { $karte .= '<button type="button" class="mxdt-b c w" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
+	$lat = 2 === $pass ? '<button type="button" class="mxdt-b c" data-a="skip" data-w="lat">Später</button>' : '';
+	if ( 'haken' !== $art ) { $karte .= '<button type="button" class="mxdt-b b" data-a="done">&#10003; Schon erledigt</button>' . $lat . '<button type="button" class="mxdt-b c" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
+	else { $karte .= $lat . '<button type="button" class="mxdt-b c w" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
 	$karte .= '</div><p class="mxdt-err" hidden>Das hat leider nicht geklappt. Bitte noch einmal tippen.</p></div>';
 	$fenster = '';
 	if ( 'fenster' === $art ) {
