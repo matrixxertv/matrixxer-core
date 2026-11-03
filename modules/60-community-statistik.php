@@ -97,6 +97,20 @@ function mxcs_meta( $key, $zeit, $ok ) {
 	}
 	return array( $a7, $a30, $al, $datiert || ! $al );
 }
+// Ruhepol (Meta 'mxst'): je Nutzung ein Eintrag; Rückgabe je Zeile array( 7 Tage, 30 Tage, insgesamt, datiert )
+function mxcs_ruhepol() {
+	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS; $r = array( 'start' => array( array(), array(), array(), true ), 'done' => array( array(), array(), array(), true ), 'pm' => array( array(), array(), array(), true ), 'mom' => array( array(), array(), array(), true ), 'wk' => array( array(), array(), array(), true ) );
+	$put = function ( $k, $uid, $t, $n = 1 ) use ( &$r, $ts7, $ts30 ) { for ( $i = 0; $i < $n; $i++ ) { $r[ $k ][2][] = $uid; if ( $t >= $ts7 ) { $r[ $k ][0][] = $uid; } if ( $t >= $ts30 ) { $r[ $k ][1][] = $uid; } } };
+	foreach ( mxcs_rows( $GLOBALS['wpdb']->prepare( "SELECT user_id, meta_value FROM {$GLOBALS['wpdb']->usermeta} WHERE meta_key=%s", 'mxst' ) ) as $x ) {
+		$v = maybe_unserialize( $x->meta_value ); if ( ! is_array( $v ) || empty( $v['plan'] ) ) { continue; } $uid = (int) $x->user_id;
+		if ( ! empty( $v['start'] ) ) { $put( 'start', $uid, (int) $v['start'] ); }
+		foreach ( (array) ( $v['done'] ?? array() ) as $dat => $l ) { $t = strtotime( (string) $dat . ' 12:00:00' ) ?: 0; $put( 'done', $uid, $t, count( (array) $l ) ); }
+		foreach ( (array) ( $v['pm'] ?? array() ) as $dat => $n ) { $t = strtotime( (string) $dat . ' 12:00:00' ) ?: 0; $put( 'pm', $uid, $t, min( 20, max( 0, (int) $n ) ) ); }
+		foreach ( (array) ( $v['mom'] ?? array() ) as $e ) { if ( is_array( $e ) && ! empty( $e[0] ) ) { $put( 'mom', $uid, (int) $e[0] ); } }
+		foreach ( (array) ( $v['wk'] ?? array() ) as $k => $e ) { if ( (int) $k > 0 && is_array( $e ) ) { $put( 'wk', $uid, (int) ( $e['t'] ?? 0 ) ); } }
+	}
+	return $r;
+}
 function mxcs_ts_tag( $k, $x ) { return strtotime( (string) $k . ' 12:00:00' ) ?: 0; }
 function mxcs_ts_feld( $k, $x ) { return is_array( $x ) ? (int) ( $x['ts'] ?? 0 ) : 0; }
 
@@ -149,6 +163,12 @@ function mxcs_daten() {
 		$add( 'Relax', 'Meditation (Zähler)', mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'meditation' ) ) );
 		$add( 'Relax', 'Atmen (Zähler)', mxcs_tab( mxz_t(), 'zeit', $wpdb->prepare( ' AND zaehler=%s', 'atem' ) ) );
 	}
+	$rp = mxcs_ruhepol();
+	$add( 'Relax', 'Ruhepol: Programm gestartet (Check ausgefüllt)', $rp['start'] );
+	$add( 'Relax', 'Ruhepol: Übung abgehakt', $rp['done'] );
+	$add( 'Relax', 'Ruhepol: Powermove eingetragen', $rp['pm'] );
+	$add( 'Relax', 'Ruhepol: Moment-Check', $rp['mom'] );
+	$add( 'Relax', 'Ruhepol: Wochen-Check', $rp['wk'] );
 	$gef = mxcs_meta( 'mxg_nutz', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return ! empty( $x ); } ); // je Meditation eine Liste von Zeitstempeln
 	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS; $g7 = array(); $g30 = array(); $gal = array();
 	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxg_nutz'" ) as $r ) {
@@ -257,8 +277,8 @@ function mxcs_html( $d, $neu_url ) {
 	return $h;
 }
 function mxcs_daten_cache( $neu = false ) {
-	$d = get_transient( 'mxcs_cache6' );
-	if ( $neu || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache6', $d, 10 * MINUTE_IN_SECONDS ); }
+	$d = get_transient( 'mxcs_cache7' );
+	if ( $neu || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache7', $d, 10 * MINUTE_IN_SECONDS ); }
 	return $d;
 }
 function mxcs_seite() {

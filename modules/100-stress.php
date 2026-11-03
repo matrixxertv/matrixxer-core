@@ -11,7 +11,7 @@ require_once dirname( __DIR__ ) . '/data/stress-bibliothek.php';
 require_once dirname( __DIR__ ) . '/data/stress-bereiche.php';
 require_once dirname( __DIR__ ) . '/data/stress-nerven.php';
 
-function mxst_sichtbar() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
+function mxst_sichtbar() { return is_user_logged_in(); }
 function mxst_daten( $uid ) { $d = get_user_meta( $uid, 'mxst', true ); return is_array( $d ) ? $d : array(); }
 function mxst_speichern( $uid, $d ) { update_user_meta( $uid, 'mxst', $d ); }
 function mxst_kurz( $t, $n ) { $t = trim( wp_strip_all_tags( (string) $t ) ); return function_exists( 'mb_substr' ) ? mb_substr( $t, 0, $n ) : substr( $t, 0, $n ); }
@@ -670,10 +670,10 @@ add_action( 'wp_ajax_mxst', function () {
 	} elseif ( 'done' === $do ) {
 		$k = (string) wp_unslash( $_POST['k'] ?? '' ); if ( preg_match( '/^[mta]:[a-z0-9_:]{1,40}$/', $k ) ) {
 			$l = (array) ( $d['done'][ $heute ] ?? array() ); if ( isset( $l[ $k ] ) ) { unset( $l[ $k ] ); } else { $l[ $k ] = 1; }
-			$d['done'][ $heute ] = $l; $d['done'] = array_slice( (array) $d['done'], -40, null, true ); mxst_speichern( $uid, $d );
+			$d['done'][ $heute ] = $l; $d['done'] = array_slice( (array) $d['done'], -200, null, true ); mxst_speichern( $uid, $d );
 		}
 	} elseif ( 'pm' === $do ) {
-		$v = (int) ( $_POST['v'] ?? 1 ) < 0 ? -1 : 1; $d['pm'][ $heute ] = max( 0, min( 20, (int) ( $d['pm'][ $heute ] ?? 0 ) + $v ) ); $d['pm'] = array_slice( (array) $d['pm'], -40, null, true ); mxst_speichern( $uid, $d );
+		$v = (int) ( $_POST['v'] ?? 1 ) < 0 ? -1 : 1; $d['pm'][ $heute ] = max( 0, min( 20, (int) ( $d['pm'][ $heute ] ?? 0 ) + $v ) ); $d['pm'] = array_slice( (array) $d['pm'], -200, null, true ); mxst_speichern( $uid, $d );
 	} elseif ( 'swap' === $do ) {
 		$k = (string) wp_unslash( $_POST['k'] ?? '' );
 		if ( preg_match( '/^([mta]):([a-z0-9_:]{1,40})$/', $k, $mm ) ) {
