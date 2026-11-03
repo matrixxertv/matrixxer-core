@@ -96,13 +96,13 @@ function mxat_heute_html( $uid ) {
 	}
 	return $h . '</div>';
 }
-// Atem-Detailplan für 4 Wochen: alle Übungen, soweit sinnvoll. Je Zeile ein Slot, je Eintrag ein Tag (Mo bis So). '-' = frei, 'E' = Stufen-Training nach Empfehlung
+// Atem-Detailplan für 4 Wochen: alle Übungen, soweit sinnvoll (ohne BOLT und Soforthilfe). Je Zeile ein Slot, je Eintrag ein Tag (Mo bis So). '-' = frei, 'E' = Stufen-Training nach Empfehlung
 function mxat_detail_tabelle() {
 	return array(
-		1 => array( 'm' => 'bolt zwerch s46 bolt zwerch s46 bolt', 'mi' => 'sofort - sofort - sofort - -', 'a' => 's46 summen s46 stufen summen s46 e478' ),
-		2 => array( 'm' => 'bolt aktiv herz bolt aktiv herz bolt', 'mi' => 's483 sofort s483 sofort s483 - -', 'a' => 'E s483 summen E wechsel s46 e478' ),
-		3 => array( 'm' => 'bolt herz wechsel bolt aktiv herz bolt', 'mi' => 'resi sofort s483 resi sofort summen -', 'a' => 'E s483 summen E wechsel e478 s48' ),
-		4 => array( 'm' => 'bolt herz s48 bolt wechsel herz bolt', 'mi' => 'resi co2 s483 resi co2 sofort -', 'a' => 'E s48 e478 E s483 summen e478' ),
+		1 => array( 'm' => 'zwerch s46 zwerch s46 zwerch s46 zwerch', 'mi' => 's46 - s46 - s46 - -', 'a' => 's46 summen s46 stufen summen s46 e478' ),
+		2 => array( 'm' => 'aktiv herz zwerch aktiv herz zwerch aktiv', 'mi' => 's483 herz s483 herz s483 - -', 'a' => 'E s483 summen E wechsel s46 e478' ),
+		3 => array( 'm' => 'herz wechsel aktiv herz aktiv wechsel herz', 'mi' => 'resi s483 herz resi s483 summen -', 'a' => 'E s483 summen E wechsel e478 s48' ),
+		4 => array( 'm' => 'herz s48 wechsel herz aktiv wechsel herz', 'mi' => 'resi co2 s483 resi co2 herz -', 'a' => 'E s48 e478 E s483 summen e478' ),
 	);
 }
 function mxat_detail_plan( $uid, $w ) {

@@ -361,7 +361,9 @@ function mxst_css() {
 #mxst .mxst-kach button small{font-size:12px;line-height:1.2;color:#fff;opacity:.92}
 #mxst .mxst-kach button.sp{background:linear-gradient(135deg,#0e8a8a,#14b8a6)}
 #mxst .mxst-kach button.ue{background:linear-gradient(135deg,#d6336c,#f0646f)}
-#mxst .mxst-kach.k4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:0}#mxst .mxst-kach.k4 button{min-height:74px;padding:8px 2px}#mxst .mxst-kach.k4 button span{font-size:22px}#mxst .mxst-kach.k4 button b{font-size:12.5px;max-width:100%;overflow-wrap:normal}#mxst .mxst-dr{display:grid;grid-template-columns:34px 1fr;gap:8px;padding:6px 0;border-top:1px solid #eee9fb;font-size:14px}#mxst .mxst-dr>div span{display:block;line-height:1.35}#mxst .mxst-kp .mxst-uw{padding-left:16px;padding-right:16px}#mxst .mxst-kach.k3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-4px}#mxst .mxst-kach.k3 button{min-height:84px;padding:8px 2px}#mxst .mxst-kach.k3 button span{font-size:24px}#mxst .mxst-kach.k3 button b{font-size:13.5px;max-width:100%;overflow-wrap:normal}#mxst .mxst-kach.k3 button small{font-size:11px}#mxst .mxst-kach button.nb{background:linear-gradient(135deg,#c92a2a,#f0646f)}#mxst .mxst-kach button.nv{background:linear-gradient(135deg,#5b34d1,#8b6cf0)}#mxst .mxst-kach button.pm{background:linear-gradient(135deg,#e67700,#f59f00)}#mxst .mxst-kach button.on{border-color:#2a1670;box-shadow:0 0 0 2px #fff inset}
+#mxst .mxst-kach.k4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:0}#mxst .mxst-kach.k4 button{min-height:74px;padding:8px 2px}#mxst .mxst-kach.k4 button span{font-size:22px}#mxst .mxst-kach.k4 button b{font-size:12.5px;max-width:100%;overflow-wrap:normal}#mxst .mxst-dw{margin:0;border-top:1px solid #e3ddf7;padding:2px 14px}#mxst .mxst-dw>summary{cursor:pointer;font-weight:800;font-size:15px;color:#14112b;padding:10px 0;list-style:none}#mxst .mxst-dw>summary::-webkit-details-marker{display:none}#mxst .mxst-dw>summary:after{content:"▾";float:right;color:#6b6786}#mxst .mxst-dw[open]>summary:after{content:"▴"}#mxst .mxst-dw.jetzt>summary{color:#5b34d1}
+#mxst .mxst-dt{display:grid;grid-template-columns:28px repeat(3,minmax(0,1fr));gap:4px;margin:0 0 10px;align-items:stretch}#mxst .mxst-dt em{font-style:normal;font-size:11.5px;font-weight:800;text-align:center;color:#6b6786}#mxst .mxst-dt b{font-size:13px;align-self:center;color:#14112b}#mxst .mxst-dt span{font-size:12px;line-height:1.2;text-align:center;padding:6px 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}#mxst .mxst-dt span.m{background:#fff4dc;color:#8a5a00}#mxst .mxst-dt span.mi{background:#e3f0ff;color:#1c4f9c}#mxst .mxst-dt span.a{background:#efe9ff;color:#3d23a8}#mxst .mxst-dt span.x{background:#f6f4fb;color:#b3aecb}
+#mxst .mxst-dr{display:grid;grid-template-columns:34px 1fr;gap:8px;padding:6px 0;border-top:1px solid #eee9fb;font-size:14px}#mxst .mxst-dr>div span{display:block;line-height:1.35}#mxst .mxst-dw .mxst-dr:first-of-type{border-top:0}#mxst .mxst-kach.k3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-4px}#mxst .mxst-kach.k3 button{min-height:84px;padding:8px 2px}#mxst .mxst-kach.k3 button span{font-size:24px}#mxst .mxst-kach.k3 button b{font-size:13.5px;max-width:100%;overflow-wrap:normal}#mxst .mxst-kach.k3 button small{font-size:11px}#mxst .mxst-kach button.nb{background:linear-gradient(135deg,#c92a2a,#f0646f)}#mxst .mxst-kach button.nv{background:linear-gradient(135deg,#5b34d1,#8b6cf0)}#mxst .mxst-kach button.pm{background:linear-gradient(135deg,#e67700,#f59f00)}#mxst .mxst-kach button.on{border-color:#2a1670;box-shadow:0 0 0 2px #fff inset}
 #mxst .mxst-kp{padding:0;overflow:hidden}
 #mxst .mxst-kh{padding:14px 16px;font-weight:800;font-size:17px;color:#fff}
 #mxst .mxst-kp>div:not(.mxst-kh),#mxst .mxst-kp>p{margin-left:16px;margin-right:16px}
@@ -583,6 +585,7 @@ function mxst_detail_module() {
 	if ( function_exists( 'mxat_detail_plan' ) ) { $o['atem'] = array( '🌬', 'Atmung', 'Atmung', '#3b6fd1' ); }
 	return $o;
 }
+function mxst_atem_kurz() { return array( 's46' => 'Ruhig 4-6', 's483' => '4-8-3', 's48' => 'Atempause', 'stufen' => 'Stufen 1', 'stufen2' => 'Stufen 2', 'stufen3' => 'Stufen 3', 'co2' => 'CO2-Treppe', 'resi' => 'Impuls & Erholung', 'herz' => 'Herzkohärenz', 'aktiv' => 'Wach-Atmung', 'zwerch' => 'Bauchatmung', 'wechsel' => 'Wechselatmung', 'e478' => '4-7-8', 'summen' => 'Summen' ); }
 function mxst_detail_tiles_html() {
 	$h = '<p class="mxst-m2" style="margin:0 0 6px"><b>📑 Detailpläne</b> · für jedes Modul ein eigener Plan über 4 Wochen</p><div class="mxst-kach k4">';
 	foreach ( mxst_detail_module() as $k => $m ) { $h .= '<button type="button" data-a="kt" data-t="dp_' . esc_attr( $k ) . '" style="background:' . esc_attr( $m[3] ) . '"><span>' . $m[0] . '</span><b>' . $m[1] . '</b></button>'; }
@@ -592,13 +595,15 @@ function mxst_detail_html( $uid, $d, $ak ) {
 	$bib = mxsb_bib(); $W = mxsb_wochen(); $bw = mxst_profil( (array) ( $d['f'] ?? array() ) )['bw']; $dn = array( 1 => 'Mo', 2 => 'Di', 3 => 'Mi', 4 => 'Do', 5 => 'Fr', 6 => 'Sa', 7 => 'So' ); $bn = array( 'm' => '🌅', 't' => '☀️', 'a' => '🌙' ); $p = $d['plan']; $h = '';
 	foreach ( mxst_detail_module() as $k => $m ) {
 		$h .= '<div class="mxst-card mxst-kp" data-p="dp_' . esc_attr( $k ) . '" hidden><div class="mxst-kh" style="background:' . esc_attr( $m[3] ) . '">' . $m[0] . ' Detailplan ' . esc_html( $m[2] ) . '</div>';
-		if ( 'atem' === $k ) { $h .= '<p class="mxst-m2" style="margin:10px 16px 6px">Morgens BOLT-Wert und sanfte Atmung, mittags kurze Übungen, abends Ruhe und Stufen-Training. Alle Atemübungen sind eingebaut, wo sie passen. Übernehmen kannst du einen Plan im Reiter „Atmen“ unter „Mein Wochenplan“.</p>'; }
+		if ( 'atem' === $k ) { $h .= '<p class="mxst-m2" style="margin:10px 16px 6px">Morgens sanft wecken, mittags kurz sammeln, abends Ruhe und Stufen-Training. Alle Atemübungen sind eingebaut, wo sie passen. Übernehmen kannst du einen Plan im Reiter „Atmen“ unter „Mein Wochenplan“.</p>'; }
 		else { $h .= '<p class="mxst-m2" style="margin:10px 16px 6px">Alle Übungen aus deinem Plan, die zu „' . esc_html( $m[2] ) . '“ gehören. Tippe in der Stundenplan-Kachel eine Übung an, dann siehst du die Anleitung.</p>'; }
 		for ( $w = 1; $w <= 4; $w++ ) {
-			$h .= '<div class="mxst-uw' . ( $w === $ak ? ' jetzt' : '' ) . '"><p class="mxst-ut">Woche ' . $w . ': ' . esc_html( $W[ $w - 1 ][0] ) . ( $w === $ak ? ' · jetzt' : '' ) . '</p>';
+			$h .= '<details class="mxst-dw' . ( $w === $ak ? ' jetzt' : '' ) . '"' . ( $w === $ak ? ' open' : '' ) . '><summary>Woche ' . $w . ': ' . esc_html( $W[ $w - 1 ][0] ) . ( $w === $ak ? ' · jetzt' : '' ) . '</summary>';
 			if ( 'atem' === $k ) {
-				$pl = mxat_detail_plan( $uid, $w ); $pr = mxat_prog();
-				foreach ( $dn as $dw => $nm ) { $z = ''; foreach ( array( 'm' => '🌅', 'mi' => '☀️', 'a' => '🌙' ) as $sl => $ic ) { if ( isset( $pl[ $dw ][ $sl ] ) ) { $z .= '<span>' . $ic . ' ' . esc_html( $pr[ $pl[ $dw ][ $sl ] ][0] ) . '</span>'; } } $h .= '<div class="mxst-dr"><b>' . $nm . '</b><div>' . ( $z ?: '<span>frei</span>' ) . '</div></div>'; }
+				$pl = mxat_detail_plan( $uid, $w ); $pr = mxat_prog(); $kn = mxst_atem_kurz();
+				$h .= '<div class="mxst-dt"><i></i><em>🌅 Morgens</em><em>☀️ Mittags</em><em>🌙 Abends</em>';
+				foreach ( $dn as $dw => $nm ) { $h .= '<b>' . $nm . '</b>'; foreach ( array( 'm', 'mi', 'a' ) as $sl ) { $h .= isset( $pl[ $dw ][ $sl ] ) ? '<span class="' . $sl . '">' . esc_html( $kn[ $pl[ $dw ][ $sl ] ] ?? $pr[ $pl[ $dw ][ $sl ] ][0] ) . '</span>' : '<span class="x">–</span>'; } }
+				$h .= '</div>';
 			} else {
 				$n = 0;
 				foreach ( $dn as $dw => $nm ) {
@@ -608,7 +613,7 @@ function mxst_detail_html( $uid, $d, $ak ) {
 				}
 				if ( ! $n ) { $h .= '<p class="mxst-m2" style="margin:0">In dieser Woche stehen hier keine Übungen in deinem Plan.</p>'; }
 			}
-			$h .= '</div>';
+			$h .= '</details>';
 		}
 		$h .= '</div>';
 	}
