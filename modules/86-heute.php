@@ -132,13 +132,18 @@ function mxht_items( $uid ) {
 	return $c[ $uid ] = apply_filters( 'mxht_items', $o, $uid );
 }
 function mxht_tick( $x ) { return '<button type="button" class="mxht-tick" data-k="' . esc_attr( $x['key'] ?? '' ) . '" data-ok="' . ( $x['ok'] ? '1' : '0' ) . '" data-man="' . ( ! empty( $x['man'] ) ? '1' : '0' ) . '" aria-label="Abhaken">' . ( $x['ok'] ? '✅' : '⚪' ) . '</button>'; }
+// Abhaken von Hand setzen oder zurücknehmen (gemeinsam genutzt von der Liste und vom Durchlauf)
+function mxht_manuell( $uid, $k, $v ) {
+	$k = preg_replace( '/[^a-f0-9]/', '', (string) $k ); if ( '' === $k ) { return false; }
+	$d = current_time( 'Y-m-d' ); $m = get_user_meta( $uid, 'mxht_man', true ); $t = is_array( $m ) ? (array) ( $m[ $d ] ?? array() ) : array();
+	if ( $v ) { $t[ $k ] = 1; } else { unset( $t[ $k ] ); }
+	update_user_meta( $uid, 'mxht_man', array( $d => $t ) );
+	foreach ( mxht_items( $uid ) as $x ) { if ( ( $x['key'] ?? '' ) === $k && isset( $x['pr'] ) ) { mxht_pr_schreiben( $uid, $x['pr'], $v ? 'tick' : 'untick' ); } }
+	return true;
+}
 add_action( 'wp_ajax_mxht_tick', function () {
 	check_ajax_referer( 'mxht', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
-	$k = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['k'] ?? '' ) ); if ( '' === $k ) { wp_send_json_error(); }
-	$d = current_time( 'Y-m-d' ); $m = get_user_meta( $uid, 'mxht_man', true ); $t = is_array( $m ) ? (array) ( $m[ $d ] ?? array() ) : array();
-	if ( ! empty( $_POST['v'] ) ) { $t[ $k ] = 1; } else { unset( $t[ $k ] ); }
-	update_user_meta( $uid, 'mxht_man', array( $d => $t ) );
-	foreach ( mxht_items( $uid ) as $x ) { if ( ( $x['key'] ?? '' ) === $k && isset( $x['pr'] ) ) { mxht_pr_schreiben( $uid, $x['pr'], ! empty( $_POST['v'] ) ? 'tick' : 'untick' ); } }
+	if ( ! mxht_manuell( $uid, $_POST['k'] ?? '', ! empty( $_POST['v'] ) ) ) { wp_send_json_error(); }
 	wp_send_json_success();
 } );
 // Daily im Logbuch: Haken oder Zählstand von hier aus eintragen (gleiche Felder wie im Logbuch)
@@ -236,7 +241,7 @@ function mxht_kachel( $uid ) {
 	list( $ok, $m, $offen ) = mxht_zahlen( $uid ); if ( ! $m ) { return array( '', '' ); }
 	$pct = $m ? (int) round( 100 * $ok / $m ) : 0;
 	$se = function_exists( 'mxtg_serie' ) ? (int) mxtg_serie( $uid ) : 0;
-	$k = '<div class="mxht-k" id="mxht-k" aria-expanded="false"><button type="button" class="mxht-kb" aria-controls="mxht"><span class="mxht-pf" aria-hidden="true"></span><span class="t">📋 Meine Aufgaben heute</span><span class="n">' . ( $offen ? (int) $offen . ' offen' : '✅ Alles geschafft' ) . '</span><small>' . (int) $ok . ' von ' . (int) $m . ' erledigt' . ( $se >= 1 ? ' · 🔥' . $se : '' ) . '</small></button><span class="mxht-bar"><i style="width:' . $pct . '%"></i></span>' . ( $offen ? mxht_mini( $uid, 3 ) : '' ) . '<button type="button" class="mxht-tx">Alle anzeigen ▾</button></div>';
+	$k = '<div class="mxht-k" id="mxht-k" aria-expanded="false"><button type="button" class="mxht-kb" aria-controls="mxht"><span class="mxht-pf" aria-hidden="true"></span><span class="t">📋 Meine Aufgaben heute</span><span class="n">' . ( $offen ? (int) $offen . ' offen' : '✅ Alles geschafft' ) . '</span><small>' . (int) $ok . ' von ' . (int) $m . ' erledigt' . ( $se >= 1 ? ' · 🔥' . $se : '' ) . '</small></button><span class="mxht-bar"><i style="width:' . $pct . '%"></i></span>' . ( $offen ? mxht_mini( $uid, 3 ) . ( function_exists( 'mxdl_start_html' ) ? mxdl_start_html( $offen, true ) : '' ) : '' ) . '<button type="button" class="mxht-tx">Alle anzeigen ▾</button></div>';
 	$p = str_replace( '</section>', '<button type="button" class="mxht-zu">▴ Liste zuklappen</button></section>', mxht_panel( $uid, true, 'mxht' ) ) . '<script>(function(){var k=document.getElementById("mxht-k"),p=document.getElementById("mxht");if(!k||!p)return;var tx=k.querySelector(".mxht-tx");function st(){var o=!p.hidden;k.setAttribute("aria-expanded",o?"true":"false");k.classList.toggle("auf",o);if(tx)tx.textContent=o?"Liste schließen ▴":"Alle anzeigen ▾"}function tg(){p.hidden=!p.hidden;st()}var kb=k.querySelector(".mxht-kb");if(kb)kb.addEventListener("click",tg);if(tx)tx.addEventListener("click",tg);var z=p.querySelector(".mxht-zu");if(z)z.addEventListener("click",function(){p.hidden=true;st();k.scrollIntoView({block:"center"})});k.addEventListener("submit",function(e){var li=e.target.closest&&e.target.closest("li");if(!li)return;setTimeout(function(){li.style.opacity=".45";var sp=li.querySelector("span");if(sp)sp.textContent="✅";var f=li.querySelector("form");if(f)f.remove()},350)},true);st()})();</script>';
 	return array( mxht_css() . $k, $p );
 }

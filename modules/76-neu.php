@@ -13,7 +13,7 @@ function mxnw_funktionen() {
 		array( '🔬', 'Nachtlabor', 'Klartraum üben: Reality-Check-Zähler mit Klartraum, Präluzid und Traumzeichen, Austrittszähler, Tagesschritte, Wecker-Plan fürs Traumfenster, das komplette Traumjournal mit Schlaf, die Intention für die Nacht, ein hypnotischer Entspannungs-Bildschirm mit Klang und deinem Satz, Traumzeichen, deine 28-Tage-Kurve und ein Lehrplan mit einer Lektion und Übung pro Woche.', '' ),
 		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus (auch, ob du intim warst), Ernährung und Muster. Es zeigt dir, was zusammenhängt. Nur du siehst es.', '' ),
 		array( '🌬', 'Relax', 'Zur Ruhe kommen mit Atemübungen (Atemball, Ruhige Atmung, Tiefe Ruhe, Atempause nach Buteyko und Stufen-Trainings), geführten Meditationen und Hypnose.', '' ),
-		array( '✅', 'Heute für dich', 'Deine Liste für den Tag auf der Startseite. Alles lässt sich abhaken, Dinge mit Zähler zählst du direkt mit Plus hoch. Tippst du auf den Namen, springst du in den passenden Bereich. Meditation, Atmen und die Arbeit mit Alma und Luna haken sich selbst ab. Die Tageskarte mit Impuls und kleiner Übung öffnest du mit dem Knopf in der Hallo-Kachel.', '' ),
+		array( '✅', 'Heute für dich', 'Deine Liste für den Tag auf der Startseite. Alles lässt sich abhaken, Dinge mit Zähler zählst du direkt mit Plus hoch. Tippst du auf den Namen, springst du in den passenden Bereich. Meditation, Atmen und die Arbeit mit Alma und Luna haken sich selbst ab. Mit „Tag durchgehen“ gehst du Schritt für Schritt durch alles Offene, direkt im selben Fenster. Die Tageskarte mit Impuls und kleiner Übung öffnest du mit dem Knopf in der Hallo-Kachel.', '' ),
 		array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche, dazu dein Journal und die Community-Beiträge. Hier startest du auch das Programm. Ein rotes +1 zeigt dir, wenn deine nächste Woche beginnt. Ganz unten steht das ganze Programm zum Aufklappen.', '' ),
 		array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und deine Reise auf einen Blick. Dazu Meine Analyse: Einmal pro Woche schreibt dir eine KI eine Auswertung aus deinen eigenen Daten, wenn du es erlaubst.', '' ),
 		array( '🤝', 'Wochenchallenge', 'Jede Woche zählt die ganze Community gemeinsam auf ein Ziel, zum Beispiel bewusste Momente. Jedes Plus von dir füllt den Balken auf der Startseite.', '' ),
@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-03' => array(
+			array( 'neu', '<b>Heute für dich: Tag durchgehen</b>: Der Knopf „Tag durchgehen“ führt dich Schritt für Schritt durch deine offenen Punkte. Zähler tippst du direkt auf der Karte hoch, Seiten wie Beobachter oder Nachtlabor öffnen sich im selben Fenster. „Später“ schiebt einen Punkt nach hinten, „Zurück“ nimmt den letzten Schritt zurück, und Aufgeschobenes kommt am Ende noch einmal dran.' ),
 			array( 'neu', '<b>Atmung, Verlauf: Mini-Analyse zum BOLT-Wert</b>: Unter dem BOLT-Verlauf stehen jetzt zwei kurze Sätze: wie dein letzter Wert einzuordnen ist, wohin sich dein Schnitt der letzten Tage entwickelt und ob ein einzelner Tag herausfällt.' ),
 		),
 		'2026-11-02' => array(
