@@ -78,6 +78,7 @@ function mxdl_art( $x ) {
 	$sl = (string) ( $x['z'] ?? ( function_exists( 'mxht_zk' ) ? ( mxht_zk()[ $x['k'] ?? '' ] ?? '' ) : '' ) ); $cz = ( '' !== $sl && function_exists( 'mxz_c' ) ) ? mxz_c( $sl ) : null;
 	if ( $cz && in_array( $cz['art'], array( 'tipp', 'minuten' ), true ) ) { return array( 'plus_z', 'minuten' === $cz['art'] ? '+5 Min. eintragen' : '+1 eintragen', $sl ); }
 	if ( isset( $x['pr'] ) ) { return array( 'haken', '✓ Gemacht', '' ); }
+	if ( 'st_heute' === ( $x['sid'] ?? '' ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
 	if ( 'wb_woche' === ( $x['sid'] ?? '' ) && function_exists( 'mxco_stand' ) && function_exists( 'mxco_t' ) ) { return array( 'journal', '✓ Eintragen', '' ); }
 	if ( 'Wandel' === ( $x['g'] ?? '' ) || ( 'Klartraum' === ( $x['g'] ?? '' ) && 0 === strpos( (string) ( $x['t'] ?? '' ), 'Weiter mit Luna' ) ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
 	return array( 'fenster', mxdl_ansehen( $x ) ? 'Jetzt ansehen' : 'Jetzt machen', '' );
