@@ -272,11 +272,11 @@ function mxst_satz( $d, $art, $datum ) {
 // Kachel für die Übersicht: 'strip' = in der Zählerreihe (zwei Plätze breit), 'spalte' = unter der Wochenchallenge
 function mxst_kachel( $uid, $form = 'strip' ) {
 	if ( ! $uid || ! mxst_sichtbar() ) { return ''; }
-	static $css = false; $d = mxst_daten( $uid ); $txt = 'Programm starten';
-	if ( mxst_plan_ok( $d ) ) { $z = mxst_zeilen( $uid, $d ); $txt = $z['soll'] ? 'Heute ' . (int) $z['ist'] . ' von ' . (int) $z['soll'] : 'Heute frei'; }
+	static $css = false; $d = mxst_daten( $uid ); $txt = 'Raus aus dem Überlebensmodus, rein in die Ruhe'; $fertig = '';
+	if ( mxst_plan_ok( $d ) ) { $z = mxst_zeilen( $uid, $d ); if ( $z['soll'] && $z['ist'] >= $z['soll'] ) { $fertig = ' <em>✓ Erledigt</em>'; } }
 	$h = '';
-	if ( ! $css ) { $css = true; $h .= '<style>.mxst-hk{box-sizing:border-box;display:flex;align-items:center;gap:8px;grid-column:span 2;min-height:58px;padding:8px 12px;border-radius:18px;background:linear-gradient(135deg,#2a1670,#5b34d1);border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;min-width:0}.mxst-hk span{font-size:22px;line-height:1;flex:0 0 auto}.mxst-hk div{min-width:0;line-height:1.2}.mxst-hk b{display:block;font-size:15px;color:#fff}.mxst-hk small{display:block;font-size:12px;color:#e6e1ff}.mxst-hk.sp{width:100%;margin:0}.mxz-all .mxst-hk{min-height:0;height:100%;padding:6px 8px;border-radius:12px}.mxz-all .mxst-hk b{font-size:13px}.mxz-all .mxst-hk small{font-size:10.5px}</style>'; }
-	return $h . '<a class="mxst-hk' . ( 'spalte' === $form ? ' sp' : '' ) . '" href="' . esc_url( mxst_url() ) . '"><span>🧘</span><div><b>Ruhepol</b><small>' . esc_html( $txt ) . '</small></div></a>';
+	if ( ! $css ) { $css = true; $h .= '<style>.mxst-hk{box-sizing:border-box;display:flex;align-items:center;gap:8px;grid-column:span 2;min-height:58px;padding:8px 12px;border-radius:18px;background:linear-gradient(135deg,#2a1670,#5b34d1);border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;min-width:0}.mxst-hk span{font-size:22px;line-height:1;flex:0 0 auto}.mxst-hk div{min-width:0;line-height:1.2}.mxst-hk b{display:block;font-size:15px;color:#fff}.mxst-hk b em{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;padding:1px 7px;border-radius:99px;background:#2fbf71;color:#fff;white-space:nowrap}.mxst-hk small{display:block;font-size:12px;color:#e6e1ff}.mxst-hk.sp{width:100%;margin:0}.mxz-all .mxst-hk{min-height:0;height:100%;padding:6px 8px;border-radius:12px}.mxz-all .mxst-hk b{font-size:13px}.mxz-all .mxst-hk small{font-size:10.5px}</style>'; }
+	return $h . '<a class="mxst-hk' . ( 'spalte' === $form ? ' sp' : '' ) . '" href="' . esc_url( mxst_url() ) . '"><span>🧘</span><div><b>Ruhepol' . $fertig . '</b><small>' . esc_html( $txt ) . '</small></div></a>';
 }
 function mxst_zeilen( $uid, $d, $datum = null ) {
 	$datum = $datum ?: mxst_heute(); $ak = max( 1, min( 4, mxst_woche_nr( $d, $datum ) ) ); $dow = mxst_dow( $datum );
