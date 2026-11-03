@@ -219,7 +219,7 @@ function mxst_wk_html( $d, $ak ) {
 function mxst_verlauf_html( $d ) {
 	$wk = (array) ( $d['wk'] ?? array() ); if ( count( $wk ) < 1 ) { return ''; } ksort( $wk ); $B = mxsb_bereiche(); $h = '<div class="mxst-card"><h3>📈 Dein Verlauf</h3>';
 	$h .= '<p class="mxst-m2" style="margin:0 0 6px"><b>Gesamt-Stress</b> (0 = ganz ruhig, 20 = sehr hoch)</p><div class="mxst-bars">';
-	foreach ( $wk as $k => $x ) { $v = mxst_pss_wert( $x['p'] ?? array() ); $h .= '<div><i style="height:' . max( 4, (int) ( $v * 3 ) ) . 'px"></i>' . (int) $v . '<br>' . ( 0 === (int) $k ? 'Start' : 'W' . (int) $k ) . '</div>'; }
+	foreach ( $wk as $k => $x ) { $v = mxst_pss_wert( $x['p'] ?? array() ); $h .= '<div><i style="height:' . max( 6, (int) ( $v * 3 ) ) . 'px"></i>' . (int) $v . '<br>' . ( 0 === (int) $k ? 'Start' : 'W' . (int) $k ) . '</div>'; }
 	$h .= '</div>'; $f = reset( $wk ); $l = end( $wk );
 	if ( count( $wk ) > 1 ) { $df = mxst_pss_wert( $l['p'] ?? array() ) - mxst_pss_wert( $f['p'] ?? array() ); $h .= '<p class="mxst-m2">Seit dem Start: <span class="' . ( $df < 0 ? 'mxst-gut' : ( $df > 0 ? 'mxst-schl' : '' ) ) . '">' . ( $df > 0 ? '+' : '' ) . (int) $df . '</span> · Stufe jetzt: ' . esc_html( mxst_pss_stufe( mxst_pss_wert( $l['p'] ?? array() ) ) ) . '</p>'; }
 	$h .= '<p class="mxst-m2" style="margin:12px 0 4px"><b>Deine Bereiche</b> (Belastung 1 bis 10, weniger ist besser)</p>';
@@ -401,9 +401,9 @@ function mxst_css() {
 #mxst .mxst-nb summary{list-style:none;cursor:pointer;font-weight:800;font-size:17px;color:#a02020;display:flex;align-items:center;gap:8px;min-height:44px}
 #mxst .mxst-nbk{margin:10px 0;padding:12px 14px;border-radius:14px;background:#fff4f4;border:1px solid #f3caca}
 #mxst .mxst-nbk b{display:block;margin-bottom:2px}
-#mxst .mxst-bars{display:flex;gap:8px;align-items:flex-end;height:70px;margin:10px 0}
-#mxst .mxst-bars div{flex:1;text-align:center;font-size:12px}
-#mxst .mxst-bars i{display:block;margin:0 auto 3px;width:70%;background:#7c4dff;border-radius:6px 6px 0 0;min-height:4px}
+#mxst .mxst-bars{display:flex;gap:10px;align-items:flex-end;margin:10px 0;min-height:100px}
+#mxst .mxst-bars div{flex:0 0 56px;text-align:center;font-size:12px;line-height:1.25}
+#mxst .mxst-bars i{display:block;margin:0 auto 4px;width:34px;background:linear-gradient(180deg,#9b7bff,#7c4dff);border-radius:6px 6px 0 0}
 #mxst .mxst-gut{color:#1a7a3d;font-weight:800}
 #mxst .mxst-schl{color:#a02020;font-weight:800}
 #mxst .mxst-m2{font-size:13px;color:#6b6b80;margin:6px 0 0}
