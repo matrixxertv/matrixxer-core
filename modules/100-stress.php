@@ -213,16 +213,14 @@ function mxst_pss_stufe( $w ) { return $w <= 6 ? 'niedrig' : ( $w <= 12 ? 'mitte
 function mxst_bereich_name( $b ) { $B = mxsb_bereiche(); return 'sonst' === $b ? 'Sonstiges' : ( isset( $B[ $b ] ) ? $B[ $b ][1] . ' ' . $B[ $b ][0] : '' ); }
 function mxst_mom_html( $d ) {
 	$heute = mxst_heute(); $liste = array(); foreach ( (array) ( $d['mom'] ?? array() ) as $e ) { if ( wp_date( 'Y-m-d', (int) $e[0] ) === $heute ) { $liste[] = $e; } }
-	$h = '<div class="mxst-card"><b>⏱ Wie ist dein Stress gerade?</b><p class="mxst-m2" style="margin:2px 0 10px">Wähle, was am besten passt, und tippe auf „Eintragen“.</p><div class="mxst-msel-w"><select class="mxst-msel" aria-label="Dein Stress gerade"><option value="">Bitte wählen …</option>';
+	$h = '<div class="mxst-card"><b>⏱ Wie ist dein Stress gerade?</b><p class="mxst-m2" style="margin:2px 0 10px">Wähle deinen Stress und das Thema, dann „Eintragen“.</p><div class="mxst-msel-w"><select class="mxst-msel" aria-label="Dein Stress gerade"><option value="">Bitte wählen …</option>';
 	$st = array( 1 => '🟢 1 · Tiefe Ruhe', 2 => '🟢 2 · Ruhig', 3 => '🟢 3 · Entspannt', 4 => '🟡 4 · Leicht angespannt', 5 => '🟡 5 · Angespannt', 6 => '🟡 6 · Spürbar gestresst', 7 => '🔴 7 · Gestresst', 8 => '🔴 8 · Sehr gestresst', 9 => '🔴 9 · Kurz vor dem Überlaufen', 10 => '🔴 10 · Am Limit' );
 	foreach ( $st as $v => $t ) { $h .= '<option value="' . (int) $v . '">' . esc_html( $t ) . '</option>'; }
-	$h .= '</select><button type="button" class="mxst-btn" data-a="mom_s">Eintragen</button></div>';
+	$h .= '</select></div><div class="mxst-msel-w" style="margin-top:8px"><select class="mxst-msel mxst-mthema" aria-label="Thema"><option value="">Thema: weiß nicht / keins</option>';
+	foreach ( (array) ( $d['plan']['areas'] ?? array() ) as $b ) { $h .= '<option value="' . esc_attr( $b ) . '">' . esc_html( wp_strip_all_tags( mxst_bereich_name( $b ) ) ) . '</option>'; }
+	$h .= '<option value="sonst">Sonstiges</option></select><button type="button" class="mxst-btn" data-a="mom_s">Eintragen</button></div>';
 	$l = $liste ? end( $liste ) : null;
-	if ( $l && empty( $l[2] ) && time() - (int) $l[0] < 20 * MINUTE_IN_SECONDS ) {
-		$h .= '<p class="mxst-m2" style="margin:12px 0 6px"><b>Gespeichert: ' . (int) $l[1] . '.</b> Was ist gerade los? (freiwillig)</p><div class="mxst-chips">';
-		foreach ( (array) ( $d['plan']['areas'] ?? array() ) as $b ) { $h .= '<button type="button" class="mxst-sb" data-a="mom_b" data-b="' . esc_attr( $b ) . '">' . esc_html( mxst_bereich_name( $b ) ) . '</button>'; }
-		$h .= '<button type="button" class="mxst-sb" data-a="mom_b" data-b="sonst">Sonstiges</button></div>';
-	}
+	if ( $l && time() - (int) $l[0] < 20 * MINUTE_IN_SECONDS ) { $h .= '<p class="mxst-m2" style="margin:10px 0 0;color:#17692f"><b>✓ Eingetragen: ' . (int) $l[1] . ( ! empty( $l[2] ) ? ' · ' . esc_html( wp_strip_all_tags( mxst_bereich_name( $l[2] ) ) ) : '' ) . '</b></p>'; }
 	if ( $liste ) { $t = array(); foreach ( $liste as $e ) { $t[] = wp_date( 'H:i', (int) $e[0] ) . ' · ' . (int) $e[1] . ( ! empty( $e[2] ) ? ' (' . wp_strip_all_tags( mxst_bereich_name( $e[2] ) ) . ')' : '' ); } $h .= '<p class="mxst-m2" style="margin:10px 0 0">Heute: ' . esc_html( implode( '   ', array_slice( $t, -6 ) ) ) . '</p>'; }
 	return $h . '</div>';
 }
@@ -654,7 +652,7 @@ else if(a==="done"){ax({"do":"done",k:b.getAttribute("data-k")},function(d){I.in
 else if(a==="wt"){ax({"do":"wt",b:b.getAttribute("data-b")},function(d){I.innerHTML=d.html},b)}
 else if(a==="pm"){ax({"do":"pm",v:b.getAttribute("data-v")},function(d){I.innerHTML=d.html},b)}
 else if(a==="swap"){ax({"do":"swap",k:b.getAttribute("data-k")},function(d){I.innerHTML=d.html},b)}
-else if(a==="mom_s"){var ms=R.querySelector(".mxst-msel");if(ms&&ms.value){ax({"do":"mom",v:ms.value},function(d){I.innerHTML=d.html},b)}else if(ms){ms.style.borderColor="#d6336c";ms.focus()}}
+else if(a==="mom_s"){var ms=R.querySelector(".mxst-msel");if(ms&&ms.value){var mt=R.querySelector(".mxst-mthema");ax({"do":"mom",v:ms.value,b:mt?mt.value:""},function(d){I.innerHTML=d.html},b)}else if(ms){ms.style.borderColor="#d6336c";ms.focus()}}
 else if(a==="mom"){ax({"do":"mom",v:b.getAttribute("data-v")},function(d){I.innerHTML=d.html},b)}
 else if(a==="mom_b"){ax({"do":"mom_b",b:b.getAttribute("data-b")},function(d){I.innerHTML=d.html},b)}
 else if(a==="wk"){var f2={"do":"wk",p:[]};R.querySelectorAll(".mxst-wp:checked").forEach(function(c){f2.p[parseInt(c.getAttribute("data-i"),10)]=c.value});if(f2.p.filter(function(x){return x!==undefined}).length<5){msg("Bitte beantworte alle 5 Fragen.");return}R.querySelectorAll(".mxst-wr").forEach(function(r){f2["r_"+r.getAttribute("data-b")]=r.value});ax(f2,function(d){I.innerHTML=d.html},b)}
@@ -707,7 +705,8 @@ add_action( 'wp_ajax_mxst', function () {
 		$ak = max( 1, min( 4, mxst_woche_nr( $d ) ) ); $ar = (array) ( $d['plan']['areas'] ?? array() ); $r = array(); foreach ( $ar as $b ) { $r[ $b ] = max( 1, min( 10, (int) ( $_POST[ 'r_' . $b ] ?? 5 ) ) ); }
 		$d['wk'][ $ak ] = array( 'p' => $pp, 'r' => $r, 't' => time() ); ksort( $d['wk'] ); mxst_speichern( $uid, $d );
 	} elseif ( 'mom' === $do ) {
-		$d['mom'][] = array( time(), max( 1, min( 10, (int) ( $_POST['v'] ?? 5 ) ) ), '' ); $d['mom'] = array_slice( array_values( (array) $d['mom'] ), -200 ); mxst_speichern( $uid, $d );
+		$mb = sanitize_key( wp_unslash( $_POST['b'] ?? '' ) ); if ( 'sonst' !== $mb && ! in_array( $mb, (array) ( $d['plan']['areas'] ?? array() ), true ) ) { $mb = ''; }
+		$d['mom'][] = array( time(), max( 1, min( 10, (int) ( $_POST['v'] ?? 5 ) ) ), $mb ); $d['mom'] = array_slice( array_values( (array) $d['mom'] ), -200 ); mxst_speichern( $uid, $d );
 	} elseif ( 'mom_b' === $do ) {
 		$b = sanitize_key( wp_unslash( $_POST['b'] ?? '' ) ); $n = count( (array) ( $d['mom'] ?? array() ) );
 		if ( $n && ( 'sonst' === $b || in_array( $b, (array) ( $d['plan']['areas'] ?? array() ), true ) ) && empty( $d['mom'][ $n - 1 ][2] ) && time() - (int) $d['mom'][ $n - 1 ][0] < 20 * MINUTE_IN_SECONDS ) { $d['mom'][ $n - 1 ][2] = $b; mxst_speichern( $uid, $d ); }
