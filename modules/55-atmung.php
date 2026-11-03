@@ -137,7 +137,7 @@ function mxat_plan_html( $uid ) {
 	foreach ( $sl as $k => $nm ) { $h .= '<div class="mxat-pz"><span>' . esc_html( $nm ) . '</span><select id="mxat-all-' . esc_attr( $k ) . '" data-mxatall="' . esc_attr( $k ) . '">' . $opt( '' ) . '</select></div>'; }
 	$h .= '<hr style="margin:12px 0;border:0;border-top:1px solid #e3ddf7">';
 	foreach ( mxat_tage() as $d => $dn ) { $h .= '<p style="margin:10px 0 4px"><b>' . esc_html( $dn ) . '</b></p>'; foreach ( $sl as $k => $nm ) { $h .= '<div class="mxat-pz"><span>' . esc_html( $nm ) . '</span><select data-mxatp="' . (int) $d . '-' . esc_attr( $k ) . '">' . $opt( (string) ( $plan[ $d ][ $k ] ?? '' ) ) . '</select></div>'; } }
-	return $h . '<p style="margin:14px 0 0"><button type="button" class="mxk-btn" id="mxat-plan-save">Wochenplan speichern</button> <button type="button" class="mxk-btn" id="mxat-plan-del" style="background:#fff;color:#b42318;border:1px solid #b42318">Plan löschen und neu beginnen</button></p><p class="mxk-small" id="mxat-plan-m" style="margin:6px 0 0"></p></details></div>';
+	return $h . '<p style="margin:14px 0 0"><button type="button" class="mxk-btn" id="mxat-plan-save">Wochenplan speichern</button> <button type="button" class="mxk-btn" id="mxat-plan-del" style="background:#fff!important;color:#b42318!important;border:1.5px solid #b42318">Plan löschen und neu beginnen</button></p><p class="mxk-small" id="mxat-plan-m" style="margin:6px 0 0"></p></details></div>';
 }
 add_action( 'admin_post_mxat_ergebnis', function () {
 	if ( ! is_user_logged_in() ) { wp_send_json_error(); }
