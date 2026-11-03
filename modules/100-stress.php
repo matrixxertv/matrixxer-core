@@ -28,7 +28,7 @@ function mxst_dow( $datum ) { return (int) gmdate( 'N', strtotime( $datum . ' 12
 function mxst_tags( $f ) {
 	$t = array(); $B = mxsb_bereiche();
 	foreach ( (array) ( $f['bereiche'] ?? array() ) as $b ) { foreach ( (array) ( $f[ 'fo_' . $b ] ?? array() ) as $k ) { foreach ( (array) ( $B[ $b ][4][ $k ][1] ?? array() ) as $x ) { $t[ $x ] = 1; } } }
-	foreach ( array( 'q3', 'q4', 'gedanken' ) as $k ) { foreach ( (array) ( $f[ $k ] ?? array() ) as $v ) { $t[ $v ] = 1; } }
+	foreach ( array( 'q1', 'q4', 'gedanken' ) as $k ) { foreach ( (array) ( $f[ $k ] ?? array() ) as $v ) { $t[ $v ] = 1; } }
 	$z = ( (array) ( $f['ziel'] ?? array() ) )[0] ?? ''; $zm = array( 'schlaf' => 'schlaf', 'gruebeln' => 'gruebeln', 'energie' => 'erschoepft', 'konflikt' => 'konflikt', 'selbst' => 'anspruch' ); if ( isset( $zm[ $z ] ) ) { $t[ $zm[ $z ] ] = 1; }
 	return $t;
 }
