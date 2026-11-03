@@ -320,7 +320,29 @@ function mxst_css() {
 #mxst .mxst-br{display:grid;grid-template-columns:1fr;gap:3px;margin:8px 0;font-size:14px}
 #mxst .mxst-bt{height:8px;border-radius:99px;background:#eee9fb;overflow:hidden}
 #mxst .mxst-bt i{display:block;height:100%;border-radius:99px}
-#mxst .mxst-ue summary{cursor:pointer;font-weight:800;font-size:17px;min-height:44px;display:flex;align-items:center}
+#mxst .mxst-ue{padding:0;overflow:hidden}
+#mxst .mxst-ue summary{cursor:pointer;font-weight:800;font-size:17px;min-height:54px;display:flex;align-items:center;padding:8px 16px;background:linear-gradient(135deg,#2a1670,#5b34d1);color:#fff;list-style:none}
+#mxst .mxst-ue summary::-webkit-details-marker{display:none}
+#mxst .mxst-ue summary:after{content:"▾";margin-left:auto;font-size:18px}
+#mxst .mxst-ue details[open] summary:after{content:"▴"}
+#mxst .mxst-ue details>div,#mxst .mxst-ue details>p{margin-left:16px;margin-right:16px}
+#mxst .mxst-ue details>p:first-of-type{margin-top:10px}
+#mxst .mxst-ue details>div:last-child{margin-bottom:14px}
+#mxst .mxst-wt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}
+#mxst .mxst-wt button{min-height:52px;border-radius:12px;border:2px solid transparent;color:#fff;font-size:11px;line-height:1.2;font-weight:600;cursor:pointer;padding:4px 2px;opacity:.55}
+#mxst .mxst-wt button b{display:block;font-size:14px}
+#mxst .mxst-wt button.on{opacity:1;border-color:#2a1670;box-shadow:0 0 0 2px #fff inset}
+#mxst table.mxst-sp{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:11px;line-height:1.25}
+#mxst table.mxst-sp th{font-size:11px;color:#5b34d1;padding:2px;text-align:center}
+#mxst table.mxst-sp td{background:#f6f3ff;border-radius:8px;padding:4px;vertical-align:top;height:44px}
+#mxst table.mxst-sp td.d{background:#fff;font-weight:800;text-align:center;font-size:12px;padding:4px 0}
+#mxst table.mxst-sp td.d small{display:block;font-weight:400;font-size:10px;color:#6b6490}
+#mxst table.mxst-sp tr.h td{background:#ece6ff}#mxst table.mxst-sp tr.h td.d{background:#7c4dff;color:#fff}#mxst table.mxst-sp tr.h td.d small{color:#e8e0ff}
+#mxst table.mxst-sp tr.v td.d{background:#d9f2e0}
+#mxst .mxst-sc{display:block;width:100%;text-align:left;background:none;border:0;padding:2px 0;font-size:11px;line-height:1.25;color:#2a1670;cursor:pointer;font-family:inherit}
+#mxst .mxst-sd{background:#f1ecff;border-radius:12px;padding:10px 12px;margin:8px 0 0;font-size:14px;line-height:1.45}
+#mxst .mxst-sd ol{margin:4px 0 0 18px;padding:0}
+#mxst .mxst-spitze{
 #mxst .mxst-uw{border-top:1px solid #e3ddf7;padding:12px 0 4px}
 #mxst .mxst-uw.jetzt .mxst-ut{color:#5b34d1}
 #mxst .mxst-ut{font-weight:800;font-size:15px;margin:0 0 2px}
@@ -448,6 +470,35 @@ function mxst_titel( $id, $bw ) {
 	$bib = mxsb_bib(); if ( 0 === strpos( $id, 'pm:' ) ) { $m = substr( $id, 3 ); return isset( $bib[ $m ] ) ? '⚡ ' . preg_replace( '/^Powermove( im Sitzen)?: /', '', $bib[ $m ][1] ) . ': ' . mxsb_pm_vorgabe( $m, $bw ) : ''; }
 	return isset( $bib[ $id ] ) ? $bib[ $id ][1] : '';
 }
+function mxst_kurz_titel( $id, $bw ) {
+	$bib = mxsb_bib(); $S = mxsb_saeulen(); $pm = 0 === strpos( $id, 'pm:' ); $m = $pm ? substr( $id, 3 ) : $id; if ( ! isset( $bib[ $m ] ) ) { return array( '', '' ); }
+	$x = $bib[ $m ]; if ( $pm ) { $v = mxsb_pm_vorgabe( $m, $bw ); $c = strpos( $v, ',' ); return array( '⚡ ' . ( false !== $c ? substr( $v, 0, $c ) : $v ), $m ); }
+	$t = preg_replace( '/^(Logbuch|Atemübung|Meditation): ?/u', '', $x[1] ); return array( ( $S[ $x[0] ][1] ?? '•' ) . ' ' . $t, $m );
+}
+function mxst_stundenplan_html( $uid, $d, $ak ) {
+	$p = $d['plan']; $W = mxsb_wochen(); $bw = mxst_profil( (array) ( $d['f'] ?? array() ) )['bw']; $heute = mxst_heute(); $bib = mxsb_bib(); $dn = array( 1 => 'Mo', 2 => 'Di', 3 => 'Mi', 4 => 'Do', 5 => 'Fr', 6 => 'Sa', 7 => 'So' ); $farbe = array( 1 => '#7c4dff', 2 => '#2f7fd6', 3 => '#e8590c', 4 => '#2f9e63' ); $ben = array(); $tabs = ''; $pan = '';
+	for ( $w = 1; $w <= 4; $w++ ) {
+		$tabs .= '<button type="button" class="' . ( $w === $ak ? 'on' : '' ) . '" style="background:' . $farbe[ $w ] . '" data-a="sw" data-w="' . $w . '"><b>Woche ' . $w . '</b>' . esc_html( $W[ $w - 1 ][0] ) . '</button>';
+		$pan .= '<div class="mxst-spw" data-w="' . $w . '"' . ( $w === $ak ? '' : ' hidden' ) . '><table class="mxst-sp"><thead><tr><th style="width:15%"></th><th>🌅 Morgens</th><th>☀️ Tagsüber</th><th>🌙 Abends</th></tr></thead><tbody>';
+		for ( $i = 0; $i < 7; $i++ ) {
+			$dt = gmdate( 'Y-m-d', strtotime( $d['start_d'] . ' 12:00:00 UTC' ) + ( ( $w - 1 ) * 7 + $i ) * DAY_IN_SECONDS ); $dw = mxst_dow( $dt ); $tag = (array) ( $p['t'][ $w ][ $dw ] ?? array() ); $geplant = 0; foreach ( $tag as $l ) { $geplant += count( (array) $l ); }
+			$getan = count( (array) ( $d['done'][ $dt ] ?? array() ) ) + ( ( (int) ( $d['pm'][ $dt ] ?? 0 ) ) > 0 ? 1 : 0 ); $k = $dt === $heute ? 'h' : ( $dt < $heute && $geplant && $getan >= 0.7 * $geplant ? 'v' : '' );
+			$pan .= '<tr class="' . $k . '"><td class="d">' . esc_html( $dn[ $dw ] ) . '<small>' . esc_html( gmdate( 'j.n.', strtotime( $dt . ' 12:00:00 UTC' ) ) ) . '</small></td>';
+			foreach ( array( 'm', 't', 'a' ) as $b ) {
+				$pan .= '<td>'; foreach ( (array) ( $tag[ $b ] ?? array() ) as $id ) { list( $t, $m ) = mxst_kurz_titel( $id, $bw ); if ( '' === $t ) { continue; } $ben[ $m ] = 1; $pan .= '<button type="button" class="mxst-sc" data-a="sx" data-id="' . esc_attr( $m ) . '">' . esc_html( $t ) . '</button>'; }
+				$pan .= '</td>';
+			}
+			$pan .= '</tr>';
+		}
+		$pan .= '</tbody></table><div class="mxst-sdw"></div></div>';
+	}
+	$tpl = '';
+	foreach ( array_keys( $ben ) as $m ) {
+		$x = $bib[ $m ]; $tpl .= '<template id="mxst-sd-' . esc_attr( $m ) . '"><div class="mxst-sd"><b>' . esc_html( $x[1] ) . '</b>' . ( 'pm' === $x[8] ? '<br><span style="color:#5b34d1;font-weight:700">' . esc_html( mxsb_pm_vorgabe( $m, $bw ) ) . '</span>' : '' ) . '<ol>';
+		foreach ( $x[7] as $st ) { $tpl .= '<li>' . esc_html( $st ) . '</li>'; } $tpl .= '</ol></div></template>';
+	}
+	return '<div class="mxst-card mxst-ue"><details><summary>🗓 Stundenplan: deine 4 Wochen</summary><div class="mxst-wt" style="margin-top:12px">' . $tabs . '</div><p class="mxst-m2" style="margin:0 16px 6px">Tippe eine Übung an, dann siehst du die Anleitung. Dein Atem-Wochenplan kommt dazu.</p><div>' . $pan . '</div>' . $tpl . '</details></div>';
+}
 function mxst_ueberblick_html( $uid, $d, $ak ) {
 	$p = $d['plan']; $W = mxsb_wochen(); $B = mxsb_bereiche(); $bw = mxst_profil( (array) ( $d['f'] ?? array() ) )['bw']; $heute = mxst_heute(); $dn = array( 1 => 'Mo', 2 => 'Di', 3 => 'Mi', 4 => 'Do', 5 => 'Fr', 6 => 'Sa', 7 => 'So' ); $bn = array( 'm' => '🌅', 't' => '☀️', 'a' => '🌙' );
 	$fk = ''; foreach ( (array) ( $p['areas'] ?? array() ) as $b ) { if ( isset( $B[ $b ] ) ) { $fk .= $B[ $b ][1] . ' '; } }
@@ -482,7 +533,7 @@ function mxst_inner( $uid ) {
 	}
 	$h .= '</div></div>';
 	if ( $nr > 4 ) { $h .= '<div class="mxst-card"><b>🎉 Die 4 Wochen sind um.</b><p class="mxst-m2" style="margin:4px 0 0">Du kannst mit dem Plan der Woche 4 weitermachen oder unten einen neuen Check starten.</p></div>'; }
-	$h .= mxst_ueberblick_html( $uid, $d, $ak );
+	$h .= mxst_stundenplan_html( $uid, $d, $ak ) . mxst_ueberblick_html( $uid, $d, $ak );
 	// Atem-Vorschlag
 	$vor = mxst_atem_vorschlag( (array) ( $d['f'] ?? array() ), $ak ); $mein = function_exists( 'mxat_plan' ) ? mxat_plan( $uid ) : array(); $ent = $d['atem_ent'][ $ak ] ?? '';
 	if ( $vor && ! $ent ) {
@@ -534,6 +585,8 @@ R.addEventListener("change",function(e){var t=e.target;if(t.type==="radio"&&t.cl
 R.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-a]"):null;if(!b||!R.contains(b))return;var a=b.getAttribute("data-a");
 if(a==="start"){var it=R.querySelector(".mxst-hero"),fm=document.getElementById("mxst-form");if(it)it.hidden=true;if(fm)fm.hidden=false;show(0)}
 else if(a==="ud"){var w=b.getAttribute("data-w"),dd=b.getAttribute("data-d"),on=b.classList.contains("on");R.querySelectorAll(".mxst-ud button[data-w=\""+w+"\"]").forEach(function(x){x.classList.remove("on")});R.querySelectorAll(".mxst-ul[data-w=\""+w+"\"]").forEach(function(x){x.hidden=true});if(!on){b.classList.add("on");var l=R.querySelector(".mxst-ul[data-w=\""+w+"\"][data-d=\""+dd+"\"]");if(l)l.hidden=false}}
+else if(a==="sw"){var w2=b.getAttribute("data-w");R.querySelectorAll(".mxst-wt button").forEach(function(x){x.classList.toggle("on",x===b)});R.querySelectorAll(".mxst-spw").forEach(function(x){x.hidden=x.getAttribute("data-w")!==w2})}
+else if(a==="sx"){var pn=b.closest(".mxst-spw"),dw2=pn?pn.querySelector(".mxst-sdw"):null,tp=document.getElementById("mxst-sd-"+b.getAttribute("data-id"));if(dw2&&tp){var same=dw2.getAttribute("data-id")===b.getAttribute("data-id");dw2.innerHTML=same?"":tp.innerHTML;dw2.setAttribute("data-id",same?"":b.getAttribute("data-id"))}}
 else if(a==="heute"){ax({"do":"heute",v:b.checked?"1":"0"},function(d){I.innerHTML=d.html},b)}
 else if(a==="rk"){var k=b.getAttribute("data-b"),i=sel.indexOf(k);if(i>=0){sel.splice(i,1)}else{if(sel.length>=5){msg("Höchstens 5 Bereiche.");return}sel.push(k);msg("")}R.querySelectorAll("[data-a=rk]").forEach(function(x){var j=sel.indexOf(x.getAttribute("data-b")),em=x.querySelector("em");x.classList.toggle("on",j>=0);if(j>=0){if(!em){em=document.createElement("em");x.appendChild(em)}em.textContent=j+1}else if(em){x.removeChild(em)}})}
 else if(a==="weiter"){weiter()}
