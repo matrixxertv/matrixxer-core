@@ -265,6 +265,7 @@ function mxdk_parse( $txt ) {
 }
 // Eine Runde: Nutzertext (leer beim Start) anhängen, KI fragen, Antwort und Daten übernehmen, alles Neue sofort speichern. Rückgabe: array( ok, Durchlauf oder Meldung, Reiter-Inhalte oder null )
 function mxdk_runde( $uid, $s, $text ) {
+	if ( '' !== $text && ! empty( $s['fertig'] ) ) { return array( false, 'Dieser Durchlauf ist abgeschlossen. Starte mit „＋ Neu“ einen neuen.' ); }
 	if ( '' !== $text && mxdk_nu( $s ) >= mxdk_max_u() ) { return array( false, 'Dieser Durchlauf hat seine Höchstlänge erreicht. Was bis hierher festgehalten wurde, ist schon in deinen Reitern. Starte bei Bedarf einen neuen.' ); }
 	$lim = mxdk_tag_pruefen( $uid, '' === $text && empty( $s['msgs'] ) ); if ( '' !== $lim ) { return array( false, $lim ); }
 	$msgs = (array) $s['msgs']; if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
@@ -367,7 +368,7 @@ function fehl(t){var e=document.getElementById("mxdl-err");if(e){e.textContent="
 function apply(d){var u=d&&d.up;if(!u)return;for(var k in UP){if(u[k]!==undefined&&u[k]!==null){var e=document.getElementById(UP[k]);if(e)e.innerHTML=u[k]}}}
 function bubble(r,t,extra){var b=el("div","mxdl-b "+r+(extra?" "+extra:""),t);return b}
 function render(){var chat=$("mxdl-chat");if(!chat)return;chat.innerHTML="";
-var has=!!(C&&C.msgs&&C.msgs.length);$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (der Durchlauf ist gespeichert)":"Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)";
+var has=!!(C&&C.msgs&&C.msgs.length);$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has&&!C.fertig&&C.rest!==0?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (der Durchlauf ist gespeichert)":"Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)";
 if(has){C.msgs.forEach(function(m){chat.appendChild(bubble(m.r,m.t))})}
 if(busy){chat.appendChild(bubble("a","Die KI überlegt …","d"))}
 var vs=$("mxdl-vs");vs.innerHTML="";if(has&&!busy&&!C.fertig&&C.vs){C.vs.forEach(function(t){var b=el("button","",t);b.type="button";b.setAttribute("data-dl","chip");vs.appendChild(b)})}
