@@ -1,6 +1,6 @@
 <?php
 /**
- * Stress-Training (Reiter "Stress" in Relax). Prefix mxst_
+ * Ruhepol (frueher Stress-Training; Reiter "Ruhepol" in Relax). Prefix mxst_
  * Ablauf: Start mit Ziel, Check Frage für Frage, persönlicher 4-Wochen-Plan aus einer Übungs-Bibliothek (data/stress-bibliothek.php),
  * Tagesansicht mit drei Blöcken (Morgens, Tagsüber, Abends), Stress-Notbremse, Anbindung an den Atem-Wochenplan (mxat_plan) und "Heute für dich".
  * Der Plan wird von einer festen Regel aus der Bibliothek gewählt. Die KI schreibt nur das persönliche Ziel (mit festem Ersatztext).
@@ -140,7 +140,7 @@ function mxst_ziel_ki( $f ) {
 	foreach ( (array) ( $f['bereiche'] ?? array() ) as $i => $b ) { if ( ! isset( $B[ $b ] ) ) { continue; } $o = array(); foreach ( (array) ( $f[ 'fo_' . $b ] ?? array() ) as $k ) { if ( isset( $B[ $b ][4][ $k ] ) ) { $o[] = $B[ $b ][4][ $k ][0]; } } $tx[] = 'Belastung Rang ' . ( $i + 1 ) . ': ' . $B[ $b ][0] . ( $o ? ' (' . implode( ', ', $o ) . ')' : '' ) . ', Stärke ' . (int) ( $f[ 'r_' . $b ] ?? 5 ) . ' von 10'; }
 	foreach ( mxsb_fragen() as $k => $q ) { $l = array(); foreach ( (array) ( $f[ $k ] ?? array() ) as $v ) { if ( isset( $q[2][ $v ] ) ) { $l[] = trim( preg_replace( '/^[^\p{L}\d]+/u', '', $q[2][ $v ] ) ); } } $tx[] = $q[0] . ' ' . ( $l ? implode( ' | ', $l ) : '-' ); }
 	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 90 ); }
-	list( $ok, $t ) = mxw_claude( 'Du schreibst für eine Person ein persönliches Ziel für ihr 4-Wochen-Stress-Training, in genau 2 kurzen Sätzen, auf Deutsch, per Du, warm und klar, im Ton von Nicki & Jonathan (Matrixxer: Bewusstsein, Beobachter-Haltung, Atmen). Nenne ihre wichtigsten Lebensbereiche beim Namen. Keine Diagnosen, keine Heilversprechen, keine Warnhinweise, keine Aufzählung. Antworte NUR mit den 2 Sätzen.', array( array( 'role' => 'user', 'content' => implode( "\n", $tx ) ) ), 300, 'stress' );
+	list( $ok, $t ) = mxw_claude( 'Du schreibst für eine Person ein persönliches Ziel für ihr 4-Wochen-Programm „Ruhepol“ (vom Überlebensmodus zurück in Ruhe und Gelassenheit), in genau 2 kurzen Sätzen, auf Deutsch, per Du, warm und klar, im Ton von Nicki & Jonathan (Matrixxer: Bewusstsein, Beobachter-Haltung, Atmen). Nenne ihre wichtigsten Lebensbereiche beim Namen. Keine Diagnosen, keine Heilversprechen, keine Warnhinweise, keine Aufzählung. Antworte NUR mit den 2 Sätzen.', array( array( 'role' => 'user', 'content' => implode( "\n", $tx ) ) ), 300, 'stress' );
 	if ( ! $ok ) { return ''; }
 	$t = mxst_kurz( $t, 400 ); return strlen( $t ) > 40 ? $t : '';
 }
@@ -281,7 +281,7 @@ add_filter( 'mxht_items', function ( $o, $uid ) {
 	if ( ! mxst_sichtbar() || get_current_user_id() !== (int) $uid ) { return $o; }
 	$d = mxst_daten( $uid ); if ( ! mxst_plan_ok( $d ) || ! empty( $d['heute_aus'] ) ) { return $o; }
 	$z = mxst_zeilen( $uid, $d ); if ( ! $z['soll'] ) { return $o; }
-	$g = 'Stress-Training'; $tt = 'Stress-Training: heutige Übungen';
+	$g = 'Ruhepol'; $tt = 'Ruhepol: heutige Übungen';
 	$o[] = array( 'g' => $g, 't' => $tt, 'ok' => $z['ist'] >= $z['soll'], 'u' => mxst_url(), 'k' => '', 'sid' => 'st_heute', 'key' => substr( md5( $g . '|' . $tt ), 0, 10 ), 'man' => false );
 	return $o;
 }, 25, 2 );
@@ -298,6 +298,9 @@ function mxst_css() {
 #mxst .mxst-hero{background:linear-gradient(135deg,#2a1670,#5b34d1);color:#fff;border:0}
 #mxst .mxst-hero *{color:#fff!important}
 #mxst .mxst-hero h3{font-size:20px}
+#mxst .mxst-vorteile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mxst .mxst-vorteile div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border-radius:14px;padding:8px 10px;font-size:14px;line-height:1.25;min-height:58px;box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+#mxst .mxst-vorteile span{font-size:22px;flex:0 0 auto}
 #mxst .mxst-schritte{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 #mxst .mxst-schritte div{background:rgba(255,255,255,.14);border-radius:14px;padding:12px 6px;text-align:center;font-size:13px;line-height:1.3}
 #mxst .mxst-schritte b{display:block;font-size:26px;margin-bottom:4px}
@@ -411,7 +414,9 @@ function mxst_css() {
 HTML;
 }
 function mxst_intro_html() {
-	$h = '<div class="mxst-card mxst-hero"><h3>🧘 Stress-Training</h3><p style="margin:0 0 4px;font-size:17px"><b>In 4 Wochen ruhiger und belastbarer werden.</b></p><p style="margin:0">Mit kleinen Übungen, die in deinen Alltag passen: ein paar Minuten am Tag, Schritt für Schritt.</p>'
+	$h = '<div class="mxst-card mxst-hero"><h3>🧘 Ruhepol</h3><p style="margin:0 0 10px;font-size:17px"><b>In 4 Wochen vom Überlebensmodus zurück in Ruhe und Gelassenheit.</b></p>'
+		. '<div class="mxst-vorteile"><div><span>🫀</span>Nervensystem beruhigen</div><div><span>🧠</span>Daueralarm und Gedanken lösen</div><div><span>💪</span>Körper entspannen, Energie tanken</div><div><span>🌟</span>Gelassener in allen Lebensbereichen</div></div>'
+		. '<p style="margin:10px 0 0;font-size:14px;opacity:.95">Mit kleinen Übungen, die in deinen Alltag passen: Atmen, Bewegung, Sätze, Nervensystem und deine Lebensbereiche. Ein paar Minuten am Tag.</p>'
 		. '<div class="mxst-schritte"><div><b>📝</b>1. Check<br>3 Minuten</div><div><b>🗓</b>2. Dein Plan<br>persönlich für dich</div><div><b>✅</b>3. Täglich<br>kurz abhaken</div></div>'
 		. '<button type="button" class="mxst-btn" data-a="start">Los geht’s: Check starten</button></div>';
 	return $h;
