@@ -50,6 +50,21 @@ function mxat_bolt( $uid ) { $b = get_user_meta( $uid, 'mxat_bolt', true ); retu
 function mxat_plan( $uid ) { $p = get_user_meta( $uid, 'mxat_plan', true ); return is_array( $p ) ? $p : array(); }
 function mxat_slots() { return array( 'm' => 'Morgens', 'mi' => 'Mittags', 'a' => 'Abends' ); }
 function mxat_tage() { return array( 1 => 'Montag', 2 => 'Dienstag', 3 => 'Mittwoch', 4 => 'Donnerstag', 5 => 'Freitag', 6 => 'Samstag', 7 => 'Sonntag' ); }
+// Mini-Analyse zum BOLT-Verlauf (ohne KI): Einordnung des letzten Werts, Trend der letzten 3 Messtage, Ausreißer
+function mxat_bolt_analyse( $b ) {
+	$v = array_map( 'intval', array_column( $b, 'v' ) ); $n = count( $v ); $l = $v[ $n - 1 ];
+	$e = $l < 10 ? 'noch niedrig' : ( $l < 20 ? 'ausbaufähig' : ( $l < 25 ? 'ordentlich' : ( $l < 40 ? 'gut' : 'sehr gut' ) ) );
+	$t = '<b>' . $l . ' s ist ' . $e . '.</b> ';
+	$k = min( 3, $n - 1 ); $neu = array_slice( $v, -$k ); $alt = array_slice( $v, 0, $n - $k ); $a = array_sum( $neu ) / count( $neu ); $o = array_sum( $alt ) / count( $alt ); $d = $a - $o;
+	if ( 1 === $k ) { $t .= 'Davor lagst du im Schnitt bei ' . (int) round( $o ) . ' s: ' . ( $d >= 3 ? 'das ist ein Anstieg.' : ( $d <= -3 ? 'das ist etwas weniger.' : 'das ist stabil.' ) ); }
+	else { $t .= 'Im Schnitt der letzten ' . $k . ' Tage liegst du bei ' . (int) round( $a ) . ' s, davor bei ' . (int) round( $o ) . ' s: ' . ( $d >= 3 ? 'die Tendenz geht nach oben.' : ( $d <= -3 ? 'die Tendenz geht leicht nach unten.' : 'das ist stabil.' ) ); }
+	if ( $n >= 4 ) {
+		$so = $v; sort( $so ); $m = $n % 2 ? $so[ intdiv( $n, 2 ) ] : ( $so[ $n / 2 - 1 ] + $so[ $n / 2 ] ) / 2; $ai = 0; $ab = 0;
+		foreach ( $v as $i => $x ) { if ( $i < $n - 1 && abs( $x - $m ) > $ab ) { $ab = abs( $x - $m ); $ai = $i; } }
+		if ( $ab >= 8 && $ab >= 0.25 * $m ) { return $t . ' Der Wert von ' . $v[ $ai ] . ' s am ' . esc_html( wp_date( 'j.n.', (int) $b[ $ai ]['ts'] ) ) . ' war ein Ausreißer ' . ( $v[ $ai ] > $m ? 'nach oben' : 'nach unten' ) . ', einzelne Tage schwanken.'; }
+	}
+	return $t . ' Einzelne Tage schwanken normal.';
+}
 // Verlauf: BOLT-Werte und Übungsminuten pro Woche
 function mxat_verlauf_html( $uid ) {
 	global $wpdb; $h = '<div class="mxk-card mxat-vl"><h3>&#128200; Dein Verlauf</h3>';
@@ -58,7 +73,7 @@ function mxat_verlauf_html( $uid ) {
 		$max = max( 30, max( array_column( $b, 'v' ) ) ); $h .= '<p class="mxk-small" style="margin:0 0 4px"><b>BOLT-Wert (Sekunden)</b></p><div class="mxat-bars">';
 		foreach ( $b as $x ) { $h .= '<div><b>' . (int) $x['v'] . '</b><i style="height:' . max( 4, (int) round( 70 * $x['v'] / $max ) ) . 'px"></i><span>' . esc_html( wp_date( 'j.n.', (int) $x['ts'] ) ) . '</span></div>'; }
 		$h .= '</div>'; $n = count( $b ); $l = (int) $b[ $n - 1 ]['v'];
-		if ( $n > 1 ) { $d = $l - (int) $b[0]['v']; $h .= '<p class="mxk-small" style="margin:6px 0 0">Zuletzt <b>' . $l . ' s</b>. Seit dem ersten angezeigten Tag: <b>' . ( $d > 0 ? '+' : '' ) . $d . ' s</b>. Einzelne Tage schwanken, schau auf den Verlauf.</p>'; }
+		if ( $n > 1 ) { $h .= '<p class="mxk-small" style="margin:8px 0 0;padding:8px 10px;background:#f3efff;border-left:4px solid #7c4dff;border-radius:8px;line-height:1.5">' . mxat_bolt_analyse( $b ) . '</p>'; }
 		else { $h .= '<p class="mxk-small" style="margin:6px 0 0">Erste Messung: <b>' . $l . ' s</b>. Miss gern täglich (optimalerweise morgens), dann entsteht dein Verlauf.</p>'; }
 	} else { $h .= '<p class="mxk-small" style="margin:0 0 6px">Noch keine BOLT-Messung. Starte unten die „BOLT-Messung“, gern täglich (optimalerweise morgens, aber jede Tageszeit geht).</p>'; }
 	$mo = ( new DateTime( 'monday this week 12:00', wp_timezone() ) )->getTimestamp(); $von = wp_date( 'Y-m-d', $mo - 7 * 7 * DAY_IN_SECONDS );

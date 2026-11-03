@@ -33,6 +33,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-03' => array(
+			array( 'neu', '<b>Atmung, Verlauf: Mini-Analyse zum BOLT-Wert</b>: Unter dem BOLT-Verlauf stehen jetzt zwei kurze Sätze: wie dein letzter Wert einzuordnen ist, wohin sich dein Schnitt der letzten Tage entwickelt und ob ein einzelner Tag herausfällt.' ),
+		),
 		'2026-11-02' => array(
 			array( 'neu', '<b>Logbuch, Deine persönliche Auswertung: Freigabe und Verlauf</b>: Oben steht ein kurzer Erklärsatz, darunter die Auswertung. Darunter kannst du mit einem Haken „Alle Daten freigeben“ oder über einen Link zu den Einstellungen nur bestimmte Daten freigeben. Wenn du eine neue Auswertung erstellst, wird die bisherige darunter unter „Frühere Auswertungen“ gespeichert (die letzten 12).' ),
 			array( 'neu', '<b>Logbuch, Deine persönliche Auswertung</b>: Die KI-Auswertung heißt jetzt so und ist in vier Kacheln gegliedert: Heute, Was auffällt, Warum das so sein kann und Deine Anregungen. Sie kennt jetzt auch Ernährung (nach Protein, Kohlenhydraten, Fett &amp; Gemüse), Sport, Trigger und Beziehung, wenn du das unter „Meine Analyse“ freigegeben hast, und nutzt die belastbaren Zusammenhänge aus „Was fällt auf?“. Die Erklärung steht jetzt aufklappbar unter „Wie funktioniert das?“.' ),
