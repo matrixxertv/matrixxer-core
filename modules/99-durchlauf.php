@@ -263,7 +263,8 @@ function mxdl_ende_html( $p, $ende ) {
 		$h .= '<ul class="mxdt-l">'; foreach ( $p['nein'] as $x ) { $h .= '<li>' . esc_html( $x['t'] ) . ' <small>· ' . esc_html( $x['g'] ) . '</small></li>'; } $h .= '</ul>'
 			. '<button type="button" class="mxdt-b a" data-a="neu" style="margin:0 0 10px">Noch einmal ansehen</button>';
 	}
-	return $h . '<a class="mxdt-b ' . ( ( $p['nein'] || $p['lat'] ) ? 'c' : 'a' ) . '" href="' . esc_url( $ende ) . '">Zur Übersicht</a></div>';
+	$gross = add_query_arg( 'dlende', '1', mxco_url() ); // Desktop-Browser: volle Breite der Community-Übersicht statt der schmalen App-Seite
+	return $h . '<a class="mxdt-b mxdt-zu ' . ( ( $p['nein'] || $p['lat'] ) ? 'c' : 'a' ) . '" href="' . esc_url( $ende ) . '" data-g="' . esc_url( $gross ) . '">Zur Übersicht</a><script>(function(){var a=document.querySelector(".mxdt-zu"),h=document.documentElement,b=document.body;if(a&&window.innerWidth>860&&!h.classList.contains("mxapp")&&!(b&&b.classList.contains("mxapp"))&&a.getAttribute("data-g")){a.href=a.getAttribute("data-g")}})();</script></div>';
 }
 
 function mxdl_html( $uid ) {
