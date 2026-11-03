@@ -148,6 +148,7 @@ function mxsb_bib() {
 		'med10' => array( 'r', 'Meditation, 10 Minuten', '10 Min.', 10, array( 'm', 'a' ), array( 'gruebeln', 'unruhe', 'sorgen', 'schlaf' ), 2, array( 'Setz dich bequem hin und öffne die Meditation in Relax.', 'Beobachte Atem und Körper. Du musst nichts erreichen.', 'Beende sie ruhig und spür 1 Minute nach.' ), 'med', false ),
 	);
 	$b = array_merge( $b, mxsb_bib_neu() );
+	$b = array_merge( $b, mxsb_pm_neu() );
 	foreach ( mxsb_zusatz() as $id => $z ) { if ( isset( $b[ $id ] ) ) { $b[ $id ][10] = $z; } }
 	return $b;
 }
