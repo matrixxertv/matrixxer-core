@@ -258,6 +258,8 @@ function mxbo_auswertung_a( $uid, $p = 'w', $o = 0, $huelle = true ) {
 	if ( $gs ) { $gl .= '<p class="mxbo-aus-s">🔒 Am stärksten geglaubt (' . (int) $gs['s'] . ' von 5): <i>„' . esc_html( (string) $gs['t'] ) . '“</i></p>'; }
 	if ( '' === $gl ) { $gl = '<p class="mxbo-q">In diesem Zeitraum hast du keine Glaubenssätze gesammelt.</p>'; }
 	$out .= $sec( 's-gla', '💭 Deine Glaubenssätze', $gl );
+	// 4b) Zusätze anderer Module (zum Beispiel der Heilungsverlauf des Durchlaufs)
+	$out .= (string) apply_filters( 'mxbo_auswertung_extra', '', $uid );
 	// 5) Selbsterkenntnis (Rückblick, Muster erkennen), unabhängig vom Zeitraum
 	$out .= mxbo_a_selbst( $uid );
 	return $huelle ? '<div id="mxbo-aus-in">' . $out . '</div>' : $out;
@@ -673,6 +675,12 @@ function mxbo_liste( $key ) { $n = get_user_meta( get_current_user_id(), $key, t
 function mxbo_kurz( $t, $n ) { return function_exists( 'mb_substr' ) ? mb_substr( (string) $t, 0, $n ) : substr( (string) $t, 0, $n ); }
 function mxbo_glaub_quellen() { return array( 'Eltern oder Familie', 'Schule oder Lehrer', 'Gesellschaft oder Medien', 'Eigene Erfahrung', 'Beziehung oder Partner', 'Religion oder Glaube', 'Weiß ich nicht' ); }
 function mxbo_glaub_themen() { return array( 'Geld', 'Beziehung und Liebe', 'Arbeit und Erfolg', 'Körper und Gesundheit', 'Sicherheit', 'Eigener Wert', 'Familie', 'Freiheit', 'Konflikt und Streit', 'Vertrauen' ); }
+// Zeigt, bei welchen Triggern (aus dem Durchlauf) sich ein Glaubenssatz zeigt
+function mxbo_glaub_tl( $x ) {
+	$tl = array_values( array_filter( (array) ( $x['tl'] ?? array() ), 'is_array' ) ); if ( ! $tl ) { return ''; }
+	$z = array(); foreach ( array_slice( array_reverse( $tl ), 0, 3 ) as $y ) { $ts = strtotime( (string) ( $y['d'] ?? '' ) . ' 12:00' ); $z[] = mxbo_kurz( (string) ( $y['tx'] ?? '' ), 40 ) . ( $ts ? ' (' . wp_date( 'j.n.', $ts ) . ')' : '' ); }
+	return '<small>🧭 Zeigt sich bei: ' . esc_html( implode( ' · ', $z ) ) . ( count( $tl ) > 3 ? ' · +' . ( count( $tl ) - 3 ) . ' weitere' : '' ) . '</small><br>';
+}
 function mxbo_glaub_eintrag( $x, $zeige, $grp = '' ) {
 	$t = (string) ( $x['th'] ?? '' ); $w = (string) ( $x['w'] ?? '' );
 	$ob = '' !== $w ? mxbo_ober( $w, (array) get_user_meta( (int) get_current_user_id(), 'mxoa_map', true ) ) : ''; $obz = ( '' !== $ob && $ob !== $w && 'th' === $zeige ) ? '<small>→ Oberaspekt: <b>' . esc_html( $ob ) . '</b></small><br>' : '';
@@ -686,6 +694,7 @@ function mxbo_glaub_eintrag( $x, $zeige, $grp = '' ) {
 	return '<div class="mxbo-not"><button type="button" class="nx" data-gid="' . esc_attr( $x['id'] ) . '" aria-label="Löschen">✕</button>' . $kopf . '<div><b>„' . esc_html( $x['t'] ) . '“</b></div>'
 		. ( '' !== ( $x['q'] ?? '' ) ? '<small>Woher: ' . esc_html( $x['q'] ) . '</small><br>' : '' ) . ( '' !== ( $x['s'] ?? '' ) ? '<small>Wie stark geglaubt: ' . esc_html( $x['s'] ) . ' von 5</small><br>' : '' )
 		. ( '' !== ( $x['n'] ?? '' ) ? '<small>Mein neuer Satz: <b>' . esc_html( $x['n'] ) . '</b></small><br>' : '' )
+		. mxbo_glaub_tl( $x )
 		. ( '' !== ( $x['k'] ?? '' ) ? '<small>💡 KI-Vorschlag: <b>' . esc_html( $x['k'] ) . '</b></small><br>' . ( ( $x['k'] ?? '' ) !== ( $x['n'] ?? '' ) ? '<button type="button" class="mxbo-go mxbo-sm" data-act="gnehm" data-gid="' . esc_attr( $x['id'] ) . '" style="width:auto;margin:6px 6px 0 0;padding:6px 12px;font-size:13px">Als meinen Satz übernehmen</button>' : '' ) : '' )
 		. '<div class="mxbo-gact"><button type="button" class="mxbo-go mxbo-sm" data-act="gedit" data-gid="' . esc_attr( $x['id'] ) . '" style="background:#efe9ff;color:#4b2fd0">✏️ Bearbeiten</button></div>'
 		. '<div class="mxbo-gedit" style="display:none"><p class="mxbo-q" style="margin:10px 0 4px"><b>Glaubenssatz</b></p><textarea data-f="t" maxlength="300" rows="3">' . esc_textarea( (string) $x['t'] ) . '</textarea>'
@@ -747,6 +756,7 @@ function mxbo_fuehr_html( $uid ) {
 	foreach ( $l as $x ) {
 		$h = '<details><summary>' . esc_html( $x['w'] ) . ' · ' . esc_html( wp_date( 'D, j. F', (int) $x['ts'] ) ) . '</summary><div>';
 		foreach ( $F as $k => $lab ) { if ( '' !== ( $x[ $k ] ?? '' ) ) { $h .= '<p><b>' . esc_html( $lab ) . ':</b> ' . nl2br( esc_html( $x[ $k ] ) ) . '</p>'; } }
+		if ( ! empty( $x['dl'] ) ) { $h .= '<p><small>🧭 Aus einem Durchlauf</small></p>'; }
 		$h .= '<button type="button" class="mxbo-go" style="background:#efe9ff;color:#4b2fd0" data-act="vdel" data-id="' . esc_attr( $x['id'] ) . '">Gespräch löschen</button></div></details>';
 		$it[] = array( 'tag' => wp_date( 'Y-m-d', (int) $x['ts'] ), 'html' => $h );
 	}
@@ -858,12 +868,12 @@ function mxbo_t_asp_sync( $uid, &$t, $d, $alt_asp = null ) {
 	$e[] = array( 'id' => $nid, 'ts' => $ts, 'k' => 'a', 'w' => mb_substr( $asp, 0, 200 ), 't' => $no, 'o' => '', 'art' => 'ausgeloest' ); mxbo_speichern( $uid, $e ); $t['aid'] = $nid;
 }
 // Speichert einen Trigger (gemeinsame Funktion fuer den Trigger-Weg, das Formular Eintragen und den Durchlauf). Rueckgabe: array( true, Trigger-Nummer ) oder array( false, Meldung )
-function mxbo_t_speichern( $uid, $d, $z, $was, $a, $re, $da, $asp, $st, $wu ) {
+function mxbo_t_speichern( $uid, $d, $z, $was, $a, $re, $da, $asp, $st, $wu, $extra = array() ) {
 	$d = preg_replace( '/[^0-9-]/', '', (string) $d ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) || $d > wp_date( 'Y-m-d' ) || $d < wp_date( 'Y-m-d', time() - 400 * DAY_IN_SECONDS ) ) { $d = wp_date( 'Y-m-d' ); }
 	if ( ! preg_match( '/^\d{1,2}:\d{2}$/', (string) $z ) ) { $z = ''; }
 	if ( '' === $was && '' === $a && '' === $re ) { return array( false, 'Bitte schreibe auf, was dich getriggert hat.' ); }
 	$e = mxtb_eintraege(); $al = mxbo_sit_teile( $a );
-	$t = array( 'z' => $z, 'a' => $al, 'was' => $was, 're' => $re, 'da' => $da, 'st' => in_array( $st, array( '1', '2', '3', '4', '5' ), true ) ? (int) $st : 0, 'asp' => $asp, 'wu' => $wu );
+	$t = array( 'z' => $z, 'a' => $al, 'was' => $was, 're' => $re, 'da' => $da, 'st' => in_array( $st, array( '1', '2', '3', '4', '5' ), true ) ? (int) $st : 0, 'asp' => $asp, 'wu' => $wu ) + (array) $extra; // $extra: Zusatzfelder, zum Beispiel die Kennung des Durchlaufs (dl)
 	if ( $al ) { $s = mxtb_set(); $opt = mxbo_t_optionen(); $nw = array_diff( $al, $opt ); if ( $nw ) { mxtb_liste_erweitern( $s, 'tr_ausl', $opt, array_values( $nw ) ); mxtb_set_save( $s ); } }
 	if ( ! isset( $e[ $d ] ) ) { $e[ $d ] = array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => array(), 'ts' => current_time( 'timestamp' ) ); }
 	mxbo_t_asp_sync( $uid, $t, $d );
@@ -883,7 +893,7 @@ function mxbo_t_optionen() {
 	return function_exists( 'mxtb_liste' ) ? mxtb_liste( 'tr_ausl', $std ) : $std;
 }
 function mxbo_t_liste_html( $uid ) {
-	$it = array(); $opt_a = mxbo_t_optionen(); $opt_p = mxbo_aspekte();
+	$it = array(); $opt_a = mxbo_t_optionen(); $opt_p = mxbo_aspekte(); $gm = array(); foreach ( mxbo_liste( 'mxbo_gs' ) as $gx ) { if ( ! empty( $gx['id'] ) ) { $gm[ $gx['id'] ] = $gx; } } $hm = mxbo_liste( 'mxdl_heil' );
 	foreach ( mxbo_t_alle() as $r ) {
 		$t = $r['t']; $z = $t['z'] ? ' um ' . $t['z'] . ' Uhr' : '';
 		$h = '<div class="mxbo-tc"><div class="tch"><b>⚡ ' . esc_html( wp_date( 'l, j. F', strtotime( $r['d'] . ' 12:00' ) ) . $z ) . '</b><button type="button" class="nx" data-tid="' . esc_attr( $r['d'] . '|' . mxbo_t_id( $r['d'], $t ) ) . '" aria-label="Löschen">✕</button></div><div class="tcb">';
@@ -893,6 +903,8 @@ function mxbo_t_liste_html( $uid ) {
 		if ( '' !== $t['da'] ) { $h .= '<small>Darunter lag: ' . esc_html( $t['da'] ) . '</small><br>'; }
 		if ( '' !== (string) $t['asp'] ) { $h .= '<small>Reagiert hat der Aspekt: <b>' . esc_html( $t['asp'] ) . '</b></small><br>'; }
 		if ( '' !== (string) ( $t['wu'] ?? '' ) ) { $h .= '<small>So wäre ich als wahres Selbst: <b>' . esc_html( $t['wu'] ) . '</b></small><br>'; }
+		if ( ! empty( $t['gid'] ) && isset( $gm[ $t['gid'] ] ) ) { $h .= '<small>💭 Dahinter liegt der Glaubenssatz: <b>„' . esc_html( (string) $gm[ $t['gid'] ]['t'] ) . '“</b></small><br>'; }
+		if ( ! empty( $t['dl'] ) ) { $hx = is_array( $hm[ $t['dl'] ] ?? null ) ? $hm[ $t['dl'] ] : array(); $h .= '<small>🧭 Im Durchlauf bearbeitet' . ( ( '' !== ( $hx['sv'] ?? '' ) && '' !== ( $hx['sn'] ?? '' ) ) ? ': Belastung ' . esc_html( $hx['sv'] ) . ' → ' . esc_html( $hx['sn'] ) . ' von 10' : '' ) . '</small><br>'; }
 		if ( ! empty( $t['st'] ) ) { $h .= '<small>Stärke: ' . (int) $t['st'] . ' von 5</small>'; }
 		$tid = $r['d'] . '|' . mxbo_t_id( $r['d'], $t ); $ki = is_array( $t['ki'] ?? null ) ? $t['ki'] : array();
 		if ( ! empty( $ki['du'] ) ) {
