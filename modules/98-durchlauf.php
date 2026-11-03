@@ -271,7 +271,7 @@ function mxdk_runde( $uid, $s, $text ) {
 	$msgs = (array) $s['msgs']; if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
 	$api = array( array( 'role' => 'user', 'content' => 'Ich möchte einen Durchlauf beginnen.' ) );
 	foreach ( array_slice( $msgs, -16 ) as $m ) { $api[] = array( 'role' => 'u' === $m['r'] ? 'user' : 'assistant', 'content' => (string) $m['t'] ); }
-	list( $ok, $out ) = mxw_claude( mxdk_system( $s, $uid ), $api, 1800, 'aspekte' );
+	list( $ok, $out ) = mxw_claude( mxdk_system( $s, $uid ), $api, 1800, 'durchlauf' );
 	mxdk_tag_zaehlen( $uid, '' === $text && empty( $s['msgs'] ) );
 	if ( ! $ok ) { return array( false, (string) $out ); }
 	$j = mxdk_parse( $out ); $antwort = trim( (string) ( $j['antwort'] ?? '' ) ); if ( '' === $antwort ) { return array( false, 'Die KI hat nichts geantwortet. Bitte versuche es noch einmal.' ); }
@@ -308,6 +308,7 @@ add_action( 'wp_ajax_mxdl', function () {
 	check_ajax_referer( 'mxbo', 'n' ); if ( ! mxdk_ok() ) { wp_send_json_error( 'Dieser Bereich ist nur für Administratoren.' ); }
 	$uid = get_current_user_id(); $do = sanitize_key( $_POST['do'] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) ); $all = mxdk_laden( $uid );
 	if ( 'start' === $do ) {
+		update_option( 'mxdl_starts', 1 + (int) get_option( 'mxdl_starts', 0 ), false );
 		$s = array( 'id' => substr( md5( $uid . microtime() ), 0, 12 ), 'ts' => time(), 'upd' => time(), 'msgs' => array(), 'daten' => array(), 'vs' => array(), 'fertig' => 0, 'saved' => 0, 'ph' => 'ankommen', 'ref' => array() );
 		$r = mxdk_runde( $uid, $s, '' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 		$all[ $r[1]['id'] ] = $r[1]; mxdk_sichern( $uid, $all ); wp_send_json_success( mxdk_antwort( $all, $r[1]['id'], $r[2] ) );
