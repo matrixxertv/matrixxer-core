@@ -12,6 +12,22 @@ add_action( 'admin_menu', function () {
 }, 30 );
 
 function mxcs_ids( $sql ) { global $wpdb; $wpdb->suppress_errors( true ); $r = $wpdb->get_col( $sql ); $wpdb->suppress_errors( false ); return array_map( 'intval', (array) $r ); }
+// Admin-Konten (Rolle Administrator, dazu per Filter 'mxcs_admin_ids' z. B. Test-Konten): array( Nutzer-ID => 1 )
+function mxcs_admin_ids() {
+	static $a = null;
+	if ( null === $a ) {
+		$a = array();
+		foreach ( (array) get_users( array( 'role' => 'administrator', 'fields' => 'ID' ) ) as $i ) { $a[ (int) $i ] = 1; }
+		foreach ( (array) apply_filters( 'mxcs_admin_ids', array() ) as $i ) { $a[ (int) $i ] = 1; }
+	}
+	return $a;
+}
+// Teilt drei Personenlisten (7 Tage, 30 Tage, insgesamt) in Mitglieder und Admins: array( Mitglieder-Listen, Admin-Listen )
+function mxcs_teilen( $z, $adm ) {
+	$m = array( array(), array(), array() ); $a = array( array(), array(), array() );
+	for ( $i = 0; $i < 3; $i++ ) { foreach ( array_unique( (array) ( $z[ $i ] ?? array() ) ) as $id ) { if ( isset( $adm[ (int) $id ] ) ) { $a[ $i ][] = (int) $id; } else { $m[ $i ][] = (int) $id; } } }
+	return array( $m, $a );
+}
 function mxcs_rows( $sql ) { global $wpdb; $wpdb->suppress_errors( true ); $r = $wpdb->get_results( $sql ); $wpdb->suppress_errors( false ); return (array) $r; }
 
 // Ansichten „Mein Fortschritt“ und „Einstellungen“ mitzählen (ab dem Update; höchstens eine Zählung pro Stunde und Person)
@@ -37,18 +53,20 @@ function mxcs_blog_log( $id, $titel ) {
 }
 // Zeile für die Statistik und die meistgeöffneten Beiträge: array( array( Zeile ), array( Top-Liste ) )
 function mxcs_blog_daten() {
-	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS; $p7 = array(); $p30 = array(); $pa = array(); $art = array();
+	$ts7 = time() - 7 * DAY_IN_SECONDS; $ts30 = time() - 30 * DAY_IN_SECONDS; $p7 = array(); $p30 = array(); $pa = array(); $q7 = array(); $q30 = array(); $qa = array(); $art = array(); $adm = mxcs_admin_ids();
 	foreach ( mxcs_rows( $GLOBALS['wpdb']->prepare( "SELECT user_id, meta_value FROM {$GLOBALS['wpdb']->usermeta} WHERE meta_key=%s", 'mxcs_blog' ) ) as $r ) {
 		$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) ) { continue; } $uid = (int) $r->user_id;
 		foreach ( $v as $x ) {
-			if ( ! is_array( $x ) || empty( $x[1] ) ) { continue; } $t = (int) $x[0]; $a = (int) $x[1]; $pa[ $uid ] = 1; $art[ $a ]['a'][ $uid ] = 1;
+			if ( ! is_array( $x ) || empty( $x[1] ) ) { continue; } $t = (int) $x[0]; $a = (int) $x[1];
+			if ( isset( $adm[ $uid ] ) ) { $qa[ $uid ] = 1; if ( $t >= $ts7 ) { $q7[ $uid ] = 1; } if ( $t >= $ts30 ) { $q30[ $uid ] = 1; } continue; }
+			$pa[ $uid ] = 1; $art[ $a ]['a'][ $uid ] = 1;
 			if ( $t >= $ts7 ) { $p7[ $uid ] = 1; $art[ $a ]['7'][ $uid ] = 1; } if ( $t >= $ts30 ) { $p30[ $uid ] = 1; $art[ $a ]['30'][ $uid ] = 1; }
 		}
 	}
 	$tit = get_option( 'mxcs_blog_titel', array() ); $tit = is_array( $tit ) ? $tit : array(); $top = array();
 	foreach ( $art as $aid => $s ) { $top[] = array( $tit[ $aid ] ?? ( 'Beitrag ' . $aid ), count( $s['7'] ?? array() ), count( $s['30'] ?? array() ), count( $s['a'] ) ); }
 	usort( $top, function ( $a, $b ) { return array( $b[3], $b[2], $b[1] ) <=> array( $a[3], $a[2], $a[1] ); } );
-	return array( array( 'Blog-Beitrag in der App geöffnet (Zählung ab Update 1.144.0)', count( $p7 ), count( $p30 ), count( $pa ) ), array_slice( $top, 0, 10 ) );
+	return array( array( 'Blog-Beitrag in der App geöffnet (Zählung ab Update 1.144.0)', count( $p7 ), count( $p30 ), count( $pa ), count( $q7 ), count( $q30 ), count( $qa ) ), array_slice( $top, 0, 10 ) );
 }
 
 // Personen aus einer Tabelle: array( 7 Tage, 30 Tage, insgesamt ) als Listen von Nutzer-IDs
@@ -77,19 +95,21 @@ function mxcs_ts_feld( $k, $x ) { return is_array( $x ) ? (int) ( $x['ts'] ?? 0 
 
 function mxcs_daten() {
 	global $wpdb;
-	$d = array(); $u = count_users(); $d['konten'] = (int) $u['total_users'];
-	$start = array(); $wochen = array();
+	$d = array(); $u = count_users(); $adm = mxcs_admin_ids(); $d['konten'] = max( 0, (int) $u['total_users'] - count( $adm ) ); $d['admin_konten'] = count( $adm );
+	$start = array(); $wochen = array(); $d['admin_gestartet'] = 0;
 	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxco_stand'" ) as $r ) {
 		$s = maybe_unserialize( $r->meta_value ); if ( ! is_array( $s ) || ! $s ) { continue; }
+		if ( isset( $adm[ (int) $r->user_id ] ) ) { $d['admin_gestartet']++; continue; }
 		$start[ (int) $r->user_id ] = (int) $s[0]; $wochen[ (int) $r->user_id ] = count( $s );
 	}
 	$d['gestartet'] = count( $start ); $d['start'] = $start; $d['wochen'] = $wochen;
-	$akt7 = array(); $akt30 = array(); $B = array(); // $B[ Bereich ] = array( Farbe, Zeilen )
+	$akt7 = array(); $akt30 = array(); $akt7a = array(); $akt30a = array(); $B = array(); // $B[ Bereich ] = array( Farbe, Zeilen )
 	// $z = array( Liste7, Liste30, ListeAlle[, datiert] ); $zaehlt = in die Gesamt-Aktivität einrechnen
-	$add = function ( $bereich, $name, $z, $zaehlt = true ) use ( &$B, &$akt7, &$akt30 ) {
+	$add = function ( $bereich, $name, $z, $zaehlt = true ) use ( &$B, &$akt7, &$akt30, &$akt7a, &$akt30a, $adm ) {
 		$dat = isset( $z[3] ) ? (bool) $z[3] : true;
-		$B[ $bereich ][] = array( $name, $dat ? count( array_unique( $z[0] ) ) : null, $dat ? count( array_unique( $z[1] ) ) : null, count( array_unique( $z[2] ) ) );
-		if ( $zaehlt ) { $akt7 = array_merge( $akt7, $z[0] ); $akt30 = array_merge( $akt30, $z[1] ); }
+		list( $m, $a ) = mxcs_teilen( $z, $adm );
+		$B[ $bereich ][] = array( $name, $dat ? count( $m[0] ) : null, $dat ? count( $m[1] ) : null, count( $m[2] ), $dat ? count( $a[0] ) : null, $dat ? count( $a[1] ) : null, count( $a[2] ) );
+		if ( $zaehlt ) { $akt7 = array_merge( $akt7, $m[0] ); $akt30 = array_merge( $akt30, $m[1] ); $akt7a = array_merge( $akt7a, $a[0] ); $akt30a = array_merge( $akt30a, $a[1] ); }
 	};
 	$leer = array( array(), array(), array() );
 	$nein = function ( $k, $x ) { return true; };
@@ -147,8 +167,8 @@ function mxcs_daten() {
 	// 7. Buddy
 	$paare = (int) floor( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxbd_partner' AND meta_value<>'' AND meta_value<>'0'" ) / 2 );
 	$such = mxcs_ids( "SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key='mxbd_opt' AND meta_value<>'' AND meta_value<>'0'" );
-	$B['Buddy'][] = array( 'Buddy-Paare (aktuell, Anzahl Paare)', null, null, $paare );
-	$B['Buddy'][] = array( 'suchen gerade einen Buddy', null, null, count( $such ) );
+	$B['Buddy'][] = array( 'Buddy-Paare (aktuell, Anzahl Paare)', null, null, $paare, null, null, null );
+	$add( 'Buddy', 'suchen gerade einen Buddy', array( array(), array(), $such, false ), false );
 	if ( function_exists( 'mxbd_t' ) ) { $add( 'Buddy', 'Buddy-Nachricht oder Knopf geschickt', mxcs_tab( mxbd_t(), 'erstellt', '' ) ); }
 
 	// 8. KI-Analyse und Nutzung
@@ -164,7 +184,7 @@ function mxcs_daten() {
 			$v = maybe_unserialize( $r->meta_value ); $l = is_array( $v ) && isset( $v[ $ak ] ) ? (array) $v[ $ak ] : array(); if ( ! $l ) { continue; } $pa[] = (int) $r->user_id;
 			foreach ( $l as $t ) { if ( (int) $t >= $ts7 ) { $p7[ (int) $r->user_id ] = 1; } if ( (int) $t >= $ts30 ) { $p30[ (int) $r->user_id ] = 1; } }
 		}
-		$B['KI-Analyse und Nutzung'][] = array( $an, count( $p7 ), count( $p30 ), count( array_unique( $pa ) ) );
+		$add( 'KI-Analyse und Nutzung', $an, array( array_keys( $p7 ), array_keys( $p30 ), $pa, true ), false );
 	}
 
 	// 9. Zähler (ohne Meditation und Atmen, die stehen bei Relax)
@@ -177,6 +197,7 @@ function mxcs_daten() {
 	list( $bz, $d['blog_top'] ) = mxcs_blog_daten(); $B['Blog'][] = $bz;
 	$d['bereiche'] = $B;
 	$d['aktiv7'] = count( array_unique( $akt7 ) ); $d['aktiv30'] = count( array_unique( $akt30 ) );
+	$d['admin_aktiv7'] = count( array_unique( $akt7a ) ); $d['admin_aktiv30'] = count( array_unique( $akt30a ) );
 	return $d;
 }
 
@@ -190,25 +211,29 @@ function mxcs_farben() {
 // Gemeinsame Darstellung für den Admin-Bereich und die Admin-App
 function mxcs_html( $d, $neu_url ) {
 	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
-	$h = '<div class="mxk-card" style="background:#fff"><h3 style="margin:0 0 4px">Community-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Namen, keine Inhalte. Gezählt werden Personen. Die Werte werden 10 Minuten zwischengespeichert. <a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
-	$k = array( array( $d['konten'], 'Konten insgesamt' ), array( $d['gestartet'], 'haben die Community gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ), array( $d['aktiv30'], 'aktiv in den letzten 30 Tagen (' . $p( $d['aktiv30'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['aktiv7'], 'aktiv in den letzten 7 Tagen (' . $p( $d['aktiv7'], $d['gestartet'] ) . ')' ) );
+	$h = '<div class="mxk-card" style="background:#fff"><h3 style="margin:0 0 4px">Community-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Namen, keine Inhalte. Gezählt werden Personen, Admins getrennt. Die Werte werden 10 Minuten zwischengespeichert. <a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
+	$k = array( array( $d['konten'], 'Mitglieder-Konten (ohne Admins)' ), array( $d['gestartet'], 'haben die Community gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ), array( $d['aktiv30'], 'aktiv in den letzten 30 Tagen (' . $p( $d['aktiv30'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['aktiv7'], 'aktiv in den letzten 7 Tagen (' . $p( $d['aktiv7'], $d['gestartet'] ) . ')' ) );
 	$h .= '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">';
 	foreach ( $k as $x ) { $h .= '<div style="flex:1 1 150px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;color:#2a1f5c">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
-	$h .= '</div><p class="mxk-small" style="margin:0 0 14px">Aktiv heißt: irgendein Bereich der Community genutzt (ohne KI-Analyse, Ansehen von Seiten und Kurs-Fortschritt). „–“ bedeutet: Dieser Bereich speichert kein Datum, deshalb gibt es nur „insgesamt“.</p>';
+	$h .= '</div><p class="mxk-small" style="margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#f1f6b8;color:#3f4700;border:1px solid #c9d63a"><b>Admins sind herausgerechnet.</b> Oben und in den Spalten „Mitglieder“ zählen nur Mitglieder. Die ' . (int) ( $d['admin_konten'] ?? 0 ) . ' Admin-Konten stehen getrennt in den hellgelben Spalten „Admin“ (davon gestartet: ' . (int) ( $d['admin_gestartet'] ?? 0 ) . ', aktiv 30 Tage: ' . (int) ( $d['admin_aktiv30'] ?? 0 ) . ', aktiv 7 Tage: ' . (int) ( $d['admin_aktiv7'] ?? 0 ) . ').</p><p class="mxk-small" style="margin:0 0 14px">Aktiv heißt: irgendein Bereich der Community genutzt (ohne KI-Analyse, Ansehen von Seiten und Kurs-Fortschritt). „–“ bedeutet: Dieser Bereich speichert kein Datum, deshalb gibt es nur „insgesamt“.</p>';
 	$f = mxcs_farben();
 	foreach ( $d['bereiche'] as $bn => $zeilen ) {
 		$c = $f[ $bn ] ?? array( '#555', '#eee' );
 		$h .= '<div style="margin:0 0 18px;border:2px solid ' . $c[0] . ';border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:' . $c[0] . ';padding:10px 16px"><b style="color:#fff!important;font-size:17px">' . esc_html( $bn ) . '</b></div>'
-			. '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:' . $c[1] . '"><th style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Was</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">7 Tage</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">30 Tage</th><th style="padding:8px 10px;font-size:13px;width:90px;color:#14112b">insgesamt</th></tr></thead><tbody>';
+			. '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:' . $c[1] . '"><th rowspan="2" style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Was</th><th colspan="3" style="padding:6px 4px 0;font-size:12px;color:#14112b">Mitglieder</th><th colspan="3" style="padding:6px 4px 0;font-size:12px;color:#3f4700;background:#e3ec7a;border-left:3px solid #8a9a00">Admin</th></tr>'
+			. '<tr style="background:' . $c[1] . '"><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#14112b">7 Tage</th><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#14112b">30 Tage</th><th style="padding:2px 4px 8px;font-size:12px;width:62px;color:#14112b">gesamt</th><th style="padding:2px 4px 8px;font-size:12px;width:44px;color:#3f4700;background:#e3ec7a;border-left:3px solid #8a9a00">7 T.</th><th style="padding:2px 4px 8px;font-size:12px;width:44px;color:#3f4700;background:#e3ec7a">30 T.</th><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#3f4700;background:#e3ec7a">ges.</th></tr></thead><tbody>';
 		foreach ( $zeilen as $z ) {
 			$h .= '<tr style="border-top:1px solid ' . $c[1] . '"><td style="padding:9px 14px;font-size:14px;color:#14112b">' . esc_html( $z[0] ) . '</td>';
-			for ( $i = 1; $i <= 3; $i++ ) { $h .= '<td style="text-align:center;padding:9px 6px;font-size:15px;font-weight:' . ( 3 === $i ? '700' : '500' ) . ';color:#14112b">' . ( null === $z[ $i ] ? '–' : (int) $z[ $i ] ) . '</td>'; }
+			for ( $i = 1; $i <= 6; $i++ ) {
+				$ad = $i > 3; $v = $z[ $i ] ?? null;
+				$h .= '<td style="text-align:center;padding:9px 4px;font-size:' . ( $ad ? '14' : '15' ) . 'px;font-weight:' . ( 3 === $i || 6 === $i ? '700' : '500' ) . ';color:' . ( $ad ? '#3f4700' : '#14112b' ) . ( $ad ? ';background:#f1f6b8' : '' ) . ( 4 === $i ? ';border-left:3px solid #8a9a00' : '' ) . '">' . ( null === $v ? '–' : (int) $v ) . '</td>';
+			}
 			$h .= '</tr>';
 		}
 		$h .= '</tbody></table></div>';
 	}
 	if ( ! empty( $d['blog_top'] ) ) {
-		$h .= '<div style="margin:0 0 18px;border:2px solid #b4234a;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:#b4234a;padding:10px 16px"><b style="color:#fff!important;font-size:17px">Blog: meistgeöffnete Beiträge (Personen)</b></div><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#fde8ee"><th style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Beitrag</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">7 Tage</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">30 Tage</th><th style="padding:8px 10px;font-size:13px;width:90px;color:#14112b">insgesamt</th></tr></thead><tbody>';
+		$h .= '<div style="margin:0 0 18px;border:2px solid #b4234a;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:#b4234a;padding:10px 16px"><b style="color:#fff!important;font-size:17px">Blog: meistgeöffnete Beiträge (Personen, ohne Admins)</b></div><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#fde8ee"><th style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Beitrag</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">7 Tage</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">30 Tage</th><th style="padding:8px 10px;font-size:13px;width:90px;color:#14112b">insgesamt</th></tr></thead><tbody>';
 		foreach ( $d['blog_top'] as $z ) { $h .= '<tr style="border-top:1px solid #fde8ee"><td style="padding:9px 14px;font-size:14px;color:#14112b">' . esc_html( $z[0] ) . '</td><td style="text-align:center;padding:9px 6px;color:#14112b">' . (int) $z[1] . '</td><td style="text-align:center;padding:9px 6px;color:#14112b">' . (int) $z[2] . '</td><td style="text-align:center;padding:9px 6px;font-weight:700;color:#14112b">' . (int) $z[3] . '</td></tr>'; }
 		$h .= '</tbody></table></div>';
 	}
@@ -226,8 +251,8 @@ function mxcs_html( $d, $neu_url ) {
 	return $h;
 }
 function mxcs_daten_cache( $neu = false ) {
-	$d = get_transient( 'mxcs_cache4' );
-	if ( $neu || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache4', $d, 10 * MINUTE_IN_SECONDS ); }
+	$d = get_transient( 'mxcs_cache5' );
+	if ( $neu || ! is_array( $d ) ) { $d = mxcs_daten(); set_transient( 'mxcs_cache5', $d, 10 * MINUTE_IN_SECONDS ); }
 	return $d;
 }
 function mxcs_seite() {
