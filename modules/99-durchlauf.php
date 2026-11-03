@@ -78,6 +78,7 @@ function mxdl_art( $x ) {
 	$sl = (string) ( $x['z'] ?? ( function_exists( 'mxht_zk' ) ? ( mxht_zk()[ $x['k'] ?? '' ] ?? '' ) : '' ) ); $cz = ( '' !== $sl && function_exists( 'mxz_c' ) ) ? mxz_c( $sl ) : null;
 	if ( $cz && in_array( $cz['art'], array( 'tipp', 'minuten' ), true ) ) { return array( 'plus_z', 'minuten' === $cz['art'] ? '+5 Min. eintragen' : '+1 eintragen', $sl ); }
 	if ( isset( $x['pr'] ) ) { return array( 'haken', '✓ Gemacht', '' ); }
+	if ( 'wb_woche' === ( $x['sid'] ?? '' ) && function_exists( 'mxco_stand' ) && function_exists( 'mxco_t' ) ) { return array( 'journal', '✓ Eintragen', '' ); }
 	if ( 'Wandel' === ( $x['g'] ?? '' ) || ( 'Klartraum' === ( $x['g'] ?? '' ) && 0 === strpos( (string) ( $x['t'] ?? '' ), 'Weiter mit Luna' ) ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
 	return array( 'fenster', mxdl_ansehen( $x ) ? 'Jetzt ansehen' : 'Jetzt machen', '' );
 }
@@ -87,6 +88,21 @@ function mxdl_ansehen( $x ) { return in_array( (string) ( $x['sid'] ?? '' ), arr
 // ---------------------------------------------------------------------------
 // Aktionen (ein Schritt = ein Aufruf) und Statusabfrage
 // ---------------------------------------------------------------------------
+// Wochen-Journal direkt im Durchlauf eintragen (ohne eingebettete Seite, funktioniert so auch in der App)
+add_action( 'wp_ajax_mxdl_journal', function () {
+	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
+	if ( ! $uid || ! function_exists( 'mxco_stand' ) || ! function_exists( 'mxco_t' ) ) { wp_send_json_error(); }
+	global $wpdb; $s = mxco_stand( $uid ); $w = $s ? count( $s ) : 0;
+	$text = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ); $text = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 5000 ) : substr( $text, 0, 5000 );
+	if ( $w < 1 || '' === $text ) { wp_send_json_error(); }
+	if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid ) ) { wp_send_json_error(); }
+	$geteilt = empty( $_POST['geteilt'] ) ? 0 : 1; $tag = mxco_heute( $uid ); $t = mxco_t( 'eintrag' );
+	$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE user_id=%d AND woche=%d AND tag=%s", $uid, $w, $tag ) );
+	if ( $id ) { $wpdb->update( $t, array( 'text' => $text, 'geteilt' => $geteilt ), array( 'id' => $id ), array( '%s', '%d' ), array( '%d' ) ); }
+	else { $wpdb->insert( $t, array( 'user_id' => $uid, 'woche' => $w, 'tag' => $tag, 'text' => $text, 'geteilt' => $geteilt, 'datum' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s', '%d', '%s' ) ); }
+	do_action( 'mxco_gespeichert', $uid );
+	wp_send_json_success( array( 'ok' => 1 ) );
+} );
 add_action( 'wp_ajax_mxdl_akt', function () {
 	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! function_exists( 'mxht_items' ) ) { wp_send_json_error(); }
 	$w = sanitize_key( $_POST['w'] ?? '' ); $id = mxdl_id_rein( $_POST['i'] ?? '' ); $l = mxdl_lauf( $uid ); $x = mxdl_finde( $uid, $id ); $res = array();
@@ -169,6 +185,7 @@ function mxdl_css() {
 .mxdt-t{font-size:21px;line-height:1.3;font-weight:800;color:#14112b;margin:0 0 16px;overflow-wrap:anywhere}.mxdt-zz{margin:-8px 0 14px;font-size:16px;color:#14112b}
 .mxdt-ak{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mxdt .mxdt-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:10px 14px;border-radius:999px;border:2px solid transparent!important;font:800 17px/1.2 inherit;text-align:center;text-decoration:none!important;cursor:pointer;margin:0;box-shadow:none;text-transform:none;letter-spacing:0}
+.mxdt .mxdt-ta{display:block;width:100%;box-sizing:border-box;margin:12px 0 6px;padding:12px;border:2px solid #cdbfff;border-radius:14px;font-size:16px;line-height:1.4;font-family:inherit;background:#fff;color:#14112b;resize:vertical;min-height:120px}.mxdt .mxdt-cb{display:block;margin:0 0 10px;font-size:14px;color:#4b2fd0}.mxdt .mxdt-cb input{margin-right:8px;transform:scale(1.2)}.mxdt .mxdt-fl.leer a{display:block;padding:14px;border-radius:999px;background:#7c4dff;color:#fff!important;font-weight:800;text-decoration:none!important}
 .mxdt .mxdt-b.a{grid-column:1/-1;min-height:58px;background:linear-gradient(135deg,#7c4dff,#4b2fd0)!important;color:#fff!important}
 .mxdt .mxdt-b.b{background:#e8f7ec!important;color:#17692f!important;border-color:#7fcf98!important}
 .mxdt .mxdt-b.c{background:#fff!important;color:#4b2fd0!important;border-color:#cdbfff!important;font-weight:700}
@@ -209,7 +226,7 @@ fetch(location.href,{method:"POST",body:f,credentials:"same-origin"}).then(funct
  function fit(){if(!IF)return;try{var d=IF.contentDocument;if(!d||!d.documentElement)return;var h=d.documentElement.offsetHeight||d.documentElement.scrollHeight;IF.style.height=Math.max(320,h+6)+"px"}catch(x){IF.style.height="75vh"}}
  function oeffne(){if(!FR||!IF)return;R.classList.add("mxdt-fr");FR.hidden=false;if(!IF.getAttribute("src")){IF.setAttribute("src",IF.getAttribute("data-src"))}if(ANS){akt("ansehen",function(){})}try{FR.scrollIntoView({block:"start"})}catch(x){}}
  function schliessen(){R.classList.remove("mxdt-fr");if(FR)FR.hidden=true}
-if(IF){IF.addEventListener("load",function(){try{var w=IF.contentWindow,dc=IF.contentDocument;if(w&&dc&&dc.body&&w.location.href.indexOf("http")===0&&w.location.search.indexOf("dlf=")<0&&!/mxdt-schlank/.test(dc.body.className)){var u=new URL(w.location.href);u.searchParams.set("dlf","1");w.location.replace(u.toString());return}}catch(x){}fit();status(function(d){if(!d)return;titel(d.t);if(d.ok&&!ANS){fertig()}})});setInterval(function(){if(FR&&!FR.hidden)fit()},700)}
+if(IF){IF.addEventListener("load",function(){try{var w=IF.contentWindow,dc=IF.contentDocument;if(w&&dc&&dc.body&&w.location.href.indexOf("http")===0&&w.location.search.indexOf("dlf=")<0&&!/mxdt-schlank/.test(dc.body.className)){var u=new URL(w.location.href);u.searchParams.set("dlf","1");w.location.replace(u.toString());return}}catch(x){}fit();setTimeout(function(){try{var d2=IF.contentDocument,fl=FR.querySelector(".mxdt-fl");if(fl&&(!d2||!d2.body||(d2.body.innerText||"").trim().length<20)){fl.classList.add("leer")}}catch(x){}},2500);status(function(d){if(!d)return;titel(d.t);if(d.ok&&!ANS){fertig()}})});setInterval(function(){if(FR&&!FR.hidden)fit()},700)}
 R.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-a]"):null;if(!b||!R.contains(b))return;var a=b.getAttribute("data-a");
 if(a==="weg"){try{navigator.sendBeacon(U,fd({action:"mxdl_akt",n:N,w:"weg",i:ID}))}catch(x){}return}
 e.preventDefault();if(R.classList.contains("mxdt-wait"))return;
@@ -218,6 +235,7 @@ else if(a==="ffertig"){R.classList.add("mxdt-wait");status(function(d){if(d&&d.o
 else if(a==="skip"){los(b.getAttribute("data-w")||"sp")}
 else if(a==="zurueck"||a==="neu"){los(a)}
 else if(a==="plus"){if(ART==="plus_z"){plusZ()}else{plusPr()}}
+else if(a==="jsave"){var ta=R.querySelector(".mxdt-ta"),tx=(ta&&ta.value||"").trim();if(!tx){if(ta)ta.focus();return}if(ERR)ERR.hidden=true;R.classList.add("mxdt-wait");var cb=R.querySelector(".mxdt-cb input");post({action:"mxdl_journal",n:N,i:ID,text:tx,geteilt:cb&&cb.checked?1:0},function(d){if(d){fertig()}else{fehler()}})}
 else if(a==="frame"){oeffne()}
 else if(a==="fzu"){schliessen()}
 })})();</script>
@@ -265,9 +283,11 @@ function mxdl_html( $uid ) {
 		$attr .= ' data-z="' . esc_attr( $zs ) . '" data-zn="' . esc_attr( wp_create_nonce( 'mxz_plus' ) ) . '"' . ( 'minuten' === $cz['art'] ? ' data-zw="5"' : '' );
 		$zz = '<p class="mxdt-zz">Heute: <b data-hz>' . (int) ( $st['heute'] ?? 0 ) . '</b>' . ( 'minuten' === $cz['art'] ? ' Min.' : '' ) . '</p>';
 	}
+	if ( 'journal' === $art ) { $zz = '<textarea class="mxdt-ta" rows="5" maxlength="5000" placeholder="Dein Journaleintrag für heute …"></textarea><label class="mxdt-cb"><input type="checkbox"> Mit der Community teilen</label>'; }
 	$sk = 1 === $pass ? array( 'sp', 'Später' ) : array( 'nein', 'Heute nicht' );
 	$karte = '<div class="mxdt-k"><span class="mxdt-g">' . esc_html( $x['g'] . ( ! empty( $x['zt'] ) ? ' · ' . mxdl_slots()[ $x['zt'] ] : '' ) ) . '</span><p class="mxdt-t">' . esc_html( $x['t'] ) . '</p>' . $zz . '<div class="mxdt-ak">';
 	if ( 'plus_pr' === $art || 'plus_z' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="plus">' . esc_html( $knopf ) . '</button>'; }
+	elseif ( 'journal' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="jsave">' . esc_html( $knopf ) . '</button>'; }
 	elseif ( 'haken' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="done">' . esc_html( $knopf ) . '</button>'; }
 	elseif ( 'seite' === $art ) { $karte .= '<a class="mxdt-b a" data-a="weg" href="' . esc_url( add_query_arg( 'dl', '1', $x['u'] ) ) . '">' . esc_html( $knopf ) . '</a>'; }
 	else { $karte .= '<button type="button" class="mxdt-b a" data-a="frame">' . esc_html( $knopf ) . '</button>'; }
