@@ -84,6 +84,8 @@ function mxdl_art( $x ) {
 	if ( false !== strpos( (string) ( $x['u'] ?? '' ), 'ansicht=privat' ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
 	if ( 'wb_woche' === ( $x['sid'] ?? '' ) && function_exists( 'mxco_stand' ) && function_exists( 'mxco_t' ) ) { return array( 'journal', '✓ Eintragen', '' ); }
 	if ( 'Wandel' === ( $x['g'] ?? '' ) || ( 'Klartraum' === ( $x['g'] ?? '' ) && 0 === strpos( (string) ( $x['t'] ?? '' ), 'Weiter mit Luna' ) ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
+	// Seiten im eingebetteten Fenster bleiben in der App leer (der Rahmen bekommt dort die Anmeldung nicht mit): alles öffnet als eigene Seite mit Knopf „Zurück zum Durchlauf“.
+	if ( ! apply_filters( 'mxdl_fenster', false ) ) { return array( 'seite', mxdl_ansehen( $x ) ? 'Jetzt ansehen' : 'Jetzt machen', '' ); }
 	return array( 'fenster', mxdl_ansehen( $x ) ? 'Jetzt ansehen' : 'Jetzt machen', '' );
 }
 // Reine "Ansehen"-Punkte gelten als erledigt, sobald man sie öffnet
@@ -236,7 +238,7 @@ fetch(location.href,{method:"POST",body:f,credentials:"same-origin"}).then(funct
  function schliessen(){R.classList.remove("mxdt-fr");if(FR)FR.hidden=true}
 if(IF){IF.addEventListener("load",function(){try{var w=IF.contentWindow,dc=IF.contentDocument;if(w&&dc&&dc.body&&w.location.href.indexOf("http")===0&&w.location.search.indexOf("dlf=")<0&&!/mxdt-schlank/.test(dc.body.className)){var u=new URL(w.location.href);u.searchParams.set("dlf","1");w.location.replace(u.toString());return}}catch(x){}fit();setTimeout(function(){try{var d2=IF.contentDocument,fl=FR.querySelector(".mxdt-fl");if(fl&&(!d2||!d2.body||(d2.body.innerText||"").trim().length<20)){fl.classList.add("leer")}}catch(x){}},2500);status(function(d){if(!d)return;titel(d.t);if(d.ok&&!ANS){fertig()}})});setInterval(function(){if(FR&&!FR.hidden)fit()},700)}
 R.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-a]"):null;if(!b||!R.contains(b))return;var a=b.getAttribute("data-a");
-if(a==="weg"){try{navigator.sendBeacon(U,fd({action:"mxdl_akt",n:N,w:"weg",i:ID}))}catch(x){}return}
+if(a==="weg"){try{navigator.sendBeacon(U,fd({action:"mxdl_akt",n:N,w:ANS?"ansehen":"weg",i:ID}))}catch(x){}return}
 e.preventDefault();if(R.classList.contains("mxdt-wait"))return;
 if(a==="done"){los("done")}
 else if(a==="ffertig"){R.classList.add("mxdt-wait");status(function(d){if(d&&d.ok){fertig()}else{R.classList.remove("mxdt-wait");los("done")}})}
