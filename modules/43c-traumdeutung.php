@@ -37,7 +37,7 @@ function mxtd_block( $rows, $budget = 70000 ) {
 	$wl = function_exists( 'mxtr_wann' ) ? mxtr_wann() : array(); $o = array();
 	foreach ( $rows as $r ) {
 		$t = strtotime( $r->tag . ' 12:00:00 UTC' ); $kop = ( $t ? gmdate( 'j.n.Y', $t ) : $r->tag ) . ' · ' . ( $wl[ $r->wann ] ?? $r->wann ) . ( 0 === strpos( (string) $r->art, 'hypno' ) ? ' · Hypnagog' : '' ) . ( '' !== (string) $r->essenz ? ' · Essenz: ' . $r->essenz : '' );
-		$o[] = '[#' . (int) $r->id . ' · ' . $kop . "]\n" . mb_substr( trim( (string) $r->text ), 0, $je );
+		$o[] = '[' . $kop . "]\n" . mb_substr( trim( (string) $r->text ), 0, $je );
 	}
 	return array( implode( "\n\n---\n\n", $o ), count( $rows ) );
 }
@@ -61,11 +61,8 @@ add_action( 'wp_ajax_mxtd_glossar', function () {
 	update_user_meta( get_current_user_id(), 'mxtd_glossar', mb_substr( sanitize_textarea_field( wp_unslash( $_POST['g'] ?? '' ) ), 0, 3000 ) ); wp_send_json_success();
 } );
 
-add_action( 'wp_ajax_mxtd_frage', function () {
-	check_ajax_referer( 'mxtd', 'n' ); if ( ! mxtd_ok() ) { wp_send_json_error( 'Nur für Administratoren.' ); }
-	$uid = get_current_user_id(); $q = trim( mb_substr( sanitize_textarea_field( wp_unslash( $_POST['q'] ?? '' ) ), 0, 1500 ) );
-	if ( '' === $q ) { wp_send_json_error( 'Bitte schreibe eine Frage.' ); }
-	$hist = json_decode( (string) wp_unslash( $_POST['h'] ?? '[]' ), true ); $hist = is_array( $hist ) ? array_slice( $hist, -8 ) : array(); $msgs = array();
+function mxtd_arbeit( $uid, $q, $hraw ) {
+	$hist = json_decode( (string) $hraw, true ); $hist = is_array( $hist ) ? array_slice( $hist, -8 ) : array(); $msgs = array();
 	foreach ( $hist as $m ) { $r = ( $m['r'] ?? '' ) === 'a' ? 'assistant' : 'user'; $t = trim( mb_substr( (string) ( $m['t'] ?? '' ), 0, 4000 ) ); if ( '' !== $t ) { if ( $msgs && $msgs[ count( $msgs ) - 1 ]['role'] === $r ) { continue; } $msgs[] = array( 'role' => $r, 'content' => $t ); } }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
@@ -79,14 +76,14 @@ add_action( 'wp_ajax_mxtd_frage', function () {
 		. "von/bis nur setzen, wenn ein Zeitraum genannt wird. art nur setzen, wenn ausdrücklich nur Hypnagog-Erlebnisse oder nur normale Träume gemeint sind.\n"
 		. ( '' !== trim( $glossar ) ? "Glossar der Person (eigene Kürzel und Begriffe):\n" . $glossar : '' );
 	$m1 = array_slice( $msgs, -2 ); if ( $m1 && 'user' !== $m1[0]['role'] ) { array_shift( $m1 ); } $m1[] = array( 'role' => 'user', 'content' => $q );
-	list( $ok1, $o1 ) = mxtd_ki( $s1, $m1, 500 ); if ( ! $ok1 ) { wp_send_json_error( is_string( $o1 ) ? $o1 : 'Die KI ist gerade nicht erreichbar.' ); }
+	list( $ok1, $o1 ) = mxtd_ki( $s1, $m1, 500 ); if ( ! $ok1 ) { return array( 'ok' => false, 'd' => is_string( $o1 ) ? $o1 : 'Die KI ist gerade nicht erreichbar.' ); }
 	$f = mxtd_json( $o1 ); $folge = ! empty( $f['folge'] ) && is_array( get_transient( $key ) ); $gesamt = 0;
 	if ( $folge ) {
 		global $wpdb; $ids = array_map( 'intval', (array) get_transient( $key ) ); $ids = array_slice( $ids, 0, 400 );
 		$rows = $ids ? (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, tag, wann, art, essenz, tags, text FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') ORDER BY tag DESC, id DESC', array_merge( array( $uid ), $ids ) ) ) : array();
 		$gesamt = count( $rows );
 	} else { list( $rows, $gesamt ) = mxtd_suche( $uid, $f, ! empty( $f['alle'] ) ); }
-	if ( ! $rows ) { wp_send_json_success( array( 'a' => 'Dazu habe ich keine passenden Träume gefunden. Suchbegriffe: ' . implode( ', ', array_map( 'strval', (array) ( $f['begriffe'] ?? array() ) ) ) . '. Magst du die Frage anders formulieren oder ein Kürzel im Glossar ergänzen?', 'info' => '0 Träume gefunden' ) ); }
+	if ( ! $rows ) { return array( 'ok' => true, 'd' => array( 'a' => 'Dazu habe ich keine passenden Träume gefunden. Suchbegriffe: ' . implode( ', ', array_map( 'strval', (array) ( $f['begriffe'] ?? array() ) ) ) . '. Magst du die Frage anders formulieren oder ein Kürzel im Glossar ergänzen?', 'info' => '0 Träume gefunden' ) ); }
 	list( $block, $gezeigt ) = mxtd_block( $rows ); set_transient( $key, array_map( function ( $r ) { return (int) $r->id; }, array_slice( $rows, 0, 400 ) ), 3 * HOUR_IN_SECONDS );
 	// Schritt 2: Deutung
 	$sys = "Du bist Traum-Deuterin und Gesprächspartnerin für {{NAME}}, die seit vielen Jahren Bewusstseinsforschung betreibt (Klarträume, Hypnagogie, Astralreisen; Matrixxer Academy). Du bekommst Auszüge aus {{NAME}}s privatem Traumjournal und eine Frage dazu.\n"
@@ -94,12 +91,38 @@ add_action( 'wp_ajax_mxtd_frage', function () {
 		. "- Beziehe dich konkret auf die gelieferten Träume (Datum nennen, kurz zitieren). Erfinde nichts, was nicht in den Auszügen steht.\n"
 		. "- Deutungen sind Angebote, keine Tatsachen: nenne bei Bedarf 2 bis 3 mögliche Lesarten (symbolisch, emotional, im Kontext von {{NAME}}s Leben und eigenen Begriffen) und frage am Ende höchstens eine passende Rückfrage.\n"
 		. "- Bei Fragen nach Mustern, Häufigkeit oder Entwicklung (z. B. Beziehungsstatus, Gefühle, wiederkehrende Personen oder Symbole): ordne zeitlich, benenne Veränderungen und Wiederholungen und sage ehrlich, wenn die Auswahl dafür zu klein oder zu begrenzt ist.\n"
-		. "- Keine medizinischen oder psychiatrischen Diagnosen, keine Vorhersagen der Zukunft.\n- Halte dich kompakt: kurze Absätze, wenige Listen.";
+		. "- Keine medizinischen oder psychiatrischen Diagnosen, keine Vorhersagen der Zukunft.\n- Halte dich kompakt (höchstens etwa 450 Wörter), kurze Absätze, wenige Listen, und schließe die Antwort immer vollständig ab. Nenne keine Nummern oder IDs, nur Datumsangaben.";
 	$var = ( '' !== trim( $glossar ) ? "Eigene Kürzel und Begriffe von {{NAME}} (Glossar):\n" . $glossar . "\n\n" : '' ) . 'Auswahl: ' . $gesamt . ' passende Einträge im Journal gefunden, ' . $gezeigt . ' davon unten gezeigt' . ( $gezeigt < $gesamt ? ' (die neuesten; ältere waren aus Platzgründen nicht dabei)' : '' ) . '.';
 	$m2 = $msgs; $m2[] = array( 'role' => 'user', 'content' => "TRÄUME AUS DEM JOURNAL:\n\n" . $block . "\n\n=====\nFRAGE:\n" . $q );
-	list( $ok2, $o2 ) = mxtd_ki( array( $sys, $var ), $m2, 2200 ); if ( ! $ok2 ) { wp_send_json_error( is_string( $o2 ) ? $o2 : 'Die KI ist gerade nicht erreichbar.' ); }
+	list( $ok2, $o2 ) = mxtd_ki( array( $sys, $var ), $m2, 3200 ); if ( ! $ok2 ) { return array( 'ok' => false, 'd' => is_string( $o2 ) ? $o2 : 'Die KI ist gerade nicht erreichbar.' ); }
 	$info = '🔎 ' . $gesamt . ' passende Einträge' . ( $gezeigt < $gesamt ? ', ' . $gezeigt . ' gezeigt' : '' ) . ( $folge ? ' (wie zuvor)' : '' );
-	wp_send_json_success( array( 'a' => (string) $o2, 'info' => $info ) );
+	return array( 'ok' => true, 'd' => array( 'a' => (string) $o2, 'info' => $info ) );
+}
+
+/** Antwort an den Browser schicken und danach im Hintergrund weiterarbeiten (die Deutung kann laenger dauern als die Zeitgrenze von Server/App). */
+function mxtd_senden_und_weiter( $json ) {
+	ignore_user_abort( true ); if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 240 ); }
+	if ( ! headers_sent() ) { header( 'Content-Type: application/json; charset=' . get_option( 'blog_charset' ) ); header( 'Content-Length: ' . strlen( $json ) ); header( 'Connection: close' ); }
+	echo $json; while ( ob_get_level() > 0 ) { @ob_end_flush(); } flush();
+	if ( function_exists( 'fastcgi_finish_request' ) ) { fastcgi_finish_request(); } elseif ( function_exists( 'litespeed_finish_request' ) ) { litespeed_finish_request(); }
+}
+add_action( 'wp_ajax_mxtd_frage', function () {
+	check_ajax_referer( 'mxtd', 'n' ); if ( ! mxtd_ok() ) { wp_send_json_error( 'Nur für Administratoren.' ); }
+	$uid = get_current_user_id(); $q = trim( mb_substr( sanitize_textarea_field( wp_unslash( $_POST['q'] ?? '' ) ), 0, 1500 ) );
+	if ( '' === $q ) { wp_send_json_error( 'Bitte schreibe eine Frage.' ); }
+	$job = wp_generate_password( 12, false ); $hraw = (string) wp_unslash( $_POST['h'] ?? '[]' ); $k = 'mxtd_job_' . $uid . '_' . $job;
+	set_transient( $k, array( 's' => 'lauft' ), 30 * MINUTE_IN_SECONDS );
+	mxtd_senden_und_weiter( wp_json_encode( array( 'success' => true, 'data' => array( 'job' => $job ) ) ) );
+	$r = mxtd_arbeit( $uid, $q, $hraw ); set_transient( $k, array( 's' => $r['ok'] ? 'fertig' : 'fehler', 'd' => $r['d'] ), 30 * MINUTE_IN_SECONDS );
+	exit;
+} );
+add_action( 'wp_ajax_mxtd_ergebnis', function () {
+	check_ajax_referer( 'mxtd', 'n' ); if ( ! mxtd_ok() ) { wp_send_json_error( 'Nur für Administratoren.' ); }
+	$uid = get_current_user_id(); $job = preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_POST['job'] ?? '' ) ); $x = get_transient( 'mxtd_job_' . $uid . '_' . $job );
+	if ( ! is_array( $x ) ) { wp_send_json_error( 'Die Anfrage ist nicht mehr da. Bitte noch einmal fragen.' ); }
+	if ( 'fertig' === $x['s'] ) { delete_transient( 'mxtd_job_' . $uid . '_' . $job ); wp_send_json_success( $x['d'] ); }
+	if ( 'fehler' === $x['s'] ) { delete_transient( 'mxtd_job_' . $uid . '_' . $job ); wp_send_json_error( is_string( $x['d'] ) ? $x['d'] : 'Das hat nicht geklappt.' ); }
+	wp_send_json_success( array( 'wartet' => 1 ) );
 } );
 
 function mxtd_panel( $uid ) {
@@ -118,7 +141,10 @@ function mxtd_panel( $uid ) {
 		. 'function add(c,t,raw){var d=document.createElement("div");d.className="mxtd-m "+c;d.innerHTML=raw?t:fmt(t);L.appendChild(d);d.scrollIntoView({block:"nearest"});return d}'
 		. 'function post(d,cb){var f=new FormData();for(var k in d)f.append(k,d[k]);f.append("n",N);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(cb).catch(function(){cb({success:false,data:"Verbindung unterbrochen. Bitte nochmal versuchen."})})}'
 		. 'B.onclick=function(){var q=Q.value.trim();if(!q||B.disabled)return;var u=add("mxtd-u",q);Q.value="";B.disabled=true;var w=add("mxtd-a","🔮 Ich suche die passenden Träume und denke nach … (das kann etwas dauern)",true);'
-		. 'post({action:"mxtd_frage",q:q,h:JSON.stringify(H)},function(r){B.disabled=false;w.remove();if(r&&r.success){H.push({r:"u",t:q});H.push({r:"a",t:r.data.a});add("mxtd-a",r.data.a);if(r.data.info){var i=document.createElement("div");i.className="mxtd-i";i.textContent=r.data.info;L.appendChild(i)}}else{u.remove();Q.value=q;add("mxtd-a","⚠️ "+esc((r&&r.data)||"Das hat nicht geklappt.")+" Deine Frage steht wieder im Feld.",true)}})};'
+		. 'post({action:"mxtd_frage",q:q,h:JSON.stringify(H)},function(r){if(!(r&&r.success&&r.data&&r.data.job)){fin(r)}else{poll(r.data.job,0)}});'
+		. 'function fin(r){B.disabled=false;w.remove();if(r&&r.success){H.push({r:"u",t:q});H.push({r:"a",t:r.data.a});add("mxtd-a",r.data.a);if(r.data.info){var i=document.createElement("div");i.className="mxtd-i";i.textContent=r.data.info;L.appendChild(i)}}else{u.remove();Q.value=q;add("mxtd-a","⚠️ "+esc((r&&r.data)||"Das hat nicht geklappt.")+" Deine Frage steht wieder im Feld.",true)}}'
+		. 'function poll(j,k){setTimeout(function(){post({action:"mxtd_ergebnis",job:j},function(r){if(r&&r.success&&r.data&&r.data.wartet){if(k>90){fin({success:false,data:"Das dauert ungewöhnlich lange."})}else{poll(j,k+1)}}else if(r&&r.data&&r.data.connection){poll(j,k+1)}else{fin(r)}})},3000)}'
+		. '};'
 		. 'document.getElementById("mxtd-neu").onclick=function(){H=[];L.innerHTML=""};'
 		. 'var G=document.getElementById("mxtd-gl"),S=document.getElementById("mxtd-gs");G.onchange=function(){S.textContent="Speichere …";post({action:"mxtd_glossar",g:G.value},function(r){S.textContent=r&&r.success?"✅ Gespeichert":"⚠️ Nicht gespeichert"})};'
 		. '})();</script>';
