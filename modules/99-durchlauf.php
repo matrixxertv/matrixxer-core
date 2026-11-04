@@ -80,6 +80,8 @@ function mxdl_art( $x ) {
 	if ( $cz && in_array( $cz['art'], array( 'tipp', 'minuten' ), true ) ) { return array( 'plus_z', 'minuten' === $cz['art'] ? '+5 Min. eintragen' : '+1 eintragen', $sl ); }
 	if ( isset( $x['pr'] ) ) { return array( 'haken', '✓ Gemacht', '' ); }
 	if ( 'st_heute' === ( $x['sid'] ?? '' ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
+	// Stimmung und Logbuch (privates Logbuch) bleiben im Fenster leer, vor allem in der App: eigene Seite mit Knopf „Zurück zum Durchlauf“
+	if ( false !== strpos( (string) ( $x['u'] ?? '' ), 'ansicht=privat' ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
 	if ( 'wb_woche' === ( $x['sid'] ?? '' ) && function_exists( 'mxco_stand' ) && function_exists( 'mxco_t' ) ) { return array( 'journal', '✓ Eintragen', '' ); }
 	if ( 'Wandel' === ( $x['g'] ?? '' ) || ( 'Klartraum' === ( $x['g'] ?? '' ) && 0 === strpos( (string) ( $x['t'] ?? '' ), 'Weiter mit Luna' ) ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
 	return array( 'fenster', mxdl_ansehen( $x ) ? 'Jetzt ansehen' : 'Jetzt machen', '' );
