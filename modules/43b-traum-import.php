@@ -19,6 +19,10 @@ function mxti_jahr( $y ) { $y = (int) $y; return $y < 100 ? 2000 + $y : $y; }
 function mxti_kopf( $zeile, $notiz_jahr = 0 ) {
 	$z = trim( preg_replace( '/^[#*\s]+|[*\s]+$/u', '', (string) $zeile ) );
 	if ( '' === $z ) { return null; }
+	// 2026-10-17 (ISO, + Rest)
+	if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})(?!\d)(.*)$/u', $z, $m ) ) {
+		return array( 'tag' => $m[1] . '-' . $m[2] . '-' . $m[3], 'ungefaehr' => false, 'label' => $m[3] . '.' . $m[2] . '.' . $m[1], 'rest' => trim( $m[4], " \t-–:" ), 'gueltig' => checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) );
+	}
 	// 17.10.2026 / 3.7.26 (+ Rest)
 	if ( preg_match( '/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4}|\d{2})(?!\d)(.*)$/u', $z, $m ) ) {
 		$tag = sprintf( '%04d-%02d-%02d', mxti_jahr( $m[3] ), (int) $m[2], (int) $m[1] );
@@ -123,6 +127,43 @@ function mxti_parse( $text, $heute = '' ) {
 	return array( 'titel' => $titel, 'eintraege' => $out, 'warn' => $warn );
 }
 
+/** CSV -> Text im Importformat (Datum-Zeile, Text darunter). Rueckgabe: array( text, warnungen ). */
+function mxti_csv_zu_text( $raw ) {
+	$raw = (string) $raw; $w = array(); $first = strtok( $raw, "\n" ); $d = ';'; $best = -1;
+	foreach ( array( ';', ',', "\t" ) as $c ) { $n = substr_count( (string) $first, $c ); if ( $n > $best ) { $best = $n; $d = $c; } }
+	$fh = fopen( 'php://memory', 'r+' ); fwrite( $fh, $raw ); rewind( $fh ); $rows = array();
+	while ( false !== ( $r = fgetcsv( $fh, 0, $d ) ) ) { if ( $r === array( null ) ) { continue; } $rows[] = array_map( function ( $x ) { return trim( (string) $x ); }, $r ); }
+	fclose( $fh ); if ( ! $rows ) { return array( '', array( 'Die CSV-Datei ist leer.' ) ); }
+	$namen = array( 'datum' => 'd', 'date' => 'd', 'tag' => 'd', 'text' => 't', 'traum' => 't', 'beschreibung' => 't', 'eintrag' => 't', 'inhalt' => 't', 'notiz' => 't', 'art' => 'a', 'typ' => 'a', 'type' => 'a', 'titel' => 'e', 'essenz' => 'e', 'überschrift' => 'e', 'ueberschrift' => 'e' );
+	$map = array(); foreach ( $rows[0] as $i => $c ) { $k = mxti_low( $c ); if ( isset( $namen[ $k ] ) && ! isset( $map[ $namen[ $k ] ] ) ) { $map[ $namen[ $k ] ] = $i; } }
+	if ( isset( $map['d'] ) ) { array_shift( $rows ); } else { $map = array( 'd' => 0, 't' => 1 ); $w[] = 'Keine Spaltenüberschriften erkannt: Spalte 1 = Datum, Spalte 2 = Text angenommen.'; }
+	if ( ! isset( $map['t'] ) ) { return array( '', array( 'In der CSV fehlt eine Spalte „Text“ (oder „Traum“).' ) ); }
+	$o = array(); $nr = 1;
+	foreach ( $rows as $r ) {
+		$nr++; $dt = $r[ $map['d'] ] ?? ''; $tx = $r[ $map['t'] ] ?? ''; if ( '' === $dt && '' === $tx ) { continue; }
+		if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})/', $dt, $m ) ) { $dt = $m[3] . '.' . $m[2] . '.' . $m[1]; }
+		if ( ! mxti_kopf( $dt, 0 ) ) { $w[] = 'Zeile ' . $nr . ': Datum „' . mb_substr( $dt, 0, 30 ) . '“ nicht erkannt – Zeile übersprungen.'; continue; }
+		$art = isset( $map['a'] ) ? mxti_low( $r[ $map['a'] ] ?? '' ) : ''; $es = isset( $map['e'] ) ? trim( $r[ $map['e'] ] ?? '' ) : '';
+		$o[] = $dt . ( false !== strpos( $art, 'hypnag' ) ? ' Hypnagog' : '' ) . ( false !== strpos( $art, 'mittag' ) ? ' Mittagsschlaf' : '' ) . ( '' !== $es ? ' (' . str_replace( array( '(', ')' ), '', $es ) . ')' : '' ) . "\n" . $tx;
+	}
+	return array( implode( "\n\n", $o ), $w );
+}
+/** Liest eine hochgeladene TXT-/CSV-Datei. Rueckgabe: array( text, warnungen ) oder array( null, Fehlertext ). */
+function mxti_datei_lesen() {
+	$f = $_FILES['datei'] ?? null; if ( ! is_array( $f ) || empty( $f['tmp_name'] ) || UPLOAD_ERR_OK !== (int) $f['error'] ) { return array( '', array() ); }
+	$name = sanitize_file_name( (string) $f['name'] ); $ext = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
+	if ( ! in_array( $ext, array( 'txt', 'csv', 'md' ), true ) ) { return array( null, 'Dieses Dateiformat wird noch nicht gelesen. Bitte eine .txt- oder .csv-Datei hochladen.' ); }
+	if ( (int) $f['size'] > 3 * MB_IN_BYTES ) { return array( null, 'Die Datei ist größer als 3 MB.' ); }
+	$raw = (string) file_get_contents( $f['tmp_name'] );
+	if ( 0 === strpos( $raw, "\xFF\xFE" ) || 0 === strpos( $raw, "\xFE\xFF" ) ) { $raw = function_exists( 'mb_convert_encoding' ) ? mb_convert_encoding( $raw, 'UTF-8', 'UTF-16' ) : $raw; }
+	$raw = preg_replace( '/^\xEF\xBB\xBF/', '', $raw );
+	if ( function_exists( 'mb_check_encoding' ) && ! mb_check_encoding( $raw, 'UTF-8' ) ) { $raw = mb_convert_encoding( $raw, 'UTF-8', 'Windows-1252' ); }
+	$titel = trim( preg_replace( '/[-_]+/', ' ', pathinfo( $name, PATHINFO_FILENAME ) ) );
+	if ( 'csv' === $ext ) { list( $t, $w ) = mxti_csv_zu_text( $raw ); return array( ( '' !== $titel ? $titel . "\n\n" : '' ) . $t, $w ); }
+	$z1 = ''; foreach ( explode( "\n", str_replace( "\r", '', $raw ) ) as $ln ) { if ( '' !== trim( $ln ) ) { $z1 = trim( $ln ); break; } }
+	return array( ( $z1 && mxti_kopf( preg_replace( '/^[-*•]\s*\[[ xX]?\]\s*/u', '', $z1 ), 0 ) && '' !== $titel ? $titel . "\n\n" : '' ) . $raw, array() );
+}
+
 function mxti_key( $uid ) { return 'mxti_' . (int) $uid; }
 function mxti_back( $args = array() ) {
 	$u = function_exists( 'mxnl_url' ) ? mxnl_url( 'traum' ) : mxco_url( array( 'ansicht' => 'traum' ) );
@@ -131,8 +172,9 @@ function mxti_back( $args = array() ) {
 
 add_action( 'admin_post_mxti_vorschau', function () {
 	mxco_need_login(); if ( ! mxti_ok() ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxti_vorschau' );
-	$t = (string) wp_unslash( $_POST['t'] ?? '' ); $t = function_exists( 'wp_check_invalid_utf8' ) ? wp_check_invalid_utf8( $t ) : $t;
-	$p = mxti_parse( mb_substr( $t, 0, 400000 ) ); $max = 150;
+	list( $ft, $fw ) = mxti_datei_lesen(); if ( null === $ft ) { set_transient( mxti_key( get_current_user_id() ) . '_err', (string) $fw, 300 ); mxti_back( array( 'imp' => 4 ) ); }
+	$t = '' !== trim( (string) $ft ) ? $ft : (string) wp_unslash( $_POST['t'] ?? '' ); $t = function_exists( 'wp_check_invalid_utf8' ) ? wp_check_invalid_utf8( $t ) : $t;
+	$p = mxti_parse( mb_substr( $t, 0, 400000 ) ); $max = 150; $p['warn'] = array_merge( (array) $fw, $p['warn'] );
 	if ( count( $p['eintraege'] ) > $max ) { $p['warn'][] = 'Es wurden mehr als ' . $max . ' Einträge erkannt. Gezeigt werden die ersten ' . $max . ' – den Rest bitte in einem zweiten Durchgang einfügen.'; $p['eintraege'] = array_slice( $p['eintraege'], 0, $max ); }
 	$uid = get_current_user_id(); delete_transient( mxti_key( $uid ) . '_res' ); set_transient( mxti_key( $uid ), $p, 2 * HOUR_IN_SECONDS );
 	mxti_back( array( 'imp' => 1 ) );
@@ -168,26 +210,12 @@ add_action( 'admin_post_mxti_speichern', function () {
 	mxti_back( array( 'imp' => 2 ) );
 } );
 
-function mxti_heute_rows( $uid ) {
-	global $wpdb; $h = current_time( 'Y-m-d' );
-	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, tag, wann, LEFT(text,70) AS kurz FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND datum>=%s AND tag<%s ORDER BY tag DESC, id DESC LIMIT 300', $uid, $h . ' 00:00:00', $h ) );
-}
-add_action( 'admin_post_mxti_loeschen', function () {
-	mxco_need_login(); if ( ! mxti_ok() ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxti_loeschen' );
-	global $wpdb; $uid = get_current_user_id(); $ok = array(); foreach ( mxti_heute_rows( $uid ) as $r ) { $ok[ (int) $r->id ] = $r->tag; }
-	$n = 0; $tage = array();
-	foreach ( array_map( 'intval', (array) ( $_POST['del'] ?? array() ) ) as $id ) { if ( isset( $ok[ $id ] ) ) { $wpdb->delete( mxtr_t( 'seq' ), array( 'id' => $id, 'user_id' => $uid ) ); $tage[ $ok[ $id ] ] = 1; $n++; } }
-	foreach ( array_keys( $tage ) as $t ) { mxtr_seq_sync( $uid, $t ); }
-	set_transient( mxti_key( $uid ) . '_res', array( 'neu' => 0, 'geloescht' => $n, 'dupl' => 0, 'aus' => 0, 'ohne' => 0 ), HOUR_IN_SECONDS );
-	mxti_back( array( 'imp' => 3 ) );
-} );
-
 function mxti_panel( $uid ) {
 	if ( ! mxti_ok() ) { return ''; }
 	$post = esc_url( admin_url( 'admin-post.php' ) ); $p = get_transient( mxti_key( $uid ) ); $res = get_transient( mxti_key( $uid ) . '_res' );
 	$h = '<div id="mxti" class="mxk-card" style="border:2px solid #5b34d1;margin:16px 0"><h3 style="margin-top:0">📥 Träume importieren <span class="mxk-small">(nur für dich als Admin)</span></h3>';
+	$err = get_transient( mxti_key( $uid ) . '_err' ); if ( $err ) { delete_transient( mxti_key( $uid ) . '_err' ); $h .= '<p style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:8px 12px">⚠️ ' . esc_html( $err ) . '</p>'; }
 	if ( is_array( $res ) && ! is_array( $p ) ) {
-		if ( isset( $res['geloescht'] ) ) { $h .= '<div style="background:#ecfdf3;border:1px solid #86efac;border-radius:12px;padding:12px 14px;margin:8px 0">🗑️ <b>' . (int) $res['geloescht'] . ' Einträge gelöscht.</b></div>'; } else
 		$h .= '<div style="background:#ecfdf3;border:1px solid #86efac;border-radius:12px;padding:12px 14px;margin:8px 0">✅ <b>' . (int) $res['neu'] . ' Einträge neu gespeichert.</b>'
 			. ( ! empty( $res['akt'] ) ? '<br>' . (int) $res['akt'] . ' vorhandene Einträge auf Sequenzen umgestellt (nicht doppelt angelegt).' : '' ) . ( $res['dupl'] ? '<br>' . (int) $res['dupl'] . ' schon vorhanden (übersprungen).' : '' ) . ( $res['aus'] ? '<br>' . (int) $res['aus'] . ' bewusst nicht importiert.' : '' ) . ( $res['ohne'] ? '<br>⚠️ ' . (int) $res['ohne'] . ' ohne gültiges Datum übersprungen.' : '' ) . '</div>';
 	}
@@ -216,19 +244,12 @@ function mxti_panel( $uid ) {
 	} else {
 		$open = isset( $_GET['imp'] ) ? ' open' : '';
 		$h .= '<details' . $open . '><summary style="cursor:pointer;font-weight:600">Eine Notiz einfügen</summary>'
-			. '<p class="mxk-small">Kopiere eine ganze Notiz aus „Notizen“ (die Überschrift der Notiz bitte mitkopieren) und füge sie hier ein. Erkannt werden Datumsüberschriften wie „17.10.2026“, „Juni 2026“ oder „Mitte Juni 2026“. Du siehst zuerst eine Vorschau, gespeichert wird erst nach deiner Bestätigung. Mehrere Notizen: einfach nacheinander importieren.</p>'
-			. '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="mxti_vorschau">' . wp_nonce_field( 'mxti_vorschau', '_wpnonce', true, false )
-			. '<textarea name="t" rows="10" required placeholder="Träume 2026&#10;&#10;17.10.2026&#10;Ich liege bei …" style="width:100%;box-sizing:border-box"></textarea>'
+			. '<p class="mxk-small">Lade eine Textdatei (.txt) oder CSV-Datei hoch oder kopiere eine ganze Notiz aus „Notizen“ (die Überschrift der Notiz bitte mitkopieren) und füge sie hier ein. CSV: Spalten „Datum“ und „Text“, optional „Art“ und „Titel“. Erkannt werden Datumsüberschriften wie „17.10.2026“, „Juni 2026“ oder „Mitte Juni 2026“. Du siehst zuerst eine Vorschau, gespeichert wird erst nach deiner Bestätigung. Mehrere Notizen: einfach nacheinander importieren.</p>'
+			. '<form method="post" enctype="multipart/form-data" action="' . $post . '"><input type="hidden" name="action" value="mxti_vorschau">' . wp_nonce_field( 'mxti_vorschau', '_wpnonce', true, false )
+			. '<p style="margin:8px 0"><b>Datei hochladen</b> <span class="mxk-small">(.txt oder .csv)</span><br><input type="file" name="datei" accept=".txt,.csv,.md,text/plain,text/csv" style="max-width:100%"></p>'
+			. '<p class="mxk-small" style="margin:8px 0 4px">…oder Text einfügen:</p>'
+			. '<textarea name="t" rows="10" placeholder="Träume 2026&#10;&#10;17.10.2026&#10;Ich liege bei …" style="width:100%;box-sizing:border-box"></textarea>'
 			. '<p><button type="submit" class="mxk-btn">Vorschau erstellen</button></p></form></details>';
-		$rows = mxti_heute_rows( $uid );
-		if ( $rows ) {
-			$wl = mxtr_wann();
-			$h .= '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">🗑️ Heute importierte Einträge wieder löschen (' . count( $rows ) . ')</summary>'
-				. '<p class="mxk-small">Gezeigt werden Einträge, die <b>heute</b> angelegt wurden und ein <b>früheres Datum</b> haben (also keine Einträge für heute). Entferne das Häkchen bei allem, was bleiben soll.</p>'
-				. '<form method="post" action="' . $post . '" onsubmit="return confirm(\'Die angehakten Einträge endgültig löschen?\')"><input type="hidden" name="action" value="mxti_loeschen">' . wp_nonce_field( 'mxti_loeschen', '_wpnonce', true, false );
-			foreach ( $rows as $r ) { $t = strtotime( $r->tag . ' 12:00:00 UTC' ); $h .= '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;word-break:break-word"><input type="checkbox" name="del[]" value="' . (int) $r->id . '" checked><span><b>' . esc_html( $t ? gmdate( 'j.n.Y', $t ) : $r->tag ) . '</b> · <span class="mxk-small">' . esc_html( mb_substr( (string) $r->kurz, 0, 70 ) ) . '…</span></span></label>'; }
-			$h .= '<p><button type="submit" class="mxk-btn" style="background:#b91c1c">Angehakte löschen</button></p></form></details>';
-		}
 	}
 	return $h . '</div>';
 }
