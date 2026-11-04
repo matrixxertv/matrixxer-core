@@ -283,7 +283,40 @@ function mxcs_html( $d, $neu_url ) {
 	$h .= '<div class="mxk-card" style="background:#fff;max-width:900px"><h3 style="margin:0 0 6px">Bei welcher Woche stehen die Teilnehmer?</h3><table style="border-collapse:collapse"><thead><tr><th style="text-align:left;padding:4px 18px 4px 0">Woche</th><th style="padding:4px 0">Personen</th></tr></thead><tbody>';
 	foreach ( $v as $w => $n ) { $h .= '<tr><td style="padding:3px 18px 3px 0">Woche ' . (int) $w . '</td><td style="text-align:center">' . (int) $n . '</td></tr>'; }
 	$h .= '</tbody></table><p class="mxk-small" style="margin:8px 0 0">Die Woche schaltet sich auch ohne Aktivität weiter. Sie zeigt, wie lange jemand dabei ist.</p></div>';
+	if ( function_exists( 'mxlz_html' ) ) { $h .= mxlz_html(); }
 	return $h;
+}
+
+// ---------------------------------------------------------------------------
+// Ladezeit je Bereich: wie lange der Server für eine Seite braucht (nur angemeldete Personen, nur Anzeige im Admin)
+// ---------------------------------------------------------------------------
+add_action( 'shutdown', function () {
+	if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! is_user_logged_in() || isset( $_GET['dlf'] ) ) { return; }
+	if ( empty( $_SERVER['REQUEST_TIME_FLOAT'] ) ) { return; }
+	$ms = (int) round( ( microtime( true ) - (float) $_SERVER['REQUEST_TIME_FLOAT'] ) * 1000 ); if ( $ms < 20 || $ms > 120000 ) { return; }
+	$pfad = trim( (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ), '/' );
+	if ( preg_match( '#^(wp-|xmlhttp|feed)#', $pfad ) || false !== strpos( $pfad, 'wp-json' ) ) { return; }
+	$k = isset( $_GET['ansicht'] ) ? 'ansicht=' . sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : ( '' === $pfad ? 'start' : substr( sanitize_text_field( $pfad ), 0, 40 ) );
+	$o = get_option( 'mxlz_zeit', array() ); if ( ! is_array( $o ) ) { $o = array(); }
+	$x = isset( $o[ $k ] ) && is_array( $o[ $k ] ) ? $o[ $k ] : array( 'n' => 0, 'l' => array() );
+	$x['n'] = (int) $x['n'] + 1; $x['l'][] = $ms; $x['l'] = array_slice( $x['l'], -30 );
+	$o[ $k ] = $x; if ( count( $o ) > 60 ) { $o = array_slice( $o, -60, null, true ); }
+	update_option( 'mxlz_zeit', $o, false );
+}, 9999 );
+function mxlz_html() {
+	$o = get_option( 'mxlz_zeit', array() ); if ( ! is_array( $o ) ) { $o = array(); }
+	$nm = array( 'start' => 'Startseite', 'app' => 'App-Start (/app/)', 'ansicht=durchlauf' => 'Tagesritual (Durchlauf)', 'ansicht=privat' => 'Logbuch', 'ansicht=atmen' => 'Atmen', 'ansicht=zaehler' => 'Zähler', 'ansicht=bereich' => 'Beobachter und Bereiche', 'ansicht=wissen' => 'Wissens-KI', 'ansicht=transformation' => 'Wandel', 'ansicht=klartraum' => 'Klartraum', 'ansicht=uebung' => 'Übungen', 'ansicht=traum' => 'Träume', 'ansicht=woche' => 'Wochenprogramm' );
+	$z = array();
+	foreach ( $o as $k => $x ) { $l = array_map( 'intval', (array) ( $x['l'] ?? array() ) ); if ( ! $l ) { continue; } sort( $l ); $z[] = array( $k, (int) round( array_sum( $l ) / count( $l ) ), (int) $l[ (int) floor( count( $l ) / 2 ) ], max( $l ), (int) $x['n'] ); }
+	usort( $z, function ( $a, $b ) { return $b[1] - $a[1]; } );
+	$h = '<div class="mxk-card" style="background:#fff;max-width:900px"><h3 style="margin:0 0 6px">⏱ Ladezeit je Bereich</h3><p class="mxk-small" style="margin:0 0 8px">Wie lange der Server braucht, bis eine Seite fertig ist (angemeldete Personen, die letzten 30 Aufrufe je Bereich). Langsamste zuerst. Die Zeit im Netz und auf dem Handy kommt noch dazu.</p>';
+	if ( ! $z ) { return $h . '<p class="mxk-small">Noch keine Messwerte. Sie füllen sich, sobald Seiten aufgerufen werden.</p></div>'; }
+	$h .= '<table style="border-collapse:collapse;width:100%"><thead><tr><th style="text-align:left;padding:4px 10px 4px 0">Bereich</th><th style="padding:4px 6px">Ø</th><th style="padding:4px 6px">Mitte</th><th style="padding:4px 6px">Längste</th><th style="padding:4px 0">Aufrufe</th></tr></thead><tbody>';
+	foreach ( $z as $r ) {
+		$f = $r[1] < 800 ? '#1f7344' : ( $r[1] < 1600 ? '#8a6100' : '#b3261e' ); $bg = $r[1] < 800 ? '#e4f5ea' : ( $r[1] < 1600 ? '#fff6d6' : '#fde7e5' );
+		$h .= '<tr style="border-top:1px solid #ece8f8"><td style="padding:6px 10px 6px 0">' . esc_html( $nm[ $r[0] ] ?? $r[0] ) . '</td><td style="text-align:center;padding:6px"><span style="background:' . $bg . ';color:' . $f . ';border-radius:8px;padding:2px 8px;font-weight:700">' . esc_html( number_format( $r[1] / 1000, 1, ',', '' ) ) . ' s</span></td><td style="text-align:center;padding:6px">' . esc_html( number_format( $r[2] / 1000, 1, ',', '' ) ) . ' s</td><td style="text-align:center;padding:6px">' . esc_html( number_format( $r[3] / 1000, 1, ',', '' ) ) . ' s</td><td style="text-align:center;padding:6px 0">' . (int) $r[4] . '</td></tr>';
+	}
+	return $h . '</tbody></table><p class="mxk-small" style="margin:8px 0 0">Grün unter 0,8 Sekunden, gelb bis 1,6, rot darüber. Das sind Richtwerte.</p></div>';
 }
 function mxcs_daten_cache( $neu = false ) {
 	$d = get_transient( 'mxcs_cache7' );
