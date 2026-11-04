@@ -124,6 +124,9 @@ function mxcs_daten() {
 		$start[ (int) $r->user_id ] = (int) $s[0]; $wochen[ (int) $r->user_id ] = count( $s );
 	}
 	$d['gestartet'] = count( $start ); $d['start'] = $start; $d['wochen'] = $wochen;
+	// Beginn der Community: erste Anmeldung eines Kontos, das kein Admin ist
+	$ids = array_map( 'intval', array_keys( $adm ) ); $ausser = $ids ? ' WHERE ID NOT IN (' . implode( ',', $ids ) . ')' : '';
+	$er = $wpdb->get_var( "SELECT MIN(user_registered) FROM {$wpdb->users}" . $ausser ); $d['community_seit'] = $er ? (int) strtotime( $er . ' UTC' ) : 0;
 	$akt7 = array(); $akt30 = array(); $akt7a = array(); $akt30a = array(); $B = array(); // $B[ Bereich ] = array( Farbe, Zeilen )
 	// $z = array( Liste7, Liste30, ListeAlle[, datiert] ); $zaehlt = in die Gesamt-Aktivität einrechnen
 	$add = function ( $bereich, $name, $z, $zaehlt = true ) use ( &$B, &$akt7, &$akt30, &$akt7a, &$akt30a, $adm ) {
@@ -238,6 +241,7 @@ function mxcs_farben() {
 function mxcs_html( $d, $neu_url ) {
 	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
 	$h = '<div class="mxk-card" style="background:#fff"><h3 style="margin:0 0 4px">Community-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Namen, keine Inhalte. Gezählt werden Personen, Admins getrennt. Die Werte werden 10 Minuten zwischengespeichert. <a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
+	if ( ! empty( $d['community_seit'] ) ) { $tg = max( 0, (int) floor( ( time() - (int) $d['community_seit'] ) / DAY_IN_SECONDS ) ); $h .= '<div style="margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#ece6ff;border:1px solid #b9a6f5;color:#2a1f5c;font-size:15px">🚀 <b>Community gestartet am ' . esc_html( wp_date( 'j. F Y', (int) $d['community_seit'] ) ) . '</b> (erste Anmeldung eines Mitglieds, seit ' . (int) $tg . ' ' . ( 1 === $tg ? 'Tag' : 'Tagen' ) . ')</div>'; }
 	$k = array( array( $d['konten'], 'Mitglieder-Konten (ohne Admins)' ), array( $d['gestartet'], 'haben die Community gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ), array( $d['aktiv30'], 'aktiv in den letzten 30 Tagen (' . $p( $d['aktiv30'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['aktiv7'], 'aktiv in den letzten 7 Tagen (' . $p( $d['aktiv7'], $d['gestartet'] ) . ')' ) );
 	$h .= '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">';
 	foreach ( $k as $x ) { $h .= '<div style="flex:1 1 150px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;color:#2a1f5c">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
