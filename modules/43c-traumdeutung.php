@@ -1,0 +1,114 @@
+<?php
+/**
+ * Traumdeutung: Fragen an das eigene Traumjournal (nur Admin, zunaechst).
+ * Ablauf: Frage -> KI-Suchhilfe macht daraus Suchbegriffe/Filter -> passende Traeume werden ausgewaehlt -> KI deutet und antwortet.
+ * Die Traeume bleiben privat; zur Beantwortung werden die ausgewaehlten Auszuege an die Claude-API gesendet.
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+function mxtd_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ) && function_exists( 'mxw_claude' ) && function_exists( 'mxtr_t' ); }
+
+/** Sucht passende Traeume. $f: begriffe[], von, bis, art ('', 'hypno', 'traum'). Rueckgabe: array( Zeilen, Gesamtzahl der Treffer ). */
+function mxtd_suche( $uid, $f, $alle = false, $limit = 3000 ) {
+	global $wpdb; $w = 'user_id=%d'; $a = array( (int) $uid );
+	if ( ! empty( $f['von'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $f['von'] ) ) { $w .= ' AND tag>=%s'; $a[] = $f['von']; }
+	if ( ! empty( $f['bis'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $f['bis'] ) ) { $w .= ' AND tag<=%s'; $a[] = $f['bis']; }
+	$art = (string) ( $f['art'] ?? '' );
+	if ( 'hypno' === $art ) { $w .= " AND (art LIKE 'hypno%' OR wann LIKE 'hyp\\_%')"; } elseif ( 'traum' === $art ) { $w .= " AND art NOT LIKE 'hypno%' AND wann NOT LIKE 'hyp\\_%'"; }
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, tag, wann, art, essenz, tags, text FROM ' . mxtr_t( 'seq' ) . ' WHERE ' . $w . ' ORDER BY tag DESC, id DESC LIMIT ' . (int) $limit, $a ) );
+	$terms = array(); foreach ( (array) ( $f['begriffe'] ?? array() ) as $t ) { $t = trim( (string) $t ); if ( mb_strlen( $t ) >= 2 && count( $terms ) < 30 ) { $terms[] = $t; } }
+	if ( $alle || ! $terms ) { return array( $rows, count( $rows ) ); }
+	$out = array();
+	foreach ( $rows as $r ) {
+		$hay = $r->text . ' ' . $r->essenz . ' ' . $r->tags; $hit = false;
+		foreach ( $terms as $t ) {
+			if ( mb_strlen( $t ) <= 3 ) { if ( preg_match( '/(?<![\p{L}\p{N}])' . preg_quote( $t, '/' ) . '(?![\p{L}\p{N}])/iu', $hay ) ) { $hit = true; break; } }
+			elseif ( false !== mb_stripos( $hay, $t ) ) { $hit = true; break; }
+		}
+		if ( $hit ) { $out[] = $r; }
+	}
+	return array( $out, count( $out ) );
+}
+
+/** Baut den Material-Block fuer die KI mit Zeichenbudget. Rueckgabe: array( Text, Anzahl gezeigt ). */
+function mxtd_block( $rows, $budget = 70000 ) {
+	$n = count( $rows ); if ( ! $n ) { return array( '', 0 ); }
+	$je = (int) max( 500, min( 3500, floor( $budget / $n ) ) ); $max = (int) floor( $budget / $je ); $rows = array_slice( $rows, 0, $max ); $rows = array_reverse( $rows ); // zeitlich aufsteigend
+	$wl = function_exists( 'mxtr_wann' ) ? mxtr_wann() : array(); $o = array();
+	foreach ( $rows as $r ) {
+		$t = strtotime( $r->tag . ' 12:00:00 UTC' ); $kop = ( $t ? gmdate( 'j.n.Y', $t ) : $r->tag ) . ' · ' . ( $wl[ $r->wann ] ?? $r->wann ) . ( 0 === strpos( (string) $r->art, 'hypno' ) ? ' · Hypnagog' : '' ) . ( '' !== (string) $r->essenz ? ' · Essenz: ' . $r->essenz : '' );
+		$o[] = '[#' . (int) $r->id . ' · ' . $kop . "]\n" . mb_substr( trim( (string) $r->text ), 0, $je );
+	}
+	return array( implode( "\n\n---\n\n", $o ), count( $rows ) );
+}
+
+function mxtd_json( $s ) { if ( preg_match( '/\{.*\}/s', (string) $s, $m ) ) { $j = json_decode( $m[0], true ); if ( is_array( $j ) ) { return $j; } } return array(); }
+
+add_action( 'wp_ajax_mxtd_glossar', function () {
+	check_ajax_referer( 'mxtd', 'n' ); if ( ! mxtd_ok() ) { wp_send_json_error( 'Nur für Administratoren.' ); }
+	update_user_meta( get_current_user_id(), 'mxtd_glossar', mb_substr( sanitize_textarea_field( wp_unslash( $_POST['g'] ?? '' ) ), 0, 3000 ) ); wp_send_json_success();
+} );
+
+add_action( 'wp_ajax_mxtd_frage', function () {
+	check_ajax_referer( 'mxtd', 'n' ); if ( ! mxtd_ok() ) { wp_send_json_error( 'Nur für Administratoren.' ); }
+	$uid = get_current_user_id(); $q = trim( mb_substr( sanitize_textarea_field( wp_unslash( $_POST['q'] ?? '' ) ), 0, 1500 ) );
+	if ( '' === $q ) { wp_send_json_error( 'Bitte schreibe eine Frage.' ); }
+	$hist = json_decode( (string) wp_unslash( $_POST['h'] ?? '[]' ), true ); $hist = is_array( $hist ) ? array_slice( $hist, -8 ) : array(); $msgs = array();
+	foreach ( $hist as $m ) { $r = ( $m['r'] ?? '' ) === 'a' ? 'assistant' : 'user'; $t = trim( mb_substr( (string) ( $m['t'] ?? '' ), 0, 4000 ) ); if ( '' !== $t ) { if ( $msgs && $msgs[ count( $msgs ) - 1 ]['role'] === $r ) { continue; } $msgs[] = array( 'role' => $r, 'content' => $t ); } }
+	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
+	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
+	$glossar = (string) get_user_meta( $uid, 'mxtd_glossar', true ); $heute = current_time( 'Y-m-d' ); $key = 'mxtd_sel_' . $uid;
+	// Schritt 1: Suchhilfe
+	$s1 = "Du bist eine Suchhilfe für ein privates Traumjournal. Heute ist der $heute. Mache aus der Frage Suchparameter. Antworte NUR mit JSON, ohne Text drumherum:\n"
+		. '{"begriffe":["..."],"von":"JJJJ-MM-TT oder leer","bis":"JJJJ-MM-TT oder leer","art":"hypno | traum | leer","alle":true/false,"folge":true/false}' . "\n"
+		. "begriffe: Wörter, nach denen im Traumtext gesucht wird (Namen, Orte, Symbole): immer auch Kürzel, Schreibvarianten, Vor- und Nachnamen und Beugungen, laut Glossar. Maximal 25.\n"
+		. "alle=true, wenn die Frage alle Träume betrifft (Gesamtmuster, Entwicklung, ohne bestimmte Person oder bestimmtes Thema); dann begriffe leer lassen.\n"
+		. "folge=true, wenn die Frage nur eine Nachfrage zu den zuletzt gezeigten Träumen ist (\"was könnte das bedeuten?\", \"und der zweite?\"), ohne neue Suche.\n"
+		. "von/bis nur setzen, wenn ein Zeitraum genannt wird. art nur setzen, wenn ausdrücklich nur Hypnagog-Erlebnisse oder nur normale Träume gemeint sind.\n"
+		. ( '' !== trim( $glossar ) ? "Glossar der Person (eigene Kürzel und Begriffe):\n" . $glossar : '' );
+	$m1 = array_slice( $msgs, -2 ); if ( $m1 && 'user' !== $m1[0]['role'] ) { array_shift( $m1 ); } $m1[] = array( 'role' => 'user', 'content' => $q );
+	list( $ok1, $o1 ) = mxw_claude( $s1, $m1, 500, 'traumdeutung' ); if ( ! $ok1 ) { wp_send_json_error( is_string( $o1 ) ? $o1 : 'Die KI ist gerade nicht erreichbar.' ); }
+	$f = mxtd_json( $o1 ); $folge = ! empty( $f['folge'] ) && is_array( get_transient( $key ) ); $gesamt = 0;
+	if ( $folge ) {
+		global $wpdb; $ids = array_map( 'intval', (array) get_transient( $key ) ); $ids = array_slice( $ids, 0, 400 );
+		$rows = $ids ? (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, tag, wann, art, essenz, tags, text FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') ORDER BY tag DESC, id DESC', array_merge( array( $uid ), $ids ) ) ) : array();
+		$gesamt = count( $rows );
+	} else { list( $rows, $gesamt ) = mxtd_suche( $uid, $f, ! empty( $f['alle'] ) ); }
+	if ( ! $rows ) { wp_send_json_success( array( 'a' => 'Dazu habe ich keine passenden Träume gefunden. Suchbegriffe: ' . implode( ', ', array_map( 'strval', (array) ( $f['begriffe'] ?? array() ) ) ) . '. Magst du die Frage anders formulieren oder ein Kürzel im Glossar ergänzen?', 'info' => '0 Träume gefunden' ) ); }
+	list( $block, $gezeigt ) = mxtd_block( $rows ); set_transient( $key, array_map( function ( $r ) { return (int) $r->id; }, array_slice( $rows, 0, 400 ) ), 3 * HOUR_IN_SECONDS );
+	// Schritt 2: Deutung
+	$sys = "Du bist Traum-Deuterin und Gesprächspartnerin für {{NAME}}, die seit vielen Jahren Bewusstseinsforschung betreibt (Klarträume, Hypnagogie, Astralreisen; Matrixxer Academy). Du bekommst Auszüge aus {{NAME}}s privatem Traumjournal und eine Frage dazu.\n"
+		. "Regeln:\n- Antworte auf Deutsch, in der Du-Form, warm, klar und differenziert, ohne esoterische Überhöhung und ohne Floskeln.\n"
+		. "- Beziehe dich konkret auf die gelieferten Träume (Datum nennen, kurz zitieren). Erfinde nichts, was nicht in den Auszügen steht.\n"
+		. "- Deutungen sind Angebote, keine Tatsachen: nenne bei Bedarf 2 bis 3 mögliche Lesarten (symbolisch, emotional, im Kontext von {{NAME}}s Leben und eigenen Begriffen) und frage am Ende höchstens eine passende Rückfrage.\n"
+		. "- Bei Fragen nach Mustern, Häufigkeit oder Entwicklung (z. B. Beziehungsstatus, Gefühle, wiederkehrende Personen oder Symbole): ordne zeitlich, benenne Veränderungen und Wiederholungen und sage ehrlich, wenn die Auswahl dafür zu klein oder zu begrenzt ist.\n"
+		. "- Keine medizinischen oder psychiatrischen Diagnosen, keine Vorhersagen der Zukunft.\n- Halte dich kompakt: kurze Absätze, wenige Listen.";
+	$var = ( '' !== trim( $glossar ) ? "Eigene Kürzel und Begriffe von {{NAME}} (Glossar):\n" . $glossar . "\n\n" : '' ) . 'Auswahl: ' . $gesamt . ' passende Einträge im Journal gefunden, ' . $gezeigt . ' davon unten gezeigt' . ( $gezeigt < $gesamt ? ' (die neuesten; ältere waren aus Platzgründen nicht dabei)' : '' ) . '.';
+	$m2 = $msgs; $m2[] = array( 'role' => 'user', 'content' => "TRÄUME AUS DEM JOURNAL:\n\n" . $block . "\n\n=====\nFRAGE:\n" . $q );
+	list( $ok2, $o2 ) = mxw_claude( array( $sys, $var ), $m2, 2200, 'traumdeutung' ); if ( ! $ok2 ) { wp_send_json_error( is_string( $o2 ) ? $o2 : 'Die KI ist gerade nicht erreichbar.' ); }
+	$info = '🔎 ' . $gesamt . ' passende Einträge' . ( $gezeigt < $gesamt ? ', ' . $gezeigt . ' gezeigt' : '' ) . ( $folge ? ' (wie zuvor)' : '' );
+	wp_send_json_success( array( 'a' => (string) $o2, 'info' => $info ) );
+} );
+
+function mxtd_panel( $uid ) {
+	if ( ! mxtd_ok() ) { return ''; }
+	$n = wp_create_nonce( 'mxtd' ); $au = esc_url( admin_url( 'admin-ajax.php' ) ); $gl = (string) get_user_meta( $uid, 'mxtd_glossar', true );
+	$h = '<style>#mxtd .mxtd-log{margin:10px 0}#mxtd .mxtd-m{border-radius:14px;padding:10px 14px;margin:8px 0;white-space:pre-wrap;word-break:break-word;line-height:1.5}#mxtd .mxtd-u{background:#ede9fe;border:1px solid #c4b5fd}#mxtd .mxtd-a{background:#fff;border:1px solid #ddd6fe}#mxtd .mxtd-i{font-size:12px;color:#6b7280;margin:-4px 0 8px 4px}#mxtd textarea{width:100%;box-sizing:border-box}#mxtd .mxtd-bs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}</style>'
+		. '<div id="mxtd" class="mxk-card" style="border:2px solid #7c3aed;margin:16px 0"><h3 style="margin-top:0">🔮 Traumdeutung <span class="mxk-small">(nur für dich als Admin)</span></h3>'
+		. '<p class="mxk-small">Frage dein Traumjournal, z. B. „Alle Träume mit Jonathan: wie hat sich die Beziehung darin entwickelt?“ oder „Was könnte der Traum vom 17.10. bedeuten?“. Zur Antwort werden die passenden Auszüge an die KI gesendet.</p>'
+		. '<div class="mxtd-log" id="mxtd-log"></div>'
+		. '<textarea id="mxtd-q" rows="3" placeholder="Deine Frage an die Träume …"></textarea>'
+		. '<div class="mxtd-bs"><button type="button" class="mxk-btn" id="mxtd-go">Fragen</button><button type="button" class="mxk-btn mxk-btn2" id="mxtd-neu">Neues Gespräch</button></div>'
+		. '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">📖 Meine Kürzel und Begriffe</summary><p class="mxk-small">Eine Zeile pro Eintrag, z. B. „JD = Jonathan Dilas, mein Mann“. Die KI sucht und deutet damit genauer.</p>'
+		. '<textarea id="mxtd-gl" rows="5" placeholder="JD = Jonathan&#10;HP = …&#10;Meta = …">' . esc_textarea( $gl ) . '</textarea><p class="mxk-small" id="mxtd-gs"></p></details></div>'
+		. '<script>(function(){var N=' . wp_json_encode( $n ) . ',U=' . wp_json_encode( $au ) . ',H=[],L=document.getElementById("mxtd-log"),Q=document.getElementById("mxtd-q"),B=document.getElementById("mxtd-go");if(!L||!Q||!B)return;'
+		. 'function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}'
+		. 'function add(c,t,raw){var d=document.createElement("div");d.className="mxtd-m "+c;d.innerHTML=raw?t:fmt(t);L.appendChild(d);d.scrollIntoView({block:"nearest"});return d}'
+		. 'function post(d,cb){var f=new FormData();for(var k in d)f.append(k,d[k]);f.append("n",N);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(cb).catch(function(){cb({success:false,data:"Verbindung unterbrochen. Bitte nochmal versuchen."})})}'
+		. 'B.onclick=function(){var q=Q.value.trim();if(!q||B.disabled)return;add("mxtd-u",q);Q.value="";B.disabled=true;var w=add("mxtd-a","🔮 Ich suche die passenden Träume und denke nach … (das kann etwas dauern)",true);'
+		. 'post({action:"mxtd_frage",q:q,h:JSON.stringify(H)},function(r){B.disabled=false;w.remove();if(r&&r.success){H.push({r:"u",t:q});H.push({r:"a",t:r.data.a});add("mxtd-a",r.data.a);if(r.data.info){var i=document.createElement("div");i.className="mxtd-i";i.textContent=r.data.info;L.appendChild(i)}}else{add("mxtd-a","⚠️ "+((r&&r.data)||"Das hat nicht geklappt."),true)}})};'
+		. 'document.getElementById("mxtd-neu").onclick=function(){H=[];L.innerHTML=""};'
+		. 'var G=document.getElementById("mxtd-gl"),S=document.getElementById("mxtd-gs");G.onchange=function(){S.textContent="Speichere …";post({action:"mxtd_glossar",g:G.value},function(r){S.textContent=r&&r.success?"✅ Gespeichert":"⚠️ Nicht gespeichert"})};'
+		. '})();</script>';
+	return $h;
+}
