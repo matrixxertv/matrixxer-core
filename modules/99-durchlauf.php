@@ -35,7 +35,7 @@ add_filter( 'mxht_items', function ( $o, $uid ) {
 		$v = (string) ( $heute_plan[ $k ] ?? '' ); if ( '' === $v || ! isset( $pr[ $v ] ) ) { continue; }
 		$t = $pr[ $v ][0]; $ok = ! empty( $ist[ $t ] ); if ( $ok ) { $ist[ $t ]--; }
 		$g = 'Atemtraining'; $tt = 'Atemübung ' . mb_strtolower( $nm ) . ': ' . $t;
-		$o[] = array( 'g' => $g, 't' => $tt, 'ok' => $ok, 'u' => mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ), 'k' => '', 'zt' => $k, 'key' => substr( md5( $g . '|' . $tt ), 0, 10 ), 'man' => false );
+		$o[] = array( 'g' => $g, 't' => $tt, 'ok' => $ok, 'u' => mxco_url( array( 'ansicht' => 'atmen' ) ), 'k' => '', 'zt' => $k, 'key' => substr( md5( $g . '|' . $tt ), 0, 10 ), 'man' => false );
 	}
 	return $o;
 }, 20, 2 );
@@ -300,7 +300,7 @@ function mxdl_html( $uid ) {
 	if ( 'journal' === $art ) { $zz = '<textarea class="mxdt-ta" rows="5" maxlength="5000" placeholder="Dein Journaleintrag für heute …"></textarea><label class="mxdt-cb"><input type="checkbox"> Mit der Community teilen</label>'; }
 	$sk = 1 === $pass ? array( 'sp', 'Später' ) : array( 'nein', 'Heute nicht' );
 	$karte = '<div class="mxdt-k"><span class="mxdt-g">' . esc_html( $x['g'] . ( ! empty( $x['zt'] ) ? ' · ' . mxdl_slots()[ $x['zt'] ] : '' ) ) . '</span><p class="mxdt-t">' . esc_html( $x['t'] ) . '</p>' . $zz . '<div class="mxdt-ak' . ( ( 2 === $pass && 'haken' !== $art ) ? ' x3' : '' ) . '">';
-	if ( 'plus_pr' === $art || 'plus_z' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="plus">' . esc_html( $knopf ) . '</button>'; }
+	if ( 'plus_pr' === $art || 'plus_z' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="plus">' . esc_html( $knopf ) . '</button>' . ( ! empty( $x['u'] ) ? '<a class="mxdt-b c w" data-a="weg" href="' . esc_url( add_query_arg( 'dl', '1', $x['u'] ) ) . '">Jetzt machen</a>' : '' ); }
 	elseif ( 'journal' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="jsave">' . esc_html( $knopf ) . '</button>'; }
 	elseif ( 'haken' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="done">' . esc_html( $knopf ) . '</button>'; }
 	elseif ( 'seite' === $art ) { $karte .= '<a class="mxdt-b a" data-a="weg" href="' . esc_url( add_query_arg( 'dl', '1', $x['u'] ) ) . '">' . esc_html( $knopf ) . '</a>'; }
