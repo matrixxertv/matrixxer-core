@@ -6,7 +6,12 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxti_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
+/** Fuer alle Community-Mitglieder (wer ins Traumjournal darf) und Admins. */
+function mxti_ok() { return is_user_logged_in() && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxco_stand' ) && mxco_stand( get_current_user_id() ) ) ); }
+/** Einfache Mengenbremse pro Person und Stunde (Schutz vor Missbrauch). */
+function mxti_bremse( $art, $max ) {
+	$k = 'mxti_rl_' . $art . '_' . get_current_user_id(); $n = (int) get_transient( $k ); if ( $n >= $max ) { return false; } set_transient( $k, $n + 1, HOUR_IN_SECONDS ); return true;
+}
 
 function mxti_monate() {
 	return array( 'januar' => 1, 'jan' => 1, 'februar' => 2, 'feb' => 2, 'märz' => 3, 'maerz' => 3, 'mrz' => 3, 'april' => 4, 'apr' => 4, 'mai' => 5, 'juni' => 6, 'jun' => 6, 'juli' => 7, 'jul' => 7,
@@ -154,7 +159,7 @@ function mxti_xml_text( $x, $absatz ) {
 	return html_entity_decode( strip_tags( $x ), ENT_QUOTES | ENT_XML1, 'UTF-8' );
 }
 function mxti_zip_lesen( $pfad, $inner ) {
-	if ( ! class_exists( 'ZipArchive' ) ) { return ''; } $z = new ZipArchive(); if ( true !== $z->open( $pfad ) ) { return ''; } $x = $z->getFromName( $inner ); $z->close(); return (string) $x;
+	if ( ! class_exists( 'ZipArchive' ) ) { return ''; } $z = new ZipArchive(); if ( true !== $z->open( $pfad ) ) { return ''; } $st = $z->statName( $inner ); if ( ! $st || (int) $st['size'] > 30 * MB_IN_BYTES ) { $z->close(); return ''; } $x = $z->getFromName( $inner ); $z->close(); return (string) $x;
 }
 function mxti_rtf_zu_text( $r ) {
 	$k = stripos( $r, '\\pard' ); if ( false !== $k ) { $r = substr( $r, $k ); }
@@ -197,6 +202,7 @@ function mxti_pdf_text( $pfad ) {
 	$dir = plugin_dir_path( dirname( __FILE__ ) ) . 'includes/pdfparser/';
 	if ( ! class_exists( '\Smalot\PdfParser\Parser' ) ) { spl_autoload_register( function ( $c ) use ( $dir ) { if ( 0 === strpos( $c, 'Smalot\\PdfParser\\' ) ) { $f = $dir . str_replace( '\\', '/', $c ) . '.php'; if ( is_readable( $f ) ) { require_once $f; } } } ); }
 	if ( ! class_exists( '\Smalot\PdfParser\Parser' ) ) { return array( '', 'PDF-Leser ist nicht installiert.' ); }
+	if ( function_exists( 'wp_raise_memory_limit' ) ) { wp_raise_memory_limit( 'admin' ); } if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 60 ); }
 	try { $pr = new \Smalot\PdfParser\Parser(); $t = (string) $pr->parseFile( $pfad )->getText(); } catch ( \Throwable $e ) { return array( '', 'Das PDF konnte nicht gelesen werden.' ); }
 	return array( $t, '' );
 }
@@ -206,7 +212,7 @@ function mxti_formate() { return '.txt, .md, .csv, .xlsx (Excel), .docx (Word), 
 function mxti_eine_datei( $pfad, $orig, $groesse ) {
 	$name = sanitize_file_name( (string) $orig ); $ext = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ); $w = array(); $res = array( 'name' => $name, 'text' => '', 'warn' => array(), 'fehler' => '' );
 	if ( ! in_array( $ext, array( 'txt', 'md', 'csv', 'xlsx', 'docx', 'odt', 'rtf', 'html', 'htm', 'json', 'pdf' ), true ) ) { $res['fehler'] = $name . ': Dieses Dateiformat wird nicht gelesen. Möglich sind ' . mxti_formate() . '.'; return $res; }
-	if ( $groesse > ( in_array( $ext, array( 'txt', 'md', 'csv', 'json', 'rtf', 'html', 'htm' ), true ) ? 3 : 15 ) * MB_IN_BYTES ) { $res['fehler'] = $name . ': Die Datei ist zu groß.'; return $res; }
+	if ( $groesse > ( in_array( $ext, array( 'txt', 'md', 'csv', 'json', 'rtf', 'html', 'htm' ), true ) ? 3 : 8 ) * MB_IN_BYTES ) { $res['fehler'] = $name . ': Die Datei ist zu groß.'; return $res; }
 	$titel = trim( preg_replace( '/[-_]+/', ' ', pathinfo( $name, PATHINFO_FILENAME ) ) ); $text = ''; $csv = false;
 	if ( 'xlsx' === $ext ) { $text = mxti_xlsx_zu_csv( $pfad ); $csv = true; }
 	elseif ( 'docx' === $ext ) { $text = mxti_xml_text( mxti_zip_lesen( $pfad, 'word/document.xml' ), '#</w:p>#' ); }
@@ -236,7 +242,7 @@ function mxti_dateien_lesen() {
 	$f = $_FILES['datei'] ?? null; $out = array(); if ( ! is_array( $f ) || empty( $f['name'] ) ) { return $out; }
 	$names = (array) $f['name']; $tmp = (array) $f['tmp_name']; $err = (array) $f['error']; $size = (array) $f['size'];
 	foreach ( $names as $i => $n ) { if ( '' === (string) $n || UPLOAD_ERR_OK !== (int) ( $err[ $i ] ?? 4 ) ) { if ( '' !== (string) $n ) { $out[] = array( 'name' => (string) $n, 'text' => '', 'warn' => array(), 'fehler' => $n . ': Der Upload hat nicht geklappt (evtl. zu groß).' ); } continue; } $out[] = mxti_eine_datei( $tmp[ $i ], $n, (int) $size[ $i ] ); }
-	return array_slice( $out, 0, 20 );
+	return array_slice( $out, 0, 10 );
 }
 
 function mxti_key( $uid ) { return 'mxti_' . (int) $uid; }
@@ -246,7 +252,7 @@ function mxti_back( $args = array() ) {
 }
 
 add_action( 'admin_post_mxti_vorschau', function () {
-	mxco_need_login(); if ( ! mxti_ok() ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxti_vorschau' );
+	mxco_need_login(); if ( ! mxti_ok() ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxti_vorschau' ); if ( ! mxti_bremse( 'v', 15 ) ) { set_transient( mxti_key( get_current_user_id() ) . '_err', 'Das waren gerade viele Vorschauen. Bitte versuche es in einer Stunde noch einmal.', 300 ); mxti_back( array( 'imp' => 4 ) ); }
 	$teile = array(); $fehler = array();
 	foreach ( mxti_dateien_lesen() as $d ) { if ( $d['fehler'] ) { $fehler[] = $d['fehler']; continue; } $teile[] = $d; }
 	$tx = (string) wp_unslash( $_POST['t'] ?? '' ); if ( '' !== trim( $tx ) ) { $teile[] = array( 'name' => '', 'text' => function_exists( 'wp_check_invalid_utf8' ) ? wp_check_invalid_utf8( $tx ) : $tx, 'warn' => array() ); }
@@ -268,7 +274,7 @@ add_action( 'admin_post_mxti_abbruch', function () {
 	delete_transient( mxti_key( get_current_user_id() ) ); delete_transient( mxti_key( get_current_user_id() ) . '_res' ); mxti_back();
 } );
 add_action( 'admin_post_mxti_speichern', function () {
-	mxco_need_login(); if ( ! mxti_ok() ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxti_speichern' );
+	mxco_need_login(); if ( ! mxti_ok() ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxti_speichern' ); if ( ! mxti_bremse( 's', 30 ) ) { mxti_back(); }
 	global $wpdb; $uid = get_current_user_id(); $p = get_transient( mxti_key( $uid ) );
 	if ( ! is_array( $p ) || empty( $p['eintraege'] ) ) { mxti_back(); }
 	$heute = current_time( 'Y-m-d' ); $arten = mxtr_arten(); $wl = mxtr_wann(); $neu = 0; $akt = 0; $dupl = 0; $aus = 0; $ohne = 0; $tage = array(); $bekannt = array();
@@ -287,6 +293,7 @@ add_action( 'admin_post_mxti_speichern', function () {
 			}
 			$dupl++; continue;
 		}
+		if ( $neu >= 400 ) { $ohne++; continue; } // pro Speichern hoechstens 400 neue Eintraege
 		mxtr_seq_add( $uid, $tag, array( 'wann' => $wann, 'art' => $art, 'essenz' => (string) $e['essenz'], 'text' => (string) $e['text'], 'eindruck' => $ein ) );
 		$bekannt[ $tag ][ $h ] = 1; $neu++; $tage[ $tag ] = 1;
 	}
@@ -297,7 +304,8 @@ add_action( 'admin_post_mxti_speichern', function () {
 function mxti_panel( $uid ) {
 	if ( ! mxti_ok() ) { return ''; }
 	$post = esc_url( admin_url( 'admin-post.php' ) ); $p = get_transient( mxti_key( $uid ) ); $res = get_transient( mxti_key( $uid ) . '_res' );
-	$h = '<div id="mxti" class="mxk-card" style="border:2px solid #5b34d1;margin:16px 0"><h3 style="margin-top:0">📥 Träume importieren <span class="mxk-small">(nur für dich als Admin)</span></h3>';
+	$offen = isset( $_GET['imp'] ) || is_array( $p ) || is_array( $res ) || get_transient( mxti_key( $uid ) . '_err' );
+	$h = '<details id="mxti" class="mxk-card" style="border:2px solid #5b34d1;margin:16px 0"' . ( $offen ? ' open' : '' ) . '><summary style="cursor:pointer;font-size:20px;font-weight:800;list-style-position:inside">📥 Träume importieren</summary><div style="margin-top:10px">';
 	$err = get_transient( mxti_key( $uid ) . '_err' ); if ( $err ) { delete_transient( mxti_key( $uid ) . '_err' ); $h .= '<p style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:8px 12px">⚠️ ' . esc_html( $err ) . '</p>'; }
 	if ( is_array( $res ) && ! is_array( $p ) ) {
 		$h .= '<div style="background:#ecfdf3;border:1px solid #86efac;border-radius:12px;padding:12px 14px;margin:8px 0">✅ <b>' . (int) $res['neu'] . ' Einträge neu gespeichert.</b>'
@@ -336,5 +344,5 @@ function mxti_panel( $uid ) {
 			. '<textarea name="t" rows="10" placeholder="Träume 2026&#10;&#10;17.10.2026&#10;Ich liege bei …" style="width:100%;box-sizing:border-box"></textarea>'
 			. '<p><button type="submit" class="mxk-btn">Vorschau erstellen</button></p></form></details>';
 	}
-	return $h . '</div>';
+	return $h . '</div></details>';
 }
