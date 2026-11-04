@@ -42,6 +42,18 @@ function mxtd_block( $rows, $budget = 70000 ) {
 	return array( implode( "\n\n---\n\n", $o ), count( $rows ) );
 }
 
+/** KI-Aufruf mit bis zu 2 Wiederholungen, wenn Claude kurz ueberlastet ist (HTTP 503/529). */
+function mxtd_ki( $sys, $msgs, $max ) {
+	$res = array( false, '' );
+	for ( $i = 0; $i < 3; $i++ ) {
+		$res = mxw_claude( $sys, $msgs, $max, 'traumdeutung' );
+		if ( $res[0] || ! preg_match( '/\b(503|529|502|504)\b|overload|temporarily/i', (string) $res[1] ) ) { break; }
+		if ( $i < 2 ) { sleep( 3 + $i * 3 ); }
+	}
+	if ( ! $res[0] && preg_match( '/\b(503|529|502|504)\b|overload|temporarily/i', (string) $res[1] ) ) { $res[1] = 'Die KI ist gerade kurz überlastet (Claude meldet HTTP 503). Das liegt nicht an deinen Träumen: bitte in ein bis zwei Minuten noch einmal auf „Fragen“ tippen.'; }
+	return $res;
+}
+
 function mxtd_json( $s ) { if ( preg_match( '/\{.*\}/s', (string) $s, $m ) ) { $j = json_decode( $m[0], true ); if ( is_array( $j ) ) { return $j; } } return array(); }
 
 add_action( 'wp_ajax_mxtd_glossar', function () {
@@ -67,7 +79,7 @@ add_action( 'wp_ajax_mxtd_frage', function () {
 		. "von/bis nur setzen, wenn ein Zeitraum genannt wird. art nur setzen, wenn ausdrücklich nur Hypnagog-Erlebnisse oder nur normale Träume gemeint sind.\n"
 		. ( '' !== trim( $glossar ) ? "Glossar der Person (eigene Kürzel und Begriffe):\n" . $glossar : '' );
 	$m1 = array_slice( $msgs, -2 ); if ( $m1 && 'user' !== $m1[0]['role'] ) { array_shift( $m1 ); } $m1[] = array( 'role' => 'user', 'content' => $q );
-	list( $ok1, $o1 ) = mxw_claude( $s1, $m1, 500, 'traumdeutung' ); if ( ! $ok1 ) { wp_send_json_error( is_string( $o1 ) ? $o1 : 'Die KI ist gerade nicht erreichbar.' ); }
+	list( $ok1, $o1 ) = mxtd_ki( $s1, $m1, 500 ); if ( ! $ok1 ) { wp_send_json_error( is_string( $o1 ) ? $o1 : 'Die KI ist gerade nicht erreichbar.' ); }
 	$f = mxtd_json( $o1 ); $folge = ! empty( $f['folge'] ) && is_array( get_transient( $key ) ); $gesamt = 0;
 	if ( $folge ) {
 		global $wpdb; $ids = array_map( 'intval', (array) get_transient( $key ) ); $ids = array_slice( $ids, 0, 400 );
@@ -85,7 +97,7 @@ add_action( 'wp_ajax_mxtd_frage', function () {
 		. "- Keine medizinischen oder psychiatrischen Diagnosen, keine Vorhersagen der Zukunft.\n- Halte dich kompakt: kurze Absätze, wenige Listen.";
 	$var = ( '' !== trim( $glossar ) ? "Eigene Kürzel und Begriffe von {{NAME}} (Glossar):\n" . $glossar . "\n\n" : '' ) . 'Auswahl: ' . $gesamt . ' passende Einträge im Journal gefunden, ' . $gezeigt . ' davon unten gezeigt' . ( $gezeigt < $gesamt ? ' (die neuesten; ältere waren aus Platzgründen nicht dabei)' : '' ) . '.';
 	$m2 = $msgs; $m2[] = array( 'role' => 'user', 'content' => "TRÄUME AUS DEM JOURNAL:\n\n" . $block . "\n\n=====\nFRAGE:\n" . $q );
-	list( $ok2, $o2 ) = mxw_claude( array( $sys, $var ), $m2, 2200, 'traumdeutung' ); if ( ! $ok2 ) { wp_send_json_error( is_string( $o2 ) ? $o2 : 'Die KI ist gerade nicht erreichbar.' ); }
+	list( $ok2, $o2 ) = mxtd_ki( array( $sys, $var ), $m2, 2200 ); if ( ! $ok2 ) { wp_send_json_error( is_string( $o2 ) ? $o2 : 'Die KI ist gerade nicht erreichbar.' ); }
 	$info = '🔎 ' . $gesamt . ' passende Einträge' . ( $gezeigt < $gesamt ? ', ' . $gezeigt . ' gezeigt' : '' ) . ( $folge ? ' (wie zuvor)' : '' );
 	wp_send_json_success( array( 'a' => (string) $o2, 'info' => $info ) );
 } );
@@ -105,8 +117,8 @@ function mxtd_panel( $uid ) {
 		. 'function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}'
 		. 'function add(c,t,raw){var d=document.createElement("div");d.className="mxtd-m "+c;d.innerHTML=raw?t:fmt(t);L.appendChild(d);d.scrollIntoView({block:"nearest"});return d}'
 		. 'function post(d,cb){var f=new FormData();for(var k in d)f.append(k,d[k]);f.append("n",N);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(cb).catch(function(){cb({success:false,data:"Verbindung unterbrochen. Bitte nochmal versuchen."})})}'
-		. 'B.onclick=function(){var q=Q.value.trim();if(!q||B.disabled)return;add("mxtd-u",q);Q.value="";B.disabled=true;var w=add("mxtd-a","🔮 Ich suche die passenden Träume und denke nach … (das kann etwas dauern)",true);'
-		. 'post({action:"mxtd_frage",q:q,h:JSON.stringify(H)},function(r){B.disabled=false;w.remove();if(r&&r.success){H.push({r:"u",t:q});H.push({r:"a",t:r.data.a});add("mxtd-a",r.data.a);if(r.data.info){var i=document.createElement("div");i.className="mxtd-i";i.textContent=r.data.info;L.appendChild(i)}}else{add("mxtd-a","⚠️ "+((r&&r.data)||"Das hat nicht geklappt."),true)}})};'
+		. 'B.onclick=function(){var q=Q.value.trim();if(!q||B.disabled)return;var u=add("mxtd-u",q);Q.value="";B.disabled=true;var w=add("mxtd-a","🔮 Ich suche die passenden Träume und denke nach … (das kann etwas dauern)",true);'
+		. 'post({action:"mxtd_frage",q:q,h:JSON.stringify(H)},function(r){B.disabled=false;w.remove();if(r&&r.success){H.push({r:"u",t:q});H.push({r:"a",t:r.data.a});add("mxtd-a",r.data.a);if(r.data.info){var i=document.createElement("div");i.className="mxtd-i";i.textContent=r.data.info;L.appendChild(i)}}else{u.remove();Q.value=q;add("mxtd-a","⚠️ "+esc((r&&r.data)||"Das hat nicht geklappt.")+" Deine Frage steht wieder im Feld.",true)}})};'
 		. 'document.getElementById("mxtd-neu").onclick=function(){H=[];L.innerHTML=""};'
 		. 'var G=document.getElementById("mxtd-gl"),S=document.getElementById("mxtd-gs");G.onchange=function(){S.textContent="Speichere …";post({action:"mxtd_glossar",g:G.value},function(r){S.textContent=r&&r.success?"✅ Gespeichert":"⚠️ Nicht gespeichert"})};'
 		. '})();</script>';
