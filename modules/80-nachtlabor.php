@@ -501,6 +501,7 @@ function mxnl_html() {
 	$sp = array( 'heute' => 'nachtlabor', 'kurve' => 'nachtlabor', 'traum' => 'traumjournal', 'training' => 'entspannen' );
 	if ( function_exists( 'mxem_karte' ) ) { $in .= mxem_karte( $sp[ $n ] ); }
 	if ( 'traum' === $n ) { $in .= (string) ( $GLOBALS['mxtr_fuss'] ?? '' ); }
+	if ( 'traum' === $n && function_exists( 'mxti_panel' ) ) { $ip = mxti_panel( get_current_user_id() ); $in = isset( $_GET['imp'] ) ? $ip . $in : $in . $ip; } // Traum-Import (nur Admin)
 	return mxnl_css() . ( function_exists( 'mxz_css_js' ) ? mxz_css_js() : '' ) . mxnl_nav( $n ) . '<div id="mxnl-panel">' . $in . '</div>' . $js
 		. '<p class="mxk-small" style="text-align:center;margin:18px 0 4px">🔒 Nur du siehst deine Einträge.</p>';
 }

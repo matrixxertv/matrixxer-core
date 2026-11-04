@@ -94,7 +94,10 @@ function mxti_parse( $text, $heute = '' ) {
 }
 
 function mxti_key( $uid ) { return 'mxti_' . (int) $uid; }
-function mxti_back( $args = array() ) { mxco_back( array( 'ansicht' => 'traum' ) + $args, '#mxti' ); }
+function mxti_back( $args = array() ) {
+	$u = function_exists( 'mxnl_url' ) ? mxnl_url( 'traum' ) : mxco_url( array( 'ansicht' => 'traum' ) );
+	wp_safe_redirect( add_query_arg( $args, $u ) . '#mxti' ); exit;
+}
 
 add_action( 'admin_post_mxti_vorschau', function () {
 	mxco_need_login(); if ( ! mxti_ok() ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxti_vorschau' );
@@ -168,9 +171,3 @@ function mxti_panel( $uid ) {
 	}
 	return $h . '</div>';
 }
-
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
-	if ( 'traum' !== $ans || ! is_string( $x ) || ! mxti_ok() ) { return $x; }
-	$p = mxti_panel( $uid );
-	return isset( $_GET['imp'] ) ? $p . $x : $x . $p;
-}, 20, 3 );
