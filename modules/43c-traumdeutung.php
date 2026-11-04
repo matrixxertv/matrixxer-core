@@ -130,7 +130,7 @@ function mxtd_panel( $uid ) {
 	$n = wp_create_nonce( 'mxtd' ); $au = esc_url( admin_url( 'admin-ajax.php' ) ); $gl = (string) get_user_meta( $uid, 'mxtd_glossar', true );
 	$h = '<style>#mxtd .mxtd-log{margin:10px 0}#mxtd .mxtd-m{border-radius:14px;padding:10px 14px;margin:8px 0;white-space:pre-wrap;word-break:break-word;line-height:1.5}#mxtd .mxtd-u{background:#ede9fe;border:1px solid #c4b5fd}#mxtd .mxtd-a{background:#fff;border:1px solid #ddd6fe}#mxtd .mxtd-i{font-size:12px;color:#6b7280;margin:-4px 0 8px 4px}#mxtd textarea{width:100%;box-sizing:border-box}#mxtd .mxtd-bs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}</style>'
 		. '<div id="mxtd" class="mxk-card" style="border:2px solid #7c3aed;margin:16px 0"><h3 style="margin-top:0">🔮 Traumdeutung <span class="mxk-small">(nur für dich als Admin)</span></h3>'
-		. '<p class="mxk-small">Frage dein Traumjournal, z. B. „Alle Träume mit Jonathan: wie hat sich die Beziehung darin entwickelt?“ oder „Was könnte der Traum vom 17.10. bedeuten?“. Zur Antwort werden die passenden Auszüge an die KI gesendet.</p>'
+		. '<p class="mxk-small">Frage dein Traumjournal. Zur Antwort werden die passenden Auszüge an die KI gesendet.</p>'
 		. '<div class="mxtd-log" id="mxtd-log"></div>'
 		. '<textarea id="mxtd-q" rows="3" placeholder="Deine Frage an die Träume …"></textarea>'
 		. '<div class="mxtd-bs"><button type="button" class="mxk-btn" id="mxtd-go">Fragen</button><button type="button" class="mxk-btn mxk-btn2" id="mxtd-neu">Neues Gespräch</button></div>'
