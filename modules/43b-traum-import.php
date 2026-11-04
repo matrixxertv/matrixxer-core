@@ -148,20 +148,95 @@ function mxti_csv_zu_text( $raw ) {
 	}
 	return array( implode( "\n\n", $o ), $w );
 }
-/** Liest eine hochgeladene TXT-/CSV-Datei. Rueckgabe: array( text, warnungen ) oder array( null, Fehlertext ). */
-function mxti_datei_lesen() {
-	$f = $_FILES['datei'] ?? null; if ( ! is_array( $f ) || empty( $f['tmp_name'] ) || UPLOAD_ERR_OK !== (int) $f['error'] ) { return array( '', array() ); }
-	$name = sanitize_file_name( (string) $f['name'] ); $ext = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
-	if ( ! in_array( $ext, array( 'txt', 'csv', 'md' ), true ) ) { return array( null, 'Dieses Dateiformat wird noch nicht gelesen. Bitte eine .txt- oder .csv-Datei hochladen.' ); }
-	if ( (int) $f['size'] > 3 * MB_IN_BYTES ) { return array( null, 'Die Datei ist größer als 3 MB.' ); }
-	$raw = (string) file_get_contents( $f['tmp_name'] );
-	if ( 0 === strpos( $raw, "\xFF\xFE" ) || 0 === strpos( $raw, "\xFE\xFF" ) ) { $raw = function_exists( 'mb_convert_encoding' ) ? mb_convert_encoding( $raw, 'UTF-8', 'UTF-16' ) : $raw; }
-	$raw = preg_replace( '/^\xEF\xBB\xBF/', '', $raw );
-	if ( function_exists( 'mb_check_encoding' ) && ! mb_check_encoding( $raw, 'UTF-8' ) ) { $raw = mb_convert_encoding( $raw, 'UTF-8', 'Windows-1252' ); }
-	$titel = trim( preg_replace( '/[-_]+/', ' ', pathinfo( $name, PATHINFO_FILENAME ) ) );
-	if ( 'csv' === $ext ) { list( $t, $w ) = mxti_csv_zu_text( $raw ); return array( ( '' !== $titel ? $titel . "\n\n" : '' ) . $t, $w ); }
-	$z1 = ''; foreach ( explode( "\n", str_replace( "\r", '', $raw ) ) as $ln ) { if ( '' !== trim( $ln ) ) { $z1 = trim( $ln ); break; } }
-	return array( ( $z1 && mxti_kopf( preg_replace( '/^[-*•]\s*\[[ xX]?\]\s*/u', '', $z1 ), 0 ) && '' !== $titel ? $titel . "\n\n" : '' ) . $raw, array() );
+function mxti_xml_text( $x, $absatz ) {
+	$x = preg_replace( '#<(?:w:br|text:line-break)[^>]*/>#', "\n", (string) $x ); $x = preg_replace( '#<w:tab/>#', "\t", $x ); $x = preg_replace( '#<text:s[^>]*/>#', ' ', $x );
+	$x = preg_replace( $absatz, "\n", $x );
+	return html_entity_decode( strip_tags( $x ), ENT_QUOTES | ENT_XML1, 'UTF-8' );
+}
+function mxti_zip_lesen( $pfad, $inner ) {
+	if ( ! class_exists( 'ZipArchive' ) ) { return ''; } $z = new ZipArchive(); if ( true !== $z->open( $pfad ) ) { return ''; } $x = $z->getFromName( $inner ); $z->close(); return (string) $x;
+}
+function mxti_rtf_zu_text( $r ) {
+	$k = stripos( $r, '\\pard' ); if ( false !== $k ) { $r = substr( $r, $k ); }
+	$r = preg_replace( '/\\\\(?:par|line)(?![a-z])\s?/i', "\n", $r ); $r = preg_replace( '/\\\\tab(?![a-z])\s?/i', "\t", $r );
+	$r = preg_replace_callback( "/\\\\'([0-9a-f]{2})/i", function ( $m ) { return mb_convert_encoding( chr( hexdec( $m[1] ) ), 'UTF-8', 'Windows-1252' ); }, $r );
+	$r = preg_replace_callback( '/\\\\u(-?\d+)\??/', function ( $m ) { $n = (int) $m[1]; return mb_chr( $n < 0 ? $n + 65536 : $n, 'UTF-8' ); }, $r );
+	$r = preg_replace( '/\\\\[a-z]+-?\d* ?/i', '', $r ); $r = preg_replace( '/\\\\([\\\\{}])/', '$1', $r );
+	return str_replace( array( '{', '}' ), '', $r );
+}
+function mxti_xlsx_zu_csv( $pfad ) {
+	$ss = array(); $x = mxti_zip_lesen( $pfad, 'xl/sharedStrings.xml' );
+	if ( '' !== $x && ( $sx = @simplexml_load_string( $x, 'SimpleXMLElement', LIBXML_NONET ) ) ) { foreach ( $sx->si as $si ) { $t = ''; foreach ( $si->xpath( './/*[local-name()="t"]' ) as $tn ) { $t .= (string) $tn; } $ss[] = $t; } }
+	$sheet = mxti_zip_lesen( $pfad, 'xl/worksheets/sheet1.xml' ); if ( '' === $sheet || ! ( $sh = @simplexml_load_string( $sheet, 'SimpleXMLElement', LIBXML_NONET ) ) ) { return ''; }
+	$rows = array();
+	foreach ( $sh->sheetData->row as $row ) {
+		$r = array();
+		foreach ( $row->c as $c ) {
+			if ( ! preg_match( '/^([A-Z]+)/', (string) $c['r'], $m ) ) { continue; } $ci = 0; foreach ( str_split( $m[1] ) as $ch ) { $ci = $ci * 26 + ord( $ch ) - 64; } $ci--; $t = (string) $c['t']; $v = (string) $c->v;
+			if ( 's' === $t ) { $v = $ss[ (int) $v ] ?? ''; } elseif ( 'inlineStr' === $t ) { $v = (string) $c->is->t; } elseif ( 0 === $ci && ( '' === $t || 'n' === $t ) && is_numeric( $v ) && $v > 20000 && $v < 80000 ) { $v = gmdate( 'Y-m-d', (int) ( ( $v - 25569 ) * 86400 ) ); }
+			$r[ $ci ] = $v;
+		}
+		if ( $r ) { $m = max( array_keys( $r ) ); $o = array(); for ( $k = 0; $k <= $m; $k++ ) { $o[] = $r[ $k ] ?? ''; } $rows[] = $o; }
+	}
+	$fh = fopen( 'php://memory', 'r+' ); foreach ( $rows as $r ) { fputcsv( $fh, $r, ';' ); } rewind( $fh ); $csv = stream_get_contents( $fh ); fclose( $fh ); return (string) $csv;
+}
+function mxti_json_zu_csv( $raw ) {
+	$j = json_decode( $raw, true ); if ( ! is_array( $j ) ) { return ''; }
+	if ( $j && array_keys( $j ) !== range( 0, count( $j ) - 1 ) ) { foreach ( $j as $v ) { if ( is_array( $v ) && $v && array_keys( $v ) === range( 0, count( $v ) - 1 ) ) { $j = $v; break; } } }
+	$al = array( 'datum' => array( 'datum', 'date', 'tag', 'day', 'created', 'createdat', 'created_at' ), 'text' => array( 'text', 'traum', 'beschreibung', 'eintrag', 'inhalt', 'notiz', 'content', 'body', 'dream', 'description' ), 'art' => array( 'art', 'typ', 'type' ), 'titel' => array( 'titel', 'title', 'essenz', 'name' ) );
+	$fh = fopen( 'php://memory', 'r+' ); fputcsv( $fh, array( 'Datum', 'Art', 'Titel', 'Text' ), ';' ); $n = 0;
+	foreach ( $j as $it ) {
+		if ( ! is_array( $it ) ) { continue; } $lo = array(); foreach ( $it as $k => $v ) { $lo[ mxti_low( $k ) ] = is_scalar( $v ) ? (string) $v : ''; }
+		$g = function ( $key ) use ( $al, $lo ) { foreach ( $al[ $key ] as $a ) { if ( isset( $lo[ $a ] ) && '' !== $lo[ $a ] ) { return $lo[ $a ]; } } return ''; };
+		$d = $g( 'datum' ); if ( preg_match( '/^(\d{4}-\d{2}-\d{2})/', $d, $m ) ) { $d = $m[1]; }
+		fputcsv( $fh, array( $d, $g( 'art' ), $g( 'titel' ), $g( 'text' ) ), ';' ); $n++;
+	}
+	rewind( $fh ); $csv = stream_get_contents( $fh ); fclose( $fh ); return $n ? (string) $csv : '';
+}
+function mxti_pdf_text( $pfad ) {
+	$dir = plugin_dir_path( dirname( __FILE__ ) ) . 'includes/pdfparser/';
+	if ( ! class_exists( '\Smalot\PdfParser\Parser' ) ) { spl_autoload_register( function ( $c ) use ( $dir ) { if ( 0 === strpos( $c, 'Smalot\\PdfParser\\' ) ) { $f = $dir . str_replace( '\\', '/', $c ) . '.php'; if ( is_readable( $f ) ) { require_once $f; } } } ); }
+	if ( ! class_exists( '\Smalot\PdfParser\Parser' ) ) { return array( '', 'PDF-Leser ist nicht installiert.' ); }
+	try { $pr = new \Smalot\PdfParser\Parser(); $t = (string) $pr->parseFile( $pfad )->getText(); } catch ( \Throwable $e ) { return array( '', 'Das PDF konnte nicht gelesen werden.' ); }
+	return array( $t, '' );
+}
+function mxti_formate() { return '.txt, .md, .csv, .xlsx (Excel), .docx (Word), .odt, .rtf, .html, .json, .pdf'; }
+
+/** Liest eine hochgeladene Datei und macht Text im Importformat daraus. Rueckgabe: array( name, text, warnungen, fehler ). */
+function mxti_eine_datei( $pfad, $orig, $groesse ) {
+	$name = sanitize_file_name( (string) $orig ); $ext = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ); $w = array(); $res = array( 'name' => $name, 'text' => '', 'warn' => array(), 'fehler' => '' );
+	if ( ! in_array( $ext, array( 'txt', 'md', 'csv', 'xlsx', 'docx', 'odt', 'rtf', 'html', 'htm', 'json', 'pdf' ), true ) ) { $res['fehler'] = $name . ': Dieses Dateiformat wird nicht gelesen. Möglich sind ' . mxti_formate() . '.'; return $res; }
+	if ( $groesse > ( in_array( $ext, array( 'txt', 'md', 'csv', 'json', 'rtf', 'html', 'htm' ), true ) ? 3 : 15 ) * MB_IN_BYTES ) { $res['fehler'] = $name . ': Die Datei ist zu groß.'; return $res; }
+	$titel = trim( preg_replace( '/[-_]+/', ' ', pathinfo( $name, PATHINFO_FILENAME ) ) ); $text = ''; $csv = false;
+	if ( 'xlsx' === $ext ) { $text = mxti_xlsx_zu_csv( $pfad ); $csv = true; }
+	elseif ( 'docx' === $ext ) { $text = mxti_xml_text( mxti_zip_lesen( $pfad, 'word/document.xml' ), '#</w:p>#' ); }
+	elseif ( 'odt' === $ext ) { $text = mxti_xml_text( mxti_zip_lesen( $pfad, 'content.xml' ), '#</text:(?:p|h)>#' ); }
+	elseif ( 'pdf' === $ext ) { list( $text, $fe ) = mxti_pdf_text( $pfad ); if ( $fe ) { $res['fehler'] = $name . ': ' . $fe; return $res; } $text = preg_replace( "/[ \t]+\n/", "\n", $text ); }
+	else {
+		$raw = (string) file_get_contents( $pfad );
+		if ( 0 === strpos( $raw, "\xFF\xFE" ) || 0 === strpos( $raw, "\xFE\xFF" ) ) { $raw = mb_convert_encoding( $raw, 'UTF-8', 'UTF-16' ); }
+		$raw = preg_replace( '/^\xEF\xBB\xBF/', '', $raw ); if ( ! mb_check_encoding( $raw, 'UTF-8' ) ) { $raw = mb_convert_encoding( $raw, 'UTF-8', 'Windows-1252' ); }
+		if ( 'csv' === $ext ) { $text = $raw; $csv = true; }
+		elseif ( 'json' === $ext ) { $text = mxti_json_zu_csv( $raw ); $csv = true; if ( '' === $text ) { $res['fehler'] = $name . ': In der JSON-Datei wurde keine Liste von Einträgen gefunden.'; return $res; } }
+		elseif ( 'rtf' === $ext ) { $text = mxti_rtf_zu_text( $raw ); }
+		elseif ( in_array( $ext, array( 'html', 'htm' ), true ) ) { $text = html_entity_decode( strip_tags( preg_replace( array( '#<(script|style)[^>]*>.*?</\1>#is', '#<br\s*/?>|</(p|div|li|h[1-6]|tr)>#i' ), array( '', "\n" ), $raw ) ), ENT_QUOTES, 'UTF-8' ); }
+		else { $text = $raw; }
+	}
+	$text = str_replace( array( "\r\n", "\r" ), "\n", (string) $text );
+	if ( '' === trim( $text ) ) { $res['fehler'] = $name . ': Es wurde kein Text gefunden' . ( 'pdf' === $ext ? ' (bei Scans oder Fotos im PDF lässt sich der Text nicht lesen).' : '.' ); return $res; }
+	if ( $csv ) { list( $text, $w ) = mxti_csv_zu_text( $text ); $text = ( '' !== $titel ? $titel . "\n\n" : '' ) . $text; }
+	else {
+		$z1 = ''; foreach ( explode( "\n", $text ) as $ln ) { if ( '' !== trim( $ln ) ) { $z1 = trim( $ln ); break; } }
+		if ( $z1 && '' !== $titel && mxti_kopf( preg_replace( '/^[-*•]\s*\[[ xX]?\]\s*/u', '', $z1 ), 0 ) ) { $text = $titel . "\n\n" . $text; }
+	}
+	$res['text'] = $text; $res['warn'] = array_map( function ( $x ) use ( $name ) { return $name . ': ' . $x; }, $w ); return $res;
+}
+/** Alle hochgeladenen Dateien (Feld "datei[]"). */
+function mxti_dateien_lesen() {
+	$f = $_FILES['datei'] ?? null; $out = array(); if ( ! is_array( $f ) || empty( $f['name'] ) ) { return $out; }
+	$names = (array) $f['name']; $tmp = (array) $f['tmp_name']; $err = (array) $f['error']; $size = (array) $f['size'];
+	foreach ( $names as $i => $n ) { if ( '' === (string) $n || UPLOAD_ERR_OK !== (int) ( $err[ $i ] ?? 4 ) ) { if ( '' !== (string) $n ) { $out[] = array( 'name' => (string) $n, 'text' => '', 'warn' => array(), 'fehler' => $n . ': Der Upload hat nicht geklappt (evtl. zu groß).' ); } continue; } $out[] = mxti_eine_datei( $tmp[ $i ], $n, (int) $size[ $i ] ); }
+	return array_slice( $out, 0, 20 );
 }
 
 function mxti_key( $uid ) { return 'mxti_' . (int) $uid; }
@@ -172,9 +247,18 @@ function mxti_back( $args = array() ) {
 
 add_action( 'admin_post_mxti_vorschau', function () {
 	mxco_need_login(); if ( ! mxti_ok() ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxti_vorschau' );
-	list( $ft, $fw ) = mxti_datei_lesen(); if ( null === $ft ) { set_transient( mxti_key( get_current_user_id() ) . '_err', (string) $fw, 300 ); mxti_back( array( 'imp' => 4 ) ); }
-	$t = '' !== trim( (string) $ft ) ? $ft : (string) wp_unslash( $_POST['t'] ?? '' ); $t = function_exists( 'wp_check_invalid_utf8' ) ? wp_check_invalid_utf8( $t ) : $t;
-	$p = mxti_parse( mb_substr( $t, 0, 400000 ) ); $max = 150; $p['warn'] = array_merge( (array) $fw, $p['warn'] );
+	$teile = array(); $fehler = array();
+	foreach ( mxti_dateien_lesen() as $d ) { if ( $d['fehler'] ) { $fehler[] = $d['fehler']; continue; } $teile[] = $d; }
+	$tx = (string) wp_unslash( $_POST['t'] ?? '' ); if ( '' !== trim( $tx ) ) { $teile[] = array( 'name' => '', 'text' => function_exists( 'wp_check_invalid_utf8' ) ? wp_check_invalid_utf8( $tx ) : $tx, 'warn' => array() ); }
+	if ( ! $teile ) { set_transient( mxti_key( get_current_user_id() ) . '_err', $fehler ? implode( ' ', $fehler ) : 'Bitte eine Datei auswählen oder Text einfügen.', 300 ); mxti_back( array( 'imp' => 4 ) ); }
+	$p = array( 'titel' => '', 'eintraege' => array(), 'warn' => $fehler ); $max = 150; $nr = 0; $titel = array();
+	foreach ( $teile as $d ) {
+		$q = mxti_parse( mb_substr( $d['text'], 0, 400000 ) ); $mehr = count( $teile ) > 1 && '' !== $d['name'];
+		foreach ( $q['eintraege'] as $e ) { $e['nr'] = ++$nr; if ( $mehr ) { $e['label'] = $d['name'] . ' · ' . $e['label']; } $p['eintraege'][] = $e; }
+		foreach ( array_merge( (array) $d['warn'], $q['warn'] ) as $w ) { $p['warn'][] = ( $mehr && false === strpos( $w, $d['name'] . ':' ) ? $d['name'] . ': ' : '' ) . $w; }
+		if ( $q['titel'] ) { $titel[] = $q['titel']; }
+	}
+	$p['titel'] = implode( ' + ', array_slice( $titel, 0, 3 ) );
 	if ( count( $p['eintraege'] ) > $max ) { $p['warn'][] = 'Es wurden mehr als ' . $max . ' Einträge erkannt. Gezeigt werden die ersten ' . $max . ' – den Rest bitte in einem zweiten Durchgang einfügen.'; $p['eintraege'] = array_slice( $p['eintraege'], 0, $max ); }
 	$uid = get_current_user_id(); delete_transient( mxti_key( $uid ) . '_res' ); set_transient( mxti_key( $uid ), $p, 2 * HOUR_IN_SECONDS );
 	mxti_back( array( 'imp' => 1 ) );
@@ -242,11 +326,12 @@ function mxti_panel( $uid ) {
 		$h .= '<p><button type="submit" class="mxk-btn">✅ Jetzt speichern</button></form>'
 			. '<form method="post" action="' . $post . '" style="display:inline-block;margin-left:8px"><input type="hidden" name="action" value="mxti_abbruch">' . wp_nonce_field( 'mxti_abbruch', '_wpnonce', true, false ) . '<button type="submit" class="mxk-btn mxk-btn2">Verwerfen</button></form></p>';
 	} else {
-		$open = isset( $_GET['imp'] ) ? ' open' : '';
-		$h .= '<details' . $open . '><summary style="cursor:pointer;font-weight:600">Eine Notiz einfügen</summary>'
-			. '<p class="mxk-small">Lade eine Textdatei (.txt) oder CSV-Datei hoch oder kopiere eine ganze Notiz aus „Notizen“ (die Überschrift der Notiz bitte mitkopieren) und füge sie hier ein. CSV: Spalten „Datum“ und „Text“, optional „Art“ und „Titel“. Erkannt werden Datumsüberschriften wie „17.10.2026“, „Juni 2026“ oder „Mitte Juni 2026“. Du siehst zuerst eine Vorschau, gespeichert wird erst nach deiner Bestätigung. Mehrere Notizen: einfach nacheinander importieren.</p>'
+		$open = ' open';
+		$h .= '<details' . $open . '><summary style="cursor:pointer;font-weight:600">Träume hochladen oder einfügen</summary>'
+			. '<p class="mxk-small">Tabellen (CSV, Excel, JSON): Spalten „Datum“ und „Text“, optional „Art“ und „Titel“. Notizen aus „Notizen“ kannst du auch unten als Text einfügen (die Überschrift der Notiz bitte mitkopieren).</p>'
 			. '<form method="post" enctype="multipart/form-data" action="' . $post . '"><input type="hidden" name="action" value="mxti_vorschau">' . wp_nonce_field( 'mxti_vorschau', '_wpnonce', true, false )
-			. '<p style="margin:8px 0"><b>Datei hochladen</b> <span class="mxk-small">(.txt oder .csv)</span><br><input type="file" name="datei" accept=".txt,.csv,.md,text/plain,text/csv" style="max-width:100%"></p>'
+			. '<div style="border:2px dashed #7c3aed;border-radius:14px;padding:12px 14px;margin:8px 0;background:#faf8ff"><p style="margin:0 0 6px"><b>📤 Hier hochladen</b> <span class="mxk-small">(auch mehrere Dateien auf einmal)</span></p><input type="file" name="datei[]" multiple accept=".txt,.md,.csv,.xlsx,.docx,.odt,.rtf,.html,.htm,.json,.pdf" style="max-width:100%"><p class="mxk-small" style="margin:8px 0 0">Möglich: ' . esc_html( mxti_formate() ) . '. PDF nur mit auswählbarem Text (keine Scans oder Fotos).</p></div>'
+			. '<p class="mxk-small" style="margin:6px 0">So wird gespeichert: Jeder Eintrag kommt unter sein Datum (Tag oder Monat, z. B. „17.10.2026“ oder „Juni 2026“). Mehrere Träume am selben Tag bleiben getrennte Einträge. „Szene 1“, „Traum 2“ oder „Sequenz 3“ werden als Sequenzen im selben Eintrag gespeichert. Vorher siehst du eine Vorschau.</p>'
 			. '<p class="mxk-small" style="margin:8px 0 4px">…oder Text einfügen:</p>'
 			. '<textarea name="t" rows="10" placeholder="Träume 2026&#10;&#10;17.10.2026&#10;Ich liege bei …" style="width:100%;box-sizing:border-box"></textarea>'
 			. '<p><button type="submit" class="mxk-btn">Vorschau erstellen</button></p></form></details>';
