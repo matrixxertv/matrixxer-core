@@ -753,8 +753,20 @@ function mxtr_form_html( $uid, $tag, $r = null ) {
 }
 function mxtr_schnell_html( $uid, $heute ) {
 	$n = (int) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) );
+	// Schon etwas fuer heute gespeichert: Formular oben bleibt leer, die Intention von letzter Nacht und die heutigen Eintraege stehen darunter
 	return '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>✍️ Neuer Eintrag</h3>'
-		. mxtr_nacht_vorsatz_html( $uid, $heute ) . mxtr_seq_form( $uid, $heute ) . '</div>';
+		. ( $n > 0 ? '' : mxtr_nacht_vorsatz_html( $uid, $heute ) ) . mxtr_seq_form( $uid, $heute ) . '</div>' . ( $n > 0 ? mxtr_heute_html( $uid, $heute ) : '' );
+}
+function mxtr_heute_html( $uid, $heute ) {
+	global $wpdb; $rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s ORDER BY id DESC', $uid, $heute ) ); if ( ! $rows ) { return ''; }
+	$arten = mxtr_arten(); $h = '<div class="mxk-card mxtr-heute" id="traumheute"><h3>📖 Heute eingetragen</h3>' . mxtr_nacht_vorsatz_html( $uid, $heute );
+	foreach ( $rows as $r ) {
+		$h .= '<div class="mxk-card mxco-entry"><div class="mxco-meta"><b>' . esc_html( mxtr_seq_label( $r ) ) . '</b> · ' . esc_html( $arten[ $r->art ] ?? '' ) . ( $r->klarheit ? ' · Klarheit ' . (int) $r->klarheit . '/5' : '' ) . ( $r->essenz ? ' · ' . esc_html( $r->essenz ) : '' ) . '</div>'
+			. mxtr_tag_chips_ro( $r->tags, (int) $r->stimmung ) . mxtr_seq_text_html( $r ) . mxtr_eindruck_ro( $r->eindruck )
+			. '<div class="mxco-actions"><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'traum', 'sid' => (int) $r->id ) ) . '#traumform' ) . '">Bearbeiten</a>'
+			. '<form method="post" class="mxbd-f" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Eintrag löschen?\')"><input type="hidden" name="action" value="mxtr_loeschen"><input type="hidden" name="sid" value="' . (int) $r->id . '">' . wp_nonce_field( 'mxtr_loeschen', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm">Löschen</button></form></div></div>';
+	}
+	return $h . '</div>';
 }
 function mxtr_html( $uid, $teil = 'alles' ) {
 	global $wpdb;
