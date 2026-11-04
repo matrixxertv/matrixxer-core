@@ -161,11 +161,26 @@ add_action( 'admin_post_mxti_speichern', function () {
 	mxti_back( array( 'imp' => 2 ) );
 } );
 
+function mxti_heute_rows( $uid ) {
+	global $wpdb; $h = current_time( 'Y-m-d' );
+	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, tag, wann, LEFT(text,70) AS kurz FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND datum>=%s AND tag<%s ORDER BY tag DESC, id DESC LIMIT 300', $uid, $h . ' 00:00:00', $h ) );
+}
+add_action( 'admin_post_mxti_loeschen', function () {
+	mxco_need_login(); if ( ! mxti_ok() ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxti_loeschen' );
+	global $wpdb; $uid = get_current_user_id(); $ok = array(); foreach ( mxti_heute_rows( $uid ) as $r ) { $ok[ (int) $r->id ] = $r->tag; }
+	$n = 0; $tage = array();
+	foreach ( array_map( 'intval', (array) ( $_POST['del'] ?? array() ) ) as $id ) { if ( isset( $ok[ $id ] ) ) { $wpdb->delete( mxtr_t( 'seq' ), array( 'id' => $id, 'user_id' => $uid ) ); $tage[ $ok[ $id ] ] = 1; $n++; } }
+	foreach ( array_keys( $tage ) as $t ) { mxtr_seq_sync( $uid, $t ); }
+	set_transient( mxti_key( $uid ) . '_res', array( 'neu' => 0, 'geloescht' => $n, 'dupl' => 0, 'aus' => 0, 'ohne' => 0 ), HOUR_IN_SECONDS );
+	mxti_back( array( 'imp' => 3 ) );
+} );
+
 function mxti_panel( $uid ) {
 	if ( ! mxti_ok() ) { return ''; }
 	$post = esc_url( admin_url( 'admin-post.php' ) ); $p = get_transient( mxti_key( $uid ) ); $res = get_transient( mxti_key( $uid ) . '_res' );
 	$h = '<div id="mxti" class="mxk-card" style="border:2px solid #5b34d1;margin:16px 0"><h3 style="margin-top:0">📥 Träume importieren <span class="mxk-small">(nur für dich als Admin)</span></h3>';
 	if ( is_array( $res ) && ! is_array( $p ) ) {
+		if ( isset( $res['geloescht'] ) ) { $h .= '<div style="background:#ecfdf3;border:1px solid #86efac;border-radius:12px;padding:12px 14px;margin:8px 0">🗑️ <b>' . (int) $res['geloescht'] . ' Einträge gelöscht.</b></div>'; } else
 		$h .= '<div style="background:#ecfdf3;border:1px solid #86efac;border-radius:12px;padding:12px 14px;margin:8px 0">✅ <b>' . (int) $res['neu'] . ' Einträge neu gespeichert.</b>'
 			. ( ! empty( $res['akt'] ) ? '<br>' . (int) $res['akt'] . ' vorhandene Einträge auf Sequenzen umgestellt (nicht doppelt angelegt).' : '' ) . ( $res['dupl'] ? '<br>' . (int) $res['dupl'] . ' schon vorhanden (übersprungen).' : '' ) . ( $res['aus'] ? '<br>' . (int) $res['aus'] . ' bewusst nicht importiert.' : '' ) . ( $res['ohne'] ? '<br>⚠️ ' . (int) $res['ohne'] . ' ohne gültiges Datum übersprungen.' : '' ) . '</div>';
 	}
@@ -198,6 +213,15 @@ function mxti_panel( $uid ) {
 			. '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="mxti_vorschau">' . wp_nonce_field( 'mxti_vorschau', '_wpnonce', true, false )
 			. '<textarea name="t" rows="10" required placeholder="Träume 2026&#10;&#10;17.10.2026&#10;Ich liege bei …" style="width:100%;box-sizing:border-box"></textarea>'
 			. '<p><button type="submit" class="mxk-btn">Vorschau erstellen</button></p></form></details>';
+		$rows = mxti_heute_rows( $uid );
+		if ( $rows ) {
+			$wl = mxtr_wann();
+			$h .= '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">🗑️ Heute importierte Einträge wieder löschen (' . count( $rows ) . ')</summary>'
+				. '<p class="mxk-small">Gezeigt werden Einträge, die <b>heute</b> angelegt wurden und ein <b>früheres Datum</b> haben (also keine Einträge für heute). Entferne das Häkchen bei allem, was bleiben soll.</p>'
+				. '<form method="post" action="' . $post . '" onsubmit="return confirm(\'Die angehakten Einträge endgültig löschen?\')"><input type="hidden" name="action" value="mxti_loeschen">' . wp_nonce_field( 'mxti_loeschen', '_wpnonce', true, false );
+			foreach ( $rows as $r ) { $t = strtotime( $r->tag . ' 12:00:00 UTC' ); $h .= '<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;word-break:break-word"><input type="checkbox" name="del[]" value="' . (int) $r->id . '" checked><span><b>' . esc_html( $t ? gmdate( 'j.n.Y', $t ) : $r->tag ) . '</b> · <span class="mxk-small">' . esc_html( mb_substr( (string) $r->kurz, 0, 70 ) ) . '…</span></span></label>'; }
+			$h .= '<p><button type="submit" class="mxk-btn" style="background:#b91c1c">Angehakte löschen</button></p></form></details>';
+		}
 	}
 	return $h . '</div>';
 }
