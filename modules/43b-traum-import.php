@@ -18,7 +18,7 @@ function mxti_jahr( $y ) { $y = (int) $y; return $y < 100 ? 2000 + $y : $y; }
 /** Erkennt eine Datumsueberschrift. Rueckgabe: array( tag, ungefaehr, label, rest ) oder null. */
 function mxti_kopf( $zeile, $notiz_jahr = 0 ) {
 	$z = trim( preg_replace( '/^[#*\s]+|[*\s]+$/u', '', (string) $zeile ) );
-	if ( '' === $z || mb_strlen( $z ) > 90 ) { return null; }
+	if ( '' === $z ) { return null; }
 	// 17.10.2026 / 3.7.26 (+ Rest)
 	if ( preg_match( '/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4}|\d{2})(?!\d)(.*)$/u', $z, $m ) ) {
 		$tag = sprintf( '%04d-%02d-%02d', mxti_jahr( $m[3] ), (int) $m[2], (int) $m[1] );
@@ -39,6 +39,11 @@ function mxti_kopf( $zeile, $notiz_jahr = 0 ) {
 		if ( mb_strlen( $rest ) > 40 ) { return null; } // sieht nach einem normalen Satz aus
 		$pre = mxti_low( $m[1] ); $d = 'anfang' === $pre ? 5 : ( 'ende' === $pre ? 25 : 15 );
 		return array( 'tag' => sprintf( '%04d-%02d-%02d', $j, $mon, $d ), 'ungefaehr' => true, 'label' => trim( substr( $z, 0, strlen( $z ) - strlen( $m[5] ) ) ), 'rest' => $rest, 'gueltig' => true );
+	}
+	// Ende Juni: Text / Mitte Juni - Text (ohne Jahr, nur mit Doppelpunkt/Strich und wenn der Notiztitel ein Jahr nennt)
+	if ( $notiz_jahr && preg_match( '/^(?:(Anfang|Mitte|Ende)\s+)?([A-Za-zÄÖÜäöü]{3,9})\.?\s*[:\-–]\s*(.*)$/iu', $z, $m ) ) {
+		$mon = mxti_monate()[ mxti_low( $m[2] ) ] ?? 0;
+		if ( $mon ) { $pre = mxti_low( $m[1] ); $d = 'anfang' === $pre ? 5 : ( 'ende' === $pre ? 25 : 15 ); return array( 'tag' => sprintf( '%04d-%02d-%02d', $notiz_jahr, $mon, $d ), 'ungefaehr' => true, 'label' => trim( ( $m[1] ? $m[1] . ' ' : '' ) . $m[2] ), 'rest' => trim( $m[3] ), 'gueltig' => true ); }
 	}
 	return null;
 }
@@ -75,13 +80,13 @@ function mxti_parse( $text, $heute = '' ) {
 	foreach ( $lines as $ln ) {
 		$t = trim( $ln );
 		if ( $first && '' !== $t ) { $first = false; if ( ! $titel_ist_kopf ) { continue; } }
+		if ( preg_match( '/^[-*•]\s*\[[ xX]?\]\s*/u', $t ) ) { $t = preg_replace( '/^[-*•]\s*\[[ xX]?\]\s*/u', '', $t ); $haken++; }
 		$k = '' !== $t ? mxti_kopf( $t, $nj ) : null;
 		if ( $k ) {
 			if ( $cur ) { $eintraege[] = $cur; }
 			$cur = $k + array( 'zeilen' => array() );
 			continue;
 		}
-		if ( preg_match( '/^[-*•]\s*\[[ xX]?\]\s*/u', $t ) ) { $t = preg_replace( '/^[-*•]\s*\[[ xX]?\]\s*/u', '', $t ); $haken++; }
 		if ( $cur ) { $cur['zeilen'][] = $t; } elseif ( '' !== $t ) { $vor[] = $t; }
 	}
 	if ( $cur ) { $eintraege[] = $cur; }
@@ -91,6 +96,8 @@ function mxti_parse( $text, $heute = '' ) {
 	$out = array(); $heute_ts = strtotime( $heute . ' 12:00:00 UTC' ); $nr = 0;
 	foreach ( $eintraege as $e ) {
 		$nr++; $body = trim( preg_replace( "/\n{3,}/", "\n\n", implode( "\n", $e['zeilen'] ) ) ); $w = array();
+		$restrest = trim( preg_replace( '/hypnagog\w*|mittagsschlaf/iu', '', mb_strlen( $e['rest'] ) > 40 ? (string) $e['rest'] : preg_replace( '/\([^)]*\)/u', '', (string) $e['rest'] ) ), " \t-–:," ); // Text hinter dem Datum in derselben Zeile gehoert zum Eintrag
+		if ( '' !== $restrest ) { if ( '' !== $body && mb_strlen( $e['rest'] ) > 40 ) { $w[] = 'Zeilen ohne Datum darunter wurden an diesen Eintrag angehängt – bitte prüfen.'; } $body = trim( $restrest . ( '' !== $body ? "\n\n" . $body : '' ) ); }
 		$kopfwort = mxti_low( $e['rest'] . ' ' . $titel );
 		$hyp = $tit_hyp || false !== strpos( $kopfwort, 'hypnag' ); $mit = $tit_mit || false !== strpos( $kopfwort, 'mittag' );
 		$art = $hyp ? 'hypno' : 'traum'; $wann = $hyp ? ( $mit ? 'hyp_mittag' : 'hyp_abend' ) : ( $mit ? 'mittag' : 'nacht' );
@@ -105,8 +112,8 @@ function mxti_parse( $text, $heute = '' ) {
 		if ( 'traum' === $art && false !== stripos( $body, 'hypnagog' ) ) { $w[] = 'Im Text steht „hypnagog“ – ggf. Art auf Hypnagog stellen.'; }
 		$teile = mxti_teile( $body );
 		if ( count( $teile ) > 1 ) { $w[] = count( $teile ) . ' Sequenzen erkannt (Szene/Traum/Sequenz-Überschriften).'; }
-		$essenz = ''; if ( preg_match( '/\(([^)]{1,80})\)/u', $e['rest'], $mm ) ) { $essenz = trim( $mm[1] ); }
-		$vorsatz = ''; if ( $e['ungefaehr'] ) { $vorsatz = '(Zeitangabe im Original: ' . $e['label'] . ( '' !== $e['rest'] ? ' ' . $e['rest'] : '' ) . ')'; $w[] = 'Nur ungefähres Datum (' . $e['label'] . ') – gespeichert unter ' . ( $tag ? gmdate( 'j.n.Y', strtotime( $tag . ' 12:00:00 UTC' ) ) : '?' ) . ', der Originaltext steht im Eintrag.'; }
+		$essenz = ''; if ( mb_strlen( $e['rest'] ) <= 40 && preg_match( '/\(([^)]{1,80})\)/u', $e['rest'], $mm ) ) { $essenz = trim( $mm[1] ); }
+		$vorsatz = ''; if ( $e['ungefaehr'] ) { $vorsatz = '(Zeitangabe im Original: ' . $e['label'] . ( '' !== $e['rest'] && '' === $restrest ? ' ' . $e['rest'] : '' ) . ')'; $w[] = 'Nur ungefähres Datum (' . $e['label'] . ') – gespeichert unter ' . ( $tag ? gmdate( 'j.n.Y', strtotime( $tag . ' 12:00:00 UTC' ) ) : '?' ) . ', der Originaltext steht im Eintrag.'; }
 		if ( $vorsatz ) { if ( count( $teile ) > 1 ) { $teile[0] = $vorsatz . "\n" . $teile[0]; } }
 		$volltext = count( $teile ) > 1 ? mxti_seq_text( $teile ) : trim( ( $vorsatz ? $vorsatz . "\n\n" : '' ) . $body );
 		$out[] = array( 'nr' => $nr, 'teile' => count( $teile ) > 1 ? $teile : array(), 'label' => trim( $e['label'] . ' ' . $e['rest'] ), 'tag' => $tag, 'ungefaehr' => $e['ungefaehr'], 'art' => $art, 'wann' => $wann, 'essenz' => mb_substr( $essenz, 0, 80 ),
