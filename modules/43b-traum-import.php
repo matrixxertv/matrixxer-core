@@ -47,7 +47,7 @@ function mxti_kopf( $zeile, $notiz_jahr = 0 ) {
 function mxti_teile( $body ) {
 	$lines = explode( "\n", (string) $body ); $teile = array(); $cur = null; $intro = array(); $marker = 0;
 	foreach ( $lines as $ln ) {
-		if ( preg_match( '/^\s*(?:Szene|Sequenz)\s*\d+\s*[:.)-]?\s*(.*)$/iu', $ln, $m ) ) { $marker++; if ( null !== $cur ) { $teile[] = trim( $cur ); } $cur = trim( $m[1] ); continue; }
+		if ( preg_match( '/^\s*(?:(?:Szene|Sequenz|Traum|Teil)\s*\d+|\d+\s*\.\s*(?:Szene|Sequenz|Traum|Teil))\s*[:.)-]?\s*(.*)$/iu', $ln, $m ) ) { $marker++; if ( null !== $cur ) { $teile[] = trim( $cur ); } $cur = trim( $m[1] ); continue; }
 		if ( null === $cur ) { $intro[] = $ln; } else { $cur .= "\n" . $ln; }
 	}
 	if ( null !== $cur ) { $teile[] = trim( $cur ); }
@@ -58,7 +58,7 @@ function mxti_teile( $body ) {
 function mxti_seq_text( $teile ) { $o = array(); foreach ( $teile as $i => $t ) { $o[] = 'Sequenz ' . ( $i + 1 ) . ': ' . $t; } return implode( "\n\n", $o ); }
 /** Vergleichswert: gleicher Traum, egal ob mit oder ohne Sequenz-Beschriftung. */
 function mxti_norm( $t ) {
-	$t = preg_replace( '/^\s*(?:Szene|Sequenz)\s*\d+\s*[:.)-]?\s*/imu', '', (string) $t );
+	$t = preg_replace( '/^\s*(?:(?:Szene|Sequenz|Traum|Teil)\s*\d+|\d+\s*\.\s*(?:Szene|Sequenz|Traum|Teil))\s*[:.)-]?\s*/imu', '', (string) $t );
 	return md5( preg_replace( '/\s+/u', ' ', trim( $t ) ) );
 }
 
@@ -104,7 +104,7 @@ function mxti_parse( $text, $heute = '' ) {
 		if ( '' === $body ) { $w[] = 'Kein Text unter dieser Überschrift.'; }
 		if ( 'traum' === $art && false !== stripos( $body, 'hypnagog' ) ) { $w[] = 'Im Text steht „hypnagog“ – ggf. Art auf Hypnagog stellen.'; }
 		$teile = mxti_teile( $body );
-		if ( count( $teile ) > 1 ) { $w[] = count( $teile ) . ' Sequenzen erkannt (Szene/Sequenz-Überschriften).'; }
+		if ( count( $teile ) > 1 ) { $w[] = count( $teile ) . ' Sequenzen erkannt (Szene/Traum/Sequenz-Überschriften).'; }
 		$essenz = ''; if ( preg_match( '/\(([^)]{1,80})\)/u', $e['rest'], $mm ) ) { $essenz = trim( $mm[1] ); }
 		$vorsatz = ''; if ( $e['ungefaehr'] ) { $vorsatz = '(Zeitangabe im Original: ' . $e['label'] . ( '' !== $e['rest'] ? ' ' . $e['rest'] : '' ) . ')'; $w[] = 'Nur ungefähres Datum (' . $e['label'] . ') – gespeichert unter ' . ( $tag ? gmdate( 'j.n.Y', strtotime( $tag . ' 12:00:00 UTC' ) ) : '?' ) . ', der Originaltext steht im Eintrag.'; }
 		if ( $vorsatz ) { if ( count( $teile ) > 1 ) { $teile[0] = $vorsatz . "\n" . $teile[0]; } }
