@@ -43,6 +43,25 @@ function mxti_kopf( $zeile, $notiz_jahr = 0 ) {
 	return null;
 }
 
+/** Teilt einen Traumtext an Zeilen wie "Szene 2:" / "Sequenz 3" in Sequenzen (mind. 2 Marker, sonst ein Teil). */
+function mxti_teile( $body ) {
+	$lines = explode( "\n", (string) $body ); $teile = array(); $cur = null; $intro = array(); $marker = 0;
+	foreach ( $lines as $ln ) {
+		if ( preg_match( '/^\s*(?:Szene|Sequenz)\s*\d+\s*[:.)-]?\s*(.*)$/iu', $ln, $m ) ) { $marker++; if ( null !== $cur ) { $teile[] = trim( $cur ); } $cur = trim( $m[1] ); continue; }
+		if ( null === $cur ) { $intro[] = $ln; } else { $cur .= "\n" . $ln; }
+	}
+	if ( null !== $cur ) { $teile[] = trim( $cur ); }
+	if ( $marker < 2 ) { return array( trim( (string) $body ) ); }
+	$in = trim( implode( "\n", $intro ) ); if ( '' !== $in ) { $teile[0] = trim( $in . "\n" . $teile[0] ); }
+	return array_values( array_filter( $teile, function ( $t ) { return '' !== $t; } ) );
+}
+function mxti_seq_text( $teile ) { $o = array(); foreach ( $teile as $i => $t ) { $o[] = 'Sequenz ' . ( $i + 1 ) . ': ' . $t; } return implode( "\n\n", $o ); }
+/** Vergleichswert: gleicher Traum, egal ob mit oder ohne Sequenz-Beschriftung. */
+function mxti_norm( $t ) {
+	$t = preg_replace( '/^\s*(?:Szene|Sequenz)\s*\d+\s*[:.)-]?\s*/imu', '', (string) $t );
+	return md5( preg_replace( '/\s+/u', ' ', trim( $t ) ) );
+}
+
 /** Zerlegt eine eingefuegte Notiz in Eintraege. Reine Funktion (gut testbar). */
 function mxti_parse( $text, $heute = '' ) {
 	$heute = $heute ? $heute : current_time( 'Y-m-d' );
@@ -84,10 +103,14 @@ function mxti_parse( $text, $heute = '' ) {
 		} elseif ( $ts < strtotime( '1990-01-01 12:00:00 UTC' ) ) { $w[] = 'Datum „' . $e['label'] . '“ ist sehr alt – bitte prüfen.'; }
 		if ( '' === $body ) { $w[] = 'Kein Text unter dieser Überschrift.'; }
 		if ( 'traum' === $art && false !== stripos( $body, 'hypnagog' ) ) { $w[] = 'Im Text steht „hypnagog“ – ggf. Art auf Hypnagog stellen.'; }
+		$teile = mxti_teile( $body );
+		if ( count( $teile ) > 1 ) { $w[] = count( $teile ) . ' Sequenzen erkannt (Szene/Sequenz-Überschriften).'; }
 		$essenz = ''; if ( preg_match( '/\(([^)]{1,80})\)/u', $e['rest'], $mm ) ) { $essenz = trim( $mm[1] ); }
 		$vorsatz = ''; if ( $e['ungefaehr'] ) { $vorsatz = '(Zeitangabe im Original: ' . $e['label'] . ( '' !== $e['rest'] ? ' ' . $e['rest'] : '' ) . ')'; $w[] = 'Nur ungefähres Datum (' . $e['label'] . ') – gespeichert unter ' . ( $tag ? gmdate( 'j.n.Y', strtotime( $tag . ' 12:00:00 UTC' ) ) : '?' ) . ', der Originaltext steht im Eintrag.'; }
-		$out[] = array( 'nr' => $nr, 'label' => trim( $e['label'] . ' ' . $e['rest'] ), 'tag' => $tag, 'ungefaehr' => $e['ungefaehr'], 'art' => $art, 'wann' => $wann, 'essenz' => mb_substr( $essenz, 0, 80 ),
-			'text' => mb_substr( trim( ( $vorsatz ? $vorsatz . "\n\n" : '' ) . $body ), 0, 20000 ), 'leer' => '' === $body, 'warn' => $w );
+		if ( $vorsatz ) { if ( count( $teile ) > 1 ) { $teile[0] = $vorsatz . "\n" . $teile[0]; } }
+		$volltext = count( $teile ) > 1 ? mxti_seq_text( $teile ) : trim( ( $vorsatz ? $vorsatz . "\n\n" : '' ) . $body );
+		$out[] = array( 'nr' => $nr, 'teile' => count( $teile ) > 1 ? $teile : array(), 'label' => trim( $e['label'] . ' ' . $e['rest'] ), 'tag' => $tag, 'ungefaehr' => $e['ungefaehr'], 'art' => $art, 'wann' => $wann, 'essenz' => mb_substr( $essenz, 0, 80 ),
+			'text' => mb_substr( $volltext, 0, 20000 ), 'leer' => '' === $body, 'warn' => $w );
 	}
 	if ( ! $out ) { $warn[] = 'Es wurde keine Datumsüberschrift erkannt (z. B. „17.10.2026“ oder „Juni 2026“).'; }
 	return array( 'titel' => $titel, 'eintraege' => $out, 'warn' => $warn );
@@ -115,19 +138,26 @@ add_action( 'admin_post_mxti_speichern', function () {
 	mxco_need_login(); if ( ! mxti_ok() ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxti_speichern' );
 	global $wpdb; $uid = get_current_user_id(); $p = get_transient( mxti_key( $uid ) );
 	if ( ! is_array( $p ) || empty( $p['eintraege'] ) ) { mxti_back(); }
-	$heute = current_time( 'Y-m-d' ); $arten = mxtr_arten(); $wl = mxtr_wann(); $neu = 0; $dupl = 0; $aus = 0; $ohne = 0; $tage = array(); $bekannt = array();
+	$heute = current_time( 'Y-m-d' ); $arten = mxtr_arten(); $wl = mxtr_wann(); $neu = 0; $akt = 0; $dupl = 0; $aus = 0; $ohne = 0; $tage = array(); $bekannt = array();
 	foreach ( $p['eintraege'] as $i => $e ) {
 		if ( ! empty( $_POST['x'][ $i ] ) || ! empty( $e['leer'] ) ) { $aus++; continue; }
 		$tag = sanitize_text_field( wp_unslash( $_POST['tag'][ $i ] ?? '' ) );
 		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $tag ) || $tag > $heute || $tag < '1990-01-01' || ! strtotime( $tag . ' 12:00:00 UTC' ) ) { $ohne++; continue; }
 		$art = sanitize_key( $_POST['art'][ $i ] ?? $e['art'] ); if ( ! isset( $arten[ $art ] ) || 'nichts' === $art ) { $art = 'traum'; }
 		$wann = sanitize_key( $_POST['wann'][ $i ] ?? $e['wann'] ); if ( ! isset( $wl[ $wann ] ) ) { $wann = 'nacht'; }
-		if ( ! isset( $bekannt[ $tag ] ) ) { $bekannt[ $tag ] = array(); foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT text FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) ) as $tx ) { $bekannt[ $tag ][ md5( trim( (string) $tx ) ) ] = 1; } }
-		$h = md5( trim( $e['text'] ) ); if ( isset( $bekannt[ $tag ][ $h ] ) ) { $dupl++; continue; }
-		mxtr_seq_add( $uid, $tag, array( 'wann' => $wann, 'art' => $art, 'essenz' => (string) $e['essenz'], 'text' => (string) $e['text'] ) );
+		if ( ! isset( $bekannt[ $tag ] ) ) { $bekannt[ $tag ] = array(); foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, text, eindruck FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) ) as $rw ) { $bekannt[ $tag ][ mxti_norm( $rw->text ) ] = $rw; } }
+		$h = mxti_norm( $e['text'] ); $ein = ! empty( $e['teile'] ) ? wp_json_encode( array( 'seq' => array_values( $e['teile'] ) ), JSON_UNESCAPED_UNICODE ) : '';
+		if ( isset( $bekannt[ $tag ][ $h ] ) ) {
+			$ex = $bekannt[ $tag ][ $h ];
+			if ( is_object( $ex ) && ! empty( $e['teile'] ) && false === strpos( (string) $ex->eindruck, '"seq"' ) ) { // frueherer Import ohne Sequenzen: auf Sequenzen umstellen statt doppelt anlegen
+				$wpdb->update( mxtr_t( 'seq' ), array( 'text' => (string) $e['text'], 'eindruck' => $ein ), array( 'id' => (int) $ex->id, 'user_id' => $uid ) ); mxtr_seq_sync( $uid, $tag ); $akt++; $bekannt[ $tag ][ $h ] = 1; continue;
+			}
+			$dupl++; continue;
+		}
+		mxtr_seq_add( $uid, $tag, array( 'wann' => $wann, 'art' => $art, 'essenz' => (string) $e['essenz'], 'text' => (string) $e['text'], 'eindruck' => $ein ) );
 		$bekannt[ $tag ][ $h ] = 1; $neu++; $tage[ $tag ] = 1;
 	}
-	delete_transient( mxti_key( $uid ) ); set_transient( mxti_key( $uid ) . '_res', array( 'neu' => $neu, 'dupl' => $dupl, 'aus' => $aus, 'ohne' => $ohne ), HOUR_IN_SECONDS );
+	delete_transient( mxti_key( $uid ) ); set_transient( mxti_key( $uid ) . '_res', array( 'neu' => $neu, 'akt' => $akt, 'dupl' => $dupl, 'aus' => $aus, 'ohne' => $ohne ), HOUR_IN_SECONDS );
 	mxti_back( array( 'imp' => 2 ) );
 } );
 
@@ -136,8 +166,8 @@ function mxti_panel( $uid ) {
 	$post = esc_url( admin_url( 'admin-post.php' ) ); $p = get_transient( mxti_key( $uid ) ); $res = get_transient( mxti_key( $uid ) . '_res' );
 	$h = '<div id="mxti" class="mxk-card" style="border:2px solid #5b34d1;margin:16px 0"><h3 style="margin-top:0">📥 Träume importieren <span class="mxk-small">(nur für dich als Admin)</span></h3>';
 	if ( is_array( $res ) && ! is_array( $p ) ) {
-		$h .= '<div style="background:#ecfdf3;border:1px solid #86efac;border-radius:12px;padding:12px 14px;margin:8px 0">✅ <b>' . (int) $res['neu'] . ' Einträge gespeichert.</b>'
-			. ( $res['dupl'] ? '<br>' . (int) $res['dupl'] . ' schon vorhanden (übersprungen).' : '' ) . ( $res['aus'] ? '<br>' . (int) $res['aus'] . ' bewusst nicht importiert.' : '' ) . ( $res['ohne'] ? '<br>⚠️ ' . (int) $res['ohne'] . ' ohne gültiges Datum übersprungen.' : '' ) . '</div>';
+		$h .= '<div style="background:#ecfdf3;border:1px solid #86efac;border-radius:12px;padding:12px 14px;margin:8px 0">✅ <b>' . (int) $res['neu'] . ' Einträge neu gespeichert.</b>'
+			. ( ! empty( $res['akt'] ) ? '<br>' . (int) $res['akt'] . ' vorhandene Einträge auf Sequenzen umgestellt (nicht doppelt angelegt).' : '' ) . ( $res['dupl'] ? '<br>' . (int) $res['dupl'] . ' schon vorhanden (übersprungen).' : '' ) . ( $res['aus'] ? '<br>' . (int) $res['aus'] . ' bewusst nicht importiert.' : '' ) . ( $res['ohne'] ? '<br>⚠️ ' . (int) $res['ohne'] . ' ohne gültiges Datum übersprungen.' : '' ) . '</div>';
 	}
 	if ( is_array( $p ) && ! empty( $p['eintraege'] ) ) {
 		$n = count( $p['eintraege'] ); $heute = current_time( 'Y-m-d' ); $arten = mxtr_arten(); unset( $arten['nichts'] ); $wl = mxtr_wann();
