@@ -8,6 +8,9 @@ defined( 'ABSPATH' ) || exit;
 
 foreach ( array( '90a-academy-traeume', '90b-academy-astral', '90c-academy-hypnagog' ) as $mxac_f ) { require_once __DIR__ . '/' . $mxac_f . '.php'; }
 
+// Vorerst nur für Administratoren sichtbar (zum Testen); später für alle angemeldeten Mitglieder
+function mxac_sichtbar() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
+
 function mxac_url( $b = '', $l = '' ) { return mxco_url( array( 'ansicht' => 'academy' ) + ( $b ? array( 'b' => $b ) : array() ) + ( $l ? array( 'l' => $l ) : array() ) ); }
 
 // Bereiche in fester Reihenfolge; jede Inhaltsdatei liefert ihren Bereich über eine Funktion
@@ -50,6 +53,7 @@ function mxac_naechste( $b, $er ) { foreach ( mxac_lektionen( $b ) as $l ) { if 
 
 add_action( 'admin_post_mxac_fertig', function () {
 	if ( ! is_user_logged_in() ) { wp_safe_redirect( home_url( '/' ) ); exit; }
+	if ( ! mxac_sichtbar() ) { wp_safe_redirect( home_url( '/' ) ); exit; }
 	check_admin_referer( 'mxac' );
 	$bs = mxac_bereiche(); $bk = isset( $_POST['b'] ) ? sanitize_key( wp_unslash( $_POST['b'] ) ) : ''; $id = isset( $_POST['l'] ) ? sanitize_key( wp_unslash( $_POST['l'] ) ) : '';
 	if ( ! isset( $bs[ $bk ] ) ) { wp_safe_redirect( mxac_url() ); exit; }
@@ -152,9 +156,9 @@ function mxac_lektion_html( $b, $id, $er ) {
 
 // Kachel auf der Übersicht, auf dem Handy und in der App (nach dem Nachtlabor)
 add_filter( 'mxco_tabs', function ( $t ) {
-	if ( ! is_user_logged_in() ) { return $t; }
+	if ( ! mxac_sichtbar() ) { return $t; }
 	$e = array( 'Academy', mxac_url() ); $n = array(); $drin = false;
 	foreach ( $t as $k => $x ) { $n[ $k ] = $x; if ( 'nachtlabor' === $k ) { $n['academy'] = $e; $drin = true; } }
 	return $drin ? $n : $t + array( 'academy' => $e );
 }, 25 );
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'academy' === $ans && $uid ? mxac_html( $uid ) : $x; }, 10, 3 );
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'academy' === $ans && $uid && mxac_sichtbar() ? mxac_html( $uid ) : $x; }, 10, 3 );
