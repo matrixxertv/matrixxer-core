@@ -377,7 +377,6 @@ function mxnl_kurve_html() {
 	$kur = mxnl_kurve_karte( mxnl_traeume( 70 ), true );
 	if ( function_exists( 'mxkt_faktoren_html' ) && function_exists( 'mxkt_ok' ) && mxkt_ok() ) { $fk = mxkt_faktoren_html(); $fk = preg_replace( '#<details class="mxkt-m"><summary>(.*?)</summary>#s', '<h4>$1</h4>', $fk ); $fk = str_replace( '</details>', '', $fk ); $kur .= ( function_exists( 'mxkt_css' ) ? mxkt_css() : '' ) . '<div class="mxkt">' . $fk . '</div>'; }
 	$h .= $sec( 's-kur', '📈 Deine Traumkurve', $kur );
-	$h .= '<div id="rueckblick"></div>' . mxnl_rb_html( $uid );
 	return $h;
 }
 
@@ -512,7 +511,7 @@ function mxnl_html() {
 	elseif ( in_array( $n0, array( 'entspannen', 'training' ), true ) ) { wp_safe_redirect( mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'entspannen' ) ) ); exit; }
 	elseif ( 'lehrplan' === $n0 ) { $n = 'heute'; }
 	else { $n = in_array( $n0, array( 'traum', 'kurve', 'deutung' ), true ) && ( 'deutung' !== $n0 || ( function_exists( 'mxtd_ok' ) && mxtd_ok() ) ) ? $n0 : 'heute'; }
-	$in = 'deutung' === $n ? ( function_exists( 'mxtd_panel' ) ? mxtd_panel( get_current_user_id() ) : '' ) : ( 'traum' === $n ? mxnl_form_html() . ( function_exists( 'mxti_panel' ) ? mxti_panel( get_current_user_id() ) : '' ) . mxnl_liste_html( get_current_user_id() ) : ( 'training' === $n ? mxnl_training_html( $offen ) : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) );
+	$in = 'deutung' === $n ? ( function_exists( 'mxtd_panel' ) ? mxtd_panel( get_current_user_id() ) : '' ) : ( 'traum' === $n ? mxnl_form_html() . ( function_exists( 'mxti_panel' ) ? mxti_panel( get_current_user_id() ) : '' ) . mxnl_liste_html( get_current_user_id() ) . '<div id="rueckblick"></div>' . mxnl_rb_html( get_current_user_id() ) : ( 'training' === $n ? mxnl_training_html( $offen ) : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) );
 	// Reiter laden den Inhalt darunter nach (keine neue Seite); ohne JavaScript bleiben es normale Links
 	$js = '<script>(function(){var nv=document.querySelector(".mxnl-nav"),pn=document.getElementById("mxnl-panel");if(!nv||!pn||!window.fetch||!window.DOMParser)return;nv.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var u=a.getAttribute("href");nv.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});pn.innerHTML="<p class=\"mxk-small\" style=\"text-align:center;padding:18px 0\">Lädt …</p>";fetch(u,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),n=d.getElementById("mxnl-panel");if(!n){location.href=u;return}pn.innerHTML=n.innerHTML;pn.querySelectorAll("script").forEach(function(s){var c=document.createElement("script");c.text=s.text;s.replaceWith(c)})}).catch(function(){location.href=u})})})();</script>';
 	$sp = array( 'heute' => 'nachtlabor', 'kurve' => 'nachtlabor', 'traum' => 'traumjournal', 'training' => 'entspannen', 'deutung' => 'traumjournal' );
@@ -547,13 +546,14 @@ add_filter( 'mxkt_view', function ( $x, $v ) {
 function mxnl_rb_montag( $tag ) { $t = strtotime( $tag . ' 12:00:00 UTC' ); return gmdate( 'Y-m-d', $t - ( (int) gmdate( 'N', $t ) - 1 ) * DAY_IN_SECONDS ); }
 function mxnl_rb_name( $r ) {
 	$ea = mxtr_eindruck_lesen( $r->eindruck ); $t = trim( (string) ( $ea['titel'] ?? '' ) ); $arten = mxtr_arten();
-	return date_i18n( 'j.n.', strtotime( $r->tag . ' 12:00:00' ) ) . ' · ' . ( '' !== $t ? $t : ( $arten[ $r->art ] ?? 'Traum' ) );
+	if ( '' === $t ) { $x = trim( preg_replace( '/\s+/', ' ', (string) $r->text ) ); $t = '' !== $x ? mb_substr( $x, 0, 50 ) . ( mb_strlen( $x ) > 50 ? ' …' : '' ) : ( $arten[ $r->art ] ?? 'Traum' ); }
+	return date_i18n( 'j.n.', strtotime( $r->tag . ' 12:00:00' ) ) . ' · ' . $t;
 }
 function mxnl_rb_html( $uid ) {
 	global $wpdb; if ( ! $uid || ! function_exists( 'mxtr_t' ) ) { return ''; } $T = mxtr_t( 'seq' );
 	$heute = current_time( 'Y-m-d' ); $mo = mxnl_rb_montag( $heute ); $so = gmdate( 'Y-m-d', strtotime( $mo . ' 12:00:00 UTC' ) + 6 * DAY_IN_SECONDS ); $wk = $mo;
 	$alle = get_user_meta( $uid, 'mxnl_rueck', true ); $alle = is_array( $alle ) ? $alle : array(); $mein = isset( $alle[ $wk ] ) && is_array( $alle[ $wk ] ) ? $alle[ $wk ] : array();
-	$wr = $wpdb->get_results( $wpdb->prepare( "SELECT id, tag, art, eindruck FROM $T WHERE user_id=%d AND tag>=%s AND tag<=%s AND art<>'nichts' ORDER BY tag ASC, id ASC LIMIT 60", $uid, $mo, $so ) );
+	$wr = $wpdb->get_results( $wpdb->prepare( "SELECT id, tag, art, eindruck, text FROM $T WHERE user_id=%d AND tag>=%s AND tag<=%s AND art<>'nichts' ORDER BY tag ASC, id ASC LIMIT 60", $uid, $mo, $so ) );
 	$opt = function ( $cur ) use ( $wr ) { $o = '<option value="">– auswählen –</option>'; foreach ( $wr as $r ) { $o .= '<option value="' . (int) $r->id . '"' . selected( (int) $cur, (int) $r->id, false ) . '>' . esc_html( mxnl_rb_name( $r ) ) . '</option>'; } return $o; };
 	$b = isset( $mein['b'] ) && is_array( $mein['b'] ) ? $mein['b'] : array();
 	$f = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mxnl-rbf"><input type="hidden" name="action" value="mxnl_rueck">' . wp_nonce_field( 'mxnl_rueck', '_wpnonce', true, false ) . '<input type="hidden" name="wk" value="' . esc_attr( $wk ) . '">';
@@ -582,7 +582,7 @@ function mxnl_rb_html( $uid ) {
 	$mx = 1; $gs = 0; $gk = 0; foreach ( $w as $x ) { $mx = max( $mx, $x[0] ); $gs += $x[0]; $gk += $x[1]; }
 	$bar = '<div class="mxnl-rbb">'; foreach ( $w as $i => $x ) { $bar .= '<div title="Woche ' . ( $i + 1 ) . ': ' . $x[0] . ' Träume, ' . $x[1] . ' klar"><span class="v">' . ( $x[0] ?: '' ) . '</span><i style="height:' . (int) round( $x[0] / $mx * 70 ) . 'px"><u style="height:' . ( $x[0] ? (int) round( $x[1] / $x[0] * 100 ) : 0 ) . '%"></u></i></div>'; } $bar .= '</div>';
 	$ue = $bar . '<p class="mxk-small">Die letzten 16 Wochen, links die älteste. Jede Säule zeigt die Träume der Woche, der dunkle Teil davon die Klarträume. Zusammen: <b>' . $gs . '</b> Träume, davon <b>' . $gk . '</b> klar.</p>';
-	$css = '<style>.mxbo-sec.s-rb{--c1:#b45309;--c2:#f1d3a4;--c3:#fff7ea}.mxnl-rbf label{display:block;font-weight:700;margin:12px 0 6px}.mxnl-rbf select,.mxnl-rbf textarea{width:100%;box-sizing:border-box;margin:0 0 6px;font-size:16px}.mxnl-rbf .mxk-btn{margin:8px 0 14px}.mxnl-rbp{padding:8px 0;border-top:1px solid #f1d3a4;font-size:15px}'
+	$css = '<style>.mxbo-sec{border-radius:20px;margin:16px 0;overflow:hidden;border:2px solid var(--c2)}.mxbo-sec .sh{padding:13px 16px;font-size:17px;font-weight:700;color:#fff;background:var(--c1)}.mxbo-sec .sb{padding:14px 14px 4px;background:var(--c3)}.mxbo-sec.s-rb{--c1:#b45309;--c2:#f1d3a4;--c3:#fff7ea}.mxnl-rbf label{display:block;font-weight:700;margin:12px 0 6px}.mxnl-rbf select,.mxnl-rbf textarea{width:100%;box-sizing:border-box;margin:0 0 6px;font-size:16px}.mxnl-rbf .mxk-btn{margin:8px 0 14px}.mxnl-rbp{padding:8px 0;border-top:1px solid #f1d3a4;font-size:15px}'
 		. '.mxnl-rbd{margin:0 0 12px;border-radius:14px;background:#fff;border:1px solid #f1d3a4}.mxnl-rbd>summary{cursor:pointer;padding:14px 16px;font-weight:800;font-size:16.5px;color:#14112b;list-style:none}.mxnl-rbd>summary::-webkit-details-marker{display:none}.mxnl-rbd>summary:after{content:"+";float:right;color:#b45309;font-size:20px;line-height:1}.mxnl-rbd[open]>summary:after{content:"\2212"}.mxnl-rbd>div{padding:0 16px 8px}'
 		. '.mxnl-rbz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}.mxnl-rbz div{background:#fff7ea;border:1px solid #f1d3a4;border-radius:12px;padding:10px 4px;text-align:center}.mxnl-rbz b{display:block;font-size:22px;color:#14112b}.mxnl-rbz span{font-size:12.5px;color:#5c5775}@media(max-width:520px){.mxnl-rbz{grid-template-columns:repeat(2,minmax(0,1fr))}}.mxnl-rbl{margin:0 0 8px 18px}'
 		. '.mxnl-rbb{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;align-items:end;height:100px;margin:6px 0 6px}.mxnl-rbb>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.mxnl-rbb .v{font-size:11px;color:#5c5775;line-height:1.2}.mxnl-rbb i{display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:3px;background:#f1d3a4;border-radius:5px 5px 0 0;overflow:hidden}.mxnl-rbb u{display:block;background:#b45309;width:100%}</style>';
@@ -594,10 +594,10 @@ function mxnl_rb_html( $uid ) {
 }
 add_action( 'admin_post_mxnl_rueck', function () {
 	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxnl_rueck' ); global $wpdb; $uid = get_current_user_id();
-	$wk = sanitize_text_field( wp_unslash( $_POST['wk'] ?? '' ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $wk ) ) { wp_safe_redirect( mxnl_url( 'kurve' ) ); exit; }
+	$wk = sanitize_text_field( wp_unslash( $_POST['wk'] ?? '' ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $wk ) ) { wp_safe_redirect( mxnl_url( 'traum' ) ); exit; }
 	$ids = array(); foreach ( (array) ( $_POST['best'] ?? array() ) as $i ) { $i = (int) $i; if ( $i > 0 && ! in_array( $i, $ids, true ) && $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'seq' ) . ' WHERE id=%d AND user_id=%d', $i, $uid ) ) ) { $ids[] = $i; } }
 	$alle = get_user_meta( $uid, 'mxnl_rueck', true ); $alle = is_array( $alle ) ? $alle : array();
 	$alle[ $wk ] = array( 'b' => array_slice( $ids, 0, 3 ), 'f' => mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['funk'] ?? '' ) ) ), 0, 600 ), 'z' => mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['ziel'] ?? '' ) ) ), 0, 400 ) );
 	krsort( $alle ); $alle = array_slice( $alle, 0, 80, true ); update_user_meta( $uid, 'mxnl_rueck', $alle );
-	wp_safe_redirect( add_query_arg( 'rb', '1', mxnl_url( 'kurve' ) ) . '#rueckblick' ); exit;
+	wp_safe_redirect( add_query_arg( 'rb', '1', mxnl_url( 'traum' ) ) . '#rueckblick' ); exit;
 } );

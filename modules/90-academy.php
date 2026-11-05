@@ -9,7 +9,9 @@ defined( 'ABSPATH' ) || exit;
 foreach ( array( '90a-academy-traeume', '90b-academy-astral', '90c-academy-hypnagog', '90d-academy-erweitert', '90e-academy-erweitert2', '90f-academy-dissoziation', '90g-academy-praxis' ) as $mxacd_f ) { require_once __DIR__ . '/' . $mxacd_f . '.php'; }
 
 // Vorerst nur für Administratoren sichtbar (zum Testen); später für alle angemeldeten Mitglieder
-function mxacd_sichtbar() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
+function mxacd_sichtbar() { return is_user_logged_in(); }
+// Lightversion: alle außer der Admin-Person sehen vorerst nur eine Lektion pro Bereich (die ganze Academy kommt im Portal, voraussichtlich 2027)
+function mxacd_licht() { return ! current_user_can( 'manage_options' ); }
 
 function mxacd_url( $b = '', $l = '' ) { return mxco_url( array( 'ansicht' => 'academy' ) + ( $b ? array( 'b' => $b ) : array() ) + ( $l ? array( 'l' => $l ) : array() ) ); }
 
@@ -21,6 +23,7 @@ function mxacd_bereiche() {
 		$f = 'mxacd_c_' . $k;
 		if ( function_exists( $f ) ) { $x = $f(); $x['slug'] = $k; if ( function_exists( 'mxacd_zusatz' ) && ( $zg = mxacd_zusatz( $k ) ) ) { $x['gruppen'][] = $zg; } if ( function_exists( 'mxacd_zusatz2' ) ) { foreach ( mxacd_zusatz2( $k ) as $zg ) { $x['gruppen'][] = $zg; } } if ( function_exists( 'mxacd_zusatz3' ) ) { foreach ( mxacd_zusatz3( $k ) as $zg ) { $x['gruppen'][] = $zg; } } $b[ $k ] = $x; }
 	}
+	if ( mxacd_licht() ) { foreach ( $b as $k => $x ) { $fl = mxacd_lektionen( $x ); if ( $fl ) { $l = $fl[0]; unset( $l['nr'], $l['g'] ); $b[ $k ]['gruppen'] = array( array( '', array( $l ) ) ); } } }
 	return $b;
 }
 // Alle Lektionen eines Bereichs flach, mit laufender Nummer
@@ -100,7 +103,7 @@ function mxacd_html( $uid ) {
 		$pn .= '<div class="mxac-p" id="mxac-p-' . esc_attr( $b['slug'] ) . '"' . ( $auf ? '' : ' hidden' ) . ' style="--c:' . esc_attr( $b['farbe'] ) . '">' . mxacd_bereich_html( $b, $er, $auf ? $id : '' ) . '</div>';
 	}
 	$g .= '</div>';
-	$h = mxacd_css() . '<div class="mxac"><div class="mxk-card"><div class="mxac-hd"><span class="i">🎓</span><h2>Academy</h2></div><p class="mxk-small" style="margin:0">Eine fertige Wissensbibliothek, aufgebaut wie ein Kurs. Tippe einen Bereich an, die Lektionen klappen darunter auf. ' . (int) $fer . ' von ' . (int) $ges . ' Lektionen abgeschlossen.</p><div class="mxac-bar"><i style="width:' . ( $ges ? round( 100 * $fer / $ges ) : 0 ) . '%"></i></div></div>' . $g . $pn
+	$h = mxacd_css() . '<div class="mxac">' . ( mxacd_licht() ? '<div class="mxk-card" style="border:2px solid #f3d06b;background:#fffaf0"><p style="margin:0"><b>🎓 Die komplette Academy mit der gesamten Wissensbibliothek ist im Portal verfügbar, voraussichtlich ab 2027.</b><br>Hier bekommst du eine Kostprobe: eine Lektion pro Bereich.</p></div>' : '' ) . '<div class="mxk-card"><div class="mxac-hd"><span class="i">🎓</span><h2>Academy</h2></div><p class="mxk-small" style="margin:0">Eine fertige Wissensbibliothek, aufgebaut wie ein Kurs. Tippe einen Bereich an, die Lektionen klappen darunter auf. ' . (int) $fer . ' von ' . (int) $ges . ' Lektionen abgeschlossen.</p><div class="mxac-bar"><i style="width:' . ( $ges ? round( 100 * $fer / $ges ) : 0 ) . '%"></i></div></div>' . $g . $pn
 		. '</div>'
 		. '<script>(function(){var g=document.getElementById("mxac-g");if(!g)return;g.addEventListener("click",function(e){var a=e.target.closest("a[data-k]");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var k=a.getAttribute("data-k"),p=document.getElementById("mxac-p-"+k),on=a.classList.contains("on");g.querySelectorAll("a").forEach(function(x){x.classList.remove("on")});document.querySelectorAll(".mxac-p").forEach(function(x){x.hidden=true});if(!on){a.classList.add("on");p.hidden=false;p.scrollIntoView({behavior:"smooth",block:"nearest"})}})})();</script>';
 	return $h;
