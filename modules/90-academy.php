@@ -6,7 +6,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-foreach ( array( '90a-academy-traeume', '90b-academy-astral', '90c-academy-hypnagog', '90d-academy-erweitert', '90e-academy-erweitert2' ) as $mxacd_f ) { require_once __DIR__ . '/' . $mxacd_f . '.php'; }
+foreach ( array( '90a-academy-traeume', '90b-academy-astral', '90c-academy-hypnagog', '90d-academy-erweitert', '90e-academy-erweitert2', '90f-academy-dissoziation' ) as $mxacd_f ) { require_once __DIR__ . '/' . $mxacd_f . '.php'; }
 
 // Vorerst nur für Administratoren sichtbar (zum Testen); später für alle angemeldeten Mitglieder
 function mxacd_sichtbar() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
@@ -17,7 +17,7 @@ function mxacd_url( $b = '', $l = '' ) { return mxco_url( array( 'ansicht' => 'a
 function mxacd_bereiche() {
 	static $b = null; if ( null !== $b ) { return $b; }
 	$b = array();
-	foreach ( array( 'traeume', 'astral', 'hypnagog' ) as $k ) {
+	foreach ( array( 'traeume', 'astral', 'hypnagog', 'dissoziation' ) as $k ) {
 		$f = 'mxacd_c_' . $k;
 		if ( function_exists( $f ) ) { $x = $f(); $x['slug'] = $k; if ( function_exists( 'mxacd_zusatz' ) && ( $zg = mxacd_zusatz( $k ) ) ) { $x['gruppen'][] = $zg; } if ( function_exists( 'mxacd_zusatz2' ) ) { foreach ( mxacd_zusatz2( $k ) as $zg ) { $x['gruppen'][] = $zg; } } $b[ $k ] = $x; }
 	}
