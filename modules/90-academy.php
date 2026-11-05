@@ -67,7 +67,7 @@ add_action( 'admin_post_mxacd_fertig', function () {
 
 function mxacd_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
-	return '<style>.mxac{max-width:760px;margin:0 auto}.mxac *{box-sizing:border-box}'
+	return '<style>.mxac{max-width:none;margin:0}.mxac *{box-sizing:border-box}'
 	. '.mxac-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 16px}'
 	. '.mxac a.mxac-b{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:18px;border:3px solid var(--c);background:#fff;color:#14112b!important;text-decoration:none!important}.mxac a.mxac-b .i{font-size:28px;line-height:1}.mxac a.mxac-b b{font-size:18px}.mxac a.mxac-b small{font-size:13.5px;line-height:1.35;color:#5a567a}'
 	. '.mxac-bar{height:8px;border-radius:99px;background:#e8e2fb;overflow:hidden;margin:8px 0 0}.mxac-bar i{display:block;height:100%;background:var(--c,#5b34d1);border-radius:99px}'

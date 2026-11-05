@@ -30,7 +30,7 @@ function mxu_schritte( $reihe ) {
 	ksort( $o ); return $c[ $reihe ] = $o;
 }
 // Solange der Verkauf nicht eroeffnet ist, sieht nur der Admin die Reihe (Einstellungen: „Für Mitglieder freigegeben“)
-function mxu_sichtbar( $k ) { return current_user_can( 'manage_options' ) || in_array( $k, (array) mxu_opt( 'offen', array() ), true ); }
+function mxu_sichtbar( $k ) { return current_user_can( 'manage_options' ); } // vorerst nur Admin-Person
 function mxu_aktive_reihen() {
 	$o = array(); $aus = (array) mxu_opt( 'aus', array() );
 	foreach ( mxu_reihen() as $k => $r ) { if ( ! in_array( $k, $aus, true ) && mxu_sichtbar( $k ) && mxu_schritte( $k ) ) { $o[ $k ] = $r; } }
@@ -45,7 +45,7 @@ function mxu_hat( $k, $uid ) {
 	return function_exists( 'mxk_has_access' ) && mxk_has_access( $k, $uid );
 }
 function mxu_gesamt( $uid ) {
-	if ( ! $uid ) { return false; }
+	if ( ! $uid || ! user_can( $uid, 'manage_options' ) ) { return false; } // vorerst nur Admin-Person
 	if ( mxu_vorschau_aus( $uid ) ) { return mxu_hat( (int) mxu_opt( 'kurs', 0 ), $uid ); }
 	if ( user_can( $uid, 'manage_options' ) || 'alle' === mxu_opt( 'modus', 'kurs' ) ) { return true; }
 	return mxu_hat( (int) mxu_opt( 'kurs', 0 ), $uid );
@@ -54,7 +54,7 @@ function mxu_irgendwas( $uid ) { if ( mxu_gesamt( $uid ) ) { return true; } fore
 // Zugang zu einer Reihe: Gesamtpaket ODER der eigene Zugang dieser Reihe
 function mxu_zugang( $uid, $reihe = '' ) {
 	if ( mxu_gesamt( $uid ) ) { return true; }
-	if ( ! $uid || '' === $reihe ) { return false; }
+	if ( ! $uid || '' === $reihe || ! user_can( $uid, 'manage_options' ) ) { return false; }
 	return mxu_hat( (int) mxu_opt( 'kurs_' . $reihe, 0 ), $uid );
 }
 function mxu_pf( $uid ) { $p = get_user_meta( $uid, 'mxu_pf', true ); return is_array( $p ) ? $p : array(); }
