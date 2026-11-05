@@ -172,6 +172,7 @@ function mxht_items_roh( $uid ) {
 	foreach ( $o as $x ) {
 		$sid = (string) ( $x['sid'] ?? '' ); $sl = (string) ( $x['sl'] ?? '' );
 		if ( 'nl_m2' === $sid ) { continue; } // „Traum eingetragen“ steht schon im Nachtlabor
+		if ( 'wb_woche' === $sid ) { continue; } // gleiche Erkennung wie „Wochen-Journal geschrieben“
 		if ( $rx && 0 === strpos( $sid, 'tr_' ) && 'Geatmet oder meditiert' === $sl ) { continue; } // Atmen und Meditieren stehen einzeln in Relax
 		$x['gz'] = mxht_gz( $x );
 		if ( 0 === strpos( $sid, 'tr_' ) && 'Entspannungsübung gemacht' === $sl ) { $x['t'] = 'Hypnose-Entspannung gemacht'; $x['sl'] = 'Hypnose-Entspannung (Entspannungsübung) gemacht'; }

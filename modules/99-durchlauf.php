@@ -83,7 +83,7 @@ function mxdl_art( $x ) {
 	if ( 'st_heute' === ( $x['sid'] ?? '' ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
 	// Stimmung und Logbuch (privates Logbuch) bleiben im Fenster leer, vor allem in der App: eigene Seite mit Knopf „Zurück zum Durchlauf“
 	if ( false !== strpos( (string) ( $x['u'] ?? '' ), 'ansicht=privat' ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
-	if ( 'wb_woche' === ( $x['sid'] ?? '' ) && function_exists( 'mxco_stand' ) && function_exists( 'mxco_t' ) ) { return array( 'journal', '✓ Eintragen', '' ); }
+	if ( ( 'wb_woche' === ( $x['sid'] ?? '' ) || ( 0 === strpos( (string) ( $x['sid'] ?? '' ), 'tr_' ) && 'Wochen-Journal geschrieben' === ( $x['sl'] ?? '' ) ) ) && function_exists( 'mxco_stand' ) && function_exists( 'mxco_t' ) ) { return array( 'journal', '✓ Eintragen', '' ); }
 	if ( 'Wandel' === ( $x['g'] ?? '' ) || ( 'Klartraum' === ( $x['g'] ?? '' ) && 0 === strpos( (string) ( $x['t'] ?? '' ), 'Weiter mit Luna' ) ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
 	// Seiten im eingebetteten Fenster bleiben in der App leer (der Rahmen bekommt dort die Anmeldung nicht mit): alles öffnet als eigene Seite mit Knopf „Zurück zum Durchlauf“.
 	if ( ! apply_filters( 'mxdl_fenster', false ) ) { return array( 'seite', mxdl_ansehen( $x ) ? 'Jetzt ansehen' : 'Jetzt machen', '' ); }
