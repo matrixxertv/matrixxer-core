@@ -288,7 +288,7 @@ function mxdl_html( $uid ) {
 		$pct = (int) round( 100 * ( 1 === $pass ? $pos - 1 : $ok ) / $tot );
 	} else { $mitte = $ok . ' von ' . $tot . ' erledigt'; $pct = (int) round( 100 * $ok / $tot ); }
 	$zur = ! empty( $l['hist'] ) ? '<button type="button" class="mxdt-mini" data-a="zurueck" aria-label="Letzten Schritt zurücknehmen">&lsaquo; Zurück</button>' : '<span></span>';
-	$kopf = '<div class="mxdt-kopf"><span class="l">' . $zur . '</span><span class="mxdt-mid">' . esc_html( $mitte ) . '</span><span class="r"><a class="mxdt-mini" href="' . esc_url( $ende ) . '">Beenden</a></span></div><span class="mxdt-bar"><i style="width:' . (int) $pct . '%"></i></span>';
+	$kopf = '<div class="mxdt-kopf"><span class="l">' . $zur . '</span><span class="mxdt-mid">' . esc_html( $mitte ) . '</span><span class="r"><a class="mxdt-mini" href="' . esc_url( $ende ) . '" data-g="' . esc_url( add_query_arg( 'dlende', '1', mxco_url() ) ) . '" onclick="var h=document.documentElement,b=document.body;if(window.innerWidth>860&amp;&amp;!h.classList.contains(\'mxapp\')&amp;&amp;!(b&amp;&amp;b.classList.contains(\'mxapp\'))){this.href=this.getAttribute(\'data-g\')}">Beenden</a></span></div><span class="mxdt-bar"><i style="width:' . (int) $pct . '%"></i></span>';
 	if ( ! $aktuell ) { return mxdl_css() . '<div class="mxdt"' . $wurzel . '>' . $kopf . mxdl_ende_html( $p, $ende ) . '</div>' . mxdl_js() . mxdl_zeitzone_js(); }
 
 	$x = $aktuell; $id = mxdl_id( $x ); list( $art, $knopf, $zs ) = mxdl_art( $x ); $ans = mxdl_ansehen( $x ); $attr = ' data-id="' . esc_attr( $id ) . '" data-art="' . esc_attr( $art ) . '"' . ( $ans ? ' data-v="1"' : '' );
