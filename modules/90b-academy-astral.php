@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-function mxac_c_astral() {
+function mxacd_c_astral() {
 	return array(
 		'icon' => '🚀', 'titel' => 'Astralreisen', 'sub' => 'Grundlagen, Austrittstechniken, Sicherheit', 'farbe' => '#c2417d',
 		'intro' => 'Was Astralreisen sind, wie der Austritt gelingt und wie du sicher damit umgehst. Erfahrungswissen aus der Praxis, du entscheidest selbst, wie du es einordnest.',

@@ -5,7 +5,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-function mxac_c_traeume() {
+function mxacd_c_traeume() {
 	$grund = array();
 	if ( function_exists( 'mxnl_lehrplan' ) ) {
 		foreach ( mxnl_lehrplan() as $nr => $x ) { $grund[] = array( 'id' => 'g' . (int) $nr, 't' => $x[0], 'p' => explode( "\n", $x[1] ), 'ue' => $x[2] ); }

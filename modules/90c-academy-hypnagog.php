@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-function mxac_c_hypnagog() {
+function mxacd_c_hypnagog() {
 	return array(
 		'icon' => '🌗', 'titel' => 'Hypnagoge Zustände', 'sub' => 'Das Erleben zwischen Wachen und Schlaf', 'farbe' => '#0f7b8a',
 		'intro' => 'Der Übergang zwischen Wachen und Schlafen ist eine eigene Welt. Hier lernst du, ihn zu erkennen, bewusst zu begleiten und zu nutzen.',
