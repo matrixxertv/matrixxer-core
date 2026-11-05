@@ -321,7 +321,7 @@ function mxa_shortcode() {
 	foreach ( mxa_kacheln() as $k ) {
 		$h .= '<a class="mxa-k' . ( ! empty( $k[4] ) ? ' mxa-' . esc_attr( $k[4] ) : '' ) . '" href="' . esc_url( $uid ? $k[3] : mxa_login_ziel( $k[3] ) ) . '"><div>' . ( '' !== $k[0] ? '<div class="mxa-ic">' . esc_html( $k[0] ) . '</div>' : '' ) . '<b>' . esc_html( $k[1] ) . '</b></div>' . mxa_u_html( $k[2] ) . '</a>';
 	}
-	return $h . '</div>' . mxa_entdecken_html() . ( function_exists( 'mxan_karte' ) ? mxan_karte() : '' ) . '</div>';
+	return $h . '</div>' . ( function_exists( 'mxan_karte' ) ? mxan_karte() : '' ) . mxa_entdecken_html() . '</div>';
 }
 add_shortcode( 'mx_app', 'mxa_shortcode' );
 
