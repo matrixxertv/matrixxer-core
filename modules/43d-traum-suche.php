@@ -11,7 +11,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( ! function_exists( 'mxtr_t' ) ) { return; }
 
-define( 'MXTJ_PER', 24 );
+define( 'MXTJ_PER', 10 );
 
 function mxtj_hyp() { return "(art IN ('hypno_s','hypno_h','hypno') OR wann IN ('hyp_mittag','hyp_abend'))"; }
 function mxtj_katsql() { return 'CASE WHEN ' . mxtj_hyp() . " THEN 'hypno' WHEN wann='mittag' THEN 'mittag' ELSE 'nacht' END"; }

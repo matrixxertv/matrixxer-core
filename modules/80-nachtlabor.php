@@ -232,10 +232,15 @@ function mxnl_traum_css() {
 		. '@media(max-width:700px){' . $p . '.mxtj-kt{grid-template-columns:1fr 1fr}}'
 		// Desktop: Liste und Leseansicht gleich hoch nebeneinander, die Liste scrollt in sich (keine endlose Seite mit leerer rechter Hälfte)
 		. '@media(min-width:980px){' . $p . '.mxtj-grid{align-items:stretch}' . $p . '.mxtj-res{height:min(76vh,860px);overflow-y:auto;padding:2px 6px 2px 2px}' . $p . '.mxtj .mxtj-rd,' . $p . '.mxtj .mxtj-rd.on{position:static;height:min(76vh,860px);max-height:none}}'
+		// Nichts darf über den Rand laufen (Liste, Gruppen, Karten); Handy: Karten so hoch wie ihr Text
+		. $p . '.mxtj,' . $p . '.mxtj-grid,' . $p . '.mxtj-res,' . $p . '.mxtj-cards,' . $p . '.mxco-grp{min-width:0;max-width:100%}' . $p . '.mxtj-res{overflow-x:hidden}'
+		. $p . '.mxtj .mxtj-row{min-width:0;max-width:100%}' . $p . '.mxtj-r1,' . $p . '.mxtj-r2{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+		. $p . '.mxtj .mxco-grp summary{min-width:0}' . $p . '.mxtj .mxco-grp details>details,' . $p . '.mxtj .mxco-grp details>.mxk-card,' . $p . '.mxtj .mxco-grp details>button{margin-left:0}'
+		. '@media(max-width:979px){' . $p . '.mxtj .mxtj-c,' . $p . '.mxtj .mxtj-c:hover,' . $p . '.mxtj .mxtj-c:focus{height:auto;min-height:0}' . $p . '.mxtj-c3{flex:none}' . $p . '.mxtj-c4{margin-top:2px}}'
 		// Wochenrückblick: Vorschläge als gleich große Kacheln (2 Spalten, Handy 1 Spalte), Auswahlfelder in einer Reihe
 		. $p . '.mxnl-rbc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}'
 		. $p . '.mxnl-rbc button{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:14px;padding:8px 10px}'
-		. $p . '.mxnl-rbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 6px}' . $p . '.mxnl-rbs select{height:46px;margin:0}'
+		. $p . '.mxnl-rbd{margin:0 0 10px}' . $p . '.mxnl-rbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 6px}' . $p . '.mxnl-rbs select{height:46px;margin:0}'
 		. '@media(max-width:700px){' . $p . '.mxnl-rbc,' . $p . '.mxnl-rbs{grid-template-columns:1fr}}'
 		// Träume importieren: gleicher Kopfbalken wie die anderen Bereiche
 		. $p . '#mxti{padding:0!important;overflow:hidden;border-radius:18px!important;border:2px solid #0369a1!important;margin:16px 0!important;background:#f1f8fd}'
@@ -555,7 +560,7 @@ function mxnl_html() {
 	elseif ( in_array( $n0, array( 'entspannen', 'training' ), true ) ) { wp_safe_redirect( mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'entspannen' ) ) ); exit; }
 	elseif ( 'lehrplan' === $n0 ) { $n = 'heute'; }
 	else { $n = in_array( $n0, array( 'traum', 'kurve', 'deutung' ), true ) && ( 'deutung' !== $n0 || ( function_exists( 'mxtd_ok' ) && mxtd_ok() ) ) ? $n0 : 'heute'; }
-	$in = 'deutung' === $n ? ( function_exists( 'mxtd_panel' ) ? mxtd_panel( get_current_user_id() ) : '' ) : ( 'traum' === $n ? mxnl_form_html() . mxnl_liste_html( get_current_user_id() ) . '<div id="rueckblick"></div>' . mxnl_rb_html( get_current_user_id() ) . ( function_exists( 'mxti_panel' ) ? mxti_panel( get_current_user_id() ) : '' ) . (string) ( $GLOBALS['mxnl_fuss'] ?? '' ) : ( 'training' === $n ? mxnl_training_html( $offen ) : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) );
+	$in = 'deutung' === $n ? ( function_exists( 'mxtd_panel' ) ? mxtd_panel( get_current_user_id() ) : '' ) : ( 'traum' === $n ? mxnl_form_html() . '<div id="rueckblick"></div>' . mxnl_rb_html( get_current_user_id() ) . mxnl_liste_html( get_current_user_id() ) . ( function_exists( 'mxti_panel' ) ? mxti_panel( get_current_user_id() ) : '' ) . (string) ( $GLOBALS['mxnl_fuss'] ?? '' ) : ( 'training' === $n ? mxnl_training_html( $offen ) : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) );
 	// Reiter laden den Inhalt darunter nach (keine neue Seite); ohne JavaScript bleiben es normale Links
 	$js = '<script>(function(){var nv=document.querySelector(".mxnl-nav"),pn=document.getElementById("mxnl-panel");if(!nv||!pn||!window.fetch||!window.DOMParser)return;nv.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var u=a.getAttribute("href");nv.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});pn.innerHTML="<p class=\"mxk-small\" style=\"text-align:center;padding:18px 0\">Lädt …</p>";fetch(u,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),n=d.getElementById("mxnl-panel");if(!n){location.href=u;return}pn.innerHTML=n.innerHTML;pn.querySelectorAll("script").forEach(function(s){var c=document.createElement("script");c.text=s.text;s.replaceWith(c)})}).catch(function(){location.href=u})})})();</script>';
 	$sp = array( 'heute' => 'nachtlabor', 'kurve' => 'nachtlabor', 'traum' => 'traumjournal', 'training' => 'entspannen', 'deutung' => 'traumjournal' );
@@ -611,15 +616,15 @@ function mxnl_rb_html( $uid, $teil = 'woche' ) {
 	$vz = array(); if ( $nt < 3 ) { $vz[] = 'Jeden Morgen gleich nach dem Aufwachen aufschreiben, bevor ich aufstehe.'; $vz[] = 'Vor dem Einschlafen sagen: Ich erinnere mich an meine Träume.'; } if ( $nt >= 3 && 0 === $nk ) { $vz[] = 'Mehrmals am Tag einen Reality Check machen.'; $vz[] = 'Abends eine Intention für einen Klartraum setzen.'; } if ( $nk >= 1 ) { $vz[] = 'Den Klartraum länger stabil halten.'; $vz[] = 'Im nächsten Klartraum bewusst etwas ausprobieren.'; }
 	$vz[] = 'Ein Traumzeichen wählen und im Alltag darauf achten.'; $vz[] = 'Jeden Abend eine feste Einschlaf-Routine machen.';
 	$chips = function ( $liste, $ziel ) { $o = '<div class="mxnl-rbc" data-z="' . $ziel . '">'; foreach ( array_slice( $liste, 0, 4 ) as $t ) { $o .= '<button type="button" data-t="' . esc_attr( $t ) . '">+ ' . esc_html( $t ) . '</button>'; } return $o . '</div>'; };
-	$f .= '<label>Was funktioniert schon?</label><p class="mxk-small" style="margin:0 0 6px">Tippe auf einen Vorschlag.</p>' . $chips( $vf, 'funk' ) . '<textarea name="funk" rows="3" maxlength="600">' . esc_textarea( (string) ( $mein['f'] ?? '' ) ) . '</textarea>'
+	$f .= '<details class="mxnl-rbd mxnl-rbm"><summary>✍️ Was klappt, Ziel für nächste Woche</summary><div><label>Was funktioniert schon?</label><p class="mxk-small" style="margin:0 0 6px">Tippe auf einen Vorschlag.</p>' . $chips( $vf, 'funk' ) . '<textarea name="funk" rows="3" maxlength="600">' . esc_textarea( (string) ( $mein['f'] ?? '' ) ) . '</textarea>'
 		. '<label>Welches Ziel setzt du für die nächste Woche?</label>' . $chips( $vz, 'ziel' ) . '<textarea name="ziel" rows="2" maxlength="400">' . esc_textarea( (string) ( $mein['z'] ?? '' ) ) . '</textarea>'
 		. '<script>(function(){if(window.mxnlRbc)return;window.mxnlRbc=1;document.addEventListener("click",function(e){var b=e.target.closest(".mxnl-rbc button");if(!b)return;e.preventDefault();var f=b.closest("form"),t=f&&f.querySelector("textarea[name="+b.parentNode.getAttribute("data-z")+"]");if(!t)return;t.value=(t.value.trim()?t.value.trim()+" ":"")+b.getAttribute("data-t");t.focus()})})();</script>'
-		. '<button class="mxk-btn">Rückblick speichern</button></form>';
+		. '</div></details><button class="mxk-btn">Rückblick speichern</button></form>';
 	if ( isset( $_GET['rb'] ) ) { $f = '<p class="mxk-small" style="color:#0a7a3c;font-weight:700">✅ Gespeichert.</p>' . $f; }
 	// frühere Rückblicke
 	$fr = ''; $n = 0; krsort( $alle );
 	foreach ( $alle as $k => $x ) { if ( $k === $wk || ! is_array( $x ) || ( '' === trim( (string) ( $x['f'] ?? '' ) ) && '' === trim( (string) ( $x['z'] ?? '' ) ) ) ) { continue; } if ( ++$n > 6 ) { break; } $fr .= '<div class="mxnl-rbp"><b>Woche ab ' . esc_html( date_i18n( 'j.n.Y', strtotime( $k . ' 12:00:00' ) ) ) . '</b>' . ( ! empty( $x['f'] ) ? '<br>Funktioniert: ' . esc_html( $x['f'] ) : '' ) . ( ! empty( $x['z'] ) ? '<br>Ziel: ' . esc_html( $x['z'] ) : '' ) . '</div>'; }
-	if ( $fr ) { $f .= '<h4 style="margin:16px 0 6px">Frühere Rückblicke</h4>' . $fr; }
+	if ( $fr ) { $f .= '<details class="mxnl-rbd"><summary>📚 Frühere Rückblicke</summary><div>' . $fr . '</div></details>'; }
 	// Monatsstatistik
 	$m1 = substr( $heute, 0, 8 ) . '01'; $rm = $wpdb->get_results( $wpdb->prepare( "SELECT tag, art, eindruck FROM $T WHERE user_id=%d AND tag>=%s AND tag<=%s AND art<>'nichts' LIMIT 2000", $uid, $m1, $heute ) );
 	$klar = 0; $is = 0; $in = 0; $tage = array(); $pa = array(); $arten = mxtr_arten();
