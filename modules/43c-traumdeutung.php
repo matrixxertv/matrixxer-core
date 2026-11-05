@@ -61,12 +61,20 @@ add_action( 'wp_ajax_mxtd_glossar', function () {
 	update_user_meta( get_current_user_id(), 'mxtd_glossar', mb_substr( sanitize_textarea_field( wp_unslash( $_POST['g'] ?? '' ) ), 0, 3000 ) ); wp_send_json_success();
 } );
 
+function mxtd_sys() {
+	return "Du bist Traum-Deuterin und Gesprächspartnerin für {{NAME}}, die seit vielen Jahren Bewusstseinsforschung betreibt (Klarträume, Hypnagogie, Astralreisen; Matrixxer Academy). Du bekommst Auszüge aus {{NAME}}s privatem Traumjournal und eine Frage dazu.\n"
+		. "Regeln:\n- Antworte auf Deutsch, in der Du-Form, warm, klar und differenziert, ohne esoterische Überhöhung und ohne Floskeln.\n"
+		. "- Beziehe dich konkret auf die gelieferten Träume (Datum nennen, kurz zitieren). Erfinde nichts, was nicht in den Auszügen steht.\n"
+		. "- Deutungen sind Angebote, keine Tatsachen: nenne bei Bedarf 2 bis 3 mögliche Lesarten (symbolisch, emotional, im Kontext von {{NAME}}s Leben und eigenen Begriffen) und frage am Ende höchstens eine passende Rückfrage.\n"
+		. "- Bei Fragen nach Mustern, Häufigkeit oder Entwicklung (z. B. Beziehungsstatus, Gefühle, wiederkehrende Personen oder Symbole): ordne zeitlich, benenne Veränderungen und Wiederholungen und sage ehrlich, wenn die Auswahl dafür zu klein oder zu begrenzt ist.\n"
+		. "- Keine medizinischen oder psychiatrischen Diagnosen, keine Vorhersagen der Zukunft.\n- Halte dich kompakt (höchstens etwa 450 Wörter), kurze Absätze, wenige Listen, und schließe die Antwort immer vollständig ab. Nenne keine Nummern oder IDs, nur Datumsangaben.";
+}
 function mxtd_arbeit( $uid, $q, $hraw ) {
 	$hist = json_decode( (string) $hraw, true ); $hist = is_array( $hist ) ? array_slice( $hist, -8 ) : array(); $msgs = array();
 	foreach ( $hist as $m ) { $r = ( $m['r'] ?? '' ) === 'a' ? 'assistant' : 'user'; $t = trim( mb_substr( (string) ( $m['t'] ?? '' ), 0, 4000 ) ); if ( '' !== $t ) { if ( $msgs && $msgs[ count( $msgs ) - 1 ]['role'] === $r ) { continue; } $msgs[] = array( 'role' => $r, 'content' => $t ); } }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
-	$glossar = (string) get_user_meta( $uid, 'mxtd_glossar', true ); $heute = current_time( 'Y-m-d' ); $key = 'mxtd_sel_' . $uid;
+	$glossar = (string) get_user_meta( $uid, 'mxtd_glossar', true ); $heute = current_time( 'Y-m-d' ); 
 	// Schritt 1: Suchhilfe
 	$s1 = "Du bist eine Suchhilfe für ein privates Traumjournal. Heute ist der $heute. Mache aus der Frage Suchparameter. Antworte NUR mit JSON, ohne Text drumherum:\n"
 		. '{"begriffe":["..."],"von":"JJJJ-MM-TT oder leer","bis":"JJJJ-MM-TT oder leer","art":"hypno | traum | leer","alle":true/false,"folge":true/false}' . "\n"
@@ -77,25 +85,24 @@ function mxtd_arbeit( $uid, $q, $hraw ) {
 		. ( '' !== trim( $glossar ) ? "Glossar der Person (eigene Kürzel und Begriffe):\n" . $glossar : '' );
 	$m1 = array_slice( $msgs, -2 ); if ( $m1 && 'user' !== $m1[0]['role'] ) { array_shift( $m1 ); } $m1[] = array( 'role' => 'user', 'content' => $q );
 	list( $ok1, $o1 ) = mxtd_ki( $s1, $m1, 500 ); if ( ! $ok1 ) { return array( 'ok' => false, 'd' => is_string( $o1 ) ? $o1 : 'Die KI ist gerade nicht erreichbar.' ); }
-	$f = mxtd_json( $o1 ); $folge = ! empty( $f['folge'] ) && is_array( get_transient( $key ) ); $gesamt = 0;
-	if ( $folge ) {
-		global $wpdb; $ids = array_map( 'intval', (array) get_transient( $key ) ); $ids = array_slice( $ids, 0, 400 );
-		$rows = $ids ? (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, tag, wann, art, essenz, tags, text FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') ORDER BY tag DESC, id DESC', array_merge( array( $uid ), $ids ) ) ) : array();
-		$gesamt = count( $rows );
-	} else { list( $rows, $gesamt ) = mxtd_suche( $uid, $f, ! empty( $f['alle'] ) ); }
+	$f = mxtd_json( $o1 ); $ckey = 'mxtd_ctx_' . $uid; $ctx = $msgs ? get_transient( $ckey ) : false; $folge = ! empty( $f['folge'] ) && is_array( $ctx ) && ! empty( $ctx['msgs'] );
+	if ( $folge ) { // Nachfrage: dasselbe Gespraech wird fortgesetzt, die Traeume stehen schon darin (und werden von der KI aus dem Zwischenspeicher gelesen, nicht neu durchgesehen)
+		$m2 = $ctx['msgs']; $m2[] = array( 'role' => 'user', 'content' => $q );
+		list( $okf, $of ) = mxtd_ki( array( mxtd_sys(), (string) $ctx['var'] ), $m2, 3200 ); if ( ! $okf ) { return array( 'ok' => false, 'd' => is_string( $of ) ? $of : 'Die KI ist gerade nicht erreichbar.' ); }
+		$m2[] = array( 'role' => 'assistant', 'content' => (string) $of ); if ( count( $m2 ) > 13 ) { $m2 = array_merge( array( $m2[0] ), array_slice( $m2, -10 ) ); }
+		$ctx['msgs'] = $m2; set_transient( $ckey, $ctx, 3 * HOUR_IN_SECONDS );
+		return array( 'ok' => true, 'd' => array( 'a' => (string) $of, 'info' => (string) $ctx['info'] . ' (wie zuvor)' ) );
+	}
+	list( $rows, $gesamt ) = mxtd_suche( $uid, $f, ! empty( $f['alle'] ) );
 	if ( ! $rows ) { return array( 'ok' => true, 'd' => array( 'a' => 'Dazu habe ich keine passenden Träume gefunden. Suchbegriffe: ' . implode( ', ', array_map( 'strval', (array) ( $f['begriffe'] ?? array() ) ) ) . '. Magst du die Frage anders formulieren oder ein Kürzel im Glossar ergänzen?', 'info' => '0 Träume gefunden' ) ); }
-	list( $block, $gezeigt ) = mxtd_block( $rows ); set_transient( $key, array_map( function ( $r ) { return (int) $r->id; }, array_slice( $rows, 0, 400 ) ), 3 * HOUR_IN_SECONDS );
+	list( $block, $gezeigt ) = mxtd_block( $rows );
 	// Schritt 2: Deutung
-	$sys = "Du bist Traum-Deuterin und Gesprächspartnerin für {{NAME}}, die seit vielen Jahren Bewusstseinsforschung betreibt (Klarträume, Hypnagogie, Astralreisen; Matrixxer Academy). Du bekommst Auszüge aus {{NAME}}s privatem Traumjournal und eine Frage dazu.\n"
-		. "Regeln:\n- Antworte auf Deutsch, in der Du-Form, warm, klar und differenziert, ohne esoterische Überhöhung und ohne Floskeln.\n"
-		. "- Beziehe dich konkret auf die gelieferten Träume (Datum nennen, kurz zitieren). Erfinde nichts, was nicht in den Auszügen steht.\n"
-		. "- Deutungen sind Angebote, keine Tatsachen: nenne bei Bedarf 2 bis 3 mögliche Lesarten (symbolisch, emotional, im Kontext von {{NAME}}s Leben und eigenen Begriffen) und frage am Ende höchstens eine passende Rückfrage.\n"
-		. "- Bei Fragen nach Mustern, Häufigkeit oder Entwicklung (z. B. Beziehungsstatus, Gefühle, wiederkehrende Personen oder Symbole): ordne zeitlich, benenne Veränderungen und Wiederholungen und sage ehrlich, wenn die Auswahl dafür zu klein oder zu begrenzt ist.\n"
-		. "- Keine medizinischen oder psychiatrischen Diagnosen, keine Vorhersagen der Zukunft.\n- Halte dich kompakt (höchstens etwa 450 Wörter), kurze Absätze, wenige Listen, und schließe die Antwort immer vollständig ab. Nenne keine Nummern oder IDs, nur Datumsangaben.";
 	$var = ( '' !== trim( $glossar ) ? "Eigene Kürzel und Begriffe von {{NAME}} (Glossar):\n" . $glossar . "\n\n" : '' ) . 'Auswahl: ' . $gesamt . ' passende Einträge im Journal gefunden, ' . $gezeigt . ' davon unten gezeigt' . ( $gezeigt < $gesamt ? ' (die neuesten; ältere waren aus Platzgründen nicht dabei)' : '' ) . '.';
-	$m2 = $msgs; $m2[] = array( 'role' => 'user', 'content' => "TRÄUME AUS DEM JOURNAL:\n\n" . $block . "\n\n=====\nFRAGE:\n" . $q );
+	$sys = mxtd_sys();
+	$m2 = $msgs; $m2[] = array( 'role' => 'user', 'content' => array( array( 'type' => 'text', 'text' => "TRÄUME AUS DEM JOURNAL:\n\n" . $block, 'cache_control' => array( 'type' => 'ephemeral' ) ), array( 'type' => 'text', 'text' => "=====\nFRAGE:\n" . $q ) ) );
 	list( $ok2, $o2 ) = mxtd_ki( array( $sys, $var ), $m2, 3200 ); if ( ! $ok2 ) { return array( 'ok' => false, 'd' => is_string( $o2 ) ? $o2 : 'Die KI ist gerade nicht erreichbar.' ); }
-	$info = '🔎 ' . $gesamt . ' passende Einträge' . ( $gezeigt < $gesamt ? ', ' . $gezeigt . ' gezeigt' : '' ) . ( $folge ? ' (wie zuvor)' : '' );
+	$info = '🔎 ' . $gesamt . ' passende Einträge' . ( $gezeigt < $gesamt ? ', ' . $gezeigt . ' gezeigt' : '' );
+	$m2[] = array( 'role' => 'assistant', 'content' => (string) $o2 ); set_transient( $ckey, array( 'msgs' => $m2, 'var' => $var, 'info' => $info ), 3 * HOUR_IN_SECONDS );
 	return array( 'ok' => true, 'd' => array( 'a' => (string) $o2, 'info' => $info ) );
 }
 
