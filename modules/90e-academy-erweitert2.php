@@ -178,6 +178,32 @@ function mxacd_zusatz2( $slug ) {
 					'Hole dir immer das Einverständnis, bevor du jemanden „herausziehst“ oder in Erfahrungen einbeziehst. Angst oder Verwirrung beim anderen sind ein Grund abzubrechen.',
 				), 'ue' => 'Bitte eine vertraute Person, dir am Morgen etwas Konkretes zu notieren, das du am Abend prüfen kannst, und vergleicht die Berichte später.' ),
 			) ),
+			array( 'Vertiefung und Einordnung', array(
+				array( 'id' => 'schaukel', 't' => 'Die Schiffschaukel-Technik', 'p' => array(
+					'Diese Technik arbeitet nur mit Vorstellungskraft. Du liegst entspannt und stellst dir vor, du sitzt in einer Schiffschaukel wie auf der Kirmes und schaukelst vor und zurück.',
+					'Es gibt sechs Varianten, aus drei Blickwinkeln und zwei Richtungen. Die Innenperspektive (du spürst das Schaukeln selbst) ist leicht. Die Außenperspektive (du siehst dich von außen schaukeln) ist ebenfalls leicht. Die Lidperspektive (die Schaukelbewegung in den Lichtfunken hinter den Lidern) ist mittelschwer. Die Richtung ist vor und zurück oder links und rechts.',
+					'Probiere alle aus und bleib bei der, die sich am natürlichsten anfühlt. Schwankende Konzentration ist normal. Die Dauer macht es.',
+					'Am besten funktioniert sie nach einer Schlafunterbrechung: nach etwa dreieinhalb Stunden aufstehen, etwa 30 Minuten wach bleiben, dann wieder hinlegen. Das verkürzt den Schlaf anfangs, also nicht jede Nacht.',
+				), 'ue' => 'Teste die Innenperspektive 15 Minuten und notiere, ob du ein Schaukelgefühl bekommen hast.' ),
+				array( 'id' => 'unterschied', 't' => 'Außerkörperliche Erfahrung oder Klartraum?', 'p' => array(
+					'Beide Zustände sind verwandt, fühlen sich aber oft verschieden an. Im Klartraum hast du ein in den Traum eingebundenes Körperbild und weißt, dass dein Geist die Welt erzeugt. Du erlebst ihn meist in Schlafphasen mit vielen Träumen.',
+					'Bei einer außerkörperlichen Erfahrung siehst du deinen Körper von außen. Alles wirkt objektiv echt, und oft sind körperliche Begleiter da wie Brausen, Knistern, Vibrationen oder ein Gefühl statischer Aufladung. Die Wirkung hält danach meist länger an. Nach den Angaben im Blog kommen Klarträume wesentlich häufiger vor als außerkörperliche Erfahrungen.',
+					'Nach einem Austritt prüfe die Wirklichkeit: Liegt dein Körper im Bett? Stimmen Kleidung, Möbel, Fenster, Licht und Tageszeit? Ein fehlendes Bett heißt nicht automatisch, dass du in einer anderen Realität bist.',
+					'Prüfe zuerst und erlebe dann. Bei Angst hilft ein Ruhepunkt: hinlegen, Augen schließen, ruhig atmen. Dass außerkörperliche Erfahrungen echte Informationen liefern, ist wissenschaftlich nicht belegt.',
+				) ),
+				array( 'id' => 'ziele', 't' => 'Orte und Menschen gezielt ansteuern', 'p' => array(
+					'Wenn du außerhalb deines Körpers bist, kannst du ein Ziel anpeilen. Bei Orten hilft ein klares Bild. Bei Personen genügt der Name oft nicht, denn er führt leicht zur falschen Person.',
+					'Besser ist die emotionale Signatur: das ganze Wesen eines Menschen mit Charakter, Mimik, Bewegung und Sprache. Halte sie im Geist, und lass dich leiten.',
+					'Erwarte nicht, dass dich jemand sieht. Nach der Überlieferung kann der Astralkörper für physische Menschen nicht wahrnehmbar sein. Prüfe Beobachtungen deshalb mit der Wirklichkeit, etwa durch Nachfragen.',
+					'Zu deiner Kleidung: Bei voller Bewusstheit kannst du sie meist wählen. Bei unbewusster Projektion erscheinst du oft in der Kleidung des schlafenden Körpers.',
+				), 'ue' => 'Wähle einen Ort, den du kennst, halte ihn klar im Geist und notiere nach der Übung deine Eindrücke.' ),
+				array( 'id' => 'untere', 't' => 'Die unteren Astralebenen: warum Anfänger sie meiden sollten', 'p' => array(
+					'Berichte sprechen von verschiedenen Ebenen, die sich nach dem Gefühl und den Gedanken ihrer Bewohner ordnen. Die unteren Ebenen werden als dunkel, bedrückend und manchmal gewalttätig beschrieben.',
+					'Anfängerinnen und Anfängern wird deutlich abgeraten, dort hinzureisen. Die Szenen wirken lange nach. Bewohner halten sich nach den Berichten oft für physisch, manche wissen nicht, dass sie verstorben sind, und es heißt, dass Wesen dort Energie abziehen können.',
+					'Wenn du unbeabsichtigt dort landest: Bleib ruhig, denke fest an deinen Körper, bewege Finger und Zehen und kehre zurück. Du musst nichts bewältigen.',
+					'Das ist Erfahrungswissen. Wenn dich solche Erlebnisse belasten, sprich mit jemandem, dem du vertraust, oder suche professionelle Hilfe.',
+				) ),
+			) ),
 		),
 		'hypnagog' => array(
 			array( 'Weitere Vertiefung', array(
