@@ -62,8 +62,7 @@ add_action( 'admin_post_mxacd_fertig', function () {
 	if ( $pos < 0 ) { wp_safe_redirect( mxacd_url( $bk ) ); exit; }
 	$er = mxacd_erledigt( get_current_user_id() ); $schon = in_array( $bk . ':' . $id, $er, true );
 	mxacd_setze( get_current_user_id(), $bk, $id, ! $schon );
-	if ( ! $schon && isset( $all[ $pos + 1 ] ) ) { wp_safe_redirect( mxacd_url( $bk, $all[ $pos + 1 ]['id'] ) ); exit; }
-	wp_safe_redirect( $schon ? mxacd_url( $bk, $id ) : mxacd_url( $bk ) ); exit;
+	wp_safe_redirect( mxacd_url( $bk, ! $schon && isset( $all[ $pos + 1 ] ) ? $all[ $pos + 1 ]['id'] : $id ) . '#mxac-' . $bk . '-' . ( ! $schon && isset( $all[ $pos + 1 ] ) ? $all[ $pos + 1 ]['id'] : $id ) ); exit;
 } );
 
 function mxacd_css() {
@@ -76,8 +75,8 @@ function mxacd_css() {
 	. '.mxac-hd{display:flex;align-items:center;gap:12px;margin:0 0 4px}.mxac-hd .i{font-size:34px;line-height:1}.mxac-hd h2{margin:0;font-size:24px}'
 	. '.mxac-zu{display:inline-block;margin:0 0 12px;font-size:14px;font-weight:700;color:#4b2fd0!important;text-decoration:none!important}'
 	. '.mxac-gr{margin:18px 0 6px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b5fb0}'
-	. '.mxac a.mxac-l{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 8px;border-radius:14px;border:1px solid #e3defa;background:#fff;color:#14112b!important;text-decoration:none!important}.mxac a.mxac-l.ok{background:#f1fbf5;border-color:#a9dfbd}'
-	. '.mxac-n{flex:0 0 32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#efe9ff;color:#4b2fd0;font-weight:800;font-size:14px}.mxac a.ok .mxac-n{background:#2e9e5b;color:#fff}'
+	. '.mxac details.mxac-l{margin:0 0 8px;border-radius:14px;border:1px solid #e3defa;background:#fff}.mxac details.mxac-l.ok{background:#f1fbf5;border-color:#a9dfbd}.mxac details.mxac-l>summary{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}.mxac details.mxac-l>summary::-webkit-details-marker{display:none}.mxac details.mxac-l>summary:after{content:"\2304";margin-left:auto;font-size:18px;color:#5b34d1}.mxac details.mxac-l[open]>summary:after{content:"\2303"}.mxac details>.mxac-art{padding:0 14px 14px}.mxac .mxac-p{margin:14px 0 0}.mxac .mxac-p[hidden]{display:none}.mxac a.mxac-b.on{background:var(--c);color:#fff!important}.mxac a.mxac-b.on small,.mxac a.mxac-b.on .mxac-st{color:#fff}'
+	. '.mxac-n{flex:0 0 32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#efe9ff;color:#4b2fd0;font-weight:800;font-size:14px}.mxac details.ok .mxac-n{background:#2e9e5b;color:#fff}'
 	. '.mxac-lt{flex:1;font-weight:700;font-size:15.5px;line-height:1.3}'
 	. '.mxac-w{display:block;text-align:center;padding:14px;border-radius:14px;background:linear-gradient(135deg,#7c4dff,#5b35d6);color:#fff!important;font-weight:800;text-decoration:none!important;margin:12px 0}'
 	. '.mxac-ach{margin:16px 0;padding:14px 16px;border-radius:14px;background:#fff7e6;border:1px solid #f0d49a;color:#4a3300}.mxac-ach b{display:block;margin:0 0 4px}.mxac-ach p{margin:0 0 6px;font-size:14.5px;line-height:1.5}'
@@ -93,39 +92,38 @@ function mxacd_css() {
 function mxacd_html( $uid ) {
 	$bs = mxacd_bereiche(); $er = mxacd_erledigt( $uid );
 	$bk = isset( $_GET['b'] ) ? sanitize_key( wp_unslash( $_GET['b'] ) ) : ''; $id = isset( $_GET['l'] ) ? sanitize_key( wp_unslash( $_GET['l'] ) ) : '';
-	$h = mxacd_css() . '<div class="mxac">';
-	if ( isset( $bs[ $bk ] ) ) {
-		$b = $bs[ $bk ]; $h .= $id ? mxacd_lektion_html( $b, $id, $er ) : mxacd_bereich_html( $b, $er );
-	} else { $h .= mxacd_start_html( $bs, $er ); }
-	return $h . '<p class="mxac-fn">Erfahrungswissen aus der Praxis, wissenschaftlich nicht belegt. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p></div>';
-}
-
-function mxacd_start_html( $bs, $er ) {
-	$ges = 0; $fer = 0; $g = '<div class="mxac-g">';
+	$ges = 0; $fer = 0; $g = '<div class="mxac-g" id="mxac-g">'; $pn = '';
 	foreach ( $bs as $b ) {
-		list( $n, $a ) = mxacd_zaehle( $b, $er ); $ges += $a; $fer += $n;
-		$g .= '<a class="mxac-b" style="--c:' . esc_attr( $b['farbe'] ) . '" href="' . esc_url( mxacd_url( $b['slug'] ) ) . '"><span class="i">' . $b['icon'] . '</span><b>' . esc_html( $b['titel'] ) . '</b><small>' . esc_html( $b['sub'] ) . '</small>'
+		list( $n, $a ) = mxacd_zaehle( $b, $er ); $ges += $a; $fer += $n; $auf = $b['slug'] === $bk;
+		$g .= '<a class="mxac-b' . ( $auf ? ' on' : '' ) . '" data-k="' . esc_attr( $b['slug'] ) . '" style="--c:' . esc_attr( $b['farbe'] ) . '" href="' . esc_url( mxacd_url( $b['slug'] ) ) . '"><span class="i">' . $b['icon'] . '</span><b>' . esc_html( $b['titel'] ) . '</b><small>' . esc_html( $b['sub'] ) . '</small>'
 			. '<div class="mxac-bar"><i style="width:' . ( $a ? round( 100 * $n / $a ) : 0 ) . '%"></i></div><div class="mxac-st">' . (int) $n . ' von ' . (int) $a . ' Lektionen</div></a>';
+		$pn .= '<div class="mxac-p" id="mxac-p-' . esc_attr( $b['slug'] ) . '"' . ( $auf ? '' : ' hidden' ) . ' style="--c:' . esc_attr( $b['farbe'] ) . '">' . mxacd_bereich_html( $b, $er, $auf ? $id : '' ) . '</div>';
 	}
 	$g .= '</div>';
-	$h = '<div class="mxk-card"><div class="mxac-hd"><span class="i">🎓</span><h2>Academy</h2></div><p class="mxk-small" style="margin:0">Eine fertige Wissensbibliothek, aufgebaut wie ein Kurs: kurze Lektionen mit Übungen, in deinem Tempo. ' . (int) $fer . ' von ' . (int) $ges . ' Lektionen abgeschlossen.</p><div class="mxac-bar"><i style="width:' . ( $ges ? round( 100 * $fer / $ges ) : 0 ) . '%"></i></div></div>';
-	return $h . $g;
+	$h = mxacd_css() . '<div class="mxac"><div class="mxk-card"><div class="mxac-hd"><span class="i">🎓</span><h2>Academy</h2></div><p class="mxk-small" style="margin:0">Eine fertige Wissensbibliothek, aufgebaut wie ein Kurs. Tippe einen Bereich an, die Lektionen klappen darunter auf. ' . (int) $fer . ' von ' . (int) $ges . ' Lektionen abgeschlossen.</p><div class="mxac-bar"><i style="width:' . ( $ges ? round( 100 * $fer / $ges ) : 0 ) . '%"></i></div></div>' . $g . $pn
+		. '<p class="mxac-fn">Erfahrungswissen aus der Praxis, wissenschaftlich nicht belegt. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p></div>'
+		. '<script>(function(){var g=document.getElementById("mxac-g");if(!g)return;g.addEventListener("click",function(e){var a=e.target.closest("a[data-k]");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var k=a.getAttribute("data-k"),p=document.getElementById("mxac-p-"+k),on=a.classList.contains("on");g.querySelectorAll("a").forEach(function(x){x.classList.remove("on")});document.querySelectorAll(".mxac-p").forEach(function(x){x.hidden=true});if(!on){a.classList.add("on");p.hidden=false;p.scrollIntoView({behavior:"smooth",block:"nearest"})}})})();</script>';
+	return $h;
 }
 
-function mxacd_bereich_html( $b, $er ) {
+// Ein Bereich: Fortschritt, Weiter-Vorschlag, Lektionen zum Aufklappen
+function mxacd_bereich_html( $b, $er, $offen = '' ) {
 	list( $n, $a ) = mxacd_zaehle( $b, $er ); $nx = mxacd_naechste( $b, $er );
-	$h = '<a class="mxac-zu" href="' . esc_url( mxacd_url() ) . '">← Academy</a>'
-		. '<div class="mxk-card" style="--c:' . esc_attr( $b['farbe'] ) . '"><div class="mxac-hd"><span class="i">' . $b['icon'] . '</span><h2>' . esc_html( $b['titel'] ) . '</h2></div><p style="margin:6px 0 0">' . esc_html( $b['intro'] ) . '</p>'
-		. '<div class="mxac-bar"><i style="width:' . ( $a ? round( 100 * $n / $a ) : 0 ) . '%"></i></div><div class="mxac-st">' . (int) $n . ' von ' . (int) $a . ' Lektionen abgeschlossen</div></div>';
+	$h = '<div class="mxk-card"><p style="margin:0">' . esc_html( $b['intro'] ) . '</p><div class="mxac-st">' . (int) $n . ' von ' . (int) $a . ' Lektionen abgeschlossen</div>';
 	if ( $nx ) { $h .= '<a class="mxac-w" href="' . esc_url( mxacd_url( $b['slug'], $nx['id'] ) ) . '">' . ( $n ? 'Weiter mit Lektion ' : 'Starten mit Lektion ' ) . (int) $nx['nr'] . ': ' . esc_html( $nx['t'] ) . '</a>'; }
 	else { $h .= '<div class="mxac-ach" style="background:#f1fbf5;border-color:#a9dfbd;color:#0b4a2a"><b>🎉 Bereich abgeschlossen</b>Alle Lektionen sind durch. Du kannst jederzeit nachlesen und üben.</div>'; }
-	$nr = 0;
-	foreach ( $b['gruppen'] as $g ) {
-		if ( '' !== $g[0] ) { $h .= '<div class="mxac-gr">' . esc_html( $g[0] ) . '</div>'; }
-		foreach ( $g[1] as $l ) {
-			$nr++; $ok = in_array( $b['slug'] . ':' . $l['id'], $er, true );
-			$h .= '<a class="mxac-l' . ( $ok ? ' ok' : '' ) . '" href="' . esc_url( mxacd_url( $b['slug'], $l['id'] ) ) . '"><span class="mxac-n">' . ( $ok ? '✓' : (int) $nr ) . '</span><span class="mxac-lt">' . esc_html( $l['t'] ) . '</span></a>';
+	$h .= '</div>'; $all = mxacd_lektionen( $b ); $gr = null;
+	foreach ( $all as $l ) {
+		if ( $l['g'] !== $gr ) { $gr = $l['g']; if ( '' !== $gr ) { $h .= '<div class="mxac-gr">' . esc_html( $gr ) . '</div>'; } }
+		$ok = in_array( $b['slug'] . ':' . $l['id'], $er, true );
+		$h .= '<details class="mxac-l' . ( $ok ? ' ok' : '' ) . '" id="mxac-' . esc_attr( $b['slug'] . '-' . $l['id'] ) . '"' . ( $offen === $l['id'] ? ' open' : '' ) . '><summary><span class="mxac-n">' . ( $ok ? '✓' : (int) $l['nr'] ) . '</span><span class="mxac-lt">' . esc_html( $l['t'] ) . '</span></summary><div class="mxac-art">';
+		foreach ( $l['p'] as $p ) { $h .= '<p>' . esc_html( $p ) . '</p>'; }
+		if ( ! empty( $l['tech'] ) ) {
+			foreach ( $l['tech'] as $i => $t ) { $h .= '<div class="mxac-tc"><h4>' . ( $i + 1 ) . '. ' . esc_html( $t[0] ) . '</h4><p>' . esc_html( $t[1] ) . '</p>' . ( ! empty( $t[2] ) ? '<p class="tp">💡 ' . esc_html( $t[2] ) . '</p>' : '' ) . '</div>'; }
 		}
+		if ( ! empty( $l['ue'] ) ) { $h .= '<div class="mxac-ue"><b>🎯 Übung</b><br>' . esc_html( $l['ue'] ) . '</div>'; }
+		$h .= '<form class="mxac-fe" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxacd_fertig"><input type="hidden" name="b" value="' . esc_attr( $b['slug'] ) . '"><input type="hidden" name="l" value="' . esc_attr( $l['id'] ) . '">' . wp_nonce_field( 'mxac', '_wpnonce', true, false )
+			. '<button class="' . ( $ok ? 'und' : '' ) . '">' . ( $ok ? '✓ Abgeschlossen (zurücknehmen)' : '✓ Lektion abgeschlossen' ) . '</button></form></div></details>';
 	}
 	return $h . mxacd_achtung( $b );
 }
@@ -134,24 +132,6 @@ function mxacd_achtung( $b ) {
 	$h = '<div class="mxac-ach"><b>⚠️ Worauf du achten solltest</b>';
 	foreach ( (array) $b['achtung'] as $p ) { $h .= '<p>' . esc_html( $p ) . '</p>'; }
 	return $h . '</div>';
-}
-
-function mxacd_lektion_html( $b, $id, $er ) {
-	$all = mxacd_lektionen( $b ); $pos = -1;
-	foreach ( $all as $i => $l ) { if ( $l['id'] === $id ) { $pos = $i; } }
-	if ( $pos < 0 ) { return mxacd_bereich_html( $b, $er ); }
-	$l = $all[ $pos ]; $ok = in_array( $b['slug'] . ':' . $id, $er, true );
-	$h = '<a class="mxac-zu" href="' . esc_url( mxacd_url( $b['slug'] ) ) . '">← ' . esc_html( $b['titel'] ) . '</a>'
-		. '<div class="mxk-card mxac-art"><div class="mxac-st" style="margin:0 0 4px">Lektion ' . (int) $l['nr'] . ' von ' . count( $all ) . ( '' !== $l['g'] ? ' · ' . esc_html( $l['g'] ) : '' ) . '</div><h3>' . esc_html( $l['t'] ) . '</h3>';
-	foreach ( $l['p'] as $p ) { $h .= '<p>' . esc_html( $p ) . '</p>'; }
-	if ( ! empty( $l['tech'] ) ) {
-		foreach ( $l['tech'] as $i => $t ) { $h .= '<div class="mxac-tc"><h4>' . ( $i + 1 ) . '. ' . esc_html( $t[0] ) . '</h4><p>' . esc_html( $t[1] ) . '</p>' . ( ! empty( $t[2] ) ? '<p class="tp">💡 ' . esc_html( $t[2] ) . '</p>' : '' ) . '</div>'; }
-	}
-	if ( ! empty( $l['ue'] ) ) { $h .= '<div class="mxac-ue"><b>🎯 Übung</b><br>' . esc_html( $l['ue'] ) . '</div>'; }
-	$h .= '<form class="mxac-fe" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxacd_fertig"><input type="hidden" name="b" value="' . esc_attr( $b['slug'] ) . '"><input type="hidden" name="l" value="' . esc_attr( $id ) . '">' . wp_nonce_field( 'mxac', '_wpnonce', true, false )
-		. '<button class="' . ( $ok ? 'und' : '' ) . '">' . ( $ok ? '✓ Abgeschlossen (zurücknehmen)' : '✓ Lektion abgeschlossen' ) . '</button></form></div>';
-	$h .= '<div class="mxac-nv">' . ( $pos > 0 ? '<a href="' . esc_url( mxacd_url( $b['slug'], $all[ $pos - 1 ]['id'] ) ) . '">← Zurück</a>' : '' ) . '<a href="' . esc_url( mxacd_url( $b['slug'] ) ) . '">Übersicht</a>' . ( isset( $all[ $pos + 1 ] ) ? '<a href="' . esc_url( mxacd_url( $b['slug'], $all[ $pos + 1 ]['id'] ) ) . '">Weiter →</a>' : '' ) . '</div>';
-	return $h . mxacd_achtung( $b );
 }
 
 // Kachel auf der Übersicht, auf dem Handy und in der App (nach dem Nachtlabor)
