@@ -342,7 +342,8 @@ function mxti_panel( $uid ) {
 			. '<p class="mxk-small" style="margin:6px 0">So wird gespeichert: Jeder Eintrag kommt unter sein Datum (Tag oder Monat, z. B. „17.10.2026“ oder „Juni 2026“). Mehrere Träume am selben Tag bleiben getrennte Einträge. „Szene 1“, „Traum 2“ oder „Sequenz 3“ werden als Sequenzen im selben Eintrag gespeichert. Vorher siehst du eine Vorschau.</p>'
 			. '<p class="mxk-small" style="margin:8px 0 4px">…oder Text einfügen:</p>'
 			. '<textarea name="t" rows="10" placeholder="Träume 2026&#10;&#10;17.10.2026&#10;Ich liege bei …" style="width:100%;box-sizing:border-box"></textarea>'
-			. '<p><button type="submit" class="mxk-btn">Vorschau erstellen</button></p></form></details>';
+			. '<p><button type="submit" class="mxk-btn">Vorschau erstellen</button></p></form>'
+			. '<p class="mxk-small" style="margin:8px 0 0">🔒 <b>Alles privat:</b> Nur du siehst deine Träume. Sie erscheinen in keiner Statistik und für niemanden in der Community. Die Datei selbst wird nicht aufbewahrt, gespeichert wird nur, was du in der Vorschau bestätigst.</p></details>';
 	}
 	return $h . '</div></details>';
 }
