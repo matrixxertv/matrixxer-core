@@ -34,6 +34,16 @@ function mxacd_c_dissoziation() {
 					'Manche beschreiben auch, dass der Alltag klarer wird: Du bemerkst, wie schnell der Verstand Geschichten ergänzt, wo eigentlich nur ein Moment ist.',
 					'Erwarte keine großen Erlebnisse. Der erste Gewinn ist meist unscheinbar, und gerade das ist ein gutes Zeichen.',
 				) ),
+				array( 'id' => 'beobachter', 't' => 'Das Ziel: der Beobachter in dir', 'p' => array(
+					'Das Ziel der spirituellen Dissoziation ist es, den Beobachter in dir zu erreichen. Er sieht die Welt, wie sie ist, und nicht so, wie sie dir seit der Kindheit durch unzählige Assoziationen beigebracht wurde.',
+					'Der Beobachter steht jenseits von Vorurteilen und Erwartungen. Nach den Erfahrungen unserer Gemeinschaft lassen sich von dort persönliche Fragen klarer beantworten, und Menschen wirken durchschaubarer, fast wie ein offenes Buch. Das ist Erfahrungswissen und nicht belegt.',
+					'Das Gefühl dieses Zustands lernst du mit der Zeit kennen. Wenn du es einmal kennst, kannst du es nach und nach immer schneller abrufen, am Ende innerhalb von Sekunden. Für Anfänger ist das zunächst schwierig und baut sich erst auf.',
+				) ),
+				array( 'id' => 'minute', 't' => 'Die erste Minute', 'p' => array(
+					'Am Anfang ist dein Ziel winzig: eine Minute am Stück kein einziges Wort denken und auch die Vorstellungskraft nicht nutzen, also keine inneren Bilder und Szenen.',
+					'Sobald du merkst, dass du doch gedacht hast, beginnst du von vorn. Das ist kein Scheitern, so funktioniert die Übung.',
+					'Wenn eine Minute klappt, steigerst du dich langsam. Alles Weitere baut darauf auf.',
+				), 'ue' => 'Versuche heute eine Minute ohne ein Wort im Kopf. Wie oft musst du neu anfangen?' ),
 				array( 'id' => 'wirkt', 't' => 'Wie es sich anfühlt', 'p' => array(
 					'Am Anfang oft locker und ein wenig komisch: Der Kopf wird leise, der Alltag wirkt wie ein Film mit Rollen und Kulissen. Das nennen manche das Truman-Gefühl.',
 					'Mit mehr Übung berichten Menschen von Weite im Kopf, Kribbeln, einem Gefühl von Abstand zum Körper oder zur Umgebung, manchmal von einem Summen oder Vibrieren.',
@@ -48,12 +58,13 @@ function mxacd_c_dissoziation() {
 					'Schritt 3, Messen: Stoppe mit einer Uhr, wie lange du ohne Gedanken, innere Bilder und innere Stimme bleibst. Anfangs sind das wenige Sekunden. Das ist normal.',
 					'Insgesamt reichen etwa 20 Minuten Übung am Tag. Mehr bringt nicht mehr, nur mehr Müdigkeit.',
 				), 'ue' => 'Fang mit Schritt 1 an: dreimal heute fünf Minuten beobachten.' ),
-				array( 'id' => 'techniken', 't' => 'Die 10 Übungen für den Einstieg', 'p' => array(
+				array( 'id' => 'techniken', 't' => 'Die Übungen für den Einstieg', 'p' => array(
 					'Probiere die Übungen einzeln aus. Bleib bei zwei oder drei, die sich gut anfühlen. Jede Übung dauert nur wenige Minuten.',
 				), 'tech' => array(
-					array( 'Stopp-Technik', 'Sobald ein Gedanke auftaucht, sagst du innerlich Stopp und kehrst zur Stille zurück.', 'Nicht ärgern, wenn es oft passiert. Jedes Stopp ist ein Treffer.' ),
+					array( 'Stopp-Technik', 'Bei jedem Gedanken sagst du innerlich Stopp. Keinen Satz zu Ende denken.', 'Nicht ärgern, wenn es oft passiert. Jedes Stopp ist ein Treffer.' ),
+					array( 'Später-Trick', 'Wenn dir ein wichtiger Gedanke kommt, sag dir: In zehn Minuten denke ich darüber nach, aber nicht jetzt.', 'So lässt du den Verstand los, ohne ihn zu bekämpfen.' ),
 					array( 'Wegblinzeln', 'Wenn ein Gedanke kommt, blinzelst du einmal bewusst und lässt ihn damit gehen.', 'Das Blinzeln ist ein körperlicher Anker, der den Gedanken unterbricht.' ),
-					array( 'Blick springen lassen', 'Lass die Augen schnell zwischen Punkten im Raum springen, ohne etwas zu benennen.', 'Nur kurz, dann ruhig geradeaus schauen.' ),
+					array( 'Hundert Punkte', 'Stell dir etwa hundert kleine Punkte vor den Augen vor und lass den Blick wahllos von Punkt zu Punkt springen, drei bis fünf pro Sekunde, als würdest du etwas suchen.', 'Dabei nichts benennen und nichts denken.' ),
 					array( 'Kopfmitte', 'Richte die Aufmerksamkeit in die Mitte des Kopfes und bleib dort, wenn Gedanken kommen und gehen.', 'Kribbeln dort ist normal und harmlos.' ),
 					array( 'Pusteblume', 'Stell dir eine Pusteblume vor und denke nur an sie. Verkürze das Wort Stück für Stück bis zum Anfangsbuchstaben und lass auch den los.', 'Siehe auch die Lektion Pusteblume.' ),
 					array( 'Punkt fixieren', 'Such dir einen Punkt, etwa auf der Hand oder am Boden, und schau ihn an, ohne ihn zu benennen.', 'Alles drumherum nicht beachten.' ),
@@ -70,7 +81,8 @@ function mxacd_c_dissoziation() {
 				) ),
 				array( 'id' => 'tarnung', 't' => 'Die Tarnungen des Verstandes', 'p' => array(
 					'Der Verstand mag es nicht, still zu sein. Er lenkt auf viele Arten ab: plötzliche Müdigkeit, Ohrwürmer, sehr dringende Aufgaben, die dir einfallen, Langeweile, Zweifel.',
-					'Auch das Vergessen gehört dazu: Du nimmst dir vor zu üben, und es fällt dir erst abends wieder ein.',
+					'Auch das Vergessen gehört dazu: Du nimmst dir vor zu üben, und es fällt dir erst abends wieder ein. Oder du verschiebst die Übung auf später.',
+					'Dazu kommen Ablenkungen von außen: Das Telefon klingelt, die Katze springt auf den Tisch, der Hund bellt, die Kinder kommen herein. Manchmal tauchen auch ein Gefühl von Bedrohung oder Misstrauen auf, als würde gleich etwas passieren. All das sind Tarnungen des Verstandes.',
 					'Hilfreich sind Erinnerungen: ein Band ums Handgelenk, ein Symbol auf der Hand, Daumen und Finger kurz zusammendrücken.',
 					'Wichtig: Müdigkeit, Unruhe und Ablenkung sind meist einfach Müdigkeit, Unruhe und Ablenkung. Wenn du erschöpft bist, ist Schlafen die bessere Übung.',
 				) ),
@@ -97,7 +109,7 @@ function mxacd_c_dissoziation() {
 			array( 'Vertiefung und Einordnung', array(
 				array( 'id' => 'schritte', 't' => 'Die acht Etappen, die manche erleben', 'p' => array(
 					'Aus den Erfahrungen unserer Gemeinschaft haben sich acht Etappen herauskristallisiert. Sie sind keine Pflicht und keine Rangliste, und nicht jeder erlebt alle.',
-					'1. Die Gedanken werden langsamer. 2. Du trittst von der Wirklichkeit zurück, es entsteht Abstand. 3. Klarheit vorne im Kopf, der Hinterkopf wird still. 4. Eine innere Vibration, aufgestaute Energie. 5. Das Denken scheint einzufrieren. 6. Ein diffuses Bedrohungsgefühl. 7. Innere Unruhe. 8. Kleine, schockartige Erkenntnisse.',
+					'1. Die Wahrnehmung verlangsamt sich leicht, fast tranceartig. 2. Du trittst von der Wirklichkeit zurück, es entsteht Abstand. 3. Die Wahrnehmung wird klarer, leichter Druck im Hinterkopf. 4. Eine innere Vibration, aufgestaute Energie. 5. Das Denken scheint einzufrieren. 6. Ein diffuses Bedrohungsgefühl. 7. Innere Unruhe. 8. Kleine, schockartige Erkenntnisse.',
 					'Sie werden zu Recht als unangenehm empfunden. Wenn du sie bemerkst, hör für heute auf, atme aus, spüre die Füße.',
 					'Für erste Einsichten brauchst du keine der späten Etappen. Schon die ersten drei genügen für viel Ruhe.',
 				) ),
