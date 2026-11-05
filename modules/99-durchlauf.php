@@ -79,6 +79,7 @@ function mxdl_art( $x ) {
 	$sl = (string) ( $x['z'] ?? ( function_exists( 'mxht_zk' ) ? ( mxht_zk()[ $x['k'] ?? '' ] ?? '' ) : '' ) ); $cz = ( '' !== $sl && function_exists( 'mxz_c' ) ) ? mxz_c( $sl ) : null;
 	if ( $cz && in_array( $cz['art'], array( 'tipp', 'minuten' ), true ) ) { return array( 'plus_z', 'minuten' === $cz['art'] ? '+5 Min. eintragen' : '+1 eintragen', $sl ); }
 	if ( isset( $x['pr'] ) ) { return array( 'haken', '✓ Gemacht', '' ); }
+	if ( in_array( (string) ( $x['sid'] ?? '' ), array( 'lb_zyklus', 'nl_n1' ), true ) ) { return array( 'haken', '✓ Gemacht', '' ); } // zum Selbstabhaken
 	if ( 'st_heute' === ( $x['sid'] ?? '' ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
 	// Stimmung und Logbuch (privates Logbuch) bleiben im Fenster leer, vor allem in der App: eigene Seite mit Knopf „Zurück zum Durchlauf“
 	if ( false !== strpos( (string) ( $x['u'] ?? '' ), 'ansicht=privat' ) ) { return array( 'seite', 'Jetzt öffnen', '' ); }
@@ -261,10 +262,10 @@ function mxdl_ende_html( $p, $ende ) {
 		$h .= '<ul class="mxdt-l">'; foreach ( $p['slot'] as $x ) { $h .= '<li>' . esc_html( mxdl_slots()[ $x['zt'] ] . ': ' . $x['t'] ) . ' <small>· später heute</small></li>'; } $h .= '</ul>';
 	}
 	if ( $p['lat'] ) {
-		$h .= '<p class="mxdt-t" style="font-size:15px">Für später heute</p><ul class="mxdt-l">'; foreach ( $p['lat'] as $x ) { $h .= '<li>' . esc_html( $x['t'] ) . ' <small>· ' . esc_html( $x['g'] ) . '</small></li>'; } $h .= '</ul>';
+		$h .= '<p class="mxdt-t" style="font-size:15px">Für später heute</p><ul class="mxdt-l">'; foreach ( $p['lat'] as $x ) { $h .= '<li>' . esc_html( $x['t'] ) . ' <small>· ' . esc_html( function_exists( 'mxht_gz' ) ? mxht_gz( $x ) : $x['g'] ) . '</small></li>'; } $h .= '</ul>';
 	}
 	if ( $p['nein'] || $p['lat'] ) {
-		$h .= '<ul class="mxdt-l">'; foreach ( $p['nein'] as $x ) { $h .= '<li>' . esc_html( $x['t'] ) . ' <small>· ' . esc_html( $x['g'] ) . '</small></li>'; } $h .= '</ul>'
+		$h .= '<ul class="mxdt-l">'; foreach ( $p['nein'] as $x ) { $h .= '<li>' . esc_html( $x['t'] ) . ' <small>· ' . esc_html( function_exists( 'mxht_gz' ) ? mxht_gz( $x ) : $x['g'] ) . '</small></li>'; } $h .= '</ul>'
 			. '<button type="button" class="mxdt-b a" data-a="neu" style="margin:0 0 10px">Noch einmal ansehen</button>';
 	}
 	$gross = add_query_arg( 'dlende', '1', mxco_url() ); // Desktop-Browser: volle Breite der Community-Übersicht statt der schmalen App-Seite
@@ -299,14 +300,15 @@ function mxdl_html( $uid ) {
 	}
 	if ( 'journal' === $art ) { $zz = '<textarea class="mxdt-ta" rows="5" maxlength="5000" placeholder="Dein Journaleintrag für heute …"></textarea><label class="mxdt-cb"><input type="checkbox"> Mit der Community teilen</label>'; }
 	$sk = 1 === $pass ? array( 'sp', 'Später' ) : array( 'nein', 'Heute nicht' );
-	$karte = '<div class="mxdt-k"><span class="mxdt-g">' . esc_html( $x['g'] . ( ! empty( $x['zt'] ) ? ' · ' . mxdl_slots()[ $x['zt'] ] : '' ) ) . '</span><p class="mxdt-t">' . esc_html( $x['t'] ) . '</p>' . $zz . '<div class="mxdt-ak' . ( ( 2 === $pass && 'haken' !== $art ) ? ' x3' : '' ) . '">';
-	if ( 'plus_pr' === $art || 'plus_z' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="plus">' . esc_html( $knopf ) . '</button>' . ( ! empty( $x['u'] ) ? '<a class="mxdt-b c w" data-a="weg" href="' . esc_url( add_query_arg( 'dl', '1', ( function_exists( 'mxco_url' ) && 'atem' === ( $zs ?? '' ) ) ? mxco_url( array( 'ansicht' => 'atmen' ) ) : $x['u'] ) ) . '">Jetzt machen</a>' : '' ); }
+	$karte = '<div class="mxdt-k"><span class="mxdt-g">' . esc_html( ( function_exists( 'mxht_gz' ) ? mxht_gz( $x ) : $x['g'] ) . ( ! empty( $x['zt'] ) ? ' · ' . mxdl_slots()[ $x['zt'] ] : '' ) ) . '</span><p class="mxdt-t">' . esc_html( $x['t'] ) . '</p>' . $zz . '<div class="mxdt-ak' . ( ( 2 === $pass && 'haken' !== $art ) ? ' x3' : '' ) . '">';
+	if ( 'plus_pr' === $art || 'plus_z' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="plus">' . esc_html( $knopf ) . '</button>'; } // Zähler: nur „+1 eintragen“ und „Später“ (kein „Jetzt machen“, kein „Schon erledigt“)
 	elseif ( 'journal' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="jsave">' . esc_html( $knopf ) . '</button>'; }
 	elseif ( 'haken' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="done">' . esc_html( $knopf ) . '</button>'; }
 	elseif ( 'seite' === $art ) { $karte .= '<a class="mxdt-b a" data-a="weg" href="' . esc_url( add_query_arg( 'dl', '1', $x['u'] ) ) . '">' . esc_html( $knopf ) . '</a>'; }
 	else { $karte .= '<button type="button" class="mxdt-b a" data-a="frame">' . esc_html( $knopf ) . '</button>'; }
 	$lat = 2 === $pass ? '<button type="button" class="mxdt-b c" data-a="skip" data-w="lat">Später</button>' : '';
-	if ( 'haken' !== $art ) { $karte .= '<button type="button" class="mxdt-b b" data-a="done">&#10003; Schon erledigt</button>' . $lat . '<button type="button" class="mxdt-b c" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
+	if ( 'plus_pr' === $art || 'plus_z' === $art ) { $karte .= $lat . '<button type="button" class="mxdt-b c w" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
+	elseif ( 'haken' !== $art ) { $karte .= '<button type="button" class="mxdt-b b" data-a="done">&#10003; Schon erledigt</button>' . $lat . '<button type="button" class="mxdt-b c" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
 	else { $karte .= $lat . '<button type="button" class="mxdt-b c' . ( 2 === $pass ? '' : ' w' ) . '" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
 	$karte .= '</div><p class="mxdt-err" hidden>Das hat leider nicht geklappt. Bitte noch einmal tippen.</p></div>';
 	$fenster = '';
