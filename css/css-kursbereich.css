@@ -2,6 +2,8 @@
 body.mxk-seite #secondary,body.mxk-seite .ast-sidebar-wrap{display:none!important}
 body.mxk-seite #primary{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
 body.mxk-seite #content .ast-container,body.mxk-seite .site-content .ast-container{max-width:1040px!important}
+body.mxco-seite #content .ast-container,body.mxco-seite .site-content .ast-container{max-width:none!important;padding-left:24px!important;padding-right:24px!important}
+body.mxco-seite .mxk{max-width:none}
 body.mxk-seite .entry-meta,body.mxk-seite .post-navigation,body.mxk-seite .ast-author-box,body.mxk-seite .comments-area,body.mxk-seite .ast-single-related-posts-container{display:none!important}
 body.mxk-seite .entry-title{color:#14112b!important;font-weight:800;text-align:center;line-height:1.2;margin:10px 0 22px}
 body.mxk-seite .post-thumb-img-content,body.mxk-seite .ast-single-post-featured-section{border-radius:20px;overflow:hidden;margin-bottom:20px}

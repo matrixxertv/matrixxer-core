@@ -114,6 +114,18 @@ function mxacd_zusatz2( $slug ) {
 					'Prüfe widersprüchliche Ereignisse mit unabhängigen Belegen wie Aufzeichnungen, Protokollen oder Zeugen. Dann trennst du Eindruck und Tatsache.',
 					'Treffe keine großen Lebensentscheidungen allein auf Basis solcher Ideen. Bei anhaltendem Gefühl, dass die Wirklichkeit „nicht echt“ ist, sprich mit einer Fachperson.',
 				), 'ue' => 'Notiere einen Moment, in dem etwas „nicht passte“, und beschreibe ihn mit Datum und Uhrzeit.' ),
+				array( 'id' => 'merken', 't' => 'Warum merken wir nicht, dass wir träumen?', 'p' => array(
+					'Im Trübtraum erkennst du das Träumen meist erst im Rückblick. Luzidität heißt, es im Moment zu erleben. Der Unterschied liegt in der Aufmerksamkeit, nicht in einer besonderen Begabung.',
+					'Eine Erklärung lautet: Alltagsselbst und Traumselbst sind nicht genau aufeinander ausgerichtet. Das Wissen der Nacht gelangt kaum in den Tag, und das wache Ich ist nachts nicht dabei.',
+					'Praktisch bedeutet das: Die Bewusstheit muss immer wieder neu hergestellt werden. Dazu dienen Reality Checks, Rituale vor dem Einschlafen und die Frage „Wo bin ich gerade?“ im Alltag.',
+					'Träume als „unwirklich“ abzutun, verschlechtert die Erinnerung. Nimm sie ernst, ohne sie zu überhöhen.',
+				) ),
+				array( 'id' => 'konditionierung', 't' => 'Wahrnehmung lockern: Konditionierungen aufbrechen', 'p' => array(
+					'Unsere Wahrnehmung der Zeit ist geprägt: durch Eltern, Schule und Gesellschaft. Wir erleben Zeit linear, dabei ist das eine Gewohnheit.',
+					'Der hypnagoge Zustand und Träume können ein Sprungbrett sein, das Muster zu lockern, sind aber nicht Voraussetzung. Übe spielerisch: Stell dir an einem kalten Frühlingstag den Sommer vor. Tu für einen Moment so, als sei „jetzt“ gestern und morgen heute. Entwickle eigene kleine Spiele.',
+					'Erfahrung zählt mehr als Theorie. Probiere und beobachte, was sich verändert.',
+					'Die Übungen sind harmlos. Wenn du dich stark verunsichert fühlst, unterbrich sie und kehre zu deinem Alltag zurück.',
+				), 'ue' => 'Stelle dir heute drei Minuten lang vor, der aktuelle Tag wäre ein anderer, und notiere, wie sich das anfühlt.' ),
 			) ),
 		),
 		'astral' => array(
@@ -197,6 +209,13 @@ function mxacd_zusatz2( $slug ) {
 					'Erwarte nicht, dass dich jemand sieht. Nach der Überlieferung kann der Astralkörper für physische Menschen nicht wahrnehmbar sein. Prüfe Beobachtungen deshalb mit der Wirklichkeit, etwa durch Nachfragen.',
 					'Zu deiner Kleidung: Bei voller Bewusstheit kannst du sie meist wählen. Bei unbewusster Projektion erscheinst du oft in der Kleidung des schlafenden Körpers.',
 				), 'ue' => 'Wähle einen Ort, den du kennst, halte ihn klar im Geist und notiere nach der Übung deine Eindrücke.' ),
+				array( 'id' => 'pusteblume', 't' => 'Spirituelle Dissoziation: Astralreise in 3 Minuten (Pusteblume-Technik)', 'p' => array(
+					'Bei der spirituellen Dissoziation hältst du deine Gedanken für kurze Zeit vollständig still. Die Idee: Denken bindet Energie, und der letzte Gedanke vor der Stille zählt. Wer gedankenfrei bleibt, kann nach den Berichten in einen veränderten Zustand oder in den Astralkörper gleiten.',
+					'So geht die Pusteblume-Technik: Lege dich ins Bett oder setze dich in einen Sessel und schließe die Augen. Formuliere eine Minute lang deine Absicht („Ich möchte eine Astralreise erleben“). Stelle dir dann eine Wiese vor, finde dort eine Pusteblume und setze dich davor.',
+					'Denke nun nur noch das Wort „Pusteblume“. Alle ein bis zwei Minuten lässt du am Ende einen Buchstaben weg, bis nur noch „P“ übrig ist. Das „P“ denkst oder flüsterst du mehrere Minuten. Jeder andere Gedanke wird sofort abgebrochen, zum Beispiel mit einem Blinzeln. Gelingt dir etwa drei Minuten lang gedankenfreie Stille, kann der Zustand kippen. Sonst beginnst du von vorn.',
+					'Varianten: den Atem statt des Wortes beobachten oder auf Töne und Melodien achten. Bei Schwingungen oder Unruhe lässt du das Bewusstsein kurz los und fokussierst sofort wieder. Bis zum ersten Ergebnis vergehen laut Autor Wochen bis Monate. Auch ein Übergang in einen Klartraum ist möglich.',
+					'Wichtig: Diese Technik ist nur für Menschen mit stabiler Psyche. Der Autor selbst nennt sie nicht ungefährlich. Bei Angst, dem Gefühl, beobachtet zu werden, Verwirrung oder starker Belastung höre auf und sprich mit einer Fachperson. Beginne mit einer sanfteren Technik aus dieser Academy, wenn du unsicher bist.',
+				), 'ue' => 'Teste nur die Gedankenstille: Setze dich bequem hin, stelle den Wecker auf drei Minuten und versuche, nichts zu denken. Breche bei jedem Gedanken ab und beginne neu.' ),
 				array( 'id' => 'untere', 't' => 'Die unteren Astralebenen: warum Anfänger sie meiden sollten', 'p' => array(
 					'Berichte sprechen von verschiedenen Ebenen, die sich nach dem Gefühl und den Gedanken ihrer Bewohner ordnen. Die unteren Ebenen werden als dunkel, bedrückend und manchmal gewalttätig beschrieben.',
 					'Anfängerinnen und Anfängern wird deutlich abgeraten, dort hinzureisen. Die Szenen wirken lange nach. Bewohner halten sich nach den Berichten oft für physisch, manche wissen nicht, dass sie verstorben sind, und es heißt, dass Wesen dort Energie abziehen können.',
