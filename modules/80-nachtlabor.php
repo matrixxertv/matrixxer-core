@@ -377,6 +377,7 @@ function mxnl_kurve_html() {
 	$kur = mxnl_kurve_karte( mxnl_traeume( 70 ), true );
 	if ( function_exists( 'mxkt_faktoren_html' ) && function_exists( 'mxkt_ok' ) && mxkt_ok() ) { $fk = mxkt_faktoren_html(); $fk = preg_replace( '#<details class="mxkt-m"><summary>(.*?)</summary>#s', '<h4>$1</h4>', $fk ); $fk = str_replace( '</details>', '', $fk ); $kur .= ( function_exists( 'mxkt_css' ) ? mxkt_css() : '' ) . '<div class="mxkt">' . $fk . '</div>'; }
 	$h .= $sec( 's-kur', '📈 Deine Traumkurve', $kur );
+	$h .= '<div id="rueckblick"></div>' . mxnl_rb_html( $uid );
 	return $h;
 }
 
@@ -539,3 +540,64 @@ add_filter( 'mxkt_view', function ( $x, $v ) {
 	if ( 'traum' === $v || 'intention' === $v ) { return mxnl_traum_teil( $v, 'kt' ) . ( 'traum' === $v ? (string) ( $GLOBALS['mxtr_fuss'] ?? '' ) : '' ); }
 	return $x;
 }, 10, 2 );
+
+// ---------------------------------------------------------------------------
+// Rückblick: Woche (zum Ausfüllen), Monatsstatistik und Überblick über 16 Wochen
+// ---------------------------------------------------------------------------
+function mxnl_rb_montag( $tag ) { $t = strtotime( $tag . ' 12:00:00 UTC' ); return gmdate( 'Y-m-d', $t - ( (int) gmdate( 'N', $t ) - 1 ) * DAY_IN_SECONDS ); }
+function mxnl_rb_name( $r ) {
+	$ea = mxtr_eindruck_lesen( $r->eindruck ); $t = trim( (string) ( $ea['titel'] ?? '' ) ); $arten = mxtr_arten();
+	return date_i18n( 'j.n.', strtotime( $r->tag . ' 12:00:00' ) ) . ' · ' . ( '' !== $t ? $t : ( $arten[ $r->art ] ?? 'Traum' ) );
+}
+function mxnl_rb_html( $uid ) {
+	global $wpdb; if ( ! $uid || ! function_exists( 'mxtr_t' ) ) { return ''; } $T = mxtr_t( 'seq' );
+	$heute = current_time( 'Y-m-d' ); $mo = mxnl_rb_montag( $heute ); $so = gmdate( 'Y-m-d', strtotime( $mo . ' 12:00:00 UTC' ) + 6 * DAY_IN_SECONDS ); $wk = $mo;
+	$alle = get_user_meta( $uid, 'mxnl_rueck', true ); $alle = is_array( $alle ) ? $alle : array(); $mein = isset( $alle[ $wk ] ) && is_array( $alle[ $wk ] ) ? $alle[ $wk ] : array();
+	$wr = $wpdb->get_results( $wpdb->prepare( "SELECT id, tag, art, eindruck FROM $T WHERE user_id=%d AND tag>=%s AND tag<=%s AND art<>'nichts' ORDER BY tag ASC, id ASC LIMIT 60", $uid, $mo, $so ) );
+	$opt = function ( $cur ) use ( $wr ) { $o = '<option value="">– auswählen –</option>'; foreach ( $wr as $r ) { $o .= '<option value="' . (int) $r->id . '"' . selected( (int) $cur, (int) $r->id, false ) . '>' . esc_html( mxnl_rb_name( $r ) ) . '</option>'; } return $o; };
+	$b = isset( $mein['b'] ) && is_array( $mein['b'] ) ? $mein['b'] : array();
+	$f = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mxnl-rbf"><input type="hidden" name="action" value="mxnl_rueck">' . wp_nonce_field( 'mxnl_rueck', '_wpnonce', true, false ) . '<input type="hidden" name="wk" value="' . esc_attr( $wk ) . '">';
+	$f .= '<p class="mxk-small">Woche vom ' . esc_html( date_i18n( 'j.n.', strtotime( $mo . ' 12:00:00' ) ) ) . ' bis ' . esc_html( date_i18n( 'j.n.', strtotime( $so . ' 12:00:00' ) ) ) . '</p>';
+	if ( $wr ) { $f .= '<label>Welche drei Träume waren am besten?</label>'; for ( $i = 0; $i < 3; $i++ ) { $f .= '<select name="best[]">' . $opt( $b[ $i ] ?? 0 ) . '</select>'; } }
+	else { $f .= '<p class="mxk-small">Diese Woche gibt es noch keine Träume im Journal. Trag zuerst welche ein, dann kannst du die besten auswählen.</p>'; }
+	$f .= '<label>Was funktioniert schon?</label><textarea name="funk" rows="3" maxlength="600">' . esc_textarea( (string) ( $mein['f'] ?? '' ) ) . '</textarea>'
+		. '<label>Welches Ziel setzt du für die nächste Woche?</label><textarea name="ziel" rows="2" maxlength="400">' . esc_textarea( (string) ( $mein['z'] ?? '' ) ) . '</textarea>'
+		. '<button class="mxk-btn">Rückblick speichern</button></form>';
+	if ( isset( $_GET['rb'] ) ) { $f = '<p class="mxk-small" style="color:#0a7a3c;font-weight:700">✅ Gespeichert.</p>' . $f; }
+	// frühere Rückblicke
+	$fr = ''; $n = 0; krsort( $alle );
+	foreach ( $alle as $k => $x ) { if ( $k === $wk || ! is_array( $x ) || ( '' === trim( (string) ( $x['f'] ?? '' ) ) && '' === trim( (string) ( $x['z'] ?? '' ) ) ) ) { continue; } if ( ++$n > 6 ) { break; } $fr .= '<div class="mxnl-rbp"><b>Woche ab ' . esc_html( date_i18n( 'j.n.Y', strtotime( $k . ' 12:00:00' ) ) ) . '</b>' . ( ! empty( $x['f'] ) ? '<br>Funktioniert: ' . esc_html( $x['f'] ) : '' ) . ( ! empty( $x['z'] ) ? '<br>Ziel: ' . esc_html( $x['z'] ) : '' ) . '</div>'; }
+	if ( $fr ) { $f .= '<h4 style="margin:16px 0 6px">Frühere Rückblicke</h4>' . $fr; }
+	// Monatsstatistik
+	$m1 = substr( $heute, 0, 8 ) . '01'; $rm = $wpdb->get_results( $wpdb->prepare( "SELECT tag, art, eindruck FROM $T WHERE user_id=%d AND tag>=%s AND tag<=%s AND art<>'nichts' LIMIT 2000", $uid, $m1, $heute ) );
+	$klar = 0; $is = 0; $in = 0; $tage = array(); $pa = array(); $arten = mxtr_arten();
+	foreach ( $rm as $r ) { $tage[ $r->tag ] = 1; if ( 'klar' === $r->art ) { $klar++; } $pa[ $r->art ] = ( $pa[ $r->art ] ?? 0 ) + 1; $ea = mxtr_eindruck_lesen( $r->eindruck ); if ( ! empty( $ea['int'] ) ) { $is += (int) $ea['int']; $in++; } }
+	$mon = '<div class="mxnl-rbz"><div><b>' . count( $rm ) . '</b><span>Träume</span></div><div><b>' . $klar . '</b><span>davon klar</span></div><div><b>' . count( $tage ) . '</b><span>Tage mit Traum</span></div><div><b>' . ( $in ? number_format_i18n( $is / $in, 1 ) : '–' ) . '</b><span>Ø Gefühl (1–5)</span></div></div>';
+	if ( $pa ) { arsort( $pa ); $mon .= '<ul class="mxnl-rbl">'; foreach ( $pa as $a => $c ) { $mon .= '<li>' . esc_html( $arten[ $a ] ?? $a ) . ': <b>' . (int) $c . '</b></li>'; } $mon .= '</ul>'; }
+	else { $mon .= '<p class="mxk-small">Diesen Monat ist noch nichts eingetragen.</p>'; }
+	// 16 Wochen
+	$start = gmdate( 'Y-m-d', strtotime( $mo . ' 12:00:00 UTC' ) - 15 * 7 * DAY_IN_SECONDS ); $r16 = $wpdb->get_results( $wpdb->prepare( "SELECT tag, art FROM $T WHERE user_id=%d AND tag>=%s AND tag<=%s AND art<>'nichts' LIMIT 5000", $uid, $start, $so ) );
+	$w = array_fill( 0, 16, array( 0, 0 ) ); $s0 = strtotime( $start . ' 12:00:00 UTC' );
+	foreach ( $r16 as $r ) { $i = (int) floor( ( strtotime( $r->tag . ' 12:00:00 UTC' ) - $s0 ) / ( 7 * DAY_IN_SECONDS ) ); if ( $i >= 0 && $i < 16 ) { $w[ $i ][0]++; if ( 'klar' === $r->art ) { $w[ $i ][1]++; } } }
+	$mx = 1; $gs = 0; $gk = 0; foreach ( $w as $x ) { $mx = max( $mx, $x[0] ); $gs += $x[0]; $gk += $x[1]; }
+	$bar = '<div class="mxnl-rbb">'; foreach ( $w as $i => $x ) { $bar .= '<div title="Woche ' . ( $i + 1 ) . ': ' . $x[0] . ' Träume, ' . $x[1] . ' klar"><span class="v">' . ( $x[0] ?: '' ) . '</span><i style="height:' . (int) round( $x[0] / $mx * 70 ) . 'px"><u style="height:' . ( $x[0] ? (int) round( $x[1] / $x[0] * 100 ) : 0 ) . '%"></u></i></div>'; } $bar .= '</div>';
+	$ue = $bar . '<p class="mxk-small">Die letzten 16 Wochen, links die älteste. Jede Säule zeigt die Träume der Woche, der dunkle Teil davon die Klarträume. Zusammen: <b>' . $gs . '</b> Träume, davon <b>' . $gk . '</b> klar.</p>';
+	$css = '<style>.mxbo-sec.s-rb{--c1:#b45309;--c2:#f1d3a4;--c3:#fff7ea}.mxnl-rbf label{display:block;font-weight:700;margin:12px 0 6px}.mxnl-rbf select,.mxnl-rbf textarea{width:100%;box-sizing:border-box;margin:0 0 6px;font-size:16px}.mxnl-rbf .mxk-btn{margin:8px 0 14px}.mxnl-rbp{padding:8px 0;border-top:1px solid #f1d3a4;font-size:15px}'
+		. '.mxnl-rbd{margin:0 0 12px;border-radius:14px;background:#fff;border:1px solid #f1d3a4}.mxnl-rbd>summary{cursor:pointer;padding:14px 16px;font-weight:800;font-size:16.5px;color:#14112b;list-style:none}.mxnl-rbd>summary::-webkit-details-marker{display:none}.mxnl-rbd>summary:after{content:"+";float:right;color:#b45309;font-size:20px;line-height:1}.mxnl-rbd[open]>summary:after{content:"\2212"}.mxnl-rbd>div{padding:0 16px 8px}'
+		. '.mxnl-rbz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}.mxnl-rbz div{background:#fff7ea;border:1px solid #f1d3a4;border-radius:12px;padding:10px 4px;text-align:center}.mxnl-rbz b{display:block;font-size:22px;color:#14112b}.mxnl-rbz span{font-size:12.5px;color:#5c5775}@media(max-width:520px){.mxnl-rbz{grid-template-columns:repeat(2,minmax(0,1fr))}}.mxnl-rbl{margin:0 0 8px 18px}'
+		. '.mxnl-rbb{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;align-items:end;height:100px;margin:6px 0 6px}.mxnl-rbb>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.mxnl-rbb .v{font-size:11px;color:#5c5775;line-height:1.2}.mxnl-rbb i{display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:3px;background:#f1d3a4;border-radius:5px 5px 0 0;overflow:hidden}.mxnl-rbb u{display:block;background:#b45309;width:100%}</style>';
+	return $css . '<section class="mxbo-sec s-rb"><div class="sh">🔍 Rückblick</div><div class="sb">'
+		. '<details class="mxnl-rbd" open><summary>📝 Wochenrückblick</summary><div>' . $f . '</div></details>'
+		. '<details class="mxnl-rbd"><summary>📅 Dieser Monat</summary><div>' . $mon . '</div></details>'
+		. '<details class="mxnl-rbd"><summary>📊 16 Wochen im Überblick</summary><div>' . $ue . '</div></details>'
+		. '</div></section>';
+}
+add_action( 'admin_post_mxnl_rueck', function () {
+	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxnl_rueck' ); global $wpdb; $uid = get_current_user_id();
+	$wk = sanitize_text_field( wp_unslash( $_POST['wk'] ?? '' ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $wk ) ) { wp_safe_redirect( mxnl_url( 'kurve' ) ); exit; }
+	$ids = array(); foreach ( (array) ( $_POST['best'] ?? array() ) as $i ) { $i = (int) $i; if ( $i > 0 && ! in_array( $i, $ids, true ) && $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'seq' ) . ' WHERE id=%d AND user_id=%d', $i, $uid ) ) ) { $ids[] = $i; } }
+	$alle = get_user_meta( $uid, 'mxnl_rueck', true ); $alle = is_array( $alle ) ? $alle : array();
+	$alle[ $wk ] = array( 'b' => array_slice( $ids, 0, 3 ), 'f' => mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['funk'] ?? '' ) ) ), 0, 600 ), 'z' => mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['ziel'] ?? '' ) ) ), 0, 400 ) );
+	krsort( $alle ); $alle = array_slice( $alle, 0, 80, true ); update_user_meta( $uid, 'mxnl_rueck', $alle );
+	wp_safe_redirect( add_query_arg( 'rb', '1', mxnl_url( 'kurve' ) ) . '#rueckblick' ); exit;
+} );
