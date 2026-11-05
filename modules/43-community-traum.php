@@ -798,9 +798,9 @@ function mxtr_html( $uid, $teil = 'alles' ) {
 		. '<div class="mxtr-col mxtr-c-traum">' . mxtr_schnell_html( $uid, $heute ) . '</div><div class="mxtr-col mxtr-c-int">' . $rit . '</div></div>' . $va;
 	}
 	if ( ! empty( $GLOBALS['mxtr_nur_form'] ) ) { return $h; }
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d ORDER BY tag DESC, id DESC LIMIT 800', $uid ) ); $arten = mxtr_arten(); $wl = mxtr_wann(); $nr = array(); $ges = array();
+		$rows = ! empty( $GLOBALS['mxtr_ohne_liste'] ) ? array() : $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d ORDER BY tag DESC, id DESC LIMIT 800', $uid ) ); $arten = mxtr_arten(); $wl = mxtr_wann(); $nr = array(); $ges = array();
 	foreach ( array_reverse( (array) $rows ) as $r ) { $k0 = $r->tag . '|' . $r->wann; $ges[ $k0 ] = ( $ges[ $k0 ] ?? 0 ) + 1; $nr[ (int) $r->id ] = $ges[ $k0 ]; }
-	$vs = array(); foreach ( mxtr_vorsaetze( $uid, 400 ) as $vr ) { $vs[ gmdate( 'Y-m-d', strtotime( $vr->tag . ' +1 day' ) ) ] = $vr; }
+	$vs = array(); foreach ( ! empty( $GLOBALS['mxtr_ohne_liste'] ) ? array() : mxtr_vorsaetze( $uid, 400 ) as $vr ) { $vs[ gmdate( 'Y-m-d', strtotime( $vr->tag . ' +1 day' ) ) ] = $vr; }
 	if ( $rows ) {
 		$h .= '<style>.mxtr-z{margin:14px 0}.mxtr-z>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;padding:14px 18px;border-radius:16px;background:#f3efff;border:2px solid #5b34d1;color:#14112b;font-weight:700;font-size:1.05rem}.mxtr-z>summary::-webkit-details-marker{display:none}.mxtr-z>summary::after{content:"+";font-size:1.4rem;color:#5b34d1}.mxtr-z[open]>summary::after{content:"\2212"}.mxtr-z>summary small{display:block;font-weight:400;font-size:.85rem;opacity:.75}.mxtr-z>.zin{margin-top:12px}.mxtr-z.mxtr-le[open]{background:#e6ddfb;border:2px solid #5b34d1;border-radius:22px;padding:6px 14px 14px}.mxtr-z.mxtr-le[open]>summary{background:transparent;border:0;padding:12px 4px}.mxtr-z.mxtr-le[open]>.zin{margin-top:4px}</style><details class="mxtr-z mxtr-le"><summary><span>Letzte Einträge<small>' . count( $rows ) . ' Einträge</small></span></summary><div class="zin">'; $kl = array(); $liste = array(); $vzeigt = array();
 		foreach ( $rows as $r ) {

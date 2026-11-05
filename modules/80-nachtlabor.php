@@ -360,8 +360,9 @@ function mxnl_liste_html( $uid ) {
 	if ( ! function_exists( 'mxtr_html' ) ) { return ''; }
 	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxbo-sec ' . $cls . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
 	$h = ( function_exists( 'mxbo_css' ) ? mxbo_css() : '' ) . '<style>.mxbo-sec.s-kur{--c1:#0e7490;--c2:#a5dbe6;--c3:#e6f6fa}.mxbo-sec.s-lst{--c1:#6d28d9;--c2:#d4c4f5;--c3:#f5f0ff}.mxbo-sec.s-ein{--c1:#475569;--c2:#cbd5e1;--c3:#f1f5f9}.mxbo-sec.s-kur h4{margin:14px 0 6px;font-size:16px}.mxbo-sec.s-kur .mxkt-m{margin:0}.mxbo-sec.s-lst .mxtr-z.mxtr-le>summary{display:none}.mxbo-sec.s-lst .mxtr-z.mxtr-le,.mxbo-sec.s-lst .mxtr-z.mxtr-le[open]{background:none;border:0;padding:0;margin:0}.mxbo-sec.s-lst .mxtr-z.mxtr-le>.zin{margin-top:0}.mxbo-sec.s-ein .mxk-card{background:none;border:0;box-shadow:none;padding:0;margin:0 0 10px}.mxbo-sec.s-ein .mxbd-aktionen{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}</style>';
-	$GLOBALS['mxtr_nur_liste'] = 1; $ls = mxtr_html( $uid, 'traum' ); unset( $GLOBALS['mxtr_nur_liste'] );
-	$ls = str_replace( '<details class="mxtr-z mxtr-le">', '<details class="mxtr-z mxtr-le" open>', $ls ); $h .= $sec( 's-lst', '📖 Alle Träume und Einträge', $ls );
+	$neu = function_exists( 'mxtj_panel' ); // neue Ansicht mit Suche, Karten und Leseansicht
+	$GLOBALS['mxtr_nur_liste'] = 1; if ( $neu ) { $GLOBALS['mxtr_ohne_liste'] = 1; } $ls = mxtr_html( $uid, 'traum' ); unset( $GLOBALS['mxtr_nur_liste'], $GLOBALS['mxtr_ohne_liste'] );
+	if ( $neu ) { $h .= mxtj_panel( $uid ); } else { $ls = str_replace( '<details class="mxtr-z mxtr-le">', '<details class="mxtr-z mxtr-le" open>', $ls ); $h .= $sec( 's-lst', '📖 Alle Träume und Einträge', $ls ); }
 	$fuss = (string) ( $GLOBALS['mxtr_fuss'] ?? '' ); unset( $GLOBALS['mxtr_fuss'] );
 	if ( '' !== $fuss ) { $h .= $sec( 's-ein', '⚙️ Erinnerung und Export', $fuss ); }
 	return $h;
