@@ -686,11 +686,18 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 			$messages[ $n - 2 ]['content'] = array( array( 'type' => 'text', 'text' => $messages[ $n - 2 ]['content'], 'cache_control' => array( 'type' => 'ephemeral' ) ) );
 		}
 	}
+	// Traumdeutung: ohne internes Nachdenken antworten, sonst verbraucht es die Antwortlaenge und der Text bricht ab oder fehlt ganz
+	$body = array( 'model' => 'claude-sonnet-5', 'max_tokens' => (int) $max, 'system' => $system, 'messages' => $messages );
+	if ( 'traumdeutung' === $tag ) { $body['thinking'] = array( 'type' => 'disabled' ); }
 	$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', array(
-		'timeout' => 90,
+		'timeout' => 150,
 		'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ),
-		'body'    => wp_json_encode( array( 'model' => 'claude-sonnet-5', 'max_tokens' => (int) $max, 'system' => $system, 'messages' => $messages ) ),
+		'body'    => wp_json_encode( $body ),
 	) );
+	if ( 'traumdeutung' === $tag && ! is_wp_error( $res ) && 400 === (int) wp_remote_retrieve_response_code( $res ) && false !== stripos( (string) wp_remote_retrieve_body( $res ), 'thinking' ) ) { // Modell kennt die Abschaltung nicht: ohne den Zusatz, dafuer mit viel Platz
+		unset( $body['thinking'] ); $body['max_tokens'] = max( (int) $max, 12000 );
+		$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', array( 'timeout' => 150, 'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ), 'body' => wp_json_encode( $body ) ) );
+	}
 	if ( is_wp_error( $res ) ) { return array( false, 'Keine Verbindung zu Claude: ' . $res->get_error_message() ); }
 	$code = (int) wp_remote_retrieve_response_code( $res ); $b = json_decode( wp_remote_retrieve_body( $res ), true );
 	if ( 200 !== $code ) { return array( false, 'Claude antwortete mit HTTP ' . $code . ': ' . ( $b['error']['message'] ?? '' ) ); }
