@@ -95,20 +95,25 @@ function mxp_mini( $aktiv ) {
 // Startseite des Portals: goldene Leiste (AI-Mind) und vier Kacheln
 function mxp_start_html() {
 	$akt = function_exists( 'mxu_aktive_reihen' ) ? mxu_aktive_reihen() : array();
+	$ac = function_exists( 'mxacd_sichtbar' ) && mxacd_sichtbar();
 	$k = array(
+		array( mxp_url( 'wissen' ), '&#129504;', 'Matrixxer AI-Mind', '', 'Unser Wissen, unsere Stimme. Frag uns, was du willst.', 'Öffnen', 'mxp-kg' ),
+	);
+	if ( $ac ) { $k[] = array( mxacd_url(), '&#127891;', 'Academy', '', 'Wissen, Lektionen und Techniken zum Nachlesen.', 'Öffnen', '' ); }
+	$k = array_merge( $k, array(
 		array( mxp_url( 'transformation' ), '&#129419;', 'Transformation', '(Wandel)', 'Dein Weg in die Auflösung, Schritt für Schritt mit Alma.', 'Öffnen' ),
 		array( mxp_url( 'klartraum' ), '&#127769;', 'Luzides Träumen', '(Klartraum)', 'Im Traum aufwachen und bewusst handeln, mit Luna als Lehrerin.', 'Öffnen' ),
 		array( isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '', '&#127756;', 'Astralreisen', '', 'Von der tiefen Entspannung bis zum sicheren Reisen.', isset( $akt['astral'] ) ? 'Öffnen' : 'Bald verfügbar' ),
 		array( isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '', '&#129496;', 'Spirituelle Dissoziation', '', 'Innere Stille und der Weg zum wahren Selbst.', isset( $akt['dissoziation'] ) ? 'Öffnen' : 'Bald verfügbar' ),
-	);
-	$h = mxp_css() . '<style>.mxp-gold{display:flex;align-items:center;gap:14px;padding:18px 20px;margin:0 0 14px;border-radius:20px;background:linear-gradient(135deg,#f3d06b,#c99a2e)!important;color:#241a00!important;text-decoration:none!important;box-shadow:0 4px 16px rgba(201,154,46,.35)}.mxp-gold i{font-style:normal;font-size:34px;line-height:1}.mxp-gold b{display:block;font-size:1.25rem;color:#241a00}.mxp-gold span{display:block;font-size:.95rem;margin-top:2px;color:#3b2a00}.mxp-gold em{margin-left:auto;font-style:normal;font-weight:800;font-size:1.4rem}'
+	) );
+	$h = mxp_css() . '<style>.mxp-k.mxp-kg{background:linear-gradient(135deg,#f3d06b,#c99a2e)!important;border-color:transparent;box-shadow:0 4px 16px rgba(201,154,46,.35)}.mxp-k.mxp-kg b,.mxp-k.mxp-kg .t{color:#241a00!important;opacity:1}.mxp-k.mxp-kg em{background:rgba(36,26,0,.15);color:#241a00}.mxp-g4>.mxp-kg:only-child{grid-column:1/-1}.mxp-gold{display:flex;align-items:center;gap:14px;padding:18px 20px;margin:0 0 14px;border-radius:20px;background:linear-gradient(135deg,#f3d06b,#c99a2e)!important;color:#241a00!important;text-decoration:none!important;box-shadow:0 4px 16px rgba(201,154,46,.35)}.mxp-gold i{font-style:normal;font-size:34px;line-height:1}.mxp-gold b{display:block;font-size:1.25rem;color:#241a00}.mxp-gold span{display:block;font-size:.95rem;margin-top:2px;color:#3b2a00}.mxp-gold em{margin-left:auto;font-style:normal;font-weight:800;font-size:1.4rem}'
 		. '.mxp-g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 16px}.mxp-k{display:flex;flex-direction:column;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:22px 20px;color:#fff!important;text-decoration:none!important;min-height:180px}.mxp-k .i{font-size:34px;line-height:1;margin-bottom:10px}.mxp-k b{font-size:1.2rem;color:#fff;line-height:1.25}.mxp-k b small{display:block;font-size:.85rem;font-weight:600;opacity:.75;margin-top:2px}.mxp-k .t{margin:8px 0 12px;color:#fff;opacity:.85;font-size:.95rem;line-height:1.45}.mxp-k em{margin-top:auto;align-self:flex-start;font-style:normal;font-weight:700;font-size:.85rem;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;color:#fff}'
 		. '@media(max-width:520px){.mxp-k{padding:16px 14px;min-height:160px}.mxp-k b{font-size:1.05rem}.mxp-k .t{font-size:.88rem}.mxp-gold{padding:14px 16px}}</style>';
 	$h .= '<h2 class="mxco-titel">&#129517; Portal</h2>';
-	$h .= '<a class="mxp-gold" href="' . esc_url( mxp_url( 'wissen' ) ) . '"><i>&#129504;</i><div><b>Matrixxer AI-Mind</b><span>Unser Wissen, unsere Stimme. Frag uns, was du willst.</span></div><em>&rsaquo;</em></a><div class="mxp-g4">';
+	$h .= '<div class="mxp-g4">';
 	foreach ( $k as $x ) {
 		$in = '<span class="i">' . $x[1] . '</span><b>' . esc_html( $x[2] ) . ( '' !== $x[3] ? '<small>' . esc_html( $x[3] ) . '</small>' : '' ) . '</b><span class="t">' . esc_html( $x[4] ) . '</span><em>' . esc_html( $x[5] ) . '</em>';
-		$h .= '' !== $x[0] ? '<a class="mxp-k" href="' . esc_url( $x[0] ) . '">' . $in . '</a>' : '<div class="mxp-k">' . $in . '</div>';
+		$h .= '' !== $x[0] ? '<a class="mxp-k' . ( ! empty( $x[6] ) ? ' ' . $x[6] : '' ) . '" href="' . esc_url( $x[0] ) . '">' . $in . '</a>' : '<div class="mxp-k">' . $in . '</div>';
 	}
 	return $h . '</div>';
 }
