@@ -774,7 +774,7 @@ function mxtr_form_html( $uid, $tag, $r = null ) {
 function mxtr_schnell_html( $uid, $heute ) {
 	$n = (int) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) );
 	// Schon etwas fuer heute gespeichert: Formular oben bleibt leer, die Intention von letzter Nacht und die heutigen Eintraege stehen darunter
-	return '<p class="mxk-small mxtr-priv" style="margin:0 0 10px;text-align:center">🔒 <b>Privat.</b> Nur du siehst deine Einträge. Sie erscheinen in keiner Statistik und für niemanden in der Community.</p>'
+	return '<p class="mxk-small mxtr-priv" style="margin:0 0 10px;text-align:center">🔒 <b>Privat.</b> Nur du siehst deine Einträge.</p>'
 		. '<div class="mxk-card mxtr-sn" id="traumschnell"><h3>✍️ Neuer Eintrag</h3>'
 		. ( $n > 0 ? '' : mxtr_nacht_vorsatz_html( $uid, $heute ) ) . mxtr_seq_form( $uid, $heute ) . '</div>' . ( $n > 0 ? mxtr_heute_html( $uid, $heute ) : '' );
 }

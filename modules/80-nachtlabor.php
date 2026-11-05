@@ -202,8 +202,51 @@ add_action( 'wp_ajax_mxnl_qe', function () {
 	wp_send_json_success( array( 'msg' => $nichts ? 'Eingetragen: nichts erinnert.' : 'Eingetragen. Danke!' ) );
 } );
 /** Reiter Traumjournal: Formular fuer den neuen Eintrag (darunter die heutigen Eintraege). */
+/** Traumjournal: einheitliche Optik wie "Heute" – jeder Bereich mit farbigem Kopfbalken, gleich große Kacheln, saubere Reihen (App, Handy, Desktop). */
+function mxnl_traum_css() {
+	static $f = false; if ( $f ) { return ''; } $f = true;
+	$p = '#mxnl-panel ';
+	// Karten mit Kopfbalken: Neuer Eintrag (violett), Heute eingetragen (grün)
+	$k = $p . '#traumschnell,' . $p . '#traumform,' . $p . '#traumheute';
+	return '<style>'
+		. $k . '{padding:0!important;overflow:hidden;border-radius:18px!important;margin:0 0 14px!important;border:2px solid var(--c)!important;background:#fff}'
+		. $p . '#traumschnell,' . $p . '#traumform{--c:#4b2fd0}' . $p . '#traumheute{--c:#0f8a7a}'
+		. $p . '#traumschnell>h3,' . $p . '#traumform>h3,' . $p . '#traumheute>h3{margin:0!important;padding:11px 14px!important;background:var(--c);color:#fff!important;font-size:17px;line-height:1.25}'
+		. $p . '#traumschnell>*:not(h3),' . $p . '#traumform>*:not(h3),' . $p . '#traumheute>*:not(h3){margin-left:14px!important;margin-right:14px!important}'
+		. $p . '#traumschnell>h3+*,' . $p . '#traumform>h3+*,' . $p . '#traumheute>h3+*{margin-top:12px!important}'
+		. $p . '#traumschnell>*:last-child,' . $p . '#traumform>*:last-child,' . $p . '#traumheute>*:last-child{margin-bottom:14px!important}'
+		. $p . '.mxtr-priv{margin:0 0 10px!important}'
+		// Eingabefelder: gleiche Höhe in einer Reihe
+		. $p . '.mxtr-dz input,' . $p . '.mxtr-dz select{height:46px;line-height:1.2}'
+		. $p . '.mxtr-bt .mxk-btn{min-height:46px!important;display:flex;align-items:center;justify-content:center}'
+		// Heute eingetragen: Einträge als gleich gestaltete, ruhige Kacheln
+		. $p . '#traumheute .mxco-entry{margin:0 0 10px!important;border-radius:14px;box-shadow:none}'
+		// Alle Träume: Filter als gleich große Kacheln, Karten gleich hoch
+		. $p . '.mxtj-kt{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}'
+		. $p . '.mxtj .mxtj-kt button{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap;min-height:46px;padding:6px 8px;text-align:center;line-height:1.2;white-space:normal}'
+		. $p . '.mxtj .mxtj-fl select{height:46px}'
+		. $p . '.mxtj .mxtj-c,' . $p . '.mxtj .mxtj-c:hover,' . $p . '.mxtj .mxtj-c:focus{height:172px;min-height:172px}'
+		. $p . '.mxtj-c3{flex:1 1 auto;min-height:0;-webkit-line-clamp:3!important}'
+		. $p . '.mxtj-c4{margin-top:auto;flex-wrap:nowrap;overflow:hidden;min-height:22px}'
+		. $p . '.mxtj-c1,' . $p . '.mxtj-c2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+		. '@media(max-width:700px){' . $p . '.mxtj-kt{grid-template-columns:1fr 1fr}}'
+		// Desktop: Liste und Leseansicht gleich hoch nebeneinander, die Liste scrollt in sich (keine endlose Seite mit leerer rechter Hälfte)
+		. '@media(min-width:980px){' . $p . '.mxtj-grid{align-items:stretch}' . $p . '.mxtj-res{height:min(76vh,860px);overflow-y:auto;padding:2px 6px 2px 2px}' . $p . '.mxtj .mxtj-rd,' . $p . '.mxtj .mxtj-rd.on{position:static;height:min(76vh,860px);max-height:none}}'
+		// Wochenrückblick: Vorschläge als gleich große Kacheln (2 Spalten, Handy 1 Spalte), Auswahlfelder in einer Reihe
+		. $p . '.mxnl-rbc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}'
+		. $p . '.mxnl-rbc button{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:14px;padding:8px 10px}'
+		. $p . '.mxnl-rbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 6px}' . $p . '.mxnl-rbs select{height:46px;margin:0}'
+		. '@media(max-width:700px){' . $p . '.mxnl-rbc,' . $p . '.mxnl-rbs{grid-template-columns:1fr}}'
+		// Träume importieren: gleicher Kopfbalken wie die anderen Bereiche
+		. $p . '#mxti{padding:0!important;overflow:hidden;border-radius:18px!important;border:2px solid #0369a1!important;margin:16px 0!important;background:#f1f8fd}'
+		. $p . '#mxti>summary{margin:0!important;padding:13px 16px!important;background:#0369a1;color:#fff;font-size:17px!important;font-weight:700!important;list-style:none}#mxnl-panel #mxti>summary::-webkit-details-marker{display:none}'
+		. $p . '#mxti>div{margin-top:0!important;padding:14px 14px 6px}'
+		// Erinnerung und Export: zwei gleich große Knöpfe
+		. $p . '.mxbo-sec.s-ein .mxbd-aktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px}' . $p . '.mxbo-sec.s-ein .mxbd-aktionen form{margin:0}' . $p . '.mxbo-sec.s-ein .mxbd-aktionen .mxk-btn{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center}'
+		. '</style>';
+}
 function mxnl_form_html() {
-	$GLOBALS['mxtr_nur_form'] = 1; $form = mxnl_traum_teil( 'traum', 'nl' ); unset( $GLOBALS['mxtr_nur_form'] ); return $form;
+	$GLOBALS['mxtr_nur_form'] = 1; $form = mxnl_traum_teil( 'traum', 'nl' ); unset( $GLOBALS['mxtr_nur_form'] ); return mxnl_traum_css() . $form;
 }
 function mxnl_heute() {
 	$u = get_current_user_id();
@@ -559,7 +602,7 @@ function mxnl_rb_html( $uid, $teil = 'woche' ) {
 	$b = isset( $mein['b'] ) && is_array( $mein['b'] ) ? $mein['b'] : array();
 	$f = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mxnl-rbf"><input type="hidden" name="action" value="mxnl_rueck">' . wp_nonce_field( 'mxnl_rueck', '_wpnonce', true, false ) . '<input type="hidden" name="wk" value="' . esc_attr( $wk ) . '">';
 	$f .= '<p class="mxk-small">Woche vom ' . esc_html( date_i18n( 'j.n.', strtotime( $mo . ' 12:00:00' ) ) ) . ' bis ' . esc_html( date_i18n( 'j.n.', strtotime( $so . ' 12:00:00' ) ) ) . '</p>';
-	if ( $wr ) { $f .= '<label>Welche drei Träume waren am besten?</label>'; for ( $i = 0; $i < 3; $i++ ) { $f .= '<select name="best[]">' . $opt( $b[ $i ] ?? 0 ) . '</select>'; } }
+	if ( $wr ) { $f .= '<label>Welche drei Träume waren am besten?</label>'; $f .= '<div class="mxnl-rbs">'; for ( $i = 0; $i < 3; $i++ ) { $f .= '<select name="best[]">' . $opt( $b[ $i ] ?? 0 ) . '</select>'; } $f .= '</div>'; }
 	else { $f .= '<p class="mxk-small">Diese Woche gibt es noch keine Träume im Journal. Trag zuerst welche ein, dann kannst du die besten auswählen.</p>'; }
 	// Vorschläge aus den Daten der Woche (zum Antippen, werden ins Feld übernommen)
 	$tg = array(); $nk = 0; $np = 0; foreach ( $wr as $r ) { $tg[ $r->tag ] = 1; if ( 'klar' === $r->art ) { $nk++; } if ( 'praeluzid' === $r->art ) { $np++; } } $nt = count( $tg );
@@ -567,8 +610,8 @@ function mxnl_rb_html( $uid, $teil = 'woche' ) {
 	$vf[] = 'Ich nehme mir morgens Zeit zum Aufschreiben.'; $vf[] = 'Meine Reality Checks klappen im Alltag.';
 	$vz = array(); if ( $nt < 3 ) { $vz[] = 'Jeden Morgen gleich nach dem Aufwachen aufschreiben, bevor ich aufstehe.'; $vz[] = 'Vor dem Einschlafen sagen: Ich erinnere mich an meine Träume.'; } if ( $nt >= 3 && 0 === $nk ) { $vz[] = 'Mehrmals am Tag einen Reality Check machen.'; $vz[] = 'Abends eine Intention für einen Klartraum setzen.'; } if ( $nk >= 1 ) { $vz[] = 'Den Klartraum länger stabil halten.'; $vz[] = 'Im nächsten Klartraum bewusst etwas ausprobieren.'; }
 	$vz[] = 'Ein Traumzeichen wählen und im Alltag darauf achten.'; $vz[] = 'Jeden Abend eine feste Einschlaf-Routine machen.';
-	$chips = function ( $liste, $ziel ) { $o = '<div class="mxnl-rbc" data-z="' . $ziel . '">'; foreach ( array_slice( $liste, 0, 5 ) as $t ) { $o .= '<button type="button" data-t="' . esc_attr( $t ) . '">+ ' . esc_html( $t ) . '</button>'; } return $o . '</div>'; };
-	$f .= '<label>Was funktioniert schon?</label><p class="mxk-small" style="margin:0 0 6px">Tippe auf einen Vorschlag, er wird übernommen. Du kannst ihn ändern.</p>' . $chips( $vf, 'funk' ) . '<textarea name="funk" rows="3" maxlength="600">' . esc_textarea( (string) ( $mein['f'] ?? '' ) ) . '</textarea>'
+	$chips = function ( $liste, $ziel ) { $o = '<div class="mxnl-rbc" data-z="' . $ziel . '">'; foreach ( array_slice( $liste, 0, 4 ) as $t ) { $o .= '<button type="button" data-t="' . esc_attr( $t ) . '">+ ' . esc_html( $t ) . '</button>'; } return $o . '</div>'; };
+	$f .= '<label>Was funktioniert schon?</label><p class="mxk-small" style="margin:0 0 6px">Tippe auf einen Vorschlag.</p>' . $chips( $vf, 'funk' ) . '<textarea name="funk" rows="3" maxlength="600">' . esc_textarea( (string) ( $mein['f'] ?? '' ) ) . '</textarea>'
 		. '<label>Welches Ziel setzt du für die nächste Woche?</label>' . $chips( $vz, 'ziel' ) . '<textarea name="ziel" rows="2" maxlength="400">' . esc_textarea( (string) ( $mein['z'] ?? '' ) ) . '</textarea>'
 		. '<script>(function(){if(window.mxnlRbc)return;window.mxnlRbc=1;document.addEventListener("click",function(e){var b=e.target.closest(".mxnl-rbc button");if(!b)return;e.preventDefault();var f=b.closest("form"),t=f&&f.querySelector("textarea[name="+b.parentNode.getAttribute("data-z")+"]");if(!t)return;t.value=(t.value.trim()?t.value.trim()+" ":"")+b.getAttribute("data-t");t.focus()})})();</script>'
 		. '<button class="mxk-btn">Rückblick speichern</button></form>';
