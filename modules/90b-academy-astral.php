@@ -11,6 +11,7 @@ function mxacd_c_astral() {
 		'achtung' => array(
 			'Übe nur, wenn du ausgeruht und gesund bist. Bei Psychosen, schweren Ängsten oder Traumafolgen sind solche Übungen nichts für dich, sprich vorher mit deiner Ärztin oder deinem Arzt.',
 			'Du kannst jede Übung jederzeit beenden: tief atmen, Finger und Zehen bewegen, Augen öffnen. Es kann dir nichts passieren, du bleibst in deinem Körper verbunden.',
+			'In einer Krise bekommst du Hilfe bei der Telefonseelsorge: Deutschland 0800 111 0 111, Österreich 142, Schweiz 143, im Notfall 112.',
 			'Erfahrungen dieser Art sind subjektiv und wissenschaftlich nicht bewiesen. Hör auf deinen gesunden Menschenverstand und halte dein Alltagsleben stabil.',
 		),
 		'gruppen' => array(
