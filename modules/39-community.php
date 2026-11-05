@@ -535,6 +535,8 @@ function mxco_shortcode() {
 		$fx0 = apply_filters( 'mxco_ansicht', null, $ans0, $uid ); // Bereiche wie Träume, Atmen, Wandel gehören nicht zum Wochenprogramm: kein Startkasten davor
 		if ( is_string( $fx0 ) ) { return $h . mxco_tabs( $ans0 ) . $fx0 . '</div>'; }
 	}
+	// Austausch & Beiträge (Neueste Beiträge) darf jede angemeldete Person lesen, auch ohne gestartetes 52-Wochen-Programm
+	if ( ! $s && 'lesen' === $ans0 && ! isset( $_GET['lw'] ) ) { return mxco_panes( $h, '', 'lesen', $uid, $weeks, 1, '' ); }
 	if ( ! $s ) {
 		$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
 		$h .= '<div class="mxco-zwei">' . mxco_info_html( $weeks ) . '<div class="mxk-card mxco-gate mxco-anm"><h3>Schön, dass du da bist, ' . esc_html( mxco_name( $uid ) ) . '</h3><p>Du startest mit Woche 1 und gehst in deinem eigenen Tempo weiter.</p>' . mxco_form( 'mxco_start', array(), 'Mit Woche 1 starten', 'mxk-btn', '<p class="mxk-small"><label><input type="checkbox" name="mxcx_mail" value="1"> Ich möchte einmal pro Woche eine Erinnerung per E-Mail mit meiner aktuellen Woche (jederzeit abbestellbar).</label></p>' ) . '</div></div></div>';
