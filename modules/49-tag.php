@@ -63,8 +63,10 @@ function mxtg_zaehler_heute( $slugs ) {
 // Schritte des Check-ins (haken sich von selbst ab): [ Titel, erledigt, Link, Kurzname ]
 function mxtg_schritte( $uid ) {
 	global $wpdb; $heute = mxtg_heute(); $d = mxtg_daten( $uid ); $e = $d[ $heute ] ?? array(); $s = array();
-	$s[] = array( 'Wie geht es dir gerade?', ! empty( $e['c'] ), function_exists( 'mxtb_url' ) ? mxtb_url() : mxco_url( array( 'ansicht' => 'bereich' ) ), 'Stimmung' );
-	if ( function_exists( 'mxtb_eintraege' ) ) { $lb = mxtb_eintraege(); $x = $lb[ $heute ] ?? array(); $s[] = array( 'Logbuch geführt', ! empty( $x['tx'] ) || ! empty( $x['f'] ) || ! empty( $x['trig'] ), mxtb_url(), 'Logbuch' ); }
+	// Stimmungs-Check-in und Logbuch sind ein Punkt: abgehakt, sobald eines von beidem heute gemacht ist
+	$cin = ! empty( $e['c'] );
+	if ( function_exists( 'mxtb_eintraege' ) ) { $lb = mxtb_eintraege(); $x = $lb[ $heute ] ?? array(); $s[] = array( 'Logbuch geführt', $cin || ! empty( $x['tx'] ) || ! empty( $x['f'] ) || ! empty( $x['trig'] ), mxtb_url(), 'Logbuch' ); }
+	else { $s[] = array( 'Wie geht es dir gerade?', $cin, mxco_url( array( 'ansicht' => 'bereich' ) ), 'Stimmung' ); }
 	foreach ( array( array( array( 'dankbarkeit' ), 'Dankbar gewesen', 'Dankbar' ), array( array( 'bewusst' ), 'Bewusst geworden', 'Bewusst' ), array( array( 'reality' ), 'Reality Check gemacht', 'Reality' ), array( array( 'atem', 'meditation' ), 'Geatmet oder meditiert', 'Atmen' ) ) as $z ) {
 		$ok = mxtg_zaehler_heute( $z[0] ); if ( null === $ok ) { continue; }
 		$s[] = array( $z[1], $ok, 'atem' === $z[0][0] ? mxco_url( array( 'ansicht' => 'atmen' ) ) : mxco_url( array( 'ansicht' => 'zaehler' ) ), $z[2] );
