@@ -218,6 +218,9 @@ function mxnl_traum_css() {
 		. $p . '.mxtr-priv{margin:0 0 10px!important}'
 		// Eingabefelder: gleiche Höhe in einer Reihe
 		. $p . '.mxtr-dz input,' . $p . '.mxtr-dz select{height:46px;line-height:1.2}'
+		. $p . '.mxtr-dz input,' . $p . '.mxtr-dz select{-webkit-appearance:none;appearance:none;display:block;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important;background-color:#fff!important;border:1px solid #cfc3f5!important;border-radius:12px!important;color:#14112b!important}'
+		. $p . '.mxtr-dz input[type=date],' . $p . '.mxtr-dz input[type=time]{min-height:46px;text-align:left;-webkit-min-logical-width:0}'
+		. $p . '.mxtr-dz input::-webkit-date-and-time-value{text-align:left;min-height:1.2em}'
 		. $p . '.mxtr-bt .mxk-btn{min-height:46px!important;display:flex;align-items:center;justify-content:center}'
 		// Heute eingetragen: Einträge als gleich gestaltete, ruhige Kacheln
 		. $p . '#traumheute .mxco-entry{margin:0 0 10px!important;border-radius:14px;box-shadow:none}'
