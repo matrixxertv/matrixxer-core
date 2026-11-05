@@ -69,7 +69,7 @@ function mxtd_sys() {
 		. "- Bei Fragen nach Mustern, Häufigkeit oder Entwicklung (z. B. Beziehungsstatus, Gefühle, wiederkehrende Personen oder Symbole): ordne zeitlich, benenne Veränderungen und Wiederholungen und sage ehrlich, wenn die Auswahl dafür zu klein oder zu begrenzt ist.\n"
 		. "- Keine medizinischen oder psychiatrischen Diagnosen, keine Vorhersagen der Zukunft.\n- Halte dich kompakt (höchstens etwa 450 Wörter), kurze Absätze, wenige Listen, und schließe die Antwort immer vollständig ab. Nenne keine Nummern oder IDs, nur Datumsangaben.";
 }
-function mxtd_arbeit( $uid, $q, $hraw ) {
+function mxtd_arbeit( $uid, $q, $hraw, $kurz = false ) {
 	$hist = json_decode( (string) $hraw, true ); $hist = is_array( $hist ) ? array_slice( $hist, -8 ) : array(); $msgs = array();
 	foreach ( $hist as $m ) { $r = ( $m['r'] ?? '' ) === 'a' ? 'assistant' : 'user'; $t = trim( mb_substr( (string) ( $m['t'] ?? '' ), 0, 4000 ) ); if ( '' !== $t ) { if ( $msgs && $msgs[ count( $msgs ) - 1 ]['role'] === $r ) { continue; } $msgs[] = array( 'role' => $r, 'content' => $t ); } }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
@@ -83,9 +83,15 @@ function mxtd_arbeit( $uid, $q, $hraw ) {
 		. "folge=true, wenn die Frage nur eine Nachfrage zu den zuletzt gezeigten Träumen ist (\"was könnte das bedeuten?\", \"und der zweite?\"), ohne neue Suche.\n"
 		. "von/bis nur setzen, wenn ein Zeitraum genannt wird. art nur setzen, wenn ausdrücklich nur Hypnagog-Erlebnisse oder nur normale Träume gemeint sind.\n"
 		. ( '' !== trim( $glossar ) ? "Glossar der Person (eigene Kürzel und Begriffe):\n" . $glossar : '' );
-	$m1 = array_slice( $msgs, -2 ); if ( $m1 && 'user' !== $m1[0]['role'] ) { array_shift( $m1 ); } $m1[] = array( 'role' => 'user', 'content' => $q );
+	$ckey = 'mxtd_ctx_' . $uid; $ctx = ( $msgs || $kurz ) ? get_transient( $ckey ) : false;
+	if ( $kurz && ( ! is_array( $ctx ) || empty( $ctx['msgs'] ) ) ) { return array( 'ok' => false, 'd' => 'Für eine Kurzfassung brauche ich zuerst ein Gespräch. Bitte stelle erst eine Frage.' ); }
+	if ( $kurz ) { $f = array( 'folge' => true ); }
+	else {
+		$m1 = array_slice( $msgs, -2 ); if ( $m1 && 'user' !== $m1[0]['role'] ) { array_shift( $m1 ); } $m1[] = array( 'role' => 'user', 'content' => $q );
 	list( $ok1, $o1 ) = mxtd_ki( $s1, $m1, 500 ); if ( ! $ok1 ) { return array( 'ok' => false, 'd' => is_string( $o1 ) ? $o1 : 'Die KI ist gerade nicht erreichbar.' ); }
-	$f = mxtd_json( $o1 ); $ckey = 'mxtd_ctx_' . $uid; $ctx = $msgs ? get_transient( $ckey ) : false; $folge = ! empty( $f['folge'] ) && is_array( $ctx ) && ! empty( $ctx['msgs'] );
+		$f = mxtd_json( $o1 );
+	}
+	$folge = ! empty( $f['folge'] ) && is_array( $ctx ) && ! empty( $ctx['msgs'] );
 	if ( $folge ) { // Nachfrage: dasselbe Gespraech wird fortgesetzt, die Traeume stehen schon darin (und werden von der KI aus dem Zwischenspeicher gelesen, nicht neu durchgesehen)
 		$m2 = $ctx['msgs']; $m2[] = array( 'role' => 'user', 'content' => $q );
 		list( $okf, $of ) = mxtd_ki( array( mxtd_sys(), (string) $ctx['var'] ), $m2, 3200 ); if ( ! $okf ) { return array( 'ok' => false, 'd' => is_string( $of ) ? $of : 'Die KI ist gerade nicht erreichbar.' ); }
@@ -102,7 +108,7 @@ function mxtd_arbeit( $uid, $q, $hraw ) {
 	$m2 = $msgs; $m2[] = array( 'role' => 'user', 'content' => array( array( 'type' => 'text', 'text' => "TRÄUME AUS DEM JOURNAL:\n\n" . $block, 'cache_control' => array( 'type' => 'ephemeral' ) ), array( 'type' => 'text', 'text' => "=====\nFRAGE:\n" . $q ) ) );
 	list( $ok2, $o2 ) = mxtd_ki( array( $sys, $var ), $m2, 3200 ); if ( ! $ok2 ) { return array( 'ok' => false, 'd' => is_string( $o2 ) ? $o2 : 'Die KI ist gerade nicht erreichbar.' ); }
 	$info = '🔎 ' . $gesamt . ' passende Einträge' . ( $gezeigt < $gesamt ? ', ' . $gezeigt . ' gezeigt' : '' );
-	$m2[] = array( 'role' => 'assistant', 'content' => (string) $o2 ); set_transient( $ckey, array( 'msgs' => $m2, 'var' => $var, 'info' => $info ), 3 * HOUR_IN_SECONDS );
+	$m2[] = array( 'role' => 'assistant', 'content' => (string) $o2 ); $refs = array(); foreach ( array_slice( $rows, 0, $gezeigt ) as $rw ) { $refs[] = array( (int) $rw->id, (string) $rw->tag ); } set_transient( $ckey, array( 'msgs' => $m2, 'var' => $var, 'info' => $info, 'frage' => $q, 'refs' => array_slice( $refs, 0, 400 ) ), 3 * HOUR_IN_SECONDS );
 	return array( 'ok' => true, 'd' => array( 'a' => (string) $o2, 'info' => $info ) );
 }
 
@@ -115,12 +121,12 @@ function mxtd_senden_und_weiter( $json ) {
 }
 add_action( 'wp_ajax_mxtd_frage', function () {
 	check_ajax_referer( 'mxtd', 'n' ); if ( ! mxtd_ok() ) { wp_send_json_error( 'Nur für Administratoren.' ); }
-	$uid = get_current_user_id(); $q = trim( mb_substr( sanitize_textarea_field( wp_unslash( $_POST['q'] ?? '' ) ), 0, 1500 ) );
+	$uid = get_current_user_id(); $q = trim( mb_substr( sanitize_textarea_field( wp_unslash( $_POST['q'] ?? '' ) ), 0, 1500 ) ); $kurz = ! empty( $_POST['kurz'] ); if ( $kurz ) { $q = mxtd_kurz_frage(); }
 	if ( '' === $q ) { wp_send_json_error( 'Bitte schreibe eine Frage.' ); }
 	$job = wp_generate_password( 12, false ); $hraw = (string) wp_unslash( $_POST['h'] ?? '[]' ); $k = 'mxtd_job_' . $uid . '_' . $job;
 	set_transient( $k, array( 's' => 'lauft' ), 30 * MINUTE_IN_SECONDS );
 	mxtd_senden_und_weiter( wp_json_encode( array( 'success' => true, 'data' => array( 'job' => $job ) ) ) );
-	$r = mxtd_arbeit( $uid, $q, $hraw ); set_transient( $k, array( 's' => $r['ok'] ? 'fertig' : 'fehler', 'd' => $r['d'] ), 30 * MINUTE_IN_SECONDS );
+	$r = mxtd_arbeit( $uid, $q, $hraw, $kurz ); set_transient( $k, array( 's' => $r['ok'] ? 'fertig' : 'fehler', 'd' => $r['d'] ), 30 * MINUTE_IN_SECONDS );
 	exit;
 } );
 add_action( 'wp_ajax_mxtd_ergebnis', function () {
@@ -132,27 +138,65 @@ add_action( 'wp_ajax_mxtd_ergebnis', function () {
 	wp_send_json_success( array( 'wartet' => 1 ) );
 } );
 
+function mxtd_kurz_frage() {
+	return "Erstelle jetzt eine abschließende Kurzfassung der wichtigsten Fakten dieser Analyse, kompakt und sachlich, höchstens etwa 250 Wörter, in dieser Gliederung:\n**Frage und Zeitraum**\n**Kernaussagen** (mit Daten der Träume)\n**Muster und Entwicklung**\n**Offene Fragen**\nKeine neuen Deutungen, nur das, was im Gespräch schon herausgekommen ist.";
+}
+function mxtd_fmt( $t ) { return preg_replace( '/\*\*(.+?)\*\*/s', '<b>$1</b>', esc_html( (string) $t ) ); }
+function mxtd_analyse_html( $a ) {
+	$tage = array(); foreach ( (array) ( $a['refs'] ?? array() ) as $r ) { if ( ! empty( $r[1] ) ) { $tage[ $r[1] ] = 1; } } ksort( $tage ); $k = array_keys( $tage ); $n = count( (array) ( $a['refs'] ?? array() ) );
+	$d = function ( $t ) { $x = strtotime( $t . ' 12:00:00 UTC' ); return $x ? gmdate( 'j.n.Y', $x ) : $t; };
+	$ts = strtotime( (string) ( $a['ts'] ?? '' ) );
+	$h = '<details class="mxtd-an" data-id="' . esc_attr( $a['id'] ) . '" style="border:1px solid #ddd6fe;border-radius:14px;padding:10px 14px;margin:8px 0;background:#fff"><summary style="cursor:pointer"><b>' . esc_html( $a['titel'] ) . '</b> <span class="mxk-small">· ' . esc_html( $ts ? gmdate( 'j.n.Y', $ts ) : '' ) . '</span></summary>'
+		. ( ! empty( $a['frage'] ) ? '<p class="mxk-small" style="margin:8px 0 0"><b>Frage:</b> ' . esc_html( $a['frage'] ) . '</p>' : '' )
+		. '<div class="mxtd-m mxtd-a">' . mxtd_fmt( $a['text'] ) . '</div>'
+		. ( $n ? '<p class="mxk-small" style="margin:6px 0">📎 Basiert auf ' . (int) $n . ' Träumen' . ( $k ? ' (' . esc_html( $d( $k[0] ) ) . ' bis ' . esc_html( $d( $k[ count( $k ) - 1 ] ) ) . ')' : '' ) . '</p>'
+			. '<details><summary class="mxk-small" style="cursor:pointer">Daten der verwendeten Träume</summary><p class="mxk-small" style="word-break:break-word">' . esc_html( implode( ', ', array_map( $d, array_slice( $k, 0, 300 ) ) ) ) . '</p></details>' : '' )
+		. '<div class="mxtd-bs"><button type="button" class="mxk-btn mxk-btn2 mxco-sm" data-cp="' . esc_attr( $a['titel'] . "\n\n" . $a['text'] ) . '">Kopieren</button><button type="button" class="mxk-btn mxk-btn2 mxco-sm" data-del="' . esc_attr( $a['id'] ) . '">Löschen</button></div></details>';
+	return $h;
+}
+add_action( 'wp_ajax_mxtd_speichern', function () {
+	check_ajax_referer( 'mxtd', 'n' ); if ( ! mxtd_ok() ) { wp_send_json_error( 'Nur für Administratoren.' ); }
+	$uid = get_current_user_id(); $ctx = get_transient( 'mxtd_ctx_' . $uid ); $last = '';
+	if ( is_array( $ctx ) && ! empty( $ctx['msgs'] ) ) { foreach ( array_reverse( $ctx['msgs'] ) as $m ) { if ( 'assistant' === ( $m['role'] ?? '' ) && is_string( $m['content'] ?? null ) ) { $last = $m['content']; break; } } }
+	if ( '' === trim( $last ) ) { wp_send_json_error( 'Es gibt noch keine Antwort zum Speichern (das Gespräch ist nach drei Stunden abgelaufen).' ); }
+	$fr = trim( (string) ( $ctx['frage'] ?? '' ) ); $titel = trim( mb_substr( preg_replace( '/\s+/u', ' ', $fr ), 0, 70 ) ); if ( '' === $titel ) { $titel = 'Analyse'; }
+	$a = array( 'id' => wp_generate_password( 8, false ), 'ts' => current_time( 'mysql' ), 'titel' => $titel, 'frage' => mb_substr( $fr, 0, 500 ), 'text' => mb_substr( $last, 0, 12000 ), 'refs' => array_slice( (array) ( $ctx['refs'] ?? array() ), 0, 400 ) );
+	$l = get_user_meta( $uid, 'mxtd_analysen', true ); $l = is_array( $l ) ? $l : array(); array_unshift( $l, $a ); update_user_meta( $uid, 'mxtd_analysen', array_slice( $l, 0, 40 ) );
+	wp_send_json_success( array( 'html' => mxtd_analyse_html( $a ) ) );
+} );
+add_action( 'wp_ajax_mxtd_loeschen', function () {
+	check_ajax_referer( 'mxtd', 'n' ); if ( ! mxtd_ok() ) { wp_send_json_error( 'Nur für Administratoren.' ); }
+	$uid = get_current_user_id(); $id = preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_POST['id'] ?? '' ) ); $l = get_user_meta( $uid, 'mxtd_analysen', true ); $l = is_array( $l ) ? $l : array();
+	update_user_meta( $uid, 'mxtd_analysen', array_values( array_filter( $l, function ( $a ) use ( $id ) { return ( $a['id'] ?? '' ) !== $id; } ) ) ); wp_send_json_success();
+} );
+
 function mxtd_panel( $uid ) {
 	if ( ! mxtd_ok() ) { return ''; }
-	$n = wp_create_nonce( 'mxtd' ); $au = esc_url( admin_url( 'admin-ajax.php' ) ); $gl = (string) get_user_meta( $uid, 'mxtd_glossar', true );
-	$h = '<style>#mxtd .mxtd-log{margin:10px 0}#mxtd .mxtd-m{border-radius:14px;padding:10px 14px;margin:8px 0;white-space:pre-wrap;word-break:break-word;line-height:1.5}#mxtd .mxtd-u{background:#ede9fe;border:1px solid #c4b5fd}#mxtd .mxtd-a{background:#fff;border:1px solid #ddd6fe}#mxtd .mxtd-i{font-size:12px;color:#6b7280;margin:-4px 0 8px 4px}#mxtd textarea{width:100%;box-sizing:border-box}#mxtd .mxtd-bs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}</style>'
+	$n = wp_create_nonce( 'mxtd' ); $au = esc_url( admin_url( 'admin-ajax.php' ) ); $gl = (string) get_user_meta( $uid, 'mxtd_glossar', true ); $an = get_user_meta( $uid, 'mxtd_analysen', true ); $an = is_array( $an ) ? $an : array();
+	$h = '<style>#mxtd .mxtd-log{margin:10px 0}#mxtd .mxtd-m{border-radius:14px;padding:10px 14px;margin:8px 0;white-space:pre-wrap;word-break:break-word;line-height:1.5}#mxtd .mxtd-u{background:#ede9fe;border:1px solid #c4b5fd}#mxtd .mxtd-a{background:#fff;border:1px solid #ddd6fe}#mxtd .mxtd-i{font-size:12px;color:#6b7280;margin:-4px 0 8px 4px}#mxtd textarea{width:100%;box-sizing:border-box}#mxtd .mxtd-bs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}#mxtd h4{margin:16px 0 6px}</style>'
 		. '<div id="mxtd" class="mxk-card" style="border:2px solid #7c3aed;margin:16px 0"><h3 style="margin-top:0">🔮 Traumdeutung <span class="mxk-small">(nur für dich als Admin)</span></h3>'
 		. '<p class="mxk-small">Frage dein Traumjournal. Zur Antwort werden die passenden Auszüge an die KI gesendet.</p>'
 		. '<div class="mxtd-log" id="mxtd-log"></div>'
 		. '<textarea id="mxtd-q" rows="3" placeholder="Deine Frage an die Träume …"></textarea>'
-		. '<div class="mxtd-bs"><button type="button" class="mxk-btn" id="mxtd-go">Fragen</button><button type="button" class="mxk-btn mxk-btn2" id="mxtd-neu">Neues Gespräch</button></div>'
-		. '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">📖 Meine Kürzel und Begriffe</summary><p class="mxk-small">Eine Zeile pro Eintrag, z. B. „Kürzel = Bedeutung“. Die KI sucht und deutet damit genauer.</p>'
+		. '<div class="mxtd-bs"><button type="button" class="mxk-btn" id="mxtd-go">Fragen</button><button type="button" class="mxk-btn mxk-btn2" id="mxtd-kurz">📝 Kurzfassung</button><button type="button" class="mxk-btn mxk-btn2" id="mxtd-save" style="display:none">💾 Als Analyse speichern</button><button type="button" class="mxk-btn mxk-btn2" id="mxtd-neu">Neues Gespräch</button></div>'
+		. '<p class="mxk-small" id="mxtd-sm"></p>'
+		. '<h4>📚 Meine Analysen</h4><div id="mxtd-an">' . ( $an ? implode( '', array_map( 'mxtd_analyse_html', $an ) ) : '<p class="mxk-small" id="mxtd-leer">Noch keine gespeichert. Nach einem Gespräch kannst du die Antwort oder die Kurzfassung hier ablegen.</p>' ) . '</div>'
+		. '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">📖 Meine Kürzel und Begriffe</summary><p class="mxk-small">Eine Zeile pro Eintrag, z. B. „Kürzel = Bedeutung“. Die KI sucht und deutet damit genauer.</p>'
 		. '<textarea id="mxtd-gl" rows="5" placeholder="Kürzel = Bedeutung&#10;Name = wer das ist&#10;Begriff = was du damit meinst">' . esc_textarea( $gl ) . '</textarea><p class="mxk-small" id="mxtd-gs"></p></details></div>'
-		. '<script>(function(){var N=' . wp_json_encode( $n ) . ',U=' . wp_json_encode( $au ) . ',H=[],L=document.getElementById("mxtd-log"),Q=document.getElementById("mxtd-q"),B=document.getElementById("mxtd-go");if(!L||!Q||!B)return;'
+		. '<script>(function(){var N=' . wp_json_encode( $n ) . ',U=' . wp_json_encode( $au ) . ',H=[],L=document.getElementById("mxtd-log"),Q=document.getElementById("mxtd-q"),B=document.getElementById("mxtd-go"),KB=document.getElementById("mxtd-kurz"),SB=document.getElementById("mxtd-save"),SM=document.getElementById("mxtd-sm"),A=document.getElementById("mxtd-an");if(!L||!Q||!B)return;'
 		. 'function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}'
 		. 'function add(c,t,raw){var d=document.createElement("div");d.className="mxtd-m "+c;d.innerHTML=raw?t:fmt(t);L.appendChild(d);d.scrollIntoView({block:"nearest"});return d}'
 		. 'function post(d,cb){var f=new FormData();for(var k in d)f.append(k,d[k]);f.append("n",N);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(cb).catch(function(){cb({success:false,data:"Verbindung unterbrochen. Bitte nochmal versuchen."})})}'
-		. 'B.onclick=function(){var q=Q.value.trim();if(!q||B.disabled)return;var u=add("mxtd-u",q);Q.value="";B.disabled=true;var w=add("mxtd-a","🔮 Ich suche die passenden Träume und denke nach … (das kann etwas dauern)",true);'
-		. 'post({action:"mxtd_frage",q:q,h:JSON.stringify(H)},function(r){if(!(r&&r.success&&r.data&&r.data.job)){fin(r)}else{poll(r.data.job,0)}});'
-		. 'function fin(r){B.disabled=false;w.remove();if(r&&r.success){H.push({r:"u",t:q});H.push({r:"a",t:r.data.a});add("mxtd-a",r.data.a);if(r.data.info){var i=document.createElement("div");i.className="mxtd-i";i.textContent=r.data.info;L.appendChild(i)}}else{u.remove();Q.value=q;add("mxtd-a","⚠️ "+esc((r&&r.data)||"Das hat nicht geklappt.")+" Deine Frage steht wieder im Feld.",true)}}'
-		. 'function poll(j,k){setTimeout(function(){post({action:"mxtd_ergebnis",job:j},function(r){if(r&&r.success&&r.data&&r.data.wartet){if(k>90){fin({success:false,data:"Das dauert ungewöhnlich lange."})}else{poll(j,k+1)}}else if(r&&r.data&&r.data.connection){poll(j,k+1)}else{fin(r)}})},3000)}'
-		. '};'
-		. 'document.getElementById("mxtd-neu").onclick=function(){H=[];L.innerHTML=""};'
+		. 'function ask(q,label,kurz){if(B.disabled)return;var u=add("mxtd-u",label||q);B.disabled=KB.disabled=true;SM.textContent="";var w=add("mxtd-a","🔮 "+(kurz?"Ich fasse zusammen …":"Ich suche die passenden Träume und denke nach … (das kann etwas dauern)"),true);'
+		. 'function fin(r){B.disabled=KB.disabled=false;w.remove();if(r&&r.success){H.push({r:"u",t:label||q});H.push({r:"a",t:r.data.a});add("mxtd-a",r.data.a);if(r.data.info){var i=document.createElement("div");i.className="mxtd-i";i.textContent=r.data.info;L.appendChild(i)}SB.style.display=""}else{u.remove();if(!kurz)Q.value=q;add("mxtd-a","⚠️ "+esc((r&&r.data)||"Das hat nicht geklappt.")+(kurz?"":" Deine Frage steht wieder im Feld."),true)}}'
+		. 'function poll(j,k){setTimeout(function(){post({action:"mxtd_ergebnis",job:j},function(r){if(r&&r.success&&r.data&&r.data.wartet){if(k>90){fin({success:false,data:"Das dauert ungewöhnlich lange."})}else{poll(j,k+1)}}else{fin(r)}})},3000)}'
+		. 'post({action:"mxtd_frage",q:q,kurz:kurz?1:0,h:JSON.stringify(H)},function(r){if(!(r&&r.success&&r.data&&r.data.job)){fin(r)}else{poll(r.data.job,0)}})}'
+		. 'B.onclick=function(){var q=Q.value.trim();if(!q)return;Q.value="";ask(q,"",0)};'
+		. 'KB.onclick=function(){ask("kurz","📝 Kurzfassung der wichtigsten Fakten",1)};'
+		. 'SB.onclick=function(){SB.disabled=true;post({action:"mxtd_speichern"},function(r){SB.disabled=false;if(r&&r.success){var l=document.getElementById("mxtd-leer");if(l)l.remove();A.insertAdjacentHTML("afterbegin",r.data.html);SM.textContent="✅ Unter „Meine Analysen“ gespeichert."}else{SM.textContent="⚠️ "+((r&&r.data)||"Nicht gespeichert.")}})};'
+		. 'document.getElementById("mxtd-neu").onclick=function(){H=[];L.innerHTML="";SB.style.display="none";SM.textContent=""};'
+		. 'A.addEventListener("click",function(e){var c=e.target.closest("[data-cp]"),d=e.target.closest("[data-del]");if(c){var t=c.getAttribute("data-cp");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){c.textContent="✅ Kopiert"}).catch(function(){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");c.textContent="✅ Kopiert"}catch(_){c.textContent="Nicht möglich"}x.remove()})}'
+		. 'if(d&&confirm("Diese Analyse löschen?")){post({action:"mxtd_loeschen",id:d.getAttribute("data-del")},function(r){if(r&&r.success){var n=d.closest(".mxtd-an");if(n)n.remove()}})}});'
 		. 'var G=document.getElementById("mxtd-gl"),S=document.getElementById("mxtd-gs");G.onchange=function(){S.textContent="Speichere …";post({action:"mxtd_glossar",g:G.value},function(r){S.textContent=r&&r.success?"✅ Gespeichert":"⚠️ Nicht gespeichert"})};'
 		. '})();</script>';
 	return $h;
