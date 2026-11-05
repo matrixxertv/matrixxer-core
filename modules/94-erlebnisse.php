@@ -90,7 +90,7 @@ function mxer_btns( $x ) {
 			$nm = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : '';
 			$f .= '<div class="mxer-f mxer-fs" hidden data-id="' . $id . '"><p class="mxer-q"><b>Mit der Community teilen</b><br>Dein Text erscheint im Austausch und im Bereich „Wer hat was erlebt“. Andere können antworten und liken. Du kannst ihn ändern.</p>'
 				. '<textarea data-f="text" maxlength="2000" rows="5">' . esc_textarea( mxer_text_vorschlag( $x ) ) . '</textarea>'
-				. '<p class="mxer-r"><label><input type="radio" name="mxer-n-' . $id . '" data-f="anon" value="0" checked> Mit meinem Vornamen' . ( $nm ? ' (' . esc_html( $nm ) . ')' : '' ) . '</label><label><input type="radio" name="mxer-n-' . $id . '" data-f="anon" value="1"> Anonym</label></p>'
+				. '<p class="mxer-r"><label><input type="radio" name="mxer-n-' . $id . '" data-f="anon" value="0"' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? '' : ' checked' ) . '> Mit meinem Vornamen' . ( $nm ? ' (' . esc_html( $nm ) . ')' : '' ) . '</label><label><input type="radio" name="mxer-n-' . $id . '" data-f="anon" value="1"' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? ' checked' : '' ) . '> Anonym</label></p>'
 				. '<p><button type="button" class="mxer-b ok" data-a="teilen">Teilen</button> <button type="button" class="mxer-b" data-a="cancel">Abbrechen</button></p></div>';
 		}
 	}
@@ -152,7 +152,7 @@ function mxer_eintrag_felder( $uid ) {
 	$nm = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : '';
 	return mxer_css_js() . '<div class="mxer-f" style="margin-top:10px"><label>🕐 Wann war es? <small style="font-weight:400">(leer lassen = jetzt)</small></label><div style="display:flex;gap:8px"><input type="date" id="mxbo-wann-d" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" aria-label="Datum" style="flex:1.4"><input type="time" id="mxbo-wann-z" aria-label="Uhrzeit" style="flex:1"></div>'
 		. '<label style="display:flex;gap:8px;align-items:center;margin:12px 0 0"><input type="checkbox" id="mxbo-teil-c" style="width:auto;margin:0" onchange="document.getElementById(\'mxbo-teil-b\').hidden=!this.checked"> 🌍 Gleich mit der Community teilen</label>'
-		. '<div id="mxbo-teil-b" class="mxer-r" hidden><label><input type="radio" name="mxbo-teil-n" value="0" checked> Mit meinem Vornamen' . ( $nm ? ' (' . esc_html( $nm ) . ')' : '' ) . '</label><label><input type="radio" name="mxbo-teil-n" value="1"> Anonym</label></div></div>';
+		. '<div id="mxbo-teil-b" class="mxer-r" hidden><label><input type="radio" name="mxbo-teil-n" value="0"' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? '' : ' checked' ) . '> Mit meinem Vornamen' . ( $nm ? ' (' . esc_html( $nm ) . ')' : '' ) . '</label><label><input type="radio" name="mxbo-teil-n" value="1"' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? ' checked' : '' ) . '> Anonym</label></div></div>';
 }
 add_action( 'wp_ajax_mxer', function () {
 	check_ajax_referer( 'mxer' ); global $wpdb; $uid = get_current_user_id(); if ( ! $uid || ! mxer_ok() ) { wp_send_json_error(); }

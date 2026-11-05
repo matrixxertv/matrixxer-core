@@ -26,12 +26,40 @@ add_filter( 'wp_redirect', function ( $loc ) {
 
 // Voreinstellungen fürs Teilen: Wochen-Journal mit der Community, und für Alma und Luna je Traum, Tagebuch und Trigger
 function mxse_typen() { return array( 'traum' => 'Träume', 'tagebuch' => 'Tagebucheinträge', 'trigger' => 'Trigger' ); }
+// Standard fürs Zeigen von Erlebnissen und FLUX-Fragen: anonym statt mit Vornamen
+function mxse_anon_std() { $s = get_user_meta( get_current_user_id(), 'mxse_std', true ); return is_array( $s ) && ! empty( $s['anon'] ); }
+function mxse_zu_teilen() { wp_safe_redirect( mxse_url( array( 'k' => 'teilen', 'gespeichert' => 1 ) ) ); exit; }
 add_action( 'admin_post_mxse_teilen', function () {
 	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxse_teilen' );
-	$s = array( 'woche' => empty( $_POST['woche'] ) ? 0 : 1 );
-	foreach ( array( 'alma', 'luna' ) as $w ) { foreach ( array_keys( mxse_typen() ) as $t ) { $s[ $w . '_' . $t ] = empty( $_POST[ $w . '_' . $t ] ) ? 0 : 1; } }
-	update_user_meta( get_current_user_id(), 'mxse_std', $s );
-	wp_safe_redirect( mxse_url( array( 'k' => 'teilen', 'gespeichert' => 1 ) ) ); exit;
+	$uid = get_current_user_id(); $s = get_user_meta( $uid, 'mxse_std', true ); $s = is_array( $s ) ? $s : array(); $blk = sanitize_key( wp_unslash( $_POST['block'] ?? '' ) );
+	if ( 'alma' !== $blk ) { $s['woche'] = empty( $_POST['woche'] ) ? 0 : 1; $s['anon'] = empty( $_POST['anon'] ) ? 0 : 1; }
+	if ( 'community' !== $blk ) { foreach ( array( 'alma', 'luna' ) as $w ) { foreach ( array_keys( mxse_typen() ) as $t ) { $s[ $w . '_' . $t ] = empty( $_POST[ $w . '_' . $t ] ) ? 0 : 1; } } }
+	update_user_meta( $uid, 'mxse_std', $s );
+	mxse_zu_teilen();
+} );
+
+// Buddy: Zähler, Namensanzeige und Hinweis-Mail aus den Einstellungen
+add_action( 'admin_post_mxse_buddy', function () {
+	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxse_buddy' ); $uid = get_current_user_id();
+	if ( ! function_exists( 'mxbd_modus' ) || 'aus' === mxbd_modus() ) { mxse_zu_teilen(); }
+	$gueltig = function_exists( 'mxz_liste' ) ? array_keys( mxz_liste() ) : array();
+	if ( $gueltig ) { $w = array(); foreach ( (array) ( $_POST['teilen'] ?? array() ) as $x ) { $x = sanitize_key( $x ); if ( in_array( $x, $gueltig, true ) ) { $w[] = $x; } } update_user_meta( $uid, 'mxbd_teilen', $w ); }
+	update_user_meta( $uid, 'mxbd_name', 'vorname' === ( $_POST['anzeige'] ?? '' ) ? 'vorname' : 'anonym' );
+	update_user_meta( $uid, 'mxbd_mail', empty( $_POST['mail'] ) ? '0' : '1' );
+	mxse_zu_teilen();
+} );
+
+// Geteiltes zurücknehmen (nur eigene Einträge)
+add_action( 'admin_post_mxse_zurueck', function () {
+	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxse_zurueck' ); global $wpdb;
+	$uid = get_current_user_id(); $typ = sanitize_key( wp_unslash( $_POST['typ'] ?? '' ) ); $id = (int) ( $_POST['id'] ?? 0 ); if ( ! $id ) { mxse_zu_teilen(); }
+	if ( 'woche' === $typ && function_exists( 'mxco_t' ) ) { $wpdb->update( mxco_t( 'eintrag' ), array( 'geteilt' => 0 ), array( 'id' => $id, 'user_id' => $uid ) ); }
+	elseif ( 'erleb' === $typ && function_exists( 'mxer_t' ) && function_exists( 'mxax_t' ) ) {
+		$z = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxer_t( 'teil' ) . ' WHERE id=%d AND user_id=%d', $id, $uid ) );
+		if ( $z ) { $wpdb->update( mxax_t( 'post' ), array( 'geloescht' => current_time( 'mysql' ) ), array( 'id' => (int) $z->post_id, 'user_id' => $uid ) ); $wpdb->delete( mxer_t( 'teil' ), array( 'id' => (int) $z->id ) ); }
+	} elseif ( 'frage' === $typ ) { $p = get_post( $id ); if ( $p && 'mx_flux_woche' === $p->post_type && (int) $p->post_author === $uid ) { update_post_meta( $id, 'mxcb_fq_pub', 0 ); } }
+	elseif ( 'beitrag' === $typ && function_exists( 'mxax_t' ) ) { $wpdb->update( mxax_t( 'post' ), array( 'geloescht' => current_time( 'mysql' ) ), array( 'id' => $id, 'user_id' => $uid ) ); }
+	mxse_zu_teilen();
 } );
 
 add_action( 'admin_post_mxse_amail', function () {
@@ -62,18 +90,42 @@ function mxse_mails( $uid ) {
 function mxse_teilen( $uid ) {
 	$hatA = function_exists( 'mxtr_alma_ok' ) && mxtr_alma_ok(); $hatL = function_exists( 'mxtr_luna_ok' ) && mxtr_luna_ok();
 	$std = function ( $w, $t ) { return function_exists( 'mxtr_teilen_std' ) ? mxtr_teilen_std( $w, $t ) : 'luna' === $w; };
-	$name = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : wp_get_current_user()->display_name; $wo = function_exists( 'mxco_teilen_std' ) && mxco_teilen_std();
+	$name = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : wp_get_current_user()->display_name; $wo = function_exists( 'mxco_teilen_std' ) && mxco_teilen_std(); $an = mxse_anon_std();
+	$buddy = function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus();
+	$af = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_teilen">' . wp_nonce_field( 'mxse_teilen', '_wpnonce', true, false );
 	$h = '<div class="mxk-card"><h3 style="margin-top:0">Was ist privat, was sehen andere?</h3><ul class="mxse-ul">'
-		. '<li>🔒 <b>Nur du:</b> Traumjournal, Logbuch und Tagebuch, Zähler, Intentionen und deine Auswertung.</li>'
-		. '<li>👥 <b>Die Community:</b> Beiträge und Antworten im Austausch, und Wochen-Journal-Einträge, die du teilst. Sie erscheinen mit deinem Namen „' . esc_html( $name ) . '“.</li>'
-		. '<li>🤝 <b>Dein Buddy:</b> nur das, was du im Buddy-Bereich teilst.</li></ul></div>';
-	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_teilen">' . wp_nonce_field( 'mxse_teilen', '_wpnonce', true, false );
-	$h .= '<div class="mxk-card"><h3 style="margin-top:0">📅 52 Wochen Programm: dein Journal</h3><p class="mxk-small">Unter jedem Journal-Eintrag steht „Mit der Community teilen“. Wie soll es sein, wenn du einen neuen Eintrag schreibst?</p>'
-		. '<label class="mxse-c"><input type="radio" name="woche" value="0"' . ( $wo ? '' : ' checked' ) . '> Jedes Mal selbst entscheiden (Häkchen ist aus)</label>'
-		. '<label class="mxse-c"><input type="radio" name="woche" value="1"' . ( $wo ? ' checked' : '' ) . '> Grundsätzlich teilen (Häkchen ist schon gesetzt, du kannst es abwählen)</label></div>';
-	// Übersicht: Tabelle mit Häkchen für Alma und Luna je Art des Eintrags
+		. '<li>🔒 <b>Nur du:</b> Traumjournal, Logbuch, Tagebuch, Intentionen, Auswertung' . ( $buddy ? ' und deine Zähler, solange du sie nicht deinem Buddy freigibst' : ' und deine Zähler' ) . '.</li>'
+		. '<li>👥 <b>Community:</b> Beiträge im Austausch und alles, was du selbst teilst (Wochen-Journal, Erlebnisse, FLUX-Fragen), mit „' . esc_html( $name ) . '“ oder anonym.</li>'
+		. ( $buddy ? '<li>🤝 <b>Dein Buddy:</b> nur, was du unten freigibst.</li>' : '' )
+		. '<li>🦋 🌙 <b>Alma und Luna:</b> nur, was du anhakst.</li></ul></div>';
+	// 1) Community
+	$h .= $af . '<input type="hidden" name="block" value="community"><div class="mxk-card mxse-b1"><h3 style="margin-top:0">👥 Community</h3>'
+		. '<p class="mxk-small"><b>📅 52-Wochen-Journal:</b> Bei einem neuen Eintrag ist „Mit der Community teilen“</p>'
+		. '<label class="mxse-c"><input type="radio" name="woche" value="0"' . ( $wo ? '' : ' checked' ) . '> Aus, ich entscheide jedes Mal selbst</label>'
+		. '<label class="mxse-c"><input type="radio" name="woche" value="1"' . ( $wo ? ' checked' : '' ) . '> Schon angehakt, ich kann es abwählen</label>'
+		. '<p class="mxk-small" style="margin-top:12px"><b>🌍 Erlebnisse und FLUX-Fragen:</b> Wie sollen wir dich zeigen?</p>'
+		. '<label class="mxse-c"><input type="radio" name="anon" value="0"' . ( $an ? '' : ' checked' ) . '> 👤 Mit Vornamen (' . esc_html( $name ) . ')</label>'
+		. '<label class="mxse-c"><input type="radio" name="anon" value="1"' . ( $an ? ' checked' : '' ) . '> 🎭 Anonym</label>'
+		. '<p class="mxk-small">Das ist nur die Voreinstellung. Bei jedem Beitrag kannst du es ändern.</p><button class="mxk-btn">Speichern</button></div></form>';
+	// 2) Buddy
+	if ( $buddy ) {
+		$er = function_exists( 'mxbd_teilen_liste' ) ? mxbd_teilen_liste( $uid ) : array(); $bn = 'vorname' === get_user_meta( $uid, 'mxbd_name', true ); $bm = '0' !== (string) get_user_meta( $uid, 'mxbd_mail', true );
+		$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_buddy">' . wp_nonce_field( 'mxse_buddy', '_wpnonce', true, false )
+			. '<div class="mxk-card mxse-b2"><h3 style="margin-top:0">🤝 Buddy</h3><p class="mxk-small">Dein Buddy sieht immer deine Woche und wann du zuletzt aktiv warst. Dein Traumprotokoll bleibt privat.</p>';
+		if ( function_exists( 'mxz_liste' ) ) {
+			$h .= '<p class="mxk-small"><b>Diese Zähler sieht er mit dem Stand von heute:</b></p><div class="mxse-gr">';
+			foreach ( mxz_liste() as $c ) { $h .= '<label class="mxse-ck2"><input type="checkbox" name="teilen[]" value="' . esc_attr( $c['slug'] ) . '"' . ( in_array( $c['slug'], $er, true ) ? ' checked' : '' ) . '><span>' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</span></label>'; }
+			$h .= '</div>';
+		}
+		$h .= '<p class="mxk-small" style="margin-top:12px"><b>Wie soll er dich sehen?</b></p>'
+			. '<label class="mxse-c"><input type="radio" name="anzeige" value="vorname"' . ( $bn ? ' checked' : '' ) . '> 👤 Mit Vornamen (' . esc_html( $name ) . ')</label>'
+			. '<label class="mxse-c"><input type="radio" name="anzeige" value="anonym"' . ( $bn ? '' : ' checked' ) . '> 🎭 Anonym (als „Dein Buddy“)</label>'
+			. '<label class="mxse-c"><input type="checkbox" name="mail" value="1"' . ( $bm ? ' checked' : '' ) . '> ✉️ Hinweis-Mail, wenn mein Buddy mir schreibt</label>'
+			. '<button class="mxk-btn" style="margin-top:8px">Speichern</button></div></form>';
+	}
+	// 3) Alma und Luna
 	$sp = array( 'alma' => array( '🦋', 'Alma', $hatA ), 'luna' => array( '🌙', 'Luna', $hatL ) );
-	$h .= '<div class="mxk-card"><h3 style="margin-top:0">🔒 Alma und Luna: Was sehen sie?</h3><p class="mxk-small">Alma und Luna sehen nur, was du bei einem Eintrag selbst angeklickt hast. Hier legst du fest, was bei neuen Einträgen schon angehakt ist. Du kannst es bei jedem Eintrag ändern.</p>'
+	$h .= $af . '<input type="hidden" name="block" value="alma"><div class="mxk-card mxse-b3"><h3 style="margin-top:0">🦋 🌙 Alma und Luna: einzelne Einträge</h3><p class="mxk-small">Bei einem neuen Eintrag ist das schon angehakt. Du kannst es bei jedem Eintrag ändern.</p>'
 		. '<table class="mxse-t"><thead><tr><th></th>';
 	foreach ( $sp as $x ) { $h .= '<th>' . $x[0] . ' ' . $x[1] . '</th>'; }
 	$h .= '</tr></thead><tbody>';
@@ -84,10 +136,56 @@ function mxse_teilen( $uid ) {
 	}
 	$h .= '</tbody></table>';
 	foreach ( $sp as $w => $x ) { if ( ! $x[2] ) { $h .= '<p class="mxk-small" style="margin:6px 0 0">' . esc_html( $x[1] ) . ' gibt es im Portal ab 2027.</p>'; } }
-	$h .= '</div>';
-	$z = array(); foreach ( $sp as $w => $x ) { $an = array(); foreach ( mxse_typen() as $t => $l ) { if ( $std( $w, $t ) ) { $an[] = $l; } } $z[] = '<b>' . esc_html( $x[1] ) . '</b>: ' . ( $an ? esc_html( implode( ', ', $an ) ) . ' sind vorab angehakt' : 'nichts ist vorab angehakt' ); }
-	$h .= '<p class="mxk-small" style="margin:8px 0 0">Gerade eingestellt: ' . implode( ' · ', $z ) . '. Das 52 Wochen Journal: ' . ( $wo ? 'grundsätzlich teilen' : 'jedes Mal selbst entscheiden' ) . '.</p>';
-	return $h . '<p style="margin:12px 0 0"><button class="mxk-btn">Speichern</button></p></form>';
+	$h .= '<button class="mxk-btn" style="margin-top:8px">Speichern</button></div></form>';
+	if ( function_exists( 'mxan_al_html' ) && function_exists( 'mxan_ok' ) && mxan_ok() ) { $h .= '<div class="mxse-b3w">' . mxan_al_html( $uid ) . '</div>'; }
+	// 4) Übersicht
+	return $h . mxse_geteilt_html( $uid );
+}
+
+// Übersicht: was ist gerade geteilt, mit Zurücknehmen
+function mxse_zu_form( $typ, $id, $btn, $conf ) {
+	return '<form method="post" class="mxse-gf" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'' . esc_js( $conf ) . '\')"><input type="hidden" name="action" value="mxse_zurueck"><input type="hidden" name="typ" value="' . esc_attr( $typ ) . '"><input type="hidden" name="id" value="' . (int) $id . '">' . wp_nonce_field( 'mxse_zurueck', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm">' . esc_html( $btn ) . '</button></form>';
+}
+function mxse_kurz( $t ) { $t = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $t ) ) ); return function_exists( 'mb_strlen' ) && mb_strlen( $t ) > 90 ? mb_substr( $t, 0, 90 ) . '…' : $t; }
+function mxse_geteilt_html( $uid ) {
+	global $wpdb; $gr = array(); $max = 40;
+	if ( function_exists( 'mxco_t' ) && $wpdb->get_var( "SHOW TABLES LIKE '" . esc_sql( mxco_t( 'eintrag' ) ) . "'" ) ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, woche, tag, text FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND geteilt=1 ORDER BY datum DESC LIMIT ' . $max, $uid ) ) as $r ) {
+			$gr['woche'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->tag ) ) ) . ' · Woche ' . (int) $r->woche . '</small>', mxse_kurz( $r->text ), mxse_zu_form( 'woche', $r->id, 'Nicht mehr teilen', 'Diesen Eintrag nicht mehr mit der Community teilen? Er bleibt in deinem Journal.' ) );
+		}
+	}
+	if ( function_exists( 'mxer_t' ) && function_exists( 'mxax_t' ) ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT t.id, t.anon, t.datum, p.text FROM ' . mxer_t( 'teil' ) . ' t JOIN ' . mxax_t( 'post' ) . ' p ON p.id=t.post_id WHERE t.user_id=%d AND p.geloescht IS NULL ORDER BY t.datum DESC LIMIT ' . $max, $uid ) ) as $r ) {
+			$gr['erleb'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->datum ) ) ) . ( $r->anon ? ' · anonym' : '' ) . '</small>', mxse_kurz( $r->text ), mxse_zu_form( 'erleb', $r->id, 'Zurücknehmen', 'Den Beitrag im Austausch entfernen? Dein Eintrag im Beobachter bleibt.' ) );
+		}
+	}
+	foreach ( (array) get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'author' => $uid, 'numberposts' => $max, 'meta_key' => 'mxcb_fq_pub', 'meta_value' => '1' ) ) as $p ) {
+		$gr['frage'][] = array( '<small>' . esc_html( get_the_date( 'j. M Y', $p ) ) . ( 'vorname' === get_post_meta( $p->ID, 'mxcb_fq_name', true ) ? '' : ' · anonym' ) . '</small>', mxse_kurz( $p->post_title ), mxse_zu_form( 'frage', $p->ID, 'Wieder nur für mich', 'Frage und Antwort wieder nur für dich sichtbar machen?' ) );
+	}
+	if ( function_exists( 'mxax_t' ) && $wpdb->get_var( "SHOW TABLES LIKE '" . esc_sql( mxax_t( 'post' ) ) . "'" ) ) {
+		$ohne = function_exists( 'mxer_t' ) ? ' AND id NOT IN (SELECT post_id FROM ' . mxer_t( 'teil' ) . ')' : '';
+		$th = function_exists( 'mxax_themen' ) ? mxax_themen() : array();
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, thema, text, datum FROM ' . mxax_t( 'post' ) . ' WHERE user_id=%d AND geloescht IS NULL' . $ohne . ' ORDER BY datum DESC LIMIT ' . $max, $uid ) ) as $r ) {
+			$gr['beitrag'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->datum ) ) . ' · ' . ( $th[ $r->thema ] ?? 'Austausch' ) ) . '</small>', mxse_kurz( $r->text ), mxse_zu_form( 'beitrag', $r->id, 'Entfernen', 'Diesen Beitrag im Austausch löschen? Antworten darunter verschwinden auch.' ) );
+		}
+	}
+	$tit = array( 'woche' => '📅 52-Wochen-Journal', 'erleb' => '🌍 Erlebnisse im Austausch', 'frage' => '🔮 FLUX-Fragen', 'beitrag' => '💬 Beiträge im Austausch' );
+	$h = '<div class="mxk-card mxse-b4"><h3 style="margin-top:0">📋 Was habe ich geteilt?</h3>';
+	$z = array();
+	if ( function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus() && function_exists( 'mxbd_teilen_liste' ) && function_exists( 'mxz_liste' ) ) {
+		$na = array(); $er = mxbd_teilen_liste( $uid ); foreach ( mxz_liste() as $c ) { if ( in_array( $c['slug'], $er, true ) ) { $na[] = $c['titel']; } }
+		$z[] = '🤝 <b>Buddy</b> sieht: ' . ( $na ? esc_html( implode( ', ', $na ) ) : 'keine Zähler' );
+	}
+	if ( function_exists( 'mxan_al_einst' ) && function_exists( 'mxan_ok' ) && mxan_ok() ) { $n = count( mxan_al_einst( $uid ) ); $z[] = '🦋 🌙 <b>Alma und Luna</b> sehen: ' . ( $n ? $n . ' freigegebene Bereiche' : 'keine Bereiche' ) . ' (Einträge nur, wenn du sie einzeln anhakst)'; }
+	if ( $z ) { $h .= '<ul class="mxse-ul">'; foreach ( $z as $x ) { $h .= '<li>' . $x . '</li>'; } $h .= '</ul>'; }
+	if ( ! $gr ) { return $h . '<p class="mxk-small">In der Community ist von dir gerade nichts geteilt.</p></div>'; }
+	foreach ( $tit as $k => $t ) {
+		if ( empty( $gr[ $k ] ) ) { continue; }
+		$h .= '<p class="mxse-gt">' . esc_html( $t ) . ' <span>' . count( $gr[ $k ] ) . ( count( $gr[ $k ] ) >= $max ? '+' : '' ) . '</span></p><ul class="mxse-gl">';
+		foreach ( $gr[ $k ] as $r ) { $h .= '<li><div>' . $r[0] . '<br>' . esc_html( $r[1] ) . '</div>' . $r[2] . '</li>'; }
+		$h .= '</ul>';
+	}
+	return $h . '</div>';
 }
 
 function mxse_logbuch() {
@@ -109,12 +207,12 @@ function mxse_konto() {
 }
 
 function mxse_html( $uid ) {
-	$h = '<style>.mxse-ul{margin:6px 0 0;padding-left:0;list-style:none}.mxse-ul li{margin:0 0 8px;line-height:1.45}.mxse-c{display:flex;gap:10px;align-items:center;margin:8px 0;padding:12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-weight:600;cursor:pointer}.mxse-c input{width:20px;height:20px;margin:0;flex:none}.mxse-c small{font-weight:400;opacity:.75;margin-left:4px}.mxse-b{display:flex;flex-wrap:wrap;gap:8px}.mxse-t{width:100%;border-collapse:separate;border-spacing:0 8px}.mxse-t{table-layout:fixed}.mxse-t th{text-align:center;font-size:14px;padding:4px}.mxse-t thead th:first-child,.mxse-t tbody th{width:38%}.mxse-t tbody th{text-align:left;font-weight:700}.mxse-t td{text-align:center}.mxse-ck{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-size:12px;cursor:pointer;width:100%;box-sizing:border-box}.mxse-ck input{width:24px;height:24px;margin:0}</style>'
+	$h = '<style>.mxse-ul{margin:6px 0 0;padding-left:0;list-style:none}.mxse-ul li{margin:0 0 8px;line-height:1.45}.mxse-c{display:flex;gap:10px;align-items:center;margin:8px 0;padding:12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-weight:600;cursor:pointer}.mxse-c input{width:20px;height:20px;margin:0;flex:none}.mxse-c small{font-weight:400;opacity:.75;margin-left:4px}.mxse-b{display:flex;flex-wrap:wrap;gap:8px}.mxse-t{width:100%;border-collapse:separate;border-spacing:0 8px}.mxse-t{table-layout:fixed}.mxse-t th{text-align:center;font-size:14px;padding:4px}.mxse-t thead th:first-child,.mxse-t tbody th{width:38%}.mxse-t tbody th{text-align:left;font-weight:700}.mxse-t td{text-align:center}.mxse-ck{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-size:12px;cursor:pointer;width:100%;box-sizing:border-box}.mxse-ck input{width:24px;height:24px;margin:0}.mxk-card.mxse-b1{border-left:6px solid #7c5cff}.mxk-card.mxse-b2{border-left:6px solid #2fb37a}.mxk-card.mxse-b3,.mxse-b3w .mxk-card{border-left:6px solid #e0709a}.mxk-card.mxse-b4{border-left:6px solid #d9a441}.mxse-gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.mxse-ck2{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-size:14px;cursor:pointer}.mxse-ck2 input{width:20px;height:20px;margin:0;flex:none}.mxse-gt{margin:14px 0 4px;font-weight:700}.mxse-gt span{font-weight:400;opacity:.65;font-size:13px}.mxse-gl{list-style:none;margin:0;padding:0}.mxse-gl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #ece8fb;line-height:1.35}.mxse-gl li>div{min-width:0;overflow-wrap:anywhere}.mxse-gl small{opacity:.7}.mxse-gf{margin:0;flex:none}.mxan-c{display:flex;gap:10px;align-items:flex-start;margin:6px 0;padding:11px 12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;cursor:pointer;line-height:1.35}.mxan-c input{width:20px;height:20px;margin:1px 0 0;flex:none}.mxan-c small{display:block;font-weight:400;opacity:.75}.mxan-c b{font-weight:600}</style>'
 		. '<h2 style="margin:0 0 4px">⚙️ Einstellungen</h2><p class="mxk-small" style="margin:0 0 14px">Alles an einem Ort: E-Mails, Teilen und Privatsphäre, Logbuch und Konto. Tippe eine Kachel an.</p>'
 		. ( isset( $_GET['gespeichert'] ) ? '<p class="mxk-msg">Gespeichert.</p>' : '' );
 	return $h . mxco_kacheln( 'mxse-k', array_filter( array(
 		array( 'k' => 'mail', 'i' => '✉️', 't' => 'E-Mails', 's' => 'Welche Mails du bekommst', 'h' => mxse_mails( $uid ) ),
-		array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Teilen und Privatsphäre', 's' => 'Privat, Community, Alma, Luna', 'h' => mxse_teilen( $uid ) ),
+		array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Teilen und Privatsphäre', 's' => 'Community, Buddy, Alma, Luna', 'h' => mxse_teilen( $uid ) ),
 		( function_exists( 'mxht_einst_html' ) ? array( 'k' => 'heute', 'i' => '✅', 't' => 'Heute für dich', 's' => 'Was in deiner Liste steht', 'h' => mxht_einst_html( $uid ) ) : null ),
 		( function_exists( 'mxan_ok' ) && mxan_ok() ? array( 'k' => 'analyse', 'i' => '🧠', 't' => 'KI-Analyse', 's' => 'Was die KI lesen darf', 'h' => mxan_einst_html( $uid ) ) : null ),
 		array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Bausteine, Listen, Zyklus', 'h' => mxse_logbuch() ),

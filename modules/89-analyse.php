@@ -230,7 +230,7 @@ add_action( 'admin_post_mxan_al', function () {
 	$post = isset( $_POST['q'] ) && is_array( $_POST['q'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['q'] ) ) : array(); $q = array();
 	foreach ( array_keys( mxan_al_quellen() ) as $k ) { if ( in_array( $k, $post, true ) ) { $q[] = $k; } }
 	update_user_meta( $uid, 'mxan_al', array( 'q' => $q, 'ts' => time() ) );
-	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse', 'gespeichert' => 1 ) ) : admin_url() ); exit;
+	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'teilen', 'gespeichert' => 1 ) ) : admin_url() ); exit;
 } );
 function mxan_al_html( $uid ) {
 	if ( ! ( function_exists( 'mxtf_ok' ) && mxtf_ok() ) && ! ( function_exists( 'mxkt_ok' ) && mxkt_ok() ) ) { return ''; }
@@ -264,7 +264,7 @@ function mxan_einst_html( $uid ) {
 		. '<label class="mxan-c"><input type="checkbox" name="auto" value="1"' . ( $e['auto'] ? ' checked' : '' ) . '><span><b>Automatisch alle 7 Tage neu schreiben</b><small>Sonst startest du sie selbst per Knopf (auch dann nur einmal alle 7 Tage)</small></span></label></div>'
 		. '<button class="mxk-btn">Speichern</button></form>';
 	if ( $adm ) { $h .= '<p class="mxk-small">Für dich als Administratorin ist vorab alles angehakt, bis du hier einmal speicherst.</p>'; }
-	return $h . mxan_al_html( $uid );
+	return $h; // die Freigabe für Alma und Luna steht jetzt unter „Teilen und Privatsphäre“
 }
 function mxan_lauf( $uid ) {
 	try { list( $ok, $m ) = mxan_erstellen( $uid ); if ( ! $ok ) { update_user_meta( $uid, 'mxan_fehler', mxan_kurz( $m, 400 ) ); } }
