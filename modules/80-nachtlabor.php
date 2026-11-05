@@ -239,7 +239,7 @@ function mxnl_traum_css() {
 		. '@media(max-width:979px){' . $p . '.mxtj .mxtj-c,' . $p . '.mxtj .mxtj-c:hover,' . $p . '.mxtj .mxtj-c:focus{height:auto;min-height:0}' . $p . '.mxtj-c3{flex:none}' . $p . '.mxtj-c4{margin-top:2px}}'
 		// Wochenrückblick: Vorschläge als gleich große Kacheln (2 Spalten, Handy 1 Spalte), Auswahlfelder in einer Reihe
 		. $p . '.mxnl-rbc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}'
-		. $p . '.mxnl-rbc button{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:14px;padding:8px 10px}'
+		. $p . '.mxnl-rbf,' . $p . '.mxnl-rbd,' . $p . '.mxnl-rbd>div{min-width:0;max-width:100%}' . $p . '.mxnl-rbf *{box-sizing:border-box}' . $p . '.mxnl-rbf textarea,' . $p . '.mxnl-rbf select{width:100%!important;max-width:100%}' . $p . '.mxnl-rbc>*{min-width:0}' . $p . '.mxnl-rbc button{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere;width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:14px;padding:8px 10px}'
 		. $p . '.mxnl-rbd{margin:0 0 10px}' . $p . '.mxnl-rbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 6px}' . $p . '.mxnl-rbs select{height:46px;margin:0}'
 		. '@media(max-width:700px){' . $p . '.mxnl-rbc,' . $p . '.mxnl-rbs{grid-template-columns:1fr}}'
 		// Träume importieren: gleicher Kopfbalken wie die anderen Bereiche
