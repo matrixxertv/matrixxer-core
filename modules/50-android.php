@@ -36,6 +36,26 @@ add_action( 'template_redirect', function () {
 	}
 }, 0 );
 add_action( 'wp_head', function () { if ( mxan_an() && ! is_admin() ) { echo '<link rel="manifest" href="' . esc_url( home_url( '/?mxan=manifest' ) ) . '"><meta name="theme-color" content="#6a3df0">' . "\n"; } }, 3 );
+// iPhone/iPad: Seite als Web-App auf dem Home-Bildschirm (ohne Browserleiste), Name und Symbol
+add_action( 'wp_head', function () {
+	if ( ! mxan_an() || is_admin() ) { return; }
+	$i = get_site_icon_url( 180 );
+	echo '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Matrixxer"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' . ( $i ? '<link rel="apple-touch-icon" href="' . esc_url( $i ) . '">' : '' ) . "\n";
+}, 4 );
+
+// Kleine Karte in der Übersicht (nur Handy-Browser, nicht in der App): "Als App auf den Home-Bildschirm", Hinweis lässt sich schließen
+function mxan_karte() {
+	if ( ! mxan_an() || ! is_user_logged_in() ) { return ''; }
+	$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
+	if ( ! preg_match( '/iPhone|iPad|iPod|Android/i', $ua ) || preg_match( '/wpmobile|wpmobileapp|; wv\)/i', $ua ) ) { return ''; }
+	$ios = (bool) preg_match( '/iPhone|iPad|iPod/i', $ua );
+	$st = $ios
+		? '<ol><li>Tippe unten in Safari auf das Symbol <b>Teilen</b> (Quadrat mit Pfeil).</li><li>Wähle <b>Zum Home-Bildschirm</b>.</li><li>Tippe auf <b>Hinzufügen</b>.</li></ol>'
+		: '<ol><li>Tippe oben rechts im Browser auf die <b>drei Punkte</b>.</li><li>Wähle <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.</li></ol><button type="button" class="mxan-inst" style="display:none">Jetzt installieren</button>';
+	return '<style>.mxan-k{display:none;margin:14px 0;padding:14px 16px;border-radius:18px;border:1px solid #cfc3f5;background:#f3efff;color:#1b1533;line-height:1.45;position:relative}.mxan-k h3{margin:0 0 4px!important;font-size:17px!important;color:#1b1533!important}.mxan-k p{margin:0 0 6px!important;font-size:14px}.mxan-k ol{margin:0 0 8px 20px;padding:0;font-size:14px}.mxan-k .mxan-inst{padding:10px 16px;border:0;border-radius:12px;background:#6a3df0;color:#fff;font-weight:700;font-size:15px}.mxan-k .mxan-x{position:absolute;top:6px;right:8px;border:0;background:transparent;color:#4b2fd0;font-size:22px;line-height:1;padding:6px 10px;cursor:pointer}</style>'
+		. '<div class="mxan-k" id="mxan-k"><button type="button" class="mxan-x" aria-label="Schließen">&times;</button><h3>📲 Als App auf den Home-Bildschirm</h3><p>So öffnet sich Matrixxer wie eine App, ohne Browserleiste.</p>' . $st . '</div>'
+		. '<script>(function(){var k=document.getElementById("mxan-k");if(!k)return;try{if(window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||/(^|\\s)mxapp(\\s|$)/.test(document.documentElement.className)||localStorage.getItem("mxan_zu")==="1")return}catch(e){}k.style.display="block";k.querySelector(".mxan-x").addEventListener("click",function(){k.style.display="none";try{localStorage.setItem("mxan_zu","1")}catch(e){}})})();</script>';
+}
 
 // Footer-Skript: Service Worker anmelden, Installieren-Knopf, Play-Store-Knopf ersetzen
 add_action( 'wp_footer', function () {
