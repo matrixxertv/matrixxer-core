@@ -247,7 +247,7 @@ function mxti_dateien_lesen() {
 
 function mxti_key( $uid ) { return 'mxti_' . (int) $uid; }
 function mxti_back( $args = array() ) {
-	$u = function_exists( 'mxnl_url' ) ? mxnl_url( 'traum' ) : mxco_url( array( 'ansicht' => 'traum' ) );
+	$u = function_exists( 'mxnl_url' ) ? mxnl_url( 'tools' ) : mxco_url( array( 'ansicht' => 'traum' ) );
 	wp_safe_redirect( add_query_arg( $args, $u ) . '#mxti' ); exit;
 }
 

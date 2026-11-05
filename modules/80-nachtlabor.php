@@ -106,14 +106,14 @@ function mxnl_traeume( $tage = 70 ) {
 // ---------------------------------------------------------------------------
 function mxnl_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
-	return '<style>.mxnl-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px;border-radius:20px;background:#efe9ff;border:1px solid #d9cffb}.mxnl-nav a{flex:1 1 auto;text-align:center;padding:10px 14px;border-radius:999px;border:1px solid #cfc4f7;background:#fff;color:#2a1670!important;font-weight:800;font-size:15px;text-decoration:none!important}.mxnl-nav a.on{background:linear-gradient(135deg,#e9cf86,#b88a2e);border-color:#e9cf86;color:#241800!important}@media(max-width:560px){.mxnl-nav{gap:6px;margin:0 0 12px;padding:8px}.mxnl-nav a{flex:1 1 auto;padding:13px 6px!important;font-size:14px!important;line-height:1.1!important;min-height:44px;white-space:nowrap;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.mxnl-nav a .e{display:none}}'
+	return '<style>.mxnl-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px;border-radius:20px;background:#efe9ff;border:1px solid #d9cffb}.mxnl-nav a{flex:1 1 auto;text-align:center;padding:10px 14px;border-radius:999px;border:1px solid #cfc4f7;background:#fff;color:#2a1670!important;font-weight:800;font-size:15px;text-decoration:none!important}.mxnl-nav a.on{background:linear-gradient(135deg,#e9cf86,#b88a2e);border-color:#e9cf86;color:#241800!important}@media(max-width:560px){.mxnl-nav{gap:6px;margin:0 0 12px;padding:8px}.mxnl-nav a{flex:1 1 auto;padding:13px 4px!important;font-size:13px!important;line-height:1.1!important;min-height:44px;white-space:nowrap;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.mxnl-nav a .e{display:none}}'
 		. '.mxnl-chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #e6e0fa;cursor:pointer;text-align:left}.mxnl-chk label:first-child{border-top:0}.mxnl-chk input{margin-top:3px;width:20px;height:20px;flex:0 0 auto}.mxnl-chk span{line-height:1.4}'
 		. '.mxnl-zl{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #e6e0fa}.mxnl-zaehl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}@media(max-width:560px){.mxnl-zaehl{grid-template-columns:1fr}}'
 		. '.mxnl-w{display:flex;gap:12px;align-items:flex-start}.mxnl-wn{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#efe9ff;color:#5b34d1;font-weight:800;display:flex;align-items:center;justify-content:center}.mxnl-w.jetzt .mxnl-wn{background:#5b34d1;color:#fff}.mxnl-w.zu{opacity:.6}'
 		. '.mxnl-ue{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#fdf6df;border-left:5px solid #e0a93a}</style>';
 }
 function mxnl_nav( $n ) {
-	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traumjournal', 'kurve' => '📈 Auswertung' ); if ( function_exists( 'mxtd_ok' ) && mxtd_ok() ) { $t['deutung'] = '🔮 Deutung'; } $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
+	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traumjournal', 'tools' => '🧰 Tools & Dreams', 'kurve' => '📈 Auswertung' ); if ( function_exists( 'mxtd_ok' ) && mxtd_ok() ) { $t['deutung'] = '🔮 Deutung'; } $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
 	foreach ( $t as $k => $l ) { $p = explode( ' ', $l, 2 ); $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( mxnl_url( $k ) ) . '"><span class="e">' . esc_html( $p[0] ) . '</span> ' . esc_html( $p[1] ) . '</a>'; }
 	return $h . '</nav>';
 }
@@ -545,7 +545,7 @@ function mxnl_traum_teil( $teil, $von ) {
 // Alte Adresse ?ansicht=traum leitet ins Nachtlabor (oder in den Klartraum-Unterricht) um, damit alle Links und Formulare weiter passen
 add_action( 'template_redirect', function () {
 	if ( ! is_user_logged_in() || ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || 'traum' !== sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ) ) { return; }
-	$m = sanitize_key( wp_unslash( $_GET['meld'] ?? '' ) ); $teil = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : 'traum';
+	$m = sanitize_key( wp_unslash( $_GET['meld'] ?? '' ) ); $teil = in_array( $m, array( 'vorsatz', 'vgeloescht', 'vart', 'vleer' ), true ) ? 'intention' : ( 'geloescht' === $m ? 'tools' : 'traum' );
 	$rest = array(); foreach ( $_GET as $k => $v ) { if ( ! in_array( $k, array( 'ansicht', 'n', 'v' ), true ) && is_scalar( $v ) ) { $rest[ sanitize_key( $k ) ] = sanitize_text_field( wp_unslash( $v ) ); } }
 	$ziel = 'kt' === mxnl_von() ? mxkt_url( array( 'v' => $teil ) ) : mxnl_url( $teil );
 	wp_safe_redirect( add_query_arg( $rest, $ziel ) ); exit;
@@ -559,11 +559,11 @@ function mxnl_html() {
 	elseif ( 'lehrplan' === $n0 && function_exists( 'mxacd_sichtbar' ) && mxacd_sichtbar() ) { wp_safe_redirect( mxacd_url( 'traeume' ) ); exit; }
 	elseif ( in_array( $n0, array( 'entspannen', 'training' ), true ) ) { wp_safe_redirect( mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'entspannen' ) ) ); exit; }
 	elseif ( 'lehrplan' === $n0 ) { $n = 'heute'; }
-	else { $n = in_array( $n0, array( 'traum', 'kurve', 'deutung' ), true ) && ( 'deutung' !== $n0 || ( function_exists( 'mxtd_ok' ) && mxtd_ok() ) ) ? $n0 : 'heute'; }
-	$in = 'deutung' === $n ? ( function_exists( 'mxtd_panel' ) ? mxtd_panel( get_current_user_id() ) : '' ) : ( 'traum' === $n ? mxnl_form_html() . '<div id="rueckblick"></div>' . mxnl_rb_html( get_current_user_id() ) . mxnl_liste_html( get_current_user_id() ) . ( function_exists( 'mxti_panel' ) ? mxti_panel( get_current_user_id() ) : '' ) . (string) ( $GLOBALS['mxnl_fuss'] ?? '' ) : ( 'training' === $n ? mxnl_training_html( $offen ) : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) );
+	else { $n = in_array( $n0, array( 'traum', 'tools', 'kurve', 'deutung' ), true ) && ( 'deutung' !== $n0 || ( function_exists( 'mxtd_ok' ) && mxtd_ok() ) ) ? $n0 : 'heute'; }
+	$in = 'deutung' === $n ? ( function_exists( 'mxtd_panel' ) ? mxtd_panel( get_current_user_id() ) : '' ) : ( 'traum' === $n ? mxnl_form_html() : ( 'tools' === $n ? mxnl_traum_css() . '<div id="rueckblick"></div>' . mxnl_rb_html( get_current_user_id() ) . mxnl_liste_html( get_current_user_id() ) . ( function_exists( 'mxti_panel' ) ? mxti_panel( get_current_user_id() ) : '' ) . (string) ( $GLOBALS['mxnl_fuss'] ?? '' ) : ( 'training' === $n ? mxnl_training_html( $offen ) : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) ) );
 	// Reiter laden den Inhalt darunter nach (keine neue Seite); ohne JavaScript bleiben es normale Links
 	$js = '<script>(function(){var nv=document.querySelector(".mxnl-nav"),pn=document.getElementById("mxnl-panel");if(!nv||!pn||!window.fetch||!window.DOMParser)return;nv.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var u=a.getAttribute("href");nv.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});pn.innerHTML="<p class=\"mxk-small\" style=\"text-align:center;padding:18px 0\">Lädt …</p>";fetch(u,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),n=d.getElementById("mxnl-panel");if(!n){location.href=u;return}pn.innerHTML=n.innerHTML;pn.querySelectorAll("script").forEach(function(s){var c=document.createElement("script");c.text=s.text;s.replaceWith(c)})}).catch(function(){location.href=u})})})();</script>';
-	$sp = array( 'heute' => 'nachtlabor', 'kurve' => 'nachtlabor', 'traum' => 'traumjournal', 'training' => 'entspannen', 'deutung' => 'traumjournal' );
+	$sp = array( 'heute' => 'nachtlabor', 'kurve' => 'nachtlabor', 'traum' => 'traumjournal', 'tools' => 'traumjournal', 'training' => 'entspannen', 'deutung' => 'traumjournal' );
 	if ( function_exists( 'mxem_karte' ) ) { $in .= mxem_karte( $sp[ $n ] ); }
 	if ( 'traum' === $n ) { $in .= (string) ( $GLOBALS['mxtr_fuss'] ?? '' ); }
 	return mxnl_css() . ( function_exists( 'mxz_css_js' ) ? mxz_css_js() : '' ) . mxnl_nav( $n ) . '<div id="mxnl-panel">' . $in . '</div>' . $js
@@ -653,10 +653,10 @@ function mxnl_rb_html( $uid, $teil = 'woche' ) {
 }
 add_action( 'admin_post_mxnl_rueck', function () {
 	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxnl_rueck' ); global $wpdb; $uid = get_current_user_id();
-	$wk = sanitize_text_field( wp_unslash( $_POST['wk'] ?? '' ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $wk ) ) { wp_safe_redirect( mxnl_url( 'traum' ) ); exit; }
+	$wk = sanitize_text_field( wp_unslash( $_POST['wk'] ?? '' ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $wk ) ) { wp_safe_redirect( mxnl_url( 'tools' ) ); exit; }
 	$ids = array(); foreach ( (array) ( $_POST['best'] ?? array() ) as $i ) { $i = (int) $i; if ( $i > 0 && ! in_array( $i, $ids, true ) && $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'seq' ) . ' WHERE id=%d AND user_id=%d', $i, $uid ) ) ) { $ids[] = $i; } }
 	$alle = get_user_meta( $uid, 'mxnl_rueck', true ); $alle = is_array( $alle ) ? $alle : array();
 	$alle[ $wk ] = array( 'b' => array_slice( $ids, 0, 3 ), 'f' => mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['funk'] ?? '' ) ) ), 0, 600 ), 'z' => mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['ziel'] ?? '' ) ) ), 0, 400 ) );
 	krsort( $alle ); $alle = array_slice( $alle, 0, 80, true ); update_user_meta( $uid, 'mxnl_rueck', $alle );
-	wp_safe_redirect( add_query_arg( 'rb', '1', mxnl_url( 'traum' ) ) . '#rueckblick' ); exit;
+	wp_safe_redirect( add_query_arg( 'rb', '1', mxnl_url( 'tools' ) ) . '#rueckblick' ); exit;
 } );
