@@ -101,7 +101,7 @@ function mxacd_html( $uid ) {
 	}
 	$g .= '</div>';
 	$h = mxacd_css() . '<div class="mxac"><div class="mxk-card"><div class="mxac-hd"><span class="i">🎓</span><h2>Academy</h2></div><p class="mxk-small" style="margin:0">Eine fertige Wissensbibliothek, aufgebaut wie ein Kurs. Tippe einen Bereich an, die Lektionen klappen darunter auf. ' . (int) $fer . ' von ' . (int) $ges . ' Lektionen abgeschlossen.</p><div class="mxac-bar"><i style="width:' . ( $ges ? round( 100 * $fer / $ges ) : 0 ) . '%"></i></div></div>' . $g . $pn
-		. '<p class="mxac-fn">Erfahrungswissen aus der Praxis, wissenschaftlich nicht belegt. Kein Ersatz für ärztliche oder therapeutische Hilfe.</p></div>'
+		. '</div>'
 		. '<script>(function(){var g=document.getElementById("mxac-g");if(!g)return;g.addEventListener("click",function(e){var a=e.target.closest("a[data-k]");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var k=a.getAttribute("data-k"),p=document.getElementById("mxac-p-"+k),on=a.classList.contains("on");g.querySelectorAll("a").forEach(function(x){x.classList.remove("on")});document.querySelectorAll(".mxac-p").forEach(function(x){x.hidden=true});if(!on){a.classList.add("on");p.hidden=false;p.scrollIntoView({behavior:"smooth",block:"nearest"})}})})();</script>';
 	return $h;
 }
@@ -128,6 +128,7 @@ function mxacd_bereich_html( $b, $er, $offen = '' ) {
 	return $h . mxacd_achtung( $b );
 }
 function mxacd_achtung( $b ) {
+	return ''; // Sicherheitshinweise kommen gebündelt in einen eigenen Reiter (später); die Texte bleiben in den Bereichsdateien unter 'achtung'
 	if ( empty( $b['achtung'] ) ) { return ''; }
 	$h = '<div class="mxac-ach"><b>⚠️ Worauf du achten solltest</b>';
 	foreach ( (array) $b['achtung'] as $p ) { $h .= '<p>' . esc_html( $p ) . '</p>'; }

@@ -67,7 +67,6 @@ function mxacd_c_hypnagog() {
 				array( 'id' => 'achtung', 't' => 'Worauf du achten solltest', 'p' => array(
 					'Der Halbschlaf ist ungefährlich, aber nicht für jeden und nicht in jeder Lage.',
 					'Schlafmangel ist der größte Gegner. Wer ständig an Übungen sitzt und zu wenig schläft, schadet sich. Plane Übungsnächte und freie Nächte.',
-					'Wenn du Medikamente nimmst, die den Schlaf beeinflussen, oder unter psychischen Erkrankungen leidest, sprich vorher mit deiner Ärztin oder deinem Arzt.',
 					'Bleibe nüchtern in der Bewertung: Was du erlebst, ist ein Zustand deines Geistes. Es kann bedeutungsvoll sein, aber du musst es nicht überhöhen.',
 				) ),
 				array( 'id' => 'tagebuch', 't' => 'Dein Hypnagog-Tagebuch', 'p' => array(

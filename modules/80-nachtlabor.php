@@ -113,7 +113,7 @@ function mxnl_css() {
 		. '.mxnl-ue{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#fdf6df;border-left:5px solid #e0a93a}</style>';
 }
 function mxnl_nav( $n ) {
-	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traumjournal', 'training' => '🎯 Training', 'kurve' => '📈 Auswertung' ); if ( function_exists( 'mxtd_ok' ) && mxtd_ok() ) { $t['deutung'] = '🔮 Deutung'; } $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
+	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traumjournal', 'kurve' => '📈 Auswertung' ); if ( function_exists( 'mxtd_ok' ) && mxtd_ok() ) { $t['deutung'] = '🔮 Deutung'; } $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
 	foreach ( $t as $k => $l ) { $p = explode( ' ', $l, 2 ); $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( mxnl_url( $k ) ) . '"><span class="e">' . esc_html( $p[0] ) . '</span> ' . esc_html( $p[1] ) . '</a>'; }
 	return $h . '</nav>';
 }
@@ -128,7 +128,7 @@ function mxnl_status_karte( $uid ) {
 	$em = get_user_meta( $uid, 'mxnl_ent', true ); $lokal = function_exists( 'mxco_heute' ) ? mxco_heute( $uid ) : current_time( 'Y-m-d' ); $ent = is_array( $em ) && ( ! empty( $em[ current_time( 'Y-m-d' ) ] ) || ! empty( $em[ $lokal ] ) );
 	$zeilen = array(
 		'int' => array( '🌙', 'Intention für die Nacht', ! empty( $r['vors'] ), mxnl_url( 'heute' ) . '#traumritual', 'abend' ),
-		'ent' => array( '🌀', 'Entspannt / geübt', $ent, mxnl_url( 'training' ), 'abend' ),
+		'ent' => array( '🌀', 'Entspannt / geübt', $ent, mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'entspannen' ) ), 'abend' ),
 		'tra' => array( '✍️', 'Traum aufgeschrieben', ! empty( $r['traum'] ), mxnl_url( 'traum' ), 'morgen' ),
 	);
 	$abend = mxnl_stunde() >= 15; $reihe = $abend ? array( 'int', 'ent', 'tra' ) : array( 'tra', 'int', 'ent' ); $jetzt = false; $h = '';
@@ -508,8 +508,9 @@ function mxnl_html() {
 	// Alte Adressen bleiben gültig: Intention und Traumzeichen wohnen jetzt auf Heute, Entspannen und Lehrplan im Training
 	if ( in_array( $n0, array( 'heute', 'intention', 'zeichen' ), true ) ) { $n = 'heute'; }
 	elseif ( 'lehrplan' === $n0 && function_exists( 'mxacd_sichtbar' ) && mxacd_sichtbar() ) { wp_safe_redirect( mxacd_url( 'traeume' ) ); exit; }
-	elseif ( in_array( $n0, array( 'entspannen', 'lehrplan' ), true ) ) { $offen = $n0; $n = 'training'; }
-	else { $n = in_array( $n0, array( 'traum', 'training', 'kurve', 'deutung' ), true ) && ( 'deutung' !== $n0 || ( function_exists( 'mxtd_ok' ) && mxtd_ok() ) ) ? $n0 : 'heute'; }
+	elseif ( in_array( $n0, array( 'entspannen', 'training' ), true ) ) { wp_safe_redirect( mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'entspannen' ) ) ); exit; }
+	elseif ( 'lehrplan' === $n0 ) { $n = 'heute'; }
+	else { $n = in_array( $n0, array( 'traum', 'kurve', 'deutung' ), true ) && ( 'deutung' !== $n0 || ( function_exists( 'mxtd_ok' ) && mxtd_ok() ) ) ? $n0 : 'heute'; }
 	$in = 'deutung' === $n ? ( function_exists( 'mxtd_panel' ) ? mxtd_panel( get_current_user_id() ) : '' ) : ( 'traum' === $n ? mxnl_form_html() . ( function_exists( 'mxti_panel' ) ? mxti_panel( get_current_user_id() ) : '' ) . mxnl_liste_html( get_current_user_id() ) : ( 'training' === $n ? mxnl_training_html( $offen ) : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) );
 	// Reiter laden den Inhalt darunter nach (keine neue Seite); ohne JavaScript bleiben es normale Links
 	$js = '<script>(function(){var nv=document.querySelector(".mxnl-nav"),pn=document.getElementById("mxnl-panel");if(!nv||!pn||!window.fetch||!window.DOMParser)return;nv.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var u=a.getAttribute("href");nv.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});pn.innerHTML="<p class=\"mxk-small\" style=\"text-align:center;padding:18px 0\">Lädt …</p>";fetch(u,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),n=d.getElementById("mxnl-panel");if(!n){location.href=u;return}pn.innerHTML=n.innerHTML;pn.querySelectorAll("script").forEach(function(s){var c=document.createElement("script");c.text=s.text;s.replaceWith(c)})}).catch(function(){location.href=u})})})();</script>';

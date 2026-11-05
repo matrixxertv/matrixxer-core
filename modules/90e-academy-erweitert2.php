@@ -46,7 +46,6 @@ function mxacd_zusatz2( $slug ) {
 					'Die Affirmation sprichst du selbst in der ersten Person („Ich erkenne im Traum sofort, dass ich träume“). Die Suggestion kommt von außen in der zweiten Person, zum Beispiel von einer Aufnahme. Beide funktionieren, wenn du entspannt bist.',
 					'Besonders wirkungsvoll ist die Kombination mit Schlafsimulation: Du liegst ruhig, atmest langsam und gleichmäßig und hältst die Augen etwa 30 Sekunden still. So gleitet der Körper in den Schlaf, und der Geist bleibt wach. Seitenlage ist ein Test: Wenn du dich drehen musst, war der Geist noch zu wach.',
 					'Du kannst die Suggestionen selbst aufnehmen und nachts leise abspielen. Gib deinen Sätzen Auslöser, etwa „Sobald ich in einen Spiegel schaue, erkenne ich, dass ich träume“.',
-					'Wer die Luft kurz anhält, sollte vorsichtig sein: nie erzwingen, bei Schwindel oder Unwohlsein abbrechen, bei Herz- oder Atemproblemen weglassen, nie im Wasser oder beim Autofahren.',
 				), 'ue' => 'Formuliere deinen Satz mit einem Auslöser und sprich ihn heute Abend ruhig zehn Mal.' ),
 				array( 'id' => 'woche', 't' => '3 bis 4 Klarträume pro Woche', 'p' => array(
 					'Wer regelmäßig Klarträume haben will, braucht ein einfaches System aus fünf Bausteinen: gute Traumerinnerung, tägliche Reality Checks, Affirmation vor dem Schlafen, eine Schlafunterbrechung und ein Traumjournal.',
@@ -64,7 +63,7 @@ function mxacd_zusatz2( $slug ) {
 					'Meditation stärkt genau das, was Klarträume brauchen: ruhige, wache Aufmerksamkeit. Sitze aufrecht, atme in den Bauch und kehre bei jedem Gedanken freundlich zum Atem zurück.',
 					'Regelmäßigkeit schlägt Dauer. Beginne mit 15 Minuten täglich und steigere dich auf etwa 30. Besonders passend sind der Abend, vor dem Mittagsschlaf und nach dem Aufwachen mitten in der Nacht.',
 					'Binaurale Töne brauchen Kopfhörer, isochrone Töne funktionieren auch über Lautsprecher. Du liegst bequem, lauschst und beobachtest nach etwa zehn Minuten die Bilder, die auftauchen. Das klarste Bild kannst du als Einstieg in einen Klartraum nutzen. Wenn du einschläfst, ist das normal, versuche es am nächsten Abend wieder.',
-					'Nicht beim Autofahren und nicht an Maschinen. Übungen mit Fallgefühl bitte nur in der Vorstellung, nie in der Realität.',
+					'Übungen mit Fallgefühl bitte nur in der Vorstellung, nie in der Realität.',
 				), 'ue' => 'Meditiere heute 15 Minuten und notiere danach, wie klar du dich gefühlt hast.' ),
 				array( 'id' => 'mantra', 't' => 'Bijas und Mantras', 'p' => array(
 					'Ein Mantra ist eine Formel, die laut und rhythmisch gesprochen wird. Ein Bija ist kürzer und wird nur gedacht, dafür deutlich öfter wiederholt. Beides zielt darauf, den Geist zu beruhigen und auszurichten.',
@@ -82,7 +81,7 @@ function mxacd_zusatz2( $slug ) {
 					'Im Klartraum kannst du einer Angst begegnen, ohne in realer Gefahr zu sein. Das ist ein Übungsfeld, keine nachgewiesene Therapie.',
 					'Die Schritte: erst Luzidität herstellen, dann das Angstobjekt entstehen lassen, ihm angstfrei begegnen, es abschwächen (zum Beispiel in eine Zeichentrickfigur verwandeln) und fragen: Warum bist du da, was willst du? Wenn die Antwort nicht befriedigt, frage später noch einmal.',
 					'Im Albtraum selbst gilt: nicht fliehen, sondern fragen „Träume ich?“ und die Bedrohung umgestalten. Wenn eine harmlose Szene plötzlich ins Bedrohliche kippt, schau auf den Umschlagmoment, er zeigt oft, was du meidest.',
-					'Wiederkehrende, belastende Albträume, Stimmen oder Schlafprobleme gehören zuerst ärztlich oder therapeutisch abgeklärt. Bei Süchten und Phobien ersetzt kein Klartraum eine Behandlung.',
+					'Bei Süchten und Phobien ersetzt kein Klartraum eine Behandlung.',
 				), 'ue' => 'Schreibe auf, welche Angst du im Traum ansehen möchtest, und formuliere eine Frage an sie.' ),
 				array( 'id' => 'glauben', 't' => 'Glaubenssätze und Ego', 'p' => array(
 					'Ein Glaubenssatz ist eine verfestigte Überzeugung, die wie ein Filter wirkt. Er entsteht durch Erziehung, Erfahrung und Umfeld und kann dich stützen oder bremsen. Im Traum wirken solche Sätze genauso, etwa wenn du nicht durch Wände gehen kannst, weil du es „weißt“.',
@@ -112,7 +111,7 @@ function mxacd_zusatz2( $slug ) {
 					'Eine Sichtweise lautet: Jede Entscheidung aktiviert eine von vielen möglichen Realitäten. Träume könnten Besuche in solchen Nachbarwelten sein. Das ist eine Deutung, kein Beweis.',
 					'Typische Erlebnisse sind abrupte Szenenwechsel („Klick“), Gegenstände, die plötzlich anders sind, oder Details, die nicht passen. Notiere sie sofort mit Datum und Uhrzeit.',
 					'Prüfe widersprüchliche Ereignisse mit unabhängigen Belegen wie Aufzeichnungen, Protokollen oder Zeugen. Dann trennst du Eindruck und Tatsache.',
-					'Treffe keine großen Lebensentscheidungen allein auf Basis solcher Ideen. Bei anhaltendem Gefühl, dass die Wirklichkeit „nicht echt“ ist, sprich mit einer Fachperson.',
+					'Treffe keine großen Lebensentscheidungen allein auf Basis solcher Ideen.',
 				), 'ue' => 'Notiere einen Moment, in dem etwas „nicht passte“, und beschreibe ihn mit Datum und Uhrzeit.' ),
 				array( 'id' => 'merken', 't' => 'Warum merken wir nicht, dass wir träumen?', 'p' => array(
 					'Im Trübtraum erkennst du das Träumen meist erst im Rückblick. Luzidität heißt, es im Moment zu erleben. Der Unterschied liegt in der Aufmerksamkeit, nicht in einer besonderen Begabung.',
@@ -140,7 +139,6 @@ function mxacd_zusatz2( $slug ) {
 					'Der Austritt gelingt leichter, wenn der Körper ausgeruht und der Geist wach ist. Stress und Erschöpfung erschweren das Verlassen des Körpers, und wenn die Energie abfällt, wirst du zurück in den Körper gezogen.',
 					'Hilfreich sind ein kurzer Mittagsschlaf von etwa einer Stunde, eine tiefe Entspannung vor dem Üben (zum Beispiel mit ruhiger Musik oder binauralen Tönen) und die Schlafunterbrechung: Du schläfst zum Beispiel um 22 Uhr ein, wirst nachts für etwa eine Stunde wach und gehst dann wieder schlafen.',
 					'Leichte Kost ohne viel Mehl und Zucker am Abend tut vielen gut. Ein sanfter Wecker ist besser als ein lauter.',
-					'Ausgeprägter Schlafentzug oder Fasten werden manchmal empfohlen, sind aber nicht ohne Risiko. Lass das bei Erkrankungen, Schlafproblemen oder Stress lieber weg und sprich mit deiner Ärztin oder deinem Arzt.',
 				), 'ue' => 'Probiere diese Woche zweimal einen kurzen Mittagsschlaf mit einer Technik aus der Lektion „Die 10 effektivsten Austrittstechniken“.' ),
 				array( 'id' => 'methoden', 't' => 'Weitere Wege und Hilfen', 'p' => array(
 					'Neben den zehn Standardtechniken gibt es weitere Ansätze, die Erfahrene nutzen.',
@@ -163,7 +161,7 @@ function mxacd_zusatz2( $slug ) {
 					'Viele Reisende begegnen Wesen. Manche sind freundlich, manche unheimlich. Eine praktische Grundregel: Du entscheidest, ob du bleibst.',
 					'Bei unangenehmen Begegnungen ruhig atmen, den Fokus wechseln oder in den Körper zurückkehren. Frage direkt nach der Absicht, wenn du dich sicher fühlst. Manche Schattenfiguren erscheinen nach den Berichten nur auf Ruf.',
 					'Als Schutz werden Rituale beschrieben: ein Schutzkreis, Weihrauch, eine klare Absicht („Nur Gutes darf zu mir“). Ihre Wirkung ist nicht belegt, aber sie geben vielen Sicherheit und Gelassenheit. Mach, was dir guttut.',
-					'Vieles an Gestalten im Halbschlaf kann Projektion unbewusster Ängste sein. Bei wiederkehrenden Albträumen, dem Gefühl, beobachtet zu werden, oder Schlafproblemen gehört zuerst eine ärztliche Abklärung dazu.',
+					'Vieles an Gestalten im Halbschlaf kann Projektion unbewusster Ängste sein.',
 				) ),
 				array( 'id' => 'falsch', 't' => 'Falsches Erwachen', 'p' => array(
 					'Beim falschen Erwachen glaubst du aufgewacht zu sein, träumst aber weiter. Das ist häufig bei Klarträumen und Austrittsversuchen und manchmal mit Vibrationen oder Lähmungsgefühl verbunden.',
@@ -178,10 +176,9 @@ function mxacd_zusatz2( $slug ) {
 					'Auch andere Hilfen wie Entspannungsmusik, dunkles Zimmer und ein fester Ablauf sind ein Ritual, das dem Geist Sicherheit gibt.',
 				) ),
 				array( 'id' => 'forschung', 't' => 'Forschung, Nahtod und Narkose', 'p' => array(
-					'Außerkörperliche Erfahrungen gibt es auch ohne Übung: bei Müdigkeit, in Klarträumen, in extremen Zuständen. Begleitend treten oft Schlafstarre, Schwindel, Kopfdruck, Vibrationen und Geräusche auf.',
+					'Außerkörperliche Erfahrungen gibt es auch ohne Übung: bei Müdigkeit, in Klarträumen, in extremen Zuständen.',
 					'Die Forschung hat sich dafür interessiert. Das Monroe Institute entwickelte Programme, und ein 2003 freigegebener Bericht eines US-Offiziers über solche Methoden ist öffentlich zugänglich. Lies solche Quellen selbst, statt Deutungen zu übernehmen.',
 					'Auch Nahtoderfahrungen und Wahrnehmungen unter Narkose werden berichtet. Die Fallberichte sind spannend, aber Einzelfälle und nicht abschließend erklärt.',
-					'Niemals Bewusstlosigkeit erzwingen. Würgen, Hyperventilieren oder Substanzen sind gefährlich. Ahme auch keine Narkose nach.',
 				) ),
 				array( 'id' => 'andere', 't' => 'Andere besuchen, Telepathie und Empathie', 'p' => array(
 					'Ein beliebtes Ziel ist, im Astralkörper bekannte Menschen zu besuchen. Du setzt die Absicht, die Person zu sehen, und lässt dich vom Gefühl leiten.',
@@ -214,13 +211,12 @@ function mxacd_zusatz2( $slug ) {
 					'So geht die Pusteblume-Technik: Lege dich ins Bett oder setze dich in einen Sessel und schließe die Augen. Formuliere eine Minute lang deine Absicht („Ich möchte eine Astralreise erleben“). Stelle dir dann eine Wiese vor, finde dort eine Pusteblume und setze dich davor.',
 					'Denke nun nur noch das Wort „Pusteblume“. Alle ein bis zwei Minuten lässt du am Ende einen Buchstaben weg, bis nur noch „P“ übrig ist. Das „P“ denkst oder flüsterst du mehrere Minuten. Jeder andere Gedanke wird sofort abgebrochen, zum Beispiel mit einem Blinzeln. Gelingt dir etwa drei Minuten lang gedankenfreie Stille, kann der Zustand kippen. Sonst beginnst du von vorn.',
 					'Varianten: den Atem statt des Wortes beobachten oder auf Töne und Melodien achten. Bei Schwingungen oder Unruhe lässt du das Bewusstsein kurz los und fokussierst sofort wieder. Bis zum ersten Ergebnis vergehen laut Autor Wochen bis Monate. Auch ein Übergang in einen Klartraum ist möglich.',
-					'Wichtig: Diese Technik ist nur für Menschen mit stabiler Psyche. Der Autor selbst nennt sie nicht ungefährlich. Bei Angst, dem Gefühl, beobachtet zu werden, Verwirrung oder starker Belastung höre auf und sprich mit einer Fachperson. Beginne mit einer sanfteren Technik aus dieser Academy, wenn du unsicher bist.',
 				), 'ue' => 'Teste nur die Gedankenstille: Setze dich bequem hin, stelle den Wecker auf drei Minuten und versuche, nichts zu denken. Breche bei jedem Gedanken ab und beginne neu.' ),
 				array( 'id' => 'untere', 't' => 'Die unteren Astralebenen: warum Anfänger sie meiden sollten', 'p' => array(
 					'Berichte sprechen von verschiedenen Ebenen, die sich nach dem Gefühl und den Gedanken ihrer Bewohner ordnen. Die unteren Ebenen werden als dunkel, bedrückend und manchmal gewalttätig beschrieben.',
 					'Anfängerinnen und Anfängern wird deutlich abgeraten, dort hinzureisen. Die Szenen wirken lange nach. Bewohner halten sich nach den Berichten oft für physisch, manche wissen nicht, dass sie verstorben sind, und es heißt, dass Wesen dort Energie abziehen können.',
 					'Wenn du unbeabsichtigt dort landest: Bleib ruhig, denke fest an deinen Körper, bewege Finger und Zehen und kehre zurück. Du musst nichts bewältigen.',
-					'Das ist Erfahrungswissen. Wenn dich solche Erlebnisse belasten, sprich mit jemandem, dem du vertraust, oder suche professionelle Hilfe.',
+					'Das ist Erfahrungswissen.',
 				) ),
 			) ),
 		),
@@ -230,7 +226,7 @@ function mxacd_zusatz2( $slug ) {
 					'Die wirksamste Hilfe ist die Schlafsimulation. Du legst dich ruhig hin, atmest langsam und gleichmäßig und hältst die Augen etwa 30 Sekunden still. Der Körper glaubt, du schläfst, und gleitet hinüber. Dein Geist bleibt wach.',
 					'Meide die Seitenlage, solange du übst. Ein Drehimpuls ist ein Test, ob dein Geist noch zu wach ist. Drehsignale ignorierst du.',
 					'Dazu passt die Schlüsselwort-Methode: Wenn du nachts aufwachst, wiederholst du ein paar Stichwörter deines Traums und bleibst still. Am Morgen rufst du sie ab.',
-					'Das Luftanhalten, das manchmal empfohlen wird, ist nicht nötig. Wenn du es probierst, dann nur sanft, nie erzwingen, nie im Wasser und nicht beim Autofahren.',
+					'Das Luftanhalten, das manchmal empfohlen wird, ist nicht nötig.',
 				), 'ue' => 'Übe heute Abend die Schlafsimulation: ruhig, gleichmäßig, 30 Sekunden die Augen still.' ),
 				array( 'id' => 'beobachten', 't' => 'Passiv beobachten: Beispiele aus der Praxis', 'p' => array(
 					'Passiv beobachten bedeutet: Du schaust zu wie bei einem Film und greifst nicht ein. Dadurch bleiben Szenen länger und werden mit Übung zusammenhängender und logischer.',

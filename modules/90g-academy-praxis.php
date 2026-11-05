@@ -13,25 +13,24 @@ function mxacd_zusatz3( $slug ) {
 					'Lege dich bequem hin, die Beine ohne Kontakt, die Arme leicht angewinkelt. Verdunkle den Raum, Ohrstöpsel helfen. Optional spannst du Zehen bis Nacken nacheinander kräftig an und lässt wieder los.',
 					'Zähle mit geschlossenen Augen von 100 rückwärts und entspanne bei jeder Zahl einen Körperbereich. Dann lässt du den Körper los, bleibst wach und schaust auf die Dunkelheit hinter den Lidern.',
 					'Dort tauchen oft Lichtpunkte auf. Stell dir vor, sie sind ein Sternenfeld und du fliegst in einem Raumschiff hindurch. Möglichst wenig denken. Siehst du keine Punkte, nimm Farbfelder oder Muster und zoome heran.',
-					'Angst kann auftauchen. Du kannst jederzeit abbrechen: Aufmerksamkeit zurück in den Körper, Augen öffnen. Bei Atemnot aufstehen. Bei starker Angst beginne lieber mit Klarträumen.',
+					'Angst kann auftauchen.',
 				), 'ue' => 'Probiere es zehn Minuten vor dem Einschlafen, ohne Erwartung. Nur schauen.' ),
 				array( 'id' => 'phasen', 't' => 'Drei Entwicklungsphasen des Astralreisens', 'p' => array(
 					'Viele erleben einen Weg in drei Phasen. Phase A: Du bist motiviert und klar, driftest aber leicht ins Träumen ab. Phase B: Du erlebst Symptome wie Vibrationen von selbst, hast aber Angst. Phase C: Du verbindest beides mit wachem Alltagsbewusstsein.',
 					'In Phase A sind ein bis zwei Erlebnisse im Monat normal. Ziel können mehrere pro Woche sein. Das braucht oft Jahre. Vergleiche dich nicht mit anderen.',
 					'Die größte Bremse sind meist unbewusste Ängste. Wissen allein reicht nicht. Nimm die Angst wahr und lass sie zu, statt sie wegzudrücken. Befrage auch deine Träume nach Hinweisen.',
-					'Hält die Angst an oder belastet sie dich stark, lass das ärztlich oder psychologisch abklären.',
 				) ),
 				array( 'id' => 'schwierigkeiten', 't' => 'Typische Schwierigkeiten und Kniffe', 'p' => array(
 					'Im Dunkeln sieht man nichts, sagt ein altes Glaubensmuster, und es wirkt auch außerhalb des Körpers. Lass ein kleines Licht an oder sprich laut die Absicht zu sehen.',
 					'Willst du in der Nähe deines Körpers bleiben, nimm Einladungen in fremde Umgebungen wie Strand oder Palmen nicht an. Denk draußen nicht an den Körper, sonst wachst du auf.',
 					'Kannst du Gegenstände bewegen, ist es meist ein Klartraum. Der Wechsel kommt oft plötzlich, etwa aus Angst, etwas falsch zu machen. Der Klartraum ist leichter zu lernen und eine gute Vorstufe.',
-					'Regelmäßig üben ist wichtiger als die perfekte Technik. Körperliche Beschwerden gehören immer zum Arzt, nicht in die Spiritualität.',
+					'Regelmäßig üben ist wichtiger als die perfekte Technik.',
 				) ),
 				array( 'id' => 'wbtb', 't' => 'Die WBTB-Methode (zurück ins Bett)', 'p' => array(
 					'WBTB steht für Wake Back To Bed. Du schläfst früh ein, stehst nach etwa vier bis fünf Stunden auf, bleibst eine Weile wach und gehst dann zurück ins Bett.',
 					'Ein Beispiel aus der Praxis: schlafen um 23 Uhr, aufstehen gegen 3:30 Uhr, etwa eine Stunde wach bleiben, zurück ins Bett. Nach ungefähr 30 Minuten können leichte Vibrationen auftreten. Dann still liegen bleiben.',
 					'Große Bewegungen meiden, bei Instabilität nur beobachten statt eingreifen. Schmerz holt dich zurück, dann kurz warten und neu beginnen. Notiere Schlüsselwörter zu den Szenen.',
-					'Achtung: WBTB unterbricht den Schlaf. Probiere es nicht an Tagen mit Fahrten oder wichtigen Terminen, nicht mehrere Nächte hintereinander, und lass es bei Schlafproblemen.',
+					'Probiere es nicht an Tagen mit Fahrten oder wichtigen Terminen, nicht mehrere Nächte hintereinander, und lass es bei Schlafproblemen.',
 				) ),
 				array( 'id' => 'silberschnur', 't' => 'Silberschnur und plötzliches Aufwecken', 'p' => array(
 					'Die Silberschnur ist eine in vielen Überlieferungen beschriebene Verbindung zwischen Astral- und Körper. Ob es sie gibt, ist nicht belegt. Manche spüren stattdessen einen Zug am Hinterkopf, der sie zurückholt.',
@@ -54,7 +53,7 @@ function mxacd_zusatz3( $slug ) {
 					'Viele erleben nachts, dass sie nicht beweglich sind und eine dunkle Gestalt im Raum oder auf dem Körper spüren, dazu Druck auf der Brust und Angst. Das ist Schlafparalyse, ein bekannter Zustand zwischen Schlaf und Wachsein.',
 					'So löst du die Starre: Bewege zuerst eine Zehe oder einen Finger, dann einen Arm. Halte die Augen offen und setz dich auf. Rechne mit einem falschen Erwachen, du wachst dann einfach noch einmal auf.',
 					'Ein kleines Licht oder ein Lichtspalt vermittelt Sicherheit. Bewerte das Erlebnis nicht vorschnell als Angriff. Die Deutungen reichen von Wesen bis zu eigenen Anteilen. Bewiesen ist keine.',
-					'Wehre dich ruhig. Panik kann zu Schlagen um sich führen. Kehrt die Starre oft zurück oder hast du Atemnot, lass das ärztlich abklären.',
+					'Wehre dich ruhig.',
 				) ),
 				array( 'id' => 'aufnehmen', 't' => 'Erlebnisse festhalten', 'p' => array(
 					'Das meiste geht nach dem Aufwachen schnell verloren. Lege vor dem Einschlafen ein Aufnahmegerät oder Notizbuch griffbereit.',
@@ -72,12 +71,11 @@ function mxacd_zusatz3( $slug ) {
 					'Ehrlich gesagt: Nein. Die Wissenschaft sieht außerkörperliche Erfahrungen nicht als bewiesen. Bekannte Versuche wie das Zahlenexperiment von Charles Tart gelten in der Fachliteratur als nicht erfolgreich wiederholbar.',
 					'Nahtoderfahrungen und Erfahrungsberichte sind Selbstauskünfte. Sie sind echt erlebt, beweisen aber nicht, was sie bedeuten.',
 					'Wir empfehlen: Prüfe selbst, statt auf Beweise zu warten, und lass Gerüchte nicht zu Überzeugungen werden. Das Hauptrisiko ist die Angst vor dir selbst, nicht etwas Äußeres.',
-					'Wenn dich Zweifel oder Erlebnisse verwirren, sprich mit jemandem, dem du vertraust, oder einer Fachperson.',
 				) ),
 				array( 'id' => 'mindmachine', 't' => 'Hilfsmittel: Mind-Machines', 'p' => array(
 					'Eine Mind-Machine ist ein Gerät mit Brille und Kopfhörer, das über Licht- und Tonfolgen Zustände wie Entspannung, Meditation oder Traumbilder fördert.',
 					'Ablauf: Programm wählen, bequem liegen, die Sitzung laufen lassen. Nach wenigen Minuten wird es ruhiger, nach etwa zehn Minuten tiefer. Die Lichtmuster siehst du hinter den Lidern.',
-					'Wichtig: Beachte die Herstellerangaben. Bei Epilepsie oder Anfallsneigung verwende solche Geräte nicht. Binaurale Töne helfen manchen mehr als reine Musik.',
+					'Binaurale Töne helfen manchen mehr als reine Musik.',
 				) ),
 			) ),
 		),
@@ -114,13 +112,12 @@ function mxacd_zusatz3( $slug ) {
 				array( 'id' => 'ideen', 't' => 'Was du im Klartraum tun kannst', 'p' => array(
 					'Fliegen, zum Beispiel mit der Vorstellung eines Fahrstuhls nach oben. In den Spiegel schauen. Eine Zeitreise oder Regression versuchen. Einen Albtraum ansehen und ihm begegnen. Traumfiguren befragen. Sport oder eine Prüfung mental trainieren. Kreative Ideen holen, etwa über eine leere Leinwand. Einen Traumlehrer rufen. Im Traum meditieren.',
 					'Erst Klarheit herstellen, dann experimentieren. Rückfälle in den Normaltraum sind häufig und kein Misserfolg.',
-					'Achtung: Bei Traumata kann die Konfrontation mit Albträumen belasten. Geh dann nur mit therapeutischer Begleitung vor. Der Klartraum ersetzt keine Therapie.',
 				) ),
 				array( 'id' => 'rhythmus', 't' => 'Schlafrhythmus und Mittagsschlaf', 'p' => array(
 					'Früher schliefen viele Menschen in zwei Phasen mit einer ruhigen Wachzeit dazwischen. Diese Pause kannst du heute nutzen: lesen, meditieren, über Träume nachdenken. Die Angst vor dem nächtlichen Aufwachen ist oft das Hauptproblem.',
 					'Du kannst Mittagsschlaf in verschiedenen Längen testen: 10 bis 20, 30, 60 oder 90 Minuten. 90 Minuten sind ein voller Zyklus mit Traumphase.',
 					'Notiere ein bis zwei Wochen dein Schlafmuster, bevor du etwas veränderst.',
-					'Langer Mittagsschlaf kann das abendliche Einschlafen stören. Bei anhaltenden Schlafstörungen geh zum Arzt.',
+					'Langer Mittagsschlaf kann das abendliche Einschlafen stören.',
 				) ),
 				array( 'id' => 'gamma', 't' => 'Gamma-Töne und Technik', 'p' => array(
 					'Eine Göttinger Studie ließ 27 Personen im Traumschlaf mit schwacher Hirnstimulation bei etwa 40 Hertz Luzidität erleben. Das Bewusstsein im Traum hängt offenbar mit dieser Frequenz zusammen.',
@@ -136,7 +133,7 @@ function mxacd_zusatz3( $slug ) {
 				array( 'id' => 'portal', 't' => 'Portale öffnen', 'p' => array(
 					'Schließe die Augen, schau in die Dunkelheit und wiederhole das Wort Portal. Nach fünf bis zehn Minuten zeigen sich oft Formen oder Muster, die du als Hinweise auf Orte nehmen kannst.',
 					'Halte das Bild zuerst mit geschlossenen, dann mit offenen Augen, bis es stabil ist. Geh nur hindurch, wenn es stabil bleibt.',
-					'Du kannst immer abbrechen: aufstehen, Füße spüren. Bei Unwohlsein beenden. Das ist ein Selbstversuch ohne Belege. Bei Realitätsverlust oder starker Angst hol Hilfe.',
+					'Bei Unwohlsein beenden. Das ist ein Selbstversuch ohne Belege. Bei Realitätsverlust oder starker Angst hol Hilfe.',
 				) ),
 				array( 'id' => 'dreamsharing', 't' => 'Gemeinsames Träumen vorbereiten', 'p' => array(
 					'Verabredet euch vorab auf eine Traumrealität, etwa einen bestimmten Ort. Rechnet mit mehreren Versuchen und habt Geduld.',

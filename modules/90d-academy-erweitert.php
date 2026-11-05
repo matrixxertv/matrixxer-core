@@ -26,7 +26,7 @@ function mxacd_zusatz( $slug ) {
 				'Der Klartraum ist nicht nur ein Spielplatz, sondern auch ein Raum für Selbstarbeit. Da Gedanken und Gefühle im Traum sichtbar werden, kannst du ihnen begegnen.',
 				'Du kannst eine Angst einladen und ansehen, mit einer bedrohlichen Figur sprechen, einen Glaubenssatz als Bild fragen, was er will, oder einem früheren Ich begegnen. Meist verändert sich das Bild, sobald du ihm ruhig begegnest.',
 				'Die Haltung ist entscheidend: neugierig, freundlich und ohne Kampf. Frage zum Beispiel „Was willst du mir zeigen?“ oder „Wofür bist du da?“. Antworten kommen oft als Bild, Gefühl oder Satz.',
-				'Danach hilft die Integration: Schreibe auf, was du erlebt hast, und überlege, was es mit deinem Alltag zu tun hat. Bei starken, belastenden Themen oder Traumata gehört Begleitung durch eine Fachperson dazu.',
+				'Danach hilft die Integration: Schreibe auf, was du erlebt hast, und überlege, was es mit deinem Alltag zu tun hat.',
 			), 'ue' => 'Wähle einen Glaubenssatz, der dich bremst. Nimm dir vor, im nächsten Klartraum danach zu fragen, und notiere die Antwort.' ),
 			array( 'id' => 'entwicklung', 't' => 'Spirituelle Entwicklung durch Träume', 'p' => array(
 				'Viele nutzen Klarträume als Weg zu mehr Bewusstheit. Wer im Traum wach wird, übt die Fähigkeit, auch im Alltag wacher und gelassener zu sein.',
@@ -42,7 +42,7 @@ function mxacd_zusatz( $slug ) {
 			), 'ue' => 'Nimm dir vor, im nächsten Klartraum nach einer Information zu fragen, die du am nächsten Tag prüfen kannst, zum Beispiel einer Farbe oder einer Zahl. Notiere beides.' ),
 			array( 'id' => 'orte', 't' => 'Orte, Zeiten und Wesen im Traum', 'p' => array(
 				'Im Klartraum kannst du dich bewegen, wohin du willst. Typische Ziele sind ferne Orte, die Vergangenheit, die Zukunft, andere Welten oder Begegnungen mit Wesen.',
-				'Der einfachste Weg ist eine klare Absicht plus Übergang: eine Tür, ein Tunnel oder ein Sprung, bei dem du innerlich das Ziel hältst. Auch Teleportation klappt so: Du fühlst kurz Schwindel, und die Szene ist neu.',
+				'Der einfachste Weg ist eine klare Absicht plus Übergang: eine Tür, ein Tunnel oder ein Sprung, bei dem du innerlich das Ziel hältst.',
 				'Bei Zeitreisen und fremden Welten bleibt unklar, ob du Erfundenes siehst oder echte Einblicke bekommst. Schreibe auf, was dir konkret begegnet, und lass die Deutung offen.',
 				'Mit Wesen gilt: Bleib ruhig und höflich, frage nach Absicht und Namen und geh, wenn dir etwas nicht gefällt. Du darfst jederzeit Nein sagen und den Traum beenden.',
 			), 'ue' => 'Wähle ein Traumziel (zum Beispiel einen Ort aus deiner Kindheit) und nimm es dir vor dem Einschlafen vor.' ),
@@ -82,7 +82,7 @@ function mxacd_zusatz( $slug ) {
 				'Beim Retrieving begleitet man Verstorbene, die nach ihrem Tod verwirrt sind und nicht weiterfinden. Das Thema stammt aus der Astralreise-Praxis und wird in Erfahrungsberichten ausführlich beschrieben.',
 				'Typischer Ablauf: Du triffst eine Gestalt, spürst ihre Ausstrahlung („Kennung“) und fragst, ob sie weiß, was passiert ist. Viele ahnen es nicht. Du erklärst ruhig, dass der physische Körper gestorben ist, und hilfst, zu ihrem Führer oder einem sicheren Ort zu finden.',
 				'Wichtig ist: Zögern vermeiden, ruhig und liebevoll bleiben und im Zweifel Fachleute des Jenseits, also Führer, vermitteln lassen. Du musst nichts „retten“.',
-				'Dieses Thema ist nur für stabile, erfahrene Übende. Es kann emotional belasten. Du bist keinem Verstorbenen etwas schuldig. Wenn du dich überfordert fühlst, lass es und sprich mit jemandem. Bei Trauer bist du mit einer Beraterin oder einem Berater besser aufgehoben.',
+				'Dieses Thema ist nur für stabile, erfahrene Übende. Es kann emotional belasten. Du bist keinem Verstorbenen etwas schuldig. Bei Trauer bist du mit einer Beraterin oder einem Berater besser aufgehoben.',
 			), 'ue' => 'Lies diese Lektion in Ruhe und entscheide für dich, ob dieses Thema etwas für dich ist. Du musst nichts üben.' ),
 			array( 'id' => 'orte', 't' => 'Geheime Orte und Bibliotheken aufsuchen', 'p' => array(
 				'Ein beliebtes Ziel sind verborgene Orte: Bibliotheken, Archive, Tempel, unterirdische Anlagen. Manche Reisende berichten von riesigen Büchersammlungen, in denen sie nur Buchrücken sehen.',
@@ -97,7 +97,7 @@ function mxacd_zusatz( $slug ) {
 				'Schreibe alles auf und bleibe nüchtern. Wenn eine Szene belastend ist, kehre zurück, atme und beende die Übung.',
 			), 'ue' => 'Stelle dir vor dem Einschlafen die Frage, welches Muster aus deiner Vergangenheit dich jetzt beschäftigt, und notiere, was auftaucht.' ),
 			array( 'id' => 'teleport', 't' => 'Teleportation', 'p' => array(
-				'Teleportation bedeutet, ohne den Weg dazwischen an einem anderen Ort zu erscheinen. In Astral- und Klartraum-Berichten kommt sie häufig vor, oft mit kurzem Schwindel oder einem Bildwechsel.',
+				'Teleportation bedeutet, ohne den Weg dazwischen an einem anderen Ort zu erscheinen.',
 				'Du übst sie, indem du dir das Ziel klar vorstellst und innerlich „Ich bin dort“ sagst. Eine Tür, ein Spiegel oder das Schließen der Augen helfen als Übergang.',
 				'Manche Lehrer sehen Teleportation als eine „vergessene Fähigkeit“, die jeder in sich trägt. Ob das so ist, bleibt offen. Als Übung ist sie auf jeden Fall nützlich, weil sie Vorstellung und Vertrauen schult.',
 				'Beginne mit nahen Zielen, zum Beispiel einem anderen Zimmer. Fernere Ziele folgen mit Übung.',
@@ -126,7 +126,6 @@ function mxacd_zusatz( $slug ) {
 				'Manchmal hörst du Stimmen, die deinen Namen rufen oder Sätze sagen. Das ist im Halbschlaf häufig und meist harmlos.',
 				'Nach einer Lehrmeinung kommen Botschaften „von unten“ aus niederen Astralebenen und sollten nicht wörtlich genommen werden, auch wenn sie bedrohlich klingen. Botschaften „von oben“ fühlen sich ruhig, klar und liebevoll an und stammen aus höheren Ebenen oder vom höheren Selbst.',
 				'Ein praktischer Maßstab: Gut sind Botschaften, die dich beruhigen, klären und stärken. Misstraue allem, was Angst macht, Druck ausübt oder dir Handlungen vorschreibt.',
-				'Wenn Stimmen dich bedrohen, befehlen oder häufig ungewollt auftreten, lass das ärztlich abklären.',
 			), 'ue' => 'Notiere bei der nächsten Botschaft, wie sie sich anfühlt: ruhig und klar oder drängend und beängstigend.' ),
 			array( 'id' => 'psi', 't' => 'Telepathie, Zukunft und Informationen', 'p' => array(
 				'Der Halbschlaf gilt als Zustand, in dem Informationen auftauchen können, die man nicht bewusst kennt: Antworten auf offene Fragen, Eindrücke von anderen Menschen, Ahnungen über Kommendes.',

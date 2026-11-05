@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 
 function mxacd_c_astral() {
 	return array(
-		'icon' => '🚀', 'titel' => 'Astralreisen', 'sub' => 'Grundlagen, Austrittstechniken, Sicherheit', 'farbe' => '#c2417d',
+		'icon' => '🚀', 'titel' => 'Astralreisen', 'sub' => 'Grundlagen und Austrittstechniken', 'farbe' => '#c2417d',
 		'intro' => 'Was Astralreisen sind, wie der Austritt gelingt und wie du sicher damit umgehst. Erfahrungswissen aus der Praxis, du entscheidest selbst, wie du es einordnest.',
 		'achtung' => array(
 			'Übe nur, wenn du ausgeruht und gesund bist. Bei Psychosen, schweren Ängsten oder Traumafolgen sind solche Übungen nichts für dich, sprich vorher mit deiner Ärztin oder deinem Arzt.',
@@ -63,29 +63,22 @@ function mxacd_c_astral() {
 					'Wenn eine Technik nicht greift, wechsle nicht ständig, sondern gib ihr Zeit. Manche brauchen Wochen, bis sich der Körper umstellt. Mach Pausen, wenn du frustriert bist.',
 				), 'ue' => 'Frag dich ehrlich: Was hält mich zurück, Angst, Müdigkeit oder Druck? Schreib es auf und ändere eine Sache.' ),
 			) ),
-			array( 'Einordnung und Sicherheit', array(
+			array( 'Einordnung', array(
 				array( 'id' => 'starre', 't' => 'Schlafstarre und Angst richtig einordnen', 'p' => array(
 					'Wenn der Körper schläft, aber du wach bist, kann sich das wie Lähmung anfühlen. Das nennt man Schlafstarre. Sie ist ein bekannter, ungefährlicher Zustand: Der Körper ist im Traum-Modus, der Geist ist schon wach.',
 					'Manchmal tauchen dabei Geräusche oder Gestalten auf. Das ist eine Folge des Halbschlafs, nicht ein Beweis für Gefahr.',
 					'Der beste Umgang: ruhig atmen, die Zehen oder Finger ganz leicht bewegen und dir sagen, dass das gleich vorbeigeht. Du kannst die Starre auch als Einstieg nutzen und dich entspannt in die Erfahrung hineinfallen lassen.',
-					'Wenn dich solche Zustände sehr ängstigen oder oft ungewollt auftreten, sprich bitte mit einer Ärztin oder einem Arzt.',
 				) ),
 				array( 'id' => 'portale', 't' => 'Portale und Lichtpunkte', 'p' => array(
 					'Viele erleben beim Entspannen helle Punkte, Wirbel oder Lichtkreise hinter den Augen. Manche nennen sie Portale, weil sie sich wie Eingänge in andere Zustände anfühlen.',
 					'Für den Einstieg hilft eine Vorübung mit einer Kerze: Schau entspannt in die Flamme, dann schließe die Augen und beobachte das Nachbild. Diesen Punkt kannst du dann mit weichem Blick beobachten, ohne ihn festzuhalten.',
-					'Wichtig: Belaste die Augen nicht. Starre nicht, blinzle ruhig und höre auf, wenn die Augen brennen. Mit Augenerkrankungen sollten solche Übungen nur nach ärztlicher Rücksprache gemacht werden.',
+					'Wichtig: Belaste die Augen nicht. Starre nicht, blinzle ruhig und höre auf, wenn die Augen brennen.',
 				), 'ue' => 'Schau drei Minuten ruhig in eine Kerzenflamme, schließe dann die Augen und beobachte das Nachbild.' ),
 				array( 'id' => 'rueckkehr', 't' => 'Rückkehr und Erinnerung', 'p' => array(
 					'Die Rückkehr ist so wichtig wie der Austritt. Wenn du zurück willst, denke fest an deinen Körper und bewege Finger und Zehen. Atme tief, und öffne die Augen.',
 					'Bleib danach noch einen Moment liegen und gehe das Erlebte durch. Schreib sofort auf, was du gesehen, gespürt und gedacht hast. Wie bei Träumen verblasst die Erinnerung schnell.',
 					'Ein Notizbuch neben dem Bett hilft. Trage Datum, Technik und Dauer mit ein. So erkennst du nach Wochen, was dir wirklich hilft.',
 					'Nimm dir Zeit, wieder anzukommen. Trink etwas, bewege dich, iss eine Kleinigkeit. Das erdet.',
-				) ),
-				array( 'id' => 'sicherheit', 't' => 'Sicherheit und Einordnung', 'p' => array(
-					'Astralreisen sind für gesunde, stabile Menschen eine spannende Erfahrung. Es gibt klare Leitplanken, die dich schützen.',
-					'Übe nicht, wenn du dich psychisch instabil fühlst, stark gestresst bist oder Drogen oder Alkohol im Spiel sind. Halte dein Alltagsleben im Gleichgewicht: Arbeit, Beziehungen, Bewegung und Schlaf bleiben Vorrang.',
-					'Was du erlebst, darfst du für dich deuten, ohne dich darin zu verlieren. Behalte eine gesunde Skepsis und gleiche Erlebnisse mit der Alltagswelt ab. Entscheidungen im Leben triffst du im Wachzustand.',
-					'Wenn du dich nach Übungen verwirrt, ängstlich oder abgelöst fühlst, mach Pause und sprich mit jemandem, dem du vertraust, oder mit einer Fachperson.',
 				) ),
 			) ),
 		),
