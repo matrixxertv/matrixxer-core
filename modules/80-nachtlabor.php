@@ -73,7 +73,7 @@ function mxnl_woche_jetzt() { $e = mxnl_erledigt(); $n = count( mxnl_lehrplan() 
 add_action( 'admin_post_mxnl_lekt', function () {
 	mxnl_post_ok(); $nr = (int) ( $_POST['nr'] ?? 0 ); $e = mxnl_erledigt();
 	if ( $nr >= 1 && $nr <= count( mxnl_lehrplan() ) ) { $e = in_array( $nr, $e, true ) ? array_values( array_diff( $e, array( $nr ) ) ) : array_merge( $e, array( $nr ) ); update_user_meta( get_current_user_id(), 'mxnl_done', array_values( array_unique( $e ) ) ); }
-	wp_safe_redirect( mxnl_url( 'lehrplan' ) ); exit;
+	wp_safe_redirect( function_exists( 'mxac_url' ) ? mxac_url( 'traeume' ) : mxnl_url() ); exit;
 } );
 
 // ---------------------------------------------------------------------------
@@ -145,8 +145,8 @@ function mxnl_intention_karte( $uid ) {
 	if ( ! function_exists( 'mxtr_vorsatz_html' ) ) { return ''; } $GLOBALS['mxtr_ohne_verlauf'] = 1; $h = mxtr_vorsatz_html( $uid ); unset( $GLOBALS['mxtr_ohne_verlauf'] ); return $h;
 }
 function mxnl_training_html( $offen = 'entspannen' ) {
-	$offen = 'lehrplan' === $offen ? 'lehrplan' : 'entspannen';
-	$kacheln = array( 'entspannen' => array( '🌀', 'Entspannen', 'Praxis: abends trainieren, tagsüber üben', '#4b2fd0', mxnl_entspannen_html() ), 'lehrplan' => array( '📚', 'Lehrplan', 'Theorie: kurze Lektionen mit Übung', '#c2417d', mxnl_lehrplan_html() ) );
+	$offen = 'entspannen';
+	$kacheln = array( 'entspannen' => array( '🌀', 'Entspannen', 'Praxis: abends trainieren, tagsüber üben', '#4b2fd0', mxnl_entspannen_html() ) );
 	$h = '<style>.mxnl-tk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}.mxnl-tk button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;width:100%;padding:16px;border-radius:18px;border:3px solid var(--c)!important;background:#fff!important;color:#14112b!important;cursor:pointer;box-shadow:none!important;font:inherit;min-height:0}.mxnl-tk button .i{font-size:26px;line-height:1}.mxnl-tk button b{font-size:18px}.mxnl-tk button small{font-size:13.5px;opacity:.8;line-height:1.3}.mxnl-tk button.on{background:var(--c)!important;color:#fff!important}.mxnl-tp[hidden]{display:none}@media(max-width:560px){.mxnl-tk{gap:8px}.mxnl-tk button{padding:12px}.mxnl-tk button b{font-size:16px}.mxnl-tk button small{font-size:12.5px}}</style><div class="mxnl-tk" id="mxnl-tk">';
 	foreach ( $kacheln as $k => $x ) { $h .= '<button type="button" data-k="' . $k . '" style="--c:' . $x[3] . '" class="' . ( $k === $offen ? 'on' : '' ) . '"><span class="i">' . $x[0] . '</span><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></button>'; }
 	$h .= '</div>';
@@ -505,7 +505,8 @@ function mxnl_html() {
 	$n0 = isset( $_GET['n'] ) ? sanitize_key( wp_unslash( $_GET['n'] ) ) : 'heute'; $offen = 'entspannen';
 	// Alte Adressen bleiben gültig: Intention und Traumzeichen wohnen jetzt auf Heute, Entspannen und Lehrplan im Training
 	if ( in_array( $n0, array( 'heute', 'intention', 'zeichen' ), true ) ) { $n = 'heute'; }
-	elseif ( in_array( $n0, array( 'entspannen', 'lehrplan' ), true ) ) { $offen = $n0; $n = 'training'; }
+	elseif ( 'lehrplan' === $n0 && function_exists( 'mxac_url' ) ) { wp_safe_redirect( mxac_url( 'traeume' ) ); exit; }
+	elseif ( 'entspannen' === $n0 ) { $n = 'training'; }
 	else { $n = in_array( $n0, array( 'traum', 'training', 'kurve', 'deutung' ), true ) && ( 'deutung' !== $n0 || ( function_exists( 'mxtd_ok' ) && mxtd_ok() ) ) ? $n0 : 'heute'; }
 	$in = 'deutung' === $n ? ( function_exists( 'mxtd_panel' ) ? mxtd_panel( get_current_user_id() ) : '' ) : ( 'traum' === $n ? mxnl_form_html() . ( function_exists( 'mxti_panel' ) ? mxti_panel( get_current_user_id() ) : '' ) . mxnl_liste_html( get_current_user_id() ) : ( 'training' === $n ? mxnl_training_html( $offen ) : ( 'kurve' === $n ? mxnl_kurve_html() : mxnl_heute() ) ) );
 	// Reiter laden den Inhalt darunter nach (keine neue Seite); ohne JavaScript bleiben es normale Links
