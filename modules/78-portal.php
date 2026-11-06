@@ -67,7 +67,7 @@ function mxp_bud_pruefen( $tag ) {
 	if ( ! in_array( $tag, mxp_bud_tags(), true ) || ! mxp_bud_gilt() ) { return ''; }
 	$e = mxp_bud_einst(); if ( mxp_bud_verbrauch( get_current_user_id() ) < $e['usd'] ) { return ''; }
 	$next = date_i18n( 'j. F', strtotime( 'first day of next month', current_time( 'timestamp' ) ) );
-	return 'Dein KI-Guthaben für diesen Monat ist aufgebraucht. Am ' . $next . ' geht es weiter. Alles bisher Festgehaltene ist gespeichert.';
+	return 'Deine Gesprächszeit für diesen Monat ist aufgebraucht. Am ' . $next . ' geht es weiter. Alles bisher Festgehaltene ist gespeichert.';
 }
 function mxp_bud_balken() {
 	if ( ! is_user_logged_in() ) { return ''; }
@@ -77,9 +77,9 @@ function mxp_bud_balken() {
 	$farbe = $rest <= 10 ? '#d64545' : ( $rest <= 30 ? '#e0a02b' : '#4caf7d' );
 	$next = date_i18n( 'j. F', strtotime( 'first day of next month', current_time( 'timestamp' ) ) );
 	$h = '<style>.mxp-bud{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#f3f0ff;border:1px solid #d9d0ff;color:#241a4d}.mxp-bud b{font-size:14px}.mxp-bud small{display:block;margin-top:4px;font-size:12.5px;opacity:.8}.mxp-bud .ba{height:9px;border-radius:99px;background:#e1dbf7;margin-top:7px;overflow:hidden}.mxp-bud .ba i{display:block;height:100%;border-radius:99px}</style>';
-	$h .= '<div class="mxp-bud"><b>🔋 KI-Guthaben diesen Monat: noch ' . (int) $rest . ' %</b><div class="ba"><i style="width:' . (int) $rest . '%;background:' . $farbe . '"></i></div>';
-	if ( $gilt && $rest <= 10 ) { $h .= '<small>Fast aufgebraucht. Am ' . esc_html( $next ) . ' ist es wieder voll.</small>'; }
-	elseif ( $gilt ) { $h .= '<small>Gilt gemeinsam für alle Portal-Bereiche. Am ' . esc_html( $next ) . ' ist es wieder voll.</small>'; }
+	$h .= '<div class="mxp-bud"><b>💬 Deine Gesprächszeit diesen Monat: noch ' . (int) $rest . ' %</b><div class="ba"><i style="width:' . (int) $rest . '%;background:' . $farbe . '"></i></div>';
+	if ( $gilt && $rest <= 10 ) { $h .= '<small>Deine Gesprächszeit ist fast aufgebraucht. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
+	elseif ( $gilt ) { $h .= '<small>Gilt gemeinsam für alle Portal-Bereiche. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
 	if ( $adm ) { $h .= '<small>' . ( $e['aktiv'] && $e['test'] ? 'Test für dich aktiv' : ( $e['aktiv'] ? 'Als Administratorin hast du kein Limit' : 'Vorschau, das Budget ist noch ausgeschaltet' ) ) . ' · verbraucht ' . esc_html( mxp_usd( $used ) ) . ' von ' . esc_html( mxp_usd( $e['usd'] ) ) . '</small>'; }
 	return $h . '</div>';
 }
@@ -95,7 +95,7 @@ add_action( 'wp_ajax_mxp_bud_reset', function () {
 } );
 function mxp_bud_admin_html() {
 	$e = mxp_bud_einst(); $n = wp_create_nonce( 'mxp_bud' ); $u = admin_url( 'admin-ajax.php' ); $m = wp_date( 'Y-m' );
-	$h = '<div class="mxk-card" id="mxp-budk"><h3>🔋 KI-Monatsbudget pro Person</h3><p class="mxk-small">Gemeinsames Budget für alle Portal-Bereiche (Wissens-KI, Wandel, Klartraum, Durchlauf, Ruhepol, später Astral und Dissoziation). Ist es aufgebraucht, pausiert die KI bis zum 1. des nächsten Monats. Die Person sieht nur Prozent, keine Dollar.</p>';
+	$h = '<div class="mxk-card" id="mxp-budk"><h3>💬 Gesprächszeit (KI-Monatsbudget) pro Person</h3><p class="mxk-small">Gemeinsames Budget für alle Portal-Bereiche (Wissens-KI, Wandel, Klartraum, Durchlauf, Ruhepol, später Astral und Dissoziation). Ist es aufgebraucht, pausiert die KI bis zum 1. des nächsten Monats. Die Person sieht nur Prozent, keine Dollar.</p>';
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-a"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Budget einschalten</label>';
 	$h .= '<label style="display:block;margin:8px 0">Budget pro Person und Monat (US-Dollar) <input type="text" id="mxp-b-u" inputmode="decimal" value="' . esc_attr( number_format( $e['usd'], 2, ',', '' ) ) . '" style="width:90px;margin-left:8px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label>';
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-t"' . ( $e['test'] ? ' checked' : '' ) . '> Auch für mich als Admin prüfen (zum Testen)</label>';
