@@ -93,25 +93,30 @@ function mxp_bud_balken() {
 	if ( $adm ) { $h .= '<small>' . ( $e['aktiv'] && $e['test'] ? 'Test für dich aktiv' : ( $e['aktiv'] ? 'Als Administratorin hast du kein Limit' : 'Vorschau, das Budget ist noch ausgeschaltet' ) ) . ' · verbraucht ' . esc_html( mxp_usd( $used ) ) . ' von ' . esc_html( mxp_usd( $e['usd'] ) ) . '</small>'; }
 	return $h . '</div>';
 }
-add_action( 'wp_ajax_mxp_bud_save', function () {
-	check_ajax_referer( 'mxp_bud', 'n' ); if ( ! mxp_ok() ) { wp_send_json_error( 'Nur für die Administratorin.' ); }
-	$usd = round( (float) str_replace( ',', '.', (string) ( $_POST['usd'] ?? '' ) ), 2 ); if ( $usd < 1 ) { $usd = 1; } if ( $usd > 500 ) { $usd = 500; }
-	update_option( 'mxp_bud', array( 'aktiv' => ! empty( $_POST['aktiv'] ) ? 1 : 0, 'usd' => $usd, 'test' => ! empty( $_POST['test'] ) ? 1 : 0 ), false );
-	update_option( 'mxp_spar', ! empty( $_POST['spar'] ) ? '1' : '0', false );
-	wp_send_json_success( 'Gespeichert.' );
-} );
-add_action( 'wp_ajax_mxp_bud_reset', function () {
-	check_ajax_referer( 'mxp_bud', 'n' ); if ( ! mxp_ok() ) { wp_send_json_error( 'Nur für die Administratorin.' ); }
-	delete_user_meta( get_current_user_id(), 'mxp_bud' ); wp_send_json_success( 'Dein Verbrauch ist zurückgesetzt.' );
+// Speichern per normalem Formular (funktioniert ohne JavaScript, auch in der App)
+add_action( 'admin_post_mxp_bud', function () {
+	check_admin_referer( 'mxp_bud', 'n' ); if ( ! mxp_ok() ) { wp_die( 'Nur für die Administratorin.' ); }
+	$ziel = remove_query_arg( 'mxp_ok', wp_get_referer() ?: home_url( '/community/' ) ); $do = sanitize_key( $_POST['mxp_do'] ?? 'save' );
+	if ( 'reset' === $do ) { delete_user_meta( get_current_user_id(), 'mxp_bud' ); }
+	else {
+		$usd = round( (float) str_replace( ',', '.', (string) ( $_POST['usd'] ?? '' ) ), 2 ); if ( $usd < 1 ) { $usd = 1; } if ( $usd > 500 ) { $usd = 500; }
+		update_option( 'mxp_bud', array( 'aktiv' => ! empty( $_POST['aktiv'] ) ? 1 : 0, 'usd' => $usd, 'test' => ! empty( $_POST['test'] ) ? 1 : 0 ), false );
+		update_option( 'mxp_spar', ! empty( $_POST['spar'] ) ? '1' : '0', false );
+	}
+	wp_safe_redirect( add_query_arg( 'mxp_ok', $do, $ziel ) ); exit;
 } );
 function mxp_bud_admin_html() {
-	$e = mxp_bud_einst(); $n = wp_create_nonce( 'mxp_bud' ); $u = admin_url( 'admin-ajax.php' ); $m = wp_date( 'Y-m' );
+	$e = mxp_bud_einst(); $m = wp_date( 'Y-m' );
+	$ok = sanitize_key( $_GET['mxp_ok'] ?? '' ); $ziel = remove_query_arg( 'mxp_ok', ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '' ) );
 	$h = '<div class="mxk-card" id="mxp-budk"><h3>💬 Gesprächszeit (KI-Monatsbudget) pro Person</h3><p class="mxk-small">Gemeinsames Budget für alle Portal-Bereiche (Wissens-KI, Wandel, Klartraum, Durchlauf, Ruhepol, später Astral und Dissoziation). Ist es aufgebraucht, pausiert die KI bis zum 1. des nächsten Monats. Die Person sieht nur Prozent, keine Dollar.</p>';
-	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-a"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Budget einschalten</label>';
-	$h .= '<label style="display:block;margin:8px 0">Budget pro Person und Monat (US-Dollar) <input type="text" id="mxp-b-u" inputmode="decimal" value="' . esc_attr( number_format( $e['usd'], 2, ',', '' ) ) . '" style="width:90px;margin-left:8px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label>';
-	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-t"' . ( $e['test'] ? ' checked' : '' ) . '> Auch für mich als Admin prüfen (zum Testen)</label>';
-	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-p"' . ( mxp_spar_an() ? ' checked' : '' ) . '> Sparmodus (bessere Zwischenspeicherung, senkt die KI-Kosten)</label>';
-	$h .= '<p style="margin:10px 0 0"><button type="button" class="mxk-btn" id="mxp-b-s">Speichern</button> <button type="button" class="mxk-btn" id="mxp-b-r" style="background:#efe9ff!important;color:#3b1fb0!important;border:2px solid #7c4dff;font-weight:800;text-shadow:none">Meinen Verbrauch zurücksetzen</button></p><p class="mxk-small" id="mxp-b-m" style="margin:8px 0 0"></p>';
+	if ( 'save' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Gespeichert.</p>'; }
+	if ( 'reset' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Dein Verbrauch ist zurückgesetzt.</p>'; }
+	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxp_bud">' . wp_nonce_field( 'mxp_bud', 'n', false, false ) . '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $ziel ) . '">';
+	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="aktiv" value="1"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Budget einschalten</label>';
+	$h .= '<label style="display:block;margin:8px 0">Budget pro Person und Monat (US-Dollar) <input type="text" name="usd" inputmode="decimal" value="' . esc_attr( number_format( $e['usd'], 2, ',', '' ) ) . '" style="width:90px;margin-left:8px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label>';
+	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="test" value="1"' . ( $e['test'] ? ' checked' : '' ) . '> Auch für mich als Admin prüfen (zum Testen)</label>';
+	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="spar" value="1"' . ( mxp_spar_an() ? ' checked' : '' ) . '> Sparmodus (bessere Zwischenspeicherung, senkt die KI-Kosten)</label>';
+	$h .= '<p style="margin:10px 0 0"><button type="submit" name="mxp_do" value="save" class="mxk-btn">Speichern</button> <button type="submit" name="mxp_do" value="reset" class="mxk-btn" style="background:#efe9ff!important;color:#3b1fb0!important;border:2px solid #7c4dff;font-weight:800;text-shadow:none">Meinen Verbrauch zurücksetzen</button></p></form>';
 	// Verbrauch dieses Monats pro Person
 	$rows = array();
 	foreach ( get_users( array( 'meta_key' => 'mxp_bud', 'fields' => array( 'ID', 'display_name' ), 'number' => 200 ) ) as $us ) {
@@ -128,9 +133,7 @@ function mxp_bud_admin_html() {
 		}
 		$h .= '</div>';
 	}
-	$h .= '<script>(function(){var U=' . wp_json_encode( $u ) . ',N=' . wp_json_encode( $n ) . ';function $(i){return document.getElementById(i)}function post(a,f,cb){var x=new FormData();x.append("action",a);x.append("n",N);for(var k in f)x.append(k,f[k]);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){$("mxp-b-m").textContent=(j&&j.data)||"";if(j&&j.success&&cb)cb()}).catch(function(){$("mxp-b-m").textContent="Das hat nicht geklappt."})}'
-		. 'var s=$("mxp-b-s"),r=$("mxp-b-r");if(s)s.onclick=function(){post("mxp_bud_save",{usd:$("mxp-b-u").value,aktiv:$("mxp-b-a").checked?1:"",test:$("mxp-b-t").checked?1:"",spar:$("mxp-b-p").checked?1:""})};if(r)r.onclick=function(){post("mxp_bud_reset",{},function(){})}})();</script></div>';
-	return $h;
+	return $h . '</div>';
 }
 function mxp_kosten_html() {
 	$o = get_option( 'mxp_kosten', array() ); if ( ! is_array( $o ) ) { $o = array(); }
