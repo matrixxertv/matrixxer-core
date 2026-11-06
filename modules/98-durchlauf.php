@@ -95,7 +95,7 @@ function mxdk_liste( $all ) {
 function mxdk_antwort( $all, $id, $up = null ) { $r = array( 'cur' => isset( $all[ $id ] ) ? mxdk_pub( $all[ $id ] ) : null, 'list' => mxdk_liste( $all ) ); if ( $up ) { $r['up'] = $up; } return $r; }
 // Ein angefangener, nicht abgeschlossener Durchlauf der letzten 3 Tage wird beim Öffnen fortgesetzt
 function mxdk_aktuell( $all ) {
-	foreach ( $all as $s ) { if ( empty( $s['fertig'] ) && empty( $s['kein'] ) && ( time() - (int) ( $s['upd'] ?? 0 ) ) < 3 * DAY_IN_SECONDS ) { return $s['id']; } }
+	foreach ( $all as $s ) { if ( empty( $s['fertig'] ) && empty( $s['kein'] ) && ! mxdk_beendet( $s ) && ( time() - (int) ( $s['upd'] ?? 0 ) ) < 3 * DAY_IN_SECONDS ) { return $s['id']; } }
 	return '';
 }
 
