@@ -1019,7 +1019,7 @@ add_action( 'wp_ajax_mxbo_tsave', function () {
 			$neu = array( 'was' => $was, 're' => $re, 'da' => $da, 'wu' => $wu, 'a' => $al, 'asp' => $asp, 'st' => in_array( $st, array( '1', '2', '3', '4', '5' ), true ) ? (int) $st : 0 );
 			if ( '' === $zr || preg_match( '/^\d{1,2}:\d{2}$/', $zr ) ) { $neu['z'] = $zr; }
 			$t2 = $neu + $t;
-			mxbo_t_asp_sync( $uid, $t2, $nd, (string) ( $t['asp'] ?? '' ) );
+			mxbo_t_asp_sync( $uid, $t2, $nd, ( $nd !== $d ) ? null : (string) ( $t['asp'] ?? '' ) ); // Tag geaendert: Aspektwechsel immer am neuen Tag nachtragen
 			if ( $nd !== $d ) {
 				unset( $e[ $d ]['trig'][ $i ] ); $rest = array_values( (array) $e[ $d ]['trig'] );
 				if ( $rest ) { $e[ $d ]['trig'] = $rest; } else { unset( $e[ $d ]['trig'] ); if ( empty( $e[ $d ]['st'] ) && empty( $e[ $d ]['en'] ) && '' === (string) ( $e[ $d ]['tx'] ?? '' ) && empty( $e[ $d ]['f'] ) ) { unset( $e[ $d ] ); } }
