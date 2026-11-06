@@ -99,7 +99,7 @@ function mxp_bud_admin_html() {
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-a"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Budget einschalten</label>';
 	$h .= '<label style="display:block;margin:8px 0">Budget pro Person und Monat (US-Dollar) <input type="text" id="mxp-b-u" inputmode="decimal" value="' . esc_attr( number_format( $e['usd'], 2, ',', '' ) ) . '" style="width:90px;margin-left:8px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label>';
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-t"' . ( $e['test'] ? ' checked' : '' ) . '> Auch für mich als Admin prüfen (zum Testen)</label>';
-	$h .= '<p style="margin:10px 0 0"><button type="button" class="mxk-btn" id="mxp-b-s">Speichern</button> <button type="button" class="mxk-btn" id="mxp-b-r" style="background:#efe9ff;color:#4b2fd0">Meinen Verbrauch zurücksetzen</button></p><p class="mxk-small" id="mxp-b-m" style="margin:8px 0 0"></p>';
+	$h .= '<p style="margin:10px 0 0"><button type="button" class="mxk-btn" id="mxp-b-s">Speichern</button> <button type="button" class="mxk-btn" id="mxp-b-r" style="background:#efe9ff!important;color:#3b1fb0!important;border:2px solid #7c4dff;font-weight:800;text-shadow:none">Meinen Verbrauch zurücksetzen</button></p><p class="mxk-small" id="mxp-b-m" style="margin:8px 0 0"></p>';
 	// Verbrauch dieses Monats pro Person
 	$rows = array();
 	foreach ( get_users( array( 'meta_key' => 'mxp_bud', 'fields' => array( 'ID', 'display_name' ), 'number' => 200 ) ) as $us ) {
