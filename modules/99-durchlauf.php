@@ -335,7 +335,8 @@ function mxdl_html( $uid ) {
 		$fenster = '<div class="mxdt-f" hidden><div class="mxdt-fb"><button type="button" class="mxdt-b c" data-a="fzu" aria-label="Fenster schließen">&#10005;</button><button type="button" class="mxdt-b b" data-a="ffertig">&#10003; Fertig, weiter</button><button type="button" class="mxdt-b c" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button></div>'
 			. '<iframe class="mxdt-fra" title="' . esc_attr( $x['t'] ) . '" data-src="' . esc_url( add_query_arg( 'dlf', '1', $x['u'] ) ) . '"></iframe><p class="mxdt-fl"><a data-a="weg" href="' . esc_url( add_query_arg( 'dl', '1', $x['u'] ) ) . '">Seite einzeln öffnen</a></p></div>';
 	}
-	return mxdl_css() . '<div class="mxdt"' . $wurzel . $attr . '>' . $kopf . $karte . mxdl_liste_html( $uid, $id ) . $fenster . '<div class="mxdt-flash" aria-hidden="true">&#10003;</div></div>' . mxdl_js() . mxdl_zeitzone_js();
+	$pl = function_exists( 'mxht_panel' ) ? mxht_panel( $uid, false, 'mxht' ) : '';
+	return mxdl_css() . '<div class="mxdt"' . $wurzel . $attr . '>' . $kopf . $karte . ( '' === $pl ? mxdl_liste_html( $uid, $id ) : '' ) . $fenster . '<div class="mxdt-flash" aria-hidden="true">&#10003;</div></div>' . ( '' !== $pl ? '<style>.mxdt-pl{margin:14px 0 0}.mxdt-pl p:has(>.mxdl-start){display:none!important}</style><div class="mxdt-pl">' . $pl . '</div>' : '' ) . mxdl_js() . mxdl_zeitzone_js();
 }
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'durchlauf' === $ans ? mxdl_html( $uid ) : $x; }, 10, 3 );
 
