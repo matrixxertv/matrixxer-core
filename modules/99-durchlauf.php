@@ -272,6 +272,25 @@ function mxdl_ende_html( $p, $ende ) {
 	return $h . '<a class="mxdt-b mxdt-zu ' . ( ( $p['nein'] || $p['lat'] ) ? 'c' : 'a' ) . '" href="' . esc_url( $ende ) . '" data-g="' . esc_url( $gross ) . '">Zur Übersicht</a><script>(function(){var a=document.querySelector(".mxdt-zu"),h=document.documentElement,b=document.body;if(a&&window.innerWidth>860&&!h.classList.contains("mxapp")&&!(b&&b.classList.contains("mxapp"))&&a.getAttribute("data-g")){a.href=a.getAttribute("data-g")}})();</script></div>';
 }
 
+// Kompakte Übersicht unter der Schrittkarte: was offen ist, zurückgestellt, erledigt (scrollt in eigenem Fenster)
+function mxdl_liste_html( $uid, $aktid ) {
+	if ( ! function_exists( 'mxht_items' ) ) { return ''; }
+	$l = mxdl_lauf( $uid ); $g = array( 'o' => array(), 's' => array(), 'e' => array() );
+	foreach ( mxht_items( $uid ) as $x ) {
+		$id = mxdl_id( $x );
+		if ( ! empty( $x['ok'] ) ) { $g['e'][] = $x; }
+		elseif ( in_array( $id, $l['nein'], true ) || in_array( $id, $l['lat'], true ) || in_array( $id, $l['sp'], true ) ) { $g['s'][] = $x; }
+		else { $g['o'][] = $x; }
+	}
+	$tt = array( 'o' => array( '&#9675;', 'Offen' ), 's' => array( '&#8635;', 'Später' ), 'e' => array( '&#10003;', 'Erledigt' ) );
+	$h = '<style>.mxdt-ls{margin:12px 0 0;border-top:1px solid #e0d9f7;padding-top:8px}.mxdt-ls>b{display:block;font-size:13px;color:#4b2fd0;margin:0 0 4px}.mxdt-lb{max-height:150px;overflow-y:auto;-webkit-overflow-scrolling:touch}.mxdt-lb h4{margin:8px 0 2px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6b6585}.mxdt-lb h4:first-child{margin-top:0}.mxdt-lb p{display:flex;gap:8px;margin:0;padding:5px 0;font-size:14px;border-top:1px solid #ece9f6}.mxdt-lb p i{flex:none;width:16px;font-style:normal;font-weight:800;color:#7c4dff}.mxdt-lb p.e{opacity:.55;text-decoration:line-through}.mxdt-lb p.jetzt{background:#e6e0fa;border-radius:8px;padding:5px 6px;font-weight:700;text-decoration:none;opacity:1}</style><div class="mxdt-ls"><b>Meine Liste</b><div class="mxdt-lb">';
+	foreach ( $g as $k => $li ) {
+		if ( ! $li ) { continue; }
+		$h .= '<h4>' . $tt[ $k ][1] . ' (' . count( $li ) . ')</h4>';
+		foreach ( $li as $x ) { $h .= '<p class="' . $k . ( mxdl_id( $x ) === $aktid ? ' jetzt' : '' ) . '"><i>' . ( mxdl_id( $x ) === $aktid ? '&#9654;' : $tt[ $k ][0] ) . '</i><span>' . esc_html( $x['t'] ) . '</span></p>'; }
+	}
+	return $h . '</div></div>';
+}
 function mxdl_html( $uid ) {
 	delete_user_meta( $uid, 'mxdl_aktiv' );
 	if ( ! function_exists( 'mxht_items' ) ) { return '<div class="mxk-card"><p>Der Durchlauf ist gerade nicht verfügbar.</p></div>'; }
@@ -316,7 +335,7 @@ function mxdl_html( $uid ) {
 		$fenster = '<div class="mxdt-f" hidden><div class="mxdt-fb"><button type="button" class="mxdt-b c" data-a="fzu" aria-label="Fenster schließen">&#10005;</button><button type="button" class="mxdt-b b" data-a="ffertig">&#10003; Fertig, weiter</button><button type="button" class="mxdt-b c" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button></div>'
 			. '<iframe class="mxdt-fra" title="' . esc_attr( $x['t'] ) . '" data-src="' . esc_url( add_query_arg( 'dlf', '1', $x['u'] ) ) . '"></iframe><p class="mxdt-fl"><a data-a="weg" href="' . esc_url( add_query_arg( 'dl', '1', $x['u'] ) ) . '">Seite einzeln öffnen</a></p></div>';
 	}
-	return mxdl_css() . '<div class="mxdt"' . $wurzel . $attr . '>' . $kopf . $karte . $fenster . '<div class="mxdt-flash" aria-hidden="true">&#10003;</div></div>' . mxdl_js() . mxdl_zeitzone_js();
+	return mxdl_css() . '<div class="mxdt"' . $wurzel . $attr . '>' . $kopf . $karte . mxdl_liste_html( $uid, $id ) . $fenster . '<div class="mxdt-flash" aria-hidden="true">&#10003;</div></div>' . mxdl_js() . mxdl_zeitzone_js();
 }
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'durchlauf' === $ans ? mxdl_html( $uid ) : $x; }, 10, 3 );
 
