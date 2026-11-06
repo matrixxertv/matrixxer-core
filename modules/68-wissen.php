@@ -672,6 +672,7 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 		$nm0 = mxzt_name() ?: 'die Person'; $ers = function ( $x ) use ( &$ers, $nm0 ) { if ( is_string( $x ) ) { return str_replace( '{{NAME}}', $nm0, $x ); } if ( is_array( $x ) ) { foreach ( $x as $k => $v ) { $x[ $k ] = $ers( $v ); } } return $x; };
 		$system = $ers( $system ); $messages = $ers( $messages );
 	}
+	if ( function_exists( 'mxp_bud_pruefen' ) ) { $bm = mxp_bud_pruefen( $tag ); if ( '' !== $bm ) { return array( false, $bm ); } } // KI-Monatsbudget pro Person
 	$s = get_option( 'ytab_settings', array() ); $key = is_array( $s ) && ! empty( $s['claude_api_key'] ) ? $s['claude_api_key'] : '';
 	if ( '' === $key && defined( 'MX_CLAUDE_API_KEY' ) ) { $key = trim( (string) MX_CLAUDE_API_KEY ); }
 	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Matrixxer Core → Zugangsdaten, oder YouTube-Beiträge → Keys & Verbindung).' ); }

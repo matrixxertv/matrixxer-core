@@ -451,7 +451,7 @@ function mxdk_pane( $uid ) {
 		. '<p class="mxdl-m" id="mxdl-sv"></p>'
 		. '<p class="mxdl-hint">Nach jedem Schritt wird automatisch gespeichert: Trigger, Aspektwechsel, Glaubenssatz, Selbsterkenntnis und Integration erscheinen sofort in deinen Reitern, verknüpft miteinander. Zusätzlich liegt alles im Protokoll.</p></div>';
 	$prot = '<div class="mxbo-card"><div class="mxdl-kopf"><b>📜 Meine Durchläufe</b></div><div id="mxdl-liste"></div></div>';
-	return mxdk_css() . '<div class="mxbo-pane" data-t="durchlauf"><span class="mxdl-badge">🔒 Test: nur für Administratoren sichtbar</span>' . $sub
+	return mxdk_css() . '<div class="mxbo-pane" data-t="durchlauf"><span class="mxdl-badge">🔒 Test: nur für Administratoren sichtbar</span>' . ( function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' ) . $sub
 		. '<div class="mxbo-sp" data-s="eintragen">' . $chat . '</div><div class="mxbo-sp" data-s="protokoll">' . $prot . '</div></div>' . mxdk_js( $init );
 }
 add_filter( 'mxbo_nav_extra', function ( $h, $uid = 0 ) { return mxdk_ok() ? $h . '<button type="button" data-t="durchlauf">🧭 Durchlauf</button>' : $h; }, 10, 2 );

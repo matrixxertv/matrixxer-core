@@ -29,6 +29,7 @@ function mxp_kosten_log( $tag, $u ) {
 	}
 	if ( ! isset( $o['seit'] ) ) { $o['seit'] = wp_date( 'Y-m-d' ); }
 	update_option( 'mxp_kosten', $o, false );
+	if ( function_exists( 'mxp_bud_zaehlen' ) ) { mxp_bud_zaehlen( $tag, $d ); }
 }
 function mxp_betrag( $x ) {
 	$p = mxp_preise();
@@ -38,10 +39,91 @@ function mxp_usd( $v ) {
 	if ( $v > 0 && $v < 0.01 ) { return '< 0,01 $'; }
 	return number_format( $v, 2, ',', '.' ) . ' $';
 }
+
+// ---------------------------------------------------------------------------
+// KI-Monatsbudget pro Person (gemeinsam fuer alle Portal-Bereiche)
+// Zaehlt die echten Kosten jeder Antwort pro Person und Kalendermonat. Ist das Budget aufgebraucht, antwortet die KI bis zum 1. des naechsten Monats nicht mehr.
+// Standard: aus. Die Admin-Person ist ausgenommen, ausser sie schaltet "Auch fuer mich pruefen" ein (Test).
+// ---------------------------------------------------------------------------
+function mxp_bud_tags() { return array( 'wissen', 'wandel', 'klartraum', 'stress', 'durchlauf', 'astral', 'dissoziation' ); }
+function mxp_bud_einst() { $e = get_option( 'mxp_bud', array() ); $e = is_array( $e ) ? $e : array(); return array( 'aktiv' => ! empty( $e['aktiv'] ) ? 1 : 0, 'usd' => isset( $e['usd'] ) && (float) $e['usd'] > 0 ? (float) $e['usd'] : 15.0, 'test' => ! empty( $e['test'] ) ? 1 : 0 ); }
+function mxp_bud_gilt( $uid = 0 ) {
+	$uid = $uid ?: get_current_user_id(); if ( $uid < 1 ) { return false; }
+	$e = mxp_bud_einst(); if ( ! $e['aktiv'] ) { return false; }
+	return user_can( $uid, 'manage_options' ) ? (bool) $e['test'] : true;
+}
+function mxp_bud_verbrauch( $uid ) {
+	$m = wp_date( 'Y-m' ); $b = get_user_meta( $uid, 'mxp_bud', true );
+	return ( is_array( $b ) && ( $b['m'] ?? '' ) === $m ) ? (float) ( $b['usd'] ?? 0 ) : 0.0;
+}
+function mxp_bud_zaehlen( $tag, $d ) {
+	$uid = get_current_user_id(); if ( $uid < 1 || ! in_array( $tag, mxp_bud_tags(), true ) ) { return; }
+	$m = wp_date( 'Y-m' ); $b = get_user_meta( $uid, 'mxp_bud', true ); $b = ( is_array( $b ) && ( $b['m'] ?? '' ) === $m ) ? $b : array( 'm' => $m, 'usd' => 0, 't' => array() );
+	$v = mxp_betrag( $d ); $b['usd'] = (float) $b['usd'] + $v; $b['t'][ $tag ] = (float) ( $b['t'][ $tag ] ?? 0 ) + $v;
+	update_user_meta( $uid, 'mxp_bud', $b );
+}
+// Leer = die KI darf antworten. Sonst der Text fuer die Person.
+function mxp_bud_pruefen( $tag ) {
+	if ( ! in_array( $tag, mxp_bud_tags(), true ) || ! mxp_bud_gilt() ) { return ''; }
+	$e = mxp_bud_einst(); if ( mxp_bud_verbrauch( get_current_user_id() ) < $e['usd'] ) { return ''; }
+	$next = date_i18n( 'j. F', strtotime( 'first day of next month', current_time( 'timestamp' ) ) );
+	return 'Dein KI-Guthaben für diesen Monat ist aufgebraucht. Am ' . $next . ' geht es weiter. Alles bisher Festgehaltene ist gespeichert.';
+}
+function mxp_bud_balken() {
+	if ( ! is_user_logged_in() ) { return ''; }
+	$uid = get_current_user_id(); $adm = user_can( $uid, 'manage_options' ); $e = mxp_bud_einst();
+	if ( ! $adm && ! $e['aktiv'] ) { return ''; }
+	$gilt = mxp_bud_gilt( $uid ); $used = mxp_bud_verbrauch( $uid ); $pct = $e['usd'] > 0 ? min( 100, max( 0, round( $used / $e['usd'] * 100 ) ) ) : 0; $rest = 100 - $pct;
+	$farbe = $rest <= 10 ? '#d64545' : ( $rest <= 30 ? '#e0a02b' : '#4caf7d' );
+	$next = date_i18n( 'j. F', strtotime( 'first day of next month', current_time( 'timestamp' ) ) );
+	$h = '<style>.mxp-bud{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#f3f0ff;border:1px solid #d9d0ff;color:#241a4d}.mxp-bud b{font-size:14px}.mxp-bud small{display:block;margin-top:4px;font-size:12.5px;opacity:.8}.mxp-bud .ba{height:9px;border-radius:99px;background:#e1dbf7;margin-top:7px;overflow:hidden}.mxp-bud .ba i{display:block;height:100%;border-radius:99px}</style>';
+	$h .= '<div class="mxp-bud"><b>🔋 KI-Guthaben diesen Monat: noch ' . (int) $rest . ' %</b><div class="ba"><i style="width:' . (int) $rest . '%;background:' . $farbe . '"></i></div>';
+	if ( $gilt && $rest <= 10 ) { $h .= '<small>Fast aufgebraucht. Am ' . esc_html( $next ) . ' ist es wieder voll.</small>'; }
+	elseif ( $gilt ) { $h .= '<small>Gilt gemeinsam für alle Portal-Bereiche. Am ' . esc_html( $next ) . ' ist es wieder voll.</small>'; }
+	if ( $adm ) { $h .= '<small>' . ( $e['aktiv'] && $e['test'] ? 'Test für dich aktiv' : ( $e['aktiv'] ? 'Als Administratorin hast du kein Limit' : 'Vorschau, das Budget ist noch ausgeschaltet' ) ) . ' · verbraucht ' . esc_html( mxp_usd( $used ) ) . ' von ' . esc_html( mxp_usd( $e['usd'] ) ) . '</small>'; }
+	return $h . '</div>';
+}
+add_action( 'wp_ajax_mxp_bud_save', function () {
+	check_ajax_referer( 'mxp_bud', 'n' ); if ( ! mxp_ok() ) { wp_send_json_error( 'Nur für die Administratorin.' ); }
+	$usd = round( (float) str_replace( ',', '.', (string) ( $_POST['usd'] ?? '' ) ), 2 ); if ( $usd < 1 ) { $usd = 1; } if ( $usd > 500 ) { $usd = 500; }
+	update_option( 'mxp_bud', array( 'aktiv' => ! empty( $_POST['aktiv'] ) ? 1 : 0, 'usd' => $usd, 'test' => ! empty( $_POST['test'] ) ? 1 : 0 ), false );
+	wp_send_json_success( 'Gespeichert.' );
+} );
+add_action( 'wp_ajax_mxp_bud_reset', function () {
+	check_ajax_referer( 'mxp_bud', 'n' ); if ( ! mxp_ok() ) { wp_send_json_error( 'Nur für die Administratorin.' ); }
+	delete_user_meta( get_current_user_id(), 'mxp_bud' ); wp_send_json_success( 'Dein Verbrauch ist zurückgesetzt.' );
+} );
+function mxp_bud_admin_html() {
+	$e = mxp_bud_einst(); $n = wp_create_nonce( 'mxp_bud' ); $u = admin_url( 'admin-ajax.php' ); $m = wp_date( 'Y-m' );
+	$h = '<div class="mxk-card" id="mxp-budk"><h3>🔋 KI-Monatsbudget pro Person</h3><p class="mxk-small">Gemeinsames Budget für alle Portal-Bereiche (Wissens-KI, Wandel, Klartraum, Durchlauf, Ruhepol, später Astral und Dissoziation). Ist es aufgebraucht, pausiert die KI bis zum 1. des nächsten Monats. Die Person sieht nur Prozent, keine Dollar.</p>';
+	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-a"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Budget einschalten</label>';
+	$h .= '<label style="display:block;margin:8px 0">Budget pro Person und Monat (US-Dollar) <input type="text" id="mxp-b-u" inputmode="decimal" value="' . esc_attr( number_format( $e['usd'], 2, ',', '' ) ) . '" style="width:90px;margin-left:8px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label>';
+	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-t"' . ( $e['test'] ? ' checked' : '' ) . '> Auch für mich als Admin prüfen (zum Testen)</label>';
+	$h .= '<p style="margin:10px 0 0"><button type="button" class="mxk-btn" id="mxp-b-s">Speichern</button> <button type="button" class="mxk-btn" id="mxp-b-r" style="background:#efe9ff;color:#4b2fd0">Meinen Verbrauch zurücksetzen</button></p><p class="mxk-small" id="mxp-b-m" style="margin:8px 0 0"></p>';
+	// Verbrauch dieses Monats pro Person
+	$rows = array();
+	foreach ( get_users( array( 'meta_key' => 'mxp_bud', 'fields' => array( 'ID', 'display_name' ), 'number' => 200 ) ) as $us ) {
+		$b = get_user_meta( $us->ID, 'mxp_bud', true ); if ( ! is_array( $b ) || ( $b['m'] ?? '' ) !== $m ) { continue; }
+		$rows[] = array( $us->display_name, (float) $b['usd'], (array) ( $b['t'] ?? array() ) );
+	}
+	usort( $rows, function ( $a, $b ) { return $b[1] <=> $a[1]; } );
+	if ( $rows ) {
+		$nm = mxp_tags(); $h .= '<div class="mxp-tab"><b>Verbrauch diesen Monat</b>';
+		foreach ( array_slice( $rows, 0, 20 ) as $r ) {
+			$pc = $e['usd'] > 0 ? round( $r[1] / $e['usd'] * 100 ) : 0; $t = array(); arsort( $r[2] );
+			foreach ( $r[2] as $k => $v ) { $t[] = ( $nm[ $k ] ?? $k ) . ' ' . mxp_usd( $v ); }
+			$h .= '<div class="mxp-z" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) minmax(0,.6fr)"><span>' . esc_html( $r[0] ) . '<br><small style="opacity:.7">' . esc_html( implode( ' · ', array_slice( $t, 0, 4 ) ) ) . '</small></span><span>' . esc_html( mxp_usd( $r[1] ) ) . '</span><span>' . (int) $pc . ' %</span></div>';
+		}
+		$h .= '</div>';
+	}
+	$h .= '<script>(function(){var U=' . wp_json_encode( $u ) . ',N=' . wp_json_encode( $n ) . ';function $(i){return document.getElementById(i)}function post(a,f,cb){var x=new FormData();x.append("action",a);x.append("n",N);for(var k in f)x.append(k,f[k]);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){$("mxp-b-m").textContent=(j&&j.data)||"";if(j&&j.success&&cb)cb()}).catch(function(){$("mxp-b-m").textContent="Das hat nicht geklappt."})}'
+		. 'var s=$("mxp-b-s"),r=$("mxp-b-r");if(s)s.onclick=function(){post("mxp_bud_save",{usd:$("mxp-b-u").value,aktiv:$("mxp-b-a").checked?1:"",test:$("mxp-b-t").checked?1:""})};if(r)r.onclick=function(){post("mxp_bud_reset",{},function(){})}})();</script></div>';
+	return $h;
+}
 function mxp_kosten_html() {
 	$o = get_option( 'mxp_kosten', array() ); if ( ! is_array( $o ) ) { $o = array(); }
 	$m = wp_date( 'Y-m' ); $leer = array( 0, 0, 0, 0, 0 );
-	$h = '<div class="mxk-card mxp-kosten"><h3>Kostenzähler (KI)</h3><p class="mxk-small">Was die KI-Aufrufe bei Anthropic bisher gekostet haben, in US-Dollar. Gezählt wird mit den echten Verbrauchsdaten jeder Antwort.</p><div class="mxp-tab"><div class="mxp-z mxp-kopf"><span></span><span>Dieser Monat</span><span>Insgesamt</span><span>Antworten</span></div>';
+	$h = mxp_bud_admin_html() . '<div class="mxk-card mxp-kosten"><h3>Kostenzähler (KI)</h3><p class="mxk-small">Was die KI-Aufrufe bei Anthropic bisher gekostet haben, in US-Dollar. Gezählt wird mit den echten Verbrauchsdaten jeder Antwort.</p><div class="mxp-tab"><div class="mxp-z mxp-kopf"><span></span><span>Dieser Monat</span><span>Insgesamt</span><span>Antworten</span></div>';
 	$sm = 0; $sg = 0; $sn = 0;
 	foreach ( mxp_tags() as $t => $n ) {
 		$a = $o[ $m ][ $t ] ?? $leer; $g = $o['gesamt'][ $t ] ?? $leer; $va = mxp_betrag( $a ); $vg = mxp_betrag( $g ); $sm += $va; $sg += $vg; $sn += $g[4];
@@ -89,7 +171,7 @@ function mxp_mini( $aktiv ) {
 	);
 	$o = mxp_css() . '<nav class="mxp-mini" aria-label="Portal">';
 	foreach ( $t as $k => $x ) { $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[2] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . $x[0] . '</i>' . esc_html( $x[1] ) . '</a>'; }
-	return $o . '</nav>';
+	return $o . '</nav>' . mxp_bud_balken();
 }
 
 // Startseite des Portals: goldene Leiste (AI-Mind) und vier Kacheln
@@ -110,6 +192,7 @@ function mxp_start_html() {
 		. '.mxp-g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 16px}.mxp-k{display:flex;flex-direction:column;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:22px 20px;color:#fff!important;text-decoration:none!important;min-height:180px}.mxp-k .i{font-size:34px;line-height:1;margin-bottom:10px}.mxp-k b{font-size:1.2rem;color:#fff;line-height:1.25}.mxp-k b small{display:block;font-size:.85rem;font-weight:600;opacity:.75;margin-top:2px}.mxp-k .t{margin:8px 0 12px;color:#fff;opacity:.85;font-size:.95rem;line-height:1.45}.mxp-k em{margin-top:auto;align-self:flex-start;font-style:normal;font-weight:700;font-size:.85rem;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;color:#fff}'
 		. '@media(max-width:520px){.mxp-k{padding:16px 14px;min-height:160px}.mxp-k b{font-size:1.05rem}.mxp-k .t{font-size:.88rem}.mxp-gold{padding:14px 16px}}</style>';
 	$h .= '<h2 class="mxco-titel">&#129517; Portal</h2>';
+	$h .= mxp_bud_balken();
 	$h .= '<div class="mxp-g4">';
 	foreach ( $k as $x ) {
 		$in = '<span class="i">' . $x[1] . '</span><b>' . esc_html( $x[2] ) . ( '' !== $x[3] ? '<small>' . esc_html( $x[3] ) . '</small>' : '' ) . '</b><span class="t">' . esc_html( $x[4] ) . '</span><em>' . esc_html( $x[5] ) . '</em>';
