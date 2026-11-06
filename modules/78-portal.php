@@ -30,6 +30,16 @@ function mxp_kosten_log( $tag, $u ) {
 	if ( ! isset( $o['seit'] ) ) { $o['seit'] = wp_date( 'Y-m-d' ); }
 	update_option( 'mxp_kosten', $o, false );
 	if ( function_exists( 'mxp_bud_zaehlen' ) ) { mxp_bud_zaehlen( $tag, $d ); }
+	if ( function_exists( 'mxp_cstat' ) ) { mxp_cstat( $tag, $d ); }
+}
+// Sparmodus: wechselnder Kontext steht hinter dem Gespraech, damit der Verlauf zwischengespeichert werden kann (standardmaessig an)
+function mxp_spar_an() { return '0' !== (string) get_option( 'mxp_spar', '1' ); }
+// Messung: Kosten und Zwischenspeicher-Anteil getrennt fuer "mit Sparmodus" (ab Einfuehrung), der Rest ("bisher") ergibt sich aus dem Gesamtzaehler
+function mxp_cstat( $tag, $d ) {
+	if ( ! mxp_spar_an() ) { return; }
+	$c = get_option( 'mxp_cstat', array() ); $c = is_array( $c ) ? $c : array(); $x = isset( $c['t'][ $tag ] ) ? $c['t'][ $tag ] : array( 0, 0, 0, 0, 0 );
+	foreach ( $d as $i => $v ) { $x[ $i ] += $v; } $x[4] += 1; $c['t'][ $tag ] = $x; if ( empty( $c['seit'] ) ) { $c['seit'] = wp_date( 'Y-m-d' ); }
+	update_option( 'mxp_cstat', $c, false );
 }
 function mxp_betrag( $x ) {
 	$p = mxp_preise();
@@ -87,6 +97,7 @@ add_action( 'wp_ajax_mxp_bud_save', function () {
 	check_ajax_referer( 'mxp_bud', 'n' ); if ( ! mxp_ok() ) { wp_send_json_error( 'Nur für die Administratorin.' ); }
 	$usd = round( (float) str_replace( ',', '.', (string) ( $_POST['usd'] ?? '' ) ), 2 ); if ( $usd < 1 ) { $usd = 1; } if ( $usd > 500 ) { $usd = 500; }
 	update_option( 'mxp_bud', array( 'aktiv' => ! empty( $_POST['aktiv'] ) ? 1 : 0, 'usd' => $usd, 'test' => ! empty( $_POST['test'] ) ? 1 : 0 ), false );
+	update_option( 'mxp_spar', ! empty( $_POST['spar'] ) ? '1' : '0', false );
 	wp_send_json_success( 'Gespeichert.' );
 } );
 add_action( 'wp_ajax_mxp_bud_reset', function () {
@@ -99,6 +110,7 @@ function mxp_bud_admin_html() {
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-a"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Budget einschalten</label>';
 	$h .= '<label style="display:block;margin:8px 0">Budget pro Person und Monat (US-Dollar) <input type="text" id="mxp-b-u" inputmode="decimal" value="' . esc_attr( number_format( $e['usd'], 2, ',', '' ) ) . '" style="width:90px;margin-left:8px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label>';
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-t"' . ( $e['test'] ? ' checked' : '' ) . '> Auch für mich als Admin prüfen (zum Testen)</label>';
+	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" id="mxp-b-p"' . ( mxp_spar_an() ? ' checked' : '' ) . '> Sparmodus (bessere Zwischenspeicherung, senkt die KI-Kosten)</label>';
 	$h .= '<p style="margin:10px 0 0"><button type="button" class="mxk-btn" id="mxp-b-s">Speichern</button> <button type="button" class="mxk-btn" id="mxp-b-r" style="background:#efe9ff!important;color:#3b1fb0!important;border:2px solid #7c4dff;font-weight:800;text-shadow:none">Meinen Verbrauch zurücksetzen</button></p><p class="mxk-small" id="mxp-b-m" style="margin:8px 0 0"></p>';
 	// Verbrauch dieses Monats pro Person
 	$rows = array();
@@ -117,7 +129,7 @@ function mxp_bud_admin_html() {
 		$h .= '</div>';
 	}
 	$h .= '<script>(function(){var U=' . wp_json_encode( $u ) . ',N=' . wp_json_encode( $n ) . ';function $(i){return document.getElementById(i)}function post(a,f,cb){var x=new FormData();x.append("action",a);x.append("n",N);for(var k in f)x.append(k,f[k]);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){$("mxp-b-m").textContent=(j&&j.data)||"";if(j&&j.success&&cb)cb()}).catch(function(){$("mxp-b-m").textContent="Das hat nicht geklappt."})}'
-		. 'var s=$("mxp-b-s"),r=$("mxp-b-r");if(s)s.onclick=function(){post("mxp_bud_save",{usd:$("mxp-b-u").value,aktiv:$("mxp-b-a").checked?1:"",test:$("mxp-b-t").checked?1:""})};if(r)r.onclick=function(){post("mxp_bud_reset",{},function(){})}})();</script></div>';
+		. 'var s=$("mxp-b-s"),r=$("mxp-b-r");if(s)s.onclick=function(){post("mxp_bud_save",{usd:$("mxp-b-u").value,aktiv:$("mxp-b-a").checked?1:"",test:$("mxp-b-t").checked?1:"",spar:$("mxp-b-p").checked?1:""})};if(r)r.onclick=function(){post("mxp_bud_reset",{},function(){})}})();</script></div>';
 	return $h;
 }
 function mxp_kosten_html() {
@@ -142,6 +154,15 @@ function mxp_kosten_html() {
 	$h .= '<div class="mxp-z"><span>Durchlauf: Ø pro Start</span><span></span><span>' . ( $dl > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dl ) ) : 'noch keine Daten' ) . '</span><span>' . $dl . '</span></div>';
 	$h .= '<div class="mxp-z"><span>Durchlauf: Ø pro KI-Antwort</span><span></span><span>' . ( $dg[4] > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dg[4] ) ) : 'noch keine Daten' ) . '</span><span>' . (int) $dg[4] . '</span></div>';
 	$h .= '<div class="mxp-z"><span>Ruhepol: Ø pro KI-Aufruf</span><span></span><span>' . ( $rg[4] > 0 ? esc_html( mxp_usd( mxp_betrag( $rg ) / $rg[4] ) ) : 'noch keine Daten' ) . '</span><span>' . (int) $rg[4] . '</span></div></div>';
+	// Vergleich: bisher (ohne Sparmodus) gegen mit Sparmodus, je Antwort und Anteil aus dem Zwischenspeicher
+	$cs = get_option( 'mxp_cstat', array() ); $cs = is_array( $cs ) ? $cs : array();
+	$h .= '<div class="mxp-tab"><b>Sparmodus: Kosten je Antwort und Zwischenspeicher-Anteil</b><div class="mxp-z mxp-kopf"><span></span><span>Bisher</span><span>Mit Sparmodus</span><span>Antw.</span></div>';
+	foreach ( array( 'durchlauf' => 'Durchlauf', 'wandel' => 'Wandel (Alma)', 'klartraum' => 'Klartraum (Luna)' ) as $t => $nm ) {
+		$g = $o['gesamt'][ $t ] ?? $leer; $nw = $cs['t'][ $t ] ?? $leer; $alt = array(); foreach ( $g as $i => $v ) { $alt[ $i ] = max( 0, $v - $nw[ $i ] ); }
+		$f = function ( $x ) { $in = $x[0] + $x[2] + $x[3]; return $x[4] > 0 ? mxp_usd( mxp_betrag( $x ) / $x[4] ) . ' · ' . ( $in > 0 ? round( 100 * $x[2] / $in ) : 0 ) . ' %' : 'noch keine Daten'; };
+		$h .= '<div class="mxp-z"><span>' . esc_html( $nm ) . '</span><span>' . esc_html( $f( $alt ) ) . '</span><span>' . esc_html( $f( $nw ) ) . '</span><span>' . (int) $nw[4] . '</span></div>';
+	}
+	$h .= '<p class="mxk-small" style="margin:6px 0 0">Je Spalte: Kosten pro KI-Antwort · Anteil der Eingabe, der günstig aus dem Zwischenspeicher gelesen wurde. Je höher der Anteil, desto weniger kostet eine Antwort. „Mit Sparmodus“ zählt ab der Einführung' . ( ! empty( $cs['seit'] ) ? ' (' . esc_html( date_i18n( 'j. F', strtotime( $cs['seit'] . ' 12:00' ) ) ) . ')' : '' ) . '.</p></div>';
 	return $h . '<p class="mxk-small">Gezählt seit ' . esc_html( $seit ) . '. Das ist eine Berechnung mit dem Preis von Sonnet 5 (2 $ pro Million Eingabe-Token, 10 $ pro Million Ausgabe-Token). Maßgeblich ist immer die Rechnung in deinem Anthropic-Konto.</p></div>';
 }
 

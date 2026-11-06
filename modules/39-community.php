@@ -849,7 +849,9 @@ function mxzt_vor( $sek ) {
 // Verlauf -> Nachrichtenliste für die KI. Ihre Nachrichten bekommen den Zeitpunkt vorangestellt (nur für die KI).
 function mxzt_msgs( $h, $n, $uid = 0 ) {
 	$m = array();
-	foreach ( array_slice( (array) $h, -$n ) as $x ) {
+	// Fenster rutscht in Schritten von 8 Nachrichten statt bei jeder Antwort: so bleibt der Anfang gleich und der Zwischenspeicher greift
+	$h = (array) $h; $t = count( $h ); $st = $t > $n ? (int) ( ceil( ( $t - $n ) / 8 ) * 8 ) : 0;
+	foreach ( array_slice( $h, $st ) as $x ) {
 		if ( ! isset( $x['r'], $x['t'] ) || ! in_array( $x['r'], array( 'u', 'a' ), true ) ) { continue; }
 		$t = (string) $x['t']; if ( 'u' === $x['r'] && ! empty( $x['ts'] ) ) { $t = '[' . mxzt_fmt( $x['ts'], $uid ) . '] ' . $t; }
 		$m[] = array( 'role' => 'u' === $x['r'] ? 'user' : 'assistant', 'content' => $t );

@@ -287,7 +287,8 @@ function mxdk_runde( $uid, $s, $text ) {
 	$lim = mxdk_tag_pruefen( $uid, '' === $text && empty( $s['msgs'] ) ); if ( '' !== $lim ) { return array( false, $lim ); }
 	$msgs = (array) $s['msgs']; if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
 	$api = array( array( 'role' => 'user', 'content' => 'Ich möchte einen Durchlauf beginnen.' ) );
-	foreach ( array_slice( $msgs, -16 ) as $m ) {
+	$mt = count( $msgs ); $ms = $mt > 16 ? (int) ( ceil( ( $mt - 16 ) / 8 ) * 8 ) : 0; // Fenster rutscht in 8er-Schritten (Zwischenspeicher)
+	foreach ( array_slice( $msgs, $ms ) as $m ) {
 		if ( 'a' === $m['r'] && ! preg_match( '/[\p{L}\p{N}]{3}/u', (string) $m['t'] ) ) { continue; } // frühere leere Antworten (nur "…") nicht mehr mitschicken, sonst macht die KI damit weiter
 		$api[] = array( 'role' => 'u' === $m['r'] ? 'user' : 'assistant', 'content' => (string) $m['t'] );
 	}

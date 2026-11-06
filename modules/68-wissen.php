@@ -681,8 +681,14 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 	if ( is_array( $system ) ) {
 		$fix = (string) ( $system[0] ?? '' ); $var = trim( (string) ( $system[1] ?? '' ) );
 		$system = array( array( 'type' => 'text', 'text' => $fix, 'cache_control' => array( 'type' => 'ephemeral' ) ) );
-		if ( '' !== $var ) { $system[] = array( 'type' => 'text', 'text' => $var ); }
 		$n = count( $messages );
+		// Sparmodus: der wechselnde Teil (Uhrzeit, Stand, Zaehler) steht HINTER dem Gespraech in der letzten Nachricht, nicht davor im System-Text.
+		// Nur so bleibt der Anfang (fester Text + bisheriger Verlauf) bei jeder Antwort gleich und kann guenstig aus dem Zwischenspeicher gelesen werden.
+		if ( '' !== $var ) {
+			if ( function_exists( 'mxp_spar_an' ) && mxp_spar_an() && $n >= 1 && 'user' === ( $messages[ $n - 1 ]['role'] ?? '' ) && is_string( $messages[ $n - 1 ]['content'] ?? null ) ) {
+				$messages[ $n - 1 ]['content'] .= "\n\n[AKTUELLER STAND VOM SYSTEM. Die Person sieht diesen Block nicht und er ist nicht Teil ihrer Nachricht. Nutze ihn als Wissen und Anweisung für deine nächste Antwort, zitiere ihn nicht:\n" . $var . "\n]";
+			} else { $system[] = array( 'type' => 'text', 'text' => $var ); }
+		}
 		if ( $n >= 2 && is_string( $messages[ $n - 2 ]['content'] ?? null ) ) {
 			$messages[ $n - 2 ]['content'] = array( array( 'type' => 'text', 'text' => $messages[ $n - 2 ]['content'], 'cache_control' => array( 'type' => 'ephemeral' ) ) );
 		}
@@ -764,7 +770,7 @@ add_action( 'wp_ajax_mxw_frage', function () {
 	$privat = '' !== $traum ? "PRIVATES TRAUMPROTOKOLL NUR DIESER PERSON (nicht als öffentlichen Artikel behandeln, nicht zitieren als Quelle, nur mitdenken):\n" . mb_substr( $traum, 0, 800 ) . "\n\n" : '';
 	$pflicht = $qu ? "In den Auszügen stehen echte Links. Nenne mindestens zwei mit vollem https-Link und einem wörtlichen Zitat. Sag nicht, du hättest keine Links." : "Keine Auszüge gefunden. Keine Blog-Kategorien als Ersatz nennen.";
 	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "TEXTAUSZÜGE:\n\n" . $ctx : "TEXTAUSZÜGE: (keine passenden gefunden)\n\n" ) . $privat . "FRAGE: " . $q . "\n\n" . $pflicht . "\nAntworte jetzt direkt als wir. Keine Vorworte, keine Ablehnung unserer Themen, keine Disclaimer." );
-	list( $ok, $txt ) = mxw_claude( mxw_system(), $msgs );
+	list( $ok, $txt ) = mxw_claude( array( mxw_system(), '' ), $msgs ); // als Liste, damit der feste Text zwischengespeichert wird
 	if ( ! $ok ) { wp_send_json_error( $txt ); }
 	preg_match_all( '/\[(\d+)\]/', $txt, $m ); $used = array(); $seen = array();
 	foreach ( array_unique( array_map( 'intval', $m[1] ) ) as $nr ) {
