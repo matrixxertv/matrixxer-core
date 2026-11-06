@@ -292,6 +292,8 @@ function mxa_start_neu( $uid ) {
 		$chh = '<a class="mxn-ch3"' . ( '' !== $cu ? ' href="' . esc_url( $cu ) . '"' : '' ) . '><small>Wochen&shy;challenge</small><div class="rg" style="--p:' . (int) min( 100, $st['pct'] ) . '"><span>' . (int) $st['pct'] . '%</span></div><b>' . esc_html( $tt ) . '</b><em>' . (int) $st['summe'] . ' / ' . (int) $c['ziel'] . '</em></a>';
 	}
 	$h .= '<div class="mxn-pan">' . $zsh . '<div class="mxn-duo' . ( '' === $chh ? ' solo' : '' ) . '">' . ( '' !== $ht[0] ? $ht[0] : '' ) . $chh . '</div>' . $ht[1] . '</div>';
+	// Handy-Browser: Jonathans Blog bleibt unten sichtbar; in der App gibt es ihn über die untere Leiste
+	if ( ! mxa_ist_app() && function_exists( 'mxa_blog_panel' ) ) { $bp = mxa_blog_panel(); if ( '' !== $bp ) { $h .= '<style>body.mxapp .mxn-blog{display:none!important}.mxn-blog{margin-top:4px}</style><div class="mxn-blog">' . mxa_blog_css2() . mxa_entdecken_css() . $bp . '</div>'; } }
 	return $h . ( function_exists( 'mxan_karte' ) ? mxan_karte() : '' ) . '</div>';
 }
 function mxa_css_neu() {
