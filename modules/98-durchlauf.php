@@ -18,6 +18,12 @@ function mxdk_ok() {
 	return is_user_logged_in() && current_user_can( 'manage_options' ) && function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_aspekte' ) && function_exists( 'mxbo_glaub_themen' ) && function_exists( 'mxbo_t_speichern' ) && function_exists( 'mxw_claude' );
 }
 // Felder, die die KI aus dem Gespräch festhält (Schlüssel => [Beschriftung, maximale Länge])
+// Beendet: von der KI gemeldet oder im Abschluss sind Belastung danach, Mitnehmen und Loslassen festgehalten
+function mxdk_beendet( $s ) {
+	if ( ! empty( $s['fertig'] ) ) { return true; }
+	$d = (array) ( $s['daten'] ?? array() );
+	return 'abschluss' === ( $s['ph'] ?? '' ) && '' !== trim( (string) ( $d['staerke_nach'] ?? '' ) ) && '' !== trim( (string) ( $d['mitnehmen'] ?? '' ) ) && '' !== trim( (string) ( $d['loslassen'] ?? '' ) );
+}
 function mxdk_felder() {
 	return array(
 		'staerke_vor' => array( '📈 Belastung am Anfang (0 bis 10)', 2 ), 'koerper' => array( '🫀 Im Körper', 200 ),
@@ -76,7 +82,7 @@ function mxdk_heil_text( $s ) {
 }
 function mxdk_pub( $s ) {
 	$r = is_array( $s['ref'] ?? null ) ? $s['ref'] : array();
-	return array( 'id' => (string) $s['id'], 'msgs' => array_values( (array) ( $s['msgs'] ?? array() ) ), 'daten' => (object) (array) ( $s['daten'] ?? array() ), 'vs' => array_values( (array) ( $s['vs'] ?? array() ) ), 'fertig' => ! empty( $s['fertig'] ) ? 1 : 0, 'titel' => mxdk_titel( $s ), 'ph' => isset( mxdk_sektionen()[ $s['ph'] ?? '' ] ) ? $s['ph'] : 'ankommen', 'rest' => max( 0, mxdk_max_u() - mxdk_nu( $s ) ),
+	return array( 'id' => (string) $s['id'], 'msgs' => array_values( (array) ( $s['msgs'] ?? array() ) ), 'daten' => (object) (array) ( $s['daten'] ?? array() ), 'vs' => array_values( (array) ( $s['vs'] ?? array() ) ), 'fertig' => mxdk_beendet( $s ) ? 1 : 0, 'titel' => mxdk_titel( $s ), 'ph' => isset( mxdk_sektionen()[ $s['ph'] ?? '' ] ) ? $s['ph'] : 'ankommen', 'rest' => max( 0, mxdk_max_u() - mxdk_nu( $s ) ),
 		'fest' => array( 't' => ! empty( $r['td'] ) ? 1 : 0, 'a' => ! empty( $r['aid'] ) ? 1 : 0, 'g' => ! empty( $r['gid'] ) ? 1 : 0, 'v' => ! empty( $r['vid'] ) ? 1 : 0 ) );
 }
 function mxdk_liste( $all ) {
@@ -265,7 +271,7 @@ function mxdk_parse( $txt ) {
 }
 // Eine Runde: Nutzertext (leer beim Start) anhängen, KI fragen, Antwort und Daten übernehmen, alles Neue sofort speichern. Rückgabe: array( ok, Durchlauf oder Meldung, Reiter-Inhalte oder null )
 function mxdk_runde( $uid, $s, $text ) {
-	if ( '' !== $text && ! empty( $s['fertig'] ) ) { return array( false, 'Dieser Durchlauf ist abgeschlossen. Starte mit „＋ Neu“ einen neuen.' ); }
+	if ( '' !== $text && mxdk_beendet( $s ) ) { return array( false, 'Dieser Durchlauf ist abgeschlossen. Starte mit „＋ Neu“ einen neuen.' ); }
 	if ( '' !== $text && mxdk_nu( $s ) >= mxdk_max_u() ) { return array( false, 'Dieser Durchlauf hat seine Höchstlänge erreicht. Was bis hierher festgehalten wurde, ist schon in deinen Reitern. Starte bei Bedarf einen neuen.' ); }
 	$lim = mxdk_tag_pruefen( $uid, '' === $text && empty( $s['msgs'] ) ); if ( '' !== $lim ) { return array( false, $lim ); }
 	$msgs = (array) $s['msgs']; if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
@@ -303,6 +309,8 @@ function mxdk_runde( $uid, $s, $text ) {
 		$s['ph'] = $ord[ $ni ]; $s['hint'] = $hint;
 	}
 	if ( ! empty( $j['fertig'] ) && 'abschluss' !== ( $s['ph'] ?? '' ) ) { $j['fertig'] = false; $s['hint'] = trim( ( $s['hint'] ?? '' ) . ' Du wolltest den Durchlauf schon beenden, aber ihr seid erst in Phase ' . ( $s['ph'] ?? '' ) . '. Gehe die Phasen der Reihe nach weiter durch und beende erst im Abschluss.' ); }
+	// Abschluss: Sind Belastung danach, Mitnehmen und Loslassen festgehalten, ist der Durchlauf beendet, auch wenn die KI es vergisst zu melden. Das Eingabefeld verschwindet, weitere Nachrichten blockt der Server.
+	if ( 'abschluss' === ( $s['ph'] ?? '' ) && '' !== trim( (string) ( $d['staerke_nach'] ?? '' ) ) && '' !== trim( (string) ( $d['mitnehmen'] ?? '' ) ) && '' !== trim( (string) ( $d['loslassen'] ?? '' ) ) ) { $j['fertig'] = true; }
 	// Entspricht der Glaubenssatz einem bestehenden, wird er verknüpft statt neu angelegt (nur solange noch keiner zugeordnet ist)
 	$ref = is_array( $s['ref'] ?? null ) ? $s['ref'] : array();
 	$gv = preg_replace( '/[^a-f0-9]/', '', (string) ( $j['glaub_id'] ?? '' ) );
