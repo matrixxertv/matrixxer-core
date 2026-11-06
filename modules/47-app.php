@@ -259,9 +259,17 @@ function mxa_start_neu( $uid ) {
 	}
 	if ( '' !== $ob ) { $orb = preg_replace( '/(<a class="mxo-core")/', '<div class="mxn-obw">' . $ob . '</div>$1', $orb, 1 ); }
 	$h .= $orb;
+	$farb = array( 'Academy' => '#4338ca,#1e1b6e', 'FLUX' => '#7c3aed,#2b1065', 'Buddy' => '#c2578a,#5b2a6e', 'Mein Fortschritt' => '#e6e0fa,#a99bf0', 'Ruhepol' => '#d19a2e,#8a5a12' ); $dk = '';
+	foreach ( $rest as $x ) {
+		if ( false !== strpos( $x['u'], 'ansicht=einstellungen' ) ) { continue; }
+		$lab = 'Mein Fortschritt' === $x['l'] ? 'Fort&shy;schritt' : esc_html( $x['l'] );
+		$dk .= '<a class="dk" href="' . esc_url( $x['u'] ) . '"><i style="background:linear-gradient(135deg,' . ( $farb[ $x['l'] ] ?? '#4338ca,#1e1b6e' ) . ')">' . esc_html( $x['i'] ) . '</i>' . $lab . '</a>';
+	}
+	if ( '' !== $dk ) { $h .= '<div class="mxn-dock">' . $dk . '</div>'; }
 	// Zähler: vier gleich große Kacheln, seitlich wischbar
+	$zsh = '';
 	if ( function_exists( 'mxz_liste' ) ) {
-		$h .= '<div class="mxn-zs">';
+		$h0 = $h; $h = '<div class="mxn-zs">';
 		foreach ( mxz_liste() as $c ) {
 			if ( isset( $bub[ $c['slug'] ] ) ) { continue; }
 			$s = mxz_stand( $uid, $c ); $url = 'atem' === $c['slug'] ? mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ) : mxz_url( $c );
@@ -271,22 +279,16 @@ function mxa_start_neu( $uid ) {
 			$h .= '</div>';
 		}
 		if ( function_exists( 'mxbo_uebersicht_html' ) ) { $h .= '<div class="mxn-bo">' . mxbo_uebersicht_html( $uid, 'spalte' ) . '</div>'; }
-		$h .= '</div>';
+		$h .= '</div>'; $zsh = $h; $h = $h0;
 	}
 	if ( '' !== $ht[0] ) { $h .= $ht[0] . $ht[1]; }
+	$h .= $zsh;
 	// Wochenchallenge
 	if ( function_exists( 'mxtg_ch_aktuell' ) && function_exists( 'mxtg_ch_stand' ) && ( $c = mxtg_ch_aktuell() ) && ( $st = mxtg_ch_stand( $c, $uid ) ) ) {
 		$tt = function_exists( 'mxz_c' ) && mxz_c( $c['z'] ) ? mxz_c( $c['z'] )['titel'] : $c['titel'];
 		$cz = function_exists( 'mxz_c' ) ? mxz_c( $c['z'] ) : null; $cu = $cz ? mxz_url( $cz ) : '';
 		$h .= '<div class="mxn-ch2"><div class="rg" style="--p:' . (int) min( 100, $st['pct'] ) . '"><span>' . (int) $st['summe'] . '</span></div><div class="tx"><small>Wochenchallenge</small><b>' . esc_html( $tt ) . '</b><em>' . (int) $st['summe'] . ' von ' . (int) $c['ziel'] . ' gemeinsam' . ( function_exists( 'mxtg_ch_zeitraum' ) ? ' · ' . esc_html( mxtg_ch_zeitraum( $c ) ) : '' ) . '</em></div>' . ( '' !== $cu ? '<a class="go" href="' . esc_url( $cu ) . '">Mitmachen</a>' : '' ) . '</div>';
 	}
-	$farb = array( 'Academy' => '#4338ca,#1e1b6e', 'FLUX' => '#7c3aed,#2b1065', 'Buddy' => '#c2578a,#5b2a6e', 'Mein Fortschritt' => '#e6e0fa,#a99bf0', 'Ruhepol' => '#d19a2e,#8a5a12' ); $dk = '';
-	foreach ( $rest as $x ) {
-		if ( false !== strpos( $x['u'], 'ansicht=einstellungen' ) ) { continue; }
-		$lab = 'Mein Fortschritt' === $x['l'] ? 'Fort&shy;schritt' : esc_html( $x['l'] );
-		$dk .= '<a class="dk" href="' . esc_url( $x['u'] ) . '"><i style="background:linear-gradient(135deg,' . ( $farb[ $x['l'] ] ?? '#4338ca,#1e1b6e' ) . ')">' . esc_html( $x['i'] ) . '</i>' . $lab . '</a>';
-	}
-	if ( '' !== $dk ) { $h .= '<div class="mxn-dock">' . $dk . '</div>'; }
 	if ( function_exists( 'mxu_name' ) ) { $h .= '<a class="mxn-portal" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '">&#129517; ' . esc_html( mxu_name() ) . ' · öffnet 2027</a>'; }
 	return $h . ( function_exists( 'mxan_karte' ) ? mxan_karte() : '' ) . mxa_entdecken_css() . mxa_blog_css2() . mxa_blog_panel() . '</div>';
 }
