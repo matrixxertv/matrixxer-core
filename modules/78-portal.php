@@ -216,6 +216,7 @@ function mxp_start_html() {
 		. '.mxp-g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 16px}.mxp-k{display:flex;flex-direction:column;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:22px 20px;color:#fff!important;text-decoration:none!important;min-height:180px}.mxp-k .i{font-size:34px;line-height:1;margin-bottom:10px}.mxp-k b{font-size:1.2rem;color:#fff;line-height:1.25}.mxp-k b small{display:block;font-size:.85rem;font-weight:600;opacity:.75;margin-top:2px}.mxp-k .t{margin:8px 0 12px;color:#fff;opacity:.85;font-size:.95rem;line-height:1.45}.mxp-k em{margin-top:auto;align-self:flex-start;font-style:normal;font-weight:700;font-size:.85rem;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;color:#fff}'
 		. '@media(max-width:520px){.mxp-k{padding:16px 14px;min-height:160px}.mxp-k b{font-size:1.05rem}.mxp-k .t{font-size:.88rem}.mxp-gold{padding:14px 16px}}</style>';
 	$h .= '<h2 class="mxco-titel">&#129517; Portal</h2>';
+	$h .= mxp_bud_balken();
 	$d = array();
 	if ( function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' ) ) { $d[] = array( add_query_arg( 'tab', 'durchlauf', mxbo_url() ), '&#129517;', 'Tiefengespräch' ); }
 	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() && function_exists( 'mxst_url' ) ) { $d[] = array( mxst_url(), '&#129496;', 'Ruhepol' ); }
@@ -224,7 +225,6 @@ function mxp_start_html() {
 		foreach ( $d as $x ) { $h .= '<a href="' . esc_url( $x[0] ) . '"><i>' . $x[1] . '</i>' . esc_html( $x[2] ) . '</a>'; }
 		$h .= '</div>';
 	}
-	$h .= mxp_bud_balken();
 	$h .= '<div class="mxp-g4">';
 	foreach ( $k as $x ) {
 		$in = '<span class="i">' . $x[1] . '</span><b>' . esc_html( $x[2] ) . ( '' !== $x[3] ? '<small>' . esc_html( $x[3] ) . '</small>' : '' ) . '</b><span class="t">' . esc_html( $x[4] ) . '</span><em>' . esc_html( $x[5] ) . '</em>';
