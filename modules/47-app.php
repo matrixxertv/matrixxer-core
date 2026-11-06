@@ -280,7 +280,7 @@ function mxa_start_neu( $uid ) {
 		$cz = function_exists( 'mxz_c' ) ? mxz_c( $c['z'] ) : null; $cu = $cz ? mxz_url( $cz ) : '';
 		$h .= '<div class="mxn-ch2"><div class="rg" style="--p:' . (int) min( 100, $st['pct'] ) . '"><span>' . (int) $st['summe'] . '</span></div><div class="tx"><small>Wochenchallenge</small><b>' . esc_html( $tt ) . '</b><em>' . (int) $st['summe'] . ' von ' . (int) $c['ziel'] . ' gemeinsam' . ( function_exists( 'mxtg_ch_zeitraum' ) ? ' · ' . esc_html( mxtg_ch_zeitraum( $c ) ) : '' ) . '</em></div>' . ( '' !== $cu ? '<a class="go" href="' . esc_url( $cu ) . '">Mitmachen</a>' : '' ) . '</div>';
 	}
-	$farb = array( 'Academy' => '#4338ca,#1e1b6e', 'FLUX' => '#7c3aed,#2b1065', 'Buddy' => '#c2578a,#5b2a6e', 'Mein Fortschritt' => '#0e9aa7,#4c2a9e', 'Ruhepol' => '#d19a2e,#8a5a12' ); $dk = '';
+	$farb = array( 'Academy' => '#4338ca,#1e1b6e', 'FLUX' => '#7c3aed,#2b1065', 'Buddy' => '#c2578a,#5b2a6e', 'Mein Fortschritt' => '#e6e0fa,#a99bf0', 'Ruhepol' => '#d19a2e,#8a5a12' ); $dk = '';
 	foreach ( $rest as $x ) {
 		if ( false !== strpos( $x['u'], 'ansicht=einstellungen' ) ) { continue; }
 		$lab = 'Mein Fortschritt' === $x['l'] ? 'Fort&shy;schritt' : esc_html( $x['l'] );
