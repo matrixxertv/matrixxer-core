@@ -170,10 +170,56 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 		foreach ( $t as $k => $x ) { $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . ( $ic[ $k ] ?? '✦' ) . '</i>' . esc_html( $kn[ $k ] ?? $x[0] ) . '</a>'; }
 		return $o . '</nav>';
 	}
-	$o = mxa_css_kacheln() . '<nav class="mxa mxa-comm" aria-label="Community"><div class="mxa-gitter">';
-	foreach ( $t as $k => $x ) { $o .= mxa_tab_kachel( $k, $x ); }
-	return $o . '</div></nav>';
+	$it = array(); $ic = mxa_tab_icons();
+	foreach ( $t as $k => $x ) { $st5 = mxa_kachel_status( $k ); $it[] = array( 'u' => $x[1], 'l' => $x[0], 'i' => ( $ic[ $k ] ?? array( '✦' ) )[0], 'ok' => '' !== $st5 && 0 === strpos( $st5, '✅' ) && false === strpos( $st5, 'offen' ) && false === strpos( $st5, 'fehlt' ), 'b' => '' ); }
+	return mxa_orbit_html( $it );
 }, 10, 3 );
+
+// Orbit-Startseite: Tageskarte in der Mitte, die sechs Hauptbereiche im Kreis, der Rest als Kachel-Reihe darunter
+function mxa_orbit_html( $items ) {
+	$orb = array(
+		'ansicht=woche' => array( '&#128197;', '52 Wochen', 'g1' ), 'ansicht=programm' => array( '&#128197;', '52 Wochen', 'g1' ),
+		'ansicht=beobachter' => array( '&#127917;', 'Beobachter', 'g2' ), 'ansicht=nachtlabor' => array( '&#128300;', 'Nachtlabor', 'g3' ),
+		'ansicht=atmen' => array( '&#127788;', 'Relax', 'g4' ), 'z=atem' => array( '&#127788;', 'Relax', 'g4' ),
+		'ansicht=lesen' => array( '&#128172;', 'Austausch &amp; Beiträge', 'g5' ), 'ansicht=privat' => array( '&#128211;', 'Logbuch', 'g6' ),
+	);
+	$reihe = array( 'g1', 'g2', 'g3', 'g4', 'g5', 'g6' ); $sat = array(); $rest = array(); $tag = '';
+	foreach ( $items as $x ) {
+		$hit = null; foreach ( $orb as $kk => $o ) { if ( false !== strpos( $x['u'], $kk ) ) { $hit = $o; break; } }
+		if ( false !== strpos( $x['u'], 'ansicht=tag' ) ) { $tag = $x['u']; continue; }
+		if ( $hit && ! isset( $sat[ $hit[2] ] ) ) { $sat[ $hit[2] ] = array( $hit, $x ); } else { $rest[] = $x; }
+	}
+	if ( '' === $tag ) { $tag = mxco_url( array( 'ansicht' => 'tag' ) ); }
+	ksort( $sat ); $n = count( $sat ); $i = 0;
+	$h = mxa_css_orbit() . '<div class="mxo"><div class="mxo-w"><a class="mxo-core" href="' . esc_url( $tag ) . '"><span><small>Heute</small><b>Tageskarte &amp;<br>Check-in</b></span></a>';
+	foreach ( $sat as $g => $v ) {
+		$a = $n > 0 ? 360 / $n * $i : 0; $i++; $rad = deg2rad( $a );
+		$st = 'left:' . round( 50 + 41 * sin( $rad ), 2 ) . '%;top:' . round( 50 - 41 * cos( $rad ), 2 ) . '%';
+		$ok = ! empty( $v[1]['ok'] ); $bd = $v[1]['b'] ?? '';
+		$h .= '<a class="mxo-s ' . $g . '" style="' . $st . '" href="' . esc_url( $v[1]['u'] ) . '"><i>' . $v[0][0] . ( $ok ? '<em class="ok">&#10003;</em>' : ( '' !== $bd ? '<em>' . esc_html( $bd ) . '</em>' : '' ) ) . '</i><span>' . $v[0][1] . '</span></a>';
+	}
+	$h .= '</div>';
+	if ( $rest ) {
+		$h .= '<div class="mxo-r">';
+		foreach ( $rest as $x ) { $h .= '<a href="' . esc_url( $x['u'] ) . '"><i>' . esc_html( $x['i'] ) . '</i>' . esc_html( $x['l'] ) . '</a>'; }
+		$h .= '</div>';
+	}
+	return $h . '</div>';
+}
+function mxa_css_orbit() {
+	static $f = false; if ( $f ) { return ''; } $f = true;
+	return '<style>'
+	. '.mxo{max-width:640px;margin:0 auto 14px}.mxo-w{position:relative;width:100%;max-width:400px;aspect-ratio:1;margin:56px auto 36px}.mxo-w:before{content:"";position:absolute;inset:14%;border:1px dashed rgba(167,159,214,.45);border-radius:50%}.mxo-w:after{content:"";position:absolute;inset:-1%;border:1px solid rgba(167,159,214,.18);border-radius:50%}'
+	. '.mxo a.mxo-core{position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;display:grid;place-items:center;text-align:center;z-index:2;background:radial-gradient(circle at 35% 30%,#fff3c6,#f0c862 45%,#a8741a);color:#2a1c00!important;text-decoration:none!important;box-shadow:0 0 46px rgba(240,200,98,.55);animation:mxop 4s ease-in-out infinite}'
+	. '.mxo-core small{display:block;font-weight:600;font-size:11px;opacity:.8}.mxo-core b{display:block;font-size:15px;line-height:1.2;color:#2a1c00!important}@keyframes mxop{50%{box-shadow:0 0 76px rgba(240,200,98,.85);transform:scale(1.03)}}'
+	. '.mxo a.mxo-s{position:absolute;width:22%;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none!important;z-index:1}'
+	. '.mxo-s i{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;font-style:normal;font-size:26px;color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:0 4px 14px rgba(0,0,0,.35)}'
+	. '.mxo-s span{font-size:11.5px;font-weight:800;text-align:center;color:#2b2160!important;line-height:1.2}'
+	. '.mxo-s em{position:absolute;top:-3px;right:-3px;font-style:normal;font-size:10px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;background:#f0c862;color:#2a1c00;padding:0 5px}.mxo-s em.ok{background:#2e9e5b;color:#fff;font-size:12px}'
+	. '.mxo-s.g1 i{background:linear-gradient(135deg,#6d3fd1,#2b1065)}.mxo-s.g2 i{background:linear-gradient(135deg,#c2578a,#5b2a6e)}.mxo-s.g3 i{background:linear-gradient(135deg,#1e3a8a,#0b1033)}.mxo-s.g4 i{background:linear-gradient(135deg,#0e9aa7,#1c5e8a)}.mxo-s.g5 i{background:linear-gradient(135deg,#4338ca,#1e1b6e)}.mxo-s.g6 i{background:linear-gradient(135deg,#d98a3d,#8a3d2a)}'
+	. '.mxo-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mxo-r a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:10px 6px;border-radius:16px;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);color:#fff!important;text-decoration:none!important;font-weight:800;font-size:13.5px;text-align:center;line-height:1.2}.mxo-r i{font-style:normal;font-size:20px}'
+	. '@media(max-width:420px){.mxo-s i{font-size:22px}.mxo-s span{font-size:10.5px}.mxo-core b{font-size:13.5px}}@media(prefers-reduced-motion:reduce){.mxo a.mxo-core{animation:none}}</style>';
+}
 function mxa_css() {
 	return '<style>'
 	. '.mxa{max-width:640px;margin:0 auto;padding:6px 4px 28px;font-family:inherit;color:#e6e1ff}'
@@ -317,11 +363,10 @@ function mxa_shortcode() {
 		$login = add_query_arg( 'mxa_ziel', rawurlencode( ( get_queried_object_id() ? get_permalink( get_queried_object_id() ) : '' ) ?: home_url( '/app/' ) ), mxa_konto_url() );
 		$h .= '<h2>Willkommen bei Matrixxer</h2><p>Melde dich an, um deine Community, dein Traumprotokoll und deine Kurse zu sehen. Den kostenlosen Astralreise-Test kannst du auch ohne Konto starten.</p><a class="mxa-anm" href="' . esc_url( $login ) . '">Anmelden</a>';
 	}
-	$h .= '</div>' . ( '' !== $ht[0] ? '' : ( '' !== $nwk[0] ? $nwk[0] . '</div>' . $nwk[1] : '' ) ) . ( $uid && function_exists( 'mxu_name' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>verfügbar ab 2027</span></a>' : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' )  . '<div class="mxa-gitter">';
-	foreach ( mxa_kacheln() as $k ) {
-		$h .= '<a class="mxa-k' . ( ! empty( $k[4] ) ? ' mxa-' . esc_attr( $k[4] ) : '' ) . '" href="' . esc_url( $uid ? $k[3] : mxa_login_ziel( $k[3] ) ) . '"><div>' . ( '' !== $k[0] ? '<div class="mxa-ic">' . esc_html( $k[0] ) . '</div>' : '' ) . '<b>' . esc_html( $k[1] ) . '</b></div>' . mxa_u_html( $k[2] ) . '</a>';
-	}
-	return $h . '</div>' . ( function_exists( 'mxan_karte' ) ? mxan_karte() : '' ) . mxa_entdecken_html() . '</div>';
+	$h .= '</div>' . ( '' !== $ht[0] ? '' : ( '' !== $nwk[0] ? $nwk[0] . '</div>' . $nwk[1] : '' ) ) . ( $uid && function_exists( 'mxu_name' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>verfügbar ab 2027</span></a>' : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' )  . '';
+	$it = array();
+	foreach ( mxa_kacheln() as $k ) { $p = explode( "\x01", (string) $k[2] ); $it[] = array( 'u' => $uid ? $k[3] : mxa_login_ziel( $k[3] ), 'l' => $k[1], 'i' => $k[0], 'ok' => ! empty( $p[1] ) && 0 === strpos( $p[1], '✅' ) && false === strpos( $p[1], 'offen' ) && false === strpos( $p[1], 'fehlt' ), 'b' => '' ); }
+	return $h . mxa_orbit_html( $it ) . ( function_exists( 'mxan_karte' ) ? mxan_karte() : '' ) . mxa_css_kacheln() . mxa_entdecken_css() . mxa_blog_panel() . '</div>';
 }
 add_shortcode( 'mx_app', 'mxa_shortcode' );
 
