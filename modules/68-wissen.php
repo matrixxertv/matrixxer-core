@@ -686,15 +686,15 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 			$messages[ $n - 2 ]['content'] = array( array( 'type' => 'text', 'text' => $messages[ $n - 2 ]['content'], 'cache_control' => array( 'type' => 'ephemeral' ) ) );
 		}
 	}
-	// Traumdeutung: ohne internes Nachdenken antworten, sonst verbraucht es die Antwortlaenge und der Text bricht ab oder fehlt ganz
+	// Immer ohne internes Nachdenken antworten: sonst kann das Modell sein Nachdenken liefern und keinen Text (Fehler "keinen Text geliefert", z.B. im Durchlauf Aspekte), oder es verbraucht die Antwortlaenge
 	$body = array( 'model' => 'claude-sonnet-5', 'max_tokens' => (int) $max, 'system' => $system, 'messages' => $messages );
-	if ( 'traumdeutung' === $tag ) { $body['thinking'] = array( 'type' => 'disabled' ); }
+	$body['thinking'] = array( 'type' => 'disabled' );
 	$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', array(
 		'timeout' => 150,
 		'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ),
 		'body'    => wp_json_encode( $body ),
 	) );
-	if ( 'traumdeutung' === $tag && ! is_wp_error( $res ) && 400 === (int) wp_remote_retrieve_response_code( $res ) && false !== stripos( (string) wp_remote_retrieve_body( $res ), 'thinking' ) ) { // Modell kennt die Abschaltung nicht: ohne den Zusatz, dafuer mit viel Platz
+	if ( ! is_wp_error( $res ) && 400 === (int) wp_remote_retrieve_response_code( $res ) && false !== stripos( (string) wp_remote_retrieve_body( $res ), 'thinking' ) ) { // Modell kennt die Abschaltung nicht: ohne den Zusatz, dafuer mit viel Platz
 		unset( $body['thinking'] ); $body['max_tokens'] = max( (int) $max, 12000 );
 		$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', array( 'timeout' => 150, 'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ), 'body' => wp_json_encode( $body ) ) );
 	}
