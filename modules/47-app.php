@@ -190,7 +190,7 @@ function mxa_orbit_html( $items, $gear = false, $prog = null, $split = false ) {
 		if ( $gear && false !== strpos( $x['u'], 'ansicht=einstellungen' ) ) { $gear = $x['u']; continue; }
 		if ( $hit && ! isset( $sat[ $hit[2] ] ) ) { $sat[ $hit[2] ] = array( $hit, $x ); } else { $rest[] = $x; }
 	}
-	if ( '' === $tag ) { $tag = mxco_url( array( 'ansicht' => 'tag' ) ); }
+	if ( '' === $tag || false !== strpos( $tag, 'ansicht=tag' ) ) { $tag = function_exists( 'mxdl_url' ) ? mxdl_url() : mxco_url( array( 'ansicht' => 'zaehler' ) ); } // „Tag durchgehen“ (ansicht=tag leitet auf Fortschritt um)
 	ksort( $sat ); $n = count( $sat ); $i = 0;
 	$h = mxa_css_orbit() . '<div class="mxo">' . ( is_string( $gear ) ? '<div class="mxo-tb">' . ( function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' ) . '<a class="mxo-gear" href="' . esc_url( $gear ) . '" aria-label="Einstellungen">&#9881;&#65039;</a></div>' : '' ) . '<div class="mxo-w"><a class="mxo-core" href="' . esc_url( $tag ) . '"><span><small>Heute</small><b>Tageskarte &amp;<br>Check-in</b>' . ( $prog ? '<small>' . (int) $prog[0] . ' von ' . (int) $prog[1] . ' erledigt</small>' : '' ) . '</span></a>' . ( $prog && $prog[1] ? '<svg class="mxo-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="3"/><circle cx="50" cy="50" r="47" fill="none" stroke="#27c1c9" stroke-width="3" stroke-linecap="round" stroke-dasharray="' . round( 295.3 * $prog[0] / $prog[1], 1 ) . ' 296" transform="rotate(-90 50 50)"/></svg>' : '' ) . '';
 	foreach ( $sat as $g => $v ) {
