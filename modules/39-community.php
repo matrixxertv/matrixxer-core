@@ -528,6 +528,8 @@ function mxco_shortcode() {
 	if ( empty( $_GET['ansicht'] ) && empty( $_GET['woche'] ) && function_exists( 'mxa_start_url' ) && ( ! isset( $_GET['app'] ) || '0' !== $_GET['app'] ) ) {
 		$redir .= '<script>(function(){try{if(innerWidth<900&&!/(^|\\s)mxapp(\\s|$)/.test(document.documentElement.className)&&!/[?&]app=0/.test(location.search)){location.replace(' . wp_json_encode( mxa_start_url() ) . ')}}catch(e){}})();</script>';
 	}
+	// Computer: die Übersicht ist dieselbe Startseite wie in App und Handy (ohne ansicht)
+	if ( empty( $_GET['ansicht'] ) && empty( $_GET['woche'] ) && function_exists( 'mxa_start_neu' ) && function_exists( 'mxa_ist_app' ) && ! mxa_ist_app() ) { return $redir . mxa_start_neu( get_current_user_id() ); }
 	$uid = get_current_user_id(); $s = mxco_stand( $uid ); $max = count( $weeks );
 	$h = $redir . '<div class="mxk mxco">' . apply_filters( 'mxco_oben', '', $uid );
 	$ans0 = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
