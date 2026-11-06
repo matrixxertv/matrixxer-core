@@ -27,7 +27,7 @@ function mxdk_beendet( $s ) {
 function mxdk_felder() {
 	return array(
 		'staerke_vor' => array( '📈 Belastung am Anfang (0 bis 10)', 2 ), 'koerper' => array( '🫀 Im Körper', 200 ),
-		'was' => array( '📝 Was hat mich getriggert', 600 ), 'wo' => array( '📍 Wo, mit wem, wann', 300 ), 'aspekt' => array( '🎭 Aspekt, der reagiert hat', 200 ),
+		'was' => array( '📝 Was hat mich getriggert', 600 ), 'wo' => array( '📍 Wo, mit wem, wann', 300 ), 'datum' => array( '📅 Tag des Ereignisses (JJJJ-MM-TT)', 10 ), 'aspekt' => array( '🎭 Aspekt, der reagiert hat', 200 ),
 		'ausloeser' => array( '⚡ Auslöser (aus der Liste)', 300 ), 'reaktion' => array( '↩️ Meine Reaktion', 600 ), 'darunter' => array( '🌊 Was darunter lag', 600 ),
 		'fakt' => array( '🎥 Was wirklich passiert ist (nur Tatsachen)', 400 ), 'annahme' => array( '💭 Meine Annahme dazu', 300 ), 'annahme_vor' => array( '❓ Wie sicher ich war, dass sie stimmt (0 bis 100 %)', 3 ), 'andere_deutung' => array( '🔄 Was es noch bedeuten könnte', 500 ), 'anteil' => array( '⚖️ Was mit mir zu tun hat und was nicht', 400 ), 'annahme_nach' => array( '❓ Wie sicher ich jetzt bin (0 bis 100 %)', 3 ),
 		'glaubenssatz' => array( '💭 Glaubenssatz dahinter', 300 ), 'glaub_thema' => array( '🏷 Thema des Glaubenssatzes', 200 ),
@@ -45,7 +45,7 @@ function mxdk_felder() {
 function mxdk_sektionen() {
 	return array(
 		'ankommen' => array( '🧘 Ankommen', array( 'staerke_vor', 'koerper' ) ),
-		'trigger' => array( '⚡ Trigger und Aspekt', array( 'was', 'wo', 'aspekt', 'ausloeser', 'reaktion', 'darunter' ) ),
+		'trigger' => array( '⚡ Trigger und Aspekt', array( 'was', 'wo', 'datum', 'aspekt', 'ausloeser', 'reaktion', 'darunter' ) ),
 		'wahrheit' => array( '🔍 Wahrheit prüfen', array( 'fakt', 'annahme', 'annahme_vor', 'andere_deutung', 'anteil', 'annahme_nach' ) ),
 		'glaub' => array( '💭 Glaubenssatz', array( 'glaubenssatz', 'glaub_thema' ) ),
 		'ursprung' => array( '🌱 Ursprung und Prüfung', array( 'glaub_quelle', 'glaub_staerke', 'beweis_dafuer', 'beweis_dagegen' ) ),
@@ -117,10 +117,11 @@ function mxdk_idx( $l, $id ) { foreach ( $l as $i => $x ) { if ( is_array( $x ) 
 function mxdk_festhalten( $uid, &$s ) {
 	try {
 		$d = (array) ( $s['daten'] ?? array() ); if ( ! array_filter( $d, function ( $v ) { return '' !== trim( (string) $v ); } ) ) { return false; }
-		$h = md5( wp_json_encode( $d ) ); if ( $h === ( $s['fh'] ?? '' ) ) { return false; }
+		$h = md5( wp_json_encode( $d ) . '|' . ( in_array( (string) ( $s['ph'] ?? '' ), array( 'ankommen', 'trigger' ), true ) ? 'w' : 'x' ) ); if ( $h === ( $s['fh'] ?? '' ) ) { return false; }
 		$ref = is_array( $s['ref'] ?? null ) ? $s['ref'] : array(); $sid = (string) $s['id'];
 		$g = function ( $k ) use ( $d ) { return trim( (string) ( $d[ $k ] ?? '' ) ); };
-		$asp = mxdk_aspekt_ok( $g( 'aspekt' ) ); $tag = wp_date( 'Y-m-d', (int) $s['ts'] ); $zeit = wp_date( 'H:i', (int) $s['ts'] ); $kurz_trig = $g( 'was' ) ?: $g( 'reaktion' );
+		$asp = mxdk_aspekt_ok( $g( 'aspekt' ) ); $heute = wp_date( 'Y-m-d' ); $dz = $g( 'datum' ); $tag = ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dz ) && $dz <= $heute && $dz >= wp_date( 'Y-m-d', time() - 90 * DAY_IN_SECONDS ) ) ? $dz : $heute; $zeit = ( $tag === $heute ) ? wp_date( 'H:i' ) : '12:00'; $wartet = ( '' === $g( 'datum' ) && in_array( (string) ( $s['ph'] ?? '' ), array( 'ankommen', 'trigger' ), true ) ); $kurz_trig = $g( 'was' ) ?: $g( 'reaktion' );
+		// Der Trigger wird erst angelegt, wenn der Tag bekannt ist oder der Ablauf weiter ist; ohne Angabe gilt heute, nicht der Tag, an dem der Durchlauf begonnen wurde
 
 		// 1) Glaubenssatz (zuerst, damit der Trigger auf ihn zeigen kann). Gibt es ihn schon, wird er verknüpft statt doppelt angelegt
 		if ( '' !== $g( 'glaubenssatz' ) ) {
@@ -148,12 +149,21 @@ function mxdk_festhalten( $uid, &$s ) {
 		// 2) Trigger (mit Selbsterkenntnis) und der dazugehörige Aspektwechsel
 		if ( '' !== $g( 'was' ) || '' !== $g( 'ausloeser' ) || '' !== $g( 'reaktion' ) ) {
 			$e = mxtb_eintraege(); $td = (string) ( $ref['td'] ?? '' );
-			if ( '' === $td || mxdk_trig_ix( $e, $td, $sid ) < 0 ) {
+			if ( ( '' === $td || mxdk_trig_ix( $e, $td, $sid ) < 0 ) && ! $wartet ) {
 				$st5 = mxdk_s5( $g( 'staerke_vor' ) );
 				$r = mxbo_t_speichern( $uid, $tag, $zeit, mxdk_kurz( $kurz_trig, 600 ), implode( ' · ', mxdk_ausloeser( $g( 'ausloeser' ) ) ), $g( 'reaktion' ), $g( 'darunter' ), $asp, $st5 ? (string) $st5 : '', $g( 'wahres_selbst' ), array( 'dl' => $sid ) );
 				if ( $r[0] ) { $ref['td'] = $tag; } else { $ref['td'] = ''; }
 			}
 			$td = (string) ( $ref['td'] ?? '' );
+			// Nennt sie den Tag erst später oder korrigiert ihn, wandert der Trigger (und über den Abgleich der Aspektwechsel) an diesen Tag
+			if ( '' !== $td && $td !== $tag && $dz === $tag ) {
+				$e = mxtb_eintraege(); $ixm = mxdk_trig_ix( $e, $td, $sid );
+				if ( $ixm >= 0 ) {
+					$tm = $e[ $td ]['trig'][ $ixm ]; unset( $e[ $td ]['trig'][ $ixm ] ); $e[ $td ]['trig'] = array_values( $e[ $td ]['trig'] );
+					if ( empty( $e[ $td ]['trig'] ) ) { unset( $e[ $td ]['trig'] ); } $rd = (array) $e[ $td ]; if ( empty( $rd ) || ( ! array_filter( (array) ( $rd['f'] ?? array() ) ) && empty( $rd['st'] ) && empty( $rd['en'] ) && '' === trim( (string) ( $rd['tx'] ?? '' ) ) && count( array_diff( array_keys( $rd ), array( 'st', 'en', 'tx', 'f', 'ts' ) ) ) === 0 ) ) { unset( $e[ $td ] ); }
+					$e[ $tag ]['trig'][] = $tm; mxtb_eintraege_save( $e ); $ref['td'] = $tag; $td = $tag;
+				}
+			}
 			if ( '' !== $td ) {
 				$e = mxtb_eintraege(); $ix = mxdk_trig_ix( $e, $td, $sid );
 				if ( $ix >= 0 ) {
@@ -230,7 +240,7 @@ function mxdk_system( $s, $uid ) {
 		. "Du bist ausschließlich für diesen Durchlauf da: kein allgemeines Gespräch, keine Beratung zu anderen Themen, keine langen Erklärungen. Wird etwas anderes gefragt, sage in einem Satz, dass du nur durch den Durchlauf führst, und kehre zur aktuellen Frage zurück. Jede Phase hat meist 2 bis 3 Austausche, höchstens 4 (die Phase muster darf bis zu 6 und die Phase integration bis zu 9 Austausche haben). WICHTIG: Überspringe nie eine Phase und wechsle immer nur in die nächste. Der Durchlauf endet erst im Abschluss, nachdem alle sieben Phasen davor besprochen wurden. Kommt ihr nicht voran, fasse kurz zusammen und gehe zur nächsten Phase.\n\nRegeln: Deutsch, per Du, warm, klar und konkret. Jede Antwort höchstens etwa 60 Wörter, nüchtern und sachlich (Ausnahme: in der Phase integration, wenn du als Aspekt sprichst, darfst du bis zu etwa 120 Wörter nutzen). Immer nur EINE Frage auf einmal, nie ein Fragebogen. Gehe auf das ein, was sie schreibt, und frage nichts doppelt, was sie schon gesagt hat. Erfinde nichts, Vermutungen formulierst du als Möglichkeiten. Keine Diagnosen, keine Warnhinweise, keine Atemübungen. Zeigt sich eine akute Krise (zum Beispiel Gedanken, sich das Leben zu nehmen), beende den Durchlauf freundlich und ermutige sie dringend, sofort mit einem Menschen zu sprechen oder den Notruf zu wählen.\n\n"
 		. "Ablauf in dieser festen Reihenfolge, damit sie jederzeit weiß, wo sie steht. Die Phasen heißen ankommen (Schritt 1), trigger (2), wahrheit (3), glaub (4), ursprung (5), muster (6), integration (7), verankern (8), abschluss (9). Innerhalb einer Phase klingt es wie ein Gespräch, nicht wie ein Formular:\n"
 		. "1. ankommen: Bitte sie, einen Schritt zurückzutreten: Sie ist der Beobachter und schaut auf das, was passiert ist. Wie stark belastet es sie gerade von 0 bis 10 (staerke_vor)? Wo spürt sie es im Körper (koerper)?\n"
-		. "2. trigger: Was genau hat sie getriggert (was)? Wo, mit wem oder wann (wo)? Welche Auslöser aus der Auslöser-Liste passen (ausloeser, 1 bis 3 Einträge exakt wie in der Liste, getrennt mit ' · ', passt keiner, lasse es leer)? Wie hat sie reagiert (reaktion)? Welcher Aspekt hat reagiert (aspekt, PFLICHT: ohne Aspekt geht es nicht weiter, denn sonst kann nichts in ihren Reiter Aspekte und Integration eingetragen werden)? Ist es unklar, schlage 2 bis 3 passende Standardaspekte vor. Was lag darunter (darunter)?\n"
+		. "2. trigger: Was genau hat sie getriggert (was)? Wo, mit wem oder wann (wo)? An welchem Tag war es, heute, gestern oder an einem anderen Tag (datum, immer als JJJJ-MM-TT, das heutige Datum steht unten; sagt sie heute oder heute früh, nimm das heutige Datum, bei gestern das von gestern; frage danach, wenn es nicht klar ist)? Welche Auslöser aus der Auslöser-Liste passen (ausloeser, 1 bis 3 Einträge exakt wie in der Liste, getrennt mit ' · ', passt keiner, lasse es leer)? Wie hat sie reagiert (reaktion)? Welcher Aspekt hat reagiert (aspekt, PFLICHT: ohne Aspekt geht es nicht weiter, denn sonst kann nichts in ihren Reiter Aspekte und Integration eingetragen werden)? Ist es unklar, schlage 2 bis 3 passende Standardaspekte vor. Was lag darunter (darunter)?\n"
 		. "3. wahrheit: Die Annahmen und Deutungen prüfen, die sie aus dem Ereignis gemacht hat. Du fragst nur und belehrst nicht, du sagst ihr nie, was wahr ist, und redest ihr nichts schön. Eine Frage nach der anderen, jeweils mit ihren Worten: (a) Was ist wirklich passiert, nur das, was man hätte filmen können, ohne Deutung (fakt)? (b) Welche Annahme oder Geschichte hat sie daraus gemacht, zum Beispiel „Er ist genervt, also habe ich etwas falsch gemacht“ oder „Es liegt an mir“ (annahme)? (c) Wie sicher ist sie, dass diese Annahme stimmt, von 0 bis 100 Prozent (annahme_vor, nur die Zahl)? (d) Was könnte es noch bedeuten? Hilf ihr, selbst zwei bis drei andere mögliche Erklärungen zu finden, ohne sie ihr aufzudrängen (andere_deutung). Hat es wirklich mit ihr zu tun, oder ist es die Sache der anderen Person? Was davon gehört ihr, was nicht (anteil)? (e) Wie sicher ist sie jetzt, dass die ursprüngliche Annahme stimmt, von 0 bis 100 Prozent (annahme_nach, nur die Zahl)? Was hat sich verändert? Bleibt die Annahme für sie plausibel, ist das in Ordnung, nimm es ernst und gehe weiter.\n"
 		. "4. glaub: Den Glaubenssatz herauskristallisieren. Gehe von dem aus, was darunter lag, und frage nach unten: „Und was würde das über dich bedeuten, wenn es stimmt?“, so lange, bis ein kurzer Ich-Satz da ist (zum Beispiel „Ich bin nicht genug“). Biete 2 bis 3 Formulierungen als vorschlaege an, sie wählt oder ändert (glaubenssatz) und ordnet ihn einem Thema zu (glaub_thema, aus der Themenliste oder ein eigenes). WICHTIG: Vergleiche mit der Liste ihrer bestehenden Glaubenssätze. Ist es derselbe Satz oder inhaltlich fast gleich, sage es („Den kennst du schon“) und setze glaub_id auf dessen Nummer. Ist er wirklich neu, bleibt glaub_id leer.\n"
 		. "5. ursprung: Woher kennt sie ihn (glaub_quelle, aus der Quellenliste oder frei)? Wie stark glaubt sie ihn jetzt, 1 bis 5 (glaub_staerke)? Dann die ehrliche Prüfung: Was spricht dafür (beweis_dafuer), was dagegen (beweis_dagegen)? Frage nach konkreten Situationen aus ihrem Leben, in denen es anders war. Fällt ihr nichts ein, hilf mit Fragen, aber erfinde keine Beispiele.\n"
@@ -261,7 +271,7 @@ function mxdk_system( $s, $uid ) {
 	foreach ( $req as $pk => $fs ) { if ( (int) array_search( $pk, $ordk, true ) < $cix || ( 'abschluss' === ( $s['ph'] ?? '' ) ) ) { foreach ( $fs as $f ) { if ( '' === trim( (string) ( $dd[ $f ] ?? '' ) ) ) { $miss[] = $pk . ':' . $f; } } } }
 	if ( $miss ) { $var .= 'Aus früheren Phasen fehlen noch (hole sie in deiner nächsten Antwort nach, bevor du weitergehst, frage dazu höchstens zweimal): ' . implode( ', ', $miss ) . ".\n"; }
 	if ( ! empty( $s['hint'] ) ) { $var .= 'WICHTIG: ' . $s['hint'] . "\n"; }
-	$nu = mxdk_nu( $s ); $var .= 'Antworten der Person bisher: ' . $nu . ' von höchstens ' . mxdk_max_u() . ".\n" . ( $nu >= mxdk_max_u() - 6 ? "Führe jetzt zügig zum Abschluss, es bleiben nur noch wenige Antworten.\n" : '' ) . 'Aktuelle Phase: ' . ( $s['ph'] ?? 'ankommen' ) . ".\n";
+	$nu = mxdk_nu( $s ); $var .= 'Antworten der Person bisher: ' . $nu . ' von höchstens ' . mxdk_max_u() . ".\n" . ( $nu >= mxdk_max_u() - 6 ? "Führe jetzt zügig zum Abschluss, es bleiben nur noch wenige Antworten.\n" : '' ) . 'Aktuelle Phase: ' . ( $s['ph'] ?? 'ankommen' ) . ".\nHeute ist " . wp_date( 'Y-m-d' ) . ' (' . wp_date( 'd.m.Y' ) . ").\n";
 	$var .= "Bisher in diesem Durchlauf festgehalten: " . wp_json_encode( (object) (array) ( $s['daten'] ?? array() ), JSON_UNESCAPED_UNICODE );
 	return array( $fix, $var );
 }
