@@ -18,11 +18,11 @@ function mxdk_ok() {
 	return is_user_logged_in() && current_user_can( 'manage_options' ) && function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_aspekte' ) && function_exists( 'mxbo_glaub_themen' ) && function_exists( 'mxbo_t_speichern' ) && function_exists( 'mxw_claude' );
 }
 // Felder, die die KI aus dem Gespräch festhält (Schlüssel => [Beschriftung, maximale Länge])
-// Beendet: von der KI gemeldet oder im Abschluss sind Belastung danach, Mitnehmen und Loslassen festgehalten
+// Beendet: von der KI gemeldet oder Belastung danach, Mitnehmen und Loslassen festgehalten
 function mxdk_beendet( $s ) {
 	if ( ! empty( $s['fertig'] ) ) { return true; }
 	$d = (array) ( $s['daten'] ?? array() );
-	return 'abschluss' === ( $s['ph'] ?? '' ) && '' !== trim( (string) ( $d['staerke_nach'] ?? '' ) ) && '' !== trim( (string) ( $d['mitnehmen'] ?? '' ) ) && '' !== trim( (string) ( $d['loslassen'] ?? '' ) );
+	return '' !== trim( (string) ( $d['staerke_nach'] ?? '' ) ) && '' !== trim( (string) ( $d['mitnehmen'] ?? '' ) ) && '' !== trim( (string) ( $d['loslassen'] ?? '' ) );
 }
 function mxdk_felder() {
 	return array(
@@ -310,7 +310,7 @@ function mxdk_runde( $uid, $s, $text ) {
 	}
 	if ( ! empty( $j['fertig'] ) && 'abschluss' !== ( $s['ph'] ?? '' ) ) { $j['fertig'] = false; $s['hint'] = trim( ( $s['hint'] ?? '' ) . ' Du wolltest den Durchlauf schon beenden, aber ihr seid erst in Phase ' . ( $s['ph'] ?? '' ) . '. Gehe die Phasen der Reihe nach weiter durch und beende erst im Abschluss.' ); }
 	// Abschluss: Sind Belastung danach, Mitnehmen und Loslassen festgehalten, ist der Durchlauf beendet, auch wenn die KI es vergisst zu melden. Das Eingabefeld verschwindet, weitere Nachrichten blockt der Server.
-	if ( 'abschluss' === ( $s['ph'] ?? '' ) && '' !== trim( (string) ( $d['staerke_nach'] ?? '' ) ) && '' !== trim( (string) ( $d['mitnehmen'] ?? '' ) ) && '' !== trim( (string) ( $d['loslassen'] ?? '' ) ) ) { $j['fertig'] = true; }
+	if ( '' !== trim( (string) ( $d['staerke_nach'] ?? '' ) ) && '' !== trim( (string) ( $d['mitnehmen'] ?? '' ) ) && '' !== trim( (string) ( $d['loslassen'] ?? '' ) ) ) { $j['fertig'] = true; }
 	// Entspricht der Glaubenssatz einem bestehenden, wird er verknüpft statt neu angelegt (nur solange noch keiner zugeordnet ist)
 	$ref = is_array( $s['ref'] ?? null ) ? $s['ref'] : array();
 	$gv = preg_replace( '/[^a-f0-9]/', '', (string) ( $j['glaub_id'] ?? '' ) );
