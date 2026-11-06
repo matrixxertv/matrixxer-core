@@ -202,35 +202,52 @@ function mxp_mini( $aktiv ) {
 function mxp_start_html() {
 	$akt = function_exists( 'mxu_aktive_reihen' ) ? mxu_aktive_reihen() : array();
 	$ac = function_exists( 'mxacd_sichtbar' ) && mxacd_sichtbar();
-	$k = array(
-		array( mxp_url( 'wissen' ), '&#129504;', 'Matrixxer AI-Mind', '', 'Unser Wissen, unsere Stimme. Frag uns, was du willst.', 'Öffnen', 'mxp-kg' ),
+	$u = wp_get_current_user(); $vn = trim( (string) strtok( (string) $u->display_name, ' ' ) );
+	$std = (int) wp_date( 'G' ); $gr = $std < 5 ? 'Gute Nacht' : ( $std < 11 ? 'Guten Morgen' : ( $std < 18 ? 'Hallo' : 'Guten Abend' ) );
+	$btn = array();
+	if ( function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' ) ) { $btn[] = array( add_query_arg( 'tab', 'durchlauf', mxbo_url() ), '&#129517; Tiefengespräch starten', 'p' ); }
+	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() && function_exists( 'mxst_url' ) ) { $btn[] = array( mxst_url(), '&#129496; Ruhepol', 's' ); }
+	$ast = isset( $akt['astral'] ); $dis = isset( $akt['dissoziation'] );
+	$grp = array(
+		'Fragen und Lernen' => array_filter( array(
+			array( mxp_url( 'wissen' ), '&#129504;', 'AI-Mind', 'Unser Wissen, unsere Stimme. Frag uns, was du willst.', 'gold', false ),
+			$ac ? array( mxacd_url(), '&#127891;', 'Academy', 'Wissen, Lektionen und Techniken zum Nachlesen.', 'ind', false ) : null,
+		) ),
+		'Tiefer gehen' => array(
+			array( mxp_url( 'transformation' ), '&#129419;', 'Transformation', 'Dein Weg in die Auflösung, Schritt für Schritt mit Alma.', 'tur', false ),
+			array( mxp_url( 'klartraum' ), '&#127769;', 'Luzides Träumen', 'Im Traum aufwachen und bewusst handeln, mit Luna.', 'nacht', false ),
+			array( $ast ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '', '&#127756;', 'Astralreisen', 'Von der tiefen Entspannung bis zum sicheren Reisen.', 'stern', ! $ast ),
+			array( $dis ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '', '&#129496;', 'Spirituelle Dissoziation', 'Innere Stille und der Weg zum wahren Selbst.', 'ros', ! $dis ),
+		),
 	);
-	if ( $ac ) { $k[] = array( mxacd_url(), '&#127891;', 'Academy', '', 'Wissen, Lektionen und Techniken zum Nachlesen.', 'Öffnen', '' ); }
-	$k = array_merge( $k, array(
-		array( mxp_url( 'transformation' ), '&#129419;', 'Transformation', '(Wandel)', 'Dein Weg in die Auflösung, Schritt für Schritt mit Alma.', 'Öffnen' ),
-		array( mxp_url( 'klartraum' ), '&#127769;', 'Luzides Träumen', '(Klartraum)', 'Im Traum aufwachen und bewusst handeln, mit Luna als Lehrerin.', 'Öffnen' ),
-		array( isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '', '&#127756;', 'Astralreisen', '', 'Von der tiefen Entspannung bis zum sicheren Reisen.', isset( $akt['astral'] ) ? 'Öffnen' : 'Bald verfügbar' ),
-		array( isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '', '&#129496;', 'Spirituelle Dissoziation', '', 'Innere Stille und der Weg zum wahren Selbst.', isset( $akt['dissoziation'] ) ? 'Öffnen' : 'Bald verfügbar' ),
-	) );
-	$h = mxp_css() . '<style>.mxp-k.mxp-kg{background:linear-gradient(135deg,#f3d06b,#c99a2e)!important;border-color:transparent;box-shadow:0 4px 16px rgba(201,154,46,.35)}.mxp-k.mxp-kg b,.mxp-k.mxp-kg .t{color:#241a00!important;opacity:1}.mxp-k.mxp-kg em{background:rgba(36,26,0,.15);color:#241a00}.mxp-g4>.mxp-kg:only-child{grid-column:1/-1}.mxp-gold{display:flex;align-items:center;gap:14px;padding:18px 20px;margin:0 0 14px;border-radius:20px;background:linear-gradient(135deg,#f3d06b,#c99a2e)!important;color:#241a00!important;text-decoration:none!important;box-shadow:0 4px 16px rgba(201,154,46,.35)}.mxp-gold i{font-style:normal;font-size:34px;line-height:1}.mxp-gold b{display:block;font-size:1.25rem;color:#241a00}.mxp-gold span{display:block;font-size:.95rem;margin-top:2px;color:#3b2a00}.mxp-gold em{margin-left:auto;font-style:normal;font-weight:800;font-size:1.4rem}'
-		. '.mxp-g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 16px}.mxp-k{display:flex;flex-direction:column;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:22px 20px;color:#fff!important;text-decoration:none!important;min-height:180px}.mxp-k .i{font-size:34px;line-height:1;margin-bottom:10px}.mxp-k b{font-size:1.2rem;color:#fff;line-height:1.25}.mxp-k b small{display:block;font-size:.85rem;font-weight:600;opacity:.75;margin-top:2px}.mxp-k .t{margin:8px 0 12px;color:#fff;opacity:.85;font-size:.95rem;line-height:1.45}.mxp-k em{margin-top:auto;align-self:flex-start;font-style:normal;font-weight:700;font-size:.85rem;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;color:#fff}'
-		. '@media(max-width:520px){.mxp-k{padding:16px 14px;min-height:160px}.mxp-k b{font-size:1.05rem}.mxp-k .t{font-size:.88rem}.mxp-gold{padding:14px 16px}}</style>';
+	$h = mxp_css() . '<style>'
+		. '.mxp-st{background:linear-gradient(135deg,#2a1a6e,#120c2e 70%);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:22px 22px 20px;margin:0 0 20px;color:#fff!important;box-shadow:0 8px 28px rgba(18,12,46,.35)}'
+		. '.mxp-st b{display:block;font-size:1.35rem;color:#fff!important;line-height:1.25}.mxp-st p{margin:6px 0 14px;color:#fff!important;opacity:.85;font-size:1rem}'
+		. '.mxp-sb{display:grid;grid-template-columns:repeat(' . max( 1, count( $btn ) ) . ',minmax(0,1fr));gap:10px}.mxp-sb a{display:flex;align-items:center;justify-content:center;min-height:50px;padding:10px 12px;border-radius:14px;font-weight:800;font-size:1rem;text-align:center;text-decoration:none!important}'
+		. '.mxp-sb a.p{background:linear-gradient(135deg,#f3d06b,#c99a2e)!important;color:#241a00!important}.mxp-sb a.s{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)}'
+		. '.mxp-gt{margin:22px 4px 10px;font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6b5fa8}'
+		. '.mxp-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 6px}'
+		. '.mxp-wk{position:relative;display:flex;flex-direction:column;min-height:132px;padding:16px 16px 14px;border-radius:20px;color:#fff!important;text-decoration:none!important;overflow:hidden;box-shadow:0 4px 16px rgba(18,12,46,.25)}'
+		. '.mxp-wk .i{font-size:30px;line-height:1;margin-bottom:8px}.mxp-wk b{font-size:1.08rem;color:inherit!important;line-height:1.25}.mxp-wk .t{margin-top:5px;font-size:.88rem;line-height:1.4;opacity:.9;color:inherit!important}'
+		. '.mxp-wk.lock{opacity:.6;filter:saturate(.7)}.mxp-wk .l{position:absolute;top:12px;right:14px;font-size:.78rem;font-weight:800;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:999px}'
+		. '.mxp-wk.gold{background:linear-gradient(135deg,#f3d06b,#c99a2e)!important;color:#241a00!important}.mxp-wk.ind{background:linear-gradient(135deg,#4338ca,#1e1b6e)!important}.mxp-wk.tur{background:linear-gradient(135deg,#0e9aa7,#4c2a9e)!important}'
+		. '.mxp-wk.nacht{background:linear-gradient(135deg,#1e3a8a,#0b1033)!important}.mxp-wk.stern{background:linear-gradient(135deg,#7c3aed,#2b1065)!important}.mxp-wk.ros{background:linear-gradient(135deg,#c2578a,#5b2a6e)!important}'
+		. '@media(max-width:520px){.mxp-st{padding:18px 16px}.mxp-st b{font-size:1.2rem}.mxp-w{gap:10px}.mxp-wk{min-height:120px;padding:14px 12px}.mxp-wk b{font-size:1rem}.mxp-wk .t{font-size:.82rem}.mxp-sb a{font-size:.92rem;min-height:46px}}</style>';
 	$h .= '<h2 class="mxco-titel">&#129517; Portal</h2>';
 	$h .= mxp_bud_balken();
-	$d = array();
-	if ( function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' ) ) { $d[] = array( add_query_arg( 'tab', 'durchlauf', mxbo_url() ), '&#129517;', 'Tiefengespräch' ); }
-	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() && function_exists( 'mxst_url' ) ) { $d[] = array( mxst_url(), '&#129496;', 'Ruhepol' ); }
-	if ( $d ) {
-		$h .= '<style>.mxp-dn{display:grid;grid-template-columns:repeat(' . count( $d ) . ',minmax(0,1fr));gap:14px;margin:0 0 14px}.mxp-dn a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:80px;padding:10px 12px;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);border-radius:20px;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:1.05rem;text-align:center}.mxp-dn a i{font-style:normal;font-size:26px;line-height:1}@media(max-width:520px){.mxp-dn{gap:10px}.mxp-dn a{min-height:64px;font-size:.95rem;padding:8px}.mxp-dn a i{font-size:22px}}</style><div class="mxp-dn">';
-		foreach ( $d as $x ) { $h .= '<a href="' . esc_url( $x[0] ) . '"><i>' . $x[1] . '</i>' . esc_html( $x[2] ) . '</a>'; }
+	$h .= '<div class="mxp-st"><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Was beschäftigt dich gerade?</p>';
+	if ( $btn ) { $h .= '<div class="mxp-sb">'; foreach ( $btn as $x ) { $h .= '<a class="' . $x[2] . '" href="' . esc_url( $x[0] ) . '">' . $x[1] . '</a>'; } $h .= '</div>'; }
+	$h .= '</div>';
+	foreach ( $grp as $gn => $items ) {
+		if ( ! $items ) { continue; }
+		$h .= '<div class="mxp-gt">' . esc_html( $gn ) . '</div><div class="mxp-w">';
+		foreach ( $items as $x ) {
+			$in = '<span class="i">' . $x[1] . '</span><b>' . esc_html( $x[2] ) . '</b><span class="t">' . esc_html( $x[3] ) . '</span>' . ( $x[5] ? '<span class="l">&#128274; Bald</span>' : '' );
+			$h .= '' !== $x[0] ? '<a class="mxp-wk ' . $x[4] . '" href="' . esc_url( $x[0] ) . '">' . $in . '</a>' : '<div class="mxp-wk lock ' . $x[4] . '">' . $in . '</div>';
+		}
 		$h .= '</div>';
 	}
-	$h .= '<div class="mxp-g4">';
-	foreach ( $k as $x ) {
-		$in = '<span class="i">' . $x[1] . '</span><b>' . esc_html( $x[2] ) . ( '' !== $x[3] ? '<small>' . esc_html( $x[3] ) . '</small>' : '' ) . '</b><span class="t">' . esc_html( $x[4] ) . '</span><em>' . esc_html( $x[5] ) . '</em>';
-		$h .= '' !== $x[0] ? '<a class="mxp-k' . ( ! empty( $x[6] ) ? ' ' . $x[6] : '' ) . '" href="' . esc_url( $x[0] ) . '">' . $in . '</a>' : '<div class="mxp-k">' . $in . '</div>';
-	}
-	return $h . '</div>';
+	return $h;
 }
 
 // Mini-Kacheln des Portals statt der Community-Reiter
