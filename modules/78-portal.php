@@ -12,7 +12,7 @@ function mxp_url( $a = 'uebung' ) { return mxco_url( array( 'ansicht' => $a ) );
 // ---------------------------------------------------------------------------
 // Kostenzaehler
 // ---------------------------------------------------------------------------
-function mxp_tags() { return array( 'wissen' => 'Wissens-KI', 'wandel' => 'Wandel', 'klartraum' => 'Klartraum-Unterricht', 'analyse' => 'Meine Analyse (alle Nutzer)', 'trigger' => 'Trigger-Vorschläge (alle Nutzer)', 'admin' => 'Admin-Helfer', 'stress' => 'Ruhepol', 'durchlauf' => 'Durchlauf (Beobachter)', 'traumdeutung' => 'Traumdeutung', 'aspekte' => 'Aspekte-Helfer (Beobachter)' ); }
+function mxp_tags() { return array( 'wissen' => 'Wissens-KI', 'wandel' => 'Wandel', 'klartraum' => 'Klartraum-Unterricht', 'analyse' => 'Meine Analyse (alle Nutzer)', 'trigger' => 'Trigger-Vorschläge (alle Nutzer)', 'admin' => 'Admin-Helfer', 'stress' => 'Ruhepol', 'durchlauf' => 'Tiefengespräch (Beobachter)', 'traumdeutung' => 'Traumdeutung', 'aspekte' => 'Aspekte-Helfer (Beobachter)' ); }
 function mxp_preise() {
 	// US-Dollar pro 1 Million Tokens (Claude Sonnet 5): Eingabe, Ausgabe, Cache lesen, Cache schreiben
 	return apply_filters( 'mxp_preise', array( 'in' => 2.0, 'out' => 10.0, 'cread' => 0.2, 'cwrite' => 2.5 ) );
@@ -108,7 +108,7 @@ add_action( 'admin_post_mxp_bud', function () {
 function mxp_bud_admin_html() {
 	$e = mxp_bud_einst(); $m = wp_date( 'Y-m' );
 	$ok = sanitize_key( $_GET['mxp_ok'] ?? '' ); $ziel = remove_query_arg( 'mxp_ok', ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '' ) );
-	$h = '<div class="mxk-card" id="mxp-budk"><h3>💬 Gesprächszeit (KI-Monatsbudget) pro Person</h3><p class="mxk-small">Gemeinsames Budget für alle Portal-Bereiche (Wissens-KI, Wandel, Klartraum, Durchlauf, Ruhepol, später Astral und Dissoziation). Ist es aufgebraucht, pausiert die KI bis zum 1. des nächsten Monats. Die Person sieht nur Prozent, keine Dollar.</p>';
+	$h = '<div class="mxk-card" id="mxp-budk"><h3>💬 Gesprächszeit (KI-Monatsbudget) pro Person</h3><p class="mxk-small">Gemeinsames Budget für alle Portal-Bereiche (Wissens-KI, Wandel, Klartraum, Tiefengespräch, Ruhepol, später Astral und Dissoziation). Ist es aufgebraucht, pausiert die KI bis zum 1. des nächsten Monats. Die Person sieht nur Prozent, keine Dollar.</p>';
 	if ( 'save' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Gespeichert.</p>'; }
 	if ( 'reset' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Dein Verbrauch ist zurückgesetzt.</p>'; }
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxp_bud">' . wp_nonce_field( 'mxp_bud', 'n', false, false ) . '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $ziel ) . '">';
@@ -151,16 +151,16 @@ function mxp_kosten_html() {
 	if ( $wg[4] > 0 ) { $va = mxp_betrag( $wm ); $vg = mxp_betrag( $wg ); $sm += $va; $sg += $vg; $sn += $wg[4]; $h .= '<div class="mxp-z"><span>Weitere (Alma, Flux u. a.)</span><span>' . esc_html( mxp_usd( $va ) ) . '</span><span>' . esc_html( mxp_usd( $vg ) ) . '</span><span>' . (int) $wg[4] . '</span></div>'; }
 	$h .= '<div class="mxp-z mxp-sum"><span>Zusammen</span><span>' . esc_html( mxp_usd( $sm ) ) . '</span><span>' . esc_html( mxp_usd( $sg ) ) . '</span><span>' . (int) $sn . '</span></div></div>';
 	$seit = isset( $o['seit'] ) ? date_i18n( 'j. F Y', strtotime( $o['seit'] . ' 12:00' ) ) : 'jetzt';
-	// Preisgrundlage: Kosten je Durchlauf und je Ruhepol-Antwort
+	// Preisgrundlage: Kosten je Tiefengespräch und je Ruhepol-Antwort
 	$dl = (int) get_option( 'mxdl_starts', 0 ); $dg = $o['gesamt']['durchlauf'] ?? $leer; $rg = $o['gesamt']['stress'] ?? $leer;
 	$h .= '<div class="mxp-tab"><b>Als Preisgrundlage</b>';
-	$h .= '<div class="mxp-z"><span>Durchlauf: Ø pro Start</span><span></span><span>' . ( $dl > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dl ) ) : 'noch keine Daten' ) . '</span><span>' . $dl . '</span></div>';
-	$h .= '<div class="mxp-z"><span>Durchlauf: Ø pro KI-Antwort</span><span></span><span>' . ( $dg[4] > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dg[4] ) ) : 'noch keine Daten' ) . '</span><span>' . (int) $dg[4] . '</span></div>';
+	$h .= '<div class="mxp-z"><span>Tiefengespräch: Ø pro Start</span><span></span><span>' . ( $dl > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dl ) ) : 'noch keine Daten' ) . '</span><span>' . $dl . '</span></div>';
+	$h .= '<div class="mxp-z"><span>Tiefengespräch: Ø pro KI-Antwort</span><span></span><span>' . ( $dg[4] > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dg[4] ) ) : 'noch keine Daten' ) . '</span><span>' . (int) $dg[4] . '</span></div>';
 	$h .= '<div class="mxp-z"><span>Ruhepol: Ø pro KI-Aufruf</span><span></span><span>' . ( $rg[4] > 0 ? esc_html( mxp_usd( mxp_betrag( $rg ) / $rg[4] ) ) : 'noch keine Daten' ) . '</span><span>' . (int) $rg[4] . '</span></div></div>';
 	// Vergleich: bisher (ohne Sparmodus) gegen mit Sparmodus, je Antwort und Anteil aus dem Zwischenspeicher
 	$cs = get_option( 'mxp_cstat', array() ); $cs = is_array( $cs ) ? $cs : array();
 	$h .= '<div class="mxp-tab"><b>Sparmodus: Kosten je Antwort und Zwischenspeicher-Anteil</b><div class="mxp-z mxp-kopf"><span></span><span>Bisher</span><span>Mit Sparmodus</span><span>Antw.</span></div>';
-	foreach ( array( 'durchlauf' => 'Durchlauf', 'wandel' => 'Wandel (Alma)', 'klartraum' => 'Klartraum (Luna)' ) as $t => $nm ) {
+	foreach ( array( 'durchlauf' => 'Tiefengespräch', 'wandel' => 'Wandel (Alma)', 'klartraum' => 'Klartraum (Luna)' ) as $t => $nm ) {
 		$g = $o['gesamt'][ $t ] ?? $leer; $nw = $cs['t'][ $t ] ?? $leer; $alt = array(); foreach ( $g as $i => $v ) { $alt[ $i ] = max( 0, $v - $nw[ $i ] ); }
 		$f = function ( $x ) { $in = $x[0] + $x[2] + $x[3]; return $x[4] > 0 ? mxp_usd( mxp_betrag( $x ) / $x[4] ) . ' · ' . ( $in > 0 ? round( 100 * $x[2] / $in ) : 0 ) . ' %' : 'noch keine Daten'; };
 		$h .= '<div class="mxp-z"><span>' . esc_html( $nm ) . '</span><span>' . esc_html( $f( $alt ) ) . '</span><span>' . esc_html( $f( $nw ) ) . '</span><span>' . (int) $nw[4] . '</span></div>';
@@ -216,6 +216,14 @@ function mxp_start_html() {
 		. '.mxp-g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 16px}.mxp-k{display:flex;flex-direction:column;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:22px 20px;color:#fff!important;text-decoration:none!important;min-height:180px}.mxp-k .i{font-size:34px;line-height:1;margin-bottom:10px}.mxp-k b{font-size:1.2rem;color:#fff;line-height:1.25}.mxp-k b small{display:block;font-size:.85rem;font-weight:600;opacity:.75;margin-top:2px}.mxp-k .t{margin:8px 0 12px;color:#fff;opacity:.85;font-size:.95rem;line-height:1.45}.mxp-k em{margin-top:auto;align-self:flex-start;font-style:normal;font-weight:700;font-size:.85rem;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;color:#fff}'
 		. '@media(max-width:520px){.mxp-k{padding:16px 14px;min-height:160px}.mxp-k b{font-size:1.05rem}.mxp-k .t{font-size:.88rem}.mxp-gold{padding:14px 16px}}</style>';
 	$h .= '<h2 class="mxco-titel">&#129517; Portal</h2>';
+	$d = array();
+	if ( function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' ) ) { $d[] = array( add_query_arg( 'tab', 'durchlauf', mxbo_url() ), '&#129517;', 'Tiefengespräch' ); }
+	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() && function_exists( 'mxst_url' ) ) { $d[] = array( mxst_url(), '&#129496;', 'Ruhepol' ); }
+	if ( $d ) {
+		$h .= '<style>.mxp-dn{display:grid;grid-template-columns:repeat(' . count( $d ) . ',minmax(0,1fr));gap:14px;margin:0 0 14px}.mxp-dn a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:80px;padding:10px 12px;background:#120c2e!important;border:1px solid rgba(255,255,255,.14);border-radius:20px;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:1.05rem;text-align:center}.mxp-dn a i{font-style:normal;font-size:26px;line-height:1}@media(max-width:520px){.mxp-dn{gap:10px}.mxp-dn a{min-height:64px;font-size:.95rem;padding:8px}.mxp-dn a i{font-size:22px}}</style><div class="mxp-dn">';
+		foreach ( $d as $x ) { $h .= '<a href="' . esc_url( $x[0] ) . '"><i>' . $x[1] . '</i>' . esc_html( $x[2] ) . '</a>'; }
+		$h .= '</div>';
+	}
 	$h .= mxp_bud_balken();
 	$h .= '<div class="mxp-g4">';
 	foreach ( $k as $x ) {

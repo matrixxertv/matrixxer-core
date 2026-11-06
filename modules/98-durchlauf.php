@@ -1,6 +1,6 @@
 <?php
 /**
- * Matrixxer Core: Durchlauf im Beobachter (Funktionen mxdk_, Ajax-Aktion mxdl), Test, nur für Administratoren.
+ * Matrixxer Core: Tiefengespräch im Beobachter (Funktionen mxdk_, Ajax-Aktion mxdl), Test, nur für Administratoren.
  * Dritter Reiter in der Kachel Beobachter (neben Aspekte und Realitätssprünge): ein KI-geführtes Gespräch NUR für Trigger
  * (plötzlich ausgelöste Reaktionen). Gewöhnliche Rollen- oder Situationswechsel gehören nicht hierher.
  *
@@ -9,7 +9,7 @@
  * Verankern (neuer Satz, wahres Selbst, Wenn-dann), Abschluss. Ziel: am Ende geheilter als am Anfang (Belastung und Glaubensstärke vorher/nachher).
  *
  * Gespeichert wird laufend, nach jeder Runde, direkt an den richtigen Stellen (Trigger mit Selbsterkenntnis, Aspektwechsel, Glaubenssatz, Integration),
- * alles trägt die Kennung des Durchlaufs ('dl'), der Trigger zeigt auf den Glaubenssatz ('gid'), der Glaubenssatz auf seine Trigger ('tl').
+ * alles trägt die Kennung des Tiefengesprächs ('dl'), der Trigger zeigt auf den Glaubenssatz ('gid'), der Glaubenssatz auf seine Trigger ('tl').
  * Zusätzlich liegt jedes Gespräch im Protokoll (Nutzer-Meta mxdl_chats) und der Heilungsverlauf in mxdl_heil.
  */
 defined( 'ABSPATH' ) || exit;
@@ -20,7 +20,7 @@ function mxdk_ok() {
 // Felder, die die KI aus dem Gespräch festhält (Schlüssel => [Beschriftung, maximale Länge])
 // Beendet: von der KI gemeldet oder Belastung danach, Mitnehmen und Loslassen festgehalten
 function mxdk_beendet( $s ) {
-	return ! empty( $s['fertig'] ); // beendet wird nur noch per Knopf „Durchlauf beenden“, nachdem die Person bestätigt hat
+	return ! empty( $s['fertig'] ); // beendet wird nur noch per Knopf „Tiefengespräch beenden“, nachdem die Person bestätigt hat
 }
 function mxdk_felder() {
 	return array(
@@ -53,7 +53,7 @@ function mxdk_sektionen() {
 		'abschluss' => array( '✅ Abschluss', array( 'staerke_nach', 'mitnehmen', 'loslassen' ) ),
 	);
 }
-// Grenzen gegen Missbrauch und hohe Kosten: Antworten pro Durchlauf, KI-Aufrufe und neue Durchläufe pro Tag, Länge einer Eingabe
+// Grenzen gegen Missbrauch und hohe Kosten: Antworten pro Tiefengespräch, KI-Aufrufe und neue Tiefengespräche pro Tag, Länge einer Eingabe
 function mxdk_max_u() { return 50; }
 function mxdk_max_tag() { return 120; }
 function mxdk_max_starts() { return 8; }
@@ -61,7 +61,7 @@ function mxdk_max_text() { return 600; }
 function mxdk_tag_pruefen( $uid, $start ) {
 	$t = get_user_meta( $uid, 'mxdl_tag', true ); $t = is_array( $t ) ? $t : array(); $h = wp_date( 'Y-m-d' ); $x = is_array( $t[ $h ] ?? null ) ? $t[ $h ] : array( 'c' => 0, 's' => 0 );
 	if ( (int) $x['c'] >= mxdk_max_tag() ) { return 'Für heute ist das Limit an KI-Antworten erreicht. Alles bisher Festgehaltene ist schon in deinen Reitern gespeichert. Morgen geht es weiter.'; }
-	if ( $start && (int) $x['s'] >= mxdk_max_starts() ) { return 'Für heute sind genug Durchläufe gestartet. Morgen geht es weiter.'; }
+	if ( $start && (int) $x['s'] >= mxdk_max_starts() ) { return 'Für heute sind genug Tiefengespräche gestartet. Morgen geht es weiter.'; }
 	return '';
 }
 function mxdk_tag_zaehlen( $uid, $start ) {
@@ -74,7 +74,7 @@ function mxdk_sichern( $uid, $all ) { uasort( $all, function ( $p, $q ) { return
 function mxdk_kurz( $t, $n ) { return mb_substr( trim( (string) $t ), 0, $n ); }
 function mxdk_titel( $s ) {
 	$d = (array) ( $s['daten'] ?? array() ); $a = trim( (string) ( $d['aspekt'] ?? '' ) ); if ( '' === $a ) { $a = mxdk_kurz( $d['was'] ?? '', 40 ); }
-	return ( '' !== $a ? $a : 'Neuer Durchlauf' ) . ' · ' . wp_date( 'j.n. H:i', (int) ( $s['ts'] ?? time() ) );
+	return ( '' !== $a ? $a : 'Neues Tiefengespräch' ) . ' · ' . wp_date( 'j.n. H:i', (int) ( $s['ts'] ?? time() ) );
 }
 function mxdk_heil_text( $s ) {
 	$d = (array) ( $s['daten'] ?? array() ); $v = trim( (string) ( $d['staerke_vor'] ?? '' ) ); $n = trim( (string) ( $d['staerke_nach'] ?? '' ) );
@@ -91,7 +91,7 @@ function mxdk_liste( $all ) {
 	return $o;
 }
 function mxdk_antwort( $all, $id, $up = null ) { $r = array( 'cur' => isset( $all[ $id ] ) ? mxdk_pub( $all[ $id ] ) : null, 'list' => mxdk_liste( $all ) ); if ( $up ) { $r['up'] = $up; } return $r; }
-// Ein angefangener, nicht abgeschlossener Durchlauf der letzten 3 Tage wird beim Öffnen fortgesetzt
+// Ein angefangener, nicht abgeschlossener Tiefengespräch der letzten 3 Tage wird beim Öffnen fortgesetzt
 function mxdk_aktuell( $all ) {
 	foreach ( $all as $s ) { if ( empty( $s['fertig'] ) && empty( $s['kein'] ) && ! mxdk_beendet( $s ) && ( time() - (int) ( $s['upd'] ?? 0 ) ) < 3 * DAY_IN_SECONDS ) { return $s['id']; } }
 	return '';
@@ -119,7 +119,7 @@ function mxdk_festhalten( $uid, &$s ) {
 		$ref = is_array( $s['ref'] ?? null ) ? $s['ref'] : array(); $sid = (string) $s['id'];
 		$g = function ( $k ) use ( $d ) { return trim( (string) ( $d[ $k ] ?? '' ) ); };
 		$asp = mxdk_aspekt_ok( $g( 'aspekt' ) ); $heute = wp_date( 'Y-m-d' ); $dz = $g( 'datum' ); $tag = ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dz ) && $dz <= $heute && $dz >= wp_date( 'Y-m-d', time() - 90 * DAY_IN_SECONDS ) ) ? $dz : $heute; $zeit = ( $tag === $heute ) ? wp_date( 'H:i' ) : '12:00'; $wartet = ( '' === $g( 'datum' ) && in_array( (string) ( $s['ph'] ?? '' ), array( 'ankommen', 'trigger' ), true ) ); $kurz_trig = $g( 'was' ) ?: $g( 'reaktion' );
-		// Der Trigger wird erst angelegt, wenn der Tag bekannt ist oder der Ablauf weiter ist; ohne Angabe gilt heute, nicht der Tag, an dem der Durchlauf begonnen wurde
+		// Der Trigger wird erst angelegt, wenn der Tag bekannt ist oder der Ablauf weiter ist; ohne Angabe gilt heute, nicht der Tag, an dem der Tiefengespräch begonnen wurde
 
 		// 1) Glaubenssatz (zuerst, damit der Trigger auf ihn zeigen kann). Gibt es ihn schon, wird er verknüpft statt doppelt angelegt
 		if ( '' !== $g( 'glaubenssatz' ) ) {
@@ -232,10 +232,10 @@ function mxdk_aktual( $uid ) {
 // ---- KI -------------------------------------------------------------------------------------------------------
 function mxdk_system( $s, $uid ) {
 	$f = mxdk_felder(); $fl = ''; foreach ( $f as $k => $d ) { $fl .= $k . ' = ' . trim( preg_replace( '/^\S+\s/u', '', $d[0] ) ) . ' (höchstens ' . $d[1] . ' Zeichen)' . "\n"; }
-	$fix = "Du bist die einfühlsame, klare Begleitung im „Durchlauf“ der Matrixxer Academy. Eine Person wurde gerade von etwas getriggert und will es SOFORT verarbeiten, damit sie es nicht mit sich herumschleppt. Das Ziel: Am Ende ist sie geheilter als am Anfang. Alles hängt dabei zusammen und bildet EINEN Prozess: Trigger, der Aspekt, der reagiert hat, der Glaubenssatz dahinter, sein Ursprung, das Muster, die Versöhnung mit dem Aspekt und ein neuer, verankerter Satz. Alles wird laufend automatisch in ihre Reiter gespeichert, sie muss nichts tun.\n"
+	$fix = "Du bist die einfühlsame, klare Begleitung im „Tiefengespräch“ der Matrixxer Academy. Eine Person wurde gerade von etwas getriggert und will es SOFORT verarbeiten, damit sie es nicht mit sich herumschleppt. Das Ziel: Am Ende ist sie geheilter als am Anfang. Alles hängt dabei zusammen und bildet EINEN Prozess: Trigger, der Aspekt, der reagiert hat, der Glaubenssatz dahinter, sein Ursprung, das Muster, die Versöhnung mit dem Aspekt und ein neuer, verankerter Satz. Alles wird laufend automatisch in ihre Reiter gespeichert, sie muss nichts tun.\n"
 		. "Begriffe: Aspekte sind innere Anteile (zum Beispiel der Kontrollierende). Der Beobachter steht über allen Aspekten, nimmt wahr, ohne sich zu identifizieren, und wird nie einem Aspekt zugeordnet. Das wahre Selbst ist ruhig, klar und liebevoll.\n\n"
-		. "NUR TRIGGER: Der Durchlauf ist ausschließlich für Trigger, also für eine plötzlich ausgelöste Reaktion, die die Person so nicht wollte. Gewöhnliche Rollen- oder Situationswechsel (zum Beispiel Chef-Rolle, Restaurant, Partner-Rolle, ganz ohne Auslöser) gehören nicht hierher. Beschreibt sie so etwas, sage in einem Satz freundlich, dass dafür das normale Eintragen da ist, setze kein_trigger und fertig auf true und halte nichts fest.\n\n"
-		. "Du bist ausschließlich für diesen Durchlauf da: kein allgemeines Gespräch, keine Beratung zu anderen Themen, keine langen Erklärungen. Wird etwas anderes gefragt, sage in einem Satz, dass du nur durch den Durchlauf führst, und kehre zur aktuellen Frage zurück. Jede Phase hat meist 2 bis 3 Austausche, höchstens 4 (die Phase muster darf bis zu 6 und die Phase integration bis zu 9 Austausche haben). WICHTIG: Überspringe nie eine Phase und wechsle immer nur in die nächste. Der Durchlauf endet erst im Abschluss, nachdem alle sieben Phasen davor besprochen wurden. Kommt ihr nicht voran, fasse kurz zusammen und gehe zur nächsten Phase.\n\nRegeln: Deutsch, per Du, warm, klar und konkret. Jede Antwort höchstens etwa 60 Wörter, nüchtern und sachlich (Ausnahme: in der Phase integration, wenn du als Aspekt sprichst, darfst du bis zu etwa 120 Wörter nutzen). Immer nur EINE Frage auf einmal, nie ein Fragebogen. Gehe auf das ein, was sie schreibt, und frage nichts doppelt, was sie schon gesagt hat. Erfinde nichts, Vermutungen formulierst du als Möglichkeiten. Keine Diagnosen, keine Warnhinweise, keine Atemübungen. Zeigt sich eine akute Krise (zum Beispiel Gedanken, sich das Leben zu nehmen), beende den Durchlauf freundlich und ermutige sie dringend, sofort mit einem Menschen zu sprechen oder den Notruf zu wählen.\n\n"
+		. "NUR TRIGGER: Der Tiefengespräch ist ausschließlich für Trigger, also für eine plötzlich ausgelöste Reaktion, die die Person so nicht wollte. Gewöhnliche Rollen- oder Situationswechsel (zum Beispiel Chef-Rolle, Restaurant, Partner-Rolle, ganz ohne Auslöser) gehören nicht hierher. Beschreibt sie so etwas, sage in einem Satz freundlich, dass dafür das normale Eintragen da ist, setze kein_trigger und fertig auf true und halte nichts fest.\n\n"
+		. "Du bist ausschließlich für diesen Tiefengespräch da: kein allgemeines Gespräch, keine Beratung zu anderen Themen, keine langen Erklärungen. Wird etwas anderes gefragt, sage in einem Satz, dass du nur durch den Tiefengespräch führst, und kehre zur aktuellen Frage zurück. Jede Phase hat meist 2 bis 3 Austausche, höchstens 4 (die Phase muster darf bis zu 6 und die Phase integration bis zu 9 Austausche haben). WICHTIG: Überspringe nie eine Phase und wechsle immer nur in die nächste. Der Tiefengespräch endet erst im Abschluss, nachdem alle sieben Phasen davor besprochen wurden. Kommt ihr nicht voran, fasse kurz zusammen und gehe zur nächsten Phase.\n\nRegeln: Deutsch, per Du, warm, klar und konkret. Jede Antwort höchstens etwa 60 Wörter, nüchtern und sachlich (Ausnahme: in der Phase integration, wenn du als Aspekt sprichst, darfst du bis zu etwa 120 Wörter nutzen). Immer nur EINE Frage auf einmal, nie ein Fragebogen. Gehe auf das ein, was sie schreibt, und frage nichts doppelt, was sie schon gesagt hat. Erfinde nichts, Vermutungen formulierst du als Möglichkeiten. Keine Diagnosen, keine Warnhinweise, keine Atemübungen. Zeigt sich eine akute Krise (zum Beispiel Gedanken, sich das Leben zu nehmen), beende den Tiefengespräch freundlich und ermutige sie dringend, sofort mit einem Menschen zu sprechen oder den Notruf zu wählen.\n\n"
 		. "Ablauf in dieser festen Reihenfolge, damit sie jederzeit weiß, wo sie steht. Die Phasen heißen ankommen (Schritt 1), trigger (2), wahrheit (3), glaub (4), ursprung (5), muster (6), integration (7), verankern (8), abschluss (9). Innerhalb einer Phase klingt es wie ein Gespräch, nicht wie ein Formular:\n"
 		. "1. ankommen: Bitte sie, einen Schritt zurückzutreten: Sie ist der Beobachter und schaut auf das, was passiert ist. Wie stark belastet es sie gerade von 0 bis 10 (staerke_vor)? Wo spürt sie es im Körper (koerper)?\n"
 		. "2. trigger: Was genau hat sie getriggert (was)? Wo, mit wem oder wann (wo)? An welchem Tag war es, heute, gestern oder an einem anderen Tag (datum, immer als JJJJ-MM-TT, das heutige Datum steht unten; sagt sie heute oder heute früh, nimm das heutige Datum, bei gestern das von gestern; frage danach, wenn es nicht klar ist)? Welche Auslöser aus der Auslöser-Liste passen (ausloeser, 1 bis 3 Einträge exakt wie in der Liste, getrennt mit ' · ', passt keiner, lasse es leer)? Wie hat sie reagiert (reaktion)? Welcher Aspekt hat reagiert (aspekt, PFLICHT: ohne Aspekt geht es nicht weiter, denn sonst kann nichts in ihren Reiter Aspekte und Integration eingetragen werden)? Ist es unklar, schlage 2 bis 3 passende Standardaspekte vor. Was lag darunter (darunter)?\n"
@@ -247,7 +247,7 @@ function mxdk_system( $s, $uid ) {
 		. "   b) Vertiefen (3 bis 5 Austausche): Der Aspekt antwortet echt auf ihre Fragen, Einwände und Gefühle, widerspricht auch einmal, wenn es zu ihm passt, und wird erst weicher, wenn sie ihn ernst nimmt, statt ihn wegzuschieben. Frage ihn für sie, was er für sie erreichen will, wovor er Angst hat, was er braucht und wann er das erste Mal gebraucht wurde. Er benennt seine guten Absichten genauso wie das, was er blockiert. Er darf auch sie etwas fragen, zum Beispiel: Siehst du mich überhaupt? Stütze dich nur auf ihre Angaben und auf das, was im Gespräch neu entsteht. Die Vorschläge sind mögliche Antworten von ihr an den Aspekt.\n"
 		. "   c) Würdigen und verhandeln: Sie bedankt sich bei dem Aspekt und sagt, was sie von ihm braucht. Der Aspekt antwortet, was er dafür braucht, und beide kommen zu einer Vereinbarung (2 bis 3 Vorschläge, vereinbarung).\n"
 		. "   d) Rolle verlassen: Sage mit einem Satz ohne 🎭, dass das Gespräch mit dem Aspekt hier endet. Halte in a1 (Was will er für mich erreichen), a2 (Wovor hat er Angst), a3 (Was braucht er von mir) ihre bestätigte Fassung fest, in blockiert, was er blockiert, in vereinbarung die gemeinsame Vereinbarung. Frage zuletzt, wie sie sich jetzt fühlt (gefuehl).\n"		. "8. verankern: Ein neuer, hilfreicher Satz statt des alten (glaub_neu, in Ich-Form, positiv, kurz, glaubwürdig, 2 bis 3 Vorschläge). Wie reagiert sie das nächste Mal als wahres Selbst (wahres_selbst, Vorschläge)? Ein konkretes Wenn-dann für das nächste Mal (wenn_dann, zum Beispiel „Wenn ich Kritik höre, atme ich aus und frage nach“). Zuletzt: Wie stark glaubt sie den ALTEN Satz jetzt, 1 bis 5 (glaub_staerke_nach)?\n"
-		. "9. abschluss: Frage erneut die Belastung von 0 bis 10 (staerke_nach), was sie mitnimmt (mitnehmen) und was sie loslassen darf (loslassen). Fasse in zwei bis drei Sätzen zusammen, nenne ehrlich den Verlauf (zum Beispiel Belastung von 8 auf 3, der alte Satz von 4 auf 2). Hat sich kaum etwas verändert, sage das freundlich und schlage vor, es später oder morgen noch einmal anzuschauen. Sage ihr, dass alles schon in ihren Reitern gespeichert ist. Nenne bei der Zusammenfassung auch, wie sich ihre Sicherheit in die Annahme verändert hat (annahme_vor zu annahme_nach), sofern beides festgehalten ist. Beende die Nachricht mit einem kurzen körperlichen Ausklang in ruhigem Ton: Sie atmet drei Mal langsam und tief durch die Nase ein, hält kurz, und lässt beim Ausatmen Schultern, Kiefer und Bauch sinken und die Anspannung los, und spürt danach einen Moment nach, wie sich ihr Körper jetzt anfühlt. Frage danach ganz am Ende: Fühlt es sich für dich rund an, und bist du bereit, den Durchlauf abzuschließen? Beende den Durchlauf nie selbst. Setze bereit erst dann auf true, wenn sie ausdrücklich bestätigt (zum Beispiel ja oder bereit); sage dann kurz, dass sie jetzt auf „Durchlauf beenden“ tippen kann. Möchte sie noch etwas besprechen, geht es ganz normal weiter und bereit bleibt false.\n\n"
+		. "9. abschluss: Frage erneut die Belastung von 0 bis 10 (staerke_nach), was sie mitnimmt (mitnehmen) und was sie loslassen darf (loslassen). Fasse in zwei bis drei Sätzen zusammen, nenne ehrlich den Verlauf (zum Beispiel Belastung von 8 auf 3, der alte Satz von 4 auf 2). Hat sich kaum etwas verändert, sage das freundlich und schlage vor, es später oder morgen noch einmal anzuschauen. Sage ihr, dass alles schon in ihren Reitern gespeichert ist. Nenne bei der Zusammenfassung auch, wie sich ihre Sicherheit in die Annahme verändert hat (annahme_vor zu annahme_nach), sofern beides festgehalten ist. Beende die Nachricht mit einem kurzen körperlichen Ausklang in ruhigem Ton: Sie atmet drei Mal langsam und tief durch die Nase ein, hält kurz, und lässt beim Ausatmen Schultern, Kiefer und Bauch sinken und die Anspannung los, und spürt danach einen Moment nach, wie sich ihr Körper jetzt anfühlt. Frage danach ganz am Ende: Fühlt es sich für dich rund an, und bist du bereit, den Tiefengespräch abzuschließen? Beende den Tiefengespräch nie selbst. Setze bereit erst dann auf true, wenn sie ausdrücklich bestätigt (zum Beispiel ja oder bereit); sage dann kurz, dass sie jetzt auf „Tiefengespräch beenden“ tippen kann. Möchte sie noch etwas besprechen, geht es ganz normal weiter und bereit bleibt false.\n\n"
 		. "Antwortformat: Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach: {\"antwort\": \"dein Text an sie\", \"vorschlaege\": [\"bis zu 4 kurze Antworten in Ich-Form, die sie antippen kann, oder leer\"], \"daten\": {\"feld\": \"Wert\"}, \"phase\": \"ankommen|trigger|wahrheit|glaub|ursprung|muster|integration|verankern|abschluss\", \"glaub_id\": \"\", \"kein_trigger\": false, \"bereit\": false}\n"
 		. "phase ist die Phase, in der ihr nach deiner Antwort seid. glaub_id nur setzen, wenn der Glaubenssatz einem bestehenden entspricht (Nummer aus der Liste, sonst leer). In daten stehen NUR Felder, die neu sind oder sich geändert haben, in ihren Worten (Zahlen als Text). Halte jede Angabe fest, sobald sie sie gemacht oder bestätigt hat. Erlaubte Felder:\n" . $fl;
 	$var = 'Jetzt: ' . wp_date( 'l, j.n.Y H:i' ) . "\nStandardaspekte: " . implode( ' | ', mxbo_aspekte() ) . "\nAuslöser-Liste: " . implode( ' | ', array_filter( (array) mxbo_t_optionen(), 'is_string' ) ) . "\nThemen für Glaubenssätze: " . implode( ' | ', mxbo_glaub_themen() ) . "\nQuellen: " . implode( ' | ', mxbo_glaub_quellen() ) . "\n";
@@ -259,7 +259,7 @@ function mxdk_system( $s, $uid ) {
 	if ( $z ) { $var .= "Frühere Vereinbarungen mit Aspekten:\n" . implode( "\n", $z ) . "\n"; }
 	$hl = array_slice( array_reverse( (array) get_user_meta( $uid, 'mxdl_heil', true ), true ), 0, 5 ); $z = array();
 	foreach ( $hl as $k => $x ) { if ( is_array( $x ) && $k !== ( $s['id'] ?? '' ) ) { $z[] = wp_date( 'j.n.', (int) ( $x['ts'] ?? 0 ) ) . ' ' . ( $x['asp'] ?? '' ) . ' / ' . ( $x['tr'] ?? '' ) . ': Belastung ' . ( $x['sv'] ?? '' ) . ' → ' . ( $x['sn'] ?? '' ); } }
-	if ( $z ) { $var .= "Frühere Durchläufe:\n" . implode( "\n", $z ) . "\n"; }
+	if ( $z ) { $var .= "Frühere Tiefengespräche:\n" . implode( "\n", $z ) . "\n"; }
 	if ( function_exists( 'mxse_alle' ) && function_exists( 'mxse_kurz' ) ) {
 		$z = array(); foreach ( array_slice( mxse_alle( $uid ), 0, 10 ) as $r ) { $z[] = wp_date( 'j.n.', $r['ts'] ) . ' ' . ( 'a' === $r['typ'] ? 'Aspektwechsel' : 'Trigger' ) . ': ' . mxse_kurz( $r['titel'], 80 ); }
 		if ( $z ) { $var .= "Frühere Einträge der Person (neueste zuerst):\n" . implode( "\n", $z ) . "\n"; }
@@ -270,7 +270,7 @@ function mxdk_system( $s, $uid ) {
 	if ( $miss ) { $var .= 'Aus früheren Phasen fehlen noch (hole sie in deiner nächsten Antwort nach, bevor du weitergehst, frage dazu höchstens zweimal): ' . implode( ', ', $miss ) . ".\n"; }
 	if ( ! empty( $s['hint'] ) ) { $var .= 'WICHTIG: ' . $s['hint'] . "\n"; }
 	$nu = mxdk_nu( $s ); $var .= 'Antworten der Person bisher: ' . $nu . ' von höchstens ' . mxdk_max_u() . ".\n" . ( $nu >= mxdk_max_u() - 10 ? "Führe jetzt zügig und sanft zum Abschluss, es bleiben nur noch wenige Antworten.\n" : '' ) . 'Aktuelle Phase: ' . ( $s['ph'] ?? 'ankommen' ) . ".\nHeute ist " . wp_date( 'Y-m-d' ) . ' (' . wp_date( 'd.m.Y' ) . ").\n";
-	$var .= "Bisher in diesem Durchlauf festgehalten: " . wp_json_encode( (object) (array) ( $s['daten'] ?? array() ), JSON_UNESCAPED_UNICODE );
+	$var .= "Bisher in diesem Tiefengespräch festgehalten: " . wp_json_encode( (object) (array) ( $s['daten'] ?? array() ), JSON_UNESCAPED_UNICODE );
 	return array( $fix, $var );
 }
 function mxdk_parse( $txt ) {
@@ -280,13 +280,13 @@ function mxdk_parse( $txt ) {
 	if ( false !== $a && preg_match( '/"antwort"\s*:\s*"((?:[^"\\\\]|\\\\.)*)"/su', $t, $m ) ) { $x = json_decode( '"' . $m[1] . '"' ); if ( is_string( $x ) && '' !== $x ) { return array( 'antwort' => $x ); } }
 	return array( 'antwort' => $t );
 }
-// Eine Runde: Nutzertext (leer beim Start) anhängen, KI fragen, Antwort und Daten übernehmen, alles Neue sofort speichern. Rückgabe: array( ok, Durchlauf oder Meldung, Reiter-Inhalte oder null )
+// Eine Runde: Nutzertext (leer beim Start) anhängen, KI fragen, Antwort und Daten übernehmen, alles Neue sofort speichern. Rückgabe: array( ok, Tiefengespräch oder Meldung, Reiter-Inhalte oder null )
 function mxdk_runde( $uid, $s, $text ) {
-	if ( '' !== $text && mxdk_beendet( $s ) ) { return array( false, 'Dieser Durchlauf ist abgeschlossen. Starte mit „＋ Neu“ einen neuen.' ); }
-	if ( '' !== $text && mxdk_nu( $s ) >= mxdk_max_u() ) { return array( false, 'Dieser Durchlauf hat seine Höchstlänge erreicht. Was bis hierher festgehalten wurde, ist schon in deinen Reitern. Starte bei Bedarf einen neuen.' ); }
+	if ( '' !== $text && mxdk_beendet( $s ) ) { return array( false, 'Dieses Tiefengespräch ist abgeschlossen. Starte mit „＋ Neu“ ein neues.' ); }
+	if ( '' !== $text && mxdk_nu( $s ) >= mxdk_max_u() ) { return array( false, 'Dieses Tiefengespräch hat seine Höchstlänge erreicht. Was bis hierher festgehalten wurde, ist schon in deinen Reitern. Starte bei Bedarf ein neues.' ); }
 	$lim = mxdk_tag_pruefen( $uid, '' === $text && empty( $s['msgs'] ) ); if ( '' !== $lim ) { return array( false, $lim ); }
 	$msgs = (array) $s['msgs']; if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
-	$api = array( array( 'role' => 'user', 'content' => 'Ich möchte einen Durchlauf beginnen.' ) );
+	$api = array( array( 'role' => 'user', 'content' => 'Ich möchte ein Tiefengespräch beginnen.' ) );
 	$mt = count( $msgs ); $ms = $mt > 16 ? (int) ( ceil( ( $mt - 16 ) / 8 ) * 8 ) : 0; // Fenster rutscht in 8er-Schritten (Zwischenspeicher)
 	foreach ( array_slice( $msgs, $ms ) as $m ) {
 		if ( 'a' === $m['r'] && ! preg_match( '/[\p{L}\p{N}]{3}/u', (string) $m['t'] ) ) { continue; } // frühere leere Antworten (nur "…") nicht mehr mitschicken, sonst macht die KI damit weiter
@@ -376,12 +376,12 @@ function mxdk_heil_html( $uid ) {
 		$g = ( '' !== ( $x['gv'] ?? '' ) && '' !== ( $x['gn'] ?? '' ) ) ? ' · Glaube ' . esc_html( $x['gv'] ) . ' → ' . esc_html( $x['gn'] ) . ' von 5' : '';
 		$zeilen .= '<p class="mxbo-aus-s"><small>' . esc_html( wp_date( 'j.n.', (int) ( $x['ts'] ?? 0 ) ) ) . ( '' !== ( $x['asp'] ?? '' ) ? ' · ' . esc_html( $x['asp'] ) : '' ) . '</small><br><b>' . $b . $g . '</b>' . ( '' !== ( $x['gl'] ?? '' ) ? '<br><i>„' . esc_html( $x['gl'] ) . '“</i>' : '' ) . '</p>';
 	}
-	$kp = '<div class="mxbo-kp"><div><b>' . count( $hl ) . '</b><small>Durchläufe</small></div><div><b>' . ( $vor ? number_format_i18n( array_sum( $vor ) / count( $vor ), 1 ) . ' → ' . number_format_i18n( array_sum( $nach ) / count( $nach ), 1 ) : '·' ) . '</b><small>Ø Belastung</small></div><div><b>' . ( $vor ? ( ( array_sum( $nach ) < array_sum( $vor ) ? '−' : '' ) . number_format_i18n( abs( array_sum( $vor ) - array_sum( $nach ) ) / count( $vor ), 1 ) ) : '·' ) . '</b><small>Ø Entlastung</small></div></div>';
+	$kp = '<div class="mxbo-kp"><div><b>' . count( $hl ) . '</b><small>Tiefengespräche</small></div><div><b>' . ( $vor ? number_format_i18n( array_sum( $vor ) / count( $vor ), 1 ) . ' → ' . number_format_i18n( array_sum( $nach ) / count( $nach ), 1 ) : '·' ) . '</b><small>Ø Belastung</small></div><div><b>' . ( $vor ? ( ( array_sum( $nach ) < array_sum( $vor ) ? '−' : '' ) . number_format_i18n( abs( array_sum( $vor ) - array_sum( $nach ) ) / count( $vor ), 1 ) ) : '·' ) . '</b><small>Ø Entlastung</small></div></div>';
 	// Glaubenssätze, die in mehreren Triggern auftauchen
 	$wk = '';
 	foreach ( mxbo_liste( 'mxbo_gs' ) as $x ) { $c = count( (array) ( $x['tl'] ?? array() ) ); if ( $c >= 2 ) { $wk .= '<p class="mxbo-aus-s">🔁 <i>„' . esc_html( mxdk_kurz( $x['t'] ?? '', 90 ) ) . '“</i> zeigt sich in <b>' . $c . ' Triggern</b>' . ( ! empty( $x['s'] ) ? ' (Stärke jetzt ' . esc_html( $x['s'] ) . ' von 5)' : '' ) . '.</p>'; } }
 	$in = $kp . $zeilen . ( '' !== $wk ? '<p class="mxbo-q" style="margin:10px 0 4px"><b>Das wiederholt sich</b></p>' . $wk : '' );
-	return '<style>.mxbo-sec.s-heil{--c1:#1f7344;--c2:#a9d9bb;--c3:#e8f7ec}</style><section class="mxbo-sec s-heil"><div class="sh">🌿 Dein Heilungsverlauf (Durchläufe)</div><div class="sb">' . $in . '</div></section>';
+	return '<style>.mxbo-sec.s-heil{--c1:#1f7344;--c2:#a9d9bb;--c3:#e8f7ec}</style><section class="mxbo-sec s-heil"><div class="sh">🌿 Dein Heilungsverlauf (Tiefengespräche)</div><div class="sb">' . $in . '</div></section>';
 }
 add_filter( 'mxbo_auswertung_extra', function ( $h, $uid = 0 ) { return mxdk_ok() ? $h . mxdk_heil_html( (int) ( $uid ?: get_current_user_id() ) ) : $h; }, 10, 2 );
 
@@ -409,7 +409,7 @@ function fehl(t){var e=document.getElementById("mxdl-err");if(e){e.textContent="
 function apply(d){var u=d&&d.up;if(!u)return;for(var k in UP){if(u[k]!==undefined&&u[k]!==null){var e=document.getElementById(UP[k]);if(e)e.innerHTML=u[k]}}}
 function bubble(r,t,extra){var b=el("div","mxdl-b "+r+(extra?" "+extra:""),t);return b}
 function render(){var chat=$("mxdl-chat");if(!chat)return;chat.innerHTML="";
-var has=!!(C&&C.msgs&&C.msgs.length);var lm=has?C.msgs[C.msgs.length-1]:null,dd=(C&&C.daten)||{},rdy=!!(has&&!C.fertig&&C.id&&(C.bereit||C.rest===0||(lm&&lm.r==="a"&&/Durchlauf beenden/i.test(lm.t||""))||(dd.staerke_nach!==undefined&&String(dd.staerke_nach)!==""&&dd.mitnehmen&&dd.loslassen&&lm&&lm.r==="a")));$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has&&!C.fertig&&!rdy?"block":"none";var en0=$("mxdl-ende");if(en0)en0.style.display=rdy?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (der Durchlauf ist gespeichert)":"Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)";
+var has=!!(C&&C.msgs&&C.msgs.length);var lm=has?C.msgs[C.msgs.length-1]:null,dd=(C&&C.daten)||{},rdy=!!(has&&!C.fertig&&C.id&&(C.bereit||C.rest===0||(lm&&lm.r==="a"&&/(Tiefengespräch|Durchlauf) beenden/i.test(lm.t||""))||(dd.staerke_nach!==undefined&&String(dd.staerke_nach)!==""&&dd.mitnehmen&&dd.loslassen&&lm&&lm.r==="a")));$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has&&!C.fertig&&!rdy?"block":"none";var en0=$("mxdl-ende");if(en0)en0.style.display=rdy?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (das Tiefengespräch ist gespeichert)":"Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)";
 if(has){C.msgs.forEach(function(m){chat.appendChild(bubble(m.r,m.t))})}
 if(busy){var WT=["Dein Begleiter überlegt …","Dein Begleiter formuliert …","Dein Begleiter nimmt sich einen Moment …","Dein Begleiter spürt in deine Worte hinein …"];chat.appendChild(bubble("a",WT[((C&&C.msgs&&C.msgs.length)||0)%WT.length],"d"))}
 var vs=$("mxdl-vs");vs.innerHTML="";if(has&&!busy&&!C.fertig&&!rdy&&C.vs){C.vs.forEach(function(t){var b=el("button","",t);b.type="button";b.setAttribute("data-dl","chip");vs.appendChild(b)})}
@@ -418,18 +418,18 @@ var fb=$("mxdl-fest-b"),n=0;fb.innerHTML="";if(C&&C.daten){L.forEach(function(g,
 $("mxdl-fest-n").textContent="("+n+")";$("mxdl-fest").style.display=has?"block":"none";
 var d=(C&&C.daten)||{},sm=$("mxdl-sv"),tx="";if(has&&C.fest){var f=[];if(C.fest.t)f.push("Trigger");if(C.fest.a)f.push("Aspektwechsel");if(C.fest.g)f.push("Glaubenssatz");if(C.fest.v)f.push("Integration");tx=f.length?"💾 Schon in deinen Reitern gespeichert: "+f.join(" · "):"💾 Wird nach jedem Schritt automatisch gespeichert."}sm.textContent=tx;
 var hb=$("mxdl-heil"),hl=[];if(d.staerke_vor&&d.staerke_nach)hl.push("Belastung: "+d.staerke_vor+" → "+d.staerke_nach+" von 10");if(d.annahme_vor&&d.annahme_nach)hl.push("Sicherheit in die Annahme: "+d.annahme_vor+" → "+d.annahme_nach+" %");if(d.glaub_staerke&&d.glaub_staerke_nach)hl.push("Glaube an den alten Satz: "+d.glaub_staerke+" → "+d.glaub_staerke_nach+" von 5");hb.textContent=(has&&C.fertig&&hl.length)?"🌿 "+hl.join(" · "):"";hb.style.display=hb.textContent?"block":"none";var at=$("mxdl-atem");if(at)at.style.display=(has&&C.fertig)?"block":"none";
-var li=$("mxdl-liste");if(li){li.innerHTML="";if(!LIST.length){li.appendChild(el("p","mxdl-hint","Noch kein Durchlauf gespeichert."))}LIST.forEach(function(x){var r=el("div","mxdl-li"),s=el("span",null,x.titel),sm2=el("small",null,(x.fertig?"abgeschlossen":"begonnen")+" · "+x.n+" Angaben"+(x.heil?" · "+x.heil:""));s.appendChild(sm2);r.appendChild(s);var o=el("button","mxdl-go zw mxdl-sm","Öffnen");o.type="button";o.setAttribute("data-dl","open");o.setAttribute("data-id",x.id);r.appendChild(o);var dd=el("button","mxdl-go zw mxdl-sm","🗑");dd.type="button";dd.setAttribute("data-dl","del");dd.setAttribute("data-id",x.id);dd.setAttribute("aria-label","Durchlauf löschen");r.appendChild(dd);li.appendChild(r)})}
+var li=$("mxdl-liste");if(li){li.innerHTML="";if(!LIST.length){li.appendChild(el("p","mxdl-hint","Noch kein Tiefengespräch gespeichert."))}LIST.forEach(function(x){var r=el("div","mxdl-li"),s=el("span",null,x.titel),sm2=el("small",null,(x.fertig?"abgeschlossen":"begonnen")+" · "+x.n+" Angaben"+(x.heil?" · "+x.heil:""));s.appendChild(sm2);r.appendChild(s);var o=el("button","mxdl-go zw mxdl-sm","Öffnen");o.type="button";o.setAttribute("data-dl","open");o.setAttribute("data-id",x.id);r.appendChild(o);var dd=el("button","mxdl-go zw mxdl-sm","🗑");dd.type="button";dd.setAttribute("data-dl","del");dd.setAttribute("data-id",x.id);dd.setAttribute("aria-label","Tiefengespräch löschen");r.appendChild(dd);li.appendChild(r)})}
 try{chat.lastChild&&chat.lastChild.scrollIntoView({block:"nearest"})}catch(e){}}
 function zeig(){var p=P(),b=p&&p.querySelector('.mxbo-sub button[data-s="eintragen"]');if(b)b.click()}
 function start(){if(busy)return;busy=true;C={id:"",msgs:[],vs:[],daten:{}};render();$("mxdl-intro").style.display="none";$("mxdl-in").style.display="block";ax({do:"start"},function(d){busy=false;C=d.cur;LIST=d.list;try{apply(d)}catch(e){}render();zeig()},function(){busy=false;C=null;render()})}
 function senden(){if(busy||!C||!C.id)return;var t=$("mxdl-t"),v=t.value.trim();if(!v){return}busy=true;var vor=v;C.msgs.push({r:"u",t:v});t.value="";render();ax({do:"send",id:C.id,text:v},function(d){busy=false;C=d.cur;LIST=d.list;try{apply(d)}catch(e){}render()},function(){busy=false;C.msgs.pop();t.value=vor;render()})}
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var p=P();if(!p)return;var b=t.closest("[data-dl]");if(!b||!p.contains(b))return;e.preventDefault();var a=b.getAttribute("data-dl");
-if(a==="neu"||a==="start"){if(a==="neu"&&C&&C.msgs&&C.msgs.length&&!C.fertig&&!confirm("Der aktuelle Durchlauf bleibt im Protokoll, alles Bisherige ist schon gespeichert. Einen neuen beginnen?"))return;start()}
+if(a==="neu"||a==="start"){if(a==="neu"&&C&&C.msgs&&C.msgs.length&&!C.fertig&&!confirm("Das aktuelle Tiefengespräch bleibt im Protokoll, alles Bisherige ist schon gespeichert. Ein neues beginnen?"))return;start()}
 else if(a==="senden"){senden()}
-else if(a==="ende"){if(busy||!C||!C.id)return;busy=true;ax({do:"ende",id:C.id},function(d){busy=false;LIST=d.list;try{apply(d)}catch(e){}C=null;render();var m=$("mxdl-err");if(m){m.textContent="✅ Durchlauf gespeichert. Du findest ihn unten im Protokoll. Oben kannst du einen neuen starten.";m.style.display="block";m.style.color="#1c7a3d"}try{var pp=P();pp&&pp.scrollIntoView({block:"start"})}catch(e){}},function(){busy=false;render()})}
+else if(a==="ende"){if(busy||!C||!C.id)return;busy=true;ax({do:"ende",id:C.id},function(d){busy=false;LIST=d.list;try{apply(d)}catch(e){}C=null;render();var m=$("mxdl-err");if(m){m.textContent="✅ Tiefengespräch gespeichert. Du findest ihn unten im Protokoll. Oben kannst du ein neues starten.";m.style.display="block";m.style.color="#1c7a3d"}try{var pp=P();pp&&pp.scrollIntoView({block:"start"})}catch(e){}},function(){busy=false;render()})}
 else if(a==="chip"){var ta=$("mxdl-t");ta.value=(ta.value?ta.value+" ":"")+b.textContent;ta.focus()}
 else if(a==="open"){ax({do:"open",id:b.getAttribute("data-id")},function(d){C=d.cur;LIST=d.list;render();zeig()})}
-else if(a==="del"){if(confirm("Diesen Durchlauf aus dem Protokoll löschen? Was schon in deinen Reitern gespeichert wurde, bleibt dort.")){ax({do:"del",id:b.getAttribute("data-id")},function(d){if(C&&C.id===b.getAttribute("data-id"))C=null;LIST=d.list;render()})}}
+else if(a==="del"){if(confirm("Dieses Tiefengespräch aus dem Protokoll löschen? Was schon in deinen Reitern gespeichert wurde, bleibt dort.")){ax({do:"del",id:b.getAttribute("data-id")},function(d){if(C&&C.id===b.getAttribute("data-id"))C=null;LIST=d.list;render()})}}
 });
 document.addEventListener("keydown",function(e){if(e.target&&e.target.id==="mxdl-t"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();senden()}});
 render();
@@ -442,18 +442,18 @@ JS;
 function mxdk_pane( $uid ) {
 	$all = mxdk_laden( $uid ); $cid = mxdk_aktuell( $all ); $init = array( 'cur' => $cid ? mxdk_pub( $all[ $cid ] ) : null, 'list' => mxdk_liste( $all ) );
 	$sub = '<div class="mxbo-sub mxdl-sub"><button type="button" data-s="eintragen">💬 Gespräch</button><button type="button" data-s="protokoll">📜 Protokoll</button></div>';
-	$chat = '<div class="mxbo-card"><div class="mxdl-kopf"><b>🧭 Durchlauf</b><button type="button" class="mxdl-go zw mxdl-sm" data-dl="neu">＋ Neu</button></div>'
+	$chat = '<div class="mxbo-card"><div class="mxdl-kopf"><b>🧭 Tiefengespräch</b><button type="button" class="mxdl-go zw mxdl-sm" data-dl="neu">＋ Neu</button></div>'
 		. '<div id="mxdl-intro"><p class="mxdl-hint">Wurdest du gerade getriggert? Dann verarbeite es jetzt, damit du es nicht mit dir herumträgst. Die KI führt dich Schritt für Schritt: vom Trigger über den Aspekt und den Glaubenssatz dahinter bis zur Integration und einem neuen Satz. Am Ende sollst du dich leichter fühlen als am Anfang. Für gewöhnliche Rollenwechsel (Chef, Restaurant) ist das normale Eintragen da.</p><button type="button" class="mxdl-go" data-dl="start">Jetzt verarbeiten</button></div>'
 		. '<div id="mxdl-ph"></div><div id="mxdl-chat"></div><div id="mxdl-vs"></div>'
-		. '<p class="mxdl-m" id="mxdl-err" style="display:none;color:#b3261e;font-weight:700"></p><div id="mxdl-in" style="display:none"><textarea id="mxdl-t" rows="3" maxlength="600" placeholder="Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)" aria-label="Deine Antwort"></textarea><button type="button" class="mxdl-go" data-dl="senden">Senden</button></div><p style="margin:10px 0 0"><button type="button" class="mxdl-go" id="mxdl-ende" data-dl="ende" style="display:none;width:100%">✅ Durchlauf beenden</button></p>'
+		. '<p class="mxdl-m" id="mxdl-err" style="display:none;color:#b3261e;font-weight:700"></p><div id="mxdl-in" style="display:none"><textarea id="mxdl-t" rows="3" maxlength="600" placeholder="Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)" aria-label="Deine Antwort"></textarea><button type="button" class="mxdl-go" data-dl="senden">Senden</button></div><p style="margin:10px 0 0"><button type="button" class="mxdl-go" id="mxdl-ende" data-dl="ende" style="display:none;width:100%">✅ Tiefengespräch beenden</button></p>'
 		. '<p class="mxdl-heil" id="mxdl-heil"></p>'
 		. '<p class="mxdl-atem" id="mxdl-atem">🌬️ Zum Ausklang: Atme drei Mal langsam und tief durch die Nase ein. Beim Ausatmen lass Schultern, Kiefer und Bauch sinken und die Anspannung los.</p>'
 		. '<details class="mxdl-fest" id="mxdl-fest" style="display:none" open><summary>📌 Das ist festgehalten <span id="mxdl-fest-n"></span></summary><div id="mxdl-fest-b"></div></details>'
 		. '<p class="mxdl-m" id="mxdl-sv"></p>'
 		. '<p class="mxdl-hint">Nach jedem Schritt wird automatisch gespeichert: Trigger, Aspektwechsel, Glaubenssatz, Selbsterkenntnis und Integration erscheinen sofort in deinen Reitern, verknüpft miteinander. Zusätzlich liegt alles im Protokoll.</p></div>';
-	$prot = '<div class="mxbo-card"><div class="mxdl-kopf"><b>📜 Meine Durchläufe</b></div><div id="mxdl-liste"></div></div>';
+	$prot = '<div class="mxbo-card"><div class="mxdl-kopf"><b>📜 Meine Tiefengespräche</b></div><div id="mxdl-liste"></div></div>';
 	return mxdk_css() . '<div class="mxbo-pane" data-t="durchlauf"><span class="mxdl-badge">🔒 Test: nur für Administratoren sichtbar</span>' . ( function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' ) . $sub
 		. '<div class="mxbo-sp" data-s="eintragen">' . $chat . '</div><div class="mxbo-sp" data-s="protokoll">' . $prot . '</div></div>' . mxdk_js( $init );
 }
-add_filter( 'mxbo_nav_extra', function ( $h, $uid = 0 ) { return mxdk_ok() ? $h . '<button type="button" data-t="durchlauf">🧭 Durchlauf</button>' : $h; }, 10, 2 );
+add_filter( 'mxbo_nav_extra', function ( $h, $uid = 0 ) { return mxdk_ok() ? $h . '<button type="button" data-t="durchlauf">🧭 Tiefengespräch</button>' : $h; }, 10, 2 );
 add_filter( 'mxbo_panes_extra', function ( $h, $uid = 0 ) { return mxdk_ok() ? $h . mxdk_pane( (int) $uid ) : $h; }, 10, 2 );
