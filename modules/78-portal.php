@@ -195,7 +195,7 @@ function mxp_mini( $aktiv ) {
 	);
 	$o = mxp_css() . '<nav class="mxp-mini" aria-label="Portal">';
 	foreach ( $t as $k => $x ) { $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[2] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . $x[0] . '</i>' . esc_html( $x[1] ) . '</a>'; }
-	return $o . '</nav>' . mxp_bud_balken();
+	return $o . '</nav>' . ( '' === $aktiv ? '' : mxp_bud_balken() );
 }
 
 // Startseite des Portals: goldene Leiste (AI-Mind) und vier Kacheln
