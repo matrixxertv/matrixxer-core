@@ -321,7 +321,7 @@ function mxdk_runde( $uid, $s, $text ) {
 	}
 	// Bereit zum Beenden: nur im Abschluss. Die KI meldet es nach der Bestätigung der Person; zusätzlich gilt es, wenn Belastung danach, Mitnehmen und Loslassen schon vor dieser Runde festgehalten waren und die Person nun noch geantwortet hat. Beendet wird erst per Knopf.
 	$dv = (array) ( $s['daten'] ?? array() ); $voll_vorher = '' !== trim( (string) ( $dv['staerke_nach'] ?? '' ) ) && '' !== trim( (string) ( $dv['mitnehmen'] ?? '' ) ) && '' !== trim( (string) ( $dv['loslassen'] ?? '' ) );
-	if ( 'abschluss' === ( $s['ph'] ?? '' ) && ( ! empty( $j['bereit'] ) || ! empty( $j['fertig'] ) || ( '' !== $text && $voll_vorher ) ) ) { $s['bereit'] = 1; }
+	if ( ( 'abschluss' === ( $s['ph'] ?? '' ) && ( ! empty( $j['bereit'] ) || ! empty( $j['fertig'] ) ) ) || ( $voll_vorher && ( '' !== $text || ! empty( $j['bereit'] ) ) ) ) { $s['bereit'] = 1; }
 	// Entspricht der Glaubenssatz einem bestehenden, wird er verknüpft statt neu angelegt (nur solange noch keiner zugeordnet ist)
 	$ref = is_array( $s['ref'] ?? null ) ? $s['ref'] : array();
 	$gv = preg_replace( '/[^a-f0-9]/', '', (string) ( $j['glaub_id'] ?? '' ) );
@@ -348,7 +348,8 @@ add_action( 'wp_ajax_mxdl', function () {
 	if ( 'open' === $do ) { wp_send_json_success( mxdk_antwort( $all, $id ) ); }
 	if ( 'ende' === $do ) {
 		$s = $all[ $id ]; $up = null;
-		if ( ! mxdk_beendet( $s ) && ( ! empty( $s['bereit'] ) || 'abschluss' === ( $s['ph'] ?? '' ) || mxdk_nu( $s ) >= mxdk_max_u() ) ) {
+		$dz = (array) ( $s['daten'] ?? array() ); $voll = '' !== trim( (string) ( $dz['staerke_nach'] ?? '' ) ) && '' !== trim( (string) ( $dz['mitnehmen'] ?? '' ) ) && '' !== trim( (string) ( $dz['loslassen'] ?? '' ) );
+		if ( ! mxdk_beendet( $s ) && ( ! empty( $s['bereit'] ) || $voll || 'abschluss' === ( $s['ph'] ?? '' ) || mxdk_nu( $s ) >= mxdk_max_u() ) ) {
 			$s['fertig'] = 1; $s['upd'] = time(); $up = mxdk_festhalten( $uid, $s ) ? mxdk_aktual( $uid ) : null; $all[ $id ] = $s; mxdk_sichern( $uid, $all );
 		}
 		wp_send_json_success( mxdk_antwort( $all, $id, $up ) );
@@ -407,7 +408,7 @@ function fehl(t){var e=document.getElementById("mxdl-err");if(e){e.textContent="
 function apply(d){var u=d&&d.up;if(!u)return;for(var k in UP){if(u[k]!==undefined&&u[k]!==null){var e=document.getElementById(UP[k]);if(e)e.innerHTML=u[k]}}}
 function bubble(r,t,extra){var b=el("div","mxdl-b "+r+(extra?" "+extra:""),t);return b}
 function render(){var chat=$("mxdl-chat");if(!chat)return;chat.innerHTML="";
-var has=!!(C&&C.msgs&&C.msgs.length);$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has&&!C.fertig&&C.rest!==0?"block":"none";var en0=$("mxdl-ende");if(en0)en0.style.display=has&&!C.fertig&&C.id&&(C.bereit||C.rest===0)?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (der Durchlauf ist gespeichert)":"Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)";
+var has=!!(C&&C.msgs&&C.msgs.length);$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has&&!C.fertig&&C.rest!==0?"block":"none";var en0=$("mxdl-ende");if(en0)en0.style.display=has&&!C.fertig&&C.id&&(C.bereit||C.rest===0||(C.daten&&C.daten.staerke_nach!==undefined&&String(C.daten.staerke_nach)!==""&&C.daten.mitnehmen&&C.daten.loslassen))?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (der Durchlauf ist gespeichert)":"Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)";
 if(has){C.msgs.forEach(function(m){chat.appendChild(bubble(m.r,m.t))})}
 if(busy){var WT=["Dein Begleiter überlegt …","Dein Begleiter formuliert …","Dein Begleiter nimmt sich einen Moment …","Dein Begleiter spürt in deine Worte hinein …"];chat.appendChild(bubble("a",WT[((C&&C.msgs&&C.msgs.length)||0)%WT.length],"d"))}
 var vs=$("mxdl-vs");vs.innerHTML="";if(has&&!busy&&!C.fertig&&C.vs){C.vs.forEach(function(t){var b=el("button","",t);b.type="button";b.setAttribute("data-dl","chip");vs.appendChild(b)})}
