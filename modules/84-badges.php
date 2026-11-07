@@ -8,8 +8,9 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 function mxbd_seen() { $s = get_user_meta( get_current_user_id(), 'mxbd_seen', true ); return is_array( $s ) ? $s : array(); }
 function mxbd_markieren( $key ) {
 	if ( 'woche' === $key ) { if ( function_exists( 'mxco_stand' ) ) { update_user_meta( get_current_user_id(), 'mxbd_wk', count( mxco_stand( get_current_user_id() ) ) ); } delete_transient( 'mxbd_z_' . get_current_user_id() ); return; }
-	if ( ! in_array( $key, array( 'austausch', 'community' ), true ) ) { return; }
-	$s = mxbd_seen(); $s[ $key ] = current_time( 'mysql' ); update_user_meta( get_current_user_id(), 'mxbd_seen', $s ); delete_transient( 'mxbd_z_' . get_current_user_id() );
+	if ( ! in_array( $key, array( 'austausch', 'community', 'gesamt' ), true ) ) { return; }
+	$s = mxbd_seen();
+	if ( 'gesamt' === $key ) { $s['austausch'] = current_time( 'mysql' ); $s['community'] = $s['austausch']; } else { $s[ $key ] = current_time( 'mysql' ); } update_user_meta( get_current_user_id(), 'mxbd_seen', $s ); delete_transient( 'mxbd_z_' . get_current_user_id() );
 }
 // Anzahl neuer Dinge je Bereich
 function mxbd_zahlen() {
@@ -41,6 +42,7 @@ add_action( 'template_redirect', function () {
 	if ( 'austausch' === $a ) { mxbd_markieren( 'austausch' ); }
 	elseif ( 'woche' === $a || isset( $_GET['woche'] ) ) { mxbd_markieren( 'woche' ); }
 	elseif ( 'lesen' === $a && 'community' === $p ) { mxbd_markieren( 'community' ); }
+	elseif ( 'lesen' === $a && '' === $p && empty( $_GET['lw'] ) ) { mxbd_markieren( 'gesamt' ); }
 } );
 add_action( 'wp_ajax_mxbd_seen', function () {
 	check_ajax_referer( 'mxbd' ); mxbd_markieren( sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ) ); wp_send_json_success();
