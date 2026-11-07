@@ -178,8 +178,10 @@ function mxwt_weg_html() {
 	$wp = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : ''; $basis = array( 'v' => 'weg' );
 	if ( in_array( $t, array( 'ziel', 'verlauf' ), true ) && function_exists( 'mxen_punkte' ) && isset( mxen_punkte()[ $wp ] ) ) { $basis['wp'] = $wp; }
 	$h = ( function_exists( 'mxen_css' ) ? mxen_css() : '' );
+	$h .= '<div class="mxen-rahmen"><div class="mxen-rt">🌱 Meine Entwicklung</div>';
 	if ( function_exists( 'mxen_kachel_reihe' ) ) { $h .= mxen_kachel_reihe( $T, $t, 'wt', $basis ); }
 	if ( function_exists( 'mxen_punkte_leiste' ) ) { $h .= mxen_punkte_leiste( $t ); }
+	$h .= '</div>';
 	if ( function_exists( 'mxen_vor_html' ) ) { $h .= mxen_vor_html( in_array( $t, array( 'ziel', 'verlauf' ), true ) ); }
 	if ( 'ziel' === $t ) { return $h . mxen_html(); }
 	if ( 'stand' === $t ) { return $h . mxwt_stand_html(); }

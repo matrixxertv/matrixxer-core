@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-07' => array(
+			array( 'neu', '<b>Meine Entwicklung: klarer gegliedert</b>: Die Reiter (Mein Ziel, Wo stehe ich, Meine Tage, Mein Verlauf, Alt → Neu) und die vier goldenen Punkte stehen jetzt gemeinsam in einem Rahmen „Meine Entwicklung“. So sieht man sofort, dass sie zusammengehören.' ),
 			array( 'neu', '<b>Meine Entwicklung: Alt → Neu</b>: Neuer Reiter mit der Gegenüberstellung. Links dein alter Glaubenssatz, rechts der neue tragende Satz, aus Sitzungen, Themen und Beobachter. Fehlt ein Satz, sucht Alma ihn auf Knopfdruck in deinen gespeicherten Gesprächen, du bestätigst jeden Fund.' ),
 			array( 'neu', '<b>Wandel: vier Kacheln statt Zwischenseiten</b>: Alma sprechen, Entwicklung, Alma weiß und Themen stehen nebeneinander. Tippst du eine an, erscheint der Inhalt direkt darunter, nochmal tippen schließt ihn wieder.' ),
 			array( 'neu', '<b>Meine Entwicklung: Alma schlägt vor, du bestätigst</b>: Neue tragende Sätze und Stärken aus Gesprächen und Sitzungen legt Alma als Vorschlag bereit. Du übernimmst sie mit einem Tipp (vorher änderbar) oder verwirfst sie. Am Ende einer Sitzung fragt Alma noch einmal nach. Frühere Sätze und Erfolge aus bisherigen Sitzungen, „Meine Tage“ und dem Klartraum-Unterricht liegen einmalig als Vorschläge bereit.' ),
