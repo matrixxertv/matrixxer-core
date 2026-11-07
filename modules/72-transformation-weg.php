@@ -337,12 +337,12 @@ function mxtf_sitzung_html( $id ) {
 	if ( function_exists( 'mxsr_sitzung' ) && isset( $_GET['los'] ) && empty( $z['gest'] ) && empty( $z['rb'] ) && ! array_filter( (array) $z['msgs'], function ( $m ) { return 'u' === ( $m['r'] ?? '' ); } ) ) { $z = mxsr_sitzung( $z, $s['titel'] ); $all[ $id ] = $z; mxtf_sess_save( $all ); }
 	// Wiedereinstieg: Wird eine laufende Sitzung nach mindestens 20 Stunden wieder geöffnet, gibt es einmal pro Tag einen kurzen Rückblick auf das Neue seit dem letzten Mal
 	if ( function_exists( 'mxsr_erzeugen' ) && function_exists( 'mxsr_u_ts' ) && empty( $z['gest'] ) && ( $zu = mxsr_u_ts( $z['msgs'] ) ) && ( time() - $zu ) >= 20 * HOUR_IN_SECONDS && ( $z['rbd'] ?? '' ) !== current_time( 'Y-m-d' ) ) {
-		$z['rbd'] = current_time( 'Y-m-d' ); $rt = mxsr_erzeugen( get_current_user_id(), 'alma', 'Wiedereinstieg in die Sitzung „' . $s['titel'] . '“', 'sitzung' );
+		$z['rbd'] = current_time( 'Y-m-d' ); $rt = mxsr_erzeugen( get_current_user_id(), 'alma', 'Wiedereinstieg in die Sitzung „' . $s['titel'] . '“ (die Frage der Sitzung folgt erst nach dem Gespräch über den Rückblick)' );
 		if ( '' !== $rt ) {
-			$z['rbt'] = $rt; $neu = array(); $n = count( $z['msgs'] );
-			foreach ( $z['msgs'] as $k => $m ) { if ( $k === $n - 1 && 'q' === ( $m['r'] ?? '' ) ) { $neu[] = array( 'r' => 'q', 't' => $rt, 'ts' => time() ); } $neu[] = $m; }
-			if ( count( $neu ) === $n ) { $neu[] = array( 'r' => 'q', 't' => $rt, 'ts' => time() ); }
-			$z['msgs'] = $neu;
+			// Der Rückblick steht allein am Ende; die noch offene Schritt-Frage wird erst nach dem Gespräch darüber wieder gestellt
+			$z['rbt'] = $rt; $neu = $z['msgs']; $last = end( $neu );
+			if ( $last && 'q' === ( $last['r'] ?? '' ) && ! empty( $last['t'] ) ) { array_pop( $neu ); $z['rbq'] = (string) $last['t']; }
+			$neu[] = array( 'r' => 'q', 't' => $rt, 'ts' => time() ); $z['msgs'] = $neu;
 		}
 		$all[ $id ] = $z; mxtf_sess_save( $all );
 	}
@@ -432,6 +432,7 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 	$sys .= mxtf_loes_hinweis( $step[0] );
 	$sys .= "\nSÄTZE IMMER IM WORTLAUT: {{NAME}} erinnert sich oft nicht mehr, welcher Satz gemeint ist, denn die letzte Sitzung kann Tage her sein. Nennst du ihren alten Satz, ihren Glaubenssatz oder ihren neuen Satz, zitiere ihn immer wörtlich in Anführungszeichen („…“) und sag in wenigen Worten, woher er kommt. Schreibe nie nur „der Satz“ oder „dein Satz“, ohne ihn auszuschreiben.";
 	if ( function_exists( 'mxsr_sitzung_prompt' ) ) { $sys .= mxsr_sitzung_prompt( $z ); }
+	$sj = mxtf_satz_alt( $z ); if ( '' !== $sj['satz'] ) { $sys .= "\nIHR ALTER SATZ in diesem Thema (aus dem roten Faden): „" . $sj['satz'] . "“"; } if ( '' !== $sj['neusatz'] ) { $sys .= "\nIHR NEUER SATZ (aus dem roten Faden): „" . $sj['neusatz'] . "“"; }
 	$bisher = ''; for ( $k = 0; $k < $i; $k++ ) { $a = trim( (string) ( $z['ans'][ $st[ $k ][0] ] ?? '' ) ); if ( '' !== $a ) { $bisher .= ( $k + 1 ) . '. ' . $st[ $k ][1] . ': ' . mb_strimwidth( $a, 0, 700, ' …' ) . "\n"; } }
 	if ( '' !== $bisher ) { $sys .= "\n\nWAS SIE IN DEN BISHERIGEN SCHRITTEN DIESER SITZUNG GESAGT HAT (ihre eigenen Worte aus früheren Schritten; nutze sie, widersprich ihnen nicht und frage nichts doppelt):\n" . $bisher; }
 	$plan = array(); foreach ( $st as $k => $x ) { $plan[] = ( $k + 1 ) . '. ' . $x[1] . ( $k === $i ? '  <-- JETZT' : '' ); }
