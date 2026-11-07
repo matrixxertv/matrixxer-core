@@ -15,6 +15,7 @@ function mxan_quellen() {
 		'trig' => array( '⚡ Trigger', 'Deine Trigger mit Auslöser, Reaktion und Aspekt', function_exists( 'mxbo_t_alle' ) ),
 		'notiz' => array( '📝 Eigene Beobachtungen', 'Deine privaten Notizen im Beobachter', function_exists( 'mxbo_alle' ) ),
 		'gesp' => array( '🤝 Gespräche mit Aspekten', 'Versöhnung und Führung', function_exists( 'mxbo_alle' ) ),
+		'dl' => array( '🌀 Tiefengespräche und Heilungsverlauf', 'Deine Tiefengespräche im Beobachter und wie sich Belastung und Glaube verändert haben', function_exists( 'mxdk_laden' ) ),
 		'traum' => array( '🌙 Traumjournal', 'Träume, Klarheit, Eindrücke und Schlafangaben', function_exists( 'mxtr_t' ) ),
 		'vors' => array( '🌠 Intentionen für die Nacht', 'Deine Absichten vor dem Einschlafen', function_exists( 'mxtr_t' ) ),
 		'zeichen' => array( '🔮 Traumzeichen', 'Wiederkehrende Symbole aus deinen Träumen', function_exists( 'mxtr_t' ) ),
@@ -91,6 +92,15 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
 	}
 	$v = $E( 'gesp' ) ? mxan_meta( $uid, 'mxbo_v' ) : array(); if ( $nur_neu ) { $v = array_filter( $v, function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['ts'] ?? 0 ) >= $vts; } ); }
 	if ( $v ) { $o[] = 'GESPRÄCHE MIT ASPEKTEN (Versöhnung und Führung):'; $n = 0; foreach ( array_reverse( $v ) as $x ) { if ( ++$n > 6 ) { break; } $o[] = '- ' . wp_date( 'j.n.', (int) $x['ts'] ) . ' ' . $x['w'] . ' | blockiert: ' . ( $x['was'] ?? '' ) . ' | wann: ' . ( $x['wann'] ?? '' ) . ' | will erreichen: ' . mxan_kurz( $x['a1'] ?? '', 150 ) . ' | Angst: ' . mxan_kurz( $x['a2'] ?? '', 150 ) . ' | braucht: ' . mxan_kurz( $x['a3'] ?? '', 150 ) . ' | Vereinbarung: ' . mxan_kurz( $x['ang'] ?? '', 200 ) . ' | danach: ' . ( $x['gef'] ?? '' ); } }
+	// Tiefengespräche (Durchläufe) und Heilungsverlauf
+	if ( $E( 'dl' ) && function_exists( 'mxdk_laden' ) ) {
+		$hl = array_filter( mxan_meta( $uid, 'mxdl_heil' ), function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['ts'] ?? 0 ) >= $vts; } );
+		if ( $hl ) { $o[] = 'HEILUNGSVERLAUF (Tiefengespräche, Belastung 0 bis 10 und Glaubensstärke vorher/nachher):'; $n = 0; foreach ( array_reverse( $hl, true ) as $x ) { if ( ++$n > 15 ) { break; } $o[] = '- ' . wp_date( 'j.n.', (int) ( $x['ts'] ?? 0 ) ) . ' ' . ( $x['asp'] ?? '' ) . ' | Thema: ' . ( $x['th'] ?? '' ) . ' | Satz: ' . ( $x['gl'] ?? '' ) . ' | Trigger: ' . ( $x['tr'] ?? '' ) . ' | Belastung ' . ( $x['sv'] ?? '' ) . ' → ' . ( $x['sn'] ?? '' ) . ' | Glaube ' . ( $x['gv'] ?? '' ) . ' → ' . ( $x['gn'] ?? '' ); } }
+		$ch = array_filter( mxdk_laden( $uid ), function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['upd'] ?? $x['ts'] ?? 0 ) >= $vts; } );
+		if ( $ch ) { $o[] = 'TIEFENGESPRÄCHE (ihre Worte aus den Gesprächen im Beobachter, neueste zuerst):'; $n = 0;
+			foreach ( $ch as $x ) { if ( ++$n > 6 ) { break; } $w = array(); foreach ( (array) ( $x['msgs'] ?? array() ) as $m ) { if ( 'u' === ( $m['r'] ?? '' ) && count( $w ) < 12 ) { $w[] = mxan_kurz( $m['t'] ?? '', 260 ); } }
+				if ( $w ) { $o[] = '- ' . wp_date( 'j.n.', (int) ( $x['ts'] ?? 0 ) ) . ( ! empty( $x['fertig'] ) ? ' (abgeschlossen)' : ' (nicht abgeschlossen)' ) . ': ' . implode( ' / ', $w ); } } }
+	}
 	// Traumjournal
 	if ( function_exists( 'mxtr_t' ) ) {
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, stimmung, tags, essenz, text, eindruck FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT 40', $uid, $von ) );
@@ -205,6 +215,7 @@ add_action( 'admin_post_mxan_neu', function () {
 // ---- Alma und Luna: eigene Freigabe (Einstellungen), getrennt von der KI-Analyse ----
 function mxan_al_quellen() { $q = mxan_quellen(); unset( $q['alma'], $q['luna'] ); return $q; }
 function mxan_al_einst( $uid ) {
+	if ( user_can( (int) $uid, 'manage_options' ) ) { return array_keys( mxan_al_quellen() ); } // Administratorin (Testphase): Alma sieht alles, ohne Einschränkung
 	$e = get_user_meta( $uid, 'mxan_al', true );
 	if ( is_array( $e ) && isset( $e['q'] ) ) { return array_values( array_intersect( array_keys( mxan_al_quellen() ), (array) $e['q'] ) ); }
 	return user_can( (int) $uid, 'manage_options' ) ? array_keys( mxan_al_quellen() ) : array();
@@ -213,7 +224,7 @@ function mxan_al_daten( $uid ) {
 	$q = mxan_al_einst( $uid ); if ( ! $q ) { return ''; }
 	$key = 'mxan_al_' . $uid . '_' . substr( md5( implode( ',', $q ) . current_time( 'Y-m-d H' ) ), 0, 10 ); $c = get_transient( $key ); if ( is_string( $c ) ) { return $c; }
 	$erl = array(); foreach ( array_keys( mxan_quellen() ) as $k ) { $erl[ $k ] = in_array( $k, $q, true ); }
-	$t = mxan_sammeln( $uid, true, $erl ); $t = function_exists( 'mb_substr' ) ? mb_substr( $t, 0, 8000 ) : substr( $t, 0, 8000 );
+	$t = mxan_sammeln( $uid, true, $erl ); $t = function_exists( 'mb_substr' ) ? mb_substr( $t, 0, 40000 ) : substr( $t, 0, 40000 );
 	if ( ! empty( $erl['lb_zyklus'] ) && function_exists( 'mxtb_phase' ) ) {
 		$ph = mxtb_phase( current_time( 'Y-m-d' ) ); $fach = function_exists( 'mxtb_phase_fach' ) ? mxtb_phase_fach() : array();
 		if ( is_array( $ph ) && ! empty( $ph['phase'] ) ) { $t .= "\nHEUTE: Zyklusphase " . ( $fach[ $ph['phase'] ] ?? $ph['phase'] ) . ', Zyklustag ' . (int) ( $ph['tag'] ?? 0 ); }
@@ -223,7 +234,7 @@ function mxan_al_daten( $uid ) {
 // Textbaustein für Alma und Luna; leer, wenn die Person nichts freigegeben hat
 function mxan_al_prompt( $wer = 'Alma' ) {
 	if ( ! is_user_logged_in() ) { return ''; } $d = mxan_al_daten( get_current_user_id() ); if ( '' === trim( $d ) ) { return ''; }
-	return "\n\nFREIGEGEBENE DATEN: {{NAME}} hat dir erlaubt, die folgenden Daten aus ihrer App zu sehen (Logbuch, Zyklus, Körper, Ernährung und mehr, nur die Bereiche, die sie selbst ausgewählt hat). Nutze sie leise und nur, wenn sie zum Gespräch passen: erkenne Zusammenhänge (zum Beispiel Zyklusphase und Stimmung oder Schlaf) und sprich sie behutsam an. Zähle keine Rohdaten auf, stelle keine Diagnosen und gib keine medizinischen Ratschläge. Was nicht in den Daten steht, weißt du nicht. Wenn sie etwas nicht freigegeben hat, frag nicht danach.\n" . $d;
+	return "\n\nDEIN WISSEN ÜBER {{NAME}} (freigegebene Daten aus ihrer App: Logbuch, Tagebuch, Beobachter, Aspekte, Glaubenssätze, Trigger, Tiefengespräche und Heilungsverlauf, Träume, Stimmung, Zähler und mehr): Das ist dein Gedächtnis. Du hast es bei JEDER Antwort im Hinterkopf und beziehst es aktiv ein, nicht nur auf Nachfrage. Das heißt: Knüpfe an das an, was du über sie weißt. Verbinde das, was sie gerade sagt, mit früheren Sätzen, Triggern, Aspekten, Durchläufen und Tagebucheinträgen, nenne dabei Datum und ihren Wortlaut („Am 3.11. hast du geschrieben: …“) und sprich wiederkehrende Muster, Fortschritte und Widersprüche an. Erinnere sie an Erkenntnisse und Vereinbarungen, die sie schon gemacht hat, und frage nichts ab, was in den Daten schon steht. Wenn sie etwas sagt, das zu früheren Einträgen passt oder ihnen widerspricht, sag es ihr. Zähle keine Rohdaten auf und stelle keine Diagnosen oder medizinischen Ratschläge. Erfinde nichts: Was nicht in den Daten steht, weißt du nicht.\n" . $d;
 }
 add_action( 'admin_post_mxan_al', function () {
 	if ( ! mxan_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxan_al' ); $uid = get_current_user_id();
