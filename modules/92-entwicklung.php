@@ -174,11 +174,12 @@ function mxen_edit_form( $pk, $rows = 6 ) {
 	return $h . '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxen_save"><input type="hidden" name="wp" value="' . esc_attr( $pk ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
 		. '<textarea name="p_' . esc_attr( $pk ) . '" rows="' . (int) $rows . '" maxlength="3000">' . esc_textarea( $a['t'] ?? '' ) . '</textarea><p style="margin:8px 0 0"><button class="mxk-btn">Speichern</button></p></form>';
 }
-// Zukunftsversion und andere Version, mit „Alma geht sie durch“ als gemeinsamer Fußzeile
+// Die vier Punkte (Zukunft, andere Version, tragende Sätze, Stärken) in einem Rahmen, „Mit Alma durchgehen“ als gemeinsame Fußzeile
 function mxen_ziel_duo( $extra = '' ) {
-	$P = mxen_punkte();
-	return '<div class="mxen-grp"><div class="mxen-gh">🌱 Mein Weg</div><div class="mxen-duo">' . mxen_karte_html( '#0e7490', $P['zukunft'][0] . ' ' . $P['zukunft'][1], mxen_edit_form( 'zukunft', 8 ) ) . mxen_karte_html( '#c2417d', $P['version'][0] . ' ' . $P['version'][1], mxen_edit_form( 'version', 8 ) ) . '</div>'
-		. '<div class="mxen-ga"><span>🤝 ' . esc_html( mxtf_name() ) . ' geht die vier Punkte mit dir durch und hält fest, was sich verändert hat.</span>' . mxtf_form( 'mxen_start', array( 'm' => '' ), 'Mit ' . mxtf_name() . ' durchgehen', 'mxk-btn' ) . '</div>' . $extra . '</div>';
+	$P = mxen_punkte(); $f = array( 'zukunft' => '#0e7490', 'version' => '#c2417d', 'tragsatz' => '#4b2fd0', 'staerken' => '#2563eb' ); $k = '';
+	foreach ( $f as $pk => $c ) { $k .= mxen_karte_html( $c, $P[ $pk ][0] . ' ' . $P[ $pk ][1], mxen_edit_form( $pk, 6 ) ); }
+	return '<div class="mxen-grp"><div class="mxen-gh">🌱 Mein Weg</div>' . $extra . '<div class="mxen-duo">' . $k . '</div>'
+		. '<div class="mxen-ga"><span>🤝 ' . esc_html( mxtf_name() ) . ' geht diese vier Punkte mit dir durch und hält fest, was sich verändert hat.</span>' . mxtf_form( 'mxen_start', array( 'm' => '' ), 'Mit ' . mxtf_name() . ' durchgehen', 'mxk-btn' ) . '</div></div>';
 }
 function mxen_ziel_html() { return mxen_ziel_duo(); }
 // Reiter „Sätze & Stärken“: Vorschläge, tragende Sätze, Stärken, Alt → Neu
@@ -544,11 +545,11 @@ function mxen_muster_zahlen( $e ) {
 }
 function mxen_muster_html() {
 	$e = mxen_muster_eintraege(); $z = mxen_muster_zahlen( $e ); $n = $z['t'] + $z['r']; $m = get_user_meta( get_current_user_id(), 'mxen_muster', true ); $m = is_array( $m ) && ! empty( $m['text'] ) ? $m : null;
-	if ( $n < 3 ) { return mxen_karte_html( '#c2417d', '🔍 Muster', '<p class="mxk-small" style="margin:0">Sobald mindestens 3 Trigger oder Rückfälle aus den letzten 90 Tagen eingetragen sind, erkennt ' . esc_html( mxtf_name() ) . ' hier, was sich wiederholt. Bisher: ' . (int) $n . '.</p>' ); }
+	if ( $n < 3 ) { return mxen_karte_html( '#c2410c', '🔍 Muster', '<p class="mxk-small" style="margin:0">Sobald mindestens 3 Trigger oder Rückfälle aus den letzten 90 Tagen eingetragen sind, erkennt ' . esc_html( mxtf_name() ) . ' hier, was sich wiederholt. Bisher: ' . (int) $n . '.</p>' ); }
 	$wn = array( 1 => 'montags', 2 => 'dienstags', 3 => 'mittwochs', 4 => 'donnerstags', 5 => 'freitags', 6 => 'samstags', 7 => 'sonntags' );
 	$b = '<p class="mxk-small" style="margin:0 0 8px">Letzte 90 Tage: ' . (int) $z['t'] . ' Trigger, ' . (int) $z['r'] . ' Rückfälle' . ( $z['top'][1] >= 2 ? ' · am häufigsten ' . $wn[ $z['top'][0] ] . ' (' . (int) $z['top'][1] . ' von ' . (int) $n . ')' : '' ) . '</p>';
 	if ( $m ) { $b .= '<div class="mxwt-s mxen-scr">' . wpautop( esc_html( $m['text'] ) ) . '</div><p class="mxk-small" style="margin:0 0 8px">Stand vom ' . esc_html( wp_date( 'j. F Y', (int) $m['ts'] ) ) . ( $n - (int) ( $m['n'] ?? 0 ) >= 3 ? ' · seitdem ist einiges dazugekommen' : '' ) . '</p>'; }
-	return mxen_karte_html( '#c2417d', '🔍 Muster', $b . '<p style="margin:0">' . mxtf_form( 'mxen_muster', array(), $m ? 'Neu auswerten' : '🔎 Muster erkennen', $m ? 'mxk-btn mxk-btn2' : 'mxk-btn' ) . '</p>' );
+	return mxen_karte_html( '#c2410c', '🔍 Muster', $b . '<p style="margin:0">' . mxtf_form( 'mxen_muster', array(), $m ? 'Neu auswerten' : '🔎 Muster erkennen', $m ? 'mxk-btn mxk-btn2' : 'mxk-btn' ) . '</p>' );
 }
 add_action( 'admin_post_mxen_muster', function () {
 	mxtf_post_ok(); $e = mxen_muster_eintraege(); $z = mxen_muster_zahlen( $e ); $n = $z['t'] + $z['r'];
@@ -579,6 +580,6 @@ function mxen_uebersicht_html() {
 	$rows = array( array( '🌟', $z['saetze'], 'Tragende Sätze', array( 'wt' => 'saetze' ) ), array( '⭐', $z['staerken'], 'Stärken', array( 'wt' => 'saetze' ) ), array( '🏆', $z['erfolge'], 'Erfolge', array( 'wt' => 'verlauf', 'wp' => 'tage' ) ), array( '⚖️', $z['paare'], 'Alt → Neu', array( 'wt' => 'saetze' ) ) );
 	$zb = ''; foreach ( $rows as $x ) { $zb .= '<a class="mxen-zr" href="' . esc_url( mxen_u( array_merge( array( 'v' => 'weg' ), $x[3] ) ) ) . '"><span>' . $x[0] . ' ' . esc_html( $x[2] ) . '</span><b>' . (int) $x[1] . '</b></a>'; }
 	$h .= '<div class="mxen-duo">' . mxen_karte_html( '#4b2fd0', '🌟 Mein Satz heute', $sb, '', 'mxen-satz' ) . mxen_karte_html( '#0f8a7a', '🏆 Meine Zahlen', $zb ) . '</div>';
-	$h .= mxen_ziel_duo( '<div class="mxen-duo" style="margin:10px 0 0">' . mxen_muster_html() . ( function_exists( 'mxwt_stand_karte' ) ? mxen_karte_html( '#0e7490', '📍 Wo ich stehe', mxwt_stand_karte() ) : '' ) . '</div>' );
+	$h .= mxen_ziel_duo( '<div class="mxen-duo">' . mxen_muster_html() . ( function_exists( 'mxwt_stand_karte' ) ? mxen_karte_html( '#0f8a7a', '📍 Wo ich stehe', mxwt_stand_karte() ) : '' ) . '</div>' );
 	return $h;
 }
