@@ -175,11 +175,14 @@ function mxen_edit_form( $pk, $rows = 6 ) {
 		. '<textarea name="p_' . esc_attr( $pk ) . '" rows="' . (int) $rows . '" maxlength="3000">' . esc_textarea( $a['t'] ?? '' ) . '</textarea><p style="margin:8px 0 0"><button class="mxk-btn">Speichern</button></p></form>';
 }
 // Reiter „Ziel“: Zukunftsversion und andere Version
-function mxen_ziel_html() {
+function mxen_ziel_duo() {
 	$P = mxen_punkte();
-	$h = '<div class="mxen-duo">' . mxen_karte_html( '#0e7490', $P['zukunft'][0] . ' ' . $P['zukunft'][1], mxen_edit_form( 'zukunft', 8 ) ) . mxen_karte_html( '#c2417d', $P['version'][0] . ' ' . $P['version'][1], mxen_edit_form( 'version', 8 ) ) . '</div>';
-	return $h . mxen_karte_html( '#4b2fd0', '🤝 Mit ' . mxtf_name() . ' durchgehen', '<p class="mxk-small" style="margin:0 0 8px">' . esc_html( mxtf_name() ) . ' geht die vier Punkte mit dir durch und hält fest, was sich verändert hat.</p>' . mxtf_form( 'mxen_start', array( 'm' => '' ), 'Jetzt durchgehen', 'mxk-btn' ) );
+	return '<div class="mxen-duo">' . mxen_karte_html( '#0e7490', $P['zukunft'][0] . ' ' . $P['zukunft'][1], mxen_edit_form( 'zukunft', 8 ) ) . mxen_karte_html( '#c2417d', $P['version'][0] . ' ' . $P['version'][1], mxen_edit_form( 'version', 8 ) ) . '</div>';
 }
+function mxen_alma_karte() {
+	return mxen_karte_html( '#4b2fd0', '🤝 Mit ' . mxtf_name() . ' durchgehen', '<p class="mxk-small" style="margin:0 0 8px">' . esc_html( mxtf_name() ) . ' geht die vier Punkte mit dir durch und hält fest, was sich verändert hat.</p>' . mxtf_form( 'mxen_start', array( 'm' => '' ), 'Jetzt durchgehen', 'mxk-btn' ) );
+}
+function mxen_ziel_html() { return mxen_ziel_duo() . mxen_alma_karte(); }
 // Reiter „Sätze & Stärken“: Vorschläge, tragende Sätze, Stärken, Alt → Neu
 function mxen_saetze_html() {
 	$P = mxen_punkte();
@@ -263,7 +266,7 @@ function mxen_marker_verarbeiten( $reply ) {
 		}
 	}
 	if ( $neu ) { $reply .= "\n\n📌 Bei „Meine Entwicklung“ festgehalten: " . implode( ', ', $neu ); }
-	if ( $vor ) { $reply .= "\n\n💡 Zum Bestätigen bei „Meine Entwicklung“ bereitgelegt:\n" . implode( "\n", array_map( function ( $v ) { return '• ' . mxen_punkte()[ $v[0] ][1] . ': ' . $v[1]; }, $vor ) ) . "\nTippe dort bei „Heute“ auf Übernehmen."; }
+	if ( $vor ) { $reply .= "\n\n💡 Zum Bestätigen bei „Meine Entwicklung“ bereitgelegt:\n" . implode( "\n", array_map( function ( $v ) { return '• ' . mxen_punkte()[ $v[0] ][1] . ': ' . $v[1]; }, $vor ) ) . "\nTippe dort bei „Übersicht“ auf Übernehmen."; }
 	return $reply;
 }
 
@@ -561,7 +564,7 @@ add_action( 'admin_post_mxen_muster', function () {
 	mxtf_back( array( 'v' => 'weg', 'wt' => 'uebersicht', 'tm' => 'muster' ) );
 } );
 
-// Reiter „Heute“: Abhak-Balken, Vorschläge, Satz des Tages, Zahlen, Glaubensstärke, Muster, Alma-Stand
+// Reiter „Übersicht“: Abhak-Balken, Vorschläge, Satz des Tages, Zahlen, Glaubensstärke, Muster, Alma-Stand
 function mxen_uebersicht_html() {
 	$nm = mxtf_name(); $paare = mxen_paare_sammeln(); $z = mxen_zahlen( $paare );
 	$off = isset( $_GET['sn'] ) ? absint( $_GET['sn'] ) : 0; $sz = mxen_satz_heute( $off ); $ok = mxen_satz_ok_heute(); $anz = $z['saetze'];
@@ -578,6 +581,6 @@ function mxen_uebersicht_html() {
 	$rows = array( array( '🌟', $z['saetze'], 'Tragende Sätze', array( 'wt' => 'saetze' ) ), array( '⭐', $z['staerken'], 'Stärken', array( 'wt' => 'saetze' ) ), array( '🏆', $z['erfolge'], 'Erfolge', array( 'wt' => 'verlauf', 'wp' => 'tage' ) ), array( '⚖️', $z['paare'], 'Alt → Neu', array( 'wt' => 'saetze' ) ) );
 	$zb = ''; foreach ( $rows as $x ) { $zb .= '<a class="mxen-zr" href="' . esc_url( mxen_u( array_merge( array( 'v' => 'weg' ), $x[3] ) ) ) . '"><span>' . $x[0] . ' ' . esc_html( $x[2] ) . '</span><b>' . (int) $x[1] . '</b></a>'; }
 	$h .= '<div class="mxen-duo">' . mxen_karte_html( '#4b2fd0', '🌟 Mein Satz heute', $sb, '', 'mxen-satz' ) . mxen_karte_html( '#0f8a7a', '🏆 Meine Zahlen', $zb ) . '</div>';
-	$h .= '<div class="mxen-duo">' . mxen_muster_html() . ( function_exists( 'mxwt_stand_karte' ) ? mxen_karte_html( '#0e7490', '📍 Wo ich stehe', mxwt_stand_karte() ) : '' ) . '</div>';
+	$h .= mxen_ziel_duo() . '<div class="mxen-duo">' . mxen_muster_html() . ( function_exists( 'mxwt_stand_karte' ) ? mxen_karte_html( '#0e7490', '📍 Wo ich stehe', mxwt_stand_karte() ) : '' ) . '</div>' . mxen_alma_karte();
 	return $h;
 }
