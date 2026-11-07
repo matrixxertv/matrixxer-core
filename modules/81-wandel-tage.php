@@ -175,20 +175,29 @@ function mxwt_tage_html() {
 }
 // Mein Weg: Wo ich stehe, meine Sätze, danach die Tage
 function mxwt_weg_html() {
-	if ( ! function_exists( 'mxen_html' ) || ! function_exists( 'mxen_uebersicht_html' ) ) { return mxwt_stand_html() . mxwt_tage_html(); }
-	$T = array( 'uebersicht' => array( '🏠', 'Übersicht' ), 'ziel' => array( '🧭', 'Mein Ziel' ), 'verlauf' => array( '🕰', 'Verlauf & Tage' ) );
-	$t = isset( $_GET['wt'] ) ? sanitize_key( wp_unslash( $_GET['wt'] ) ) : 'uebersicht';
-	if ( 'paare' === $t ) { $_GET['wp'] = 'tragsatz'; } // alte Links
-	$alt = array( 'stand' => 'uebersicht', 'tage' => 'verlauf', 'paare' => 'ziel' ); if ( isset( $alt[ $t ] ) ) { $t = $alt[ $t ]; }
+	if ( ! function_exists( 'mxen_uebersicht_html' ) ) { return mxwt_stand_html() . mxwt_tage_html(); }
+	$T = array( 'uebersicht' => array( '🌱', 'Heute' ), 'ziel' => array( '🧭', 'Ziel' ), 'saetze' => array( '🌟', 'Sätze & Stärken' ), 'verlauf' => array( '🕰', 'Verlauf' ) );
+	$t = isset( $_GET['wt'] ) ? sanitize_key( wp_unslash( $_GET['wt'] ) ) : 'uebersicht'; $wp = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : '';
+	if ( 'tage' === $t && '' === $wp ) { $_GET['wp'] = $wp = 'tage'; } // alte Links
+	$alt = array( 'stand' => 'uebersicht', 'tage' => 'verlauf', 'paare' => 'saetze' ); if ( isset( $alt[ $t ] ) ) { $t = $alt[ $t ]; }
+	if ( 'ziel' === $t && in_array( $wp, array( 'tragsatz', 'staerken' ), true ) ) { $t = 'saetze'; }
 	if ( ! isset( $T[ $t ] ) ) { $t = 'uebersicht'; }
 	mxen_alt_sammeln();
-	$wp = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : '';
-	$h = mxen_css() . '<div class="mxen-rahmen"><div class="mxen-rt">🌱 Meine Entwicklung</div>' . mxen_kachel_reihe( $T, $t, 'wt', array( 'v' => 'weg' ) );
-	if ( 'ziel' === $t ) { $h .= mxen_punkte_leiste(); }
-	$h .= '</div>';
+	$h = mxen_css() . mxwt_css() . mxen_nav( $T, $t );
 	if ( 'uebersicht' === $t ) { return $h . mxen_uebersicht_html(); }
-	if ( 'ziel' === $t ) { $pk = isset( mxen_punkte()[ $wp ] ) ? $wp : 'zukunft'; return $h . mxen_vor_html( true, $pk ) . mxen_html(); }
+	if ( 'ziel' === $t ) { return $h . mxen_ziel_html(); }
+	if ( 'saetze' === $t ) { return $h . mxen_saetze_html(); }
 	return $h . mxen_verlauf_html( $wp );
+}
+// Kurzfassung von „Wo stehe ich“ für die Karte auf „Heute“
+function mxwt_stand_karte() {
+	$s = mxwt_stand();
+	if ( empty( $s['text'] ) ) { return '<p style="margin:0 0 10px">Noch kein Stand. Sobald du mit Alma gesprochen hast, entsteht er hier. Du kannst ihn auch gleich erstellen lassen.</p>' . mxtf_form( 'mxwt_stand_neu', array(), 'Jetzt erstellen', 'mxk-btn' ); }
+	$klar = trim( (string) preg_replace( '/\s+/u', ' ', (string) preg_replace( '/^(Erkenntnisse|Was ich erreicht habe|Wo ich gerade stehe)\s*:?\s*$/mu', '', $s['text'] ) ) );
+	$h = '<p style="margin:0 0 6px">' . esc_html( mb_strlen( $klar ) > 280 ? mb_substr( $klar, 0, 280 ) . ' …' : $klar ) . '</p><p class="mxk-small" style="margin:0 0 8px">Stand vom ' . esc_html( wp_date( 'j. F Y, H:i', (int) $s['ts'] ) ) . '</p>';
+	$out = ''; foreach ( preg_split( '/\n{1,}/', $s['text'] ) as $zeile ) { $zeile = trim( $zeile ); if ( '' === $zeile ) { continue; } $out .= preg_match( '/^(Erkenntnisse|Was ich erreicht habe|Wo ich gerade stehe)\s*:?$/u', $zeile ) ? '<h4>' . esc_html( rtrim( $zeile, ':' ) ) . '</h4>' : '<p>' . esc_html( $zeile ) . '</p>'; }
+	$hist = ''; if ( ! empty( $s['hist'] ) ) { $hist .= '<h4>Frühere Stände</h4>'; foreach ( array_reverse( $s['hist'] ) as $x ) { $hist .= '<details class="mxtf-b"><summary>' . esc_html( wp_date( 'j. F Y', (int) $x['ts'] ) ) . '</summary><div class="mxwt-s" style="padding:0 0 10px">' . wpautop( esc_html( $x['text'] ) ) . '</div></details>'; } }
+	return $h . '<details class="mxwt-s"><summary><b>Ganzen Stand lesen</b></summary>' . $out . $hist . '</details><p style="margin:10px 0 0">' . mxtf_form( 'mxwt_stand_neu', array(), 'Jetzt aktualisieren', 'mxk-btn mxk-btn2' ) . '</p>';
 }
 function mxwt_stand_html( $kurz = false ) {
 	$s = mxwt_stand(); $typen = mxwt_typen(); $d = mxwt_tage(); $z = array(); $grenze = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -30 day' ) );

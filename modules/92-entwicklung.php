@@ -87,7 +87,7 @@ function mxen_alt_sammeln() {
 		if ( mxen_vor_add( $x[0], $x[1], $x[3] . ( $x[2] > 0 ? ' vom ' . wp_date( 'j.n.Y', $x[2] ) : '' ), 'alt' ) ) { $z[ $x[0] ]++; }
 	}
 }
-function mxen_zu() { $z = isset( $_GET['wt'] ) ? sanitize_key( wp_unslash( $_GET['wt'] ) ) : ''; return in_array( $z, array( 'uebersicht', 'ziel', 'verlauf' ), true ) ? $z : 'uebersicht'; }
+function mxen_zu() { $z = isset( $_GET['wt'] ) ? sanitize_key( wp_unslash( $_GET['wt'] ) ) : ''; return in_array( $z, array( 'uebersicht', 'saetze' ), true ) ? $z : 'uebersicht'; }
 function mxen_vor_zeile( $v ) {
 	$P = mxen_punkte(); $x = $P[ $v['k'] ];
 	return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mxen-vz"><input type="hidden" name="action" value="mxen_vor"><input type="hidden" name="id" value="' . esc_attr( $v['id'] ) . '"><input type="hidden" name="zu" value="' . esc_attr( mxen_zu() ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
@@ -101,10 +101,10 @@ function mxen_vor_html( $voll = true, $nur = '' ) {
 	foreach ( array_reverse( $l ) as $v ) { if ( isset( $P[ $v['k'] ] ) && ( '' === $nur || $v['k'] === $nur ) ) { if ( 'alt' === ( $v['q'] ?? '' ) ) { $alt[] = $v; } else { $neu[] = $v; } } }
 	$n = count( $neu ) + count( $alt ); if ( ! $n ) { return ''; }
 	if ( ! $voll ) { return '<div class="mxk-card" style="border-left:4px solid #c9a13b"><p style="margin:0">💡 <b>' . ( 1 === $n ? '1 Vorschlag wartet' : (int) $n . ' Vorschläge warten' ) . '</b> auf dein Okay. <a href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht' ) ) ) . '">Ansehen</a></p></div>'; }
-	$h = '';
-	if ( $neu ) { $h .= '<div class="mxk-card" style="border-left:4px solid #c9a13b"><h3>💡 Vorschläge von ' . esc_html( mxtf_name() ) . '</h3><p class="mxk-small" style="margin:0 0 4px">Tippe auf Übernehmen, dann steht es bei dir. Den Text kannst du vorher ändern.</p>' . implode( '', array_map( 'mxen_vor_zeile', $neu ) ) . '</div>'; }
-	if ( $alt ) { $h .= '<details class="mxk-card" style="border-left:4px solid #c9a13b"' . ( $neu ? '' : ' open' ) . '><summary><b>🕰 Aus früheren Sitzungen (' . count( $alt ) . ')</b></summary><p class="mxk-small" style="margin:6px 0 4px">Das hast du bisher gesagt. Übernimm, was dich tragen soll, und verwirf den Rest.</p>' . implode( '', array_map( 'mxen_vor_zeile', $alt ) ) . '</details>'; }
-	return $h;
+	$b = '';
+	if ( $neu ) { $b .= '<p class="mxk-small" style="margin:0 0 4px">Tippe auf Übernehmen, dann steht es bei dir. Den Text kannst du vorher ändern.</p>' . implode( '', array_map( 'mxen_vor_zeile', $neu ) ); }
+	if ( $alt ) { $b .= '<details style="margin-top:8px"' . ( $neu ? '' : ' open' ) . '><summary><b>🕰 Aus früheren Sitzungen (' . count( $alt ) . ')</b></summary><p class="mxk-small" style="margin:6px 0 4px">Das hast du bisher gesagt. Übernimm, was dich tragen soll, und verwirf den Rest.</p>' . implode( '', array_map( 'mxen_vor_zeile', $alt ) ) . '</details>'; }
+	return mxen_karte_html( '#b8862e', '💡 Vorschläge von ' . mxtf_name(), $b, $n . ' offen', 'mxen-vor' );
 }
 function mxen_vor_hinweis() { return mxen_vor_html( false ); }
 add_action( 'admin_post_mxen_vor', function () {
@@ -121,8 +121,8 @@ add_action( 'admin_post_mxen_vor', function () {
 			$abg = get_user_meta( get_current_user_id(), 'mxen_vor_abg', true ); $abg = is_array( $abg ) ? $abg : array(); $abg[] = md5( mxen_norm( $hit['t'] ) ); update_user_meta( get_current_user_id(), 'mxen_vor_abg', array_slice( array_unique( $abg ), -300 ) );
 		}
 	}
-	$zu = sanitize_key( $_POST['zu'] ?? '' ); if ( ! in_array( $zu, array( 'uebersicht', 'ziel', 'verlauf' ), true ) ) { $zu = 'uebersicht'; }
-	mxtf_back( 'ziel' === $zu ? array( 'v' => 'weg', 'wt' => 'ziel', 'wp' => $k, 'tm' => 'ok' ) : array( 'v' => 'weg', 'wt' => $zu, 'tm' => 'ok' ) );
+	$zu = sanitize_key( $_POST['zu'] ?? '' ); if ( ! in_array( $zu, array( 'uebersicht', 'saetze' ), true ) ) { $zu = 'uebersicht'; }
+	mxtf_back( array( 'v' => 'weg', 'wt' => $zu, 'tm' => 'ok' ) );
 } );
 // Hinweis für Alma: Vorschläge bereitlegen (in allen Gesprächen und Sitzungen)
 function mxen_vor_prompt() {
@@ -150,42 +150,43 @@ function mxen_karte() {
 	$id = array_key_last( $o ); $t = $o[ $id ]; $start = 'start' === $id;
 	return '<div class="mxk-card" style="border-left:4px solid #7c4dff"><h3>🌱 ' . ( $start ? 'Zum Start: Wo willst du nach dem Kurs stehen?' : 'Rückblick nach ' . esc_html( $t ) ) . '</h3><p>' . esc_html( mxtf_name() ) . ' geht mit dir die vier Punkte durch und hält fest, was sich verändert hat. So siehst du später, wie du dich entwickelt hast.</p><p>' . mxtf_form( 'mxen_start', array( 'm' => $id ), 'Jetzt mit ' . mxtf_name() . ' durchgehen', 'mxk-btn' ) . '</p></div>';
 }
-function mxen_css() { return '<style>.mxen-g{display:grid;gap:8px;margin:12px 0}.mxen-g.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.mxen-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:8px 4px;border-radius:14px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);color:inherit!important;text-decoration:none!important;text-align:center;box-sizing:border-box}.mxen-k i{font-style:normal;font-size:22px;line-height:1}.mxen-k span{font-size:12px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}.mxen-k.on{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important;border-color:#7c4dff}.mxen-g.klein .mxen-k{min-height:54px;background:rgba(201,161,59,.12);border-color:#c9a13b}.mxen-g.klein .mxen-k.on{background:#c9a13b;color:#1b1533!important}.mxen-rahmen{margin:14px 0;padding:10px 12px 4px;border-radius:18px;border:2px solid rgba(124,77,255,.55);background:rgba(124,77,255,.05);box-sizing:border-box}.mxen-rt{font-size:13px;font-weight:800;margin:0 0 2px 2px;color:#5b3bd6}.mxen-rahmen .mxen-g{margin:8px 0}.mxen-zl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:74px;padding:8px 4px;border-radius:14px;background:#120c2e;color:#fff!important;text-decoration:none!important;text-align:center;box-sizing:border-box}.mxen-zl b{font-size:24px;line-height:1}.mxen-zl span{font-size:11px;font-weight:700;opacity:.85;line-height:1.15;overflow-wrap:anywhere}.mxen-satz{border-left:4px solid #c9a13b}.mxen-satz .sz{font-size:19px;line-height:1.45;font-weight:600;margin:8px 0 12px}.mxen-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mxen-chips a{padding:7px 12px;border-radius:999px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.08);color:inherit!important;text-decoration:none!important;font-size:13px;font-weight:700}.mxen-chips a.on{background:#7c4dff;color:#fff!important;border-color:#7c4dff}.mxen-vt{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(124,77,255,.06)}.mxen-vt>b{font-size:12px;color:#5b3bd6;display:block;margin-bottom:2px}.mxen-gs{margin-top:8px;border-top:1px dashed #d9d2f3;padding-top:6px}.mxen-gs summary{cursor:pointer;font-size:13px;font-weight:700}.mxen-gs summary span{font-weight:600;opacity:.8;margin-left:4px}.mxen-sv{width:100%;max-width:420px;height:auto;display:block;margin:6px 0 2px}.mxen-gf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.mxen-gf label{font-size:13px;font-weight:600}.mxen-gf select{width:100%;font-size:16px;box-sizing:border-box;margin-top:2px}.mxen-gf button{grid-column:1/-1}.mxen-pa{padding:10px 0;border-top:1px solid #e6e0fa}.mxen-pg{display:grid;grid-template-columns:1fr 28px 1fr;gap:6px;align-items:stretch;margin-top:6px}.mxen-pg>div{padding:10px 12px;border-radius:12px;box-sizing:border-box}.mxen-pg .al{background:rgba(192,80,77,.10);border-left:4px solid #c0504d}.mxen-pg .ne{background:rgba(46,160,110,.12);border-left:4px solid #2ea06e}.mxen-pg .pf{display:flex;align-items:center;justify-content:center;padding:0;font-size:20px;font-weight:800;color:#7c4dff}.mxen-pg span{display:block;font-size:11px;font-weight:700;opacity:.75;margin-bottom:3px}.mxen-pg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:560px){.mxen-pg{grid-template-columns:1fr}.mxen-pg .pf{transform:rotate(90deg);height:22px}}.mxen-pz textarea{width:100%;box-sizing:border-box;margin:4px 0}.mxen-vz{padding:10px 0;border-top:1px solid #e6e0fa}.mxen-vz textarea{width:100%;box-sizing:border-box;margin:6px 0}.mxen-vb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mxen-vb .mxk-btn{width:100%;box-sizing:border-box;text-align:center;margin:0}@media(max-width:420px){.mxen-k span{font-size:11px}}</style>'; }
-// Leiste mit den vier Punkten: gehört nur zu „Mein Ziel“ und steht im Rahmen direkt unter den Reitern.
-function mxen_punkte_leiste() {
-	$P = mxen_punkte(); $kurz = array( 'zukunft' => 'Zukunftsversion', 'version' => 'Andere Version', 'staerken' => 'Stärken', 'tragsatz' => 'Tragende Sätze' );
-	$pk = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : ''; if ( ! isset( $P[ $pk ] ) ) { $pk = 'zukunft'; }
-	$h = '<div class="mxen-g g4 klein">';
-	foreach ( $P as $k => $x ) { $an = $k === $pk; $h .= '<a class="mxen-k' . ( $an ? ' on' : '' ) . '" href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'ziel', 'wp' => $k ) ) ) . '"><i>' . $x[0] . '</i><span>' . esc_html( $kurz[ $k ] ) . '</span></a>'; }
-	return $h . '</div>';
-}
+function mxen_css() { return '<style>.mxen-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px;border-radius:20px;background:#efe9ff;border:1px solid #d9cffb}.mxen-nav a{flex:1 1 auto;text-align:center;padding:10px 14px;border-radius:999px;border:1px solid #cfc4f7;background:#fff;color:#2a1670!important;font-weight:800;font-size:15px;text-decoration:none!important}.mxen-nav a.on{background:linear-gradient(135deg,#e9cf86,#b88a2e);border-color:#e9cf86;color:#241800!important}@media(max-width:560px){.mxen-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px}.mxen-nav a{padding:8px 2px;font-size:12px;line-height:1.15;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow-wrap:anywhere}.mxen-nav a .e{font-size:18px;line-height:1}}.mxen-st{padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#1c1250,#3b2a9a);color:#fff;margin:0 0 14px}.mxen-st h3{margin:0 0 8px;color:#fff;font-size:18px}.mxen-sr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxen-sz{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff!important;text-decoration:none!important;font-weight:700;min-height:48px;box-sizing:border-box}.mxen-sz .ic{font-size:20px}.mxen-sz .tx{flex:1}.mxen-sz .s{font-size:13px;white-space:nowrap}.mxen-sz.ok{background:rgba(120,200,140,.28)}.mxen-sz.dran{background:#e9d08a;color:#241800!important}@media(max-width:700px){.mxen-st{padding:10px}.mxen-sz{flex-direction:column;text-align:center;gap:2px;padding:8px 4px;font-size:12.5px;line-height:1.2}.mxen-sz .tx{flex:none}.mxen-sz .s{font-size:12px}}.mxen-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 14px;align-items:stretch}@media(max-width:760px){.mxen-duo{grid-template-columns:1fr;gap:10px}}.mxen-c{margin:0 0 14px!important;padding:0!important;overflow:hidden;border:2px solid var(--c)!important;border-radius:18px;display:flex;flex-direction:column;box-sizing:border-box}.mxen-duo>.mxen-c{margin:0!important}.mxen-ch{margin:0;padding:11px 14px;background:var(--c);color:#fff;font-size:17px;font-weight:700;line-height:1.25;display:flex;align-items:center;justify-content:space-between;gap:10px}.mxen-ch small{font-weight:600;opacity:.9;font-size:13px}.mxen-cb{padding:12px 14px;flex:1}.mxen-cb>*:first-child{margin-top:0}.mxen-cb>*:last-child{margin-bottom:0}.mxen-cb textarea{width:100%;box-sizing:border-box;font-size:16px}.mxen-c .mxk-btn{width:auto;min-height:40px;padding:9px 16px;font-size:14px;margin:0}.mxen-c a.mxk-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.mxen-c .mxk-btn2{background:#fff!important;color:#2a1670!important;border:1px solid #cfc4f7!important;box-shadow:none!important}.mxen-br{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mxen-br form{margin:0}.mxen-sz2{font-size:19px;line-height:1.45;font-weight:600;margin:0 0 12px}.mxen-zr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #e6e0fa;color:inherit!important;text-decoration:none!important}.mxen-zr:first-child{border-top:0}.mxen-zr b{font-size:20px}.mxen-lk{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#f6f2ff}.mxen-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mxen-chips a{padding:7px 12px;border-radius:999px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.08);color:inherit!important;text-decoration:none!important;font-size:13px;font-weight:700}.mxen-chips a.on{background:#7c4dff;color:#fff!important;border-color:#7c4dff}.mxen-vt{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(124,77,255,.06)}.mxen-vt>b{font-size:12px;color:#5b3bd6;display:block;margin-bottom:2px}.mxen-gs{margin-top:8px;border-top:1px dashed #d9d2f3;padding-top:6px}.mxen-gs summary{cursor:pointer;font-size:13px;font-weight:700}.mxen-gs summary span{font-weight:600;opacity:.8;margin-left:4px}.mxen-sv{width:100%;max-width:420px;height:auto;display:block;margin:6px 0 2px}.mxen-gf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.mxen-gf label{font-size:13px;font-weight:600}.mxen-gf select{width:100%;font-size:16px;box-sizing:border-box;margin-top:2px}.mxen-gf button{grid-column:1/-1}.mxen-pa{padding:10px 0;border-top:1px solid #e6e0fa}.mxen-pg{display:grid;grid-template-columns:1fr 28px 1fr;gap:6px;align-items:stretch;margin-top:6px}.mxen-pg>div{padding:10px 12px;border-radius:12px;box-sizing:border-box}.mxen-pg .al{background:rgba(192,80,77,.10);border-left:4px solid #c0504d}.mxen-pg .ne{background:rgba(46,160,110,.12);border-left:4px solid #2ea06e}.mxen-pg .pf{display:flex;align-items:center;justify-content:center;padding:0;font-size:20px;font-weight:800;color:#7c4dff}.mxen-pg span{display:block;font-size:11px;font-weight:700;opacity:.75;margin-bottom:3px}.mxen-pg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:560px){.mxen-pg{grid-template-columns:1fr}.mxen-pg .pf{transform:rotate(90deg);height:22px}}.mxen-pz textarea{width:100%;box-sizing:border-box;margin:4px 0}.mxen-vz{padding:10px 0;border-top:1px solid #e6e0fa}.mxen-vz textarea{width:100%;box-sizing:border-box;margin:6px 0}.mxen-vb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mxen-vb .mxk-btn{width:100%;box-sizing:border-box;text-align:center;margin:0}</style>'; }
 // Eine gespeicherte Version: ist etwas dazugekommen, steht das Neue vorn, der ganze Text darunter zum Aufklappen
 function mxen_text_html( $v ) {
 	if ( ! empty( $v['n'] ) ) { return '<span style="white-space:pre-wrap">➕ ' . esc_html( $v['n'] ) . '</span><details style="margin-top:4px"><summary class="mxk-small">Ganzer Text zu diesem Zeitpunkt</summary><span style="white-space:pre-wrap">' . esc_html( $v['t'] ) . '</span></details>'; }
 	return '<span style="white-space:pre-wrap">' . esc_html( $v['t'] ) . '</span>';
 }
-function mxen_kachel_reihe( $items, $aktiv, $key, $basis, $cls = '' ) {
-	$h = '<div class="mxen-g ' . esc_attr( $cls ) . '" style="grid-template-columns:repeat(' . max( 1, count( $items ) ) . ',minmax(0,1fr))">';
-	foreach ( $items as $k => $x ) { $h .= '<a class="mxen-k' . ( $k === $aktiv ? ' on' : '' ) . '" href="' . esc_url( mxen_u( array_merge( $basis, array( $key => $k ) ) ) ) . '"><i>' . $x[0] . '</i><span>' . esc_html( $x[1] ) . '</span></a>'; }
-	return $h . '</div>';
+// Karte wie im Nachtlabor: farbige Kopfzeile, Inhalt darunter
+function mxen_karte_html( $farbe, $titel, $body, $rechts = '', $id = '' ) {
+	return '<div class="mxk-card mxen-c" style="--c:' . esc_attr( $farbe ) . '"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '><div class="mxen-ch"><span>' . esc_html( $titel ) . '</span>' . ( '' !== $rechts ? '<small>' . esc_html( $rechts ) . '</small>' : '' ) . '</div><div class="mxen-cb">' . $body . '</div></div>';
 }
-function mxen_html() {
-	$P = mxen_punkte(); $pk = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : 'zukunft'; if ( ! isset( $P[ $pk ] ) ) { $pk = 'zukunft'; }
-	$kurz = array( 'zukunft' => 'Zukunftsversion', 'version' => 'Andere Version', 'staerken' => 'Stärken', 'tragsatz' => 'Tragende Sätze' ); $it = array(); foreach ( $P as $k => $x ) { $it[ $k ] = array( $x[0], $kurz[ $k ] ); }
-	$h = '<div class="mxk-card"><h3>🧭 Wo will ich nach dem Kurs stehen?</h3><p class="mxk-small" style="margin:0">Du kannst jeden Punkt selbst schreiben oder ändern, ' . esc_html( mxtf_name() ) . ' trägt ihn auch mit dir ein. Jede Änderung bleibt mit Datum erhalten.</p></div>';
-	$x = $P[ $pk ]; $a = mxen_aktuell( $pk ); $l = mxen_daten()[ $pk ] ?? array();
-	$h .= '<div class="mxk-card"><h3>' . $x[0] . ' ' . esc_html( $x[1] ) . '</h3><p class="mxk-small">' . esc_html( $x[2] ) . '</p>'
-		. ( $a ? '<p class="mxk-small" style="margin:0 0 6px">Stand: ' . esc_html( wp_date( 'j. F Y', (int) ( $a['bt'] ?? $a['ts'] ) ) ) . ( ! empty( $a['a'] ) ? ' · ' . esc_html( $a['a'] ) : '' ) . '</p>' : '<p class="mxk-small">Noch nichts eingetragen.</p>' )
-		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxen_save"><input type="hidden" name="wp" value="' . esc_attr( $pk ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
-		. '<textarea name="p_' . esc_attr( $pk ) . '" rows="6" maxlength="3000" style="width:100%;box-sizing:border-box">' . esc_textarea( $a['t'] ?? '' ) . '</textarea><p style="margin:8px 0 0"><button class="mxk-btn">Speichern</button> ' . '</p></form>'
-		. '<p style="margin:12px 0 0">' . mxtf_form( 'mxen_start', array( 'm' => '' ), 'Mit ' . mxtf_name() . ' durchgehen', 'mxk-btn mxk-btn2' ) . '</p></div>';
-	if ( 'tragsatz' === $pk && function_exists( 'mxen_paare_html' ) ) { $h .= mxen_paare_html(); }
-	if ( count( $l ) > 1 ) {
-		$h .= '<h3 class="mxco-h">Verlauf: ' . esc_html( $x[1] ) . '</h3><div class="mxk-card">';
-		foreach ( array_reverse( $l ) as $n => $v ) { $h .= '<div style="padding:10px 0;' . ( $n ? 'border-top:1px solid #e6e0fa' : '' ) . '"><small><b>' . esc_html( wp_date( 'j. F Y', (int) $v['ts'] ) ) . ' · ' . ( 'alma' === ( $v['q'] ?? '' ) ? esc_html( mxtf_name() ) : 'selbst' ) . ( ! empty( $v['a'] ) ? ' · ' . esc_html( $v['a'] ) : '' ) . '</b></small><p style="margin:4px 0 0">' . mxen_text_html( $v ) . '</p></div>'; }
-		$h .= '</div>';
-	}
-	return $h;
+// Eine Reihe Reiter (wie im Nachtlabor)
+function mxen_nav( $T, $aktiv ) {
+	$h = '<nav class="mxen-nav" aria-label="Meine Entwicklung">';
+	foreach ( $T as $k => $x ) { $h .= '<a class="' . ( $k === $aktiv ? 'on' : '' ) . '" href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => $k ) ) ) . '"><span class="e">' . $x[0] . '</span><span>' . esc_html( $x[1] ) . '</span></a>'; }
+	return $h . '</nav>';
+}
+// Textfeld eines Punktes mit Stand und Speichern
+function mxen_edit_form( $pk, $rows = 6 ) {
+	$P = mxen_punkte(); $x = $P[ $pk ]; $a = mxen_aktuell( $pk ); $n = count( mxen_daten()[ $pk ] ?? array() );
+	$h = '<p class="mxk-small" style="margin:0 0 6px">' . esc_html( $x[2] ) . '</p>'
+		. ( $a ? '<p class="mxk-small" style="margin:0 0 6px">Stand: ' . esc_html( wp_date( 'j. F Y', (int) ( $a['bt'] ?? $a['ts'] ) ) ) . ( ! empty( $a['a'] ) ? ' · ' . esc_html( $a['a'] ) : '' ) . ( $n > 1 ? ' · <a href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'verlauf', 'wp' => $pk ) ) ) . '">' . ( $n - 1 ) . ( 2 === $n ? ' frühere Fassung' : ' frühere Fassungen' ) . '</a>' : '' ) . '</p>' : '<p class="mxk-small" style="margin:0 0 6px">Noch nichts eingetragen.</p>' );
+	return $h . '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxen_save"><input type="hidden" name="wp" value="' . esc_attr( $pk ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
+		. '<textarea name="p_' . esc_attr( $pk ) . '" rows="' . (int) $rows . '" maxlength="3000">' . esc_textarea( $a['t'] ?? '' ) . '</textarea><p style="margin:8px 0 0"><button class="mxk-btn">Speichern</button></p></form>';
+}
+// Reiter „Ziel“: Zukunftsversion und andere Version
+function mxen_ziel_html() {
+	$P = mxen_punkte();
+	$h = '<div class="mxen-duo">' . mxen_karte_html( '#0e7490', $P['zukunft'][0] . ' ' . $P['zukunft'][1], mxen_edit_form( 'zukunft', 8 ) ) . mxen_karte_html( '#c2417d', $P['version'][0] . ' ' . $P['version'][1], mxen_edit_form( 'version', 8 ) ) . '</div>';
+	return $h . mxen_karte_html( '#4b2fd0', '🤝 Mit ' . mxtf_name() . ' durchgehen', '<p class="mxk-small" style="margin:0 0 8px">' . esc_html( mxtf_name() ) . ' geht die vier Punkte mit dir durch und hält fest, was sich verändert hat.</p>' . mxtf_form( 'mxen_start', array( 'm' => '' ), 'Jetzt durchgehen', 'mxk-btn' ) );
+}
+// Reiter „Sätze & Stärken“: Vorschläge, tragende Sätze, Stärken, Alt → Neu
+function mxen_saetze_html() {
+	$P = mxen_punkte();
+	$h = mxen_vor_html( true ) . '<div class="mxen-duo">'
+		. mxen_karte_html( '#4b2fd0', $P['tragsatz'][0] . ' ' . $P['tragsatz'][1], mxen_edit_form( 'tragsatz', 8 ), ( 1 === count( mxen_zeilen( 'tragsatz' ) ) ? '1 Satz' : count( mxen_zeilen( 'tragsatz' ) ) . ' Sätze' ) )
+		. mxen_karte_html( '#2563eb', $P['staerken'][0] . ' ' . $P['staerken'][1], mxen_edit_form( 'staerken', 8 ), ( 1 === count( mxen_zeilen( 'staerken' ) ) ? '1 Stärke' : count( mxen_zeilen( 'staerken' ) ) . ' Stärken' ) ) . '</div>';
+	return $h . ( function_exists( 'mxen_paare_html' ) ? mxen_paare_html() : '' );
 }
 // Verlauf: pro Tag, was sich bei welchem Punkt geändert hat (Tag => Html)
 function mxen_zeitleiste_map( $nur = '' ) {
@@ -198,26 +199,27 @@ function mxen_zeitleiste_map( $nur = '' ) {
 	}
 	return $o;
 }
-// Reiter „Verlauf & Tage“: Zeitleiste der vier Punkte und Meine Tage zusammen, filterbar
+// Reiter „Verlauf“: Zeitleiste der vier Punkte und Meine Tage zusammen, filterbar
 function mxen_verlauf_html( $f = '' ) {
 	$P = mxen_punkte(); if ( 'tage' !== $f && ! isset( $P[ $f ] ) ) { $f = ''; }
 	$kurz = array( '' => array( '🕰', 'Alle' ), 'zukunft' => array( '🌅', 'Zukunft' ), 'version' => array( '🦋', 'Andere Version' ), 'staerken' => array( '⭐', 'Stärken' ), 'tragsatz' => array( '🌟', 'Sätze' ), 'tage' => array( '📅', 'Meine Tage' ) );
-	$h = ( function_exists( 'mxwt_css' ) ? mxwt_css() : '' ) . '<div class="mxen-chips">';
-	foreach ( $kurz as $k => $x ) { $a = array( 'v' => 'weg', 'wt' => 'verlauf' ); if ( '' !== $k ) { $a['wp'] = $k; } $h .= '<a class="' . ( $k === $f ? 'on' : '' ) . '" href="' . esc_url( mxen_u( $a ) ) . '">' . $x[0] . ' ' . esc_html( $x[1] ) . '</a>'; }
-	$h .= '</div>';
+	$b = '<div class="mxen-chips">';
+	foreach ( $kurz as $k => $x ) { $a = array( 'v' => 'weg', 'wt' => 'verlauf' ); if ( '' !== $k ) { $a['wp'] = $k; } $b .= '<a class="' . ( $k === $f ? 'on' : '' ) . '" href="' . esc_url( mxen_u( $a ) ) . '">' . $x[0] . ' ' . esc_html( $x[1] ) . '</a>'; }
+	$b .= '</div>';
 	$e = 'tage' === $f ? array() : mxen_zeitleiste_map( $f ); $t = ( '' === $f || 'tage' === $f ) && function_exists( 'mxwt_tage_map' ) ? mxwt_tage_map() : array();
 	$alle = array_unique( array_merge( array_keys( $e ), array_keys( $t ) ) ); rsort( $alle ); $it = array(); $heute = current_time( 'Y-m-d' );
 	foreach ( $alle as $tag ) {
-		$b = ''; if ( isset( $e[ $tag ] ) ) { $b .= '<div class="mxen-vt"><b>🌱 Meine Entwicklung</b>' . $e[ $tag ] . '</div>'; } if ( isset( $t[ $tag ] ) ) { $b .= '<div class="mxen-vt"><b>📅 Meine Tage</b>' . $t[ $tag ] . '</div>'; }
-		$it[] = array( 'tag' => $tag, 'html' => '<div style="padding:10px 0;border-top:1px solid #e6e0fa"><b>' . esc_html( $tag === $heute ? 'Heute' : wp_date( 'l, j. F Y', strtotime( $tag . ' 12:00:00' ) ) ) . '</b>' . $b . '</div>' );
+		$x = ''; if ( isset( $e[ $tag ] ) ) { $x .= '<div class="mxen-vt"><b>🌱 Meine Entwicklung</b>' . $e[ $tag ] . '</div>'; } if ( isset( $t[ $tag ] ) ) { $x .= '<div class="mxen-vt"><b>📅 Meine Tage</b>' . $t[ $tag ] . '</div>'; }
+		$it[] = array( 'tag' => $tag, 'html' => '<div style="padding:10px 0;border-top:1px solid #e6e0fa"><b>' . esc_html( $tag === $heute ? 'Heute' : wp_date( 'l, j. F Y', strtotime( $tag . ' 12:00:00' ) ) ) . '</b>' . $x . '</div>' );
 	}
-	if ( ! $it ) { return $h . '<div class="mxk-card"><p>' . ( '' === $f || 'tage' === $f ? 'Noch nichts da. Sobald du oder ' . esc_html( mxtf_name() ) . ' etwas eintragen, entsteht hier deine Zeitleiste.' : 'Bei „' . esc_html( $P[ $f ][1] ) . '“ ist noch nichts eingetragen.' ) . '</p></div>'; }
-	return $h . ( function_exists( 'mxco_gruppiert' ) ? '<div class="mxk-card">' . mxco_gruppiert( $it ) . '</div>' : '<div class="mxk-card">' . implode( '', array_column( $it, 'html' ) ) . '</div>' );
+	if ( ! $it ) { $b .= '<p>' . ( '' === $f || 'tage' === $f ? 'Noch nichts da. Sobald du oder ' . esc_html( mxtf_name() ) . ' etwas eintragen, entsteht hier deine Zeitleiste.' : 'Bei „' . esc_html( $P[ $f ][1] ) . '“ ist noch nichts eingetragen.' ) . '</p>'; }
+	else { $b .= function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) ); }
+	return ( function_exists( 'mxwt_css' ) ? mxwt_css() : '' ) . mxen_karte_html( '#5b34d1', '🕰 Verlauf & Tage', $b );
 }
 add_action( 'admin_post_mxen_save', function () {
 	mxtf_post_ok();
 	foreach ( mxen_punkte() as $k => $x ) { mxen_add( $k, sanitize_textarea_field( wp_unslash( $_POST[ 'p_' . $k ] ?? '' ) ), 'selbst', 'von dir eingetragen' ); }
-	mxtf_back( array( 'v' => 'weg', 'wt' => 'ziel', 'wp' => sanitize_key( $_POST['wp'] ?? '' ), 'tm' => 'ok' ) );
+	$wp = sanitize_key( $_POST['wp'] ?? '' ); mxtf_back( array( 'v' => 'weg', 'wt' => in_array( $wp, array( 'tragsatz', 'staerken' ), true ) ? 'saetze' : 'ziel', 'tm' => 'ok' ) );
 } );
 add_action( 'admin_post_mxen_start', function () {
 	mxtf_post_ok(); $uid = get_current_user_id(); $m = sanitize_key( $_POST['m'] ?? '' );
@@ -261,7 +263,7 @@ function mxen_marker_verarbeiten( $reply ) {
 		}
 	}
 	if ( $neu ) { $reply .= "\n\n📌 Bei „Meine Entwicklung“ festgehalten: " . implode( ', ', $neu ); }
-	if ( $vor ) { $reply .= "\n\n💡 Zum Bestätigen bei „Meine Entwicklung“ bereitgelegt:\n" . implode( "\n", array_map( function ( $v ) { return '• ' . mxen_punkte()[ $v[0] ][1] . ': ' . $v[1]; }, $vor ) ) . "\nTippe dort bei „Übersicht“ auf Übernehmen."; }
+	if ( $vor ) { $reply .= "\n\n💡 Zum Bestätigen bei „Meine Entwicklung“ bereitgelegt:\n" . implode( "\n", array_map( function ( $v ) { return '• ' . mxen_punkte()[ $v[0] ][1] . ': ' . $v[1]; }, $vor ) ) . "\nTippe dort bei „Heute“ auf Übernehmen."; }
 	return $reply;
 }
 
@@ -384,7 +386,7 @@ add_action( 'admin_post_mxen_pa', function () {
 			$abg = get_user_meta( get_current_user_id(), 'mxen_pa_abg', true ); $abg = is_array( $abg ) ? $abg : array(); $abg[] = md5( mxen_norm( $hit['neu'] ) ); update_user_meta( get_current_user_id(), 'mxen_pa_abg', array_slice( array_unique( $abg ), -300 ) );
 		}
 	}
-	mxtf_back( array( 'v' => 'weg', 'wt' => 'ziel', 'wp' => 'tragsatz', 'tm' => 'ok' ) );
+	mxtf_back( array( 'v' => 'weg', 'wt' => 'saetze', 'tm' => 'ok' ) );
 } );
 function mxen_pa_karte( $p ) {
 	$tag = (int) $p['ts'] > 0 ? wp_date( 'j. F Y', (int) $p['ts'] ) : '';
@@ -393,19 +395,19 @@ function mxen_pa_karte( $p ) {
 	return '<div class="mxen-pa"><small><b>' . esc_html( trim( $tag . ( '' !== $p['q'] ? ' · ' . $p['q'] : '' ), ' ·' ) ) . '</b></small><div class="mxen-pg"><div class="al"><span>Alter Glaubenssatz</span>' . $al . ( '' !== ( $p['s'] ?? '' ) ? '<small>' . esc_html( $p['s'] ) . '</small>' : '' ) . '</div><div class="pf">→</div><div class="ne"><span>Neuer tragender Satz</span>' . $ne . '</div></div>' . mxen_gs_html( $p ) . '</div>';
 }
 function mxen_paare_html() {
-	list( $paare, $offen ) = mxen_paare_sammeln(); $vor = mxen_pa_vor(); $kand = mxen_luecken_kandidaten(); $nk = count( $kand ); $u = mxen_u( array( 'v' => 'weg', 'wt' => 'ziel', 'wp' => 'tragsatz' ) );
-	$h = '<div class="mxk-card"><h3>⚖️ Alt → Neu</h3><p class="mxk-small" style="margin:0">Links dein alter Glaubenssatz, rechts der neue tragende Satz. Alles aus deinen Sitzungen, Themen und dem Beobachter.</p></div>';
+	list( $paare, $offen ) = mxen_paare_sammeln(); $vor = mxen_pa_vor(); $kand = mxen_luecken_kandidaten(); $nk = count( $kand ); $u = mxen_u( array( 'v' => 'weg', 'wt' => 'saetze' ) );
+	$h = '<p class="mxk-small" style="margin:0 0 10px">Links dein alter Glaubenssatz, rechts der neue tragende Satz. Alles aus deinen Sitzungen, Themen und dem Beobachter.</p>';
 	if ( $nk > 0 ) {
-		$h .= '<div class="mxk-card"><p style="margin:0 0 8px"><b>🔎 Lücken ergänzen</b><br><span class="mxk-small">' . esc_html( mxtf_name() ) . ' liest deine gespeicherten Gespräche (' . (int) $nk . ' noch nicht durchsucht) und sucht alte Glaubenssätze mit dem neuen Satz dazu. Jeden Fund bestätigst du selbst.</span></p><p style="margin:0"><button type="button" class="mxk-btn" id="mxen-luck">🔎 Gespräche durchsuchen</button> <span class="mxk-small" id="mxen-lst"></span></p></div>'
+		$h .= '<div class="mxen-lk"><p style="margin:0 0 8px"><b>🔎 Lücken ergänzen</b><br><span class="mxk-small">' . esc_html( mxtf_name() ) . ' liest deine gespeicherten Gespräche (' . (int) $nk . ' noch nicht durchsucht) und sucht alte Glaubenssätze mit dem neuen Satz dazu. Jeden Fund bestätigst du selbst.</span></p><p style="margin:0"><button type="button" class="mxk-btn" id="mxen-luck">🔎 Gespräche durchsuchen</button> <span class="mxk-small" id="mxen-lst"></span></p></div>'
 			. '<script>(function(){var b=document.getElementById("mxen-luck"),L=document.getElementById("mxen-lst");if(!b)return;var U=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',N=' . wp_json_encode( wp_create_nonce( 'mxen_luecken' ) ) . ',R=' . wp_json_encode( $u ) . ',busy=false,n=0,f=0,rest=' . (int) $nk . ';'
 			. 'function fin(t){busy=false;b.disabled=false;L.textContent=t}'
 			. 'function step(){var d=new FormData();d.append("action","mxen_luecken");d.append("_ajax_nonce",N);fetch(U,{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success){fin((j&&j.data)?j.data:"Das hat leider nicht geklappt.");return}n++;f+=j.data.neu;rest=j.data.rest;if(rest<=0){location.href=R;location.reload();return}if(n>=15){fin("Noch "+rest+" offen, "+f+" Funde bisher. Tippe nochmal, um weiterzusuchen.");if(f>0){setTimeout(function(){location.href=R;location.reload()},1500)}return}L.textContent="Lese Gespräch "+n+" … noch "+rest+" offen, "+f+" Funde";step()}).catch(function(){fin("Die Verbindung ist abgebrochen. Tippe nochmal.")})}'
 			. 'b.addEventListener("click",function(){if(busy)return;busy=true;b.disabled=true;n=0;f=0;L.textContent="Einen Moment …";step()});})();</script>';
 	} else {
-		$h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0">✓ Alle gespeicherten Gespräche sind durchsucht.</p></div>';
+		$h .= '<div class="mxen-lk"><p class="mxk-small" style="margin:0">✓ Alle gespeicherten Gespräche sind durchsucht.</p></div>';
 	}
 	if ( $vor ) {
-		$h .= '<div class="mxk-card" style="border-left:4px solid #c9a13b"><h3>💡 Von ' . esc_html( mxtf_name() ) . ' gefunden (' . count( $vor ) . ')</h3><p class="mxk-small" style="margin:0 0 4px">Stimmt das Paar? Tippe auf Übernehmen. Du kannst beide Sätze vorher ändern.</p>';
+		$h .= '<div class="mxen-lk" style="border-left:4px solid #c9a13b"><h4 style="margin:0 0 4px">💡 Von ' . esc_html( mxtf_name() ) . ' gefunden (' . count( $vor ) . ')</h4><p class="mxk-small" style="margin:0 0 4px">Stimmt das Paar? Tippe auf Übernehmen. Du kannst beide Sätze vorher ändern.</p>';
 		foreach ( array_reverse( $vor ) as $v ) {
 			$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mxen-vz mxen-pz"><input type="hidden" name="action" value="mxen_pa"><input type="hidden" name="id" value="' . esc_attr( $v['id'] ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
 				. '<small><b>' . esc_html( trim( ( (int) $v['ts'] > 0 ? wp_date( 'j.n.Y', (int) $v['ts'] ) . ' · ' : '' ) . $v['q'], ' ·' ) ) . '</b></small>'
@@ -415,13 +417,13 @@ function mxen_paare_html() {
 		}
 		$h .= '</div>';
 	}
-	if ( ! $paare ) { $h .= '<div class="mxk-card"><p>Noch kein Paar da. Sobald du in einer Sitzung einen alten Satz und einen neuen Satz festhältst, erscheint er hier.</p></div>'; }
+	if ( ! $paare ) { $h .= '<p>Noch kein Paar da. Sobald du in einer Sitzung einen alten Satz und einen neuen Satz festhältst, erscheint er hier.</p>'; }
 	else {
 		$it = array(); foreach ( $paare as $p ) { $it[] = array( 'tag' => wp_date( 'Y-m-d', (int) $p['ts'] > 0 ? (int) $p['ts'] : time() ), 'html' => mxen_pa_karte( $p ) ); }
-		$h .= function_exists( 'mxco_gruppiert' ) ? '<div class="mxk-card">' . mxco_gruppiert( $it ) . '</div>' : '<div class="mxk-card">' . implode( '', array_column( $it, 'html' ) ) . '</div>';
+		$h .= function_exists( 'mxco_gruppiert' ) ? mxco_gruppiert( $it ) : implode( '', array_column( $it, 'html' ) );
 	}
-	if ( $offen ) { $h .= '<details class="mxk-card"><summary><b>Noch ohne neuen Satz (' . count( $offen ) . ')</b></summary>' . implode( '', array_map( 'mxen_pa_karte', $offen ) ) . '</details>'; }
-	return $h;
+	if ( $offen ) { $h .= '<details style="margin-top:10px"><summary><b>Noch ohne neuen Satz (' . count( $offen ) . ')</b></summary>' . implode( '', array_map( 'mxen_pa_karte', $offen ) ) . '</details>'; }
+	return mxen_karte_html( '#0f8a7a', '⚖️ Alt → Neu', $h, ( 1 === count( $paare ) ? '1 Paar' : count( $paare ) . ' Paare' ) );
 }
 
 // ---------------------------------------------------------------------------
@@ -443,10 +445,10 @@ add_action( 'admin_post_mxen_satz_ok', function () {
 	mxtf_post_ok(); update_user_meta( get_current_user_id(), 'mxen_satz_ok', current_time( 'Y-m-d' ) );
 	mxtf_back( array( 'v' => 'weg', 'wt' => 'uebersicht', 'tm' => 'ok' ) );
 } );
-function mxen_zahlen() {
+function mxen_zahlen( $paare = null ) {
 	$e = 0; $e30 = 0; $grenze = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -30 day' ) );
 	if ( function_exists( 'mxwt_tage' ) ) { foreach ( mxwt_tage() as $tag => $arten ) { $n = count( (array) ( $arten['erfolg'] ?? array() ) ); $e += $n; if ( $tag >= $grenze ) { $e30 += $n; } } }
-	$pa = function_exists( 'mxen_paare_sammeln' ) ? count( mxen_paare_sammeln()[0] ) : 0;
+	$pa = count( ( null === $paare ? mxen_paare_sammeln() : $paare )[0] );
 	return array( 'saetze' => count( mxen_zeilen( 'tragsatz' ) ), 'staerken' => count( mxen_zeilen( 'staerken' ) ), 'erfolge' => $e, 'erfolge30' => $e30, 'paare' => $pa );
 }
 
@@ -503,11 +505,11 @@ add_action( 'admin_post_mxen_gs', function () {
 		$d[ $k ] = isset( $d[ $k ] ) && is_array( $d[ $k ] ) ? $d[ $k ] : array(); $d[ $k ][] = array( 'ts' => time(), 'a' => $a, 'n' => $n, 'nt' => $nt ); $d[ $k ] = array_slice( $d[ $k ], -40 );
 		update_user_meta( get_current_user_id(), 'mxen_gs', array_slice( $d, -300, null, true ) );
 	}
-	mxtf_back( array( 'v' => 'weg', 'wt' => 'ziel', 'wp' => 'tragsatz', 'tm' => 'ok' ) );
+	mxtf_back( array( 'v' => 'weg', 'wt' => 'saetze', 'tm' => 'ok' ) );
 } );
 // Fazit für die Übersicht: Text und Zahl der Paare, die wieder einen Check brauchen
-function mxen_gs_fazit() {
-	$paare = mxen_paare_sammeln()[0]; $da = array(); $dn = array(); $gemessen = 0; $faellig = 0; $grenze = time() - 14 * DAY_IN_SECONDS;
+function mxen_gs_fazit( $paare = null ) {
+	$paare = ( null === $paare ? mxen_paare_sammeln() : $paare )[0]; $da = array(); $dn = array(); $gemessen = 0; $faellig = 0; $grenze = time() - 14 * DAY_IN_SECONDS;
 	foreach ( $paare as $p ) {
 		if ( '' === $p['neu'] ) { continue; }
 		$r = mxen_gs_serie( $p ); $wa = mxen_gs_werte( $r, 'a' ); $wn = mxen_gs_werte( $r, 'n' );
@@ -541,14 +543,11 @@ function mxen_muster_zahlen( $e ) {
 }
 function mxen_muster_html() {
 	$e = mxen_muster_eintraege(); $z = mxen_muster_zahlen( $e ); $n = $z['t'] + $z['r']; $m = get_user_meta( get_current_user_id(), 'mxen_muster', true ); $m = is_array( $m ) && ! empty( $m['text'] ) ? $m : null;
-	$h = '<div class="mxk-card"><h3>🔍 Muster bei Triggern und Rückfällen</h3>';
-	if ( $n < 3 ) { return $h . '<p class="mxk-small" style="margin:0">Sobald mindestens 3 Trigger oder Rückfälle aus den letzten 90 Tagen eingetragen sind, erkennt ' . esc_html( mxtf_name() ) . ' hier, was sich wiederholt. Bisher: ' . (int) $n . '.</p></div>'; }
+	if ( $n < 3 ) { return mxen_karte_html( '#c2417d', '🔍 Muster', '<p class="mxk-small" style="margin:0">Sobald mindestens 3 Trigger oder Rückfälle aus den letzten 90 Tagen eingetragen sind, erkennt ' . esc_html( mxtf_name() ) . ' hier, was sich wiederholt. Bisher: ' . (int) $n . '.</p>' ); }
 	$wn = array( 1 => 'montags', 2 => 'dienstags', 3 => 'mittwochs', 4 => 'donnerstags', 5 => 'freitags', 6 => 'samstags', 7 => 'sonntags' );
-	$h .= '<p class="mxk-small" style="margin:0 0 8px">Letzte 90 Tage: ' . (int) $z['t'] . ' Trigger, ' . (int) $z['r'] . ' Rückfälle' . ( $z['top'][1] >= 2 ? ' · am häufigsten ' . $wn[ $z['top'][0] ] . ' (' . (int) $z['top'][1] . ' von ' . (int) $n . ')' : '' ) . '</p>';
-	if ( $m ) {
-		$h .= '<div class="mxwt-s">' . wpautop( esc_html( $m['text'] ) ) . '</div><p class="mxk-small" style="margin:0 0 8px">Stand vom ' . esc_html( wp_date( 'j. F Y', (int) $m['ts'] ) ) . ( $n - (int) ( $m['n'] ?? 0 ) >= 3 ? ' · seitdem ist einiges dazugekommen' : '' ) . '</p>';
-	}
-	return $h . '<p style="margin:0">' . mxtf_form( 'mxen_muster', array(), $m ? 'Neu auswerten' : '🔎 Muster von ' . mxtf_name() . ' erkennen', $m ? 'mxk-btn mxk-btn2' : 'mxk-btn' ) . '</p></div>';
+	$b = '<p class="mxk-small" style="margin:0 0 8px">Letzte 90 Tage: ' . (int) $z['t'] . ' Trigger, ' . (int) $z['r'] . ' Rückfälle' . ( $z['top'][1] >= 2 ? ' · am häufigsten ' . $wn[ $z['top'][0] ] . ' (' . (int) $z['top'][1] . ' von ' . (int) $n . ')' : '' ) . '</p>';
+	if ( $m ) { $b .= '<div class="mxwt-s">' . wpautop( esc_html( $m['text'] ) ) . '</div><p class="mxk-small" style="margin:0 0 8px">Stand vom ' . esc_html( wp_date( 'j. F Y', (int) $m['ts'] ) ) . ( $n - (int) ( $m['n'] ?? 0 ) >= 3 ? ' · seitdem ist einiges dazugekommen' : '' ) . '</p>'; }
+	return mxen_karte_html( '#c2417d', '🔍 Muster', $b . '<p style="margin:0">' . mxtf_form( 'mxen_muster', array(), $m ? 'Neu auswerten' : '🔎 Muster erkennen', $m ? 'mxk-btn mxk-btn2' : 'mxk-btn' ) . '</p>' );
 }
 add_action( 'admin_post_mxen_muster', function () {
 	mxtf_post_ok(); $e = mxen_muster_eintraege(); $z = mxen_muster_zahlen( $e ); $n = $z['t'] + $z['r'];
@@ -562,30 +561,37 @@ add_action( 'admin_post_mxen_muster', function () {
 	mxtf_back( array( 'v' => 'weg', 'wt' => 'uebersicht', 'tm' => 'muster' ) );
 } );
 
-// Reiter „Übersicht“: Satz des Tages, Zahlen, Vorschläge, Muster, Alma-Stand
+// Reiter „Heute“: Abhak-Balken, Vorschläge, Satz des Tages, Zahlen, Glaubensstärke, Muster, Alma-Stand
 function mxen_uebersicht_html() {
-	$h = ''; $nm = mxtf_name(); $P = mxen_punkte();
-	$off = isset( $_GET['sn'] ) ? absint( $_GET['sn'] ) : 0; $sz = mxen_satz_heute( $off ); $ok = mxen_satz_ok_heute(); $anz = count( mxen_zeilen( 'tragsatz' ) );
-	if ( '' !== $sz ) {
-		$h .= '<div class="mxk-card mxen-satz"><small><b>🌟 Mein Satz für heute</b></small><p class="sz">„' . esc_html( $sz ) . '“</p><div class="mxen-vb">'
-			. ( $ok ? '<span class="mxk-small" style="align-self:center">✓ Heute gesagt</span>' : mxtf_form( 'mxen_satz_ok', array(), '✓ Hab ich mir gesagt', 'mxk-btn' ) )
-			. ( $anz > 1 ? '<a class="mxk-btn mxk-btn2" style="text-decoration:none;display:block;box-sizing:border-box;text-align:center" href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht', 'sn' => $off + 1 ) ) ) . '">Anderer Satz</a>' : '' ) . '</div></div>';
-	} else {
-		$h .= '<div class="mxk-card mxen-satz"><small><b>🌟 Mein Satz für heute</b></small><p style="margin:8px 0 0">Noch kein tragender Satz da. Sobald du einen hast oder ' . esc_html( $nm ) . ' einen vorschlägt, steht hier jeden Tag einer. <a href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'ziel', 'wp' => 'tragsatz' ) ) ) . '">Jetzt eintragen</a></p></div>';
-	}
-	$z = mxen_zahlen();
-	$kt = array( array( '🌟', $z['saetze'], 'Tragende Sätze', array( 'wt' => 'ziel', 'wp' => 'tragsatz' ) ), array( '⭐', $z['staerken'], 'Stärken', array( 'wt' => 'ziel', 'wp' => 'staerken' ) ), array( '🏆', $z['erfolge'], 'Erfolge', array( 'wt' => 'verlauf', 'wp' => 'tage' ) ), array( '⚖️', $z['paare'], 'Alt → Neu', array( 'wt' => 'ziel', 'wp' => 'tragsatz' ) ) );
-	$h .= '<div class="mxen-g g4">'; foreach ( $kt as $x ) { $h .= '<a class="mxen-zl" href="' . esc_url( mxen_u( array_merge( array( 'v' => 'weg' ), $x[3] ) ) ) . '"><i style="font-style:normal">' . $x[0] . '</i><b>' . (int) $x[1] . '</b><span>' . esc_html( $x[2] ) . '</span></a>'; } $h .= '</div>';
+	$nm = mxtf_name(); $paare = mxen_paare_sammeln(); $z = mxen_zahlen( $paare ); $f = mxen_gs_fazit( $paare );
+	$off = isset( $_GET['sn'] ) ? absint( $_GET['sn'] ) : 0; $sz = mxen_satz_heute( $off ); $ok = mxen_satz_ok_heute(); $anz = $z['saetze'];
+	$nvor = count( mxen_vor() ); $npa = count( mxen_pa_vor() ); $uS = esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'saetze' ) ) );
+	// Balken: drei Dinge für heute
+	$gs_offen = $f['paare'] > 0 && ( ! $f['gemessen'] || $f['faellig'] > 0 );
+	$kt = array(
+		array( '🌟', 'Satz gesagt', 0 === $anz ? 'leer' : ( $ok ? 'ok' : 'offen' ), 0 === $anz ? '○' : ( $ok ? '✅' : 'Jetzt dran' ), 0 === $anz ? $uS : '#mxen-satz' ),
+		array( '💡', 'Vorschläge', ( $nvor + $npa ) > 0 ? 'offen' : 'ok', ( $nvor + $npa ) > 0 ? ( $nvor + $npa ) . ' offen' : '✅', $nvor > 0 ? '#mxen-vor' : $uS ),
+		array( '📈', 'Glaubensstärke', 0 === $f['paare'] ? 'leer' : ( $gs_offen ? 'offen' : 'ok' ), 0 === $f['paare'] ? '○' : ( $gs_offen ? 'Jetzt dran' : '✅' ), '#mxen-gs' ),
+	);
+	$dran = false; $b = '';
+	foreach ( $kt as $x ) { $d = 'offen' === $x[2] && ! $dran; if ( $d ) { $dran = true; } $b .= '<a class="mxen-sz' . ( 'ok' === $x[2] ? ' ok' : '' ) . ( $d ? ' dran' : '' ) . '" href="' . $x[4] . '"><span class="ic">' . $x[0] . '</span><span class="tx">' . esc_html( $x[1] ) . '</span><span class="s">' . esc_html( $x[3] ) . '</span></a>'; }
+	$h = '<div class="mxk-card mxen-st"><h3>🌱 Meine Entwicklung heute</h3><div class="mxen-sr">' . $b . '</div></div>';
 	$h .= mxen_vor_html( true );
-	$pv = count( mxen_pa_vor() );
-	if ( $pv ) { $h .= '<div class="mxk-card" style="border-left:4px solid #c9a13b"><p style="margin:0">⚖️ <b>' . ( 1 === $pv ? '1 gefundenes Paar wartet' : (int) $pv . ' gefundene Paare warten' ) . '</b> auf dein Okay. <a href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'ziel', 'wp' => 'tragsatz' ) ) ) . '">Ansehen</a></p></div>'; }
-	$f = mxen_gs_fazit();
-	if ( $f['paare'] > 0 ) {
-		$u = esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'ziel', 'wp' => 'tragsatz' ) ) );
-		if ( ! $f['gemessen'] ) { $h .= '<div class="mxk-card"><h3>📈 Glaubensstärke</h3><p class="mxk-small" style="margin:0">Miss bei einem Paar, wie stark du den alten und den neuen Satz glaubst. Nach ein paar Wochen siehst du schwarz auf weiß, wie sich das verschiebt. <a href="' . $u . '">Zu Alt → Neu</a></p></div>'; }
-		else { $h .= '<div class="mxk-card"><h3>📈 Glaubensstärke</h3><p style="margin:0">' . ( '' !== $f['text'] ? esc_html( $f['text'] ) . '.' : 'Es gibt erste Messungen. Ein zweiter Wert zeigt die Veränderung.' ) . '</p>' . ( $f['faellig'] ? '<p class="mxk-small" style="margin:6px 0 0">' . ( 1 === $f['faellig'] ? '1 Paar wartet' : (int) $f['faellig'] . ' Paare warten' ) . ' auf einen neuen Check (alle 2 Wochen ist gut). <a href="' . $u . '">Jetzt messen</a></p>' : '' ) . '</div>'; }
-	}
-	$h .= mxen_muster_html();
-	if ( function_exists( 'mxwt_stand_html' ) ) { $h .= '<h3 class="mxco-h">📍 Wo ich stehe</h3>' . mxwt_stand_html( true ); }
+	if ( $npa ) { $h .= mxen_karte_html( '#b8862e', '⚖️ Gefundene Paare', '<p style="margin:0"><b>' . ( 1 === $npa ? '1 Paar wartet' : (int) $npa . ' Paare warten' ) . '</b> auf dein Okay. <a href="' . $uS . '">Ansehen</a></p>' ); }
+	// Satz des Tages
+	if ( '' !== $sz ) {
+		$sb = '<p class="mxen-sz2">„' . esc_html( $sz ) . '“</p><div class="mxen-br">' . ( $ok ? '<span class="mxk-small">✓ Heute gesagt</span>' : mxtf_form( 'mxen_satz_ok', array(), '✓ Hab ich mir gesagt', 'mxk-btn' ) )
+			. ( $anz > 1 ? '<a class="mxk-btn mxk-btn2" href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht', 'sn' => $off + 1 ) ) ) . '">Anderer Satz</a>' : '' ) . '</div>';
+	} else { $sb = '<p style="margin:0">Noch kein tragender Satz da. Sobald du einen hast oder ' . esc_html( $nm ) . ' einen vorschlägt, steht hier jeden Tag einer. <a href="' . $uS . '">Jetzt eintragen</a></p>'; }
+	// Zahlen
+	$rows = array( array( '🌟', $z['saetze'], 'Tragende Sätze', array( 'wt' => 'saetze' ) ), array( '⭐', $z['staerken'], 'Stärken', array( 'wt' => 'saetze' ) ), array( '🏆', $z['erfolge'], 'Erfolge', array( 'wt' => 'verlauf', 'wp' => 'tage' ) ), array( '⚖️', $z['paare'], 'Alt → Neu', array( 'wt' => 'saetze' ) ) );
+	$zb = ''; foreach ( $rows as $x ) { $zb .= '<a class="mxen-zr" href="' . esc_url( mxen_u( array_merge( array( 'v' => 'weg' ), $x[3] ) ) ) . '"><span>' . $x[0] . ' ' . esc_html( $x[2] ) . '</span><b>' . (int) $x[1] . '</b></a>'; }
+	$h .= '<div class="mxen-duo">' . mxen_karte_html( '#4b2fd0', '🌟 Mein Satz heute', $sb, '', 'mxen-satz' ) . mxen_karte_html( '#0f8a7a', '🏆 Meine Zahlen', $zb ) . '</div>';
+	// Glaubensstärke und Muster
+	if ( 0 === $f['paare'] ) { $gb = '<p class="mxk-small" style="margin:0">Sobald du Paare aus altem und neuem Satz hast, misst du hier, wie stark du sie glaubst.</p>'; }
+	elseif ( ! $f['gemessen'] ) { $gb = '<p class="mxk-small" style="margin:0">Miss bei einem Paar, wie stark du den alten und den neuen Satz glaubst. Nach ein paar Wochen siehst du, wie sich das verschiebt.</p><p style="margin:10px 0 0"><a class="mxk-btn" href="' . $uS . '">Jetzt messen</a></p>'; }
+	else { $gb = '<p style="margin:0">' . ( '' !== $f['text'] ? esc_html( $f['text'] ) . '.' : 'Es gibt erste Messungen. Ein zweiter Wert zeigt die Veränderung.' ) . '</p>' . ( $f['faellig'] ? '<p class="mxk-small" style="margin:6px 0 0">' . ( 1 === $f['faellig'] ? '1 Paar wartet' : (int) $f['faellig'] . ' Paare warten' ) . ' auf einen neuen Check.</p><p style="margin:8px 0 0"><a class="mxk-btn" href="' . $uS . '">Jetzt messen</a></p>' : '' ); }
+	$h .= '<div class="mxen-duo">' . mxen_karte_html( '#2563eb', '📈 Glaubensstärke', $gb, '', 'mxen-gs' ) . mxen_muster_html() . '</div>';
+	if ( function_exists( 'mxwt_stand_karte' ) ) { $h .= mxen_karte_html( '#0e7490', '📍 Wo ich stehe', mxwt_stand_karte() ); }
 	return $h;
 }
