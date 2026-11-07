@@ -171,7 +171,7 @@ function mxwt_tage_html() {
 }
 // Mein Weg: Wo ich stehe, meine Sätze, danach die Tage
 function mxwt_weg_html() {
-	$T = array( 'ziel' => array( '🧭', 'Mein Ziel' ), 'stand' => array( '📍', 'Wo stehe ich' ), 'tage' => array( '📅', 'Meine Tage' ), 'verlauf' => array( '🕰', 'Mein Verlauf' ) );
+	$T = array( 'ziel' => array( '🧭', 'Mein Ziel' ), 'stand' => array( '📍', 'Wo stehe ich' ), 'tage' => array( '📅', 'Meine Tage' ), 'verlauf' => array( '🕰', 'Mein Verlauf' ) ); if ( function_exists( 'mxen_paare_html' ) ) { $T['paare'] = array( '⚖️', 'Alt → Neu' ); }
 	$t = isset( $_GET['wt'] ) ? sanitize_key( wp_unslash( $_GET['wt'] ) ) : 'ziel'; if ( ! isset( $T[ $t ] ) ) { $t = 'ziel'; }
 	if ( 'ziel' === $t && ! function_exists( 'mxen_html' ) ) { $t = 'stand'; }
 	if ( function_exists( 'mxen_alt_sammeln' ) ) { mxen_alt_sammeln(); }
@@ -184,6 +184,7 @@ function mxwt_weg_html() {
 	if ( 'ziel' === $t ) { return $h . mxen_html(); }
 	if ( 'stand' === $t ) { return $h . mxwt_stand_html(); }
 	if ( 'tage' === $t ) { return $h . mxwt_tage_html(); }
+	if ( 'paare' === $t ) { return $h . mxen_paare_html(); }
 	return $h . ( function_exists( 'mxen_zeitleiste_html' ) ? mxen_zeitleiste_html( $wp ) : '' );
 }
 function mxwt_stand_html() {
