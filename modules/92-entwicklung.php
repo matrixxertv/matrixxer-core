@@ -392,7 +392,7 @@ function mxen_pa_karte( $p ) {
 	$tag = (int) $p['ts'] > 0 ? wp_date( 'j. F Y', (int) $p['ts'] ) : '';
 	$al = '' !== $p['alt'] ? '<p>' . esc_html( $p['alt'] ) . '</p>' : '<p><i>alter Satz nicht festgehalten</i></p>';
 	$ne = '' !== $p['neu'] ? '<p>' . esc_html( $p['neu'] ) . '</p>' : '<p><i>noch kein neuer Satz</i></p>';
-	return '<div class="mxen-pa"><small><b>' . esc_html( trim( $tag . ( '' !== $p['q'] ? ' · ' . $p['q'] : '' ), ' ·' ) ) . '</b></small><div class="mxen-pg"><div class="al"><span>Alter Glaubenssatz</span>' . $al . ( '' !== ( $p['s'] ?? '' ) ? '<small>' . esc_html( $p['s'] ) . '</small>' : '' ) . '</div><div class="pf">→</div><div class="ne"><span>Neuer tragender Satz</span>' . $ne . '</div></div>' . mxen_gs_html( $p ) . '</div>';
+	return '<div class="mxen-pa"><small><b>' . esc_html( trim( $tag . ( '' !== $p['q'] ? ' · ' . $p['q'] : '' ), ' ·' ) ) . '</b></small><div class="mxen-pg"><div class="al"><span>Alter Glaubenssatz</span>' . $al . ( '' !== ( $p['s'] ?? '' ) ? '<small>' . esc_html( $p['s'] ) . '</small>' : '' ) . '</div><div class="pf">→</div><div class="ne"><span>Neuer tragender Satz</span>' . $ne . '</div></div>' . '</div>';
 }
 function mxen_paare_html() {
 	list( $paare, $offen ) = mxen_paare_sammeln(); $vor = mxen_pa_vor(); $kand = mxen_luecken_kandidaten(); $nk = count( $kand ); $u = mxen_u( array( 'v' => 'weg', 'wt' => 'saetze' ) );
@@ -563,19 +563,17 @@ add_action( 'admin_post_mxen_muster', function () {
 
 // Reiter „Heute“: Abhak-Balken, Vorschläge, Satz des Tages, Zahlen, Glaubensstärke, Muster, Alma-Stand
 function mxen_uebersicht_html() {
-	$nm = mxtf_name(); $paare = mxen_paare_sammeln(); $z = mxen_zahlen( $paare ); $f = mxen_gs_fazit( $paare );
+	$nm = mxtf_name(); $paare = mxen_paare_sammeln(); $z = mxen_zahlen( $paare );
 	$off = isset( $_GET['sn'] ) ? absint( $_GET['sn'] ) : 0; $sz = mxen_satz_heute( $off ); $ok = mxen_satz_ok_heute(); $anz = $z['saetze'];
 	$nvor = count( mxen_vor() ); $npa = count( mxen_pa_vor() ); $uS = esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'saetze' ) ) );
 	// Balken: drei Dinge für heute
-	$gs_offen = $f['paare'] > 0 && ( ! $f['gemessen'] || $f['faellig'] > 0 );
 	$kt = array(
 		array( '🌟', 'Satz gesagt', 0 === $anz ? 'leer' : ( $ok ? 'ok' : 'offen' ), 0 === $anz ? '○' : ( $ok ? '✅' : 'Jetzt dran' ), 0 === $anz ? $uS : '#mxen-satz' ),
 		array( '💡', 'Vorschläge', ( $nvor + $npa ) > 0 ? 'offen' : 'ok', ( $nvor + $npa ) > 0 ? ( $nvor + $npa ) . ' offen' : '✅', $nvor > 0 ? '#mxen-vor' : $uS ),
-		array( '📈', 'Glaubensstärke', 0 === $f['paare'] ? 'leer' : ( $gs_offen ? 'offen' : 'ok' ), 0 === $f['paare'] ? '○' : ( $gs_offen ? 'Jetzt dran' : '✅' ), '#mxen-gs' ),
 	);
 	$dran = false; $b = '';
 	foreach ( $kt as $x ) { $d = 'offen' === $x[2] && ! $dran; if ( $d ) { $dran = true; } $b .= '<a class="mxen-sz' . ( 'ok' === $x[2] ? ' ok' : '' ) . ( $d ? ' dran' : '' ) . '" href="' . $x[4] . '"><span class="ic">' . $x[0] . '</span><span class="tx">' . esc_html( $x[1] ) . '</span><span class="s">' . esc_html( $x[3] ) . '</span></a>'; }
-	$h = '<div class="mxk-card mxen-st"><h3>🌱 Meine Entwicklung heute</h3><div class="mxen-sr">' . $b . '</div></div>';
+	$h = '<div class="mxk-card mxen-st"><h3>🌱 Meine Entwicklung heute</h3><div class="mxen-sr" style="grid-template-columns:repeat(' . count( $kt ) . ',minmax(0,1fr))">' . $b . '</div></div>';
 	$h .= mxen_vor_html( true );
 	if ( $npa ) { $h .= mxen_karte_html( '#b8862e', '⚖️ Gefundene Paare', '<p style="margin:0"><b>' . ( 1 === $npa ? '1 Paar wartet' : (int) $npa . ' Paare warten' ) . '</b> auf dein Okay. <a href="' . $uS . '">Ansehen</a></p>' ); }
 	// Satz des Tages
@@ -587,11 +585,7 @@ function mxen_uebersicht_html() {
 	$rows = array( array( '🌟', $z['saetze'], 'Tragende Sätze', array( 'wt' => 'saetze' ) ), array( '⭐', $z['staerken'], 'Stärken', array( 'wt' => 'saetze' ) ), array( '🏆', $z['erfolge'], 'Erfolge', array( 'wt' => 'verlauf', 'wp' => 'tage' ) ), array( '⚖️', $z['paare'], 'Alt → Neu', array( 'wt' => 'saetze' ) ) );
 	$zb = ''; foreach ( $rows as $x ) { $zb .= '<a class="mxen-zr" href="' . esc_url( mxen_u( array_merge( array( 'v' => 'weg' ), $x[3] ) ) ) . '"><span>' . $x[0] . ' ' . esc_html( $x[2] ) . '</span><b>' . (int) $x[1] . '</b></a>'; }
 	$h .= '<div class="mxen-duo">' . mxen_karte_html( '#4b2fd0', '🌟 Mein Satz heute', $sb, '', 'mxen-satz' ) . mxen_karte_html( '#0f8a7a', '🏆 Meine Zahlen', $zb ) . '</div>';
-	// Glaubensstärke und Muster
-	if ( 0 === $f['paare'] ) { $gb = '<p class="mxk-small" style="margin:0">Sobald du Paare aus altem und neuem Satz hast, misst du hier, wie stark du sie glaubst.</p>'; }
-	elseif ( ! $f['gemessen'] ) { $gb = '<p class="mxk-small" style="margin:0">Miss bei einem Paar, wie stark du den alten und den neuen Satz glaubst. Nach ein paar Wochen siehst du, wie sich das verschiebt.</p><p style="margin:10px 0 0"><a class="mxk-btn" href="' . $uS . '">Jetzt messen</a></p>'; }
-	else { $gb = '<p style="margin:0">' . ( '' !== $f['text'] ? esc_html( $f['text'] ) . '.' : 'Es gibt erste Messungen. Ein zweiter Wert zeigt die Veränderung.' ) . '</p>' . ( $f['faellig'] ? '<p class="mxk-small" style="margin:6px 0 0">' . ( 1 === $f['faellig'] ? '1 Paar wartet' : (int) $f['faellig'] . ' Paare warten' ) . ' auf einen neuen Check.</p><p style="margin:8px 0 0"><a class="mxk-btn" href="' . $uS . '">Jetzt messen</a></p>' : '' ); }
-	$h .= '<div class="mxen-duo">' . mxen_karte_html( '#2563eb', '📈 Glaubensstärke', $gb, '', 'mxen-gs' ) . mxen_muster_html() . '</div>';
+	$h .= mxen_muster_html();
 	if ( function_exists( 'mxwt_stand_karte' ) ) { $h .= mxen_karte_html( '#0e7490', '📍 Wo ich stehe', mxwt_stand_karte() ); }
 	return $h;
 }
