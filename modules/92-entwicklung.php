@@ -578,7 +578,6 @@ function mxen_uebersicht_html() {
 	$rows = array( array( '🌟', $z['saetze'], 'Tragende Sätze', array( 'wt' => 'saetze' ) ), array( '⭐', $z['staerken'], 'Stärken', array( 'wt' => 'saetze' ) ), array( '🏆', $z['erfolge'], 'Erfolge', array( 'wt' => 'verlauf', 'wp' => 'tage' ) ), array( '⚖️', $z['paare'], 'Alt → Neu', array( 'wt' => 'saetze' ) ) );
 	$zb = ''; foreach ( $rows as $x ) { $zb .= '<a class="mxen-zr" href="' . esc_url( mxen_u( array_merge( array( 'v' => 'weg' ), $x[3] ) ) ) . '"><span>' . $x[0] . ' ' . esc_html( $x[2] ) . '</span><b>' . (int) $x[1] . '</b></a>'; }
 	$h .= '<div class="mxen-duo">' . mxen_karte_html( '#4b2fd0', '🌟 Mein Satz heute', $sb, '', 'mxen-satz' ) . mxen_karte_html( '#0f8a7a', '🏆 Meine Zahlen', $zb ) . '</div>';
-	$h .= mxen_muster_html();
-	if ( function_exists( 'mxwt_stand_karte' ) ) { $h .= mxen_karte_html( '#0e7490', '📍 Wo ich stehe', mxwt_stand_karte() ); }
+	$h .= '<div class="mxen-duo">' . mxen_muster_html() . ( function_exists( 'mxwt_stand_karte' ) ? mxen_karte_html( '#0e7490', '📍 Wo ich stehe', mxwt_stand_karte() ) : '' ) . '</div>';
 	return $h;
 }
