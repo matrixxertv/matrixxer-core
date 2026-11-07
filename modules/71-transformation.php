@@ -329,7 +329,7 @@ function mxtf_gedaechtnis_update( $titel, $msgs ) {
 	if ( ! function_exists( 'mxw_claude' ) ) { return; }
 	$tr = mxtf_transkript( $msgs ); if ( strlen( $tr ) < 80 ) { return; }
 	$alt = mxtf_gedaechtnis();
-	$sys = "Du führst das Gedächtnis des persönlichen Begleiters von {{NAME}} für die innere Arbeit. Schreibe es auf Deutsch, sachlich, in kurzen Stichpunkten, damit der Begleiter beim nächsten Gespräch alles Wichtige parat hat. Gliedere in diese Rubriken (nur ausfüllen, was bekannt ist): Alte Sätze (mit Datum), Neue Sätze, Stärken (mit Belegen), Herkunft und Muster, Widersprüche und Ausweichen, Fortschritt (Zahlen 1 bis 10, was besser wurde), Aufgaben und Offenes, Wichtiges aus ihrem Leben und ihren Überzeugungen (auch tragende positive Sätze). Behalte Wichtiges aus dem bisherigen Gedächtnis, verdichte Altes, übernimm Neues. Höchstens 3500 Zeichen. Gib nur den neuen Gedächtnistext aus, ohne Einleitung.";
+	$sys = "Du führst das Gedächtnis des persönlichen Begleiters von {{NAME}} für die innere Arbeit. Schreibe es auf Deutsch, sachlich, ausschließlich in kurzen Stichpunkten (jede Rubrik als eigene Zeile mit Doppelpunkt, darunter Zeilen, die mit „- “ beginnen, keine Fließtext-Absätze), damit der Begleiter beim nächsten Gespräch alles Wichtige parat hat. Gliedere in diese Rubriken (nur ausfüllen, was bekannt ist): Alte Sätze (mit Datum), Neue Sätze, Stärken (mit Belegen), Herkunft und Muster, Widersprüche und Ausweichen, Fortschritt (Zahlen 1 bis 10, was besser wurde), Aufgaben und Offenes, Wichtiges aus ihrem Leben und ihren Überzeugungen (auch tragende positive Sätze). Behalte Wichtiges aus dem bisherigen Gedächtnis, verdichte Altes, übernimm Neues. Höchstens 3500 Zeichen. Gib nur den neuen Gedächtnistext aus, ohne Einleitung.";
 	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => "Bisheriges Gedächtnis:\n" . ( '' !== trim( $alt ) ? $alt : '(noch leer)' ) . "\n\nNeues Gespräch (" . $titel . ', ' . wp_date( 'j.n.Y' ) . "):\n" . $tr . "\n\nGib das aktualisierte Gedächtnis aus." ) ), 1800, 'wandel' );
 	if ( $r[0] && strlen( trim( $r[1] ) ) > 50 ) { update_user_meta( get_current_user_id(), 'mxtf_gedaechtnis', mb_substr( trim( $r[1] ), 0, 7000 ) ); }
 	if ( function_exists( 'mxwt_stand_update' ) ) { mxwt_stand_update(); }
@@ -344,15 +344,49 @@ add_action( 'admin_post_mxtf_gedaechtnis', function () {
 	else { update_user_meta( $uid, 'mxtf_gedaechtnis', mb_substr( sanitize_textarea_field( wp_unslash( $_POST['gedaechtnis'] ?? '' ) ), 0, 7000 ) ); }
 	mxtf_back( array( 'v' => 'gedaechtnis', 'tm' => 'ok' ) );
 } );
+// Gedächtnis als Stichpunkte: Rubriken als Überschrift, Zeilen als Liste; Fließtext wird in Sätze zerlegt
+function mxtf_ged_render( $t ) {
+	$out = ''; $li = false;
+	foreach ( preg_split( '/\R+/u', (string) $t ) as $z ) {
+		$z = trim( (string) $z ); if ( '' === $z ) { continue; }
+		$bul = (bool) preg_match( '/^[-•*–]\s+/u', $z ); $z = trim( (string) preg_replace( '/^[-•*–]\s+/u', '', $z ) );
+		$z = trim( (string) preg_replace( '/^#+\s*/u', '', str_replace( '**', '', $z ) ) );
+		if ( '' === $z ) { continue; }
+		if ( ! $bul && ( ( ':' === mb_substr( $z, -1 ) && mb_strlen( $z ) < 70 ) || mb_strlen( $z ) < 38 && ! preg_match( '/[.!?]$/u', $z ) ) ) {
+			if ( $li ) { $out .= '</ul>'; $li = false; }
+			$out .= '<h4>' . esc_html( rtrim( $z, ':' ) ) . '</h4>'; continue;
+		}
+		$teile = ( ! $bul && mb_strlen( $z ) > 200 ) ? preg_split( '/(?<=[.!?])\s+/u', $z, -1, PREG_SPLIT_NO_EMPTY ) : array( $z );
+		if ( ! $li ) { $out .= '<ul>'; $li = true; }
+		foreach ( $teile as $x ) { $out .= '<li>' . esc_html( $x ) . '</li>'; }
+	}
+	return $out . ( $li ? '</ul>' : '' );
+}
+add_action( 'admin_post_mxtf_ged_ordnen', function () {
+	mxtf_post_ok(); $alt = trim( mxtf_gedaechtnis() );
+	if ( '' === $alt || ! function_exists( 'mxw_claude' ) ) { mxtf_back( array( 'v' => 'gedaechtnis', 'tm' => 'ok' ) ); }
+	$sys = "Du bekommst das Gedächtnis eines Begleiters. Schreibe es um in kurze Stichpunkte, ohne Inhalt zu erfinden oder wegzulassen. Format: jede Rubrik als eigene Zeile mit Doppelpunkt (zum Beispiel Alte Sätze:, Neue Sätze:, Stärken:, Herkunft und Muster:, Fortschritt:, Aufgaben und Offenes:, Wichtiges aus ihrem Leben:), darunter Zeilen, die mit „- “ beginnen. Keine Fließtext-Absätze, jeder Punkt höchstens ein Satz. Gib nur den neuen Text aus.";
+	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $alt ) ), 1800, 'wandel' );
+	if ( ! empty( $r[0] ) && strlen( trim( (string) $r[1] ) ) > 50 ) { update_user_meta( get_current_user_id(), 'mxtf_gedaechtnis', mb_substr( trim( (string) $r[1] ), 0, 7000 ) ); }
+	mxtf_back( array( 'v' => 'gedaechtnis', 'tm' => 'ok' ) );
+} );
 function mxtf_gedaechtnis_html() {
-	$h = '<div class="mxk-card"><h3>Woran sich ' . esc_html( mxtf_name() ) . ' über dich erinnert</h3><p>Nach jeder Sitzung und jedem Gespräch schreibt Alma hier auf, was wichtig ist: deine alten und neuen Sätze, deine Stärken, Muster, Widersprüche und Fortschritte. Das liest er bei jedem Gespräch wieder. Du kannst alles ändern oder löschen.</p></div>'
-		. '<div class="mxk-card mxtf-f"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtf_gedaechtnis">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
-		. '<label for="mxtf-ged">Das Gedächtnis</label><textarea id="mxtf-ged" name="gedaechtnis" style="min-height:300px">' . esc_textarea( mxtf_gedaechtnis() ) . '</textarea>'
-		. '<p><button class="mxk-btn">Speichern</button> <button class="mxk-btn mxk-btn2" name="loeschen" value="1" onclick="return confirm(\'Das ganze Gedächtnis löschen?\')">Alles löschen</button></p></form></div>';
+	$k = function ( $farbe, $titel, $body, $rechts = '' ) { return function_exists( 'mxen_karte_html' ) ? mxen_karte_html( $farbe, $titel, $body, $rechts ) : '<div class="mxk-card"><h3>' . esc_html( $titel ) . '</h3>' . $body . '</div>'; };
+	$nm = mxtf_name(); $g = trim( mxtf_gedaechtnis() ); $act = esc_url( admin_url( 'admin-post.php' ) );
+	$css = ( function_exists( 'mxen_css' ) ? mxen_css() : '' ) . '<style>.mxtf-gl h4{margin:12px 0 4px;font-size:14px;color:#4b2fd0}.mxtf-gl h4:first-child{margin-top:0}.mxtf-gl ul{margin:0 0 4px;padding-left:20px}.mxtf-gl li{margin:0 0 3px}.mxtf-gl .mxen-scr{max-height:420px}</style>';
+	$b = '<p class="mxk-small" style="margin:0 0 8px">Das schreibt ' . esc_html( $nm ) . ' nach jedem Gespräch auf und liest es beim nächsten wieder. Du kannst alles ändern oder löschen.</p>'
+		. ( '' !== $g ? '<div class="mxtf-gl mxen-scr">' . mxtf_ged_render( $g ) . '</div>' : '<p style="margin:0">Noch nichts gemerkt. Nach deinem ersten Gespräch steht hier, was wichtig ist.</p>' )
+		. '<details style="margin-top:10px"><summary><b>Bearbeiten</b></summary><form method="post" action="' . $act . '" style="margin-top:8px"><input type="hidden" name="action" value="mxtf_gedaechtnis">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
+		. '<textarea id="mxtf-ged" name="gedaechtnis" style="min-height:260px;width:100%">' . esc_textarea( mxtf_gedaechtnis() ) . '</textarea>'
+		. '<p style="margin:8px 0 0"><button class="mxk-btn">Speichern</button> <button class="mxk-btn mxk-btn2" name="loeschen" value="1" onclick="return confirm(\'Das ganze Gedächtnis löschen?\')">Alles löschen</button></p></form>'
+		. ( '' !== $g ? '<p style="margin:8px 0 0">' . mxtf_form( 'mxtf_ged_ordnen', array(), 'Als Stichpunkte neu ordnen', 'mxk-btn mxk-btn2' ) . '</p>' : '' ) . '</details>';
+	$h = $css . $k( '#4b2fd0', '🧠 Das weiß ' . $nm . ' über dich', $b );
 	$a = get_user_meta( get_current_user_id(), 'mxtf_arch', true );
 	if ( is_array( $a ) && $a ) {
-		$h .= '<h3 class="mxco-h">Frühere Gespräche</h3>';
-		foreach ( array_reverse( $a ) as $x ) { $h .= '<details class="mxtf-b"><summary>' . esc_html( $x['t'] . ' · ' . wp_date( 'j.n.Y', $x['ts'] ) ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">'; foreach ( $x['msgs'] as $m ) { $h .= mxtf_bubble( $m['r'], $m['t'] ); } $h .= '</div></div></details>'; }
+		$zeile = function ( $x ) { $o = '<details class="mxtf-b"><summary>' . esc_html( $x['t'] . ' · ' . wp_date( 'j.n.Y', $x['ts'] ) ) . '</summary><div style="padding:0 14px 14px"><div class="mxtf-chat" style="max-height:none">'; foreach ( $x['msgs'] as $m ) { $o .= mxtf_bubble( $m['r'], $m['t'] ); } return $o . '</div></div></details>'; };
+		$alle = array_reverse( $a ); $gb = ''; foreach ( array_slice( $alle, 0, 5 ) as $x ) { $gb .= $zeile( $x ); }
+		if ( count( $alle ) > 5 ) { $gb .= '<details style="margin-top:6px"><summary><b>Alle ' . count( $alle ) . ' anzeigen</b></summary>'; foreach ( array_slice( $alle, 5 ) as $x ) { $gb .= $zeile( $x ); } $gb .= '</details>'; }
+		$h .= $k( '#0e7490', '💬 Frühere Gespräche', $gb );
 	}
 	return $h;
 }

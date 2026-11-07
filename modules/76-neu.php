@@ -34,6 +34,8 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-07' => array(
+			array( 'neu', '<b>Alma weiß: als Stichpunkte</b>: Was Alma über dich gemerkt hat, steht jetzt übersichtlich nach Rubriken mit Punkten in einer farbigen Karte, nicht mehr als Gesprächstext. Bearbeiten und „Alles löschen“ sind eingeklappt. Frühere Gespräche stehen darunter (die letzten 5, der Rest auf Tipp).' ),
+			array( 'neu', '<b>Meine Entwicklung: Ziel zusammen mit Alma</b>: Zukunftsversion und andere Version stehen ganz unten in einem gemeinsamen Rahmen, „Mit Alma durchgehen“ gehört sichtbar dazu. Das Muster scrollt, „Wo ich stehe“ bleibt kompakt.' ),
 			array( 'neu', '<b>Meine Entwicklung: neu aufgebaut wie das Nachtlabor</b>: Eine Reiterreihe (Übersicht, Sätze &amp; Stärken, Verlauf) und farbige Karten mit eigener Kopfzeile. Auf „Heute“ stehen Vorschläge, Satz des Tages, Zahlen, Muster und „Wo ich stehe“. Alles klappt auf derselben Seite auf, du springst nirgends mehr hin. Bei den Tragenden Sätzen steht Alt → Neu direkt dabei, der Verlauf zeigt Zeitleiste und Meine Tage zusammen, filterbar.' ),
 			array( 'neu', '<b>Muster bei Triggern und Rückfällen</b>: In der Übersicht zählt die App, wie oft und an welchen Wochentagen Trigger und Rückfälle vorkamen. Auf Knopfdruck schreibt Alma auf, was sich wiederholt, was geholfen hat und was ein kleiner nächster Schritt wäre.' ),
 			array( 'neu', '<b>Heute für dich: Mein Satz heute</b>: Jeden Tag steht einer deiner tragenden Sätze in deiner Liste. Mit einem Tipp hakst du ihn ab. Aus- und einschalten kannst du ihn bei den Einstellungen der Liste.' ),
