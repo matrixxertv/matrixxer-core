@@ -17,13 +17,115 @@ function mxen_punkte() {
 function mxen_daten() { $d = get_user_meta( get_current_user_id(), 'mxen_d', true ); return is_array( $d ) ? $d : array(); }
 function mxen_rev() { $d = get_user_meta( get_current_user_id(), 'mxen_rev', true ); return is_array( $d ) ? $d : array(); }
 function mxen_aktuell( $k ) { $l = mxen_daten()[ $k ] ?? array(); return $l ? end( $l ) : null; }
-function mxen_add( $k, $text, $quelle = 'selbst', $anlass = '' ) {
+function mxen_add( $k, $text, $quelle = 'selbst', $anlass = '', $neu_teil = '' ) {
 	$P = mxen_punkte(); $text = trim( (string) $text ); if ( ! isset( $P[ $k ] ) || '' === $text ) { return false; }
 	$text = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 3000 ) : substr( $text, 0, 3000 );
 	$d = mxen_daten(); $l = $d[ $k ] ?? array(); $last = $l ? end( $l ) : null;
-	if ( $last && trim( $last['t'] ) === $text ) { $l[ count( $l ) - 1 ]['bt'] = time(); } else { $l[] = array( 'ts' => time(), 't' => $text, 'q' => $quelle, 'a' => $anlass ); }
+	if ( $last && trim( $last['t'] ) === $text ) { $l[ count( $l ) - 1 ]['bt'] = time(); } else { $e = array( 'ts' => time(), 't' => $text, 'q' => $quelle, 'a' => $anlass ); if ( '' !== trim( (string) $neu_teil ) ) { $e['n'] = trim( (string) $neu_teil ); } $l[] = $e; }
 	$d[ $k ] = array_slice( $l, -60 ); update_user_meta( get_current_user_id(), 'mxen_d', $d );
 	return true;
+}
+
+// ---------------------------------------------------------------------------
+// Vorschläge: Alma legt neue tragende Sätze und Stärken bereit, du bestätigst mit einem Tipp.
+// Nichts wird ungefragt eingetragen. Gespeichert in mxen_vor, abgelehnte Texte in mxen_vor_abg.
+// ---------------------------------------------------------------------------
+function mxen_vor_punkte() { return array( 'tragsatz', 'staerken' ); }
+function mxen_vor() { $d = get_user_meta( get_current_user_id(), 'mxen_vor', true ); return is_array( $d ) ? $d : array(); }
+function mxen_vor_save( $l ) { update_user_meta( get_current_user_id(), 'mxen_vor', array_values( array_slice( $l, -120 ) ) ); }
+function mxen_norm( $t ) { $t = mb_strtolower( (string) $t ); return trim( preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $t ) ); }
+function mxen_schon_da( $k, $text ) {
+	$n = mxen_norm( $text ); if ( '' === $n ) { return true; }
+	$a = mxen_aktuell( $k ); if ( $a && false !== strpos( mxen_norm( $a['t'] ), $n ) ) { return true; }
+	foreach ( mxen_vor() as $v ) { if ( $v['k'] === $k && mxen_norm( $v['t'] ) === $n ) { return true; } }
+	$abg = get_user_meta( get_current_user_id(), 'mxen_vor_abg', true ); if ( is_array( $abg ) && in_array( md5( $n ), $abg, true ) ) { return true; }
+	return false;
+}
+function mxen_vor_add( $k, $text, $anlass = '', $quelle = 'alma' ) {
+	if ( ! in_array( $k, mxen_vor_punkte(), true ) ) { return false; }
+	$text = mb_substr( trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $text ) ) ), 0, 400 );
+	if ( '' === $text || mxen_schon_da( $k, $text ) ) { return false; }
+	$l = mxen_vor(); $l[] = array( 'id' => wp_generate_password( 8, false ), 'k' => $k, 't' => $text, 'a' => $anlass, 'q' => $quelle, 'ts' => time() );
+	mxen_vor_save( $l ); return true;
+}
+// Neuen Satz/neue Stärke unten an den bestehenden Text hängen (neue Version mit Datum)
+function mxen_anfuegen( $k, $text, $anlass = '', $quelle = 'alma' ) {
+	$a = mxen_aktuell( $k ); $alt = $a ? trim( (string) $a['t'] ) : ''; $neu = '' === $alt ? $text : $alt . "\n" . $text;
+	while ( mb_strlen( $neu ) > 3000 && false !== strpos( $neu, "\n" ) ) { $neu = substr( $neu, strpos( $neu, "\n" ) + 1 ); }
+	return mxen_add( $k, $neu, $quelle, $anlass, $text );
+}
+// Einmalig: frühere Sätze und Erfolge aus bisherigen Sitzungen, Meine Tage und Klartraum-Notizen als Vorschläge bereitlegen
+function mxen_alt_sammeln() {
+	$uid = get_current_user_id(); if ( ! $uid || get_user_meta( $uid, 'mxen_alt_ok', true ) ) { return; }
+	update_user_meta( $uid, 'mxen_alt_ok', time() );
+	$sitz = function_exists( 'mxtf_sitzungen' ) ? mxtf_sitzungen() : array(); $c = array();
+	if ( function_exists( 'mxtf_daten' ) ) {
+		foreach ( mxtf_daten() as $e ) {
+			$t = trim( (string) ( $e['f']['neu'] ?? '' ) ); if ( '' === $t ) { continue; }
+			$ti = $sitz[ (string) ( $e['t'] ?? '' ) ]['titel'] ?? ''; $c[] = array( 'tragsatz', $t, (int) ( $e['ts'] ?? 0 ), '' !== $ti ? 'Sitzung „' . $ti . '“' : 'aus einem Gespräch mit ' . mxtf_name() );
+		}
+	}
+	if ( function_exists( 'mxtf_prog' ) ) {
+		$p = mxtf_prog();
+		foreach ( (array) $p['neu'] as $id => $t ) { $t = trim( (string) $t ); if ( '' === $t ) { continue; } $c[] = array( 'tragsatz', $t, (int) ( $p['done'][ $id ]['ts'] ?? 0 ), isset( $sitz[ $id ] ) ? 'Sitzung „' . $sitz[ $id ]['titel'] . '“' : 'aus einer Sitzung' ); }
+	}
+	if ( function_exists( 'mxwt_tage' ) ) {
+		foreach ( mxwt_tage() as $tag => $arten ) {
+			$ts = (int) strtotime( $tag . ' 12:00:00' );
+			foreach ( (array) ( $arten['satz'] ?? array() ) as $x ) { $c[] = array( 'tragsatz', $x['t'], $ts, 'Meine Tage' ); }
+			foreach ( (array) ( $arten['erfolg'] ?? array() ) as $x ) { $c[] = array( 'staerken', $x['t'], $ts, 'Meine Tage, Erfolg' ); }
+		}
+	}
+	if ( function_exists( 'mxkt_notizen' ) ) {
+		foreach ( mxkt_notizen() as $x ) { if ( 'satz' === ( $x['typ'] ?? '' ) ) { $c[] = array( 'tragsatz', $x['t'], (int) strtotime( ( $x['ts'] ?? '' ) . ' 12:00:00' ), 'Klartraum-Unterricht' ); } }
+	}
+	usort( $c, function ( $a, $b ) { return $b[2] <=> $a[2]; } );
+	$z = array( 'tragsatz' => 0, 'staerken' => 0 ); $max = array( 'tragsatz' => 40, 'staerken' => 15 ); $l = array();
+	foreach ( $c as $x ) {
+		if ( $z[ $x[0] ] >= $max[ $x[0] ] ) { continue; }
+		if ( mxen_vor_add( $x[0], $x[1], $x[3] . ( $x[2] > 0 ? ' vom ' . wp_date( 'j.n.Y', $x[2] ) : '' ), 'alt' ) ) { $z[ $x[0] ]++; }
+	}
+}
+function mxen_vor_zeile( $v ) {
+	$P = mxen_punkte(); $x = $P[ $v['k'] ];
+	return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="mxen-vz"><input type="hidden" name="action" value="mxen_vor"><input type="hidden" name="id" value="' . esc_attr( $v['id'] ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false )
+		. '<small><b>' . $x[0] . ' ' . esc_html( $x[1] ) . '</b>' . ( ! empty( $v['a'] ) ? ' · ' . esc_html( $v['a'] ) : '' ) . '</small>'
+		. '<textarea name="t" rows="2" maxlength="400">' . esc_textarea( $v['t'] ) . '</textarea>'
+		. '<div class="mxen-vb"><button class="mxk-btn" name="do" value="ok">✓ Übernehmen</button><button class="mxk-btn mxk-btn2" name="do" value="no">Verwerfen</button></div></form>';
+}
+function mxen_vor_html( $voll = true ) {
+	$l = mxen_vor(); $P = mxen_punkte(); $neu = array(); $alt = array();
+	foreach ( array_reverse( $l ) as $v ) { if ( isset( $P[ $v['k'] ] ) ) { if ( 'alt' === ( $v['q'] ?? '' ) ) { $alt[] = $v; } else { $neu[] = $v; } } }
+	$n = count( $neu ) + count( $alt ); if ( ! $n ) { return ''; }
+	if ( ! $voll ) { return '<div class="mxk-card" style="border-left:4px solid #c9a13b"><p style="margin:0">💡 <b>' . ( 1 === $n ? '1 Vorschlag wartet' : (int) $n . ' Vorschläge warten' ) . '</b> auf dein Okay. <a href="' . esc_url( mxtf_url( array( 'v' => 'weg', 'wt' => 'ziel' ) ) ) . '">Ansehen</a></p></div>'; }
+	$h = '';
+	if ( $neu ) { $h .= '<div class="mxk-card" style="border-left:4px solid #c9a13b"><h3>💡 Vorschläge von ' . esc_html( mxtf_name() ) . '</h3><p class="mxk-small" style="margin:0 0 4px">Tippe auf Übernehmen, dann steht es bei dir. Den Text kannst du vorher ändern.</p>' . implode( '', array_map( 'mxen_vor_zeile', $neu ) ) . '</div>'; }
+	if ( $alt ) { $h .= '<details class="mxk-card" style="border-left:4px solid #c9a13b"' . ( $neu ? '' : ' open' ) . '><summary><b>🕰 Aus früheren Sitzungen (' . count( $alt ) . ')</b></summary><p class="mxk-small" style="margin:6px 0 4px">Das hast du bisher gesagt. Übernimm, was dich tragen soll, und verwirf den Rest.</p>' . implode( '', array_map( 'mxen_vor_zeile', $alt ) ) . '</details>'; }
+	return $h;
+}
+function mxen_vor_hinweis() { return mxen_vor_html( false ); }
+add_action( 'admin_post_mxen_vor', function () {
+	mxtf_post_ok(); $id = sanitize_text_field( wp_unslash( $_POST['id'] ?? '' ) ); $ok = 'ok' === ( $_POST['do'] ?? '' ); $hit = null; $rest = array();
+	foreach ( mxen_vor() as $v ) { if ( null === $hit && $v['id'] === $id ) { $hit = $v; } else { $rest[] = $v; } }
+	$k = $hit ? $hit['k'] : 'tragsatz';
+	if ( $hit ) {
+		mxen_vor_save( $rest );
+		if ( $ok ) {
+			$t = mb_substr( trim( preg_replace( '/\s+/u', ' ', sanitize_textarea_field( wp_unslash( $_POST['t'] ?? '' ) ) ) ), 0, 400 ); if ( '' === $t ) { $t = $hit['t']; }
+			mxen_anfuegen( $k, $t, ! empty( $hit['a'] ) ? $hit['a'] : 'Vorschlag bestätigt', 'alma' );
+		} else {
+			$abg = get_user_meta( get_current_user_id(), 'mxen_vor_abg', true ); $abg = is_array( $abg ) ? $abg : array(); $abg[] = md5( mxen_norm( $hit['t'] ) ); update_user_meta( get_current_user_id(), 'mxen_vor_abg', array_slice( array_unique( $abg ), -300 ) );
+		}
+	}
+	mxtf_back( array( 'v' => 'weg', 'wt' => 'ziel', 'wp' => $k, 'tm' => 'ok' ) );
+} );
+// Hinweis für Alma: Vorschläge bereitlegen (in allen Gesprächen und Sitzungen)
+function mxen_vor_prompt() {
+	$s = ''; foreach ( mxen_vor_punkte() as $k ) { $a = mxen_aktuell( $k ); if ( $a ) { $s .= '- ' . mxen_punkte()[ $k ][1] . ' (schon eingetragen): ' . mb_substr( str_replace( "\n", ' / ', $a['t'] ), 0, 500 ) . "\n"; } }
+	return "\n\nMEINE ENTWICKLUNG, VORSCHLÄGE: Entsteht im Gespräch ein neuer tragender Satz, den {{NAME}} selbst gesagt hat und der für sie stimmig ist, oder zeigt sich eine echte, belegte Stärke (etwas, das sie kann, geschafft hat oder was andere in ihr sehen), dann lege das als Vorschlag für ihre Seite „Meine Entwicklung“ bereit. Hänge dazu am Ende deiner Antwort eine eigene Zeile an: [[VORSCHLAGSATZ: der Satz in Ich-Form, möglichst in ihren Worten]] oder [[VORSCHLAGSTAERKE: die Stärke in Ich-Form, ein Satz mit Beleg aus ihrem Leben]]. Sie bestätigt den Vorschlag danach selbst mit einem Tipp, es wird also nichts ungefragt eingetragen. Regeln: höchstens ein Vorschlag pro Antwort, nur Dinge aus ihren eigenen Worten, nichts erfinden, nichts doppelt. Ist ihre Aussage noch vage, frage zuerst in EINEM Satz gezielt nach, damit sie den Satz oder die Stärke genau formulieren kann, und lege ihn erst dann bereit. Sag ihr im Text kurz, dass du etwas zum Bestätigen bereitgelegt hast." . ( '' !== $s ? "\nDas steht bei „Meine Entwicklung“ schon (nichts davon noch einmal vorschlagen):\n" . $s : '' ) . ( count( mxen_vor() ) ? "\nAktuell warten " . count( mxen_vor() ) . " Vorschläge auf ihr Okay.\n" : '' );
+}
+function mxen_abschluss_prompt() {
+	return "\n\nLETZTER SCHRITT, MEINE ENTWICKLUNG: Bevor du die Sitzung abschließt, frage {{NAME}} einmal in einem Satz, ob aus dieser Sitzung ein tragender Satz oder eine neu erkannte Stärke bei „Meine Entwicklung“ festgehalten werden soll. Gibt es einen Kandidaten, nenne ihn wörtlich in Anführungszeichen. Sagt sie ja oder nennt sie selbst etwas, lege es mit der Vorschlagszeile bereit ([[VORSCHLAGSATZ: ...]] oder [[VORSCHLAGSTAERKE: ...]]). Hat sie den Satz oder die Stärke schon vorher selbst formuliert, lege ihn gleich ohne Rückfrage bereit und sag, dass er zum Bestätigen bei „Meine Entwicklung“ liegt.";
 }
 // Fertige, noch nicht durchgegangene Überthemen. Rückgabe: neuestes + alle
 function mxen_offen() {
@@ -43,7 +145,27 @@ function mxen_karte() {
 	$id = array_key_last( $o ); $t = $o[ $id ]; $start = 'start' === $id;
 	return '<div class="mxk-card" style="border-left:4px solid #7c4dff"><h3>🌱 ' . ( $start ? 'Zum Start: Wo willst du nach dem Kurs stehen?' : 'Rückblick nach ' . esc_html( $t ) ) . '</h3><p>' . esc_html( mxtf_name() ) . ' geht mit dir die vier Punkte durch und hält fest, was sich verändert hat. So siehst du später, wie du dich entwickelt hast.</p><p>' . mxtf_form( 'mxen_start', array( 'm' => $id ), 'Jetzt mit ' . mxtf_name() . ' durchgehen', 'mxk-btn' ) . '</p></div>';
 }
-function mxen_css() { return '<style>.mxen-g{display:grid;gap:8px;margin:12px 0}.mxen-g.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.mxen-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:8px 4px;border-radius:14px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);color:inherit!important;text-decoration:none!important;text-align:center;box-sizing:border-box}.mxen-k i{font-style:normal;font-size:22px;line-height:1}.mxen-k span{font-size:12px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}.mxen-k.on{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important;border-color:#7c4dff}.mxen-g.klein .mxen-k{min-height:54px;background:rgba(201,161,59,.12);border-color:#c9a13b}.mxen-g.klein .mxen-k.on{background:#c9a13b;color:#1b1533!important}@media(max-width:420px){.mxen-k span{font-size:11px}}</style>'; }
+function mxen_css() { return '<style>.mxen-g{display:grid;gap:8px;margin:12px 0}.mxen-g.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.mxen-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:8px 4px;border-radius:14px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);color:inherit!important;text-decoration:none!important;text-align:center;box-sizing:border-box}.mxen-k i{font-style:normal;font-size:22px;line-height:1}.mxen-k span{font-size:12px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}.mxen-k.on{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important;border-color:#7c4dff}.mxen-g.klein .mxen-k{min-height:54px;background:rgba(201,161,59,.12);border-color:#c9a13b}.mxen-g.klein .mxen-k.on{background:#c9a13b;color:#1b1533!important}.mxen-vz{padding:10px 0;border-top:1px solid #e6e0fa}.mxen-vz textarea{width:100%;box-sizing:border-box;margin:6px 0}.mxen-vb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mxen-vb .mxk-btn{width:100%;box-sizing:border-box;text-align:center;margin:0}@media(max-width:420px){.mxen-k span{font-size:11px}}</style>'; }
+// Leiste mit den vier Punkten: bleibt bei jedem Reiter sichtbar.
+// Mein Ziel: Punkt wählen. Mein Verlauf: nach Punkt filtern (nochmal tippen = alle). Wo stehe ich / Meine Tage: springt zu Mein Ziel.
+function mxen_punkte_leiste( $wt ) {
+	$P = mxen_punkte(); $kurz = array( 'zukunft' => 'Zukunftsversion', 'version' => 'Andere Version', 'staerken' => 'Stärken', 'tragsatz' => 'Tragende Sätze' );
+	$pk = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : ''; if ( ! isset( $P[ $pk ] ) ) { $pk = ''; }
+	if ( 'ziel' === $wt && '' === $pk ) { $pk = 'zukunft'; }
+	if ( ! in_array( $wt, array( 'ziel', 'verlauf' ), true ) ) { $pk = ''; }
+	$ziel = 'verlauf' === $wt ? 'verlauf' : 'ziel';
+	$h = '<div class="mxen-g g4 klein">';
+	foreach ( $P as $k => $x ) {
+		$an = $k === $pk; $a = array( 'v' => 'weg', 'wt' => $ziel ); if ( ! ( 'verlauf' === $wt && $an ) ) { $a['wp'] = $k; }
+		$h .= '<a class="mxen-k' . ( $an ? ' on' : '' ) . '" href="' . esc_url( mxtf_url( $a ) ) . '"><i>' . $x[0] . '</i><span>' . esc_html( $kurz[ $k ] ) . '</span></a>';
+	}
+	return $h . '</div>';
+}
+// Eine gespeicherte Version: ist etwas dazugekommen, steht das Neue vorn, der ganze Text darunter zum Aufklappen
+function mxen_text_html( $v ) {
+	if ( ! empty( $v['n'] ) ) { return '<span style="white-space:pre-wrap">➕ ' . esc_html( $v['n'] ) . '</span><details style="margin-top:4px"><summary class="mxk-small">Ganzer Text zu diesem Zeitpunkt</summary><span style="white-space:pre-wrap">' . esc_html( $v['t'] ) . '</span></details>'; }
+	return '<span style="white-space:pre-wrap">' . esc_html( $v['t'] ) . '</span>';
+}
 function mxen_kachel_reihe( $items, $aktiv, $key, $basis, $cls = '' ) {
 	$h = '<div class="mxen-g g4 ' . esc_attr( $cls ) . '">';
 	foreach ( $items as $k => $x ) { $h .= '<a class="mxen-k' . ( $k === $aktiv ? ' on' : '' ) . '" href="' . esc_url( mxtf_url( array_merge( $basis, array( $key => $k ) ) ) ) . '"><i>' . $x[0] . '</i><span>' . esc_html( $x[1] ) . '</span></a>'; }
@@ -52,8 +174,7 @@ function mxen_kachel_reihe( $items, $aktiv, $key, $basis, $cls = '' ) {
 function mxen_html() {
 	$P = mxen_punkte(); $pk = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : 'zukunft'; if ( ! isset( $P[ $pk ] ) ) { $pk = 'zukunft'; }
 	$kurz = array( 'zukunft' => 'Zukunftsversion', 'version' => 'Andere Version', 'staerken' => 'Stärken', 'tragsatz' => 'Tragende Sätze' ); $it = array(); foreach ( $P as $k => $x ) { $it[ $k ] = array( $x[0], $kurz[ $k ] ); }
-	$h = mxen_karte() . '<div class="mxk-card"><h3>🧭 Wo will ich nach dem Kurs stehen?</h3><p class="mxk-small" style="margin:0">Wähle einen Punkt. Du kannst ihn selbst schreiben oder ändern, ' . esc_html( mxtf_name() ) . ' trägt ihn auch mit dir ein. Jede Änderung bleibt mit Datum erhalten.</p></div>'
-		. mxen_kachel_reihe( $it, $pk, 'wp', array( 'v' => 'weg', 'wt' => 'ziel' ), 'klein' );
+	$h = mxen_karte() . '<div class="mxk-card"><h3>🧭 Wo will ich nach dem Kurs stehen?</h3><p class="mxk-small" style="margin:0">Du kannst jeden Punkt selbst schreiben oder ändern, ' . esc_html( mxtf_name() ) . ' trägt ihn auch mit dir ein. Jede Änderung bleibt mit Datum erhalten.</p></div>';
 	$x = $P[ $pk ]; $a = mxen_aktuell( $pk ); $l = mxen_daten()[ $pk ] ?? array();
 	$h .= '<div class="mxk-card"><h3>' . $x[0] . ' ' . esc_html( $x[1] ) . '</h3><p class="mxk-small">' . esc_html( $x[2] ) . '</p>'
 		. ( $a ? '<p class="mxk-small" style="margin:0 0 6px">Stand: ' . esc_html( wp_date( 'j. F Y', (int) ( $a['bt'] ?? $a['ts'] ) ) ) . ( ! empty( $a['a'] ) ? ' · ' . esc_html( $a['a'] ) : '' ) . '</p>' : '<p class="mxk-small">Noch nichts eingetragen.</p>' )
@@ -62,19 +183,19 @@ function mxen_html() {
 		. '<p style="margin:12px 0 0">' . mxtf_form( 'mxen_start', array( 'm' => '' ), 'Mit ' . mxtf_name() . ' durchgehen', 'mxk-btn mxk-btn2' ) . '</p></div>';
 	if ( count( $l ) > 1 ) {
 		$h .= '<h3 class="mxco-h">Verlauf: ' . esc_html( $x[1] ) . '</h3><div class="mxk-card">';
-		foreach ( array_reverse( $l ) as $n => $v ) { $h .= '<div style="padding:10px 0;' . ( $n ? 'border-top:1px solid #e6e0fa' : '' ) . '"><small><b>' . esc_html( wp_date( 'j. F Y', (int) $v['ts'] ) ) . ' · ' . ( 'alma' === ( $v['q'] ?? '' ) ? esc_html( mxtf_name() ) : 'selbst' ) . ( ! empty( $v['a'] ) ? ' · ' . esc_html( $v['a'] ) : '' ) . '</b></small><p style="margin:4px 0 0;white-space:pre-wrap">' . esc_html( $v['t'] ) . '</p></div>'; }
+		foreach ( array_reverse( $l ) as $n => $v ) { $h .= '<div style="padding:10px 0;' . ( $n ? 'border-top:1px solid #e6e0fa' : '' ) . '"><small><b>' . esc_html( wp_date( 'j. F Y', (int) $v['ts'] ) ) . ' · ' . ( 'alma' === ( $v['q'] ?? '' ) ? esc_html( mxtf_name() ) : 'selbst' ) . ( ! empty( $v['a'] ) ? ' · ' . esc_html( $v['a'] ) : '' ) . '</b></small><p style="margin:4px 0 0">' . mxen_text_html( $v ) . '</p></div>'; }
 		$h .= '</div>';
 	}
 	return $h;
 }
 // Zeitleiste aller Rückblicke: pro Tag, was sich bei welchem Punkt geändert hat
-function mxen_zeitleiste_html() {
-	$P = mxen_punkte(); $tage = array();
-	foreach ( mxen_daten() as $k => $l ) { foreach ( $l as $v ) { if ( isset( $P[ $k ] ) ) { $tage[ wp_date( 'Y-m-d', (int) $v['ts'] ) ][] = array( $k, $v ); } } }
-	if ( ! $tage ) { return '<div class="mxk-card"><p>Noch nichts da. Sobald du oder ' . esc_html( mxtf_name() ) . ' einen Punkt eintragen, entsteht hier deine Zeitleiste.</p></div>'; }
-	$it = array();
+function mxen_zeitleiste_html( $nur = '' ) {
+	$P = mxen_punkte(); $tage = array(); if ( ! isset( $P[ $nur ] ) ) { $nur = ''; }
+	foreach ( mxen_daten() as $k => $l ) { if ( '' !== $nur && $k !== $nur ) { continue; } foreach ( $l as $v ) { if ( isset( $P[ $k ] ) ) { $tage[ wp_date( 'Y-m-d', (int) $v['ts'] ) ][] = array( $k, $v ); } } }
+	if ( ! $tage ) { return '<div class="mxk-card"><p>' . ( '' !== $nur ? 'Bei „' . esc_html( $P[ $nur ][1] ) . '“ ist noch nichts eingetragen.' : 'Noch nichts da. Sobald du oder ' . esc_html( mxtf_name() ) . ' einen Punkt eintragen, entsteht hier deine Zeitleiste.' ) . '</p></div>'; }
+	krsort( $tage ); $it = array();
 	foreach ( $tage as $tag => $z ) {
-		$q = array(); $b = ''; foreach ( $z as $e ) { $q[] = 'alma' === ( $e[1]['q'] ?? '' ) ? mxtf_name() : 'selbst'; $b .= '<p style="margin:6px 0 0"><b>' . $P[ $e[0] ][0] . ' ' . esc_html( $P[ $e[0] ][1] ) . '</b><br><span style="white-space:pre-wrap">' . esc_html( $e[1]['t'] ) . '</span></p>'; }
+		$b = ''; foreach ( $z as $e ) { $b .= '<p style="margin:6px 0 0"><b>' . $P[ $e[0] ][0] . ' ' . esc_html( $P[ $e[0] ][1] ) . '</b>' . ( 'alma' === ( $e[1]['q'] ?? '' ) ? ' <small>· ' . esc_html( mxtf_name() ) . '</small>' : ' <small>· selbst</small>' ) . '<br>' . mxen_text_html( $e[1] ) . '</p>'; }
 		$an = ''; foreach ( $z as $e ) { if ( ! empty( $e[1]['a'] ) ) { $an = $e[1]['a']; break; } }
 		$it[] = array( 'tag' => $tag, 'html' => '<div style="padding:10px 0;border-top:1px solid #e6e0fa"><small><b>' . esc_html( wp_date( 'j. F Y', strtotime( $tag . ' 12:00:00' ) ) . ( $an ? ' · ' . $an : '' ) ) . '</b></small>' . $b . '</div>' );
 	}
@@ -109,6 +230,13 @@ function mxen_opener( $t ) {
 // Marker von Alma: [[ZUKUNFT: ...]] usw.
 function mxen_marker_verarbeiten( $reply ) {
 	if ( false === strpos( $reply, '[[' ) ) { return $reply; }
+	// Vorschläge (zum Bestätigen): [[VORSCHLAGSATZ: ...]] und [[VORSCHLAGSTAERKE: ...]]
+	$vor = array();
+	if ( preg_match_all( '/\[\[\s*(VORSCHLAGSATZ|VORSCHLAGSTAERKE)\s*:\s*(.+?)\s*\]\]/us', $reply, $vm, PREG_SET_ORDER ) ) {
+		$ctx = isset( $GLOBALS['mxen_ctx'] ) && '' !== $GLOBALS['mxen_ctx'] ? $GLOBALS['mxen_ctx'] : 'Gespräch mit ' . mxtf_name();
+		foreach ( $vm as $x ) { $k = 'VORSCHLAGSATZ' === strtoupper( $x[1] ) ? 'tragsatz' : 'staerken'; if ( mxen_vor_add( $k, $x[2], $ctx . ' am ' . wp_date( 'j.n.Y' ), 'alma' ) ) { $vor[] = array( $k, mb_substr( trim( $x[2] ), 0, 160 ) ); } }
+		$reply = trim( preg_replace( '/\s*\[\[\s*(VORSCHLAGSATZ|VORSCHLAGSTAERKE)\s*:\s*.+?\s*\]\]/us', '', $reply ) );
+	}
 	$map = array(); foreach ( mxen_punkte() as $k => $x ) { $map[ $x[3] ] = $k; } $map['STÄRKEN'] = 'staerken'; $neu = array(); $t = function_exists( 'mxal_thema' ) ? mxal_thema() : null; $anlass = $t && ! empty( $t['modtitel'] ) ? 'nach ' . $t['modtitel'] : 'zum Start';
 	$alle = implode( '|', array_map( 'preg_quote', array_keys( $map ) ) );
 	if ( preg_match_all( '/\[\[\s*(' . $alle . ')\s*:\s*(.+?)\s*\]\]/us', $reply, $m, PREG_SET_ORDER ) ) {
@@ -120,5 +248,6 @@ function mxen_marker_verarbeiten( $reply ) {
 		}
 	}
 	if ( $neu ) { $reply .= "\n\n📌 Bei „Meine Entwicklung“ festgehalten: " . implode( ', ', $neu ); }
+	if ( $vor ) { $reply .= "\n\n💡 Zum Bestätigen bei „Meine Entwicklung“ bereitgelegt:\n" . implode( "\n", array_map( function ( $v ) { return '• ' . mxen_punkte()[ $v[0] ][1] . ': ' . $v[1]; }, $vor ) ) . "\nTippe dort unter „Mein Ziel“ auf Übernehmen."; }
 	return $reply;
 }

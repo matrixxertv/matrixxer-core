@@ -33,6 +33,10 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-07' => array(
+			array( 'neu', '<b>Meine Entwicklung: Alma schlägt vor, du bestätigst</b>: Neue tragende Sätze und Stärken aus Gesprächen und Sitzungen legt Alma als Vorschlag bereit. Du übernimmst sie mit einem Tipp (vorher änderbar) oder verwirfst sie. Am Ende einer Sitzung fragt Alma noch einmal nach. Frühere Sätze und Erfolge aus bisherigen Sitzungen, „Meine Tage“ und dem Klartraum-Unterricht liegen einmalig als Vorschläge bereit.' ),
+			array( 'neu', '<b>Meine Entwicklung: Leiste bleibt sichtbar</b>: Zukunftsversion, Andere Version, Stärken und Tragende Sätze stehen jetzt bei jedem Reiter. Im „Mein Verlauf“ filterst du damit nach einem Punkt, und neu Dazugekommenes steht im Verlauf vorn.' ),
+		),
 		'2026-11-03' => array(
 			array( 'neu', '<b>Ruhepol: Detailpläne für jedes Modul</b>: Körper, Mental, Emotional, Haltung, Erholung, Nervensystem, Herausforderung und Atmung haben jetzt je einen eigenen Plan über 4 Wochen, mit allen passenden Übungen pro Tag. Der Atem-Detailplan nutzt alle Atemübungen, zum Beispiel mittags 4-8-3 und abends Stufen-Training. Bei „Atmen“ kannst du einen Atemplan mit einem Tipp übernehmen (er ersetzt deinen Wochenplan) oder deinen Wochenplan löschen und neu beginnen.' ),
 			array( 'neu', '<b>Logbuch, Auswertung auch ohne Zyklus</b>: Neue Kachel „So verläuft dein Tag“ mit Stimmung und Energie morgens, mittags und abends sowie bestem und schwerstem Wochentag. Wer keinen Zyklus eingetragen hat, sieht bei den Träumen jetzt „Deine Träume“ (wie oft erinnert, klar, wirr, auch nach gutem oder schlechtem Schlaf) und eine Beziehungs-Kachel ohne Zyklus.' ),

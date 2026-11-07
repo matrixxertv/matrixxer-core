@@ -76,6 +76,7 @@ function mxwt_prompt() {
 	$ein = mxwt_eingetragen( 2 );
 	$tr = mxwt_traeume_geteilt( 14 ); if ( $tr ) { $o .= "\nTRÄUME, DIE NICKI MIT DIR GETEILT HAT (letzte 14 Tage):\n- " . implode( "\n- ", $tr ) . "\n"; }
 	if ( $ein ) { $o .= "\nWAS NICKI MIT DIR GETEILT HAT (Tagebuch und Trigger, die sie für dich angeklickt hat, dazu deine Tagesseite):\n"; foreach ( $ein as $w => $z ) { $o .= $w . ":\n- " . implode( "\n- ", array_slice( $z, 0, 8 ) ) . "\n"; } $o .= "Das ist dir bekannt. Frage NIE danach, was schon dasteht (zum Beispiel was sie getriggert hat, wenn der Trigger im Logbuch steht, oder wie es ihr geht, wenn ihre Stimmung eingetragen ist). Gehe in deiner ersten Antwort in einem Gespräch oder einer Sitzung zuerst konkret darauf ein, mit ihren eigenen Worten, und führe dann weiter in das, was dran ist.\n"; }
+	if ( function_exists( 'mxen_vor_prompt' ) ) { $o .= mxen_vor_prompt(); }
 	return $o;
 }
 
@@ -131,7 +132,7 @@ function mxwt_stand_update( $erzwingen = false ) {
 // ---------------------------------------------------------------------------
 function mxwt_start() {
 	$heute = mxwt_tage()[ current_time( 'Y-m-d' ) ] ?? array(); $n = 0; foreach ( $heute as $l ) { $n += count( $l ); }
-	return ( function_exists( 'mxen_karte' ) ? mxen_karte() : '' ) . '<div class="mxtf-hub">'
+	return ( function_exists( 'mxen_karte' ) ? mxen_karte() : '' ) . ( function_exists( 'mxen_vor_hinweis' ) ? mxen_vor_hinweis() : '' ) . '<div class="mxtf-hub">'
 		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'thema' ) ) ) . '">💬 Mit ' . esc_html( mxtf_name() ) . ' über ein Thema sprechen<small>Eintrag wählen und besprechen, Gespräche nachlesen</small></a>'
 		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">🌱 Meine Entwicklung<small>' . ( $n ? 'Heute ' . (int) $n . ' festgehalten' : 'Wo ich stehe, meine Tage, meine Sätze' ) . '</small></a>'
 		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Was Alma über mich weiß<small>Ansehen und ändern</small></a></div>';
@@ -164,12 +165,17 @@ function mxwt_weg_html() {
 	$T = array( 'ziel' => array( '🧭', 'Mein Ziel' ), 'stand' => array( '📍', 'Wo stehe ich' ), 'tage' => array( '📅', 'Meine Tage' ), 'verlauf' => array( '🕰', 'Mein Verlauf' ) );
 	$t = isset( $_GET['wt'] ) ? sanitize_key( wp_unslash( $_GET['wt'] ) ) : 'ziel'; if ( ! isset( $T[ $t ] ) ) { $t = 'ziel'; }
 	if ( 'ziel' === $t && ! function_exists( 'mxen_html' ) ) { $t = 'stand'; }
+	if ( function_exists( 'mxen_alt_sammeln' ) ) { mxen_alt_sammeln(); }
+	$wp = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : ''; $basis = array( 'v' => 'weg' );
+	if ( in_array( $t, array( 'ziel', 'verlauf' ), true ) && function_exists( 'mxen_punkte' ) && isset( mxen_punkte()[ $wp ] ) ) { $basis['wp'] = $wp; }
 	$h = ( function_exists( 'mxen_css' ) ? mxen_css() : '' ) . '<div class="mxk-card"><h3>🌱 Meine Entwicklung</h3><p class="mxk-small" style="margin:0">Alles, was ' . esc_html( mxtf_name() ) . ' für dich festhält, an einem Ort.</p></div>';
-	if ( function_exists( 'mxen_kachel_reihe' ) ) { $h .= mxen_kachel_reihe( $T, $t, 'wt', array( 'v' => 'weg' ) ); }
+	if ( function_exists( 'mxen_kachel_reihe' ) ) { $h .= mxen_kachel_reihe( $T, $t, 'wt', $basis ); }
+	if ( function_exists( 'mxen_punkte_leiste' ) ) { $h .= mxen_punkte_leiste( $t ); }
+	if ( function_exists( 'mxen_vor_html' ) ) { $h .= mxen_vor_html( in_array( $t, array( 'ziel', 'verlauf' ), true ) ); }
 	if ( 'ziel' === $t ) { return $h . mxen_html(); }
 	if ( 'stand' === $t ) { return $h . mxwt_stand_html(); }
 	if ( 'tage' === $t ) { return $h . mxwt_tage_html(); }
-	return $h . ( function_exists( 'mxen_zeitleiste_html' ) ? mxen_zeitleiste_html() : '' );
+	return $h . ( function_exists( 'mxen_zeitleiste_html' ) ? mxen_zeitleiste_html( $wp ) : '' );
 }
 function mxwt_stand_html() {
 	$s = mxwt_stand(); $typen = mxwt_typen(); $d = mxwt_tage(); $z = array(); $grenze = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -30 day' ) );
