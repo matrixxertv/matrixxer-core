@@ -40,7 +40,7 @@ function mxht_gz( $x ) {
 	$sid = (string) ( $x['sid'] ?? '' ); $sl = (string) ( $x['sl'] ?? '' ); $g = (string) ( $x['g'] ?? '' );
 	$nach = array( 'Logbuch geführt' => 'Logbuch', 'Wie geht es dir gerade?' => 'Logbuch', 'Dankbar gewesen' => 'Zähler', 'Bewusst geworden' => 'Zähler', 'Reality Check gemacht' => 'Zähler', 'Geatmet oder meditiert' => 'Relax', 'Entspannungsübung gemacht' => 'Relax', 'Traum eingetragen' => 'Nachtlabor', 'Wochen-Journal geschrieben' => '52 Wochen', 'Beitrag geschrieben' => 'Austausch & Beiträge' );
 	if ( 0 === strpos( $sid, 'tr_' ) && isset( $nach[ $sl ] ) ) { return $nach[ $sl ]; }
-	$m = array( 'as_start' => 'Beobachter', 'as_wechsel' => 'Beobachter', 'as_trigger' => 'Beobachter', 'rl_wechsel' => 'Beobachter', 'g_wandel' => 'Portal', 'g_klartraum' => 'Portal', 'g_astral' => 'Portal', 'g_dissoziation' => 'Portal', 'wb_gefuehrt' => 'Relax', 'wb_woche' => '52 Wochen', 'wb_lesen' => 'Austausch & Beiträge', 'wb_flux' => 'FLUX', 'wb_buddy' => 'Buddy' );
+	$m = array( 'as_start' => 'Beobachter', 'as_wechsel' => 'Beobachter', 'as_trigger' => 'Beobachter', 'rl_wechsel' => 'Beobachter', 'g_wandel' => 'Portal', 'g_satz' => 'Portal', 'g_klartraum' => 'Portal', 'g_astral' => 'Portal', 'g_dissoziation' => 'Portal', 'wb_gefuehrt' => 'Relax', 'wb_woche' => '52 Wochen', 'wb_lesen' => 'Austausch & Beiträge', 'wb_flux' => 'FLUX', 'wb_buddy' => 'Buddy' );
 	if ( isset( $m[ $sid ] ) ) { return $m[ $sid ]; }
 	if ( 0 === strpos( $sid, 'nl_' ) ) { return 'Nachtlabor'; } if ( 0 === strpos( $sid, 'dy_' ) ) { return 'Logbuch'; } if ( 0 === strpos( $sid, 'zk_' ) ) { return 'Zähler'; }
 	if ( in_array( $g, array( 'Wandel', 'Klartraum', 'Astralreisen', 'Spirituelle Dissoziation' ), true ) ) { return 'Portal'; }
@@ -73,6 +73,10 @@ function mxht_items_roh( $uid ) {
 	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() && function_exists( 'mxtf_naechste' ) ) {
 		$n = mxtf_naechste();
 		if ( $n && ! empty( $n[0]['id'] ) ) { $s = $n[0]; $o[] = array( 'g' => 'Wandel', 't' => ( $n[1] ? 'Wiederholen: ' : 'Weitermachen: ' ) . ( $s['titel'] ?? $s['id'] ), 'ok' => mxht_alma_heute( $s['id'] ), 'u' => mxtf_url_sitzung( $s['id'] ), 'k' => '', 'sid' => 'g_wandel', 'sl' => 'Nächste Wandel-Sitzung' ); }
+	}
+	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() && function_exists( 'mxen_satz_heute' ) && get_current_user_id() === (int) $uid ) {
+		$sz = mxen_satz_heute(); // Mein tragender Satz des Tages (Meine Entwicklung)
+		if ( '' !== $sz ) { $o[] = array( 'g' => 'Wandel', 't' => 'Mein Satz heute: „' . $sz . '“', 'ok' => mxen_satz_ok_heute(), 'u' => mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht' ) ), 'k' => '', 'sid' => 'g_satz', 'sl' => 'Mein tragender Satz des Tages' ); }
 	}
 	if ( function_exists( 'mxkt_ok' ) && mxkt_ok() && function_exists( 'mxkt_aktuell' ) ) {
 		$it = mxkt_aktuell();

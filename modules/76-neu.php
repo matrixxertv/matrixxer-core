@@ -34,6 +34,10 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-07' => array(
+			array( 'neu', '<b>Meine Entwicklung: drei Reiter statt fünf</b>: Übersicht, Mein Ziel und Verlauf &amp; Tage. In der Übersicht stehen dein Satz für heute, die Zahlen (Sätze, Stärken, Erfolge, Alt → Neu), die Vorschläge von Alma und „Wo ich stehe“. Die goldenen Punkte gibt es nur noch in „Mein Ziel“, und bei den Tragenden Sätzen steht zu jedem Satz direkt der alte dabei. „Mein Verlauf“ und „Meine Tage“ sind in einer Zeitleiste zusammen, filterbar nach Punkt.' ),
+			array( 'neu', '<b>Glaubensstärke</b>: Bei jedem Paar aus altem und neuem Satz hältst du fest, wie stark du ihn glaubst (0 bis 10). Ein kleines Diagramm zeigt, wie der alte Satz sinkt und der neue steigt. Die Übersicht fasst es zusammen und erinnert dich alle zwei Wochen.' ),
+			array( 'neu', '<b>Muster bei Triggern und Rückfällen</b>: In der Übersicht zählt die App, wie oft und an welchen Wochentagen Trigger und Rückfälle vorkamen. Auf Knopfdruck schreibt Alma auf, was sich wiederholt, was geholfen hat und was ein kleiner nächster Schritt wäre.' ),
+			array( 'neu', '<b>Heute für dich: Mein Satz heute</b>: Jeden Tag steht einer deiner tragenden Sätze in deiner Liste. Mit einem Tipp hakst du ihn ab. Aus- und einschalten kannst du ihn bei den Einstellungen der Liste.' ),
 			array( 'neu', '<b>Meine Entwicklung: klarer gegliedert</b>: Die Reiter (Mein Ziel, Wo stehe ich, Meine Tage, Mein Verlauf, Alt → Neu) und die vier goldenen Punkte stehen jetzt gemeinsam in einem Rahmen „Meine Entwicklung“. So sieht man sofort, dass sie zusammengehören.' ),
 			array( 'neu', '<b>Meine Entwicklung: Alt → Neu</b>: Neuer Reiter mit der Gegenüberstellung. Links dein alter Glaubenssatz, rechts der neue tragende Satz, aus Sitzungen, Themen und Beobachter. Fehlt ein Satz, sucht Alma ihn auf Knopfdruck in deinen gespeicherten Gesprächen, du bestätigst jeden Fund.' ),
 			array( 'neu', '<b>Wandel: vier Kacheln statt Zwischenseiten</b>: Alma sprechen, Entwicklung, Alma weiß und Themen stehen nebeneinander. Tippst du eine an, erscheint der Inhalt direkt darunter, nochmal tippen schließt ihn wieder.' ),

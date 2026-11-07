@@ -97,14 +97,14 @@ function mxwt_logbuch_trigger( $tag ) {
 // ---------------------------------------------------------------------------
 add_action( 'admin_post_mxwt_add', function () {
 	mxtf_post_ok(); $typ = sanitize_key( $_POST['typ'] ?? '' ); $tx = sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ); $tag = sanitize_text_field( $_POST['tag'] ?? '' );
-	mxwt_add( $typ, $tx, $tag, 'selbst' ); mxtf_back( array( 'v' => 'tage' ) );
+	mxwt_add( $typ, $tx, $tag, 'selbst' ); mxtf_back( array( 'v' => 'weg', 'wt' => 'verlauf', 'wp' => 'tage' ) );
 } );
 add_action( 'admin_post_mxwt_del', function () {
 	mxtf_post_ok(); $id = sanitize_text_field( $_POST['id'] ?? '' ); $d = mxwt_tage();
 	foreach ( $d as $tag => $arten ) { foreach ( $arten as $typ => $liste ) { foreach ( $liste as $i => $x ) { if ( $x['id'] === $id ) { unset( $d[ $tag ][ $typ ][ $i ] ); $d[ $tag ][ $typ ] = array_values( $d[ $tag ][ $typ ] ); if ( ! $d[ $tag ][ $typ ] ) { unset( $d[ $tag ][ $typ ] ); } if ( ! $d[ $tag ] ) { unset( $d[ $tag ] ); } } } } }
-	mxwt_save( $d ); mxtf_back( array( 'v' => 'tage' ) );
+	mxwt_save( $d ); mxtf_back( array( 'v' => 'weg', 'wt' => 'verlauf', 'wp' => 'tage' ) );
 } );
-add_action( 'admin_post_mxwt_stand_neu', function () { mxtf_post_ok(); mxwt_stand_update( true ); mxtf_back( array( 'v' => 'stand' ) ); } );
+add_action( 'admin_post_mxwt_stand_neu', function () { mxtf_post_ok(); mxwt_stand_update( true ); mxtf_back( array( 'v' => 'weg', 'wt' => 'uebersicht' ) ); } );
 
 // ---------------------------------------------------------------------------
 // Wo stehe ich (von Alma geschrieben, immer wenn es Neues gibt)
@@ -147,12 +147,11 @@ function mxwt_hub( $aktiv = '' ) {
 	return $h . '</div>';
 }
 function mxwt_css() { return '<style>.mxwt-e{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #e6e0fa}.mxwt-e:first-of-type{border-top:0}.mxwt-e>span{flex:none;font-size:20px;line-height:1.3}.mxwt-e>div{flex:1;min-width:0}.mxwt-e b{display:block;font-size:13px;color:#5a567a}.mxwt-e p{margin:2px 0 0}.mxwt-e form{margin:0}.mxwt-e button{border:0;background:none;color:#8a63ff;cursor:pointer;min-height:36px;min-width:36px;font-size:15px}.mxwt-f label{display:block;margin:10px 0 4px;font-weight:600}.mxwt-f select,.mxwt-f input,.mxwt-f textarea{width:100%;box-sizing:border-box;font-size:16px}.mxwt-s p{margin:0 0 12px;line-height:1.55}.mxwt-s h4{margin:14px 0 4px}</style>'; }
-function mxwt_tage_html() {
-	$typen = mxwt_typen(); $d = mxwt_tage();
-	$h = mxwt_css() . '<p class="mxk-small">Eine Zeile pro Tag. Alma trägt hier ein, was ihr zusammen durcharbeitet. Du musst nichts selbst ausfüllen.</p>';
-	$tage = array_keys( $d ); $heute = current_time( 'Y-m-d' );
+// Alle Tage mit Einträgen (Tag => Html der Zeilen), neueste zuerst
+function mxwt_tage_map() {
+	$typen = mxwt_typen(); $d = mxwt_tage(); $tage = array_keys( $d ); $o = array();
 	if ( function_exists( 'mxtb_eintraege' ) ) { foreach ( mxtb_eintraege() as $tag => $x ) { if ( ! empty( $x['trig'] ) && ! in_array( $tag, $tage, true ) ) { $tage[] = $tag; } } }
-	rsort( $tage ); $n = 0; $gr = array();
+	rsort( $tage );
 	foreach ( array_slice( $tage, 0, 60 ) as $tag ) {
 		$arten = $d[ $tag ] ?? array(); $lb = mxwt_logbuch_trigger( $tag ); $zeilen = '';
 		foreach ( $typen as $typ => $x ) {
@@ -162,34 +161,36 @@ function mxwt_tage_html() {
 					. ( $e['id'] ? '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxwt_del"><input type="hidden" name="id" value="' . esc_attr( $e['id'] ) . '">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<button aria-label="Löschen" onclick="return confirm(\'Eintrag löschen?\')">✕</button></form>' : '' ) . '</div>';
 			}
 		}
-		if ( '' === $zeilen ) { continue; } $n++;
-		$gr[] = array( 'tag' => $tag, 'html' => '<div style="padding:8px 0"><b>' . esc_html( $tag === $heute ? 'Heute' : wp_date( 'l, j. F Y', strtotime( $tag . ' 12:00:00' ) ) ) . '</b>' . $zeilen . '</div>' );
+		if ( '' !== $zeilen ) { $o[ $tag ] = $zeilen; }
 	}
+	return $o;
+}
+function mxwt_tage_html() {
+	$h = mxwt_css() . '<p class="mxk-small">Eine Zeile pro Tag. Alma trägt hier ein, was ihr zusammen durcharbeitet. Du musst nichts selbst ausfüllen.</p>';
+	$heute = current_time( 'Y-m-d' ); $gr = array(); $map = mxwt_tage_map();
+	foreach ( $map as $tag => $zeilen ) { $gr[] = array( 'tag' => $tag, 'html' => '<div style="padding:8px 0"><b>' . esc_html( $tag === $heute ? 'Heute' : wp_date( 'l, j. F Y', strtotime( $tag . ' 12:00:00' ) ) ) . '</b>' . $zeilen . '</div>' ); }
 	if ( ! empty( $gr ) && function_exists( 'mxco_gruppiert' ) ) { $h .= '<div class="mxk-card">' . mxco_gruppiert( $gr ) . '</div>'; }
-	if ( ! $n ) { $h .= '<div class="mxk-card"><p>Noch nichts festgehalten. Sprich mit Alma, sie trägt es für dich ein.</p></div>'; }
+	if ( ! $map ) { $h .= '<div class="mxk-card"><p>Noch nichts festgehalten. Sprich mit Alma, sie trägt es für dich ein.</p></div>'; }
 	return $h;
 }
 // Mein Weg: Wo ich stehe, meine Sätze, danach die Tage
 function mxwt_weg_html() {
-	$T = array( 'ziel' => array( '🧭', 'Mein Ziel' ), 'stand' => array( '📍', 'Wo stehe ich' ), 'tage' => array( '📅', 'Meine Tage' ), 'verlauf' => array( '🕰', 'Mein Verlauf' ) ); if ( function_exists( 'mxen_paare_html' ) ) { $T['paare'] = array( '⚖️', 'Alt → Neu' ); }
-	$t = isset( $_GET['wt'] ) ? sanitize_key( wp_unslash( $_GET['wt'] ) ) : 'ziel'; if ( ! isset( $T[ $t ] ) ) { $t = 'ziel'; }
-	if ( 'ziel' === $t && ! function_exists( 'mxen_html' ) ) { $t = 'stand'; }
-	if ( function_exists( 'mxen_alt_sammeln' ) ) { mxen_alt_sammeln(); }
-	$wp = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : ''; $basis = array( 'v' => 'weg' );
-	if ( in_array( $t, array( 'ziel', 'verlauf' ), true ) && function_exists( 'mxen_punkte' ) && isset( mxen_punkte()[ $wp ] ) ) { $basis['wp'] = $wp; }
-	$h = ( function_exists( 'mxen_css' ) ? mxen_css() : '' );
-	$h .= '<div class="mxen-rahmen"><div class="mxen-rt">🌱 Meine Entwicklung</div>';
-	if ( function_exists( 'mxen_kachel_reihe' ) ) { $h .= mxen_kachel_reihe( $T, $t, 'wt', $basis ); }
-	if ( function_exists( 'mxen_punkte_leiste' ) ) { $h .= mxen_punkte_leiste( $t ); }
+	if ( ! function_exists( 'mxen_html' ) || ! function_exists( 'mxen_uebersicht_html' ) ) { return mxwt_stand_html() . mxwt_tage_html(); }
+	$T = array( 'uebersicht' => array( '🏠', 'Übersicht' ), 'ziel' => array( '🧭', 'Mein Ziel' ), 'verlauf' => array( '🕰', 'Verlauf & Tage' ) );
+	$t = isset( $_GET['wt'] ) ? sanitize_key( wp_unslash( $_GET['wt'] ) ) : 'uebersicht';
+	if ( 'paare' === $t ) { $_GET['wp'] = 'tragsatz'; } // alte Links
+	$alt = array( 'stand' => 'uebersicht', 'tage' => 'verlauf', 'paare' => 'ziel' ); if ( isset( $alt[ $t ] ) ) { $t = $alt[ $t ]; }
+	if ( ! isset( $T[ $t ] ) ) { $t = 'uebersicht'; }
+	mxen_alt_sammeln();
+	$wp = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : '';
+	$h = mxen_css() . '<div class="mxen-rahmen"><div class="mxen-rt">🌱 Meine Entwicklung</div>' . mxen_kachel_reihe( $T, $t, 'wt', array( 'v' => 'weg' ) );
+	if ( 'ziel' === $t ) { $h .= mxen_punkte_leiste(); }
 	$h .= '</div>';
-	if ( function_exists( 'mxen_vor_html' ) ) { $h .= mxen_vor_html( in_array( $t, array( 'ziel', 'verlauf' ), true ) ); }
-	if ( 'ziel' === $t ) { return $h . mxen_html(); }
-	if ( 'stand' === $t ) { return $h . mxwt_stand_html(); }
-	if ( 'tage' === $t ) { return $h . mxwt_tage_html(); }
-	if ( 'paare' === $t ) { return $h . mxen_paare_html(); }
-	return $h . ( function_exists( 'mxen_zeitleiste_html' ) ? mxen_zeitleiste_html( $wp ) : '' );
+	if ( 'uebersicht' === $t ) { return $h . mxen_uebersicht_html(); }
+	if ( 'ziel' === $t ) { $pk = isset( mxen_punkte()[ $wp ] ) ? $wp : 'zukunft'; return $h . mxen_vor_html( true, $pk ) . mxen_html(); }
+	return $h . mxen_verlauf_html( $wp );
 }
-function mxwt_stand_html() {
+function mxwt_stand_html( $kurz = false ) {
 	$s = mxwt_stand(); $typen = mxwt_typen(); $d = mxwt_tage(); $z = array(); $grenze = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -30 day' ) );
 	foreach ( $d as $tag => $arten ) { if ( $tag < $grenze ) { continue; } foreach ( $arten as $typ => $l ) { $z[ $typ ] = ( $z[ $typ ] ?? 0 ) + count( $l ); } }
 	$h = mxwt_css() . '<p class="mxk-small">Alma schreibt auf, was du erkannt und erreicht hast und wo du stehst.</p><div class="mxk-card" style="padding-bottom:4px">';
@@ -202,7 +203,7 @@ function mxwt_stand_html() {
 	} else { $h .= '<div class="mxk-card"><p>Noch kein Stand. Sobald du mit Alma gesprochen hast, entsteht er hier. Du kannst ihn auch gleich erstellen lassen.</p></div>'; }
 	$h .= '<p>' . mxtf_form( 'mxwt_stand_neu', array(), 'Jetzt aktualisieren', 'mxk-btn' ) . '</p>';
 	$sae = array(); foreach ( $d as $tag => $arten ) { foreach ( array( 'satz' => 'Satz', 'ritual' => 'Ritual', 'handlung' => 'Handlung' ) as $k => $nm ) { foreach ( (array) ( $arten[ $k ] ?? array() ) as $x ) { $sae[] = array( $tag, $k, $x['t'] ); } } }
-	if ( $sae ) { $h .= '<div class="mxk-card"><h3>Meine Sätze, Rituale und Handlungen</h3>'; foreach ( array_slice( $sae, 0, 25 ) as $x ) { $h .= '<div class="mxwt-e"><span>' . $typen[ $x[1] ][0] . '</span><div><b>' . esc_html( $typen[ $x[1] ][1] . ' · ' . wp_date( 'j.n.', strtotime( $x[0] . ' 12:00:00' ) ) ) . '</b><p>' . esc_html( $x[2] ) . '</p></div></div>'; } $h .= '</div>'; }
+	if ( $sae && ! $kurz ) { $h .= '<div class="mxk-card"><h3>Meine Sätze, Rituale und Handlungen</h3>'; foreach ( array_slice( $sae, 0, 25 ) as $x ) { $h .= '<div class="mxwt-e"><span>' . $typen[ $x[1] ][0] . '</span><div><b>' . esc_html( $typen[ $x[1] ][1] . ' · ' . wp_date( 'j.n.', strtotime( $x[0] . ' 12:00:00' ) ) ) . '</b><p>' . esc_html( $x[2] ) . '</p></div></div>'; } $h .= '</div>'; }
 	if ( ! empty( $s['hist'] ) ) { $h .= '<h3 class="mxco-h">Frühere Stände</h3>'; foreach ( array_reverse( $s['hist'] ) as $x ) { $h .= '<details class="mxtf-b"><summary>' . esc_html( wp_date( 'j. F Y', (int) $x['ts'] ) ) . '</summary><div class="mxwt-s" style="padding:0 16px 14px">' . wpautop( esc_html( $x['text'] ) ) . '</div></details>'; } }
 	return $h;
 }
