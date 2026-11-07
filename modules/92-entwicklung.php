@@ -566,14 +566,7 @@ function mxen_uebersicht_html() {
 	$nm = mxtf_name(); $paare = mxen_paare_sammeln(); $z = mxen_zahlen( $paare );
 	$off = isset( $_GET['sn'] ) ? absint( $_GET['sn'] ) : 0; $sz = mxen_satz_heute( $off ); $ok = mxen_satz_ok_heute(); $anz = $z['saetze'];
 	$nvor = count( mxen_vor() ); $npa = count( mxen_pa_vor() ); $uS = esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'saetze' ) ) );
-	// Balken: drei Dinge für heute
-	$kt = array(
-		array( '🌟', 'Satz gesagt', 0 === $anz ? 'leer' : ( $ok ? 'ok' : 'offen' ), 0 === $anz ? '○' : ( $ok ? '✅' : 'Jetzt dran' ), 0 === $anz ? $uS : '#mxen-satz' ),
-		array( '💡', 'Vorschläge', ( $nvor + $npa ) > 0 ? 'offen' : 'ok', ( $nvor + $npa ) > 0 ? ( $nvor + $npa ) . ' offen' : '✅', $nvor > 0 ? '#mxen-vor' : $uS ),
-	);
-	$dran = false; $b = '';
-	foreach ( $kt as $x ) { $d = 'offen' === $x[2] && ! $dran; if ( $d ) { $dran = true; } $b .= '<a class="mxen-sz' . ( 'ok' === $x[2] ? ' ok' : '' ) . ( $d ? ' dran' : '' ) . '" href="' . $x[4] . '"><span class="ic">' . $x[0] . '</span><span class="tx">' . esc_html( $x[1] ) . '</span><span class="s">' . esc_html( $x[3] ) . '</span></a>'; }
-	$h = '<div class="mxk-card mxen-st"><h3>🌱 Meine Entwicklung heute</h3><div class="mxen-sr" style="grid-template-columns:repeat(' . count( $kt ) . ',minmax(0,1fr))">' . $b . '</div></div>';
+	$h = '';
 	$h .= mxen_vor_html( true );
 	if ( $npa ) { $h .= mxen_karte_html( '#b8862e', '⚖️ Gefundene Paare', '<p style="margin:0"><b>' . ( 1 === $npa ? '1 Paar wartet' : (int) $npa . ' Paare warten' ) . '</b> auf dein Okay. <a href="' . $uS . '">Ansehen</a></p>' ); }
 	// Satz des Tages
