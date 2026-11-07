@@ -460,6 +460,19 @@ add_action( 'wp_ajax_mxtf_s_fertig', function () {
 	$z['zw'] = 1; $z['n'] = count( $st ); $all[ $id ] = $z; mxtf_sess_save( $all );
 	wp_send_json_success( 1 );
 } );
+// Brücke zum nächsten Schritt: Alma sagt kurz, wo ihr steht (mit dem Satz im Wortlaut) und was jetzt von ihr gebraucht wird; fällt die KI aus, bleibt der feste Text
+function mxtf_bruecke( $s, $z, $st, $i ) {
+	if ( ! function_exists( 'mxw_claude' ) || ! isset( $st[ $i ] ) ) { return ''; }
+	$x = $st[ $i ]; $f = is_array( $z['faden'] ?? null ) ? $z['faden'] : array(); $fz = '';
+	foreach ( array( 'SITUATION' => 'Situation', 'SATZ' => 'Alter Satz', 'HERKUNFT' => 'Herkunft', 'GEFUEHL' => 'Gefühl im Körper', 'NEU' => 'Neuer Satz' ) as $k => $l ) { if ( ! empty( $f[ $k ] ) ) { $fz .= $l . ': ' . $f[ $k ] . "\n"; } }
+	$bis = ''; for ( $k = 0; $k < $i; $k++ ) { $a = trim( (string) ( $z['ans'][ $st[ $k ][0] ] ?? '' ) ); if ( '' !== $a ) { $bis .= '- ' . $st[ $k ][1] . ': ' . mb_strimwidth( $a, 0, 400, ' …' ) . "\n"; } }
+	$p = function_exists( 'mxtf_prog' ) ? mxtf_prog() : array(); $lt = ! empty( $p['taskv'] ) ? trim( (string) ( $p['lasttask'] ?? '' ) ) : '';
+	$sys = 'Du bist Alma, die persönliche Begleiterin von {{NAME}} in der Matrixxer Academy. {{NAME}} startet gerade den nächsten Schritt einer Sitzung und weiß nicht mehr genau, was bisher war und was du jetzt von ihr willst. Schreibe die kurze Einleitung zu diesem Schritt: höchstens 2 bis 3 kurze Sätze, höchstens 60 Wörter, Du-Form, warm und klar, ohne Überschrift und ohne Liste. 1) Sag, wo ihr steht, in ihren Worten: nenne ihren Satz im Wortlaut in Anführungszeichen und was sie bisher erkannt hat. 2) Sag, wozu dieser Schritt dient und was gleich von ihr gebraucht wird. Stelle KEINE Frage und gib keine Anweisung, die Frage des Schritts folgt direkt danach in einer eigenen Nachricht. Erfinde nichts, nutze nur die Angaben unten.';
+	$u = 'THEMA DER SITZUNG: ' . $s['titel'] . "\nNÄCHSTER SCHRITT: " . $x[1] . "\nFRAGE DES SCHRITTS: " . $x[2] . "\n\nROTER FADEN:\n" . $fz . ( '' !== $bis ? "\nBISHER IN DIESER SITZUNG:\n" . $bis : '' ) . ( '' !== $lt ? "\nÜBUNG AUS DER LETZTEN SITZUNG: " . $lt . "\n" : '' );
+	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $u ) ), 400, 'wandel' );
+	$t = ! empty( $r[0] ) ? trim( (string) $r[1] ) : ''; if ( '' === $t || mb_strlen( $t ) < 20 ) { return ''; }
+	return mb_substr( $t, 0, 900 );
+}
 add_action( 'wp_ajax_mxtf_s_start', function () {
 	list( $id, $s, $all ) = mxtf_s_pruefen(); $z = $all[ $id ]; $p = mxtf_prog();
 	if ( empty( $z['zw'] ) ) { wp_send_json_success( 1 ); } // schon gestartet (zum Beispiel doppelt getippt)
@@ -467,7 +480,7 @@ add_action( 'wp_ajax_mxtf_s_start', function () {
 	if ( $z['step'] >= count( $st ) - 1 ) { unset( $z['zw'] ); $all[ $id ] = $z; mxtf_sess_save( $all ); wp_send_json_success( 1 ); }
 	unset( $z['zw'] ); $z['fstale'] = 1; $z['step']++; $z['n'] = count( $st ); $x = $st[ $z['step'] ];
 	$z['msgs'][] = array( 'r' => 's', 't' => 'Schritt ' . ( $z['step'] + 1 ) . ' von ' . count( $st ) . ': ' . $x[1] );
-	$z['msgs'][] = array( 'r' => 'q', 't' => $x[2], 'ts' => time() );
+	$br = $z['step'] > 0 ? mxtf_bruecke( $s, $z, $st, $z['step'] ) : ''; if ( '' !== $br ) { $z['msgs'][] = array( 'r' => 'q', 't' => $br, 'ts' => time() ); } $z['msgs'][] = array( 'r' => 'q', 't' => $x[2], 'ts' => time() );
 	$all[ $id ] = $z; mxtf_sess_save( $all );
 	wp_send_json_success( 1 );
 } );
