@@ -266,7 +266,7 @@ add_filter( 'mxco_tabs', function ( $t ) { if ( mxtf_ok() ) { $t['transformation
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'transformation' === $ans && mxtf_ok() ? mxtf_html( $uid ) : $x; }, 10, 3 );
 
 function mxtf_post_ok() { if ( ! mxtf_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxtf' ); }
-function mxtf_back( $a = array() ) { wp_safe_redirect( mxtf_url( $a ) ); exit; }
+function mxtf_back( $a = array() ) { wp_safe_redirect( mxtf_url( $a ) . ( isset( $a['v'] ) && in_array( $a['v'], array( 'thema', 'weg', 'gedaechtnis', 'themen' ), true ) ? '#mxtf-hub' : '' ) ); exit; }
 
 add_action( 'admin_post_mxtf_save', function () {
 	mxtf_post_ok(); $t = sanitize_key( $_POST['t'] ?? '' ); if ( ! mxtf_thema( $t ) ) { mxtf_back(); }
@@ -489,6 +489,21 @@ function mxtf_pfad() {
 	}
 	return $h;
 }
+function mxtf_themen_inhalt() {
+	$h = '';
+	foreach ( mxtf_themen() as $key => $b ) {
+		if ( 'verankern' === $key ) { continue; }
+		$h .= '<details class="mxtf-b"><summary>' . esc_html( $b[0] ) . '</summary>';
+		foreach ( $b[1] as $slug => $x ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) . '</em>' : '' ) . '</a>' . ( function_exists( 'mxtf_chatlink' ) ? mxtf_chatlink( $slug, $x[0] ) : '' ); }
+		$h .= '</details>';
+	}
+	$e = mxtf_eigene();
+	$h .= '<details class="mxtf-b"><summary>✍️ Eigene Themen</summary>';
+	foreach ( $e as $slug => $name ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $name ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
+	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="padding:12px 16px;border-top:1px solid #e6e0fa"><input type="hidden" name="action" value="mxtf_eigen">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<input type="text" name="name" maxlength="80" placeholder="Neues Thema, zum Beispiel: Mein Umgang mit Ärger" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="mxk-btn mxk-btn2">Thema anlegen</button></form></details>';
+	$h .= '<p style="margin-top:14px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url( array( 'v' => 'glauben' ) ) ) . '">Meine Glaubenssätze</a> ' . mxtf_form( 'mxtf_export', array(), 'Alles als Text laden' ) . '</p>';
+	return $h;
+}
 function mxtf_html( $uid ) {
 	$h = mxtf_css(); $t = isset( $_GET['t'] ) ? sanitize_key( wp_unslash( $_GET['t'] ) ) : ''; $v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : '';
 	$m = isset( $_GET['tm'] ) ? sanitize_key( wp_unslash( $_GET['tm'] ) ) : '';
@@ -501,6 +516,13 @@ function mxtf_html( $uid ) {
 	if ( 'chat' === $v && function_exists( 'mxtf_sitzungen' ) ) {
 		$sz = sanitize_key( wp_unslash( $_GET['sz'] ?? '' ) ); $al = mxtf_sitzungen();
 		if ( isset( $al[ $sz ] ) ) { return $h . $zur . '<div class="mxk-card"><p class="mxk-small">' . esc_html( $al[ $sz ]['modul'] ) . '</p><h3>' . esc_html( $al[ $sz ]['titel'] ) . '</h3></div>' . mxtf_nachlesen_html( $sz, $al[ $sz ], true ) . '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url_sitzung( $sz ) ) . '">Zur Sitzung</a></p>'; }
+	}
+	if ( function_exists( 'mxwt_hub' ) && in_array( $v, array( 'thema', 'weg', 'gedaechtnis', 'themen' ), true ) ) {
+		if ( 'thema' === $v ) { $inh = function_exists( 'mxal_html' ) ? mxal_html() : ''; }
+		elseif ( 'weg' === $v ) { $inh = function_exists( 'mxwt_weg_html' ) ? mxwt_weg_html() : ''; }
+		elseif ( 'gedaechtnis' === $v ) { $inh = mxtf_gedaechtnis_html(); }
+		else { $inh = mxtf_themen_inhalt(); }
+		return $h . mxwt_hub( $v ) . $inh;
 	}
 	if ( 'thema' === $v && function_exists( 'mxal_html' ) ) { return $h . $zur . mxal_html(); }
 	if ( 'weg' === $v && function_exists( 'mxwt_weg_html' ) ) { return $h . $zur . mxwt_weg_html(); }
@@ -551,6 +573,7 @@ function mxtf_html( $uid ) {
 		return $h;
 	}
 
+	if ( function_exists( 'mxwt_hub' ) && function_exists( 'mxtf_weg_start' ) ) { return $h . mxwt_hub( '' ); }
 	$zw = '<details class="mxtf-b"><summary>⚡ Alltagstools</summary><div style="padding:0 12px 12px"><div class="mxtf-hub"><a href="' . esc_url( mxtf_url( array( 't' => 'trigger' ) ) ) . '">⚡ Mich hat etwas getriggert<small>In 30 Sekunden festhalten</small></a><a href="' . esc_url( mxtf_url( array( 't' => 'mini' ) ) ) . '">🌅 Meine 2 Minuten<small>Jeden Tag kurz</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Woran sich ' . esc_html( mxtf_name() ) . ' über dich erinnert<small>Ansehen und ändern</small></a><a href="' . esc_url( mxtf_url( array( 'v' => 'gespraeche' ) ) ) . '">🗂 Meine Gespräche<small>Frühere Gespräche nachlesen</small></a></div>';
 	$tm = mxtf_themen();
 	if ( isset( $tm['verankern'] ) ) {
@@ -569,17 +592,7 @@ function mxtf_html( $uid ) {
 	}
 	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= '<details class="mxtf-b"><summary>📚 Alle Sitzungen und Themen ansehen</summary><div style="padding:0 12px 12px"><p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( mxtf_url( array( 'v' => 'pfad' ) ) ) . '">Alle Sitzungen der Reihe nach</a></p>'; }
 	if ( function_exists( 'mxtf_chatlink' ) && ! function_exists( 'mxwt_start' ) ) { $h .= '<style>a.mxtf-cl{display:block;margin:-4px 0 8px 14px;font-size:13.5px;font-weight:600;color:#5b35d6;text-decoration:none}</style><details class="mxtf-b"><summary>🌱 Ankommen</summary><a class="mxtf-t" href="' . esc_url( mxtf_url_sitzung( 'ankommen' ) ) . '"><span>Wo stehe ich?</span></a>' . mxtf_chatlink( 'ankommen', 'Wo stehe ich?' ) . '</details>'; }
-	foreach ( mxtf_themen() as $key => $b ) {
-		if ( 'verankern' === $key ) { continue; }
-		$h .= '<details class="mxtf-b"><summary>' . esc_html( $b[0] ) . '</summary>';
-		foreach ( $b[1] as $slug => $x ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $x[0] ) . '</span>' . ( $n ? '<em>' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) . '</em>' : '' ) . '</a>' . ( function_exists( 'mxtf_chatlink' ) ? mxtf_chatlink( $slug, $x[0] ) : '' ); }
-		$h .= '</details>';
-	}
-	$e = mxtf_eigene();
-	$h .= '<details class="mxtf-b"><summary>✍️ Eigene Themen</summary>';
-	foreach ( $e as $slug => $name ) { $n = mxtf_zahl( $slug ); $h .= '<a class="mxtf-t" href="' . esc_url( mxtf_url( array( 't' => $slug ) ) ) . '"><span>' . esc_html( $name ) . '</span>' . ( $n ? '<em>' . $n . '</em>' : '' ) . '</a>'; }
-	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="padding:12px 16px;border-top:1px solid #e6e0fa"><input type="hidden" name="action" value="mxtf_eigen">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . '<input type="text" name="name" maxlength="80" placeholder="Neues Thema, zum Beispiel: Mein Umgang mit Ärger" style="width:100%;box-sizing:border-box;margin-bottom:8px"><button class="mxk-btn mxk-btn2">Thema anlegen</button></form></details>';
-	$h .= '<p style="margin-top:14px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtf_url( array( 'v' => 'glauben' ) ) ) . '">Meine Glaubenssätze</a> ' . mxtf_form( 'mxtf_export', array(), 'Alles als Text laden' ) . '</p>';
+	$h .= mxtf_themen_inhalt();
 	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= '</div></details>'; }
 	return $h;
 }

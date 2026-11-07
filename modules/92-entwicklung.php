@@ -31,6 +31,7 @@ function mxen_add( $k, $text, $quelle = 'selbst', $anlass = '', $neu_teil = '' )
 // Nichts wird ungefragt eingetragen. Gespeichert in mxen_vor, abgelehnte Texte in mxen_vor_abg.
 // ---------------------------------------------------------------------------
 function mxen_vor_punkte() { return array( 'tragsatz', 'staerken' ); }
+function mxen_u( $a = array() ) { return mxtf_url( $a ) . '#mxtf-hub'; }
 function mxen_vor() { $d = get_user_meta( get_current_user_id(), 'mxen_vor', true ); return is_array( $d ) ? $d : array(); }
 function mxen_vor_save( $l ) { update_user_meta( get_current_user_id(), 'mxen_vor', array_values( array_slice( $l, -120 ) ) ); }
 function mxen_norm( $t ) { $t = mb_strtolower( (string) $t ); return trim( preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $t ) ); }
@@ -97,7 +98,7 @@ function mxen_vor_html( $voll = true ) {
 	$l = mxen_vor(); $P = mxen_punkte(); $neu = array(); $alt = array();
 	foreach ( array_reverse( $l ) as $v ) { if ( isset( $P[ $v['k'] ] ) ) { if ( 'alt' === ( $v['q'] ?? '' ) ) { $alt[] = $v; } else { $neu[] = $v; } } }
 	$n = count( $neu ) + count( $alt ); if ( ! $n ) { return ''; }
-	if ( ! $voll ) { return '<div class="mxk-card" style="border-left:4px solid #c9a13b"><p style="margin:0">💡 <b>' . ( 1 === $n ? '1 Vorschlag wartet' : (int) $n . ' Vorschläge warten' ) . '</b> auf dein Okay. <a href="' . esc_url( mxtf_url( array( 'v' => 'weg', 'wt' => 'ziel' ) ) ) . '">Ansehen</a></p></div>'; }
+	if ( ! $voll ) { return '<div class="mxk-card" style="border-left:4px solid #c9a13b"><p style="margin:0">💡 <b>' . ( 1 === $n ? '1 Vorschlag wartet' : (int) $n . ' Vorschläge warten' ) . '</b> auf dein Okay. <a href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'ziel' ) ) ) . '">Ansehen</a></p></div>'; }
 	$h = '';
 	if ( $neu ) { $h .= '<div class="mxk-card" style="border-left:4px solid #c9a13b"><h3>💡 Vorschläge von ' . esc_html( mxtf_name() ) . '</h3><p class="mxk-small" style="margin:0 0 4px">Tippe auf Übernehmen, dann steht es bei dir. Den Text kannst du vorher ändern.</p>' . implode( '', array_map( 'mxen_vor_zeile', $neu ) ) . '</div>'; }
 	if ( $alt ) { $h .= '<details class="mxk-card" style="border-left:4px solid #c9a13b"' . ( $neu ? '' : ' open' ) . '><summary><b>🕰 Aus früheren Sitzungen (' . count( $alt ) . ')</b></summary><p class="mxk-small" style="margin:6px 0 4px">Das hast du bisher gesagt. Übernimm, was dich tragen soll, und verwirf den Rest.</p>' . implode( '', array_map( 'mxen_vor_zeile', $alt ) ) . '</details>'; }
@@ -157,7 +158,7 @@ function mxen_punkte_leiste( $wt ) {
 	$h = '<div class="mxen-g g4 klein">';
 	foreach ( $P as $k => $x ) {
 		$an = $k === $pk; $a = array( 'v' => 'weg', 'wt' => $ziel ); if ( ! ( 'verlauf' === $wt && $an ) ) { $a['wp'] = $k; }
-		$h .= '<a class="mxen-k' . ( $an ? ' on' : '' ) . '" href="' . esc_url( mxtf_url( $a ) ) . '"><i>' . $x[0] . '</i><span>' . esc_html( $kurz[ $k ] ) . '</span></a>';
+		$h .= '<a class="mxen-k' . ( $an ? ' on' : '' ) . '" href="' . esc_url( mxen_u( $a ) ) . '"><i>' . $x[0] . '</i><span>' . esc_html( $kurz[ $k ] ) . '</span></a>';
 	}
 	return $h . '</div>';
 }
@@ -168,13 +169,13 @@ function mxen_text_html( $v ) {
 }
 function mxen_kachel_reihe( $items, $aktiv, $key, $basis, $cls = '' ) {
 	$h = '<div class="mxen-g g4 ' . esc_attr( $cls ) . '">';
-	foreach ( $items as $k => $x ) { $h .= '<a class="mxen-k' . ( $k === $aktiv ? ' on' : '' ) . '" href="' . esc_url( mxtf_url( array_merge( $basis, array( $key => $k ) ) ) ) . '"><i>' . $x[0] . '</i><span>' . esc_html( $x[1] ) . '</span></a>'; }
+	foreach ( $items as $k => $x ) { $h .= '<a class="mxen-k' . ( $k === $aktiv ? ' on' : '' ) . '" href="' . esc_url( mxen_u( array_merge( $basis, array( $key => $k ) ) ) ) . '"><i>' . $x[0] . '</i><span>' . esc_html( $x[1] ) . '</span></a>'; }
 	return $h . '</div>';
 }
 function mxen_html() {
 	$P = mxen_punkte(); $pk = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : 'zukunft'; if ( ! isset( $P[ $pk ] ) ) { $pk = 'zukunft'; }
 	$kurz = array( 'zukunft' => 'Zukunftsversion', 'version' => 'Andere Version', 'staerken' => 'Stärken', 'tragsatz' => 'Tragende Sätze' ); $it = array(); foreach ( $P as $k => $x ) { $it[ $k ] = array( $x[0], $kurz[ $k ] ); }
-	$h = mxen_karte() . '<div class="mxk-card"><h3>🧭 Wo will ich nach dem Kurs stehen?</h3><p class="mxk-small" style="margin:0">Du kannst jeden Punkt selbst schreiben oder ändern, ' . esc_html( mxtf_name() ) . ' trägt ihn auch mit dir ein. Jede Änderung bleibt mit Datum erhalten.</p></div>';
+	$h = '<div class="mxk-card"><h3>🧭 Wo will ich nach dem Kurs stehen?</h3><p class="mxk-small" style="margin:0">Du kannst jeden Punkt selbst schreiben oder ändern, ' . esc_html( mxtf_name() ) . ' trägt ihn auch mit dir ein. Jede Änderung bleibt mit Datum erhalten.</p></div>';
 	$x = $P[ $pk ]; $a = mxen_aktuell( $pk ); $l = mxen_daten()[ $pk ] ?? array();
 	$h .= '<div class="mxk-card"><h3>' . $x[0] . ' ' . esc_html( $x[1] ) . '</h3><p class="mxk-small">' . esc_html( $x[2] ) . '</p>'
 		. ( $a ? '<p class="mxk-small" style="margin:0 0 6px">Stand: ' . esc_html( wp_date( 'j. F Y', (int) ( $a['bt'] ?? $a['ts'] ) ) ) . ( ! empty( $a['a'] ) ? ' · ' . esc_html( $a['a'] ) : '' ) . '</p>' : '<p class="mxk-small">Noch nichts eingetragen.</p>' )

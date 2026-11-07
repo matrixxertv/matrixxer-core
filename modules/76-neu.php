@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-07' => array(
+			array( 'neu', '<b>Wandel: vier Kacheln statt Zwischenseiten</b>: Alma sprechen, Entwicklung, Alma weiß und Themen stehen nebeneinander. Tippst du eine an, erscheint der Inhalt direkt darunter, nochmal tippen schließt ihn wieder.' ),
 			array( 'neu', '<b>Meine Entwicklung: Alma schlägt vor, du bestätigst</b>: Neue tragende Sätze und Stärken aus Gesprächen und Sitzungen legt Alma als Vorschlag bereit. Du übernimmst sie mit einem Tipp (vorher änderbar) oder verwirfst sie. Am Ende einer Sitzung fragt Alma noch einmal nach. Frühere Sätze und Erfolge aus bisherigen Sitzungen, „Meine Tage“ und dem Klartraum-Unterricht liegen einmalig als Vorschläge bereit.' ),
 			array( 'neu', '<b>Meine Entwicklung: Leiste bleibt sichtbar</b>: Zukunftsversion, Andere Version, Stärken und Tragende Sätze stehen jetzt bei jedem Reiter. Im „Mein Verlauf“ filterst du damit nach einem Punkt, und neu Dazugekommenes steht im Verlauf vorn.' ),
 		),

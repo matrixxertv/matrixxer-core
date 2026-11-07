@@ -137,6 +137,15 @@ function mxwt_start() {
 		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'weg' ) ) ) . '">🌱 Meine Entwicklung<small>' . ( $n ? 'Heute ' . (int) $n . ' festgehalten' : 'Wo ich stehe, meine Tage, meine Sätze' ) . '</small></a>'
 		. '<a href="' . esc_url( mxtf_url( array( 'v' => 'gedaechtnis' ) ) ) . '">🧠 Was Alma über mich weiß<small>Ansehen und ändern</small></a></div>';
 }
+// Wandel-Startseite: Mein Weg, dann vier Kacheln nebeneinander. Der Inhalt der gewählten Kachel erscheint direkt darunter (nochmal tippen = zu).
+function mxwt_hub( $aktiv = '' ) {
+	$K = array( 'thema' => array( '💬', 'Alma sprechen' ), 'weg' => array( '🌱', 'Entwicklung' ), 'gedaechtnis' => array( '🧠', 'Alma weiß' ), 'themen' => array( '📚', 'Themen' ) );
+	$h = '<style>.mxhub-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px;scroll-margin-top:80px}.mxhub-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:78px;padding:10px 4px;border-radius:16px;background:#120c2e;color:#fff!important;text-decoration:none!important;text-align:center;box-sizing:border-box}.mxhub-k i{font-style:normal;font-size:24px;line-height:1}.mxhub-k span{font-size:13px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}.mxhub-k.on{background:linear-gradient(135deg,#7c4dff,#4b2fd0)}@media(max-width:420px){.mxhub-k{min-height:72px}.mxhub-k span{font-size:11px}}</style>';
+	if ( function_exists( 'mxtf_weg_start' ) ) { $h .= mxtf_weg_start(); }
+	$h .= ( function_exists( 'mxen_karte' ) ? mxen_karte() : '' ) . ( 'weg' !== $aktiv && function_exists( 'mxen_vor_hinweis' ) ? mxen_vor_hinweis() : '' ) . '<div class="mxhub-g" id="mxtf-hub">';
+	foreach ( $K as $k => $x ) { $an = $k === $aktiv; $h .= '<a class="mxhub-k' . ( $an ? ' on' : '' ) . '" href="' . esc_url( $an ? mxtf_url() . '#mxtf-hub' : mxtf_url( array( 'v' => $k ) ) . '#mxtf-hub' ) . '"><i>' . $x[0] . '</i><span>' . esc_html( $x[1] ) . '</span></a>'; }
+	return $h . '</div>';
+}
 function mxwt_css() { return '<style>.mxwt-e{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #e6e0fa}.mxwt-e:first-of-type{border-top:0}.mxwt-e>span{flex:none;font-size:20px;line-height:1.3}.mxwt-e>div{flex:1;min-width:0}.mxwt-e b{display:block;font-size:13px;color:#5a567a}.mxwt-e p{margin:2px 0 0}.mxwt-e form{margin:0}.mxwt-e button{border:0;background:none;color:#8a63ff;cursor:pointer;min-height:36px;min-width:36px;font-size:15px}.mxwt-f label{display:block;margin:10px 0 4px;font-weight:600}.mxwt-f select,.mxwt-f input,.mxwt-f textarea{width:100%;box-sizing:border-box;font-size:16px}.mxwt-s p{margin:0 0 12px;line-height:1.55}.mxwt-s h4{margin:14px 0 4px}</style>'; }
 function mxwt_tage_html() {
 	$typen = mxwt_typen(); $d = mxwt_tage();
@@ -168,7 +177,7 @@ function mxwt_weg_html() {
 	if ( function_exists( 'mxen_alt_sammeln' ) ) { mxen_alt_sammeln(); }
 	$wp = isset( $_GET['wp'] ) ? sanitize_key( wp_unslash( $_GET['wp'] ) ) : ''; $basis = array( 'v' => 'weg' );
 	if ( in_array( $t, array( 'ziel', 'verlauf' ), true ) && function_exists( 'mxen_punkte' ) && isset( mxen_punkte()[ $wp ] ) ) { $basis['wp'] = $wp; }
-	$h = ( function_exists( 'mxen_css' ) ? mxen_css() : '' ) . '<div class="mxk-card"><h3>🌱 Meine Entwicklung</h3><p class="mxk-small" style="margin:0">Alles, was ' . esc_html( mxtf_name() ) . ' für dich festhält, an einem Ort.</p></div>';
+	$h = ( function_exists( 'mxen_css' ) ? mxen_css() : '' );
 	if ( function_exists( 'mxen_kachel_reihe' ) ) { $h .= mxen_kachel_reihe( $T, $t, 'wt', $basis ); }
 	if ( function_exists( 'mxen_punkte_leiste' ) ) { $h .= mxen_punkte_leiste( $t ); }
 	if ( function_exists( 'mxen_vor_html' ) ) { $h .= mxen_vor_html( in_array( $t, array( 'ziel', 'verlauf' ), true ) ); }
