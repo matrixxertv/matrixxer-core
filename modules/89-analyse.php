@@ -103,9 +103,9 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
 	}
 	// Traumjournal
 	if ( function_exists( 'mxtr_t' ) ) {
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, stimmung, tags, essenz, text, eindruck FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT 40', $uid, $von ) );
-		if ( $E( 'traum' ) && $rows ) { $o[] = 'TRAUMJOURNAL (' . count( $rows ) . ' Einträge; Art, Klarheit 1-5, Tags, Eindrücke, Schlaf):'; $arten = function_exists( 'mxtr_arten' ) ? mxtr_arten() : array();
-			foreach ( $rows as $r ) { $ein = function_exists( 'mxtr_eindruck_lesen' ) ? mxtr_eindruck_lesen( $r->eindruck ) : array(); $o[] = '- ' . $r->tag . ' ' . ( $arten[ $r->art ] ?? $r->art ) . ( $r->klarheit ? ' Klarheit ' . $r->klarheit : '' ) . ( $r->tags ? ' [' . $r->tags . ']' : '' ) . ( $r->essenz ? ' Essenz ' . $r->essenz : '' ) . ( $ein ? ' Eindruck/Schlaf: ' . mxan_kurz( wp_json_encode( $ein, JSON_UNESCAPED_UNICODE ), 260 ) : '' ) . ( '' !== trim( (string) $r->text ) ? ' | ' . mxan_kurz( $r->text, 300 ) : '' ); } }
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, stimmung, tags, essenz, text, eindruck FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT ' . ( $nur_neu ? 40 : 150 ), $uid, $nur_neu ? $von : '2000-01-01' ) ); // alle bisherigen Träume (die neuesten ausführlich, ältere kürzer)
+		if ( $E( 'traum' ) && $rows ) { $zt_n = 0; $o[] = 'TRAUMJOURNAL (' . count( $rows ) . ' Einträge; Art, Klarheit 1-5, Tags, Eindrücke, Schlaf):'; $arten = function_exists( 'mxtr_arten' ) ? mxtr_arten() : array();
+			foreach ( $rows as $r ) { $zt_n++; $ein = function_exists( 'mxtr_eindruck_lesen' ) ? mxtr_eindruck_lesen( $r->eindruck ) : array(); $o[] = '- ' . $r->tag . ' ' . ( $arten[ $r->art ] ?? $r->art ) . ( $r->klarheit ? ' Klarheit ' . $r->klarheit : '' ) . ( $r->tags ? ' [' . $r->tags . ']' : '' ) . ( $r->essenz ? ' Essenz ' . $r->essenz : '' ) . ( $ein ? ' Eindruck/Schlaf: ' . mxan_kurz( wp_json_encode( $ein, JSON_UNESCAPED_UNICODE ), 260 ) : '' ) . ( '' !== trim( (string) $r->text ) ? ' | ' . mxan_kurz( $r->text, $zt_n <= 25 ? 450 : 140 ) : '' ); } }
 		$vs = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT 20', $uid, $von ) );
 		if ( $E( 'vors' ) && $vs ) { $o[] = 'INTENTIONEN FÜR DIE NACHT:'; foreach ( $vs as $r ) { $o[] = '- ' . $r->tag . ' ' . $r->art . ': ' . mxan_kurz( $r->text, 160 ); } }
 	}
@@ -224,7 +224,7 @@ function mxan_al_daten( $uid ) {
 	$q = mxan_al_einst( $uid ); if ( ! $q ) { return ''; }
 	$key = 'mxan_al_' . $uid . '_' . substr( md5( implode( ',', $q ) . current_time( 'Y-m-d H' ) ), 0, 10 ); $c = get_transient( $key ); if ( is_string( $c ) ) { return $c; }
 	$erl = array(); foreach ( array_keys( mxan_quellen() ) as $k ) { $erl[ $k ] = in_array( $k, $q, true ); }
-	$t = mxan_sammeln( $uid, true, $erl ); $t = function_exists( 'mb_substr' ) ? mb_substr( $t, 0, 40000 ) : substr( $t, 0, 40000 );
+	$t = mxan_sammeln( $uid, true, $erl ); $t = function_exists( 'mb_substr' ) ? mb_substr( $t, 0, 70000 ) : substr( $t, 0, 70000 );
 	if ( ! empty( $erl['lb_zyklus'] ) && function_exists( 'mxtb_phase' ) ) {
 		$ph = mxtb_phase( current_time( 'Y-m-d' ) ); $fach = function_exists( 'mxtb_phase_fach' ) ? mxtb_phase_fach() : array();
 		if ( is_array( $ph ) && ! empty( $ph['phase'] ) ) { $t .= "\nHEUTE: Zyklusphase " . ( $fach[ $ph['phase'] ] ?? $ph['phase'] ) . ', Zyklustag ' . (int) ( $ph['tag'] ?? 0 ); }
