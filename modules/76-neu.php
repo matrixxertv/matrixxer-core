@@ -290,5 +290,6 @@ add_action( 'wp_ajax_mxnw_gesehen', function () {
 add_filter( 'the_content', function ( $c ) {
 	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! in_the_loop() || ! is_main_query() || ! is_user_logged_in() ) { return $c; }
 	if ( ! empty( $_GET['ansicht'] ) || ! empty( $_GET['bereich'] ) ) { return $c; }
+	if ( function_exists( 'mxa_start_neu' ) ) { return $c; } // Funktionen & Neues stehen oben im Kopf der Startseite
 	return $c . '<div style="max-width:1040px;margin:26px auto 0">' . mxnw_html() . '</div>';
 }, 98 );
