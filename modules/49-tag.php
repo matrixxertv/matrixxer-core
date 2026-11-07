@@ -57,7 +57,7 @@ function mxtg_serie( $uid ) {
 function mxtg_zaehler_heute( $slugs ) {
 	if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_stand' ) ) { return null; }
 	$uid = get_current_user_id(); $da = false; $ok = false;
-	foreach ( $slugs as $s ) { $c = mxz_c( $s ); if ( ! $c ) { continue; } $da = true; $st = mxz_stand( $uid, $c ); if ( (int) $st['heute'] > 0 ) { $ok = true; } }
+	foreach ( $slugs as $s ) { $c = mxz_c( $s ); if ( ! $c ) { continue; } $da = true; $st = mxz_stand( $uid, $c ); $zl = ( 'tipp' === $c['art'] && function_exists( 'mxz_ziel' ) ) ? (int) mxz_ziel( $uid, $c ) : 0; if ( $zl > 0 ? (int) $st['heute'] >= $zl : (int) $st['heute'] > 0 ) { $ok = true; } }
 	return $da ? $ok : null;
 }
 // Schritte des Check-ins (haken sich von selbst ab): [ Titel, erledigt, Link, Kurzname ]

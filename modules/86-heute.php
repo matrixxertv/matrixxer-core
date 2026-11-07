@@ -379,7 +379,7 @@ add_action( 'admin_post_mxht_einst', function () {
 	$an = isset( $_POST['an'] ) && is_array( $_POST['an'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['an'] ) ) : array();
 	$s = array(); $g = array(); $d = array();
 	foreach ( mxht_items_roh( $uid ) as $x ) { $sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid ) { continue; } $s[ $sid ] = in_array( $sid, $an, true ) ? 1 : 0; $g[ $sid ] = (string) $x['g']; $d[ $sid ] = empty( $x['aus'] ) ? 1 : 0; }
-	if ( function_exists( 'mxz_c' ) && function_exists( 'mxz_ziel_wahl' ) ) { foreach ( array( 'atem', 'meditation' ) as $zs ) { $cz = mxz_c( $zs ); if ( $cz && isset( $_POST[ 'ziel_' . $zs ] ) ) { $zm = (int) $_POST[ 'ziel_' . $zs ]; if ( in_array( $zm, mxz_ziel_wahl( $cz ), true ) ) { update_user_meta( $uid, 'mxz_ziel_' . $zs, $zm ); } } } }
+	if ( function_exists( 'mxz_c' ) && function_exists( 'mxz_ziel_wahl' ) ) { foreach ( array( 'atem', 'meditation', 'reality', 'bewusst', 'dankbarkeit' ) as $zs ) { $cz = mxz_c( $zs ); if ( $cz && isset( $_POST[ 'ziel_' . $zs ] ) ) { $zm = (int) $_POST[ 'ziel_' . $zs ]; if ( in_array( $zm, mxz_ziel_wahl( $cz ), true ) ) { update_user_meta( $uid, 'mxz_ziel_' . $zs, $zm ); } } } }
 	$alt = get_user_meta( $uid, 'mxht_sel', true ); // Punkte, die heute nicht in der Liste sind, behalten ihre Wahl
 	if ( is_array( $alt ) ) { foreach ( (array) ( $alt['s'] ?? array() ) as $k => $v ) { if ( ! isset( $s[ $k ] ) ) { $s[ $k ] = (int) $v; $g[ $k ] = (string) ( $alt['g'][ $k ] ?? '' ); $d[ $k ] = (int) ( $alt['d'][ $k ] ?? 1 ); } } }
 	update_user_meta( $uid, 'mxht_sel', array( 's' => $s, 'g' => $g, 'd' => $d, 'ts' => time() ) );
@@ -401,10 +401,10 @@ function mxht_einst_html( $uid ) {
 			$an = isset( $w[ $sid ] ) ? (bool) $w[ $sid ] : empty( $x['aus'] );
 			$h .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $sid ) . '"' . ( $an ? ' checked' : '' ) . '><span>' . esc_html( $x['sl'] ?? $x['t'] ) . ( ! empty( $x['aus'] ) && ! isset( $w[ $sid ] ) ? ' <small>(neu)</small>' : '' ) . '</span></label>';
 		}
-		if ( 'Relax' === $g && function_exists( 'mxz_c' ) && function_exists( 'mxz_ziel' ) && function_exists( 'mxz_ziel_wahl' ) ) {
-			foreach ( array( 'atem' => 'Atmen', 'meditation' => 'Meditieren' ) as $zs => $zn ) {
-				$cz = mxz_c( $zs ); if ( ! $cz || 'minuten' !== $cz['art'] ) { continue; } $cur = (int) mxz_ziel( $uid, $cz ); $op = '';
-				foreach ( mxz_ziel_wahl( $cz ) as $m ) { $op .= '<option value="' . (int) $m . '"' . ( $cur === (int) $m ? ' selected' : '' ) . '>' . ( $m ? (int) $m . ' Min. pro Tag' : 'Kein Ziel' ) . '</option>'; }
+		if ( in_array( $g, array( 'Relax', 'Zähler' ), true ) && function_exists( 'mxz_c' ) && function_exists( 'mxz_ziel' ) && function_exists( 'mxz_ziel_wahl' ) ) {
+			foreach ( ( 'Relax' === $g ? array( 'atem' => 'Atmen', 'meditation' => 'Meditieren' ) : array( 'reality' => 'Reality Check', 'bewusst' => 'Bewusst werden', 'dankbarkeit' => 'Dankbarkeit' ) ) as $zs => $zn ) {
+				$cz = mxz_c( $zs ); if ( ! $cz || ! in_array( $cz['art'], array( 'minuten', 'tipp' ), true ) ) { continue; } $cur = (int) mxz_ziel( $uid, $cz ); $op = '';
+				foreach ( mxz_ziel_wahl( $cz ) as $m ) { $op .= '<option value="' . (int) $m . '"' . ( $cur === (int) $m ? ' selected' : '' ) . '>' . ( $m ? (int) $m . ( 'minuten' === $cz['art'] ? ' Min. pro Tag' : ' Mal pro Tag' ) : 'Kein Ziel' ) . '</option>'; }
 				$h .= '<label class="mxht-ziel"><span>🎯 Mein Tagesziel für ' . esc_html( $zn ) . '</span><select name="ziel_' . esc_attr( $zs ) . '" style="font-size:16px">' . $op . '</select></label>';
 			}
 		}
