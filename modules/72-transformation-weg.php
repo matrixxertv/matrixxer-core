@@ -77,7 +77,25 @@ function mxtf_loes_hinweis( $key ) {
 	return isset( $z[ $key ] ) ? $z[ $key ] . $kasten . $anpassen : '';
 }
 
+// Sätze im Wortlaut zeigen: Steht in einem Schritt „der Satz“, bekommt Nicki den konkreten Satz aus ihrem roten Faden darunter (die letzte Sitzung kann lange her sein)
+function mxtf_satz_alt( $z ) {
+	$f = is_array( $z['faden'] ?? null ) ? $z['faden'] : array();
+	return array( 'satz' => trim( (string) ( $f['SATZ'] ?? '' ) ), 'neusatz' => trim( (string) ( $f['NEU'] ?? '' ) ) );
+}
 function mxtf_schritte( $s, $wdh = false, $alt = array() ) {
+	$st = mxtf_schritte_roh( $s, $wdh, $alt );
+	$sa = trim( (string) ( $alt['satz'] ?? '' ) ); $sn = trim( (string) ( $alt['neusatz'] ?? '' ) );
+	if ( '' === $sa && '' === $sn ) { return $st; }
+	foreach ( $st as $k => $x ) {
+		$t = (string) $x[2]; $typ = (string) ( $x[3] ?? '' );
+		if ( 'gedanke' === $typ || 'neu' === $typ ) { continue; }
+		if ( '' !== $sa && 'tun' !== $typ && preg_match( '/\b(den|diesen|dieser|diesem|dem|der|zum) (alten |alte )?Satz\b|alte Satz\b/u', $t ) && false === mb_strpos( $t, $sa ) ) { $t .= "\n\n📌 Dein alter Satz: „" . $sa . "“"; }
+		if ( '' !== $sn && 'tun' === $typ && false === mb_strpos( $t, $sn ) ) { $t .= "\n\n📌 Dein neuer Satz: „" . $sn . "“"; }
+		$st[ $k ][2] = $t;
+	}
+	return $st;
+}
+function mxtf_schritte_roh( $s, $wdh = false, $alt = array() ) {
 	if ( 'ankommen' === $s['id'] ) {
 		return array(
 			array( 'a0', 'Ankommen', "Schön, dass du hier bist. Das hier ist dein Weg: Schritt für Schritt, in deinem Tempo, und ich bin bei jedem Schritt dabei.\n\nZuerst: Nimm drei langsame Atemzüge, lang ausatmen. Dann erzähl mir in deinen Worten: Was ist los? Wie geht es dir, und was hat dich hierhergebracht?", 'sit' ),
@@ -317,7 +335,18 @@ function mxtf_sitzung_html( $id ) {
 	$z = $all[ $id ];
 	// Rückblick seit der letzten Sitzung: einmal, beim bewussten Beginn der Sitzung
 	if ( function_exists( 'mxsr_sitzung' ) && isset( $_GET['los'] ) && empty( $z['gest'] ) && empty( $z['rb'] ) && ! array_filter( (array) $z['msgs'], function ( $m ) { return 'u' === ( $m['r'] ?? '' ); } ) ) { $z = mxsr_sitzung( $z, $s['titel'] ); $all[ $id ] = $z; mxtf_sess_save( $all ); }
-	$st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) );
+	// Wiedereinstieg: Wird eine laufende Sitzung nach mindestens 20 Stunden wieder geöffnet, gibt es einmal pro Tag einen kurzen Rückblick auf das Neue seit dem letzten Mal
+	if ( function_exists( 'mxsr_erzeugen' ) && function_exists( 'mxsr_u_ts' ) && empty( $z['gest'] ) && ( $zu = mxsr_u_ts( $z['msgs'] ) ) && ( time() - $zu ) >= 20 * HOUR_IN_SECONDS && ( $z['rbd'] ?? '' ) !== current_time( 'Y-m-d' ) ) {
+		$z['rbd'] = current_time( 'Y-m-d' ); $rt = mxsr_erzeugen( get_current_user_id(), 'alma', 'Wiedereinstieg in die Sitzung „' . $s['titel'] . '“', 'sitzung' );
+		if ( '' !== $rt ) {
+			$z['rbt'] = $rt; $neu = array(); $n = count( $z['msgs'] );
+			foreach ( $z['msgs'] as $k => $m ) { if ( $k === $n - 1 && 'q' === ( $m['r'] ?? '' ) ) { $neu[] = array( 'r' => 'q', 't' => $rt, 'ts' => time() ); } $neu[] = $m; }
+			if ( count( $neu ) === $n ) { $neu[] = array( 'r' => 'q', 't' => $rt, 'ts' => time() ); }
+			$z['msgs'] = $neu;
+		}
+		$all[ $id ] = $z; mxtf_sess_save( $all );
+	}
+	$st = mxtf_schritte( $s, $z['wdh'], array_merge( array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ), mxtf_satz_alt( $z ) ) );
 	$nn = count( $st ); $ak = max( 0, min( (int) $z['step'], $nn - 1 ) );
 	// Schrittzahl nachziehen, falls sich der Ablauf seit dem Start der Sitzung geaendert hat (sonst fehlt der Weiter-Knopf)
 	if ( (int) $z['n'] !== $nn || (int) $z['step'] !== $ak ) { $z['n'] = $nn; $z['step'] = $ak; $all[ $id ] = $z; mxtf_sess_save( $all ); }
@@ -391,7 +420,7 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 	list( $id, $s, $all ) = mxtf_s_pruefen(); $z = $all[ $id ]; $p = mxtf_prog();
 	$q = trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
 	$q = mb_substr( $q, 0, 3000 );
-	$st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) ); $i = min( $z['step'], count( $st ) - 1 ); $step = $st[ $i ];
+	$st = mxtf_schritte( $s, $z['wdh'], array_merge( array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ), mxtf_satz_alt( $z ) ) ); $i = min( $z['step'], count( $st ) - 1 ); $step = $st[ $i ];
 	unset( $z['zw'] ); $z['msgs'][] = array( 'r' => 'u', 't' => $q, 'ts' => time() ); $key = $step[0]; $z['ans'][ $key ] = trim( ( $z['ans'][ $key ] ?? '' ) . "\n" . $q );
 	if ( 0 === $i || $i >= count( $st ) - 1 ) { $num = mxtf_zahl_aus( $q ); if ( $num ) { if ( 0 === $i && ! $z['vor'] ) { $z['vor'] = $num; } if ( $i >= count( $st ) - 1 ) { $z['nach'] = $num; } } }
 	$msgs = function_exists( 'mxzt_msgs' ) ? mxzt_msgs( array_slice( $z['msgs'], 0, -1 ), 40 ) : array();
@@ -401,6 +430,7 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 		. 'Dein Auftrag in diesem Schritt: Reagiere ehrlich auf ihre Antwort. Stelle genau eine gezielte Nachfrage, prüfe, was nicht stimmt, widersprich mit Gründen, benenne echte Stärken mit Beleg, und hilf ihr, diesen Schritt wirklich zu Ende zu bringen (zum Beispiel einen Satz genau zu formulieren, die Herkunft zu finden, einen neuen ehrlichen Satz zu finden). ' . ( $s['fokus'] ?? '' ) . "\nWenn der Schritt für sie erledigt ist, setze in eine eigene letzte Zeile genau [WEITER] (nur dann, nicht zu früh; in der Regel erst nach mindestens einer Rückfrage). Wenn sie sagt, dass sie zu diesem Thema kein Problem hat, frage einmal kurz nach, ob das wirklich so ist, und wenn es für sie stimmt, bestätige es freundlich und setze in eine eigene Zeile [ABHAKEN]. Im Schritt 'Abschluss' fasse kurz zusammen, was sie erkannt hat, und nenne den neuen Satz und die Aufgabe. Wenn du [WEITER] setzt, sag in einem Satz, dass sie unten auf „Schritt abschließen“ tippen kann; im letzten Schritt sag, dass die Sitzung geschafft ist und sie unten abschließen kann.";
 	if ( 'tun' === $step[3] ) { $sys .= "\nIn diesem Schritt legt ihr die kleine Übung bis zur nächsten Sitzung fest. Halte sie konkret und klein (ein bis zwei Sätze, in wenigen Minuten machbar). Sobald die Übung steht, schreibe sie am Ende deiner Antwort in einer eigenen Zeile, die genau so beginnt: ÜBUNG: und dann die Übung in einem klaren Satz. Wenn noch nicht klar ist, was sie machen will, lass die ÜBUNG-Zeile weg und hilf ihr weiter."; }
 	$sys .= mxtf_loes_hinweis( $step[0] );
+	$sys .= "\nSÄTZE IMMER IM WORTLAUT: {{NAME}} erinnert sich oft nicht mehr, welcher Satz gemeint ist, denn die letzte Sitzung kann Tage her sein. Nennst du ihren alten Satz, ihren Glaubenssatz oder ihren neuen Satz, zitiere ihn immer wörtlich in Anführungszeichen („…“) und sag in wenigen Worten, woher er kommt. Schreibe nie nur „der Satz“ oder „dein Satz“, ohne ihn auszuschreiben.";
 	if ( function_exists( 'mxsr_sitzung_prompt' ) ) { $sys .= mxsr_sitzung_prompt( $z ); }
 	$bisher = ''; for ( $k = 0; $k < $i; $k++ ) { $a = trim( (string) ( $z['ans'][ $st[ $k ][0] ] ?? '' ) ); if ( '' !== $a ) { $bisher .= ( $k + 1 ) . '. ' . $st[ $k ][1] . ': ' . mb_strimwidth( $a, 0, 700, ' …' ) . "\n"; } }
 	if ( '' !== $bisher ) { $sys .= "\n\nWAS SIE IN DEN BISHERIGEN SCHRITTEN DIESER SITZUNG GESAGT HAT (ihre eigenen Worte aus früheren Schritten; nutze sie, widersprich ihnen nicht und frage nichts doppelt):\n" . $bisher; }
@@ -416,7 +446,7 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 } );
 add_action( 'wp_ajax_mxtf_s_weiter', function () {
 	list( $id, $s, $all ) = mxtf_s_pruefen(); $z = $all[ $id ]; $p = mxtf_prog();
-	$st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) );
+	$st = mxtf_schritte( $s, $z['wdh'], array_merge( array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ), mxtf_satz_alt( $z ) ) );
 	if ( $z['step'] >= count( $st ) - 1 ) { wp_send_json_error( 'Das war der letzte Schritt.' ); }
 	unset( $z['zw'] ); $z['fstale'] = 1; $z['step']++; $x = $st[ $z['step'] ]; $titel = 'Schritt ' . ( $z['step'] + 1 ) . ' von ' . count( $st ) . ': ' . $x[1];
 	$z['msgs'][] = array( 'r' => 's', 't' => $titel ); $z['msgs'][] = array( 'r' => 'q', 't' => $x[2], 'ts' => time() ); $all[ $id ] = $z; mxtf_sess_save( $all );
@@ -424,7 +454,7 @@ add_action( 'wp_ajax_mxtf_s_weiter', function () {
 } );
 add_action( 'wp_ajax_mxtf_s_fertig', function () {
 	list( $id, $s, $all ) = mxtf_s_pruefen(); $z = $all[ $id ]; $p = mxtf_prog();
-	$st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) );
+	$st = mxtf_schritte( $s, $z['wdh'], array_merge( array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ), mxtf_satz_alt( $z ) ) );
 	if ( $z['step'] >= count( $st ) - 1 ) { wp_send_json_error( 'Das war der letzte Schritt.' ); }
 	$z['zw'] = 1; $z['n'] = count( $st ); $all[ $id ] = $z; mxtf_sess_save( $all );
 	wp_send_json_success( 1 );
@@ -432,7 +462,7 @@ add_action( 'wp_ajax_mxtf_s_fertig', function () {
 add_action( 'wp_ajax_mxtf_s_start', function () {
 	list( $id, $s, $all ) = mxtf_s_pruefen(); $z = $all[ $id ]; $p = mxtf_prog();
 	if ( empty( $z['zw'] ) ) { wp_send_json_success( 1 ); } // schon gestartet (zum Beispiel doppelt getippt)
-	$st = mxtf_schritte( $s, $z['wdh'], array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ) );
+	$st = mxtf_schritte( $s, $z['wdh'], array_merge( array( 'neu' => $p['neu'][ $id ] ?? '', 'task' => $p['task'][ $id ] ?? '' ), mxtf_satz_alt( $z ) ) );
 	if ( $z['step'] >= count( $st ) - 1 ) { unset( $z['zw'] ); $all[ $id ] = $z; mxtf_sess_save( $all ); wp_send_json_success( 1 ); }
 	unset( $z['zw'] ); $z['fstale'] = 1; $z['step']++; $z['n'] = count( $st ); $x = $st[ $z['step'] ];
 	$z['msgs'][] = array( 'r' => 's', 't' => 'Schritt ' . ( $z['step'] + 1 ) . ' von ' . count( $st ) . ': ' . $x[1] );
