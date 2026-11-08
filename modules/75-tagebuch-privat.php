@@ -1714,6 +1714,39 @@ add_action( 'admin_post_mxtb_tx_edit', function () { mxtb_tx_aendern( 'edit' ); 
 add_action( 'admin_post_mxtb_tx_del', function () { mxtb_tx_aendern( 'del' ); } );
 // Gespeicherte Einträge des Tages, unter dem Schreibfeld (neuester oben), jeder mit Bearbeiten und Löschen
 function mxtb_tx_liste( $d, $x, $p0 ) {
+	if ( function_exists( 'mxvl_html' ) ) { return mxtb_tx_liste_neu( $p0 ); }
+	return mxtb_tx_liste_alt( $d, $x, $p0 );
+}
+// Alle Tagebuch-Einträge in der gemeinsamen Verlaufsliste (Suche, Jahr, Monat, Woche in einer Zeile), Bearbeiten und Löschen in der Detailansicht
+function mxtb_tx_liste_neu( $p0 ) {
+	$o = '<div id="mxtb-tl" class="mxtb-tl" style="display:' . ( 'tag' === $p0 ? 'block' : 'none' ) . '">';
+	$au = esc_url( admin_url( 'admin-post.php' ) ); $nonce = wp_nonce_field( 'mxtb', '_wpnonce', true, false ); $it = array(); $wo = array();
+	foreach ( (array) mxtb_eintraege() as $dd => $xx ) {
+		if ( empty( $xx['txl'] ) || ! is_array( $xx['txl'] ) ) { continue; }
+		foreach ( $xx['txl'] as $en ) {
+			if ( ! is_array( $en ) ) { continue; } $id = (string) ( $en['id'] ?? '' ); $ts = (int) ( $en['ts'] ?? 0 ); if ( ! $ts ) { $ts = (int) strtotime( $dd . ' 12:00' ); }
+			$kf = function ( $akt ) use ( $au, $nonce, $dd, $id ) {
+				return '<form method="post" action="' . $au . '"><input type="hidden" name="action" value="' . $akt . '">' . $nonce . '<input type="hidden" name="d" value="' . esc_attr( $dd ) . '"><input type="hidden" name="id" value="' . esc_attr( $id ) . '">';
+			};
+			$mo = gmdate( 'Y-m-d', strtotime( 'monday this week', $ts ) ); $wo[ $mo ] = wp_date( 'j.n.', strtotime( $mo . ' 12:00:00' ) ) . ' bis ' . wp_date( 'j.n.', strtotime( $mo . ' +6 days 12:00:00' ) );
+			$tags = ( ! empty( $en['alma'] ) ? '<span class="mxtb-tlb">🦋 Alma</span>' : '' ) . ( ! empty( $en['luna'] ) ? '<span class="mxtb-tlb">🌙 Luna</span>' : '' );
+			$zeit = wp_date( 'j. F Y', $ts ) . ' · ' . wp_date( 'H:i', $ts ) . ' Uhr'; $geaendert = ! empty( $en['bs'] ) ? ' · bearbeitet' : '';
+			$det = '<div class="mxtb-te"><div class="mxtb-tv"><div class="mxtb-tk2"><b>' . esc_html( $zeit . $geaendert ) . '</b>' . $tags . '</div><p class="mxtb-tt">' . nl2br( esc_html( (string) $en['tx'] ) ) . '</p>'
+				. '<div class="mxtb-ta"><button type="button" class="mxtb-tb" data-a="edit">✏️ Bearbeiten</button><button type="button" class="mxtb-tb mxtb-tbd" data-a="del">🗑 Löschen</button></div>'
+				. '<div class="mxtb-tq" style="display:none">' . $kf( 'mxtb_tx_del' ) . '<span>Diesen Eintrag wirklich löschen?</span><button class="mxtb-tb mxtb-tbd">Ja, löschen</button><button type="button" class="mxtb-tb" data-a="zu">Abbrechen</button></form></div></div>'
+				. '<div class="mxtb-tf" style="display:none">' . $kf( 'mxtb_tx_edit' ) . '<textarea name="tx" style="min-height:160px;width:100%">' . esc_textarea( (string) $en['tx'] ) . '</textarea>'
+				. '<div class="mxk-small mxal-c"><label><input type="checkbox" name="alma" value="1"' . ( ! empty( $en['alma'] ) ? ' checked' : '' ) . '> 🦋 mit Alma teilen</label><label><input type="checkbox" name="luna" value="1"' . ( ! empty( $en['luna'] ) ? ' checked' : '' ) . '> 🌙 mit Luna teilen</label></div>'
+				. '<div class="mxtb-ta"><button class="mxk-btn">Speichern</button><button type="button" class="mxtb-tb" data-a="zu">Abbrechen</button></div></form></div></div>';
+			$it[] = array( 'ts' => $ts, 'k' => 'e', 'g' => $mo, 'ic' => '📖', 'titel' => wp_date( 'l, j. F', $ts ), 'unter' => wp_date( 'H:i', $ts ) . ' Uhr' . ( ! empty( $en['alma'] ) ? ' · 🦋 Alma' : '' ) . ( ! empty( $en['luna'] ) ? ' · 🌙 Luna' : '' ), 'text' => (string) $en['tx'], 'detail' => $det );
+		}
+	}
+	if ( ! $it ) { return $o . '</div>'; }
+	krsort( $wo );
+	$o .= '<h3 class="mxtb-tlh">📖 Meine Einträge</h3>' . mxvl_html( $it, array( 'suche' => 'Suchen …', 'auswahl' => array( 'alle' => 'Alle Wochen', 'opts' => array_slice( $wo, 0, 80, true ) ), 'sichtbar' => 30 ) );
+	$o .= '</div><script>(function(){var w=document.getElementById("mxtb-tl");if(!w||w.getAttribute("data-b"))return;w.setAttribute("data-b","1");w.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-a]"):null;if(!b)return;var c=b.closest(".mxtb-te");if(!c)return;var v=c.querySelector(".mxtb-tv"),f=c.querySelector(".mxtb-tf"),q=c.querySelector(".mxtb-tq"),a=b.getAttribute("data-a");v.style.display=a==="edit"||a==="del"?"none":"block";if(a==="edit"){f.style.display="block";q.style.display="none"}else if(a==="del"){q.style.display="block";f.style.display="none"}else{f.style.display="none";q.style.display="none";v.style.display="block"}})})();</script>';
+	return $o;
+}
+function mxtb_tx_liste_alt( $d, $x, $p0 ) {
 	$l = isset( $x['txl'] ) && is_array( $x['txl'] ) ? array_reverse( $x['txl'] ) : array();
 	$o = '<div id="mxtb-tl" class="mxtb-tl" style="display:' . ( 'tag' === $p0 ? 'block' : 'none' ) . '">';
 	if ( ! $l ) { return $o . '</div>'; }
