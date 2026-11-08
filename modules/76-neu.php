@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'fix', '<b>Beobachter wieder da</b>: Nach dem letzten Update war der Beobachter aus Orbit, Übersicht und Menüs verschwunden. Er ist wieder überall sichtbar, die ruhigen Bestätigungsfenster funktionieren weiter.' ),
 			array( 'neu', '<b>Fortschritt: Kachel „Wochenchallenge“</b>: Die aktuelle Challenge und die vergangenen Wochen (mit Ergebnis, Mitgliedern und deinem Anteil) stehen jetzt in einer eigenen Kachel. Unter den Kacheln steht sie nicht mehr.' ),
 			array( 'neu', '<b>Reality Switch: neu aufgebaut</b>: Der Reiter heißt jetzt „Reality Switch“ und ist in klare Schritte gegliedert: 1 Was war es, 2 Worum ging es, 3 Was genau war los. Darunter stehen die drei Merkmale kurz erklärt, der Link zu „Wissen“ bleibt. Der Verlauf ist wie im Nachtlabor: Filter, Suche, Monate und aufklappbare Karten.' ),
 			array( 'neu', '<b>Ruhige Bestätigungen</b>: Statt der grauen Browser-Fenster („Wirklich löschen?“) erscheint jetzt ein eigenes, ruhiges Fenster im Look der App.' ),
