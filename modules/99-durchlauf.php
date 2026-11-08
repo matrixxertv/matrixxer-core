@@ -319,14 +319,14 @@ function mxdl_html( $uid ) {
 	}
 	if ( 'journal' === $art ) { $zz = '<textarea class="mxdt-ta" rows="5" maxlength="5000" placeholder="Dein Journaleintrag für heute …"></textarea><label class="mxdt-cb"><input type="checkbox"> Mit der Community teilen</label>'; }
 	$sk = 1 === $pass ? array( 'sp', 'Später' ) : array( 'nein', 'Heute nicht' );
-	$karte = '<div class="mxdt-k"><span class="mxdt-g">' . esc_html( ( function_exists( 'mxht_gz' ) ? mxht_gz( $x ) : $x['g'] ) . ( ! empty( $x['zt'] ) ? ' · ' . mxdl_slots()[ $x['zt'] ] : '' ) ) . '</span><p class="mxdt-t">' . esc_html( $x['t'] ) . '</p>' . $zz . '<div class="mxdt-ak' . ( ( 2 === $pass && 'haken' !== $art ) ? ' x3' : '' ) . '">';
+	$karte = '<div class="mxdt-k"><span class="mxdt-g">' . esc_html( ( function_exists( 'mxht_gz' ) ? mxht_gz( $x ) : $x['g'] ) . ( ! empty( $x['zt'] ) ? ' · ' . mxdl_slots()[ $x['zt'] ] : '' ) ) . '</span><p class="mxdt-t">' . esc_html( $x['t'] ) . '</p>' . $zz . '<div class="mxdt-ak' . ( ( 2 === $pass && ! in_array( $art, array( 'haken', 'plus_pr', 'plus_z' ), true ) ) ? ' x3' : '' ) . '">';
 	if ( 'plus_pr' === $art || 'plus_z' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="plus">' . esc_html( $knopf ) . '</button>'; } // Zähler: nur „+1 eintragen“ und „Später“ (kein „Jetzt machen“, kein „Schon erledigt“)
 	elseif ( 'journal' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="jsave">' . esc_html( $knopf ) . '</button>'; }
 	elseif ( 'haken' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="done">' . esc_html( $knopf ) . '</button>'; }
 	elseif ( 'seite' === $art ) { $karte .= '<a class="mxdt-b a" data-a="weg" href="' . esc_url( add_query_arg( 'dl', '1', $x['u'] ) ) . '">' . esc_html( $knopf ) . '</a>'; }
 	else { $karte .= '<button type="button" class="mxdt-b a" data-a="frame">' . esc_html( $knopf ) . '</button>'; }
 	$lat = 2 === $pass ? '<button type="button" class="mxdt-b c" data-a="skip" data-w="lat">Später</button>' : '';
-	if ( 'plus_pr' === $art || 'plus_z' === $art ) { $karte .= $lat . '<button type="button" class="mxdt-b c w" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
+	if ( 'plus_pr' === $art || 'plus_z' === $art ) { $karte .= $lat . '<button type="button" class="mxdt-b c' . ( 2 === $pass ? '' : ' w' ) . '" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
 	elseif ( 'haken' !== $art ) { $karte .= '<button type="button" class="mxdt-b b" data-a="done">&#10003; Schon erledigt</button>' . $lat . '<button type="button" class="mxdt-b c" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
 	else { $karte .= $lat . '<button type="button" class="mxdt-b c' . ( 2 === $pass ? '' : ' w' ) . '" data-a="skip" data-w="' . esc_attr( $sk[0] ) . '">' . esc_html( $sk[1] ) . '</button>'; }
 	$karte .= '</div><p class="mxdt-err" hidden>Das hat leider nicht geklappt. Bitte noch einmal tippen.</p></div>';

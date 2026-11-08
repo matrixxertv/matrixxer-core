@@ -33,6 +33,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-08' => array(
+			array( 'neu', '<b>Tag durchgehen: Knöpfe sauber angeordnet</b>: Bei Zählern im zweiten Durchgang stehen „Später“ und „Heute nicht“ jetzt gleich breit nebeneinander, nicht mehr „Später“ klein und „Heute nicht“ groß darunter.' ),
+		),
 		'2026-11-07' => array(
 			array( 'neu', '<b>Alt → Neu: Suche, Filter und Auswahl wie im Nachtlabor</b>: Statt Jahr-, Monats- und Wochen-Aufklappen gibt es jetzt ein Suchfeld, Reiter nach Herkunft (Sitzungen, Themen, Beobachter), Auswahl für Jahr und Reihenfolge und den Umschalter Karten oder Liste. Am Computer steht links die Liste und rechts das Paar groß, mit Pfeilen zum Blättern. Am Handy klappt das Paar direkt unter der Karte auf.' ),
 			array( 'neu', '<b>Alma weiß: als Stichpunkte</b>: Was Alma über dich gemerkt hat, steht jetzt übersichtlich nach Rubriken mit Punkten in einer farbigen Karte, nicht mehr als Gesprächstext. Bearbeiten und „Alles löschen“ sind eingeklappt. Frühere Gespräche stehen darunter (die letzten 5, der Rest auf Tipp).' ),
