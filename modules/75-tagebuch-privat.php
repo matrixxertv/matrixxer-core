@@ -203,8 +203,21 @@ function mxtb_ern_zuordnen( $tx ) {
 function mxtb_ern_alle( $z ) { $a = array(); foreach ( array( 'xp', 'xk', 'xu', 'xf', 'xs' ) as $k ) { foreach ( (array) ( $z[ $k ] ?? array() ) as $it ) { $a[] = (string) $it; } } return $a; }
 // Text einer Mahlzeit nach Gruppen (Klartext, ohne HTML)
 function mxtb_ern_text( $z ) { $t = array(); foreach ( array( 'xp' => 'Protein', 'xk' => 'Gesunde Kohlenhydrate', 'xu' => 'Ungesunde Kohlenhydrate', 'xf' => 'Fett & Gemüse', 'xs' => 'Nicht zugeordnet' ) as $k => $l ) { if ( ! empty( $z[ $k ] ) ) { $t[] = $l . ' ' . implode( ', ', (array) $z[ $k ] ); } } return $t ? implode( ' · ', $t ) : (string) ( $z['tx'] ?? '' ); }
+// Zwischenspeicher: pro Aufruf wird das Logbuch einer Person nur einmal geladen und umgerechnet (vorher bis zu 43 Mal).
+// Wer 'mxtb_e' direkt schreibt, muss danach mxtb_cache_leer() aufrufen.
+function mxtb_cache_leer( $uid = 0 ) { mxtb_cache( 'leer', (int) $uid ); }
+function mxtb_cache( $was, $uid, $e = null ) {
+	static $c = array();
+	if ( 'leer' === $was ) { if ( $uid ) { unset( $c[ $uid ] ); } else { $c = array(); } return null; }
+	if ( 'setzen' === $was ) { $c[ $uid ] = $e; return null; }
+	return $c[ $uid ] ?? null;
+}
 function mxtb_eintraege() {
-	$e = get_user_meta( get_current_user_id(), 'mxtb_e', true ); if ( ! is_array( $e ) ) { return array(); }
+	$uid = get_current_user_id(); $hit = mxtb_cache( 'holen', $uid ); if ( null !== $hit ) { return $hit; }
+	$e = mxtb_eintraege_laden( $uid ); mxtb_cache( 'setzen', $uid, $e ); return $e;
+}
+function mxtb_eintraege_laden( $uid ) {
+	$e = get_user_meta( $uid, 'mxtb_e', true ); if ( ! is_array( $e ) ) { return array(); }
 	foreach ( $e as $d => $x ) { // ältere Einträge (ein Trigger, eine Zeile Essen) in die neue Form übersetzen
 		$f = $x['f'] ?? array();
 		if ( ! isset( $x['trig'] ) && ( ! empty( $f['tr_was'] ) || ! empty( $f['tr_ausl'] ) || ! empty( $f['tr_reakt'] ) || ! empty( $f['tr_dar'] ) ) ) {
@@ -220,11 +233,11 @@ function mxtb_eintraege() {
 		}
 	}
 	if ( function_exists( 'mxtg_daten' ) ) { // Stimmung kommt jetzt aus den 3 Smiley-Reihen oben im Logbuch (Durchschnitt des Tages)
-		foreach ( mxtg_daten( get_current_user_id() ) as $d => $g ) { if ( isset( $e[ $d ] ) && empty( $e[ $d ]['st'] ) && ! empty( $g['c'] ) ) { $sum = 0; foreach ( $g['c'] as $c ) { $sum += (int) $c['s']; } $e[ $d ]['st'] = (int) round( $sum / count( $g['c'] ) ); } }
+		foreach ( mxtg_daten( $uid ) as $d => $g ) { if ( isset( $e[ $d ] ) && empty( $e[ $d ]['st'] ) && ! empty( $g['c'] ) ) { $sum = 0; foreach ( $g['c'] as $c ) { $sum += (int) $c['s']; } $e[ $d ]['st'] = (int) round( $sum / count( $g['c'] ) ); } }
 	}
 	ksort( $e ); return $e;
 }
-function mxtb_eintraege_save( $e ) { ksort( $e ); update_user_meta( get_current_user_id(), 'mxtb_e', $e ); }
+function mxtb_eintraege_save( $e ) { ksort( $e ); update_user_meta( get_current_user_id(), 'mxtb_e', $e ); mxtb_cache_leer( get_current_user_id() ); }
 // Tagebuch-Einträge eines Tages: tx (alle Texte zusammen, für Verlauf, Statistik, Export), alma/luna (irgendein Eintrag geteilt) werden aus der Liste txl abgeleitet
 function mxtb_tx_sync( &$x ) {
 	$l = array(); foreach ( (array) ( $x['txl'] ?? array() ) as $en ) { if ( is_array( $en ) && '' !== trim( (string) ( $en['tx'] ?? '' ) ) ) { $l[] = $en; } }

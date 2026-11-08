@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Logbuch: schneller beim Öffnen</b>: Dein Logbuch wird pro Seitenaufruf nur noch einmal geladen statt bis zu 43 Mal. Das macht Logbuch, Heute, Beobachter und Entwicklung merklich flotter, vor allem bei vielen Einträgen.' ),
 			array( 'neu', '<b>Ruhepol: Moment-Check kompakter</b>: „Wie ist dein Stress gerade?“ braucht viel weniger Höhe: Stress, Thema und „Eintragen“ stehen in einer Zeile (am Handy zwei), der Erklärtext ist weg.' ),
 			array( 'neu', '<b>Ruhepol: am Desktop volle Breite</b>: Auf großen Bildschirmen nutzt Ruhepol jetzt die ganze Breite, „Mein Plan“ hat größere Schrift und mehr Platz in den Feldern.' ),
 			array( 'neu', '<b>Ruhepol: ein Plan statt zehn Ansichten</b>: „Mein Plan“ zeigt alle 4 Wochen an einer Stelle. Mit den Filtern siehst du nur einen Bereich oder deinen Atem-Wochenplan. Überblick und Detailpläne sind darin aufgegangen.' ),

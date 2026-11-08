@@ -221,7 +221,7 @@ function mxht_pr_schreiben( $uid, $nm, $aktion ) {
 	if ( 'plus' === $aktion ) { $n = min( 999, $n + 1 ); $pn[ $nm ] = $n; if ( $g >= 2 && $n >= $g && ! in_array( $nm, $pt, true ) ) { $pt[] = $nm; } }
 	elseif ( 'tick' === $aktion ) { if ( ! in_array( $nm, $pt, true ) ) { $pt[] = $nm; } }
 	else { $pt = array_values( array_diff( $pt, array( $nm ) ) ); }
-	$f['pr_tun'] = array_values( $pt ); if ( $pn ) { $f['pr_n'] = $pn; } $x['f'] = $f; $e[ $d ] = $x; ksort( $e ); update_user_meta( $uid, 'mxtb_e', $e ); return $n;
+	$f['pr_tun'] = array_values( $pt ); if ( $pn ) { $f['pr_n'] = $pn; } $x['f'] = $f; $e[ $d ] = $x; ksort( $e ); update_user_meta( $uid, 'mxtb_e', $e ); if ( function_exists( 'mxtb_cache_leer' ) ) { mxtb_cache_leer( $uid ); } return $n;
 }
 add_action( 'wp_ajax_mxht_plus', function () {
 	check_ajax_referer( 'mxht', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
