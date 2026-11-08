@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Ruhepol: Wochen-Check ohne Pläne</b>: Beim Wechsel zwischen den Reitern schließen sich „Meine Pläne“ jetzt richtig, sodass nur der gewählte Reiter offen ist.' ),
 			array( 'neu', '<b>Ruhepol: Reiter zeigen nur ihren Inhalt</b>: Öffnest du Notbremse, Werkzeugkasten, Powermoves, Meine Pläne oder Wochen-Check, verschwindet der Rest der Seite (zum Beispiel der Plan von heute). Tippst du den Reiter noch einmal an, ist alles wieder da.' ),
 			array( 'neu', '<b>Ruhepol: Wochen-Check als eigene Kachel</b>: Wochen-Check und Auswertung (Verlauf) haben jetzt eine eigene Kachel in der Leiste bei Werkzeugkasten, Powermoves und Meine Pläne, damit sie nicht untergehen.' ),
 			array( 'neu', '<b>Ruhepol: Kacheln direkt unter der Notbremse</b>: Werkzeugkasten, Powermoves und Meine Pläne stehen jetzt gleich unter dem roten Notbremse-Knopf.' ),
