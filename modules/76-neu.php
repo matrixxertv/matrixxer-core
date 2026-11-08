@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Nachtlabor: ruhiger</b>: Der dunkelblaue Balken „Dein Nachtlabor heute“ ist jetzt eine helle, schmale Kachel mit den drei Schritten (erledigt grün, der nächste mit Rahmen). Die beiden roten Hypnose-Knöpfe sind jetzt kleine, ruhige Knöpfe mit Rand.' ),
 			array( 'neu', '<b>Tagebuch-Verlauf</b>: ist beim Öffnen jetzt zugeklappt. Du klappst ihn mit einem Tipp auf.' ),
 			array( 'neu', '<b>Reality Switch: Verlauf wie bei Aspekte</b>: Der Bereich „📜 Verlauf“ hat jetzt zwei Kacheln, „Reality Switch“ und „Traumzeichen im Alltag“. Tippst du eine an, klappt darunter der passende Verlauf mit Suche, Jahr, Monat und Detailansicht auf (immer nur einer offen).' ),
 			array( 'neu', '<b>Reality Switch: Verlauf wie bei Aspekte</b>: Der Verlauf steht jetzt in derselben weißen Karte wie bei den Aspekten, mit der Überschrift „Verlauf: Reality Switch &amp; Traumzeichen“.' ),
