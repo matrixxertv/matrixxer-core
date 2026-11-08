@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Ruhepol: Menü als Block</b>: Notbremse, Werkzeugkasten, Meine Pläne und Wochen-Check stehen jetzt zusammen in einem abgesetzten Menü-Feld. Das wirkt aufgeräumter.' ),
 			array( 'neu', '<b>Ruhepol: Notbremse ohne doppelten Balken</b>: Beim Öffnen der Notbremse erscheint der rote Balken nur noch einmal.' ),
 			array( 'neu', '<b>Werkzeugkasten: Lebensbereiche einzeln aufklappbar</b>: Jeder Lebensbereich hat jetzt seine eigene Gruppe mit Anzahl, deine Bereiche stehen zuerst. So findest du alles ohne langes Scrollen.' ),
 			array( 'neu', '<b>Ruhepol: 60 kreative neue Übungen</b>: Alle Lebensbereiche haben jetzt 13 bis 16 Übungen, dazu kommen neue Ideen in den Säulen, die nicht jeder kennt: zum Beispiel Zeitlupen-Gehen, Gedanken-Wetterbericht, das Freude-Konto, Telefon-Spaziergang, Zeitkapsel-Brief, Löwengesicht oder die Familien-Ampel.' ),
