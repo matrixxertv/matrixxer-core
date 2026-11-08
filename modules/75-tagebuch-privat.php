@@ -2047,9 +2047,26 @@ function mxtb_verlauf_tag( $x, $s ) {
 		' …' ) ) . '</span>' : '' ) . ( $v ? '<span class="mxtb-vx">' . implode( ' · ', $v ) . '</span>' : '' );
 	return array( $kurz, $o );
 }
+// Verlauf als gemeinsame Liste (Suche, Jahr und Monat wählbar, Karten oder Liste, Detailansicht, alles einklappbar)
+function mxtb_verlauf_liste( $e, $s, $pn ) {
+	$it = array(); $au = esc_url( admin_url( 'admin-post.php' ) ); $nonce = wp_nonce_field( 'mxtb', '_wpnonce', true, false );
+	foreach ( $e as $d => $x ) {
+		$ph = mxtb_phase( $d, $s ); list( $kurz, $voll ) = mxtb_verlauf_tag( $x, $s );
+		if ( in_array( $d, $s['in'], true ) ) { $voll .= '<p class="mxtb-vz"><b>Zyklus</b> intim gewesen</p>'; }
+		$b = array(); if ( ! empty( $x['st'] ) ) { $b[] = 'Stimmung ' . (int) $x['st'] . '/5'; } if ( ! empty( $x['en'] ) ) { $b[] = 'Energie ' . (int) $x['en'] . '/5'; }
+		$unter = implode( ' · ', array_filter( array( $ph ? 'Zyklustag ' . (int) $ph['tag'] . ' · ' . $pn[ $ph['phase'] ] : '', implode( ' · ', $b ) ) ) );
+		$txt = trim( ! empty( $x['tx'] ) ? (string) $x['tx'] : wp_strip_all_tags( (string) $kurz ) ); $ts = strtotime( $d . ' 12:00' ); $tt = date_i18n( 'D, j. F Y', $ts );
+		$it[] = array( 'ts' => $ts, 'k' => 'd', 'ic' => '📓', 'titel' => $tt, 'unter' => $unter, 'text' => $txt,
+			'detail' => '<h3>📓 ' . esc_html( $tt ) . '</h3>' . ( $unter ? '<p class="mxvl-meta">' . esc_html( $unter ) . '</p>' : '' ) . ( '' !== $voll ? $voll : '<p class="mxk-small">Nur Stimmung und Energie eingetragen.</p>' )
+				. '<div class="mxtb-sw" style="margin-top:12px"><a class="mxk-btn mxk-btn2" style="padding:8px 18px;font-size:14px" href="' . esc_url( mxtb_url( array( 'd' => $d ) ) ) . '">Bearbeiten</a>'
+				. '<form method="post" action="' . $au . '" onsubmit="return confirm(\'Diesen Tag wirklich löschen?\')"><input type="hidden" name="action" value="mxtb_del"><input type="hidden" name="d" value="' . esc_attr( $d ) . '">' . $nonce . '<button class="mxk-btn mxk-btn2" style="padding:8px 18px;font-size:14px">Löschen</button></form></div>' );
+	}
+	return mxvl_html( $it, array( 'suche' => 'Im Logbuch suchen …', 'sichtbar' => 60 ) );
+}
 function mxtb_verlauf() {
 	$s = mxtb_set(); $e = mxtb_eintraege(); krsort( $e ); $pn = mxtb_phasen();
 	if ( ! $e ) { return '<div class="mxk-card"><p>Hier erscheinen deine Einträge, sobald du den ersten gespeichert hast.</p></div>'; }
+	if ( function_exists( 'mxvl_html' ) ) { return mxtb_verlauf_liste( $e, $s, $pn ); }
 	$alle = isset( $_GET['alle'] ); $n = 0; $h = '<p class="mxk-small" style="margin:0 0 6px">Tipp auf einen Tag, um ihn ganz zu öffnen.</p>';
 	foreach ( $e as $d => $x ) {
 		if ( ! $alle && ++$n > 60 ) {

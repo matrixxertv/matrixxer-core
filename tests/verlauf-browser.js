@@ -10,7 +10,8 @@ let fehler = 0; function ok( n, v ) { if ( ! v ) { console.log( 'FEHLER: ' + n )
 	await p.click( '.mxvl-nx' ); ok( 'Blättern', '2 von 30' === await p.textContent( '.mxvl-pos' ) );
 	await p.fill( '.mxvl-q', 'eintrag 7:' ); ok( 'Suche', '1 Eintrag' === await p.textContent( '.mxvl-info' ) );
 	await p.click( '.mxvl-rs' ); await p.click( '.mxvl-kt button[data-k=t]' ); ok( 'Filter', '11 Einträge' === await p.textContent( '.mxvl-info' ) );
-	await p.click( '.mxvl-rs' ); await p.selectOption( '.mxvl-sel', '2' ); ok( 'Auswahl', '15 Einträge' === await p.textContent( '.mxvl-info' ) );
+	await p.click( '.mxvl-rs' ); await p.selectOption( '.mxvl-sel[data-f=g]', '2' ); ok( 'Auswahl', '15 Einträge' === await p.textContent( '.mxvl-info' ) );
+	await p.click( '.mxvl-rs' ); await p.selectOption( '.mxvl-sel[data-f=j]', '2026' ); await p.selectOption( '.mxvl-sel[data-f=m]', '10' ); ok( 'Jahr und Monat', '11 Einträge' === await p.textContent( '.mxvl-info' ) );
 	await p.click( '.mxvl-rs' ); await p.click( '.mxvl-ans button[data-a=liste]' ); ok( 'Liste', await t( 'document.querySelector(".mxvl").classList.contains("l")' ) );
 	await p.click( '.mxvl-mehr button' ); ok( 'Ältere anzeigen', '45 Einträge' === await p.textContent( '.mxvl-info' ) );
 	p = await b.newPage( { viewport: { width: 390, height: 800 } } ); p.on( 'pageerror', e => errs.push( e.message ) ); await p.goto( 'file://' + html );

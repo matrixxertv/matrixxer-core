@@ -21,12 +21,13 @@ function mxtj_params( $s ) {
 	$q = trim( sanitize_text_field( wp_unslash( (string) ( $s['q'] ?? '' ) ) ) ); $q = mxtj_len( $q, 80 );
 	$kat = sanitize_key( $s['kat'] ?? 'alle' ); if ( ! in_array( $kat, array( 'alle', 'nacht', 'mittag', 'hypno' ), true ) ) { $kat = 'alle'; }
 	$jahr = (int) ( $s['jahr'] ?? 0 ); if ( $jahr < 1990 || $jahr > 2100 ) { $jahr = 0; }
+	$monat = (int) ( $s['monat'] ?? 0 ); if ( $monat < 1 || $monat > 12 ) { $monat = 0; }
 	$art = sanitize_key( $s['art'] ?? '' ); if ( ! isset( mxtr_arten()[ $art ] ) ) { $art = ''; }
 	$kl = max( 0, min( 5, (int) ( $s['kl'] ?? 0 ) ) );
 	$sort = 'alt' === ( $s['sort'] ?? '' ) ? 'alt' : 'neu';
 	$off = max( 0, (int) ( $s['off'] ?? 0 ) );
 	$ans = 'liste' === ( $s['ans'] ?? '' ) ? 'liste' : 'karten';
-	return array( 'q' => $q, 'kat' => $kat, 'jahr' => $jahr, 'art' => $art, 'kl' => $kl, 'sort' => $sort, 'off' => $off, 'ans' => $ans );
+	return array( 'q' => $q, 'kat' => $kat, 'jahr' => $jahr, 'monat' => $monat, 'art' => $art, 'kl' => $kl, 'sort' => $sort, 'off' => $off, 'ans' => $ans );
 }
 function mxtj_woerter( $q ) {
 	$w = preg_split( '/\s+/u', trim( (string) $q ), -1, PREG_SPLIT_NO_EMPTY ); $o = array();
@@ -36,7 +37,9 @@ function mxtj_woerter( $q ) {
 /** WHERE-Teil: eigene Eintraege, Filter, Suchwoerter (alle muessen vorkommen). */
 function mxtj_where( $uid, $p, $mitkat ) {
 	global $wpdb; $w = array( 'user_id=%d' ); $a = array( (int) $uid );
-	if ( $p['jahr'] ) { $w[] = 'tag BETWEEN %s AND %s'; $a[] = $p['jahr'] . '-01-01'; $a[] = $p['jahr'] . '-12-31'; }
+	if ( $p['jahr'] && $p['monat'] ) { $w[] = 'tag BETWEEN %s AND %s'; $a[] = sprintf( '%04d-%02d-01', $p['jahr'], $p['monat'] ); $a[] = gmdate( 'Y-m-t', gmmktime( 0, 0, 0, $p['monat'], 1, $p['jahr'] ) ); }
+	elseif ( $p['jahr'] ) { $w[] = 'tag BETWEEN %s AND %s'; $a[] = $p['jahr'] . '-01-01'; $a[] = $p['jahr'] . '-12-31'; }
+	elseif ( $p['monat'] ) { $w[] = 'MONTH(tag)=%d'; $a[] = $p['monat']; }
 	if ( $p['art'] ) { $w[] = 'art=%s'; $a[] = $p['art']; }
 	if ( $p['kl'] ) { $w[] = 'klarheit>=%d'; $a[] = $p['kl']; }
 	foreach ( mxtj_woerter( $p['q'] ) as $x ) {
@@ -126,7 +129,7 @@ function mxtj_css() {
 	. '.mxtj-s{position:relative;margin:0 0 10px}.mxtj-s span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}'
 	. '.mxtj .mxtj-s input{display:block;width:100%!important;max-width:none!important;margin:0!important;padding:13px 14px 13px 42px!important;border-radius:14px!important;border:2px solid #cfc3f5!important;background:#fff!important;font:inherit!important;font-size:16px!important;color:#14112b!important;box-shadow:none!important}.mxtj .mxtj-s input:focus{border-color:#5b34d1!important;outline:0}'
 	. '.mxtj-kt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mxtj .mxtj-kt button,.mxtj .mxtj-kt button:hover,.mxtj .mxtj-kt button:focus{flex:1 1 auto;padding:9px 12px;border-radius:999px;border:2px solid #cfc3f5!important;background:#fff!important;color:#14112b!important;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:none!important}.mxtj .mxtj-kt button.on{background:#5b34d1!important;border-color:#5b34d1!important;color:#fff!important}.mxtj-kt small{font-weight:400;opacity:.8;margin-left:3px}.mxtj-kt button.nul{opacity:.5}'
-	. '.mxtj-fl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}@media(max-width:620px){.mxtj-fl{grid-template-columns:1fr 1fr}}.mxtj .mxtj-fl select{display:block;width:100%!important;max-width:none!important;min-width:0;margin:0!important;padding:10px 8px!important;border-radius:12px!important;border:1px solid #cfc3f5!important;background:#fff!important;font:inherit!important;font-size:15px!important;color:#14112b!important;box-shadow:none!important}'
+	. '.mxtj-fl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 10px}@media(max-width:620px){.mxtj-fl{grid-template-columns:1fr 1fr}}.mxtj .mxtj-fl select{display:block;width:100%!important;max-width:none!important;min-width:0;margin:0!important;padding:10px 8px!important;border-radius:12px!important;border:1px solid #cfc3f5!important;background:#fff!important;font:inherit!important;font-size:15px!important;color:#14112b!important;box-shadow:none!important}'
 	. '.mxtj-zl{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:14px}.mxtj-info{font-weight:700}.mxtj .mxtj-rs{border:0!important;background:none!important;color:#4b2fd0!important;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:4px 6px;box-shadow:none!important}.mxtj .mxtj-rs[hidden]{display:none}'
 	. '.mxtj-ans{display:inline-flex;border:2px solid #5b34d1;border-radius:999px;overflow:hidden;background:#fff}.mxtj .mxtj-ans button,.mxtj .mxtj-ans button:hover,.mxtj .mxtj-ans button:focus{border:0!important;background:#fff!important;color:#4b2fd0!important;font:inherit;font-size:14px;font-weight:700;padding:7px 14px;cursor:pointer;box-shadow:none!important}.mxtj .mxtj-ans button.on{background:#5b34d1!important;color:#fff!important}'
 	. '.mxtj-cards{display:grid;grid-template-columns:1fr;gap:10px}.mxtj-cards.ld{opacity:.5}@media(min-width:620px) and (max-width:979px){.mxtj-cards.k{grid-template-columns:1fr 1fr}}@media(max-width:619px){.mxtj-kt{display:grid;grid-template-columns:1fr 1fr}.mxtj .mxtj-c,.mxtj .mxtj-c:hover,.mxtj .mxtj-c:focus{min-height:128px}}'
@@ -156,8 +159,8 @@ function mob(){return window.matchMedia&&window.matchMedia("(max-width:979px)").
 function val(i){var e=$(i);return e?e.value:""}
 function post(a,o,cb){var d=new FormData();d.append("action",a);d.append("n",C.n);Object.keys(o).forEach(function(k){d.append(k,o[k])});fetch(C.u,{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){cb(j&&j.success?j.data:null)}).catch(function(){cb(null)})}
 function items(){return list.querySelectorAll("[data-id]")}
-function aktiv(){return !!(q.value.trim()||st.kat!=="alle"||val("#mxtj-jahr")||val("#mxtj-art")||val("#mxtj-kl")!=="0"&&val("#mxtj-kl")||val("#mxtj-sort")==="alt")}
-function params(off){return{q:q.value.trim(),kat:st.kat,jahr:val("#mxtj-jahr"),art:val("#mxtj-art"),kl:val("#mxtj-kl")||0,sort:val("#mxtj-sort"),ans:st.ans,off:off||0}}
+function aktiv(){return !!(q.value.trim()||st.kat!=="alle"||val("#mxtj-jahr")||val("#mxtj-monat")||val("#mxtj-art")||val("#mxtj-kl")!=="0"&&val("#mxtj-kl")||val("#mxtj-sort")==="alt")}
+function params(off){return{q:q.value.trim(),kat:st.kat,jahr:val("#mxtj-jahr"),monat:val("#mxtj-monat"),art:val("#mxtj-art"),kl:val("#mxtj-kl")||0,sort:val("#mxtj-sort"),ans:st.ans,off:off||0}}
 function zaehler(c){if(!c)return;root.querySelectorAll(".mxtj-kt button").forEach(function(b){var k=b.getAttribute("data-k"),s=b.querySelector("small");if(s)s.textContent="("+(c[k]||0)+")";b.classList.toggle("nul",!c[k])})}
 function infotext(){var t=st.total===1?"1 Eintrag":st.total+" Einträge";if(q.value.trim())t=st.total===1?"1 Treffer":st.total+" Treffer";info.textContent=t;rs.hidden=!aktiv()}
 function pfeile(){var a=items(),i=-1;for(var k=0;k<a.length;k++){if(+a[k].getAttribute("data-id")===st.cur){i=k;break}}
@@ -189,7 +192,7 @@ if(t.closest&&t.closest("#mxtj-mehr button")){load(true);return}
 if(t.closest&&t.closest(".mxtj-x")){schliessen();return}
 if(t.closest&&t.closest(".mxtj-pv")){gehe(-1);return}
 if(t.closest&&t.closest(".mxtj-nx")){gehe(1);return}
-if(t.closest&&t.closest(".mxtj-rs")){q.value="";st.kat="alle";["#mxtj-jahr","#mxtj-art"].forEach(function(s){$(s).value=""});$("#mxtj-kl").value="0";$("#mxtj-sort").value="neu";root.querySelectorAll(".mxtj-kt button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-k")==="alle")});load(false)}});
+if(t.closest&&t.closest(".mxtj-rs")){q.value="";st.kat="alle";["#mxtj-jahr","#mxtj-monat","#mxtj-art"].forEach(function(s){$(s).value=""});$("#mxtj-kl").value="0";$("#mxtj-sort").value="neu";root.querySelectorAll(".mxtj-kt button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-k")==="alle")});load(false)}});
 q.addEventListener("input",function(){clearTimeout(st.tm);st.tm=setTimeout(function(){load(false)},280)});
 q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();clearTimeout(st.tm);load(false);q.blur()}});
 root.querySelectorAll(".mxtj-fl select").forEach(function(s){s.addEventListener("change",function(){load(false)})});
@@ -210,6 +213,7 @@ function mxtj_panel( $uid ) {
 	if ( ! $gesamt ) { return mxtj_css() . $sec( '<p class="mxk-small" style="margin:0 0 10px">Hier erscheinen deine Träume, sobald du etwas eingetragen hast. Dann kannst du sie durchsuchen, filtern und lesen.</p>' ); }
 	$p = mxtj_params( array() ); $a = mxtj_antwort( $uid, $p ); $c = $a['cnt'];
 	$jo = '<option value="">Alle Jahre</option>'; foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT YEAR(tag) AS y, COUNT(*) AS c FROM $t WHERE user_id=%d GROUP BY y ORDER BY y DESC", $uid ) ) as $y ) { $jo .= '<option value="' . (int) $y->y . '">' . (int) $y->y . ' (' . (int) $y->c . ')</option>'; }
+	$mo = '<option value="">Alle Monate</option>'; for ( $i = 1; $i <= 12; $i++ ) { $mo .= '<option value="' . $i . '">' . esc_html( wp_date( 'F', strtotime( '2026-' . sprintf( '%02d', $i ) . '-15 12:00:00' ) ) ) . '</option>'; }
 	$ao = '<option value="">Alle Arten</option>'; foreach ( mxtr_arten() as $k => $l ) { $ao .= '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>'; }
 	$ko = '<option value="0">Jede Klarheit</option>'; for ( $i = 2; $i <= 5; $i++ ) { $ko .= '<option value="' . $i . '">Klarheit ab ' . $i . '</option>'; }
 	$kat = array( 'alle' => 'Alle', 'nacht' => '🌙 Nacht', 'mittag' => '☀️ Mittagsschlaf', 'hypno' => '🌀 Hypnagog' ); $kb = '';
@@ -217,7 +221,7 @@ function mxtj_panel( $uid ) {
 	$h = '<div id="mxtj" class="mxtj" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxtj' ) ) . '" data-more="' . ( $a['more'] ? 1 : 0 ) . '" data-total="' . (int) $a['total'] . '">'
 		. '<div class="mxtj-s"><span aria-hidden="true">🔍</span><input type="search" id="mxtj-q" placeholder="Im Traumjournal suchen …" autocomplete="off" maxlength="80" aria-label="Im Traumjournal suchen"></div>'
 		. '<div class="mxtj-kt" role="group" aria-label="Art des Eintrags">' . $kb . '</div>'
-		. '<div class="mxtj-fl"><select id="mxtj-jahr" aria-label="Jahr">' . $jo . '</select><select id="mxtj-art" aria-label="Art">' . $ao . '</select><select id="mxtj-kl" aria-label="Klarheit">' . $ko . '</select><select id="mxtj-sort" aria-label="Sortierung"><option value="neu">Neueste zuerst</option><option value="alt">Älteste zuerst</option></select></div>'
+		. '<div class="mxtj-fl"><select id="mxtj-jahr" aria-label="Jahr">' . $jo . '</select><select id="mxtj-monat" aria-label="Monat">' . $mo . '</select><select id="mxtj-art" aria-label="Art">' . $ao . '</select><select id="mxtj-kl" aria-label="Klarheit">' . $ko . '</select><select id="mxtj-sort" aria-label="Sortierung"><option value="neu">Neueste zuerst</option><option value="alt">Älteste zuerst</option></select></div>'
 		. '<div class="mxtj-zl"><span class="mxtj-info" id="mxtj-info">' . (int) $a['total'] . ' Einträge</span><button type="button" class="mxtj-rs" hidden>✕ Zurücksetzen</button><span class="mxtj-ans" role="group" aria-label="Ansicht"><button type="button" class="on" data-a="karten">Karten</button><button type="button" data-a="liste">Liste</button></span></div>'
 		. '<div class="mxtj-grid"><div class="mxtj-res"><div id="mxtj-list" class="mxtj-cards k">' . $a['html'] . '</div><div class="mxtj-mehr" id="mxtj-mehr"' . ( $a['more'] ? '' : ' hidden' ) . '><button type="button" class="mxk-btn mxk-btn2">Mehr laden</button></div></div>'
 		. '<aside id="mxtj-rd" class="mxtj-rd" aria-label="Traum lesen"><div class="mxtj-rh"><button type="button" class="mxtj-x">← Zurück</button><span class="mxtj-pos"></span><span><button type="button" class="mxtj-pv" aria-label="Vorheriger Traum">‹</button> <button type="button" class="mxtj-nx" aria-label="Nächster Traum">›</button></span></div><div class="mxtj-rb"></div></aside></div>'

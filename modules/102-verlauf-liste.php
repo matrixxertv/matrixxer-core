@@ -12,7 +12,7 @@ function mxvl_css() {
 	. '.mxvl-s{position:relative;margin:0 0 10px}.mxvl-s span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}'
 	. '.mxvl .mxvl-s input{display:block;width:100%!important;max-width:none!important;margin:0!important;padding:12px 14px 12px 42px!important;border-radius:14px!important;border:2px solid #cfc3f5!important;background:#fff!important;font:inherit!important;font-size:16px!important;color:#14112b!important;box-shadow:none!important}.mxvl .mxvl-s input:focus{border-color:#5b34d1!important;outline:0}'
 	. '.mxvl-kt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mxvl .mxvl-kt button,.mxvl .mxvl-kt button:hover,.mxvl .mxvl-kt button:focus{flex:1 1 auto;width:auto;padding:8px 12px;border-radius:999px;border:2px solid #cfc3f5!important;background:#fff!important;color:#14112b!important;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:none!important}.mxvl .mxvl-kt button.on{background:#5b34d1!important;border-color:#5b34d1!important;color:#fff!important}.mxvl-kt small{font-weight:400;opacity:.8;margin-left:3px}'
-	. '.mxvl .mxvl-sel{display:block;width:100%!important;max-width:none!important;margin:0 0 10px!important;padding:10px 10px!important;border-radius:12px!important;border:1px solid #cfc3f5!important;background:#fff!important;font:inherit!important;font-size:15px!important;color:#14112b!important;box-shadow:none!important}'
+	. '.mxvl-fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 10px}.mxvl .mxvl-sel{display:block;width:100%!important;max-width:none!important;margin:0!important;padding:10px 10px!important;border-radius:12px!important;border:1px solid #cfc3f5!important;background:#fff!important;font:inherit!important;font-size:15px!important;color:#14112b!important;box-shadow:none!important}'
 	. '.mxvl-zl{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:14px}.mxvl-info{font-weight:700}.mxvl .mxvl-rs,.mxvl .mxvl-rs:hover{border:0!important;background:none!important;color:#4b2fd0!important;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:4px 6px;box-shadow:none!important;width:auto}.mxvl .mxvl-rs[hidden]{display:none}'
 	. '.mxvl-ans{display:inline-flex;border:2px solid #5b34d1;border-radius:999px;overflow:hidden;background:#fff}.mxvl .mxvl-ans button,.mxvl .mxvl-ans button:hover,.mxvl .mxvl-ans button:focus{width:auto;border:0!important;background:#fff!important;color:#4b2fd0!important;font:inherit;font-size:14px;font-weight:700;padding:7px 14px;cursor:pointer;box-shadow:none!important}.mxvl .mxvl-ans button.on{background:#5b34d1!important;color:#fff!important}'
 	. '.mxvl-m{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px;padding:0 2px;font-size:15px;font-weight:700}.mxvl-m small{font-weight:400;opacity:.75}.mxvl-g[hidden],.mxvl-i[hidden]{display:none}.mxvl-res{max-height:70vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px}.mxvl .mxco-grp{margin:0}.mxvl .mxvl-g>.mxvl-l{margin:8px 0}'
@@ -53,9 +53,9 @@ function waehle(R,i,mob){var rb=R.querySelector(".mxvl-rb"),rd=R.querySelector("
 function pruefe(R){var s=sicht(R),o=R.querySelector(".mxvl-c.on");
  if(desk()){if(!o||o.parentNode.hidden)waehle(R,s[0]||null,false)}else if(o&&o.parentNode.hidden){zu(R);waehle(R,null,false)}
  pfeile(R)}
-function filtern(R){var kb=R.querySelector(".mxvl-kt button.on"),k=kb?kb.getAttribute("data-k"):"all",qi=R.querySelector(".mxvl-q"),q=qi?qi.value.trim().toLowerCase():"",se=R.querySelector(".mxvl-sel"),g=se?se.value:"",
- suche=k!=="all"||q!==""||g!=="",voll=suche||R.classList.contains("mxvl-allx"),n=0,extra=0;
- alle(R).forEach(function(i){var ok=(k==="all"||i.getAttribute("data-k")===k)&&(g===""||i.getAttribute("data-g")===g)&&(q===""||i.getAttribute("data-q").indexOf(q)>-1);
+function filtern(R){var kb=R.querySelector(".mxvl-kt button.on"),k=kb?kb.getAttribute("data-k"):"all",qi=R.querySelector(".mxvl-q"),q=qi?qi.value.trim().toLowerCase():"",sv=function(f){var e=R.querySelector(".mxvl-sel[data-f="+f+"]");return e?e.value:""},g=sv("g"),yj=sv("j"),mm=sv("m"),
+ suche=k!=="all"||q!==""||g!==""||yj!==""||mm!=="",voll=suche||R.classList.contains("mxvl-allx"),n=0,extra=0;
+ alle(R).forEach(function(i){var ok=(k==="all"||i.getAttribute("data-k")===k)&&(g===""||i.getAttribute("data-g")===g)&&(yj===""||i.getAttribute("data-y")===yj)&&(mm===""||i.getAttribute("data-mo")===mm)&&(q===""||i.getAttribute("data-q").indexOf(q)>-1);
   if(i.classList.contains("mxvl-x")){extra++;if(ok&&!voll)ok=false}i.hidden=!ok;if(ok)n++});
  R.querySelectorAll(".mxvl-g").forEach(function(m){var v=!!m.querySelector(".mxvl-i:not([hidden])");m.hidden=!v;if(suche&&v)m.open=true});
  var inf=R.querySelector(".mxvl-info");if(inf)inf.textContent=n+(n===1?" Eintrag":" Einträge");
@@ -67,7 +67,7 @@ function init(){if(!document.querySelector(".mxvl-rd.on"))lock(false);document.q
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var R=t.closest(".mxvl");if(!R)return;
  var b=t.closest(".mxvl-kt button");if(b){R.querySelectorAll(".mxvl-kt button").forEach(function(x){x.classList.toggle("on",x===b)});filtern(R);return}
  var a=t.closest(".mxvl-ans button");if(a){var l=a.getAttribute("data-a")==="liste";R.classList.toggle("l",l);R.querySelectorAll(".mxvl-ans button").forEach(function(x){x.classList.toggle("on",x===a)});return}
- if(t.closest(".mxvl-rs")){var q=R.querySelector(".mxvl-q");if(q)q.value="";var se=R.querySelector(".mxvl-sel");if(se)se.value="";R.querySelectorAll(".mxvl-kt button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-k")==="all")});filtern(R);return}
+ if(t.closest(".mxvl-rs")){var q=R.querySelector(".mxvl-q");if(q)q.value="";R.querySelectorAll(".mxvl-sel").forEach(function(e){e.value=""});R.querySelectorAll(".mxvl-kt button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-k")==="all")});filtern(R);return}
  if(t.closest(".mxvl-mehr button")){R.classList.add("mxvl-allx");filtern(R);return}
  if(t.closest(".mxvl-x0")){zu(R);return}
  var pv=t.closest(".mxvl-pv"),nx=t.closest(".mxvl-nx");if(pv||nx){var s=sicht(R),o=R.querySelector(".mxvl-c.on"),i=o?s.indexOf(o.parentNode):-1,j=i+(pv?-1:1);if(s[j])waehle(R,s[j],true);return}
@@ -99,18 +99,28 @@ function mxvl_html( $items, $opt = array() ) {
 		foreach ( $pills as $k => $l ) { if ( ! empty( $n[ $k ] ) ) { $h .= '<button type="button" data-k="' . esc_attr( $k ) . '">' . esc_html( $l ) . '<small>(' . (int) $n[ $k ] . ')</small></button>'; } }
 		$h .= '</div>';
 	}
+	// Auswahllisten wie im Nachtlabor: erst das Jahr, dann der Monat (und, wenn angegeben, eine eigene Auswahl wie die Woche)
+	$jahre = array(); $monate = array();
+	foreach ( $items as $x ) { $jahre[ wp_date( 'Y', (int) $x['ts'] ) ] = ( $jahre[ wp_date( 'Y', (int) $x['ts'] ) ] ?? 0 ) + 1; }
+	krsort( $jahre );
+	$h .= '<div class="mxvl-fl"><select class="mxvl-sel" data-f="j" aria-label="Jahr"><option value="">Alle Jahre</option>';
+	foreach ( $jahre as $j => $c ) { $h .= '<option value="' . esc_attr( $j ) . '">' . esc_html( $j ) . ' (' . (int) $c . ')</option>'; }
+	$h .= '</select><select class="mxvl-sel" data-f="m" aria-label="Monat"><option value="">Alle Monate</option>';
+	for ( $i = 1; $i <= 12; $i++ ) { $h .= '<option value="' . $i . '">' . esc_html( wp_date( 'F', strtotime( '2026-' . sprintf( '%02d', $i ) . '-15 12:00:00' ) ) ) . '</option>'; }
+	$h .= '</select>';
 	if ( ! empty( $opt['auswahl']['opts'] ) ) {
-		$h .= '<select class="mxvl-sel" aria-label="Auswahl"><option value="">' . esc_html( $opt['auswahl']['alle'] ?? 'Alle' ) . '</option>';
+		$h .= '<select class="mxvl-sel" data-f="g" aria-label="Auswahl"><option value="">' . esc_html( $opt['auswahl']['alle'] ?? 'Alle' ) . '</option>';
 		foreach ( $opt['auswahl']['opts'] as $g => $l ) { $h .= '<option value="' . esc_attr( $g ) . '">' . esc_html( $l ) . '</option>'; }
 		$h .= '</select>';
 	}
+	$h .= '</div>';
 	$h .= '<div class="mxvl-zl"><span class="mxvl-info">' . count( $items ) . ( 1 === count( $items ) ? ' Eintrag' : ' Einträge' ) . '</span><button type="button" class="mxvl-rs" hidden>✕ Zurücksetzen</button><span class="mxvl-ans" role="group" aria-label="Ansicht"><button type="button" class="on" data-a="karten">Karten</button><button type="button" data-a="liste">Liste</button></span></div>';
 	// Gruppiert wie im Nachtlabor: Jahr, Monat, Woche. Alles lässt sich einklappen, nur das Neueste ist offen.
 	$gr = array();
 	foreach ( $items as $x ) { $ts = (int) $x['ts']; $gr[ wp_date( 'Y', $ts ) ][ wp_date( 'Y-m', $ts ) ][ gmdate( 'Y-m-d', strtotime( 'monday this week', $ts ) ) ][] = $x; }
 	$card = function ( $x, $cls ) {
 		$txt = trim( (string) ( $x['text'] ?? '' ) ); $q = mb_strtolower( $x['titel'] . ' ' . $txt . ' ' . ( $x['unter'] ?? '' ) );
-		return '<li class="mxvl-i' . $cls . '" data-k="' . esc_attr( $x['k'] ) . '" data-g="' . esc_attr( (string) ( $x['g'] ?? '' ) ) . '" data-q="' . esc_attr( $q ) . '"' . ( $cls ? ' hidden' : '' ) . '><div class="mxvl-c" role="button" tabindex="0"><span class="mxvl-c1"><span aria-hidden="true">' . $x['ic'] . '</span><span>' . esc_html( $x['titel'] ) . '</span></span><span class="mxvl-c2">' . esc_html( (string) ( $x['unter'] ?? '' ) ) . '</span>'
+		return '<li class="mxvl-i' . $cls . '" data-k="' . esc_attr( $x['k'] ) . '" data-g="' . esc_attr( (string) ( $x['g'] ?? '' ) ) . '" data-y="' . esc_attr( wp_date( 'Y', (int) $x['ts'] ) ) . '" data-mo="' . esc_attr( (string) (int) wp_date( 'n', (int) $x['ts'] ) ) . '" data-q="' . esc_attr( $q ) . '"' . ( $cls ? ' hidden' : '' ) . '><div class="mxvl-c" role="button" tabindex="0"><span class="mxvl-c1"><span aria-hidden="true">' . $x['ic'] . '</span><span>' . esc_html( $x['titel'] ) . '</span></span><span class="mxvl-c2">' . esc_html( (string) ( $x['unter'] ?? '' ) ) . '</span>'
 			. ( '' !== $txt ? '<span class="mxvl-c3">' . esc_html( $txt ) . '</span>' : '' ) . '</div><div class="mxvl-d" hidden>' . $x['detail'] . '</div></li>';
 	};
 	$h .= '<div class="mxvl-grid"><div class="mxvl-res"><div class="mxco-grp">'; $i = 0; $extra = 0; $ej = true;
