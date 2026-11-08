@@ -247,7 +247,7 @@ function mxnl_traum_css() {
 		. '@media(max-width:700px){' . $p . '.mxnl-rbc,' . $p . '.mxnl-rbs{grid-template-columns:1fr}}'
 		// Träume importieren: gleicher Kopfbalken wie die anderen Bereiche
 		. $p . '#mxti{padding:0!important;overflow:hidden;border-radius:18px!important;border:2px solid #0369a1!important;margin:16px 0!important;background:#f1f8fd}'
-		. $p . '#mxti>summary{margin:0!important;padding:13px 16px!important;background:#0369a1;color:#fff;font-size:17px!important;font-weight:700!important;list-style:none}#mxnl-panel #mxti>summary::-webkit-details-marker{display:none}'
+		. $p . '#mxti>summary{margin:0!important;padding:0!important;background:#f1f8fd;color:#fff;font-size:17px!important;font-weight:700!important;list-style:none;cursor:pointer}#mxnl-panel #mxti .mxti-t{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:#0369a1}#mxnl-panel #mxti .mxti-pf{font-style:normal;font-size:20px;line-height:1;transition:transform .2s}#mxnl-panel #mxti[open] .mxti-pf{transform:rotate(180deg)}#mxnl-panel #mxti .mxti-h{display:block;padding:10px 16px;font-size:13.5px;font-weight:400;color:#075985}#mxnl-panel #mxti[open] .mxti-h{display:none}#mxnl-panel #mxti>summary::-webkit-details-marker{display:none}'
 		. $p . '#mxti>div{margin-top:0!important;padding:14px 14px 6px}'
 		// Erinnerung und Export: zwei gleich große Knöpfe
 		. $p . '.mxbo-sec.s-ein .mxbd-aktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px}' . $p . '.mxbo-sec.s-ein .mxbd-aktionen form{margin:0}' . $p . '.mxbo-sec.s-ein .mxbd-aktionen .mxk-btn{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center}'

@@ -305,7 +305,7 @@ function mxti_panel( $uid ) {
 	if ( ! mxti_ok() ) { return ''; }
 	$post = esc_url( admin_url( 'admin-post.php' ) ); $p = get_transient( mxti_key( $uid ) ); $res = get_transient( mxti_key( $uid ) . '_res' );
 	$offen = isset( $_GET['imp'] ) || is_array( $p ) || is_array( $res ) || get_transient( mxti_key( $uid ) . '_err' );
-	$h = '<details id="mxti" class="mxk-card" style="border:2px solid #5b34d1;margin:16px 0"' . ( $offen ? ' open' : '' ) . '><summary style="cursor:pointer;font-size:20px;font-weight:800;list-style-position:inside">📥 Träume importieren</summary><div style="margin-top:10px">';
+	$h = '<details id="mxti" class="mxk-card" style="border:2px solid #5b34d1;margin:16px 0"' . ( $offen ? ' open' : '' ) . '><summary style="cursor:pointer;font-size:20px;font-weight:800;list-style-position:inside"><span class="mxti-t">📥 Träume importieren <i class="mxti-pf" aria-hidden="true">▾</i></span><span class="mxti-h">Tippen zum Aufklappen: Träume aus einer Datei oder einem Text einfügen</span></summary><div style="margin-top:10px">';
 	$err = get_transient( mxti_key( $uid ) . '_err' ); if ( $err ) { delete_transient( mxti_key( $uid ) . '_err' ); $h .= '<p style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:8px 12px">⚠️ ' . esc_html( $err ) . '</p>'; }
 	if ( is_array( $res ) && ! is_array( $p ) ) {
 		$h .= '<div style="background:#ecfdf3;border:1px solid #86efac;border-radius:12px;padding:12px 14px;margin:8px 0">✅ <b>' . (int) $res['neu'] . ' Einträge neu gespeichert.</b>'
