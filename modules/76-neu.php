@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Ruhepol: ruhigere Seite</b>: Die extra Karte mit Aufgabe und Wochensatz ist weg. Die Wochenaufgabe steht jetzt in der Karte „Deine Wochenaufgaben“, der Wochensatz ist dein „Mein Satz für heute“ im Morgenblock.' ),
 			array( 'neu', '<b>Admin: Update-Link für den Schnellknopf</b>: Im Admin-Bereich unter der Versionsnummer steht jetzt dein persönlicher Update-Link. Er startet das Update direkt und funktioniert nur, wenn du als Admin angemeldet bist.' ),
 			array( 'neu', '<b>Ruhepol: Aufgabe und Wochensatz unter dem Menü</b>: Der obere Block zeigt nur noch Woche, Fortschritt, Tage und das Menü. Aufgabe der Woche und Wochensatz stehen in einer eigenen Karte darunter.' ),
 			array( 'neu', '<b>Ruhepol: oberer Block ruhiger</b>: Die Wochentage sind schmale Chips in einer Reihe, der Hinweis zur Stresszeit steht nicht mehr oben. Notbremse und Kacheln sind flacher.' ),

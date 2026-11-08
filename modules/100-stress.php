@@ -396,7 +396,7 @@ function mxst_zeilen( $uid, $d, $datum = null ) {
 			}
 			$id = $ers[ $key ] ?? $id0; if ( ! isset( $bib[ $id ] ) ) { continue; } $x = $bib[ $id ]; $ok = ! empty( $erl[ $key ] ) || ( 'med' === $x[8] && $au['med'] ) || ( 'log' === $x[8] && $au['log'] );
 			$link = 'med' === $x[8] ? mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'meditation' ) ) : ( 'log' === $x[8] && function_exists( 'mxtb_url' ) ? mxtb_url() : '' );
-			$bl[ $b ][] = array( 'key' => $key, 'typ' => $x[8], 'id' => $id, 'ex' => $x, 'ok' => $ok, 'link' => $link, 'satz' => 'satz' === $x[8] ? mxst_satz( $d, 'satz_a' === $id ? 'a' : 'm', $datum ) : '' );
+			$bl[ $b ][] = array( 'key' => $key, 'typ' => $x[8], 'id' => $id, 'ex' => $x, 'ok' => $ok, 'link' => $link, 'satz' => 'satz' === $x[8] ? ( 'satz_a' === $id ? mxst_satz( $d, 'a', $datum ) : (string) ( mxsb_wochen()[ $ak - 1 ][3] ?? mxst_satz( $d, 'm', $datum ) ) ) : '' );
 		}
 	}
 	$soll = 0; $ist = 0; foreach ( $bl as $z ) { foreach ( $z as $r ) { $soll++; if ( $r['ok'] ) { $ist++; } } }
@@ -784,10 +784,9 @@ function mxst_inner( $uid ) {
 		$h .= '<span class="' . $k . ( $dt === $heute ? ' h' : '' ) . '"><i></i>' . esc_html( $ds[ $dw ] ) . '</span>';
 	}
 	$h .= '</div>' . mxst_menu_html() . '</div>';
-	$aufg = '<div class="mxst-card mxst-wo"><p class="mxst-ka"><b>Aufgabe der Woche:</b> ' . esc_html( $W[2] ) . '</p><p class="mxst-ks">„' . esc_html( $W[3] ) . '“</p></div>';
 	if ( $nr > 4 ) { $h .= '<div class="mxst-card"><b>🎉 Die 4 Wochen sind um.</b><p class="mxst-m2" style="margin:4px 0 0">Du kannst mit dem Plan der Woche 4 weitermachen oder unten einen neuen Check starten.</p></div>'; }
 	if ( ! empty( $d['adapt_txt'] ) ) { $h .= '<div class="mxst-card"><b>🔄 Dein Plan wurde angepasst</b><p class="mxst-m2" style="margin:4px 0 0">' . esc_html( $d['adapt_txt'] ) . '</p></div>'; }
-	$h .= mxst_kacheln_html( $uid, $d, $ak ) . '<div class="mxst-rest">' . $aufg . mxst_hilfe_html( $d );
+	$h .= mxst_kacheln_html( $uid, $d, $ak ) . '<div class="mxst-rest">' . mxst_hilfe_html( $d );
 	// Atem-Vorschlag (Stufen-Training, CO2-Toleranz, Stressresistenz)
 	$f0 = (array) ( $d['f'] ?? array() ); $vor = mxst_atem_vorschlag( $f0, $ak, $uid ); $mein = function_exists( 'mxat_plan' ) ? mxat_plan( $uid ) : array(); $ent = $d['atem_ent'][ $ak ] ?? '';
 	if ( $vor && ! $ent ) {
@@ -812,7 +811,7 @@ function mxst_inner( $uid ) {
 		$au = mxsb_aufgabe( $bk, $ak, (array) ( $d['f'][ 'fo_' . $bk ] ?? array() ) ); if ( ! isset( $B[ $bk ] ) || '' === (string) $au ) { continue; } $on = ! empty( $d['wt'][ $ak ][ $bk ] );
 		$wt .= '<div class="mxst-z' . ( $on ? ' ok' : '' ) . '"><div class="mxst-ic" style="background:' . esc_attr( $B[ $bk ][2] ) . '22">' . esc_html( $B[ $bk ][1] ) . '</div><div class="mxst-zb"><b>' . esc_html( $B[ $bk ][0] ) . '</b><small>' . esc_html( $au ) . '</small></div><button type="button" class="mxst-ck" data-a="wt" data-b="' . esc_attr( $bk ) . '" aria-label="Erledigt">✓</button></div>';
 	}
-	if ( '' !== $wt ) { $h .= '<div class="mxst-card"><h3>🎯 Deine Wochenaufgaben</h3><p class="mxst-m2" style="margin:-4px 0 6px">Eine kleine Aufgabe pro Lebensbereich, diese Woche.</p>' . $wt . '</div>'; }
+	if ( '' !== $wt ) { $h .= '<div class="mxst-card"><h3>🎯 Deine Wochenaufgaben</h3><p class="mxst-m2" style="margin:-4px 0 6px"><b>Diese Woche:</b> ' . esc_html( $W[2] ) . '</p>' . $wt . '</div>'; }
 	$h .= '<div class="mxst-card"><label class="mxst-o" style="margin:0 0 12px"><input type="checkbox" data-a="heute"' . ( empty( $d['heute_aus'] ) ? ' checked' : '' ) . ' style="width:22px;height:22px"><span>Meinen Stress-Plan zusätzlich in „Heute für dich“ anzeigen</span></label><button type="button" class="mxst-btn zw" data-a="neu">Neuen Stress-Check starten</button></div>';
 	return $h . '</div>';
 }
