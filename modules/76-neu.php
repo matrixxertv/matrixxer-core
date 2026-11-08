@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Logbuch: Bearbeiten und Löschen ohne Neuladen</b>: Einen Tagebucheintrag ändern oder löschen geht jetzt direkt in der Liste. Die Seite springt nicht mehr nach oben, und was du gerade schreibst, bleibt erhalten.' ),
 			array( 'neu', '<b>Logbuch: Speichern ohne Neuladen</b>: „Speichern“ lädt die Seite nicht mehr neu. Du bleibst, wo du bist, siehst gleich „Gespeichert“, dein neuer Tagebucheintrag erscheint sofort in der Liste und das Schreibfeld ist wieder frei. Auch das automatische Speichern der Zähler ist leichter geworden.' ),
 			array( 'neu', '<b>Logbuch: „Was fällt auf?“ öffnet schneller</b>: Die Auswertung wird nicht mehr bei jedem Öffnen neu berechnet, sondern nur, wenn du etwas Neues einträgst, Bausteine änderst oder ein neuer Tag beginnt.' ),
 			array( 'neu', '<b>Logbuch: schneller beim Öffnen</b>: Dein Logbuch wird pro Seitenaufruf nur noch einmal geladen statt bis zu 43 Mal. Das macht Logbuch, Heute, Beobachter und Entwicklung merklich flotter, vor allem bei vielen Einträgen.' ),

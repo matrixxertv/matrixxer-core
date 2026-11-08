@@ -773,11 +773,11 @@ function mxtb_formular( $vh = '', $v = '' ) {
 		. 'function dd(w){var c=w.querySelectorAll(".mxtb-tk input"),n=0,i,t=w.querySelector(".mxtb-cnt"),s=w.querySelector(".mxtb-sel");if(s)s.textContent="";for(i=0;i<c.length;i++){if(c[i].checked){n++;if(s){var b=document.createElement("button");b.type="button";b.className="mxtb-x";b.setAttribute("data-i",i);b.setAttribute("aria-label",c[i].value+" entfernen");b.textContent=c[i].value+" ×";s.appendChild(b)}}}if(t)t.textContent=n?n+" gewählt":"Tippe eine Kategorie an (mehrere möglich)";w.querySelectorAll("details.mxtb-gk").forEach(function(d){var k=d.querySelectorAll(".mxtb-tk input:checked").length,z=d.querySelector(".gz");if(z){z.textContent=k;z.hidden=!k}})}'
 		. 'function mc(){var e=document.getElementById("mxtb-mcnt");if(!e)return;var a=document.querySelectorAll("input[name^=\'mz[\']"),n=0,i;for(i=0;i<a.length;i++){if(a[i].checked)n++}e.textContent=n+"/"+a.length+" genommen"}'
 		. 'var st;function sv(r){var f=document.getElementById("mxtb-form");if(!f||!window.fetch||!window.FormData)return;clearTimeout(st);st=setTimeout(function(){var fd=new FormData(f);fd["delete"]("txn");fd["delete"]("alma_tx");fd["delete"]("luna_tx");fetch(f.action,{method:"POST",body:fd,credentials:"same-origin"}).then(function(x){if(x&&r){r.classList.add("is-saved");setTimeout(function(){r.classList.remove("is-saved")},1200)}})["catch"](function(){})},700)}'
-		. 'document.addEventListener("submit",function(e){var f=e.target;if(!f||f.id!=="mxtb-form"||!window.fetch||!window.FormData)return;e.preventDefault();var bt=f.querySelector("#mxtb-save button"),fd=new FormData(f);fd.set("ajax","1");if(bt)bt.disabled=true;'
+		. 'document.addEventListener("submit",function(e){var f=e.target;if(!f||!f.closest||!window.fetch||!window.FormData)return;var haupt=f.id==="mxtb-form",li=!haupt&&!!f.closest("#mxtb-tl");if(!haupt&&!li)return;e.preventDefault();var bt=haupt?f.querySelector("#mxtb-save button"):f.querySelector("button:not([type=button])"),fd=new FormData(f);fd.set("ajax","1");if(bt)bt.disabled=true;'
 		. 'function frei(){if(bt)bt.disabled=false}function nachricht(t,fe){var sp=document.getElementById("mxtb-save"),m=document.getElementById("mxtb-ok");if(!sp)return;if(!m){m=document.createElement("span");m.id="mxtb-ok";m.setAttribute("role","status");m.style.cssText="margin-left:12px;font-weight:600";sp.appendChild(m)}m.className=fe?"mxk-fehler":"mxk-msg";m.textContent=t;clearTimeout(m._t);m._t=setTimeout(function(){m.textContent=""},5000)}'
 		. 'fetch(f.action,{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){frei();if(!j||!j.tm){location.href=location.href;return}'
-		. 'if(j.tm==="leer"){nachricht("Bitte trage zuerst etwas ein.",true);return}nachricht("Gespeichert. Nur du siehst diesen Eintrag.",false);'
-		. 'if(j.tl){var d=document.createElement("div");d.innerHTML=j.tl;var alt=document.getElementById("mxtb-tl"),neu=d.firstElementChild;if(alt&&neu){alt.replaceWith(neu);var sc=d.querySelector("script");if(sc){var c=document.createElement("script");c.text=sc.text;neu.after(c)}}var t=document.getElementById("mxtb-tx");if(t)t.value="";["alma_tx","luna_tx"].forEach(function(n){var k=f.querySelector("[name="+n+"]");if(k)k.checked=false})}'
+		. 'var T={ok:"Gespeichert. Nur du siehst diesen Eintrag.",txedit:"Eintrag geändert.",txweg:"Tagebuch-Eintrag gelöscht.",leer:"Bitte trage zuerst etwas ein."};if(T[j.tm])nachricht(T[j.tm],j.tm==="leer");if(j.tm==="leer")return;'
+		. 'if(j.tl){var d=document.createElement("div");d.innerHTML=j.tl;var alt=document.getElementById("mxtb-tl"),neu=d.firstElementChild;if(alt&&neu){alt.replaceWith(neu);var sc=d.querySelector("script");if(sc){var c=document.createElement("script");c.text=sc.text;neu.after(c)}}if(haupt){var t=document.getElementById("mxtb-tx");if(t)t.value="";["alma_tx","luna_tx"].forEach(function(n){var k=f.querySelector("[name="+n+"]");if(k)k.checked=false})}}'
 		. '})["catch"](function(){frei();f.submit()})});'
 		. 'document.addEventListener("change",function(e){var w=e.target.closest?e.target.closest(".mxtb-dd"):null;if(w)dd(w);if(e.target.name&&e.target.name.indexOf("mz[")===0)mc()});'
 		. 'document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var x=t.closest(".mxtb-x");if(x){var w=x.closest(".mxtb-dd"),c=w.querySelectorAll(".mxtb-tk input"),i=parseInt(x.getAttribute("data-i"),10);if(c[i]){c[i].checked=false;c[i].dispatchEvent(new Event("change",{bubbles:true}))}return}'
@@ -1072,9 +1072,9 @@ add_action( 'admin_post_mxtb_save', function () {
 // Einzelnen Tagebuch-Eintrag ändern oder löschen
 function mxtb_tx_aendern( $modus ) {
 	mxtb_post_ok(); $d = mxtb_datum( $_POST['d'] ?? '' ); $id = sanitize_text_field( wp_unslash( $_POST['id'] ?? '' ) ); $e = mxtb_eintraege();
-	if ( ! isset( $e[ $d ] ) || empty( $e[ $d ]['txl'] ) || '' === $id ) { mxtb_back( array( 'd' => $d, 'p' => 'tag' ) ); }
+	if ( ! isset( $e[ $d ] ) || empty( $e[ $d ]['txl'] ) || '' === $id ) { mxtb_save_fertig( $d, 'nf', array( 'd' => $d, 'p' => 'tag' ), '', true ); }
 	$x = $e[ $d ]; $neu = array(); $gefunden = false; $text = 'edit' === $modus ? mb_substr( mxtb_post_text( $_POST['tx'] ?? '' ), 0, 20000 ) : '';
-	if ( 'edit' === $modus && '' === $text ) { mxtb_back( array( 'd' => $d, 'tm' => 'leer', 'p' => 'tag' ), '#mxtb-tl' ); }
+	if ( 'edit' === $modus && '' === $text ) { mxtb_save_fertig( $d, 'leer', array( 'd' => $d, 'tm' => 'leer', 'p' => 'tag' ), '#mxtb-tl' ); }
 	foreach ( (array) $x['txl'] as $en ) {
 		if ( ! is_array( $en ) ) { continue; }
 		if ( (string) ( $en['id'] ?? '' ) === $id ) {
@@ -1083,11 +1083,11 @@ function mxtb_tx_aendern( $modus ) {
 		}
 		$neu[] = $en;
 	}
-	if ( ! $gefunden ) { mxtb_back( array( 'd' => $d, 'p' => 'tag' ), '#mxtb-tl' ); }
+	if ( ! $gefunden ) { mxtb_save_fertig( $d, 'nf', array( 'd' => $d, 'p' => 'tag' ), '#mxtb-tl', true ); }
 	$x['txl'] = $neu; mxtb_tx_sync( $x );
 	if ( ! $x['tx'] && empty( $x['st'] ) && empty( $x['en'] ) && empty( $x['f'] ) && empty( $x['trig'] ) ) { unset( $e[ $d ] ); } else { $e[ $d ] = $x; }
 	mxtb_eintraege_save( $e );
-	mxtb_back( array( 'd' => $d, 'tm' => 'edit' === $modus ? 'txedit' : 'txweg', 'p' => 'tag' ), '#mxtb-tl' );
+	mxtb_save_fertig( $d, 'edit' === $modus ? 'txedit' : 'txweg', array( 'd' => $d, 'tm' => 'edit' === $modus ? 'txedit' : 'txweg', 'p' => 'tag' ), '#mxtb-tl', true );
 }
 add_action( 'admin_post_mxtb_tx_edit', function () { mxtb_tx_aendern( 'edit' ); } );
 add_action( 'admin_post_mxtb_tx_del', function () { mxtb_tx_aendern( 'del' ); } );
