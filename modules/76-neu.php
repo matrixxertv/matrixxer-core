@@ -34,6 +34,9 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Reality Switch: neu aufgebaut</b>: Der Reiter heißt jetzt „Reality Switch“ und ist in klare Schritte gegliedert: 1 Was war es, 2 Worum ging es, 3 Was genau war los. Darunter stehen die drei Merkmale kurz erklärt, der Link zu „Wissen“ bleibt. Der Verlauf ist wie im Nachtlabor: Filter, Suche, Monate und aufklappbare Karten.' ),
+			array( 'neu', '<b>Ruhige Bestätigungen</b>: Statt der grauen Browser-Fenster („Wirklich löschen?“) erscheint jetzt ein eigenes, ruhiges Fenster im Look der App.' ),
+			array( 'neu', '<b>Academy</b>: ist vorerst nur für den Admin sichtbar.' ),
 			array( 'neu', '<b>Beobachter: nur noch „Reality Switch“</b>: Bewusstseinsbruch, Realitätsbruch und Realitätssprung sind jetzt ein einziger Eintrag. Alle deine früheren Einträge dieser Arten zählen als Reality Switch, auch in der Auswertung, in den Abzeichen und bei „Wer hat was erlebt“. Dein Fortschritt bleibt erhalten. Bei „Worum ging es?“ wählst du wie bisher, was am besten passt.' ),
 			array( 'neu', '<b>Logbuch: Bearbeiten und Löschen ohne Neuladen</b>: Einen Tagebucheintrag ändern oder löschen geht jetzt direkt in der Liste. Die Seite springt nicht mehr nach oben, und was du gerade schreibst, bleibt erhalten.' ),
 			array( 'neu', '<b>Logbuch: Speichern ohne Neuladen</b>: „Speichern“ lädt die Seite nicht mehr neu. Du bleibst, wo du bist, siehst gleich „Gespeichert“, dein neuer Tagebucheintrag erscheint sofort in der Liste und das Schreibfeld ist wieder frei. Auch das automatische Speichern der Zähler ist leichter geworden.' ),

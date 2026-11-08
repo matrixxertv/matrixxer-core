@@ -261,7 +261,7 @@ function mxse_css_js() {
 		. '@media(max-width:640px){.mxse-vs{grid-template-columns:1fr}}</style>';
 	$js = <<<'JS'
 <script>(function(){if(window.mxseJ)return;window.mxseJ=1;var U=__U__,N=__N__;
-function ax(f,cb,er){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("action","mxse");x.append("n",N);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){cb(j.data)}else{if(er)er();alert(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.")}}).catch(function(){if(er)er();alert("Keine Verbindung. Bitte versuche es gleich noch einmal.")})}
+function ax(f,cb,er){var x=new FormData();for(var k in f)x.append(k,f[k]);x.append("action","mxse");x.append("n",N);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){cb(j.data)}else{if(er)er();mxDlg.msg(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte lade die Seite neu.")}}).catch(function(){if(er)er();mxDlg.msg("Keine Verbindung. Bitte versuche es gleich noch einmal.")})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mxse]");if(!b)return;e.preventDefault();var a=b.getAttribute("data-mxse"),t0=b.textContent;
 function frei(){b.disabled=false;b.textContent=t0}
 if(a==="save"||a==="ki"){var box=b.closest(".mxse"),f={do:a,ref:box.getAttribute("data-ref")};box.querySelectorAll("[data-f]").forEach(function(x){f["f_"+x.getAttribute("data-f")]=x.value});b.disabled=true;if(a==="ki")b.textContent="Die KI überlegt …";ax(f,function(d){box.innerHTML=d.html},frei)}

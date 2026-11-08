@@ -405,7 +405,7 @@ function $(i){return document.getElementById(i)}
 function P(){return document.querySelector('.mxbo-pane[data-t="durchlauf"]')}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function ax(f,cb,er){var x=new FormData();if(!f.action)f.action="mxdl";for(var k in f)x.append(k,f[k]);x.append("n",N);fetch(U,{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){cb(j.data)}else{if(er)er();fehl(j&&j.data?j.data:"Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.")}}).catch(function(){if(er)er();fehl("Keine Verbindung oder die Antwort hat zu lange gedauert. Dein Text steht noch im Feld, bitte sende ihn gleich noch einmal.")})}
-function fehl(t){var e=document.getElementById("mxdl-err");if(e){e.textContent="⚠️ "+t;e.style.color="#b3261e";e.style.display="block"}else{try{alert(t)}catch(x){}}}
+function fehl(t){var e=document.getElementById("mxdl-err");if(e){e.textContent="⚠️ "+t;e.style.color="#b3261e";e.style.display="block"}else{try{mxDlg.msg(t)}catch(x){}}}
 function apply(d){var u=d&&d.up;if(!u)return;for(var k in UP){if(u[k]!==undefined&&u[k]!==null){var e=document.getElementById(UP[k]);if(e)e.innerHTML=u[k]}}}
 function bubble(r,t,extra){var b=el("div","mxdl-b "+r+(extra?" "+extra:""),t);return b}
 function render(){var chat=$("mxdl-chat");if(!chat)return;chat.innerHTML="";

@@ -10,7 +10,7 @@ function mxan_ok() { return is_user_logged_in() && function_exists( 'mxw_claude'
 function mxan_quellen() {
 	$a = current_user_can( 'manage_options' );
 	$q = array(
-		'beo' => array( '🎭 Beobachter', 'Zähler, Aspekte, Wechselstellen, Brüche und Sprünge', function_exists( 'mxbo_alle' ) ),
+		'beo' => array( '🎭 Beobachter', 'Zähler, Aspekte, Wechselstellen, Reality Switches', function_exists( 'mxbo_alle' ) ),
 		'glaub' => array( '💭 Glaubenssätze', 'Deine gesammelten Sätze mit Thema, Aspekt und Herkunft', function_exists( 'mxbo_alle' ) ),
 		'trig' => array( '⚡ Trigger', 'Deine Trigger mit Auslöser, Reaktion und Aspekt', function_exists( 'mxbo_t_alle' ) ),
 		'notiz' => array( '📝 Eigene Beobachtungen', 'Deine privaten Notizen im Beobachter', function_exists( 'mxbo_alle' ) ),
