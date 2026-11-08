@@ -220,8 +220,8 @@ function mxer_eintrag_li( $x, $arten ) {
 function mxer_verlauf_s( $uid ) {
 	$arten = mxbo_arten(); $heute = mxbo_tag( time() ); $ks = array( 's', 't' );
 	$alle = array_values( array_filter( mxbo_alle( $uid ), function ( $x ) use ( $ks, $heute ) { return in_array( $x['k'], $ks, true ) && mxbo_tag( $x['ts'] ) !== $heute; } ) );
-	$kopf = '<section class="mxbo-sec s-verl"><div class="sh">📜 Verlauf: Reality Switch &amp; Traumzeichen</div><div class="sb">';
-	if ( ! $alle || ! function_exists( 'mxvl_html' ) ) { return $kopf . '<p class="mxbo-q">Hier erscheinen deine früheren Einträge, sobald du etwas eingetragen hast.</p></div></section>'; }
+	$kopf = '<div class="mxbo-card hell"><h3>🔀 Verlauf: Reality Switch &amp; Traumzeichen</h3>';
+	if ( ! $alle || ! function_exists( 'mxvl_html' ) ) { return $kopf . '<p class="mxbo-q">Hier erscheinen deine früheren Einträge, sobald du etwas eingetragen hast.</p></div>'; }
 	$it = array(); $pills = array();
 	foreach ( $alle as $x ) {
 		$k = preg_replace( '/[^a-z]/', '', (string) $x['k'] ); $a = $arten[ $k ] ?? array( '•', '' ); $pills[ $k ] = $a[0] . ' ' . $a[1];
@@ -231,7 +231,7 @@ function mxer_verlauf_s( $uid ) {
 		$it[] = array( 'ts' => $ts, 'k' => $k, 'ic' => $a[0], 'titel' => $titel, 'unter' => $unter, 'text' => $txt,
 			'detail' => '<h3>' . $a[0] . ' ' . esc_html( $titel ) . '</h3><p class="mxvl-meta">' . esc_html( $a[1] . ' · ' . wp_date( 'j. F Y', $ts ) . ', ' . wp_date( 'H:i', $ts ) . ' Uhr' ) . '</p>' . ( '' !== $txt ? '<p class="mxvl-tx">' . esc_html( $txt ) . '</p>' : '' ) . $b . $f );
 	}
-	return $kopf . mxvl_html( $it, array( 'pills' => $pills, 'suche' => 'Im Verlauf suchen …', 'sichtbar' => 40 ) ) . '</div></section>';
+	return $kopf . mxvl_html( $it, array( 'pills' => $pills, 'suche' => 'Im Verlauf suchen …', 'sichtbar' => 40 ) ) . '</div>';
 }
 function mxer_historie_html( $uid, $g = 's' ) {
 	if ( ! mxer_ok() ) { return ''; }
