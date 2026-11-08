@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Trigger: Verlauf wie bei Aspekte und Reality Switch</b>: „Meine Trigger“ ist jetzt eine Liste mit Suche, Jahr und Monat in einer Zeile. Antippen öffnet die Detailansicht mit Reaktions-Vorschlag, Selbsterkenntnis, Bearbeiten und Löschen.' ),
 			array( 'neu', '<b>Verläufe kompakter, Tagebuch mit Suche</b>: In allen Verläufen (Reality Switch, Aspekte, 52 Wochen, Logbuch) stehen Suche, Jahr, Monat und Woche jetzt in einer Zeile. Die einklappbaren Jahr-, Monats- und Wochen-Überschriften sind weg, weil du das oben auswählst. Dein Tagebuch zeigt jetzt alle Einträge in derselben Liste mit Suche, Jahr, Monat und Woche. Bearbeiten und Löschen findest du in der Detailansicht.' ),
 			array( 'neu', '<b>Aspektwechsel: Verlauf wie beim Reality Switch</b>: Der Verlauf hat jetzt Suche, Jahr- und Monatsauswahl, einklappbare Gruppen (Jahr, Monat, Woche) und eine Detailansicht. Dort änderst oder löschst du den Eintrag und siehst deine Selbsterkenntnis. Start-Aspekte und Notizen stehen mit in der Liste und lassen sich filtern.' ),
 			array( 'neu', '<b>52-Wochen-Programm: du bestimmst das Tempo</b>: Die Woche springt nicht mehr von selbst weiter. Nach 7 Tagen schlägt die App dir die nächste Woche vor, und du wählst „Weiter“ oder „Ich bleibe in dieser Woche“. Wer pausiert, landet nicht mehr einfach in Woche 5, ohne Woche 4 gemacht zu haben. Das bloße Ansehen der Seite verändert nichts mehr. „Eintrag speichern“ lädt die Seite nicht mehr neu.' ),
