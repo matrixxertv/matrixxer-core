@@ -3,7 +3,7 @@
  * Matrixxer Core: Beobachter (Präfix mxbo_)
  * Kachel in der Community mit zwei Reitern:
  *  1. Aspekte: Aspektwechsel zählen (mit Situation), Wissen zu Ego, Aspekten und Beobachter, Werkzeug, Auswertung.
- *  2. Realitätssprünge: Bewusstseinsbrüche, Realitätsbrüche und Realitätssprünge notieren, Wissen, Werkzeug, Auswertung.
+ *  2. Realitätssprünge: Reality Switch und Traumzeichen notieren, Wissen, Werkzeug, Auswertung.
  * Nur die Person selbst sieht ihre Einträge.
  * Grundlage: Video "Die 12 Aspekte und Rollen" (Matrixxer) und Artikel von matrixblogger.de.
  */
@@ -13,14 +13,12 @@ function mxbo_url() { return function_exists( 'mxco_url' ) ? mxco_url( array( 'a
 function mxbo_arten() {
 	return array(
 		'a' => array( '🎭', 'Aspektwechsel', 'Ich habe bemerkt, dass ich in eine andere Rolle gewechselt bin.' ),
-		'b' => array( '🌀', 'Bewusstseinsbruch', 'Mikro-Filmriss: eine winzige Veränderung, ein Detail ist anders oder fehlt, wie ein Schnitt im Film.' ),
-		'r' => array( '⚡', 'Realitätsbruch', 'Etwas passte nicht ins Bild: Glitch, Déjà-vu, unmöglicher Zufall.' ),
 		's' => array( '🔀', 'Reality Switch', 'Etwas ist plötzlich anders oder passt nicht ins Bild: ein Mikro-Filmriss, ein Glitch, ein Déjà-vu, ein Ort, Ding oder eine Erinnerung.' ),
 		't' => array( '✨', 'Traumzeichen im Alltag', 'Luzid werden im Alltag heißt, den Alltag als Traum zu durchschauen. Der beste Weg dahin ist das Wundern: Du trainierst, auch im Wachleben Traumzeichen zu bemerken. Der Verstand rechtfertigt und filtert nämlich fast alles weg und sucht sofort eine Erklärung. Trag ein, was ungewöhnlich war, und lass es erst einmal unerklärt stehen.' ),
 	);
 }
 // Reiter 'a' = Aspekte, Reiter 's' = Realitätssprünge
-function mxbo_gruppen() { return array( 'a' => array( 'a' ), 's' => array( 'b', 'r', 's', 't' ) ); }
+function mxbo_gruppen() { return array( 'a' => array( 'a' ), 's' => array( 's', 't' ) ); }
 function mxbo_aspekte() {
 	return array( 'Der Wütende', 'Der Ängstliche', 'Der Optimist', 'Der Pessimist', 'Der Tollpatsch', 'Der Verliebte', 'Der Streber', 'Der Clown', 'Der Schüchterne', 'Der Lügner', 'Der Helfer', 'Der Kontrollierende', 'Der Müde', 'Das Kind', 'Die Chef-Rolle', 'Die Partner-Rolle' );
 }
@@ -53,13 +51,24 @@ function mxbo_situationen_plus() { return array_merge( mxbo_situationen(), mxbo_
 function mxbo_sprung_arten() {
 	return array( 'Detail kurz anders', 'Mikro-Filmriss / Schnitt', 'Gegenstand verschoben oder weg', 'Gegenstand wieder da', 'Erinnerung anders (Mandela-Effekt)', 'Zeitlücke', 'Déjà-vu', 'Unmöglicher Zufall', 'Stillstand / Freezing', 'Mensch verhält sich fremd', 'Ort oder Umgebung anders', 'Fremder kennt mich', 'Doppelte Szene', 'Zeitgefühl falsch', 'Anderes' );
 }
-function mxbo_alle( $uid ) { $e = get_user_meta( $uid, 'mxbo_e', true ); return is_array( $e ) ? $e : array(); }
+function mxbo_alle( $uid ) {
+	$e = get_user_meta( $uid, 'mxbo_e', true ); if ( ! is_array( $e ) ) { return array(); }
+	// Früher gab es Bewusstseinsbruch (b), Realitätsbruch (r) und Reality Switch (s). Jetzt gibt es nur noch den Reality Switch: alte Einträge werden dazugezählt (die frühere Art bleibt als "ak" erhalten).
+	$alt = false;
+	foreach ( $e as $i => $x ) { if ( is_array( $x ) && in_array( $x['k'] ?? '', array( 'b', 'r' ), true ) ) { $e[ $i ]['ak'] = $x['k']; $e[ $i ]['k'] = 's'; $alt = true; } }
+	if ( $alt ) { update_user_meta( $uid, 'mxbo_e', array_values( $e ) ); }
+	return $e;
+}
 function mxbo_speichern( $uid, $e ) { if ( count( $e ) > 800 ) { $e = array_slice( $e, -800 ); } update_user_meta( $uid, 'mxbo_e', array_values( $e ) ); }
 function mxbo_tag( $ts ) { return wp_date( 'Y-m-d', (int) $ts ); }
 function mxbo_zaehlen( $e, $von = '', $bis = '' ) {
 	$z = array( 'a' => 0, 'b' => 0, 'r' => 0, 's' => 0, 't' => 0 );
-	foreach ( $e as $x ) { $d = mxbo_tag( $x['ts'] ); if ( ( '' !== $von && $d < $von ) || ( '' !== $bis && $d > $bis ) ) { continue; } if ( isset( $z[ $x['k'] ] ) ) { $z[ $x['k'] ]++; } }
-	$z['rs'] = $z['b'] + $z['r'] + $z['s']; // Reality Switch: Bewusstsbrüche, Realitätsbrüche und Realitätssprünge zusammen
+	foreach ( $e as $x ) {
+		$d = mxbo_tag( $x['ts'] ); if ( ( '' !== $von && $d < $von ) || ( '' !== $bis && $d > $bis ) ) { continue; }
+		$k = in_array( $x['k'], array( 'b', 'r' ), true ) ? 's' : $x['k']; // alte Bewusstseins- und Realitätsbrüche zählen als Reality Switch
+		if ( isset( $z[ $k ] ) ) { $z[ $k ]++; }
+	}
+	$z['rs'] = $z['s']; // Reality Switch (b und r bleiben 0, nur noch aus Kompatibilität da)
 	return $z;
 }
 function mxbo_antwort( $uid ) {
@@ -90,7 +99,7 @@ add_action( 'wp_ajax_mxbo_add', function () {
 	else { $e[] = array( 'id' => $nid, 'ts' => $ts, 'k' => $k, 'w' => $w, 't' => $no, 'o' => $o ) + ( '' !== $art ? array( 'art' => $art ) : array() ); mxbo_speichern( $uid, $e ); }
 	if ( $tr ) { $asp = ( '' !== $w && 0 !== mb_strpos( $w, '👁' ) && false === mb_stripos( $w, 'beobachter' ) && false === mb_stripos( $w, 'wahres selbst' ) ) ? $w : ''; $rt = mxbo_t_speichern( $uid, wp_date( 'Y-m-d', $ts ), wp_date( 'H:i', $ts ), $tr[0], $tr[1], $tr[2], $tr[3], $asp, $tr[4], $tr[5] ); if ( ! $rt[0] ) { wp_send_json_error( $rt[1] ); } }
 	if ( 'a' === $k && '' !== $w ) { mxbo_oa_auto( $uid, $w ); } // eigener Aspekt: immer einem Oberaspekt zuordnen
-	if ( ! empty( $_POST['sh'] ) && function_exists( 'mxer_teilen' ) && in_array( $k, array( 'b', 'r', 's', 't' ), true ) ) { mxer_teilen( $uid, $nid, '', ! empty( $_POST['an'] ) && '1' === (string) $_POST['an'] ); }
+	if ( ! empty( $_POST['sh'] ) && function_exists( 'mxer_teilen' ) && in_array( $k, array( 's', 't' ), true ) ) { mxer_teilen( $uid, $nid, '', ! empty( $_POST['an'] ) && '1' === (string) $_POST['an'] ); }
 	$r = mxbo_antwort( $uid ); $r['nid'] = $nid; $r['nd'] = wp_date( 'Y-m-d', $ts ); $r['nz'] = wp_date( 'H:i', $ts ); $r['now'] = time(); // Zusatz: der Durchlauf braucht Nummer und Zeit des neuen Eintrags
 	if ( $tr ) { $r['tl'] = mxbo_t_liste_html( $uid ); $r['tau'] = mxbo_t_aus_html( $uid ); }
 		wp_send_json_success( $r );
@@ -579,9 +588,12 @@ function mxbo_s_wissen() {
 	. '<h4>Die beste Methode: sich wundern</h4><p>Wenn dir etwas Ungewöhnliches auffällt, erklärst du es nicht weg, sondern wunderst dich und fragst dich ehrlich: Ist das real? Bin ich gerade in einem Traum? Dieses Innehalten trainiert den Verstand, auch im Alltag Traumzeichen wahrzunehmen. Je öfter du es tust, desto leichter wird es, die Wirklichkeit als Traum zu erkennen und tiefer in dein wahres Selbst zu wechseln.</p>'
 	. '<h4>So übst du</h4><ol><li>Achte darauf, wo dein Verstand sofort eine Erklärung liefert.</li><li>Halte inne, wundere dich und frage: Ist das real?</li><li>Trag es im Beobachter ein: Datum, Ort, was genau war.</li><li>Schau am Ende der Woche auf deine Einträge und erkenne die Muster.</li></ol></div></details>'
 	. '<details><summary>Wenn die Realität nicht glatt läuft</summary><div>'
-	. '<p>Wer beginnt, sich zu beobachten, bemerkt irgendwann Momente, in denen etwas nicht ganz glatt läuft. Solche Erlebnisse laufen unter Begriffen wie „Fehler in der Matrix“, „Matrix-Glitches“, Zeitverzerrungen und Realitätswechsel. Wir fassen alles unter dem Namen Reality Switch zusammen. Es gibt drei Arten. Das ist eine Ordnung aus Erfahrung, kein Anspruch auf absolute Wahrheit. Zusätzlich gibt es die Traumzeichen, die du hier ebenfalls festhalten kannst.</p></div></details>'
-	. '<details><summary>🌀 Bewusstseinsbruch</summary><div><p>Ein Bewusstseinsbruch ist ein <b>Mikro-Filmriss</b>, also eine <b>winzige Veränderung</b>: Es fühlt sich an wie ein kleiner Schnitt im Film. Für einen Wimpernschlag fehlt etwas, springt etwas oder ist ein Detail anders, ohne dass du es gleich greifen kannst. Man spricht dabei von „minimalen Realitätswechseln“, die man meist nicht bemerkt, weil man sich danach kaum daran erinnert und die neue Version sofort selbstverständlich wirkt.</p><ul class="mxbo-pt"><li>ein Gegenstand liegt <b>ein Stück weiter</b> oder an einem anderen Platz als eben</li><li>ein Detail wirkt <b>kurz anders</b> (Farbe, Form, Beschriftung, Zahl) und ist gleich wieder normal</li><li>ein <b>Mini-Aussetzer</b>: Du hast einen Moment verpasst, eine Zeitlücke von Sekunden, ein „Moment, was war gerade?“</li><li>ein Gespräch oder Geschehen springt, als wäre ein Stück herausgeschnitten</li><li>eine Kleinigkeit, an die du dich <b>anders erinnerst</b>, als sie jetzt ist</li></ul><p>Wichtig für den Beobachter: Der Autopilot ist in solchen Momenten kurz aus. Halte inne und notiere sofort, was du bemerkt hast, bevor die Erinnerung verblasst.</p></div></details><details><summary>⚡ Realitätsbruch</summary><div><p>Etwas passt nicht ins Bild. Es wirkt wie ein <b>Fehler in der Matrix</b>, aber nichts ist danach anders. Typische Beispiele:</p><ul class="mxbo-pt"><li>ein starkes <b>Déjà-vu</b></li><li>ein <b>unmöglicher Zufall</b> (Koinzidenz)</li><li>mehrere Menschen in derselben Kleidung, zum Beispiel im Bus oder Restaurant</li><li>Menschen, die sich auf einmal sonderbar verhalten</li><li>plötzlich reden alle um dich herum über dasselbe Thema</li><li><b>Freezing</b>: Menschen oder Tiere wirken mitten in der Bewegung eingefroren</li></ul></div></details>'
-	. '<details><summary>🔀 Realitätssprung</summary><div><p>Du merkst, dass etwas <b>anders ist als vorher</b>: ein Gegenstand, ein Ort, eine Aussage, an die du dich anders erinnerst. Man nennt das auch Realitätsverschiebung oder Realitätswechsel. Es kann ein Wechsel der Zeitlinie sein. Ein Beispiel aus den Leserberichten: Ein verlorener Ohrring taucht einen Monat später in einem selten genutzten Schmuckkästchen wieder auf. Oder: Eine verlorene Karte liegt plötzlich im Portemonnaie, genau als die Ersatzkarte ankommt. Aus den Berichten zum Mandela-Effekt: Das Monopoly-Männchen mit Monokel, das Zitat „Luke, ich bin dein Vater“, Lincoln mit Zylinder oder die Lage der Organe im Körper. Viele erinnern sich anders, als es heute ist. Ein anderes Beispiel: Eine Erinnerung, die dir (und anderen) eindeutig vorkommt, stimmt nicht mehr mit dem überein, was jetzt zu sehen ist (Mandela-Effekt).</p><p>Bei kollektiven Wechseln fällt es kaum auf, weil die neue Version sofort selbstverständlich wirkt. Darum gilt: <b>sofort aufschreiben</b>, mit Datum, und wenn möglich mit Beleg (Foto, Nachricht).</p></div></details>'
+	. '<p>Wer beginnt, sich zu beobachten, bemerkt irgendwann Momente, in denen etwas nicht ganz glatt läuft. Solche Erlebnisse laufen unter Begriffen wie „Fehler in der Matrix“, „Matrix-Glitches“, Zeitverzerrungen und Realitätswechsel. Wir fassen alles unter dem Namen Reality Switch zusammen. Das ist eine Ordnung aus Erfahrung, kein Anspruch auf absolute Wahrheit. Zusätzlich gibt es die Traumzeichen, die du hier ebenfalls festhalten kannst.</p></div></details>'
+	. '<details><summary>🔀 Reality Switch</summary><div><p>Ein Reality Switch ist alles, wobei die Realität kurz <b>nicht glatt läuft</b>: Etwas ist anders als eben, passt nicht ins Bild oder fehlt. Du musst nicht entscheiden, welche Art es ist. Trag es einfach ein und wähle bei „Worum ging es?“, was am besten passt.</p>'
+	. '<p><b>Winzige Veränderung (Mikro-Filmriss)</b>: Es fühlt sich an wie ein kleiner Schnitt im Film. Für einen Wimpernschlag fehlt etwas, springt etwas oder ist ein Detail anders. Meist merkt man es kaum, weil die neue Version sofort selbstverständlich wirkt.</p><ul class="mxbo-pt"><li>ein Gegenstand liegt <b>ein Stück weiter</b> oder an einem anderen Platz als eben</li><li>ein Detail wirkt <b>kurz anders</b> (Farbe, Form, Beschriftung, Zahl) und ist gleich wieder normal</li><li>ein <b>Mini-Aussetzer</b>: eine Zeitlücke von Sekunden, ein „Moment, was war gerade?“</li><li>ein Gespräch oder Geschehen springt, als wäre ein Stück herausgeschnitten</li></ul>'
+	. '<p><b>Etwas passt nicht ins Bild (Glitch)</b>: Es wirkt wie ein Fehler in der Matrix, aber nichts ist danach anders.</p><ul class="mxbo-pt"><li>ein starkes <b>Déjà-vu</b></li><li>ein <b>unmöglicher Zufall</b> (Koinzidenz)</li><li>mehrere Menschen in derselben Kleidung, zum Beispiel im Bus oder Restaurant</li><li>Menschen, die sich auf einmal sonderbar verhalten</li><li>plötzlich reden alle um dich herum über dasselbe Thema</li><li><b>Freezing</b>: Menschen oder Tiere wirken mitten in der Bewegung eingefroren</li></ul>'
+	. '<p><b>Etwas ist anders als vorher (Realitätsverschiebung)</b>: ein Gegenstand, ein Ort, eine Aussage, an die du dich anders erinnerst. Es kann ein Wechsel der Zeitlinie sein. Ein Beispiel aus den Leserberichten: Ein verlorener Ohrring taucht einen Monat später in einem selten genutzten Schmuckkästchen wieder auf. Oder: Eine verlorene Karte liegt plötzlich im Portemonnaie, genau als die Ersatzkarte ankommt. Aus den Berichten zum Mandela-Effekt: das Monopoly-Männchen mit Monokel, das Zitat „Luke, ich bin dein Vater“, Lincoln mit Zylinder oder die Lage der Organe im Körper. Viele erinnern sich anders, als es heute ist.</p>'
+	. '<p>Bei kollektiven Wechseln fällt es kaum auf. Darum gilt: <b>sofort aufschreiben</b>, mit Datum, und wenn möglich mit Beleg (Foto, Nachricht). Der Autopilot ist in solchen Momenten kurz aus. Halte inne und notiere, was du bemerkt hast, bevor die Erinnerung verblasst.</p></div></details>'
 	. '<details><summary>Was dazu bekannt ist</summary><div>'
 	. '<h4>Fehler und Anomalien</h4><p>Bei den „Fehlern in der Matrix“ gibt es fünf Gruppen: kollektive Erinnerungsfehler (Mandela-Effekt), Déjà-vu, Zeitverzerrungen und „verlorene“ Zeit, unmögliche Koinzidenzen und physikalische Unstimmigkeiten. Eine Welt, die rein von klassischen Naturwissenschaften getragen wird, dürfte solche Fehler gar nicht aufweisen.</p>'
 	. '<h4>Zeugenberichte</h4><p>Aus Zeugenberichten: zum Beispiel von einem Spielzeug, das am Strand verloren ging und mit noch anklebendem Sand vor der Haustür lag, einer Katze, die kurz nach dem Hinauslassen wieder im Zimmer sitzt, oder einem fremden Jungen, der einen mit Namen begrüßt. Das sind Realitätsverschiebungen. Bei Zeitlinienwechseln ändern sich oft nur Kleinigkeiten, etwa Details aus Filmen, Logos oder Zitate. Meist merkt man es nicht, weil die Umgebung die Veränderung mitmacht. Eine rationale Erklärung gebe es nicht.</p>'

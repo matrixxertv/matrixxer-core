@@ -1,7 +1,7 @@
 <?php
 /**
  * Matrixxer Core: Erlebnisse ändern, löschen und mit der Community teilen (Präfix mxer_).
- * Einträge im Beobachter (Bewusstseinsbruch, Realitätsbruch, Realitätssprung, Aspektwechsel) lassen sich ändern.
+ * Einträge im Beobachter (Reality Switch, Traumzeichen, Aspektwechsel) lassen sich ändern.
  * Brüche und Sprünge lassen sich teilen: als Beitrag im Austausch (Antworten und Likes dort) und im Bereich
  * "Wer hat was erlebt" im Beobachter, unterteilt in die drei Arten. Mit Vornamen oder anonym.
  */
@@ -38,7 +38,7 @@ add_action( 'init', function () {
 	update_option( 'mxer_mig1', '1', false );
 }, 20 );
 function mxer_ok() { return function_exists( 'mxbo_alle' ) && function_exists( 'mxax_t' ); }
-function mxer_arten3() { return array( 'b', 'r', 's', 't' ); }
+function mxer_arten3() { return array( 's', 't' ); }
 
 // Austausch: anonyme Beiträge
 function mxer_anon_ids() {
@@ -250,14 +250,14 @@ function mxer_seen( $uid, $k ) {
 function mxer_pane( $uid ) {
 	if ( ! mxer_ok() ) { return ''; } global $wpdb;
 	$rows = $wpdb->get_results( 'SELECT t.id tid, t.k, t.anon, t.post_id, p.user_id, p.text, p.datum FROM ' . mxer_t( 'teil' ) . ' t JOIN ' . mxax_t( 'post' ) . ' p ON p.id=t.post_id WHERE p.geloescht IS NULL ORDER BY p.datum DESC LIMIT 400' );
-	$arten = mxbo_arten(); $by = array( 'b' => array(), 'r' => array(), 's' => array(), 't' => array() ); foreach ( (array) $rows as $r ) { $by[ $r->k ][] = $r; }
+	$arten = mxbo_arten(); $by = array( 's' => array(), 't' => array() ); foreach ( (array) $rows as $r ) { $by[ in_array( $r->k, array( 'b', 'r' ), true ) ? 's' : $r->k ][] = $r; } // alte Bewusstseins- und Realitätsbrüche sind Reality Switch
 	$ids = array_map( function ( $r ) { return (int) $r->post_id; }, (array) $rows ); $kn = array(); $mine = array();
 	if ( $ids ) { $in = implode( ',', $ids ); foreach ( (array) $wpdb->get_results( "SELECT post_id, COUNT(*) n, SUM(user_id=" . (int) $uid . ") m FROM " . mxer_t( 'kenne' ) . " WHERE post_id IN ($in) GROUP BY post_id" ) as $r ) { $kn[ (int) $r->post_id ] = (int) $r->n; $mine[ (int) $r->post_id ] = (int) $r->m > 0; } }
-	$lk = function_exists( 'mxlk_btn' ); $nm = array( 'b' => 'Bewusstseinsbrüche', 'r' => 'Realitätsbrüche', 's' => 'Realitätssprünge', 't' => 'Traumzeichen im Alltag' );
+	$lk = function_exists( 'mxlk_btn' ); $nm = array( 's' => 'Reality Switch', 't' => 'Traumzeichen im Alltag' );
 	$neu = array(); $erst = null;
 	foreach ( $by as $k => $l ) { $grenze = mxer_seen( $uid, $k ); $neu[ $k ] = 0; foreach ( $l as $r ) { if ( (int) $r->user_id !== (int) $uid && (string) $r->datum > $grenze ) { $neu[ $k ]++; } } if ( null === $erst && ( $neu[ $k ] || $l ) ) { $erst = $k; } }
 	foreach ( mxer_arten3() as $k ) { if ( $neu[ $k ] ) { $erst = $k; break; } }
-	if ( null === $erst ) { $erst = 'b'; }
+	if ( null === $erst ) { $erst = 's'; }
 	$h = mxer_css_js() . '<div class="mxbo-card"><h3>👥 Wer hat was erlebt?</h3><p class="mxbo-q">Erlebnisse, die andere aus der Community geteilt haben, sortiert nach Art. Das Teilen ist freiwillig: Tippe bei einem eigenen Eintrag auf 🌍. Antworten und Austausch gibt es im Austausch unter „Realität“.</p></div>'
 		. '<div class="mxer-wrap"><div class="mxer-tk">';
 	foreach ( mxer_arten3() as $k ) { $h .= '<button type="button" data-k="' . $k . '" class="' . ( $k === $erst ? 'on' : '' ) . '"><i>' . $arten[ $k ][0] . '</i>' . esc_html( $nm[ $k ] ) . '<small>' . count( $by[ $k ] ) . '</small>' . ( $neu[ $k ] ? '<span class="mxer-nb">' . (int) $neu[ $k ] . ' neu</span>' : '' ) . '</button>'; }
