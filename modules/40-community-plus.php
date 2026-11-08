@@ -51,7 +51,7 @@ function mxcx_mail_html( $uid, $test_n = 0, $test_neu = false ) {
 	if ( ! $s ) { return false; }
 	$cur = count( $s );
 	if ( $cur >= $max && time() > $s[ $cur - 1 ] + 14 * DAY_IN_SECONDS ) { return false; }
-	$neu = mxco_kann_weiter( $s ) && $cur < $max;
+	$neu = mxco_kann_weiter( $s, $uid ) && $cur < $max;
 	$n = $neu ? $cur + 1 : $cur;
 	} $w = $weeks[ $n ] ?? null; if ( ! $w ) { return false; }
 	$name = mxco_name( $uid );

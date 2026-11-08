@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>52-Wochen-Programm: du bestimmst das Tempo</b>: Die Woche springt nicht mehr von selbst weiter. Nach 7 Tagen schlägt die App dir die nächste Woche vor, und du wählst „Weiter“ oder „Ich bleibe in dieser Woche“. Wer pausiert, landet nicht mehr einfach in Woche 5, ohne Woche 4 gemacht zu haben. Das bloße Ansehen der Seite verändert nichts mehr. „Eintrag speichern“ lädt die Seite nicht mehr neu.' ),
 			array( 'neu', '<b>Jahr und Monat wählbar</b>: Im Nachtlabor gibt es neben dem Jahr jetzt auch eine Monatsauswahl. Dieselben Auswahllisten (Jahr, Monat) hat der Verlauf im Beobachter und im 52-Wochen-Programm. Auch der Verlauf im Logbuch (Tagebuch) ist jetzt so aufgebaut: Suche, Jahr, Monat, Karten oder Liste, Detailansicht, alles einklappbar.' ),
 			array( 'neu', '<b>Verlauf mit festem Rahmen</b>: Die Liste im 52-Wochen-Programm und im Beobachter ist höchstens so hoch wie ein Bildschirm und scrollt in sich, zusätzlich zum Einklappen von Jahr, Monat und Woche. Die Seite wird so nicht mehr endlos lang.' ),
 			array( 'neu', '<b>Verlauf: Jahr, Monat und Woche zum Einklappen</b>: Im Beobachter und im 52-Wochen-Programm ist der Verlauf wie im Nachtlabor nach Jahr, Monat und Woche gegliedert. Alles lässt sich einklappen, offen ist nur das Neueste. Bei der Suche öffnen sich die Treffer von selbst. So bleibt die Liste kurz.' ),
