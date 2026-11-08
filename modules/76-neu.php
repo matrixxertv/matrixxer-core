@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Admin: Update-Link für den Schnellknopf</b>: Im Admin-Bereich unter der Versionsnummer steht jetzt dein persönlicher Update-Link. Er startet das Update direkt und funktioniert nur, wenn du als Admin angemeldet bist.' ),
 			array( 'neu', '<b>Ruhepol: Aufgabe und Wochensatz unter dem Menü</b>: Der obere Block zeigt nur noch Woche, Fortschritt, Tage und das Menü. Aufgabe der Woche und Wochensatz stehen in einer eigenen Karte darunter.' ),
 			array( 'neu', '<b>Ruhepol: oberer Block ruhiger</b>: Die Wochentage sind schmale Chips in einer Reihe, der Hinweis zur Stresszeit steht nicht mehr oben. Notbremse und Kacheln sind flacher.' ),
 			array( 'neu', '<b>Ruhepol: Kopf und Menü in einem Block</b>: Woche, Fortschritt, Notbremse und die drei Kacheln stehen jetzt zusammen in einem flieder Feld. Das spart Platz und wirkt ruhiger.' ),

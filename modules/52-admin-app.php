@@ -31,6 +31,17 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'admin' === $an
 // ---------------------------------------------------------------------------
 // Aktionen (ueber die normale Seite, mit Weiterleitung zurueck)
 // ---------------------------------------------------------------------------
+// Update-Link für Admins: Wer angemeldet ist und den geheimen Schlüssel kennt, startet damit das Update per Tipp (zum Beispiel als Schnellknopf).
+function mxap_upd_token() { $t = get_option( 'mxap_upd_token' ); if ( ! is_string( $t ) || strlen( $t ) < 32 ) { $t = wp_generate_password( 40, false, false ); update_option( 'mxap_upd_token', $t, false ); } return $t; }
+function mxap_upd_link() { return add_query_arg( 'mxc_update', mxap_upd_token(), home_url( '/' ) ); }
+add_action( 'init', function () {
+	if ( 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_GET['mxc_update'] ) || is_admin() ) { return; }
+	if ( ! is_user_logged_in() || ! mxap_ok() || ! function_exists( 'mxc_upd_install' ) ) { return; }
+	nocache_headers(); $uid = get_current_user_id();
+	if ( ! hash_equals( mxap_upd_token(), sanitize_text_field( wp_unslash( $_GET['mxc_update'] ) ) ) ) { mxap_melde( $uid, 'Der Update-Link ist nicht gültig.' ); wp_safe_redirect( mxap_url() ); exit; }
+	list( $ok, $txt ) = mxc_upd_install(); mxap_melde( $uid, ( $ok ? '' : 'Achtung: ' ) . $txt );
+	wp_safe_redirect( mxap_url() ); exit;
+}, 4 );
 add_action( 'init', function () {
 	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['mxap_fe'] ) || is_admin() ) { return; }
 	if ( ! mxap_ok() ) { return; }
@@ -201,7 +212,7 @@ function mxap_html( $uid ) {
 		if ( function_exists( 'mxc_upd_latest' ) ) {
 			$li = mxc_upd_latest(); $neu = ! empty( $li['version'] ) && version_compare( $li['version'], MXC_VERSION, '>' );
 			$upd = '<div class="mxk-card"><p style="margin:0 0 8px"><b>Matrixxer Core ' . esc_html( MXC_VERSION ) . '</b>' . ( $neu ? ' <span class="mxap-b">Neue Version ' . esc_html( $li['version'] ) . '</span>' : ' <span class="mxap-b n">aktuell</span>' ) . '</p>'
-				. mxap_form_kopf( 'upd', 0, $n ) . '<button type="submit" class="mxap-btn">' . ( $neu ? 'Jetzt aktualisieren' : 'Nach Updates suchen und aktualisieren' ) . '</button></form></div>';
+				. mxap_form_kopf( 'upd', 0, $n ) . '<button type="submit" class="mxap-btn">' . ( $neu ? 'Jetzt aktualisieren' : 'Nach Updates suchen und aktualisieren' ) . '</button></form><p class="mxk-small" style="margin:10px 0 0"><b>Dein Update-Link</b> (nur für dich, nicht weitergeben):<br><input type="text" readonly value="' . esc_attr( mxap_upd_link() ) . '" onclick="this.select()" style="width:100%;box-sizing:border-box;font-size:13px;padding:8px;border:1px solid #d9d2f2;border-radius:10px"></p></div>';
 		}
 	$h .= $upd . '<div class="mxap-g">'
 			. '<a class="mxap-k' . ( 'flux' === $b ? ' on' : '' ) . '" data-b="flux" href="' . esc_url( mxap_url( array( 'bereich' => 'flux' ) ) ) . '"><b>20 Fragen an FLUX' . mxap_badge( mxap_zaehl( 'flux' ) ) . '</b><small>Bestellungen beantworten und senden</small></a>'
