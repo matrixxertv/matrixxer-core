@@ -9,7 +9,8 @@ defined( 'ABSPATH' ) || exit;
 foreach ( array( '90a-academy-traeume', '90b-academy-astral', '90c-academy-hypnagog', '90d-academy-erweitert', '90e-academy-erweitert2', '90f-academy-dissoziation', '90g-academy-praxis' ) as $mxacd_f ) { require_once __DIR__ . '/' . $mxacd_f . '.php'; }
 
 // Vorerst nur für Administratoren sichtbar (zum Testen); später für alle angemeldeten Mitglieder
-function mxacd_sichtbar() { return is_user_logged_in(); }
+// Vorerst nur für die Admin-Person sichtbar (Kachel, Seite, Link im Portal). Alle anderen sehen weiter das Lehrplan-Angebot im Nachtlabor.
+function mxacd_sichtbar() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
 // Lightversion: alle außer der Admin-Person sehen vorerst nur eine Lektion pro Bereich (die ganze Academy kommt im Portal, voraussichtlich 2027)
 function mxacd_licht() { return ! current_user_can( 'manage_options' ); }
 
