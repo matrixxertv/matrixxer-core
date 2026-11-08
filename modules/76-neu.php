@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Verlauf: Jahr, Monat und Woche zum Einklappen</b>: Im Beobachter und im 52-Wochen-Programm ist der Verlauf wie im Nachtlabor nach Jahr, Monat und Woche gegliedert. Alles lässt sich einklappen, offen ist nur das Neueste. Bei der Suche öffnen sich die Treffer von selbst. So bleibt die Liste kurz.' ),
 			array( 'neu', '<b>Verlauf wie im Nachtlabor</b>: Im 52-Wochen-Programm („Meine bisherigen Einträge“) und im Beobachter (Reality Switch) gibt es jetzt Suche, Filter, Karten oder Liste und eine Detailansicht zum Blättern. Am Computer steht sie rechts neben der Liste, am Handy öffnet sie sich im Vollbild. Ändern, Teilen und Löschen funktionieren dort wie bisher.' ),
 			array( 'neu', '<b>Beobachter: Zähler zeigen alles</b>: Reality Switch und Traumzeichen zählen jetzt alle Einträge, die du je gemacht hast, nicht nur die von heute. Die Kacheln sind schmaler, der Text „Heute ist noch nichts eingetragen“ ist weg.' ),
 			array( 'neu', '<b>Beobachter: „Worum ging es?“ als Auswahlliste</b> statt vieler Knöpfe. Bei „Traumzeichen im Alltag“ steht jetzt klar, dass es darum geht, im Alltag luzid zu werden, getrennt vom Reality Switch.' ),

@@ -15,7 +15,7 @@ function mxvl_css() {
 	. '.mxvl .mxvl-sel{display:block;width:100%!important;max-width:none!important;margin:0 0 10px!important;padding:10px 10px!important;border-radius:12px!important;border:1px solid #cfc3f5!important;background:#fff!important;font:inherit!important;font-size:15px!important;color:#14112b!important;box-shadow:none!important}'
 	. '.mxvl-zl{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:14px}.mxvl-info{font-weight:700}.mxvl .mxvl-rs,.mxvl .mxvl-rs:hover{border:0!important;background:none!important;color:#4b2fd0!important;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:4px 6px;box-shadow:none!important;width:auto}.mxvl .mxvl-rs[hidden]{display:none}'
 	. '.mxvl-ans{display:inline-flex;border:2px solid #5b34d1;border-radius:999px;overflow:hidden;background:#fff}.mxvl .mxvl-ans button,.mxvl .mxvl-ans button:hover,.mxvl .mxvl-ans button:focus{width:auto;border:0!important;background:#fff!important;color:#4b2fd0!important;font:inherit;font-size:14px;font-weight:700;padding:7px 14px;cursor:pointer;box-shadow:none!important}.mxvl .mxvl-ans button.on{background:#5b34d1!important;color:#fff!important}'
-	. '.mxvl-m{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px;padding:0 2px;font-size:15px;font-weight:700}.mxvl-m small{font-weight:400;opacity:.75}.mxvl-mo[hidden],.mxvl-i[hidden]{display:none}'
+	. '.mxvl-m{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px;padding:0 2px;font-size:15px;font-weight:700}.mxvl-m small{font-weight:400;opacity:.75}.mxvl-g[hidden],.mxvl-i[hidden]{display:none}.mxvl .mxco-grp{margin:0}.mxvl .mxvl-g>.mxvl-l{margin:8px 0}'
 	. '.mxvl-l{list-style:none;margin:0 0 4px;padding:0;display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:620px) and (max-width:979px){.mxvl:not(.l) .mxvl-l{grid-template-columns:1fr 1fr}}'
 	. '.mxvl-i{margin:0;padding:0}.mxvl .mxvl-c{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;height:100%;padding:12px 14px;border-radius:16px;border:2px solid #e3defa;background:#fff;color:#14112b;cursor:pointer}.mxvl .mxvl-c:hover,.mxvl .mxvl-c.on{border-color:#5b34d1}.mxvl .mxvl-c.on{background:#f3efff}'
 	. '.mxvl-c1{display:flex;gap:8px;align-items:baseline;font-weight:700;font-size:15px;line-height:1.3}.mxvl-c2{font-size:12.5px;color:#5a567a}.mxvl-c3{font-size:14.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}'
@@ -47,7 +47,7 @@ function waehle(R,i,mob){var rb=R.querySelector(".mxvl-rb"),rd=R.querySelector("
  R.querySelectorAll(".mxvl-c.on").forEach(function(c){c.classList.remove("on")});
  if(!i){if(h)h.hidden=false;pfeile(R);return}
  var d=i.querySelector(".mxvl-d");d._h=i;d.hidden=false;rb.appendChild(d);if(h)h.hidden=true;rb.scrollTop=0;
- i.querySelector(".mxvl-c").classList.add("on");
+ i.querySelector(".mxvl-c").classList.add("on");for(var g=i.parentNode;g&&g!==R;g=g.parentNode){if(g.tagName==="DETAILS")g.open=true}
  if(mob){rd.classList.add("on");lock(true)}
  pfeile(R)}
 function pruefe(R){var s=sicht(R),o=R.querySelector(".mxvl-c.on");
@@ -57,7 +57,7 @@ function filtern(R){var kb=R.querySelector(".mxvl-kt button.on"),k=kb?kb.getAttr
  suche=k!=="all"||q!==""||g!=="",voll=suche||R.classList.contains("mxvl-allx"),n=0,extra=0;
  alle(R).forEach(function(i){var ok=(k==="all"||i.getAttribute("data-k")===k)&&(g===""||i.getAttribute("data-g")===g)&&(q===""||i.getAttribute("data-q").indexOf(q)>-1);
   if(i.classList.contains("mxvl-x")){extra++;if(ok&&!voll)ok=false}i.hidden=!ok;if(ok)n++});
- R.querySelectorAll(".mxvl-mo").forEach(function(m){m.hidden=!m.querySelector(".mxvl-i:not([hidden])")});
+ R.querySelectorAll(".mxvl-g").forEach(function(m){var v=!!m.querySelector(".mxvl-i:not([hidden])");m.hidden=!v;if(suche&&v)m.open=true});
  var inf=R.querySelector(".mxvl-info");if(inf)inf.textContent=n+(n===1?" Eintrag":" Einträge");
  var rs=R.querySelector(".mxvl-rs");if(rs)rs.hidden=!suche;
  var me=R.querySelector(".mxvl-mehr");if(me)me.hidden=voll||!extra;
@@ -105,19 +105,31 @@ function mxvl_html( $items, $opt = array() ) {
 		$h .= '</select>';
 	}
 	$h .= '<div class="mxvl-zl"><span class="mxvl-info">' . count( $items ) . ( 1 === count( $items ) ? ' Eintrag' : ' Einträge' ) . '</span><button type="button" class="mxvl-rs" hidden>✕ Zurücksetzen</button><span class="mxvl-ans" role="group" aria-label="Ansicht"><button type="button" class="on" data-a="karten">Karten</button><button type="button" data-a="liste">Liste</button></span></div>';
-	$mon = array(); foreach ( $items as $x ) { $mon[ wp_date( 'Y-m', (int) $x['ts'] ) ][] = $x; }
-	$h .= '<div class="mxvl-grid"><div class="mxvl-res">'; $i = 0; $extra = 0;
-	foreach ( $mon as $m => $li ) {
-		$h .= '<div class="mxvl-mo"><div class="mxvl-m"><span>' . esc_html( wp_date( 'F Y', strtotime( $m . '-15 12:00:00' ) ) ) . '</span><small>' . count( $li ) . '</small></div><ul class="mxvl-l">';
-		foreach ( $li as $x ) {
-			$i++; $cls = $i > $max ? ' mxvl-x' : ''; if ( $cls ) { $extra++; }
-			$txt = trim( (string) ( $x['text'] ?? '' ) ); $q = mb_strtolower( $x['titel'] . ' ' . $txt . ' ' . ( $x['unter'] ?? '' ) );
-			$h .= '<li class="mxvl-i' . $cls . '" data-k="' . esc_attr( $x['k'] ) . '" data-g="' . esc_attr( (string) ( $x['g'] ?? '' ) ) . '" data-q="' . esc_attr( $q ) . '"'
-				. ( $cls ? ' hidden' : '' ) . '><div class="mxvl-c" role="button" tabindex="0"><span class="mxvl-c1"><span aria-hidden="true">' . $x['ic'] . '</span><span>' . esc_html( $x['titel'] ) . '</span></span><span class="mxvl-c2">' . esc_html( (string) ( $x['unter'] ?? '' ) ) . '</span>'
-				. ( '' !== $txt ? '<span class="mxvl-c3">' . esc_html( $txt ) . '</span>' : '' ) . '</div><div class="mxvl-d" hidden>' . $x['detail'] . '</div></li>';
+	// Gruppiert wie im Nachtlabor: Jahr, Monat, Woche. Alles lässt sich einklappen, nur das Neueste ist offen.
+	$gr = array();
+	foreach ( $items as $x ) { $ts = (int) $x['ts']; $gr[ wp_date( 'Y', $ts ) ][ wp_date( 'Y-m', $ts ) ][ gmdate( 'Y-m-d', strtotime( 'monday this week', $ts ) ) ][] = $x; }
+	$card = function ( $x, $cls ) {
+		$txt = trim( (string) ( $x['text'] ?? '' ) ); $q = mb_strtolower( $x['titel'] . ' ' . $txt . ' ' . ( $x['unter'] ?? '' ) );
+		return '<li class="mxvl-i' . $cls . '" data-k="' . esc_attr( $x['k'] ) . '" data-g="' . esc_attr( (string) ( $x['g'] ?? '' ) ) . '" data-q="' . esc_attr( $q ) . '"' . ( $cls ? ' hidden' : '' ) . '><div class="mxvl-c" role="button" tabindex="0"><span class="mxvl-c1"><span aria-hidden="true">' . $x['ic'] . '</span><span>' . esc_html( $x['titel'] ) . '</span></span><span class="mxvl-c2">' . esc_html( (string) ( $x['unter'] ?? '' ) ) . '</span>'
+			. ( '' !== $txt ? '<span class="mxvl-c3">' . esc_html( $txt ) . '</span>' : '' ) . '</div><div class="mxvl-d" hidden>' . $x['detail'] . '</div></li>';
+	};
+	$h .= '<div class="mxvl-grid"><div class="mxvl-res"><div class="mxco-grp">'; $i = 0; $extra = 0; $ej = true;
+	foreach ( $gr as $j => $ms ) {
+		$n = 0; foreach ( $ms as $ws ) { foreach ( $ws as $l ) { $n += count( $l ); } }
+		$h .= '<details class="mxgr-j mxvl-g"' . ( $ej ? ' open' : '' ) . '><summary><span>' . esc_html( $j ) . '</span><small>' . $n . '</small></summary>'; $em = $ej;
+		foreach ( $ms as $m => $ws ) {
+			$n = 0; foreach ( $ws as $l ) { $n += count( $l ); }
+			$h .= '<details class="mxgr-m mxvl-g"' . ( $em ? ' open' : '' ) . '><summary><span>' . esc_html( wp_date( 'F', strtotime( $m . '-15 12:00:00' ) ) ) . '</span><small>' . $n . '</small></summary>'; $ew = $em;
+			foreach ( $ws as $mo => $li ) {
+				$h .= '<details class="mxgr-w mxvl-g"' . ( $ew ? ' open' : '' ) . '><summary><span>Woche vom ' . esc_html( wp_date( 'j.n.', strtotime( $mo . ' 12:00:00' ) ) ) . ' bis ' . esc_html( wp_date( 'j.n.', strtotime( $mo . ' +6 days 12:00:00' ) ) ) . '</span><small>' . count( $li ) . '</small></summary><ul class="mxvl-l">';
+				foreach ( $li as $x ) { $i++; $cls = $i > $max ? ' mxvl-x' : ''; if ( $cls ) { $extra++; } $h .= $card( $x, $cls ); }
+				$h .= '</ul></details>'; $ew = false;
+			}
+			$h .= '</details>'; $em = false;
 		}
-		$h .= '</ul></div>';
+		$h .= '</details>'; $ej = false;
 	}
+	$h .= '</div>';
 	$h .= '<div class="mxvl-leer" hidden>Nichts gefunden.</div><div class="mxvl-mehr"' . ( $extra ? '' : ' hidden' ) . '><button type="button" class="mxk-btn mxk-btn2">Ältere Einträge anzeigen (' . $extra . ')</button></div></div>';
 	$h .= '<aside class="mxvl-rd" aria-label="Eintrag lesen"><div class="mxvl-rh"><button type="button" class="mxvl-x0">← Zurück</button><span class="mxvl-pos"></span><span><button type="button" class="mxvl-pv" aria-label="Vorheriger Eintrag">‹</button> <button type="button" class="mxvl-nx" aria-label="Nächster Eintrag">›</button></span></div><div class="mxvl-rb"><div class="mxvl-hint">Hier erscheint der Eintrag, den du links auswählst.</div></div></aside></div></div>';
 	return mxvl_css() . $h . mxvl_js();
