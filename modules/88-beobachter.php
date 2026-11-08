@@ -384,7 +384,7 @@ function mxbo_hk_html( $uid ) {
 	}
 	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxbo-sec ' . $cls . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
 	$stp = function ( $nr, $titel, $opt, $inner, $attr = '', $cls = '' ) { return '<div class="mxbo-stp' . ( '' !== $cls ? ' ' . $cls : '' ) . '"' . $attr . '><div class="stph"><span class="n">' . $nr . '</span><b>' . $titel . '</b>' . ( '' !== $opt ? '<em>' . $opt . '</em>' : '' ) . '</div>' . $inner . '</div>'; };
-	$out = $sec( 's-heute', '🎭 Heute', $h );
+	$out = $sec( 's-heute', '🎭 Heute: Startaspekt &amp; Aspektwechsel', $h );
 	// Schritt 1: Aspekt
 	$s1 = mxbo_select( 'mxbo-asp', array_merge( array( '👁 Beobachter (Oberaspekt)' ), mxbo_aspekte() ), 'Aspekt auswählen …' )
 		. '<input type="text" id="mxbo-eigen" maxlength="200" placeholder="Oder eigenen Unteraspekt eintragen" aria-label="Eigener Unteraspekt">'
