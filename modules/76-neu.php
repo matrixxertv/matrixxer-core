@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Nachtlabor: erste Kachel mit farbigem Balken</b>: „Dein Nachtlabor heute“ hat jetzt wie die anderen Bereiche einen violetten Balken in der Überschrift, die drei Schritte stehen darunter in der Kachel.' ),
 			array( 'neu', '<b>Verläufe: Eintrag öffnet sich in der Seite</b>: Tippst du in Tagebuch, Aspekte, Reality Switch, Trigger oder Nachtjournal auf einen Eintrag, öffnet er sich jetzt oben direkt in der Seite, nicht mehr als Vollbild. Dadurch geht das Scrollen auch in der App wieder und die Auswahl bleibt sichtbar.' ),
 			array( 'neu', '<b>Nachtlabor: ruhiger</b>: Der dunkelblaue Balken „Dein Nachtlabor heute“ ist jetzt eine helle, schmale Kachel mit den drei Schritten (erledigt grün, der nächste mit Rahmen). Die beiden roten Hypnose-Knöpfe sind jetzt kleine, ruhige Knöpfe mit Rand.' ),
 			array( 'neu', '<b>Tagebuch-Verlauf</b>: ist beim Öffnen jetzt zugeklappt. Du klappst ihn mit einem Tipp auf.' ),
