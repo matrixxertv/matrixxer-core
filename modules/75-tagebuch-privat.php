@@ -13,35 +13,50 @@ function mxtb_url( $a = array() ) { return mxco_url( array_merge( array( 'ansich
 // ---------------------------------------------------------------------------
 function mxtb_bausteine() {
 	return array(
-		'zyklus' => array( '🌙', 'Zyklus', 'Periodenbeginn eintragen, das Tagebuch rechnet Zyklustag, Phase und die Tage bis Eisprung und Periode aus (Schätzung).', array(
-			'zy_besch' => array( 'chips', 'Beschwerden rund um den Zyklus', array( 'Krämpfe', 'Brustspannen', 'Heißhunger', 'Blähbauch', 'Kopfschmerz', 'Rückenschmerzen', 'Schlafprobleme', 'Hautunreinheiten', 'Schmierblutung', 'Hitzewallungen' ) ),
+		'zyklus' => array( '🌙', 'Zyklus', 'Periodenbeginn eintragen, das Tagebuch rechnet Zyklustag, Phase und die Tage bis Eisprung und Periode aus (Schätzung).',
+			array(
+			'zy_besch' => array( 'chips', 'Beschwerden rund um den Zyklus', array( 'Krämpfe', 'Brustspannen', 'Heißhunger', 'Blähbauch', 'Kopfschmerz',
+				'Rückenschmerzen', 'Schlafprobleme', 'Hautunreinheiten', 'Schmierblutung', 'Hitzewallungen' ) ),
 		) ),
 		'gefuehle' => array( '💗', 'Gefühle', 'Wie fühle ich mich genau? Mehrere Gefühle möglich.', array(
-			'gf_tags' => array( 'chips', 'Wie fühle ich mich heute?', array( 'Euphorisch', 'Voller Liebe', 'Ausgeglichen', 'Kreativ', 'Sentimental', 'Nah am Wasser gebaut', 'Schnell traurig', 'Niedergeschlagen', 'Gereizt', 'Schnell wütend', 'Aggressiv', 'Misstrauisch und paranoid', 'Ängstlich', 'Zurückgezogen', 'Erschöpft' ) ),
+			'gf_tags' => array( 'chips', 'Wie fühle ich mich heute?', array( 'Euphorisch', 'Voller Liebe', 'Ausgeglichen', 'Kreativ', 'Sentimental',
+				'Nah am Wasser gebaut', 'Schnell traurig', 'Niedergeschlagen', 'Gereizt', 'Schnell wütend', 'Aggressiv', 'Misstrauisch und paranoid',
+				'Ängstlich', 'Zurückgezogen', 'Erschöpft' ) ),
 		) ),
 		'ernaehrung' => array( '🥗', 'Ernährung', 'Mahlzeiten, Snacks, Fasten und wie mein Körper reagiert hat.', array(
 			'ern_anz' => array( 'wahl', 'Wie viele Mahlzeiten?', array( '1 Mahlzeit', '2 Mahlzeiten', '3 Mahlzeiten' ) ),
 			'ern_snack' => array( 'wahl', 'Snacks', array( 'Keine Snacks', '1 Snack', '2 Snacks', '3 oder mehr Snacks' ) ),
-			'ern_fasten' => array( 'wahl', 'Intermittierendes Fasten', array( 'Kein Fasten', '12 Stunden', '14 Stunden', '16 Stunden', '18 Stunden', '20 Stunden', '24 Stunden oder mehr' ) ),
-			'ern_tags' => array( 'chips', 'Stichworte zu den Mahlzeiten', array( 'Milch', 'Histamin', 'Gluten', 'Zucker', 'Alkohol', 'Kaffee', 'Fleisch', 'Fertigessen', 'Wenig Carbs', 'Viele Carbs', 'Sauber gegessen' ), 'ver' ),
-			'ern_reakt' => array( 'chips', 'Wie hat mein Körper reagiert?', array( 'Gut vertragen', 'Verdauung', 'Blähbauch', 'Haut', 'Kopfschmerz', 'Müdigkeit', 'Unruhe' ), 'ver' ),
+			'ern_fasten' => array( 'wahl', 'Intermittierendes Fasten', array( 'Kein Fasten', '12 Stunden', '14 Stunden', '16 Stunden', '18 Stunden',
+				'20 Stunden', '24 Stunden oder mehr' ) ),
+			'ern_tags' => array( 'chips', 'Stichworte zu den Mahlzeiten', array( 'Milch', 'Histamin', 'Gluten', 'Zucker', 'Alkohol', 'Kaffee',
+				'Fleisch', 'Fertigessen', 'Wenig Carbs', 'Viele Carbs', 'Sauber gegessen' ), 'ver' ),
+			'ern_reakt' => array( 'chips', 'Wie hat mein Körper reagiert?', array( 'Gut vertragen', 'Verdauung', 'Blähbauch', 'Haut', 'Kopfschmerz',
+				'Müdigkeit', 'Unruhe' ), 'ver' ),
 		) ),
 		'trigger' => array( '⚡', 'Trigger', 'Was hat mich getriggert, und was war darunter? Beliebig viele am Tag, jeweils mit Uhrzeit.', array(
-			'tr_ausl' => array( 'chips', 'Wodurch?', array( 'Partner', 'Familie', 'Arbeit', 'Geld', 'Kritik', 'Vergleich', 'Social Media', 'Körper', 'Einsamkeit', 'Ablehnung' ), 'ver' ),
+			'tr_ausl' => array( 'chips', 'Wodurch?', array( 'Partner', 'Familie', 'Arbeit', 'Geld', 'Kritik', 'Vergleich', 'Social Media', 'Körper',
+				'Einsamkeit', 'Ablehnung' ), 'ver' ),
 		) ),
-		'beziehung' => array( '💞', 'Beziehung', 'Wie wirkt die Beziehung heute auf mich? Auf meine Stimmung, meine Gedanken und meinen Körper. Für Frauen und Männer: Auch Männer haben Hormonrhythmen und Zyklen. So siehst du mit der Zeit, ob sich das mit deinem Zyklus oder deinen Hormonen verändert.', array(
+		'beziehung' => array( '💞', 'Beziehung', 'Wie wirkt die Beziehung heute auf mich? Auf meine Stimmung, meine Gedanken und meinen Körper. Für Frauen und Männer: Auch Männer haben Hormonrhythmen und Zyklen. So siehst du mit der Zeit, ob sich das mit deinem Zyklus oder deinen Hormonen verändert.',
+			array(
 			'be_stim' => array( 'skala', 'Wie fühlt sich die Beziehung heute für mich an? (1 = schwer, 3 = ganz okay, 5 = wunderbar)' ),
-			'be_gedanken' => array( 'chips', 'Was ist gerade da? (Gefühle und Körper)', array( 'Dankbar', 'Geborgen', 'Gelassen', 'Verbunden', 'Sehnsucht', 'Grübeln', 'Zweifel', 'Eifersucht', 'Verlustangst', 'Genervt', 'Verletzt', 'Gleichgültig', 'Mehr Nähebedürfnis', 'Mehr Rückzugsbedürfnis', 'Mehr Lust', 'Weniger Lust', 'Reizbar', 'Sehr empfindlich', 'Ruhig im Körper', 'Anspannung', 'Herzklopfen' ) ),
-			'be_koerper' => array( 'chips', 'Genauer zum Körper: Wie reagiert mein Körper, mein Hormonhaushalt?', array( 'Mehr Nähebedürfnis', 'Mehr Rückzugsbedürfnis', 'Mehr Lust', 'Weniger Lust', 'Reizbar', 'Sehr empfindlich', 'Ruhig im Körper', 'Anspannung', 'Herzklopfen' ) ),
+			'be_gedanken' => array( 'chips', 'Was ist gerade da? (Gefühle und Körper)', array( 'Dankbar', 'Geborgen', 'Gelassen', 'Verbunden',
+				'Sehnsucht', 'Grübeln', 'Zweifel', 'Eifersucht', 'Verlustangst', 'Genervt', 'Verletzt', 'Gleichgültig', 'Mehr Nähebedürfnis', 'Mehr Rückzugsbedürfnis',
+				'Mehr Lust', 'Weniger Lust', 'Reizbar', 'Sehr empfindlich', 'Ruhig im Körper', 'Anspannung', 'Herzklopfen' ) ),
+			'be_koerper' => array( 'chips', 'Genauer zum Körper: Wie reagiert mein Körper, mein Hormonhaushalt?', array( 'Mehr Nähebedürfnis',
+				'Mehr Rückzugsbedürfnis', 'Mehr Lust', 'Weniger Lust', 'Reizbar', 'Sehr empfindlich', 'Ruhig im Körper', 'Anspannung', 'Herzklopfen' ) ),
 			'be_ich' => array( 'skala', 'Wie wirke ich auf die Beziehung? (1 = belaste sie, 3 = neutral, 5 = bereichere sie)' ),
-			'be_ich_tags' => array( 'chips', 'Wie bin ich heute in der Beziehung?', array( 'Liebevoll', 'Offen', 'Ausgeglichen', 'Geduldig', 'Zurückgezogen', 'Gereizt', 'Fordernd', 'Erschöpft', 'Ängstlich', 'Unsicher', 'Kritisch' ) ),
+			'be_ich_tags' => array( 'chips', 'Wie bin ich heute in der Beziehung?', array( 'Liebevoll', 'Offen', 'Ausgeglichen', 'Geduldig',
+				'Zurückgezogen', 'Gereizt', 'Fordernd', 'Erschöpft', 'Ängstlich', 'Unsicher', 'Kritisch' ) ),
 			'be_partner' => array( 'skala', 'Wie wirkt der andere auf die Beziehung? (1 = belastet sie, 3 = neutral, 5 = bereichert sie)' ),
-			'be_partner_tags' => array( 'chips', 'Wie wirkt mein Partner / meine Partnerin gerade?', array( 'Liebevoll', 'Offen', 'Ausgeglichen', 'Geduldig', 'Zurückgezogen', 'Gereizt', 'Fordernd', 'Erschöpft', 'Gestresst', 'Abwesend', 'Kritisch' ) ),
+			'be_partner_tags' => array( 'chips', 'Wie wirkt mein Partner / meine Partnerin gerade?', array( 'Liebevoll', 'Offen', 'Ausgeglichen',
+				'Geduldig', 'Zurückgezogen', 'Gereizt', 'Fordernd', 'Erschöpft', 'Gestresst', 'Abwesend', 'Kritisch' ) ),
 			'be_notiz' => array( 'text', 'Was war besonders? Was hat es ausgelöst, bei mir oder zwischen uns?' ),
 		) ),
 		'koerper' => array( '🫀', 'Körper', 'Schlaf (Dauer und Qualität), Gesamtgefühl und Beschwerden.', array(
 			'ko_schlaf' => array( 'skala', 'Schlafqualität (1 = schlecht, 3 = mittel, 5 = sehr gut)' ),
-			'ko_dauer' => array( 'wahl', 'Wie lange habe ich geschlafen?', array( 'Unter 4 Stunden', '4 bis 5 Stunden', '5 bis 6 Stunden', '6 bis 7 Stunden', '7 bis 8 Stunden', 'Über 8 Stunden' ) ),
+			'ko_dauer' => array( 'wahl', 'Wie lange habe ich geschlafen?', array( 'Unter 4 Stunden', '4 bis 5 Stunden', '5 bis 6 Stunden', '6 bis 7 Stunden',
+				'7 bis 8 Stunden', 'Über 8 Stunden' ) ),
 			'ko_genug' => array( 'wahl', 'War es genug Schlaf für mich?', array( 'Zu wenig', 'Gerade so', 'Genug' ) ),
 			'ko_gesamt' => array( 'skala', 'Wie fühlt sich mein Körper gesamt an? (1 = gar nicht gut, 3 = mittel, 5 = sehr gut)' ),
 			'ko_besch' => array( 'chips', 'Beschwerden', array( 'Kopfschmerz', 'Migräne', 'Rücken', 'Bauch', 'Gelenke', 'Hitze', 'Erschöpfung' ) ),
@@ -63,12 +78,19 @@ function mxtb_bausteine() {
 	);
 }
 // Eigene Liste je Einnahmezeit (solange keine gespeichert ist, gilt die frühere gemeinsame Liste)
-function mxtb_mittel_liste( $slot, $s = null ) { $s = $s ?: mxtb_set(); return isset( $s['mzl'][ $slot ] ) && is_array( $s['mzl'][ $slot ] ) ? $s['mzl'][ $slot ] : mxtb_liste( 'mi_tags', array(), $s ); }
+function mxtb_mittel_liste( $slot, $s = null ) {
+	$s = $s ?: mxtb_set();
+	return isset( $s['mzl'][ $slot ] ) && is_array( $s['mzl'][ $slot ] ) ? $s['mzl'][ $slot ] : mxtb_liste( 'mi_tags', array(), $s );
+}
 function mxtb_zeiten() {
-	return array( 'vorfrueh' => 'Vor dem Frühstück', 'frueh' => 'Frühstück', 'zw1' => 'Zwischendurch (vormittags)', 'mittag' => 'Mittag', 'zw2' => 'Zwischendurch (nachmittags)', 'abendbrot' => 'Abendbrot', 'abends' => 'Abends', 'nacht' => 'Nachts' );
+	return array( 'vorfrueh' => 'Vor dem Frühstück', 'frueh' => 'Frühstück', 'zw1' => 'Zwischendurch (vormittags)', 'mittag' => 'Mittag',
+		'zw2' => 'Zwischendurch (nachmittags)', 'abendbrot' => 'Abendbrot', 'abends' => 'Abends', 'nacht' => 'Nachts' );
 }
 function mxtb_mahlzeiten() { return array( 'Mahlzeit 1', 'Mahlzeit 2', 'Mahlzeit 3', 'Snack' ); }
-function mxtb_phasen() { return array( 'periode' => 'Periode', 'vor' => 'Vor dem Eisprung', 'eisprung' => 'Rund um den Eisprung', 'nach1' => 'Kurz nach dem Eisprung', 'nach2' => 'Mitte der zweiten Zyklushälfte', 'vorper' => 'Kurz vor der Periode' ); }
+function mxtb_phasen() {
+	return array( 'periode' => 'Periode', 'vor' => 'Vor dem Eisprung', 'eisprung' => 'Rund um den Eisprung', 'nach1' => 'Kurz nach dem Eisprung',
+		'nach2' => 'Mitte der zweiten Zyklushälfte', 'vorper' => 'Kurz vor der Periode' );
+}
 
 // ---------------------------------------------------------------------------
 // Auswahllisten in Gruppen (Gefühle, Beziehung, Körper, Trigger): die Standardlisten und ihre Gruppen
@@ -77,57 +99,90 @@ function mxtb_gruppen_def() {
 	static $d = null; if ( null !== $d ) { return $d; }
 	$d = array(
 		'gf_tags' => array(
-			'Freude und Leichtigkeit' => array( '😊', array( 'Euphorisch', 'Fröhlich', 'Glücklich', 'Zufrieden', 'Leicht', 'Verspielt', 'Begeistert', 'Lebendig', 'Dankbar', 'Stolz', 'Hoffnungsvoll' ) ),
-			'Ruhe und Verbundenheit' => array( '🕊️', array( 'Ausgeglichen', 'Ruhig', 'Gelassen', 'Entspannt', 'Friedlich', 'Zentriert', 'Geborgen', 'Voller Liebe', 'Verbunden', 'Offen', 'Mitfühlend' ) ),
-			'Antrieb und Kraft' => array( '🔥', array( 'Motiviert', 'Energiegeladen', 'Kreativ', 'Inspiriert', 'Klar im Kopf', 'Konzentriert', 'Mutig', 'Selbstbewusst', 'Entschlossen', 'Neugierig' ) ),
-			'Sensibel und nachdenklich' => array( '🌙', array( 'Sentimental', 'Nah am Wasser gebaut', 'Nachdenklich', 'Sehr empfindlich', 'Dünnhäutig', 'Verletzlich', 'Nostalgisch', 'Sehnsüchtig', 'Gerührt' ) ),
-			'Unruhe und Angst' => array( '🌀', array( 'Ängstlich', 'Unruhig', 'Nervös', 'Angespannt', 'Besorgt', 'Unsicher', 'Gestresst', 'Überfordert', 'Reizüberflutet', 'Getrieben', 'Panisch', 'Misstrauisch und paranoid' ) ),
-			'Traurig und schwer' => array( '🌧️', array( 'Schnell traurig', 'Niedergeschlagen', 'Traurig', 'Melancholisch', 'Einsam', 'Hoffnungslos', 'Hilflos', 'Schuldig', 'Beschämt', 'Antriebslos', 'Erschöpft' ) ),
-			'Ärger und Anspannung' => array( '⚡', array( 'Gereizt', 'Schnell wütend', 'Aggressiv', 'Genervt', 'Frustriert', 'Ungeduldig', 'Trotzig', 'Neidisch', 'Eifersüchtig', 'Verbittert' ) ),
+			'Freude und Leichtigkeit' => array( '😊', array( 'Euphorisch', 'Fröhlich', 'Glücklich', 'Zufrieden', 'Leicht', 'Verspielt', 'Begeistert',
+				'Lebendig', 'Dankbar', 'Stolz', 'Hoffnungsvoll' ) ),
+			'Ruhe und Verbundenheit' => array( '🕊️', array( 'Ausgeglichen', 'Ruhig', 'Gelassen', 'Entspannt', 'Friedlich', 'Zentriert', 'Geborgen',
+				'Voller Liebe', 'Verbunden', 'Offen', 'Mitfühlend' ) ),
+			'Antrieb und Kraft' => array( '🔥', array( 'Motiviert', 'Energiegeladen', 'Kreativ', 'Inspiriert', 'Klar im Kopf', 'Konzentriert',
+				'Mutig', 'Selbstbewusst', 'Entschlossen', 'Neugierig' ) ),
+			'Sensibel und nachdenklich' => array( '🌙', array( 'Sentimental', 'Nah am Wasser gebaut', 'Nachdenklich', 'Sehr empfindlich', 'Dünnhäutig',
+				'Verletzlich', 'Nostalgisch', 'Sehnsüchtig', 'Gerührt' ) ),
+			'Unruhe und Angst' => array( '🌀', array( 'Ängstlich', 'Unruhig', 'Nervös', 'Angespannt', 'Besorgt', 'Unsicher', 'Gestresst', 'Überfordert',
+				'Reizüberflutet', 'Getrieben', 'Panisch', 'Misstrauisch und paranoid' ) ),
+			'Traurig und schwer' => array( '🌧️', array( 'Schnell traurig', 'Niedergeschlagen', 'Traurig', 'Melancholisch', 'Einsam', 'Hoffnungslos',
+				'Hilflos', 'Schuldig', 'Beschämt', 'Antriebslos', 'Erschöpft' ) ),
+			'Ärger und Anspannung' => array( '⚡', array( 'Gereizt', 'Schnell wütend', 'Aggressiv', 'Genervt', 'Frustriert', 'Ungeduldig', 'Trotzig',
+				'Neidisch', 'Eifersüchtig', 'Verbittert' ) ),
 			'Leer und rückzugsbereit' => array( '🌫️', array( 'Zurückgezogen', 'Isoliert', 'Leer', 'Taub', 'Gleichgültig', 'Abwesend', 'Wie neben mir', 'Abgestumpft' ) ),
 		),
 		'be_gedanken' => array(
-			'Nähe und Verbundenheit' => array( '💞', array( 'Dankbar', 'Geborgen', 'Gelassen', 'Verbunden', 'Vertraut', 'Liebevoll', 'Verliebt', 'Zärtlich', 'Gesehen', 'Verstanden', 'Sicher', 'Zugehörig' ) ),
-			'Sehnsucht und Unsicherheit' => array( '🌀', array( 'Sehnsucht', 'Grübeln', 'Zweifel', 'Eifersucht', 'Verlustangst', 'Unsicher', 'Angst vor Ablehnung', 'Bindungsangst', 'Zerrissen', 'Vermissen' ) ),
-			'Ärger und Verletzung' => array( '⚡', array( 'Genervt', 'Verletzt', 'Wütend', 'Enttäuscht', 'Gekränkt', 'Missverstanden', 'Ungesehen', 'Eingeengt', 'Kritisiert', 'Überfordert', 'Gleichgültig' ) ),
-			'Nähe oder Rückzug' => array( '🧭', array( 'Mehr Nähebedürfnis', 'Mehr Rückzugsbedürfnis', 'Mehr Lust', 'Weniger Lust', 'Brauche Raum', 'Brauche Zuwendung', 'Sehr kuschelbedürftig' ) ),
-			'Körper und Hormone' => array( '🫀', array( 'Reizbar', 'Sehr empfindlich', 'Ruhig im Körper', 'Anspannung', 'Herzklopfen', 'Stimmungsschwankungen', 'Weinerlich', 'Kraftlos' ) ),
+			'Nähe und Verbundenheit' => array( '💞', array( 'Dankbar', 'Geborgen', 'Gelassen', 'Verbunden', 'Vertraut', 'Liebevoll', 'Verliebt',
+				'Zärtlich', 'Gesehen', 'Verstanden', 'Sicher', 'Zugehörig' ) ),
+			'Sehnsucht und Unsicherheit' => array( '🌀', array( 'Sehnsucht', 'Grübeln', 'Zweifel', 'Eifersucht', 'Verlustangst', 'Unsicher', 'Angst vor Ablehnung',
+				'Bindungsangst', 'Zerrissen', 'Vermissen' ) ),
+			'Ärger und Verletzung' => array( '⚡', array( 'Genervt', 'Verletzt', 'Wütend', 'Enttäuscht', 'Gekränkt', 'Missverstanden', 'Ungesehen',
+				'Eingeengt', 'Kritisiert', 'Überfordert', 'Gleichgültig' ) ),
+			'Nähe oder Rückzug' => array( '🧭', array( 'Mehr Nähebedürfnis', 'Mehr Rückzugsbedürfnis', 'Mehr Lust', 'Weniger Lust', 'Brauche Raum',
+				'Brauche Zuwendung', 'Sehr kuschelbedürftig' ) ),
+			'Körper und Hormone' => array( '🫀', array( 'Reizbar', 'Sehr empfindlich', 'Ruhig im Körper', 'Anspannung', 'Herzklopfen', 'Stimmungsschwankungen',
+				'Weinerlich', 'Kraftlos' ) ),
 		),
 		'be_koerper' => array(
-			'Nähe und Lust' => array( '💗', array( 'Mehr Nähebedürfnis', 'Mehr Rückzugsbedürfnis', 'Mehr Lust', 'Weniger Lust', 'Sehr kuschelbedürftig', 'Berührung ist mir unangenehm' ) ),
-			'Stimmung im Körper' => array( '🌊', array( 'Reizbar', 'Sehr empfindlich', 'Stimmungsschwankungen', 'Weinerlich', 'Ruhig im Körper', 'Anspannung', 'Herzklopfen', 'Unruhe' ) ),
-			'Hormone und Zyklus' => array( '🌙', array( 'Hitzewallungen', 'Brustspannen', 'Heißhunger', 'Krämpfe', 'Kopfschmerz', 'Schlafprobleme', 'Erschöpfung', 'Wassereinlagerungen', 'Blähbauch' ) ),
+			'Nähe und Lust' => array( '💗', array( 'Mehr Nähebedürfnis', 'Mehr Rückzugsbedürfnis', 'Mehr Lust', 'Weniger Lust', 'Sehr kuschelbedürftig',
+				'Berührung ist mir unangenehm' ) ),
+			'Stimmung im Körper' => array( '🌊', array( 'Reizbar', 'Sehr empfindlich', 'Stimmungsschwankungen', 'Weinerlich', 'Ruhig im Körper',
+				'Anspannung', 'Herzklopfen', 'Unruhe' ) ),
+			'Hormone und Zyklus' => array( '🌙', array( 'Hitzewallungen', 'Brustspannen', 'Heißhunger', 'Krämpfe', 'Kopfschmerz', 'Schlafprobleme',
+				'Erschöpfung', 'Wassereinlagerungen', 'Blähbauch' ) ),
 		),
 		'be_rolle' => array(
-			'Zugewandt' => array( '💞', array( 'Liebevoll', 'Offen', 'Ausgeglichen', 'Geduldig', 'Zärtlich', 'Aufmerksam', 'Verständnisvoll', 'Humorvoll', 'Großzügig', 'Dankbar', 'Unterstützend' ) ),
+			'Zugewandt' => array( '💞', array( 'Liebevoll', 'Offen', 'Ausgeglichen', 'Geduldig', 'Zärtlich', 'Aufmerksam', 'Verständnisvoll',
+				'Humorvoll', 'Großzügig', 'Dankbar', 'Unterstützend' ) ),
 			'Zurückhaltend' => array( '🌫️', array( 'Zurückgezogen', 'Still', 'Verschlossen', 'Unsicher', 'Ängstlich', 'Vorsichtig', 'Anpassend', 'Abwesend' ) ),
-			'Angespannt' => array( '⚡', array( 'Gereizt', 'Fordernd', 'Kritisch', 'Ungeduldig', 'Rechthaberisch', 'Kontrollierend', 'Eifersüchtig', 'Vorwurfsvoll', 'Abweisend', 'Gestresst', 'Erschöpft' ) ),
+			'Angespannt' => array( '⚡', array( 'Gereizt', 'Fordernd', 'Kritisch', 'Ungeduldig', 'Rechthaberisch', 'Kontrollierend', 'Eifersüchtig',
+				'Vorwurfsvoll', 'Abweisend', 'Gestresst', 'Erschöpft' ) ),
 		),
 		'ko_besch' => array(
-			'Kopf und Nerven' => array( '🧠', array( 'Kopfschmerz', 'Migräne', 'Schwindel', 'Nebel im Kopf', 'Konzentrationsprobleme', 'Ohrdruck', 'Tinnitus', 'Lichtempfindlich', 'Geräuschempfindlich', 'Kribbeln', 'Taubheitsgefühl', 'Muskelzucken' ) ),
-			'Augen, Nase und Gesicht' => array( '👁️', array( 'Brennende Augen', 'Trockene Augen', 'Juckende Augen', 'Geschwollene Lider', 'Verschwommenes Sehen', 'Verstopfte Nase', 'Laufende Nase', 'Niesen', 'Halsschmerzen', 'Kloß im Hals', 'Gesichtsrötung', 'Geschwollenes Gesicht' ) ),
-			'Nacken, Rücken und Muskeln' => array( '💪', array( 'Nackenschmerzen', 'Verspannter Nacken', 'Verspannte Schultern', 'Rücken', 'Kiefer verspannt', 'Zähneknirschen', 'Knacken im Nacken', 'Muskelschmerzen', 'Muskelkater', 'Krämpfe', 'Schwere Beine' ) ),
+			'Kopf und Nerven' => array( '🧠', array( 'Kopfschmerz', 'Migräne', 'Schwindel', 'Nebel im Kopf', 'Konzentrationsprobleme', 'Ohrdruck',
+				'Tinnitus', 'Lichtempfindlich', 'Geräuschempfindlich', 'Kribbeln', 'Taubheitsgefühl', 'Muskelzucken' ) ),
+			'Augen, Nase und Gesicht' => array( '👁️', array( 'Brennende Augen', 'Trockene Augen', 'Juckende Augen', 'Geschwollene Lider', 'Verschwommenes Sehen',
+				'Verstopfte Nase', 'Laufende Nase', 'Niesen', 'Halsschmerzen', 'Kloß im Hals', 'Gesichtsrötung', 'Geschwollenes Gesicht' ) ),
+			'Nacken, Rücken und Muskeln' => array( '💪', array( 'Nackenschmerzen', 'Verspannter Nacken', 'Verspannte Schultern', 'Rücken', 'Kiefer verspannt',
+				'Zähneknirschen', 'Knacken im Nacken', 'Muskelschmerzen', 'Muskelkater', 'Krämpfe', 'Schwere Beine' ) ),
 			'Gelenke' => array( '🦴', array( 'Gelenke', 'Gelenkknacken', 'Steifheit am Morgen', 'Geschwollene Gelenke', 'Schmerzende Hände', 'Knie', 'Hüfte' ) ),
-			'Herz und Kreislauf' => array( '❤️', array( 'Herzklopfen', 'Herzrasen', 'Herzstolpern', 'Blutdruck hoch', 'Blutdruck niedrig', 'Kreislauf schwach', 'Kalte Hände oder Füße', 'Hitze', 'Hitzewallungen', 'Schweißausbrüche', 'Wassereinlagerungen' ) ),
-			'Haut' => array( '🧴', array( 'Juckreiz', 'Quaddeln', 'Hautrötung', 'Ausschlag', 'Trockene Haut', 'Brennende Haut', 'Kribbelnde Haut', 'Hautunreinheiten', 'Hitzegefühl auf der Haut' ) ),
-			'Histamin und Mastzellen' => array( '🌡️', array( 'Flush', 'Juckreiz am ganzen Körper', 'Quaddeln nach dem Essen', 'Herzrasen nach dem Essen', 'Schleimhautschwellung', 'Reaktion auf Gerüche', 'Reaktion auf Hitze', 'Reaktion auf Stress', 'Reaktion auf Alkohol', 'Reaktion auf gereifte Lebensmittel', 'Kopfdruck nach dem Essen', 'Fließschnupfen', 'Plötzliche Unverträglichkeit' ) ),
-			'Verdauung' => array( '🍽️', array( 'Bauch', 'Blähbauch', 'Völlegefühl', 'Bauchkrämpfe', 'Übelkeit', 'Sodbrennen', 'Verstopfung', 'Durchfall', 'Reizdarm-Beschwerden', 'Aufstoßen' ) ),
+			'Herz und Kreislauf' => array( '❤️', array( 'Herzklopfen', 'Herzrasen', 'Herzstolpern', 'Blutdruck hoch', 'Blutdruck niedrig', 'Kreislauf schwach',
+				'Kalte Hände oder Füße', 'Hitze', 'Hitzewallungen', 'Schweißausbrüche', 'Wassereinlagerungen' ) ),
+			'Haut' => array( '🧴', array( 'Juckreiz', 'Quaddeln', 'Hautrötung', 'Ausschlag', 'Trockene Haut', 'Brennende Haut', 'Kribbelnde Haut',
+				'Hautunreinheiten', 'Hitzegefühl auf der Haut' ) ),
+			'Histamin und Mastzellen' => array( '🌡️', array( 'Flush', 'Juckreiz am ganzen Körper', 'Quaddeln nach dem Essen', 'Herzrasen nach dem Essen',
+				'Schleimhautschwellung', 'Reaktion auf Gerüche', 'Reaktion auf Hitze', 'Reaktion auf Stress', 'Reaktion auf Alkohol', 'Reaktion auf gereifte Lebensmittel',
+				'Kopfdruck nach dem Essen', 'Fließschnupfen', 'Plötzliche Unverträglichkeit' ) ),
+			'Verdauung' => array( '🍽️', array( 'Bauch', 'Blähbauch', 'Völlegefühl', 'Bauchkrämpfe', 'Übelkeit', 'Sodbrennen', 'Verstopfung',
+				'Durchfall', 'Reizdarm-Beschwerden', 'Aufstoßen' ) ),
 			'Atmung' => array( '🌬️', array( 'Engegefühl in der Brust', 'Kurzatmigkeit', 'Luftnot', 'Reizhusten', 'Husten', 'Atemnot bei Stress', 'Seufzeratmung' ) ),
-			'Schlaf und Energie' => array( '😴', array( 'Erschöpfung', 'Müdigkeit', 'Schlafprobleme', 'Durchschlafprobleme', 'Nachtschweiß', 'Zerschlagen', 'Schwäche', 'Kälteempfindlich' ) ),
+			'Schlaf und Energie' => array( '😴', array( 'Erschöpfung', 'Müdigkeit', 'Schlafprobleme', 'Durchschlafprobleme', 'Nachtschweiß', 'Zerschlagen',
+				'Schwäche', 'Kälteempfindlich' ) ),
 		),
 		'ern_reakt' => array(
 			'Gut vertragen' => array( '✅', array( 'Gut vertragen', 'Satt und zufrieden', 'Energiegeladen' ) ),
 			'Verdauung' => array( '🍽️', array( 'Verdauung', 'Blähbauch', 'Völlegefühl', 'Bauchkrämpfe', 'Übelkeit', 'Durchfall', 'Verstopfung', 'Sodbrennen' ) ),
-			'Haut und Histamin' => array( '🌡️', array( 'Haut', 'Juckreiz', 'Quaddeln', 'Flush', 'Herzrasen', 'Schleimhautschwellung', 'Fließschnupfen', 'Kopfdruck', 'Brennende Augen' ) ),
+			'Haut und Histamin' => array( '🌡️', array( 'Haut', 'Juckreiz', 'Quaddeln', 'Flush', 'Herzrasen', 'Schleimhautschwellung', 'Fließschnupfen',
+				'Kopfdruck', 'Brennende Augen' ) ),
 			'Energie und Kopf' => array( '🧠', array( 'Kopfschmerz', 'Müdigkeit', 'Unruhe', 'Heißhunger', 'Nebel im Kopf', 'Schwindel', 'Stimmungseinbruch' ) ),
 		),
 		'tr_ausl' => array(
-			'Menschen' => array( '👥', array( 'Partner', 'Familie', 'Eltern', 'Kinder', 'Freunde', 'Kollegen', 'Chef / Vorgesetzte', 'Nachbarn', 'Fremde', 'Ex-Partner', 'Schwiegerfamilie', 'Haustiere' ) ),
-			'Worte und Verhalten' => array( '💬', array( 'Kritik', 'Vorwurf', 'Ablehnung', 'Ignoriert werden', 'Tonfall', 'Unterbrochen werden', 'Respektlosigkeit', 'Grenzüberschreitung', 'Vergleich', 'Bevormundung', 'Unehrlichkeit', 'Nicht gehört werden', 'Unzuverlässigkeit' ) ),
-			'Druck und Alltag' => array( '⏳', array( 'Arbeit', 'Geld', 'Zeitdruck', 'Termine', 'Verpflichtungen', 'Behörden / Amt', 'Verkehr', 'Lärm', 'Chaos oder Unordnung', 'Technikprobleme', 'Überforderung', 'Entscheidungen', 'Warten' ) ),
-			'Körper und Zustand' => array( '🫀', array( 'Körper', 'Müdigkeit', 'Hunger', 'Schmerzen', 'Hormone oder Zyklus', 'Schlafmangel', 'Reizüberflutung', 'Krankheit', 'Wetter' ) ),
-			'Innen und Gefühl' => array( '🌀', array( 'Einsamkeit', 'Angst', 'Scham', 'Schuld', 'Versagen', 'Kontrollverlust', 'Erinnerung an früher', 'Zukunftssorgen', 'Selbstzweifel', 'Perfektionismus', 'Eifersucht' ) ),
-			'Medien und Gesellschaft' => array( '📱', array( 'Social Media', 'Nachrichten', 'Politik', 'Gesellschaft', 'Werbung', 'Kommentare im Netz', 'Online-Vergleich' ) ),
+			'Menschen' => array( '👥', array( 'Partner', 'Familie', 'Eltern', 'Kinder', 'Freunde', 'Kollegen', 'Chef / Vorgesetzte', 'Nachbarn',
+				'Fremde', 'Ex-Partner', 'Schwiegerfamilie', 'Haustiere' ) ),
+			'Worte und Verhalten' => array( '💬', array( 'Kritik', 'Vorwurf', 'Ablehnung', 'Ignoriert werden', 'Tonfall', 'Unterbrochen werden',
+				'Respektlosigkeit', 'Grenzüberschreitung', 'Vergleich', 'Bevormundung', 'Unehrlichkeit', 'Nicht gehört werden', 'Unzuverlässigkeit' ) ),
+			'Druck und Alltag' => array( '⏳', array( 'Arbeit', 'Geld', 'Zeitdruck', 'Termine', 'Verpflichtungen', 'Behörden / Amt', 'Verkehr',
+				'Lärm', 'Chaos oder Unordnung', 'Technikprobleme', 'Überforderung', 'Entscheidungen', 'Warten' ) ),
+			'Körper und Zustand' => array( '🫀', array( 'Körper', 'Müdigkeit', 'Hunger', 'Schmerzen', 'Hormone oder Zyklus', 'Schlafmangel', 'Reizüberflutung',
+				'Krankheit', 'Wetter' ) ),
+			'Innen und Gefühl' => array( '🌀', array( 'Einsamkeit', 'Angst', 'Scham', 'Schuld', 'Versagen', 'Kontrollverlust', 'Erinnerung an früher',
+				'Zukunftssorgen', 'Selbstzweifel', 'Perfektionismus', 'Eifersucht' ) ),
+			'Medien und Gesellschaft' => array( '📱', array( 'Social Media', 'Nachrichten', 'Politik', 'Gesellschaft', 'Werbung', 'Kommentare im Netz',
+				'Online-Vergleich' ) ),
 		),
 	);
 	return $d;
@@ -144,25 +199,62 @@ function mxtb_gruppiere( $key, $liste ) {
 	$liste = array_values( array_unique( (array) $liste ) ); $d = mxtb_gruppen_def()[ mxtb_gk( $key ) ] ?? null;
 	if ( ! $d ) { return array( array( '', '', $liste ) ); }
 	$o = array(); $used = array();
-	foreach ( $d as $n => $g ) { $in = array(); foreach ( $g[1] as $x ) { if ( in_array( $x, $liste, true ) && ! in_array( $x, $used, true ) ) { $in[] = $x; $used[] = $x; } } if ( $in ) { $o[] = array( $n, $g[0], $in ); } }
+	foreach ( $d as $n => $g ) {
+		$in = array();
+		foreach ( $g[1] as $x ) {
+			if ( in_array( $x, $liste, true ) && ! in_array( $x, $used, true ) ) {
+				$in[] = $x;
+				$used[] = $x;
+			}
+		}
+		if ( $in ) {
+			$o[] = array( $n, $g[0], $in );
+		}
+	}
 	$rest = array_values( array_diff( $liste, $used ) ); if ( $rest ) { $o[] = array( 'Eigene', '✏️', $rest ); }
 	return $o;
 }
 
 function mxtb_set() {
 	$s = get_user_meta( get_current_user_id(), 'mxtb_s', true ); $s = is_array( $s ) ? $s : array();
-	if ( ! isset( $s['an'] ) || ! is_array( $s['an'] ) ) { $s['an'] = array( 'zyklus', 'gefuehle', 'ernaehrung', 'trigger', 'beziehung', 'koerper', 'praxis' ); $s['v2'] = 1; }
-	elseif ( empty( $s['v2'] ) ) { if ( ! in_array( 'gefuehle', $s['an'], true ) ) { array_splice( $s['an'], in_array( 'zyklus', $s['an'], true ) ? 1 : 0, 0, array( 'gefuehle' ) ); } $s['v2'] = 1; }
-	foreach ( array( 'zyk', 'ov', 'pe', 'in', 'eigene', 'l', 'mz', 'mzl', 'prx' ) as $k ) { if ( ! isset( $s[ $k ] ) || ! is_array( $s[ $k ] ) ) { $s[ $k ] = array(); } }
+	if ( ! isset( $s['an'] ) || ! is_array( $s['an'] ) ) {
+		$s['an'] = array( 'zyklus', 'gefuehle', 'ernaehrung', 'trigger', 'beziehung', 'koerper', 'praxis' );
+		$s['v2'] = 1;
+	}
+	elseif ( empty( $s['v2'] ) ) {
+		if ( ! in_array( 'gefuehle', $s['an'], true ) ) {
+			array_splice( $s['an'], in_array( 'zyklus', $s['an'], true ) ? 1 : 0, 0, array( 'gefuehle' ) );
+		}
+		$s['v2'] = 1;
+	}
+	foreach ( array( 'zyk', 'ov', 'pe', 'in', 'eigene', 'l', 'mz', 'mzl', 'prx' ) as $k ) {
+		if ( ! isset( $s[ $k ] ) || ! is_array( $s[ $k ] ) ) {
+			$s[ $k ] = array();
+		}
+	}
 	$s['an'] = array_values( array_diff( $s['an'], array( 'trigger', 'gefuehle' ) ) ); // Gefühle wohnen jetzt in Stimmung und Energie; Trigger wohnen jetzt im Beobachter (Aspekte), die Daten bleiben in den Logbuch-Einträgen
-	if ( empty( $s['m103'] ) && get_current_user_id() ) { // einmalig: die neuen, differenzierteren Standard-Stichworte zu schon gespeicherten Listen ergänzen, nichts geht verloren
-		foreach ( array_keys( mxtb_gruppen_def() ) as $gk ) { foreach ( ( 'be_rolle' === $gk ? array( 'be_ich_tags', 'be_partner_tags' ) : array( $gk ) ) as $lk ) { if ( isset( $s['l'][ $lk ] ) && is_array( $s['l'][ $lk ] ) ) { $s['l'][ $lk ] = array_slice( array_values( array_unique( array_merge( $s['l'][ $lk ], mxtb_std_liste( $lk ) ) ) ), 0, 200 ); } } }
+	if ( empty( $s['m103'] ) && get_current_user_id() ) {
+		// einmalig: die neuen, differenzierteren Standard-Stichworte zu schon gespeicherten Listen ergänzen, nichts geht verloren
+		foreach ( array_keys( mxtb_gruppen_def() ) as $gk ) {
+			foreach ( ( 'be_rolle' === $gk ? array( 'be_ich_tags', 'be_partner_tags' ) : array( $gk ) ) as $lk ) {
+				if ( isset( $s['l'][ $lk ] ) && is_array( $s['l'][ $lk ] ) ) {
+					$s['l'][ $lk ] = array_slice( array_values( array_unique( array_merge( $s['l'][ $lk ], mxtb_std_liste( $lk ) ) ) ), 0, 200 );
+				}
+			}
+		}
 		$s['m103'] = 1; update_user_meta( get_current_user_id(), 'mxtb_s', $s );
 	}
 	return $s;
 }
 function mxtb_set_save( $s ) { update_user_meta( get_current_user_id(), 'mxtb_s', $s ); }
-function mxtb_liste( $feld, $std, $s = null ) { $s = $s ?: mxtb_set(); $gs = mxtb_std_liste( $feld ); if ( $gs ) { $std = $gs; } return isset( $s['l'][ $feld ] ) && is_array( $s['l'][ $feld ] ) ? $s['l'][ $feld ] : $std; }
+function mxtb_liste( $feld, $std, $s = null ) {
+	$s = $s ?: mxtb_set();
+	$gs = mxtb_std_liste( $feld );
+	if ( $gs ) {
+		$std = $gs;
+	}
+	return isset( $s['l'][ $feld ] ) && is_array( $s['l'][ $feld ] ) ? $s['l'][ $feld ] : $std;
+}
 // Alle Felder der eingeschalteten Bausteine: key => array( typ, label, optionen, baustein, 'ver' oder '' )
 function mxtb_felder( $s = null ) {
 	$s = $s ?: mxtb_set(); $o = array();
@@ -180,14 +272,22 @@ function mxtb_ein( $bid, $s = null ) { $s = $s ?: mxtb_set(); return in_array( $
 // ---------------------------------------------------------------------------
 // Mahlzeit: Protein, Kohlenhydrate, Fett und Gemüse (wenig, normal, viel). Alte Einträge werden aus Text und Stichworten geschätzt.
 function mxtb_nfelder() { return array( 'xp' => 'Protein', 'xk' => 'Gesunde Kohlenhydrate', 'xu' => 'Ungesunde Kohlenhydrate', 'xf' => 'Fett &amp; Gemüse' ); }
-function mxtb_ern_hinweis() { return array( 'xp' => 'z. B. Huhn, Ei, Linsen', 'xk' => 'z. B. Reis, Kartoffeln, Obst', 'xu' => 'z. B. Zucker, Weißbrot, Pommes', 'xf' => 'z. B. Coleslaw, Avocado' ); }
+function mxtb_ern_hinweis() {
+	return array( 'xp' => 'z. B. Huhn, Ei, Linsen', 'xk' => 'z. B. Reis, Kartoffeln, Obst', 'xu' => 'z. B. Zucker, Weißbrot, Pommes', 'xf' => 'z. B. Coleslaw, Avocado' );
+}
 // Ordnet eine Liste von Speisen (mit Komma getrennt) den drei Gruppen zu. Was nicht passt, landet unter xs (nicht zugeordnet). Für ältere Einträge, die nur als Text gespeichert sind.
 function mxtb_ern_zuordnen( $tx ) {
 	$w = array(
-		'xp' => array( 'fleisch', 'hähnchen', 'hühn', 'huhn', 'pute', 'rind', 'schwein', 'steak', 'fisch', 'lachs', 'thunfisch', 'garnele', ' ei ', 'eier', 'rührei', 'omelett', 'käse', 'quark', 'joghurt', 'skyr', 'tofu', 'tempeh', 'linsen', 'bohnen', 'kichererbse', 'protein', 'wurst', 'schinken', 'speck', 'hack' ),
-		'xu' => array( 'zucker', 'süß', 'schokolade', 'nutella', 'kuchen', 'torte', 'keks', 'gummibär', 'bonbon', ' eis ', 'pommes', 'chips', 'cracker', 'pizza', 'burger', 'croissant', 'waffel', 'pancake', 'cornflakes', 'weißbrot', 'toast', 'brötchen', 'semmel', 'brot', 'nudel', 'pasta', 'spaghetti', 'knödel', 'mehl', 'saft', 'limo', 'cola', 'wrap' ),
+		'xp' => array( 'fleisch', 'hähnchen', 'hühn', 'huhn', 'pute', 'rind', 'schwein', 'steak', 'fisch', 'lachs', 'thunfisch', 'garnele',
+			' ei ', 'eier', 'rührei', 'omelett', 'käse', 'quark', 'joghurt', 'skyr', 'tofu', 'tempeh', 'linsen', 'bohnen', 'kichererbse', 'protein',
+			'wurst', 'schinken', 'speck', 'hack' ),
+		'xu' => array( 'zucker', 'süß', 'schokolade', 'nutella', 'kuchen', 'torte', 'keks', 'gummibär', 'bonbon', ' eis ', 'pommes', 'chips',
+			'cracker', 'pizza', 'burger', 'croissant', 'waffel', 'pancake', 'cornflakes', 'weißbrot', 'toast', 'brötchen', 'semmel', 'brot',
+			'nudel', 'pasta', 'spaghetti', 'knödel', 'mehl', 'saft', 'limo', 'cola', 'wrap' ),
 		'xk' => array( 'reis', 'kartoffel', 'haferflocken', 'porridge', 'müsli', 'quinoa', 'couscous', 'banane', 'apfel', 'obst', 'beere', 'honig', 'gnocchi' ),
-		'xf' => array( 'gemüse', 'salat', 'coleslaw', 'krautsalat', 'avocado', ' öl', 'olivenöl', 'nüsse', 'nuss', 'butter', 'brokkoli', 'spinat', 'gurke', 'tomate', 'zucchini', 'karotte', 'möhre', 'paprika', 'oliven', 'rucola', 'kohl', 'pilz', 'mandel', 'samen', 'sahne', 'zwiebel', 'erbsen', 'mais', 'suppe' ),
+		'xf' => array( 'gemüse', 'salat', 'coleslaw', 'krautsalat', 'avocado', ' öl', 'olivenöl', 'nüsse', 'nuss', 'butter', 'brokkoli', 'spinat',
+			'gurke', 'tomate', 'zucchini', 'karotte', 'möhre', 'paprika', 'oliven', 'rucola', 'kohl', 'pilz', 'mandel', 'samen', 'sahne', 'zwiebel',
+			'erbsen', 'mais', 'suppe' ),
 	);
 	$tx = str_ireplace( array( ' und ', ' mit ', ' + ', ' & ', ' dazu ' ), ', ', (string) $tx );
 	$o = array( 'xp' => array(), 'xk' => array(), 'xu' => array(), 'xf' => array(), 'xs' => array() );
@@ -200,9 +300,25 @@ function mxtb_ern_zuordnen( $tx ) {
 	return $o;
 }
 // Alle Speisen einer Mahlzeit (aus den drei Gruppen) als Liste
-function mxtb_ern_alle( $z ) { $a = array(); foreach ( array( 'xp', 'xk', 'xu', 'xf', 'xs' ) as $k ) { foreach ( (array) ( $z[ $k ] ?? array() ) as $it ) { $a[] = (string) $it; } } return $a; }
+function mxtb_ern_alle( $z ) {
+	$a = array();
+	foreach ( array( 'xp', 'xk', 'xu', 'xf', 'xs' ) as $k ) {
+		foreach ( (array) ( $z[ $k ] ?? array() ) as $it ) {
+			$a[] = (string) $it;
+		}
+	}
+	return $a;
+}
 // Text einer Mahlzeit nach Gruppen (Klartext, ohne HTML)
-function mxtb_ern_text( $z ) { $t = array(); foreach ( array( 'xp' => 'Protein', 'xk' => 'Gesunde Kohlenhydrate', 'xu' => 'Ungesunde Kohlenhydrate', 'xf' => 'Fett & Gemüse', 'xs' => 'Nicht zugeordnet' ) as $k => $l ) { if ( ! empty( $z[ $k ] ) ) { $t[] = $l . ' ' . implode( ', ', (array) $z[ $k ] ); } } return $t ? implode( ' · ', $t ) : (string) ( $z['tx'] ?? '' ); }
+function mxtb_ern_text( $z ) {
+	$t = array();
+	foreach ( array( 'xp' => 'Protein', 'xk' => 'Gesunde Kohlenhydrate', 'xu' => 'Ungesunde Kohlenhydrate', 'xf' => 'Fett & Gemüse', 'xs' => 'Nicht zugeordnet' ) as $k => $l ) {
+		if ( ! empty( $z[ $k ] ) ) {
+			$t[] = $l . ' ' . implode( ', ', (array) $z[ $k ] );
+		}
+	}
+	return $t ? implode( ' · ', $t ) : (string) ( $z['tx'] ?? '' );
+}
 // Zwischenspeicher: pro Aufruf wird das Logbuch einer Person nur einmal geladen und umgerechnet (vorher bis zu 43 Mal).
 // Wer 'mxtb_e' direkt schreibt, muss danach mxtb_cache_leer() aufrufen.
 function mxtb_cache_leer( $uid = 0 ) { mxtb_cache( 'leer', (int) $uid ); }
@@ -221,11 +337,19 @@ function mxtb_eintraege_laden( $uid ) {
 	foreach ( $e as $d => $x ) { // ältere Einträge (ein Trigger, eine Zeile Essen) in die neue Form übersetzen
 		$f = $x['f'] ?? array();
 		if ( ! isset( $x['trig'] ) && ( ! empty( $f['tr_was'] ) || ! empty( $f['tr_ausl'] ) || ! empty( $f['tr_reakt'] ) || ! empty( $f['tr_dar'] ) ) ) {
-			$e[ $d ]['trig'] = array( array( 'z' => '', 'a' => (array) ( $f['tr_ausl'] ?? array() ), 'was' => (string) ( $f['tr_was'] ?? '' ), 're' => (string) ( $f['tr_reakt'] ?? '' ), 'da' => (string) ( $f['tr_dar'] ?? '' ), 'st' => (int) ( $f['tr_st'] ?? 0 ) ) );
+			$e[ $d ]['trig'] = array( array( 'z' => '', 'a' => (array) ( $f['tr_ausl'] ?? array() ), 'was' => (string) ( $f['tr_was'] ?? '' ),
+				're' => (string) ( $f['tr_reakt'] ?? '' ), 'da' => (string) ( $f['tr_dar'] ?? '' ), 'st' => (int) ( $f['tr_st'] ?? 0 ) ) );
 		}
-		if ( ! isset( $f['ern_m'] ) && ! empty( $f['ern_was'] ) ) { $e[ $d ]['f']['ern_m'] = array( array( 'tx' => (string) $f['ern_was'], 't' => (array) ( $f['ern_tags'] ?? array() ) ) ); }
+		if ( ! isset( $f['ern_m'] ) && ! empty( $f['ern_was'] ) ) {
+			$e[ $d ]['f']['ern_m'] = array( array( 'tx' => (string) $f['ern_was'], 't' => (array) ( $f['ern_tags'] ?? array() ) ) );
+		}
 		if ( ! empty( $e[ $d ]['f']['ern_m'] ) && is_array( $e[ $d ]['f']['ern_m'] ) ) {
-			foreach ( $e[ $d ]['f']['ern_m'] as $mi => $mz ) { if ( is_array( $mz ) && 3 !== (int) ( $mz['k'] ?? 0 ) && '' !== trim( (string) ( $mz['tx'] ?? '' ) ) && empty( $mz['xp'] ) && empty( $mz['xk'] ) && empty( $mz['xf'] ) && empty( $mz['xu'] ) && empty( $mz['xs'] ) ) { $e[ $d ]['f']['ern_m'][ $mi ] = $mz + mxtb_ern_zuordnen( $mz['tx'] ) + array( 'auto' => 1 ); } } // ältere Mahlzeiten (nur Text) automatisch den Gruppen zuordnen
+			foreach ( $e[ $d ]['f']['ern_m'] as $mi => $mz ) {
+				if ( is_array( $mz ) && 3 !== (int) ( $mz['k'] ?? 0 ) && '' !== trim( (string) ( $mz['tx'] ?? '' ) ) && empty( $mz['xp'] ) && empty( $mz['xk'] ) && empty( $mz['xf'] ) && empty( $mz['xu'] ) && empty( $mz['xs'] ) ) {
+					$e[ $d ]['f']['ern_m'][ $mi ] = $mz + mxtb_ern_zuordnen( $mz['tx'] ) + array( 'auto' => 1 );
+				}
+			}
+			// ältere Mahlzeiten (nur Text) automatisch den Gruppen zuordnen
 		}
 		// Tagebuch: früher ein Text pro Tag, jetzt eine Liste einzelner Einträge (txl). Alter Text wird zu einem Eintrag.
 		if ( empty( $x['txl'] ) && '' !== trim( (string) ( $x['tx'] ?? '' ) ) ) {
@@ -233,7 +357,15 @@ function mxtb_eintraege_laden( $uid ) {
 		}
 	}
 	if ( function_exists( 'mxtg_daten' ) ) { // Stimmung kommt jetzt aus den 3 Smiley-Reihen oben im Logbuch (Durchschnitt des Tages)
-		foreach ( mxtg_daten( $uid ) as $d => $g ) { if ( isset( $e[ $d ] ) && empty( $e[ $d ]['st'] ) && ! empty( $g['c'] ) ) { $sum = 0; foreach ( $g['c'] as $c ) { $sum += (int) $c['s']; } $e[ $d ]['st'] = (int) round( $sum / count( $g['c'] ) ); } }
+		foreach ( mxtg_daten( $uid ) as $d => $g ) {
+			if ( isset( $e[ $d ] ) && empty( $e[ $d ]['st'] ) && ! empty( $g['c'] ) ) {
+				$sum = 0;
+				foreach ( $g['c'] as $c ) {
+					$sum += (int) $c['s'];
+				}
+				$e[ $d ]['st'] = (int) round( $sum / count( $g['c'] ) );
+			}
+		}
 	}
 	ksort( $e ); return $e;
 }
@@ -250,10 +382,21 @@ function mxtb_tx_sync( &$x ) {
 // Nur die Einträge, die mit Alma bzw. Luna geteilt sind
 function mxtb_tx_geteilt( $x, $wer = 'alma' ) {
 	if ( ! isset( $x['txl'] ) ) { return ! empty( $x['tx'] ) && ! empty( $x[ $wer ] ) ? (string) $x['tx'] : ''; }
-	$t = array(); foreach ( (array) $x['txl'] as $en ) { if ( is_array( $en ) && ! empty( $en[ $wer ] ) && '' !== trim( (string) ( $en['tx'] ?? '' ) ) ) { $t[] = (string) $en['tx']; } }
+	$t = array();
+	foreach ( (array) $x['txl'] as $en ) {
+		if ( is_array( $en ) && ! empty( $en[ $wer ] ) && '' !== trim( (string) ( $en['tx'] ?? '' ) ) ) {
+			$t[] = (string) $en['tx'];
+		}
+	}
 	return implode( "\n\n", $t );
 }
-function mxtb_datum( $d ) { $d = (string) $d; if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) && strtotime( $d ) && $d <= wp_date( 'Y-m-d' ) ) { return $d; } return wp_date( 'Y-m-d' ); }
+function mxtb_datum( $d ) {
+	$d = (string) $d;
+	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) && strtotime( $d ) && $d <= wp_date( 'Y-m-d' ) ) {
+		return $d;
+	}
+	return wp_date( 'Y-m-d' );
+}
 function mxtb_tage( $a, $b ) { return (int) round( ( strtotime( $b . ' 12:00' ) - strtotime( $a . ' 12:00' ) ) / DAY_IN_SECONDS ); }
 
 // Zyklus: Modell aus Periodenstarts, Periodenende und bestätigtem Eisprung (je mehr Daten, desto genauer)
@@ -265,18 +408,31 @@ function mxtb_zyklus_laenge( $s ) {
 	return $iv ? (int) round( array_sum( $iv ) / count( $iv ) ) : ( $zl >= 21 && $zl <= 45 ? $zl : 28 );
 }
 function mxtb_zyklus_modell( $s ) {
-	static $c = array(); $key = md5( wp_json_encode( array( $s['zyk'], $s['ov'], $s['pe'], (int) ( $s['zl'] ?? 0 ) ) ) ); if ( isset( $c[ $key ] ) ) { return $c[ $key ]; }
+	static $c = array();
+	$key = md5( wp_json_encode( array( $s['zyk'], $s['ov'], $s['pe'], (int) ( $s['zl'] ?? 0 ) ) ) );
+	if ( isset( $c[ $key ] ) ) {
+		return $c[ $key ];
+	}
 	$z = $s['zyk']; sort( $z ); $ov = $s['ov']; sort( $ov ); $pe = $s['pe']; sort( $pe );
 	$len = mxtb_zyklus_laenge( $s ); $offs = array(); $lut = array(); $pl = array();
 	for ( $i = 0; $i < count( $z ); $i++ ) {
 		$nx = $z[ $i + 1 ] ?? null; $ende = $nx ?: wp_date( 'Y-m-d', strtotime( $z[ $i ] . ' 12:00' ) + 60 * DAY_IN_SECONDS );
-		foreach ( $ov as $o ) { if ( $o >= $z[ $i ] && $o < $ende ) { $offs[] = mxtb_tage( $z[ $i ], $o ) + 1; if ( $nx ) { $lut[] = mxtb_tage( $o, $nx ); } break; } }
+		foreach ( $ov as $o ) {
+			if ( $o >= $z[ $i ] && $o < $ende ) {
+				$offs[] = mxtb_tage( $z[ $i ], $o ) + 1;
+				if ( $nx ) {
+					$lut[] = mxtb_tage( $o, $nx );
+				}
+				break;
+			}
+		}
 		foreach ( $pe as $p ) { if ( $p >= $z[ $i ] && $p < $ende && mxtb_tage( $z[ $i ], $p ) <= 12 ) { $pl[] = mxtb_tage( $z[ $i ], $p ) + 1; break; } }
 	}
 	$lut = array_slice( $lut, -6 ); $offs = array_slice( $offs, -6 ); $pl = array_slice( $pl, -6 );
 	$lt = $lut ? (int) round( array_sum( $lut ) / count( $lut ) ) : 14;
 	if ( $lut ) { $ovt = $len - $lt; } elseif ( $offs ) { $ovt = (int) round( array_sum( $offs ) / count( $offs ) ); } else { $ovt = $len - 14; }
-	return $c[ $key ] = array( 'len' => $len, 'ov' => max( 6, $ovt ), 'lut' => $lt, 'plen' => $pl ? (int) round( array_sum( $pl ) / count( $pl ) ) : 5, 'zyk' => max( 0, count( $z ) - 1 ), 'ovn' => count( $offs ), 'zl_eigen' => ( (int) ( $s['zl'] ?? 0 ) >= 21 && (int) ( $s['zl'] ?? 0 ) <= 45 ) );
+	return $c[ $key ] = array( 'len' => $len, 'ov' => max( 6, $ovt ), 'lut' => $lt, 'plen' => $pl ? (int) round( array_sum( $pl ) / count( $pl ) ) : 5,
+		'zyk' => max( 0, count( $z ) - 1 ), 'ovn' => count( $offs ), 'zl_eigen' => ( (int) ( $s['zl'] ?? 0 ) >= 21 && (int) ( $s['zl'] ?? 0 ) <= 45 ) );
 }
 function mxtb_phase( $datum, $s = null ) {
 	$s = $s ?: mxtb_set(); if ( ! $s['zyk'] ) { return null; }
@@ -288,20 +444,46 @@ function mxtb_phase( $datum, $s = null ) {
 	if ( $tag > $len + 10 ) { return null; }
 	$ov = $nx ? max( 6, $len - $mo['lut'] ) : $mo['ov']; $fest = false; $plen = $mo['plen'];
 	foreach ( $s['ov'] as $o ) { if ( $o >= $start && ( null === $nx || $o < $nx ) ) { $ov = mxtb_tage( $start, $o ) + 1; $fest = true; break; } }
-	foreach ( $s['pe'] as $p ) { if ( $p >= $start && ( null === $nx || $p < $nx ) && mxtb_tage( $start, $p ) <= 12 ) { $plen = mxtb_tage( $start, $p ) + 1; break; } }
+	foreach ( $s['pe'] as $p ) {
+		if ( $p >= $start && ( null === $nx || $p < $nx ) && mxtb_tage( $start, $p ) <= 12 ) {
+			$plen = mxtb_tage( $start, $p ) + 1;
+			break;
+		}
+	}
 	$bis = $len + 1 - $tag;
-	if ( $tag <= $plen ) { $p = 'periode'; } elseif ( $tag < $ov - 1 ) { $p = 'vor'; } elseif ( $tag <= $ov + 1 ) { $p = 'eisprung'; } elseif ( $bis <= 4 ) { $p = 'vorper'; } elseif ( $tag <= $ov + 6 ) { $p = 'nach1'; } else { $p = 'nach2'; }
+	if ( $tag <= $plen ) {
+		$p = 'periode';
+	} elseif ( $tag < $ov - 1 ) {
+		$p = 'vor';
+	} elseif ( $tag <= $ov + 1 ) {
+		$p = 'eisprung';
+	} elseif ( $bis <= 4 ) {
+		$p = 'vorper';
+	} elseif ( $tag <= $ov + 6 ) {
+		$p = 'nach1';
+	} else {
+		$p = 'nach2';
+	}
 	$dt = function ( $n ) use ( $start ) { return wp_date( 'Y-m-d', strtotime( $start . ' 12:00' ) + (int) $n * DAY_IN_SECONDS ); };
-	return array( 'start' => $start, 'ov_dat' => $dt( $ov - 1 ), 'per_dat' => $dt( $len ), 'tag' => $tag, 'phase' => $p, 'len' => $len, 'ov' => $ov, 'ov_fest' => $fest, 'plen' => $plen, 'bis_ov' => $ov - $tag, 'bis_per' => $bis, 'abgeschlossen' => (bool) $nx, 'modell' => $mo );
+	return array( 'start' => $start, 'ov_dat' => $dt( $ov - 1 ), 'per_dat' => $dt( $len ), 'tag' => $tag, 'phase' => $p, 'len' => $len,
+		'ov' => $ov, 'ov_fest' => $fest, 'plen' => $plen, 'bis_ov' => $ov - $tag, 'bis_per' => $bis, 'abgeschlossen' => (bool) $nx, 'modell' => $mo );
 }
 function mxtb_dat( $d ) { return wp_date( 'j.n.', strtotime( $d . ' 12:00' ) ); }
 function mxtb_zyklus_text( $ph ) {
 	$o = $ph['bis_ov']; $p = $ph['bis_per'];
-	if ( $ph['ov_fest'] ) { $t1 = 'Eisprung eingetragen: Zyklustag <b>' . (int) $ph['ov'] . '</b>' . ( $o < 0 ? ' (vor ' . abs( $o ) . ' Tag' . ( -1 === $o ? '' : 'en' ) . ')' : '' ); }
-	else { $t1 = $o > 1 ? 'noch <b>' . $o . ' Tage</b> bis zum Eisprung' : ( 1 === $o ? '<b>morgen</b> ist der Eisprung' : ( 0 === $o ? '<b>heute</b> ist der Eisprung' : 'Eisprung vor <b>' . abs( $o ) . ' Tag' . ( -1 === $o ? '' : 'en' ) . '</b>' ) ); }
-	$t1 = 'Periode gestartet am <b>' . mxtb_dat( $ph['start'] ) . '</b><br>' . $t1 . ' (' . ( $ph['ov_fest'] ? '' : 'ca. ' ) . '<b>' . mxtb_dat( $ph['ov_dat'] ) . '</b>)';
+	if ( $ph['ov_fest'] ) {
+		$t1 = 'Eisprung eingetragen: Zyklustag <b>' . (int) $ph['ov'] . '</b>' . ( $o < 0 ? ' (vor ' . abs( $o ) . ' Tag'
+			. ( -1 === $o ? '' : 'en' ) . ')' : '' );
+	}
+	else {
+		$t1 = $o > 1 ? 'noch <b>' . $o . ' Tage</b> bis zum Eisprung' : ( 1 === $o ? '<b>morgen</b> ist der Eisprung' : ( 0 === $o ? '<b>heute</b> ist der Eisprung' : 'Eisprung vor <b>'
+			. abs( $o ) . ' Tag' . ( -1 === $o ? '' : 'en' ) . '</b>' ) );
+	}
+	$t1 = 'Periode gestartet am <b>' . mxtb_dat( $ph['start'] ) . '</b><br>' . $t1 . ' (' . ( $ph['ov_fest'] ? '' : 'ca. ' )
+		. '<b>' . mxtb_dat( $ph['ov_dat'] ) . '</b>)';
 	if ( $ph['abgeschlossen'] ) { return $t1 . '<br>Zyklus dauerte ' . (int) $ph['len'] . ' Tage'; }
-	$t2 = $p > 1 ? 'noch <b>' . $p . ' Tage</b> bis zur nächsten Periode' : ( 1 === $p ? 'die nächste Periode wird <b>morgen</b> erwartet' : ( 0 === $p ? 'die nächste Periode wird <b>heute</b> erwartet' : 'die Periode ist seit <b>' . abs( $p ) . ' Tag' . ( -1 === $p ? '' : 'en' ) . '</b> überfällig' ) );
+	$t2 = $p > 1 ? 'noch <b>' . $p . ' Tage</b> bis zur nächsten Periode' : ( 1 === $p ? 'die nächste Periode wird <b>morgen</b> erwartet' : ( 0 === $p ? 'die nächste Periode wird <b>heute</b> erwartet' : 'die Periode ist seit <b>'
+		. abs( $p ) . ' Tag' . ( -1 === $p ? '' : 'en' ) . '</b> überfällig' ) );
 	return $t1 . '<br>' . $t2 . ' (ca. <b>' . mxtb_dat( $ph['per_dat'] ) . '</b>)';
 }
 function mxtb_tage_text( $n ) { return 1 === (int) $n ? '1 Tag' : (int) $n . ' Tage'; }
@@ -316,16 +498,26 @@ function mxtb_zyklus_kurz( $ph ) {
 	elseif ( 1 === $p ) { $per = 'Periode <b>morgen</b> erwartet'; }
 	elseif ( 0 === $p ) { $per = 'Periode <b>heute</b> erwartet'; }
 	else { $per = 'Periode seit <b>' . mxtb_tage_text( abs( $p ) ) . '</b> überfällig'; }
-	if ( ! $ph['ov_fest'] && $o >= 0 ) { return $sd . 'Eisprung ' . ( 0 === $o ? '<b>heute</b>' : ( 1 === $o ? '<b>morgen</b>' : 'in ' . $ca . '<b>' . mxtb_tagen_text( $o ) . '</b>' ) ) . ' (' . $ca . mxtb_dat( $ph['ov_dat'] ) . ') · ' . $per; }
+	if ( ! $ph['ov_fest'] && $o >= 0 ) {
+		return $sd . 'Eisprung ' . ( 0 === $o ? '<b>heute</b>' : ( 1 === $o ? '<b>morgen</b>' : 'in ' . $ca . '<b>' . mxtb_tagen_text( $o )
+			. '</b>' ) ) . ' (' . $ca . mxtb_dat( $ph['ov_dat'] ) . ') · ' . $per;
+	}
 	return $sd . ( $ph['ov_fest'] ? 'Eisprung am <b>' . mxtb_dat( $ph['ov_dat'] ) . '</b> · ' : '' ) . $per;
 }
 function mxtb_zyklus_basis( $ph ) {
 	$m = $ph['modell'];
-	return 'Schätzung aus ' . ( $m['zyk'] ? ( 1 === $m['zyk'] ? '1 abgeschlossenen Zyklus' : (int) $m['zyk'] . ' abgeschlossenen Zyklen' ) : ( ! empty( $ph['modell']['zl_eigen'] ) ? 'deiner eingestellten Zykluslänge (noch kein abgeschlossener Zyklus)' : 'Standardwerten von 28 Tagen (noch kein abgeschlossener Zyklus). Stell deine übliche Zykluslänge in den Einstellungen ein' ) ) . ': Zyklus ca. ' . (int) $m['len'] . ' Tage, Eisprung ca. Tag ' . (int) $m['ov'] . ', Periode ca. ' . (int) $m['plen'] . ' Tage' . ( $m['ovn'] ? ' (mit ' . (int) $m['ovn'] . ' eingetragenen Eisprüngen)' : '' ) . '.';
+	return 'Schätzung aus ' . ( $m['zyk'] ? ( 1 === $m['zyk'] ? '1 abgeschlossenen Zyklus' : (int) $m['zyk'] . ' abgeschlossenen Zyklen' ) : ( ! empty( $ph['modell']['zl_eigen'] ) ? 'deiner eingestellten Zykluslänge (noch kein abgeschlossener Zyklus)' : 'Standardwerten von 28 Tagen (noch kein abgeschlossener Zyklus). Stell deine übliche Zykluslänge in den Einstellungen ein' ) )
+		. ': Zyklus ca. ' . (int) $m['len'] . ' Tage, Eisprung ca. Tag ' . (int) $m['ov'] . ', Periode ca. ' . (int) $m['plen']
+		. ' Tage' . ( $m['ovn'] ? ' (mit ' . (int) $m['ovn'] . ' eingetragenen Eisprüngen)' : '' ) . '.';
 }
 
 function mxtb_wert( $v ) { $v = (int) $v; return $v >= 1 && $v <= 5 ? $v : 0; }
-function mxtb_feld_leer( $typ, $v ) { if ( 'chips' === $typ || 'check' === $typ ) { return empty( $v ); } return '' === trim( (string) $v ) || '0' === (string) $v; }
+function mxtb_feld_leer( $typ, $v ) {
+	if ( 'chips' === $typ || 'check' === $typ ) {
+		return empty( $v );
+	}
+	return '' === trim( (string) $v ) || '0' === (string) $v;
+}
 function mxtb_liste_aus_text( $t, $max = 40 ) {
 	$p = preg_split( '/[,\n;]+/', (string) $t ); $o = array();
 	foreach ( $p as $x ) { $x = mb_substr( trim( sanitize_text_field( $x ) ), 0, 40 ); if ( '' !== $x && ! in_array( $x, $o, true ) ) { $o[] = $x; } }
@@ -336,7 +528,10 @@ function mxtb_hat_daten( $bid, $x, $s, $d ) {
 	if ( ! $x ) { return false; }
 	$b = mxtb_bausteine(); $f = $x['f'] ?? array();
 	if ( 'trigger' === $bid ) { return ! empty( $x['trig'] ); }
-	if ( 'zyklus' === $bid && ( in_array( $d, $s['zyk'], true ) || in_array( $d, $s['ov'], true ) || in_array( $d, $s['pe'], true ) || in_array( $d, $s['in'], true ) ) ) { return true; }
+	if ( 'zyklus' === $bid && ( in_array( $d, $s['zyk'], true ) || in_array( $d, $s['ov'], true ) || in_array( $d, $s['pe'], true ) || in_array( $d,
+		$s['in'], true ) ) ) {
+		return true;
+	}
 	if ( 'ernaehrung' === $bid && ! empty( $f['ern_m'] ) ) { return true; }
 	if ( 'sport' === $bid && ! empty( $f['sp_m'] ) ) { return true; }
 	if ( 'mittel' === $bid && ! empty( $f['mi_z'] ) ) { return true; }
@@ -520,103 +715,208 @@ function mxtb_css() {
 function mxtb_html( $uid ) {
 	$v = isset( $_GET['v'] ) ? sanitize_key( wp_unslash( $_GET['v'] ) ) : 'heute';
 	$meld = isset( $_GET['tm'] ) ? sanitize_key( wp_unslash( $_GET['tm'] ) ) : '';
-	$m = array( 'ok' => 'Gespeichert. Nur du siehst diesen Eintrag.', 'weg' => 'Eintrag gelöscht.', 'txedit' => 'Eintrag geändert.', 'txweg' => 'Tagebuch-Eintrag gelöscht.', 'einst' => 'Einstellungen gespeichert.', 'leer' => 'Bitte trage zuerst etwas ein.' );
+	$m = array( 'ok' => 'Gespeichert. Nur du siehst diesen Eintrag.', 'weg' => 'Eintrag gelöscht.', 'txedit' => 'Eintrag geändert.', 'txweg' => 'Tagebuch-Eintrag gelöscht.',
+		'einst' => 'Einstellungen gespeichert.', 'leer' => 'Bitte trage zuerst etwas ein.' );
 	$h = mxtb_css() . '<div class="mxtb">';
 	if ( isset( $m[ $meld ] ) ) { $h .= '<p class="' . ( 'leer' === $meld ? 'mxk-fehler' : 'mxk-msg' ) . '">' . esc_html( $m[ $meld ] ) . '</p>'; }
 	$vh = '';
-	if ( 'verlauf' === $v || 'muster' === $v ) { $v = 'muster'; $vh = mxtb_muster(); } elseif ( false ) { $vh = mxtb_muster(); } elseif ( 'einst' === $v ) { $vh = mxtb_einstellungen(); } else { $v = ''; }
-	$em = ''; if ( false && function_exists( 'mxem_hinweis_themen' ) ) { $an = (array) ( mxtb_set()['an'] ?? array() ); $t = array(); if ( in_array( 'koerper', $an, true ) ) { $t[] = 'koerper'; } if ( in_array( 'beziehung', $an, true ) ) { $t[] = 'beziehung'; } if ( in_array( 'zyklus', $an, true ) ) { $t[] = 'zyklus'; $t[] = 'intimitaet'; } $em = mxem_hinweis_themen( $t ); }
-	return $h . mxtb_formular( $vh, $v ) . $em . '</div>';
+	if ( 'verlauf' === $v || 'muster' === $v ) { $v = 'muster'; $vh = mxtb_muster(); } elseif ( 'einst' === $v ) { $vh = mxtb_einstellungen(); } else { $v = ''; }
+	return $h . mxtb_formular( $vh, $v ) . '</div>';
 }
 
 // $name = Feldname, $opt = Auswahl, $sel = gewählt, $art = chips | check | wahl
 function mxtb_chips_html( $name, $opt, $sel, $art = 'chips' ) {
 	if ( ! $opt ) { return '<p class="mxk-small">Noch keine Stichworte. Schreibe unten bei „Anderes“ etwas hinein oder lege sie in den Einstellungen an.</p>'; }
 	$h = '<div class="' . ( 'check' === $art ? 'mxtb-chk' : 'mxtb-ch' ) . '">'; $radio = 'wahl' === $art;
-	foreach ( $opt as $o ) { $h .= '<label><input type="' . ( $radio ? 'radio' : 'checkbox' ) . '" name="' . esc_attr( $name ) . ( $radio ? '' : '[]' ) . '" value="' . esc_attr( $o ) . '"' . ( in_array( $o, (array) $sel, true ) ? ' checked' : '' ) . '>' . ( 'check' === $art ? '' : '<span>' ) . esc_html( $o ) . ( 'check' === $art ? '' : '</span>' ) . '</label>'; }
+	foreach ( $opt as $o ) {
+		$h .= '<label><input type="' . ( $radio ? 'radio' : 'checkbox' ) . '" name="' . esc_attr( $name ) . ( $radio ? '' : '[]' )
+			. '" value="' . esc_attr( $o ) . '"' . ( in_array( $o, (array) $sel, true ) ? ' checked' : '' ) . '>' . ( 'check' === $art ? '' : '<span>' )
+			. esc_html( $o ) . ( 'check' === $art ? '' : '</span>' ) . '</label>';
+	}
 	return $h . '</div>';
 }
-function mxtb_anderes_html( $name ) { return '<input class="mxtb-an" type="text" name="' . esc_attr( $name ) . '" placeholder="Anderes hinzufügen (mit Komma trennen) …" maxlength="120" aria-label="Anderes hinzufügen">'; }
+function mxtb_anderes_html( $name ) {
+	return '<input class="mxtb-an" type="text" name="' . esc_attr( $name ) . '" placeholder="Anderes hinzufügen (mit Komma trennen) …" maxlength="120" aria-label="Anderes hinzufügen">';
+}
 // Auswahl mit Kategorien: jede Kategorie ist eine zugeklappte Zeile (mit Zähler), gewählte Einträge stehen oben als kleine Chips (Tippen entfernt sie).
 // Gleiche Feldnamen wie früher, das Speichern bleibt unverändert. Zähler und Chips pflegt das Skript dd() im Formular.
 function mxtb_dd_html( $name, $opt, $sel, $an = '', $key = '' ) {
 	$sel = (array) $sel;
-	if ( ! $opt ) { return '<div class="mxtb-dd"><p class="mxk-small">Noch keine Stichworte, schreibe unten etwas hinein.</p>' . ( $an ? mxtb_anderes_html( $an ) : '' ) . '</div>'; }
+	if ( ! $opt ) {
+		return '<div class="mxtb-dd"><p class="mxk-small">Noch keine Stichworte, schreibe unten etwas hinein.</p>' . ( $an ? mxtb_anderes_html( $an ) : '' )
+			. '</div>';
+	}
 	if ( '' === $key ) { $key = preg_replace( '/_(morgen|mittag|abend|ganz)$/', '', preg_replace( '/^f_/', '', $name ) ); }
 	$n = 0; $i = 0; $chips = ''; $h = '';
 	foreach ( mxtb_gruppiere( $key, $opt ) as $g ) {
 		$in = '<div class="mxtb-tg">'; $gn = 0;
 		foreach ( $g[2] as $o ) {
 			$on = in_array( $o, $sel, true );
-			if ( $on ) { $n++; $gn++; $chips .= '<button type="button" class="mxtb-x" data-i="' . (int) $i . '" aria-label="' . esc_attr( $o . ' entfernen' ) . '">' . esc_html( $o ) . ' ×</button>'; }
-			$in .= '<label class="mxtb-tk"><input type="checkbox" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $o ) . '"' . ( $on ? ' checked' : '' ) . '><span>' . esc_html( $o ) . '</span></label>'; $i++;
+			if ( $on ) {
+				$n++;
+				$gn++;
+				$chips .= '<button type="button" class="mxtb-x" data-i="' . (int) $i . '" aria-label="' . esc_attr( $o . ' entfernen' )
+					. '">' . esc_html( $o ) . ' ×</button>';
+			}
+			$in .= '<label class="mxtb-tk"><input type="checkbox" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $o )
+				. '"' . ( $on ? ' checked' : '' ) . '><span>' . esc_html( $o ) . '</span></label>';
+			$i++;
 		}
 		$in .= '</div>';
 		if ( '' === $g[0] && count( $g[2] ) <= 12 ) { $h .= $in; continue; } // kurze Liste ohne Kategorien bleibt offen
-		$h .= '<details class="mxtb-gk"><summary><span class="gi">' . $g[1] . '</span><span class="gn">' . esc_html( '' !== $g[0] ? $g[0] : 'Auswählen' ) . '</span><b class="gz"' . ( $gn ? '' : ' hidden' ) . '>' . (int) $gn . '</b></summary>' . $in . '</details>';
+		$h .= '<details class="mxtb-gk"><summary><span class="gi">' . $g[1] . '</span><span class="gn">' . esc_html( '' !== $g[0] ? $g[0] : 'Auswählen' )
+			. '</span><b class="gz"' . ( $gn ? '' : ' hidden' ) . '>' . (int) $gn . '</b></summary>' . $in . '</details>';
 	}
-	return '<div class="mxtb-dd"><p class="mxtb-cnt mxk-small">' . ( $n ? $n . ' gewählt' : 'Tippe eine Kategorie an (mehrere möglich)' ) . '</p><div class="mxtb-sel">' . $chips . '</div>' . $h . ( $an ? mxtb_anderes_html( $an ) : '' ) . '</div>';
+	return '<div class="mxtb-dd"><p class="mxtb-cnt mxk-small">' . ( $n ? $n . ' gewählt' : 'Tippe eine Kategorie an (mehrere möglich)' )
+		. '</p><div class="mxtb-sel">' . $chips . '</div>' . $h . ( $an ? mxtb_anderes_html( $an ) : '' ) . '</div>';
 }
 function mxtb_gf_std() { return mxtb_std_liste( 'gf_tags' ); }
-function mxtb_slots() { return function_exists( 'mxtg_slots' ) ? mxtg_slots() : array( 'morgen' => array( 'Morgens', '🌅' ), 'mittag' => array( 'Mittags', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); }
+function mxtb_slots() {
+	return function_exists( 'mxtg_slots' ) ? mxtg_slots() : array( 'morgen' => array( 'Morgens', '🌅' ), 'mittag' => array( 'Mittags', '☀️' ),
+		'abend' => array( 'Abends', '🌙' ) );
+}
 function mxtb_slot_nr( $sl ) { $i = array_search( $sl, array( 'morgen', 'mittag', 'abend', 'ganz' ), true ); return false === $i ? 0 : (int) $i; }
 function mxtb_k_slot( $k ) { return 0 === (int) $k ? 'morgen' : ( 2 === (int) $k ? 'abend' : 'mittag' ); }
-function mxtb_mittel_heim( $zk ) { $m = array( 'vorfrueh' => 'morgen', 'frueh' => 'morgen', 'zw1' => 'morgen', 'mittag' => 'mittag', 'zw2' => 'mittag', 'abendbrot' => 'abend', 'abends' => 'abend', 'nacht' => 'abend' ); return $m[ $zk ] ?? 'morgen'; }
-function mxtb_abschn( $titel, $inhalt, $zus = '' ) { return '<details class="mxtb-det mxtb-slot"><summary>' . $titel . ( '' !== $zus ? '<small>' . esc_html( $zus ) . '</small>' : '' ) . '</summary><div class="mxtb-sb">' . $inhalt . '</div></details>'; }
+function mxtb_mittel_heim( $zk ) {
+	$m = array( 'vorfrueh' => 'morgen', 'frueh' => 'morgen', 'zw1' => 'morgen', 'mittag' => 'mittag', 'zw2' => 'mittag', 'abendbrot' => 'abend',
+		'abends' => 'abend', 'nacht' => 'abend' );
+	return $m[ $zk ] ?? 'morgen';
+}
+function mxtb_abschn( $titel, $inhalt, $zus = '' ) {
+	return '<details class="mxtb-det mxtb-slot"><summary>' . $titel . ( '' !== $zus ? '<small>' . esc_html( $zus )
+		. '</small>' : '' ) . '</summary><div class="mxtb-sb">' . $inhalt . '</div></details>';
+}
 // Einträge (Mahlzeiten, Sport) einer Tageszeit zählen
-function mxtb_n_slot( $f, $key, $sl, $std ) { $n = 0; foreach ( (array) ( $f[ $key ] ?? array() ) as $i => $z ) { if ( ! is_array( $z ) ) { continue; } $es = $z['z'] ?? ( 'ern_m' === $key ? mxtb_k_slot( $z['k'] ?? $i ) : $std ); if ( 'ganz' === $sl || $es === $sl ) { $n++; } } return $n; }
+function mxtb_n_slot( $f, $key, $sl, $std ) {
+	$n = 0;
+	foreach ( (array) ( $f[ $key ] ?? array() ) as $i => $z ) {
+		if ( ! is_array( $z ) ) {
+			continue;
+		}
+		$es = $z['z'] ?? ( 'ern_m' === $key ? mxtb_k_slot( $z['k'] ?? $i ) : $std );
+		if ( 'ganz' === $sl || $es === $sl ) {
+			$n++;
+		}
+	}
+	return $n;
+}
 
 // Abschnitt Stimmung, Energie, Gefühle (in jeder Tageszeit; „Ganzer Tag“ hat eine eigene Auswahl)
 function mxtb_sec_stim( $d, $x, $sl ) {
 	static $js = false; $f = (array) ( $x['f'] ?? array() ); $ganz = 'ganz' === $sl; $uid = get_current_user_id();
 	$sm = array( 1 => '😞 Schwer', 2 => '🙁 Mau', 3 => '😐 Okay', 4 => '🙂 Gut', 5 => '😄 Super' ); $lst = mxtb_liste( 'gf_tags', mxtb_gf_std() );
-	if ( $ganz ) { $cur = (int) ( $f['st_ganz'] ?? 0 ); } else { $g = function_exists( 'mxtg_daten' ) ? mxtg_daten( $uid ) : array(); $cur = isset( $g[ $d ]['c'][ $sl ]['s'] ) ? (int) $g[ $d ]['c'][ $sl ]['s'] : 0; }
+	if ( $ganz ) {
+		$cur = (int) ( $f['st_ganz'] ?? 0 );
+	} else {
+		$g = function_exists( 'mxtg_daten' ) ? mxtg_daten( $uid ) : array();
+		$cur = isset( $g[ $d ]['c'][ $sl ]['s'] ) ? (int) $g[ $d ]['c'][ $sl ]['s'] : 0;
+	}
 	$en = (int) ( $f[ 'en_' . $sl ] ?? 0 ); $gf = (array) ( $f[ 'gf_' . $sl ] ?? array() );
-	$h = '<div data-mxbsw data-n="' . esc_attr( wp_create_nonce( 'mxtg' ) ) . '" data-u="' . esc_url( function_exists( 'mxtg_post_url' ) ? mxtg_post_url() : '' ) . '" data-tag="' . esc_attr( $d ) . '"><div class="mxtb-2"><div><label class="mxtb-l">Stimmung</label><select ' . ( $ganz ? 'name="st_ganz"' : 'data-mxbs="' . esc_attr( $sl ) . '"' ) . '><option value="0">–</option>';
+	$h = '<div data-mxbsw data-n="' . esc_attr( wp_create_nonce( 'mxtg' ) ) . '" data-u="' . esc_url( function_exists( 'mxtg_post_url' ) ? mxtg_post_url() : '' )
+		. '" data-tag="' . esc_attr( $d ) . '"><div class="mxtb-2"><div><label class="mxtb-l">Stimmung</label><select '
+		. ( $ganz ? 'name="st_ganz"' : 'data-mxbs="' . esc_attr( $sl ) . '"' ) . '><option value="0">–</option>';
 	foreach ( $sm as $n => $l ) { $h .= '<option value="' . $n . '"' . ( $cur === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 	$h .= '</select></div><div><label class="mxtb-l">Energie (1 leer, 5 voll)</label><select name="en_' . esc_attr( $sl ) . '"><option value="0">–</option>';
 	for ( $n = 1; $n <= 5; $n++ ) { $h .= '<option value="' . $n . '"' . ( $en === $n ? ' selected' : '' ) . '>' . $n . '</option>'; }
 	$h .= '</select></div></div><label class="mxtb-l">Gefühle</label>' . mxtb_dd_html( 'f_gf_' . $sl, $lst, $gf, 'an_gf_' . $sl, 'gf_tags' ) . '</div>';
-	if ( ! $js ) { $js = true; $h .= '<script>document.addEventListener("change",function(e){var s=e.target;if(!s.getAttribute||!s.getAttribute("data-mxbs"))return;var w=s.closest("[data-mxbsw]");if(!w||!s.value||s.value==="0")return;var f=new FormData();f.append("mxtg_fe","1");f.append("mxtg_a","checkin");f.append("ajax","1");f.append("_mxtg",w.getAttribute("data-n"));f.append("slot",s.getAttribute("data-mxbs"));f.append("stimmung",s.value);f.append("tag",w.getAttribute("data-tag"));fetch(w.getAttribute("data-u"),{method:"POST",body:f,credentials:"same-origin"})});</script>'; }
-	$z = array(); if ( $cur ) { $z[] = $sm[ $cur ]; } if ( $en ) { $z[] = 'Energie ' . $en; } if ( $gf ) { $z[] = 1 === count( $gf ) ? '1 Gefühl' : count( $gf ) . ' Gefühle'; }
+	if ( ! $js ) {
+		$js = true;
+		$h .= '<script>document.addEventListener("change",function(e){var s=e.target;if(!s.getAttribute||!s.getAttribute("data-mxbs"))return;var w=s.closest("[data-mxbsw]");if(!w||!s.value||s.value==="0")return;var f=new FormData();f.append("mxtg_fe","1");f.append("mxtg_a","checkin");f.append("ajax","1");f.append("_mxtg",w.getAttribute("data-n"));f.append("slot",s.getAttribute("data-mxbs"));f.append("stimmung",s.value);f.append("tag",w.getAttribute("data-tag"));fetch(w.getAttribute("data-u"),{method:"POST",body:f,credentials:"same-origin"})});</script>';
+	}
+	$z = array();
+	if ( $cur ) {
+		$z[] = $sm[ $cur ];
+	}
+	if ( $en ) {
+		$z[] = 'Energie ' . $en;
+	}
+	if ( $gf ) {
+		$z[] = 1 === count( $gf ) ? '1 Gefühl' : count( $gf ) . ' Gefühle';
+	}
 	return array( mxtb_abschn( '🙂 Stimmung, Energie, Gefühle', $h, implode( ' · ', $z ) ), (bool) $z );
 }
 function mxtb_sec_bez( $f, $s, $sl ) {
-	$bs = mxtb_bausteine(); $bf = $bs['beziehung'][3]; $mehr = array( 'be_koerper', 'be_ich', 'be_ich_tags', 'be_partner', 'be_partner_tags', 'be_notiz' ); $hb = ''; $hm = ''; $zb = array();
+	$bs = mxtb_bausteine();
+	$bf = $bs['beziehung'][3];
+	$mehr = array( 'be_koerper', 'be_ich', 'be_ich_tags', 'be_partner', 'be_partner_tags', 'be_notiz' );
+	$hb = '';
+	$hm = '';
+	$zb = array();
 	foreach ( $bf as $fk => $fl ) {
 		$v = $f[ $fk . '_' . $sl ] ?? null;
 		if ( 'be_stim' === $fk ) {
-			$o = '<option value="0">–</option>'; foreach ( array( 1 => '1 · schwer', 2 => '2', 3 => '3 · ganz okay', 4 => '4', 5 => '5 · wunderbar' ) as $n => $l ) { $o .= '<option value="' . $n . '"' . ( (int) $v === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
-			$hb .= '<label class="mxtb-l">Wie fühlt sich die Beziehung gerade an?</label><select name="f_' . esc_attr( $fk . '_' . $sl ) . '">' . $o . '</select>'; if ( ! empty( $v ) ) { $zb[] = 'Gefühl ' . (int) $v . '/5'; } continue;
+			$o = '<option value="0">–</option>';
+			foreach ( array( 1 => '1 · schwer', 2 => '2', 3 => '3 · ganz okay', 4 => '4', 5 => '5 · wunderbar' ) as $n => $l ) {
+				$o .= '<option value="' . $n . '"' . ( (int) $v === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>';
+			}
+			$hb .= '<label class="mxtb-l">Wie fühlt sich die Beziehung gerade an?</label><select name="f_' . esc_attr( $fk
+				. '_' . $sl ) . '">' . $o . '</select>';
+			if ( ! empty( $v ) ) {
+				$zb[] = 'Gefühl ' . (int) $v . '/5';
+			}
+			continue;
 		}
 		$fh = mxtb_feld_html( $fk . '_' . $sl, $fl[0], $fl[1], mxtb_liste( $fk, $fl[2] ?? array(), $s ), $v );
 		if ( 'be_gedanken' === $fk ) { $hb .= $fh; if ( ! empty( $v ) ) { $zb[] = count( (array) $v ) . ' Stichworte'; } } else { $hm .= $fh; }
 	}
-	return array( mxtb_abschn( '💞 Beziehung', $hb . '<details class="mxtb-det"><summary>＋ Genauer, wenn du magst</summary>' . $hm . '</details>', implode( ' · ', $zb ) ), (bool) $zb );
+	return array( mxtb_abschn( '💞 Beziehung', $hb . '<details class="mxtb-det"><summary>＋ Genauer, wenn du magst</summary>'
+		. $hm . '</details>', implode( ' · ', $zb ) ), (bool) $zb );
 }
 function mxtb_sec_koerper( $f, $s, $sl ) {
 	$b = mxtb_bausteine()['koerper'][3]; $o = ''; $zu = array(); $hat = false;
 	if ( in_array( $sl, array( 'morgen', 'ganz' ), true ) ) {
-		foreach ( array( 'ko_schlaf', 'ko_dauer', 'ko_genug' ) as $k ) { $fl = $b[ $k ]; $o .= mxtb_feld_html( $k, $fl[0], $fl[1], mxtb_liste( $k, $fl[2] ?? array(), $s ), $f[ $k ] ?? null ); }
+		foreach ( array( 'ko_schlaf', 'ko_dauer', 'ko_genug' ) as $k ) {
+			$fl = $b[ $k ];
+			$o .= mxtb_feld_html( $k, $fl[0], $fl[1], mxtb_liste( $k, $fl[2] ?? array(), $s ), $f[ $k ] ?? null );
+		}
 		if ( ! empty( $f['ko_schlaf'] ) || ! empty( $f['ko_dauer'] ) ) { $zu[] = 'Schlaf'; $hat = true; }
 	}
-	foreach ( array( 'ko_gesamt', 'ko_besch', 'ko_frei' ) as $k ) { $fl = $b[ $k ]; $v = $f[ $k . '_' . $sl ] ?? null; if ( 'ko_gesamt' === $k ) { $op = '<option value="0">–</option>'; foreach ( array( 1 => '1 · gar nicht gut', 2 => '2', 3 => '3 · mittel', 4 => '4', 5 => '5 · sehr gut' ) as $n => $l ) { $op .= '<option value="' . $n . '"' . ( (int) $v === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; } $o .= '<label class="mxtb-l">Wie fühlt sich mein Körper gesamt an?</label><select name="f_' . esc_attr( $k . '_' . $sl ) . '">' . $op . '</select>'; if ( ! empty( $v ) ) { $hat = true; $zu[] = 'Körper ' . (int) $v . '/5'; } continue; } $o .= mxtb_feld_html( $k . '_' . $sl, $fl[0], $fl[1], mxtb_liste( $k, $fl[2] ?? array(), $s ), $v ); if ( ! empty( $v ) ) { $hat = true; $zu[] = 'ko_gesamt' === $k ? 'Körper ' . (int) $v . '/5' : ( 'ko_besch' === $k ? count( (array) $v ) . ' Beschwerden' : 'Notiz' ); } }
+	foreach ( array( 'ko_gesamt', 'ko_besch', 'ko_frei' ) as $k ) {
+		$fl = $b[ $k ];
+		$v = $f[ $k . '_' . $sl ] ?? null;
+		if ( 'ko_gesamt' === $k ) {
+			$op = '<option value="0">–</option>';
+			foreach ( array( 1 => '1 · gar nicht gut', 2 => '2', 3 => '3 · mittel', 4 => '4', 5 => '5 · sehr gut' ) as $n => $l ) {
+				$op .= '<option value="' . $n . '"' . ( (int) $v === $n ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>';
+			}
+			$o .= '<label class="mxtb-l">Wie fühlt sich mein Körper gesamt an?</label><select name="f_' . esc_attr( $k . '_'
+				. $sl ) . '">' . $op . '</select>';
+			if ( ! empty( $v ) ) {
+				$hat = true;
+				$zu[] = 'Körper ' . (int) $v . '/5';
+			}
+			continue;
+		}
+		$o .= mxtb_feld_html( $k . '_' . $sl, $fl[0], $fl[1], mxtb_liste( $k, $fl[2] ?? array(), $s ), $v );
+		if ( ! empty( $v ) ) {
+			$hat = true;
+			$zu[] = 'ko_gesamt' === $k ? 'Körper ' . (int) $v . '/5' : ( 'ko_besch' === $k ? count( (array) $v ) . ' Beschwerden' : 'Notiz' );
+		}
+	}
 	return array( mxtb_abschn( '🫀 Körper', $o, implode( ' · ', $zu ) ), $hat );
 }
 function mxtb_sec_dank( $f, $sl ) {
 	$v = (string) ( $f[ 'da_text_' . $sl ] ?? '' ); $b = mxtb_bausteine()['dank'][3]['da_text'];
 	$zl = array(); foreach ( preg_split( '/\r?\n/', $v ) as $l ) { $l = trim( preg_replace( '/^[–\-•]\s*/u', '', trim( $l ) ) ); if ( '' !== $l ) { $zl[] = $l; } }
-	$li = ''; foreach ( $zl as $l ) { $li .= '<li><span>' . esc_html( $l ) . '</span><button type="button" class="mxtb-dx" aria-label="Entfernen">×</button></li>'; }
-	$in = '<div class="mxtb-dk"><label class="mxtb-l">' . esc_html( $b[1] ) . '</label><textarea class="mxtb-dkn" rows="2" maxlength="600" placeholder="Zum Beispiel: Die Sonne heute Morgen …"></textarea><button type="button" class="mxk-btn mxtb-dkb">＋ Eintragen</button><ul class="mxtb-dkl">' . $li . '</ul><textarea name="f_da_text_' . esc_attr( $sl ) . '" class="mxtb-dkh" style="display:none" tabindex="-1" aria-hidden="true">' . esc_textarea( implode( "\n", $zl ) ) . '</textarea></div>';
-	return array( mxtb_abschn( '🌟 Lichtblicke und Dankbarkeit', $in, $zl ? count( $zl ) . ( 1 === count( $zl ) ? ' eingetragen' : ' eingetragen' ) : '' ), (bool) $zl );
+	$li = '';
+	foreach ( $zl as $l ) {
+		$li .= '<li><span>' . esc_html( $l ) . '</span><button type="button" class="mxtb-dx" aria-label="Entfernen">×</button></li>';
+	}
+	$in = '<div class="mxtb-dk"><label class="mxtb-l">' . esc_html( $b[1] ) . '</label><textarea class="mxtb-dkn" rows="2" maxlength="600" placeholder="Zum Beispiel: Die Sonne heute Morgen …"></textarea><button type="button" class="mxk-btn mxtb-dkb">＋ Eintragen</button><ul class="mxtb-dkl">'
+		. $li . '</ul><textarea name="f_da_text_' . esc_attr( $sl ) . '" class="mxtb-dkh" style="display:none" tabindex="-1" aria-hidden="true">'
+		. esc_textarea( implode( "\n", $zl ) ) . '</textarea></div>';
+	return array( mxtb_abschn( '🌟 Lichtblicke und Dankbarkeit', $in, $zl ? count( $zl ) . ( 1 === count( $zl ) ? ' eingetragen' : ' eingetragen' ) : '' ),
+		(bool) $zl );
 }
 function mxtb_sec_ern( $f, $s, $sl ) {
 	$b = mxtb_bausteine()['ernaehrung'][3]; $n = mxtb_n_slot( $f, 'ern_m', $sl, 'mittag' );
-	return array( mxtb_abschn( '🥗 Ernährung', mxtb_meals_html( $f, mxtb_liste( 'ern_tags', $b['ern_tags'][2], $s ), $sl ), $n ? ( 1 === $n ? '1 Eintrag' : $n . ' Einträge' ) : '' ), (bool) $n );
+	return array( mxtb_abschn( '🥗 Ernährung', mxtb_meals_html( $f, mxtb_liste( 'ern_tags', $b['ern_tags'][2], $s ), $sl ), $n ? ( 1 === $n ? '1 Eintrag' : $n
+		. ' Einträge' ) : '' ), (bool) $n );
 }
 function mxtb_sec_sport( $f, $s, $sl ) {
 	$b = mxtb_bausteine()['sport'][3]; $n = mxtb_n_slot( $f, 'sp_m', $sl, 'mittag' );
-	return array( mxtb_abschn( '🏃 Sport', mxtb_sport_html( $f, mxtb_liste( 'sp_art', $b['sp_art'][2], $s ), $sl ), $n ? ( 1 === $n ? '1 Eintrag' : $n . ' Einträge' ) : '' ), (bool) $n );
+	return array( mxtb_abschn( '🏃 Sport', mxtb_sport_html( $f, mxtb_liste( 'sp_art', $b['sp_art'][2], $s ), $sl ), $n ? ( 1 === $n ? '1 Eintrag' : $n
+		. ' Einträge' ) : '' ), (bool) $n );
 }
 function mxtb_sec_mittel( $f, $s, $sl ) {
 	$keys = array(); foreach ( array_keys( mxtb_zeiten() ) as $zk ) { if ( 'ganz' === $sl || mxtb_mittel_heim( $zk ) === $sl ) { $keys[] = $zk; } }
@@ -625,24 +925,37 @@ function mxtb_sec_mittel( $f, $s, $sl ) {
 }
 function mxtb_sec_zyklus( $d, $x, $s ) {
 	$bid = 'zyklus'; $o = '';
-		$ph = mxtb_phase( $d, $s ); $pn = mxtb_phasen(); $ist_start = in_array( $d, $s['zyk'], true ); $ist_ende = in_array( $d, $s['pe'], true ); $ist_ov = in_array( $d, $s['ov'], true ); $ist_in = in_array( $d, $s['in'], true );
-		$mehr = '<details class="mxtb-det"><summary>ⓘ Mehr dazu</summary><p class="mxk-small" style="margin:6px 0 0">' . ( $ph ? mxtb_zyklus_text( $ph ) . '<br>' . esc_html( mxtb_zyklus_basis( $ph ) ) . ' ' : '' ) . 'Frühere Perioden und Eisprünge kannst du über „Tag davor“ oder das Datum nachtragen. Je mehr du einträgst, desto genauer wird die Zykluslänge berechnet.</p></details>';
+		$ph = mxtb_phase( $d, $s );
+		$pn = mxtb_phasen();
+		$ist_start = in_array( $d, $s['zyk'], true );
+		$ist_ende = in_array( $d, $s['pe'], true );
+		$ist_ov = in_array( $d, $s['ov'], true );
+		$ist_in = in_array( $d, $s['in'], true );
+		$mehr = '<details class="mxtb-det"><summary>ⓘ Mehr dazu</summary><p class="mxk-small" style="margin:6px 0 0">'
+			. ( $ph ? mxtb_zyklus_text( $ph ) . '<br>' . esc_html( mxtb_zyklus_basis( $ph ) ) . ' ' : '' ) . 'Frühere Perioden und Eisprünge kannst du über „Tag davor“ oder das Datum nachtragen. Je mehr du einträgst, desto genauer wird die Zykluslänge berechnet.</p></details>';
 		$o .= ( $ph ? '' : '<div class="mxtb-info mxtb-kurz">Trage den ersten Tag deiner Periode ein, dann erscheinen Zyklustag und Phase.</div>' )
-			. '<div class="mxtb-ch mxtb-3"><label><input type="checkbox" name="zyk_start" value="1"' . ( $ist_start ? ' checked' : '' ) . '><span>Periode gestartet</span></label>'
+			. '<div class="mxtb-ch mxtb-3"><label><input type="checkbox" name="zyk_start" value="1"' . ( $ist_start ? ' checked' : '' )
+				. '><span>Periode gestartet</span></label>'
 			. '<label><input type="checkbox" name="zyk_ende" value="1"' . ( $ist_ende ? ' checked' : '' ) . '><span>Periode vorbei</span></label>'
 			. '<label><input type="checkbox" name="zyk_ov" value="1"' . ( $ist_ov ? ' checked' : '' ) . '><span>Eisprung</span></label></div>'
-			. '<div class="mxtb-ch mxtb-3"><label><input type="checkbox" name="zyk_in" value="1"' . ( $ist_in ? ' checked' : '' ) . '><span>Intim gewesen</span></label></div>';
+			. '<div class="mxtb-ch mxtb-3"><label><input type="checkbox" name="zyk_in" value="1"' . ( $ist_in ? ' checked' : '' )
+				. '><span>Intim gewesen</span></label></div>';
 	$ph = mxtb_phase( $d, $s ); $hat = mxtb_hat_daten( 'zyklus', $x, $s, $d );
 	return array( mxtb_abschn( '🌙 Zyklus', $o, $ph ? 'Zyklustag ' . (int) $ph['tag'] : '' ), $hat );
 }
 function mxtb_sec_praxis( $f, $s, $d, $x ) {
 	$b = mxtb_bausteine()['praxis'][3];
-	return array( mxtb_abschn( '✅ Tägliche Praxis', mxtb_praxis_html( $f, $s, mxtb_liste( 'pr_tun', $b['pr_tun'][2], $s ), $d ), '' ), mxtb_hat_daten( 'praxis', $x, $s, $d ) );
+	return array( mxtb_abschn( '✅ Tägliche Praxis', mxtb_praxis_html( $f, $s, mxtb_liste( 'pr_tun', $b['pr_tun'][2], $s ), $d ), '' ),
+		mxtb_hat_daten( 'praxis', $x, $s, $d ) );
 }
 // Inhalt einer Karte: morgen, mittag, abend, ganz (alles in einem) oder daily (nur Tägliche Praxis)
 function mxtb_pane_parts( $sl, $d, $x, $s ) {
 	$f = (array) ( $x['f'] ?? array() ); $r = array();
-	if ( 'daily' === $sl ) { $b = mxtb_bausteine()['praxis'][3]; $r['daily'] = array( '<div class="mxtb-sb mxtb-direkt">' . mxtb_praxis_html( $f, $s, mxtb_liste( 'pr_tun', $b['pr_tun'][2], $s ), $d ) . '</div>', mxtb_hat_daten( 'praxis', $x, $s, $d ) ); }
+	if ( 'daily' === $sl ) {
+		$b = mxtb_bausteine()['praxis'][3];
+		$r['daily'] = array( '<div class="mxtb-sb mxtb-direkt">' . mxtb_praxis_html( $f, $s, mxtb_liste( 'pr_tun', $b['pr_tun'][2], $s ),
+			$d ) . '</div>', mxtb_hat_daten( 'praxis', $x, $s, $d ) );
+	}
 	else {
 		$r['stim'] = mxtb_sec_stim( $d, $x, $sl );
 		if ( mxtb_ein( 'beziehung', $s ) ) { $r['bez'] = mxtb_sec_bez( $f, $s, $sl ); }
@@ -653,7 +966,12 @@ function mxtb_pane_parts( $sl, $d, $x, $s ) {
 		if ( mxtb_ein( 'mittel', $s ) && $s['mz'] ) { $r['mittel'] = mxtb_sec_mittel( $f, $s, $sl ); }
 		if ( mxtb_ein( 'praxis', $s ) && 'ganz' === $sl ) { $r['praxis'] = mxtb_sec_praxis( $f, $s, $d, $x ); }
 		if ( in_array( $sl, array( 'abend', 'ganz' ), true ) ) {
-			foreach ( $s['eigene'] as $ei ) { $k = 'e_' . $ei['id']; $hv = ! empty( $f[ $k ] ); $r[ $k ] = array( mxtb_abschn( '✨ ' . esc_html( $ei['name'] ), mxtb_dd_html( 'f_' . $k, $ei['opt'], $f[ $k ] ?? array(), 'an_' . $k ), $hv ? 'eingetragen' : '' ), $hv ); }
+			foreach ( $s['eigene'] as $ei ) {
+				$k = 'e_' . $ei['id'];
+				$hv = ! empty( $f[ $k ] );
+				$r[ $k ] = array( mxtb_abschn( '✨ ' . esc_html( $ei['name'] ), mxtb_dd_html( 'f_' . $k, $ei['opt'], $f[ $k ] ?? array(), 'an_'
+					. $k ), $hv ? 'eingetragen' : '' ), $hv );
+			}
 		}
 	}
 	foreach ( $r as $k => $z ) { $r[ $k ][0] = preg_replace( '/(<details\b[^>]*?)\sopen(?=[\s>])/', '$1', $z[0] ); }
@@ -669,18 +987,37 @@ function mxtb_mix_html( $teile, $offen = false ) {
 	$nm = array( 'ganz' => '1x am Tag eintragen', 'morgen' => 'Morgens', 'mittag' => 'Mittags', 'abend' => 'Abends' ); $o = ''; $reihe = array();
 	foreach ( array_keys( $teile['ganz'] ) as $k ) {
 		if ( 'praxis' === $k ) { continue; }
-		$reihe[ $k ] = in_array( $k, array( 'ern', 'sport', 'mittel' ), true ) ? array( 'ganz' ) : array_values( array_filter( array( 'ganz', 'morgen', 'mittag', 'abend' ), function ( $sk ) use ( $teile, $k ) { return isset( $teile[ $sk ][ $k ] ); } ) );
+		$reihe[ $k ] = in_array( $k, array( 'ern', 'sport', 'mittel' ), true ) ? array( 'ganz' ) : array_values( array_filter( array( 'ganz',
+			'morgen', 'mittag', 'abend' ), function ( $sk ) use ( $teile, $k ) {
+			return isset( $teile[ $sk ][ $k ] );
+		} ) );
 	}
 	// Ein Zeitpunkt für alles: vorgewählt ist der erste Zeitpunkt, zu dem schon etwas eingetragen ist (● zeigt, wo Einträge liegen). Ernährung, Sport und Mittel haben ihre Zeiten in der Karte.
-	$hat = array(); foreach ( $reihe as $k => $vars ) { if ( count( $vars ) < 2 ) { continue; } foreach ( $vars as $sk ) { if ( ! empty( $teile[ $sk ][ $k ][1] ) ) { $hat[ $sk ] = true; } } }
+	$hat = array();
+	foreach ( $reihe as $k => $vars ) {
+		if ( count( $vars ) < 2 ) {
+			continue;
+		}
+		foreach ( $vars as $sk ) {
+			if ( ! empty( $teile[ $sk ][ $k ][1] ) ) {
+				$hat[ $sk ] = true;
+			}
+		}
+	}
 	$cur = 'ganz'; foreach ( array( 'ganz', 'morgen', 'mittag', 'abend' ) as $sk ) { if ( ! empty( $hat[ $sk ] ) ) { $cur = $sk; break; } }
 	$sel = '<p class="mxtb-mst mxtb-mg"><label for="mxtb-gz">🕐 Zeitpunkt</label><select id="mxtb-gz" class="mxtb-gsel" aria-label="Zeitpunkt wählen für alle Bereiche">';
-	foreach ( $nm as $sk => $l ) { $sel .= '<option value="' . esc_attr( $sk ) . '"' . ( $sk === $cur ? ' selected' : '' ) . '>' . esc_html( $l . ( ! empty( $hat[ $sk ] ) ? ' ●' : '' ) ) . '</option>'; }
+	foreach ( $nm as $sk => $l ) {
+		$sel .= '<option value="' . esc_attr( $sk ) . '"' . ( $sk === $cur ? ' selected' : '' ) . '>' . esc_html( $l
+			. ( ! empty( $hat[ $sk ] ) ? ' ●' : '' ) ) . '</option>';
+	}
 	$sel .= '</select></p>';
 	foreach ( $reihe as $k => $vars ) {
 		if ( count( $vars ) < 2 ) { $o .= '<div class="mxtb-ms"><div class="mxtb-mv" data-sl="ganz">' . $teile['ganz'][ $k ][0] . '</div></div>'; continue; }
 		$zeig = in_array( $cur, $vars, true ) ? $cur : 'ganz'; $v = '';
-		foreach ( $vars as $sk ) { $v .= '<div class="mxtb-mv" data-sl="' . esc_attr( $sk ) . '"' . ( $sk === $zeig ? '' : ' style="display:none"' ) . '>' . $teile[ $sk ][ $k ][0] . '</div>'; }
+		foreach ( $vars as $sk ) {
+			$v .= '<div class="mxtb-mv" data-sl="' . esc_attr( $sk ) . '"' . ( $sk === $zeig ? '' : ' style="display:none"' )
+				. '>' . $teile[ $sk ][ $k ][0] . '</div>';
+		}
 		$o .= '<div class="mxtb-ms">' . $v . '</div>';
 	}
 	$o = $sel . $o;
@@ -690,7 +1027,10 @@ function mxtb_mix_html( $teile, $offen = false ) {
 }
 function mxtb_skala_html( $name, $val, $labels = null ) {
 	$h = '<div class="mxtb-ch">';
-	for ( $i = 1; $i <= 5; $i++ ) { $h .= '<label><input type="radio" name="' . esc_attr( $name ) . '" value="' . $i . '"' . ( (int) $val === $i ? ' checked' : '' ) . '><span>' . ( $labels ? $labels[ $i - 1 ] : $i ) . '</span></label>'; }
+	for ( $i = 1; $i <= 5; $i++ ) {
+		$h .= '<label><input type="radio" name="' . esc_attr( $name ) . '" value="' . $i . '"' . ( (int) $val === $i ? ' checked' : '' )
+			. '><span>' . ( $labels ? $labels[ $i - 1 ] : $i ) . '</span></label>';
+	}
 	return $h . '</div>';
 }
 
@@ -698,7 +1038,8 @@ function mxtb_skala_html( $name, $val, $labels = null ) {
 function mxtb_teilen_html( $na, $nl, $da, $x, $was, $typ = 'tagebuch' ) {
 	if ( ! function_exists( 'mxtr_teilen_zeile' ) ) { return ''; }
 	$al = $da ? ! empty( $x['alma'] ) : mxtr_teilen_std( 'alma', $typ ); $lu = $da ? ! empty( $x['luna'] ) : mxtr_teilen_std( 'luna', $typ );
-	return mxtr_teilen_css() . '<div class="mxk-small mxal-c">' . mxtr_teilen_zeile( $na, $al, 'Alma', $was, mxtr_alma_ok() ) . mxtr_teilen_zeile( $nl, $lu, 'Luna', $was, mxtr_luna_ok() ) . '</div>';
+	return mxtr_teilen_css() . '<div class="mxk-small mxal-c">' . mxtr_teilen_zeile( $na, $al, 'Alma', $was, mxtr_alma_ok() )
+		. mxtr_teilen_zeile( $nl, $lu, 'Luna', $was, mxtr_luna_ok() ) . '</div>';
 }
 
 function mxtb_p() { return sanitize_key( wp_unslash( $_POST['p'] ?? '' ) ); }
@@ -709,29 +1050,58 @@ function mxtb_empf_unten( $ids ) {
 	usort( $ids, function ( $a, $b ) { return ( 'tag' === $a ? 1 : 0 ) <=> ( 'tag' === $b ? 1 : 0 ); } );
 	foreach ( $ids as $bid ) {
 		$fuer = $bid; if ( false !== strpos( $bid, '@' ) ) { list( $bid, $fuer ) = explode( '@', $bid, 2 ); }
-		$c = mxem_karte( $sp[ $bid ] ?? $bid ); if ( '' !== $c ) { $o .= '<div class="mxem-lb" data-for="' . esc_attr( $fuer ) . '" style="display:none">' . $c . '</div>'; }
-		if ( 'zyklus' === $bid ) { $c = mxem_karte( 'intimitaet' ); if ( '' !== $c ) { $o .= '<div class="mxem-lb" data-for="' . esc_attr( $fuer ) . '" data-cond="zyk_in" style="display:none">' . $c . '</div>'; } }
+		$c = mxem_karte( $sp[ $bid ] ?? $bid );
+		if ( '' !== $c ) {
+			$o .= '<div class="mxem-lb" data-for="' . esc_attr( $fuer ) . '" style="display:none">' . $c . '</div>';
+		}
+		if ( 'zyklus' === $bid ) {
+			$c = mxem_karte( 'intimitaet' );
+			if ( '' !== $c ) {
+				$o .= '<div class="mxem-lb" data-for="' . esc_attr( $fuer ) . '" data-cond="zyk_in" style="display:none">'
+					. $c . '</div>';
+			}
+		}
 	}
 	if ( '' === $o ) { return ''; }
 	return '<div id="mxem-lbw">' . $o . '</div><script>(function(){function sync(){var pn={};document.querySelectorAll(".mxtb-pn[data-p]").forEach(function(p){pn[p.getAttribute("data-p")]=getComputedStyle(p).display!=="none"});var z=0;document.querySelectorAll(".mxem-lb").forEach(function(c){var on=!!pn[c.getAttribute("data-for")],cd=c.getAttribute("data-cond");if(on&&cd){var i=document.querySelector("input[name="+cd+"]");on=!!(i&&i.checked)}if(on&&z>=1)on=false;if(on)z++;c.style.display=on?"block":"none"})}document.addEventListener("click",function(){setTimeout(sync,0)});document.addEventListener("change",sync);sync()})();</script>';
 }
 function mxtb_formular( $vh = '', $v = '' ) {
 	$s = mxtb_set(); $e = mxtb_eintraege(); $d = mxtb_datum( $_GET['d'] ?? '' ); $x = isset( $e[ $d ] ) ? $e[ $d ] : array(); $f = $x['f'] ?? array();
-	$heute = wp_date( 'Y-m-d' ); $gestern = wp_date( 'Y-m-d', strtotime( $d . ' 12:00' ) - DAY_IN_SECONDS ); $morgen = wp_date( 'Y-m-d', strtotime( $d . ' 12:00' ) + DAY_IN_SECONDS );
-	$wt = date_i18n( 'D, j. F Y', strtotime( $d . ' 12:00' ) ); $st = ( $d === $heute ? 'Heute' : ( $d === wp_date( 'Y-m-d', strtotime( $heute . ' 12:00' ) - DAY_IN_SECONDS ) ? 'Gestern' : '' ) ) . ( $x ? ( $d === $heute || $d === wp_date( 'Y-m-d', strtotime( $heute . ' 12:00' ) - DAY_IN_SECONDS ) ? ' · ' : '' ) . '✓ schon eingetragen' : '' );
+	$heute = wp_date( 'Y-m-d' );
+	$gestern = wp_date( 'Y-m-d', strtotime( $d . ' 12:00' ) - DAY_IN_SECONDS );
+	$morgen = wp_date( 'Y-m-d', strtotime( $d . ' 12:00' ) + DAY_IN_SECONDS );
+	$wt = date_i18n( 'D, j. F Y', strtotime( $d . ' 12:00' ) );
+	$st = ( $d === $heute ? 'Heute' : ( $d === wp_date( 'Y-m-d', strtotime( $heute . ' 12:00' ) - DAY_IN_SECONDS ) ? 'Gestern' : '' ) )
+		. ( $x ? ( $d === $heute || $d === wp_date( 'Y-m-d', strtotime( $heute . ' 12:00' ) - DAY_IN_SECONDS ) ? ' · ' : '' )
+		. '✓ schon eingetragen' : '' );
 	$h = '<div class="mxtb-kopf"><div class="mxtb-k1"><b>🔒 Logbuch</b><span>Nur für dich</span></div>'
 		. '<div class="mxtb-k2"><a class="p" href="' . esc_url( mxtb_url( array( 'd' => $gestern ) ) ) . '" aria-label="Tag davor">‹</a>'
-		. '<label class="mxtb-dp"><b>' . esc_html( $wt ) . '</b>' . ( '' !== $st ? '<i>' . esc_html( $st ) . '</i>' : '' ) . '<input type="date" value="' . esc_attr( $d ) . '" max="' . esc_attr( $heute ) . '" aria-label="Datum wählen" onchange="if(this.value){location.href=\'' . esc_js( mxtb_url() ) . ( false === strpos( mxtb_url(), '?' ) ? '?' : '&' ) . 'd=\'+this.value}"></label>'
-		. ( $d < $heute ? '<a class="p" href="' . esc_url( mxtb_url( array( 'd' => $morgen ) ) ) . '" aria-label="Tag danach">›</a>' : '<span class="p off">›</span>' ) . '</div></div>';
+		. '<label class="mxtb-dp"><b>' . esc_html( $wt ) . '</b>' . ( '' !== $st ? '<i>' . esc_html( $st ) . '</i>' : '' )
+			. '<input type="date" value="' . esc_attr( $d ) . '" max="' . esc_attr( $heute ) . '" aria-label="Datum wählen" onchange="if(this.value){location.href=\''
+			. esc_js( mxtb_url() ) . ( false === strpos( mxtb_url(), '?' ) ? '?' : '&' ) . 'd=\'+this.value}"></label>'
+		. ( $d < $heute ? '<a class="p" href="' . esc_url( mxtb_url( array( 'd' => $morgen ) ) ) . '" aria-label="Tag danach">›</a>' : '<span class="p off">›</span>' )
+			. '</div></div>';
 	$h .= '@@KACHELN@@';
-	$h .= '<form method="post" id="mxtb-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d ) . '">';
-	$tagpane = '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none;margin-top:14px"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Nach dem Speichern steht dein Eintrag unten drunter, und das Feld ist wieder frei für Neues. Alles Weitere ist freiwillig.</p><textarea id="mxtb-tx" name="txn" style="min-height:220px;width:100%" placeholder="Liebes Tagebuch …"></textarea>' . mxtb_teilen_html( 'alma_tx', 'luna_tx', true, array( 'alma' => 1, 'luna' => 1 ), 'Diesen Tagebucheintrag' ) . '</div>';
+	$h .= '<form method="post" id="mxtb-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">'
+		. wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d )
+		. '">';
+	$tagpane = '<div class="mxtb-pn mxtb-a" data-p="tag" style="display:none;margin-top:14px"><label class="mxtb-l" for="mxtb-tx" style="font-size:18px">📓 Mein Tagebucheintrag: Was ist heute da?</label><p class="mxk-small" style="margin:0 0 6px">Ganz klassisch: Schreib so, wie du es magst, ein Satz oder eine ganze Seite. Nach dem Speichern steht dein Eintrag unten drunter, und das Feld ist wieder frei für Neues. Alles Weitere ist freiwillig.</p><textarea id="mxtb-tx" name="txn" style="min-height:220px;width:100%" placeholder="Liebes Tagebuch …"></textarea>'
+		. mxtb_teilen_html( 'alma_tx', 'luna_tx', true, array( 'alma' => 1, 'luna' => 1 ), 'Diesen Tagebucheintrag' )
+		. '</div>';
 	$emp_b = array(); $dl = ''; $irgendwas = false; $kach = array(); $pan = ''; $modus = 'm'; $teile = array();
 	$reihe = array( 'morgen' => mxtb_slots()['morgen'], 'mittag' => mxtb_slots()['mittag'], 'abend' => mxtb_slots()['abend'] );
 	if ( mxtb_ein( 'praxis', $s ) ) { $reihe['daily'] = array( 'Daily', '✅' ); }
 	$reihe['ganz'] = array( 'Ganzer Tag', '⭐' );
 	foreach ( $reihe as $sk => $st ) {
-		if ( 'daily' === $sk ) { $r = mxtb_pane_inner( $sk, $d, $x, $s ); if ( $r[1] ) { $irgendwas = true; } $dl = '<div class="mxtb-pn mxtb-b mxtb-dl" data-p="daily"><h3>✅ Daily: Tägliche Praxis</h3>' . $r[0] . '</div>'; $emp_b[] = $sk; continue; }
+		if ( 'daily' === $sk ) {
+			$r = mxtb_pane_inner( $sk, $d, $x, $s );
+			if ( $r[1] ) {
+				$irgendwas = true;
+			}
+			$dl = '<div class="mxtb-pn mxtb-b mxtb-dl" data-p="daily"><h3>✅ Daily: Tägliche Praxis</h3>' . $r[0] . '</div>';
+			$emp_b[] = $sk;
+			continue;
+		}
 		$teile[ $sk ] = mxtb_pane_parts( $sk, $d, $x, $s ); foreach ( $teile[ $sk ] as $z ) { if ( $z[1] ) { $irgendwas = true; } }
 		$emp_b[] = $sk;
 	}
@@ -741,34 +1111,53 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$kach[] = array( 'log', '📋', 'Logbuch', $log_hat );
 	if ( '' !== $dl ) { $kach[] = array( 'daily', '✅', 'Daily', function_exists( 'mxtb_hat_daten' ) && mxtb_hat_daten( 'praxis', $x, $s, $d ) ); }
 	$zypane = '';
-	if ( mxtb_ein( 'zyklus', $s ) ) { $kach[] = array( 'zyklus', '🌙', 'Zyklus', mxtb_hat_daten( 'zyklus', $x, $s, $d ) ); $zypane = '<div class="mxtb-pn mxtb-b" data-p="zyklus" style="display:none;margin-top:14px">' . mxtb_zyklus_pane( $d, $s ) . '</div>'; }
+	if ( mxtb_ein( 'zyklus', $s ) ) {
+		$kach[] = array( 'zyklus', '🌙', 'Zyklus', mxtb_hat_daten( 'zyklus', $x, $s, $d ) );
+		$zypane = '<div class="mxtb-pn mxtb-b" data-p="zyklus" style="display:none;margin-top:14px">' . mxtb_zyklus_pane( $d, $s )
+			. '</div>';
+	}
 	if ( '' !== $p0 && ! in_array( $p0, array_column( $kach, 0 ), true ) ) { $p0 = ''; } if ( '' === $p0 ) { $p0 = 'tag'; } if ( '' !== $v ) { $p0 = ''; }
 	$pan = mxtb_mix_html( $teile, 'log' === $p0 );
-	$dl = str_replace( 'class="mxtb-pn mxtb-b mxtb-dl" data-p="daily"', 'class="mxtb-pn mxtb-b mxtb-dl" data-p="daily" style="display:' . ( 'daily' === $p0 ? 'block' : 'none' ) . '"', $dl );
+	$dl = str_replace( 'class="mxtb-pn mxtb-b mxtb-dl" data-p="daily"', 'class="mxtb-pn mxtb-b mxtb-dl" data-p="daily" style="display:'
+		. ( 'daily' === $p0 ? 'block' : 'none' ) . '"', $dl );
 	if ( 'tag' === $p0 ) { $tagpane = str_replace( 'data-p="tag" style="display:none;', 'data-p="tag" style="display:block;', $tagpane ); }
 	if ( 'zyklus' === $p0 ) { $zypane = str_replace( 'style="display:none;margin-top:14px"', 'style="display:block;margin-top:14px"', $zypane ); }
 	if ( mxtb_ein( 'zyklus', $s ) ) { array_unshift( $emp_b, 'zyklus@morgen', 'zyklus@ganz' ); } $emp_b[] = 'tag';
 	$h .= $pan . $zypane;
-	$h .= '<div class="mxtb-wrap">' . $dl .str_replace( 'display:none;margin-top:14px', 'display:none;margin:0', $tagpane ) . '<p id="mxtb-save" class="mxtb-sv" style="margin:0;display:' . ( '' === $v ? 'block' : 'none' ) . '"><button class="mxk-btn">Speichern</button></p></div>';
+	$h .= '<div class="mxtb-wrap">' . $dl .str_replace( 'display:none;margin-top:14px', 'display:none;margin:0', $tagpane )
+		. '<p id="mxtb-save" class="mxtb-sv" style="margin:0;display:' . ( '' === $v ? 'block' : 'none' ) . '"><button class="mxk-btn">Speichern</button></p></div>';
 	$kg = '<div class="mxtb-kg" id="mxtb-kg" style="grid-template-columns:repeat(' . max( 2, min( 4, count( $kach ) ) ) . ',minmax(0,1fr))">';
 	foreach ( $kach as $kk ) {
-		if ( 'ganz' === $kk[0] ) { $kg .= '<button type="button" class="mxtb-k mxtb-g' . ( $kk[0] === $p0 ? ' on' : '' ) . '" data-p="ganz"><i class="ic">⭐</i><span>Ganzer Tag</span>' . ( $kk[3] ? '<i class="mxtb-dot" title="Für diesen Tag eingetragen"></i>' : '' ) . '</button>'; continue; }
-		$kg .= '<button type="button" class="mxtb-k' . ( $kk[0] === $p0 ? ' on' : '' ) . '" data-p="' . esc_attr( $kk[0] ) . '"><i class="ic">' . $kk[1] . '</i><span>' . esc_html( $kk[2] ) . '</span>' . ( $kk[3] ? '<i class="mxtb-dot" title="Für diesen Tag eingetragen"></i>' : '' ) . '</button>';
+		if ( 'ganz' === $kk[0] ) {
+			$kg .= '<button type="button" class="mxtb-k mxtb-g' . ( $kk[0] === $p0 ? ' on' : '' ) . '" data-p="ganz"><i class="ic">⭐</i><span>Ganzer Tag</span>'
+				. ( $kk[3] ? '<i class="mxtb-dot" title="Für diesen Tag eingetragen"></i>' : '' ) . '</button>';
+			continue;
+		}
+		$kg .= '<button type="button" class="mxtb-k' . ( $kk[0] === $p0 ? ' on' : '' ) . '" data-p="' . esc_attr( $kk[0] )
+			. '"><i class="ic">' . $kk[1] . '</i><span>' . esc_html( $kk[2] ) . '</span>' . ( $kk[3] ? '<i class="mxtb-dot" title="Für diesen Tag eingetragen"></i>' : '' )
+			. '</button>';
 	}
 	$kg .= '<div class="mxtb-sm">';
-	foreach ( array( 'muster' => '📊 Auswertung', 'einst' => '⚙️ Einstellung' ) as $vk => $vx ) { $kg .= '<button type="button" class="mxtb-k v mxtb-s' . ( $vk === $v ? ' on' : '' ) . '" data-v="' . $vk . '" data-u="' . esc_url( mxtb_url( array( 'v' => $vk ) ) ) . '"><span>' . esc_html( $vx ) . '</span></button>'; }
+	foreach ( array( 'muster' => '📊 Auswertung', 'einst' => '⚙️ Einstellung' ) as $vk => $vx ) {
+		$kg .= '<button type="button" class="mxtb-k v mxtb-s' . ( $vk === $v ? ' on' : '' ) . '" data-v="' . $vk . '" data-u="'
+			. esc_url( mxtb_url( array( 'v' => $vk ) ) ) . '"><span>' . esc_html( $vx ) . '</span></button>';
+	}
 	$kg .= '</div>';
 	$kg .= '</div><div class="mxk-card" id="mxtb-fc" style="display:' . ( '' === $v ? 'block' : 'none' ) . '">';
 	$h = str_replace( '@@KACHELN@@', $kg, $h );
 	$h = str_replace( 'data-p="' . $p0 . '" style="display:none"', 'data-p="' . $p0 . '" style="display:block"', $h );
-	$h .= '<input type="hidden" name="mo" id="mxtb-mo" value="' . $modus . '"><input type="hidden" name="p" id="mxtb-p" value="' . esc_attr( $p0 ) . '">' . '</form>' . mxtb_tx_liste( $d, $x, $p0 ) . mxtb_empf_unten( $emp_b ) . '</div><div id="mxtb-vp" style="display:' . ( '' === $v ? 'none' : 'block' ) . '"><div id="mxtb-vpin">' . $vh . '</div></div>';
+	$h .= '<input type="hidden" name="mo" id="mxtb-mo" value="' . $modus . '"><input type="hidden" name="p" id="mxtb-p" value="'
+		. esc_attr( $p0 ) . '">' . '</form>' . mxtb_tx_liste( $d, $x, $p0 ) . mxtb_empf_unten( $emp_b ) . '</div><div id="mxtb-vp" style="display:'
+		. ( '' === $v ? 'none' : 'block' ) . '"><div id="mxtb-vpin">' . $vh . '</div></div>';
 	$h .= '<script>(function(){var g=document.getElementById("mxtb-kg");if(!g)return;var fc=document.getElementById("mxtb-fc"),vp=document.getElementById("mxtb-vp"),vi=document.getElementById("mxtb-vpin"),sv=document.getElementById("mxtb-save"),pi=document.getElementById("mxtb-p");'
-		. 'function modus(m){var mo=document.getElementById("mxtb-mo");if(mo)mo.value=m;document.querySelectorAll(".mxtb-pn[data-m]").forEach(function(x){var dis=x.getAttribute("data-m")!==m;x.querySelectorAll("input,select,textarea").forEach(function(i){i.disabled=dis})})}modus("' . $modus . '");'
+		. 'function modus(m){var mo=document.getElementById("mxtb-mo");if(mo)mo.value=m;document.querySelectorAll(".mxtb-pn[data-m]").forEach(function(x){var dis=x.getAttribute("data-m")!==m;x.querySelectorAll("input,select,textarea").forEach(function(i){i.disabled=dis})})}modus("'
+			. $modus . '");'
 		. 'function zu(){var tl=document.getElementById("mxtb-tl");if(tl)tl.style.display="none";g.querySelectorAll(".mxtb-k").forEach(function(x){x.classList.remove("on")});fc.style.display="block";sv.style.display="block";vp.style.display="none";document.querySelectorAll(".mxtb-pn").forEach(function(x){if(true)x.style.display="none"})}'
 		. 'function pane(p){var b=g.querySelector("[data-p=\\""+p+"\\"]"),was=b.classList.contains("on");zu();if(was)return;b.classList.add("on");fc.style.display="block";sv.style.display="block";var tl=document.getElementById("mxtb-tl");if(tl)tl.style.display=p==="tag"?"block":"none";var n=document.querySelector(".mxtb-pn[data-p=\\""+p+"\\"]");if(n){n.style.display="block";var mm=n.getAttribute("data-m");if(mm)modus(mm)}if(pi)pi.value=p}'
 		. 'function view(v){var b=g.querySelector("[data-v=\\""+v+"\\"]"),was=b.classList.contains("on");zu();if(was)return;b.classList.add("on");fc.style.display="none";sv.style.display="none";vp.style.display="block";vi.innerHTML="<p class=\\"mxk-small\\">Lädt …</p>";var u=b.getAttribute("data-u");fetch(u,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),n=d.getElementById("mxtb-vpin");if(!n){location.href=u;return}vi.innerHTML=n.innerHTML;vi.querySelectorAll("script").forEach(function(s){var c=document.createElement("script");c.text=s.text;s.replaceWith(c)})}).catch(function(){location.href=u})}'
 		. 'g.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxtb-k"):null;if(!b)return;if(b.hasAttribute("data-p"))pane(b.getAttribute("data-p"));else view(b.getAttribute("data-v"))})})();</script>';
-	$h .= '<script>(function(){var kv=document.getElementById("mxtb-kv"),v=document.getElementById("mxtb-voll");if(kv&&v){var m=' . ( $irgendwas ? '"voll"' : 'null' ) . ';if(!m){try{m=localStorage.getItem("mxtbm")}catch(e){}}if(m!=="voll")m="kurz";function set(x){v.style.display=x==="voll"?"block":"none";kv.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-m")===x)});try{localStorage.setItem("mxtbm",x)}catch(e){}}set(m);kv.addEventListener("click",function(e){var b=e.target.closest("button[data-m]");if(b)set(b.getAttribute("data-m"))})}'
+	$h .= '<script>(function(){var kv=document.getElementById("mxtb-kv"),v=document.getElementById("mxtb-voll");if(kv&&v){var m='
+		. ( $irgendwas ? '"voll"' : 'null' ) . ';if(!m){try{m=localStorage.getItem("mxtbm")}catch(e){}}if(m!=="voll")m="kurz";function set(x){v.style.display=x==="voll"?"block":"none";kv.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-m")===x)});try{localStorage.setItem("mxtbm",x)}catch(e){}}set(m);kv.addEventListener("click",function(e){var b=e.target.closest("button[data-m]");if(b)set(b.getAttribute("data-m"))})}'
 		. 'var p=document.getElementById("mxtb-plus"),t=document.getElementById("mxtb-tpl"),w=document.getElementById("mxtb-trs");if(p&&t&&w){p.addEventListener("click",function(){var n=parseInt(p.getAttribute("data-n"),10)||1,d=document.createElement("div");d.innerHTML=t.innerHTML.replace(/__I__/g,n);while(d.firstChild)w.appendChild(d.firstChild);p.setAttribute("data-n",n+1)})}'
 		. 'function dd(w){var c=w.querySelectorAll(".mxtb-tk input"),n=0,i,t=w.querySelector(".mxtb-cnt"),s=w.querySelector(".mxtb-sel");if(s)s.textContent="";for(i=0;i<c.length;i++){if(c[i].checked){n++;if(s){var b=document.createElement("button");b.type="button";b.className="mxtb-x";b.setAttribute("data-i",i);b.setAttribute("aria-label",c[i].value+" entfernen");b.textContent=c[i].value+" ×";s.appendChild(b)}}}if(t)t.textContent=n?n+" gewählt":"Tippe eine Kategorie an (mehrere möglich)";w.querySelectorAll("details.mxtb-gk").forEach(function(d){var k=d.querySelectorAll(".mxtb-tk input:checked").length,z=d.querySelector(".gz");if(z){z.textContent=k;z.hidden=!k}})}'
 		. 'function mc(){var e=document.getElementById("mxtb-mcnt");if(!e)return;var a=document.querySelectorAll("input[name^=\'mz[\']"),n=0,i;for(i=0;i<a.length;i++){if(a[i].checked)n++}e.textContent=n+"/"+a.length+" genommen"}'
@@ -789,27 +1178,51 @@ function mxtb_formular( $vh = '', $v = '' ) {
 		. 'document.addEventListener("click",function(e){var r=e.target;if(r&&r.matches&&r.matches(".mxtb-ch input[type=radio]")&&r.getAttribute("data-was")==="1"){r.checked=false;r.setAttribute("data-was","")}});})();</script>';
 	return $h;
 }
-function mxtb_num_feld( $name, $label, $v, $ph ) { return '<label class="mxtb-nf"><span>' . esc_html( $label ) . '</span><input type="number" inputmode="decimal" min="0" step="any" name="' . esc_attr( $name ) . '" value="' . esc_attr( '' === (string) $v ? '' : (string) $v ) . '" placeholder="' . esc_attr( $ph ) . '"></label>'; }
+function mxtb_num_feld( $name, $label, $v, $ph ) {
+	return '<label class="mxtb-nf"><span>' . esc_html( $label ) . '</span><input type="number" inputmode="decimal" min="0" step="any" name="'
+		. esc_attr( $name ) . '" value="' . esc_attr( '' === (string) $v ? '' : (string) $v ) . '" placeholder="' . esc_attr( $ph )
+		. '"></label>';
+}
 function mxtb_meal_block( $j, $k, $x, $tags, $rl, $zz = '' ) {
-	$x += array( 'tx' => '', 't' => array(), 'r' => array(), 'kc' => '', 'kh' => '', 'ep' => '', 'fe' => '', 'xp' => array(), 'xk' => array(), 'xu' => array(), 'xf' => array(), 'xs' => array() ); $p = 'ml[' . $j . ']'; $vorl = '__K__' === $k; $snack = ( ! $vorl && 3 === (int) $k );
+	$x += array( 'tx' => '', 't' => array(), 'r' => array(), 'kc' => '', 'kh' => '', 'ep' => '', 'fe' => '', 'xp' => array(), 'xk' => array(),
+		'xu' => array(), 'xf' => array(), 'xs' => array() );
+	$p = 'ml[' . $j . ']';
+	$vorl = '__K__' === $k;
+	$snack = ( ! $vorl && 3 === (int) $k );
 	$nm = $vorl ? '__N__' : ( mxtb_mahlzeiten()[ (int) $k ] ?? 'Mahlzeit' ); $kv = $vorl ? '__K__' : (int) $k;
 	$nl = ''; // Mahlzeit: Eintragen nach Protein, Kohlenhydrate, Fett & Gemüse; Snack: ein Textfeld
 	if ( ! $snack ) {
 		$nl = '<div class="mxtb-nl">'; $hw = mxtb_ern_hinweis();
-		foreach ( mxtb_nfelder() as $nk => $nlb ) { $nl .= '<label class="mxtb-kr ' . $nk . '"><span>' . $nlb . '</span><input type="text" name="' . $p . '[' . $nk . ']" value="' . esc_attr( implode( ', ', (array) $x[ $nk ] ) ) . '" placeholder="' . esc_attr( $hw[ $nk ] ) . '" maxlength="300"></label>'; }
-		if ( ! empty( $x['xs'] ) ) { $nl .= '<label class="mxtb-kr xs"><span>Nicht zugeordnet</span><input type="text" name="' . $p . '[xs]" value="' . esc_attr( implode( ', ', (array) $x['xs'] ) ) . '" maxlength="300"></label>'; }
+		foreach ( mxtb_nfelder() as $nk => $nlb ) {
+			$nl .= '<label class="mxtb-kr ' . $nk . '"><span>' . $nlb . '</span><input type="text" name="' . $p . '[' . $nk
+				. ']" value="' . esc_attr( implode( ', ', (array) $x[ $nk ] ) ) . '" placeholder="' . esc_attr( $hw[ $nk ] )
+				. '" maxlength="300"></label>';
+		}
+		if ( ! empty( $x['xs'] ) ) {
+			$nl .= '<label class="mxtb-kr xs"><span>Nicht zugeordnet</span><input type="text" name="' . $p . '[xs]" value="'
+				. esc_attr( implode( ', ', (array) $x['xs'] ) ) . '" maxlength="300"></label>';
+		}
 		$nl .= '</div>';
 	}
-	$tx1 = ( $snack || $vorl ) ? '<input type="text" class="mxtb-tx1" name="' . $p . '[tx]" value="' . esc_attr( $x['tx'] ) . '" placeholder="Was habe ich gegessen?" maxlength="300">' : '';
-	return '<div class="mxtb-ml" data-meal="' . ( $vorl ? '__M__' : ( $snack ? '0' : '1' ) ) . '"><div class="mxtb-mlk"><b class="mxtb-mn">' . esc_html( $nm ) . '</b><button type="button" class="mxtb-mlx" aria-label="Entfernen">×</button></div><input type="hidden" class="mxtb-kv" name="' . $p . '[k]" value="' . $kv . '"><input type="hidden" name="' . $p . '[z]" value="' . esc_attr( $zz ) . '">'
+	$tx1 = ( $snack || $vorl ) ? '<input type="text" class="mxtb-tx1" name="' . $p . '[tx]" value="' . esc_attr( $x['tx'] )
+		. '" placeholder="Was habe ich gegessen?" maxlength="300">' : '';
+	return '<div class="mxtb-ml" data-meal="' . ( $vorl ? '__M__' : ( $snack ? '0' : '1' ) ) . '"><div class="mxtb-mlk"><b class="mxtb-mn">'
+		. esc_html( $nm ) . '</b><button type="button" class="mxtb-mlx" aria-label="Entfernen">×</button></div><input type="hidden" class="mxtb-kv" name="'
+		. $p . '[k]" value="' . $kv . '"><input type="hidden" name="' . $p . '[z]" value="' . esc_attr( $zz ) . '">'
 		. $tx1
 		. '<div class="mxtb-nsl">' . $nl . '</div>'
-		. '<details class="mxtb-det"><summary>Stichworte zu dieser Mahlzeit</summary>' . mxtb_chips_html( $p . '[t]', $tags, $x['t'] ) . mxtb_anderes_html( $p . '[an]' ) . '</details>'
-		. '<details class="mxtb-det"><summary>Wie hat mein Körper darauf reagiert?</summary>' . mxtb_dd_html( $p . '[r]', $rl, $x['r'], $p . '[ran]', 'ern_reakt' ) . '</details>'
-		. '<details class="mxtb-det"><summary>Nährwerte (freiwillig)</summary><div class="mxtb-nw">' . mxtb_num_feld( $p . '[kc]', 'kcal', $x['kc'], '' ) . mxtb_num_feld( $p . '[kh]', 'Kohlenhydrate (g)', $x['kh'], '' ) . mxtb_num_feld( $p . '[ep]', 'Eiweiß (g)', $x['ep'], '' ) . mxtb_num_feld( $p . '[fe]', 'Fett (g)', $x['fe'], '' ) . '</div></details></div>';
+		. '<details class="mxtb-det"><summary>Stichworte zu dieser Mahlzeit</summary>' . mxtb_chips_html( $p . '[t]', $tags, $x['t'] )
+			. mxtb_anderes_html( $p . '[an]' ) . '</details>'
+		. '<details class="mxtb-det"><summary>Wie hat mein Körper darauf reagiert?</summary>' . mxtb_dd_html( $p . '[r]', $rl, $x['r'], $p
+			. '[ran]', 'ern_reakt' ) . '</details>'
+		. '<details class="mxtb-det"><summary>Nährwerte (freiwillig)</summary><div class="mxtb-nw">' . mxtb_num_feld( $p
+			. '[kc]', 'kcal', $x['kc'], '' ) . mxtb_num_feld( $p . '[kh]', 'Kohlenhydrate (g)', $x['kh'], '' ) . mxtb_num_feld( $p
+			. '[ep]', 'Eiweiß (g)', $x['ep'], '' ) . mxtb_num_feld( $p . '[fe]', 'Fett (g)', $x['fe'], '' ) . '</div></details></div>';
 }
 function mxtb_meals_html( $f, $tags, $sl = 'mittag' ) {
-	$m = isset( $f['ern_m'] ) && is_array( $f['ern_m'] ) ? $f['ern_m'] : array(); $def = mxtb_bausteine()['ernaehrung'][3]; $rl = mxtb_liste( 'ern_reakt', $def['ern_reakt'][2] );
+	$m = isset( $f['ern_m'] ) && is_array( $f['ern_m'] ) ? $f['ern_m'] : array();
+	$def = mxtb_bausteine()['ernaehrung'][3];
+	$rl = mxtb_liste( 'ern_reakt', $def['ern_reakt'][2] );
 	$ganz = 'ganz' === $sl; $zn = $ganz ? '' : $sl; $base = 100 * mxtb_slot_nr( $sl ); $sid = esc_attr( $sl );
 	$o = '<div id="mxtb-mls-' . $sid . '">'; $j = 0;
 	foreach ( $m as $i => $z ) {
@@ -817,50 +1230,115 @@ function mxtb_meals_html( $f, $tags, $sl = 'mittag' ) {
 		if ( ! $ganz && $es !== $sl ) { continue; }
 		$o .= mxtb_meal_block( $base + $j++, $kk, $z, $tags, $rl, $es );
 	}
-	$o .= '</div><template id="mxtb-mlt-' . $sid . '">' . mxtb_meal_block( '__J__', '__K__', array(), $tags, $rl, $zn ) . '</template><p class="mxtb-mla"><button type="button" class="mxk-btn mxk-btn2" id="mxtb-mlplus-' . $sid . '" data-n="' . ( $base + $j ) . '" data-m="1">＋ Mahlzeit</button> <button type="button" class="mxk-btn mxk-btn2" id="mxtb-mlsn-' . $sid . '" data-m="0">＋ Snack</button></p>'
-		. '<script>(function(){var t=document.getElementById("mxtb-mlt-' . $sid . '"),w=document.getElementById("mxtb-mls-' . $sid . '"),b=document.getElementById("mxtb-mlplus-' . $sid . '"),c=document.getElementById("mxtb-mlsn-' . $sid . '");if(!b||!t||!w||!c)return;'
+	$o .= '</div><template id="mxtb-mlt-' . $sid . '">' . mxtb_meal_block( '__J__', '__K__', array(), $tags, $rl, $zn )
+		. '</template><p class="mxtb-mla"><button type="button" class="mxk-btn mxk-btn2" id="mxtb-mlplus-' . $sid . '" data-n="'
+		. ( $base + $j ) . '" data-m="1">＋ Mahlzeit</button> <button type="button" class="mxk-btn mxk-btn2" id="mxtb-mlsn-'
+		. $sid . '" data-m="0">＋ Snack</button></p>'
+		. '<script>(function(){var t=document.getElementById("mxtb-mlt-' . $sid . '"),w=document.getElementById("mxtb-mls-'
+			. $sid . '"),b=document.getElementById("mxtb-mlplus-' . $sid . '"),c=document.getElementById("mxtb-mlsn-' . $sid
+			. '");if(!b||!t||!w||!c)return;'
 		. 'function ren(){var a=document.querySelectorAll(".mxtb-ml[data-meal]"),i,n=0,m,x,k;for(i=0;i<a.length;i++){m=a[i].getAttribute("data-meal")==="1";x=a[i].querySelector(".mxtb-mn");k=a[i].querySelector(".mxtb-kv");if(m){n++;if(x)x.textContent="Mahlzeit "+n;if(k)k.value=Math.min(n-1,2)}else{if(x)x.textContent="Snack";if(k)k.value=3}}}'
 		. 'function add(bt){var n=parseInt(b.getAttribute("data-n"),10)||0,m=bt.getAttribute("data-m"),d=document.createElement("div");d.innerHTML=t.innerHTML.replace(/__J__/g,n).replace(/__K__/g,m==="1"?0:3).replace(/__M__/g,m).replace(/__N__/g,m==="1"?"Mahlzeit":"Snack");var e=d.firstElementChild;if(m!=="1"){var q=e.querySelector(".mxtb-nl");if(q)q.remove()}else{var q2=e.querySelector(".mxtb-tx1");if(q2)q2.remove()}w.appendChild(e);b.setAttribute("data-n",n+1);ren();var i=e.querySelector("input[type=text]");if(i)i.focus()}'
 		. 'b.addEventListener("click",function(){add(b)});c.addEventListener("click",function(){add(c)});'
 		. 'w.addEventListener("click",function(e){var x=e.target.closest(".mxtb-mlx");if(x){var m=x.closest(".mxtb-ml");if(m){m.remove();ren()}}});ren();document.addEventListener("DOMContentLoaded",ren)})();</script>';
-	if ( in_array( $sl, array( 'morgen', 'ganz' ), true ) ) { $o .= mxtb_feld_html( 'ern_fasten', 'wahl', 'Intermittierendes Fasten', mxtb_liste( 'ern_fasten', $def['ern_fasten'][2] ), $f['ern_fasten'] ?? null ); }
+	if ( in_array( $sl, array( 'morgen', 'ganz' ), true ) ) {
+		$o .= mxtb_feld_html( 'ern_fasten', 'wahl', 'Intermittierendes Fasten', mxtb_liste( 'ern_fasten', $def['ern_fasten'][2] ), $f['ern_fasten'] ?? null );
+	}
 	return $o;
 }
 function mxtb_sport_block( $j, $x, $zz = '' ) {
 	$x += array( 'a' => '', 'm' => '', 'kc' => '', 'nt' => '' ); $p = 'sp[' . $j . ']';
-	return '<div class="mxtb-ml"><div class="mxtb-mlk"><b>Sport</b><button type="button" class="mxtb-mlx" aria-label="Entfernen">×</button></div><input type="hidden" name="' . $p . '[z]" value="' . esc_attr( $zz ) . '">'
-		. '<label class="mxtb-l">Welche Art?</label><input type="text" list="mxtb-spl" name="' . $p . '[a]" value="' . esc_attr( $x['a'] ) . '" maxlength="60" placeholder="z. B. Laufen" autocomplete="off">'
-		. '<div class="mxtb-nw">' . mxtb_num_feld( $p . '[m]', 'Wie lange (Min.)', $x['m'], '' ) . mxtb_num_feld( $p . '[kc]', 'kcal (freiwillig)', $x['kc'], '' ) . '</div>'
+	return '<div class="mxtb-ml"><div class="mxtb-mlk"><b>Sport</b><button type="button" class="mxtb-mlx" aria-label="Entfernen">×</button></div><input type="hidden" name="'
+		. $p . '[z]" value="' . esc_attr( $zz ) . '">'
+		. '<label class="mxtb-l">Welche Art?</label><input type="text" list="mxtb-spl" name="' . $p . '[a]" value="'
+			. esc_attr( $x['a'] ) . '" maxlength="60" placeholder="z. B. Laufen" autocomplete="off">'
+		. '<div class="mxtb-nw">' . mxtb_num_feld( $p . '[m]', 'Wie lange (Min.)', $x['m'], '' ) . mxtb_num_feld( $p
+			. '[kc]', 'kcal (freiwillig)', $x['kc'], '' ) . '</div>'
 		. '<input type="text" name="' . $p . '[nt]" value="' . esc_attr( $x['nt'] ) . '" maxlength="200" placeholder="Notiz (freiwillig)"></div>';
 }
 function mxtb_sport_html( $f, $arten, $sl = 'mittag' ) {
-	$m = isset( $f['sp_m'] ) && is_array( $f['sp_m'] ) ? $f['sp_m'] : array(); $ganz = 'ganz' === $sl; $zn = $ganz ? '' : $sl; $base = 100 * mxtb_slot_nr( $sl ); $sid = esc_attr( $sl );
+	$m = isset( $f['sp_m'] ) && is_array( $f['sp_m'] ) ? $f['sp_m'] : array();
+	$ganz = 'ganz' === $sl;
+	$zn = $ganz ? '' : $sl;
+	$base = 100 * mxtb_slot_nr( $sl );
+	$sid = esc_attr( $sl );
 	$o = '<datalist id="mxtb-spl">'; foreach ( $arten as $a ) { $o .= '<option value="' . esc_attr( $a ) . '">'; }
 	$o .= '</datalist><div id="mxtb-sps-' . $sid . '">'; $j = 0;
-	foreach ( $m as $z ) { if ( ! is_array( $z ) ) { continue; } $es = $z['z'] ?? 'mittag'; if ( ! $ganz && $es !== $sl ) { continue; } $o .= mxtb_sport_block( $base + $j++, $z, $es ); }
-	$o .= '</div><template id="mxtb-spt-' . $sid . '">' . mxtb_sport_block( '__J__', array(), $zn ) . '</template><p><button type="button" class="mxk-btn mxk-btn2" id="mxtb-spplus-' . $sid . '" data-n="' . ( $base + $j ) . '">＋ Sport eintragen</button></p>'
-		. '<script>(function(){var b=document.getElementById("mxtb-spplus-' . $sid . '"),t=document.getElementById("mxtb-spt-' . $sid . '"),w=document.getElementById("mxtb-sps-' . $sid . '");if(!b||!t||!w)return;b.addEventListener("click",function(){var n=parseInt(b.getAttribute("data-n"),10)||0,d=document.createElement("div");d.innerHTML=t.innerHTML.replace(/__J__/g,n);var e=d.firstElementChild;w.appendChild(e);b.setAttribute("data-n",n+1);var i=e.querySelector("input[type=text]");if(i)i.focus()});w.addEventListener("click",function(e){var x=e.target.closest(".mxtb-mlx");if(x){var m=x.closest(".mxtb-ml");if(m)m.remove()}})})();</script>';
+	foreach ( $m as $z ) {
+		if ( ! is_array( $z ) ) {
+			continue;
+		}
+		$es = $z['z'] ?? 'mittag';
+		if ( ! $ganz && $es !== $sl ) {
+			continue;
+		}
+		$o .= mxtb_sport_block( $base + $j++, $z, $es );
+	}
+	$o .= '</div><template id="mxtb-spt-' . $sid . '">' . mxtb_sport_block( '__J__', array(), $zn ) . '</template><p><button type="button" class="mxk-btn mxk-btn2" id="mxtb-spplus-'
+		. $sid . '" data-n="' . ( $base + $j ) . '">＋ Sport eintragen</button></p>'
+		. '<script>(function(){var b=document.getElementById("mxtb-spplus-' . $sid . '"),t=document.getElementById("mxtb-spt-'
+			. $sid . '"),w=document.getElementById("mxtb-sps-' . $sid . '");if(!b||!t||!w)return;b.addEventListener("click",function(){var n=parseInt(b.getAttribute("data-n"),10)||0,d=document.createElement("div");d.innerHTML=t.innerHTML.replace(/__J__/g,n);var e=d.firstElementChild;w.appendChild(e);b.setAttribute("data-n",n+1);var i=e.querySelector("input[type=text]");if(i)i.focus()});w.addEventListener("click",function(e){var x=e.target.closest(".mxtb-mlx");if(x){var m=x.closest(".mxtb-ml");if(m)m.remove()}})})();</script>';
 	return $o;
 }
 // Texte und Summen fuer Mahlzeiten und Sport (Verlauf, Export)
 function mxtb_nw_text( $z ) {
-	$o = array(); foreach ( array( 'kc' => '%s kcal', 'kh' => 'KH %s g', 'ep' => 'Eiweiß %s g', 'fe' => 'Fett %s g' ) as $k => $fmt ) { if ( isset( $z[ $k ] ) && '' !== (string) $z[ $k ] && (float) $z[ $k ] > 0 ) { $o[] = sprintf( $fmt, number_format_i18n( (float) $z[ $k ], 0 ) ); } }
+	$o = array();
+	foreach ( array( 'kc' => '%s kcal', 'kh' => 'KH %s g', 'ep' => 'Eiweiß %s g', 'fe' => 'Fett %s g' ) as $k => $fmt ) {
+		if ( isset( $z[ $k ] ) && '' !== (string) $z[ $k ] && (float) $z[ $k ] > 0 ) {
+			$o[] = sprintf( $fmt, number_format_i18n( (float) $z[ $k ], 0 ) );
+		}
+	}
 	return implode( ', ', $o );
 }
 function mxtb_nw_summe( $m ) {
-	$t = array( 'kc' => 0, 'kh' => 0, 'ep' => 0, 'fe' => 0 ); foreach ( (array) $m as $z ) { foreach ( $t as $k => $v ) { $t[ $k ] += (float) ( $z[ $k ] ?? 0 ); } }
+	$t = array( 'kc' => 0, 'kh' => 0, 'ep' => 0, 'fe' => 0 );
+	foreach ( (array) $m as $z ) {
+		foreach ( $t as $k => $v ) {
+			$t[ $k ] += (float) ( $z[ $k ] ?? 0 );
+		}
+	}
 	return array_sum( $t ) > 0 ? mxtb_nw_text( $t ) : '';
 }
 function mxtb_ml_name( $z, $i ) { return mxtb_mahlzeiten()[ isset( $z['k'] ) ? (int) $z['k'] : (int) $i ] ?? 'Mahlzeit'; }
-function mxtb_sp_text( $z ) { $o = (string) ( $z['a'] ?? '' ); if ( ! empty( $z['m'] ) ) { $o .= ' ' . (int) $z['m'] . ' Min.'; } if ( ! empty( $z['kc'] ) ) { $o .= ', ' . number_format_i18n( (float) $z['kc'], 0 ) . ' kcal'; } if ( ! empty( $z['nt'] ) ) { $o .= ' (' . $z['nt'] . ')'; } return trim( $o ); }
+function mxtb_sp_text( $z ) {
+	$o = (string) ( $z['a'] ?? '' );
+	if ( ! empty( $z['m'] ) ) {
+		$o .= ' ' . (int) $z['m'] . ' Min.';
+	}
+	if ( ! empty( $z['kc'] ) ) {
+		$o .= ', ' . number_format_i18n( (float) $z['kc'], 0 ) . ' kcal';
+	}
+	if ( ! empty( $z['nt'] ) ) {
+		$o .= ' (' . $z['nt'] . ')';
+	}
+	return trim( $o );
+}
 // Praxis-Eintraege, deren Zahl automatisch aus dem jeweiligen Bereich (Zaehler) kommt
 function mxtb_pr_auto_alle() {
-	return array( 'meditation' => array( '🧘', 'Meditieren', array( 'meditieren', 'meditation' ) ), 'atem' => array( '🌬', 'Atmen', array( 'atmen', 'atemübung', 'atemübungen' ) ), 'reality' => array( '👁', 'Reality Check', array( 'reality check', 'reality checks' ) ), 'bewusst' => array( '🌟', 'Bewusst werden', array( 'bewusst werden', 'bewusst geworden' ) ), 'dankbarkeit' => array( '🙏', 'Dankbarkeit', array( 'dankbarkeit' ) ) );
+	return array( 'meditation' => array( '🧘', 'Meditieren', array( 'meditieren', 'meditation' ) ), 'atem' => array( '🌬', 'Atmen', array( 'atmen',
+		'atemübung', 'atemübungen' ) ), 'reality' => array( '👁', 'Reality Check', array( 'reality check', 'reality checks' ) ), 'bewusst' => array( '🌟',
+		'Bewusst werden', array( 'bewusst werden', 'bewusst geworden' ) ), 'dankbarkeit' => array( '🙏', 'Dankbarkeit', array( 'dankbarkeit' ) ) );
 }
-function mxtb_pr_auto( $s ) { $a = isset( $s['auto'] ) && is_array( $s['auto'] ) ? $s['auto'] : array( 'meditation', 'atem' ); return array_values( array_intersect( array_keys( mxtb_pr_auto_alle() ), $a ) ); }
+function mxtb_pr_auto( $s ) {
+	$a = isset( $s['auto'] ) && is_array( $s['auto'] ) ? $s['auto'] : array( 'meditation', 'atem' );
+	return array_values( array_intersect( array_keys( mxtb_pr_auto_alle() ), $a ) );
+}
 function mxtb_pr_auto_werte( $s, $d ) {
 	$o = array(); if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_summen' ) ) { return $o; } $uid = get_current_user_id();
-	foreach ( mxtb_pr_auto( $s ) as $sl ) { $c = mxz_c( $sl ); if ( ! $c ) { continue; } $su = mxz_summen( $uid, $sl, 'a', $d ); $n = (int) ( $su[ $d ] ?? 0 ); $g = (int) mxz_ziel( $uid, $c ); if ( $g < 1 && 'meditation' !== $sl ) { $g = 1; } $a = mxtb_pr_auto_alle()[ $sl ]; $o[ $sl ] = array( 'name' => $a[1], 'icon' => $a[0], 'n' => $n, 'g' => $g, 'min' => 'minuten' === $c['art'] ); }
+	foreach ( mxtb_pr_auto( $s ) as $sl ) {
+		$c = mxz_c( $sl );
+		if ( ! $c ) {
+			continue;
+		}
+		$su = mxz_summen( $uid, $sl, 'a', $d );
+		$n = (int) ( $su[ $d ] ?? 0 );
+		$g = (int) mxz_ziel( $uid, $c );
+		if ( $g < 1 && 'meditation' !== $sl ) {
+			$g = 1;
+		}
+		$a = mxtb_pr_auto_alle()[ $sl ];
+		$o[ $sl ] = array( 'name' => $a[1], 'icon' => $a[0], 'n' => $n, 'g' => $g, 'min' => 'minuten' === $c['art'] );
+	}
 	return $o;
 }
 function mxtb_pr_key( $nm ) { return substr( md5( (string) $nm ), 0, 8 ); }
@@ -870,44 +1348,67 @@ function mxtb_praxis_html( $f, $s, $liste, $d = '' ) {
 	$d = $d ?: current_time( 'Y-m-d' ); $al = mxtb_pr_auto_alle(); $skip = array();
 	foreach ( mxtb_pr_auto_werte( $s, $d ) as $sl => $w ) {
 		$skip = array_merge( $skip, $al[ $sl ][2] ); $ok = $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0;
-		$o .= '<div class="mxtb-pc is-auto' . ( $ok ? ' is-done' : '' ) . '"><span class="mxtb-pnm">' . $w['icon'] . ' ' . esc_html( $w['name'] ) . '</span><span class="mxtb-pz"><b>' . $w['n'] . '</b>' . ( $w['g'] > 0 ? '/' . $w['g'] : '' ) . ( $w['min'] ? ' Min.' : '' ) . ( $ok ? ' ✓' : '' ) . '</span></div>';
+		$o .= '<div class="mxtb-pc is-auto' . ( $ok ? ' is-done' : '' ) . '"><span class="mxtb-pnm">' . $w['icon'] . ' '
+			. esc_html( $w['name'] ) . '</span><span class="mxtb-pz"><b>' . $w['n'] . '</b>' . ( $w['g'] > 0 ? '/' . $w['g'] : '' )
+			. ( $w['min'] ? ' Min.' : '' ) . ( $ok ? ' ✓' : '' ) . '</span></div>';
 	}
 	foreach ( $liste as $nm ) {
 		if ( in_array( mb_strtolower( $nm ), $skip, true ) ) { continue; }
 		$g = (int) ( $s['prx'][ $nm ] ?? 0 );
 		if ( $g >= 2 ) {
 			$c = (int) ( $cn[ $nm ] ?? 0 ); $done = $c >= $g;
-			$o .= '<div class="mxtb-pc' . ( $done ? ' is-done' : '' ) . '" data-g="' . $g . '"><span class="mxtb-pnm">' . esc_html( $nm ) . '</span><span class="mxtb-pz"><b>' . $c . '</b>/' . $g . ( $done ? ' ✓' : '' ) . '</span>'
-				. '<button type="button" class="mxtb-pm" data-d="-1" aria-label="Eins weniger">−</button><button type="button" class="mxtb-pp" data-d="1" aria-label="Eins mehr">+1</button><input type="hidden" name="pr_n[' . mxtb_pr_key( $nm ) . ']" value="' . $c . '"></div>';
+			$o .= '<div class="mxtb-pc' . ( $done ? ' is-done' : '' ) . '" data-g="' . $g . '"><span class="mxtb-pnm">'
+				. esc_html( $nm ) . '</span><span class="mxtb-pz"><b>' . $c . '</b>/' . $g . ( $done ? ' ✓' : '' ) . '</span>'
+				. '<button type="button" class="mxtb-pm" data-d="-1" aria-label="Eins weniger">−</button><button type="button" class="mxtb-pp" data-d="1" aria-label="Eins mehr">+1</button><input type="hidden" name="pr_n['
+					. mxtb_pr_key( $nm ) . ']" value="' . $c . '"></div>';
 		} else {
-			$o .= '<label class="mxtb-pk"><input type="checkbox" name="f_pr_tun[]" value="' . esc_attr( $nm ) . '"' . ( in_array( $nm, $sel, true ) ? ' checked' : '' ) . '><span>' . esc_html( $nm ) . '</span></label>';
+			$o .= '<label class="mxtb-pk"><input type="checkbox" name="f_pr_tun[]" value="' . esc_attr( $nm ) . '"' . ( in_array( $nm, $sel,
+				true ) ? ' checked' : '' ) . '><span>' . esc_html( $nm ) . '</span></label>';
 		}
 	}
-	return $o . '</div><details class="mxtb-det"><summary>＋ Neu hinzufügen</summary>' . mxtb_anderes_html( 'an_pr_tun' ) . '</details><p class="mxk-small" style="margin:6px 0 0"><a href="' . esc_url( mxtb_url( array( 'v' => 'einst' ) ) ) . '">Abhaken oder zählen einstellen</a></p>';
+	return $o . '</div><details class="mxtb-det"><summary>＋ Neu hinzufügen</summary>' . mxtb_anderes_html( 'an_pr_tun' )
+		. '</details><p class="mxk-small" style="margin:6px 0 0"><a href="' . esc_url( mxtb_url( array( 'v' => 'einst' ) ) )
+		. '">Abhaken oder zählen einstellen</a></p>';
 }
 // Nahrungsergänzungen: pro Einnahmezeit eine kleine Karte mit kompakten Pillen, „alle“ hakt die ganze Zeit ab; im Titel steht, wie viele genommen wurden
 function mxtb_mittel_zaehl( $f, $s ) {
 	$mz = isset( $f['mi_z'] ) && is_array( $f['mi_z'] ) ? $f['mi_z'] : array(); $t = 0; $g = 0;
-	foreach ( mxtb_zeiten() as $k => $nm ) { if ( ! in_array( $k, $s['mz'], true ) ) { continue; } $sel = (array) ( $mz[ $k ] ?? array() ); $t += count( array_unique( array_merge( mxtb_mittel_liste( $k, $s ), $sel ) ) ); $g += count( $sel ); }
+	foreach ( mxtb_zeiten() as $k => $nm ) {
+		if ( ! in_array( $k, $s['mz'], true ) ) {
+			continue;
+		}
+		$sel = (array) ( $mz[ $k ] ?? array() );
+		$t += count( array_unique( array_merge( mxtb_mittel_liste( $k, $s ), $sel ) ) );
+		$g += count( $sel );
+	}
 	return array( $g, $t );
 }
 function mxtb_mittel_html( $f, $s, $keys = null ) {
 	$z = $s['mz']; $zt = mxtb_zeiten(); $mz = isset( $f['mi_z'] ) && is_array( $f['mi_z'] ) ? $f['mi_z'] : array(); $o = '';
-	if ( ! $z ) { return '<p class="mxk-small">Wähle in den <a href="' . esc_url( mxtb_url( array( 'v' => 'einst' ) ) ) . '">Einstellungen</a> die Zeiten, zu denen du etwas nimmst.</p>'; }
+	if ( ! $z ) {
+		return '<p class="mxk-small">Wähle in den <a href="' . esc_url( mxtb_url( array( 'v' => 'einst' ) ) ) . '">Einstellungen</a> die Zeiten, zu denen du etwas nimmst.</p>';
+	}
 	foreach ( $zt as $k => $nm ) {
 		if ( ! in_array( $k, $z, true ) || ( null !== $keys && ! in_array( $k, $keys, true ) ) ) { continue; }
 		$sel = $mz[ $k ] ?? array(); $liste = array_values( array_unique( array_merge( mxtb_mittel_liste( $k, $s ), $sel ) ) );
-		$o .= '<div class="mxtb-mz"><div class="mxtb-mzh"><b>' . esc_html( $nm ) . '</b>' . ( $liste ? '<button type="button" class="mxtb-all">alle</button>' : '' ) . '</div>'
+		$o .= '<div class="mxtb-mz"><div class="mxtb-mzh"><b>' . esc_html( $nm ) . '</b>' . ( $liste ? '<button type="button" class="mxtb-all">alle</button>' : '' )
+			. '</div>'
 			. ( $liste ? '<div class="mxtb-mzc">' . mxtb_chips_html( 'mz[' . $k . ']', $liste, $sel ) . '</div>' : '' )
 			. '<details class="mxtb-det"><summary>＋ Neu zu dieser Zeit</summary>' . mxtb_anderes_html( 'mz_an[' . $k . ']' ) . '</details></div>';
 	}
 	return $o;
 }
 function mxtb_feld_html( $k, $typ, $label, $opt, $val ) {
-	if ( 'text' === $typ ) { return '<label class="mxtb-l" for="mxtb-' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label><textarea id="mxtb-' . esc_attr( $k ) . '" name="f_' . esc_attr( $k ) . '">' . esc_textarea( (string) $val ) . '</textarea>'; }
+	if ( 'text' === $typ ) {
+		return '<label class="mxtb-l" for="mxtb-' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label><textarea id="mxtb-'
+			. esc_attr( $k ) . '" name="f_' . esc_attr( $k ) . '">' . esc_textarea( (string) $val ) . '</textarea>';
+	}
 	if ( 'skala' === $typ ) { return '<label class="mxtb-l">' . esc_html( $label ) . '</label>' . mxtb_skala_html( 'f_' . $k, (int) $val ); }
 	if ( 'chips' === $typ ) { return '<label class="mxtb-l">' . esc_html( $label ) . '</label>' . mxtb_dd_html( 'f_' . $k, $opt, (array) $val, 'an_' . $k ); }
-	if ( 'check' === $typ ) { return '<label class="mxtb-l">' . esc_html( $label ) . '</label>' . mxtb_chips_html( 'f_' . $k, $opt, (array) $val, 'check' ) . mxtb_anderes_html( 'an_' . $k ); }
+	if ( 'check' === $typ ) {
+		return '<label class="mxtb-l">' . esc_html( $label ) . '</label>' . mxtb_chips_html( 'f_' . $k, $opt, (array) $val, 'check' )
+			. mxtb_anderes_html( 'an_' . $k );
+	}
 	if ( 'wahl' === $typ ) { return '<label class="mxtb-l">' . esc_html( $label ) . '</label>' . mxtb_chips_html( 'f_' . $k, $opt, (array) $val, 'wahl' ); }
 	return '';
 }
@@ -926,7 +1427,12 @@ function mxtb_save_fertig( $d, $tm, $a, $anker = '', $mit_liste = false ) {
 }
 function mxtb_post_text( $v ) { return trim( sanitize_textarea_field( wp_unslash( (string) $v ) ) ); }
 // neue Wörter in eine Liste der Einstellungen aufnehmen (dauerhaft als Auswahl)
-function mxtb_liste_erweitern( &$s, $key, $aktuell, $neu ) { if ( ! $neu ) { return; } $s['l'][ $key ] = array_slice( array_values( array_unique( array_merge( $aktuell, $neu ) ) ), 0, 200 ); }
+function mxtb_liste_erweitern( &$s, $key, $aktuell, $neu ) {
+	if ( ! $neu ) {
+		return;
+	}
+	$s['l'][ $key ] = array_slice( array_values( array_unique( array_merge( $aktuell, $neu ) ) ), 0, 200 );
+}
 
 add_action( 'admin_post_mxtb_save', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $d = mxtb_datum( $_POST['d'] ?? '' ); $fe = mxtb_felder( $s );
@@ -934,7 +1440,10 @@ add_action( 'admin_post_mxtb_save', function () {
 	// Tagebuch: bisherige Einträge des Tages bleiben, ein neuer Text im Feld wird als neuer Eintrag angehängt
 	$e0 = mxtb_eintraege(); $x['txl'] = isset( $e0[ $d ]['txl'] ) && is_array( $e0[ $d ]['txl'] ) ? array_values( $e0[ $d ]['txl'] ) : array();
 	$neu_tx = mb_substr( mxtb_post_text( $_POST['txn'] ?? '' ), 0, 20000 );
-	if ( '' !== $neu_tx ) { $x['txl'][] = array( 'id' => wp_generate_password( 8, false ), 'ts' => current_time( 'timestamp' ), 'tx' => $neu_tx, 'alma' => ! empty( $_POST['alma_tx'] ) ? 1 : 0, 'luna' => ! empty( $_POST['luna_tx'] ) ? 1 : 0 ); }
+	if ( '' !== $neu_tx ) {
+		$x['txl'][] = array( 'id' => wp_generate_password( 8, false ), 'ts' => current_time( 'timestamp' ), 'tx' => $neu_tx, 'alma' => ! empty( $_POST['alma_tx'] ) ? 1 : 0,
+			'luna' => ! empty( $_POST['luna_tx'] ) ? 1 : 0 );
+	}
 	mxtb_tx_sync( $x );
 	$neuw = array(); $x_alt = isset( $e0[ $d ]['f']['mi_z'] ) && is_array( $e0[ $d ]['f']['mi_z'] ) ? $e0[ $d ]['f']['mi_z'] : array();
 	foreach ( $fe as $k => $fl ) {
@@ -943,7 +1452,11 @@ add_action( 'admin_post_mxtb_save', function () {
 		if ( 'chips' === $typ || 'check' === $typ ) {
 			$an = mxtb_liste_aus_text( wp_unslash( $_POST[ 'an_' . $k ] ?? '' ), 8 ); $v = array();
 			foreach ( $an as $w ) { if ( ! in_array( $w, $liste, true ) ) { $liste[] = $w; $neuw[ $k ][] = $w; } }
-			foreach ( (array) $raw as $r ) { $r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $liste, true ) && ! in_array( $r, $v, true ) ) { $v[] = $r; } }
+			foreach ( (array) $raw as $r ) {
+				$r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $liste, true ) && ! in_array( $r, $v, true ) ) {
+					$v[] = $r;
+				}
+			}
 			foreach ( $an as $w ) { if ( ! in_array( $w, $v, true ) ) { $v[] = $w; } }
 		} elseif ( 'wahl' === $typ ) { $r = sanitize_text_field( wp_unslash( (string) $raw ) ); $v = in_array( $r, $liste, true ) ? $r : '';
 		} elseif ( 'skala' === $typ ) { $v = mxtb_wert( $raw ); } else { $v = mxtb_post_text( $raw ); }
@@ -951,13 +1464,30 @@ add_action( 'admin_post_mxtb_save', function () {
 	}
 	// Tageszeiten: Stimmung (nur Ganzer Tag), Energie, Gefühle, Beziehung, Körper, Lichtblicke je Zeit; Tageswerte werden daraus abgeleitet
 	$mo = 'g' === ( $_POST['mo'] ?? 'd' ) ? 'g' : ( 'm' === ( $_POST['mo'] ?? 'd' ) ? 'm' : 'd' ); $x['mo'] = $mo; $e_alt = mxtb_eintraege(); $alt = isset( $e_alt[ $d ]['f'] ) ? (array) $e_alt[ $d ]['f'] : array();
-	$alle_sl = array( 'morgen', 'mittag', 'abend', 'ganz' ); $aktiv = 'g' === $mo ? array( 'ganz' ) : ( 'm' === $mo ? array( 'morgen', 'mittag', 'abend', 'ganz' ) : array( 'morgen', 'mittag', 'abend' ) ); $bb = mxtb_bausteine(); $grp = array();
+	$alle_sl = array( 'morgen', 'mittag', 'abend', 'ganz' ); $aktiv = 'g' === $mo ? array( 'ganz' ) : ( 'm' === $mo ? array( 'morgen',
+		'mittag', 'abend', 'ganz' ) : array( 'morgen', 'mittag', 'abend' ) ); $bb = mxtb_bausteine(); $grp = array();
 	$grp['gf'] = array( 'chips', mxtb_liste( 'gf_tags', mxtb_gf_std() ), 'gf_tags' );
-	if ( mxtb_ein( 'beziehung', $s ) ) { foreach ( $bb['beziehung'][3] as $k => $fl ) { $grp[ $k ] = array( $fl[0], mxtb_liste( $k, $fl[2] ?? array(), $s ), $k ); } }
-	if ( mxtb_ein( 'koerper', $s ) ) { foreach ( array( 'ko_gesamt', 'ko_besch', 'ko_frei' ) as $k ) { $fl = $bb['koerper'][3][ $k ]; $grp[ $k ] = array( $fl[0], mxtb_liste( $k, $fl[2] ?? array(), $s ), $k ); } }
+	if ( mxtb_ein( 'beziehung', $s ) ) {
+		foreach ( $bb['beziehung'][3] as $k => $fl ) {
+			$grp[ $k ] = array( $fl[0], mxtb_liste( $k, $fl[2] ?? array(), $s ), $k );
+		}
+	}
+	if ( mxtb_ein( 'koerper', $s ) ) {
+		foreach ( array( 'ko_gesamt', 'ko_besch', 'ko_frei' ) as $k ) {
+			$fl = $bb['koerper'][3][ $k ]; $grp[ $k ] = array( $fl[0], mxtb_liste( $k, $fl[2] ?? array(), $s ), $k );
+		}
+	}
 	if ( mxtb_ein( 'dank', $s ) ) { $grp['da_text'] = array( 'text', array(), 'da_text' ); }
 	foreach ( $alle_sl as $sk ) {
-		foreach ( array( 'en', 'st' ) as $k ) { $key = $k . '_' . $sk; if ( in_array( $sk, $aktiv, true ) ) { $v = mxtb_wert( $_POST[ $key ] ?? 0 ); if ( $v ) { $x['f'][ $key ] = $v; } } elseif ( isset( $alt[ $key ] ) ) { $x['f'][ $key ] = $alt[ $key ]; } }
+		foreach ( array( 'en', 'st' ) as $k ) {
+			$key = $k . '_' . $sk; if ( in_array( $sk, $aktiv, true ) ) {
+				$v = mxtb_wert( $_POST[ $key ] ?? 0 ); if ( $v ) {
+					$x['f'][ $key ] = $v;
+				}
+			} elseif ( isset( $alt[ $key ] ) ) {
+				$x['f'][ $key ] = $alt[ $key ];
+			}
+		}
 		foreach ( $grp as $k => $gd ) {
 			$key = $k . '_' . $sk; $typ = $gd[0];
 			if ( ! in_array( $sk, $aktiv, true ) ) { if ( isset( $alt[ $key ] ) ) { $x['f'][ $key ] = $alt[ $key ]; } continue; }
@@ -965,46 +1495,100 @@ add_action( 'admin_post_mxtb_save', function () {
 			if ( 'chips' === $typ ) {
 				$an = mxtb_liste_aus_text( wp_unslash( $_POST[ 'an_' . $key ] ?? '' ), 8 ); $v = array();
 				foreach ( $an as $w ) { if ( ! in_array( $w, $grp[ $k ][1], true ) ) { $grp[ $k ][1][] = $w; $neuw[ $gd[2] ][] = $w; } }
-				foreach ( (array) $raw as $r ) { $r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $grp[ $k ][1], true ) && ! in_array( $r, $v, true ) ) { $v[] = $r; } }
+				foreach ( (array) $raw as $r ) {
+					$r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $grp[ $k ][1], true ) && ! in_array( $r, $v, true ) ) {
+						$v[] = $r;
+					}
+				}
 				foreach ( $an as $w ) { if ( ! in_array( $w, $v, true ) ) { $v[] = $w; } }
 			} elseif ( 'skala' === $typ ) { $v = mxtb_wert( $raw ); } else { $v = mxtb_post_text( $raw ); }
 			if ( ! mxtb_feld_leer( $typ, $v ) ) { $x['f'][ $key ] = $v; }
 		}
 	}
 	$ens = array(); foreach ( $alle_sl as $sk ) { if ( ! empty( $x['f'][ 'en_' . $sk ] ) ) { $ens[] = (int) $x['f'][ 'en_' . $sk ]; } }
-	if ( $ens ) { $x['en'] = (int) round( array_sum( $ens ) / count( $ens ) ); } elseif ( ! empty( $e_alt[ $d ]['en'] ) && ! array_intersect_key( $alt, array_flip( array( 'en_morgen', 'en_mittag', 'en_abend', 'en_ganz' ) ) ) ) { $x['en'] = (int) $e_alt[ $d ]['en']; }
+	if ( $ens ) {
+		$x['en'] = (int) round( array_sum( $ens ) / count( $ens ) );
+	} elseif ( ! empty( $e_alt[ $d ]['en'] ) && ! array_intersect_key( $alt, array_flip( array( 'en_morgen', 'en_mittag', 'en_abend', 'en_ganz' ) ) ) ) {
+		$x['en'] = (int) $e_alt[ $d ]['en'];
+	}
 	if ( ! empty( $x['f']['st_ganz'] ) ) { $x['st'] = (int) $x['f']['st_ganz']; }
 	foreach ( $grp as $k => $gd ) {
 		$typ = $gd[0]; $tk = $gd[2]; $vals = array(); $alle = array();
-		foreach ( $alle_sl as $sk ) { if ( isset( $x['f'][ $k . '_' . $sk ] ) ) { $vals[] = $x['f'][ $k . '_' . $sk ]; if ( 'chips' === $typ ) { $alle = array_merge( $alle, (array) $x['f'][ $k . '_' . $sk ] ); } } }
-		if ( $vals ) { $x['f'][ $tk ] = 'skala' === $typ ? (int) round( array_sum( $vals ) / count( $vals ) ) : ( 'chips' === $typ ? array_values( array_unique( $alle ) ) : implode( "\n", $vals ) ); }
-		elseif ( isset( $alt[ $tk ] ) && ! mxtb_feld_leer( $typ, $alt[ $tk ] ) && ! array_intersect_key( $alt, array_flip( array( $k . '_morgen', $k . '_mittag', $k . '_abend', $k . '_ganz' ) ) ) ) { $x['f'][ $tk ] = $alt[ $tk ]; }
+		foreach ( $alle_sl as $sk ) {
+			if ( isset( $x['f'][ $k . '_' . $sk ] ) ) {
+				$vals[] = $x['f'][ $k . '_' . $sk ]; if ( 'chips' === $typ ) {
+					$alle = array_merge( $alle, (array) $x['f'][ $k . '_' . $sk ] );
+				}
+			}
+		}
+		if ( $vals ) {
+			$x['f'][ $tk ] = 'skala' === $typ ? (int) round( array_sum( $vals ) / count( $vals ) ) : ( 'chips' === $typ ? array_values( array_unique( $alle ) ) : implode( "\n",
+				$vals ) );
+		}
+		elseif ( isset( $alt[ $tk ] ) && ! mxtb_feld_leer( $typ, $alt[ $tk ] ) && ! array_intersect_key( $alt, array_flip( array( $k
+			. '_morgen', $k . '_mittag', $k . '_abend', $k . '_ganz' ) ) ) ) {
+			$x['f'][ $tk ] = $alt[ $tk ];
+		}
 	}
 	// Mahlzeiten (je Zeile Text und Stichworte), abgeleitet: Stichworte des Tages
 	if ( mxtb_ein( 'ernaehrung', $s ) ) {
-		$liste = $fe['ern_tags'][2] ?? array(); $m = array(); $alle = array(); $leer = true; $nw = array(); $lr = mxtb_liste( 'ern_reakt', $fe['ern_reakt'][2] ?? array() ); $nwr = array(); $alle_r = array();
+		$liste = $fe['ern_tags'][2] ?? array(); $m = array(); $alle = array(); $leer = true; $nw = array(); $lr = mxtb_liste( 'ern_reakt',
+			$fe['ern_reakt'][2] ?? array() ); $nwr = array(); $alle_r = array();
 		$mlp = isset( $_POST['ml'] ) && is_array( $_POST['ml'] ) ? array_slice( $_POST['ml'], 0, 40, true ) : array();
-		$zahl = function ( $v, $mx ) { $v = str_replace( ',', '.', trim( (string) wp_unslash( $v ) ) ); if ( '' === $v || ! is_numeric( $v ) ) { return ''; } $v = round( max( 0, min( $mx, (float) $v ) ), 1 ); return $v > 0 ? $v : ''; };
+		$zahl = function ( $v, $mx ) {
+			$v = str_replace( ',', '.', trim( (string) wp_unslash( $v ) ) ); if ( '' === $v || ! is_numeric( $v ) ) {
+				return '';
+			}
+			$v = round( max( 0, min( $mx, (float) $v ) ), 1 ); return $v > 0 ? $v : '';
+		};
 		$nm_k = array(); $sn = 0;
 		foreach ( $mlp as $z ) {
 			if ( ! is_array( $z ) ) { continue; } $k = max( 0, min( 3, (int) ( $z['k'] ?? 0 ) ) );
 			$tx = mb_substr( mxtb_post_text( $z['tx'] ?? '' ), 0, 300 ); $an = mxtb_liste_aus_text( wp_unslash( $z['an'] ?? '' ), 6 ); $t = array();
 			foreach ( $an as $w ) { if ( ! in_array( $w, $liste, true ) ) { $liste[] = $w; $nw[] = $w; } }
-			foreach ( (array) ( $z['t'] ?? array() ) as $r ) { $r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $liste, true ) && ! in_array( $r, $t, true ) ) { $t[] = $r; } }
+			foreach ( (array) ( $z['t'] ?? array() ) as $r ) {
+				$r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $liste, true ) && ! in_array( $r, $t, true ) ) {
+					$t[] = $r;
+				}
+			}
 			foreach ( $an as $w ) { if ( ! in_array( $w, $t, true ) ) { $t[] = $w; } }
 			$ran = mxtb_liste_aus_text( wp_unslash( $z['ran'] ?? '' ), 6 ); $rr = array();
 			foreach ( $ran as $w ) { if ( ! in_array( $w, $lr, true ) ) { $lr[] = $w; $nwr[] = $w; } }
-			foreach ( (array) ( $z['r'] ?? array() ) as $r ) { $r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $lr, true ) && ! in_array( $r, $rr, true ) ) { $rr[] = $r; } }
+			foreach ( (array) ( $z['r'] ?? array() ) as $r ) {
+				$r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $lr, true ) && ! in_array( $r, $rr, true ) ) {
+					$rr[] = $r;
+				}
+			}
 			foreach ( $ran as $w ) { if ( ! in_array( $w, $rr, true ) ) { $rr[] = $w; } }
-			$it = array( 'k' => $k, 'tx' => $tx, 't' => $t, 'r' => $rr, 'z' => in_array( $z['z'] ?? '', array( 'morgen', 'mittag', 'abend' ), true ) ? $z['z'] : mxtb_k_slot( $k ) );
-			foreach ( array( 'kc' => 9999, 'kh' => 999, 'ep' => 999, 'fe' => 999 ) as $nk => $mx ) { $nv = $zahl( $z[ $nk ] ?? '', $mx ); if ( '' !== $nv ) { $it[ $nk ] = $nv; } }
-			if ( 3 !== $k ) { $ia = array(); foreach ( array( 'xp', 'xk', 'xu', 'xf', 'xs' ) as $nk ) { $li = mxtb_liste_aus_text( wp_unslash( $z[ $nk ] ?? '' ), 12 ); if ( $li ) { $it[ $nk ] = $li; $ia = array_merge( $ia, $li ); } } if ( $ia ) { $it['tx'] = mb_substr( implode( ', ', $ia ), 0, 300 ); } } // Gesamttext aus den Gruppen für Verlauf und Export
+			$it = array( 'k' => $k, 'tx' => $tx, 't' => $t, 'r' => $rr, 'z' => in_array( $z['z'] ?? '', array( 'morgen', 'mittag', 'abend' ),
+				true ) ? $z['z'] : mxtb_k_slot( $k ) );
+			foreach ( array( 'kc' => 9999, 'kh' => 999, 'ep' => 999, 'fe' => 999 ) as $nk => $mx ) {
+				$nv = $zahl( $z[ $nk ] ?? '', $mx ); if ( '' !== $nv ) {
+					$it[ $nk ] = $nv;
+				}
+			}
+			if ( 3 !== $k ) {
+				$ia = array(); foreach ( array( 'xp', 'xk', 'xu', 'xf', 'xs' ) as $nk ) {
+					$li = mxtb_liste_aus_text( wp_unslash( $z[ $nk ] ?? '' ), 12 ); if ( $li ) {
+						$it[ $nk ] = $li; $ia = array_merge( $ia, $li );
+					}
+				}
+				if ( $ia ) {
+					$it['tx'] = mb_substr( implode( ', ', $ia ), 0, 300 );
+				}
+			}
+			// Gesamttext aus den Gruppen für Verlauf und Export
 			if ( '' === $it['tx'] && ! $t && ! $rr && count( $it ) <= 5 ) { continue; }
 			$leer = false; $m[] = $it; $alle = array_merge( $alle, $t ); $alle_r = array_merge( $alle_r, $rr );
 			if ( 3 === $k ) { $sn++; } else { $nm_k[] = 1; }
 		}
 		if ( ! $leer ) {
-			$x['f']['ern_m'] = $m; $alle = array_values( array_unique( $alle ) ); if ( $alle ) { $x['f']['ern_tags'] = $alle; } $alle_r = array_values( array_unique( $alle_r ) ); if ( $alle_r ) { $x['f']['ern_reakt'] = $alle_r; }
+			$x['f']['ern_m'] = $m; $alle = array_values( array_unique( $alle ) ); if ( $alle ) {
+				$x['f']['ern_tags'] = $alle;
+			}
+			$alle_r = array_values( array_unique( $alle_r ) ); if ( $alle_r ) {
+				$x['f']['ern_reakt'] = $alle_r;
+			}
 			$na = min( 3, count( $nm_k ) ); if ( $na > 0 ) { $x['f']['ern_anz'] = 1 === $na ? '1 Mahlzeit' : $na . ' Mahlzeiten'; }
 			$x['f']['ern_snack'] = 0 === $sn ? 'Keine Snacks' : ( 1 === $sn ? '1 Snack' : ( 2 === $sn ? '2 Snacks' : '3 oder mehr Snacks' ) );
 		}
@@ -1019,7 +1603,12 @@ add_action( 'admin_post_mxtb_save', function () {
 			$liste = mxtb_mittel_liste( $k, $s ); $an = mxtb_liste_aus_text( wp_unslash( $_POST['mz_an'][ $k ] ?? '' ), 6 ); $t = array(); $nw = array();
 			foreach ( $an as $w ) { if ( ! in_array( $w, $liste, true ) ) { $nw[] = $w; } }
 			$gueltig = array_merge( $liste, $nw );
-			foreach ( (array) ( $_POST['mz'][ $k ] ?? array() ) as $r ) { $r = sanitize_text_field( wp_unslash( $r ) ); if ( ! in_array( $r, $t, true ) && ( in_array( $r, $gueltig, true ) || in_array( $r, (array) ( $x_alt[ $k ] ?? array() ), true ) ) ) { $t[] = $r; } }
+			foreach ( (array) ( $_POST['mz'][ $k ] ?? array() ) as $r ) {
+				$r = sanitize_text_field( wp_unslash( $r ) ); if ( ! in_array( $r, $t, true ) && ( in_array( $r, $gueltig, true ) || in_array( $r,
+					(array) ( $x_alt[ $k ] ?? array() ), true ) ) ) {
+					$t[] = $r;
+				}
+			}
 			foreach ( $an as $w ) { if ( ! in_array( $w, $t, true ) ) { $t[] = $w; } }
 			if ( $t ) { $mz[ $k ] = $t; $alle = array_merge( $alle, $t ); }
 			if ( $nw ) { $s['mzl'][ $k ] = array_slice( array_values( array_unique( array_merge( $liste, $nw ) ) ), 0, 60 ); }
@@ -1028,11 +1617,26 @@ add_action( 'admin_post_mxtb_save', function () {
 	}
 	if ( mxtb_ein( 'sport', $s ) ) {
 		$spp = isset( $_POST['sp'] ) && is_array( $_POST['sp'] ) ? array_slice( $_POST['sp'], 0, 12, true ) : array(); $sm = array(); $sa = array(); $spn = array();
-		$zl = function ( $v, $mx ) { $v = str_replace( ',', '.', trim( (string) wp_unslash( $v ) ) ); if ( '' === $v || ! is_numeric( $v ) ) { return 0; } return (int) round( max( 0, min( $mx, (float) $v ) ) ); };
+		$zl = function ( $v, $mx ) {
+			$v = str_replace( ',', '.', trim( (string) wp_unslash( $v ) ) ); if ( '' === $v || ! is_numeric( $v ) ) {
+				return 0;
+			}
+			return (int) round( max( 0, min( $mx, (float) $v ) ) );
+		};
 		foreach ( $spp as $z ) {
-			if ( ! is_array( $z ) ) { continue; } $a = mb_substr( trim( sanitize_text_field( wp_unslash( $z['a'] ?? '' ) ) ), 0, 60 ); $mi = $zl( $z['m'] ?? '', 1440 ); $kc = $zl( $z['kc'] ?? '', 9999 ); $nt = mb_substr( trim( sanitize_text_field( wp_unslash( $z['nt'] ?? '' ) ) ), 0, 200 );
+			if ( ! is_array( $z ) ) {
+				continue;
+			}
+			$a = mb_substr( trim( sanitize_text_field( wp_unslash( $z['a'] ?? '' ) ) ), 0, 60 ); $mi = $zl( $z['m'] ?? '', 1440 ); $kc = $zl( $z['kc'] ?? '',
+				9999 ); $nt = mb_substr( trim( sanitize_text_field( wp_unslash( $z['nt'] ?? '' ) ) ), 0, 200 );
 			if ( '' === $a && ! $mi && ! $kc ) { continue; } if ( '' === $a ) { $a = 'Sport'; }
-			$sm[] = array( 'a' => $a, 'm' => $mi, 'kc' => $kc, 'nt' => $nt, 'z' => in_array( $z['z'] ?? '', array( 'morgen', 'mittag', 'abend' ), true ) ? $z['z'] : 'mittag' ); if ( ! in_array( $a, $sa, true ) ) { $sa[] = $a; } if ( isset( $fe['sp_art'] ) && ! in_array( $a, $fe['sp_art'][2], true ) && ! in_array( $a, $spn, true ) && 'Sport' !== $a ) { $spn[] = $a; }
+			$sm[] = array( 'a' => $a, 'm' => $mi, 'kc' => $kc, 'nt' => $nt, 'z' => in_array( $z['z'] ?? '', array( 'morgen', 'mittag', 'abend' ),
+				true ) ? $z['z'] : 'mittag' ); if ( ! in_array( $a, $sa, true ) ) {
+				$sa[] = $a;
+			}
+			if ( isset( $fe['sp_art'] ) && ! in_array( $a, $fe['sp_art'][2], true ) && ! in_array( $a, $spn, true ) && 'Sport' !== $a ) {
+				$spn[] = $a;
+			}
 		}
 		if ( $sm ) { $x['f']['sp_m'] = $sm; $x['f']['sp_art'] = $sa; }
 		if ( $spn ) { mxtb_liste_erweitern( $s, 'sp_art', $fe['sp_art'][2] ?? array(), $spn ); }
@@ -1044,11 +1648,24 @@ add_action( 'admin_post_mxtb_save', function () {
 			$c = isset( $pp[ mxtb_pr_key( $nm ) ] ) ? max( 0, min( 999, (int) $pp[ mxtb_pr_key( $nm ) ] ) ) : 0;
 			if ( $c > 0 ) { $pn[ $nm ] = $c; } if ( $c >= $g && ! in_array( $nm, $pt, true ) ) { $pt[] = $nm; }
 		}
-		foreach ( mxtb_pr_auto_werte( $s, $d ) as $w ) { if ( $w['n'] > 0 ) { $pn[ $w['name'] ] = $w['n']; } if ( ( $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0 ) && ! in_array( $w['name'], $pt, true ) ) { $pt[] = $w['name']; } }
+		foreach ( mxtb_pr_auto_werte( $s, $d ) as $w ) {
+			if ( $w['n'] > 0 ) {
+				$pn[ $w['name'] ] = $w['n'];
+			}
+			if ( ( $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0 ) && ! in_array( $w['name'], $pt, true ) ) {
+				$pt[] = $w['name'];
+			}
+		}
 		if ( $pt ) { $x['f']['pr_tun'] = array_values( $pt ); } if ( $pn ) { $x['f']['pr_n'] = $pn; }
 	}
 	foreach ( $neuw as $k => $w ) {
-		if ( 0 === strpos( $k, 'e_' ) ) { foreach ( $s['eigene'] as $i => $ei ) { if ( 'e_' . $ei['id'] === $k ) { $s['eigene'][ $i ]['opt'] = array_slice( array_values( array_unique( array_merge( $ei['opt'], $w ) ) ), 0, 60 ); } } }
+		if ( 0 === strpos( $k, 'e_' ) ) {
+			foreach ( $s['eigene'] as $i => $ei ) {
+				if ( 'e_' . $ei['id'] === $k ) {
+					$s['eigene'][ $i ]['opt'] = array_slice( array_values( array_unique( array_merge( $ei['opt'], $w ) ) ), 0, 60 );
+				}
+			}
+		}
 		else { mxtb_liste_erweitern( $s, $k, $fe[ $k ][2] ?? mxtb_liste( $k, 'gf_tags' === $k ? mxtb_gf_std() : array(), $s ), $w ); }
 	}
 	$zy_post = false;
@@ -1063,7 +1680,10 @@ add_action( 'admin_post_mxtb_save', function () {
 	$e = mxtb_eintraege();
 	if ( empty( $x['trig'] ) && ! empty( $e[ $d ]['trig'] ) ) { $x['trig'] = $e[ $d ]['trig']; } // Trigger gehören jetzt in Aspekte, hier bleiben sie erhalten
 	if ( ! $x['st'] && ! $x['en'] && '' === $x['tx'] && ! $x['f'] && empty( $x['trig'] ) ) {
-		if ( $zy_post || in_array( $d, $s['zyk'], true ) || in_array( $d, $s['ov'], true ) || in_array( $d, $s['pe'], true ) || in_array( $d, $s['in'], true ) ) { mxtb_save_fertig( $d, 'ok', array( 'd' => $d, 'tm' => 'ok', 'p' => mxtb_p() ) ); }
+		if ( $zy_post || in_array( $d, $s['zyk'], true ) || in_array( $d, $s['ov'], true ) || in_array( $d, $s['pe'], true ) || in_array( $d,
+			$s['in'], true ) ) {
+			mxtb_save_fertig( $d, 'ok', array( 'd' => $d, 'tm' => 'ok', 'p' => mxtb_p() ) );
+		}
 		mxtb_save_fertig( $d, 'leer', array( 'd' => $d, 'tm' => 'leer' ) );
 	}
 	$e[ $d ] = $x; mxtb_eintraege_save( $e );
@@ -1087,7 +1707,8 @@ function mxtb_tx_aendern( $modus ) {
 	$x['txl'] = $neu; mxtb_tx_sync( $x );
 	if ( ! $x['tx'] && empty( $x['st'] ) && empty( $x['en'] ) && empty( $x['f'] ) && empty( $x['trig'] ) ) { unset( $e[ $d ] ); } else { $e[ $d ] = $x; }
 	mxtb_eintraege_save( $e );
-	mxtb_save_fertig( $d, 'edit' === $modus ? 'txedit' : 'txweg', array( 'd' => $d, 'tm' => 'edit' === $modus ? 'txedit' : 'txweg', 'p' => 'tag' ), '#mxtb-tl', true );
+	mxtb_save_fertig( $d, 'edit' === $modus ? 'txedit' : 'txweg', array( 'd' => $d, 'tm' => 'edit' === $modus ? 'txedit' : 'txweg', 'p' => 'tag' ),
+		'#mxtb-tl', true );
 }
 add_action( 'admin_post_mxtb_tx_edit', function () { mxtb_tx_aendern( 'edit' ); } );
 add_action( 'admin_post_mxtb_tx_del', function () { mxtb_tx_aendern( 'del' ); } );
@@ -1097,31 +1718,48 @@ function mxtb_tx_liste( $d, $x, $p0 ) {
 	$o = '<div id="mxtb-tl" class="mxtb-tl" style="display:' . ( 'tag' === $p0 ? 'block' : 'none' ) . '">';
 	if ( ! $l ) { return $o . '</div>'; }
 	$au = esc_url( admin_url( 'admin-post.php' ) ); $nonce = wp_nonce_field( 'mxtb', '_wpnonce', true, false );
-	$kopf_f = function ( $akt, $id ) use ( $au, $nonce, $d ) { return '<form method="post" action="' . $au . '"><input type="hidden" name="action" value="' . $akt . '">' . $nonce . '<input type="hidden" name="d" value="' . esc_attr( $d ) . '"><input type="hidden" name="id" value="' . esc_attr( $id ) . '">'; };
+	$kopf_f = function ( $akt, $id ) use ( $au, $nonce, $d ) {
+		return '<form method="post" action="' . $au . '"><input type="hidden" name="action" value="' . $akt . '">' . $nonce
+			. '<input type="hidden" name="d" value="' . esc_attr( $d ) . '"><input type="hidden" name="id" value="' . esc_attr( $id )
+			. '">';
+	};
 	$o .= '<h3 class="mxtb-tlh">📖 Meine Einträge vom ' . esc_html( date_i18n( 'j. F', strtotime( $d . ' 12:00' ) ) ) . '</h3>';
 	foreach ( $l as $en ) {
 		if ( ! is_array( $en ) ) { continue; } $id = (string) ( $en['id'] ?? '' ); $ts = (int) ( $en['ts'] ?? 0 );
 		$zeit = $ts ? date_i18n( 'H:i', $ts ) . ' Uhr' : 'Eintrag'; $geaendert = ! empty( $en['bs'] ) ? ' · bearbeitet' : '';
 		$tags = ( ! empty( $en['alma'] ) ? '<span class="mxtb-tlb">🦋 Alma</span>' : '' ) . ( ! empty( $en['luna'] ) ? '<span class="mxtb-tlb">🌙 Luna</span>' : '' );
-		$o .= '<div class="mxtb-te"><div class="mxtb-tv"><div class="mxtb-tk2"><b>' . esc_html( $zeit . $geaendert ) . '</b>' . $tags . '</div><p class="mxtb-tt">' . nl2br( esc_html( (string) $en['tx'] ) ) . '</p>'
+		$o .= '<div class="mxtb-te"><div class="mxtb-tv"><div class="mxtb-tk2"><b>' . esc_html( $zeit . $geaendert )
+			. '</b>' . $tags . '</div><p class="mxtb-tt">' . nl2br( esc_html( (string) $en['tx'] ) ) . '</p>'
 			. '<div class="mxtb-ta"><button type="button" class="mxtb-tb" data-a="edit">✏️ Bearbeiten</button><button type="button" class="mxtb-tb mxtb-tbd" data-a="del">🗑 Löschen</button></div>'
 			. '<div class="mxtb-tq" style="display:none">' . $kopf_f( 'mxtb_tx_del', $id ) . '<span>Diesen Eintrag wirklich löschen?</span><button class="mxtb-tb mxtb-tbd">Ja, löschen</button><button type="button" class="mxtb-tb" data-a="zu">Abbrechen</button></form></div></div>'
-			. '<div class="mxtb-tf" style="display:none">' . $kopf_f( 'mxtb_tx_edit', $id ) . '<textarea name="tx" style="min-height:160px;width:100%">' . esc_textarea( (string) $en['tx'] ) . '</textarea>'
-			. '<div class="mxk-small mxal-c"><label><input type="checkbox" name="alma" value="1"' . ( ! empty( $en['alma'] ) ? ' checked' : '' ) . '> 🦋 mit Alma teilen</label><label><input type="checkbox" name="luna" value="1"' . ( ! empty( $en['luna'] ) ? ' checked' : '' ) . '> 🌙 mit Luna teilen</label></div>'
+			. '<div class="mxtb-tf" style="display:none">' . $kopf_f( 'mxtb_tx_edit', $id ) . '<textarea name="tx" style="min-height:160px;width:100%">'
+				. esc_textarea( (string) $en['tx'] ) . '</textarea>'
+			. '<div class="mxk-small mxal-c"><label><input type="checkbox" name="alma" value="1"' . ( ! empty( $en['alma'] ) ? ' checked' : '' )
+				. '> 🦋 mit Alma teilen</label><label><input type="checkbox" name="luna" value="1"' . ( ! empty( $en['luna'] ) ? ' checked' : '' )
+				. '> 🌙 mit Luna teilen</label></div>'
 			. '<div class="mxtb-ta"><button class="mxk-btn">Speichern</button><button type="button" class="mxtb-tb" data-a="zu">Abbrechen</button></div></form></div></div>';
 	}
 	$o .= '</div><script>(function(){var w=document.getElementById("mxtb-tl");if(!w)return;w.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-a]"):null;if(!b)return;var c=b.closest(".mxtb-te"),v=c.querySelector(".mxtb-tv"),f=c.querySelector(".mxtb-tf"),q=c.querySelector(".mxtb-tq"),a=b.getAttribute("data-a");if(a==="edit"){v.style.display="none";f.style.display="block";var t=f.querySelector("textarea");if(t)t.focus()}else if(a==="del"){q.style.display="flex"}else{v.style.display="block";f.style.display="none";q.style.display="none"}})})();</script>';
 	return $o;
 }
 add_action( 'admin_post_mxtb_del', function () {
-	mxtb_post_ok(); $d = mxtb_datum( $_POST['d'] ?? '' ); $e = mxtb_eintraege(); $tk = $e[ $d ]['trig'] ?? array(); unset( $e[ $d ] ); if ( $tk ) { $e[ $d ] = array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => array(), 'trig' => $tk, 'ts' => current_time( 'timestamp' ) ); } mxtb_eintraege_save( $e ); mxtb_back( array( 'v' => 'verlauf', 'tm' => 'weg' ) );
+	mxtb_post_ok(); $d = mxtb_datum( $_POST['d'] ?? '' ); $e = mxtb_eintraege(); $tk = $e[ $d ]['trig'] ?? array(); unset( $e[ $d ] ); if ( $tk ) {
+		$e[ $d ] = array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => array(), 'trig' => $tk, 'ts' => current_time( 'timestamp' ) );
+	}
+	mxtb_eintraege_save( $e ); mxtb_back( array( 'v' => 'verlauf', 'tm' => 'weg' ) );
 } );
 add_action( 'admin_post_mxtb_einst', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $bs = mxtb_bausteine(); $an = array();
 	$gew = array_map( 'sanitize_key', (array) ( $_POST['an'] ?? array() ) );
 	foreach ( array_keys( $bs ) as $bid ) { if ( in_array( $bid, $gew, true ) ) { $an[] = $bid; } }
 	$alt_pr = mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ); $s['an'] = $an; $l = array();
-	foreach ( $bs as $bid => $b ) { foreach ( $b[3] as $k => $fl ) { if ( isset( $fl[2] ) && isset( $_POST[ 'l_' . $k ] ) ) { $l[ $k ] = mxtb_liste_aus_text( wp_unslash( $_POST[ 'l_' . $k ] ), 60 ); } } }
+	foreach ( $bs as $bid => $b ) {
+		foreach ( $b[3] as $k => $fl ) {
+			if ( isset( $fl[2] ) && isset( $_POST[ 'l_' . $k ] ) ) {
+				$l[ $k ] = mxtb_liste_aus_text( wp_unslash( $_POST[ 'l_' . $k ] ), 60 );
+			}
+		}
+	}
 	$s['l'] = $l;
 	if ( isset( $_POST['pr_set'] ) ) {
 		$neu = array(); $ren = array(); $prn = (array) ( $_POST['prn'] ?? array() ); $prd = (array) ( $_POST['prd'] ?? array() ); $pg = (array) ( $_POST['prg'] ?? array() );
@@ -1135,10 +1773,16 @@ add_action( 'admin_post_mxtb_einst', function () {
 		foreach ( $ren as $alt => $nw ) { $g = (int) ( $pg[ mxtb_pr_key( $alt ) ] ?? 0 ); if ( $g >= 2 && $g <= 99 ) { $prx[ $nw ] = $g; } }
 		$s['prx'] = $prx;
 	}
-	if ( isset( $_POST['auto_set'] ) ) { $s['auto'] = array_values( array_intersect( array_keys( mxtb_pr_auto_alle() ), array_map( 'sanitize_key', (array) ( $_POST['auto'] ?? array() ) ) ) ); }
+	if ( isset( $_POST['auto_set'] ) ) {
+		$s['auto'] = array_values( array_intersect( array_keys( mxtb_pr_auto_alle() ), array_map( 'sanitize_key', (array) ( $_POST['auto'] ?? array() ) ) ) );
+	}
 	if ( ! isset( $_POST['pr_set'] ) && isset( $_POST['prg'] ) && is_array( $_POST['prg'] ) ) {
 		$prx = array(); $pg = $_POST['prg'];
-		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) { $g = (int) ( $pg[ mxtb_pr_key( $nm ) ] ?? 0 ); if ( $g >= 2 && $g <= 99 ) { $prx[ $nm ] = $g; } }
+		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) {
+			$g = (int) ( $pg[ mxtb_pr_key( $nm ) ] ?? 0 ); if ( $g >= 2 && $g <= 99 ) {
+				$prx[ $nm ] = $g;
+			}
+		}
 		$s['prx'] = $prx;
 	}
 	$eig = array();
@@ -1149,12 +1793,28 @@ add_action( 'admin_post_mxtb_einst', function () {
 		if ( '' !== $e['name'] ) { $eig[] = $e; }
 	}
 	$neu = trim( sanitize_text_field( wp_unslash( $_POST['neu_name'] ?? '' ) ) );
-	if ( '' !== $neu ) { $eig[] = array( 'id' => substr( md5( $neu . microtime() ), 0, 6 ), 'name' => mb_substr( $neu, 0, 60 ), 'opt' => mxtb_liste_aus_text( wp_unslash( $_POST['neu_opt'] ?? '' ), 60 ) ); }
+	if ( '' !== $neu ) {
+		$eig[] = array( 'id' => substr( md5( $neu . microtime() ), 0, 6 ), 'name' => mb_substr( $neu, 0, 60 ), 'opt' => mxtb_liste_aus_text( wp_unslash( $_POST['neu_opt'] ?? '' ),
+			60 ) );
+	}
 	$s['eigene'] = array_slice( $eig, 0, 12 );
 	$gz = array_map( 'sanitize_key', (array) ( $_POST['mz'] ?? array() ) ); $mz = array();
 	foreach ( array_keys( mxtb_zeiten() ) as $k ) { if ( in_array( $k, $gz, true ) ) { $mz[] = $k; } } $s['mz'] = $mz;
-	foreach ( array_keys( mxtb_zeiten() ) as $k ) { if ( in_array( $k, $s['mz'], true ) && isset( $_POST[ 'mzl_' . $k ] ) ) { $s['mzl'][ $k ] = mxtb_liste_aus_text( wp_unslash( $_POST[ 'mzl_' . $k ] ), 60 ); } }
-	foreach ( array( 'zyk_text' => 'zyk', 'pe_text' => 'pe', 'ov_text' => 'ov' ) as $pk => $sk ) { if ( isset( $_POST[ $pk ] ) ) { $z = array(); foreach ( preg_split( '/[\s,;]+/', (string) wp_unslash( $_POST[ $pk ] ) ) as $dd ) { if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dd ) && strtotime( $dd ) ) { $z[] = $dd; } } sort( $z ); $s[ $sk ] = array_values( array_unique( $z ) ); } }
+	foreach ( array_keys( mxtb_zeiten() ) as $k ) {
+		if ( in_array( $k, $s['mz'], true ) && isset( $_POST[ 'mzl_' . $k ] ) ) {
+			$s['mzl'][ $k ] = mxtb_liste_aus_text( wp_unslash( $_POST[ 'mzl_' . $k ] ), 60 );
+		}
+	}
+	foreach ( array( 'zyk_text' => 'zyk', 'pe_text' => 'pe', 'ov_text' => 'ov' ) as $pk => $sk ) {
+		if ( isset( $_POST[ $pk ] ) ) {
+			$z = array(); foreach ( preg_split( '/[\s,;]+/', (string) wp_unslash( $_POST[ $pk ] ) ) as $dd ) {
+				if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $dd ) && strtotime( $dd ) ) {
+					$z[] = $dd;
+				}
+			}
+			sort( $z ); $s[ $sk ] = array_values( array_unique( $z ) );
+		}
+	}
 	if ( isset( $_POST['zyk_len'] ) ) { $zv = (int) $_POST['zyk_len']; $s['zl'] = ( $zv >= 21 && $zv <= 45 ) ? $zv : 0; }
 	mxtb_set_save( $s ); mxtb_back( array( 'v' => 'einst', 'tm' => 'einst' ) );
 } );
@@ -1165,60 +1825,136 @@ function mxtb_tag_text( $x, $fe, $s, $d ) {
 	if ( ! empty( $x['tx'] ) ) { $o .= $x['tx'] . "\n"; }
 	foreach ( $x['f'] ?? array() as $k => $v ) {
 		if ( 'sp_m' === $k ) { foreach ( (array) $v as $z ) { $o .= 'Sport: ' . mxtb_sp_text( $z ) . "\n"; } continue; }
-		if ( 'ern_m' === $k ) { foreach ( $v as $i => $m ) { if ( '' !== $m['tx'] || $m['t'] || ! empty( $m['r'] ) || mxtb_nw_text( $m ) ) { $o .= mxtb_ml_name( $m, $i ) . ': ' . mxtb_ern_text( $m ) . ( $m['t'] ? ' [' . implode( ', ', $m['t'] ) . ']' : '' ) . ( ! empty( $m['r'] ) ? ' → Körper: ' . implode( ', ', $m['r'] ) : '' ) . "\n"; } } continue; }
-		if ( 'pr_n' === $k ) { $z = array(); foreach ( (array) $v as $nm => $c ) { $z[] = $nm . ' ' . (int) $c . ( ! empty( $s['prx'][ $nm ] ) ? '/' . (int) $s['prx'][ $nm ] : '' ); } if ( $z ) { $o .= 'Gezählt: ' . implode( ', ', $z ) . "\n"; } continue; }
+		if ( 'ern_m' === $k ) {
+			foreach ( $v as $i => $m ) {
+				if ( '' !== $m['tx'] || $m['t'] || ! empty( $m['r'] ) || mxtb_nw_text( $m ) ) {
+					$o .= mxtb_ml_name( $m, $i ) . ': ' . mxtb_ern_text( $m ) . ( $m['t'] ? ' [' . implode( ', ', $m['t'] ) . ']' : '' )
+						. ( ! empty( $m['r'] ) ? ' → Körper: ' . implode( ', ', $m['r'] ) : '' ) . "\n";
+				}
+			}
+			continue;
+		}
+		if ( 'pr_n' === $k ) {
+			$z = array();
+			foreach ( (array) $v as $nm => $c ) {
+				$z[] = $nm . ' ' . (int) $c . ( ! empty( $s['prx'][ $nm ] ) ? '/' . (int) $s['prx'][ $nm ] : '' );
+			}
+			if ( $z ) {
+				$o .= 'Gezählt: ' . implode( ', ', $z ) . "\n";
+			}
+			continue;
+		}
 		if ( 'mi_z' === $k ) { foreach ( $v as $zk => $t ) { $o .= ( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . implode( ', ', $t ) . "\n"; } continue; }
-		if ( in_array( $k, array( 'ern_tags', 'sp_art', 'mi_tags', 'ern_was', 'tr_was', 'tr_ausl', 'tr_reakt', 'tr_dar', 'tr_st' ), true ) || ! isset( $fe[ $k ] ) ) { continue; }
+		if ( in_array( $k, array( 'ern_tags', 'sp_art', 'mi_tags', 'ern_was', 'tr_was', 'tr_ausl', 'tr_reakt', 'tr_dar', 'tr_st' ), true ) || ! isset( $fe[ $k ] ) ) {
+			continue;
+		}
 		$o .= $fe[ $k ][1] . ': ' . ( is_array( $v ) ? implode( ', ', $v ) : $v ) . "\n";
 	}
-	foreach ( $x['trig'] ?? array() as $t ) { $o .= 'Trigger' . ( $t['z'] ? ' um ' . $t['z'] : '' ) . ( $t['a'] ? ' (' . implode( ', ', $t['a'] ) . ')' : '' ) . ( $t['st'] ? ', Stärke ' . $t['st'] . '/5' : '' ) . ': ' . implode( ' | ', array_filter( array( $t['was'], 'Reaktion: ' . $t['re'], 'Darunter: ' . $t['da'] ), function ( $q ) { return ! in_array( $q, array( '', 'Reaktion: ', 'Darunter: ' ), true ); } ) ) . "\n"; }
+	foreach ( $x['trig'] ?? array() as $t ) {
+		$o .= 'Trigger' . ( $t['z'] ? ' um ' . $t['z'] : '' ) . ( $t['a'] ? ' (' . implode( ', ', $t['a'] ) . ')' : '' )
+			. ( $t['st'] ? ', Stärke ' . $t['st'] . '/5' : '' ) . ': ' . implode( ' | ', array_filter( array( $t['was'], 'Reaktion: '
+			. $t['re'], 'Darunter: ' . $t['da'] ), function ( $q ) {
+			return ! in_array( $q, array( '', 'Reaktion: ', 'Darunter: ' ), true );
+		} ) ) . "\n";
+	}
 	return $o;
 }
 add_action( 'admin_post_mxtb_export', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $fe = mxtb_felder( $s ); $o = "Mein privates Tagebuch\n======================\n\n";
 	$e = mxtb_eintraege(); krsort( $e );
 	foreach ( $e as $d => $x ) { $o .= '## ' . wp_date( 'j.n.Y', strtotime( $d . ' 12:00' ) ) . "\n" . mxtb_tag_text( $x, $fe, $s, $d ) . "\n"; }
-	nocache_headers(); header( 'Content-Type: text/plain; charset=utf-8' ); header( 'Content-Disposition: attachment; filename="privates-tagebuch-' . gmdate( 'Y-m-d' ) . '.txt"' ); echo $o; exit;
+	nocache_headers(); header( 'Content-Type: text/plain; charset=utf-8' ); header( 'Content-Disposition: attachment; filename="privates-tagebuch-'
+		. gmdate( 'Y-m-d' ) . '.txt"' ); echo $o; exit;
 } );
 
 function mxtb_einstellungen() {
-	$s = mxtb_set(); $bs = mxtb_bausteine(); $act = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_einst">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false );
+	$s = mxtb_set();
+	$bs = mxtb_bausteine();
+	$act = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_einst">'
+		. wp_nonce_field( 'mxtb', '_wpnonce', true, false );
 	$i = '<p class="mxk-small">Hake an, was in deinem Eintrag erscheinen soll. Bereits eingetragene Daten bleiben erhalten, auch wenn du einen Baustein ausschaltest.</p><div class="mxtb-chk">';
-	foreach ( $bs as $bid => $b ) { if ( 'trigger' === $bid || 'gefuehle' === $bid ) { continue; } $i .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $bid ) . '"' . ( in_array( $bid, $s['an'], true ) ? ' checked' : '' ) . '><span><b>' . $b[0] . ' ' . esc_html( $b[1] ) . '</b><br><small>' . esc_html( $b[2] ) . '</small></span></label>'; }
-	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bausteine', 's' => 'Was in deinem Eintrag erscheint', 'h' => $i . '</div>' ) ); // Logbuch-Einstellungen als Kacheln
+	foreach ( $bs as $bid => $b ) {
+		if ( 'trigger' === $bid || 'gefuehle' === $bid ) {
+			continue;
+		}
+		$i .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $bid ) . '"' . ( in_array( $bid, $s['an'], true ) ? ' checked' : '' )
+			. '><span><b>' . $b[0] . ' ' . esc_html( $b[1] ) . '</b><br><small>' . esc_html( $b[2] ) . '</small></span></label>';
+	}
+	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bausteine', 's' => 'Was in deinem Eintrag erscheint', 'h' => $i
+		. '</div>' ) ); // Logbuch-Einstellungen als Kacheln
 	$i = '<p class="mxk-small">Hake die Zeiten an, zu denen du etwas nimmst. Direkt darunter erscheint für jede angehakte Zeit ein Feld, in das du schreibst, was du dann nimmst (mit Komma getrennt, zum Beispiel „Magnesium, Vitamin D“). Jede Zeit hat ihre eigene Liste. Keine Zeit ist vorausgewählt. Danach unten auf „Einstellungen speichern“ tippen.</p><div id="mxtb-zt-wrap"><div class="mxtb-chk">';
-	foreach ( mxtb_zeiten() as $k => $nm ) { $i .= '<label><input type="checkbox" name="mz[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $s['mz'], true ) ? ' checked' : '' ) . '>' . esc_html( $nm ) . '</label>'; }
+	foreach ( mxtb_zeiten() as $k => $nm ) {
+		$i .= '<label><input type="checkbox" name="mz[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $s['mz'], true ) ? ' checked' : '' )
+			. '>' . esc_html( $nm ) . '</label>';
+	}
 	$i .= '</div>';
-	foreach ( mxtb_zeiten() as $k => $nm ) { $i .= '<div id="mxtb-mzw-' . esc_attr( $k ) . '"><label class="mxtb-l" for="mxtb-mzl-' . esc_attr( $k ) . '">' . esc_html( $nm ) . ': was nehme ich?</label><textarea id="mxtb-mzl-' . esc_attr( $k ) . '" name="mzl_' . esc_attr( $k ) . '" style="min-height:56px" placeholder="z. B. Magnesium, Vitamin D">' . esc_textarea( implode( ', ', mxtb_mittel_liste( $k, $s ) ) ) . '</textarea></div>'; }
+	foreach ( mxtb_zeiten() as $k => $nm ) {
+		$i .= '<div id="mxtb-mzw-' . esc_attr( $k ) . '"><label class="mxtb-l" for="mxtb-mzl-' . esc_attr( $k ) . '">'
+			. esc_html( $nm ) . ': was nehme ich?</label><textarea id="mxtb-mzl-' . esc_attr( $k ) . '" name="mzl_' . esc_attr( $k )
+			. '" style="min-height:56px" placeholder="z. B. Magnesium, Vitamin D">' . esc_textarea( implode( ', ', mxtb_mittel_liste( $k, $s ) ) )
+			. '</textarea></div>';
+	}
 	$i .= '</div><script>(function(){var w=document.getElementById("mxtb-zt-wrap");if(!w)return;function u(){var c=w.querySelectorAll("input[name=\'mz[]\']");for(var i=0;i<c.length;i++){var t=document.getElementById("mxtb-mzw-"+c[i].value);if(t)t.style.display=c[i].checked?"":"none"}}w.addEventListener("change",u);u()})();</script>';
 	$kach[] = array( 'k' => 'mittel', 'i' => '💊', 't' => 'Einnahmezeiten', 's' => 'Nahrungsergänzungen und Mittel', 'h' => $i );
 	$i = '<p class="mxk-small">Schreibe die Wörter mit Komma getrennt. Neue Wörter kannst du auch direkt im Eintrag bei „Anderes hinzufügen“ eintragen, sie landen dann automatisch hier.</p>';
-	foreach ( $bs as $bid => $b ) { foreach ( $b[3] as $k => $fl ) { if ( isset( $fl[2] ) && 'mi_tags' !== $k && 'pr_tun' !== $k ) { $i .= '<label class="mxtb-l" for="mxtb-l-' . esc_attr( $k ) . '">' . $b[0] . ' ' . esc_html( $b[1] ) . ': ' . esc_html( $fl[1] ) . '</label><textarea id="mxtb-l-' . esc_attr( $k ) . '" name="l_' . esc_attr( $k ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', mxtb_liste( $k, $fl[2], $s ) ) ) . '</textarea>'; } } }
+	foreach ( $bs as $bid => $b ) {
+		foreach ( $b[3] as $k => $fl ) {
+			if ( isset( $fl[2] ) && 'mi_tags' !== $k && 'pr_tun' !== $k ) {
+				$i .= '<label class="mxtb-l" for="mxtb-l-' . esc_attr( $k ) . '">' . $b[0] . ' ' . esc_html( $b[1] ) . ': '
+					. esc_html( $fl[1] ) . '</label><textarea id="mxtb-l-' . esc_attr( $k ) . '" name="l_' . esc_attr( $k ) . '" style="min-height:56px">'
+					. esc_textarea( implode( ', ', mxtb_liste( $k, $fl[2], $s ) ) ) . '</textarea>';
+			}
+		}
+	}
 	$kach[] = array( 'k' => 'stichworte', 'i' => '🏷', 't' => 'Stichworte', 's' => 'Auswahl-Listen anpassen', 'h' => $i );
 	if ( in_array( 'praxis', $s['an'], true ) ) {
 		$i = '<p class="mxk-small"><b>Zahl kommt automatisch aus dem Bereich:</b> Was du im Bereich Meditation, Atem usw. zählst, steht hier ohne Eintippen. Das Ziel ist das Tagesziel des Bereichs.</p><input type="hidden" name="auto_set" value="1">';
-		foreach ( mxtb_pr_auto_alle() as $sl => $a ) { $i .= '<label class="mxtb-pk"><input type="checkbox" name="auto[]" value="' . esc_attr( $sl ) . '"' . ( in_array( $sl, mxtb_pr_auto( $s ), true ) ? ' checked' : '' ) . '><span>' . $a[0] . ' ' . esc_html( $a[1] ) . '</span></label>'; }
+		foreach ( mxtb_pr_auto_alle() as $sl => $a ) {
+			$i .= '<label class="mxtb-pk"><input type="checkbox" name="auto[]" value="' . esc_attr( $sl ) . '"' . ( in_array( $sl, mxtb_pr_auto( $s ),
+				true ) ? ' checked' : '' ) . '><span>' . $a[0] . ' ' . esc_html( $a[1] ) . '</span></label>';
+		}
 		$i .= '<p class="mxk-small" style="margin-top:14px">Eigene Einträge:</p><p class="mxk-small">Leer lassen = zum Abhaken. Eine Zahl (zum Beispiel 5) = zum Hochzählen: Im Eintrag tippst du bei jedem Mal auf +1, und der Haken kommt von selbst, sobald du das Ziel erreicht hast. Neue Einträge siehst du hier nach dem Speichern.</p>';
 		$i .= '<input type="hidden" name="pr_set" value="1">';
-		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) { $g = (int) ( $s['prx'][ $nm ] ?? 0 ); $kk = mxtb_pr_key( $nm ); $i .= '<div style="margin:0 0 12px;padding:10px;border-radius:12px;background:#fff;border:1px solid #cdbfff"><label class="mxtb-l" for="mxtb-prn-' . esc_attr( $kk ) . '">Name</label><input type="text" id="mxtb-prn-' . esc_attr( $kk ) . '" name="prn[' . esc_attr( $kk ) . ']" maxlength="40" value="' . esc_attr( $nm ) . '"><label class="mxtb-l" for="mxtb-prg-' . esc_attr( $kk ) . '">Ziel pro Tag (leer = abhaken)</label><input type="number" id="mxtb-prg-' . esc_attr( $kk ) . '" name="prg[' . esc_attr( $kk ) . ']" min="2" max="99" value="' . ( $g >= 2 ? $g : '' ) . '" placeholder="abhaken" style="max-width:140px"><label class="mxtb-pk" style="margin-top:8px"><input type="checkbox" name="prd[' . esc_attr( $kk ) . ']" value="1"><span>Diesen Eintrag löschen</span></label></div>'; }
+		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) {
+			$g = (int) ( $s['prx'][ $nm ] ?? 0 );
+			$kk = mxtb_pr_key( $nm );
+			$i .= '<div style="margin:0 0 12px;padding:10px;border-radius:12px;background:#fff;border:1px solid #cdbfff"><label class="mxtb-l" for="mxtb-prn-'
+				. esc_attr( $kk ) . '">Name</label><input type="text" id="mxtb-prn-' . esc_attr( $kk ) . '" name="prn[' . esc_attr( $kk )
+				. ']" maxlength="40" value="' . esc_attr( $nm ) . '"><label class="mxtb-l" for="mxtb-prg-' . esc_attr( $kk )
+				. '">Ziel pro Tag (leer = abhaken)</label><input type="number" id="mxtb-prg-' . esc_attr( $kk ) . '" name="prg['
+				. esc_attr( $kk ) . ']" min="2" max="99" value="' . ( $g >= 2 ? $g : '' ) . '" placeholder="abhaken" style="max-width:140px"><label class="mxtb-pk" style="margin-top:8px"><input type="checkbox" name="prd['
+				. esc_attr( $kk ) . ']" value="1"><span>Diesen Eintrag löschen</span></label></div>';
+		}
 		$i .= '<label class="mxtb-l" for="mxtb-prneu">Neuer Eintrag (mehrere mit Komma)</label><input type="text" id="mxtb-prneu" name="prneu" maxlength="200" placeholder="z. B. Powermoves, Dehnen">';
 		$kach[] = array( 'k' => 'praxis', 'i' => '✅', 't' => 'Tägliche Praxis', 's' => 'Abhaken oder zählen', 'h' => $i );
 	}
 	$i = '<p class="mxk-small">Zum Beispiel „Meditation“ mit den Stichworten „kurz, lang, Atemmeditation“. Jeder eigene Baustein ist eine Auswahl zum Antippen und wird mit ausgewertet.</p>';
-	foreach ( $s['eigene'] as $e ) { $i .= '<div class="mxtb-bs mxtb-a" style="padding:6px 16px 16px"><label class="mxtb-l">Name</label><input type="text" name="en_' . esc_attr( $e['id'] ) . '" value="' . esc_attr( $e['name'] ) . '"><label class="mxtb-l">Stichworte (mit Komma)</label><textarea name="eo_' . esc_attr( $e['id'] ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', $e['opt'] ) ) . '</textarea><div class="mxtb-chk" style="margin-top:8px"><label><input type="checkbox" name="edel_' . esc_attr( $e['id'] ) . '" value="1">Diesen Baustein entfernen</label></div></div>'; }
+	foreach ( $s['eigene'] as $e ) {
+		$i .= '<div class="mxtb-bs mxtb-a" style="padding:6px 16px 16px"><label class="mxtb-l">Name</label><input type="text" name="en_'
+			. esc_attr( $e['id'] ) . '" value="' . esc_attr( $e['name'] ) . '"><label class="mxtb-l">Stichworte (mit Komma)</label><textarea name="eo_'
+			. esc_attr( $e['id'] ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', $e['opt'] ) ) . '</textarea><div class="mxtb-chk" style="margin-top:8px"><label><input type="checkbox" name="edel_'
+			. esc_attr( $e['id'] ) . '" value="1">Diesen Baustein entfernen</label></div></div>';
+	}
 	$i .= '<div class="mxtb-bs mxtb-b" style="padding:6px 16px 16px"><label class="mxtb-l" for="mxtb-nn">Neuer Baustein: Name</label><input type="text" id="mxtb-nn" name="neu_name" placeholder="z. B. Meditation"><label class="mxtb-l" for="mxtb-no">Stichworte (mit Komma)</label><textarea id="mxtb-no" name="neu_opt" style="min-height:56px" placeholder="z. B. kurz, lang, Atemmeditation"></textarea></div>';
 	$kach[] = array( 'k' => 'eigene', 'i' => '➕', 't' => 'Eigene Bausteine', 's' => 'Selbst etwas hinzufügen', 'h' => $i );
 	if ( in_array( 'zyklus', $s['an'], true ) ) {
-		$i = '<label class="mxtb-l" for="mxtb-zl">Meine übliche Zykluslänge in Tagen (zum Beispiel 30)</label><input type="number" id="mxtb-zl" name="zyk_len" min="21" max="45" value="' . ( ! empty( $s['zl'] ) ? (int) $s['zl'] : '' ) . '" placeholder="28" style="max-width:140px"><p class="mxk-small">Das gilt, bis du zwei Periodenbeginne eingetragen hast. Danach rechnet das Tagebuch mit deinen echten Zyklen.</p>'
+		$i = '<label class="mxtb-l" for="mxtb-zl">Meine übliche Zykluslänge in Tagen (zum Beispiel 30)</label><input type="number" id="mxtb-zl" name="zyk_len" min="21" max="45" value="'
+			. ( ! empty( $s['zl'] ) ? (int) $s['zl'] : '' ) . '" placeholder="28" style="max-width:140px"><p class="mxk-small">Das gilt, bis du zwei Periodenbeginne eingetragen hast. Danach rechnet das Tagebuch mit deinen echten Zyklen.</p>'
 			. '<p class="mxk-small">Ein Datum pro Zeile im Format 2026-10-03. Normalerweise trägst du alles direkt im Eintrag ein. Hier kannst du frühere Zyklen nachtragen oder Fehler korrigieren. Je mehr Perioden und Eisprünge du einträgst, desto genauer rechnet das Tagebuch deine Zykluslänge und den Eisprung aus.</p>'
-			. '<label class="mxtb-l" for="mxtb-zt">Periodenbeginn (erster Tag der Blutung)</label><textarea id="mxtb-zt" name="zyk_text" style="min-height:90px">' . esc_textarea( implode( "\n", $s['zyk'] ) ) . '</textarea>'
-			. '<label class="mxtb-l" for="mxtb-pt">Letzter Tag der Blutung</label><textarea id="mxtb-pt" name="pe_text" style="min-height:70px">' . esc_textarea( implode( "\n", $s['pe'] ) ) . '</textarea>'
-			. '<label class="mxtb-l" for="mxtb-ot">Eisprung (bestätigt)</label><textarea id="mxtb-ot" name="ov_text" style="min-height:70px">' . esc_textarea( implode( "\n", $s['ov'] ) ) . '</textarea>';
+			. '<label class="mxtb-l" for="mxtb-zt">Periodenbeginn (erster Tag der Blutung)</label><textarea id="mxtb-zt" name="zyk_text" style="min-height:90px">'
+				. esc_textarea( implode( "\n", $s['zyk'] ) ) . '</textarea>'
+			. '<label class="mxtb-l" for="mxtb-pt">Letzter Tag der Blutung</label><textarea id="mxtb-pt" name="pe_text" style="min-height:70px">'
+				. esc_textarea( implode( "\n", $s['pe'] ) ) . '</textarea>'
+			. '<label class="mxtb-l" for="mxtb-ot">Eisprung (bestätigt)</label><textarea id="mxtb-ot" name="ov_text" style="min-height:70px">'
+				. esc_textarea( implode( "\n", $s['ov'] ) ) . '</textarea>';
 		$kach[] = array( 'k' => 'zyklus', 'i' => '🌙', 't' => 'Zyklus', 's' => 'Daten nachtragen', 'h' => $i );
 	}
-	$h = $act . ( ! empty( $GLOBALS['mxtb_einst_zurueck'] ) ? '<input type="hidden" name="zurueck" value="' . esc_attr( $GLOBALS['mxtb_einst_zurueck'] ) . '"><input type="hidden" name="k" value="logbuch">' : '' ) . mxco_kacheln( 'mxtb-einst-k', $kach );
+	$h = $act . ( ! empty( $GLOBALS['mxtb_einst_zurueck'] ) ? '<input type="hidden" name="zurueck" value="' . esc_attr( $GLOBALS['mxtb_einst_zurueck'] )
+		. '"><input type="hidden" name="k" value="logbuch">' : '' ) . mxco_kacheln( 'mxtb-einst-k', $kach );
 	$h .= '<p><button class="mxk-btn">Einstellungen speichern</button></p></form>';
-	$h .= mxtb_sec( 'Deine Daten', '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_export">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2">Alles als Text laden</button></form><p class="mxk-small">Löschen einzelner Tage geht im Verlauf.</p>', false );
+	$h .= mxtb_sec( 'Deine Daten', '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_export">'
+		. wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2">Alles als Text laden</button></form><p class="mxk-small">Löschen einzelner Tage geht im Verlauf.</p>',
+		false );
 	return $h;
 }
 
@@ -1233,37 +1969,82 @@ function mxtb_verlauf_tag( $x, $s ) {
 	if ( ! empty( $x['tx'] ) ) { $o .= '<p class="mxtb-vt">' . nl2br( esc_html( $x['tx'] ) ) . '</p>'; }
 	$o .= mxtb_vz( 'Gefühle', mxtb_vl( $f['gf_tags'] ?? array() ) );
 	$o .= mxtb_vz( 'Zyklus', mxtb_vl( $f['zy_besch'] ?? array() ) );
-	$sl = array_filter( array( $f['ko_dauer'] ?? '', $sk( 'ko_schlaf' ) ? 'Qualität ' . $sk( 'ko_schlaf' ) : '', $f['ko_genug'] ?? '' ), 'strlen' ); $o .= mxtb_vz( 'Schlaf', esc_html( implode( ' · ', $sl ) ) );
-	$kp = array_filter( array( $sk( 'ko_gesamt' ) ? 'Gefühl ' . $sk( 'ko_gesamt' ) : '', mxtb_vl( $f['ko_besch'] ?? array() ), esc_html( (string) ( $f['ko_frei'] ?? '' ) ) ), 'strlen' ); $o .= mxtb_vz( 'Körper', implode( ' · ', $kp ) );
-	$nh = array_filter( array( $sk( 'be_stim' ) ? 'Wirkung auf mich ' . $sk( 'be_stim' ) : '', $sk( 'be_gefuehlt' ) ? 'gefühlt ' . $sk( 'be_gefuehlt' ) : '', $sk( 'be_naehe' ) ? 'tatsächlich ' . $sk( 'be_naehe' ) : '', mxtb_vl( $f['be_gedanken'] ?? array() ), mxtb_vl( $f['be_koerper'] ?? array() ) ), 'strlen' ); $o .= mxtb_vz( 'Beziehung', implode( ' · ', $nh ) );
-	$bg = array_filter( array( $sk( 'be_ich' ) ? 'mein Zustand → Beziehung ' . $sk( 'be_ich' ) : '', mxtb_vl( $f['be_ich_tags'] ?? array() ), $sk( 'be_partner' ) ? 'Zustand des anderen → Beziehung ' . $sk( 'be_partner' ) : '', mxtb_vl( $f['be_partner_tags'] ?? array() ) ), 'strlen' ); $o .= mxtb_vz( 'Gegenseite', implode( ' · ', $bg ) ); $o .= mxtb_vz( 'Besonders', esc_html( (string) ( $f['be_notiz'] ?? '' ) ) );
+	$sl = array_filter( array( $f['ko_dauer'] ?? '', $sk( 'ko_schlaf' ) ? 'Qualität ' . $sk( 'ko_schlaf' ) : '', $f['ko_genug'] ?? '' ),
+		'strlen' );
+	$o .= mxtb_vz( 'Schlaf', esc_html( implode( ' · ', $sl ) ) );
+	$kp = array_filter( array( $sk( 'ko_gesamt' ) ? 'Gefühl ' . $sk( 'ko_gesamt' ) : '', mxtb_vl( $f['ko_besch'] ?? array() ), esc_html( (string) ( $f['ko_frei'] ?? '' ) ) ),
+		'strlen' );
+	$o .= mxtb_vz( 'Körper', implode( ' · ', $kp ) );
+	$nh = array_filter( array( $sk( 'be_stim' ) ? 'Wirkung auf mich ' . $sk( 'be_stim' ) : '', $sk( 'be_gefuehlt' ) ? 'gefühlt '
+		. $sk( 'be_gefuehlt' ) : '', $sk( 'be_naehe' ) ? 'tatsächlich ' . $sk( 'be_naehe' ) : '', mxtb_vl( $f['be_gedanken'] ?? array() ),
+		mxtb_vl( $f['be_koerper'] ?? array() ) ), 'strlen' );
+	$o .= mxtb_vz( 'Beziehung', implode( ' · ', $nh ) );
+	$bg = array_filter( array( $sk( 'be_ich' ) ? 'mein Zustand → Beziehung ' . $sk( 'be_ich' ) : '', mxtb_vl( $f['be_ich_tags'] ?? array() ),
+		$sk( 'be_partner' ) ? 'Zustand des anderen → Beziehung ' . $sk( 'be_partner' ) : '', mxtb_vl( $f['be_partner_tags'] ?? array() ) ),
+		'strlen' );
+	$o .= mxtb_vz( 'Gegenseite', implode( ' · ', $bg ) );
+	$o .= mxtb_vz( 'Besonders', esc_html( (string) ( $f['be_notiz'] ?? '' ) ) );
 	$es = array(); $m = isset( $f['ern_m'] ) && is_array( $f['ern_m'] ) ? $f['ern_m'] : array();
-	$kopf = array_filter( array( $f['ern_anz'] ?? '', $f['ern_snack'] ?? '', ( $f['ern_fasten'] ?? '' ) && 'Kein Fasten' !== $f['ern_fasten'] ? 'Fasten ' . $f['ern_fasten'] : '' ), 'strlen' ); if ( $kopf ) { $es[] = '<i>' . esc_html( implode( ' · ', $kopf ) ) . '</i>'; }
-	foreach ( $m as $i => $z ) { if ( '' !== ( $z['tx'] ?? '' ) || ! empty( $z['t'] ) || ! empty( $z['r'] ) || mxtb_nw_text( $z ) ) { $es[] = esc_html( mxtb_ml_name( $z, $i ) ) . ': ' . esc_html( mxtb_ern_text( $z ) ) . ( ! empty( $z['t'] ) ? ' [' . mxtb_vl( $z['t'] ) . ']' : '' ) . ( ! empty( $z['r'] ) ? ' → ' . mxtb_vl( $z['r'] ) : '' ) . ( mxtb_nw_text( $z ) ? ' <small>(' . esc_html( mxtb_nw_text( $z ) ) . ')</small>' : '' ); } }
+	$kopf = array_filter( array( $f['ern_anz'] ?? '', $f['ern_snack'] ?? '', ( $f['ern_fasten'] ?? '' ) && 'Kein Fasten' !== $f['ern_fasten'] ? 'Fasten '
+		. $f['ern_fasten'] : '' ), 'strlen' );
+	if ( $kopf ) {
+		$es[] = '<i>' . esc_html( implode( ' · ', $kopf ) ) . '</i>';
+	}
+	foreach ( $m as $i => $z ) {
+		if ( '' !== ( $z['tx'] ?? '' ) || ! empty( $z['t'] ) || ! empty( $z['r'] ) || mxtb_nw_text( $z ) ) {
+			$es[] = esc_html( mxtb_ml_name( $z, $i ) ) . ': ' . esc_html( mxtb_ern_text( $z ) ) . ( ! empty( $z['t'] ) ? ' ['
+				. mxtb_vl( $z['t'] ) . ']' : '' ) . ( ! empty( $z['r'] ) ? ' → ' . mxtb_vl( $z['r'] ) : '' ) . ( mxtb_nw_text( $z ) ? ' <small>('
+				. esc_html( mxtb_nw_text( $z ) ) . ')</small>' : '' );
+		}
+	}
 	if ( mxtb_nw_summe( $m ) ) { $es[] = '<b>Zusammen:</b> ' . esc_html( mxtb_nw_summe( $m ) ); }
 	$o .= mxtb_vz( 'Essen', implode( '<br>', $es ) );
-	$spl = array(); foreach ( (array) ( $f['sp_m'] ?? array() ) as $z ) { $spl[] = esc_html( mxtb_sp_text( $z ) ); } $o .= mxtb_vz( 'Sport', implode( '<br>', $spl ) );
+	$spl = array();
+	foreach ( (array) ( $f['sp_m'] ?? array() ) as $z ) {
+		$spl[] = esc_html( mxtb_sp_text( $z ) );
+	}
+	$o .= mxtb_vz( 'Sport', implode( '<br>', $spl ) );
 	$pn = isset( $f['pr_n'] ) && is_array( $f['pr_n'] ) ? $f['pr_n'] : array(); $pr = array();
-	foreach ( (array) ( $f['pr_tun'] ?? array() ) as $nm ) { $pr[] = isset( $pn[ $nm ] ) ? $nm . ' ' . (int) $pn[ $nm ] . ( ! empty( $s['prx'][ $nm ] ) ? '/' . (int) $s['prx'][ $nm ] : '' ) . ' ✓' : $nm . ' ✓'; }
-	foreach ( $pn as $nm => $c ) { if ( ! in_array( $nm, (array) ( $f['pr_tun'] ?? array() ), true ) ) { $pr[] = $nm . ' ' . (int) $c . ( ! empty( $s['prx'][ $nm ] ) ? '/' . (int) $s['prx'][ $nm ] : '' ); } }
+	foreach ( (array) ( $f['pr_tun'] ?? array() ) as $nm ) {
+		$pr[] = isset( $pn[ $nm ] ) ? $nm . ' ' . (int) $pn[ $nm ] . ( ! empty( $s['prx'][ $nm ] ) ? '/' . (int) $s['prx'][ $nm ] : '' )
+			. ' ✓' : $nm . ' ✓';
+	}
+	foreach ( $pn as $nm => $c ) {
+		if ( ! in_array( $nm, (array) ( $f['pr_tun'] ?? array() ), true ) ) {
+			$pr[] = $nm . ' ' . (int) $c . ( ! empty( $s['prx'][ $nm ] ) ? '/' . (int) $s['prx'][ $nm ] : '' );
+		}
+	}
 	$o .= mxtb_vz( 'Praxis', esc_html( implode( ', ', $pr ) ) );
 	$mt = array(); foreach ( (array) ( $f['mi_z'] ?? array() ) as $zk => $t ) { $mt[] = esc_html( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . mxtb_vl( $t ); }
 	$o .= mxtb_vz( 'Mittel', implode( '<br>', $mt ) );
-	$dk = array(); foreach ( array( 'morgen' => 'Morgens', 'mittag' => 'Mittags', 'abend' => 'Abends', 'ganz' => '' ) as $dsl => $dnm ) { $dv = trim( (string) ( $f[ 'da_text_' . $dsl ] ?? '' ) ); if ( '' !== $dv ) { $dk[] = array( $dnm, $dv ); } }
+	$dk = array();
+	foreach ( array( 'morgen' => 'Morgens', 'mittag' => 'Mittags', 'abend' => 'Abends', 'ganz' => '' ) as $dsl => $dnm ) {
+		$dv = trim( (string) ( $f[ 'da_text_' . $dsl ] ?? '' ) );
+		if ( '' !== $dv ) {
+			$dk[] = array( $dnm, $dv );
+		}
+	}
 	if ( ! $dk && '' !== trim( (string) ( $f['da_text'] ?? '' ) ) ) { $dk[] = array( '', trim( (string) $f['da_text'] ) ); }
-	$dh = array(); foreach ( $dk as $dz ) { $dh[] = ( '' !== $dz[0] && count( $dk ) > 1 ? '<i>' . esc_html( $dz[0] ) . ':</i> ' : '' ) . nl2br( esc_html( $dz[1] ) ); }
+	$dh = array();
+	foreach ( $dk as $dz ) {
+		$dh[] = ( '' !== $dz[0] && count( $dk ) > 1 ? '<i>' . esc_html( $dz[0] ) . ':</i> ' : '' ) . nl2br( esc_html( $dz[1] ) );
+	}
 	$o .= mxtb_vz( 'Lichtblicke und Dankbarkeit', implode( '<br>', $dh ) );
 	foreach ( $s['eigene'] as $ei ) { if ( ! empty( $f[ 'e_' . $ei['id'] ] ) ) { $o .= mxtb_vz( $ei['name'], mxtb_vl( $f[ 'e_' . $ei['id'] ] ) ); } }
 	foreach ( $x['trig'] ?? array() as $t ) {
-		$kopf = ( $t['z'] ? esc_html( $t['z'] ) . ' Uhr' : 'Trigger' ) . ( $t['st'] ? ' · Stärke ' . (int) $t['st'] . '/5' : '' ) . ( $t['a'] ? ' · ' . mxtb_vl( $t['a'] ) : '' );
-		$o .= '<div class="mxtb-vtr"><b>⚡ ' . $kopf . '</b>' . ( '' !== $t['was'] ? '<p>' . nl2br( esc_html( $t['was'] ) ) . '</p>' : '' ) . ( '' !== $t['re'] ? '<p><i>Reaktion:</i> ' . nl2br( esc_html( $t['re'] ) ) . '</p>' : '' ) . ( '' !== $t['da'] ? '<p><i>Darunter:</i> ' . nl2br( esc_html( $t['da'] ) ) . '</p>' : '' ) . '</div>';
+		$kopf = ( $t['z'] ? esc_html( $t['z'] ) . ' Uhr' : 'Trigger' ) . ( $t['st'] ? ' · Stärke ' . (int) $t['st'] . '/5' : '' )
+			. ( $t['a'] ? ' · ' . mxtb_vl( $t['a'] ) : '' );
+		$o .= '<div class="mxtb-vtr"><b>⚡ ' . $kopf . '</b>' . ( '' !== $t['was'] ? '<p>' . nl2br( esc_html( $t['was'] ) )
+			. '</p>' : '' ) . ( '' !== $t['re'] ? '<p><i>Reaktion:</i> ' . nl2br( esc_html( $t['re'] ) ) . '</p>' : '' )
+			. ( '' !== $t['da'] ? '<p><i>Darunter:</i> ' . nl2br( esc_html( $t['da'] ) ) . '</p>' : '' ) . '</div>';
 	}
 	// Vorschau (zugeklappt): nur das Wichtigste
 	$gf = (array) ( $f['gf_tags'] ?? array() ); $v = array();
 	if ( $gf ) { $v[] = '💗 ' . esc_html( implode( ', ', array_slice( $gf, 0, 3 ) ) ) . ( count( $gf ) > 3 ? ' +' . ( count( $gf ) - 3 ) : '' ); }
 	if ( ! empty( $x['trig'] ) ) { $v[] = '⚡ ' . count( $x['trig'] ) . ' Trigger'; }
 	if ( $pr ) { $v[] = '✅ ' . count( $pr ); }
-	$kurz = ( ! empty( $x['tx'] ) ? '<span class="mxtb-vx">' . esc_html( mb_strimwidth( preg_replace( '/\s+/u', ' ', $x['tx'] ), 0, 90, ' …' ) ) . '</span>' : '' ) . ( $v ? '<span class="mxtb-vx">' . implode( ' · ', $v ) . '</span>' : '' );
+	$kurz = ( ! empty( $x['tx'] ) ? '<span class="mxtb-vx">' . esc_html( mb_strimwidth( preg_replace( '/\s+/u', ' ', $x['tx'] ), 0, 90,
+		' …' ) ) . '</span>' : '' ) . ( $v ? '<span class="mxtb-vx">' . implode( ' · ', $v ) . '</span>' : '' );
 	return array( $kurz, $o );
 }
 function mxtb_verlauf() {
@@ -1271,12 +2052,31 @@ function mxtb_verlauf() {
 	if ( ! $e ) { return '<div class="mxk-card"><p>Hier erscheinen deine Einträge, sobald du den ersten gespeichert hast.</p></div>'; }
 	$alle = isset( $_GET['alle'] ); $n = 0; $h = '<p class="mxk-small" style="margin:0 0 6px">Tipp auf einen Tag, um ihn ganz zu öffnen.</p>';
 	foreach ( $e as $d => $x ) {
-		if ( ! $alle && ++$n > 60 ) { $h .= '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtb_url( array( 'v' => 'muster', 'alle' => 1 ) ) ) . '">Alle Einträge zeigen</a></p>'; break; }
-		$ph = mxtb_phase( $d, $s ); list( $kurz, $voll ) = mxtb_verlauf_tag( $x, $s ); if ( in_array( $d, $s['in'], true ) ) { $voll .= '<p class="mxtb-vz"><b>Zyklus</b> intim gewesen</p>'; }
-		$b = ''; if ( ! empty( $x['st'] ) ) { $b .= '<span class="mxtb-vb">Stimmung ' . (int) $x['st'] . '/5</span>'; } if ( ! empty( $x['en'] ) ) { $b .= '<span class="mxtb-vb">Energie ' . (int) $x['en'] . '/5</span>'; }
-		$h .= '<details class="mxtb-vk"><summary><span class="mxtb-vs"><b>' . esc_html( date_i18n( 'D, j. F Y', strtotime( $d . ' 12:00' ) ) ) . '</b>' . ( $ph ? '<small>Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( $pn[ $ph['phase'] ] ) . '</small>' : '' ) . ( $b ? '<span class="mxtb-vbs">' . $b . '</span>' : '' ) . $kurz . '</span></summary>' . ( '' !== $voll ? $voll : '<p class="mxk-small">Nur Stimmung und Energie eingetragen.</p>' )
-			. '<div class="mxtb-sw" style="margin-top:12px"><a class="mxk-btn mxk-btn2" style="padding:8px 18px;font-size:14px" href="' . esc_url( mxtb_url( array( 'd' => $d ) ) ) . '">Bearbeiten</a>'
-			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Diesen Tag wirklich löschen?\')"><input type="hidden" name="action" value="mxtb_del"><input type="hidden" name="d" value="' . esc_attr( $d ) . '">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2" style="padding:8px 18px;font-size:14px">Löschen</button></form></div></details>';
+		if ( ! $alle && ++$n > 60 ) {
+			$h .= '<p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxtb_url( array( 'v' => 'muster', 'alle' => 1 ) ) )
+				. '">Alle Einträge zeigen</a></p>';
+			break;
+		}
+		$ph = mxtb_phase( $d, $s );
+		list( $kurz, $voll ) = mxtb_verlauf_tag( $x, $s );
+		if ( in_array( $d, $s['in'], true ) ) {
+			$voll .= '<p class="mxtb-vz"><b>Zyklus</b> intim gewesen</p>';
+		}
+		$b = '';
+		if ( ! empty( $x['st'] ) ) {
+			$b .= '<span class="mxtb-vb">Stimmung ' . (int) $x['st'] . '/5</span>';
+		}
+		if ( ! empty( $x['en'] ) ) {
+			$b .= '<span class="mxtb-vb">Energie ' . (int) $x['en'] . '/5</span>';
+		}
+		$h .= '<details class="mxtb-vk"><summary><span class="mxtb-vs"><b>' . esc_html( date_i18n( 'D, j. F Y', strtotime( $d
+			. ' 12:00' ) ) ) . '</b>' . ( $ph ? '<small>Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( $pn[ $ph['phase'] ] )
+			. '</small>' : '' ) . ( $b ? '<span class="mxtb-vbs">' . $b . '</span>' : '' ) . $kurz . '</span></summary>'
+			. ( '' !== $voll ? $voll : '<p class="mxk-small">Nur Stimmung und Energie eingetragen.</p>' )
+			. '<div class="mxtb-sw" style="margin-top:12px"><a class="mxk-btn mxk-btn2" style="padding:8px 18px;font-size:14px" href="'
+				. esc_url( mxtb_url( array( 'd' => $d ) ) ) . '">Bearbeiten</a>'
+			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" onsubmit="return confirm(\'Diesen Tag wirklich löschen?\')"><input type="hidden" name="action" value="mxtb_del"><input type="hidden" name="d" value="'
+				. esc_attr( $d ) . '">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2" style="padding:8px 18px;font-size:14px">Löschen</button></form></div></details>';
 	}
 	return $h;
 }
@@ -1289,15 +2089,26 @@ function mxtb_f1( $n ) { return null === $n ? '–' : number_format_i18n( $n, 1 
 
 // Rolle eines Feldes: e = Ergebnis (Gefühl, Trigger, Beschwerde, Traum), a = möglicher Einfluss (Essen, Schlaf, Sport, Praxis, Mittel, Zyklusphase), b = beides (Beziehung: wirkt auf mich und ist selbst ein Gefühl), x = wird nicht ausgewertet (Freitext)
 function mxtb_rolle( $k, $g ) {
-	if ( in_array( $k, array( 'ern_reakt', 'be_gedanken', 'be_koerper', 'zy_besch', 'ko_besch', 'ko_gesamt', 'gf_tags' ), true ) || in_array( $g, array( 'gefuehle', 'trigger' ), true ) ) { return 'e'; }
+	if ( in_array( $k, array( 'ern_reakt', 'be_gedanken', 'be_koerper', 'zy_besch', 'ko_besch', 'ko_gesamt', 'gf_tags' ), true ) || in_array( $g,
+		array( 'gefuehle', 'trigger' ), true ) ) {
+		return 'e';
+	}
 	if ( in_array( $k, array( 'be_stim', 'be_ich', 'be_partner', 'be_naehe', 'be_gefuehlt', 'be_ich_tags', 'be_partner_tags' ), true ) ) { return 'b'; }
 	if ( 0 === strpos( (string) $k, 'be_' ) ) { return 'x'; }
 	return 'a';
 }
 function mxtb_plus_tage( $d, $n ) { return gmdate( 'Y-m-d', strtotime( $d . ' 12:00:00 UTC' ) + (int) $n * DAY_IN_SECONDS ); }
 function mxtb_gross( $t ) { $t = trim( (string) $t ); return '' === $t ? '' : mb_strtoupper( mb_substr( $t, 0, 1 ) ) . mb_substr( $t, 1 ); }
-function mxtb_slot_von_zeit( $z ) { if ( preg_match( '/^(\d{1,2}):/', (string) $z, $mm ) ) { $h = (int) $mm[1]; return $h < 12 ? 'morgen' : ( $h < 18 ? 'mittag' : 'abend' ); } return ''; }
-function mxtb_ern_gname() { return array( 'xp' => 'Protein', 'xk' => 'Gesunde Kohlenhydrate', 'xu' => 'Ungesunde Kohlenhydrate', 'xf' => 'Fett & Gemüse', 'xs' => 'Sonstiges' ); }
+function mxtb_slot_von_zeit( $z ) {
+	if ( preg_match( '/^(\d{1,2}):/', (string) $z, $mm ) ) {
+		$h = (int) $mm[1];
+		return $h < 12 ? 'morgen' : ( $h < 18 ? 'mittag' : 'abend' );
+	}
+	return '';
+}
+function mxtb_ern_gname() {
+	return array( 'xp' => 'Protein', 'xk' => 'Gesunde Kohlenhydrate', 'xu' => 'Ungesunde Kohlenhydrate', 'xf' => 'Fett & Gemüse', 'xs' => 'Sonstiges' );
+}
 // Speisen einer Mahlzeit nach Gruppen (Snacks nur mit Text werden automatisch zugeordnet)
 function mxtb_ern_gruppen( $z ) {
 	$g = array(); foreach ( array( 'xp', 'xk', 'xu', 'xf', 'xs' ) as $k ) { if ( ! empty( $z[ $k ] ) ) { $g[ $k ] = (array) $z[ $k ]; } }
@@ -1309,25 +2120,50 @@ function mxtb_einzelspeise( $l ) { foreach ( mxtb_ern_gname() as $n ) { if ( 0 =
 // Histamin-typische Reaktionen (aus den Auswahllisten: Reaktion aufs Essen und Beschwerden), für „Histamin-Reaktion“ im Tagesvergleich
 function mxtb_histamin_liste() {
 	$g = mxtb_gruppen_def(); $o = array();
-	foreach ( array( 'ern_reakt' => 'Haut und Histamin', 'ko_besch' => 'Histamin und Mastzellen' ) as $f => $gn ) { if ( isset( $g[ $f ][ $gn ][1] ) ) { $o = array_merge( $o, (array) $g[ $f ][ $gn ][1] ); } }
+	foreach ( array( 'ern_reakt' => 'Haut und Histamin', 'ko_besch' => 'Histamin und Mastzellen' ) as $f => $gn ) {
+		if ( isset( $g[ $f ][ $gn ][1] ) ) {
+			$o = array_merge( $o, (array) $g[ $f ][ $gn ][1] );
+		}
+	}
 	return array_values( array_unique( $o ) );
 }
 // Feste Ernährungs-Etiketten mit eigener Kachel (kommen deshalb nicht noch einmal unter „Das tut dir gut“)
-function mxtb_fest_ernaehrung() { return array( 'Ernährung: Ungesunde Kohlenhydrate', 'Ernährung: Gesunde Kohlenhydrate', 'Ernährung: Protein ohne Kohlenhydrate', 'Ernährung: Wenig Carbs', 'Ernährung: Viele Carbs', 'Ernährung: Mahlzeit ohne Protein', 'Ernährung: Protein', 'Ernährung: Fett & Gemüse', 'Ernährung: Histamin-Reaktion' ); }
+function mxtb_fest_ernaehrung() {
+	return array( 'Ernährung: Ungesunde Kohlenhydrate', 'Ernährung: Gesunde Kohlenhydrate', 'Ernährung: Protein ohne Kohlenhydrate', 'Ernährung: Wenig Carbs',
+		'Ernährung: Viele Carbs', 'Ernährung: Mahlzeit ohne Protein', 'Ernährung: Protein', 'Ernährung: Fett & Gemüse', 'Ernährung: Histamin-Reaktion' );
+}
 // Merkmale eines Tages: Anzeigename => array( Gruppe, Rolle, Tageszeit ). Alles aus dem Logbuch: Felder, Mahlzeiten (nach Gruppen), Mittel, Praxis, Sport, Dank, Tagebuch, Zyklus, Trigger.
 function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 	$m = array(); $so = array( 'morgen' => 0, 'mittag' => 1, 'abend' => 2 ); $gn = mxtb_ern_gname();
 	$put = function ( $l, $g, $r, $sl = '' ) use ( &$m, $so ) {
-		if ( ! isset( $m[ $l ] ) ) { $m[ $l ] = array( $g, $r, $sl ); } elseif ( '' !== $sl && ( '' === $m[ $l ][2] || $so[ $sl ] < $so[ $m[ $l ][2] ] ) ) { $m[ $l ][2] = $sl; }
+		if ( ! isset( $m[ $l ] ) ) {
+			$m[ $l ] = array( $g, $r, $sl );
+		} elseif ( '' !== $sl && ( '' === $m[ $l ][2] || $so[ $sl ] < $so[ $m[ $l ][2] ] ) ) {
+			$m[ $l ][2] = $sl;
+		}
 	};
 	foreach ( $fe as $k => $fl ) {
 		$g = $fl[3]; if ( 'trigger' === $g || ! isset( $x['f'][ $k ] ) || in_array( $k, array( 'ern_anz', 'ern_snack' ), true ) ) { continue; }
 		$v = $x['f'][ $k ]; $gl = isset( $bs[ $g ] ) ? $bs[ $g ][1] : $fl[1]; $r = mxtb_rolle( $k, $g );
 		if ( in_array( $fl[0], array( 'chips', 'check', 'wahl' ), true ) ) {
 			if ( 'ko_dauer' === $k ) { $gl = 'Schlaf'; }
-			foreach ( (array) $v as $o ) { if ( 'ko_genug' === $k ) { $sm = array( 'Genug' => 'Genug Schlaf', 'Zu wenig' => 'Zu wenig Schlaf', 'Gerade so' => 'Gerade so genug Schlaf' ); $put( 'Schlaf: ' . ( $sm[ $o ] ?? $o ), $g, $r ); } else { $put( $gl . ': ' . $o, $g, $r ); } }
+			foreach ( (array) $v as $o ) {
+				if ( 'ko_genug' === $k ) {
+					$sm = array( 'Genug' => 'Genug Schlaf', 'Zu wenig' => 'Zu wenig Schlaf', 'Gerade so' => 'Gerade so genug Schlaf' );
+					$put( 'Schlaf: ' . ( $sm[ $o ] ?? $o ), $g, $r );
+				} else {
+					$put( $gl . ': ' . $o, $g, $r );
+				}
+			}
 		} elseif ( 'skala' === $fl[0] ) {
-			$kn = array( 'be_stim' => 'Beziehung heute', 'be_ich' => 'Mein Beitrag zur Beziehung', 'be_partner' => 'Beitrag des anderen zur Beziehung', 'ko_schlaf' => 'Schlafqualität', 'ko_gesamt' => 'Körpergefühl' ); $kurz = $kn[ $k ] ?? preg_replace( '/\s*\(.*$/u', '', $fl[1] ); if ( $v <= 2 ) { $put( $kurz . ' niedrig', $g, $r ); } elseif ( $v >= 4 ) { $put( $kurz . ' hoch', $g, $r ); }
+			$kn = array( 'be_stim' => 'Beziehung heute', 'be_ich' => 'Mein Beitrag zur Beziehung', 'be_partner' => 'Beitrag des anderen zur Beziehung',
+				'ko_schlaf' => 'Schlafqualität', 'ko_gesamt' => 'Körpergefühl' );
+			$kurz = $kn[ $k ] ?? preg_replace( '/\s*\(.*$/u', '', $fl[1] );
+			if ( $v <= 2 ) {
+				$put( $kurz . ' niedrig', $g, $r );
+			} elseif ( $v >= 4 ) {
+				$put( $kurz . ' hoch', $g, $r );
+			}
 		}
 	}
 	// Essen: jede Speise unter ihrer Gruppe, dazu die Gruppen selbst (z. B. ungesunde Kohlenhydrate)
@@ -1345,12 +2181,23 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 			}
 		
 	}
-	if ( array_intersect( array_merge( (array) ( $x['f']['ern_reakt'] ?? array() ), (array) ( $x['f']['ko_besch'] ?? array() ) ), mxtb_histamin_liste() ) ) { $put( 'Ernährung: Histamin-Reaktion', 'ernaehrung', 'a' ); }
-	foreach ( (array) ( $x['f']['mi_z'] ?? array() ) as $zk => $t ) { foreach ( (array) $t as $o ) { $put( 'Mittel ' . mb_strtolower( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . $o, 'mittel', 'a', mxtb_mittel_heim( $zk ) ); } }
+	if ( array_intersect( array_merge( (array) ( $x['f']['ern_reakt'] ?? array() ), (array) ( $x['f']['ko_besch'] ?? array() ) ), mxtb_histamin_liste() ) ) {
+		$put( 'Ernährung: Histamin-Reaktion', 'ernaehrung', 'a' );
+	}
+	foreach ( (array) ( $x['f']['mi_z'] ?? array() ) as $zk => $t ) {
+		foreach ( (array) $t as $o ) {
+			$put( 'Mittel ' . mb_strtolower( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . $o, 'mittel', 'a', mxtb_mittel_heim( $zk ) );
+		}
+	}
 	foreach ( (array) ( $x['f']['pr_n'] ?? array() ) as $nm => $c ) { if ( (int) $c > 0 ) { $put( 'Tägliche Praxis: ' . $nm, 'praxis', 'a' ); } }
 	$min = 0; foreach ( (array) ( $x['f']['sp_m'] ?? array() ) as $z ) { if ( is_array( $z ) ) { $min += (int) ( $z['m'] ?? 0 ); } }
 	if ( $min >= 30 ) { $put( 'Sport: 30 Minuten oder mehr', 'sport', 'a' ); } elseif ( $min > 0 ) { $put( 'Sport: unter 30 Minuten', 'sport', 'a' ); }
-	foreach ( array( 'da_text', 'da_text_morgen', 'da_text_mittag', 'da_text_abend', 'da_text_ganz' ) as $dk ) { if ( '' !== trim( (string) ( $x['f'][ $dk ] ?? '' ) ) ) { $put( 'Lichtblicke und Dank: eingetragen', 'dank', 'a' ); break; } }
+	foreach ( array( 'da_text', 'da_text_morgen', 'da_text_mittag', 'da_text_abend', 'da_text_ganz' ) as $dk ) {
+		if ( '' !== trim( (string) ( $x['f'][ $dk ] ?? '' ) ) ) {
+			$put( 'Lichtblicke und Dank: eingetragen', 'dank', 'a' );
+			break;
+		}
+	}
 	if ( '' !== trim( (string) ( $x['tx'] ?? '' ) ) ) { $put( 'Tagebuch: geschrieben', 'tagebuch', 'a' ); }
 	if ( in_array( $d, (array) ( $s['in'] ?? array() ), true ) ) { $put( 'Zyklus: Intim gewesen', 'intim', 'a' ); }
 	$tr = $x['trig'] ?? array();
@@ -1358,7 +2205,10 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 		$sl = mxtb_slot_von_zeit( $t['z'] ?? '' ); $put( 'Trigger: ja', 'trigger', 'e', $sl );
 		foreach ( (array) ( $t['a'] ?? array() ) as $o ) { $put( 'Trigger durch ' . $o, 'trigger', 'e', $sl ); }
 		if ( (int) ( $t['st'] ?? 0 ) >= 4 ) { $put( 'Trigger: starker', 'trigger', 'e', $sl ); }
-		if ( preg_match( '/^(\d{1,2}):/', (string) ( $t['z'] ?? '' ), $mm ) ) { $hh = (int) $mm[1]; $put( $hh < 12 ? 'Trigger: morgens' : ( $hh < 18 ? 'Trigger: tagsüber' : 'Trigger: abends' ), 'trigger', 'e', $sl ); }
+		if ( preg_match( '/^(\d{1,2}):/', (string) ( $t['z'] ?? '' ), $mm ) ) {
+			$hh = (int) $mm[1];
+			$put( $hh < 12 ? 'Trigger: morgens' : ( $hh < 18 ? 'Trigger: tagsüber' : 'Trigger: abends' ), 'trigger', 'e', $sl );
+		}
 	}
 	if ( count( $tr ) >= 2 ) { $put( 'Trigger: mehrere am Tag', 'trigger', 'e' ); }
 	$ph = mxtb_phase( $d, $s ); $pn = mxtb_phasen(); if ( $ph ) { $put( 'Phase: ' . $pn[ $ph['phase'] ], 'phase', 'a' ); }
@@ -1399,9 +2249,30 @@ function mxtb_muster_rechnen() {
 	$einfl = array( 'ernaehrung', 'mittel', 'sport', 'praxis', 'koerper', 'beziehung' );
 	$st = array(); $en = array(); foreach ( $tage as $x ) { if ( ! empty( $x['st'] ) ) { $st[] = $x['st']; } if ( ! empty( $x['en'] ) ) { $en[] = $x['en']; } }
 	$o['gesamt'] = array( mxtb_avg( $st ), mxtb_avg( $en ) );
-	$mw = function ( $ds ) use ( $e ) { $a = array(); $b = array(); foreach ( $ds as $d ) { $x = $e[ $d ]; if ( ! empty( $x['st'] ) ) { $a[] = $x['st']; } if ( ! empty( $x['en'] ) ) { $b[] = $x['en']; } } return array( mxtb_avg( $a ), mxtb_avg( $b ), count( $ds ) ); };
+	$mw = function ( $ds ) use ( $e ) {
+		$a = array();
+		$b = array();
+		foreach ( $ds as $d ) {
+			$x = $e[ $d ];
+			if ( ! empty( $x['st'] ) ) {
+				$a[] = $x['st'];
+			}
+			if ( ! empty( $x['en'] ) ) {
+				$b[] = $x['en'];
+			}
+		}
+		return array( mxtb_avg( $a ), mxtb_avg( $b ), count( $ds ) );
+	};
 	// Störfaktor Zyklus: kommt ein Einfluss vor allem in einer Phase vor?
-	$phall = array(); if ( mxtb_ein( 'zyklus', $s ) && ! empty( $s['zyk'] ) ) { foreach ( array_keys( $e ) as $d ) { $p = mxtb_phase( $d, $s ); if ( $p ) { $phall[ $d ] = $p['phase']; } } }
+	$phall = array();
+	if ( mxtb_ein( 'zyklus', $s ) && ! empty( $s['zyk'] ) ) {
+		foreach ( array_keys( $e ) as $d ) {
+			$p = mxtb_phase( $d, $s );
+			if ( $p ) {
+				$phall[ $d ] = $p['phase'];
+			}
+		}
+	}
 	$pbase = array_count_values( $phall );
 	$hinweis = function ( $ds, $lab ) use ( $phall, $pbase ) {
 		if ( ! $phall || 0 === strpos( (string) $lab, 'Phase: ' ) ) { return null; }
@@ -1423,7 +2294,8 @@ function mxtb_muster_rechnen() {
 				$a = $mw( $mit ); $b = $mw( $ohne );
 			$ds = null !== $a[0] && null !== $b[0] ? $a[0] - $b[0] : null; $de = null !== $a[1] && null !== $b[1] ? $a[1] - $b[1] : null;
 			$v = array_filter( array( $ds, $de ), function ( $q ) { return null !== $q; } );
-			$res[] = array( 'txt' => $l, 'mit' => $a, 'ohne' => $b, 'g' => $info[0], 'rolle' => $info[1], 'd_st' => $ds, 'd_en' => $de, 'diff' => $v ? array_sum( $v ) / count( $v ) : 0, 'maxd' => $v ? max( array_map( 'abs', $v ) ) : 0, 'phz' => $hinweis( $mt, $l ) );
+			$res[] = array( 'txt' => $l, 'mit' => $a, 'ohne' => $b, 'g' => $info[0], 'rolle' => $info[1], 'd_st' => $ds, 'd_en' => $de, 'diff' => $v ? array_sum( $v ) / count( $v ) : 0,
+				'maxd' => $v ? max( array_map( 'abs', $v ) ) : 0, 'phz' => $hinweis( $mt, $l ) );
 		}
 		usort( $res, function ( $p, $q ) { return $q['maxd'] <=> $p['maxd']; } );
 		return $res;
@@ -1434,7 +2306,17 @@ function mxtb_muster_rechnen() {
 	foreach ( $e as $d => $x ) {
 		foreach ( (array) ( $x['f']['ern_m'] ?? array() ) as $z ) {
 			if ( ! is_array( $z ) || empty( $z['r'] ) ) { continue; } $its = array();
-			foreach ( mxtb_ern_gruppen( $z ) as $gk => $li ) { foreach ( $li as $it ) { $its[ $gn[ $gk ] . ': ' . mxtb_gross( $it ) ] = 1; } if ( 'xu' === $gk ) { $its['Ernährung: Ungesunde Kohlenhydrate'] = 1; } if ( 'xk' === $gk ) { $its['Ernährung: Gesunde Kohlenhydrate'] = 1; } }
+			foreach ( mxtb_ern_gruppen( $z ) as $gk => $li ) {
+				foreach ( $li as $it ) {
+					$its[ $gn[ $gk ] . ': ' . mxtb_gross( $it ) ] = 1;
+				}
+				if ( 'xu' === $gk ) {
+					$its['Ernährung: Ungesunde Kohlenhydrate'] = 1;
+				}
+				if ( 'xk' === $gk ) {
+					$its['Ernährung: Gesunde Kohlenhydrate'] = 1;
+				}
+			}
 			foreach ( (array) ( $z['t'] ?? array() ) as $t ) { $its[ 'Stichwort: ' . $t ] = 1; }
 			if ( $its ) { $ml[] = array( $its, array_flip( array_map( 'strval', (array) $z['r'] ) ) ); }
 		}
@@ -1442,7 +2324,14 @@ function mxtb_muster_rechnen() {
 	$N = count( $ml );
 	if ( $N >= 8 ) {
 		$ic = array(); $rc = array();
-		foreach ( $ml as $q ) { foreach ( $q[0] as $i => $_ ) { $ic[ $i ] = ( $ic[ $i ] ?? 0 ) + 1; } foreach ( $q[1] as $r => $_ ) { $rc[ $r ] = ( $rc[ $r ] ?? 0 ) + 1; } }
+		foreach ( $ml as $q ) {
+			foreach ( $q[0] as $i => $_ ) {
+				$ic[ $i ] = ( $ic[ $i ] ?? 0 ) + 1;
+			}
+			foreach ( $q[1] as $r => $_ ) {
+				$rc[ $r ] = ( $rc[ $r ] ?? 0 ) + 1;
+			}
+		}
 		foreach ( $ic as $i => $n1 ) {
 			$ein = mxtb_einzelspeise( $i ); // einzelne Speisen nur bei klarerem Ergebnis
 				if ( $n1 < ( $ein ? 5 : 4 ) || $N - $n1 < 4 ) { continue; }
@@ -1451,11 +2340,25 @@ function mxtb_muster_rechnen() {
 				foreach ( $ml as $q ) { $h = isset( $q[1][ $r ] ); if ( isset( $q[0][ $i ] ) ) { if ( $h ) { $bm++; } } elseif ( $h ) { $bo++; } }
 				$df = $bm / $n1 - $bo / ( $N - $n1 );
 				$sw = $ein ? 0.5 : 0.4; $mb = $ein ? 4 : 3;
-					if ( ( $df >= $sw && $bm >= $mb ) || ( $df <= -$sw && $bo >= $mb ) ) { $o['essen'][] = array( 'a' => $i, 'b' => (string) $r, 'mit' => array( $bm, $n1 ), 'ohne' => array( $bo, $N - $n1 ), 'diff' => $df, 'ri' => $df > 0 ? 'häufiger' : 'seltener' ); }
+					if ( ( $df >= $sw && $bm >= $mb ) || ( $df <= -$sw && $bo >= $mb ) ) {
+						$o['essen'][] = array( 'a' => $i, 'b' => (string) $r, 'mit' => array( $bm, $n1 ), 'ohne' => array( $bo, $N - $n1 ), 'diff' => $df,
+							'ri' => $df > 0 ? 'häufiger' : 'seltener' );
+					}
 			}
 		}
-		usort( $o['essen'], function ( $p, $q ) { $c = abs( $q['diff'] ) <=> abs( $p['diff'] ); if ( $c ) { return $c; } $c = $q['mit'][1] <=> $p['mit'][1]; return $c ?: ( (int) mxtb_einzelspeise( $p['a'] ) <=> (int) mxtb_einzelspeise( $q['a'] ) ); } );
-		$sehen = array(); $o['essen'] = array_values( array_filter( $o['essen'], function ( $r ) use ( &$sehen ) { $k = $r['b'] . '|' . implode( ',', $r['mit'] ) . '|' . implode( ',', $r['ohne'] ); if ( isset( $sehen[ $k ] ) ) { return false; } $sehen[ $k ] = 1; return true; } ) );
+		usort( $o['essen'], function ( $p, $q ) {
+			$c = abs( $q['diff'] ) <=> abs( $p['diff'] ); if ( $c ) {
+				return $c;
+			}
+			$c = $q['mit'][1] <=> $p['mit'][1]; return $c ?: ( (int) mxtb_einzelspeise( $p['a'] ) <=> (int) mxtb_einzelspeise( $q['a'] ) );
+		} );
+		$sehen = array();
+		$o['essen'] = array_values( array_filter( $o['essen'], function ( $r ) use ( &$sehen ) {
+			$k = $r['b'] . '|' . implode( ',', $r['mit'] ) . '|' . implode( ',', $r['ohne'] ); if ( isset( $sehen[ $k ] ) ) {
+				return false;
+			}
+			$sehen[ $k ] = 1; return true;
+		} ) );
 	}
 	// 4. Tageszeit: Essen oder Mittel am Morgen/Mittag gegen die Energie in der nächsten Tageszeit desselben Tages
 	$folgezeit = array( 'morgen' => 'mittag', 'mittag' => 'abend' );
@@ -1469,7 +2372,10 @@ function mxtb_muster_rechnen() {
 			}
 			if ( count( $mit ) < 4 || count( $ohne ) < 4 ) { continue; }
 				$df = mxtb_avg( $mit ) - mxtb_avg( $ohne );
-			if ( abs( $df ) >= 0.5 ) { $o['zeit'][] = array( 'txt' => $l, 'von' => $von, 'zu' => $zu, 'mit' => array( mxtb_avg( $mit ), count( $mit ) ), 'ohne' => array( mxtb_avg( $ohne ), count( $ohne ) ), 'diff' => $df ); }
+			if ( abs( $df ) >= 0.5 ) {
+				$o['zeit'][] = array( 'txt' => $l, 'von' => $von, 'zu' => $zu, 'mit' => array( mxtb_avg( $mit ), count( $mit ) ), 'ohne' => array( mxtb_avg( $ohne ),
+					count( $ohne ) ), 'diff' => $df );
+			}
 		}
 	}
 	usort( $o['zeit'], function ( $p, $q ) { return abs( $q['diff'] ) <=> abs( $p['diff'] ); } );
@@ -1479,15 +2385,42 @@ function mxtb_muster_rechnen() {
 		foreach ( $e as $d => $x ) { $ph = mxtb_phase( $d, $s ); if ( $ph ) { $grp[ $ph['phase'] ][] = $d; } }
 		foreach ( $grp as $p => $ds ) {
 			if ( ! $ds ) { continue; }
-			$st2 = array(); $en2 = array(); $nae = array(); $trn = 0; $trs = array(); $zaehl = array( 'Gefühle' => array(), 'Beschwerden' => array(), 'Trigger durch' => array() );
+			$st2 = array();
+			$en2 = array();
+			$nae = array();
+			$trn = 0;
+			$trs = array();
+			$zaehl = array( 'Gefühle' => array(), 'Beschwerden' => array(), 'Trigger durch' => array() );
 			foreach ( $ds as $d ) {
-				$x = $e[ $d ]; if ( ! empty( $x['st'] ) ) { $st2[] = $x['st']; } if ( ! empty( $x['en'] ) ) { $en2[] = $x['en']; } if ( ! empty( $x['f']['be_stim'] ) ) { $nae[] = $x['f']['be_stim']; } elseif ( ! empty( $x['f']['be_naehe'] ) ) { $nae[] = $x['f']['be_naehe']; }
-				foreach ( $x['trig'] ?? array() as $t ) { $trn++; if ( $t['st'] ) { $trs[] = $t['st']; } foreach ( $t['a'] as $a ) { $zaehl['Trigger durch'][ $a ] = ( $zaehl['Trigger durch'][ $a ] ?? 0 ) + 1; } }
+				$x = $e[ $d ];
+				if ( ! empty( $x['st'] ) ) {
+					$st2[] = $x['st'];
+				}
+				if ( ! empty( $x['en'] ) ) {
+					$en2[] = $x['en'];
+				}
+				if ( ! empty( $x['f']['be_stim'] ) ) {
+					$nae[] = $x['f']['be_stim'];
+				} elseif ( ! empty( $x['f']['be_naehe'] ) ) {
+					$nae[] = $x['f']['be_naehe'];
+				}
+				foreach ( $x['trig'] ?? array() as $t ) {
+					$trn++;
+					if ( $t['st'] ) {
+						$trs[] = $t['st'];
+					}
+					foreach ( $t['a'] as $a ) {
+						$zaehl['Trigger durch'][ $a ] = ( $zaehl['Trigger durch'][ $a ] ?? 0 ) + 1;
+					}
+				}
 				foreach ( (array) ( $x['f']['gf_tags'] ?? array() ) as $a ) { $zaehl['Gefühle'][ $a ] = ( $zaehl['Gefühle'][ $a ] ?? 0 ) + 1; }
-				foreach ( array_merge( (array) ( $x['f']['zy_besch'] ?? array() ), (array) ( $x['f']['ko_besch'] ?? array() ) ) as $a ) { $zaehl['Beschwerden'][ $a ] = ( $zaehl['Beschwerden'][ $a ] ?? 0 ) + 1; }
+				foreach ( array_merge( (array) ( $x['f']['zy_besch'] ?? array() ), (array) ( $x['f']['ko_besch'] ?? array() ) ) as $a ) {
+					$zaehl['Beschwerden'][ $a ] = ( $zaehl['Beschwerden'][ $a ] ?? 0 ) + 1;
+				}
 			}
 			foreach ( $zaehl as $zk => $arr ) { arsort( $arr ); $zaehl[ $zk ] = array_slice( $arr, 0, 4, true ); }
-			$o['phasen'][ $p ] = array( 'tage' => count( $ds ), 'st' => mxtb_avg( $st2 ), 'en' => mxtb_avg( $en2 ), 'nae' => mxtb_avg( $nae ), 'trn' => $trn, 'trs' => mxtb_avg( $trs ), 'z' => $zaehl );
+			$o['phasen'][ $p ] = array( 'tage' => count( $ds ), 'st' => mxtb_avg( $st2 ), 'en' => mxtb_avg( $en2 ), 'nae' => mxtb_avg( $nae ),
+				'trn' => $trn, 'trs' => mxtb_avg( $trs ), 'z' => $zaehl );
 		}
 	}
 	return $o;
@@ -1496,13 +2429,32 @@ function mxtb_muster_rechnen() {
 // Stimmung und Energie im Tagesverlauf (Morgens, Mittags, Abends) und nach Wochentag, für alle, auch ohne Zyklus
 function mxtb_tag_daten() {
 	$e = mxtb_eintraege(); $g = function_exists( 'mxtg_daten' ) ? mxtg_daten( get_current_user_id() ) : array();
-	$sl = array( 'morgen' => array( 's' => array(), 'e' => array() ), 'mittag' => array( 's' => array(), 'e' => array() ), 'abend' => array( 's' => array(), 'e' => array() ) );
-	foreach ( $g as $x ) { foreach ( (array) ( $x['c'] ?? array() ) as $k => $c ) { if ( isset( $sl[ $k ] ) && ! empty( $c['s'] ) ) { $sl[ $k ]['s'][] = (int) $c['s']; } } }
+	$sl = array( 'morgen' => array( 's' => array(), 'e' => array() ), 'mittag' => array( 's' => array(), 'e' => array() ), 'abend' => array( 's' => array(),
+		'e' => array() ) );
+	foreach ( $g as $x ) {
+		foreach ( (array) ( $x['c'] ?? array() ) as $k => $c ) {
+			if ( isset( $sl[ $k ] ) && ! empty( $c['s'] ) ) {
+				$sl[ $k ]['s'][] = (int) $c['s'];
+			}
+		}
+	}
 	foreach ( $e as $x ) { foreach ( array_keys( $sl ) as $k ) { $v = (int) ( $x['f'][ 'en_' . $k ] ?? 0 ); if ( $v ) { $sl[ $k ]['e'][] = $v; } } }
 	$o = array( 'slots' => array(), 'wt' => array() );
-	foreach ( $sl as $k => $a ) { if ( count( $a['s'] ) >= 3 || count( $a['e'] ) >= 3 ) { $o['slots'][ $k ] = array( count( $a['s'] ) >= 3 ? mxtb_avg( $a['s'] ) : null, count( $a['e'] ) >= 3 ? mxtb_avg( $a['e'] ) : null ); } }
+	foreach ( $sl as $k => $a ) {
+		if ( count( $a['s'] ) >= 3 || count( $a['e'] ) >= 3 ) {
+			$o['slots'][ $k ] = array( count( $a['s'] ) >= 3 ? mxtb_avg( $a['s'] ) : null, count( $a['e'] ) >= 3 ? mxtb_avg( $a['e'] ) : null );
+		}
+	}
 	$w = array();
-	foreach ( $e as $d => $x ) { $n = (int) gmdate( 'N', strtotime( $d . ' 12:00:00 UTC' ) ); if ( ! empty( $x['st'] ) ) { $w[ $n ]['s'][] = (int) $x['st']; } if ( ! empty( $x['en'] ) ) { $w[ $n ]['e'][] = (int) $x['en']; } }
+	foreach ( $e as $d => $x ) {
+		$n = (int) gmdate( 'N', strtotime( $d . ' 12:00:00 UTC' ) );
+		if ( ! empty( $x['st'] ) ) {
+			$w[ $n ]['s'][] = (int) $x['st'];
+		}
+		if ( ! empty( $x['en'] ) ) {
+			$w[ $n ]['e'][] = (int) $x['en'];
+		}
+	}
 	foreach ( $w as $n => $a ) {
 		$sa = $a['s'] ?? array(); $ea = $a['e'] ?? array(); if ( max( count( $sa ), count( $ea ) ) < 3 ) { continue; }
 		$sv = $sa ? mxtb_avg( $sa ) : null; $ev = $ea ? mxtb_avg( $ea ) : null; $v = array_filter( array( $sv, $ev ), function ( $q ) { return null !== $q; } );
@@ -1516,19 +2468,30 @@ function mxtb_tag_daten() {
 /* Zyklusphasen: Name, wie es sich anfuehlt, Merkmale (allgemein, bei vielen Frauen, jeder Koerper ist anders) */
 function mxtb_phase_info() {
 	return array(
-		'periode' => array( 'Die Hormone Östrogen und Progesteron sind am tiefsten. Die Gebärmutterschleimhaut wird abgestoßen.', 'Viele fühlen sich müde, ruhebedürftig und nach innen gekehrt, manche erleichtert nach der Anspannung davor. Krämpfe, Rücken- oder Kopfschmerzen sind häufig.', 'Wenig Energie am Anfang, sie steigt oft zum Ende hin. Gut für Ruhe, Wärme, Eisen und sanfte Bewegung.' ),
-		'vor' => array( 'Östrogen steigt langsam an, ein Eibläschen reift heran.', 'Oft kommt die Energie zurück: klarer im Kopf, optimistischer, neugierig, lern- und tatkräftig.', 'Die Stimmung wird meist stabiler, die Haut klarer, Pläne und neue Dinge fallen leichter.' ),
-		'eisprung' => array( 'Östrogen erreicht den Gipfel, kurz danach der Eisprung (LH-Anstieg). Auch etwas Testosteron steigt.', 'Viele fühlen sich offen, kommunikativ, anziehend und energiegeladen. Manche spüren ein Ziehen auf einer Seite oder mehr Lust.', 'Der Zervixschleim wird klar und fadenziehend, die Körpertemperatur steigt danach leicht an.' ),
-		'nach1' => array( 'Nach dem Eisprung steigt Progesteron an, Östrogen sinkt kurz ab.', 'Oft noch gute Energie, dann ruhiger, fokussiert und genussvoll. Manche erleben einen kurzen Stimmungsknick.', 'Der Körper wird wärmer, der Appetit kann zunehmen, Schlaf und Träume verändern sich bei manchen.' ),
-		'nach2' => array( 'Progesteron ist hoch, Östrogen hat ein zweites, kleineres Hoch.', 'Ruhe und Rückzug, bei vielen auch mehr Sensibilität, intensivere Gefühle und lebhafte Träume.', 'Brustspannen, Wassereinlagerungen, Heißhunger und leichtere Verdauungsbeschwerden sind häufig.' ),
-		'vorper' => array( 'Östrogen und Progesteron fallen ab.', 'Viele werden reizbarer, empfindlicher oder traurig, brauchen mehr Pausen. Das ist das bekannte „PMS“-Fenster.', 'Schlafprobleme, Heißhunger, Kopfschmerzen, Spannen in der Brust und wirre oder schlecht erinnerte Träume kommen vor.' ),
+		'periode' => array( 'Die Hormone Östrogen und Progesteron sind am tiefsten. Die Gebärmutterschleimhaut wird abgestoßen.', 'Viele fühlen sich müde, ruhebedürftig und nach innen gekehrt, manche erleichtert nach der Anspannung davor. Krämpfe, Rücken- oder Kopfschmerzen sind häufig.',
+			'Wenig Energie am Anfang, sie steigt oft zum Ende hin. Gut für Ruhe, Wärme, Eisen und sanfte Bewegung.' ),
+		'vor' => array( 'Östrogen steigt langsam an, ein Eibläschen reift heran.', 'Oft kommt die Energie zurück: klarer im Kopf, optimistischer, neugierig, lern- und tatkräftig.',
+			'Die Stimmung wird meist stabiler, die Haut klarer, Pläne und neue Dinge fallen leichter.' ),
+		'eisprung' => array( 'Östrogen erreicht den Gipfel, kurz danach der Eisprung (LH-Anstieg). Auch etwas Testosteron steigt.', 'Viele fühlen sich offen, kommunikativ, anziehend und energiegeladen. Manche spüren ein Ziehen auf einer Seite oder mehr Lust.',
+			'Der Zervixschleim wird klar und fadenziehend, die Körpertemperatur steigt danach leicht an.' ),
+		'nach1' => array( 'Nach dem Eisprung steigt Progesteron an, Östrogen sinkt kurz ab.', 'Oft noch gute Energie, dann ruhiger, fokussiert und genussvoll. Manche erleben einen kurzen Stimmungsknick.',
+			'Der Körper wird wärmer, der Appetit kann zunehmen, Schlaf und Träume verändern sich bei manchen.' ),
+		'nach2' => array( 'Progesteron ist hoch, Östrogen hat ein zweites, kleineres Hoch.', 'Ruhe und Rückzug, bei vielen auch mehr Sensibilität, intensivere Gefühle und lebhafte Träume.',
+			'Brustspannen, Wassereinlagerungen, Heißhunger und leichtere Verdauungsbeschwerden sind häufig.' ),
+		'vorper' => array( 'Östrogen und Progesteron fallen ab.', 'Viele werden reizbarer, empfindlicher oder traurig, brauchen mehr Pausen. Das ist das bekannte „PMS“-Fenster.',
+			'Schlafprobleme, Heißhunger, Kopfschmerzen, Spannen in der Brust und wirre oder schlecht erinnerte Träume kommen vor.' ),
 	);
 }
 
-function mxtb_phase_fach() { return array( 'periode' => 'Menstruationsphase', 'vor' => 'Follikelphase', 'eisprung' => 'Ovulationsphase', 'nach1' => 'Frühe Lutealphase', 'nach2' => 'Mittlere Lutealphase', 'vorper' => 'Späte Lutealphase (prämenstruell)' ); }
+function mxtb_phase_fach() {
+	return array( 'periode' => 'Menstruationsphase', 'vor' => 'Follikelphase', 'eisprung' => 'Ovulationsphase', 'nach1' => 'Frühe Lutealphase',
+		'nach2' => 'Mittlere Lutealphase', 'vorper' => 'Späte Lutealphase (prämenstruell)' );
+}
 function mxtb_phase_trend( $ph ) {
 	$p = $ph['phase']; $t = (int) $ph['tag'];
-	if ( 'periode' === $p ) { return $t <= 2 ? '↘ Heute meist der Tiefpunkt: Energie und Stimmung sind oft niedrig, Ruhe tut gut.' : '↗ Energie und Stimmung beginnen meist langsam wieder zu steigen.'; }
+	if ( 'periode' === $p ) {
+		return $t <= 2 ? '↘ Heute meist der Tiefpunkt: Energie und Stimmung sind oft niedrig, Ruhe tut gut.' : '↗ Energie und Stimmung beginnen meist langsam wieder zu steigen.';
+	}
 	if ( 'vor' === $p ) { return '↗ Energie und Stimmung steigen jetzt meist von Tag zu Tag.'; }
 	if ( 'eisprung' === $p ) { return '⬆ Meist der Höhepunkt: viel Energie, gute Stimmung, offen für andere.'; }
 	if ( 'nach1' === $p ) { return '→ Energie hält sich oft noch oder sinkt leicht, du wirst ruhiger und fokussierter.'; }
@@ -1537,12 +2500,21 @@ function mxtb_phase_trend( $ph ) {
 }
 
 function mxtb_phase_tipps() { return array(
-	'periode' => array( 'Eisenreich essen, am besten mit Vitamin C zusammen.', 'Wärme (Wärmflasche, warmes Bad) entspannt und kann Krämpfe lindern.', 'Gluten zu meiden kann bei Krämpfen helfen. Viele Frauen berichten das.', 'Viel trinken, warme Getränke und leichte, warme Mahlzeiten tun vielen gut.', 'Sanfte Bewegung wie Spazieren oder Yoga, und Ruhe ohne schlechtes Gewissen.', 'Magnesium nutzen viele bei Krämpfen. Bei sehr starken Schmerzen bitte ärztlich abklären.' ),
-	'vor' => array( 'Eiweiß und Ballaststoffe geben jetzt gute Energie.', 'Gute Zeit für Kraft- und Ausdauertraining und für neue Projekte.', 'Wer zu Krämpfen, Brustspannen oder Kopfschmerzen neigt, kann sich schon jetzt vorbereiten: ausgewogen essen, genug trinken, ausreichend Magnesium und Gluten meiden.' ),
-	'eisprung' => array( 'Viel trinken und frisch und ausgewogen essen.', 'Deine Energie nutzen: wichtige Gespräche, Termine, Sport, Kontakte.', 'Manche spüren ein Ziehen im Unterbauch. Wärme und Ruhe helfen.' ),
-	'nach1' => array( 'Der Appetit steigt oft. Komplexe Kohlenhydrate halten den Blutzucker stabil.', 'Regelmäßig essen und eine feste Schlafroutine helfen dem Körper jetzt.', 'Ab hier beginnt für viele die Zeit, in der sich Wasser einlagert. Genug trinken hilft.' ),
-	'nach2' => array( 'Der Körper lagert jetzt oft mehr Wasser ein, Brüste und Bauch können spannen. Weniger Salz, Fertigprodukte und Alkohol können helfen, dazu viel Wasser und Kräutertees.', 'Gluten zu meiden kann Brustspannen, Blähbauch und Krämpfen vorbeugen. Viele Frauen berichten das. Beobachte im Logbuch, wie es dir damit geht.', 'Weniger Koffein kann Brustspannen und innere Unruhe mildern.', 'Magnesium nutzen viele zur Vorbeugung von Kopfschmerzen und Krämpfen.' ),
-	'vorper' => array( 'Gluten, Zucker, Alkohol und Koffein reduzieren, dafür Eiweiß und Magnesium. Das beruhigt bei vielen Stimmung, Heißhunger, Brustspannen und Krämpfe.', 'Schlaf hat jetzt Vorrang: abends runterfahren, Termine entzerren.', 'Spaziergänge, Yoga, Wärme und Aufschreiben der Gefühle helfen vielen durch diese Tage.', 'Wenn die Stimmung vor der Periode stark belastet, sprich bitte mit einer Ärztin oder einem Arzt (das kann PMDS sein und ist gut behandelbar).' ),
+	'periode' => array( 'Eisenreich essen, am besten mit Vitamin C zusammen.', 'Wärme (Wärmflasche, warmes Bad) entspannt und kann Krämpfe lindern.',
+		'Gluten zu meiden kann bei Krämpfen helfen. Viele Frauen berichten das.', 'Viel trinken, warme Getränke und leichte, warme Mahlzeiten tun vielen gut.',
+		'Sanfte Bewegung wie Spazieren oder Yoga, und Ruhe ohne schlechtes Gewissen.', 'Magnesium nutzen viele bei Krämpfen. Bei sehr starken Schmerzen bitte ärztlich abklären.' ),
+	'vor' => array( 'Eiweiß und Ballaststoffe geben jetzt gute Energie.', 'Gute Zeit für Kraft- und Ausdauertraining und für neue Projekte.',
+		'Wer zu Krämpfen, Brustspannen oder Kopfschmerzen neigt, kann sich schon jetzt vorbereiten: ausgewogen essen, genug trinken, ausreichend Magnesium und Gluten meiden.' ),
+	'eisprung' => array( 'Viel trinken und frisch und ausgewogen essen.', 'Deine Energie nutzen: wichtige Gespräche, Termine, Sport, Kontakte.',
+		'Manche spüren ein Ziehen im Unterbauch. Wärme und Ruhe helfen.' ),
+	'nach1' => array( 'Der Appetit steigt oft. Komplexe Kohlenhydrate halten den Blutzucker stabil.', 'Regelmäßig essen und eine feste Schlafroutine helfen dem Körper jetzt.',
+		'Ab hier beginnt für viele die Zeit, in der sich Wasser einlagert. Genug trinken hilft.' ),
+	'nach2' => array( 'Der Körper lagert jetzt oft mehr Wasser ein, Brüste und Bauch können spannen. Weniger Salz, Fertigprodukte und Alkohol können helfen, dazu viel Wasser und Kräutertees.',
+		'Gluten zu meiden kann Brustspannen, Blähbauch und Krämpfen vorbeugen. Viele Frauen berichten das. Beobachte im Logbuch, wie es dir damit geht.',
+		'Weniger Koffein kann Brustspannen und innere Unruhe mildern.', 'Magnesium nutzen viele zur Vorbeugung von Kopfschmerzen und Krämpfen.' ),
+	'vorper' => array( 'Gluten, Zucker, Alkohol und Koffein reduzieren, dafür Eiweiß und Magnesium. Das beruhigt bei vielen Stimmung, Heißhunger, Brustspannen und Krämpfe.',
+		'Schlaf hat jetzt Vorrang: abends runterfahren, Termine entzerren.', 'Spaziergänge, Yoga, Wärme und Aufschreiben der Gefühle helfen vielen durch diese Tage.',
+		'Wenn die Stimmung vor der Periode stark belastet, sprich bitte mit einer Ärztin oder einem Arzt (das kann PMDS sein und ist gut behandelbar).' ),
 ); }
 function mxtb_phase_traum() { return array(
 	'periode' => 'Hormone sind am tiefsten. Der Schlaf ist oft leichter, viele erinnern sich eher wenig oder eher ruhig.',
@@ -1558,32 +2530,70 @@ function mxtb_tipps_html( $ph ) {
 	foreach ( $t[ $ph['phase'] ] as $x ) { $o .= '<li>' . esc_html( $x ) . '</li>'; }
 	$o .= '</ul>';
 	$bald = ''; $pn = mxtb_phasen();
-	if ( ! $ph['abgeschlossen'] && 'vorper' !== $ph['phase'] && $ph['bis_per'] >= 1 && $ph['bis_per'] <= 4 ) { $bald = 'vorper'; $tx = 'In ' . (int) $ph['bis_per'] . ' Tag' . ( 1 === (int) $ph['bis_per'] ? '' : 'en' ) . ' kommt die Zeit kurz vor der Periode'; }
-	elseif ( ! $ph['ov_fest'] && $ph['bis_ov'] >= 1 && $ph['bis_ov'] <= 3 && 'periode' !== $ph['phase'] ) { $bald = 'eisprung'; $tx = 'In ' . (int) $ph['bis_ov'] . ' Tag' . ( 1 === (int) $ph['bis_ov'] ? '' : 'en' ) . ' ist der Eisprung'; }
-	if ( $bald ) { $o .= '<p><b>Bald:</b> ' . esc_html( $tx ) . '. Du kannst dich schon vorbereiten:</p><ul style="margin:4px 0 6px 18px;padding:0;font-size:14px;line-height:1.45">'; foreach ( $t[ $bald ] as $x ) { $o .= '<li>' . esc_html( $x ) . '</li>'; } $o .= '</ul>'; }
+	if ( ! $ph['abgeschlossen'] && 'vorper' !== $ph['phase'] && $ph['bis_per'] >= 1 && $ph['bis_per'] <= 4 ) {
+		$bald = 'vorper';
+		$tx = 'In ' . (int) $ph['bis_per'] . ' Tag' . ( 1 === (int) $ph['bis_per'] ? '' : 'en' ) . ' kommt die Zeit kurz vor der Periode';
+	}
+	elseif ( ! $ph['ov_fest'] && $ph['bis_ov'] >= 1 && $ph['bis_ov'] <= 3 && 'periode' !== $ph['phase'] ) {
+		$bald = 'eisprung';
+		$tx = 'In ' . (int) $ph['bis_ov'] . ' Tag' . ( 1 === (int) $ph['bis_ov'] ? '' : 'en' ) . ' ist der Eisprung';
+	}
+	if ( $bald ) {
+		$o .= '<p><b>Bald:</b> ' . esc_html( $tx ) . '. Du kannst dich schon vorbereiten:</p><ul style="margin:4px 0 6px 18px;padding:0;font-size:14px;line-height:1.45">';
+		foreach ( $t[ $bald ] as $x ) {
+			$o .= '<li>' . esc_html( $x ) . '</li>';
+		}
+		$o .= '</ul>';
+	}
 	return $o . '<p class="mxk-small">Anregungen aus allgemeinen Erfahrungen, kein medizinischer Rat.</p>';
 }
 
 function mxtb_traum_phase_eigen( $phase ) {
 	$d = mxtb_traum_daten(); $z = $d['ph'][ $phase ] ?? null;
-	if ( ! $z || $z['tage'] < 1 ) { return '<p class="mxk-small">Dein eigenes Muster in dieser Phase: noch keine Traumeinträge. Trage jeden Morgen ein, auch „Nichts erinnert“, dann entsteht hier dein Zusammenhang zwischen Hormonen, Erinnerung, klaren und wirren Träumen.</p>'; }
-	$t = array( (int) $z['tage'] . ' Nächte eingetragen', (int) $z['erinnert'] . ' erinnert', (int) $z['nichts'] . ' ohne Erinnerung', (int) $z['klar'] . ' klar', (int) $z['wirr'] . ' wirr', (int) $z['viel'] . ' viel geträumt' );
-	return '<p><b>Dein Muster in dieser Phase:</b> ' . esc_html( implode( ' · ', $t ) ) . '.' . ( $z['tage'] < 5 ? ' <span class="mxk-small">Noch wenige Nächte, es wird mit der Zeit aussagekräftiger.</span>' : '' ) . '</p>';
+	if ( ! $z || $z['tage'] < 1 ) {
+		return '<p class="mxk-small">Dein eigenes Muster in dieser Phase: noch keine Traumeinträge. Trage jeden Morgen ein, auch „Nichts erinnert“, dann entsteht hier dein Zusammenhang zwischen Hormonen, Erinnerung, klaren und wirren Träumen.</p>';
+	}
+	$t = array( (int) $z['tage'] . ' Nächte eingetragen', (int) $z['erinnert'] . ' erinnert', (int) $z['nichts'] . ' ohne Erinnerung',
+		(int) $z['klar'] . ' klar', (int) $z['wirr'] . ' wirr', (int) $z['viel'] . ' viel geträumt' );
+	return '<p><b>Dein Muster in dieser Phase:</b> ' . esc_html( implode( ' · ', $t ) ) . '.' . ( $z['tage'] < 5 ? ' <span class="mxk-small">Noch wenige Nächte, es wird mit der Zeit aussagekräftiger.</span>' : '' )
+		. '</p>';
 }
 function mxtb_traum_status( $d ) {
 	global $wpdb; $uid = get_current_user_id(); if ( ! function_exists( 'mxtr_t' ) ) { return null; }
 	$sup = $wpdb->suppress_errors( true );
-	$r = $wpdb->get_results( $wpdb->prepare( 'SELECT art, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND (tag=%s OR DATE(datum)=%s)', $uid, $d, $d ), ARRAY_A );
-	if ( ! $r ) { $r = $wpdb->get_results( $wpdb->prepare( 'SELECT art, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND (tag=%s OR DATE(datum)=%s)', $uid, $d, $d ), ARRAY_A ); }
+	$r = $wpdb->get_results( $wpdb->prepare( 'SELECT art, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND (tag=%s OR DATE(datum)=%s)',
+		$uid, $d, $d ), ARRAY_A );
+	if ( ! $r ) {
+		$r = $wpdb->get_results( $wpdb->prepare( 'SELECT art, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'eintrag' )
+			. ' WHERE user_id=%d AND (tag=%s OR DATE(datum)=%s)', $uid, $d, $d ), ARRAY_A );
+	}
 	$wpdb->suppress_errors( $sup );
 	if ( ! $r ) {
 		// Heute: gleiche Erkennung wie die Nachtlabor-Kachel (Ortszeit, Nacht von gestern auf heute)
 		$heute = array( current_time( 'Y-m-d' ) ); if ( function_exists( 'mxco_heute' ) ) { $heute[] = mxco_heute( $uid ); }
-		if ( in_array( $d, $heute, true ) && function_exists( 'mxa_nl_ok' ) ) { $nl = mxa_nl_ok( $uid, true ); if ( is_array( $nl ) && ! empty( $nl['traum'] ) ) { return array( 'traum', array() ); } }
+		if ( in_array( $d, $heute, true ) && function_exists( 'mxa_nl_ok' ) ) {
+			$nl = mxa_nl_ok( $uid, true );
+			if ( is_array( $nl ) && ! empty( $nl['traum'] ) ) {
+				return array( 'traum', array() );
+			}
+		}
 		return array( 'nein', array() );
 	}
 	$echt = 0; $wirr = false; $lang = false; $klar = false;
-	foreach ( $r as $x ) { if ( 'nichts' !== $x['art'] ) { $echt++; if ( false !== strpos( (string) $x['tags'], 'verwirrung' ) ) { $wirr = true; } if ( (int) $x['l'] > 1200 ) { $lang = true; } if ( 'klar' === $x['art'] ) { $klar = true; } } }
+	foreach ( $r as $x ) {
+		if ( 'nichts' !== $x['art'] ) {
+			$echt++;
+			if ( false !== strpos( (string) $x['tags'], 'verwirrung' ) ) {
+				$wirr = true;
+			}
+			if ( (int) $x['l'] > 1200 ) {
+				$lang = true;
+			}
+			if ( 'klar' === $x['art'] ) {
+				$klar = true;
+			}
+		}
+	}
 	if ( ! $echt ) { return array( 'nichts', array() ); }
 	$t = array(); if ( $klar ) { $t[] = 'klar'; } if ( $echt >= 2 || $lang ) { $t[] = 'viel geträumt'; } if ( $wirr ) { $t[] = 'wirr'; }
 	return array( 'traum', $t );
@@ -1592,17 +2602,26 @@ function mxtb_traum_status( $d ) {
 function mxtb_zyklus_pane( $d, $s ) {
 	$ph = mxtb_phase( $d, $s ); $info = mxtb_phase_info(); $pn = mxtb_phasen(); $i = $ph ? ( $info[ $ph['phase'] ] ?? null ) : null;
 	$karte = function ( $titel, $inhalt ) { return '' === $inhalt ? '' : '<div class="mxtb-zk"><h4>' . $titel . '</h4>' . $inhalt . '</div>'; };
-	$ck = function ( $n, $l, $k ) use ( $d, $s ) { return '<label><input type="checkbox" name="' . $n . '" value="1"' . ( in_array( $d, $s[ $k ], true ) ? ' checked' : '' ) . '><span>' . $l . '</span></label>'; };
+	$ck = function ( $n, $l, $k ) use ( $d, $s ) {
+		return '<label><input type="checkbox" name="' . $n . '" value="1"' . ( in_array( $d, $s[ $k ], true ) ? ' checked' : '' )
+			. '><span>' . $l . '</span></label>';
+	};
 	$o = '<style>.mxtb .mxtb-zk{background:rgba(255,255,255,.7);border:1px solid #b9a6f5;border-radius:18px;padding:12px 14px;margin:0 0 14px;box-shadow:0 2px 6px rgba(60,30,140,.10)}.mxtb .mxtb-zk h4{margin:0 0 8px;font-size:15px;color:#2b1b6e}.mxtb .mxtb-zk p{margin:0 0 8px}</style>';
-	$o .= $karte( '✏️ Heute eintragen', '<div class="mxtb-ch mxtb-3">' . $ck( 'zyk_start', 'Periode gestartet', 'zyk' ) . $ck( 'zyk_ende', 'Periode vorbei', 'pe' ) . $ck( 'zyk_ov', 'Eisprung', 'ov' ) . '</div><div class="mxtb-ch mxtb-3">' . $ck( 'zyk_in', 'Intim gewesen', 'in' ) . '</div>' . ( $ph ? '' : '<p class="mxk-small">Trage den ersten Tag deiner Periode ein, dann erscheinen Zyklustag, Phase und Anregungen.</p>' ) );
+	$o .= $karte( '✏️ Heute eintragen', '<div class="mxtb-ch mxtb-3">' . $ck( 'zyk_start', 'Periode gestartet', 'zyk' )
+		. $ck( 'zyk_ende', 'Periode vorbei', 'pe' ) . $ck( 'zyk_ov', 'Eisprung', 'ov' ) . '</div><div class="mxtb-ch mxtb-3">'
+		. $ck( 'zyk_in', 'Intim gewesen', 'in' ) . '</div>' . ( $ph ? '' : '<p class="mxk-small">Trage den ersten Tag deiner Periode ein, dann erscheinen Zyklustag, Phase und Anregungen.</p>' ) );
 	if ( $ph ) {
-		$o .= $karte( '🌙 Wo bist du gerade?', '<p><b>Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( mxtb_phase_fach()[ $ph['phase'] ] ) . '</b> (' . esc_html( $pn[ $ph['phase'] ] ) . ')</p><p>' . mxtb_zyklus_text( $ph ) . '</p><p><b>Heute:</b> ' . esc_html( mxtb_phase_trend( $ph ) ) . '</p>' );
+		$o .= $karte( '🌙 Wo bist du gerade?', '<p><b>Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( mxtb_phase_fach()[ $ph['phase'] ] )
+			. '</b> (' . esc_html( $pn[ $ph['phase'] ] ) . ')</p><p>' . mxtb_zyklus_text( $ph ) . '</p><p><b>Heute:</b> '
+			. esc_html( mxtb_phase_trend( $ph ) ) . '</p>' );
 		if ( $i ) {
-			$o .= $karte( '🧬 Hormone und Gefühl', '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p>' );
+			$o .= $karte( '🧬 Hormone und Gefühl', '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> '
+				. esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p>' );
 			$o .= $karte( '💭 Träume in dieser Phase', '<p>' . esc_html( mxtb_phase_traum()[ $ph['phase'] ] ) . '</p>' . mxtb_traum_phase_eigen( $ph['phase'] ) );
 			$o .= $karte( '💡 Tipps', mxtb_tipps_html( $ph ) );
 		}
-		$o .= $karte( 'ⓘ Zur Berechnung', '<p class="mxk-small">' . mxtb_zyklus_kurz( $ph ) . '<br>' . esc_html( mxtb_zyklus_basis( $ph ) ) . '. Frühere Perioden und Eisprünge kannst du über „Tag davor“ oder das Datum nachtragen. Je mehr du einträgst, desto genauer wird die Zykluslänge berechnet. Das sind allgemeine Erfahrungswerte, jeder Körper ist anders.</p>' );
+		$o .= $karte( 'ⓘ Zur Berechnung', '<p class="mxk-small">' . mxtb_zyklus_kurz( $ph ) . '<br>' . esc_html( mxtb_zyklus_basis( $ph ) )
+			. '. Frühere Perioden und Eisprünge kannst du über „Tag davor“ oder das Datum nachtragen. Je mehr du einträgst, desto genauer wird die Zykluslänge berechnet. Das sind allgemeine Erfahrungswerte, jeder Körper ist anders.</p>' );
 	}
 	return $o;
 }
@@ -1610,8 +2629,10 @@ function mxtb_traum_daten() {
 	global $wpdb; $uid = get_current_user_id(); $o = array( 'n' => 0, 'tage' => array(), 'ph' => array() );
 	if ( ! function_exists( 'mxtr_t' ) ) { return $o; }
 	$sup = $wpdb->suppress_errors( true ); $tag = array();
-	$r1 = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d', $uid ), ARRAY_A );
-	$r2 = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d', $uid ), ARRAY_A );
+	$r1 = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'eintrag' )
+		. ' WHERE user_id=%d', $uid ), ARRAY_A );
+	$r2 = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, klarheit, tags, CHAR_LENGTH(text) AS l FROM ' . mxtr_t( 'seq' )
+		. ' WHERE user_id=%d', $uid ), ARRAY_A );
 	$wpdb->suppress_errors( $sup );
 	foreach ( array( 'e' => (array) $r1, 's' => (array) $r2 ) as $q => $rows ) {
 		foreach ( $rows as $r ) { $t = $r['tag']; if ( ! isset( $tag[ $t ] ) ) { $tag[ $t ] = array( 'e' => array(), 's' => array() ); } $tag[ $t ][ $q ][] = $r; }
@@ -1621,18 +2642,52 @@ function mxtb_traum_daten() {
 	foreach ( $tag as $t => $q ) {
 		$rows = count( $q['s'] ) >= count( $q['e'] ) ? $q['s'] : $q['e']; if ( ! $rows ) { continue; }
 		$echt = 0; $wirr = false; $lang = false; $klar = false;
-		foreach ( $rows as $r ) { if ( 'nichts' !== $r['art'] ) { $echt++; if ( 'klar' === $r['art'] ) { $klar = true; } if ( false !== strpos( (string) $r['tags'], 'verwirrung' ) ) { $wirr = true; } if ( (int) $r['l'] > 1200 ) { $lang = true; } } }
+		foreach ( $rows as $r ) {
+			if ( 'nichts' !== $r['art'] ) {
+				$echt++;
+				if ( 'klar' === $r['art'] ) {
+					$klar = true;
+				}
+				if ( false !== strpos( (string) $r['tags'], 'verwirrung' ) ) {
+					$wirr = true;
+				}
+				if ( (int) $r['l'] > 1200 ) {
+					$lang = true;
+				}
+			}
+		}
 		$k = array( 'nichts' => ! $echt, 'erinnert' => (bool) $echt, 'wirr' => $wirr, 'viel' => $echt >= 2 || $lang, 'klar' => $klar );
 		$kl[ $t ] = $k;
 	}
 	$o['n'] = count( $kl ); $o['tage'] = $kl; if ( ! $kl ) { return $o; }
 	$leer = function () { return array( 'tage' => 0, 'nichts' => 0, 'erinnert' => 0, 'wirr' => 0, 'viel' => 0, 'klar' => 0 ); };
-	$add = function ( $z, $k ) { $z['tage']++; foreach ( array( 'nichts', 'erinnert', 'wirr', 'viel', 'klar' ) as $f ) { if ( $k[ $f ] ) { $z[ $f ]++; } } return $z; };
+	$add = function ( $z, $k ) {
+		$z['tage']++;
+		foreach ( array( 'nichts', 'erinnert', 'wirr', 'viel', 'klar' ) as $f ) {
+			if ( $k[ $f ] ) {
+				$z[ $f ]++;
+			}
+		}
+		return $z;
+	};
 	$pn = mxtb_phasen(); foreach ( $pn as $p => $l ) { $o['ph'][ $p ] = $leer(); }
 	$o['all'] = $leer(); $o['sl'] = array( 'gut' => $leer(), 'schlecht' => $leer() ); $e = mxtb_eintraege();
-	foreach ( $kl as $t => $k ) { $o['all'] = $add( $o['all'], $k ); $q = (int) ( $e[ $t ]['f']['ko_schlaf'] ?? 0 ); if ( $q >= 4 ) { $o['sl']['gut'] = $add( $o['sl']['gut'], $k ); } elseif ( $q && $q <= 2 ) { $o['sl']['schlecht'] = $add( $o['sl']['schlecht'], $k ); } }
 	foreach ( $kl as $t => $k ) {
-		if ( $s['zyk'] ) { $ph = mxtb_phase( $t, $s ); if ( $ph && isset( $o['ph'][ $ph['phase'] ] ) ) { $o['ph'][ $ph['phase'] ] = $add( $o['ph'][ $ph['phase'] ], $k ); } }
+		$o['all'] = $add( $o['all'], $k );
+		$q = (int) ( $e[ $t ]['f']['ko_schlaf'] ?? 0 );
+		if ( $q >= 4 ) {
+			$o['sl']['gut'] = $add( $o['sl']['gut'], $k );
+		} elseif ( $q && $q <= 2 ) {
+			$o['sl']['schlecht'] = $add( $o['sl']['schlecht'], $k );
+		}
+	}
+	foreach ( $kl as $t => $k ) {
+		if ( $s['zyk'] ) {
+			$ph = mxtb_phase( $t, $s );
+			if ( $ph && isset( $o['ph'][ $ph['phase'] ] ) ) {
+				$o['ph'][ $ph['phase'] ] = $add( $o['ph'][ $ph['phase'] ], $k );
+			}
+		}
 	}
 	foreach ( $o['ph'] as $p => $z ) { if ( ! $z['tage'] ) { unset( $o['ph'][ $p ] ); } }
 	return $o;
@@ -1642,46 +2697,132 @@ function mxtb_ki_ok() { return is_user_logged_in() && function_exists( 'mxw_clau
 function mxtb_ki_daten( $uid ) {
 	$erl = mxan_erlaubt( $uid ); $E = function ( $k ) use ( $erl ) { return ! empty( $erl[ $k ] ); };
 	$s = mxtb_set(); $e = mxtb_eintraege(); $fach = mxtb_phase_fach(); $tr = $E( 'traum' ) ? mxtb_traum_daten() : array( 'tage' => array(), 'ph' => array() );
-	$zy = $E( 'lb_zyklus' ) && mxtb_ein( 'zyklus', $s ); $ba = $E( 'lb_basis' ); $ko = $E( 'lb_koerper' ); $er = $E( 'lb_ernaehrung' ); $sp = $E( 'lb_sport' ); $be = $E( 'lb_beziehung' ); $tg = $E( 'trig' ); $gn = mxtb_ern_gname();
+	$zy = $E( 'lb_zyklus' ) && mxtb_ein( 'zyklus', $s );
+	$ba = $E( 'lb_basis' );
+	$ko = $E( 'lb_koerper' );
+	$er = $E( 'lb_ernaehrung' );
+	$sp = $E( 'lb_sport' );
+	$be = $E( 'lb_beziehung' );
+	$tg = $E( 'trig' );
+	$gn = mxtb_ern_gname();
 	$tage = array_unique( array_merge( array_keys( $e ), array_keys( (array) $tr['tage'] ) ) ); rsort( $tage ); $tage = array_slice( $tage, 0, 70 ); $zl = array();
 	foreach ( $tage as $d ) {
 		$x = $e[ $d ] ?? array(); $p = array();
 		if ( $zy ) { $ph = mxtb_phase( $d, $s ); if ( $ph ) { $p[] = 'Zyklustag ' . (int) $ph['tag'] . ' ' . $fach[ $ph['phase'] ]; } }
 		if ( $ba && ! empty( $x['st'] ) ) { $p[] = 'Stimmung ' . (int) $x['st'] . '/5'; }
 		if ( $ba && ! empty( $x['en'] ) ) { $p[] = 'Energie ' . (int) $x['en'] . '/5'; }
-		if ( $ko ) { $b = array_merge( (array) ( $x['f']['zy_besch'] ?? array() ), (array) ( $x['f']['ko_besch'] ?? array() ) ); if ( $b ) { $p[] = 'Beschwerden: ' . implode( '/', array_slice( $b, 0, 4 ) ); } if ( ! empty( $x['f']['ko_schlaf'] ) ) { $p[] = 'Schlaf ' . (int) $x['f']['ko_schlaf'] . '/5'; } }
+		if ( $ko ) {
+			$b = array_merge( (array) ( $x['f']['zy_besch'] ?? array() ), (array) ( $x['f']['ko_besch'] ?? array() ) );
+			if ( $b ) {
+				$p[] = 'Beschwerden: ' . implode( '/', array_slice( $b, 0, 4 ) );
+			}
+			if ( ! empty( $x['f']['ko_schlaf'] ) ) {
+				$p[] = 'Schlaf ' . (int) $x['f']['ko_schlaf'] . '/5';
+			}
+		}
 		if ( $er ) {
-			$ml = array(); foreach ( (array) ( $x['f']['ern_m'] ?? array() ) as $z ) { if ( ! is_array( $z ) ) { continue; } $g = mxtb_ern_gruppen( $z ); if ( ! $g ) { continue; } $pp = array(); foreach ( $g as $gk => $li ) { $pp[] = $gn[ $gk ] . ' ' . implode( '/', array_slice( (array) $li, 0, 4 ) ); } $ml[] = ( ! empty( $z['z'] ) ? $z['z'] . ': ' : '' ) . implode( ', ', $pp ) . ( ! empty( $z['r'] ) ? ' → Körper: ' . implode( '/', array_slice( (array) $z['r'], 0, 3 ) ) : '' ); }
+			$ml = array();
+			foreach ( (array) ( $x['f']['ern_m'] ?? array() ) as $z ) {
+				if ( ! is_array( $z ) ) {
+					continue;
+				}
+				$g = mxtb_ern_gruppen( $z );
+				if ( ! $g ) {
+					continue;
+				}
+				$pp = array();
+				foreach ( $g as $gk => $li ) {
+					$pp[] = $gn[ $gk ] . ' ' . implode( '/', array_slice( (array) $li, 0, 4 ) );
+				}
+				$ml[] = ( ! empty( $z['z'] ) ? $z['z'] . ': ' : '' ) . implode( ', ', $pp ) . ( ! empty( $z['r'] ) ? ' → Körper: '
+					. implode( '/', array_slice( (array) $z['r'], 0, 3 ) ) : '' );
+			}
 			if ( $ml ) { $p[] = 'Essen: ' . implode( ' | ', array_slice( $ml, 0, 4 ) ); }
 		}
-		if ( $sp ) { $min = 0; foreach ( (array) ( $x['f']['sp_m'] ?? array() ) as $z ) { if ( is_array( $z ) ) { $min += (int) ( $z['m'] ?? 0 ); } } if ( $min > 0 ) { $p[] = 'Sport ' . $min . ' Min.'; } }
+		if ( $sp ) {
+			$min = 0;
+			foreach ( (array) ( $x['f']['sp_m'] ?? array() ) as $z ) {
+				if ( is_array( $z ) ) {
+					$min += (int) ( $z['m'] ?? 0 );
+				}
+			}
+			if ( $min > 0 ) {
+				$p[] = 'Sport ' . $min . ' Min.';
+			}
+		}
 		if ( $be && ! empty( $x['f']['be_stim'] ) ) { $p[] = 'Beziehung ' . (int) $x['f']['be_stim'] . '/5'; }
-		if ( $tg && ! empty( $x['trig'] ) ) { $mx = 0; $au = array(); foreach ( $x['trig'] as $t ) { $mx = max( $mx, (int) ( $t['st'] ?? 0 ) ); foreach ( (array) ( $t['a'] ?? array() ) as $a ) { $au[ $a ] = 1; } } $p[] = count( $x['trig'] ) . ' Trigger' . ( $mx ? ' (stärkster ' . $mx . '/5)' : '' ) . ( $au ? ' durch ' . implode( '/', array_slice( array_keys( $au ), 0, 3 ) ) : '' ); }
+		if ( $tg && ! empty( $x['trig'] ) ) {
+			$mx = 0;
+			$au = array();
+			foreach ( $x['trig'] as $t ) {
+				$mx = max( $mx, (int) ( $t['st'] ?? 0 ) );
+				foreach ( (array) ( $t['a'] ?? array() ) as $a ) {
+					$au[ $a ] = 1;
+				}
+			}
+			$p[] = count( $x['trig'] ) . ' Trigger' . ( $mx ? ' (stärkster ' . $mx . '/5)' : '' ) . ( $au ? ' durch ' . implode( '/', array_slice( array_keys( $au ),
+				0, 3 ) ) : '' );
+		}
 		$k = $tr['tage'][ $d ] ?? null;
-		if ( $k ) { $t = $k['nichts'] ? 'nichts erinnert' : implode( ', ', array_filter( array( 'erinnert', $k['klar'] ? 'klar' : '', $k['viel'] ? 'viel geträumt' : '', $k['wirr'] ? 'wirr' : '' ) ) ); $p[] = 'Traum in der Nacht davor: ' . $t; }
+		if ( $k ) {
+			$t = $k['nichts'] ? 'nichts erinnert' : implode( ', ', array_filter( array( 'erinnert', $k['klar'] ? 'klar' : '', $k['viel'] ? 'viel geträumt' : '',
+				$k['wirr'] ? 'wirr' : '' ) ) );
+			$p[] = 'Traum in der Nacht davor: ' . $t;
+		}
 		if ( $p ) { $zl[] = $d . ': ' . implode( '; ', $p ); }
 	}
 	if ( ! $zl ) { return ''; }
 	$o = array( 'HEUTE: ' . current_time( 'Y-m-d' ) );
-	$ph = $zy ? mxtb_phase( current_time( 'Y-m-d' ), $s ) : null; if ( $ph ) { $o[] = 'AKTUELL: Zyklustag ' . (int) $ph['tag'] . ', ' . $fach[ $ph['phase'] ] . ', bis Eisprung ' . (int) $ph['bis_ov'] . ' Tage, bis Periode ' . (int) $ph['bis_per'] . ' Tage'; }
-	if ( $zy && ! empty( $tr['ph'] ) ) { $l = array(); foreach ( $tr['ph'] as $pk => $z ) { $l[] = $fach[ $pk ] . ': ' . (int) $z['tage'] . ' Nächte, erinnert ' . (int) $z['erinnert'] . ', keine Erinnerung ' . (int) $z['nichts'] . ', viel ' . (int) $z['viel'] . ', wirr ' . (int) $z['wirr'] . ', klar ' . (int) $z['klar']; } $o[] = "TRÄUME NACH ZYKLUSPHASE:\n" . implode( "\n", $l ); }
+	$ph = $zy ? mxtb_phase( current_time( 'Y-m-d' ), $s ) : null;
+	if ( $ph ) {
+		$o[] = 'AKTUELL: Zyklustag ' . (int) $ph['tag'] . ', ' . $fach[ $ph['phase'] ] . ', bis Eisprung ' . (int) $ph['bis_ov']
+			. ' Tage, bis Periode ' . (int) $ph['bis_per'] . ' Tage';
+	}
+	if ( $zy && ! empty( $tr['ph'] ) ) {
+		$l = array();
+		foreach ( $tr['ph'] as $pk => $z ) {
+			$l[] = $fach[ $pk ] . ': ' . (int) $z['tage'] . ' Nächte, erinnert ' . (int) $z['erinnert'] . ', keine Erinnerung '
+				. (int) $z['nichts'] . ', viel ' . (int) $z['viel'] . ', wirr ' . (int) $z['wirr'] . ', klar ' . (int) $z['klar'];
+		}
+		$o[] = "TRÄUME NACH ZYKLUSPHASE:\n" . implode( "\n", $l );
+	}
 	$zs = mxtb_ki_zusammenhaenge( $erl ); if ( $zs ) { $o[] = "ZUSAMMENHÄNGE (aus ihren Einträgen gezählt, nur belastbare):\n" . implode( "\n", $zs ); }
 	$o[] = "TAGE (neueste zuerst):\n" . implode( "\n", $zl );
 	return implode( "\n\n", $o );
 }
 // Belastbare Zusammenhänge aus „Was fällt auf?“ für die KI, nur aus Bereichen, die die Person freigegeben hat
 function mxtb_ki_zusammenhaenge( $erl ) {
-	$pm = array( 'ernaehrung' => 'lb_ernaehrung', 'koerper' => 'lb_koerper', 'gefuehle' => 'lb_gefuehle', 'beziehung' => 'lb_beziehung', 'zyklus' => 'lb_zyklus', 'phase' => 'lb_zyklus', 'intim' => 'lb_zyklus', 'trigger' => 'trig', 'sport' => 'lb_sport', 'mittel' => 'lb_mittel', 'praxis' => 'lb_praxis', 'dank' => 'lb_dank', 'traum' => 'traum' );
+	$pm = array( 'ernaehrung' => 'lb_ernaehrung', 'koerper' => 'lb_koerper', 'gefuehle' => 'lb_gefuehle', 'beziehung' => 'lb_beziehung',
+		'zyklus' => 'lb_zyklus', 'phase' => 'lb_zyklus', 'intim' => 'lb_zyklus', 'trigger' => 'trig', 'sport' => 'lb_sport', 'mittel' => 'lb_mittel',
+		'praxis' => 'lb_praxis', 'dank' => 'lb_dank', 'traum' => 'traum' );
 	$ok = function ( $g ) use ( $pm, $erl ) { return isset( $pm[ $g ] ) && ! empty( $erl[ $pm[ $g ] ] ); };
 	$m = mxtb_muster_daten(); $z = array(); $ba = ! empty( $erl['lb_basis'] );
 	foreach ( array( 'vergleich' => 'am selben Tag', 'folge' => 'am Folgetag' ) as $k => $wann ) {
 		$n = 0; foreach ( (array) $m[ $k ] as $r ) {
 			if ( ! $ba || ! $ok( $r['g'] ) || $n >= 3 ) { continue; }
-			$t = array(); if ( null !== $r['d_st'] && abs( $r['d_st'] ) >= 0.4 ) { $t[] = 'Stimmung ' . ( $r['d_st'] > 0 ? 'höher' : 'niedriger' ) . ' (' . mxtb_f1( $r['mit'][0] ) . ' statt ' . mxtb_f1( $r['ohne'][0] ) . ')'; } if ( null !== $r['d_en'] && abs( $r['d_en'] ) >= 0.4 ) { $t[] = 'Energie ' . ( $r['d_en'] > 0 ? 'höher' : 'niedriger' ) . ' (' . mxtb_f1( $r['mit'][1] ) . ' statt ' . mxtb_f1( $r['ohne'][1] ) . ')'; }
+			$t = array();
+			if ( null !== $r['d_st'] && abs( $r['d_st'] ) >= 0.4 ) {
+				$t[] = 'Stimmung ' . ( $r['d_st'] > 0 ? 'höher' : 'niedriger' ) . ' (' . mxtb_f1( $r['mit'][0] ) . ' statt '
+					. mxtb_f1( $r['ohne'][0] ) . ')';
+			}
+			if ( null !== $r['d_en'] && abs( $r['d_en'] ) >= 0.4 ) {
+				$t[] = 'Energie ' . ( $r['d_en'] > 0 ? 'höher' : 'niedriger' ) . ' (' . mxtb_f1( $r['mit'][1] ) . ' statt '
+					. mxtb_f1( $r['ohne'][1] ) . ')';
+			}
 			if ( $t ) { $z[] = '- ' . $r['txt'] . ' (' . $r['mit'][2] . ' Tage, ' . $wann . '): ' . implode( ', ', $t ); $n++; }
 		}
 	}
-	if ( ! empty( $erl['lb_ernaehrung'] ) ) { $n = 0; foreach ( (array) $m['essen'] as $r ) { if ( $n >= 3 ) { break; } $z[] = '- Mahlzeit mit ' . $r['a'] . ' → ' . $r['b'] . ': ' . $r['mit'][0] . ' von ' . $r['mit'][1] . ' Mahlzeiten, sonst ' . $r['ohne'][0] . ' von ' . $r['ohne'][1]; $n++; } }
+	if ( ! empty( $erl['lb_ernaehrung'] ) ) {
+		$n = 0;
+		foreach ( (array) $m['essen'] as $r ) {
+			if ( $n >= 3 ) {
+				break;
+			}
+			$z[] = '- Mahlzeit mit ' . $r['a'] . ' → ' . $r['b'] . ': ' . $r['mit'][0] . ' von ' . $r['mit'][1] . ' Mahlzeiten, sonst '
+				. $r['ohne'][0] . ' von ' . $r['ohne'][1];
+			$n++;
+		}
+	}
 	return $z;
 }
 function mxtb_ki_system() {
@@ -1696,25 +2837,43 @@ function mxtb_ki_system() {
 function mxtb_ki_frei( $uid ) {
 	$d = get_user_meta( $uid, 'mxtb_ki', true ); $d = is_array( $d ) ? $d : array();
 	if ( user_can( $uid, 'manage_options' ) ) { return array( true, $d, '' ); }
-	$ok = empty( $d['ts'] ) || time() >= (int) $d['ts'] + 7 * DAY_IN_SECONDS; return array( $ok, $d, ! empty( $d['ts'] ) ? 'ab ' . wp_date( 'j. F', (int) $d['ts'] + 7 * DAY_IN_SECONDS ) . ' wieder' : '' );
+	$ok = empty( $d['ts'] ) || time() >= (int) $d['ts'] + 7 * DAY_IN_SECONDS;
+	return array( $ok, $d, ! empty( $d['ts'] ) ? 'ab ' . wp_date( 'j. F', (int) $d['ts'] + 7 * DAY_IN_SECONDS ) . ' wieder' : '' );
 }
 add_action( 'wp_ajax_mxtb_ki', function () {
 	check_ajax_referer( 'mxtb_ki' ); if ( ! mxtb_ki_ok() ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
-	$uid = get_current_user_id(); list( $frei, $vor, $wann ) = mxtb_ki_frei( $uid ); if ( ! $frei ) { wp_send_json_error( 'Die nächste Auswertung ist ' . $wann . ' möglich.' ); }
-	$ein = mxan_einst( $uid ); if ( empty( $ein['q'] ) ) { wp_send_json_error( 'Du hast noch keine Daten für die KI freigegeben (Fortschritt → Meine Analyse → Einstellungen).' ); }
-	$in = mxtb_ki_daten( $uid ); if ( '' === $in ) { wp_send_json_error( 'Es sind noch keine freigegebenen Daten da. Prüfe unter „Meine Analyse“ → Einstellungen, ob Logbuch Zyklus, Stimmung und Traumjournal angehakt sind.' ); }
+	$uid = get_current_user_id(); list( $frei, $vor, $wann ) = mxtb_ki_frei( $uid ); if ( ! $frei ) {
+		wp_send_json_error( 'Die nächste Auswertung ist ' . $wann . ' möglich.' );
+	}
+	$ein = mxan_einst( $uid ); if ( empty( $ein['q'] ) ) {
+		wp_send_json_error( 'Du hast noch keine Daten für die KI freigegeben (Fortschritt → Meine Analyse → Einstellungen).' );
+	}
+	$in = mxtb_ki_daten( $uid ); if ( '' === $in ) {
+		wp_send_json_error( 'Es sind noch keine freigegebenen Daten da. Prüfe unter „Meine Analyse“ → Einstellungen, ob Logbuch Zyklus, Stimmung und Traumjournal angehakt sind.' );
+	}
 	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 120 ); }
 	list( $ok, $txt ) = mxw_claude( mxtb_ki_system(), array( array( 'role' => 'user', 'content' => $in ) ), 1200, 'analyse' );
 	if ( ! $ok ) { wp_send_json_error( (string) $txt ); }
 	$txt = trim( str_replace( '**', '', (string) $txt ) );
-	if ( ! empty( $vor['text'] ) ) { $al = get_user_meta( $uid, 'mxtb_ki_alt', true ); $al = is_array( $al ) ? $al : array(); array_unshift( $al, array( 'text' => $vor['text'], 'ts' => (int) ( $vor['ts'] ?? 0 ) ) ); update_user_meta( $uid, 'mxtb_ki_alt', array_slice( $al, 0, 12 ) ); }
+	if ( ! empty( $vor['text'] ) ) {
+		$al = get_user_meta( $uid, 'mxtb_ki_alt', true ); $al = is_array( $al ) ? $al : array(); array_unshift( $al, array( 'text' => $vor['text'],
+			'ts' => (int) ( $vor['ts'] ?? 0 ) ) ); update_user_meta( $uid, 'mxtb_ki_alt', array_slice( $al, 0, 12 ) );
+	}
 	update_user_meta( $uid, 'mxtb_ki', array( 'text' => $txt, 'ts' => time() ) );
 	wp_send_json_success( array( 'html' => mxtb_ki_text_html( $txt ), 'stand' => wp_date( 'j. F Y, H:i' ), 'alt' => mxtb_ki_alt_html( $uid ) ) );
 } );
 // Text der KI als vier gleich gestaltete Kacheln (Heute, Was auffällt, Warum, Anregungen); ältere Texte ohne Überschriften bleiben Absätze
 function mxtb_ki_text_html( $t ) {
 	$t = trim( (string) $t ); $h = '';
-	if ( false === strpos( $t, '## ' ) ) { foreach ( preg_split( '/\n\s*\n|\r\n\s*\r\n/', $t ) as $a ) { $a = trim( $a ); if ( '' !== $a ) { $h .= '<p style="margin:0 0 10px;line-height:1.55">' . nl2br( esc_html( $a ) ) . '</p>'; } } return $h; }
+	if ( false === strpos( $t, '## ' ) ) {
+		foreach ( preg_split( '/\n\s*\n|\r\n\s*\r\n/', $t ) as $a ) {
+			$a = trim( $a );
+			if ( '' !== $a ) {
+				$h .= '<p style="margin:0 0 10px;line-height:1.55">' . nl2br( esc_html( $a ) ) . '</p>';
+			}
+		}
+		return $h;
+	}
 	$sec = array(); $cur = null;
 	foreach ( preg_split( '/\r\n|\r|\n/', $t ) as $z ) {
 		$z = trim( $z ); if ( '' === $z ) { continue; }
@@ -1723,9 +2882,19 @@ function mxtb_ki_text_html( $t ) {
 	}
 	$st = array( array( '📍', '#f3efff', '#d9cffb' ), array( '🔍', '#fff7e0', '#f0d9a0' ), array( '💡', '#eaf4ff', '#c4dcf5' ), array( '🌱', '#e9f8ee', '#bfe3c9' ) );
 	foreach ( $sec as $i => $q ) {
-		$c = $st[ $i % 4 ]; $h .= '<div style="background:' . $c[1] . ';border:1px solid ' . $c[2] . ';border-radius:14px;padding:12px 14px;margin:0 0 10px;color:#2b2540"><div style="font-weight:700;margin:0 0 6px">' . $c[0] . ' ' . esc_html( $q[0] ) . '</div>'; $in = false;
+		$c = $st[ $i % 4 ];
+		$h .= '<div style="background:' . $c[1] . ';border:1px solid ' . $c[2] . ';border-radius:14px;padding:12px 14px;margin:0 0 10px;color:#2b2540"><div style="font-weight:700;margin:0 0 6px">'
+			. $c[0] . ' ' . esc_html( $q[0] ) . '</div>';
+		$in = false;
 		foreach ( $q[1] as $z ) {
-			if ( 0 === strpos( $z, '- ' ) ) { if ( ! $in ) { $h .= '<ul style="margin:0 0 0 18px;padding:0">'; $in = true; } $h .= '<li style="margin:0 0 5px;line-height:1.5">' . esc_html( substr( $z, 2 ) ) . '</li>'; continue; }
+			if ( 0 === strpos( $z, '- ' ) ) {
+				if ( ! $in ) {
+					$h .= '<ul style="margin:0 0 0 18px;padding:0">';
+					$in = true;
+				}
+				$h .= '<li style="margin:0 0 5px;line-height:1.5">' . esc_html( substr( $z, 2 ) ) . '</li>';
+				continue;
+			}
 			if ( $in ) { $h .= '</ul>'; $in = false; } $h .= '<p style="margin:0 0 6px;line-height:1.55">' . esc_html( $z ) . '</p>';
 		}
 		$h .= ( $in ? '</ul>' : '' ) . '</div>';
@@ -1736,7 +2905,14 @@ function mxtb_ki_text_html( $t ) {
 function mxtb_ki_alt_html( $uid ) {
 	$al = get_user_meta( $uid, 'mxtb_ki_alt', true ); if ( ! is_array( $al ) || ! $al ) { return ''; }
 	$h = '<div style="margin-top:14px"><div style="font-weight:700;margin:0 0 6px">🗂️ Frühere Auswertungen</div>';
-	foreach ( $al as $a ) { if ( empty( $a['text'] ) ) { continue; } $h .= '<details style="margin:0 0 6px;border:1px solid #e3defa;border-radius:12px;padding:8px 12px;background:#fff"><summary style="cursor:pointer;font-weight:600">' . esc_html( wp_date( 'j. F Y, H:i', (int) ( $a['ts'] ?? 0 ) ) ) . '</summary><div style="margin-top:8px">' . mxtb_ki_text_html( $a['text'] ) . '</div></details>'; }
+	foreach ( $al as $a ) {
+		if ( empty( $a['text'] ) ) {
+			continue;
+		}
+		$h .= '<details style="margin:0 0 6px;border:1px solid #e3defa;border-radius:12px;padding:8px 12px;background:#fff"><summary style="cursor:pointer;font-weight:600">'
+			. esc_html( wp_date( 'j. F Y, H:i', (int) ( $a['ts'] ?? 0 ) ) ) . '</summary><div style="margin-top:8px">' . mxtb_ki_text_html( $a['text'] )
+			. '</div></details>';
+	}
 	return $h . '</div>';
 }
 // Freigabe: wie viele Bereiche darf die KI lesen (Einstellung wird mit „Meine Analyse“ geteilt)
@@ -1751,22 +2927,36 @@ add_action( 'wp_ajax_mxtb_ki_frei', function () {
 	$q = array_values( array_diff( (array) $e['q'], array_keys( mxan_al_quellen() ) ) ); // Alma und Luna bleiben, wie sie sind
 	if ( $an ) { $q = array_values( array_unique( array_merge( $q, array_keys( mxan_al_quellen() ) ) ) ); }
 	update_user_meta( $uid, 'mxan_ok', array( 'q' => $q, 'profil' => (int) $e['profil'], 'auto' => (int) $e['auto'], 'ts' => time() ) );
-	if ( ! $e['auto'] || ! $q ) { delete_user_meta( $uid, 'mxan_an' ); } elseif ( ! empty( mxan_meta( $uid, 'mxan_t' )['ts'] ) ) { update_user_meta( $uid, 'mxan_an', 1 ); }
+	if ( ! $e['auto'] || ! $q ) {
+		delete_user_meta( $uid, 'mxan_an' );
+	} elseif ( ! empty( mxan_meta( $uid, 'mxan_t' )['ts'] ) ) {
+		update_user_meta( $uid, 'mxan_an', 1 );
+	}
 	list( , $txt ) = mxtb_ki_frei_stand( $uid ); wp_send_json_success( array( 'txt' => $txt ) );
 } );
 function mxtb_ki_karte() {
 	if ( ! mxtb_ki_ok() ) { return ''; } $uid = get_current_user_id(); list( $frei, $d, $wann ) = mxtb_ki_frei( $uid ); $adm = user_can( $uid, 'manage_options' );
-	$n = wp_create_nonce( 'mxtb_ki' ); list( $alle, $stand ) = mxtb_ki_frei_stand( $uid ); $ein_url = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse' ) ) : admin_url();
+	$n = wp_create_nonce( 'mxtb_ki' );
+	list( $alle, $stand ) = mxtb_ki_frei_stand( $uid );
+	$ein_url = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse' ) ) : admin_url();
 	$h = '<div class="mxk-card" id="mxtb-ki" style="border:2px solid #7c4dff"><h3 style="margin-top:0">✨ Deine persönliche Auswertung</h3>';
-	$h .= '<div style="background:#f3efff;border-left:4px solid #7c4dff;border-radius:10px;padding:10px 12px;margin:0 0 12px;line-height:1.5;font-size:.92em">Eine KI liest die Daten, die du freigegeben hast, und erklärt dir, was in deinem Logbuch zusammenhängt und warum. Sie arbeitet nur, wenn du auf den Knopf tippst. ' . ( $adm ? 'Du kannst sie so oft erstellen, wie du willst.' : 'Du kannst sie einmal alle 7 Tage erstellen.' ) . '</div>';
-	$h .= '<p id="mxtb-ki-s" class="mxk-small" style="margin:0 0 8px">' . ( ! empty( $d['text'] ) ? 'Stand: ' . esc_html( wp_date( 'j. F Y, H:i', (int) $d['ts'] ) ) : 'Noch keine Auswertung erstellt.' ) . '</p>';
+	$h .= '<div style="background:#f3efff;border-left:4px solid #7c4dff;border-radius:10px;padding:10px 12px;margin:0 0 12px;line-height:1.5;font-size:.92em">Eine KI liest die Daten, die du freigegeben hast, und erklärt dir, was in deinem Logbuch zusammenhängt und warum. Sie arbeitet nur, wenn du auf den Knopf tippst. '
+		. ( $adm ? 'Du kannst sie so oft erstellen, wie du willst.' : 'Du kannst sie einmal alle 7 Tage erstellen.' )
+		. '</div>';
+	$h .= '<p id="mxtb-ki-s" class="mxk-small" style="margin:0 0 8px">' . ( ! empty( $d['text'] ) ? 'Stand: ' . esc_html( wp_date( 'j. F Y, H:i',
+		(int) $d['ts'] ) ) : 'Noch keine Auswertung erstellt.' ) . '</p>';
 	$h .= '<div id="mxtb-ki-t">' . ( ! empty( $d['text'] ) ? mxtb_ki_text_html( $d['text'] ) : '' ) . '</div><p id="mxtb-ki-m" class="mxk-small" style="margin:6px 0"></p>';
-	if ( $frei ) { $h .= '<button type="button" class="mxk-btn" id="mxtb-ki-b" data-n="' . esc_attr( $n ) . '">' . ( ! empty( $d['text'] ) ? '🔄 Neu auswerten' : '✨ Auswertung erstellen' ) . '</button>'; }
+	if ( $frei ) {
+		$h .= '<button type="button" class="mxk-btn" id="mxtb-ki-b" data-n="' . esc_attr( $n ) . '">' . ( ! empty( $d['text'] ) ? '🔄 Neu auswerten' : '✨ Auswertung erstellen' )
+			. '</button>';
+	}
 	else { $h .= '<p class="mxk-small"><b>🌙 ' . esc_html( ucfirst( $wann ) ) . '.</b></p>'; }
 	$h .= '<div style="margin-top:14px;border:1px solid #d9cffb;border-radius:12px;padding:10px 12px;background:#fff"><div style="font-weight:700;margin:0 0 6px">🔐 Was darf die KI lesen?</div>'
-		. '<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.4"><input type="checkbox" id="mxtb-ki-all" data-n="' . esc_attr( $n ) . '"' . ( $alle ? ' checked' : '' ) . ' style="width:20px;height:20px;margin:1px 0 0;flex:none"><span><b>Alle Daten freigeben</b><br><small>Haken weg = die KI liest nichts mehr. Gilt auch für „Meine Analyse“.</small></span></label>'
+		. '<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.4"><input type="checkbox" id="mxtb-ki-all" data-n="'
+			. esc_attr( $n ) . '"' . ( $alle ? ' checked' : '' ) . ' style="width:20px;height:20px;margin:1px 0 0;flex:none"><span><b>Alle Daten freigeben</b><br><small>Haken weg = die KI liest nichts mehr. Gilt auch für „Meine Analyse“.</small></span></label>'
 		. '<p id="mxtb-ki-f" class="mxk-small" style="margin:8px 0 4px">' . esc_html( $stand ) . '</p>'
-		. '<p class="mxk-small" style="margin:0">Oder nur bestimmte Daten freigeben: <a href="' . esc_url( $ein_url ) . '"><b>Zu den Einstellungen →</b></a></p></div>';
+		. '<p class="mxk-small" style="margin:0">Oder nur bestimmte Daten freigeben: <a href="' . esc_url( $ein_url )
+			. '"><b>Zu den Einstellungen →</b></a></p></div>';
 	$h .= '<div id="mxtb-ki-h">' . mxtb_ki_alt_html( $uid ) . '</div>';
 	$h .= '<script>(function(){var u="' . esc_js( admin_url( 'admin-ajax.php' ) ) . '",b=document.getElementById("mxtb-ki-b"),c=document.getElementById("mxtb-ki-all");'
 		. 'if(c){c.addEventListener("change",function(){var f=new FormData(),x=document.getElementById("mxtb-ki-f");f.append("action","mxtb_ki_frei");f.append("_ajax_nonce",c.getAttribute("data-n"));if(c.checked)f.append("alle","1");c.disabled=true;fetch(u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){c.disabled=false;x.textContent=(j&&j.success)?j.data.txt:"Das hat nicht geklappt."}).catch(function(){c.disabled=false;x.textContent="Keine Verbindung."})})}'
@@ -1778,11 +2968,20 @@ function mxtb_kurve() {
 	$e = mxtb_eintraege(); $heute = strtotime( current_time( 'Y-m-d' ) . ' 12:00' ); $px = 8; $py = 8; $pts = array( 'st' => array(), 'en' => array() ); $n = 0;
 	for ( $i = 29; $i >= 0; $i-- ) {
 		$d = gmdate( 'Y-m-d', $heute - $i * 86400 ); $x = $px + ( 300 - 2 * $px ) * ( 29 - $i ) / 29;
-		foreach ( array( 'st', 'en' ) as $k ) { $v = (int) ( $e[ $d ][ $k ] ?? 0 ); if ( $v >= 1 && $v <= 5 ) { $pts[ $k ][] = array( round( $x, 1 ), round( $py + ( 100 - 2 * $py ) * ( 5 - $v ) / 4, 1 ) ); $n++; } }
+		foreach ( array( 'st', 'en' ) as $k ) {
+			$v = (int) ( $e[ $d ][ $k ] ?? 0 );
+			if ( $v >= 1 && $v <= 5 ) {
+				$pts[ $k ][] = array( round( $x, 1 ), round( $py + ( 100 - 2 * $py ) * ( 5 - $v ) / 4, 1 ) );
+				$n++;
+			}
+		}
 	}
 	if ( $n < 3 ) { return ''; }
 	$s = '<svg viewBox="0 0 300 100" role="img" aria-label="Stimmung und Energie der letzten 30 Tage" style="width:100%;height:auto;display:block;background:#fff;border:1px solid #e3defa;border-radius:12px">';
-	for ( $g = 1; $g <= 5; $g++ ) { $y = $py + ( 100 - 2 * $py ) * ( 5 - $g ) / 4; $s .= '<line x1="8" x2="292" y1="' . $y . '" y2="' . $y . '" stroke="#ece8fa" stroke-width="1"/>'; }
+	for ( $g = 1; $g <= 5; $g++ ) {
+		$y = $py + ( 100 - 2 * $py ) * ( 5 - $g ) / 4;
+		$s .= '<line x1="8" x2="292" y1="' . $y . '" y2="' . $y . '" stroke="#ece8fa" stroke-width="1"/>';
+	}
 	foreach ( array( 'st' => '#7c4dff', 'en' => '#d9a21f' ) as $k => $c ) {
 		if ( ! $pts[ $k ] ) { continue; } $l = array(); foreach ( $pts[ $k ] as $p ) { $l[] = $p[0] . ',' . $p[1]; }
 		$s .= '<polyline fill="none" stroke="' . $c . '" stroke-width="2" stroke-linejoin="round" points="' . implode( ' ', $l ) . '"/>';
@@ -1802,19 +3001,41 @@ function mxtb_muster() {
 	if ( $d['n'] < 7 ) { $h .= mxtb_muster_alt(); }
 	else {
 		$pkt = function ( $x ) { return number_format_i18n( abs( $x ), 1 ); };
-		$h .= '<div class="mxk-card"><h3 style="margin:0 0 4px">📊 Auswertung</h3><p class="mxk-small" style="margin:0 0 4px">Aus <b>' . (int) $d['n'] . '</b> Tagen · im Schnitt Stimmung <b>' . mxtb_f1( $d['gesamt'][0] ) . '</b> und Energie <b>' . mxtb_f1( $d['gesamt'][1] ) . '</b> (von 5)</p>';
+		$h .= '<div class="mxk-card"><h3 style="margin:0 0 4px">📊 Auswertung</h3><p class="mxk-small" style="margin:0 0 4px">Aus <b>'
+			. (int) $d['n'] . '</b> Tagen · im Schnitt Stimmung <b>' . mxtb_f1( $d['gesamt'][0] ) . '</b> und Energie <b>'
+			. mxtb_f1( $d['gesamt'][1] ) . '</b> (von 5)</p>';
 		// 1. Zyklus
 		if ( mxtb_ein( 'zyklus', $s ) && ! empty( $s['zyk'] ) ) {
-			$pn = mxtb_phasen(); $col = array( 'periode' => '#c0392b', 'vor' => '#2e9e5b', 'eisprung' => '#e0a93a', 'nach1' => '#3b82c4', 'nach2' => '#7c4dff', 'vorper' => '#d9822b' );
+			$pn = mxtb_phasen();
+			$col = array( 'periode' => '#c0392b', 'vor' => '#2e9e5b', 'eisprung' => '#e0a93a', 'nach1' => '#3b82c4', 'nach2' => '#7c4dff', 'vorper' => '#d9822b' );
 			$h .= '<div class="mxtb-ab">🌙 So fühlst du dich in deinem Zyklus</div>';
-			if ( ! $d['phasen'] ) { $h .= '<p class="mxk-small">Dafür braucht es deine Periodenstarts im Zyklus-Bereich. Sobald Einträge zu den Phasen da sind, siehst du hier, wie du dich in jeder Phase fühlst.</p>'; }
+			if ( ! $d['phasen'] ) {
+				$h .= '<p class="mxk-small">Dafür braucht es deine Periodenstarts im Zyklus-Bereich. Sobald Einträge zu den Phasen da sind, siehst du hier, wie du dich in jeder Phase fühlst.</p>';
+			}
 			else {
 				$ok = array_filter( $d['phasen'], function ( $r ) { return $r['tage'] >= 3 && null !== $r['st']; } );
-				if ( count( $ok ) >= 2 ) { uasort( $ok, function ( $a, $b ) { return $b['st'] <=> $a['st']; } ); $hoch = array_key_first( $ok ); $tief = array_key_last( $ok ); if ( $ok[ $hoch ]['st'] - $ok[ $tief ]['st'] >= 0.3 ) { $h .= '<div class="mxtb-bw"><div class="b1"><small>🌟 Am besten</small><b>' . esc_html( $pn[ $hoch ] ) . '</b><span>Stimmung Ø ' . mxtb_f1( $ok[ $hoch ]['st'] ) . '</span></div><div class="b2"><small>🌧 Am schwersten</small><b>' . esc_html( $pn[ $tief ] ) . '</b><span>Stimmung Ø ' . mxtb_f1( $ok[ $tief ]['st'] ) . '</span></div></div>'; } }
-				$bar = function ( $l, $v, $cl ) { return null === $v ? '' : '<div class="mxtb-zb ' . $cl . '"><span>' . $l . '</span><i><em style="width:' . round( 20 * max( 0, min( 5, $v ) ) ) . '%"></em></i><b>' . mxtb_f1( $v ) . '</b></div>'; };
+				if ( count( $ok ) >= 2 ) {
+					uasort( $ok, function ( $a, $b ) {
+						return $b['st'] <=> $a['st'];
+					} );
+					$hoch = array_key_first( $ok );
+					$tief = array_key_last( $ok );
+					if ( $ok[ $hoch ]['st'] - $ok[ $tief ]['st'] >= 0.3 ) {
+						$h .= '<div class="mxtb-bw"><div class="b1"><small>🌟 Am besten</small><b>' . esc_html( $pn[ $hoch ] ) . '</b><span>Stimmung Ø '
+							. mxtb_f1( $ok[ $hoch ]['st'] ) . '</span></div><div class="b2"><small>🌧 Am schwersten</small><b>' . esc_html( $pn[ $tief ] )
+							. '</b><span>Stimmung Ø ' . mxtb_f1( $ok[ $tief ]['st'] ) . '</span></div></div>';
+					}
+				}
+				$bar = function ( $l, $v, $cl ) {
+					return null === $v ? '' : '<div class="mxtb-zb ' . $cl . '"><span>' . $l . '</span><i><em style="width:' . round( 20 * max( 0,
+						min( 5, $v ) ) ) . '%"></em></i><b>' . mxtb_f1( $v ) . '</b></div>';
+				};
 				foreach ( $pn as $pk => $pname ) {
 					if ( empty( $d['phasen'][ $pk ] ) ) { continue; } $r = $d['phasen'][ $pk ]; $c = $col[ $pk ] ?? '#7c4dff';
-					$k = '<div class="mxtb-kc" style="border-left:6px solid ' . esc_attr( $c ) . '"><div class="kh" style="color:#14112b">' . esc_html( $pname ) . '<small>' . (int) $r['tage'] . ' Tag' . ( 1 === (int) $r['tage'] ? '' : 'e' ) . ' eingetragen' . ( $r['tage'] < 3 ? ' · noch zu wenig für eine sichere Aussage' : '' ) . '</small></div><div class="kb">' . $bar( 'Stimmung', $r['st'], 's' ) . $bar( 'Energie', $r['en'], 'e' );
+					$k = '<div class="mxtb-kc" style="border-left:6px solid ' . esc_attr( $c ) . '"><div class="kh" style="color:#14112b">'
+						. esc_html( $pname ) . '<small>' . (int) $r['tage'] . ' Tag' . ( 1 === (int) $r['tage'] ? '' : 'e' ) . ' eingetragen'
+						. ( $r['tage'] < 3 ? ' · noch zu wenig für eine sichere Aussage' : '' ) . '</small></div><div class="kb">'
+						. $bar( 'Stimmung', $r['st'], 's' ) . $bar( 'Energie', $r['en'], 'e' );
 					foreach ( array( 'Gefühle' => '💗 Gefühle', 'Beschwerden' => '🩹 Beschwerden', 'Trigger durch' => '⚡ Trigger durch' ) as $zk => $zl ) {
 						if ( empty( $r['z'][ $zk ] ) ) { continue; } $t = '';
 						foreach ( $r['z'][ $zk ] as $w => $cn ) { $t .= '<span class="c">' . esc_html( $w ) . ( $cn > 1 ? '<i>' . (int) $cn . '×</i>' : '' ) . '</span>'; }
@@ -1827,57 +3048,130 @@ function mxtb_muster() {
 		// 1b. Träume und Zyklus
 		$td = mxtb_traum_daten(); $zy = mxtb_ein( 'zyklus', $s ) && ! empty( $s['zyk'] );
 			$h .= '<div class="mxtb-ab">' . ( $zy ? '💭 Träume und Zyklus' : '💭 Deine Träume' ) . '</div>';
-		if ( $td['n'] < 5 ) { $h .= '<p class="mxk-small">Dafür fehlen noch Traumeinträge (bisher ' . (int) $td['n'] . ' Nächte). Trage auch Nächte ein, an die du dich nicht erinnerst („Nichts erinnert“), sonst fehlt der Vergleich.</p>'; }
+		if ( $td['n'] < 5 ) {
+			$h .= '<p class="mxk-small">Dafür fehlen noch Traumeinträge (bisher ' . (int) $td['n'] . ' Nächte). Trage auch Nächte ein, an die du dich nicht erinnerst („Nichts erinnert“), sonst fehlt der Vergleich.</p>';
+		}
 		else {
 			$zl = function ( $titel, $z, $c ) {
 				if ( ! $z['tage'] ) { return ''; } $pc = function ( $n ) use ( $z ) { return round( 100 * $n / $z['tage'] ) . ' %'; };
-				$chips = array( 'Erinnert' => $z['erinnert'], 'Keine Erinnerung' => $z['nichts'], 'Viel geträumt' => $z['viel'], 'Wirr' => $z['wirr'], 'Klar' => $z['klar'] ); $t = '';
+				$chips = array( 'Erinnert' => $z['erinnert'], 'Keine Erinnerung' => $z['nichts'], 'Viel geträumt' => $z['viel'], 'Wirr' => $z['wirr'],
+					'Klar' => $z['klar'] );
+				$t = '';
 				foreach ( $chips as $l => $n ) { $t .= '<span class="c">' . esc_html( $l ) . '<i>' . $pc( $n ) . '</i></span>'; }
-				return '<div class="mxtb-fr" style="display:block"><div class="t"><small>' . (int) $z['tage'] . ' Nächte</small><b>' . esc_html( $titel ) . '</b></div><div class="mxtb-cr" style="border:0;margin:6px 0 0;padding:0">' . $t . '</div></div>';
+				return '<div class="mxtb-fr" style="display:block"><div class="t"><small>' . (int) $z['tage'] . ' Nächte</small><b>'
+					. esc_html( $titel ) . '</b></div><div class="mxtb-cr" style="border:0;margin:6px 0 0;padding:0">' . $t . '</div></div>';
 			};
 			$pn2 = mxtb_phasen(); $zz = '';
 			foreach ( $td['ph'] as $pk => $z ) { $zz .= $zl( ( mxtb_phase_fach()[ $pk ] ?? $pn2[ $pk ] ) . ' (' . $pn2[ $pk ] . ')', $z, '' ); }
-			if ( '' !== $zz ) { $h .= '<div class="mxtb-kc vi"><div class="kh">🌙 Nach Zyklusphase<small>Wie oft du dich an Träume erinnerst, in jeder Phase</small></div><div class="kb">' . $zz . '</div></div>'; }
+			if ( '' !== $zz ) {
+				$h .= '<div class="mxtb-kc vi"><div class="kh">🌙 Nach Zyklusphase<small>Wie oft du dich an Träume erinnerst, in jeder Phase</small></div><div class="kb">'
+					. $zz . '</div></div>';
+			}
 			if ( ! $zy ) {
-					$zn = $zl( 'Alle Nächte', $td['all'], '' ) . $zl( 'Nach gutem Schlaf (4–5)', $td['sl']['gut'], '' ) . $zl( 'Nach schlechtem Schlaf (1–2)', $td['sl']['schlecht'], '' );
-					if ( '' !== $zn ) { $h .= '<div class="mxtb-kc vi"><div class="kh">🌙 Deine Nächte<small>Wie oft du dich an Träume erinnerst, auch nach gutem oder schlechtem Schlaf</small></div><div class="kb">' . $zn . '</div></div>'; }
+					$zn = $zl( 'Alle Nächte', $td['all'], '' ) . $zl( 'Nach gutem Schlaf (4–5)', $td['sl']['gut'], '' ) . $zl( 'Nach schlechtem Schlaf (1–2)',
+						$td['sl']['schlecht'], '' );
+					if ( '' !== $zn ) {
+						$h .= '<div class="mxtb-kc vi"><div class="kh">🌙 Deine Nächte<small>Wie oft du dich an Träume erinnerst, auch nach gutem oder schlechtem Schlaf</small></div><div class="kb">'
+							. $zn . '</div></div>';
+					}
 				}
-				$h .= '<p class="mxk-small">Wirr = Gefühl „Verwirrung“ angekreuzt. Viel = zwei oder mehr Träume oder ein langer Eintrag.' . ( $zy ? ' Phasen mit weniger als 5 Nächten sind noch nicht aussagekräftig.' : '' ) . '</p>';
+				$h .= '<p class="mxk-small">Wirr = Gefühl „Verwirrung“ angekreuzt. Viel = zwei oder mehr Träume oder ein langer Eintrag.'
+					. ( $zy ? ' Phasen mit weniger als 5 Nächten sind noch nicht aussagekräftig.' : '' ) . '</p>';
 		}
 			// Gemeinsame Bausteine der folgenden Kacheln
 			$pn3 = mxtb_phasen();
-			$ph_hint = function ( $r ) use ( $pn3 ) { return empty( $r['phz'] ) ? '' : '<div class="n" style="color:#a24d00">Kommt vor allem in der ' . esc_html( $pn3[ $r['phz'][0] ] ) . ' vor (' . (int) $r['phz'][1] . ' von ' . (int) $r['phz'][2] . ' Tagen), kann also am Zyklus liegen.</div>'; };
-			$bd = function ( $l, $v ) use ( $pkt ) { if ( null === $v ) { return ''; } $kl = abs( $v ) < 0.4 ? 'n' : ( $v > 0 ? 'g' : 's' ); return '<div class="d ' . $kl . '"><b>' . ( abs( $v ) < 0.3 ? '±0' : ( $v > 0 ? '+' : '−' ) . $pkt( $v ) ) . '</b><small>' . esc_html( $l ) . '</small></div>'; };
-			$kachel = function ( $cls, $titel, $sub, $zeilen, $leer = '' ) { if ( ! $zeilen && '' === $leer ) { return ''; } return '<div class="mxtb-kc ' . $cls . '"><div class="kh">' . $titel . '<small>' . $sub . '</small></div><div class="kb">' . ( $zeilen ? implode( '', $zeilen ) : '<p class="mxk-small" style="margin:0">' . $leer . '</p>' ) . '</div></div>'; };
+			$ph_hint = function ( $r ) use ( $pn3 ) {
+				return empty( $r['phz'] ) ? '' : '<div class="n" style="color:#a24d00">Kommt vor allem in der ' . esc_html( $pn3[ $r['phz'][0] ] )
+					. ' vor (' . (int) $r['phz'][1] . ' von ' . (int) $r['phz'][2] . ' Tagen), kann also am Zyklus liegen.</div>';
+			};
+			$bd = function ( $l, $v ) use ( $pkt ) {
+				if ( null === $v ) {
+					return '';
+				}
+				$kl = abs( $v ) < 0.4 ? 'n' : ( $v > 0 ? 'g' : 's' );
+				return '<div class="d ' . $kl . '"><b>' . ( abs( $v ) < 0.3 ? '±0' : ( $v > 0 ? '+' : '−' ) . $pkt( $v ) )
+					. '</b><small>' . esc_html( $l ) . '</small></div>';
+			};
+			$kachel = function ( $cls, $titel, $sub, $zeilen, $leer = '' ) {
+				if ( ! $zeilen && '' === $leer ) {
+					return '';
+				}
+				return '<div class="mxtb-kc ' . $cls . '"><div class="kh">' . $titel . '<small>' . $sub . '</small></div><div class="kb">'
+					. ( $zeilen ? implode( '', $zeilen ) : '<p class="mxk-small" style="margin:0">' . $leer . '</p>' ) . '</div></div>';
+			};
 			$fndr = function ( $liste, $t ) { foreach ( $liste as $r ) { if ( $t === $r['txt'] ) { return $r; } } return null; };
 			// 1c. Beziehung: wie sie mit Stimmung, Energie und Zyklus zusammenhängt
 			$bzk = '';
 			foreach ( array( 'Beziehung heute hoch' => 'Beziehung gut (4–5)', 'Beziehung heute niedrig' => 'Beziehung schwer (1–2)' ) as $lab => $nm ) {
 				$r = $fndr( $d['vergleich'], $lab ); if ( ! $r ) { continue; }
-				$bzk .= '<div class="mxtb-fr"><div class="t"><small>An Tagen mit</small><b>' . esc_html( $nm ) . '</b></div><div class="dd">' . $bd( 'Stimmung', $r['d_st'] ) . $bd( 'Energie', $r['d_en'] ) . '</div><div class="n">' . (int) $r['mit'][2] . ' Tage mit · ' . (int) $r['ohne'][2] . ' Tage ohne</div>' . $ph_hint( $r ) . '</div>';
+				$bzk .= '<div class="mxtb-fr"><div class="t"><small>An Tagen mit</small><b>' . esc_html( $nm ) . '</b></div><div class="dd">'
+					. $bd( 'Stimmung', $r['d_st'] ) . $bd( 'Energie', $r['d_en'] ) . '</div><div class="n">' . (int) $r['mit'][2]
+					. ' Tage mit · ' . (int) $r['ohne'][2] . ' Tage ohne</div>' . $ph_hint( $r ) . '</div>';
 			}
 			$bph = array(); foreach ( $d['phasen'] as $pk => $r ) { if ( $r['tage'] >= 3 && null !== $r['nae'] ) { $bph[ $pk ] = $r['nae']; } }
 			if ( count( $bph ) >= 2 ) {
 				$bt = $bph; arsort( $bt ); $bh = array_key_first( $bt ); $bl = array_key_last( $bt );
-				if ( $bt[ $bh ] - $bt[ $bl ] >= 0.3 ) { $bzk .= '<div class="mxtb-bw" style="margin-top:12px"><div class="b1"><small>💞 Am besten</small><b>' . esc_html( $pn3[ $bh ] ) . '</b><span>Beziehung Ø ' . mxtb_f1( $bt[ $bh ] ) . '</span></div><div class="b2"><small>🌧 Am schwersten</small><b>' . esc_html( $pn3[ $bl ] ) . '</b><span>Beziehung Ø ' . mxtb_f1( $bt[ $bl ] ) . '</span></div></div>'; }
-				foreach ( $pn3 as $pk => $pname ) { if ( isset( $bph[ $pk ] ) ) { $bzk .= '<div class="mxtb-zb"><span style="width:120px">' . esc_html( $pname ) . '</span><i><em style="width:' . round( 20 * max( 0, min( 5, $bph[ $pk ] ) ) ) . '%"></em></i><b>' . mxtb_f1( $bph[ $pk ] ) . '</b></div>'; } }
+				if ( $bt[ $bh ] - $bt[ $bl ] >= 0.3 ) {
+					$bzk .= '<div class="mxtb-bw" style="margin-top:12px"><div class="b1"><small>💞 Am besten</small><b>' . esc_html( $pn3[ $bh ] )
+						. '</b><span>Beziehung Ø ' . mxtb_f1( $bt[ $bh ] ) . '</span></div><div class="b2"><small>🌧 Am schwersten</small><b>'
+						. esc_html( $pn3[ $bl ] ) . '</b><span>Beziehung Ø ' . mxtb_f1( $bt[ $bl ] ) . '</span></div></div>';
+				}
+				foreach ( $pn3 as $pk => $pname ) {
+					if ( isset( $bph[ $pk ] ) ) {
+						$bzk .= '<div class="mxtb-zb"><span style="width:120px">' . esc_html( $pname ) . '</span><i><em style="width:'
+							. round( 20 * max( 0, min( 5, $bph[ $pk ] ) ) ) . '%"></em></i><b>' . mxtb_f1( $bph[ $pk ] ) . '</b></div>';
+					}
+				}
 			}
-			if ( '' !== $bzk ) { $h .= '<div class="mxtb-ab">' . ( $zy ? '💞 Beziehung, Stimmung und Zyklus' : '💞 Beziehung, Stimmung und Energie' ) . '</div><div class="mxtb-kc vi"><div class="kh">💞 Wie hängt deine Beziehung mit Stimmung und Energie ' . ( $zy ? 'und Zyklus ' : '' ) . 'zusammen?<small>Beziehung von 1 (schwer) bis 5 (wunderbar)' . ( $zy ? ', nach Zyklusphase und' : '' ) . ' an Tagen mit guter oder schwerer Beziehung</small></div><div class="kb">' . $bzk . '</div></div>'; }
+			if ( '' !== $bzk ) {
+				$h .= '<div class="mxtb-ab">' . ( $zy ? '💞 Beziehung, Stimmung und Zyklus' : '💞 Beziehung, Stimmung und Energie' )
+					. '</div><div class="mxtb-kc vi"><div class="kh">💞 Wie hängt deine Beziehung mit Stimmung und Energie ' . ( $zy ? 'und Zyklus ' : '' )
+					. 'zusammen?<small>Beziehung von 1 (schwer) bis 5 (wunderbar)' . ( $zy ? ', nach Zyklusphase und' : '' ) . ' an Tagen mit guter oder schwerer Beziehung</small></div><div class="kb">'
+					. $bzk . '</div></div>';
+			}
 						// 1d. So verläuft dein Tag: Tageszeiten und Wochentage, für alle
 			$tg = mxtb_tag_daten(); $tgh = '';
 			if ( $tg['slots'] ) {
-				$tz = ''; foreach ( array( 'morgen' => '🌅 Morgens', 'mittag' => '☀️ Mittags', 'abend' => '🌙 Abends' ) as $k => $nm ) { if ( ! isset( $tg['slots'][ $k ] ) ) { continue; } $v = $tg['slots'][ $k ]; $tz .= '<div><small>' . $nm . '</small>' . ( null !== $v[0] ? '<span>Stimmung <b>' . mxtb_f1( $v[0] ) . '</b></span>' : '' ) . ( null !== $v[1] ? '<span>Energie <b>' . mxtb_f1( $v[1] ) . '</b></span>' : '' ) . '</div>'; }
+				$tz = '';
+				foreach ( array( 'morgen' => '🌅 Morgens', 'mittag' => '☀️ Mittags', 'abend' => '🌙 Abends' ) as $k => $nm ) {
+					if ( ! isset( $tg['slots'][ $k ] ) ) {
+						continue;
+					}
+					$v = $tg['slots'][ $k ];
+					$tz .= '<div><small>' . $nm . '</small>' . ( null !== $v[0] ? '<span>Stimmung <b>' . mxtb_f1( $v[0] ) . '</b></span>' : '' )
+						. ( null !== $v[1] ? '<span>Energie <b>' . mxtb_f1( $v[1] ) . '</b></span>' : '' ) . '</div>';
+				}
 				$tgh .= '<div class="mxtb-tz">' . $tz . '</div>';
 			}
 			if ( count( $tg['wt'] ) >= 3 ) {
-				$wn = array( 1 => 'Montag', 2 => 'Dienstag', 3 => 'Mittwoch', 4 => 'Donnerstag', 5 => 'Freitag', 6 => 'Samstag', 7 => 'Sonntag' ); $wt = $tg['wt']; uasort( $wt, function ( $a, $b ) { return $b[2] <=> $a[2]; } ); $wh = array_key_first( $wt ); $wl = array_key_last( $wt );
-				if ( $wt[ $wh ][2] - $wt[ $wl ][2] >= 0.3 ) { $wf = function ( $r ) { return ( null !== $r[0] ? 'Stimmung Ø ' . mxtb_f1( $r[0] ) : '' ) . ( null !== $r[0] && null !== $r[1] ? ' · ' : '' ) . ( null !== $r[1] ? 'Energie Ø ' . mxtb_f1( $r[1] ) : '' ); }; $tgh .= '<div class="mxtb-bw"><div class="b1"><small>🌟 Bester Wochentag</small><b>' . esc_html( $wn[ $wh ] ) . '</b><span>' . esc_html( $wf( $wt[ $wh ] ) ) . '</span></div><div class="b2"><small>🌧 Schwerster Wochentag</small><b>' . esc_html( $wn[ $wl ] ) . '</b><span>' . esc_html( $wf( $wt[ $wl ] ) ) . '</span></div></div>'; }
+				$wn = array( 1 => 'Montag', 2 => 'Dienstag', 3 => 'Mittwoch', 4 => 'Donnerstag', 5 => 'Freitag', 6 => 'Samstag', 7 => 'Sonntag' );
+				$wt = $tg['wt'];
+				uasort( $wt, function ( $a, $b ) {
+					return $b[2] <=> $a[2];
+				} );
+				$wh = array_key_first( $wt );
+				$wl = array_key_last( $wt );
+				if ( $wt[ $wh ][2] - $wt[ $wl ][2] >= 0.3 ) {
+					$wf = function ( $r ) {
+						return ( null !== $r[0] ? 'Stimmung Ø ' . mxtb_f1( $r[0] ) : '' ) . ( null !== $r[0] && null !== $r[1] ? ' · ' : '' )
+							. ( null !== $r[1] ? 'Energie Ø ' . mxtb_f1( $r[1] ) : '' );
+					};
+					$tgh .= '<div class="mxtb-bw"><div class="b1"><small>🌟 Bester Wochentag</small><b>' . esc_html( $wn[ $wh ] )
+						. '</b><span>' . esc_html( $wf( $wt[ $wh ] ) ) . '</span></div><div class="b2"><small>🌧 Schwerster Wochentag</small><b>'
+						. esc_html( $wn[ $wl ] ) . '</b><span>' . esc_html( $wf( $wt[ $wl ] ) ) . '</span></div></div>';
+				}
 			}
-			if ( '' !== $tgh ) { $h .= '<div class="mxtb-ab">🕒 So verläuft dein Tag</div><div class="mxtb-kc vi"><div class="kh">🕒 Stimmung und Energie im Tagesverlauf und in der Woche<small>Durchschnitt aus deinen Einträgen (von 5)</small></div><div class="kb">' . $tgh . '</div></div>'; }
+			if ( '' !== $tgh ) {
+				$h .= '<div class="mxtb-ab">🕒 So verläuft dein Tag</div><div class="mxtb-kc vi"><div class="kh">🕒 Stimmung und Energie im Tagesverlauf und in der Woche<small>Durchschnitt aus deinen Einträgen (von 5)</small></div><div class="kb">'
+					. $tgh . '</div></div>';
+			}
 			// 2. Was sonst auffällt: nur Einflüsse, die Stimmung und Energie plausibel verändern (Schlaf, Sport, Praxis, Mittel, Essen-Stichworte); Ernährung und Histamin haben eigene Kacheln
 			$zeile = function ( $r ) use ( $bd, $ph_hint ) {
 				$p = explode( ': ', (string) $r['txt'], 2 ); $grp = isset( $p[1] ) ? $p[0] : ''; $nm = isset( $p[1] ) ? $p[1] : $p[0];
-				return '<div class="mxtb-fr"><div class="t">' . ( '' !== $grp ? '<small>' . esc_html( $grp ) . '</small>' : '' ) . '<b>' . esc_html( $nm ) . '</b></div><div class="dd">' . $bd( 'Stimmung', $r['d_st'] ) . $bd( 'Energie', $r['d_en'] ) . '</div><div class="n">' . (int) $r['mit'][2] . ' Tage mit · ' . (int) $r['ohne'][2] . ' Tage ohne</div>' . $ph_hint( $r ) . '</div>';
+				return '<div class="mxtb-fr"><div class="t">' . ( '' !== $grp ? '<small>' . esc_html( $grp ) . '</small>' : '' )
+					. '<b>' . esc_html( $nm ) . '</b></div><div class="dd">' . $bd( 'Stimmung', $r['d_st'] ) . $bd( 'Energie', $r['d_en'] )
+					. '</div><div class="n">' . (int) $r['mit'][2] . ' Tage mit · ' . (int) $r['ohne'][2] . ' Tage ohne</div>'
+					. $ph_hint( $r ) . '</div>';
 			};
 			$fest = mxtb_fest_ernaehrung(); $gut_g = array( 'ernaehrung', 'mittel', 'sport', 'praxis', 'koerper' );
 			$teile = function ( $liste ) use ( $zeile, $fest, $gut_g ) {
@@ -1895,37 +3189,67 @@ function mxtb_muster() {
 			$tagzeile = function ( $lab, $kopf, $name ) use ( $d, $fndr, $bd, $ph_hint, $pkt ) {
 				$r0 = $fndr( $d['vergleich'], $lab ); $r1 = $fndr( $d['folge'], $lab ); $rz = $fndr( $d['zeit'], $lab ); if ( ! $r0 && ! $r1 && ! $rz ) { return ''; }
 				$w = array();
-				if ( $r0 ) { $w['Stimmung heute'] = $r0['d_st']; $w['Energie heute'] = $r0['d_en']; } if ( $rz ) { $w['Energie später'] = $rz['diff']; } if ( $r1 ) { $w['Stimmung morgen'] = $r1['d_st']; $w['Energie morgen'] = $r1['d_en']; }
+				if ( $r0 ) {
+					$w['Stimmung heute'] = $r0['d_st'];
+					$w['Energie heute'] = $r0['d_en'];
+				}
+				if ( $rz ) {
+					$w['Energie später'] = $rz['diff'];
+				}
+				if ( $r1 ) {
+					$w['Stimmung morgen'] = $r1['d_st'];
+					$w['Energie morgen'] = $r1['d_en'];
+				}
 				$bk = null; foreach ( $w as $n => $v ) { if ( null !== $v && abs( $v ) >= 0.4 && ( null === $bk || abs( $v ) > abs( $w[ $bk ] ) ) ) { $bk = $n; } }
 				$pl = ''; foreach ( $w as $n => $v ) { $pl .= $bd( $n, $v ); }
-				$sa = null === $bk ? '<div class="n">Kaum Unterschied bei Stimmung und Energie.</div>' : '<div class="n" style="font-size:14px;color:#14112b"><b>Am deutlichsten:</b> ' . esc_html( $bk ) . ' ' . ( $w[ $bk ] > 0 ? 'höher' : 'niedriger' ) . ' um ' . $pkt( $w[ $bk ] ) . '</div>';
+				$sa = null === $bk ? '<div class="n">Kaum Unterschied bei Stimmung und Energie.</div>' : '<div class="n" style="font-size:14px;color:#14112b"><b>Am deutlichsten:</b> '
+					. esc_html( $bk ) . ' ' . ( $w[ $bk ] > 0 ? 'höher' : 'niedriger' ) . ' um ' . $pkt( $w[ $bk ] ) . '</div>';
 				$rr = $r0 ?: $r1;
-				return '<div class="mxtb-fr" style="display:block"><div class="t"><small>' . esc_html( $kopf ) . '</small><b>' . esc_html( $name ) . '</b></div><div class="dd" style="margin-top:6px">' . $pl . '</div>' . $sa . ( $rr ? '<div class="n">' . (int) $rr['mit'][2] . ' Tage mit · ' . (int) $rr['ohne'][2] . ' Tage ohne</div>' : '' ) . ( $r0 ? $ph_hint( $r0 ) : '' ) . '</div>';
+				return '<div class="mxtb-fr" style="display:block"><div class="t"><small>' . esc_html( $kopf ) . '</small><b>'
+					. esc_html( $name ) . '</b></div><div class="dd" style="margin-top:6px">' . $pl . '</div>' . $sa . ( $rr ? '<div class="n">'
+					. (int) $rr['mit'][2] . ' Tage mit · ' . (int) $rr['ohne'][2] . ' Tage ohne</div>' : '' ) . ( $r0 ? $ph_hint( $r0 ) : '' )
+					. '</div>';
 			};
 			$ev = array();
-			foreach ( array( 'Ernährung: Ungesunde Kohlenhydrate', 'Ernährung: Gesunde Kohlenhydrate', 'Ernährung: Protein ohne Kohlenhydrate', 'Ernährung: Wenig Carbs', 'Ernährung: Viele Carbs', 'Ernährung: Mahlzeit ohne Protein', 'Ernährung: Protein', 'Ernährung: Fett & Gemüse' ) as $lab ) { $z = $tagzeile( $lab, 'An Tagen mit', str_replace( 'Ernährung: ', '', $lab ) ); if ( '' !== $z ) { $ev[] = $z; } }
+			foreach ( array( 'Ernährung: Ungesunde Kohlenhydrate', 'Ernährung: Gesunde Kohlenhydrate', 'Ernährung: Protein ohne Kohlenhydrate',
+				'Ernährung: Wenig Carbs', 'Ernährung: Viele Carbs', 'Ernährung: Mahlzeit ohne Protein', 'Ernährung: Protein', 'Ernährung: Fett & Gemüse' ) as $lab ) {
+				$z = $tagzeile( $lab, 'An Tagen mit', str_replace( 'Ernährung: ', '', $lab ) );
+				if ( '' !== $z ) {
+					$ev[] = $z;
+				}
+			}
 			// Essen, Körper und Histamin: Körperreaktion pro Mahlzeit und was Histamin mit Stimmung und Energie macht
 			$hi = array();
 			$z = $tagzeile( 'Ernährung: Histamin-Reaktion', 'An Tagen mit', 'Histamin-Reaktion' ); if ( '' !== $z ) { $hi[] = $z; }
 			$er = array();
 			foreach ( array_slice( $d['essen'], 0, 3 ) as $r ) {
 				$p = explode( ': ', (string) $r['a'], 2 ); $hf = 'häufiger' === $r['ri']; $gutr = 'Gut vertragen' === $r['b']; $schlecht = $gutr ? ! $hf : $hf;
-				$er[] = '<div class="mxtb-fr" style="display:block"><div class="t"><small>Mahlzeiten mit · ' . esc_html( isset( $p[1] ) ? $p[0] : 'Essen' ) . '</small><b>' . esc_html( isset( $p[1] ) ? $p[1] : $p[0] ) . '</b></div><p style="margin:6px 0 4px;font-size:15px;color:#14112b">→ <b>' . esc_html( $r['b'] ) . '</b> kam <b style="color:' . ( $schlecht ? '#a24d00' : '#17652f' ) . '">' . ( $hf ? 'häufiger' : 'seltener' ) . '</b> vor</p><div class="n">Mit: ' . (int) $r['mit'][0] . ' von ' . (int) $r['mit'][1] . ' Mahlzeiten · ohne: ' . (int) $r['ohne'][0] . ' von ' . (int) $r['ohne'][1] . ' Mahlzeiten</div></div>';
+				$er[] = '<div class="mxtb-fr" style="display:block"><div class="t"><small>Mahlzeiten mit · ' . esc_html( isset( $p[1] ) ? $p[0] : 'Essen' )
+					. '</small><b>' . esc_html( isset( $p[1] ) ? $p[1] : $p[0] ) . '</b></div><p style="margin:6px 0 4px;font-size:15px;color:#14112b">→ <b>'
+					. esc_html( $r['b'] ) . '</b> kam <b style="color:' . ( $schlecht ? '#a24d00' : '#17652f' ) . '">' . ( $hf ? 'häufiger' : 'seltener' )
+					. '</b> vor</p><div class="n">Mit: ' . (int) $r['mit'][0] . ' von ' . (int) $r['mit'][1] . ' Mahlzeiten · ohne: '
+					. (int) $r['ohne'][0] . ' von ' . (int) $r['ohne'][1] . ' Mahlzeiten</div></div>';
 			}
-			$inh = $kachel( 'gr', '✅ Das tut dir gut', 'An diesen Tagen waren Stimmung und/oder Energie mindestens 0,4 höher als sonst', $gut, 'Noch nichts Eindeutiges. Je mehr Tage du einträgst (Meditation, Atmung, Sport, Schlaf, Essen), desto eher zeigt sich, was dir guttut.' )
-				. $kachel( 'or', '⚠️ Das zieht dich eher runter', 'An diesen Tagen waren Stimmung und/oder Energie mindestens 0,4 tiefer als sonst', $schl, 'Bisher fällt nichts auf. Trage ein, wenn du z. B. Alkohol, Zucker oder Histamin-Lebensmittel hattest oder zu wenig geschlafen hast, dann wird hier sichtbar, was dich runterzieht.' )
+			$inh = $kachel( 'gr', '✅ Das tut dir gut', 'An diesen Tagen waren Stimmung und/oder Energie mindestens 0,4 höher als sonst', $gut,
+				'Noch nichts Eindeutiges. Je mehr Tage du einträgst (Meditation, Atmung, Sport, Schlaf, Essen), desto eher zeigt sich, was dir guttut.' )
+				. $kachel( 'or', '⚠️ Das zieht dich eher runter', 'An diesen Tagen waren Stimmung und/oder Energie mindestens 0,4 tiefer als sonst',
+					$schl, 'Bisher fällt nichts auf. Trage ein, wenn du z. B. Alkohol, Zucker oder Histamin-Lebensmittel hattest oder zu wenig geschlafen hast, dann wird hier sichtbar, was dich runterzieht.' )
 				. $kachel( 'or', '🍽 Ernährung, Stimmung und Energie', 'Heute, später am Tag und am nächsten Tag', $ev, 'Noch zu wenige Tage. Trage Mahlzeiten mit gesunden und ungesunden Kohlenhydrate, Protein sowie Fett und Gemüse ein, dann siehst du hier, was sie mit Stimmung und Energie machen.' )
-				. $kachel( 'vi', '🌡 Essen, Körper und Histamin', 'Wie dein Körper auf Mahlzeiten reagiert und was Histamin mit Stimmung und Energie macht', array_merge( $hi, $er ), 'Noch zu wenige Tage. Trage bei Mahlzeiten Stichworte (z. B. Histamin) und die Reaktion deines Körpers ein, dann siehst du hier Zusammenhänge.' );
+				. $kachel( 'vi', '🌡 Essen, Körper und Histamin', 'Wie dein Körper auf Mahlzeiten reagiert und was Histamin mit Stimmung und Energie macht',
+					array_merge( $hi, $er ), 'Noch zu wenige Tage. Trage bei Mahlzeiten Stichworte (z. B. Histamin) und die Reaktion deines Körpers ein, dann siehst du hier Zusammenhänge.' );
 			$h .= '<div class="mxtb-ab">🔍 Was sonst auffällt</div>' . $inh;
 			$h .= '<p class="mxk-small" style="margin:6px 0 0">Gezählt aus deinen eigenen Einträgen, nur Vergleiche mit mindestens 4 Tagen mit und 4 Tagen ohne. Das zeigt, was zusammen auftritt, nicht sicher, was die Ursache ist. Wo der Zyklus mitspielen kann, steht ein Hinweis dabei. Was du jeden Tag gleich machst, lässt sich nicht vergleichen.</p></div>';
 		$h .= mxtb_ki_karte();
 	}
 	// 3. Verlauf: Kurve und alle Tage
-	$h .= '<div class="mxk-card"><h3 style="margin:0 0 8px">📈 Verlauf</h3>' . mxtb_kurve() . '<details class="mxtb-det"' . ( isset( $_GET['alle'] ) ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:16px">📅 Alle Tage ansehen</summary><div style="margin-top:10px">' . mxtb_verlauf() . '</div></details></div>';
+	$h .= '<div class="mxk-card"><h3 style="margin:0 0 8px">📈 Verlauf</h3>' . mxtb_kurve() . '<details class="mxtb-det"'
+		. ( isset( $_GET['alle'] ) ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:16px">📅 Alle Tage ansehen</summary><div style="margin-top:10px">'
+		. mxtb_verlauf() . '</div></details></div>';
 	return $h;
 }
 // Zu wenige Tage für die Auswertung: kurzer Hinweis
 function mxtb_muster_alt() {
 	$d = mxtb_muster_daten();
-	return '<div class="mxk-card"><h3>📊 Auswertung</h3><p>Dafür brauche ich noch etwas mehr Daten. Du hast <b>' . (int) $d['n'] . '</b> Tag(e) mit Stimmung oder Energie eingetragen. Ab etwa 7 Tagen gibt es erste Hinweise, wirklich aussagekräftig wird es nach 3 bis 4 Wochen. Beim Zyklus nach zwei bis drei Zyklen.</p><p class="mxk-small">Tipp: Trage jeden Tag wenigstens Stimmung und Energie ein, das dauert nur eine Sekunde.</p></div>';
+	return '<div class="mxk-card"><h3>📊 Auswertung</h3><p>Dafür brauche ich noch etwas mehr Daten. Du hast <b>' . (int) $d['n']
+		. '</b> Tag(e) mit Stimmung oder Energie eingetragen. Ab etwa 7 Tagen gibt es erste Hinweise, wirklich aussagekräftig wird es nach 3 bis 4 Wochen. Beim Zyklus nach zwei bis drei Zyklen.</p><p class="mxk-small">Tipp: Trage jeden Tag wenigstens Stimmung und Energie ein, das dauert nur eine Sekunde.</p></div>';
 }
