@@ -282,17 +282,18 @@ function mxht_gruppiert( $uid ) {
 	return $o;
 }
 function mxht_zeilen( $uid ) {
-	$ic = mxht_gruppen(); $h = ''; $alle = 0; $fertig = 0;
+	$ic = mxht_gruppen(); $h = ''; $hf = ''; $alle = 0; $fertig = 0;
 	foreach ( mxht_gruppiert( $uid ) as $g => $l ) {
 		$ok = 0; foreach ( $l as $x ) { if ( $x['ok'] ) { $ok++; } } $alle += count( $l ); $u = mxht_gz_url( $g );
 		$kopf = esc_html( ( $ic[ $g ] ?? '•' ) . ' ' . $g );
-		$h .= '<div class="mxht-grp' . ( $ok === count( $l ) ? ' mxht-gok' : '' ) . '"><' . ( '' !== $u ? 'a href="' . esc_url( $u ) . '"' : 'span' ) . ' class="mxht-gk"><b>' . $kopf . '</b><small>' . (int) $ok . ' von ' . count( $l ) . '</small></' . ( '' !== $u ? 'a' : 'span' ) . '><ul>';
+		$g_h = '<div class="mxht-grp' . ( $ok === count( $l ) ? ' mxht-gok' : '' ) . '"><' . ( '' !== $u ? 'a href="' . esc_url( $u ) . '"' : 'span' ) . ' class="mxht-gk"><b>' . $kopf . '</b><small>' . (int) $ok . ' von ' . count( $l ) . '</small></' . ( '' !== $u ? 'a' : 'span' ) . '><ul>';
 		if ( $ok === count( $l ) ) { $fertig++; }
-		foreach ( $l as $x ) { $h .= mxht_zeile( $x ); }
-		$h .= '</ul></div>';
+		foreach ( $l as $x ) { $g_h .= mxht_zeile( $x ); }
+		$g_h .= '</ul></div>';
+		if ( $ok === count( $l ) ) { $hf .= $g_h; } else { $h .= $g_h; }
 	}
 	if ( function_exists( 'mxse_url' ) ) { $h .= '<p class="mxht-set"><a href="' . esc_url( mxse_url( array( 'k' => 'heute' ) ) ) . '">⚙️ Was soll hier stehen?</a></p>'; }
-	if ( $fertig > 0 ) { $h .= '<button type="button" class="mxht-alle" onclick="var p=this.closest(\'.mxht\');p.classList.toggle(\'voll\');this.textContent=p.classList.contains(\'voll\')?\'Erledigte Bereiche ausblenden\':\'Erledigte Bereiche anzeigen (' . (int) $fertig . ')\'">Erledigte Bereiche anzeigen (' . (int) $fertig . ')</button>'; }
+	if ( $fertig > 0 ) { $h .= '<button type="button" class="mxht-alle" onclick="var p=this.closest(\'.mxht\');p.classList.toggle(\'voll\');this.textContent=p.classList.contains(\'voll\')?\'Erledigte Bereiche ausblenden\':\'Erledigte Bereiche anzeigen (' . (int) $fertig . ')\'">Erledigte Bereiche anzeigen (' . (int) $fertig . ')</button><div class="mxht-fb">' . $hf . '</div>'; }
 	return $h;
 }
 function mxht_panel( $uid, $verborgen = false, $id = 'mxht' ) {

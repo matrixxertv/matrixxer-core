@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Heute für dich: erledigte Bereiche gut sichtbar</b>: „Erledigte Bereiche anzeigen“ klappt die fertigen Bereiche jetzt direkt unter dem Knopf auf. Vorher standen sie an ihrer üblichen Stelle weiter oben, außerhalb des Bildschirms, sodass es aussah, als passiere nichts.' ),
 			array( 'neu', '<b>Tag durchgehen: Knöpfe sauber angeordnet</b>: Bei Zählern im zweiten Durchgang stehen „Später“ und „Heute nicht“ jetzt gleich breit nebeneinander, nicht mehr „Später“ klein und „Heute nicht“ groß darunter.' ),
 		),
 		'2026-11-07' => array(
