@@ -588,14 +588,18 @@ function mxst_zeile_html( $r, $a ) {
 	return $h . '</div>';
 }
 // Werkzeugkasten: alles, was zur Auswahl steht, nach Gruppen. Nur Dinge, die zu Bewegungslevel und Einschränkungen passen.
-function mxst_wz_ok( $id, $x, $p ) {
-	$zu = $x[10] ?? array(); if ( (int) ( $zu['bw'] ?? 0 ) > $p['bw'] || 'satz' === $x[8] ) { return false; }
-	foreach ( (array) ( $zu['ex'] ?? array() ) as $l ) { if ( in_array( $l, $p['lim'], true ) ) { return false; } }
-	return ! ( in_array( 'kreislauf', $p['lim'], true ) && in_array( $id, array( 'kalt', 'wasser', 'n_tauch', 'n_nackentuch' ), true ) );
+function mxst_wz_ok( $id, $x, $p ) { return 'satz' !== $x[8]; }
+// Hinweis, wenn eine Übung nicht zu Bewegungslevel oder Einschränkungen passt (sie bleibt sichtbar, du entscheidest)
+function mxst_wz_hinweis( $id, $x, $p ) {
+	$zu = $x[10] ?? array(); $o = array(); $nm = array( 'knie' => 'Knie', 'ruecken' => 'Rücken', 'gelenke' => 'Gelenke', 'kreislauf' => 'Kreislauf', 'schulter' => 'Schulter' );
+	if ( (int) ( $zu['bw'] ?? 0 ) > $p['bw'] ) { $o[] = 'intensiver als dein Bewegungslevel'; }
+	foreach ( (array) ( $zu['ex'] ?? array() ) as $l ) { if ( in_array( $l, $p['lim'], true ) ) { $o[] = 'belastet ' . ( $nm[ $l ] ?? $l ); } }
+	if ( in_array( 'kreislauf', $p['lim'], true ) && in_array( $id, array( 'kalt', 'wasser', 'n_tauch', 'n_nackentuch' ), true ) ) { $o[] = 'kalt: nicht gut für den Kreislauf'; }
+	return $o ? 'Achtung: ' . implode( ', ', array_unique( $o ) ) : '';
 }
 function mxst_wz_item( $id, $x, $p ) {
-	$pm = 'pm' === $x[8]; $ti = $pm ? preg_replace( '/^Powermove( im Sitzen)?: /', '', $x[1] ) . ( false !== strpos( $x[1], 'im Sitzen' ) ? ' (sitzend)' : '' ) : $x[1]; $sub = $pm ? mxsb_pm_vorgabe( $id, $p['bw'] ) : $x[2];
-	$h = '<details style="border-top:1px solid #eee9fb"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px"><span>' . ( $pm ? '⚡' : '🫀' ) . '</span><span><b>' . esc_html( $ti ) . '</b><br><small style="color:#5b34d1;font-weight:700">' . esc_html( $sub ) . '</small></span></summary><ol style="margin:0 0 10px 20px;padding:0;line-height:1.45;font-size:14px">';
+	$pm = 'pm' === $x[8]; $ti = $pm ? preg_replace( '/^Powermove( im Sitzen)?: /', '', $x[1] ) . ( false !== strpos( $x[1], 'im Sitzen' ) ? ' (sitzend)' : '' ) : $x[1]; $sub = $pm ? mxsb_pm_vorgabe( $id, $p['bw'] ) : $x[2]; $hw = mxst_wz_hinweis( $id, $x, $p );
+	$h = '<details style="border-top:1px solid #eee9fb"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px"><span>' . ( $pm ? '⚡' : '🫀' ) . '</span><span><b>' . esc_html( $ti ) . '</b><br><small style="color:#5b34d1;font-weight:700">' . esc_html( $sub ) . '</small>' . ( '' !== $hw ? '<br><small style="color:#c2255c">' . esc_html( $hw ) . '</small>' : '' ) . '</span></summary><ol style="margin:0 0 10px 20px;padding:0;line-height:1.45;font-size:14px">';
 	foreach ( $x[7] as $st ) { $h .= '<li>' . esc_html( $st ) . '</li>'; } return $h . '</ol></details>';
 }
 function mxst_wz_gruppe( $titel, $text, $inhalt, $n ) {
