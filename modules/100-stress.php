@@ -14,16 +14,38 @@ require_once dirname( __DIR__ ) . '/data/stress-nerven.php';
 function mxst_sichtbar() { return is_user_logged_in() && current_user_can( 'manage_options' ); } // Ruhepol: vorerst nur für Administratoren
 // Entfernte Powermoves (nicht fordernd genug) werden in bestehenden Plänen durch passende neue ersetzt
 function mxst_pm_ersatz() { return array( 'pm_sitz_schulter' => 'pm_sitz_knie', 'pm_sitz_dreh' => 'pm_sitz_pump', 'pm_sitz_arme' => 'pm_sitz_kreuz', 'pm_oeffnen' => 'pm_klatsch', 'pm_ruecken' => 'pm_stepjack', 'pm_zehen' => 'pm_stepjack', 'pm_armkreis' => 'pm_kreuz_jack', 'pm_schuetteln' => 'pm_marsch', 'pm_planke' => 'pm_tempohocke' ); }
+// Entfernte normale Übungen: alte Kennung => neue Kennung (bestehende Pläne bleiben heil)
+function mxst_id_ersatz() { return array( 'arzt_liste' => 'koerper_check' ); }
 function mxst_pm_tausch( $v ) {
 	if ( is_array( $v ) ) { foreach ( $v as $k => $x ) { $v[ $k ] = mxst_pm_tausch( $x ); } return $v; }
 	if ( is_string( $v ) && 0 === strpos( $v, 'pm:' ) ) { $e = mxst_pm_ersatz(); $m = substr( $v, 3 ); if ( isset( $e[ $m ] ) ) { return 'pm:' . $e[ $m ]; } }
+	elseif ( is_string( $v ) ) { $e = mxst_id_ersatz(); if ( isset( $e[ $v ] ) ) { return $e[ $v ]; } }
 	return $v;
 }
-function mxst_daten( $uid ) { $d = get_user_meta( $uid, 'mxst', true ); if ( ! is_array( $d ) ) { return array(); } if ( ! empty( $d['plan']['t'] ) ) { $d['plan']['t'] = mxst_pm_tausch( $d['plan']['t'] ); } return $d; }
-function mxst_speichern( $uid, $d ) { update_user_meta( $uid, 'mxst', $d ); }
+// Datenstand: sv 3 = bis Version 1.254, sv 4 = mit Plan-Anpassung und Nein-Liste. Neue Stände werden hier ergänzt, ohne dass jemand von vorn beginnen muss.
+define( 'MXST_SV', 4 );
+function mxst_migrieren( $d ) {
+	if ( ! $d ) { return $d; }
+	$sv = (int) ( $d['sv'] ?? 3 );
+	if ( $sv < 4 ) { $d['nein'] = (array) ( $d['nein'] ?? array() ); $d['ad'] = (array) ( $d['ad'] ?? array() ); $d['adapt_w'] = (int) ( $d['adapt_w'] ?? max( 1, mxst_woche_nr( $d ) ) ); $d['sv'] = 4; }
+	return $d;
+}
+function mxst_daten( $uid ) { $d = get_user_meta( $uid, 'mxst', true ); if ( ! is_array( $d ) ) { return array(); } if ( ! empty( $d['plan']['t'] ) ) { $d['plan']['t'] = mxst_pm_tausch( $d['plan']['t'] ); } return mxst_migrieren( $d ); }
+function mxst_speichern( $uid, $d ) { $d['sv'] = MXST_SV; update_user_meta( $uid, 'mxst', $d ); }
+// Sperre: verhindert, dass zwei gleichzeitige Antipp-Anfragen sich gegenseitig Einträge überschreiben
+function mxst_sperre( $uid ) {
+	$k = 'mxst_lock_' . (int) $uid;
+	for ( $i = 0; $i < 40; $i++ ) {
+		if ( add_option( $k, time(), '', 'no' ) ) { return $k; }
+		$t = (int) get_option( $k ); if ( $t && time() - $t > 10 ) { delete_option( $k ); continue; }
+		usleep( 100000 );
+	}
+	return '';
+}
+function mxst_entsperren( $k ) { if ( $k ) { delete_option( $k ); } }
 function mxst_kurz( $t, $n ) { $t = trim( wp_strip_all_tags( (string) $t ) ); return function_exists( 'mb_substr' ) ? mb_substr( $t, 0, $n ) : substr( $t, 0, $n ); }
 function mxst_heute() { return wp_date( 'Y-m-d' ); }
-function mxst_plan_ok( $d ) { return ! empty( $d['plan']['t'] ) && 3 === (int) ( $d['plan']['v'] ?? 0 ) && ! empty( $d['start_d'] ); }
+function mxst_plan_ok( $d ) { return ! empty( $d['plan']['t'] ) && (int) ( $d['plan']['v'] ?? 0 ) >= 3 && ! empty( $d['start_d'] ); }
 function mxst_atem_url() { return mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ); }
 function mxst_url() { return mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'stress' ) ); }
 // Plan-Woche (1 = erste Woche) und Wochentag (1 = Montag) für ein Datum (Y-m-d), unabhängig von der Zeitzone
@@ -36,11 +58,11 @@ function mxst_dow( $datum ) { return (int) gmdate( 'N', strtotime( $datum . ' 12
 function mxst_tags( $f ) {
 	$t = array(); $B = mxsb_bereiche();
 	foreach ( (array) ( $f['bereiche'] ?? array() ) as $b ) { foreach ( (array) ( $f[ 'fo_' . $b ] ?? array() ) as $k ) { foreach ( (array) ( $B[ $b ][4][ $k ][1] ?? array() ) as $x ) { $t[ $x ] = 1; } } }
-	foreach ( array( 'q1', 'q4', 'gedanken' ) as $k ) { foreach ( (array) ( $f[ $k ] ?? array() ) as $v ) { $t[ $v ] = 1; } }
+	foreach ( array( 'q1', 'q3', 'q4', 'gedanken' ) as $k ) { foreach ( (array) ( $f[ $k ] ?? array() ) as $v ) { $t[ $v ] = 1; } }
 	$z = ( (array) ( $f['ziel'] ?? array() ) )[0] ?? ''; $zm = array( 'schlaf' => 'schlaf', 'gruebeln' => 'gruebeln', 'energie' => 'erschoepft', 'konflikt' => 'konflikt', 'selbst' => 'anspruch', 'nerven' => 'alarm' ); if ( isset( $zm[ $z ] ) ) { $t[ $zm[ $z ] ] = 1; }
 	return $t;
 }
-function mxst_profil( $f ) {
+function mxst_profil( $f, $ad = array() ) {
 	$tags = mxst_tags( $f ); $pref = array_flip( (array) ( $f['q7'] ?? array() ) ); $minuten = (int) ( ( (array) ( $f['q6'] ?? array() ) )[0] ?? 10 ); $tier = 5 >= $minuten ? 0 : ( 10 >= $minuten ? 1 : ( 20 >= $minuten ? 2 : 3 ) );
 	$w = array( 'k' => 1.0, 'm' => 1.0, 'e' => 1.0, 's' => 1.0, 'r' => 1.0, 'n' => 1.4, 'h' => 0.4 );
 	$map = array( 'herz' => 'k', 'atem' => 'k', 'verspannt' => 'k', 'magen' => 'k', 'kopf' => 'k', 'erschoepft' => 'r', 'schlaf' => 'r', 'reiz' => 'r', 'reizbar' => 'e', 'wut' => 'e', 'traurig' => 'e', 'rueckzug' => 'e', 'funktion' => 'e', 'unruhe' => 'm', 'blockiert' => 'm', 'gruebeln' => 'm', 'sorgen' => 'm', 'anspruch' => 's', 'zeitdruck' => 'm', 'viel' => 'm', 'konflikt' => 'e', 'erwartung' => 's', 's_kritik' => 's', 's_vergleich' => 's', 'ablenkung' => 'r', 'antreiben' => 'r' );
@@ -49,19 +71,34 @@ function mxst_profil( $f ) {
 	if ( isset( $pref['bewegung'] ) || isset( $pref['powermoves'] ) ) { $w['k'] += 0.5; }
 	if ( isset( $pref['alltag'] ) ) { $w['m'] += 0.4; $w['s'] += 0.3; }
 	$z = ( (array) ( $f['ziel'] ?? array() ) )[0] ?? ''; $zs = array( 'schlaf' => 'r', 'gruebeln' => 'm', 'energie' => 'k', 'konflikt' => 'e', 'selbst' => 's', 'nerven' => 'n' ); if ( isset( $zs[ $z ] ) ) { $w[ $zs[ $z ] ] += 1.0; }
+	$w['n'] += (float) ( $ad['n'] ?? 0 ); $w['r'] += (float) ( $ad['r'] ?? 0 ); // Anpassung aus den letzten Wochen
 	$B = mxsb_bereiche(); $areas = array(); foreach ( (array) ( $f['bereiche'] ?? array() ) as $b ) { if ( isset( $B[ $b ] ) && ! in_array( $b, $areas, true ) ) { $areas[] = $b; } }
+	if ( ! empty( $ad['areas'] ) ) { $o = array(); foreach ( (array) $ad['areas'] as $b ) { if ( in_array( $b, $areas, true ) && ! in_array( $b, $o, true ) ) { $o[] = $b; } } foreach ( $areas as $b ) { if ( ! in_array( $b, $o, true ) ) { $o[] = $b; } } $areas = $o; }
 	$bwm = array( 'keine' => 0, 'sanft' => 1, 'normal' => 2, 'sportlich' => 3 ); $bw = $bwm[ ( (array) ( $f['bew'] ?? array() ) )[0] ?? 'normal' ] ?? 2;
-	return array( 'tags' => $tags, 'pref' => $pref, 'tier' => $tier, 'w' => $w, 'areas' => array_slice( $areas, 0, 5 ), 'bw' => $bw, 'lim' => array_values( array_diff( (array) ( $f['lim'] ?? array() ), array( 'keine' ) ) ), 'umfeld' => (string) ( ( (array) ( $f['q5'] ?? array() ) )[0] ?? 'gemischt' ), 'nachts' => in_array( 'nachts', (array) ( $f['q2'] ?? array() ), true ) );
+	$lim = array_values( array_diff( (array) ( $f['lim'] ?? array() ), array( 'keine' ) ) ); if ( in_array( 'kreislauf', $lim, true ) ) { $bw = min( $bw, 2 ); }
+	$un = (array) ( $f['unt'] ?? array() ); $unt = array_values( array_diff( $un, array( 'niemand' ) ) );
+	$q2 = ( (array) ( $f['q2'] ?? array() ) )[0] ?? ''; $pk = array( 'morgens' => 'm', 'tags' => 't', 'abends' => 'a', 'nachts' => 'a' );
+	return array( 'tags' => $tags, 'pref' => $pref, 'tier' => $tier, 'w' => $w, 'areas' => array_slice( $areas, 0, 5 ), 'bw' => $bw, 'lim' => $lim, 'umfeld' => (string) ( ( (array) ( $f['q5'] ?? array() ) )[0] ?? 'gemischt' ), 'nachts' => in_array( 'nachts', (array) ( $f['q2'] ?? array() ), true ),
+		'unt' => $unt, 'unt_frage' => ! empty( $un ), 'peak' => (string) ( $ad['peak'] ?? ( $pk[ $q2 ] ?? '' ) ), 'budget' => (float) max( 3, $minuten ), 'faktor' => max( 0.5, (float) ( $ad['faktor'] ?? 1.0 ) ), 'nein' => array_values( (array) ( $ad['nein'] ?? array() ) ), 'co2' => isset( $pref['co2'] ) );
 }
+// Profil mit dem gespeicherten Anpassungsstand einer Person (Faktor, Gewichte, Reihenfolge der Bereiche, abgelehnte Übungen)
+function mxst_profil_d( $d ) { $ad = (array) ( $d['ad'] ?? array() ); $ad['nein'] = array_keys( (array) ( $d['nein'] ?? array() ) ); return mxst_profil( (array) ( $d['f'] ?? array() ), $ad ); }
 function mxst_erlaubt( $id, $x, $p ) {
 	$art = $x[8]; $pf = $p['pref']; $zu = $x[10] ?? array();
+	if ( in_array( $id, (array) ( $p['nein'] ?? array() ), true ) ) { return false; } // von der Person abgelehnt ("Andere")
 	if ( (int) ( $zu['bw'] ?? 0 ) > $p['bw'] ) { return false; }
 	foreach ( (array) ( $zu['ex'] ?? array() ) as $l ) { if ( in_array( $l, $p['lim'], true ) ) { return false; } }
+	if ( in_array( 'kreislauf', $p['lim'], true ) && ( (int) ( $zu['bw'] ?? 0 ) >= 3 || in_array( $id, array( 'kalt', 'wasser', 'hiit', 'n_tauch', 'n_nackentuch' ), true ) ) ) { return false; }
+	$mit = (string) ( $zu['mit'] ?? '' ); // Übungen, die einen zweiten Menschen brauchen, nur wenn jemand unterstützen kann
+	if ( '' !== $mit && ! empty( $p['unt_frage'] ) ) {
+		if ( 'partner' === $mit && ! in_array( 'partner', (array) $p['unt'], true ) ) { return false; }
+		if ( 'jemand' === $mit && ! $p['unt'] ) { return false; }
+	}
 	if ( 'pm' === $art ) { return isset( $pf['powermoves'] ) || isset( $pf['bewegung'] ); }
 	if ( 'med' === $art ) { return isset( $pf['meditation'] ); }
 	if ( 'log' === $art ) { return isset( $pf['schreiben'] ); }
 	if ( 'satz' === $art ) { return false; }
-	if ( in_array( $id, array( 'gehen', 'muskeln', 'kalt', 'dehnen', 'yoga', 'hiit', 'kraft' ), true ) && ! isset( $pf['bewegung'] ) && ! isset( $pf['alltag'] ) ) { return false; }
+	if ( in_array( $id, array( 'gehen', 'muskeln', 'kalt', 'dehnen', 'yoga', 'hiit', 'kraft', 'koerper_bewegung' ), true ) && ! isset( $pf['bewegung'] ) && ! isset( $pf['alltag'] ) ) { return false; }
 	return true;
 }
 function mxst_punkte( $id, $x, $p, $w, $blk, $benutzt ) {
@@ -119,31 +156,68 @@ function mxst_waehle_h( $p, $w, $d, $blk, &$benutzt ) {
 	if ( '' !== $best ) { $benutzt[ $best ] = (int) ( $benutzt[ $best ] ?? 0 ) + 1; }
 	return $best;
 }
-function mxst_plan_bauen( $f, $ziel_ki = '' ) {
-	$p = mxst_profil( $f ); $t0 = $p['tier']; $plan = array( 'v' => 3, 't' => array(), 'areas' => $p['areas'] ); $bib = mxsb_bib(); $alle = array(); $n = count( $p['areas'] );
-	for ( $w = 1; $w <= 4; $w++ ) {
-		$tier = max( 0, min( 3, 1 === $w ? $t0 - 1 : $t0 ) ); $benutzt = array();
+// ---------------------------------------------------------------------------
+// Zeitbudget: Wunschzeit der Person, mit Toleranz (Ziel = 15 % mehr, Obergrenze = 10 Minuten mehr, bei kleinen Zeiten höchstens doppelt). Atemübungen zählen mit,
+// aber mindestens 40 % des Ziels bleiben für die übrigen Bereiche.
+// ---------------------------------------------------------------------------
+function mxst_min( $id, $bib ) { $m = 0 === strpos( $id, 'pm:' ) ? substr( $id, 3 ) : $id; return isset( $bib[ $m ] ) ? (float) $bib[ $m ][3] : 0.0; }
+function mxst_summe( $tag, $bib ) { $s = 0.0; foreach ( $tag as $l ) { foreach ( (array) $l as $id ) { $s += mxst_min( $id, $bib ); } } return $s; }
+function mxst_tagesgrenzen( $p, $w, $atem ) {
+	$b = (float) $p['budget'] * (float) $p['faktor']; $ziel = $b * ( 1 === $w ? 0.8 : 1.15 ); $max = 1 === $w ? $b * 1.15 : $b + min( 10.0, (float) $p['budget'] );
+	return array( max( $ziel - $atem, 0.4 * $ziel ), max( $max - $atem, 0.4 * $ziel ) );
+}
+// Kürzt einen Tag auf die Grenzen: erst Nebensächliches (größte zuerst), Sätze, Powermoves, Bereichs- und Nervensystem-Übung bleiben
+function mxst_kuerzen( $tag, $soft, $hard, $bib, $kern, $w ) {
+	foreach ( $tag as $b => $l ) { foreach ( $l as $i => $id ) { if ( 'med10' === $id && mxst_summe( $tag, $bib ) > $soft + 0.01 ) { $tag[ $b ][ $i ] = 'med5'; } } }
+	$schutz = function ( $id ) use ( $kern ) { return 0 === strpos( $id, 'pm:' ) || 0 === strpos( $id, 'satz_' ) || in_array( $id, $kern, true ); };
+	while ( mxst_summe( $tag, $bib ) > $soft + 0.01 ) {
+		$cand = null; $ck = -1e9;
+		foreach ( $tag as $b => $l ) { foreach ( $l as $i => $id ) {
+			if ( $schutz( $id ) || ! isset( $bib[ $id ] ) ) { continue; } $x = $bib[ $id ];
+			$k = (float) $x[3] + ( 'h' === $x[0] ? ( $w >= 3 ? -3 : 5 ) : 0 ) - ( in_array( $x[8], array( 'med', 'log' ), true ) ? 100 : 0 );
+			if ( $k > $ck ) { $ck = $k; $cand = array( $b, $i ); }
+		} }
+		if ( null === $cand ) { break; }
+		unset( $tag[ $cand[0] ][ $cand[1] ] ); $tag[ $cand[0] ] = array_values( $tag[ $cand[0] ] );
+	}
+	while ( mxst_summe( $tag, $bib ) > $hard + 0.01 ) {
+		$cand = null; $ck = 0.0;
+		foreach ( $tag as $b => $l ) { foreach ( $l as $i => $id ) { if ( in_array( $id, $kern, true ) && mxst_min( $id, $bib ) > $ck ) { $ck = mxst_min( $id, $bib ); $cand = array( $b, $i ); } } }
+		if ( null === $cand ) { break; }
+		unset( $tag[ $cand[0] ][ $cand[1] ] ); $tag[ $cand[0] ] = array_values( $tag[ $cand[0] ] );
+	}
+	return $tag;
+}
+// Plan bauen. $opt: ab = ab welcher Woche neu gebaut wird (Standard 1), alt = bisheriger Plan (frühere Wochen bleiben), ad = Anpassungsstand
+function mxst_plan_bauen( $f, $ziel_ki = '', $opt = array() ) {
+	$ad = (array) ( $opt['ad'] ?? array() ); $p = mxst_profil( $f, $ad ); $t0 = $p['tier']; $bib = mxsb_bib(); $n = count( $p['areas'] ); $alle = array();
+	$ab = max( 1, min( 4, (int) ( $opt['ab'] ?? 1 ) ) ); $alt = (array) ( $opt['alt'] ?? array() );
+	$plan = array( 'v' => 3, 't' => $ab > 1 ? (array) ( $alt['t'] ?? array() ) : array(), 'areas' => $p['areas'] );
+	foreach ( $plan['t'] as $wk => $tage ) { if ( $wk >= $ab ) { unset( $plan['t'][ $wk ] ); continue; } foreach ( $tage as $bl ) { foreach ( $bl as $l ) { foreach ( (array) $l as $id ) { $mm = 0 === strpos( $id, 'pm:' ) ? substr( $id, 3 ) : $id; $alle[ $mm ] = (int) ( $alle[ $mm ] ?? 0 ) + 1; } } } }
+	for ( $w = $ab; $w <= 4; $w++ ) {
+		$tier = max( 0, min( 3, 1 === $w ? $t0 - 1 : $t0 ) ); $benutzt = array(); $av = mxst_atem_vorschlag( $f, $w, 0, $p );
 		for ( $d = 1; $d <= 7; $d++ ) {
-			$m = array( 'satz_m' ); $t = array(); $a = array(); $heute = array(); $ax = ''; $axb = 'a';
+			$m = array( 'satz_m' ); $t = array(); $a = array(); $heute = array(); $ax = ''; $axb = 'a'; $nx = '';
+			list( $soft, $hard ) = mxst_tagesgrenzen( $p, $w, mxst_atem_tag_min( $av[ $d ] ?? array() ) );
 			if ( $n ) { // eine Übung aus einem deiner Lebensbereiche, reihum (Rang 1 etwas öfter)
-				$pat = $n >= 5 ? array( 0, 1, 2, 3, 4, 0, 1 ) : ( 4 === $n ? array( 0, 1, 2, 3, 0, 1, 2 ) : array( 0, 1, 2, 0, 1, 2, 0 ) ); $cap = 0 === $tier ? 5 : ( 1 === $tier ? 10 : 20 );
+				$pat = $n >= 5 ? array( 0, 1, 2, 3, 4, 0, 1 ) : ( 4 === $n ? array( 0, 1, 2, 3, 0, 1, 2 ) : array( 0, 1, 2, 0, 1, 2, 0 ) ); $cap = 0 === $tier ? 5 : ( 1 === $tier ? 10 : 20 ); $cap = min( $cap, max( 2, $soft * 0.55 ) );
 				for ( $k = 0; $k < $n && '' === $ax; $k++ ) { $ax = mxst_waehle_bereich( $p, $w, $d, $p['areas'][ ( $pat[ ( $d - 1 + 2 * ( $w - 1 ) ) % 7 ] + $k ) % $n ], $cap, $benutzt, $heute, $alle ); }
-				if ( '' !== $ax ) { $heute[] = $ax; $bz = $bib[ $ax ][4]; $axb = in_array( 't', $bz, true ) ? 't' : ( in_array( 'a', $bz, true ) ? 'a' : 'm' ); }
+				if ( '' !== $ax ) { $heute[] = $ax; $bz = $bib[ $ax ][4]; $axb = ( $p['peak'] && in_array( $p['peak'], $bz, true ) ) ? $p['peak'] : ( in_array( 't', $bz, true ) ? 't' : ( in_array( 'a', $bz, true ) ? 'a' : 'm' ) ); }
 			}
-			$nx = mxst_waehle_n( $p, $w, $d, 0 === $tier ? 3 : ( 1 === $tier ? 3 : 5 ), $benutzt, $heute, $alle );
-			if ( '' !== $nx ) { $heute[] = $nx; $nz = $bib[ $nx ][4]; $nb = in_array( 'm', $nz, true ) && 1 === ( $d % 2 ) ? 'm' : ( in_array( 't', $nz, true ) ? 't' : ( in_array( 'a', $nz, true ) ? 'a' : 'm' ) ); if ( 'm' === $nb ) { $m[] = $nx; } elseif ( 't' === $nb ) { $t[] = $nx; } else { $a[] = $nx; } }
+			$nx = mxst_waehle_n( $p, $w, $d, min( $tier <= 1 ? 3 : 5, max( 2, $soft * 0.45 ) ), $benutzt, $heute, $alle );
+			if ( '' !== $nx ) { $heute[] = $nx; $nz = $bib[ $nx ][4]; $nb = ( $p['peak'] && in_array( $p['peak'], $nz, true ) ) ? $p['peak'] : ( in_array( 'm', $nz, true ) && 1 === ( $d % 2 ) ? 'm' : ( in_array( 't', $nz, true ) ? 't' : ( in_array( 'a', $nz, true ) ? 'a' : 'm' ) ) ); if ( 'm' === $nb ) { $m[] = $nx; } elseif ( 't' === $nb ) { $t[] = $nx; } else { $a[] = $nx; } }
 			if ( $tier >= 1 ) { $x = mxst_waehle( $p, $w, $d, 'm', $tier >= 2 ? 5 : 3, $benutzt, $heute ); if ( $x ) { $m[] = $x; $heute[] = $x; } }
 			if ( $tier >= 3 ) { $x = mxst_waehle( $p, $w, $d, 'm', 5, $benutzt, $heute ); if ( $x ) { $m[] = $x; $heute[] = $x; } }
 			if ( isset( $p['pref']['powermoves'] ) || isset( $p['pref']['bewegung'] ) ) { $x = mxst_waehle( $p, $w, $d, 't', 1, $benutzt, array(), 'pm' ); if ( $x ) { $t[] = 'pm:' . $x; } }
 			if ( $tier >= 2 ) { $x = mxst_waehle( $p, $w, $d, 't', 5, $benutzt, $heute ); if ( $x ) { $t[] = $x; $heute[] = $x; } }
 			if ( $w >= 2 && $tier >= 1 && in_array( $d, 2 === $w ? array( 3, 6 ) : array( 2, 4, 6 ), true ) ) { $x = mxst_waehle_h( $p, $w, $d, 't', $benutzt ); if ( ! $x ) { $x = mxst_waehle_h( $p, $w, $d, 'm', $benutzt ); } if ( $x && ! in_array( $x, $heute, true ) ) { $t[] = $x; $heute[] = $x; } }
-			if ( $tier >= 2 ) { $a[] = 'satz_a'; }
+			if ( $tier >= 2 || 'a' === $p['peak'] ) { $a[] = 'satz_a'; }
 			if ( ! ( 0 === $tier && '' !== $ax ) ) { $x = mxst_waehle( $p, $w, $d, 'a', $tier >= 2 ? 10 : 5, $benutzt, $heute ); if ( $x ) { $a[] = $x; $heute[] = $x; } }
 			if ( $tier >= 3 ) { $x = mxst_waehle( $p, $w, $d, 'a', 5, $benutzt, $heute ); if ( $x ) { $a[] = $x; $heute[] = $x; } }
 			if ( '' !== $ax ) { if ( 't' === $axb ) { $t[] = $ax; } elseif ( 'm' === $axb ) { $m[] = $ax; } else { $a[] = $ax; } }
 			if ( isset( $p['pref']['meditation'] ) && $tier >= 1 && in_array( $d, $w >= 2 ? array( 1, 3, 5, 7 ) : array( 1, 3, 5 ), true ) ) { $a[] = ( $w >= 2 && $tier >= 2 ) ? 'med10' : 'med5'; }
 			if ( isset( $p['pref']['schreiben'] ) && in_array( $d, array( 2, 5, 7 ), true ) && ! in_array( 'log', $heute, true ) ) { $a[] = 'log'; }
-			$plan['t'][ $w ][ $d ] = array( 'm' => $m, 't' => $t, 'a' => $a );
+			$plan['t'][ $w ][ $d ] = mxst_kuerzen( array( 'm' => $m, 't' => $t, 'a' => $a ), $soft, $hard, $bib, array_values( array_filter( array( $ax, $nx ) ) ), $w );
 		}
 	}
 	$s = mxsb_saeulen(); $rang = $p['w']; arsort( $rang ); $sw = array(); foreach ( array_slice( array_keys( $rang ), 0, 3 ) as $k ) { $sw[] = $s[ $k ][1] . ' ' . $s[ $k ][0]; }
@@ -170,19 +244,34 @@ function mxst_ziel_ki( $f ) {
 // ---------------------------------------------------------------------------
 // Atem-Wochenplan: eine Quelle (mxat_plan). Vorschlag aus dem Profil, nie ungefragt überschreiben.
 // ---------------------------------------------------------------------------
-function mxst_atem_vorschlag( $f, $w ) {
-	if ( ! function_exists( 'mxat_prog' ) || ! in_array( 'atmen', (array) ( $f['q7'] ?? array() ), true ) ) { return array(); }
-	$pr = mxat_prog(); $p = mxst_profil( $f ); $tags = $p['tags']; $n = max( 1, min( 3, $p['tier'] + ( 1 === $w ? 0 : 1 ) ) );
-	$abend = ( ! empty( $tags['schlaf'] ) || $p['nachts'] || ! empty( $tags['unruhe'] ) ) && $w >= 2 ? 's483' : ( $w >= 3 ? 'herz' : 's46' );
-	$mittag = $w >= 3 ? 'resi' : 's483'; $morgen = ! empty( $tags['erschoepft'] ) ? 'aktiv' : ( $w >= 2 ? 'herz' : 's46' );
-	$slots = array( 'a' => array( $abend, range( 1, 7 ) ), 'mi' => array( $mittag, 1 === $w ? array( 1, 3, 5 ) : range( 1, 7 ) ), 'm' => array( $morgen, 2 === $w ? range( 1, 5 ) : range( 1, 7 ) ) );
-	$plan = array(); foreach ( array_slice( array_keys( $slots ), 0, $n ) as $sl ) { list( $k, $tage ) = $slots[ $sl ]; if ( ! isset( $pr[ $k ] ) ) { continue; } foreach ( $tage as $dd ) { $plan[ $dd ][ $sl ] = $k; } }
+// Dauer der Atemübungen in Minuten (Schätzung) für das Zeitbudget
+function mxst_atem_min() { return array( 's46' => 4, 's483' => 5, 'herz' => 5, 'summen' => 2, 'e478' => 3, 'wechsel' => 3, 'zwerch' => 3, 'aktiv' => 3, 'bolt' => 2, 's48' => 6, 'stufen' => 8, 'stufen2' => 10, 'stufen3' => 20, 'co2' => 14, 'resi' => 11, 'sofort' => 1 ); }
+function mxst_atem_tag_min( $slots ) { $m = mxst_atem_min(); $s = 0.0; foreach ( (array) $slots as $k ) { $s += (float) ( $m[ $k ] ?? 4 ); } return $s; }
+// Vorschlag: mit Wunsch "Atmen" oder "CO2-Toleranz & Stressresistenz". Kern: Stufen-Training (CO2-Toleranz), Atempause, CO2-Treppe und Impuls & Erholung (Stressresistenz) – nie täglich intensiv.
+function mxst_atem_vorschlag( $f, $w, $uid = 0, $p = null ) {
+	$q7 = (array) ( $f['q7'] ?? array() );
+	if ( ! function_exists( 'mxat_prog' ) || ! ( in_array( 'atmen', $q7, true ) || in_array( 'co2', $q7, true ) ) ) { return array(); }
+	$pr = mxat_prog(); $p = $p ?: mxst_profil( $f ); $tags = $p['tags']; $co2 = in_array( 'co2', $q7, true ); $plan = array();
+	$set = function ( $sl, $k, $tage ) use ( &$plan, $pr ) { if ( ! isset( $pr[ $k ] ) ) { return; } foreach ( $tage as $dd ) { if ( ! isset( $plan[ $dd ][ $sl ] ) ) { $plan[ $dd ][ $sl ] = $k; } } };
+	$stufe = 'stufen'; if ( $uid && function_exists( 'mxat_stufen_empf' ) ) { $e = mxat_stufen_empf( $uid ); if ( is_string( $e ) && isset( $pr[ $e ] ) ) { $stufe = $e; } }
+	$ruhig = ( ! empty( $tags['schlaf'] ) || $p['nachts'] || ! empty( $tags['unruhe'] ) ) && $w >= 2 ? 's483' : ( $w >= 3 ? 'herz' : 's46' );
+	if ( $co2 ) {
+		if ( 1 === $w ) { $set( 'a', $stufe, array( 1, 3, 5 ) ); }
+		elseif ( 2 === $w ) { $set( 'a', 'stufen2' === $stufe || 'stufen3' === $stufe ? $stufe : 'stufen2', array( 1, 3, 5 ) ); $set( 'mi', 'resi', array( 2, 4, 6 ) ); $set( 'm', 'bolt', array( 1, 4 ) ); }
+		elseif ( 3 === $w ) { $set( 'a', 'stufen2', array( 1, 3 ) ); $set( 'a', 's48', array( 2 ) ); $set( 'a', 'co2', array( 5 ) ); $set( 'mi', 'resi', array( 1, 3, 5 ) ); $set( 'm', 'bolt', array( 1, 4 ) ); }
+		else { $set( 'a', 'co2', array( 1, 5 ) ); $set( 'a', 's48', array( 2 ) ); $set( 'a', 'stufen2', array( 3 ) ); $set( 'mi', 'resi', array( 1, 3, 5 ) ); $set( 'm', 'bolt', array( 1, 4 ) ); }
+		$set( 'a', $ruhig, range( 1, 7 ) ); // an den übrigen Abenden eine ruhige Übung
+	} else {
+		$n = max( 1, min( 3, $p['tier'] + ( 1 === $w ? 0 : 1 ) ) ); $mittag = $w >= 3 ? 'resi' : 's483'; $morgen = ! empty( $tags['erschoepft'] ) ? 'aktiv' : ( $w >= 2 ? 'herz' : 's46' );
+		$slots = array( 'a' => array( $ruhig, range( 1, 7 ) ), 'mi' => array( $mittag, 1 === $w ? array( 1, 3, 5 ) : range( 1, 7 ) ), 'm' => array( $morgen, 2 === $w ? range( 1, 5 ) : range( 1, 7 ) ) );
+		foreach ( array_slice( array_keys( $slots ), 0, $n ) as $sl ) { list( $k, $tage ) = $slots[ $sl ]; $set( $sl, $k, $tage ); }
+	}
 	return $plan;
 }
 function mxst_atem_text( $plan ) {
 	if ( ! $plan ) { return ''; } $pr = function_exists( 'mxat_prog' ) ? mxat_prog() : array(); $o = array(); $sl = function_exists( 'mxat_slots' ) ? mxat_slots() : array( 'm' => 'Morgens', 'mi' => 'Mittags', 'a' => 'Abends' ); $z = array();
 	foreach ( $plan as $dd => $s ) { foreach ( $s as $k => $v ) { $z[ $k ][ $v ] = ( $z[ $k ][ $v ] ?? 0 ) + 1; } }
-	foreach ( $sl as $k => $nm ) { foreach ( (array) ( $z[ $k ] ?? array() ) as $v => $c ) { $o[] = $nm . ': ' . ( $pr[ $v ][0] ?? $v ) . ( 7 === $c ? ', täglich' : ', ' . $c . ' Tage' ); } }
+	foreach ( $sl as $k => $nm ) { foreach ( (array) ( $z[ $k ] ?? array() ) as $v => $c ) { $o[] = $nm . ': ' . ( $pr[ $v ][0] ?? $v ) . ( 7 === $c ? ', täglich' : ', ' . $c . ( 1 === $c ? ' Tag' : ' Tage' ) ); } }
 	return implode( ' · ', $o );
 }
 function mxst_atem_slots( $uid, $dow ) {
@@ -361,7 +450,7 @@ function mxst_css() {
 #mxst .mxst-kach button small{font-size:12px;line-height:1.2;color:#fff;opacity:.92}
 #mxst .mxst-kach button.sp{background:linear-gradient(135deg,#0e8a8a,#14b8a6)}
 #mxst .mxst-kach button.ue{background:linear-gradient(135deg,#d6336c,#f0646f)}
-#mxst .mxst-kach.k4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:0}#mxst .mxst-kach.k4 button{min-height:74px;padding:8px 2px}#mxst .mxst-kach.k4 button span{font-size:22px}#mxst .mxst-kach.k4 button b{font-size:12.5px;max-width:100%;overflow-wrap:normal}#mxst .mxst-dw{margin:0;border-top:1px solid #e3ddf7;padding:2px 14px}#mxst .mxst-dw>summary{cursor:pointer;font-weight:800;font-size:15px;color:#14112b;padding:10px 0;list-style:none}#mxst .mxst-dw>summary::-webkit-details-marker{display:none}#mxst .mxst-dw>summary:after{content:"▾";float:right;color:#6b6786}#mxst .mxst-dw[open]>summary:after{content:"▴"}#mxst .mxst-dw.jetzt>summary{color:#5b34d1}
+#mxst{max-width:760px;margin:0 auto}#mxst .mxst-nbbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0 0 12px;border:0;border-radius:16px;background:linear-gradient(135deg,#c92a2a,#f0646f);color:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer}#mxst .mxst-kach.k3{margin:0 0 14px}#mxst .mxst-hilfe{border-left:5px solid #f0646f}#mxst .mxst-kach.k4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:0}#mxst .mxst-kach.k4 button{min-height:74px;padding:8px 2px}#mxst .mxst-kach.k4 button span{font-size:22px}#mxst .mxst-kach.k4 button b{font-size:12.5px;max-width:100%;overflow-wrap:normal}#mxst .mxst-dw{margin:0;border-top:1px solid #e3ddf7;padding:2px 14px}#mxst .mxst-dw>summary{cursor:pointer;font-weight:800;font-size:15px;color:#14112b;padding:10px 0;list-style:none}#mxst .mxst-dw>summary::-webkit-details-marker{display:none}#mxst .mxst-dw>summary:after{content:"▾";float:right;color:#6b6786}#mxst .mxst-dw[open]>summary:after{content:"▴"}#mxst .mxst-dw.jetzt>summary{color:#5b34d1}
 #mxst .mxst-dt{display:grid;grid-template-columns:28px repeat(3,minmax(0,1fr));gap:4px;margin:0 0 10px;align-items:stretch}#mxst .mxst-dt em{font-style:normal;font-size:11.5px;font-weight:800;text-align:center;color:#6b6786}#mxst .mxst-dt b{font-size:13px;align-self:center;color:#14112b}#mxst .mxst-dt span{font-size:12px;line-height:1.2;text-align:center;padding:6px 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}#mxst .mxst-dt span.m{background:#fff4dc;color:#8a5a00}#mxst .mxst-dt span.mi{background:#e3f0ff;color:#1c4f9c}#mxst .mxst-dt span.a{background:#efe9ff;color:#3d23a8}#mxst .mxst-dt span.x{background:#f6f4fb;color:#b3aecb}
 #mxst .mxst-dr{display:grid;grid-template-columns:34px 1fr;gap:8px;padding:6px 0;border-top:1px solid #eee9fb;font-size:14px}#mxst .mxst-dr>div span{display:block;line-height:1.35}#mxst .mxst-dw .mxst-dr:first-of-type{border-top:0}#mxst .mxst-kach.k3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-4px}#mxst .mxst-kach.k3 button{min-height:84px;padding:8px 2px}#mxst .mxst-kach.k3 button span{font-size:24px}#mxst .mxst-kach.k3 button b{font-size:13.5px;max-width:100%;overflow-wrap:normal}#mxst .mxst-kach.k3 button small{font-size:11px}#mxst .mxst-kach button.nb{background:linear-gradient(135deg,#c92a2a,#f0646f)}#mxst .mxst-kach button.nv{background:linear-gradient(135deg,#5b34d1,#8b6cf0)}#mxst .mxst-kach button.pm{background:linear-gradient(135deg,#e67700,#f59f00)}#mxst .mxst-kach button.on{border-color:#2a1670;box-shadow:0 0 0 2px #fff inset}
 #mxst .mxst-kp{padding:0;overflow:hidden}
@@ -585,7 +674,7 @@ function mxst_detail_module() {
 	if ( function_exists( 'mxat_detail_plan' ) ) { $o['atem'] = array( '🌬', 'Atmung', 'Atmung', '#3b6fd1' ); }
 	return $o;
 }
-function mxst_atem_kurz() { return array( 's46' => 'Ruhig 4-6', 's483' => '4-8-3', 's48' => 'Atempause', 'stufen' => 'Stufen 1', 'stufen2' => 'Stufen 2', 'stufen3' => 'Stufen 3', 'co2' => 'CO2-Treppe', 'resi' => 'Impuls & Erholung', 'herz' => 'Herzkohärenz', 'aktiv' => 'Wach-Atmung', 'zwerch' => 'Bauchatmung', 'wechsel' => 'Wechselatmung', 'e478' => '4-7-8', 'summen' => 'Summen' ); }
+function mxst_atem_kurz() { return array( 's46' => 'Ruhig 4-6', 's483' => '4-8-3', 's48' => 'Atempause', 'stufen' => 'Stufen 1', 'stufen2' => 'Stufen 2', 'stufen3' => 'Stufen 3', 'co2' => 'CO2-Treppe', 'bolt' => 'BOLT-Test', 'resi' => 'Impuls & Erholung', 'herz' => 'Herzkohärenz', 'aktiv' => 'Wach-Atmung', 'zwerch' => 'Bauchatmung', 'wechsel' => 'Wechselatmung', 'e478' => '4-7-8', 'summen' => 'Summen' ); }
 function mxst_detail_tiles_html() {
 	$h = '<p class="mxst-m2" style="margin:0 0 6px"><b>📑 Detailpläne</b> · für jedes Modul ein eigener Plan über 4 Wochen</p><div class="mxst-kach k4">';
 	foreach ( mxst_detail_module() as $k => $m ) { $h .= '<button type="button" data-a="kt" data-t="dp_' . esc_attr( $k ) . '" style="background:' . esc_attr( $m[3] ) . '"><span>' . $m[0] . '</span><b>' . $m[1] . '</b></button>'; }
@@ -600,7 +689,7 @@ function mxst_detail_html( $uid, $d, $ak ) {
 		for ( $w = 1; $w <= 4; $w++ ) {
 			$h .= '<details class="mxst-dw' . ( $w === $ak ? ' jetzt' : '' ) . '"' . ( $w === $ak ? ' open' : '' ) . '><summary>Woche ' . $w . ': ' . esc_html( $W[ $w - 1 ][0] ) . ( $w === $ak ? ' · jetzt' : '' ) . '</summary>';
 			if ( 'atem' === $k ) {
-				$pl = mxat_detail_plan( $uid, $w ); $pr = mxat_prog(); $kn = mxst_atem_kurz();
+				$pl = mxst_atem_vorschlag( (array) ( $d['f'] ?? array() ), $w, $uid ); if ( ! $pl ) { $pl = mxat_detail_plan( $uid, $w ); } $pr = mxat_prog(); $kn = mxst_atem_kurz();
 				$h .= '<div class="mxst-dt"><i></i><em>🌅 Morgens</em><em>☀️ Mittags</em><em>🌙 Abends</em>';
 				foreach ( $dn as $dw => $nm ) { $h .= '<b>' . $nm . '</b>'; foreach ( array( 'm', 'mi', 'a' ) as $sl ) { $h .= isset( $pl[ $dw ][ $sl ] ) ? '<span class="' . $sl . '">' . esc_html( $kn[ $pl[ $dw ][ $sl ] ] ?? $pr[ $pl[ $dw ][ $sl ] ][0] ) . '</span>' : '<span class="x">–</span>'; } }
 				$h .= '</div>';
@@ -620,14 +709,39 @@ function mxst_detail_html( $uid, $d, $ak ) {
 	return $h;
 }
 function mxst_kacheln_html( $uid, $d, $ak ) {
-	return '<div class="mxst-kach"><button type="button" class="sp" data-a="kt" data-t="sp"><span>🗓</span><b>Stundenplan</b><small>alle 4 Wochen</small></button><button type="button" class="ue" data-a="kt" data-t="ue"><span>📋</span><b>4-Wochen-Plan</b><small>Überblick je Woche</small></button></div><div class="mxst-kach k3"><button type="button" class="nb" data-a="kt" data-t="nb"><span>🆘</span><b>Not&shy;bremse</b><small>sofort helfen</small></button><button type="button" class="nv" data-a="kt" data-t="nv"><span>🫀</span><b>Werk&shy;zeug&shy;kasten</b><small>Nervensystem</small></button><button type="button" class="pm" data-a="kt" data-t="pm"><span>⚡</span><b>Power&shy;moves</b><small>30 Sekunden</small></button></div>' . mxst_detail_tiles_html() . mxst_stundenplan_html( $uid, $d, $ak ) . mxst_ueberblick_html( $uid, $d, $ak ) . mxst_detail_html( $uid, $d, $ak ) . mxst_nb_html( $d ) . mxst_nerv_liste_html( $d ) . mxst_pm_liste_html( $d );
+	return '<div class="mxst-kach k3"><button type="button" class="nv" data-a="kt" data-t="nv"><span>🫀</span><b>Werk&shy;zeug&shy;kasten</b><small>Nervensystem</small></button><button type="button" class="pm" data-a="kt" data-t="pm"><span>⚡</span><b>Power&shy;moves</b><small>30 Sekunden</small></button><button type="button" class="ue" data-a="pl"><span>📋</span><b>Meine Pläne</b><small>4 Wochen · Details</small></button></div>' . mxst_nerv_liste_html( $d ) . mxst_pm_liste_html( $d )
+		. '<div id="mxst-pw" hidden><div class="mxst-kach"><button type="button" class="sp" data-a="kt" data-t="sp"><span>🗓</span><b>Stundenplan</b><small>alle 4 Wochen</small></button><button type="button" class="ue" data-a="kt" data-t="ue"><span>📋</span><b>4-Wochen-Plan</b><small>Überblick je Woche</small></button></div>' . mxst_detail_tiles_html() . mxst_stundenplan_html( $uid, $d, $ak ) . mxst_ueberblick_html( $uid, $d, $ak ) . mxst_detail_html( $uid, $d, $ak ) . '</div>';
+}
+function mxst_hilfe_html( $d ) {
+	$zeig = false; $w = array(); foreach ( (array) ( $d['wk'] ?? array() ) as $k => $e ) { if ( ! empty( $e['p'] ) ) { $w[] = mxst_pss_wert( $e['p'] ); } }
+	if ( count( $w ) >= 2 && 'hoch' === mxst_pss_stufe( $w[ count( $w ) - 1 ] ) && 'hoch' === mxst_pss_stufe( $w[ count( $w ) - 2 ] ) ) { $zeig = true; }
+	$hoch = 0; foreach ( (array) ( $d['mom'] ?? array() ) as $m ) { if ( time() - (int) $m[0] < 7 * DAY_IN_SECONDS && (int) $m[1] >= 9 ) { $hoch++; } } if ( $hoch >= 3 ) { $zeig = true; }
+	return $zeig ? '<div class="mxst-card mxst-hilfe"><b>💛 Es ist gerade viel</b><p class="mxst-m2" style="margin:6px 0 0">Du musst da nicht allein durch. Sprich heute mit einem Menschen, dem du vertraust. Und wenn es akut wird, hilft dir die Notbremse oben sofort.</p></div>' : '';
+}
+// Anpassung nach dem Wochen-Check: Tempo, Gewichte, Bereichsreihenfolge; nur kommende Wochen werden neu gebaut
+function mxst_anpassen( $uid, $d, $ak ) {
+	if ( $ak >= 4 || empty( $d['plan']['t'] ) || (int) ( $d['adapt_w'] ?? 0 ) >= $ak ) { return $d; }
+	$ad = (array) ( $d['ad'] ?? array() ); $heute = mxst_heute(); $soll = 0; $ist = 0;
+	for ( $i = 0; $i < 7; $i++ ) { $dt = gmdate( 'Y-m-d', strtotime( $d['start_d'] . ' 12:00:00 UTC' ) + ( ( $ak - 1 ) * 7 + $i ) * DAY_IN_SECONDS ); if ( $dt > $heute ) { break; } $dw = mxst_dow( $dt ); foreach ( (array) ( $d['plan']['t'][ $ak ][ $dw ] ?? array() ) as $l ) { $soll += count( (array) $l ); } $ist += count( (array) ( $d['done'][ $dt ] ?? array() ) ) + ( (int) ( $d['pm'][ $dt ] ?? 0 ) > 0 ? 1 : 0 ); }
+	$q = $soll ? $ist / $soll : 0.6; $fk = (float) ( $ad['faktor'] ?? 1.0 ); $tx = array();
+	if ( $q < 0.5 ) { $fk = max( 0.6, $fk - 0.2 ); $tx[] = 'Die Woche war voll, darum ist es ab jetzt etwas leichter.'; } elseif ( $q > 0.85 && $fk < 1.15 ) { $fk = min( 1.15, $fk + 0.1 ); $tx[] = 'Das lief gut, darum gibt es ab jetzt etwas mehr.'; }
+	$ad['faktor'] = $fk;
+	$cur = (array) ( $d['wk'][ $ak ]['p'] ?? array() ); $vor = (array) ( $d['wk'][ $ak - 1 ]['p'] ?? array() );
+	if ( $cur && $vor && mxst_pss_wert( $cur ) >= mxst_pss_wert( $vor ) + 3 ) { $ad['n'] = (float) ( $ad['n'] ?? 0 ) + 0.8; $tx[] = 'Dein Nervensystem bekommt mehr Raum.'; }
+	$r1 = (array) ( $d['wk'][ $ak ]['r'] ?? array() ); $r0 = (array) ( $d['wk'][ $ak - 1 ]['r'] ?? array() );
+	if ( $r1 && $r0 ) { arsort( $r1 ); $ad['areas'] = array_keys( $r1 ); }
+	$sp = mxst_spitze( $d ); if ( $sp ) { $ad['peak'] = $sp; }
+	$d['ad'] = $ad; $d['adapt_w'] = $ak; $d['adapt_txt'] = implode( ' ', $tx );
+	$ad['nein'] = array_keys( (array) ( $d['nein'] ?? array() ) );
+	$d['plan'] = mxst_plan_bauen( (array) $d['f'], (string) ( $d['plan']['ziel'] ?? '' ), array( 'ab' => $ak + 1, 'alt' => $d['plan'], 'ad' => $ad ) ) + array( 'ziel' => '' );
+	return $d;
 }
 function mxst_inner( $uid ) {
 	$d = mxst_daten( $uid ); if ( ! mxst_plan_ok( $d ) ) { return mxst_intro_html() . mxst_form_html(); }
 	$p = $d['plan']; $heute = mxst_heute(); $nr = mxst_woche_nr( $d ); $z = mxst_zeilen( $uid, $d ); $ak = $z['ak']; $W = mxsb_wochen()[ $ak - 1 ]; $pr = $z['soll'] ? (int) round( 100 * $z['ist'] / $z['soll'] ) : 0;
 	$std = (int) wp_date( 'G' ); $jetzt = $std < 11 ? 'm' : ( $std < 17 ? 't' : 'a' );
 	// Kopf
-	$h = '<div class="mxst-card mxst-hero mxst-kopf"><h3>Woche ' . (int) $ak . ' von 4: ' . esc_html( $W[0] ) . '</h3><p style="margin:0 0 8px">' . esc_html( $W[1] ) . '</p><span class="mxst-satz">„' . esc_html( $W[3] ) . '“</span><p style="margin:0 0 10px"><b>Wochenaufgabe:</b> ' . esc_html( $W[2] ) . '</p>' . ( ( $sp = mxst_spitze( $d ) ) ? '<span class="mxst-spitze">⏰ Dein Stress ist meist ' . esc_html( array( 'm' => 'morgens', 't' => 'am Nachmittag', 'a' => 'abends' )[ $sp ] ) . ' am höchsten</span>' : '' )
+	$h = '<div class="mxst-card mxst-hero mxst-kopf"><h3>Woche ' . (int) $ak . ' von 4: ' . esc_html( $W[0] ) . '</h3><span class="mxst-satz">„' . esc_html( $W[3] ) . '“</span><p style="margin:0 0 10px"><b>Wochenaufgabe:</b> ' . esc_html( $W[2] ) . '</p>' . ( ( $sp = mxst_spitze( $d ) ) ? '<span class="mxst-spitze">⏰ Dein Stress ist meist ' . esc_html( array( 'm' => 'morgens', 't' => 'am Nachmittag', 'a' => 'abends' )[ $sp ] ) . ' am höchsten</span>' : '' )
 		. '<p style="margin:0"><b>Heute: ' . (int) $z['ist'] . ' von ' . (int) $z['soll'] . ' erledigt</b></p><div class="mxst-pb" style="background:rgba(255,255,255,.25)"><i style="width:' . $pr . '%;background:#fff"></i></div>';
 	$ds = array( 1 => 'Mo', 2 => 'Di', 3 => 'Mi', 4 => 'Do', 5 => 'Fr', 6 => 'Sa', 7 => 'So' ); $h .= '<div class="mxst-woche">';
 	for ( $i = 0; $i < 7; $i++ ) {
@@ -637,11 +751,13 @@ function mxst_inner( $uid ) {
 	}
 	$h .= '</div></div>';
 	if ( $nr > 4 ) { $h .= '<div class="mxst-card"><b>🎉 Die 4 Wochen sind um.</b><p class="mxst-m2" style="margin:4px 0 0">Du kannst mit dem Plan der Woche 4 weitermachen oder unten einen neuen Check starten.</p></div>'; }
-	$h .= mxst_kacheln_html( $uid, $d, $ak );
-	// Atem-Vorschlag
-	$vor = mxst_atem_vorschlag( (array) ( $d['f'] ?? array() ), $ak ); $mein = function_exists( 'mxat_plan' ) ? mxat_plan( $uid ) : array(); $ent = $d['atem_ent'][ $ak ] ?? '';
+	if ( ! empty( $d['adapt_txt'] ) ) { $h .= '<div class="mxst-card"><b>🔄 Dein Plan wurde angepasst</b><p class="mxst-m2" style="margin:4px 0 0">' . esc_html( $d['adapt_txt'] ) . '</p></div>'; }
+	$h .= '<button type="button" class="mxst-nbbtn" data-a="kt" data-t="nb">🆘 Notbremse: wenn es gerade zu viel ist</button>' . mxst_nb_html( $d ) . mxst_hilfe_html( $d );
+	// Atem-Vorschlag (Stufen-Training, CO2-Toleranz, Stressresistenz)
+	$f0 = (array) ( $d['f'] ?? array() ); $vor = mxst_atem_vorschlag( $f0, $ak, $uid ); $mein = function_exists( 'mxat_plan' ) ? mxat_plan( $uid ) : array(); $ent = $d['atem_ent'][ $ak ] ?? '';
 	if ( $vor && ! $ent ) {
-		$neu = ! $mein; $aend = $mein && ! empty( $d['atem_von_uns'] ) && (int) $d['atem_von_uns'] < $ak && md5( wp_json_encode( $mein ) ) === ( $d['atem_hash'] ?? '' ) && $vor !== $mein;
+		$hat = false; foreach ( $mein as $sl ) { foreach ( (array) $sl as $kk ) { if ( in_array( $kk, array( 'stufen', 'stufen2', 'stufen3', 'co2', 'resi' ), true ) ) { $hat = true; } } }
+		$neu = ! $mein || ( in_array( 'co2', (array) ( $f0['q7'] ?? array() ), true ) && ! $hat ); $aend = $mein && ! empty( $d['atem_von_uns'] ) && (int) $d['atem_von_uns'] < $ak && md5( wp_json_encode( $mein ) ) === ( $d['atem_hash'] ?? '' ) && $vor !== $mein;
 		if ( $neu || $aend ) {
 			$h .= '<div class="mxst-card"><b>🌬 ' . ( $neu ? 'Atem-Wochenplan vorschlagen' : 'Neuer Atemplan für Woche ' . (int) $ak ) . '</b><p class="mxst-m2" style="margin:6px 0 10px">' . esc_html( mxst_atem_text( $vor ) ) . '</p><div class="mxst-nav" style="grid-template-columns:1fr 1fr"><button type="button" class="mxst-btn" data-a="atem_ok">Übernehmen</button><button type="button" class="mxst-btn zw" data-a="atem_nein">' . ( $neu ? 'Nein danke' : 'Meinen behalten' ) . '</button></div></div>';
 		}
@@ -654,14 +770,15 @@ function mxst_inner( $uid ) {
 		foreach ( $z['bl'][ $b ] as $r ) { $h .= mxst_zeile_html( $r, $d + array( 'bw' => mxst_profil( (array) ( $d['f'] ?? array() ) )['bw'] ) ); }
 		$h .= '</div>';
 	}
+	$h .= mxst_mom_html( $d ) . mxst_kacheln_html( $uid, $d, $ak );
 	// Wochenaufgaben je Bereich
-	$B = mxsb_bereiche(); $AU = mxsb_aufgaben(); $wt = '';
+	$B = mxsb_bereiche(); $wt = '';
 	foreach ( (array) ( $p['areas'] ?? array() ) as $bk ) {
-		if ( ! isset( $B[ $bk ], $AU[ $bk ][ $ak - 1 ] ) ) { continue; } $on = ! empty( $d['wt'][ $ak ][ $bk ] );
-		$wt .= '<div class="mxst-z' . ( $on ? ' ok' : '' ) . '"><div class="mxst-ic" style="background:' . esc_attr( $B[ $bk ][2] ) . '22">' . esc_html( $B[ $bk ][1] ) . '</div><div class="mxst-zb"><b>' . esc_html( $B[ $bk ][0] ) . '</b><small>' . esc_html( $AU[ $bk ][ $ak - 1 ] ) . '</small></div><button type="button" class="mxst-ck" data-a="wt" data-b="' . esc_attr( $bk ) . '" aria-label="Erledigt">✓</button></div>';
+		$au = mxsb_aufgabe( $bk, $ak, (array) ( $d['f'][ 'fo_' . $bk ] ?? array() ) ); if ( ! isset( $B[ $bk ] ) || '' === (string) $au ) { continue; } $on = ! empty( $d['wt'][ $ak ][ $bk ] );
+		$wt .= '<div class="mxst-z' . ( $on ? ' ok' : '' ) . '"><div class="mxst-ic" style="background:' . esc_attr( $B[ $bk ][2] ) . '22">' . esc_html( $B[ $bk ][1] ) . '</div><div class="mxst-zb"><b>' . esc_html( $B[ $bk ][0] ) . '</b><small>' . esc_html( $au ) . '</small></div><button type="button" class="mxst-ck" data-a="wt" data-b="' . esc_attr( $bk ) . '" aria-label="Erledigt">✓</button></div>';
 	}
 	if ( '' !== $wt ) { $h .= '<div class="mxst-card"><h3>🎯 Deine Wochenaufgaben</h3><p class="mxst-m2" style="margin:-4px 0 6px">Eine kleine Aufgabe pro Lebensbereich, diese Woche.</p>' . $wt . '</div>'; }
-	$h .= mxst_mom_html( $d ) . mxst_wk_html( $d, min( 4, $ak ) ) . mxst_verlauf_html( $d );
+	$h .= mxst_wk_html( $d, min( 4, $ak ) ) . mxst_verlauf_html( $d );
 	$h .= '<div class="mxst-card"><label class="mxst-o" style="margin:0 0 12px"><input type="checkbox" data-a="heute"' . ( empty( $d['heute_aus'] ) ? ' checked' : '' ) . ' style="width:22px;height:22px"><span>Meinen Stress-Plan zusätzlich in „Heute für dich“ anzeigen</span></label><button type="button" class="mxst-btn zw" data-a="neu">Neuen Stress-Check starten</button></div>';
 	return $h;
 }
@@ -669,8 +786,12 @@ function mxst_js() {
 	return <<<'HTML'
 <script>(function(){var R=document.getElementById("mxst");if(!R||R.getAttribute("data-js"))return;R.setAttribute("data-js","1");var I=document.getElementById("mxst-in"),sure=0,qi=0,sel=[];
  function msg(t){var m=document.getElementById("mxst-m");if(m)m.textContent=t||""}
- function ax(f,cb,bt){var x=new FormData();for(var k in f){if(!f.hasOwnProperty(k))continue;if(Array.isArray(f[k])){f[k].forEach(function(v){x.append(k+"[]",v)})}else x.append(k,f[k])}x.append("action","mxst");x.append("_ajax_nonce",R.getAttribute("data-n"));if(bt)bt.disabled=true;
-fetch(R.getAttribute("data-u"),{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}if(!j||!j.success){msg((j&&j.data)||"Das hat nicht geklappt. Bitte noch einmal.");return}cb(j.data)}).catch(function(){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}msg("Keine Verbindung. Bitte noch einmal.")})}
+ var Q=Promise.resolve();function snap(){var o={p:[],d:[],pw:false,ud:[]};R.querySelectorAll(".mxst-kp").forEach(function(x){if(!x.hidden)o.p.push(x.getAttribute("data-p"))});R.querySelectorAll("details[open]").forEach(function(x,i){o.d.push(i)});var pw=document.getElementById("mxst-pw");o.pw=!!(pw&&!pw.hidden);R.querySelectorAll(".mxst-ud button.on").forEach(function(x){o.ud.push(x.getAttribute("data-w")+"-"+x.getAttribute("data-d"))});return o}
+ function put(h){var o=snap(),y=window.pageYOffset;I.innerHTML=h;var pw=document.getElementById("mxst-pw");if(pw)pw.hidden=!o.pw;o.p.forEach(function(k){var e=R.querySelector(".mxst-kp[data-p=\""+k+"\"]");if(e){e.hidden=false;var bt=R.querySelector(".mxst-kach button[data-t=\""+k+"\"]");if(bt)bt.classList.add("on")}});var ds=R.querySelectorAll("details");ds.forEach(function(x){x.open=false});o.d.forEach(function(i){if(ds[i])ds[i].open=true});o.ud.forEach(function(k){var a=k.split("-"),b=R.querySelector(".mxst-ud button[data-w=\""+a[0]+"\"][data-d=\""+a[1]+"\"]");if(b)b.click()});window.scrollTo(0,y)}
+ function ax(f,cb,bt){Q=Q.then(function(){return ax2(f,cb,bt)})}
+ function ax2(f,cb,bt){return new Promise(function(res){ax3(f,function(d){try{cb(d)}finally{res()}},bt,res)})}
+ function ax3(f,cb,bt,fail){var x=new FormData();for(var k in f){if(!f.hasOwnProperty(k))continue;if(Array.isArray(f[k])){f[k].forEach(function(v){x.append(k+"[]",v)})}else x.append(k,f[k])}x.append("action","mxst");x.append("_ajax_nonce",R.getAttribute("data-n"));if(bt)bt.disabled=true;
+fetch(R.getAttribute("data-u"),{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}if(!j||!j.success){msg((j&&j.data)||"Das hat nicht geklappt. Bitte noch einmal.");fail();return}cb(j.data)}).catch(function(){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}msg("Keine Verbindung. Bitte noch einmal.");fail()})}
  function act(){var out=[];R.querySelectorAll("#mxst-form .mxst-q").forEach(function(p){var t=p.getAttribute("data-t"),b=p.getAttribute("data-b");if(t==="fo"){var r=sel.indexOf(b);if(r<0)return}out.push(p)});return out}
  function show(i){var q=act();if(!q.length)return;qi=Math.max(0,Math.min(q.length-1,i));R.querySelectorAll("#mxst-form .mxst-q").forEach(function(p){p.hidden=true});q[qi].hidden=false;if(q[qi].getAttribute("data-t")==="rt"){q[qi].querySelectorAll("[data-b]").forEach(function(d){if(d.tagName==="DIV")d.hidden=sel.indexOf(d.getAttribute("data-b"))<0})}var pb=R.querySelector(".mxst-pb i");if(pb)pb.style.width=Math.round(100*(qi+1)/q.length)+"%";var lb=R.querySelector(".mxst-pl");if(lb)lb.textContent="Frage "+(qi+1)+" von "+q.length;var zu=R.querySelector("[data-a=zu]");if(zu)zu.style.visibility=qi?"visible":"hidden";var w=R.querySelector("[data-a=weiter]");if(w)w.hidden=qi===q.length-1;var pl=R.querySelector("[data-a=plan]");if(pl)pl.hidden=qi!==q.length-1;msg("");try{R.scrollIntoView({block:"start"})}catch(x){}}
  function weiter(){var q=act()[qi];if(!q)return;var t=q.getAttribute("data-t");
@@ -682,24 +803,25 @@ R.addEventListener("input",function(e){var t=e.target;if(t.type==="range"){var o
 R.addEventListener("change",function(e){var t=e.target;if(t.type==="radio"&&t.classList.contains("mxst-f")){setTimeout(weiter,220)}});
 R.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-a]"):null;if(!b||!R.contains(b))return;var a=b.getAttribute("data-a");
 if(a==="start"){var it=R.querySelector(".mxst-hero"),fm=document.getElementById("mxst-form");if(it)it.hidden=true;if(fm)fm.hidden=false;show(0)}
+else if(a==="pl"){var pw=document.getElementById("mxst-pw");if(pw){pw.hidden=!pw.hidden;b.classList.toggle("on",!pw.hidden);if(!pw.hidden){try{pw.scrollIntoView({block:"nearest"})}catch(x){}}}}
 else if(a==="ud"){var w=b.getAttribute("data-w"),dd=b.getAttribute("data-d"),on=b.classList.contains("on");R.querySelectorAll(".mxst-ud button[data-w=\""+w+"\"]").forEach(function(x){x.classList.remove("on")});R.querySelectorAll(".mxst-ul[data-w=\""+w+"\"]").forEach(function(x){x.hidden=true});if(!on){b.classList.add("on");var l=R.querySelector(".mxst-ul[data-w=\""+w+"\"][data-d=\""+dd+"\"]");if(l)l.hidden=false}}
 else if(a==="kt"){var tt=b.getAttribute("data-t"),pn2=R.querySelector(".mxst-kp[data-p=\""+tt+"\"]"),was=pn2&&!pn2.hidden;R.querySelectorAll(".mxst-kp").forEach(function(x){x.hidden=true});R.querySelectorAll(".mxst-kach button").forEach(function(x){x.classList.remove("on")});if(pn2&&!was){pn2.hidden=false;b.classList.add("on");try{pn2.scrollIntoView({block:"nearest"})}catch(x){}}}
 else if(a==="sw"){var w2=b.getAttribute("data-w");R.querySelectorAll(".mxst-wt button").forEach(function(x){x.classList.toggle("on",x===b)});R.querySelectorAll(".mxst-spw").forEach(function(x){x.hidden=x.getAttribute("data-w")!==w2})}
 else if(a==="sx"){var pn=b.closest(".mxst-spw"),dw2=pn?pn.querySelector(".mxst-sdw"):null,tp=document.getElementById("mxst-sd-"+b.getAttribute("data-id"));if(dw2&&tp){var same=dw2.getAttribute("data-id")===b.getAttribute("data-id");dw2.innerHTML=same?"":tp.innerHTML;dw2.setAttribute("data-id",same?"":b.getAttribute("data-id"))}}
-else if(a==="heute"){ax({"do":"heute",v:b.checked?"1":"0"},function(d){I.innerHTML=d.html},b)}
+else if(a==="heute"){ax({"do":"heute",v:b.checked?"1":"0"},function(d){put(d.html)},b)}
 else if(a==="rk"){var k=b.getAttribute("data-b"),i=sel.indexOf(k);if(i>=0){sel.splice(i,1)}else{if(sel.length>=5){msg("Höchstens 5 Bereiche.");return}sel.push(k);msg("")}R.querySelectorAll("[data-a=rk]").forEach(function(x){var j=sel.indexOf(x.getAttribute("data-b")),em=x.querySelector("em");x.classList.toggle("on",j>=0);if(j>=0){if(!em){em=document.createElement("em");x.appendChild(em)}em.textContent=j+1}else if(em){x.removeChild(em)}})}
 else if(a==="weiter"){weiter()}
 else if(a==="zu"){show(qi-1)}
 else if(a==="plan"){var f={"do":"plan",bereiche:sel.slice()};R.querySelectorAll(".mxst-f:checked").forEach(function(c){var k=c.getAttribute("data-k");if(k.indexOf("fo_")===0&&sel.indexOf(k.slice(3))<0)return;(f[k]=f[k]||[]).push(c.value)});sel.forEach(function(k){var r=R.querySelector(".mxst-r[data-b="+k+"]");f["r_"+k]=r?r.value:5});f.p=[];R.querySelectorAll(".mxst-p:checked").forEach(function(c){f.p[parseInt(c.getAttribute("data-i"),10)]=c.value});b.setAttribute("data-t0",b.textContent);b.textContent="Dein Plan wird geschrieben …";ax(f,function(d){I.innerHTML=d.html;try{R.scrollIntoView({block:"start"})}catch(x){}},b)}
-else if(a==="done"){ax({"do":"done",k:b.getAttribute("data-k")},function(d){I.innerHTML=d.html},b)}
-else if(a==="wt"){ax({"do":"wt",b:b.getAttribute("data-b")},function(d){I.innerHTML=d.html},b)}
-else if(a==="pm"){ax({"do":"pm",v:b.getAttribute("data-v")},function(d){I.innerHTML=d.html},b)}
-else if(a==="swap"){ax({"do":"swap",k:b.getAttribute("data-k")},function(d){I.innerHTML=d.html},b)}
-else if(a==="mom_s"){var ms=R.querySelector(".mxst-msel");if(ms&&ms.value){var mt=R.querySelector(".mxst-mthema");ax({"do":"mom",v:ms.value,b:mt?mt.value:""},function(d){I.innerHTML=d.html},b)}else if(ms){ms.style.borderColor="#d6336c";ms.focus()}}
-else if(a==="mom"){ax({"do":"mom",v:b.getAttribute("data-v")},function(d){I.innerHTML=d.html},b)}
-else if(a==="mom_b"){ax({"do":"mom_b",b:b.getAttribute("data-b")},function(d){I.innerHTML=d.html},b)}
-else if(a==="wk"){var f2={"do":"wk",p:[]};R.querySelectorAll(".mxst-wp:checked").forEach(function(c){f2.p[parseInt(c.getAttribute("data-i"),10)]=c.value});if(f2.p.filter(function(x){return x!==undefined}).length<5){msg("Bitte beantworte alle 5 Fragen.");return}R.querySelectorAll(".mxst-wr").forEach(function(r){f2["r_"+r.getAttribute("data-b")]=r.value});ax(f2,function(d){I.innerHTML=d.html},b)}
-else if(a==="atem_ok"||a==="atem_nein"){ax({"do":a},function(d){I.innerHTML=d.html},b)}
+else if(a==="done"){ax({"do":"done",k:b.getAttribute("data-k")},function(d){put(d.html)},b)}
+else if(a==="wt"){ax({"do":"wt",b:b.getAttribute("data-b")},function(d){put(d.html)},b)}
+else if(a==="pm"){ax({"do":"pm",v:b.getAttribute("data-v")},function(d){put(d.html)},b)}
+else if(a==="swap"){ax({"do":"swap",k:b.getAttribute("data-k")},function(d){put(d.html)},b)}
+else if(a==="mom_s"){var ms=R.querySelector(".mxst-msel");if(ms&&ms.value){var mt=R.querySelector(".mxst-mthema");ax({"do":"mom",v:ms.value,b:mt?mt.value:""},function(d){put(d.html)},b)}else if(ms){ms.style.borderColor="#d6336c";ms.focus()}}
+else if(a==="mom"){ax({"do":"mom",v:b.getAttribute("data-v")},function(d){put(d.html)},b)}
+else if(a==="mom_b"){ax({"do":"mom_b",b:b.getAttribute("data-b")},function(d){put(d.html)},b)}
+else if(a==="wk"){var f2={"do":"wk",p:[]};R.querySelectorAll(".mxst-wp:checked").forEach(function(c){f2.p[parseInt(c.getAttribute("data-i"),10)]=c.value});if(f2.p.filter(function(x){return x!==undefined}).length<5){msg("Bitte beantworte alle 5 Fragen.");return}R.querySelectorAll(".mxst-wr").forEach(function(r){f2["r_"+r.getAttribute("data-b")]=r.value});ax(f2,function(d){put(d.html)},b)}
+else if(a==="atem_ok"||a==="atem_nein"){ax({"do":a},function(d){put(d.html)},b)}
 else if(a==="neu"){if(!sure){sure=1;b.textContent="Wirklich neu starten? Der alte Plan wird ersetzt. Nochmal tippen zum Bestätigen.";return}ax({"do":"neu"},function(d){I.innerHTML=d.html;sure=0},b)}
 })})();</script>
 HTML;
@@ -711,7 +833,7 @@ function mxst_html( $uid ) {
 
 add_action( 'wp_ajax_mxst', function () {
 	check_ajax_referer( 'mxst' ); if ( ! mxst_sichtbar() ) { wp_send_json_error( 'Kein Zugriff.' ); }
-	$uid = get_current_user_id(); $d = mxst_daten( $uid ); $do = sanitize_key( wp_unslash( $_POST['do'] ?? '' ) ); $heute = mxst_heute();
+	$uid = get_current_user_id(); $lk = mxst_sperre( $uid ); if ( '' === $lk ) { wp_send_json_error( 'Einen Moment, es läuft noch eine Aktion. Bitte noch einmal.' ); } register_shutdown_function( 'mxst_entsperren', $lk ); $d = mxst_daten( $uid ); $do = sanitize_key( wp_unslash( $_POST['do'] ?? '' ) ); $heute = mxst_heute();
 	if ( 'plan' === $do ) {
 		$l = (int) get_user_meta( $uid, 'mxst_laeuft', true ); if ( $l && time() - $l < 2 * MINUTE_IN_SECONDS ) { wp_send_json_error( 'Der Plan wird schon geschrieben. Bitte kurz warten.' ); }
 		$f = array(); $B = mxsb_bereiche(); $f['bereiche'] = array();
@@ -736,17 +858,18 @@ add_action( 'wp_ajax_mxst', function () {
 	} elseif ( 'swap' === $do ) {
 		$k = (string) wp_unslash( $_POST['k'] ?? '' );
 		if ( preg_match( '/^([mta]):([a-z0-9_:]{1,40})$/', $k, $mm ) ) {
-			$z = mxst_zeilen( $uid, $d ); $blk = $mm[1]; $p = mxst_profil( (array) ( $d['f'] ?? array() ) ); $bib = mxsb_bib(); $nicht = array(); $akt = '';
+			$z = mxst_zeilen( $uid, $d ); $blk = $mm[1]; $p = mxst_profil_d( $d ); $bib = mxsb_bib(); $nicht = array(); $akt = '';
 			foreach ( $z['bl'][ $blk ] as $r ) { if ( ! empty( $r['id'] ) ) { $nicht[] = $r['id']; if ( $r['key'] === $k ) { $akt = $r['id']; } } }
 			if ( '' !== $akt ) {
 				$art = 'pm' === $bib[ $akt ][8] ? 'pm' : null; $maxmin = max( 3, (int) ceil( $bib[ $akt ][3] ) + 2 ); $be = array(); $neu = mxst_waehle( $p, $z['ak'], (int) gmdate( 'z' ) + (int) wp_date( 'G' ), $blk, 'pm' === $art ? 1 : $maxmin, $be, $nicht, $art );
+				if ( '' !== $akt ) { $d['nein_z'][ $akt ] = (int) ( $d['nein_z'][ $akt ] ?? 0 ) + 1; if ( $d['nein_z'][ $akt ] >= 2 ) { $d['nein'][ $akt ] = 1; $d['nein'] = array_slice( (array) $d['nein'], -40, null, true ); } }
 				if ( '' !== $neu ) { $d['ers'][ $heute ][ $k ] = $neu; $d['ers'] = array_slice( (array) $d['ers'], -10, null, true ); unset( $d['done'][ $heute ][ $k ] ); mxst_speichern( $uid, $d ); }
 			}
 		}
 	} elseif ( 'wk' === $do ) {
 		$pp = mxst_pss_lesen(); if ( count( $pp ) < 5 ) { wp_send_json_error( 'Bitte beantworte alle 5 Fragen.' ); }
 		$ak = max( 1, min( 4, mxst_woche_nr( $d ) ) ); $ar = (array) ( $d['plan']['areas'] ?? array() ); $r = array(); foreach ( $ar as $b ) { $r[ $b ] = max( 1, min( 10, (int) ( $_POST[ 'r_' . $b ] ?? 5 ) ) ); }
-		$d['wk'][ $ak ] = array( 'p' => $pp, 'r' => $r, 't' => time() ); ksort( $d['wk'] ); mxst_speichern( $uid, $d );
+		$d['wk'][ $ak ] = array( 'p' => $pp, 'r' => $r, 't' => time() ); ksort( $d['wk'] ); $d = mxst_anpassen( $uid, $d, $ak ); mxst_speichern( $uid, $d );
 	} elseif ( 'mom' === $do ) {
 		$mb = sanitize_key( wp_unslash( $_POST['b'] ?? '' ) ); if ( 'sonst' !== $mb && ! in_array( $mb, (array) ( $d['plan']['areas'] ?? array() ), true ) ) { $mb = ''; }
 		$d['mom'][] = array( time(), max( 1, min( 10, (int) ( $_POST['v'] ?? 5 ) ) ), $mb ); $d['mom'] = array_slice( array_values( (array) $d['mom'] ), -200 ); mxst_speichern( $uid, $d );
@@ -760,7 +883,7 @@ add_action( 'wp_ajax_mxst', function () {
 		if ( in_array( $b, (array) ( $d['plan']['areas'] ?? array() ), true ) ) { if ( ! empty( $d['wt'][ $ak ][ $b ] ) ) { unset( $d['wt'][ $ak ][ $b ] ); } else { $d['wt'][ $ak ][ $b ] = 1; } mxst_speichern( $uid, $d ); }
 	} elseif ( 'atem_ok' === $do || 'atem_nein' === $do ) {
 		$ak = max( 1, min( 4, mxst_woche_nr( $d ) ) );
-		if ( 'atem_ok' === $do ) { $vor = mxst_atem_vorschlag( (array) ( $d['f'] ?? array() ), $ak ); if ( $vor ) { update_user_meta( $uid, 'mxat_plan', $vor ); $d['atem_von_uns'] = $ak; $d['atem_hash'] = md5( wp_json_encode( mxat_plan( $uid ) ) ); } }
+		if ( 'atem_ok' === $do ) { $vor = mxst_atem_vorschlag( (array) ( $d['f'] ?? array() ), $ak, $uid ); if ( $vor ) { update_user_meta( $uid, 'mxat_plan', $vor ); $d['atem_von_uns'] = $ak; $d['atem_hash'] = md5( wp_json_encode( mxat_plan( $uid ) ) ); } }
 		$d['atem_ent'][ $ak ] = 'atem_ok' === $do ? 'ok' : 'nein'; mxst_speichern( $uid, $d );
 	} elseif ( 'neu' === $do ) {
 		$alt = $d; $d = array( 'frueher' => (array) ( $alt['frueher'] ?? array() ) ); if ( ! empty( $alt['plan'] ) ) { $d['frueher'][] = array( 'start' => (int) ( $alt['start'] ?? 0 ), 'ziel' => (string) ( $alt['plan']['ziel'] ?? '' ), 'wk' => (array) ( $alt['wk'] ?? array() ) ); } mxst_speichern( $uid, $d );

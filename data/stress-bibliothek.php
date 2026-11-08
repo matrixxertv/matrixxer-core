@@ -20,19 +20,20 @@ function mxsb_saeulen() {
 }
 
 function mxsb_fragen() {
-	// Reihenfolge im Check nach den Bereichen: Körper, Gefühle, Gedanken, Zeitpunkt, Bewegung, Einschränkungen, Unterstützung, Umfeld, Zeit, Vorlieben, Ziel
+	// Reihenfolge im Check nach den Bereichen: Auslöser, Körper, Gefühle, Gedanken, Zeitpunkt, Bewegung, Einschränkungen, Unterstützung, Umfeld, Zeit, Vorlieben, Ziel
 	// typ: m = Mehrfachauswahl, e = eine Antwort
 	return array(
 		'q1' => array( 'Was löst bei dir am häufigsten Stress aus?', 'm', array( 'zeitdruck' => '⏰ Zeitdruck und Termine', 'viel' => '📚 Viele Aufgaben gleichzeitig', 'konflikt' => '💬 Konflikte und Kritik', 'erwartung' => '👥 Erwartungen anderer', 'anspruch' => '🎯 Eigene Ansprüche, Perfektionismus', 'gruebeln' => '🌀 Grübeln, Gedankenkreisen', 'sorgen' => '☁️ Sorgen (Geld, Zukunft, Gesundheit)', 'reiz' => '🔊 Zu viele Reize, Lärm, Handy' ) ),
+		'q3' => array( 'Wie zeigt sich Stress in deinem Körper?', 'm', array( 'herz' => '💓 Herzklopfen, Druck auf der Brust', 'atem' => '🌬 Flache oder schnelle Atmung', 'verspannt' => '💪 Verspannungen (Nacken, Schultern, Kiefer)', 'magen' => '🌀 Bauch und Magen', 'kopf' => '🤯 Kopfdruck', 'erschoepft' => '🔋 Dauermüde, ausgelaugt', 'schlaf' => '😴 Unruhiger Schlaf', 'keine' => '🌿 Eher nichts davon' ) ),
 		'q4' => array( 'Wie reagierst du, wenn es dir zu viel wird?', 'm', array( 'reizbar' => '😤 Gereizt, schnell genervt', 'blockiert' => '🧊 Überfordert, wie blockiert', 'rueckzug' => '🐚 Rückzug, abschotten', 'unruhe' => '🌪 Innere Unruhe, kann nicht abschalten', 'wut' => '🔥 Wut', 'traurig' => '💧 Traurigkeit, Weinen', 'funktion' => '🤖 Ich funktioniere und spüre mich kaum', 'ablenkung' => '📱 Ich lenke mich ab (Handy, Essen, Serien)', 'antreiben' => '🏃 Ich treibe mich noch mehr an', 'alarm' => '🚨 Dauernd unter Strom, wie im Alarm' ) ),
 		'gedanken' => array( 'Was geht dir dann durch den Kopf?', 'm', array( 'gruebeln' => '🌀 Gedanken kreisen immer wieder', 'sorgen' => '☁️ Ich male mir das Schlimmste aus', 's_kritik' => '🪞 Ich mache mir Vorwürfe', 's_vergleich' => '👀 Ich vergleiche mich mit anderen', 'anspruch' => '🎯 Es muss perfekt sein' ) ),
 		'q2' => array( 'Wann ist es am stärksten?', 'e', array( 'morgens' => '🌅 Morgens', 'tags' => '☀️ Tagsüber', 'abends' => '🌆 Abends', 'nachts' => '🌙 Nachts, beim Einschlafen', 'wechselt' => '🔄 Das wechselt' ) ),
 		'bew' => array( 'Wie viel Bewegung passt zu dir?', 'e', array( 'keine' => '🪑 Eher gar nicht, lieber im Sitzen', 'sanft' => '🚶 Sanft: gehen, dehnen', 'normal' => '🏃 Normal: ein bisschen Training ist okay', 'sportlich' => '🏋 Sportlich: ich trainiere gern intensiv' ) ),
-		'lim' => array( 'Gibt es Bewegungen, die bei dir nicht gehen?', 'm', array( 'knie' => '🦵 Knie', 'ruecken' => '🧍 Rücken', 'gelenke' => '🤕 Gelenke oder Schmerzen', 'keine' => '✅ Nichts davon' ) ),
+		'lim' => array( 'Gibt es etwas, das bei dir nicht geht?', 'm', array( 'knie' => '🦵 Knie', 'ruecken' => '🧍 Rücken', 'gelenke' => '🤕 Gelenke oder Schmerzen', 'kreislauf' => '❤️ Kreislauf: lieber nichts Intensives oder Kaltes', 'keine' => '✅ Nichts davon' ) ),
 		'unt' => array( 'Wer kann dich im Alltag unterstützen?', 'm', array( 'partner' => '💑 Partner oder Partnerin', 'familie' => '👨‍👩‍👧 Familie', 'freunde' => '🤝 Freunde', 'niemand' => '🧍 Eher niemand' ) ),
 		'q5' => array( 'Wo bist du im Alltag meistens?', 'e', array( 'buero' => '🏢 Im Büro oder bei der Arbeit unter Leuten', 'zuhause' => '🏠 Zuhause (Homeoffice, Familie)', 'unterwegs' => '🚗 Viel unterwegs', 'gemischt' => '🔀 Gemischt' ) ),
 		'q6' => array( 'Wie viel Zeit hast du pro Tag für dich?', 'e', array( '5' => '⏱ Etwa 5 Minuten', '10' => '⏱ Etwa 10 Minuten', '20' => '⏱ Etwa 20 Minuten', '30' => '⏱ 30 Minuten oder mehr' ) ),
-		'q7' => array( 'Was magst du? Nur das kommt in deinen Plan.', 'm', array( 'atmen' => '🌬 Atemübungen', 'meditation' => '🧘 Meditation', 'powermoves' => '⚡ Powermoves (30 Sekunden Bewegung zwischendurch)', 'bewegung' => '🚶 Gehen, Dehnen, Training', 'schreiben' => '📓 Schreiben im Logbuch', 'alltag' => '🌿 Kleine Übungen im Alltag' ) ),
+		'q7' => array( 'Was magst du? Nur das kommt in deinen Plan.', 'm', array( 'atmen' => '🌬 Atemübungen', 'co2' => '🫁 Atemtraining für CO2-Toleranz und Stressresistenz', 'meditation' => '🧘 Meditation', 'powermoves' => '⚡ Powermoves (30 Sekunden Bewegung zwischendurch)', 'bewegung' => '🚶 Gehen, Dehnen, Training', 'schreiben' => '📓 Schreiben im Logbuch', 'alltag' => '🌿 Kleine Übungen im Alltag' ) ),
 		'ziel' => array( 'Was soll sich in 4 Wochen am meisten ändern?', 'e', array( 'ruhiger' => '😌 Ruhiger und gelassener werden', 'schlaf' => '😴 Besser schlafen', 'gruebeln' => '🌀 Weniger grübeln', 'energie' => '⚡ Mehr Energie', 'konflikt' => '💬 Ruhiger bleiben bei Streit und Kritik', 'selbst' => '🌟 Mehr Selbstvertrauen', 'nerven' => '🫀 Mein Nervensystem beruhigen' ) ),
 	);
 }
@@ -146,9 +147,10 @@ function mxsb_bib() {
 		'med10' => array( 'r', 'Meditation, 10 Minuten', '10 Min.', 10, array( 'm', 'a' ), array( 'gruebeln', 'unruhe', 'sorgen', 'schlaf' ), 2, array( 'Setz dich bequem hin und öffne die Meditation in Relax.', 'Beobachte Atem und Körper. Du musst nichts erreichen.', 'Beende sie ruhig und spür 1 Minute nach.' ), 'med', false ),
 	);
 	$b = array_merge( $b, mxsb_bib_neu() );
+	$b = array_merge( $b, mxsb_bib_bereiche2() );
 	$b = array_merge( $b, mxsb_pm_neu() );
 	if ( function_exists( 'mxsb_nerven' ) ) { $b = array_merge( $b, mxsb_nerven() ); }
-	foreach ( mxsb_zusatz() as $id => $z ) { if ( isset( $b[ $id ] ) ) { $b[ $id ][10] = $z; } }
+	foreach ( mxsb_zusatz() as $id => $z ) { if ( isset( $b[ $id ] ) ) { $b[ $id ][10] = array_merge( (array) ( $b[ $id ][10] ?? array() ), $z ); } }
 	return $b;
 }
 

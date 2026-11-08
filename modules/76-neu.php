@@ -34,6 +34,10 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Ruhepol: neu aufgebaut</b>: Oben steht jetzt „Heute“, die Notbremse ist immer als roter Knopf da, darunter der Moment-Check. Werkzeugkasten, Powermoves und „Meine Pläne“ sind drei gleich große Kacheln. Beim Antippen bleibt alles offen, was du aufgeklappt hast.' ),
+			array( 'neu', '<b>Ruhepol: persönlicher</b>: Neue Frage, wie sich Stress in deinem Körper zeigt. Wer dich unterstützt und wann dein Stress am höchsten ist, fließt jetzt in den Plan ein. Dein Zeitwunsch wird eingehalten (mit etwas Spielraum), und die Wochenaufgaben passen zu deinen Auslösern. Wer es kreislaufschonend möchte, kann das ankreuzen.' ),
+			array( 'neu', '<b>Ruhepol: Plan wächst mit</b>: Nach jedem Wochen-Check passt sich der Rest des Plans an, je nachdem, wie voll oder leicht die Woche war. Übungen, die du zweimal tauschst, kommen nicht wieder. Neu: 25 Übungen für Freunde, Geld, Haushalt, Zukunft und Gesundheit.' ),
+			array( 'neu', '<b>Ruhepol: Atemtraining für CO2-Toleranz und Stressresistenz</b>: Wählst du das bei deinen Wünschen, schlägt Ruhepol dir einen Atem-Wochenplan mit Stufen-Training, Atempause, CO2-Treppe, Impuls &amp; Erholung und BOLT-Test vor, nie täglich intensiv. Die anderen Bereiche bleiben dabei im Plan.' ),
 			array( 'neu', '<b>Heute für dich: erledigte Bereiche gut sichtbar</b>: „Erledigte Bereiche anzeigen“ klappt die fertigen Bereiche jetzt direkt unter dem Knopf auf. Vorher standen sie an ihrer üblichen Stelle weiter oben, außerhalb des Bildschirms, sodass es aussah, als passiere nichts.' ),
 			array( 'neu', '<b>Tag durchgehen: Knöpfe sauber angeordnet</b>: Bei Zählern im zweiten Durchgang stehen „Später“ und „Heute nicht“ jetzt gleich breit nebeneinander, nicht mehr „Später“ klein und „Heute nicht“ groß darunter.' ),
 		),
