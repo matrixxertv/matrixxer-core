@@ -220,7 +220,7 @@ function mxer_eintrag_li( $x, $arten ) {
 function mxer_verlauf_s( $uid ) {
 	$arten = mxbo_arten(); $heute = mxbo_tag( time() ); $ks = array( 's', 't' );
 	$alle = array_values( array_filter( mxbo_alle( $uid ), function ( $x ) use ( $ks, $heute ) { return in_array( $x['k'], $ks, true ) && mxbo_tag( $x['ts'] ) !== $heute; } ) );
-	$kopf = '<section class="mxbo-sec s-verl"><div class="sh">📜 Verlauf</div><div class="sb">';
+	$kopf = '<section class="mxbo-sec s-verl"><div class="sh">📜 Verlauf: Reality Switch &amp; Traumzeichen</div><div class="sb">';
 	if ( ! $alle || ! function_exists( 'mxvl_html' ) ) { return $kopf . '<p class="mxbo-q">Hier erscheinen deine früheren Einträge, sobald du etwas eingetragen hast.</p></div></section>'; }
 	$it = array(); $pills = array();
 	foreach ( $alle as $x ) {
@@ -249,7 +249,7 @@ function mxer_historie_inner( $uid, $g = 's' ) {
 	$heute = mxbo_tag( time() );
 	$alle = array_values( array_filter( mxbo_alle( $uid ), function ( $x ) use ( $ks, $heute ) { return in_array( $x['k'], $ks, true ) && mxbo_tag( $x['ts'] ) !== $heute; } ) );
 	usort( $alle, function ( $p, $q ) { return (int) $q['ts'] - (int) $p['ts']; } );
-	$kopf = '<section class="mxbo-sec s-verl"><div class="sh">📜 Verlauf</div><div class="sb">';
+	$kopf = '<section class="mxbo-sec s-verl"><div class="sh">📜 Verlauf der Einträge</div><div class="sb">';
 	if ( ! $alle ) { return $kopf . '<p class="mxbo-q">Hier erscheinen deine früheren Tage, sobald du etwas eingetragen hast.</p></div></section>'; }
 	$tage = array(); foreach ( $alle as $x ) { $tage[ mxbo_tag( (int) $x['ts'] ) ][] = $x; }
 	$h = $kopf . '<p class="mxbo-q" style="margin:0 0 10px">Ein Tipp auf einen Tag klappt ihn auf. ✎ ändert den Eintrag' . ( 'a' === $g ? '' : ', 🌍 teilt ihn mit der Community' ) . '.</p>';

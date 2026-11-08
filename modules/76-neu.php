@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Verläufe einklappbar und klar benannt</b>: Der Tagebuch-Verlauf lässt sich jetzt ein- und ausklappen und heißt „Tagebuch-Verlauf“. Die anderen heißen jetzt „Verlauf: Aspektwechsel“ und „Verlauf: Reality Switch &amp; Traumzeichen“, damit sofort klar ist, welcher Verlauf es ist.' ),
 			array( 'neu', '<b>Logbuch: Kopfbereich aufgeräumt</b>: Titel, Datum und alle sechs Knöpfe (Tagebuch, Logbuch, Daily, Zyklus, Auswertung, Einstellung) stehen jetzt in einer einzigen Kachel. Alle Knöpfe sind gleich groß, in einer Reihe am Computer und in zwei Reihen am Handy.' ),
 			array( 'neu', '<b>Logbuch, Tagebuch: aufgeräumt</b>: Der Kopfbalken sitzt jetzt bündig oben in der Kachel, ohne den störenden Abstand davor.' ),
 			array( 'neu', '<b>Logbuch, Tagebuch: farbige Kacheln</b>: „Mein Tagebucheintrag“ hat jetzt einen farbigen Kopfbalken mit passendem Rahmen, und „Speichern“ steht in der Kachel. Der Verlauf darunter ist eine eigene farbige Kachel mit Balken.' ),
