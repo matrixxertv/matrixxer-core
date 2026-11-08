@@ -1742,7 +1742,7 @@ function mxtb_tx_liste_neu( $p0 ) {
 	}
 	if ( ! $it ) { return $o . '</div>'; }
 	krsort( $wo );
-	$o .= '<h3 class="mxtb-tlh">📖 Meine Einträge</h3>' . mxvl_html( $it, array( 'suche' => 'Suchen …', 'auswahl' => array( 'alle' => 'Alle Wochen', 'opts' => array_slice( $wo, 0, 80, true ) ), 'sichtbar' => 30 ) );
+	$o .= '<div class="mxk-card mxtb-vkarte" style="margin:0"><h3 class="mxtb-tlh">📖 Verlauf</h3>' . mxvl_html( $it, array( 'suche' => 'Suchen …', 'auswahl' => array( 'alle' => 'Alle Wochen', 'opts' => array_slice( $wo, 0, 80, true ) ), 'sichtbar' => 30 ) ) . '</div>';
 	$o .= '</div><script>(function(){var w=document.getElementById("mxtb-tl");if(!w||w.getAttribute("data-b"))return;w.setAttribute("data-b","1");w.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-a]"):null;if(!b)return;var c=b.closest(".mxtb-te");if(!c)return;var v=c.querySelector(".mxtb-tv"),f=c.querySelector(".mxtb-tf"),q=c.querySelector(".mxtb-tq"),a=b.getAttribute("data-a");v.style.display=a==="edit"||a==="del"?"none":"block";if(a==="edit"){f.style.display="block";q.style.display="none"}else if(a==="del"){q.style.display="block";f.style.display="none"}else{f.style.display="none";q.style.display="none";v.style.display="block"}})})();</script>';
 	return $o;
 }
