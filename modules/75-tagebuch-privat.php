@@ -700,16 +700,6 @@ function mxtb_teilen_html( $na, $nl, $da, $x, $was, $typ = 'tagebuch' ) {
 	$al = $da ? ! empty( $x['alma'] ) : mxtr_teilen_std( 'alma', $typ ); $lu = $da ? ! empty( $x['luna'] ) : mxtr_teilen_std( 'luna', $typ );
 	return mxtr_teilen_css() . '<div class="mxk-small mxal-c">' . mxtr_teilen_zeile( $na, $al, 'Alma', $was, mxtr_alma_ok() ) . mxtr_teilen_zeile( $nl, $lu, 'Luna', $was, mxtr_luna_ok() ) . '</div>';
 }
-function mxtb_trigger_block( $i, $t, $opt, $std = '' ) {
-	$t = $t + array( 'z' => '', 'a' => array(), 'was' => '', 're' => '', 'da' => '', 'st' => 0 ); $p = 'tg[' . $i . ']'; if ( '' === $t['z'] ) { $t['z'] = $std; }
-	return '<div class="mxtb-tr"><label class="mxtb-l">Uhrzeit</label><input type="time" name="' . $p . '[z]" value="' . esc_attr( $t['z'] ) . '">'
-		. '<label class="mxtb-l">Wodurch?</label>' . mxtb_dd_html( $p . '[a]', $opt, $t['a'], $p . '[an]', 'tr_ausl' )
-		. '<label class="mxtb-l">Was hat mich getriggert?</label><textarea name="' . $p . '[was]">' . esc_textarea( $t['was'] ) . '</textarea>'
-		. '<label class="mxtb-l">Wie habe ich reagiert?</label><textarea name="' . $p . '[re]">' . esc_textarea( $t['re'] ) . '</textarea>'
-		. '<label class="mxtb-l">Was war darunter (Gefühl, alte Geschichte)?</label><textarea name="' . $p . '[da]">' . esc_textarea( $t['da'] ) . '</textarea>'
-		. '<label class="mxtb-l">Wie stark? (1 = leicht, 3 = mittel, 5 = sehr stark)</label>' . mxtb_skala_html( $p . '[st]', (int) $t['st'] )
-		. mxtb_teilen_html( $p . '[alma]', $p . '[luna]', '' !== $t['was'] || '' !== $t['re'] || '' !== $t['da'] || ! empty( $t['a'] ), $t, 'Diesen Trigger', 'trigger' ) . '</div>';
-}
 
 function mxtb_p() { return sanitize_key( wp_unslash( $_POST['p'] ?? '' ) ); }
 // Empfehlungen unter dem Speichern-Knopf: nur die Karte des gerade geöffneten Bausteins, Intimität nur bei gesetztem Haken
@@ -1007,23 +997,6 @@ add_action( 'admin_post_mxtb_save', function () {
 		}
 		if ( $nw ) { mxtb_liste_erweitern( $s, 'ern_tags', $fe['ern_tags'][2] ?? array(), $nw ); }
 		if ( $nwr ) { mxtb_liste_erweitern( $s, 'ern_reakt', $fe['ern_reakt'][2] ?? array(), $nwr ); }
-	}
-	// Mehrere Trigger am Tag
-	if ( mxtb_ein( 'trigger', $s ) ) {
-		$liste = $fe['tr_ausl'][2] ?? array(); $tr = array(); $nw = array();
-		foreach ( (array) ( $_POST['tg'] ?? array() ) as $b ) {
-			if ( ! is_array( $b ) ) { continue; }
-			$an = mxtb_liste_aus_text( wp_unslash( $b['an'] ?? '' ), 6 ); $a = array();
-			foreach ( $an as $w ) { if ( ! in_array( $w, $liste, true ) ) { $liste[] = $w; $nw[] = $w; } }
-			foreach ( (array) ( $b['a'] ?? array() ) as $r ) { $r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $liste, true ) && ! in_array( $r, $a, true ) ) { $a[] = $r; } }
-			foreach ( $an as $w ) { if ( ! in_array( $w, $a, true ) ) { $a[] = $w; } }
-			$z = isset( $b['z'] ) && preg_match( '/^\d{1,2}:\d{2}$/', (string) $b['z'] ) ? (string) $b['z'] : '';
-			$t = array( 'z' => $z, 'a' => $a, 'was' => mxtb_post_text( $b['was'] ?? '' ), 're' => mxtb_post_text( $b['re'] ?? '' ), 'da' => mxtb_post_text( $b['da'] ?? '' ), 'st' => mxtb_wert( $b['st'] ?? 0 ) );
-			if ( $t['a'] || '' !== $t['was'] || '' !== $t['re'] || '' !== $t['da'] || $t['st'] ) { if ( ! empty( $b['alma'] ) ) { $t['alma'] = 1; } if ( ! empty( $b['luna'] ) ) { $t['luna'] = 1; } $tr[] = $t; }
-		}
-		usort( $tr, function ( $p, $q ) { return strcmp( str_pad( $p['z'], 5, '0', STR_PAD_LEFT ), str_pad( $q['z'], 5, '0', STR_PAD_LEFT ) ); } );
-		if ( $tr ) { $x['trig'] = array_slice( $tr, 0, 20 ); }
-		if ( $nw ) { mxtb_liste_erweitern( $s, 'tr_ausl', $fe['tr_ausl'][2] ?? array(), $nw ); }
 	}
 	// Nahrungsergänzungen je Einnahmezeit (jede Zeit hat ihre eigene Liste), abgeleitet: alle Mittel des Tages
 	if ( mxtb_ein( 'mittel', $s ) && $s['mz'] ) {
