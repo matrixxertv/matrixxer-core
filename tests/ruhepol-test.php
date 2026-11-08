@@ -1,0 +1,164 @@
+<?php
+/**
+ * Feste Prüfung für den Ruhepol-Bereich. Aufruf (Kommandozeile, ohne WordPress):
+ *   php tests/ruhepol-test.php
+ * Am Ende steht "ALLES OK" oder eine Liste der Fehler (Exit-Code 1).
+ */
+if ( PHP_SAPI !== 'cli' ) { exit; }
+require __DIR__ . '/bootstrap.php';
+
+$fehler = array();
+$zahl = 0;
+function pruefe( $ok, $text ) {
+	global $fehler, $zahl;
+	$zahl++;
+	if ( ! $ok ) { $fehler[] = $text; }
+}
+function neuer_nutzer( $f ) {
+	$GLOBALS['MXT_META'] = array();
+	$GLOBALS['MXT_OPT'] = array();
+	$r = mxt_call( 'plan', mxt_post_aus_antworten( $f ) );
+	return array( $r, get_user_meta( 1, 'mxst', true ) );
+}
+function plan_ids( $plan ) { // alle Übungs-Kennungen des Plans, je Woche
+	$o = array();
+	foreach ( $plan['t'] as $w => $tage ) {
+		foreach ( $tage as $tag => $bl ) {
+			foreach ( $bl as $l ) { foreach ( $l as $id ) { $o[ $w ][ $tag ][] = $id; } }
+		}
+	}
+	return $o;
+}
+
+$bib = mxsb_bib();
+$personen = require __DIR__ . '/personas.php';
+
+// 1. Jede Beispielperson bekommt einen vollständigen, stimmigen Plan
+foreach ( $personen as $name => $f ) {
+	list( $r, $d ) = neuer_nutzer( $f );
+	pruefe( ! empty( $r['success'] ), "$name: Plan wurde nicht erstellt" );
+	pruefe( 4 === count( $d['plan']['t'] ?? array() ), "$name: Plan hat nicht 4 Wochen" );
+	$b = (float) 0;
+	foreach ( $d['plan']['t'] as $w => $tage ) {
+		pruefe( 7 === count( $tage ), "$name: Woche $w hat nicht 7 Tage" );
+		foreach ( $tage as $tag => $bl ) {
+			$ids = array();
+			foreach ( $bl as $l ) { $ids = array_merge( $ids, $l ); }
+			pruefe( count( $ids ) === count( array_unique( $ids ) ), "$name: Woche $w Tag $tag hat eine Übung doppelt" );
+			pruefe( in_array( 'satz_m', $bl['m'], true ), "$name: Woche $w Tag $tag ohne Morgensatz" );
+			foreach ( $ids as $id ) {
+				$k = 0 === strpos( $id, 'pm:' ) ? substr( $id, 3 ) : $id;
+				pruefe( isset( $bib[ $k ] ), "$name: unbekannte Übung $id" );
+			}
+			// Begrenzungen: Menschen mit Einschränkungen bekommen nichts Unpassendes
+			$lim = $f['lim'] ?? array();
+			foreach ( $ids as $id ) {
+				$k = 0 === strpos( $id, 'pm:' ) ? substr( $id, 3 ) : $id;
+				if ( isset( $bib[ $k ] ) && array_intersect( $lim, (array) $bib[ $k ][7] ) ) {
+					pruefe( false, "$name: $k passt nicht zur Einschränkung" );
+				}
+			}
+		}
+	}
+	// Die Seite lässt sich zeichnen und enthält den Wochenkopf
+	$h = $r['data']['html'] ?? '';
+	pruefe( false !== strpos( $h, 'Woche 1 von 4' ), "$name: Seite ohne Wochenkopf" );
+}
+
+// 2. Gewählte Vorlieben bleiben im Plan (Meditation und Logbuch werden nie gekürzt)
+foreach ( $personen as $name => $f ) {
+	list( , $d ) = neuer_nutzer( $f );
+	$q7 = $f['q7'] ?? array();
+	$ids = plan_ids( $d['plan'] );
+	$med = 0; $log = 0;
+	foreach ( $ids as $w => $tage ) { foreach ( $tage as $tag => $l ) { foreach ( $l as $id ) {
+		if ( isset( $bib[ $id ] ) && 'med' === $bib[ $id ][8] ) { $med++; }
+		if ( 'log' === $id ) { $log++; }
+	} } }
+	if ( in_array( 'meditation', $q7, true ) ) { pruefe( $med >= 8, "$name: Meditation gewählt, aber nur {$med}× im Plan" ); }
+	if ( in_array( 'schreiben', $q7, true ) ) { pruefe( $log >= 8, "$name: Logbuch gewählt, aber nur {$log}× im Plan" ); }
+	if ( ! in_array( 'meditation', $q7, true ) ) { pruefe( 0 === $med, "$name: Meditation im Plan, obwohl nicht gewählt" ); }
+	if ( ! in_array( 'schreiben', $q7, true ) ) { pruefe( 0 === $log, "$name: Logbuch im Plan, obwohl nicht gewählt" ); }
+}
+
+// 3. Morgensätze: Woche 1 Tag 1 der feste Wochensatz, an den anderen Tagen persönliche Sätze
+list( , $d ) = neuer_nutzer( $personen['buero_schlaf'] );
+$start = $d['start_d'];
+$wochen = mxsb_wochen();
+$gesehen = array();
+for ( $i = 0; $i < 7; $i++ ) {
+	$dt = gmdate( 'Y-m-d', strtotime( $start . ' 12:00:00 UTC' ) + $i * 86400 );
+	$z = mxst_zeilen( 1, $d, $dt );
+	foreach ( $z['bl']['m'] as $row ) { if ( 'satz' === $row['typ'] && 'satz_m' === $row['id'] ) { $gesehen[ $i ] = $row['satz']; } }
+}
+pruefe( ( $wochen[0][3] ?? '' ) === ( $gesehen[0] ?? null ), 'Tag 1 der Woche: nicht der feste Wochensatz' );
+pruefe( count( array_filter( $gesehen, function ( $s ) use ( $wochen ) { return '' !== $s && $s !== $wochen[0][3]; } ) ) >= 5, 'Persönliche Morgensätze erscheinen nicht an den anderen Tagen' );
+pruefe( ! in_array( '', $gesehen, true ), 'Leerer Morgensatz' );
+
+// 4. Plananpassung: wartet bis zum 5. Tag der Woche, wirkt dann genau einmal, ist wiederholbar ohne Aufaddieren
+$f = $personen['buero_schlaf'];
+list( , $d ) = neuer_nutzer( $f );
+$start = $d['start_d']; // der Plan beginnt "heute" (festes Jetzt)
+$wk = array( 'p' => array( 3, 2, 3, 1, 2 ) );
+foreach ( $f['bereiche'] as $b ) { $wk[ 'r_' . $b ] = 6; }
+$GLOBALS['MXT_NOW'] += 0; // Tag 1
+mxt_call( 'wk', $wk );
+$d = get_user_meta( 1, 'mxst', true );
+pruefe( empty( $d['adapt_w'] ), 'Anpassung lief schon am ersten Tag der Woche' );
+$vor_plan = json_encode( $d['plan'] );
+$jetzt0 = $GLOBALS['MXT_NOW'];
+$GLOBALS['MXT_NOW'] = $jetzt0 + 4 * 86400; // Tag 5
+mxt_call( 'satz_n' ); // irgendeine Aktion lädt die Seite und holt die Anpassung nach
+$d = get_user_meta( 1, 'mxst', true );
+pruefe( 1 === (int) ( $d['adapt_w'] ?? 0 ), 'Anpassung wurde am 5. Tag nicht nachgeholt' );
+$nach1 = json_encode( $d['plan'] );
+$f1 = $d['ad']['faktor'] ?? null;
+mxt_call( 'satz_n' );
+$d = get_user_meta( 1, 'mxst', true );
+pruefe( $nach1 === json_encode( $d['plan'] ), 'Anpassung läuft mehrfach und verändert den Plan' );
+// Check später neu ausfüllen → gleiches Ergebnis (nichts addiert sich doppelt)
+mxt_call( 'wk', $wk );
+$d = get_user_meta( 1, 'mxst', true );
+pruefe( $f1 === ( $d['ad']['faktor'] ?? null ), 'Erneutes Ausfüllen verschiebt den Faktor doppelt' );
+pruefe( $nach1 === json_encode( $d['plan'] ), 'Erneutes Ausfüllen verändert den Plan' );
+$GLOBALS['MXT_NOW'] = $jetzt0;
+
+// 5. Tagesgrenzen: Zeitbudget (bewusst mit Überhang, siehe Entscheidung) wird nicht über das harte Limit hinaus gebaut
+foreach ( $personen as $name => $f ) {
+	list( , $d ) = neuer_nutzer( $f );
+	$p = mxst_profil( $f );
+	foreach ( $d['plan']['t'] as $w => $tage ) {
+		$av = mxst_atem_vorschlag( $f, $w, 0, $p );
+		foreach ( $tage as $tag => $bl ) {
+			list( , $hart ) = mxst_tagesgrenzen( $p, $w, mxst_atem_tag_min( $av[ $tag ] ?? array() ) );
+			$kern_min = 0.0;
+			$sum = mxst_summe( $bl, $bib );
+			// Geschütztes (Sätze, Powermoves, Kern, Vorlieben) darf überhängen; sonst nicht
+			$geschuetzt = 0.0;
+			foreach ( $bl as $l ) { foreach ( $l as $id ) {
+				$k = 0 === strpos( $id, 'pm:' ) ? substr( $id, 3 ) : $id;
+				if ( 0 === strpos( $id, 'pm:' ) || 0 === strpos( $id, 'satz_' ) || ( isset( $bib[ $k ] ) && in_array( $bib[ $k ][8], array( 'med', 'log' ), true ) ) ) { $geschuetzt += mxst_min( $id, $bib ); }
+			} }
+			pruefe( $sum <= max( $hart + 0.01, $geschuetzt + 25 ), "$name: Woche $w Tag $tag deutlich über dem Tageslimit ($sum Min)" );
+		}
+	}
+}
+
+// 6. Aktionen laufen ohne Fehler durch
+list( , $d ) = neuer_nutzer( $personen['sport_nerven'] );
+foreach ( array( 'pm' => array( 'v' => 1 ), 'mom' => array( 'v' => 6, 'b' => 'sonst' ), 'satz_n' => array(), 'heute' => array( 'v' => '0' ) ) as $do => $post ) {
+	$r = mxt_call( $do, $post );
+	pruefe( ! empty( $r['success'] ) && is_string( $r['data']['html'] ?? null ), "Aktion $do liefert keine Seite" );
+}
+
+// 7. Code-Qualität: keine Syntaxfehler in den Ruhepol-Dateien
+foreach ( array( 'modules/100-stress.php', 'data/stress-bibliothek.php', 'data/stress-bereiche.php', 'data/stress-nerven.php' ) as $datei ) {
+	exec( 'php -l ' . escapeshellarg( dirname( __DIR__ ) . '/' . $datei ) . ' 2>&1', $ausgabe, $code );
+	pruefe( 0 === $code, "Syntaxfehler in $datei" );
+}
+
+if ( $fehler ) {
+	echo count( $fehler ) . " von $zahl Prüfungen fehlgeschlagen:\n - " . implode( "\n - ", array_unique( $fehler ) ) . "\n";
+	exit( 1 );
+}
+echo "ALLES OK ($zahl Prüfungen)\n";

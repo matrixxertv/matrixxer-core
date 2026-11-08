@@ -34,6 +34,9 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Ruhepol: deine Vorlieben bleiben im Plan</b>: Wenn du Meditation oder das Logbuch gewählt hast, werden sie nicht mehr aus dem Tag gestrichen. Meditation gibt es jetzt auch bei ganz kurzem Zeitwunsch.' ),
+			array( 'neu', '<b>Ruhepol: persönliche Morgensätze</b>: Am ersten Tag jeder Woche kommt weiter der Wochensatz, an den anderen Tagen ein Satz, der zu deinen Angaben passt.' ),
+			array( 'neu', '<b>Ruhepol: Plananpassung wartet auf die Woche</b>: Der Plan passt sich erst an, wenn die Woche ab dem 5. Tag genug zeigt, egal wann du den Wochen-Check ausfüllst. Nochmal ausfüllen rechnet nichts doppelt.' ),
 			array( 'neu', '<b>Ruhepol: Moment-Check direkt unter dem Menü</b>: „Wie ist dein Stress gerade?“ steht jetzt gleich unter dem Menü, vor dem Plan von heute.' ),
 			array( 'neu', '<b>Ruhepol: ruhigere Seite</b>: Die extra Karte mit Aufgabe und Wochensatz ist weg. Die Wochenaufgabe steht jetzt in der Karte „Deine Wochenaufgaben“, der Wochensatz ist dein „Mein Satz für heute“ im Morgenblock.' ),
 			array( 'neu', '<b>Admin: Update-Link für den Schnellknopf</b>: Im Admin-Bereich unter der Versionsnummer steht jetzt dein persönlicher Update-Link. Er startet das Update direkt und funktioniert nur, wenn du als Admin angemeldet bist.' ),
