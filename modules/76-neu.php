@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Ruhepol: 60 kreative neue Übungen</b>: Alle Lebensbereiche haben jetzt 13 bis 16 Übungen, dazu kommen neue Ideen in den Säulen, die nicht jeder kennt: zum Beispiel Zeitlupen-Gehen, Gedanken-Wetterbericht, das Freude-Konto, Telefon-Spaziergang, Zeitkapsel-Brief, Löwengesicht oder die Familien-Ampel.' ),
 			array( 'neu', '<b>Ruhepol: 40 neue Übungen</b>: Körper, Mental, Emotional, Haltung, Erholung und Herausforderung haben jetzt je 14 bis 16 Übungen im Werkzeugkasten. Dein Plan nutzt sie ebenfalls und wird dadurch abwechslungsreicher.' ),
 			array( 'neu', '<b>Werkzeugkasten: alle Lebensbereiche</b>: Auch die Übungen zu Bereichen, die du nicht gewählt hast, stehen jetzt drin. Deine eigenen Bereiche stehen zuerst.' ),
 			array( 'neu', '<b>Werkzeugkasten zeigt jetzt alles</b>: Auch Übungen, die intensiver sind als dein Bewegungslevel (zum Beispiel Burpees), stehen im Werkzeugkasten. Ein roter Hinweis sagt, was beachtet werden sollte. Dein Plan nimmt weiterhin nur passende Übungen.' ),
