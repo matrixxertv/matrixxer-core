@@ -34,6 +34,9 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Verlauf wie im Nachtlabor</b>: Im 52-Wochen-Programm („Meine bisherigen Einträge“) und im Beobachter (Reality Switch) gibt es jetzt Suche, Filter, Karten oder Liste und eine Detailansicht zum Blättern. Am Computer steht sie rechts neben der Liste, am Handy öffnet sie sich im Vollbild. Ändern, Teilen und Löschen funktionieren dort wie bisher.' ),
+			array( 'neu', '<b>Beobachter: Zähler zeigen alles</b>: Reality Switch und Traumzeichen zählen jetzt alle Einträge, die du je gemacht hast, nicht nur die von heute. Die Kacheln sind schmaler, der Text „Heute ist noch nichts eingetragen“ ist weg.' ),
+			array( 'neu', '<b>Beobachter: „Worum ging es?“ als Auswahlliste</b> statt vieler Knöpfe. Bei „Traumzeichen im Alltag“ steht jetzt klar, dass es darum geht, im Alltag luzid zu werden, getrennt vom Reality Switch.' ),
 			array( 'neu', '<b>Beobachter wieder da</b>: Nach dem letzten Update war der Beobachter aus Orbit, Übersicht und Menüs verschwunden. Er ist wieder überall sichtbar, die ruhigen Bestätigungsfenster funktionieren weiter.' ),
 			array( 'neu', '<b>Fortschritt: Kachel „Wochenchallenge“</b>: Die aktuelle Challenge und die vergangenen Wochen (mit Ergebnis, Mitgliedern und deinem Anteil) stehen jetzt in einer eigenen Kachel. Unter den Kacheln steht sie nicht mehr.' ),
 			array( 'neu', '<b>Reality Switch: neu aufgebaut</b>: Der Reiter heißt jetzt „Reality Switch“ und ist in klare Schritte gegliedert: 1 Was war es, 2 Worum ging es, 3 Was genau war los. Darunter stehen die drei Merkmale kurz erklärt, der Link zu „Wissen“ bleibt. Der Verlauf ist wie im Nachtlabor: Filter, Suche, Monate und aufklappbare Karten.' ),

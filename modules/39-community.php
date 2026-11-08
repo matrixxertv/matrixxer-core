@@ -443,11 +443,19 @@ function mxco_tagebuch( $uid, $weeks, $ohne_form = false ) {
 	if ( ! $rows ) { return $h . '<p>Hier erscheinen deine Einträge, sobald du den ersten geschrieben hast.</p></div>'; }
 	$h .= '<p class="mxk-small">Nur du siehst deine privaten Einträge. Geteilte Einträge sind in der jeweiligen Woche für die Community sichtbar.</p></div>';
 	}
-	$liste = array();
+	$liste = array(); $vl = array(); $wopts = array();
 	foreach ( $rows as $e ) {
 		$wt = isset( $weeks[ $e->woche ] ) ? $weeks[ $e->woche ]['titel'] : '';
 		$h2 = '<div class="mxk-card mxco-entry"><div class="mxco-meta"><b>' . esc_html( date_i18n( 'j. F Y', strtotime( $e->tag ) ) ) . '</b> · <a href="' . esc_url( mxco_url( array( 'woche' => (int) $e->woche ) ) ) . '">Woche ' . (int) $e->woche . ( $wt ? ': ' . esc_html( $wt ) : '' ) . '</a> · ' . ( $e->geteilt ? 'geteilt' : 'privat' ) . '</div><p>' . mxco_fmt_text( $e->text ) . '</p>' . apply_filters( 'mxco_eintrag_extra', '', $e ) . mxco_entry_forms( $e, true ) . '</div>';
 		$liste[] = array( 'tag' => $e->tag, 'html' => $h2 );
+		$wopts[ (int) $e->woche ] = 'Woche ' . (int) $e->woche . ( $wt ? ': ' . $wt : '' );
+		$vl[] = array( 'ts' => strtotime( $e->tag . ' 12:00:00' ), 'k' => $e->geteilt ? 'g' : 'p', 'g' => (int) $e->woche, 'ic' => $e->geteilt ? '🌍' : '🔒', 'titel' => 'Woche ' . (int) $e->woche . ( $wt ? ': ' . $wt : '' ),
+			'unter' => date_i18n( 'j. F Y', strtotime( $e->tag ) ) . ' · ' . ( $e->geteilt ? 'geteilt' : 'privat' ), 'text' => trim( wp_strip_all_tags( (string) $e->text ) ),
+			'detail' => str_replace( 'mxk-card mxco-entry', 'mxco-entry', $h2 ) );
+	}
+	if ( function_exists( 'mxvl_html' ) && $vl ) {
+		krsort( $wopts );
+		return $h . mxvl_html( $vl, array( 'pills' => array( 'g' => '🌍 Geteilt', 'p' => '🔒 Privat' ), 'suche' => 'In meinen Einträgen suchen …', 'auswahl' => array( 'alle' => 'Alle Wochen', 'opts' => $wopts ) ) );
 	}
 	return $h . mxco_gruppiert( $liste );
 }
