@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Ruhepol: Kopf und Menü in einem Block</b>: Woche, Fortschritt, Notbremse und die drei Kacheln stehen jetzt zusammen in einem flieder Feld. Das spart Platz und wirkt ruhiger.' ),
 			array( 'neu', '<b>Ruhepol: Kopfbereich kompakt in Flieder</b>: Der obere Bereich ist deutlich flacher und flieder statt dunkel. Wochentitel, Fortschritt, Wochentage, Aufgabe und Satz stehen eng zusammen. Die Menü-Kacheln sind jetzt dunkellila.' ),
 			array( 'neu', '<b>Ruhepol: Notfall-Satz passt besser</b>: In der Notbremse steht zuerst ein Satz, der in jeder Lage stimmt. Besondere Sätze erscheinen nur, wenn mehrere deiner Angaben dazu passen. Mit „Anderer Satz“ wechselst du durch.' ),
 			array( 'neu', '<b>Ruhepol: Menü als Block</b>: Notbremse, Werkzeugkasten, Meine Pläne und Wochen-Check stehen jetzt zusammen in einem abgesetzten Menü-Feld. Das wirkt aufgeräumter.' ),
