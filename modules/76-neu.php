@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Ruhepol: am Desktop volle Breite</b>: Auf großen Bildschirmen nutzt Ruhepol jetzt die ganze Breite, „Mein Plan“ hat größere Schrift und mehr Platz in den Feldern.' ),
 			array( 'neu', '<b>Ruhepol: ein Plan statt zehn Ansichten</b>: „Mein Plan“ zeigt alle 4 Wochen an einer Stelle. Mit den Filtern siehst du nur einen Bereich oder deinen Atem-Wochenplan. Überblick und Detailpläne sind darin aufgegangen.' ),
 			array( 'neu', '<b>Ruhepol: viel schneller beim Antippen</b>: Haken setzen, „Andere Übung“ und der Moment-Check laden nur noch einen Bruchteil der Daten (statt gut 200 KB jetzt etwa 17 KB). Werkzeugkasten und Mein Plan laden erst, wenn du sie öffnest.' ),
 			array( 'neu', '<b>Ruhepol: Werkzeugkasten</b>: Der Text davor sagt jetzt, dass hier alle Übungen zur freien Auswahl stehen, zusätzlich zu deinem Plan.' ),

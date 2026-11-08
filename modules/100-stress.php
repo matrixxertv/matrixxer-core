@@ -1299,6 +1299,7 @@ function mxst_css() {
 #mxst .mxst-sd{background:#f1ecff;border-radius:12px;padding:10px 12px;margin:8px 0 0;font-size:14px;line-height:1.45}
 #mxst .mxst-sd ol{margin:4px 0 0 18px;padding:0}
 #mxst .mxst-sc[hidden]{display:none}
+@media (min-width:900px){#mxst{max-width:none}#mxst table.mxst-sp{font-size:13px}#mxst table.mxst-sp th{font-size:13px}#mxst .mxst-sc{font-size:13px}#mxst table.mxst-sp td{height:52px;padding:6px 8px}}
 #mxst .mxst-fl{display:flex;flex-wrap:wrap;gap:6px;margin:0 16px 4px}
 #mxst .mxst-fl button{min-height:36px;border-radius:18px;border:2px solid #d9cffb;background:#fff;color:#2a1670;font-size:12.5px;font-weight:700;padding:2px 12px;cursor:pointer}
 #mxst .mxst-fl button.on{background:#7c4dff;border-color:#7c4dff;color:#fff}
