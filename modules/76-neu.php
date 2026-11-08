@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Ruhepol: Wochen-Check als eigene Kachel</b>: Wochen-Check und Auswertung (Verlauf) haben jetzt eine eigene Kachel in der Leiste bei Werkzeugkasten, Powermoves und Meine Pläne, damit sie nicht untergehen.' ),
 			array( 'neu', '<b>Ruhepol: Kacheln direkt unter der Notbremse</b>: Werkzeugkasten, Powermoves und Meine Pläne stehen jetzt gleich unter dem roten Notbremse-Knopf.' ),
 			array( 'neu', '<b>Ruhepol: neu aufgebaut</b>: Oben steht jetzt „Heute“, die Notbremse ist immer als roter Knopf da, darunter der Moment-Check. Werkzeugkasten, Powermoves und „Meine Pläne“ sind drei gleich große Kacheln. Beim Antippen bleibt alles offen, was du aufgeklappt hast.' ),
 			array( 'neu', '<b>Ruhepol: persönlicher</b>: Neue Frage, wie sich Stress in deinem Körper zeigt. Wer dich unterstützt und wann dein Stress am höchsten ist, fließt jetzt in den Plan ein. Dein Zeitwunsch wird eingehalten (mit etwas Spielraum), und die Wochenaufgaben passen zu deinen Auslösern. Wer es kreislaufschonend möchte, kann das ankreuzen.' ),
