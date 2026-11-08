@@ -34,6 +34,9 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Ruhepol: ein Plan statt zehn Ansichten</b>: „Mein Plan“ zeigt alle 4 Wochen an einer Stelle. Mit den Filtern siehst du nur einen Bereich oder deinen Atem-Wochenplan. Überblick und Detailpläne sind darin aufgegangen.' ),
+			array( 'neu', '<b>Ruhepol: viel schneller beim Antippen</b>: Haken setzen, „Andere Übung“ und der Moment-Check laden nur noch einen Bruchteil der Daten (statt gut 200 KB jetzt etwa 17 KB). Werkzeugkasten und Mein Plan laden erst, wenn du sie öffnest.' ),
+			array( 'neu', '<b>Ruhepol: Werkzeugkasten</b>: Der Text davor sagt jetzt, dass hier alle Übungen zur freien Auswahl stehen, zusätzlich zu deinem Plan.' ),
 			array( 'neu', '<b>Ruhepol: deine Vorlieben bleiben im Plan</b>: Wenn du Meditation oder das Logbuch gewählt hast, werden sie nicht mehr aus dem Tag gestrichen. Meditation gibt es jetzt auch bei ganz kurzem Zeitwunsch.' ),
 			array( 'neu', '<b>Ruhepol: persönliche Morgensätze</b>: Am ersten Tag jeder Woche kommt weiter der Wochensatz, an den anderen Tagen ein Satz, der zu deinen Angaben passt.' ),
 			array( 'neu', '<b>Ruhepol: Plananpassung wartet auf die Woche</b>: Der Plan passt sich erst an, wenn die Woche ab dem 5. Tag genug zeigt, egal wann du den Wochen-Check ausfüllst. Nochmal ausfüllen rechnet nichts doppelt.' ),

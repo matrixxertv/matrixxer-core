@@ -151,10 +151,42 @@ foreach ( array( 'pm' => array( 'v' => 1 ), 'mom' => array( 'v' => 6, 'b' => 'so
 	pruefe( ! empty( $r['success'] ) && is_string( $r['data']['html'] ?? null ), "Aktion $do liefert keine Seite" );
 }
 
+
+// 6b. Nachladen: Seite bleibt klein, große Teile kommen erst auf Anfrage
+list( $r, $d ) = neuer_nutzer( $personen['zwanzig_alles'] );
+$h = $r['data']['html'];
+pruefe( strlen( $h ) < 45000, 'Seite ist zu groß: ' . strlen( $h ) . ' Zeichen' );
+pruefe( false !== strpos( $h, 'data-p="nv" data-lazy="1"' ) && false !== strpos( $h, 'data-p="sp" data-lazy="1"' ), 'Platzhalter für Werkzeugkasten/Mein Plan fehlen' );
+foreach ( array( 'ue', 'dp_beruf', 'mxst-pw' ) as $alt ) { pruefe( false === strpos( $h, 'data-p="' . $alt . '"' ) && false === strpos( $h, 'id="' . $alt . '"' ), "Alte Ansicht $alt ist noch da" ); }
+$r = mxt_call( 'panel', array( 'p' => 'nv' ) );
+pruefe( false !== strpos( $r['data']['html'] ?? '', 'Werkzeugkasten' ) && strlen( $r['data']['html'] ) > 50000, 'Werkzeugkasten wird nicht nachgeladen' );
+$r = mxt_call( 'panel', array( 'p' => 'sp' ) );
+$sp = $r['data']['html'] ?? '';
+pruefe( false !== strpos( $sp, 'Mein Plan' ) && false !== strpos( $sp, 'data-a="sf"' ) && false !== strpos( $sp, 'mxst-atw' ), 'Mein Plan ohne Filter oder Atem-Ansicht' );
+pruefe( 4 === substr_count( $sp, 'class="mxst-spw"' ) + substr_count( $sp, 'class="mxst-spw" hidden' ), 'Mein Plan zeigt nicht 4 Wochen' );
+$r = mxt_call( 'panel', array( 'p' => 'gibtesnicht' ) );
+pruefe( '' === ( $r['data']['html'] ?? 'x' ), 'Unbekanntes Teil liefert Inhalt' );
+$z = mxst_zeilen( 1, $d ); $key = '';
+foreach ( $z['bl'] as $rows ) { foreach ( $rows as $row ) { if ( ! in_array( $row['typ'], array( 'pm', 'atem' ), true ) ) { $key = $row['key']; break 2; } } }
+$r = mxt_call( 'done', array( 'k' => $key ) );
+pruefe( array( 'sp' ) === ( $r['data']['inv'] ?? null ), 'Abhaken meldet "Mein Plan" nicht als veraltet' );
+pruefe( strlen( $r['data']['html'] ) < 45000, 'Antwort auf Abhaken ist zu groß' );
+
 // 7. Code-Qualität: keine Syntaxfehler in den Ruhepol-Dateien
 foreach ( array( 'modules/100-stress.php', 'data/stress-bibliothek.php', 'data/stress-bereiche.php', 'data/stress-nerven.php' ) as $datei ) {
 	exec( 'php -l ' . escapeshellarg( dirname( __DIR__ ) . '/' . $datei ) . ' 2>&1', $ausgabe, $code );
 	pruefe( 0 === $code, "Syntaxfehler in $datei" );
+}
+
+// 7b. Die Seiten-Skripte (JavaScript) haben keine Syntaxfehler (nur wenn Node vorhanden ist)
+exec( 'command -v node', $o_node, $c_node );
+if ( 0 === $c_node ) {
+	$js = preg_replace( '~^<script>|</script>$~', '', trim( mxst_js() ) );
+	$tmp = tempnam( sys_get_temp_dir(), 'mxst' ) . '.js';
+	file_put_contents( $tmp, $js );
+	exec( 'node --check ' . escapeshellarg( $tmp ) . ' 2>&1', $o_js, $c_js );
+	unlink( $tmp );
+	pruefe( 0 === $c_js, 'JavaScript-Fehler: ' . implode( ' ', array_slice( (array) $o_js, 0, 3 ) ) );
 }
 
 if ( $fehler ) {
