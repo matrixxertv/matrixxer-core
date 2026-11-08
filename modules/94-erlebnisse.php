@@ -220,18 +220,28 @@ function mxer_eintrag_li( $x, $arten ) {
 function mxer_verlauf_s( $uid ) {
 	$arten = mxbo_arten(); $heute = mxbo_tag( time() ); $ks = array( 's', 't' );
 	$alle = array_values( array_filter( mxbo_alle( $uid ), function ( $x ) use ( $ks, $heute ) { return in_array( $x['k'], $ks, true ) && mxbo_tag( $x['ts'] ) !== $heute; } ) );
-	$kopf = '<div class="mxbo-card hell"><h3>🔀 Verlauf: Reality Switch &amp; Traumzeichen</h3>';
-	if ( ! $alle || ! function_exists( 'mxvl_html' ) ) { return $kopf . '<p class="mxbo-q">Hier erscheinen deine früheren Einträge, sobald du etwas eingetragen hast.</p></div>'; }
-	$it = array(); $pills = array();
+	$wrap = function ( $inner ) { return '<section class="mxbo-sec s-verl"><div class="sh">📜 Verlauf</div><div class="sb">' . $inner . '</div></section>'; };
+	if ( ! $alle || ! function_exists( 'mxvl_html' ) ) { return $wrap( '<p class="mxbo-q">Hier erscheinen deine früheren Einträge, sobald du etwas eingetragen hast.</p>' ); }
+	// Wie bei den Aspekten: zwei Kacheln, Tippen klappt darunter den jeweiligen Verlauf auf (immer nur einer offen)
+	$it = array( 's' => array(), 't' => array() );
 	foreach ( $alle as $x ) {
-		$k = preg_replace( '/[^a-z]/', '', (string) $x['k'] ); $a = $arten[ $k ] ?? array( '•', '' ); $pills[ $k ] = $a[0] . ' ' . $a[1];
+		$k = preg_replace( '/[^a-z]/', '', (string) $x['k'] ); $a = $arten[ $k ] ?? array( '•', '' );
 		$bf = mxer_btns( $x ); $b = is_array( $bf ) ? $bf[0] : ''; $f = is_array( $bf ) ? $bf[1] : '';
 		$titel = '' !== trim( (string) $x['w'] ) ? (string) $x['w'] : $a[1]; $txt = trim( (string) $x['t'] ); $ts = (int) $x['ts'];
 		$unter = wp_date( 'j.n.', $ts ) . ' · ' . wp_date( 'H:i', $ts ) . ' Uhr' . ( ! empty( $x['o'] ) ? ' · ' . $x['o'] : '' );
-		$it[] = array( 'ts' => $ts, 'k' => $k, 'ic' => $a[0], 'titel' => $titel, 'unter' => $unter, 'text' => $txt,
+		$it[ $k ][] = array( 'ts' => $ts, 'k' => $k, 'ic' => $a[0], 'titel' => $titel, 'unter' => $unter, 'text' => $txt,
 			'detail' => '<h3>' . $a[0] . ' ' . esc_html( $titel ) . '</h3><p class="mxvl-meta">' . esc_html( $a[1] . ' · ' . wp_date( 'j. F Y', $ts ) . ', ' . wp_date( 'H:i', $ts ) . ' Uhr' ) . '</p>' . ( '' !== $txt ? '<p class="mxvl-tx">' . esc_html( $txt ) . '</p>' : '' ) . $b . $f );
 	}
-	return $kopf . mxvl_html( $it, array( 'pills' => $pills, 'suche' => 'Im Verlauf suchen …', 'sichtbar' => 40 ) ) . '</div>';
+	$css = ( function_exists( 'mxbo_vl_css' ) ? mxbo_vl_css() : '' ) . '<style>.mxbo-vt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.mxbo-vt2 button{display:block;width:100%;text-align:left;border:2px solid #cfc3f5;background:#fff;color:#2a1670;border-radius:18px;padding:14px 14px 12px;cursor:pointer;box-shadow:none;line-height:1.25;font:inherit;min-height:84px}.mxbo-vt2 button .i{display:block;font-size:26px;line-height:1;margin:0 0 6px}.mxbo-vt2 button b{display:block;font-size:17px}.mxbo-vt2 button small{display:block;font-size:13px;color:#5a567a;font-weight:400;margin-top:2px}.mxbo-vt2 button.on{background:#7c4dff;border-color:#7c4dff;color:#fff}.mxbo-vt2 button.on small{color:#e6e1ff}.mxbo-vp{display:none}.mxbo-vp.on{display:block}</style>';
+	$tit = array( 's' => array( '🔀', 'Reality Switch' ), 't' => array( '✨', 'Traumzeichen im Alltag' ) ); $kach = ''; $pan = '';
+	foreach ( $tit as $k => $tt ) {
+		$n = count( $it[ $k ] );
+		$kach .= '<button type="button" data-vt="' . $k . '" aria-expanded="false"><span class="i">' . $tt[0] . '</span><b>' . esc_html( $tt[1] ) . '</b><small>' . $n . ( 1 === $n ? ' Eintrag' : ' Einträge' ) . ', Verlauf</small></button>';
+		$pan .= '<div class="mxbo-vp" id="mxrs-vp-' . $k . '"><div class="mxbo-card hell"><h3>' . $tt[0] . ' Verlauf: ' . esc_html( $tt[1] ) . '</h3>'
+			. ( $n ? mxvl_html( $it[ $k ], array( 'suche' => 'Im Verlauf suchen …', 'sichtbar' => 40 ) ) : '<p class="mxbo-q">Hier erscheinen deine früheren Einträge, sobald du etwas eingetragen hast.</p>' ) . '</div></div>';
+	}
+	$js = '<script>(function(){if(window.mxrsVT)return;window.mxrsVT=1;document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("#mxrs-vt2 button"):null;if(!b)return;var on=b.classList.contains("on");b.parentNode.querySelectorAll("button").forEach(function(x){x.classList.remove("on");x.setAttribute("aria-expanded","false");var q=document.getElementById("mxrs-vp-"+x.getAttribute("data-vt"));if(q)q.classList.remove("on")});if(on)return;b.classList.add("on");b.setAttribute("aria-expanded","true");var p=document.getElementById("mxrs-vp-"+b.getAttribute("data-vt"));if(p){p.classList.add("on");setTimeout(function(){try{p.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(x){}},50)}})})();</script>';
+	return $css . $wrap( '<div class="mxbo-vt2" id="mxrs-vt2">' . $kach . '</div>' . $pan ) . $js;
 }
 function mxer_historie_html( $uid, $g = 's' ) {
 	if ( ! mxer_ok() ) { return ''; }
