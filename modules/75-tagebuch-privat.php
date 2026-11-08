@@ -595,7 +595,7 @@ function mxtb_css() {
 .mxtb .mxtb-dn a{padding:8px 14px;border-radius:999px;border:1px solid rgba(124,77,255,.45);text-decoration:none!important;color:inherit!important;font-weight:700}
 .mxtb .mxtb-dn input{width:auto;flex:0 1 190px}
 .mxtb .mxtb-dn{margin:0}.mxtb .mxtb-dt{margin:6px 0 0;font-size:14px}.mxtb .mxtb-dn a{padding:5px 12px;font-size:14px}.mxtb .mxtb-dn input{padding:5px 10px;min-height:0;height:34px;font-size:14px;flex:0 1 150px}.mxtb .mxtb-dc{padding:10px 14px}@media(min-width:700px){.mxtb .mxtb-dc{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.mxtb .mxtb-dc .mxtb-dt{margin:0}.mxtb .mxtb-dc .mxtb-dn{flex-wrap:nowrap;flex:0 0 auto}.mxtb .mxtb-dn a{white-space:nowrap}}
-.mxtb .mxtb-kopf{margin:0 0 12px;border:1px solid #cdbfff;border-radius:18px;background:linear-gradient(180deg,#f6f2ff,#ede6ff);padding:10px 12px;box-shadow:0 2px 8px rgba(75,47,208,.08)}.mxtb .mxtb-k1{display:flex;flex-direction:column;gap:1px;margin:0 0 8px}.mxtb .mxtb-k1 b{font-size:19px;color:#14112b;line-height:1.2}.mxtb .mxtb-k1 span{font-size:12.5px;color:#5a567a;line-height:1.3}
+.mxtb .mxtb-kopf{margin:0 0 12px;border:1px solid #cdbfff;border-radius:18px;background:linear-gradient(180deg,#f6f2ff,#ede6ff);padding:10px 12px;box-shadow:0 2px 8px rgba(75,47,208,.08)}.mxtb .mxtb-k1{display:flex;flex-direction:column;gap:1px;margin:0}.mxtb .mxtb-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 14px}.mxtb .mxtb-k2{flex:1 1 340px;min-width:0}.mxtb .mxtb-kopf .mxtb-kg{flex:1 0 100%;margin:0;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:8px}.mxtb .mxtb-kopf .mxtb-sm{display:contents}.mxtb .mxtb-kopf .mxtb-k,.mxtb .mxtb-kopf .mxtb-k.mxtb-s{flex-direction:column;min-height:62px;padding:6px 4px;border-radius:14px;border-width:1.5px;font-size:inherit}.mxtb .mxtb-kopf .mxtb-k.v{border-color:rgba(124,77,255,.45);background:rgba(124,77,255,.10)}.mxtb .mxtb-kopf .mxtb-k.v.on{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;border-color:#7c4dff}.mxtb .mxtb-kopf .mxtb-k span{font-size:12px}@media(max-width:700px){.mxtb .mxtb-kopf .mxtb-kg{grid-template-columns:repeat(3,minmax(0,1fr))}}.mxtb .mxtb-k1 b{font-size:19px;color:#14112b;line-height:1.2}.mxtb .mxtb-k1 span{font-size:12.5px;color:#5a567a;line-height:1.3}
 .mxtb .mxtb-k2{display:flex;align-items:stretch;gap:8px}.mxtb .mxtb-k2 .p{flex:0 0 42px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;border:1px solid #cdbfff;font-size:24px;font-weight:700;line-height:1;color:#4b2fd0!important;text-decoration:none!important}.mxtb .mxtb-k2 .p.off{opacity:.3}
 .mxtb .mxtb-dp{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 8px;border-radius:12px;background:#fff;border:1px solid #cdbfff;text-align:center;cursor:pointer;margin:0}.mxtb .mxtb-dp b{font-size:15.5px;color:#14112b;line-height:1.25}.mxtb .mxtb-dp i{font-style:normal;font-size:12.5px;font-weight:700;color:#17652f;line-height:1.2}.mxtb .mxtb-dp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0}
 .mxtb .mxtb-ml{border:1px solid #cdbfff;border-radius:14px;background:#fff;padding:10px 12px;margin:0 0 10px}.mxtb .mxtb-mlk{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}.mxtb .mxtb-mlx{border:0;background:#f1ecff;color:#4b2fd0;border-radius:50%;width:32px;height:32px;font-size:20px;line-height:1;cursor:pointer;padding:0}.mxtb .mxtb-nw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mxtb .mxtb-nf span{display:block;font-size:13px;margin:0 0 2px}.mxtb .mxtb-nf input{width:100%;box-sizing:border-box}.mxtb .mxtb-mla{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.mxtb .mxtb-mla select{font-size:16px;padding:9px 10px;border-radius:12px;border:1px solid #cfc8f0;max-width:100%}
@@ -1080,7 +1080,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 			. '<input type="date" value="' . esc_attr( $d ) . '" max="' . esc_attr( $heute ) . '" aria-label="Datum wählen" onchange="if(this.value){location.href=\''
 			. esc_js( mxtb_url() ) . ( false === strpos( mxtb_url(), '?' ) ? '?' : '&' ) . 'd=\'+this.value}"></label>'
 		. ( $d < $heute ? '<a class="p" href="' . esc_url( mxtb_url( array( 'd' => $morgen ) ) ) . '" aria-label="Tag danach">›</a>' : '<span class="p off">›</span>' )
-			. '</div></div>';
+			. '</div>';
 	$h .= '@@KACHELN@@';
 	$h .= '<form method="post" id="mxtb-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_save">'
 		. wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<input type="hidden" name="d" value="' . esc_attr( $d )
@@ -1126,7 +1126,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$h .= $pan . $zypane;
 	$h .= '<div class="mxtb-wrap">' . $dl .str_replace( 'display:none;margin-top:14px', 'display:none;margin:0', $tagpane )
 		. '<p id="mxtb-save" class="mxtb-sv" style="margin:0;display:' . ( '' === $v && 'tag' !== $p0 ? 'block' : 'none' ) . '"><button class="mxk-btn">Speichern</button></p></div>';
-	$kg = '<div class="mxtb-kg" id="mxtb-kg" style="grid-template-columns:repeat(' . max( 2, min( 4, count( $kach ) ) ) . ',minmax(0,1fr))">';
+	$kg = '<div class="mxtb-kg" id="mxtb-kg" style="--n:' . ( count( $kach ) + 2 ) . '">';
 	foreach ( $kach as $kk ) {
 		if ( 'ganz' === $kk[0] ) {
 			$kg .= '<button type="button" class="mxtb-k mxtb-g' . ( $kk[0] === $p0 ? ' on' : '' ) . '" data-p="ganz"><i class="ic">⭐</i><span>Ganzer Tag</span>'
@@ -1140,10 +1140,10 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$kg .= '<div class="mxtb-sm">';
 	foreach ( array( 'muster' => '📊 Auswertung', 'einst' => '⚙️ Einstellung' ) as $vk => $vx ) {
 		$kg .= '<button type="button" class="mxtb-k v mxtb-s' . ( $vk === $v ? ' on' : '' ) . '" data-v="' . $vk . '" data-u="'
-			. esc_url( mxtb_url( array( 'v' => $vk ) ) ) . '"><span>' . esc_html( $vx ) . '</span></button>';
+			. esc_url( mxtb_url( array( 'v' => $vk ) ) ) . '"><i class="ic">' . esc_html( mb_substr( $vx, 0, 1 ) ) . '</i><span>' . esc_html( trim( mb_substr( $vx, 1 ) ) ) . '</span></button>';
 	}
 	$kg .= '</div>';
-	$kg .= '</div><div class="mxk-card" id="mxtb-fc" style="display:' . ( '' === $v ? 'block' : 'none' ) . '">';
+	$kg .= '</div></div><div class="mxk-card" id="mxtb-fc" style="display:' . ( '' === $v ? 'block' : 'none' ) . '">';
 	$h = str_replace( '@@KACHELN@@', $kg, $h );
 	$h = str_replace( 'data-p="' . $p0 . '" style="display:none"', 'data-p="' . $p0 . '" style="display:block"', $h );
 	$h .= '<input type="hidden" name="mo" id="mxtb-mo" value="' . $modus . '"><input type="hidden" name="p" id="mxtb-p" value="'
