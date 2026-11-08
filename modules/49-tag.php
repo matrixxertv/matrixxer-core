@@ -358,7 +358,7 @@ function mxtg_ch_stand( $c, $uid ) {
 	$key = 'mxtg_ch_' . md5( $c['z'] . $c['start'] ); $g = get_transient( $key );
 	if ( false === $g ) {
 		global $wpdb; $r = $wpdb->get_row( $wpdb->prepare( 'SELECT COALESCE(SUM(wert),0) s, COUNT(DISTINCT user_id) u FROM ' . mxz_t() . " WHERE zaehler=%s AND art='a' AND tag>=%s AND tag<=%s", $c['z'], $c['start'], $c['ende'] ) );
-		$g = array( (int) ( $r->s ?? 0 ), (int) ( $r->u ?? 0 ) ); set_transient( $key, $g, 20 );
+		$g = array( (int) ( $r->s ?? 0 ), (int) ( $r->u ?? 0 ) ); set_transient( $key, $g, $c['ende'] < gmdate( 'Y-m-d', current_time( 'timestamp' ) ) ? HOUR_IN_SECONDS : 20 );
 	}
 	global $wpdb; $mein = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(wert),0) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler=%s AND art='a' AND tag>=%s AND tag<=%s", $uid, $c['z'], $c['start'], $c['ende'] ) );
 	return array( 'summe' => $g[0], 'mitglieder' => $g[1], 'mein' => $mein, 'pct' => min( 100, (int) round( 100 * $g[0] / max( 1, $c['ziel'] ) ) ) );
@@ -373,6 +373,20 @@ function mxtg_ch_html( $uid ) {
 	$h .= '<p class="mxk-small">' . ( $s['pct'] >= 100 ? 'Geschafft! Gemeinsam habt ihr das Ziel erreicht. ' : '' ) . '<b>' . (int) $s['mitglieder'] . '</b> ' . ( 1 === (int) $s['mitglieder'] ? 'Mitglied macht' : 'Mitglieder machen' ) . ' mit · Dein Anteil: <b>' . (int) $s['mein'] . '</b>' . ( $s['mein'] > 0 ? ' (' . $anteil . ' %)' : '' ) . ' · noch ' . $rest . ' ' . ( 1 === $rest ? 'Tag' : 'Tage' ) . '</p>';
 	$h .= '<p><a class="mxk-btn mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => $c['z'] ) ) ) . '">Jetzt mitmachen</a></p></div>';
 	return $h;
+}
+// Kachel „Wochenchallenge“ in Mein Fortschritt: die laufende Challenge oben, darunter die vergangenen Wochen
+function mxtg_ch_kachel_html( $uid ) {
+	$h = mxtg_ch_html( $uid ); $z = '';
+	for ( $v = -1; $v >= -8; $v-- ) {
+		$c = mxtg_ch_aktuell( $v ); if ( ! $c ) { break; }
+		$s = mxtg_ch_stand( $c, $uid ); if ( ! $s || ( $s['summe'] <= 0 && $s['mein'] <= 0 ) ) { continue; }
+		$ok = $s['pct'] >= 100;
+		$z .= '<div class="mxtg-chv"><div class="mxtg-chk"><b>' . ( $ok ? '✅ ' : '' ) . esc_html( $c['titel'] ) . '</b><small>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</small></div>'
+			. '<div class="mxtg-bar"><i style="width:' . (int) $s['pct'] . '%"></i></div>'
+			. '<p class="mxk-small" style="margin:4px 0 0">' . (int) $s['summe'] . ' von ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . ' · ' . (int) $s['mitglieder'] . ' ' . ( 1 === (int) $s['mitglieder'] ? 'Mitglied' : 'Mitglieder' ) . ' · Dein Anteil: <b>' . (int) $s['mein'] . '</b></p></div>';
+	}
+	$css = '<style>.mxtg-chv{padding:10px 0;border-top:1px solid rgba(128,128,128,.25)}.mxtg-chv:first-of-type{border-top:0}.mxtg-chk{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 4px}.mxtg-chk small{opacity:.75}</style>';
+	return $h . $css . '<div class="mxk-card mxa-ber-sec"><h3>📜 Frühere Wochen</h3>' . ( '' !== $z ? $z : '<p class="mxk-small" style="margin:0">Noch keine frühere Woche. Hier erscheinen die Challenges, die schon vorbei sind.</p>' ) . '</div>';
 }
 add_action( 'admin_menu', function () { add_submenu_page( 'edit.php?post_type=mx_woche', 'Challenges', 'Challenges', 'manage_options', 'mxtg-admin', 'mxtg_admin_page' ); } );
 add_action( 'admin_post_mxtg_admin', function () {

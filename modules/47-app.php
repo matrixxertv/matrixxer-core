@@ -818,13 +818,12 @@ function mxa_bereich_html( $uid ) {
 		array( 'k' => 'stat', 'i' => '📊', 't' => 'Statistik', 's' => 'Heute, 7 Tage, insgesamt', 'h' => function_exists( 'mxtg_fortschritt_html' ) ? mxtg_fortschritt_html( $uid ) : '' ),
 		array( 'k' => 'traum', 'i' => '🌙', 't' => 'Träume', 's' => 'Traumkurve, Woche und Monat', 'h' => $traum ),
 		array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Auswertung', 'h' => $logb ),
+		array( 'k' => 'challenge', 'i' => '🤝', 't' => 'Wochenchallenge', 's' => 'Diese Woche und frühere', 'h' => function_exists( 'mxtg_ch_kachel_html' ) ? mxtg_ch_kachel_html( $uid ) : '' ),
 		array( 'k' => 'woche', 'i' => '📅', 't' => 'Meine Woche', 's' => '52 Wochen Programm', 'h' => mxa_bereich_woche_html( $uid ) ),
 		array( 'k' => 'uebungen', 'i' => '🧘', 't' => 'Meine Übungen', 's' => 'Zähler im Verlauf', 'h' => $ueb ),
 		array( 'k' => 'dank', 'i' => '🙏', 't' => 'Dankbarkeit', 's' => 'Zähler und Logbuch', 'h' => function_exists( 'mxz_dank_liste_html' ) ? mxz_dank_liste_html( $uid, true ) : '' ),
 		array( 'k' => 'reise', 'i' => '🧭', 't' => 'Meine Reise', 's' => 'Level und Abzeichen', 'h' => mxa_reise_karte( $uid ) ),
 	) ) );
-	// Wochenchallenge direkt unter den Kacheln, immer sichtbar
-	if ( function_exists( 'mxtg_ch_html' ) ) { $h .= '<div style="margin-top:16px">' . mxtg_ch_html( $uid ) . '</div>'; }
 	if ( function_exists( 'mxse_url' ) ) { $h .= '<p style="text-align:center;margin:16px 0 0"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxse_url() ) . '">⚙️ Einstellungen öffnen</a><br><span class="mxk-small">E-Mails, Teilen und Privatsphäre, Logbuch, Konto</span></p>'; }
 	return $h . '</div>';
 }
