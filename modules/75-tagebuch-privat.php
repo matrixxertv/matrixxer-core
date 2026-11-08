@@ -1351,7 +1351,21 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 	$ph = mxtb_phase( $d, $s ); $pn = mxtb_phasen(); if ( $ph ) { $put( 'Phase: ' . $pn[ $ph['phase'] ], 'phase', 'a' ); }
 	return $m;
 }
+// Die Auswertung ("Was fällt auf?", Muster) wird nur neu gerechnet, wenn sich Einträge, Einstellungen oder der Tag ändern.
+// Sonst kommt das fertige Ergebnis aus dem Zwischenspeicher (pro Aufruf und bis zu 12 Stunden).
 function mxtb_muster_daten() {
+	static $c = array();
+	$uid = get_current_user_id(); $e = mxtb_eintraege();
+	$h = md5( serialize( array( $e, mxtb_set(), current_time( 'Y-m-d' ), defined( 'MXC_VERSION' ) ? MXC_VERSION : '' ) ) );
+	if ( isset( $c[ $uid ] ) && $c[ $uid ][0] === $h ) { return $c[ $uid ][1]; }
+	$t = function_exists( 'get_transient' ) ? get_transient( 'mxtb_md_' . $uid ) : false;
+	if ( is_array( $t ) && ( $t['h'] ?? '' ) === $h && is_array( $t['d'] ?? null ) ) { $c[ $uid ] = array( $h, $t['d'] ); return $t['d']; }
+	$d = mxtb_muster_rechnen();
+	$c[ $uid ] = array( $h, $d );
+	if ( function_exists( 'set_transient' ) ) { set_transient( 'mxtb_md_' . $uid, array( 'h' => $h, 'd' => $d ), 12 * HOUR_IN_SECONDS ); }
+	return $d;
+}
+function mxtb_muster_rechnen() {
 	$s = mxtb_set(); $e = mxtb_eintraege(); $fe = mxtb_felder( $s ); $bs = mxtb_bausteine();
 	$o = array( 'n' => 0, 'gesamt' => array(), 'vergleich' => array(), 'phasen' => array(), 'folge' => array(), 'essen' => array(), 'zeit' => array() );
 	$mk = array(); $gr = array(); $used = array(); $cnt = array(); $tage = array(); $so = array( 'morgen' => 0, 'mittag' => 1, 'abend' => 2 );
