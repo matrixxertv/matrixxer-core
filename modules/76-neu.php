@@ -34,7 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
-			array( 'neu', '<b>Nachtlabor: Reiter neu geordnet</b>: Der Wochenrückblick steht jetzt im Traumjournal (alles zum Eintragen an einem Ort). „Tools &amp; Dreams“ heißt „Meine Träume“ und hat oben zwei Kacheln: „Meine Träume“ (Liste, Import, Export) und „Deutung“. Die gewählte Kachel klappt darunter auf. „Deutung“ ist kein eigener Reiter mehr.' ),
+			array( 'neu', '<b>Nachtlabor: Reiter neu geordnet</b>: Der Wochenrückblick steht jetzt im Traumjournal (alles zum Eintragen an einem Ort). „Tools &amp; Dreams“ heißt „Träume &amp; Deutung“ und hat oben zwei Kacheln: „Meine Träume“ (Liste, Import, Export) und „Deutung“. Die gewählte Kachel klappt darunter auf. „Deutung“ ist kein eigener Reiter mehr.' ),
 			array( 'neu', '<b>Nachtjournal: „Träume importieren“ klar als aufklappbar erkennbar</b>: Der Balken hat jetzt einen Pfeil, und darunter steht ein kleines Feld mit dem Hinweis „Tippen zum Aufklappen“. Beim Öffnen verschwindet der Hinweis.' ),
 			array( 'neu', '<b>Nachtlabor: erste Kachel mit farbigem Balken</b>: „Dein Nachtlabor heute“ hat jetzt wie die anderen Bereiche einen violetten Balken in der Überschrift, die drei Schritte stehen darunter in der Kachel.' ),
 			array( 'neu', '<b>Verläufe: Eintrag öffnet sich in der Seite</b>: Tippst du in Tagebuch, Aspekte, Reality Switch, Trigger oder Nachtjournal auf einen Eintrag, öffnet er sich jetzt oben direkt in der Seite, nicht mehr als Vollbild. Dadurch geht das Scrollen auch in der App wieder und die Auswahl bleibt sichtbar.' ),
