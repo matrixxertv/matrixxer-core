@@ -18,10 +18,16 @@ function mxtb_set() { return $GLOBALS['MXT_SET']; }
 function get_transient( $k ) { return $GLOBALS['MXT_TR'][ $k ] ?? false; }
 function set_transient( $k, $v, $t ) { $GLOBALS['MXT_TR'][ $k ] = $v; return true; }
 function mxtb_muster_rechnen() { $GLOBALS['MXT_RECHNEN']++; return array( 'n' => count( mxtb_eintraege() ) ); }
+class MxtEnde extends Exception { public $was; }
+function mxtb_back( $a = array(), $anker = '' ) { $e = new MxtEnde(); $e->was = array( 'weiter', $a, $anker ); throw $e; }
+function wp_send_json( $o ) { $e = new MxtEnde(); $e->was = array( 'json', $o ); throw $e; }
+function mxtb_p() { return 'tag'; }
+function mxtb_tx_liste( $d, $x, $p ) { return '<div id="mxtb-tl">' . $d . count( $x ) . $p . '</div>'; }
+function mxt_ende( $f ) { try { $f(); } catch ( MxtEnde $e ) { return $e->was; } return null; }
 // Nur die Datenfunktionen aus dem Logbuch holen (der Rest braucht WordPress)
 $q = file_get_contents( dirname( __DIR__ ) . '/modules/75-tagebuch-privat.php' );
 $zeilen = explode( "\n", $q );
-foreach ( array( 'mxtb_cache_leer', 'mxtb_cache', 'mxtb_eintraege', 'mxtb_eintraege_laden', 'mxtb_eintraege_save', 'mxtb_ern_zuordnen', 'mxtb_muster_daten' ) as $fn ) {
+foreach ( array( 'mxtb_cache_leer', 'mxtb_cache', 'mxtb_eintraege', 'mxtb_eintraege_laden', 'mxtb_eintraege_save', 'mxtb_ern_zuordnen', 'mxtb_muster_daten', 'mxtb_save_fertig' ) as $fn ) {
 	$von = null;
 	foreach ( $zeilen as $n => $z ) { if ( 0 === strpos( $z, 'function ' . $fn . '(' ) ) { $von = $n; break; } }
 	if ( null === $von ) { echo "FEHLER: $fn nicht gefunden\n"; exit( 1 ); }
@@ -83,6 +89,16 @@ pruefe( 1 === $GLOBALS['MXT_RECHNEN'], 'Am nächsten Tag wurde nicht neu gerechn
 // Zwei Personen mischen sich nicht
 $GLOBALS['MXT_UID'] = 2; $GLOBALS['MXT_META'][2]['mxtb_e'] = array( '2026-05-05' => array( 'st' => 1 ) );
 pruefe( 1 === (int) mxtb_muster_daten()['n'], 'Person 2 bekommt die Auswertung von Person 1' );
+
+// Speichern: ohne ajax wie bisher weiterleiten, mit ajax kleine Antwort
+$GLOBALS['MXT_UID'] = 1; $_POST = array();
+$r = mxt_ende( function () { mxtb_save_fertig( '2026-11-08', 'ok', array( 'd' => 'x' ), '#mxtb-tl', true ); } );
+pruefe( 'weiter' === $r[0] && '#mxtb-tl' === $r[2], 'Ohne ajax wird nicht mehr weitergeleitet' );
+$_POST = array( 'ajax' => '1' );
+$r = mxt_ende( function () { mxtb_save_fertig( '2026-12-01', 'ok', array(), '', true ); } );
+pruefe( 'json' === $r[0] && 'ok' === $r[1]['tm'] && false !== strpos( $r[1]['tl'], 'mxtb-tl' ), 'ajax liefert keine Liste der Einträge' );
+$r = mxt_ende( function () { mxtb_save_fertig( '2026-12-01', 'leer', array() ); } );
+pruefe( 'json' === $r[0] && 'leer' === $r[1]['tm'] && ! isset( $r[1]['tl'] ), 'ajax "leer" liefert falsche Antwort' );
 
 if ( $fehler ) { echo count( $fehler ) . " von $zahl fehlgeschlagen:\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK ($zahl Prüfungen)\n";
