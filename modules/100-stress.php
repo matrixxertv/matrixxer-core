@@ -361,6 +361,12 @@ function mxst_auto( $uid, $datum ) {
 }
 function mxst_satz( $d, $art, $datum ) {
 	$tags = mxst_tags( (array) ( $d['f'] ?? array() ) ); $max = -1; $c = array();
+	if ( 'n' === $art ) { // Notfall-Satz: nur ein ganz bestimmter Satz, wenn mindestens zwei Angaben passen. Sonst ein allgemeiner, der in jeder Situation stimmt. Mit "Anderer Satz" wechselbar.
+		$pool = array(); $gen = array();
+		foreach ( mxsb_saetze() as $s ) { if ( 'n' !== $s[2] ) { continue; } $n = 0; foreach ( $s[1] as $t ) { if ( isset( $tags[ $t ] ) ) { $n++; } } if ( ! $s[1] ) { $gen[] = $s[0]; } elseif ( $n >= 2 ) { $pool[ $s[0] ] = $n; } }
+		arsort( $pool ); $l = array_merge( $gen, array_keys( $pool ) ); if ( ! $l ) { return ''; } // zuerst die allgemeinen, passende besondere kommen beim Wechseln dazu
+		return $l[ ( ( $gen ? crc32( $datum . $art ) % count( $gen ) : 0 ) + (int) ( $d['satz_n'] ?? 0 ) ) % count( $l ) ];
+	}
 	foreach ( mxsb_saetze() as $s ) { if ( $s[2] !== $art ) { continue; } $n = 0; foreach ( $s[1] as $t ) { if ( isset( $tags[ $t ] ) ) { $n++; } } if ( $n > $max ) { $max = $n; $c = array(); } if ( $n === $max ) { $c[] = $s[0]; } }
 	return $c ? $c[ crc32( $datum . $art ) % count( $c ) ] : '';
 }
@@ -688,7 +694,7 @@ function mxst_ueberblick_html( $uid, $d, $ak ) {
 }
 function mxst_nb_html( $d ) {
 	$heute = mxst_heute(); $h = '<div class="mxst-card mxst-kp" data-p="nb" hidden><div>';
-	$ns = mxst_satz( $d, 'n', $heute ); if ( $ns ) { $h .= '<p class="mxst-q2" style="margin:0 0 10px">Dein Notfall-Satz: „' . esc_html( $ns ) . '“</p>'; }
+	$ns = mxst_satz( $d, 'n', $heute ); if ( $ns ) { $h .= '<p class="mxst-q2" style="margin:0 0 10px">Dein Notfall-Satz: „' . esc_html( $ns ) . '“ <button type="button" class="mxst-sb" data-a="satz_n" style="margin-left:6px">Anderer Satz ›</button></p>'; }
 	foreach ( mxsb_notbremse() as $n ) { $h .= '<div class="mxst-nbk"><b>' . esc_html( $n[0] ) . ' · ' . esc_html( $n[1] ) . '</b><ol style="margin:6px 0 6px 20px;padding:0;line-height:1.45">'; foreach ( $n[2] as $st ) { $h .= '<li>' . esc_html( $st ) . '</li>'; } $h .= '</ol><a class="mxst-sb" href="' . esc_url( mxst_atem_url() ) . '">Atemübung öffnen ›</a></div>'; }
 	return $h . '</div></div>';
 }
@@ -841,6 +847,7 @@ else if(a==="plan"){var f={"do":"plan",bereiche:sel.slice()};R.querySelectorAll(
 else if(a==="done"){ax({"do":"done",k:b.getAttribute("data-k")},function(d){put(d.html)},b)}
 else if(a==="wt"){ax({"do":"wt",b:b.getAttribute("data-b")},function(d){put(d.html)},b)}
 else if(a==="pm"){ax({"do":"pm",v:b.getAttribute("data-v")},function(d){put(d.html)},b)}
+else if(a==="satz_n"){ax({"do":"satz_n"},function(d){put(d.html)},b)}
 else if(a==="swap"){ax({"do":"swap",k:b.getAttribute("data-k")},function(d){put(d.html)},b)}
 else if(a==="mom_s"){var ms=R.querySelector(".mxst-msel");if(ms&&ms.value){var mt=R.querySelector(".mxst-mthema");ax({"do":"mom",v:ms.value,b:mt?mt.value:""},function(d){put(d.html)},b)}else if(ms){ms.style.borderColor="#d6336c";ms.focus()}}
 else if(a==="mom"){ax({"do":"mom",v:b.getAttribute("data-v")},function(d){put(d.html)},b)}
@@ -901,6 +908,8 @@ add_action( 'wp_ajax_mxst', function () {
 	} elseif ( 'mom_b' === $do ) {
 		$b = sanitize_key( wp_unslash( $_POST['b'] ?? '' ) ); $n = count( (array) ( $d['mom'] ?? array() ) );
 		if ( $n && ( 'sonst' === $b || in_array( $b, (array) ( $d['plan']['areas'] ?? array() ), true ) ) && empty( $d['mom'][ $n - 1 ][2] ) && time() - (int) $d['mom'][ $n - 1 ][0] < 20 * MINUTE_IN_SECONDS ) { $d['mom'][ $n - 1 ][2] = $b; mxst_speichern( $uid, $d ); }
+	} elseif ( 'satz_n' === $do ) {
+		$d['satz_n'] = ( (int) ( $d['satz_n'] ?? 0 ) + 1 ) % 50; mxst_speichern( $uid, $d );
 	} elseif ( 'heute' === $do ) {
 		if ( '0' === (string) ( $_POST['v'] ?? '1' ) ) { $d['heute_aus'] = 1; } else { unset( $d['heute_aus'] ); } mxst_speichern( $uid, $d );
 	} elseif ( 'wt' === $do ) {

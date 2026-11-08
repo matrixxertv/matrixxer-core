@@ -77,6 +77,10 @@ function mxsb_saetze() {
 		array( 'Ich darf müde sein. Ich darf mich ausruhen.', array( 'erschoepft' ), 'a' ),
 		array( 'Ich beginne den Tag ruhig, und ich bestimme mein Tempo.', array(), 'm' ),
 		array( 'Alles darf gerade so sein, wie es ist. Ich atme.', array(), 'n' ),
+		array( 'Das geht vorbei. Ich atme aus.', array(), 'n' ),
+		array( 'Genau jetzt bin ich sicher. Ich atme langsam aus.', array(), 'n' ),
+		array( 'Ich muss gerade nichts lösen. Ich bin da.', array(), 'n' ),
+		array( 'Ein Atemzug nach dem anderen. Mehr ist nicht nötig.', array(), 'n' ),
 		array( 'Für heute ist es genug. Ich lasse los.', array(), 'a' ),
 	);
 }
