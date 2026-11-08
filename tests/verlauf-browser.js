@@ -17,6 +17,8 @@ let fehler = 0; function ok( n, v ) { if ( ! v ) { console.log( 'FEHLER: ' + n )
 	p = await b.newPage( { viewport: { width: 390, height: 800 } } ); p.on( 'pageerror', e => errs.push( e.message ) ); await p.goto( 'file://' + html );
 	ok( 'Handy: nichts offen', 0 === await p.evaluate( 'document.querySelectorAll(".mxvl-rd.on").length' ) );
 	await p.click( '.mxvl-i:nth-child(1) .mxvl-c' ); ok( 'Handy: Vollbild', 1 === await p.evaluate( 'document.querySelectorAll(".mxvl-rd.on").length' ) );
+	ok( 'Handy: Detail liegt in der Seite (nicht fest, damit App-Leisten nichts verdecken)', 'static' === await p.evaluate( 'getComputedStyle(document.querySelector(".mxvl-rd")).position' ) );
+	ok( 'Handy: Seite bleibt scrollbar', 'hidden' !== await p.evaluate( 'getComputedStyle(document.documentElement).overflow' ) );
 	await p.click( '.mxvl-x0' ); ok( 'Handy: zurück', 0 === await p.evaluate( 'document.querySelectorAll(".mxvl-rd.on").length' ) && ! await p.evaluate( 'document.documentElement.classList.contains("mxvl-lock")' ) );
 	ok( 'keine Skriptfehler', 0 === errs.length );
 	await b.close(); console.log( fehler ? 'FEHLER (' + fehler + ')' : 'ALLES OK (Verlaufsliste)' ); process.exit( fehler ? 1 : 0 ); } )();
