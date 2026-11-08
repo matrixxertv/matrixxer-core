@@ -98,7 +98,7 @@ function mxst_erlaubt( $id, $x, $p ) {
 	if ( 'med' === $art ) { return isset( $pf['meditation'] ); }
 	if ( 'log' === $art ) { return isset( $pf['schreiben'] ); }
 	if ( 'satz' === $art ) { return false; }
-	if ( in_array( $id, array( 'gehen', 'muskeln', 'kalt', 'dehnen', 'yoga', 'hiit', 'kraft', 'koerper_bewegung' ), true ) && ! isset( $pf['bewegung'] ) && ! isset( $pf['alltag'] ) ) { return false; }
+	if ( in_array( $id, array( 'gehen', 'muskeln', 'kalt', 'dehnen', 'yoga', 'hiit', 'kraft', 'koerper_bewegung', 'k_treppe' ), true ) && ! isset( $pf['bewegung'] ) && ! isset( $pf['alltag'] ) ) { return false; }
 	return true;
 }
 function mxst_punkte( $id, $x, $p, $w, $blk, $benutzt ) {
