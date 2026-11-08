@@ -625,8 +625,8 @@ function mxst_wz_html( $d ) {
 	}
 	// 4. Übungen zu deinen Lebensbereichen
 	$z = ''; $n = 0;
-	foreach ( (array) ( $d['plan']['areas'] ?? array() ) as $b ) { if ( ! isset( $B[ $b ] ) ) { continue; } $t = ''; foreach ( $bib as $id => $x ) { if ( ( $x[10]['b'] ?? '' ) === $b && mxst_wz_ok( $id, $x, $p ) ) { $t .= mxst_wz_item( $id, $x, $p ); $n++; } } if ( '' !== $t ) { $z .= '<p style="margin:10px 0 2px;font-weight:800">' . esc_html( $B[ $b ][1] . ' ' . $B[ $b ][0] ) . '</p>' . $t; } }
-	$h .= mxst_wz_gruppe( '🧭 Deine Lebensbereiche', '', $z, $n );
+	$mine = array_values( array_filter( (array) ( $d['plan']['areas'] ?? array() ), function ( $b ) use ( $B ) { return isset( $B[ $b ] ); } ) ); foreach ( array_merge( $mine, array_diff( array_keys( $B ), $mine ) ) as $b ) { $t = ''; foreach ( $bib as $id => $x ) { if ( ( $x[10]['b'] ?? '' ) === $b && mxst_wz_ok( $id, $x, $p ) ) { $t .= mxst_wz_item( $id, $x, $p ); $n++; } } if ( '' !== $t ) { $z .= '<p style="margin:10px 0 2px;font-weight:800">' . esc_html( $B[ $b ][1] . ' ' . $B[ $b ][0] . ( in_array( $b, $mine, true ) ? ' · deins' : '' ) ) . '</p>' . $t; } }
+	$h .= mxst_wz_gruppe( '🧭 Lebensbereiche', 'Deine Bereiche stehen zuerst.', $z, $n );
 	$h .= '<a class="mxst-sb" style="display:block;margin-top:12px" href="' . esc_url( mxst_atem_url() ) . '">🌬 Alle Atemübungen öffnen ›</a>';
 	return '<div class="mxst-card mxst-kp" data-p="nv" hidden><div class="mxst-kh" style="background:linear-gradient(135deg,#5b34d1,#8b6cf0)">🧰 Werkzeugkasten</div><div style="margin-top:10px"><p class="mxst-m2" style="margin:0 0 6px">Alles, was du auswählen kannst. Tippe eine Gruppe an, dann eine Übung.</p>' . $h . '</div></div>';
 }

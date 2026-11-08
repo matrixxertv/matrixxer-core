@@ -34,6 +34,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-08' => array(
+			array( 'neu', '<b>Werkzeugkasten: alle Lebensbereiche</b>: Auch die Übungen zu Bereichen, die du nicht gewählt hast, stehen jetzt drin. Deine eigenen Bereiche stehen zuerst.' ),
 			array( 'neu', '<b>Werkzeugkasten zeigt jetzt alles</b>: Auch Übungen, die intensiver sind als dein Bewegungslevel (zum Beispiel Burpees), stehen im Werkzeugkasten. Ein roter Hinweis sagt, was beachtet werden sollte. Dein Plan nimmt weiterhin nur passende Übungen.' ),
 			array( 'neu', '<b>Ruhepol: ein Werkzeugkasten für alles</b>: Nervensystem, Powermoves, Körper, Mental, Emotional, Haltung, Erholung, Herausforderung und die Übungen zu deinen Lebensbereichen stehen jetzt in einem Reiter, nach Gruppen zum Aufklappen. Die Leiste hat damit drei gleich große Kacheln: Werkzeugkasten, Meine Pläne, Wochen-Check.' ),
 			array( 'neu', '<b>Ruhepol: Wochen-Check ohne Pläne</b>: Beim Wechsel zwischen den Reitern schließen sich „Meine Pläne“ jetzt richtig, sodass nur der gewählte Reiter offen ist.' ),
