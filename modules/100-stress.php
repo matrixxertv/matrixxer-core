@@ -786,7 +786,7 @@ function mxst_inner( $uid ) {
 	$h .= '</div>' . mxst_menu_html() . '</div>';
 	if ( $nr > 4 ) { $h .= '<div class="mxst-card"><b>🎉 Die 4 Wochen sind um.</b><p class="mxst-m2" style="margin:4px 0 0">Du kannst mit dem Plan der Woche 4 weitermachen oder unten einen neuen Check starten.</p></div>'; }
 	if ( ! empty( $d['adapt_txt'] ) ) { $h .= '<div class="mxst-card"><b>🔄 Dein Plan wurde angepasst</b><p class="mxst-m2" style="margin:4px 0 0">' . esc_html( $d['adapt_txt'] ) . '</p></div>'; }
-	$h .= mxst_kacheln_html( $uid, $d, $ak ) . '<div class="mxst-rest">' . mxst_hilfe_html( $d );
+	$h .= mxst_kacheln_html( $uid, $d, $ak ) . '<div class="mxst-rest">' . mxst_mom_html( $d ) . mxst_hilfe_html( $d );
 	// Atem-Vorschlag (Stufen-Training, CO2-Toleranz, Stressresistenz)
 	$f0 = (array) ( $d['f'] ?? array() ); $vor = mxst_atem_vorschlag( $f0, $ak, $uid ); $mein = function_exists( 'mxat_plan' ) ? mxat_plan( $uid ) : array(); $ent = $d['atem_ent'][ $ak ] ?? '';
 	if ( $vor && ! $ent ) {
@@ -804,7 +804,6 @@ function mxst_inner( $uid ) {
 		foreach ( $z['bl'][ $b ] as $r ) { $h .= mxst_zeile_html( $r, $d + array( 'bw' => mxst_profil( (array) ( $d['f'] ?? array() ) )['bw'] ) ); }
 		$h .= '</div>';
 	}
-	$h .= mxst_mom_html( $d );
 	// Wochenaufgaben je Bereich
 	$B = mxsb_bereiche(); $wt = '';
 	foreach ( (array) ( $p['areas'] ?? array() ) as $bk ) {
