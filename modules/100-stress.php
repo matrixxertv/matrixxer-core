@@ -687,7 +687,7 @@ function mxst_ueberblick_html( $uid, $d, $ak ) {
 	return $h . '</div>';
 }
 function mxst_nb_html( $d ) {
-	$heute = mxst_heute(); $h = '<div class="mxst-card mxst-kp" data-p="nb" hidden><div class="mxst-kh" style="background:linear-gradient(135deg,#c92a2a,#f0646f)">🆘 Stress-Notbremse: wenn es gerade zu viel ist</div><div style="margin-top:10px">';
+	$heute = mxst_heute(); $h = '<div class="mxst-card mxst-kp" data-p="nb" hidden><div>';
 	$ns = mxst_satz( $d, 'n', $heute ); if ( $ns ) { $h .= '<p class="mxst-q2" style="margin:0 0 10px">Dein Notfall-Satz: „' . esc_html( $ns ) . '“</p>'; }
 	foreach ( mxsb_notbremse() as $n ) { $h .= '<div class="mxst-nbk"><b>' . esc_html( $n[0] ) . ' · ' . esc_html( $n[1] ) . '</b><ol style="margin:6px 0 6px 20px;padding:0;line-height:1.45">'; foreach ( $n[2] as $st ) { $h .= '<li>' . esc_html( $st ) . '</li>'; } $h .= '</ol><a class="mxst-sb" href="' . esc_url( mxst_atem_url() ) . '">Atemübung öffnen ›</a></div>'; }
 	return $h . '</div></div>';
