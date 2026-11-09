@@ -82,6 +82,18 @@ add_action( 'wp_loaded', function () {
 	}
 	update_option( 'mxp_zugang_ver', '1', false );
 }, 30 );
+// "Öffnen" in Mein Konto → Meine Zugänge führt direkt ins Portal bzw. in den gekauften Bereich (statt über die Zwischenseite)
+add_action( 'template_redirect', function () {
+	if ( ! is_user_logged_in() || ! is_singular( 'mx_bereich' ) || isset( $_GET['preview'] ) || ! function_exists( 'mxk_has_access' ) ) { return; }
+	$id = (int) get_queried_object_id(); if ( ! $id || ! mxk_has_access( $id ) ) { return; }
+	$ziel = '';
+	if ( $id === mxp_bereich_id() ) { $ziel = mxp_url(); }
+	else {
+		$an = array( 'wissen' => 'wissen', 'wandel' => 'transformation', 'klartraum' => 'klartraum' );
+		foreach ( mxp_bz_ids() as $k => $bid ) { if ( (int) $bid === $id && isset( $an[ $k ] ) ) { $ziel = mxp_url( $an[ $k ] ); break; } }
+	}
+	if ( '' !== $ziel ) { wp_safe_redirect( $ziel ); exit; }
+}, 2 );
 // Einmalige Korrektur: Produkt 38790 muss genau den Bereich "Matrixxer Portal" öffnen (nicht einen älteren Bereich wie "Astralreisen Intensiv")
 function mxp_zuordnung_reparieren() {
 	if ( '1' === (string) get_option( 'mxp_zugang_ver2', '' ) || ! post_type_exists( 'mx_bereich' ) || ! function_exists( 'mxk_order_paid' ) ) { return; }
