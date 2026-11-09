@@ -82,6 +82,33 @@ add_action( 'wp_loaded', function () {
 	}
 	update_option( 'mxp_zugang_ver', '1', false );
 }, 30 );
+// Einmalige Korrektur: Produkt 38790 muss genau den Bereich "Matrixxer Portal" öffnen (nicht einen älteren Bereich wie "Astralreisen Intensiv")
+function mxp_zuordnung_reparieren() {
+	if ( '1' === (string) get_option( 'mxp_zugang_ver2', '' ) || ! post_type_exists( 'mx_bereich' ) || ! function_exists( 'mxk_order_paid' ) ) { return; }
+	$id = mxp_bereich_id();
+	if ( ! $id || 'mx_bereich' !== get_post_type( $id ) || 'Matrixxer Portal' !== get_the_title( $id ) ) {
+		$vor = get_posts( array( 'post_type' => 'mx_bereich', 'post_status' => 'publish', 'title' => 'Matrixxer Portal', 'numberposts' => 1, 'fields' => 'ids' ) );
+		if ( $vor ) { $id = (int) $vor[0]; } else {
+			$link = function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'uebung' ) ) : home_url( '/community/' );
+			$id = wp_insert_post( array( 'post_type' => 'mx_bereich', 'post_status' => 'publish', 'post_title' => 'Matrixxer Portal', 'post_name' => 'matrixxer-portal',
+				'post_content' => '<p>Dein Zugang zum Matrixxer Portal ist aktiv.</p><p><a class="mxk-btn" href="' . esc_url( $link ) . '">Zum Portal</a></p>' ), true );
+			if ( is_wp_error( $id ) || ! $id ) { return; }
+		}
+		update_option( 'mxp_bereich', (int) $id, false ); update_option( 'mxp_hat_cache_reset', time(), false );
+	}
+	$id = (int) $id; $map = (array) get_option( 'mxk_produkte', array() );
+	if ( array( $id ) !== array_map( 'intval', (array) ( $map[ mxp_produkt_woo() ] ?? array() ) ) ) { $map[ mxp_produkt_woo() ] = array( $id ); update_option( 'mxk_produkte', $map, false ); }
+	if ( function_exists( 'wc_get_orders' ) ) {
+		try {
+			foreach ( wc_get_orders( array( 'type' => 'shop_order', 'status' => array( 'completed', 'processing' ), 'limit' => 200, 'orderby' => 'date', 'order' => 'DESC' ) ) as $o ) {
+				if ( ! $o instanceof WC_Order ) { continue; }
+				foreach ( $o->get_items() as $it ) { if ( (int) $it->get_product_id() === mxp_produkt_woo() ) { mxk_order_paid( $o ); break; } }
+			}
+		} catch ( \Throwable $e ) { unset( $e ); }
+	}
+	update_option( 'mxp_zugang_ver2', '1', false );
+}
+add_action( 'wp_loaded', 'mxp_zuordnung_reparieren', 33 );
 // Einzelbereiche als Mitgliederbereiche anlegen (einmalig je Bereich); Zuordnung zu Produkten steht im Kosten-Bereich
 function mxp_bz_sichern() {
 	if ( ! post_type_exists( 'mx_bereich' ) ) { return; }
