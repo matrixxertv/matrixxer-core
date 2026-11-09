@@ -106,7 +106,10 @@ function mxp_plaene() {
 // Gibt die WooCommerce-Produkt-Nr. zurück, null = kein Portal-Produkt (normale Zuordnung gilt), 0 = Portal-Produkt, aber unbekannter Zahlungsplan
 function mxp_plan_woo( $ds_produkt, $plan ) {
 	if ( (string) $ds_produkt !== mxp_produkt_digistore() ) { return null; }
-	$plan = preg_replace( '/\D/', '', (string) $plan ); $k = '' === $plan ? false : array_search( $plan, array_map( 'strval', mxp_plaene() ), true );
+	$plan = preg_replace( '/\D/', '', (string) $plan );
+	// Schickt Digistore keine Zahlungsplan-Nr. mit, gilt im Modus "nur Gesamtpaket verkaufen" jeder Kauf dieses Produkts als Paket
+	if ( '' === $plan && mxp_nur_paket() ) { return mxp_produkt_woo(); }
+	$k = '' === $plan ? false : array_search( $plan, array_map( 'strval', mxp_plaene() ), true );
 	if ( false === $k ) {
 		$l = get_option( 'mxp_plan_unbekannt', array() ); $l = is_array( $l ) ? $l : array(); array_unshift( $l, wp_date( 'j.n. H:i' ) . ' · Plan ' . ( '' === $plan ? 'leer' : $plan ) ); update_option( 'mxp_plan_unbekannt', array_slice( $l, 0, 10 ), false );
 		return 0;
@@ -114,11 +117,17 @@ function mxp_plan_woo( $ds_produkt, $plan ) {
 	if ( 'paket' === $k || 'paket_reg' === $k ) { return mxp_produkt_woo(); }
 	$z = get_option( 'mxp_bzprod', array() ); return (int) ( is_array( $z ) ? ( $z[ $k ]['woo'] ?? 0 ) : 0 );
 }
+function mxp_nur_paket() { return '0' !== (string) get_option( 'mxp_nur_paket', '1' ); }
 // Einführungspreis mit begrenzten Plätzen: Plan 'paket' = Einführungsplan, 'paket_reg' = regulärer Paketpreis (öffnet ebenfalls alles)
 function mxp_fr_max() { return max( 0, (int) get_option( 'mxp_fr_max', 10 ) ); }
 function mxp_fr_markieren( $order, $plan ) {
 	$plan = preg_replace( '/\D/', '', (string) $plan ); $pl = mxp_plaene();
-	if ( '' === $plan || empty( $pl['paket'] ) || (string) $pl['paket'] !== $plan ) { return; }
+	if ( '' === $plan ) {
+		// Ohne Zahlungsplan-Nr. (Modus "nur Gesamtpaket"): Paket-Bestellung zählt als Einführungsplatz, solange welche frei sind
+		if ( ! mxp_nur_paket() || mxp_fr_frei() < 1 ) { return; }
+		$ist = false; foreach ( $order->get_items() as $it ) { if ( (int) $it->get_product_id() === mxp_produkt_woo() ) { $ist = true; break; } }
+		if ( ! $ist ) { return; }
+	} elseif ( empty( $pl['paket'] ) || (string) $pl['paket'] !== $plan ) { return; }
 	$order->update_meta_data( '_mxp_fr', 1 ); $order->save();
 }
 // Belegte Einführungsplätze: Bestellungen mit Einführungsplan, außer erstattet, zurückgebucht oder fehlgeschlagen (gekündigte zählen weiter)
@@ -314,7 +323,7 @@ add_action( 'admin_post_mxp_bud', function () {
 			$plan[ $k ] = preg_replace( '/\D/', '', (string) ( $_POST['plan'][ $k ] ?? '' ) );
 		}
 		$plan['paket'] = preg_replace( '/\D/', '', (string) ( $_POST['plan']['paket'] ?? '' ) ); $plan['paket_reg'] = preg_replace( '/\D/', '', (string) ( $_POST['plan']['paket_reg'] ?? '' ) );
-		update_option( 'mxp_fr_max', max( 0, (int) ( $_POST['fr_max'] ?? 10 ) ), false );
+		update_option( 'mxp_fr_max', max( 0, (int) ( $_POST['fr_max'] ?? 10 ) ), false ); update_option( 'mxp_nur_paket', ! empty( $_POST['nur_paket'] ) ? '1' : '0', false );
 		update_option( 'mxp_plan', array_filter( $plan, 'strlen' ), false );
 		update_option( 'mxp_bud_b', $caps, false ); update_option( 'mxp_bzprod', $neu, false ); update_option( 'mxk_produkte', $map, false );
 	}
@@ -335,6 +344,7 @@ function mxp_bud_admin_html() {
 	$in = 'width:110px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px';
 	$h .= '<div style="margin:10px 0;padding:10px;border-radius:12px;background:#f3f0ff"><b>Gesamtpaket mit Einführungspreis</b>'
 		. '<p class="mxk-small" style="margin:4px 0 8px">Belegt: <b>' . (int) mxp_fr_belegt() . ' von ' . (int) mxp_fr_max() . '</b> Einführungsplätzen (erstattete und zurückgebuchte Käufe zählen nicht). Auf der Webseite zeigst du den Zähler mit dem Kurzcode <code>[matrixxer_plaetze]</code>, optional <code>[matrixxer_plaetze preis="39 €"]</code>. Den Preis bei Digistore stellst du selbst um, wenn alle Plätze vergeben sind.</p>'
+		. '<label style="display:block;margin:6px 0"><input type="checkbox" name="nur_paket" value="1"' . ( mxp_nur_paket() ? ' checked' : '' ) . '> Ich verkaufe nur das Gesamtpaket (Digistore schickt keine Zahlungsplan-Nr.). Jeder Kauf des Portal-Produkts öffnet dann alle Bereiche.</label>'
 		. '<label style="display:block;margin:6px 0">Zahlungsplan-Nr. Einführungspreis <input type="text" inputmode="numeric" name="plan[paket]" value="' . esc_attr( $pl['paket'] ?? '' ) . '" style="' . $in . '"></label>'
 		. '<label style="display:block;margin:6px 0">Zahlungsplan-Nr. regulärer Paketpreis (später) <input type="text" inputmode="numeric" name="plan[paket_reg]" value="' . esc_attr( $pl['paket_reg'] ?? '' ) . '" style="' . $in . '"></label>'
 		. '<label style="display:block;margin:6px 0">Anzahl Einführungsplätze <input type="text" inputmode="numeric" name="fr_max" value="' . (int) mxp_fr_max() . '" style="width:70px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label></div>';
