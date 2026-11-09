@@ -2664,17 +2664,20 @@ function mxtb_zyk_schnell_html( $s, $heute ) {
 			. esc_html( $da ? $v[3] : $v[1] ) . '</span>' . ( $da ? '<span class="ok">✓</span>' : '' ) . '</button>';
 	}
 	$css = '<style>.mxtb .mxtb-zqw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mxtb .mxtb-zq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 6px;border-radius:16px;border:1px solid #b9a6f5;background:#fff;color:#2b1b6e;font:inherit;font-weight:600;font-size:14px;line-height:1.25;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(60,30,140,.10)}.mxtb .mxtb-zq .ic{font-size:24px;line-height:1}.mxtb .mxtb-zq.da{background:#efe9ff;border-color:#7b5be0}.mxtb .mxtb-zq .ok{font-size:13px;color:#4a2fb8}.mxtb .mxtb-zq[disabled]{opacity:.6}@media(max-width:760px){.mxtb .mxtb-zqw{grid-template-columns:1fr}.mxtb .mxtb-zq{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px;text-align:left}}</style>';
-	$js = '<script>(function(){if(window.mxtbZq)return;window.mxtbZq=1;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".mxtb-zq");if(!b||!window.fetch||!window.FormData)return;e.preventDefault();var f=document.getElementById("mxtb-form");if(!f)return;var fd=new FormData();fd.set("action","mxtb_zyk_jetzt");fd.set("_wpnonce",f.querySelector("[name=_wpnonce]").value);fd.set("zq",b.getAttribute("data-zq"));fd.set("d",f.querySelector("[name=d]").value);fd.set("ajax","1");b.disabled=true;fetch(f.action,{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){var u=new URL(location.href);u.searchParams.set("p","zyklus");u.searchParams.set("tm","ok");location.href=u.toString()}else{b.disabled=false}}).catch(function(){b.disabled=false;var m=document.getElementById("mxtb-zqm");if(m)m.textContent="Das hat nicht geklappt, bitte nochmal versuchen."})})})();</script>';
-	return '<div class="mxtb-zk"><h4>⚡ Schnell eintragen</h4><div class="mxtb-zqw">' . $b . '</div><p class="mxk-small" style="margin:8px 0 0">Gilt für den angezeigten Tag (Pfeile oben), normalerweise heute. Nochmal tippen nimmt den Eintrag zurück.</p><p id="mxtb-zqm" class="mxk-small" style="margin:4px 0 0;color:#b00020"></p></div>' . $css . $js;
+	$js = '<script>(function(){if(window.mxtbZq)return;window.mxtbZq=1;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".mxtb-zq");if(!b||!window.fetch||!window.FormData)return;e.preventDefault();var w=b.closest(".mxtb-zqw"),f=document.getElementById("mxtb-form"),m=document.getElementById("mxtb-zqm"),fd=new FormData();fd.set("action","mxtb_zyk_jetzt");fd.set("_ajax_nonce",w.getAttribute("data-n"));fd.set("zq",b.getAttribute("data-zq"));fd.set("d",f?f.querySelector("[name=d]").value:"");if(m)m.textContent="";b.disabled=true;fetch(' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){var s=r.status;return r.text().then(function(x){var j=null;try{j=JSON.parse(x)}catch(_){}return{s:s,j:j,x:x}})}).then(function(o){if(o.j&&o.j.success){var u=new URL(location.href);u.searchParams.set("p","zyklus");u.searchParams.set("tm","ok");location.href=u.toString();return}b.disabled=false;if(m)m.textContent="Das hat nicht geklappt ("+o.s+"): "+(o.j&&o.j.data?o.j.data:String(o.x).replace(/<[^>]*>/g," ").trim().slice(0,140))}).catch(function(er){b.disabled=false;if(m)m.textContent="Keine Verbindung: "+er})})})();</script>';
+	return '<div class="mxtb-zk"><h4>⚡ Schnell eintragen</h4><div class="mxtb-zqw" data-n="' . esc_attr( wp_create_nonce( 'mxtb_zyk' ) ) . '">' . $b . '</div><p class="mxk-small" style="margin:8px 0 0">Gilt für den angezeigten Tag (Pfeile oben), normalerweise heute. Nochmal tippen nimmt den Eintrag zurück.</p><p id="mxtb-zqm" class="mxk-small" style="margin:4px 0 0;color:#b00020"></p></div>' . $css . $js;
 }
-add_action( 'admin_post_mxtb_zyk_jetzt', function () {
-	mxtb_post_ok(); $s = mxtb_set(); $d = mxtb_datum( $_POST['d'] ?? '' );
+add_action( 'wp_ajax_mxtb_zyk_jetzt', function () {
+	check_ajax_referer( 'mxtb_zyk' );
+	if ( ! mxtb_ok() ) { wp_send_json_error( 'Kein Zugriff.' ); }
+	$s = mxtb_set(); $d = mxtb_datum( $_POST['d'] ?? '' );
 	$map = array( 'start' => 'zyk', 'ov' => 'ov', 'ende' => 'pe', 'in' => 'in' ); $zq = sanitize_key( wp_unslash( $_POST['zq'] ?? '' ) );
-	if ( isset( $map[ $zq ] ) && mxtb_ein( 'zyklus', $s ) ) {
-		$k = $map[ $zq ]; $z = (array) $s[ $k ]; if ( in_array( $d, $z, true ) ) { $z = array_values( array_diff( $z, array( $d ) ) ); } else { $z[] = $d; } sort( $z ); $s[ $k ] = array_values( array_unique( $z ) ); mxtb_set_save( $s );
-	}
-	if ( ! empty( $_POST['ajax'] ) ) { wp_send_json( array( 'ok' => 1 ) ); }
-	mxtb_back( array( 'd' => $d, 'tm' => 'ok', 'p' => 'zyklus' ) );
+	if ( ! isset( $map[ $zq ] ) ) { wp_send_json_error( 'Unbekannter Knopf.' ); }
+	if ( ! mxtb_ein( 'zyklus', $s ) ) { wp_send_json_error( 'Der Zyklus-Baustein ist ausgeschaltet.' ); }
+	$k = $map[ $zq ]; $z = (array) $s[ $k ];
+	if ( in_array( $d, $z, true ) ) { $z = array_values( array_diff( $z, array( $d ) ) ); } else { $z[] = $d; }
+	sort( $z ); $s[ $k ] = array_values( array_unique( $z ) ); mxtb_set_save( $s );
+	wp_send_json_success( array( 'd' => $d ) );
 } );
 // Mondphase: Alter, Beleuchtung, nächste Voll- und Neumond-Tage
 function mxtb_mond_info( $tag ) {
