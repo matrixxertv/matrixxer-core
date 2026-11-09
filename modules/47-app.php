@@ -261,7 +261,7 @@ function mxa_test_rechts( $chd, $uid ) {
 	return $h . '</div>';
 }
 function mxa_css_test() {
-	return '<style>.mxn-todo{display:none}@media(min-width:1000px){'
+	return '<style>.mxn-todo,.mxt-r{display:none}@media(min-width:1000px){'
 	. '.mxa.mxn.mxn-t{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:24px!important;row-gap:12px!important;align-items:start!important}'
 	. '.mxa.mxn.mxn-t .mxn-kopf,.mxa.mxn.mxn-t .mxnw-p{grid-column:1/-1!important}'
 	. '.mxa.mxn.mxn-t .mxn-dock{grid-column:1!important;grid-row:2!important;align-self:center!important;margin:0!important}'
@@ -358,7 +358,7 @@ function mxa_start_neu( $uid ) {
 	}
 	$zsh = str_replace( '<!--CHZ-->', $chz, $zsh );
 	if ( $test ) {
-		$h .= '<div class="mxn-pan">' . $zsh . '</div>' . mxa_test_rechts( $chd, $uid );
+		$h .= '<div class="mxn-pan">' . $zsh . ( '' !== $chh ? '<div class="mxn-duo solo">' . $chh . '</div>' : '' ) . '</div>' . mxa_test_rechts( $chd, $uid );
 	} else {
 		$h .= '<div class="mxn-pan">' . $zsh . ( '' !== $chh ? '<div class="mxn-duo solo">' . $chh . '</div>' : '' ) . '</div>';
 	}
