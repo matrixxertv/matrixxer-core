@@ -61,7 +61,7 @@ function mxdk_max_text() { return 600; }
 function mxdk_tag_pruefen( $uid, $start ) {
 	$t = get_user_meta( $uid, 'mxdl_tag', true ); $t = is_array( $t ) ? $t : array(); $h = wp_date( 'Y-m-d' ); $x = is_array( $t[ $h ] ?? null ) ? $t[ $h ] : array( 'c' => 0, 's' => 0 );
 	if ( (int) $x['c'] >= mxdk_max_tag() ) { return 'Für heute ist das Limit an KI-Antworten erreicht. Alles bisher Festgehaltene ist schon in deinen Reitern gespeichert. Morgen geht es weiter.'; }
-	if ( $start && (int) $x['s'] >= mxdk_max_starts() ) { return 'Für heute sind genug Tiefengespräche gestartet. Morgen geht es weiter.'; }
+	if ( $start && (int) $x['s'] >= mxdk_max_starts() ) { return 'Für heute sind genug Deep Dives gestartet. Morgen geht es weiter.'; }
 	return '';
 }
 function mxdk_tag_zaehlen( $uid, $start ) {
@@ -74,7 +74,7 @@ function mxdk_sichern( $uid, $all ) { uasort( $all, function ( $p, $q ) { return
 function mxdk_kurz( $t, $n ) { return mb_substr( trim( (string) $t ), 0, $n ); }
 function mxdk_titel( $s ) {
 	$d = (array) ( $s['daten'] ?? array() ); $a = trim( (string) ( $d['aspekt'] ?? '' ) ); if ( '' === $a ) { $a = mxdk_kurz( $d['was'] ?? '', 40 ); }
-	return ( '' !== $a ? $a : 'Neues Tiefengespräch' ) . ' · ' . wp_date( 'j.n. H:i', (int) ( $s['ts'] ?? time() ) );
+	return ( '' !== $a ? $a : 'Neuer Deep Dive' ) . ' · ' . wp_date( 'j.n. H:i', (int) ( $s['ts'] ?? time() ) );
 }
 function mxdk_heil_text( $s ) {
 	$d = (array) ( $s['daten'] ?? array() ); $v = trim( (string) ( $d['staerke_vor'] ?? '' ) ); $n = trim( (string) ( $d['staerke_nach'] ?? '' ) );
@@ -282,8 +282,8 @@ function mxdk_parse( $txt ) {
 }
 // Eine Runde: Nutzertext (leer beim Start) anhängen, KI fragen, Antwort und Daten übernehmen, alles Neue sofort speichern. Rückgabe: array( ok, Tiefengespräch oder Meldung, Reiter-Inhalte oder null )
 function mxdk_runde( $uid, $s, $text ) {
-	if ( '' !== $text && mxdk_beendet( $s ) ) { return array( false, 'Dieses Tiefengespräch ist abgeschlossen. Starte mit „＋ Neu“ ein neues.' ); }
-	if ( '' !== $text && mxdk_nu( $s ) >= mxdk_max_u() ) { return array( false, 'Dieses Tiefengespräch hat seine Höchstlänge erreicht. Was bis hierher festgehalten wurde, ist schon in deinen Reitern. Starte bei Bedarf ein neues.' ); }
+	if ( '' !== $text && mxdk_beendet( $s ) ) { return array( false, 'Dieser Deep Dive ist abgeschlossen. Starte mit „＋ Neu“ ein neues.' ); }
+	if ( '' !== $text && mxdk_nu( $s ) >= mxdk_max_u() ) { return array( false, 'Dieser Deep Dive hat seine Höchstlänge erreicht. Was bis hierher festgehalten wurde, ist schon in deinen Reitern. Starte bei Bedarf ein neues.' ); }
 	$lim = mxdk_tag_pruefen( $uid, '' === $text && empty( $s['msgs'] ) ); if ( '' !== $lim ) { return array( false, $lim ); }
 	$msgs = (array) $s['msgs']; if ( '' !== $text ) { $msgs[] = array( 'r' => 'u', 't' => $text ); }
 	$api = array( array( 'role' => 'user', 'content' => 'Ich möchte ein Tiefengespräch beginnen.' ) );
@@ -376,12 +376,12 @@ function mxdk_heil_html( $uid ) {
 		$g = ( '' !== ( $x['gv'] ?? '' ) && '' !== ( $x['gn'] ?? '' ) ) ? ' · Glaube ' . esc_html( $x['gv'] ) . ' → ' . esc_html( $x['gn'] ) . ' von 5' : '';
 		$zeilen .= '<p class="mxbo-aus-s"><small>' . esc_html( wp_date( 'j.n.', (int) ( $x['ts'] ?? 0 ) ) ) . ( '' !== ( $x['asp'] ?? '' ) ? ' · ' . esc_html( $x['asp'] ) : '' ) . '</small><br><b>' . $b . $g . '</b>' . ( '' !== ( $x['gl'] ?? '' ) ? '<br><i>„' . esc_html( $x['gl'] ) . '“</i>' : '' ) . '</p>';
 	}
-	$kp = '<div class="mxbo-kp"><div><b>' . count( $hl ) . '</b><small>Tiefengespräche</small></div><div><b>' . ( $vor ? number_format_i18n( array_sum( $vor ) / count( $vor ), 1 ) . ' → ' . number_format_i18n( array_sum( $nach ) / count( $nach ), 1 ) : '·' ) . '</b><small>Ø Belastung</small></div><div><b>' . ( $vor ? ( ( array_sum( $nach ) < array_sum( $vor ) ? '−' : '' ) . number_format_i18n( abs( array_sum( $vor ) - array_sum( $nach ) ) / count( $vor ), 1 ) ) : '·' ) . '</b><small>Ø Entlastung</small></div></div>';
+	$kp = '<div class="mxbo-kp"><div><b>' . count( $hl ) . '</b><small>Deep Dives</small></div><div><b>' . ( $vor ? number_format_i18n( array_sum( $vor ) / count( $vor ), 1 ) . ' → ' . number_format_i18n( array_sum( $nach ) / count( $nach ), 1 ) : '·' ) . '</b><small>Ø Belastung</small></div><div><b>' . ( $vor ? ( ( array_sum( $nach ) < array_sum( $vor ) ? '−' : '' ) . number_format_i18n( abs( array_sum( $vor ) - array_sum( $nach ) ) / count( $vor ), 1 ) ) : '·' ) . '</b><small>Ø Entlastung</small></div></div>';
 	// Glaubenssätze, die in mehreren Triggern auftauchen
 	$wk = '';
 	foreach ( mxbo_liste( 'mxbo_gs' ) as $x ) { $c = count( (array) ( $x['tl'] ?? array() ) ); if ( $c >= 2 ) { $wk .= '<p class="mxbo-aus-s">🔁 <i>„' . esc_html( mxdk_kurz( $x['t'] ?? '', 90 ) ) . '“</i> zeigt sich in <b>' . $c . ' Triggern</b>' . ( ! empty( $x['s'] ) ? ' (Stärke jetzt ' . esc_html( $x['s'] ) . ' von 5)' : '' ) . '.</p>'; } }
 	$in = $kp . $zeilen . ( '' !== $wk ? '<p class="mxbo-q" style="margin:10px 0 4px"><b>Das wiederholt sich</b></p>' . $wk : '' );
-	return '<style>.mxbo-sec.s-heil{--c1:#1f7344;--c2:#a9d9bb;--c3:#e8f7ec}</style><section class="mxbo-sec s-heil"><div class="sh">🌿 Dein Heilungsverlauf (Tiefengespräche)</div><div class="sb">' . $in . '</div></section>';
+	return '<style>.mxbo-sec.s-heil{--c1:#1f7344;--c2:#a9d9bb;--c3:#e8f7ec}</style><section class="mxbo-sec s-heil"><div class="sh">🌿 Dein Heilungsverlauf (Deep Dives)</div><div class="sb">' . $in . '</div></section>';
 }
 add_filter( 'mxbo_auswertung_extra', function ( $h, $uid = 0 ) { return mxdk_ok() ? $h . mxdk_heil_html( (int) ( $uid ?: get_current_user_id() ) ) : $h; }, 10, 2 );
 
@@ -409,7 +409,7 @@ function fehl(t){var e=document.getElementById("mxdl-err");if(e){e.textContent="
 function apply(d){var u=d&&d.up;if(!u)return;for(var k in UP){if(u[k]!==undefined&&u[k]!==null){var e=document.getElementById(UP[k]);if(e)e.innerHTML=u[k]}}}
 function bubble(r,t,extra){var b=el("div","mxdl-b "+r+(extra?" "+extra:""),t);return b}
 function render(){var chat=$("mxdl-chat");if(!chat)return;chat.innerHTML="";
-var has=!!(C&&C.msgs&&C.msgs.length);var lm=has?C.msgs[C.msgs.length-1]:null,dd=(C&&C.daten)||{},rdy=!!(has&&!C.fertig&&C.id&&(C.bereit||C.rest===0||(lm&&lm.r==="a"&&/(Tiefengespräch|Durchlauf) beenden/i.test(lm.t||""))||(dd.staerke_nach!==undefined&&String(dd.staerke_nach)!==""&&dd.mitnehmen&&dd.loslassen&&lm&&lm.r==="a")));$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has&&!C.fertig&&!rdy?"block":"none";var en0=$("mxdl-ende");if(en0)en0.style.display=rdy?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (das Tiefengespräch ist gespeichert)":"Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)";
+var has=!!(C&&C.msgs&&C.msgs.length);var lm=has?C.msgs[C.msgs.length-1]:null,dd=(C&&C.daten)||{},rdy=!!(has&&!C.fertig&&C.id&&(C.bereit||C.rest===0||(lm&&lm.r==="a"&&/(Tiefengespräch|Deep Dive|Durchlauf) beenden/i.test(lm.t||""))||(dd.staerke_nach!==undefined&&String(dd.staerke_nach)!==""&&dd.mitnehmen&&dd.loslassen&&lm&&lm.r==="a")));$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has&&!C.fertig&&!rdy?"block":"none";var en0=$("mxdl-ende");if(en0)en0.style.display=rdy?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (der Deep Dive ist gespeichert)":"Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)";
 if(has){C.msgs.forEach(function(m){chat.appendChild(bubble(m.r,m.t))})}
 if(busy){var WT=["Dein Begleiter überlegt …","Dein Begleiter formuliert …","Dein Begleiter nimmt sich einen Moment …","Dein Begleiter spürt in deine Worte hinein …"];chat.appendChild(bubble("a",WT[((C&&C.msgs&&C.msgs.length)||0)%WT.length],"d"))}
 var vs=$("mxdl-vs");vs.innerHTML="";if(has&&!busy&&!C.fertig&&!rdy&&C.vs){C.vs.forEach(function(t){var b=el("button","",t);b.type="button";b.setAttribute("data-dl","chip");vs.appendChild(b)})}
@@ -418,18 +418,18 @@ var fb=$("mxdl-fest-b"),n=0;fb.innerHTML="";if(C&&C.daten){L.forEach(function(g,
 $("mxdl-fest-n").textContent="("+n+")";$("mxdl-fest").style.display=has?"block":"none";
 var d=(C&&C.daten)||{},sm=$("mxdl-sv"),tx="";if(has&&C.fest){var f=[];if(C.fest.t)f.push("Trigger");if(C.fest.a)f.push("Aspektwechsel");if(C.fest.g)f.push("Glaubenssatz");if(C.fest.v)f.push("Integration");tx=f.length?"💾 Schon in deinen Reitern gespeichert: "+f.join(" · "):"💾 Wird nach jedem Schritt automatisch gespeichert."}sm.textContent=tx;
 var hb=$("mxdl-heil"),hl=[];if(d.staerke_vor&&d.staerke_nach)hl.push("Belastung: "+d.staerke_vor+" → "+d.staerke_nach+" von 10");if(d.annahme_vor&&d.annahme_nach)hl.push("Sicherheit in die Annahme: "+d.annahme_vor+" → "+d.annahme_nach+" %");if(d.glaub_staerke&&d.glaub_staerke_nach)hl.push("Glaube an den alten Satz: "+d.glaub_staerke+" → "+d.glaub_staerke_nach+" von 5");hb.textContent=(has&&C.fertig&&hl.length)?"🌿 "+hl.join(" · "):"";hb.style.display=hb.textContent?"block":"none";var at=$("mxdl-atem");if(at)at.style.display=(has&&C.fertig)?"block":"none";
-var li=$("mxdl-liste");if(li){li.innerHTML="";if(!LIST.length){li.appendChild(el("p","mxdl-hint","Noch kein Tiefengespräch gespeichert."))}LIST.forEach(function(x){var r=el("div","mxdl-li"),s=el("span",null,x.titel),sm2=el("small",null,(x.fertig?"abgeschlossen":"begonnen")+" · "+x.n+" Angaben"+(x.heil?" · "+x.heil:""));s.appendChild(sm2);r.appendChild(s);var o=el("button","mxdl-go zw mxdl-sm","Öffnen");o.type="button";o.setAttribute("data-dl","open");o.setAttribute("data-id",x.id);r.appendChild(o);var dd=el("button","mxdl-go zw mxdl-sm","🗑");dd.type="button";dd.setAttribute("data-dl","del");dd.setAttribute("data-id",x.id);dd.setAttribute("aria-label","Tiefengespräch löschen");r.appendChild(dd);li.appendChild(r)})}
+var li=$("mxdl-liste");if(li){li.innerHTML="";if(!LIST.length){li.appendChild(el("p","mxdl-hint","Noch kein Deep Dive gespeichert."))}LIST.forEach(function(x){var r=el("div","mxdl-li"),s=el("span",null,x.titel),sm2=el("small",null,(x.fertig?"abgeschlossen":"begonnen")+" · "+x.n+" Angaben"+(x.heil?" · "+x.heil:""));s.appendChild(sm2);r.appendChild(s);var o=el("button","mxdl-go zw mxdl-sm","Öffnen");o.type="button";o.setAttribute("data-dl","open");o.setAttribute("data-id",x.id);r.appendChild(o);var dd=el("button","mxdl-go zw mxdl-sm","🗑");dd.type="button";dd.setAttribute("data-dl","del");dd.setAttribute("data-id",x.id);dd.setAttribute("aria-label","Deep Dive löschen");r.appendChild(dd);li.appendChild(r)})}
 try{chat.lastChild&&chat.lastChild.scrollIntoView({block:"nearest"})}catch(e){}}
 function zeig(){var p=P(),b=p&&p.querySelector('.mxbo-sub button[data-s="eintragen"]');if(b)b.click()}
 function start(){if(busy)return;busy=true;C={id:"",msgs:[],vs:[],daten:{}};render();$("mxdl-intro").style.display="none";$("mxdl-in").style.display="block";ax({do:"start"},function(d){busy=false;C=d.cur;LIST=d.list;try{apply(d)}catch(e){}render();zeig()},function(){busy=false;C=null;render()})}
 function senden(){if(busy||!C||!C.id)return;var t=$("mxdl-t"),v=t.value.trim();if(!v){return}busy=true;var vor=v;C.msgs.push({r:"u",t:v});t.value="";render();ax({do:"send",id:C.id,text:v},function(d){busy=false;C=d.cur;LIST=d.list;try{apply(d)}catch(e){}render()},function(){busy=false;C.msgs.pop();t.value=vor;render()})}
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var p=P();if(!p)return;var b=t.closest("[data-dl]");if(!b||!p.contains(b))return;e.preventDefault();var a=b.getAttribute("data-dl");
-if(a==="neu"||a==="start"){if(a==="neu"&&C&&C.msgs&&C.msgs.length&&!C.fertig&&!confirm("Das aktuelle Tiefengespräch bleibt im Protokoll, alles Bisherige ist schon gespeichert. Ein neues beginnen?"))return;start()}
+if(a==="neu"||a==="start"){if(a==="neu"&&C&&C.msgs&&C.msgs.length&&!C.fertig&&!confirm("Der aktuelle Deep Dive bleibt im Protokoll, alles Bisherige ist schon gespeichert. Ein neues beginnen?"))return;start()}
 else if(a==="senden"){senden()}
-else if(a==="ende"){if(busy||!C||!C.id)return;busy=true;ax({do:"ende",id:C.id},function(d){busy=false;LIST=d.list;try{apply(d)}catch(e){}C=null;render();var m=$("mxdl-err");if(m){m.textContent="✅ Tiefengespräch gespeichert. Du findest ihn unten im Protokoll. Oben kannst du ein neues starten.";m.style.display="block";m.style.color="#1c7a3d"}try{var pp=P();pp&&pp.scrollIntoView({block:"start"})}catch(e){}},function(){busy=false;render()})}
+else if(a==="ende"){if(busy||!C||!C.id)return;busy=true;ax({do:"ende",id:C.id},function(d){busy=false;LIST=d.list;try{apply(d)}catch(e){}C=null;render();var m=$("mxdl-err");if(m){m.textContent="✅ Deep Dive gespeichert. Du findest ihn unten im Protokoll. Oben kannst du ein neues starten.";m.style.display="block";m.style.color="#1c7a3d"}try{var pp=P();pp&&pp.scrollIntoView({block:"start"})}catch(e){}},function(){busy=false;render()})}
 else if(a==="chip"){var ta=$("mxdl-t");ta.value=(ta.value?ta.value+" ":"")+b.textContent;ta.focus()}
 else if(a==="open"){ax({do:"open",id:b.getAttribute("data-id")},function(d){C=d.cur;LIST=d.list;render();zeig()})}
-else if(a==="del"){if(confirm("Dieses Tiefengespräch aus dem Protokoll löschen? Was schon in deinen Reitern gespeichert wurde, bleibt dort.")){ax({do:"del",id:b.getAttribute("data-id")},function(d){if(C&&C.id===b.getAttribute("data-id"))C=null;LIST=d.list;render()})}}
+else if(a==="del"){if(confirm("Diesen Deep Dive aus dem Protokoll löschen? Was schon in deinen Reitern gespeichert wurde, bleibt dort.")){ax({do:"del",id:b.getAttribute("data-id")},function(d){if(C&&C.id===b.getAttribute("data-id"))C=null;LIST=d.list;render()})}}
 });
 document.addEventListener("keydown",function(e){if(e.target&&e.target.id==="mxdl-t"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();senden()}});
 render();
@@ -442,18 +442,18 @@ JS;
 function mxdk_pane( $uid ) {
 	$all = mxdk_laden( $uid ); $cid = mxdk_aktuell( $all ); $init = array( 'cur' => $cid ? mxdk_pub( $all[ $cid ] ) : null, 'list' => mxdk_liste( $all ) );
 	$sub = '<div class="mxbo-sub mxdl-sub"><button type="button" data-s="eintragen">💬 Gespräch</button><button type="button" data-s="protokoll">📜 Protokoll</button></div>';
-	$chat = '<div class="mxbo-card"><div class="mxdl-kopf"><b>🧭 Tiefengespräch</b><button type="button" class="mxdl-go zw mxdl-sm" data-dl="neu">＋ Neu</button></div>'
+	$chat = '<div class="mxbo-card"><div class="mxdl-kopf"><b>🧭 Deep Dive</b><button type="button" class="mxdl-go zw mxdl-sm" data-dl="neu">＋ Neu</button></div>'
 		. '<div id="mxdl-intro"><p class="mxdl-hint">Wurdest du gerade getriggert? Dann verarbeite es jetzt, damit du es nicht mit dir herumträgst. Die KI führt dich Schritt für Schritt: vom Trigger über den Aspekt und den Glaubenssatz dahinter bis zur Integration und einem neuen Satz. Am Ende sollst du dich leichter fühlen als am Anfang. Für gewöhnliche Rollenwechsel (Chef, Restaurant) ist das normale Eintragen da.</p><button type="button" class="mxdl-go" data-dl="start">Jetzt verarbeiten</button></div>'
 		. '<div id="mxdl-ph"></div><div id="mxdl-chat"></div><div id="mxdl-vs"></div>'
-		. '<p class="mxdl-m" id="mxdl-err" style="display:none;color:#b3261e;font-weight:700"></p><div id="mxdl-in" style="display:none"><textarea id="mxdl-t" rows="3" maxlength="600" placeholder="Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)" aria-label="Deine Antwort"></textarea><button type="button" class="mxdl-go" data-dl="senden">Senden</button></div><p style="margin:10px 0 0"><button type="button" class="mxdl-go" id="mxdl-ende" data-dl="ende" style="display:none;width:100%">✅ Tiefengespräch beenden</button></p>'
+		. '<p class="mxdl-m" id="mxdl-err" style="display:none;color:#b3261e;font-weight:700"></p><div id="mxdl-in" style="display:none"><textarea id="mxdl-t" rows="3" maxlength="600" placeholder="Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)" aria-label="Deine Antwort"></textarea><button type="button" class="mxdl-go" data-dl="senden">Senden</button></div><p style="margin:10px 0 0"><button type="button" class="mxdl-go" id="mxdl-ende" data-dl="ende" style="display:none;width:100%">✅ Deep Dive beenden</button></p>'
 		. '<p class="mxdl-heil" id="mxdl-heil"></p>'
 		. '<p class="mxdl-atem" id="mxdl-atem">🌬️ Zum Ausklang: Atme drei Mal langsam und tief durch die Nase ein. Beim Ausatmen lass Schultern, Kiefer und Bauch sinken und die Anspannung los.</p>'
 		. '<details class="mxdl-fest" id="mxdl-fest" style="display:none" open><summary>📌 Das ist festgehalten <span id="mxdl-fest-n"></span></summary><div id="mxdl-fest-b"></div></details>'
 		. '<p class="mxdl-m" id="mxdl-sv"></p>'
 		. '<p class="mxdl-hint">Nach jedem Schritt wird automatisch gespeichert: Trigger, Aspektwechsel, Glaubenssatz, Selbsterkenntnis und Integration erscheinen sofort in deinen Reitern, verknüpft miteinander. Zusätzlich liegt alles im Protokoll.</p></div>';
-	$prot = '<div class="mxbo-card"><div class="mxdl-kopf"><b>📜 Meine Tiefengespräche</b></div><div id="mxdl-liste"></div></div>';
+	$prot = '<div class="mxbo-card"><div class="mxdl-kopf"><b>📜 Meine Deep Dives</b></div><div id="mxdl-liste"></div></div>';
 	return mxdk_css() . '<div class="mxbo-pane" data-t="durchlauf">' . ( function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' ) . $sub
 		. '<div class="mxbo-sp" data-s="eintragen">' . $chat . '</div><div class="mxbo-sp" data-s="protokoll">' . $prot . '</div></div>' . mxdk_js( $init );
 }
-add_filter( 'mxbo_nav_extra', function ( $h, $uid = 0 ) { return mxdk_ok() ? $h . '<button type="button" data-t="durchlauf">🧭 Tiefengespräch</button>' : $h; }, 10, 2 );
+add_filter( 'mxbo_nav_extra', function ( $h, $uid = 0 ) { return mxdk_ok() ? $h . '<button type="button" data-t="durchlauf">🧭 Deep Dive</button>' : $h; }, 10, 2 );
 add_filter( 'mxbo_panes_extra', function ( $h, $uid = 0 ) { return mxdk_ok() ? $h . mxdk_pane( (int) $uid ) : $h; }, 10, 2 );

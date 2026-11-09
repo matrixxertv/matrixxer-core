@@ -15,7 +15,7 @@ function mxan_quellen() {
 		'trig' => array( '⚡ Trigger', 'Deine Trigger mit Auslöser, Reaktion und Aspekt', function_exists( 'mxbo_t_alle' ) ),
 		'notiz' => array( '📝 Eigene Beobachtungen', 'Deine privaten Notizen im Beobachter', function_exists( 'mxbo_alle' ) ),
 		'gesp' => array( '🤝 Gespräche mit Aspekten', 'Versöhnung und Führung', function_exists( 'mxbo_alle' ) ),
-		'dl' => array( '🌀 Tiefengespräche und Heilungsverlauf', 'Deine Tiefengespräche im Beobachter und wie sich Belastung und Glaube verändert haben', function_exists( 'mxdk_laden' ) ),
+		'dl' => array( '🌀 Deep Dives und Heilungsverlauf', 'Deine Deep Dives im Beobachter und wie sich Belastung und Glaube verändert haben', function_exists( 'mxdk_laden' ) ),
 		'traum' => array( '🌙 Traumjournal', 'Träume, Klarheit, Eindrücke und Schlafangaben', function_exists( 'mxtr_t' ) ),
 		'vors' => array( '🌠 Intentionen für die Nacht', 'Deine Absichten vor dem Einschlafen', function_exists( 'mxtr_t' ) ),
 		'zeichen' => array( '🔮 Traumzeichen', 'Wiederkehrende Symbole aus deinen Träumen', function_exists( 'mxtr_t' ) ),
