@@ -23,7 +23,7 @@ function mxnw_funktionen() {
 		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews, Live-Meetings, Frequenzen und binaurale Beats zum Anschauen und Anhören, für alle ohne Anmeldung. Du findest sie im Menü der Website.', '' ),
 		array( '🤝', 'Buddy', 'Üben zu zweit: Die Kachel ist immer da. Sobald das Buddy-System startet, findest du hier deinen Buddy.', 'bald' ),
 		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start, nach 3, 6 und 12 Monaten.', '' ),
-		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger, kommt ab 2027 und gehört nicht zur kostenlosen Community: AI-Mind, Wandel, Klartraum-Unterricht und Übungsreihen.', 'portal' ),
+		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger im Frühzugang, er gehört nicht zur kostenlosen Community: AI-Mind, Wandel, Klartraum-Unterricht, Ruhepol und Academy.', 'portal' ),
 		array( '🧠', 'AI-Mind', 'Fragen an das Wissen aus Blog und Videos von Nicki und Jonathan.', 'portal' ),
 		array( '🦋', 'Wandel', 'Innere Arbeit mit Alma für Ego-Transformation: geführte Sitzungen und Gespräche zum Nachlesen. Themen: Selbstwert und Selbstbild, Kindheit und Familie, Ängste und Blockaden, Glaubenssätze, Ego, Anteile und Schatten, Gefühle und Körper, Weiblichkeit, Loslassen und Verlustangst, Beziehungen und Grenzen, Arbeit, Erfolg und Geld, spirituelle Entwicklung, Vertrauen und Versorgtsein, Identität und Sinn, Neu verankern.', 'portal' ),
 		array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna, deiner persönlichen Traumlehrerin, Schritt für Schritt bis zum Klartraum. Erst eine Bestandsaufnahme: Was bremst dich? Dann Lektionen und Trainings zu Traumerinnerung (10 Methoden), 16 Reality Checks, Auslösern und Einschlaf-Sätzen, 10 Klartraum-Techniken und Klarträume halten. Jede Übung trainierst du mehrere Tage mit täglichem Check-in, Ranglisten zeigen, was bei dir wirkt. Dazu das Nachtlabor mit Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Wecker-Plan, Fortschrittskurve, Traumzeichen und Wochenrückblick mit Luna.', 'portal' ),
@@ -248,7 +248,7 @@ function mxnw_css() {
 		. '.mxnw-in .mxnw-st{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:800;vertical-align:middle;background:#e5d9ff}.mxnw-in .mxnw-st.neu{background:#d8f0dc}.mxnw-in .mxnw-st.bald{background:#fdeccb}'
 		. '</style>';
 }
-function mxnw_status( $s ) { $t = array( 'neu' => 'neu', 'test' => 'in Erprobung', 'bald' => 'bald', 'portal' => 'Portal · ab 2027' ); return isset( $t[ $s ] ) ? ' <span class="mxnw-st ' . esc_attr( $s ) . '">' . esc_html( $t[ $s ] ) . '</span>' : ''; }
+function mxnw_status( $s ) { $t = array( 'neu' => 'neu', 'test' => 'in Erprobung', 'bald' => 'bald', 'portal' => 'Portal · Frühzugang' ); return isset( $t[ $s ] ) ? ' <span class="mxnw-st ' . esc_attr( $s ) . '">' . esc_html( $t[ $s ] ) . '</span>' : ''; }
 function mxnw_funktionen_liste( $ohne_portal = false ) {
 	$h = '';
 	foreach ( mxnw_funktionen() as $f ) { if ( $ohne_portal && 'portal' === $f[3] ) { continue; } $h .= '<div class="mxnw-f"><span>' . $f[0] . '</span><div><b>' . wp_kses( $f[1], array() ) . mxnw_status( $f[3] ) . '</b><small>' . esc_html( $f[2] ) . '</small></div></div>'; }
@@ -296,7 +296,7 @@ function mxnw_gate_html( $nur_bereiche = false ) {
 }
 // Portal-Hinweis: steht ganz unten auf der Besucher-Seite
 function mxnw_portal_html() {
-	$h = mxnw_gate_css() . '<div class="mxnw-pb"><div class="mxnw-pk"><div><h3>&#129517; Portal: für Tiefgänger</h3><p>Der vertiefende Bereich für alle, die noch tiefer gehen wollen. Er gehört nicht zur kostenlosen Community und ist für jeden sichtbar, damit du weißt, was kommt.</p></div><span class="mxnw-pz">Kommt ab 2027</span></div><div class="mxnw-vg mxnw-vg3">';
+	$h = mxnw_gate_css() . '<div class="mxnw-pb"><div class="mxnw-pk"><div><h3>&#129517; Portal: für Tiefgänger</h3><p>Der vertiefende Bereich für alle, die noch tiefer gehen wollen. Er gehört nicht zur kostenlosen Community. Du kannst früh einsteigen und von Anfang an dabei sein.</p></div><span class="mxnw-pz">Frühzugang</span></div><div class="mxnw-vg mxnw-vg3">';
 	foreach ( array( array( '🧠', 'AI-Mind', 'Fragen an das Wissen von Nicki und Jonathan' ), array( '🦋', 'Wandel', 'Innere Arbeit mit Alma' ), array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna' ) ) as $x ) { $h .= '<div class="mxnw-vk mxnw-vp"><div><div class="i">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>'; }
 	return $h . '</div></div>';
 }

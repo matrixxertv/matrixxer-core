@@ -151,7 +151,7 @@ function mxse_teilen( $uid ) {
 		$h .= '</tr>';
 	}
 	$h .= '</tbody></table>';
-	foreach ( $sp as $w => $x ) { if ( ! $x[2] ) { $h .= '<p class="mxk-small" style="margin:6px 0 0">' . esc_html( $x[1] ) . ' gibt es im Portal ab 2027.</p>'; } }
+	foreach ( $sp as $w => $x ) { if ( ! $x[2] ) { $h .= '<p class="mxk-small" style="margin:6px 0 0">' . esc_html( $x[1] ) . ' gibt es im Portal.</p>'; } }
 	$h .= '<button class="mxk-btn" style="margin-top:8px">Speichern</button></div></form>';
 	if ( function_exists( 'mxan_al_html' ) && function_exists( 'mxan_ok' ) && mxan_ok() ) { $h .= '<div class="mxse-b3w">' . mxan_al_html( $uid ) . '</div>'; }
 	// 4) Übersicht

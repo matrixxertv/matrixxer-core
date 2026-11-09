@@ -84,6 +84,9 @@ function matrixxer_digistore_create_woo_order( WP_REST_Request $request ) {
 		'575649' => 32762, // Flux Infinity Portal (früher: Flux LifeTimer)
 		'746600' => 37171, // FLUX Infinity Portal (englisch)
 
+		// Matrixxer Portal (Zugang zu AI-Mind, Wandel, Klartraum, Ruhepol, Academy)
+		'575635' => 38790, // Matrixxer Portal
+
 		// Fragen an FLUX (20 Ja/Nein-Fragen)
 		'575399' => 38210, // Persönliche Antworten von FLUX
 

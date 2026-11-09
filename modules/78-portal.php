@@ -5,8 +5,56 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-function mxp_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
+// ---------------------------------------------------------------------------
+// Zugang zum Portal: die Administratorin oder jede Person mit gekauftem Zugang.
+// Der Kauf läuft so: Digistore24 (Produkt 575635) -> WooCommerce-Produkt 38790 -> Mitgliederbereich "Matrixxer Portal".
+// Wer Zugang zu diesem Bereich hat (Kauf, Admin-Verwaltung unter Kurse -> Verwaltung -> Zugänge), sieht das ganze Portal.
+// Erstattung, Rückbuchung und letzter bezahlter Tag nehmen den Zugang wieder weg (Modul Digistore24 Plus).
+// ---------------------------------------------------------------------------
+function mxp_produkt_woo() { return 38790; }
+function mxp_produkt_digistore() { return '575635'; }
+function mxp_bereich_id() { return (int) get_option( 'mxp_bereich', 0 ); }
+function mxp_hat_zugang( $uid = 0 ) {
+	static $c = array();
+	$uid = (int) ( $uid ?: get_current_user_id() );
+	if ( $uid < 1 ) { return false; }
+	if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	$ok = user_can( $uid, 'manage_options' );
+	if ( ! $ok ) { $b = mxp_bereich_id(); $ok = $b > 0 && function_exists( 'mxk_has_access' ) && mxk_has_access( $b, $uid ); }
+	return $c[ $uid ] = (bool) $ok;
+}
+function mxp_ok() { return is_user_logged_in() && mxp_hat_zugang(); }
 function mxp_ansichten() { return array( 'uebung', 'transformation', 'klartraum', 'wissen' ); }
+
+// Einmalig einrichten: Mitgliederbereich anlegen, Produkt 38790 zuordnen, Digistore24-Zuordnung eintragen, bereits bezahlte Bestellungen freischalten
+add_action( 'wp_loaded', function () {
+	if ( '1' === (string) get_option( 'mxp_zugang_ver', '' ) || ! post_type_exists( 'mx_bereich' ) || ! function_exists( 'mxk_order_paid' ) ) { return; }
+	$id = mxp_bereich_id();
+	if ( ! $id || 'mx_bereich' !== get_post_type( $id ) ) {
+		$link = function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'uebung' ) ) : home_url( '/community/' );
+		$id = wp_insert_post( array(
+			'post_type' => 'mx_bereich', 'post_status' => 'publish', 'post_title' => 'Matrixxer Portal', 'post_name' => 'matrixxer-portal',
+			'post_content' => '<p>Dein Zugang zum Matrixxer Portal ist aktiv.</p><p><a class="mxk-btn" href="' . esc_url( $link ) . '">Zum Portal</a></p>',
+		), true );
+		if ( is_wp_error( $id ) || ! $id ) { return; }
+		update_option( 'mxp_bereich', (int) $id, false );
+	}
+	$id = (int) $id;
+	$map = (array) get_option( 'mxk_produkte', array() );
+	if ( empty( $map[ mxp_produkt_woo() ] ) ) { $map[ mxp_produkt_woo() ] = array( $id ); update_option( 'mxk_produkte', $map, false ); }
+	$ds = get_option( 'mxds_map', array() ); $ds = is_array( $ds ) ? $ds : array();
+	if ( empty( $ds[ mxp_produkt_digistore() ] ) ) { $ds[ mxp_produkt_digistore() ] = mxp_produkt_woo(); update_option( 'mxds_map', $ds, false ); }
+	if ( function_exists( 'wc_get_orders' ) ) {
+		// Nur Bestellungen mit dem Portal-Produkt (andere Zugänge bleiben unberührt)
+		try {
+			foreach ( wc_get_orders( array( 'type' => 'shop_order', 'status' => array( 'completed', 'processing' ), 'limit' => 200, 'orderby' => 'date', 'order' => 'DESC' ) ) as $o ) {
+				if ( ! $o instanceof WC_Order ) { continue; }
+				foreach ( $o->get_items() as $it ) { if ( (int) $it->get_product_id() === mxp_produkt_woo() ) { mxk_order_paid( $o ); break; } }
+			}
+		} catch ( \Throwable $e ) { unset( $e ); }
+	}
+	update_option( 'mxp_zugang_ver', '1', false );
+}, 30 );
 function mxp_url( $a = 'uebung' ) { return mxco_url( array( 'ansicht' => $a ) ); }
 
 // ---------------------------------------------------------------------------
@@ -56,7 +104,11 @@ function mxp_usd( $v ) {
 // Standard: aus. Die Admin-Person ist ausgenommen, ausser sie schaltet "Auch fuer mich pruefen" ein (Test).
 // ---------------------------------------------------------------------------
 function mxp_bud_tags() { return array( 'wissen', 'wandel', 'klartraum', 'stress', 'durchlauf', 'astral', 'dissoziation' ); }
-function mxp_bud_einst() { $e = get_option( 'mxp_bud', array() ); $e = is_array( $e ) ? $e : array(); return array( 'aktiv' => ! empty( $e['aktiv'] ) ? 1 : 0, 'usd' => isset( $e['usd'] ) && (float) $e['usd'] > 0 ? (float) $e['usd'] : 15.0, 'test' => ! empty( $e['test'] ) ? 1 : 0 ); }
+function mxp_bud_einst() {
+	$e = get_option( 'mxp_bud', null );
+	// Noch nie gespeichert: das Budget ist von Anfang an eingeschaltet (Schutz vor unbegrenzten KI-Kosten, sobald Käufer das Portal nutzen)
+	if ( ! is_array( $e ) ) { return array( 'aktiv' => 1, 'usd' => 15.0, 'test' => 0 ); }
+	return array( 'aktiv' => ! empty( $e['aktiv'] ) ? 1 : 0, 'usd' => isset( $e['usd'] ) && (float) $e['usd'] > 0 ? (float) $e['usd'] : 15.0, 'test' => ! empty( $e['test'] ) ? 1 : 0 ); }
 function mxp_bud_gilt( $uid = 0 ) {
 	$uid = $uid ?: get_current_user_id(); if ( $uid < 1 ) { return false; }
 	$e = mxp_bud_einst(); if ( ! $e['aktiv'] ) { return false; }
@@ -95,7 +147,7 @@ function mxp_bud_balken() {
 }
 // Speichern per normalem Formular (funktioniert ohne JavaScript, auch in der App)
 add_action( 'admin_post_mxp_bud', function () {
-	check_admin_referer( 'mxp_bud', 'n' ); if ( ! mxp_ok() ) { wp_die( 'Nur für die Administratorin.' ); }
+	check_admin_referer( 'mxp_bud', 'n' ); if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Nur für die Administratorin.' ); }
 	$ziel = remove_query_arg( 'mxp_ok', wp_get_referer() ?: home_url( '/community/' ) ); $do = sanitize_key( $_POST['mxp_do'] ?? 'save' );
 	if ( 'reset' === $do ) { delete_user_meta( get_current_user_id(), 'mxp_bud' ); }
 	else {
@@ -228,7 +280,7 @@ function mxp_start_html() {
 	$h .= '<h2 class="mxco-titel">&#129517; Portal</h2>';
 	$h .= mxp_bud_balken();
 	$h .= '<div class="mxp-gr"><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Was beschäftigt dich gerade?</p></div>';
-	$h .= '<div class="mxp-or"><a class="mxp-core" href="' . esc_url( $dl ) . '">Tiefen&shy;gespräch<br>starten</a>';
+	$h .= '<div class="mxp-or"><a class="mxp-core" href="' . esc_url( $dl ) . '">' . ( function_exists( 'mxdk_ok' ) && mxdk_ok() ? 'Tiefen&shy;gespräch<br>starten' : 'Frag die<br>AI-Mind' ) . '</a>';
 	foreach ( $w as $x ) {
 		$r = 41; $rad = deg2rad( $x[0] ); $lx = round( 50 + $r * sin( $rad ), 2 ); $ly = round( 50 - $r * cos( $rad ), 2 );
 		$in = '<i>' . $x[2] . '</i><span>' . esc_html( $x[3] ) . ( $x[5] ? ' &#128274;' : '' ) . '</span>';
@@ -249,7 +301,10 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 // Zugang: nur die Admin-Person. Alle anderen sehen nur den Hinweis.
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! in_array( $ans, mxp_ansichten(), true ) ) { return $x; }
-	if ( ! mxp_ok() ) { return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Portal' ) . '</h3><p>Das Portal ist ab 2027 verfügbar.</p></div>'; }
+	if ( ! mxp_ok() ) {
+		$kauf = 'publish' === get_post_status( mxp_produkt_woo() ) ? get_permalink( mxp_produkt_woo() ) : '';
+		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Portal' ) . '</h3><p>Das Portal ist der vertiefende Bereich mit AI-Mind, Wandel, Klartraum, Ruhepol und Academy. Du bekommst Zugang mit dem Matrixxer Portal.</p>' . ( $kauf ? '<p><a class="mxk-btn" href="' . esc_url( $kauf ) . '">Mehr zum Matrixxer Portal</a></p>' : '' ) . '</div>';
+	}
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && is_string( $x ) ) { return mxp_start_html(); }
 	return $x;

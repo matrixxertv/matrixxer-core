@@ -888,9 +888,13 @@ add_filter( 'mxco_oben', function ( $h, $uid ) {
 	}
 	$portal = '';
 	if ( function_exists( 'mxu_name' ) ) {
-		$offen = ( function_exists( 'mxu_aktive_reihen' ) && mxu_aktive_reihen() ) || current_user_can( 'manage_options' );
-		$in = '<span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>verfügbar ab 2027</span>';
-		$portal = $offen ? '<a class="mxco-portal" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '">' . $in . '</a>' : '<div class="mxco-portal">' . $in . '</div>';
+		$hat = function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang() : current_user_can( 'manage_options' );
+		$offen = ( function_exists( 'mxu_aktive_reihen' ) && mxu_aktive_reihen() ) || $hat;
+		// Mit Zugang führt die Leiste ins Portal, sonst zur Produktseite (Frühzugang)
+		$kauf = function_exists( 'mxp_produkt_woo' ) && 'publish' === get_post_status( mxp_produkt_woo() ) ? get_permalink( mxp_produkt_woo() ) : '';
+		$in = '<span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>' . ( $hat ? 'dein Zugang' : 'Frühzugang' ) . '</span>';
+		$ziel = $offen ? mxco_url( array( 'ansicht' => 'uebung' ) ) : $kauf;
+		$portal = $ziel ? '<a class="mxco-portal" href="' . esc_url( $ziel ) . '">' . $in . '</a>' : '<div class="mxco-portal">' . $in . '</div>';
 	}
 	return $css . $portal . $h;
 }, 5, 2 );
