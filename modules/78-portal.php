@@ -97,6 +97,39 @@ function mxp_bz_sichern() {
 	return $ids;
 }
 add_action( 'wp_loaded', 'mxp_bz_sichern', 31 );
+// Digistore24: ein Produkt (575635) mit mehreren Zahlungsplänen. Die Zahlungsplan-Nr. (payplan_id) sagt, was gekauft wurde.
+function mxp_plaene() {
+	$o = get_option( 'mxp_plan', null );
+	if ( ! is_array( $o ) ) { return array( 'paket' => '1554612', 'wissen' => '1189206', 'durchlauf' => '1556386', 'wandel' => '1554617', 'klartraum' => '1554628', 'stress' => '1554630', 'academy' => '1554615' ); }
+	return $o;
+}
+// Gibt die WooCommerce-Produkt-Nr. zurück, null = kein Portal-Produkt (normale Zuordnung gilt), 0 = Portal-Produkt, aber unbekannter Zahlungsplan
+function mxp_plan_woo( $ds_produkt, $plan ) {
+	if ( (string) $ds_produkt !== mxp_produkt_digistore() ) { return null; }
+	$plan = preg_replace( '/\D/', '', (string) $plan ); $k = '' === $plan ? false : array_search( $plan, array_map( 'strval', mxp_plaene() ), true );
+	if ( false === $k ) {
+		$l = get_option( 'mxp_plan_unbekannt', array() ); $l = is_array( $l ) ? $l : array(); array_unshift( $l, wp_date( 'j.n. H:i' ) . ' · Plan ' . ( '' === $plan ? 'leer' : $plan ) ); update_option( 'mxp_plan_unbekannt', array_slice( $l, 0, 10 ), false );
+		return 0;
+	}
+	if ( 'paket' === $k ) { return mxp_produkt_woo(); }
+	$z = get_option( 'mxp_bzprod', array() ); return (int) ( is_array( $z ) ? ( $z[ $k ]['woo'] ?? 0 ) : 0 );
+}
+// Für jeden Einzelbereich ein verstecktes WooCommerce-Produkt anlegen (damit die Bestellung entsteht und der Zugang vergeben wird)
+function mxp_woo_sichern() {
+	if ( ! class_exists( 'WC_Product_Simple' ) || '1' === (string) get_option( 'mxp_woo_ver', '' ) ) { return; }
+	$ids = mxp_bz_sichern(); $ids = is_array( $ids ) ? $ids : mxp_bz_ids(); if ( count( $ids ) < count( mxp_bereiche() ) ) { return; }
+	$preis = array( 'wissen' => '27.90', 'wandel' => '24.90', 'klartraum' => '24.90', 'durchlauf' => '21.90', 'stress' => '9.90', 'academy' => '9.90' );
+	$z = get_option( 'mxp_bzprod', array() ); $z = is_array( $z ) ? $z : array(); $map = (array) get_option( 'mxk_produkte', array() );
+	foreach ( mxp_bereiche() as $k => $b ) {
+		$w = (int) ( $z[ $k ]['woo'] ?? 0 );
+		if ( ! $w || ! wc_get_product( $w ) ) {
+			try { $pr = new WC_Product_Simple(); $pr->set_name( 'Matrixxer Portal: ' . $b[0] ); $pr->set_status( 'private' ); $pr->set_virtual( true ); $pr->set_catalog_visibility( 'hidden' ); $pr->set_regular_price( $preis[ $k ] ?? '0' ); $w = (int) $pr->save(); } catch ( \Throwable $e ) { $w = 0; }
+		}
+		if ( $w > 0 ) { $z[ $k ] = array( 'woo' => $w, 'ds' => '' ); if ( empty( $map[ $w ] ) ) { $map[ $w ] = array( (int) $ids[ $k ] ); } }
+	}
+	update_option( 'mxp_bzprod', $z, false ); update_option( 'mxk_produkte', $map, false ); update_option( 'mxp_woo_ver', '1', false );
+}
+add_action( 'wp_loaded', 'mxp_woo_sichern', 32 );
 function mxp_url( $a = 'uebung' ) { return mxco_url( array( 'ansicht' => $a ) ); }
 
 // ---------------------------------------------------------------------------
@@ -210,20 +243,20 @@ add_action( 'admin_post_mxp_bud', function () {
 		$usd = round( (float) str_replace( ',', '.', (string) ( $_POST['usd'] ?? '' ) ), 2 ); if ( $usd < 1 ) { $usd = 1; } if ( $usd > 500 ) { $usd = 500; }
 		update_option( 'mxp_bud', array( 'aktiv' => ! empty( $_POST['aktiv'] ) ? 1 : 0, 'usd' => $usd, 'test' => ! empty( $_POST['test'] ) ? 1 : 0 ), false );
 		update_option( 'mxp_spar', ! empty( $_POST['spar'] ) ? '1' : '0', false );
-		// Budget je Einzelbereich und Zuordnung Woo-Produkt / Digistore-Produkt
-		$ids = mxp_bz_sichern(); $ids = is_array( $ids ) ? $ids : mxp_bz_ids(); $caps = array(); $alt = get_option( 'mxp_bzprod', array() ); $alt = is_array( $alt ) ? $alt : array(); $neu = array();
-		$map = (array) get_option( 'mxk_produkte', array() ); $ds = get_option( 'mxds_map', array() ); $ds = is_array( $ds ) ? $ds : array();
+		// Budget je Einzelbereich, Zuordnung Woo-Produkt und Digistore-Zahlungsplan
+		$ids = mxp_bz_sichern(); $ids = is_array( $ids ) ? $ids : mxp_bz_ids(); $caps = array(); $alt = get_option( 'mxp_bzprod', array() ); $alt = is_array( $alt ) ? $alt : array(); $neu = array(); $plan = array();
+		$map = (array) get_option( 'mxk_produkte', array() );
 		foreach ( mxp_bereiche() as $k => $b ) {
 			$caps[ $k ] = max( 0.0, round( (float) str_replace( ',', '.', (string) ( $_POST['cap'][ $k ] ?? 0 ) ), 2 ) );
-			$woo = (int) ( $_POST['woo'][ $k ] ?? 0 ); $dsi = preg_replace( '/\D/', '', (string) ( $_POST['ds'][ $k ] ?? '' ) ); $bid = (int) ( $ids[ $k ] ?? 0 );
-			$ow = (int) ( $alt[ $k ]['woo'] ?? 0 ); $od = (string) ( $alt[ $k ]['ds'] ?? '' );
+			$woo = (int) ( $_POST['woo'][ $k ] ?? 0 ); $bid = (int) ( $ids[ $k ] ?? 0 ); $ow = (int) ( $alt[ $k ]['woo'] ?? 0 );
 			if ( $ow && $ow !== $woo && isset( $map[ $ow ] ) && array( $bid ) === array_map( 'intval', (array) $map[ $ow ] ) ) { unset( $map[ $ow ] ); }
-			if ( $od && $od !== $dsi && isset( $ds[ $od ] ) && (int) $ds[ $od ] === $ow ) { unset( $ds[ $od ] ); }
 			if ( $woo > 0 && $bid > 0 ) { $map[ $woo ] = array( $bid ); }
-			if ( $woo > 0 && '' !== $dsi ) { $ds[ $dsi ] = $woo; }
-			$neu[ $k ] = array( 'woo' => $woo, 'ds' => $dsi );
+			$neu[ $k ] = array( 'woo' => $woo, 'ds' => '' );
+			$plan[ $k ] = preg_replace( '/\D/', '', (string) ( $_POST['plan'][ $k ] ?? '' ) );
 		}
-		update_option( 'mxp_bud_b', $caps, false ); update_option( 'mxp_bzprod', $neu, false ); update_option( 'mxk_produkte', $map, false ); update_option( 'mxds_map', $ds, false );
+		$plan['paket'] = preg_replace( '/\D/', '', (string) ( $_POST['plan']['paket'] ?? '' ) );
+		update_option( 'mxp_plan', array_filter( $plan, 'strlen' ), false );
+		update_option( 'mxp_bud_b', $caps, false ); update_option( 'mxp_bzprod', $neu, false ); update_option( 'mxk_produkte', $map, false );
 	}
 	wp_safe_redirect( add_query_arg( 'mxp_ok', $do, $ziel ) ); exit;
 } );
@@ -237,14 +270,18 @@ function mxp_bud_admin_html() {
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="aktiv" value="1"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Budget einschalten</label>';
 	$h .= '<label style="display:block;margin:8px 0">Budget pro Person und Monat (US-Dollar) <input type="text" name="usd" inputmode="decimal" value="' . esc_attr( number_format( $e['usd'], 2, ',', '' ) ) . '" style="width:90px;margin-left:8px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label>';
 	$caps = mxp_bud_caps(); $zp = get_option( 'mxp_bzprod', array() ); $zp = is_array( $zp ) ? $zp : array();
-	$h .= '<div class="mxp-tab" style="margin:12px 0"><b>Einzelkauf je Bereich</b><p class="mxk-small" style="margin:4px 0 8px">Das Paket (WooCommerce ' . (int) mxp_produkt_woo() . ' / Digistore ' . esc_html( mxp_produkt_digistore() ) . ') öffnet alle Bereiche. Wer einzeln kauft, bekommt nur seinen Bereich und die Summe der Budgets, höchstens das Paket-Budget. Lege je Bereich ein Produkt in WooCommerce und bei Digistore an und trage die Nummern hier ein.</p>';
+	$h .= '<div class="mxp-tab" style="margin:12px 0"><b>Einzelkauf je Bereich</b><p class="mxk-small" style="margin:4px 0 8px">Das Paket (WooCommerce ' . (int) mxp_produkt_woo() . ' / Digistore ' . esc_html( mxp_produkt_digistore() ) . ') öffnet alle Bereiche. Wer einzeln kauft, bekommt nur seinen Bereich und die Summe der Budgets, höchstens das Paket-Budget. Bei Digistore gibt es ein Produkt mit mehreren Zahlungsplänen: Die Nummer des gewählten Zahlungsplans entscheidet, was gekauft wurde. Die WooCommerce-Produkte legt das Plugin selbst an.</p>';
+	$pl = mxp_plaene();
+	$h .= '<div style="margin:10px 0;padding:10px;border-radius:12px;background:#f3f0ff"><b>Gesamtpaket</b><br><label>Digistore-Zahlungsplan-Nr. <input type="text" inputmode="numeric" name="plan[paket]" value="' . esc_attr( $pl['paket'] ?? '' ) . '" style="width:110px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label></div>';
 	foreach ( mxp_bereiche() as $k => $b ) {
 		$st = 'width:92px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px';
 		$h .= '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:10px 0;padding:10px;border-radius:12px;background:#f3f0ff"><b>' . esc_html( $b[0] ) . '</b>'
 			. '<label>Budget pro Monat (US-Dollar) <input type="text" inputmode="decimal" name="cap[' . esc_attr( $k ) . ']" value="' . esc_attr( number_format( $caps[ $k ], 2, ',', '' ) ) . '" style="' . $st . '"></label>'
 			. '<label>WooCommerce-Produkt-Nr. <input type="text" inputmode="numeric" name="woo[' . esc_attr( $k ) . ']" value="' . esc_attr( ! empty( $zp[ $k ]['woo'] ) ? (int) $zp[ $k ]['woo'] : '' ) . '" style="' . $st . '"></label>'
-			. '<label>Digistore-Produkt-Nr. <input type="text" inputmode="numeric" name="ds[' . esc_attr( $k ) . ']" value="' . esc_attr( $zp[ $k ]['ds'] ?? '' ) . '" style="' . $st . '"></label></div>';
+			. '<label>Digistore-Zahlungsplan-Nr. <input type="text" inputmode="numeric" name="plan[' . esc_attr( $k ) . ']" value="' . esc_attr( $pl[ $k ] ?? '' ) . '" style="width:110px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label></div>';
 	}
+	$un = get_option( 'mxp_plan_unbekannt', array() );
+	if ( is_array( $un ) && $un ) { $h .= '<p class="mxk-small" style="margin:8px 0;padding:10px;border-radius:10px;background:#fff3e0;color:#8a5a00"><b>Achtung:</b> Käufe mit unbekanntem Zahlungsplan wurden nicht freigeschaltet: ' . esc_html( implode( ' | ', array_slice( $un, 0, 5 ) ) ) . '</p>'; }
 	$h .= '</div>';
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="test" value="1"' . ( $e['test'] ? ' checked' : '' ) . '> Auch für mich als Admin prüfen (zum Testen)</label>';
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="spar" value="1"' . ( mxp_spar_an() ? ' checked' : '' ) . '> Sparmodus (bessere Zwischenspeicherung, senkt die KI-Kosten)</label>';

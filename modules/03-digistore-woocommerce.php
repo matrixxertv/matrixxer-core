@@ -143,6 +143,12 @@ function matrixxer_digistore_create_woo_order( WP_REST_Request $request ) {
 		return new WP_REST_Response( array( 'success' => true, 'skipped' => true, 'message' => 'Keine gueltige E-Mail in der Anfrage, uebersprungen.' ), 200 );
 	}
 
+	// Matrixxer Portal: ein Digistore-Produkt, mehrere Zahlungspläne (payplan_id) -> je Plan ein WooCommerce-Produkt
+	if ( function_exists( 'mxp_plan_woo' ) ) {
+		$pw = mxp_plan_woo( $product_id, (string) $request->get_param( 'payplan_id' ) );
+		if ( 0 === $pw ) { return new WP_REST_Response( array( 'success' => true, 'skipped' => true, 'message' => 'Portal: Zahlungsplan nicht zugeordnet, nichts freigeschaltet.' ), 200 ); }
+		if ( null !== $pw ) { $product_to_wc_map[ $product_id ] = $pw; }
+	}
 	if ( empty( $product_id ) || ! isset( $product_to_wc_map[ $product_id ] ) ) {
 		return new WP_REST_Response( array( 'success' => true, 'skipped' => true, 'message' => 'Produkt-ID nicht in der WooCommerce-Zuordnung, uebersprungen.' ), 200 );
 	}
