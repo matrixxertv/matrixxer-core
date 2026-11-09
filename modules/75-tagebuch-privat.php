@@ -2649,6 +2649,59 @@ function mxtb_traum_status( $d ) {
 	return array( 'traum', $t );
 }
 // Zyklus-Kachel: in klare Bereiche gegliedert
+// Zyklus: Ein-Tipp-Knöpfe oben (tragen immer den heutigen Tag ein, unabhängig vom gerade angezeigten Tag)
+function mxtb_zyk_schnell_html( $s ) {
+	$heute = wp_date( 'Y-m-d' );
+	$def = array(
+		'start' => array( '🩸', 'Periode jetzt eintragen', 'zyk', 'Periode heute eingetragen' ),
+		'ov'    => array( '🌸', 'Eisprung jetzt eintragen', 'ov', 'Eisprung heute eingetragen' ),
+		'ende'  => array( '✔️', 'Ende der Periode eintragen', 'pe', 'Ende heute eingetragen' ),
+	);
+	$b = '';
+	foreach ( $def as $k => $v ) {
+		$da = in_array( $heute, (array) ( $s[ $v[2] ] ?? array() ), true );
+		$b .= '<button type="button" class="mxtb-zq' . ( $da ? ' da' : '' ) . '" data-zq="' . esc_attr( $k ) . '"><span class="ic">' . $v[0] . '</span><span class="tx">'
+			. esc_html( $da ? $v[3] : $v[1] ) . '</span>' . ( $da ? '<span class="ok">✓</span>' : '' ) . '</button>';
+	}
+	$css = '<style>.mxtb .mxtb-zqw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mxtb .mxtb-zq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 6px;border-radius:16px;border:1px solid #b9a6f5;background:#fff;color:#2b1b6e;font:inherit;font-weight:600;font-size:14px;line-height:1.25;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(60,30,140,.10)}.mxtb .mxtb-zq .ic{font-size:24px;line-height:1}.mxtb .mxtb-zq.da{background:#efe9ff;border-color:#7b5be0}.mxtb .mxtb-zq .ok{font-size:13px;color:#4a2fb8}.mxtb .mxtb-zq[disabled]{opacity:.6}@media(max-width:560px){.mxtb .mxtb-zqw{grid-template-columns:1fr}.mxtb .mxtb-zq{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px;text-align:left}}</style>';
+	$js = '<script>(function(){if(window.mxtbZq)return;window.mxtbZq=1;document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".mxtb-zq");if(!b||!window.fetch||!window.FormData)return;e.preventDefault();var f=document.getElementById("mxtb-form");if(!f)return;var fd=new FormData();fd.set("action","mxtb_zyk_jetzt");fd.set("_wpnonce",f.querySelector("[name=_wpnonce]").value);fd.set("zq",b.getAttribute("data-zq"));b.disabled=true;fetch(f.action,{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){location.href=r.url||location.href}).catch(function(){b.disabled=false})})})();</script>';
+	return '<div class="mxtb-zk"><h4>⚡ Schnell eintragen</h4><div class="mxtb-zqw">' . $b . '</div><p class="mxk-small" style="margin:8px 0 0">Gilt immer für heute. Frühere Tage trägst du unten ein.</p></div>' . $css . $js;
+}
+add_action( 'admin_post_mxtb_zyk_jetzt', function () {
+	mxtb_post_ok(); $s = mxtb_set(); $d = wp_date( 'Y-m-d' );
+	$map = array( 'start' => 'zyk', 'ov' => 'ov', 'ende' => 'pe' ); $zq = sanitize_key( wp_unslash( $_POST['zq'] ?? '' ) );
+	if ( isset( $map[ $zq ] ) && mxtb_ein( 'zyklus', $s ) ) {
+		$k = $map[ $zq ]; $z = (array) $s[ $k ]; $z[] = $d; sort( $z ); $s[ $k ] = array_values( array_unique( $z ) ); mxtb_set_save( $s );
+	}
+	mxtb_back( array( 'd' => $d, 'tm' => 'ok', 'p' => 'zyklus' ) );
+} );
+// Mondphase: Alter, Beleuchtung, nächste Voll- und Neumond-Tage
+function mxtb_mond_info( $tag ) {
+	$t = strtotime( $tag . ' 12:00:00 UTC' ); if ( ! $t ) { return null; }
+	$syn = 29.530588853; $p = fmod( ( $t - 947182440 ) / 86400, $syn ); if ( $p < 0 ) { $p += $syn; }
+	$f = $p / $syn; $i = (int) floor( $f * 8 + 0.5 ) % 8;
+	$n = array( 'Neumond', 'Zunehmende Sichel', 'Erstes Viertel', 'Zunehmender Mond', 'Vollmond', 'Abnehmender Mond', 'Letztes Viertel', 'Abnehmende Sichel' );
+	$bis_voll = fmod( $syn / 2 - $p + $syn, $syn ); $bis_neu = fmod( $syn - $p, $syn );
+	return array( 'f' => $f, 'name' => $n[ $i ], 'hell' => (int) round( ( 1 - cos( 2 * M_PI * $f ) ) / 2 * 100 ), 'alter' => (int) floor( $p ) + 1,
+		'voll' => (int) round( $bis_voll ), 'neu' => (int) round( $bis_neu ), 't' => $t );
+}
+function mxtb_mond_svg( $f ) {
+	$r = 50; $c = 60; $w = 2 * M_PI * $f; $rx = round( $r * abs( cos( $w ) ), 2 );
+	$wax = $f < 0.5; $cres = cos( $w ) > 0;
+	$s1 = $wax ? 1 : 0; $s2 = $wax ? ( $cres ? 0 : 1 ) : ( $cres ? 1 : 0 );
+	$lit = '<path d="M' . $c . ' ' . ( $c - $r ) . ' A' . $r . ' ' . $r . ' 0 0 ' . $s1 . ' ' . $c . ' ' . ( $c + $r ) . ' A' . $rx . ' ' . $r . ' 0 0 ' . $s2 . ' ' . $c . ' ' . ( $c - $r ) . ' Z" fill="#f6efc8"/>';
+	return '<svg viewBox="0 0 120 120" width="110" height="110" role="img" aria-label="Mondphase"><defs><radialGradient id="mxmg" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#3b3170"/><stop offset="1" stop-color="#1c1640"/></radialGradient></defs>'
+		. '<circle cx="' . $c . '" cy="' . $c . '" r="' . $r . '" fill="url(#mxmg)"/>' . $lit . '<circle cx="' . $c . '" cy="' . $c . '" r="' . $r . '" fill="none" stroke="#b9a6f5" stroke-width="1.5"/></svg>';
+}
+function mxtb_mond_karte( $d ) {
+	$m = mxtb_mond_info( $d ); if ( ! $m ) { return ''; }
+	$dat = function ( $tage ) use ( $m ) { return wp_date( 'j. n.', $m['t'] + $tage * 86400 ); };
+	$wo = function ( $n ) { return 0 === $n ? 'heute' : ( 1 === $n ? 'morgen' : 'in ' . $n . ' Tagen' ); };
+	$x = '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center"><div style="flex:0 0 auto">' . mxtb_mond_svg( $m['f'] ) . '</div><div style="flex:1 1 180px;min-width:160px">'
+		. '<p style="margin:0 0 4px;font-size:17px"><b>' . esc_html( $m['name'] ) . '</b></p><p style="margin:0 0 4px">' . (int) $m['hell'] . ' % beleuchtet · Mondtag ' . (int) $m['alter'] . ' von 30</p>'
+		. '<p class="mxk-small" style="margin:0">🌕 Vollmond ' . esc_html( $wo( $m['voll'] ) ) . ' (' . esc_html( $dat( $m['voll'] ) ) . ')<br>🌑 Neumond ' . esc_html( $wo( $m['neu'] ) ) . ' (' . esc_html( $dat( $m['neu'] ) ) . ')</p></div></div>';
+	return '<div class="mxtb-zk"><h4>🌙 Mondphase</h4>' . $x . '</div>';
+}
 function mxtb_zyklus_pane( $d, $s ) {
 	$ph = mxtb_phase( $d, $s ); $info = mxtb_phase_info(); $pn = mxtb_phasen(); $i = $ph ? ( $info[ $ph['phase'] ] ?? null ) : null;
 	$karte = function ( $titel, $inhalt ) { return '' === $inhalt ? '' : '<div class="mxtb-zk"><h4>' . $titel . '</h4>' . $inhalt . '</div>'; };
@@ -2657,7 +2710,9 @@ function mxtb_zyklus_pane( $d, $s ) {
 			. '><span>' . $l . '</span></label>';
 	};
 	$o = '<style>.mxtb .mxtb-zk{background:rgba(255,255,255,.7);border:1px solid #b9a6f5;border-radius:18px;padding:12px 14px;margin:0 0 14px;box-shadow:0 2px 6px rgba(60,30,140,.10)}.mxtb .mxtb-zk h4{margin:0 0 8px;font-size:15px;color:#2b1b6e}.mxtb .mxtb-zk p{margin:0 0 8px}</style>';
-	$o .= $karte( '✏️ Heute eintragen', '<div class="mxtb-ch mxtb-3">' . $ck( 'zyk_start', 'Periode gestartet', 'zyk' )
+	$o .= mxtb_zyk_schnell_html( $s );
+	$o .= mxtb_mond_karte( $d );
+	$o .= $karte( '✏️ Eintragen für den gewählten Tag', '<div class="mxtb-ch mxtb-3">' . $ck( 'zyk_start', 'Periode gestartet', 'zyk' )
 		. $ck( 'zyk_ende', 'Periode vorbei', 'pe' ) . $ck( 'zyk_ov', 'Eisprung', 'ov' ) . '</div><div class="mxtb-ch mxtb-3">'
 		. $ck( 'zyk_in', 'Intim gewesen', 'in' ) . '</div>' . ( $ph ? '' : '<p class="mxk-small">Trage den ersten Tag deiner Periode ein, dann erscheinen Zyklustag, Phase und Anregungen.</p>' ) );
 	if ( $ph ) {
