@@ -676,6 +676,8 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 	$s = get_option( 'ytab_settings', array() ); $key = is_array( $s ) && ! empty( $s['claude_api_key'] ) ? $s['claude_api_key'] : '';
 	if ( '' === $key && defined( 'MX_CLAUDE_API_KEY' ) ) { $key = trim( (string) MX_CLAUDE_API_KEY ); }
 	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Matrixxer Core → Zugangsdaten, oder YouTube-Beiträge → Keys & Verbindung).' ); }
+	// Messung: Grösse und Art der Eingabe (für den Kosten-Bereich im Portal)
+	$m_kind = is_array( $system ) ? 'chat' : 'neben'; $m_fix = is_array( $system ) ? (string) ( $system[0] ?? '' ) : (string) $system; $m_var = is_array( $system ) ? trim( (string) ( $system[1] ?? '' ) ) : '';
 	// Prompt-Caching: wird $system als Liste uebergeben (array( gleichbleibender Teil, wechselnder Teil wie Uhrzeit )), liest die API den gleichbleibenden Teil
 	// und den bisherigen Gespraechsverlauf zum Bruchteil des Preises aus dem Zwischenspeicher (5 Minuten, wird bei jeder Nachricht verlaengert)
 	if ( is_array( $system ) ) {
@@ -709,6 +711,7 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 	$code = (int) wp_remote_retrieve_response_code( $res ); $b = json_decode( wp_remote_retrieve_body( $res ), true );
 	if ( 200 !== $code ) { return array( false, 'Claude antwortete mit HTTP ' . $code . ': ' . ( $b['error']['message'] ?? '' ) ); }
 	if ( function_exists( 'mxp_kosten_log' ) && ! empty( $b['usage'] ) ) { mxp_kosten_log( $tag, (array) $b['usage'] ); }
+	if ( function_exists( 'mxp_ein_log' ) && ! empty( $b['usage'] ) ) { mxp_ein_log( $tag, $m_kind, mb_strlen( $m_fix ), mb_strlen( $m_var ), mb_strlen( (string) wp_json_encode( $messages ) ), (array) $b['usage'], md5( $m_fix ) ); }
 	if ( 'max_tokens' === ( $b['stop_reason'] ?? '' ) ) { update_option( 'mxw_abgeschnitten', array( 'n' => 1 + (int) ( get_option( 'mxw_abgeschnitten' )['n'] ?? 0 ), 'tag' => $tag, 'ts' => time(), 'max' => (int) $max, 'out' => (int) ( $b['usage']['output_tokens'] ?? 0 ) ), false ); }
 	foreach ( (array) ( $b['content'] ?? array() ) as $blk ) {
 		if ( 'text' === ( $blk['type'] ?? '' ) ) {

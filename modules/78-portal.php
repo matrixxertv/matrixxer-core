@@ -155,6 +155,41 @@ function mxp_kosten_log( $tag, $u ) {
 	if ( function_exists( 'mxp_bud_zaehlen' ) ) { mxp_bud_zaehlen( $tag, $d ); }
 	if ( function_exists( 'mxp_cstat' ) ) { mxp_cstat( $tag, $d ); }
 }
+// Messung der Eingabe je Bereich und Art (chat = Antwort im Gespräch, neben = Hintergrund wie Gedächtnis-Update):
+// Anzahl, Zeichen Systemtext fest / Stand-Block / Verlauf, Token (Eingabe, Ausgabe, Speicher gelesen, Speicher geschrieben), Pausen über 5 Minuten, erste Antwort, geänderter fester Text
+function mxp_ein_log( $tag, $kind, $lf, $lv, $lm, $u, $hash = '' ) {
+	$tag = sanitize_key( $tag ); if ( '' === $tag ) { return; }
+	$o = get_option( 'mxp_ein', array() ); $o = is_array( $o ) ? $o : array();
+	$x = $o[ $tag ][ $kind ] ?? array_fill( 0, 11, 0 );
+	$x[0]++; $x[1] += (int) $lf; $x[2] += (int) $lv; $x[3] += (int) $lm;
+	$x[4] += (int) ( $u['input_tokens'] ?? 0 ); $x[5] += (int) ( $u['output_tokens'] ?? 0 ); $x[6] += (int) ( $u['cache_read_input_tokens'] ?? 0 ); $x[7] += (int) ( $u['cache_creation_input_tokens'] ?? 0 );
+	$uid = get_current_user_id();
+	if ( 'chat' === $kind && $uid > 0 ) {
+		$lc = get_user_meta( $uid, 'mxp_lc', true ); $lc = is_array( $lc ) ? $lc : array(); $alt = $lc[ $tag ] ?? array( 0, '' ); $now = time();
+		if ( (int) $alt[0] < 1 ) { $x[9]++; } elseif ( $now - (int) $alt[0] > 300 ) { $x[8]++; }
+		if ( (int) $alt[0] > 0 && '' !== $hash && (string) $alt[1] !== $hash ) { $x[10]++; }
+		$lc[ $tag ] = array( $now, $hash ); update_user_meta( $uid, 'mxp_lc', $lc );
+	}
+	$o[ $tag ][ $kind ] = $x; if ( ! isset( $o['seit'] ) ) { $o['seit'] = wp_date( 'Y-m-d' ); }
+	update_option( 'mxp_ein', $o, false );
+}
+function mxp_ein_html() {
+	$o = get_option( 'mxp_ein', array() ); if ( ! is_array( $o ) || count( $o ) < 1 ) { return '<div class="mxp-tab"><b>Eingabe pro Antwort</b><p class="mxk-small" style="margin:6px 0 0">Noch keine Messwerte. Sie erscheinen nach den nächsten KI-Antworten.</p></div>'; }
+	$nm = mxp_tags(); $kn = array( 'chat' => 'Antwort im Gespräch', 'neben' => 'Hintergrund (z. B. Gedächtnis)' );
+	$h = '<div class="mxp-tab"><b>Eingabe pro Antwort (gemessen' . ( ! empty( $o['seit'] ) ? ' seit ' . esc_html( date_i18n( 'j. F', strtotime( $o['seit'] . ' 12:00' ) ) ) : '' ) . ')</b>';
+	foreach ( array( 'wandel', 'klartraum', 'durchlauf', 'wissen' ) as $t ) {
+		foreach ( array( 'chat', 'neben' ) as $k ) {
+			$x = $o[ $t ][ $k ] ?? null; if ( ! is_array( $x ) || $x[0] < 1 ) { continue; }
+			$n = $x[0]; $ein = $x[4] + $x[6] + $x[7]; $tok = function ( $z ) use ( $n ) { return (int) round( $z / $n ); };
+			$kost = mxp_betrag( array( $x[4], $x[5], $x[6], $x[7] ) ) / $n;
+			$h .= '<div class="mxp-z" style="grid-template-columns:minmax(0,1fr)"><span><b>' . esc_html( ( $nm[ $t ] ?? $t ) . ' · ' . $kn[ $k ] ) . '</b> · ' . (int) $n . ' Antworten · Ø ' . esc_html( mxp_usd( $kost ) ) . '<br><small style="opacity:.8">Eingabe Ø ' . number_format( $tok( $ein ), 0, ',', '.' ) . ' Token: '
+				. ( $ein > 0 ? round( 100 * $x[6] / $ein ) : 0 ) . ' % aus dem Speicher gelesen, ' . ( $ein > 0 ? round( 100 * $x[7] / $ein ) : 0 ) . ' % neu im Speicher abgelegt, ' . ( $ein > 0 ? round( 100 * $x[4] / $ein ) : 0 ) . ' % ohne Speicher · Ausgabe Ø ' . $tok( $x[5] ) . ' Token<br>'
+				. 'Größe (ca. Token): fester Text ' . number_format( (int) round( $x[1] / $n / 3.3 ), 0, ',', '.' ) . ', Stand-Block ' . number_format( (int) round( $x[2] / $n / 3.3 ), 0, ',', '.' ) . ', Verlauf ' . number_format( (int) round( $x[3] / $n / 3.3 ), 0, ',', '.' )
+				. ( 'chat' === $k ? '<br>Pause über 5 Minuten vor der Antwort: ' . (int) $x[8] . ' von ' . (int) $n . ' · fester Text hat sich geändert: ' . (int) $x[10] . ' von ' . (int) $n : '' ) . '</small></span></div>';
+		}
+	}
+	return $h . '<p class="mxk-small" style="margin:6px 0 0">Der feste Text steht vorn und kann zwischengespeichert werden. Ändert er sich zwischen zwei Antworten, wird er jedes Mal neu bezahlt. Nach 5 Minuten Pause ist der Speicher abgelaufen.</p></div>';
+}
 // Sparmodus: wechselnder Kontext steht hinter dem Gespraech, damit der Verlauf zwischengespeichert werden kann (standardmaessig an)
 function mxp_spar_an() { return '0' !== (string) get_option( 'mxp_spar', '1' ); }
 // Messung: Kosten und Zwischenspeicher-Anteil getrennt fuer "mit Sparmodus" (ab Einfuehrung), der Rest ("bisher") ergibt sich aus dem Gesamtzaehler
@@ -322,6 +357,7 @@ function mxp_kosten_html() {
 	$seit = isset( $o['seit'] ) ? date_i18n( 'j. F Y', strtotime( $o['seit'] . ' 12:00' ) ) : 'jetzt';
 	// Preisgrundlage: Kosten je Tiefengespräch und je Ruhepol-Antwort
 	$dl = (int) get_option( 'mxdl_starts', 0 ); $dg = $o['gesamt']['durchlauf'] ?? $leer; $rg = $o['gesamt']['stress'] ?? $leer;
+	$h .= mxp_ein_html();
 	$h .= '<div class="mxp-tab"><b>Als Preisgrundlage</b>';
 	$h .= '<div class="mxp-z"><span>Tiefengespräch: Ø pro Start</span><span></span><span>' . ( $dl > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dl ) ) : 'noch keine Daten' ) . '</span><span>' . $dl . '</span></div>';
 	$h .= '<div class="mxp-z"><span>Tiefengespräch: Ø pro KI-Antwort</span><span></span><span>' . ( $dg[4] > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dg[4] ) ) : 'noch keine Daten' ) . '</span><span>' . (int) $dg[4] . '</span></div>';
