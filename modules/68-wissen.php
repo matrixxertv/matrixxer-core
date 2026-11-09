@@ -12,7 +12,7 @@ function mxw_t() { global $wpdb; return $wpdb->prefix . 'mxw_chunk'; }
 function mxw_set( $k, $d = '' ) { $s = get_option( 'mxw_einst', array() ); return is_array( $s ) && isset( $s[ $k ] ) ? $s[ $k ] : $d; }
 function mxw_darf() {
 	if ( ! is_user_logged_in() ) { return false; }
-	return function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang() : current_user_can( 'manage_options' ); // Wissens-KI: Admin-Person und alle mit Portal-Zugang (Kauf)
+	return function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang( 'wissen' ) : current_user_can( 'manage_options' ); // Wissens-KI: Admin-Person und alle mit Portal-Zugang (Kauf)
 }
 
 // ---------------------------------------------------------------------------

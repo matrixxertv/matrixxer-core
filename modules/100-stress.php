@@ -14,7 +14,7 @@ require_once dirname( __DIR__ ) . '/data/stress-bereiche.php';
 require_once dirname( __DIR__ ) . '/data/stress-nerven.php';
 
 function mxst_sichtbar() {
-	return is_user_logged_in() && ( function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang() : current_user_can( 'manage_options' ) );
+	return is_user_logged_in() && ( function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang( 'stress' ) : current_user_can( 'manage_options' ) );
 } // Ruhepol: Admin-Person und alle mit Portal-Zugang (Kauf)
 // Entfernte Powermoves (nicht fordernd genug) werden in bestehenden Plänen durch passende neue ersetzt
 function mxst_pm_ersatz() {

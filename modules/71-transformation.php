@@ -2,7 +2,7 @@
 /* Matrixxer Core – Modul: Transformation (nur Admin) – persönliche Arbeit an Ego, Glaubenssätzen, Ängsten und Kindheitsthemen */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxtf_ok() { return is_user_logged_in() && ( function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang() : current_user_can( 'manage_options' ) ); } // Portal-Zugang (Kauf) oder Admin
+function mxtf_ok() { return is_user_logged_in() && ( function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang( 'wandel' ) : current_user_can( 'manage_options' ) ); } // Portal-Zugang (Kauf) oder Admin
 function mxtf_url( $a = array() ) { return mxco_url( array_merge( array( 'ansicht' => 'transformation' ), $a ) ); }
 
 // Bereiche und Unterthemen: Titel => Impuls (kurze Einstiegsfrage)

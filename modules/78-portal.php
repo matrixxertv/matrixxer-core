@@ -14,14 +14,41 @@ defined( 'ABSPATH' ) || exit;
 function mxp_produkt_woo() { return 38790; }
 function mxp_produkt_digistore() { return '575635'; }
 function mxp_bereich_id() { return (int) get_option( 'mxp_bereich', 0 ); }
-function mxp_hat_zugang( $uid = 0 ) {
+// Die sechs Bereiche: Schlüssel => array( Name, Standard-Budget in US-Dollar pro Person und Monat bei Einzelkauf )
+function mxp_bereiche() {
+	return array(
+		'wissen'    => array( 'AI-Mind', 4.0 ),
+		'wandel'    => array( 'Wandel mit Alma', 10.0 ),
+		'klartraum' => array( 'Klartraum mit Luna', 5.0 ),
+		'durchlauf' => array( 'Tiefengespräch', 10.0 ),
+		'stress'    => array( 'Ruhepol', 2.0 ),
+		'academy'   => array( 'Academy', 0.0 ),
+	);
+}
+// Schlüssel => ID des Mitgliederbereichs (Beitrag mx_bereich) je Einzelbereich
+function mxp_bz_ids() { $o = get_option( 'mxp_bz', array() ); return is_array( $o ) ? $o : array(); }
+// Zugang: Admin, Paket (alle Bereiche) oder der einzeln gekaufte Bereich. $key leer = irgendein Bereich.
+function mxp_hat_zugang( $key = '', $uid = 0 ) {
 	static $c = array();
-	$uid = (int) ( $uid ?: get_current_user_id() );
+	if ( is_int( $key ) ) { $uid = $key; $key = ''; }
+	$key = (string) $key; $uid = (int) ( $uid ?: get_current_user_id() );
 	if ( $uid < 1 ) { return false; }
-	if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	$ck = $uid . '|' . $key; if ( isset( $c[ $ck ] ) ) { return $c[ $ck ]; }
 	$ok = user_can( $uid, 'manage_options' );
-	if ( ! $ok ) { $b = mxp_bereich_id(); $ok = $b > 0 && function_exists( 'mxk_has_access' ) && mxk_has_access( $b, $uid ); }
-	return $c[ $uid ] = (bool) $ok;
+	if ( ! $ok && function_exists( 'mxk_has_access' ) ) {
+		$b = mxp_bereich_id(); $ok = $b > 0 && mxk_has_access( $b, $uid );
+		if ( ! $ok ) {
+			$ids = mxp_bz_ids(); $keys = '' === $key ? array_keys( mxp_bereiche() ) : array( $key );
+			foreach ( $keys as $k ) { $id = (int) ( $ids[ $k ] ?? 0 ); if ( $id > 0 && mxk_has_access( $id, $uid ) ) { $ok = true; break; } }
+		}
+	}
+	return $c[ $ck ] = (bool) $ok;
+}
+// Hat die Person das ganze Paket (oder ist Admin)?
+function mxp_hat_paket( $uid = 0 ) {
+	$uid = (int) ( $uid ?: get_current_user_id() ); if ( $uid < 1 ) { return false; }
+	if ( user_can( $uid, 'manage_options' ) ) { return true; }
+	$b = mxp_bereich_id(); return $b > 0 && function_exists( 'mxk_has_access' ) && mxk_has_access( $b, $uid );
 }
 function mxp_ok() { return is_user_logged_in() && mxp_hat_zugang(); }
 function mxp_ansichten() { return array( 'uebung', 'transformation', 'klartraum', 'wissen' ); }
@@ -55,6 +82,21 @@ add_action( 'wp_loaded', function () {
 	}
 	update_option( 'mxp_zugang_ver', '1', false );
 }, 30 );
+// Einzelbereiche als Mitgliederbereiche anlegen (einmalig je Bereich); Zuordnung zu Produkten steht im Kosten-Bereich
+function mxp_bz_sichern() {
+	if ( ! post_type_exists( 'mx_bereich' ) ) { return; }
+	$ids = mxp_bz_ids(); $neu = false;
+	foreach ( mxp_bereiche() as $k => $b ) {
+		$id = (int) ( $ids[ $k ] ?? 0 ); if ( $id > 0 && 'mx_bereich' === get_post_type( $id ) ) { continue; }
+		$link = function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'uebung' ) ) : home_url( '/community/' );
+		$n = wp_insert_post( array( 'post_type' => 'mx_bereich', 'post_status' => 'publish', 'post_title' => 'Portal: ' . $b[0], 'post_name' => 'portal-' . $k,
+			'post_content' => '<p>Dein Zugang zu ' . esc_html( $b[0] ) . ' ist aktiv.</p><p><a class="mxk-btn" href="' . esc_url( $link ) . '">Zum Portal</a></p>' ), true );
+		if ( ! is_wp_error( $n ) && $n ) { $ids[ $k ] = (int) $n; $neu = true; }
+	}
+	if ( $neu ) { update_option( 'mxp_bz', $ids, false ); }
+	return $ids;
+}
+add_action( 'wp_loaded', 'mxp_bz_sichern', 31 );
 function mxp_url( $a = 'uebung' ) { return mxco_url( array( 'ansicht' => $a ) ); }
 
 // ---------------------------------------------------------------------------
@@ -107,8 +149,22 @@ function mxp_bud_tags() { return array( 'wissen', 'wandel', 'klartraum', 'stress
 function mxp_bud_einst() {
 	$e = get_option( 'mxp_bud', null );
 	// Noch nie gespeichert: das Budget ist von Anfang an eingeschaltet (Schutz vor unbegrenzten KI-Kosten, sobald Käufer das Portal nutzen)
-	if ( ! is_array( $e ) ) { return array( 'aktiv' => 1, 'usd' => 15.0, 'test' => 0 ); }
-	return array( 'aktiv' => ! empty( $e['aktiv'] ) ? 1 : 0, 'usd' => isset( $e['usd'] ) && (float) $e['usd'] > 0 ? (float) $e['usd'] : 15.0, 'test' => ! empty( $e['test'] ) ? 1 : 0 ); }
+	if ( ! is_array( $e ) ) { return array( 'aktiv' => 1, 'usd' => 20.0, 'test' => 0 ); }
+	return array( 'aktiv' => ! empty( $e['aktiv'] ) ? 1 : 0, 'usd' => isset( $e['usd'] ) && (float) $e['usd'] > 0 ? (float) $e['usd'] : 20.0, 'test' => ! empty( $e['test'] ) ? 1 : 0 ); }
+// Budget je Bereich bei Einzelkauf (US-Dollar pro Monat); gespeichert oder Standard
+function mxp_bud_caps() {
+	$o = get_option( 'mxp_bud_b', array() ); $o = is_array( $o ) ? $o : array(); $r = array();
+	foreach ( mxp_bereiche() as $k => $b ) { $r[ $k ] = isset( $o[ $k ] ) ? max( 0.0, (float) $o[ $k ] ) : (float) $b[1]; }
+	return $r;
+}
+// Monatsbudget dieser Person: Paket/Admin = gemeinsames Budget, Einzelkauf = Summe der Budgets der gekauften Bereiche (höchstens das Paket-Budget)
+function mxp_bud_limit( $uid = 0 ) {
+	$uid = (int) ( $uid ?: get_current_user_id() ); $e = mxp_bud_einst();
+	if ( mxp_hat_paket( $uid ) ) { return (float) $e['usd']; }
+	$caps = mxp_bud_caps(); $sum = 0.0;
+	foreach ( mxp_bz_ids() as $k => $id ) { if ( (int) $id > 0 && function_exists( 'mxk_has_access' ) && mxk_has_access( (int) $id, $uid ) ) { $sum += (float) ( $caps[ $k ] ?? 0 ); } }
+	return min( $sum, (float) $e['usd'] );
+}
 function mxp_bud_gilt( $uid = 0 ) {
 	$uid = $uid ?: get_current_user_id(); if ( $uid < 1 ) { return false; }
 	$e = mxp_bud_einst(); if ( ! $e['aktiv'] ) { return false; }
@@ -127,7 +183,7 @@ function mxp_bud_zaehlen( $tag, $d ) {
 // Leer = die KI darf antworten. Sonst der Text fuer die Person.
 function mxp_bud_pruefen( $tag ) {
 	if ( ! in_array( $tag, mxp_bud_tags(), true ) || ! mxp_bud_gilt() ) { return ''; }
-	$e = mxp_bud_einst(); if ( mxp_bud_verbrauch( get_current_user_id() ) < $e['usd'] ) { return ''; }
+	$e = mxp_bud_einst(); if ( mxp_bud_verbrauch( get_current_user_id() ) < mxp_bud_limit( get_current_user_id() ) ) { return ''; }
 	$next = date_i18n( 'j. F', strtotime( 'first day of next month', current_time( 'timestamp' ) ) );
 	return 'Deine Gesprächszeit für diesen Monat ist aufgebraucht. Am ' . $next . ' geht es weiter. Alles bisher Festgehaltene ist gespeichert.';
 }
@@ -135,14 +191,14 @@ function mxp_bud_balken() {
 	if ( ! is_user_logged_in() ) { return ''; }
 	$uid = get_current_user_id(); $adm = user_can( $uid, 'manage_options' ); $e = mxp_bud_einst();
 	if ( ! $adm && ! $e['aktiv'] ) { return ''; }
-	$gilt = mxp_bud_gilt( $uid ); $used = mxp_bud_verbrauch( $uid ); $pct = $e['usd'] > 0 ? min( 100, max( 0, round( $used / $e['usd'] * 100 ) ) ) : 0; $rest = 100 - $pct;
+	$gilt = mxp_bud_gilt( $uid ); $used = mxp_bud_verbrauch( $uid ); $lim = mxp_bud_limit( $uid ); $pct = $lim > 0 ? min( 100, max( 0, round( $used / $lim * 100 ) ) ) : 0; $rest = 100 - $pct;
 	$farbe = $rest <= 10 ? '#d64545' : ( $rest <= 30 ? '#e0a02b' : '#4caf7d' );
 	$next = date_i18n( 'j. F', strtotime( 'first day of next month', current_time( 'timestamp' ) ) );
 	$h = '<style>.mxp-bud{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#f3f0ff;border:1px solid #d9d0ff;color:#241a4d}.mxp-bud b{font-size:14px}.mxp-bud small{display:block;margin-top:4px;font-size:12.5px;opacity:.8}.mxp-bud .ba{height:9px;border-radius:99px;background:#e1dbf7;margin-top:7px;overflow:hidden}.mxp-bud .ba i{display:block;height:100%;border-radius:99px}</style>';
 	$h .= '<div class="mxp-bud"><b>💬 Deine Gesprächszeit diesen Monat: noch ' . (int) $rest . ' %</b><div class="ba"><i style="width:' . (int) $rest . '%;background:' . $farbe . '"></i></div>';
 	if ( $gilt && $rest <= 10 ) { $h .= '<small>Deine Gesprächszeit ist fast aufgebraucht. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
 	elseif ( $gilt ) { $h .= '<small>Gilt gemeinsam für alle Portal-Bereiche. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
-	if ( $adm ) { $h .= '<small>' . ( $e['aktiv'] && $e['test'] ? 'Test für dich aktiv' : ( $e['aktiv'] ? 'Als Administratorin hast du kein Limit' : 'Vorschau, das Budget ist noch ausgeschaltet' ) ) . ' · verbraucht ' . esc_html( mxp_usd( $used ) ) . ' von ' . esc_html( mxp_usd( $e['usd'] ) ) . '</small>'; }
+	if ( $adm ) { $h .= '<small>' . ( $e['aktiv'] && $e['test'] ? 'Test für dich aktiv' : ( $e['aktiv'] ? 'Als Administratorin hast du kein Limit' : 'Vorschau, das Budget ist noch ausgeschaltet' ) ) . ' · verbraucht ' . esc_html( mxp_usd( $used ) ) . ' von ' . esc_html( mxp_usd( $lim ) ) . '</small>'; }
 	return $h . '</div>';
 }
 // Speichern per normalem Formular (funktioniert ohne JavaScript, auch in der App)
@@ -154,6 +210,20 @@ add_action( 'admin_post_mxp_bud', function () {
 		$usd = round( (float) str_replace( ',', '.', (string) ( $_POST['usd'] ?? '' ) ), 2 ); if ( $usd < 1 ) { $usd = 1; } if ( $usd > 500 ) { $usd = 500; }
 		update_option( 'mxp_bud', array( 'aktiv' => ! empty( $_POST['aktiv'] ) ? 1 : 0, 'usd' => $usd, 'test' => ! empty( $_POST['test'] ) ? 1 : 0 ), false );
 		update_option( 'mxp_spar', ! empty( $_POST['spar'] ) ? '1' : '0', false );
+		// Budget je Einzelbereich und Zuordnung Woo-Produkt / Digistore-Produkt
+		$ids = mxp_bz_sichern(); $ids = is_array( $ids ) ? $ids : mxp_bz_ids(); $caps = array(); $alt = get_option( 'mxp_bzprod', array() ); $alt = is_array( $alt ) ? $alt : array(); $neu = array();
+		$map = (array) get_option( 'mxk_produkte', array() ); $ds = get_option( 'mxds_map', array() ); $ds = is_array( $ds ) ? $ds : array();
+		foreach ( mxp_bereiche() as $k => $b ) {
+			$caps[ $k ] = max( 0.0, round( (float) str_replace( ',', '.', (string) ( $_POST['cap'][ $k ] ?? 0 ) ), 2 ) );
+			$woo = (int) ( $_POST['woo'][ $k ] ?? 0 ); $dsi = preg_replace( '/\D/', '', (string) ( $_POST['ds'][ $k ] ?? '' ) ); $bid = (int) ( $ids[ $k ] ?? 0 );
+			$ow = (int) ( $alt[ $k ]['woo'] ?? 0 ); $od = (string) ( $alt[ $k ]['ds'] ?? '' );
+			if ( $ow && $ow !== $woo && isset( $map[ $ow ] ) && array( $bid ) === array_map( 'intval', (array) $map[ $ow ] ) ) { unset( $map[ $ow ] ); }
+			if ( $od && $od !== $dsi && isset( $ds[ $od ] ) && (int) $ds[ $od ] === $ow ) { unset( $ds[ $od ] ); }
+			if ( $woo > 0 && $bid > 0 ) { $map[ $woo ] = array( $bid ); }
+			if ( $woo > 0 && '' !== $dsi ) { $ds[ $dsi ] = $woo; }
+			$neu[ $k ] = array( 'woo' => $woo, 'ds' => $dsi );
+		}
+		update_option( 'mxp_bud_b', $caps, false ); update_option( 'mxp_bzprod', $neu, false ); update_option( 'mxk_produkte', $map, false ); update_option( 'mxds_map', $ds, false );
 	}
 	wp_safe_redirect( add_query_arg( 'mxp_ok', $do, $ziel ) ); exit;
 } );
@@ -166,6 +236,16 @@ function mxp_bud_admin_html() {
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxp_bud">' . wp_nonce_field( 'mxp_bud', 'n', false, false ) . '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $ziel ) . '">';
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="aktiv" value="1"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Budget einschalten</label>';
 	$h .= '<label style="display:block;margin:8px 0">Budget pro Person und Monat (US-Dollar) <input type="text" name="usd" inputmode="decimal" value="' . esc_attr( number_format( $e['usd'], 2, ',', '' ) ) . '" style="width:90px;margin-left:8px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label>';
+	$caps = mxp_bud_caps(); $zp = get_option( 'mxp_bzprod', array() ); $zp = is_array( $zp ) ? $zp : array();
+	$h .= '<div class="mxp-tab" style="margin:12px 0"><b>Einzelkauf je Bereich</b><p class="mxk-small" style="margin:4px 0 8px">Das Paket (WooCommerce ' . (int) mxp_produkt_woo() . ' / Digistore ' . esc_html( mxp_produkt_digistore() ) . ') öffnet alle Bereiche. Wer einzeln kauft, bekommt nur seinen Bereich und die Summe der Budgets, höchstens das Paket-Budget. Lege je Bereich ein Produkt in WooCommerce und bei Digistore an und trage die Nummern hier ein.</p>';
+	foreach ( mxp_bereiche() as $k => $b ) {
+		$st = 'width:92px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px';
+		$h .= '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:10px 0;padding:10px;border-radius:12px;background:#f3f0ff"><b>' . esc_html( $b[0] ) . '</b>'
+			. '<label>Budget pro Monat (US-Dollar) <input type="text" inputmode="decimal" name="cap[' . esc_attr( $k ) . ']" value="' . esc_attr( number_format( $caps[ $k ], 2, ',', '' ) ) . '" style="' . $st . '"></label>'
+			. '<label>WooCommerce-Produkt-Nr. <input type="text" inputmode="numeric" name="woo[' . esc_attr( $k ) . ']" value="' . esc_attr( ! empty( $zp[ $k ]['woo'] ) ? (int) $zp[ $k ]['woo'] : '' ) . '" style="' . $st . '"></label>'
+			. '<label>Digistore-Produkt-Nr. <input type="text" inputmode="numeric" name="ds[' . esc_attr( $k ) . ']" value="' . esc_attr( $zp[ $k ]['ds'] ?? '' ) . '" style="' . $st . '"></label></div>';
+	}
+	$h .= '</div>';
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="test" value="1"' . ( $e['test'] ? ' checked' : '' ) . '> Auch für mich als Admin prüfen (zum Testen)</label>';
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="spar" value="1"' . ( mxp_spar_an() ? ' checked' : '' ) . '> Sparmodus (bessere Zwischenspeicherung, senkt die KI-Kosten)</label>';
 	$h .= '<p style="margin:10px 0 0"><button type="submit" name="mxp_do" value="save" class="mxk-btn">Speichern</button> <button type="submit" name="mxp_do" value="reset" class="mxk-btn" style="background:#efe9ff!important;color:#3b1fb0!important;border:2px solid #7c4dff;font-weight:800;text-shadow:none">Meinen Verbrauch zurücksetzen</button></p></form>';
@@ -173,13 +253,13 @@ function mxp_bud_admin_html() {
 	$rows = array();
 	foreach ( get_users( array( 'meta_key' => 'mxp_bud', 'fields' => array( 'ID', 'display_name' ), 'number' => 200 ) ) as $us ) {
 		$b = get_user_meta( $us->ID, 'mxp_bud', true ); if ( ! is_array( $b ) || ( $b['m'] ?? '' ) !== $m ) { continue; }
-		$rows[] = array( $us->display_name, (float) $b['usd'], (array) ( $b['t'] ?? array() ) );
+		$rows[] = array( $us->display_name, (float) $b['usd'], (array) ( $b['t'] ?? array() ), mxp_bud_limit( (int) $us->ID ) );
 	}
 	usort( $rows, function ( $a, $b ) { return $b[1] <=> $a[1]; } );
 	if ( $rows ) {
 		$nm = mxp_tags(); $h .= '<div class="mxp-tab"><b>Verbrauch diesen Monat</b>';
 		foreach ( array_slice( $rows, 0, 20 ) as $r ) {
-			$pc = $e['usd'] > 0 ? round( $r[1] / $e['usd'] * 100 ) : 0; $t = array(); arsort( $r[2] );
+			$pc = $r[3] > 0 ? round( $r[1] / $r[3] * 100 ) : 0; $t = array(); arsort( $r[2] );
 			foreach ( $r[2] as $k => $v ) { $t[] = ( $nm[ $k ] ?? $k ) . ' ' . mxp_usd( $v ); }
 			$h .= '<div class="mxp-z" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) minmax(0,.6fr)"><span>' . esc_html( $r[0] ) . '<br><small style="opacity:.7">' . esc_html( implode( ' · ', array_slice( $t, 0, 4 ) ) ) . '</small></span><span>' . esc_html( mxp_usd( $r[1] ) ) . '</span><span>' . (int) $pc . ' %</span></div>';
 		}
@@ -246,7 +326,8 @@ function mxp_mini( $aktiv ) {
 		'dissoziation' => array( '🧘', 'Dissoziation', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : mxp_url( 'uebung' ) ),
 	);
 	$o = mxp_css() . '<nav class="mxp-mini" aria-label="Portal">';
-	foreach ( $t as $k => $x ) { $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[2] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . $x[0] . '</i>' . esc_html( $x[1] ) . '</a>'; }
+	$kz = array( 'wissen' => 'wissen', 'transformation' => 'wandel', 'klartraum' => 'klartraum' );
+	foreach ( $t as $k => $x ) { if ( isset( $kz[ $k ] ) && ! mxp_hat_zugang( $kz[ $k ] ) ) { continue; } $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[2] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . $x[0] . '</i>' . esc_html( $x[1] ) . '</a>'; }
 	return $o . '</nav>' . ( '' === $aktiv ? '' : mxp_bud_balken() );
 }
 
@@ -256,13 +337,15 @@ function mxp_start_html() {
 	$ac = function_exists( 'mxacd_sichtbar' ) && mxacd_sichtbar();
 	$u = wp_get_current_user(); $vn = trim( (string) strtok( (string) $u->display_name, ' ' ) );
 	$std = (int) wp_date( 'G' ); $gr = $std < 5 ? 'Gute Nacht' : ( $std < 11 ? 'Guten Morgen' : ( $std < 18 ? 'Hallo' : 'Guten Abend' ) );
-	$dl = function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' ) ? add_query_arg( 'tab', 'durchlauf', mxbo_url() ) : mxp_url( 'wissen' );
+	$dk = function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' ); $hw = mxp_hat_zugang( 'wissen' );
+	$kauf = 'publish' === get_post_status( mxp_produkt_woo() ) ? get_permalink( mxp_produkt_woo() ) : '';
+	$dl = $dk ? add_query_arg( 'tab', 'durchlauf', mxbo_url() ) : ( $hw ? mxp_url( 'wissen' ) : ( $kauf ?: mxp_url( 'uebung' ) ) );
 	$ast = isset( $akt['astral'] ); $dis = isset( $akt['dissoziation'] );
 	// Welten im Kreis (Winkel in Grad, 0 = oben), Reihenfolge im Uhrzeigersinn
 	$w = array(
-		array( 0, mxp_url( 'wissen' ), '&#129504;', 'AI-Mind', 'gold', false ),
-		array( 72, mxp_url( 'transformation' ), '&#129419;', 'Wandel', 'tur', false ),
-		array( 144, mxp_url( 'klartraum' ), '&#127769;', 'Klartraum', 'nacht', false ),
+		array( 0, $hw ? mxp_url( 'wissen' ) : '', '&#129504;', 'AI-Mind', 'gold', ! $hw ),
+		array( 72, mxp_hat_zugang( 'wandel' ) ? mxp_url( 'transformation' ) : '', '&#129419;', 'Wandel', 'tur', ! mxp_hat_zugang( 'wandel' ) ),
+		array( 144, mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '', '&#127769;', 'Klartraum', 'nacht', ! mxp_hat_zugang( 'klartraum' ) ),
 		array( 216, $ast ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '', '&#127756;', 'Astral', 'stern', ! $ast ),
 		array( 288, $dis ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '', '&#129496;', 'Dissoziation', 'ros', ! $dis ),
 	);
@@ -280,7 +363,7 @@ function mxp_start_html() {
 	$h .= '<h2 class="mxco-titel">&#129517; Portal</h2>';
 	$h .= mxp_bud_balken();
 	$h .= '<div class="mxp-gr"><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Was beschäftigt dich gerade?</p></div>';
-	$h .= '<div class="mxp-or"><a class="mxp-core" href="' . esc_url( $dl ) . '">' . ( function_exists( 'mxdk_ok' ) && mxdk_ok() ? 'Tiefen&shy;gespräch<br>starten' : 'Frag die<br>AI-Mind' ) . '</a>';
+	$h .= '<div class="mxp-or"><a class="mxp-core" href="' . esc_url( $dl ) . '">' . ( $dk ? 'Tiefen&shy;gespräch<br>starten' : ( $hw ? 'Frag die<br>AI-Mind' : 'Mehr<br>entdecken' ) ) . '</a>';
 	foreach ( $w as $x ) {
 		$r = 41; $rad = deg2rad( $x[0] ); $lx = round( 50 + $r * sin( $rad ), 2 ); $ly = round( 50 - $r * cos( $rad ), 2 );
 		$in = '<i>' . $x[2] . '</i><span>' . esc_html( $x[3] ) . ( $x[5] ? ' &#128274;' : '' ) . '</span>';
@@ -301,9 +384,10 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 // Zugang: nur die Admin-Person. Alle anderen sehen nur den Hinweis.
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! in_array( $ans, mxp_ansichten(), true ) ) { return $x; }
-	if ( ! mxp_ok() ) {
+	$ak = array( 'wissen' => 'wissen', 'transformation' => 'wandel', 'klartraum' => 'klartraum' );
+	if ( ! mxp_ok() || ( isset( $ak[ $ans ] ) && ! mxp_hat_zugang( $ak[ $ans ] ) ) ) {
 		$kauf = 'publish' === get_post_status( mxp_produkt_woo() ) ? get_permalink( mxp_produkt_woo() ) : '';
-		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Portal' ) . '</h3><p>Das Portal ist der vertiefende Bereich mit AI-Mind, Wandel, Klartraum, Ruhepol und Academy. Du bekommst Zugang mit dem Matrixxer Portal.</p>' . ( $kauf ? '<p><a class="mxk-btn" href="' . esc_url( $kauf ) . '">Mehr zum Matrixxer Portal</a></p>' : '' ) . '</div>';
+		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Portal' ) . '</h3><p>Das Portal ist der vertiefende Bereich mit AI-Mind, Wandel, Klartraum, Tiefengespräch, Ruhepol und Academy. Du bekommst Zugang mit dem Matrixxer Portal oder einzeln zu den Bereichen.</p>' . ( $kauf ? '<p><a class="mxk-btn" href="' . esc_url( $kauf ) . '">Mehr zum Matrixxer Portal</a></p>' : '' ) . '</div>';
 	}
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && is_string( $x ) ) { return mxp_start_html(); }
