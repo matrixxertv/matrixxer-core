@@ -15,7 +15,7 @@
 defined( 'ABSPATH' ) || exit;
 
 function mxdk_ok() {
-	return is_user_logged_in() && current_user_can( 'manage_options' ) && function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_aspekte' ) && function_exists( 'mxbo_glaub_themen' ) && function_exists( 'mxbo_t_speichern' ) && function_exists( 'mxw_claude' );
+	return is_user_logged_in() && ( function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang() : current_user_can( 'manage_options' ) ) && function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_aspekte' ) && function_exists( 'mxbo_glaub_themen' ) && function_exists( 'mxbo_t_speichern' ) && function_exists( 'mxw_claude' );
 }
 // Felder, die die KI aus dem Gespräch festhält (Schlüssel => [Beschriftung, maximale Länge])
 // Beendet: von der KI gemeldet oder Belastung danach, Mitnehmen und Loslassen festgehalten
@@ -335,7 +335,7 @@ function mxdk_runde( $uid, $s, $text ) {
 }
 
 add_action( 'wp_ajax_mxdl', function () {
-	check_ajax_referer( 'mxbo', 'n' ); if ( ! mxdk_ok() ) { wp_send_json_error( 'Dieser Bereich ist nur für Administratoren.' ); }
+	check_ajax_referer( 'mxbo', 'n' ); if ( ! mxdk_ok() ) { wp_send_json_error( 'Dieser Bereich gehört zum Matrixxer Portal.' ); }
 	$uid = get_current_user_id(); $do = sanitize_key( $_POST['do'] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) ); $all = mxdk_laden( $uid );
 	if ( 'start' === $do ) {
 		update_option( 'mxdl_starts', 1 + (int) get_option( 'mxdl_starts', 0 ), false );
@@ -452,7 +452,7 @@ function mxdk_pane( $uid ) {
 		. '<p class="mxdl-m" id="mxdl-sv"></p>'
 		. '<p class="mxdl-hint">Nach jedem Schritt wird automatisch gespeichert: Trigger, Aspektwechsel, Glaubenssatz, Selbsterkenntnis und Integration erscheinen sofort in deinen Reitern, verknüpft miteinander. Zusätzlich liegt alles im Protokoll.</p></div>';
 	$prot = '<div class="mxbo-card"><div class="mxdl-kopf"><b>📜 Meine Tiefengespräche</b></div><div id="mxdl-liste"></div></div>';
-	return mxdk_css() . '<div class="mxbo-pane" data-t="durchlauf"><span class="mxdl-badge">🔒 Test: nur für Administratoren sichtbar</span>' . ( function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' ) . $sub
+	return mxdk_css() . '<div class="mxbo-pane" data-t="durchlauf">' . ( function_exists( 'mxp_bud_balken' ) ? mxp_bud_balken() : '' ) . $sub
 		. '<div class="mxbo-sp" data-s="eintragen">' . $chat . '</div><div class="mxbo-sp" data-s="protokoll">' . $prot . '</div></div>' . mxdk_js( $init );
 }
 add_filter( 'mxbo_nav_extra', function ( $h, $uid = 0 ) { return mxdk_ok() ? $h . '<button type="button" data-t="durchlauf">🧭 Tiefengespräch</button>' : $h; }, 10, 2 );
