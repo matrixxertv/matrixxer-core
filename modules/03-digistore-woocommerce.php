@@ -212,6 +212,7 @@ function matrixxer_digistore_create_woo_order( WP_REST_Request $request ) {
 	$order->calculate_totals();
 	$order->set_status( $order_status );
 	$order->save();
+	if ( function_exists( 'mxp_fr_markieren' ) ) { mxp_fr_markieren( $order, (string) $request->get_param( 'payplan_id' ) ); }
 
 	// Fragen an FLUX: Paket und persönlichen Link automatisch anlegen
 	// (braucht das Snippet "Fragen an FLUX", Version 2)
