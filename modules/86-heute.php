@@ -318,10 +318,11 @@ function mxht_offen_kachel( $uid, $max = 0 ) {
 		$g_h .= '</ul></div>';
 	}
 	$pct = (int) round( 100 * $ok / max( 1, $m ) );
-	$h = '<section class="mxn-todo" id="mxn-todo" data-m="' . (int) $m . '" data-ok0="' . (int) $ok . '"><div class="mxt-kopf"><b>&#128203; Heute noch offen</b><span class="mxt-n">' . (int) $ok . ' von ' . (int) $m . ' erledigt</span></div><span class="mxt-bar"><i style="width:' . $pct . '%"></i></span>'
+	$h = '<section class="mxn-todo" id="mxn-todo" data-m="' . (int) $m . '" data-ok0="' . (int) $ok . '"><div class="mxt-kopf"><b>&#128203; Heute noch offen</b><span class="mxt-n">' . (int) $ok . ' von ' . (int) $m . ' erledigt</span>' . ( $max > 0 ? '<span class="mxt-pg"><button type="button" data-d="-1" aria-label="zurück">&lsaquo;</button><button type="button" data-d="1" aria-label="weiter">&rsaquo;</button></span>' : '' ) . '</div><span class="mxt-bar"><i style="width:' . $pct . '%"></i></span>'
 		. ( $offen ? '<div class="mxt-liste">' . $g_h . '</div>' : '<p class="mxt-leer">Alles geschafft für heute. Schön!</p>' ) . '</section>';
 	$js = '<script>(function(){var t=document.getElementById("mxn-todo");if(!t||t.getAttribute("data-js"))return;t.setAttribute("data-js","1");var m=+t.getAttribute("data-m"),o0=+t.getAttribute("data-ok0");function z(){var d=o0+t.querySelectorAll("li.ok").length,n=t.querySelector(".mxt-n"),b=t.querySelector(".mxt-bar i");if(n)n.textContent=d+" von "+m+" erledigt";if(b)b.style.width=Math.round(100*d/Math.max(m,1))+"%"}document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest(".mxht-tick")||e.target.closest(".mxht-prp")))setTimeout(z,80)})})();</script>';
-	return mxht_css() . $h . $js . mxht_js( true );
+	$pg = $max > 0 ? '<script>(function(){document.querySelectorAll("#mxn-todo .mxt-pg button").forEach(function(b){b.addEventListener("click",function(e){e.preventDefault();var l=document.querySelector("#mxn-todo .mxt-liste");if(l)l.scrollBy({left:(+b.getAttribute("data-d"))*(l.clientWidth+16),behavior:"smooth"})})})})();</script>' : '';
+	return mxht_css() . $h . $js . $pg . mxht_js( true );
 }
 // App und Handy: kleine Kachel oben, das Feld klappt darunter über die ganze Breite auf (standardmäßig offen)
 function mxht_mini( $uid, $max = 3 ) {
