@@ -88,10 +88,10 @@ add_action( 'admin_post_mxz_eigen', function () {
 function mxz_eigen_html( $uid ) {
 	$c = mxz_eigen_c( $uid ); $m = $c ? get_user_meta( $uid, 'mxz_eigen', true ) : array();
 	$zu = function_exists( 'mxa_start_url' ) ? mxa_start_url() : home_url( '/' );
-	$f = '<form method="post" class="mxz-f mxz-zf mxz-eig" action="' . esc_url( mxz_post_url() ) . '"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="mxz_eigen"><input type="hidden" name="zurueck" value="' . esc_attr( $zu ) . '">' . wp_nonce_field( 'mxz_plus', '_wpnonce', true, false )
-		. '<p><label>Name<br><input type="text" name="name" maxlength="24" required placeholder="z. B. Powermoves" value="' . esc_attr( $c ? $c['titel'] : '' ) . '"></label></p>'
-		. '<p><label>Symbol (ein Emoji)<br><input type="text" name="icon" maxlength="4" placeholder="⭐" value="' . esc_attr( $c ? $c['icon'] : '' ) . '" style="width:90px"></label></p>'
-		. '<p><label>Tagesziel (wie oft am Tag)<br><input type="number" name="ziel" min="1" max="99" value="' . (int) ( $c ? $c['ziel'] : 5 ) . '" style="width:90px"></label></p>'
+	$f = '<style>form.mxz-ef{display:block!important;max-width:520px}form.mxz-ef .r{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}form.mxz-ef p{margin:0 0 12px}form.mxz-ef label{display:block;font-weight:700;font-size:14px}form.mxz-ef input{display:block;width:100%!important;max-width:none!important;box-sizing:border-box;margin-top:6px;padding:12px 14px;border-radius:12px;border:1px solid #cfc8f5;background:#fff;color:#1a0b4d;font-size:16px}form.mxz-ef button{display:block;width:100%;box-sizing:border-box;margin:4px 0 0}</style><form method="post" class="mxz-f mxz-ef" action="' . esc_url( mxz_post_url() ) . '"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="mxz_eigen"><input type="hidden" name="zurueck" value="' . esc_attr( $zu ) . '">' . wp_nonce_field( 'mxz_plus', '_wpnonce', true, false )
+		. '<p><label>Name<input type="text" name="name" maxlength="24" required placeholder="z. B. Powermoves" value="' . esc_attr( $c ? $c['titel'] : '' ) . '"></label></p>'
+		. '<div class="r"><label>Symbol (Emoji)<input type="text" name="icon" maxlength="4" placeholder="⭐" value="' . esc_attr( $c ? $c['icon'] : '' ) . '"></label>'
+		. '<label>Tagesziel<input type="number" name="ziel" min="1" max="99" inputmode="numeric" value="' . (int) ( $c ? $c['ziel'] : 5 ) . '"></label></div>'
 		. '<button class="mxk-btn mxz-gross">' . ( $c ? 'Speichern' : 'Eigenen Zähler anlegen' ) . '</button></form>';
 	$h = '<p><a class="mxk-btn mxk-btn2 mxco-sm" href="' . esc_url( $zu ) . '">&larr; Zur Startseite</a></p>';
 	if ( $c ) {
