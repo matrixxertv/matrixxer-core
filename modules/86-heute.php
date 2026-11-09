@@ -305,14 +305,16 @@ function mxht_panel( $uid, $verborgen = false, $id = 'mxht' ) {
 }
 
 // Computer-Testansicht der Startseite: große Kachel mit allen offenen Punkten des Tages, nach Bereichen, direkt sichtbar (nichts zum Aufklappen)
-function mxht_offen_kachel( $uid ) {
+function mxht_offen_kachel( $uid, $max = 0 ) {
 	list( $ok, $m, $offen ) = mxht_zahlen( $uid ); if ( ! $m ) { return ''; }
 	$ic = mxht_gruppen(); $g_h = '';
 	foreach ( mxht_gruppiert( $uid ) as $g => $l ) {
-		$off = array(); foreach ( $l as $x ) { if ( ! $x['ok'] ) { $off[] = $x; } } if ( ! $off ) { continue; }
+		if ( $max > 0 && 'Zähler' === $g ) { continue; } $off = array(); foreach ( $l as $x ) { if ( ! $x['ok'] ) { $off[] = $x; } } if ( ! $off ) { continue; }
 		$u = mxht_gz_url( $g ); $kopf = '<b>' . esc_html( ( $ic[ $g ] ?? '•' ) . ' ' . $g ) . '</b><small>' . count( $off ) . ' offen</small>';
 		$g_h .= '<div class="mxt-g">' . ( '' !== $u ? '<a class="mxt-gk" href="' . esc_url( $u ) . '">' . $kopf . '</a>' : '<span class="mxt-gk">' . $kopf . '</span>' ) . '<ul>';
+		$mehr = 0; if ( $max > 0 && count( $off ) > $max ) { $mehr = count( $off ) - $max; $off = array_slice( $off, 0, $max ); }
 		foreach ( $off as $x ) { $g_h .= mxht_zeile( $x ); }
+		if ( $mehr > 0 ) { $g_h .= '<li class="mxt-mehr">' . ( '' !== $u ? '<a href="' . esc_url( $u ) . '">+ ' . $mehr . ' weitere</a>' : '+ ' . $mehr . ' weitere' ) . '</li>'; }
 		$g_h .= '</ul></div>';
 	}
 	$pct = (int) round( 100 * $ok / max( 1, $m ) );
