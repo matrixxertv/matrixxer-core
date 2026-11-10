@@ -22,6 +22,8 @@ foreach ( $a as $k => $e ) {
 }
 $ok( 'ei' === mxlm_finde( ' Eier ' ) && 'gouda' === mxlm_finde( 'Käse' ) && 'roggenbrot' === mxlm_finde( 'ROGGENBROT' ) && '' === mxlm_finde( 'Schraubenzieher' ), 'Suche nach Namen und Suchwörtern stimmt nicht' );
 $ok( 120.0 === mxlm_gramm( 'ei', 2, 'st' ) && 80.0 === mxlm_gramm( 'roggenbrot', 80, 'g' ) && 30.0 === mxlm_gramm( 'olivenoel', 2, 'el' ) && 0.0 === mxlm_gramm( 'ei', 0, 'st' ) && 100.0 === mxlm_gramm( '', 1, 'po' ), 'Mengen werden falsch in Gramm umgerechnet' );
+$ok( 90.0 === mxlm_gramm( 'reis_gekocht', 0.5, 'st' ) && 30.0 === mxlm_gramm( 'ei', 0.5, 'po' ) && 12.5 === mxlm_gramm( 'gouda', 0.5, 'sc' ), 'Stück, Portion oder halbe Mengen werden falsch gerechnet' );
+$zh = mxlm_zeile_html( 'ml[0]', 'a0', array( 'n' => 'Reis', 'id' => 'reis_gekocht', 'm' => 0.5, 'e' => 'st', 'g' => 'xk' ) ); $ok( false !== strpos( $zh, '<option value="st" selected>' ) && false !== strpos( $zh, 'step="0.5"' ) && false !== strpos( $zh, '<option value="po">' ), 'Stück steht nicht bei jedem Lebensmittel zur Wahl' );
 $x = mxlm_rechne( array( array( 'id' => 'ei', 'm' => 2, 'e' => 'st' ), array( 'id' => 'roggenbrot', 'm' => 80, 'e' => 'g' ), array( 'id' => '', 'm' => 1, 'e' => 'st' ), array( 'id' => 'gouda', 'm' => '', 'e' => 'sc' ) ) );
 $ok( abs( $x['en'] - ( 143 * 1.2 + 259 * 0.8 ) ) < 0.5 && abs( $x['pr'] - ( 12.6 * 1.2 + 8.5 * 0.8 ) ) < 0.5 && 2 === $x['_ohne'] && $x['bz'] > 0.9, 'Nährwerte einer Mahlzeit stimmen nicht' );
 $p = mxlm_post_items( array( array( 'n' => ' Eier <b>', 'm' => '2,5', 'e' => 'st', 'g' => 'xp', 'id' => 'gibtsnicht' ), array( 'n' => '', 'm' => 3 ), array( 'n' => 'Mondstaub', 'm' => '-4', 'e' => 'zz', 'g' => 'qq', 'id' => '' ), 'kaputt' ) );

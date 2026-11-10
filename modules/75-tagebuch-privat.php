@@ -1229,10 +1229,10 @@ function mxtb_meals_html( $f, $tags, $sl = 'mittag' ) {
 		. 'function add(bt){var n=parseInt(b.getAttribute("data-n"),10)||0,m=bt.getAttribute("data-m"),d=document.createElement("div");d.innerHTML=t.innerHTML.replace(/__J__/g,n).replace(/__K__/g,m==="1"?0:3).replace(/__M__/g,m).replace(/__N__/g,m==="1"?"Mahlzeit":"Snack");var e=d.firstElementChild;if(m!=="1"){var q=e.querySelector(".mxtb-nl");if(q)q.remove()}else{var q2=e.querySelector(".mxtb-tx1");if(q2)q2.remove()}w.appendChild(e);b.setAttribute("data-n",n+1);ren();var i=e.querySelector("input[type=text]");if(i)i.focus()}'
 		. 'b.addEventListener("click",function(){add(b)});c.addEventListener("click",function(){add(c)});'
 		. 'w.addEventListener("click",function(e){var x=e.target.closest(".mxtb-mlx");if(x){var m=x.closest(".mxtb-ml");if(m){m.remove();ren()}}});ren();document.addEventListener("DOMContentLoaded",ren)})();</script>';
-	$o .= mxlm_tag_details( mxtb_datum( wp_unslash( $_GET['d'] ?? '' ) ) );
 	if ( in_array( $sl, array( 'morgen', 'ganz' ), true ) ) {
 		$o .= mxtb_feld_html( 'ern_fasten', 'wahl', 'Intermittierendes Fasten', mxtb_liste( 'ern_fasten', $def['ern_fasten'][2] ), $f['ern_fasten'] ?? null );
 	}
+	$o .= mxlm_tag_details( mxtb_datum( wp_unslash( $_GET['d'] ?? '' ) ) ); // ganz unten in der Ernährung
 	return $o;
 }
 function mxtb_sport_block( $j, $x, $zz = '' ) {

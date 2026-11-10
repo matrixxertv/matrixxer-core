@@ -64,7 +64,7 @@ function mxlm_gramm( $id, $menge, $einheit ) {
 	if ( 'tl' === $einheit ) { return $m * 5; }
 	$a = mxlm_alle();
 	$u = isset( $a[ $id ] ) ? (array) $a[ $id ][3] : array();
-	$std = array( 'st' => 50, 'sc' => 30, 'po' => 100, 'gl' => 200 );
+	$std = array( 'st' => (float) ( $u['po'] ?? ( $u['sc'] ?? ( $u['gl'] ?? 50 ) ) ), 'sc' => 30, 'po' => (float) ( $u['st'] ?? ( $u['gl'] ?? 100 ) ), 'gl' => 200 );
 
 	return $m * (float) ( $u[ $einheit ] ?? ( $std[ $einheit ] ?? 0 ) );
 }
@@ -134,13 +134,14 @@ function mxlm_aus_alt( $x ) {
 function mxlm_zeile_html( $p, $i, $it ) {
 	$a = mxlm_alle();
 	$id = (string) ( $it['id'] ?? '' );
-	$u = isset( $a[ $id ] ) ? array_keys( (array) $a[ $id ][3] ) : array( 'st', 'po' );
-	$u = array_values( array_unique( array_merge( $u, array( 'g', 'ml', 'el', 'tl' ) ) ) );
-	$e = in_array( (string) ( $it['e'] ?? '' ), $u, true ) ? (string) $it['e'] : $u[0];
+	$u = isset( $a[ $id ] ) ? array_keys( (array) $a[ $id ][3] ) : array();
+	$u = array_values( array_unique( array_merge( array( 'st' ), $u, array( 'po', 'g', 'ml', 'el', 'tl' ) ) ) );
+	$e = in_array( (string) ( $it['e'] ?? '' ), $u, true ) ? (string) $it['e'] : ( isset( $a[ $id ] ) ? (string) ( array_keys( (array) $a[ $id ][3] )[0] ?? 'st' ) : 'st' );
+	$halb = in_array( $e, array( 'g', 'ml' ), true ) ? 'any' : '0.5';
 	$g = (string) ( $it['g'] ?? 'xs' );
 	$b = $p . '[it][' . $i . ']';
 	$h = '<li class="mxlm-r" data-id="' . esc_attr( $id ) . '"><b>' . esc_html( (string) $it['n'] ) . '</b><button type="button" class="mxlm-x" aria-label="Entfernen">×</button>'
-		. '<input type="number" inputmode="decimal" min="0" step="any" name="' . esc_attr( $b ) . '[m]" value="' . esc_attr( (string) ( $it['m'] ?? '' ) ) . '" placeholder="Menge" aria-label="Menge"><select name="' . esc_attr( $b ) . '[e]" aria-label="Einheit">';
+		. '<input type="number" inputmode="decimal" min="0" step="' . $halb . '" name="' . esc_attr( $b ) . '[m]" value="' . esc_attr( (string) ( $it['m'] ?? '' ) ) . '" placeholder="Menge" aria-label="Menge"><select name="' . esc_attr( $b ) . '[e]" aria-label="Einheit">';
 	foreach ( mxlm_einheiten() as $k => $l ) {
 		if ( in_array( $k, $u, true ) ) { $h .= '<option value="' . $k . '"' . ( $k === $e ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 	}
@@ -221,6 +222,13 @@ function mxlm_css() {
 .mxtb .mxlm-sum:empty{display:none}
 .mxtb .mxlm-vl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mxtb .mxlm-vl select,.mxtb .mxlm-vl button{min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:14px}
+.mxtb details.mxlm-tag{margin:14px 0 4px;border:0;border-radius:16px;background:#f6f2ff;padding:0;overflow:hidden;box-shadow:0 2px 8px rgba(91,52,209,.18)}
+.mxtb details.mxlm-tag>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:8px 16px;background:linear-gradient(135deg,#2a1670,#5b34d1 55%,#e0b040);color:#fff!important;font-size:17px;font-weight:800}
+.mxtb details.mxlm-tag>summary::-webkit-details-marker{display:none}
+.mxtb details.mxlm-tag>summary::after{content:"▾";font-size:18px}
+.mxtb details.mxlm-tag[open]>summary::after{content:"▴"}
+.mxtb details.mxlm-tag>p,.mxtb details.mxlm-tag>.mxlm-tb{margin-left:14px;margin-right:14px}
+.mxtb details.mxlm-tag>.mxlm-tb{padding-bottom:12px}
 .mxtb .mxlm-tb table{width:100%;border-collapse:collapse;font-size:14px}
 .mxtb .mxlm-tb h5{margin:14px 0 4px;padding:6px 10px;border-radius:10px;font-size:14.5px;color:#fff}
 .mxtb .mxlm-tb h5.m{background:#5b34d1}.mxtb .mxlm-tb h5.v{background:#d9710f}.mxtb .mxlm-tb h5.s{background:#0e8a8a}
@@ -249,10 +257,12 @@ GL={xp:"Protein",xk:"Gesunde Kohlenhydrate",xu:"Ungesunde Kohlenhydrate",xf:"Fet
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 function norm(s){return String(s).toLowerCase().replace(/\s+/g," ").trim()}
 function find(n){n=norm(n);if(!n)return"";var k,a,i;for(k in DB){if(norm(DB[k][0])===n)return k}for(k in DB){a=DB[k][1]?String(DB[k][1]).split(","):[];for(i=0;i<a.length;i++){if(norm(a[i])===n)return k}}return""}
-function units(id){var u=id&&DB[id]?DB[id][3]:{st:1,po:1};return UO.filter(function(k){return k==="g"||k==="ml"||k==="el"||k==="tl"||u[k]})}
-function gramm(id,m,e){m=parseFloat(String(m).replace(",","."));if(!(m>0))return 0;if(e==="g"||e==="ml")return m;if(e==="el")return m*15;if(e==="tl")return m*5;var u=id&&DB[id]?DB[id][3]:{};return m*(u[e]||({st:50,sc:30,po:100,gl:200}[e]||0))}
-function row(p,it){var id=it.id&&DB[it.id]?it.id:"",us=units(id),e=it.e&&us.indexOf(it.e)>=0?it.e:us[0],g=it.g&&GL[it.g]?it.g:(id?DB[id][2]:"xs"),b=p+"[it][n"+(N++)+"]",
-h="<li class=\"mxlm-r\" data-id=\""+esc(id)+"\"><b>"+esc(it.n)+"</b><button type=\"button\" class=\"mxlm-x\" aria-label=\"Entfernen\">×</button><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\"any\" name=\""+b+"[m]\" value=\""+esc(it.m)+"\" placeholder=\"Menge\" aria-label=\"Menge\"><select name=\""+b+"[e]\" aria-label=\"Einheit\">";
+function units(id){var u=id&&DB[id]?DB[id][3]:{};return UO.filter(function(k){return k!=="sc"&&k!=="gl"||u[k]})}
+function erste(id){var u=id&&DB[id]?DB[id][3]:{},k;for(k in u)return k;return"st"}
+function stp(e){return e==="g"||e==="ml"?"any":"0.5"}
+function gramm(id,m,e){m=parseFloat(String(m).replace(",","."));if(!(m>0))return 0;if(e==="g"||e==="ml")return m;if(e==="el")return m*15;if(e==="tl")return m*5;var u=id&&DB[id]?DB[id][3]:{};return m*(u[e]||({st:u.po||u.sc||u.gl||50,sc:30,po:u.st||u.gl||100,gl:200}[e]||0))}
+function row(p,it){var id=it.id&&DB[it.id]?it.id:"",us=units(id),e=it.e&&us.indexOf(it.e)>=0?it.e:erste(id),g=it.g&&GL[it.g]?it.g:(id?DB[id][2]:"xs"),b=p+"[it][n"+(N++)+"]",
+h="<li class=\"mxlm-r\" data-id=\""+esc(id)+"\"><b>"+esc(it.n)+"</b><button type=\"button\" class=\"mxlm-x\" aria-label=\"Entfernen\">×</button><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\""+stp(e)+"\" name=\""+b+"[m]\" value=\""+esc(it.m)+"\" placeholder=\"Menge\" aria-label=\"Menge\"><select name=\""+b+"[e]\" aria-label=\"Einheit\">";
 us.forEach(function(u){h+="<option value=\""+u+"\""+(u===e?" selected":"")+">"+UL[u]+"</option>"});
 return h+"</select><span class=\"kc\"></span><input type=\"hidden\" name=\""+b+"[g]\" value=\""+g+"\"><input type=\"hidden\" name=\""+b+"[n]\" value=\""+esc(it.n)+"\"><input type=\"hidden\" name=\""+b+"[id]\" value=\""+esc(id)+"\"></li>"}
 function upd(box){var s=[0,0,0,0],oh=0,n=0;box.querySelectorAll(".mxlm-r").forEach(function(r){n++;var id=r.getAttribute("data-id"),m=r.querySelector("input[type=number]").value,e=r.querySelector("select").value,gr=gramm(id,m,e),kc=r.querySelector(".kc");
@@ -261,7 +271,7 @@ var o=box.querySelector(".mxlm-sum");if(o)o.textContent=n&&oh<n?("Diese Mahlzeit
 function add(box,it){var l=box.querySelector(".mxlm-l");l.insertAdjacentHTML("beforeend",row(box.getAttribute("data-p"),it));upd(box);return l.lastElementChild}
 function post(f,cb){var d=new FormData(),k;for(k in f)d.append(k,f[k]);d.append("_ajax_nonce",C.n);fetch(C.u,{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){cb(j&&j.success?j.data:null,j&&!j.success?j.data:"")}).catch(function(){cb(null,"Keine Verbindung.")})}
 function neu(box){var inp=box.querySelector(".mxlm-n"),n=inp.value.trim().slice(0,60),bt=box.querySelector(".mxlm-add");if(!n)return;
-var fin=function(id){var u=id&&DB[id]?DB[id][3]:{},it={n:id?DB[id][0]:n,id:id,m:(u.st||u.sc||u.gl||u.po)?1:""},r=add(box,it);inp.value="";var m=r.querySelector("input[type=number]");if(m){m.focus();try{m.select()}catch(x){}}},id=find(n);
+var fin=function(id){var u=id&&DB[id]?DB[id][3]:{},it={n:id?DB[id][0]:n,id:id,m:1},r=add(box,it);inp.value="";var m=r.querySelector("input[type=number]");if(m){m.focus();try{m.select()}catch(x){}}},id=find(n);
 if(id||!C.ki){fin(id);return}bt.disabled=true;bt.textContent="…";post({action:"mxlm_ki",name:n},function(d){bt.disabled=false;bt.textContent="＋";if(d&&d.id&&d.e){DB[d.id]=d.e;fin(d.id)}else fin("")})}
 function items(box){var o=[];box.querySelectorAll(".mxlm-r").forEach(function(r){o.push({n:r.querySelector("b").textContent,id:r.getAttribute("data-id"),m:r.querySelector("input[type=number]").value,e:r.querySelector("select").value,g:r.querySelector("input[type=hidden]").value})});return o}
 function vlsync(){var h="<option value=\"\">⭐ Vorlage einfügen …</option>",k;for(k in VL)h+="<option value=\"+"+esc(k)+"\">"+esc(k)+"</option>";for(k in VL)h+="<option value=\"-"+esc(k)+"\">🗑 "+esc(k)+" löschen</option>";document.querySelectorAll(".mxlm-vs").forEach(function(s){s.innerHTML=h})}
@@ -281,7 +291,7 @@ document.addEventListener("input",function(e){var t=e.target;if(!t.closest)retur
 document.addEventListener("change",function(e){var t=e.target;if(!t.closest)return;var b=t.closest(".mxlm"),w=t.closest(".mxlm-inh");
 if(t.type==="checkbox"&&t.closest(".mxtb-mzc")){mn(t.closest(".mxtb-mz"));return}
 if(b&&t.classList.contains("mxlm-vs")){var v=t.value,nm=v.slice(1);t.value="";if(v.charAt(0)==="+"&&VL[nm]){VL[nm].forEach(function(it){add(b,it)})}else if(v.charAt(0)==="-"&&VL[nm]&&confirm("Vorlage „"+nm+"“ löschen?")){post({action:"mxlm_vl",name:nm,del:1},function(d){if(d){VL=d.vl||{};vlsync()}})}}
-else if(b&&t.closest(".mxlm-r"))upd(b);
+else if(b&&t.closest(".mxlm-r")){if(t.tagName==="SELECT"){var ni=t.parentNode.querySelector("input[type=number]");if(ni)ni.step=stp(t.value)}upd(b)}
 else if(w&&t.classList.contains("mxlm-im")){var R=w.querySelector(".mxlm-ir"),d=INH[t.value]||{},k,h="";for(k in d)h+=irow(k,d[k]);R.innerHTML=h;w.querySelector(".mxlm-imsg").textContent=""}
 else if(w&&t.closest(".mxlm-ii")&&t.tagName==="SELECT"){t.parentNode.querySelector(".u").textContent=ST[t.value]?ST[t.value][1]:""}});
 document.addEventListener("toggle",function(e){var t=e.target;if(!t.classList||!t.classList.contains("mxlm-tag")||!t.open)return;var o=t.querySelector(".mxlm-tb");o.innerHTML="<p class=\"mxk-small\">Lädt …</p>";var fm=t.closest("form"),fd=fm?fm.querySelector("input[name=d]"):null;post({action:"mxlm_tag",d:fd&&fd.value?fd.value:t.getAttribute("data-d")},function(d,er){o.innerHTML=d&&d.html?d.html:"<p class=\"mxk-small\">"+esc(er||"Das hat nicht geklappt.")+"</p>"})},true);
