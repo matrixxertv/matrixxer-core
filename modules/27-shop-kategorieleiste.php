@@ -193,3 +193,27 @@ add_action( 'woocommerce_single_product_summary', function () {
 		echo '<div class="mxsb-sec"><p class="mxsb-hint"><strong>Wichtiger Hinweis:</strong> Unsere Essenzen und Transmissionen beruhen auf energetischer und spiritueller Arbeit. Sie sind keine Arzneimittel oder Medizinprodukte, versprechen keine Heilung und ersetzen keine ärztliche oder psychotherapeutische Behandlung. Erfahrungen sind subjektiv und von Mensch zu Mensch verschieden; bei Beschwerden wende dich bitte an Ärzt:innen. <a href="/kundeninformationen/">Mehr dazu in den Kundeninformationen</a>.</p></div>';
 	}
 }, 100 );
+
+// ---------------------------------------------------------------------------
+// Shop: neue Produkte (aus den letzten 3 Monaten) stehen ganz vorne, das neueste zuerst.
+// Gilt für die Shop-Seite, die Kategorien und eingebettete Produktlisten, solange niemand selbst eine Sortierung wählt.
+// ---------------------------------------------------------------------------
+function mxpn_neu_tage() { return (int) apply_filters( 'mxpn_neu_tage', 92 ); }
+add_action( 'woocommerce_product_query', function ( $q ) {
+	if ( is_admin() || isset( $_GET['orderby'] ) || $q->is_search() ) { return; }
+	$q->set( 'mx_neu_vorn', 1 );
+}, 30 );
+add_filter( 'woocommerce_shortcode_products_query', function ( $args, $atts = array(), $type = '' ) {
+	if ( ! in_array( $type, array( 'products', 'product_category', 'product' ), true ) || ! empty( $atts['ids'] ) || ! empty( $atts['skus'] ) ) { return $args; }
+	if ( function_exists( 'is_product' ) && is_product() ) { return $args; }
+	$args['mx_neu_vorn'] = 1;
+	return $args;
+}, 30, 3 );
+add_filter( 'posts_clauses', function ( $c, $q ) {
+	if ( ! $q->get( 'mx_neu_vorn' ) ) { return $c; }
+	global $wpdb;
+	$ab  = gmdate( 'Y-m-d H:i:s', time() - mxpn_neu_tage() * DAY_IN_SECONDS );
+	$neu = $wpdb->prepare( "( {$wpdb->posts}.post_date_gmt >= %s )", $ab );
+	$c['orderby'] = "$neu DESC, CASE WHEN $neu THEN {$wpdb->posts}.post_date_gmt END DESC" . ( '' !== trim( (string) $c['orderby'] ) ? ', ' . $c['orderby'] : '' );
+	return $c;
+}, 30, 2 );

@@ -198,6 +198,13 @@ function mxht_items( $uid ) {
 	foreach ( $o as $i => $x ) { $o[ $i ]['key'] = substr( md5( $x['g'] . '|' . $x['t'] ), 0, 10 ); $o[ $i ]['man'] = false; if ( ! $x['ok'] && isset( $man[ $o[ $i ]['key'] ] ) ) { $o[ $i ]['ok'] = true; $o[ $i ]['man'] = true; } }
 	return $c[ $uid ] = apply_filters( 'mxht_items', $o, $uid );
 }
+// Stand aus „Tag durchgehen“: was dort auf „Heute nicht“ oder „Später“ steht, gilt hier genauso
+function mxht_dl( $x, $uid = 0 ) {
+	static $c = array(); $uid = $uid ? $uid : get_current_user_id(); if ( ! $uid || ! function_exists( 'mxdl_lauf' ) || ! empty( $x['ok'] ) ) { return ''; }
+	if ( ! isset( $c[ $uid ] ) ) { $c[ $uid ] = mxdl_lauf( $uid ); } $id = mxdl_id( $x );
+	if ( in_array( $id, $c[ $uid ]['nein'], true ) ) { return 'nein'; }
+	return ( in_array( $id, $c[ $uid ]['lat'], true ) || in_array( $id, $c[ $uid ]['sp'], true ) ) ? 'sp' : '';
+}
 function mxht_tick( $x ) { return '<button type="button" class="mxht-tick" data-k="' . esc_attr( $x['key'] ?? '' ) . '" data-ok="' . ( $x['ok'] ? '1' : '0' ) . '" data-man="' . ( ! empty( $x['man'] ) ? '1' : '0' ) . '" aria-label="Abhaken">' . ( $x['ok'] ? '✅' : '⚪' ) . '</button>'; }
 // Abhaken von Hand setzen oder zurücknehmen (gemeinsam genutzt von der Liste und vom Durchlauf)
 function mxht_manuell( $uid, $k, $v ) {
@@ -237,7 +244,7 @@ function mxht_zahlen( $uid ) { $m = 0; $ok = 0; foreach ( mxht_items( $uid ) as 
 
 function mxht_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
-	return '<style>'
+	return '<style>.mxht-dl{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;padding:1px 7px;border-radius:9px;background:#e7e2f6;color:#5a4a8f;white-space:nowrap}li.mxht-nein:not(.ok) .tt{opacity:.5;text-decoration:line-through}li.mxht-nein:not(.ok) .mxht-tick{opacity:.45}li.ok .mxht-dl{display:none}'
 	. '.mxht{border:2px solid #7c4dff;border-radius:20px;background:#f5f3fb;color:#14112b;margin:0 0 14px;padding:14px 16px 8px;line-height:1.35}.mxht[hidden]{display:none}'
 	. '.mxht-set{margin:8px 0 6px;text-align:center;font-size:13.5px}.mxht-set a{color:#4b2fd0;font-weight:700;text-decoration:none}'
 	. '.mxht-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.mxht-kopf b{font-size:18px}.mxht-kopf span{font-size:14px;font-weight:700;color:#4b2fd0}'
@@ -262,7 +269,8 @@ function mxht_css() {
 function mxht_zeile( $x ) {
 	$zk = mxht_zk(); $z = (string) ( $x['z'] ?? '' ); $cz = ( '' !== $z && function_exists( 'mxz_c' ) ) ? mxz_c( $z ) : null;
 	$da = ( isset( $x['zg'] ) ? ' data-g="' . (int) $x['zg'] . '" data-n="' . (int) ( $x['zn'] ?? 0 ) . '"' : '' ) . ( $cz ? ' data-z="1"' : '' );
-	$h = '<li class="' . ( $x['ok'] ? 'ok' : '' ) . '"' . $da . '>' . mxht_tick( $x ) . '<a class="mxht-a" href="' . esc_url( $x['u'] ) . '"><span class="tt">' . esc_html( $x['t'] ) . '</span></a>';
+	$dl = mxht_dl( $x );
+	$h = '<li class="' . ( $x['ok'] ? 'ok' : ( 'nein' === $dl ? 'mxht-nein' : '' ) ) . '"' . $da . '>' . mxht_tick( $x ) . '<a class="mxht-a" href="' . esc_url( $x['u'] ) . '"><span class="tt">' . esc_html( $x['t'] ) . '</span>' . ( '' !== $dl ? '<em class="mxht-dl">' . ( 'nein' === $dl ? 'heute nicht' : 'später' ) . '</em>' : '' ) . '</a>';
 	$sl = $zk[ $x['k'] ] ?? '';
 	if ( $cz && function_exists( 'mxz_form' ) && in_array( $cz['art'], array( 'tipp', 'minuten' ), true ) ) {
 		$h .= mxz_form( 'mxz_plus', $cz, 'minuten' === $cz['art'] ? '+5 Min.' : '+1', '', array( 'art' => 'a', 'wert' => 5, 'zurueck' => home_url( add_query_arg( null, null ) ) ) );
@@ -278,7 +286,7 @@ function mxht_gruppiert( $uid ) {
 	$gr = array(); foreach ( mxht_items( $uid ) as $x ) { $gr[ mxht_gz( $x ) ][] = $x; }
 	$o = array(); foreach ( array_keys( mxht_gruppen() ) as $g ) { if ( ! empty( $gr[ $g ] ) ) { $o[ $g ] = $gr[ $g ]; unset( $gr[ $g ] ); } }
 	foreach ( $gr as $g => $l ) { $o[ $g ] = $l; }
-	foreach ( $o as $g => $l ) { $off = array(); $fer = array(); foreach ( $l as $x ) { if ( $x['ok'] ) { $fer[] = $x; } else { $off[] = $x; } } $o[ $g ] = array_merge( $off, $fer ); }
+	foreach ( $o as $g => $l ) { $off = array(); $nn = array(); $fer = array(); foreach ( $l as $x ) { if ( $x['ok'] ) { $fer[] = $x; } elseif ( 'nein' === mxht_dl( $x, $uid ) ) { $nn[] = $x; } else { $off[] = $x; } } $o[ $g ] = array_merge( $off, $nn, $fer ); }
 	return $o;
 }
 function mxht_zeilen( $uid ) {
@@ -307,10 +315,10 @@ function mxht_panel( $uid, $verborgen = false, $id = 'mxht' ) {
 // Computer-Testansicht der Startseite: große Kachel mit allen offenen Punkten des Tages, nach Bereichen, direkt sichtbar (nichts zum Aufklappen)
 function mxht_offen_kachel( $uid, $max = 0 ) {
 	list( $ok, $m, $offen ) = mxht_zahlen( $uid ); if ( ! $m ) { return ''; }
-	$ic = mxht_gruppen(); $g_h = '';
+	$ic = mxht_gruppen(); $g_h = ''; $nein = 0;
 	foreach ( mxht_gruppiert( $uid ) as $g => $l ) {
-		if ( $max > 0 && 'Zähler' === $g ) { continue; } $off = array(); foreach ( $l as $x ) { if ( ! $x['ok'] ) { $off[] = $x; } } if ( ! $off ) { continue; }
-		$u = mxht_gz_url( $g ); $kopf = '<b>' . esc_html( ( $ic[ $g ] ?? '•' ) . ' ' . $g ) . '</b><small>' . count( $off ) . ' offen</small>';
+		if ( $max > 0 && 'Zähler' === $g ) { continue; } $off = array(); $n_off = 0; foreach ( $l as $x ) { if ( ! $x['ok'] ) { $off[] = $x; if ( 'nein' === mxht_dl( $x, $uid ) ) { $nein++; } else { $n_off++; } } } if ( ! $off ) { continue; }
+		$u = mxht_gz_url( $g ); $kopf = '<b>' . esc_html( ( $ic[ $g ] ?? '•' ) . ' ' . $g ) . '</b><small>' . ( $n_off ? $n_off . ' offen' : 'heute nicht' ) . '</small>';
 		$g_h .= '<div class="mxt-g">' . ( '' !== $u ? '<a class="mxt-gk" href="' . esc_url( $u ) . '">' . $kopf . '</a>' : '<span class="mxt-gk">' . $kopf . '</span>' ) . '<ul>';
 		$mehr = 0; // alle offenen Punkte zeigen, kein „+ n weitere“-Link mehr (der führte von der Übersicht weg); lange Listen scrollen in der Spalte
 		foreach ( $off as $x ) { $g_h .= mxht_zeile( $x ); }
@@ -318,9 +326,9 @@ function mxht_offen_kachel( $uid, $max = 0 ) {
 		$g_h .= '</ul></div>';
 	}
 	$pct = (int) round( 100 * $ok / max( 1, $m ) );
-	$h = '<section class="mxn-todo" id="mxn-todo" data-m="' . (int) $m . '" data-ok0="' . (int) $ok . '"><div class="mxt-kopf"><b>&#128203; Heute noch offen</b><span class="mxt-n">' . (int) $ok . ' von ' . (int) $m . ' erledigt</span>' . ( $max > 0 ? '<span class="mxt-pg"><button type="button" data-d="-1" aria-label="zurück">&lsaquo;</button><button type="button" data-d="1" aria-label="weiter">&rsaquo;</button></span>' : '' ) . '</div><span class="mxt-bar"><i style="width:' . $pct . '%"></i></span>'
+	$h = '<section class="mxn-todo" id="mxn-todo" data-m="' . (int) $m . '" data-ok0="' . (int) $ok . '"><div class="mxt-kopf"><b>&#128203; Heute noch offen</b><span class="mxt-n">' . (int) $ok . ' von ' . (int) $m . ' erledigt' . ( $nein ? ' · ' . (int) $nein . ' heute nicht' : '' ) . '</span>' . ( $max > 0 ? '<span class="mxt-pg"><button type="button" data-d="-1" aria-label="zurück">&lsaquo;</button><button type="button" data-d="1" aria-label="weiter">&rsaquo;</button></span>' : '' ) . '</div><span class="mxt-bar"><i style="width:' . $pct . '%"></i></span>'
 		. ( $offen ? '<div class="mxt-liste">' . $g_h . '</div>' : '<p class="mxt-leer">Alles geschafft für heute. Schön!</p>' ) . '</section>';
-	$js = '<script>(function(){var t=document.getElementById("mxn-todo");if(!t||t.getAttribute("data-js"))return;t.setAttribute("data-js","1");var m=+t.getAttribute("data-m"),o0=+t.getAttribute("data-ok0");function z(){var d=o0+t.querySelectorAll("li.ok").length,n=t.querySelector(".mxt-n"),b=t.querySelector(".mxt-bar i");if(n)n.textContent=d+" von "+m+" erledigt";if(b)b.style.width=Math.round(100*d/Math.max(m,1))+"%"}document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest(".mxht-tick")||e.target.closest(".mxht-prp")))setTimeout(z,80)})})();</script>';
+	$js = '<script>(function(){var t=document.getElementById("mxn-todo");if(!t||t.getAttribute("data-js"))return;t.setAttribute("data-js","1");var m=+t.getAttribute("data-m"),o0=+t.getAttribute("data-ok0");function z(){var d=o0+t.querySelectorAll("li.ok").length,nn=t.querySelectorAll("li.mxht-nein:not(.ok)").length,n=t.querySelector(".mxt-n"),b=t.querySelector(".mxt-bar i");if(n)n.textContent=d+" von "+m+" erledigt"+(nn?" · "+nn+" heute nicht":"");if(b)b.style.width=Math.round(100*d/Math.max(m,1))+"%"}document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest(".mxht-tick")||e.target.closest(".mxht-prp")))setTimeout(z,80)})})();</script>';
 	$pg = $max > 0 ? '<script>(function(){var T=document.getElementById("mxn-todo");if(!T)return;var L=T.querySelector(".mxt-liste"),B=T.querySelectorAll(".mxt-pg button"),P=T.querySelector(".mxt-pg");if(!L)return;var seiten=[],cur=0;function mob(){return window.innerWidth<1000}function pn(){if(!P)return;var q=P.querySelector(".mxt-pn");if(!q){q=document.createElement("span");q.className="mxt-pn";P.insertBefore(q,P.querySelectorAll("button")[1])}var w=L.clientWidth+16,n=Math.max(1,Math.round((L.scrollWidth+16)/w)),c=Math.min(n,Math.round(L.scrollLeft/w)+1);P.style.display=n>1?"":"none";q.textContent=c+" / "+n}function spalten(){L.querySelectorAll(".mxt-cont").forEach(function(x){x.remove()});for(var it=0;it<8;it++){var cw=(L.clientWidth-16)/2+16,ins=0,last=null;var lis=L.querySelectorAll(".mxt-g li");for(var i=0;i<lis.length;i++){var li=lis[i];if(li.classList.contains("mxt-cont"))continue;var g=li.closest(".mxt-g"),c=Math.round(li.offsetLeft/cw);if(last&&last.g===g&&c!==last.c){var pv=li.previousElementSibling;if(!pv||!pv.classList.contains("mxt-cont")){var k=document.createElement("li");k.className="mxt-cont";var gk=g.querySelector(".mxt-gk b");k.textContent="\u21b3 "+(gk?gk.textContent:"")+" (weiter)";li.parentNode.insertBefore(k,li);ins=1;break}}last={g:g,c:c}}if(!ins)break}pn()}function bauen(){seiten=[];if(!mob()){L.classList.remove("mxt-s");T.querySelectorAll(".mxt-g").forEach(function(g){g.classList.remove("on")});spalten();return}L.classList.add("mxt-s");var gs=[].slice.call(T.querySelectorAll(".mxt-g"));gs.forEach(function(g){g.classList.add("on")});var s=[],sum=0;gs.forEach(function(g){var h=1+g.querySelectorAll("li").length;if(s.length&&sum+h>15){seiten.push(s);s=[];sum=0}s.push(g);sum+=h});if(s.length)seiten.push(s);if(cur>=seiten.length)cur=0;zeig()}function zeig(){T.querySelectorAll(".mxt-g").forEach(function(g){g.classList.remove("on")});(seiten[cur]||[]).forEach(function(g){g.classList.add("on")});if(P){P.style.display=seiten.length>1?"":"none";var q=P.querySelector(".mxt-pn");if(!q){q=document.createElement("span");q.className="mxt-pn";P.insertBefore(q,P.querySelectorAll("button")[1])}q.textContent=(cur+1)+" / "+seiten.length}}B.forEach(function(b){b.addEventListener("click",function(e){e.preventDefault();var d=+b.getAttribute("data-d");if(mob()){if(seiten.length>1){cur=(cur+d+seiten.length)%seiten.length;zeig()}}else{L.scrollBy({left:d*(L.clientWidth+16),behavior:"smooth"});setTimeout(pn,450)}})});bauen();setTimeout(bauen,400);window.addEventListener("resize",bauen);window.addEventListener("load",bauen);var tm;L.addEventListener("scroll",function(){clearTimeout(tm);tm=setTimeout(pn,120)})})();</script>' : '';
 	$zu = '<script>(function(){var T=document.getElementById("mxn-todo");if(!T||T.getAttribute("data-zu"))return;T.setAttribute("data-zu","1");var K=T.querySelector(".mxt-kopf");if(!K)return;function lies(){try{return localStorage.getItem("mxt_zu")!=="0"}catch(e){return true}}function setze(z){T.classList.toggle("mxt-zu",z);K.setAttribute("aria-expanded",z?"false":"true");try{localStorage.setItem("mxt_zu",z?"1":"0")}catch(e){}}K.setAttribute("role","button");K.setAttribute("tabindex","0");K.addEventListener("click",function(e){if(e.target.closest(".mxt-pg"))return;setze(!T.classList.contains("mxt-zu"))});K.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();setze(!T.classList.contains("mxt-zu"))}});setze(lies())})();</script>';
 	return mxht_css() . $h . $js . $pg . $zu . mxht_js( true );
