@@ -315,6 +315,13 @@ function mxlm_css() {
 .mxtb details.mxlm-tag>.mxlm-tb{padding-bottom:12px}
 .mxtb .mxlm-tb table{width:100%;border-collapse:collapse;font-size:14px}
 .mxtb .mxlm-tb h5{margin:14px 0 4px;padding:6px 10px;border-radius:10px;font-size:14.5px;color:#fff}
+.mxtb .mxlm-tb h5.a{background:#2a1670}
+.mxtb .mxlm-fw{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:8px}@media (min-width:760px){.mxtb .mxlm-fw{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.mxtb .mxlm-fe{border-radius:14px;padding:10px 12px;background:#fff4e2;border:1px solid #f6e3c2}.mxtb .mxlm-fe.g{background:#f1ebff;border-color:#ded2fb}
+.mxtb .mxlm-fe>b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14.5px;color:#241457;margin-bottom:6px}.mxtb .mxlm-fe>b small{font-size:11.5px;font-weight:700;color:#6b6786;white-space:nowrap}
+.mxtb .mxlm-fe ul{list-style:none!important;margin:0!important;padding:0!important}.mxtb .mxlm-fe li{display:grid;grid-template-columns:minmax(0,1fr) 70px 46px;gap:8px;align-items:center;padding:4px 0!important;margin:0!important;border-top:1px solid rgba(0,0,0,.06);font-size:13.5px;list-style:none!important}
+.mxtb .mxlm-fe li::before{content:none!important}.mxtb .mxlm-fe li i{display:block;height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden}.mxtb .mxlm-fe li i b{display:block;height:100%;border-radius:99px;background:#e0962a}.mxtb .mxlm-fe.g li i b{background:#7c4dff}
+.mxtb .mxlm-fe li em{font-style:normal;font-weight:800;text-align:right;white-space:nowrap}.mxtb .mxlm-fe p{margin:0;font-size:13.5px;font-weight:700;color:#1a7a3d}
 .mxtb .mxlm-tb h5.m{background:#5b34d1}.mxtb .mxlm-tb h5.v{background:#d9710f}.mxtb .mxlm-tb h5.s{background:#0e8a8a}
 .mxtb .mxlm-tb table{border:0!important;margin:0!important;background:none!important}.mxtb .mxlm-tb tr{background:none!important}.mxtb .mxlm-tb td{padding:5px 4px!important;border:0!important;border-bottom:1px solid #efeaff!important;vertical-align:middle;background:none!important}
 .mxtb .mxlm-tb td.w{text-align:right;white-space:nowrap;font-weight:700}
@@ -519,13 +526,17 @@ function mxlm_tag_html( $f, $s ) {
 	$h0 = '<p class="mxlm-zn">🎯 ' . esc_html( mxlm_bedarf_hinweis( $bdf ) ) . '</p>';
 	$kopf = array( 'm' => 'Energie und Hauptnährstoffe', 'v' => 'Vitamine', 's' => 'Mineralstoffe und Spurenelemente' );
 	$zahl = function ( $v ) { return $v >= 100 ? number_format( $v, 0, ',', '.' ) : ( $v >= 10 ? rtrim( rtrim( number_format( $v, 1, ',', '.' ), '0' ), ',' ) : rtrim( rtrim( number_format( $v, 2, ',', '.' ), '0' ), ',' ) ); };
-	$h = $h0;
+	$h = $h0; $fehl_e = array(); $fehl_g = array();
 	foreach ( $kopf as $b => $titel ) {
 		$t = '';
 		foreach ( $st as $k => $x ) {
 			if ( $x[3] !== $b ) { continue; }
 			$v = (float) ( $sum[ $k ] ?? 0 ) + (float) ( $mi[ $k ] ?? 0 );
 			if ( 'kh' === $k ) { $v = max( 0, $v - (float) ( $sum['bs'] ?? 0 ) ); } // netto: ohne Ballaststoffe
+			if ( $sum && $x[2] > 0 && 'max' !== ( $x[5] ?? '' ) && 'en' !== $k && empty( $x[6] ) ) { // Auswertung: was unter 75 % des Tagesziels bleibt
+				$p_e = 100 * (float) ( $sum[ $k ] ?? 0 ) / $x[2]; $p_g = 100 * $v / $x[2];
+				if ( $p_e < 75 ) { $fehl_e[] = array( $p_e, $x[0] ); } if ( $p_g < 75 ) { $fehl_g[] = array( $p_g, $x[0] ); }
+			}
 			if ( $v <= 0 && ( ! $x[4] || ! $sum ) ) { continue; }
 			$zus = ! empty( $mi[ $k ] ) ? '<small class="t">Essen ' . esc_html( $zahl( (float) ( $sum[ $k ] ?? 0 ) ) ) . ' + 💊 ' . esc_html( $zahl( (float) $mi[ $k ] ) ) . '</small>' : '';
 			$nm = '<tr><td>' . esc_html( $x[0] ) . ( ! empty( $mi[ $k ] ) ? ' <span title="mit Supplementen">💊</span>' : '' ) . '</td><td class="w">' . esc_html( $zahl( $v ) . ' ' . $x[1] );
@@ -546,6 +557,14 @@ function mxlm_tag_html( $f, $s ) {
 		if ( '' !== $t ) { $h .= '<h5 class="' . $b . '">' . esc_html( $titel ) . '</h5><table>' . ( $mi ? '<tr class="kz"><td></td><td></td><td class="e">🍽️ nur Essen</td><td class="p">mit 💊</td></tr>' : '' ) . $t . '</table>'; }
 	}
 
+	if ( $sum ) {
+		$liste = function ( $l, $titel, $kl ) {
+			usort( $l, function ( $a, $b ) { return $a[0] <=> $b[0]; } ); $o = '';
+			foreach ( $l as $z ) { $pz = (int) round( $z[0] ); $o .= '<li><span>' . esc_html( $z[1] ) . '</span><i><b style="width:' . max( 2, min( 100, $pz ) ) . '%"></b></i><em>' . ( 0 === $pz && $z[0] > 0 ? '&lt;1' : $pz ) . ' %</em></li>'; }
+			return '<div class="mxlm-fe ' . $kl . '"><b>' . $titel . '<small>' . ( $l ? count( $l ) . ' unter 75 %' : '' ) . '</small></b>' . ( $l ? '<ul>' . $o . '</ul>' : '<p>✓ Alles bei mindestens 75 %.</p>' ) . '</div>';
+		};
+		$h .= '<h5 class="a">Was heute zu kurz kommt</h5><div class="mxlm-fw">' . $liste( $fehl_e, '🍽️ Nur aus dem Essen', 'e' ) . ( $mi ? $liste( $fehl_g, '💊 Mit Supplementen', 'g' ) : '' ) . '</div>';
+	}
 	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert steht der Tagesbedarf, die Prozentzahl zeigt, wie viel davon erreicht ist. Die Werte der Lebensmittel sind Durchschnittswerte, Biotin, Jod, Chrom und Molybdän sind Richtwerte aus mehreren Ländern. ' . esc_html( mxlm_bedarf_hinweis( $bdf ) )
 		. ( $ohne ? ' ' . (int) $ohne . ( 1 === $ohne ? ' Eintrag ist' : ' Einträge sind' ) . ' ohne Menge oder ohne Nährwerte und zählt hier nicht mit.' : '' )
 		. ( $mi ? ' 💊 = mit Supplementen.' : '' ) . '</p>';
