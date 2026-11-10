@@ -256,6 +256,69 @@ function mxst_streak( $d ) {
 	return $n;
 }
 
+// Längste Serie und gemachte Übungen nach Art (für den Reiter Fortschritt)
+function mxst_statistik( $d ) {
+	$tage = array();
+	$n = array( 'm' => 0, 'a' => 0, 'b' => 0 );
+	$bib = mxsb_bib();
+	foreach ( (array) ( $d['done'] ?? array() ) as $t => $l ) {
+		foreach ( array_keys( (array) $l ) as $k ) {
+			$tage[ $t ] = 1;
+			$id = (string) substr( (string) $k, 2 );
+			if ( 0 === strpos( $id, 'atem:' ) ) {
+				$n['a']++;
+			} elseif ( isset( $bib[ $id ] ) ) {
+				$n[ mxst_art( $bib[ $id ] ) ]++;
+			} else {
+				$n['m']++;
+			}
+		}
+	}
+	foreach ( (array) ( $d['pm'] ?? array() ) as $t => $c ) {
+		if ( (int) $c > 0 ) {
+			$tage[ $t ] = 1;
+			$n['b'] += (int) $c;
+		}
+	}
+	foreach ( (array) ( $d['frei'] ?? array() ) as $t => $l ) {
+		foreach ( (array) $l as $id ) {
+			$tage[ $t ] = 1;
+			$n[ isset( $bib[ $id ] ) ? mxst_art( $bib[ $id ] ) : 'm' ]++;
+		}
+	}
+	ksort( $tage );
+	$best = 0;
+	$lauf = 0;
+	$vor = 0;
+	foreach ( array_keys( $tage ) as $t ) {
+		$ts = strtotime( $t . ' 12:00:00 UTC' );
+		$lauf = ( $vor && $ts - $vor === DAY_IN_SECONDS ) ? $lauf + 1 : 1;
+		$best = max( $best, $lauf );
+		$vor = $ts;
+	}
+
+	return array( 'best' => max( $best, mxst_streak( $d ) ), 'n' => $n );
+}
+
+function mxst_fort_html( $d ) {
+	$st = mxst_statistik( $d );
+	$sk = mxst_streak( $d );
+	$tg = function ( $n ) { return (int) $n . ( 1 === (int) $n ? ' Tag' : ' Tage' ); };
+	$h = '<div class="mxst-card mxst-fo"><h3>Ruhepol-Wert</h3>';
+	if ( isset( $d['wert'] ) ) {
+		$w = (int) $d['wert'];
+		$t = $w >= 70 ? array( 'In der Ruhe', '#1a7a3d' ) : ( $w >= 40 ? array( 'Öfter unter Strom', '#b8891c' ) : array( 'Im Daueralarm', '#c2255c' ) );
+		$h .= '<div class="mxst-wr gr" style="--p:' . $w . ';--c:' . $t[1] . '"><b>' . $w . '</b><small>von 100</small></div><p class="mxst-fs"><b>' . esc_html( $t[0] ) . '</b></p><p class="mxst-m2" style="text-align:center;margin:2px 0 12px">Ermittelt am ' . esc_html( wp_date( 'j.n.Y', strtotime( ( $d['start_d'] ?? mxst_heute() ) . ' 12:00:00' ) ) ) . '. Mit regelmäßigem Üben steigt dein Wert.</p>';
+	} else {
+		$h .= '<p class="mxst-m2" style="margin:0 0 12px">Dein Plan stammt aus dem alten Check. Mach den Check neu, dann siehst du hier deinen Wert.</p>';
+	}
+	$h .= '<button type="button" class="mxst-btn zw" data-a="neu">Check wiederholen</button></div>';
+	$h .= '<div class="mxst-card mxst-fo"><h3>Serien</h3><div class="mxst-f2"><div><b>' . $tg( $sk ) . '</b><small>Aktuelle Serie 🔥</small></div><div><b>' . $tg( $st['best'] ) . '</b><small>Längste Serie 📅</small></div></div></div>';
+	$h .= '<div class="mxst-card mxst-fo"><h3>Übungen gemacht (' . array_sum( $st['n'] ) . ')</h3><div class="mxst-f3"><div><b>🧘 ' . (int) $st['n']['m'] . '</b><small>Meditation</small></div><div><b>🌬 ' . (int) $st['n']['a'] . '</b><small>Atmen</small></div><div><b>🤸 ' . (int) $st['n']['b'] . '</b><small>Bewegen</small></div></div></div>';
+
+	return $h;
+}
+
 function mxst_reset_html() {
 	$x = mxsb_bib()['n_ausatmen'] ?? null;
 	if ( ! $x ) {
@@ -1470,6 +1533,8 @@ function mxst_css() {
 #mxst .mxst-tg h3{margin:0 0 2px}#mxst .mxst-tg h5{font-size:16px;margin:14px 0 8px;color:#2a1670}#mxst .mxst-uk.ok{opacity:.72}#mxst .mxst-uk.ok::after{content:"✓";background:#1a7a3d;font-size:16px;font-weight:800}#mxst .mxst-uk.jz{box-shadow:0 0 0 3px #e0b040}
 #mxst .mxst-td .mxst-ub{padding:6px 4px 0}#mxst .mxst-td .mxst-z{border-top:0}#mxst .mxst-us .mxst-btn.zw{margin-top:8px}
 @media (min-width:700px){#mxst .mxst-gs{display:none}#mxst .mxst-bib .mxst-ch{display:flex;flex-wrap:wrap;overflow:visible}}
+#mxst .mxst-wr.gr{width:150px;height:150px;flex:none;margin:6px auto 8px}#mxst .mxst-wr.gr b{font-size:46px}#mxst .mxst-wr.gr small{font-size:13px}#mxst .mxst-fs{text-align:center;font-size:19px;margin:0}
+#mxst .mxst-f2,#mxst .mxst-f3{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mxst .mxst-f3{grid-template-columns:repeat(3,minmax(0,1fr))}#mxst .mxst-f2 div,#mxst .mxst-f3 div{background:#f6f2ff;border:1px solid #e3ddf7;border-radius:16px;padding:14px 6px;text-align:center}#mxst .mxst-f2 b,#mxst .mxst-f3 b{display:block;font-size:22px;color:#2a1670}#mxst .mxst-f2 small,#mxst .mxst-f3 small{display:block;font-size:13px;color:#6b6786;margin-top:2px}
 #mxst .mxst-fr ol{margin:8px 0 0 20px;padding:0;font-size:16px;line-height:1.5}#mxst .mxst-fr p{margin:0 0 12px}
 #mxst .mxst-fh{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 #mxst .mxst-fh .mxst-pb{flex:1;height:6px;margin:0}
@@ -1757,6 +1822,13 @@ function mxst_sit( $id, $x ) {
 	return $o;
 }
 
+// Art einer Übung: a = Atmen, b = Bewegen, m = Meditation
+function mxst_art( $x ) {
+	$pm = 'pm' === $x[8];
+
+	return preg_match( '/atm|seufz|summ|brumm|gähn/iu', $x[1] ) && ! $pm ? 'a' : ( $pm || 'k' === $x[0] || preg_match( '/schütt|dreh|beweg|wieg|klopf|massier|streich|gurgel|beine|augen|blick|schau|gehen|gang|tanz|dehn|streck|pump|druck/iu', $x[1] ) ? 'b' : 'm' );
+}
+
 // Eine Übung als Kachel
 function mxst_uk( $id, $x, $p ) {
 	static $S = null, $B = null, $bi = null;
@@ -1773,7 +1845,7 @@ function mxst_uk( $id, $x, $p ) {
 	$lab = $pm ? 'Powermove' : ( isset( $B[ $b ] ) ? $B[ $b ][0] : $s[0] );
 	$ic = $pm ? '⚡' : ( isset( $B[ $b ] ) ? $B[ $b ][1] : $s[1] );
 	$col = isset( $B[ $b ] ) ? $B[ $b ][2] : $s[2];
-	$art = preg_match( '/atm|seufz|summ|brumm|gähn/iu', $x[1] ) && ! $pm ? 'a' : ( $pm || 'k' === $x[0] || preg_match( '/schütt|dreh|beweg|wieg|klopf|massier|streich|gurgel|beine|augen|blick|schau|gehen|gang|tanz|dehn|streck|pump|druck/iu', $x[1] ) ? 'b' : 'm' );
+	$art = mxst_art( $x );
 	$bk = ( $pm ? 'pm' : ( isset( $B[ $b ] ) ? 'lb' : $x[0] ) ) . ( 1 + ( abs( crc32( (string) $id ) ) % 2 ) );
 	if ( isset( $bi[ 'u_' . $id ] ) ) {
 		$bk = 'u_' . $id;
@@ -2092,7 +2164,7 @@ function mxst_panel_html( $uid, $d, $k ) {
 }
 
 function mxst_kacheln_html( $uid, $d, $ak ) {
-	return mxst_nb_html( $d ) . mxst_platzhalter( 'nv' ) . mxst_platzhalter( 'sp' ) . '<div class="mxst-kp" data-p="wc" hidden>' . mxst_wk_html( $d, min( 4, $ak ) ) . mxst_verlauf_html( $d ) . '</div>';
+	return mxst_nb_html( $d ) . mxst_platzhalter( 'nv' ) . mxst_platzhalter( 'sp' ) . '<div class="mxst-kp" data-p="wc" hidden>' . mxst_fort_html( $d ) . mxst_wk_html( $d, min( 4, $ak ) ) . mxst_verlauf_html( $d ) . '</div>';
 }
 
 function mxst_hilfe_html( $d ) {

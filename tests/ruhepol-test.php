@@ -253,6 +253,9 @@ pruefe( array( 'n_seufzen' ) === array_values( (array) ( $ds['frei'][ mxst_heute
 $g1 = gmdate( 'Y-m-d', strtotime( mxst_heute() . ' 12:00:00 UTC' ) - DAY_IN_SECONDS ); $g2 = gmdate( 'Y-m-d', strtotime( mxst_heute() . ' 12:00:00 UTC' ) - 2 * DAY_IN_SECONDS );
 pruefe( 3 === mxst_streak( array( 'frei' => array( mxst_heute() => array( 'a' ) ), 'pm' => array( $g1 => 2 ), 'done' => array( $g2 => array( 'm:x' => 1 ) ) ) ), 'Streak zählt aufeinanderfolgende Tage falsch' );
 pruefe( 1 === mxst_streak( array( 'pm' => array( $g1 => 1 ) ) ) && 0 === mxst_streak( array( 'pm' => array( $g2 => 1 ) ) ), 'Streak: leerer heutiger Tag oder Lücke falsch behandelt' );
+$stx = mxst_statistik( array( 'frei' => array( $g2 => array( 'n_seufzen' ) ), 'pm' => array( $g1 => 2 ), 'done' => array( '2020-01-01' => array( 'm:n_fuesse' => 1 ), '2020-01-02' => array( 'm:atem:m' => 1 ), '2020-01-03' => array( 't:regel90' => 1 ) ) ) );
+pruefe( 3 === $stx['best'] && 2 === $stx['n']['a'] && 2 === $stx['n']['b'] && 2 === $stx['n']['m'], 'Fortschritt: längste Serie oder Übungszahlen stimmen nicht' );
+pruefe( false !== strpos( mxst_inner( 1 ), 'Längste Serie' ), 'Fortschritt: Serien-Karte fehlt' );
 
 if ( $fehler ) {
 	echo count( $fehler ) . " von $zahl Prüfungen fehlgeschlagen:\n - " . implode( "\n - ", array_unique( $fehler ) ) . "\n";
