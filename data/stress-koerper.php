@@ -69,6 +69,11 @@ function mxsb_koerper_fragen_b() {
 			'Deine Grundstimmung spiegelt den Zustand deines Nervensystems.',
 			array( 'gereizt' => 1, 'ueber' => 1, 'angst' => 1, 'taub' => 1, 'rastlos' => 1, 'keine' => 0 ),
 			array( 'gereizt' => array( 'reizbar' ), 'ueber' => array( 'blockiert' ), 'angst' => array( 'sorgen' ), 'taub' => array( 'funktion' ), 'rastlos' => array( 'unruhe' ) ) ),
+		'ku_angst' => array( 'Wie stark sind Ängste oder Sorgen bei dir gerade?', 'e',
+			array( 'sehr' => '😰 Sehr stark', 'deutlich' => '😟 Deutlich spürbar', 'etwas' => '😕 Ein wenig', 'kaum' => '😌 Kaum oder gar nicht' ),
+			'Angst ist Alarm ohne Ausschalter. Je stärker sie ist, desto mehr Beruhigung bekommt dein Plan.',
+			array( 'sehr' => 3, 'deutlich' => 2, 'etwas' => 1, 'kaum' => 0 ),
+			array( 'sehr' => array( 'sorgen', 'alarm', 'herz' ), 'deutlich' => array( 'sorgen', 'unruhe' ) ) ),
 		'ku_bauch' => array( 'Was kennst du von deinem Bauch?', 'm',
 			array( 'traege' => '🚽 Verstopfung oder Durchfall', 'weh' => '😖 Bauchweh', 'empf' => '🥴 Manches Essen bekommt mir nicht', 'blaeh' => '💨 Blähbauch', 'sod' => '🔥 Sodbrennen', 'keine' => '🌿 Nichts davon' ),
 			'Bauch und Nervensystem sind eng miteinander verbunden.',
@@ -113,7 +118,7 @@ function mxsb_koerper_fragen() {
 	if ( null !== $o ) { return $o; }
 	$alle = array_merge( mxsb_koerper_fragen_a(), mxsb_koerper_fragen_b() );
 	$o = array();
-	foreach ( array( 'ku_unruhe', 'ku_atem', 'ku_ueber', 'ku_nacken', 'ku_kitzel', 'ku_kopf', 'ku_gefuehl', 'ku_bauch', 'ku_herz', 'ku_reiz', 'ku_schmerz', 'ku_krank', 'ku_muede', 'ku_schlaf', 'ku_zucken', 'ku_haltung', 'ku_blase', 'ku_wo' ) as $k ) {
+	foreach ( array( 'ku_unruhe', 'ku_atem', 'ku_ueber', 'ku_nacken', 'ku_kitzel', 'ku_kopf', 'ku_gefuehl', 'ku_angst', 'ku_bauch', 'ku_herz', 'ku_reiz', 'ku_schmerz', 'ku_krank', 'ku_muede', 'ku_schlaf', 'ku_zucken', 'ku_haltung', 'ku_blase', 'ku_wo' ) as $k ) {
 		if ( isset( $alle[ $k ] ) ) { $o[ $k ] = $alle[ $k ]; }
 	}
 

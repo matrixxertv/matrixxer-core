@@ -239,6 +239,21 @@ foreach ( array( 'Arzt', 'Ärzt', 'Therap', 'Diagnos', 'Symptom', 'Patient' ) as
 	pruefe( false === stripos( $fh . $wz . file_get_contents( dirname( __DIR__ ) . '/data/stress-koerper.php' ), $wort ), "Unerwünschtes Wort im Check oder in der Bibliothek: $wort" );
 }
 
+// 10. Tagesplan als Kacheln, Streak und "Gemacht" aus dem Werkzeugkasten
+list( $rs, $ds ) = neuer_nutzer( $personen['zwanzig_alles'] );
+$hs = (string) $rs['data']['html'];
+pruefe( false !== strpos( $hs, 'class="mxst-card mxst-tg"' ) && substr_count( $hs, 'data-a="tx"' ) >= 3 && substr_count( $hs, 'data-a="tx"' ) === substr_count( $hs, '<template data-k="' ), 'Tagesplan: Kacheln oder Anleitungen fehlen' );
+pruefe( 0 === mxst_streak( $ds ), 'Streak ist ohne Übung nicht 0' );
+$r = mxt_call( 'frei', array( 'id' => 'n_seufzen' ) );
+$ds = get_user_meta( 1, 'mxst', true );
+pruefe( ! empty( $r['success'] ) && 1 === mxst_streak( $ds ) && false !== strpos( (string) $r['data']['html'], 'mxst-sk' ), 'Gemacht aus dem Werkzeugkasten zählt nicht für den Streak' );
+mxt_call( 'frei', array( 'id' => 'gibtesnicht' ) );
+$ds = get_user_meta( 1, 'mxst', true );
+pruefe( array( 'n_seufzen' ) === array_values( (array) ( $ds['frei'][ mxst_heute() ] ?? array() ) ), 'Unbekannte Übung wurde als gemacht gespeichert' );
+$g1 = gmdate( 'Y-m-d', strtotime( mxst_heute() . ' 12:00:00 UTC' ) - DAY_IN_SECONDS ); $g2 = gmdate( 'Y-m-d', strtotime( mxst_heute() . ' 12:00:00 UTC' ) - 2 * DAY_IN_SECONDS );
+pruefe( 3 === mxst_streak( array( 'frei' => array( mxst_heute() => array( 'a' ) ), 'pm' => array( $g1 => 2 ), 'done' => array( $g2 => array( 'm:x' => 1 ) ) ) ), 'Streak zählt aufeinanderfolgende Tage falsch' );
+pruefe( 1 === mxst_streak( array( 'pm' => array( $g1 => 1 ) ) ) && 0 === mxst_streak( array( 'pm' => array( $g2 => 1 ) ) ), 'Streak: leerer heutiger Tag oder Lücke falsch behandelt' );
+
 if ( $fehler ) {
 	echo count( $fehler ) . " von $zahl Prüfungen fehlgeschlagen:\n - " . implode( "\n - ", array_unique( $fehler ) ) . "\n";
 	exit( 1 );
