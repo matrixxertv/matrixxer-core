@@ -73,8 +73,8 @@ function mxtb_bausteine() {
 		'dank' => array( '🌟', 'Lichtblicke und Dankbarkeit', 'Drei Dinge, die heute gut waren, und wofür du dankbar bist.', array(
 			'da_text' => array( 'text', 'Was war heute gut? Wofür bin ich heute dankbar?' ),
 		) ),
-		'mittel' => array( '💊', 'Nahrungsergänzungen und Mittel', 'Was habe ich wann genommen? Die Einnahmezeiten wählst du in den Einstellungen.', array(
-			'mi_tags' => array( 'chips', 'Meine Ergänzungen und Mittel', array(), 'ver' ),
+		'mittel' => array( '💊', 'Supplemente', 'Was habe ich wann genommen? Die Einnahmezeiten wählst du in den Einstellungen.', array(
+			'mi_tags' => array( 'chips', 'Meine Supplemente', array(), 'ver' ),
 			'mi_notiz' => array( 'text', 'Wirkung, Notiz' ),
 		) ),
 	);
@@ -923,7 +923,7 @@ function mxtb_sec_sport( $f, $s, $sl ) {
 function mxtb_sec_mittel( $f, $s, $sl ) {
 	$keys = array(); foreach ( array_keys( mxtb_zeiten() ) as $zk ) { if ( 'ganz' === $sl || mxtb_mittel_heim( $zk ) === $sl ) { $keys[] = $zk; } }
 	$mz = (array) ( $f['mi_z'] ?? array() ); $n = 0; foreach ( $keys as $zk ) { $n += count( (array) ( $mz[ $zk ] ?? array() ) ); }
-	return array( mxtb_abschn( '💊 Mittel', mxtb_mittel_html( $f, $s, $keys ), $n ? $n . ' genommen' : '' ), (bool) $n );
+	return array( mxtb_abschn( '💊 Supplemente', mxtb_mittel_html( $f, $s, $keys ), $n ? $n . ' genommen' : '' ), (bool) $n );
 }
 function mxtb_sec_zyklus( $d, $x, $s ) {
 	$bid = 'zyklus'; $o = '';
@@ -957,10 +957,10 @@ function mxtb_sec_em( $f, $s, $sl, $d ) {
 	$n = $ern ? mxtb_n_slot( $f, 'ern_m', $sl, 'mittag' ) : 0; $nm = 0;
 	if ( $mit ) { foreach ( array_keys( mxtb_zeiten() ) as $zk ) { if ( 'ganz' === $sl || mxtb_mittel_heim( $zk ) === $sl ) { $nm += count( (array) ( $f['mi_z'][ $zk ] ?? array() ) ); } } }
 	if ( 'ganz' !== $sl ) { return array( '', (bool) ( $n || $nm ) ); }
-	$zus = implode( ' · ', array_filter( array( $n ? ( 1 === $n ? '1 Mahlzeit' : $n . ' Mahlzeiten' ) : '', $nm ? $nm . ' Mittel' : '' ), 'strlen' ) );
+	$zus = implode( ' · ', array_filter( array( $n ? ( 1 === $n ? '1 Mahlzeit' : $n . ' Mahlzeiten' ) : '', $nm ? $nm . ' ' . ( 1 === $nm ? 'Supplement' : 'Supplemente' ) : '' ), 'strlen' ) );
 	$in = mxem_html( $f, $s, $d );
 	if ( $ern ) { $def = mxtb_bausteine()['ernaehrung'][3]; $in .= mxtb_feld_html( 'ern_fasten', 'wahl', 'Intermittierendes Fasten', mxtb_liste( 'ern_fasten', $def['ern_fasten'][2] ), $f['ern_fasten'] ?? null ); }
-	return array( mxtb_abschn( $ern && $mit ? '🍽️ Essen &amp; Mittel' : ( $ern ? '🥗 Ernährung' : '💊 Mittel' ), $in, $zus ), (bool) ( $n || $nm ) );
+	return array( mxtb_abschn( $ern && $mit ? '🍽️ Essen &amp; Supplemente' : ( $ern ? '🥗 Ernährung' : '💊 Supplemente' ), $in, $zus ), (bool) ( $n || $nm ) );
 }
 function mxtb_pane_parts( $sl, $d, $x, $s ) {
 	$f = (array) ( $x['f'] ?? array() ); $r = array();
@@ -1943,7 +1943,7 @@ function mxtb_einstellungen() {
 			. '</textarea></div>';
 	}
 	$i .= '</div><script>(function(){var w=document.getElementById("mxtb-zt-wrap");if(!w)return;function u(){var c=w.querySelectorAll("input[name=\'mz[]\']");for(var i=0;i<c.length;i++){var t=document.getElementById("mxtb-mzw-"+c[i].value);if(t)t.style.display=c[i].checked?"":"none"}}w.addEventListener("change",u);u()})();</script>';
-	$kach[] = array( 'k' => 'mittel', 'i' => '💊', 't' => 'Einnahmezeiten', 's' => 'Nahrungsergänzungen und Mittel', 'h' => $i );
+	$kach[] = array( 'k' => 'mittel', 'i' => '💊', 't' => 'Einnahmezeiten', 's' => 'Supplemente', 'h' => $i );
 	$i = '<p class="mxk-small">Schreibe die Wörter mit Komma getrennt. Neue Wörter kannst du auch direkt im Eintrag bei „Anderes hinzufügen“ eintragen, sie landen dann automatisch hier.</p>';
 	foreach ( $bs as $bid => $b ) {
 		foreach ( $b[3] as $k => $fl ) {
@@ -2064,7 +2064,7 @@ function mxtb_verlauf_tag( $x, $s ) {
 	}
 	$o .= mxtb_vz( 'Praxis', esc_html( implode( ', ', $pr ) ) );
 	$mt = array(); foreach ( (array) ( $f['mi_z'] ?? array() ) as $zk => $t ) { $mt[] = esc_html( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . mxtb_vl( $t ); }
-	$o .= mxtb_vz( 'Mittel', implode( '<br>', $mt ) );
+	$o .= mxtb_vz( 'Supplemente', implode( '<br>', $mt ) );
 	$dk = array();
 	foreach ( array( 'morgen' => 'Morgens', 'mittag' => 'Mittags', 'abend' => 'Abends', 'ganz' => '' ) as $dsl => $dnm ) {
 		$dv = trim( (string) ( $f[ 'da_text_' . $dsl ] ?? '' ) );
@@ -2251,7 +2251,7 @@ function mxtb_merkmale( $d, $x, $s, $fe, $bs ) {
 	}
 	foreach ( (array) ( $x['f']['mi_z'] ?? array() ) as $zk => $t ) {
 		foreach ( (array) $t as $o ) {
-			$put( 'Mittel ' . mb_strtolower( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . $o, 'mittel', 'a', mxtb_mittel_heim( $zk ) );
+			$put( 'Supplemente ' . mb_strtolower( mxtb_zeiten()[ $zk ] ?? $zk ) . ': ' . $o, 'mittel', 'a', mxtb_mittel_heim( $zk ) );
 		}
 	}
 	foreach ( (array) ( $x['f']['pr_n'] ?? array() ) as $nm => $c ) { if ( (int) $c > 0 ) { $put( 'Tägliche Praxis: ' . $nm, 'praxis', 'a' ); } }

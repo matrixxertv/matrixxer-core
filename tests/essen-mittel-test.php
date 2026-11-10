@@ -34,7 +34,7 @@ $ok( 'bleibt' === ( $x['dank'] ?? '' ), 'Andere Einträge des Tages gehen beim S
 $ok( 1 === count( $x['ern_m'] ) && 'ei' === $x['ern_m'][0]['it'][0]['id'] && 2.0 === (float) $x['ern_m'][0]['it'][0]['m'], 'Mahlzeit wird nicht gespeichert oder leere Mahlzeit bleibt stehen' );
 $ok( array( 'Magnesium' ) === $x['mi_z']['frueh'] && array( 'Magnesium', 'Glycin' ) === $x['mi_z']['abendbrot'] && 3.0 === (float) $x['mi_n']['frueh']['Magnesium'] && ! isset( $x['mi_n']['abendbrot'] ), 'Mittel oder Anzahl falsch gespeichert' );
 $ok( in_array( 'Glycin', mxtb_set()['mzl']['abendbrot'], true ), 'Neues Mittel kommt nicht in die Liste' );
-$ok( false !== strpos( $tab, 'Mittel 480' ) && false !== strpos( $tab, 'Essen ' ), 'Tabelle trennt Essen und Mittel nicht (4 x 120 mg Magnesium)' );
+$ok( false !== strpos( $tab, 'Supplemente 480' ) && false !== strpos( $tab, 'Essen ' ), 'Tabelle trennt Essen und Mittel nicht (4 x 120 mg Magnesium)' );
 // Alles abwählen: Einträge verschwinden, der Rest bleibt
 $_POST = array( 'd' => $d );
 mxem_speichern(); mxtb_cache_leer( 1 );

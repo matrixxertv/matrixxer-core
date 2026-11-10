@@ -329,7 +329,7 @@ else if(t.closest(".mxlm-x")){var r=t.closest(".mxlm-r");if(r){r.parentNode.remo
 else if(t.closest(".mxlm-vsave")){e.preventDefault();var it=items(box);if(!it.length){alert("Füge zuerst Lebensmittel hinzu.");return}var nm=prompt("Name der Vorlage, zum Beispiel Frühstück");if(!nm||!nm.trim())return;post({action:"mxlm_vl",name:nm.trim().slice(0,40),items:JSON.stringify(it)},function(d,er){if(d){VL=d.vl||{};vlsync();alert("Vorlage gespeichert.")}else alert(er||"Das hat nicht geklappt.")})}}
 else if(w){if(t.closest(".mxlm-iadd")){e.preventDefault();var first="",fk;for(fk in ST){if(fk!=="pr"){first=fk;break}}w.querySelector(".mxlm-ir").insertAdjacentHTML("beforeend",irow(first,""))}
 else if(t.closest(".mxlm-ix")){var ir=t.closest(".mxlm-ii");ir.parentNode.removeChild(ir)}
-else if(t.closest(".mxlm-isave")){e.preventDefault();var mn=w.querySelector(".mxlm-im").value,msg=w.querySelector(".mxlm-imsg"),o={};if(!mn){msg.textContent="Wähle zuerst ein Mittel.";return}w.querySelectorAll(".mxlm-ii").forEach(function(r){var v=parseFloat(String(r.querySelector("input").value).replace(",","."));if(v>0)o[r.querySelector("select").value]=v});var leer=true,q;for(q in o){leer=false;break}if(leer&&!INH[mn]){msg.textContent="Trag bei mindestens einem Stoff die Menge ein.";return}
+else if(t.closest(".mxlm-isave")){e.preventDefault();var mn=w.querySelector(".mxlm-im").value,msg=w.querySelector(".mxlm-imsg"),o={};if(!mn){msg.textContent="Wähle zuerst ein Supplement.";return}w.querySelectorAll(".mxlm-ii").forEach(function(r){var v=parseFloat(String(r.querySelector("input").value).replace(",","."));if(v>0)o[r.querySelector("select").value]=v});var leer=true,q;for(q in o){leer=false;break}if(leer&&!INH[mn]){msg.textContent="Trag bei mindestens einem Stoff die Menge ein.";return}
 msg.textContent="Speichert …";post({action:"mxlm_inh",name:mn,w:JSON.stringify(o)},function(d,er){if(d){INH=d.inh||{};msg.textContent="✓ Gespeichert";mnall();if(typeof emInh==="function"&&w.classList.contains("mxem-sh"))emInh()}else msg.textContent=er||"Das hat nicht geklappt."})}}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("mxlm-n")){e.preventDefault();var b=e.target.closest(".mxlm");if(b)neu(b)}});
 document.addEventListener("input",function(e){var t=e.target;if(!t.closest)return;var b=t.closest(".mxlm");if(b&&t.closest(".mxlm-r"))upd(b)});
@@ -449,8 +449,8 @@ function mxlm_tag_html( $f, $s ) {
 			$v = (float) ( $sum[ $k ] ?? 0 ) + (float) ( $mi[ $k ] ?? 0 );
 			if ( $v <= 0 && ( ! $x[4] || ! $sum ) ) { continue; }
 			$pz = $x[2] > 0 ? (int) round( 100 * $v / $x[2] ) : -1;
-			$t .= '<tr><td>' . esc_html( $x[0] ) . ( ! empty( $mi[ $k ] ) ? ' <span title="mit Mitteln">💊</span>' : '' ) . '</td><td class="w">' . esc_html( $zahl( $v ) . ' ' . $x[1] ) . ( $x[2] > 0 ? '<small>von ' . esc_html( $zahl( (float) $x[2] ) . ' ' . $x[1] ) . '</small>' : '' )
-				. ( ! empty( $mi[ $k ] ) ? '<small class="t">Essen ' . esc_html( $zahl( (float) ( $sum[ $k ] ?? 0 ) ) ) . ' + Mittel ' . esc_html( $zahl( (float) $mi[ $k ] ) ) . '</small>' : '' ) . '</td><td class="p">'
+			$t .= '<tr><td>' . esc_html( $x[0] ) . ( ! empty( $mi[ $k ] ) ? ' <span title="mit Supplementen">💊</span>' : '' ) . '</td><td class="w">' . esc_html( $zahl( $v ) . ' ' . $x[1] ) . ( $x[2] > 0 ? '<small>von ' . esc_html( $zahl( (float) $x[2] ) . ' ' . $x[1] ) . '</small>' : '' )
+				. ( ! empty( $mi[ $k ] ) ? '<small class="t">Essen ' . esc_html( $zahl( (float) ( $sum[ $k ] ?? 0 ) ) ) . ' + Supplemente ' . esc_html( $zahl( (float) $mi[ $k ] ) ) . '</small>' : '' ) . '</td><td class="p">'
 				. ( $pz >= 0 ? '<div class="mxlm-bar"><i><b' . ( $pz >= 100 ? ' class="voll"' : '' ) . ' style="width:' . min( 100, $pz ) . '%"></b></i><span>' . $pz . ' %</span></div>' : '' ) . '</td></tr>';
 		}
 		if ( '' !== $t ) { $h .= '<h5 class="' . $b . '">' . esc_html( $titel ) . '</h5><table>' . $t . '</table>'; }
@@ -458,7 +458,7 @@ function mxlm_tag_html( $f, $s ) {
 
 	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert steht der Tagesbedarf, die Prozentzahl zeigt, wie viel davon erreicht ist. Die Werte der Lebensmittel sind Durchschnittswerte.'
 		. ( $ohne ? ' ' . (int) $ohne . ( 1 === $ohne ? ' Eintrag ist' : ' Einträge sind' ) . ' ohne Menge oder ohne Nährwerte und zählt hier nicht mit.' : '' )
-		. ( $mi ? ' 💊 = mit Mitteln.' : '' ) . '</p>';
+		. ( $mi ? ' 💊 = mit Supplementen.' : '' ) . '</p>';
 }
 function mxlm_tag_details( $d ) {
 	return '<details class="mxtb-det mxlm-tag" data-d="' . esc_attr( $d ) . '"><summary>📊 Nährwerte des Tages</summary><div class="mxlm-tb"></div></details>';
@@ -495,7 +495,7 @@ function mxlm_mn_post( $roh, $mz ) {
 // Mittel: einmal eintragen, was in einer Einnahme steckt
 function mxlm_inh_html( $namen ) {
 	if ( ! $namen ) { return ''; }
-	$h = '<details class="mxtb-det mxlm-inh"><summary>🧪 Inhaltsstoffe meiner Mittel</summary><p class="mxk-small" style="margin:6px 0 8px">Wähle ein Mittel und trag ein, was in <b>einer</b> Kapsel, Tablette oder Portion steckt (steht auf dem Etikett). Dann zählt es bei den Nährwerten des Tages mit. Vitamin D: 1 µg = 40 IE.</p><select class="mxlm-im"><option value="">Mittel wählen …</option>';
+	$h = '<details class="mxtb-det mxlm-inh"><summary>🧪 Inhaltsstoffe meiner Supplemente</summary><p class="mxk-small" style="margin:6px 0 8px">Wähle ein Supplement und trag ein, was in <b>einer</b> Kapsel, Tablette oder Portion steckt (steht auf dem Etikett). Dann zählt es bei den Nährwerten des Tages mit. Vitamin D: 1 µg = 40 IE.</p><select class="mxlm-im"><option value="">Supplement wählen …</option>';
 	foreach ( $namen as $n ) { $h .= '<option value="' . esc_attr( $n ) . '">' . esc_html( $n ) . '</option>'; }
 
 	return $h . '</select><div class="mxlm-ir"></div><div class="mxlm-ib"><button type="button" class="mxk-btn mxk-btn2 mxlm-iadd">＋ Stoff</button><button type="button" class="mxk-btn mxlm-isave">Speichern</button><span class="mxk-small mxlm-imsg"></span></div></details>';
@@ -546,7 +546,7 @@ if ( function_exists( 'add_action' ) ) {
 		$s = mxtb_set();
 		$inh = isset( $s['mi_inh'] ) && is_array( $s['mi_inh'] ) ? $s['mi_inh'] : array();
 		$n = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ), 0, 40 );
-		if ( '' === $n ) { wp_send_json_error( 'Wähle zuerst ein Mittel.' ); }
+		if ( '' === $n ) { wp_send_json_error( 'Wähle zuerst ein Supplement.' ); }
 		$st = mxlm_stoffe();
 		$w = array();
 		foreach ( (array) json_decode( (string) wp_unslash( $_POST['w'] ?? '' ), true ) as $k => $v ) {

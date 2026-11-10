@@ -36,7 +36,7 @@ function mxnw_liste() {
 	return array(
 		'2026-11-10' => array(
 			array( 'neu', '<b>Ruhepol</b>: Die geführten Meditationen und der Meditations-Timer stehen jetzt auch in der Übungs-Bibliothek.' ),
-			array( 'neu', '<b>Logbuch Essen &amp; Mittel</b>: Ernährung und Mittel stehen jetzt in einem Bereich. Trag jedes Lebensmittel mit Menge ein und tippe deine Mittel an, die Anzahl stellst du mit Plus und Minus ein. Alles speichert von selbst, und oben siehst du sofort Kalorien, Eiweiß, Kohlenhydrate und Fett. Die Tabelle darunter zeigt Vitamine und Mineralstoffe mit Anteil am Tagesbedarf, getrennt nach Essen und Mitteln.' ),
+			array( 'neu', '<b>Logbuch Essen &amp; Supplemente</b>: Ernährung und Supplemente stehen jetzt in einem Bereich. Trag jedes Lebensmittel mit Menge ein und tippe deine Supplemente an, die Anzahl stellst du mit Plus und Minus ein. Alles speichert von selbst, und oben siehst du sofort Kalorien, Eiweiß, Kohlenhydrate und Fett. Die Tabelle darunter zeigt Vitamine und Mineralstoffe mit Anteil am Tagesbedarf, getrennt nach Essen und Supplementen.' ),
 			array( 'neu', '<b>Ruhepol</b>: Der Check fragt jetzt auch deine Körpersignale ab und zeigt dir deinen Ruhepol-Wert. Danach kannst du gleich deinen ersten Reset ausprobieren. Der Werkzeugkasten ist eine Übungs-Bibliothek mit Suche, Filtern und Reihen für jede Situation.' ),
 			array( 'neu', '<b>Ruhepol</b>: Dein Tag steht jetzt in Bildkacheln nach Bereichen, und im Reiter Fortschritt siehst du deinen Ruhepol-Wert, deine aktuelle und längste Serie und alle gemachten Übungen. Atem-Kacheln öffnen direkt die passende Atemübung.' ),
 			array( 'neu', '<b>Academy</b>: Die komplette Wissensbibliothek ist jetzt für alle in der Community frei, nicht mehr nur im Portal.' ),
@@ -171,7 +171,7 @@ function mxnw_gate_html( $nur_bereiche = false ) {
 		array( '🔬', 'Nachtlabor', 'Klartraum üben, Schritt für Schritt. Dein Traumjournal, die Intention für die Nacht, Reality-Check-Zähler, Traumzeichen, die 28-Tage-Kurve und ein Lehrplan mit einer Übung pro Woche.', array( 'Traumjournal', 'Schlaf', 'Intention', 'Reality Checks', 'Austritts-Zähler', 'Wecker-Plan', 'Entspannen', 'Traumzeichen', '28-Tage-Kurve', 'Lehrplan' ) ),
 	);
 	$mittel = array(
-		array( '🔒', 'Logbuch', 'Dein privates Tagebuch. Nur du siehst es, und es zeigt dir, was zusammenhängt.', array( 'Tagebuch', 'Stimmung & Energie', 'Zyklus', 'Gefühle', 'Ernährung', 'Beziehung', 'Körper', 'Tägliche Praxis', 'Lichtblicke & Dank', 'Mittel', 'Verlauf', 'Was fällt auf?' ) ),
+		array( '🔒', 'Logbuch', 'Dein privates Tagebuch. Nur du siehst es, und es zeigt dir, was zusammenhängt.', array( 'Tagebuch', 'Stimmung & Energie', 'Zyklus', 'Gefühle', 'Ernährung', 'Beziehung', 'Körper', 'Tägliche Praxis', 'Lichtblicke & Dank', 'Supplemente', 'Verlauf', 'Was fällt auf?' ) ),
 		array( '🌬', 'Relax', 'Zur Ruhe kommen mit Atemübungen, geführten Meditationen und Hypnose.', array( 'Atemübungen', 'Atemball', 'Meditation', 'Hypnose' ) ),
 	);
 	$klein = array(

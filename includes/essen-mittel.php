@@ -51,7 +51,7 @@ function mxem_mittel( $zk, $f, $s ) {
 		$h .= mxem_pille( $zk, $i, $n, $v, ! empty( $inh[ $n ] ) );
 	}
 
-	return '<div class="mxem-mi" data-k="' . esc_attr( $zk ) . '"><div class="mxem-mh"><b>💊 Mittel</b>' . ( $liste ? '<button type="button" class="mxem-all">alle</button>' : '' ) . '</div><div class="mxem-pl">' . $h
+	return '<div class="mxem-mi" data-k="' . esc_attr( $zk ) . '"><div class="mxem-mh"><b>💊 Supplemente</b>' . ( $liste ? '<button type="button" class="mxem-all">alle</button>' : '' ) . '</div><div class="mxem-pl">' . $h
 		. '<button type="button" class="mxem-neu">＋ Neu</button></div><p class="mxem-hi" hidden>● Namen antippen und einmal eintragen, was in einer Kapsel steckt.</p><input type="hidden" class="mxem-an" name="mz_an[' . esc_attr( $zk ) . ']" value=""></div>';
 }
 
@@ -101,7 +101,7 @@ function mxem_html( $f, $s, $d ) {
 		$o .= mxlm_tag_details( $d );
 	}
 	$o .= '<div class="mxem-sh mxlm-inh" hidden><div class="mxem-shb" role="dialog" aria-modal="true"><div class="mxem-sht"><b class="mxem-shn"></b><button type="button" class="mxem-shx" aria-label="Schließen">×</button></div>'
-		. '<p class="mxk-small">Was steckt in <b>einer</b> Kapsel, Tablette oder Portion? Steht auf dem Etikett. Einmal eintragen, dann zählt das Mittel bei den Nährwerten mit. Vitamin D: 1 µg = 40 IE.</p>'
+		. '<p class="mxk-small">Was steckt in <b>einer</b> Kapsel, Tablette oder Portion? Steht auf dem Etikett. Einmal eintragen, dann zählt das Supplement bei den Nährwerten mit. Vitamin D: 1 µg = 40 IE.</p>'
 		. '<input type="hidden" class="mxlm-im" value=""><div class="mxlm-ir"></div><p class="mxk-small mxlm-imsg"></p>'
 		. '<div class="mxem-shk"><button type="button" class="mxem-b2 mxlm-iadd">＋ Stoff</button><button type="button" class="mxem-b1 mxlm-isave">Speichern</button></div>'
 		. '<button type="button" class="mxem-aus">Heute nicht genommen</button></div></div>';
@@ -203,7 +203,7 @@ c.querySelectorAll(".mxem-ml").forEach(function(ml){var rows=ml.querySelectorAll
 if(rows.length){rows.forEach(function(r){var id=r.getAttribute("data-id"),gs=r.querySelector(".mxlm-gr"),g=gramm(id,r.querySelector("input[type=number]").value,r.querySelector("select").value,gs&&!gs.disabled?gs.value:"");if(id&&DB[id]&&g>0){var v=DB[id][4],i;for(i=0;i<4;i++)s[i]+=(v[i]||0)*g/100;kc+=(v[0]||0)*g/100}})}
 else{[["kc",0],["ep",1],["fe",2],["kh",3]].forEach(function(a){var e=ml.querySelector("input[name$=\"["+a[0]+"]\"]"),v=e?parseFloat(String(e.value).replace(",",".")):0;if(v>0){s[a[1]]+=v;if(!a[1])kc+=v}})}});
 c.querySelectorAll(".mxem-p").forEach(function(p){var n=p.getAttribute("data-n"),w1=INH[n];p.classList.toggle("hat",!!w1);p.classList.toggle("kann",rat(n).length>0);if(!p.classList.contains("on"))return;nm++;if(!w1&&p.classList.contains("kann"))hi=true;if(w1&&w1.pr)s[1]+=w1.pr*(parseFloat(p.getAttribute("data-v"))||1)});
-var cs=c.querySelector(".mxem-cs"),t=[],h=c.querySelector(".mxem-hi");if(kc>0)t.push(emZ(kc)+" kcal");if(nm)t.push(nm+" Mittel");if(cs)cs.textContent=t.join(" · ");if(h)h.hidden=!hi});
+var cs=c.querySelector(".mxem-cs"),t=[],h=c.querySelector(".mxem-hi");if(kc>0)t.push(emZ(kc)+" kcal");if(nm)t.push("💊 "+nm);if(cs)cs.textContent=t.join(" · ");if(h)h.hidden=!hi});
 var rg=w.querySelector(".mxem-ring");if(!rg)return;var b=parseFloat(rg.getAttribute("data-b"))||2000,q=Math.min(1,s[0]/b);rg.querySelector(".fg").setAttribute("stroke-dashoffset",(326.7*(1-q)).toFixed(1));w.querySelector(".mxem-kc").textContent=emZ(s[0]);
 w.querySelectorAll(".mxem-mk>div[data-k]").forEach(function(d){var k=d.getAttribute("data-k"),v=k==="pr"?s[1]:(k==="ft"?s[2]:s[3]),bd=parseFloat(d.getAttribute("data-b"))||0;d.querySelector("b").innerHTML=emZ(v)+" g"+(bd?"<em> · "+Math.round(100*v/bd)+" %</em>":"");d.querySelector("u").style.width=(bd?Math.min(100,100*v/bd):0)+"%"})}
 function emPlan(){if(!emW())return;emSt("Speichert …");clearTimeout(emT);emT=setTimeout(emSave,700)}
@@ -217,7 +217,7 @@ function emPill(zk,n){var i="x"+(emN++),b="mzn["+zk+"]["+i+"]";return "<span cla
 function emNeu(inp){if(!inp||!inp.parentNode)return;var n=inp.value.replace(/[,;\n]/g," ").trim().slice(0,40),mi=inp.closest(".mxem-mi"),bt=mi.querySelector(".mxem-neu");inp.parentNode.removeChild(inp);bt.hidden=false;if(!n)return;var da=null;mi.querySelectorAll(".mxem-p").forEach(function(p){if(p.getAttribute("data-n").toLowerCase()===n.toLowerCase())da=p});
 if(da){if(!da.classList.contains("on"))emSet(da,1)}else{bt.insertAdjacentHTML("beforebegin",emPill(mi.getAttribute("data-k"),n));var a=mi.querySelector(".mxem-an");a.value=(a.value?a.value+",":"")+n}emTag();emPlan()}
 function emSheet(p){var w=emW(),sh=w.querySelector(".mxem-sh"),n=p.getAttribute("data-n"),d=INH[n]||{},k,h="";emP=p;for(k in d)h+=irow(k,d[k]);if(!h)rat(n).forEach(function(x){h+=irow(x,"")});
-sh.querySelector(".mxem-shn").textContent=n;sh.querySelector(".mxlm-im").value=n;sh.querySelector(".mxlm-ir").innerHTML=h;sh.querySelector(".mxlm-imsg").textContent=h?"":"Für dieses Mittel ist kein Stoff bekannt. Mit ＋ Stoff fügst du einen hinzu.";sh.hidden=false;var fi=sh.querySelector(".mxlm-ir input");if(fi&&!fi.value)setTimeout(function(){fi.focus()},60)}
+sh.querySelector(".mxem-shn").textContent=n;sh.querySelector(".mxlm-im").value=n;sh.querySelector(".mxlm-ir").innerHTML=h;sh.querySelector(".mxlm-imsg").textContent=h?"":"Für dieses Supplement ist kein Stoff bekannt. Mit ＋ Stoff fügst du einen hinzu.";sh.hidden=false;var fi=sh.querySelector(".mxlm-ir input");if(fi&&!fi.value)setTimeout(function(){fi.focus()},60)}
 function emZu(){var w=emW();if(w)w.querySelector(".mxem-sh").hidden=true;emP=null}
 function emInh(){emZu();emTag();emPlan()}
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var sb=t.closest(".mxlm-s");
@@ -226,7 +226,7 @@ var w=t.closest(".mxem");if(!w)return;var p=t.closest(".mxem-p");
 if(t.closest(".mxem-sh")){if(t.classList.contains("mxem-sh")||t.closest(".mxem-shx")){emZu()}else if(t.closest(".mxem-aus")){if(emP)emSet(emP,0);emZu();emTag();emPlan()}return}
 if(p){e.preventDefault();var v2=parseFloat(p.getAttribute("data-v"))||0;if(t.closest(".mxem-pm"))emSet(p,v2-1);else if(t.closest(".mxem-pp"))emSet(p,v2+1);else if(v2>0){emSheet(p);return}else emSet(p,1);emTag();emPlan();return}
 if(t.closest(".mxem-all")){var ps=t.closest(".mxem-mi").querySelectorAll(".mxem-p"),alle=true;ps.forEach(function(x){if(!x.classList.contains("on"))alle=false});ps.forEach(function(x){if(alle)emSet(x,0);else if(!x.classList.contains("on"))emSet(x,1)});emTag();emPlan();return}
-if(t.closest(".mxem-neu")){var bt=t.closest(".mxem-neu");bt.insertAdjacentHTML("beforebegin","<input type=\"text\" class=\"mxem-ni\" maxlength=\"40\" placeholder=\"Name des Mittels\" aria-label=\"Name des Mittels\">");bt.hidden=true;bt.previousElementSibling.focus();return}
+if(t.closest(".mxem-neu")){var bt=t.closest(".mxem-neu");bt.insertAdjacentHTML("beforebegin","<input type=\"text\" class=\"mxem-ni\" maxlength=\"40\" placeholder=\"Name\" aria-label=\"Name des Supplements\">");bt.hidden=true;bt.previousElementSibling.focus();return}
 if(t.closest(".mxem-sn")){var c=t.closest(".mxem-c"),tp=c.querySelector(".mxem-snt"),d=document.createElement("div");d.innerHTML=tp.innerHTML.replace(/__J__/g,"s"+(emN++));var el=d.firstElementChild;c.querySelector(".mxem-snl").appendChild(el);var i2=el.querySelector(".mxlm-n");if(i2)i2.focus();return}
 if(t.closest(".mxem-mlx")){var ml=t.closest(".mxem-ml");ml.parentNode.removeChild(ml);emTag();emPlan();return}
 if(t.closest(".mxlm-x")||t.closest(".mxlm-add")){setTimeout(function(){emTag();emPlan()},30)}});
