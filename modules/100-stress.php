@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once dirname( __DIR__ ) . '/data/stress-bibliothek.php';
 require_once dirname( __DIR__ ) . '/data/stress-bereiche.php';
 require_once dirname( __DIR__ ) . '/data/stress-nerven.php';
+require_once dirname( __DIR__ ) . '/data/stress-koerper.php';
 
 // Ruhepol: Vorschau (Check, Ergebnis, Woche 1, Notbremse) sieht jedes angemeldete Mitglied
 function mxst_sichtbar() {
@@ -179,6 +180,13 @@ function mxst_tags( $f ) {
 			$t[ $v ] = 1;
 		}
 	}
+	foreach ( mxsb_koerper_fragen() as $k => $q ) {
+		foreach ( (array) ( $f[ $k ] ?? array() ) as $v ) {
+			foreach ( (array) ( $q[5][ $v ] ?? array() ) as $x ) {
+				$t[ $x ] = 1;
+			}
+		}
+	}
 	$z = ( (array) ( $f['ziel'] ?? array() ) )[0] ?? '';
 	$zm = array( 'schlaf' => 'schlaf', 'gruebeln' => 'gruebeln', 'energie' => 'erschoepft', 'konflikt' => 'konflikt', 'selbst' => 'anspruch', 'nerven' => 'alarm' );
 	if ( isset( $zm[ $z ] ) ) {
@@ -186,6 +194,58 @@ function mxst_tags( $f ) {
 	}
 
 	return $t;
+}
+
+// Alle Fragen des Checks in ihrer Reihenfolge: die Körper-Fragen stehen nach den Gedanken. Index 3 = Hinweiszeile.
+function mxst_fragen_alle() {
+	$o = array();
+	$hw = mxsb_hinweise();
+	foreach ( mxsb_fragen() as $k => $q ) {
+		$q[3] = $hw[ $k ] ?? '';
+		$o[ $k ] = $q;
+		if ( 'gedanken' === $k ) {
+			foreach ( mxsb_koerper_fragen() as $kk => $kq ) {
+				$o[ $kk ] = $kq;
+			}
+		}
+	}
+
+	return $o;
+}
+
+// Ruhepol-Wert (0 bis 100, hoch = ruhig) aus den Körper-Fragen und den 5 Fragen zur letzten Woche. Ohne Körper-Antworten: kein Wert.
+function mxst_wert( $f, $pp ) {
+	$mx = mxsb_koerper_max();
+	$ist = 0;
+	$soll = 0;
+	foreach ( mxsb_koerper_fragen() as $k => $q ) {
+		$a = (array) ( $f[ $k ] ?? array() );
+		if ( ! $a ) {
+			continue;
+		}
+		$pk = 0;
+		foreach ( $a as $v ) {
+			$pk += (int) ( $q[4][ $v ] ?? 0 );
+		}
+		$ist += min( $mx[ $k ] ?? 3, $pk );
+		$soll += $mx[ $k ] ?? 3;
+	}
+	if ( ! $soll ) {
+		return null;
+	}
+	$stress = 0.5 * $ist / $soll + 0.5 * mxst_pss_wert( $pp ) / 20;
+
+	return (int) max( 5, min( 98, round( 100 * ( 1 - $stress ) ) ) );
+}
+
+function mxst_wert_html( $d ) {
+	if ( ! isset( $d['wert'] ) ) {
+		return '';
+	}
+	$w = (int) $d['wert'];
+	$t = $w >= 70 ? array( 'Dein System findet gut in die Ruhe.', '#1a7a3d' ) : ( $w >= 40 ? array( 'Dein System steht öfter unter Strom.', '#b8891c' ) : array( 'Dein System läuft gerade im Daueralarm.', '#c2255c' ) );
+
+	return '<div class="mxst-card mxst-wert"><div class="mxst-wr" style="--p:' . $w . ';--c:' . $t[1] . '"><b>' . $w . '</b><small>von 100</small></div><div><h3>Dein Ruhepol-Wert</h3><p style="margin:0"><b>' . esc_html( $t[0] ) . '</b></p><p class="mxst-m2" style="margin:4px 0 0">Je höher, desto ruhiger. Dein Plan setzt genau hier an.</p></div></div>';
 }
 
 function mxst_profil( $f, $ad = array() ) {
@@ -1373,6 +1433,64 @@ function mxst_css() {
 #mxst .mxst-gut{color:#1a7a3d;font-weight:800}
 #mxst .mxst-schl{color:#a02020;font-weight:800}
 #mxst .mxst-m2{font-size:13px;color:#6b6b80;margin:6px 0 0}
+#mxst .mxst-fh{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+#mxst .mxst-fh .mxst-pb{flex:1;height:6px;margin:0}
+#mxst .mxst-zu{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:0;background:#f1ecff;color:#4b2fd0;font-size:26px;font-weight:800;line-height:1;cursor:pointer;padding:0 0 4px}
+#mxst .mxst-fh .mxst-pl{flex:0 0 auto;min-width:40px;text-align:right;font-size:12px}
+#mxst .mxst-q h3{font-size:21px;line-height:1.25}
+#mxst .mxst-qh{font-size:14.5px;line-height:1.4;color:#6b6786;margin:-6px 0 14px}
+#mxst-form label.mxst-o{position:relative;min-height:58px;border-radius:16px;background:#faf8ff;font-weight:600;padding-right:46px}
+#mxst-form label.mxst-o input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+#mxst-form label.mxst-o:has(input:checked)::after{content:"✓";position:absolute;right:14px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;background:#7c4dff;color:#fff;font-size:14px;line-height:24px;text-align:center}
+#mxst-form .mxst-nav{grid-template-columns:1fr}
+#mxst .mxst-calc{text-align:center;padding:34px 18px;background:linear-gradient(135deg,#2a1670,#5b34d1);border:0}
+#mxst .mxst-calc,#mxst .mxst-calc *{color:#fff}
+#mxst .mxst-cs{font-size:54px;line-height:1;animation:mxst-pu 1.6s ease-in-out infinite}
+@keyframes mxst-pu{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+#mxst .mxst-calc h3{font-size:21px;margin:14px 0 16px}
+#mxst .mxst-calc ul{list-style:none;margin:0 auto;padding:0;max-width:320px;text-align:left}
+#mxst .mxst-calc li{margin:0 0 10px;padding-left:32px;position:relative;opacity:.55;font-size:15.5px;transition:opacity .3s}
+#mxst .mxst-calc li::before{content:"⏳";position:absolute;left:0}
+#mxst .mxst-calc li.ok{opacity:1;font-weight:700}
+#mxst .mxst-calc li.ok::before{content:"✅"}
+#mxst .mxst-wert{display:flex;align-items:center;gap:14px}
+#mxst .mxst-wert h3{font-size:16px;margin:0 0 2px;color:#5b34d1}
+#mxst .mxst-wr{flex:0 0 92px;width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(closest-side,#fff 78%,transparent 79%),conic-gradient(var(--c) calc(var(--p)*1%),#ece6ff 0)}
+#mxst .mxst-wr b{font-size:30px;line-height:1;color:#2a1670}
+#mxst .mxst-wr small{font-size:11px;color:#6b6786}
+#mxst .mxst-su{width:100%;box-sizing:border-box;min-height:48px;border-radius:14px;border:2px solid #d9cffb;background:#faf8ff;padding:6px 14px;font-size:16px;margin:0 0 10px}
+#mxst .mxst-ch{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#mxst .mxst-ch::-webkit-scrollbar,#mxst .mxst-rs::-webkit-scrollbar{display:none}
+#mxst .mxst-ch button{flex:0 0 auto;min-height:42px;padding:4px 16px;border-radius:99px;border:2px solid #d9cffb;background:#fff;color:#2a1670;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
+#mxst .mxst-ch button.on{background:#5b34d1;border-color:#5b34d1;color:#fff}
+#mxst .mxst-row{margin:0 0 16px}
+#mxst .mxst-rh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+#mxst .mxst-rh b{font-size:17px;line-height:1.2;color:#2a1670}
+#mxst .mxst-rh button{flex:0 0 auto;min-height:40px;border:0;background:none;color:#5b34d1;font-weight:700;font-size:13.5px;cursor:pointer;padding:0 2px;font-family:inherit}
+#mxst .mxst-rs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#mxst .mxst-rs .mxst-uk{flex:0 0 46%;scroll-snap-align:start}
+#mxst .mxst-row.auf .mxst-rs,#mxst .mxst-ug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow:visible}
+#mxst .mxst-grp h5{font-size:16px;margin:14px 0 6px;color:#2a1670}
+#mxst .mxst-uk,#mxst .mxst-uh{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;box-sizing:border-box;min-width:0;padding:10px 44px 10px 12px;border:0;overflow:hidden;text-align:left;font-family:inherit;color:#fff;background-color:var(--c);background-image:linear-gradient(160deg,rgba(255,255,255,.22),rgba(25,11,82,.5));background-size:cover;background-position:center}
+#mxst .mxst-uk{aspect-ratio:1/1.08;border-radius:18px;cursor:pointer}
+#mxst a.mxst-uk{text-decoration:none!important}
+#mxst .mxst-uk em,#mxst .mxst-uh em{position:absolute;top:9px;left:9px;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:5px 9px;border-radius:99px;background:rgba(20,12,60,.42);color:#fff}
+#mxst .mxst-uk span,#mxst .mxst-uh span{position:absolute;top:24%;right:10px;font-size:46px;line-height:1;opacity:.4}
+#mxst .mxst-uk.hat span,#mxst .mxst-uh.hat span{display:none}
+#mxst .mxst-uk b,#mxst .mxst-uh b{font-size:15px;line-height:1.2;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#mxst .mxst-uk small,#mxst .mxst-uh small{font-size:12px;line-height:1.2;color:#fff;opacity:.95}
+#mxst .mxst-uk::after{content:"▶";position:absolute;right:9px;bottom:9px;width:30px;height:30px;border-radius:10px;background:rgba(20,12,60,.5);color:#fff;font-size:12px;line-height:30px;text-align:center}
+#mxst .mxst-ud{position:fixed;top:0;left:0;right:0;bottom:0;z-index:999999;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,12,60,.6)}
+#mxst .mxst-us{box-sizing:border-box;width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:0 0 calc(84px + env(safe-area-inset-bottom))}
+#mxst .mxst-uh{min-height:170px;padding:14px 16px}
+#mxst .mxst-uh b{font-size:21px;-webkit-line-clamp:4}
+#mxst .mxst-uh small{font-size:14px}
+#mxst .mxst-ub{padding:14px 18px 4px}
+#mxst .mxst-ub ol{margin:0 0 0 20px;padding:0;font-size:16px;line-height:1.5}
+#mxst .mxst-ub li{margin:0 0 8px}
+#mxst .mxst-uw{margin:0 0 10px;color:#c2255c;font-weight:700;font-size:14px}
+#mxst .mxst-us .mxst-btn{width:calc(100% - 36px);margin:6px 18px 0}
+@media (min-width:700px){#mxst .mxst-ud{align-items:center}#mxst .mxst-us{border-radius:22px;padding-bottom:18px}#mxst .mxst-row.auf .mxst-rs,#mxst .mxst-ug{grid-template-columns:repeat(4,minmax(0,1fr))}#mxst .mxst-rs .mxst-uk{flex-basis:190px}#mxst .mxst-chk{max-width:640px;margin-left:auto;margin-right:auto}}
 </style>
 HTML;
 }
@@ -1389,27 +1507,27 @@ function mxst_intro_html() {
 
 function mxst_form_html() {
 	$B = mxsb_bereiche();
-	$fr = mxsb_fragen();
-	$h = '<div class="mxst-card" id="mxst-form" hidden><p class="mxst-pl">Frage 1</p><div class="mxst-pb"><i style="width:3%"></i></div>';
-	$h .= '<div class="mxst-q" data-k="bereiche" data-t="r"><h3>Welche Lebensbereiche belasten dich am meisten?</h3><p class="mxst-m2" style="margin:-6px 0 10px">Tippe 3 bis 5 an, der wichtigste zuerst. Die Zahl zeigt die Reihenfolge.</p><div class="mxst-rk">';
+	$h = '<div class="mxst-card mxst-chk" id="mxst-form" hidden><div class="mxst-fh"><button type="button" class="mxst-zu" data-a="zu" style="visibility:hidden" aria-label="Zurück">‹</button><div class="mxst-pb"><i style="width:3%"></i></div><span class="mxst-pl">1</span></div>';
+	$h .= '<div class="mxst-q" data-k="bereiche" data-t="r"><h3>Welche Lebensbereiche belasten dich am meisten?</h3><p class="mxst-qh">Tippe 3 bis 5 an, der wichtigste zuerst. Die Zahl zeigt die Reihenfolge.</p><div class="mxst-rk">';
 	foreach ( $B as $k => $b ) {
 		$h .= '<button type="button" data-a="rk" data-b="' . esc_attr( $k ) . '"><span style="font-size:22px">' . esc_html( $b[1] ) . '</span><span>' . esc_html( $b[0] ) . '</span></button>';
 	}
 	$h .= '</div></div>';
 	foreach ( $B as $k => $b ) {
-		$h .= '<div class="mxst-q" data-k="fo_' . esc_attr( $k ) . '" data-t="fo" data-b="' . esc_attr( $k ) . '" hidden><h3>' . esc_html( $b[1] . ' ' . $b[3] ) . '</h3><p class="mxst-m2" style="margin:-6px 0 10px">Mehrere möglich</p>';
+		$h .= '<div class="mxst-q" data-k="fo_' . esc_attr( $k ) . '" data-t="fo" data-b="' . esc_attr( $k ) . '" hidden><h3>' . esc_html( $b[1] . ' ' . $b[3] ) . '</h3><p class="mxst-qh">Mehrere möglich.</p>';
 		foreach ( $b[4] as $v => $o ) {
 			$h .= '<label class="mxst-o"><input type="checkbox" class="mxst-f" data-k="fo_' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '"><span>' . esc_html( $o[0] ) . '</span></label>';
 		}
 		$h .= '</div>';
 	}
-	$h .= '<div class="mxst-q" data-k="rt" data-t="rt" hidden><h3>Wie stark belastet dich jeder Bereich gerade?</h3><p class="mxst-m2" style="margin:-6px 0 4px">1 = gar nicht, 10 = sehr stark</p>';
+	$h .= '<div class="mxst-q" data-k="rt" data-t="rt" hidden><h3>Wie stark belastet dich jeder Bereich gerade?</h3><p class="mxst-qh">1 = gar nicht, 10 = sehr stark</p>';
 	foreach ( $B as $k => $b ) {
 		$h .= '<div data-b="' . esc_attr( $k ) . '" hidden><p style="margin:12px 0 0;display:flex;justify-content:space-between"><b>' . esc_html( $b[1] . ' ' . $b[0] ) . '</b><b id="mxst-r-' . esc_attr( $k ) . '-v" style="color:#5b34d1;font-size:20px">5</b></p><input type="range" class="mxst-sl mxst-r" min="1" max="10" step="1" value="5" data-b="' . esc_attr( $k ) . '" data-o="mxst-r-' . esc_attr( $k ) . '-v"></div>';
 	}
 	$h .= '</div>';
-	foreach ( $fr as $k => $q ) {
-		$h .= '<div class="mxst-q" data-k="' . esc_attr( $k ) . '" data-t="' . esc_attr( $q[1] ) . '" hidden><h3>' . esc_html( $q[0] ) . '</h3>' . ( 'm' === $q[1] ? '<p class="mxst-m2" style="margin:-6px 0 10px">Mehrere möglich</p>' : '' );
+	foreach ( mxst_fragen_alle() as $k => $q ) {
+		$hw = trim( (string) ( $q[3] ?? '' ) . ( 'm' === $q[1] ? ' Mehrere möglich.' : '' ) );
+		$h .= '<div class="mxst-q" data-k="' . esc_attr( $k ) . '" data-t="' . esc_attr( $q[1] ) . '" hidden><h3>' . esc_html( $q[0] ) . '</h3>' . ( '' !== $hw ? '<p class="mxst-qh">' . esc_html( $hw ) . '</p>' : '' );
 		foreach ( $q[2] as $v => $t ) {
 			$h .= '<label class="mxst-o"><input type="' . ( 'm' === $q[1] ? 'checkbox' : 'radio' ) . '" name="mxst-' . esc_attr( $k ) . '" class="mxst-f" data-k="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '"><span>' . esc_html( $t ) . '</span></label>';
 		}
@@ -1423,7 +1541,8 @@ function mxst_form_html() {
 		}
 		$h .= '</div>';
 	}
-	$h .= '</div><p class="mxst-m2" id="mxst-m"></p><div class="mxst-nav"><button type="button" class="mxst-btn zw" data-a="zu" style="visibility:hidden">‹ Zurück</button><button type="button" class="mxst-btn" data-a="weiter">Weiter ›</button><button type="button" class="mxst-btn" data-a="plan" hidden>✨ Meinen Plan erstellen</button></div></div>';
+	$h .= '</div><p class="mxst-m2" id="mxst-m"></p><div class="mxst-nav"><button type="button" class="mxst-btn" data-a="weiter">Weiter</button><button type="button" class="mxst-btn" data-a="plan" hidden>✨ Meinen Ruhepol-Wert und Plan zeigen</button></div></div>';
+	$h .= '<div class="mxst-card mxst-calc" id="mxst-calc" hidden><div class="mxst-cs">🧘</div><h3>Dein Ruhepol-Wert wird berechnet</h3><ul><li>Körpersignale auswerten</li><li>Muster in deinen Antworten erkennen</li><li>Balance deines Nervensystems einschätzen</li><li>Deinen persönlichen Plan schreiben</li></ul></div>';
 
 	return $h;
 }
@@ -1492,91 +1611,218 @@ function mxst_wz_hinweis( $id, $x, $p ) {
 	return $o ? 'Achtung: ' . implode( ', ', array_unique( $o ) ) : '';
 }
 
-function mxst_wz_item( $id, $x, $p ) {
+// Eigene Kachelbilder: Dateien in img/ruhepol/<kennung>.jpg oder Bilder der Mediathek mit dem Namen "ruhepol-<kennung>". Ohne Bild: Farbkachel mit Symbol.
+function mxst_bilder() {
+	static $b = null;
+	if ( null !== $b ) {
+		return $b;
+	}
+	$b = array();
+	if ( defined( 'MXC_DIR' ) && defined( 'MXC_FILE' ) && function_exists( 'plugins_url' ) ) {
+		foreach ( (array) glob( MXC_DIR . 'img/ruhepol/*.jpg' ) as $f ) {
+			$b[ basename( $f, '.jpg' ) ] = plugins_url( 'img/ruhepol/' . basename( $f ), MXC_FILE );
+		}
+	}
+	if ( function_exists( 'get_posts' ) && function_exists( 'wp_get_attachment_image_url' ) ) {
+		$c = get_transient( 'mxst_bilder' );
+		if ( ! is_array( $c ) ) {
+			$c = array();
+			foreach ( (array) get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_mime_type' => 'image', 's' => 'ruhepol-', 'posts_per_page' => 60 ) ) as $a ) {
+				if ( preg_match( '/^ruhepol-([a-z]{1,2}[0-9])/', (string) $a->post_name, $m ) ) {
+					$u = wp_get_attachment_image_url( $a->ID, 'medium_large' );
+					if ( $u ) {
+						$c[ $m[1] ] = $u;
+					}
+				}
+			}
+			set_transient( 'mxst_bilder', $c, HOUR_IN_SECONDS );
+		}
+		$b = array_merge( $b, $c );
+	}
+
+	return $b;
+}
+
+// In welche Reihen der Bibliothek gehört eine Übung?
+function mxst_sit( $id, $x ) {
+	if ( ! empty( $x[10]['b'] ) || 'satz' === $x[8] ) {
+		return array();
+	}
+	$t = array_flip( (array) $x[5] );
+	$z = (array) $x[4];
+	$s = $x[0];
+	$g = $x[10]['g'] ?? '';
+	$pm = 'pm' === $x[8];
+	$m = (float) $x[3];
+	$un = ! empty( $x[9] );
+	$o = array();
+	if ( 'n' === $s && 'r' === $g && $m <= 2 && isset( $t['alarm'] ) ) { $o[] = 'sos'; }
+	if ( ! $pm && $m <= 1 ) { $o[] = 'schnell'; }
+	if ( ! $pm && preg_match( '/atm|seufz|summ|brumm|gähn/iu', $x[1] ) ) { $o[] = 'atem'; }
+	if ( ( isset( $t['gruebeln'] ) || isset( $t['sorgen'] ) ) && in_array( $s, array( 'm', 'n' ), true ) ) { $o[] = 'kopf'; }
+	if ( isset( $t['verspannt'] ) && ! $pm ) { $o[] = 'koerper'; }
+	if ( isset( $t['schlaf'] ) && in_array( 'a', $z, true ) ) { $o[] = 'schlaf'; }
+	if ( in_array( 'm', $z, true ) && ! in_array( 'a', $z, true ) && ! $pm && in_array( $s, array( 'k', 'n', 's', 'm' ), true ) ) { $o[] = 'wach'; }
+	if ( isset( $t['erschoepft'] ) && ( $pm || 'k' === $s || 'a' === $g ) ) { $o[] = 'energie'; }
+	if ( $un && $m <= 3 && ( isset( $t['zeitdruck'] ) || isset( $t['viel'] ) || isset( $t['kopf'] ) ) ) { $o[] = 'tisch'; }
+	if ( $un && $m <= 2 && in_array( $s, array( 'n', 'm', 's' ), true ) ) { $o[] = 'leute'; }
+	if ( 'e' === $s && ( isset( $t['traurig'] ) || isset( $t['wut'] ) || isset( $t['rueckzug'] ) ) ) { $o[] = 'gefuehl'; }
+	if ( 'a' === $g || ( ! $pm && ( isset( $t['blockiert'] ) || isset( $t['funktion'] ) ) && in_array( $s, array( 'n', 'k' ), true ) ) ) { $o[] = 'starr'; }
+	if ( 'h' === $s ) { $o[] = 'stark'; }
+
+	return $o;
+}
+
+// Eine Übung als Kachel
+function mxst_uk( $id, $x, $p ) {
+	static $S = null, $B = null, $bi = null;
+	if ( null === $S ) {
+		$S = mxsb_saeulen();
+		$B = mxsb_bereiche();
+		$bi = mxst_bilder();
+	}
 	$pm = 'pm' === $x[8];
 	$ti = $pm ? preg_replace( '/^Powermove( im Sitzen)?: /', '', $x[1] ) . ( false !== strpos( $x[1], 'im Sitzen' ) ? ' (sitzend)' : '' ) : $x[1];
 	$sub = $pm ? mxsb_pm_vorgabe( $id, $p['bw'] ) : $x[2];
-	$hw = mxst_wz_hinweis( $id, $x, $p );
-	$h = '<details style="border-top:1px solid #eee9fb"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px"><span>' . ( $pm ? '⚡' : '🫀' ) . '</span><span><b>' . esc_html( $ti ) . '</b><br><small style="color:#5b34d1;font-weight:700">' . esc_html( $sub ) . '</small>' . ( '' !== $hw ? '<br><small style="color:#c2255c">' . esc_html( $hw ) . '</small>' : '' ) . '</span></summary><ol style="margin:0 0 10px 20px;padding:0;line-height:1.45;font-size:14px">';
-	foreach ( $x[7] as $st ) {
-		$h .= '<li>' . esc_html( $st ) . '</li>';
-	}
+	$s = $S[ $x[0] ] ?? array( 'Übung', '🫀', '#5b34d1' );
+	$b = (string) ( $x[10]['b'] ?? '' );
+	$lab = $pm ? 'Powermove' : ( isset( $B[ $b ] ) ? $B[ $b ][0] : $s[0] );
+	$ic = $pm ? '⚡' : ( isset( $B[ $b ] ) ? $B[ $b ][1] : $s[1] );
+	$col = isset( $B[ $b ] ) ? $B[ $b ][2] : $s[2];
+	$bk = ( $pm ? 'pm' : ( isset( $B[ $b ] ) ? 'lb' : $x[0] ) ) . ( 1 + ( abs( crc32( (string) $id ) ) % 2 ) );
 
-	return $h . '</ol></details>';
+	return '<button type="button" class="mxst-uk bg-' . esc_attr( $bk ) . ( isset( $bi[ $bk ] ) ? ' hat' : '' ) . '" style="--c:' . esc_attr( $col ) . '" data-a="ux" data-id="' . esc_attr( $id ) . '" data-q="' . esc_attr( function_exists( 'mb_strtolower' ) ? mb_strtolower( $ti . ' ' . $lab ) : strtolower( $ti . ' ' . $lab ) ) . '"><em>' . esc_html( $lab ) . '</em><span>' . esc_html( $ic ) . '</span><b>' . esc_html( $ti ) . '</b><small>🕒 ' . esc_html( $sub ) . ( '' !== mxst_wz_hinweis( $id, $x, $p ) ? ' · ⚠' : '' ) . '</small></button>';
 }
 
-function mxst_wz_gruppe( $titel, $text, $inhalt, $n ) {
-	return '' === $inhalt ? '' : '<details class="mxst-wzg"><summary><b>' . esc_html( $titel ) . '</b><em>' . (int) $n . '</em></summary>' . ( '' !== $text ? '<p class="mxst-m2" style="margin:4px 0 4px">' . esc_html( $text ) . '</p>' : '' ) . $inhalt . '</details>';
-}
-
+// Werkzeugkasten als Übungs-Bibliothek: Suche, Filter, Reihen nach Situation, Kacheln. Enthält weiterhin alle Übungen.
 function mxst_wz_html( $d ) {
 	$p = mxst_profil_d( $d );
 	$bib = mxsb_bib();
 	$S = mxsb_saeulen();
 	$G = mxsb_nerven_gruppen();
 	$B = mxsb_bereiche();
-	$h = '';
-	// 1. Nervensystem (nach Gruppen)
-	$z = '';
-	$n = 0;
+	$ug = function ( $k ) { return '' === $k ? '' : '<div class="mxst-ug">' . $k . '</div>'; };
+	$grp = array();
+	$tpl = '';
+	$reihen = array();
+	$zahl = 0;
+	// Gruppen: jede Übung steht genau einmal in einer Gruppe
+	$nv = '';
 	foreach ( $G as $g => $gi ) {
 		$t = '';
 		foreach ( $bib as $id => $x ) {
 			if ( 'n' === $x[0] && ( $x[10]['g'] ?? '' ) === $g && mxst_wz_ok( $id, $x, $p ) ) {
-				$t .= mxst_wz_item( $id, $x, $p );
-				$n++;
+				$t .= mxst_uk( $id, $x, $p );
 			}
 		}
 		if ( '' !== $t ) {
-			$z .= '<p style="margin:10px 0 0;font-weight:800">' . esc_html( $gi[1] . ' ' . $gi[0] ) . '</p><p class="mxst-m2" style="margin:0 0 2px">' . esc_html( $gi[2] ) . '</p>' . $t;
+			$nv .= '<h5>' . esc_html( $gi[1] . ' ' . $gi[0] ) . '</h5><p class="mxst-m2" style="margin:0 0 8px">' . esc_html( $gi[2] ) . '</p>' . $ug( $t );
 		}
 	}
-	$h .= mxst_wz_gruppe( '🫀 Nervensystem', 'Zeigt deinem Nervensystem: Du bist sicher.', $z, $n );
-	// 2. Powermoves
-	$z = '';
-	$n = 0;
+	$grp['n'] = array( '🫀 Nervensystem', 'Zeigt deinem Nervensystem: Du bist sicher.', $nv );
+	$t = '';
 	foreach ( $bib as $id => $x ) {
 		if ( 'pm' === $x[8] && mxst_wz_ok( $id, $x, $p ) ) {
-			$z .= mxst_wz_item( $id, $x, $p );
-			$n++;
+			$t .= mxst_uk( $id, $x, $p );
 		}
 	}
-	$h .= mxst_wz_gruppe( '⚡ Powermoves', '30 Sekunden, bis du leicht außer Atem bist. Angepasst an dein Bewegungslevel.', $z, $n );
-	// 3. die übrigen Säulen
+	$grp['pm'] = array( '⚡ Powermoves', '30 Sekunden, bis du leicht außer Atem bist. Angepasst an dein Bewegungslevel.', $ug( $t ) );
 	foreach ( $S as $k => $sx ) {
 		if ( 'n' === $k ) {
 			continue;
 		}
-		$z = '';
-		$n = 0;
+		$t = '';
 		foreach ( $bib as $id => $x ) {
 			if ( $x[0] === $k && 'pm' !== $x[8] && empty( $x[10]['b'] ) && mxst_wz_ok( $id, $x, $p ) ) {
-				$z .= mxst_wz_item( $id, $x, $p );
-				$n++;
+				$t .= mxst_uk( $id, $x, $p );
 			}
 		}
-		$h .= mxst_wz_gruppe( $sx[1] . ' ' . $sx[0], '', $z, $n );
+		$grp[ $k ] = array( $sx[1] . ' ' . $sx[0], $sx[3], $ug( $t ) );
 	}
-	// 4. Lebensbereiche: je Bereich eine eigene Gruppe zum Aufklappen
-	$z = '';
-	$n = 0;
 	$mine = array_values( array_filter( (array) ( $d['plan']['areas'] ?? array() ), function ( $b ) use ( $B ) { return isset( $B[ $b ] ); } ) );
+	$lb = '';
 	foreach ( array_merge( $mine, array_diff( array_keys( $B ), $mine ) ) as $b ) {
 		$t = '';
-		$c = 0;
 		foreach ( $bib as $id => $x ) {
 			if ( ( $x[10]['b'] ?? '' ) === $b && mxst_wz_ok( $id, $x, $p ) ) {
-				$t .= mxst_wz_item( $id, $x, $p );
-				$c++;
+				$t .= mxst_uk( $id, $x, $p );
 			}
 		}
-		$z .= mxst_wz_gruppe( $B[ $b ][1] . ' ' . $B[ $b ][0] . ( in_array( $b, $mine, true ) ? ' · deins' : '' ), '', $t, $c );
-		$n += $c;
+		if ( '' !== $t ) {
+			$lb .= '<h5>' . esc_html( $B[ $b ][1] . ' ' . $B[ $b ][0] . ( in_array( $b, $mine, true ) ? ' · deins' : '' ) ) . '</h5>' . $ug( $t );
+		}
 	}
-	$h .= mxst_wz_gruppe( '🧭 Lebensbereiche', 'Deine Bereiche stehen zuerst. Tippe einen Bereich an.', $z, $n );
-	$h .= '<a class="mxst-sb" style="display:block;margin-top:12px" href="' . esc_url( mxst_atem_url() ) . '">🌬 Alle Atemübungen öffnen ›</a>';
+	$grp['lb'] = array( '🧭 Lebensbereiche', 'Deine Bereiche stehen zuerst.', $lb );
+	// Anleitungen und Reihen
+	foreach ( $bib as $id => $x ) {
+		if ( ! mxst_wz_ok( $id, $x, $p ) ) {
+			continue;
+		}
+		$zahl++;
+		$hw = mxst_wz_hinweis( $id, $x, $p );
+		$tpl .= '<template data-id="' . esc_attr( $id ) . '">' . ( '' !== $hw ? '<p class="mxst-uw">' . esc_html( $hw ) . '</p>' : '' ) . '<ol>';
+		foreach ( (array) $x[7] as $st ) {
+			$tpl .= '<li>' . esc_html( $st ) . '</li>';
+		}
+		$tpl .= '</ol></template>';
+		foreach ( mxst_sit( $id, $x ) as $r ) {
+			if ( count( $reihen[ $r ] ?? array() ) < 20 ) {
+				$reihen[ $r ][] = mxst_uk( $id, $x, $p );
+			}
+		}
+	}
+	// Reihe Atmen: zuerst die geführten Übungen mit dem Atemball (öffnen den Atem-Bereich)
+	if ( function_exists( 'mxat_prog' ) ) {
+		$at = array();
+		$bi = mxst_bilder();
+		foreach ( (array) mxat_prog() as $k => $a ) {
+			if ( in_array( $k, array( 'sofort', 's46', 's483', 'herz', 'zwerch', 'wechsel', 'e478', 'summen' ), true ) && ! empty( $a[0] ) ) {
+				$at[] = '<a class="mxst-uk bg-at1' . ( isset( $bi['at1'] ) ? ' hat' : '' ) . '" style="--c:#1f8fb5" href="' . esc_url( mxst_atem_url() ) . '"><em>Atemball</em><span>🌬</span><b>' . esc_html( wp_strip_all_tags( (string) $a[0] ) ) . '</b><small>geführt, im Atem-Bereich</small></a>';
+			}
+		}
+		$reihen['atem'] = array_merge( $at, (array) ( $reihen['atem'] ?? array() ) );
+	}
+	// Reihen: was zu den Antworten im Check passt, rückt nach vorn (Sofort runterkommen bleibt oben)
+	$sit = mxsb_situationen();
+	$vorn = array();
+	$rest = array();
+	foreach ( $sit as $k => $si ) {
+		if ( 'sos' === $k || ( '' !== $si[2] && isset( $p['tags'][ $si[2] ] ) ) ) {
+			$vorn[] = $k;
+		} else {
+			$rest[] = $k;
+		}
+	}
+	$bv = '';
+	foreach ( array_merge( $vorn, $rest ) as $k ) {
+		if ( empty( $reihen[ $k ] ) ) {
+			continue;
+		}
+		$bv .= '<section class="mxst-row"><div class="mxst-rh"><b>' . esc_html( $sit[ $k ][1] . ' ' . $sit[ $k ][0] ) . '</b><button type="button" data-a="ra">Alle ansehen</button></div><div class="mxst-rs">' . implode( '', $reihen[ $k ] ) . '</div></section>';
+	}
+	$ch = '<button type="button" class="on" data-a="bf" data-f="">Alle</button>';
+	$gh = '';
+	foreach ( $grp as $k => $gx ) {
+		if ( '' === $gx[2] ) {
+			continue;
+		}
+		$ch .= '<button type="button" data-a="bf" data-f="' . esc_attr( $k ) . '">' . esc_html( $gx[0] ) . '</button>';
+		$gh .= '<section class="mxst-grp" data-g="' . esc_attr( $k ) . '" hidden><p class="mxst-m2" style="margin:0 0 10px">' . esc_html( $gx[1] ) . '</p>' . $gx[2] . '</section>';
+	}
+	$css = '';
+	foreach ( mxst_bilder() as $k => $u ) {
+		$k = preg_replace( '/[^a-z0-9]/', '', (string) $k );
+		$css .= '#mxst .bg-' . $k . '{background-image:linear-gradient(180deg,rgba(20,12,60,.05) 30%,rgba(20,12,60,.82)),url("' . esc_url( $u ) . '")}';
+	}
+	$h = ( '' !== $css ? '<style>' . $css . '</style>' : '' )
+		. '<input type="search" class="mxst-su" placeholder="🔍 Übung suchen …" aria-label="Übung suchen">'
+		. '<div class="mxst-ch">' . $ch . '</div>'
+		. '<div class="mxst-sr" hidden></div><div class="mxst-bv">' . $bv . '</div>' . $gh
+		. '<a class="mxst-sb" style="display:flex;justify-content:center;margin-top:12px" href="' . esc_url( mxst_atem_url() ) . '">🌬 Alle Atemübungen öffnen ›</a>'
+		. '<div hidden>' . $tpl . '</div>'
+		. '<div class="mxst-ud" data-a="uz" hidden><div class="mxst-us" data-a="no"><div class="mxst-uh"></div><div class="mxst-ub"></div><button type="button" class="mxst-btn" data-a="uz">Fertig</button></div></div>';
 
-	return '<div class="mxst-card mxst-kp" data-p="nv" hidden><div class="mxst-kh" style="background:linear-gradient(135deg,#5b34d1,#8b6cf0)">🧰 Werkzeugkasten</div><div style="margin-top:10px"><p class="mxst-m2" style="margin:0 0 6px">Hier findest du alle Übungen zur freien Auswahl, zusätzlich zu deinem Plan. Tippe eine Gruppe an, dann eine Übung.</p>' . $h . '</div></div>';
+	return '<div class="mxst-card mxst-kp mxst-bib" data-p="nv" hidden><div class="mxst-kh" style="background:linear-gradient(135deg,#5b34d1,#8b6cf0)">🧰 Werkzeugkasten · ' . (int) $zahl . ' Übungen</div><div style="margin-top:12px">' . $h . '</div></div>';
 }
 
 function mxst_titel( $id, $bw ) {
@@ -1893,7 +2139,7 @@ function mxst_vorschau_html( $uid, $d ) {
 			$h .= '<span style="background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:14px">' . esc_html( $B[ $bk ][1] . ' ' . $B[ $bk ][0] ) . '</span>';
 		}
 	}
-	$h .= '</div></div>';
+	$h .= '</div></div>' . mxst_wert_html( $d );
 	$z = mxst_zeilen( $uid, $d, (string) ( $d['start_d'] ?? mxst_heute() ) );
 	$bn = array( 'm' => '🌅 Morgens', 't' => '☀️ Tagsüber', 'a' => '🌙 Abends' );
 	$h .= '<div class="mxst-card"><h3>Woche 1 · ' . esc_html( $W[0] ) . '</h3><p class="mxst-m2" style="margin:-4px 0 8px">' . esc_html( $W[1] ) . '</p><p style="margin:0 0 6px"><b>So sieht dein erster Tag aus:</b></p>';
@@ -1964,6 +2210,9 @@ function mxst_inner( $uid ) {
 		$h .= '<span class="' . $k . ( $dt === $heute ? ' h' : '' ) . '"><i></i>' . esc_html( $ds[ $dw ] ) . '</span>';
 	}
 	$h .= '</div>' . mxst_menu_html() . '</div>';
+	if ( ( $d['start_d'] ?? '' ) === $heute ) {
+		$h .= mxst_wert_html( $d );
+	}
 	if ( $nr > 4 ) {
 		$h .= '<div class="mxst-card"><b>🎉 Die 4 Wochen sind um.</b><p class="mxst-m2" style="margin:4px 0 0">Du kannst mit dem Plan der Woche 4 weitermachen oder unten einen neuen Check starten.</p></div>';
 	}
@@ -2033,15 +2282,17 @@ function mxst_js() {
  function ax(f,cb,bt){Q=Q.then(function(){return ax2(f,cb,bt)})}
  function ax2(f,cb,bt){return new Promise(function(res){ax3(f,function(d){try{cb(d)}finally{res()}},bt,res)})}
  function ax3(f,cb,bt,fail){var x=new FormData();for(var k in f){if(!f.hasOwnProperty(k))continue;if(Array.isArray(f[k])){f[k].forEach(function(v){x.append(k+"[]",v)})}else x.append(k,f[k])}x.append("action","mxst");x.append("_ajax_nonce",R.getAttribute("data-n"));if(bt)bt.disabled=true;
-fetch(R.getAttribute("data-u"),{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}if(!j||!j.success){msg((j&&j.data)||"Das hat nicht geklappt. Bitte noch einmal.");fail();return}cb(j.data)}).catch(function(){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}msg("Keine Verbindung. Bitte noch einmal.");fail()})}
+fetch(R.getAttribute("data-u"),{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}if(!j||!j.success){msg((j&&j.data)||"Das hat nicht geklappt. Bitte noch einmal.");if(FF){FF();FF=null}fail();return}FF=null;cb(j.data)}).catch(function(){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}msg("Keine Verbindung. Bitte noch einmal.");if(FF){FF();FF=null}fail()})}
+ var FF=null;
  function act(){var out=[];R.querySelectorAll("#mxst-form .mxst-q").forEach(function(p){var t=p.getAttribute("data-t"),b=p.getAttribute("data-b");if(t==="fo"){var r=sel.indexOf(b);if(r<0)return}out.push(p)});return out}
- function show(i){var q=act();if(!q.length)return;qi=Math.max(0,Math.min(q.length-1,i));R.querySelectorAll("#mxst-form .mxst-q").forEach(function(p){p.hidden=true});q[qi].hidden=false;if(q[qi].getAttribute("data-t")==="rt"){q[qi].querySelectorAll("[data-b]").forEach(function(d){if(d.tagName==="DIV")d.hidden=sel.indexOf(d.getAttribute("data-b"))<0})}var pb=R.querySelector(".mxst-pb i");if(pb)pb.style.width=Math.round(100*(qi+1)/q.length)+"%";var lb=R.querySelector(".mxst-pl");if(lb)lb.textContent="Frage "+(qi+1)+" von "+q.length;var zu=R.querySelector("[data-a=zu]");if(zu)zu.style.visibility=qi?"visible":"hidden";var w=R.querySelector("[data-a=weiter]");if(w)w.hidden=qi===q.length-1;var pl=R.querySelector("[data-a=plan]");if(pl)pl.hidden=qi!==q.length-1;msg("");try{R.scrollIntoView({block:"start"})}catch(x){}}
+ function show(i){var q=act();if(!q.length)return;qi=Math.max(0,Math.min(q.length-1,i));R.querySelectorAll("#mxst-form .mxst-q").forEach(function(p){p.hidden=true});q[qi].hidden=false;if(q[qi].getAttribute("data-t")==="rt"){q[qi].querySelectorAll("[data-b]").forEach(function(d){if(d.tagName==="DIV")d.hidden=sel.indexOf(d.getAttribute("data-b"))<0})}var pb=R.querySelector(".mxst-pb i");if(pb)pb.style.width=Math.round(100*(qi+1)/q.length)+"%";var lb=R.querySelector(".mxst-pl");if(lb)lb.textContent=(qi+1)+"/"+q.length;var zu=R.querySelector("[data-a=zu]");if(zu)zu.style.visibility=qi?"visible":"hidden";var w=R.querySelector("[data-a=weiter]");if(w)w.hidden=qi===q.length-1;var pl=R.querySelector("[data-a=plan]");if(pl)pl.hidden=qi!==q.length-1;msg("");try{R.scrollIntoView({block:"start"})}catch(x){}}
  function weiter(){var q=act()[qi];if(!q)return;var t=q.getAttribute("data-t");
   if(t==="r"){if(sel.length<3){msg("Bitte wähle mindestens 3 Bereiche.");return}}
   else if(t==="p"){if(q.querySelectorAll(".mxst-p:checked").length<5){msg("Bitte beantworte alle 5 Fragen.");return}}
   else if(t!=="rt"&&!q.querySelector(".mxst-f:checked")){msg("Bitte wähle etwas aus.");return}
   show(qi+1)}
-R.addEventListener("input",function(e){var t=e.target;if(t.type==="range"){var o=document.getElementById(t.getAttribute("data-o"));if(o)o.textContent=t.value}});
+R.addEventListener("input",function(e){var t=e.target;if(t.type==="range"){var o=document.getElementById(t.getAttribute("data-o"));if(o)o.textContent=t.value}
+else if(t.classList&&t.classList.contains("mxst-su")){var P=t.closest(".mxst-bib"),q=t.value.trim().toLowerCase(),sr=P.querySelector(".mxst-sr"),on=P.querySelector(".mxst-ch button.on"),f=on?on.getAttribute("data-f"):"";if(!q){sr.hidden=true;P.querySelector(".mxst-bv").hidden=f!=="";P.querySelectorAll(".mxst-grp").forEach(function(x){x.hidden=x.getAttribute("data-g")!==f});return}P.querySelector(".mxst-bv").hidden=true;P.querySelectorAll(".mxst-grp").forEach(function(x){x.hidden=true});var h="",n=0;P.querySelectorAll(".mxst-grp .mxst-uk").forEach(function(c){if(n<60&&c.getAttribute("data-q").indexOf(q)>=0){h+=c.outerHTML;n++}});sr.innerHTML=n?"<div class=\"mxst-ug\">"+h+"</div>":"<p class=\"mxst-m2\">Nichts gefunden. Versuch ein anderes Wort.</p>";sr.hidden=false}});
 R.addEventListener("change",function(e){var t=e.target;if(t.type==="radio"&&t.classList.contains("mxst-f")){setTimeout(weiter,220)}});
 R.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-a]"):null;if(!b||!R.contains(b))return;var a=b.getAttribute("data-a");
 if(a==="start"){var it=R.querySelector(".mxst-hero"),fm=document.getElementById("mxst-form");if(it)it.hidden=true;if(fm)fm.hidden=false;show(0)}
@@ -2052,8 +2303,12 @@ else if(a==="sx"){var pn=b.closest(".mxst-spw"),dw2=pn?pn.querySelector(".mxst-s
 else if(a==="heute"){ax({"do":"heute",v:b.checked?"1":"0"},function(d){put(d.html,d.inv)},b)}
 else if(a==="rk"){var k=b.getAttribute("data-b"),i=sel.indexOf(k);if(i>=0){sel.splice(i,1)}else{if(sel.length>=5){msg("Höchstens 5 Bereiche.");return}sel.push(k);msg("")}R.querySelectorAll("[data-a=rk]").forEach(function(x){var j=sel.indexOf(x.getAttribute("data-b")),em=x.querySelector("em");x.classList.toggle("on",j>=0);if(j>=0){if(!em){em=document.createElement("em");x.appendChild(em)}em.textContent=j+1}else if(em){x.removeChild(em)}})}
 else if(a==="weiter"){weiter()}
+else if(a==="bf"){var P=b.closest(".mxst-bib"),bf=b.getAttribute("data-f");P.querySelectorAll(".mxst-ch button").forEach(function(x){x.classList.toggle("on",x===b)});var su=P.querySelector(".mxst-su");if(su)su.value="";P.querySelector(".mxst-sr").hidden=true;P.querySelector(".mxst-bv").hidden=bf!=="";P.querySelectorAll(".mxst-grp").forEach(function(x){x.hidden=x.getAttribute("data-g")!==bf})}
+else if(a==="ra"){var rw=b.closest(".mxst-row"),auf=rw.classList.toggle("auf");b.textContent=auf?"Weniger":"Alle ansehen"}
+else if(a==="ux"){var P2=b.closest(".mxst-bib"),tp2=P2.querySelector("template[data-id=\""+b.getAttribute("data-id")+"\"]"),M=P2.querySelector(".mxst-ud");if(!tp2||!M)return;var hd=M.querySelector(".mxst-uh");hd.className=b.className.replace("mxst-uk","mxst-uh");hd.style.cssText=b.style.cssText;hd.innerHTML=b.innerHTML;M.querySelector(".mxst-ub").innerHTML=tp2.innerHTML;M.hidden=false;M.querySelector(".mxst-us").scrollTop=0;document.documentElement.style.overflow="hidden"}
+else if(a==="uz"){if(e.target.closest("[data-a]")!==b)return;b.closest(".mxst-ud").hidden=true;document.documentElement.style.overflow=""}
 else if(a==="zu"){show(qi-1)}
-else if(a==="plan"){var f={"do":"plan",bereiche:sel.slice()};R.querySelectorAll(".mxst-f:checked").forEach(function(c){var k=c.getAttribute("data-k");if(k.indexOf("fo_")===0&&sel.indexOf(k.slice(3))<0)return;(f[k]=f[k]||[]).push(c.value)});sel.forEach(function(k){var r=R.querySelector(".mxst-r[data-b="+k+"]");f["r_"+k]=r?r.value:5});f.p=[];R.querySelectorAll(".mxst-p:checked").forEach(function(c){f.p[parseInt(c.getAttribute("data-i"),10)]=c.value});b.setAttribute("data-t0",b.textContent);b.textContent="Dein Plan wird geschrieben …";ax(f,function(d){I.innerHTML=d.html;try{R.scrollIntoView({block:"start"})}catch(x){}},b)}
+else if(a==="plan"){var f={"do":"plan",bereiche:sel.slice()};R.querySelectorAll(".mxst-f:checked").forEach(function(c){var k=c.getAttribute("data-k");if(k.indexOf("fo_")===0&&sel.indexOf(k.slice(3))<0)return;(f[k]=f[k]||[]).push(c.value)});sel.forEach(function(k){var r=R.querySelector(".mxst-r[data-b="+k+"]");f["r_"+k]=r?r.value:5});f.p=[];R.querySelectorAll(".mxst-p:checked").forEach(function(c){f.p[parseInt(c.getAttribute("data-i"),10)]=c.value});var fm2=document.getElementById("mxst-form"),ca=document.getElementById("mxst-calc"),t0=Date.now(),li=ca?ca.querySelectorAll("li"):[],n0=0,iv=setInterval(function(){if(n0<li.length-1){li[n0].classList.add("ok");n0++}},750);if(ca){fm2.hidden=true;ca.hidden=false;try{R.scrollIntoView({block:"start"})}catch(x){}}FF=function(){clearInterval(iv);if(ca){ca.hidden=true;fm2.hidden=false;for(var i=0;i<li.length;i++)li[i].classList.remove("ok")}};ax(f,function(d){return new Promise(function(res){setTimeout(function(){clearInterval(iv);I.innerHTML=d.html;try{R.scrollIntoView({block:"start"})}catch(x){}res()},Math.max(0,3200-(Date.now()-t0)))})},b)}
 else if(a==="done"){ax({"do":"done",k:b.getAttribute("data-k")},function(d){put(d.html,d.inv)},b)}
 else if(a==="wt"){ax({"do":"wt",b:b.getAttribute("data-b")},function(d){put(d.html,d.inv)},b)}
 else if(a==="pm"){ax({"do":"pm",v:b.getAttribute("data-v")},function(d){put(d.html,d.inv)},b)}
@@ -2124,7 +2379,7 @@ add_action( 'wp_ajax_mxst', function () {
 				}
 			}
 		}
-		foreach ( mxsb_fragen() as $k => $q ) {
+		foreach ( mxst_fragen_alle() as $k => $q ) {
 			$f[ $k ] = array();
 			foreach ( (array) ( $_POST[ $k ] ?? array() ) as $v ) {
 				$v = sanitize_text_field( wp_unslash( $v ) );
@@ -2145,6 +2400,10 @@ add_action( 'wp_ajax_mxst', function () {
 		$d = array( 'f' => $f, 'plan' => $plan, 'start' => time(), 'start_d' => $heute, 'wk' => array( 0 => array( 'p' => $pp, 'r' => mxst_r_lesen( $f['bereiche'], $f ) ) ), 'mom' => array(), 'wt' => array(), 'done' => array(), 'pm' => array(), 'ers' => array(), 'atem_ent' => array() );
 		if ( ! empty( $alt['frueher'] ) ) {
 			$d['frueher'] = $alt['frueher'];
+		}
+		$wert = mxst_wert( $f, $pp );
+		if ( null !== $wert ) {
+			$d['wert'] = $wert;
 		}
 		if ( ! mxst_voll() ) {
 			$d['vorschau'] = 1;

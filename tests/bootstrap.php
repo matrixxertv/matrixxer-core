@@ -71,6 +71,7 @@ $mxt_basis = dirname( __DIR__ );
 require_once $mxt_basis . '/data/stress-bibliothek.php';
 require_once $mxt_basis . '/data/stress-bereiche.php';
 require_once $mxt_basis . '/data/stress-nerven.php';
+require_once $mxt_basis . '/data/stress-koerper.php';
 require_once $mxt_basis . '/modules/100-stress.php';
 
 /** Eine Aktion so aufrufen, wie der Browser es tut. Gibt die Antwort als Liste zurück. */

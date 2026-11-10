@@ -173,7 +173,7 @@ pruefe( array( 'sp' ) === ( $r['data']['inv'] ?? null ), 'Abhaken meldet "Mein P
 pruefe( strlen( $r['data']['html'] ) < 45000, 'Antwort auf Abhaken ist zu groß' );
 
 // 7. Code-Qualität: keine Syntaxfehler in den Ruhepol-Dateien
-foreach ( array( 'modules/100-stress.php', 'data/stress-bibliothek.php', 'data/stress-bereiche.php', 'data/stress-nerven.php' ) as $datei ) {
+foreach ( array( 'modules/100-stress.php', 'data/stress-bibliothek.php', 'data/stress-bereiche.php', 'data/stress-nerven.php', 'data/stress-koerper.php' ) as $datei ) {
 	exec( 'php -l ' . escapeshellarg( dirname( __DIR__ ) . '/' . $datei ) . ' 2>&1', $ausgabe, $code );
 	pruefe( 0 === $code, "Syntaxfehler in $datei" );
 }
@@ -213,6 +213,30 @@ if ( $fp ) {
 	$d1 = get_user_meta( 1, 'mxst', true );
 	pruefe( empty( $d1['vorschau'] ), 'Nach Kauf: Vorschau-Markierung bleibt stehen' );
 	pruefe( false !== strpos( $hf, 'Woche 1 von 4' ), 'Nach Kauf: voller Plan fehlt' );
+}
+
+// 9. Neuer Check und Übungs-Bibliothek
+$GLOBALS['MXT_VOLL'] = true;
+$fk = $personen['buero_schlaf'] + array( 'ku_unruhe' => array( 'fast' ), 'ku_atem' => array( 'brust' ), 'ku_nacken' => array( 'steif' ), 'ku_kopf' => array( 'nebel', 'fokus', 'vergess', 'entscheid' ), 'ku_zucken' => array( 'gibtesnicht' ) );
+list( $rk, $dk ) = neuer_nutzer( $fk );
+pruefe( isset( $dk['wert'] ) && $dk['wert'] >= 5 && $dk['wert'] <= 98, 'Ruhepol-Wert fehlt oder liegt außerhalb von 5 bis 98' );
+pruefe( array() === ( $dk['f']['ku_zucken'] ?? null ), 'Unbekannte Antwort einer Körper-Frage wurde gespeichert' );
+pruefe( isset( mxst_tags( $dk['f'] )['alarm'] ) && isset( mxst_tags( $dk['f'] )['atem'] ), 'Körper-Fragen fließen nicht in den Plan ein' );
+pruefe( false !== strpos( (string) $rk['data']['html'], 'Dein Ruhepol-Wert' ), 'Ruhepol-Wert wird nach dem Check nicht gezeigt' );
+list( $r0k, $d0k ) = neuer_nutzer( $personen['buero_schlaf'] );
+pruefe( ! isset( $d0k['wert'] ), 'Ohne Körper-Antworten darf es keinen Ruhepol-Wert geben' );
+$fh = mxst_form_html();
+foreach ( array_keys( mxsb_koerper_fragen() ) as $kk ) { pruefe( false !== strpos( $fh, 'data-k="' . $kk . '"' ), "Körper-Frage $kk fehlt im Check" ); }
+foreach ( mxsb_koerper_fragen() as $kk => $kq ) { pruefe( array_keys( $kq[2] ) === array_keys( $kq[4] ) && isset( mxsb_koerper_max()[ $kk ] ), "Körper-Frage $kk: Punkte passen nicht zu den Antworten" ); }
+$r = mxt_call( 'panel', array( 'p' => 'nv' ) );
+$wz = (string) ( $r['data']['html'] ?? '' );
+$anz = 0;
+foreach ( $bib as $id => $x ) { if ( 'satz' !== $x[8] ) { $anz++; pruefe( 1 === substr_count( $wz, '<template data-id="' . $id . '">' ), "Bibliothek: Anleitung für $id fehlt oder ist doppelt" ); } }
+preg_match_all( '~<section class="mxst-grp".*?</section>~s', $wz, $mg );
+pruefe( $anz === substr_count( implode( '', $mg[0] ), 'class="mxst-uk' ), 'Bibliothek: nicht jede Übung steht genau einmal in einer Gruppe' );
+pruefe( substr_count( $wz, 'class="mxst-row"' ) >= 10 && false !== strpos( $wz, 'class="mxst-su"' ) && false !== strpos( $wz, 'data-a="bf"' ), 'Bibliothek: Reihen, Suche oder Filter fehlen' );
+foreach ( array( 'Arzt', 'Ärzt', 'Therap', 'Diagnos', 'Symptom', 'Patient' ) as $wort ) {
+	pruefe( false === stripos( $fh . $wz . file_get_contents( dirname( __DIR__ ) . '/data/stress-koerper.php' ), $wort ), "Unerwünschtes Wort im Check oder in der Bibliothek: $wort" );
 }
 
 if ( $fehler ) {

@@ -154,6 +154,7 @@ function mxsb_bib() {
 	$b = array_merge( $b, mxsb_bib_bereiche2(), mxsb_bib_saeulen2(), mxsb_bib_neu3() );
 	$b = array_merge( $b, mxsb_pm_neu() );
 	if ( function_exists( 'mxsb_nerven' ) ) { $b = array_merge( $b, mxsb_nerven() ); }
+	if ( function_exists( 'mxsb_bib_koerper' ) ) { $b = array_merge( $b, mxsb_bib_koerper() ); }
 	foreach ( mxsb_zusatz() as $id => $z ) { if ( isset( $b[ $id ] ) ) { $b[ $id ][10] = array_merge( (array) ( $b[ $id ][10] ?? array() ), $z ); } }
 	return $b;
 }
