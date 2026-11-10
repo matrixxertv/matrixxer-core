@@ -597,7 +597,7 @@ function mxtb_css() {
 .mxtb .mxtb-dn a{padding:8px 14px;border-radius:999px;border:1px solid rgba(124,77,255,.45);text-decoration:none!important;color:inherit!important;font-weight:700}
 .mxtb .mxtb-dn input{width:auto;flex:0 1 190px}
 .mxtb .mxtb-dn{margin:0}.mxtb .mxtb-dt{margin:6px 0 0;font-size:14px}.mxtb .mxtb-dn a{padding:5px 12px;font-size:14px}.mxtb .mxtb-dn input{padding:5px 10px;min-height:0;height:34px;font-size:14px;flex:0 1 150px}.mxtb .mxtb-dc{padding:10px 14px}@media(min-width:700px){.mxtb .mxtb-dc{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.mxtb .mxtb-dc .mxtb-dt{margin:0}.mxtb .mxtb-dc .mxtb-dn{flex-wrap:nowrap;flex:0 0 auto}.mxtb .mxtb-dn a{white-space:nowrap}}
-.mxtb .mxtb-kopf{margin:0 0 12px;border:1px solid #cdbfff;border-radius:18px;background:linear-gradient(180deg,#f6f2ff,#ede6ff);padding:10px 12px;box-shadow:0 2px 8px rgba(75,47,208,.08)}.mxtb .mxtb-k1{display:flex;flex-direction:column;gap:1px;margin:0}.mxtb .mxtb-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 14px}.mxtb .mxtb-k2{flex:1 1 340px;min-width:0}.mxtb .mxtb-kopf .mxtb-kg{flex:1 0 100%;margin:0;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:8px}.mxtb .mxtb-kopf .mxtb-sm{display:contents}.mxtb .mxtb-kopf .mxtb-k,.mxtb .mxtb-kopf .mxtb-k.mxtb-s{flex-direction:column;min-height:62px;padding:6px 4px;border-radius:14px;border-width:1.5px;font-size:inherit}.mxtb .mxtb-kopf .mxtb-k.v{border-color:rgba(124,77,255,.45);background:rgba(124,77,255,.10)}.mxtb .mxtb-kopf .mxtb-k.v.on{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;border-color:#7c4dff}.mxtb .mxtb-kopf .mxtb-k span{font-size:12px}@media(max-width:700px){.mxtb .mxtb-kopf .mxtb-kg{grid-template-columns:repeat(3,minmax(0,1fr))}}.mxtb .mxtb-k1 b{font-size:19px;color:#14112b;line-height:1.2}.mxtb .mxtb-k1 span{font-size:12.5px;color:#5a567a;line-height:1.3}
+.mxtb .mxtb-kopf{margin:0 0 12px;border:1px solid #cdbfff;border-radius:18px;background:linear-gradient(180deg,#f6f2ff,#ede6ff);padding:10px 12px;box-shadow:0 2px 8px rgba(75,47,208,.08)}.mxtb .mxtb-k1{display:flex;flex-direction:column;gap:1px;margin:0}.mxtb .mxtb-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 14px}.mxtb .mxtb-k2{flex:1 1 340px;min-width:0}.mxtb .mxtb-kopf .mxtb-kg{flex:1 0 100%;margin:0;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:8px}.mxtb .mxtb-kopf .mxtb-sm{display:contents}.mxtb .mxtb-kopf .mxtb-k,.mxtb .mxtb-kopf .mxtb-k.mxtb-s{flex-direction:column;min-height:62px;padding:6px 4px;border-radius:14px;border-width:1.5px;font-size:inherit}.mxtb .mxtb-kopf .mxtb-k.v{border-color:rgba(124,77,255,.45);background:rgba(124,77,255,.10)}.mxtb .mxtb-kopf .mxtb-k.v.on{background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;border-color:#7c4dff}.mxtb .mxtb-kopf .mxtb-k span{font-size:12px}@media(max-width:700px){.mxtb .mxtb-kopf .mxtb-kg{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.mxtb .mxtb-kopf .mxtb-kg[data-n="7"],.mxtb .mxtb-kopf .mxtb-kg[data-n="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}.mxtb .mxtb-kopf .mxtb-kg[data-n="7"] .mxtb-sm .mxtb-k:last-child{grid-column:span 2}.mxtb .mxtb-kopf .mxtb-kg[data-n="7"] .mxtb-k span,.mxtb .mxtb-kopf .mxtb-kg[data-n="8"] .mxtb-k span{font-size:11px;letter-spacing:-.2px}}.mxtb .mxtb-k1 b{font-size:19px;color:#14112b;line-height:1.2}.mxtb .mxtb-k1 span{font-size:12.5px;color:#5a567a;line-height:1.3}
 .mxtb .mxtb-k2{display:flex;align-items:stretch;gap:8px}.mxtb .mxtb-k2 .p{flex:0 0 42px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;border:1px solid #cdbfff;font-size:24px;font-weight:700;line-height:1;color:#4b2fd0!important;text-decoration:none!important}.mxtb .mxtb-k2 .p.off{opacity:.3}
 .mxtb .mxtb-dp{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 8px;border-radius:12px;background:#fff;border:1px solid #cdbfff;text-align:center;cursor:pointer;margin:0}.mxtb .mxtb-dp b{font-size:15.5px;color:#14112b;line-height:1.25}.mxtb .mxtb-dp i{font-style:normal;font-size:12.5px;font-weight:700;color:#17652f;line-height:1.2}.mxtb .mxtb-dp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0}
 .mxtb .mxtb-ml{border:1px solid #cdbfff;border-radius:14px;background:#fff;padding:10px 12px;margin:0 0 10px}.mxtb .mxtb-mlk{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}.mxtb .mxtb-mlx{border:0;background:#f1ecff;color:#4b2fd0;border-radius:50%;width:32px;height:32px;font-size:20px;line-height:1;cursor:pointer;padding:0}.mxtb .mxtb-nw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mxtb .mxtb-nf span{display:block;font-size:13px;margin:0 0 2px}.mxtb .mxtb-nf input{width:100%;box-sizing:border-box}.mxtb .mxtb-mla{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.mxtb .mxtb-mla select{font-size:16px;padding:9px 10px;border-radius:12px;border:1px solid #cfc8f0;max-width:100%}
@@ -956,10 +956,7 @@ function mxtb_sec_em( $f, $s, $sl, $d ) {
 	$ern = mxtb_ein( 'ernaehrung', $s ); $mit = mxtb_ein( 'mittel', $s ) && $s['mz'];
 	$n = $ern ? mxtb_n_slot( $f, 'ern_m', $sl, 'mittag' ) : 0; $nm = 0;
 	if ( $mit ) { foreach ( array_keys( mxtb_zeiten() ) as $zk ) { if ( 'ganz' === $sl || mxtb_mittel_heim( $zk ) === $sl ) { $nm += count( (array) ( $f['mi_z'][ $zk ] ?? array() ) ); } } }
-	if ( 'ganz' !== $sl ) { return array( '', (bool) ( $n || $nm ) ); }
-	$zus = implode( ' · ', array_filter( array( $n ? ( 1 === $n ? '1 Mahlzeit' : $n . ' Mahlzeiten' ) : '', $nm ? $nm . ' ' . ( 1 === $nm ? 'Supplement' : 'Supplemente' ) : '' ), 'strlen' ) );
-	$in = mxes_html( $f, $s, $d );
-	return array( mxtb_abschn( $ern && $mit ? '🍽️ Essen &amp; Supplemente' : ( $ern ? '🥗 Ernährung' : '💊 Supplemente' ), $in, $zus ), (bool) ( $n || $nm ) );
+	return array( '', (bool) ( $n || $nm ) ); // der Bereich hat seine eigene Kachel oben in der Leiste (mxtb_formular), hier zählt nur, ob etwas eingetragen ist
 }
 function mxtb_pane_parts( $sl, $d, $x, $s ) {
 	$f = (array) ( $x['f'] ?? array() ); $r = array();
@@ -998,6 +995,7 @@ function mxtb_mix_html( $teile, $offen = false ) {
 	if ( empty( $teile['ganz'] ) ) { return ''; }
 	$nm = array( 'ganz' => '1x am Tag eintragen', 'morgen' => 'Morgens', 'mittag' => 'Mittags', 'abend' => 'Abends' ); $o = ''; $reihe = array();
 	foreach ( array_keys( $teile['ganz'] ) as $k ) {
+		if ( in_array( $k, array( 'praxis', 'ern', 'mittel' ), true ) && '' === (string) $teile['ganz'][ $k ][0] ) { continue; }
 		if ( 'praxis' === $k ) { continue; }
 		$reihe[ $k ] = in_array( $k, array( 'ern', 'sport', 'mittel' ), true ) ? array( 'ganz' ) : array_values( array_filter( array( 'ganz',
 			'morgen', 'mittag', 'abend' ), function ( $sk ) use ( $teile, $k ) {
@@ -1119,8 +1117,14 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	}
 	$p0 = isset( $_GET['p'] ) ? sanitize_key( wp_unslash( $_GET['p'] ) ) : '';
 	$kach[] = array( 'tag', '📓', 'Tagebuch', ! empty( $x['tx'] ) );
-	$log_hat = false; foreach ( $teile as $tz ) { foreach ( $tz as $z ) { if ( $z[1] ) { $log_hat = true; } } }
+	$log_hat = false; foreach ( $teile as $tz ) { foreach ( $tz as $zk1 => $z ) { if ( $z[1] && ! in_array( $zk1, array( 'ern', 'mittel' ), true ) ) { $log_hat = true; } } }
 	$kach[] = array( 'log', '📋', 'Logbuch', $log_hat );
+	// Essen & Supplemente: eigene Kachel in der Leiste, eigener Bereich darunter
+	$espane = ''; $es_e = mxtb_ein( 'ernaehrung', $s ); $es_m = mxtb_ein( 'mittel', $s ) && $s['mz'];
+	if ( $es_e || $es_m ) {
+		$kach[] = array( 'essen', $es_e ? '🍽️' : '💊', $es_e ? 'Ernährung' : 'Supplemente', ( $es_e && ! empty( $f['ern_m'] ) ) || ( $es_m && ! empty( $f['mi_z'] ) ) );
+		$espane = '<div class="mxtb-pn mxtb-b mxtb-es" data-p="essen" style="display:none;margin-top:14px">' . mxes_html( $f, $s, $d ) . '</div>';
+	}
 	if ( '' !== $dl ) { $kach[] = array( 'daily', '✅', 'Daily', function_exists( 'mxtb_hat_daten' ) && mxtb_hat_daten( 'praxis', $x, $s, $d ) ); }
 	$zypane = '';
 	if ( mxtb_ein( 'zyklus', $s ) ) {
@@ -1134,11 +1138,12 @@ function mxtb_formular( $vh = '', $v = '' ) {
 		. ( 'daily' === $p0 ? 'block' : 'none' ) . '"', $dl );
 	if ( 'tag' === $p0 ) { $tagpane = str_replace( 'data-p="tag" style="display:none;', 'data-p="tag" style="display:block;', $tagpane ); }
 	if ( 'zyklus' === $p0 ) { $zypane = str_replace( 'style="display:none;margin-top:14px"', 'style="display:block;margin-top:14px"', $zypane ); }
+	if ( 'essen' === $p0 ) { $espane = str_replace( 'data-p="essen" style="display:none;', 'data-p="essen" style="display:block;', $espane ); }
 	if ( mxtb_ein( 'zyklus', $s ) ) { array_unshift( $emp_b, 'zyklus@morgen', 'zyklus@ganz' ); } $emp_b[] = 'tag';
-	$h .= $pan . $zypane;
+	$h .= $pan . $espane . $zypane;
 	$h .= '<div class="mxtb-wrap">' . $dl .str_replace( 'display:none;margin-top:14px', 'display:none;margin:0', $tagpane )
 		. '<p id="mxtb-save" class="mxtb-sv" style="margin:0;display:' . ( '' === $v && 'tag' !== $p0 ? 'block' : 'none' ) . '"><button class="mxk-btn">Speichern</button></p></div>';
-	$kg = '<div class="mxtb-kg" id="mxtb-kg" style="--n:' . ( count( $kach ) + 2 ) . '">';
+	$kg = '<div class="mxtb-kg" id="mxtb-kg" data-n="' . ( count( $kach ) + 2 ) . '" style="--n:' . ( count( $kach ) + 2 ) . '">';
 	foreach ( $kach as $kk ) {
 		if ( 'ganz' === $kk[0] ) {
 			$kg .= '<button type="button" class="mxtb-k mxtb-g' . ( $kk[0] === $p0 ? ' on' : '' ) . '" data-p="ganz"><i class="ic">⭐</i><span>Ganzer Tag</span>'
