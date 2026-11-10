@@ -312,7 +312,7 @@ function mxht_offen_kachel( $uid, $max = 0 ) {
 		if ( $max > 0 && 'Zähler' === $g ) { continue; } $off = array(); foreach ( $l as $x ) { if ( ! $x['ok'] ) { $off[] = $x; } } if ( ! $off ) { continue; }
 		$u = mxht_gz_url( $g ); $kopf = '<b>' . esc_html( ( $ic[ $g ] ?? '•' ) . ' ' . $g ) . '</b><small>' . count( $off ) . ' offen</small>';
 		$g_h .= '<div class="mxt-g">' . ( '' !== $u ? '<a class="mxt-gk" href="' . esc_url( $u ) . '">' . $kopf . '</a>' : '<span class="mxt-gk">' . $kopf . '</span>' ) . '<ul>';
-		$mehr = 0; if ( $max > 0 && count( $off ) > $max ) { $mehr = count( $off ) - $max; $off = array_slice( $off, 0, $max ); }
+		$mehr = 0; // alle offenen Punkte zeigen, kein „+ n weitere“-Link mehr (der führte von der Übersicht weg); lange Listen scrollen in der Spalte
 		foreach ( $off as $x ) { $g_h .= mxht_zeile( $x ); }
 		if ( $mehr > 0 ) { $g_h .= '<li class="mxt-mehr">' . ( '' !== $u ? '<a href="' . esc_url( $u ) . '">+ ' . $mehr . ' weitere</a>' : '+ ' . $mehr . ' weitere' ) . '</li>'; }
 		$g_h .= '</ul></div>';
