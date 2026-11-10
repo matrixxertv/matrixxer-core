@@ -326,6 +326,7 @@ function mxlm_css() {
 .mxtb .mxlm-bar i b.voll{background:#1a7a3d}.mxtb .mxlm-bar i b.ueber{background:#c0392b}
 .mxtb .mxlm-bar span{flex:0 0 auto;min-width:46px;white-space:nowrap;text-align:right;font-weight:700;font-size:13px}.mxtb .mxlm-bar span.z{min-width:74px;font-size:12px}.mxtb .mxlm-zn{margin:0 0 4px;padding:8px 10px;border-radius:10px;background:#f1ebff;color:#241457;font-size:12.5px;font-weight:700}
 .mxtb .mxlm-ii{display:grid;grid-template-columns:minmax(0,1fr) 90px 34px 36px;gap:6px;align-items:center;margin:0 0 6px}
+.mxtb .mxlm-ii:has(.xu){grid-template-columns:minmax(0,1fr) 76px 78px 36px}
 .mxtb .mxlm-ii select,.mxtb .mxlm-ii input{min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:15px;padding:4px 8px}
 .mxtb .mxlm-im{min-height:46px;width:100%;box-sizing:border-box;font-size:16px;margin:0 0 8px}
 .mxtb .mxlm-ib{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
@@ -366,14 +367,15 @@ function mn(z){var o=z.querySelector(".mxlm-mn");if(!o)return;var k=o.getAttribu
 function mnall(){document.querySelectorAll(".mxtb-mz").forEach(mn)}
 function rat(n){n=String(n).toLowerCase();var R=[[/d3.*k2|k2.*d3/,["vd","vk"]],[/magnesium/,["mg"]],[/kalium/,["kl"]],[/zin[kc]/,["zn"]],[/selen/,["se"]],[/kupfer|copper/,["cu"]],[/jod|iod/,["jo"]],[/biotin/,["bi"]],[/b ?12|cobalamin/,["bz"]],[/b ?1(?!\d)|thiamin|benfotiamin/,["b1"]],[/b ?2(?!\d)|riboflavin/,["b2"]],[/b ?3(?!\d)|niacin/,["b3"]],[/b ?5(?!\d)|pantothen/,["b5"]],[/b ?6(?!\d)/,["b6"]],[/fol(at|s)/,["fo"]],[/vitamin ?d|d3/,["vd"]],[/vitamin ?k|k2/,["vk"]],[/vitamin ?e/,["ve"]],[/vitamin ?c|ascorb/,["vc"]],[/vitamin ?a/,["va"]],[/cod liver|lebertran/,["va","vd","om"]],[/omega|fisch.l|krill|algen.l|epa|dha/,["om"]],[/calcium|kalzium/,["ca"]],[/eisen|iron/,["fe"]],[/mangan/,["mn"]],[/chrom/,["cr"]],[/molybd/,["mo"]]],i,o=[];for(i=0;i<R.length;i++)if(R[i][0].test(n)){R[i][1].forEach(function(k){if(ST[k])o.push(k)});break}return o}
 function exS(){return {epa:["EPA (Omega-3)","mg"],dha:["DHA (Omega-3)","mg"],x:["Menge (anderer Stoff)","mg"]}}
-function irow(k,v){var EX=exS(),ek;var h="<div class=\"mxlm-ii\"><select>",x;for(ek in EX)h+="<option value=\""+ek+"\""+(k===ek?" selected":"")+">"+EX[ek][0]+"</option>";for(x in ST)h+="<option value=\""+x+"\""+(x===k?" selected":"")+">"+esc(ST[x][0])+"</option>";return h+"</select><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\"any\" value=\""+esc(v)+"\" placeholder=\"Menge\"><span class=\"u\">"+esc(ST[k]?ST[k][1]:(EX[k]?"mg":""))+"</span><button type=\"button\" class=\"mxlm-x mxlm-ix\" aria-label=\"Entfernen\">×</button></div>"}
+function exU(){return ["mg","µg","g","IE","E","ml","Tropfen"]}
+function irow(k,v,xu){var EX=exS(),ek,us="";if(k==="x"){us="<select class=\"u xu\" aria-label=\"Einheit\">";exU().forEach(function(q){us+="<option"+(q===(xu||"mg")?" selected":"")+">"+q+"</option>"});us+="</select>"}var h="<div class=\"mxlm-ii\"><select>",x;for(ek in EX)h+="<option value=\""+ek+"\""+(k===ek?" selected":"")+">"+EX[ek][0]+"</option>";for(x in ST)h+="<option value=\""+x+"\""+(x===k?" selected":"")+">"+esc(ST[x][0])+"</option>";return h+"</select><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\"any\" value=\""+esc(v)+"\" placeholder=\"Menge\">"+(us||"<span class=\"u\">"+esc(ST[k]?ST[k][1]:(EX[k]?"mg":""))+"</span>")+"<button type=\"button\" class=\"mxlm-x mxlm-ix\" aria-label=\"Entfernen\">×</button></div>"}
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var box=t.closest(".mxlm"),w=t.closest(".mxlm-inh");if(t.closest(".mxtb-all")){var za=t.closest(".mxtb-mz");setTimeout(function(){if(za)mn(za)},60)}
 if(box){if(t.closest(".mxlm-add")){e.preventDefault();neu(box)}
 else if(t.closest(".mxlm-x")){var r=t.closest(".mxlm-r");if(r){r.parentNode.removeChild(r);upd(box)}}
 else if(t.closest(".mxlm-vsave")){e.preventDefault();var it=items(box);if(!it.length){alert("Füge zuerst Lebensmittel hinzu.");return}var nm=prompt("Name der Vorlage, zum Beispiel Frühstück");if(!nm||!nm.trim())return;post({action:"mxlm_vl",name:nm.trim().slice(0,40),items:JSON.stringify(it)},function(d,er){if(d){VL=d.vl||{};vlsync();alert("Vorlage gespeichert.")}else alert(er||"Das hat nicht geklappt.")})}}
 else if(w){if(t.closest(".mxlm-iadd")){e.preventDefault();var first="",fk;for(fk in ST){if(fk!=="pr"){first=fk;break}}w.querySelector(".mxlm-ir").insertAdjacentHTML("beforeend",irow(first,""))}
 else if(t.closest(".mxlm-ix")){var ir=t.closest(".mxlm-ii");ir.parentNode.removeChild(ir)}
-else if(t.closest(".mxlm-isave")){e.preventDefault();var mn=w.querySelector(".mxlm-im").value,msg=w.querySelector(".mxlm-imsg"),o={};if(!mn){msg.textContent="Wähle zuerst ein Supplement.";return}w.querySelectorAll(".mxlm-ii").forEach(function(r){var v=parseFloat(String(r.querySelector("input").value).replace(",","."));if(v>0)o[r.querySelector("select").value]=v});var leer=true,q;for(q in o){leer=false;break}if(leer&&!INH[mn]){msg.textContent="Trag bei mindestens einem Stoff die Menge ein.";return}
+else if(t.closest(".mxlm-isave")){e.preventDefault();var mn=w.querySelector(".mxlm-im").value,msg=w.querySelector(".mxlm-imsg"),o={};if(!mn){msg.textContent="Wähle zuerst ein Supplement.";return}w.querySelectorAll(".mxlm-ii").forEach(function(r){var v=parseFloat(String(r.querySelector("input").value).replace(",","."));if(v>0){var sk=r.querySelector("select").value;o[sk]=v;if(sk==="x"){var xs=r.querySelector(".xu");if(xs)o.xu=xs.value}}});var leer=true,q;for(q in o){leer=false;break}if(leer&&!INH[mn]){msg.textContent="Trag bei mindestens einem Stoff die Menge ein.";return}
 msg.textContent="Speichert …";post({action:"mxlm_inh",name:mn,w:JSON.stringify(o)},function(d,er){if(d){INH=d.inh||{};msg.textContent="✓ Gespeichert";mnall();if(typeof emInh==="function"&&w.classList.contains("mxes-sh"))emInh()}else msg.textContent=er||"Das hat nicht geklappt."})}}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("mxlm-n")){e.preventDefault();var b=e.target.closest(".mxlm");if(b)neu(b)}});
 document.addEventListener("input",function(e){var t=e.target;if(!t.closest)return;var b=t.closest(".mxlm");if(b&&t.closest(".mxlm-r"))upd(b)});
@@ -381,8 +383,8 @@ document.addEventListener("change",function(e){var t=e.target;if(!t.closest)retu
 if(t.type==="checkbox"&&t.closest(".mxtb-mzc")){mn(t.closest(".mxtb-mz"));return}
 if(b&&t.classList.contains("mxlm-vs")){var v=t.value,nm=v.slice(1);t.value="";if(v.charAt(0)==="+"&&VL[nm]){VL[nm].forEach(function(it){add(b,it)})}else if(v.charAt(0)==="-"&&VL[nm]&&confirm("Vorlage „"+nm+"“ löschen?")){post({action:"mxlm_vl",name:nm,del:1},function(d){if(d){VL=d.vl||{};vlsync()}})}}
 else if(b&&t.closest(".mxlm-r")){if(t.tagName==="SELECT"&&!t.classList.contains("mxlm-gr")){var ni=t.parentNode.querySelector("input[type=number]"),gq=t.parentNode.querySelector(".mxlm-gr");if(ni)ni.step=stp(t.value);if(gq)gq.disabled=fest(t.value)}upd(b)}
-else if(w&&t.classList.contains("mxlm-im")){var R=w.querySelector(".mxlm-ir"),d=INH[t.value]||{},k,h="",g;for(k in d)h+=irow(k,d[k]);if(!h&&t.value){g=rat(t.value);g.forEach(function(x){h+=irow(x,"")})}R.innerHTML=h;w.querySelector(".mxlm-imsg").textContent=t.value&&!h?"Kein Stoff erkannt. Mit ＋ Stoff fügst du einen hinzu.":"";var fi=R.querySelector("input");if(fi&&!fi.value)fi.focus()}
-else if(w&&t.closest(".mxlm-ii")&&t.tagName==="SELECT"){t.parentNode.querySelector(".u").textContent=ST[t.value]?ST[t.value][1]:(exS()[t.value]?"mg":"")}});
+else if(w&&t.classList.contains("mxlm-im")){var R=w.querySelector(".mxlm-ir"),d=INH[t.value]||{},k,h="",g;for(k in d)if(k!=="xu")h+=irow(k,d[k],d.xu);if(!h&&t.value){g=rat(t.value);g.forEach(function(x){h+=irow(x,"")})}R.innerHTML=h;w.querySelector(".mxlm-imsg").textContent=t.value&&!h?"Kein Stoff erkannt. Mit ＋ Stoff fügst du einen hinzu.":"";var fi=R.querySelector("input");if(fi&&!fi.value)fi.focus()}
+else if(w&&t.closest(".mxlm-ii")&&t.tagName==="SELECT"&&!t.classList.contains("xu")){var ro=t.parentNode,rv=ro.querySelector("input").value;ro.insertAdjacentHTML("afterend",irow(t.value,rv));ro.parentNode.removeChild(ro)}});
 /*MXEM*/
 document.addEventListener("toggle",function(e){var t=e.target;if(!t.classList||!t.classList.contains("mxlm-tag")||!t.open)return;var o=t.querySelector(".mxlm-tb");o.innerHTML="<p class=\"mxk-small\">Lädt …</p>";var fm=t.closest("form"),fd=fm?fm.querySelector("input[name=d]"):null;post({action:"mxlm_tag",d:fd&&fd.value?fd.value:t.getAttribute("data-d")},function(d,er){o.innerHTML=d&&d.html?d.html:"<p class=\"mxk-small\">"+esc(er||"Das hat nicht geklappt.")+"</p>"})},true);
 function init(){document.querySelectorAll(".mxlm").forEach(upd);mnall()}if(document.readyState!=="loading")init();document.addEventListener("DOMContentLoaded",init);
@@ -451,7 +453,7 @@ function mxlm_mittel_summe( $f, $s ) {
 	foreach ( (array) ( $f['mi_z'] ?? array() ) as $zk => $l ) {
 		foreach ( (array) $l as $n ) {
 			$anz = (float) ( $f['mi_n'][ $zk ][ (string) $n ] ?? 1 );
-			foreach ( (array) ( $inh[ (string) $n ] ?? array() ) as $k => $v ) { if ( 'x' === $k ) { continue; } /* eigene Menge: nur Anzeige, kein Nährwert */ if ( 'epa' === $k || 'dha' === $k ) { $k = 'om'; } /* EPA und DHA zählen zusammen als Omega-3 */ $o[ $k ] = ( $o[ $k ] ?? 0 ) + (float) $v * $anz; }
+			foreach ( (array) ( $inh[ (string) $n ] ?? array() ) as $k => $v ) { if ( 'x' === $k || 'xu' === $k ) { continue; } /* eigene Menge: nur Anzeige, kein Nährwert */ if ( 'epa' === $k || 'dha' === $k ) { $k = 'om'; } /* EPA und DHA zählen zusammen als Omega-3 */ $o[ $k ] = ( $o[ $k ] ?? 0 ) + (float) $v * $anz; }
 		}
 	}
 
@@ -606,6 +608,8 @@ if ( function_exists( 'add_action' ) ) {
 			$k = sanitize_key( (string) $k );
 			if ( ( isset( $st[ $k ] ) || in_array( $k, array( 'x', 'epa', 'dha' ), true ) ) && is_numeric( $v ) && (float) $v > 0 ) { $w[ $k ] = round( min( 100000, (float) $v ), 3 ); }
 		}
+		$xu = (string) ( json_decode( (string) wp_unslash( $_POST['w'] ?? '' ), true )['xu'] ?? '' );
+		if ( isset( $w['x'] ) && in_array( $xu, array( 'µg', 'g', 'IE', 'E', 'ml', 'Tropfen' ), true ) ) { $w['xu'] = $xu; } // eigene Einheit, Standard ist mg
 		if ( $w ) { $inh[ $n ] = $w; } else { unset( $inh[ $n ] ); }
 		$s['mi_inh'] = array_slice( $inh, 0, 80, true );
 		mxtb_set_save( $s );
