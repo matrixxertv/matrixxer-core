@@ -7,17 +7,19 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 // Stoffe: Schlüssel => array( Name, Einheit, Tagesbedarf (Vitamine und Mineralstoffe: von Nicki am 10.11.2026 festgelegte Werte; Hauptnährstoffe: EU-Referenzmengen; 0 = keiner), Bereich (m Makro, v Vitamin, s Mineralstoff), in der Lebensmittel-Liste enthalten )
+// Zielbereiche (von, bis) für einzelne Vitamine und Mineralstoffe, von Nicki am 10.11.2026 festgelegt
+function mxlm_bereiche() { return array( 'b1' => array( 50.0, 300.0 ), 've' => array( 15.0, 300.0 ), 'na' => array( 2300.0, 3500.0 ), 'om' => array( 1000.0, 3000.0 ) ); }
 function mxlm_stoffe() {
 	return array(
 		'en' => array( 'Energie', 'kcal', 2000, 'm', 1 ), 'pr' => array( 'Eiweiß', 'g', 50, 'm', 1 ), 'ft' => array( 'Fett', 'g', 70, 'm', 1 ), 'kh' => array( 'Kohlenhydrate', 'g', 260, 'm', 1 ),
 		'bs' => array( 'Ballaststoffe', 'g', 30, 'm', 1 ), 'zk' => array( 'davon Zucker', 'g', 90, 'm', 1 ), 'gf' => array( 'davon gesättigtes Fett', 'g', 20, 'm', 1 ),
-		'va' => array( 'Vitamin A', 'µg', 850, 'v', 1 ), 'b1' => array( 'Vitamin B1', 'mg', 600, 'v', 1 ), 'b2' => array( 'Vitamin B2', 'mg', 1.4, 'v', 1 ), 'b3' => array( 'Niacin (B3)', 'mg', 15, 'v', 1 ),
+		'va' => array( 'Vitamin A', 'µg', 850, 'v', 1 ), 'b1' => array( 'Vitamin B1', 'mg', 50, 'v', 1 ), 'b2' => array( 'Vitamin B2', 'mg', 1.4, 'v', 1 ), 'b3' => array( 'Niacin (B3)', 'mg', 15, 'v', 1 ),
 		'b5' => array( 'Pantothensäure (B5)', 'mg', 5, 'v', 1 ), 'b6' => array( 'Vitamin B6', 'mg', 1.6, 'v', 1 ), 'fo' => array( 'Folat', 'µg', 300, 'v', 1 ), 'bz' => array( 'Vitamin B12', 'µg', 4, 'v', 1 ),
-		'vc' => array( 'Vitamin C', 'mg', 110, 'v', 1 ), 'vd' => array( 'Vitamin D', 'µg', 250, 'v', 1 ), 've' => array( 'Vitamin E', 'mg', 8, 'v', 1 ), 'vk' => array( 'Vitamin K', 'µg', 100, 'v', 1 ),
-		'ca' => array( 'Calcium', 'mg', 1000, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 600, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 4600, 's', 1 ),
+		'vc' => array( 'Vitamin C', 'mg', 110, 'v', 1 ), 'vd' => array( 'Vitamin D', 'µg', 250, 'v', 1 ), 've' => array( 'Vitamin E', 'mg', 15, 'v', 1 ), 'vk' => array( 'Vitamin K', 'µg', 100, 'v', 1 ),
+		'ca' => array( 'Calcium', 'mg', 1000, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 600, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 2300, 's', 1 ),
 		'ph' => array( 'Phosphor', 'mg', 550, 's', 1 ), 'fe' => array( 'Eisen', 'mg', 16, 's', 1 ), 'zn' => array( 'Zink', 'mg', 40, 's', 1 ), 'cu' => array( 'Kupfer', 'mg', 4, 's', 1 ),
 		'mn' => array( 'Mangan', 'mg', 5, 's', 1 ), 'se' => array( 'Selen', 'µg', 180, 's', 1 ),
-		'bi' => array( 'Biotin', 'µg', 50, 'v', 0 ), 'jo' => array( 'Jod', 'µg', 150, 's', 0 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 0 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 0 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 250, 's', 0 ),
+		'bi' => array( 'Biotin', 'µg', 50, 'v', 0 ), 'jo' => array( 'Jod', 'µg', 150, 's', 0 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 0 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 0 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 1000, 's', 0 ),
 	);
 }
 // Mein Bedarf: Ernährungsformen und Aktivität, daraus der persönliche Bedarf an Energie und Hauptnährstoffen
@@ -58,7 +60,7 @@ function mxlm_bedarf_hinweis( $b ) {
 function mxlm_stoffe_fuer( $s = null ) {
 	$st = mxlm_stoffe(); $b = mxlm_bedarf( $s );
 	foreach ( $b['w'] as $k => $v ) { $st[ $k ][2] = $v; }
-	foreach ( $st as $k => $x ) { $st[ $k ][5] = in_array( $k, $b['max'], true ) ? 'max' : ''; $st[ $k ][6] = $b['b'][ $k ] ?? null; }
+	foreach ( $st as $k => $x ) { $st[ $k ][5] = in_array( $k, $b['max'], true ) ? 'max' : ''; $st[ $k ][6] = $b['b'][ $k ] ?? ( mxlm_bereiche()[ $k ] ?? null ); }
 	$st['kh'][0] = 'Kohlenhydrate (netto)';
 	return $st;
 }
@@ -315,7 +317,7 @@ function mxlm_css() {
 .mxtb .mxlm-tb table{width:100%;border-collapse:collapse;font-size:14px}
 .mxtb .mxlm-tb h5{margin:14px 0 4px;padding:6px 10px;border-radius:10px;font-size:14.5px;color:#fff}
 .mxtb .mxlm-tb h5.m{background:#5b34d1}.mxtb .mxlm-tb h5.v{background:#d9710f}.mxtb .mxlm-tb h5.s{background:#0e8a8a}
-.mxtb .mxlm-tb td{padding:5px 4px;border-bottom:1px solid #efeaff;vertical-align:middle}
+.mxtb .mxlm-tb table{border:0!important;margin:0!important;background:none!important}.mxtb .mxlm-tb tr{background:none!important}.mxtb .mxlm-tb td{padding:5px 4px!important;border:0!important;border-bottom:1px solid #efeaff!important;vertical-align:middle;background:none!important}
 .mxtb .mxlm-tb td.w{text-align:right;white-space:nowrap;font-weight:700}
 .mxtb .mxlm-tb td.w small{display:block;font-weight:400;font-size:11.5px;color:#6b6786}.mxtb .mxlm-tb td.w small.t{color:#5b34d1;font-weight:700;white-space:normal}
 .mxtb .mxlm-tb td.p{width:38%}
@@ -323,7 +325,7 @@ function mxlm_css() {
 .mxtb .mxlm-bar i{flex:1;height:8px;border-radius:99px;background:#eee9fb;overflow:hidden;display:block}
 .mxtb .mxlm-bar i b{display:block;height:100%;border-radius:99px;background:#7c4dff}
 .mxtb .mxlm-bar i b.voll{background:#1a7a3d}.mxtb .mxlm-bar i b.ueber{background:#c0392b}
-.mxtb .mxlm-bar span{flex:0 0 46px;text-align:right;font-weight:700;font-size:13px}.mxtb .mxlm-bar span.z{flex:0 0 74px;font-size:12px}.mxtb .mxlm-zn{margin:0 0 4px;padding:8px 10px;border-radius:10px;background:#f1ebff;color:#241457;font-size:12.5px;font-weight:700}
+.mxtb .mxlm-bar span{flex:0 0 auto;min-width:46px;white-space:nowrap;text-align:right;font-weight:700;font-size:13px}.mxtb .mxlm-bar span.z{min-width:74px;font-size:12px}.mxtb .mxlm-zn{margin:0 0 4px;padding:8px 10px;border-radius:10px;background:#f1ebff;color:#241457;font-size:12.5px;font-weight:700}
 .mxtb .mxlm-ii{display:grid;grid-template-columns:minmax(0,1fr) 90px 34px 36px;gap:6px;align-items:center;margin:0 0 6px}
 .mxtb .mxlm-ii select,.mxtb .mxlm-ii input{min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:15px;padding:4px 8px}
 .mxtb .mxlm-im{min-height:46px;width:100%;box-sizing:border-box;font-size:16px;margin:0 0 8px}
