@@ -400,6 +400,7 @@ function mxes_speichern() {
 		mxtb_eintraege_save( $e );
 	}
 
+	if ( function_exists( 'mxlm_ki_auffrischen' ) ) { mxlm_ki_auffrischen( $x['f'] ); }
 	return mxlm_tag_html( $x['f'], $s );
 }
 

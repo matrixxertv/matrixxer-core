@@ -19,7 +19,7 @@ function mxlm_stoffe() {
 		'ca' => array( 'Calcium', 'mg', 1000, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 600, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 2500, 's', 1 ),
 		'ph' => array( 'Phosphor', 'mg', 550, 's', 1 ), 'fe' => array( 'Eisen', 'mg', 16, 's', 1 ), 'zn' => array( 'Zink', 'mg', 40, 's', 1 ), 'cu' => array( 'Kupfer', 'mg', 4, 's', 1 ),
 		'mn' => array( 'Mangan', 'mg', 5, 's', 1 ), 'se' => array( 'Selen', 'µg', 180, 's', 1 ),
-		'bi' => array( 'Biotin', 'µg', 50, 'v', 1 ), 'jo' => array( 'Jod', 'µg', 150, 's', 1 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 0 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 0 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 1500, 's', 1 ),
+		'bi' => array( 'Biotin', 'µg', 50, 'v', 1 ), 'jo' => array( 'Jod', 'µg', 150, 's', 1 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 1 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 1 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 1500, 's', 1 ),
 	);
 }
 // Mein Bedarf: Ernährungsformen und Aktivität, daraus der persönliche Bedarf an Energie und Hauptnährstoffen
@@ -65,7 +65,7 @@ function mxlm_stoffe_fuer( $s = null ) {
 }
 // Reihenfolge der Werte in der Lebensmittel-Liste
 function mxlm_reihe() {
-	return array( 'en', 'pr', 'ft', 'kh', 'bs', 'zk', 'gf', 'va', 'b1', 'b2', 'b3', 'b5', 'b6', 'fo', 'bz', 'vc', 'vd', 've', 'vk', 'ca', 'mg', 'kl', 'na', 'ph', 'fe', 'zn', 'cu', 'mn', 'se', 'om', 'bi', 'jo' ); // om: EPA + DHA aus der USDA-Liste; Biotin und Jod: Richtwerte, Mittel aus mehreren Ländertabellen; Chrom und Molybdän: keine Quelle
+	return array( 'en', 'pr', 'ft', 'kh', 'bs', 'zk', 'gf', 'va', 'b1', 'b2', 'b3', 'b5', 'b6', 'fo', 'bz', 'vc', 'vd', 've', 'vk', 'ca', 'mg', 'kl', 'na', 'ph', 'fe', 'zn', 'cu', 'mn', 'se', 'om', 'bi', 'jo', 'cr', 'mo' ); // om: EPA + DHA aus der USDA-Liste; Biotin, Jod, Chrom und Molybdän: Richtwerte, Mittel aus mehreren Ländertabellen
 }
 function mxlm_einheiten() { return array( 'st' => 'Stück', 'sc' => 'Scheibe', 'bl' => 'Blatt', 'hv' => 'Handvoll', 'po' => 'Portion', 'gl' => 'Glas', 'g' => 'g', 'ml' => 'ml', 'el' => 'EL', 'tl' => 'TL' ); }
 // Größe je Zeile: klein, normal, groß (gilt für Stück, Scheibe, Blatt, Handvoll, Portion, Glas; nicht für g, ml, EL, TL)
@@ -93,9 +93,9 @@ function mxlm_slug( $n ) {
 	return trim( (string) preg_replace( '/[^a-z0-9]+/', '_', $n ), '_' );
 }
 // Feste Liste plus alles, was die KI schon nachgeschlagen hat
-function mxlm_alle() {
+function mxlm_alle( $neu = false ) {
 	static $a = null;
-	if ( null !== $a ) { return $a; }
+	if ( null !== $a && ! $neu ) { return $a; }
 	require_once dirname( __DIR__ ) . '/data/lebensmittel.php';
 	$a = mxlm_liste();
 	foreach ( mxlm_einheit_extra() as $k => $u ) { if ( isset( $a[ $k ] ) ) { $a[ $k ][3] = $u + (array) $a[ $k ][3]; } }
@@ -406,13 +406,29 @@ function init(){document.querySelectorAll(".mxlm").forEach(upd);mnall()}if(docum
 HTML;
 }
 
+// Ältere KI-Einträge kennen die neuen Stoffe (Omega-3, Biotin, Jod, Chrom, Molybdän) noch nicht: beim Speichern eines Tages wird je Aufruf einer nachgeholt
+function mxlm_ki_auffrischen( $f ) {
+	if ( ! function_exists( 'get_option' ) ) { return false; }
+	$ki = (array) get_option( 'mxlm_ki', array() ); $soll = count( mxlm_reihe() );
+	foreach ( (array) ( $f['ern_m'] ?? array() ) as $z ) {
+		foreach ( (array) ( $z['it'] ?? array() ) as $it ) {
+			$id = (string) ( $it['id'] ?? '' );
+			if ( '' === $id || ! isset( $ki[ $id ] ) || ! is_array( $ki[ $id ] ) || count( (array) ( $ki[ $id ][4] ?? array() ) ) >= $soll ) { continue; }
+			$nm = (string) ( $ki[ $id ][0] ?? '' );
+			if ( '' === $nm || mxlm_slug( $nm ) !== $id ) { continue; }
+			if ( '' !== mxlm_ki_holen( $nm ) ) { mxlm_alle( true ); return true; }
+			return false;
+		}
+	}
+	return false;
+}
 // Unbekanntes Lebensmittel einmal von der KI nachschlagen lassen. Ergebnis gilt danach für alle. Rückgabe: Schlüssel oder ''.
 function mxlm_ki_holen( $name ) {
 	$name = mb_substr( trim( (string) $name ), 0, 60 );
 	$k = mxlm_slug( $name );
 	if ( '' === $k || ! function_exists( 'mxw_claude' ) ) { return ''; }
 	$ki = (array) get_option( 'mxlm_ki', array() );
-	if ( isset( $ki[ $k ] ) ) { return is_array( $ki[ $k ] ) ? $k : ''; } // false = schon gefragt, kein Lebensmittel
+	if ( isset( $ki[ $k ] ) && ( ! is_array( $ki[ $k ] ) || count( (array) ( $ki[ $k ][4] ?? array() ) ) >= count( mxlm_reihe() ) ) ) { return is_array( $ki[ $k ] ) ? $k : ''; } // false = schon gefragt, kein Lebensmittel; ältere Einträge ohne die neuen Stoffe werden einmal neu nachgeschlagen
 	$uid = get_current_user_id();
 	$heute = gmdate( 'Y-m-d' );
 	$z = (array) get_user_meta( $uid, 'mxlm_kn', true );
@@ -427,13 +443,14 @@ function mxlm_ki_holen( $name ) {
 		. '{"ok":true,"name":"sauberer deutscher Name","gruppe":"xp|xk|xu|xf","stueck_g":Gramm eines Stücks oder null,"portion_g":Gramm einer üblichen Portion,"w":{' . implode( ',', array_map( function ( $x ) { return '"' . $x . '":Zahl'; }, $r ) ) . "}}\n"
 		. "stueck_g: bei Geschnittenem (Pizza, Kuchen, Torte, Quiche, Brot) das Gewicht EINES geschnittenen Stücks oder einer Scheibe, nie das Ganze.\n"
 		. "Gruppe: xp = vor allem Eiweiß, xk = gesunde Kohlenhydrate (Vollkorn, Obst, Kartoffeln, Hülsenfrüchte), xu = ungesunde Kohlenhydrate (Zucker, Weißmehl, Süßes, Frittiertes, Alkohol), xf = Fett oder Gemüse.\n"
-		. 'Felder in w: ' . implode( '; ', $felder ) . ". Unbekannte Werte als null.\n"
+		. 'Felder in w: ' . implode( '; ', $felder ) . ". Gib für JEDES Feld eine Zahl an (üblicher Richtwert, 0 wenn nichts enthalten ist), nie null.\n"
 		. 'Ist die Eingabe kein Lebensmittel, antworte genau mit {"ok":false}.';
 	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => 'Lebensmittel: ' . $name ) ), 900, 'lebensmittel' );
 	$e = $ok ? mxlm_ki_lesen( (string) $out, $name ) : null;
 	if ( ! $ok ) { return ''; }
 	$ki = (array) get_option( 'mxlm_ki', array() );
 	if ( count( $ki ) > 3000 ) { $ki = array_slice( $ki, -2500, null, true ); }
+	if ( ! $e && isset( $ki[ $k ] ) && is_array( $ki[ $k ] ) ) { return $k; } // Auffrischen misslungen: den alten Eintrag behalten
 	$ki[ $k ] = $e ? $e : false;
 	update_option( 'mxlm_ki', $ki, false );
 
@@ -529,7 +546,7 @@ function mxlm_tag_html( $f, $s ) {
 		if ( '' !== $t ) { $h .= '<h5 class="' . $b . '">' . esc_html( $titel ) . '</h5><table>' . ( $mi ? '<tr class="kz"><td></td><td></td><td class="e">🍽️ nur Essen</td><td class="p">mit 💊</td></tr>' : '' ) . $t . '</table>'; }
 	}
 
-	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert steht der Tagesbedarf, die Prozentzahl zeigt, wie viel davon erreicht ist. Die Werte der Lebensmittel sind Durchschnittswerte, Biotin und Jod sind Richtwerte aus mehreren Ländern. ' . esc_html( mxlm_bedarf_hinweis( $bdf ) )
+	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert steht der Tagesbedarf, die Prozentzahl zeigt, wie viel davon erreicht ist. Die Werte der Lebensmittel sind Durchschnittswerte, Biotin, Jod, Chrom und Molybdän sind Richtwerte aus mehreren Ländern. ' . esc_html( mxlm_bedarf_hinweis( $bdf ) )
 		. ( $ohne ? ' ' . (int) $ohne . ( 1 === $ohne ? ' Eintrag ist' : ' Einträge sind' ) . ' ohne Menge oder ohne Nährwerte und zählt hier nicht mit.' : '' )
 		. ( $mi ? ' 💊 = mit Supplementen.' : '' ) . '</p>';
 }
