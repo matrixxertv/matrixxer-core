@@ -318,6 +318,11 @@ function mxlm_css() {
 .mxtb .mxlm-tb h5.m{background:#5b34d1}.mxtb .mxlm-tb h5.v{background:#d9710f}.mxtb .mxlm-tb h5.s{background:#0e8a8a}
 .mxtb .mxlm-tb table{border:0!important;margin:0!important;background:none!important}.mxtb .mxlm-tb tr{background:none!important}.mxtb .mxlm-tb td{padding:5px 4px!important;border:0!important;border-bottom:1px solid #efeaff!important;vertical-align:middle;background:none!important}
 .mxtb .mxlm-tb td.w{text-align:right;white-space:nowrap;font-weight:700}
+.mxtb .mxlm-tb td.e{width:78px;padding:5px 8px!important;background:#fff4e2!important;border-bottom:1px solid #f6e3c2!important;text-align:right;white-space:nowrap}
+.mxtb .mxlm-tb td.e span{display:block;font-size:13px;font-weight:700;color:#7a4a00;margin-bottom:3px}
+.mxtb .mxlm-tb td.e i{display:block;height:6px;border-radius:99px;background:#f3dfbb;overflow:hidden}.mxtb .mxlm-tb td.e i b{display:block;height:100%;border-radius:99px;background:#e0962a}.mxtb .mxlm-tb td.e i b.voll{background:#1a7a3d}.mxtb .mxlm-tb td.e i b.ueber{background:#c0392b}
+.mxtb .mxlm-tb tr.kz td{font-size:11px;font-weight:800;color:#6b6786;padding:4px 8px!important;white-space:nowrap}.mxtb .mxlm-tb tr.kz td.e{color:#7a4a00;border-radius:8px 8px 0 0;text-align:center}.mxtb .mxlm-tb tr.kz td.p{text-align:right}
+@media (max-width:600px){.mxtb .mxlm-tb tr.kz~tr td.p{width:58px}.mxtb .mxlm-tb tr.kz~tr .mxlm-bar{flex-direction:column-reverse;align-items:stretch;gap:3px}.mxtb .mxlm-tb tr.kz~tr .mxlm-bar i{flex:none;height:6px}.mxtb .mxlm-tb tr.kz~tr .mxlm-bar span{min-width:0}.mxtb .mxlm-tb td.e{width:58px;padding:5px 5px!important}.mxtb .mxlm-tb tr.kz td{font-size:10px;padding:4px 3px!important}}
 .mxtb .mxlm-tb td.w small{display:block;font-weight:400;font-size:11.5px;color:#6b6786}.mxtb .mxlm-tb td.w small.t{color:#5b34d1;font-weight:700;white-space:normal}
 .mxtb .mxlm-tb td.p{width:38%}
 .mxtb .mxlm-bar{display:flex;align-items:center;gap:6px}
@@ -513,10 +518,13 @@ function mxlm_tag_html( $f, $s ) {
 				continue;
 			}
 			$pz = $x[2] > 0 ? (int) round( 100 * $v / $x[2] ) : -1;
-			$t .= $nm . ( $x[2] > 0 ? '<small>' . ( 'max' === ( $x[5] ?? '' ) ? 'höchstens ' : 'von ' ) . esc_html( $zahl( (float) $x[2] ) . ' ' . $x[1] ) . '</small>' : '' ) . $zus . '</td><td class="p">'
+			$ve = (float) ( $sum[ $k ] ?? 0 ); if ( 'kh' === $k ) { $ve = max( 0, $ve - (float) ( $sum['bs'] ?? 0 ) ); }
+			$pe = $x[2] > 0 ? (int) round( 100 * $ve / $x[2] ) : -1; $emax = 'max' === ( $x[5] ?? '' );
+			$ess = $mi ? '<td class="e">' . ( $pe >= 0 ? '<span>' . $pe . ' %</span><i><b' . ( $emax ? ( $pe > 100 ? ' class="ueber"' : '' ) : ( $pe >= 100 ? ' class="voll"' : '' ) ) . ' style="width:' . min( 100, $pe ) . '%"></b></i>' : '' ) . '</td>' : '';
+			$t .= $nm . ( $x[2] > 0 ? '<small>' . ( 'max' === ( $x[5] ?? '' ) ? 'höchstens ' : 'von ' ) . esc_html( $zahl( (float) $x[2] ) . ' ' . $x[1] ) . '</small>' : '' ) . $zus . '</td>' . $ess . '<td class="p">'
 				. ( $pz >= 0 ? '<div class="mxlm-bar"><i><b' . ( 'max' === ( $x[5] ?? '' ) ? ( $pz > 100 ? ' class="ueber"' : '' ) : ( $pz >= 100 ? ' class="voll"' : '' ) ) . ' style="width:' . min( 100, $pz ) . '%"></b></i><span>' . $pz . ' %</span></div>' : '' ) . '</td></tr>';
 		}
-		if ( '' !== $t ) { $h .= '<h5 class="' . $b . '">' . esc_html( $titel ) . '</h5><table>' . $t . '</table>'; }
+		if ( '' !== $t ) { $h .= '<h5 class="' . $b . '">' . esc_html( $titel ) . '</h5><table>' . ( $mi ? '<tr class="kz"><td></td><td></td><td class="e">🍽️ nur Essen</td><td class="p">mit 💊</td></tr>' : '' ) . $t . '</table>'; }
 	}
 
 	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert steht der Tagesbedarf, die Prozentzahl zeigt, wie viel davon erreicht ist. Die Werte der Lebensmittel sind Durchschnittswerte. ' . esc_html( mxlm_bedarf_hinweis( $bdf ) )
