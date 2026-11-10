@@ -24,7 +24,24 @@ function mxlm_stoffe() {
 function mxlm_reihe() {
 	return array( 'en', 'pr', 'ft', 'kh', 'bs', 'zk', 'gf', 'va', 'b1', 'b2', 'b3', 'b5', 'b6', 'fo', 'bz', 'vc', 'vd', 've', 'vk', 'ca', 'mg', 'kl', 'na', 'ph', 'fe', 'zn', 'cu', 'mn', 'se' );
 }
-function mxlm_einheiten() { return array( 'g' => 'g', 'ml' => 'ml', 'st' => 'Stück', 'sc' => 'Scheibe', 'po' => 'Portion', 'gl' => 'Glas', 'el' => 'EL', 'tl' => 'TL' ); }
+function mxlm_einheiten() { return array( 'st' => 'Stück', 'sc' => 'Scheibe', 'bl' => 'Blatt', 'hv' => 'Handvoll', 'po' => 'Portion', 'gl' => 'Glas', 'g' => 'g', 'ml' => 'ml', 'el' => 'EL', 'tl' => 'TL' ); }
+// Größe je Zeile: klein, normal, groß (gilt für Stück, Scheibe, Blatt, Handvoll, Portion, Glas; nicht für g, ml, EL, TL)
+function mxlm_groessen() { return array( '' => array( 'normal', 1.0 ), 'k' => array( 'klein', 0.7 ), 'g' => array( 'groß', 1.4 ) ); }
+// Übliche Einheiten, die in der erzeugten Liste fehlen (Gramm je Einheit). Die erste Einheit ist die Vorauswahl.
+function mxlm_einheit_extra() {
+	$n = array( 'hv' => 25, 'po' => 25 );
+	$b = array( 'hv' => 40, 'po' => 125 );
+	return array(
+		'tomate' => array( 'st' => 120, 'sc' => 20 ), 'gurke' => array( 'sc' => 7, 'st' => 400 ), 'zwiebel' => array( 'st' => 100, 'sc' => 12 ), 'zitrone' => array( 'sc' => 8, 'st' => 60 ),
+		'kopfsalat' => array( 'bl' => 8, 'po' => 50 ), 'eisbergsalat' => array( 'bl' => 15, 'po' => 50 ), 'romanasalat' => array( 'bl' => 12, 'po' => 50 ), 'pak_choi' => array( 'bl' => 20, 'po' => 100 ), 'spinat' => array( 'hv' => 30, 'po' => 100 ), 'rucola' => array( 'hv' => 20, 'po' => 30 ),
+		'pizza' => array( 'st' => 50, 'po' => 400 ), 'ruehrkuchen' => array( 'st' => 80, 'sc' => 40 ),
+		'mandeln' => $n, 'walnuesse' => $n, 'cashewkerne' => $n, 'haselnuesse' => $n, 'erdnuesse' => $n, 'pistazien' => $n, 'macadamia' => $n, 'pekannuesse' => $n, 'paranuesse' => array( 'st' => 5, 'hv' => 25 ),
+		'sonnenblumenkerne' => array( 'hv' => 20 ), 'kuerbiskerne' => array( 'hv' => 20 ), 'rosinen' => array( 'hv' => 30 ),
+		'erdbeeren' => array( 'hv' => 60, 'st' => 12, 'po' => 150 ), 'heidelbeeren' => $b, 'himbeeren' => $b, 'brombeeren' => $b, 'weintrauben' => array( 'hv' => 60, 'po' => 125 ), 'kirschen' => array( 'hv' => 50, 'po' => 125 ),
+		'kartoffelchips' => array( 'hv' => 20, 'po' => 30 ), 'gummibaerchen' => array( 'hv' => 20, 'st' => 2, 'po' => 25 ), 'apfel' => array( 'st' => 180, 'sc' => 15 ), 'orange' => array( 'st' => 150, 'sc' => 15 ),
+		'mozzarella' => array( 'st' => 125, 'sc' => 15 ), 'wassermelone' => array( 'sc' => 250, 'po' => 250 ), 'honigmelone' => array( 'sc' => 120, 'po' => 200 ), 'ananas' => array( 'sc' => 80, 'po' => 150 ),
+	);
+}
 function mxlm_gruppen() { return array( 'xp' => 'Protein', 'xk' => 'Gesunde Kohlenhydrate', 'xu' => 'Ungesunde Kohlenhydrate', 'xf' => 'Fett & Gemüse', 'xs' => 'Sonstiges' ); }
 function mxlm_slug( $n ) {
 	$n = function_exists( 'mb_strtolower' ) ? mb_strtolower( (string) $n ) : strtolower( (string) $n );
@@ -38,6 +55,7 @@ function mxlm_alle() {
 	if ( null !== $a ) { return $a; }
 	require_once dirname( __DIR__ ) . '/data/lebensmittel.php';
 	$a = mxlm_liste();
+	foreach ( mxlm_einheit_extra() as $k => $u ) { if ( isset( $a[ $k ] ) ) { $a[ $k ][3] = $u + (array) $a[ $k ][3]; } }
 	$ki = function_exists( 'get_option' ) ? get_option( 'mxlm_ki', array() ) : array();
 	foreach ( (array) $ki as $k => $e ) {
 		if ( ! isset( $a[ $k ] ) && is_array( $e ) && isset( $e[4] ) ) { $a[ $k ] = $e; }
@@ -56,15 +74,16 @@ function mxlm_finde( $name ) {
 
 	return '';
 }
-function mxlm_gramm( $id, $menge, $einheit ) {
+function mxlm_gramm( $id, $menge, $einheit, $gr = '' ) {
 	$m = (float) $menge;
 	if ( $m <= 0 ) { return 0.0; }
 	if ( 'g' === $einheit || 'ml' === $einheit ) { return $m; }
 	if ( 'el' === $einheit ) { return $m * 15; }
 	if ( 'tl' === $einheit ) { return $m * 5; }
 	$a = mxlm_alle();
+	$m *= (float) ( mxlm_groessen()[ (string) $gr ][1] ?? 1 );
 	$u = isset( $a[ $id ] ) ? (array) $a[ $id ][3] : array();
-	$std = array( 'st' => (float) ( $u['po'] ?? ( $u['sc'] ?? ( $u['gl'] ?? 50 ) ) ), 'sc' => 30, 'po' => (float) ( $u['st'] ?? ( $u['gl'] ?? 100 ) ), 'gl' => 200 );
+	$std = array( 'bl' => 10, 'hv' => 30, 'st' => (float) ( $u['po'] ?? ( $u['sc'] ?? ( $u['gl'] ?? 50 ) ) ), 'sc' => 30, 'po' => (float) ( $u['st'] ?? ( $u['gl'] ?? 100 ) ), 'gl' => 200 );
 
 	return $m * (float) ( $u[ $einheit ] ?? ( $std[ $einheit ] ?? 0 ) );
 }
@@ -75,7 +94,7 @@ function mxlm_rechne( $items ) {
 	$o = array( '_ohne' => 0 );
 	foreach ( (array) $items as $it ) {
 		$id = (string) ( $it['id'] ?? '' );
-		$g = mxlm_gramm( $id, $it['m'] ?? 0, (string) ( $it['e'] ?? 'g' ) );
+		$g = mxlm_gramm( $id, $it['m'] ?? 0, (string) ( $it['e'] ?? 'g' ), (string) ( $it['gr'] ?? '' ) );
 		if ( ! isset( $a[ $id ] ) || $g <= 0 ) { $o['_ohne']++; continue; }
 		foreach ( $r as $i => $k ) {
 			$v = $a[ $id ][4][ $i ] ?? null;
@@ -101,7 +120,8 @@ function mxlm_post_items( $roh ) {
 		$m = is_numeric( $m ) ? round( max( 0, min( 5000, (float) $m ) ), 1 ) : 0;
 		$e = sanitize_key( wp_unslash( (string) ( $z['e'] ?? 'g' ) ) );
 		$g = sanitize_key( wp_unslash( (string) ( $z['g'] ?? '' ) ) );
-		$o[] = array( 'n' => $n, 'id' => $id, 'm' => $m > 0 ? $m : '', 'e' => isset( $eh[ $e ] ) ? $e : 'g', 'g' => isset( $gr[ $g ] ) ? $g : ( isset( $a[ $id ] ) ? $a[ $id ][2] : 'xs' ) );
+		$gr1 = sanitize_key( wp_unslash( (string) ( $z['gr'] ?? '' ) ) );
+		$o[] = array( 'gr' => in_array( $gr1, array( 'k', 'g' ), true ) ? $gr1 : '', 'n' => $n, 'id' => $id, 'm' => $m > 0 ? $m : '', 'e' => isset( $eh[ $e ] ) ? $e : 'g', 'g' => isset( $gr[ $g ] ) ? $g : ( isset( $a[ $id ] ) ? $a[ $id ][2] : 'xs' ) );
 	}
 
 	return $o;
@@ -145,6 +165,10 @@ function mxlm_zeile_html( $p, $i, $it ) {
 	foreach ( mxlm_einheiten() as $k => $l ) {
 		if ( in_array( $k, $u, true ) ) { $h .= '<option value="' . $k . '"' . ( $k === $e ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 	}
+
+	$fest = in_array( $e, array( 'g', 'ml', 'el', 'tl' ), true );
+	$h .= '</select><select class="mxlm-gr" name="' . esc_attr( $b ) . '[gr]" aria-label="Größe"' . ( $fest ? ' disabled' : '' ) . '>';
+	foreach ( mxlm_groessen() as $k => $l ) { $h .= '<option value="' . $k . '"' . ( $k === (string) ( $it['gr'] ?? '' ) ? ' selected' : '' ) . '>' . esc_html( $l[0] ) . '</option>'; }
 
 	return $h . '</select><span class="kc"></span><input type="hidden" name="' . esc_attr( $b ) . '[g]" value="' . esc_attr( $g ) . '"><input type="hidden" name="' . esc_attr( $b ) . '[n]" value="' . esc_attr( (string) $it['n'] ) . '"><input type="hidden" name="' . esc_attr( $b ) . '[id]" value="' . esc_attr( $id ) . '"></li>';
 }
@@ -207,12 +231,14 @@ function mxlm_css() {
 .mxtb .mxlm-in input{min-height:48px;font-size:16px}
 .mxtb .mxlm-add{min-height:48px;padding:0;font-size:22px;line-height:1}
 .mxtb .mxlm-l{list-style:none;margin:0;padding:0}
-.mxtb .mxlm-r{display:grid;grid-template-columns:86px 116px minmax(0,1fr) 36px;gap:6px 8px;align-items:center;margin:0 0 8px;padding:8px 10px;border:1px solid #e3ddf7;border-radius:14px;background:#faf8ff;list-style:none}
+.mxtb .mxlm-r{display:grid;grid-template-columns:78px minmax(0,1fr) minmax(0,1fr) 36px;gap:6px 8px;align-items:center;margin:0 0 8px;padding:8px 10px;border:1px solid #e3ddf7;border-radius:14px;background:#faf8ff;list-style:none}
 .mxtb .mxlm-r>b{grid-column:1/4;min-width:0;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}
-.mxtb .mxlm-r .kc{font-size:12.5px;color:#5b34d1;font-weight:700;text-align:right;grid-column:3/5}
+.mxtb .mxlm-r .kc{font-size:12.5px;color:#5b34d1;font-weight:700;text-align:right;grid-column:1/5}
+.mxtb .mxlm-r>select.mxlm-gr{grid-column:3/5}
+.mxtb .mxlm-r>select[disabled]{opacity:.45}
 .mxtb .mxlm-x{width:36px;height:36px;border-radius:50%;border:0;background:#efe9ff;color:#4b2fd0;font-size:20px;line-height:1;cursor:pointer;padding:0;justify-self:end}
 .mxtb .mxlm-r>input[type=number],.mxtb .mxlm-r>select{min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:15px;padding:4px 8px;margin:0}
-@media (min-width:700px){.mxtb .mxlm-r{grid-template-columns:minmax(0,1fr) 96px 130px 170px 36px}.mxtb .mxlm-r>b{grid-column:1;grid-row:1}.mxtb .mxlm-r>input[type=number]{grid-column:2;grid-row:1}.mxtb .mxlm-r>select{grid-column:3;grid-row:1}.mxtb .mxlm-r .kc{grid-column:4;grid-row:1}.mxtb .mxlm-r .mxlm-x{grid-column:5;grid-row:1}.mxtb .mxlm-in{max-width:560px}.mxtb .mxlm-vl{max-width:560px}}
+@media (min-width:700px){.mxtb .mxlm-r{grid-template-columns:minmax(0,1fr) 96px 130px 110px 170px 36px}.mxtb .mxlm-r>b{grid-column:1;grid-row:1}.mxtb .mxlm-r>input[type=number]{grid-column:2;grid-row:1}.mxtb .mxlm-r>select{grid-column:3;grid-row:1}.mxtb .mxlm-r>select.mxlm-gr{grid-column:4;grid-row:1}.mxtb .mxlm-r .kc{grid-column:5;grid-row:1}.mxtb .mxlm-r .mxlm-x{grid-column:6;grid-row:1}.mxtb .mxlm-in{max-width:560px}.mxtb .mxlm-vl{max-width:560px}}
 .mxtb .mxlm-mn{margin:6px 0 0}
 .mxtb .mxlm-mn:empty{display:none}
 .mxtb .mxlm-mn label{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;align-items:center;margin:0 0 6px;font-size:14.5px}
@@ -252,20 +278,22 @@ function mxlm_js() {
 	return <<<'HTML'
 <script>(function(){if(window.mxLMi)return;window.mxLMi=1;
 var DB=window.mxLM||{},VL=window.mxVL||{},INH=window.mxINH||{},ST=window.mxST||{},C=window.mxLMc||{},N=0,
-UL={g:"g",ml:"ml",st:"Stück",sc:"Scheibe",po:"Portion",gl:"Glas",el:"EL",tl:"TL"},UO=["st","sc","po","gl","g","ml","el","tl"],
+UL={g:"g",ml:"ml",st:"Stück",sc:"Scheibe",bl:"Blatt",hv:"Handvoll",po:"Portion",gl:"Glas",el:"EL",tl:"TL"},UO=["st","sc","bl","hv","po","gl","g","ml","el","tl"],GF={"":1,k:0.7,g:1.4},
 GL={xp:"Protein",xk:"Gesunde Kohlenhydrate",xu:"Ungesunde Kohlenhydrate",xf:"Fett & Gemüse",xs:"Sonstiges"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 function norm(s){return String(s).toLowerCase().replace(/\s+/g," ").trim()}
 function find(n){n=norm(n);if(!n)return"";var k,a,i;for(k in DB){if(norm(DB[k][0])===n)return k}for(k in DB){a=DB[k][1]?String(DB[k][1]).split(","):[];for(i=0;i<a.length;i++){if(norm(a[i])===n)return k}}return""}
-function units(id){var u=id&&DB[id]?DB[id][3]:{};return UO.filter(function(k){return k!=="sc"&&k!=="gl"||u[k]})}
+function units(id){var u=id&&DB[id]?DB[id][3]:{};return UO.filter(function(k){return(k!=="sc"&&k!=="gl"&&k!=="bl"&&k!=="hv")||u[k]})}
+function fest(e){return e==="g"||e==="ml"||e==="el"||e==="tl"}
 function erste(id){var u=id&&DB[id]?DB[id][3]:{},k;for(k in u)return k;return"st"}
 function stp(e){return e==="g"||e==="ml"?"any":"0.5"}
-function gramm(id,m,e){m=parseFloat(String(m).replace(",","."));if(!(m>0))return 0;if(e==="g"||e==="ml")return m;if(e==="el")return m*15;if(e==="tl")return m*5;var u=id&&DB[id]?DB[id][3]:{};return m*(u[e]||({st:u.po||u.sc||u.gl||50,sc:30,po:u.st||u.gl||100,gl:200}[e]||0))}
+function gramm(id,m,e,gr){m=parseFloat(String(m).replace(",","."));if(!(m>0))return 0;if(e==="g"||e==="ml")return m;if(e==="el")return m*15;if(e==="tl")return m*5;var u=id&&DB[id]?DB[id][3]:{};return m*(GF[gr||""]||1)*(u[e]||({st:u.po||u.sc||u.gl||50,sc:30,bl:10,hv:30,po:u.st||u.gl||100,gl:200}[e]||0))}
 function row(p,it){var id=it.id&&DB[it.id]?it.id:"",us=units(id),e=it.e&&us.indexOf(it.e)>=0?it.e:erste(id),g=it.g&&GL[it.g]?it.g:(id?DB[id][2]:"xs"),b=p+"[it][n"+(N++)+"]",
 h="<li class=\"mxlm-r\" data-id=\""+esc(id)+"\"><b>"+esc(it.n)+"</b><button type=\"button\" class=\"mxlm-x\" aria-label=\"Entfernen\">×</button><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\""+stp(e)+"\" name=\""+b+"[m]\" value=\""+esc(it.m)+"\" placeholder=\"Menge\" aria-label=\"Menge\"><select name=\""+b+"[e]\" aria-label=\"Einheit\">";
 us.forEach(function(u){h+="<option value=\""+u+"\""+(u===e?" selected":"")+">"+UL[u]+"</option>"});
+h+="</select><select class=\"mxlm-gr\" name=\""+b+"[gr]\" aria-label=\"Größe\""+(fest(e)?" disabled":"")+">";[["","normal"],["k","klein"],["g","groß"]].forEach(function(x){h+="<option value=\""+x[0]+"\""+(x[0]===(it.gr||"")?" selected":"")+">"+x[1]+"</option>"});
 return h+"</select><span class=\"kc\"></span><input type=\"hidden\" name=\""+b+"[g]\" value=\""+g+"\"><input type=\"hidden\" name=\""+b+"[n]\" value=\""+esc(it.n)+"\"><input type=\"hidden\" name=\""+b+"[id]\" value=\""+esc(id)+"\"></li>"}
-function upd(box){var s=[0,0,0,0],oh=0,n=0;box.querySelectorAll(".mxlm-r").forEach(function(r){n++;var id=r.getAttribute("data-id"),m=r.querySelector("input[type=number]").value,e=r.querySelector("select").value,gr=gramm(id,m,e),kc=r.querySelector(".kc");
+function upd(box){var s=[0,0,0,0],oh=0,n=0;box.querySelectorAll(".mxlm-r").forEach(function(r){n++;var id=r.getAttribute("data-id"),m=r.querySelector("input[type=number]").value,e=r.querySelector("select").value,gs=r.querySelector(".mxlm-gr"),gr=gramm(id,m,e,gs&&!gs.disabled?gs.value:""),kc=r.querySelector(".kc");
 if(id&&DB[id]&&gr>0){var v=DB[id][4],i;for(i=0;i<4;i++)s[i]+=(v[i]||0)*gr/100;kc.textContent=Math.round((v[0]||0)*gr/100)+" kcal"+(e==="g"||e==="ml"?"":" · "+Math.round(gr)+" g")}else{oh++;kc.textContent=id&&DB[id]?"Menge fehlt":"ohne Nährwerte"}});
 var o=box.querySelector(".mxlm-sum");if(o)o.textContent=n&&oh<n?("Diese Mahlzeit: "+Math.round(s[0])+" kcal · "+Math.round(s[1])+" g Eiweiß · "+Math.round(s[3])+" g Kohlenhydrate · "+Math.round(s[2])+" g Fett"+(oh?" ("+oh+" ohne Werte)":"")):""}
 function add(box,it){var l=box.querySelector(".mxlm-l");l.insertAdjacentHTML("beforeend",row(box.getAttribute("data-p"),it));upd(box);return l.lastElementChild}
@@ -273,7 +301,7 @@ function post(f,cb){var d=new FormData(),k;for(k in f)d.append(k,f[k]);d.append(
 function neu(box){var inp=box.querySelector(".mxlm-n"),n=inp.value.trim().slice(0,60),bt=box.querySelector(".mxlm-add");if(!n)return;
 var fin=function(id){var u=id&&DB[id]?DB[id][3]:{},it={n:id?DB[id][0]:n,id:id,m:1},r=add(box,it);inp.value="";var m=r.querySelector("input[type=number]");if(m){m.focus();try{m.select()}catch(x){}}},id=find(n);
 if(id||!C.ki){fin(id);return}bt.disabled=true;bt.textContent="…";post({action:"mxlm_ki",name:n},function(d){bt.disabled=false;bt.textContent="＋";if(d&&d.id&&d.e){DB[d.id]=d.e;fin(d.id)}else fin("")})}
-function items(box){var o=[];box.querySelectorAll(".mxlm-r").forEach(function(r){o.push({n:r.querySelector("b").textContent,id:r.getAttribute("data-id"),m:r.querySelector("input[type=number]").value,e:r.querySelector("select").value,g:r.querySelector("input[type=hidden]").value})});return o}
+function items(box){var o=[];box.querySelectorAll(".mxlm-r").forEach(function(r){o.push({n:r.querySelector("b").textContent,id:r.getAttribute("data-id"),m:r.querySelector("input[type=number]").value,e:r.querySelector("select").value,gr:r.querySelector(".mxlm-gr").disabled?"":r.querySelector(".mxlm-gr").value,g:r.querySelector("input[type=hidden]").value})});return o}
 function vlsync(){var h="<option value=\"\">⭐ Vorlage einfügen …</option>",k;for(k in VL)h+="<option value=\"+"+esc(k)+"\">"+esc(k)+"</option>";for(k in VL)h+="<option value=\"-"+esc(k)+"\">🗑 "+esc(k)+" löschen</option>";document.querySelectorAll(".mxlm-vs").forEach(function(s){s.innerHTML=h})}
 function mn(z){var o=z.querySelector(".mxlm-mn");if(!o)return;var k=o.getAttribute("data-k"),alt={},h="",i=0;o.querySelectorAll("label").forEach(function(l){alt[l.getAttribute("data-n")]=l.querySelector("input[type=number]").value});z.querySelectorAll(".mxtb-mzc input[type=checkbox]:checked").forEach(function(c){var n=c.value;if(!INH[n])return;h+="<label data-n=\""+esc(n)+"\"><span>"+esc(n)+"</span><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\"any\" name=\"mzn["+k+"]["+i+"][v]\" value=\""+esc(alt[n]||1)+"\" aria-label=\"Anzahl\"><input type=\"hidden\" name=\"mzn["+k+"]["+(i++)+"][n]\" value=\""+esc(n)+"\"></label>"});o.innerHTML=h?"<p>Wie viele habe ich genommen?</p>"+h:""}
 function mnall(){document.querySelectorAll(".mxtb-mz").forEach(mn)}
@@ -291,7 +319,7 @@ document.addEventListener("input",function(e){var t=e.target;if(!t.closest)retur
 document.addEventListener("change",function(e){var t=e.target;if(!t.closest)return;var b=t.closest(".mxlm"),w=t.closest(".mxlm-inh");
 if(t.type==="checkbox"&&t.closest(".mxtb-mzc")){mn(t.closest(".mxtb-mz"));return}
 if(b&&t.classList.contains("mxlm-vs")){var v=t.value,nm=v.slice(1);t.value="";if(v.charAt(0)==="+"&&VL[nm]){VL[nm].forEach(function(it){add(b,it)})}else if(v.charAt(0)==="-"&&VL[nm]&&confirm("Vorlage „"+nm+"“ löschen?")){post({action:"mxlm_vl",name:nm,del:1},function(d){if(d){VL=d.vl||{};vlsync()}})}}
-else if(b&&t.closest(".mxlm-r")){if(t.tagName==="SELECT"){var ni=t.parentNode.querySelector("input[type=number]");if(ni)ni.step=stp(t.value)}upd(b)}
+else if(b&&t.closest(".mxlm-r")){if(t.tagName==="SELECT"&&!t.classList.contains("mxlm-gr")){var ni=t.parentNode.querySelector("input[type=number]"),gq=t.parentNode.querySelector(".mxlm-gr");if(ni)ni.step=stp(t.value);if(gq)gq.disabled=fest(t.value)}upd(b)}
 else if(w&&t.classList.contains("mxlm-im")){var R=w.querySelector(".mxlm-ir"),d=INH[t.value]||{},k,h="";for(k in d)h+=irow(k,d[k]);R.innerHTML=h;w.querySelector(".mxlm-imsg").textContent=""}
 else if(w&&t.closest(".mxlm-ii")&&t.tagName==="SELECT"){t.parentNode.querySelector(".u").textContent=ST[t.value]?ST[t.value][1]:""}});
 document.addEventListener("toggle",function(e){var t=e.target;if(!t.classList||!t.classList.contains("mxlm-tag")||!t.open)return;var o=t.querySelector(".mxlm-tb");o.innerHTML="<p class=\"mxk-small\">Lädt …</p>";var fm=t.closest("form"),fd=fm?fm.querySelector("input[name=d]"):null;post({action:"mxlm_tag",d:fd&&fd.value?fd.value:t.getAttribute("data-d")},function(d,er){o.innerHTML=d&&d.html?d.html:"<p class=\"mxk-small\">"+esc(er||"Das hat nicht geklappt.")+"</p>"})},true);
