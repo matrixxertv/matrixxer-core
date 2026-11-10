@@ -25,6 +25,9 @@ function mxst_voll() {
 // Wohin der Kaufen-Button führt (später anpassbar: Option mxst_kauf_url oder Filter)
 function mxst_kauf_url() {
 	$u = (string) get_option( 'mxst_kauf_url', '' );
+	if ( '' === $u ) {
+		$u = 'https://www.digistore24.com/product/575545';
+	}
 	if ( '' === $u && function_exists( 'mxp_produkt_woo' ) && 'publish' === get_post_status( mxp_produkt_woo() ) ) {
 		$u = (string) get_permalink( mxp_produkt_woo() );
 	}
@@ -2378,7 +2381,7 @@ function mxst_vorschau_html( $uid, $d ) {
 		$h .= '</ul>';
 	}
 	$h .= '</div>';
-	$h .= '<div class="mxst-card"><h3>🔒 Das steckt im ganzen Plan</h3><ul style="margin:0 0 12px 18px;padding:0;line-height:1.6"><li>Alle 4 Wochen, Tag für Tag, mit Abhaken</li><li>Atem-Wochenplan und Atemtraining</li><li>Werkzeugkasten mit allen Übungen</li><li>Wochen-Check, Verlauf und automatische Anpassung deines Plans</li></ul><a class="mxst-btn" style="text-decoration:none" href="' . esc_url( mxst_kauf_url() ) . '">🔓 Kompletten Ruhepol-Plan freischalten</a></div>';
+	$h .= '<div class="mxst-card"><h3>🔒 Das steckt im ganzen Ruhepol</h3><ul style="margin:0 0 12px 18px;padding:0;line-height:1.6"><li>Alle 4 Wochen, Tag für Tag, mit Abhaken</li><li>Atem-Wochenplan und Atemtraining</li><li>Werkzeugkasten mit allen Übungen</li><li>Wochen-Check, Verlauf und automatische Anpassung deines Plans</li></ul><a class="mxst-btn" style="text-decoration:none" href="' . esc_url( mxst_kauf_url() ) . '">🔓 Ruhepol freischalten</a><p style="margin:10px 0 0;font-size:13px;opacity:.8;text-align:center">Ruhepol – dein Nervensystem-Reset<br>6,90 € im Monat oder 59,90 € im Jahr · 3 Tage kostenlos testen</p></div>';
 	$h .= '<div class="mxst-card"><h3>🆘 Notbremse: wenn es gerade zu viel ist</h3>';
 	foreach ( mxsb_notbremse() as $n ) {
 		$h .= '<div class="mxst-nbk"><b>' . esc_html( $n[0] ) . ' · ' . esc_html( $n[1] ) . '</b><ol style="margin:6px 0 6px 20px;padding:0;line-height:1.45">';
@@ -2565,7 +2568,7 @@ add_action( 'wp_ajax_mxst', function () {
 	$do = sanitize_key( wp_unslash( $_POST['do'] ?? '' ) );
 	$heute = mxst_heute();
 	if ( ! mxst_voll() && ! in_array( $do, array( 'plan', 'neu' ), true ) ) {
-		wp_send_json_error( 'Das gehört zum vollen Ruhepol im Portal.' );
+		wp_send_json_error( 'Das gehört zum vollen Ruhepol.' );
 	}
 	if ( 'panel' === $do ) { // ein großes Teil nachladen (Werkzeugkasten, Mein Plan)
 		wp_send_json_success( array( 'html' => mxst_panel_html( $uid, mxst_nachziehen( $uid, $d ), sanitize_key( wp_unslash( $_POST['p'] ?? '' ) ) ) ) );

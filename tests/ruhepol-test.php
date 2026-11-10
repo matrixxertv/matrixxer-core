@@ -201,7 +201,7 @@ if ( $fp ) {
 	pruefe( ! empty( $r0['success'] ), 'Vorschau: Plan konnte nicht erstellt werden' );
 	pruefe( ! empty( $d0['vorschau'] ), 'Vorschau: Markierung fehlt' );
 	$hv = (string) ( $r0['data']['html'] ?? '' );
-	pruefe( false !== strpos( $hv, 'Kompletten Ruhepol-Plan freischalten' ), 'Vorschau: Kaufen-Button fehlt' );
+	pruefe( false !== strpos( $hv, 'Ruhepol freischalten' ), 'Vorschau: Kaufen-Button fehlt' );
 	pruefe( false !== strpos( $hv, 'Notbremse' ), 'Vorschau: Notbremse fehlt' );
 	pruefe( false === strpos( $hv, 'data-a="done"' ), 'Vorschau: Abhaken darf nicht sichtbar sein' );
 	foreach ( array( 'done', 'pm', 'panel', 'wk' ) as $aktion ) {
