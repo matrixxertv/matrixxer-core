@@ -19,7 +19,7 @@ function mxlm_stoffe() {
 		'ca' => array( 'Calcium', 'mg', 1000, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 600, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 2500, 's', 1 ),
 		'ph' => array( 'Phosphor', 'mg', 550, 's', 1 ), 'fe' => array( 'Eisen', 'mg', 16, 's', 1 ), 'zn' => array( 'Zink', 'mg', 40, 's', 1 ), 'cu' => array( 'Kupfer', 'mg', 4, 's', 1 ),
 		'mn' => array( 'Mangan', 'mg', 5, 's', 1 ), 'se' => array( 'Selen', 'µg', 180, 's', 1 ),
-		'bi' => array( 'Biotin', 'µg', 50, 'v', 0 ), 'jo' => array( 'Jod', 'µg', 150, 's', 0 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 0 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 0 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 1500, 's', 1 ),
+		'bi' => array( 'Biotin', 'µg', 50, 'v', 1 ), 'jo' => array( 'Jod', 'µg', 150, 's', 1 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 0 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 0 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 1500, 's', 1 ),
 	);
 }
 // Mein Bedarf: Ernährungsformen und Aktivität, daraus der persönliche Bedarf an Energie und Hauptnährstoffen
@@ -65,7 +65,7 @@ function mxlm_stoffe_fuer( $s = null ) {
 }
 // Reihenfolge der Werte in der Lebensmittel-Liste
 function mxlm_reihe() {
-	return array( 'en', 'pr', 'ft', 'kh', 'bs', 'zk', 'gf', 'va', 'b1', 'b2', 'b3', 'b5', 'b6', 'fo', 'bz', 'vc', 'vd', 've', 'vk', 'ca', 'mg', 'kl', 'na', 'ph', 'fe', 'zn', 'cu', 'mn', 'se', 'om' ); // om: EPA + DHA aus der USDA-Liste; Biotin, Jod, Chrom und Molybdän führt die Quelle nicht
+	return array( 'en', 'pr', 'ft', 'kh', 'bs', 'zk', 'gf', 'va', 'b1', 'b2', 'b3', 'b5', 'b6', 'fo', 'bz', 'vc', 'vd', 've', 'vk', 'ca', 'mg', 'kl', 'na', 'ph', 'fe', 'zn', 'cu', 'mn', 'se', 'om', 'bi', 'jo' ); // om: EPA + DHA aus der USDA-Liste; Biotin und Jod: Richtwerte, Mittel aus mehreren Ländertabellen; Chrom und Molybdän: keine Quelle
 }
 function mxlm_einheiten() { return array( 'st' => 'Stück', 'sc' => 'Scheibe', 'bl' => 'Blatt', 'hv' => 'Handvoll', 'po' => 'Portion', 'gl' => 'Glas', 'g' => 'g', 'ml' => 'ml', 'el' => 'EL', 'tl' => 'TL' ); }
 // Größe je Zeile: klein, normal, groß (gilt für Stück, Scheibe, Blatt, Handvoll, Portion, Glas; nicht für g, ml, EL, TL)
@@ -529,7 +529,7 @@ function mxlm_tag_html( $f, $s ) {
 		if ( '' !== $t ) { $h .= '<h5 class="' . $b . '">' . esc_html( $titel ) . '</h5><table>' . ( $mi ? '<tr class="kz"><td></td><td></td><td class="e">🍽️ nur Essen</td><td class="p">mit 💊</td></tr>' : '' ) . $t . '</table>'; }
 	}
 
-	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert steht der Tagesbedarf, die Prozentzahl zeigt, wie viel davon erreicht ist. Die Werte der Lebensmittel sind Durchschnittswerte. ' . esc_html( mxlm_bedarf_hinweis( $bdf ) )
+	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert steht der Tagesbedarf, die Prozentzahl zeigt, wie viel davon erreicht ist. Die Werte der Lebensmittel sind Durchschnittswerte, Biotin und Jod sind Richtwerte aus mehreren Ländern. ' . esc_html( mxlm_bedarf_hinweis( $bdf ) )
 		. ( $ohne ? ' ' . (int) $ohne . ( 1 === $ohne ? ' Eintrag ist' : ' Einträge sind' ) . ' ohne Menge oder ohne Nährwerte und zählt hier nicht mit.' : '' )
 		. ( $mi ? ' 💊 = mit Supplementen.' : '' ) . '</p>';
 }
