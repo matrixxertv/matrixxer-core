@@ -55,6 +55,13 @@ function mxes_mittel( $zk, $f, $s ) {
 		. '<button type="button" class="mxes-neu">＋ Neu</button></div><p class="mxes-hi" hidden>● Namen antippen und einmal eintragen, was in einer Kapsel steckt.</p><input type="hidden" class="mxes-an" name="mz_an[' . esc_attr( $zk ) . ']" value=""></div>';
 }
 
+// Mein Bedarf als kurze Übersicht
+function mxes_bedarf_text( $b ) {
+	$w = $b['w']; $z = function ( $v ) { return number_format( (float) $v, 0, ',', '.' ); }; $mx = in_array( 'kh', $b['max'], true );
+	return '<p class="mxes-bt1">Dein Tagesbedarf' . ( $b['pers'] ? '' : ' (Standardwerte, es fehlen noch Angaben)' ) . '</p><div class="mxes-bz"><span><b>' . $z( $w['en'] ) . '</b><small>kcal</small></span><span><b>' . $z( $w['pr'] ) . ' g</b><small>Eiweiß</small></span><span><b>'
+		. ( $mx ? 'max. ' : '' ) . $z( $w['kh'] ) . ' g</b><small>Kohlenhydrate</small></span><span><b>' . $z( $w['ft'] ) . ' g</b><small>Fett</small></span></div>';
+}
+
 // Der ganze Bereich
 function mxes_html( $f, $s, $d ) {
 	$ern = mxtb_ein( 'ernaehrung', $s );
@@ -67,44 +74,75 @@ function mxes_html( $f, $s, $d ) {
 		if ( ! is_array( $z ) ) { continue; }
 		$nach[ max( 0, min( 3, isset( $z['k'] ) ? (int) $z['k'] : (int) $i ) ) ][] = $z;
 	}
-	$st = mxlm_stoffe();
+	$st = mxlm_stoffe_fuer( $s ); $bd = mxlm_bd( $s );
 	$o = mxlm_kopf_html() . '<div class="mxes" data-d="' . esc_attr( $d ) . '">';
 	if ( $ern ) {
 		$o .= '<div class="mxes-top"><div class="mxes-ring" data-b="' . esc_attr( (string) $st['en'][2] ) . '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>'
-			. '<div><b class="mxes-kc">0</b><small>von ' . esc_html( number_format( (float) $st['en'][2], 0, ',', '.' ) ) . ' kcal</small></div></div><div class="mxes-mk">';
+			. '<div><b class="mxes-kc">0</b><small class="mxes-kb">von ' . esc_html( number_format( (float) $st['en'][2], 0, ',', '.' ) ) . ' kcal</small></div></div><div class="mxes-mk">';
 		foreach ( array( 'pr' => 'Eiweiß', 'kh' => 'Kohlenhydrate', 'ft' => 'Fett' ) as $k => $l ) {
-			$o .= '<div data-k="' . $k . '" data-b="' . esc_attr( (string) $st[ $k ][2] ) . '"><span>' . esc_html( $l ) . '</span><b>0 g</b><i><u></u></i></div>';
+			$o .= '<div data-k="' . $k . '" data-b="' . esc_attr( (string) $st[ $k ][2] ) . '"><span>' . esc_html( $l . ( 'max' === ( $st[ $k ][5] ?? '' ) ? ' (max.)' : '' ) ) . '</span><b>0 g</b><i><u></u></i></div>';
 		}
-		$o .= '<span class="mxes-st" aria-live="polite">Speichert von selbst</span></div></div>';
+		$o .= '<p class="mxes-fu"><button type="button" class="mxes-bdb">⚙ Mein Bedarf: <em>' . esc_html( strtok( mxlm_formen()[ $bd['form'] ], ' ' ) === 'Low' ? 'Low Carb' : strtok( mxlm_formen()[ $bd['form'] ], ' ' ) ) . '</em></button><span class="mxes-st" aria-live="polite">Speichert von selbst</span></p></div></div>';
 	} else {
 		$o .= '<p class="mxes-st mxes-st2" aria-live="polite">Speichert von selbst</p>';
 	}
 	$j = 0;
 	$sym = mxes_symbole();
 	$mzk = mxes_mahl_zeit();
+	$ml = ''; $su = '';
+	$karte = function ( $zk, $ic, $nm, $b ) { return '<div class="mxes-c" data-zk="' . esc_attr( $zk ) . '"><div class="mxes-ch"><span class="ic">' . $ic . '</span><b>' . esc_html( $nm ) . '</b><small class="mxes-cs"></small></div>' . $b . '</div>'; };
 	foreach ( mxtb_zeiten() as $zk => $nm ) {
-		$hm = $ern && isset( $mzk[ $zk ] );
-		$hi = $mit && in_array( $zk, (array) $s['mz'], true );
-		if ( ! $hm && ! $hi ) { continue; }
-		$b = '';
-		if ( $hm ) {
+		if ( $ern && isset( $mzk[ $zk ] ) ) {
+			$b = '';
 			foreach ( ( ! empty( $nach[ $mzk[ $zk ] ] ) ? $nach[ $mzk[ $zk ] ] : array( array() ) ) as $z ) { $b .= mxes_meal( $j++, $mzk[ $zk ], $z, $tags, $rl ); }
+			$ml .= $karte( $zk, $sym[ $zk ] ?? '🍽️', $nm, $b );
 		}
-		if ( $hi ) { $b .= mxes_mittel( $zk, $f, $s ); }
-		$o .= '<div class="mxes-c" data-zk="' . esc_attr( $zk ) . '"><div class="mxes-ch"><span class="ic">' . ( $sym[ $zk ] ?? '🍽️' ) . '</span><b>' . esc_html( $nm ) . '</b><small class="mxes-cs"></small></div>' . $b . '</div>';
+		if ( $mit && in_array( $zk, (array) $s['mz'], true ) ) { $su .= $karte( $zk, $sym[ $zk ] ?? '💊', $nm, mxes_mittel( $zk, $f, $s ) ); }
 	}
+	$tabs = array(); $pan = array();
 	if ( $ern ) {
 		$b = '';
 		foreach ( (array) ( $nach[3] ?? array() ) as $z ) { $b .= mxes_meal( $j++, 3, $z, $tags, $rl, true ); }
-		$o .= '<div class="mxes-c" data-zk="snack"><div class="mxes-ch"><span class="ic">🍪</span><b>Snacks</b><small class="mxes-cs"></small></div><div class="mxes-snl">' . $b . '</div>'
+		$ml .= '<div class="mxes-c" data-zk="snack"><div class="mxes-ch"><span class="ic">🍪</span><b>Snacks</b><small class="mxes-cs"></small></div><div class="mxes-snl">' . $b . '</div>'
 			. '<template class="mxes-snt">' . mxes_meal( '__J__', 3, array(), $tags, $rl, true ) . '</template><button type="button" class="mxes-sn">＋ Snack</button></div>';
-		$o .= mxlm_tag_details( $d );
+		// Intermittierendes Fasten: gleicher Feldname wie bisher, speichert von selbst mit
+		$fl = mxtb_liste( 'ern_fasten', $def['ern_fasten'][2] ); $fv = (string) ( $f['ern_fasten'] ?? '' ); $fo = '<option value="">Nicht eingetragen</option>';
+		foreach ( $fl as $x ) { $fo .= '<option value="' . esc_attr( $x ) . '"' . ( $x === $fv ? ' selected' : '' ) . '>' . esc_html( $x ) . '</option>'; }
+		$ml .= '<div class="mxes-c mxes-fa"><div class="mxes-ch"><span class="ic">⏱️</span><b>Intermittierendes Fasten</b></div><select name="f_ern_fasten" aria-label="Intermittierendes Fasten">' . $fo . '</select></div>';
+		$tabs['ml'] = array( '🍽️', 'Mahlzeiten' ); $pan['ml'] = $ml;
 	}
+	if ( $mit ) { $tabs['su'] = array( '💊', 'Supplemente' ); $pan['su'] = $su; }
+	if ( $ern ) {
+		$tabs['nw'] = array( '📊', 'Nährwerte' ); $pan['nw'] = '<div class="mxes-c mxes-nw"><div class="mxlm-tb"><p class="mxk-small">Lädt …</p></div></div>';
+
+		$og = ''; foreach ( array( '' => 'Bitte wählen', 'w' => 'Frau', 'm' => 'Mann' ) as $k => $l ) { $og .= '<option value="' . $k . '"' . ( $k === $bd['g'] ? ' selected' : '' ) . '>' . $l . '</option>'; }
+		$oa = ''; foreach ( mxlm_aktiv() as $k => $l ) { $oa .= '<option value="' . (int) $k . '"' . ( (int) $k === (int) $bd['akt'] ? ' selected' : '' ) . '>' . esc_html( $l[0] ) . '</option>'; }
+		$of = ''; foreach ( mxlm_formen() as $k => $l ) { $of .= '<option value="' . esc_attr( $k ) . '"' . ( $k === $bd['form'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
+		$bw = mxlm_bedarf( $s );
+		$pan['ich'] = '<div class="mxes-c mxes-bd"><div class="mxes-ch"><span class="ic">⚙️</span><b>Mein Bedarf</b></div>'
+			. '<p class="mxk-small">Mit diesen Angaben rechnet die App deinen persönlichen Tagesbedarf aus. Nur du siehst sie.</p><div class="mxes-bf">'
+			. '<label class="b"><span>Ernährungsform</span><select class="mxes-bo">' . $of . '</select></label>'
+			. '<label><span>Geschlecht</span><select class="mxes-bg">' . $og . '</select></label><label><span>Alter</span><input type="number" inputmode="numeric" min="14" max="110" class="mxes-ba" value="' . esc_attr( $bd['alter'] ? (string) $bd['alter'] : '' ) . '" placeholder="Jahre"></label>'
+			. '<label><span>Gewicht</span><input type="number" inputmode="decimal" min="30" max="300" step="0.1" class="mxes-bk" value="' . esc_attr( $bd['kg'] ? (string) $bd['kg'] : '' ) . '" placeholder="kg"></label><label><span>Größe</span><input type="number" inputmode="numeric" min="120" max="230" class="mxes-bc" value="' . esc_attr( $bd['cm'] ? (string) $bd['cm'] : '' ) . '" placeholder="cm"></label>'
+			. '<label class="b"><span>Bewegung</span><select class="mxes-bt">' . $oa . '</select></label></div>'
+			. '<button type="button" class="mxes-b1 mxes-bsave" style="width:100%;margin-top:12px">Speichern</button><p class="mxk-small mxes-bm"></p>'
+			. '<div class="mxes-be">' . mxes_bedarf_text( $bw ) . '</div></div>';
+		$tabs['ich'] = array( '⚙️', 'Mein Bedarf' );
+	}
+	if ( count( $tabs ) > 1 ) {
+		$o .= '<div class="mxes-tabs" role="tablist">';
+		$erst = true;
+		foreach ( $tabs as $k => $t ) { $o .= '<button type="button" role="tab" data-t="' . $k . '"' . ( $erst ? ' class="on"' : '' ) . '><i>' . $t[0] . '</i><span>' . esc_html( $t[1] ) . '</span></button>'; $erst = false; }
+		$o .= '</div>';
+	}
+	$erst = true;
+	foreach ( $pan as $k => $h ) { $o .= '<div class="mxes-tp" data-t="' . $k . '"' . ( $erst ? '' : ' hidden' ) . '>' . $h . '</div>'; $erst = false; }
 	$o .= '<div class="mxes-sh mxlm-inh" hidden><div class="mxes-shb" role="dialog" aria-modal="true"><div class="mxes-sht"><b class="mxes-shn"></b><button type="button" class="mxes-shx" aria-label="Schließen">×</button></div>'
 		. '<p class="mxk-small">Was steckt in <b>einer</b> Kapsel, Tablette oder Portion? Steht auf dem Etikett. Einmal eintragen, dann zählt das Supplement bei den Nährwerten mit. Vitamin D: 1 µg = 40 IE.</p>'
 		. '<input type="hidden" class="mxlm-im" value=""><div class="mxlm-ir"></div><p class="mxk-small mxlm-imsg"></p>'
 		. '<div class="mxes-shk"><button type="button" class="mxes-b2 mxlm-iadd">＋ Stoff</button><button type="button" class="mxes-b1 mxlm-isave">Speichern</button></div>'
 		. '<button type="button" class="mxes-aus">Heute nicht genommen</button></div></div>';
+
 
 	return $o . '</div>';
 }
@@ -126,7 +164,7 @@ function mxes_css() {
 .mxtb .mxes-mk>div b{font-weight:800;color:#fff;white-space:nowrap}.mxtb .mxes-mk>div b em{font-style:normal;font-weight:400;opacity:.85}.mxtb .mxes-mk>div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mxtb .mxes-mk i{grid-column:1/3;height:7px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;display:block}
 .mxtb .mxes-mk u{display:block;height:100%;width:0;border-radius:99px;background:#e0b040;transition:width .35s;text-decoration:none}
-.mxtb .mxes-st{display:block;text-align:right;font-size:11.5px;color:#fff;opacity:.85}
+.mxtb .mxes-fu{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;flex-wrap:wrap}.mxtb .mxes-bdb{border:1px solid rgba(255,255,255,.45)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border-radius:99px!important;padding:0 12px!important;min-height:34px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:none!important;white-space:nowrap}.mxtb .mxes-bdb em{font-style:normal;color:#f0c24a}.mxtb .mxes-st{display:block;text-align:right;font-size:11.5px;color:#fff;opacity:.85}.mxtb .mxes-bf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mxtb .mxes-bf label{display:block;margin:0}.mxtb .mxes-bf label.b{grid-column:1/3}.mxtb .mxes-bf span{display:block;font-size:13px;font-weight:700;color:#241457;margin:0 0 4px}.mxtb .mxes-bf input,.mxtb .mxes-bf select{width:100%;box-sizing:border-box;min-height:46px;font-size:16px;border-radius:12px;padding:4px 10px;margin:0}.mxtb .mxes-bm{margin:8px 0 0;color:#5b34d1;font-weight:700}.mxtb .mxes-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0 0 12px;padding:5px;border-radius:18px;background:#e9e1ff}.mxtb .mxes-tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 2px!important;border:0!important;border-radius:14px!important;background:none!important;color:#3a2594!important;font-size:10.5px;letter-spacing:-.2px;font-weight:700;line-height:1.2;cursor:pointer;box-shadow:none!important}.mxtb .mxes-tabs button i{font-style:normal;font-size:19px;line-height:1}.mxtb .mxes-tabs button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.mxtb .mxes-tabs button.on{background:#fff!important;color:#241457!important;box-shadow:0 2px 8px rgba(60,30,140,.18)!important}.mxtb .mxes-tp[hidden]{display:none}.mxtb .mxes-fa select{width:100%;box-sizing:border-box;min-height:46px;font-size:16px;border-radius:12px;padding:4px 10px;margin:0}.mxtb .mxes-bt1{margin:14px 0 6px;font-size:13.5px;font-weight:700;color:#241457}.mxtb .mxes-bz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mxtb .mxes-bz span{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:12px;background:#f3eefe;text-align:center}.mxtb .mxes-bz b{font-size:14px;color:#241457}.mxtb .mxes-bz small{font-size:10.5px;color:#5a567a}@media (min-width:700px){.mxtb .mxes-tabs button{flex-direction:row;justify-content:center;gap:8px;font-size:14.5px;letter-spacing:0;padding:10px 6px!important}.mxtb .mxes-bd{max-width:none}.mxtb .mxes-bf{grid-template-columns:repeat(4,1fr)}.mxtb .mxes-bf label.b{grid-column:span 2}}.mxtb .mxes-bm:empty{display:none}
 .mxtb .mxes-st2{color:#5b34d1;opacity:1;margin:0 0 8px}
 .mxtb .mxes-c{position:relative;background:#fff;border:1px solid #e6defc;border-radius:20px;padding:12px;margin:0 0 12px;box-shadow:0 2px 10px rgba(60,30,140,.08)}
 .mxtb .mxes-ch{display:flex;align-items:center;gap:10px;margin:0 0 10px}
@@ -184,7 +222,7 @@ function mxes_css() {
 .mxtb .mxes-b1{border:0!important;border-radius:99px!important;background:linear-gradient(135deg,#7c4dff,#4b2fd0)!important;color:#fff!important;font-weight:800;cursor:pointer;box-shadow:none!important}
 .mxtb .mxes-aus{display:block;width:100%;margin:10px 0 0!important;min-height:40px;border:0!important;background:none!important;color:#6b6786!important;font-size:14px;text-decoration:underline;cursor:pointer;box-shadow:none!important;padding:0!important}
 .mxtb .mxes-sh .mxlm-imsg:empty{display:none}
-@media (min-width:700px){.mxtb .mxes-sh{align-items:center}.mxtb .mxes-shb{border-radius:22px}.mxtb .mxes-top{grid-template-columns:120px minmax(0,1fr);padding:18px 22px;gap:22px}.mxtb .mxes-mk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.mxtb .mxes-mk .mxes-st{grid-column:1/4}.mxtb .mxes-c{padding:16px}}
+@media (min-width:700px){.mxtb .mxes-sh{align-items:center}.mxtb .mxes-shb{border-radius:22px}.mxtb .mxes-top{grid-template-columns:120px minmax(0,1fr);padding:18px 22px;gap:22px}.mxtb .mxes-mk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.mxtb .mxes-mk .mxes-fu{grid-column:1/4}.mxtb .mxes-c{padding:16px}}
 </style>
 HTML;
 }
@@ -210,7 +248,7 @@ function emPlan(){if(!emW())return;emSt("Speichert …");clearTimeout(emT);emT=s
 function emSave(){var w=emW();if(!w)return;if(emB){emA=true;return}emB=true;var fd=new FormData(),fm=w.closest("form"),di=fm?fm.querySelector("input[name=d]"):null;
 w.querySelectorAll("input[name],select[name],textarea[name]").forEach(function(e){if(e.disabled)return;if((e.type==="checkbox"||e.type==="radio")&&!e.checked)return;fd.append(e.name,e.value)});
 fd.append("action","mxes_save");fd.append("d",di&&di.value?di.value:w.getAttribute("data-d"));fd.append("_ajax_nonce",C.n);
-var fin=function(ok,d){emB=false;emSt(ok?"✓ Gespeichert":"⚠ Nicht gespeichert, bitte unten auf Speichern tippen");if(ok){w.querySelectorAll(".mxes-an").forEach(function(a){a.value=""});var tb=w.querySelector(".mxlm-tag");if(tb&&tb.open&&d&&d.html)tb.querySelector(".mxlm-tb").innerHTML=d.html}if(emA){emA=false;emSave()}};
+var fin=function(ok,d){emB=false;emSt(ok?"✓ Gespeichert":"⚠ Nicht gespeichert, bitte unten auf Speichern tippen");if(ok){w.querySelectorAll(".mxes-an").forEach(function(a){a.value=""});var tb=w.querySelector(".mxes-nw .mxlm-tb");if(tb&&d&&d.html)tb.innerHTML=d.html}if(emA){emA=false;emSave()}};
 fetch(C.u,{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){fin(!!(j&&j.success),j?j.data:null)}).catch(function(){fin(false)})}
 function emSet(p,v){v=Math.max(0,Math.min(50,v));p.setAttribute("data-v",v);p.classList.toggle("on",v>0);p.querySelector(".mxes-pv").textContent=emF(v||1);p.querySelectorAll("input").forEach(function(i){i.disabled=!(v>0)});var h=p.querySelector("input[name$=\"[v]\"]");if(h)h.value=v||1}
 function emPill(zk,n){var i="x"+(emN++),b="mzn["+zk+"]["+i+"]";return "<span class=\"mxes-p on\" data-n=\""+esc(n)+"\" data-v=\"1\"><button type=\"button\" class=\"mxes-pn\">"+esc(n)+"</button><button type=\"button\" class=\"mxes-pm\" aria-label=\"Eins weniger\">−</button><b class=\"mxes-pv\">1</b><button type=\"button\" class=\"mxes-pp\" aria-label=\"Eins mehr\">＋</button><input type=\"hidden\" name=\"mz["+zk+"][]\" value=\""+esc(n)+"\"><input type=\"hidden\" name=\""+b+"[n]\" value=\""+esc(n)+"\"><input type=\"hidden\" name=\""+b+"[v]\" value=\"1\"></span>"}
@@ -218,11 +256,19 @@ function emNeu(inp){if(!inp||!inp.parentNode)return;var n=inp.value.replace(/[,;
 if(da){if(!da.classList.contains("on"))emSet(da,1)}else{bt.insertAdjacentHTML("beforebegin",emPill(mi.getAttribute("data-k"),n));var a=mi.querySelector(".mxes-an");a.value=(a.value?a.value+",":"")+n}emTag();emPlan()}
 function emSheet(p){var w=emW(),sh=w.querySelector(".mxes-sh"),n=p.getAttribute("data-n"),d=INH[n]||{},k,h="";emP=p;for(k in d)h+=irow(k,d[k]);if(!h)rat(n).forEach(function(x){h+=irow(x,"")});
 sh.querySelector(".mxes-shn").textContent=n;sh.querySelector(".mxlm-im").value=n;sh.querySelector(".mxlm-ir").innerHTML=h;sh.querySelector(".mxlm-imsg").textContent=h?"":"Für dieses Supplement ist kein Stoff bekannt. Mit ＋ Stoff fügst du einen hinzu.";sh.hidden=false;var fi=sh.querySelector(".mxlm-ir input");if(fi&&!fi.value)setTimeout(function(){fi.focus()},60)}
-function emZu(){var w=emW();if(w)w.querySelector(".mxes-sh").hidden=true;emP=null}
+function emZu(){var w=emW();if(w)w.querySelectorAll(".mxes-sh").forEach(function(x){x.hidden=true});emP=null}
+function emBd(w){var sh=w.querySelector(".mxes-bd"),m=sh.querySelector(".mxes-bm"),v=function(c){return sh.querySelector(c).value},fm=w.closest("form"),di=fm?fm.querySelector("input[name=d]"):null,bt=sh.querySelector(".mxes-bsave");m.textContent="";bt.disabled=true;
+post({action:"mxes_bedarf",g:v(".mxes-bg"),alter:v(".mxes-ba"),kg:String(v(".mxes-bk")).replace(",","."),cm:v(".mxes-bc"),akt:v(".mxes-bt"),form:v(".mxes-bo"),d:di&&di.value?di.value:w.getAttribute("data-d")},function(d,er){bt.disabled=false;if(!d){m.textContent=er||"Das hat nicht geklappt.";return}
+var rg=w.querySelector(".mxes-ring");rg.setAttribute("data-b",d.w.en);w.querySelector(".mxes-kb").textContent="von "+emZ(d.w.en)+" kcal";w.querySelectorAll(".mxes-mk>div[data-k]").forEach(function(x){var k=x.getAttribute("data-k");x.setAttribute("data-b",d.w[k]);x.querySelector("span").textContent=({pr:"Eiweiß",kh:"Kohlenhydrate",ft:"Fett"})[k]+(d.max.indexOf(k)>=0?" (max.)":"")});
+w.querySelector(".mxes-bdb em").textContent=d.name;var tb=w.querySelector(".mxes-nw .mxlm-tb");if(tb&&d.html)tb.innerHTML=d.html;var be=w.querySelector(".mxes-be");if(be&&d.text)be.innerHTML=d.text;m.textContent=d.pers?"✓ Gespeichert":"✓ Gespeichert. Für deinen eigenen Bedarf fehlen noch Angaben.";emTag()})}
+function emTab(w,k){w.querySelectorAll(".mxes-tabs button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-t")===k)});w.querySelectorAll(".mxes-tp").forEach(function(x){x.hidden=x.getAttribute("data-t")!==k});if(k==="nw"){clearTimeout(emT);emSave()}}
 function emInh(){emZu();emTag();emPlan()}
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var sb=t.closest(".mxlm-s");
 if(sb){e.preventDefault();var r=sb.closest(".mxlm-r"),inp=r.querySelector("input[type=number]"),ee=r.querySelector("select").value,st=(ee==="g"||ee==="ml")?10:0.5,v=parseFloat(String(inp.value).replace(",","."))||0,nv=Math.round((v+(sb.getAttribute("data-s")==="-"?-st:st))*100)/100;if(nv>0){inp.value=nv;var bx=r.closest(".mxlm");if(bx)upd(bx);emTag();emPlan()}return}
 var w=t.closest(".mxes");if(!w)return;var p=t.closest(".mxes-p");
+var tbb=t.closest(".mxes-tabs button");if(tbb){e.preventDefault();emTab(w,tbb.getAttribute("data-t"));return}
+if(t.closest(".mxes-bdb")){e.preventDefault();emTab(w,"ich");return}
+if(t.closest(".mxes-bsave")){e.preventDefault();emBd(w);return}
 if(t.closest(".mxes-sh")){if(t.classList.contains("mxes-sh")||t.closest(".mxes-shx")){emZu()}else if(t.closest(".mxes-aus")){if(emP)emSet(emP,0);emZu();emTag();emPlan()}return}
 if(p){e.preventDefault();var v2=parseFloat(p.getAttribute("data-v"))||0;if(t.closest(".mxes-pm"))emSet(p,v2-1);else if(t.closest(".mxes-pp"))emSet(p,v2+1);else if(v2>0){emSheet(p);return}else emSet(p,1);emTag();emPlan();return}
 if(t.closest(".mxes-all")){var ps=t.closest(".mxes-mi").querySelectorAll(".mxes-p"),alle=true;ps.forEach(function(x){if(!x.classList.contains("on"))alle=false});ps.forEach(function(x){if(alle)emSet(x,0);else if(!x.classList.contains("on"))emSet(x,1)});emTag();emPlan();return}
@@ -230,9 +276,9 @@ if(t.closest(".mxes-neu")){var bt=t.closest(".mxes-neu");bt.insertAdjacentHTML("
 if(t.closest(".mxes-sn")){var c=t.closest(".mxes-c"),tp=c.querySelector(".mxes-snt"),d=document.createElement("div");d.innerHTML=tp.innerHTML.replace(/__J__/g,"s"+(emN++));var el=d.firstElementChild;c.querySelector(".mxes-snl").appendChild(el);var i2=el.querySelector(".mxlm-n");if(i2)i2.focus();return}
 if(t.closest(".mxes-mlx")){var ml=t.closest(".mxes-ml");ml.parentNode.removeChild(ml);emTag();emPlan();return}
 if(t.closest(".mxlm-x")||t.closest(".mxlm-add")){setTimeout(function(){emTag();emPlan()},30)}});
-document.addEventListener("keydown",function(e){var t=e.target;if(e.key!=="Enter"||!t.closest)return;if(t.classList.contains("mxes-ni")){e.preventDefault();emNeu(t)}else if(t.closest(".mxes-sh")){e.preventDefault();var b=t.closest(".mxes-sh").querySelector(".mxlm-isave");if(b)b.click()}else if(t.closest(".mxes")&&t.tagName==="INPUT"&&t.type==="number"){e.preventDefault();t.blur()}});
+document.addEventListener("keydown",function(e){var t=e.target;if(e.key!=="Enter"||!t.closest)return;if(t.classList.contains("mxes-ni")){e.preventDefault();emNeu(t)}else if(t.closest(".mxes-sh")){e.preventDefault();var b=t.closest(".mxes-sh").querySelector(".mxlm-isave,.mxes-bsave");if(b)b.click()}else if(t.closest(".mxes")&&t.tagName==="INPUT"&&t.type==="number"){e.preventDefault();t.blur()}});
 document.addEventListener("focusout",function(e){var t=e.target;if(t.classList&&t.classList.contains("mxes-ni"))setTimeout(function(){emNeu(t)},120)});
-function emCh(e){var t=e.target;if(!t.closest||!t.closest(".mxes")||t.closest(".mxes-sh")||t.classList.contains("mxes-ni")||t.classList.contains("mxlm-n")||t.classList.contains("mxlm-vs"))return;emTag();emPlan()}
+function emCh(e){var t=e.target;if(!t.closest||!t.closest(".mxes")||t.closest(".mxes-sh")||t.closest(".mxes-bd")||t.classList.contains("mxes-ni")||t.classList.contains("mxlm-n")||t.classList.contains("mxlm-vs"))return;emTag();emPlan()}
 document.addEventListener("input",emCh);document.addEventListener("change",emCh);
 function emInit(){var w=emW();if(!w||w.getAttribute("data-i"))return;w.setAttribute("data-i","1");emTag();if(window.MutationObserver){new MutationObserver(function(ms){var a=false;ms.forEach(function(m){if(m.target.classList&&m.target.classList.contains("mxlm-l"))a=true});if(a){emTag();emPlan()}}).observe(w,{childList:true,subtree:true})}}
 emInit();document.addEventListener("DOMContentLoaded",emInit);setTimeout(emInit,800);
@@ -241,6 +287,12 @@ HTML;
 
 if ( function_exists( 'add_action' ) ) {
 	// Selbsttätiges Speichern: nur Mahlzeiten und Mittel des Tages, alles andere im Eintrag bleibt unberührt
+	// Mein Bedarf speichern: Angaben zur Person und Ernährungsform, Rückgabe der neue Bedarf
+	add_action( 'wp_ajax_mxes_bedarf', function () {
+		check_ajax_referer( 'mxlm' );
+		if ( ! is_user_logged_in() || ! function_exists( 'mxtb_set' ) ) { wp_send_json_error( 'Kein Zugriff.' ); }
+		wp_send_json_success( mxes_bedarf_speichern() );
+	} );
 	add_action( 'wp_ajax_mxes_save', function () {
 		check_ajax_referer( 'mxlm' );
 		if ( ! is_user_logged_in() || ! function_exists( 'mxtb_save_ern' ) ) { wp_send_json_error( 'Kein Zugriff.' ); }
@@ -260,6 +312,10 @@ function mxes_speichern() {
 	if ( mxtb_ein( 'ernaehrung', $s ) ) { unset( $x['f']['ern_m'], $x['f']['ern_tags'], $x['f']['ern_reakt'], $x['f']['ern_anz'], $x['f']['ern_snack'] ); }
 	if ( mxtb_ein( 'mittel', $s ) && ! empty( $s['mz'] ) ) { unset( $x['f']['mi_z'], $x['f']['mi_tags'], $x['f']['mi_n'] ); }
 	mxtb_save_ern( $x, $s, $fe );
+	if ( mxtb_ein( 'ernaehrung', $s ) && isset( $_POST['f_ern_fasten'] ) ) { // Fasten steht im selben Bereich und speichert mit
+		$fv = sanitize_text_field( wp_unslash( (string) $_POST['f_ern_fasten'] ) );
+		if ( '' !== $fv && in_array( $fv, (array) ( $fe['ern_fasten'][2] ?? array() ), true ) ) { $x['f']['ern_fasten'] = $fv; } else { unset( $x['f']['ern_fasten'] ); }
+	}
 	mxtb_save_mittel( $x, $s, $x_alt );
 	mxtb_set_save( $s );
 	if ( ! $neu || $x['f'] ) {
@@ -268,4 +324,18 @@ function mxes_speichern() {
 	}
 
 	return mxlm_tag_html( $x['f'], $s );
+}
+
+function mxes_bedarf_speichern() {
+	$s = mxtb_set();
+	$roh = array();
+	foreach ( array( 'g', 'alter', 'kg', 'cm', 'akt', 'form' ) as $k ) { $roh[ $k ] = str_replace( ',', '.', sanitize_text_field( wp_unslash( (string) ( $_POST[ $k ] ?? '' ) ) ) ); }
+	$s['bd'] = mxlm_bd( array( 'bd' => $roh ) );
+	mxtb_set_save( $s );
+	$b = mxlm_bedarf( $s );
+	$e = mxtb_eintraege();
+	$d = mxtb_datum( $_POST['d'] ?? '' );
+	$n = mxlm_formen()[ $b['form'] ];
+
+	return array( 'text' => mxes_bedarf_text( $b ), 'w' => $b['w'], 'max' => $b['max'], 'pers' => $b['pers'], 'name' => 'lowcarb' === $b['form'] ? 'Low Carb' : strtok( $n, ' ' ), 'html' => mxlm_tag_html( (array) ( $e[ $d ]['f'] ?? array() ), $s ) );
 }

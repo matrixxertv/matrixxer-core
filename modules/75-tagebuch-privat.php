@@ -959,7 +959,6 @@ function mxtb_sec_em( $f, $s, $sl, $d ) {
 	if ( 'ganz' !== $sl ) { return array( '', (bool) ( $n || $nm ) ); }
 	$zus = implode( ' · ', array_filter( array( $n ? ( 1 === $n ? '1 Mahlzeit' : $n . ' Mahlzeiten' ) : '', $nm ? $nm . ' ' . ( 1 === $nm ? 'Supplement' : 'Supplemente' ) : '' ), 'strlen' ) );
 	$in = mxes_html( $f, $s, $d );
-	if ( $ern ) { $def = mxtb_bausteine()['ernaehrung'][3]; $in .= mxtb_feld_html( 'ern_fasten', 'wahl', 'Intermittierendes Fasten', mxtb_liste( 'ern_fasten', $def['ern_fasten'][2] ), $f['ern_fasten'] ?? null ); }
 	return array( mxtb_abschn( $ern && $mit ? '🍽️ Essen &amp; Supplemente' : ( $ern ? '🥗 Ernährung' : '💊 Supplemente' ), $in, $zus ), (bool) ( $n || $nm ) );
 }
 function mxtb_pane_parts( $sl, $d, $x, $s ) {

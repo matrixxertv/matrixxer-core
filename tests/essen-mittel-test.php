@@ -22,24 +22,32 @@ update_user_meta( 1, 'mxtb_e', array( $d => array( 'st' => 3, 'en' => 0, 'tx' =>
 mxtb_cache_leer( 1 );
 // Anzeige: Karten für Frühstück, Mittag, Abendbrot und Snacks, Mittel nur zu den gewählten Zeiten
 $h = mxes_html( array(), mxtb_set(), $d );
-$ok( 4 === substr_count( $h, 'class="mxes-c"' ) && 2 === substr_count( $h, 'class="mxes-mi"' ) && false !== strpos( $h, 'Frühstück' ) && false !== strpos( $h, 'mxes-top' ), 'Karten oder Tagesübersicht fehlen' );
+$ok( 6 === substr_count( $h, 'class="mxes-c"' ) && 4 === substr_count( $h, 'role="tab"' ) && 4 === substr_count( $h, 'class="mxes-tp"' ) && false !== strpos( $h, 'name="f_ern_fasten"' ) && 2 === substr_count( $h, 'class="mxes-mi"' ) && false !== strpos( $h, 'Frühstück' ) && false !== strpos( $h, 'mxes-top' ), 'Karten oder Tagesübersicht fehlen' );
 $ok( 3 === substr_count( $h, 'name="mz[' ) && 3 === substr_count( $h, '[]" value="Magnesium" disabled' ) + substr_count( $h, '[]" value="B1" disabled' ), 'Nicht genommene Mittel müssen abgeschaltete Felder haben' );
 // Speichern von selbst: 2 Eier zum Frühstück, Magnesium 3x morgens und 1x abends, ein neues Mittel
 $_POST = array( 'd' => $d, 'ml' => array( array( 'k' => 0, 'z' => '', 'it' => array( array( 'n' => 'Ei', 'id' => 'ei', 'm' => '2', 'e' => 'st', 'gr' => '', 'g' => 'xp' ) ) ), array( 'k' => 1, 'z' => '' ) ),
-	'mz' => array( 'frueh' => array( 'Magnesium' ), 'abendbrot' => array( 'Magnesium', 'Glycin' ) ), 'mzn' => array( 'frueh' => array( array( 'n' => 'Magnesium', 'v' => '3' ) ), 'abendbrot' => array( array( 'n' => 'Magnesium', 'v' => '1' ) ) ), 'mz_an' => array( 'abendbrot' => 'Glycin' ) );
+	'mz' => array( 'frueh' => array( 'Magnesium' ), 'abendbrot' => array( 'Magnesium', 'Glycin' ) ), 'mzn' => array( 'frueh' => array( array( 'n' => 'Magnesium', 'v' => '3' ) ), 'abendbrot' => array( array( 'n' => 'Magnesium', 'v' => '1' ) ) ), 'mz_an' => array( 'abendbrot' => 'Glycin' ), 'f_ern_fasten' => '16 Stunden' );
 $tab = mxes_speichern();
 mxtb_cache_leer( 1 );
 $x = mxtb_eintraege()[ $d ]['f'];
+$ok( '16 Stunden' === ( $x['ern_fasten'] ?? '' ), 'Fasten wird nicht mitgespeichert' );
 $ok( 'bleibt' === ( $x['dank'] ?? '' ), 'Andere Einträge des Tages gehen beim Speichern verloren' );
 $ok( 1 === count( $x['ern_m'] ) && 'ei' === $x['ern_m'][0]['it'][0]['id'] && 2.0 === (float) $x['ern_m'][0]['it'][0]['m'], 'Mahlzeit wird nicht gespeichert oder leere Mahlzeit bleibt stehen' );
 $ok( array( 'Magnesium' ) === $x['mi_z']['frueh'] && array( 'Magnesium', 'Glycin' ) === $x['mi_z']['abendbrot'] && 3.0 === (float) $x['mi_n']['frueh']['Magnesium'] && ! isset( $x['mi_n']['abendbrot'] ), 'Mittel oder Anzahl falsch gespeichert' );
 $ok( in_array( 'Glycin', mxtb_set()['mzl']['abendbrot'], true ), 'Neues Mittel kommt nicht in die Liste' );
-$ok( false !== strpos( $tab, 'Supplemente 480' ) && false !== strpos( $tab, 'Essen ' ), 'Tabelle trennt Essen und Mittel nicht (4 x 120 mg Magnesium)' );
+$ok( false !== strpos( $tab, '💊 480' ) && false !== strpos( $tab, 'Essen ' ), 'Tabelle trennt Essen und Mittel nicht (4 x 120 mg Magnesium)' );
 // Alles abwählen: Einträge verschwinden, der Rest bleibt
 $_POST = array( 'd' => $d );
 mxes_speichern(); mxtb_cache_leer( 1 );
 $x = mxtb_eintraege()[ $d ]['f'];
 $ok( ! isset( $x['ern_m'] ) && ! isset( $x['mi_z'] ) && ! isset( $x['mi_n'] ) && 'bleibt' === $x['dank'], 'Abgewähltes bleibt gespeichert' );
+// Mein Bedarf: ohne Angaben Standard, mit Angaben und Keto persönliche Werte mit Obergrenze für Kohlenhydrate
+$b0 = mxlm_bedarf( array() ); $ok( 2000.0 === $b0['w']['en'] && 260.0 === $b0['w']['kh'] && ! $b0['max'] && ! $b0['pers'], 'Standardbedarf hat sich verändert' );
+$_POST = array( 'd' => $d, 'g' => 'w', 'alter' => '45', 'kg' => '65,0', 'cm' => '168', 'akt' => '2', 'form' => 'keto' );
+$r = mxes_bedarf_speichern(); $bd = mxtb_set()['bd'];
+$ok( 'w' === $bd['g'] && 45 === $bd['alter'] && 65.0 === (float) $bd['kg'] && 'keto' === $bd['form'] && 1840.0 === $r['w']['en'] && 20.0 === $r['w']['kh'] && 78.0 === $r['w']['pr'] && in_array( 'kh', $r['max'], true ) && $r['pers'] && 'Keto' === $r['name'], 'Mein Bedarf wird falsch gespeichert oder gerechnet' );
+$ok( false !== strpos( mxlm_tag_html( array( 'ern_m' => array( array( 'k' => 0, 'it' => array( array( 'id' => 'roggenbrot', 'm' => 2, 'e' => 'sc' ) ) ) ) ), mxtb_set() ), 'höchstens 20 g' ), 'Tabelle zeigt die Obergrenze nicht' );
+$_POST = array( 'd' => $d, 'form' => 'unsinn', 'alter' => '999' ); mxes_bedarf_speichern(); $bd = mxtb_set()['bd']; $ok( 'normal' === $bd['form'] && 0 === $bd['alter'], 'Unsinnige Angaben werden übernommen' );
 // Neuer Tag ohne Eingaben legt keinen leeren Eintrag an
 update_user_meta( 1, 'mxtb_e', array() ); mxtb_cache_leer( 1 );
 mxes_speichern(); mxtb_cache_leer( 1 );

@@ -20,6 +20,45 @@ function mxlm_stoffe() {
 		'bi' => array( 'Biotin', 'µg', 50, 'v', 0 ), 'jo' => array( 'Jod', 'µg', 150, 's', 0 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 0 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 0 ), 'om' => array( 'Omega-3', 'mg', 0, 's', 0 ),
 	);
 }
+// Mein Bedarf: Ernährungsformen und Aktivität, daraus der persönliche Bedarf an Energie und Hauptnährstoffen
+function mxlm_formen() { return array( 'normal' => 'Normal (ausgewogen)', 'mediterran' => 'Mediterran', 'lowcarb' => 'Low Carb', 'keto' => 'Keto', 'carnivore' => 'Carnivore', 'vegetarisch' => 'Vegetarisch', 'vegan' => 'Vegan' ); }
+function mxlm_aktiv() { return array( 1 => array( 'Wenig Bewegung (meist sitzen)', 1.2 ), 2 => array( 'Etwas Bewegung im Alltag', 1.4 ), 3 => array( 'Viel Bewegung oder Sport', 1.6 ), 4 => array( 'Sehr viel Bewegung, körperliche Arbeit', 1.8 ) ); }
+// Gespeicherte Angaben sauber lesen (g = w oder m, alter, kg, cm, akt 1 bis 4, form)
+function mxlm_bd( $s ) {
+	$b = isset( $s['bd'] ) && is_array( $s['bd'] ) ? $s['bd'] : array();
+	$g = (string) ( $b['g'] ?? '' ); $f = (string) ( $b['form'] ?? 'normal' ); $a = (int) ( $b['akt'] ?? 2 );
+	$alter = (int) ( $b['alter'] ?? 0 ); $kg = round( (float) ( $b['kg'] ?? 0 ), 1 ); $cm = (int) ( $b['cm'] ?? 0 );
+	return array( 'g' => in_array( $g, array( 'w', 'm' ), true ) ? $g : '', 'alter' => $alter >= 14 && $alter <= 110 ? $alter : 0, 'kg' => $kg >= 30 && $kg <= 300 ? $kg : 0, 'cm' => $cm >= 120 && $cm <= 230 ? $cm : 0,
+		'akt' => isset( mxlm_aktiv()[ $a ] ) ? $a : 2, 'form' => isset( mxlm_formen()[ $f ] ) ? $f : 'normal' );
+}
+// Bedarf an Energie und Hauptnährstoffen. Ohne Angaben und mit „Normal“ gelten die Standardwerte.
+// Energie: Grundumsatz nach Mifflin-St Jeor mal Aktivität. Eiweiß nach Körpergewicht. Kohlenhydrate je nach Ernährungsform als Anteil oder als Obergrenze, Fett als Anteil oder als Rest.
+function mxlm_bedarf( $s = null ) {
+	$s = is_array( $s ) ? $s : ( function_exists( 'mxtb_set' ) ? mxtb_set() : array() );
+	$b = mxlm_bd( $s ); $st = mxlm_stoffe(); $w = array(); $max = array();
+	foreach ( array( 'en', 'pr', 'ft', 'kh', 'bs', 'zk', 'gf' ) as $k ) { $w[ $k ] = (float) $st[ $k ][2]; }
+	$pers = $b['g'] && $b['alter'] && $b['kg'] && $b['cm'];
+	if ( ! $pers && 'normal' === $b['form'] ) { return array( 'w' => $w, 'max' => $max, 'pers' => false, 'form' => 'normal' ); }
+	$kcal = 2000.0;
+	if ( $pers ) { $kcal = ( 10 * $b['kg'] + 6.25 * $b['cm'] - 5 * $b['alter'] + ( 'm' === $b['g'] ? 5 : -161 ) ) * mxlm_aktiv()[ $b['akt'] ][1]; $kcal = max( 1200, min( 4500, round( $kcal / 10 ) * 10 ) ); }
+	// je Form: Eiweiß in g je kg, Kohlenhydrate (Anteil an der Energie oder feste Obergrenze in g), Fett (Anteil oder 0 = Rest)
+	$t = array( 'normal' => array( 0.8, 0.52, 0.32, 0 ), 'mediterran' => array( 0.9, 0.45, 0.37, 0 ), 'vegetarisch' => array( 0.9, 0.52, 0.32, 0 ), 'vegan' => array( 1.0, 0.55, 0.30, 0 ),
+		'lowcarb' => array( 1.2, 0, 0, 100 ), 'keto' => array( 1.2, 0, 0, 20 ), 'carnivore' => array( 1.6, 0, 0, 10 ) )[ $b['form'] ];
+	$pr = $b['kg'] ? round( $b['kg'] * $t[0] ) : round( 50 * $t[0] / 0.8 );
+	$kh = $t[3] ? $t[3] : round( $kcal * $t[1] / 4 );
+	$ft = $t[3] ? max( 20, round( ( $kcal - 4 * $pr - 4 * $kh ) / 9 ) ) : round( $kcal * $t[2] / 9 );
+	$w = array( 'en' => (float) $kcal, 'pr' => (float) $pr, 'ft' => (float) $ft, 'kh' => (float) $kh, 'bs' => 'carnivore' === $b['form'] ? 0.0 : 30.0,
+		'zk' => $t[3] ? (float) $kh : (float) round( $kcal * 0.18 / 4 ), 'gf' => $t[3] ? 0.0 : (float) round( $kcal * 0.09 / 9 ) );
+	if ( $t[3] ) { $max = array( 'kh', 'zk' ); }
+	return array( 'w' => $w, 'max' => $max, 'pers' => (bool) $pers, 'form' => $b['form'] );
+}
+// Stoffe mit dem persönlichen Bedarf; bei Obergrenzen steht an Stelle 5 „max“
+function mxlm_stoffe_fuer( $s = null ) {
+	$st = mxlm_stoffe(); $b = mxlm_bedarf( $s );
+	foreach ( $b['w'] as $k => $v ) { $st[ $k ][2] = $v; }
+	foreach ( $b['max'] as $k ) { $st[ $k ][5] = 'max'; }
+	return $st;
+}
 // Reihenfolge der Werte in der Lebensmittel-Liste
 function mxlm_reihe() {
 	return array( 'en', 'pr', 'ft', 'kh', 'bs', 'zk', 'gf', 'va', 'b1', 'b2', 'b3', 'b5', 'b6', 'fo', 'bz', 'vc', 'vd', 've', 'vk', 'ca', 'mg', 'kl', 'na', 'ph', 'fe', 'zn', 'cu', 'mn', 'se' );
@@ -275,12 +314,12 @@ function mxlm_css() {
 .mxtb .mxlm-tb h5.m{background:#5b34d1}.mxtb .mxlm-tb h5.v{background:#d9710f}.mxtb .mxlm-tb h5.s{background:#0e8a8a}
 .mxtb .mxlm-tb td{padding:5px 4px;border-bottom:1px solid #efeaff;vertical-align:middle}
 .mxtb .mxlm-tb td.w{text-align:right;white-space:nowrap;font-weight:700}
-.mxtb .mxlm-tb td.w small{display:block;font-weight:400;font-size:11.5px;color:#6b6786}.mxtb .mxlm-tb td.w small.t{color:#5b34d1;font-weight:700}
+.mxtb .mxlm-tb td.w small{display:block;font-weight:400;font-size:11.5px;color:#6b6786}.mxtb .mxlm-tb td.w small.t{color:#5b34d1;font-weight:700;white-space:normal}
 .mxtb .mxlm-tb td.p{width:38%}
 .mxtb .mxlm-bar{display:flex;align-items:center;gap:6px}
 .mxtb .mxlm-bar i{flex:1;height:8px;border-radius:99px;background:#eee9fb;overflow:hidden;display:block}
 .mxtb .mxlm-bar i b{display:block;height:100%;border-radius:99px;background:#7c4dff}
-.mxtb .mxlm-bar i b.voll{background:#1a7a3d}
+.mxtb .mxlm-bar i b.voll{background:#1a7a3d}.mxtb .mxlm-bar i b.ueber{background:#c0392b}
 .mxtb .mxlm-bar span{flex:0 0 46px;text-align:right;font-weight:700;font-size:13px}
 .mxtb .mxlm-ii{display:grid;grid-template-columns:minmax(0,1fr) 90px 34px 36px;gap:6px;align-items:center;margin:0 0 6px}
 .mxtb .mxlm-ii select,.mxtb .mxlm-ii input{min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:15px;padding:4px 8px}
@@ -438,9 +477,9 @@ function mxlm_tag_html( $f, $s ) {
 	if ( ! $sum && ! $mi ) {
 		return '<p class="mxk-small">Noch keine Werte für diesen Tag. Trag bei den Mahlzeiten Lebensmittel mit Menge ein und speichere.</p>';
 	}
-	$st = mxlm_stoffe();
+	$st = mxlm_stoffe_fuer( $s ); $bdf = mxlm_bedarf( $s );
 	$kopf = array( 'm' => 'Energie und Hauptnährstoffe', 'v' => 'Vitamine', 's' => 'Mineralstoffe und Spurenelemente' );
-	$zahl = function ( $v ) { return $v >= 100 ? number_format( $v, 0, ',', '.' ) : ( $v >= 10 ? number_format( $v, 1, ',', '.' ) : rtrim( rtrim( number_format( $v, 2, ',', '.' ), '0' ), ',' ) ); };
+	$zahl = function ( $v ) { return $v >= 100 ? number_format( $v, 0, ',', '.' ) : ( $v >= 10 ? rtrim( rtrim( number_format( $v, 1, ',', '.' ), '0' ), ',' ) : rtrim( rtrim( number_format( $v, 2, ',', '.' ), '0' ), ',' ) ); };
 	$h = '';
 	foreach ( $kopf as $b => $titel ) {
 		$t = '';
@@ -449,14 +488,14 @@ function mxlm_tag_html( $f, $s ) {
 			$v = (float) ( $sum[ $k ] ?? 0 ) + (float) ( $mi[ $k ] ?? 0 );
 			if ( $v <= 0 && ( ! $x[4] || ! $sum ) ) { continue; }
 			$pz = $x[2] > 0 ? (int) round( 100 * $v / $x[2] ) : -1;
-			$t .= '<tr><td>' . esc_html( $x[0] ) . ( ! empty( $mi[ $k ] ) ? ' <span title="mit Supplementen">💊</span>' : '' ) . '</td><td class="w">' . esc_html( $zahl( $v ) . ' ' . $x[1] ) . ( $x[2] > 0 ? '<small>von ' . esc_html( $zahl( (float) $x[2] ) . ' ' . $x[1] ) . '</small>' : '' )
-				. ( ! empty( $mi[ $k ] ) ? '<small class="t">Essen ' . esc_html( $zahl( (float) ( $sum[ $k ] ?? 0 ) ) ) . ' + Supplemente ' . esc_html( $zahl( (float) $mi[ $k ] ) ) . '</small>' : '' ) . '</td><td class="p">'
-				. ( $pz >= 0 ? '<div class="mxlm-bar"><i><b' . ( $pz >= 100 ? ' class="voll"' : '' ) . ' style="width:' . min( 100, $pz ) . '%"></b></i><span>' . $pz . ' %</span></div>' : '' ) . '</td></tr>';
+			$t .= '<tr><td>' . esc_html( $x[0] ) . ( ! empty( $mi[ $k ] ) ? ' <span title="mit Supplementen">💊</span>' : '' ) . '</td><td class="w">' . esc_html( $zahl( $v ) . ' ' . $x[1] ) . ( $x[2] > 0 ? '<small>' . ( 'max' === ( $x[5] ?? '' ) ? 'höchstens ' : 'von ' ) . esc_html( $zahl( (float) $x[2] ) . ' ' . $x[1] ) . '</small>' : '' )
+				. ( ! empty( $mi[ $k ] ) ? '<small class="t">Essen ' . esc_html( $zahl( (float) ( $sum[ $k ] ?? 0 ) ) ) . ' + 💊 ' . esc_html( $zahl( (float) $mi[ $k ] ) ) . '</small>' : '' ) . '</td><td class="p">'
+				. ( $pz >= 0 ? '<div class="mxlm-bar"><i><b' . ( 'max' === ( $x[5] ?? '' ) ? ( $pz > 100 ? ' class="ueber"' : '' ) : ( $pz >= 100 ? ' class="voll"' : '' ) ) . ' style="width:' . min( 100, $pz ) . '%"></b></i><span>' . $pz . ' %</span></div>' : '' ) . '</td></tr>';
 		}
 		if ( '' !== $t ) { $h .= '<h5 class="' . $b . '">' . esc_html( $titel ) . '</h5><table>' . $t . '</table>'; }
 	}
 
-	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert steht der Tagesbedarf, die Prozentzahl zeigt, wie viel davon erreicht ist. Die Werte der Lebensmittel sind Durchschnittswerte.'
+	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert steht der Tagesbedarf, die Prozentzahl zeigt, wie viel davon erreicht ist. Die Werte der Lebensmittel sind Durchschnittswerte. Gerechnet für: ' . esc_html( mxlm_formen()[ $bdf['form'] ] ) . ( $bdf['pers'] ? ', mit deinen Angaben.' : '. Trag oben unter „Mein Bedarf“ deine Angaben ein, dann passt die Rechnung zu dir.' )
 		. ( $ohne ? ' ' . (int) $ohne . ( 1 === $ohne ? ' Eintrag ist' : ' Einträge sind' ) . ' ohne Menge oder ohne Nährwerte und zählt hier nicht mit.' : '' )
 		. ( $mi ? ' 💊 = mit Supplementen.' : '' ) . '</p>';
 }
