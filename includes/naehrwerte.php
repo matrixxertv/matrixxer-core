@@ -33,7 +33,7 @@ function mxlm_bd( $s ) {
 	return array( 'g' => in_array( $g, array( 'w', 'm' ), true ) ? $g : '', 'alter' => $alter >= 14 && $alter <= 110 ? $alter : 0, 'kg' => $kg >= 30 && $kg <= 300 ? $kg : 0, 'cm' => $cm >= 120 && $cm <= 230 ? $cm : 0,
 		'akt' => isset( mxlm_aktiv()[ $a ] ) ? $a : 2, 'form' => isset( mxlm_formen()[ $f ] ) ? $f : 'normal' );
 }
-// Bedarf an Energie und Hauptnährstoffen als Bereich (von bis), nach Nickis Vorgabe vom 10.11.2026:
+// Bedarf an Energie und Hauptnährstoffen als feste Tagesziele, nach Nickis Vorgabe vom 10.11.2026:
 // gerechnet für rund 70 kg und 2.000 kcal, Kohlenhydrate netto (ohne Ballaststoffe). Eiweiß wächst mit dem Körpergewicht, Fett mit der Energie.
 // Energie: Grundumsatz nach Mifflin-St Jeor mal Aktivität, ohne Angaben 2.000 kcal.
 function mxlm_bedarf( $s = null ) {
@@ -42,13 +42,12 @@ function mxlm_bedarf( $s = null ) {
 	$pers = $b['g'] && $b['alter'] && $b['kg'] && $b['cm'];
 	$kcal = 2000.0; $kg = $b['kg'] ? (float) $b['kg'] : 70.0;
 	if ( $pers ) { $kcal = ( 10 * $b['kg'] + 6.25 * $b['cm'] - 5 * $b['alter'] + ( 'm' === $b['g'] ? 5 : -161 ) ) * mxlm_aktiv()[ $b['akt'] ][1]; $kcal = max( 1200, min( 4500, round( $kcal / 10 ) * 10 ) ); }
-	// je Form: Eiweiß in g je kg (von, bis), Fett als Anteil an der Energie (von, bis), Kohlenhydrate netto in g (von, bis)
-	$a = array( 0.8, 1.5 ); $v = array( 100 / 70, 125 / 70 );
-	$t = array( 'normal' => array( array( 1.0, 1.5 ), array( 0.5, 0.65 ), array( 20, 100 ) ), 'lowcarb' => array( $a, array( 0.6, 0.8 ), array( 20, 50 ) ), 'keto' => array( $a, array( 0.6, 0.8 ), array( 20, 50 ) ),
-		'mediterran' => array( $a, array( 0.7, 0.75 ), array( 20, 50 ) ), 'carnivore' => array( $a, array( 0.675, 0.81 ), array( 0, 5 ) ),
-		'vegetarisch' => array( $v, array( 0.7, 0.75 ), array( 20, 50 ) ), 'vegan' => array( $v, array( 0.7, 0.75 ), array( 25, 50 ) ) )[ $b['form'] ];
-	$ber = array( 'pr' => array( (float) round( $kg * $t[0][0] ), (float) round( $kg * $t[0][1] ) ), 'ft' => array( (float) round( $kcal * $t[1][0] / 9 ), (float) round( $kcal * $t[1][1] / 9 ) ), 'kh' => array( (float) $t[2][0], (float) $t[2][1] ) );
-	$w = array( 'en' => (float) $kcal, 'pr' => $ber['pr'][0], 'ft' => $ber['ft'][0], 'kh' => $ber['kh'][1], 'bs' => 'carnivore' === $b['form'] ? 0.0 : (float) $st['bs'][2], 'zk' => $ber['kh'][1], 'gf' => 0.0 );
+	// je Form feste Tagesziele bei 70 kg und 2.000 kcal (Nickis Tabelle vom 10.11.2026): Eiweiß in g, Fett in g, Kohlenhydrate netto höchstens in g.
+	// Eiweiß wächst mit dem Körpergewicht, Fett mit der Energie, die Obergrenze der Kohlenhydrate bleibt fest.
+	$t = array( 'normal' => array( 88, 128, 100 ), 'keto' => array( 80, 156, 20 ), 'lowcarb' => array( 80, 156, 50 ), 'mediterran' => array( 80, 162, 50 ),
+		'vegetarisch' => array( 112, 162, 50 ), 'vegan' => array( 112, 162, 50 ), 'carnivore' => array( 80, 165, 5 ) )[ $b['form'] ];
+	$ber = array();
+	$w = array( 'en' => (float) $kcal, 'pr' => (float) round( $t[0] * $kg / 70 ), 'ft' => (float) round( $t[1] * $kcal / 2000 ), 'kh' => (float) $t[2], 'bs' => 'carnivore' === $b['form'] ? 0.0 : (float) $st['bs'][2], 'zk' => (float) $t[2], 'gf' => 0.0 );
 	return array( 'w' => $w, 'b' => $ber, 'max' => array( 'kh', 'zk' ), 'pers' => (bool) $pers, 'form' => $b['form'], 'kg' => $kg );
 }
 // Hinweis, wofür gerechnet wird
