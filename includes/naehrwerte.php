@@ -60,6 +60,14 @@ function mxlm_alle() {
 	foreach ( (array) $ki as $k => $e ) {
 		if ( ! isset( $a[ $k ] ) && is_array( $e ) && isset( $e[4] ) ) { $a[ $k ] = $e; }
 	}
+	// Geschnittenes: ein Stück ist ein Stück vom Ganzen, nicht die ganze Pizza oder der ganze Kuchen (auch bei Einträgen der KI)
+	foreach ( $a as $k => $e ) {
+		if ( preg_match( '/pizza|flammkuchen/', (string) $k ) ) { $a[ $k ][3] = array( 'st' => 50, 'po' => 400 ); }
+		elseif ( preg_match( '/quiche|torte|kuchen/', (string) $k ) && ! preg_match( '/pfannkuchen|eierkuchen|reibekuchen|lebkuchen|kuchenteig/', (string) $k ) ) {
+			$st = (float) ( $e[3]['st'] ?? 0 );
+			if ( $st <= 0 || $st > 200 ) { $a[ $k ][3] = array( 'st' => 100 ) + (array) $e[3]; }
+		}
+	}
 
 	return $a;
 }
@@ -348,6 +356,7 @@ function mxlm_ki_holen( $name ) {
 	$sys = "Du bist eine Nährwert-Datenbank. Du bekommst den Namen eines Lebensmittels oder Gerichts auf Deutsch und gibst die üblichen Durchschnittswerte je 100 g zurück (verzehrfertig, so wie man es normalerweise isst).\n"
 		. "Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach:\n"
 		. '{"ok":true,"name":"sauberer deutscher Name","gruppe":"xp|xk|xu|xf","stueck_g":Gramm eines Stücks oder null,"portion_g":Gramm einer üblichen Portion,"w":{' . implode( ',', array_map( function ( $x ) { return '"' . $x . '":Zahl'; }, $r ) ) . "}}\n"
+		. "stueck_g: bei Geschnittenem (Pizza, Kuchen, Torte, Quiche, Brot) das Gewicht EINES geschnittenen Stücks oder einer Scheibe, nie das Ganze.\n"
 		. "Gruppe: xp = vor allem Eiweiß, xk = gesunde Kohlenhydrate (Vollkorn, Obst, Kartoffeln, Hülsenfrüchte), xu = ungesunde Kohlenhydrate (Zucker, Weißmehl, Süßes, Frittiertes, Alkohol), xf = Fett oder Gemüse.\n"
 		. 'Felder in w: ' . implode( '; ', $felder ) . ". Unbekannte Werte als null.\n"
 		. 'Ist die Eingabe kein Lebensmittel, antworte genau mit {"ok":false}.';

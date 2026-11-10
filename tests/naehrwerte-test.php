@@ -8,6 +8,7 @@ foreach ( array( 'wp_json_encode' => function ( $x ) { return json_encode( $x );
 	if ( ! function_exists( $fn ) ) { eval( 'function ' . $fn . '( ...$a ) { return call_user_func_array( $GLOBALS["MXT_FN"]["' . $fn . '"], $a ); }' ); $GLOBALS['MXT_FN'][ $fn ] = $cb; }
 }
 require_once dirname( __DIR__ ) . '/includes/naehrwerte.php';
+$GLOBALS['MXT_OPT']['mxlm_ki'] = array( 'pizza_margherita' => array( 'Pizza Margherita', '', 'xu', array( 'st' => 350, 'po' => 350 ), array_fill( 0, count( mxlm_reihe() ), 1 ) ) );
 $f = array();
 $ok = function ( $b, $t ) use ( &$f ) { if ( ! $b ) { $f[] = $t; } };
 $a = mxlm_alle(); $r = mxlm_reihe(); $st = mxlm_stoffe();
@@ -25,6 +26,7 @@ $ok( 120.0 === mxlm_gramm( 'ei', 2, 'st' ) && 80.0 === mxlm_gramm( 'roggenbrot',
 $ok( 90.0 === mxlm_gramm( 'reis_gekocht', 0.5, 'st' ) && 30.0 === mxlm_gramm( 'ei', 0.5, 'po' ) && 12.5 === mxlm_gramm( 'gouda', 0.5, 'sc' ), 'Stück, Portion oder halbe Mengen werden falsch gerechnet' );
 $zh = mxlm_zeile_html( 'ml[0]', 'a0', array( 'n' => 'Reis', 'id' => 'reis_gekocht', 'm' => 0.5, 'e' => 'st', 'g' => 'xk' ) ); $ok( false !== strpos( $zh, '<option value="st" selected>' ) && false !== strpos( $zh, 'step="0.5"' ) && false !== strpos( $zh, '<option value="po">' ), 'Stück steht nicht bei jedem Lebensmittel zur Wahl' );
 $ok( abs( mxlm_gramm( 'tomate', 2, 'sc', 'g' ) - 56.0 ) < 0.01 && 24.0 === mxlm_gramm( 'kopfsalat', 3, 'bl' ) && abs( mxlm_gramm( 'pizza', 2, 'st', 'k' ) - 70.0 ) < 0.01 && 25.0 === mxlm_gramm( 'mandeln', 1, 'hv' ) && 100.0 === mxlm_gramm( 'tomate', 100, 'g', 'g' ), 'Scheibe, Blatt, Handvoll oder die Größe werden falsch gerechnet' );
+$ok( abs( mxlm_gramm( 'pizza_margherita', 2, 'st', 'k' ) - 70.0 ) < 0.01 && 100.0 === mxlm_gramm( 'ruehrkuchen', 1, 'st' ) + 20 && 75.0 === mxlm_gramm( 'pfannkuchen', 1, 'st' ), 'Ein Stück Pizza oder Kuchen wird als Ganzes gerechnet' );
 $pg = mxlm_post_items( array( array( 'n' => 'Tomate', 'm' => 2, 'e' => 'sc', 'gr' => 'g' ), array( 'n' => 'Pizza', 'm' => 2, 'e' => 'st', 'gr' => 'riesig' ) ) ); $ok( 'g' === $pg[0]['gr'] && '' === $pg[1]['gr'] && 'sc' === $pg[0]['e'], 'Größe wird nicht sauber gelesen' );
 $zg = mxlm_zeile_html( 'ml[0]', 'a0', $pg[0] ); $ok( false !== strpos( $zg, '<option value="g" selected>groß' ) && false !== strpos( $zg, '<option value="sc" selected>Scheibe' ) && false !== strpos( mxlm_zeile_html( 'ml[0]', 'a1', array( 'n' => 'Kopfsalat', 'id' => 'kopfsalat', 'm' => 3 ) ), '<option value="bl" selected>Blatt' ), 'Zeile zeigt Größe oder neue Einheiten nicht' );
 $x = mxlm_rechne( array( array( 'id' => 'ei', 'm' => 2, 'e' => 'st' ), array( 'id' => 'roggenbrot', 'm' => 80, 'e' => 'g' ), array( 'id' => '', 'm' => 1, 'e' => 'st' ), array( 'id' => 'gouda', 'm' => '', 'e' => 'sc' ) ) );
