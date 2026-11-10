@@ -8,18 +8,18 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 // Stoffe: Schlüssel => array( Name, Einheit, Tagesbedarf (Vitamine und Mineralstoffe: von Nicki am 10.11.2026 festgelegte Werte; Hauptnährstoffe: EU-Referenzmengen; 0 = keiner), Bereich (m Makro, v Vitamin, s Mineralstoff), in der Lebensmittel-Liste enthalten )
 // Zielbereiche (von, bis) für einzelne Vitamine und Mineralstoffe, von Nicki am 10.11.2026 festgelegt
-function mxlm_bereiche() { return array( 'b1' => array( 50.0, 300.0 ), 've' => array( 15.0, 300.0 ), 'na' => array( 2300.0, 3500.0 ), 'om' => array( 1000.0, 3000.0 ) ); }
+function mxlm_bereiche() { return array(); } // Nicki möchte feste Werte statt von-bis (10.11.2026)
 function mxlm_stoffe() {
 	return array(
 		'en' => array( 'Energie', 'kcal', 2000, 'm', 1 ), 'pr' => array( 'Eiweiß', 'g', 50, 'm', 1 ), 'ft' => array( 'Fett', 'g', 70, 'm', 1 ), 'kh' => array( 'Kohlenhydrate', 'g', 260, 'm', 1 ),
 		'bs' => array( 'Ballaststoffe', 'g', 30, 'm', 1 ), 'zk' => array( 'davon Zucker', 'g', 90, 'm', 1 ), 'gf' => array( 'davon gesättigtes Fett', 'g', 20, 'm', 1 ),
-		'va' => array( 'Vitamin A', 'µg', 850, 'v', 1 ), 'b1' => array( 'Vitamin B1', 'mg', 50, 'v', 1 ), 'b2' => array( 'Vitamin B2', 'mg', 1.4, 'v', 1 ), 'b3' => array( 'Niacin (B3)', 'mg', 15, 'v', 1 ),
+		'va' => array( 'Vitamin A', 'µg', 850, 'v', 1 ), 'b1' => array( 'Vitamin B1', 'mg', 100, 'v', 1 ), 'b2' => array( 'Vitamin B2', 'mg', 1.4, 'v', 1 ), 'b3' => array( 'Niacin (B3)', 'mg', 15, 'v', 1 ),
 		'b5' => array( 'Pantothensäure (B5)', 'mg', 5, 'v', 1 ), 'b6' => array( 'Vitamin B6', 'mg', 1.6, 'v', 1 ), 'fo' => array( 'Folat', 'µg', 300, 'v', 1 ), 'bz' => array( 'Vitamin B12', 'µg', 4, 'v', 1 ),
-		'vc' => array( 'Vitamin C', 'mg', 110, 'v', 1 ), 'vd' => array( 'Vitamin D', 'µg', 250, 'v', 1 ), 've' => array( 'Vitamin E', 'mg', 15, 'v', 1 ), 'vk' => array( 'Vitamin K', 'µg', 100, 'v', 1 ),
-		'ca' => array( 'Calcium', 'mg', 1000, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 600, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 2300, 's', 1 ),
+		'vc' => array( 'Vitamin C', 'mg', 110, 'v', 1 ), 'vd' => array( 'Vitamin D', 'µg', 250, 'v', 1 ), 've' => array( 'Vitamin E', 'mg', 100, 'v', 1 ), 'vk' => array( 'Vitamin K', 'µg', 100, 'v', 1 ),
+		'ca' => array( 'Calcium', 'mg', 1000, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 600, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 2500, 's', 1 ),
 		'ph' => array( 'Phosphor', 'mg', 550, 's', 1 ), 'fe' => array( 'Eisen', 'mg', 16, 's', 1 ), 'zn' => array( 'Zink', 'mg', 40, 's', 1 ), 'cu' => array( 'Kupfer', 'mg', 4, 's', 1 ),
 		'mn' => array( 'Mangan', 'mg', 5, 's', 1 ), 'se' => array( 'Selen', 'µg', 180, 's', 1 ),
-		'bi' => array( 'Biotin', 'µg', 50, 'v', 0 ), 'jo' => array( 'Jod', 'µg', 150, 's', 0 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 0 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 0 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 1000, 's', 0 ),
+		'bi' => array( 'Biotin', 'µg', 50, 'v', 0 ), 'jo' => array( 'Jod', 'µg', 150, 's', 0 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 0 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 0 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 1500, 's', 0 ),
 	);
 }
 // Mein Bedarf: Ernährungsformen und Aktivität, daraus der persönliche Bedarf an Energie und Hauptnährstoffen
