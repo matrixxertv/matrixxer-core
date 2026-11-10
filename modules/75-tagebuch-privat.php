@@ -2679,15 +2679,69 @@ add_action( 'wp_ajax_mxtb_zyk_jetzt', function () {
 	sort( $z ); $s[ $k ] = array_values( array_unique( $z ) ); mxtb_set_save( $s );
 	wp_send_json_success( array( 'd' => $d ) );
 } );
-// Mondphase: Alter, Beleuchtung, nächste Voll- und Neumond-Tage
-function mxtb_mond_info( $tag ) {
-	$t = strtotime( $tag . ' 12:00:00 UTC' ); if ( ! $t ) { return null; }
-	$syn = 29.530588853; $p = fmod( ( $t - 947182440 ) / 86400, $syn ); if ( $p < 0 ) { $p += $syn; }
-	$f = $p / $syn; $i = (int) floor( $f * 8 + 0.5 ) % 8;
-	$n = array( 'Neumond', 'Zunehmende Sichel', 'Erstes Viertel', 'Zunehmender Mond', 'Vollmond', 'Abnehmender Mond', 'Letztes Viertel', 'Abnehmende Sichel' );
-	$bis_voll = fmod( $syn / 2 - $p + $syn, $syn ); $bis_neu = fmod( $syn - $p, $syn );
-	return array( 'f' => $f, 'name' => $n[ $i ], 'hell' => (int) round( ( 1 - cos( 2 * M_PI * $f ) ) / 2 * 100 ), 'alter' => (int) floor( $p ) + 1,
-		'voll' => (int) round( $bis_voll ), 'neu' => (int) round( $bis_neu ), 't' => $t );
+// Echter Zeitpunkt einer Mondphase (Unix-Zeit, UTC) nach Jean Meeus, Astronomical Algorithms, Kapitel 49.
+// $k: ganze Zahl = Neumond, +0.25 erstes Viertel, +0.5 Vollmond, +0.75 letztes Viertel (k = 0 ist der Neumond vom 6.1.2000). Auf wenige Minuten genau.
+function mxtb_mond_zeit( $k ) {
+	$T = $k / 1236.85;
+	$r = M_PI / 180;
+	$jde = 2451550.09766 + 29.530588861 * $k + 0.00015437 * $T * $T - 0.000000150 * $T * $T * $T + 0.00000000073 * $T * $T * $T * $T;
+	$E = 1 - 0.002516 * $T - 0.0000074 * $T * $T;
+	$M = $r * ( 2.5534 + 29.10535670 * $k - 0.0000014 * $T * $T - 0.00000011 * $T * $T * $T );
+	$N = $r * ( 201.5643 + 385.81693528 * $k + 0.0107582 * $T * $T + 0.00001238 * $T * $T * $T - 0.000000058 * $T * $T * $T * $T );
+	$F = $r * ( 160.7108 + 390.67050284 * $k - 0.0016118 * $T * $T - 0.00000227 * $T * $T * $T + 0.000000011 * $T * $T * $T * $T );
+	$O = $r * ( 124.7746 - 1.56375588 * $k + 0.0020672 * $T * $T + 0.00000215 * $T * $T * $T );
+	$ph = (int) round( ( $k - floor( $k ) ) * 4 ) % 4;
+	if ( 0 === $ph || 2 === $ph ) {
+		$c = 0 === $ph ? array( -0.40720, 0.17241, 0.01608, 0.01039, 0.00739, -0.00514, 0.00208 ) : array( -0.40614, 0.17302, 0.01614, 0.01043, 0.00734, -0.00515, 0.00209 );
+		$jde += $c[0] * sin( $N ) + $c[1] * $E * sin( $M ) + $c[2] * sin( 2 * $N ) + $c[3] * sin( 2 * $F ) + $c[4] * $E * sin( $N - $M ) + $c[5] * $E * sin( $N + $M ) + $c[6] * $E * $E * sin( 2 * $M )
+			- 0.00111 * sin( $N - 2 * $F ) - 0.00057 * sin( $N + 2 * $F ) + 0.00056 * $E * sin( 2 * $N + $M ) - 0.00042 * sin( 3 * $N ) + 0.00042 * $E * sin( $M + 2 * $F )
+			+ 0.00038 * $E * sin( $M - 2 * $F ) - 0.00024 * $E * sin( 2 * $N - $M ) - 0.00017 * sin( $O ) - 0.00007 * sin( $N + 2 * $M ) + 0.00004 * sin( 2 * $N - 2 * $F )
+			+ 0.00004 * sin( 3 * $M ) + 0.00003 * sin( $N + $M - 2 * $F ) + 0.00003 * sin( 2 * $N + 2 * $F ) - 0.00003 * sin( $N + $M + 2 * $F ) + 0.00003 * sin( $N - $M + 2 * $F )
+			- 0.00002 * sin( $N - $M - 2 * $F ) - 0.00002 * sin( 3 * $N + $M ) + 0.00002 * sin( 4 * $N );
+	} else {
+		$jde += -0.62801 * sin( $N ) + 0.17172 * $E * sin( $M ) - 0.01183 * $E * sin( $N + $M ) + 0.00862 * sin( 2 * $N ) + 0.00804 * sin( 2 * $F ) + 0.00454 * $E * sin( $N - $M )
+			+ 0.00204 * $E * $E * sin( 2 * $M ) - 0.00180 * sin( $N - 2 * $F ) - 0.00070 * sin( $N + 2 * $F ) - 0.00040 * sin( 3 * $N ) - 0.00034 * $E * sin( 2 * $N - $M )
+			+ 0.00032 * $E * sin( $M + 2 * $F ) + 0.00032 * $E * sin( $M - 2 * $F ) - 0.00028 * $E * $E * sin( $N + 2 * $M ) + 0.00027 * $E * sin( 2 * $N + $M ) - 0.00017 * sin( $O )
+			- 0.00005 * sin( $N - $M - 2 * $F ) + 0.00004 * sin( 2 * $N + 2 * $F ) - 0.00004 * sin( $N + $M + 2 * $F ) + 0.00004 * sin( $N - 2 * $M ) + 0.00003 * sin( $N + $M - 2 * $F )
+			+ 0.00003 * sin( 3 * $M ) + 0.00002 * sin( 2 * $N - 2 * $F ) + 0.00002 * sin( $N - $M + 2 * $F ) - 0.00002 * sin( 3 * $N + $M );
+		$W = 0.00306 - 0.00038 * $E * cos( $M ) + 0.00026 * cos( $N ) - 0.00002 * cos( $N - $M ) + 0.00002 * cos( $N + $M ) + 0.00002 * cos( 2 * $F );
+		$jde += 1 === $ph ? $W : -$W;
+	}
+
+	return ( $jde - 2440587.5 ) * 86400 - 72; // Dynamische Zeit minus rund 72 Sekunden = Weltzeit
+}
+
+// Mondphase für einen Kalendertag in der Ortszeit der Person: Name, Beleuchtung, Mondtag, Tage bis Voll- und Neumond
+function mxtb_mond_info( $tag, $tz = null ) {
+	$t = strtotime( $tag . ' 12:00:00 UTC' );
+	if ( ! $t ) { return null; }
+	if ( ! $tz instanceof DateTimeZone ) {
+		$z = function_exists( 'mxzt_tz' ) && function_exists( 'get_current_user_id' ) ? (string) mxzt_tz( get_current_user_id() ) : '';
+		try { $tz = new DateTimeZone( '' !== $z ? $z : ( function_exists( 'wp_timezone_string' ) ? wp_timezone_string() : 'UTC' ) ); } catch ( Exception $e ) { $tz = new DateTimeZone( 'UTC' ); }
+	}
+	try { $mittag = ( new DateTime( $tag . ' 12:00:00', $tz ) )->getTimestamp(); } catch ( Exception $e ) { return null; }
+	$lok = function ( $ts ) use ( $tz ) { return ( new DateTime( '@' . (int) round( $ts ) ) )->setTimezone( $tz )->format( 'Y-m-d' ); };
+	$tage = function ( $ts ) use ( $lok, $t ) { return (int) round( ( strtotime( $lok( $ts ) . ' 12:00:00 UTC' ) - $t ) / 86400 ); };
+	$k0 = floor( ( $mittag - 947182440 ) / 86400 / 29.530588861 * 4 ) / 4 - 1.5;
+	$ev = array();
+	for ( $i = 0; $i <= 16; $i++ ) { $k = $k0 + $i * 0.25; $ev[] = array( mxtb_mond_zeit( $k ), (int) round( ( $k - floor( $k ) ) * 4 ) % 4 ); }
+	$vor = null; $nach = null; $heute = null; $voll = null; $neu = null; $alter = 1;
+	foreach ( $ev as $e ) {
+		if ( $e[0] <= $mittag ) { $vor = $e; } elseif ( null === $nach ) { $nach = $e; }
+		$dt = $tage( $e[0] );
+		if ( 0 === $dt && null === $heute ) { $heute = $e[1]; }
+		if ( $dt <= 0 && 0 === $e[1] ) { $alter = 1 - $dt; } // Tag des Neumonds = Mondtag 1
+		if ( $dt >= 0 && 2 === $e[1] && null === $voll ) { $voll = $dt; }
+		if ( $dt >= 0 && 0 === $e[1] && null === $neu ) { $neu = $dt; }
+	}
+	if ( ! $vor || ! $nach ) { return null; }
+	$f = ( $vor[1] + ( $mittag - $vor[0] ) / max( 1, $nach[0] - $vor[0] ) ) / 4;
+	$fest = array( 'Neumond', 'Erstes Viertel', 'Vollmond', 'Letztes Viertel' );
+	$zw = array( 'Zunehmende Sichel', 'Zunehmender Mond', 'Abnehmender Mond', 'Abnehmende Sichel' );
+	if ( null !== $heute ) { $f = $heute / 4; } // am Tag der Phase selbst zeigt auch das Bild genau diese Phase
+
+	return array( 'f' => $f, 'name' => null !== $heute ? $fest[ $heute ] : $zw[ $vor[1] ], 'hell' => (int) round( ( 1 - cos( 2 * M_PI * $f ) ) / 2 * 100 ),
+		'alter' => (int) $alter, 'voll' => (int) $voll, 'neu' => (int) $neu, 't' => $t );
 }
 function mxtb_mond_svg( $f ) {
 	$r = 50; $c = 60; $w = 2 * M_PI * $f; $rx = round( $r * abs( cos( $w ) ), 2 );
@@ -2699,10 +2753,10 @@ function mxtb_mond_svg( $f ) {
 }
 function mxtb_mond_inner( $d ) {
 	$m = mxtb_mond_info( $d ); if ( ! $m ) { return ''; }
-	$dat = function ( $tage ) use ( $m ) { return wp_date( 'j. n.', $m['t'] + $tage * 86400 ); };
+	$dat = function ( $tage ) use ( $m ) { return gmdate( 'j. n.', $m['t'] + $tage * 86400 ); };
 	$wo = function ( $n ) { return 0 === $n ? 'heute' : ( 1 === $n ? 'morgen' : 'in ' . $n . ' Tagen' ); };
 	$x = '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center"><div style="flex:0 0 auto">' . mxtb_mond_svg( $m['f'] ) . '</div><div style="flex:1 1 180px;min-width:160px">'
-		. '<p style="margin:0 0 4px;font-size:17px"><b>' . esc_html( $m['name'] ) . '</b></p><p style="margin:0 0 4px">' . (int) $m['hell'] . ' % beleuchtet · Mondtag ' . (int) $m['alter'] . ' von 30</p>'
+		. '<p style="margin:0 0 4px;font-size:17px"><b>' . esc_html( $m['name'] ) . '</b></p><p style="margin:0 0 4px">' . (int) $m['hell'] . ' % beleuchtet · Mondtag ' . (int) $m['alter'] . '</p>'
 		. '<p class="mxk-small" style="margin:0">🌕 Vollmond ' . esc_html( $wo( $m['voll'] ) ) . ' (' . esc_html( $dat( $m['voll'] ) ) . ')<br>🌑 Neumond ' . esc_html( $wo( $m['neu'] ) ) . ' (' . esc_html( $dat( $m['neu'] ) ) . ')</p></div></div>';
 	return $x;
 }
