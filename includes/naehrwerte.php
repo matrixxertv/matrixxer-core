@@ -365,7 +365,8 @@ function vlsync(){var h="<option value=\"\">⭐ Vorlage einfügen …</option>",
 function mn(z){var o=z.querySelector(".mxlm-mn");if(!o)return;var k=o.getAttribute("data-k"),alt={},h="",i=0;o.querySelectorAll("label").forEach(function(l){alt[l.getAttribute("data-n")]=l.querySelector("input[type=number]").value});z.querySelectorAll(".mxtb-mzc input[type=checkbox]:checked").forEach(function(c){var n=c.value;h+="<label data-n=\""+esc(n)+"\"><span>"+esc(n)+"</span><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\"any\" name=\"mzn["+k+"]["+i+"][v]\" value=\""+esc(alt[n]||1)+"\" aria-label=\"Anzahl\"><input type=\"hidden\" name=\"mzn["+k+"]["+(i++)+"][n]\" value=\""+esc(n)+"\"></label>"});o.innerHTML=h?"<p>Wie viele habe ich genommen?</p>"+h:""}
 function mnall(){document.querySelectorAll(".mxtb-mz").forEach(mn)}
 function rat(n){n=String(n).toLowerCase();var R=[[/d3.*k2|k2.*d3/,["vd","vk"]],[/magnesium/,["mg"]],[/kalium/,["kl"]],[/zin[kc]/,["zn"]],[/selen/,["se"]],[/kupfer|copper/,["cu"]],[/jod|iod/,["jo"]],[/biotin/,["bi"]],[/b ?12|cobalamin/,["bz"]],[/b ?1(?!\d)|thiamin|benfotiamin/,["b1"]],[/b ?2(?!\d)|riboflavin/,["b2"]],[/b ?3(?!\d)|niacin/,["b3"]],[/b ?5(?!\d)|pantothen/,["b5"]],[/b ?6(?!\d)/,["b6"]],[/fol(at|s)/,["fo"]],[/vitamin ?d|d3/,["vd"]],[/vitamin ?k|k2/,["vk"]],[/vitamin ?e/,["ve"]],[/vitamin ?c|ascorb/,["vc"]],[/vitamin ?a/,["va"]],[/cod liver|lebertran/,["va","vd","om"]],[/omega|fisch.l|krill|algen.l|epa|dha/,["om"]],[/calcium|kalzium/,["ca"]],[/eisen|iron/,["fe"]],[/mangan/,["mn"]],[/chrom/,["cr"]],[/molybd/,["mo"]]],i,o=[];for(i=0;i<R.length;i++)if(R[i][0].test(n)){R[i][1].forEach(function(k){if(ST[k])o.push(k)});break}return o}
-function irow(k,v){var h="<div class=\"mxlm-ii\"><select>",x;h+="<option value=\"x\""+(k==="x"?" selected":"")+">Menge (anderer Stoff)</option>";for(x in ST)h+="<option value=\""+x+"\""+(x===k?" selected":"")+">"+esc(ST[x][0])+"</option>";return h+"</select><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\"any\" value=\""+esc(v)+"\" placeholder=\"Menge\"><span class=\"u\">"+esc(ST[k]?ST[k][1]:(k==="x"?"mg":""))+"</span><button type=\"button\" class=\"mxlm-x mxlm-ix\" aria-label=\"Entfernen\">×</button></div>"}
+function exS(){return {epa:["EPA (Omega-3)","mg"],dha:["DHA (Omega-3)","mg"],x:["Menge (anderer Stoff)","mg"]}}
+function irow(k,v){var EX=exS(),ek;var h="<div class=\"mxlm-ii\"><select>",x;for(ek in EX)h+="<option value=\""+ek+"\""+(k===ek?" selected":"")+">"+EX[ek][0]+"</option>";for(x in ST)h+="<option value=\""+x+"\""+(x===k?" selected":"")+">"+esc(ST[x][0])+"</option>";return h+"</select><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\"any\" value=\""+esc(v)+"\" placeholder=\"Menge\"><span class=\"u\">"+esc(ST[k]?ST[k][1]:(EX[k]?"mg":""))+"</span><button type=\"button\" class=\"mxlm-x mxlm-ix\" aria-label=\"Entfernen\">×</button></div>"}
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var box=t.closest(".mxlm"),w=t.closest(".mxlm-inh");if(t.closest(".mxtb-all")){var za=t.closest(".mxtb-mz");setTimeout(function(){if(za)mn(za)},60)}
 if(box){if(t.closest(".mxlm-add")){e.preventDefault();neu(box)}
 else if(t.closest(".mxlm-x")){var r=t.closest(".mxlm-r");if(r){r.parentNode.removeChild(r);upd(box)}}
@@ -381,7 +382,7 @@ if(t.type==="checkbox"&&t.closest(".mxtb-mzc")){mn(t.closest(".mxtb-mz"));return
 if(b&&t.classList.contains("mxlm-vs")){var v=t.value,nm=v.slice(1);t.value="";if(v.charAt(0)==="+"&&VL[nm]){VL[nm].forEach(function(it){add(b,it)})}else if(v.charAt(0)==="-"&&VL[nm]&&confirm("Vorlage „"+nm+"“ löschen?")){post({action:"mxlm_vl",name:nm,del:1},function(d){if(d){VL=d.vl||{};vlsync()}})}}
 else if(b&&t.closest(".mxlm-r")){if(t.tagName==="SELECT"&&!t.classList.contains("mxlm-gr")){var ni=t.parentNode.querySelector("input[type=number]"),gq=t.parentNode.querySelector(".mxlm-gr");if(ni)ni.step=stp(t.value);if(gq)gq.disabled=fest(t.value)}upd(b)}
 else if(w&&t.classList.contains("mxlm-im")){var R=w.querySelector(".mxlm-ir"),d=INH[t.value]||{},k,h="",g;for(k in d)h+=irow(k,d[k]);if(!h&&t.value){g=rat(t.value);g.forEach(function(x){h+=irow(x,"")})}R.innerHTML=h;w.querySelector(".mxlm-imsg").textContent=t.value&&!h?"Kein Stoff erkannt. Mit ＋ Stoff fügst du einen hinzu.":"";var fi=R.querySelector("input");if(fi&&!fi.value)fi.focus()}
-else if(w&&t.closest(".mxlm-ii")&&t.tagName==="SELECT"){t.parentNode.querySelector(".u").textContent=ST[t.value]?ST[t.value][1]:(t.value==="x"?"mg":"")}});
+else if(w&&t.closest(".mxlm-ii")&&t.tagName==="SELECT"){t.parentNode.querySelector(".u").textContent=ST[t.value]?ST[t.value][1]:(exS()[t.value]?"mg":"")}});
 /*MXEM*/
 document.addEventListener("toggle",function(e){var t=e.target;if(!t.classList||!t.classList.contains("mxlm-tag")||!t.open)return;var o=t.querySelector(".mxlm-tb");o.innerHTML="<p class=\"mxk-small\">Lädt …</p>";var fm=t.closest("form"),fd=fm?fm.querySelector("input[name=d]"):null;post({action:"mxlm_tag",d:fd&&fd.value?fd.value:t.getAttribute("data-d")},function(d,er){o.innerHTML=d&&d.html?d.html:"<p class=\"mxk-small\">"+esc(er||"Das hat nicht geklappt.")+"</p>"})},true);
 function init(){document.querySelectorAll(".mxlm").forEach(upd);mnall()}if(document.readyState!=="loading")init();document.addEventListener("DOMContentLoaded",init);
@@ -450,7 +451,7 @@ function mxlm_mittel_summe( $f, $s ) {
 	foreach ( (array) ( $f['mi_z'] ?? array() ) as $zk => $l ) {
 		foreach ( (array) $l as $n ) {
 			$anz = (float) ( $f['mi_n'][ $zk ][ (string) $n ] ?? 1 );
-			foreach ( (array) ( $inh[ (string) $n ] ?? array() ) as $k => $v ) { if ( 'x' === $k ) { continue; } /* eigene Menge: nur Anzeige, kein Nährwert */ $o[ $k ] = ( $o[ $k ] ?? 0 ) + (float) $v * $anz; }
+			foreach ( (array) ( $inh[ (string) $n ] ?? array() ) as $k => $v ) { if ( 'x' === $k ) { continue; } /* eigene Menge: nur Anzeige, kein Nährwert */ if ( 'epa' === $k || 'dha' === $k ) { $k = 'om'; } /* EPA und DHA zählen zusammen als Omega-3 */ $o[ $k ] = ( $o[ $k ] ?? 0 ) + (float) $v * $anz; }
 		}
 	}
 
@@ -603,7 +604,7 @@ if ( function_exists( 'add_action' ) ) {
 		$w = array();
 		foreach ( (array) json_decode( (string) wp_unslash( $_POST['w'] ?? '' ), true ) as $k => $v ) {
 			$k = sanitize_key( (string) $k );
-			if ( ( isset( $st[ $k ] ) || 'x' === $k ) && is_numeric( $v ) && (float) $v > 0 ) { $w[ $k ] = round( min( 100000, (float) $v ), 3 ); }
+			if ( ( isset( $st[ $k ] ) || in_array( $k, array( 'x', 'epa', 'dha' ), true ) ) && is_numeric( $v ) && (float) $v > 0 ) { $w[ $k ] = round( min( 100000, (float) $v ), 3 ); }
 		}
 		if ( $w ) { $inh[ $n ] = $w; } else { unset( $inh[ $n ] ); }
 		$s['mi_inh'] = array_slice( $inh, 0, 80, true );
