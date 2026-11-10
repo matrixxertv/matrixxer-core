@@ -75,9 +75,10 @@ function mxes_html( $f, $s, $d ) {
 		$nach[ max( 0, min( 3, isset( $z['k'] ) ? (int) $z['k'] : (int) $i ) ) ][] = $z;
 	}
 	$st = mxlm_stoffe_fuer( $s ); $bd = mxlm_bd( $s ); $bw0 = mxlm_bedarf( $s );
-	$o = mxlm_kopf_html() . '<div class="mxes" data-d="' . esc_attr( $d ) . '">';
+	// Gestaltung gleich mitliefern: Skript und Daten kommen über den Lader nach, ohne Gestaltung wäre der Ring kurz als großer schwarzer Kreis zu sehen
+	$o = mxlm_css() . mxes_css() . mxlm_kopf_html() . '<div class="mxes" data-d="' . esc_attr( $d ) . '">';
 	if ( $ern ) {
-		$o .= '<div class="mxes-top"><div class="mxes-ring" data-b="' . esc_attr( (string) $st['en'][2] ) . '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>'
+		$o .= '<div class="mxes-top"><div class="mxes-ring" data-b="' . esc_attr( (string) $st['en'][2] ) . '"><svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52" fill="none"/><circle class="fg" cx="60" cy="60" r="52" fill="none" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>'
 			. '<div><b class="mxes-kc">0</b><small class="mxes-kb">von ' . esc_html( number_format( (float) $st['en'][2], 0, ',', '.' ) ) . ' kcal</small></div></div><div class="mxes-mk">';
 		foreach ( array( 'pr' => 'Eiweiß', 'kh' => 'Kohlenhydrate', 'ft' => 'Fett' ) as $k => $l ) {
 			$o .= '<div data-k="' . $k . '" data-a="' . esc_attr( (string) $bw0['b'][ $k ][0] ) . '" data-b="' . esc_attr( (string) $bw0['b'][ $k ][1] ) . '"><span>' . esc_html( $l ) . '</span><b>0 g</b><i><u></u></i></div>';
