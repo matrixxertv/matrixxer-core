@@ -1530,7 +1530,7 @@ function mxst_css() {
 #mxst .mxst-kach.k4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#mxst .mxst-kach.k4 button{min-height:78px;padding:6px 1px}#mxst .mxst-kach.k4 button b{font-size:13px}#mxst .mxst-kach.k4 button small{font-size:10.5px}#mxst .mxst-kach button.hm{background:linear-gradient(135deg,#b8891c,#e0b040)}#mxst .mxst-kach.k4 button{opacity:.82}#mxst .mxst-kach.k4 button.on{opacity:1;border-color:#2a1670}
 #mxst .mxst-sk{display:inline-block;margin-right:6px;padding:2px 9px;border-radius:99px;background:#fff3d6;color:#8a5a00!important;font-size:13px}
 #mxst .mxst-gs{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:0 0 12px;padding:6px 12px;border-radius:14px;border:2px solid #d9cffb;background:#fff;color:#2a1670;font-size:16px;font-weight:700}#mxst .mxst-bib .mxst-ch{display:none}
-#mxst .mxst-tg h3{margin:0 0 2px}#mxst .mxst-tg h5{font-size:16px;margin:14px 0 8px;color:#2a1670}#mxst .mxst-uk.ok{opacity:.72}#mxst .mxst-uk.ok::after{content:"✓";background:#1a7a3d;font-size:16px;font-weight:800}#mxst .mxst-uk.jz{box-shadow:0 0 0 3px #e0b040}
+#mxst .mxst-tg h3{margin:0 0 2px}#mxst .mxst-tg h5{font-size:16px;margin:14px 0 8px;color:#2a1670}#mxst .mxst-uk.ok span{opacity:.55}#mxst .mxst-uk.ok::after{content:"✓";background:#1a7a3d;color:#fff;font-size:15px;font-weight:800}#mxst .mxst-uk.jz{box-shadow:0 0 0 3px #e0b040}
 #mxst .mxst-td .mxst-ub{padding:6px 4px 0}#mxst .mxst-td .mxst-z{border-top:0}#mxst .mxst-us .mxst-btn.zw{margin-top:8px}
 @media (min-width:700px){#mxst .mxst-gs{display:none}#mxst .mxst-bib .mxst-ch{display:flex;flex-wrap:wrap;overflow:visible}}
 #mxst .mxst-wr.gr{width:150px;height:150px;flex:none;margin:6px auto 8px}#mxst .mxst-wr.gr b{font-size:46px}#mxst .mxst-wr.gr small{font-size:13px}#mxst .mxst-fs{text-align:center;font-size:19px;margin:0}
@@ -1574,20 +1574,20 @@ function mxst_css() {
 #mxst .mxst-rs .mxst-uk{flex:0 0 46%;scroll-snap-align:start}
 #mxst .mxst-row.auf .mxst-rs,#mxst .mxst-ug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow:visible}
 #mxst .mxst-grp h5{font-size:16px;margin:14px 0 6px;color:#2a1670}
-#mxst .mxst-uk,#mxst .mxst-uh{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;box-sizing:border-box;min-width:0;padding:10px 44px 10px 12px;border:0;overflow:hidden;text-align:left;font-family:inherit;color:#fff;background-color:var(--c);background-image:linear-gradient(160deg,rgba(255,255,255,.22),rgba(25,11,82,.5));background-size:cover;background-position:center}
-#mxst .mxst-uk{aspect-ratio:1/1.08;border-radius:18px;cursor:pointer}
+#mxst .mxst-uk,#mxst .mxst-uh{position:relative;display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;min-width:0;padding:0;border:0;overflow:hidden;text-align:left;font-family:inherit;color:#fff;background:#241457}
+#mxst .mxst-uk{aspect-ratio:1/1.18;border-radius:18px;cursor:pointer;box-shadow:0 2px 8px rgba(36,20,87,.18)}
 #mxst a.mxst-uk{text-decoration:none!important}
-#mxst .mxst-uk em,#mxst .mxst-uh em{position:absolute;top:9px;left:9px;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:5px 9px;border-radius:99px;background:rgba(20,12,60,.42);color:#fff}
-#mxst .mxst-uk span,#mxst .mxst-uh span{position:absolute;top:24%;right:10px;font-size:46px;line-height:1;opacity:.4}
-#mxst .mxst-uk.hat span,#mxst .mxst-uh.hat span{display:none}
-#mxst .mxst-uk b,#mxst .mxst-uh b{font-size:15px;line-height:1.2;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#mxst .mxst-uk small,#mxst .mxst-uh small{font-size:12px;line-height:1.2;color:#fff;opacity:.95}
-#mxst .mxst-uk::after{content:"▶";position:absolute;right:9px;bottom:9px;width:30px;height:30px;border-radius:10px;background:rgba(20,12,60,.5);color:#fff;font-size:12px;line-height:30px;text-align:center}
+#mxst .mxst-uk b,#mxst .mxst-uh b{order:1;display:flex;align-items:center;box-sizing:border-box;height:54px;padding:6px 10px;background:#241457;color:#fff;font-size:14px;font-weight:800;line-height:1.2;overflow:hidden}
+#mxst .mxst-uk span,#mxst .mxst-uh span{order:2;flex:1 1 auto;min-height:0;display:block;font-size:0;line-height:0;background-color:var(--c);background-size:cover;background-position:center}
+#mxst .mxst-uk small,#mxst .mxst-uh small{order:3;display:block;box-sizing:border-box;padding:8px 40px 8px 10px;background:#241457;color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mxst .mxst-uk em,#mxst .mxst-uh em{position:absolute;top:61px;left:7px;z-index:1;font-style:normal;font-size:10.5px;font-weight:700;line-height:1;padding:4px 8px;border-radius:99px;background:rgba(20,12,60,.6);color:#fff}
+#mxst .mxst-uk::after{content:"▶";position:absolute;right:7px;bottom:4px;width:26px;height:26px;border-radius:50%;background:#e0b040;color:#241457;font-size:10px;line-height:26px;text-align:center}
 #mxst .mxst-ud{position:fixed;top:0;left:0;right:0;bottom:0;z-index:999999;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,12,60,.6)}
 #mxst .mxst-us{box-sizing:border-box;width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:0 0 calc(84px + env(safe-area-inset-bottom))}
-#mxst .mxst-uh{min-height:170px;padding:14px 16px}
-#mxst .mxst-uh b{font-size:21px;-webkit-line-clamp:4}
-#mxst .mxst-uh small{font-size:14px}
+#mxst .mxst-uh b{height:auto;min-height:54px;padding:12px 16px;font-size:19px}
+#mxst .mxst-uh span{flex:0 0 170px;height:170px}
+#mxst .mxst-uh small{font-size:14px;padding:10px 16px}
+#mxst .mxst-uh em{display:none}
 #mxst .mxst-ub{padding:14px 18px 4px}
 #mxst .mxst-ub ol{margin:0 0 0 20px;padding:0;font-size:16px;line-height:1.5}
 #mxst .mxst-ub li{margin:0 0 8px}
@@ -1757,6 +1757,64 @@ function mxst_wz_hinweis( $id, $x, $p ) {
 	}
 
 	return $o ? 'Achtung: ' . implode( ', ', array_unique( $o ) ) : '';
+}
+
+// Gezeichnete Landschaften als Standardbild je Kachelgruppe: Schlüssel => array( Himmel oben, Himmel unten, Gestirn-Farbe, x, y, Radius, Art, Farbe hinten, Farbe vorn )
+function mxst_szenen() {
+	return array(
+		'n1' => array( '#2a1670', '#e58fb0', '#ffe9a8', 150, 78, 16, 'see', '#3b2a7a', '#1c1447' ), 'n2' => array( '#1c1447', '#b06ab3', '#ffd9a0', 60, 82, 15, 'meer', '#3a2b85', '#150f38' ),
+		'k1' => array( '#5b2a86', '#f7a65a', '#fff0b3', 100, 70, 18, 'wald', '#7a3a6a', '#2a1440' ), 'k2' => array( '#3f2b96', '#f9b384', '#fff3c4', 160, 80, 16, 'meer', '#5a3a9a', '#241457' ),
+		'm1' => array( '#0f0c29', '#4b2fd0', '#f4f0ff', 150, 40, 11, 'nacht', '#2a1f66', '#120d33' ), 'm2' => array( '#4b3fa0', '#d9c6f5', '#ffffff', 70, 60, 14, 'baum', '#5d4bb5', '#2b1b6e' ),
+		'e1' => array( '#7b2d6b', '#ffb199', '#fff0c9', 140, 74, 17, 'wiese', '#b0457f', '#5a1f55' ), 'e2' => array( '#5a1f6e', '#ff9eb5', '#ffe6b0', 100, 80, 16, 'see', '#8a3a7d', '#35103f' ),
+		's1' => array( '#3d2a7a', '#f6c445', '#fff7d6', 100, 62, 20, 'berg', '#6a4a8f', '#2b1b55' ), 's2' => array( '#6b3f1d', '#f6c445', '#fff3c0', 150, 66, 18, 'baum', '#9a6a2a', '#3d2410' ),
+		'r1' => array( '#0b1033', '#274690', '#f2f5ff', 140, 44, 14, 'nacht', '#1b2a66', '#0a0f2e' ), 'r2' => array( '#1a2a6c', '#7b6bd6', '#ffe9c2', 55, 78, 15, 'see', '#2c3c8a', '#101a4a' ),
+		'h1' => array( '#1f4037', '#99f2c8', '#fffbe0', 150, 52, 15, 'berg', '#2f6b58', '#143029' ), 'h2' => array( '#2b5876', '#a8e6cf', '#ffffff', 60, 50, 13, 'huegel', '#3b7a6a', '#1a4038' ),
+		'pm1' => array( '#8e2de2', '#ff8a4c', '#fff1b8', 100, 84, 22, 'berg', '#a8456a', '#4a1650' ), 'pm2' => array( '#c2410c', '#fbbf24', '#fff7d1', 150, 76, 20, 'meer', '#b8552a', '#5a1f10' ),
+		'lb1' => array( '#3a2a7a', '#f2b880', '#ffe9b0', 55, 72, 15, 'wald', '#5a3f8f', '#221447' ), 'lb2' => array( '#4b2fd0', '#f6c445', '#fff5cc', 100, 78, 17, 'see', '#5d46b8', '#241457' ),
+		'at1' => array( '#0e6ba8', '#a8e0f0', '#ffffff', 150, 46, 13, 'meer', '#1f8fb5', '#0b4a70' ), 'md1' => array( '#2a1670', '#8b6cf0', '#f6efc8', 100, 58, 17, 'see', '#4b2fd0', '#1c1447' ),
+	);
+}
+function mxst_szene_svg( $z ) {
+	list( $h1, $h2, $oc, $ox, $oy, $or, $art, $f1, $f2 ) = $z;
+	$s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' . $h1 . '"/><stop offset="1" stop-color="' . $h2 . '"/></linearGradient></defs><rect width="200" height="140" fill="url(#g)"/>';
+	if ( 'nacht' === $art ) {
+		foreach ( array( array( 20, 18 ), array( 48, 34 ), array( 75, 12 ), array( 104, 28 ), array( 126, 14 ), array( 178, 22 ), array( 188, 52 ), array( 34, 58 ), array( 88, 50 ), array( 112, 62 ) ) as $p ) { $s .= '<circle cx="' . $p[0] . '" cy="' . $p[1] . '" r="1.1" fill="#fff" opacity=".85"/>'; }
+	}
+	$s .= '<circle cx="' . $ox . '" cy="' . $oy . '" r="' . ( $or * 2.2 ) . '" fill="' . $oc . '" opacity=".16"/><circle cx="' . $ox . '" cy="' . $oy . '" r="' . $or . '" fill="' . $oc . '"/>';
+	$hg = '<path d="M0 104 Q50 74 100 98 T200 88 V140 H0Z" fill="' . $f1 . '"/><path d="M0 122 Q60 96 120 118 T200 110 V140 H0Z" fill="' . $f2 . '"/>';
+	if ( 'see' === $art ) {
+		$s .= '<path d="M0 96 L28 72 L52 88 L84 58 L116 86 L142 68 L172 90 L200 74 V100 H0Z" fill="' . $f1 . '"/><rect y="99" width="200" height="41" fill="' . $f2 . '"/><ellipse cx="' . $ox . '" cy="112" rx="' . $or . '" ry="2.6" fill="' . $oc . '" opacity=".55"/><ellipse cx="' . $ox . '" cy="121" rx="' . ( $or * .7 ) . '" ry="1.8" fill="' . $oc . '" opacity=".35"/><ellipse cx="' . $ox . '" cy="129" rx="' . ( $or * .45 ) . '" ry="1.4" fill="' . $oc . '" opacity=".22"/>';
+	} elseif ( 'meer' === $art ) {
+		$s .= '<rect y="92" width="200" height="48" fill="' . $f1 . '"/><ellipse cx="' . $ox . '" cy="98" rx="' . ( $or * 1.2 ) . '" ry="2.4" fill="' . $oc . '" opacity=".5"/><path d="M0 106 Q25 101 50 106 T100 106 T150 106 T200 106" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/><path d="M0 116 Q25 111 50 116 T100 116 T150 116 T200 116" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.4"/><path d="M0 130 Q60 118 120 131 T200 124 V140 H0Z" fill="' . $f2 . '"/>';
+	} elseif ( 'berg' === $art ) {
+		$s .= '<path d="M0 112 L44 62 L70 88 L110 42 L150 92 L176 72 L200 96 V140 H0Z" fill="' . $f1 . '"/><path d="M110 42 L123 58 L113 54 L105 61 L98 56Z" fill="#fff" opacity=".85"/><path d="M44 62 L53 73 L45 71 L38 75Z" fill="#fff" opacity=".7"/><path d="M0 124 Q60 104 120 122 T200 114 V140 H0Z" fill="' . $f2 . '"/>';
+	} elseif ( 'wald' === $art ) {
+		$s .= '<path d="M0 108 Q50 86 100 104 T200 96 V140 H0Z" fill="' . $f1 . '"/>';
+		foreach ( array( array( 14, 34 ), array( 40, 46 ), array( 66, 30 ), array( 132, 42 ), array( 160, 32 ), array( 186, 48 ) ) as $t ) { $s .= '<path d="M' . ( $t[0] - 11 ) . ' 126 L' . $t[0] . ' ' . ( 126 - $t[1] ) . ' L' . ( $t[0] + 11 ) . ' 126Z" fill="' . $f2 . '"/>'; }
+		$s .= '<rect y="124" width="200" height="16" fill="' . $f2 . '"/>';
+	} elseif ( 'baum' === $art ) {
+		$s .= '<path d="M0 118 Q70 86 140 110 T200 104 V140 H0Z" fill="' . $f2 . '"/><rect x="118" y="78" width="5" height="30" fill="' . $f2 . '"/><circle cx="120" cy="68" r="17" fill="' . $f1 . '"/><circle cx="106" cy="76" r="12" fill="' . $f1 . '"/><circle cx="134" cy="76" r="12" fill="' . $f1 . '"/>';
+	} else {
+		$s .= $hg;
+		if ( 'wiese' === $art ) {
+			foreach ( array( array( 22, 126, '#ffd6e8' ), array( 46, 131, '#fff0b3' ), array( 78, 127, '#ffd6e8' ), array( 108, 132, '#ffffff' ), array( 138, 125, '#fff0b3' ), array( 170, 130, '#ffd6e8' ), array( 190, 124, '#ffffff' ) ) as $b ) { $s .= '<circle cx="' . $b[0] . '" cy="' . $b[1] . '" r="2.4" fill="' . $b[2] . '"/>'; }
+		}
+	}
+
+	return $s . '</svg>';
+}
+// Bilder der Kacheln: gezeichnete Landschaft als Standard, eigene Bilder (img/ruhepol oder Mediathek) ersetzen sie
+function mxst_bild_css() {
+	$css = '';
+	foreach ( mxst_szenen() as $k => $z ) {
+		$css .= '#mxst .bg-' . $k . ' span{background-image:url("data:image/svg+xml,' . rawurlencode( mxst_szene_svg( $z ) ) . '")}';
+	}
+	foreach ( mxst_bilder() as $k => $u ) {
+		$k = preg_replace( '/[^a-z0-9_]/', '', (string) $k );
+		$css .= '#mxst .bg-' . $k . ' span{background-image:url("' . esc_url( $u ) . '")}';
+	}
+
+	return '<style>' . $css . '</style>';
 }
 
 // Eigene Kachelbilder: Dateien in img/ruhepol/<kennung>.jpg oder Bilder der Mediathek mit dem Namen "ruhepol-<kennung>". Ohne Bild: Farbkachel mit Symbol.
@@ -1942,6 +2000,15 @@ function mxst_wz_html( $d ) {
 		}
 		$reihen['atem'] = array_merge( $at, (array) ( $reihen['atem'] ?? array() ) );
 	}
+	// Reihe Geführte Meditationen: die gesprochenen Meditationen und der Meditations-Timer aus Relax
+	$md = array();
+	if ( function_exists( 'mxz_gefuehrt_liste' ) ) {
+		foreach ( (array) mxz_gefuehrt_liste() as $mk => $mx ) {
+			$md[] = '<a class="mxst-uk bg-md1" style="--c:#4b2fd0" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'gefuehrt' ) ) ) . '"><em>Geführt</em><span>🎧</span><b>' . esc_html( (string) $mx['titel'] ) . '</b><small>🎧 ' . (int) $mx['min'] . ' Min. zum Anhören</small></a>';
+		}
+	}
+	$md[] = '<a class="mxst-uk bg-m1" style="--c:#5b34d1" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'meditation' ) ) ) . '"><em>Timer</em><span>🧘</span><b>Stille Meditation mit Gong</b><small>🕒 Dauer frei wählbar</small></a>';
+	$reihen['medi'] = $md;
 	// Reihen: was zu den Antworten im Check passt, rückt nach vorn (Sofort runterkommen bleibt oben)
 	$sit = mxsb_situationen();
 	$vorn = array();
@@ -1970,10 +2037,6 @@ function mxst_wz_html( $d ) {
 		$gh .= '<section class="mxst-grp" data-g="' . esc_attr( $k ) . '" hidden><p class="mxst-m2" style="margin:0 0 10px">' . esc_html( $gx[1] ) . '</p>' . $gx[2] . '</section>';
 	}
 	$css = '';
-	foreach ( mxst_bilder() as $k => $u ) {
-		$k = preg_replace( '/[^a-z0-9_]/', '', (string) $k );
-		$css .= '#mxst .bg-' . $k . '{background-image:linear-gradient(180deg,rgba(20,12,60,.05) 30%,rgba(20,12,60,.82)),url("' . esc_url( $u ) . '")}';
-	}
 	$h = ( '' !== $css ? '<style>' . $css . '</style>' : '' )
 		. '<input type="search" class="mxst-su" placeholder="🔍 Übung suchen …" aria-label="Übung suchen">'
 		. '<select class="mxst-gs" aria-label="Gruppe wählen">' . preg_replace( array( '~<button type="button"( class="on")? data-a="(bf|bt)" data-(f|t)="([a-z]*)">~', '~</button>~' ), array( '<option value="$2:$4">', '</option>' ), $ch ) . '</select>'
@@ -2458,7 +2521,7 @@ else if(a==="bf"){var P=b.closest(".mxst-bib"),bf=b.getAttribute("data-f");P.que
 else if(a==="tx"){var tt2=R.querySelector("template[data-k=\""+b.getAttribute("data-k")+"\"]"),Mt=R.querySelector(".mxst-td");if(!tt2||!Mt)return;Mt.querySelector(".mxst-ub").innerHTML=tt2.innerHTML;Mt.querySelectorAll("details").forEach(function(x){x.open=true});Mt.hidden=false;Mt.querySelector(".mxst-us").scrollTop=0;document.documentElement.style.overflow="hidden"}
 else if(a==="frei"){var Mf=b.closest(".mxst-ud"),fid=Mf.getAttribute("data-id");if(!fid)return;ax({"do":"frei",id:fid},function(d){Mf.hidden=true;document.documentElement.style.overflow="";put(d.html,d.inv)},b)}
 else if(a==="fr"){b.hidden=true;if(b.nextElementSibling)b.nextElementSibling.hidden=false}
-else if(a==="bt"){var P3=b.closest(".mxst-bib"),ty=b.getAttribute("data-t"),sr3=P3.querySelector(".mxst-sr"),h3="";P3.querySelectorAll(".mxst-ch button").forEach(function(x){x.classList.toggle("on",x===b)});var su3=P3.querySelector(".mxst-su");if(su3)su3.value="";P3.querySelector(".mxst-bv").hidden=true;P3.querySelectorAll(".mxst-grp").forEach(function(x){x.hidden=true});P3.querySelectorAll(".mxst-grp .mxst-uk[data-t=\""+ty+"\"]").forEach(function(c){h3+=c.outerHTML});if(ty==="a"){var ar=P3.querySelector(".mxst-row[data-r=\"atem\"] .mxst-rs");if(ar){var al="";ar.querySelectorAll("a.mxst-uk").forEach(function(c){al+=c.outerHTML});h3=al+h3}}sr3.innerHTML="<div class=\"mxst-ug\">"+h3+"</div>";sr3.hidden=false}
+else if(a==="bt"){var P3=b.closest(".mxst-bib"),ty=b.getAttribute("data-t"),sr3=P3.querySelector(".mxst-sr"),h3="";P3.querySelectorAll(".mxst-ch button").forEach(function(x){x.classList.toggle("on",x===b)});var su3=P3.querySelector(".mxst-su");if(su3)su3.value="";P3.querySelector(".mxst-bv").hidden=true;P3.querySelectorAll(".mxst-grp").forEach(function(x){x.hidden=true});P3.querySelectorAll(".mxst-grp .mxst-uk[data-t=\""+ty+"\"]").forEach(function(c){h3+=c.outerHTML});if(ty==="a"||ty==="m"){var ar=P3.querySelector(".mxst-row[data-r=\""+(ty==="a"?"atem":"medi")+"\"] .mxst-rs");if(ar){var al="";ar.querySelectorAll("a.mxst-uk").forEach(function(c){al+=c.outerHTML});h3=al+h3}}sr3.innerHTML="<div class=\"mxst-ug\">"+h3+"</div>";sr3.hidden=false}
 else if(a==="ra"){var rw=b.closest(".mxst-row"),auf=rw.classList.toggle("auf");b.textContent=auf?"Weniger":"Alle ansehen"}
 else if(a==="ux"){var P2=b.closest(".mxst-bib"),tp2=P2.querySelector("template[data-id=\""+b.getAttribute("data-id")+"\"]"),M=P2.querySelector(".mxst-ud");if(!tp2||!M)return;var hd=M.querySelector(".mxst-uh");hd.className=b.className.replace("mxst-uk","mxst-uh");hd.style.cssText=b.style.cssText;hd.innerHTML=b.innerHTML;M.querySelector(".mxst-ub").innerHTML=tp2.innerHTML;M.setAttribute("data-id",b.getAttribute("data-id"));M.hidden=false;M.querySelector(".mxst-us").scrollTop=0;document.documentElement.style.overflow="hidden"}
 else if(a==="uz"){if(e.target.closest("[data-a]")!==b)return;b.closest(".mxst-ud").hidden=true;document.documentElement.style.overflow=""}
@@ -2484,7 +2547,7 @@ function mxst_html( $uid ) {
 		return '';
 	}
 
-	return mxst_css() . '<div id="mxst" data-n="' . esc_attr( wp_create_nonce( 'mxst' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"><div id="mxst-in">' . mxst_inner( $uid ) . '</div></div>' . mxst_js();
+	return mxst_css() . mxst_bild_css() . '<div id="mxst" data-n="' . esc_attr( wp_create_nonce( 'mxst' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"><div id="mxst-in">' . mxst_inner( $uid ) . '</div></div>' . mxst_js();
 }
 
 add_action( 'wp_ajax_mxst', function () {

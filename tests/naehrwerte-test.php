@@ -40,7 +40,12 @@ $w = array(); foreach ( $r as $k ) { $w[ $k ] = 1; } $w['en'] = 250; $w['vd'] = 
 $e = mxlm_ki_lesen( 'Hier: ' . json_encode( array( 'ok' => true, 'name' => 'Sommerrolle', 'gruppe' => 'xk', 'stueck_g' => 90, 'portion_g' => 180, 'w' => $w ) ), 'sommerrollen' );
 $ok( is_array( $e ) && 'Sommerrolle' === $e[0] && 'xk' === $e[2] && 90 === $e[3]['st'] && 250.0 === $e[4][0] && null === $e[4][ array_search( 'vd', $r, true ) ], 'Antwort der KI wird nicht richtig gelesen' );
 $w['en'] = 5000; $ok( null === mxlm_ki_lesen( json_encode( array( 'ok' => true, 'w' => $w ) ), 'x' ) && null === mxlm_ki_lesen( '{"ok":false}', 'x' ) && null === mxlm_ki_lesen( 'kein json', 'x' ), 'Unbrauchbare KI-Antwort wird angenommen' );
-$js = preg_replace( '~^<script>|</script>$~', '', trim( mxlm_js() ) ); $tmp = tempnam( sys_get_temp_dir(), 'mxlm' ) . '.js'; file_put_contents( $tmp, $js );
+if ( ! function_exists( 'mxtb_set' ) ) { function mxtb_set() { return array(); } }
+$ok( false !== strpos( mxlm_kopf_html(), 'action=mxlm_kopf' ) && false === strpos( mxlm_kopf_js(), '<script' ) && false !== strpos( mxlm_kopf_js(), 'window.mxLM=' ) && false !== strpos( mxlm_kopf_js(), 'mxlm-dl' ), 'Lader für Daten und Skript ist nicht richtig aufgebaut' );
+$mnp = mxlm_mn_post( array( 'frueh' => array( array( 'n' => 'Magnesium', 'v' => '2,5' ), array( 'n' => 'Zink', 'v' => 1 ), array( 'n' => 'Fremd', 'v' => 3 ) ) ), array( 'frueh' => array( 'Magnesium', 'Zink' ) ) );
+$ok( array( 'frueh' => array( 'Magnesium' => 2.5 ) ) === $mnp, 'Anzahl der Mittel wird nicht sauber gelesen' );
+$ms2 = mxlm_mittel_summe( array( 'mi_z' => array( 'frueh' => array( 'Magnesium' ) ), 'mi_n' => $mnp ), array( 'mi_inh' => array( 'Magnesium' => array( 'mg' => 100 ) ) ) ); $ok( 250.0 === (float) $ms2['mg'], 'Anzahl der Mittel wird nicht mitgerechnet' );
+$js = preg_replace( '~^<script>|</script>$~', '', trim( mxlm_js() ) ); file_put_contents( sys_get_temp_dir() . '/mxlm-kopf.js', mxlm_kopf_js() ); exec( 'command -v node >/dev/null && node --check ' . escapeshellarg( sys_get_temp_dir() . '/mxlm-kopf.js' ) . ' 2>&1', $ok3, $ck3 ); $ok( 0 === $ck3, 'Lader-Skript hat einen Fehler: ' . implode( ' ', array_slice( (array) $ok3, 0, 2 ) ) ); $tmp = tempnam( sys_get_temp_dir(), 'mxlm' ) . '.js'; file_put_contents( $tmp, $js );
 exec( 'command -v node', $o1, $c1 ); if ( 0 === $c1 ) { exec( 'node --check ' . escapeshellarg( $tmp ) . ' 2>&1', $o2, $c2 ); $ok( 0 === $c2, 'JavaScript-Fehler: ' . implode( ' ', array_slice( (array) $o2, 0, 3 ) ) ); } unlink( $tmp );
 if ( $f ) { echo count( $f ) . " Fehler:\n - " . implode( "\n - ", array_slice( array_unique( $f ), 0, 15 ) ) . "\n"; exit( 1 ); }
 echo 'ALLES OK (Nährwerte, ' . count( $a ) . " Lebensmittel)\n";

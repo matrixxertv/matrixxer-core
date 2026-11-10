@@ -158,6 +158,7 @@ function mxsb_situationen() {
 		'sos' => array( 'Sofort runterkommen', '🆘', 'alarm' ),
 		'schnell' => array( 'In einer Minute', '⏱', '' ),
 		'atem' => array( 'Atmen', '🌬', 'atem' ),
+		'medi' => array( 'Geführte Meditationen', '🎧', '' ),
 		'kopf' => array( 'Gedankenkarussell stoppen', '🌀', 'gruebeln' ),
 		'koerper' => array( 'Anspannung aus dem Körper lösen', '💆', 'verspannt' ),
 		'schlaf' => array( 'Bereit für die Nacht', '🌙', 'schlaf' ),

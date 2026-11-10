@@ -1382,7 +1382,7 @@ function mxtb_mittel_html( $f, $s, $keys = null ) {
 		$sel = $mz[ $k ] ?? array(); $liste = array_values( array_unique( array_merge( mxtb_mittel_liste( $k, $s ), $sel ) ) );
 		$o .= '<div class="mxtb-mz"><div class="mxtb-mzh"><b>' . esc_html( $nm ) . '</b>' . ( $liste ? '<button type="button" class="mxtb-all">alle</button>' : '' )
 			. '</div>'
-			. ( $liste ? '<div class="mxtb-mzc">' . mxtb_chips_html( 'mz[' . $k . ']', $liste, $sel ) . '</div>' : '' )
+			. ( $liste ? '<div class="mxtb-mzc">' . mxtb_chips_html( 'mz[' . $k . ']', $liste, $sel ) . '</div>' : '' ) . mxlm_mn_html( $k, $sel, $f, $s )
 			. '<details class="mxtb-det"><summary>＋ Neu zu dieser Zeit</summary>' . mxtb_anderes_html( 'mz_an[' . $k . ']' ) . '</details></div>';
 	}
 	$alle_mi = array(); foreach ( array_keys( $zt ) as $k ) { $alle_mi = array_merge( $alle_mi, mxtb_mittel_liste( $k, $s ), (array) ( $mz[ $k ] ?? array() ) ); }
@@ -1608,7 +1608,7 @@ add_action( 'admin_post_mxtb_save', function () {
 			if ( $t ) { $mz[ $k ] = $t; $alle = array_merge( $alle, $t ); }
 			if ( $nw ) { $s['mzl'][ $k ] = array_slice( array_values( array_unique( array_merge( $liste, $nw ) ) ), 0, 60 ); }
 		}
-		if ( $mz ) { $x['f']['mi_z'] = $mz; $x['f']['mi_tags'] = array_values( array_unique( $alle ) ); }
+		if ( $mz ) { $x['f']['mi_z'] = $mz; $x['f']['mi_tags'] = array_values( array_unique( $alle ) ); $mn1 = mxlm_mn_post( $_POST['mzn'] ?? array(), $mz ); if ( $mn1 ) { $x['f']['mi_n'] = $mn1; } else { unset( $x['f']['mi_n'] ); } }
 	}
 	if ( mxtb_ein( 'sport', $s ) ) {
 		$spp = isset( $_POST['sp'] ) && is_array( $_POST['sp'] ) ? array_slice( $_POST['sp'], 0, 12, true ) : array(); $sm = array(); $sa = array(); $spn = array();

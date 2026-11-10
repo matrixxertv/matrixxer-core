@@ -139,15 +139,13 @@ function mxlm_zeile_html( $p, $i, $it ) {
 	$e = in_array( (string) ( $it['e'] ?? '' ), $u, true ) ? (string) $it['e'] : $u[0];
 	$g = (string) ( $it['g'] ?? 'xs' );
 	$b = $p . '[it][' . $i . ']';
-	$h = '<li class="mxlm-r" data-id="' . esc_attr( $id ) . '"><div class="a"><b>' . esc_html( (string) $it['n'] ) . '</b><span class="kc"></span><button type="button" class="mxlm-x" aria-label="Entfernen">×</button></div>'
-		. '<div class="b"><input type="number" inputmode="decimal" min="0" step="any" name="' . esc_attr( $b ) . '[m]" value="' . esc_attr( (string) ( $it['m'] ?? '' ) ) . '" placeholder="Menge"><select name="' . esc_attr( $b ) . '[e]">';
+	$h = '<li class="mxlm-r" data-id="' . esc_attr( $id ) . '"><b>' . esc_html( (string) $it['n'] ) . '</b><button type="button" class="mxlm-x" aria-label="Entfernen">×</button>'
+		. '<input type="number" inputmode="decimal" min="0" step="any" name="' . esc_attr( $b ) . '[m]" value="' . esc_attr( (string) ( $it['m'] ?? '' ) ) . '" placeholder="Menge" aria-label="Menge"><select name="' . esc_attr( $b ) . '[e]" aria-label="Einheit">';
 	foreach ( mxlm_einheiten() as $k => $l ) {
 		if ( in_array( $k, $u, true ) ) { $h .= '<option value="' . $k . '"' . ( $k === $e ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 	}
-	$h .= '</select><select name="' . esc_attr( $b ) . '[g]">';
-	foreach ( mxlm_gruppen() as $k => $l ) { $h .= '<option value="' . $k . '"' . ( $k === $g ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 
-	return $h . '</select></div><input type="hidden" name="' . esc_attr( $b ) . '[n]" value="' . esc_attr( (string) $it['n'] ) . '"><input type="hidden" name="' . esc_attr( $b ) . '[id]" value="' . esc_attr( $id ) . '"></li>';
+	return $h . '</select><span class="kc"></span><input type="hidden" name="' . esc_attr( $b ) . '[g]" value="' . esc_attr( $g ) . '"><input type="hidden" name="' . esc_attr( $b ) . '[n]" value="' . esc_attr( (string) $it['n'] ) . '"><input type="hidden" name="' . esc_attr( $b ) . '[id]" value="' . esc_attr( $id ) . '"></li>';
 }
 // Eingabe-Block einer Mahlzeit: Lebensmittel hinzufügen, Liste mit Menge, Summe, Vorlagen
 function mxlm_block_html( $p, $x, $vl ) {
@@ -172,9 +170,19 @@ function mxlm_vorlagen( $s = null ) {
 }
 // Einmal pro Seite: Suchliste, Daten für das Skript, Gestaltung und Skript
 function mxlm_kopf_html() {
-	static $da = false;
-	if ( $da ) { return ''; }
-	$da = true;
+	// Kleiner Lader in jedem Block: Die Ansicht wird mehrfach vorbereitet und nur ein Teil davon landet auf der Seite. Der Lader holt Daten, Gestaltung und Skript genau einmal nach.
+	return '<script>(function(){if(window.mxLMl)return;window.mxLMl=1;var s=document.createElement("script");s.src=' . wp_json_encode( admin_url( 'admin-ajax.php?action=mxlm_kopf' ) ) . ';document.head.appendChild(s)})();</script>';
+}
+// Antwort des Laders als Skript: Daten setzen, Suchliste und Gestaltung einfügen, Skript starten
+function mxlm_kopf_js() {
+	$h = mxlm_kopf_inhalt();
+	$js = '';
+	if ( preg_match_all( '~<script>(.*?)</script>~s', $h, $m ) ) { $js = implode( "\n", $m[1] ); }
+	$rest = preg_replace( '~<script>.*?</script>~s', '', $h );
+
+	return 'document.body.insertAdjacentHTML("beforeend",' . wp_json_encode( $rest ) . ");\n" . $js;
+}
+function mxlm_kopf_inhalt() {
 	$a = mxlm_alle();
 	$js = array();
 	$dl = '<datalist id="mxlm-dl">';
@@ -198,13 +206,17 @@ function mxlm_css() {
 .mxtb .mxlm-in input{min-height:48px;font-size:16px}
 .mxtb .mxlm-add{min-height:48px;padding:0;font-size:22px;line-height:1}
 .mxtb .mxlm-l{list-style:none;margin:0;padding:0}
-.mxtb .mxlm-r{margin:0 0 8px;padding:8px 10px;border:1px solid #e3ddf7;border-radius:14px;background:#faf8ff}
-.mxtb .mxlm-r .a{display:flex;align-items:center;gap:8px;margin:0 0 6px}
-.mxtb .mxlm-r .a b{flex:1;min-width:0;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}
-.mxtb .mxlm-r .kc{flex:0 0 auto;font-size:12.5px;color:#5b34d1;font-weight:700;white-space:nowrap}
-.mxtb .mxlm-x{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:0;background:#efe9ff;color:#4b2fd0;font-size:20px;line-height:1;cursor:pointer;padding:0}
-.mxtb .mxlm-r .b{display:grid;grid-template-columns:86px 100px minmax(0,1fr);gap:6px}
-.mxtb .mxlm-r .b input,.mxtb .mxlm-r .b select{min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:15px;padding:4px 8px}
+.mxtb .mxlm-r{display:grid;grid-template-columns:86px 116px minmax(0,1fr) 36px;gap:6px 8px;align-items:center;margin:0 0 8px;padding:8px 10px;border:1px solid #e3ddf7;border-radius:14px;background:#faf8ff;list-style:none}
+.mxtb .mxlm-r>b{grid-column:1/4;min-width:0;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}
+.mxtb .mxlm-r .kc{font-size:12.5px;color:#5b34d1;font-weight:700;text-align:right;grid-column:3/5}
+.mxtb .mxlm-x{width:36px;height:36px;border-radius:50%;border:0;background:#efe9ff;color:#4b2fd0;font-size:20px;line-height:1;cursor:pointer;padding:0;justify-self:end}
+.mxtb .mxlm-r>input[type=number],.mxtb .mxlm-r>select{min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:15px;padding:4px 8px;margin:0}
+@media (min-width:700px){.mxtb .mxlm-r{grid-template-columns:minmax(0,1fr) 96px 130px 170px 36px}.mxtb .mxlm-r>b{grid-column:1;grid-row:1}.mxtb .mxlm-r>input[type=number]{grid-column:2;grid-row:1}.mxtb .mxlm-r>select{grid-column:3;grid-row:1}.mxtb .mxlm-r .kc{grid-column:4;grid-row:1}.mxtb .mxlm-r .mxlm-x{grid-column:5;grid-row:1}.mxtb .mxlm-in{max-width:560px}.mxtb .mxlm-vl{max-width:560px}}
+.mxtb .mxlm-mn{margin:6px 0 0}
+.mxtb .mxlm-mn:empty{display:none}
+.mxtb .mxlm-mn label{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;align-items:center;margin:0 0 6px;font-size:14.5px}
+.mxtb .mxlm-mn input{min-height:42px;width:100%;box-sizing:border-box;font-size:15px;padding:4px 8px;margin:0}
+.mxtb .mxlm-mn p{margin:0 0 4px;font-size:13px;font-weight:700;color:#5b34d1}
 .mxtb .mxlm-sum{margin:2px 0 8px;font-weight:700;color:#2b1b6e}
 .mxtb .mxlm-sum:empty{display:none}
 .mxtb .mxlm-vl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -224,7 +236,7 @@ function mxlm_css() {
 .mxtb .mxlm-ii select,.mxtb .mxlm-ii input{min-height:44px;min-width:0;width:100%;box-sizing:border-box;font-size:15px;padding:4px 8px}
 .mxtb .mxlm-im{min-height:46px;width:100%;box-sizing:border-box;font-size:16px;margin:0 0 8px}
 .mxtb .mxlm-ib{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
-@media (max-width:420px){.mxtb .mxlm-r .b{grid-template-columns:72px 88px minmax(0,1fr)}.mxtb .mxlm-vl{grid-template-columns:1fr}}
+@media (max-width:420px){.mxtb .mxlm-vl{grid-template-columns:1fr}}
 </style>
 HTML;
 }
@@ -239,11 +251,10 @@ function norm(s){return String(s).toLowerCase().replace(/\s+/g," ").trim()}
 function find(n){n=norm(n);if(!n)return"";var k,a,i;for(k in DB){if(norm(DB[k][0])===n)return k}for(k in DB){a=DB[k][1]?String(DB[k][1]).split(","):[];for(i=0;i<a.length;i++){if(norm(a[i])===n)return k}}return""}
 function units(id){var u=id&&DB[id]?DB[id][3]:{st:1,po:1};return UO.filter(function(k){return k==="g"||k==="ml"||k==="el"||k==="tl"||u[k]})}
 function gramm(id,m,e){m=parseFloat(String(m).replace(",","."));if(!(m>0))return 0;if(e==="g"||e==="ml")return m;if(e==="el")return m*15;if(e==="tl")return m*5;var u=id&&DB[id]?DB[id][3]:{};return m*(u[e]||({st:50,sc:30,po:100,gl:200}[e]||0))}
-function row(p,it){var id=it.id&&DB[it.id]?it.id:"",us=units(id),e=it.e&&us.indexOf(it.e)>=0?it.e:us[0],g=it.g&&GL[it.g]?it.g:(id?DB[id][2]:"xs"),b=p+"[it][n"+(N++)+"]",k,
-h="<li class=\"mxlm-r\" data-id=\""+esc(id)+"\"><div class=\"a\"><b>"+esc(it.n)+"</b><span class=\"kc\"></span><button type=\"button\" class=\"mxlm-x\" aria-label=\"Entfernen\">×</button></div><div class=\"b\"><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\"any\" name=\""+b+"[m]\" value=\""+esc(it.m)+"\" placeholder=\"Menge\"><select name=\""+b+"[e]\">";
-us.forEach(function(u){h+="<option value=\""+u+"\""+(u===e?" selected":"")+">"+UL[u]+"</option>"});h+="</select><select name=\""+b+"[g]\">";
-for(k in GL){h+="<option value=\""+k+"\""+(k===g?" selected":"")+">"+esc(GL[k])+"</option>"}
-return h+"</select></div><input type=\"hidden\" name=\""+b+"[n]\" value=\""+esc(it.n)+"\"><input type=\"hidden\" name=\""+b+"[id]\" value=\""+esc(id)+"\"></li>"}
+function row(p,it){var id=it.id&&DB[it.id]?it.id:"",us=units(id),e=it.e&&us.indexOf(it.e)>=0?it.e:us[0],g=it.g&&GL[it.g]?it.g:(id?DB[id][2]:"xs"),b=p+"[it][n"+(N++)+"]",
+h="<li class=\"mxlm-r\" data-id=\""+esc(id)+"\"><b>"+esc(it.n)+"</b><button type=\"button\" class=\"mxlm-x\" aria-label=\"Entfernen\">×</button><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\"any\" name=\""+b+"[m]\" value=\""+esc(it.m)+"\" placeholder=\"Menge\" aria-label=\"Menge\"><select name=\""+b+"[e]\" aria-label=\"Einheit\">";
+us.forEach(function(u){h+="<option value=\""+u+"\""+(u===e?" selected":"")+">"+UL[u]+"</option>"});
+return h+"</select><span class=\"kc\"></span><input type=\"hidden\" name=\""+b+"[g]\" value=\""+g+"\"><input type=\"hidden\" name=\""+b+"[n]\" value=\""+esc(it.n)+"\"><input type=\"hidden\" name=\""+b+"[id]\" value=\""+esc(id)+"\"></li>"}
 function upd(box){var s=[0,0,0,0],oh=0,n=0;box.querySelectorAll(".mxlm-r").forEach(function(r){n++;var id=r.getAttribute("data-id"),m=r.querySelector("input[type=number]").value,e=r.querySelector("select").value,gr=gramm(id,m,e),kc=r.querySelector(".kc");
 if(id&&DB[id]&&gr>0){var v=DB[id][4],i;for(i=0;i<4;i++)s[i]+=(v[i]||0)*gr/100;kc.textContent=Math.round((v[0]||0)*gr/100)+" kcal"+(e==="g"||e==="ml"?"":" · "+Math.round(gr)+" g")}else{oh++;kc.textContent=id&&DB[id]?"Menge fehlt":"ohne Nährwerte"}});
 var o=box.querySelector(".mxlm-sum");if(o)o.textContent=n&&oh<n?("Diese Mahlzeit: "+Math.round(s[0])+" kcal · "+Math.round(s[1])+" g Eiweiß · "+Math.round(s[3])+" g Kohlenhydrate · "+Math.round(s[2])+" g Fett"+(oh?" ("+oh+" ohne Werte)":"")):""}
@@ -252,26 +263,29 @@ function post(f,cb){var d=new FormData(),k;for(k in f)d.append(k,f[k]);d.append(
 function neu(box){var inp=box.querySelector(".mxlm-n"),n=inp.value.trim().slice(0,60),bt=box.querySelector(".mxlm-add");if(!n)return;
 var fin=function(id){var u=id&&DB[id]?DB[id][3]:{},it={n:id?DB[id][0]:n,id:id,m:(u.st||u.sc||u.gl||u.po)?1:""},r=add(box,it);inp.value="";var m=r.querySelector("input[type=number]");if(m){m.focus();try{m.select()}catch(x){}}},id=find(n);
 if(id||!C.ki){fin(id);return}bt.disabled=true;bt.textContent="…";post({action:"mxlm_ki",name:n},function(d){bt.disabled=false;bt.textContent="＋";if(d&&d.id&&d.e){DB[d.id]=d.e;fin(d.id)}else fin("")})}
-function items(box){var o=[];box.querySelectorAll(".mxlm-r").forEach(function(r){var s=r.querySelectorAll("select");o.push({n:r.querySelector("b").textContent,id:r.getAttribute("data-id"),m:r.querySelector("input[type=number]").value,e:s[0].value,g:s[1].value})});return o}
+function items(box){var o=[];box.querySelectorAll(".mxlm-r").forEach(function(r){o.push({n:r.querySelector("b").textContent,id:r.getAttribute("data-id"),m:r.querySelector("input[type=number]").value,e:r.querySelector("select").value,g:r.querySelector("input[type=hidden]").value})});return o}
 function vlsync(){var h="<option value=\"\">⭐ Vorlage einfügen …</option>",k;for(k in VL)h+="<option value=\"+"+esc(k)+"\">"+esc(k)+"</option>";for(k in VL)h+="<option value=\"-"+esc(k)+"\">🗑 "+esc(k)+" löschen</option>";document.querySelectorAll(".mxlm-vs").forEach(function(s){s.innerHTML=h})}
+function mn(z){var o=z.querySelector(".mxlm-mn");if(!o)return;var k=o.getAttribute("data-k"),alt={},h="",i=0;o.querySelectorAll("label").forEach(function(l){alt[l.getAttribute("data-n")]=l.querySelector("input[type=number]").value});z.querySelectorAll(".mxtb-mzc input[type=checkbox]:checked").forEach(function(c){var n=c.value;if(!INH[n])return;h+="<label data-n=\""+esc(n)+"\"><span>"+esc(n)+"</span><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\"any\" name=\"mzn["+k+"]["+i+"][v]\" value=\""+esc(alt[n]||1)+"\" aria-label=\"Anzahl\"><input type=\"hidden\" name=\"mzn["+k+"]["+(i++)+"][n]\" value=\""+esc(n)+"\"></label>"});o.innerHTML=h?"<p>Wie viele habe ich genommen?</p>"+h:""}
+function mnall(){document.querySelectorAll(".mxtb-mz").forEach(mn)}
 function irow(k,v){var h="<div class=\"mxlm-ii\"><select>",x;for(x in ST)h+="<option value=\""+x+"\""+(x===k?" selected":"")+">"+esc(ST[x][0])+"</option>";return h+"</select><input type=\"number\" inputmode=\"decimal\" min=\"0\" step=\"any\" value=\""+esc(v)+"\" placeholder=\"Menge\"><span class=\"u\">"+esc(ST[k]?ST[k][1]:"")+"</span><button type=\"button\" class=\"mxlm-x mxlm-ix\" aria-label=\"Entfernen\">×</button></div>"}
-document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var box=t.closest(".mxlm"),w=t.closest(".mxlm-inh");
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var box=t.closest(".mxlm"),w=t.closest(".mxlm-inh");if(t.closest(".mxtb-all")){var za=t.closest(".mxtb-mz");setTimeout(function(){if(za)mn(za)},60)}
 if(box){if(t.closest(".mxlm-add")){e.preventDefault();neu(box)}
 else if(t.closest(".mxlm-x")){var r=t.closest(".mxlm-r");if(r){r.parentNode.removeChild(r);upd(box)}}
 else if(t.closest(".mxlm-vsave")){e.preventDefault();var it=items(box);if(!it.length){alert("Füge zuerst Lebensmittel hinzu.");return}var nm=prompt("Name der Vorlage, zum Beispiel Frühstück");if(!nm||!nm.trim())return;post({action:"mxlm_vl",name:nm.trim().slice(0,40),items:JSON.stringify(it)},function(d,er){if(d){VL=d.vl||{};vlsync();alert("Vorlage gespeichert.")}else alert(er||"Das hat nicht geklappt.")})}}
 else if(w){if(t.closest(".mxlm-iadd")){e.preventDefault();var first="";for(first in ST)break;w.querySelector(".mxlm-ir").insertAdjacentHTML("beforeend",irow(first,""))}
 else if(t.closest(".mxlm-ix")){var ir=t.closest(".mxlm-ii");ir.parentNode.removeChild(ir)}
 else if(t.closest(".mxlm-isave")){e.preventDefault();var mn=w.querySelector(".mxlm-im").value,msg=w.querySelector(".mxlm-imsg"),o={};if(!mn){msg.textContent="Wähle zuerst ein Mittel.";return}w.querySelectorAll(".mxlm-ii").forEach(function(r){var v=parseFloat(String(r.querySelector("input").value).replace(",","."));if(v>0)o[r.querySelector("select").value]=v});
-msg.textContent="Speichert …";post({action:"mxlm_inh",name:mn,w:JSON.stringify(o)},function(d,er){if(d){INH=d.inh||{};msg.textContent="✓ Gespeichert"}else msg.textContent=er||"Das hat nicht geklappt."})}}});
+msg.textContent="Speichert …";post({action:"mxlm_inh",name:mn,w:JSON.stringify(o)},function(d,er){if(d){INH=d.inh||{};msg.textContent="✓ Gespeichert";mnall()}else msg.textContent=er||"Das hat nicht geklappt."})}}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("mxlm-n")){e.preventDefault();var b=e.target.closest(".mxlm");if(b)neu(b)}});
 document.addEventListener("input",function(e){var t=e.target;if(!t.closest)return;var b=t.closest(".mxlm");if(b&&t.closest(".mxlm-r"))upd(b)});
 document.addEventListener("change",function(e){var t=e.target;if(!t.closest)return;var b=t.closest(".mxlm"),w=t.closest(".mxlm-inh");
+if(t.type==="checkbox"&&t.closest(".mxtb-mzc")){mn(t.closest(".mxtb-mz"));return}
 if(b&&t.classList.contains("mxlm-vs")){var v=t.value,nm=v.slice(1);t.value="";if(v.charAt(0)==="+"&&VL[nm]){VL[nm].forEach(function(it){add(b,it)})}else if(v.charAt(0)==="-"&&VL[nm]&&confirm("Vorlage „"+nm+"“ löschen?")){post({action:"mxlm_vl",name:nm,del:1},function(d){if(d){VL=d.vl||{};vlsync()}})}}
 else if(b&&t.closest(".mxlm-r"))upd(b);
 else if(w&&t.classList.contains("mxlm-im")){var R=w.querySelector(".mxlm-ir"),d=INH[t.value]||{},k,h="";for(k in d)h+=irow(k,d[k]);R.innerHTML=h;w.querySelector(".mxlm-imsg").textContent=""}
 else if(w&&t.closest(".mxlm-ii")&&t.tagName==="SELECT"){t.parentNode.querySelector(".u").textContent=ST[t.value]?ST[t.value][1]:""}});
 document.addEventListener("toggle",function(e){var t=e.target;if(!t.classList||!t.classList.contains("mxlm-tag")||!t.open)return;var o=t.querySelector(".mxlm-tb");o.innerHTML="<p class=\"mxk-small\">Lädt …</p>";var fm=t.closest("form"),fd=fm?fm.querySelector("input[name=d]"):null;post({action:"mxlm_tag",d:fd&&fd.value?fd.value:t.getAttribute("data-d")},function(d,er){o.innerHTML=d&&d.html?d.html:"<p class=\"mxk-small\">"+esc(er||"Das hat nicht geklappt.")+"</p>"})},true);
-function init(){document.querySelectorAll(".mxlm").forEach(upd)}if(document.readyState!=="loading")init();document.addEventListener("DOMContentLoaded",init);
+function init(){document.querySelectorAll(".mxlm").forEach(upd);mnall()}if(document.readyState!=="loading")init();document.addEventListener("DOMContentLoaded",init);
 })();</script>
 HTML;
 }
@@ -333,9 +347,10 @@ function mxlm_ki_lesen( $out, $name ) {
 function mxlm_mittel_summe( $f, $s ) {
 	$inh = isset( $s['mi_inh'] ) && is_array( $s['mi_inh'] ) ? $s['mi_inh'] : array();
 	$o = array();
-	foreach ( (array) ( $f['mi_z'] ?? array() ) as $l ) {
+	foreach ( (array) ( $f['mi_z'] ?? array() ) as $zk => $l ) {
 		foreach ( (array) $l as $n ) {
-			foreach ( (array) ( $inh[ (string) $n ] ?? array() ) as $k => $v ) { $o[ $k ] = ( $o[ $k ] ?? 0 ) + (float) $v; }
+			$anz = (float) ( $f['mi_n'][ $zk ][ (string) $n ] ?? 1 );
+			foreach ( (array) ( $inh[ (string) $n ] ?? array() ) as $k => $v ) { $o[ $k ] = ( $o[ $k ] ?? 0 ) + (float) $v * $anz; }
 		}
 	}
 
@@ -390,16 +405,53 @@ function mxlm_tag_html( $f, $s ) {
 function mxlm_tag_details( $d ) {
 	return '<details class="mxtb-det mxlm-tag" data-d="' . esc_attr( $d ) . '"><summary>📊 Nährwerte des Tages</summary><p class="mxk-small" style="margin:6px 0">Zeigt den gespeicherten Stand dieses Tages.</p><div class="mxlm-tb"></div></details>';
 }
+// Mittel: Anzahl je abgehaktem Mittel (nur für Mittel mit eingetragenen Inhaltsstoffen), das Skript hält die Liste aktuell
+function mxlm_mn_html( $zk, $sel, $f, $s ) {
+	$inh = isset( $s['mi_inh'] ) && is_array( $s['mi_inh'] ) ? $s['mi_inh'] : array();
+	$h = '';
+	$i = 0;
+	foreach ( (array) $sel as $n ) {
+		if ( empty( $inh[ (string) $n ] ) ) { continue; }
+		$v = (float) ( $f['mi_n'][ $zk ][ (string) $n ] ?? 1 );
+		$h .= '<label data-n="' . esc_attr( $n ) . '"><span>' . esc_html( $n ) . '</span><input type="number" inputmode="decimal" min="0" step="any" name="mzn[' . esc_attr( $zk ) . '][' . $i . '][v]" value="' . esc_attr( (string) $v ) . '" aria-label="Anzahl"><input type="hidden" name="mzn[' . esc_attr( $zk ) . '][' . $i++ . '][n]" value="' . esc_attr( $n ) . '"></label>';
+	}
+
+	return '<div class="mxlm-mn" data-k="' . esc_attr( $zk ) . '">' . ( '' !== $h ? '<p>Wie viele habe ich genommen?</p>' . $h : '' ) . '</div>';
+}
+// Anzahl aus dem Formular: Zeit => Name => Anzahl (nur was abgehakt ist und nicht 1 ist)
+function mxlm_mn_post( $roh, $mz ) {
+	$o = array();
+	foreach ( (array) $roh as $zk => $l ) {
+		$zk = sanitize_key( (string) $zk );
+		foreach ( array_slice( (array) $l, 0, 80 ) as $z ) {
+			if ( ! is_array( $z ) ) { continue; }
+			$n = sanitize_text_field( wp_unslash( (string) ( $z['n'] ?? '' ) ) );
+			$v = str_replace( ',', '.', trim( (string) wp_unslash( $z['v'] ?? '' ) ) );
+			if ( ! in_array( $n, (array) ( $mz[ $zk ] ?? array() ), true ) || ! is_numeric( $v ) ) { continue; }
+			$v = round( max( 0, min( 50, (float) $v ) ), 2 );
+			if ( 1.0 !== $v ) { $o[ $zk ][ $n ] = $v; }
+		}
+	}
+
+	return $o;
+}
 // Mittel: einmal eintragen, was in einer Einnahme steckt
 function mxlm_inh_html( $namen ) {
 	if ( ! $namen ) { return ''; }
-	$h = '<details class="mxtb-det mxlm-inh"><summary>🧪 Inhaltsstoffe meiner Mittel</summary><p class="mxk-small" style="margin:6px 0 8px">Trag einmal ein, was in einer Einnahme steckt (steht auf dem Etikett). Danach zählt jedes abgehakte Mittel bei den Nährwerten des Tages mit. Vitamin D: 1 µg = 40 IE.</p><select class="mxlm-im"><option value="">Mittel wählen …</option>';
+	$h = '<details class="mxtb-det mxlm-inh"><summary>🧪 Inhaltsstoffe meiner Mittel</summary><p class="mxk-small" style="margin:6px 0 8px">Trag einmal ein, was in <b>einer</b> Kapsel, Tablette oder Portion steckt (steht auf dem Etikett). Danach erscheint beim Abhaken ein Feld für die Anzahl, und das Mittel zählt bei den Nährwerten des Tages mit. Vitamin D: 1 µg = 40 IE.</p><select class="mxlm-im"><option value="">Mittel wählen …</option>';
 	foreach ( $namen as $n ) { $h .= '<option value="' . esc_attr( $n ) . '">' . esc_html( $n ) . '</option>'; }
 
 	return $h . '</select><div class="mxlm-ir"></div><div class="mxlm-ib"><button type="button" class="mxk-btn mxk-btn2 mxlm-iadd">＋ Stoff</button><button type="button" class="mxk-btn mxlm-isave">Speichern</button><span class="mxk-small mxlm-imsg"></span></div></details>';
 }
 
 if ( function_exists( 'add_action' ) ) {
+	add_action( 'wp_ajax_mxlm_kopf', function () {
+		if ( ! is_user_logged_in() ) { status_header( 403 ); exit; }
+		nocache_headers();
+		header( 'Content-Type: application/javascript; charset=utf-8' );
+		echo mxlm_kopf_js(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		exit;
+	} );
 	add_action( 'wp_ajax_mxlm_ki', function () {
 		check_ajax_referer( 'mxlm' );
 		if ( ! is_user_logged_in() ) { wp_send_json_error( 'Kein Zugriff.' ); }

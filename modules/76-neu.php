@@ -35,6 +35,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-10' => array(
+			array( 'neu', '<b>Ruhepol</b>: Die geführten Meditationen und der Meditations-Timer stehen jetzt auch in der Übungs-Bibliothek.' ),
 			array( 'neu', '<b>Logbuch Ernährung</b>: Trag jedes Lebensmittel einzeln mit Menge ein. Die Nährwerte, Vitamine und Mineralstoffe werden automatisch berechnet, mit Anteil am Tagesbedarf. Wiederkehrende Mahlzeiten speicherst du als Vorlage, und deine Mittel zählen mit, sobald du ihre Inhaltsstoffe einmal eingetragen hast.' ),
 			array( 'neu', '<b>Ruhepol</b>: Der Check fragt jetzt auch deine Körpersignale ab und zeigt dir deinen Ruhepol-Wert. Danach kannst du gleich deinen ersten Reset ausprobieren. Der Werkzeugkasten ist eine Übungs-Bibliothek mit Suche, Filtern und Reihen für jede Situation.' ),
 			array( 'neu', '<b>Ruhepol</b>: Dein Tag steht jetzt in Bildkacheln nach Bereichen, und im Reiter Fortschritt siehst du deinen Ruhepol-Wert, deine aktuelle und längste Serie und alle gemachten Übungen. Atem-Kacheln öffnen direkt die passende Atemübung.' ),
