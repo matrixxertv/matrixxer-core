@@ -54,7 +54,7 @@ function mxes_sup_zeile( $i, $n, $anz, $hat ) {
 	$tot = array_sum( $anz ); $b = 'sup[' . $i . ']'; $z = '';
 	foreach ( mxes_zeiten5() as $zk => $nm ) {
 		$v = (float) ( $anz[ $zk ] ?? 0 );
-		$z .= '<span class="mxes-z' . ( $v > 0 ? ' on' : '' ) . '" data-k="' . $zk . '" data-v="' . esc_attr( (string) $v ) . '"><small>' . $nm . '</small><span><button type="button" class="mxes-zm" aria-label="Eins weniger">−</button><b>' . esc_html( mxes_zahl( $v ) ) . '</b><button type="button" class="mxes-zp" aria-label="Eins mehr">+</button></span>'
+		$z .= '<span class="mxes-z' . ( $v > 0 ? ' on' : '' ) . ( fmod( $v, 1 ) ? ' kom' : '' ) . '" data-k="' . $zk . '" data-v="' . esc_attr( (string) $v ) . '"><small>' . $nm . '</small><span><button type="button" class="mxes-zm" aria-label="Eins weniger">−</button><b>' . esc_html( mxes_zahl( $v ) ) . '</b><button type="button" class="mxes-zp" aria-label="Eins mehr">+</button></span>'
 			. '<input type="hidden" name="' . esc_attr( $b . '[' . $zk . ']' ) . '" value="' . esc_attr( (string) $v ) . '"></span>';
 	}
 	return '<div class="mxes-p mxes-s' . ( $tot > 0 ? ' on' : '' ) . ( $hat ? ' hat' : '' ) . '" data-n="' . esc_attr( $n ) . '" data-v="' . esc_attr( (string) $tot ) . '">'
@@ -250,7 +250,7 @@ function mxes_css() {
 .mxtb .mxes-z>span{display:flex;align-items:center;justify-content:space-between}
 .mxtb .mxes-z b{font-size:16px;font-weight:800;color:#b3abd1;min-width:14px;text-align:center}.mxtb .mxes-z.on b{color:#3a2594}
 .mxtb .mxes-p .mxes-zm,.mxtb .mxes-p .mxes-zp{flex:0 0 auto;width:17px;height:32px;font-size:17px;overflow:hidden;font-weight:700;border-radius:8px!important;display:inline-flex;align-items:center;justify-content:center}
-.mxtb .mxes-z:not(.on) .mxes-zm{display:none}.mxtb .mxes-z:not(.on)>span{justify-content:center;gap:4px}@media (min-width:700px){.mxtb .mxes-p .mxes-zm,.mxtb .mxes-p .mxes-zp{width:26px}}
+.mxtb .mxes-z.kom b{font-size:13.5px;letter-spacing:-.3px}.mxtb .mxes-z:not(.on) .mxes-zm{display:none}.mxtb .mxes-z:not(.on)>span{justify-content:center;gap:4px}@media (min-width:700px){.mxtb .mxes-p .mxes-zm,.mxtb .mxes-p .mxes-zp{width:26px}}
 .mxtb .mxes-weg{display:block;margin:8px auto 0;border:0;background:none;color:#a33;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 @media (min-width:700px){.mxtb .mxes-p.mxes-s{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,460px);gap:12px;align-items:center}.mxtb .mxes-s .mxes-pn{margin-bottom:0!important}}
 .mxtb .mxes-ml+.mxes-mi{margin-top:10px;padding-top:10px;border-top:1px dashed #e3ddf7}
@@ -319,7 +319,7 @@ w.querySelectorAll("input[name],select[name],textarea[name]").forEach(function(e
 fd.append("action","mxes_save");fd.append("d",di&&di.value?di.value:w.getAttribute("data-d"));fd.append("_ajax_nonce",C.n);
 var fin=function(ok,d){emB=false;emSt(ok?"✓ Gespeichert":"⚠ Nicht gespeichert, bitte unten auf Speichern tippen");if(ok){w.querySelectorAll(".mxes-an").forEach(function(a){a.value=""});var tb=w.querySelector(".mxes-nw .mxlm-tb");if(tb&&d&&d.html)tb.innerHTML=d.html}if(emA){emA=false;emSave()}};
 fetch(C.u,{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){fin(!!(j&&j.success),j?j.data:null)}).catch(function(){fin(false)})}
-function emZs(z,v){v=Math.max(0,Math.min(50,v));z.setAttribute("data-v",v);z.classList.toggle("on",v>0);z.querySelector("b").textContent=emF(v);z.querySelector("input").value=v;var p=z.closest(".mxes-s"),t=0;p.querySelectorAll(".mxes-z").forEach(function(y){t+=parseFloat(y.getAttribute("data-v"))||0});p.setAttribute("data-v",t);p.classList.toggle("on",t>0)}
+function emZs(z,v){v=Math.max(0,Math.min(50,v));z.setAttribute("data-v",v);z.classList.toggle("on",v>0);z.querySelector("b").textContent=emF(v);z.classList.toggle("kom",v%1!==0);z.querySelector("input").value=v;var p=z.closest(".mxes-s"),t=0;p.querySelectorAll(".mxes-z").forEach(function(y){t+=parseFloat(y.getAttribute("data-v"))||0});p.setAttribute("data-v",t);p.classList.toggle("on",t>0)}
 function emSet(p,v){if(p.classList.contains("mxes-s")){if(v<=0)p.querySelectorAll(".mxes-z").forEach(function(y){emZs(y,0)});return}v=Math.max(0,Math.min(50,v));p.setAttribute("data-v",v);p.classList.toggle("on",v>0);p.querySelector(".mxes-pv").textContent=emF(v||1);p.querySelectorAll("input").forEach(function(i){i.disabled=!(v>0)});var h=p.querySelector("input[name$=\"[v]\"]");if(h)h.value=v||1}
 function emPill(zk,n){var i="x"+(emN++),b="mzn["+zk+"]["+i+"]";return "<div class=\"mxes-p on\" data-n=\""+esc(n)+"\" data-v=\"1\"><button type=\"button\" class=\"mxes-pn\"><b>"+esc(n)+"</b><small class=\"mxes-pi\"></small></button><span class=\"mxes-pz\"><button type=\"button\" class=\"mxes-pm\" aria-label=\"Eins weniger\">−</button><b class=\"mxes-pv\">1</b><button type=\"button\" class=\"mxes-pp\" aria-label=\"Eins mehr\">＋</button></span><input type=\"hidden\" name=\"mz["+zk+"][]\" value=\""+esc(n)+"\"><input type=\"hidden\" name=\""+b+"[n]\" value=\""+esc(n)+"\"><input type=\"hidden\" name=\""+b+"[v]\" value=\"1\"></div>"}
 function emNeu(inp){if(!inp||!inp.parentNode)return;var n=inp.value.replace(/[,;\n]/g," ").trim().slice(0,40),mi=inp.closest(".mxes-mi"),bt=mi.querySelector(".mxes-neu");inp.parentNode.removeChild(inp);bt.hidden=false;if(!n)return;var da=null;mi.querySelectorAll(".mxes-p").forEach(function(p){if(p.getAttribute("data-n").toLowerCase()===n.toLowerCase())da=p});
@@ -342,7 +342,7 @@ var tbb=t.closest(".mxes-tabs button");if(tbb){e.preventDefault();emTab(w,tbb.ge
 if(t.closest(".mxes-bdb")){e.preventDefault();emTab(w,"ich");return}
 if(t.closest(".mxes-bsave")){e.preventDefault();emBd(w);return}
 if(t.closest(".mxes-sh")){if(t.classList.contains("mxes-sh")||t.closest(".mxes-shx")){emZu()}else if(t.closest(".mxes-aus")){if(emP)emSet(emP,0);emZu();emTag();emPlan()}else if(t.closest(".mxes-split")){if(emP)emTeilen(emP.getAttribute("data-n"),t.closest(".mxes-sh").querySelector(".mxlm-imsg"))}else if(t.closest(".mxes-weg")){if(emP&&emP.classList.contains("mxes-s")&&confirm("„"+emP.getAttribute("data-n")+"“ aus deiner Liste löschen?")){emP.parentNode.removeChild(emP);emZu();emTag();emPlan()}}return}
-var zz=t.closest(".mxes-z");if(zz){e.preventDefault();var zv=parseFloat(zz.getAttribute("data-v"))||0;emZs(zz,t.closest(".mxes-zm")?zv-1:zv+1);emTag();emPlan();return}
+var zz=t.closest(".mxes-z");if(zz){e.preventDefault();var zv=parseFloat(zz.getAttribute("data-v"))||0;emZs(zz,t.closest(".mxes-zm")?zv-.5:(zv>0?zv+.5:1));emTag();emPlan();return}
 if(p&&p.classList.contains("mxes-s")){e.preventDefault();if(t.closest(".mxes-pn"))emSheet(p);return}
 if(p){e.preventDefault();var v2=parseFloat(p.getAttribute("data-v"))||0;if(t.closest(".mxes-pm"))emSet(p,v2-1);else if(t.closest(".mxes-pp"))emSet(p,v2+1);else if(v2>0){emSheet(p);return}else emSet(p,1);emTag();emPlan();return}
 if(t.closest(".mxes-all")){var ps=t.closest(".mxes-mi").querySelectorAll(".mxes-p"),alle=true;ps.forEach(function(x){if(!x.classList.contains("on"))alle=false});ps.forEach(function(x){if(alle)emSet(x,0);else if(!x.classList.contains("on"))emSet(x,1)});emTag();emPlan();return}
