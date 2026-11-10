@@ -4,6 +4,7 @@
    Daten liegen als User-Meta (mxtb_e = Einträge nach Datum, mxtb_s = Einstellungen), nur der eigene Nutzer sieht sie. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once dirname( __DIR__ ) . '/includes/naehrwerte.php';
+require_once dirname( __DIR__ ) . '/includes/essen-mittel.php';
 
 function mxtb_ok() { return is_user_logged_in(); } // Logbuch: fuer alle angemeldeten Mitglieder, jede Person sieht nur ihre eigenen Eintraege
 function mxtb_url( $a = array() ) { return mxco_url( array_merge( array( 'ansicht' => 'privat' ), $a ) ); }
@@ -87,7 +88,7 @@ function mxtb_zeiten() {
 	return array( 'vorfrueh' => 'Vor dem Frühstück', 'frueh' => 'Frühstück', 'zw1' => 'Zwischendurch (vormittags)', 'mittag' => 'Mittag',
 		'zw2' => 'Zwischendurch (nachmittags)', 'abendbrot' => 'Abendbrot', 'abends' => 'Abends', 'nacht' => 'Nachts' );
 }
-function mxtb_mahlzeiten() { return array( 'Mahlzeit 1', 'Mahlzeit 2', 'Mahlzeit 3', 'Snack' ); }
+function mxtb_mahlzeiten() { return array( 'Frühstück', 'Mittag', 'Abendbrot', 'Snack' ); }
 function mxtb_phasen() {
 	return array( 'periode' => 'Periode', 'vor' => 'Vor dem Eisprung', 'eisprung' => 'Rund um den Eisprung', 'nach1' => 'Kurz nach dem Eisprung',
 		'nach2' => 'Mitte der zweiten Zyklushälfte', 'vorper' => 'Kurz vor der Periode' );
@@ -950,6 +951,17 @@ function mxtb_sec_praxis( $f, $s, $d, $x ) {
 		mxtb_hat_daten( 'praxis', $x, $s, $d ) );
 }
 // Inhalt einer Karte: morgen, mittag, abend, ganz (alles in einem) oder daily (nur Tägliche Praxis)
+// Essen & Mittel in einem Bereich (includes/essen-mittel.php). Angezeigt wird nur die Fassung für den ganzen Tag, die anderen Tageszeiten liefern nur, ob etwas eingetragen ist.
+function mxtb_sec_em( $f, $s, $sl, $d ) {
+	$ern = mxtb_ein( 'ernaehrung', $s ); $mit = mxtb_ein( 'mittel', $s ) && $s['mz'];
+	$n = $ern ? mxtb_n_slot( $f, 'ern_m', $sl, 'mittag' ) : 0; $nm = 0;
+	if ( $mit ) { foreach ( array_keys( mxtb_zeiten() ) as $zk ) { if ( 'ganz' === $sl || mxtb_mittel_heim( $zk ) === $sl ) { $nm += count( (array) ( $f['mi_z'][ $zk ] ?? array() ) ); } } }
+	if ( 'ganz' !== $sl ) { return array( '', (bool) ( $n || $nm ) ); }
+	$zus = implode( ' · ', array_filter( array( $n ? ( 1 === $n ? '1 Mahlzeit' : $n . ' Mahlzeiten' ) : '', $nm ? $nm . ' Mittel' : '' ), 'strlen' ) );
+	$in = mxem_html( $f, $s, $d );
+	if ( $ern ) { $def = mxtb_bausteine()['ernaehrung'][3]; $in .= mxtb_feld_html( 'ern_fasten', 'wahl', 'Intermittierendes Fasten', mxtb_liste( 'ern_fasten', $def['ern_fasten'][2] ), $f['ern_fasten'] ?? null ); }
+	return array( mxtb_abschn( $ern && $mit ? '🍽️ Essen &amp; Mittel' : ( $ern ? '🥗 Ernährung' : '💊 Mittel' ), $in, $zus ), (bool) ( $n || $nm ) );
+}
 function mxtb_pane_parts( $sl, $d, $x, $s ) {
 	$f = (array) ( $x['f'] ?? array() ); $r = array();
 	if ( 'daily' === $sl ) {
@@ -962,9 +974,9 @@ function mxtb_pane_parts( $sl, $d, $x, $s ) {
 		if ( mxtb_ein( 'beziehung', $s ) ) { $r['bez'] = mxtb_sec_bez( $f, $s, $sl ); }
 		if ( mxtb_ein( 'koerper', $s ) ) { $r['koerper'] = mxtb_sec_koerper( $f, $s, $sl ); }
 		if ( mxtb_ein( 'dank', $s ) ) { $r['dank'] = mxtb_sec_dank( $f, $sl ); }
-		if ( mxtb_ein( 'ernaehrung', $s ) ) { $r['ern'] = mxtb_sec_ern( $f, $s, $sl ); }
+		$em_e = mxtb_ein( 'ernaehrung', $s ); $em_m = mxtb_ein( 'mittel', $s ) && $s['mz'];
+		if ( $em_e || $em_m ) { $r[ $em_e ? 'ern' : 'mittel' ] = mxtb_sec_em( $f, $s, $sl, $d ); }
 		if ( mxtb_ein( 'sport', $s ) ) { $r['sport'] = mxtb_sec_sport( $f, $s, $sl ); }
-		if ( mxtb_ein( 'mittel', $s ) && $s['mz'] ) { $r['mittel'] = mxtb_sec_mittel( $f, $s, $sl ); }
 		if ( mxtb_ein( 'praxis', $s ) && 'ganz' === $sl ) { $r['praxis'] = mxtb_sec_praxis( $f, $s, $d, $x ); }
 		if ( in_array( $sl, array( 'abend', 'ganz' ), true ) ) {
 			foreach ( $s['eigene'] as $ei ) {
@@ -1424,6 +1436,100 @@ function mxtb_liste_erweitern( &$s, $key, $aktuell, $neu ) {
 	$s['l'][ $key ] = array_slice( array_values( array_unique( array_merge( $aktuell, $neu ) ) ), 0, 200 );
 }
 
+// Mahlzeiten und Mittel aus dem Formular lesen: gemeinsam genutzt vom Speichern des ganzen Tages und vom selbsttätigen Speichern in „Essen & Mittel“
+function mxtb_save_ern( &$x, &$s, $fe ) {
+	if ( mxtb_ein( 'ernaehrung', $s ) ) {
+		$liste = $fe['ern_tags'][2] ?? array(); $m = array(); $alle = array(); $leer = true; $nw = array(); $lr = mxtb_liste( 'ern_reakt',
+			$fe['ern_reakt'][2] ?? array() ); $nwr = array(); $alle_r = array();
+		$mlp = isset( $_POST['ml'] ) && is_array( $_POST['ml'] ) ? array_slice( $_POST['ml'], 0, 40, true ) : array();
+		$zahl = function ( $v, $mx ) {
+			$v = str_replace( ',', '.', trim( (string) wp_unslash( $v ) ) ); if ( '' === $v || ! is_numeric( $v ) ) {
+				return '';
+			}
+			$v = round( max( 0, min( $mx, (float) $v ) ), 1 ); return $v > 0 ? $v : '';
+		};
+		$nm_k = array(); $sn = 0;
+		foreach ( $mlp as $z ) {
+			if ( ! is_array( $z ) ) { continue; } $k = max( 0, min( 3, (int) ( $z['k'] ?? 0 ) ) );
+			$tx = mb_substr( mxtb_post_text( $z['tx'] ?? '' ), 0, 300 ); $an = mxtb_liste_aus_text( wp_unslash( $z['an'] ?? '' ), 6 ); $t = array();
+			foreach ( $an as $w ) { if ( ! in_array( $w, $liste, true ) ) { $liste[] = $w; $nw[] = $w; } }
+			foreach ( (array) ( $z['t'] ?? array() ) as $r ) {
+				$r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $liste, true ) && ! in_array( $r, $t, true ) ) {
+					$t[] = $r;
+				}
+			}
+			foreach ( $an as $w ) { if ( ! in_array( $w, $t, true ) ) { $t[] = $w; } }
+			$ran = mxtb_liste_aus_text( wp_unslash( $z['ran'] ?? '' ), 6 ); $rr = array();
+			foreach ( $ran as $w ) { if ( ! in_array( $w, $lr, true ) ) { $lr[] = $w; $nwr[] = $w; } }
+			foreach ( (array) ( $z['r'] ?? array() ) as $r ) {
+				$r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $lr, true ) && ! in_array( $r, $rr, true ) ) {
+					$rr[] = $r;
+				}
+			}
+			foreach ( $ran as $w ) { if ( ! in_array( $w, $rr, true ) ) { $rr[] = $w; } }
+			$it = array( 'k' => $k, 'tx' => $tx, 't' => $t, 'r' => $rr, 'z' => in_array( $z['z'] ?? '', array( 'morgen', 'mittag', 'abend' ),
+				true ) ? $z['z'] : mxtb_k_slot( $k ) );
+			foreach ( array( 'kc' => 9999, 'kh' => 999, 'ep' => 999, 'fe' => 999 ) as $nk => $mx ) {
+				$nv = $zahl( $z[ $nk ] ?? '', $mx ); if ( '' !== $nv ) {
+					$it[ $nk ] = $nv;
+				}
+			}
+			$lmi = mxlm_post_items( $z['it'] ?? array() );
+			if ( $lmi ) {
+				$it['it'] = $lmi; $ia = array();
+				foreach ( $lmi as $li1 ) { if ( ! in_array( $li1['n'], (array) ( $it[ $li1['g'] ] ?? array() ), true ) ) { $it[ $li1['g'] ][] = mb_substr( $li1['n'], 0, 40 ); } $ia[] = $li1['n']; }
+				$it['tx'] = mb_substr( implode( ', ', array_unique( $ia ) ), 0, 300 );
+			} elseif ( 3 !== $k ) {
+				$ia = array(); foreach ( array( 'xp', 'xk', 'xu', 'xf', 'xs' ) as $nk ) {
+					$li = mxtb_liste_aus_text( wp_unslash( $z[ $nk ] ?? '' ), 12 ); if ( $li ) {
+						$it[ $nk ] = $li; $ia = array_merge( $ia, $li );
+					}
+				}
+				if ( $ia ) {
+					$it['tx'] = mb_substr( implode( ', ', $ia ), 0, 300 );
+				}
+			}
+			// Gesamttext aus den Gruppen für Verlauf und Export
+			if ( '' === $it['tx'] && ! $t && ! $rr && count( $it ) <= 5 ) { continue; }
+			$leer = false; $m[] = $it; $alle = array_merge( $alle, $t ); $alle_r = array_merge( $alle_r, $rr );
+			if ( 3 === $k ) { $sn++; } else { $nm_k[] = 1; }
+		}
+		if ( ! $leer ) {
+			$x['f']['ern_m'] = $m; $alle = array_values( array_unique( $alle ) ); if ( $alle ) {
+				$x['f']['ern_tags'] = $alle;
+			}
+			$alle_r = array_values( array_unique( $alle_r ) ); if ( $alle_r ) {
+				$x['f']['ern_reakt'] = $alle_r;
+			}
+			$na = min( 3, count( $nm_k ) ); if ( $na > 0 ) { $x['f']['ern_anz'] = 1 === $na ? '1 Mahlzeit' : $na . ' Mahlzeiten'; }
+			$x['f']['ern_snack'] = 0 === $sn ? 'Keine Snacks' : ( 1 === $sn ? '1 Snack' : ( 2 === $sn ? '2 Snacks' : '3 oder mehr Snacks' ) );
+		}
+		if ( $nw ) { mxtb_liste_erweitern( $s, 'ern_tags', $fe['ern_tags'][2] ?? array(), $nw ); }
+		if ( $nwr ) { mxtb_liste_erweitern( $s, 'ern_reakt', $fe['ern_reakt'][2] ?? array(), $nwr ); }
+	}
+}
+function mxtb_save_mittel( &$x, &$s, $x_alt ) {
+	if ( mxtb_ein( 'mittel', $s ) && $s['mz'] ) {
+		$mz = array(); $alle = array();
+		foreach ( mxtb_zeiten() as $k => $nm ) {
+			if ( ! in_array( $k, $s['mz'], true ) ) { continue; }
+			$liste = mxtb_mittel_liste( $k, $s ); $an = mxtb_liste_aus_text( wp_unslash( $_POST['mz_an'][ $k ] ?? '' ), 6 ); $t = array(); $nw = array();
+			foreach ( $an as $w ) { if ( ! in_array( $w, $liste, true ) ) { $nw[] = $w; } }
+			$gueltig = array_merge( $liste, $nw );
+			foreach ( (array) ( $_POST['mz'][ $k ] ?? array() ) as $r ) {
+				$r = sanitize_text_field( wp_unslash( $r ) ); if ( ! in_array( $r, $t, true ) && ( in_array( $r, $gueltig, true ) || in_array( $r,
+					(array) ( $x_alt[ $k ] ?? array() ), true ) ) ) {
+					$t[] = $r;
+				}
+			}
+			foreach ( $an as $w ) { if ( ! in_array( $w, $t, true ) ) { $t[] = $w; } }
+			if ( $t ) { $mz[ $k ] = $t; $alle = array_merge( $alle, $t ); }
+			if ( $nw ) { $s['mzl'][ $k ] = array_slice( array_values( array_unique( array_merge( $liste, $nw ) ) ), 0, 60 ); }
+		}
+		if ( $mz ) { $x['f']['mi_z'] = $mz; $x['f']['mi_tags'] = array_values( array_unique( $alle ) ); $mn1 = mxlm_mn_post( $_POST['mzn'] ?? array(), $mz ); if ( $mn1 ) { $x['f']['mi_n'] = $mn1; } else { unset( $x['f']['mi_n'] ); } }
+	}
+}
+
 add_action( 'admin_post_mxtb_save', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $d = mxtb_datum( $_POST['d'] ?? '' ); $fe = mxtb_felder( $s );
 	$x = array( 'st' => mxtb_wert( $_POST['st'] ?? 0 ), 'en' => mxtb_wert( $_POST['en'] ?? 0 ), 'tx' => '', 'f' => array(), 'ts' => current_time( 'timestamp' ) );
@@ -1521,95 +1627,9 @@ add_action( 'admin_post_mxtb_save', function () {
 		}
 	}
 	// Mahlzeiten (je Zeile Text und Stichworte), abgeleitet: Stichworte des Tages
-	if ( mxtb_ein( 'ernaehrung', $s ) ) {
-		$liste = $fe['ern_tags'][2] ?? array(); $m = array(); $alle = array(); $leer = true; $nw = array(); $lr = mxtb_liste( 'ern_reakt',
-			$fe['ern_reakt'][2] ?? array() ); $nwr = array(); $alle_r = array();
-		$mlp = isset( $_POST['ml'] ) && is_array( $_POST['ml'] ) ? array_slice( $_POST['ml'], 0, 40, true ) : array();
-		$zahl = function ( $v, $mx ) {
-			$v = str_replace( ',', '.', trim( (string) wp_unslash( $v ) ) ); if ( '' === $v || ! is_numeric( $v ) ) {
-				return '';
-			}
-			$v = round( max( 0, min( $mx, (float) $v ) ), 1 ); return $v > 0 ? $v : '';
-		};
-		$nm_k = array(); $sn = 0;
-		foreach ( $mlp as $z ) {
-			if ( ! is_array( $z ) ) { continue; } $k = max( 0, min( 3, (int) ( $z['k'] ?? 0 ) ) );
-			$tx = mb_substr( mxtb_post_text( $z['tx'] ?? '' ), 0, 300 ); $an = mxtb_liste_aus_text( wp_unslash( $z['an'] ?? '' ), 6 ); $t = array();
-			foreach ( $an as $w ) { if ( ! in_array( $w, $liste, true ) ) { $liste[] = $w; $nw[] = $w; } }
-			foreach ( (array) ( $z['t'] ?? array() ) as $r ) {
-				$r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $liste, true ) && ! in_array( $r, $t, true ) ) {
-					$t[] = $r;
-				}
-			}
-			foreach ( $an as $w ) { if ( ! in_array( $w, $t, true ) ) { $t[] = $w; } }
-			$ran = mxtb_liste_aus_text( wp_unslash( $z['ran'] ?? '' ), 6 ); $rr = array();
-			foreach ( $ran as $w ) { if ( ! in_array( $w, $lr, true ) ) { $lr[] = $w; $nwr[] = $w; } }
-			foreach ( (array) ( $z['r'] ?? array() ) as $r ) {
-				$r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $lr, true ) && ! in_array( $r, $rr, true ) ) {
-					$rr[] = $r;
-				}
-			}
-			foreach ( $ran as $w ) { if ( ! in_array( $w, $rr, true ) ) { $rr[] = $w; } }
-			$it = array( 'k' => $k, 'tx' => $tx, 't' => $t, 'r' => $rr, 'z' => in_array( $z['z'] ?? '', array( 'morgen', 'mittag', 'abend' ),
-				true ) ? $z['z'] : mxtb_k_slot( $k ) );
-			foreach ( array( 'kc' => 9999, 'kh' => 999, 'ep' => 999, 'fe' => 999 ) as $nk => $mx ) {
-				$nv = $zahl( $z[ $nk ] ?? '', $mx ); if ( '' !== $nv ) {
-					$it[ $nk ] = $nv;
-				}
-			}
-			$lmi = mxlm_post_items( $z['it'] ?? array() );
-			if ( $lmi ) {
-				$it['it'] = $lmi; $ia = array();
-				foreach ( $lmi as $li1 ) { if ( ! in_array( $li1['n'], (array) ( $it[ $li1['g'] ] ?? array() ), true ) ) { $it[ $li1['g'] ][] = mb_substr( $li1['n'], 0, 40 ); } $ia[] = $li1['n']; }
-				$it['tx'] = mb_substr( implode( ', ', array_unique( $ia ) ), 0, 300 );
-			} elseif ( 3 !== $k ) {
-				$ia = array(); foreach ( array( 'xp', 'xk', 'xu', 'xf', 'xs' ) as $nk ) {
-					$li = mxtb_liste_aus_text( wp_unslash( $z[ $nk ] ?? '' ), 12 ); if ( $li ) {
-						$it[ $nk ] = $li; $ia = array_merge( $ia, $li );
-					}
-				}
-				if ( $ia ) {
-					$it['tx'] = mb_substr( implode( ', ', $ia ), 0, 300 );
-				}
-			}
-			// Gesamttext aus den Gruppen für Verlauf und Export
-			if ( '' === $it['tx'] && ! $t && ! $rr && count( $it ) <= 5 ) { continue; }
-			$leer = false; $m[] = $it; $alle = array_merge( $alle, $t ); $alle_r = array_merge( $alle_r, $rr );
-			if ( 3 === $k ) { $sn++; } else { $nm_k[] = 1; }
-		}
-		if ( ! $leer ) {
-			$x['f']['ern_m'] = $m; $alle = array_values( array_unique( $alle ) ); if ( $alle ) {
-				$x['f']['ern_tags'] = $alle;
-			}
-			$alle_r = array_values( array_unique( $alle_r ) ); if ( $alle_r ) {
-				$x['f']['ern_reakt'] = $alle_r;
-			}
-			$na = min( 3, count( $nm_k ) ); if ( $na > 0 ) { $x['f']['ern_anz'] = 1 === $na ? '1 Mahlzeit' : $na . ' Mahlzeiten'; }
-			$x['f']['ern_snack'] = 0 === $sn ? 'Keine Snacks' : ( 1 === $sn ? '1 Snack' : ( 2 === $sn ? '2 Snacks' : '3 oder mehr Snacks' ) );
-		}
-		if ( $nw ) { mxtb_liste_erweitern( $s, 'ern_tags', $fe['ern_tags'][2] ?? array(), $nw ); }
-		if ( $nwr ) { mxtb_liste_erweitern( $s, 'ern_reakt', $fe['ern_reakt'][2] ?? array(), $nwr ); }
-	}
-	// Nahrungsergänzungen je Einnahmezeit (jede Zeit hat ihre eigene Liste), abgeleitet: alle Mittel des Tages
-	if ( mxtb_ein( 'mittel', $s ) && $s['mz'] ) {
-		$mz = array(); $alle = array();
-		foreach ( mxtb_zeiten() as $k => $nm ) {
-			if ( ! in_array( $k, $s['mz'], true ) ) { continue; }
-			$liste = mxtb_mittel_liste( $k, $s ); $an = mxtb_liste_aus_text( wp_unslash( $_POST['mz_an'][ $k ] ?? '' ), 6 ); $t = array(); $nw = array();
-			foreach ( $an as $w ) { if ( ! in_array( $w, $liste, true ) ) { $nw[] = $w; } }
-			$gueltig = array_merge( $liste, $nw );
-			foreach ( (array) ( $_POST['mz'][ $k ] ?? array() ) as $r ) {
-				$r = sanitize_text_field( wp_unslash( $r ) ); if ( ! in_array( $r, $t, true ) && ( in_array( $r, $gueltig, true ) || in_array( $r,
-					(array) ( $x_alt[ $k ] ?? array() ), true ) ) ) {
-					$t[] = $r;
-				}
-			}
-			foreach ( $an as $w ) { if ( ! in_array( $w, $t, true ) ) { $t[] = $w; } }
-			if ( $t ) { $mz[ $k ] = $t; $alle = array_merge( $alle, $t ); }
-			if ( $nw ) { $s['mzl'][ $k ] = array_slice( array_values( array_unique( array_merge( $liste, $nw ) ) ), 0, 60 ); }
-		}
-		if ( $mz ) { $x['f']['mi_z'] = $mz; $x['f']['mi_tags'] = array_values( array_unique( $alle ) ); $mn1 = mxlm_mn_post( $_POST['mzn'] ?? array(), $mz ); if ( $mn1 ) { $x['f']['mi_n'] = $mn1; } else { unset( $x['f']['mi_n'] ); } }
-	}
+	mxtb_save_ern( $x, $s, $fe );
+	// Nahrungsergänzungen je Einnahmezeit
+	mxtb_save_mittel( $x, $s, $x_alt );
 	if ( mxtb_ein( 'sport', $s ) ) {
 		$spp = isset( $_POST['sp'] ) && is_array( $_POST['sp'] ) ? array_slice( $_POST['sp'], 0, 12, true ) : array(); $sm = array(); $sa = array(); $spn = array();
 		$zl = function ( $v, $mx ) {
