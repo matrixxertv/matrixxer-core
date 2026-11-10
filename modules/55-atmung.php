@@ -24,6 +24,8 @@ function mxat_prog() {
 			'Die Atempause bleibt in jeder Runde gleich, nur die Erholung dazwischen wird kürzer. So steigt der CO2-Spiegel von Runde zu Runde etwas höher, und dein Körper gewöhnt sich daran, ohne dass du kämpfen musst. Mit der Zeit löst CO2 weniger schnell Atemnot aus, du wirst ruhiger und dein BOLT-Wert steigt meist. Am besten 3 bis 4 Mal pro Woche, nicht täglich.' ),
 		'resi'    => array( 'Impuls und Erholung', 'Stressresilienz trainieren: 5 Minuten gleichmäßig atmen, dann 3 Mal ein kleiner Stressreiz (Atempause) mit sofortiger Erholung durch den doppelten Seufzer-Atem, am Ende 2 Minuten nachspüren. Dauer etwa 11 Minuten.', true,
 			'Resilienz heißt, nach Stress schnell wieder herunterzufahren. Du setzt dem Körper einen kleinen, kontrollierten Reiz (die Atempause) und übst gleich danach die Erholung: zwei Einatemzüge und ein langes Ausatmen beruhigen das Nervensystem besonders schnell. Dieses Herunterfahren trainierst du hier, und es steht dir später im Alltag zur Verfügung. Die ruhige Basisatmung zu Beginn senkt außerdem das Grundniveau der Anspannung.' ),
+		'box'    => array( 'Box-Atmung 4-4-4-4', 'Vier gleich lange Seiten wie bei einem Quadrat: 4 Sekunden ein, 4 Sekunden halten, 4 Sekunden aus, 4 Sekunden halten. 18 Runden, etwa 5 Minuten.', false,
+			'Die Box-Atmung (Box Breathing) nutzen viele, um in angespannten Momenten ruhig und klar zu bleiben. Der gleichmäßige Rhythmus mit den beiden kurzen Pausen beruhigt den Puls, sammelt die Gedanken und hilft, wieder bei dir anzukommen. Gut vor Gesprächen, bei Aufregung, zwischendurch am Schreibtisch und zum Fokussieren. Sind dir 4 Sekunden Halten zu lang, halte kürzer.' ),
 		'herz'    => array( 'Herzkohärenz', '5,5 Sekunden ein, 5,5 Sekunden aus, ohne Pausen (rund 5 bis 6 Atemzüge pro Minute). Wähle 5 oder 10 Minuten. Lege die Hand aufs Herz und halte ein warmes, dankbares Gefühl. Wirkt beruhigend und stärkt die Stressresistenz.', false,
 			'Bei etwa 5 bis 6 Atemzügen pro Minute schwingen Atmung, Herzschlag und Blutdruck besonders gut zusammen (Resonanzatmung). Dadurch steigt die Herzratenvariabilität, ein Zeichen für ein flexibles Nervensystem. Das beruhigt, hilft beim Loslassen von Anspannung und beim Einschlafen. Die Hand aufs Herz und ein warmes, dankbares Gefühl (Herzkohärenz nach HeartMath) unterstützen das. 5 Sekunden oder 6 Sekunden ein und aus wirken genauso gut. Gern 1 bis 3 Mal täglich.' ),
 		'sofort'  => array( 'Soforthilfe 1 Minute', 'Der doppelte Seufzer-Atem: zwei Einatemzüge durch die Nase, langes Ausatmen. Der schnellste bekannte Atemweg, um akuten Stress zu senken. Dauer etwa 1 Minute.', false,
@@ -196,7 +198,7 @@ function mxat_html( $uid ) {
 				'stufen2' => array( '&#129692;', '12 kleine Stufen, 3 bis 30 s anhalten.', 'ca. 12 Min.' ), 'stufen3' => array( '&#128257;', 'Jede Stufe zweimal, 3 bis 30 s anhalten.', 'ca. 20 Min.' ),
 				'co2' => array( '&#128200;', '8 Runden, die Erholung wird kürzer.', 'ca. 14 Min.' ),
 				'sofort' => array( '&#9889;', 'Doppelter Seufzer-Atem. Senkt akuten Stress schnell.', 'ca. 1 Min.' ), 'aktiv' => array( '&#9728;&#65039;', 'Sanft wach werden: 3 Runden zügig atmen.', 'ca. 3 Min.' ),
-				'zwerch' => array( '&#127880;', 'Bauchatmung lernen, die Basis für alles.', 'ca. 3 Min.' ), 'wechsel' => array( '&#9775;&#65039;', 'Links und rechts im Wechsel. Gleicht aus.', 'ca. 3 Min.' ),
+				'box' => array( '&#128306;', '4 s ein, halten, aus, halten. Macht ruhig und klar.', 'ca. 5 Min.' ), 'zwerch' => array( '&#127880;', 'Bauchatmung lernen, die Basis für alles.', 'ca. 3 Min.' ), 'wechsel' => array( '&#9775;&#65039;', 'Links und rechts im Wechsel. Gleicht aus.', 'ca. 3 Min.' ),
 				'e478' => array( '&#128564;', '4 s ein, 7 s halten, 8 s aus. Zum Einschlafen.', 'ca. 2,5 Min.' ), 'summen' => array( '&#128029;', 'Beim Ausatmen summen. Beruhigt sofort.', 'ca. 2 Min.' ),
 			);
 			$z = $kz[ $k ] ?? array( '&#127807;', '', '' ); $meta = $z[2] . ( $p[2] && $best ? ' · Rekord ' . $best . ' s' : '' );
@@ -217,7 +219,7 @@ function mxat_html( $uid ) {
 		. '<p class="mxk-small"><b>Wozu ist das?</b> ' . esc_html( mxat_prog()['stufen'][3] ) . '</p><p class="mxk-small mxat-warn">&#127807; Der Atem wird angehalten. Wird dir schwindelig oder unwohl, hör bitte auf und atme ruhig normal weiter.</p></div></div>';
 	$gruppen = array(
 		array( '&#9889; Schnell wirken', 'Sofort ruhiger oder wacher', '#fdf0f3', '#f3c9d3', '#c23a5a', array( 'sofort', 'aktiv' ) ),
-		array( '&#127807; Beruhigen', 'Zum Runterkommen und Loslassen', '#eaf6f1', '#bfe3d3', '#1f8a5b', array( 'zwerch', 's46', 's483', 'wechsel' ) ),
+		array( '&#127807; Beruhigen', 'Zum Runterkommen und Loslassen', '#eaf6f1', '#bfe3d3', '#1f8a5b', array( 'zwerch', 's46', 's483', 'box', 'wechsel' ) ),
 		array( '&#127769; Einschlafen', 'Zur Ruhe kommen und gut schlafen', '#eeeafb', '#d3c9f0', '#5b34d1', array( 'e478', 'summen' ) ),
 		array( '&#128737;&#65039; Stressresilienz', 'Ruhig bleiben und schnell wieder herunterfahren', '#fff3e3', '#f3d9b0', '#c9731a', array( 'herz', 'resi' ) ),
 		array( '&#128168; CO2-Toleranz und Atempause', 'Atem anhalten und CO2 besser vertragen', '#eaf0ff', '#c5d4f7', '#3a5bd0', array( 's48', 'stufen', 'co2' ) ),
@@ -235,11 +237,11 @@ function mxat_html( $uid ) {
 	$js = <<<'JS'
 (function(){var root=document.getElementById("mxat");if(!root)return;
 var $=function(i){return document.getElementById(i)},ball=$("mxat-ball"),wort=$("mxat-wort"),zahl=$("mxat-zahl"),info=$("mxat-info"),weiter=$("mxat-weiter"),ende=$("mxat-ende"),go=$("mxat-go"),nochmal=$("mxat-nochmal"),lastP=null,vorP=null,pbtn=$("mxat-pause"),erg=$("mxat-erg");
-var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3",co2:"CO2-Treppe",resi:"Impuls und Erholung",herz:"Herzkohärenz",sofort:"Soforthilfe 1 Minute",aktiv:"Wach-Atmung",zwerch:"Zwerchfell-Atmung",wechsel:"Wechselatmung",e478:"Einschlafen 4-7-8",summen:"Summen-Atmung",bolt:"BOLT-Messung (Kontrollpause)"};
+var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3",co2:"CO2-Treppe",resi:"Impuls und Erholung",herz:"Herzkohärenz",sofort:"Soforthilfe 1 Minute",aktiv:"Wach-Atmung",zwerch:"Zwerchfell-Atmung",wechsel:"Wechselatmung",e478:"Einschlafen 4-7-8",summen:"Summen-Atmung",box:"Box-Atmung 4-4-4-4",bolt:"BOLT-Messung (Kontrollpause)"};
 var CREST=[90,80,70,60,50,45,40,30];
 function co2H(){var b=parseInt(root.getAttribute("data-bolt"),10)||0;return b?Math.max(8,Math.min(45,Math.round(b*.75))):15}
 function mxDauer(){var r=document.querySelector("input[name=mxat-dauer]:checked");return r&&r.value==="10"?10:5}
-var QB={co2:1,resi:1,herz:1,sofort:1,aktiv:1,zwerch:1,wechsel:1,e478:1,summen:1};
+var QB={co2:1,resi:1,herz:1,sofort:1,aktiv:1,zwerch:1,wechsel:1,e478:1,summen:1,box:1};
 function mx_offen(p){return p==="s48"||p==="bolt"||p==="resi"}
 var NIV={stufen:"Einstieg",stufen2:"Aufbau",stufen3:"Intensiv"};
 function istStufen(p){return p==="stufen"||p==="stufen2"||p==="stufen3"}
@@ -299,6 +301,9 @@ function mx_nextPhase(){var p=S.prog,q=S.queue;
   }
   else if(p==="e478"){ if(S.built)return null; S.built=1;
    for(var a=0;a<8;a++){q.push({t:"ein",d:4,s:"Runde "+(a+1)+" von 8",h:"Leise durch die Nase einatmen. Die Zunge liegt hinter den oberen Schneidezähnen."},{t:"halt",d:7,s:"Runde "+(a+1)+" von 8",h:"Atem sanft anhalten, ohne Druck. Wird es zu lang, halte kürzer und behalte das Verhältnis."},{t:"aus",d:8,s:"Runde "+(a+1)+" von 8",h:"Lang und leise durch den Mund ausatmen, wie ein sanftes Rauschen."})}
+  }
+  else if(p==="box"){ if(S.built)return null; S.built=1;
+   for(var a=0;a<18;a++){var bs="Runde "+(a+1)+" von 18";q.push({t:"ein",d:4,s:bs,h:"Ruhig durch die Nase einatmen."},{t:"halt",d:4,s:bs,h:"Luft sanft halten, ohne Druck."},{t:"aus",d:4,s:bs,h:"Langsam und gleichmäßig ausatmen."},{t:"halt",d:4,w:"Pause",s:bs,h:"Kurz leer bleiben, ganz entspannt."})}
   }
   else if(p==="summen"){ if(S.built)return null; S.built=1;
    for(var a=0;a<10;a++){q.push({t:"ein",d:4,s:"Runde "+(a+1)+" von 10",h:"Durch die Nase einatmen."},{t:"aus",d:8,w:"Summen",s:"Runde "+(a+1)+" von 10",h:"<b>Mund geschlossen, beim Ausatmen summen.</b> Spüre die Schwingung im Gesicht und im Kopf."})}

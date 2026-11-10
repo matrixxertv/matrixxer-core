@@ -35,6 +35,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-10' => array(
+			array( 'neu', '<b>Atemübungen</b>: Neu ist die Box-Atmung 4-4-4-4 (ein, halten, aus, halten). Sie macht ruhig und klar und steht auch in Ruhepol bei den Atemübungen.' ),
 			array( 'neu', '<b>Ruhepol</b>: Die geführten Meditationen und der Meditations-Timer stehen jetzt auch in der Übungs-Bibliothek.' ),
 			array( 'neu', '<b>Logbuch Essen &amp; Supplemente</b>: Ernährung und Supplemente stehen jetzt in einem Bereich. Trag jedes Lebensmittel mit Menge ein und tippe deine Supplemente an, die Anzahl stellst du mit Plus und Minus ein. Alles speichert von selbst, und oben siehst du sofort Kalorien, Eiweiß, Kohlenhydrate und Fett. Die Tabelle darunter zeigt Vitamine und Mineralstoffe mit Anteil am Tagesbedarf, getrennt nach Essen und Supplementen.' ),
 			array( 'neu', '<b>Ruhepol</b>: Der Check fragt jetzt auch deine Körpersignale ab und zeigt dir deinen Ruhepol-Wert. Danach kannst du gleich deinen ersten Reset ausprobieren. Der Werkzeugkasten ist eine Übungs-Bibliothek mit Suche, Filtern und Reihen für jede Situation.' ),

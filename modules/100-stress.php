@@ -902,7 +902,7 @@ function mxst_ziel_ki( $f ) {
 // ---------------------------------------------------------------------------
 // Dauer der Atemübungen in Minuten (Schätzung) für das Zeitbudget
 function mxst_atem_min() {
-	return array( 's46' => 4, 's483' => 5, 'herz' => 5, 'summen' => 2, 'e478' => 3, 'wechsel' => 3, 'zwerch' => 3, 'aktiv' => 3, 'bolt' => 2, 's48' => 6, 'stufen' => 8, 'stufen2' => 10, 'stufen3' => 20, 'co2' => 14, 'resi' => 11, 'sofort' => 1 );
+	return array( 's46' => 4, 's483' => 5, 'box' => 5, 'herz' => 5, 'summen' => 2, 'e478' => 3, 'wechsel' => 3, 'zwerch' => 3, 'aktiv' => 3, 'bolt' => 2, 's48' => 6, 'stufen' => 8, 'stufen2' => 10, 'stufen3' => 20, 'co2' => 14, 'resi' => 11, 'sofort' => 1 );
 }
 
 function mxst_atem_tag_min( $slots ) {
@@ -1997,7 +1997,7 @@ function mxst_wz_html( $d ) {
 		$at = array();
 		$bi = mxst_bilder();
 		foreach ( (array) mxat_prog() as $k => $a ) {
-			if ( in_array( $k, array( 'sofort', 's46', 's483', 'herz', 'zwerch', 'wechsel', 'e478', 'summen' ), true ) && ! empty( $a[0] ) ) {
+			if ( in_array( $k, array( 'sofort', 's46', 's483', 'box', 'herz', 'zwerch', 'wechsel', 'e478', 'summen' ), true ) && ! empty( $a[0] ) ) {
 				$at[] = '<a class="mxst-uk bg-at1' . ( isset( $bi['at1'] ) ? ' hat' : '' ) . '" style="--c:#1f8fb5" href="' . esc_url( mxst_atem_url( (string) $k ) ) . '"><em>Atemball</em><span>🌬</span><b>' . esc_html( wp_strip_all_tags( (string) $a[0] ) ) . '</b><small>geführt mit Atemball</small></a>';
 			}
 		}
@@ -2179,7 +2179,7 @@ function mxst_filter_namen() {
 }
 
 function mxst_atem_kurz() {
-	return array( 's46' => 'Ruhig 4-6', 's483' => '4-8-3', 's48' => 'Atempause', 'stufen' => 'Stufen 1', 'stufen2' => 'Stufen 2', 'stufen3' => 'Stufen 3', 'co2' => 'CO2-Treppe', 'bolt' => 'BOLT-Test', 'resi' => 'Impuls & Erholung', 'herz' => 'Herzkohärenz', 'aktiv' => 'Wach-Atmung', 'zwerch' => 'Bauchatmung', 'wechsel' => 'Wechselatmung', 'e478' => '4-7-8', 'summen' => 'Summen' );
+	return array( 's46' => 'Ruhig 4-6', 's483' => '4-8-3', 'box' => 'Box 4-4-4-4', 's48' => 'Atempause', 'stufen' => 'Stufen 1', 'stufen2' => 'Stufen 2', 'stufen3' => 'Stufen 3', 'co2' => 'CO2-Treppe', 'bolt' => 'BOLT-Test', 'resi' => 'Impuls & Erholung', 'herz' => 'Herzkohärenz', 'aktiv' => 'Wach-Atmung', 'zwerch' => 'Bauchatmung', 'wechsel' => 'Wechselatmung', 'e478' => '4-7-8', 'summen' => 'Summen' );
 }
 
 // Atem-Wochenplan als kleine Tabelle (7 Tage x morgens/mittags/abends) für eine Woche

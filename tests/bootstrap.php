@@ -59,7 +59,7 @@ function wp_send_json_error( $d = null ) { $e = new MxtStop( 'fehler' ); $e->pay
 // Atem-Modul (nur die Namen, die Ruhepol braucht)
 function mxat_prog() {
 	$o = array();
-	foreach ( array( 's46', 's483', 'herz', 'summen', 'e478', 'wechsel', 'zwerch', 'aktiv', 'bolt', 's48', 'stufen', 'stufen2', 'stufen3', 'co2', 'resi', 'sofort' ) as $k ) { $o[ $k ] = array( 'Atem ' . $k ); }
+	foreach ( array( 's46', 's483', 'box', 'herz', 'summen', 'e478', 'wechsel', 'zwerch', 'aktiv', 'bolt', 's48', 'stufen', 'stufen2', 'stufen3', 'co2', 'resi', 'sofort' ) as $k ) { $o[ $k ] = array( 'Atem ' . $k ); }
 	return $o;
 }
 function mxat_stufen_empf( $u ) { return 'stufen'; }
