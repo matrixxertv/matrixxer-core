@@ -36,6 +36,7 @@ function mxnw_liste() {
 	return array(
 		'2026-11-10' => array(
 			array( 'neu', '<b>Academy</b>: Die komplette Wissensbibliothek ist jetzt für alle in der Community frei, nicht mehr nur im Portal.' ),
+			array( 'neu', '<b>Ruhepol zum Ausprobieren</b>: Mach den Stress-Check und sieh deinen persönlichen Plan mit Ziel und erstem Tag. Die Notbremse ist für alle frei, der ganze 4-Wochen-Plan gehört zum Portal.' ),
 		),
 		'2026-11-09' => array(
 			array( 'neu', '<b>Eigener Zähler</b>: Auf der Startseite legst du einen Zähler mit eigenem Namen, Symbol und Tagesziel an, oder du spiegelst einen Logbuch-Zähler wie Powermoves.' ),

@@ -13,9 +13,26 @@ require_once dirname( __DIR__ ) . '/data/stress-bibliothek.php';
 require_once dirname( __DIR__ ) . '/data/stress-bereiche.php';
 require_once dirname( __DIR__ ) . '/data/stress-nerven.php';
 
+// Ruhepol: Vorschau (Check, Ergebnis, Woche 1, Notbremse) sieht jedes angemeldete Mitglied
 function mxst_sichtbar() {
+	return is_user_logged_in();
+}
+// Voller Zugang (Plan, Tagesansicht, Werkzeugkasten, Verlauf): Admin-Person und alle mit Portal-Zugang (Kauf)
+function mxst_voll() {
 	return is_user_logged_in() && ( function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang( 'stress' ) : current_user_can( 'manage_options' ) );
-} // Ruhepol: Admin-Person und alle mit Portal-Zugang (Kauf)
+}
+// Wohin der Kaufen-Button führt (später anpassbar: Option mxst_kauf_url oder Filter)
+function mxst_kauf_url() {
+	$u = (string) get_option( 'mxst_kauf_url', '' );
+	if ( '' === $u && function_exists( 'mxp_produkt_woo' ) && 'publish' === get_post_status( mxp_produkt_woo() ) ) {
+		$u = (string) get_permalink( mxp_produkt_woo() );
+	}
+	if ( '' === $u ) {
+		$u = home_url( '/produkt/matrixxer-portal-spirituelle-entwicklung/' );
+	}
+
+	return (string) apply_filters( 'mxst_kauf_url', $u );
+}
 // Entfernte Powermoves (nicht fordernd genug) werden in bestehenden Plänen durch passende neue ersetzt
 function mxst_pm_ersatz() {
 	return array( 'pm_sitz_schulter' => 'pm_sitz_knie', 'pm_sitz_dreh' => 'pm_sitz_pump', 'pm_sitz_arme' => 'pm_sitz_kreuz', 'pm_oeffnen' => 'pm_klatsch', 'pm_ruecken' => 'pm_stepjack', 'pm_zehen' => 'pm_stepjack', 'pm_armkreis' => 'pm_kreuz_jack', 'pm_schuetteln' => 'pm_marsch', 'pm_planke' => 'pm_tempohocke' );
@@ -1117,7 +1134,7 @@ function mxst_satz( $d, $art, $datum ) {
 
 // Kachel für die Übersicht: 'strip' = in der Zählerreihe (zwei Plätze breit), 'spalte' = unter der Wochenchallenge
 function mxst_kachel( $uid, $form = 'strip' ) {
-	if ( ! $uid || ! mxst_sichtbar() ) {
+	if ( ! $uid || ! mxst_voll() ) {
 		return '';
 	}
 	static $css = false;
@@ -1215,7 +1232,7 @@ function mxst_zeilen( $uid, $d, $datum = null ) {
 
 // "Heute für dich": Stand des Tages
 add_filter( 'mxht_items', function ( $o, $uid ) {
-	if ( ! mxst_sichtbar() || get_current_user_id() !== (int) $uid ) {
+	if ( ! mxst_voll() || get_current_user_id() !== (int) $uid ) {
 		return $o;
 	}
 	$d = mxst_daten( $uid );
@@ -1865,11 +1882,62 @@ function mxst_nachziehen( $uid, $d ) {
 	return $d;
 }
 
+// Vorschau für Mitglieder ohne Portal: Ergebnis, Ziel, erster Tag, Rest gesperrt, Kaufen-Button, Notbremse frei
+function mxst_vorschau_html( $uid, $d ) {
+	$p = (array) $d['plan'];
+	$B = mxsb_bereiche();
+	$W = mxsb_wochen()[0];
+	$h = '<div class="mxst-card mxst-hero"><h3>🧘 Dein Ruhepol-Plan ist bereit</h3><p style="margin:0 0 8px;font-size:16px"><b>' . esc_html( (string) ( $p['ziel'] ?? '' ) ) . '</b></p><div style="display:flex;flex-wrap:wrap;gap:6px">';
+	foreach ( (array) ( $p['areas'] ?? array() ) as $bk ) {
+		if ( isset( $B[ $bk ] ) ) {
+			$h .= '<span style="background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:14px">' . esc_html( $B[ $bk ][1] . ' ' . $B[ $bk ][0] ) . '</span>';
+		}
+	}
+	$h .= '</div></div>';
+	$z = mxst_zeilen( $uid, $d, (string) ( $d['start_d'] ?? mxst_heute() ) );
+	$bn = array( 'm' => '🌅 Morgens', 't' => '☀️ Tagsüber', 'a' => '🌙 Abends' );
+	$h .= '<div class="mxst-card"><h3>Woche 1 · ' . esc_html( $W[0] ) . '</h3><p class="mxst-m2" style="margin:-4px 0 8px">' . esc_html( $W[1] ) . '</p><p style="margin:0 0 6px"><b>So sieht dein erster Tag aus:</b></p>';
+	foreach ( $bn as $b => $nm ) {
+		if ( empty( $z['bl'][ $b ] ) ) {
+			continue;
+		}
+		$h .= '<p style="margin:8px 0 2px"><b>' . $nm . '</b></p><ul style="margin:0 0 0 18px;padding:0;line-height:1.5">';
+		foreach ( $z['bl'][ $b ] as $r ) {
+			$h .= '<li>' . esc_html( (string) $r['ex'][1] ) . '</li>';
+		}
+		$h .= '</ul>';
+	}
+	$h .= '</div>';
+	$h .= '<div class="mxst-card"><h3>🔒 Das steckt im ganzen Plan</h3><ul style="margin:0 0 12px 18px;padding:0;line-height:1.6"><li>Alle 4 Wochen, Tag für Tag, mit Abhaken</li><li>Atem-Wochenplan und Atemtraining</li><li>Werkzeugkasten mit allen Übungen</li><li>Wochen-Check, Verlauf und automatische Anpassung deines Plans</li></ul><a class="mxst-btn" style="text-decoration:none" href="' . esc_url( mxst_kauf_url() ) . '">🔓 Kompletten Ruhepol-Plan freischalten</a></div>';
+	$h .= '<div class="mxst-card"><h3>🆘 Notbremse: wenn es gerade zu viel ist</h3>';
+	foreach ( mxsb_notbremse() as $n ) {
+		$h .= '<div class="mxst-nbk"><b>' . esc_html( $n[0] ) . ' · ' . esc_html( $n[1] ) . '</b><ol style="margin:6px 0 6px 20px;padding:0;line-height:1.45">';
+		foreach ( $n[2] as $st ) {
+			$h .= '<li>' . esc_html( $st ) . '</li>';
+		}
+		$h .= '</ol><a class="mxst-sb" href="' . esc_url( mxst_atem_url() ) . '">Atemübung öffnen ›</a></div>';
+	}
+	$h .= '</div><div class="mxst-card"><button type="button" class="mxst-sb" data-a="neu">Check noch einmal machen</button></div>';
+
+	return $h;
+}
+
 function mxst_inner( $uid ) {
-	$d = mxst_nachziehen( $uid, mxst_daten( $uid ) );
+	$d = mxst_daten( $uid );
+	if ( mxst_voll() && ! empty( $d['vorschau'] ) ) { // frisch gekauft: Plan startet jetzt, der Check bleibt erhalten
+		$d['start'] = time();
+		$d['start_d'] = mxst_heute();
+		unset( $d['vorschau'] );
+		mxst_speichern( $uid, $d );
+	}
+	if ( ! mxst_voll() ) {
+		return mxst_plan_ok( $d ) ? mxst_vorschau_html( $uid, $d ) : mxst_intro_html() . mxst_form_html();
+	}
+	$d = mxst_nachziehen( $uid, $d );
 	if ( ! mxst_plan_ok( $d ) ) {
 		return mxst_intro_html() . mxst_form_html();
 	}
+
 	$p = $d['plan'];
 	$heute = mxst_heute();
 	$nr = mxst_woche_nr( $d );
@@ -2023,6 +2091,9 @@ add_action( 'wp_ajax_mxst', function () {
 	$d = mxst_daten( $uid );
 	$do = sanitize_key( wp_unslash( $_POST['do'] ?? '' ) );
 	$heute = mxst_heute();
+	if ( ! mxst_voll() && ! in_array( $do, array( 'plan', 'neu' ), true ) ) {
+		wp_send_json_error( 'Das gehört zum vollen Ruhepol im Portal.' );
+	}
 	if ( 'panel' === $do ) { // ein großes Teil nachladen (Werkzeugkasten, Mein Plan)
 		wp_send_json_success( array( 'html' => mxst_panel_html( $uid, mxst_nachziehen( $uid, $d ), sanitize_key( wp_unslash( $_POST['p'] ?? '' ) ) ) ) );
 	}
@@ -2067,13 +2138,16 @@ add_action( 'wp_ajax_mxst', function () {
 			wp_send_json_error( 'Bitte beantworte alle 5 Fragen.' );
 		}
 		update_user_meta( $uid, 'mxst_laeuft', time() );
-		$ziel = mxst_ziel_ki( $f );
+		$ziel = mxst_voll() ? mxst_ziel_ki( $f ) : ''; // Vorschau ohne KI: fester Zieltext, keine Kosten
 		$plan = mxst_plan_bauen( $f, $ziel );
 		delete_user_meta( $uid, 'mxst_laeuft' );
 		$alt = $d;
 		$d = array( 'f' => $f, 'plan' => $plan, 'start' => time(), 'start_d' => $heute, 'wk' => array( 0 => array( 'p' => $pp, 'r' => mxst_r_lesen( $f['bereiche'], $f ) ) ), 'mom' => array(), 'wt' => array(), 'done' => array(), 'pm' => array(), 'ers' => array(), 'atem_ent' => array() );
 		if ( ! empty( $alt['frueher'] ) ) {
 			$d['frueher'] = $alt['frueher'];
+		}
+		if ( ! mxst_voll() ) {
+			$d['vorschau'] = 1;
 		}
 		mxst_speichern( $uid, $d );
 	} elseif ( ! mxst_plan_ok( $d ) ) {

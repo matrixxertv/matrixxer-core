@@ -523,7 +523,7 @@ function mxp_start_html() {
 		$h .= '' !== $x[1] ? '<a class="mxp-sat ' . $x[4] . '" style="' . $st . '" href="' . esc_url( $x[1] ) . '">' . $in . '</a>' : '<div class="mxp-sat lock ' . $x[4] . '" style="' . $st . '">' . $in . '</div>';
 	}
 	$h .= '</div><div class="mxp-pl">';
-	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() && function_exists( 'mxst_url' ) ) { $h .= '<a href="' . esc_url( mxst_url() ) . '">&#129496; Ruhepol</a>'; }
+	if ( function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ) { $h .= '<a href="' . esc_url( mxst_url() ) . '">&#129496; Ruhepol</a>'; }
 	return $h . '</div>';
 }
 

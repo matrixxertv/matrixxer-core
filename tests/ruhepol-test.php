@@ -189,6 +189,32 @@ if ( 0 === $c_node ) {
 	pruefe( 0 === $c_js, 'JavaScript-Fehler: ' . implode( ' ', array_slice( (array) $o_js, 0, 3 ) ) );
 }
 
+// Vorschau für Mitglieder ohne Portal: Plan ohne KI, nur Vorschau und Notbremse, alles andere gesperrt
+if ( ! function_exists( 'mxp_hat_zugang' ) ) { function mxp_hat_zugang( $k = '' ) { return ! empty( $GLOBALS['MXT_VOLL'] ); } }
+if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $t, $v ) { return $v; } }
+if ( ! function_exists( 'get_permalink' ) ) { function get_permalink( $i ) { return 'https://x/portal/'; } }
+if ( ! function_exists( 'home_url' ) ) { function home_url( $p = '' ) { return 'https://x' . $p; } }
+$GLOBALS['MXT_VOLL'] = false;
+$fp = $personen['buero_schlaf'];
+if ( $fp ) {
+	list( $r0, $d0 ) = neuer_nutzer( $fp );
+	pruefe( ! empty( $r0['success'] ), 'Vorschau: Plan konnte nicht erstellt werden' );
+	pruefe( ! empty( $d0['vorschau'] ), 'Vorschau: Markierung fehlt' );
+	$hv = (string) ( $r0['data']['html'] ?? '' );
+	pruefe( false !== strpos( $hv, 'Kompletten Ruhepol-Plan freischalten' ), 'Vorschau: Kaufen-Button fehlt' );
+	pruefe( false !== strpos( $hv, 'Notbremse' ), 'Vorschau: Notbremse fehlt' );
+	pruefe( false === strpos( $hv, 'data-a="done"' ), 'Vorschau: Abhaken darf nicht sichtbar sein' );
+	foreach ( array( 'done', 'pm', 'panel', 'wk' ) as $aktion ) {
+		$rx = mxt_call( $aktion, array( 'k' => 'm:x', 'p' => 'nv' ) );
+		pruefe( empty( $rx['success'] ), 'Vorschau: Aktion ' . $aktion . ' darf ohne Portal nicht gehen' );
+	}
+	$GLOBALS['MXT_VOLL'] = true;
+	$hf = mxst_inner( 1 );
+	$d1 = get_user_meta( 1, 'mxst', true );
+	pruefe( empty( $d1['vorschau'] ), 'Nach Kauf: Vorschau-Markierung bleibt stehen' );
+	pruefe( false !== strpos( $hf, 'Woche 1 von 4' ), 'Nach Kauf: voller Plan fehlt' );
+}
+
 if ( $fehler ) {
 	echo count( $fehler ) . " von $zahl Prüfungen fehlgeschlagen:\n - " . implode( "\n - ", array_unique( $fehler ) ) . "\n";
 	exit( 1 );
