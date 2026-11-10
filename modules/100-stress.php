@@ -1996,7 +1996,7 @@ function mxst_atem_raster( $uid, $d, $w ) {
 }
 
 function mxst_menu_html() {
-	return '<div class="mxst-menu"><button type="button" class="mxst-nbbtn" data-a="kt" data-t="nb">🆘 Notbremse: wenn es gerade zu viel ist</button><div class="mxst-kach k3 k4"><button type="button" class="hm on" data-a="kt" data-t="hm"><span>🏠</span><b>Heute</b><small>mein Tag</small></button><button type="button" class="nv" data-a="kt" data-t="nv"><span>🧰</span><b>Übungen</b><small>Werkzeugkasten</small></button><button type="button" class="ue" data-a="kt" data-t="sp"><span>📋</span><b>Mein Plan</b><small>4 Wochen</small></button><button type="button" class="wc" data-a="kt" data-t="wc"><span>📈</span><b>Fortschritt</b><small>Wochen-Check</small></button></div></div>';
+	return '<div class="mxst-menu"><button type="button" class="mxst-nbbtn" data-a="kt" data-t="nb">🆘 Notbremse: wenn es gerade zu viel ist</button><div class="mxst-kach k3 k4"><button type="button" class="hm on" data-a="kt" data-t="hm"><span>🏠</span><b>Heute</b><small>mein Tag</small></button><button type="button" class="nv" data-a="kt" data-t="nv"><span>🧰</span><b>Übungen</b><small>alle Übungen</small></button><button type="button" class="ue" data-a="kt" data-t="sp"><span>📋</span><b>Mein Plan</b><small>4 Wochen</small></button><button type="button" class="wc" data-a="kt" data-t="wc"><span>📈</span><b>Fortschritt</b><small>Wochen-Check</small></button></div></div>';
 }
 
 // Große Teile (Werkzeugkasten, Mein Plan) stehen zuerst nur als leerer Platzhalter und werden beim Antippen nachgeladen
