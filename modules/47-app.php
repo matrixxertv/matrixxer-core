@@ -171,7 +171,7 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 		return $o . '</nav>';
 	}
 	$it = array(); $ic = mxa_tab_icons();
-	foreach ( $t as $k => $x ) { $st5 = mxa_kachel_status( $k ); $it[] = array( 'u' => $x[1], 'l' => $x[0], 'i' => ( $ic[ $k ] ?? array( '✦' ) )[0], 'ok' => '' !== $st5 && 0 === strpos( $st5, '✅' ) && false === strpos( $st5, 'offen' ) && false === strpos( $st5, 'fehlt' ), 'b' => '' ); }
+	foreach ( $t as $k => $x ) { $st5 = mxa_kachel_status( $k ); $it[] = array( 'u' => $x[1], 'l' => $x[0], 'i' => ( $ic[ $k ] ?? array( '✦' ) )[0], 'ok' => '' !== $st5 && 0 === strpos( $st5, '✅' ) && false === strpos( $st5, 'offen' ) && false === strpos( $st5, 'fehlt' ), 'b' => 'academy' === $k ? 'NEU' : '' ); }
 	return mxa_orbit_html( $it );
 }, 10, 3 );
 

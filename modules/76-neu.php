@@ -11,6 +11,7 @@ function mxnw_funktionen() {
 	$f = array(
 		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Reiter Aspekte: zähle, wie oft du deine Rollen wechselst (mit Aspekt und Ort), lerne Ego, Aspekte und den Beobachter kennen, übe mit kleinen Werkzeugen, sammle Glaubenssätze und führe ein Gespräch mit dem Aspekt, der quer schießt. Reiter Trigger: halte fest, was dich getriggert hat, und lass dir einen Reaktions-Vorschlag machen. Reiter Realitätssprünge: halte Bewusstseinsbrüche, Realitätsbrüche, Realitätssprünge und Traumzeichen im Alltag fest (mit Datum, änderbar), teile sie auf Wunsch mit der Community und lies unter „Wer hat was erlebt“, was andere erlebt haben. Dazu Wissen zur Luzidität im Alltag. Die vier Zähler stehen auch auf der Startseite zum Antippen.', 'neu' ),
 		array( '🔬', 'Nachtlabor', 'Klartraum üben: Reality-Check-Zähler mit Klartraum, Präluzid und Traumzeichen, Austrittszähler, Tagesschritte, Wecker-Plan fürs Traumfenster, das komplette Traumjournal mit Schlaf, die Intention für die Nacht, ein hypnotischer Entspannungs-Bildschirm mit Klang und deinem Satz, Traumzeichen, deine 28-Tage-Kurve und ein Lehrplan mit einer Lektion und Übung pro Woche.', '' ),
+		array( '🎓', 'Academy', 'Die Wissensbibliothek, aufgebaut wie ein Kurs, mit über 130 Lektionen zu Träumen, Astralreisen, hypnagogen Zuständen und mehr. Tippe einen Bereich an, die Lektionen klappen darunter auf, und dein Fortschritt wird gezählt.', 'neu' ),
 		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus (auch, ob du intim warst), Ernährung und Muster. Es zeigt dir, was zusammenhängt. Nur du siehst es.', '' ),
 		array( '🌬', 'Relax', 'Zur Ruhe kommen mit Atemübungen (Atemball, Ruhige Atmung, Tiefe Ruhe, Atempause nach Buteyko und Stufen-Trainings), geführten Meditationen, Hypnose und dem 4-Wochen-Programm Ruhepol.', '' ),
 		array( '✅', 'Heute für dich', 'Deine Liste für den Tag auf der Startseite. Alles lässt sich abhaken, Dinge mit Zähler zählst du direkt mit Plus hoch. Tippst du auf den Namen, springst du in den passenden Bereich. Meditation, Atmen und die Arbeit mit Alma und Luna haken sich selbst ab. Mit „Tag durchgehen“ gehst du Schritt für Schritt durch alles Offene, direkt im selben Fenster. Die Tageskarte mit Impuls und kleiner Übung öffnest du mit dem Knopf in der Hallo-Kachel.', '' ),
@@ -23,7 +24,7 @@ function mxnw_funktionen() {
 		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews, Live-Meetings, Frequenzen und binaurale Beats zum Anschauen und Anhören, für alle ohne Anmeldung. Du findest sie im Menü der Website.', '' ),
 		array( '🤝', 'Buddy', 'Üben zu zweit: Die Kachel ist immer da. Sobald das Buddy-System startet, findest du hier deinen Buddy.', 'bald' ),
 		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start, nach 3, 6 und 12 Monaten.', '' ),
-		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger im Frühzugang, er gehört nicht zur kostenlosen Community: AI-Mind, Wandel, Klartraum-Unterricht, Deep Dive, Ruhepol und Academy.', 'portal' ),
+		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger im Frühzugang, er gehört nicht zur kostenlosen Community: AI-Mind, Wandel, Klartraum-Unterricht, Deep Dive und Ruhepol.', 'portal' ),
 		array( '🧠', 'AI-Mind', 'Fragen an das Wissen aus Blog und Videos von Nicki und Jonathan.', 'portal' ),
 		array( '🦋', 'Wandel', 'Innere Arbeit mit Alma für Ego-Transformation: geführte Sitzungen und Gespräche zum Nachlesen. Themen: Selbstwert und Selbstbild, Kindheit und Familie, Ängste und Blockaden, Glaubenssätze, Ego, Anteile und Schatten, Gefühle und Körper, Weiblichkeit, Loslassen und Verlustangst, Beziehungen und Grenzen, Arbeit, Erfolg und Geld, spirituelle Entwicklung, Vertrauen und Versorgtsein, Identität und Sinn, Neu verankern.', 'portal' ),
 		array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna, deiner persönlichen Traumlehrerin, Schritt für Schritt bis zum Klartraum. Erst eine Bestandsaufnahme: Was bremst dich? Dann Lektionen und Trainings zu Traumerinnerung (10 Methoden), 16 Reality Checks, Auslösern und Einschlaf-Sätzen, 10 Klartraum-Techniken und Klarträume halten. Jede Übung trainierst du mehrere Tage mit täglichem Check-in, Ranglisten zeigen, was bei dir wirkt. Dazu das Nachtlabor mit Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Wecker-Plan, Fortschrittskurve, Traumzeichen und Wochenrückblick mit Luna.', 'portal' ),
@@ -33,6 +34,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-10' => array(
+			array( 'neu', '<b>Academy</b>: Die komplette Wissensbibliothek ist jetzt für alle in der Community frei, nicht mehr nur im Portal.' ),
+		),
 		'2026-11-09' => array(
 			array( 'neu', '<b>Eigener Zähler</b>: Auf der Startseite legst du einen Zähler mit eigenem Namen, Symbol und Tagesziel an, oder du spiegelst einen Logbuch-Zähler wie Powermoves.' ),
 		),

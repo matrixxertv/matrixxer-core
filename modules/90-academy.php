@@ -9,9 +9,9 @@ defined( 'ABSPATH' ) || exit;
 foreach ( array( '90a-academy-traeume', '90b-academy-astral', '90c-academy-hypnagog', '90d-academy-erweitert', '90e-academy-erweitert2', '90f-academy-dissoziation', '90g-academy-praxis' ) as $mxacd_f ) { require_once __DIR__ . '/' . $mxacd_f . '.php'; }
 
 // Sichtbar für die Admin-Person und für alle mit Portal-Zugang (Kauf). Alle anderen sehen weiter das Lehrplan-Angebot im Nachtlabor.
-function mxacd_sichtbar() { return is_user_logged_in() && ( function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang( 'academy' ) : current_user_can( 'manage_options' ) ); }
+function mxacd_sichtbar() { return is_user_logged_in(); } // seit 1.281.0 für alle angemeldeten Mitglieder (vorher Portal)
 // Lightversion: Wer keinen Portal-Zugang hat, sieht nur eine Lektion pro Bereich
-function mxacd_licht() { return function_exists( 'mxp_hat_zugang' ) ? ! mxp_hat_zugang( 'academy' ) : ! current_user_can( 'manage_options' ); }
+function mxacd_licht() { return false; } // keine abgespeckte Ansicht mehr: alle sehen die ganze Academy
 
 function mxacd_url( $b = '', $l = '' ) { return mxco_url( array( 'ansicht' => 'academy' ) + ( $b ? array( 'b' => $b ) : array() ) + ( $l ? array( 'l' => $l ) : array() ) ); }
 
