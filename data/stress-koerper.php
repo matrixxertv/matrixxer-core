@@ -7,7 +7,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxsb_koerper_fragen() {
+function mxsb_koerper_fragen_a() {
 	return array(
 		'ku_unruhe' => array( 'Wie oft bist du innerlich unruhig oder angespannt?', 'e',
 			array( 'fast' => '😵‍💫 Fast die ganze Zeit', 'oft' => '😬 Mehrmals am Tag', 'manch' => '😕 Ab und zu', 'selten' => '🙂 Selten oder nie' ),
@@ -57,9 +57,77 @@ function mxsb_koerper_fragen() {
 	);
 }
 
-// Höchste Punktzahl je Körper-Frage (bei Mehrfachauswahl gedeckelt)
+function mxsb_koerper_fragen_b() {
+	return array(
+		'ku_ueber' => array( 'Wie oft wächst dir dein Alltag über den Kopf?', 'e',
+			array( 'fast' => '😵 Fast die ganze Zeit', 'oft' => '😓 Mehrmals am Tag', 'manch' => '😐 Ab und zu', 'selten' => '😌 Selten oder nie' ),
+			'Wenn dein System auf Alarm steht, wirken selbst gewohnte Aufgaben wie eine Bedrohung.',
+			array( 'fast' => 3, 'oft' => 2, 'manch' => 1, 'selten' => 0 ),
+			array( 'fast' => array( 'viel', 'blockiert' ), 'oft' => array( 'viel' ) ) ),
+		'ku_gefuehl' => array( 'Welche Gefühle hattest du in letzter Zeit öfter?', 'm',
+			array( 'gereizt' => '😠 Gereizt', 'ueber' => '😩 Überfordert', 'angst' => '😰 Ängstlich, besorgt', 'taub' => '😶 Wie betäubt', 'rastlos' => '😣 Rastlos', 'keine' => '🌿 Nichts davon' ),
+			'Deine Grundstimmung spiegelt den Zustand deines Nervensystems.',
+			array( 'gereizt' => 1, 'ueber' => 1, 'angst' => 1, 'taub' => 1, 'rastlos' => 1, 'keine' => 0 ),
+			array( 'gereizt' => array( 'reizbar' ), 'ueber' => array( 'blockiert' ), 'angst' => array( 'sorgen' ), 'taub' => array( 'funktion' ), 'rastlos' => array( 'unruhe' ) ) ),
+		'ku_bauch' => array( 'Was kennst du von deinem Bauch?', 'm',
+			array( 'traege' => '🚽 Verstopfung oder Durchfall', 'weh' => '😖 Bauchweh', 'empf' => '🥴 Manches Essen bekommt mir nicht', 'blaeh' => '💨 Blähbauch', 'sod' => '🔥 Sodbrennen', 'keine' => '🌿 Nichts davon' ),
+			'Bauch und Nervensystem sind eng miteinander verbunden.',
+			array( 'traege' => 1, 'weh' => 1, 'empf' => 1, 'blaeh' => 1, 'sod' => 1, 'keine' => 0 ),
+			array( 'traege' => array( 'magen' ), 'weh' => array( 'magen' ), 'blaeh' => array( 'magen' ), 'sod' => array( 'magen' ) ) ),
+		'ku_herz' => array( 'Was kennst du von Herz und Kreislauf?', 'm',
+			array( 'druck' => '📈 Hoher oder niedriger Blutdruck', 'stolpern' => '❤️ Herzstolpern', 'enge' => '🫀 Enge in der Brust', 'luft' => '😮‍💨 Schnell außer Atem', 'kalt' => '🧊 Kalte Hände oder Füße', 'keine' => '🌿 Nichts davon' ),
+			'Unter Stress verändern sich Herzschlag und Durchblutung.',
+			array( 'druck' => 1, 'stolpern' => 1, 'enge' => 1, 'luft' => 1, 'kalt' => 1, 'keine' => 0 ),
+			array( 'stolpern' => array( 'herz' ), 'enge' => array( 'herz' ), 'luft' => array( 'atem' ) ) ),
+		'ku_schmerz' => array( 'Wo zwickt es in letzter Zeit öfter?', 'm',
+			array( 'gelenk' => '🦴 Steife Gelenke', 'kopf' => '🤕 Kopfweh', 'muskel' => '💪 Muskelschmerzen', 'ziehen' => '❓ Ziehen ohne klaren Grund', 'kribbeln' => '⚡ Kribbeln oder Stechen', 'keine' => '🌿 Nichts davon' ),
+			'Gehaltene Anspannung zeigt sich mit der Zeit als Schmerz.',
+			array( 'gelenk' => 1, 'kopf' => 1, 'muskel' => 1, 'ziehen' => 1, 'kribbeln' => 1, 'keine' => 0 ),
+			array( 'kopf' => array( 'kopf' ), 'muskel' => array( 'verspannt' ), 'gelenk' => array( 'verspannt' ) ) ),
+		'ku_krank' => array( 'Wie oft erwischt dich im Jahr eine Erkältung oder ein Infekt?', 'e',
+			array( 'oft' => '🤒 Oft (6-mal oder mehr)', 'manch' => '😷 Ab und zu (4- bis 5-mal)', 'selten' => '🙂 Selten (2- bis 3-mal)', 'nie' => '💪 Fast nie (0- bis 1-mal)' ),
+			'Dauerstress schwächt die Abwehrkräfte.',
+			array( 'oft' => 3, 'manch' => 2, 'selten' => 1, 'nie' => 0 ),
+			array( 'oft' => array( 'erschoepft' ) ) ),
+		'ku_schlaf' => array( 'Was kennst du von deinen Nächten?', 'm',
+			array( 'ein' => '⏳ Schwer einschlafen', 'kreisen' => '💭 Gedanken rasen', 'traum' => '😖 Unruhige Träume', 'wach' => '🌙 Nachts aufwachen', 'geraedert' => '🥱 Morgens wie gerädert', 'keine' => '🌿 Nichts davon' ),
+			'Guter Schlaf braucht ein Nervensystem, das herunterschalten kann.',
+			array( 'ein' => 1, 'kreisen' => 1, 'traum' => 1, 'wach' => 1, 'geraedert' => 1, 'keine' => 0 ),
+			array( 'ein' => array( 'schlaf' ), 'kreisen' => array( 'schlaf', 'gruebeln' ), 'traum' => array( 'schlaf' ), 'wach' => array( 'schlaf' ), 'geraedert' => array( 'schlaf', 'erschoepft' ) ) ),
+		'ku_blase' => array( 'Wie oft musst du tagsüber zur Toilette?', 'e',
+			array( 'viel' => '🚨 Mehr als 10-mal', 'mittel' => '🚽 6- bis 10-mal', 'normal' => '💧 3- bis 5-mal', 'wenig' => '🚱 Weniger als 3-mal' ),
+			'Stresshormone machen die Blase empfindlicher.',
+			array( 'viel' => 2, 'mittel' => 1, 'normal' => 0, 'wenig' => 0 ),
+			array( 'viel' => array( 'unruhe' ) ) ),
+		'ku_wo' => array( 'Wo spürst du Anspannung im Körper?', 'm',
+			array( 'kiefer' => '😬 Kiefer', 'nacken' => '💆 Nacken oder Schultern', 'brust' => '💢 Brust', 'ruecken' => '🧍 Rücken', 'bauch' => '🌀 Bauch', 'keine' => '🌿 Nirgends' ),
+			'Anspannung heißt: Dein System hält sich für etwas bereit.',
+			array( 'kiefer' => 1, 'nacken' => 1, 'brust' => 1, 'ruecken' => 1, 'bauch' => 1, 'keine' => 0 ),
+			array( 'kiefer' => array( 'verspannt' ), 'nacken' => array( 'verspannt' ), 'ruecken' => array( 'verspannt' ), 'brust' => array( 'herz' ), 'bauch' => array( 'magen' ) ) ),
+	);
+}
+
+// Alle Körper-Fragen in der Reihenfolge des Checks
+function mxsb_koerper_fragen() {
+	static $o = null;
+	if ( null !== $o ) { return $o; }
+	$alle = array_merge( mxsb_koerper_fragen_a(), mxsb_koerper_fragen_b() );
+	$o = array();
+	foreach ( array( 'ku_unruhe', 'ku_atem', 'ku_ueber', 'ku_nacken', 'ku_kitzel', 'ku_kopf', 'ku_gefuehl', 'ku_bauch', 'ku_herz', 'ku_reiz', 'ku_schmerz', 'ku_krank', 'ku_muede', 'ku_schlaf', 'ku_zucken', 'ku_haltung', 'ku_blase', 'ku_wo' ) as $k ) {
+		if ( isset( $alle[ $k ] ) ) { $o[ $k ] = $alle[ $k ]; }
+	}
+
+	return $o;
+}
+
+// Höchste Punktzahl je Körper-Frage (bei Mehrfachauswahl auf 3 gedeckelt)
 function mxsb_koerper_max() {
-	return array( 'ku_unruhe' => 3, 'ku_atem' => 2, 'ku_nacken' => 2, 'ku_reiz' => 3, 'ku_kitzel' => 2, 'ku_haltung' => 2, 'ku_muede' => 3, 'ku_kopf' => 3, 'ku_zucken' => 3 );
+	$o = array();
+	foreach ( mxsb_koerper_fragen() as $k => $q ) {
+		$o[ $k ] = 'm' === $q[1] ? min( 3, array_sum( $q[4] ) ) : max( $q[4] );
+	}
+
+	return $o;
 }
 
 // Hinweiszeile unter den übrigen Fragen des Checks
@@ -90,11 +158,12 @@ function mxsb_situationen() {
 		'schlaf' => array( 'Bereit für die Nacht', '🌙', 'schlaf' ),
 		'wach' => array( 'Sanft wach werden', '🌅', '' ),
 		'energie' => array( 'Energie holen', '⚡', 'erschoepft' ),
+		'fokus' => array( 'Fokus finden', '🎯', 'ablenkung' ),
 		'tisch' => array( 'Am Schreibtisch', '💻', 'zeitdruck' ),
 		'leute' => array( 'Unter Leuten, unauffällig', '🚶', 'reiz' ),
 		'gefuehl' => array( 'Gefühle halten', '💛', 'traurig' ),
 		'starr' => array( 'Aus der Erstarrung zurück', '☀️', 'blockiert' ),
-		'stark' => array( 'Belastbarkeit aufbauen', '🎯', '' ),
+		'stark' => array( 'Belastbarkeit aufbauen', '🏔', '' ),
 	);
 }
 
@@ -116,6 +185,12 @@ function mxsb_bib_koerper() {
 		'n_drehsitz' => $n( 'Drehen im Sitzen', '2 Min.', 2, $tz, array( 'verspannt', 'zeitdruck', 'kopf', 'viel' ), array( 'Setz dich aufrecht hin, beide Füße am Boden.', 'Dreh den Oberkörper beim Ausatmen langsam nach rechts, eine Hand an der Lehne.', 'Halte 3 Atemzüge, dann zur anderen Seite. 3-mal je Seite.' ), true, 'r' ),
 		'n_30sek' => $n( '30 Sekunden Ruhe', '1 Min.', 1, $tz, array( 'alarm', 'wut', 'reizbar', 'zeitdruck', 'konflikt' ), array( 'Halt inne, wo du bist, und lass die Schultern fallen.', 'Atme durch die Nase ein und doppelt so lang durch den Mund aus, 4-mal.', 'Spür die Füße am Boden und mach erst dann weiter.' ), true, 'r' ),
 		'n_wahl' => $n( 'Ich habe die Wahl', '1 Min.', 1, $tz, array( 'blockiert', 'funktion', 'erwartung', 'viel' ), array( 'Frag dich: Will ich gerade sitzen, stehen oder gehen?', 'Wähl eines und tu es bewusst.', 'Spür, dass du entschieden hast. Kleine Wahl, großes Signal an dein System.' ), true, 'a' ),
+		'n_erden4' => $n( 'Vier Minuten erden', '4 Min.', 4, $tz, array( 'alarm', 'unruhe', 'sorgen', 'gruebeln', 'herz' ), array( 'Setz dich hin, beide Füße am Boden, Hände auf den Oberschenkeln.', 'Spür eine Minute nur das Gewicht deines Körpers auf dem Stuhl.', 'Wandere dann langsam von den Füßen bis zum Kopf und lass jede Stelle beim Ausatmen schwerer werden.', 'Schau dich zum Schluss im Raum um und benenne drei Dinge, die du siehst.' ), true, 'r' ),
+		'n_praesenz' => $n( 'Eine Minute ganz da', '1 Min.', 1, $tz, array( 'ablenkung', 'viel', 'zeitdruck', 'gruebeln', 'funktion' ), array( 'Halt inne, egal was du gerade tust.', 'Spür 3 Atemzüge lang nur die Luft an der Nase.', 'Spür 3 Atemzüge lang deine Hände, dann 3 Atemzüge lang die Geräusche um dich.', 'Mach genau da weiter, wo du warst.' ), true, 'r' ),
+		'n_sicherort' => $n( 'Mein sicherer Ort', '4 Min.', 4, array( 't', 'a' ), array( 'alarm', 'sorgen', 'traurig', 'schlaf', 'herz' ), array( 'Schließ die Augen und stell dir einen Ort vor, an dem du dich ganz geborgen fühlst, echt oder erfunden.', 'Geh die Sinne durch: Was siehst du, was hörst du, wie riecht es, wie fühlt sich der Boden an?', 'Spür, wo im Körper sich die Geborgenheit zeigt, und atme dorthin.', 'Gib dem Ort ein Wort. Mit diesem Wort kommst du jederzeit zurück.' ), true, 'r' ),
+		'n_hierjetzt' => $n( 'Ich bin hier, jetzt', '1 Min.', 1, $tz, array( 'sorgen', 'gruebeln', 'alarm', 'unruhe', 'blockiert' ), array( 'Leg eine Hand auf die Brust.', 'Sag beim Einatmen innerlich „Ich bin hier“ und beim Ausatmen „jetzt“.', 'Wiederhole das 10 Atemzüge lang, ruhig und ohne Eile.' ), true, 'r' ),
+		'n_anker' => $n( 'Mein Anker', '2 Min.', 2, array( 'm', 'a' ), array( 'unruhe', 'sorgen', 'schlaf', 'viel', 'alarm' ), array( 'Such dir einen festen Platz und eine kleine Geste, zum Beispiel beide Hände aufs Herz.', 'Atme 5-mal langsam aus und denk an etwas, das dir Halt gibt.', 'Mach genau diese Geste jeden Tag zur selben Zeit. Dein Körper lernt: Hier beginnt die Ruhe.' ), true, 'r' ),
+		'n_weichblick' => $n( 'Weicher Blick und Stille', '2 Min.', 2, $tz, array( 'reiz', 'kopf', 'unruhe', 'alarm', 'ablenkung' ), array( 'Such dir einen Punkt in der Ferne oder an der Wand.', 'Lass die Augen weich werden, als würdest du durch den Punkt hindurchschauen.', 'Bleib 2 Minuten still und lass Stirn, Augen und Kiefer los.' ), true, 'r' ),
 		'n_abschluss' => $n( 'Den Tag rund machen', '2 Min.', 2, array( 'a' ), array( 'schlaf', 'gruebeln', 'viel', 'unruhe' ), array( 'Leg beide Hände aufs Herz.', 'Nenn dir eine Sache, die heute gelungen ist, und eine, die du loslässt.', 'Atme 3-mal lang aus und sag innerlich: Für heute ist es genug.' ), true, 'r' ),
 	);
 }

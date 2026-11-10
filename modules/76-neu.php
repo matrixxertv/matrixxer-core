@@ -35,7 +35,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-10' => array(
-			array( 'neu', '<b>Ruhepol</b>: Der Check fragt jetzt auch deine Körpersignale ab und zeigt dir deinen Ruhepol-Wert. Der Werkzeugkasten ist eine Übungs-Bibliothek mit Suche, Filtern und Reihen für jede Situation.' ),
+			array( 'neu', '<b>Ruhepol</b>: Der Check fragt jetzt auch deine Körpersignale ab und zeigt dir deinen Ruhepol-Wert. Danach kannst du gleich deinen ersten Reset ausprobieren. Der Werkzeugkasten ist eine Übungs-Bibliothek mit Suche, Filtern und Reihen für jede Situation.' ),
 			array( 'neu', '<b>Academy</b>: Die komplette Wissensbibliothek ist jetzt für alle in der Community frei, nicht mehr nur im Portal.' ),
 			array( 'neu', '<b>Ruhepol zum Ausprobieren</b>: Mach den Stress-Check und sieh deinen persönlichen Plan mit Ziel und erstem Tag. Die Notbremse ist für alle frei, der ganze 4-Wochen-Plan gehört zum Portal.' ),
 		),

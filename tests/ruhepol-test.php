@@ -234,7 +234,7 @@ $anz = 0;
 foreach ( $bib as $id => $x ) { if ( 'satz' !== $x[8] ) { $anz++; pruefe( 1 === substr_count( $wz, '<template data-id="' . $id . '">' ), "Bibliothek: Anleitung für $id fehlt oder ist doppelt" ); } }
 preg_match_all( '~<section class="mxst-grp".*?</section>~s', $wz, $mg );
 pruefe( $anz === substr_count( implode( '', $mg[0] ), 'class="mxst-uk' ), 'Bibliothek: nicht jede Übung steht genau einmal in einer Gruppe' );
-pruefe( substr_count( $wz, 'class="mxst-row"' ) >= 10 && false !== strpos( $wz, 'class="mxst-su"' ) && false !== strpos( $wz, 'data-a="bf"' ), 'Bibliothek: Reihen, Suche oder Filter fehlen' );
+pruefe( substr_count( $wz, 'class="mxst-row"' ) >= 10 && false !== strpos( $wz, 'data-a="bt"' ) && false !== strpos( $wz, 'class="mxst-su"' ) && false !== strpos( $wz, 'data-a="bf"' ), 'Bibliothek: Reihen, Suche oder Filter fehlen' );
 foreach ( array( 'Arzt', 'Ärzt', 'Therap', 'Diagnos', 'Symptom', 'Patient' ) as $wort ) {
 	pruefe( false === stripos( $fh . $wz . file_get_contents( dirname( __DIR__ ) . '/data/stress-koerper.php' ), $wort ), "Unerwünschtes Wort im Check oder in der Bibliothek: $wort" );
 }
