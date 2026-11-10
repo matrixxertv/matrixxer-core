@@ -1733,12 +1733,13 @@ add_action( 'admin_post_mxtb_tx_edit', function () { mxtb_tx_aendern( 'edit' ); 
 add_action( 'admin_post_mxtb_tx_del', function () { mxtb_tx_aendern( 'del' ); } );
 // Gespeicherte Einträge des Tages, unter dem Schreibfeld (neuester oben), jeder mit Bearbeiten und Löschen
 function mxtb_tx_liste( $d, $x, $p0 ) {
-	if ( function_exists( 'mxvl_html' ) ) { return mxtb_tx_liste_neu( $p0 ); }
+	if ( function_exists( 'mxvl_html' ) ) { return mxtb_tx_liste_neu( $p0, $d, $x ); }
 	return mxtb_tx_liste_alt( $d, $x, $p0 );
 }
 // Alle Tagebuch-Einträge in der gemeinsamen Verlaufsliste (Suche, Jahr, Monat, Woche in einer Zeile), Bearbeiten und Löschen in der Detailansicht
-function mxtb_tx_liste_neu( $p0 ) {
+function mxtb_tx_liste_neu( $p0, $d = '', $x = array() ) {
 	$o = '<div id="mxtb-tl" class="mxtb-tl" style="display:' . ( 'tag' === $p0 ? 'block' : 'none' ) . '">';
+	$heute_h = '' !== $d ? mxtb_tx_tag_html( $d, (array) $x ) : ''; // die Einträge des gewählten Tages stehen offen da, mit Bearbeiten und Löschen
 	$au = esc_url( admin_url( 'admin-post.php' ) ); $nonce = wp_nonce_field( 'mxtb', '_wpnonce', true, false ); $it = array(); $wo = array();
 	foreach ( (array) mxtb_eintraege() as $dd => $xx ) {
 		if ( empty( $xx['txl'] ) || ! is_array( $xx['txl'] ) ) { continue; }
@@ -1761,14 +1762,14 @@ function mxtb_tx_liste_neu( $p0 ) {
 	}
 	if ( ! $it ) { return $o . '</div>'; }
 	krsort( $wo );
-	$o .= '<details class="mxtb-vkarte mxtb-sec"><summary class="mxtb-vkh">📖 Tagebuch-Verlauf<small>' . count( $it ) . ( 1 === count( $it ) ? ' Eintrag' : ' Einträge' ) . '</small></summary><div class="mxtb-vkbody">' . mxvl_html( $it, array( 'suche' => 'Suchen …', 'auswahl' => array( 'alle' => 'Alle Wochen', 'opts' => array_slice( $wo, 0, 80, true ) ), 'sichtbar' => 30 ) ) . '</div></details>';
-	$o .= '</div><script>(function(){var w=document.getElementById("mxtb-tl");if(!w||w.getAttribute("data-b"))return;w.setAttribute("data-b","1");w.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-a]"):null;if(!b)return;var c=b.closest(".mxtb-te");if(!c)return;var v=c.querySelector(".mxtb-tv"),f=c.querySelector(".mxtb-tf"),q=c.querySelector(".mxtb-tq"),a=b.getAttribute("data-a");v.style.display=a==="edit"||a==="del"?"none":"block";if(a==="edit"){f.style.display="block";q.style.display="none"}else if(a==="del"){q.style.display="block";f.style.display="none"}else{f.style.display="none";q.style.display="none";v.style.display="block"}})})();</script>';
+	$o .= $heute_h . '<details class="mxtb-vkarte mxtb-sec"><summary class="mxtb-vkh">📖 Tagebuch-Verlauf<small>' . count( $it ) . ( 1 === count( $it ) ? ' Eintrag' : ' Einträge' ) . '</small></summary><div class="mxtb-vkbody">' . mxvl_html( $it, array( 'suche' => 'Suchen …', 'auswahl' => array( 'alle' => 'Alle Wochen', 'opts' => array_slice( $wo, 0, 80, true ) ), 'sichtbar' => 30 ) ) . '</div></details>';
+	$o .= '</div><script>(function(){var w=document.getElementById("mxtb-tl");if(!w||w.getAttribute("data-b"))return;w.setAttribute("data-b","1");w.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-a]"):null;if(!b)return;var c=b.closest(".mxtb-te");if(!c)return;var v=c.querySelector(".mxtb-tv"),f=c.querySelector(".mxtb-tf"),q=c.querySelector(".mxtb-tq"),a=b.getAttribute("data-a");v.style.display=a==="edit"?"none":"block";if(a==="edit"){f.style.display="block";q.style.display="none";var ta=f.querySelector("textarea");if(ta)ta.focus()}else if(a==="del"){q.style.display="block";f.style.display="none"}else{f.style.display="none";q.style.display="none";v.style.display="block"}})})();</script>';
 	return $o;
 }
-function mxtb_tx_liste_alt( $d, $x, $p0 ) {
-	$l = isset( $x['txl'] ) && is_array( $x['txl'] ) ? array_reverse( $x['txl'] ) : array();
-	$o = '<div id="mxtb-tl" class="mxtb-tl" style="display:' . ( 'tag' === $p0 ? 'block' : 'none' ) . '">';
-	if ( ! $l ) { return $o . '</div>'; }
+// Die Tagebuch-Einträge eines Tages, jeder mit Bearbeiten und Löschen (ohne Hülle)
+function mxtb_tx_tag_html( $d, $x ) {
+	$l = isset( $x['txl'] ) && is_array( $x['txl'] ) ? array_reverse( $x['txl'] ) : array(); $o = '';
+	if ( ! $l ) { return ''; }
 	$au = esc_url( admin_url( 'admin-post.php' ) ); $nonce = wp_nonce_field( 'mxtb', '_wpnonce', true, false );
 	$kopf_f = function ( $akt, $id ) use ( $au, $nonce, $d ) {
 		return '<form method="post" action="' . $au . '"><input type="hidden" name="action" value="' . $akt . '">' . $nonce
@@ -1791,6 +1792,13 @@ function mxtb_tx_liste_alt( $d, $x, $p0 ) {
 				. '> 🌙 mit Luna teilen</label></div>'
 			. '<div class="mxtb-ta"><button class="mxk-btn">Speichern</button><button type="button" class="mxtb-tb" data-a="zu">Abbrechen</button></div></form></div></div>';
 	}
+	return $o;
+}
+function mxtb_tx_liste_alt( $d, $x, $p0 ) {
+	$l = isset( $x['txl'] ) && is_array( $x['txl'] ) ? array_reverse( $x['txl'] ) : array();
+	$o = '<div id="mxtb-tl" class="mxtb-tl" style="display:' . ( 'tag' === $p0 ? 'block' : 'none' ) . '">';
+	if ( ! $l ) { return $o . '</div>'; }
+	$o .= mxtb_tx_tag_html( $d, $x );
 	$o .= '</div><script>(function(){var w=document.getElementById("mxtb-tl");if(!w)return;w.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-a]"):null;if(!b)return;var c=b.closest(".mxtb-te"),v=c.querySelector(".mxtb-tv"),f=c.querySelector(".mxtb-tf"),q=c.querySelector(".mxtb-tq"),a=b.getAttribute("data-a");if(a==="edit"){v.style.display="none";f.style.display="block";var t=f.querySelector("textarea");if(t)t.focus()}else if(a==="del"){q.style.display="flex"}else{v.style.display="block";f.style.display="none";q.style.display="none"}})})();</script>';
 	return $o;
 }
