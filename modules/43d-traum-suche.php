@@ -157,7 +157,7 @@ var q=$("#mxtj-q"),list=$("#mxtj-list"),more=$("#mxtj-mehr"),info=$("#mxtj-info"
 var st={kat:"alle",ans:"karten",off:0,more:+root.getAttribute("data-more")||0,total:+root.getAttribute("data-total")||0,cur:0,req:0,pushed:false,tm:0};
 function mob(){return window.matchMedia&&window.matchMedia("(max-width:979px)").matches}
 function val(i){var e=$(i);return e?e.value:""}
-function post(a,o,cb){var d=new FormData();d.append("action",a);d.append("n",C.n);Object.keys(o).forEach(function(k){d.append(k,o[k])});fetch(C.u,{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){cb(j&&j.success?j.data:null)}).catch(function(){cb(null)})}
+function post(a,o,cb){var d=new FormData();d.append("action",a);d.append("n",C.n);Object.keys(o).forEach(function(k){d.append(k,o[k])});var hs=0;fetch(C.u,{method:"POST",body:d,credentials:"same-origin"}).then(function(r){hs=r.status;return r.text()}).then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}if(j&&j.success){cb(j.data)}else{cb(null,t==="-1"||t==="0"||hs===403?"Deine Anmeldung ist abgelaufen. Bitte lade die Seite neu.":"Die Suche hat einen Fehler gemeldet (Nr. "+hs+"). Bitte lade die Seite neu.")}}).catch(function(){cb(null,"Keine Verbindung. Bitte noch einmal versuchen.")})}
 function items(){return list.querySelectorAll("[data-id]")}
 function aktiv(){return !!(q.value.trim()||st.kat!=="alle"||val("#mxtj-jahr")||val("#mxtj-monat")||val("#mxtj-art")||val("#mxtj-kl")!=="0"&&val("#mxtj-kl")||val("#mxtj-sort")==="alt")}
 function params(off){return{q:q.value.trim(),kat:st.kat,jahr:val("#mxtj-jahr"),monat:val("#mxtj-monat"),art:val("#mxtj-art"),kl:val("#mxtj-kl")||0,sort:val("#mxtj-sort"),ans:st.ans,off:off||0}}
@@ -166,7 +166,7 @@ function infotext(){var t=st.total===1?"1 Eintrag":st.total+" Einträge";if(q.va
 function pfeile(){var a=items(),i=-1;for(var k=0;k<a.length;k++){if(+a[k].getAttribute("data-id")===st.cur){i=k;break}}
 pos.textContent=i>=0?(i+1)+" von "+st.total:"";pv.disabled=i<=0;nx.disabled=i<0||(i>=a.length-1&&!st.more)}
 function load(app,cb){var my=++st.req,p=params(app?st.off:0);if(!app)list.classList.add("ld");
-post("mxtj_suche",p,function(d){if(my!==st.req)return;list.classList.remove("ld");if(!d){info.textContent="Verbindung unterbrochen. Bitte noch einmal versuchen.";return}
+post("mxtj_suche",p,function(d,er){if(my!==st.req)return;list.classList.remove("ld");if(!d){info.textContent=er||"Verbindung unterbrochen. Bitte noch einmal versuchen.";return}
 list.classList.toggle("k",st.ans==="karten");
 if(app){list.insertAdjacentHTML("beforeend",d.html);st.off+=d.n}else{list.innerHTML=d.html||'<div class="mxtj-leer">Nichts gefunden. Versuche ein anderes Wort oder setze die Filter zurück.</div>';st.off=d.n}
 st.total=d.total;st.more=d.more;more.hidden=!d.more;zaehler(d.cnt);infotext();

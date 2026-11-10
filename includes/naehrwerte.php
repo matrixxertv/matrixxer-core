@@ -229,7 +229,7 @@ function mxlm_kopf_inhalt() {
 	$c = array( 'u' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxlm' ), 'ki' => function_exists( 'mxw_claude' ) ? 1 : 0 );
 
 	return $dl . '</datalist><script>window.mxLM=' . wp_json_encode( $js ) . ';window.mxVL=' . wp_json_encode( (object) mxlm_vorlagen( $s ) ) . ';window.mxINH=' . wp_json_encode( (object) ( isset( $s['mi_inh'] ) && is_array( $s['mi_inh'] ) ? $s['mi_inh'] : array() ) )
-		. ';window.mxST=' . wp_json_encode( $st ) . ';window.mxLMc=' . wp_json_encode( $c ) . ';</script>' . mxlm_css() . ( function_exists( 'mxem_css' ) ? mxem_css() : '' ) . ( function_exists( 'mxem_js_inner' ) ? str_replace( '/*MXEM*/', mxem_js_inner(), mxlm_js() ) : mxlm_js() );
+		. ';window.mxST=' . wp_json_encode( $st ) . ';window.mxLMc=' . wp_json_encode( $c ) . ';</script>' . mxlm_css() . ( function_exists( 'mxes_css' ) ? mxes_css() : '' ) . ( function_exists( 'mxes_js_inner' ) ? str_replace( '/*MXEM*/', mxes_js_inner(), mxlm_js() ) : mxlm_js() );
 }
 function mxlm_css() {
 	return <<<'HTML'
@@ -330,7 +330,7 @@ else if(t.closest(".mxlm-vsave")){e.preventDefault();var it=items(box);if(!it.le
 else if(w){if(t.closest(".mxlm-iadd")){e.preventDefault();var first="",fk;for(fk in ST){if(fk!=="pr"){first=fk;break}}w.querySelector(".mxlm-ir").insertAdjacentHTML("beforeend",irow(first,""))}
 else if(t.closest(".mxlm-ix")){var ir=t.closest(".mxlm-ii");ir.parentNode.removeChild(ir)}
 else if(t.closest(".mxlm-isave")){e.preventDefault();var mn=w.querySelector(".mxlm-im").value,msg=w.querySelector(".mxlm-imsg"),o={};if(!mn){msg.textContent="Wähle zuerst ein Supplement.";return}w.querySelectorAll(".mxlm-ii").forEach(function(r){var v=parseFloat(String(r.querySelector("input").value).replace(",","."));if(v>0)o[r.querySelector("select").value]=v});var leer=true,q;for(q in o){leer=false;break}if(leer&&!INH[mn]){msg.textContent="Trag bei mindestens einem Stoff die Menge ein.";return}
-msg.textContent="Speichert …";post({action:"mxlm_inh",name:mn,w:JSON.stringify(o)},function(d,er){if(d){INH=d.inh||{};msg.textContent="✓ Gespeichert";mnall();if(typeof emInh==="function"&&w.classList.contains("mxem-sh"))emInh()}else msg.textContent=er||"Das hat nicht geklappt."})}}});
+msg.textContent="Speichert …";post({action:"mxlm_inh",name:mn,w:JSON.stringify(o)},function(d,er){if(d){INH=d.inh||{};msg.textContent="✓ Gespeichert";mnall();if(typeof emInh==="function"&&w.classList.contains("mxes-sh"))emInh()}else msg.textContent=er||"Das hat nicht geklappt."})}}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("mxlm-n")){e.preventDefault();var b=e.target.closest(".mxlm");if(b)neu(b)}});
 document.addEventListener("input",function(e){var t=e.target;if(!t.closest)return;var b=t.closest(".mxlm");if(b&&t.closest(".mxlm-r"))upd(b)});
 document.addEventListener("change",function(e){var t=e.target;if(!t.closest)return;var b=t.closest(".mxlm"),w=t.closest(".mxlm-inh");
