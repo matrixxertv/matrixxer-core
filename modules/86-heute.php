@@ -34,16 +34,16 @@ function mxht_vorsatz_heute( $uid ) {
 	return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND tag IN ($ph) LIMIT 1", array_merge( array( $uid ), $tage ) ) );
 }
 // Gruppen nach den Kacheln der Startseite. 'g' bleibt die alte Gruppe (gespeicherte Wahl, Abhaken, Durchlauf), 'gz' ist die Gruppe, in der der Punkt angezeigt wird.
-function mxht_gruppen() { return array( 'Logbuch' => '📓', 'Beobachter' => '🎭', 'Nachtlabor' => '🌌', 'Relax' => '🌬', 'Portal' => '🧭', '52 Wochen' => '📅', 'Austausch & Beiträge' => '💬', 'FLUX' => '🔮', 'Buddy' => '🤝', 'Zähler' => '🔢' ); }
+function mxht_gruppen() { return array( 'Logbuch' => '📓', 'Beobachter' => '🎭', 'Nachtlabor' => '🌌', 'Relax' => '🌬', 'Mentor Portal' => '🧭', '52 Wochen' => '📅', 'Austausch & Beiträge' => '💬', 'FLUX' => '🔮', 'Buddy' => '🤝', 'Zähler' => '🔢' ); }
 function mxht_gz( $x ) {
 	if ( ! empty( $x['gz'] ) ) { return (string) $x['gz']; }
 	$sid = (string) ( $x['sid'] ?? '' ); $sl = (string) ( $x['sl'] ?? '' ); $g = (string) ( $x['g'] ?? '' );
 	$nach = array( 'Logbuch geführt' => 'Logbuch', 'Wie geht es dir gerade?' => 'Logbuch', 'Dankbar gewesen' => 'Zähler', 'Bewusst geworden' => 'Zähler', 'Reality Check gemacht' => 'Zähler', 'Geatmet oder meditiert' => 'Relax', 'Entspannungsübung gemacht' => 'Relax', 'Traum eingetragen' => 'Nachtlabor', 'Wochen-Journal geschrieben' => '52 Wochen', 'Beitrag geschrieben' => 'Austausch & Beiträge' );
 	if ( 0 === strpos( $sid, 'tr_' ) && isset( $nach[ $sl ] ) ) { return $nach[ $sl ]; }
-	$m = array( 'as_start' => 'Beobachter', 'as_wechsel' => 'Beobachter', 'as_trigger' => 'Beobachter', 'rl_wechsel' => 'Beobachter', 'g_wandel' => 'Portal', 'g_satz' => 'Portal', 'g_klartraum' => 'Portal', 'g_astral' => 'Portal', 'g_dissoziation' => 'Portal', 'wb_gefuehrt' => 'Relax', 'wb_woche' => '52 Wochen', 'wb_lesen' => 'Austausch & Beiträge', 'wb_flux' => 'FLUX', 'wb_buddy' => 'Buddy' );
+	$m = array( 'as_start' => 'Beobachter', 'as_wechsel' => 'Beobachter', 'as_trigger' => 'Beobachter', 'rl_wechsel' => 'Beobachter', 'g_wandel' => 'Mentor Portal', 'g_satz' => 'Mentor Portal', 'g_klartraum' => 'Mentor Portal', 'g_astral' => 'Mentor Portal', 'g_dissoziation' => 'Mentor Portal', 'wb_gefuehrt' => 'Relax', 'wb_woche' => '52 Wochen', 'wb_lesen' => 'Austausch & Beiträge', 'wb_flux' => 'FLUX', 'wb_buddy' => 'Buddy' );
 	if ( isset( $m[ $sid ] ) ) { return $m[ $sid ]; }
 	if ( 0 === strpos( $sid, 'nl_' ) ) { return 'Nachtlabor'; } if ( 0 === strpos( $sid, 'dy_' ) ) { return 'Logbuch'; } if ( 0 === strpos( $sid, 'zk_' ) ) { return 'Zähler'; }
-	if ( in_array( $g, array( 'Wandel', 'Klartraum', 'Astralreisen', 'Spirituelle Dissoziation' ), true ) ) { return 'Portal'; }
+	if ( in_array( $g, array( 'Wandel', 'Klartraum', 'Astralreisen', 'Spirituelle Dissoziation' ), true ) ) { return 'Mentor Portal'; }
 	if ( 'Atemtraining' === $g ) { return 'Relax'; }
 	return '' !== $g ? $g : 'Weitere Bereiche';
 }
@@ -54,7 +54,7 @@ function mxht_gz_url( $g ) {
 		case 'Beobachter': return $u( 'beobachter' );
 		case 'Nachtlabor': return function_exists( 'mxnl_url' ) ? mxnl_url() : $u( 'nachtlabor' );
 		case 'Relax': return $u( 'zaehler', array( 'z' => 'atem' ) );
-		case 'Portal': return function_exists( 'mxp_url' ) ? mxp_url() : '';
+		case 'Mentor Portal': return function_exists( 'mxp_url' ) ? mxp_url() : '';
 		case '52 Wochen': return $u( 'woche' );
 		case 'Austausch & Beiträge': return $u( 'lesen' );
 		case 'FLUX': return $u( 'flux' );
@@ -135,7 +135,7 @@ function mxht_items_roh( $uid ) {
 		$o[] = array( 'g' => 'Aspekte', 'sid' => 'as_trigger', 'sl' => 'Trigger eintragen', 't' => 'Trigger eingetragen', 'ok' => function_exists( 'mxtb_eintraege' ) && ! empty( ( mxtb_eintraege()[ $heute ]['trig'] ?? array() ) ), 'u' => $bu, 'k' => '', 'aus' => 1 );
 		$o[] = array( 'g' => 'Realität', 'sid' => 'rl_wechsel', 'sl' => 'Reality Switch eintragen (mit Traumzeichen)', 't' => 'Realitätswechsel eingetragen', 'ok' => isset( $bz['b'] ) || isset( $bz['r'] ) || isset( $bz['s'] ) || isset( $bz['t'] ), 'u' => $bu, 'k' => '', 'aus' => 1 );
 	}
-	// Weitere Bereiche der Community: alles zum Eintragen oder Anklicken ist wählbar (standardmäßig aus; ohne eigene Erkennung hakt man selbst ab)
+	// Weitere Bereiche des BaseCamps: alles zum Eintragen oder Anklicken ist wählbar (standardmäßig aus; ohne eigene Erkennung hakt man selbst ab)
 	if ( get_current_user_id() === (int) $uid && function_exists( 'mxco_url' ) ) {
 		if ( function_exists( 'mxz_liste' ) ) {
 			foreach ( mxz_liste() as $sl => $cz ) {
@@ -367,7 +367,7 @@ function mxht_gruss( $uid ) {
 	return mxht_css() . '<style>.mxht-gruss{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.mxht-gruss .mxht-kb{margin:0 0 0 auto!important}</style><div class="mxa-gruss mxht-gruss"><b>Hallo ' . esc_html( $name ) . '</b> <span>· Schön, dass du da bist.</span>' . mxht_karte_btn( $uid ) . '</div>';
 }
 
-// Desktop (Community-Startseite): Gruß ganz oben und die Kachel ganz vorne in der Check-in-Reihe
+// Desktop (BaseCamp-Startseite): Gruß ganz oben und die Kachel ganz vorne in der Check-in-Reihe
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
 	if ( '' !== $a || ! $uid || ! empty( $GLOBALS['mxht_app'] ) ) { return $h; }

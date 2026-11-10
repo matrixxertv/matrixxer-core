@@ -4,7 +4,7 @@
    Auswertung pro Abschnitt (was wirkt bei dir?), eigene Übungen des Lehrers, Traumdaten aus dem Traumprotokoll. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxkt_ok() { return is_user_logged_in() && ( function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang( 'klartraum' ) : current_user_can( 'manage_options' ) ); } // Portal-Zugang (Kauf) oder Admin
+function mxkt_ok() { return is_user_logged_in() && ( function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang( 'klartraum' ) : current_user_can( 'manage_options' ) ); } // Mentor-Portal-Zugang (Kauf) oder Admin
 function mxkt_url( $a = array() ) { return function_exists( 'mxco_url' ) ? mxco_url( array_merge( array( 'ansicht' => 'klartraum' ), $a ) ) : home_url( '/' ); }
 function mxkt_name() { return 'Luna'; } // fester Name, nicht aenderbar
 // Neustart/Testlauf: ab diesem Datum zaehlt alles neu, Luna weiss nichts aus der Zeit davor

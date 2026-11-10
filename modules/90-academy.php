@@ -8,9 +8,9 @@ defined( 'ABSPATH' ) || exit;
 
 foreach ( array( '90a-academy-traeume', '90b-academy-astral', '90c-academy-hypnagog', '90d-academy-erweitert', '90e-academy-erweitert2', '90f-academy-dissoziation', '90g-academy-praxis' ) as $mxacd_f ) { require_once __DIR__ . '/' . $mxacd_f . '.php'; }
 
-// Sichtbar für die Admin-Person und für alle mit Portal-Zugang (Kauf). Alle anderen sehen weiter das Lehrplan-Angebot im Nachtlabor.
-function mxacd_sichtbar() { return is_user_logged_in(); } // seit 1.281.0 für alle angemeldeten Mitglieder (vorher Portal)
-// Lightversion: Wer keinen Portal-Zugang hat, sieht nur eine Lektion pro Bereich
+// Sichtbar für die Admin-Person und für alle mit Mentor-Portal-Zugang (Kauf). Alle anderen sehen weiter das Lehrplan-Angebot im Nachtlabor.
+function mxacd_sichtbar() { return is_user_logged_in(); } // seit 1.281.0 für alle angemeldeten Mitglieder (vorher Mentor Portal)
+// Lightversion: Wer keinen Mentor-Portal-Zugang hat, sieht nur eine Lektion pro Bereich
 function mxacd_licht() { return false; } // keine abgespeckte Ansicht mehr: alle sehen die ganze Academy
 
 function mxacd_url( $b = '', $l = '' ) { return mxco_url( array( 'ansicht' => 'academy' ) + ( $b ? array( 'b' => $b ) : array() ) + ( $l ? array( 'l' => $l ) : array() ) ); }
@@ -104,7 +104,7 @@ function mxacd_html( $uid ) {
 		$pn .= '<div class="mxac-p" id="mxac-p-' . esc_attr( $b['slug'] ) . '"' . ( $auf ? '' : ' hidden' ) . ' style="--c:' . esc_attr( $b['farbe'] ) . '">' . mxacd_bereich_html( $b, $er, $auf ? $id : '' ) . '</div>';
 	}
 	$g .= '</div>';
-	$h = mxacd_css() . '<div class="mxac">' . ( mxacd_licht() ? '<div class="mxk-card" style="border:2px solid #f3d06b;background:#fffaf0"><p style="margin:0"><b>🎓 Die komplette Academy mit der gesamten Wissensbibliothek ist im Portal verfügbar, voraussichtlich ab 2027.</b><br>Hier bekommst du eine Kostprobe: eine Lektion pro Bereich.</p></div>' : '' ) . '<div class="mxk-card"><div class="mxac-hd"><span class="i">🎓</span><h2>Academy</h2></div><p class="mxk-small" style="margin:0"><b>Das Wichtigste aus unserem gesamten Wissen.</b> Wir haben alle Artikel und Videos von Nicki &amp; Jonathan durchgearbeitet und nur das Wesentliche daraus als Lektionen zusammengestellt, aufgebaut wie ein Kurs. Tippe einen Bereich an, die Lektionen klappen darunter auf. ' . (int) $fer . ' von ' . (int) $ges . ' Lektionen abgeschlossen.</p><div class="mxac-bar"><i style="width:' . ( $ges ? round( 100 * $fer / $ges ) : 0 ) . '%"></i></div></div>' . $g . $pn
+	$h = mxacd_css() . '<div class="mxac">' . ( mxacd_licht() ? '<div class="mxk-card" style="border:2px solid #f3d06b;background:#fffaf0"><p style="margin:0"><b>🎓 Die komplette Academy mit der gesamten Wissensbibliothek ist im Mentor Portal verfügbar, voraussichtlich ab 2027.</b><br>Hier bekommst du eine Kostprobe: eine Lektion pro Bereich.</p></div>' : '' ) . '<div class="mxk-card"><div class="mxac-hd"><span class="i">🎓</span><h2>Academy</h2></div><p class="mxk-small" style="margin:0"><b>Das Wichtigste aus unserem gesamten Wissen.</b> Wir haben alle Artikel und Videos von Nicki &amp; Jonathan durchgearbeitet und nur das Wesentliche daraus als Lektionen zusammengestellt, aufgebaut wie ein Kurs. Tippe einen Bereich an, die Lektionen klappen darunter auf. ' . (int) $fer . ' von ' . (int) $ges . ' Lektionen abgeschlossen.</p><div class="mxac-bar"><i style="width:' . ( $ges ? round( 100 * $fer / $ges ) : 0 ) . '%"></i></div></div>' . $g . $pn
 		. '</div>'
 		. '<script>(function(){var g=document.getElementById("mxac-g");if(!g)return;g.addEventListener("click",function(e){var a=e.target.closest("a[data-k]");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var k=a.getAttribute("data-k"),p=document.getElementById("mxac-p-"+k),on=a.classList.contains("on");g.querySelectorAll("a").forEach(function(x){x.classList.remove("on")});document.querySelectorAll(".mxac-p").forEach(function(x){x.hidden=true});if(!on){a.classList.add("on");p.hidden=false;p.scrollIntoView({behavior:"smooth",block:"nearest"})}})})();</script>';
 	return $h;

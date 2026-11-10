@@ -1,7 +1,7 @@
 <?php
 /**
  * Matrixxer Core: Traumprotokoll (Praefix mxtr_).
- * Reiter "Traumprotokoll" in der Community: schnelle Eintraege am Morgen, Auswertung, Export, Erinnerungs-Mail.
+ * Reiter "Traumprotokoll" im BaseCamp: schnelle Eintraege am Morgen, Auswertung, Export, Erinnerungs-Mail.
  * Dazu optionale Stimmungs- und Gefuehlsauswahl im normalen Tagebuch.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -236,7 +236,7 @@ function mxtr_felder_html( $vals = array(), $roh = false ) {
 	if ( $roh ) { $o = ''; foreach ( mxtr_felder() as $k => $l ) { $o .= '<label class="mxtr-e"><span>' . esc_html( $l ) . '</span><input type="text" name="ein[' . esc_attr( $k ) . ']" maxlength="300" value="' . esc_attr( $vals[ $k ] ?? '' ) . '" autocomplete="off"></label>'; } return $o; }
 	return $h . '</details>';
 }
-// Mit Alma und Luna teilen: für alle sichtbar (Alma und Luna gibt es im Portal ab 2027); gelesen wird nur, was angeklickt ist
+// Mit Alma und Luna teilen: für alle sichtbar (Alma und Luna gibt es im Mentor Portal ab 2027); gelesen wird nur, was angeklickt ist
 function mxtr_alma_ok() { return function_exists( 'mxtf_ok' ) && mxtf_ok(); }
 function mxtr_luna_ok() { return function_exists( 'mxkt_ok' ) && mxkt_ok(); }
 function mxtr_alma_tage( $uid ) { $a = get_user_meta( $uid, 'mxtr_alma', true ); return is_array( $a ) ? $a : array(); }
@@ -250,7 +250,7 @@ function mxtr_luna_weg( $uid, $tag ) { $a = mxtr_luna_tage( $uid ); unset( $a[ $
 // Voreinstellung aus den Einstellungen: Alma aus, Luna an
 function mxtr_teilen_std( $k, $typ = 'traum' ) { $s = get_user_meta( get_current_user_id(), 'mxse_std', true ); $s = is_array( $s ) ? $s : array(); if ( isset( $s[ $k . '_' . $typ ] ) ) { return (bool) $s[ $k . '_' . $typ ]; } return isset( $s[ $k ] ) ? (bool) $s[ $k ] : ( 'luna' === $k ); }
 function mxtr_teilen_css() { static $f = false; if ( $f ) { return ''; } $f = true; return '<style>.mxal-c{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;margin:10px 0}.mxal-c label{flex:1 1 180px;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-weight:600;font-size:14px;cursor:pointer;margin:0}.mxal-c input{width:20px;height:20px;margin:0;flex:none}.mxal-c small{font-weight:400;opacity:.75;margin-left:4px}</style>'; }
-function mxtr_teilen_zeile( $name, $an, $wer, $was, $hat ) { return '<label><input type="checkbox" name="' . esc_attr( $name ) . '" value="1"' . ( $an ? ' checked' : '' ) . '> ' . ( 'Alma' === $wer ? '🦋' : '🌙' ) . ' ' . esc_html( $was ) . ' mit ' . $wer . ' teilen' . ( $hat ? '' : '<small>(' . $wer . ' gibt es im Portal ab 2027)</small>' ) . '</label>'; }
+function mxtr_teilen_zeile( $name, $an, $wer, $was, $hat ) { return '<label><input type="checkbox" name="' . esc_attr( $name ) . '" value="1"' . ( $an ? ' checked' : '' ) . '> ' . ( 'Alma' === $wer ? '🦋' : '🌙' ) . ' ' . esc_html( $was ) . ' mit ' . $wer . ' teilen' . ( $hat ? '' : '<small>(' . $wer . ' gibt es im Mentor Portal ab 2027)</small>' ) . '</label>'; }
 // $tag leer = neuer Eintrag (Voreinstellung), sonst die gespeicherte Wahl dieses Tages
 function mxtr_alma_html( $tag = '', $an = null ) {
 	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }

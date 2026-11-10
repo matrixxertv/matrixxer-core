@@ -1,6 +1,6 @@
 <?php
 /**
- * Likes für Beiträge und Antworten (Austausch und Community-Beiträge) und "neu"-Markierungen.
+ * Likes für Beiträge und Antworten (Austausch und BaseCamp-Beiträge) und "neu"-Markierungen.
  * Likes: ein Herz pro Person und Beitrag, die Namen sind sichtbar. Eigene Beiträge lassen sich nicht liken.
  * Neu: alles von anderen, was seit dem letzten Öffnen der Woche beziehungsweise des Themas dazukam.
  */
@@ -87,7 +87,7 @@ function mxlk_markiere( $art, $keys ) {
 }
 function mxlk_neu_badge( $n ) { return $n > 0 ? '<span class="mxlk-neu">' . ( $n > 99 ? '99+' : (int) $n ) . ' neu</span>' : ''; }
 function mxlk_neu_label( $n ) { return $n ? mxlk_css() . '<span class="mxlk-neu">neu</span>' : ''; }
-// Community-Beiträge: neue Beiträge anderer je Woche
+// BaseCamp-Beiträge: neue Beiträge anderer je Woche
 function mxlk_neu_wochen( $uid ) {
 	global $wpdb; $o = array(); $b = mxlk_basis( $uid ); $s = mxlk_seen( 'w' );
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT woche, datum FROM ' . mxco_t( 'eintrag' ) . ' WHERE geteilt=1 AND user_id<>%d AND datum>%s', $uid, $b ) ) as $r ) {

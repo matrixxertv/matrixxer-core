@@ -1,17 +1,17 @@
 <?php
 /**
- * Matrixxer Core – Modul: Nachtlabor (kostenlose Community-Version, ohne KI).
+ * Matrixxer Core – Modul: Nachtlabor (kostenlose BaseCamp-Version, ohne KI).
  * Ansicht ?ansicht=nachtlabor mit Unterseiten ?n=heute|lehrplan|zeichen|kurve.
  * Enthaelt: Tages-Checkliste, Reality-Check- und Austrittszaehler (aus dem Zaehler-Modul), Wecker-Plan,
  * Traumzeichen, 28-Tage-Kurve und einen Mini-Lehrplan mit einer Lektion + Uebung (8 Lektionen).
- * Das grosse Nachtlabor mit Luna bleibt im Portal (79-klartraum-labor.php).
+ * Das grosse Nachtlabor mit Luna bleibt im Mentor Portal (79-klartraum-labor.php).
  */
 defined( 'ABSPATH' ) || exit;
 
 function mxnl_url( $n = '' ) { return mxco_url( array( 'ansicht' => 'nachtlabor' ) + ( $n && 'heute' !== $n ? array( 'n' => $n ) : array() ) ); }
 
 // ---------------------------------------------------------------------------
-// Tages-Checkliste. EINE Quelle (user_meta mxnl_tag) für Nachtlabor und Klartraum-Unterricht im Portal:
+// Tages-Checkliste. EINE Quelle (user_meta mxnl_tag) für Nachtlabor und Klartraum-Unterricht im Mentor Portal:
 // Das Nachtlabor zeigt die 5 Kernschritte, der Unterricht den ganzen Tagesplan (gleiche Schlüssel, z. B. m1, a5).
 // ---------------------------------------------------------------------------
 function mxnl_plan() {
@@ -57,9 +57,9 @@ function mxnl_lehrplan() {
 		3 => array( 'Die Absicht vor dem Einschlafen', "Der Kopf nimmt mit in die Nacht, was zuletzt in ihm war. Ein klarer Satz vor dem Einschlafen lenkt die Aufmerksamkeit.\nSprich ihn ruhig und ohne Druck, zum Beispiel: „Heute Nacht erkenne ich, dass ich träume.“ Stell dir dabei kurz vor, wie du im Traum einen Check machst.", 'Jeden Abend deinen Satz sprechen, dir die Szene kurz vorstellen und unter „Intention“ eintragen. Morgens im Reiter „Traumjournal“ schauen, was passiert ist.' ),
 		4 => array( 'Traumzeichen finden', "Viele Träume haben Wiederholungen: dieselben Orte, Menschen, Dinge oder Gefühle. Das sind deine Traumzeichen.\nWenn du sie kennst, kannst du sie tagsüber üben: Immer wenn du so etwas siehst, machst du einen Check. Dasselbe Zeichen im Traum wird dann zum Weckruf.", 'Lies dein Traumprotokoll der letzten Zeit und trag mindestens drei Traumzeichen unter „Traumzeichen“ ein. Achte in den nächsten Tagen auf sie im Alltag.' ),
 		5 => array( 'Das Traumfenster', "Gegen Ende der Nacht werden die Träume länger und lebendiger. Wer dann kurz wach wird, hat die besten Chancen auf einen Klartraum.\nDer Wecker-Plan rechnet dir aus, wann das Fenster ist. Nach dem Aufwachen bleibst du kurz wach, wiederholst deine Absicht und schläfst mit dem Gedanken wieder ein: Beim nächsten Traum erkenne ich es.", 'Rechne dir mit dem Wecker-Plan zwei Weckzeiten aus und probiere eine davon aus. Danach Stichwort aufschreiben. Wenn die Nacht zu kurz wird, lass es lieber, Schlaf geht vor.' ),
-		6 => array( 'Bewusst bleiben', "Klarträume werden stabiler, wenn du tagsüber öfter bewusst bist. Wer im Alltag spürt, wo er ist und was er fühlt, tut das auch im Traum leichter.\nBei jedem Check: kurz anhalten, Körper spüren, Atem bemerken, schauen, was um dich ist.", 'Tippe jeden Tag mindestens fünf Mal „Bewusst geworden“ und mach dazu eine kleine Atempause. Atmen findest du in der Community.' ),
+		6 => array( 'Bewusst bleiben', "Klarträume werden stabiler, wenn du tagsüber öfter bewusst bist. Wer im Alltag spürt, wo er ist und was er fühlt, tut das auch im Traum leichter.\nBei jedem Check: kurz anhalten, Körper spüren, Atem bemerken, schauen, was um dich ist.", 'Tippe jeden Tag mindestens fünf Mal „Bewusst geworden“ und mach dazu eine kleine Atempause. Atmen findest du im BaseCamp.' ),
 		7 => array( 'Im Traum stabil bleiben', "Wenn du im Traum erkennst, dass du träumst, ist die größte Herausforderung, ruhig zu bleiben. Aufregung weckt dich oft auf.\nMit diesen Dingen bleibst du dran: Hände aneinander reiben, den Boden spüren, in Ruhe schauen, dem Traum etwas Zeit geben. Und du musst nichts erreichen. Schauen und staunen reicht.", 'Stell dir jeden Abend vor, wie du im Traum erkennst, dass du träumst, ruhig atmest und die Hände reibst. Wenn es passiert, trage es im Zähler unter „Klartraum“ ein.' ),
-		8 => array( 'Rückblick und nächster Schritt', "Schau dir an, was seit deinem Start passiert ist. Die Kurve zeigt dir, wie sich deine Traumerinnerung entwickelt hat, und die Zähler, wie oft du dran warst.\nFrag dich: Was hat bei mir am meisten gewirkt? Was lasse ich bleiben, was mache ich weiter?", 'Sieh dir die Kurve an und schreib auf, welche zwei Gewohnheiten du behältst. Wenn du tiefer gehen willst: Das Portal (ab 2027) bietet persönlichen Einzelunterricht mit Luna.' ),
+		8 => array( 'Rückblick und nächster Schritt', "Schau dir an, was seit deinem Start passiert ist. Die Kurve zeigt dir, wie sich deine Traumerinnerung entwickelt hat, und die Zähler, wie oft du dran warst.\nFrag dich: Was hat bei mir am meisten gewirkt? Was lasse ich bleiben, was mache ich weiter?", 'Sieh dir die Kurve an und schreib auf, welche zwei Gewohnheiten du behältst. Wenn du tiefer gehen willst: Das Mentor Portal (ab 2027) bietet persönlichen Einzelunterricht mit Luna.' ),
 	);
 }
 function mxnl_start() {
@@ -293,7 +293,7 @@ function mxnl_zeichen_html() {
 	}
 	return $h . '</div>';
 }
-// Die 28-Tage-Kurve als Karte (auch im Klartraum-Unterricht im Portal), Quelle: Traumjournal
+// Die 28-Tage-Kurve als Karte (auch im Klartraum-Unterricht im Mentor Portal), Quelle: Traumjournal
 function mxnl_kurve_karte( $tr = null, $roh = false ) {
 	if ( null === $tr ) { $tr = mxnl_traeume( 70 ); } $heute = current_time( 'timestamp' ); $tage = array();
 	for ( $i = 55; $i >= 0; $i-- ) { $tage[] = wp_date( 'Y-m-d', $heute - $i * DAY_IN_SECONDS ); }
@@ -601,7 +601,7 @@ add_filter( 'mxco_tabs', function ( $t ) {
 }, 20 );
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'nachtlabor' === $ans ? mxnl_html() : $x; }, 10, 3 );
 
-// Auch im Klartraum-Unterricht (Portal) nutzbar
+// Auch im Klartraum-Unterricht (Mentor Portal) nutzbar
 add_filter( 'mxkt_hub_extra', function ( $h ) {
 	return $h . '<a href="' . esc_url( mxkt_url( array( 'v' => 'traum' ) ) ) . '">✍️ Traumjournal<small>Traum eintragen, Details, letzte Einträge</small></a>'
 		. '<a href="' . esc_url( mxkt_url( array( 'v' => 'intention' ) ) ) . '">🌙 Intention für die Nacht<small>Absicht setzen und auswerten</small></a>'

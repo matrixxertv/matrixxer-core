@@ -1,6 +1,6 @@
 <?php
 /**
- * Matrixxer Core: Atemuebungen (Praefix mxat_). Reiter "Atmen" in der Community und Kachel in der App.
+ * Matrixxer Core: Atemuebungen (Praefix mxat_). Reiter "Atmen" im BaseCamp und Kachel in der App.
  * Ein Ball waechst beim Einatmen und schrumpft beim Ausatmen. Vier Programme, Rekord der Atempause, Minuten fliessen in den Zaehler "Atemuebung".
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }

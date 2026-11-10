@@ -1,7 +1,7 @@
 <?php
 /**
  * Matrixxer Core: Ideen für die Community (Präfix mxid_).
- * Eigenes kleines Formular unten auf der Community-Startseite. Die Ideen erscheinen im Admin als eigene Kachel „Ideen“ (nur Anzeige).
+ * Eigenes kleines Formular unten auf der BaseCamp-Startseite. Die Ideen erscheinen im Admin als eigene Kachel „Ideen“ (nur Anzeige).
  * Unabhängig vom Support-Formular, das bleibt wie es ist.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -44,7 +44,7 @@ function mxid_senden() {
 	$ende( true, 'ok' );
 }
 
-// Der Kasten unten auf der Community-Startseite
+// Der Kasten unten auf der BaseCamp-Startseite
 function mxid_box_html() {
 	$m = isset( $_GET['idee'] ) ? sanitize_key( wp_unslash( $_GET['idee'] ) ) : '';
 	$t = array( 'ok' => 'Danke! Deine Idee ist bei uns angekommen.', 'leer' => 'Bitte schreib ein paar Worte zu deiner Idee.', 'zuviel' => 'Für heute hast du schon mehrere Ideen geschickt. Danke, morgen gerne wieder.', 'fehler' => 'Das hat leider nicht geklappt. Bitte versuche es noch einmal.' );

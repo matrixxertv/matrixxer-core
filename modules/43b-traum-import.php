@@ -2,11 +2,11 @@
 /**
  * Traumjournal: Import aus Textnotizen (z. B. iPhone-Notizen). Nur Admin.
  * Ablauf: Text einfuegen -> Vorschau (nichts wird gespeichert) -> Speichern nach Bestaetigung.
- * Die Traeume bleiben privat im Traumjournal der Person (Tabelle seq), nie in Community-Statistiken.
+ * Die Traeume bleiben privat im Traumjournal der Person (Tabelle seq), nie in BaseCamp-Statistiken.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-/** Fuer alle Community-Mitglieder (wer ins Traumjournal darf) und Admins. */
+/** Fuer alle BaseCamp-Mitglieder (wer ins Traumjournal darf) und Admins. */
 function mxti_ok() { return is_user_logged_in() && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxco_stand' ) && mxco_stand( get_current_user_id() ) ) ); }
 /** Einfache Mengenbremse pro Person und Stunde (Schutz vor Missbrauch). */
 function mxti_bremse( $art, $max ) {
@@ -343,7 +343,7 @@ function mxti_panel( $uid ) {
 			. '<p class="mxk-small" style="margin:8px 0 4px">…oder Text einfügen:</p>'
 			. '<textarea name="t" rows="10" placeholder="Träume 2026&#10;&#10;17.10.2026&#10;Ich liege bei …" style="width:100%;box-sizing:border-box"></textarea>'
 			. '<p><button type="submit" class="mxk-btn">Vorschau erstellen</button></p></form>'
-			. '<p class="mxk-small" style="margin:8px 0 0">🔒 <b>Alles privat:</b> Nur du siehst deine Träume. Sie erscheinen in keiner Statistik und für niemanden in der Community. Die Datei selbst wird nicht aufbewahrt, gespeichert wird nur, was du in der Vorschau bestätigst.</p></details>';
+			. '<p class="mxk-small" style="margin:8px 0 0">🔒 <b>Alles privat:</b> Nur du siehst deine Träume. Sie erscheinen in keiner Statistik und für niemanden im BaseCamp. Die Datei selbst wird nicht aufbewahrt, gespeichert wird nur, was du in der Vorschau bestätigst.</p></details>';
 	}
 	return $h . '</div></details>';
 }

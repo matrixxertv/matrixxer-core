@@ -1,14 +1,14 @@
 <?php
 /**
- * Portal: eigener, privater Bereich (nur Admin) mit Wissens-KI, Wandel, Klartraum-Unterricht und Uebungsreihen,
+ * Mentor Portal: eigener, privater Bereich (nur Admin) mit Wissens-KI, Wandel, Klartraum-Unterricht und Uebungsreihen,
  * dazu der Kostenzaehler fuer die KI-Aufrufe (in US-Dollar).
  */
 defined( 'ABSPATH' ) || exit;
 
 // ---------------------------------------------------------------------------
-// Zugang zum Portal: die Administratorin oder jede Person mit gekauftem Zugang.
-// Der Kauf läuft so: Digistore24 (Produkt 575635) -> WooCommerce-Produkt 38790 -> Mitgliederbereich "Matrixxer Portal".
-// Wer Zugang zu diesem Bereich hat (Kauf, Admin-Verwaltung unter Kurse -> Verwaltung -> Zugänge), sieht das ganze Portal.
+// Zugang zum Mentor Portal: die Administratorin oder jede Person mit gekauftem Zugang.
+// Der Kauf läuft so: Digistore24 (Produkt 575635) -> WooCommerce-Produkt 38790 -> Mitgliederbereich "Mentor Portal".
+// Wer Zugang zu diesem Bereich hat (Kauf, Admin-Verwaltung unter Kurse -> Verwaltung -> Zugänge), sieht das ganze Mentor Portal.
 // Erstattung, Rückbuchung und letzter bezahlter Tag nehmen den Zugang wieder weg (Modul Digistore24 Plus).
 // ---------------------------------------------------------------------------
 function mxp_produkt_woo() { return 38790; }
@@ -61,7 +61,7 @@ add_action( 'wp_loaded', function () {
 		$link = function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'uebung' ) ) : home_url( '/community/' );
 		$id = wp_insert_post( array(
 			'post_type' => 'mx_bereich', 'post_status' => 'publish', 'post_title' => 'Matrixxer Portal', 'post_name' => 'matrixxer-portal',
-			'post_content' => '<p>Dein Zugang zum Matrixxer Portal ist aktiv.</p><p><a class="mxk-btn" href="' . esc_url( $link ) . '">Zum Portal</a></p>',
+			'post_content' => '<p>Dein Zugang zum Mentor Portal ist aktiv.</p><p><a class="mxk-btn" href="' . esc_url( $link ) . '">Zum Mentor Portal</a></p>',
 		), true );
 		if ( is_wp_error( $id ) || ! $id ) { return; }
 		update_option( 'mxp_bereich', (int) $id, false );
@@ -72,7 +72,7 @@ add_action( 'wp_loaded', function () {
 	$ds = get_option( 'mxds_map', array() ); $ds = is_array( $ds ) ? $ds : array();
 	if ( empty( $ds[ mxp_produkt_digistore() ] ) ) { $ds[ mxp_produkt_digistore() ] = mxp_produkt_woo(); update_option( 'mxds_map', $ds, false ); }
 	if ( function_exists( 'wc_get_orders' ) ) {
-		// Nur Bestellungen mit dem Portal-Produkt (andere Zugänge bleiben unberührt)
+		// Nur Bestellungen mit dem Mentor-Portal-Produkt (andere Zugänge bleiben unberührt)
 		try {
 			foreach ( wc_get_orders( array( 'type' => 'shop_order', 'status' => array( 'completed', 'processing' ), 'limit' => 200, 'orderby' => 'date', 'order' => 'DESC' ) ) as $o ) {
 				if ( ! $o instanceof WC_Order ) { continue; }
@@ -82,7 +82,7 @@ add_action( 'wp_loaded', function () {
 	}
 	update_option( 'mxp_zugang_ver', '1', false );
 }, 30 );
-// "Öffnen" in Mein Konto → Meine Zugänge führt direkt ins Portal bzw. in den gekauften Bereich (statt über die Zwischenseite)
+// "Öffnen" in Mein Konto → Meine Zugänge führt direkt ins Mentor Portal bzw. in den gekauften Bereich (statt über die Zwischenseite)
 add_action( 'template_redirect', function () {
 	if ( ! is_user_logged_in() || ! is_singular( 'mx_bereich' ) || isset( $_GET['preview'] ) || ! function_exists( 'mxk_has_access' ) ) { return; }
 	$id = (int) get_queried_object_id(); if ( ! $id || ! mxk_has_access( $id ) ) { return; }
@@ -94,16 +94,16 @@ add_action( 'template_redirect', function () {
 	}
 	if ( '' !== $ziel ) { wp_safe_redirect( $ziel ); exit; }
 }, 2 );
-// Einmalige Korrektur: Produkt 38790 muss genau den Bereich "Matrixxer Portal" öffnen (nicht einen älteren Bereich wie "Astralreisen Intensiv")
+// Einmalige Korrektur: Produkt 38790 muss genau den Bereich "Mentor Portal" öffnen (nicht einen älteren Bereich wie "Astralreisen Intensiv")
 function mxp_zuordnung_reparieren() {
 	if ( '1' === (string) get_option( 'mxp_zugang_ver2', '' ) || ! post_type_exists( 'mx_bereich' ) || ! function_exists( 'mxk_order_paid' ) ) { return; }
 	$id = mxp_bereich_id();
 	if ( ! $id || 'mx_bereich' !== get_post_type( $id ) || 'Matrixxer Portal' !== get_the_title( $id ) ) {
-		$vor = get_posts( array( 'post_type' => 'mx_bereich', 'post_status' => 'publish', 'title' => 'Matrixxer Portal', 'numberposts' => 1, 'fields' => 'ids' ) );
+		$vor = get_posts( array( 'post_type' => 'mx_bereich', 'post_status' => 'publish', 'title' => 'Mentor Portal', 'numberposts' => 1, 'fields' => 'ids' ) );
 		if ( $vor ) { $id = (int) $vor[0]; } else {
 			$link = function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'uebung' ) ) : home_url( '/community/' );
 			$id = wp_insert_post( array( 'post_type' => 'mx_bereich', 'post_status' => 'publish', 'post_title' => 'Matrixxer Portal', 'post_name' => 'matrixxer-portal',
-				'post_content' => '<p>Dein Zugang zum Matrixxer Portal ist aktiv.</p><p><a class="mxk-btn" href="' . esc_url( $link ) . '">Zum Portal</a></p>' ), true );
+				'post_content' => '<p>Dein Zugang zum Mentor Portal ist aktiv.</p><p><a class="mxk-btn" href="' . esc_url( $link ) . '">Zum Mentor Portal</a></p>' ), true );
 			if ( is_wp_error( $id ) || ! $id ) { return; }
 		}
 		update_option( 'mxp_bereich', (int) $id, false ); update_option( 'mxp_hat_cache_reset', time(), false );
@@ -129,7 +129,7 @@ function mxp_bz_sichern() {
 		$id = (int) ( $ids[ $k ] ?? 0 ); if ( $id > 0 && 'mx_bereich' === get_post_type( $id ) ) { continue; }
 		$link = function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'uebung' ) ) : home_url( '/community/' );
 		$n = wp_insert_post( array( 'post_type' => 'mx_bereich', 'post_status' => 'publish', 'post_title' => 'Portal: ' . $b[0], 'post_name' => 'portal-' . $k,
-			'post_content' => '<p>Dein Zugang zu ' . esc_html( $b[0] ) . ' ist aktiv.</p><p><a class="mxk-btn" href="' . esc_url( $link ) . '">Zum Portal</a></p>' ), true );
+			'post_content' => '<p>Dein Zugang zu ' . esc_html( $b[0] ) . ' ist aktiv.</p><p><a class="mxk-btn" href="' . esc_url( $link ) . '">Zum Mentor Portal</a></p>' ), true );
 		if ( ! is_wp_error( $n ) && $n ) { $ids[ $k ] = (int) $n; $neu = true; }
 	}
 	if ( $neu ) { update_option( 'mxp_bz', $ids, false ); }
@@ -142,7 +142,7 @@ function mxp_plaene() {
 	if ( ! is_array( $o ) ) { return array( 'paket' => '1554612', 'wissen' => '1189206', 'durchlauf' => '1556386', 'wandel' => '1554617', 'klartraum' => '1554628', 'stress' => '1554630', 'academy' => '1554615' ); }
 	return $o;
 }
-// Gibt die WooCommerce-Produkt-Nr. zurück, null = kein Portal-Produkt (normale Zuordnung gilt), 0 = Portal-Produkt, aber unbekannter Zahlungsplan
+// Gibt die WooCommerce-Produkt-Nr. zurück, null = kein Mentor-Portal-Produkt (normale Zuordnung gilt), 0 = Mentor-Portal-Produkt, aber unbekannter Zahlungsplan
 function mxp_plan_woo( $ds_produkt, $plan ) {
 	if ( (string) $ds_produkt !== mxp_produkt_digistore() ) { return null; }
 	$plan = preg_replace( '/\D/', '', (string) $plan );
@@ -281,14 +281,14 @@ function mxp_usd( $v ) {
 }
 
 // ---------------------------------------------------------------------------
-// KI-Monatsbudget pro Person (gemeinsam fuer alle Portal-Bereiche)
+// KI-Monatsbudget pro Person (gemeinsam fuer alle Mentor-Portal-Bereiche)
 // Zaehlt die echten Kosten jeder Antwort pro Person und Kalendermonat. Ist das Budget aufgebraucht, antwortet die KI bis zum 1. des naechsten Monats nicht mehr.
 // Standard: aus. Die Admin-Person ist ausgenommen, ausser sie schaltet "Auch fuer mich pruefen" ein (Test).
 // ---------------------------------------------------------------------------
 function mxp_bud_tags() { return array( 'wissen', 'wandel', 'klartraum', 'stress', 'durchlauf', 'astral', 'dissoziation' ); }
 function mxp_bud_einst() {
 	$e = get_option( 'mxp_bud', null );
-	// Noch nie gespeichert: das Budget ist von Anfang an eingeschaltet (Schutz vor unbegrenzten KI-Kosten, sobald Käufer das Portal nutzen)
+	// Noch nie gespeichert: das Budget ist von Anfang an eingeschaltet (Schutz vor unbegrenzten KI-Kosten, sobald Käufer das Mentor Portal nutzen)
 	if ( ! is_array( $e ) ) { return array( 'aktiv' => 1, 'usd' => 20.0, 'test' => 0 ); }
 	return array( 'aktiv' => ! empty( $e['aktiv'] ) ? 1 : 0, 'usd' => isset( $e['usd'] ) && (float) $e['usd'] > 0 ? (float) $e['usd'] : 20.0, 'test' => ! empty( $e['test'] ) ? 1 : 0 ); }
 // Budget je Bereich bei Einzelkauf (US-Dollar pro Monat); gespeichert oder Standard
@@ -337,7 +337,7 @@ function mxp_bud_balken() {
 	$h = '<style>.mxp-bud{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#f3f0ff;border:1px solid #d9d0ff;color:#241a4d}.mxp-bud b{font-size:14px}.mxp-bud small{display:block;margin-top:4px;font-size:12.5px;opacity:.8}.mxp-bud .ba{height:9px;border-radius:99px;background:#e1dbf7;margin-top:7px;overflow:hidden}.mxp-bud .ba i{display:block;height:100%;border-radius:99px}</style>';
 	$h .= '<div class="mxp-bud"><b>💬 Deine Gesprächszeit diesen Monat: noch ' . (int) $rest . ' %</b><div class="ba"><i style="width:' . (int) $rest . '%;background:' . $farbe . '"></i></div>';
 	if ( $gilt && $rest <= 10 ) { $h .= '<small>Deine Gesprächszeit ist fast aufgebraucht. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
-	elseif ( $gilt ) { $h .= '<small>Gilt gemeinsam für alle Portal-Bereiche. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
+	elseif ( $gilt ) { $h .= '<small>Gilt gemeinsam für alle Mentor-Portal-Bereiche. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
 	if ( $adm ) { $h .= '<small>' . ( $e['aktiv'] && $e['test'] ? 'Test für dich aktiv' : ( $e['aktiv'] ? 'Als Administratorin hast du kein Limit' : 'Vorschau, das Budget ist noch ausgeschaltet' ) ) . ' · verbraucht ' . esc_html( mxp_usd( $used ) ) . ' von ' . esc_html( mxp_usd( $lim ) ) . '</small>'; }
 	return $h . '</div>';
 }
@@ -371,7 +371,7 @@ add_action( 'admin_post_mxp_bud', function () {
 function mxp_bud_admin_html() {
 	$e = mxp_bud_einst(); $m = wp_date( 'Y-m' );
 	$ok = sanitize_key( $_GET['mxp_ok'] ?? '' ); $ziel = remove_query_arg( 'mxp_ok', ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '' ) );
-	$h = '<div class="mxk-card" id="mxp-budk"><h3>💬 Gesprächszeit (KI-Monatsbudget) pro Person</h3><p class="mxk-small">Gemeinsames Budget für alle Portal-Bereiche (Wissens-KI, Wandel, Klartraum, Deep Dive, Ruhepol, später Astral und Dissoziation). Ist es aufgebraucht, pausiert die KI bis zum 1. des nächsten Monats. Die Person sieht nur Prozent, keine Dollar.</p>';
+	$h = '<div class="mxk-card" id="mxp-budk"><h3>💬 Gesprächszeit (KI-Monatsbudget) pro Person</h3><p class="mxk-small">Gemeinsames Budget für alle Mentor-Portal-Bereiche (Wissens-KI, Wandel, Klartraum, Deep Dive, Ruhepol, später Astral und Dissoziation). Ist es aufgebraucht, pausiert die KI bis zum 1. des nächsten Monats. Die Person sieht nur Prozent, keine Dollar.</p>';
 	if ( 'save' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Gespeichert.</p>'; }
 	if ( 'reset' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Dein Verbrauch ist zurückgesetzt.</p>'; }
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxp_bud">' . wp_nonce_field( 'mxp_bud', 'n', false, false ) . '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $ziel ) . '">';
@@ -383,7 +383,7 @@ function mxp_bud_admin_html() {
 	$in = 'width:110px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px';
 	$h .= '<div style="margin:10px 0;padding:10px;border-radius:12px;background:#f3f0ff"><b>Gesamtpaket mit Einführungspreis</b>'
 		. '<p class="mxk-small" style="margin:4px 0 8px">Belegt: <b>' . (int) mxp_fr_belegt() . ' von ' . (int) mxp_fr_max() . '</b> Einführungsplätzen (erstattete und zurückgebuchte Käufe zählen nicht). Auf der Webseite zeigst du den Zähler mit dem Kurzcode <code>[matrixxer_plaetze]</code>, optional <code>[matrixxer_plaetze preis="39 €"]</code>. Den Preis bei Digistore stellst du selbst um, wenn alle Plätze vergeben sind.</p>'
-		. '<label style="display:block;margin:6px 0"><input type="checkbox" name="nur_paket" value="1"' . ( mxp_nur_paket() ? ' checked' : '' ) . '> Ich verkaufe nur das Gesamtpaket (Digistore schickt keine Zahlungsplan-Nr.). Jeder Kauf des Portal-Produkts öffnet dann alle Bereiche.</label>'
+		. '<label style="display:block;margin:6px 0"><input type="checkbox" name="nur_paket" value="1"' . ( mxp_nur_paket() ? ' checked' : '' ) . '> Ich verkaufe nur das Gesamtpaket (Digistore schickt keine Zahlungsplan-Nr.). Jeder Kauf des Mentor-Portal-Produkts öffnet dann alle Bereiche.</label>'
 		. '<label style="display:block;margin:6px 0">Zahlungsplan-Nr. Einführungspreis <input type="text" inputmode="numeric" name="plan[paket]" value="' . esc_attr( $pl['paket'] ?? '' ) . '" style="' . $in . '"></label>'
 		. '<label style="display:block;margin:6px 0">Zahlungsplan-Nr. regulärer Paketpreis (später) <input type="text" inputmode="numeric" name="plan[paket_reg]" value="' . esc_attr( $pl['paket_reg'] ?? '' ) . '" style="' . $in . '"></label>'
 		. '<label style="display:block;margin:6px 0">Anzahl Einführungsplätze <input type="text" inputmode="numeric" name="fr_max" value="' . (int) mxp_fr_max() . '" style="width:70px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label></div>';
@@ -477,13 +477,13 @@ function mxp_mini( $aktiv ) {
 		'astral' => array( '🌌', 'Astral', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : mxp_url( 'uebung' ) ),
 		'dissoziation' => array( '🧘', 'Dissoziation', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : mxp_url( 'uebung' ) ),
 	);
-	$o = mxp_css() . '<nav class="mxp-mini" aria-label="Portal">';
+	$o = mxp_css() . '<nav class="mxp-mini" aria-label="Mentor Portal">';
 	$kz = array( 'wissen' => 'wissen', 'transformation' => 'wandel', 'klartraum' => 'klartraum' );
 	foreach ( $t as $k => $x ) { if ( isset( $kz[ $k ] ) && ! mxp_hat_zugang( $kz[ $k ] ) ) { continue; } $o .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[2] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . $x[0] . '</i>' . esc_html( $x[1] ) . '</a>'; }
 	return $o . '</nav>' . ( '' === $aktiv ? '' : mxp_bud_balken() );
 }
 
-// Startseite des Portals: goldene Leiste (AI-Mind) und vier Kacheln
+// Startseite des Mentor Portals: goldene Leiste (AI-Mind) und vier Kacheln
 function mxp_start_html() {
 	$akt = function_exists( 'mxu_aktive_reihen' ) ? mxu_aktive_reihen() : array();
 	$ac = function_exists( 'mxacd_sichtbar' ) && mxacd_sichtbar();
@@ -512,7 +512,7 @@ function mxp_start_html() {
 		. '.mxp-gr{text-align:center;margin:4px 0 0}.mxp-gr b{font-size:1.3rem;color:#2b2160}.mxp-gr p{margin:2px 0 0;color:#6b5fa8;font-size:.95rem}'
 		. '.mxp-pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 0}.mxp-pl a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:10px;border-radius:16px;background:#120c2e!important;color:#fff!important;font-weight:800;font-size:.95rem;text-decoration:none!important;border:1px solid rgba(255,255,255,.14)}'
 		. '@media(prefers-reduced-motion:reduce){.mxp-core{animation:none}}@media(max-width:420px){.mxp-sat i{font-size:1.4rem}.mxp-sat span{font-size:.66rem}.mxp-core{font-size:.78rem}}</style>';
-	$h .= '<h2 class="mxco-titel">&#129517; Portal</h2>';
+	$h .= '<h2 class="mxco-titel">&#129517; Mentor Portal</h2>';
 	$h .= mxp_bud_balken();
 	$h .= '<div class="mxp-gr"><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Was beschäftigt dich gerade?</p></div>';
 	$h .= '<div class="mxp-or"><a class="mxp-core" href="' . esc_url( $dl ) . '">' . ( $dk ? 'Deep Dive<br>starten' : ( $hw ? 'Frag die<br>AI-Mind' : 'Mehr<br>entdecken' ) ) . '</a>';
@@ -527,7 +527,7 @@ function mxp_start_html() {
 	return $h . '</div>';
 }
 
-// Mini-Kacheln des Portals statt der Community-Reiter
+// Mini-Kacheln des Mentor Portals statt der BaseCamp-Reiter
 add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 	return mxp_ok() && in_array( $aktiv, mxp_ansichten(), true ) ? mxp_mini( $aktiv ) : $h;
 }, 20, 3 );
@@ -538,17 +538,17 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	$ak = array( 'wissen' => 'wissen', 'transformation' => 'wandel', 'klartraum' => 'klartraum' );
 	if ( ! mxp_ok() || ( isset( $ak[ $ans ] ) && ! mxp_hat_zugang( $ak[ $ans ] ) ) ) {
 		$kauf = 'publish' === get_post_status( mxp_produkt_woo() ) ? get_permalink( mxp_produkt_woo() ) : '';
-		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Portal' ) . '</h3><p>Das Portal ist der vertiefende Bereich mit AI-Mind, Wandel, Klartraum, Deep Dive und Ruhepol. Du bekommst Zugang mit dem Matrixxer Portal oder einzeln zu den Bereichen.</p>' . mxp_fr_html() . ( $kauf ? '<p><a class="mxk-btn" href="' . esc_url( $kauf ) . '">Mehr zum Matrixxer Portal</a></p>' : '' ) . '</div>';
+		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Mentor Portal' ) . '</h3><p>Das Mentor Portal ist der vertiefende Bereich mit AI-Mind, Wandel, Klartraum, Deep Dive und Ruhepol. Du bekommst Zugang mit dem Mentor Portal oder einzeln zu den Bereichen.</p>' . mxp_fr_html() . ( $kauf ? '<p><a class="mxk-btn" href="' . esc_url( $kauf ) . '">Mehr zum Mentor Portal</a></p>' : '' ) . '</div>';
 	}
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && is_string( $x ) ) { return mxp_start_html(); }
 	return $x;
 }, 50, 3 );
 
-// Wandel und Klartraum wohnen im Portal, nicht in der Community
+// Wandel und Klartraum wohnen im Mentor Portal, nicht im BaseCamp
 add_filter( 'mxco_tabs', function ( $t ) { unset( $t['transformation'], $t['klartraum'] ); return $t; }, 1000 );
 
-// Keine Portal-Kachel unten: der Zugang ist die goldene Leiste auf der Startseite
+// Keine Mentor-Portal-Kachel unten: der Zugang ist die goldene Leiste auf der Startseite
 add_filter( 'mxco_tabs', function ( $t ) {
 	unset( $t['uebung'], $t['portal'] );
 	return $t;

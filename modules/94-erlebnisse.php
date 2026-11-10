@@ -1,6 +1,6 @@
 <?php
 /**
- * Matrixxer Core: Erlebnisse ändern, löschen und mit der Community teilen (Präfix mxer_).
+ * Matrixxer Core: Erlebnisse ändern, löschen und mit dem BaseCamp teilen (Präfix mxer_).
  * Einträge im Beobachter (Reality Switch, Traumzeichen, Aspektwechsel) lassen sich ändern.
  * Brüche und Sprünge lassen sich teilen: als Beitrag im Austausch (Antworten und Likes dort) und im Bereich
  * "Wer hat was erlebt" im Beobachter, unterteilt in die drei Arten. Mit Vornamen oder anonym.
@@ -71,7 +71,7 @@ function mxer_btns( $x ) {
 	$uid = get_current_user_id(); $id = esc_attr( $x['id'] ); $k = $x['k']; $arten = mxbo_arten();
 	$teilbar = in_array( $k, mxer_arten3(), true ); $z = $teilbar ? mxer_teil_zeile( $uid, $x['id'] ) : null; $aktiv = $z && mxer_post_lebt( (int) $z->post_id );
 	$b = '<span class="mxer-bt"><button type="button" class="mxer-ed" data-id="' . $id . '" aria-label="Eintrag ändern" title="Ändern">✎</button>';
-	if ( $teilbar ) { $b .= '<button type="button" class="mxer-sh' . ( $aktiv ? ' on' : '' ) . '" data-id="' . $id . '" aria-label="Mit der Community teilen" title="' . ( $aktiv ? 'Geteilt' : 'Teilen' ) . '">🌍</button>'; }
+	if ( $teilbar ) { $b .= '<button type="button" class="mxer-sh' . ( $aktiv ? ' on' : '' ) . '" data-id="' . $id . '" aria-label="Mit dem BaseCamp teilen" title="' . ( $aktiv ? 'Geteilt' : 'Teilen' ) . '">🌍</button>'; }
 	$b .= '</span>';
 	// Ändern-Formular
 	$ts = (int) $x['ts']; $arts = in_array( $k, mxer_arten3(), true ) ? mxer_arten3() : array( $k );
@@ -85,10 +85,10 @@ function mxer_btns( $x ) {
 	// Teilen-Formular
 	if ( $teilbar ) {
 		if ( $aktiv ) {
-			$f .= '<div class="mxer-f mxer-fs" hidden data-id="' . $id . '"><p>✅ Dieser Eintrag ist mit der Community geteilt' . ( $z->anon ? ' (anonym)' : '' ) . '. <a href="' . esc_url( mxax_url( array( 'thema' => 'erlebt' ) ) . '#p' . (int) $z->post_id ) . '">Im Austausch ansehen</a></p><p><button type="button" class="mxer-b del" data-a="zurueck">Nicht mehr teilen</button> <button type="button" class="mxer-b" data-a="cancel">Schließen</button></p></div>';
+			$f .= '<div class="mxer-f mxer-fs" hidden data-id="' . $id . '"><p>✅ Dieser Eintrag ist mit dem BaseCamp geteilt' . ( $z->anon ? ' (anonym)' : '' ) . '. <a href="' . esc_url( mxax_url( array( 'thema' => 'erlebt' ) ) . '#p' . (int) $z->post_id ) . '">Im Austausch ansehen</a></p><p><button type="button" class="mxer-b del" data-a="zurueck">Nicht mehr teilen</button> <button type="button" class="mxer-b" data-a="cancel">Schließen</button></p></div>';
 		} else {
 			$nm = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : '';
-			$f .= '<div class="mxer-f mxer-fs" hidden data-id="' . $id . '"><p class="mxer-q"><b>Mit der Community teilen</b><br>Dein Text erscheint im Austausch und im Bereich „Wer hat was erlebt“. Andere können antworten und liken. Du kannst ihn ändern.</p>'
+			$f .= '<div class="mxer-f mxer-fs" hidden data-id="' . $id . '"><p class="mxer-q"><b>Mit dem BaseCamp teilen</b><br>Dein Text erscheint im Austausch und im Bereich „Wer hat was erlebt“. Andere können antworten und liken. Du kannst ihn ändern.</p>'
 				. '<textarea data-f="text" maxlength="2000" rows="5">' . esc_textarea( mxer_text_vorschlag( $x ) ) . '</textarea>'
 				. '<p class="mxer-r"><label><input type="radio" name="mxer-n-' . $id . '" data-f="anon" value="0"' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? '' : ' checked' ) . '> Mit meinem Vornamen' . ( $nm ? ' (' . esc_html( $nm ) . ')' : '' ) . '</label><label><input type="radio" name="mxer-n-' . $id . '" data-f="anon" value="1"' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? ' checked' : '' ) . '> Anonym</label></p>'
 				. '<p><button type="button" class="mxer-b ok" data-a="teilen">Teilen</button> <button type="button" class="mxer-b" data-a="cancel">Abbrechen</button></p></div>';
@@ -155,7 +155,7 @@ function mxer_eintrag_felder( $uid ) {
 	$nm = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : ''; $anon = function_exists( 'mxse_anon_std' ) && mxse_anon_std();
 	return mxer_css_js() . '<div class="mxbo-opt">'
 		. '<details class="mxbo-wann"><summary>🕐 Wann war es? <em id="mxbo-wann-t">jetzt</em></summary><div class="mxbo-wr"><input type="date" id="mxbo-wann-d" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" aria-label="Datum"><input type="time" id="mxbo-wann-z" aria-label="Uhrzeit"></div></details>'
-		. '<label class="mxbo-share"><input type="checkbox" id="mxbo-teil-c" onchange="document.getElementById(\'mxbo-teil-b\').hidden=!this.checked"><span>🌍 Gleich mit der Community teilen</span></label>'
+		. '<label class="mxbo-share"><input type="checkbox" id="mxbo-teil-c" onchange="document.getElementById(\'mxbo-teil-b\').hidden=!this.checked"><span>🌍 Gleich mit dem BaseCamp teilen</span></label>'
 		. '<div id="mxbo-teil-b" class="mxer-r" hidden><label><input type="radio" name="mxbo-teil-n" value="0"' . ( $anon ? '' : ' checked' ) . '> Mit meinem Vornamen' . ( $nm ? ' (' . esc_html( $nm ) . ')' : '' ) . '</label><label><input type="radio" name="mxbo-teil-n" value="1"' . ( $anon ? ' checked' : '' ) . '> Anonym</label></div></div>';
 }
 add_action( 'wp_ajax_mxer', function () {
@@ -262,7 +262,7 @@ function mxer_historie_inner( $uid, $g = 's' ) {
 	$kopf = '<section class="mxbo-sec s-verl"><div class="sh">📜 Verlauf der Einträge</div><div class="sb">';
 	if ( ! $alle ) { return $kopf . '<p class="mxbo-q">Hier erscheinen deine früheren Tage, sobald du etwas eingetragen hast.</p></div></section>'; }
 	$tage = array(); foreach ( $alle as $x ) { $tage[ mxbo_tag( (int) $x['ts'] ) ][] = $x; }
-	$h = $kopf . '<p class="mxbo-q" style="margin:0 0 10px">Ein Tipp auf einen Tag klappt ihn auf. ✎ ändert den Eintrag' . ( 'a' === $g ? '' : ', 🌍 teilt ihn mit der Community' ) . '.</p>';
+	$h = $kopf . '<p class="mxbo-q" style="margin:0 0 10px">Ein Tipp auf einen Tag klappt ihn auf. ✎ ändert den Eintrag' . ( 'a' === $g ? '' : ', 🌍 teilt ihn mit dem BaseCamp' ) . '.</p>';
 	$fl = '<div class="mxer-fl"><button type="button" class="on" data-f="all">Alle</button>'; foreach ( array_intersect_key( $arten, array_flip( $ks ) ) as $kk => $ar ) { $fl .= '<button type="button" data-f="' . esc_attr( $kk ) . '">' . $ar[0] . ' ' . esc_html( $ar[1] ) . '</button>'; }
 	$h .= $fl . '</div>'; $i = 0; $it = array();
 	foreach ( $tage as $d => $items ) {
@@ -293,7 +293,7 @@ function mxer_pane( $uid ) {
 	foreach ( $by as $k => $l ) { $grenze = mxer_seen( $uid, $k ); $neu[ $k ] = 0; foreach ( $l as $r ) { if ( (int) $r->user_id !== (int) $uid && (string) $r->datum > $grenze ) { $neu[ $k ]++; } } if ( null === $erst && ( $neu[ $k ] || $l ) ) { $erst = $k; } }
 	foreach ( mxer_arten3() as $k ) { if ( $neu[ $k ] ) { $erst = $k; break; } }
 	if ( null === $erst ) { $erst = 's'; }
-	$h = mxer_css_js() . '<div class="mxbo-card"><h3>👥 Wer hat was erlebt?</h3><p class="mxbo-q">Erlebnisse, die andere aus der Community geteilt haben, sortiert nach Art. Das Teilen ist freiwillig: Tippe bei einem eigenen Eintrag auf 🌍. Antworten und Austausch gibt es im Austausch unter „Realität“.</p></div>'
+	$h = mxer_css_js() . '<div class="mxbo-card"><h3>👥 Wer hat was erlebt?</h3><p class="mxbo-q">Erlebnisse, die andere aus dem BaseCamp geteilt haben, sortiert nach Art. Das Teilen ist freiwillig: Tippe bei einem eigenen Eintrag auf 🌍. Antworten und Austausch gibt es im Austausch unter „Realität“.</p></div>'
 		. '<div class="mxer-wrap"><div class="mxer-tk">';
 	foreach ( mxer_arten3() as $k ) { $h .= '<button type="button" data-k="' . $k . '" class="' . ( $k === $erst ? 'on' : '' ) . '"><i>' . $arten[ $k ][0] . '</i>' . esc_html( $nm[ $k ] ) . '<small>' . count( $by[ $k ] ) . '</small>' . ( $neu[ $k ] ? '<span class="mxer-nb">' . (int) $neu[ $k ] . ' neu</span>' : '' ) . '</button>'; }
 	$h .= '</div>';

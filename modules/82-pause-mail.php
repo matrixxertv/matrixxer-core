@@ -1,6 +1,6 @@
 <?php
 /* Matrixxer Core – Modul: Erinnerung nach Pause (E-Mail).
-   Nur wer sie selbst in Mein Fortschritt einschaltet (Einwilligung). Wer 3 Tage die Community nicht geöffnet hat,
+   Nur wer sie selbst in Mein Fortschritt einschaltet (Einwilligung). Wer 3 Tage das BaseCamp nicht geöffnet hat,
    bekommt EINE freundliche Mail. Danach nichts mehr, bis die Person wieder da war. Nach 30 Tagen Pause keine Mails mehr.
    Abmelden mit einem Klick in der Mail. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }

@@ -149,7 +149,7 @@ function mxbd_suche( $uid ) {
 		update_user_meta( $a, 'mxbd_partner', $b ); update_user_meta( $a, 'mxbd_seit', time() ); update_user_meta( $a, 'mxbd_je', 1 ); delete_user_meta( $a, 'mxbd_opt' );
 	}
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
-	mxbd_mail_hinweis( $best, 'Du hast einen Buddy gefunden', 'In der Matrixxer Community wurde dir ein Buddy zugeordnet. Schau vorbei und sag Hallo.' );
+	mxbd_mail_hinweis( $best, 'Du hast einen Buddy gefunden', 'Im Matrixxer BaseCamp wurde dir ein Buddy zugeordnet. Schau vorbei und sag Hallo.' );
 	return $best;
 }
 function mxbd_trennen( $uid, $behalte = false ) {
@@ -262,7 +262,7 @@ function mxbd_html( $uid ) {
 		$wm = count( mxco_stand( $uid ) );
 		$h .= '<div class="mxk-card mxbd-kopf"><h3>' . ( 'Dein Buddy' === mxbd_anzeige( $p ) ? 'Dein Buddy' : 'Dein Buddy: ' . esc_html( mxbd_anzeige( $p ) ) ) . '</h3><p class="mxk-small">Dein Buddy ist in Woche ' . (int) $w . ', du bist in Woche ' . (int) $wm . '. ' . ( $streak >= 2 ? (int) $streak . ' Tage in Folge dabei.' : '' ) . ( '' !== mxbd_aktiv_text( $p ) ? ' Zuletzt aktiv: ' . mxbd_aktiv_text( $p ) . '.' : '' ) . '</p>';
 		if ( $tage >= 14 ) { $h .= '<p class="mxk-small">Dein Buddy war länger nicht aktiv. Du kannst jederzeit einen neuen Buddy suchen.</p>'; }
-		$h .= '<p class="mxk-small">Dein Buddy sieht Name, Woche, Aktivität und die Zähler, die du freigibst. Dein Traumprotokoll bleibt immer privat. Tagebuch-Einträge sieht nur, wer sie liest, wenn du sie selbst mit der Community teilst.</p></div>';
+		$h .= '<p class="mxk-small">Dein Buddy sieht Name, Woche, Aktivität und die Zähler, die du freigibst. Dein Traumprotokoll bleibt immer privat. Tagebuch-Einträge sieht nur, wer sie liest, wenn du sie selbst mit dem BaseCamp teilst.</p></div>';
 		$h .= mxbd_heute_html( $p );
 		$h .= apply_filters( 'mxbd_extra', '', $uid, $p );
 		$h .= '<div class="mxk-card"><h3>Einen Anstups schicken</h3><div class="mxbd-knoepfe">';
@@ -291,7 +291,7 @@ function mxbd_html( $uid ) {
 		if ( function_exists( 'mxz_liste' ) ) {
 			$er = mxbd_teilen_liste( $uid );
 			$h .= '<div class="mxk-card"><details><summary><b>Was darf dein Buddy sehen?</b></summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxbd_teilen">' . wp_nonce_field( 'mxbd_teilen', '_wpnonce', true, false )
-				. '<p class="mxk-small">Dein Buddy sieht immer deine Woche und wann du zuletzt aktiv warst. Hier wählst du, welche Zähler er zusätzlich mit dem Stand von heute sieht. Dein Traumprotokoll bleibt immer privat. Tagebuch-Einträge sind nur sichtbar, wenn du sie selbst mit der Community teilst.</p>';
+				. '<p class="mxk-small">Dein Buddy sieht immer deine Woche und wann du zuletzt aktiv warst. Hier wählst du, welche Zähler er zusätzlich mit dem Stand von heute sieht. Dein Traumprotokoll bleibt immer privat. Tagebuch-Einträge sind nur sichtbar, wenn du sie selbst mit dem BaseCamp teilst.</p>';
 			foreach ( mxz_liste() as $c ) { $h .= '<p style="margin:4px 0"><label><input type="checkbox" name="teilen[]" value="' . esc_attr( $c['slug'] ) . '"' . checked( in_array( $c['slug'], $er, true ), true, false ) . '> ' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</label></p>'; }
 			$h .= '<p><button class="mxk-btn mxk-btn2">Speichern</button></p></form></details></div>';
 		}
@@ -353,7 +353,7 @@ function mxbd_admin_page() {
 		echo '<p><label><input type="radio" name="modus" value="' . esc_attr( $v ) . '"' . checked( $modus, $v, false ) . '> ' . esc_html( $l ) . '</label></p>';
 	}
 	echo '<p><button class="button button-primary">Speichern</button></p></form>';
-	echo '<p>Mitglieder, die in der Community gestartet sind: <b>' . (int) $aktiv . '</b>. Empfehlung: Reiter erst einschalten, wenn etwa 30 bis 50 Mitglieder aktiv sind, damit es genug passende Paare gibt.</p>';
+	echo '<p>Mitglieder, die im BaseCamp gestartet sind: <b>' . (int) $aktiv . '</b>. Empfehlung: Reiter erst einschalten, wenn etwa 30 bis 50 Mitglieder aktiv sind, damit es genug passende Paare gibt.</p>';
 	echo '<p>Wartend: <b>' . count( $wartend ) . '</b> · Paare: <b>' . (int) floor( count( $mit ) / 2 ) . '</b> · Offene Meldungen: <b>' . count( $mel ) . '</b></p>';
 	if ( $mel ) {
 		echo '<h2>Meldungen</h2><p class="description">Nur hier siehst du den Verlauf, und nur bei gemeldeten Paaren. Wenn du fertig bist, klicke „Erledigt“, dann wird der Verlauf gelöscht.</p>';
@@ -379,5 +379,5 @@ function mxbd_admin_page() {
 		echo '</tbody></table>';
 	}
 	if ( $wartend ) { echo '<h2>Wartende</h2><p>'; foreach ( $wartend as $u ) { echo esc_html( $u->display_name ) . ' (Woche ' . (int) count( mxco_stand( $u->ID ) ) . '), '; } echo '</p>'; }
-	echo '<h2>Hinweis für die Datenschutzerklärung</h2><p style="max-width:800px;background:#fff;border:1px solid #ccd0d4;padding:12px 16px">Buddy-System: Wenn Sie in der Community einen Buddy suchen, speichern wir Ihre Auswahl (Anzeigename, Hinweis-Mails ja oder nein), Ihren Wochenstand und Ihre letzte Aktivität sowie die Nachrichten und Anstups zwischen Ihnen und Ihrem Buddy. Ihr Buddy sieht Ihren Vornamen (oder „Dein Buddy“), Ihre Woche und wie aktiv Sie sind, nicht Ihr Tagebuch. Nachrichten werden nicht routinemäßig gelesen. Nur wenn ein Mitglied seinen Buddy meldet, prüfen wir den Verlauf dieses Paares. Wenn Sie den Buddy beenden oder Ihr Konto löschen, werden die Nachrichten gelöscht. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie jederzeit widerrufen können, indem Sie den Buddy beenden.</p></div>';
+	echo '<h2>Hinweis für die Datenschutzerklärung</h2><p style="max-width:800px;background:#fff;border:1px solid #ccd0d4;padding:12px 16px">Buddy-System: Wenn Sie im BaseCamp einen Buddy suchen, speichern wir Ihre Auswahl (Anzeigename, Hinweis-Mails ja oder nein), Ihren Wochenstand und Ihre letzte Aktivität sowie die Nachrichten und Anstups zwischen Ihnen und Ihrem Buddy. Ihr Buddy sieht Ihren Vornamen (oder „Dein Buddy“), Ihre Woche und wie aktiv Sie sind, nicht Ihr Tagebuch. Nachrichten werden nicht routinemäßig gelesen. Nur wenn ein Mitglied seinen Buddy meldet, prüfen wir den Verlauf dieses Paares. Wenn Sie den Buddy beenden oder Ihr Konto löschen, werden die Nachrichten gelöscht. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie jederzeit widerrufen können, indem Sie den Buddy beenden.</p></div>';
 }

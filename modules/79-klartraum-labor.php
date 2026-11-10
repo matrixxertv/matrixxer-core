@@ -2,8 +2,8 @@
 /**
  * Nachtlabor zum Klartraum-Unterricht: Tag im Kloster (Tagesplan), Reality-Check-Zaehler, Wecker-Plan,
  * Fortschrittskurve, Traumzeichen-Verzeichnis, Wochenrueckblick mit Luna. Nur fuer die Admin-Person.
- * Gespeichert wird in denselben Quellen wie im Nachtlabor der Community (Tagesplan: mxnl_tag, Traumzeichen: mxnl_zeichen,
- * Kurve: Traumjournal). Die Ansicht bleibt im Portal, es wird nicht in die Community umgeleitet.
+ * Gespeichert wird in denselben Quellen wie im Nachtlabor des BaseCamps (Tagesplan: mxnl_tag, Traumzeichen: mxnl_zeichen,
+ * Kurve: Traumjournal). Die Ansicht bleibt im Mentor Portal, es wird nicht in das BaseCamp umgeleitet.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -46,7 +46,7 @@ add_action( 'admin_post_mxkt_tag', function () {
 	mxkt_zurueck( array( 'v' => 'tag', 'm' => 'ok' ) );
 } );
 
-// Reality-Check-Zaehler (der Zaehler der Community) als Karte
+// Reality-Check-Zaehler (der Zaehler des BaseCamps) als Karte
 function mxkl_rc_karte() {
 	if ( ! function_exists( 'mxz_c' ) ) { return ''; }
 	$c = mxz_c( 'reality' ); if ( ! $c ) { return ''; }

@@ -1,7 +1,7 @@
 <?php
 /**
  * Matrixxer Core: Austausch (Praefix mxax_). Freie Beitraege mit Thema und Antworten
- * als vierter Reiter bei "Beitraege" (Meine Woche, Mein Journal, Community-Beitraege, Austausch).
+ * als vierter Reiter bei "Beitraege" (Meine Woche, Mein Journal, BaseCamp-Beitraege, Austausch).
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -160,7 +160,7 @@ function mxax_html( $uid ) {
 	$h = mxax_css() . '<div class="mxax" id="mxax">' . ( isset( $msg[ $am ] ) ? '<p class="' . ( in_array( $am, array( 'leer', 'zuviel' ), true ) ? 'mxk-fehler' : 'mxk-msg' ) . '">' . esc_html( $msg[ $am ] ) . '</p>' : '' );
 	if ( $admin ) { $h .= mxax_papierkorb(); }
 	$o = ''; foreach ( $themen as $k => $n ) { $o .= '<option value="' . esc_attr( $k ) . '">' . esc_html( $n ) . '</option>'; }
-	$h .= '<details class="mxk-card mxlk-nf"' . ( isset( $_GET['neu'] ) ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:17px">✍ Neuen Beitrag schreiben</summary><p class="mxk-small" style="margin-top:8px">Frag etwas, erzähl von einem Erlebnis oder teile, was dir gerade hilft. Alle in der Community können lesen und antworten. Bitte bleib freundlich.</p>'
+	$h .= '<details class="mxk-card mxlk-nf"' . ( isset( $_GET['neu'] ) ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:17px">✍ Neuen Beitrag schreiben</summary><p class="mxk-small" style="margin-top:8px">Frag etwas, erzähl von einem Erlebnis oder teile, was dir gerade hilft. Alle im BaseCamp können lesen und antworten. Bitte bleib freundlich.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxax_act"><input type="hidden" name="do" value="neu">' . wp_nonce_field( 'mxax_act', '_wpnonce', true, false )
 		. '<div class="mxax-k"><label>Thema<select name="neuthema">' . $o . '</select></label></div><textarea name="text" rows="4" maxlength="2000" placeholder="Was möchtest du teilen oder fragen?" required></textarea><button class="mxk-btn">Veröffentlichen</button></form></details>';
 	if ( function_exists( 'mxlk_themen_reihe' ) ) { $h .= mxlk_themen_reihe( $w52 ? 'woche52' : $f, $uid ); }

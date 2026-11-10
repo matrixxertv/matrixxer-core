@@ -197,7 +197,7 @@ function mxtg_auswertung_html( $uid ) {
 
 // Die Seite Tagesritual gibt es nicht mehr: alter Link fuehrt zu Mein Fortschritt
 add_action( 'template_redirect', function () { if ( isset( $_GET['ansicht'] ) && 'tag' === sanitize_key( wp_unslash( $_GET['ansicht'] ) ) && function_exists( 'mxco_url' ) ) { wp_safe_redirect( mxco_url( array( 'ansicht' => 'bereich' ) ) ); exit; } }, 1 );
-// Ring oben auf der Community-Startseite
+// Ring oben auf der BaseCamp-Startseite
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
 	if ( '' !== $a ) { return $h; }
@@ -411,10 +411,10 @@ function mxtg_ch_cache_leeren() {
 }
 foreach ( array( 'mxz_plus', 'mxz_zurueck', 'mxz_nachtrag', 'mxz_anker' ) as $mxtg_a ) { add_action( 'admin_post_' . $mxtg_a, 'mxtg_ch_cache_leeren', 1 ); }
 
-// Community und App-Startseite nie im Seiten-Cache (LiteSpeed u. a.) ablegen, damit Zaehler, Ring und Challenge sofort stimmen
+// BaseCamp und App-Startseite nie im Seiten-Cache (LiteSpeed u. a.) ablegen, damit Zaehler, Ring und Challenge sofort stimmen
 function mxtg_kein_cache() {
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) { define( 'DONOTCACHEPAGE', true ); }
-	do_action( 'litespeed_control_set_nocache', 'Matrixxer Community' );
+	do_action( 'litespeed_control_set_nocache', 'Matrixxer BaseCamp' );
 	if ( ! headers_sent() ) { header( 'X-LiteSpeed-Cache-Control: no-cache' ); nocache_headers(); }
 }
 add_action( 'template_redirect', function () {

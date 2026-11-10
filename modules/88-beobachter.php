@@ -1,7 +1,7 @@
 <?php
 /**
  * Matrixxer Core: Beobachter (Präfix mxbo_)
- * Kachel in der Community mit zwei Reitern:
+ * Kachel im BaseCamp mit zwei Reitern:
  *  1. Aspekte: Aspektwechsel zählen (mit Situation), Wissen zu Ego, Aspekten und Beobachter, Werkzeug, Auswertung.
  *  2. Reality Switch: Reality Switch und Traumzeichen notieren, Wissen, Werkzeug, Auswertung.
  * Nur die Person selbst sieht ihre Einträge.
@@ -413,7 +413,7 @@ function mxbo_hk_html( $uid ) {
 		$f .= $stp( '3', 'Wo, mit wem oder wann? Deine Beobachtung', 'freiwillig',
 			'<p class="mxbo-q" style="margin:0 0 4px"><b>Wo, mit wem oder wann?</b></p>' . mxbo_sit_kacheln( 'mxbo-sit-a' ) . '<input type="text" id="mxbo-sit-a-e" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'
 			. '<p class="mxbo-q" style="margin:0 0 4px"><b>📝 Meine Beobachtung</b></p><textarea id="mxbo-priv-a" maxlength="1000" rows="4" placeholder="Was ist dir aufgefallen, bei dir oder bei anderen Menschen?"></textarea>'
-			. ( function_exists( 'mxax_themen' ) ? '<label class="mxbo-chk"><input type="checkbox" id="mxbo-teil-c"><span>🌍 Mit der Community teilen <small>(erscheint im Austausch bei „Aspekte“)</small></span></label>' : '' ) );
+			. ( function_exists( 'mxax_themen' ) ? '<label class="mxbo-chk"><input type="checkbox" id="mxbo-teil-c"><span>🌍 Mit dem BaseCamp teilen <small>(erscheint im Austausch bei „Aspekte“)</small></span></label>' : '' ) );
 		// Schritt 4: Wann war das? und Speichern
 		$f .= '<button type="button" class="mxbo-go" data-k="a">Aspektwechsel speichern</button>';
 		$dk = '<span style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%"><span>✍️ Neuer Eintrag</span><input type="date" id="mxbo-wann-a-d" value="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" aria-label="Datum des Eintrags" style="width:auto;margin:0;padding:6px 10px;border-radius:10px;border:0;font-size:15px;font-weight:700;background:#fff;color:#1d3f9c"></span>';
@@ -675,7 +675,7 @@ function mxbo_s_werkzeug() {
 	. '<details><summary>5. Muster suchen (1 Mal pro Woche)</summary><div><ol class="mxbo-steps"><li>Schau in die Auswertung. Wann treten Brüche gehäuft auf?</li><li>Gibt es Gemeinsamkeiten: Tageszeit, Schlafmangel, Stress, Meditation vorher, bestimmte Orte?</li><li>Was haben die Tage davor gemeinsam?</li></ol><p class="mxbo-q">Häufen sich Brüche nach wenig Schlaf oder hohem Stress, ist das eine wichtige Erkenntnis für dich.</p></div></details>'
 	. '<details><summary>6. Beobachter statt Bewerter</summary><div><p>Sag dir bei einem Bruch: „Ich bemerke, dass etwas nicht passt.“ Nicht: „Die Matrix hat einen Fehler!“ und auch nicht: „Ich spinne.“ Beides ist eine Bewertung. Der Beobachter hält fest, was ist, und lässt die Deutung offen.</p></div></details>'
 	. '<details><summary>7. Wenn der Faden reißt (Aussetzer)</summary><div><p>Wenn du kurz orientierungslos bist oder einen Moment verpasst hast: Bleib ruhig, atme aus, spür deine Füße am Boden. Frag dich: Wo bin ich? Was habe ich zuletzt getan? Meist kommt die Orientierung nach Sekunden zurück. Schließe kurz die Augen und versuche dich zu erinnern, was dein letzter Gedanke war. Trag es danach als Bewusstseinsbruch ein.</p></div></details><details><summary>8. Dosieren statt überdrehen</summary><div><p>Zu lange Dissoziation zu starker Desorientierung und Realitätsverschiebungen führen kann. Wenn du merkst, dass Brüche häufiger werden, je mehr du übst: Mach Pausen, übe kürzer (drei Minuten reichen), geh viel an die frische Luft, iss regelmäßig, schlaf genug. Wer Angst bekommt, stoppt.</p></div></details>'
-	. '<details><summary>9. Mit anderen vergleichen</summary><div><p>Frag in der Community oder im Freundeskreis, ob andere Ähnliches kennen. Vergleiche Berichte, ohne zu überhöhen. Wenn zwei Menschen unabhängig dasselbe erinnern, ist das eine Beobachtung wert. Wenn nur du es erinnerst, ist es ebenfalls eine, aber eine andere.</p></div></details>'
+	. '<details><summary>9. Mit anderen vergleichen</summary><div><p>Frag im BaseCamp oder im Freundeskreis, ob andere Ähnliches kennen. Vergleiche Berichte, ohne zu überhöhen. Wenn zwei Menschen unabhängig dasselbe erinnern, ist das eine Beobachtung wert. Wenn nur du es erinnerst, ist es ebenfalls eine, aber eine andere.</p></div></details>'
 	. '<details><summary>10. Wenn es unangenehm wird (Erdung)</summary><div><ol class="mxbo-steps"><li>Öffne die Augen und spüre deine Füße am Boden.</li><li>Benenne fünf Dinge, die du siehst.</li><li>Trink ein Glas Wasser und atme langsam aus.</li><li>Bleib in der Gegenwart. Der Zustand geht vorüber.</li></ol></div></details></div>';
 }
 
@@ -706,7 +706,7 @@ function mxbo_notizen_html( $uid, $g ) {
 function mxbo_felder_html( $uid, $g ) {
 	$ax = function_exists( 'mxax_themen' );
 	$ph = 'a' === $g ? 'Was ist dir bei anderen Aspekten aufgefallen (bei dir oder bei anderen Menschen)?' : 'Was hast du erlebt? Wo hat sich etwas verändert oder gesprungen?';
-	$l = '<div class="mxbo-card">' . ( $ax ? '<h3>💬 Erfahrung teilen</h3><small>Wird im Austausch veröffentlicht, in der Kategorie „' . ( 'a' === $g ? 'Aspekte' : 'Realität' ) . '“. Alle in der Community können es lesen.</small>'
+	$l = '<div class="mxbo-card">' . ( $ax ? '<h3>💬 Erfahrung teilen</h3><small>Wird im Austausch veröffentlicht, in der Kategorie „' . ( 'a' === $g ? 'Aspekte' : 'Realität' ) . '“. Alle im BaseCamp können es lesen.</small>'
 		. '<textarea id="mxbo-teil-' . $g . '" maxlength="2000" rows="5" placeholder="' . esc_attr( $ph ) . '"></textarea><button type="button" class="mxbo-go" data-act="teilen" data-g="' . $g . '">Im Austausch veröffentlichen</button><p class="mxbo-msg" id="mxbo-tm-' . $g . '"></p>'
 		: '<h3>💬 Erfahrung teilen</h3><small>Der Austausch ist gerade nicht aktiv.</small>' ) . '</div>';
 	$r = '<div class="mxbo-card"><h3>📝 Eigene Beobachtungen</h3><small>Nur für dich. Wird nirgends geteilt.</small><textarea id="mxbo-priv-' . $g . '" maxlength="1000" rows="5" placeholder="Deine Notiz …"></textarea>'
@@ -1277,7 +1277,7 @@ add_filter( 'mxco_oben', function ( $h, $uid ) {
 	if ( '' === $a || ! $uid || ( function_exists( 'mxa_ist_app' ) && mxa_ist_app() ) || ( function_exists( 'mxa_mobil' ) && mxa_mobil() ) ) { return $h; }
 	return $h . mxbo_uebersicht_html( $uid );
 }, 21, 2 );
-// In die Community einhängen (Reiter/Kachel hinter dem Nachtlabor)
+// In das BaseCamp einhängen (Reiter/Kachel hinter dem Nachtlabor)
 add_filter( 'mxco_tabs', function ( $t ) {
 	$e = array( 'Beobachter', mxbo_url() ); $n = array();
 	foreach ( $t as $k => $x ) { $n[ $k ] = $x; if ( 'nachtlabor' === $k ) { $n['beobachter'] = $e; } }

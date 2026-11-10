@@ -1,7 +1,7 @@
 <?php
 /**
  * Matrixxer Core: Uebungsreihen (Praefix mxu_).
- * Bezahlte Reihen (Luzides Traeumen, Astralreisen, Dissoziation) als Reiter in der Community.
+ * Bezahlte Reihen (Luzides Traeumen, Astralreisen, Dissoziation) als Reiter im BaseCamp.
  * Zugang ueber den bestehenden Kursbereich (Bereich/Kurs), Kopplung an das Buddy-System.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -36,7 +36,7 @@ function mxu_aktive_reihen() {
 	foreach ( mxu_reihen() as $k => $r ) { if ( ! in_array( $k, $aus, true ) && mxu_sichtbar( $k ) && mxu_schritte( $k ) ) { $o[ $k ] = $r; } }
 	return $o;
 }
-function mxu_name() { $n = trim( (string) mxu_opt( 'name', '' ) ); return ( '' !== $n && 'Training' !== $n ) ? $n : 'Portal'; }
+function mxu_name() { $n = trim( (string) mxu_opt( 'name', '' ) ); return ( '' !== $n && 'Training' !== $n && 'Portal' !== $n && 'Matrixxer Portal' !== $n ) ? $n : 'Mentor Portal'; }
 // Admin-Vorschau: Admin sieht den Bereich wie ein Mitglied ohne Zugang
 function mxu_vorschau_aus( $uid ) { return $uid && (int) $uid === get_current_user_id() && user_can( $uid, 'manage_options' ) && get_user_meta( $uid, 'mxu_ohne', true ); }
 function mxu_hat( $k, $uid ) {
@@ -304,7 +304,7 @@ add_filter( 'mxbd_extra', function ( $h, $uid, $p ) {
 function mxu_starter() {
 	return array(
 		'luzid' => array(
-			array( 'Traumerinnerung stärken', 'Ohne Erinnerung kein luzider Traum. Diese Woche baust du das Fundament.', "Schreibe jeden Morgen sofort nach dem Aufwachen auf, was du erinnerst, auch Fetzen. Bleibe vorher einen Moment still liegen.", "Lege dir Stift oder Handy bereit. Wiederhole abends: „Ich erinnere mich an meine Träume.“ Nutze das Traumprotokoll in der Community.", "Du erinnerst dich an nichts? Das ist normal. Schreibe „nichts erinnert“ auf. Mit der Zeit kommt die Erinnerung." ),
+			array( 'Traumerinnerung stärken', 'Ohne Erinnerung kein luzider Traum. Diese Woche baust du das Fundament.', "Schreibe jeden Morgen sofort nach dem Aufwachen auf, was du erinnerst, auch Fetzen. Bleibe vorher einen Moment still liegen.", "Lege dir Stift oder Handy bereit. Wiederhole abends: „Ich erinnere mich an meine Träume.“ Nutze das Traumprotokoll im BaseCamp.", "Du erinnerst dich an nichts? Das ist normal. Schreibe „nichts erinnert“ auf. Mit der Zeit kommt die Erinnerung." ),
 			array( 'Realitätschecks', 'Du lernst, im Alltag zu prüfen, ob du träumst, damit die Gewohnheit in den Traum wandert.', "Wähle zwei Realitätschecks, zum Beispiel: Hände genau anschauen und zählen, Text lesen, wegschauen und noch einmal lesen, Nase zuhalten und versuchen zu atmen. Frage dich dabei jedes Mal ehrlich: „Träume ich gerade?“", "Mache die Checks 8 bis 10 Mal am Tag, immer wenn etwas Besonderes passiert: Türschwelle, Handy in der Hand, Spiegel.", "Wichtig ist die ehrliche Frage, nicht der Handgriff. Wer nur mechanisch prüft, merkt es im Traum nicht." ),
 			array( 'Absicht beim Einschlafen', 'Mit einer klaren Absicht steigt die Chance, im Traum aufzuwachen.', "Sage dir beim Einschlafen mehrmals: „Das nächste Mal, wenn ich träume, erkenne ich, dass ich träume.“ Stelle dir dabei einen früheren Traum vor und wie du darin erkennst, dass er ein Traum ist.", "Mache es zu einem kleinen Ritual. Nach dem Aufwachen mitten in der Nacht kannst du es wiederholen.", "Schlafe nicht verkrampft ein. Je entspannter, desto besser." ),
 			array( 'Den Traum stabilisieren', 'Wenn es klappt, hilft es, den Traum zu halten.', "Reibe im Traum die Hände aneinander, spüre die Textur, drehe dich langsam, sage dir laut: „Ich träume, alles ist klar.“", "Bleibe ruhig und neugierig. Starke Aufregung weckt dich meist auf.", "Verlierst du den Traum, bleibe still liegen und schreibe auf, was du erlebt hast." ),
@@ -362,9 +362,9 @@ function mxu_admin_page() {
 	echo '<div class="wrap"><h1>Übungsreihen</h1>'; if ( isset( $_GET['ok'] ) ) { echo '<div class="notice notice-success"><p>Gespeichert.</p></div>'; }
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxu_admin"><input type="hidden" name="was" value="einst">'; wp_nonce_field( 'mxu_admin' );
 	$sel = function ( $name, $cur ) use ( $kurse ) { $o = '<select name="' . esc_attr( $name ) . '"><option value="0">– nicht gewählt –</option>'; foreach ( $kurse as $id => $t ) { $o .= '<option value="' . (int) $id . '"' . selected( (int) $cur, $id, false ) . '>' . esc_html( $t ) . '</option>'; } return $o . '</select>'; };
-	echo '<h2>Name</h2><p><input type="text" name="name" maxlength="40" value="' . esc_attr( mxu_name() ) . '" placeholder="Portal"> <span class="description">So heißt der Reiter in der Community. Ideen: Training, Akademie, Reisen, Pfade, Meisterweg.</span></p>';
+	echo '<h2>Name</h2><p><input type="text" name="name" maxlength="40" value="' . esc_attr( mxu_name() ) . '" placeholder="Mentor Portal"> <span class="description">So heißt der Reiter im BaseCamp. Ideen: Training, Akademie, Reisen, Pfade, Meisterweg.</span></p>';
 	echo '<h2>Zugang</h2><p class="description" style="max-width:760px">Lege im Kursbereich pro Reihe und für das Gesamtpaket je einen Bereich an und verknüpfe dort dein Digistore24-Produkt, so wie bei deinen anderen Produkten. Wer den Bereich hat, bekommt hier Zugang. Das Gesamtpaket öffnet alle Reihen, auch neue. Admins haben immer Zugang.</p>';
-	echo '<p><label><input type="radio" name="modus" value="kurs"' . checked( mxu_opt( 'modus', 'kurs' ), 'kurs', false ) . '> Nur mit Zugang</label> &nbsp; <label><input type="radio" name="modus" value="alle"' . checked( mxu_opt( 'modus', 'kurs' ), 'alle', false ) . '> Für alle Community-Mitglieder offen (nur zum Testen)</label></p><p class="description" style="max-width:760px">Admins sehen immer alles. Zum Prüfen gibt es in der Community, im Reiter, oben den Knopf „Als Mitglied ohne Zugang ansehen“.</p>';
+	echo '<p><label><input type="radio" name="modus" value="kurs"' . checked( mxu_opt( 'modus', 'kurs' ), 'kurs', false ) . '> Nur mit Zugang</label> &nbsp; <label><input type="radio" name="modus" value="alle"' . checked( mxu_opt( 'modus', 'kurs' ), 'alle', false ) . '> Für alle BaseCamp-Mitglieder offen (nur zum Testen)</label></p><p class="description" style="max-width:760px">Admins sehen immer alles. Zum Prüfen gibt es im BaseCamp, im Reiter, oben den Knopf „Als Mitglied ohne Zugang ansehen“.</p>';
 	echo '<table class="form-table" style="max-width:900px"><tr><th>Gesamtpaket</th><td>' . $sel( 'kurs', mxu_opt( 'kurs', 0 ) ) . '<br><input type="url" name="kauf" placeholder="Kauflink (Digistore24)" value="' . esc_attr( (string) mxu_opt( 'kauf', '' ) ) . '" class="large-text"></td></tr>';
 	foreach ( mxu_reihen() as $k => $r ) { echo '<tr><th>' . esc_html( $r['titel'] ) . '</th><td>' . $sel( 'kurs_' . $k, mxu_opt( 'kurs_' . $k, 0 ) ) . '<br><input type="url" name="kauf_' . esc_attr( $k ) . '" placeholder="Kauflink nur für diese Reihe (optional)" value="' . esc_attr( (string) mxu_opt( 'kauf_' . $k, '' ) ) . '" class="large-text"></td></tr>'; }
 	echo '</table>';

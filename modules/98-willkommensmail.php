@@ -13,7 +13,7 @@ function mxwm_text( $u ) {
 		. "So meldest du dich an:\n"
 		. "E-Mail-Adresse: " . $u->user_email . "\n"
 		. "Passwort: das Passwort, das du bei der Anmeldung gewählt hast\n\n"
-		. "Deine Community: " . home_url( '/community/' ) . "\n"
+		. "Dein BaseCamp: " . home_url( '/community/' ) . "\n"
 		. "Die Matrixxer App fürs Handy: https://matrixxer.com/matrixxer-mobile-app/\n\n"
 		. "Passwort vergessen? Hier kannst du dir ein neues setzen:\n" . wp_lostpassword_url() . "\n\n"
 		. "Wir wünschen dir viel Freude und spannende Erkenntnisse.\n\nHerzliche Grüße\nNicki & Jonathan";
@@ -58,7 +58,7 @@ function mxwm_neue() {
 function mxwm_kandidaten() { $k = array(); foreach ( mxwm_neue() as $x ) { if ( '' === $x[1] ) { $k[] = $x[0]; } } return $k; }
 function mxwm_html( $n ) {
 	$k = mxwm_kandidaten(); $u = wp_get_current_user(); list( $b, $t ) = mxwm_text( $u );
-	$h = '<div class="mxk-card"><h3>Willkommensmail</h3><p class="mxk-small" style="margin:0 0 8px">Neue Mitglieder, die sich über das Formular auf der Community-Seite anmelden, bekommen die Mail jetzt automatisch (nur einmal). Hier kannst du sie für die letzten 24 Stunden nachsenden. Wer im Shop gekauft hat, bekommt die Mail aus dem Shop und wird hier ausgelassen.</p>';
+	$h = '<div class="mxk-card"><h3>Willkommensmail</h3><p class="mxk-small" style="margin:0 0 8px">Neue Mitglieder, die sich über das Formular auf der BaseCamp-Seite anmelden, bekommen die Mail jetzt automatisch (nur einmal). Hier kannst du sie für die letzten 24 Stunden nachsenden. Wer im Shop gekauft hat, bekommt die Mail aus dem Shop und wird hier ausgelassen.</p>';
 	$alle = mxwm_neue();
 	$h .= '<p><b>' . count( $alle ) . '</b> ' . ( 1 === count( $alle ) ? 'Person hat' : 'Personen haben' ) . ' sich in den letzten 24 Stunden registriert, davon bekommen <b>' . count( $k ) . '</b> die Mail.</p>';
 	if ( $alle ) { $h .= '<ul style="margin:0 0 10px;padding-left:20px">'; foreach ( array_slice( $alle, 0, 40 ) as $x ) { $u2 = $x[0]; $h .= '<li>' . ( '' === $x[1] ? '&#9993;&#65039; ' : '&#9899; ' ) . esc_html( trim( $u2->first_name . ' ' . $u2->last_name ) ?: $u2->display_name ) . ' <small>' . esc_html( $u2->user_email ) . ( '' === $x[1] ? '' : ' · ' . esc_html( $x[1] ) ) . ( ( $lg = get_user_meta( $u2->ID, 'mxwm_log', true ) ) ? '<br>Protokoll: ' . esc_html( $lg ) : '' ) . '</small></li>'; } $h .= '</ul>'; }

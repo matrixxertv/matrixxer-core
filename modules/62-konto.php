@@ -1,7 +1,7 @@
 <?php
 /**
  * Matrixxer Konto: uebersichtlicher "Mein Konto"-Bereich.
- * Menue links in vier Gruppen (Uebersicht, Meine Zugaenge, Community, Mein Konto), Startseite mit Karten.
+ * Menue links in vier Gruppen (Uebersicht, Meine Zugaenge, BaseCamp, Mein Konto), Startseite mit Karten.
  * Baut auf dem Modul "Mein-Konto-Menü" auf (Endpoints meine-kurse, meine-zugaenge, delete-account).
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -69,7 +69,7 @@ function mxkonto_nav() {
 	$z .= $item( 'Meine Kurse', mxkonto_endpoint_url( 'meine-kurse' ), 'meine-kurse' === $cur );
 	{ $z .= $item( 'Meine Zugänge', add_query_arg( 'nur', 'bereiche', mxkonto_endpoint_url( 'meine-zugaenge' ) ), 'meine-zugaenge' === $cur && 'flux' !== $nur ); }
 	if ( $hat['flux'] ) { $z .= $item( 'Fragen an FLUX', add_query_arg( 'nur', 'flux', mxkonto_endpoint_url( 'meine-zugaenge' ) ), 'meine-zugaenge' === $cur && 'flux' === $nur ); }
-	$z .= $item( 'Community', home_url( '/community/' ) );
+	$z .= $item( 'BaseCamp', home_url( '/community/' ) );
 	$h .= '<div class="mxkonto-grp"><span class="mxkonto-gt">Meine Zugänge</span>' . $z . '</div>';
 	$h .= '<div class="mxkonto-fuss"><a class="mxkonto-del' . ( 'delete-account' === $cur ? ' is-active' : '' ) . '" href="' . esc_url( mxkonto_endpoint_url( 'delete-account' ) ) . '">Konto löschen</a><a class="mxkonto-out" href="' . esc_url( wc_logout_url() ) . '">Abmelden</a></div></nav>';
 	// Handy und App: nur ein Zurueck-Knopf auf Unterseiten (auf der Startseite zeigt die Seite selbst das Menue)
@@ -112,7 +112,7 @@ function mxkonto_dashboard() {
 		. '<div class="mxkd-det"><div class="mxkd-g">' . $b( 'Bestellungen', mxkonto_endpoint_url( 'orders' ) ) . $b( 'Kontodetails', mxkonto_endpoint_url( 'edit-account' ) ) . $b( 'Passwort ändern', add_query_arg( 'teil', 'passwort', mxkonto_endpoint_url( 'edit-account' ) ) ) . $b( 'Adressen', mxkonto_endpoint_url( 'edit-address' ) ) . '</div>'
 		. '<div class="mxkd-f"><a href="' . esc_url( mxkonto_endpoint_url( 'delete-account' ) ) . '">Konto löschen</a><a class="mxkd-out" href="' . esc_url( wc_logout_url() ) . '">Abmelden</a></div></div>'
 		. ( $k ? '<div class="mxkd-t">' . $k . '</div>' : '' )
-		. $t( 'Community', 'Austausch, Beiträge und Meine Woche', home_url( '/community/' ), 'mxkd-lang' ) . '</div>';
+		. $t( 'BaseCamp', 'Austausch, Beiträge und Meine Woche', home_url( '/community/' ), 'mxkd-lang' ) . '</div>';
 }
 
 

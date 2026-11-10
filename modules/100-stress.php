@@ -18,7 +18,7 @@ require_once dirname( __DIR__ ) . '/data/stress-koerper.php';
 function mxst_sichtbar() {
 	return is_user_logged_in();
 }
-// Voller Zugang (Plan, Tagesansicht, Werkzeugkasten, Verlauf): Admin-Person und alle mit Portal-Zugang (Kauf)
+// Voller Zugang (Plan, Tagesansicht, Werkzeugkasten, Verlauf): Admin-Person und alle mit Mentor-Portal-Zugang (Kauf)
 function mxst_voll() {
 	return is_user_logged_in() && ( function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang( 'stress' ) : current_user_can( 'manage_options' ) );
 }
@@ -2356,7 +2356,7 @@ function mxst_nachziehen( $uid, $d ) {
 	return $d;
 }
 
-// Vorschau für Mitglieder ohne Portal: Ergebnis, Ziel, erster Tag, Rest gesperrt, Kaufen-Button, Notbremse frei
+// Vorschau für Mitglieder ohne Mentor Portal: Ergebnis, Ziel, erster Tag, Rest gesperrt, Kaufen-Button, Notbremse frei
 function mxst_vorschau_html( $uid, $d ) {
 	$p = (array) $d['plan'];
 	$B = mxsb_bereiche();

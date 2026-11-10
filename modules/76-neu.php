@@ -9,22 +9,22 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 // Reiter "Funktionen": icon, name, text, status (leer | test)
 function mxnw_funktionen() {
 	$f = array(
-		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Reiter Aspekte: zähle, wie oft du deine Rollen wechselst (mit Aspekt und Ort), lerne Ego, Aspekte und den Beobachter kennen, übe mit kleinen Werkzeugen, sammle Glaubenssätze und führe ein Gespräch mit dem Aspekt, der quer schießt. Reiter Trigger: halte fest, was dich getriggert hat, und lass dir einen Reaktions-Vorschlag machen. Reiter Realitätssprünge: halte Bewusstseinsbrüche, Realitätsbrüche, Realitätssprünge und Traumzeichen im Alltag fest (mit Datum, änderbar), teile sie auf Wunsch mit der Community und lies unter „Wer hat was erlebt“, was andere erlebt haben. Dazu Wissen zur Luzidität im Alltag. Die vier Zähler stehen auch auf der Startseite zum Antippen.', 'neu' ),
+		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Reiter Aspekte: zähle, wie oft du deine Rollen wechselst (mit Aspekt und Ort), lerne Ego, Aspekte und den Beobachter kennen, übe mit kleinen Werkzeugen, sammle Glaubenssätze und führe ein Gespräch mit dem Aspekt, der quer schießt. Reiter Trigger: halte fest, was dich getriggert hat, und lass dir einen Reaktions-Vorschlag machen. Reiter Realitätssprünge: halte Bewusstseinsbrüche, Realitätsbrüche, Realitätssprünge und Traumzeichen im Alltag fest (mit Datum, änderbar), teile sie auf Wunsch mit dem BaseCamp und lies unter „Wer hat was erlebt“, was andere erlebt haben. Dazu Wissen zur Luzidität im Alltag. Die vier Zähler stehen auch auf der Startseite zum Antippen.', 'neu' ),
 		array( '🔬', 'Nachtlabor', 'Klartraum üben: Reality-Check-Zähler mit Klartraum, Präluzid und Traumzeichen, Austrittszähler, Tagesschritte, Wecker-Plan fürs Traumfenster, das komplette Traumjournal mit Schlaf, die Intention für die Nacht, ein hypnotischer Entspannungs-Bildschirm mit Klang und deinem Satz, Traumzeichen, deine 28-Tage-Kurve und ein Lehrplan mit einer Lektion und Übung pro Woche.', '' ),
 		array( '🎓', 'Academy', 'Die Wissensbibliothek, aufgebaut wie ein Kurs, mit über 130 Lektionen zu Träumen, Astralreisen, hypnagogen Zuständen und mehr. Tippe einen Bereich an, die Lektionen klappen darunter auf, und dein Fortschritt wird gezählt.', 'neu' ),
 		array( '🔒', 'Logbuch', 'Dein privates Tagebuch für Stimmung, Körper, Zyklus (auch, ob du intim warst), Ernährung und Muster. Es zeigt dir, was zusammenhängt. Nur du siehst es.', '' ),
 		array( '🌬', 'Relax', 'Zur Ruhe kommen mit Atemübungen (Atemball, Ruhige Atmung, Tiefe Ruhe, Atempause nach Buteyko und Stufen-Trainings), geführten Meditationen, Hypnose und dem 4-Wochen-Programm Ruhepol.', '' ),
 		array( '✅', 'Heute für dich', 'Deine Liste für den Tag auf der Startseite. Alles lässt sich abhaken, Dinge mit Zähler zählst du direkt mit Plus hoch. Tippst du auf den Namen, springst du in den passenden Bereich. Meditation, Atmen und die Arbeit mit Alma und Luna haken sich selbst ab. Mit „Tag durchgehen“ gehst du Schritt für Schritt durch alles Offene, direkt im selben Fenster. Die Tageskarte mit Impuls und kleiner Übung öffnest du mit dem Knopf in der Hallo-Kachel.', '' ),
-		array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche, dazu dein Journal und die Community-Beiträge. Hier startest du auch das Programm. Ein rotes +1 zeigt dir, wenn deine nächste Woche beginnt. Ganz unten steht das ganze Programm zum Aufklappen.', '' ),
+		array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche, dazu dein Journal und die BaseCamp-Beiträge. Hier startest du auch das Programm. Ein rotes +1 zeigt dir, wenn deine nächste Woche beginnt. Ganz unten steht das ganze Programm zum Aufklappen.', '' ),
 		array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und deine Reise auf einen Blick. Dazu Meine Analyse: Einmal pro Woche schreibt dir eine KI eine Auswertung aus deinen eigenen Daten, wenn du es erlaubst.', '' ),
-		array( '🤝', 'Wochenchallenge', 'Jede Woche zählt die ganze Community gemeinsam auf ein Ziel, zum Beispiel bewusste Momente. Jedes Plus von dir füllt den Balken auf der Startseite.', '' ),
-		array( '💬', 'Austausch & Beiträge', 'Lies, was andere aus der Community geteilt haben, teile selbst Erfahrungen und antworte. Neue Beiträge zeigt dir eine rote Zahl. Beiträge und Antworten kannst du liken. Die Kategorie „Realität“ sammelt geteilte Brüche, Sprünge und Traumzeichen.', '' ),
+		array( '🤝', 'Wochenchallenge', 'Jede Woche zählt das ganze BaseCamp gemeinsam auf ein Ziel, zum Beispiel bewusste Momente. Jedes Plus von dir füllt den Balken auf der Startseite.', '' ),
+		array( '💬', 'Austausch & Beiträge', 'Lies, was andere aus dem BaseCamp geteilt haben, teile selbst Erfahrungen und antworte. Neue Beiträge zeigt dir eine rote Zahl. Beiträge und Antworten kannst du liken. Die Kategorie „Realität“ sammelt geteilte Brüche, Sprünge und Traumzeichen.', '' ),
 		array( '🔢', 'Zähler', 'Zähler für den Alltag auf der Startseite zum Hochzählen: Reality Check, Bewusst geworden, Dankbarkeit, Meditation, Atemübung und die vier Beobachter-Zähler.', '' ),
 		array( '🔮', 'FLUX', 'Die Frage der Woche an FLUX: eine allgemeine Frage zu Themen wie Astralreisen, Matrix oder Bewusstsein (keine persönlichen Fragen).', '' ),
 		array( '🎬', 'Mediathek', 'Onlinekongress, Interviews, Live-Meetings, Frequenzen und binaurale Beats zum Anschauen und Anhören, für alle ohne Anmeldung. Du findest sie im Menü der Website.', '' ),
 		array( '🤝', 'Buddy', 'Üben zu zweit: Die Kachel ist immer da. Sobald das Buddy-System startet, findest du hier deinen Buddy.', 'bald' ),
 		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start, nach 3, 6 und 12 Monaten.', '' ),
-		array( '🧭', 'Portal', 'Der Bereich für Tiefgänger im Frühzugang, er gehört nicht zur kostenlosen Community: AI-Mind, Wandel, Klartraum-Unterricht, Deep Dive und Ruhepol.', 'portal' ),
+		array( '🧭', 'Mentor Portal', 'Der Bereich für Tiefgänger im Frühzugang, er gehört nicht zum kostenlosen BaseCamp: AI-Mind, Wandel, Klartraum-Unterricht, Deep Dive und Ruhepol.', 'portal' ),
 		array( '🧠', 'AI-Mind', 'Fragen an das Wissen aus Blog und Videos von Nicki und Jonathan.', 'portal' ),
 		array( '🦋', 'Wandel', 'Innere Arbeit mit Alma für Ego-Transformation: geführte Sitzungen und Gespräche zum Nachlesen. Themen: Selbstwert und Selbstbild, Kindheit und Familie, Ängste und Blockaden, Glaubenssätze, Ego, Anteile und Schatten, Gefühle und Körper, Weiblichkeit, Loslassen und Verlustangst, Beziehungen und Grenzen, Arbeit, Erfolg und Geld, spirituelle Entwicklung, Vertrauen und Versorgtsein, Identität und Sinn, Neu verankern.', 'portal' ),
 		array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna, deiner persönlichen Traumlehrerin, Schritt für Schritt bis zum Klartraum. Erst eine Bestandsaufnahme: Was bremst dich? Dann Lektionen und Trainings zu Traumerinnerung (10 Methoden), 16 Reality Checks, Auslösern und Einschlaf-Sätzen, 10 Klartraum-Techniken und Klarträume halten. Jede Übung trainierst du mehrere Tage mit täglichem Check-in, Ranglisten zeigen, was bei dir wirkt. Dazu das Nachtlabor mit Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Wecker-Plan, Fortschrittskurve, Traumzeichen und Wochenrückblick mit Luna.', 'portal' ),
@@ -40,8 +40,8 @@ function mxnw_liste() {
 			array( 'neu', '<b>Logbuch Essen &amp; Supplemente</b>: Ernährung und Supplemente haben jetzt eine eigene Kachel „Ernährung“ oben im Logbuch, mit vier Reitern: Mahlzeiten, Supplemente, Nährwerte und Mein Bedarf. Mengen stellst du mit Plus und Minus ein, alles speichert von selbst, und oben siehst du sofort Kalorien, Eiweiß, Kohlenhydrate und Fett. Unter „Mein Bedarf“ trägst du Ernährungsform (zum Beispiel Keto, Low Carb, vegan), Geschlecht, Alter, Gewicht, Größe und Bewegung ein, dann rechnet die App mit deinem persönlichen Tagesbedarf.' ),
 			array( 'neu', '<b>Ruhepol</b>: Der Check fragt jetzt auch deine Körpersignale ab und zeigt dir deinen Ruhepol-Wert. Danach kannst du gleich deinen ersten Reset ausprobieren. Der Werkzeugkasten ist eine Übungs-Bibliothek mit Suche, Filtern und Reihen für jede Situation.' ),
 			array( 'neu', '<b>Ruhepol</b>: Dein Tag steht jetzt in Bildkacheln nach Bereichen, und im Reiter Fortschritt siehst du deinen Ruhepol-Wert, deine aktuelle und längste Serie und alle gemachten Übungen. Atem-Kacheln öffnen direkt die passende Atemübung.' ),
-			array( 'neu', '<b>Academy</b>: Die komplette Wissensbibliothek ist jetzt für alle in der Community frei, nicht mehr nur im Portal.' ),
-			array( 'neu', '<b>Ruhepol zum Ausprobieren</b>: Mach den Stress-Check und sieh deinen persönlichen Plan mit Ziel und erstem Tag. Die Notbremse ist für alle frei, der ganze 4-Wochen-Plan gehört zum Portal.' ),
+			array( 'neu', '<b>Academy</b>: Die komplette Wissensbibliothek ist jetzt für alle im BaseCamp frei, nicht mehr nur im Mentor Portal.' ),
+			array( 'neu', '<b>Ruhepol zum Ausprobieren</b>: Mach den Stress-Check und sieh deinen persönlichen Plan mit Ziel und erstem Tag. Die Notbremse ist für alle frei, der ganze 4-Wochen-Plan gehört zum Mentor Portal.' ),
 		),
 		'2026-11-09' => array(
 			array( 'neu', '<b>Eigener Zähler</b>: Auf der Startseite legst du einen Zähler mit eigenem Namen, Symbol und Tagesziel an, oder du spiegelst einen Logbuch-Zähler wie Powermoves.' ),
@@ -93,7 +93,7 @@ function mxnw_liste() {
 			array( 'neu', '<b>Beobachter</b>: Realitätssprünge und Aspekte neu geordnet.' ),
 			array( 'neu', '<b>Deine Ideen für die Community</b>: unten auf der Startseite kannst du Wünsche einsenden.' ),
 			array( 'neu', '<b>Entwurf sichern</b>: Was du im Traumjournal, Logbuch oder Tagebuch schreibst, geht nicht mehr verloren.' ),
-			array( 'neu', '<b>Community-Seite</b>: „Ein Blick in die App“ zeigt Besuchern, was drin steckt.' ),
+			array( 'neu', '<b>BaseCamp-Seite</b>: „Ein Blick in die App“ zeigt Besuchern, was drin steckt.' ),
 			array( 'neu', '<b>Logbuch</b>: Stimmung und Energie morgens, mittags und abends.' ),
 			array( 'neu', '<b>Menü</b>: Gebündelt, bei Fehlern hilft jetzt eine genauere Meldung.' ),
 		),
@@ -113,7 +113,7 @@ function mxnw_liste() {
 			array( 'neu', '<b>Tageskarte</b> und <b>Heute für dich</b>: alles abhakbar, Zähler mit Plus.' ),
 		),
 		'2026-10-23' => array(
-			array( 'neu', '<b>Wochenchallenge</b>: jede Woche ein gemeinsames Ziel für die ganze Community.' ),
+			array( 'neu', '<b>Wochenchallenge</b>: jede Woche ein gemeinsames Ziel für das ganze BaseCamp.' ),
 			array( 'neu', '<b>Mediathek</b>: öffentliche Seite mit Kongress, Interviews, Live-Meetings und Frequenzen.' ),
 			array( 'neu', '<b>Logbuch</b>: alles in kleinen Kacheln.' ),
 			array( 'neu', '<b>Erinnerung nach einer Pause</b>: eine freundliche Mail nach 3 Tagen ohne Besuch (in Mein Fortschritt einschaltbar).' ),
@@ -122,7 +122,7 @@ function mxnw_liste() {
 		),
 		'2026-10-22' => array(
 			array( 'neu', '<b>Nachtlabor</b>: Klartraum üben mit Zählern, Entspannungs-Bildschirm, Traumjournal und Wecker-Plan.' ),
-			array( 'portal', '<b>Portal</b>: der Bereich für Tiefgänger mit AI-Mind, Wandel und Klartraum-Unterricht.' ),
+			array( 'portal', '<b>Mentor Portal</b>: der Bereich für Tiefgänger mit AI-Mind, Wandel und Klartraum-Unterricht.' ),
 			array( 'neu', '<b>Logbuch</b>: dein privates Tagebuch für Körper, Zyklus, Ernährung und Muster.' ),
 			array( 'neu', '<b>Geschenke</b>: mit Zählern, Leveln und Abzeichen.' ),
 		),
@@ -152,7 +152,7 @@ function mxnw_css() {
 		. '.mxnw-in .mxnw-st{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:800;vertical-align:middle;background:#e5d9ff}.mxnw-in .mxnw-st.neu{background:#d8f0dc}.mxnw-in .mxnw-st.bald{background:#fdeccb}'
 		. '</style>';
 }
-function mxnw_status( $s ) { $t = array( 'neu' => 'neu', 'test' => 'in Erprobung', 'bald' => 'bald', 'portal' => 'Portal · Frühzugang' ); return isset( $t[ $s ] ) ? ' <span class="mxnw-st ' . esc_attr( $s ) . '">' . esc_html( $t[ $s ] ) . '</span>' : ''; }
+function mxnw_status( $s ) { $t = array( 'neu' => 'neu', 'test' => 'in Erprobung', 'bald' => 'bald', 'portal' => 'Mentor Portal · Frühzugang' ); return isset( $t[ $s ] ) ? ' <span class="mxnw-st ' . esc_attr( $s ) . '">' . esc_html( $t[ $s ] ) . '</span>' : ''; }
 function mxnw_funktionen_liste( $ohne_portal = false ) {
 	$h = '';
 	foreach ( mxnw_funktionen() as $f ) { if ( $ohne_portal && 'portal' === $f[3] ) { continue; } $h .= '<div class="mxnw-f"><span>' . $f[0] . '</span><div><b>' . wp_kses( $f[1], array() ) . mxnw_status( $f[3] ) . '</b><small>' . esc_html( $f[2] ) . '</small></div></div>'; }
@@ -185,7 +185,7 @@ function mxnw_gate_html( $nur_bereiche = false ) {
 		. '.mxnw2-k.m{padding:16px;border-color:rgba(255,255,255,.22);background:#120c2e}.mxnw2-k.m .ic{width:52px;height:52px;font-size:28px;border-radius:15px}.mxnw2-k.m b{font-size:18px}.mxnw2-k.m p{font-size:14px}.mxnw2-k.m .ch i{background:rgba(255,255,255,.12);color:#e6e1ff!important}'
 		. '.mxnw2-s{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#120c2e;border:1px solid rgba(255,255,255,.14);color:#fff;box-sizing:border-box}.mxnw2-s .ic{flex:none;font-size:24px;line-height:1}.mxnw2-s b{display:block;font-size:13.5px;line-height:1.2;color:#fff!important}.mxnw2-s span.t{display:block;margin-top:2px;font-size:11.5px;line-height:1.3;color:#cfc8ee!important}'
 		. '@media(max-width:900px){.mxnw2-g.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.mxnw2-g.g2{grid-template-columns:1fr}.mxnw2-k{padding:16px;gap:12px}.mxnw2-k .ic{width:52px;height:52px;font-size:28px}.mxnw2-k b{font-size:19px}}@media(max-width:420px){.mxnw2-s{padding:9px 8px;gap:7px}.mxnw2-s .ic{font-size:20px}.mxnw2-s b{font-size:12.5px}.mxnw2-s span.t{font-size:10.5px}}</style>';
-	$h .= '<div class="mxnw2" id="bereiche"><h2>Das erwartet dich in der Community</h2><p>' . ( $nur_bereiche ? 'Vier Bereiche, die dich durchs Jahr tragen. Alles Weitere findest du unten in der Liste.' : 'So sieht dein Bereich nach der Anmeldung aus. Die wichtigsten Bereiche stehen vorn.' ) . '</p>';
+	$h .= '<div class="mxnw2" id="bereiche"><h2>Das erwartet dich im BaseCamp</h2><p>' . ( $nur_bereiche ? 'Vier Bereiche, die dich durchs Jahr tragen. Alles Weitere findest du unten in der Liste.' : 'So sieht dein Bereich nach der Anmeldung aus. Die wichtigsten Bereiche stehen vorn.' ) . '</p>';
 	foreach ( array( array( $gross, '' ), array( $mittel, ' m' ) ) as $reihe ) {
 		$h .= '<div class="mxnw2-g g2">';
 		foreach ( $reihe[0] as $x ) { $h .= '<div class="mxnw2-k' . $reihe[1] . '"><span class="ic" aria-hidden="true">' . $x[0] . '</span><div><b>' . esc_html( $x[1] ) . '</b><p>' . esc_html( $x[2] ) . '</p><div class="ch">' . implode( '', array_map( function ( $c ) { return '<i>' . esc_html( $c ) . '</i>'; }, $x[3] ) ) . '</div></div></div>'; }
@@ -195,12 +195,12 @@ function mxnw_gate_html( $nur_bereiche = false ) {
 	$h .= '<div class="mxnw2-g g4">';
 	foreach ( $klein as $x ) { $h .= '<div class="mxnw2-s"><span class="ic" aria-hidden="true">' . $x[0] . '</span><div><b>' . esc_html( $x[1] ) . '</b><span class="t">' . esc_html( $x[2] ) . '</span></div></div>'; }
 	$h .= '</div></div>';
-	$h .= '<details class="mxnw-fa"><summary><span><b>Hier findest du alle Funktionen der Community</b><small>Tippe hier: Du siehst zu jeder Kachel, was sie kann und was du damit machen kannst.</small></span></summary><div class="mxnw-in">' . mxnw_funktionen_liste() . '</div></details>';
+	$h .= '<details class="mxnw-fa"><summary><span><b>Hier findest du alle Funktionen des BaseCamps</b><small>Tippe hier: Du siehst zu jeder Kachel, was sie kann und was du damit machen kannst.</small></span></summary><div class="mxnw-in">' . mxnw_funktionen_liste() . '</div></details>';
 	return $h;
 }
-// Portal-Hinweis: steht ganz unten auf der Besucher-Seite
+// Mentor-Portal-Hinweis: steht ganz unten auf der Besucher-Seite
 function mxnw_portal_html() {
-	$h = mxnw_gate_css() . '<div class="mxnw-pb"><div class="mxnw-pk"><div><h3>&#129517; Portal: für Tiefgänger</h3><p>Der vertiefende Bereich für alle, die noch tiefer gehen wollen. Er gehört nicht zur kostenlosen Community. Du kannst früh einsteigen und von Anfang an dabei sein.</p></div><span class="mxnw-pz">Frühzugang</span></div><div class="mxnw-vg mxnw-vg3">';
+	$h = mxnw_gate_css() . '<div class="mxnw-pb"><div class="mxnw-pk"><div><h3>&#129517; Mentor Portal: für Tiefgänger</h3><p>Der vertiefende Bereich für alle, die noch tiefer gehen wollen. Er gehört nicht zum kostenlosen BaseCamp. Du kannst früh einsteigen und von Anfang an dabei sein.</p></div><span class="mxnw-pz">Frühzugang</span></div><div class="mxnw-vg mxnw-vg3">';
 	foreach ( array( array( '🧠', 'AI-Mind', 'Fragen an das Wissen von Nicki und Jonathan' ), array( '🦋', 'Wandel', 'Innere Arbeit mit Alma' ), array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna' ) ) as $x ) { $h .= '<div class="mxnw-vk mxnw-vp"><div><div class="i">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>'; }
 	return $h . '</div></div>';
 }
@@ -268,13 +268,13 @@ function mxnw_html() {
 		. '<button type="button" class="mxnd-k" id="mxnd-kn" aria-expanded="false" aria-controls="mxnd-pn"><span class="i">&#127381;</span><b>Neu</b>' . ( $ung ? '<span class="mxnw-neu">Neu</span>' : '' ) . '</button></div>';
 	$js = '<script>(function(){var r=document.getElementById("mxnd");if(!r)return;var ks=r.querySelectorAll(".mxnd-k");ks.forEach(function(k){k.addEventListener("click",function(){var p=document.getElementById(k.getAttribute("aria-controls")),o=p.hidden;ks.forEach(function(x){x.setAttribute("aria-expanded","false");document.getElementById(x.getAttribute("aria-controls")).hidden=true});if(o){p.hidden=false;k.setAttribute("aria-expanded","true");'
 		. 'if(k.id==="mxnd-kn"&&r.getAttribute("data-ung")==="1"){r.setAttribute("data-ung","0");document.querySelectorAll(".mxnw-neu,.mxnw-badge").forEach(function(x){x.remove()});var f=new FormData();f.append("action","mxnw_gesehen");f.append("n",r.getAttribute("data-n"));try{fetch(r.getAttribute("data-u"),{method:"POST",credentials:"same-origin",body:f})}catch(x){}}}})})})();</script>';
-	return mxnw_css() . $css . '<div class="mxnd" id="mxnd" data-n="' . esc_attr( wp_create_nonce( 'mxnw' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-ung="' . ( $ung ? '1' : '0' ) . '"><div class="mxnd-h">&#10024; Funktionen der Community &amp; was neu ist</div>' . $k
+	return mxnw_css() . $css . '<div class="mxnd" id="mxnd" data-n="' . esc_attr( wp_create_nonce( 'mxnw' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-ung="' . ( $ung ? '1' : '0' ) . '"><div class="mxnd-h">&#10024; Funktionen des BaseCamps &amp; was neu ist</div>' . $k
 		. '<div class="mxnd-p mxnw-in" id="mxnd-pf" hidden>' . mxnw_funktionen_liste() . '</div><div class="mxnd-p mxnw-in" id="mxnd-pn" hidden>' . mxnw_neu_liste_html() . '</div></div>' . $js;
 }
 add_action( 'wp_ajax_mxnw_gesehen', function () {
 	check_ajax_referer( 'mxnw', 'n' ); update_user_meta( get_current_user_id(), 'mxnw_gesehen', mxnw_neuester() ); wp_send_json_success();
 } );
-// Community-Startseite: unter der letzten Kachel, über dem Ideen-Kasten (Priorität 98, der Ideen-Kasten hängt bei 99 an)
+// BaseCamp-Startseite: unter der letzten Kachel, über dem Ideen-Kasten (Priorität 98, der Ideen-Kasten hängt bei 99 an)
 add_filter( 'the_content', function ( $c ) {
 	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! in_the_loop() || ! is_main_query() || ! is_user_logged_in() ) { return $c; }
 	if ( ! empty( $_GET['ansicht'] ) || ! empty( $_GET['bereich'] ) ) { return $c; }

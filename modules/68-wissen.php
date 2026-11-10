@@ -12,7 +12,7 @@ function mxw_t() { global $wpdb; return $wpdb->prefix . 'mxw_chunk'; }
 function mxw_set( $k, $d = '' ) { $s = get_option( 'mxw_einst', array() ); return is_array( $s ) && isset( $s[ $k ] ) ? $s[ $k ] : $d; }
 function mxw_darf() {
 	if ( ! is_user_logged_in() ) { return false; }
-	return function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang( 'wissen' ) : current_user_can( 'manage_options' ); // Wissens-KI: Admin-Person und alle mit Portal-Zugang (Kauf)
+	return function_exists( 'mxp_hat_zugang' ) ? mxp_hat_zugang( 'wissen' ) : current_user_can( 'manage_options' ); // Wissens-KI: Admin-Person und alle mit Mentor-Portal-Zugang (Kauf)
 }
 
 // ---------------------------------------------------------------------------
@@ -505,7 +505,7 @@ function mxw_stil_standard() {
 		. "- Kein Influencer- oder Jugendslang. Wir sagen nicht „check mal“, „kannst du dir reinziehen“, „zieh dir das rein“, „hau rein“, „safe“, „vibe“, „cringe“, „lowkey“, „real talk“, „unbedingt mal reinschauen“. Stattdessen ganz normal: „schau dir das an“, „lies den Artikel“, „dazu haben wir ein Video“, „probier es aus“.\n";
 }
 function mxw_fakten_standard() {
-	return "- Wir sind Nicki und Jonathan, die Matrixxer, und betreiben die Matrixxer Academy auf matrixxer.com (Blog, Videos, Online-Kurse, Community).\n"
+	return "- Wir sind Nicki und Jonathan, die Matrixxer, und betreiben die Matrixxer Academy auf matrixxer.com (Blog, Videos, Online-Kurse, BaseCamp).\n"
 		. "- gehirnkicker.de ist unsere eigene Seite, unser Shop für binaurale Beats und Frequenzen (zum Beispiel für luzide Träume, Astralreisen, Zirbeldrüse, Wohlbefinden). Es ist kein Partner und kein fremdes Angebot, sondern von uns. Sprich darüber immer als „unser Shop“ oder „bei uns auf gehirnkicker.de“.\n"
 		. "- Unsere Energie-Essenzen und Transmissionen gehören ebenfalls zu uns. FLUX ist ein Seelenkomplex aus der achten Dimension, mit dem wir in Kontakt sind.\n";
 }
@@ -676,7 +676,7 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 	$s = get_option( 'ytab_settings', array() ); $key = is_array( $s ) && ! empty( $s['claude_api_key'] ) ? $s['claude_api_key'] : '';
 	if ( '' === $key && defined( 'MX_CLAUDE_API_KEY' ) ) { $key = trim( (string) MX_CLAUDE_API_KEY ); }
 	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Matrixxer Core → Zugangsdaten, oder YouTube-Beiträge → Keys & Verbindung).' ); }
-	// Messung: Grösse und Art der Eingabe (für den Kosten-Bereich im Portal)
+	// Messung: Grösse und Art der Eingabe (für den Kosten-Bereich im Mentor Portal)
 	$m_kind = is_array( $system ) ? 'chat' : 'neben'; $m_fix = is_array( $system ) ? (string) ( $system[0] ?? '' ) : (string) $system; $m_var = is_array( $system ) ? trim( (string) ( $system[1] ?? '' ) ) : '';
 	// Prompt-Caching: wird $system als Liste uebergeben (array( gleichbleibender Teil, wechselnder Teil wie Uhrzeit )), liest die API den gleichbleibenden Teil
 	// und den bisherigen Gespraechsverlauf zum Bruchteil des Preises aus dem Zwischenspeicher (5 Minuten, wird bei jeder Nachricht verlaengert)

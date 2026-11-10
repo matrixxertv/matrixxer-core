@@ -1,8 +1,8 @@
 <?php
 /**
  * Matrixxer Core: Zaehler (Praefix mxz_). Ersetzt den einzelnen Reality-Check-Zaehler.
- * Im Admin frei anlegbare Zaehler (Tipp, Minuten, einmal pro Tag, Versuch/Erfolg). Reiter "Zaehler" in der Community,
- * Minikacheln auf der Community-Startseite und in der App.
+ * Im Admin frei anlegbare Zaehler (Tipp, Minuten, einmal pro Tag, Versuch/Erfolg). Reiter "Zaehler" im BaseCamp,
+ * Minikacheln auf der BaseCamp-Startseite und in der App.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( ! function_exists( 'mxco_url' ) ) { return; }
@@ -522,11 +522,11 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( 'rc' === $ans ) { $_GET['z'] = 'reality'; return mxz_ansicht( $uid ); }
 	return 'zaehler' === $ans ? mxz_ansicht( $uid ) : $x;
 }, 10, 3 );
-// Minikacheln oben auf der Community-Startseite (Meine Woche)
+// Minikacheln oben auf der BaseCamp-Startseite (Meine Woche)
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
 	if ( '' === $a && function_exists( 'mxtg_ring_html' ) ) { return $h; } // Startseite: Zähler stehen schon über den Kacheln (49-tag.php)
-	if ( function_exists( 'mxp_ansichten' ) && in_array( $a, mxp_ansichten(), true ) ) { return $h . mxz_strip_html( $uid, false ); } // im Portal alle sechs Zaehler
+	if ( function_exists( 'mxp_ansichten' ) && in_array( $a, mxp_ansichten(), true ) ) { return $h . mxz_strip_html( $uid, false ); } // im Mentor Portal alle sechs Zaehler
 	return $h . mxz_strip_html( $uid, '' !== $a ); // auf Unterseiten nur die +1-Knoepfe, ohne Link zur Zaehler-Seite
 }, 20, 2 );
 
@@ -552,7 +552,7 @@ function mxz_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
 	$l = mxz_liste( false ); $l['neu'] = array( 'slug' => 'neu', 'titel' => '', 'icon' => '', 'art' => 'tipp', 'knopf' => '', 'knopf2' => '', 'label2' => '', 'ziel' => 10, 'hilfe' => '', 'aktiv' => 1, 'anker' => 0, 'gemeinsam' => 1 );
 	echo '<div class="wrap"><h1>Zähler</h1>'; if ( isset( $_GET['ok'] ) ) { echo '<div class="notice notice-success"><p>Gespeichert.</p></div>'; }
-	echo '<p style="max-width:780px">Jeder Zähler erscheint als Minikachel auf der Community-Startseite und in der App, mit eigener Seite und Auswertung. Die Reihenfolge ist die der Liste. Zum Entfernen den Haken „Entfernen“ setzen (die Einträge der Mitglieder bleiben erhalten). Ein neuer Zähler: die letzte, leere Karte ausfüllen.</p>';
+	echo '<p style="max-width:780px">Jeder Zähler erscheint als Minikachel auf der BaseCamp-Startseite und in der App, mit eigener Seite und Auswertung. Die Reihenfolge ist die der Liste. Zum Entfernen den Haken „Entfernen“ setzen (die Einträge der Mitglieder bleiben erhalten). Ein neuer Zähler: die letzte, leere Karte ausfüllen.</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxz_admin">'; wp_nonce_field( 'mxz_admin' );
 	foreach ( $l as $slug => $c ) {
 		$n = 'c[' . esc_attr( $slug ) . ']';

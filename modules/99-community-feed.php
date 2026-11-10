@@ -1,6 +1,6 @@
 <?php
 /**
- * Matrixxer Core: Community-Beiträge als ein einfacher Feed (Präfix mxfd_).
+ * Matrixxer Core: BaseCamp-Beiträge als ein einfacher Feed (Präfix mxfd_).
  * "Alles" = alle neuen Beiträge (Austausch und 52 Wochen) in einer Liste, "52 Wochen" = alle geteilten Einträge flach, neueste zuerst.
  * Der Austausch selbst bleibt in modules/83-austausch.php.
  */
@@ -111,7 +111,7 @@ function mxfd_feed52( $uid, $weeks, $cur ) {
 	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $te WHERE geteilt=1 ORDER BY datum DESC LIMIT %d", $per * $n + 1 ) );
 	$more = count( $rows ) > $per * $n; $rows = array_slice( $rows, 0, $per * $n );
 	$h = mxfd_css();
-	if ( ! $rows ) { return $h . '<div class="mxk-card"><p>Noch hat niemand etwas geteilt. Schreib in „Meine Woche“ deinen Eintrag und setze den Haken bei „Mit der Community teilen“.</p></div>'; }
+	if ( ! $rows ) { return $h . '<div class="mxk-card"><p>Noch hat niemand etwas geteilt. Schreib in „Meine Woche“ deinen Eintrag und setze den Haken bei „Mit dem BaseCamp teilen“.</p></div>'; }
 	$ids = array_map( function ( $r ) { return (int) $r->id; }, $rows ); $by = array();
 	foreach ( (array) $wpdb->get_results( "SELECT * FROM $ta WHERE eintrag_id IN (" . implode( ',', $ids ) . ') ORDER BY datum ASC' ) as $a ) { $by[ $a->eintrag_id ][] = $a; }
 	$lk = function_exists( 'mxlk_btn' ); $zu = array( 'zurueck' => 'feed' ); $ws = array();

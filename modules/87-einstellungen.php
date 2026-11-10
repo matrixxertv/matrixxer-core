@@ -24,7 +24,7 @@ add_filter( 'wp_redirect', function ( $loc ) {
 	return mxse_url( array_filter( array( 'k' => $k, 'gespeichert' => 1 ) ) );
 }, 99 );
 
-// Voreinstellungen fürs Teilen: Wochen-Journal mit der Community, und für Alma und Luna je Traum, Tagebuch und Trigger
+// Voreinstellungen fürs Teilen: Wochen-Journal mit dem BaseCamp, und für Alma und Luna je Traum, Tagebuch und Trigger
 function mxse_typen() { return array( 'traum' => 'Träume', 'tagebuch' => 'Tagebucheinträge', 'trigger' => 'Trigger' ); }
 // Standard fürs Zeigen von Erlebnissen und FLUX-Fragen: anonym statt mit Vornamen
 function mxse_anon_std() { $s = get_user_meta( get_current_user_id(), 'mxse_std', true ); return is_array( $s ) && ! empty( $s['anon'] ); }
@@ -76,7 +76,7 @@ function mxse_umleiten( $html, $k ) {
 
 // Weitere Mail-Schalter (standardmäßig an): Funktion, die es geben muss, Titel, Text
 function mxse_mailsw() { return array(
-	'geschenk' => array( 'mxcx_geschenk_mail', '🎁 Geschenk zum Meilenstein', 'Eine Mail, wenn du 3, 6 oder 12 Monate in der Community geschafft hast.' ),
+	'geschenk' => array( 'mxcx_geschenk_mail', '🎁 Geschenk zum Meilenstein', 'Eine Mail, wenn du 3, 6 oder 12 Monate im BaseCamp geschafft hast.' ),
 	'flux'     => array( 'mxcb_fq_mail_antwort', '🔮 FLUX hat deine Frage beantwortet', 'Eine Mail, sobald FLUX auf deine Frage der Woche geantwortet hat.' ),
 ); }
 function mxse_mail_an( $uid, $w ) { return '0' !== (string) get_user_meta( $uid, 'mxse_mail_' . $w, true ); }
@@ -111,12 +111,12 @@ function mxse_teilen( $uid ) {
 	$af = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_teilen">' . wp_nonce_field( 'mxse_teilen', '_wpnonce', true, false );
 	$h = '<div class="mxk-card"><h3 style="margin-top:0">Was ist privat, was sehen andere?</h3><ul class="mxse-ul">'
 		. '<li>🔒 <b>Nur du:</b> Traumjournal, Logbuch, Tagebuch, Intentionen, Auswertung' . ( $buddy ? ' und deine Zähler, solange du sie nicht deinem Buddy freigibst' : ' und deine Zähler' ) . '.</li>'
-		. '<li>👥 <b>Community:</b> Beiträge im Austausch und alles, was du selbst teilst (Wochen-Journal, Erlebnisse, FLUX-Fragen), mit „' . esc_html( $name ) . '“ oder anonym.</li>'
+		. '<li>👥 <b>BaseCamp:</b> Beiträge im Austausch und alles, was du selbst teilst (Wochen-Journal, Erlebnisse, FLUX-Fragen), mit „' . esc_html( $name ) . '“ oder anonym.</li>'
 		. ( $buddy ? '<li>🤝 <b>Dein Buddy:</b> nur, was du unten freigibst.</li>' : '' )
 		. '<li>🦋 🌙 <b>Alma und Luna:</b> nur, was du anhakst.</li></ul></div>';
-	// 1) Community
-	$h .= $af . '<input type="hidden" name="block" value="community"><div class="mxk-card mxse-b1"><h3 style="margin-top:0">👥 Community</h3>'
-		. '<p class="mxk-small"><b>📅 52-Wochen-Journal:</b> Bei einem neuen Eintrag ist „Mit der Community teilen“</p>'
+	// 1) BaseCamp
+	$h .= $af . '<input type="hidden" name="block" value="community"><div class="mxk-card mxse-b1"><h3 style="margin-top:0">👥 BaseCamp</h3>'
+		. '<p class="mxk-small"><b>📅 52-Wochen-Journal:</b> Bei einem neuen Eintrag ist „Mit dem BaseCamp teilen“</p>'
 		. '<label class="mxse-c"><input type="radio" name="woche" value="0"' . ( $wo ? '' : ' checked' ) . '> Aus, ich entscheide jedes Mal selbst</label>'
 		. '<label class="mxse-c"><input type="radio" name="woche" value="1"' . ( $wo ? ' checked' : '' ) . '> Schon angehakt, ich kann es abwählen</label>'
 		. '<p class="mxk-small" style="margin-top:12px"><b>🌍 Erlebnisse und FLUX-Fragen:</b> Wie sollen wir dich zeigen?</p>'
@@ -151,7 +151,7 @@ function mxse_teilen( $uid ) {
 		$h .= '</tr>';
 	}
 	$h .= '</tbody></table>';
-	foreach ( $sp as $w => $x ) { if ( ! $x[2] ) { $h .= '<p class="mxk-small" style="margin:6px 0 0">' . esc_html( $x[1] ) . ' gibt es im Portal.</p>'; } }
+	foreach ( $sp as $w => $x ) { if ( ! $x[2] ) { $h .= '<p class="mxk-small" style="margin:6px 0 0">' . esc_html( $x[1] ) . ' gibt es im Mentor Portal.</p>'; } }
 	$h .= '<button class="mxk-btn" style="margin-top:8px">Speichern</button></div></form>';
 	if ( function_exists( 'mxan_al_html' ) && function_exists( 'mxan_ok' ) && mxan_ok() ) { $h .= '<div class="mxse-b3w">' . mxan_al_html( $uid ) . '</div>'; }
 	// 4) Übersicht
@@ -167,7 +167,7 @@ function mxse_geteilt_html( $uid ) {
 	global $wpdb; $gr = array(); $max = 40;
 	if ( function_exists( 'mxco_t' ) && $wpdb->get_var( "SHOW TABLES LIKE '" . esc_sql( mxco_t( 'eintrag' ) ) . "'" ) ) {
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, woche, tag, text FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND geteilt=1 ORDER BY datum DESC LIMIT ' . $max, $uid ) ) as $r ) {
-			$gr['woche'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->tag ) ) ) . ' · Woche ' . (int) $r->woche . '</small>', mxse_kurz( $r->text ), mxse_zu_form( 'woche', $r->id, 'Nicht mehr teilen', 'Diesen Eintrag nicht mehr mit der Community teilen? Er bleibt in deinem Journal.' ) );
+			$gr['woche'][] = array( '<small>' . esc_html( date_i18n( 'j. M Y', strtotime( $r->tag ) ) ) . ' · Woche ' . (int) $r->woche . '</small>', mxse_kurz( $r->text ), mxse_zu_form( 'woche', $r->id, 'Nicht mehr teilen', 'Diesen Eintrag nicht mehr mit dem BaseCamp teilen? Er bleibt in deinem Journal.' ) );
 		}
 	}
 	if ( function_exists( 'mxer_t' ) && function_exists( 'mxax_t' ) ) {
@@ -194,7 +194,7 @@ function mxse_geteilt_html( $uid ) {
 	}
 	if ( function_exists( 'mxan_al_einst' ) && function_exists( 'mxan_ok' ) && mxan_ok() ) { $n = count( mxan_al_einst( $uid ) ); $z[] = '🦋 🌙 <b>Alma und Luna</b> sehen: ' . ( $n ? $n . ' freigegebene Bereiche' : 'keine Bereiche' ) . ' (Einträge nur, wenn du sie einzeln anhakst)'; }
 	if ( $z ) { $h .= '<ul class="mxse-ul">'; foreach ( $z as $x ) { $h .= '<li>' . $x . '</li>'; } $h .= '</ul>'; }
-	if ( ! $gr ) { return $h . '<p class="mxk-small">In der Community ist von dir gerade nichts geteilt.</p></div>'; }
+	if ( ! $gr ) { return $h . '<p class="mxk-small">Im BaseCamp ist von dir gerade nichts geteilt.</p></div>'; }
 	foreach ( $tit as $k => $t ) {
 		if ( empty( $gr[ $k ] ) ) { continue; }
 		$h .= '<p class="mxse-gt">' . esc_html( $t ) . ' <span>' . count( $gr[ $k ] ) . ( count( $gr[ $k ] ) >= $max ? '+' : '' ) . '</span></p><ul class="mxse-gl">';
@@ -228,7 +228,7 @@ function mxse_html( $uid ) {
 		. ( isset( $_GET['gespeichert'] ) ? '<p class="mxk-msg">Gespeichert.</p>' : '' );
 	return $h . mxco_kacheln( 'mxse-k', array_filter( array(
 		array( 'k' => 'mail', 'i' => '✉️', 't' => 'E-Mails', 's' => 'Welche Mails du bekommst', 'h' => mxse_mails( $uid ) ),
-		array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Teilen und Privatsphäre', 's' => 'Community, Buddy, Alma, Luna', 'h' => mxse_teilen( $uid ) ),
+		array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Teilen und Privatsphäre', 's' => 'BaseCamp, Buddy, Alma, Luna', 'h' => mxse_teilen( $uid ) ),
 		( function_exists( 'mxht_einst_html' ) ? array( 'k' => 'heute', 'i' => '✅', 't' => 'Heute für dich', 's' => 'Was in deiner Liste steht', 'h' => mxht_einst_html( $uid ) ) : null ),
 		( function_exists( 'mxan_ok' ) && mxan_ok() ? array( 'k' => 'analyse', 'i' => '🧠', 't' => 'KI-Analyse', 's' => 'Was die KI lesen darf', 'h' => mxan_einst_html( $uid ) ) : null ),
 		array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Bausteine, Listen, Zyklus', 'h' => mxse_logbuch() ),

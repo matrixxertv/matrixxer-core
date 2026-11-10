@@ -33,7 +33,7 @@ add_action( 'add_meta_boxes', function () {
 		wp_nonce_field( 'mxfq_box', 'mxfq_n' ); $l = get_post_meta( $p->ID, 'mxfq_link', true ); $k = get_post_meta( $p->ID, 'mxfq_kat', true ); $v = get_post_meta( $p->ID, 'mxfq_von', true ) ?: 'wir';
 		echo '<p><label><b>Link</b> (öffentliches Video, https)<br><input type="url" name="mxfq_link" value="' . esc_attr( $l ) . '" style="width:100%"></label></p><p><label><b>Kategorie</b> <select name="mxfq_kat">';
 		foreach ( mxfq_kats() as $s => $n ) { echo '<option value="' . esc_attr( $s ) . '"' . selected( $k, $s, false ) . '>' . esc_html( $n ) . '</option>'; }
-		echo '</select></label> &nbsp; <label><b>Herkunft</b> <select name="mxfq_von"><option value="wir"' . selected( $v, 'wir', false ) . '>Von Matrixxer</option><option value="mitglied"' . selected( $v, 'mitglied', false ) . '>Von der Community</option></select></label></p>';
+		echo '</select></label> &nbsp; <label><b>Herkunft</b> <select name="mxfq_von"><option value="wir"' . selected( $v, 'wir', false ) . '>Von Matrixxer</option><option value="mitglied"' . selected( $v, 'mitglied', false ) . '>Vom BaseCamp</option></select></label></p>';
 		echo '<p class="description">Ein Satz dazu kommt in das Feld „Textauszug“. Zum Freigeben einer Einsendung oben rechts auf „Veröffentlichen“ klicken.</p>';
 	}, 'mx_freq', 'normal', 'high' );
 } );
@@ -112,7 +112,7 @@ function mxfq_html( $uid ) {
 	if ( ! $q ) { $h .= '<div class="mxk-card"><p class="mxk-small" style="margin:0">Hier kommen bald die ersten Frequenzen. Schau bald wieder vorbei.</p></div>'; }
 	foreach ( $q as $p ) {
 		$l = get_post_meta( $p->ID, 'mxfq_link', true ); $c = (int) get_post_meta( $p->ID, 'mxfq_herzen', true ); $an = in_array( $p->ID, $mine, true ); $kn = $kats[ get_post_meta( $p->ID, 'mxfq_kat', true ) ] ?? '';
-		$von = 'mitglied' === get_post_meta( $p->ID, 'mxfq_von', true ) ? 'Von der Community' : 'Von Matrixxer'; $mp3 = $l && (bool) preg_match( '~\.mp3$~i', (string) wp_parse_url( $l, PHP_URL_PATH ) );
+		$von = 'mitglied' === get_post_meta( $p->ID, 'mxfq_von', true ) ? 'Vom BaseCamp' : 'Von Matrixxer'; $mp3 = $l && (bool) preg_match( '~\.mp3$~i', (string) wp_parse_url( $l, PHP_URL_PATH ) );
 		$h .= '<div class="mxk-card mxfq-k" id="mxfq-' . (int) $p->ID . '"><div><h3>' . esc_html( $p->post_title ) . '</h3><p class="mxk-small" style="margin:0">' . esc_html( $p->post_excerpt ) . '</p><span class="von">' . esc_html( $kn . ' · ' . $von ) . '</span></div><div class="mxfq-akt">'
 			. ( $l && ! $mp3 ? '<a class="mxk-btn" href="' . esc_url( $l ) . '" target="_blank" rel="noopener nofollow ugc">Anhören</a>' : '' )
 			. ( ! is_user_logged_in() ? '<span class="mxfq-herz">🤍 ' . $c . '</span></div>' . ( $mp3 ? '<audio controls preload="none" style="width:100%;flex-basis:100%" src="' . esc_url( $l ) . '"></audio>' : '' ) . '</div>' : '<form method="post" style="margin:0"><input type="hidden" name="mxfq_fe" value="1"><input type="hidden" name="mxfq_akt" value="herz"><input type="hidden" name="id" value="' . (int) $p->ID . '"><input type="hidden" name="_wpnonce" value="' . esc_attr( $n ) . '"><button class="mxfq-herz' . ( $an ? ' an' : '' ) . '" title="Gefällt mir">' . ( $an ? '❤️' : '🤍' ) . ' ' . $c . '</button></form></div>' . ( $mp3 ? '<audio controls preload="none" style="width:100%;flex-basis:100%" src="' . esc_url( $l ) . '"></audio>' : '' ) . '</div>' );

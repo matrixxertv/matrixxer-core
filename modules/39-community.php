@@ -1,8 +1,8 @@
 <?php
 /**
- * Matrixxer Community: 52 Wochen mit Impuls, Aufgabe und Frage, Tagebuch (privat oder geteilt), Antworten.
+ * Matrixxer BaseCamp: 52 Wochen mit Impuls, Aufgabe und Frage, Tagebuch (privat oder geteilt), Antworten.
  * Jedes Mitglied startet mit Woche 1 an seinem eigenen Tag. Die naechste Woche oeffnet sich fruehestens nach 3, spaetestens nach 7 Tagen.
- * Schlank gehalten: eigene kleine Tabellen, nur auf der Community-Seite aktiv, keine zusaetzlichen Skripte.
+ * Schlank gehalten: eigene kleine Tabellen, nur auf der BaseCamp-Seite aktiv, keine zusaetzlichen Skripte.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -55,7 +55,7 @@ add_action( 'init', function () {
 // ===========================================================================
 add_action( 'init', function () {
 	register_post_type( 'mx_woche', array(
-		'labels' => array( 'name' => 'Wochen', 'singular_name' => 'Woche', 'menu_name' => 'Community', 'add_new' => 'Neue Woche', 'add_new_item' => 'Neue Woche anlegen', 'edit_item' => 'Woche bearbeiten', 'all_items' => 'Alle Wochen' ),
+		'labels' => array( 'name' => 'Wochen', 'singular_name' => 'Woche', 'menu_name' => 'BaseCamp', 'add_new' => 'Neue Woche', 'add_new_item' => 'Neue Woche anlegen', 'edit_item' => 'Woche bearbeiten', 'all_items' => 'Alle Wochen' ),
 		'public' => false, 'show_ui' => true, 'show_in_menu' => true, 'menu_icon' => 'dashicons-groups', 'menu_position' => 27,
 		'supports' => array( 'title' ), 'capability_type' => 'post', 'map_meta_cap' => true, 'has_archive' => false,
 	) );
@@ -253,7 +253,7 @@ function mxco_ajax_js() {
 		. 'fetch(f.action,{method:"POST",body:new FormData(f),credentials:"same-origin"}).then(function(r){return r.text()}).then(function(x){var d=new DOMParser().parseFromString(x,"text/html"),ok=false;["tagebuch","tagebuch2"].forEach(function(i){var n=d.getElementById(i),o=document.getElementById(i);if(n&&o){o.outerHTML=n.outerHTML;ok=true}});if(!ok)throw 0;var m=document.querySelector(".mxk-msg,.mxk-fehler");if(m&&m.scrollIntoView)m.scrollIntoView({block:"nearest",behavior:"smooth"})}).catch(function(){f.classList.remove("mxco-ajax");if(b){b.disabled=false;b.textContent=old}f.submit()})},true)})();</script>';
 }
 function mxco_meldung( $m ) {
-	$t = array( 'geteilt' => 'Gespeichert und mit der Community geteilt.', 'privat' => 'Gespeichert, nur du siehst diesen Eintrag.', 'weiter' => 'Du bist jetzt in der nächsten Woche. Viel Freude damit!', 'bleib' => 'Alles klar, du bleibst in dieser Woche. Ich frage in ein paar Tagen wieder.', 'leer' => 'Bitte schreibe zuerst etwas auf.', 'zuviel' => 'Das waren gerade sehr viele Einträge. Bitte versuche es später noch einmal.' );
+	$t = array( 'geteilt' => 'Gespeichert und mit dem BaseCamp geteilt.', 'privat' => 'Gespeichert, nur du siehst diesen Eintrag.', 'weiter' => 'Du bist jetzt in der nächsten Woche. Viel Freude damit!', 'bleib' => 'Alles klar, du bleibst in dieser Woche. Ich frage in ein paar Tagen wieder.', 'leer' => 'Bitte schreibe zuerst etwas auf.', 'zuviel' => 'Das waren gerade sehr viele Einträge. Bitte versuche es später noch einmal.' );
 	if ( ! isset( $t[ $m ] ) ) { return ''; }
 	return '<p class="' . ( in_array( $m, array( 'leer', 'zuviel' ), true ) ? 'mxk-fehler' : 'mxk-msg' ) . '">' . esc_html( $t[ $m ] ) . '</p>';
 }
@@ -397,7 +397,7 @@ function mxco_gate( $weeks = array() ) {
 	// 3b. Ein Blick in die App
 	$ib = plugins_url( 'img/', MXC_FILE ); $ap = '';
 	foreach ( array( 'start' => 'Deine Startseite', 'beobachter' => 'Beobachter', 'nachtlabor' => 'Nachtlabor', 'logbuch' => 'Logbuch', 'relax' => 'Relax' ) as $k => $t ) { $ap .= '<figure><img src="' . esc_url( $ib . 'app-' . $k . '.jpg' ) . '" alt="' . esc_attr( 'Matrixxer App: ' . $t ) . '" width="420" height="871" loading="lazy" decoding="async"><figcaption>' . esc_html( $t ) . '</figcaption></figure>'; }
-	$h .= '<section class="mxlp-ap" aria-label="Ein Blick in die App"><h2>Ein Blick in die App</h2><p>So sieht die Community auf deinem Handy aus. Wische zur Seite.</p><div class="mxlp-aps">' . $ap . '</div><p style="text-align:center;margin:16px 0 0"><a class="mxk-btn" href="https://matrixxer.com/matrixxer-mobile-app/">&#128242; Matrixxer App herunterladen</a><br><span class="mxk-small">Die App aufs Handy holen und die Community immer dabei haben.</span></p></section>';
+	$h .= '<section class="mxlp-ap" aria-label="Ein Blick in die App"><h2>Ein Blick in die App</h2><p>So sieht das BaseCamp auf deinem Handy aus. Wische zur Seite.</p><div class="mxlp-aps">' . $ap . '</div><p style="text-align:center;margin:16px 0 0"><a class="mxk-btn" href="https://matrixxer.com/matrixxer-mobile-app/">&#128242; Matrixxer App herunterladen</a><br><span class="mxk-small">Die App aufs Handy holen und das BaseCamp immer dabei haben.</span></p></section>';
 	// 4. Die Geschenke
 	$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
 	// 5. Das Formular
@@ -418,7 +418,7 @@ function mxco_gate( $weeks = array() ) {
 	foreach ( mxco_pfade( $weeks ) as $p ) { $grid .= '<div class="mxco-kt"><span class="nr">' . (int) $p['nr'] . '</span><br><span class="wo">Woche ' . (int) $p['von'] . ' bis ' . (int) $p['bis'] . '</span><b>' . esc_html( $p['name'] ) . '</b><span class="t">' . esc_html( mxco_pfad_blurb( $p['nr'] ) ) . '</span></div>'; }
 	$grid .= '</div>';
 	$h .= '<section class="mxlp-fq" aria-label="Fragen und Antworten"><h2>Fragen und Antworten</h2>'
-		. '<details><summary>Was kostet die Community?</summary><div class="in"><p>Nichts. Die Community und das Jahresprogramm sind kostenlos.</p></div></details>'
+		. '<details><summary>Was kostet das BaseCamp?</summary><div class="in"><p>Nichts. Das BaseCamp und das Jahresprogramm sind kostenlos.</p></div></details>'
 		. '<details><summary>Ist mein Journal wirklich privat?</summary><div class="in"><p>Ja. Dein Journal und dein Logbuch bleiben privat, wenn du sie nicht ausdrücklich teilst.</p></div></details>'
 		. '<details><summary>Wie läuft das Jahr ab, und welche Themen erwarten mich?</summary><div class="in"><p>Nach ' . (int) ( mxco_max_sek() / DAY_IN_SECONDS ) . ' Tagen schlägt die App dir die nächste Woche vor. Du entscheidest, ob du weitergehst oder noch in der Woche bleibst. Du kannst alle Wochen jederzeit nachlesen und in den Wochen antworten, in denen du schon bist.</p>' . $grid . '</div></details>'
 		. '<details><summary>Muss mich jedes Thema interessieren?</summary><div class="in"><p>Der Jahresweg baut aufeinander auf: Wer im Alltag wach ist, seine Träume erinnert und innere Blockaden löst, erlebt zum Beispiel Astralreisen leichter, klarer und tiefer. Wenn dir ein Thema mal weniger liegt, mach trotzdem mit, nimm mit, was dich weiterbringt, und geh in deinem Tempo weiter.</p></div></details>'
@@ -438,7 +438,7 @@ function mxco_fmt_text( $t ) { return nl2br( esc_html( $t ) ); }
 
 function mxco_entry_forms( $e, $ansicht_tagebuch = false, $extra = array() ) {
 	$f = array( 'id' => (int) $e->id, 'woche' => (int) $e->woche ) + $extra; if ( $ansicht_tagebuch ) { $f['ansicht'] = 'tagebuch'; }
-	return '<div class="mxco-actions">' . mxco_form( 'mxco_act', $f + array( 'do' => 'toggle' ), $e->geteilt ? 'Nicht mehr teilen' : 'Mit Community teilen', 'mxk-btn mxk-btn2 mxco-sm' )
+	return '<div class="mxco-actions">' . mxco_form( 'mxco_act', $f + array( 'do' => 'toggle' ), $e->geteilt ? 'Nicht mehr teilen' : 'Mit BaseCamp teilen', 'mxk-btn mxk-btn2 mxco-sm' )
 		. mxco_form( 'mxco_act', $f + array( 'do' => 'del' ), 'Löschen', 'mxk-btn mxk-btn2 mxco-sm' ) . '</div>';
 }
 
@@ -455,7 +455,7 @@ function mxco_tb_form_oben( $uid, $weeks ) {
 	$h .= '<form class="mxco-ajax" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save"><input type="hidden" name="ansicht" value="tagebuch">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . (int) $w . '">';
 	$h .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . '' . '</textarea>';
 	$h .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
-	$h .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute ? ( $heute->geteilt ? ' checked' : '' ) : ( mxco_teilen_std() ? ' checked' : '' ) ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
+	$h .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute ? ( $heute->geteilt ? ' checked' : '' ) : ( mxco_teilen_std() ? ' checked' : '' ) ) . '> Mit dem BaseCamp teilen (sonst sieht nur du den Eintrag)</label></p>';
 	$h .= '<p><button class="mxk-btn">' . 'Eintrag speichern' . '</button></p></form>' . mxco_ajax_js() . '</div>';
 	return $h;
 }
@@ -468,11 +468,11 @@ function mxco_tagebuch( $uid, $weeks, $ohne_form = false ) {
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC, id DESC LIMIT 400', $uid ) );
 	if ( 'kachel' === $ohne_form ) {
 		if ( ! $rows ) { return '<p class="mxk-small">Hier erscheinen deine Einträge, sobald du den ersten geschrieben hast.</p>'; }
-		$h = '<p class="mxk-small">Nur du siehst deine privaten Einträge. Geteilte Einträge sind in der jeweiligen Woche für die Community sichtbar. Hier kannst du Einträge auch ändern.</p>';
+		$h = '<p class="mxk-small">Nur du siehst deine privaten Einträge. Geteilte Einträge sind in der jeweiligen Woche für das BaseCamp sichtbar. Hier kannst du Einträge auch ändern.</p>';
 	} else {
 	$h = ( $ohne_form ? '' : mxco_tb_form_oben( $uid, $weeks ) ) . '<div class="mxk-card" id="tagebuch2"><h3>Meine bisherigen Einträge</h3>';
 	if ( ! $rows ) { return $h . '<p>Hier erscheinen deine Einträge, sobald du den ersten geschrieben hast.</p></div>'; }
-	$h .= '<p class="mxk-small">Nur du siehst deine privaten Einträge. Geteilte Einträge sind in der jeweiligen Woche für die Community sichtbar.</p></div>';
+	$h .= '<p class="mxk-small">Nur du siehst deine privaten Einträge. Geteilte Einträge sind in der jeweiligen Woche für das BaseCamp sichtbar.</p></div>';
 	}
 	$liste = array(); $vl = array(); $wopts = array();
 	foreach ( $rows as $e ) {
@@ -492,7 +492,7 @@ function mxco_tagebuch( $uid, $weeks, $ohne_form = false ) {
 }
 
 function mxco_beitraege_kachel() {
-	return '<a class="mxk-card mxco-allebeitr" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'p' => 'community' ) ) ) . '"><span class="mxco-ab-i">&#128214;</span><span><b>Alle Beiträge der Community ansehen</b><small>Was andere in dieser und den anderen Wochen geteilt haben</small></span><span class="mxco-ab-p">&rsaquo;</span></a>';
+	return '<a class="mxk-card mxco-allebeitr" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen', 'p' => 'community' ) ) ) . '"><span class="mxco-ab-i">&#128214;</span><span><b>Alle Beiträge des BaseCamps ansehen</b><small>Was andere in dieser und den anderen Wochen geteilt haben</small></span><span class="mxco-ab-p">&rsaquo;</span></a>';
 }
 function mxco_feed( $uid, $w, $cur, $mini = false ) {
 	global $wpdb;
@@ -500,8 +500,8 @@ function mxco_feed( $uid, $w, $cur, $mini = false ) {
 	$n = max( 1, min( 8, (int) ( $_GET['seite'] ?? 1 ) ) ); $per = 10;
 	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $te WHERE woche=%d AND geteilt=1 ORDER BY datum DESC LIMIT %d", $w, $per * $n + 1 ) );
 	$more = count( $rows ) > $per * $n; $rows = array_slice( $rows, 0, $per * $n );
-	$h = $mini ? '' : '<h3 class="mxco-h" id="community">Von der Community</h3>';
-	if ( ! $rows ) { return $h . '<div class="mxk-card"><p>Noch hat niemand etwas geteilt. ' . ( $w > $cur ? '' : 'Sei die oder der Erste: Schreibe oben in dein Journal und setze den Haken bei „Mit der Community teilen“.' ) . '</p></div>'; }
+	$h = $mini ? '' : '<h3 class="mxco-h" id="community">Vom BaseCamp</h3>';
+	if ( ! $rows ) { return $h . '<div class="mxk-card"><p>Noch hat niemand etwas geteilt. ' . ( $w > $cur ? '' : 'Sei die oder der Erste: Schreibe oben in dein Journal und setze den Haken bei „Mit dem BaseCamp teilen“.' ) . '</p></div>'; }
 	$ids = array_map( function ( $r ) { return (int) $r->id; }, $rows );
 	$ans = $wpdb->get_results( 'SELECT * FROM ' . $ta . ' WHERE eintrag_id IN (' . implode( ',', $ids ) . ') ORDER BY datum ASC' );
 	$by = array(); foreach ( $ans as $a ) { $by[ $a->eintrag_id ][] = $a; }
@@ -559,10 +559,10 @@ function mxco_shortcode() {
 	// ?woche=N ohne ansicht ist die Seite Meine Woche; die Startseite (ohne alles) ist nur noch die Uebersicht
 	if ( empty( $_GET['ansicht'] ) && isset( $_GET['woche'] ) ) { $_GET['ansicht'] = 'woche'; }
 	$weeks = mxco_weeks();
-	if ( ! $weeks ) { return '<p>Die Community wird gerade vorbereitet.</p>'; }
+	if ( ! $weeks ) { return '<p>Das BaseCamp wird gerade vorbereitet.</p>'; }
 	if ( ! is_user_logged_in() ) { return '<div class="mxk mxco">' . mxco_gate( $weeks ) . '</div>'; }
 	if ( empty( $_GET['ansicht'] ) && empty( $_GET['woche'] ) && function_exists( 'mxa_mobil' ) && function_exists( 'mxa_shortcode' ) && mxa_mobil() && ( ! isset( $_GET['app'] ) || '0' !== $_GET['app'] ) && ! preg_match( '/wpmobile|wpmobileapp|; wv\\)/i', (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ) && false !== stripos( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 'Safari' ) ) { return mxa_shortcode(); } // Handy-Browser: dieselbe Übersicht wie in der App
-	$redir = '<style>.entry-header,h1.entry-title,.ast-page-title,.page-title{display:none!important}</style>'; // Seitenüberschrift „Community“ ausblenden
+	$redir = '<style>.entry-header,h1.entry-title,.ast-page-title,.page-title{display:none!important}</style>'; // Seitenüberschrift „BaseCamp“ ausblenden
 	// schmaler Bildschirm im Browser (nicht in der App): die Startseite ist die App-Übersicht
 	if ( empty( $_GET['ansicht'] ) && empty( $_GET['woche'] ) && function_exists( 'mxa_start_url' ) && ( ! isset( $_GET['app'] ) || '0' !== $_GET['app'] ) ) {
 		$redir .= '<script>(function(){try{if(innerWidth<900&&!/(^|\\s)mxapp(\\s|$)/.test(document.documentElement.className)&&!/[?&]app=0/.test(location.search)){location.replace(' . wp_json_encode( mxa_start_url() ) . ')}}catch(e){}})();</script>';
@@ -634,7 +634,7 @@ function mxco_shortcode() {
 	$tb .= '<form class="mxco-ajax" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_save">' . wp_nonce_field( 'mxco_save', '_wpnonce', true, false ) . '<input type="hidden" name="woche" value="' . $w . '">';
 	$tb .= '<textarea name="text" rows="5" maxlength="5000" placeholder="Was hast du heute geübt oder erlebt? Wie fühlst du dich? Was war dein Aha-Moment?">' . '' . '</textarea>';
 	$tb .= apply_filters( 'mxco_form_extra', '', $uid, $heute );
-	$tb .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute ? ( $heute->geteilt ? ' checked' : '' ) : ( mxco_teilen_std() ? ' checked' : '' ) ) . '> Mit der Community teilen (sonst sieht nur du den Eintrag)</label></p>';
+	$tb .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute ? ( $heute->geteilt ? ' checked' : '' ) : ( mxco_teilen_std() ? ' checked' : '' ) ) . '> Mit dem BaseCamp teilen (sonst sieht nur du den Eintrag)</label></p>';
 	$tb .= '<p><button class="mxk-btn">' . 'Eintrag speichern' . '</button></p></form>' . mxco_ajax_js();
 	}
 	$tb .= '</div>';
@@ -645,7 +645,7 @@ function mxco_shortcode() {
 }
 
 
-// Reiter auf einer Seite: Meine Woche | Mein Journal | Community-Beiträge (ohne Seitenwechsel)
+// Reiter auf einer Seite: Meine Woche | Mein Journal | BaseCamp-Beiträge (ohne Seitenwechsel)
 function mxco_neueste_html( $uid ) {
 	global $wpdb; $items = array();
 	foreach ( (array) $wpdb->get_results( 'SELECT id, user_id, woche, text, datum FROM ' . mxco_t( 'eintrag' ) . ' WHERE geteilt=1 ORDER BY datum DESC LIMIT 3' ) as $e ) {
@@ -669,14 +669,14 @@ function mxco_neueste_html( $uid ) {
 		return $h . '<a class="mxnb-m" data-go="' . esc_attr( $go ) . '" href="' . esc_url( $url ) . '">Mehr anzeigen</a></div>';
 	};
 	return $css . $blk( 'mxnb-a', '💬', 'Austausch', 'Die 3 neuesten Beiträge aus dem freien Austausch', $grp['austausch'], 'austausch', mxco_url( array( 'ansicht' => 'austausch' ) ), 'Noch nichts hier. Schreib den ersten Beitrag!' )
-		. $blk( 'mxnb-c', '📅', 'Community', 'Die 3 neuesten geteilten Einträge aus dem 52-Wochen-Programm', $grp['woche'], 'lesen', mxco_url( array( 'ansicht' => 'lesen', 'p' => 'community' ) ), 'Noch hat niemand etwas geteilt.' );
+		. $blk( 'mxnb-c', '📅', 'BaseCamp', 'Die 3 neuesten geteilten Einträge aus dem 52-Wochen-Programm', $grp['woche'], 'lesen', mxco_url( array( 'ansicht' => 'lesen', 'p' => 'community' ) ), 'Noch hat niemand etwas geteilt.' );
 }
 function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
 	if ( 'tagebuch' === $aktiv ) { $aktiv = 'woche'; } // Meine Woche und Mein Journal sind jetzt eine Seite
 	$wochen = in_array( $aktiv, array( 'woche', 'tagebuch' ), true );
 	if ( $wochen ) { $namen = array( 'woche' => 'Meine Woche' ); }
 	else {
-		$namen = apply_filters( 'mxco_panes_namen', array( 'neueste' => 'Neueste Beiträge', 'lesen' => 'Community-Beiträge' ) );
+		$namen = apply_filters( 'mxco_panes_namen', array( 'neueste' => 'Neueste Beiträge', 'lesen' => 'BaseCamp-Beiträge' ) );
 		if ( isset( $namen['austausch'] ) ) { $namen = array( 'austausch' => 'Austausch' ); } // Alles und Austausch sind eine Seite (Themen-Kacheln filtern)
 		else { $namen = array( 'neueste' => 'Alles' ) + $namen; unset( $namen['lesen'] ); }
 		if ( 'lesen' === $aktiv && isset( $_GET['p'] ) && 'community' === $_GET['p'] && isset( $namen['austausch'] ) ) { $aktiv = 'austausch'; $_GET['thema'] = 'woche52'; }
@@ -702,13 +702,13 @@ function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
 // Reiter oben: Meine Woche, Beitraege lesen, Mein Tagebuch, Geschenke
 // Die Liste der Reiter/Kacheln (gleich fuer Computer, Handy und App)
 function mxco_tabs_liste() {
-	$t = array( 'woche' => array( 'Meine Woche', mxco_url( array( 'ansicht' => 'woche' ) ) ), 'tagebuch' => array( 'Mein Journal', mxco_url( array( 'ansicht' => 'tagebuch' ) ) ), 'lesen' => array( 'Community-Beiträge', mxco_url( array( 'ansicht' => 'lesen' ) ) ) );
+	$t = array( 'woche' => array( 'Meine Woche', mxco_url( array( 'ansicht' => 'woche' ) ) ), 'tagebuch' => array( 'Mein Journal', mxco_url( array( 'ansicht' => 'tagebuch' ) ) ), 'lesen' => array( 'BaseCamp-Beiträge', mxco_url( array( 'ansicht' => 'lesen' ) ) ) );
 	if ( function_exists( 'mxcx_aktiv' ) && mxcx_aktiv() ) { $t['geschenke'] = array( 'Geschenke', mxco_url( array( 'ansicht' => 'geschenke' ) ) ); }
 	return apply_filters( 'mxco_tabs', $t );
 }
 function mxco_tabs( $aktiv ) {
 	$t = mxco_tabs_liste();
-	$h = '<nav class="mxco-tabs" aria-label="Community">';
+	$h = '<nav class="mxco-tabs" aria-label="BaseCamp">';
 	$fx = apply_filters( 'mxco_tabs_html', null, $aktiv, $t ); if ( is_string( $fx ) ) { return $fx; }
 	foreach ( $t as $k => $x ) { $h .= '<a class="' . ( $k === $aktiv ? 'is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '>' . esc_html( $x[0] ) . '</a>'; }
 	return $h . '</nav>';
@@ -726,13 +726,13 @@ function mxco_dreier( $wk ) {
 }
 add_shortcode( 'mx_community', 'mxco_shortcode' );
 
-// Community-Seite: kein Cache fuer Eingeloggte, kein Index, Seitenleiste weg
+// BaseCamp-Seite: kein Cache fuer Eingeloggte, kein Index, Seitenleiste weg
 add_action( 'template_redirect', function () {
 	if ( ! mxco_is_page() || ! is_user_logged_in() ) { return; }
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) { define( 'DONOTCACHEPAGE', true ); }
 	nocache_headers();
 	if ( ! headers_sent() ) { header( 'X-LiteSpeed-Cache-Control: no-cache' ); }
-	do_action( 'litespeed_control_set_nocache', 'Matrixxer Core: Community' );
+	do_action( 'litespeed_control_set_nocache', 'Matrixxer Core: BaseCamp' );
 }, 0 );
 add_filter( 'wp_robots', function ( $r ) { if ( mxco_is_page() ) { $r['noindex'] = true; $r['nofollow'] = true; } return $r; } );
 add_filter( 'body_class', function ( $c ) { if ( mxco_is_page() ) { $c[] = 'mxk-seite'; $c[] = 'mxco-seite'; } return $c; } );
@@ -777,7 +777,7 @@ add_action( 'admin_post_mxco_page', function () {
 	}
 	if ( ! $id || is_wp_error( $id ) ) { mxco_admin_back( 'Die Seite konnte nicht angelegt werden.' ); }
 	update_option( 'mxco_page', (int) $id, false ); update_post_meta( $id, '_mxk_zugang', 'frei' );
-	mxco_admin_back( 'Die Seite „Community“ ist angelegt: ' . get_permalink( $id ) );
+	mxco_admin_back( 'Die Seite „BaseCamp“ ist angelegt: ' . get_permalink( $id ) );
 } );
 add_action( 'admin_post_mxco_admin_del', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Keine Berechtigung.' ); } check_admin_referer( 'mxco_admin_del' );
@@ -792,11 +792,11 @@ function mxco_admin_page() {
 	$wn = count( mxco_weeks() ); $pid = mxco_page_id(); $te = mxco_t( 'eintrag' );
 	$mitgl = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxco_stand'" );
 	$eint = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $te" ); $gtl = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $te WHERE geteilt=1" );
-	echo '<div class="wrap"><h1>Community: Einrichtung und Beiträge</h1>';
+	echo '<div class="wrap"><h1>BaseCamp: Einrichtung und Beiträge</h1>';
 	if ( $msg ) { echo '<div class="notice notice-success"><p>' . esc_html( $msg ) . '</p></div>'; }
-	echo '<h2>Schritt 1: Die 52 Wochen anlegen</h2><p>Aktuell vorhanden: <b>' . $wn . '</b> Wochen. Die Texte kannst du danach unter „Community → Alle Wochen“ jederzeit ändern. Wochen, die es schon gibt, werden beim Anlegen nie überschrieben.</p>';
+	echo '<h2>Schritt 1: Die 52 Wochen anlegen</h2><p>Aktuell vorhanden: <b>' . $wn . '</b> Wochen. Die Texte kannst du danach unter „BaseCamp → Alle Wochen“ jederzeit ändern. Wochen, die es schon gibt, werden beim Anlegen nie überschrieben.</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_import">' . wp_nonce_field( 'mxco_import', '_wpnonce', true, false ) . '<button class="button button-primary">52 Wochen anlegen</button></form>';
-	echo '<h2>Schritt 2: Die Seite „Community“ anlegen</h2>';
+	echo '<h2>Schritt 2: Die Seite „BaseCamp“ anlegen</h2>';
 	if ( $pid && get_post( $pid ) ) { echo '<p>Die Seite ist angelegt: <a href="' . esc_url( get_permalink( $pid ) ) . '" target="_blank">' . esc_html( get_permalink( $pid ) ) . '</a></p>'; }
 	else { echo '<p>Legt die Seite mit der Adresse /community/ an. Danach kannst du sie in dein Menü einfügen.</p>'; }
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxco_page">' . wp_nonce_field( 'mxco_page', '_wpnonce', true, false ) . '<button class="button button-primary">' . ( $pid ? 'Seite prüfen' : 'Seite anlegen' ) . '</button></form>';
@@ -814,7 +814,7 @@ function mxco_admin_page() {
 	echo '</div>';
 }
 
-// Nächster Schritt je Tageszeit: Leute über den Tag zurück in die Community holen, ohne Extra-Kachel.
+// Nächster Schritt je Tageszeit: Leute über den Tag zurück in das BaseCamp holen, ohne Extra-Kachel.
 
 
 // Gruppiert Eintraege nach Jahr > Monat > Woche (aufklappbar). $items: array( array( 'tag' => 'Y-m-d', 'html' => '...' ), ... ), neueste zuerst.

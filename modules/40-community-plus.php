@@ -1,7 +1,7 @@
 <?php
 /**
- * Matrixxer Community Plus: Zaehler fuer Besucher, woechentliche Erinnerungsmail, Geschenke nach 3, 6 und 12 Monaten.
- * Baut auf dem Modul "Community" auf. Funktionen: mxcx_*
+ * Matrixxer BaseCamp Plus: Zaehler fuer Besucher, woechentliche Erinnerungsmail, Geschenke nach 3, 6 und 12 Monaten.
+ * Baut auf dem Modul "BaseCamp" auf. Funktionen: mxcx_*
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -39,7 +39,7 @@ add_action( 'init', function () {
 	$uid = (int) $_GET['mxcx_ab'];
 	if ( $uid && hash_equals( mxcx_token( $uid ), (string) wp_unslash( $_GET['t'] ) ) ) {
 		delete_user_meta( $uid, 'mxcx_mail' );
-		wp_die( 'Du bekommst keine wöchentliche Erinnerung mehr. Du kannst sie in der Community jederzeit wieder einschalten.', 'Abgemeldet', array( 'response' => 200, 'link_url' => home_url( '/' ), 'link_text' => 'Zur Startseite' ) );
+		wp_die( 'Du bekommst keine wöchentliche Erinnerung mehr. Du kannst sie im BaseCamp jederzeit wieder einschalten.', 'Abgemeldet', array( 'response' => 200, 'link_url' => home_url( '/' ), 'link_text' => 'Zur Startseite' ) );
 	}
 } );
 
@@ -65,13 +65,13 @@ function mxcx_mail_html( $uid, $test_n = 0, $test_neu = false ) {
 	$betreff = $neu ? 'Deine neue Woche ist bereit: ' . $w['titel'] : 'Deine Woche ' . $n . ': ' . $w['titel'];
 	$kopf = $neu ? 'Deine nächste Woche ist bereit' : 'Deine aktuelle Woche';
 	$h = '<div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#14112b;line-height:1.6">';
-	$h .= '<p>Hallo ' . esc_html( $name ) . ',</p><p>' . ( $neu ? 'du kannst jetzt mit der nächsten Woche weitermachen, wenn du bereit bist.' : 'eine kleine Erinnerung an deine Woche in der Matrixxer Community.' ) . '</p>';
+	$h .= '<p>Hallo ' . esc_html( $name ) . ',</p><p>' . ( $neu ? 'du kannst jetzt mit der nächsten Woche weitermachen, wenn du bereit bist.' : 'eine kleine Erinnerung an deine Woche im Matrixxer BaseCamp.' ) . '</p>';
 	$h .= '<div style="background:#f5f3fb;border:1px solid #e4e0f2;border-radius:14px;padding:18px 20px;margin:18px 0"><div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#5b34d1;font-weight:700">' . esc_html( $kopf ) . ' · Woche ' . (int) $n . ' von ' . (int) $max . '</div>';
 	$h .= '<h2 style="margin:6px 0 10px;font-size:20px">' . esc_html( $w['titel'] ) . '</h2><p style="margin:0 0 10px">' . esc_html( $kurz( $w['impuls'] ) ) . '</p>';
 	if ( $w['frage'] ) { $h .= '<p style="margin:0;color:#4d4a63"><b>Frage der Woche:</b> ' . esc_html( $kurz( $w['frage'], 160 ) ) . '</p>'; }
-	$h .= '</div><p><a href="' . esc_url( mxco_url() ) . '" style="display:inline-block;background:#b8302f;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Zur Community</a></p>';
+	$h .= '</div><p><a href="' . esc_url( mxco_url() ) . '" style="display:inline-block;background:#b8302f;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Zum BaseCamp</a></p>';
 	$h .= '<p style="color:#4d4a63">Schon ein Satz im Tagebuch reicht.</p><p>Herzlich,<br>Nicki &amp; Jonathan</p>';
-	$h .= '<p style="font-size:12px;color:#777;margin-top:26px">Du bekommst diese Mail, weil du die wöchentliche Erinnerung in der Matrixxer Community eingeschaltet hast. <a href="' . esc_url( mxcx_abmelde_url( $uid ) ) . '">Erinnerung ausschalten</a></p></div>';
+	$h .= '<p style="font-size:12px;color:#777;margin-top:26px">Du bekommst diese Mail, weil du die wöchentliche Erinnerung im Matrixxer BaseCamp eingeschaltet hast. <a href="' . esc_url( mxcx_abmelde_url( $uid ) ) . '">Erinnerung ausschalten</a></p></div>';
 	return array( 'betreff' => $betreff, 'html' => $h );
 }
 function mxcx_sende( $uid ) {
@@ -88,7 +88,7 @@ function mxcx_sende_alle( $offset = 0 ) {
 	foreach ( $ids as $uid ) {
 		$uid = (int) $uid;
 		if ( time() - (int) get_user_meta( $uid, 'mxcx_mail_zuletzt', true ) < 5 * DAY_IN_SECONDS ) { continue; }
-		// Wer seit 8 Wochen nichts geschrieben und die Community nicht geoeffnet hat, bekommt keine Mails mehr
+		// Wer seit 8 Wochen nichts geschrieben und das BaseCamp nicht geoeffnet hat, bekommt keine Mails mehr
 		global $wpdb;
 		$last = $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(datum) FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d', $uid ) );
 		$stand = mxco_stand( $uid ); $start = $stand ? $stand[0] : 0;
@@ -99,7 +99,7 @@ function mxcx_sende_alle( $offset = 0 ) {
 	if ( count( $ids ) === $batch ) { wp_schedule_single_event( time() + 120, 'mxcx_wochenmail_teil', array( $offset + $batch ) ); }
 }
 
-// Ein- und ausschalten in der Community
+// Ein- und ausschalten im BaseCamp
 add_action( 'admin_post_mxcx_mail', function () {
 	if ( ! is_user_logged_in() ) { wp_safe_redirect( mxco_url() ); exit; }
 	check_admin_referer( 'mxcx_mail' );
@@ -143,8 +143,8 @@ add_action( 'mxco_gespeichert', 'mxcx_pruefe' );
 function mxcx_geschenk_mail( $uid, $x ) {
 	$u = get_userdata( $uid ); if ( ! $u || ! is_email( $u->user_email ) ) { return; }
 	if ( '0' === (string) get_user_meta( $uid, 'mxse_mail_geschenk', true ) ) { return; } // abgeschaltet unter Einstellungen → E-Mails
-	$h = '<div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#14112b;line-height:1.6"><p>Hallo ' . esc_html( mxco_name( $uid ) ) . ',</p><p><b>' . esc_html( $x['label'] ) . ' Matrixxer Community geschafft, herzlichen Glückwunsch!</b> Danke, dass du so konsequent dabeibleibst.</p>';
-	$h .= '<div style="background:#f5f3fb;border:1px solid #e4e0f2;border-radius:14px;padding:18px 20px;margin:18px 0"><h2 style="margin:0 0 8px;font-size:20px">Dein Geschenk: ' . esc_html( $x['titel'] ) . '</h2>' . ( $x['text'] ? '<p style="margin:0">' . nl2br( esc_html( $x['text'] ) ) . '</p>' : '' ) . ( ! empty( $x['wahl'] ) && $x['kurse'] ? '<p style="margin:14px 0 0"><b>Wähle jetzt deinen Kurs:</b> Öffne die Community, dort kannst du dir deinen Kurs aussuchen. Er wird mit einem Klick für dich freigeschaltet.</p>' : '' ) . ( '' !== trim( $x['anw'] ) ? '<p style="margin:14px 0 4px"><b>So wendest du es an</b></p>' . wpautop( wp_kses_post( $x['anw'] ) ) : '' ) . '</div>';
+	$h = '<div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#14112b;line-height:1.6"><p>Hallo ' . esc_html( mxco_name( $uid ) ) . ',</p><p><b>' . esc_html( $x['label'] ) . ' Matrixxer BaseCamp geschafft, herzlichen Glückwunsch!</b> Danke, dass du so konsequent dabeibleibst.</p>';
+	$h .= '<div style="background:#f5f3fb;border:1px solid #e4e0f2;border-radius:14px;padding:18px 20px;margin:18px 0"><h2 style="margin:0 0 8px;font-size:20px">Dein Geschenk: ' . esc_html( $x['titel'] ) . '</h2>' . ( $x['text'] ? '<p style="margin:0">' . nl2br( esc_html( $x['text'] ) ) . '</p>' : '' ) . ( ! empty( $x['wahl'] ) && $x['kurse'] ? '<p style="margin:14px 0 0"><b>Wähle jetzt deinen Kurs:</b> Öffne das BaseCamp, dort kannst du dir deinen Kurs aussuchen. Er wird mit einem Klick für dich freigeschaltet.</p>' : '' ) . ( '' !== trim( $x['anw'] ) ? '<p style="margin:14px 0 4px"><b>So wendest du es an</b></p>' . wpautop( wp_kses_post( $x['anw'] ) ) : '' ) . '</div>';
 	$h .= '<p><a href="' . esc_url( mxco_url() ) . '" style="display:inline-block;background:#b8302f;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Dein Geschenk ansehen</a></p><p>Herzlich,<br>Nicki &amp; Jonathan</p></div>';
 	wp_mail( $u->user_email, 'Dein Geschenk: ' . $x['titel'], $h, array( 'Content-Type: text/html; charset=UTF-8' ) );
 }
@@ -152,7 +152,7 @@ function mxcx_aktiv() {
 	foreach ( mxcx_stufen() as $x ) { if ( ! empty( $x['aktiv'] ) && '' !== $x['titel'] ) { return true; } }
 	return false;
 }
-// Auffaelliges Geschenke-Banner (Community-Seite, fuer Gaeste und Neue)
+// Auffaelliges Geschenke-Banner (BaseCamp-Seite, fuer Gaeste und Neue)
 function mxcx_banner_html() {
 	$st = mxcx_stufen(); $z = array();
 	foreach ( $st as $x ) { if ( ! empty( $x['aktiv'] ) ) { $z[] = $x; } }
@@ -165,7 +165,7 @@ function mxcx_banner_html() {
 		. '.mxco-ban .mxco-ban-1 b{display:block;font-size:17px!important;line-height:1.35}'
 		. '.mxco-ban .mxco-ban-plus{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,#f3d27a,#e0a93a);color:#2a1c00!important;font-size:16.5px;line-height:1.5;box-shadow:0 4px 16px rgba(224,169,58,.35)}.mxco-ban .mxco-ban-plus *{color:#2a1c00!important}.mxco-ban .mxco-ban-plus>span{font-size:32px;line-height:1}.mxco-ban .mxco-ban-plus b{font-size:18px}'
 		. '@media(max-width:560px){.mxco-ban{padding:24px 18px 20px!important;margin:24px 0!important}.mxco-ban .mxco-ban-g{grid-template-columns:1fr;gap:14px!important}}</style>'
-		. '<div class="mxco-ban"><div class="mxco-ban-k"><h2>&#127873; Tolle Geschenke warten auf dich</h2><p>Schreib in der Community regelmäßig in dein Tagebuch und schalte nach und nach drei Geschenke frei.</p></div><div class="mxco-ban-g">';
+		. '<div class="mxco-ban"><div class="mxco-ban-k"><h2>&#127873; Tolle Geschenke warten auf dich</h2><p>Schreib im BaseCamp regelmäßig in dein Tagebuch und schalte nach und nach drei Geschenke frei.</p></div><div class="mxco-ban-g">';
 	foreach ( $z as $x ) { $h .= '<div class="mxco-ban-1"><span class="g" aria-hidden="true">&#127873;</span><span class="l">Nach ' . esc_html( str_replace( 'Monate', 'Monaten', $x['label'] ) ) . '</span><b>' . esc_html( '' !== $x['titel'] ? $x['titel'] : 'Eine Überraschung' ) . '</b></div>'; }
 	return $h . '</div><div class="mxco-ban-plus"><span aria-hidden="true">&#127942;</span><div><b>Je länger du dranbleibst, desto wertvoller werden sie.</b> Dazu sammelst du Punkte in deinen Zählern, steigst Level für Level auf, bekommst Abzeichen und kannst deine Reise unter „Mein Fortschritt“ verfolgen.</div></div></div>';
 }
@@ -251,9 +251,9 @@ function mxcx_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
 	$st = mxcx_stufen();
 	$kurse = get_posts( array( 'post_type' => array( 'mx_kurs', 'mx_bereich' ), 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) );
-	echo '<div class="wrap"><h1>Community: Geschenke</h1>';
+	echo '<div class="wrap"><h1>BaseCamp: Geschenke</h1>';
 	if ( isset( $_GET['ok'] ) ) { echo '<div class="notice notice-success"><p>Gespeichert.</p></div>'; }
-	echo '<p>Wer genug Tage mit einem Tagebucheintrag erreicht, bekommt das Geschenk automatisch: Mail, Hinweis in der Community und (wenn gewählt) Freischaltung von Kursen oder Bereichen. Ein Geschenk erscheint erst, wenn du es einschaltest und einen Titel einträgst.</p>';
+	echo '<p>Wer genug Tage mit einem Tagebucheintrag erreicht, bekommt das Geschenk automatisch: Mail, Hinweis im BaseCamp und (wenn gewählt) Freischaltung von Kursen oder Bereichen. Ein Geschenk erscheint erst, wenn du es einschaltest und einen Titel einträgst.</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxcx_geschenke">' . wp_nonce_field( 'mxcx_geschenke', '_wpnonce', true, false );
 	foreach ( $st as $k => $x ) {
 		echo '<div style="background:#fff;border:1px solid #ccd0d4;padding:14px 18px;margin:16px 0;max-width:760px"><h2 style="margin-top:0">' . esc_html( $x['label'] ) . '</h2>';

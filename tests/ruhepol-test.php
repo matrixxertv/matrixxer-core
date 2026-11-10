@@ -189,7 +189,7 @@ if ( 0 === $c_node ) {
 	pruefe( 0 === $c_js, 'JavaScript-Fehler: ' . implode( ' ', array_slice( (array) $o_js, 0, 3 ) ) );
 }
 
-// Vorschau für Mitglieder ohne Portal: Plan ohne KI, nur Vorschau und Notbremse, alles andere gesperrt
+// Vorschau für Mitglieder ohne Mentor Portal: Plan ohne KI, nur Vorschau und Notbremse, alles andere gesperrt
 if ( ! function_exists( 'mxp_hat_zugang' ) ) { function mxp_hat_zugang( $k = '' ) { return ! empty( $GLOBALS['MXT_VOLL'] ); } }
 if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $t, $v ) { return $v; } }
 if ( ! function_exists( 'get_permalink' ) ) { function get_permalink( $i ) { return 'https://x/portal/'; } }
@@ -206,7 +206,7 @@ if ( $fp ) {
 	pruefe( false === strpos( $hv, 'data-a="done"' ), 'Vorschau: Abhaken darf nicht sichtbar sein' );
 	foreach ( array( 'done', 'pm', 'panel', 'wk' ) as $aktion ) {
 		$rx = mxt_call( $aktion, array( 'k' => 'm:x', 'p' => 'nv' ) );
-		pruefe( empty( $rx['success'] ), 'Vorschau: Aktion ' . $aktion . ' darf ohne Portal nicht gehen' );
+		pruefe( empty( $rx['success'] ), 'Vorschau: Aktion ' . $aktion . ' darf ohne Mentor Portal nicht gehen' );
 	}
 	$GLOBALS['MXT_VOLL'] = true;
 	$hf = mxst_inner( 1 );

@@ -1,7 +1,7 @@
 <?php
 /**
- * Matrixxer Core: Community Extra (Abzeichen, Frage der Woche an FLUX, Reise).
- * Haengt sich per Filter in die Community ein. Praefix mxcb_.
+ * Matrixxer Core: BaseCamp Extra (Abzeichen, Frage der Woche an FLUX, Reise).
+ * Haengt sich per Filter in das BaseCamp ein. Praefix mxcb_.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( ! function_exists( 'mxco_url' ) ) { return; }
@@ -15,10 +15,10 @@ function mxcb_defs() {
 		't10'     => array( '&#128211;', '10 Tage geschrieben', 'An 10 verschiedenen Tagen etwas ins Tagebuch geschrieben.' ),
 		's7'      => array( '&#128293;', '7 Tage in Folge', 'Sieben Tage hintereinander ins Tagebuch geschrieben.' ),
 		's30'     => array( '&#9889;', '30 Tage in Folge', 'Dreißig Tage hintereinander ins Tagebuch geschrieben.' ),
-		'geteilt' => array( '&#128172;', 'Erster geteilter Beitrag', 'Du hast etwas mit der Community geteilt.' ),
+		'geteilt' => array( '&#128172;', 'Erster geteilter Beitrag', 'Du hast etwas mit dem BaseCamp geteilt.' ),
 		'antwort' => array( '&#129309;', 'Erste Antwort', 'Du hast jemand anderem geantwortet.' ),
 		'flux'    => array( '&#128302;', 'Erste Frage an FLUX', 'Du hast FLUX deine erste Wochenfrage gestellt.' ),
-		'buddy'   => array( '&#129309;', 'Erster Buddy', 'Du hast in der Community einen Buddy gefunden.' ),
+		'buddy'   => array( '&#129309;', 'Erster Buddy', 'Du hast im BaseCamp einen Buddy gefunden.' ),
 		'tr1'     => array( '&#128564;', 'Erstes Traumprotokoll', 'Du hast deinen ersten Traum- oder Erlebniseintrag gemacht.' ),
 		'tr7'     => array( '&#128173;', '7 Tage Traumprotokoll', 'Sieben Tage hintereinander ins Traumprotokoll eingetragen.' ),
 		'klar1'   => array( '&#127752;', 'Erster Klartraum', 'Du hast einen Klartraum festgehalten.' ),
@@ -130,7 +130,7 @@ function mxcb_fq_wer( $p ) { return 'vorname' === get_post_meta( $p->ID, 'mxcb_f
 // Kurze KI-Prüfung: true = persönliche Frage oder Frage zur Wirkung (wird nicht gesendet). Ist die KI nicht erreichbar, geht die Frage durch.
 function mxcb_fq_persoenlich( $q ) {
 	if ( ! function_exists( 'mxw_claude' ) ) { return false; }
-	$sys = "Du prüfst Fragen, die Mitglieder einer Bewusstseins-Community an FLUX stellen. FLUX beantwortet nur noch ALLGEMEINE Fragen zu Themen (zum Beispiel Astralreisen, Matrix, Bewusstsein, Träumen, Aspekte, Methoden), nicht persönliche Fragen und keine Fragen zur Wirkung.\n"
+	$sys = "Du prüfst Fragen, die Mitglieder einer Bewusstseins-BaseCamp an FLUX stellen. FLUX beantwortet nur noch ALLGEMEINE Fragen zu Themen (zum Beispiel Astralreisen, Matrix, Bewusstsein, Träumen, Aspekte, Methoden), nicht persönliche Fragen und keine Fragen zur Wirkung.\n"
 		. "PERSOENLICH ist eine Frage, wenn sie sich auf die Person selbst, ihr Leben oder ihre Umstände bezieht: eigene Entscheidungen (Soll ich …?), Zukunft oder Schicksal der Person (Wird mir …?), Partner, Familie, Freunde, Beruf, Geld, Gesundheit, Krankheit, Ereignisse in ihrem Leben, ihre Seele, ihre Aspekte oder Fähigkeiten (Was ist mein …?, Habe ich …?, Bin ich …?), oder wenn sie nach einem Rat für sie fragt. Ebenso, wenn es um die WIRKUNG oder Wirksamkeit von Produkten, Essenzen, Programmen, Übungen oder Methoden geht (Hilft … bei …?, Wirkt …?, Bringt … etwas?).\n"
 		. "ALLGEMEIN ist eine Frage, die ein Thema oder einen Sachverhalt unabhängig von der fragenden Person betrifft (Ist es möglich, …? Gibt es …? Ist … so, dass …?), auch wenn sie „man“ oder „wir“ sagt.\n"
 		. "Antworte NUR mit einem Wort: PERSOENLICH oder ALLGEMEIN.";
@@ -156,7 +156,7 @@ add_action( 'admin_post_mxcb_fq_senden', function () {
 	update_post_meta( $id, 'mxcb_fq_woche_nr', count( mxco_stand( $uid ) ) );
 	mxcb_pruefe( $uid );
 	if ( apply_filters( 'mxcb_fq_admin_mail', true ) ) {
-		wp_mail( get_option( 'admin_email' ), 'Neue Frage an FLUX (Community)', "Neue Frage der Woche:\n\n" . $q . "\n\nBeantworten: " . admin_url( 'post.php?post=' . $id . '&action=edit' ) );
+		wp_mail( get_option( 'admin_email' ), 'Neue Frage an FLUX (BaseCamp)', "Neue Frage der Woche:\n\n" . $q . "\n\nBeantworten: " . admin_url( 'post.php?post=' . $id . '&action=edit' ) );
 	}
 	mxco_back( $zu + array( 'meld' => 'gesendet' ) );
 } );
@@ -243,7 +243,7 @@ CSS;
 	return '<style>' . $c . '</style>';
 }
 function mxcb_fq_html( $uid ) {
-	$msg = array( 'gesendet' => 'Deine Frage ist bei FLUX angekommen. Sobald sie beantwortet ist, bekommst du eine Mail.', 'kurz' => 'Bitte schreibe deine Frage etwas ausführlicher.', 'schon' => 'Du hast diese Woche schon eine Frage gestellt. Ab Montag kannst du die nächste stellen.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt.', 'weg' => 'Deine Frage wurde gelöscht.', 'pub' => 'Deine Frage und die Antwort sind jetzt für die Community sichtbar.', 'priv' => 'Deine Frage ist wieder nur für dich sichtbar.', 'persoenlich' => 'Diese Frage ist ziemlich persönlich. FLUX beantwortet allgemeine Fragen zu einem Thema. Magst du sie allgemeiner formulieren? Dein Text ist noch da.' );
+	$msg = array( 'gesendet' => 'Deine Frage ist bei FLUX angekommen. Sobald sie beantwortet ist, bekommst du eine Mail.', 'kurz' => 'Bitte schreibe deine Frage etwas ausführlicher.', 'schon' => 'Du hast diese Woche schon eine Frage gestellt. Ab Montag kannst du die nächste stellen.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt.', 'weg' => 'Deine Frage wurde gelöscht.', 'pub' => 'Deine Frage und die Antwort sind jetzt für das BaseCamp sichtbar.', 'priv' => 'Deine Frage ist wieder nur für dich sichtbar.', 'persoenlich' => 'Diese Frage ist ziemlich persönlich. FLUX beantwortet allgemeine Fragen zu einem Thema. Magst du sie allgemeiner formulieren? Dein Text ist noch da.' );
 	$m = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
 	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxfq-sec ' . esc_attr( $cls ) . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
 	$h = '<div class="mxfq">' . mxcb_fq_css();
@@ -255,7 +255,7 @@ function mxcb_fq_html( $uid ) {
 	if ( ! $diese ) {
 		$fo = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxcb_fq_senden">' . wp_nonce_field( 'mxcb_fq_senden', '_wpnonce', true, false )
 			. '<label class="mxfq-lab" for="mxfq-ta">Deine Frage</label><textarea id="mxfq-ta" name="frage" rows="4" maxlength="200" required class="mxcb-frage mxfq-ta" placeholder="Zum Beispiel: Ist es möglich, im Traum bewusst in den Astralkörper zu wechseln?">' . esc_textarea( $vor ) . '</textarea><div class="mxfq-z">0/200</div>'
-			. '<label class="mxfq-ck"><input type="checkbox" name="oeffentlich" value="1" id="mxfq-pub"><span>🌍 Meine Frage darf in der Community gezeigt werden<small>Die Antwort erscheint dort, sobald FLUX geantwortet hat.</small></span></label>'
+			. '<label class="mxfq-ck"><input type="checkbox" name="oeffentlich" value="1" id="mxfq-pub"><span>🌍 Meine Frage darf im BaseCamp gezeigt werden<small>Die Antwort erscheint dort, sobald FLUX geantwortet hat.</small></span></label>'
 			. '<div class="mxfq-an"><span class="mxfq-ant">Wie sollen wir dich zeigen?</span><div class="mxfq-ang"><label class="mxfq-rt"><input type="radio" name="anzeige" value="vorname' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? '' : ' checked' ) . '"><span>👤 Mit Vornamen</span></label><label class="mxfq-rt"><input type="radio" name="anzeige" value="anonym' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? ' checked' : '' ) . '"><span>🎭 Anonym</span></label></div></div>'
 			. '<button class="mxk-btn mxfq-send">Frage an FLUX senden</button></form>'
 			. '<script>(function(){var t=document.querySelector(".mxfq-ta"),z=document.querySelector(".mxfq-z"),c=document.getElementById("mxfq-pub"),a=document.querySelector(".mxfq-an");if(t&&z){var u=function(){z.textContent=t.value.length+"/200"};t.addEventListener("input",u);u()}if(c&&a){var s=function(){a.hidden=!c.checked};c.addEventListener("change",s);s()}})();</script>';
@@ -294,7 +294,7 @@ function mxcb_fq_html( $uid ) {
 			$in .= '</details>'; $erste = false;
 		}
 		$in .= '</div><script>(function(){var d=document.querySelectorAll(".mxcb-wkk");d.forEach(function(x){x.addEventListener("toggle",function(){if(x.open)d.forEach(function(y){if(y!==x)y.open=false})})})})();</script>';
-		$h .= $sec( 's-com', '🌍 Aus der Community', $in );
+		$h .= $sec( 's-com', '🌍 Aus dem BaseCamp', $in );
 	}
 	return $h . '</div>';
 }
@@ -307,7 +307,7 @@ function mxcb_fq_mail_antwort( $id, $a, $t ) {
 		$p = get_post( $id ); $u = $p ? get_userdata( (int) $p->post_author ) : null;
 	if ( $u && is_email( $u->user_email ) && '0' !== (string) get_user_meta( $u->ID, 'mxse_mail_flux', true ) ) { // Schalter unter Einstellungen → E-Mails
 		update_post_meta( $id, 'mxcb_fq_mail', time() );
-		$h = '<div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#14112b;line-height:1.6"><p>Hallo ' . esc_html( mxco_name( $u->ID ) ) . ',</p><p><b>FLUX hat deine Frage beantwortet.</b></p><div style="background:#f5f3fb;border:1px solid #e4e0f2;border-radius:14px;padding:16px 18px;margin:14px 0"><p style="margin:0 0 8px"><b>' . esc_html( $p->post_title ) . '</b></p>' . ( '' !== $a ? '<p style="margin:0 0 6px;font-size:18px"><b>' . esc_html( 'Keine Antwort' === $a ? 'Dazu gibt FLUX keine Antwort' : $a ) . '</b></p>' : '' ) . ( '' !== $t ? '<p style="margin:0">' . nl2br( esc_html( $t ) ) . '</p>' : '' ) . '</div><p>Du kannst Frage und Antwort in der Community auch mit anderen teilen.</p><p><a href="' . esc_url( mxco_url( array( 'ansicht' => 'flux' ) ) ) . '" style="display:inline-block;background:#b8302f;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Zur Community</a></p><p style="font-size:13px;color:#6b6786">Die Antwort ist ein Impuls und eine Orientierung und ersetzt keine ärztliche, rechtliche oder finanzielle Beratung.</p><p>Herzlich,<br>Nicki &amp; Jonathan</p></div>';
+		$h = '<div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#14112b;line-height:1.6"><p>Hallo ' . esc_html( mxco_name( $u->ID ) ) . ',</p><p><b>FLUX hat deine Frage beantwortet.</b></p><div style="background:#f5f3fb;border:1px solid #e4e0f2;border-radius:14px;padding:16px 18px;margin:14px 0"><p style="margin:0 0 8px"><b>' . esc_html( $p->post_title ) . '</b></p>' . ( '' !== $a ? '<p style="margin:0 0 6px;font-size:18px"><b>' . esc_html( 'Keine Antwort' === $a ? 'Dazu gibt FLUX keine Antwort' : $a ) . '</b></p>' : '' ) . ( '' !== $t ? '<p style="margin:0">' . nl2br( esc_html( $t ) ) . '</p>' : '' ) . '</div><p>Du kannst Frage und Antwort im BaseCamp auch mit anderen teilen.</p><p><a href="' . esc_url( mxco_url( array( 'ansicht' => 'flux' ) ) ) . '" style="display:inline-block;background:#b8302f;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Zum BaseCamp</a></p><p style="font-size:13px;color:#6b6786">Die Antwort ist ein Impuls und eine Orientierung und ersetzt keine ärztliche, rechtliche oder finanzielle Beratung.</p><p>Herzlich,<br>Nicki &amp; Jonathan</p></div>';
 		wp_mail( $u->user_email, 'FLUX hat deine Frage beantwortet', $h, array( 'Content-Type: text/html; charset=UTF-8' ) );
 	}
 }
@@ -450,14 +450,14 @@ b.addEventListener("click",function(){var cur=+b.getAttribute("data-cur"),max=+b
 var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b0720");g.addColorStop(1,"#2a1a6e");x.fillStyle=g;x.fillRect(0,0,W,H);
 var s=7;for(var i=0;i<140;i++){s=(s*16807)%2147483647;var px=s%W;s=(s*16807)%2147483647;var py=s%H;x.fillStyle="rgba(255,255,255,"+(0.25+(i%4)*0.15)+")";x.beginPath();x.arc(px,py,1+(i%3),0,7);x.fill();}
 x.textAlign="center";x.fillStyle="#cdb8ff";x.font="600 38px Arial,sans-serif";x.fillText("MEINE REISE",W/2,150);
-x.fillStyle="#fff";x.font="700 110px Arial,sans-serif";x.fillText("Woche "+cur,W/2,300);x.fillStyle="#d9d3f5";x.font="400 46px Arial,sans-serif";x.fillText("von "+max+" in der Matrixxer Community",W/2,370);
+x.fillStyle="#fff";x.font="700 110px Arial,sans-serif";x.fillText("Woche "+cur,W/2,300);x.fillStyle="#d9d3f5";x.font="400 46px Arial,sans-serif";x.fillText("von "+max+" im Matrixxer BaseCamp",W/2,370);
 var cols=13,rows=Math.ceil(max/cols),gx=(W-160)/(cols-1),gy=150,oy=520,pts=[];
 for(var n=0;n<max;n++){var r=Math.floor(n/cols),cc=n%cols;if(r%2)cc=cols-1-cc;pts.push([80+cc*gx,oy+r*gy]);}
 x.lineWidth=5;for(var n=1;n<max;n++){x.strokeStyle=n<cur?"rgba(255,206,110,.9)":"rgba(255,255,255,.18)";x.beginPath();x.moveTo(pts[n-1][0],pts[n-1][1]);x.lineTo(pts[n][0],pts[n][1]);x.stroke();}
 for(var n=0;n<max;n++){var on=n<cur,isc=n===cur-1;x.beginPath();x.arc(pts[n][0],pts[n][1],isc?20:13,0,7);if(on){x.shadowColor="#ffce6e";x.shadowBlur=isc?40:18;x.fillStyle=isc?"#fff":"#ffce6e";}else{x.shadowBlur=0;x.fillStyle="rgba(255,255,255,.22)";}x.fill();x.shadowBlur=0;}
 x.fillStyle="#fff";x.font="600 44px Arial,sans-serif";x.fillText("Jeder Tag zählt.",W/2,H-190);x.fillStyle="#cdb8ff";x.font="400 38px Arial,sans-serif";x.fillText("matrixxer.com/community",W/2,H-120);
 c.toBlob(function(bl){if(!bl)return;var f=null;try{f=new File([bl],"meine-reise.png",{type:"image/png"});}catch(e){}
-if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Meine Reise in der Matrixxer Community"}).catch(function(){});}
+if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Meine Reise im Matrixxer BaseCamp"}).catch(function(){});}
 else{var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="meine-reise.png";document.body.appendChild(a);a.click();a.remove();if(m)m.textContent="Das Bild wurde gespeichert.";}});});})();</script>';
 }
 add_filter( 'mxco_tabs', function ( $t ) { $n = array(); foreach ( $t as $k => $x ) { $n[ $k ] = $x; if ( 'tagebuch' === $k ) { $n['reise'] = array( 'Meine Reise', mxco_url( array( 'ansicht' => 'reise' ) ) ); } } return isset( $n['reise'] ) ? $n : $t + array( 'reise' => array( 'Meine Reise', mxco_url( array( 'ansicht' => 'reise' ) ) ) ); } );

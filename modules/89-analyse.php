@@ -23,7 +23,7 @@ function mxan_quellen() {
 		'stimm' => array( '😊 Stimmung und Tageseindrücke', 'Smileys morgens, mittags, abends', function_exists( 'mxtg_daten' ) ),
 		'@logbuch' => array(),
 		'wochen' => array( '📅 52-Wochen-Journal', 'Deine Journal-Einträge im Wochenprogramm', function_exists( 'mxco_t' ) ),
-		'austausch' => array( '💬 Austausch und Antworten', 'Deine Beiträge und Antworten in der Community', function_exists( 'mxax_t' ) || function_exists( 'mxco_t' ) ),
+		'austausch' => array( '💬 Austausch und Antworten', 'Deine Beiträge und Antworten im BaseCamp', function_exists( 'mxax_t' ) || function_exists( 'mxco_t' ) ),
 		'zaehl' => array( '🔢 Zähler und Atmen', 'Reality Check, Meditation, Atemübungen und Bestzeiten', function_exists( 'mxz_t' ) ),
 		'kurse' => array( '🎓 Kurse, Mediathek, Abzeichen', 'Erledigte Lektionen und erreichte Abzeichen', function_exists( 'mxk_t' ) || function_exists( 'mxcb_pruefe' ) ),
 		'alma' => array( '🦋 Gespräche mit Alma', 'Gedächtnis und deine Nachrichten', $a && function_exists( 'mxtf_ok' ) ),

@@ -16,7 +16,7 @@ function mxsz_render() {
 		if ( $slug && preg_match( '/(^|-)en$/', $slug ) ) { return; }
 	}
 	$items = apply_filters( 'mxsz_items', array(
-		array( 'Community',      home_url( '/community/' ),                            'Jede Woche ein Impuls' ),
+		array( 'BaseCamp',      home_url( '/community/' ),                            'Jede Woche ein Impuls' ),
 		array( 'Welche Essenz passt zu mir?', home_url( '/welche-essenz-passt-zu-mir/' ), 'Der kurze Test für dich' ),
 		array( 'Matrix Wissen',  home_url( '/matrix-wissen/' ),                        'Grundlagen und Hintergründe' ),
 		array( 'Lernvideos',     home_url( '/matrixxer-youtube-videos-uebersicht/' ),  'Alle Videos nach Themen' ),

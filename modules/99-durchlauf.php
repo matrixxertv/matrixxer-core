@@ -268,7 +268,7 @@ function mxdl_ende_html( $p, $ende ) {
 		$h .= '<ul class="mxdt-l">'; foreach ( $p['nein'] as $x ) { $h .= '<li>' . esc_html( $x['t'] ) . ' <small>· ' . esc_html( function_exists( 'mxht_gz' ) ? mxht_gz( $x ) : $x['g'] ) . '</small></li>'; } $h .= '</ul>'
 			. '<button type="button" class="mxdt-b a" data-a="neu" style="margin:0 0 10px">Noch einmal ansehen</button>';
 	}
-	$gross = add_query_arg( 'dlende', '1', mxco_url() ); // Desktop-Browser: volle Breite der Community-Übersicht statt der schmalen App-Seite
+	$gross = add_query_arg( 'dlende', '1', mxco_url() ); // Desktop-Browser: volle Breite der BaseCamp-Übersicht statt der schmalen App-Seite
 	return $h . '<a class="mxdt-b mxdt-zu ' . ( ( $p['nein'] || $p['lat'] ) ? 'c' : 'a' ) . '" href="' . esc_url( $ende ) . '" data-g="' . esc_url( $gross ) . '">Zur Übersicht</a><script>(function(){var a=document.querySelector(".mxdt-zu"),h=document.documentElement,b=document.body;if(a&&window.innerWidth>860&&!h.classList.contains("mxapp")&&!(b&&b.classList.contains("mxapp"))&&a.getAttribute("data-g")){a.href=a.getAttribute("data-g")}})();</script></div>';
 }
 
@@ -317,7 +317,7 @@ function mxdl_html( $uid ) {
 		$attr .= ' data-z="' . esc_attr( $zs ) . '" data-zn="' . esc_attr( wp_create_nonce( 'mxz_plus' ) ) . '"' . ( 'minuten' === $cz['art'] ? ' data-zw="5"' : '' );
 		$zz = '<p class="mxdt-zz">Heute: <b data-hz>' . (int) ( $st['heute'] ?? 0 ) . '</b>' . ( 'minuten' === $cz['art'] ? ' Min.' : '' ) . '</p>';
 	}
-	if ( 'journal' === $art ) { $zz = '<textarea class="mxdt-ta" rows="5" maxlength="5000" placeholder="Dein Journaleintrag für heute …"></textarea><label class="mxdt-cb"><input type="checkbox"> Mit der Community teilen</label>'; }
+	if ( 'journal' === $art ) { $zz = '<textarea class="mxdt-ta" rows="5" maxlength="5000" placeholder="Dein Journaleintrag für heute …"></textarea><label class="mxdt-cb"><input type="checkbox"> Mit dem BaseCamp teilen</label>'; }
 	$sk = 1 === $pass ? array( 'sp', 'Später' ) : array( 'nein', 'Heute nicht' );
 	$karte = '<div class="mxdt-k"><span class="mxdt-g">' . esc_html( ( function_exists( 'mxht_gz' ) ? mxht_gz( $x ) : $x['g'] ) . ( ! empty( $x['zt'] ) ? ' · ' . mxdl_slots()[ $x['zt'] ] : '' ) ) . '</span><p class="mxdt-t">' . esc_html( $x['t'] ) . '</p>' . $zz . '<div class="mxdt-ak' . ( ( 2 === $pass && ! in_array( $art, array( 'haken', 'plus_pr', 'plus_z' ), true ) ) ? ' x3' : '' ) . '">';
 	if ( 'plus_pr' === $art || 'plus_z' === $art ) { $karte .= '<button type="button" class="mxdt-b a" data-a="plus">' . esc_html( $knopf ) . '</button>'; } // Zähler: nur „+1 eintragen“ und „Später“ (kein „Jetzt machen“, kein „Schon erledigt“)

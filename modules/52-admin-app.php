@@ -1,7 +1,7 @@
 <?php
 /**
  * Matrixxer Core: Admin-Bereich fuer das Handy / die App (Praefix mxap_).
- * Reiter "Admin" in der Community und in der App, nur fuer Administratoren (Recht manage_options).
+ * Reiter "Admin" im BaseCamp und in der App, nur fuer Administratoren (Recht manage_options).
  * Nutzt die vorhandenen Speicher- und Mail-Funktionen der Module (FLUX-Fragen, Wochenfragen, Support) und gibt Frequenzen frei.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -16,7 +16,7 @@ function mxap_person_html( $p ) {
 	$z[] = 'Benutzername: ' . esc_html( $u->user_login );
 	$z[] = 'Mitglied seit ' . esc_html( wp_date( 'j.n.Y', strtotime( $u->user_registered ) ) );
 	$z[] = $n . ( 1 === $n ? ' Frage' : ' Fragen' ) . ' insgesamt';
-	if ( $zeig ) { $z[] = 'In der Community gezeigt als: ' . esc_html( $zeig ); }
+	if ( $zeig ) { $z[] = 'Im BaseCamp gezeigt als: ' . esc_html( $zeig ); }
 	return '<p class="mxk-small" style="line-height:1.7;margin:4px 0 8px">' . implode( '<br>', $z ) . '</p>';
 }
 function mxap_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
@@ -63,7 +63,7 @@ add_action( 'init', function () {
 		wp_safe_redirect( $ziel ); exit;
 	}
 	if ( 'woche_aus' === $akt ) {
-		// Alle bisher öffentlichen Fragen aus "Aus der Community" ausblenden (bei den Mitgliedern bleiben sie sichtbar, jederzeit wieder einblendbar)
+		// Alle bisher öffentlichen Fragen aus "Aus dem BaseCamp" ausblenden (bei den Mitgliedern bleiben sie sichtbar, jederzeit wieder einblendbar)
 		$ids = get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'meta_query' => array( array( 'key' => 'mxcb_fq_pub', 'value' => '1' ), array( 'key' => 'mxcb_fq_hide', 'compare' => 'NOT EXISTS' ) ) ) );
 		foreach ( $ids as $i ) { update_post_meta( $i, 'mxcb_fq_hide', 1 ); }
 		mxap_melde( $uid, count( $ids ) . ' öffentliche Fragen ausgeblendet. Bei den Mitgliedern bleiben sie unter „Deine Fragen“.' );
@@ -220,7 +220,7 @@ function mxap_html( $uid ) {
 			. '<a class="mxap-k' . ( 'support' === $b ? ' on' : '' ) . '" data-b="support" href="' . esc_url( mxap_url( array( 'bereich' => 'support' ) ) ) . '"><b>Support' . mxap_badge( mxap_zaehl( 'support' ) ) . '</b><small>Ideen und E-Mails</small></a>'
 			. ( function_exists( 'mxyb_open_count' ) ? '<a class="mxap-k' . ( 'yt' === $b ? ' on' : '' ) . '" data-b="yt" href="' . esc_url( mxap_url( array( 'bereich' => 'yt' ) ) ) . '"><b>YouTube-Beiträge' . mxap_badge( mxap_zaehl( 'ytblog' ) ) . '</b><small>Neue Beiträge aus Videos prüfen</small></a>' : '' )
 			. ( function_exists( 'mxp_kosten_html' ) ? '<a class="mxap-k' . ( 'kosten' === $b ? ' on' : '' ) . '" data-b="kosten" href="' . esc_url( mxap_url( array( 'bereich' => 'kosten' ) ) ) . '"><b>KI-Kosten</b><small>Was Wandel, Klartraum und Wissens-KI gekostet haben ($)</small></a>' : '' )
-			. ( function_exists( 'mxcs_daten' ) ? '<a class="mxap-k' . ( 'stat' === $b ? ' on' : '' ) . '" data-b="stat" href="' . esc_url( mxap_url( array( 'bereich' => 'stat' ) ) ) . '"><b>Community-Statistik</b><small>Wer ist aktiv, was wird genutzt</small></a>' : '' )
+			. ( function_exists( 'mxcs_daten' ) ? '<a class="mxap-k' . ( 'stat' === $b ? ' on' : '' ) . '" data-b="stat" href="' . esc_url( mxap_url( array( 'bereich' => 'stat' ) ) ) . '"><b>BaseCamp-Statistik</b><small>Wer ist aktiv, was wird genutzt</small></a>' : '' )
 			. ( function_exists( 'wc_get_orders' ) || function_exists( 'mxk_grant' ) ? '<a class="mxap-k' . ( in_array( $b, array( 'best', 'zug' ), true ) ? ' on' : '' ) . '" data-b="best" data-b2="zug" href="' . esc_url( mxap_url( array( 'bereich' => function_exists( 'wc_get_orders' ) ? 'best' : 'zug' ) ) ) . '"><b>Kurse und Zugänge</b><small>Bestellungen und Kurszugänge</small></a>' : '' )
 			. ( function_exists( 'mxem_admin_html' ) ? '<a class="mxap-k' . ( 'empfehlung' === $b ? ' on' : '' ) . '" data-b="empfehlung" href="' . esc_url( mxap_url( array( 'bereich' => 'empfehlung' ) ) ) . '"><b>Produktzuordnung</b><small>Welche Essenz oder welcher Kurs wo empfohlen wird</small></a>' : '' )
 			. '</div>';
@@ -448,7 +448,7 @@ function mxap_support_tabs( $akt ) {
 }
 function mxap_ideen_liste() {
 	$q = post_type_exists( 'mx_idee' ) ? get_posts( array( 'post_type' => 'mx_idee', 'post_status' => 'any', 'numberposts' => 100, 'orderby' => 'date', 'order' => 'DESC' ) ) : array();
-	$h = '<div class="mxk-card"><h3>Ideen für die Community</h3><p class="mxk-small" style="margin:0">Nur Anzeige. Eingereicht über das Feld unten auf der Community-Startseite: ' . count( $q ) . '</p></div>';
+	$h = '<div class="mxk-card"><h3>Ideen für die Community</h3><p class="mxk-small" style="margin:0">Nur Anzeige. Eingereicht über das Feld unten auf der BaseCamp-Startseite: ' . count( $q ) . '</p></div>';
 	if ( ! $q ) { return $h . '<p class="mxk-small">Noch keine Ideen eingereicht.</p>'; }
 	foreach ( $q as $p ) { $h .= '<div class="mxk-card" style="margin:0 0 10px"><p style="margin:0 0 6px;white-space:pre-wrap">' . esc_html( $p->post_content ) . '</p><p class="mxk-small" style="margin:0">' . esc_html( get_post_meta( $p->ID, 'mxid_name', true ) . ' · ' . get_the_date( 'j. F Y, H:i', $p ) ) . '</p></div>'; }
 	return $h;

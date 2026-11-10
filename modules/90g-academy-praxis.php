@@ -131,7 +131,7 @@ function mxacd_zusatz3( $slug ) {
 					'Achte auf Datenschutz: Mitbewohner sollten zustimmen, und prüfe, was eine App hochlädt. Zerstückele deinen Schlaf nicht durch ständiges Aufwachen.',
 				) ),
 				array( 'id' => 'portal', 't' => 'Portale öffnen', 'p' => array(
-					'Schließe die Augen, schau in die Dunkelheit und wiederhole das Wort Portal. Nach fünf bis zehn Minuten zeigen sich oft Formen oder Muster, die du als Hinweise auf Orte nehmen kannst.',
+					'Schließe die Augen, schau in die Dunkelheit und wiederhole das Wort Mentor Portal. Nach fünf bis zehn Minuten zeigen sich oft Formen oder Muster, die du als Hinweise auf Orte nehmen kannst.',
 					'Halte das Bild zuerst mit geschlossenen, dann mit offenen Augen, bis es stabil ist. Geh nur hindurch, wenn es stabil bleibt.',
 					'Bei Unwohlsein beenden. Das ist ein Selbstversuch ohne Belege. Bei Realitätsverlust oder starker Angst hol Hilfe.',
 				) ),

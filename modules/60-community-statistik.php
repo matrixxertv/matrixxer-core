@@ -1,14 +1,14 @@
 <?php
 /**
- * Matrixxer Core: Community-Statistik (nur Admin, nur Zahlen, keine Inhalte). Funktionen: mxcs_*
+ * Matrixxer Core: BaseCamp-Statistik (nur Admin, nur Zahlen, keine Inhalte). Funktionen: mxcs_*
  * Aufgebaut nach Bereichen (farbig). Gezählt werden immer PERSONEN: letzte 7 Tage, letzte 30 Tage und insgesamt.
  * Wo ein Bereich kein Datum speichert (z. B. Lehrplan), steht nur „insgesamt“.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 add_action( 'admin_menu', function () {
-	if ( post_type_exists( 'mx_woche' ) ) { add_submenu_page( 'edit.php?post_type=mx_woche', 'Community-Statistik', 'Statistik', 'manage_options', 'mxcs', 'mxcs_seite' ); }
-	else { add_management_page( 'Community-Statistik', 'Community-Statistik', 'manage_options', 'mxcs', 'mxcs_seite' ); }
+	if ( post_type_exists( 'mx_woche' ) ) { add_submenu_page( 'edit.php?post_type=mx_woche', 'BaseCamp-Statistik', 'Statistik', 'manage_options', 'mxcs', 'mxcs_seite' ); }
+	else { add_management_page( 'BaseCamp-Statistik', 'BaseCamp-Statistik', 'manage_options', 'mxcs', 'mxcs_seite' ); }
 }, 30 );
 
 function mxcs_ids( $sql ) { global $wpdb; $wpdb->suppress_errors( true ); $r = $wpdb->get_col( $sql ); $wpdb->suppress_errors( false ); return array_map( 'intval', (array) $r ); }
@@ -124,7 +124,7 @@ function mxcs_daten() {
 		$start[ (int) $r->user_id ] = (int) $s[0]; $wochen[ (int) $r->user_id ] = count( $s );
 	}
 	$d['gestartet'] = count( $start ); $d['start'] = $start; $d['wochen'] = $wochen;
-	// Beginn der Community: frühester Start oder Logbuch-Eintrag eines Mitglieds (Admins ausgenommen)
+	// Beginn des BaseCamps: frühester Start oder Logbuch-Eintrag eines Mitglieds (Admins ausgenommen)
 	$fr = array(); if ( $start ) { $fr[] = min( $start ); }
 	foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxtb_e'" ) as $r ) {
 		if ( isset( $adm[ (int) $r->user_id ] ) ) { continue; }
@@ -245,12 +245,12 @@ function mxcs_farben() {
 // Gemeinsame Darstellung für den Admin-Bereich und die Admin-App
 function mxcs_html( $d, $neu_url ) {
 	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
-	$h = '<div class="mxk-card" style="background:#fff"><h3 style="margin:0 0 4px">Community-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Namen, keine Inhalte. Gezählt werden Personen, Admins getrennt. Die Werte werden 10 Minuten zwischengespeichert. <a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
-	if ( ! empty( $d['community_seit'] ) ) { $tg = max( 0, (int) floor( ( time() - (int) $d['community_seit'] ) / DAY_IN_SECONDS ) ); $h .= '<div style="margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#ece6ff;border:1px solid #b9a6f5;color:#2a1f5c;font-size:15px">🚀 <b>Community gestartet am ' . esc_html( wp_date( 'j. F Y', (int) $d['community_seit'] ) ) . '</b> (erster Eintrag eines Mitglieds, seit ' . (int) $tg . ' ' . ( 1 === $tg ? 'Tag' : 'Tagen' ) . ')</div>'; }
-	$k = array( array( $d['konten'], 'Mitglieder-Konten (ohne Admins)' ), array( $d['gestartet'], 'haben die Community gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ), array( $d['aktiv30'], 'aktiv in den letzten 30 Tagen (' . $p( $d['aktiv30'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['aktiv7'], 'aktiv in den letzten 7 Tagen (' . $p( $d['aktiv7'], $d['gestartet'] ) . ')' ) );
+	$h = '<div class="mxk-card" style="background:#fff"><h3 style="margin:0 0 4px">BaseCamp-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Namen, keine Inhalte. Gezählt werden Personen, Admins getrennt. Die Werte werden 10 Minuten zwischengespeichert. <a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
+	if ( ! empty( $d['community_seit'] ) ) { $tg = max( 0, (int) floor( ( time() - (int) $d['community_seit'] ) / DAY_IN_SECONDS ) ); $h .= '<div style="margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#ece6ff;border:1px solid #b9a6f5;color:#2a1f5c;font-size:15px">🚀 <b>BaseCamp gestartet am ' . esc_html( wp_date( 'j. F Y', (int) $d['community_seit'] ) ) . '</b> (erster Eintrag eines Mitglieds, seit ' . (int) $tg . ' ' . ( 1 === $tg ? 'Tag' : 'Tagen' ) . ')</div>'; }
+	$k = array( array( $d['konten'], 'Mitglieder-Konten (ohne Admins)' ), array( $d['gestartet'], 'haben das BaseCamp gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ), array( $d['aktiv30'], 'aktiv in den letzten 30 Tagen (' . $p( $d['aktiv30'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['aktiv7'], 'aktiv in den letzten 7 Tagen (' . $p( $d['aktiv7'], $d['gestartet'] ) . ')' ) );
 	$h .= '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">';
 	foreach ( $k as $x ) { $h .= '<div style="flex:1 1 150px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;color:#2a1f5c">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
-	$h .= '</div><p class="mxk-small" style="margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#f1f6b8;color:#3f4700;border:1px solid #c9d63a"><b>Admins sind herausgerechnet.</b> Oben und in den Spalten „Mitglieder“ zählen nur Mitglieder: große Zahl = wie viele Personen, kleine Zahl darunter = wie oft genutzt. Die ' . (int) ( $d['admin_konten'] ?? 0 ) . ' Admin-Konten stehen getrennt in den hellgelben Spalten „Admin“, dort steht nur die Anzahl der Nutzungen (davon gestartet: ' . (int) ( $d['admin_gestartet'] ?? 0 ) . ', aktiv 30 Tage: ' . (int) ( $d['admin_aktiv30'] ?? 0 ) . ', aktiv 7 Tage: ' . (int) ( $d['admin_aktiv7'] ?? 0 ) . ').</p><p class="mxk-small" style="margin:0 0 14px">Aktiv heißt: irgendein Bereich der Community genutzt (ohne KI-Analyse, Ansehen von Seiten und Kurs-Fortschritt). „–“ bedeutet: Dieser Bereich speichert kein Datum, deshalb gibt es nur „insgesamt“.</p>';
+	$h .= '</div><p class="mxk-small" style="margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#f1f6b8;color:#3f4700;border:1px solid #c9d63a"><b>Admins sind herausgerechnet.</b> Oben und in den Spalten „Mitglieder“ zählen nur Mitglieder: große Zahl = wie viele Personen, kleine Zahl darunter = wie oft genutzt. Die ' . (int) ( $d['admin_konten'] ?? 0 ) . ' Admin-Konten stehen getrennt in den hellgelben Spalten „Admin“, dort steht nur die Anzahl der Nutzungen (davon gestartet: ' . (int) ( $d['admin_gestartet'] ?? 0 ) . ', aktiv 30 Tage: ' . (int) ( $d['admin_aktiv30'] ?? 0 ) . ', aktiv 7 Tage: ' . (int) ( $d['admin_aktiv7'] ?? 0 ) . ').</p><p class="mxk-small" style="margin:0 0 14px">Aktiv heißt: irgendein Bereich des BaseCamps genutzt (ohne KI-Analyse, Ansehen von Seiten und Kurs-Fortschritt). „–“ bedeutet: Dieser Bereich speichert kein Datum, deshalb gibt es nur „insgesamt“.</p>';
 	$f = mxcs_farben();
 	foreach ( $d['bereiche'] as $bn => $zeilen ) {
 		$c = $f[ $bn ] ?? array( '#555', '#eee' );

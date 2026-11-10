@@ -1,7 +1,7 @@
 <?php
 /**
  * Matrixxer Produktempfehlungen: ruhige Hinweise auf passende Essenzen und Kurse an der richtigen Stelle
- * der Community und am Ende der KI-Analyse. Die Zuordnung (Produkt -> Bereiche) pflegt der Admin selbst.
+ * des BaseCamps und am Ende der KI-Analyse. Die Zuordnung (Produkt -> Bereiche) pflegt der Admin selbst.
  * Produkte kommen live aus dem Shop (WooCommerce), kostenlose Produkte werden nie empfohlen.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -64,7 +64,7 @@ function mxem_gehoert( $uid, $pid ) {
 	if ( ! $uid || ! function_exists( 'wc_customer_bought_product' ) || user_can( $uid, 'manage_options' ) ) { return false; }
 	$u = get_userdata( $uid ); return $u ? (bool) wc_customer_bought_product( $u->user_email, $uid, $pid ) : false;
 }
-// Ruhiger Hinweis an einer Stelle der Community
+// Ruhiger Hinweis an einer Stelle des BaseCamps
 function mxem_hinweis_html( $bereich ) {
 	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
 	$P = mxem_produkte(); $l = array();
@@ -203,7 +203,7 @@ add_action( 'init', function () {
 function mxem_admin_html() {
 	$P = mxem_produkte(); $Z = mxem_zuord(); $B = mxem_bereiche(); $K = get_option( 'mxem_klick', array() ); $K = is_array( $K ) ? $K : array(); $vor = time() - 30 * DAY_IN_SECONDS;
 	$n_z = count( array_filter( $Z ) );
-	$h = '<div class="mxk-card"><h3>Produktzuordnung</h3><p class="mxk-small" style="margin:0 0 6px"><b>' . count( $P ) . ' bezahlte Produkte gefunden, ' . $n_z . ' davon zugeordnet.</b> Als Admin siehst du die Hinweise immer, auch bei Produkten, die du selbst besitzt.</p><p class="mxk-small" style="margin:0">Hier legst du fest, bei welchen Bereichen der Community ein Produkt empfohlen wird. Die KI-Analyse darf nur Produkte nennen, die mindestens einem Bereich zugeordnet sind. Kostenlose Produkte erscheinen hier nicht. Neue Produkte aus dem Shop stehen automatisch in der Liste.</p></div>';
+	$h = '<div class="mxk-card"><h3>Produktzuordnung</h3><p class="mxk-small" style="margin:0 0 6px"><b>' . count( $P ) . ' bezahlte Produkte gefunden, ' . $n_z . ' davon zugeordnet.</b> Als Admin siehst du die Hinweise immer, auch bei Produkten, die du selbst besitzt.</p><p class="mxk-small" style="margin:0">Hier legst du fest, bei welchen Bereichen des BaseCamps ein Produkt empfohlen wird. Die KI-Analyse darf nur Produkte nennen, die mindestens einem Bereich zugeordnet sind. Kostenlose Produkte erscheinen hier nicht. Neue Produkte aus dem Shop stehen automatisch in der Liste.</p></div>';
 	$st = get_option( 'mxem_stil', 'karte' ); $sa = get_option( 'mxem_satz', array() ); $sa = is_array( $sa ) ? $sa : array();
 	$h .= '<form method="post"><input type="hidden" name="mxem_fe" value="1"><p style="margin:10px 0 4px"><b>Darstellung der Empfehlung</b> (zum Ansehen hänge <code>?mxem_stil=banner</code> oder <code>?mxem_stil=karte</code> an eine Seite):</p><label style="display:block"><input type="radio" name="stil" value="karte"' . ( 'banner' === $st ? '' : ' checked' ) . '> Karte mit Bild und Knopf</label><label style="display:block;margin-bottom:10px"><input type="radio" name="stil" value="banner"' . ( 'banner' === $st ? ' checked' : '' ) . '> Banner mit Bild im Hintergrund</label><input type="hidden" name="_wpnonce" value="' . esc_attr( wp_create_nonce( 'mxem' ) ) . '">';
 	foreach ( array( 'essenz' => 'Essenzen', 'kurs' => 'Kurse', 'andere' => 'Weitere Angebote' ) as $art => $tit ) {

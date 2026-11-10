@@ -38,25 +38,25 @@ function mxm_eintraege() {
 	// Taeglich
 	$add( 'Täglich', 'FLUX-Fragen (20 Fragen)', $cpt( 'mx_flux_frage' ), $hideTop( 'mx_flux_frage' ), 'Bestellungen mit 20 Fragen beantworten und senden', 'flux' );
 	$add( 'Täglich', 'Support', $cpt( 'mx_support' ), $hideTop( 'mx_support' ), 'Nachrichten lesen und beantworten', 'support' );
-	$add( 'Täglich', 'Ideen', $cpt( 'mx_idee' ), $hideTop( 'mx_idee' ), 'Ideen der Mitglieder für die Community (nur Anzeige)' );
-	$add( 'Täglich', 'Fragen der Woche an FLUX', $url( 'mxcb-fragen' ), null, 'Kostenlose Wochenfragen aus der Community', 'woche' );
+	$add( 'Täglich', 'Ideen', $cpt( 'mx_idee' ), $hideTop( 'mx_idee' ), 'Ideen der Mitglieder für das BaseCamp (nur Anzeige)' );
+	$add( 'Täglich', 'Fragen der Woche an FLUX', $url( 'mxcb-fragen' ), null, 'Kostenlose Wochenfragen aus dem BaseCamp', 'woche' );
 	$add( 'Täglich', 'Frequenzen', $cpt( 'mx_freq' ), $hideTop( 'mx_freq' ), 'Lieblingsfrequenzen und Freigaben', 'freq' );
 		$add( 'YouTube Auto Blogger', 'Beiträge prüfen', function_exists( 'mxyb_open_count' ) ? 'admin.php?page=mxyb-admin' : '', array( 'top', 'toplevel_page_mxyb-admin' ), 'Neues Video: deutschen und englischen Entwurf prüfen', 'ytblog' );
 	$add( 'YouTube Auto Blogger', 'Keys & Verbindung', 'admin.php?page=ytab-settings', array( 'sub', 'page=ytab-settings' ), 'YouTube- und Claude-API-Keys' );
-	// Community und Kurse
+	// BaseCamp und Kurse
 	$kt = mxm_pt_aktiv( 'mx_kurs' ) ? $hideTop( 'mx_kurs' ) : null; $ct = mxm_pt_aktiv( 'mx_woche' ) ? $hideTop( 'mx_woche' ) : null;
-	$add( 'Community', 'Wochen der Community', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', $ct, 'Wochen, Impulse und Aufgaben' );
-	$add( 'Community', 'Einrichtung & Beiträge', $url( 'mxco-admin' ), null, 'Community einrichten, Beiträge der Mitglieder' );
-	$add( 'Community', 'Fragen der Woche (Texte)', mxm_pt_aktiv( 'mx_flux_woche' ) ? 'edit.php?post_type=mx_flux_woche' : '', null, 'Wochenfragen an FLUX anlegen' );
-	$add( 'Community', 'Übungsschritte', mxm_pt_aktiv( 'mx_uebung' ) ? 'edit.php?post_type=mx_uebung' : '', null, 'Schritte der Übungsreihen' );
-	$add( 'Community', 'Übungsreihen: Einstellungen', $url( 'mxu-admin' ), null, 'Reihen und Namen' );
-	$add( 'Community', 'Geschenke', $url( 'mxcx-geschenke' ), null, 'Geschenke nach 3, 6 und 12 Monaten' );
-	$add( 'Community', 'Buddy-System', $url( 'mxbd-admin' ), null, 'Gemeinsam üben' );
-	$add( 'Community', 'Traumprotokoll', $url( 'mxtr-admin' ), null, 'Traumprotokoll: Einstellungen und Frequenzen' );
-	$add( 'Community', 'Astralreise-Test', $url( 'mxe-admin' ), null, 'Test und Auswertung' );
-	$add( 'Community', 'Challenges', $url( 'mxtg-admin' ), null, 'Wochen-Challenges' );
-	$add( 'Community', 'Zähler', $url( 'mxz-admin' ), null, 'Zähler der Community' );
-	$add( 'Community', 'Statistik', $url( 'mxcs' ), null, 'Community-Statistik' );
+	$add( 'BaseCamp', 'Wochen des BaseCamps', mxm_pt_aktiv( 'mx_woche' ) ? 'edit.php?post_type=mx_woche' : '', $ct, 'Wochen, Impulse und Aufgaben' );
+	$add( 'BaseCamp', 'Einrichtung & Beiträge', $url( 'mxco-admin' ), null, 'BaseCamp einrichten, Beiträge der Mitglieder' );
+	$add( 'BaseCamp', 'Fragen der Woche (Texte)', mxm_pt_aktiv( 'mx_flux_woche' ) ? 'edit.php?post_type=mx_flux_woche' : '', null, 'Wochenfragen an FLUX anlegen' );
+	$add( 'BaseCamp', 'Übungsschritte', mxm_pt_aktiv( 'mx_uebung' ) ? 'edit.php?post_type=mx_uebung' : '', null, 'Schritte der Übungsreihen' );
+	$add( 'BaseCamp', 'Übungsreihen: Einstellungen', $url( 'mxu-admin' ), null, 'Reihen und Namen' );
+	$add( 'BaseCamp', 'Geschenke', $url( 'mxcx-geschenke' ), null, 'Geschenke nach 3, 6 und 12 Monaten' );
+	$add( 'BaseCamp', 'Buddy-System', $url( 'mxbd-admin' ), null, 'Gemeinsam üben' );
+	$add( 'BaseCamp', 'Traumprotokoll', $url( 'mxtr-admin' ), null, 'Traumprotokoll: Einstellungen und Frequenzen' );
+	$add( 'BaseCamp', 'Astralreise-Test', $url( 'mxe-admin' ), null, 'Test und Auswertung' );
+	$add( 'BaseCamp', 'Challenges', $url( 'mxtg-admin' ), null, 'Wochen-Challenges' );
+	$add( 'BaseCamp', 'Zähler', $url( 'mxz-admin' ), null, 'Zähler des BaseCamps' );
+	$add( 'BaseCamp', 'Statistik', $url( 'mxcs' ), null, 'BaseCamp-Statistik' );
 	$add( 'Kurse', 'Kurse', mxm_pt_aktiv( 'mx_kurs' ) ? 'edit.php?post_type=mx_kurs' : '', $kt, 'Alle Kurse' );
 	$add( 'Kurse', 'Lektionen', mxm_pt_aktiv( 'mx_lektion' ) ? 'edit.php?post_type=mx_lektion' : '', null, 'Alle Lektionen' );
 	$add( 'Kurse', 'Mitgliederbereiche', mxm_pt_aktiv( 'mx_bereich' ) ? 'edit.php?post_type=mx_bereich' : '', null, 'Bonusbereiche' );
@@ -97,7 +97,7 @@ function mxm_eintraege() {
 			$add( $lab, $lab, $u, array( 'sub', 'page=' . $it[2] ) );
 		}
 	}
-	$ord = array(); foreach ( array( 'Täglich', 'Community', 'Kurse', 'YouTube Auto Blogger', 'Matrixxer Tabs', 'EN-Übersetzer', 'Einstellungen' ) as $og ) { if ( isset( $E[ $og ] ) ) { $ord[ $og ] = $E[ $og ]; } }
+	$ord = array(); foreach ( array( 'Täglich', 'BaseCamp', 'Kurse', 'YouTube Auto Blogger', 'Matrixxer Tabs', 'EN-Übersetzer', 'Einstellungen' ) as $og ) { if ( isset( $E[ $og ] ) ) { $ord[ $og ] = $E[ $og ]; } }
 	foreach ( $E as $g => $v ) { if ( ! isset( $ord[ $g ] ) ) { $ord[ $g ] = $v; } }
 	$E = $ord;
 	if ( isset( $E['Selten gebraucht'] ) ) { $sg = $E['Selten gebraucht']; unset( $E['Selten gebraucht'] ); $E['Selten gebraucht'] = $sg; }
