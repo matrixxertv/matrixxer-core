@@ -19,7 +19,7 @@ function mxlm_stoffe() {
 		'ca' => array( 'Calcium', 'mg', 1000, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 600, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 2500, 's', 1 ),
 		'ph' => array( 'Phosphor', 'mg', 550, 's', 1 ), 'fe' => array( 'Eisen', 'mg', 16, 's', 1 ), 'zn' => array( 'Zink', 'mg', 40, 's', 1 ), 'cu' => array( 'Kupfer', 'mg', 4, 's', 1 ),
 		'mn' => array( 'Mangan', 'mg', 5, 's', 1 ), 'se' => array( 'Selen', 'µg', 180, 's', 1 ),
-		'bi' => array( 'Biotin', 'µg', 50, 'v', 0 ), 'jo' => array( 'Jod', 'µg', 150, 's', 0 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 0 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 0 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 1500, 's', 0 ),
+		'bi' => array( 'Biotin', 'µg', 50, 'v', 0 ), 'jo' => array( 'Jod', 'µg', 150, 's', 0 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 0 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 0 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 1500, 's', 1 ),
 	);
 }
 // Mein Bedarf: Ernährungsformen und Aktivität, daraus der persönliche Bedarf an Energie und Hauptnährstoffen
@@ -65,7 +65,7 @@ function mxlm_stoffe_fuer( $s = null ) {
 }
 // Reihenfolge der Werte in der Lebensmittel-Liste
 function mxlm_reihe() {
-	return array( 'en', 'pr', 'ft', 'kh', 'bs', 'zk', 'gf', 'va', 'b1', 'b2', 'b3', 'b5', 'b6', 'fo', 'bz', 'vc', 'vd', 've', 'vk', 'ca', 'mg', 'kl', 'na', 'ph', 'fe', 'zn', 'cu', 'mn', 'se' );
+	return array( 'en', 'pr', 'ft', 'kh', 'bs', 'zk', 'gf', 'va', 'b1', 'b2', 'b3', 'b5', 'b6', 'fo', 'bz', 'vc', 'vd', 've', 'vk', 'ca', 'mg', 'kl', 'na', 'ph', 'fe', 'zn', 'cu', 'mn', 'se', 'om' ); // om: EPA + DHA aus der USDA-Liste; Biotin, Jod, Chrom und Molybdän führt die Quelle nicht
 }
 function mxlm_einheiten() { return array( 'st' => 'Stück', 'sc' => 'Scheibe', 'bl' => 'Blatt', 'hv' => 'Handvoll', 'po' => 'Portion', 'gl' => 'Glas', 'g' => 'g', 'ml' => 'ml', 'el' => 'EL', 'tl' => 'TL' ); }
 // Größe je Zeile: klein, normal, groß (gilt für Stück, Scheibe, Blatt, Handvoll, Portion, Glas; nicht für g, ml, EL, TL)
@@ -319,6 +319,7 @@ function mxlm_css() {
 .mxtb .mxlm-tb table{border:0!important;margin:0!important;background:none!important}.mxtb .mxlm-tb tr{background:none!important}.mxtb .mxlm-tb td{padding:5px 4px!important;border:0!important;border-bottom:1px solid #efeaff!important;vertical-align:middle;background:none!important}
 .mxtb .mxlm-tb td.w{text-align:right;white-space:nowrap;font-weight:700}
 .mxtb .mxlm-tb td.e{width:78px;padding:5px 8px!important;background:#fff4e2!important;border-bottom:1px solid #f6e3c2!important;text-align:right;white-space:nowrap}
+.mxtb .mxlm-tb td.e span.kd{font-size:10.5px;font-weight:600;color:#a08860;white-space:normal;line-height:1.15;margin:0}
 .mxtb .mxlm-tb td.e span{display:block;font-size:13px;font-weight:700;color:#7a4a00;margin-bottom:3px}
 .mxtb .mxlm-tb td.e i{display:block;height:6px;border-radius:99px;background:#f3dfbb;overflow:hidden}.mxtb .mxlm-tb td.e i b{display:block;height:100%;border-radius:99px;background:#e0962a}.mxtb .mxlm-tb td.e i b.voll{background:#1a7a3d}.mxtb .mxlm-tb td.e i b.ueber{background:#c0392b}
 .mxtb .mxlm-tb tr.kz td{font-size:11px;font-weight:800;color:#6b6786;padding:4px 8px!important;white-space:nowrap}.mxtb .mxlm-tb tr.kz td.e{color:#7a4a00;border-radius:8px 8px 0 0;text-align:center}.mxtb .mxlm-tb tr.kz td.p{text-align:right}
@@ -520,7 +521,8 @@ function mxlm_tag_html( $f, $s ) {
 			$pz = $x[2] > 0 ? (int) round( 100 * $v / $x[2] ) : -1;
 			$ve = (float) ( $sum[ $k ] ?? 0 ); if ( 'kh' === $k ) { $ve = max( 0, $ve - (float) ( $sum['bs'] ?? 0 ) ); }
 			$pe = $x[2] > 0 ? (int) round( 100 * $ve / $x[2] ) : -1; $emax = 'max' === ( $x[5] ?? '' );
-			$ess = $mi ? '<td class="e">' . ( $pe >= 0 ? '<span>' . $pe . ' %</span><i><b' . ( $emax ? ( $pe > 100 ? ' class="ueber"' : '' ) : ( $pe >= 100 ? ' class="voll"' : '' ) ) . ' style="width:' . min( 100, $pe ) . '%"></b></i>' : '' ) . '</td>' : '';
+			$kd = ! in_array( $k, mxlm_reihe(), true );
+			$ess = $mi ? '<td class="e">' . ( $kd ? '<span class="kd" title="Für diesen Stoff gibt es keine Werte in der Lebensmittel-Liste">keine Daten</span>' : '' ) . ( $pe >= 0 && ! $kd ? '<span>' . ( 0 === $pe && $ve > 0 ? '&lt;1' : $pe ) . ' %</span><i><b' . ( $emax ? ( $pe > 100 ? ' class="ueber"' : '' ) : ( $pe >= 100 ? ' class="voll"' : '' ) ) . ' style="width:' . min( 100, $pe ) . '%"></b></i>' : '' ) . '</td>' : '';
 			$t .= $nm . ( $x[2] > 0 ? '<small>' . ( 'max' === ( $x[5] ?? '' ) ? 'höchstens ' : 'von ' ) . esc_html( $zahl( (float) $x[2] ) . ' ' . $x[1] ) . '</small>' : '' ) . $zus . '</td>' . $ess . '<td class="p">'
 				. ( $pz >= 0 ? '<div class="mxlm-bar"><i><b' . ( 'max' === ( $x[5] ?? '' ) ? ( $pz > 100 ? ' class="ueber"' : '' ) : ( $pz >= 100 ? ' class="voll"' : '' ) ) . ' style="width:' . min( 100, $pz ) . '%"></b></i><span>' . $pz . ' %</span></div>' : '' ) . '</td></tr>';
 		}
