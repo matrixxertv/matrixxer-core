@@ -6,17 +6,17 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-// Stoffe: Schlüssel => array( Name, Einheit, Referenzmenge pro Tag (EU-Referenzmengen für Erwachsene, wie auf Etiketten; 0 = keine), Bereich (m Makro, v Vitamin, s Mineralstoff), in der Lebensmittel-Liste enthalten )
+// Stoffe: Schlüssel => array( Name, Einheit, Tagesbedarf (Vitamine und Mineralstoffe: von Nicki am 10.11.2026 festgelegte Werte; Hauptnährstoffe: EU-Referenzmengen; 0 = keiner), Bereich (m Makro, v Vitamin, s Mineralstoff), in der Lebensmittel-Liste enthalten )
 function mxlm_stoffe() {
 	return array(
 		'en' => array( 'Energie', 'kcal', 2000, 'm', 1 ), 'pr' => array( 'Eiweiß', 'g', 50, 'm', 1 ), 'ft' => array( 'Fett', 'g', 70, 'm', 1 ), 'kh' => array( 'Kohlenhydrate', 'g', 260, 'm', 1 ),
 		'bs' => array( 'Ballaststoffe', 'g', 30, 'm', 1 ), 'zk' => array( 'davon Zucker', 'g', 90, 'm', 1 ), 'gf' => array( 'davon gesättigtes Fett', 'g', 20, 'm', 1 ),
-		'va' => array( 'Vitamin A', 'µg', 800, 'v', 1 ), 'b1' => array( 'Vitamin B1', 'mg', 1.1, 'v', 1 ), 'b2' => array( 'Vitamin B2', 'mg', 1.4, 'v', 1 ), 'b3' => array( 'Niacin (B3)', 'mg', 16, 'v', 1 ),
-		'b5' => array( 'Pantothensäure (B5)', 'mg', 6, 'v', 1 ), 'b6' => array( 'Vitamin B6', 'mg', 1.4, 'v', 1 ), 'fo' => array( 'Folat', 'µg', 200, 'v', 1 ), 'bz' => array( 'Vitamin B12', 'µg', 2.5, 'v', 1 ),
-		'vc' => array( 'Vitamin C', 'mg', 80, 'v', 1 ), 'vd' => array( 'Vitamin D', 'µg', 5, 'v', 1 ), 've' => array( 'Vitamin E', 'mg', 12, 'v', 1 ), 'vk' => array( 'Vitamin K', 'µg', 75, 'v', 1 ),
-		'ca' => array( 'Calcium', 'mg', 800, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 375, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 2000, 's', 1 ), 'na' => array( 'Natrium', 'mg', 2400, 's', 1 ),
-		'ph' => array( 'Phosphor', 'mg', 700, 's', 1 ), 'fe' => array( 'Eisen', 'mg', 14, 's', 1 ), 'zn' => array( 'Zink', 'mg', 10, 's', 1 ), 'cu' => array( 'Kupfer', 'mg', 1, 's', 1 ),
-		'mn' => array( 'Mangan', 'mg', 2, 's', 1 ), 'se' => array( 'Selen', 'µg', 55, 's', 1 ),
+		'va' => array( 'Vitamin A', 'µg', 850, 'v', 1 ), 'b1' => array( 'Vitamin B1', 'mg', 600, 'v', 1 ), 'b2' => array( 'Vitamin B2', 'mg', 1.4, 'v', 1 ), 'b3' => array( 'Niacin (B3)', 'mg', 15, 'v', 1 ),
+		'b5' => array( 'Pantothensäure (B5)', 'mg', 5, 'v', 1 ), 'b6' => array( 'Vitamin B6', 'mg', 1.6, 'v', 1 ), 'fo' => array( 'Folat', 'µg', 300, 'v', 1 ), 'bz' => array( 'Vitamin B12', 'µg', 4, 'v', 1 ),
+		'vc' => array( 'Vitamin C', 'mg', 110, 'v', 1 ), 'vd' => array( 'Vitamin D', 'µg', 250, 'v', 1 ), 've' => array( 'Vitamin E', 'mg', 8, 'v', 1 ), 'vk' => array( 'Vitamin K', 'µg', 100, 'v', 1 ),
+		'ca' => array( 'Calcium', 'mg', 1000, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 600, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 4600, 's', 1 ),
+		'ph' => array( 'Phosphor', 'mg', 550, 's', 1 ), 'fe' => array( 'Eisen', 'mg', 16, 's', 1 ), 'zn' => array( 'Zink', 'mg', 40, 's', 1 ), 'cu' => array( 'Kupfer', 'mg', 4, 's', 1 ),
+		'mn' => array( 'Mangan', 'mg', 5, 's', 1 ), 'se' => array( 'Selen', 'µg', 180, 's', 1 ),
 		'bi' => array( 'Biotin', 'µg', 50, 'v', 0 ), 'jo' => array( 'Jod', 'µg', 150, 's', 0 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 0 ), 'mo' => array( 'Molybdän', 'µg', 50, 's', 0 ), 'om' => array( 'Omega-3', 'mg', 0, 's', 0 ),
 	);
 }
@@ -259,7 +259,8 @@ function mxlm_css() {
 .mxtb .mxlm-tb h5{margin:14px 0 4px;padding:6px 10px;border-radius:10px;font-size:14.5px;color:#fff}
 .mxtb .mxlm-tb h5.m{background:#5b34d1}.mxtb .mxlm-tb h5.v{background:#d9710f}.mxtb .mxlm-tb h5.s{background:#0e8a8a}
 .mxtb .mxlm-tb td{padding:5px 4px;border-bottom:1px solid #efeaff;vertical-align:middle}
-.mxtb .mxlm-tb td.w{text-align:right;white-space:nowrap}
+.mxtb .mxlm-tb td.w{text-align:right;white-space:nowrap;font-weight:700}
+.mxtb .mxlm-tb td.w small{display:block;font-weight:400;font-size:11.5px;color:#6b6786}
 .mxtb .mxlm-tb td.p{width:38%}
 .mxtb .mxlm-bar{display:flex;align-items:center;gap:6px}
 .mxtb .mxlm-bar i{flex:1;height:8px;border-radius:99px;background:#eee9fb;overflow:hidden;display:block}
@@ -430,13 +431,13 @@ function mxlm_tag_html( $f, $s ) {
 			$v = (float) ( $sum[ $k ] ?? 0 ) + (float) ( $mi[ $k ] ?? 0 );
 			if ( $v <= 0 && ( ! $x[4] || ! $sum ) ) { continue; }
 			$pz = $x[2] > 0 ? (int) round( 100 * $v / $x[2] ) : -1;
-			$t .= '<tr><td>' . esc_html( $x[0] ) . ( ! empty( $mi[ $k ] ) ? ' <span title="mit Mitteln">💊</span>' : '' ) . '</td><td class="w">' . esc_html( $zahl( $v ) . ' ' . $x[1] ) . '</td><td class="p">'
+			$t .= '<tr><td>' . esc_html( $x[0] ) . ( ! empty( $mi[ $k ] ) ? ' <span title="mit Mitteln">💊</span>' : '' ) . '</td><td class="w">' . esc_html( $zahl( $v ) . ' ' . $x[1] ) . ( $x[2] > 0 ? '<small>von ' . esc_html( $zahl( (float) $x[2] ) . ' ' . $x[1] ) . '</small>' : '' ) . '</td><td class="p">'
 				. ( $pz >= 0 ? '<div class="mxlm-bar"><i><b' . ( $pz >= 100 ? ' class="voll"' : '' ) . ' style="width:' . min( 100, $pz ) . '%"></b></i><span>' . $pz . ' %</span></div>' : '' ) . '</td></tr>';
 		}
 		if ( '' !== $t ) { $h .= '<h5 class="' . $b . '">' . esc_html( $titel ) . '</h5><table>' . $t . '</table>'; }
 	}
 
-	return $h . '<p class="mxk-small" style="margin:10px 0 0">Die Prozentzahl zeigt den Anteil an der Referenzmenge für Erwachsene, wie sie auch auf Etiketten steht. Die Werte sind Durchschnittswerte.'
+	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert steht der Tagesbedarf, die Prozentzahl zeigt, wie viel davon erreicht ist. Die Werte der Lebensmittel sind Durchschnittswerte.'
 		. ( $ohne ? ' ' . (int) $ohne . ( 1 === $ohne ? ' Eintrag ist' : ' Einträge sind' ) . ' ohne Menge oder ohne Nährwerte und zählt hier nicht mit.' : '' )
 		. ( $mi ? ' 💊 = mit Mitteln.' : '' ) . '</p>';
 }
