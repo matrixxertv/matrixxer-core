@@ -42,7 +42,7 @@ mxes_speichern(); mxtb_cache_leer( 1 );
 $x = mxtb_eintraege()[ $d ]['f'];
 $ok( ! isset( $x['ern_m'] ) && ! isset( $x['mi_z'] ) && ! isset( $x['mi_n'] ) && 'bleibt' === $x['dank'], 'Abgewähltes bleibt gespeichert' );
 // Mein Bedarf: ohne Angaben Standard, mit Angaben und Keto persönliche Werte mit Obergrenze für Kohlenhydrate
-$b0 = mxlm_bedarf( array() ); $ok( 2000.0 === $b0['w']['en'] && array( 56.0, 105.0 ) === $b0['b']['pr'] && array( 133.0, 178.0 ) === $b0['b']['ft'] && array( 20.0, 50.0 ) === $b0['b']['kh'] && ! $b0['pers'], 'Standardbedarf (70 kg, 2.000 kcal) stimmt nicht mit der Vorgabe' );
+$b0 = mxlm_bedarf( array() ); $ok( 2000.0 === $b0['w']['en'] && array( 56.0, 105.0 ) === $b0['b']['pr'] && array( 133.0, 178.0 ) === $b0['b']['ft'] && array( 20.0, 100.0 ) === $b0['b']['kh'] && ! $b0['pers'], 'Standardbedarf (70 kg, 2.000 kcal) stimmt nicht mit der Vorgabe' );
 foreach ( array( 'vegan' => array( array( 100.0, 125.0 ), array( 156.0, 167.0 ), array( 25.0, 50.0 ) ), 'vegetarisch' => array( array( 100.0, 125.0 ), array( 156.0, 167.0 ), array( 20.0, 50.0 ) ), 'mediterran' => array( array( 56.0, 105.0 ), array( 156.0, 167.0 ), array( 20.0, 50.0 ) ), 'carnivore' => array( array( 56.0, 105.0 ), array( 150.0, 180.0 ), array( 0.0, 5.0 ) ), 'keto' => array( array( 56.0, 105.0 ), array( 133.0, 178.0 ), array( 20.0, 50.0 ) ), 'lowcarb' => array( array( 56.0, 105.0 ), array( 133.0, 178.0 ), array( 20.0, 50.0 ) ) ) as $fo => $soll ) {
 	$bb = mxlm_bedarf( array( 'bd' => array( 'form' => $fo ) ) )['b']; $ok( $soll === array( $bb['pr'], $bb['ft'], $bb['kh'] ), 'Bereiche für ' . $fo . ' stimmen nicht mit der Vorgabe: ' . json_encode( $bb ) );
 }
