@@ -345,6 +345,7 @@ function mxz_url( $c ) {
 }
 function mxz_strip_html( $uid, $nurplus = false ) {
 	$liste = mxz_liste(); if ( ! $liste ) { return ''; }
+	$ec = mxz_eigen_c( $uid ); if ( $ec ) { $liste['eigen'] = $ec; } // der persönliche Zähler gehört dazu
 	$css = '';
 	if ( $nurplus ) {
 		$css = '<style>.mxz-strip.mxz-slim{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;margin:0 0 10px!important}.mxz-slim .mxz-mini{min-height:0!important;border-radius:12px!important}.mxz-slim .mxz-mini a.mxz-ml{padding:6px 2px 4px!important;flex-direction:row!important;flex-wrap:wrap;gap:2px 5px;justify-content:center!important}.mxz-slim .mxz-mi{font-size:14px!important}.mxz-slim .mxz-mz{font-size:16px!important;margin:0!important}.mxz-slim .mxz-mk{display:none!important}.mxz-slim .mxz-mn{flex-basis:100%;font-size:10px!important;margin:0!important;text-align:center}.mxz-slim .mxz-mini form button{height:24px!important;font-size:12px!important}.mxz-slim .mxz-nl{padding-bottom:0}@media(max-width:860px){.mxz-strip.mxz-slim{grid-template-columns:repeat(3,minmax(0,1fr))!important}.mxz-slim .mxz-nl{display:none!important}.mxz-slim .mxz-mn{display:none!important}.mxz-slim .mxz-mini a.mxz-ml{padding:4px 2px!important}.mxz-slim .mxz-mz{font-size:18px!important}.mxz-slim .mxz-mi{font-size:18px!important}.mxz-slim .mxz-mini a.mxz-ml{padding:8px 2px 6px!important}.mxz-slim .mxz-mini form button{height:46px!important;font-size:18px!important}.mxz-strip.mxz-slim{gap:8px!important}}</style>';
