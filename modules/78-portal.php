@@ -515,7 +515,7 @@ function mxp_start_html() {
 	$h .= '<h2 class="mxco-titel">&#129517; Portal</h2>';
 	$h .= mxp_bud_balken();
 	$h .= '<div class="mxp-gr"><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Was beschäftigt dich gerade?</p></div>';
-	$h .= '<div class="mxp-or"><a class="mxp-core" href="' . esc_url( $dl ) . '">' . ( $dk ? 'Tiefen&shy;gespräch<br>starten' : ( $hw ? 'Frag die<br>AI-Mind' : 'Mehr<br>entdecken' ) ) . '</a>';
+	$h .= '<div class="mxp-or"><a class="mxp-core" href="' . esc_url( $dl ) . '">' . ( $dk ? 'Deep Dive<br>starten' : ( $hw ? 'Frag die<br>AI-Mind' : 'Mehr<br>entdecken' ) ) . '</a>';
 	foreach ( $w as $x ) {
 		$r = 41; $rad = deg2rad( $x[0] ); $lx = round( 50 + $r * sin( $rad ), 2 ); $ly = round( 50 - $r * cos( $rad ), 2 );
 		$in = '<i>' . $x[2] . '</i><span>' . esc_html( $x[3] ) . ( $x[5] ? ' &#128274;' : '' ) . '</span>';
@@ -524,7 +524,6 @@ function mxp_start_html() {
 	}
 	$h .= '</div><div class="mxp-pl">';
 	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() && function_exists( 'mxst_url' ) ) { $h .= '<a href="' . esc_url( mxst_url() ) . '">&#129496; Ruhepol</a>'; }
-	if ( $ac ) { $h .= '<a href="' . esc_url( mxacd_url() ) . '">&#127891; Academy</a>'; }
 	return $h . '</div>';
 }
 
