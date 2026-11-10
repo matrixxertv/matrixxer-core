@@ -42,7 +42,7 @@ function mxlm_bedarf( $s = null ) {
 	if ( $pers ) { $kcal = ( 10 * $b['kg'] + 6.25 * $b['cm'] - 5 * $b['alter'] + ( 'm' === $b['g'] ? 5 : -161 ) ) * mxlm_aktiv()[ $b['akt'] ][1]; $kcal = max( 1200, min( 4500, round( $kcal / 10 ) * 10 ) ); }
 	// je Form: Eiweiß in g je kg (von, bis), Fett als Anteil an der Energie (von, bis), Kohlenhydrate netto in g (von, bis)
 	$a = array( 0.8, 1.5 ); $v = array( 100 / 70, 125 / 70 );
-	$t = array( 'normal' => array( $a, array( 0.6, 0.8 ), array( 20, 100 ) ), 'lowcarb' => array( $a, array( 0.6, 0.8 ), array( 20, 50 ) ), 'keto' => array( $a, array( 0.6, 0.8 ), array( 20, 50 ) ),
+	$t = array( 'normal' => array( array( 1.0, 1.5 ), array( 0.5, 0.65 ), array( 20, 100 ) ), 'lowcarb' => array( $a, array( 0.6, 0.8 ), array( 20, 50 ) ), 'keto' => array( $a, array( 0.6, 0.8 ), array( 20, 50 ) ),
 		'mediterran' => array( $a, array( 0.7, 0.75 ), array( 20, 50 ) ), 'carnivore' => array( $a, array( 0.675, 0.81 ), array( 0, 5 ) ),
 		'vegetarisch' => array( $v, array( 0.7, 0.75 ), array( 20, 50 ) ), 'vegan' => array( $v, array( 0.7, 0.75 ), array( 25, 50 ) ) )[ $b['form'] ];
 	$ber = array( 'pr' => array( (float) round( $kg * $t[0][0] ), (float) round( $kg * $t[0][1] ) ), 'ft' => array( (float) round( $kcal * $t[1][0] / 9 ), (float) round( $kcal * $t[1][1] / 9 ) ), 'kh' => array( (float) $t[2][0], (float) $t[2][1] ) );
