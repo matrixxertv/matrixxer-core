@@ -41,6 +41,55 @@ function mxes_pille( $zk, $i, $n, $v, $hat ) {
 		. '<input type="hidden" name="mz[' . esc_attr( $zk ) . '][]" value="' . esc_attr( $n ) . '"' . $dis . '><input type="hidden" name="' . esc_attr( $b ) . '[n]" value="' . esc_attr( $n ) . '"' . $dis
 		. '><input type="hidden" name="' . esc_attr( $b ) . '[v]" value="' . esc_attr( (string) ( $on ? $v : 1 ) ) . '"' . $dis . '></div>';
 }
+// Supplemente (neu): jedes Supplement steht einmal in der Liste, die Anzahl wird auf fünf Tageszeiten verteilt
+function mxes_zeiten5() { return array( 'frueh' => 'Morgens', 'mittag' => 'Mittags', 'abends' => 'Abends', 'zw1' => 'Zwischen&shy;durch', 'nacht' => 'Nachts' ); }
+function mxes_zeit5( $zk ) { $m = array( 'vorfrueh' => 'frueh', 'zw2' => 'zw1', 'abendbrot' => 'abends' ); return $m[ $zk ] ?? $zk; }
+function mxes_sup_namen( $f, $s ) {
+	$l = mxtb_liste( 'mi_tags', array(), $s );
+	if ( ! isset( $s['l']['mi_tags'] ) ) { foreach ( (array) ( $s['mzl'] ?? array() ) as $x ) { $l = array_merge( $l, (array) $x ); } } // alte Listen je Zeit einmalig zusammenführen
+	foreach ( (array) ( $f['mi_z'] ?? array() ) as $x ) { $l = array_merge( $l, (array) $x ); }
+	return array_slice( array_values( array_unique( array_filter( array_map( 'strval', $l ), 'strlen' ) ) ), 0, 60 );
+}
+function mxes_sup_zeile( $i, $n, $anz, $hat ) {
+	$tot = array_sum( $anz ); $b = 'sup[' . $i . ']'; $z = '';
+	foreach ( mxes_zeiten5() as $zk => $nm ) {
+		$v = (float) ( $anz[ $zk ] ?? 0 );
+		$z .= '<span class="mxes-z' . ( $v > 0 ? ' on' : '' ) . '" data-k="' . $zk . '" data-v="' . esc_attr( (string) $v ) . '"><small>' . $nm . '</small><span><button type="button" class="mxes-zm" aria-label="Eins weniger">−</button><b>' . esc_html( mxes_zahl( $v ) ) . '</b><button type="button" class="mxes-zp" aria-label="Eins mehr">+</button></span>'
+			. '<input type="hidden" name="' . esc_attr( $b . '[' . $zk . ']' ) . '" value="' . esc_attr( (string) $v ) . '"></span>';
+	}
+	return '<div class="mxes-p mxes-s' . ( $tot > 0 ? ' on' : '' ) . ( $hat ? ' hat' : '' ) . '" data-n="' . esc_attr( $n ) . '" data-v="' . esc_attr( (string) $tot ) . '">'
+		. '<button type="button" class="mxes-pn"><b>' . esc_html( $n ) . '</b><small class="mxes-pi"></small><i aria-hidden="true">✏️</i></button><div class="mxes-zr">' . $z . '</div><input type="hidden" name="' . esc_attr( $b . '[n]' ) . '" value="' . esc_attr( $n ) . '"></div>';
+}
+function mxes_sup( $f, $s ) {
+	$inh = isset( $s['mi_inh'] ) && is_array( $s['mi_inh'] ) ? $s['mi_inh'] : array(); $h = ''; $i = 0;
+	foreach ( mxes_sup_namen( $f, $s ) as $n ) {
+		$anz = array();
+		foreach ( (array) ( $f['mi_z'] ?? array() ) as $zk => $l ) { if ( in_array( $n, (array) $l, true ) ) { $k5 = mxes_zeit5( $zk ); $anz[ $k5 ] = ( $anz[ $k5 ] ?? 0 ) + (float) ( $f['mi_n'][ $zk ][ $n ] ?? 1 ); } }
+		$h .= mxes_sup_zeile( $i++, $n, $anz, ! empty( $inh[ $n ] ) );
+	}
+	return '<div class="mxes-c mxes-sup"><div class="mxes-ch"><span class="ic">💊</span><b>Meine Supplemente</b><small class="mxes-cs"></small></div>'
+		. '<p class="mxk-small mxes-sh0">Einmal anlegen, dann nur noch die Anzahl verteilen. Tippe auf den Namen für die Menge pro Kapsel.</p>'
+		. '<div class="mxes-mi"><div class="mxes-pl">' . $h . '<button type="button" class="mxes-neu">＋ Neues Supplement</button></div></div>'
+		. '<template class="mxes-supt">' . mxes_sup_zeile( '__I__', '__N__', array(), false ) . '</template><input type="hidden" name="sup_da" value="1"></div>';
+}
+// Speichern der neuen Liste: Namen = meine Liste, Anzahl je Tageszeit = Eintrag des Tages
+function mxes_sup_speichern( &$x, &$s ) {
+	$mz = array(); $mn = array(); $namen = array();
+	foreach ( array_slice( (array) ( $_POST['sup'] ?? array() ), 0, 60 ) as $r ) {
+		if ( ! is_array( $r ) ) { continue; }
+		$n = mb_substr( trim( sanitize_text_field( wp_unslash( (string) ( $r['n'] ?? '' ) ) ) ), 0, 40 );
+		if ( '' === $n || in_array( $n, $namen, true ) ) { continue; }
+		$namen[] = $n;
+		foreach ( array_keys( mxes_zeiten5() ) as $zk ) {
+			$v = str_replace( ',', '.', (string) wp_unslash( $r[ $zk ] ?? '0' ) ); $v = is_numeric( $v ) ? round( max( 0, min( 50, (float) $v ) ), 2 ) : 0;
+			if ( $v > 0 ) { $mz[ $zk ][] = $n; if ( 1.0 !== (float) $v ) { $mn[ $zk ][ $n ] = $v; } }
+		}
+	}
+	unset( $x['f']['mi_z'], $x['f']['mi_tags'], $x['f']['mi_n'] );
+	if ( $mz ) { $alle = array(); foreach ( $mz as $l ) { $alle = array_merge( $alle, $l ); } $x['f']['mi_z'] = $mz; $x['f']['mi_tags'] = array_values( array_unique( $alle ) ); if ( $mn ) { $x['f']['mi_n'] = $mn; } }
+	if ( ! isset( $s['l'] ) || ! is_array( $s['l'] ) ) { $s['l'] = array(); }
+	$s['l']['mi_tags'] = $namen;
+}
 function mxes_mittel( $zk, $f, $s ) {
 	$sel = isset( $f['mi_z'][ $zk ] ) && is_array( $f['mi_z'][ $zk ] ) ? $f['mi_z'][ $zk ] : array();
 	$liste = array_values( array_unique( array_filter( array_map( 'strval', array_merge( mxtb_mittel_liste( $zk, $s ), $sel ) ), 'strlen' ) ) );
@@ -65,7 +114,7 @@ function mxes_bedarf_text( $b ) {
 // Der ganze Bereich
 function mxes_html( $f, $s, $d ) {
 	$ern = mxtb_ein( 'ernaehrung', $s );
-	$mit = mxtb_ein( 'mittel', $s ) && ! empty( $s['mz'] );
+	$mit = mxtb_ein( 'mittel', $s );
 	$def = mxtb_bausteine()['ernaehrung'][3];
 	$tags = mxtb_liste( 'ern_tags', $def['ern_tags'][2], $s );
 	$rl = mxtb_liste( 'ern_reakt', $def['ern_reakt'][2] );
@@ -98,7 +147,6 @@ function mxes_html( $f, $s, $d ) {
 			foreach ( ( ! empty( $nach[ $mzk[ $zk ] ] ) ? $nach[ $mzk[ $zk ] ] : array( array() ) ) as $z ) { $b .= mxes_meal( $j++, $mzk[ $zk ], $z, $tags, $rl ); }
 			$ml .= $karte( $zk, $sym[ $zk ] ?? '🍽️', $nm, $b );
 		}
-		if ( $mit && in_array( $zk, (array) $s['mz'], true ) ) { $su .= $karte( $zk, $sym[ $zk ] ?? '💊', $nm, mxes_mittel( $zk, $f, $s ) ); }
 	}
 	$tabs = array(); $pan = array();
 	if ( $ern ) {
@@ -112,7 +160,7 @@ function mxes_html( $f, $s, $d ) {
 		$ml = '<div class="mxes-c mxes-fa"><div class="mxes-ch"><span class="ic">⏱️</span><b>Intermittierendes Fasten</b></div><select name="f_ern_fasten" aria-label="Intermittierendes Fasten">' . $fo . '</select></div>' . $ml;
 		$tabs['ml'] = array( '🍽️', 'Mahlzeiten' ); $pan['ml'] = $ml;
 	}
-	if ( $mit ) { $tabs['su'] = array( '💊', 'Supplemente' ); $pan['su'] = $su; }
+	if ( $mit ) { $tabs['su'] = array( '💊', 'Supplemente' ); $pan['su'] = mxes_sup( $f, $s ); }
 	if ( $ern ) {
 		$tabs['nw'] = array( '📊', 'Nährwerte' ); $pan['nw'] = '<div class="mxes-c mxes-nw"><div class="mxlm-tb"><p class="mxk-small">Lädt …</p></div></div>';
 
@@ -142,7 +190,7 @@ function mxes_html( $f, $s, $d ) {
 		. '<p class="mxk-small">Wie viel steckt in <b>einer</b> Kapsel? Steht auf dem Etikett. Die Anzahl stellst du in der Liste mit − und ＋ ein. Vitamin D: 1 µg = 40 IE.</p>'
 		. '<input type="hidden" class="mxlm-im" value=""><div class="mxlm-ir"></div><p class="mxk-small mxlm-imsg"></p>'
 		. '<div class="mxes-shk"><button type="button" class="mxes-b2 mxlm-iadd">＋ Stoff</button><button type="button" class="mxes-b1 mxlm-isave">Speichern</button></div>'
-		. '<button type="button" class="mxes-aus">Heute nicht genommen</button></div></div>';
+		. '<button type="button" class="mxes-aus">Heute nicht genommen</button><button type="button" class="mxes-weg">Aus meiner Liste löschen</button></div></div>';
 
 
 	return $o . '</div>';
@@ -190,6 +238,21 @@ function mxes_css() {
 .mxtb details.mxes-mehr[open]>summary::before{content:"− "}
 .mxtb .mxes-ml-t{margin:10px 0 6px;font-size:13.5px;font-weight:700;color:#241457}
 .mxtb .mxes-mi{margin:0}
+.mxtb .mxes-sup .mxes-pl{grid-template-columns:minmax(0,1fr)!important}
+.mxtb .mxes-sh0{margin:0 0 10px}
+.mxtb .mxes-p.mxes-s{display:block;padding:8px 10px 10px 14px;min-height:0}
+.mxtb .mxes-s .mxes-pn{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;width:100%;min-height:0!important;padding:2px 0!important;margin-bottom:8px!important;align-content:center}
+.mxtb .mxes-s .mxes-pn b{grid-column:1}.mxtb .mxes-s .mxes-pn small{grid-column:1}.mxtb .mxes-s .mxes-pn i{grid-column:2;grid-row:1/3;font-style:normal;font-size:14px;opacity:.55}
+.mxtb .mxes-zr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.mxtb .mxes-z{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:5px 2px 4px;border-radius:12px;background:#f1edfb;border:1.5px solid transparent;cursor:pointer;min-width:0;box-sizing:border-box}
+.mxtb .mxes-z.on{background:#fff;border-color:#6c43e6}
+.mxtb .mxes-z small{font-size:10.5px;font-weight:700;color:#5a567a;text-align:center;line-height:1.1;min-height:23px;display:flex;align-items:center;justify-content:center;hyphens:manual}
+.mxtb .mxes-z>span{display:flex;align-items:center;justify-content:space-between}
+.mxtb .mxes-z b{font-size:16px;font-weight:800;color:#b3abd1;min-width:14px;text-align:center}.mxtb .mxes-z.on b{color:#3a2594}
+.mxtb .mxes-p .mxes-zm,.mxtb .mxes-p .mxes-zp{flex:0 0 auto;width:17px;height:32px;font-size:17px;overflow:hidden;font-weight:700;border-radius:8px!important;display:inline-flex;align-items:center;justify-content:center}
+.mxtb .mxes-z:not(.on) .mxes-zm{display:none}.mxtb .mxes-z:not(.on)>span{justify-content:center;gap:4px}@media (min-width:700px){.mxtb .mxes-p .mxes-zm,.mxtb .mxes-p .mxes-zp{width:26px}}
+.mxtb .mxes-weg{display:block;margin:8px auto 0;border:0;background:none;color:#a33;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+@media (min-width:700px){.mxtb .mxes-p.mxes-s{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,460px);gap:12px;align-items:center}.mxtb .mxes-s .mxes-pn{margin-bottom:0!important}}
 .mxtb .mxes-ml+.mxes-mi{margin-top:10px;padding-top:10px;border-top:1px dashed #e3ddf7}
 .mxtb .mxes-mh{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
 .mxtb .mxes-mh b{font-size:14px;color:#241457}
@@ -246,7 +309,7 @@ w.querySelectorAll(".mxes-c").forEach(function(c){var kc=0,nm=0,hi=false;
 c.querySelectorAll(".mxes-ml").forEach(function(ml){var rows=ml.querySelectorAll(".mxlm-r");
 if(rows.length){rows.forEach(function(r){var id=r.getAttribute("data-id"),gs=r.querySelector(".mxlm-gr"),g=gramm(id,r.querySelector("input[type=number]").value,r.querySelector("select").value,gs&&!gs.disabled?gs.value:"");if(id&&DB[id]&&g>0){var v=DB[id][4],i;for(i=0;i<4;i++)s[i]+=(v[i]||0)*g/100;bs+=Math.min((v[3]||0),(v[4]||0))*g/100;kc+=(v[0]||0)*g/100}})}
 else{[["kc",0],["ep",1],["fe",2],["kh",3]].forEach(function(a){var e=ml.querySelector("input[name$=\"["+a[0]+"]\"]"),v=e?parseFloat(String(e.value).replace(",",".")):0;if(v>0){s[a[1]]+=v;if(!a[1])kc+=v}})}});
-c.querySelectorAll(".mxes-p").forEach(function(p){var n=p.getAttribute("data-n"),w1=INH[n];var on=p.classList.contains("on"),cn=parseFloat(p.getAttribute("data-v"))||1,pi=p.querySelector(".mxes-pi"),tx="",k,ks=[];p.classList.toggle("hat",!!w1);p.classList.toggle("kann",rat(n).length>0);var EX=exS(),U=function(x){return ST[x]?ST[x][1]:"mg"},N=function(x){return ST[x]?ST[x][0]:(x==="x"?"Menge":x.toUpperCase())};if(w1){for(k in w1)if(ST[k]||EX[k])ks.push(k);if(ks.length===1){k=ks[0];tx=on&&cn!==1?emF(cn)+" × "+emF(w1[k])+" "+U(k)+" = "+emF(w1[k]*cn)+" "+U(k):emF(w1[k])+" "+U(k)+(on?"":" je Stück")}else{tx=ks.map(function(x){return N(x)+" "+emF(w1[x]*(on?cn:1))+" "+U(x)}).join(" · ")+(on?"":" je Stück")}}else if(on){tx="Menge je Stück eintragen ›"}if(pi)pi.textContent=tx;if(!on)return;nm++;if(w1&&w1.pr)s[1]+=w1.pr*cn});
+c.querySelectorAll(".mxes-p").forEach(function(p){var n=p.getAttribute("data-n"),w1=INH[n];var on=p.classList.contains("on"),cn=parseFloat(p.getAttribute("data-v"))||1,pi=p.querySelector(".mxes-pi"),tx="",k,ks=[];p.classList.toggle("hat",!!w1);p.classList.toggle("kann",rat(n).length>0);var EX=exS(),U=function(x){return ST[x]?ST[x][1]:"mg"},N=function(x){return ST[x]?ST[x][0]:(x==="x"?"Menge":x.toUpperCase())};if(w1){for(k in w1)if(ST[k]||EX[k])ks.push(k);if(ks.length===1){k=ks[0];tx=on&&(cn!==1||p.classList.contains("mxes-s"))?emF(cn)+" × "+emF(w1[k])+" "+U(k)+" = "+emF(w1[k]*cn)+" "+U(k):emF(w1[k])+" "+U(k)+(on?"":" je Stück")}else{tx=ks.map(function(x){return N(x)+" "+emF(w1[x]*(on?cn:1))+" "+U(x)}).join(" · ")+(on?"":" je Stück")}}else if(on){tx="Menge pro Kapsel eintragen ›"}if(pi)pi.textContent=tx;if(!on)return;nm++;if(w1&&w1.pr)s[1]+=w1.pr*cn});
 var cs=c.querySelector(".mxes-cs"),t=[];if(kc>0)t.push(emZ(kc)+" kcal");if(nm)t.push("💊 "+nm);if(cs)cs.textContent=t.join(" · ")});s[3]=Math.max(0,s[3]-bs);
 var rg=w.querySelector(".mxes-ring");if(!rg)return;var b=parseFloat(rg.getAttribute("data-b"))||2000,q=Math.min(1,s[0]/b);rg.querySelector(".fg").setAttribute("stroke-dashoffset",(326.7*(1-q)).toFixed(1));w.querySelector(".mxes-kc").textContent=emZ(s[0]);
 w.querySelectorAll(".mxes-mk>div[data-k]").forEach(function(d){var k=d.getAttribute("data-k"),v=k==="pr"?s[1]:(k==="ft"?s[2]:s[3]),hi=parseFloat(d.getAttribute("data-b"))||0,mx=d.hasAttribute("data-m"),u=d.querySelector("u");d.querySelector("b").innerHTML=emZ(v)+"<em> / "+(mx?"max. ":"")+emZ(hi)+" g</em>";u.style.width=(hi?Math.min(100,100*v/hi):0)+"%";u.className=mx?(v>hi+.5?"ue":""):(v>=hi-.5?"ok":"")})}
@@ -256,10 +319,11 @@ w.querySelectorAll("input[name],select[name],textarea[name]").forEach(function(e
 fd.append("action","mxes_save");fd.append("d",di&&di.value?di.value:w.getAttribute("data-d"));fd.append("_ajax_nonce",C.n);
 var fin=function(ok,d){emB=false;emSt(ok?"✓ Gespeichert":"⚠ Nicht gespeichert, bitte unten auf Speichern tippen");if(ok){w.querySelectorAll(".mxes-an").forEach(function(a){a.value=""});var tb=w.querySelector(".mxes-nw .mxlm-tb");if(tb&&d&&d.html)tb.innerHTML=d.html}if(emA){emA=false;emSave()}};
 fetch(C.u,{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){fin(!!(j&&j.success),j?j.data:null)}).catch(function(){fin(false)})}
-function emSet(p,v){v=Math.max(0,Math.min(50,v));p.setAttribute("data-v",v);p.classList.toggle("on",v>0);p.querySelector(".mxes-pv").textContent=emF(v||1);p.querySelectorAll("input").forEach(function(i){i.disabled=!(v>0)});var h=p.querySelector("input[name$=\"[v]\"]");if(h)h.value=v||1}
+function emZs(z,v){v=Math.max(0,Math.min(50,v));z.setAttribute("data-v",v);z.classList.toggle("on",v>0);z.querySelector("b").textContent=emF(v);z.querySelector("input").value=v;var p=z.closest(".mxes-s"),t=0;p.querySelectorAll(".mxes-z").forEach(function(y){t+=parseFloat(y.getAttribute("data-v"))||0});p.setAttribute("data-v",t);p.classList.toggle("on",t>0)}
+function emSet(p,v){if(p.classList.contains("mxes-s")){if(v<=0)p.querySelectorAll(".mxes-z").forEach(function(y){emZs(y,0)});return}v=Math.max(0,Math.min(50,v));p.setAttribute("data-v",v);p.classList.toggle("on",v>0);p.querySelector(".mxes-pv").textContent=emF(v||1);p.querySelectorAll("input").forEach(function(i){i.disabled=!(v>0)});var h=p.querySelector("input[name$=\"[v]\"]");if(h)h.value=v||1}
 function emPill(zk,n){var i="x"+(emN++),b="mzn["+zk+"]["+i+"]";return "<div class=\"mxes-p on\" data-n=\""+esc(n)+"\" data-v=\"1\"><button type=\"button\" class=\"mxes-pn\"><b>"+esc(n)+"</b><small class=\"mxes-pi\"></small></button><span class=\"mxes-pz\"><button type=\"button\" class=\"mxes-pm\" aria-label=\"Eins weniger\">−</button><b class=\"mxes-pv\">1</b><button type=\"button\" class=\"mxes-pp\" aria-label=\"Eins mehr\">＋</button></span><input type=\"hidden\" name=\"mz["+zk+"][]\" value=\""+esc(n)+"\"><input type=\"hidden\" name=\""+b+"[n]\" value=\""+esc(n)+"\"><input type=\"hidden\" name=\""+b+"[v]\" value=\"1\"></div>"}
 function emNeu(inp){if(!inp||!inp.parentNode)return;var n=inp.value.replace(/[,;\n]/g," ").trim().slice(0,40),mi=inp.closest(".mxes-mi"),bt=mi.querySelector(".mxes-neu");inp.parentNode.removeChild(inp);bt.hidden=false;if(!n)return;var da=null;mi.querySelectorAll(".mxes-p").forEach(function(p){if(p.getAttribute("data-n").toLowerCase()===n.toLowerCase())da=p});
-if(da){if(!da.classList.contains("on"))emSet(da,1)}else{bt.insertAdjacentHTML("beforebegin",emPill(mi.getAttribute("data-k"),n));var a=mi.querySelector(".mxes-an");a.value=(a.value?a.value+",":"")+n}emTag();emPlan()}
+var tp=emW().querySelector(".mxes-supt");if(da){da.scrollIntoView({block:"center"})}else if(tp){bt.insertAdjacentHTML("beforebegin",tp.innerHTML.replace(/__I__/g,"x"+(emN++)).replace(/__N__/g,esc(n)));var nr=bt.previousElementSibling;emTag();emSheet(nr)}emTag();emPlan()}
 function emSheet(p){var w=emW(),sh=w.querySelector(".mxes-sh"),n=p.getAttribute("data-n"),d=INH[n]||{},k,h="";emP=p;for(k in d)h+=irow(k,d[k]);if(!h)rat(n).forEach(function(x){h+=x==="om"?irow("epa","")+irow("dha",""):irow(x,"")});if(!h)h=irow("x","");
 sh.querySelector(".mxes-shn").textContent=n;sh.querySelector(".mxlm-im").value=n;sh.querySelector(".mxlm-ir").innerHTML=h;sh.querySelector(".mxlm-imsg").textContent=h?"":"Für dieses Supplement ist kein Stoff bekannt. Mit ＋ Stoff fügst du einen hinzu.";sh.hidden=false;var fi=sh.querySelector(".mxlm-ir input");if(fi&&!fi.value)setTimeout(function(){fi.focus()},60)}
 function emZu(){var w=emW();if(w)w.querySelectorAll(".mxes-sh").forEach(function(x){x.hidden=true});emP=null}
@@ -275,7 +339,9 @@ var w=t.closest(".mxes");if(!w)return;var p=t.closest(".mxes-p");
 var tbb=t.closest(".mxes-tabs button");if(tbb){e.preventDefault();emTab(w,tbb.getAttribute("data-t"));return}
 if(t.closest(".mxes-bdb")){e.preventDefault();emTab(w,"ich");return}
 if(t.closest(".mxes-bsave")){e.preventDefault();emBd(w);return}
-if(t.closest(".mxes-sh")){if(t.classList.contains("mxes-sh")||t.closest(".mxes-shx")){emZu()}else if(t.closest(".mxes-aus")){if(emP)emSet(emP,0);emZu();emTag();emPlan()}return}
+if(t.closest(".mxes-sh")){if(t.classList.contains("mxes-sh")||t.closest(".mxes-shx")){emZu()}else if(t.closest(".mxes-aus")){if(emP)emSet(emP,0);emZu();emTag();emPlan()}else if(t.closest(".mxes-weg")){if(emP&&emP.classList.contains("mxes-s")&&confirm("„"+emP.getAttribute("data-n")+"“ aus deiner Liste löschen?")){emP.parentNode.removeChild(emP);emZu();emTag();emPlan()}}return}
+var zz=t.closest(".mxes-z");if(zz){e.preventDefault();var zv=parseFloat(zz.getAttribute("data-v"))||0;emZs(zz,t.closest(".mxes-zm")?zv-1:zv+1);emTag();emPlan();return}
+if(p&&p.classList.contains("mxes-s")){e.preventDefault();if(t.closest(".mxes-pn"))emSheet(p);return}
 if(p){e.preventDefault();var v2=parseFloat(p.getAttribute("data-v"))||0;if(t.closest(".mxes-pm"))emSet(p,v2-1);else if(t.closest(".mxes-pp"))emSet(p,v2+1);else if(v2>0){emSheet(p);return}else emSet(p,1);emTag();emPlan();return}
 if(t.closest(".mxes-all")){var ps=t.closest(".mxes-mi").querySelectorAll(".mxes-p"),alle=true;ps.forEach(function(x){if(!x.classList.contains("on"))alle=false});ps.forEach(function(x){if(alle)emSet(x,0);else if(!x.classList.contains("on"))emSet(x,1)});emTag();emPlan();return}
 if(t.closest(".mxes-neu")){var bt=t.closest(".mxes-neu");bt.insertAdjacentHTML("beforebegin","<input type=\"text\" class=\"mxes-ni\" maxlength=\"40\" placeholder=\"Name\" aria-label=\"Name des Supplements\">");bt.hidden=true;bt.previousElementSibling.focus();return}
@@ -316,7 +382,7 @@ function mxes_speichern() {
 	if ( ! isset( $x['f'] ) || ! is_array( $x['f'] ) ) { $x['f'] = array(); }
 	$x_alt = isset( $x['f']['mi_z'] ) && is_array( $x['f']['mi_z'] ) ? $x['f']['mi_z'] : array();
 	if ( mxtb_ein( 'ernaehrung', $s ) ) { unset( $x['f']['ern_m'], $x['f']['ern_tags'], $x['f']['ern_reakt'], $x['f']['ern_anz'], $x['f']['ern_snack'] ); }
-	if ( mxtb_ein( 'mittel', $s ) && ! empty( $s['mz'] ) ) { unset( $x['f']['mi_z'], $x['f']['mi_tags'], $x['f']['mi_n'] ); }
+	if ( mxtb_ein( 'mittel', $s ) && ( ! empty( $s['mz'] ) || isset( $_POST['sup_da'] ) ) ) { unset( $x['f']['mi_z'], $x['f']['mi_tags'], $x['f']['mi_n'] ); }
 	mxtb_save_ern( $x, $s, $fe );
 	if ( mxtb_ein( 'ernaehrung', $s ) && isset( $_POST['f_ern_fasten'] ) ) { // Fasten steht im selben Bereich und speichert mit
 		$fv = sanitize_text_field( wp_unslash( (string) $_POST['f_ern_fasten'] ) );

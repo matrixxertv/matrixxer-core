@@ -1120,7 +1120,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$log_hat = false; foreach ( $teile as $tz ) { foreach ( $tz as $zk1 => $z ) { if ( $z[1] && ! in_array( $zk1, array( 'ern', 'mittel' ), true ) ) { $log_hat = true; } } }
 	$kach[] = array( 'log', '📋', 'Logbuch', $log_hat );
 	// Essen & Supplemente: eigene Kachel in der Leiste, eigener Bereich darunter
-	$espane = ''; $es_e = mxtb_ein( 'ernaehrung', $s ); $es_m = mxtb_ein( 'mittel', $s ) && $s['mz'];
+	$espane = ''; $es_e = mxtb_ein( 'ernaehrung', $s ); $es_m = mxtb_ein( 'mittel', $s );
 	if ( $es_e || $es_m ) {
 		$kach[] = array( 'essen', $es_e ? '🍽️' : '💊', $es_e ? 'Ernährung' : 'Supplemente', ( $es_e && ! empty( $f['ern_m'] ) ) || ( $es_m && ! empty( $f['mi_z'] ) ) );
 		$espane = '<div class="mxtb-pn mxtb-b mxtb-es" data-p="essen" style="display:none;margin-top:14px">' . mxes_html( $f, $s, $d ) . '</div>';
@@ -1513,6 +1513,7 @@ function mxtb_save_ern( &$x, &$s, $fe ) {
 	}
 }
 function mxtb_save_mittel( &$x, &$s, $x_alt ) {
+	if ( isset( $_POST['sup_da'] ) && mxtb_ein( 'mittel', $s ) && function_exists( 'mxes_sup_speichern' ) ) { mxes_sup_speichern( $x, $s ); return; } // neue Liste: einmal anlegen, Anzahl auf Tageszeiten verteilen
 	if ( mxtb_ein( 'mittel', $s ) && $s['mz'] ) {
 		$mz = array(); $alle = array();
 		foreach ( mxtb_zeiten() as $k => $nm ) {

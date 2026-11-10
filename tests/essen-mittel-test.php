@@ -22,8 +22,8 @@ update_user_meta( 1, 'mxtb_e', array( $d => array( 'st' => 3, 'en' => 0, 'tx' =>
 mxtb_cache_leer( 1 );
 // Anzeige: Karten für Frühstück, Mittag, Abendbrot und Snacks, Mittel nur zu den gewählten Zeiten
 $h = mxes_html( array(), mxtb_set(), $d );
-$ok( 6 === substr_count( $h, 'class="mxes-c"' ) && 4 === substr_count( $h, 'role="tab"' ) && 4 === substr_count( $h, 'class="mxes-tp"' ) && false !== strpos( $h, 'name="f_ern_fasten"' ) && 2 === substr_count( $h, 'class="mxes-mi"' ) && false !== strpos( $h, 'Frühstück' ) && false !== strpos( $h, 'mxes-top' ), 'Karten oder Tagesübersicht fehlen' );
-$ok( 3 === substr_count( $h, 'name="mz[' ) && 3 === substr_count( $h, '[]" value="Magnesium" disabled' ) + substr_count( $h, '[]" value="B1" disabled' ), 'Nicht genommene Mittel müssen abgeschaltete Felder haben' );
+$ok( 4 === substr_count( $h, 'class="mxes-c"' ) && 4 === substr_count( $h, 'role="tab"' ) && 4 === substr_count( $h, 'class="mxes-tp"' ) && false !== strpos( $h, 'name="f_ern_fasten"' ) && 1 === substr_count( $h, 'class="mxes-mi"' ) && false !== strpos( $h, 'Frühstück' ) && false !== strpos( $h, 'mxes-top' ), 'Karten oder Tagesübersicht fehlen' );
+$ok( 1 === substr_count( $h, 'name="sup[0][n]" value="B1"' ) && 1 === substr_count( $h, 'name="sup[1][n]" value="Magnesium"' ) && false === strpos( $h, 'sup[2][n]' ) && false !== strpos( $h, 'name="sup[1][nacht]" value="0"' ) && false !== strpos( $h, 'name="sup_da"' ), 'Jedes Supplement muss genau einmal in der Liste stehen, mit fünf Tageszeiten' );
 // Speichern von selbst: 2 Eier zum Frühstück, Magnesium 3x morgens und 1x abends, ein neues Mittel
 $_POST = array( 'd' => $d, 'ml' => array( array( 'k' => 0, 'z' => '', 'it' => array( array( 'n' => 'Ei', 'id' => 'ei', 'm' => '2', 'e' => 'st', 'gr' => '', 'g' => 'xp' ) ) ), array( 'k' => 1, 'z' => '' ) ),
 	'mz' => array( 'frueh' => array( 'Magnesium' ), 'abendbrot' => array( 'Magnesium', 'Glycin' ) ), 'mzn' => array( 'frueh' => array( array( 'n' => 'Magnesium', 'v' => '3' ) ), 'abendbrot' => array( array( 'n' => 'Magnesium', 'v' => '1' ) ) ), 'mz_an' => array( 'abendbrot' => 'Glycin' ), 'f_ern_fasten' => '16 Stunden' );
@@ -36,6 +36,13 @@ $ok( 1 === count( $x['ern_m'] ) && 'ei' === $x['ern_m'][0]['it'][0]['id'] && 2.0
 $ok( array( 'Magnesium' ) === $x['mi_z']['frueh'] && array( 'Magnesium', 'Glycin' ) === $x['mi_z']['abendbrot'] && 3.0 === (float) $x['mi_n']['frueh']['Magnesium'] && ! isset( $x['mi_n']['abendbrot'] ), 'Mittel oder Anzahl falsch gespeichert' );
 $ok( in_array( 'Glycin', mxtb_set()['mzl']['abendbrot'], true ), 'Neues Mittel kommt nicht in die Liste' );
 $ok( false !== strpos( $tab, '💊 480' ) && false !== strpos( $tab, 'Essen ' ), 'Tabelle trennt Essen und Mittel nicht (4 x 120 mg Magnesium)' );
+// Neue Liste: jedes Supplement einmal, Anzahl auf Tageszeiten verteilt; die Namen sind die eigene Liste
+$_POST = array( 'd' => $d, 'sup_da' => '1', 'sup' => array( array( 'n' => 'Magnesium', 'frueh' => '2', 'abends' => '1', 'nacht' => '1', 'mittag' => '0' ), array( 'n' => 'Hyaluron', 'zw1' => '1,5' ), array( 'n' => 'B1' ), array( 'n' => 'Magnesium', 'frueh' => '9' ) ) );
+$tab = mxes_speichern(); mxtb_cache_leer( 1 ); $x = mxtb_eintraege()[ $d ]['f'];
+$ok( array( 'frueh' => array( 'Magnesium' ), 'abends' => array( 'Magnesium' ), 'nacht' => array( 'Magnesium' ), 'zw1' => array( 'Hyaluron' ) ) === $x['mi_z'] && 2.0 === (float) $x['mi_n']['frueh']['Magnesium'] && 1.5 === (float) $x['mi_n']['zw1']['Hyaluron'] && ! isset( $x['mi_n']['abends'] ), 'Verteilung auf Tageszeiten falsch gespeichert: ' . json_encode( $x['mi_z'] ) );
+$ok( array( 'Magnesium', 'Hyaluron', 'B1' ) === mxtb_set()['l']['mi_tags'] && false !== strpos( $tab, '💊 480' ), 'Eigene Liste oder Summe (4 x 120 mg) stimmt nicht' );
+$h = mxes_html( $x, mxtb_set(), $d );
+$ok( false !== strpos( $h, 'name="sup[0][frueh]" value="2"' ) && false !== strpos( $h, 'name="sup[1][zw1]" value="1.5"' ) && false === strpos( $h, 'value="Glycin"' ), 'Gespeicherte Verteilung wird nicht wieder angezeigt oder gelöschtes Supplement bleibt' );
 // Alles abwählen: Einträge verschwinden, der Rest bleibt
 $_POST = array( 'd' => $d );
 mxes_speichern(); mxtb_cache_leer( 1 );
