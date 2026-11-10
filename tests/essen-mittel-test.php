@@ -42,11 +42,15 @@ mxes_speichern(); mxtb_cache_leer( 1 );
 $x = mxtb_eintraege()[ $d ]['f'];
 $ok( ! isset( $x['ern_m'] ) && ! isset( $x['mi_z'] ) && ! isset( $x['mi_n'] ) && 'bleibt' === $x['dank'], 'Abgewähltes bleibt gespeichert' );
 // Mein Bedarf: ohne Angaben Standard, mit Angaben und Keto persönliche Werte mit Obergrenze für Kohlenhydrate
-$b0 = mxlm_bedarf( array() ); $ok( 2000.0 === $b0['w']['en'] && 260.0 === $b0['w']['kh'] && ! $b0['max'] && ! $b0['pers'], 'Standardbedarf hat sich verändert' );
+$b0 = mxlm_bedarf( array() ); $ok( 2000.0 === $b0['w']['en'] && array( 56.0, 105.0 ) === $b0['b']['pr'] && array( 133.0, 178.0 ) === $b0['b']['ft'] && array( 20.0, 50.0 ) === $b0['b']['kh'] && ! $b0['pers'], 'Standardbedarf (70 kg, 2.000 kcal) stimmt nicht mit der Vorgabe' );
+foreach ( array( 'vegan' => array( array( 100.0, 125.0 ), array( 156.0, 167.0 ), array( 25.0, 50.0 ) ), 'vegetarisch' => array( array( 100.0, 125.0 ), array( 156.0, 167.0 ), array( 20.0, 50.0 ) ), 'mediterran' => array( array( 56.0, 105.0 ), array( 156.0, 167.0 ), array( 20.0, 50.0 ) ), 'carnivore' => array( array( 56.0, 105.0 ), array( 150.0, 180.0 ), array( 0.0, 5.0 ) ), 'keto' => array( array( 56.0, 105.0 ), array( 133.0, 178.0 ), array( 20.0, 50.0 ) ), 'lowcarb' => array( array( 56.0, 105.0 ), array( 133.0, 178.0 ), array( 20.0, 50.0 ) ) ) as $fo => $soll ) {
+	$bb = mxlm_bedarf( array( 'bd' => array( 'form' => $fo ) ) )['b']; $ok( $soll === array( $bb['pr'], $bb['ft'], $bb['kh'] ), 'Bereiche für ' . $fo . ' stimmen nicht mit der Vorgabe: ' . json_encode( $bb ) );
+}
 $_POST = array( 'd' => $d, 'g' => 'w', 'alter' => '45', 'kg' => '65,0', 'cm' => '168', 'akt' => '2', 'form' => 'keto' );
 $r = mxes_bedarf_speichern(); $bd = mxtb_set()['bd'];
-$ok( 'w' === $bd['g'] && 45 === $bd['alter'] && 65.0 === (float) $bd['kg'] && 'keto' === $bd['form'] && 1840.0 === $r['w']['en'] && 20.0 === $r['w']['kh'] && 78.0 === $r['w']['pr'] && in_array( 'kh', $r['max'], true ) && $r['pers'] && 'Keto' === $r['name'], 'Mein Bedarf wird falsch gespeichert oder gerechnet' );
-$ok( false !== strpos( mxlm_tag_html( array( 'ern_m' => array( array( 'k' => 0, 'it' => array( array( 'id' => 'roggenbrot', 'm' => 2, 'e' => 'sc' ) ) ) ) ), mxtb_set() ), 'höchstens 20 g' ), 'Tabelle zeigt die Obergrenze nicht' );
+$ok( 'w' === $bd['g'] && 45 === $bd['alter'] && 65.0 === (float) $bd['kg'] && 'keto' === $bd['form'] && 1840.0 === $r['w']['en'] && array( 20.0, 50.0 ) === $r['b']['kh'] && array( 52.0, 98.0 ) === $r['b']['pr'] && $r['pers'] && 'Keto' === $r['name'] && false !== strpos( $r['note'], '65 kg und 1.840 kcal' ), 'Mein Bedarf wird falsch gespeichert oder gerechnet' );
+$tt = mxlm_tag_html( array( 'ern_m' => array( array( 'k' => 0, 'it' => array( array( 'id' => 'roggenbrot', 'm' => 2, 'e' => 'sc' ) ) ) ) ), mxtb_set() );
+$ok( false !== strpos( $tt, 'Ziel 20 bis 50 g' ) && false !== strpos( $tt, 'Kohlenhydrate (netto)' ) && false !== strpos( $tt, 'Gerechnet für 65 kg' ), 'Tabelle zeigt Zielbereich, netto oder Hinweis nicht' );
 $_POST = array( 'd' => $d, 'form' => 'unsinn', 'alter' => '999' ); mxes_bedarf_speichern(); $bd = mxtb_set()['bd']; $ok( 'normal' === $bd['form'] && 0 === $bd['alter'], 'Unsinnige Angaben werden übernommen' );
 // Neuer Tag ohne Eingaben legt keinen leeren Eintrag an
 update_user_meta( 1, 'mxtb_e', array() ); mxtb_cache_leer( 1 );
