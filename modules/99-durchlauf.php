@@ -35,7 +35,7 @@ add_filter( 'mxht_items', function ( $o, $uid ) {
 		$v = (string) ( $heute_plan[ $k ] ?? '' ); if ( '' === $v || ! isset( $pr[ $v ] ) ) { continue; }
 		$t = $pr[ $v ][0]; $ok = ! empty( $ist[ $t ] ); if ( $ok ) { $ist[ $t ]--; }
 		$g = 'Atemtraining'; $tt = 'Atemübung ' . mb_strtolower( $nm ) . ': ' . $t;
-		$o[] = array( 'g' => $g, 't' => $tt, 'ok' => $ok, 'u' => mxco_url( array( 'ansicht' => 'atmen' ) ), 'k' => '', 'zt' => $k, 'key' => substr( md5( $g . '|' . $tt ), 0, 10 ), 'man' => false );
+		$o[] = array( 'g' => $g, 't' => $tt, 'ok' => $ok, 'u' => mxco_url( array( 'ansicht' => 'atmen' ) ), 'k' => '', 'zt' => $k, 'ue' => $v, 'key' => substr( md5( $g . '|' . $tt ), 0, 10 ), 'man' => false );
 	}
 	return $o;
 }, 20, 2 );
