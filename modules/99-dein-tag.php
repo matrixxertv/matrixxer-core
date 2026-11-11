@@ -1,0 +1,193 @@
+<?php
+/**
+ * Matrixxer Core: „Dein Tag“ für Heute für dich (Funktionen mxdd_, Oberfläche mxdd-), Test, zuerst nur Administratoren.
+ *
+ * Wie die Tagesübersicht in Ruhepol: alle Aufgaben des Tages als Bildkacheln nach Bereichen, oben „Als Nächstes“.
+ * Antippen macht es direkt auf der Seite: Abhaken, +1 zählen, Journal schreiben. Aufgaben mit eigener Seite öffnen als Fenster
+ * über der Übersicht (klappt das Fenster nicht, zum Beispiel weil die App die Anmeldung nicht an den Rahmen weitergibt,
+ * öffnet die Seite normal und „Zurück zum Durchlauf“ führt wieder hierher).
+ *
+ * Ersetzt den bisherigen Durchlauf nicht: Der bleibt mit ?alt=1 erreichbar (Link unten in der Ansicht).
+ * Braucht modules/86-heute.php (Aufgaben) und modules/99-durchlauf.php (Seite „Durchlauf“, Aktionen, Zähler).
+ * Für alle freischalten: Option mxdd_alle auf 1 setzen.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function mxdd_aktiv() {
+	return is_user_logged_in() && function_exists( 'mxht_gruppiert' ) && function_exists( 'mxdl_art' ) && empty( $_GET['alt'] ) && ( current_user_can( 'manage_options' ) || get_option( 'mxdd_alle' ) );
+}
+// Farbe und Zeichen je Bereich (die Kachel hat ein Farbverlauf-Bild mit einem großen Zeichen)
+function mxdd_stil( $g ) {
+	$m = array(
+		'Logbuch' => array( '📓', '#5b4fb5' ), 'Beobachter' => array( '🎭', '#b5527a' ), 'Nachtlabor' => array( '🌌', '#2e4aa8' ), 'Relax' => array( '🌬', '#1f8fb5' ),
+		'Mentor Portal' => array( '🧭', '#7c4dff' ), '52 Wochen' => array( '📅', '#2f8f6e' ), 'Austausch & Beiträge' => array( '💬', '#3c8aa8' ), 'FLUX' => array( '🔮', '#8a4fd0' ),
+		'Buddy' => array( '🤝', '#c2578a' ), 'Zähler' => array( '🔢', '#c28a2b' ),
+	);
+	return $m[ $g ] ?? array( '•', '#7c4dff' );
+}
+// Zeichen je Aufgabe nach Stichwort im Titel (damit nicht alle Kacheln eines Bereichs gleich aussehen), sonst das Zeichen des Bereichs
+function mxdd_icon( $t, $g ) {
+	$k = array( 'Meditation' => '🧘', 'Atem' => '🌬', 'Powermove' => '⚡', 'Reality' => '👁', 'Dankbar' => '🙏', 'Bewusst' => '✨', 'Traum' => '🌙', 'Klartraum' => '🌌', 'Luna' => '🌌', 'Alma' => '🦋', 'Wandel' => '🦋', 'Journal' => '✍️', 'Aspekt' => '🎭', 'Trigger' => '⚡', 'Stimmung' => '💭', 'Logbuch' => '📓', 'Lesen' => '📖', 'Beitrag' => '💬', 'Buddy' => '🤝', 'FLUX' => '🔮', 'Flux' => '🔮', 'Woche' => '📅', 'Ernährung' => '🥗', 'Essen' => '🥗', 'Zyklus' => '🌙', 'Entspannung' => '🌿', 'Hypnose' => '🌀', 'Vorsatz' => '🎯' );
+	foreach ( $k as $n => $i ) { if ( false !== mb_stripos( (string) $t, $n ) ) { return $i; } }
+	return mxdd_stil( $g )[0];
+}
+function mxdd_slotchip( $zt ) {
+	$m = array( 'm' => '🌅 Morgens', 'mi' => '☀️ Mittags', 'a' => '🌙 Abends' );
+	return $m[ (string) $zt ] ?? '';
+}
+// Eine Kachel
+function mxdd_kachel( $x, $uid, $jz ) {
+	list( $art, $knopf, $zs ) = mxdl_art( $x );
+	$art = 'fenster' === $art ? 'seite' : $art;
+	$id = mxdl_id( $x ); $g = mxht_gz( $x ); $st = mxdd_stil( $g ); $ok = ! empty( $x['ok'] ); $dl = mxht_dl( $x, $uid );
+	$t = (string) $x['t']; $u = add_query_arg( 'dl', '1', (string) $x['u'] );
+	if ( 'plus_pr' === $art ) { $sub = '+1 · ' . (int) ( $x['zn'] ?? 0 ) . ' von ' . (int) ( $x['zg'] ?? 0 ); }
+	elseif ( 'plus_z' === $art ) { $sub = $knopf; }
+	elseif ( 'haken' === $art ) { $sub = 'Abhaken'; }
+	elseif ( 'journal' === $art ) { $sub = 'Eintragen'; }
+	else { $sub = mxdl_ansehen( $x ) ? 'Ansehen' : 'Öffnen'; }
+	$sub0 = 'nein' === $dl ? 'heute nicht' : ( 'sp' === $dl ? '↻ später' : $sub );
+	$at = ' data-art="' . esc_attr( $art ) . '" data-id="' . esc_attr( $id ) . '" data-u="' . esc_url( $u ) . '" data-ti="' . esc_attr( $t ) . '" data-sub0="' . esc_attr( $sub0 ) . '"'
+		. ( mxdl_ansehen( $x ) ? ' data-v="1"' : '' ) . ( ! empty( $x['man'] ) ? ' data-man="1"' : '' );
+	if ( 'plus_z' === $art && function_exists( 'mxz_c' ) && ( $cz = mxz_c( $zs ) ) ) {
+		$at .= ' data-z="' . esc_attr( $zs ) . '" data-zn="' . esc_attr( wp_create_nonce( 'mxz_plus' ) ) . '"' . ( 'minuten' === $cz['art'] ? ' data-zw="5"' : '' );
+	}
+	$chip = ! empty( $x['zt'] ) ? mxdd_slotchip( $x['zt'] ) : '';
+	return '<button type="button" class="mxdd-k' . ( $ok ? ' ok' : '' ) . ( ! $ok && '' !== $dl ? ' dim' : '' ) . ( ! $ok && $id === $jz ? ' jz' : '' ) . '" style="--c:' . esc_attr( $st[1] ) . '"' . $at . ' title="' . esc_attr( $t ) . '">'
+		. ( '' !== $chip ? '<em>' . esc_html( $chip ) . '</em>' : '' ) . '<span>' . esc_html( mxdd_icon( $t, $g ) ) . '</span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $ok ? '✓ erledigt' : $sub0 ) . '</small></button>';
+}
+// Die ganze Ansicht (ersetzt auf der Seite „Durchlauf“ die Schritt-für-Schritt-Karte)
+function mxdd_html( $uid ) {
+	delete_user_meta( $uid, 'mxdl_aktiv' );
+	$gr = mxht_gruppiert( $uid ); $tot = 0; $ok = 0;
+	foreach ( $gr as $l ) { foreach ( $l as $x ) { $tot++; if ( ! empty( $x['ok'] ) ) { $ok++; } } }
+	$nonce = wp_create_nonce( 'mxdl' ); $heute = function_exists( 'mxa_start_url' ) ? mxa_start_url() : mxco_url();
+	$wurzel = ' id="mxdd" data-n="' . esc_attr( $nonce ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-s="' . esc_url( mxdl_url() ) . '"';
+	$set = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute' ) ) : mxco_url();
+	if ( ! $tot ) {
+		return mxdd_css() . '<div class="mxdd"' . $wurzel . '><div class="mxdd-top"><b>Dein Tag</b></div><p>Hier steht noch nichts für heute.</p><p class="mxdd-ft"><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a></p></div>';
+	}
+	$p = function_exists( 'mxdl_plan' ) ? mxdl_plan( $uid ) : array( 'jetzt' => array() );
+	$jz = ! empty( $p['jetzt'][0] ) ? mxdl_id( $p['jetzt'][0] ) : '';
+	$ic = mxht_gruppen(); $h = '';
+	foreach ( $gr as $g => $l ) {
+		$k = 0; $kach = '';
+		foreach ( $l as $x ) { if ( ! empty( $x['ok'] ) ) { $k++; } $kach .= mxdd_kachel( $x, $uid, $jz ); }
+		$h .= '<section class="mxdd-g"><h5>' . esc_html( ( $ic[ $g ] ?? mxdd_stil( $g )[0] ) . ' ' . $g ) . '<small>' . (int) $k . ' von ' . count( $l ) . '</small></h5><div class="mxdd-ug">' . $kach . '</div></section>';
+	}
+	$ende = add_query_arg( 'dlende', '1', $heute );
+	$top = '<div class="mxdd-top"><b>Dein Tag</b><span class="mxdd-n">' . (int) $ok . ' von ' . (int) $tot . ' erledigt</span><a class="mxdd-x" href="' . esc_url( $ende ) . '" data-g="' . esc_url( add_query_arg( 'dlende', '1', mxco_url() ) ) . '" onclick="var h=document.documentElement,b=document.body;if(window.innerWidth>860&amp;&amp;!h.classList.contains(\'mxapp\')&amp;&amp;!(b&amp;&amp;b.classList.contains(\'mxapp\'))){this.href=this.getAttribute(\'data-g\')}">Zur Übersicht</a></div>'
+		. '<span class="mxdd-bar"><i style="width:' . (int) round( 100 * $ok / $tot ) . '%"></i></span>'
+		. '<button type="button" class="mxdd-next" hidden><small>▶ Als Nächstes</small><span></span></button><p class="mxdd-fertig" hidden>🎉 Alles geschafft für heute. Schön!</p>';
+	$ft = '<p class="mxdd-ft"><a href="' . esc_url( mxdl_url( array( 'alt' => 1 ) ) ) . '">Schritt für Schritt durchgehen (bisheriger Durchlauf)</a><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a></p>';
+	return mxdd_css() . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $ft . '</div>' . mxdd_js();
+}
+// Ajax: von Hand abhaken oder zurücknehmen
+add_action( 'wp_ajax_mxdd_tk', function () {
+	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! function_exists( 'mxht_items' ) ) { wp_send_json_error(); }
+	$x = mxdl_finde( $uid, mxdl_id_rein( $_POST['i'] ?? '' ) ); if ( ! $x ) { wp_send_json_error(); }
+	$v = ! empty( $_POST['v'] ); mxht_manuell( $uid, (string) ( $x['key'] ?? '' ), $v );
+	wp_send_json_success( array( 'ok' => $v ) );
+} );
+// Ajax: Zähler mit Ziel um eins erhöhen
+add_action( 'wp_ajax_mxdd_plus', function () {
+	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! function_exists( 'mxht_items' ) ) { wp_send_json_error(); }
+	$x = mxdl_finde( $uid, mxdl_id_rein( $_POST['i'] ?? '' ) ); if ( ! $x || ! isset( $x['pr'], $x['zg'] ) ) { wp_send_json_error(); }
+	$n = mxht_pr_schreiben( $uid, $x['pr'], 'plus' );
+	wp_send_json_success( array( 'ok' => $n >= (int) $x['zg'], 't' => (string) preg_replace( '/\(\d+ von/', '(' . (int) $n . ' von', (string) $x['t'], 1 ), 'n' => (int) $n, 'zg' => (int) $x['zg'] ) );
+} );
+
+function mxdd_css() {
+	static $f = false; if ( $f ) { return ''; } $f = true;
+	return '<style>' . <<<'CSS'
+.mxdd{max-width:900px;margin:0 auto 14px;padding:16px;background:#fff;border:1px solid #e3ddf7;border-radius:18px;color:#14112b;line-height:1.35}.mxdd *{box-sizing:border-box}
+.mxdd-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}.mxdd-top b{font-size:22px;font-weight:800;color:#14112b}.mxdd-n{font-size:14px;font-weight:700;color:#4b2fd0}
+.mxdd .mxdd-x{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0!important;font-weight:700;font-size:14px;text-decoration:none!important}
+.mxdd-bar{display:block;height:8px;border-radius:99px;background:#e0d9f7;overflow:hidden;margin:0 0 12px}.mxdd-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#c9a13b);transition:width .4s}
+.mxdd .mxdd-next{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0 0 4px;padding:12px 18px;border-radius:18px;border:0;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(75,47,208,.3)}
+.mxdd-next[hidden],.mxdd-fertig[hidden]{display:none}.mxdd-next small{font-size:12.5px;font-weight:700;color:#f3d27a}.mxdd-next span{max-width:100%;font-size:17px;font-weight:800;line-height:1.25}
+.mxdd-fertig{margin:0 0 4px;padding:12px 16px;border-radius:18px;background:#e8f7ec;color:#17692f;font-weight:800;text-align:center}
+.mxdd-g h5{display:flex;align-items:baseline;gap:8px;font-size:16px;margin:16px 0 8px;color:#2a1670}.mxdd-g h5 small{font-size:12.5px;font-weight:600;color:#6a6585}
+.mxdd-ug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:640px){.mxdd-ug{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:960px){.mxdd-ug{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mxdd .mxdd-k{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;margin:0;padding:0;border:0;overflow:hidden;text-align:left;font-family:inherit;color:#fff;background:#241457;aspect-ratio:1/1.18;border-radius:18px;cursor:pointer;box-shadow:0 2px 8px rgba(36,20,87,.18);-webkit-tap-highlight-color:transparent;text-transform:none;letter-spacing:0}
+.mxdd .mxdd-k b{order:1;display:flex;align-items:center;height:54px;padding:6px 10px;background:#241457;color:#fff;font-size:14px;font-weight:800;line-height:1.2;overflow:hidden}
+.mxdd .mxdd-k span{order:2;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;font-size:42px;line-height:1;background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.3),transparent 58%),linear-gradient(160deg,var(--c),#241457 140%)}
+.mxdd .mxdd-k small{order:3;display:block;padding:8px 40px 8px 10px;background:#241457;color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mxdd .mxdd-k em{position:absolute;top:61px;left:7px;z-index:1;font-style:normal;font-size:10.5px;font-weight:700;line-height:1;padding:4px 8px;border-radius:99px;background:rgba(20,12,60,.6);color:#fff}
+.mxdd .mxdd-k::after{content:"▶";position:absolute;right:7px;bottom:4px;width:26px;height:26px;border-radius:50%;background:#e0b040;color:#241457;font-size:10px;line-height:26px;text-align:center}
+.mxdd .mxdd-k[data-art=haken]::after{content:"✓";font-size:14px;font-weight:800}.mxdd .mxdd-k[data-art=plus_pr]::after,.mxdd .mxdd-k[data-art=plus_z]::after{content:"+";font-size:18px;font-weight:800}.mxdd .mxdd-k[data-art=journal]::after{content:"✎";font-size:14px}
+.mxdd .mxdd-k.ok span{opacity:.55}.mxdd .mxdd-k.ok::after{content:"✓";background:#1a7a3d;color:#fff;font-size:15px;font-weight:800}
+.mxdd .mxdd-k.jz{box-shadow:0 0 0 3px #e0b040}.mxdd .mxdd-k.dim{opacity:.6}.mxdd .mxdd-k.wait{pointer-events:none;opacity:.7}
+.mxdd-ft{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0;font-size:13.5px}.mxdd-ft a{color:#4b2fd0!important;font-weight:700;text-decoration:none!important}
+html.mxdd-lock,html.mxdd-lock body{overflow:hidden!important}
+.mxdd-sh{position:fixed;inset:0;z-index:2147483000;display:flex;justify-content:center;align-items:stretch;background:rgba(15,11,43,.6)}
+.mxdd-sc{position:relative;display:flex;flex-direction:column;width:100%;max-width:820px;height:100%;background:#f5f3fb}
+.mxdd-sb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:#f5f3fb;border-bottom:1px solid #e0d9f7}
+.mxdd-sb b{text-align:center;font-size:15px;color:#14112b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mxdd .mxdd-sb button,.mxdd-sb button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0;font:700 15px/1 inherit;cursor:pointer;margin:0;text-transform:none;letter-spacing:0}.mxdd-sb button.p{background:#e8f7ec;border-color:#7fcf98;color:#17692f}
+.mxdd-sf{position:relative;flex:1;min-height:0;background:#fff}.mxdd-fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}.mxdd-sl{margin:30px 0;text-align:center;color:#4b2fd0;font-weight:700}
+@media(min-width:700px){.mxdd-sh{align-items:center}.mxdd-sc{height:90vh;border-radius:22px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.45)}}
+.mxdd-jm{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,11,43,.6)}
+.mxdd-jb{width:100%;max-width:560px;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:#f5f3fb;border-radius:22px 22px 0 0;color:#14112b}.mxdd-jb b{display:block;margin:0 0 10px;font-size:17px}
+.mxdd-jb textarea{display:block;width:100%;min-height:130px;padding:12px;border:2px solid #cdbfff;border-radius:14px;font:inherit;font-size:16px;line-height:1.4;background:#fff;color:#14112b;resize:vertical}
+.mxdd-jb label{display:block;margin:10px 0;font-size:14px;color:#4b2fd0}.mxdd-jb label input{margin-right:8px;transform:scale(1.2)}.mxdd-je{margin:0 0 8px;font-size:14px;font-weight:700;color:#b4234a}.mxdd-je[hidden]{display:none}
+.mxdd-ja{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mxdd-ja button{min-height:50px;border-radius:999px;border:2px solid #cdbfff;background:#fff;color:#4b2fd0;font:800 16px/1.2 inherit;cursor:pointer}.mxdd-ja button.p{background:linear-gradient(135deg,#7c4dff,#4b2fd0);border-color:transparent;color:#fff}
+@media(min-width:700px){.mxdd-jm{align-items:center}.mxdd-jb{border-radius:22px}}
+CSS . '</style>';
+}
+
+function mxdd_js() {
+	return '<script>' . <<<'JS'
+(function(){var R=document.getElementById("mxdd");if(!R||R.getAttribute("data-i"))return;R.setAttribute("data-i","1");
+var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data-s"),busy=0,SH=null;
+ function fd(p){var f=new FormData();for(var k in p){if(p.hasOwnProperty(k))f.append(k,p[k])}return f}
+ function post(p,cb){fetch(U,{method:"POST",body:fd(p),credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){cb(j&&j.success?(j.data||{}):null)}).catch(function(){cb(null)})}
+ function tiles(){return [].slice.call(R.querySelectorAll(".mxdd-k"))}
+ function byId(id){return tiles().filter(function(t){return t.getAttribute("data-id")===id})[0]}
+ function sub(t,x){var s=t.querySelector("small");if(s)s.textContent=x}
+ function zaehl(){var a=tiles(),o=a.filter(function(t){return t.classList.contains("ok")}).length,n=R.querySelector(".mxdd-n"),b=R.querySelector(".mxdd-bar i");
+ if(n)n.textContent=o+" von "+a.length+" erledigt";if(b)b.style.width=Math.round(100*o/Math.max(a.length,1))+"%";
+ R.querySelectorAll(".mxdd-g").forEach(function(g){var l=[].slice.call(g.querySelectorAll(".mxdd-k")),k=l.filter(function(t){return t.classList.contains("ok")}).length,s=g.querySelector("h5 small");if(s)s.textContent=k+" von "+l.length});
+ a.forEach(function(t){t.classList.remove("jz")});
+ var j=a.filter(function(t){return !t.classList.contains("ok")&&!t.classList.contains("dim")})[0],nx=R.querySelector(".mxdd-next"),al=R.querySelector(".mxdd-fertig");
+ if(j){j.classList.add("jz");if(nx){nx.hidden=false;nx.setAttribute("data-id",j.getAttribute("data-id"));nx.querySelector("span").textContent=j.getAttribute("data-ti")}if(al)al.hidden=true}else{if(nx)nx.hidden=true;if(al)al.hidden=false}}
+ function fertig(t,v){t.classList.toggle("ok",!!v);t.setAttribute("data-ok",v?"1":"0");if(v){t.classList.remove("dim");if(t.getAttribute("data-art")==="haken")t.setAttribute("data-man","1")}sub(t,v?"✓ erledigt":(t.getAttribute("data-sub0")||""));zaehl()}
+ function los(t,f){busy=1;t.classList.add("wait");f(function(){busy=0;t.classList.remove("wait")})}
+ function toggle(t){var v=t.classList.contains("ok")?0:1;los(t,function(end){post({action:"mxdd_tk",n:N,i:t.getAttribute("data-id"),v:v},function(d){end();if(d)fertig(t,d.ok)})})}
+ function plusPr(t){los(t,function(end){post({action:"mxdd_plus",n:N,i:t.getAttribute("data-id")},function(d){end();if(!d)return;var b=t.querySelector("b");if(b&&d.t)b.textContent=d.t;if(d.t){t.setAttribute("data-ti",d.t);t.title=d.t}t.setAttribute("data-sub0","+1 · "+d.n+" von "+d.zg);if(d.ok){fertig(t,1)}else{sub(t,t.getAttribute("data-sub0"));zaehl()}})})}
+ function plusZ(t){los(t,function(end){var f=new FormData();f.append("mxz_fe","1");f.append("action","mxz_plus");f.append("z",t.getAttribute("data-z"));f.append("_wpnonce",t.getAttribute("data-zn"));f.append("art","a");var w=t.getAttribute("data-zw");if(w)f.append("wert",w);f.append("ajax","1");
+ fetch(S,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success)throw 0;post({action:"mxdl_status",n:N,i:t.getAttribute("data-id")},function(d){end();if(!d)return;var b=t.querySelector("b");if(b&&d.t){b.textContent=d.t;t.setAttribute("data-ti",d.t);t.title=d.t}if(d.ok){fertig(t,1)}else{zaehl()}})}).catch(function(){end()})})}
+ function journal(t){if(document.querySelector(".mxdd-jm"))return;var m=document.createElement("div");m.className="mxdd-jm";
+ m.innerHTML='<div class="mxdd-jb"><b></b><textarea rows="6" maxlength="5000" placeholder="Dein Journaleintrag für heute …"></textarea><label><input type="checkbox"> Mit dem BaseCamp teilen</label><p class="mxdd-je" hidden>Das hat leider nicht geklappt. Bitte noch einmal tippen.</p><div class="mxdd-ja"><button type="button" data-j="zu">Abbrechen</button><button type="button" class="p" data-j="ok">Speichern</button></div></div>';
+ m.querySelector("b").textContent=t.getAttribute("data-ti");document.body.appendChild(m);document.documentElement.classList.add("mxdd-lock");var ta=m.querySelector("textarea");setTimeout(function(){ta.focus()},60);
+ function zu(){if(m.parentNode)m.parentNode.removeChild(m);document.documentElement.classList.remove("mxdd-lock")}
+ m.addEventListener("click",function(e){if(e.target===m){zu();return}var b=e.target.closest?e.target.closest("[data-j]"):null;if(!b)return;if(b.getAttribute("data-j")==="zu"){zu();return}var tx=ta.value.trim();if(!tx){ta.focus();return}b.disabled=true;
+ post({action:"mxdl_journal",n:N,i:t.getAttribute("data-id"),text:tx,geteilt:m.querySelector("input").checked?1:0},function(d){b.disabled=false;if(d){zu();fertig(t,1)}else{m.querySelector(".mxdd-je").hidden=false}})})}
+ function seite(t){if(SH)return;var u=t.getAttribute("data-u"),id=t.getAttribute("data-id"),ans=t.getAttribute("data-v")==="1",done=0,timer=0;
+ var sh=document.createElement("div");sh.className="mxdd-sh";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");
+ sh.innerHTML='<div class="mxdd-sc"><div class="mxdd-sb"><button type="button" data-s="zu">‹ Zurück</button><b></b><button type="button" class="p" data-s="ok">✓ Fertig</button></div><div class="mxdd-sf"><p class="mxdd-sl">Lädt …</p></div></div>';
+ sh.querySelector(".mxdd-sb b").textContent=t.getAttribute("data-ti");if(ans)sh.querySelector("[data-s=ok]").hidden=true;
+ var f=document.createElement("iframe");f.className="mxdd-fr";f.title=t.getAttribute("data-ti");f.setAttribute("src",u.replace(/([?&])dl=1/,"$1dl=1")+(u.indexOf("?")>-1?"&":"?")+"dlf=1");
+ SH=sh;document.body.appendChild(sh);document.documentElement.classList.add("mxdd-lock");sh.querySelector(".mxdd-sf").appendChild(f);
+ function schliesse(){clearTimeout(timer);if(sh.parentNode)sh.parentNode.removeChild(sh);SH=null;document.documentElement.classList.remove("mxdd-lock")}
+ function aus(){if(done)return;done=1;clearTimeout(timer);try{navigator.sendBeacon(U,fd({action:"mxdl_akt",n:N,w:ans?"ansehen":"weg",i:id}))}catch(x){}location.href=u}
+ function zu(){schliesse();post({action:"mxdl_status",n:N,i:id},function(d){if(d&&d.ok)fertig(t,1)})}
+ timer=setTimeout(aus,9000);
+ f.addEventListener("load",function(){if(done)return;var b=null;try{b=f.contentDocument&&f.contentDocument.body}catch(x){}
+ if(!b||!/mxdt-schlank/.test(b.className)||!/logged-in/.test(b.className)){aus();return}
+ clearTimeout(timer);var l=sh.querySelector(".mxdd-sl");if(l&&l.parentNode)l.parentNode.removeChild(l);
+ setTimeout(function(){if(done||!SH)return;try{var d2=f.contentDocument;if(!d2||!d2.body||(d2.body.innerText||"").trim().length<20)aus()}catch(x){aus()}},2500);
+ if(ans){post({action:"mxdl_akt",n:N,w:"ansehen",i:id},function(){fertig(t,1)})}else{post({action:"mxdl_status",n:N,i:id},function(d){if(d&&d.ok){fertig(t,1);setTimeout(function(){if(SH===sh)schliesse()},700)}})}});
+ sh.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-s]"):null;if(e.target===sh){zu();return}if(!b)return;if(b.getAttribute("data-s")==="zu"){zu();return}
+ post({action:"mxdd_tk",n:N,i:id,v:1},function(d){if(d){fertig(t,1);schliesse()}})})}
+R.addEventListener("click",function(e){var n=e.target.closest?e.target.closest(".mxdd-next"):null;if(n&&!n.hidden){var nt=byId(n.getAttribute("data-id"));if(nt)nt.click();return}
+ var t=e.target.closest?e.target.closest(".mxdd-k"):null;if(!t||busy)return;var a=t.getAttribute("data-art");
+ if(a==="haken"){if(t.classList.contains("ok")&&t.getAttribute("data-man")!=="1")return;toggle(t)}
+ else if(a==="plus_pr"){if(t.classList.contains("ok"))return;plusPr(t)}
+ else if(a==="plus_z"){if(t.classList.contains("ok"))return;plusZ(t)}
+ else if(a==="journal"){journal(t)}
+ else{seite(t)}});
+zaehl()})();
+JS . '</script>';
+}

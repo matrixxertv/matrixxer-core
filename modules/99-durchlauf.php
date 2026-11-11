@@ -361,7 +361,8 @@ function mxdl_aufbau( $uid, $ov = false ) {
 }
 // Seite „Durchlauf“ (?ansicht=durchlauf): Karte, darunter die Tagesliste
 function mxdl_html( $uid ) {
-	$a = mxdl_aufbau( $uid, false );
+	if ( function_exists( 'mxdd_aktiv' ) && mxdd_aktiv() ) { return mxdd_html( $uid ); }
+	$a =mxdl_aufbau( $uid, false );
 	if ( ! $a ) { return '<div class="mxk-card"><p>Der Durchlauf ist gerade nicht verfügbar.</p></div>'; }
 	return mxdl_css() . $a['root'] . '<style>.mxdt-pl{margin:14px 0 0}.mxdt-pl p:has(>.mxdl-start){display:none!important}</style><div class="mxdt-pl"' . ( '' === $a['panel'] ? ' hidden' : '' ) . '>' . $a['panel'] . '</div>' . mxdl_js() . mxdl_zeitzone_js();
 }
@@ -393,7 +394,7 @@ function mxdl_start_html( $offen, $dunkel = false ) {
 // Wird nur einmal pro Seite ausgegeben, nicht auf der Durchlauf-Seite selbst und nicht in Ajax-Antworten.
 function mxdl_ov_assets() {
 	static $f = false;
-	if ( $f || wp_doing_ajax() || ! is_user_logged_in() || ! function_exists( 'mxht_items' ) || 'durchlauf' === ( $_GET['ansicht'] ?? '' ) ) { return ''; }
+	if ( $f || wp_doing_ajax() || ! is_user_logged_in() || ! function_exists( 'mxht_items' ) || 'durchlauf' === ( $_GET['ansicht'] ?? '' ) || ( function_exists( 'mxdd_aktiv' ) && mxdd_aktiv() ) ) { return ''; }
 	$f = true;
 	$cfg = wp_json_encode( array( 'n' => wp_create_nonce( 'mxdl' ), 'u' => admin_url( 'admin-ajax.php' ), 's' => mxdl_url() ) );
 	$css = <<<'CSS'
