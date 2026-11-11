@@ -1533,7 +1533,7 @@ function mxst_css() {
 #mxst .mxst-kach.k4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#mxst .mxst-kach.k4 button{min-height:78px;padding:6px 1px}#mxst .mxst-kach.k4 button b{font-size:13px}#mxst .mxst-kach.k4 button small{font-size:10.5px}#mxst .mxst-kach button.hm{background:linear-gradient(135deg,#b8891c,#e0b040)}#mxst .mxst-kach.k4 button{opacity:.82}#mxst .mxst-kach.k4 button.on{opacity:1;border-color:#2a1670}
 #mxst .mxst-sk{display:inline-block;margin-right:6px;padding:2px 9px;border-radius:99px;background:#fff3d6;color:#8a5a00!important;font-size:13px}
 #mxst .mxst-gs{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:0 0 12px;padding:6px 12px;border-radius:14px;border:2px solid #d9cffb;background:#fff;color:#2a1670;font-size:16px;font-weight:700}#mxst .mxst-bib .mxst-ch{display:none}
-#mxst .mxst-tg h3{margin:0 0 2px}#mxst .mxst-tg h5{font-size:16px;margin:14px 0 8px;color:#2a1670}#mxst .mxst-uk.ok span{opacity:.55}#mxst .mxst-uk.ok::after{content:"✓";background:#1a7a3d;color:#fff;font-size:15px;font-weight:800}#mxst .mxst-uk.jz{box-shadow:0 0 0 3px #e0b040}
+#mxst .mxst-tg h3{margin:0 0 2px}#mxst .mxst-tg h5{font-size:16px;margin:0 0 10px;color:var(--mxc,#2a1670);padding-left:10px;border-left:4px solid var(--mxc,#7c4dff)}#mxst .mxst-bg{margin:14px 0 0;padding:12px 12px 14px;border-radius:20px;border:2px solid var(--mxc,#7c4dff);border:2px solid color-mix(in srgb,var(--mxc,#7c4dff) 40%,#fff);background:#f6f4fd;background:color-mix(in srgb,var(--mxc,#7c4dff) 9%,#fff)}#mxst .mxst-uk.ok span{opacity:.55}#mxst .mxst-uk.ok::after{content:"✓";background:#1a7a3d;color:#fff;font-size:15px;font-weight:800}#mxst .mxst-uk.jz{box-shadow:0 0 0 3px #e0b040}
 #mxst .mxst-td .mxst-ub{padding:6px 4px 0}#mxst .mxst-td .mxst-z{border-top:0}#mxst .mxst-us .mxst-btn.zw{margin-top:8px}
 @media (min-width:700px){#mxst .mxst-gs{display:none}#mxst .mxst-bib .mxst-ch{display:flex;flex-wrap:wrap;overflow:visible}}
 #mxst .mxst-wr.gr{width:150px;height:150px;flex:none;margin:6px auto 8px}#mxst .mxst-wr.gr b{font-size:46px}#mxst .mxst-wr.gr small{font-size:13px}#mxst .mxst-fs{text-align:center;font-size:19px;margin:0}
@@ -1660,7 +1660,7 @@ function mxst_tag_html( $z, $d, $jetzt ) {
 	$bi = mxst_bilder();
 	$bw = mxst_profil( (array) ( $d['f'] ?? array() ) )['bw'];
 	$zeit = array( 'm' => '🌅 Morgens', 't' => '☀️ Tagsüber', 'a' => '🌙 Abends' );
-	$grp = array();
+	$grp = array(); $gcol = array();
 	$tpl = '';
 	foreach ( array( 'm', 't', 'a' ) as $b ) {
 		foreach ( (array) ( $z['bl'][ $b ] ?? array() ) as $r ) {
@@ -1671,6 +1671,7 @@ function mxst_tag_html( $z, $d, $jetzt ) {
 			$s = $S[ $x[0] ] ?? array( 'Übung', '•', '#7c4dff' );
 			$ic = 'atem' === $typ ? '🌬' : ( 'pm' === $typ ? '⚡' : ( 'med' === $typ ? '🧘' : $s[1] ) );
 			$col = 'atem' === $typ ? '#1f8fb5' : $s[2];
+			$gcol[ $g ] = $col;
 			$lb = (string) ( $x[10]['b'] ?? '' );
 			$bk = 'atem' === $typ ? 'at1' : ( ( 'pm' === $typ ? 'pm' : ( isset( $B[ $lb ] ) ? 'lb' : $x[0] ) ) . ( 1 + ( abs( crc32( $id ) ) % 2 ) ) );
 			if ( '' !== $id && isset( $bi[ 'u_' . $id ] ) ) {
@@ -1692,7 +1693,7 @@ function mxst_tag_html( $z, $d, $jetzt ) {
 	$h = '<div class="mxst-card mxst-tg"><h3>Dein Tag</h3>';
 	foreach ( array( 'n', 'at', 'k', 'm', 'e', 's', 'r', 'h' ) as $g ) {
 		if ( ! empty( $grp[ $g ] ) ) {
-			$h .= '<h5>' . esc_html( $name[ $g ] ) . '</h5><div class="mxst-ug">' . implode( '', $grp[ $g ] ) . '</div>';
+			$h .= '<div class="mxst-bg" style="--mxc:' . esc_attr( $gcol[ $g ] ?? '#7c4dff' ) . '"><h5>' . esc_html( $name[ $g ] ) . '</h5><div class="mxst-ug">' . implode( '', $grp[ $g ] ) . '</div></div>';
 		}
 	}
 
