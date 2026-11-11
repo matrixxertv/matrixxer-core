@@ -216,7 +216,8 @@ function mxlm_zeile_html( $p, $i, $it ) {
 	$a = mxlm_alle();
 	$id = (string) ( $it['id'] ?? '' );
 	$u = isset( $a[ $id ] ) ? array_keys( (array) $a[ $id ][3] ) : array();
-	$u = $u ? array_values( array_unique( array_merge( $u, array( 'g', 'ml', 'el', 'tl' ) ) ) ) : array( 'st', 'po', 'g', 'ml', 'el', 'tl' );
+	$ge = isset( $u['ta'] ) || isset( $u['gl'] );
+	$u = array_values( array_unique( array_merge( $ge ? array() : array( 'st' ), $u, $ge ? array() : array( 'po' ), array( 'g', 'ml', 'el', 'tl' ) ) ) );
 	$e = in_array( (string) ( $it['e'] ?? '' ), $u, true ) ? (string) $it['e'] : ( isset( $a[ $id ] ) ? (string) ( array_keys( (array) $a[ $id ][3] )[0] ?? 'st' ) : 'st' );
 	$halb = in_array( $e, array( 'g', 'ml' ), true ) ? 'any' : '0.5';
 	$g = (string) ( $it['g'] ?? 'xs' );
@@ -295,7 +296,7 @@ function mxlm_css() {
 .mxtb .mxlm-r{position:relative;display:grid;grid-template-columns:40px 56px 40px minmax(0,1fr);gap:6px;align-items:center;margin:0 0 8px;padding:10px;border:1px solid #ece6fb;border-radius:16px;background:#f8f5ff;list-style:none}
 .mxtb .mxlm-r>b{grid-column:1/5;grid-row:1;min-width:0;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere;color:#241457;padding-right:40px;min-height:30px;display:flex;align-items:center}
 .mxtb .mxlm-r .mxlm-x{position:absolute;right:8px;top:8px}
-.mxtb .mxlm-r .kc{grid-column:1/4;grid-row:3;font-size:12.5px;color:#5b34d1;font-weight:700}
+.mxtb .mxlm-r .kc{grid-column:1/5;grid-row:3;line-height:1.4;font-size:12.5px;color:#5b34d1;font-weight:700}
 .mxtb .mxlm-r>select.mxlm-gr{grid-column:4;grid-row:3}
 .mxtb .mxlm-r>select[disabled]{opacity:.45}
 .mxtb .mxlm-x{width:34px;height:34px;border-radius:50%!important;border:0!important;background:#efe9ff!important;color:#4b2fd0!important;font-size:20px;line-height:1;cursor:pointer;padding:0!important;justify-self:end;box-shadow:none!important}
@@ -367,7 +368,7 @@ GL={xp:"Protein",xk:"Gesunde Kohlenhydrate",xu:"Ungesunde Kohlenhydrate",xf:"Fet
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 function norm(s){return String(s).toLowerCase().replace(/\s+/g," ").trim()}
 function find(n){n=norm(n);if(!n)return"";var k,a,i;for(k in DB){if(norm(DB[k][0])===n)return k}for(k in DB){a=DB[k][1]?String(DB[k][1]).split(","):[];for(i=0;i<a.length;i++){if(norm(a[i])===n)return k}}return""}
-function units(id){var u=id&&DB[id]?DB[id][3]:{},no=!Object.keys(u).length;return UO.filter(function(k){return(k!=="sc"&&k!=="gl"&&k!=="bl"&&k!=="hv"&&k!=="ta"&&k!=="st"&&k!=="po")||u[k]||((k==="st"||k==="po")&&no)})}
+function units(id){var u=id&&DB[id]?DB[id][3]:{},no=!(u.ta||u.gl);return UO.filter(function(k){return(k!=="sc"&&k!=="gl"&&k!=="bl"&&k!=="hv"&&k!=="ta"&&k!=="st"&&k!=="po")||u[k]||((k==="st"||k==="po")&&no)})}
 function fest(e){return e==="g"||e==="ml"||e==="el"||e==="tl"}
 function erste(id){var u=id&&DB[id]?DB[id][3]:{},k;for(k in u)return k;return"st"}
 function stp(e){return e==="g"||e==="ml"?"any":"0.5"}
@@ -378,7 +379,7 @@ us.forEach(function(u){h+="<option value=\""+u+"\""+(u===e?" selected":"")+">"+U
 h+="</select><select class=\"mxlm-gr\" name=\""+b+"[gr]\" aria-label=\"Größe\""+(fest(e)?" disabled":"")+">";[["","normal"],["k","klein"],["g","groß"]].forEach(function(x){h+="<option value=\""+x[0]+"\""+(x[0]===(it.gr||"")?" selected":"")+">"+x[1]+"</option>"});
 return h+"</select><span class=\"kc\"></span><input type=\"hidden\" name=\""+b+"[g]\" value=\""+g+"\"><input type=\"hidden\" name=\""+b+"[n]\" value=\""+esc(it.n)+"\"><input type=\"hidden\" name=\""+b+"[id]\" value=\""+esc(id)+"\"></li>"}
 function upd(box){var s=[0,0,0,0],oh=0,n=0;box.querySelectorAll(".mxlm-r").forEach(function(r){n++;var id=r.getAttribute("data-id"),m=r.querySelector("input[type=number]").value,e=r.querySelector("select").value,gs=r.querySelector(".mxlm-gr"),gr=gramm(id,m,e,gs&&!gs.disabled?gs.value:""),kc=r.querySelector(".kc");
-if(id&&DB[id]&&gr>0){var v=DB[id][4],i;for(i=0;i<4;i++)s[i]+=(v[i]||0)*gr/100;s[3]-=Math.min((v[3]||0),(v[4]||0))*gr/100;kc.textContent=Math.round((v[0]||0)*gr/100)+" kcal"+(e==="g"||e==="ml"?"":" · "+Math.round(gr)+" g")}else{oh++;kc.textContent=id&&DB[id]?"Menge fehlt":"ohne Nährwerte"}});
+if(id&&DB[id]&&gr>0){var v=DB[id][4],i;for(i=0;i<4;i++)s[i]+=(v[i]||0)*gr/100;s[3]-=Math.min((v[3]||0),(v[4]||0))*gr/100;var f=gr/100,kh=Math.max(0,(v[3]||0)-Math.min((v[3]||0),(v[4]||0)))*f;kc.textContent=Math.round((v[0]||0)*f)+" kcal"+(e==="g"||e==="ml"?"":" · "+Math.round(gr)+" g")+" · KH "+Math.round(kh*10)/10+" g · Eiweiß "+Math.round((v[1]||0)*f*10)/10+" g · Fett "+Math.round((v[2]||0)*f*10)/10+" g"}else{oh++;kc.textContent=id&&DB[id]?"Menge fehlt":"ohne Nährwerte"}});
 var o=box.querySelector(".mxlm-sum");if(o)o.textContent=n&&oh<n?("Diese Mahlzeit: "+Math.round(s[0])+" kcal · "+Math.round(s[1])+" g Eiweiß · "+Math.round(s[3])+" g Kohlenhydrate · "+Math.round(s[2])+" g Fett"+(oh?" ("+oh+" ohne Werte)":"")):""}
 function add(box,it){var l=box.querySelector(".mxlm-l");l.insertAdjacentHTML("beforeend",row(box.getAttribute("data-p"),it));upd(box);return l.lastElementChild}
 function post(f,cb){var d=new FormData(),k;for(k in f)d.append(k,f[k]);d.append("_ajax_nonce",C.n);fetch(C.u,{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){cb(j&&j.success?j.data:null,j&&!j.success?j.data:"")}).catch(function(){cb(null,"Keine Verbindung.")})}
