@@ -170,7 +170,7 @@ function mxes_html( $f, $s, $d ) {
 		$og = ''; foreach ( array( '' => 'Bitte wählen', 'w' => 'Frau', 'm' => 'Mann' ) as $k => $l ) { $og .= '<option value="' . $k . '"' . ( $k === $bd['g'] ? ' selected' : '' ) . '>' . $l . '</option>'; }
 		$oa = ''; foreach ( mxlm_aktiv() as $k => $l ) { $oa .= '<option value="' . (int) $k . '"' . ( (int) $k === (int) $bd['akt'] ? ' selected' : '' ) . '>' . esc_html( $l[0] ) . '</option>'; }
 		$of = ''; foreach ( mxlm_formen() as $k => $l ) { $of .= '<option value="' . esc_attr( $k ) . '"' . ( $k === $bd['form'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
-		$op = ''; foreach ( array( '' => 'Normal (1,5 g je kg)', 'kraft' => 'Krafttraining (2,0 g je kg)', 'sw' => 'Schwanger oder Stillzeit (1,8 g je kg)' ) as $k => $l ) { $op .= '<option value="' . $k . '"' . ( $k === $bd['pf'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
+		$op = ''; foreach ( array( '' => 'Nein', 'sw' => 'Ja' ) as $k => $l ) { $op .= '<option value="' . $k . '"' . ( $k === $bd['pf'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 		$ol = ''; foreach ( array( '' => 'Gewicht halten', 'ab' => 'Abnehmen (20 % weniger Energie)', 'auf' => 'Aufbauen (10 % mehr Energie)' ) as $k => $l ) { $ol .= '<option value="' . $k . '"' . ( $k === $bd['zl'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 		$ow = ''; foreach ( array( 0 => 'Nein', 1 => 'Ja, in den Wechseljahren oder danach' ) as $k => $l ) { $ow .= '<option value="' . $k . '"' . ( $k === (int) $bd['wj'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 		$bw = mxlm_bedarf( $s );
@@ -181,7 +181,7 @@ function mxes_html( $f, $s, $d ) {
 			. '<label><span>Gewicht</span><input type="number" inputmode="decimal" min="30" max="300" step="0.1" class="mxes-bk" value="' . esc_attr( $bd['kg'] ? (string) $bd['kg'] : '' ) . '" placeholder="kg"></label><label><span>Größe</span><input type="number" inputmode="numeric" min="120" max="230" class="mxes-bc" value="' . esc_attr( $bd['cm'] ? (string) $bd['cm'] : '' ) . '" placeholder="cm"></label>'
 			. '<label class="b"><span>Bewegung</span><select class="mxes-bt">' . $oa . '</select></label>'
 			. '<label class="b"><span>Ziel</span><select class="mxes-bl">' . $ol . '</select></label><label class="b"><span>Wechseljahre</span><select class="mxes-bw">' . $ow . '</select></label>'
-			. '<label class="b"><span>Eiweißbedarf</span><select class="mxes-bp">' . $op . '</select></label><label class="b"><span>Eigener Wert (g je kg, freiwillig)</span><input type="number" inputmode="decimal" min="0.8" max="3" step="0.1" class="mxes-bq" value="' . esc_attr( $bd['pk'] ? (string) $bd['pk'] : '' ) . '" placeholder="z. B. 1,5"></label></div>'
+			. '<label class="b"><span>Schwanger oder Stillzeit</span><select class="mxes-bp">' . $op . '</select></label><label class="b"><span>Eiweiß: eigener Wert (g je kg)</span><input type="number" inputmode="decimal" min="0.8" max="3" step="0.1" class="mxes-bq" value="' . esc_attr( $bd['pk'] ? (string) $bd['pk'] : '' ) . '" placeholder="z. B. 1,5"></label></div>'
 			. '<button type="button" class="mxes-b1 mxes-bsave" style="width:100%;margin-top:12px">Speichern</button><p class="mxk-small mxes-bm"></p>'
 			. '<div class="mxes-be">' . mxes_bedarf_text( $bw ) . '</div></div>';
 		$tabs['ich'] = array( '⚙️', 'Mein Bedarf' );
