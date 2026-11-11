@@ -497,6 +497,8 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  sh.querySelector(".mxdd-sb b").textContent=t.getAttribute("data-ti");if(ans)sh.querySelector("[data-s=ok]").hidden=true;
  var bx=sh.querySelector(".mxdd-in");bx.innerHTML=d.html;SH=sh;document.body.appendChild(sh);document.documentElement.classList.add("mxdd-lock");
  bx.querySelectorAll("script").forEach(function(sc){var c=document.createElement("script");c.text=sc.text;sc.parentNode.replaceChild(c,sc)});
+ bx.addEventListener("submit",function(e){var f=e.target;if(e.defaultPrevented||!f||!f.action||!window.FormData)return;e.preventDefault();var fd=new FormData(f),sb=e.submitter;if(sb&&sb.name)fd.append(sb.name,sb.value);var ti=sh.querySelector(".mxdd-sb b"),t0=ti.textContent;ti.textContent="Speichert …";
+ fetch(f.action,{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){ti.textContent=r.ok?"Gespeichert ✓":"Speichern hat nicht geklappt"}).catch(function(){ti.textContent="Speichern hat nicht geklappt"}).then(function(){setTimeout(function(){ti.textContent=t0},1800)})});
  function schliesse(){if(sh.parentNode)sh.parentNode.removeChild(sh);SH=null;document.documentElement.classList.remove("mxdd-lock")}
  function zu(){schliesse();post({action:"mxdl_status",n:N,i:id},function(x){if(x&&x.ok)fertig(t,1)})}
  if(ans){post({action:"mxdl_akt",n:N,w:"ansehen",i:id},function(){fertig(t,1)})}
