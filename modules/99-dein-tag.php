@@ -22,13 +22,13 @@ function mxdd_stil( $g ) {
 		'Logbuch' => array( '📓', '#5b4fb5' ), 'Beobachter' => array( '🎭', '#b5527a' ), 'Nachtlabor' => array( '🌌', '#2e4aa8' ), 'Relax' => array( '🌬', '#1f8fb5' ),
 		'Mentor Portal' => array( '🧭', '#7c4dff' ), '52 Wochen' => array( '📅', '#2f8f6e' ), 'Austausch & Beiträge' => array( '💬', '#3c8aa8' ), 'FLUX' => array( '🔮', '#8a4fd0' ),
 		'Buddy' => array( '🤝', '#c2578a' ), 'Zähler' => array( '🔢', '#c28a2b' ),
-		'Tagebuch' => array( '📓', '#5b4fb5' ), 'Logbuch ' => array( '📋', '#2f7fc4' ), 'Ernährung' => array( '🍽️', '#3f9a5a' ), 'Daily' => array( '✅', '#d08a1e' ), 'Zyklus' => array( '🌙', '#d6455d' ),
+		'Tagebuch' => array( '📓', '#5b4fb5' ), 'Logbuch ' => array( '📋', '#2f7fc4' ), 'Ernährung' => array( '🍽️', '#3f9a5a' ), 'Daily' => array( '☀️', '#d08a1e' ), 'Zyklus' => array( '🌙', '#d6455d' ),
 	);
 	return $m[ $g ] ?? array( '•', '#7c4dff' );
 }
 // Zeichen je Aufgabe nach Stichwort im Titel (damit nicht alle Kacheln eines Bereichs gleich aussehen), sonst das Zeichen des Bereichs
 function mxdd_icon( $t, $g ) {
-	$k = array( 'Meditation' => '🧘', 'Atem' => '🌬', 'Powermove' => '⚡', 'Reality' => '👁', 'Dankbar' => '🙏', 'Bewusst' => '✨', 'Traum' => '🌙', 'Klartraum' => '🌌', 'Luna' => '🌌', 'Alma' => '🦋', 'Wandel' => '🦋', 'Journal' => '✍️', 'Aspekt' => '🎭', 'Trigger' => '⚡', 'Stimmung' => '💭', 'Logbuch' => '📓', 'Lesen' => '📖', 'Beitrag' => '💬', 'Buddy' => '🤝', 'FLUX' => '🔮', 'Flux' => '🔮', 'Woche' => '📅', 'Ernährung' => '🥗', 'Essen' => '🥗', 'Zyklus' => '🌙', 'Entspannung' => '🌿', 'Hypnose' => '🌀', 'Vorsatz' => '🎯' );
+	$k = array( 'Meditation' => '🧘', 'Atem' => '🌬', 'Powermove' => '⚡', 'Reality' => '👁', 'Dankbar' => '🙏', 'Bewusst' => '✨', 'Traum' => '🌙', 'Klartraum' => '🌌', 'Luna' => '🌌', 'Alma' => '🦋', 'Wandel' => '🦋', 'Journal' => '✍️', 'Aspekt' => '🎭', 'Trigger' => '⚡', 'Stimmung' => '💭', 'Logbuch' => '📓', 'Lesen' => '📖', 'Beitrag' => '💬', 'Buddy' => '🤝', 'FLUX' => '🔮', 'Flux' => '🔮', 'Woche' => '📅', 'Ernährung' => '🥗', 'Essen' => '🥗', 'Zyklus' => '🌙', 'Entspannung' => '🌿', 'Hypnose' => '🌀', 'Vorsatz' => '🎯', 'Gesicht' => '💆', 'Squat' => '🧎', 'Intention' => '🌙', 'Tragende' => '💎', 'Satz' => '💎', 'Sätze' => '💎' );
 	foreach ( $k as $n => $i ) { if ( false !== mb_stripos( (string) $t, $n ) ) { return $i; } }
 	return mxdd_stil( $g )[0];
 }
@@ -225,7 +225,7 @@ function mxdd_html( $uid ) {
 	$ft = '<p class="mxdd-ft"><a href="' . esc_url( mxdl_url( array( 'alt' => 1 ) ) ) . '">Schritt für Schritt durchgehen (bisheriger Durchlauf)</a><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a></p>';
 	$tabs = '';
 	if ( function_exists( 'mxst_voll' ) && function_exists( 'mxst_html' ) && mxst_voll() ) {
-		$tabs = '<div class="mxdd-tabs"><button type="button" class="on" data-t="d">✅ Daily ToDo</button><button type="button" data-t="r">🧘 Ruhepol</button></div>';
+		$tabs = '<div class="mxdd-tabs"><button type="button" class="on" data-t="d">☀️ Daily ToDo</button><button type="button" data-t="r">🧘 Ruhepol</button></div>';
 	}
 	return mxdd_css() . '<div class="mxdd-w">' . $tabs . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $ft . '</div><div class="mxdd-rp" hidden></div></div>' . mxdd_js() . ( '' !== $tabs ? mxdd_tabs_js() : '' );
 }
