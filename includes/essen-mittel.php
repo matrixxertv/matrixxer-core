@@ -294,7 +294,7 @@ function mxes_css() {
 .mxtb .mxes details.mxlm-tag{margin-top:4px}
 .mxtb .mxes-sh{position:fixed;left:0;top:0;right:0;bottom:0;z-index:999999;background:rgba(20,12,50,.55);display:flex;align-items:flex-end;justify-content:center}
 .mxtb .mxes-sh[hidden]{display:none}
-.mxtb .mxes-shb{width:100%;max-width:520px;box-sizing:border-box;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px 22px;max-height:86vh;overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.25);color:#14112b}
+.mxtb .mxes-shb{width:100%;max-width:520px;box-sizing:border-box;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(120px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 -8px 30px rgba(0,0,0,.25);color:#14112b}
 .mxtb .mxes-sht{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
 .mxtb .mxes-shn{font-size:19px;color:#241457}
 .mxtb .mxes-shx{width:38px;height:38px;border-radius:50%!important;border:0!important;background:#f3eefe!important;color:#4b2fd0!important;font-size:22px;line-height:1;padding:0!important;cursor:pointer;box-shadow:none!important}
