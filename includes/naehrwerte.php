@@ -297,7 +297,7 @@ function mxlm_css() {
 .mxtb .mxlm-r>b{grid-column:1/5;grid-row:1;min-width:0;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere;color:#241457;padding-right:40px;min-height:30px;display:flex;align-items:center}
 .mxtb .mxlm-r .mxlm-x{position:absolute;right:8px;top:8px}
 .mxtb .mxlm-r .kc{grid-column:1/5;grid-row:3;line-height:1.4;font-size:12.5px;color:#5b34d1;font-weight:700}
-.mxtb .mxlm-r>select.mxlm-gr{grid-column:4;grid-row:3}
+.mxtb .mxlm-r>select.mxlm-gr{grid-column:3/5;grid-row:4}
 .mxtb .mxlm-r>select[disabled]{opacity:.45}
 .mxtb .mxlm-x{width:34px;height:34px;border-radius:50%!important;border:0!important;background:#efe9ff!important;color:#4b2fd0!important;font-size:20px;line-height:1;cursor:pointer;padding:0!important;justify-self:end;box-shadow:none!important}
 .mxtb .mxlm-s{width:40px;height:40px;border-radius:50%!important;border:0!important;background:#e6dcff!important;color:#3a2594!important;font-size:20px;font-weight:700;line-height:1;cursor:pointer;padding:0!important;box-shadow:none!important}
