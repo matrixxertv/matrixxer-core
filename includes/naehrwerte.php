@@ -347,6 +347,7 @@ function mxlm_css() {
 .mxtb .mxlm-fw{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:8px}@media (min-width:760px){.mxtb .mxlm-fw{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .mxtb .mxlm-gz{border-radius:14px;padding:10px 12px;margin:10px 0;background:#fdecec;border:1px solid #f3c6c6;font-size:13px}.mxtb .mxlm-gz summary{font-weight:700;cursor:pointer}.mxtb .mxlm-gz ul{margin:6px 0 0;padding:0;list-style:none}.mxtb .mxlm-gz li{margin:2px 0}.mxtb .mxlm-gz li span{font-weight:700}
 .mxtb .mxlm-fe{border-radius:14px;padding:10px 12px;background:#fff4e2;border:1px solid #f6e3c2}.mxtb .mxlm-fe.g{background:#f1ebff;border-color:#ded2fb}
+.mxtb .mxlm-fe>summary{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14.5px;font-weight:700;color:#241457;cursor:pointer}.mxtb .mxlm-fe[open]>summary{margin-bottom:6px}.mxtb .mxlm-fe>summary small{font-size:11.5px;font-weight:700;color:#6b6786;white-space:nowrap}
 .mxtb .mxlm-fe>b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14.5px;color:#241457;margin-bottom:6px}.mxtb .mxlm-fe>b small{font-size:11.5px;font-weight:700;color:#6b6786;white-space:nowrap}
 .mxtb .mxlm-fe ul{list-style:none!important;margin:0!important;padding:0!important}.mxtb .mxlm-fe li{display:grid;grid-template-columns:minmax(0,1fr) 70px 46px;gap:8px;align-items:center;padding:4px 0!important;margin:0!important;border-top:1px solid rgba(0,0,0,.06);font-size:13.5px;list-style:none!important}
 .mxtb .mxlm-fe li::before{content:none!important}.mxtb .mxlm-fe li i{display:block;height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden}.mxtb .mxlm-fe li i b{display:block;height:100%;border-radius:99px;background:#e0962a}.mxtb .mxlm-fe.g li i b{background:#7c4dff}
@@ -662,7 +663,7 @@ function mxlm_tag_html( $f, $s ) {
 		$liste = function ( $l, $titel, $kl ) {
 			usort( $l, function ( $a, $b ) { return $a[0] <=> $b[0]; } ); $o = '';
 			foreach ( $l as $z ) { $pz = (int) round( $z[0] ); $o .= '<li><span>' . esc_html( $z[1] ) . '</span><i><b style="width:' . max( 2, min( 100, $pz ) ) . '%"></b></i><em>' . ( 0 === $pz && $z[0] > 0 ? '&lt;1' : $pz ) . ' %</em></li>'; }
-			return '<div class="mxlm-fe ' . $kl . '"><b>' . $titel . '<small>' . ( $l ? count( $l ) . ' unter 75 %' : '' ) . '</small></b>' . ( $l ? '<ul>' . $o . '</ul>' : '<p>✓ Alles bei mindestens 75 %.</p>' ) . '</div>';
+			return '<details class="mxlm-fe ' . $kl . '"><summary>' . $titel . '<small>' . ( $l ? count( $l ) . ' unter 75 %' : '✓ alles ab 75 %' ) . '</small></summary>' . ( $l ? '<ul>' . $o . '</ul>' : '<p>✓ Alles bei mindestens 75 %.</p>' ) . '</details>';
 		};
 		$h .= '<h5 class="a">Was heute zu kurz kommt</h5><div class="mxlm-fw">' . $liste( $fehl_e, '🍽️ Nur aus dem Essen', 'e' ) . ( $mi ? $liste( $fehl_g, '💊 Mit Supplementen', 'g' ) : '' ) . '</div>';
 	}
