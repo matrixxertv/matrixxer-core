@@ -64,6 +64,11 @@ foreach ( array( array( '', '', 72.0 ), array( 'kraft', '', 96.0 ), array( 'sw',
 	$_POST = array( 'd' => $d, 'g' => 'w', 'alter' => '43', 'kg' => '48', 'cm' => '165', 'akt' => '2', 'form' => 'lowcarb', 'pf' => $e[0], 'pk' => $e[1] );
 	$r = mxes_bedarf_speichern(); $ok( $e[2] === $r['w']['pr'], 'Eiweißziel für ' . json_encode( $e ) . ' falsch: ' . $r['w']['pr'] );
 }
+// Geschlecht, Alter, Ziel
+$bx = function ( $o ) { return mxlm_bedarf( array( 'bd' => $o + array( 'g' => 'w', 'alter' => 43, 'kg' => 60, 'cm' => 165, 'akt' => 2, 'form' => 'normal' ) ) ); };
+$sf = function ( $o ) { return mxlm_stoffe_fuer( array( 'bd' => $o + array( 'g' => 'w', 'alter' => 43, 'kg' => 60, 'cm' => 165, 'akt' => 2, 'form' => 'normal' ) ) ); };
+$ok( 18 == $sf( array() )['fe'][2] && 10 == $sf( array( 'g' => 'm' ) )['fe'][2] && 10 == $sf( array( 'alter' => 55 ) )['fe'][2] && 1200 == $sf( array( 'wj' => 1 ) )['ca'][2], 'Eisen oder Calcium nach Geschlecht und Alter falsch' );
+$ok( $bx( array( 'zl' => 'ab' ) )['w']['en'] < $bx( array() )['w']['en'] && $bx( array( 'zl' => 'auf' ) )['w']['en'] > $bx( array() )['w']['en'] && 102.0 === $bx( array( 'alter' => 60 ) )['w']['pr'], 'Ziel oder Eiweiß ab 60 falsch' );
 // Grenzen: Natrium über USDA-, aber unter Berg-Grenze; Zink über beiden
 $gg = mxlm_tag_html( array( 'ern_m' => array( array( 'k' => 0, 'it' => array( array( 'id' => 'roggenbrot', 'm' => 450, 'e' => 'g' ) ) ) ) ), mxtb_set() );
 $ok( false !== strpos( $gg, 'laut USDA überschritten, laut Berg nicht' ) && false === strpos( $gg, 'Obergrenze' ), 'Grenz-Hinweis fehlt oder falsch formuliert' );

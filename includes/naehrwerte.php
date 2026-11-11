@@ -12,15 +12,15 @@ function mxlm_bereiche() { return array(); } // Nicki möchte feste Werte statt 
 function mxlm_stoffe() {
 	return array(
 		'en' => array( 'Energie', 'kcal', 2000, 'm', 1 ), 'pr' => array( 'Eiweiß', 'g', 50, 'm', 1 ), 'ft' => array( 'Fett', 'g', 70, 'm', 1 ), 'kh' => array( 'Kohlenhydrate', 'g', 260, 'm', 1 ),
-		'bs' => array( 'Ballaststoffe', 'g', 25, 'm', 1 ), 'zk' => array( 'davon Zucker', 'g', 90, 'm', 1 ), 'gf' => array( 'davon gesättigtes Fett', 'g', 20, 'm', 1 ),
-		'va' => array( 'Vitamin A', 'µg', 1000, 'v', 1 ), 'b1' => array( 'Vitamin B1', 'mg', 30, 'v', 1 ), 'b2' => array( 'Vitamin B2', 'mg', 2, 'v', 1 ), 'b3' => array( 'Niacin (B3)', 'mg', 20, 'v', 1 ),
-		'b5' => array( 'Pantothensäure (B5)', 'mg', 7, 'v', 1 ), 'b6' => array( 'Vitamin B6', 'mg', 3, 'v', 1 ), 'fo' => array( 'Folat', 'µg', 500, 'v', 1 ), 'bz' => array( 'Vitamin B12', 'µg', 300, 'v', 1 ),
-		'vc' => array( 'Vitamin C', 'mg', 300, 'v', 1 ), 'vd' => array( 'Vitamin D', 'µg', 200, 'v', 1 ), 've' => array( 'Vitamin E', 'mg', 20, 'v', 1 ), 'vk' => array( 'Vitamin K', 'µg', 200, 'v', 1 ),
-		'ca' => array( 'Calcium', 'mg', 800, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 500, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 2500, 's', 1 ),
-		'ph' => array( 'Phosphor', 'mg', 900, 's', 1 ), 'fe' => array( 'Eisen', 'mg', 14, 's', 1 ), 'zn' => array( 'Zink', 'mg', 20, 's', 1 ), 'cu' => array( 'Kupfer', 'mg', 1.5, 's', 1 ),
-		'mn' => array( 'Mangan', 'mg', 3.5, 's', 1 ), 'se' => array( 'Selen', 'µg', 150, 's', 1 ),
-		'bi' => array( 'Biotin', 'µg', 150, 'v', 1 ), 'jo' => array( 'Jod', 'µg', 200, 's', 1 ), 'cr' => array( 'Chrom', 'µg', 40, 's', 1 ), 'mo' => array( 'Molybdän', 'µg', 75, 's', 1 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 2000, 's', 1 ),
-		'ch' => array( 'Cholin', 'mg', 600, 'v', 0 ), 'al' => array( 'Alpha-Linolensäure (ALA)', 'g', 1.5, 'm', 0 ), 'o6' => array( 'Omega-6', 'g', 8, 'm', 0 ),
+		'bs' => array( 'Ballaststoffe', 'g', 30, 'm', 1 ), 'zk' => array( 'davon Zucker', 'g', 90, 'm', 1 ), 'gf' => array( 'davon gesättigtes Fett', 'g', 20, 'm', 1 ),
+		'va' => array( 'Vitamin A', 'µg', 1500, 'v', 1 ), 'b1' => array( 'Vitamin B1', 'mg', 50, 'v', 1 ), 'b2' => array( 'Vitamin B2', 'mg', 3, 'v', 1 ), 'b3' => array( 'Niacin (B3)', 'mg', 30, 'v', 1 ),
+		'b5' => array( 'Pantothensäure (B5)', 'mg', 10, 'v', 1 ), 'b6' => array( 'Vitamin B6', 'mg', 5, 'v', 1 ), 'fo' => array( 'Folat', 'µg', 600, 'v', 1 ), 'bz' => array( 'Vitamin B12', 'µg', 500, 'v', 1 ),
+		'vc' => array( 'Vitamin C', 'mg', 500, 'v', 1 ), 'vd' => array( 'Vitamin D', 'µg', 250, 'v', 1 ), 've' => array( 'Vitamin E', 'mg', 30, 'v', 1 ), 'vk' => array( 'Vitamin K', 'µg', 300, 'v', 1 ),
+		'ca' => array( 'Calcium', 'mg', 1000, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 600, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 3000, 's', 1 ),
+		'ph' => array( 'Phosphor', 'mg', 1200, 's', 1 ), 'fe' => array( 'Eisen', 'mg', 18, 's', 1 ), 'zn' => array( 'Zink', 'mg', 30, 's', 1 ), 'cu' => array( 'Kupfer', 'mg', 2, 's', 1 ),
+		'mn' => array( 'Mangan', 'mg', 5, 's', 1 ), 'se' => array( 'Selen', 'µg', 200, 's', 1 ),
+		'bi' => array( 'Biotin', 'µg', 300, 'v', 1 ), 'jo' => array( 'Jod', 'µg', 300, 's', 1 ), 'cr' => array( 'Chrom', 'µg', 50, 's', 1 ), 'mo' => array( 'Molybdän', 'µg', 100, 's', 1 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 3000, 's', 1 ),
+		'ch' => array( 'Cholin', 'mg', 800, 'v', 0 ), 'al' => array( 'Alpha-Linolensäure (ALA)', 'g', 2, 'm', 0 ), 'o6' => array( 'Omega-6', 'g', 10, 'm', 0 ),
 	);
 }
 // Grenzen je Stoff: array( Berg-Obergrenze, offizielle US-Grenze (IOM/NIH, tolerable Höchstmenge, bei Natrium der CDRR-Wert) ); null = keine. Nur Grenzen, die auch für Lebensmittel gelten.
@@ -43,7 +43,8 @@ function mxlm_bd( $s ) {
 	$alter = (int) ( $b['alter'] ?? 0 ); $kg = round( (float) ( $b['kg'] ?? 0 ), 1 ); $cm = (int) ( $b['cm'] ?? 0 );
 	return array( 'g' => in_array( $g, array( 'w', 'm' ), true ) ? $g : '', 'alter' => $alter >= 14 && $alter <= 110 ? $alter : 0, 'kg' => $kg >= 30 && $kg <= 300 ? $kg : 0, 'cm' => $cm >= 120 && $cm <= 230 ? $cm : 0,
 		'akt' => isset( mxlm_aktiv()[ $a ] ) ? $a : 2, 'form' => isset( mxlm_formen()[ $f ] ) ? $f : 'normal',
-		'pf' => in_array( (string) ( $b['pf'] ?? '' ), array( 'kraft', 'sw' ), true ) ? (string) $b['pf'] : '', 'pk' => round( (float) ( $b['pk'] ?? 0 ), 1 ) >= 0.8 && round( (float) ( $b['pk'] ?? 0 ), 1 ) <= 3.0 ? round( (float) $b['pk'], 1 ) : 0 );
+		'pf' => in_array( (string) ( $b['pf'] ?? '' ), array( 'kraft', 'sw' ), true ) ? (string) $b['pf'] : '', 'zl' => in_array( (string) ( $b['zl'] ?? '' ), array( 'ab', 'auf' ), true ) ? (string) $b['zl'] : '', 'wj' => ! empty( $b['wj'] ) ? 1 : 0,
+		'pk' => round( (float) ( $b['pk'] ?? 0 ), 1 ) >= 0.8 && round( (float) ( $b['pk'] ?? 0 ), 1 ) <= 3.0 ? round( (float) $b['pk'], 1 ) : 0 );
 }
 // Bedarf an Energie und Hauptnährstoffen als feste Tagesziele, nach Nickis Vorgabe vom 10.11.2026:
 // gerechnet für rund 70 kg und 2.000 kcal, Kohlenhydrate netto (ohne Ballaststoffe). Eiweiß wächst mit dem Körpergewicht, Fett mit der Energie.
@@ -53,13 +54,17 @@ function mxlm_bedarf( $s = null ) {
 	$b = mxlm_bd( $s ); $st = mxlm_stoffe();
 	$pers = $b['g'] && $b['alter'] && $b['kg'] && $b['cm'];
 	$kcal = 2000.0; $kg = $b['kg'] ? (float) $b['kg'] : 70.0;
-	if ( $pers ) { $kcal = ( 10 * $b['kg'] + 6.25 * $b['cm'] - 5 * $b['alter'] + ( 'm' === $b['g'] ? 5 : -161 ) ) * mxlm_aktiv()[ $b['akt'] ][1]; $kcal = max( 1200, min( 4500, round( $kcal / 10 ) * 10 ) ); }
+	if ( $pers ) { $kcal = ( 10 * $b['kg'] + 6.25 * $b['cm'] - 5 * $b['alter'] + ( 'm' === $b['g'] ? 5 : -161 ) ) * mxlm_aktiv()[ $b['akt'] ][1]; $kcal = max( 1200, min( 4500, round( $kcal / 10 ) * 10 ) ); if ( 'ab' === $b['zl'] ) { $kcal = max( 1200, round( $kcal * 0.8 / 10 ) * 10 ); } elseif ( 'auf' === $b['zl'] ) { $kcal = min( 4500, round( $kcal * 1.1 / 10 ) * 10 ); } }
 	// Kohlenhydrate netto höchstens (feste Obergrenze je Form), Eiweiß = Faktor mal Körpergewicht, Fett = der Rest der Energie.
 	$khm = array( 'normal' => 100, 'keto' => 20, 'lowcarb' => 50, 'mediterran' => 50, 'vegetarisch' => 50, 'vegan' => 50, 'carnivore' => 5 )[ $b['form'] ];
-	$fk = $b['pk'] ? (float) $b['pk'] : ( 'kraft' === $b['pf'] ? 2.0 : ( 'sw' === $b['pf'] ? 1.8 : 1.5 ) );
+	$fk = $b['pk'] ? (float) $b['pk'] : ( 'kraft' === $b['pf'] ? 2.0 : ( 'sw' === $b['pf'] ? 1.8 : 1.5 ) + ( $b['alter'] >= 60 ? 0.2 : 0.0 ) );
 	$pr = round( $fk * $kg );
 	$ber = array();
-	$w = array( 'en' => (float) $kcal, 'pr' => (float) $pr, 'ft' => (float) max( 20, round( ( $kcal - 4 * $pr - 4 * $khm ) / 9 ) ), 'kh' => (float) $khm, 'bs' => 'carnivore' === $b['form'] ? 0.0 : (float) $st['bs'][2], 'zk' => (float) min( $khm, 25 ), 'gf' => 0.0 );
+	$w = array( 'en' => (float) $kcal, 'pr' => (float) $pr, 'ft' => (float) max( 20, round( ( $kcal - 4 * $pr - 4 * $khm ) / 9 ) ), 'kh' => (float) $khm, 'bs' => 'carnivore' === $b['form'] ? 0.0 : (float) $st['bs'][2], 'zk' => (float) min( $khm, 30 ), 'gf' => 0.0 );
+	// Eisen und Calcium: Männer und Frauen nach den Wechseljahren (ab 51 oder angegeben) brauchen weniger Eisen, Frauen danach mehr Calcium (D-A-CH, NIH)
+	$nach = 'w' === $b['g'] && ( $b['wj'] || $b['alter'] >= 51 );
+	if ( 'm' === $b['g'] || $nach ) { $w['fe'] = 10.0; }
+	if ( $nach ) { $w['ca'] = 1200.0; }
 	return array( 'w' => $w, 'b' => $ber, 'max' => array( 'kh', 'zk', 'o6' ), 'fk' => $fk, 'pers' => (bool) $pers, 'form' => $b['form'], 'kg' => $kg );
 }
 // Hinweis, wofür gerechnet wird
@@ -625,7 +630,7 @@ function mxlm_tag_html( $f, $s ) {
 			}
 			$gr = mxlm_grenzen()[ $k ] ?? null;
 			if ( $gr && $x[4] && $v > 0 ) {
-				$ub = null !== $gr[0] && $v > $gr[0]; $uu = null !== $gr[1] && $v > $gr[1];
+				$ub = null !== $gr[0] && $v > max( $gr[0], (float) $x[2] ); $uu = null !== $gr[1] && $v > $gr[1];
 				if ( $ub && $uu ) { $grenz[] = array( $x[0], 'Grenze nach Berg und laut USDA überschritten' ); } elseif ( $uu ) { $grenz[] = array( $x[0], 'laut USDA überschritten, laut Berg nicht' ); } elseif ( $ub ) { $grenz[] = array( $x[0], 'Grenze nach Berg überschritten' ); }
 			}
 			if ( $v <= 0 && ( ! $x[4] || ! $sum ) ) { continue; }
