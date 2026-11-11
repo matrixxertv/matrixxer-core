@@ -186,7 +186,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 function mxdd_html( $uid ) {
 	delete_user_meta( $uid, 'mxdl_aktiv' );
 	$gr = mxht_gruppiert( $uid ); $tot = 0; $ok = 0;
-	foreach ( $gr as $l ) { foreach ( $l as $x ) { if ( 'g_satz' === ( $x['sid'] ?? '' ) && mxdd_hat_satzzaehler( $gr ) ) { continue; } $tot++; if ( mxdd_ok( $x, $uid ) ) { $ok++; } } }
+	foreach ( $gr as $l ) { foreach ( $l as $x ) { if ( 'st_heute' === ( $x['sid'] ?? '' ) || ( 'g_satz' === ( $x['sid'] ?? '' ) && mxdd_hat_satzzaehler( $gr ) ) ) { continue; } $tot++; if ( mxdd_ok( $x, $uid ) ) { $ok++; } } }
 	$nonce = wp_create_nonce( 'mxdl' ); $heute = function_exists( 'mxa_start_url' ) ? mxa_start_url() : mxco_url();
 	$wurzel = ' id="mxdd" data-az="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-n="' . esc_attr( $nonce ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-s="' . esc_url( mxdl_url() ) . '"';
 	if ( function_exists( 'mxtr_vtypen' ) && function_exists( 'mxtr_vorsatz_abend' ) ) {
@@ -202,7 +202,8 @@ function mxdd_html( $uid ) {
 	$ic = mxht_gruppen(); $h = '';
 	$teile = array();
 	foreach ( $gr as $g => $l ) {
-		$l = array_values( array_filter( $l, function ( $x ) use ( $gr ) { return ! ( 'g_satz' === ( $x['sid'] ?? '' ) && mxdd_hat_satzzaehler( $gr ) ); } ) );
+		$l = array_values( array_filter( $l, function ( $x ) use ( $gr ) { return 'st_heute' !== ( $x['sid'] ?? '' ) && ! ( 'g_satz' === ( $x['sid'] ?? '' ) && mxdd_hat_satzzaehler( $gr ) ); } ) );
+		if ( ! $l ) { continue; }
 		if ( 'Logbuch' !== $g ) { $teile[ $g ] = array( $l, '' ); continue; }
 		foreach ( $l as $x ) {
 			list( $tn, $pn ) = mxdd_lb_teil( $x ); $x['dteil'] = $tn;
