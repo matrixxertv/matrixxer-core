@@ -1118,7 +1118,7 @@ function mxtb_formular( $vh = '', $v = '' ) {
 	$p0 = isset( $_GET['p'] ) ? sanitize_key( wp_unslash( $_GET['p'] ) ) : '';
 	$kach[] = array( 'tag', '📓', 'Tagebuch', ! empty( $x['tx'] ) );
 	$log_hat = false; foreach ( $teile as $tz ) { foreach ( $tz as $zk1 => $z ) { if ( $z[1] && ! in_array( $zk1, array( 'ern', 'mittel' ), true ) ) { $log_hat = true; } } }
-	$kach[] = array( 'log', '📋', 'Logbuch', $log_hat );
+	$kach[] = array( 'log', '📋', 'Check In', $log_hat );
 	// Essen & Supplemente: eigene Kachel in der Leiste, eigener Bereich darunter
 	$espane = ''; $es_e = mxtb_ein( 'ernaehrung', $s ); $es_m = mxtb_ein( 'mittel', $s );
 	if ( $es_e || $es_m ) {

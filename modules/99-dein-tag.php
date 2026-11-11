@@ -112,11 +112,11 @@ function mxdd_slotchip( $zt ) {
 // Das Logbuch ist in eigene Bereiche aufgeteilt: je Bereich eine Überschrift, eine Farbe und die passende Ansicht im Logbuch
 function mxdd_lb_teil( $x ) {
 	$sid = (string) ( $x['sid'] ?? '' );
-	if ( 'lb_tagebuch' === $sid ) { return array( 'Tagebuch', 'tag' ); }
-	if ( 'lb_zyklus' === $sid ) { return array( 'Zyklus', 'zyklus' ); }
-	if ( 'lb_ernaehrung' === $sid ) { return array( 'Ernährung', 'essen' ); }
-	if ( 0 === strpos( $sid, 'dy_' ) ) { return array( 'Daily', 'daily' ); }
-	return array( 'Logbuch ', 'log' );
+	if ( 'lb_tagebuch' === $sid ) { return array( 'Logbuch', 'tag', 0 ); }
+	if ( 'lb_ernaehrung' === $sid ) { return array( 'Logbuch', 'essen', 2 ); }
+	if ( 'lb_zyklus' === $sid ) { return array( 'Logbuch', 'zyklus', 3 ); }
+	if ( 0 === strpos( $sid, 'dy_' ) ) { return array( 'Daily', 'daily', 0 ); }
+	return array( 'Logbuch', 'log', 1 );
 }
 // Eine Kachel
 function mxdd_kachel( $x, $uid, $jz ) {
@@ -206,13 +206,14 @@ function mxdd_html( $uid ) {
 		if ( ! $l ) { continue; }
 		if ( 'Logbuch' !== $g ) { $teile[ $g ] = array( $l, '' ); continue; }
 		foreach ( $l as $x ) {
-			list( $tn, $pn ) = mxdd_lb_teil( $x ); $x['dteil'] = $tn;
+			list( $tn, $pn, $rg ) = mxdd_lb_teil( $x ); $x['dteil'] = $tn; $x['rg'] = $rg; if ( 'log' === $pn ) { $x['t'] = 'Check In'; }
 			if ( function_exists( 'mxtb_url' ) ) { $x['u'] = mxtb_url( array( 'p' => $pn ) ); }
 			if ( ! isset( $teile[ $tn ] ) ) { $teile[ $tn ] = array( array(), $pn ); }
 			$teile[ $tn ][0][] = $x;
 		}
 	}
-	if ( isset( $teile['Tagebuch'] ) ) { $teile = array_merge( array_intersect_key( $teile, array_flip( array( 'Tagebuch', 'Logbuch ', 'Ernährung', 'Daily', 'Zyklus' ) ) ), array_diff_key( $teile, array_flip( array( 'Tagebuch', 'Logbuch ', 'Ernährung', 'Daily', 'Zyklus' ) ) ) ); }
+	if ( isset( $teile['Logbuch'] ) ) { usort( $teile['Logbuch'][0], function ( $a, $b ) { return (int) ( $a['rg'] ?? 0 ) - (int) ( $b['rg'] ?? 0 ); } ); }
+	if ( isset( $teile['Logbuch'], $teile['Daily'] ) ) { $teile = array_merge( array_intersect_key( $teile, array( 'Logbuch' => 1 ) ), array_diff_key( $teile, array( 'Logbuch' => 1 ) ) ); }
 	foreach ( $teile as $g => $tl ) {
 		$l = $tl[0]; $k = 0; $kach = '';
 		foreach ( $l as $x ) { if ( mxdd_ok( $x, $uid ) ) { $k++; } $kach .= mxdd_kachel( $x, $uid, $jz ); }
