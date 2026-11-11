@@ -582,7 +582,9 @@ function mxlm_mittel_summe( $f, $s ) {
 	foreach ( (array) ( $f['mi_z'] ?? array() ) as $zk => $l ) {
 		foreach ( (array) $l as $n ) {
 			$anz = (float) ( $f['mi_n'][ $zk ][ (string) $n ] ?? 1 );
-			foreach ( (array) ( $inh[ (string) $n ] ?? array() ) as $k => $v ) { if ( 'x' === $k || 'xu' === $k || 'eu' === $k ) { continue; } /* eigene Menge: nur Anzeige, kein Nährwert */ if ( 'epa' === $k || 'dha' === $k ) { $k = 'om'; } /* EPA und DHA zählen zusammen als Omega-3 */ $o[ $k ] = ( $o[ $k ] ?? 0 ) + (float) $v * $anz; }
+			$mi = (array) ( $inh[ (string) $n ] ?? array() );
+			if ( isset( $mi['epa'] ) || isset( $mi['dha'] ) ) { $mi['om'] = max( (float) ( $mi['om'] ?? 0 ), (float) ( $mi['epa'] ?? 0 ) + (float) ( $mi['dha'] ?? 0 ) ); unset( $mi['epa'], $mi['dha'] ); } /* EPA und DHA zählen zusammen als Omega-3; steht die Summe zusätzlich da, zählt sie nicht doppelt */
+			foreach ( $mi as $k => $v ) { if ( 'x' === $k || 'xu' === $k || 'eu' === $k ) { continue; } /* eigene Menge: nur Anzeige, kein Nährwert */ $o[ $k ] = ( $o[ $k ] ?? 0 ) + (float) $v * $anz; }
 		}
 	}
 
