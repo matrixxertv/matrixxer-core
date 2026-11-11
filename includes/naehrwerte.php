@@ -16,10 +16,10 @@ function mxlm_stoffe() {
 		'va' => array( 'Vitamin A', 'µg', 1500, 'v', 1 ), 'b1' => array( 'Vitamin B1', 'mg', 50, 'v', 1 ), 'b2' => array( 'Vitamin B2', 'mg', 3, 'v', 1 ), 'b3' => array( 'Niacin (B3)', 'mg', 30, 'v', 1 ),
 		'b5' => array( 'Pantothensäure (B5)', 'mg', 10, 'v', 1 ), 'b6' => array( 'Vitamin B6', 'mg', 5, 'v', 1 ), 'fo' => array( 'Folat', 'µg', 600, 'v', 1 ), 'bz' => array( 'Vitamin B12', 'µg', 500, 'v', 1 ),
 		'vc' => array( 'Vitamin C', 'mg', 500, 'v', 1 ), 'vd' => array( 'Vitamin D', 'µg', 250, 'v', 1 ), 've' => array( 'Vitamin E', 'mg', 30, 'v', 1 ), 'vk' => array( 'Vitamin K', 'µg', 300, 'v', 1 ),
-		'ca' => array( 'Calcium', 'mg', 1000, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 600, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 3000, 's', 1 ),
+		'ca' => array( 'Calcium', 'mg', 1000, 's', 1 ), 'mg' => array( 'Magnesium', 'mg', 600, 's', 1 ), 'kl' => array( 'Kalium', 'mg', 4700, 's', 1 ), 'na' => array( 'Natrium', 'mg', 1500, 's', 1 ),
 		'ph' => array( 'Phosphor', 'mg', 1200, 's', 1 ), 'fe' => array( 'Eisen', 'mg', 18, 's', 1 ), 'zn' => array( 'Zink', 'mg', 30, 's', 1 ), 'cu' => array( 'Kupfer', 'mg', 2, 's', 1 ),
 		'mn' => array( 'Mangan', 'mg', 5, 's', 1 ), 'se' => array( 'Selen', 'µg', 200, 's', 1 ),
-		'bi' => array( 'Biotin', 'µg', 300, 'v', 1 ), 'jo' => array( 'Jod', 'µg', 300, 's', 1 ), 'cr' => array( 'Chrom', 'µg', 50, 's', 1 ), 'mo' => array( 'Molybdän', 'µg', 100, 's', 1 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 3000, 's', 1 ),
+		'bi' => array( 'Biotin', 'µg', 300, 'v', 1 ), 'jo' => array( 'Jod', 'µg', 300, 's', 1 ), 'cr' => array( 'Chrom', 'µg', 50, 's', 1 ), 'mo' => array( 'Molybdän', 'µg', 100, 's', 1 ), 'om' => array( 'Omega-3 (EPA und DHA)', 'mg', 1500, 's', 1 ),
 		'ch' => array( 'Cholin', 'mg', 800, 'v', 0 ), 'al' => array( 'Alpha-Linolensäure (ALA)', 'g', 2, 'm', 0 ), 'o6' => array( 'Omega-6', 'g', 10, 'm', 0 ),
 	);
 }
