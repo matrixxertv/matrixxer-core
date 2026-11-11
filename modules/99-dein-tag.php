@@ -39,12 +39,18 @@ function mxdd_slotchip( $zt ) {
 function mxdd_kachel( $x, $uid, $jz ) {
 	list( $art, $knopf, $zs ) = mxdl_art( $x );
 	$art = 'fenster' === $art ? 'seite' : $art;
+	$sid = (string) ( $x['sid'] ?? '' ); $uu = (string) ( $x['u'] ?? '' );
+	if ( 'g_satz' === $sid && function_exists( 'mxen_satz_heute' ) ) { $art = 'satz'; $knopf = 'Ansehen'; }
+	elseif ( 'nl_a5' === $sid && function_exists( 'mxtr_vtypen' ) && function_exists( 'mxtr_vorsatz_abend' ) ) { $art = 'intention'; $knopf = 'Eintragen'; }
+	elseif ( function_exists( 'mxat_html' ) && false !== strpos( $uu, 'z=atem' ) && false !== strpos( $uu, 'ansicht=zaehler' ) ) { $art = 'atem'; $knopf = 'Starten'; }
 	$id = mxdl_id( $x ); $g = mxht_gz( $x ); $st = mxdd_stil( $g ); $ok = ! empty( $x['ok'] ); $dl = mxht_dl( $x, $uid );
 	$t = (string) $x['t']; $u = add_query_arg( 'dl', '1', (string) $x['u'] );
 	if ( 'plus_pr' === $art ) { $sub = '+1 · ' . (int) ( $x['zn'] ?? 0 ) . ' von ' . (int) ( $x['zg'] ?? 0 ); }
 	elseif ( 'plus_z' === $art ) { $sub = $knopf; }
 	elseif ( 'haken' === $art ) { $sub = 'Abhaken'; }
-	elseif ( 'journal' === $art ) { $sub = 'Eintragen'; }
+	elseif ( 'journal' === $art || 'intention' === $art ) { $sub = 'Eintragen'; }
+	elseif ( 'satz' === $art ) { $sub = 'Ansehen'; }
+	elseif ( 'atem' === $art ) { $sub = 'Starten'; }
 	else { $sub = mxdl_ansehen( $x ) ? 'Ansehen' : 'Öffnen'; }
 	$sub0 = 'nein' === $dl ? 'heute nicht' : ( 'sp' === $dl ? '↻ später' : $sub );
 	$at = ' data-art="' . esc_attr( $art ) . '" data-id="' . esc_attr( $id ) . '" data-u="' . esc_url( $u ) . '" data-ti="' . esc_attr( $t ) . '" data-sub0="' . esc_attr( $sub0 ) . '"'
@@ -52,6 +58,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	if ( 'plus_z' === $art && function_exists( 'mxz_c' ) && ( $cz = mxz_c( $zs ) ) ) {
 		$at .= ' data-z="' . esc_attr( $zs ) . '" data-zn="' . esc_attr( wp_create_nonce( 'mxz_plus' ) ) . '"' . ( 'minuten' === $cz['art'] ? ' data-zw="5"' : '' );
 	}
+	if ( 'satz' === $art ) { $at .= ' data-tx="' . esc_attr( mxen_satz_heute() ) . '"'; }
 	$chip = ! empty( $x['zt'] ) ? mxdd_slotchip( $x['zt'] ) : '';
 	return '<button type="button" class="mxdd-k' . ( $ok ? ' ok' : '' ) . ( ! $ok && '' !== $dl ? ' dim' : '' ) . ( ! $ok && $id === $jz ? ' jz' : '' ) . '" style="--c:' . esc_attr( $st[1] ) . '"' . $at . ' title="' . esc_attr( $t ) . '">'
 		. ( '' !== $chip ? '<em>' . esc_html( $chip ) . '</em>' : '' ) . '<span>' . esc_html( mxdd_icon( $t, $g ) ) . '</span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $ok ? '✓ erledigt' : $sub0 ) . '</small></button>';
@@ -63,6 +70,10 @@ function mxdd_html( $uid ) {
 	foreach ( $gr as $l ) { foreach ( $l as $x ) { $tot++; if ( ! empty( $x['ok'] ) ) { $ok++; } } }
 	$nonce = wp_create_nonce( 'mxdl' ); $heute = function_exists( 'mxa_start_url' ) ? mxa_start_url() : mxco_url();
 	$wurzel = ' id="mxdd" data-n="' . esc_attr( $nonce ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-s="' . esc_url( mxdl_url() ) . '"';
+	if ( function_exists( 'mxtr_vtypen' ) && function_exists( 'mxtr_vorsatz_abend' ) ) {
+		global $wpdb; $ab = mxtr_vorsatz_abend(); $vt = function_exists( 'mxtr_t' ) ? $wpdb->get_row( $wpdb->prepare( 'SELECT art, text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, $ab ) ) : null;
+		$wurzel .= ' data-vf="' . esc_attr( wp_json_encode( array( 'arten' => mxtr_vtypen(), 'art' => $vt ? (string) $vt->art : '', 'text' => $vt ? (string) $vt->text : '' ) ) ) . '"';
+	}
 	$set = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute' ) ) : mxco_url();
 	if ( ! $tot ) {
 		return mxdd_css() . '<div class="mxdd"' . $wurzel . '><div class="mxdd-top"><b>Dein Tag</b></div><p>Hier steht noch nichts für heute.</p><p class="mxdd-ft"><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a></p></div>';
@@ -97,6 +108,36 @@ add_action( 'wp_ajax_mxdd_plus', function () {
 	wp_send_json_success( array( 'ok' => $n >= (int) $x['zg'], 't' => (string) preg_replace( '/\(\d+ von/', '(' . (int) $n . ' von', (string) $x['t'], 1 ), 'n' => (int) $n, 'zg' => (int) $x['zg'] ) );
 } );
 
+// Ajax: Atem-Ansicht nachladen (Atemübung als Fenster, ohne die Seite zu verlassen)
+add_action( 'wp_ajax_mxdd_atem', function () {
+	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
+	if ( ! $uid || ! function_exists( 'mxat_html' ) ) { wp_send_json_error(); }
+	wp_send_json_success( array( 'atem' => mxat_html( $uid ) ) );
+} );
+// Ajax: tragenden Satz als gesagt abhaken
+add_action( 'wp_ajax_mxdd_satz', function () {
+	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
+	if ( ! $uid || ! function_exists( 'mxen_satz_heute' ) || ( function_exists( 'mxtf_ok' ) && ! mxtf_ok() ) ) { wp_send_json_error(); }
+	update_user_meta( $uid, 'mxen_satz_ok', current_time( 'Y-m-d' ) );
+	wp_send_json_success( array( 'ok' => true ) );
+} );
+// Ajax: Intention für die Nacht setzen (wie das Formular im Nachtlabor)
+add_action( 'wp_ajax_mxdd_vorsatz', function () {
+	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
+	if ( ! $uid || ! function_exists( 'mxtr_vtypen' ) || ! function_exists( 'mxtr_t' ) || ( function_exists( 'mxco_stand' ) && ! mxco_stand( $uid ) ) ) { wp_send_json_error(); }
+	global $wpdb; $tag = mxtr_vorsatz_abend();
+	$art = sanitize_key( wp_unslash( $_POST['vart'] ?? '' ) ); if ( ! isset( mxtr_vtypen()[ $art ] ) ) { wp_send_json_error( 'Bitte wähle, wofür die Intention ist.' ); }
+	$text = trim( sanitize_text_field( wp_unslash( $_POST['vtext'] ?? '' ) ) ); $text = function_exists( 'mxtr_len' ) ? mxtr_len( $text, 400 ) : mb_substr( $text, 0, 400 ); if ( '' === $text ) { wp_send_json_error( 'Bitte schreib deine Intention auf.' ); }
+	$id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
+	if ( $id ) { $wpdb->update( mxtr_t( 'vorsatz' ), array( 'art' => $art, 'text' => $text ), array( 'id' => $id ) ); }
+	else { $wpdb->insert( mxtr_t( 'vorsatz' ), array( 'user_id' => $uid, 'tag' => $tag, 'art' => $art, 'text' => $text, 'datum' => current_time( 'mysql' ) ) ); }
+	if ( function_exists( 'mxz_t' ) ) {
+		$z = mxz_t(); $da = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $z WHERE user_id=%d AND zaehler='einschlafen' AND tag=%s AND art='a' LIMIT 1", $uid, $tag ) );
+		if ( ! $da ) { $wpdb->insert( $z, array( 'user_id' => $uid, 'zaehler' => 'einschlafen', 'tag' => $tag, 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => 1 ) ); }
+	}
+	wp_send_json_success( array( 'ok' => true ) );
+} );
+
 function mxdd_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	return '<style>' . <<<'CSS'
@@ -117,7 +158,8 @@ function mxdd_css() {
 .mxdd .mxdd-k em{position:absolute;top:61px;left:7px;z-index:1;font-style:normal;font-size:10.5px;font-weight:700;line-height:1;padding:4px 8px;border-radius:99px;background:rgba(20,12,60,.6);color:#fff}
 .mxdd .mxdd-k::after{content:"▶";position:absolute;right:7px;bottom:4px;width:26px;height:26px;border-radius:50%;background:#e0b040;color:#241457;font-size:10px;line-height:26px;text-align:center}
 .mxdd .mxdd-k[data-art=haken]::after{content:"✓";font-size:14px;font-weight:800}.mxdd .mxdd-k[data-art=plus_pr]::after,.mxdd .mxdd-k[data-art=plus_z]::after{content:"+";font-size:18px;font-weight:800}.mxdd .mxdd-k[data-art=journal]::after{content:"✎";font-size:14px}
-.mxdd .mxdd-k.ok span{opacity:.55}.mxdd .mxdd-k.ok::after{content:"✓";background:#1a7a3d;color:#fff;font-size:15px;font-weight:800}
+.mxdd .mxdd-k.ok{background:#8b88a0;box-shadow:none}.mxdd .mxdd-k.ok b,.mxdd .mxdd-k.ok small{background:#8b88a0;color:#f1f0f6}.mxdd .mxdd-k.ok span{filter:grayscale(1);opacity:.45;background:linear-gradient(160deg,#a9a6bb,#8b88a0)}.mxdd .mxdd-k.ok em{background:rgba(60,56,90,.45)}
+.mxdd .mxdd-k.ok::after{content:"✓";width:32px;height:32px;right:6px;bottom:3px;border-radius:50%;background:#1a9a4a;color:#fff;font-size:18px;line-height:32px;font-weight:800;box-shadow:0 0 0 2px #fff}
 .mxdd .mxdd-k.jz{box-shadow:0 0 0 3px #e0b040}.mxdd .mxdd-k.dim{opacity:.6}.mxdd .mxdd-k.wait{pointer-events:none;opacity:.7}
 .mxdd-ft{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0;font-size:13.5px}.mxdd-ft a{color:#4b2fd0!important;font-weight:700;text-decoration:none!important}
 html.mxdd-lock,html.mxdd-lock body{overflow:hidden!important}
@@ -134,6 +176,11 @@ html.mxdd-lock,html.mxdd-lock body{overflow:hidden!important}
 .mxdd-jb label{display:block;margin:10px 0;font-size:14px;color:#4b2fd0}.mxdd-jb label input{margin-right:8px;transform:scale(1.2)}.mxdd-je{margin:0 0 8px;font-size:14px;font-weight:700;color:#b4234a}.mxdd-je[hidden]{display:none}
 .mxdd-ja{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mxdd-ja button{min-height:50px;border-radius:999px;border:2px solid #cdbfff;background:#fff;color:#4b2fd0;font:800 16px/1.2 inherit;cursor:pointer}.mxdd-ja button.p{background:linear-gradient(135deg,#7c4dff,#4b2fd0);border-color:transparent;color:#fff}
 @media(min-width:700px){.mxdd-jm{align-items:center}.mxdd-jb{border-radius:22px}}
+.mxdd-bh{display:flex;align-items:flex-start;gap:12px;margin:0 0 10px}.mxdd-bh>div{flex:1;min-width:0}.mxdd-bh b{display:block;margin:0;font-size:19px;line-height:1.25}.mxdd-bh small{display:block;margin-top:3px;color:#6a6585;font-size:14px}
+.mxdd-jb .mxdd-ok{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:3px solid #cdbfff;background:#fff;color:#7c4dff;font-size:26px;line-height:1;cursor:pointer;padding:0}.mxdd-jb .mxdd-ok:hover{background:#e8f7ec;border-color:#1a9a4a;color:#1a9a4a}
+.mxdd-satz{margin:6px 0 14px;font-size:22px;line-height:1.4;font-weight:700;color:#2a1670}.mxdd-jb select,.mxdd-jb input[type=text]{display:block;width:100%;margin:0 0 10px;padding:12px;border:2px solid #cdbfff;border-radius:14px;font:inherit;font-size:16px;background:#fff;color:#14112b}
+.mxdd-ao{position:fixed;inset:0;z-index:2147483002;background:#0b0720;overflow-y:auto;-webkit-overflow-scrolling:touch}.mxdd-ai{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 28px}
+.mxdd-ao .mxdd-ax{display:block;margin:0 0 10px auto;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:700;cursor:pointer}.mxdd-ao .mxdd-al{color:#fff;text-align:center;padding:60px 0;font-size:16px}
 CSS . '</style>';
 }
 
@@ -164,6 +211,23 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  function zu(){if(m.parentNode)m.parentNode.removeChild(m);document.documentElement.classList.remove("mxdd-lock")}
  m.addEventListener("click",function(e){if(e.target===m){zu();return}var b=e.target.closest?e.target.closest("[data-j]"):null;if(!b)return;if(b.getAttribute("data-j")==="zu"){zu();return}var tx=ta.value.trim();if(!tx){ta.focus();return}b.disabled=true;
  post({action:"mxdl_journal",n:N,i:t.getAttribute("data-id"),text:tx,geteilt:m.querySelector("input").checked?1:0},function(d){b.disabled=false;if(d){zu();fertig(t,1)}else{m.querySelector(".mxdd-je").hidden=false}})})}
+ function sheetBox(t,inner){var m=document.createElement("div");m.className="mxdd-jm";m.innerHTML='<div class="mxdd-jb"><div class="mxdd-bh"><div><b></b><small></small></div><button type="button" class="mxdd-ok" aria-label="Erledigt" hidden>✓</button></div><div class="mxdd-bd"></div><div class="mxdd-ja" style="margin-top:12px"><button type="button" data-j="zu" style="grid-column:1/-1">Schließen</button></div></div>';
+ m.querySelector("b").textContent=t.getAttribute("data-ti");document.body.appendChild(m);document.documentElement.classList.add("mxdd-lock");
+ var zu=function(){if(m.parentNode)m.parentNode.removeChild(m);document.documentElement.classList.remove("mxdd-lock")};
+ m.addEventListener("click",function(e){if(e.target===m||(e.target.closest&&e.target.closest("[data-j=zu]")))zu()});return {m:m,zu:zu,bd:m.querySelector(".mxdd-bd"),ok:m.querySelector(".mxdd-ok"),sm:m.querySelector("small")}}
+ function satz(t){if(document.querySelector(".mxdd-jm"))return;var b=sheetBox(t),p=document.createElement("p");p.className="mxdd-satz";p.textContent="„"+t.getAttribute("data-tx")+"“";b.bd.appendChild(p);b.sm.textContent="Mein tragender Satz";
+ if(!t.classList.contains("ok")){b.ok.hidden=false;b.ok.onclick=function(){b.ok.disabled=true;post({action:"mxdd_satz",n:N},function(d){b.ok.disabled=false;if(d){b.zu();fertig(t,1)}})}}}
+ function intention(t){if(document.querySelector(".mxdd-jm"))return;var cfg={};try{cfg=JSON.parse(R.getAttribute("data-vf")||"{}")}catch(x){}var b=sheetBox(t);b.sm.textContent="Für heute Nacht";
+ var sel=document.createElement("select"),o=document.createElement("option");o.value="";o.textContent="Wofür? Bitte wählen …";sel.appendChild(o);var ar=cfg.arten||{};for(var k in ar){if(ar.hasOwnProperty(k)){var op=document.createElement("option");op.value=k;op.textContent=ar[k];if(k===cfg.art)op.selected=true;sel.appendChild(op)}}
+ var tx=document.createElement("input");tx.type="text";tx.maxLength=400;tx.placeholder="Deine Intention in eigenen Worten";tx.value=cfg.text||"";var er=document.createElement("p");er.className="mxdd-je";er.hidden=true;
+ var sv=document.createElement("button");sv.type="button";sv.className="mxdd-sv";sv.textContent="Intention gesetzt";sv.style.cssText="display:block;width:100%;min-height:50px;border-radius:999px;border:0;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:800 16px/1.2 inherit;cursor:pointer";
+ b.bd.appendChild(sel);b.bd.appendChild(tx);b.bd.appendChild(er);b.bd.appendChild(sv);
+ sv.onclick=function(){if(!sel.value||!tx.value.trim()){er.textContent=!sel.value?"Bitte wähle, wofür die Intention ist.":"Bitte schreib deine Intention auf.";er.hidden=false;return}sv.disabled=true;
+ fetch(U,{method:"POST",body:fd({action:"mxdd_vorsatz",n:N,vart:sel.value,vtext:tx.value.trim()}),credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){sv.disabled=false;if(j&&j.success){cfg.art=sel.value;cfg.text=tx.value.trim();R.setAttribute("data-vf",JSON.stringify(cfg));b.zu();fertig(t,1)}else{er.textContent=(j&&j.data)||"Das hat leider nicht geklappt.";er.hidden=false}}).catch(function(){sv.disabled=false;er.textContent="Das hat leider nicht geklappt.";er.hidden=false})}}
+ function atem(t){if(document.querySelector(".mxdd-ao"))return;var u=t.getAttribute("data-u"),id=t.getAttribute("data-id"),ov=document.createElement("div"),byp=false;ov.className="mxdd-ao";ov.innerHTML='<div class="mxdd-ai"><button type="button" class="mxdd-ax">✕ Schließen</button><div class="mxdd-ab"><p class="mxdd-al">Lädt …</p></div></div>';document.body.appendChild(ov);document.documentElement.classList.add("mxdd-lock");var b=ov.querySelector(".mxdd-ab");
+ var zu=function(){var en=ov.querySelector("#mxat-ende");byp=true;try{if(en&&en.textContent==="Beenden")en.click();if(en)en.click()}catch(x){}byp=false;if(ov.parentNode)ov.parentNode.removeChild(ov);document.documentElement.classList.remove("mxdd-lock");setTimeout(function(){post({action:"mxdl_status",n:N,i:id},function(d){if(d&&d.ok)fertig(t,1)})},900)};
+ ov.addEventListener("click",function(e){var x=e.target;if(x.closest&&x.closest(".mxdd-ax")){zu();return}var en=x.closest?x.closest("#mxat-ende"):null;if(en&&!byp&&en.textContent!=="Beenden"){e.stopPropagation();e.preventDefault();zu()}},true);
+ post({action:"mxdd_atem",n:N},function(d){if(!d||!d.atem){zu();location.href=u;return}b.innerHTML=d.atem;b.querySelectorAll("script").forEach(function(sc){var c=document.createElement("script");c.text=sc.text;sc.parentNode.replaceChild(c,sc)})})}
  function seite(t){if(SH)return;var u=t.getAttribute("data-u"),id=t.getAttribute("data-id"),ans=t.getAttribute("data-v")==="1",done=0,timer=0;
  var sh=document.createElement("div");sh.className="mxdd-sh";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");
  sh.innerHTML='<div class="mxdd-sc"><div class="mxdd-sb"><button type="button" data-s="zu">‹ Zurück</button><b></b><button type="button" class="p" data-s="ok">✓ Fertig</button></div><div class="mxdd-sf"><p class="mxdd-sl">Lädt …</p></div></div>';
@@ -187,6 +251,9 @@ R.addEventListener("click",function(e){var n=e.target.closest?e.target.closest("
  else if(a==="plus_pr"){if(t.classList.contains("ok"))return;plusPr(t)}
  else if(a==="plus_z"){if(t.classList.contains("ok"))return;plusZ(t)}
  else if(a==="journal"){journal(t)}
+ else if(a==="satz"){satz(t)}
+ else if(a==="intention"){intention(t)}
+ else if(a==="atem"){atem(t)}
  else{seite(t)}});
 zaehl()})();
 JS . '</script>';
