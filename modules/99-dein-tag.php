@@ -22,6 +22,7 @@ function mxdd_stil( $g ) {
 		'Logbuch' => array( '📓', '#5b4fb5' ), 'Beobachter' => array( '🎭', '#b5527a' ), 'Nachtlabor' => array( '🌌', '#2e4aa8' ), 'Relax' => array( '🌬', '#1f8fb5' ),
 		'Mentor Portal' => array( '🧭', '#7c4dff' ), '52 Wochen' => array( '📅', '#2f8f6e' ), 'Austausch & Beiträge' => array( '💬', '#3c8aa8' ), 'FLUX' => array( '🔮', '#8a4fd0' ),
 		'Buddy' => array( '🤝', '#c2578a' ), 'Zähler' => array( '🔢', '#c28a2b' ),
+		'Tagebuch' => array( '📓', '#5b4fb5' ), 'Logbuch ' => array( '📋', '#2f7fc4' ), 'Ernährung' => array( '🍽️', '#3f9a5a' ), 'Daily' => array( '✅', '#d08a1e' ), 'Zyklus' => array( '🌙', '#d6455d' ),
 	);
 	return $m[ $g ] ?? array( '•', '#7c4dff' );
 }
@@ -108,6 +109,15 @@ function mxdd_slotchip( $zt ) {
 	$m = array( 'm' => '🌅 Morgens', 'mi' => '☀️ Mittags', 'a' => '🌙 Abends' );
 	return $m[ (string) $zt ] ?? '';
 }
+// Das Logbuch ist in eigene Bereiche aufgeteilt: je Bereich eine Überschrift, eine Farbe und die passende Ansicht im Logbuch
+function mxdd_lb_teil( $x ) {
+	$sid = (string) ( $x['sid'] ?? '' );
+	if ( 'lb_tagebuch' === $sid ) { return array( 'Tagebuch', 'tag' ); }
+	if ( 'lb_zyklus' === $sid ) { return array( 'Zyklus', 'zyklus' ); }
+	if ( 'lb_ernaehrung' === $sid ) { return array( 'Ernährung', 'essen' ); }
+	if ( 0 === strpos( $sid, 'dy_' ) ) { return array( 'Daily', 'daily' ); }
+	return array( 'Logbuch ', 'log' );
+}
 // Eine Kachel
 function mxdd_kachel( $x, $uid, $jz ) {
 	list( $art, $knopf, $zs ) = mxdl_art( $x );
@@ -126,7 +136,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	elseif ( in_array( $sid, array( 'nl_m1', 'nl_m2', 'nl_zeichen' ), true ) && function_exists( 'mxtr_seq_add' ) && function_exists( 'mxtr_t' ) ) { $art = 'eintrag'; $knopf = 'Eintragen'; }
 	elseif ( 'lb_zyklus' === $sid && function_exists( 'mxtb_set' ) && function_exists( 'mxtb_ein' ) ) { $art = 'zyklus'; $knopf = 'Eintragen'; }
 	elseif ( function_exists( 'mxat_html' ) && ( false !== strpos( $uu, 'ansicht=atmen' ) || ( false !== strpos( $uu, 'z=atem' ) && false !== strpos( $uu, 'ansicht=zaehler' ) ) ) ) { $art = 'atem'; $knopf = 'Starten'; }
-	$id = mxdl_id( $x ); $g = mxht_gz( $x ); $st = mxdd_stil( $g ); $ok = mxdd_ok( $x, $uid ); $dl = mxht_dl( $x, $uid );
+	$id = mxdl_id( $x ); $g = isset( $x['dteil'] ) ? $x['dteil'] : mxht_gz( $x ); $st = mxdd_stil( $g ); $ok = mxdd_ok( $x, $uid ); $dl = mxht_dl( $x, $uid );
 	$t = (string) $x['t']; $u = add_query_arg( 'dl', '1', (string) $x['u'] );
 	if ( 'plus_pr' === $art ) { $sub = '+1 · ' . (int) ( $x['zn'] ?? 0 ) . ' von ' . (int) ( $x['zg'] ?? 0 ); }
 	elseif ( 'plus_z' === $art ) { $sub = $knopf; }
@@ -190,11 +200,23 @@ function mxdd_html( $uid ) {
 	$p = function_exists( 'mxdl_plan' ) ? mxdl_plan( $uid ) : array( 'jetzt' => array() );
 	$jz = ! empty( $p['jetzt'][0] ) ? mxdl_id( $p['jetzt'][0] ) : '';
 	$ic = mxht_gruppen(); $h = '';
+	$teile = array();
 	foreach ( $gr as $g => $l ) {
-		$k = 0; $kach = '';
 		$l = array_values( array_filter( $l, function ( $x ) use ( $gr ) { return ! ( 'g_satz' === ( $x['sid'] ?? '' ) && mxdd_hat_satzzaehler( $gr ) ); } ) );
+		if ( 'Logbuch' !== $g ) { $teile[ $g ] = array( $l, '' ); continue; }
+		foreach ( $l as $x ) {
+			list( $tn, $pn ) = mxdd_lb_teil( $x ); $x['dteil'] = $tn;
+			if ( function_exists( 'mxtb_url' ) ) { $x['u'] = mxtb_url( array( 'p' => $pn ) ); }
+			if ( ! isset( $teile[ $tn ] ) ) { $teile[ $tn ] = array( array(), $pn ); }
+			$teile[ $tn ][0][] = $x;
+		}
+	}
+	if ( isset( $teile['Tagebuch'] ) ) { $teile = array_merge( array_intersect_key( $teile, array_flip( array( 'Tagebuch', 'Logbuch ', 'Ernährung', 'Daily', 'Zyklus' ) ) ), array_diff_key( $teile, array_flip( array( 'Tagebuch', 'Logbuch ', 'Ernährung', 'Daily', 'Zyklus' ) ) ) ); }
+	foreach ( $teile as $g => $tl ) {
+		$l = $tl[0]; $k = 0; $kach = '';
 		foreach ( $l as $x ) { if ( mxdd_ok( $x, $uid ) ) { $k++; } $kach .= mxdd_kachel( $x, $uid, $jz ); }
-		$h .= '<section class="mxdd-g"><h5>' . esc_html( ( $ic[ $g ] ?? mxdd_stil( $g )[0] ) . ' ' . $g ) . '<small>' . (int) $k . ' von ' . count( $l ) . '</small></h5><div class="mxdd-ug">' . $kach . '</div></section>';
+		$fa = mxdd_stil( $g )[1];
+		$h .= '<section class="mxdd-g" style="--mxc:' . esc_attr( $fa ) . '"><h5>' . esc_html( ( $ic[ $g ] ?? mxdd_stil( $g )[0] ) . ' ' . trim( $g ) ) . '<small>' . (int) $k . ' von ' . count( $l ) . '</small></h5><div class="mxdd-ug">' . $kach . '</div></section>';
 	}
 	$ende = add_query_arg( 'dlende', '1', $heute );
 	$top = '<div class="mxdd-top"><b>Dein Tag</b><span class="mxdd-n">' . (int) $ok . ' von ' . (int) $tot . ' erledigt</span><a class="mxdd-x" href="' . esc_url( $ende ) . '" data-g="' . esc_url( add_query_arg( 'dlende', '1', mxco_url() ) ) . '" onclick="var h=document.documentElement,b=document.body;if(window.innerWidth>860&amp;&amp;!h.classList.contains(\'mxapp\')&amp;&amp;!(b&amp;&amp;b.classList.contains(\'mxapp\'))){this.href=this.getAttribute(\'data-g\')}">Zur Übersicht</a></div>'
@@ -322,7 +344,7 @@ function mxdd_css() {
 .mxdd .mxdd-next{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0 0 4px;padding:12px 18px;border-radius:18px;border:0;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(75,47,208,.3)}
 .mxdd-next[hidden],.mxdd-fertig[hidden]{display:none}.mxdd-next small{font-size:12.5px;font-weight:700;color:#f3d27a}.mxdd-next span{max-width:100%;font-size:17px;font-weight:800;line-height:1.25}
 .mxdd-fertig{margin:0 0 4px;padding:12px 16px;border-radius:18px;background:#e8f7ec;color:#17692f;font-weight:800;text-align:center}
-.mxdd-g h5{display:flex;align-items:baseline;gap:8px;font-size:16px;margin:16px 0 8px;color:#2a1670}.mxdd-g h5 small{font-size:12.5px;font-weight:600;color:#6a6585}
+.mxdd-g h5{display:flex;align-items:baseline;gap:8px;font-size:16px;margin:16px 0 8px;color:var(--mxc,#2a1670);padding-left:10px;border-left:4px solid var(--mxc,#7c4dff)}.mxdd-g h5 small{font-size:12.5px;font-weight:600;color:#6a6585}
 .mxdd-ug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:640px){.mxdd-ug{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:960px){.mxdd-ug{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mxdd .mxdd-k{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;margin:0;padding:0;border:0;overflow:hidden;text-align:left;font-family:inherit;color:#fff;background:#241457;aspect-ratio:1/1.18;border-radius:18px;cursor:pointer;box-shadow:0 2px 8px rgba(36,20,87,.18);-webkit-tap-highlight-color:transparent;text-transform:none;letter-spacing:0}
