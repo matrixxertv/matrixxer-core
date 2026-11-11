@@ -67,7 +67,7 @@ function mxlm_stoffe_fuer( $s = null ) {
 function mxlm_reihe() {
 	return array( 'en', 'pr', 'ft', 'kh', 'bs', 'zk', 'gf', 'va', 'b1', 'b2', 'b3', 'b5', 'b6', 'fo', 'bz', 'vc', 'vd', 've', 'vk', 'ca', 'mg', 'kl', 'na', 'ph', 'fe', 'zn', 'cu', 'mn', 'se', 'om', 'bi', 'jo', 'cr', 'mo' ); // om: EPA + DHA aus der USDA-Liste; Biotin, Jod, Chrom und Molybdän: Richtwerte, Mittel aus mehreren Ländertabellen
 }
-function mxlm_einheiten() { return array( 'st' => 'Stück', 'sc' => 'Scheibe', 'bl' => 'Blatt', 'hv' => 'Handvoll', 'po' => 'Portion', 'gl' => 'Glas', 'g' => 'g', 'ml' => 'ml', 'el' => 'EL', 'tl' => 'TL' ); }
+function mxlm_einheiten() { return array( 'st' => 'Stück', 'sc' => 'Scheibe', 'bl' => 'Blatt', 'hv' => 'Handvoll', 'po' => 'Portion', 'ta' => 'Tasse', 'gl' => 'Glas', 'g' => 'g', 'ml' => 'ml', 'el' => 'EL', 'tl' => 'TL' ); }
 // Größe je Zeile: klein, normal, groß (gilt für Stück, Scheibe, Blatt, Handvoll, Portion, Glas; nicht für g, ml, EL, TL)
 function mxlm_groessen() { return array( '' => array( 'normal', 1.0 ), 'k' => array( 'klein', 0.7 ), 'g' => array( 'groß', 1.4 ) ); }
 // Übliche Einheiten, die in der erzeugten Liste fehlen (Gramm je Einheit). Die erste Einheit ist die Vorauswahl.
@@ -102,6 +102,16 @@ function mxlm_alle( $neu = false ) {
 	$ki = function_exists( 'get_option' ) ? get_option( 'mxlm_ki', array() ) : array();
 	foreach ( (array) $ki as $k => $e ) {
 		if ( ! isset( $a[ $k ] ) && is_array( $e ) && isset( $e[4] ) ) { $a[ $k ] = $e; }
+	}
+	// Getränke: Tasse und Glas statt Stück und Portion (auch bei Einträgen der KI)
+	foreach ( $a as $k => $e ) {
+		$nm = mb_strtolower( (string) $e[0] . ' ' . (string) $k );
+		if ( ! ( preg_match( '/(?<![a-zäöüß])(kaffee|cappuccino|latte|espresso|macchiato|cola|limonade|smoothie|shake|kakao|getränk|brühe|drink|tee|mineralwasser|wasser(?!melone|kastanie))/u', $nm ) || preg_match( '/(saft|schorle|milch|wein|bier|sekt|tee)(?![a-zäöüß])/u', $nm ) ) || preg_match( '/schokolade|joghurt|quark|käse|pudding|spinat|eis(?!tee)/u', $nm ) ) { continue; }
+		$u = (array) $e[3]; $tasse = (bool) preg_match( '/kaffee|cappuccino|latte|espresso|macchiato|tee|kakao|brühe/u', $nm );
+		if ( ! isset( $u['ta'] ) && $tasse ) { $u = array( 'ta' => ( preg_match( '/espresso/u', $nm ) ? 40 : 200 ) ) + $u; }
+		if ( ! isset( $u['gl'] ) ) { $u['gl'] = 250; }
+		unset( $u['st'] ); if ( ! $tasse ) { unset( $u['po'] ); }
+		$a[ $k ][3] = $tasse ? $u : array( 'gl' => $u['gl'] ) + $u;
 	}
 	// Geschnittenes: ein Stück ist ein Stück vom Ganzen, nicht die ganze Pizza oder der ganze Kuchen (auch bei Einträgen der KI)
 	foreach ( $a as $k => $e ) {
@@ -206,7 +216,7 @@ function mxlm_zeile_html( $p, $i, $it ) {
 	$a = mxlm_alle();
 	$id = (string) ( $it['id'] ?? '' );
 	$u = isset( $a[ $id ] ) ? array_keys( (array) $a[ $id ][3] ) : array();
-	$u = array_values( array_unique( array_merge( array( 'st' ), $u, array( 'po', 'g', 'ml', 'el', 'tl' ) ) ) );
+	$u = $u ? array_values( array_unique( array_merge( $u, array( 'g', 'ml', 'el', 'tl' ) ) ) ) : array( 'st', 'po', 'g', 'ml', 'el', 'tl' );
 	$e = in_array( (string) ( $it['e'] ?? '' ), $u, true ) ? (string) $it['e'] : ( isset( $a[ $id ] ) ? (string) ( array_keys( (array) $a[ $id ][3] )[0] ?? 'st' ) : 'st' );
 	$halb = in_array( $e, array( 'g', 'ml' ), true ) ? 'any' : '0.5';
 	$g = (string) ( $it['g'] ?? 'xs' );
@@ -352,12 +362,12 @@ function mxlm_js() {
 	return <<<'HTML'
 <script>(function(){if(window.mxLMi)return;window.mxLMi=1;
 var DB=window.mxLM||{},VL=window.mxVL||{},INH=window.mxINH||{},ST=window.mxST||{},C=window.mxLMc||{},N=0,
-UL={g:"g",ml:"ml",st:"Stück",sc:"Scheibe",bl:"Blatt",hv:"Handvoll",po:"Portion",gl:"Glas",el:"EL",tl:"TL"},UO=["st","sc","bl","hv","po","gl","g","ml","el","tl"],GF={"":1,k:0.7,g:1.4},
+UL={g:"g",ml:"ml",st:"Stück",sc:"Scheibe",bl:"Blatt",hv:"Handvoll",po:"Portion",ta:"Tasse",gl:"Glas",el:"EL",tl:"TL"},UO=["st","sc","bl","hv","po","ta","gl","g","ml","el","tl"],GF={"":1,k:0.7,g:1.4},
 GL={xp:"Protein",xk:"Gesunde Kohlenhydrate",xu:"Ungesunde Kohlenhydrate",xf:"Fett & Gemüse",xs:"Sonstiges"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 function norm(s){return String(s).toLowerCase().replace(/\s+/g," ").trim()}
 function find(n){n=norm(n);if(!n)return"";var k,a,i;for(k in DB){if(norm(DB[k][0])===n)return k}for(k in DB){a=DB[k][1]?String(DB[k][1]).split(","):[];for(i=0;i<a.length;i++){if(norm(a[i])===n)return k}}return""}
-function units(id){var u=id&&DB[id]?DB[id][3]:{};return UO.filter(function(k){return(k!=="sc"&&k!=="gl"&&k!=="bl"&&k!=="hv")||u[k]})}
+function units(id){var u=id&&DB[id]?DB[id][3]:{},no=!Object.keys(u).length;return UO.filter(function(k){return(k!=="sc"&&k!=="gl"&&k!=="bl"&&k!=="hv"&&k!=="ta"&&k!=="st"&&k!=="po")||u[k]||((k==="st"||k==="po")&&no)})}
 function fest(e){return e==="g"||e==="ml"||e==="el"||e==="tl"}
 function erste(id){var u=id&&DB[id]?DB[id][3]:{},k;for(k in u)return k;return"st"}
 function stp(e){return e==="g"||e==="ml"?"any":"0.5"}
@@ -435,7 +445,7 @@ function mxlm_ki_holen( $name ) {
 	$k = mxlm_slug( $name );
 	if ( '' === $k || ! function_exists( 'mxw_claude' ) ) { return ''; }
 	$ki = (array) get_option( 'mxlm_ki', array() );
-	if ( isset( $ki[ $k ] ) && ( ! is_array( $ki[ $k ] ) || count( (array) ( $ki[ $k ][4] ?? array() ) ) >= count( mxlm_reihe() ) ) ) { return is_array( $ki[ $k ] ) ? $k : ''; } // false = schon gefragt, kein Lebensmittel; ältere Einträge ohne die neuen Stoffe werden einmal neu nachgeschlagen
+	if ( isset( $ki[ $k ] ) && ( ! is_array( $ki[ $k ] ) || ( count( (array) ( $ki[ $k ][4] ?? array() ) ) >= count( mxlm_reihe() ) && isset( $ki[ $k ][5] ) ) ) ) { return is_array( $ki[ $k ] ) ? $k : ''; } // false = schon gefragt, kein Lebensmittel; ältere Einträge ohne die neuen Stoffe werden einmal neu nachgeschlagen
 	$uid = get_current_user_id();
 	$heute = gmdate( 'Y-m-d' );
 	$z = (array) get_user_meta( $uid, 'mxlm_kn', true );
@@ -447,7 +457,8 @@ function mxlm_ki_holen( $name ) {
 	foreach ( $r as $x ) { $felder[] = $x . ' = ' . $st[ $x ][0] . ' in ' . $st[ $x ][1]; }
 	$sys = "Du bist eine Nährwert-Datenbank. Du bekommst den Namen eines Lebensmittels oder Gerichts auf Deutsch und gibst die üblichen Durchschnittswerte je 100 g zurück (verzehrfertig, so wie man es normalerweise isst).\n"
 		. "Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach:\n"
-		. '{"ok":true,"name":"sauberer deutscher Name","gruppe":"xp|xk|xu|xf","stueck_g":Gramm eines Stücks oder null,"portion_g":Gramm einer üblichen Portion,"w":{' . implode( ',', array_map( function ( $x ) { return '"' . $x . '":Zahl'; }, $r ) ) . "}}\n"
+		. '{"ok":true,"name":"sauberer deutscher Name","gruppe":"xp|xk|xu|xf","stueck_g":Gramm eines Stücks oder null,"einheiten":{"Kürzel":Gramm},"portion_g":Gramm einer üblichen Portion,"w":{' . implode( ',', array_map( function ( $x ) { return '"' . $x . '":Zahl'; }, $r ) ) . "}}\n"
+		. "einheiten: 2 bis 4 passende Haushaltseinheiten für dieses Lebensmittel mit Gramm (bei Getränken gilt 1 ml = 1 g). Kürzel: st Stück (ein einzelnes Stück, zum Beispiel eine einzelne Pommes, ein Apfel), sc Scheibe, bl Blatt, hv Handvoll, po Portion, ta Tasse, gl Glas. Die erste Einheit ist die natürlichste für dieses Lebensmittel (Kaffee: ta, Pommes: st).\n"
 		. "stueck_g: bei Geschnittenem (Pizza, Kuchen, Torte, Quiche, Brot) das Gewicht EINES geschnittenen Stücks oder einer Scheibe, nie das Ganze.\n"
 		. "Gruppe: xp = vor allem Eiweiß, xk = gesunde Kohlenhydrate (Vollkorn, Obst, Kartoffeln, Hülsenfrüchte), xu = ungesunde Kohlenhydrate (Zucker, Weißmehl, Süßes, Frittiertes, Alkohol), xf = Fett oder Gemüse.\n"
 		. 'Felder in w: ' . implode( '; ', $felder ) . ". Gib für JEDES Feld eine Zahl an (üblicher Richtwert, 0 wenn nichts enthalten ist), nie null.\n"
@@ -476,12 +487,13 @@ function mxlm_ki_lesen( $out, $name ) {
 	}
 	if ( null === $w[0] ) { return null; }
 	$u = array();
-	if ( is_numeric( $j['stueck_g'] ?? null ) && (float) $j['stueck_g'] >= 1 && (float) $j['stueck_g'] <= 2000 ) { $u['st'] = (int) round( (float) $j['stueck_g'] ); }
-	$u['po'] = is_numeric( $j['portion_g'] ?? null ) && (float) $j['portion_g'] >= 1 && (float) $j['portion_g'] <= 2000 ? (int) round( (float) $j['portion_g'] ) : 100;
+	foreach ( (array) ( $j['einheiten'] ?? array() ) as $uk => $ug ) { if ( in_array( (string) $uk, array( 'st', 'sc', 'bl', 'hv', 'po', 'ta', 'gl' ), true ) && is_numeric( $ug ) && (float) $ug >= 1 && (float) $ug <= 2000 ) { $u[ (string) $uk ] = (int) round( (float) $ug ); } }
+	if ( ! isset( $u['st'] ) && is_numeric( $j['stueck_g'] ?? null ) && (float) $j['stueck_g'] >= 1 && (float) $j['stueck_g'] <= 2000 ) { $u['st'] = (int) round( (float) $j['stueck_g'] ); }
+	if ( ! isset( $u['po'] ) && ! isset( $u['ta'] ) && ! isset( $u['gl'] ) ) { $u['po'] = is_numeric( $j['portion_g'] ?? null ) && (float) $j['portion_g'] >= 1 && (float) $j['portion_g'] <= 2000 ? (int) round( (float) $j['portion_g'] ) : 100; }
 	$g = in_array( (string) ( $j['gruppe'] ?? '' ), array( 'xp', 'xk', 'xu', 'xf' ), true ) ? (string) $j['gruppe'] : 'xs';
 	$nm = mb_substr( trim( sanitize_text_field( (string) ( $j['name'] ?? '' ) ) ), 0, 60 );
 
-	return array( '' !== $nm ? $nm : $name, mxlm_norm( $name ) === mxlm_norm( $nm ) ? '' : str_replace( ',', ' ', $name ), $g, $u, $w );
+	return array( '' !== $nm ? $nm : $name, mxlm_norm( $name ) === mxlm_norm( $nm ) ? '' : str_replace( ',', ' ', $name ), $g, $u, $w, 2 );
 }
 
 // Inhaltsstoffe der abgehakten Mittel eines Tages
