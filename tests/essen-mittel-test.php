@@ -49,16 +49,24 @@ mxes_speichern(); mxtb_cache_leer( 1 );
 $x = mxtb_eintraege()[ $d ]['f'];
 $ok( ! isset( $x['ern_m'] ) && ! isset( $x['mi_z'] ) && ! isset( $x['mi_n'] ) && 'bleibt' === $x['dank'], 'Abgewähltes bleibt gespeichert' );
 // Mein Bedarf: ohne Angaben Standard, mit Angaben und Keto persönliche Werte mit Obergrenze für Kohlenhydrate
-$b0 = mxlm_bedarf( array() ); $ok( 2000.0 === $b0['w']['en'] && 88.0 === $b0['w']['pr'] && 128.0 === $b0['w']['ft'] && 100.0 === $b0['w']['kh'] && ! $b0['pers'], 'Standardbedarf (70 kg, 2.000 kcal) stimmt nicht mit der Vorgabe' );
-foreach ( array( 'keto' => array( 80.0, 156.0, 20.0 ), 'lowcarb' => array( 80.0, 156.0, 50.0 ), 'mediterran' => array( 80.0, 162.0, 50.0 ), 'vegetarisch' => array( 112.0, 162.0, 50.0 ), 'vegan' => array( 112.0, 162.0, 50.0 ), 'carnivore' => array( 80.0, 165.0, 5.0 ) ) as $fo => $soll ) {
+$b0 = mxlm_bedarf( array() ); $ok( 2000.0 === $b0['w']['en'] && 105.0 === $b0['w']['pr'] && 131.0 === $b0['w']['ft'] && 100.0 === $b0['w']['kh'] && ! $b0['pers'], 'Standardbedarf (70 kg, 2.000 kcal) stimmt nicht mit der Vorgabe' );
+foreach ( array( 'keto' => array( 105.0, 167.0, 20.0 ), 'lowcarb' => array( 105.0, 153.0, 50.0 ), 'mediterran' => array( 105.0, 153.0, 50.0 ), 'vegetarisch' => array( 105.0, 153.0, 50.0 ), 'vegan' => array( 105.0, 153.0, 50.0 ), 'carnivore' => array( 105.0, 173.0, 5.0 ) ) as $fo => $soll ) {
 	$bb = mxlm_bedarf( array( 'bd' => array( 'form' => $fo ) ) )['w']; $ok( $soll === array( $bb['pr'], $bb['ft'], $bb['kh'] ), 'Tagesziele für ' . $fo . ' stimmen nicht mit der Vorgabe: ' . json_encode( $bb ) );
 }
 $_POST = array( 'd' => $d, 'g' => 'w', 'alter' => '45', 'kg' => '65,0', 'cm' => '168', 'akt' => '2', 'form' => 'keto' );
 $r = mxes_bedarf_speichern(); $bd = mxtb_set()['bd'];
-$ok( 'w' === $bd['g'] && 45 === $bd['alter'] && 65.0 === (float) $bd['kg'] && 'keto' === $bd['form'] && 1840.0 === $r['w']['en'] && 20.0 === $r['w']['kh'] && 74.0 === $r['w']['pr'] && 144.0 === $r['w']['ft'] && $r['pers'] && 'Keto' === $r['name'] && false !== strpos( $r['note'], '65 kg und 1.840 kcal' ), 'Mein Bedarf wird falsch gespeichert oder gerechnet: ' . json_encode( $r['w'] ) );
+$ok( 'w' === $bd['g'] && 45 === $bd['alter'] && 65.0 === (float) $bd['kg'] && 'keto' === $bd['form'] && 1840.0 === $r['w']['en'] && 20.0 === $r['w']['kh'] && 98.0 === $r['w']['pr'] && 152.0 === $r['w']['ft'] && $r['pers'] && 'Keto' === $r['name'] && false !== strpos( $r['note'], '65 kg und 1.840 kcal' ), 'Mein Bedarf wird falsch gespeichert oder gerechnet: ' . json_encode( $r['w'] ) );
 $tt = mxlm_tag_html( array( 'ern_m' => array( array( 'k' => 0, 'it' => array( array( 'id' => 'roggenbrot', 'm' => 2, 'e' => 'sc' ) ) ) ) ), mxtb_set() );
 $ok( false !== strpos( $tt, 'höchstens 20 g' ) && false !== strpos( $tt, 'Kohlenhydrate (netto)' ) && false !== strpos( $tt, 'Gerechnet für 65 kg' ), 'Tabelle zeigt Obergrenze, netto oder Hinweis nicht' );
 $_POST = array( 'd' => $d, 'form' => 'unsinn', 'alter' => '999' ); mxes_bedarf_speichern(); $bd = mxtb_set()['bd']; $ok( 'normal' === $bd['form'] && 0 === $bd['alter'], 'Unsinnige Angaben werden übernommen' );
+// Eiweiß: 1,5 g je kg, Krafttraining 2,0, Schwanger/Stillzeit 1,8, eigener Wert gewinnt
+foreach ( array( array( '', '', 72.0 ), array( 'kraft', '', 96.0 ), array( 'sw', '', 86.0 ), array( 'kraft', '1,2', 58.0 ) ) as $e ) {
+	$_POST = array( 'd' => $d, 'g' => 'w', 'alter' => '43', 'kg' => '48', 'cm' => '165', 'akt' => '2', 'form' => 'lowcarb', 'pf' => $e[0], 'pk' => $e[1] );
+	$r = mxes_bedarf_speichern(); $ok( $e[2] === $r['w']['pr'], 'Eiweißziel für ' . json_encode( $e ) . ' falsch: ' . $r['w']['pr'] );
+}
+// Grenzen: Natrium über USDA-, aber unter Berg-Grenze; Zink über beiden
+$gg = mxlm_tag_html( array( 'ern_m' => array( array( 'k' => 0, 'it' => array( array( 'id' => 'roggenbrot', 'm' => 450, 'e' => 'g' ) ) ) ) ), mxtb_set() );
+$ok( false !== strpos( $gg, 'laut USDA überschritten, laut Berg nicht' ) && false === strpos( $gg, 'Obergrenze' ), 'Grenz-Hinweis fehlt oder falsch formuliert' );
 // Neuer Tag ohne Eingaben legt keinen leeren Eintrag an
 update_user_meta( 1, 'mxtb_e', array() ); mxtb_cache_leer( 1 );
 mxes_speichern(); mxtb_cache_leer( 1 );
