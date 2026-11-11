@@ -35,6 +35,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-11' => array(
+			array( 'neu', '<b>Dein Tag</b>: Die neue Tagesübersicht zeigt alles für heute in farbigen Bereichen. Aufgaben, Zähler, Tagebuch, Zyklus, Atemübungen und Einträge ins Nachtlabor machst du direkt auf einer Karte, ohne die Seite zu verlassen. Oben wechselst du zwischen Daily ToDo und Ruhepol.' ),
 			array( 'neu', '<b>Aufgaben heute</b>: „Tag durchgehen“ öffnet jetzt als Fenster über der Übersicht, und die Schritte wechseln ohne neue Seite.' ),
 		),
 		'2026-11-10' => array(
