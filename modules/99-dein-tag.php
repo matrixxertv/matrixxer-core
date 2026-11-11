@@ -31,6 +31,27 @@ function mxdd_icon( $t, $g ) {
 	foreach ( $k as $n => $i ) { if ( false !== mb_stripos( (string) $t, $n ) ) { return $i; } }
 	return mxdd_stil( $g )[0];
 }
+// Kurze Erklärung für die Karte (nur wo wir eine haben): feste Texte nach Stichwort, sonst ein Treffer aus der Übungs-Bibliothek von Ruhepol
+function mxdd_info( $x ) {
+	$t = mb_strtolower( preg_replace( '/\s*\(\d+ von \d+[^)]*\)\s*$/u', '', (string) ( $x['sl'] ?? $x['pr'] ?? $x['t'] ) ) . ' ' . (string) $x['t'] );
+	$k = array(
+		'powermove' => 'Eine kurze, schnelle Bewegung (etwa 30 Sekunden), die Stress im Körper abbaut. Mach einen Powermove und tippe danach auf +1.',
+		'nachtintention' => 'Wiederhole deine Intention für die Nacht tagsüber immer wieder, in Gedanken oder leise. Tippe jedes Mal +1.',
+		'tragende s' => 'Sag dir deinen tragenden Satz in Gedanken oder laut und spür kurz nach. Tippe jedes Mal +1.',
+		'reality' => 'Halte kurz inne, prüfe die Wirklichkeit (Hände, Text, Atem) und frag dich: Träume ich? Dann +1.',
+		'dankbar' => 'Halte kurz inne und merke, wofür du gerade dankbar bist. Tippe dann auf +1.',
+		'bewusst' => 'Hol dich kurz aus dem Autopiloten: Atem spüren, Körper spüren. Tippe dann +1.',
+		'meditation' => 'Setz dich hin, atme ruhig und lass die Gedanken ziehen. Trage danach die Minuten ein.',
+		'zyklus' => 'Trag ein, wo du in deinem Zyklus gerade bist. Es hilft dir, deine Muster zu erkennen.',
+		'tagebuch' => 'Schreib kurz auf, was dich heute beschäftigt hat. Ein paar Sätze reichen.',
+	);
+	foreach ( $k as $n => $i ) { if ( false !== mb_strpos( $t, $n ) ) { return $i; } }
+	if ( function_exists( 'mxsb_bib' ) ) {
+		$nm = trim( preg_replace( '/^(powermove( im sitzen)?|atemübung): /u', '', mb_strtolower( preg_replace( '/\s*\(\d+ von \d+[^)]*\)\s*$/u', '', (string) $x['t'] ) ) ) );
+		if ( '' !== $nm ) { foreach ( mxsb_bib() as $e ) { if ( isset( $e[1], $e[7] ) && is_array( $e[7] ) && $e[7] && false !== mb_strpos( mb_strtolower( (string) $e[1] ), $nm ) ) { return implode( ' ', array_slice( $e[7], 0, 3 ) ); } } }
+	}
+	return '';
+}
 function mxdd_slotchip( $zt ) {
 	$m = array( 'm' => '🌅 Morgens', 'mi' => '☀️ Mittags', 'a' => '🌙 Abends' );
 	return $m[ (string) $zt ] ?? '';
@@ -58,6 +79,10 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	if ( 'plus_z' === $art && function_exists( 'mxz_c' ) && ( $cz = mxz_c( $zs ) ) ) {
 		$at .= ' data-z="' . esc_attr( $zs ) . '" data-zn="' . esc_attr( wp_create_nonce( 'mxz_plus' ) ) . '"' . ( 'minuten' === $cz['art'] ? ' data-zw="5"' : '' );
 	}
+	if ( in_array( $art, array( 'haken', 'plus_pr', 'plus_z' ), true ) ) {
+		$in = mxdd_info( $x ); if ( '' !== $in ) { $at .= ' data-info="' . esc_attr( $in ) . '"'; }
+		if ( 'plus_pr' === $art ) { $at .= ' data-n="' . (int) ( $x['zn'] ?? 0 ) . '" data-g="' . (int) ( $x['zg'] ?? 0 ) . '"'; }
+	}
 	if ( 'atem' === $art && ! empty( $x['ue'] ) ) { $at .= ' data-ue="' . esc_attr( preg_replace( '/[^a-z0-9_]/i', '', (string) $x['ue'] ) ) . '"'; }
 	if ( 'satz' === $art ) { $at .= ' data-tx="' . esc_attr( mxen_satz_heute() ) . '"'; }
 	$chip = ! empty( $x['zt'] ) ? mxdd_slotchip( $x['zt'] ) : '';
@@ -70,7 +95,7 @@ function mxdd_html( $uid ) {
 	$gr = mxht_gruppiert( $uid ); $tot = 0; $ok = 0;
 	foreach ( $gr as $l ) { foreach ( $l as $x ) { $tot++; if ( ! empty( $x['ok'] ) ) { $ok++; } } }
 	$nonce = wp_create_nonce( 'mxdl' ); $heute = function_exists( 'mxa_start_url' ) ? mxa_start_url() : mxco_url();
-	$wurzel = ' id="mxdd" data-n="' . esc_attr( $nonce ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-s="' . esc_url( mxdl_url() ) . '"';
+	$wurzel = ' id="mxdd" data-az="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-n="' . esc_attr( $nonce ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-s="' . esc_url( mxdl_url() ) . '"';
 	if ( function_exists( 'mxtr_vtypen' ) && function_exists( 'mxtr_vorsatz_abend' ) ) {
 		global $wpdb; $ab = mxtr_vorsatz_abend(); $vt = function_exists( 'mxtr_t' ) ? $wpdb->get_row( $wpdb->prepare( 'SELECT art, text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, $ab ) ) : null;
 		$wurzel .= ' data-vf="' . esc_attr( wp_json_encode( array( 'arten' => mxtr_vtypen(), 'art' => $vt ? (string) $vt->art : '', 'text' => $vt ? (string) $vt->text : '' ) ) ) . '"';
@@ -123,7 +148,9 @@ add_action( 'wp_ajax_mxdd_seite', function () {
 	$q = array(); if ( ! empty( $p['query'] ) ) { parse_str( $p['query'], $q ); }
 	$ans = sanitize_key( (string) ( $q['ansicht'] ?? '' ) ); if ( '' === $ans ) { wp_send_json_error(); }
 	foreach ( $q as $k => $v ) { if ( is_string( $v ) ) { $_GET[ $k ] = $_REQUEST[ $k ] = wp_slash( $v ); } }
-	ob_start(); $x = apply_filters( 'mxco_ansicht', null, $ans, $uid ); ob_end_clean();
+	ob_start(); $x = apply_filters( 'mxco_ansicht', null, $ans, $uid );
+	if ( ! is_string( $x ) && function_exists( 'mxco_shortcode' ) ) { $x = mxco_shortcode(); } // Seiten wie Austausch/Lesen liefert die Community-Seite selbst
+	ob_end_clean();
 	if ( ! is_string( $x ) || '' === trim( $x ) ) { wp_send_json_error(); }
 	wp_send_json_success( array( 'html' => $x ) );
 } );
@@ -192,6 +219,10 @@ html.mxdd-lock,html.mxdd-lock body{overflow:hidden!important}
 .mxdd-bh{display:flex;align-items:flex-start;gap:12px;margin:0 0 10px}.mxdd-bh>div{flex:1;min-width:0}.mxdd-bh b{display:block;margin:0;font-size:19px;line-height:1.25}.mxdd-bh small{display:block;margin-top:3px;color:#6a6585;font-size:14px}
 .mxdd-jb .mxdd-ok{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:3px solid #cdbfff;background:#fff;color:#7c4dff;font-size:26px;line-height:1;cursor:pointer;padding:0}.mxdd-jb .mxdd-ok:hover{background:#e8f7ec;border-color:#1a9a4a;color:#1a9a4a}
 .mxdd-satz{margin:6px 0 14px;font-size:22px;line-height:1.4;font-weight:700;color:#2a1670}.mxdd-jb select,.mxdd-jb input[type=text]{display:block;width:100%;margin:0 0 10px;padding:12px;border:2px solid #cdbfff;border-radius:14px;font:inherit;font-size:16px;background:#fff;color:#14112b}
+.mxdd-info{margin:4px 0 14px;font-size:16px;line-height:1.5;color:#2b2650}.mxdd-zl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;margin:0 0 10px;padding:14px;border-radius:18px;background:#fff;border:2px solid #e3ddf7}
+.mxdd-zl .zn{font-size:34px;font-weight:800;color:#4b2fd0;line-height:1}.mxdd-zl .zn small{font-size:15px;font-weight:700;color:#6a6585;margin-left:6px}.mxdd-zl .zb{grid-column:1/-1;height:9px;border-radius:99px;background:#e0d9f7;overflow:hidden}.mxdd-zl .zb i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#c9a13b);transition:width .35s}
+.mxdd-zl .zp{min-width:84px;min-height:56px;border-radius:999px;border:0;background:linear-gradient(135deg,#e0b040,#c9a13b);color:#241457;font:800 22px/1 inherit;cursor:pointer;padding:0 18px}.mxdd-zl .zp:disabled{opacity:.6}.mxdd-zl.puls .zn{animation:mxddp .4s}@keyframes mxddp{50%{transform:scale(1.25)}}
+.mxdd-jb .mxdd-ok.on{background:#1a9a4a;border-color:#1a9a4a;color:#fff}
 .mxdd-in{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 40px;background:#f5f3fb}.mxdd-in img{max-width:100%;height:auto}
 .mxdd-ao{position:fixed;inset:0;z-index:2147483002;background:#0b0720;overflow-y:auto;-webkit-overflow-scrolling:touch}.mxdd-ai{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 28px}
 .mxdd-ao .mxdd-ax{display:block;margin:0 0 10px auto;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:700;cursor:pointer}.mxdd-ao .mxdd-al{color:#fff;text-align:center;padding:60px 0;font-size:16px}
@@ -216,9 +247,19 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  function fertig(t,v){t.classList.toggle("ok",!!v);t.setAttribute("data-ok",v?"1":"0");if(v){t.classList.remove("dim");if(t.getAttribute("data-art")==="haken")t.setAttribute("data-man","1")}sub(t,v?"✓ erledigt":(t.getAttribute("data-sub0")||""));zaehl()}
  function los(t,f){busy=1;t.classList.add("wait");f(function(){busy=0;t.classList.remove("wait")})}
  function toggle(t){var v=t.classList.contains("ok")?0:1;los(t,function(end){post({action:"mxdd_tk",n:N,i:t.getAttribute("data-id"),v:v},function(d){end();if(d)fertig(t,d.ok)})})}
- function plusPr(t){los(t,function(end){post({action:"mxdd_plus",n:N,i:t.getAttribute("data-id")},function(d){end();if(!d)return;var b=t.querySelector("b");if(b&&d.t)b.textContent=d.t;if(d.t){t.setAttribute("data-ti",d.t);t.title=d.t}t.setAttribute("data-sub0","+1 · "+d.n+" von "+d.zg);if(d.ok){fertig(t,1)}else{sub(t,t.getAttribute("data-sub0"));zaehl()}})})}
- function plusZ(t){los(t,function(end){var f=new FormData();f.append("mxz_fe","1");f.append("action","mxz_plus");f.append("z",t.getAttribute("data-z"));f.append("_wpnonce",t.getAttribute("data-zn"));f.append("art","a");var w=t.getAttribute("data-zw");if(w)f.append("wert",w);f.append("ajax","1");
- fetch(S,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success)throw 0;post({action:"mxdl_status",n:N,i:t.getAttribute("data-id")},function(d){end();if(!d)return;var b=t.querySelector("b");if(b&&d.t){b.textContent=d.t;t.setAttribute("data-ti",d.t);t.title=d.t}if(d.ok){fertig(t,1)}else{zaehl()}})}).catch(function(){end()})})}
+ function plusPr(t,cb){los(t,function(end){post({action:"mxdd_plus",n:N,i:t.getAttribute("data-id")},function(d){end();if(!d){if(cb)cb(null);return}var b=t.querySelector("b");if(b&&d.t)b.textContent=d.t;if(d.t){t.setAttribute("data-ti",d.t);t.title=d.t}t.setAttribute("data-n",d.n);t.setAttribute("data-sub0","+1 · "+d.n+" von "+d.zg);if(d.ok){fertig(t,1)}else{sub(t,t.getAttribute("data-sub0"));zaehl()}if(cb)cb({n:d.n,g:d.zg,ok:d.ok})})})}
+ function plusZ(t,cb){los(t,function(end){var f=new FormData();f.append("mxz_fe","1");f.append("action","mxz_plus");f.append("z",t.getAttribute("data-z"));f.append("_wpnonce",t.getAttribute("data-zn"));f.append("art","a");var w=t.getAttribute("data-zw");if(w)f.append("wert",w);f.append("ajax","1");
+ fetch(R.getAttribute("data-az"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success)throw 0;post({action:"mxdl_status",n:N,i:t.getAttribute("data-id")},function(d){end();if(!d){if(cb)cb(null);return}var b=t.querySelector("b");if(b&&d.t){b.textContent=d.t;t.setAttribute("data-ti",d.t);t.title=d.t}var m=/\((\d+) von (\d+)/.exec(d.t||"");if(d.ok){fertig(t,1)}else{zaehl()}if(cb)cb({n:m?+m[1]:(j.data&&j.data.heute),g:m?+m[2]:0,ok:!!d.ok})})}).catch(function(){end();if(cb)cb(null)})})}
+ function karte(t){if(document.querySelector(".mxdd-jm"))return;var a=t.getAttribute("data-art"),b=sheetBox(t),info=t.getAttribute("data-info")||"";b.sm.textContent=a==="haken"?"Abhaken":"Zähler";
+ if(info){var p=document.createElement("p");p.className="mxdd-info";p.textContent=info;b.bd.appendChild(p)}
+ var er=document.createElement("p");er.className="mxdd-je";er.hidden=true;er.textContent="Das hat leider nicht geklappt. Bitte noch einmal tippen.";
+ if(a!=="plus_z"){b.ok.hidden=false;b.ok.classList.toggle("on",t.classList.contains("ok"));b.ok.onclick=function(){var ok=t.classList.contains("ok");if(ok&&t.getAttribute("data-man")!=="1"&&a==="haken")return;b.ok.disabled=true;post({action:"mxdd_tk",n:N,i:t.getAttribute("data-id"),v:ok?0:1},function(d){b.ok.disabled=false;if(d){fertig(t,d.ok);if(d.ok)b.zu();else b.ok.classList.remove("on")}else er.hidden=false})}}
+ if(a!=="haken"){var m=/\((\d+) von (\d+)/.exec(t.getAttribute("data-ti")||""),n=+(t.getAttribute("data-n")||(m?m[1]:0)),g=+(t.getAttribute("data-g")||(m?m[2]:0)),mi=!!t.getAttribute("data-zw");
+ var z=document.createElement("div");z.className="mxdd-zl";z.innerHTML='<div class="zn"><span></span><small></small></div><button type="button" class="zp"></button><div class="zb"><i></i></div>';b.bd.appendChild(z);
+ var zn=z.querySelector(".zn span"),zg=z.querySelector(".zn small"),zi=z.querySelector(".zb i"),zp=z.querySelector(".zp");zp.textContent=mi?"+5 Min.":"+1";
+ var anz=function(){zn.textContent=n;zg.textContent=g?"von "+g+(mi?" Min.":""):"heute";zi.style.width=g?Math.min(100,Math.round(100*n/g))+"%":"0%"};anz();
+ zp.onclick=function(){zp.disabled=true;er.hidden=true;(a==="plus_pr"?plusPr:plusZ)(t,function(d){zp.disabled=false;if(!d){er.hidden=false;return}if(d.n!=null)n=+d.n;if(d.g)g=+d.g;anz();z.classList.remove("puls");void z.offsetWidth;z.classList.add("puls");if(d.ok&&mi===false&&g&&n>=g){setTimeout(b.zu,700)}})}}
+ b.bd.appendChild(er)}
  function journal(t){if(document.querySelector(".mxdd-jm"))return;var m=document.createElement("div");m.className="mxdd-jm";
  m.innerHTML='<div class="mxdd-jb"><b></b><textarea rows="6" maxlength="5000" placeholder="Dein Journaleintrag für heute …"></textarea><label><input type="checkbox"> Mit dem BaseCamp teilen</label><p class="mxdd-je" hidden>Das hat leider nicht geklappt. Bitte noch einmal tippen.</p><div class="mxdd-ja"><button type="button" data-j="zu">Abbrechen</button><button type="button" class="p" data-j="ok">Speichern</button></div></div>';
  m.querySelector("b").textContent=t.getAttribute("data-ti");document.body.appendChild(m);document.documentElement.classList.add("mxdd-lock");var ta=m.querySelector("textarea");setTimeout(function(){ta.focus()},60);
@@ -274,9 +315,7 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  post({action:"mxdd_tk",n:N,i:id,v:1},function(d){if(d){fertig(t,1);schliesse()}})})}
 R.addEventListener("click",function(e){var n=e.target.closest?e.target.closest(".mxdd-next"):null;if(n&&!n.hidden){var nt=byId(n.getAttribute("data-id"));if(nt)nt.click();return}
  var t=e.target.closest?e.target.closest(".mxdd-k"):null;if(!t||busy)return;var a=t.getAttribute("data-art");
- if(a==="haken"){if(t.classList.contains("ok")&&t.getAttribute("data-man")!=="1")return;toggle(t)}
- else if(a==="plus_pr"){if(t.classList.contains("ok"))return;plusPr(t)}
- else if(a==="plus_z"){if(t.classList.contains("ok"))return;plusZ(t)}
+ if(a==="haken"||a==="plus_pr"||a==="plus_z"){karte(t)}
  else if(a==="journal"){journal(t)}
  else if(a==="satz"){satz(t)}
  else if(a==="intention"){intention(t)}
