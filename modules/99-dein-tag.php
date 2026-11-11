@@ -35,6 +35,11 @@ function mxdd_icon( $t, $g ) {
 function mxdd_info( $x ) {
 	$t = mb_strtolower( preg_replace( '/\s*\(\d+ von \d+[^)]*\)\s*$/u', '', (string) ( $x['sl'] ?? $x['pr'] ?? $x['t'] ) ) . ' ' . (string) $x['t'] );
 	$k = array(
+		'still aufgewacht' => 'Beim Aufwachen nicht bewegen. 60 Sekunden lang fragen: Was war gerade? Das erste Bild oder Gefühl hältst du hier fest.',
+		'traum oder stichwort' => 'Schreib auf, was du noch weißt, auch nur ein Stichwort. „Nichts erinnert“ zählt auch.',
+		'traum eingetragen' => 'Schreib auf, was du noch weißt, auch nur ein Stichwort.',
+		'traumzeichen' => 'Ein Traumzeichen ist etwas, das in deinen Träumen immer wiederkommt. Tippe eins an oder schreib ein neues auf, wenn es heute aufgetaucht ist.',
+		'wecker' => 'Stell dir einen Wecker fürs Traumfenster oder notiere beim Aufwachen ein Stichwort. Hake ab, wenn du es gemacht hast.',
 		'powermove' => 'Eine kurze, schnelle Bewegung (etwa 30 Sekunden), die Stress im Körper abbaut. Mach einen Powermove und tippe danach auf +1.',
 		'nachtintention' => 'Wiederhole deine Intention tagsüber immer wieder, in Gedanken oder leise. Tippe jedes Mal +1.',
 		'tragende s' => 'Sag dir deinen tragenden Satz in Gedanken oder laut und spür kurz nach. Tippe jedes Mal +1.',
@@ -83,6 +88,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	$sid = (string) ( $x['sid'] ?? '' ); $uu = (string) ( $x['u'] ?? '' );
 	if ( 'g_satz' === $sid && function_exists( 'mxen_satz_heute' ) ) { $art = 'satz'; $knopf = 'Ansehen'; }
 	elseif ( 'nl_a5' === $sid && function_exists( 'mxtr_vtypen' ) && function_exists( 'mxtr_vorsatz_abend' ) ) { $art = 'intention'; $knopf = 'Eintragen'; }
+	elseif ( in_array( $sid, array( 'nl_m1', 'nl_m2', 'nl_zeichen' ), true ) && function_exists( 'mxtr_seq_add' ) && function_exists( 'mxtr_t' ) ) { $art = 'eintrag'; $knopf = 'Eintragen'; }
 	elseif ( 'lb_zyklus' === $sid && function_exists( 'mxtb_set' ) && function_exists( 'mxtb_ein' ) ) { $art = 'zyklus'; $knopf = 'Eintragen'; }
 	elseif ( function_exists( 'mxat_html' ) && ( false !== strpos( $uu, 'ansicht=atmen' ) || ( false !== strpos( $uu, 'z=atem' ) && false !== strpos( $uu, 'ansicht=zaehler' ) ) ) ) { $art = 'atem'; $knopf = 'Starten'; }
 	$id = mxdl_id( $x ); $g = mxht_gz( $x ); $st = mxdd_stil( $g ); $ok = ! empty( $x['ok'] ); $dl = mxht_dl( $x, $uid );
@@ -93,7 +99,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	elseif ( 'journal' === $art || 'intention' === $art ) { $sub = 'Eintragen'; }
 	elseif ( 'satz' === $art ) { $sub = 'Ansehen'; }
 	elseif ( 'atem' === $art ) { $sub = 'Starten'; }
-	elseif ( 'zyklus' === $art ) { $sub = 'Eintragen'; }
+	elseif ( 'zyklus' === $art || 'eintrag' === $art ) { $sub = 'Eintragen'; }
 	else { $sub = mxdl_ansehen( $x ) ? 'Ansehen' : 'Öffnen'; }
 	$sub0 = $sub; // „später“ und „heute nicht“ aus dem alten Durchlauf zählen hier nicht: offen bleibt offen (nicht ausgegraut)
 	$at = ' data-art="' . esc_attr( $art ) . '" data-id="' . esc_attr( $id ) . '" data-u="' . esc_url( $u ) . '" data-ti="' . esc_attr( $t ) . '" data-sub0="' . esc_attr( $sub0 ) . '"'
@@ -107,6 +113,12 @@ function mxdd_kachel( $x, $uid, $jz ) {
 		if ( 'plus_pr' === $art ) { $at .= ' data-n="' . (int) ( $x['zn'] ?? 0 ) . '" data-g="' . (int) ( $x['zg'] ?? 0 ) . '"'; }
 	}
 	if ( 'atem' === $art && ! empty( $x['ue'] ) ) { $at .= ' data-ue="' . esc_attr( preg_replace( '/[^a-z0-9_]/i', '', (string) $x['ue'] ) ) . '"'; }
+	if ( 'eintrag' === $art ) {
+		$at .= ' data-ek="' . esc_attr( substr( $sid, 3 ) ) . '"';
+		$in = mxdd_info( $x ); if ( '' !== $in ) { $at .= ' data-info="' . esc_attr( $in ) . '"'; }
+		if ( 'nl_zeichen' === $sid && function_exists( 'mxnl_zeichen' ) ) { $at .= ' data-zl="' . esc_attr( wp_json_encode( array_values( array_filter( array_map( function ( $z ) { return (string) ( $z['n'] ?? '' ); }, (array) mxnl_zeichen() ) ) ) ) ) . '"'; }
+	}
+	if ( in_array( $art, array( 'haken' ), true ) && 'nl_n1' === $sid ) { $in = mxdd_info( $x ); if ( '' !== $in && false === strpos( $at, 'data-info' ) ) { $at .= ' data-info="' . esc_attr( $in ) . '"'; } }
 	if ( 'zyklus' === $art ) { $at .= ' data-zy="' . esc_attr( wp_json_encode( mxdd_zyklus_daten() ) ) . '"'; }
 	if ( 'satz' === $art ) { $at .= ' data-tx="' . esc_attr( mxen_satz_heute() ) . '"'; }
 	$chip = ! empty( $x['zt'] ) ? mxdd_slotchip( $x['zt'] ) : '';
@@ -178,6 +190,23 @@ add_action( 'wp_ajax_mxdd_seite', function () {
 	if ( ! is_string( $x ) || '' === trim( $x ) ) { wp_send_json_error(); }
 	wp_send_json_success( array( 'html' => $x ) );
 } );
+// Ajax: Nachtlabor-Einträge direkt machen (Aufwach-Moment, Traum/Stichwort, Traumzeichen)
+add_action( 'wp_ajax_mxdd_eintrag', function () {
+	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
+	if ( ! $uid || ! function_exists( 'mxtr_seq_add' ) || ! function_exists( 'mxtr_t' ) || ( function_exists( 'mxco_stand' ) && ! mxco_stand( $uid ) ) ) { wp_send_json_error( 'Der Eintrag ist gerade nicht möglich.' ); }
+	if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid, 60 ) ) { wp_send_json_error( 'Zu viele Einträge in kurzer Zeit. Bitte kurz warten.' ); }
+	$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ); $tx = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ); $tx = function_exists( 'mxtr_len' ) ? mxtr_len( $tx, 5000 ) : mb_substr( $tx, 0, 5000 ); $tag = current_time( 'Y-m-d' );
+	if ( 'zeichen' === $k ) {
+		if ( '' === $tx ) { wp_send_json_error( 'Bitte schreib das Traumzeichen auf oder tippe eins an.' ); }
+		mxtr_seq_add( $uid, $tag, array( 'wann' => 'nacht', 'art' => 'tzeichen', 'text' => mb_substr( $tx, 0, 200 ) ) );
+	} elseif ( 'm1' === $k || 'm2' === $k ) {
+		if ( 'm2' === $k && '' === $tx ) { wp_send_json_error( 'Bitte schreib kurz auf, was du noch weißt.' ); }
+		if ( '' !== $tx ) { mxtr_seq_add( $uid, $tag, array( 'wann' => 'nacht', 'art' => 'traum', 'text' => $tx ) ); }
+		if ( 'm1' === $k && function_exists( 'mxnl_ticks_setzen' ) ) { mxnl_ticks_setzen( array( 'm1' ), array( 'm1' ) ); }
+	} else { wp_send_json_error(); }
+	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
+	wp_send_json_success( array( 'ok' => true ) );
+} );
 // Ajax: tragenden Satz als gesagt abhaken
 add_action( 'wp_ajax_mxdd_satz', function () {
 	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
@@ -248,6 +277,7 @@ html.mxdd-lock,html.mxdd-lock body{overflow:hidden!important}
 .mxdd-zl .zp{min-width:84px;min-height:56px;border-radius:999px;border:0;background:linear-gradient(135deg,#e0b040,#c9a13b);color:#241457;font:800 22px/1 inherit;cursor:pointer;padding:0 18px}.mxdd-zl .zp:disabled{opacity:.6}.mxdd-zl.puls .zn{animation:mxddp .4s}@keyframes mxddp{50%{transform:scale(1.25)}}
 .mxdd-jb .mxdd-ok.on{background:#1a9a4a;border-color:#1a9a4a;color:#fff}
 .mxdd-zg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}.mxdd-zq{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px 8px;border-radius:18px;border:2px solid #cdbfff;background:#fff;color:#2a1670;font:700 14px/1.2 inherit;cursor:pointer;text-align:center}.mxdd-zq i{font-style:normal;font-size:28px;line-height:1}.mxdd-zq em{display:none;position:absolute;top:6px;right:8px;font-style:normal;color:#1a9a4a;font-weight:800;font-size:18px}.mxdd-zq.da{background:#e8f7ec;border-color:#7fcf98}.mxdd-zq.da em{display:block}.mxdd-zq:disabled{opacity:.6}
+.mxdd-ch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.mxdd-ch button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid #cdbfff;background:#fff;color:#2a1670;font:700 15px/1 inherit;cursor:pointer}.mxdd-ch button.on{background:#7c4dff;border-color:#7c4dff;color:#fff}
 .mxdd-in{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 40px;background:#f5f3fb}.mxdd-in img{max-width:100%;height:auto}
 .mxdd-ao{position:fixed;inset:0;z-index:2147483002;background:#0b0720;overflow-y:auto;-webkit-overflow-scrolling:touch}.mxdd-ai{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 28px}
 .mxdd-ao .mxdd-ax{display:block;margin:0 0 10px auto;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:700;cursor:pointer}.mxdd-ao .mxdd-al{color:#fff;text-align:center;padding:60px 0;font-size:16px}
@@ -311,6 +341,16 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  (cfg.b||[]).forEach(function(x){var bt=document.createElement("button");bt.type="button";bt.className="mxdd-zq"+(x.da?" da":"");bt.innerHTML='<i></i><span></span><em>✓</em>';bt.querySelector("i").textContent=x.i;bt.querySelector("span").textContent=x.t;
  bt.onclick=function(){bt.disabled=true;er.hidden=true;fetch(U,{method:"POST",body:fd({action:"mxtb_zyk_jetzt",_ajax_nonce:cfg.n,zq:x.k,d:cfg.d}),credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){bt.disabled=false;if(j&&j.success){bt.classList.toggle("da");if(bt.classList.contains("da")){post({action:"mxdd_tk",n:N,i:t.getAttribute("data-id"),v:1},function(d){if(d)fertig(t,1)})}}else{er.textContent=(j&&j.data)||"Das hat leider nicht geklappt.";er.hidden=false}}).catch(function(){bt.disabled=false;er.textContent="Das hat leider nicht geklappt.";er.hidden=false})};g.appendChild(bt)});
  b.bd.appendChild(g);b.bd.appendChild(er);b.ok.hidden=false;b.ok.classList.toggle("on",t.classList.contains("ok"));b.ok.onclick=function(){post({action:"mxdd_tk",n:N,i:t.getAttribute("data-id"),v:1},function(d){if(d){fertig(t,1);b.zu()}})}}
+ function eintrag(t){if(document.querySelector(".mxdd-jm"))return;var k=t.getAttribute("data-ek"),b=sheetBox(t),info=t.getAttribute("data-info")||"";b.sm.textContent="Heute eintragen";
+ if(info){var p=document.createElement("p");p.className="mxdd-info";p.textContent=info;b.bd.appendChild(p)}
+ var zl=[];try{zl=JSON.parse(t.getAttribute("data-zl")||"[]")}catch(x){}var ta=document.createElement(k==="zeichen"?"input":"textarea");
+ if(k==="zeichen"){ta.type="text";ta.maxLength=200;ta.placeholder="Traumzeichen, z. B. Wasser, Treppe";if(zl.length){var ch=document.createElement("div");ch.className="mxdd-ch";zl.forEach(function(n){var c=document.createElement("button");c.type="button";c.textContent=n;c.onclick=function(){ta.value=n;ch.querySelectorAll("button").forEach(function(y){y.classList.toggle("on",y===c)})};ch.appendChild(c)});b.bd.appendChild(ch)}}
+ else{ta.rows=5;ta.maxLength=5000;ta.placeholder=k==="m1"?"Was war gerade? (Stichwort, optional)":"Traum oder Stichwort …"}
+ ta.style.cssText="display:block;width:100%;margin:0 0 10px;padding:12px;border:2px solid #cdbfff;border-radius:14px;font:inherit;font-size:16px;line-height:1.4;background:#fff;color:#14112b;box-sizing:border-box";
+ var er=document.createElement("p");er.className="mxdd-je";er.hidden=true;var sv=document.createElement("button");sv.type="button";sv.textContent=k==="m1"?"Gemacht, eintragen":"Eintragen";sv.style.cssText="display:block;width:100%;min-height:50px;border-radius:999px;border:0;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:800 16px/1.2 inherit;cursor:pointer";
+ b.bd.appendChild(ta);b.bd.appendChild(er);b.bd.appendChild(sv);setTimeout(function(){try{ta.focus()}catch(x){}},80);
+ sv.onclick=function(){if(k!=="m1"&&!ta.value.trim()){er.textContent=k==="zeichen"?"Bitte schreib das Traumzeichen auf oder tippe eins an.":"Bitte schreib kurz auf, was du noch weißt.";er.hidden=false;return}sv.disabled=true;er.hidden=true;
+ fetch(U,{method:"POST",body:fd({action:"mxdd_eintrag",n:N,k:k,text:ta.value.trim()}),credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){sv.disabled=false;if(j&&j.success){b.zu();fertig(t,1);if(k==="m1"||k==="m2"){var m2=byId("nl_m2");if(m2&&ta.value.trim())fertig(m2,1)}}else{er.textContent=(j&&j.data)||"Das hat leider nicht geklappt.";er.hidden=false}}).catch(function(){sv.disabled=false;er.textContent="Das hat leider nicht geklappt.";er.hidden=false})}}
  function atem(t){if(document.querySelector(".mxdd-ao"))return;var u=t.getAttribute("data-u"),id=t.getAttribute("data-id"),ov=document.createElement("div"),byp=false;ov.className="mxdd-ao";ov.innerHTML='<div class="mxdd-ai"><button type="button" class="mxdd-ax">✕ Schließen</button><div class="mxdd-ab"><p class="mxdd-al">Lädt …</p></div></div>';document.body.appendChild(ov);document.documentElement.classList.add("mxdd-lock");var b=ov.querySelector(".mxdd-ab");
  var zu=function(){var en=ov.querySelector("#mxat-ende");byp=true;try{if(en&&en.textContent==="Beenden")en.click();if(en)en.click()}catch(x){}byp=false;if(ov.parentNode)ov.parentNode.removeChild(ov);document.documentElement.classList.remove("mxdd-lock");setTimeout(function(){post({action:"mxdl_status",n:N,i:id},function(d){if(d&&d.ok)fertig(t,1)})},900)};
  ov.addEventListener("click",function(e){var x=e.target;if(x.closest&&x.closest(".mxdd-ax")){zu();return}var en=x.closest?x.closest("#mxat-ende"):null;if(en&&!byp&&en.textContent!=="Beenden"){e.stopPropagation();e.preventDefault();zu()}},true);
@@ -351,6 +391,7 @@ R.addEventListener("click",function(e){var n=e.target.closest?e.target.closest("
  else if(a==="journal"){journal(t)}
  else if(a==="satz"){satz(t)}
  else if(a==="zyklus"){zyklus(t)}
+ else if(a==="eintrag"){eintrag(t)}
  else if(a==="intention"){intention(t)}
  else if(a==="atem"){atem(t)}
  else{seite(t)}});
