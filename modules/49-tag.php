@@ -78,6 +78,7 @@ function mxtg_schritte( $uid ) {
 	if ( function_exists( 'mxtr_t' ) ) { $n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) ); $s[] = array( 'Traum eingetragen', $n > 0, mxco_url( array( 'ansicht' => 'traum' ) ), 'Traum' ); }
 	if ( function_exists( 'mxco_t' ) ) { $n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) ); $s[] = array( 'Wochen-Journal geschrieben', $n > 0, mxco_url( array( 'ansicht' => 'woche' ) ), 'Journal' );
 		$b = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s AND geteilt=1', $uid, $heute ) ) + (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'antwort' ) . ' WHERE user_id=%d AND DATE(datum)=%s', $uid, $heute ) );
+		if ( function_exists( 'mxax_t' ) ) { $b += (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxax_t( 'post' ) . ' WHERE user_id=%d AND DATE(datum)=%s AND geloescht IS NULL', $uid, $heute ) ); }
 		$s[] = array( 'Beitrag geschrieben', $b > 0, mxco_url( array( 'ansicht' => 'woche' ) ), 'Beitrag', 1 ); }
 	return $s;
 }

@@ -110,7 +110,7 @@ function mxht_items_roh( $uid ) {
 					$skip = array_merge( $skip, $al[ $sl ][2] );
 					if ( 'reality' === $sl ) { continue; } // steht schon im Tagesritual (Reality Check gemacht)
 					$rxda[ $sl ] = 1;
-					$o[] = array( 'g' => 'Daily', 'gz' => in_array( $sl, array( 'atem', 'meditation' ), true ) ? 'Relax' : 'Zähler', 'sid' => 'dy_' . substr( md5( $w['name'] ), 0, 6 ), 'sl' => $w['name'], 't' => $w['name'] . ( $w['g'] > 0 ? ' (' . (int) $w['n'] . ' von ' . (int) $w['g'] . ( $w['min'] ? ' Min.' : '' ) . ')' : '' ), 'ok' => $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0, 'u' => function_exists( 'mxco_url' ) && mxz_c( $sl ) ? mxco_url( array( 'ansicht' => 'zaehler', 'z' => $sl ) ) : $u, 'k' => '', 'z' => $sl, 'zn' => (int) $w['n'], 'zg' => (int) $w['g'] );
+					$o[] = array( 'g' => 'Daily', 'gz' => in_array( $sl, array( 'atem', 'meditation' ), true ) ? 'Relax' : 'Zähler', 'sid' => 'dy_' . substr( md5( $w['name'] ), 0, 6 ), 'sl' => $w['name'], 't' => $w['name'] . ( $w['g'] > 0 ? ' (' . (int) $w['n'] . ' von ' . (int) $w['g'] . ( $w['min'] ? ' Min.' : '' ) . ')' : '' ), 'ok' => $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0, 'u' => function_exists( 'mxco_url' ) && mxz_c( $sl ) ? mxco_url( array( 'ansicht' => 'zaehler', 'z' => $sl ) ) : $u, 'k' => '', 'z' => $sl, 'zn' => (int) $w['n'], 'zg' => (int) $w['g'] ) + ( in_array( $sl, array( 'atem', 'meditation' ), true ) ? array( 'auto' => 1, 'av' => ( $w['g'] > 0 ? (int) $w['n'] . ' von ' . (int) $w['g'] : (string) (int) $w['n'] ) . ( $w['min'] ? ' Min.' : ( $w['g'] > 0 ? '' : '×' ) ) ) : array() );
 				}
 			}
 			foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $st ) as $nm ) {
