@@ -34,6 +34,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-11' => array(
+			array( 'neu', '<b>Aufgaben heute</b>: „Tag durchgehen“ öffnet jetzt als Fenster über der Übersicht, und die Schritte wechseln ohne neue Seite.' ),
+		),
 		'2026-11-10' => array(
 			array( 'neu', '<b>Atemübungen</b>: Neu ist die Box-Atmung 4-4-4-4 (ein, halten, aus, halten). Sie macht ruhig und klar und steht auch in Ruhepol bei den Atemübungen.' ),
 			array( 'neu', '<b>Ruhepol</b>: Die geführten Meditationen und der Meditations-Timer stehen jetzt auch in der Übungs-Bibliothek.' ),

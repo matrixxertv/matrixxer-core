@@ -184,7 +184,7 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 			$bd = 'todo' === $k ? ( $todo > 0 ? '<em>' . (int) $todo . '</em>' : '<em class="ok">✓</em>' ) : '';
 			$o .= '<a class="k-' . esc_attr( $k ) . ( $k === $aktiv ? ' is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . ( $ic[ $k ] ?? '✦' ) . $bd . '</i><span>' . ( 'portal' === $k ? 'Mentor<br>Portal' : esc_html( $kn[ $k ] ?? $x[0] ) ) . '</span></a>';
 		}
-		return $o . '</nav>';
+		return $o . '</nav>' . ( isset( $zus['todo'] ) && function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : '' );
 	}
 	$it = array(); $ic = mxa_tab_icons();
 	foreach ( $t as $k => $x ) { $st5 = mxa_kachel_status( $k ); $it[] = array( 'u' => $x[1], 'l' => $x[0], 'i' => ( $ic[ $k ] ?? array( '✦' ) )[0], 'ok' => '' !== $st5 && 0 === strpos( $st5, '✅' ) && false === strpos( $st5, 'offen' ) && false === strpos( $st5, 'fehlt' ), 'b' => 'academy' === $k ? 'NEU' : '' ); }
@@ -216,13 +216,14 @@ function mxa_orbit_html( $items, $gear = false, $prog = null, $split = false ) {
 		$h .= '<a class="mxo-s ' . $g . '" style="' . $st . '" href="' . esc_url( $v[1]['u'] ) . '"><i>' . $v[0][0] . ( $ok ? '<em class="ok">&#10003;</em>' : ( '' !== $bd ? '<em>' . esc_html( $bd ) . '</em>' : '' ) ) . '</i><span>' . $v[0][1] . '</span></a>';
 	}
 	$h .= '</div>';
-	if ( $split ) { return array( $h . '</div>', $rest ); }
+	$as = function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : ''; // „Aufgaben heute“ (Mitte) öffnet als Fenster über der Übersicht
+	if ( $split ) { return array( $h . '</div>' . $as, $rest ); }
 	if ( $rest ) {
 		$h .= '<div class="mxo-r"' . ( 4 === count( $rest ) ? ' style="grid-template-columns:repeat(2,minmax(0,1fr))"' : '' ) . '>';
 		foreach ( $rest as $x ) { $h .= '<a href="' . esc_url( $x['u'] ) . '"><i>' . esc_html( $x['i'] ) . '</i>' . esc_html( $x['l'] ) . '</a>'; }
 		$h .= '</div>';
 	}
-	return $h . '</div>';
+	return $h . '</div>' . $as;
 }
 function mxa_css_orbit() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
