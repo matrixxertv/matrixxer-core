@@ -76,7 +76,7 @@ function mxlm_bedarf( $s = null ) {
 // Hinweis, wofür gerechnet wird
 function mxlm_bedarf_hinweis( $b ) {
 	return 'Gerechnet für ' . ( $b['pers'] ? '' : 'ca. ' ) . rtrim( rtrim( number_format( (float) $b['kg'], 1, ',', '.' ), '0' ), ',' ) . ' kg und ' . number_format( (float) $b['w']['en'], 0, ',', '.' ) . ' kcal am Tag ('
-		. ( 'lowcarb' === $b['form'] ? 'Low Carb' : strtok( mxlm_formen()[ $b['form'] ], ' ' ) ) . '). Eiweiß ' . rtrim( rtrim( number_format( (float) $b['fk'], 1, ',', '' ), '0' ), ',' ) . ' g je kg mindestens. Kohlenhydrate netto, also ohne Ballaststoffe. Zielwerte nach Berg-Orientierung.';
+		. ( 'lowcarb' === $b['form'] ? 'Low Carb' : strtok( mxlm_formen()[ $b['form'] ], ' ' ) ) . '). Eiweiß ' . rtrim( rtrim( number_format( (float) $b['fk'], 1, ',', '' ), '0' ), ',' ) . ' g je kg mindestens.' . "\n\n" . 'Kohlenhydrate netto, also ohne Ballaststoffe.' . "\n\n" . 'Zielwerte orientiert nach Dr. Eric Berg.';
 }
 // Stoffe mit dem persönlichen Bedarf; bei Obergrenzen steht an Stelle 5 „max“, bei Bereichen an Stelle 6 array( von, bis )
 function mxlm_stoffe_fuer( $s = null ) {
@@ -376,7 +376,7 @@ function mxlm_css() {
 .mxtb .mxlm-bar i b{display:block;height:100%;border-radius:99px;background:#7c4dff}
 .mxtb .mxlm-bar i{position:relative}.mxtb .mxlm-bar i u{position:absolute;top:0;bottom:0;width:2px;background:#241457;opacity:.55;text-decoration:none}.mxtb .mxlm-bar i b.mid{background:#6fbf73}
 .mxtb .mxlm-bar i b.voll{background:#1a7a3d}.mxtb .mxlm-bar i b.ueber{background:#c0392b}
-.mxtb .mxlm-bar span{flex:0 0 auto;min-width:46px;white-space:nowrap;text-align:right;font-weight:700;font-size:13px}.mxtb .mxlm-bar span.z{min-width:74px;font-size:12px}.mxtb .mxlm-zn{margin:0 0 4px;padding:8px 10px;border-radius:10px;background:#f1ebff;color:#241457;font-size:12.5px;font-weight:700}
+.mxtb .mxlm-bar span{flex:0 0 auto;min-width:46px;white-space:nowrap;text-align:right;font-weight:700;font-size:13px}.mxtb .mxlm-bar span.z{min-width:74px;font-size:12px}.mxtb .mxlm-zn{white-space:pre-line;margin:0 0 4px;padding:8px 10px;border-radius:10px;background:#f1ebff;color:#241457;font-size:12.5px;font-weight:700}
 .mxtb .mxlm-ii{display:grid;grid-template-columns:minmax(0,1fr) 90px 34px 36px;gap:6px;align-items:center;margin:0 0 6px}
 .mxtb .mxlm-ii:has(.eu){grid-template-columns:minmax(0,1fr) 80px 62px 36px}.mxtb .mxlm-ii .eu{padding:4px 2px!important}
 .mxtb .mxlm-ii:has(.xu){grid-template-columns:minmax(0,1fr) 76px 84px 36px}

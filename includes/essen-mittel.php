@@ -108,7 +108,7 @@ function mxes_mittel( $zk, $f, $s ) {
 function mxes_bedarf_text( $b ) {
 	$w = $b['w']; $z = function ( $v ) { return number_format( (float) $v, 0, ',', '.' ); };
 	return '<p class="mxes-bt1">Dein Tagesziel</p><div class="mxes-bz"><span><b>' . $z( $w['en'] ) . '</b><small>kcal</small></span><span><b>' . $z( $w['pr'] ) . ' g</b><small>Eiweiß</small></span><span><b>max. '
-		. $z( $w['kh'] ) . ' g</b><small>Kohlenhydrate netto</small></span><span><b>' . $z( $w['ft'] ) . ' g</b><small>Fett</small></span></div><p class="mxk-small" style="margin:8px 0 0">' . esc_html( mxlm_bedarf_hinweis( $b ) ) . '</p>';
+		. $z( $w['kh'] ) . ' g</b><small>Kohlenhydrate netto</small></span><span><b>' . $z( $w['ft'] ) . ' g</b><small>Fett</small></span></div><p class="mxk-small" style="margin:8px 0 0;white-space:pre-line">' . esc_html( mxlm_bedarf_hinweis( $b ) ) . '</p>';
 }
 
 // Der ganze Bereich
@@ -288,7 +288,7 @@ function mxes_css() {
 .mxtb .mxes-p:not(.on) .mxes-pm,.mxtb .mxes-p:not(.on) .mxes-pv{display:none}
 @media (min-width:700px){.mxtb .mxes-pl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1050px){.mxtb .mxes-pl{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.mxtb .mxes-zn{grid-column:1/-1;margin:0;font-size:11.5px;line-height:1.35;color:#fff;opacity:.9}
+.mxtb .mxes-zn{white-space:pre-line;grid-column:1/-1;margin:0;font-size:11.5px;line-height:1.35;color:#fff;opacity:.9}
 .mxtb .mxes-mk u.ok{background:#63e09a}.mxtb .mxes-mk u.ue{background:#ff8a8a}
 .mxtb .mxes-nwr{display:flex;gap:8px;align-items:center}.mxtb .mxes-ni{flex:1 1 auto;min-width:0;min-height:44px;border-radius:99px!important;border:1.5px solid #7c4dff!important;padding:0 14px!important;font-size:15px;box-sizing:border-box}.mxtb .mxes-nok{flex:0 0 52px;height:44px;border:0!important;border-radius:99px!important;background:linear-gradient(135deg,#7c4dff,#4b2fd0)!important;color:#fff!important;font-size:20px;font-weight:700;cursor:pointer;padding:0!important}
 .mxtb .mxes details.mxlm-tag{margin-top:4px}
