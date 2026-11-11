@@ -158,6 +158,9 @@ function mxes_html( $f, $s, $d ) {
 		$fl = mxtb_liste( 'ern_fasten', $def['ern_fasten'][2] ); $fv = (string) ( $f['ern_fasten'] ?? '' ); $fo = '<option value="">Nicht eingetragen</option>';
 		foreach ( $fl as $x ) { $fo .= '<option value="' . esc_attr( $x ) . '"' . ( $x === $fv ? ' selected' : '' ) . '>' . esc_html( $x ) . '</option>'; }
 		$ml = '<div class="mxes-c mxes-fa"><div class="mxes-ch"><span class="ic">⏱️</span><b>Intermittierendes Fasten</b></div><select name="f_ern_fasten" aria-label="Intermittierendes Fasten">' . $fo . '</select></div>' . $ml;
+		if ( function_exists( 'mxlm_text_ok' ) && mxlm_text_ok() ) {
+			$ml = '<div class="mxes-c mxes-ki"><div class="mxes-ch"><span class="ic">✨</span><b>Mit KI eintragen</b></div><textarea class="mxes-kit" rows="3" maxlength="900" placeholder="Schreib, was du gegessen hast und wann. Zum Beispiel: Frühstück 2 Eier und ein Käsebrot, mittags 5 große dünne Zucchinischeiben, nachmittags ein Cappuccino und 10 Pommes" aria-label="Was hattest du?"></textarea><button type="button" class="mxes-kib">Auswerten</button><div class="mxes-kiv" aria-live="polite"></div></div>' . $ml;
+		}
 		$tabs['ml'] = array( '🍽️', 'Mahlzeiten' ); $pan['ml'] = $ml;
 	}
 	if ( $mit ) { $tabs['su'] = array( '💊', 'Supplemente' ); $pan['su'] = mxes_sup( $f, $s ); }
@@ -219,6 +222,9 @@ function mxes_css() {
 .mxtb .mxes-ch{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .mxtb .mxes-ch .ic{flex:0 0 40px;height:40px;border-radius:14px;background:#f1ebff;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1}
 .mxtb .mxes-c[data-zk] .mxes-ch{cursor:pointer}.mxtb .mxes-c[data-zk] .mxes-ch::after{content:"▾";flex:0 0 auto;font-size:18px;color:#5b34d1;transition:transform .15s}.mxtb .mxes-c[data-zk].zu .mxes-ch::after{transform:rotate(-90deg)}.mxtb .mxes-c[data-zk].zu{padding-bottom:2px}.mxtb .mxes-c[data-zk].zu>*:not(.mxes-ch){display:none}.mxtb .mxes-c[data-zk].zu .mxes-ch{margin-bottom:10px}
+.mxtb .mxes-ki .mxes-kit{display:block;width:100%;box-sizing:border-box;min-height:84px;padding:12px 14px;border:1px solid #d9cffa;border-radius:16px;background:#faf8ff;color:#241457;font:inherit;font-size:15px;line-height:1.4;resize:vertical}.mxtb .mxes-kib,.mxtb .mxes-kiu{display:block;width:100%;margin:10px 0 0;min-height:48px;border:0;border-radius:999px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:16px;font-weight:800;cursor:pointer}.mxtb .mxes-kib:disabled{opacity:.6}
+.mxtb .mxes-kil{list-style:none!important;margin:12px 0 0!important;padding:0!important}.mxtb .mxes-kil li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;margin:0 0 8px;padding:10px 40px 10px 12px;border:1px solid #ece6fb;border-radius:14px;background:#f7f4ff}.mxtb .mxes-kil .m{grid-column:1/3;font-size:11.5px;font-weight:800;color:#5b34d1;text-transform:uppercase;letter-spacing:.03em}.mxtb .mxes-kil b{color:#241457;font-size:15px}.mxtb .mxes-kil i{font-style:normal;font-weight:700;color:#241457;font-size:14px;text-align:right}.mxtb .mxes-kil small{grid-column:1/3;font-size:12.5px;font-weight:700;color:#5b34d1;line-height:1.4}.mxtb .mxes-kil .mxes-kix{position:absolute;right:8px;top:8px;width:28px;height:28px;border:0;border-radius:50%;background:#e8e0ff;color:#4b2fd0;font-size:16px;cursor:pointer}
+.mxtb .mxes-kis{margin:4px 0 0;font-size:13.5px;font-weight:800;color:#241457}.mxtb .mxes-kie{margin:10px 0 0;font-size:13.5px;font-weight:700;color:#a8442e}.mxtb .mxes-kiok{margin:10px 0 0;font-size:14px;font-weight:700;color:#1a7a3d}
 .mxtb .mxes-ch>b{flex:1 1 auto;min-width:0;font-size:17px;color:#241457}
 .mxtb .mxes-cs{font-size:12.5px;font-weight:700;color:#5b34d1;white-space:nowrap}
 .mxtb .mxes-ml{position:relative}

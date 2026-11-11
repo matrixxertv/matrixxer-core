@@ -417,6 +417,18 @@ else if(b&&t.closest(".mxlm-r")){if(t.tagName==="SELECT"&&!t.classList.contains(
 else if(w&&t.classList.contains("mxlm-im")){var R=w.querySelector(".mxlm-ir"),d=INH[t.value]||{},k,h="",g;for(k in d)if(k!=="xu"&&k!=="eu")h+=irow(k,d[k],d);if(!h&&t.value){g=rat(t.value);g.forEach(function(x){h+=irow(x,"")})}R.innerHTML=h;w.querySelector(".mxlm-imsg").textContent=t.value&&!h?"Kein Stoff erkannt. Mit ＋ Stoff fügst du einen hinzu.":"";var fi=R.querySelector("input");if(fi&&!fi.value)fi.focus()}
 else if(w&&t.classList.contains("xu")){if(t.value==="__neu"){var nu=uNorm(prompt("Eigene Einheit, zum Beispiel FIP-E oder Mrd. KBE")||"");if(nu){XU.push(nu);var ri=t.parentNode,rw=ri.querySelector("input").value;ri.insertAdjacentHTML("afterend",irow("x",rw,{xu:nu}));ri.parentNode.removeChild(ri)}else t.value="mg"}}
 else if(w&&t.closest(".mxlm-ii")&&t.tagName==="SELECT"&&!t.classList.contains("xu")&&!t.classList.contains("eu")){var ro=t.parentNode,rv=ro.querySelector("input").value;ro.insertAdjacentHTML("afterend",irow(t.value,rv));ro.parentNode.removeChild(ro)}});
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var kb=t.closest(".mxes-kib"),ku=t.closest(".mxes-kiu"),kx=t.closest(".mxes-kix");
+if(kb){e.preventDefault();var c=kb.closest(".mxes-ki"),ta=c.querySelector(".mxes-kit"),pv=c.querySelector(".mxes-kiv");if(!ta.value.trim())return;kb.disabled=true;kb.textContent="Wird ausgewertet …";pv.innerHTML="";
+post({action:"mxlm_text",text:ta.value},function(d,er){kb.disabled=false;kb.textContent="Auswerten";if(!d){pv.innerHTML="<p class=\"mxes-kie\">"+esc(er||"Das hat nicht geklappt.")+"</p>";return}var k;for(k in d.db)DB[k]=d.db[k];c.kiItems=d.items||[];kiShow(c,d.unklar||[])})}
+else if(kx){var cx=kx.closest(".mxes-ki");if(cx&&cx.kiItems){cx.kiItems.splice(parseInt(kx.getAttribute("data-i"),10),1);kiShow(cx,cx.kiUn||[])}}
+else if(ku){e.preventDefault();var cu=ku.closest(".mxes-ki"),its=cu.kiItems||[],hat=0;its.forEach(function(it){var z=document.querySelector(".mxes-c[data-zk=\""+it.k+"\"]"),bx=z?z.querySelector(".mxlm"):null;if(!bx&&z&&it.k==="snack"){var sb=z.querySelector(".mxes-sn");if(sb){sb.click();bx=z.querySelector(".mxlm")}}if(!bx)return;var r=add(bx,{n:it.n,id:it.id,m:it.m,e:it.e});hat++;var ni=r&&r.querySelector("input[type=number]");if(ni)ni.dispatchEvent(new Event("change",{bubbles:true}))});
+cu.kiItems=[];cu.querySelector(".mxes-kiv").innerHTML="<p class=\"mxes-kiok\">✓ "+hat+" Einträge übernommen. Du kannst sie unten in den Mahlzeiten noch ändern.</p>";cu.querySelector(".mxes-kit").value=""}});
+var KIM={frueh:"Frühstück",mittag:"Mittag",abendbrot:"Abendbrot",snack:"Snack"};
+function kiShow(c,un){c.kiUn=un;var pv=c.querySelector(".mxes-kiv"),its=c.kiItems||[],h="";if(!its.length){pv.innerHTML="<p class=\"mxes-kie\">"+(un.length?"Das konnte ich nicht zuordnen: "+esc(un.join(", "))+". Schreib es bitte anders oder trag es unten von Hand ein.":"Ich habe nichts Essbares erkannt.")+"</p>";return}
+var s=[0,0,0,0];h="<ul class=\"mxes-kil\">";its.forEach(function(it,i){var g=gramm(it.id,it.m,it.e,""),v=DB[it.id]?DB[it.id][4]:[],f=g/100,kh=Math.max(0,(v[3]||0)-Math.min(v[3]||0,v[4]||0))*f;s[0]+=(v[0]||0)*f;s[1]+=(v[1]||0)*f;s[2]+=(v[2]||0)*f;s[3]+=kh;
+h+="<li><span class=\"m\">"+esc(KIM[it.k]||"Snack")+"</span><b>"+esc(it.n)+"</b><i>"+esc(String(it.m).replace(".",","))+" "+esc(UL[it.e]||it.e)+(fest(it.e)?"":" · "+Math.round(g)+" g")+"</i><small>"+Math.round((v[0]||0)*f)+" kcal · KH "+Math.round(kh*10)/10+" g · Eiweiß "+Math.round((v[1]||0)*f*10)/10+" g · Fett "+Math.round((v[2]||0)*f*10)/10+" g</small><button type=\"button\" class=\"mxes-kix\" data-i=\""+i+"\" aria-label=\"Entfernen\">×</button></li>"});
+h+="</ul><p class=\"mxes-kis\">Zusammen: "+Math.round(s[0])+" kcal · KH "+Math.round(s[3])+" g · Eiweiß "+Math.round(s[1])+" g · Fett "+Math.round(s[2])+" g</p>"+(un.length?"<p class=\"mxes-kie\">Nicht erkannt: "+esc(un.join(", "))+"</p>":"")+"<button type=\"button\" class=\"mxes-kiu\">Alles übernehmen</button>";pv.innerHTML=h}
+
 /*MXEM*/
 document.addEventListener("toggle",function(e){var t=e.target;if(!t.classList||!t.classList.contains("mxlm-tag")||!t.open)return;var o=t.querySelector(".mxlm-tb");o.innerHTML="<p class=\"mxk-small\">Lädt …</p>";var fm=t.closest("form"),fd=fm?fm.querySelector("input[name=d]"):null;post({action:"mxlm_tag",d:fd&&fd.value?fd.value:t.getAttribute("data-d")},function(d,er){o.innerHTML=d&&d.html?d.html:"<p class=\"mxk-small\">"+esc(er||"Das hat nicht geklappt.")+"</p>"})},true);
 function init(){document.querySelectorAll(".mxlm").forEach(upd);mnall()}if(document.readyState!=="loading")init();document.addEventListener("DOMContentLoaded",init);
@@ -474,6 +486,54 @@ function mxlm_ki_holen( $name ) {
 	update_option( 'mxlm_ki', $ki, false );
 
 	return $e ? $k : '';
+}
+// Freitext: "Was hattest du?" in einzelne Einträge zerlegen (Mahlzeit, Lebensmittel, Menge). Nährwerte kommen aus der Liste, die KI liefert nur Lebensmittel und Mengen.
+function mxlm_text_ok() {
+	return is_user_logged_in() && function_exists( 'mxw_claude' ) && ( current_user_can( 'manage_options' ) || get_option( 'mxlm_text_alle' ) );
+}
+function mxlm_text_holen( $text ) {
+	$text = mb_substr( trim( (string) $text ), 0, 900 );
+	if ( mb_strlen( $text ) < 3 ) { return array( 'fehler' => 'Schreib kurz auf, was du gegessen oder getrunken hast.' ); }
+	$uid = get_current_user_id(); $heute = gmdate( 'Y-m-d' );
+	$z = (array) get_user_meta( $uid, 'mxlm_tn', true );
+	if ( ! user_can( $uid, 'manage_options' ) && (int) ( $z[ $heute ] ?? 0 ) >= 12 ) { return array( 'fehler' => 'Für heute sind die Eingaben per Text aufgebraucht. Morgen geht es weiter.' ); }
+	update_user_meta( $uid, 'mxlm_tn', array( $heute => (int) ( $z[ $heute ] ?? 0 ) + 1 ) );
+	$sys = "Du hilfst bei einem Ernährungstagebuch. Du bekommst einen freien Text auf Deutsch, was jemand heute gegessen oder getrunken hat, und zerlegst ihn in einzelne Lebensmittel.\n"
+		. "Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach:\n"
+		. '{"items":[{"mahlzeit":"frueh|mittag|abendbrot|snack","name":"einfacher deutscher Name des Lebensmittels","menge":Zahl,"einheit":"st|sc|ta|gl|po|el|tl|g|ml","gramm":Gramm der gesamten Menge}]}' . "\n"
+		. "Regeln: Ein Lebensmittel pro Eintrag, Gerichte in ihre Bestandteile zerlegen, wenn die Teile genannt werden (Käsebrot = Brot und Käse). Name einfach und allgemein (Ei, Zucchini, Cappuccino, Pommes frites, Olivenöl), ohne Mengen und Adjektive im Namen.\n"
+		. "mahlzeit: frueh = Frühstück oder morgens, mittag = Mittagessen, abendbrot = Abendessen oder abends, snack = alles Zwischendurch, nachmittags oder ohne klare Zeit. Ohne Zeitangabe nimm die Mahlzeit des davor genannten Eintrags, sonst snack.\n"
+		. "menge und einheit: so, wie die Person es sagt (2 Eier = 2 st, 5 Scheiben = 5 sc, 1 Cappuccino = 1 ta, 1 Glas Milch = 1 gl, 2 EL Öl = 2 el, 150 g Reis = 150 g).\n"
+		. "gramm: deine realistische Schätzung des Gesamtgewichts dieser Menge in Gramm (bei Getränken 1 ml = 1 g). Beachte Wörter wie klein, groß, dünn, dick, halb, ein Stück. Beispiele: eine einzelne Pommes etwa 8 bis 10 g, eine dünne Zucchinischeibe etwa 10 bis 15 g, ein Ei etwa 55 g, ein Cappuccino etwa 150 bis 200 g.\n"
+		. "Gib nur Dinge aus, die gegessen oder getrunken wurden. Höchstens 25 Einträge. Ist nichts Essbares im Text, antworte {\"items\":[]}.";
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $text ) ), 1800, 'lebensmittel' );
+	if ( ! $ok ) { return array( 'fehler' => is_string( $out ) && '' !== $out ? $out : 'Gerade nicht erreichbar. Bitte gleich noch einmal.' ); }
+	if ( ! preg_match( '/\{.*\}/s', (string) $out, $m ) ) { return array( 'fehler' => 'Das habe ich nicht verstanden. Schreib es bitte etwas einfacher.' ); }
+	$j = json_decode( $m[0], true );
+	if ( ! is_array( $j ) || ! isset( $j['items'] ) || ! is_array( $j['items'] ) ) { return array( 'fehler' => 'Das habe ich nicht verstanden. Schreib es bitte etwas einfacher.' ); }
+	$o = array(); $unklar = array(); $db = array(); $ein = array( 'st', 'sc', 'ta', 'gl', 'po', 'el', 'tl', 'g', 'ml', 'bl', 'hv' );
+	foreach ( array_slice( $j['items'], 0, 25 ) as $x ) {
+		if ( ! is_array( $x ) ) { continue; }
+		$n = mb_substr( trim( sanitize_text_field( (string) ( $x['name'] ?? '' ) ) ), 0, 60 );
+		if ( '' === $n ) { continue; }
+		$id = mxlm_finde( $n );
+		if ( '' === $id ) { $id = mxlm_ki_holen( $n ); }
+		$a = '' !== $id ? ( mxlm_alle()[ $id ] ?? ( (array) get_option( 'mxlm_ki', array() ) )[ $id ] ?? null ) : null;
+		if ( ! is_array( $a ) ) { $unklar[] = $n; continue; }
+		$mz = in_array( (string) ( $x['mahlzeit'] ?? '' ), array( 'frueh', 'mittag', 'abendbrot', 'snack' ), true ) ? (string) $x['mahlzeit'] : 'snack';
+		$menge = is_numeric( $x['menge'] ?? null ) && (float) $x['menge'] > 0 ? min( 5000.0, (float) $x['menge'] ) : 1.0;
+		$e = in_array( (string) ( $x['einheit'] ?? '' ), $ein, true ) ? (string) $x['einheit'] : 'st';
+		$gk = is_numeric( $x['gramm'] ?? null ) && (float) $x['gramm'] > 0 ? min( 5000.0, (float) $x['gramm'] ) : 0.0;
+		$u = (array) $a[3]; $fest = in_array( $e, array( 'g', 'ml', 'el', 'tl' ), true );
+		$gr = $fest ? mxlm_gramm( $id, $menge, $e ) : ( isset( $u[ $e ] ) ? $menge * (float) $u[ $e ] : 0.0 );
+		// Ohne passende Einheit für dieses Lebensmittel, oder wenn Liste und Schätzung der KI weit auseinander liegen: in Gramm eintragen
+		if ( $gk > 0 && ( $gr <= 0 || $gr > 1.7 * $gk || $gr < $gk / 1.7 ) ) { $e = 'g'; $menge = round( $gk ); }
+		elseif ( $gr <= 0 ) { $e = 'g'; $menge = $gk > 0 ? round( $gk ) : 100; }
+		$o[] = array( 'k' => $mz, 'n' => (string) $a[0], 'id' => $id, 'm' => $menge, 'e' => $e, 'g' => (string) $a[2] );
+		$db[ $id ] = array( $a[0], $a[1], $a[2], (object) $a[3], array_slice( (array) $a[4], 0, 5 ) );
+	}
+
+	return array( 'items' => $o, 'unklar' => $unklar, 'db' => (object) $db );
 }
 // Antwort der KI prüfen und in die Form der Liste bringen
 function mxlm_ki_lesen( $out, $name ) {
@@ -642,6 +702,14 @@ if ( function_exists( 'add_action' ) ) {
 		$e = mxlm_alle()[ $id ] ?? ( $a[ $id ] ?? null );
 		if ( ! is_array( $e ) ) { wp_send_json_error( 'Keine Werte gefunden.' ); }
 		wp_send_json_success( array( 'id' => $id, 'e' => array( $e[0], $e[1], $e[2], (object) $e[3], array_slice( (array) $e[4], 0, 5 ) ) ) );
+	} );
+	add_action( 'wp_ajax_mxlm_text', function () {
+		check_ajax_referer( 'mxlm' );
+		if ( ! mxlm_text_ok() ) { wp_send_json_error( 'Das ist gerade nicht möglich.' ); }
+		if ( function_exists( 'mxco_limit' ) && ! mxco_limit( get_current_user_id(), 30 ) ) { wp_send_json_error( 'Zu viele Eingaben in kurzer Zeit. Bitte kurz warten.' ); }
+		$r = mxlm_text_holen( wp_unslash( $_POST['text'] ?? '' ) );
+		if ( isset( $r['fehler'] ) ) { wp_send_json_error( $r['fehler'] ); }
+		wp_send_json_success( $r );
 	} );
 	add_action( 'wp_ajax_mxlm_vl', function () {
 		check_ajax_referer( 'mxlm' );
