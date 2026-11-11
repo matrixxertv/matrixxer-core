@@ -36,7 +36,7 @@ function mxdd_info( $x ) {
 	$t = mb_strtolower( preg_replace( '/\s*\(\d+ von \d+[^)]*\)\s*$/u', '', (string) ( $x['sl'] ?? $x['pr'] ?? $x['t'] ) ) . ' ' . (string) $x['t'] );
 	$k = array(
 		'powermove' => 'Eine kurze, schnelle Bewegung (etwa 30 Sekunden), die Stress im Körper abbaut. Mach einen Powermove und tippe danach auf +1.',
-		'nachtintention' => 'Wiederhole deine Intention für die Nacht tagsüber immer wieder, in Gedanken oder leise. Tippe jedes Mal +1.',
+		'nachtintention' => 'Wiederhole deine Intention tagsüber immer wieder, in Gedanken oder leise. Tippe jedes Mal +1.',
 		'tragende s' => 'Sag dir deinen tragenden Satz in Gedanken oder laut und spür kurz nach. Tippe jedes Mal +1.',
 		'reality' => 'Halte kurz inne, prüfe die Wirklichkeit (Hände, Text, Atem) und frag dich: Träume ich? Dann +1.',
 		'dankbar' => 'Halte kurz inne und merke, wofür du gerade dankbar bist. Tippe dann auf +1.',
@@ -50,6 +50,16 @@ function mxdd_info( $x ) {
 		$nm = trim( preg_replace( '/^(powermove( im sitzen)?|atemübung): /u', '', mb_strtolower( preg_replace( '/\s*\(\d+ von \d+[^)]*\)\s*$/u', '', (string) $x['t'] ) ) ) );
 		if ( '' !== $nm ) { foreach ( mxsb_bib() as $e ) { if ( isset( $e[1], $e[7] ) && is_array( $e[7] ) && $e[7] && false !== mb_strpos( mb_strtolower( (string) $e[1] ), $nm ) ) { return implode( ' ', array_slice( $e[7], 0, 3 ) ); } } }
 	}
+	return '';
+}
+// Der Text, den die Person selbst eingetragen hat (Intention für die Nacht, tragender Satz), damit er auf der Karte steht
+function mxdd_eigen( $x, $uid ) {
+	$t = mb_strtolower( (string) ( $x['sl'] ?? $x['pr'] ?? $x['t'] ) . ' ' . (string) $x['t'] );
+	if ( false !== mb_strpos( $t, 'nachtintention' ) && function_exists( 'mxtr_t' ) && function_exists( 'mxtr_vorsatz_abend' ) ) {
+		global $wpdb; $v = $wpdb->get_var( $wpdb->prepare( 'SELECT text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, mxtr_vorsatz_abend() ) );
+		return (string) $v;
+	}
+	if ( false !== mb_strpos( $t, 'tragende s' ) && function_exists( 'mxen_satz_heute' ) ) { return (string) mxen_satz_heute(); }
 	return '';
 }
 function mxdd_slotchip( $zt ) {
@@ -80,6 +90,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 		$at .= ' data-z="' . esc_attr( $zs ) . '" data-zn="' . esc_attr( wp_create_nonce( 'mxz_plus' ) ) . '"' . ( 'minuten' === $cz['art'] ? ' data-zw="5"' : '' );
 	}
 	if ( in_array( $art, array( 'haken', 'plus_pr', 'plus_z' ), true ) ) {
+		$eg = mxdd_eigen( $x, $uid ); if ( '' !== $eg ) { $at .= ' data-tx="' . esc_attr( $eg ) . '"'; }
 		$in = mxdd_info( $x ); if ( '' !== $in ) { $at .= ' data-info="' . esc_attr( $in ) . '"'; }
 		if ( 'plus_pr' === $art ) { $at .= ' data-n="' . (int) ( $x['zn'] ?? 0 ) . '" data-g="' . (int) ( $x['zg'] ?? 0 ) . '"'; }
 	}
@@ -250,7 +261,8 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  function plusPr(t,cb){los(t,function(end){post({action:"mxdd_plus",n:N,i:t.getAttribute("data-id")},function(d){end();if(!d){if(cb)cb(null);return}var b=t.querySelector("b");if(b&&d.t)b.textContent=d.t;if(d.t){t.setAttribute("data-ti",d.t);t.title=d.t}t.setAttribute("data-n",d.n);t.setAttribute("data-sub0","+1 · "+d.n+" von "+d.zg);if(d.ok){fertig(t,1)}else{sub(t,t.getAttribute("data-sub0"));zaehl()}if(cb)cb({n:d.n,g:d.zg,ok:d.ok})})})}
  function plusZ(t,cb){los(t,function(end){var f=new FormData();f.append("mxz_fe","1");f.append("action","mxz_plus");f.append("z",t.getAttribute("data-z"));f.append("_wpnonce",t.getAttribute("data-zn"));f.append("art","a");var w=t.getAttribute("data-zw");if(w)f.append("wert",w);f.append("ajax","1");
  fetch(R.getAttribute("data-az"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success)throw 0;post({action:"mxdl_status",n:N,i:t.getAttribute("data-id")},function(d){end();if(!d){if(cb)cb(null);return}var b=t.querySelector("b");if(b&&d.t){b.textContent=d.t;t.setAttribute("data-ti",d.t);t.title=d.t}var m=/\((\d+) von (\d+)/.exec(d.t||"");if(d.ok){fertig(t,1)}else{zaehl()}if(cb)cb({n:m?+m[1]:(j.data&&j.data.heute),g:m?+m[2]:0,ok:!!d.ok})})}).catch(function(){end();if(cb)cb(null)})})}
- function karte(t){if(document.querySelector(".mxdd-jm"))return;var a=t.getAttribute("data-art"),b=sheetBox(t),info=t.getAttribute("data-info")||"";b.sm.textContent=a==="haken"?"Abhaken":"Zähler";
+ function karte(t){if(document.querySelector(".mxdd-jm"))return;var a=t.getAttribute("data-art"),b=sheetBox(t),info=t.getAttribute("data-info")||"",eg=t.getAttribute("data-tx")||"";b.sm.textContent=a==="haken"?"Abhaken":"Zähler";
+ if(eg){var q=document.createElement("p");q.className="mxdd-satz";q.textContent="„"+eg+"“";b.bd.appendChild(q)}
  if(info){var p=document.createElement("p");p.className="mxdd-info";p.textContent=info;b.bd.appendChild(p)}
  var er=document.createElement("p");er.className="mxdd-je";er.hidden=true;er.textContent="Das hat leider nicht geklappt. Bitte noch einmal tippen.";
  if(a!=="plus_z"){b.ok.hidden=false;b.ok.classList.toggle("on",t.classList.contains("ok"));b.ok.onclick=function(){var ok=t.classList.contains("ok");if(ok&&t.getAttribute("data-man")!=="1"&&a==="haken")return;b.ok.disabled=true;post({action:"mxdd_tk",n:N,i:t.getAttribute("data-id"),v:ok?0:1},function(d){b.ok.disabled=false;if(d){fertig(t,d.ok);if(d.ok)b.zu();else b.ok.classList.remove("on")}else er.hidden=false})}}
