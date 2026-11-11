@@ -218,6 +218,7 @@ function mxes_css() {
 .mxtb .mxes-c{position:relative;background:#fff;border:1px solid #e6defc;border-radius:20px;padding:12px;margin:0 0 12px;box-shadow:0 2px 10px rgba(60,30,140,.08)}
 .mxtb .mxes-ch{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .mxtb .mxes-ch .ic{flex:0 0 40px;height:40px;border-radius:14px;background:#f1ebff;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1}
+.mxtb .mxes-c[data-zk] .mxes-ch{cursor:pointer}.mxtb .mxes-c[data-zk] .mxes-ch::after{content:"▾";flex:0 0 auto;font-size:18px;color:#5b34d1;transition:transform .15s}.mxtb .mxes-c[data-zk].zu .mxes-ch::after{transform:rotate(-90deg)}.mxtb .mxes-c[data-zk].zu{padding-bottom:2px}.mxtb .mxes-c[data-zk].zu>*:not(.mxes-ch){display:none}.mxtb .mxes-c[data-zk].zu .mxes-ch{margin-bottom:10px}
 .mxtb .mxes-ch>b{flex:1 1 auto;min-width:0;font-size:17px;color:#241457}
 .mxtb .mxes-cs{font-size:12.5px;font-weight:700;color:#5b34d1;white-space:nowrap}
 .mxtb .mxes-ml{position:relative}
@@ -301,6 +302,7 @@ function mxes_js_inner() {
 	return <<<'HTML'
 var emT=null,emB=false,emA=false,emN=0,emP=null;
 function emW(){return document.querySelector(".mxes")}
+if(!window.emZuK){window.emZuK=1;document.addEventListener("click",function(e){var h=e.target.closest?e.target.closest(".mxes-c[data-zk] .mxes-ch"):null;if(h)h.parentNode.classList.toggle("zu")})}
 function emF(v){return String(Math.round(v*100)/100).replace(".",",")}
 function emZ(v){return Math.round(v).toLocaleString("de-DE")}
 function emSt(t){var w=emW();if(w)w.querySelectorAll(".mxes-st").forEach(function(e){e.textContent=t})}
