@@ -2,7 +2,7 @@
 /**
  * Matrixxer Core: „Dein Tag“ für Heute für dich (Funktionen mxdd_, Oberfläche mxdd-), Test, zuerst nur Administratoren.
  *
- * Wie die Tagesübersicht in Ruhepol: alle Aufgaben des Tages als Bildkacheln nach Bereichen, oben „Als Nächstes“.
+ * Wie die Tagesübersicht in Ruhepol: alle Aufgaben des Tages als Bildkacheln nach Bereichen.
  * Antippen macht es direkt auf der Seite: Abhaken, +1 zählen, Journal schreiben. Aufgaben mit eigener Seite öffnen als Fenster
  * über der Übersicht (klappt das Fenster nicht, zum Beispiel weil die App die Anmeldung nicht an den Rahmen weitergibt,
  * öffnet die Seite normal und „Zurück zum Durchlauf“ führt wieder hierher).
@@ -219,11 +219,28 @@ function mxdd_html( $uid ) {
 		$h .= '<section class="mxdd-g" style="--mxc:' . esc_attr( $fa ) . '"><h5>' . esc_html( ( $ic[ $g ] ?? mxdd_stil( $g )[0] ) . ' ' . trim( $g ) ) . '<small>' . (int) $k . ' von ' . count( $l ) . '</small></h5><div class="mxdd-ug">' . $kach . '</div></section>';
 	}
 	$ende = add_query_arg( 'dlende', '1', $heute );
-	$top = '<div class="mxdd-top"><b>Dein Tag</b><span class="mxdd-n">' . (int) $ok . ' von ' . (int) $tot . ' erledigt</span><a class="mxdd-x" href="' . esc_url( $ende ) . '" data-g="' . esc_url( add_query_arg( 'dlende', '1', mxco_url() ) ) . '" onclick="var h=document.documentElement,b=document.body;if(window.innerWidth>860&amp;&amp;!h.classList.contains(\'mxapp\')&amp;&amp;!(b&amp;&amp;b.classList.contains(\'mxapp\'))){this.href=this.getAttribute(\'data-g\')}">Zur Übersicht</a></div>'
+	$top = '<div class="mxdd-top"><b>Dein Tag</b><span class="mxdd-n">' . (int) $ok . ' von ' . (int) $tot . ' erledigt</span></div>'
 		. '<span class="mxdd-bar"><i style="width:' . (int) round( 100 * $ok / $tot ) . '%"></i></span>'
-		. '<button type="button" class="mxdd-next" hidden><small>▶ Als Nächstes</small><span></span></button><p class="mxdd-fertig" hidden>🎉 Alles geschafft für heute. Schön!</p>';
+		. '<p class="mxdd-fertig" hidden>🎉 Alles geschafft für heute. Schön!</p>';
 	$ft = '<p class="mxdd-ft"><a href="' . esc_url( mxdl_url( array( 'alt' => 1 ) ) ) . '">Schritt für Schritt durchgehen (bisheriger Durchlauf)</a><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a></p>';
-	return mxdd_css() . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $ft . '</div>' . mxdd_js();
+	$tabs = '';
+	if ( function_exists( 'mxst_voll' ) && function_exists( 'mxst_html' ) && mxst_voll() ) {
+		$tabs = '<div class="mxdd-tabs"><button type="button" class="on" data-t="d">✅ Daily ToDo</button><button type="button" data-t="r">🧘 Ruhepol</button></div>';
+	}
+	return mxdd_css() . '<div class="mxdd-w">' . $tabs . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $ft . '</div><div class="mxdd-rp" hidden></div></div>' . mxdd_js() . ( '' !== $tabs ? mxdd_tabs_js() : '' );
+}
+// Ajax: Ruhepol (tägliche Übersicht) in den zweiten Reiter laden
+add_action( 'wp_ajax_mxdd_rp', function () {
+	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
+	if ( ! $uid || ! function_exists( 'mxst_html' ) || ! function_exists( 'mxst_voll' ) || ! mxst_voll() ) { wp_send_json_error(); }
+	wp_send_json_success( array( 'html' => mxst_html( $uid ) ) );
+} );
+function mxdd_tabs_js() {
+	return '<script>(function(){var W=document.querySelector(".mxdd-w");if(!W)return;var B=W.querySelector(".mxdd-tabs"),D=W.querySelector(".mxdd"),R=W.querySelector(".mxdd-rp"),L=0;
+ function zeige(t){[].forEach.call(B.querySelectorAll("button"),function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});D.hidden=t!=="d";R.hidden=t!=="r";if(t==="r"&&!L){L=1;R.innerHTML="<p class=\"mxdd-lade\">Lädt …</p>";var f=new FormData();f.append("action","mxdd_rp");f.append("n",D.getAttribute("data-n"));
+ fetch(D.getAttribute("data-u"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(d){if(!d||!d.success){L=0;R.innerHTML="<p class=\"mxdd-lade\">Ruhepol ist gerade nicht erreichbar. Bitte später noch einmal.</p>";return}R.innerHTML=d.data.html;
+ [].forEach.call(R.querySelectorAll("script"),function(sc){var c=document.createElement("script");c.text=sc.text;sc.parentNode.replaceChild(c,sc)})}).catch(function(){L=0;R.innerHTML="<p class=\"mxdd-lade\">Ruhepol ist gerade nicht erreichbar.</p>"})}}
+ B.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(b)zeige(b.getAttribute("data-t"))})})();</script>';
 }
 // Ajax: von Hand abhaken oder zurücknehmen
 add_action( 'wp_ajax_mxdd_tk', function () {
@@ -344,6 +361,7 @@ function mxdd_css() {
 .mxdd .mxdd-next{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0 0 4px;padding:12px 18px;border-radius:18px;border:0;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(75,47,208,.3)}
 .mxdd-next[hidden],.mxdd-fertig[hidden]{display:none}.mxdd-next small{font-size:12.5px;font-weight:700;color:#f3d27a}.mxdd-next span{max-width:100%;font-size:17px;font-weight:800;line-height:1.25}
 .mxdd-fertig{margin:0 0 4px;padding:12px 16px;border-radius:18px;background:#e8f7ec;color:#17692f;font-weight:800;text-align:center}
+.mxdd-tabs{display:flex;gap:6px;margin:0 0 12px;padding:4px;border-radius:16px;background:#ece8fb}.mxdd-tabs button{flex:1;border:0;border-radius:12px;padding:11px 8px;font-size:15px;font-weight:800;background:transparent;color:#4a3c8f;cursor:pointer}.mxdd-tabs button.on{background:#2a1670;color:#f3d27a}.mxdd-rp[hidden],.mxdd[hidden]{display:none}.mxdd-lade{text-align:center;color:#6a6585;padding:24px 0}
 .mxdd-g h5{display:flex;align-items:baseline;gap:8px;font-size:16px;margin:16px 0 8px;color:var(--mxc,#2a1670);padding-left:10px;border-left:4px solid var(--mxc,#7c4dff)}.mxdd-g h5 small{font-size:12.5px;font-weight:600;color:#6a6585}
 .mxdd-ug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:640px){.mxdd-ug{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:960px){.mxdd-ug{grid-template-columns:repeat(4,minmax(0,1fr))}}
