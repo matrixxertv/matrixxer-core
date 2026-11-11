@@ -52,7 +52,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	elseif ( 'satz' === $art ) { $sub = 'Ansehen'; }
 	elseif ( 'atem' === $art ) { $sub = 'Starten'; }
 	else { $sub = mxdl_ansehen( $x ) ? 'Ansehen' : 'Öffnen'; }
-	$sub0 = 'nein' === $dl ? 'heute nicht' : ( 'sp' === $dl ? '↻ später' : $sub );
+	$sub0 = $sub; // „später“ und „heute nicht“ aus dem alten Durchlauf zählen hier nicht: offen bleibt offen (nicht ausgegraut)
 	$at = ' data-art="' . esc_attr( $art ) . '" data-id="' . esc_attr( $id ) . '" data-u="' . esc_url( $u ) . '" data-ti="' . esc_attr( $t ) . '" data-sub0="' . esc_attr( $sub0 ) . '"'
 		. ( mxdl_ansehen( $x ) ? ' data-v="1"' : '' ) . ( ! empty( $x['man'] ) ? ' data-man="1"' : '' );
 	if ( 'plus_z' === $art && function_exists( 'mxz_c' ) && ( $cz = mxz_c( $zs ) ) ) {
@@ -60,7 +60,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	}
 	if ( 'satz' === $art ) { $at .= ' data-tx="' . esc_attr( mxen_satz_heute() ) . '"'; }
 	$chip = ! empty( $x['zt'] ) ? mxdd_slotchip( $x['zt'] ) : '';
-	return '<button type="button" class="mxdd-k' . ( $ok ? ' ok' : '' ) . ( ! $ok && '' !== $dl ? ' dim' : '' ) . ( ! $ok && $id === $jz ? ' jz' : '' ) . '" style="--c:' . esc_attr( $st[1] ) . '"' . $at . ' title="' . esc_attr( $t ) . '">'
+	return '<button type="button" class="mxdd-k' . ( $ok ? ' ok' : '' ) . ( ! $ok && $id === $jz ? ' jz' : '' ) . '" style="--c:' . esc_attr( $st[1] ) . '"' . $at . ' title="' . esc_attr( $t ) . '">'
 		. ( '' !== $chip ? '<em>' . esc_html( $chip ) . '</em>' : '' ) . '<span>' . esc_html( mxdd_icon( $t, $g ) ) . '</span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $ok ? '✓ erledigt' : $sub0 ) . '</small></button>';
 }
 // Die ganze Ansicht (ersetzt auf der Seite „Durchlauf“ die Schritt-für-Schritt-Karte)
