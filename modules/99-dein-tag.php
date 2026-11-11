@@ -14,7 +14,7 @@
 defined( 'ABSPATH' ) || exit;
 
 function mxdd_aktiv() {
-	return is_user_logged_in() && function_exists( 'mxht_gruppiert' ) && function_exists( 'mxdl_art' ) && empty( $_GET['alt'] ) && ( current_user_can( 'manage_options' ) || get_option( 'mxdd_alle' ) );
+	return is_user_logged_in() && function_exists( 'mxht_gruppiert' ) && function_exists( 'mxdl_art' ) && empty( $_GET['alt'] ) && '0' !== (string) get_option( 'mxdd_alle', '1' );
 }
 // Farbe und Zeichen je Bereich (die Kachel hat ein Farbverlauf-Bild mit einem großen Zeichen)
 function mxdd_stil( $g ) {
