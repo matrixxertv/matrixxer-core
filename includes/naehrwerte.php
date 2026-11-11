@@ -345,7 +345,7 @@ function mxlm_css() {
 .mxtb .mxlm-tb h5{margin:14px 0 4px;padding:6px 10px;border-radius:10px;font-size:14.5px;color:#fff}
 .mxtb .mxlm-tb h5.a{background:#2a1670}
 .mxtb .mxlm-fw{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:8px}@media (min-width:760px){.mxtb .mxlm-fw{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
-.mxtb .mxlm-gz{border-radius:14px;padding:10px 12px;margin:10px 0;background:#fdecec;border:1px solid #f3c6c6;font-size:13px}.mxtb .mxlm-gz ul{margin:6px 0 0;padding:0;list-style:none}.mxtb .mxlm-gz li{margin:2px 0}.mxtb .mxlm-gz li span{font-weight:700}
+.mxtb .mxlm-gz{border-radius:14px;padding:10px 12px;margin:10px 0;background:#fdecec;border:1px solid #f3c6c6;font-size:13px}.mxtb .mxlm-gz summary{font-weight:700;cursor:pointer}.mxtb .mxlm-gz ul{margin:6px 0 0;padding:0;list-style:none}.mxtb .mxlm-gz li{margin:2px 0}.mxtb .mxlm-gz li span{font-weight:700}
 .mxtb .mxlm-fe{border-radius:14px;padding:10px 12px;background:#fff4e2;border:1px solid #f6e3c2}.mxtb .mxlm-fe.g{background:#f1ebff;border-color:#ded2fb}
 .mxtb .mxlm-fe>b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14.5px;color:#241457;margin-bottom:6px}.mxtb .mxlm-fe>b small{font-size:11.5px;font-weight:700;color:#6b6786;white-space:nowrap}
 .mxtb .mxlm-fe ul{list-style:none!important;margin:0!important;padding:0!important}.mxtb .mxlm-fe li{display:grid;grid-template-columns:minmax(0,1fr) 70px 46px;gap:8px;align-items:center;padding:4px 0!important;margin:0!important;border-top:1px solid rgba(0,0,0,.06);font-size:13.5px;list-style:none!important}
@@ -653,11 +653,6 @@ function mxlm_tag_html( $f, $s ) {
 		if ( '' !== $t ) { $h .= '<h5 class="' . $b . '">' . esc_html( $titel ) . '</h5><table>' . ( $mi ? '<tr class="kz"><td></td><td></td><td class="e">🍽️ nur Essen</td><td class="p">mit 💊</td></tr>' : '' ) . $t . '</table>'; }
 	}
 
-	if ( $grenz ) {
-		$h .= '<div class="mxlm-gz"><b>⚠️ Grenzen</b><ul>';
-		foreach ( $grenz as $g ) { $h .= '<li><span>' . esc_html( $g[0] ) . '</span> ' . esc_html( $g[1] ) . '</li>'; }
-		$h .= '</ul></div>';
-	}
 	if ( ( (float) ( $sum['o6'] ?? 0 ) ) > 0 && ( (float) ( $sum['om'] ?? 0 ) / 1000 + (float) ( $sum['al'] ?? 0 ) ) > 0 ) {
 		$h .= '<p class="mxk-small">Omega-6 zu Omega-3: ' . esc_html( rtrim( rtrim( number_format( (float) $sum['o6'] / ( (float) ( $sum['om'] ?? 0 ) / 1000 + (float) ( $sum['al'] ?? 0 ) ), 1, ',', '' ), '0' ), ',' ) ) . ' : 1 (Berg: etwa 1 : 1 bis 2 : 1)</p>';
 	}
@@ -668,6 +663,11 @@ function mxlm_tag_html( $f, $s ) {
 			return '<div class="mxlm-fe ' . $kl . '"><b>' . $titel . '<small>' . ( $l ? count( $l ) . ' unter 75 %' : '' ) . '</small></b>' . ( $l ? '<ul>' . $o . '</ul>' : '<p>✓ Alles bei mindestens 75 %.</p>' ) . '</div>';
 		};
 		$h .= '<h5 class="a">Was heute zu kurz kommt</h5><div class="mxlm-fw">' . $liste( $fehl_e, '🍽️ Nur aus dem Essen', 'e' ) . ( $mi ? $liste( $fehl_g, '💊 Mit Supplementen', 'g' ) : '' ) . '</div>';
+	}
+	if ( $grenz ) {
+		$h .= '<details class="mxlm-gz"><summary>⚠️ Grenzen überschritten (' . count( $grenz ) . ')</summary><ul>';
+		foreach ( $grenz as $g ) { $h .= '<li><span>' . esc_html( $g[0] ) . '</span> ' . esc_html( $g[1] ) . '</li>'; }
+		$h .= '</ul></details>';
 	}
 	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert steht der Tagesbedarf, die Prozentzahl zeigt, wie viel davon erreicht ist. Die Werte der Lebensmittel sind Durchschnittswerte, Biotin, Jod, Chrom und Molybdän sind Richtwerte aus mehreren Ländern. ' . esc_html( mxlm_bedarf_hinweis( $bdf ) )
 		. ( $ohne ? ' ' . (int) $ohne . ( 1 === $ohne ? ' Eintrag ist' : ' Einträge sind' ) . ' ohne Menge oder ohne Nährwerte und zählt hier nicht mit.' : '' )
