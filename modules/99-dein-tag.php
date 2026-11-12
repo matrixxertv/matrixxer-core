@@ -135,6 +135,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	elseif ( ! empty( $x['auto'] ) ) { $art = 'anzeige'; $knopf = ''; }
 	elseif ( in_array( $sid, array( 'nl_m1', 'nl_m2', 'nl_zeichen' ), true ) && function_exists( 'mxtr_seq_add' ) && function_exists( 'mxtr_t' ) ) { $art = 'eintrag'; $knopf = 'Eintragen'; }
 	elseif ( 'lb_zyklus' === $sid && function_exists( 'mxtb_set' ) && function_exists( 'mxtb_ein' ) ) { $art = 'zyklus'; $knopf = 'Eintragen'; }
+	elseif ( ! empty( $x['ext'] ) ) { $art = 'ext'; $knopf = (string) ( $x['sub'] ?? 'Öffnen' ); } // ein anderes Modul öffnet die Karte (Ereignis „mxdd:ext“)
 	elseif ( function_exists( 'mxat_html' ) && ( false !== strpos( $uu, 'ansicht=atmen' ) || ( false !== strpos( $uu, 'z=atem' ) && false !== strpos( $uu, 'ansicht=zaehler' ) ) ) ) { $art = 'atem'; $knopf = 'Starten'; }
 	$id = mxdl_id( $x ); $g = isset( $x['dteil'] ) ? $x['dteil'] : mxht_gz( $x ); $st = mxdd_stil( $g ); $ok = mxdd_ok( $x, $uid ); $dl = mxht_dl( $x, $uid );
 	$t = (string) $x['t']; $u = add_query_arg( 'dl', '1', (string) $x['u'] );
@@ -146,6 +147,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	elseif ( 'atem' === $art ) { $sub = 'Starten'; }
 	elseif ( 'zyklus' === $art || 'eintrag' === $art ) { $sub = 'Eintragen'; }
 	elseif ( 'hypnose' === $art ) { $sub = 'Starten'; }
+	elseif ( 'ext' === $art ) { $sub = $knopf; }
 	elseif ( 'anzeige' === $art ) { $sub = '' !== (string) ( $x['av'] ?? '' ) ? 'heute ' . $x['av'] : 'heute'; $t = trim( preg_replace( '/\s*\(\d+ von \d+[^)]*\)\s*$/u', '', $t ) ); }
 	else { $sub = mxdl_ansehen( $x ) ? 'Ansehen' : 'Öffnen'; }
 	if ( 'plus_z' === $art && function_exists( 'mxz_c' ) && function_exists( 'mxz_stand' ) && ( $cz0 = mxz_c( $zs ) ) ) {
@@ -176,6 +178,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	}
 	if ( in_array( $art, array( 'haken' ), true ) && 'nl_n1' === $sid ) { $in = mxdd_info( $x ); if ( '' !== $in && false === strpos( $at, 'data-info' ) ) { $at .= ' data-info="' . esc_attr( $in ) . '"'; } }
 	if ( 'wb_analyse' === $sid ) { $at .= ' data-sk="analyse"'; }
+	if ( 'ext' === $art ) { $at .= ' data-ext="' . esc_attr( sanitize_key( (string) $x['ext'] ) ) . '"'; }
 	if ( 'zyklus' === $art ) { $at .= ' data-zy="' . esc_attr( wp_json_encode( mxdd_zyklus_daten() ) ) . '"'; }
 	if ( 'satz' === $art ) { $at .= ' data-tx="' . esc_attr( mxen_satz_heute() ) . '"'; }
 	$chip = ! empty( $x['zt'] ) ? mxdd_slotchip( $x['zt'] ) : '';
@@ -534,6 +537,7 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  else if(a==="anzeige"){return}
  else if(a==="intention"){intention(t)}
  else if(a==="atem"){atem(t)}
+ else if(a==="ext"){try{R.dispatchEvent(new CustomEvent("mxdd:ext",{detail:{t:t,ext:t.getAttribute("data-ext")}}))}catch(x){}}
  else{seite(t)}}
  function erledigt(t){if(document.querySelector(".mxdd-jm"))return;var b=sheetBox(t);b.sm.textContent="✓ Erledigt";var bd=b.bd,p=document.createElement("p");p.className="mxdd-info";p.textContent="Das ist für heute als erledigt eingetragen.";bd.appendChild(p);
  var er=document.createElement("p");er.className="mxdd-je";er.hidden=true;er.textContent="Das hat leider nicht geklappt.";
@@ -543,6 +547,8 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  op.onclick=function(){b.zu();oeffne(t)};bd.appendChild(re);if(t.getAttribute("data-art")!=="anzeige")bd.appendChild(op);bd.appendChild(er)}
 R.addEventListener("click",function(e){var n=e.target.closest?e.target.closest(".mxdd-next"):null;if(n&&!n.hidden){var nt=byId(n.getAttribute("data-id"));if(nt)nt.click();return}
  var t=e.target.closest?e.target.closest(".mxdd-k"):null;if(!t||busy)return;var a=t.getAttribute("data-art");if(a==="anzeige")return;if(t.classList.contains("ok")){erledigt(t);return}oeffne(t)});
+R.addEventListener("mxdd:stand",function(e){var d=e.detail||{},t=byId(d.id);if(!t)return;var b=t.querySelector("b");if(d.titel){if(b)b.textContent=d.titel;t.setAttribute("data-ti",d.titel);t.title=d.titel}if(d.sub)t.setAttribute("data-sub0",d.sub);
+ if(d.ok){if(!t.classList.contains("ok"))fertig(t,1)}else if(!t.classList.contains("ok")){sub(t,t.getAttribute("data-sub0")||"");zaehl()}});
 R.addEventListener("mxdd:ok",function(e){(e.detail||[]).forEach(function(id){var t=byId(id);if(t&&!t.classList.contains("ok")&&t.getAttribute("data-offen")!=="1")fertig(t,1)})});
 zaehl()})();
 JS . '</script>';

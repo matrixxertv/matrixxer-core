@@ -126,6 +126,8 @@ function mxht_items_roh( $uid ) {
 		$tk = mxnl_ticks_heute();
 		foreach ( mxnl_plan() as $id => $t ) { if ( 't1' === $id ) { continue; } /* Reality Check steht schon im Tagesritual */ $tt = trim( preg_replace( '/^[^\p{L}]+/u', '', $t ) ); $o[] = array( 'g' => 'Nachtlabor', 'sid' => 'nl_' . $id, 'sl' => $tt, 't' => $tt, 'ok' => in_array( $id, $tk, true ) || ( 'm2' === $id && mxht_traum_heute( $uid ) ) || ( 'a5' === $id && mxht_vorsatz_heute( $uid ) ), 'u' => mxnl_url(), 'k' => '' ); }
 	}
+	// Intention tagsüber wiederholen (10 Mal am Tag, zählt wie Dankbarkeit): kommt aus der Morgen-Runde (modules/105-morgenrunde.php)
+	if ( function_exists( 'mxmr_iw_item' ) && get_current_user_id() === (int) $uid ) { $iw = mxmr_iw_item( $uid ); if ( $iw ) { $o[] = $iw; } }
 	// Aspekte und Realität: Eintragen kann man hier nur, wenn man es in den Einstellungen anhakt (standardmäßig aus)
 	if ( get_current_user_id() === (int) $uid && function_exists( 'mxbo_alle' ) && function_exists( 'mxco_url' ) ) {
 		$bz = array(); foreach ( mxbo_alle( $uid ) as $b ) { if ( mxbo_tag( $b['ts'] ?? 0 ) === $heute ) { $bz[ $b['k'] ?? '' ] = 1; } }

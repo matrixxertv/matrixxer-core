@@ -59,6 +59,9 @@ for ( $i = 0; $i < 70; $i++ ) { mxmr_meta_set( 1, gmdate( 'Y-m-d', 1794500000 - 
 pruefe( 60 === count( mxmr_meta( 1 ) ) && isset( mxmr_meta( 1 )['2026-11-12'] ), 'Speicher soll 60 Tage halten, sind ' . count( mxmr_meta( 1 ) ) );
 mxmr_meta_set( 1, '2026-11-12', 'sid', null ); pruefe( ! isset( mxmr_meta( 1 )['2026-11-12']['sid'] ), 'Wert löschen' );
 
+// 4b) Intention wiederholen: zählt je Tag hoch, Ziel 10
+pruefe( 0 === mxmr_iw_heute( 1 ) && 1 === mxmr_iw_plus( 1 ) && 2 === mxmr_iw_plus( 1 ) && 2 === mxmr_iw_heute( 1 ) && 10 === mxmr_iw_ziel(), 'Zähler Intention wiederholen' );
+
 // 5) Kein Skript-Text darf wie eine PHP-Funktion in Spalte 0 aussehen (sonst überspringt das Plugin das Modul)
 preg_match_all( '/^function\s+(\w+)\s*\(/m', file_get_contents( dirname( __DIR__ ) . '/modules/105-morgenrunde.php' ), $m );
 foreach ( $m[1] as $n ) { pruefe( 0 === strpos( $n, 'mxmr_' ), "Funktion in Spalte 0 ohne mxmr_: $n" ); }
