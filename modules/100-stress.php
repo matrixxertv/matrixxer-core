@@ -2660,7 +2660,7 @@ function mxst_gast_ergebnis( $f, $pp ) {
 }
 
 function mxst_gast_html() {
-	return '<div id="ruhepol-check" style="scroll-margin-top:100px"></div>' . mxst_css() . mxst_bild_css() . '<div id="mxst" data-g="1" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"><div id="mxst-in">' . mxst_intro_html() . mxst_form_html() . '</div></div>' . mxst_js();
+	return '<div id="ruhepol-check" style="scroll-margin-top:100px"></div>' . '<script>(function(){var id="ruhepol-check";function go(){var e=document.getElementById(id);if(e)window.scrollTo(0,e.getBoundingClientRect().top+window.pageYOffset-100)}function run(){var n=0,stop=false;[].forEach.call(document.querySelectorAll("img[loading=lazy]"),function(i){i.loading="eager"});["wheel","touchstart","keydown"].forEach(function(ev){addEventListener(ev,function(){stop=true},{once:true,passive:true})});(function t(){if(stop||n++>12)return;go();setTimeout(t,200)})()}document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href$=\"#ruhepol-check\"]");if(!a)return;e.preventDefault();run()});if(location.hash==="#"+id){if(document.readyState==="complete")run();else addEventListener("load",run)}})();</script>' . mxst_css() . mxst_bild_css() . '<div id="mxst" data-g="1" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"><div id="mxst-in">' . mxst_intro_html() . mxst_form_html() . '</div></div>' . mxst_js();
 }
 add_shortcode( 'mx_ruhepol_check', function () {
 	if ( is_user_logged_in() && mxst_voll() ) {
