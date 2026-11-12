@@ -32,7 +32,7 @@ function mxjz_ok_aus( $c, $frage, $lb, $int, $gesehen ) {
 }
 function mxjz_stand( $uid ) {
 	$h = mxln_heute( $uid ); $tag = (string) $h['tag']; $int = mxjz_intention( $uid ); $ok = mxjz_ok_aus( $h['c'], $h['frage'], $h['lb'], $int, ! empty( mxjz_gesehen( $uid )[ $tag ] ) ); $start = false; $am = '';
-	if ( function_exists( 'mxbn_jetzt' ) && function_exists( 'mxbo_alle' ) ) { $j = mxbn_jetzt( $uid ); $start = ! empty( $j['start'] ); $l = $j['e'] ? end( $j['e'] ) : $j['start']; $am = is_array( $l ) ? (string) ( $l['w'] ?? '' ) : ''; }
+	if ( function_exists( 'mxbn_jetzt' ) && function_exists( 'mxbo_alle' ) ) { $j = mxbn_jetzt( $uid ); $start = ! empty( $j['start'] ) || ! empty( $j['e'] ); $l = $j['e'] ? end( $j['e'] ) : $j['start']; $am = is_array( $l ) ? (string) ( $l['w'] ?? '' ) : ''; }
 	return array( 'tag' => $tag, 'slot' => $h['slot'], 'c' => $h['c'], 'frage' => $h['frage'], 'lb' => $h['lb'], 'zs' => $h['zs'], 'int' => $int, 'ok' => $ok, 'n' => count( array_filter( $ok ) ), 'start' => $start, 'am' => $am );
 }
 function mxjz_ok_ids( $uid ) {

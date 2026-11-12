@@ -44,7 +44,7 @@ function mxbn_aspekte( $uid ) {
 // Welche Aspektwechsel haben schon einen Trigger (Verknüpfung „aid“ im Trigger)
 function mxbn_trigger_aids() {
 	$o = array(); if ( ! function_exists( 'mxbo_t_alle' ) ) { return $o; }
-	foreach ( (array) mxbo_t_alle() as $t ) { $a = (string) ( $t['t']['aid'] ?? '' ); if ( '' !== $a ) { $o[ $a ] = 1; } }
+	foreach ( (array) mxbo_t_alle() as $t ) { $a = (string) ( $t['t']['aid'] ?? '' ); if ( '' !== $a ) { $o[ $a ] = (string) ( $t['t']['was'] ?? '' ); } } // Kennung des Wechsels => Text des Triggers
 	return $o;
 }
 // Reiter „Jetzt“: alles von heute
@@ -56,13 +56,49 @@ function mxbn_jetzt( $uid ) {
 		elseif ( 'a' === $k && '' !== trim( (string) ( $x['w'] ?? '' ) ) ) {
 			$bl = isset( mxbn_luecken()[ (string) ( $x['bl'] ?? '' ) ] ) ? (string) $x['bl'] : ''; if ( '' !== $bl ) { $lg++; if ( 'danach' !== $bl ) { $lm++; } }
 			$e[] = array( 'id' => (string) ( $x['id'] ?? '' ), 'ts' => (int) $x['ts'], 'z' => wp_date( 'H:i', (int) $x['ts'] ), 'w' => (string) $x['w'], 'ob' => mxbn_ober( $x['w'], $map ), 'bl' => $bl,
-				'art' => (string) ( $x['art'] ?? '' ), 't' => (string) ( $x['t'] ?? '' ), 'o' => (string) ( $x['o'] ?? '' ), 'tr' => isset( $aids[ (string) ( $x['id'] ?? '' ) ] ) );
+				'art' => (string) ( $x['art'] ?? '' ), 't' => (string) ( $x['t'] ?? '' ), 'o' => (string) ( $x['o'] ?? '' ), 'tr' => isset( $aids[ (string) ( $x['id'] ?? '' ) ] ), 'trw' => (string) ( $aids[ (string) ( $x['id'] ?? '' ) ] ?? '' ) );
 		}
 	}
 	usort( $e, function ( $p, $q ) { return $p['ts'] - $q['ts']; } );
 	$st = function_exists( 'mxbo_start_heute' ) ? mxbo_start_heute( $uid ) : null;
 	$start = is_array( $st ) && '' !== (string) ( $st['w'] ?? '' ) ? array( 'w' => (string) $st['w'], 'ob' => mxbn_ober( $st['w'], $map ), 'ts' => (int) ( $st['ts'] ?? 0 ), 'z' => wp_date( 'H:i', (int) ( $st['ts'] ?? 0 ) ) ) : null;
-	return array( 'start' => $start, 'e' => $e, 'rs' => $rs, 'tz' => $tz, 'lu' => array( $lm, $lg ), 'now' => time() );
+	return array( 'start' => $start, 'e' => $e, 'rs' => $rs, 'tz' => $tz, 'lu' => array( $lm, $lg ), 'now' => time(), 'plan' => mxbn_schick_heute( $uid ), 'ue' => mxbn_uebung( $uid )['s'] );
+}
+// Übung der Woche: zehn kleine Übungen aus den Werkzeugen, jede Woche die nächste, zum Abhaken je Tag (user_meta mxbn_ue: Woche, Nummer, Tage)
+function mxbn_uebungen() {
+	return array(
+		array( 'Der 3-Sekunden-Stopp', 'Halte mehrmals am Tag kurz inne und frag dich: „Wer ist gerade am Steuer?“' ),
+		array( '„Ich bemerke, dass …“', 'Sag dir innerlich: „Ich bemerke, dass ich wütend werde.“ Der kleine Zusatz schafft Abstand.' ),
+		array( 'Sich beim Sprechen zuhören', 'Hör dir in einem Gespräch selbst zu: Wie klingt deine Stimme, wie bewegst du dich?' ),
+		array( 'Gedanken wie Wolken', 'Fünf Minuten: Sieh deinen Gedanken zu, ohne sie zu stoppen oder zu bewerten.' ),
+		array( 'Verlorener Faden', 'Wenn du den Faden verlierst: Bleib einen Moment in der kurzen Leere, statt sie sofort zu füllen.' ),
+		array( 'Einen Menschen beobachten', 'Achte heute bei einem Menschen darauf, wie Stimme, Gesicht und Haltung je nach Gegenüber wechseln.' ),
+		array( 'Die Wechselstellen finden', 'Wähle zwei Schwellen (Arbeit, Zuhause, Telefon) und zähle nur dort deine Wechsel.' ),
+		array( 'Den Aspekt bewusst wählen', 'Überlege vor einer Situation, wer dir dort am meisten hilft, und tritt in die Rolle wie in ein Kostüm.' ),
+		array( 'Die zwei Seiten eines Aspekts', 'Nimm einen Aspekt, der dich oft steuert: Was bringt er dir, was kostet er dich?' ),
+		array( 'Der Abend-Rückblick', 'Drei Minuten: Wer war heute am häufigsten am Steuer? Wen wählst du morgen bewusst?' ),
+	);
+}
+function mxbn_woche_tage( $heute ) { $t = strtotime( $heute . ' 12:00:00 UTC' ); $mo = $t - ( (int) gmdate( 'N', $t ) - 1 ) * DAY_IN_SECONDS; $o = array(); for ( $i = 0; $i < 7; $i++ ) { $o[] = gmdate( 'Y-m-d', $mo + $i * DAY_IN_SECONDS ); } return $o; }
+function mxbn_uebung_aus( $m, $heute ) {
+	$tage = mxbn_woche_tage( $heute ); $wk = $tage[0]; $ue = mxbn_uebungen(); $n = count( $ue ); $m = is_array( $m ) ? $m : array(); $alt = (string) ( $m['w'] ?? '' );
+	if ( $alt !== $wk ) { // neue Woche: die nächste Übung (so viele weiter, wie Wochen vergangen sind)
+		$wo = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $alt ) ? max( 1, (int) round( ( strtotime( $wk . ' 12:00:00 UTC' ) - strtotime( $alt . ' 12:00:00 UTC' ) ) / ( 7 * DAY_IN_SECONDS ) ) ) : 0;
+		$m = array( 'w' => $wk, 'i' => $wo ? ( (int) ( $m['i'] ?? 0 ) + $wo ) % $n : ( (int) gmdate( 'W', strtotime( $wk . ' 12:00:00 UTC' ) ) ) % $n, 't' => array() );
+	}
+	$i = ( ( (int) $m['i'] % $n ) + $n ) % $n; $t = array_values( array_intersect( $tage, array_map( 'strval', (array) ( $m['t'] ?? array() ) ) ) ); $l = array( 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' ); $d = array();
+	foreach ( $tage as $k => $x ) { $d[] = array( 'd' => $x, 'l' => $l[ $k ], 'an' => in_array( $x, $t, true ), 'heute' => $x === $heute, 'zu' => $x > $heute ); }
+	return array( 'm' => array( 'w' => $wk, 'i' => $i, 't' => $t ), 's' => array( 'i' => $i, 'titel' => $ue[ $i ][0], 'text' => $ue[ $i ][1], 'tage' => $d, 'n' => count( $t ) ) );
+}
+function mxbn_uebung( $uid ) { return mxbn_uebung_aus( get_user_meta( $uid, 'mxbn_ue', true ), mxbo_tag( time() ) ); }
+// „Wen schicke ich rein?“: bewusst einen Aspekt für eine Situation wählen (user_meta mxbn_w), später antippen, wie es war
+function mxbn_situationen() { return array( 'Gespräch', 'Arbeit', 'Konflikt', 'Familie', 'Entscheidung', 'Termin oder Amt', 'Etwas Kreatives', 'Zur Ruhe kommen' ); }
+function mxbn_ergebnisse() { return array( 'ja' => 'Geklappt', 'teils' => 'Teils', 'nein' => 'Nicht geklappt' ); }
+function mxbn_schick( $uid ) { $l = get_user_meta( $uid, 'mxbn_w', true ); return is_array( $l ) ? array_values( array_filter( $l, 'is_array' ) ) : array(); }
+function mxbn_schick_heute( $uid ) {
+	$h = mxbo_tag( time() ); $o = array();
+	foreach ( mxbn_schick( $uid ) as $x ) { if ( mxbo_tag( (int) ( $x['ts'] ?? 0 ) ) === $h ) { $o[] = array( 'id' => (string) ( $x['id'] ?? '' ), 'z' => wp_date( 'H:i', (int) $x['ts'] ), 'sit' => (string) ( $x['sit'] ?? '' ), 'w' => (string) ( $x['w'] ?? '' ), 'erg' => isset( mxbn_ergebnisse()[ (string) ( $x['erg'] ?? '' ) ] ) ? (string) $x['erg'] : '' ); } }
+	return $o;
 }
 // Reiter „Mein Rad“: je Oberaspekt, wie oft am Steuer (alle und letzte 90 Tage), Trigger, Glaubenssätze, Gespräche, Stufe
 function mxbn_rad( $uid ) {
@@ -125,6 +161,7 @@ add_action( 'wp_ajax_mxbn', function () {
 	check_ajax_referer( 'mxbn', 'n' ); $uid = get_current_user_id();
 	if ( ! $uid || ! mxbn_ok() ) { wp_send_json_error( 'Diese Ansicht ist gerade nicht verfügbar.' ); }
 	$o = sanitize_key( wp_unslash( $_POST['o'] ?? '' ) ); $id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) ); $r = array();
+	$name = function ( $k ) { return mb_substr( trim( sanitize_text_field( wp_unslash( $_POST[ $k ] ?? '' ) ) ), 0, 200 ); };
 	if ( 'rad' === $o ) { wp_send_json_success( array( 'rad' => mxbn_rad( $uid ) ) ); }
 	if ( 'weg' === $o ) { wp_send_json_success( array( 'weg' => mxbn_weg( $uid ) ) ); }
 	if ( 'profil' === $o ) { $nm = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ), 0, 200 ); if ( '' === $nm ) { wp_send_json_error(); } wp_send_json_success( array( 'p' => mxbn_profil( $uid, $nm ) ) ); }
@@ -171,6 +208,42 @@ add_action( 'wp_ajax_mxbn', function () {
 		if ( '' === $w && '' === $tx ) { wp_send_json_error( 's' === $o ? 'Bitte tippe an, was anders war, oder schreib es auf.' : 'Bitte schreib auf, was ungewöhnlich war.' ); }
 		if ( mxbn_heute_voll( $uid ) ) { wp_send_json_error( 'Für heute reicht es. Bis morgen!' ); }
 		$e = mxbo_alle( $uid ); $e[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 'k' => $o, 'w' => $w, 't' => $tx, 'o' => '' ); mxbo_speichern( $uid, $e );
+	} elseif ( 'trig' === $o ) { // Trigger kurz festhalten; mit Aspekt legt der Beobachter den passenden Wechsel selbst an
+		if ( ! function_exists( 'mxbo_t_speichern' ) || ! function_exists( 'mxbo_t_ok' ) || ! mxbo_t_ok() ) { wp_send_json_error( 'Der Trigger lässt sich gerade nicht eintragen.' ); }
+		$tw = mxbn_text( 'tw', 600 ); $w = $name( 'w' ); $st = (int) ( $_POST['st'] ?? 0 ); if ( '' === $tw ) { wp_send_json_error( 'Bitte schreib kurz auf, was dich getriggert hat.' ); }
+		$rt = mxbo_t_speichern( $uid, wp_date( 'Y-m-d' ), wp_date( 'H:i' ), $tw, '', '', '', mxbn_ist_beob( $w ) ? '' : $w, $st >= 1 && $st <= 5 ? (string) $st : '', '' ); if ( empty( $rt[0] ) ) { wp_send_json_error( (string) ( $rt[1] ?? 'Das hat nicht geklappt.' ) ); }
+	} elseif ( 'gsadd' === $o ) { // Glaubenssatz festhalten (gleiche Felder wie in der bisherigen Ansicht)
+		$t = mxbn_text( 't', 300 ); if ( '' === $t ) { wp_send_json_error( 'Bitte schreib den Satz auf.' ); } $w = $name( 'w' ); $th = $name( 'th' ); $tx = mxbn_text( 'tx', 300 );
+		$g = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 't' => $t, 'th' => '' !== $th ? $th : 'Sonstiges', 'w' => $w, 'q' => '', 's' => '', 'n' => '', 'k' => '', 'kc' => 0 );
+		if ( '' !== $tx ) { $g['tl'] = array( array( 'd' => wp_date( 'Y-m-d' ), 'tx' => $tx ) ); }
+		$l = mxbo_liste( 'mxbo_gs' ); $l[] = $g; update_user_meta( $uid, 'mxbo_gs', array_slice( $l, -300 ) ); if ( '' !== $w && ! mxbn_ist_beob( $w ) && function_exists( 'mxbo_oa_auto' ) ) { mxbo_oa_auto( $uid, $w ); } $r['gid'] = $g['id'];
+	} elseif ( 'gsup' === $o ) { // Wahrheit prüfen: wie wahr, wie stark, neuer Satz
+		$l = mxbo_liste( 'mxbo_gs' ); $da = false;
+		foreach ( $l as $i => $x ) {
+			if ( '' === $id || ! is_array( $x ) || ( $x['id'] ?? '' ) !== $id ) { continue; } $da = true;
+			if ( isset( $_POST['s'] ) ) { $sv = (int) $_POST['s']; $l[ $i ]['s'] = $sv >= 1 && $sv <= 5 ? (string) $sv : ''; }
+			if ( isset( $_POST['neu'] ) ) { $l[ $i ]['n'] = mxbn_text( 'neu', 300 ); }
+			if ( isset( $_POST['wp'] ) ) { $wp = sanitize_key( wp_unslash( $_POST['wp'] ) ); if ( in_array( $wp, array( 'ja', 'teils', 'nein' ), true ) ) { $l[ $i ]['wp'] = $wp; } else { unset( $l[ $i ]['wp'] ); } }
+		}
+		if ( ! $da ) { wp_send_json_error( 'Der Glaubenssatz wurde nicht gefunden.' ); } update_user_meta( $uid, 'mxbo_gs', $l );
+	} elseif ( 'vadd' === $o ) { // Gespräch mit dem Aspekt
+		$w = $name( 'w' ); if ( '' === $w ) { wp_send_json_error( 'Bitte wähle zuerst den Aspekt aus.' ); }
+		$v = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 'w' => $w, 'was' => $name( 'was' ), 'wann' => '', 'a1' => mxbn_text( 'a1', 600 ), 'a2' => mxbn_text( 'a2', 600 ), 'a3' => mxbn_text( 'a3', 600 ), 'ang' => mxbn_text( 'ang', 600 ), 'gef' => $name( 'gef' ) );
+		if ( '' === $v['a1'] . $v['a2'] . $v['a3'] . $v['ang'] ) { wp_send_json_error( 'Bitte schreib mindestens eine Antwort auf.' ); }
+		$l = mxbo_liste( 'mxbo_v' ); $l[] = $v; update_user_meta( $uid, 'mxbo_v', array_slice( $l, -100 ) );
+	} elseif ( 'schick' === $o ) { // Wen schicke ich rein?
+		$w = $name( 'w' ); $sit = mb_substr( $name( 'sit' ), 0, 80 ); if ( '' === $sit ) { wp_send_json_error( 'Bitte tippe an, welche Situation ansteht.' ); } if ( '' === $w ) { wp_send_json_error( 'Bitte tippe an, wen du schickst.' ); }
+		$l = mxbn_schick( $uid ); $l[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 'sit' => $sit, 'w' => $w, 'erg' => '' ); update_user_meta( $uid, 'mxbn_w', array_slice( $l, -200 ) );
+		if ( ! mxbn_ist_beob( $w ) && function_exists( 'mxbo_oa_auto' ) ) { mxbo_oa_auto( $uid, $w ); }
+	} elseif ( 'schickerg' === $o ) { // … und wie es war (oder wieder löschen)
+		$l = array(); $da = false; $erg = sanitize_key( wp_unslash( $_POST['erg'] ?? '' ) );
+		foreach ( mxbn_schick( $uid ) as $x ) { if ( '' !== $id && ( $x['id'] ?? '' ) === $id ) { $da = true; if ( ! empty( $_POST['weg'] ) ) { continue; } $x['erg'] = isset( mxbn_ergebnisse()[ $erg ] ) ? $erg : ''; } $l[] = $x; }
+		if ( ! $da ) { wp_send_json_error( 'Der Eintrag wurde nicht gefunden.' ); } update_user_meta( $uid, 'mxbn_w', $l );
+	} elseif ( 'ue' === $o || 'uenext' === $o ) { // Übung der Woche: Tag abhaken oder eine andere Übung nehmen
+		$u = mxbn_uebung( $uid ); $m = $u['m'];
+		if ( 'uenext' === $o ) { $m['i'] = ( $m['i'] + 1 ) % count( mxbn_uebungen() ); $m['t'] = array(); }
+		else { $d = (string) wp_unslash( $_POST['d'] ?? '' ); if ( ! in_array( $d, mxbn_woche_tage( mxbo_tag( time() ) ), true ) || $d > mxbo_tag( time() ) ) { wp_send_json_error(); } $m['t'] = in_array( $d, $m['t'], true ) ? array_values( array_diff( $m['t'], array( $d ) ) ) : array_merge( $m['t'], array( $d ) ); }
+		update_user_meta( $uid, 'mxbn_ue', $m );
 	} else { wp_send_json_error(); }
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
 	wp_send_json_success( $r + array( 'j' => mxbn_jetzt( $uid ) ) );
@@ -184,7 +257,8 @@ function mxbn_html() {
 	list( $top, $rest ) = mxbn_aspekte( $uid ); $sit = array();
 	if ( function_exists( 'mxbo_sit_gruppen' ) ) { foreach ( (array) mxbo_sit_gruppen() as $n => $g ) { $sit[] = array( (string) $n, array_values( (array) ( $g[1] ?? array() ) ) ); } }
 	$cfg = array( 'n' => wp_create_nonce( 'mxbn' ), 'u' => admin_url( 'admin-ajax.php' ), 'j' => mxbn_jetzt( $uid ), 'top' => $top, 'rest' => $rest, 'std' => array_values( (array) mxbo_aspekte() ), 'sit' => $sit,
-		'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(), 'stufen' => mxbn_stufen(), 'lu' => mxbn_luecken(), 'felder' => mxbn_felder(),
+		'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(), 'stufen' => mxbn_stufen(), 'lu' => mxbn_luecken(), 'felder' => mxbn_felder(), 'themen' => function_exists( 'mxbo_glaub_themen' ) ? array_values( (array) mxbo_glaub_themen() ) : array(),
+		'gef' => function_exists( 'mxbo_fuehr_gef' ) ? array_values( (array) mxbo_fuehr_gef() ) : array(), 'sits' => mxbn_situationen(), 'erg' => mxbn_ergebnisse(), 'trigok' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0,
 		'alt' => mxbn_url( array( 'alt' => 1 ) ), 'dd' => function_exists( 'mxdk_ok' ) && mxdk_ok() ? 1 : 0 );
 	return mxbn_css() . '<div class="mxbn" id="mxbn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxbn-kopf"><h2>🎭 Beobachter</h2><a class="mxbn-buch" href="' . esc_url( mxbn_url( array( 'alt' => 1, 'tab' => 'wissen' ) ) ) . '" aria-label="Wissen">📖</a></div>'
 		. '<p class="mxbn-leit">⭐ Die Aspekte-Übung ist der Grundstein. Alles andere baut darauf auf.</p>'
@@ -260,6 +334,12 @@ html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 .mxbn-f5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-items:center}.mxbn-sh .mxbn-fc{width:100%;max-width:56px;aspect-ratio:1/1;padding:0;border-radius:50%;border:2px solid #cdbfff;background:#fff;color:#4b2fd0;font-size:20px;font-weight:800;cursor:pointer}.mxbn-sh .mxbn-fc.on{border-color:#7c4dff;background:#7c4dff;color:#fff}
 .mxbn-st4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mxbn-sh .mxbn-sw{min-height:48px;padding:4px;border-radius:14px;border:2px solid #cdbfff;background:#fff;color:#14112b;font-size:13.5px;font-weight:800;cursor:pointer}.mxbn-sh .mxbn-sw.on{color:#fff;border-color:transparent}
 .mxbn-pz{margin:0 0 6px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #e3ddf7;font-size:14.5px}.mxbn-pz small{display:block;font-size:12px;font-weight:700;color:#6a6585}.mxbn-pz em{display:block;margin-top:3px;font-style:normal;color:#17692f;font-weight:700}
+.mxbn-dots{display:flex;justify-content:center;gap:6px;margin:0 0 12px}.mxbn-dots i{display:block;width:26px;height:6px;border-radius:99px;background:#dcd6f3}.mxbn-dots i.on{background:#e0b040}.mxbn-dots i.da{background:#7c4dff}
+.mxbn-ue b{display:block;font-size:16.5px;font-weight:800;color:#2a1670}.mxbn-ue p{margin:4px 0 12px;font-size:14.5px;line-height:1.4;color:#3b3660}
+.mxbn-u7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mxbn .mxbn-ut{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0;border:0;background:transparent;color:#6a6585;font-size:11.5px;font-weight:700;cursor:pointer}
+.mxbn-ut i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;max-width:100%;border-radius:50%;border:2px solid #cdbfff;background:#fff;font-style:normal;font-size:13px;font-weight:800;color:#4b2fd0}.mxbn-ut.on i{border-color:#1a9a4a;background:#1a9a4a;color:#fff}.mxbn-ut.h i{box-shadow:0 0 0 3px rgba(124,77,255,.25)}.mxbn .mxbn-ut:disabled{opacity:.45;cursor:default}
+.mxbn .mxbn-kl{margin:12px 0 0;padding:0;border:0;background:transparent;color:#4b2fd0;font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer}
+.mxbn-sh .mxbn-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}.mxbn-g2+.mxbn-g2{margin-top:10px}
 .mxbn-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxbn-ts.on{opacity:1;transform:translate(-50%,0)}.mxbn-ts.bad{background:#b4234a;border-radius:16px}
 CSS . '</style>';
@@ -313,13 +393,59 @@ function mxbn_js() {
   [["rolle","Rolle oder Situation"],["ausgeloest","Trigger, plötzlich ausgelöst"]].forEach(function(a){var b=btn("mxbn-opt"+(art===a[0]?" on":""),a[1]);b.onclick=function(){art=art===a[0]?"":a[0];alle(ag,"button",function(y){y.classList.toggle("on",y===b&&art===a[0])});tw.hidden=art!=="ausgeloest"||e.tr};ag.appendChild(b)});bd.appendChild(ag);
   tw.appendChild(el("p","mxbn-lb","Trigger"));tw.appendChild(ta);tw.appendChild(el("p","mxbn-lb","Wie stark? (1 leicht, 5 sehr stark)"));var f5=el("div","mxbn-f5");
   [1,2,3,4,5].forEach(function(n){var b=btn("mxbn-fc",String(n));b.onclick=function(){st=st===n?0:n;alle(f5,"button",function(y){y.classList.toggle("on",y===b&&st===n)})};f5.appendChild(b)});tw.appendChild(f5);tw.hidden=art!=="ausgeloest"||e.tr;bd.appendChild(tw);
-  if(e.tr)bd.appendChild(el("p","mxbn-info","⚡ Der Trigger dazu ist gespeichert. Ändern kannst du ihn in der bisherigen Ansicht bei den Triggern."));
+  if(e.tr){bd.appendChild(el("p","mxbn-info","⚡ Der Trigger dazu ist gespeichert. Ändern kannst du ihn in der bisherigen Ansicht bei den Triggern."));var nb=btn("mxbn-gh","🧵 Dem Trigger nachgehen");nb.style.cssText="width:100%;margin:0 0 4px";nb.onclick=function(){B.zu();faden({w:e.w,tw:e.trw||""})};bd.appendChild(nb)}
   (C.sit||[]).forEach(function(g){bd.appendChild(el("p","mxbn-lb",g[0]+"?"));bd.appendChild(wahl(g[1],ort,true,null,6))});
   bd.appendChild(el("p","mxbn-lb","Notiz (freiwillig)"));var no=el("textarea","mxbn-ta");no.maxLength=1000;no.value=e.t||"";no.placeholder="Was hast du beobachtet?";bd.appendChild(no);bd.appendChild(er);
   var del=btn("mxbn-rot","Löschen"),ok=btn("mxbn-pr","Speichern");B.fu.appendChild(del);B.fu.appendChild(ok);
   ok.onclick=function(){var p={o:"u",id:e.id,bl:bl,art:art,t:no.value.trim(),ort:ort.join(" · ")};if(art==="ausgeloest"&&!e.tr){if(!ta.value.trim()){er.textContent="Bitte schreib kurz auf, was dich getriggert hat.";er.hidden=false;ta.focus();return}p.tw=ta.value.trim();p.st=st}
    ok.disabled=true;sav(p,function(f){ok.disabled=false;if(f){er.textContent=f;er.hidden=false;return}B.zu();zeichne()})};
   del.onclick=function(){if(del.getAttribute("data-s")!=="1"){del.setAttribute("data-s","1");del.textContent="Wirklich löschen?";return}del.disabled=true;sav({o:"d",id:e.id},function(f){del.disabled=false;if(f){er.textContent=f;er.hidden=false;return}if(nach===e.id)nach="";B.zu();zeichne()},1)}};
+
+ // Aspekt-Kreise zum Auswählen (in einem Fenster)
+ var kreise=function(cb,akt){var w=el("div",""),g=el("div","mxbn-g4"),al=el("div","mxbn-alle");al.hidden=true;
+  var kr=function(x,kl){var b=btn("mxbn-ak"+(kl||"")+(akt===x?" on":""),"");b.setAttribute("data-w",x);b.appendChild(el("i","",ikon(x)));b.appendChild(el("span","",kurz(x)));b.onclick=function(){cb(x,b)};return b};
+  (C.top||[]).slice(0,6).forEach(function(x){g.appendChild(kr(x))});g.appendChild(kr("Beobachter (Oberaspekt)"," beob"));var ab=btn("mxbn-ak mxbn-akm","");ab.appendChild(el("i","","⋯"));ab.appendChild(el("span","","Alle"));ab.onclick=function(){al.hidden=!al.hidden};g.appendChild(ab);w.appendChild(g);
+  var ch=el("div","mxbn-ch");(C.rest||[]).forEach(function(x){var b=btn("mxbn-chip",x);b.onclick=function(){cb(x,b)};ch.appendChild(b)});al.appendChild(ch);w.appendChild(al);return w};
+ var zahlen5=function(v,cb){var g=el("div","mxbn-f5");[1,2,3,4,5].forEach(function(n){var b=btn("mxbn-fc"+(v===n?" on":""),String(n));b.onclick=function(){v=v===n?0:n;alle(g,"button",function(y,i){y.classList.toggle("on",i+1===v)});cb(v)};g.appendChild(b)});return g};
+
+ // Der rote Faden: Glaubenssatz festhalten, Wahrheit prüfen, Gespräch mit dem Aspekt (jeder Schritt speichert für sich und lässt sich überspringen)
+ var faden=function(ctx,nur){var B=blatt(nur&&nur[0]==="gespr"?"🤝 Gespräch mit meinem Aspekt":"🧵 Dem nachgehen",ctx.w?nm(ctx.w):""),bd=B.bd,gid="",ix=0,getan=0,schritte=nur||["gs","wahr"].concat(ctx.w&&!beob(ctx.w)?["gespr"]:[]);
+  var schluss=function(){B.zu();RAD=null;if(ctx.profil)profil(ctx.w);else zeichne()};
+  var ende=function(){bd.innerHTML="";B.fu.innerHTML="";B.fu.className="mxbn-sf ein";bd.appendChild(el("p","mxbn-frage",getan?"✓ Festgehalten":"Nichts eingetragen"));if(getan&&ctx.w)bd.appendChild(el("p","mxbn-info","Du findest es im Profil von „"+nm(ctx.w)+"“ unter Mein Rad."));var zb=btn("mxbn-pr","Schließen");zb.onclick=schluss;B.fu.appendChild(zb)};
+  var zeig=function(){if(schritte[ix]==="wahr"&&!gid)ix++;if(ix>=schritte.length){ende();return}bd.innerHTML="";B.fu.innerHTML="";B.fu.className="mxbn-sf";var k=schritte[ix],er=el("p","mxbn-je","");er.hidden=true;
+   if(schritte.length>1){var dots=el("div","mxbn-dots");schritte.forEach(function(s,i){dots.appendChild(el("i",i===ix?"on":(i<ix?"da":""),""))});bd.appendChild(dots)}
+   var weiter=function(){ix++;zeig()},ub=btn("mxbn-gh","Überspringen"),ok=btn("mxbn-pr",ix===schritte.length-1?"Speichern":"Speichern und weiter");ub.onclick=weiter;
+   var fehl=function(t){er.textContent=t;er.hidden=false};
+   if(k==="gs"){if(ctx.tw){var z=el("p","mxbn-pz");z.appendChild(el("small","","Der Trigger"));z.appendChild(document.createTextNode(ctx.tw));bd.appendChild(z)}
+    var fr=el("p","mxbn-frage",ctx.tw?"Was hast du in dem Moment geglaubt?":"Welchen Satz glaubt er?");fr.appendChild(el("small","","Über dich, über andere oder über die Welt."));bd.appendChild(fr);var ta=el("textarea","mxbn-ta");ta.maxLength=300;ta.placeholder="Zum Beispiel: Ich bin nicht gut genug";bd.appendChild(ta);
+    var th=[];bd.appendChild(el("p","mxbn-lb","Zu welchem Thema? (freiwillig)"));bd.appendChild(wahl(C.themen||[],th,false,null,6));bd.appendChild(er);
+    ok.onclick=function(){var t=ta.value.trim();if(!t){fehl("Bitte schreib den Satz auf.");ta.focus();return}ok.disabled=true;sav({o:"gsadd",t:t,th:th[0]||"",w:ctx.w||"",tx:ctx.tw||""},function(f,d){ok.disabled=false;if(f){fehl(f);return}gid=d&&d.gid?d.gid:"";getan++;ctx.satz=t;weiter()},1)}}
+   else if(k==="wahr"){if(ctx.satz){var z2=el("p","mxbn-pz");z2.appendChild(el("small","","Der Satz"));z2.appendChild(document.createTextNode("„"+ctx.satz+"“"));bd.appendChild(z2)}
+    bd.appendChild(el("p","mxbn-frage","Ist das wirklich wahr?"));var wp="",st=0,g=el("div","mxbn-g3");[["ja","Ja, immer"],["teils","Manchmal"],["nein","Nein"]].forEach(function(a){var o=btn("mxbn-opt",a[1]);o.setAttribute("data-wp",a[0]);o.onclick=function(){wp=wp===a[0]?"":a[0];alle(g,"button",function(y){y.classList.toggle("on",y===o&&wp===a[0])})};g.appendChild(o)});bd.appendChild(g);
+    bd.appendChild(el("p","mxbn-lb","Wie fest glaubst du ihn? (1 kaum, 5 fest)"));bd.appendChild(zahlen5(0,function(v){st=v}));bd.appendChild(el("p","mxbn-lb","Dein neuer, hilfreicher Satz (freiwillig)"));var ni=el("input","mxbn-in");ni.type="text";ni.maxLength=300;ni.placeholder="Was wäre wahr und tut dir gut?";bd.appendChild(ni);bd.appendChild(er);
+    ok.onclick=function(){if(!wp&&!st&&!ni.value.trim()){weiter();return}ok.disabled=true;sav({o:"gsup",id:gid,wp:wp,s:st,neu:ni.value.trim()},function(f){ok.disabled=false;if(f){fehl(f);return}weiter()},1)}}
+   else{var fr2=el("p","mxbn-frage","Frag „"+kurz(ctx.w)+"“ und schreib auf, was er antwortet.");fr2.appendChild(el("small","","Bleib freundlich und neugierig. Er hat eine Absicht, auch wenn die Wirkung stört."));bd.appendChild(fr2);var fe={};
+    [["a1","Was willst du für mich erreichen?"],["a2","Wovor hast du Angst?"],["a3","Was brauchst du von mir?"],["ang","Meine Vereinbarung mit ihm"]].forEach(function(a){bd.appendChild(el("p","mxbn-lb",a[1]));var t=el("textarea","mxbn-ta");t.maxLength=600;t.rows=2;t.style.minHeight="70px";t.placeholder=a[0]==="ang"?"Zum Beispiel: Danke, dass du mich schützen willst. Ich übernehme jetzt die Führung.":"Seine Antwort …";fe[a[0]]=t;bd.appendChild(t)});
+    var gf=[];bd.appendChild(el("p","mxbn-lb","Wie fühlst du dich danach?"));bd.appendChild(wahl(C.gef||[],gf,false,null,5));bd.appendChild(er);
+    ok.onclick=function(){var q={o:"vadd",w:ctx.w,gef:gf[0]||""},leer=true;Object.keys(fe).forEach(function(x){q[x]=fe[x].value.trim();if(q[x])leer=false});if(leer){fehl("Bitte schreib mindestens eine Antwort auf.");return}ok.disabled=true;sav(q,function(f){ok.disabled=false;if(f){fehl(f);return}getan++;weiter()},1)}}
+   B.fu.appendChild(ub);B.fu.appendChild(ok);bd.scrollTop=0};zeig()};
+
+ // Trigger kurz festhalten, danach auf Wunsch dem Trigger nachgehen
+ var triggerNeu=function(){var B=blatt("⚡ Trigger","Halte ihn fest, dann musst du ihn nicht tragen."),bd=B.bd,st=0,asp=[""],er=el("p","mxbn-je","");er.hidden=true;var ta=el("textarea","mxbn-ta");ta.maxLength=600;ta.placeholder="Was hat dich getriggert?";bd.appendChild(ta);
+  bd.appendChild(el("p","mxbn-lb","Wie stark? (1 leicht, 5 sehr stark)"));bd.appendChild(zahlen5(0,function(v){st=v}));bd.appendChild(el("p","mxbn-lb","Welcher Aspekt kam? (freiwillig)"));
+  var kw=kreise(function(x,b){asp[0]=asp[0]===x?"":x;alle(kw,".mxbn-ak,.mxbn-chip",function(y){y.classList.toggle("on",y===b&&asp[0]===x)})},"");bd.appendChild(kw);bd.appendChild(er);
+  var ok=btn("mxbn-pr","Speichern");B.fu.className="mxbn-sf ein";B.fu.appendChild(ok);
+  ok.onclick=function(){var t=ta.value.trim();if(!t){er.textContent="Bitte schreib kurz auf, was dich getriggert hat.";er.hidden=false;ta.focus();return}ok.disabled=true;sav({o:"trig",tw:t,st:st,w:asp[0]},function(f){ok.disabled=false;if(f){er.textContent=f;er.hidden=false;return}zeichne();
+    bd.innerHTML="";B.fu.innerHTML="";B.fu.className="mxbn-sf";bd.appendChild(el("p","mxbn-frage","✓ Trigger festgehalten"));bd.appendChild(el("p","mxbn-info","Magst du ihm jetzt nachgehen? Was hast du in dem Moment geglaubt, und ist das wirklich wahr?"));
+    var z1=btn("mxbn-gh","Fertig"),z2=btn("mxbn-pr","Dem nachgehen");z1.onclick=B.zu;z2.onclick=function(){B.zu();faden({w:asp[0],tw:t})};B.fu.appendChild(z1);B.fu.appendChild(z2)},1)}};
+
+ // Wen schicke ich rein? Bewusst wählen, wer ans Steuer geht
+ var schicken=function(){var B=blatt("🎯 Wen schicke ich rein?","Du wählst, wer ans Steuer geht."),bd=B.bd,sit=[],er=el("p","mxbn-je","");er.hidden=true;B.fu.className="mxbn-sf ein";
+  bd.appendChild(el("p","mxbn-lb","Welche Situation steht an?"));bd.appendChild(wahl(C.sits||[],sit,false,null,8));var inp=el("input","mxbn-in");inp.type="text";inp.maxLength=80;inp.placeholder="Oder eigene Situation";inp.style.marginTop="8px";bd.appendChild(inp);
+  bd.appendChild(el("p","mxbn-lb","Wen schickst du rein? Ein Tipp speichert."));bd.appendChild(kreise(function(x){var s=inp.value.trim()||sit[0]||"";if(!s){er.textContent="Bitte tippe zuerst an, welche Situation ansteht.";er.hidden=false;bd.scrollTop=0;return}sav({o:"schick",sit:s,w:x},function(f){if(f){er.textContent=f;er.hidden=false;return}B.zu();zeichne()})},""));bd.insertBefore(er,bd.firstChild)};
+ var schickBlatt=function(x){var B=blatt("🎯 "+x.sit,kurz(x.w)+" · "+x.z+" Uhr"),g=el("div","mxbn-g3");B.bd.appendChild(el("p","mxbn-frage","Wie war es?"));
+  Object.keys(C.erg||{}).forEach(function(k){var o=btn("mxbn-opt"+(x.erg===k?" on":""),C.erg[k]);o.setAttribute("data-e",k);o.onclick=function(){sav({o:"schickerg",id:x.id,erg:x.erg===k?"":k},function(f){if(!f){B.zu();zeichne()}})};g.appendChild(o)});B.bd.appendChild(g);
+  var del=btn("mxbn-rot","Löschen");B.fu.className="mxbn-sf ein";del.onclick=function(){if(del.getAttribute("data-s")!=="1"){del.setAttribute("data-s","1");del.textContent="Wirklich löschen?";return}sav({o:"schickerg",id:x.id,weg:1},function(f){if(!f){B.zu();zeichne()}},1)};B.fu.appendChild(del)};
 
  // Reality Switch und Traumzeichen im Alltag
  var sprung=function(k){var rs=k==="s",B=blatt(rs?"🔀 Reality Switch":"✨ Traumzeichen im Alltag",rs?"Etwas ist plötzlich anders oder passt nicht ins Bild.":"Hier geht es darum, im Alltag luzid zu werden."),sel=[],er=el("p","mxbn-je","");er.hidden=true;
@@ -347,8 +473,9 @@ function mxbn_js() {
    if(p.gs&&p.gs.length){bd.appendChild(el("p","mxbn-lb","Glaubenssätze"));p.gs.forEach(function(g){var z=el("p","mxbn-pz");z.appendChild(document.createTextNode("„"+g.t+"“"));if(g.n)z.appendChild(el("em","","Neu: "+g.n));bd.appendChild(z)})}
    if(p.gesp&&p.gesp.length){bd.appendChild(el("p","mxbn-lb","Gespräche mit ihm"));p.gesp.forEach(function(g){var z=el("p","mxbn-pz");z.appendChild(el("small","",g.d));z.appendChild(document.createTextNode(g.was||"Gespräch"));bd.appendChild(z)})}
    bd.appendChild(el("p","mxbn-lb","Weiter mit ihm"));var wg=el("div","mxbn-wege");
-   [["Glaubenssatz festhalten","glaub"],["Gespräch mit ihm führen","fuehr"]].forEach(function(a){var l=el("a","mxbn-gh",a[0]);l.href=C.alt+"&tab=aspekte";l.onclick=function(){try{sessionStorage.setItem("mxbo_sub_aspekte",a[1])}catch(e){}};wg.appendChild(l)});
-   if(C.dd){var dl=el("a","mxbn-gh","🧭 Deep Dive starten");dl.href=C.alt+"&tab=durchlauf";wg.appendChild(dl)}bd.appendChild(wg)})};
+   [["💭 Glaubenssatz festhalten",["gs","wahr"]],["🤝 Gespräch mit ihm führen",["gespr"]]].forEach(function(a){var l=btn("mxbn-gh",a[0]);l.onclick=function(){B.zu();faden({w:name,profil:1},a[1])};wg.appendChild(l)});
+   if(C.dd){var dl=el("a","mxbn-gh","🧭 Deep Dive starten");dl.href=C.alt+"&tab=durchlauf";wg.appendChild(dl)}bd.appendChild(wg);
+   var al=el("a","mxbn-lk","Alle Glaubenssätze und Gespräche (bisherige Ansicht)");al.href=C.alt+"&tab=aspekte";bd.appendChild(al)})};
 
  // Reiter „Jetzt“
  var jetzt=function(){var am=jetztAm(),e=J.e||[],st=J.start;
@@ -357,9 +484,9 @@ function mxbn_js() {
   if(nach){var ne=null;e.forEach(function(x){if(x.id===nach)ne=x});if(ne){var nk=el("div","mxbn-nach");nk.appendChild(el("p","ok","✓ Gezählt: "+nm(ne.w)+" · "+ne.z+" Uhr"));
     if(!ne.bl){nk.appendChild(el("p","mxbn-frage","Wann hast du es bemerkt?"));nk.appendChild(luecke(ne,zeichne))}
     var md=btn("mxbn-gh","Mehr dazu");md.style.cssText="margin-top:10px;width:100%";md.onclick=function(){detail(ne)};nk.appendChild(md);P.appendChild(nk)}}
-  var gk=karte("",""),fr=el("p","mxbn-frage",st?"Wer ist jetzt da?":"Wer ist heute am Steuer?");fr.appendChild(el("small","",st?"Ein Tipp zählt den Wechsel.":"Dein Start-Aspekt. Ein Tipp genügt."));gk.appendChild(fr);
+  var hat=!!(st||e.length),gk=karte("",""),fr=el("p","mxbn-frage",hat?"Wer ist jetzt da?":"Wer ist heute am Steuer?");fr.appendChild(el("small","",hat?"Ein Tipp zählt den Wechsel.":"Dein Start-Aspekt. Ein Tipp genügt."));gk.appendChild(fr);
   var g=el("div","mxbn-g4"),al=el("div","mxbn-alle");al.hidden=!alleAuf;
-  var tipp=function(x){if(am&&am.w===x){toast(kurz(x)+" ist schon am Steuer.",1);return}sav({o:st?"a":"start",w:x},function(er,d){if(er)return;nach=d&&d.id?d.id:"";zeichne();try{W.scrollIntoView({block:"start",behavior:"smooth"})}catch(z){}},!!st)};
+  var tipp=function(x){if(am&&am.w===x){toast(kurz(x)+" ist schon am Steuer.",1);return}sav({o:hat?"a":"start",w:x},function(er,d){if(er)return;nach=d&&d.id?d.id:"";zeichne();try{W.scrollIntoView({block:"start",behavior:"smooth"})}catch(z){}},hat)};
   var kreis=function(x,kl){var b=btn("mxbn-ak"+(kl||"")+(am&&am.w===x?" on":""),"");b.appendChild(el("i","",ikon(x)));b.appendChild(el("span","",kurz(x)));b.onclick=function(){tipp(x)};return b};
   (C.top||[]).slice(0,6).forEach(function(x){g.appendChild(kreis(x))});g.appendChild(kreis("Beobachter (Oberaspekt)"," beob"));
   var ab=btn("mxbn-ak mxbn-akm","");ab.appendChild(el("i","","⋯"));ab.appendChild(el("span","","Alle"));ab.onclick=function(){alleAuf=!alleAuf;al.hidden=!alleAuf};g.appendChild(ab);gk.appendChild(g);
@@ -374,7 +501,12 @@ function mxbn_js() {
    var li=el("div","mxbn-liste");if(st){var sr=el("div","mxbn-z st");sr.appendChild(el("span","zt",st.z));sr.appendChild(el("b","",ikon(st.w)+" "+nm(st.w)));sr.appendChild(el("span","mxbn-pl","Start"));li.appendChild(sr)}
    e.forEach(function(x){var r=btn("mxbn-z","");r.appendChild(el("span","zt",x.z));r.appendChild(el("b","",(x.tr||x.art==="ausgeloest"?"⚡ ":"")+ikon(x.w)+" "+nm(x.w)));r.appendChild(el("span","mxbn-pl "+(x.bl||"leer"),x.bl?C.lu[x.bl]:"Wann bemerkt?"));r.onclick=function(){detail(x)};li.appendChild(r)});
    bk.appendChild(li);P.appendChild(bk)}
-  var kn=el("div","mxbn-g2");[["s","🔀 Reality Switch",J.rs],["t","✨ Traumzeichen",J.tz]].forEach(function(a){var b=btn("mxbn-kn","");b.appendChild(document.createTextNode(a[1]));b.appendChild(el("small","",a[2]?a[2]+" heute · + notieren":"+ notieren"));b.onclick=function(){sprung(a[0])};kn.appendChild(b)});P.appendChild(kn)};
+  var plan=J.plan||[];if(plan.length){var pk=karte("Heute bewusst gewählt",""),pl=el("div","mxbn-liste");pl.style.marginTop="0";plan.forEach(function(x){var r=btn("mxbn-z","");r.appendChild(el("span","zt",x.z));r.appendChild(el("b","",x.sit+" → "+kurz(x.w)));r.appendChild(el("span","mxbn-pl "+(x.erg==="ja"?"davor":(x.erg==="teils"?"mitten":(x.erg?"":"leer"))),x.erg?C.erg[x.erg]:"Wie war es?"));r.onclick=function(){schickBlatt(x)};pl.appendChild(r)});pk.appendChild(pl);P.appendChild(pk)}
+  var kn=el("div","mxbn-g2");[["s","🔀 Reality Switch",J.rs],["t","✨ Traumzeichen",J.tz]].forEach(function(a){var b=btn("mxbn-kn","");b.appendChild(document.createTextNode(a[1]));b.appendChild(el("small","",a[2]?a[2]+" heute · + notieren":"+ notieren"));b.onclick=function(){sprung(a[0])};kn.appendChild(b)});P.appendChild(kn);
+  var kn2=el("div","mxbn-g2"),trn=e.filter(function(x){return x.tr}).length;[["⚡ Trigger",trn?trn+" heute · + festhalten":"+ festhalten",triggerNeu,C.trigok],["🎯 Bewusst wählen",plan.length?plan.length+" heute · + wählen":"Wen schicke ich rein?",schicken,1]].forEach(function(a){if(!a[3])return;var b=btn("mxbn-kn","");b.appendChild(document.createTextNode(a[0]));b.appendChild(el("small","",a[1]));b.onclick=a[2];kn2.appendChild(b)});P.appendChild(kn2);
+  var ue=J.ue;if(ue){var uk=karte("Übung der Woche",ue.n+" von 7"),ub=el("div","mxbn-ue"),u7=el("div","mxbn-u7");uk.style.marginTop="12px";ub.appendChild(el("b","",ue.titel));ub.appendChild(el("p","",ue.text));
+   (ue.tage||[]).forEach(function(t){var b=btn("mxbn-ut"+(t.an?" on":"")+(t.heute?" h":""),"");b.appendChild(el("i","",t.an?"✓":t.l));b.setAttribute("aria-label",t.l);b.disabled=!!t.zu;b.setAttribute("data-d",t.d);b.onclick=function(){sav({o:"ue",d:t.d},function(f){if(!f)zeichne()},1)};u7.appendChild(b)});ub.appendChild(u7);
+   var an=btn("mxbn-kl","Andere Übung");an.onclick=function(){sav({o:"uenext"},function(f){if(!f)zeichne()},1)};ub.appendChild(an);uk.appendChild(ub);P.appendChild(uk)}};
 
  // Reiter „Mein Rad“
  var rad=function(){if(!RAD){P.appendChild(el("p","mxbn-lade","Lädt …"));post({o:"rad"},function(er,d){if(tab!=="rad")return;if(er||!d){P.innerHTML="";P.appendChild(el("p","mxbn-je",er));return}zeichne()});return}
