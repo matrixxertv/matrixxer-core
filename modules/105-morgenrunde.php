@@ -390,7 +390,8 @@ function mxmr_js() {
   w.appendChild(r);w.appendChild(t);return w};
  var IK=[["wüt","🔥"],["ängst","😨"],["optim","☀️"],["pessim","🌧️"],["tollp","🙃"],["verlieb","💗"],["streb","📚"],["clown","🤡"],["schücht","🙈"],["lügn","🤥"],["helf","🤝"],["kontroll","🎛️"],["müd","😴"],["kind","🧸"],["chef","👔"],["partner","💞"],["beobacht","👁️"]];
  var ikon=function(x){var l=x.toLowerCase();for(var i=0;i<IK.length;i++){if(l.indexOf(IK[i][0])>-1)return IK[i][1]}return x.charAt(0).toUpperCase()};
- var kurz=function(x){return x.replace(/^(Der|Die|Das)\s+/,"").replace(/\s*\(.*\)$/,"")};
+ var KZ={"Wütende":"Wütend","Ängstliche":"Ängstlich","Kontrollierende":"Kontrolle","Schüchterne":"Schüchtern","Verliebte":"Verliebt"};
+ var kurz=function(x){var k=x.replace(/^(Der|Die|Das)\s+/,"").replace(/\s*\(.*\)$/,"");return KZ[k]||k};
 
  BAU.traum=function(bd){var s=S.traum||{},art=s.art||"traum",art0=art,alt=s.text||"",key="mxmr_t_"+C.tag,dr="";
   bd.appendChild(el("h2","mxmr-q","Was ist noch da?"));bd.appendChild(el("p","mxmr-sub","Stichworte reichen. Ausbauen kannst du später im Nachtlabor."));

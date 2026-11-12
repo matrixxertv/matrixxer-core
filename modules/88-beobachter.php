@@ -1283,5 +1283,10 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	foreach ( $t as $k => $x ) { $n[ $k ] = $x; if ( 'nachtlabor' === $k ) { $n['beobachter'] = $e; } }
 	return isset( $n['beobachter'] ) ? $n : $t + array( 'beobachter' => $e );
 }, 25 );
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'beobachter' === $ans ? mxbo_html() : $x; }, 10, 3 );
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
+	if ( 'beobachter' !== $ans ) { return $x; }
+	// Neue Ansicht (modules/106-beobachter-neu.php), solange sie für die Person freigeschaltet ist; die bisherige bleibt mit ?alt=1 erreichbar
+	if ( function_exists( 'mxbn_aktiv' ) && mxbn_aktiv() ) { return mxbn_html(); }
+	return ( function_exists( 'mxbn_ok' ) && mxbn_ok() ? mxbn_alt_leiste() : '' ) . mxbo_html();
+}, 10, 3 );
 add_action( 'delete_user', function ( $uid ) { delete_user_meta( $uid, 'mxbo_e' ); } );

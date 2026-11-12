@@ -1,0 +1,91 @@
+<?php
+/**
+ * Feste Prüfung für die neue Beobachter-Ansicht (ohne WordPress). Aufruf: php tests/beobachter-neu-test.php
+ * Geprüft wird das Rechnen: Oberaspekte, häufigste Aspekte, Mein Rad (Zählung, Stufen), Jetzt (Beobachter-Lücke), Mein Weg (Wochen).
+ */
+if ( PHP_SAPI !== 'cli' ) { exit; }
+error_reporting( E_ALL ); date_default_timezone_set( 'UTC' ); define( 'ABSPATH', '/test/' ); define( 'DAY_IN_SECONDS', 86400 );
+$GLOBALS['MXT_META'] = array();
+function get_user_meta( $u, $k, $s = false ) { return $GLOBALS['MXT_META'][ $u ][ $k ] ?? ''; }
+function update_user_meta( $u, $k, $v ) { $GLOBALS['MXT_META'][ $u ][ $k ] = $v; return true; }
+function get_option( $k, $d = false ) { return $d; }
+function is_user_logged_in() { return true; }
+function current_user_can( $c ) { return true; }
+function get_current_user_id() { return 1; }
+function wp_date( $f, $t = null ) { return gmdate( $f, null === $t ? time() : $t ); }
+function add_action() {} function add_filter() {}
+function mxbo_aspekte() { return array( 'Der Wütende', 'Der Ängstliche', 'Der Optimist', 'Der Pessimist', 'Der Tollpatsch', 'Der Verliebte', 'Der Streber', 'Der Clown', 'Der Helfer', 'Der Kontrollierende' ); }
+function mxbo_alle( $u ) { $e = get_user_meta( $u, 'mxbo_e', true ); return is_array( $e ) ? $e : array(); }
+function mxbo_tag( $ts ) { return wp_date( 'Y-m-d', (int) $ts ); }
+function mxbo_starts( $u ) { $s = get_user_meta( $u, 'mxbo_js', true ); return is_array( $s ) ? $s : array(); }
+function mxbo_start_heute( $u ) { $j = get_user_meta( $u, 'mxbo_j', true ); return is_array( $j ) && mxbo_tag( $j['ts'] ) === mxbo_tag( time() ) ? $j : null; }
+function mxbo_sit_teile( $o ) { return array_values( array_filter( array_map( 'trim', explode( ' · ', (string) $o ) ), function ( $v ) { return '' !== $v; } ) ); }
+function mxbo_t_alle() { return $GLOBALS['MXT_TRIG']; }
+function mxbo_ober( $w, $map ) {
+	$w = trim( (string) $w ); if ( '' === $w ) { return ''; }
+	foreach ( mxbo_aspekte() as $a ) { if ( mb_strtolower( $a ) === mb_strtolower( $w ) ) { return $a; } }
+	foreach ( (array) $map as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === mb_strtolower( $w ) && '' !== (string) $v ) { return (string) $v; } }
+	return $w;
+}
+require dirname( __DIR__ ) . '/modules/106-beobachter-neu.php';
+
+$fehler = array(); $zahl = 0;
+function pruefe( $ok, $t ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $fehler[] = $t; } }
+$j = time(); $a = function ( $w, $tage, $bl = '', $id = '' ) use ( $j ) { static $n = 0; $n++; return array( 'id' => $id ?: 'e' . $n, 'ts' => $j - $tage * DAY_IN_SECONDS - 60 * $n, 'k' => 'a', 'w' => $w, 't' => '', 'o' => 'Zuhause · Partner' ) + ( $bl ? array( 'bl' => $bl ) : array() ); };
+$GLOBALS['MXT_META'][1] = array(
+	'mxoa_map' => array( 'Die Perfektionistin' => 'Der Kontrollierende' ),
+	'mxbo_e' => array( $a( 'Der Kontrollierende', 3, 'danach' ), $a( 'Die Perfektionistin', 2, 'mitten' ), $a( 'Die Perfektionistin', 100 ), $a( 'Der Helfer', 1, 'davor' ), $a( 'Beobachter (Oberaspekt)', 1, 'davor' ),
+		$a( 'Meine Eigene', 5 ), array( 'id' => 's1', 'ts' => $j - 4000, 'k' => 's', 'w' => 'Déjà-vu', 't' => 'x', 'o' => '' ), array( 'id' => 't1', 'ts' => $j - 200 * DAY_IN_SECONDS, 'k' => 't', 'w' => '', 't' => 'y', 'o' => '' ),
+		$a( 'Der Clown', 0, 'mitten', 'heute1' ), $a( 'Der Helfer', 0, '', 'heute2' ) ),
+	'mxbo_js' => array( array( 'w' => 'Der Helfer', 'ts' => $j - 2 * DAY_IN_SECONDS ) ),
+	'mxbo_gs' => array( array( 'id' => 'g1', 'w' => 'Die Perfektionistin', 't' => 'Ich muss perfekt sein', 'n' => '' ) ),
+	'mxbo_v' => array( array( 'id' => 'v1', 'ts' => $j, 'w' => 'Der Helfer', 'was' => 'Gespräch' ) ),
+);
+$GLOBALS['MXT_TRIG'] = array( array( 'd' => gmdate( 'Y-m-d', $j ), 't' => array( 'asp' => 'Der Clown', 'was' => 'Witz', 'st' => 3, 'aid' => 'heute1' ) ) );
+
+// 1) Oberaspekte
+$map = mxbn_map( 1 );
+pruefe( 'Der Kontrollierende' === mxbn_ober( 'Die Perfektionistin', $map ) && 'Beobachter' === mxbn_ober( 'Beobachter (Oberaspekt)', $map ) && 'Meine Eigene' === mxbn_ober( 'Meine Eigene', $map ) && '' === mxbn_ober( ' ', $map ), 'Oberaspekt-Zuordnung' );
+pruefe( mxbn_ist_beob( 'Mein wahres Selbst' ) && ! mxbn_ist_beob( 'Der Helfer' ), 'Beobachter erkennen' );
+
+// 2) Häufigste Aspekte: 6 vorne, ohne Beobachter, nichts doppelt
+list( $top, $rest ) = mxbn_aspekte( 1 );
+pruefe( 6 === count( $top ) && ! array_intersect( $top, $rest ) && ! in_array( 'Beobachter (Oberaspekt)', array_merge( $top, $rest ), true ), 'Aspekt-Auswahl: ' . implode( ', ', $top ) );
+pruefe( in_array( $top[0], array( 'Die Perfektionistin', 'Der Helfer' ), true ) && in_array( 'Meine Eigene', $top, true ), 'Eigene und häufige Aspekte stehen vorne: ' . implode( ', ', $top ) );
+pruefe( count( array_merge( $top, $rest ) ) === count( mxbo_aspekte() ) + 2, 'Es fehlt ein Aspekt in der Auswahl' );
+
+// 3) Mein Rad
+$r = mxbn_rad( 1 ); $n = array(); foreach ( $r['l'] as $x ) { $n[ $x['name'] ] = $x; }
+pruefe( 3 === $n['Der Kontrollierende']['n'] && 2 === $n['Der Kontrollierende']['n90'] && 1 === $n['Der Kontrollierende']['gs'], 'Kontrollierende: eigene Namen zählen mit, alte nur gesamt' );
+pruefe( 3 === $n['Der Helfer']['n'] && 1 === $n['Der Helfer']['gesp'], 'Helfer: Start-Aspekt zählt mit (3), ist ' . $n['Der Helfer']['n'] );
+pruefe( 1 === $n['Der Clown']['trig'] && 1 === $r['beob'] && ! isset( $n['Beobachter'] ), 'Trigger und Beobachter in der Mitte' );
+pruefe( 1 === $n['Der Clown']['stufe'] && 0 === $n['Der Optimist']['stufe'] && isset( $n['Meine Eigene'] ), 'Stufen von selbst: erkannt sobald eingetragen, sonst fremd' );
+pruefe( $r['l'][0]['n90'] >= $r['l'][1]['n90'] && count( $r['l'] ) === count( mxbo_aspekte() ) + 1, 'Sortierung und Vollständigkeit' );
+update_user_meta( 1, 'mxbn_p', array( 'Der Optimist' => array( 'stufe' => 3 ), 'Der Clown' => array( 'stufe' => 0, 'will' => 'Leichtigkeit' ) ) );
+$r = mxbn_rad( 1 ); foreach ( $r['l'] as $x ) { $n[ $x['name'] ] = $x; }
+pruefe( 3 === $n['Der Optimist']['stufe'] && 0 === $n['Der Clown']['stufe'], 'Selbst gesetzte Stufe gilt' );
+
+// 4) Profil
+$p = mxbn_profil( 1, 'Der Kontrollierende' );
+pruefe( 3 === $p['n'] && array( 'Die Perfektionistin' ) === $p['unter'] && 1 === $p['gsn'] && in_array( 'Zuhause', $p['orte'], true ), 'Profil Kontrollierende' );
+$p = mxbn_profil( 1, 'Der Clown' ); pruefe( 1 === $p['trn'] && 'Witz' === $p['trig'][0]['was'] && 'Leichtigkeit' === $p['f']['will'], 'Profil Clown mit Trigger und Steckbrief' );
+pruefe( 3 === mxbn_profil( 1, 'Der Helfer' )['n'], 'Profil zählt wie das Rad (mit Start-Aspekt)' );
+
+// 5) Jetzt
+$jt = mxbn_jetzt( 1 );
+pruefe( 2 === count( $jt['e'] ) && $jt['e'][0]['ts'] <= $jt['e'][1]['ts'] && null === $jt['start'], 'Heute: zwei Wechsel, nach Zeit sortiert' );
+$m = array(); foreach ( $jt['e'] as $x ) { $m[ $x['id'] ] = $x; }
+pruefe( true === $m['heute1']['tr'] && false === $m['heute2']['tr'] && 'mitten' === $m['heute1']['bl'] && '' === $m['heute2']['bl'] && array( 1, 1 ) === $jt['lu'] && 1 === $jt['rs'] && 0 === $jt['tz'], 'Lücke, Trigger-Verknüpfung, Zähler' );
+
+// 6) Mein Weg
+$w = mxbn_weg( 1 ); $sum = array( 'danach' => 0, 'mitten' => 0, 'davor' => 0, 'ohne' => 0 ); foreach ( $w['wo'] as $x ) { foreach ( $sum as $k => $v ) { $sum[ $k ] += $x[ $k ]; } }
+pruefe( 8 === count( $w['wo'] ) && 8 === $w['z']['a'] && 1 === $w['z']['s'] && 1 === $w['z']['t'], 'Wochen und Zahlen: ' . wp_json_encode_ersatz( $w['z'] ) );
+pruefe( 1 === $sum['danach'] && 2 === $sum['mitten'] && 2 === $sum['davor'] && 2 === $sum['ohne'], 'Lücke je Woche (alter Eintrag außerhalb der 8 Wochen): ' . wp_json_encode_ersatz( $sum ) );
+pruefe( array_sum( $w['st'] ) === count( $r['l'] ) && 1 === $w['trig'] && 1 === $w['gs'] && 1 === $w['gesp'], 'Stufen-Verteilung und Summen' );
+function wp_json_encode_ersatz( $x ) { return json_encode( $x ); }
+
+// 7) Kein Skript-Text darf wie eine PHP-Funktion in Spalte 0 aussehen
+preg_match_all( '/^function\s+(\w+)\s*\(/m', file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' ), $mm );
+foreach ( $mm[1] as $fn ) { pruefe( 0 === strpos( $fn, 'mxbn_' ), "Funktion in Spalte 0 ohne mxbn_: $fn" ); }
+
+echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
