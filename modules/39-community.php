@@ -381,6 +381,7 @@ function mxco_lp_css() {
 		. '.mxlp-bar{display:none}@media(max-width:560px){.mxlp-hero .ro .mxco-kg{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.mxlp-hero .ro .mxco-kt{padding:12px 8px!important}.mxlp-hero .ro .mxco-kt b{font-size:15px!important}.mxlp-hero .ro .mxco-kt p{font-size:12.5px!important}.mxlp-hero .ro .mxco-kt .ki{font-size:24px!important}.mxlp-hero .ey{font-size:11px;padding:4px 10px}}@media(max-width:700px){.mxlp-hero{padding:26px 16px 20px;border-radius:22px}.mxlp-cta{display:block;padding:15px 18px;font-size:18px}.mxlp-bar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(20,12,50,.96);box-shadow:0 -6px 22px rgba(0,0,0,.3);transition:transform .25s}.mxlp-bar.weg{transform:translateY(120%)}.mxlp-bar a{display:block;text-align:center;padding:13px;border-radius:999px;background:linear-gradient(135deg,#f3d27a,#e0a93a);color:#2a1c00!important;font-weight:800;font-size:17px;text-decoration:none!important}.mxlp-pad{height:76px}}</style>';
 }
 function mxco_gate( $weeks = array() ) {
+	if ( function_exists( 'mxgast_html' ) ) { return mxgast_html( $weeks ); } // neue Besucherseite (Modul besucher), sonst die alte unten
 	$pid = mxco_page_id();
 	$h = mxco_info_html( $weeks, true, false, false, true ) . mxco_lp_css();
 	// 1. Versprechen mit Knopf
