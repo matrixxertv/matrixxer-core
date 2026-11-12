@@ -1,0 +1,586 @@
+<?php
+/**
+ * Matrixxer Core: Nachtlabor, neue Ansicht (Funktionen mxnn_, Oberfläche mxnn-). Test, zuerst nur Administratoren.
+ *
+ * Drei Reiter statt vier Unterseiten, alles auf einer Seite, nur zum Antippen, gespeichert wird sofort:
+ *   Heute Nacht   – je nach Tageszeit vorn: Morgen (Aufwachen: „Was ist noch da?“, Intention von gestern: gewirkt?), Tag (Zeichen des Tages,
+ *                   Reality Check +1, Intention wiederholen), Abend (Intention setzen, Wecker-Plan, Hypnose), dazu die 5 Schritte und „Als Nächstes“
+ *   Meine Träume  – Suche und Filter zum Antippen, Traumatlas (was kehrt wieder: Traumzeichen, Orte, Personen, Gefühle, Bilder), Traum lesen und bearbeiten
+ *   Mein Weg      – Klartraum-Leiter, die letzten 28 Nächte, Zahlen, welche Intention wirkt, Wege zu Auswertung, Deutung, Import und Export
+ *
+ * Die Daten bleiben, wo sie sind: Träume in mxtr_t('seq') (Tagesstand mxtr_t('eintrag')), Intention in mxtr_t('vorsatz'), Traumzeichen user_meta mxnl_zeichen,
+ * Tages-Checkliste mxnl_tag, Reality Checks im Zähler „reality“, Hypnose mxnl_ent. Neu sind nur: user_meta mxnn_w (Intention gewirkt: Tag => 0, 1, 2)
+ * und mxnn_bett (Bettzeit für den Wecker-Plan).
+ * Die bisherige Ansicht bleibt mit ?alt=1 (oder ?n=…) erreichbar. Für alle freischalten: Option mxnn_alle auf 1 setzen.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function mxnn_ok() {
+	if ( ! is_user_logged_in() || ! function_exists( 'mxnl_html' ) || ! function_exists( 'mxtr_seq_add' ) || ! function_exists( 'mxtr_t' ) || ! function_exists( 'mxco_url' ) ) { return false; }
+	if ( ! current_user_can( 'manage_options' ) && '1' !== (string) get_option( 'mxnn_alle', '0' ) ) { return false; }
+	return ! function_exists( 'mxco_stand' ) || (bool) mxco_stand( get_current_user_id() );
+}
+// Die neue Ansicht zeigt sich nur auf der reinen Nachtlabor-Adresse; alle alten Unterseiten und Rückmeldungen der alten Formulare bleiben in der bisherigen Ansicht
+function mxnn_aktiv() {
+	if ( ! mxnn_ok() ) { return false; }
+	foreach ( array( 'alt', 'n', 'meld', 'ok', 'sid' ) as $k ) { if ( isset( $_GET[ $k ] ) && '' !== (string) $_GET[ $k ] ) { return false; } }
+	return true;
+}
+function mxnn_url( $a = array() ) { return mxco_url( array( 'ansicht' => 'nachtlabor' ) + $a ); }
+function mxnn_tag() { return current_time( 'Y-m-d' ); }
+function mxnn_klein( $s ) { return function_exists( 'mb_strtolower' ) ? mb_strtolower( trim( (string) $s ) ) : strtolower( trim( (string) $s ) ); }
+function mxnn_ein( $json ) { $a = json_decode( (string) $json, true ); return is_array( $a ) ? $a : array(); }
+function mxnn_arten() {
+	return array( 'traum' => array( '🌙', 'Traum' ), 'klar' => array( '✨', 'Klartraum' ), 'praeluzid' => array( '🌗', 'Präluzid' ), 'astral' => array( '🕊️', 'Astralreise' ),
+		'realitaet' => array( '🔀', 'Andere Realität' ), 'leben' => array( '⏳', 'Anderes Leben' ), 'hypno' => array( '🌀', 'Hypnagog' ) );
+}
+function mxnn_bild( $art, $wann = 'nacht' ) {
+	$a = mxnn_arten(); if ( isset( $a[ $art ] ) && 'traum' !== $art ) { return $a[ $art ][0]; }
+	if ( in_array( $art, array( 'hypno_s', 'hypno_h' ), true ) ) { return '🌀'; } if ( 'tzeichen' === $art ) { return '✨'; } if ( 'nichts' === $art ) { return '💤'; }
+	return 'mittag' === $wann ? '☀️' : '🌙';
+}
+function mxnn_plan_kurz() { return array( 'm1' => array( '🌅', 'Still liegen' ), 'm2' => array( '📓', 'Traum notiert' ), 't1' => array( '☀️', 'Reality Check' ), 'a5' => array( '🌆', 'Absicht' ), 'n1' => array( '⏰', 'Wecker' ) ); }
+function mxnn_saetze() {
+	if ( function_exists( 'mxmr_saetze' ) ) { return mxmr_saetze(); }
+	return array( 'klar' => array( 'Heute Nacht erkenne ich, dass ich träume.', 'Im Traum bleibe ich ruhig und klar.' ), 'erinnern' => array( 'Ich erinnere mich beim Aufwachen an meine Träume.' ), 'einschlafen' => array( 'Ich lasse los und gleite in den Traum.' ) );
+}
+// Freitext mit mehreren Angaben (Orte, Personen) in einzelne Teile zerlegen
+function mxnn_teile( $s ) {
+	$o = array();
+	foreach ( (array) preg_split( '/\s*(?:[,;·\/\n]+|\sund\s)\s*/u', (string) $s ) as $t ) { $t = trim( (string) $t, " \t.\"„“" ); if ( '' !== $t && mb_strlen( $t ) <= 40 ) { $o[] = $t; } }
+	return $o;
+}
+// Gefühle und Bilder stehen als Schlagworte im Traum („gefuehl:ruhe“); eigene Schlagworte (mit ~) und andere Gruppen bleiben beim Speichern unberührt
+function mxnn_tags_lesen( $tags ) {
+	$o = array( 'gefuehl' => array(), 'bild' => array() );
+	foreach ( array_filter( explode( ',', (string) $tags ) ) as $x ) { list( $k, $v ) = array_pad( explode( ':', $x, 2 ), 2, '' ); if ( isset( $o[ $k ] ) && '' !== $v && '~' !== $v[0] ) { $o[ $k ][] = $v; } }
+	return $o;
+}
+function mxnn_tags_mix( $alt, $gf, $bi ) {
+	$kat = mxtr_kat(); $o = array();
+	foreach ( array_filter( explode( ',', (string) $alt ) ) as $x ) { list( $k, $v ) = array_pad( explode( ':', $x, 2 ), 2, '' ); if ( in_array( $k, array( 'gefuehl', 'bild' ), true ) && '' !== $v && '~' !== $v[0] ) { continue; } $o[] = $x; }
+	foreach ( array( 'gefuehl' => $gf, 'bild' => $bi ) as $k => $l ) { foreach ( (array) $l as $v ) { $v = preg_replace( '/[^a-z0-9_]/', '', strtolower( (string) $v ) ); if ( isset( $kat[ $k ][1][ $v ] ) && ! in_array( $k . ':' . $v, $o, true ) ) { $o[] = $k . ':' . $v; } } }
+	return implode( ',', $o );
+}
+// Traumzeichen im Traum: der freie Text bleibt, die angetippten eigenen Zeichen kommen dazu (getrennt mit „ · “ wie beim Zusammenführen der Nacht)
+function mxnn_zeichen_teile( $s ) { return array_values( array_filter( array_map( 'trim', explode( ' · ', (string) $s ) ), 'strlen' ) ); }
+function mxnn_zeichen_mix( $alt, $wahl, $liste ) {
+	$liste = array_values( (array) $liste ); $kl = array_map( 'mxnn_klein', $liste ); $o = array();
+	foreach ( mxnn_zeichen_teile( $alt ) as $t ) { if ( ! in_array( mxnn_klein( $t ), $kl, true ) ) { $o[] = $t; } }
+	foreach ( (array) $wahl as $w ) { $i = array_search( mxnn_klein( $w ), $kl, true ); if ( false !== $i && ! in_array( $liste[ $i ], $o, true ) ) { $o[] = $liste[ $i ]; } }
+	return mb_substr( implode( ' · ', $o ), 0, 500 );
+}
+function mxnn_label( $r ) {
+	$t = strtotime( $r->tag . ' 12:00:00 UTC' ); if ( ! $t ) { return (string) $r->tag; }
+	$tg = array( 'So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa' ); $s = $tg[ (int) gmdate( 'w', $t ) ] . ', ' . gmdate( gmdate( 'Y', $t ) === gmdate( 'Y' ) ? 'j.n.' : 'j.n.Y', $t );
+	return $s . ( 'mittag' === $r->wann ? ' · Mittagsschlaf' : ( 0 === strpos( (string) $r->wann, 'hyp' ) ? ' · Hypnagog' : '' ) );
+}
+function mxnn_zeile( $r ) {
+	$e = mxnn_ein( $r->eindruck ); $tx = trim( (string) preg_replace( '/\s+/u', ' ', (string) $r->text ) ); $a = function_exists( 'mxtr_arten' ) ? mxtr_arten() : array();
+	return array( 'id' => (int) $r->id, 'tag' => (string) $r->tag, 'lab' => mxnn_label( $r ), 'em' => mxnn_bild( (string) $r->art, (string) $r->wann ), 'art' => (string) $r->art,
+		'artl' => (string) ( mxnn_arten()[ $r->art ][1] ?? ( $a[ $r->art ] ?? '' ) ), 'kl' => (int) $r->klarheit, 'titel' => (string) ( $e['titel'] ?? '' ),
+		'sn' => mb_substr( $tx, 0, 140 ) . ( mb_strlen( $tx ) > 140 ? ' …' : '' ), 'nichts' => 'nichts' === $r->art );
+}
+// Ein ganzer Traum für das Fenster (lesen und bearbeiten)
+function mxnn_voll( $uid, $id ) {
+	global $wpdb; $r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE id=%d AND user_id=%d', (int) $id, (int) $uid ) ); if ( ! $r ) { return null; }
+	$e = mxnn_ein( $r->eindruck ); $tg = mxnn_tags_lesen( $r->tags ); $kat = mxtr_kat(); $zn = function_exists( 'mxtr_zeichen_namen' ) ? mxtr_zeichen_namen( $uid ) : array(); $kl = array_map( 'mxnn_klein', $zn );
+	$tz = array(); $frei = array(); foreach ( mxnn_zeichen_teile( $e['zeichen'] ?? '' ) as $t ) { $i = array_search( mxnn_klein( $t ), $kl, true ); if ( false !== $i ) { $tz[] = $zn[ $i ]; } else { $frei[] = $t; } }
+	$o = mxnn_zeile( $r ) + array( 'voll' => function_exists( 'mxtr_seq_label' ) ? mxtr_seq_label( $r ) : (string) $r->tag, 'text' => (string) $r->text, 'gf' => $tg['gefuehl'], 'bi' => $tg['bild'], 'tz' => $tz,
+		'orte' => mxnn_teile( $e['orte'] ?? '' ), 'personen' => mxnn_teile( $e['personen'] ?? '' ), 'url' => mxco_url( array( 'ansicht' => 'traum', 'sid' => (int) $r->id ) ) . '#traumform', 'vi' => null );
+	$info = array(); $lab = function ( $k, $l ) use ( $kat ) { $x = array(); foreach ( $l as $v ) { if ( isset( $kat[ $k ][1][ $v ] ) ) { $x[] = $kat[ $k ][1][ $v ]; } } return implode( ', ', $x ); };
+	if ( $tg['gefuehl'] ) { $info[] = array( 'Gefühle', $lab( 'gefuehl', $tg['gefuehl'] ) ); } if ( $tg['bild'] ) { $info[] = array( 'Bilder', $lab( 'bild', $tg['bild'] ) ); }
+	if ( $tz || $frei ) { $info[] = array( 'Traumzeichen', implode( ' · ', array_merge( $tz, $frei ) ) ); }
+	foreach ( array( 'orte' => 'Orte', 'personen' => 'Personen', 'bilder' => 'Bilder im Traum', 'gefuehl' => 'Gefühl', 'ton' => 'Geräusche', 'duft' => 'Düfte' ) as $k => $l ) { if ( '' !== trim( (string) ( $e[ $k ] ?? '' ) ) ) { $info[] = array( $l, (string) $e[ $k ] ); } }
+	if ( '' !== (string) $r->essenz ) { $info[] = array( 'Essenz', (string) $r->essenz ); }
+	$o['info'] = $info;
+	if ( 'nacht' === $r->wann && function_exists( 'mxtr_nacht_vorsatz' ) ) { $v = mxtr_nacht_vorsatz( $uid, (string) $r->tag ); if ( $v && '' !== trim( (string) $v->text ) ) { $o['vi'] = array( 'art' => (string) ( mxtr_vtypen()[ $v->art ] ?? '' ), 'text' => (string) $v->text ); } }
+	return $o;
+}
+
+// ---------------------------------------------------------------------------
+// Rechnen: Klartraum-Leiter, Zahlen, Traumatlas
+// ---------------------------------------------------------------------------
+function mxnn_leiter_aus( $z ) {
+	$s = array(
+		array( 'Träume erinnern', '5 Träume aufgeschrieben', (int) ( $z['er'] ?? 0 ), 5 ),
+		array( 'Dranbleiben', '7 Tage in Folge eingetragen', (int) ( $z['serie'] ?? 0 ), 7 ),
+		array( 'Meine Traumzeichen kennen', '3 eigene Traumzeichen', (int) ( $z['tz'] ?? 0 ), 3 ),
+		array( 'Reality Checks im Alltag', 'an 7 Tagen geübt', (int) ( $z['rct'] ?? 0 ), 7 ),
+		array( 'Kurz davor', '1 präluzider Traum', max( (int) ( $z['prae'] ?? 0 ), (int) ( $z['klar'] ?? 0 ) ), 1 ),
+		array( 'Erster Klartraum', '1 Klartraum', (int) ( $z['klar'] ?? 0 ), 1 ),
+		array( 'Klar bleiben', '5 Klarträume', (int) ( $z['klar'] ?? 0 ), 5 ),
+	);
+	$o = array(); $dran = -1;
+	foreach ( $s as $i => $x ) { $ok = $x[2] >= $x[3]; if ( ! $ok && $dran < 0 ) { $dran = $i; } $o[] = array( 't' => $x[0], 's' => $x[1], 'n' => min( $x[2], $x[3] ), 'z' => $x[3], 'ok' => $ok ); }
+	return array( 's' => $o, 'dran' => $dran );
+}
+function mxnn_zahlen( $uid ) {
+	global $wpdb; $t = mxtr_t( 'seq' ); $c = array(); $heute = mxnn_tag();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT art, COUNT(*) AS c FROM $t WHERE user_id=%d GROUP BY art", $uid ) ) as $r ) { $c[ (string) $r->art ] = (int) $r->c; }
+	$st = function_exists( 'mxtr_stats' ) ? mxtr_stats( $uid ) : array( 'trserie' => 0 ); $rct = 0; $rcb = 0; $rcp = 0; $rc7 = 0;
+	if ( function_exists( 'mxz_t' ) ) {
+		$z = mxz_t(); $rct = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT tag) FROM $z WHERE user_id=%d AND zaehler='reality' AND art='a'", $uid ) );
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT art, SUM(wert) AS c FROM $z WHERE user_id=%d AND zaehler='reality' AND art IN ('b','p') GROUP BY art", $uid ) ) as $r ) { if ( 'b' === $r->art ) { $rcb = (int) $r->c; } else { $rcp = (int) $r->c; } }
+		$rc7 = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(wert),0) FROM $z WHERE user_id=%d AND zaehler='reality' AND art='a' AND tag>=%s", $uid, gmdate( 'Y-m-d', strtotime( $heute . ' -6 days' ) ) ) );
+	}
+	$q = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag ASC', $uid, gmdate( 'Y-m-d', strtotime( $heute . ' -29 days' ) ) ) );
+	$er = 0; foreach ( $q as $r ) { if ( 'nichts' !== $r->art ) { $er++; } }
+	return array( 'er' => array_sum( $c ) - (int) ( $c['nichts'] ?? 0 ), 'serie' => (int) ( $st['trserie'] ?? 0 ), 'jetzt' => function_exists( 'mxtr_serie_aktuell' ) ? (int) mxtr_serie_aktuell( $uid ) : 0,
+		'tz' => function_exists( 'mxtr_zeichen_liste' ) ? count( mxtr_zeichen_liste( $uid ) ) : 0, 'rct' => $rct, 'rc7' => $rc7, 'prae' => max( (int) ( $c['praeluzid'] ?? 0 ), $rcp ), 'klar' => max( (int) ( $c['klar'] ?? 0 ), $rcb ),
+		'astral' => (int) ( $c['astral'] ?? 0 ), 'quote' => $q ? (int) round( 100 * $er / count( $q ) ) : 0, 'n30' => count( $q ), 'q' => $q );
+}
+// Die letzten 28 Nächte: k = Klartraum oder Astralreise, e = erinnert, n = nichts erinnert, leer = kein Eintrag
+function mxnn_band_aus( $rows, $heute ) {
+	$m = array(); foreach ( (array) $rows as $r ) { $m[ (string) $r->tag ] = in_array( $r->art, array( 'klar', 'astral' ), true ) ? 'k' : ( 'nichts' === $r->art ? 'n' : 'e' ); }
+	$o = array(); for ( $i = 27; $i >= 0; $i-- ) { $d = gmdate( 'Y-m-d', strtotime( $heute . ' 12:00:00 UTC' ) - $i * DAY_IN_SECONDS ); $o[] = array( 'l' => gmdate( 'j.n.', strtotime( $d . ' 12:00:00 UTC' ) ), 's' => $m[ $d ] ?? '' ); }
+	return $o;
+}
+function mxnn_atlas_aus( $rows, $zn ) {
+	$kat = mxtr_kat(); $z = array(); $f = array( 'orte' => array(), 'personen' => array() ); $nm = array(); $gf = array(); $bi = array();
+	foreach ( (array) $rows as $r ) {
+		$e = mxnn_ein( $r->eindruck ); $heu = mxnn_klein( $r->text . ' ' . ( $e['zeichen'] ?? '' ) . ' ' . ( $e['bilder'] ?? '' ) );
+		foreach ( (array) $zn as $n ) { $k = mxnn_klein( $n ); if ( '' !== $k && false !== mb_strpos( $heu, $k ) ) { $z[ (string) $n ] = ( $z[ (string) $n ] ?? 0 ) + 1; } }
+		foreach ( array( 'orte', 'personen' ) as $feld ) {
+			$da = array();
+			foreach ( mxnn_teile( $e[ $feld ] ?? '' ) as $t ) { $k = mxnn_klein( $t ); if ( isset( $da[ $k ] ) ) { continue; } $da[ $k ] = 1; $f[ $feld ][ $k ] = ( $f[ $feld ][ $k ] ?? 0 ) + 1; if ( ! isset( $nm[ $k ] ) ) { $nm[ $k ] = $t; } }
+		}
+		foreach ( mxnn_tags_lesen( $r->tags ) as $k => $l ) { foreach ( $l as $v ) { if ( ! isset( $kat[ $k ][1][ $v ] ) ) { continue; } $n = $kat[ $k ][1][ $v ]; if ( 'gefuehl' === $k ) { $gf[ $n ] = ( $gf[ $n ] ?? 0 ) + 1; } else { $bi[ $n ] = ( $bi[ $n ] ?? 0 ) + 1; } } }
+	}
+	$top = function ( $a, $namen = null ) { arsort( $a ); $o = array(); foreach ( array_slice( $a, 0, 8, true ) as $k => $n ) { $o[] = array( (string) ( $namen ? ( $namen[ $k ] ?? $k ) : $k ), (int) $n ); } return $o; };
+	return array( 'zeichen' => $top( $z ), 'orte' => $top( $f['orte'], $nm ), 'personen' => $top( $f['personen'], $nm ), 'gefuehle' => $top( $gf ), 'bilder' => $top( $bi ), 'n' => count( (array) $rows ) );
+}
+function mxnn_atlas( $uid ) {
+	global $wpdb; $rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT text, tags, eindruck FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND art<>'nichts' ORDER BY id DESC LIMIT 1500", $uid ) );
+	return mxnn_atlas_aus( $rows, function_exists( 'mxtr_zeichen_namen' ) ? mxtr_zeichen_namen( $uid ) : array() );
+}
+function mxnn_wirk( $uid ) { $w = get_user_meta( $uid, 'mxnn_w', true ); return is_array( $w ) ? $w : array(); }
+// Welche Intention wirkt: nach Art (aus den Einträgen am Morgen danach) und nach eigener Einschätzung
+function mxnn_int_stats( $uid ) {
+	$v = function_exists( 'mxtr_vorsaetze' ) ? (array) mxtr_vorsaetze( $uid, 200 ) : array(); $typ = function_exists( 'mxtr_vtypen' ) ? mxtr_vtypen() : array(); $g = array(); $mit = 0;
+	foreach ( $v as $r ) { if ( null === $r->erfolg ) { continue; } $mit++; $k = (string) $r->art; if ( ! isset( $g[ $k ] ) ) { $g[ $k ] = array( (string) ( $typ[ $k ] ?? $k ), 0, 0 ); } $g[ $k ][2]++; if ( $r->erfolg ) { $g[ $k ][1]++; } }
+	$l = array_values( $g ); usort( $l, function ( $a, $b ) { return ( $b[1] / max( 1, $b[2] ) <=> $a[1] / max( 1, $a[2] ) ) ?: ( $b[2] - $a[2] ); } );
+	$w = array( 0, 0, 0 ); foreach ( mxnn_wirk( $uid ) as $x ) { $x = (int) $x; if ( isset( $w[ $x ] ) ) { $w[ $x ]++; } }
+	return array( 'n' => count( $v ), 'mit' => $mit, 'l' => $l, 'w' => array( $w[2], $w[1], $w[0] ) );
+}
+function mxnn_weg( $uid ) {
+	$z = mxnn_zahlen( $uid ); $q = $z['q']; unset( $z['q'] ); $b = array_slice( $q, -28 );
+	return array( 'leiter' => mxnn_leiter_aus( $z ), 'z' => $z, 'band' => mxnn_band_aus( $b, mxnn_tag() ), 'int' => mxnn_int_stats( $uid ) );
+}
+
+// ---------------------------------------------------------------------------
+// Reiter „Heute Nacht“: alles von heute
+// ---------------------------------------------------------------------------
+function mxnn_heute( $uid ) {
+	global $wpdb; $tag = mxnn_tag(); $tr = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s ORDER BY id ASC', $uid, $tag ) ) as $r ) { $tr[] = mxnn_zeile( $r ); }
+	$h = function_exists( 'mxnl_stunde' ) ? (int) mxnl_stunde() : (int) current_time( 'G' ); $ph = $h >= 4 && $h < 11 ? 'morgen' : ( $h < 17 && $h >= 11 ? 'tag' : 'abend' );
+	$vi = function_exists( 'mxtr_nacht_vorsatz' ) ? mxtr_nacht_vorsatz( $uid, $tag ) : null; $w = mxnn_wirk( $uid );
+	$iv = function_exists( 'mxtr_vorsatz_abend' ) ? $wpdb->get_row( $wpdb->prepare( 'SELECT art, text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, mxtr_vorsatz_abend() ) ) : null;
+	$rc = null; if ( function_exists( 'mxz_c' ) && function_exists( 'mxz_stand' ) ) { $c = mxz_c( 'reality' ); if ( $c ) { $s = mxz_stand( $uid, $c ); $rc = array( 'heute' => (int) $s['heute'], 'woche' => (int) $s['woche'] ); } }
+	$z = function_exists( 'mxtr_zeichen_liste' ) ? array_values( (array) mxtr_zeichen_liste( $uid ) ) : array(); $zt = $z ? $z[ ( (int) gmdate( 'z', strtotime( $tag . ' 12:00:00 UTC' ) ) ) % count( $z ) ] : null;
+	$em = get_user_meta( $uid, 'mxnl_ent', true ); $lokal = function_exists( 'mxco_heute' ) ? mxco_heute( $uid ) : $tag; $hyp = is_array( $em ) && ( ! empty( $em[ $tag ] ) || ! empty( $em[ $lokal ] ) );
+	$ticks = function_exists( 'mxnl_ticks' ) ? array_values( array_intersect( (array) ( mxnl_ticks( $uid )[ $tag ] ?? array() ), array_keys( mxnn_plan_kurz() ) ) ) : array();
+	$bett = (string) get_user_meta( $uid, 'mxnn_bett', true ); if ( ! preg_match( '/^\d{2}:\d{2}$/', $bett ) ) { $bett = '23:00'; }
+	$lt = mxnn_leiter_aus( mxnn_zahlen( $uid ) ); $dran = $lt['dran'] >= 0 ? $lt['s'][ $lt['dran'] ] + array( 'i' => $lt['dran'] + 1 ) : null;
+	return array( 'tag' => $tag, 'ph' => $ph, 'tr' => $tr, 'vi' => $vi && '' !== trim( (string) $vi->text ) ? array( 'art' => (string) ( mxtr_vtypen()[ $vi->art ] ?? '' ), 'text' => (string) $vi->text ) : null,
+		'wirk' => isset( $w[ $tag ] ) ? (int) $w[ $tag ] : null, 'int' => $iv && '' !== trim( (string) $iv->text ) ? array( 'art' => (string) $iv->art, 'text' => (string) $iv->text ) : null,
+		'iw' => function_exists( 'mxmr_iw_heute' ) ? (int) mxmr_iw_heute( $uid ) : -1, 'rc' => $rc, 'zt' => $zt ? array( 'n' => (string) $zt['n'], 'b' => (string) ( $zt['b'] ?? '' ) ) : null, 'zn' => count( $z ),
+		'hyp' => $hyp, 'ticks' => $ticks, 'bett' => $bett, 'serie' => function_exists( 'mxtr_serie_aktuell' ) ? (int) mxtr_serie_aktuell( $uid ) : 0, 'dran' => $dran );
+}
+
+// ---------------------------------------------------------------------------
+// Speichern (ein Aufruf je Tipp), nur eigene Daten
+// ---------------------------------------------------------------------------
+// Merkt den Traum auch für die Morgen-Runde, damit dort kein zweiter Eintrag für dieselbe Nacht entsteht
+function mxnn_merk( $uid, $tag, $wann, $id ) {
+	if ( $tag !== mxnn_tag() || 'nacht' !== $wann || ! $id || ! function_exists( 'mxmr_meta' ) || ! function_exists( 'mxmr_meta_set' ) ) { return; }
+	if ( empty( mxmr_meta( $uid )[ $tag ]['sid'] ) ) { mxmr_meta_set( $uid, $tag, 'sid', (int) $id ); }
+}
+function mxnn_save_traum( $uid ) {
+	global $wpdb; $t = mxtr_t( 'seq' ); $id = (int) ( $_POST['id'] ?? 0 ); $heute = mxnn_tag(); $arten = mxtr_arten(); $d = array();
+	$hat = isset( $_POST['text'] ); $tx = $hat ? mxtr_len( trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ) ) ), 5000 ) : '';
+	$art = sanitize_key( wp_unslash( $_POST['art'] ?? '' ) ); if ( ! isset( $arten[ $art ] ) || 'nichts' === $art ) { $art = ''; }
+	if ( $id ) {
+		$r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE id=%d AND user_id=%d", $id, $uid ) ); if ( ! $r ) { return array( 'Der Traum wurde nicht gefunden.', 0 ); }
+		$tag = (string) $r->tag; $leer = 'nichts' === $r->art;
+		if ( $hat ) { if ( '' === $tx && ! $leer ) { return array( 'Bitte schreib kurz auf, was du noch weißt.', 0 ); } $d['text'] = $tx; if ( '' !== $tx && $leer ) { $d['art'] = $art ?: 'traum'; $leer = false; } }
+		if ( '' !== $art && ! $leer ) { $d['art'] = $art; }
+	} else {
+		$tag = 'gestern' === sanitize_key( wp_unslash( $_POST['tag'] ?? '' ) ) ? gmdate( 'Y-m-d', strtotime( $heute . ' -1 day' ) ) : $heute; $wk = sanitize_key( wp_unslash( $_POST['wann'] ?? 'nacht' ) );
+		$wann = 'mittag' === $wk ? 'mittag' : ( 'hyp' === $wk ? ( ( function_exists( 'mxnl_stunde' ) ? mxnl_stunde() : 20 ) < 17 ? 'hyp_mittag' : 'hyp_abend' ) : 'nacht' ); $std = 'hyp' === $wk ? 'hypno' : 'traum'; if ( 'hyp' === $wk && 'traum' === $art ) { $art = 'hypno'; }
+		$max = function () use ( $wpdb, $t, $uid, $tag, $wann ) { return (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(id) FROM $t WHERE user_id=%d AND tag=%s AND wann=%s", $uid, $tag, $wann ) ); };
+		if ( '' === $tx ) {
+			if ( empty( $_POST['nichts'] ) ) { return array( 'Bitte schreib kurz auf, was du noch weißt.', 0 ); }
+			if ( $max() ) { return array( '', 0 ); } // für diese Nacht steht schon etwas da
+			if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid, 60 ) ) { return array( 'Zu viele Einträge in kurzer Zeit. Bitte kurz warten.', 0 ); }
+			mxtr_seq_add( $uid, $tag, array( 'wann' => $wann, 'art' => 'nichts' ) ); $id = $max(); mxnn_merk( $uid, $tag, $wann, $id ); return array( '', $id );
+		}
+		// Aus „Nichts erinnert“ wird doch ein Traum: derselbe Eintrag, kein zweiter
+		$r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE user_id=%d AND tag=%s AND wann=%s AND art='nichts' ORDER BY id ASC LIMIT 1", $uid, $tag, $wann ) );
+		if ( $r ) { $id = (int) $r->id; $d = array( 'text' => $tx, 'art' => $art ?: $std ); }
+		else {
+			if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid, 60 ) ) { return array( 'Zu viele Einträge in kurzer Zeit. Bitte kurz warten.', 0 ); }
+			mxtr_seq_add( $uid, $tag, array( 'wann' => $wann, 'art' => $art ?: $std, 'text' => $tx ) ); $id = $max();
+			$r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE id=%d AND user_id=%d", $id, $uid ) ); if ( ! $r ) { return array( 'Das Speichern hat nicht geklappt. Bitte noch einmal.', 0 ); }
+		}
+		mxnn_merk( $uid, $tag, $wann, $id );
+	}
+	// Einzelheiten: nur was mitgeschickt wurde, ändert sich
+	if ( isset( $_POST['kl'] ) ) { $k = (int) $_POST['kl']; $d['klarheit'] = $k >= 1 && $k <= 5 ? $k : 0; }
+	if ( ! empty( $_POST['tgda'] ) ) { $d['tags'] = mxnn_tags_mix( $r->tags, (array) wp_unslash( $_POST['gf'] ?? array() ), (array) wp_unslash( $_POST['bi'] ?? array() ) ); }
+	$e = mxnn_ein( $r->eindruck ); $e0 = $e; $setz = function ( $k, $v ) use ( &$e ) { if ( '' !== $v ) { $e[ $k ] = $v; } else { unset( $e[ $k ] ); } };
+	if ( isset( $_POST['titel'] ) ) { $setz( 'titel', mxtr_len( trim( sanitize_text_field( wp_unslash( $_POST['titel'] ) ) ), 80 ) ); }
+	if ( ! empty( $_POST['tzda'] ) ) { $setz( 'zeichen', mxnn_zeichen_mix( $e['zeichen'] ?? '', array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['tz'] ?? array() ) ), function_exists( 'mxtr_zeichen_namen' ) ? mxtr_zeichen_namen( $uid ) : array() ) ); }
+	foreach ( array( 'orte', 'personen' ) as $k ) { if ( isset( $_POST[ $k ] ) ) { $setz( $k, mxtr_len( trim( sanitize_text_field( wp_unslash( $_POST[ $k ] ) ) ), 300 ) ); } }
+	if ( $e !== $e0 ) { $d['eindruck'] = $e ? wp_json_encode( $e, JSON_UNESCAPED_UNICODE ) : ''; }
+	if ( $d ) { $wpdb->update( $t, $d, array( 'id' => $id ) ); mxtr_seq_sync( $uid, $tag ); }
+	if ( $tag === $heute && function_exists( 'mxmr_schlaf_sync' ) ) { mxmr_schlaf_sync( $uid, $tag ); }
+	return array( '', $id );
+}
+function mxnn_save_intention( $uid ) {
+	if ( ! function_exists( 'mxtr_vtypen' ) || ! function_exists( 'mxtr_vorsatz_abend' ) ) { return 'Die Intention lässt sich gerade nicht eintragen.'; }
+	global $wpdb; $tag = mxtr_vorsatz_abend(); $t = mxtr_t( 'vorsatz' );
+	$art = sanitize_key( wp_unslash( $_POST['vart'] ?? '' ) ); if ( ! isset( mxtr_vtypen()[ $art ] ) ) { return 'Bitte tippe an, wofür die Intention ist.'; }
+	$text = mxtr_len( trim( sanitize_text_field( wp_unslash( $_POST['vtext'] ?? '' ) ) ), 400 ); if ( '' === $text ) { return 'Bitte tippe einen Satz an oder schreib deinen eigenen.'; }
+	$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE user_id=%d AND tag=%s", $uid, $tag ) );
+	if ( $id ) { $wpdb->update( $t, array( 'art' => $art, 'text' => $text ), array( 'id' => $id ) ); }
+	else { $wpdb->insert( $t, array( 'user_id' => $uid, 'tag' => $tag, 'art' => $art, 'text' => $text, 'datum' => current_time( 'mysql' ) ) ); }
+	if ( function_exists( 'mxz_t' ) ) { // zählt wie das bisherige Formular einmal für den Zähler „Intention gesetzt“
+		$z = mxz_t(); $da = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $z WHERE user_id=%d AND zaehler='einschlafen' AND tag=%s AND art='a' LIMIT 1", $uid, $tag ) );
+		if ( ! $da ) { $wpdb->insert( $z, array( 'user_id' => $uid, 'zaehler' => 'einschlafen', 'tag' => $tag, 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => 1 ) ); }
+	}
+	return '';
+}
+function mxnn_liste( $uid ) {
+	global $wpdb; $t = mxtr_t( 'seq' ); $per = 20; $off = max( 0, (int) ( $_POST['off'] ?? 0 ) );
+	$q = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['q'] ?? '' ) ) ), 0, 80 ); $kat = sanitize_key( wp_unslash( $_POST['kat'] ?? 'alle' ) ); $art = sanitize_key( wp_unslash( $_POST['art'] ?? '' ) );
+	if ( function_exists( 'mxtj_where' ) && function_exists( 'mxtj_params' ) ) { list( $w, $a ) = mxtj_where( $uid, mxtj_params( array( 'q' => wp_slash( $q ), 'kat' => $kat, 'art' => $art ) ), true ); }
+	else { $w = 'user_id=%d'; $a = array( (int) $uid ); if ( '' !== $q ) { $w .= ' AND text LIKE %s'; $a[] = '%' . $wpdb->esc_like( $q ) . '%'; } }
+	$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE $w", $a ) );
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id,tag,uhr,wann,art,klarheit,text,eindruck FROM $t WHERE $w ORDER BY tag DESC, id DESC LIMIT %d OFFSET %d", array_merge( $a, array( $per, $off ) ) ) );
+	return array( 'rows' => array_map( 'mxnn_zeile', $rows ), 'total' => $total, 'more' => $off + count( $rows ) < $total );
+}
+add_action( 'wp_ajax_mxnn', function () {
+	check_ajax_referer( 'mxnn', 'n' ); $uid = get_current_user_id();
+	if ( ! $uid || ! mxnn_ok() ) { wp_send_json_error( 'Diese Ansicht ist gerade nicht verfügbar.' ); }
+	global $wpdb; $o = sanitize_key( wp_unslash( $_POST['o'] ?? '' ) ); $r = array(); $tag = mxnn_tag();
+	if ( 'liste' === $o ) { wp_send_json_success( mxnn_liste( $uid ) + ( ! empty( $_POST['atl'] ) ? array( 'atl' => mxnn_atlas( $uid ) ) : array() ) ); }
+	if ( 'atlas' === $o ) { wp_send_json_success( array( 'atl' => mxnn_atlas( $uid ) ) ); }
+	if ( 'weg' === $o ) { wp_send_json_success( array( 'weg' => mxnn_weg( $uid ) ) ); }
+	if ( 'tget' === $o ) { $t = mxnn_voll( $uid, (int) ( $_POST['id'] ?? 0 ) ); if ( ! $t ) { wp_send_json_error( 'Der Traum wurde nicht gefunden.' ); } wp_send_json_success( array( 't' => $t ) ); }
+	if ( 'tsave' === $o ) {
+		list( $f, $id ) = mxnn_save_traum( $uid ); if ( '' !== $f ) { wp_send_json_error( $f ); } $r['id'] = (int) $id; if ( $id ) { $r['t'] = mxnn_voll( $uid, $id ); }
+	} elseif ( 'tdel' === $o ) {
+		$id = (int) ( $_POST['id'] ?? 0 ); $x = $wpdb->get_row( $wpdb->prepare( 'SELECT id, tag FROM ' . mxtr_t( 'seq' ) . ' WHERE id=%d AND user_id=%d', $id, $uid ) ); if ( ! $x ) { wp_send_json_error( 'Der Traum wurde nicht gefunden.' ); }
+		$wpdb->delete( mxtr_t( 'seq' ), array( 'id' => $id ) ); mxtr_seq_sync( $uid, $x->tag );
+		if ( ! (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s', $uid, $x->tag ) ) ) { if ( function_exists( 'mxtr_alma_set' ) ) { mxtr_alma_set( $uid, $x->tag, false ); } if ( function_exists( 'mxtr_luna_weg' ) ) { mxtr_luna_weg( $uid, $x->tag ); } }
+	} elseif ( 'int' === $o ) {
+		$f = mxnn_save_intention( $uid ); if ( '' !== $f ) { wp_send_json_error( $f ); }
+	} elseif ( 'wirk' === $o ) { // Intention von gestern Abend: gewirkt (2), ein wenig (1), nein (0), -1 nimmt die Angabe zurück
+		$v = (int) ( $_POST['v'] ?? -1 ); $w = mxnn_wirk( $uid ); if ( $v >= 0 && $v <= 2 ) { $w[ $tag ] = $v; } else { unset( $w[ $tag ] ); } krsort( $w ); update_user_meta( $uid, 'mxnn_w', array_slice( $w, 0, 400, true ) );
+	} elseif ( 'tick' === $o ) {
+		$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ); if ( ! isset( mxnn_plan_kurz()[ $k ] ) || ! function_exists( 'mxnl_ticks_setzen' ) ) { wp_send_json_error(); }
+		mxnl_ticks_setzen( array( $k ), empty( $_POST['an'] ) ? array() : array( $k ) );
+	} elseif ( 'bett' === $o ) {
+		$v = (string) wp_unslash( $_POST['v'] ?? '' ); if ( ! preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $v ) ) { wp_send_json_error(); } update_user_meta( $uid, 'mxnn_bett', $v ); wp_send_json_success( array() );
+	} elseif ( 'zneu' === $o ) {
+		$nm = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ), 0, 60 ); if ( '' === $nm || ! function_exists( 'mxtr_zeichen_aendern' ) ) { wp_send_json_error( 'Bitte schreib dein Traumzeichen auf.' ); }
+		mxtr_zeichen_aendern( $uid, 'add', $nm, '' ); $r['tz'] = mxtr_zeichen_namen( $uid );
+	} elseif ( 'iw' === $o ) {
+		if ( ! function_exists( 'mxmr_iw_plus' ) ) { wp_send_json_error(); } mxmr_iw_plus( $uid );
+	} else { wp_send_json_error(); }
+	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
+	wp_send_json_success( $r + array( 'h' => mxnn_heute( $uid ) ) );
+} );
+
+// ---------------------------------------------------------------------------
+// Oberfläche
+// ---------------------------------------------------------------------------
+function mxnn_html() {
+	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
+	$kat = mxtr_kat(); $paare = function ( $a ) { $o = array(); foreach ( (array) $a as $k => $l ) { $o[] = array( (string) $k, (string) $l ); } return $o; }; $arten = array(); foreach ( mxnn_arten() as $k => $x ) { $arten[] = array( $k, $x[0], $x[1] ); }
+	$plan = array(); foreach ( mxnn_plan_kurz() as $k => $x ) { $plan[] = array( $k, $x[0], $x[1] ); } $ent = function ( $m ) { return mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'entspannen', 'modus' => $m ) ); };
+	$mehr = array( array( '📈 Auswertung', mxnn_url( array( 'n' => 'kurve' ) ) ), array( '🔮 Deutung', mxnn_url( array( 'n' => 'deutung' ) ) ), array( '✍️ Traumjournal mit allen Angaben', mxnn_url( array( 'n' => 'traum' ) ) ), array( '📚 Import und Export', mxnn_url( array( 'n' => 'tools', 'alle' => 1 ) ) ) );
+	$cfg = array( 'n' => wp_create_nonce( 'mxnn' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'h' => mxnn_heute( $uid ), 'arten' => $arten,
+		'vt' => $paare( function_exists( 'mxtr_vtypen' ) ? mxtr_vtypen() : array() ), 'sae' => mxnn_saetze(), 'zul' => function_exists( 'mxmr_intention_zuletzt' ) ? mxmr_intention_zuletzt( $uid ) : array(),
+		'gf' => $paare( $kat['gefuehl'][1] ?? array() ), 'bi' => $paare( $kat['bild'][1] ?? array() ), 'tz' => function_exists( 'mxtr_zeichen_namen' ) ? array_values( mxtr_zeichen_namen( $uid ) ) : array(), 'plan' => $plan,
+		'iwz' => function_exists( 'mxmr_iw_ziel' ) ? (int) mxmr_iw_ziel() : 10, 'mehr' => $mehr, 'hyp' => array( $ent( 'abend' ), $ent( 'tag' ) ), 'tab' => sanitize_key( wp_unslash( $_GET['nn'] ?? '' ) ) );
+	return mxnn_css() . '<div class="mxnn" id="mxnn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxnn-kopf"><h2>🌙 Nachtlabor</h2></div>'
+		. '<div class="mxnn-tabs" role="tablist"><button type="button" class="on" data-t="nacht">Heute Nacht</button><button type="button" data-t="traeume">Meine Träume</button><button type="button" data-t="weg">Mein Weg</button></div>'
+		. '<div class="mxnn-pane" id="mxnn-pane"></div><p class="mxnn-fuss">🔒 Deine Einträge siehst nur du. <a href="' . esc_url( mxnn_url( array( 'alt' => 1 ) ) ) . '">Bisherige Ansicht</a></p></div>' . mxnn_js();
+}
+// Bisherige Ansicht: oben ein Weg zurück in die neue
+function mxnn_alt_leiste() { return '<p style="margin:0 0 10px"><a href="' . esc_url( mxnn_url() ) . '" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0;font-weight:700;font-size:14px;text-decoration:none">← Zur neuen Ansicht</a></p>'; }
+
+function mxnn_css() {
+	static $f = false; if ( $f ) { return ''; } $f = true;
+	return '<style>' . <<<'CSS'
+.mxnn{max-width:760px;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxnn *,.mxnn-sh *{box-sizing:border-box}.mxnn [hidden],.mxnn-sh [hidden]{display:none!important}
+.mxnn button,.mxnn-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.mxnn-kopf{margin:0 0 10px}.mxnn .mxnn-kopf h2{margin:0;padding:0;font-size:24px;font-weight:800;color:#14112b;text-transform:none;letter-spacing:0}
+.mxnn-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 14px;padding:4px;border-radius:16px;background:#ece8fb}
+.mxnn .mxnn-tabs button{min-height:46px;padding:0 4px;border:0;border-radius:12px;background:transparent;color:#4a3c8f;font-size:15px;font-weight:800;cursor:pointer}.mxnn .mxnn-tabs button.on{background:#2a1670;color:#f3d27a}
+.mxnn-karte{margin:0 0 12px;padding:14px;border-radius:18px;background:#fff;border:1px solid #e3ddf7}.mxnn-lade{padding:30px 0;text-align:center;color:#6a6585}
+.mxnn-kt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;font-size:15px;font-weight:800;color:#14112b}.mxnn-kt small{font-size:12.5px;font-weight:700;color:#4b2fd0;white-space:nowrap}
+.mxnn-nk{margin:0 0 12px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#150b3d,#2a1670 55%,#4b2fd0);color:#fff}
+.mxnn-nk small{display:block;font-size:12.5px;font-weight:700;color:#f3d27a}.mxnn-nk b{display:block;margin:2px 0 12px;font-size:21px;font-weight:800;line-height:1.25;color:#fff}
+.mxnn-pills{display:flex;flex-wrap:wrap;gap:6px}.mxnn-pill{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.14);font-size:12.5px;font-weight:800;color:#e6dcff;white-space:nowrap}.mxnn-pill.ok{background:#e0b040;color:#241457}
+.mxnn-sek{margin:0 0 10px;border-radius:18px;background:#fff;border:1px solid #e3ddf7;overflow:hidden}.mxnn-sek.auf{border-color:#cdbfff}
+.mxnn .mxnn-sk2{display:grid;grid-template-columns:42px minmax(0,1fr) 18px;align-items:center;gap:10px;width:100%;min-height:62px;padding:8px 14px;border:0;border-radius:0;background:transparent;color:#14112b;text-align:left;cursor:pointer}
+.mxnn-sk2 i{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#f3efff;font-style:normal;font-size:21px}.mxnn-sk2 b{display:block;font-size:16.5px;font-weight:800}
+.mxnn-sk2 small{display:block;font-size:12.5px;font-weight:700;color:#6a6585}.mxnn-sk2 small.ok{color:#17692f}.mxnn-sk2 em{font-style:normal;font-size:13px;color:#7c4dff}
+.mxnn-sb2{padding:0 14px 14px}.mxnn-bl{margin:12px 0 0;padding:12px;border-radius:14px;background:#f6f4fd}.mxnn-sb2>.mxnn-bl:first-child,.mxnn-sb2>.mxnn-nach:first-child{margin-top:2px}
+.mxnn-frage{margin:0 0 10px;font-size:15px;font-weight:800;color:#14112b}.mxnn-frage small{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#6a6585}
+.mxnn-ch{display:flex;flex-wrap:wrap;gap:8px}
+.mxnn .mxnn-chip,.mxnn-sh .mxnn-chip{min-height:42px;padding:0 14px;border-radius:999px;border:2px solid #cdbfff;background:#fff;color:#14112b;font-size:14.5px;font-weight:700;cursor:pointer}
+.mxnn .mxnn-chip.on,.mxnn-sh .mxnn-chip.on{background:#7c4dff;border-color:#7c4dff;color:#fff}.mxnn .mxnn-mehr,.mxnn-sh .mxnn-mehr{border-style:dashed;color:#6a6585}.mxnn-chip small{margin-left:6px;font-size:12px;font-weight:800;color:#7c4dff}.mxnn-chip.on small{color:#f3d27a}
+.mxnn-ez{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:10px 0 0}
+.mxnn .mxnn-in,.mxnn-sh .mxnn-in,.mxnn .mxnn-ta,.mxnn-sh .mxnn-ta{display:block;width:100%;max-width:none;margin:0;padding:12px;border:2px solid #cdbfff;border-radius:14px;background:#fff;color:#14112b;font:inherit;font-size:16px;line-height:1.4;box-shadow:none}
+.mxnn .mxnn-in,.mxnn-sh .mxnn-in{min-height:46px;padding:0 12px}.mxnn .mxnn-ta,.mxnn-sh .mxnn-ta{min-height:104px;resize:vertical}.mxnn .mxnn-in:focus,.mxnn-sh .mxnn-in:focus,.mxnn .mxnn-ta:focus,.mxnn-sh .mxnn-ta:focus{outline:0;border-color:#7c4dff}
+.mxnn .mxnn-pr,.mxnn-sh .mxnn-pr{min-height:48px;padding:0 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:15.5px;font-weight:800;cursor:pointer}.mxnn .mxnn-pr:disabled,.mxnn-sh .mxnn-pr:disabled{opacity:.6}
+.mxnn .mxnn-gh,.mxnn-sh .mxnn-gh{min-height:48px;padding:0 14px;border-radius:999px;border:2px solid #cdbfff;background:#fff;color:#4b2fd0!important;font-size:15px;font-weight:800;cursor:pointer;text-decoration:none!important;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.mxnn-kn2{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin:10px 0 0}
+.mxnn-nach{margin:12px 0 0;padding:14px;border-radius:16px;background:#e8f7ec;border:1.5px solid #7fcf98}.mxnn-nach .ok{margin:0 0 8px;font-size:14.5px;font-weight:800;color:#17692f}
+.mxnn-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxnn-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mxnn .mxnn-opt,.mxnn-sh .mxnn-opt{min-height:48px;padding:6px 8px;border-radius:14px;border:2px solid #cdbfff;background:#fff;color:#14112b;font-size:14.5px;font-weight:700;cursor:pointer}.mxnn .mxnn-opt.on,.mxnn-sh .mxnn-opt.on{background:#7c4dff;border-color:#7c4dff;color:#fff}
+.mxnn-f5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-items:center}.mxnn .mxnn-fc,.mxnn-sh .mxnn-fc{width:100%;max-width:56px;aspect-ratio:1/1;padding:0;border-radius:50%;border:2px solid #cdbfff;background:#fff;color:#4b2fd0;font-size:20px;font-weight:800;cursor:pointer}.mxnn .mxnn-fc.on,.mxnn-sh .mxnn-fc.on{border-color:#7c4dff;background:#7c4dff;color:#fff}
+.mxnn-f5l{display:flex;justify-content:space-between;margin:5px 2px 0;font-size:11.5px;color:#6a6585}
+.mxnn-liste{display:grid;gap:8px;margin:12px 0 0}.mxnn-sb2>.mxnn-liste:first-child{margin-top:2px}
+.mxnn .mxnn-tr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 12px;border-radius:16px;border:1px solid #e3ddf7;background:#fff;color:#14112b;text-align:left;cursor:pointer}
+.mxnn-tr i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#f3efff;font-style:normal;font-size:20px}.mxnn-tr.klar i{background:#fbf0d2}
+.mxnn-tr small{display:block;font-size:12px;font-weight:700;color:#6a6585}.mxnn-tr b{display:block;font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mxnn-tr b.ti{font-weight:800}
+.mxnn-pl{display:inline-flex;align-items:center;min-height:26px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:800;white-space:nowrap;background:#ece5ff;color:#4b2fd0}.mxnn-pl.gold{background:#fbf0d2;color:#7a5600}
+.mxnn-vi{margin:12px 0 0;padding:14px;border-radius:16px;background:linear-gradient(135deg,#241457,#3a22a0);color:#fff}.mxnn-vi small{display:block;font-size:12.5px;font-weight:700;color:#f3d27a}.mxnn-vi b{display:block;margin:3px 0 0;font-size:16.5px;font-weight:800;line-height:1.3;color:#fff}
+.mxnn-vi .mxnn-frage{margin:12px 0 8px;color:#fff}.mxnn-vi .mxnn-opt{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff}.mxnn-vi .mxnn-opt.on{background:#e0b040;border-color:#e0b040;color:#241457}
+.mxnn-vi .mxnn-gh{margin-top:10px;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff!important}
+.mxnn .mxnn-plus{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 14px;border-radius:16px;border:2px solid #cdbfff;background:#fff;color:#14112b;text-align:left;cursor:pointer}
+.mxnn-plus i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-style:normal;font-size:19px;font-weight:800}.mxnn-plus b{display:block;font-size:15.5px;font-weight:800}.mxnn-plus small{display:block;font-size:12.5px;font-weight:700;color:#6a6585}
+.mxnn-plus.voll i{background:#1a9a4a}
+.mxnn-zt b{display:block;font-size:18px;font-weight:800;color:#4b2fd0}.mxnn-zt small{display:block;font-size:13px;color:#6a6585}.mxnn-lb2{margin:0 0 6px;font-size:12.5px;font-weight:800;color:#6a6585}
+.mxnn-g33{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxnn-wz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.mxnn-wz div{padding:10px 4px;border-radius:14px;background:#fff;border:1px solid #e3ddf7;text-align:center}.mxnn-wz b{display:block;font-size:19px;font-weight:800;color:#4b2fd0}.mxnn-wz small{display:block;font-size:12px;font-weight:700;color:#6a6585}
+.mxnn-t5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.mxnn .mxnn-tk{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:0;border:0;background:transparent;color:#14112b;cursor:pointer}
+.mxnn-tk i{display:flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;border:2px solid #cdbfff;background:#fff;font-style:normal;font-size:21px}.mxnn-tk.on i{border-color:#1a9a4a;background:#e3f6ea}
+.mxnn-tk span{font-size:11.5px;font-weight:700;line-height:1.2;text-align:center}.mxnn-tk.on span{color:#17692f}
+.mxnn .mxnn-dran{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:62px;margin:0 0 12px;padding:8px 14px;border-radius:18px;border:1px solid #e3ddf7;background:#fff;color:#14112b;text-align:left;cursor:pointer}
+.mxnn-dran i{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#2a1670;color:#f3d27a;font-style:normal;font-size:17px;font-weight:800}.mxnn-dran small{display:block;font-size:12.5px;font-weight:700;color:#6a6585}.mxnn-dran b{display:block;font-size:15.5px;font-weight:800}
+.mxnn-such{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 10px}.mxnn-fl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.mxnn-fl .mxnn-chip{min-height:38px;padding:0 12px;font-size:13.5px}
+.mxnn .mxnn-auf{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:30px;padding:0;border:0;background:transparent;color:#14112b;font-size:15px;font-weight:800;text-align:left;cursor:pointer}.mxnn-auf span{font-size:12.5px;font-weight:700;color:#4b2fd0}
+.mxnn-lb{margin:14px 0 8px;font-size:13.5px;font-weight:800;color:#6a6585}
+.mxnn-ls{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #eeeaf9}.mxnn-ls:first-of-type{border-top:0}
+.mxnn-ls i{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#eceaf5;color:#6a6585;font-style:normal;font-size:15px;font-weight:800}.mxnn-ls.ok i{background:#1a9a4a;color:#fff}.mxnn-ls.dran i{background:#2a1670;color:#f3d27a}
+.mxnn-ls b{display:block;font-size:15px;font-weight:800}.mxnn-ls small{display:block;font-size:12.5px;color:#6a6585}.mxnn-ls.zu b{color:#8a86a3}.mxnn-ls em{font-style:normal;font-size:12.5px;font-weight:800;color:#4b2fd0;white-space:nowrap}
+.mxnn-fb{display:block;height:7px;margin:5px 0 0;border-radius:99px;background:#eceaf5;overflow:hidden}.mxnn-fb u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#e0b040);text-decoration:none}
+.mxnn-band{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}.mxnn-band i{display:block;aspect-ratio:1/1;border-radius:6px;background:#eceaf5}.mxnn-band i.e{background:#7c4dff}.mxnn-band i.k{background:#e0b040}.mxnn-band i.n{background:#b9b4cc}.mxnn-band i.h{box-shadow:0 0 0 2px #2a1670}
+.mxnn-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 0 0;font-size:12.5px;font-weight:700;color:#3b3660}.mxnn-leg span{display:inline-flex;align-items:center;gap:5px}.mxnn-leg i{display:block;width:11px;height:11px;border-radius:3px}
+.mxnn-zk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxnn-zk div{padding:10px 6px;border-radius:14px;background:#f6f4fd;text-align:center}.mxnn-zk b{display:block;font-size:22px;font-weight:800;color:#4b2fd0;line-height:1.1}.mxnn-zk small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#6a6585}
+.mxnn-ir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:0 0 10px;font-size:14.5px;font-weight:700}.mxnn-ir em{font-style:normal;font-size:12.5px;font-weight:800;color:#4b2fd0}.mxnn-ir .mxnn-fb{grid-column:1/-1;margin:0}
+.mxnn-info{margin:0 0 6px;font-size:14.5px;color:#3b3660}
+.mxnn-wege{display:grid;gap:8px}.mxnn .mxnn-weg{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 14px;border-radius:14px;border:1px solid #e3ddf7;background:#fff;color:#14112b!important;font-size:15px;font-weight:800;text-decoration:none!important}.mxnn-weg span{color:#7c4dff}
+.mxnn-fuss{margin:14px 0 4px;text-align:center;font-size:13px;color:#6a6585}.mxnn-fuss a{color:#4b2fd0;font-weight:700}
+html.mxnn-lock,html.mxnn-lock body{overflow:hidden!important}
+.mxnn-sh{position:fixed;inset:0;z-index:2147483003;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,11,43,.62);font-size:16px;line-height:1.4;color:#14112b}
+.mxnn-sc{position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;max-height:92%;background:#f5f3fb;border-radius:22px 22px 0 0}
+@media(min-width:700px){.mxnn-sh{align-items:center}.mxnn-sc{border-radius:22px;max-height:88vh;box-shadow:0 18px 60px rgba(0,0,0,.45)}}
+.mxnn-sk{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;padding:14px 14px 8px 18px}.mxnn-sk b{display:block;font-size:19px;font-weight:800;line-height:1.25}.mxnn-sk small{display:block;margin-top:2px;font-size:13.5px;color:#6a6585}
+.mxnn-sh .mxnn-x{width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid #cdbfff;background:#fff;color:#14112b;font-size:18px;font-weight:700;cursor:pointer}
+.mxnn-sb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 14px}.mxnn-sb .mxnn-lb:first-child{margin-top:4px}
+.mxnn-sf{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:1px solid #e0d9f7}.mxnn-sf.ein{grid-template-columns:1fr}
+.mxnn-sh .mxnn-rot{min-height:48px;padding:0 12px;border-radius:999px;border:2px solid #f1c3cf;background:#fff;color:#b4234a;font-size:15px;font-weight:800;cursor:pointer}
+.mxnn-je{margin:8px 0 0;font-size:14px;font-weight:700;color:#b4234a}
+.mxnn-tx{margin:4px 0 10px;padding:14px;border-radius:16px;background:#fff;border:1px solid #e3ddf7;font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word}
+.mxnn-pz{margin:0 0 6px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #e3ddf7;font-size:14.5px}.mxnn-pz small{display:block;font-size:12px;font-weight:700;color:#6a6585}
+.mxnn-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}
+.mxnn-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.mxnn-ts.on{opacity:1;transform:translate(-50%,0)}.mxnn-ts.bad{background:#b4234a;border-radius:16px}
+CSS . '</style>';
+}
+
+function mxnn_js() {
+	static $f = false; if ( $f ) { return ''; } $f = true;
+	return '<script>' . <<<'JS'
+(function(){
+ var W=document.getElementById("mxnn");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
+ var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
+ var H=C.h||{tr:[]},P=document.getElementById("mxnn-pane"),tab="nacht",WEG=null,ATL=null,auf={},nach=0,intEdit=false,intArt="",atlAuf=false,TS=null,tt=0,qt=0,LB=null;
+ var L={q:"",kat:"alle",art:"",rows:[],total:0,more:false,da:false,laedt:false};auf[H.ph||"abend"]=true;
+ var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+ var btn=function(c,x){var b=el("button",c,x);b.type="button";return b};
+ var alle=function(n,q,f){[].forEach.call(n.querySelectorAll(q),f)};
+ var toast=function(x,bad){if(!TS){TS=el("div","mxnn-ts");document.body.appendChild(TS)}TS.textContent=x;TS.className="mxnn-ts on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(function(){TS.className="mxnn-ts"+(bad?" bad":"")},bad?3600:1300)};
+ var post=function(p,cb){var f=new FormData(),k;f.append("action","mxnn");f.append("n",C.n);for(k in p){if(p.hasOwnProperty(k)){if(p[k] instanceof Array){p[k].forEach(function(v){f.append(k+"[]",v)})}else f.append(k,p[k])}}
+  fetch(C.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){
+   if(j&&j.success){var d=j.data||{};if(d.h){H=d.h;WEG=null;L.da=false;ATL=null}if(d.atl)ATL=d.atl;if(d.tz)C.tz=d.tz;cb("",d)}else cb((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt. Bitte noch einmal tippen.",null)
+  }).catch(function(){cb("Keine Verbindung. Bitte versuch es gleich noch einmal.",null)})};
+ var sav=function(p,cb,still){post(p,function(er,d){if(er)toast(er,1);else if(!still)toast("✓ Gespeichert");if(cb)cb(er,d)})};
+ var karte=function(t,r){var k=el("div","mxnn-karte");if(t){var h=el("div","mxnn-kt");h.appendChild(el("span","",t));if(r)h.appendChild(el("small","",r));k.appendChild(h)}return k};
+ var f5=function(v,cb){var g=el("div","mxnn-f5");[1,2,3,4,5].forEach(function(n){var b=btn("mxnn-fc"+(v===n?" on":""),String(n));b.onclick=function(){v=v===n?0:n;alle(g,"button",function(y,i){y.classList.toggle("on",i+1===v)});cb(v)};g.appendChild(b)});return g};
+ var f5l=function(a,b){var l=el("div","mxnn-f5l");l.appendChild(el("span","",a));l.appendChild(el("span","",b));return l};
+ // Auswahl zum Antippen: liste = [[wert,text]], sel = gewählte Werte
+ var wahl=function(liste,sel,multi,max,cb){var w=el("div","mxnn-ch"),m=null;max=max||99;
+  liste.forEach(function(x,n){var b=btn("mxnn-chip"+(sel.indexOf(x[0])>-1?" on":""),x[1]);if(n>=max&&sel.indexOf(x[0])<0)b.hidden=true;b.setAttribute("data-v",x[0]);
+   b.onclick=function(){var i=sel.indexOf(x[0]);if(multi){if(i>-1)sel.splice(i,1);else sel.push(x[0])}else{sel.length=0;if(i<0)sel.push(x[0])}alle(w,"[data-v]",function(y){y.classList.toggle("on",sel.indexOf(y.getAttribute("data-v"))>-1)});if(cb)cb()};w.appendChild(b)});
+  if(w.querySelector("[hidden]")){m=btn("mxnn-chip mxnn-mehr","Mehr …");m.onclick=function(){alle(w,"[data-v]",function(y){y.hidden=false});m.hidden=true};w.appendChild(m)}
+  return w};
+ var paare=function(a){return (a||[]).map(function(x){return [x,x]})};
+
+ // Fenster von unten
+ var blatt=function(titel,sub){var m=el("div","mxnn-sh"),c=el("div","mxnn-sc"),k=el("div","mxnn-sk"),kt=el("div",""),x=btn("mxnn-x","✕"),bd=el("div","mxnn-sb"),fu=el("div","mxnn-sf");
+  kt.appendChild(el("b","",titel));if(sub)kt.appendChild(el("small","",sub));k.appendChild(kt);k.appendChild(x);c.appendChild(k);c.appendChild(bd);c.appendChild(fu);m.appendChild(c);
+  var zu=function(){if(m.parentNode)m.parentNode.removeChild(m);document.documentElement.classList.remove("mxnn-lock")};
+  x.setAttribute("aria-label","Schließen");x.onclick=zu;m.addEventListener("click",function(e){if(e.target===m)zu()});document.body.appendChild(m);document.documentElement.classList.add("mxnn-lock");
+  return {m:m,bd:bd,fu:fu,zu:zu}};
+ var zeile=function(x,heute){var r=btn("mxnn-tr"+(x.art==="klar"?" klar":""),""),m=el("span","");r.appendChild(el("i","",x.em));
+  m.appendChild(el("small","",(heute?(x.nichts?"Heute":x.artl):x.lab+(x.artl&&!x.nichts&&x.art!=="traum"?" · "+x.artl:""))));
+  m.appendChild(el("b",x.titel?"ti":"",x.nichts?"Nichts erinnert":(x.titel||x.sn||"Ohne Text")));r.appendChild(m);
+  if(x.kl)r.appendChild(el("span","mxnn-pl"+(x.art==="klar"?" gold":""),"Klarheit "+x.kl));else r.appendChild(el("span","",""));
+  r.onclick=function(){traumBlatt(x.id,0)};return r};
+
+ // Traum lesen
+ var lesen=function(d){var B=blatt(d.titel||(d.nichts?"Nichts erinnert":d.artl||"Traum"),d.voll),bd=B.bd,er=el("p","mxnn-je","");er.hidden=true;
+  bd.appendChild(el("div","mxnn-tx",d.text||(d.nichts?"Für diese Nacht hast du „Nichts erinnert“ eingetragen.":"Ohne Text.")));
+  var kz=[];if(!d.nichts&&d.artl)kz.push(d.em+" "+d.artl);if(d.kl)kz.push("Klarheit "+d.kl+" von 5");if(kz.length){var p=el("p","mxnn-pz",kz.join(" · "));bd.appendChild(p)}
+  (d.info||[]).forEach(function(a){var z=el("p","mxnn-pz");z.appendChild(el("small","",a[0]));z.appendChild(document.createTextNode(a[1]));bd.appendChild(z)});
+  if(d.vi){var v=el("p","mxnn-pz");v.appendChild(el("small","","Intention am Abend davor"+(d.vi.art?" ("+d.vi.art+")":"")));v.appendChild(document.createTextNode("„"+d.vi.text+"“"));bd.appendChild(v)}
+  bd.appendChild(er);var lk=el("a","mxnn-lk","Alle Angaben im bisherigen Formular");lk.href=d.url;bd.appendChild(lk);
+  var del=btn("mxnn-rot","Löschen"),ed=btn("mxnn-pr",d.nichts?"Doch etwas da?":"Bearbeiten");B.fu.appendChild(del);B.fu.appendChild(ed);
+  ed.onclick=function(){B.zu();traumForm(d)};
+  del.onclick=function(){if(del.getAttribute("data-s")!=="1"){del.setAttribute("data-s","1");del.textContent="Wirklich löschen?";return}del.disabled=true;sav({o:"tdel",id:d.id},function(f){del.disabled=false;if(f){er.textContent=f;er.hidden=false;return}if(nach===d.id)nach=0;B.zu();zeichne()},1)}};
+ var traumBlatt=function(id,bearb){post({o:"tget",id:id},function(er,d){if(er||!d||!d.t){toast(er||"Der Traum lässt sich gerade nicht öffnen.",1);return}if(bearb)traumForm(d.t);else lesen(d.t)})};
+
+ // Traum eintragen oder bearbeiten
+ var traumForm=function(d){var neu=!d,B=blatt(neu?"Traum eintragen":"Traum bearbeiten",neu?"Ein Wort genügt.":d.voll),bd=B.bd,tg=["heute"],wn=["nacht"],art=[neu?"traum":d.art],kl=neu?0:d.kl,gf=neu?[]:d.gf.slice(),bi=neu?[]:d.bi.slice(),tz=neu?[]:d.tz.slice(),
+   or=neu?[]:d.orte.slice(),pe=neu?[]:d.personen.slice(),er=el("p","mxnn-je",""),mehrAuf=!neu&&!d.nichts,beruehrt=!neu,ag=null;er.hidden=true;
+  if(neu){bd.appendChild(el("p","mxnn-lb","Wann war es?"));var g1=wahl([["heute","Heute"],["gestern","Gestern"]],tg,false);bd.appendChild(g1);alle(g1,"button",function(b){var alt=b.onclick;b.onclick=function(){alt();if(!tg.length){tg.push(b.getAttribute("data-v"));b.classList.add("on")}}});
+   var g2=wahl([["nacht","🌙 Nacht"],["mittag","☀️ Mittagsschlaf"],["hyp","🌀 Hypnagog"]],wn,false);g2.style.marginTop="8px";bd.appendChild(g2);alle(g2,"button",function(b){var alt=b.onclick;b.onclick=function(){alt();if(!wn.length){wn.push(b.getAttribute("data-v"));b.classList.add("on")}
+    var soll=wn[0]==="hyp"&&art[0]==="traum"?"hypno":(wn[0]!=="hyp"&&art[0]==="hypno"?"traum":"");if(soll){art[0]=soll;alle(ag,"[data-v]",function(y){y.classList.toggle("on",y.getAttribute("data-v")===soll)})}}})}
+  bd.appendChild(el("p","mxnn-lb",neu?"Was ist noch da?":"Dein Traum"));var ta=el("textarea","mxnn-ta");ta.maxLength=5000;ta.placeholder="Bilder, Gefühle, einzelne Worte …";ta.value=neu?"":d.text;bd.appendChild(ta);
+  bd.appendChild(el("p","mxnn-lb","Was war es?"));ag=wahl((C.arten||[]).map(function(a){return [a[0],a[1]+" "+a[2]]}),art,false);bd.appendChild(ag);
+  var mb=btn("mxnn-gh","Mehr dazu ▾"),mw=el("div","");mb.style.cssText="margin-top:14px;width:100%";mw.hidden=!mehrAuf;mb.hidden=mehrAuf;bd.appendChild(mb);bd.appendChild(mw);
+  var ti=el("input","mxnn-in");ti.type="text";ti.maxLength=80;ti.placeholder="Titel für diesen Traum";ti.value=neu?"":d.titel;
+  var bauMehr=function(){mw.innerHTML="";mw.appendChild(el("p","mxnn-lb","Titel (freiwillig)"));mw.appendChild(ti);
+   mw.appendChild(el("p","mxnn-lb","Wie klar ist die Erinnerung?"));mw.appendChild(f5(kl,function(v){kl=v}));mw.appendChild(f5l("verschwommen","ganz klar"));
+   mw.appendChild(el("p","mxnn-lb","Gefühle im Traum"));mw.appendChild(wahl(C.gf||[],gf,true));
+   mw.appendChild(el("p","mxnn-lb","Bilder"));mw.appendChild(wahl(C.bi||[],bi,true,6));
+   mw.appendChild(el("p","mxnn-lb","Traumzeichen"));var zw=el("div","");var zbau=function(){zw.innerHTML="";if((C.tz||[]).length)zw.appendChild(wahl(paare(C.tz),tz,true,8));
+    var ez=el("div","mxnn-ez"),zi=el("input","mxnn-in"),zb=btn("mxnn-gh","+ Neu");zi.type="text";zi.maxLength=60;zi.placeholder="Neues Traumzeichen";if(!(C.tz||[]).length)ez.style.marginTop="0";
+    zb.onclick=function(){var n=zi.value.trim();if(!n){zi.focus();return}zb.disabled=true;post({o:"zneu",name:n},function(f,r){zb.disabled=false;if(f){toast(f,1);return}(C.tz||[]).forEach(function(q){if(q.toLowerCase()===n.toLowerCase()&&tz.indexOf(q)<0)tz.push(q)});zbau()})};ez.appendChild(zi);ez.appendChild(zb);zw.appendChild(ez)};zbau();mw.appendChild(zw);
+   [["Orte",or,"orte","Neuer Ort"],["Personen",pe,"personen","Neue Person"]].forEach(function(a){mw.appendChild(el("p","mxnn-lb",a[0]));var ow=el("div","");
+    var obau=function(){ow.innerHTML="";var li=[],da={};((ATL||{})[a[2]]||[]).forEach(function(q){li.push(q[0]);da[q[0].toLowerCase()]=1});a[1].forEach(function(q){if(!da[q.toLowerCase()]){li.push(q);da[q.toLowerCase()]=1}});if(li.length)ow.appendChild(wahl(paare(li),a[1],true,8));
+     var ez=el("div","mxnn-ez"),oi=el("input","mxnn-in"),ob=btn("mxnn-gh","+ Dazu");oi.type="text";oi.maxLength=40;oi.placeholder=a[3];if(!li.length)ez.style.marginTop="0";
+     ob.onclick=function(){var n=oi.value.trim();if(!n){oi.focus();return}var schon=false;a[1].forEach(function(q){if(q.toLowerCase()===n.toLowerCase())schon=true});if(!schon)a[1].push(n);obau()};ez.appendChild(oi);ez.appendChild(ob);ow.appendChild(ez)};
+    a.push(obau);obau();mw.appendChild(ow)})};
+  bauMehr();if(!ATL)post({o:"atlas"},function(f){if(!f&&document.body.contains(mw))bauMehr()});
+  mb.onclick=function(){mw.hidden=false;mb.hidden=true;beruehrt=true};bd.appendChild(er);
+  var ok=btn("mxnn-pr","Speichern");
+  if(neu){var ni=btn("mxnn-gh","Nichts erinnert");B.fu.appendChild(ni);ni.onclick=function(){ni.disabled=true;sav({o:"tsave",id:0,tag:tg[0],wann:wn[0],text:"",nichts:1},function(f){ni.disabled=false;if(f){er.textContent=f;er.hidden=false;return}B.zu();zeichne()})}}else B.fu.className="mxnn-sf ein";
+  B.fu.appendChild(ok);
+  ok.onclick=function(){var p={o:"tsave",id:neu?0:d.id,text:ta.value.trim()};if(art[0])p.art=art[0];if(neu){p.tag=tg[0];p.wann=wn[0]}
+   if(beruehrt||!mw.hidden){p.kl=kl;p.titel=ti.value.trim();p.tgda=1;p.gf=gf;p.bi=bi;p.tzda=1;p.tz=tz;p.orte=or.join(", ");p.personen=pe.join(", ")}
+   if(!p.text&&!(d&&d.nichts)){er.textContent="Bitte schreib kurz auf, was du noch weißt.";er.hidden=false;ta.focus();return}
+   ok.disabled=true;sav(p,function(f,r){ok.disabled=false;if(f){er.textContent=f;er.hidden=false;return}if(neu&&r&&r.id&&tg[0]==="heute")nach=r.id;B.zu();zeichne()})};
+  if(neu)setTimeout(function(){try{ta.focus()}catch(e){}},60)};
+
+ // Abschnitt zum Auf- und Zuklappen
+ var sektion=function(k,ic,titel,stat,ok,bau){var s=el("div","mxnn-sek"+(auf[k]?" auf":"")),h=btn("mxnn-sk2",""),l=el("span","");s.setAttribute("data-k",k);h.appendChild(el("i","",ic));l.appendChild(el("b","",titel));l.appendChild(el("small",ok?"ok":"",stat));h.appendChild(l);h.appendChild(el("em","",auf[k]?"▴":"▾"));
+  h.onclick=function(){auf[k]=!auf[k];zeichne()};s.appendChild(h);if(auf[k]){var b=el("div","mxnn-sb2");bau(b);s.appendChild(b)}P.appendChild(s)};
+ var echte=function(){return (H.tr||[]).filter(function(x){return !x.nichts})};
+
+ var morgen=function(b){var tr=H.tr||[];
+  if(!tr.length){var bl=el("div","mxnn-bl"),fr=el("p","mxnn-frage","Was ist noch da?"),ta=el("textarea","mxnn-ta"),art=["traum"];fr.appendChild(el("small","","Bleib kurz still liegen. Ein Wort genügt."));bl.appendChild(fr);ta.maxLength=5000;ta.placeholder="Bilder, Gefühle, einzelne Worte …";bl.appendChild(ta);
+   var ag=wahl((C.arten||[]).map(function(a){return [a[0],a[1]+" "+a[2]]}),art,false,4);ag.style.marginTop="10px";bl.appendChild(ag);
+   var kn=el("div","mxnn-kn2"),ni=btn("mxnn-gh","Nichts erinnert"),ok=btn("mxnn-pr","Speichern");kn.appendChild(ni);kn.appendChild(ok);bl.appendChild(kn);b.appendChild(bl);
+   ok.onclick=function(){var t=ta.value.trim();if(!t){toast("Bitte schreib kurz auf, was du noch weißt.",1);ta.focus();return}ok.disabled=true;sav({o:"tsave",id:0,tag:"heute",wann:"nacht",text:t,art:art[0]||"traum"},function(f,r){ok.disabled=false;if(f)return;nach=r&&r.id?r.id:0;zeichne()},1)};
+   ni.onclick=function(){ni.disabled=true;sav({o:"tsave",id:0,tag:"heute",wann:"nacht",text:"",nichts:1},function(f){ni.disabled=false;if(!f)zeichne()})}}
+  else{if(nach){var ne=null;tr.forEach(function(x){if(x.id===nach)ne=x});if(ne){var nk=el("div","mxnn-nach");nk.appendChild(el("p","ok","✓ Traum gespeichert"));
+     if(!ne.kl){nk.appendChild(el("p","mxnn-frage","Wie klar ist die Erinnerung?"));nk.appendChild(f5(0,function(v){sav({o:"tsave",id:ne.id,kl:v},function(f){if(!f)zeichne()})}));nk.appendChild(f5l("verschwommen","ganz klar"))}
+     var md=btn("mxnn-gh","Mehr dazu");md.style.cssText="margin-top:10px;width:100%";md.onclick=function(){traumBlatt(ne.id,1)};nk.appendChild(md);b.appendChild(nk)}}
+   var li=el("div","mxnn-liste");tr.forEach(function(x){li.appendChild(zeile(x,1))});b.appendChild(li);
+   var nb=btn("mxnn-gh",echte().length?"+ Noch ein Traum":"Doch etwas da? Traum eintragen");nb.style.cssText="margin-top:10px;width:100%";nb.onclick=function(){if(echte().length)traumForm(null);else traumBlatt(tr[0].id,1)};b.appendChild(nb)}
+  if(H.vi){var v=el("div","mxnn-vi");v.appendChild(el("small","","Deine Intention von gestern Abend"));v.appendChild(el("b","","„"+H.vi.text+"“"));v.appendChild(el("p","mxnn-frage","Hat sie gewirkt?"));var g=el("div","mxnn-g3");
+   [[2,"Ja"],[1,"Ein wenig"],[0,"Nein"]].forEach(function(a){var o=btn("mxnn-opt"+(H.wirk===a[0]?" on":""),a[1]);o.onclick=function(){sav({o:"wirk",v:H.wirk===a[0]?-1:a[0]},function(f){if(!f)zeichne()},1)};g.appendChild(o)});v.appendChild(g);b.appendChild(v)}};
+
+ var tagT=function(b){var z=el("div","mxnn-bl mxnn-zt");z.appendChild(el("p","mxnn-lb2","✨ Zeichen des Tages"));
+  if(H.zt){z.appendChild(el("b","",H.zt.n));z.appendChild(el("small","",H.zt.b||"Siehst du es heute, mach einen Reality Check."))}
+  else{z.appendChild(el("small","","Was taucht in deinen Träumen immer wieder auf? Leg dein erstes Traumzeichen an."));var ez=el("div","mxnn-ez"),zi=el("input","mxnn-in"),zb=btn("mxnn-pr","Anlegen");zi.type="text";zi.maxLength=60;zi.placeholder="Zum Beispiel: Wasser";
+   zb.onclick=function(){var n=zi.value.trim();if(!n){zi.focus();return}zb.disabled=true;sav({o:"zneu",name:n},function(f){zb.disabled=false;if(!f)zeichne()})};ez.appendChild(zi);ez.appendChild(zb);z.appendChild(ez)}
+  b.appendChild(z);
+  if(H.rc){var r=btn("mxnn-plus",""),rm=el("span","");r.style.marginTop="12px";r.appendChild(el("i","","+1"));rm.appendChild(el("b","","Reality Check"));rm.appendChild(el("small","","heute "+H.rc.heute+" · 7 Tage "+H.rc.woche));r.appendChild(rm);
+   r.onclick=function(){r.disabled=true;var f=new FormData();f.append("action","mxz_plus");f.append("mxz_fe","1");f.append("z","reality");f.append("art","a");f.append("ajax","1");f.append("_wpnonce",C.zn);
+    fetch(C.zp,{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){r.disabled=false;if(j&&j.success&&j.data){H.rc={heute:j.data.heute,woche:j.data.woche};WEG=null;toast("✓ Gezählt");zeichne()}else toast("Das hat leider nicht geklappt. Bitte noch einmal tippen.",1)}).catch(function(){r.disabled=false;toast("Keine Verbindung. Bitte versuch es gleich noch einmal.",1)})};b.appendChild(r)}
+  if(H.int&&H.iw>-1){var w=btn("mxnn-plus"+(H.iw>=C.iwz?" voll":""),""),wm=el("span","");w.style.marginTop="10px";w.appendChild(el("i","",H.iw>=C.iwz?"✓":"+1"));wm.appendChild(el("b","","Intention wiederholen"));wm.appendChild(el("small","",H.iw+" von "+C.iwz+" · „"+H.int.text+"“"));w.appendChild(wm);
+   w.onclick=function(){w.disabled=true;sav({o:"iw"},function(f){w.disabled=false;if(!f)zeichne()},1)};b.appendChild(w)}};
+
+ var uhr=function(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mi=Math.round(m%60);return (h<10?"0":"")+h+":"+(mi<10?"0":"")+mi};
+ var abend=function(b){var ik=el("div","mxnn-vi");ik.style.marginTop="2px";
+  if(H.int&&!intEdit){ik.appendChild(el("small","","Deine Intention für heute Nacht"));ik.appendChild(el("b","","„"+H.int.text+"“"));var ae=btn("mxnn-gh","Ändern");ae.style.width="100%";ae.onclick=function(){intEdit=true;intArt=H.int.art;zeichne()};ik.appendChild(ae);b.appendChild(ik)}
+  else{var bl=el("div","mxnn-bl");bl.style.marginTop="2px";bl.appendChild(el("p","mxnn-frage","Wofür ist deine Intention heute Nacht?"));
+   var vw=el("div","mxnn-g2");(C.vt||[]).forEach(function(a){var o=btn("mxnn-opt"+(intArt===a[0]?" on":""),a[1]);o.setAttribute("data-v",a[0]);o.onclick=function(){intArt=intArt===a[0]?"":a[0];zeichne()};vw.appendChild(o)});bl.appendChild(vw);
+   if(intArt){bl.appendChild(el("p","mxnn-lb","Dein Satz. Ein Tipp speichert."));var sw=el("div","mxnn-liste"),da={};sw.style.marginTop="0";
+    var satz=function(t){if(da[t])return;da[t]=1;var s=btn("mxnn-opt",t);s.style.cssText="text-align:left;padding:10px 14px;font-weight:700";s.onclick=function(){s.disabled=true;sav({o:"int",vart:intArt,vtext:t},function(f){s.disabled=false;if(f)return;intEdit=false;zeichne()})};sw.appendChild(s)};
+    (C.zul||[]).forEach(function(q){if(q[0]===intArt)satz(q[1])});((C.sae||{})[intArt]||[]).forEach(satz);bl.appendChild(sw);
+    var ez=el("div","mxnn-ez"),ii=el("input","mxnn-in"),ib=btn("mxnn-pr","Speichern");ii.type="text";ii.maxLength=400;ii.placeholder="Oder dein eigener Satz";if(H.int&&H.int.art===intArt)ii.value=H.int.text;
+    ib.onclick=function(){var t=ii.value.trim();if(!t){ii.focus();return}ib.disabled=true;sav({o:"int",vart:intArt,vtext:t},function(f){ib.disabled=false;if(f)return;intEdit=false;zeichne()})};ez.appendChild(ii);ez.appendChild(ib);bl.appendChild(ez)}
+   if(H.int){var ab=btn("mxnn-gh","Abbrechen");ab.style.cssText="margin-top:10px;width:100%";ab.onclick=function(){intEdit=false;zeichne()};bl.appendChild(ab)}b.appendChild(bl)}
+  var wk=el("div","mxnn-bl"),bz=[H.bett||"23:00"],zeiten=["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"],wz=el("div","mxnn-wz");wk.appendChild(el("p","mxnn-frage","⏰ Wann gehst du ins Bett?"));
+  var wzbau=function(){wz.innerHTML="";var p=(bz[0]||"23:00").split(":"),m=parseInt(p[0],10)*60+parseInt(p[1],10)+15;[[4.5,"3 Zyklen"],[6,"4 Zyklen"],[7.5,"5 Zyklen"]].forEach(function(x){var d=el("div","");d.appendChild(el("b","",uhr(m+x[0]*60)));d.appendChild(el("small","",x[1]));wz.appendChild(d)})};
+  var g=el("div","mxnn-g33");zeiten.forEach(function(t){var o=btn("mxnn-opt"+(bz[0]===t?" on":""),t);o.onclick=function(){bz[0]=t;H.bett=t;alle(g,"button",function(y){y.classList.toggle("on",y===o)});wzbau();post({o:"bett",v:t},function(){})};g.appendChild(o)});
+  wk.appendChild(g);wk.appendChild(el("p","mxnn-lb","Wecker fürs Traumfenster"));wzbau();wk.appendChild(wz);b.appendChild(wk);
+  var hk=el("div","mxnn-bl"),hg=el("div","mxnn-g2");hk.appendChild(el("p","mxnn-frage","🌀 Hypnose"+(H.hyp?" · ✓ heute geübt":"")));[["🌙 Abends",0],["☀️ Tagsüber",1]].forEach(function(a){var l=el("a","mxnn-gh",a[0]);l.href=(C.hyp||[])[a[1]]||"#";hg.appendChild(l)});hk.appendChild(hg);b.appendChild(hk)};
+
+ // Reiter „Heute Nacht“
+ var nacht=function(){var ph=H.ph||"abend",tr=H.tr||[],k=el("div","mxnn-nk"),pl=el("div","mxnn-pills");
+  k.appendChild(el("small","",ph==="morgen"?"Guten Morgen":(ph==="tag"?"Tagsüber":"Heute Nacht")));k.appendChild(el("b","",ph==="morgen"?(tr.length?"Dein Traum ist festgehalten.":"Was ist noch da?"):(ph==="tag"?"Bin ich wach oder träume ich?":(H.int?"„"+H.int.text+"“":"Bereit für die Nacht?"))));
+  [["Traum",tr.length>0],["Intention",!!H.int],["Hypnose",!!H.hyp]].forEach(function(a){pl.appendChild(el("span","mxnn-pill"+(a[1]?" ok":""),(a[1]?"✓ ":"○ ")+a[0]))});if(H.serie>1)pl.appendChild(el("span","mxnn-pill","🔥 "+H.serie+" Tage in Folge"));k.appendChild(pl);P.appendChild(k);
+  var S={morgen:function(){sektion("morgen","🌅","Morgen",tr.length?(echte().length?(echte().length===1?"1 Traum":echte().length+" Träume")+" notiert":"Nichts erinnert"):"Traum noch offen",tr.length>0,morgen)},
+   tag:function(){sektion("tag","☀️","Tag",H.rc?(H.rc.heute===1?"1 Reality Check":H.rc.heute+" Reality Checks")+" heute":"Zeichen des Tages",!!(H.rc&&H.rc.heute>0),tagT)},
+   abend:function(){sektion("abend","🌙","Abend",H.int?"Intention gesetzt":"Intention noch offen",!!H.int,abend)}};
+  (ph==="morgen"?["morgen","tag","abend"]:(ph==="tag"?["tag","abend","morgen"]:["abend","morgen","tag"])).forEach(function(x){S[x]()});
+  var tk=karte("Meine 5 Schritte heute",""),t5=el("div","mxnn-t5"),abg={m2:tr.length>0,t1:!!(H.rc&&H.rc.heute>0),a5:!!H.int},zahl=0;
+  (C.plan||[]).forEach(function(a){var an=(H.ticks||[]).indexOf(a[0])>-1||!!abg[a[0]];if(an)zahl++;var t=btn("mxnn-tk"+(an?" on":""),"");t.appendChild(el("i","",an?"✓":a[1]));t.appendChild(el("span","",a[2]));
+   t.onclick=function(){if(abg[a[0]]){toast("Das hakt sich von selbst ab.",0);return}sav({o:"tick",k:a[0],an:an?0:1},function(f){if(!f)zeichne()},1)};t5.appendChild(t)});
+  tk.querySelector(".mxnn-kt").appendChild(el("small","",zahl+" von 5"));tk.appendChild(t5);P.appendChild(tk);
+  if(H.dran){var d=btn("mxnn-dran",""),dm=el("span","");d.appendChild(el("i","",String(H.dran.i)));dm.appendChild(el("small","","Klartraum-Leiter · als Nächstes"));dm.appendChild(el("b","",H.dran.t));d.appendChild(dm);d.appendChild(el("span","mxnn-pl",H.dran.n+" von "+H.dran.z));d.onclick=function(){geh("weg")};P.appendChild(d)}};
+
+ // Reiter „Meine Träume“
+ var zListe=function(){if(!LB)return;LB.innerHTML="";if(!L.da){LB.appendChild(el("p","mxnn-lade","Lädt …"));return}
+  var kt=el("div","mxnn-kt");kt.appendChild(el("span","",L.q||L.art||L.kat!=="alle"?"Gefunden":"Alle Träume"));kt.appendChild(el("small","",L.total===1?"1 Eintrag":L.total+" Einträge"));LB.appendChild(kt);
+  if(!L.rows.length){LB.appendChild(el("p","mxnn-info",L.q||L.art||L.kat!=="alle"?"Dazu gibt es noch keinen Eintrag.":"Hier erscheinen deine Träume, sobald du den ersten eingetragen hast."));return}
+  var li=el("div","mxnn-liste");li.style.marginTop="0";L.rows.forEach(function(x){li.appendChild(zeile(x,0))});LB.appendChild(li);
+  if(L.more){var mb=btn("mxnn-gh","Mehr laden");mb.style.cssText="margin-top:10px;width:100%";mb.onclick=function(){mb.disabled=true;lade(1,0)};LB.appendChild(mb)}};
+ var lade=function(mehr,voll){if(L.laedt)return;L.laedt=true;var mit=ATL?0:1;post({o:"liste",q:L.q,kat:L.kat,art:L.art,off:mehr?L.rows.length:0,atl:mit},function(er,d){L.laedt=false;if(er){toast(er,1);return}
+   L.rows=mehr?L.rows.concat(d.rows||[]):(d.rows||[]);L.total=d.total||0;L.more=!!d.more;L.da=true;if(tab!=="traeume")return;if(voll||mit)zeichne();else zListe()})};
+ var traeume=function(){var su=el("div","mxnn-such"),si=el("input","mxnn-in"),nb=btn("mxnn-pr","+ Traum");si.type="search";si.maxLength=80;si.placeholder="In deinen Träumen suchen";si.value=L.q;si.setAttribute("aria-label","In deinen Träumen suchen");
+  si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();lade(0,0)},380)});nb.onclick=function(){traumForm(null)};su.appendChild(si);su.appendChild(nb);P.appendChild(su);
+  var fl=el("div","mxnn-fl");[["alle","Alle"],["nacht","🌙 Nacht"],["mittag","☀️ Mittag"],["hypno","🌀 Hypnagog"]].forEach(function(a){var c=btn("mxnn-chip"+(L.kat===a[0]?" on":""),a[1]);c.setAttribute("data-k",a[0]);c.onclick=function(){L.kat=a[0];alle(fl,"[data-k]",function(y){y.classList.toggle("on",y===c)});lade(0,0)};fl.appendChild(c)});
+  [["klar","✨ Klar"],["praeluzid","🌗 Präluzid"],["astral","🕊️ Astral"]].forEach(function(a){var c=btn("mxnn-chip"+(L.art===a[0]?" on":""),a[1]);c.setAttribute("data-a",a[0]);c.onclick=function(){L.art=L.art===a[0]?"":a[0];alle(fl,"[data-a]",function(y){y.classList.toggle("on",y.getAttribute("data-a")===L.art)});lade(0,0)};fl.appendChild(c)});P.appendChild(fl);
+  if(ATL){var gr=[["Traumzeichen","zeichen"],["Orte","orte"],["Personen","personen"],["Gefühle","gefuehle"],["Bilder","bilder"]].filter(function(a){return (ATL[a[1]]||[]).length>0});
+   var ak=el("div","mxnn-karte"),ah=btn("mxnn-auf","");ah.appendChild(document.createTextNode("🗺️ Traumatlas: Was kehrt wieder?"));ah.appendChild(el("span","",atlAuf?"▴":"▾"));ah.onclick=function(){atlAuf=!atlAuf;zeichne()};ak.appendChild(ah);
+   if(atlAuf){if(!gr.length)ak.appendChild(el("p","mxnn-info","Dein Atlas füllt sich, sobald du bei einem Traum unter „Mehr dazu“ Traumzeichen, Orte, Personen oder Gefühle antippst."));
+    gr.forEach(function(a){ak.appendChild(el("p","mxnn-lb",a[0]));var ch=el("div","mxnn-ch");ATL[a[1]].forEach(function(q){var c=btn("mxnn-chip"+(L.q.toLowerCase()===q[0].toLowerCase()?" on":""),q[0]);c.appendChild(el("small","",q[1]+"×"));
+      c.onclick=function(){L.q=L.q.toLowerCase()===q[0].toLowerCase()?"":q[0];L.da=false;zeichne();try{LB.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}};ch.appendChild(c)});ak.appendChild(ch)});ak.style.marginBottom="12px";ah.style.marginBottom="2px"}
+   P.appendChild(ak)}
+  LB=el("div","mxnn-karte");P.appendChild(LB);if(!L.da){zListe();lade(0,!ATL)}else zListe()};
+
+ // Reiter „Mein Weg“
+ var weg=function(){if(!WEG){P.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"weg"},function(er,d){if(tab!=="weg")return;if(er||!d||!d.weg){P.innerHTML="";P.appendChild(el("p","mxnn-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;zeichne()});return}
+  var lt=WEG.leiter||{s:[],dran:-1},z=WEG.z||{},fertig=lt.s.filter(function(x){return x.ok}).length,lk=karte("🪜 Meine Klartraum-Leiter",fertig+" von "+lt.s.length);
+  lt.s.forEach(function(x,i){var dr=i===lt.dran,r=el("div","mxnn-ls"+(x.ok?" ok":(dr?" dran":" zu"))),m=el("span","");r.appendChild(el("i","",x.ok?"✓":String(i+1)));m.appendChild(el("b","",x.t));m.appendChild(el("small","",x.s));
+   if(dr){var fb=el("span","mxnn-fb"),u=el("u","");u.style.width=Math.round(100*x.n/x.z)+"%";fb.appendChild(u);m.appendChild(fb)}r.appendChild(m);r.appendChild(el("em","",x.ok?"geschafft":(dr?x.n+" von "+x.z:"")));lk.appendChild(r)});P.appendChild(lk);
+  var bk=karte("Meine letzten 28 Nächte",z.n30?z.quote+" % erinnert":""),bd=el("div","mxnn-band"),band=WEG.band||[];band.forEach(function(x,i){var d=el("i",(x.s||"")+(i===band.length-1?" h":""));d.title=x.l;bd.appendChild(d)});bk.appendChild(bd);
+  var lg=el("div","mxnn-leg");[["Erinnert","#7c4dff"],["Klartraum oder Astralreise","#e0b040"],["Nichts erinnert","#b9b4cc"],["Kein Eintrag","#eceaf5"]].forEach(function(a){var s=el("span",""),d=el("i","");d.style.background=a[1];s.appendChild(d);s.appendChild(document.createTextNode(a[0]));lg.appendChild(s)});bk.appendChild(lg);P.appendChild(bk);
+  var zk=karte("In Zahlen",""),zg=el("div","mxnn-zk");[[z.er||0,"Träume"],[z.jetzt||0,"Tage in Folge"],[z.klar||0,"Klar­träume"],[z.astral||0,"Astral­reisen"],[z.tz||0,"Traum­zeichen"],[z.rc7||0,"Checks in 7 Tagen"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));zg.appendChild(d)});zk.appendChild(zg);P.appendChild(zk);
+  var it=WEG.int||{l:[],w:[0,0,0],mit:0},ik=karte("Welche Intention wirkt bei dir?",it.mit?it.mit+(it.mit===1?" Nacht":" Nächte"):"");
+  if(!it.l.length)ik.appendChild(el("p","mxnn-info","Setz abends eine Intention und trag morgens deinen Traum ein. Dann siehst du hier, was bei dir wirkt."));
+  it.l.forEach(function(a){var r=el("div","mxnn-ir"),fb=el("span","mxnn-fb"),u=el("u","");r.appendChild(el("span","",a[0]));r.appendChild(el("em","",a[1]+" von "+a[2]));u.style.width=Math.round(100*a[1]/Math.max(1,a[2]))+"%";fb.appendChild(u);r.appendChild(fb);ik.appendChild(r)});
+  var ws=it.w[0]+it.w[1]+it.w[2];if(ws){ik.appendChild(el("p","mxnn-lb","Dein Gefühl am Morgen"));var wg=el("div","mxnn-zk");[[it.w[0],"Ja"],[it.w[1],"Ein wenig"],[it.w[2],"Nein"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));wg.appendChild(d)});ik.appendChild(wg)}P.appendChild(ik);
+  var mk=karte("Mehr",""),mg=el("div","mxnn-wege");(C.mehr||[]).forEach(function(a){var l=el("a","mxnn-weg",a[0]);l.href=a[1];l.appendChild(el("span","","›"));mg.appendChild(l)});mk.appendChild(mg);P.appendChild(mk)};
+
+ var zeichne=function(){P.innerHTML="";LB=null;if(tab==="traeume")traeume();else if(tab==="weg")weg();else nacht()};
+ var geh=function(t){tab=t;alle(W,".mxnn-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===t)});zeichne();try{W.scrollIntoView({block:"start"})}catch(e){}};
+ W.querySelector(".mxnn-tabs").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(!b)return;tab=b.getAttribute("data-t");alle(W,".mxnn-tabs button",function(x){x.classList.toggle("on",x===b)});zeichne()});
+ if(C.tab==="traeume"||C.tab==="weg")geh(C.tab);else zeichne();
+})();
+JS . '</script>';
+}

@@ -114,7 +114,8 @@ function mxnl_css() {
 }
 function mxnl_nav( $n ) {
 	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traumjournal', 'tools' => '📚 Träume & Deutung', 'kurve' => '📈 Auswertung' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
-	foreach ( $t as $k => $l ) { $p = explode( ' ', $l, 2 ); $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( mxnl_url( $k ) ) . '"><span class="e">' . esc_html( $p[0] ) . '</span> ' . esc_html( $p[1] ) . '</a>'; }
+	$neu = function_exists( 'mxnn_ok' ) && mxnn_ok(); // wer die neue Ansicht hat, bleibt beim Reiter „Heute“ in der bisherigen
+	foreach ( $t as $k => $l ) { $p = explode( ' ', $l, 2 ); $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( 'heute' === $k && $neu ? add_query_arg( 'alt', '1', mxnl_url( $k ) ) : mxnl_url( $k ) ) . '"><span class="e">' . esc_html( $p[0] ) . '</span> ' . esc_html( $p[1] ) . '</a>'; }
 	return $h . '</nav>';
 }
 // Uhrzeit (Stunde) in der Zeitzone der Person, nicht des Servers
@@ -599,7 +600,12 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	foreach ( $t as $k => $x ) { $n[ $k ] = $x; if ( 'zaehler' === $k ) { $n['nachtlabor'] = $e; } }
 	return isset( $n['nachtlabor'] ) ? $n : $t + array( 'nachtlabor' => $e );
 }, 20 );
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'nachtlabor' === $ans ? mxnl_html() : $x; }, 10, 3 );
+// Neue Ansicht (modules/107-nachtlabor-neu.php) zuerst für Administratoren; die bisherige bleibt mit ?alt=1 und auf allen Unterseiten (?n=…)
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
+	if ( 'nachtlabor' !== $ans ) { return $x; }
+	if ( function_exists( 'mxnn_aktiv' ) && mxnn_aktiv() ) { return mxnn_html(); }
+	return ( function_exists( 'mxnn_ok' ) && mxnn_ok() ? mxnn_alt_leiste() : '' ) . mxnl_html();
+}, 10, 3 );
 
 // Auch im Klartraum-Unterricht (Mentor Portal) nutzbar
 add_filter( 'mxkt_hub_extra', function ( $h ) {
