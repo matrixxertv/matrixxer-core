@@ -34,6 +34,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-12' => array(
+			array( 'neu', '<b>Entdecken</b>: Was ist die Matrix, Light Reset, ChangeNow und die Mediathek sind kostenlos, sobald du angemeldet bist.' ),
+		),
 		'2026-11-11' => array(
 			array( 'neu', '<b>Dein Tag</b>: Die neue Tagesübersicht zeigt alles für heute in farbigen Bereichen. Aufgaben, Zähler, Tagebuch, Zyklus, Atemübungen und Einträge ins Nachtlabor machst du direkt auf einer Karte, ohne die Seite zu verlassen. Oben wechselst du zwischen Daily ToDo und Ruhepol.' ),
 			array( 'neu', '<b>Aufgaben heute</b>: „Tag durchgehen“ öffnet jetzt als Fenster über der Übersicht, und die Schritte wechseln ohne neue Seite.' ),

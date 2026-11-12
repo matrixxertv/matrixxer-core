@@ -1,0 +1,122 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+/**
+ * Entdecken: die kostenlosen Angebote (Seminar „Was ist die Matrix“, Light Reset, ChangeNow, Mediathek).
+ * Wer in der Community angemeldet ist, hat sie automatisch, ohne Digistore-Kauf.
+ * Der Zugang steht im Konto unter „Meine Zugänge“ (ein Bereich „Entdecken: Kostenlose Angebote“)
+ * und je Angebot unter „Meine Kurse“ bzw. „Meine Zugänge“.
+ */
+
+define( 'MXFREI_STAND', 1 ); // höher setzen, wenn später ein weiteres kostenloses Angebot dazukommt: dann bekommen es alle beim nächsten Besuch
+
+// Woo-Produkt (aus „Produkte → Zugang“) → Kurs oder Bereich dahinter
+function mxfrei_ziel( $woo ) {
+	$map = (array) get_option( 'mxk_produkte', array() );
+	foreach ( (array) ( $map[ $woo ] ?? $map[ (string) $woo ] ?? array() ) as $id ) {
+		$id = (int) $id;
+		if ( $id && 'publish' === get_post_status( $id ) && in_array( get_post_type( $id ), array( 'mx_kurs', 'mx_bereich' ), true ) ) { return $id; }
+	}
+	return 0;
+}
+
+// Die vier Angebote: Schlüssel, Symbol, Titel, Unterzeile, Ziel-ID, Ausweich-Adresse (falls das Ziel noch nicht zugeordnet ist)
+function mxfrei_angebote() {
+	$m = 'https://matrixxer.com';
+	return array(
+		array( 'seminar',    '🎓', 'Was ist die Matrix', 'Kostenloses Seminar',  mxfrei_ziel( 27811 ), $m . '/courses/was-ist-die-matrix-kostenfreies-seminar/' ),
+		array( 'lightreset', '✨', 'Light Reset',        'FLUX-Transmission',    mxfrei_ziel( 28749 ), $m . '/produkt/flux-light-reset-sanfte-rueckverbindung-mit-deinem-inneren-licht/' ),
+		array( 'changenow',  '🎁', 'ChangeNow',          'Essenz von FLUX',      mxfrei_ziel( 25799 ), $m . '/produkt/changenow-geschenk-von-flux/' ),
+		array( 'mediathek',  '🎬', 'Mediathek',          'Kongress, Interviews, Frequenzen', function_exists( 'mxmd_aktiv_id' ) ? (int) mxmd_aktiv_id() : 0, function_exists( 'mxmd_basis_url' ) ? mxmd_basis_url() : $m . '/mediathek/' ),
+	);
+}
+
+function mxfrei_url( $a, $uid ) {
+	if ( $a[4] ) {
+		if ( 'mediathek' === $a[0] && function_exists( 'mxmd_basis_url' ) ) { return mxmd_basis_url(); }
+		return function_exists( 'mxk_ziel_url' ) ? mxk_ziel_url( $a[4], $uid ) : get_permalink( $a[4] );
+	}
+	return $a[5];
+}
+
+// ---------------------------------------------------------------------------
+// Der Bereich „Entdecken: Kostenlose Angebote“ (damit der Zugang unter „Meine Zugänge“ steht)
+// ---------------------------------------------------------------------------
+function mxfrei_bereich_id() {
+	$id = (int) get_option( 'mxfrei_bereich', 0 );
+	return $id && 'publish' === get_post_status( $id ) ? $id : 0;
+}
+add_action( 'init', function () {
+	if ( mxfrei_bereich_id() || get_option( 'mxfrei_bereich_versucht' ) || ! post_type_exists( 'mx_bereich' ) ) { return; }
+	update_option( 'mxfrei_bereich_versucht', 1, false );
+	$id = wp_insert_post( array( 'post_type' => 'mx_bereich', 'post_status' => 'publish', 'post_title' => 'Entdecken: Kostenlose Angebote', 'post_content' => '[mx_entdecken]' ) );
+	if ( $id && ! is_wp_error( $id ) ) {
+		update_post_meta( $id, '_mxk_zugang', 'frei' ); update_post_meta( $id, '_mxk_sprache', 'de' );
+		update_option( 'mxfrei_bereich', (int) $id, false );
+	}
+}, 50 );
+
+// Die Angebote sind „kostenlos nach Anmeldung“ (einmalig gesetzt) und die Mediathek-Videos brauchen ein Konto
+add_action( 'init', function () {
+	if ( get_option( 'mxfrei_frei_1' ) || ! post_type_exists( 'mx_kurs' ) ) { return; }
+	$ok = true;
+	foreach ( mxfrei_angebote() as $a ) { if ( 'mediathek' !== $a[0] && ! $a[4] ) { $ok = false; } }
+	if ( ! $ok ) { return; } // erst wenn alle drei unter „Produkte → Zugang“ zugeordnet sind
+	update_option( 'mxfrei_frei_1', 1, false );
+	foreach ( mxfrei_angebote() as $a ) { if ( $a[4] ) { update_post_meta( $a[4], '_mxk_zugang', 'frei' ); } }
+	$med = function_exists( 'mxmd_aktiv_id' ) ? (int) mxmd_aktiv_id() : 0;
+	if ( $med ) {
+		foreach ( get_posts( array( 'post_type' => 'mx_lektion', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_mxk_kurs', 'meta_value' => $med, 'suppress_filters' => true ) ) as $lid ) { delete_post_meta( $lid, '_mxk_vorschau' ); }
+	}
+}, 55 );
+
+// ---------------------------------------------------------------------------
+// Zugang automatisch vergeben: bei Anmeldung in der Community, bei jedem Login und einmalig für bestehende Mitglieder
+// ---------------------------------------------------------------------------
+function mxfrei_vergeben( $uid ) {
+	$uid = (int) $uid;
+	if ( ! $uid || ! function_exists( 'mxk_grant' ) ) { return; }
+	$ids = array( mxfrei_bereich_id() );
+	foreach ( mxfrei_angebote() as $a ) { $ids[] = (int) $a[4]; }
+	foreach ( array_unique( array_filter( $ids ) ) as $id ) { mxk_grant( $uid, $id, 'community' ); }
+	update_user_meta( $uid, 'mxfrei_stand', MXFREI_STAND );
+}
+add_action( 'user_register', 'mxfrei_vergeben', 30 );
+add_action( 'wp_login', function ( $login, $user ) { if ( $user && ! empty( $user->ID ) ) { mxfrei_vergeben( $user->ID ); } }, 30, 2 );
+add_action( 'init', function () {
+	if ( wp_doing_cron() || ! is_user_logged_in() ) { return; }
+	$uid = get_current_user_id();
+	if ( (int) get_user_meta( $uid, 'mxfrei_stand', true ) < MXFREI_STAND ) { mxfrei_vergeben( $uid ); }
+}, 60 );
+
+// ---------------------------------------------------------------------------
+// Anzeige: vier gleich große Kacheln (Handy, App und Computer gleich)
+// ---------------------------------------------------------------------------
+function mxfrei_css() {
+	static $f = false; if ( $f ) { return ''; } $f = true;
+	return '<style>.mxfrei{margin:0 0 18px}.mxfrei h3{margin:0 0 4px!important;font-size:20px!important}.mxfrei .mxfrei-sub{margin:0 0 12px;font-size:13.5px;opacity:.85}'
+		. '.mxfrei-g{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:12px}@media(min-width:700px){.mxfrei-g{grid-template-columns:repeat(4,1fr)}}'
+		. '.mxfrei a.mxfrei-k{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;min-height:112px;padding:14px 10px;border-radius:16px;background:linear-gradient(180deg,#f7ecc9,#e7d29a)!important;border:1px solid #c9a95a;color:#2a1f08!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}'
+		. '.mxfrei a.mxfrei-k:active{background:#e0c680!important}.mxfrei .mxfrei-i{font-size:28px;line-height:1}.mxfrei a.mxfrei-k b{display:block;font-size:15.5px;line-height:1.2;color:#2a1f08}.mxfrei a.mxfrei-k span.mxfrei-u{display:block;font-size:12.5px;line-height:1.3;color:#5b4713}'
+		. '</style>';
+}
+function mxfrei_html( $uid = 0 ) {
+	$uid = $uid ? (int) $uid : get_current_user_id();
+	if ( ! $uid ) {
+		$login = function_exists( 'mxco_url' ) ? mxco_url() : home_url( '/community/' );
+		return mxfrei_css() . '<div class="mxfrei"><h3>Entdecken</h3><p class="mxfrei-sub">Seminar, Light Reset, ChangeNow und Mediathek: kostenlos nach der Anmeldung.</p><p><a class="mxk-btn" href="' . esc_url( $login ) . '">Kostenlos in der Community anmelden</a></p></div>';
+	}
+	mxfrei_vergeben( $uid );
+	$h = mxfrei_css() . '<div class="mxfrei"><h3>Entdecken</h3><p class="mxfrei-sub">Kostenlos für dich.</p><div class="mxfrei-g">';
+	foreach ( mxfrei_angebote() as $a ) {
+		$h .= '<a class="mxfrei-k" href="' . esc_url( mxfrei_url( $a, $uid ) ) . '"><span class="mxfrei-i">' . $a[1] . '</span><b>' . esc_html( $a[2] ) . '</b><span class="mxfrei-u">' . esc_html( $a[3] ) . '</span></a>';
+	}
+	return $h . '</div></div>';
+}
+add_shortcode( 'mx_entdecken', function () { return mxfrei_html(); } );
+
+// Kachel „Entdecken“ in der Community (Computer, Handy-Browser, App) und der Inhalt dahinter
+add_filter( 'mxco_tabs', function ( $t ) {
+	if ( ! is_user_logged_in() || ! function_exists( 'mxco_url' ) ) { return $t; }
+	return $t + array( 'entdecken' => array( 'Entdecken', mxco_url( array( 'ansicht' => 'entdecken' ) ) ) ); // die Reihenfolge ordnet 47-app.php (Mein Fortschritt und Einstellungen bleiben am Ende)
+}, 30 );
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'entdecken' === $ans && $uid ? mxfrei_html( $uid ) : $x; }, 10, 3 );

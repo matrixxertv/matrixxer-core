@@ -353,6 +353,9 @@ add_action( 'init', function () {
 function mxmd_basis_url() { $id = mxmd_seite_id(); return $id ? get_permalink( $id ) : mxco_url( array( 'ansicht' => 'mediathek' ) ); }
 add_filter( 'body_class', function ( $c ) { $id = mxmd_seite_id(); if ( $id && is_page( $id ) ) { $c[] = 'mxk-seite'; $c[] = 'mxco-seite'; $c[] = 'mxmd-oeffentlich'; } return $c; } );
 add_shortcode( 'mx_mediathek', function () {
+	if ( ! is_user_logged_in() && function_exists( 'mxco_url' ) ) { // seit 1.329.0: die Mediathek gehört zu Entdecken und braucht das kostenlose Konto
+		return '<div class="mxk mxco mxmd-pub"><div class="mxk-card"><h3 style="margin:0 0 6px">Die Mediathek ist kostenlos in der Community</h3><p>Onlinekongress, Interviews, Live-Meetings und Frequenzen: gleich nach der Anmeldung.</p><p style="margin:0"><a class="mxk-btn" href="' . esc_url( mxco_url() ) . '">Kostenlos in der Community anmelden</a></p></div></div>';
+	}
 	$GLOBALS['mxfq_public'] = 1;
 	$h = '<div class="mxk mxco mxmd-pub">' . mxmd_html( get_current_user_id() );
 	if ( ! is_user_logged_in() && function_exists( 'mxco_url' ) ) {
