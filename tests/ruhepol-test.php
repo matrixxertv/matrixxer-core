@@ -267,7 +267,10 @@ $gh = mxst_gast_ergebnis( $gr[0], $gr[1] );
 pruefe( false !== strpos( $gh, 'digistore24.com/product/575545' ) && false !== strpos( $gh, 'Ruhepol starten' ), 'Gast-Check: Kauf-Button fehlt' );
 pruefe( false !== strpos( $gh, 'Ruhepol-Wert' ), 'Gast-Check: Ruhepol-Wert fehlt' );
 $_POST = array( 'bereiche' => array( $bk[0] ), 'p' => array( 1, 1, 1, 1, 1 ) );
-pruefe( is_wp_error( mxst_f_lesen() ), 'Gast-Check: weniger als 3 Bereiche wurde akzeptiert' );
+$g1 = mxst_f_lesen();
+pruefe( ! is_wp_error( $g1 ) && 1 === count( $g1[0]['bereiche'] ), 'Check: ein einzelner Bereich wird nicht akzeptiert' );
+$_POST = array( 'bereiche' => array(), 'p' => array( 1, 1, 1, 1, 1 ) );
+pruefe( is_wp_error( mxst_f_lesen() ), 'Check: kein Bereich wurde akzeptiert' );
 pruefe( false !== strpos( mxst_gast_html(), 'data-g="1"' ) && false !== strpos( mxst_gast_html(), 'mxst-form' ), 'Gast-Check: Formular fehlt' );
 $_POST = array();
 

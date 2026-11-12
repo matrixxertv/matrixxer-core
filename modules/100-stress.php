@@ -1615,7 +1615,7 @@ function mxst_intro_html() {
 function mxst_form_html() {
 	$B = mxsb_bereiche();
 	$h = '<div class="mxst-card mxst-chk" id="mxst-form" hidden><div class="mxst-fh"><button type="button" class="mxst-zu" data-a="zu" style="visibility:hidden" aria-label="Zurück">‹</button><div class="mxst-pb"><i style="width:3%"></i></div><span class="mxst-pl">1</span></div>';
-	$h .= '<div class="mxst-q" data-k="bereiche" data-t="r"><h3>Welche Lebensbereiche belasten dich am meisten?</h3><p class="mxst-qh">Tippe 3 bis 5 an, der wichtigste zuerst. Die Zahl zeigt die Reihenfolge.</p><div class="mxst-rk">';
+	$h .= '<div class="mxst-q" data-k="bereiche" data-t="r"><h3>Welche Lebensbereiche belasten dich am meisten?</h3><p class="mxst-qh">Tippe 1 bis 5 an, der wichtigste zuerst. Die Zahl zeigt die Reihenfolge.</p><div class="mxst-rk">';
 	foreach ( $B as $k => $b ) {
 		$h .= '<button type="button" data-a="rk" data-b="' . esc_attr( $k ) . '"><span style="font-size:22px">' . esc_html( $b[1] ) . '</span><span>' . esc_html( $b[0] ) . '</span></button>';
 	}
@@ -2506,7 +2506,7 @@ fetch(R.getAttribute("data-u"),{method:"POST",body:x,credentials:"same-origin"})
  function act(){var out=[];R.querySelectorAll("#mxst-form .mxst-q").forEach(function(p){var t=p.getAttribute("data-t"),b=p.getAttribute("data-b");if(t==="fo"){var r=sel.indexOf(b);if(r<0)return}out.push(p)});return out}
  function show(i){var q=act();if(!q.length)return;qi=Math.max(0,Math.min(q.length-1,i));R.querySelectorAll("#mxst-form .mxst-q").forEach(function(p){p.hidden=true});q[qi].hidden=false;if(q[qi].getAttribute("data-t")==="rt"){q[qi].querySelectorAll("[data-b]").forEach(function(d){if(d.tagName==="DIV")d.hidden=sel.indexOf(d.getAttribute("data-b"))<0})}var pb=R.querySelector(".mxst-pb i");if(pb)pb.style.width=Math.round(100*(qi+1)/q.length)+"%";var lb=R.querySelector(".mxst-pl");if(lb)lb.textContent=(qi+1)+"/"+q.length;var zu=R.querySelector("[data-a=zu]");if(zu)zu.style.visibility=qi?"visible":"hidden";var w=R.querySelector("[data-a=weiter]");if(w)w.hidden=qi===q.length-1;var pl=R.querySelector("[data-a=plan]");if(pl)pl.hidden=qi!==q.length-1;msg("");try{R.scrollIntoView({block:"start"})}catch(x){}}
  function weiter(){var q=act()[qi];if(!q)return;var t=q.getAttribute("data-t");
-  if(t==="r"){if(sel.length<3){msg("Bitte wähle mindestens 3 Bereiche.");return}}
+  if(t==="r"){if(sel.length<1){msg("Bitte wähle mindestens 1 Bereich.");return}}
   else if(t==="p"){if(q.querySelectorAll(".mxst-p:checked").length<5){msg("Bitte beantworte alle 5 Fragen.");return}}
   else if(t!=="rt"&&!q.querySelector(".mxst-f:checked")){msg("Bitte wähle etwas aus.");return}
   show(qi+1)}
@@ -2565,8 +2565,8 @@ function mxst_f_lesen() { // Check-Antworten aus $_POST: array( $f, $pp ) oder W
 			$f['bereiche'][] = $v;
 		}
 	}
-	if ( count( $f['bereiche'] ) < 3 ) {
-		return new WP_Error( 'mxst', 'Bitte wähle mindestens 3 Bereiche.' );
+	if ( count( $f['bereiche'] ) < 1 ) {
+		return new WP_Error( 'mxst', 'Bitte wähle mindestens 1 Bereich.' );
 	}
 	foreach ( $f['bereiche'] as $b ) {
 		$f[ 'r_' . $b ] = max( 1, min( 10, (int) ( $_POST[ 'r_' . $b ] ?? 5 ) ) );
