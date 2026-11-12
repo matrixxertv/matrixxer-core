@@ -874,9 +874,15 @@ function mxzt_name( $uid = 0 ) {
 	$n = trim( (string) get_user_meta( $u->ID, 'first_name', true ) ); if ( '' === $n ) { $n = trim( (string) strtok( (string) $u->display_name, ' ' ) ); }
 	return ( '' === $n || false !== strpos( $n, '@' ) ) ? '' : mb_substr( $n, 0, 30 );
 }
+function mxzt_alias( $z ) {
+	$m = array( 'Asia/Saigon' => 'Asia/Ho_Chi_Minh', 'Asia/Calcutta' => 'Asia/Kolkata', 'Asia/Katmandu' => 'Asia/Kathmandu', 'Asia/Rangoon' => 'Asia/Yangon', 'Asia/Dacca' => 'Asia/Dhaka', 'Europe/Kiev' => 'Europe/Kyiv',
+		'America/Buenos_Aires' => 'America/Argentina/Buenos_Aires', 'America/Indianapolis' => 'America/Indiana/Indianapolis', 'America/Godthab' => 'America/Nuuk', 'Atlantic/Faeroe' => 'Atlantic/Faroe' );
+	return $m[ (string) $z ] ?? (string) $z;
+}
 function mxzt_tz( $uid = 0 ) {
 	$uid = (int) ( $uid ?: get_current_user_id() );
 	$z = isset( $_COOKIE['mx_tz'] ) ? sanitize_text_field( rawurldecode( wp_unslash( $_COOKIE['mx_tz'] ) ) ) : '';
+	if ( '' !== $z && ! mxzt_ok( $z ) ) { $z = mxzt_alias( $z ); } // Browser melden teils alte Namen (Vietnam: Asia/Saigon), die nicht jeder Server kennt
 	if ( mxzt_ok( $z ) ) { if ( $uid && get_user_meta( $uid, 'mx_tz', true ) !== $z ) { update_user_meta( $uid, 'mx_tz', $z ); } return $z; }
 	$m = $uid ? (string) get_user_meta( $uid, 'mx_tz', true ) : ''; if ( mxzt_ok( $m ) ) { return $m; }
 	return wp_timezone_string();

@@ -551,7 +551,12 @@ function mxtb_sec( $titel, $inhalt, $offen = true, $cls = 'mxk-card mxtb-sec' ) 
 // Ansicht
 // ---------------------------------------------------------------------------
 add_filter( 'mxco_tabs', function ( $t ) { if ( mxtb_ok() ) { $t['privat'] = array( 'Logbuch', mxtb_url() ); } return $t; }, 50 );
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'privat' === $ans && mxtb_ok() ? mxtb_html( $uid ) : $x; }, 10, 3 );
+// Neue Ansicht (modules/108-logbuch-neu.php) zuerst für Administratoren; die bisherige bleibt mit ?alt=1 und für alle Unterseiten (?p=…, ?d=…, ?v=…)
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
+	if ( 'privat' !== $ans || ! mxtb_ok() ) { return $x; }
+	if ( function_exists( 'mxln_aktiv' ) && mxln_aktiv() ) { return mxln_html(); }
+	return ( function_exists( 'mxln_ok' ) && mxln_ok() ? mxln_alt_leiste() : '' ) . mxtb_html( $uid );
+}, 10, 3 );
 
 function mxtb_css() {
 	return '<style>
@@ -1751,14 +1756,14 @@ function mxtb_tx_liste_neu( $p0, $d = '', $x = array() ) {
 			};
 			$mo = gmdate( 'Y-m-d', strtotime( 'monday this week', $ts ) ); $wo[ $mo ] = wp_date( 'j.n.', strtotime( $mo . ' 12:00:00' ) ) . ' bis ' . wp_date( 'j.n.', strtotime( $mo . ' +6 days 12:00:00' ) );
 			$tags = ( ! empty( $en['alma'] ) ? '<span class="mxtb-tlb">🦋 Alma</span>' : '' ) . ( ! empty( $en['luna'] ) ? '<span class="mxtb-tlb">🌙 Luna</span>' : '' );
-			$zeit = wp_date( 'j. F Y', $ts ) . ' · ' . wp_date( 'H:i', $ts ) . ' Uhr'; $geaendert = ! empty( $en['bs'] ) ? ' · bearbeitet' : '';
+			$zeit = date_i18n( 'j. F Y', $ts ) . ' · ' . date_i18n( 'H:i', $ts ) . ' Uhr'; /* der Zeitstempel ist schon Ortszeit */ $geaendert = ! empty( $en['bs'] ) ? ' · bearbeitet' : '';
 			$det = '<div class="mxtb-te"><div class="mxtb-tv"><div class="mxtb-tk2"><b>' . esc_html( $zeit . $geaendert ) . '</b>' . $tags . '</div><p class="mxtb-tt">' . nl2br( esc_html( (string) $en['tx'] ) ) . '</p>'
 				. '<div class="mxtb-ta"><button type="button" class="mxtb-tb" data-a="edit">✏️ Bearbeiten</button><button type="button" class="mxtb-tb mxtb-tbd" data-a="del">🗑 Löschen</button></div>'
 				. '<div class="mxtb-tq" style="display:none">' . $kf( 'mxtb_tx_del' ) . '<span>Diesen Eintrag wirklich löschen?</span><button class="mxtb-tb mxtb-tbd">Ja, löschen</button><button type="button" class="mxtb-tb" data-a="zu">Abbrechen</button></form></div></div>'
 				. '<div class="mxtb-tf" style="display:none">' . $kf( 'mxtb_tx_edit' ) . '<textarea name="tx" style="min-height:160px;width:100%">' . esc_textarea( (string) $en['tx'] ) . '</textarea>'
 				. '<div class="mxk-small mxal-c"><label><input type="checkbox" name="alma" value="1"' . ( ! empty( $en['alma'] ) ? ' checked' : '' ) . '> 🦋 mit Alma teilen</label><label><input type="checkbox" name="luna" value="1"' . ( ! empty( $en['luna'] ) ? ' checked' : '' ) . '> 🌙 mit Luna teilen</label></div>'
 				. '<div class="mxtb-ta"><button class="mxk-btn">Speichern</button><button type="button" class="mxtb-tb" data-a="zu">Abbrechen</button></div></form></div></div>';
-			$it[] = array( 'ts' => $ts, 'k' => 'e', 'g' => $mo, 'ic' => '📖', 'titel' => wp_date( 'l, j. F', $ts ), 'unter' => wp_date( 'H:i', $ts ) . ' Uhr' . ( ! empty( $en['alma'] ) ? ' · 🦋 Alma' : '' ) . ( ! empty( $en['luna'] ) ? ' · 🌙 Luna' : '' ), 'text' => (string) $en['tx'], 'detail' => $det );
+			$it[] = array( 'ts' => $ts, 'k' => 'e', 'g' => $mo, 'ic' => '📖', 'titel' => date_i18n( 'l, j. F', $ts ), 'unter' => date_i18n( 'H:i', $ts ) . ' Uhr' . ( ! empty( $en['alma'] ) ? ' · 🦋 Alma' : '' ) . ( ! empty( $en['luna'] ) ? ' · 🌙 Luna' : '' ), 'text' => (string) $en['tx'], 'detail' => $det );
 		}
 	}
 	if ( ! $it ) { return $o . '</div>'; }

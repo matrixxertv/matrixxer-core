@@ -1,0 +1,66 @@
+<?php
+/**
+ * Feste Prüfung für die neue Logbuch-Ansicht (ohne WordPress). Aufruf: php tests/logbuch-neu-test.php
+ * Geprüft wird das Rechnen: Tageszeit, Frage des Tages, Tageswerte, Serie, Farbteppich, Felder setzen (Tageswerte ableiten), Mein Experiment.
+ */
+if ( PHP_SAPI !== 'cli' ) { exit; }
+error_reporting( E_ALL ); date_default_timezone_set( 'UTC' ); define( 'ABSPATH', '/test/' ); define( 'DAY_IN_SECONDS', 86400 );
+function add_action() {} function add_filter() {}
+function wp_date( $f, $t = null ) { return gmdate( $f, null === $t ? strtotime( '2026-11-12 15:00:00' ) : $t ); }
+require dirname( __DIR__ ) . '/modules/108-logbuch-neu.php';
+
+$fehler = array(); $zahl = 0;
+function pruefe( $ok, $t ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $fehler[] = $t; } }
+
+// Tageszeit
+pruefe( 'morgen' === mxln_slot_jetzt( 4 ) && 'morgen' === mxln_slot_jetzt( 10 ) && 'mittag' === mxln_slot_jetzt( 11 ) && 'mittag' === mxln_slot_jetzt( 16 ) && 'abend' === mxln_slot_jetzt( 17 ) && 'abend' === mxln_slot_jetzt( 23 ) && 'abend' === mxln_slot_jetzt( 0 ) && 'abend' === mxln_slot_jetzt( 3 ), 'Tageszeit' );
+
+// Datum
+pruefe( 'Do, 12.11.' === mxln_dlabel( '2026-11-12' ) && 'Mo, 2.3.2020' === mxln_dlabel( '2020-03-02' ), 'Datum kurz: ' . mxln_dlabel( '2026-11-12' ) );
+pruefe( 'Donnerstag, 12. November' === mxln_dlang( '2026-11-12' ) && 'Sonntag, 1. März 2026' === mxln_dlang( '2026-03-01', true ), 'Datum lang: ' . mxln_dlang( '2026-03-01', true ) );
+pruefe( '2026-11-11' === mxln_plus( '2026-11-12', -1 ) && '2026-03-01' === mxln_plus( '2026-02-28', 1 ) && '2025-12-31' === mxln_plus( '2026-01-01', -1 ), 'Tage rechnen' );
+pruefe( '2026-11-12' === mxln_datum_ok( '2026-11-12' ) && '' === mxln_datum_ok( '2026-11-13' ) && '' === mxln_datum_ok( '12.11.2026' ) && '' === mxln_datum_ok( "2026-11-01' OR 1" ), 'Datum prüfen (keine Zukunft)' );
+
+// Frage des Tages
+$f = mxln_fragen(); pruefe( count( $f ) >= 28 && count( $f ) === count( array_unique( $f ) ), 'Fragen: genug und keine doppelt' );
+foreach ( $f as $q ) { if ( '?' !== substr( $q, -1 ) || mb_strlen( $q ) > 70 ) { pruefe( false, 'Frage: ' . $q ); } }
+pruefe( in_array( mxln_frage( '2026-11-12' ), $f, true ) && mxln_frage( '2026-11-12' ) !== mxln_frage( '2026-11-13' ) && mxln_frage( '2026-11-12' ) === mxln_frage( '2026-11-12' ), 'Frage je Tag' );
+pruefe( mxln_frage_teile( "❓ Was war gut?\nDie Sonne\nund der Kaffee" ) === array( 'Was war gut?', "Die Sonne\nund der Kaffee" ), 'Frage zerlegen' );
+pruefe( null === mxln_frage_teile( 'Normaler Eintrag ❓' ) && mxln_frage_teile( '❓ Nur die Frage?' ) === array( 'Nur die Frage?', '' ), 'Frage: normaler Eintrag' );
+pruefe( 'Kurz' === mxln_kurz( "  Kurz \n " ) && 'abcde …' === mxln_kurz( 'abcdefgh', 5 ) && "a b" === mxln_kurz( "a\n\n b" ), 'Kürzen' );
+
+// Tageswerte
+pruefe( mxln_tagwert( array( 'st' => 2, 'en' => 4, 'f' => array( 'ko_schlaf' => 5 ) ), array( 'c' => array( 'morgen' => array( 's' => 3 ), 'abend' => array( 's' => 4 ) ) ) ) === array( 'st' => 3.5, 'en' => 4, 'sl' => 5 ), 'Tageswert: Stimmung aus den Tageszeiten' );
+pruefe( mxln_tagwert( array( 'st' => 2 ), array() ) === array( 'st' => 2.0, 'en' => 0, 'sl' => 0 ) && mxln_tagwert( array(), array() ) === array( 'st' => 0.0, 'en' => 0, 'sl' => 0 ), 'Tageswert: Rückfall und leer' );
+$e = array( '2026-11-10' => array( 'en' => 4, 'f' => array( 'x' => 1 ) ), '2026-11-11' => array( 'tx' => 'Text', 'f' => array() ), '2026-11-08' => array( 'st' => 3 ), '2026-10-01' => array( 'en' => 1 ) );
+$g = array( '2026-11-12' => array( 'c' => array( 'morgen' => array( 's' => 5 ) ) ), '2026-11-10' => array( 'c' => array( 'mittag' => array( 's' => 2 ) ) ), '2026-11-09' => array( 'k' => 1 ) );
+$w = mxln_werte( $e, $g, '2026-11-01' );
+pruefe( array_keys( $w ) === array( '2026-11-08', '2026-11-10', '2026-11-12' ) && $w['2026-11-10'] === array( 'st' => 2.0, 'en' => 4, 'sl' => 0 ) && 5.0 === $w['2026-11-12']['st'], 'Werte: ' . json_encode( $w ) );
+$a = mxln_tage_aktiv( $e, $g ); pruefe( array_keys( $a ) == array( '2026-11-10', '2026-11-11', '2026-11-08', '2026-10-01', '2026-11-12' ) && ! isset( $a['2026-11-09'] ), 'Aktive Tage: ' . json_encode( array_keys( $a ) ) );
+pruefe( 3 === mxln_serie( $a, '2026-11-12' ) && 2 === mxln_serie( $a, '2026-11-11' ) && 3 === mxln_serie( $a, '2026-11-13' ) && 0 === mxln_serie( $a, '2026-11-14' ) && 0 === mxln_serie( array(), '2026-11-12' ), 'Serie (heute oder gestern zählt)' );
+pruefe( 3.3 === mxln_schnitt( $w, 'st', '2026-11-06', '2026-11-12' ) && 4.0 === mxln_schnitt( $w, 'en', '2026-11-06', '2026-11-12' ) && null === mxln_schnitt( $w, 'sl', '2026-11-06', '2026-11-12' ) && 3.0 === mxln_schnitt( $w, 'st', '2026-11-08', '2026-11-08' ), 'Durchschnitt: ' . json_encode( mxln_schnitt( $w, 'st', '2026-11-06', '2026-11-12' ) ) );
+
+// Farbteppich: 12 Wochen ab Montag, Donnerstag 12.11. steht in Zeile 4 der letzten Spalte, danach Zukunft
+$t = mxln_teppich_aus( $w, '2026-11-12' );
+pruefe( 84 === count( $t ) && '2026-08-24' === $t[0]['d'] && 1 === (int) gmdate( 'N', strtotime( $t[0]['d'] ) ) && '2026-11-12' === $t[80]['d'] && 5.0 === $t[80]['st'] && null === $t[81] && null === $t[83] && '2026-11-10' === $t[78]['d'] && 4 === $t[78]['en'] && 0 === $t[79]['en'], 'Teppich: ' . json_encode( array( $t[0], $t[80], $t[81] ) ) );
+$t = mxln_teppich_aus( array(), '2026-11-15' ); pruefe( 84 === count( $t ) && '2026-11-15' === $t[83]['d'] && '2026-08-24' === $t[0]['d'], 'Teppich am Sonntag voll' );
+$t = mxln_teppich_aus( array(), '2026-11-16' ); pruefe( '2026-11-16' === $t[77]['d'] && null === $t[78] && '2026-08-31' === $t[0]['d'], 'Teppich am Montag: neue Spalte' );
+
+// Felder setzen: Energie als Durchschnitt, Gefühle des Tages als Vereinigung, leere Werte löschen
+$x = mxln_felder( array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => array( 'ko_schlaf' => 4 ) ), array( 'en_morgen' => 5 ) ); pruefe( 5 === $x['en'] && 5 === $x['f']['en_morgen'] && 4 === $x['f']['ko_schlaf'] && ! isset( $x['f']['gf_tags'] ), 'Felder: Energie morgens' );
+$x = mxln_felder( $x, array( 'en_abend' => 2, 'gf_abend' => array( 'Kreativ', 'Müde' ) ) ); pruefe( 4 === $x['en'] && $x['f']['gf_tags'] === array( 'Kreativ', 'Müde' ), 'Felder: Durchschnitt und Gefühle: ' . json_encode( $x ) );
+$x = mxln_felder( $x, array( 'gf_morgen' => array( 'Müde', 'Ruhig' ) ) ); pruefe( $x['f']['gf_tags'] === array( 'Müde', 'Ruhig', 'Kreativ' ) && 4 === $x['en'], 'Felder: Gefühle vereinigt: ' . json_encode( $x['f']['gf_tags'] ) );
+$x = mxln_felder( $x, array( 'en_morgen' => 0, 'gf_abend' => array() ) ); pruefe( 2 === $x['en'] && ! isset( $x['f']['en_morgen'] ) && ! isset( $x['f']['gf_abend'] ) && $x['f']['gf_tags'] === array( 'Müde', 'Ruhig' ), 'Felder: löschen: ' . json_encode( $x ) );
+$x = mxln_felder( $x, array( 'en_abend' => 0, 'gf_morgen' => array() ) ); pruefe( 0 === $x['en'] && ! isset( $x['f']['gf_tags'] ) && $x['f'] === array( 'ko_schlaf' => 4 ), 'Felder: alles weg, Fremdes bleibt: ' . json_encode( $x ) );
+$x = mxln_felder( array( 'st' => 0, 'en' => 3, 'tx' => '', 'f' => array( 'gf_tags' => array( 'Alt' ) ) ), array( 'ko_schlaf' => 2 ) ); pruefe( 3 === $x['en'] && $x['f']['gf_tags'] === array( 'Alt' ), 'Felder: anderes Feld lässt Energie und Gefühle in Ruhe' );
+
+// Mein Experiment
+$werte = array(); foreach ( array( '2026-11-01' => 2, '2026-11-02' => 2, '2026-11-03' => 3, '2026-11-05' => 4, '2026-11-06' => 5, '2026-11-07' => 3, '2026-11-08' => 4 ) as $d => $v ) { $werte[ $d ] = array( 'st' => 3.0, 'en' => $v, 'sl' => 0 ); }
+$s = mxln_x_stand( array( 't' => 'Kein Zucker', 'was' => 'en', 'tage' => 7, 'start' => '2026-11-05', 'ticks' => array( '2026-11-05', '2026-11-06', '2026-11-08', '2026-11-08', 7 ) ), $werte, '2026-11-08' );
+pruefe( $s && 4 === $s['tag'] && 3 === $s['n'] && true === $s['heute'] && false === $s['fertig'] && 2.3 === $s['vor'] && 4.3 === $s['in'] && 'Energie' === $s['wasl'], 'Experiment läuft: ' . json_encode( $s ) );
+$s = mxln_x_stand( array( 't' => 'X', 'was' => 'en', 'tage' => 7, 'start' => '2026-11-05', 'ticks' => array() ), $werte, '2026-11-12' ); pruefe( 7 === $s['tag'] && true === $s['fertig'] && null === $s['in'] && false === $s['heute'], 'Experiment fertig, nie gemacht' );
+$s = mxln_x_stand( array( 't' => 'X', 'was' => 'gibtsnicht', 'tage' => 7, 'start' => '2026-11-11', 'ticks' => array() ), $werte, '2026-11-11' ); pruefe( 'st' === $s['was'] && 1 === $s['tag'] && false === $s['fertig'] && 3.0 === $s['vor'], 'Experiment: unbekannte Größe wird Stimmung' );
+pruefe( null === mxln_x_stand( null, $werte, '2026-11-08' ) && null === mxln_x_stand( array( 't' => 'X' ), $werte, '2026-11-08' ), 'Kein Experiment' );
+
+echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Logbuch neu, $zahl Prüfungen)\n";
+exit( $fehler ? 1 : 0 );
