@@ -62,5 +62,11 @@ $s = mxln_x_stand( array( 't' => 'X', 'was' => 'en', 'tage' => 7, 'start' => '20
 $s = mxln_x_stand( array( 't' => 'X', 'was' => 'gibtsnicht', 'tage' => 7, 'start' => '2026-11-11', 'ticks' => array() ), $werte, '2026-11-11' ); pruefe( 'st' === $s['was'] && 1 === $s['tag'] && false === $s['fertig'] && 3.0 === $s['vor'], 'Experiment: unbekannte Größe wird Stimmung' );
 pruefe( null === mxln_x_stand( null, $werte, '2026-11-08' ) && null === mxln_x_stand( array( 't' => 'X' ), $werte, '2026-11-08' ), 'Kein Experiment' );
 
+// Fäden: Treffer ohne Groß/Klein, Schnipsel rund um die Fundstelle
+pruefe( mxln_faden_treffer( 'mutter', array( 'Nichts', 'Anruf von MUTTER heute' ) ) && ! mxln_faden_treffer( 'mutter', array( 'Vater', '' ) ) && ! mxln_faden_treffer( '', array( 'alles' ) ), 'Faden-Treffer' );
+$lang = str_repeat( 'Wort ', 60 ) . 'dann kam die Mutter ins Zimmer und ' . str_repeat( 'mehr ', 60 ); $sn = mxln_faden_schnipsel( 'Mutter', $lang, 100 );
+pruefe( false !== mb_strpos( $sn, 'Mutter' ) && 0 === mb_strpos( $sn, '… ' ) && mb_strlen( $sn ) <= 106, 'Faden-Schnipsel zeigt die Fundstelle: ' . $sn );
+pruefe( 'Kurzer Text mit Mutter' === mxln_faden_schnipsel( 'Mutter', 'Kurzer Text mit Mutter' ) && 'abcde …' === mxln_faden_schnipsel( 'zzz', 'abcdefgh', 5 ), 'Faden-Schnipsel kurz' );
+
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Logbuch neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );

@@ -133,9 +133,14 @@ function mxbn_profil( $uid, $name ) {
 	}
 	foreach ( array_reverse( (array) get_user_meta( $uid, 'mxbo_gs', true ) ) as $x ) { if ( is_array( $x ) && mxbn_ober( $x['w'] ?? '', $map ) === $name ) { $gs[] = array( 't' => (string) ( $x['t'] ?? '' ), 'n' => (string) ( $x['n'] ?? '' ) ); } }
 	foreach ( array_reverse( (array) get_user_meta( $uid, 'mxbo_v', true ) ) as $x ) { if ( is_array( $x ) && mxbn_ober( $x['w'] ?? '', $map ) === $name ) { $ge[] = array( 'd' => wp_date( 'j.n.Y', (int) ( $x['ts'] ?? 0 ) ), 'was' => (string) ( $x['was'] ?? '' ) ); } }
+	$tm = array(); // Träume, in denen die Person dieser Aspekt war (Nachtlabor, „Wer warst du im Traum?“)
+	if ( function_exists( 'mxnn_fig' ) && function_exists( 'mxnn_zeile' ) && function_exists( 'mxtr_t' ) ) {
+		$ids = array(); foreach ( mxnn_fig( $uid ) as $sid => $fw ) { if ( mxbn_ober( $fw, $map ) === $name ) { $ids[] = (int) $sid; } }
+		if ( $ids ) { global $wpdb; rsort( $ids ); foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id,tag,uhr,wann,art,klarheit,text,eindruck FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND id IN (' . implode( ',', array_slice( $ids, 0, 200 ) ) . ') ORDER BY tag DESC, id DESC', $uid ) ) as $r ) { $z = mxnn_zeile( $r ); $tm[] = array( 'd' => $z['lab'], 'was' => $z['titel'] ?: $z['sn'] ); } }
+	}
 	$p = mxbn_profile( $uid )[ $name ] ?? array(); $fe = array(); foreach ( mxbn_felder() as $k => $l ) { $fe[ $k ] = (string) ( $p[ $k ] ?? '' ); }
 	return array( 'name' => $name, 'n' => $n, 'unter' => array_slice( array_keys( $un ), 0, 8 ), 'orte' => array_slice( array_keys( $ort ), 0, 3 ), 'zeit' => $n ? (string) array_key_first( $zeit ) : '',
-		'trig' => array_slice( $tr, 0, 3 ), 'trn' => count( $tr ), 'gs' => array_slice( $gs, 0, 3 ), 'gsn' => count( $gs ), 'gesp' => array_slice( $ge, 0, 2 ), 'gen' => count( $ge ), 'f' => $fe );
+		'trig' => array_slice( $tr, 0, 3 ), 'trn' => count( $tr ), 'gs' => array_slice( $gs, 0, 3 ), 'gsn' => count( $gs ), 'gesp' => array_slice( $ge, 0, 2 ), 'gen' => count( $ge ), 'f' => $fe, 'traum' => array_slice( $tm, 0, 3 ), 'trmn' => count( $tm ), 'nl' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'nachtlabor', 'nn' => 'traeume' ) ) : '' );
 }
 // Reiter „Mein Weg“: Beobachter-Lücke je Woche (letzte 8 Wochen) und Zahlen
 function mxbn_weg( $uid ) {
@@ -239,6 +244,8 @@ add_action( 'wp_ajax_mxbn', function () {
 		$l = array(); $da = false; $erg = sanitize_key( wp_unslash( $_POST['erg'] ?? '' ) );
 		foreach ( mxbn_schick( $uid ) as $x ) { if ( '' !== $id && ( $x['id'] ?? '' ) === $id ) { $da = true; if ( ! empty( $_POST['weg'] ) ) { continue; } $x['erg'] = isset( mxbn_ergebnisse()[ $erg ] ) ? $erg : ''; } $l[] = $x; }
 		if ( ! $da ) { wp_send_json_error( 'Der Eintrag wurde nicht gefunden.' ); } update_user_meta( $uid, 'mxbn_w', $l );
+	} elseif ( 'tzl' === $o ) { // Traumzeichen aus dem Alltag in die eigene Traumzeichen-Liste (Nachtlabor) übernehmen
+		$nm = mb_substr( $name( 'name' ), 0, 60 ); if ( '' === $nm || ! function_exists( 'mxtr_zeichen_aendern' ) ) { wp_send_json_error( 'Bitte schreib ein Wort für dein Traumzeichen auf.' ); } mxtr_zeichen_aendern( $uid, 'add', $nm, '' );
 	} elseif ( 'ue' === $o || 'uenext' === $o ) { // Übung der Woche: Tag abhaken oder eine andere Übung nehmen
 		$u = mxbn_uebung( $uid ); $m = $u['m'];
 		if ( 'uenext' === $o ) { $m['i'] = ( $m['i'] + 1 ) % count( mxbn_uebungen() ); $m['t'] = array(); }
@@ -258,7 +265,7 @@ function mxbn_html() {
 	if ( function_exists( 'mxbo_sit_gruppen' ) ) { foreach ( (array) mxbo_sit_gruppen() as $n => $g ) { $sit[] = array( (string) $n, array_values( (array) ( $g[1] ?? array() ) ) ); } }
 	$cfg = array( 'n' => wp_create_nonce( 'mxbn' ), 'u' => admin_url( 'admin-ajax.php' ), 'j' => mxbn_jetzt( $uid ), 'top' => $top, 'rest' => $rest, 'std' => array_values( (array) mxbo_aspekte() ), 'sit' => $sit,
 		'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(), 'stufen' => mxbn_stufen(), 'lu' => mxbn_luecken(), 'felder' => mxbn_felder(), 'themen' => function_exists( 'mxbo_glaub_themen' ) ? array_values( (array) mxbo_glaub_themen() ) : array(),
-		'gef' => function_exists( 'mxbo_fuehr_gef' ) ? array_values( (array) mxbo_fuehr_gef() ) : array(), 'sits' => mxbn_situationen(), 'erg' => mxbn_ergebnisse(), 'trigok' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0,
+		'gef' => function_exists( 'mxbo_fuehr_gef' ) ? array_values( (array) mxbo_fuehr_gef() ) : array(), 'sits' => mxbn_situationen(), 'erg' => mxbn_ergebnisse(), 'trigok' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'tzok' => function_exists( 'mxtr_zeichen_aendern' ) ? 1 : 0,
 		'alt' => mxbn_url( array( 'alt' => 1 ) ), 'dd' => function_exists( 'mxdk_ok' ) && mxdk_ok() ? 1 : 0 );
 	return mxbn_css() . '<div class="mxbn" id="mxbn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxbn-kopf"><h2>🎭 Beobachter</h2><a class="mxbn-buch" href="' . esc_url( mxbn_url( array( 'alt' => 1, 'tab' => 'wissen' ) ) ) . '" aria-label="Wissen">📖</a></div>'
 		. '<p class="mxbn-leit">⭐ Die Aspekte-Übung ist der Grundstein. Alles andere baut darauf auf.</p>'
@@ -453,7 +460,10 @@ function mxbn_js() {
   else B.bd.appendChild(el("p","mxbn-info","Was war ungewöhnlich? Schreib es auf und lass es erst einmal unerklärt stehen."));
   B.bd.appendChild(el("p","mxbn-lb",rs?"Was ist passiert? (freiwillig)":"Was hast du bemerkt?"));var ta=el("textarea","mxbn-ta");ta.maxLength=1000;B.bd.appendChild(ta);B.bd.appendChild(er);
   var ok=btn("mxbn-pr","Speichern");B.fu.className="mxbn-sf ein";B.fu.appendChild(ok);
-  ok.onclick=function(){ok.disabled=true;sav({o:k,w:sel[0]||"",t:ta.value.trim()},function(f){ok.disabled=false;if(f){er.textContent=f;er.hidden=false;return}B.zu();zeichne()})}};
+  ok.onclick=function(){ok.disabled=true;sav({o:k,w:sel[0]||"",t:ta.value.trim()},function(f){ok.disabled=false;if(f){er.textContent=f;er.hidden=false;return}zeichne();if(rs||!C.tzok){B.zu();return}
+    B.bd.innerHTML="";B.fu.innerHTML="";B.fu.className="mxbn-sf";B.bd.appendChild(el("p","mxbn-frage","✓ Notiert. In deine Traumzeichen-Liste übernehmen?"));B.bd.appendChild(el("p","mxbn-info","Dann taucht es im Nachtlabor als Zeichen des Tages auf und du kannst es bei Träumen antippen."));
+    var zi=el("input","mxbn-in");zi.type="text";zi.maxLength=60;zi.placeholder="Ein Wort, zum Beispiel: Grashalme";B.bd.appendChild(zi);var n1=btn("mxbn-gh","Nein"),n2=btn("mxbn-pr","Übernehmen");n1.onclick=B.zu;
+    n2.onclick=function(){var n=zi.value.trim();if(!n){zi.focus();return}n2.disabled=true;sav({o:"tzl",name:n},function(g){n2.disabled=false;if(!g)B.zu()})};B.fu.appendChild(n1);B.fu.appendChild(n2)})}};
 
  // Profil eines Aspekts
  var profil=function(name){var B=blatt(ikon(name)+" "+name,"Profil"),bd=B.bd;B.fu.className="mxbn-sf ein";bd.appendChild(el("p","mxbn-lade","Lädt …"));
@@ -472,6 +482,7 @@ function mxbn_js() {
    if(p.trig&&p.trig.length){bd.appendChild(el("p","mxbn-lb","Letzte Trigger"));p.trig.forEach(function(t){var z=el("p","mxbn-pz");z.appendChild(el("small","",t.d+(t.st?" · Stärke "+t.st:"")));z.appendChild(document.createTextNode(t.was||"ohne Text"));bd.appendChild(z)})}
    if(p.gs&&p.gs.length){bd.appendChild(el("p","mxbn-lb","Glaubenssätze"));p.gs.forEach(function(g){var z=el("p","mxbn-pz");z.appendChild(document.createTextNode("„"+g.t+"“"));if(g.n)z.appendChild(el("em","","Neu: "+g.n));bd.appendChild(z)})}
    if(p.gesp&&p.gesp.length){bd.appendChild(el("p","mxbn-lb","Gespräche mit ihm"));p.gesp.forEach(function(g){var z=el("p","mxbn-pz");z.appendChild(el("small","",g.d));z.appendChild(document.createTextNode(g.was||"Gespräch"));bd.appendChild(z)})}
+   if(p.traum&&p.traum.length){bd.appendChild(el("p","mxbn-lb","Träume als dieser Aspekt"+(p.trmn>p.traum.length?" ("+p.trmn+")":"")));p.traum.forEach(function(t){var z=el("p","mxbn-pz");z.appendChild(el("small","",t.d));z.appendChild(document.createTextNode(t.was||"Traum"));bd.appendChild(z)});if(p.nl){var tl=el("a","mxbn-lk","Zu meinen Träumen");tl.href=p.nl;tl.style.margin="4px 0 0";bd.appendChild(tl)}}
    bd.appendChild(el("p","mxbn-lb","Weiter mit ihm"));var wg=el("div","mxbn-wege");
    [["💭 Glaubenssatz festhalten",["gs","wahr"]],["🤝 Gespräch mit ihm führen",["gespr"]]].forEach(function(a){var l=btn("mxbn-gh",a[0]);l.onclick=function(){B.zu();faden({w:name,profil:1},a[1])};wg.appendChild(l)});
    if(C.dd){var dl=el("a","mxbn-gh","🧭 Deep Dive starten");dl.href=C.alt+"&tab=durchlauf";wg.appendChild(dl)}bd.appendChild(wg);
