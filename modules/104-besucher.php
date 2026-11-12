@@ -1,7 +1,7 @@
 <?php
 /**
  * Besucherseite der Community (matrixxer.com/community/, ausgeloggt)
- * Neu in 1.330.0: Orbit-Kopfbereich, Entdecken (die vier kostenlosen Angebote),
+ * Seit 1.330.0, überarbeitet in 1.331.0 (helle Vorschau wie die echte App, Dein Tag, Ernährung, Ruhepol und Tiefengespräch): Orbit-Kopfbereich, Entdecken (die vier kostenlosen Angebote),
  * Vorschau-Bilder der Bereiche (nachgebaut, mit Beispielinhalten, ohne private Daten),
  * Jahresweg als Zeitleiste, Anmeldung ganz unten.
  * Vorrang vor der alten Seite: mxco_gate() ruft mxgast_html() auf, wenn es sie gibt.
@@ -48,6 +48,7 @@ function mxgast_css() {
 .mxg-pi.g{background:radial-gradient(circle at 34% 28%,#fff3c4,#e0a93a 60%,#6b4a00);border-color:#f3d27a}
 @keyframes mxg-sp{to{transform:rotate(360deg)}}
 @keyframes mxg-un{to{transform:rotate(calc(var(--a)*-1 - 360deg))}}
+.mxg-oi{display:block;width:min(470px,100%);height:auto;margin:0 auto;border-radius:30px;border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 /* Entdecken */
 .mxg-head{max-width:760px;margin:0 auto 26px;text-align:center}
 .mxg-head p{font-size:17px}
@@ -67,26 +68,55 @@ function mxgast_css() {
 .mxg-feat .ch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
 .mxg-feat .ch i{font-style:normal;padding:5px 13px;border-radius:999px;background:rgba(243,210,122,.16);border:1px solid rgba(243,210,122,.45);color:#f3d27a!important;font-size:13.5px;font-weight:700}
 .mxg-feat .nr{display:inline-block;margin:0 0 10px;color:#f3d27a!important;font-weight:800;letter-spacing:.14em;font-size:13px;text-transform:uppercase}
-/* Telefon-Vorschau */
-.mxg-ph{position:relative;width:min(262px,100%);aspect-ratio:9/15.2;margin:0 auto;padding:9px;border-radius:38px;background:linear-gradient(160deg,#3b2a78,#120c2e);border:2px solid rgba(255,255,255,.28);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.04)}
-.mxg-ph:before{content:"";position:absolute;left:50%;top:13px;width:64px;height:16px;margin-left:-32px;border-radius:10px;background:#07041a;z-index:2}
-.mxg-sc{width:100%;height:100%;border-radius:30px;overflow:hidden;padding:34px 12px 12px;background:radial-gradient(260px 160px at 100% 0,rgba(124,77,255,.55),transparent 70%),#0e0828;display:flex;flex-direction:column;gap:9px;color:#ecEAff!important;font-size:12px;line-height:1.3}
-.mxg-sc *{color:inherit}
-.mxg-sc .t{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14.5px;color:#fff!important}
-.mxg-sc .c{padding:10px 11px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16)}
-.mxg-sc .c.go{background:linear-gradient(135deg,rgba(243,210,122,.3),rgba(224,169,58,.14));border-color:rgba(243,210,122,.6)}
-.mxg-sc .c small{display:block;font-size:10.5px;opacity:.8;margin-bottom:2px}
-.mxg-sc .c b{display:block;font-size:14.5px;color:#fff!important}
-.mxg-sc .bt{padding:10px;border-radius:12px;text-align:center;font-weight:800;font-size:13.5px;background:linear-gradient(135deg,#f3d27a,#e0a93a);color:#2a1c00!important}
-.mxg-sc .ro{display:flex;gap:6px}.mxg-sc .ro>*{flex:1}
-.mxg-sc .pl{display:flex;flex-wrap:wrap;gap:5px}.mxg-sc .pl i{font-style:normal;padding:3px 9px;border-radius:999px;background:rgba(124,77,255,.4);border:1px solid rgba(255,255,255,.2);font-size:10.5px;font-weight:700}
-.mxg-sc .bar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:6px;overflow:hidden}.mxg-sc .bar u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7c4dff,#f3d27a)}
-.mxg-sc .ln{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin:6px 0 0}
-.mxg-sc .tb{display:flex;gap:5px}.mxg-sc .tb i{flex:1;text-align:center;font-style:normal;padding:6px 0;border-radius:10px;background:rgba(255,255,255,.1);font-size:11px;font-weight:700}.mxg-sc .tb i.on{background:#7c4dff;color:#fff!important}
-.mxg-sc .sm{display:flex;justify-content:space-between;font-size:20px}
-.mxg-sc svg{display:block;width:100%;height:46px}
-.mxg-ball{width:96px;height:96px;margin:6px auto 2px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff3c4,#f3d27a 50%,#c98f20);box-shadow:0 0 40px rgba(243,210,122,.6);display:flex;align-items:center;justify-content:center;font-weight:800;color:#3a2600!important;font-size:13px;animation:mxg-atem 9s ease-in-out infinite}
+/* Telefon-Vorschau (hell, wie die echte App) */
+.mxg-ph{position:relative;width:min(262px,100%);aspect-ratio:9/15.4;margin:0 auto;padding:8px;border-radius:38px;background:linear-gradient(160deg,#3b2a78,#120c2e);border:2px solid rgba(255,255,255,.28);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.04)}
+.mxg-ph.tall{aspect-ratio:9/17.2}
+.mxg-ph:before{content:"";position:absolute;left:50%;top:12px;width:62px;height:15px;margin-left:-31px;border-radius:10px;background:#07041a;z-index:2}
+.mxg-sc{width:100%;height:100%;border-radius:31px;overflow:hidden;background:#fff;display:flex;flex-direction:column;color:#2b2650!important;font-size:11px;line-height:1.3}
+.mxg-sc *{color:inherit;box-sizing:border-box}
+.mxg-sc .ab{flex:none;padding:30px 10px 7px;text-align:center;background:#d4b45e;font-weight:700;font-size:10px}.mxg-sc .ab,.mxg-sc .ab *{color:#fff!important}
+.mxg-sc .bd{flex:1;min-height:0;overflow:hidden;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.mxg-sc .bd>*{flex:none}
+.mxg-sc .cn{display:flex;gap:4px}.mxg-sc .cn i{font-style:normal;padding:3px 8px;border-radius:9px;background:#14112b;font-weight:800;font-size:10.5px}.mxg-sc .cn i,.mxg-sc .cn i *{color:#fff!important}
+.mxg-sc .h{font-weight:800;font-size:15px;color:#14112b!important;margin:2px 0 0}
+.mxg-sc .in{font-size:9.5px;line-height:1.35;color:#4a4378!important}
+.mxg-sc .sg{display:flex;gap:3px;padding:3px;border-radius:12px;background:#5b34d1}.mxg-sc .sg i{flex:1;text-align:center;font-style:normal;padding:5px 2px;border-radius:9px;font-weight:800;font-size:9.5px}.mxg-sc .sg i{color:#fff!important}.mxg-sc .sg i.on{background:#fff;color:#4b2fd0!important}
+.mxg-sc .pp{display:flex;flex-wrap:wrap;gap:4px}.mxg-sc .pp i{font-style:normal;padding:5px 8px;border-radius:999px;border:1.5px solid #b9a6f5;background:#fff;color:#4b2fd0!important;font-weight:800;font-size:9.5px}.mxg-sc .pp i.on{background:linear-gradient(135deg,#7c4dff,#5b34d1);border-color:#5b34d1;color:#fff!important}
+.mxg-sc .cd{padding:8px 9px;border-radius:12px;background:#f1edfd;border:1px solid #ddd3fa}.mxg-sc .cd b{display:block;font-size:11.5px;color:#14112b!important}.mxg-sc .cd small{display:block;font-size:9.5px;color:#4a4378!important;margin-top:2px}
+.mxg-sc .fi{padding:7px 9px;border-radius:10px;background:#fff;border:1px solid #cfc3f5;font-size:10px;color:#6a6585!important}
+.mxg-sc .pb{padding:9px;border-radius:12px;text-align:center;font-weight:800;font-size:11px;background:linear-gradient(135deg,#7c4dff,#4b2fd0)}.mxg-sc .pb,.mxg-sc .pb *{color:#fff!important}
+.mxg-sc .gr{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.mxg-sc .gr i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;padding:5px 2px;border-radius:10px;border:1.5px solid #b9a6f5;background:#f1edfd;font-style:normal;font-weight:800;font-size:8.5px;line-height:1.15;text-align:center;color:#2a1670!important}.mxg-sc .gr i s{text-decoration:none;font-size:14px;line-height:1}.mxg-sc .gr i.on{background:linear-gradient(135deg,#7c4dff,#5b34d1);border-color:#5b34d1;color:#fff!important}
+.mxg-sc .br{display:block;height:6px;border-radius:3px;background:#e0d9f7;overflow:hidden;margin-top:5px}.mxg-sc .br u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7c4dff,#c9a13b)}
+.mxg-sc .ln{display:block;height:5px;border-radius:3px;background:#d9d0f6;margin:5px 0 0}
+.mxg-sc .sm{display:flex;justify-content:space-between;font-size:18px;margin-top:3px}
+.mxg-sc svg{display:block;width:100%;height:38px}
+.mxg-sc .nv{flex:none;display:flex;justify-content:space-around;padding:6px 2px 9px;background:#d4b45e}.mxg-sc .nv i{font-style:normal;font-size:6.5px;font-weight:700;text-align:center;line-height:1.1}.mxg-sc .nv i,.mxg-sc .nv i *{color:#fff!important}.mxg-sc .nv i b{display:block;font-size:12px}
+.mxg-sc .tg{display:flex;gap:3px;padding:3px;border-radius:11px;background:#ece8fb}.mxg-sc .tg i{flex:1;text-align:center;font-style:normal;padding:5px 0;border-radius:9px;font-weight:800;font-size:9.5px;color:#4a3c8f!important}.mxg-sc .tg i.on{background:#fff;color:#4b2fd0!important}
+.mxg-sc .tp{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.mxg-sc .tp b{font-size:15px;font-weight:800;color:#14112b!important}.mxg-sc .tp span{font-size:9.5px;font-weight:700;color:#4b2fd0!important}
+.mxg-sc .gp{border-radius:12px;overflow:hidden;border:2px solid var(--c);background:#f6f4fd}.mxg-sc .gp h5{margin:0;padding:5px 8px;background:var(--c);display:flex;justify-content:space-between;font-size:10px;font-weight:800;line-height:1.2}.mxg-sc .gp h5,.mxg-sc .gp h5 *{color:#fff!important}.mxg-sc .gp h5 small{font-weight:600;opacity:.9;font-size:8.5px}
+.mxg-sc .ug{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+.mxg-sc .tk{position:relative;display:flex;flex-direction:column;border-radius:9px;overflow:hidden;background:#241457;aspect-ratio:1/.98}.mxg-sc .tk b{display:flex;align-items:center;min-height:25px;padding:2px 6px;background:#241457;font-size:8.5px;font-weight:800;line-height:1.1}.mxg-sc .tk span{flex:1;display:flex;align-items:center;justify-content:center;font-size:23px;background:linear-gradient(160deg,var(--c),#241457)}.mxg-sc .tk small{display:block;padding:4px 6px;background:#241457;font-size:7.5px;font-weight:600}.mxg-sc .tk b,.mxg-sc .tk small{color:#fff!important}.mxg-sc .tk:after{content:"\25B6";position:absolute;right:4px;bottom:3px;width:17px;height:17px;border-radius:50%;background:#e0b040;color:#241457;font-size:6.5px;line-height:17px;text-align:center}
+.mxg-sc .tk.ok{background:#8b88a0}.mxg-sc .tk.ok b,.mxg-sc .tk.ok small{background:#8b88a0}.mxg-sc .tk.ok span{background:linear-gradient(160deg,#a9a6bb,#8b88a0);filter:grayscale(1);opacity:.6}.mxg-sc .tk.ok:after{content:"\2713";background:#1a9a4a;color:#fff;font-size:11px;font-weight:800;width:20px;height:20px;line-height:20px}
+.mxg-sc .nt{display:grid;grid-template-columns:100px 1fr;gap:8px;align-items:center;padding:9px;border-radius:14px;background:linear-gradient(135deg,#241457,#5b34d1)}.mxg-sc .nt,.mxg-sc .nt *{color:#fff!important}.mxg-sc .nt svg{height:auto;width:100%}.mxg-sc .nt p{margin:0;font-size:9px;line-height:1.5}.mxg-sc .nt p b{font-size:10px}
+.mxg-sc .t4{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.mxg-sc .t4 i{font-style:normal;text-align:center;padding:4px 1px;border-radius:9px;border:1.5px solid #b9a6f5;background:#f1edfd;font-weight:800;font-size:7.5px;line-height:1.15;color:#2a1670!important}.mxg-sc .t4 i s{display:block;text-decoration:none;font-size:12px}.mxg-sc .t4 i.on{background:linear-gradient(135deg,#7c4dff,#5b34d1);color:#fff!important;border-color:#5b34d1}
+.mxg-sc .nb{display:grid;grid-template-columns:62px 1fr 26px;gap:5px;align-items:center;font-size:8.5px;font-weight:700;color:#2a1670!important}.mxg-sc .nb s{position:relative;display:block;height:7px;border-radius:4px;background:#e0d9f7;text-decoration:none}.mxg-sc .nb s u{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7c4dff,#c9a13b)}.mxg-sc .nb s em{position:absolute;top:-2px;width:2px;height:11px;background:#14112b}.mxg-sc .nb span{text-align:right;color:#4a4378!important}
+.mxg-ball{width:88px;height:88px;margin:4px auto 2px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff3c4,#f3d27a 50%,#c98f20);box-shadow:0 0 30px rgba(243,210,122,.7);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;animation:mxg-atem 9s ease-in-out infinite}.mxg-ball{color:#3a2600!important}
 @keyframes mxg-atem{0%,100%{transform:scale(.72)}45%{transform:scale(1.12)}}
+/* Ernährung hervorgehoben */
+.mxg-nu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(20px,4vw,52px);align-items:center;padding:clamp(24px,4vw,48px);border:2px solid rgba(243,210,122,.75);background:radial-gradient(760px 420px at 0 0,rgba(63,154,90,.34),transparent 62%),radial-gradient(700px 460px at 100% 100%,rgba(124,77,255,.5),transparent 62%),#0b0720}
+.mxg-nu .rb{display:inline-block;margin:0 0 12px;padding:5px 14px;border-radius:999px;background:linear-gradient(135deg,#f3d27a,#e0a93a);color:#2a1c00!important;font-weight:800;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.mxg-nu h2{font-size:clamp(26px,3.6vw,40px)!important}.mxg-nu h2 em{font-style:normal;color:#f3d27a!important}
+.mxg-nu .lead{font-size:17.5px;color:#ddd5fb!important;max-width:640px}
+.mxg-nf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 0}
+.mxg-nf div{padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}.mxg-nf i{display:block;font-style:normal;font-size:22px;margin:0 0 4px}.mxg-nf b{display:block;font-size:15.5px;line-height:1.25;color:#fff!important;margin:0 0 3px}.mxg-nf span{display:block;font-size:13.5px;line-height:1.45;color:#d6cef5!important}
+/* Tiefgänger */
+.mxg-pd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mxg-pc{display:flex;flex-direction:column;padding:22px 20px;border-radius:24px;background:#fff;border:1.5px solid #cfc3f5;box-shadow:0 10px 28px rgba(60,40,140,.12);color:#14112b}
+.mxg-pc .tag{align-self:flex-start;margin:0 0 10px;padding:3px 12px;border-radius:999px;background:#fdeccb;color:#7a4a00!important;font-size:12px;font-weight:800}
+.mxg-pc i.ic{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 0 10px;border-radius:17px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);font-style:normal;font-size:28px}
+.mxg-pc h3{font-size:22px!important;color:#1a1048!important}.mxg-pc p{font-size:15.5px;color:#3b3566!important}
+.mxg-pc ul{margin:0 0 16px;padding:0;list-style:none}.mxg-pc li{position:relative;padding:0 0 0 24px;margin:0 0 7px;font-size:14.5px;color:#2b2650!important}.mxg-pc li:before{content:"\2713";position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:6px;background:#7c4dff;color:#fff;font-size:11px;font-weight:800;text-align:center;line-height:17px}
+.mxg-pc .go{margin-top:auto;align-self:flex-start;padding:12px 24px;border-radius:999px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff!important;font-weight:800;font-size:16px;text-decoration:none!important}
+.mxg-dark .mxlp-aps figcaption{color:#fff!important}.mxg-dark .mxlp-aps img{border-color:#2a1c6b}
 /* Jahresweg */
 .mxg-tl{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 16px;margin:0;list-style:none;-webkit-overflow-scrolling:touch}
 .mxg-tl li{position:relative;flex:0 0 232px;scroll-snap-align:start;padding:18px 16px 16px;border-radius:20px;background:#fff;border:1px solid #d9cffa;box-shadow:0 6px 18px rgba(60,40,140,.1);color:#14112b}
@@ -109,8 +139,8 @@ function mxgast_css() {
 .mxg-anm .mxlp-priv{background:rgba(255,255,255,.1);color:#fff!important}
 .mxg-anm .vs{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,4vw,48px);align-items:start}
 .mxg-anm ul{margin:0 0 1em;padding:0;list-style:none}.mxg-anm li{display:flex;gap:10px;margin:0 0 9px;color:#e4defa!important}.mxg-anm li:before{content:"\2713";flex:none;width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,#7c4dff,#4d7cff);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
-@media(max-width:900px){.mxg-hero{grid-template-columns:minmax(0,1fr)}.mxg-hero>*{min-width:0}.mxg-hero .tx{text-align:center}.mxg-hero .su{margin-left:auto;margin-right:auto}.mxg-von{margin-left:auto;margin-right:auto;text-align:left}.mxg-g4,.mxg-g4s{grid-template-columns:repeat(2,minmax(0,1fr))}.mxg-feat,.mxg-feat.rev{grid-template-columns:1fr}.mxg-feat.rev .mxg-ph{order:0}.mxg-feat .tx{text-align:center}.mxg-feat .tx p{margin-left:auto;margin-right:auto}.mxg-feat .ch{justify-content:center}.mxg-anm .vs{grid-template-columns:1fr}}
-@media(max-width:560px){.mxg-sec{border-radius:22px}.mxg-cta{display:block;text-align:center;padding:15px 18px;font-size:18px}.mxg-wk{grid-template-columns:1fr}.mxg-tl li{flex-basis:78%}.mxg-gift{padding:16px 14px}.mxg-gift i{width:44px;height:44px;font-size:24px}.mxg-gift b{font-size:15.5px}.mxg-gift span{font-size:13px}.mxg-orb{--s:min(340px,78vw)}}
+@media(max-width:900px){.mxg-hero{grid-template-columns:minmax(0,1fr)}.mxg-hero>*{min-width:0}.mxg-hero .tx{text-align:center}.mxg-hero .su{margin-left:auto;margin-right:auto}.mxg-von{margin-left:auto;margin-right:auto;text-align:left}.mxg-g4,.mxg-g4s{grid-template-columns:repeat(2,minmax(0,1fr))}.mxg-feat,.mxg-feat.rev{grid-template-columns:1fr}.mxg-feat.rev .mxg-ph{order:0}.mxg-nu{grid-template-columns:minmax(0,1fr)}.mxg-nu .mxg-ph{order:-1}.mxg-pd{grid-template-columns:minmax(0,1fr)}.mxg-feat .tx{text-align:center}.mxg-feat .tx p{margin-left:auto;margin-right:auto}.mxg-feat .ch{justify-content:center}.mxg-anm .vs{grid-template-columns:1fr}}
+@media(max-width:560px){.mxg-sec{border-radius:22px}.mxg-cta{display:block;text-align:center;padding:15px 18px;font-size:18px}.mxg-wk{grid-template-columns:1fr}.mxg-nf{grid-template-columns:minmax(0,1fr)}.mxg-tl li{flex-basis:78%}.mxg-gift{padding:16px 14px}.mxg-gift i{width:44px;height:44px;font-size:24px}.mxg-gift b{font-size:15.5px}.mxg-gift span{font-size:13px}.mxg-orb{--s:min(340px,78vw)}}
 @media(prefers-reduced-motion:reduce){.mxg-ring,.mxg-pi,.mxg-ball{animation:none}}
 CSS;
 	return '<style>' . $css . '</style>';
@@ -124,19 +154,32 @@ function mxgast_orbit() {
 	return $h . '</div></div>';
 }
 
-// Vorschau-Bilder: nachgebaut mit Beispielinhalten (keine echten Daten)
+// Vorschau-Bilder: im Aussehen der echten App nachgebaut, mit Beispielinhalten (keine echten Daten)
 function mxgast_phone( $was ) {
-	$k = '';
-	if ( 'beobachter' === $was ) {
-		$k = '<div class="t">🎭 Beobachter</div><div class="c go"><small>Heute · Start-Aspekt</small><b>Der Macher</b></div><div class="bt">+1 Wechsel</div><div class="pl"><i>Die Fürsorgliche</i><i>Das Kind</i><i>Der Kritiker</i></div><div class="c"><small>Trigger heute</small><b>2 erkannt</b><span class="bar"><u style="width:62%"></u></span></div><div class="c"><small>Realitätssprünge</small><b>3 diese Woche</b><span class="ln" style="width:80%"></span><span class="ln" style="width:55%"></span></div>';
+	$nv = '<div class="nv"><i><b>🏠</b>Übersicht</i><i><b>📖</b>Lernen</i><i><b>📝</b>Daily</i><i><b>☁️</b>Night</i><i><b>🌬</b>Relax</i><i><b>💬</b>Talk</i></div>';
+	$cn = '<div class="cn"><i>👁 1</i><i>☀️ 3</i><i>🙏 2</i></div>';
+	if ( 'tag' === $was ) {
+		$tk = function ( $t, $i, $s, $ok = false ) { return '<div class="tk' . ( $ok ? ' ok' : '' ) . '"><b>' . $t . '</b><span>' . $i . '</span><small>' . $s . '</small></div>'; };
+		$k = '<div class="tg"><i class="on">☀️ Daily ToDo</i><i>🧘 Ruhepol</i></div><div class="tp"><b>Dein Tag</b><span>3 von 9 erledigt</span></div><span class="br" style="margin:0"><u style="width:33%"></u></span>'
+			. '<div class="gp" style="--c:#5b4fb5"><h5>📓 Logbuch<small>1 von 2</small></h5><div class="ug">' . $tk( 'Tagebuch', '📓', 'erledigt', true ) . $tk( 'Check In', '📋', 'Stimmung, Energie' ) . '</div></div>'
+			. '<div class="gp" style="--c:#b5527a"><h5>🎭 Beobachter<small>1 von 2</small></h5><div class="ug">' . $tk( 'Start-Aspekt', '🎭', 'erledigt', true ) . $tk( 'Reality Check', '👁', '2 von 5' ) . '</div></div>'
+			. '<div class="gp" style="--c:#2e4aa8"><h5>🌌 Nachtlabor<small>0 von 2</small></h5><div class="ug">' . $tk( 'Traum eintragen', '🌙', 'Traumjournal' ) . $tk( 'Nachtintention', '✨', '0 von 3' ) . '</div></div>';
+	} elseif ( 'ernaehrung' === $was ) {
+		$nb = function ( $t, $w, $m, $p ) { return '<div class="nb">' . $t . '<s><u style="width:' . $w . '%"></u><em style="left:' . $m . '%"></em></s><span>' . $p . '</span></div>'; };
+		$k = '<div class="h">🍽️ Ernährung</div><div class="nt"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#f3d27a" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="92" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">1.420</text><text x="60" y="76" text-anchor="middle" font-size="11" fill="#e6e1ff">von 2.000 kcal</text></svg><p><b>Keto</b> · Ziel heute<br>Eiweiß 96 / 110 g<br>KH netto 14 / 20 g<br>Fett 104 / 150 g</p></div>'
+			. '<div class="t4"><i><s>🍽️</s>Mahlzeiten</i><i><s>💊</s>Supplemente</i><i class="on"><s>📊</s>Nährwerte</i><i><s>⚙️</s>Mein Bedarf</i></div>'
+			. '<div class="cd" style="display:flex;flex-direction:column;gap:6px"><b>Nährwerte des Tages</b>' . $nb( 'Magnesium', 82, 57, '82%' ) . $nb( 'Vitamin D', 100, 40, '100%' ) . $nb( 'Kalium', 46, 85, '46%' ) . $nb( 'Omega-3', 71, 33, '71%' ) . $nb( 'Zink', 64, 50, '64%' ) . $nb( 'Vitamin B12', 90, 10, '90%' ) . '<small>Strich = Minimum · Balken bis zum Optimum</small></div>'
+			. '<div class="cd"><b>Was heute zu kurz kommt</b><small>Kalium · mit Supplementen gerechnet</small></div>';
+	} elseif ( 'beobachter' === $was ) {
+		$k = $cn . '<div class="h">🎭 Beobachter</div><div class="in">Werde zum Beobachter deiner selbst. Nur du siehst deine Einträge.</div><div class="sg"><i class="on">🎭 Aspekte</i><i>🔀 Realitätssprünge</i></div><div class="pp"><i class="on">Eintragen</i><i>Glaubenssätze</i><i>Versöhnung &amp; Führung</i><i>⚡ Trigger</i><i>Wissen</i><i>Werkzeug</i><i>Auswertung</i></div><div class="cd"><b>🔎 Mich selbst beobachten</b><small>In welchem Aspekt bin ich gerade?</small><div class="fi" style="margin-top:6px">Aspekt auswählen …</div></div><div class="pb">🔎 Start-Aspekt festlegen</div>';
 	} elseif ( 'nachtlabor' === $was ) {
-		$k = '<div class="t">🔬 Nachtlabor</div><div class="ro"><div class="c go"><small>Reality Check</small><b>7 / 10</b></div><div class="c"><small>Traumzeichen</small><b>4</b></div></div><div class="c"><small>Traumjournal · letzte Nacht</small><span class="ln" style="width:96%"></span><span class="ln" style="width:84%"></span><span class="ln" style="width:60%"></span><div class="pl" style="margin-top:8px"><i>Klartraum</i><i>Flug</i></div></div><div class="c"><small>28-Tage-Kurve</small><svg viewBox="0 0 200 46" preserveAspectRatio="none"><polyline fill="none" stroke="#f3d27a" stroke-width="2.5" stroke-linejoin="round" points="0,38 20,34 40,36 60,26 80,28 100,18 120,22 140,12 160,16 180,8 200,10"/></svg></div><div class="bt">Intention setzen</div>';
+		$k = $cn . '<div class="h">🔬 Nachtlabor</div><div class="pp"><i class="on">Traumjournal</i><i>Tools &amp; Dreams</i><i>Auswertung</i></div><div class="cd"><b>🌙 Traum von letzter Nacht</b><span class="ln" style="width:96%"></span><span class="ln" style="width:84%"></span><span class="ln" style="width:58%"></span><div class="pp" style="margin-top:7px"><i>Klartraum</i><i>Traumzeichen</i></div></div><div class="cd"><b>✨ Intention für die Nacht</b><small>„Heute Nacht erkenne ich, dass ich träume.“</small></div><div class="cd"><b>28-Tage-Kurve</b><svg viewBox="0 0 200 38" preserveAspectRatio="none"><polyline fill="none" stroke="#7c4dff" stroke-width="2.5" stroke-linejoin="round" points="0,32 20,28 40,30 60,22 80,24 100,15 120,18 140,10 160,13 180,6 200,8"/></svg></div><div class="pb">Traum eintragen</div>';
 	} elseif ( 'logbuch' === $was ) {
-		$k = '<div class="t">🔒 Logbuch</div><div class="tb"><i>Morgens</i><i class="on">Mittags</i><i>Abends</i></div><div class="c"><small>Stimmung</small><div class="sm"><span>😔</span><span>😐</span><span>🙂</span><span>😊</span><span>🤩</span></div></div><div class="c"><small>Energie</small><span class="bar"><u style="width:70%"></u></span></div><div class="c"><small>Gefühle</small><div class="pl"><i>dankbar</i><i>ruhig</i><i>neugierig</i></div></div><div class="c go"><small>Tagebuch</small><span class="ln" style="width:94%"></span><span class="ln" style="width:70%"></span></div>';
+		$k = $cn . '<div class="h">🔒 Logbuch</div><div class="in">Dein Tagebuch, dein Körper, deine Muster. Nur für dich.</div><div class="gr"><i class="on"><s>📓</s>Tagebuch</i><i><s>📋</s>Check In</i><i><s>🍽️</s>Ernährung</i><i><s>🌙</s>Zyklus</i><i><s>📈</s>Verlauf</i><i><s>🔍</s>Was fällt auf?</i></div><div class="cd"><b>Stimmung</b><div class="sm"><span>😔</span><span>😐</span><span>🙂</span><span>😊</span><span>🤩</span></div></div><div class="cd"><b>Energie</b><span class="br"><u style="width:70%"></u></span></div><div class="cd"><b>📓 Tagebuch</b><span class="ln" style="width:94%"></span><span class="ln" style="width:70%"></span></div>';
 	} else {
-		$k = '<div class="t">🌬 Relax</div><div class="c" style="text-align:center"><small>Atemball</small><div class="mxg-ball">Einatmen</div></div><div class="pl" style="justify-content:center"><i>Atmen</i><i>Meditation</i><i>Hypnose</i></div><div class="c"><small>Heute geübt</small><b>12 Min.</b><span class="bar"><u style="width:48%"></u></span></div><div class="bt">Zur Übung</div>';
+		$k = $cn . '<div class="h">🌬 Relax</div><div class="pp"><i class="on">Atmen</i><i>Meditation</i><i>Hypnose</i><i>Ruhepol</i></div><div class="cd" style="text-align:center"><b>Atemball</b><div class="mxg-ball">Einatmen</div><small>Ruhige Atmung · 5 Minuten</small></div><div class="cd"><b>Heute geübt: 12 Min.</b><span class="br"><u style="width:48%"></u></span></div><div class="pb">Übung starten</div>';
 	}
-	return '<div class="mxg-ph" aria-hidden="true"><div class="mxg-sc">' . $k . '</div></div>';
+	return '<div class="mxg-ph' . ( in_array( $was, array( 'tag', 'ernaehrung' ), true ) ? ' tall' : '' ) . '" aria-hidden="true"><div class="mxg-sc"><div class="ab">BaseCamp · Matrixxer Academy</div><div class="bd">' . $k . '</div>' . $nv . '</div></div>';
 }
 
 function mxgast_bereich( $nr, $titel, $text, $chips, $was, $rev ) {
@@ -153,19 +196,32 @@ function mxgast_html( $weeks ) {
 		. '<a class="mxg-cta" href="#anmelden">Kostenlos dabei sein</a>'
 		. '<p class="fr">Danach sofort freigeschaltet: <b>Seminar „Was ist die Matrix“, Light Reset, ChangeNow und Mediathek.</b></p>'
 		. '<div class="mxg-von"><img src="' . esc_url( home_url( '/wp-content/uploads/2024/03/barnsteine4_v1.jpg' ) ) . '" alt="Nicki und Jonathan von der Matrixxer Academy" width="46" height="46" loading="lazy" decoding="async"><span><b>Nicki &amp; Jonathan laden dich ein.</b><br>Seit über 20 Jahren in der Bewusstseinsforschung, gemeinsam.</span></div></div>'
-		. mxgast_orbit() . '</section>';
+		. ( defined( 'MXC_FILE' ) && file_exists( dirname( MXC_FILE ) . '/img/basecamp-orbit.jpg' ) ? '<img class="mxg-oi" src="' . esc_url( plugins_url( 'img/basecamp-orbit.jpg', MXC_FILE ) ) . '" alt="So sieht die Startseite im BaseCamp aus: die Bereiche kreisen um deine Aufgaben für heute" width="920" height="1005" decoding="async">' : mxgast_orbit() ) . '</section>';
 	// 2. Entdecken: die vier kostenlosen Angebote
 	$h .= '<section class="mxg-sec mxg-light" id="entdecken"><div class="mxg-head"><span class="mxg-ey">Entdecken</span><h2>Sofort nach der Anmeldung für dich freigeschaltet</h2><p>Vier kostenlose Angebote warten im BaseCamp unter „Entdecken“. Ohne Kauf, ohne Umweg über andere Seiten.</p></div><div class="mxg-g4">';
 	foreach ( array( array( '🎓', 'Seminar „Was ist die Matrix“', 'Ca. 8,5 Stunden Grundlagen zu Matrix, Starseeds, Erwachen und Dissoziation.' ), array( '🌟', 'Light Reset', 'Kostenlose Transmission von FLUX zur sanften Rückverbindung mit deinem inneren Licht.' ), array( '✨', 'ChangeNow', 'Kostenlose Energie-Essenz von FLUX für tägliche Impulse und Veränderung.' ), array( '🎬', 'Mediathek', 'Kongress, Interviews, Live-Meetings, Frequenzen und binaurale Beats.' ) ) as $x ) {
 		$h .= '<div class="mxg-gift"><i>' . $x[0] . '</i><em>Gratis</em><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div>';
 	}
 	$h .= '</div><p class="mxg-mid"><a class="mxg-cta" href="#anmelden">Kostenlos anmelden und alles freischalten</a></p></section>';
-	// 3. Die Bereiche mit Vorschau
-	$h .= '<div class="mxg-head" style="margin-top:34px"><h2 style="color:#fff!important">Das erwartet dich im BaseCamp</h2><p style="color:#d6cef5!important">So sehen die wichtigsten Bereiche aus. Die Vorschau zeigt Beispielinhalte.</p></div>';
+	// 3. Dein Tag
+	$h .= mxgast_bereich( 'Dein Tag', 'Du weißt jeden Tag, was zu tun ist', 'Kein Suchen, kein Grübeln: „Dein Tag“ zeigt dir alles für heute als Kacheln, sortiert nach Bereichen. Antippen, abhaken, mitzählen oder gleich eintragen, direkt auf der Seite. Was erledigt ist, wird grau mit grünem Haken, und du bestimmst selbst, was auf deiner Liste steht.', array( 'Daily ToDo', 'Kacheln nach Bereichen', 'Abhaken & Zählen', 'Tageskarte' ), 'tag', true );
+	// 4. Die Bereiche mit Vorschau
+	$h .= '<div class="mxg-head" style="margin-top:34px"><h2 style="color:#1a1048!important">Das erwartet dich im BaseCamp</h2><p style="color:#3b3566!important">So sehen die wichtigsten Bereiche aus. Die Vorschau zeigt Beispielinhalte.</p></div>';
 	$h .= mxgast_bereich( '01 · Beobachter', 'Werde zum Beobachter deiner selbst', 'Erkenne, wann welcher Teil von dir das Steuer übernimmt. Zähle Aspektwechsel, halte Trigger, Glaubenssätze und Realitätssprünge fest und lass dir Muster zeigen.', array( 'Aspekte', 'Trigger', 'Glaubenssätze', 'Realitätssprünge' ), 'beobachter', false );
-	$h .= mxgast_bereich( '02 · Nachtlabor', 'Klartraum üben, Schritt für Schritt', 'Traumjournal, Intention für die Nacht, Reality-Check-Zähler, Traumzeichen und die 28-Tage-Kurve. Dazu ein Lehrplan mit einer Übung pro Woche.', array( 'Traumjournal', 'Reality Checks', 'Intention', 'Lehrplan' ), 'nachtlabor', true );
-	$h .= mxgast_bereich( '03 · Logbuch', 'Dein privates Tagebuch, das Zusammenhänge zeigt', 'Morgens, mittags und abends hältst du Stimmung, Energie, Ernährung und Gedanken fest. Nur du siehst es, und es zeigt dir, was zusammenhängt.', array( 'Tagebuch', 'Stimmung & Energie', 'Ernährung', 'Was fällt auf?' ), 'logbuch', false );
-	$h .= mxgast_bereich( '04 · Relax', 'Zur Ruhe kommen', 'Atemübungen mit dem Atemball, geführte Meditationen und Hypnose. Deine Übungszeit zählt automatisch mit.', array( 'Atemball', 'Meditation', 'Hypnose' ), 'relax', true );
+	$h .= mxgast_bereich( '02 · Nachtlabor', 'Klartraum üben, Schritt für Schritt', 'Traumjournal mit Suche, Intention für die Nacht, Reality-Check-Zähler, Traumzeichen und die 28-Tage-Kurve mit Auswertung.', array( 'Traumjournal', 'Reality Checks', 'Intention', 'Auswertung' ), 'nachtlabor', true );
+	$h .= mxgast_bereich( '03 · Logbuch', 'Dein privates Tagebuch, das Zusammenhänge zeigt', 'Tagebuch, Check In für Stimmung und Energie, Zyklus und Ernährung. Nur du siehst es, und „Was fällt auf?“ zeigt dir, was zusammenhängt.', array( 'Tagebuch', 'Check In', 'Zyklus', 'Was fällt auf?' ), 'logbuch', false );
+	$h .= mxgast_bereich( '04 · Relax', 'Zur Ruhe kommen', 'Atemübungen mit dem Atemball, geführte Meditationen und Hypnose. Deine Übungszeit zählt automatisch mit.', array( 'Atemball', 'Box-Atmung', 'Meditation', 'Hypnose' ), 'relax', true );
+	// 5. Ernährung, hervorgehoben
+	$h .= '<section class="mxg-sec mxg-dark mxg-nu"><div class="tx"><span class="rb">Besonders · im Logbuch</span><h2>Dein Ernährungsplan: <em>extrem ausgeklügelt</em> und <em>unabhängig vom Mainstream</em></h2><p class="lead">Kein Kalorienzähler von der Stange. Das BaseCamp rechnet auf dich persönlich, mit Zielwerten orientiert nach Dr. Eric Berg statt nach den üblichen Standardtabellen. Du siehst jeden Tag, was dein Körper bekommen hat und was noch fehlt.</p><div class="mxg-nf">';
+	foreach ( array(
+		array( '🥑', '7 Ernährungsformen', 'Normal, Mediterran, Low Carb, Keto, Carnivore, vegetarisch oder vegan. Die Ziele passen sich an, Kohlenhydrate zählen netto.' ),
+		array( '🧬', 'Dein persönlicher Bedarf', 'Gerechnet mit Geschlecht, Alter, Gewicht, Größe, Bewegung und deinem Ziel.' ),
+		array( '📊', 'Über 35 Nährwerte', 'Eiweiß, Fett, Vitamine, Mineralstoffe, Spurenelemente, Omega-3 und mehr, jeweils mit Minimum und Optimum.' ),
+		array( '💊', 'Supplemente zählen mit', 'Einmal anlegen, Anzahl über den Tag verteilen. Die Inhaltsstoffe fließen in deinen Tagesbedarf ein.' ),
+		array( '🍽️', 'Eintragen wie im Alltag', 'Über 200 Lebensmittel mit Stück, Scheibe oder Handvoll. Häufige Mahlzeiten speicherst du als Vorlage.' ),
+		array( '🔍', 'Fasten und Zusammenhänge', 'Intermittierendes Fasten gehört dazu. „Was fällt auf?“ zeigt, wie dein Essen mit Energie und Stimmung zusammenhängt.' ),
+	) as $x ) { $h .= '<div><i>' . $x[0] . '</i><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div>'; }
+	$h .= '</div></div>' . mxgast_phone( 'ernaehrung' ) . '</section>';
 	// 4. Jahresweg
 	$h .= '<section class="mxg-sec mxg-light"><div class="mxg-head"><span class="mxg-ey">Dein Jahresprogramm</span><h2>52 Wochen, ein Weg</h2><p>Jede Woche bekommst du einen Impuls, eine kleine Aufgabe und eine Frage. Du startest mit Woche 1, wann immer du dazukommst, und gehst in deinem Tempo.</p></div>'
 		. '<div class="mxg-wk"><div><i>💡</i><b>Impuls</b><span>Ein Gedanke, der dich durch die Woche trägt.</span></div><div><i>✍️</i><b>Aufgabe</b><span>Eine kleine Übung für deinen Alltag.</span></div><div><i>❓</i><b>Frage</b><span>Zum Nachdenken und Aufschreiben.</span></div></div>';
@@ -177,23 +233,29 @@ function mxgast_html( $weeks ) {
 	$h .= '</section>';
 	// 5. Alles auf einen Blick
 	$h .= '<section class="mxg-sec mxg-light"><div class="mxg-head"><span class="mxg-ey">Und das ist noch nicht alles</span><h2>Alles auf einen Blick</h2></div><div class="mxg-g4s">';
-	foreach ( array( array( '✅', 'Heute für dich', 'Deine Liste für den Tag mit Tageskarte', '' ), array( '👤', 'Mein Fortschritt', 'Level, Abzeichen, Reise und Analyse', '' ), array( '🤝', 'Wochenchallenge', 'Ein gemeinsames Ziel jede Woche', '' ), array( '💬', 'Austausch & Beiträge', 'Lesen, teilen, antworten', '' ), array( '🎓', 'Academy', 'Wissensbibliothek mit über 130 Lektionen', 'neu' ), array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX', '' ), array( '👫', 'Buddy', 'Üben zu zweit', 'bald' ), array( '🎁', 'Geschenke', 'Nach 3, 6 und 12 Monaten', '' ) ) as $x ) {
+	foreach ( array( array( '✅', 'Dein Tag', 'Alles für heute als Kacheln', '' ), array( '👤', 'Mein Fortschritt', 'Level, Abzeichen, Reise und Analyse', '' ), array( '🤝', 'Wochenchallenge', 'Ein gemeinsames Ziel jede Woche', '' ), array( '💬', 'Austausch & Beiträge', 'Lesen, teilen, antworten', '' ), array( '🎓', 'Academy', 'Wissensbibliothek mit über 100 Lektionen', 'neu' ), array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX', '' ), array( '👫', 'Buddy', 'Üben zu zweit', 'bald' ), array( '🍽️', 'Ernährung', 'Nährwerte, Supplemente, Fasten', 'neu' ) ) as $x ) {
 		$h .= '<div class="mxg-sm' . ( 'neu' === $x[3] ? ' neu' : '' ) . '"><i>' . $x[0] . '</i><div><b>' . esc_html( $x[1] ) . ( $x[3] ? '<em>' . esc_html( $x[3] ) . '</em>' : '' ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>';
 	}
 	$h .= '</div>';
 	if ( function_exists( 'mxnw_funktionen_liste' ) ) { $h .= '<details class="mxlp-alle"><summary><span>&#128269; Alle Funktionen im Detail<small>Antippen: zu jeder Kachel siehst du, was sie kann.</small></span></summary><div class="in">' . mxnw_funktionen_liste( true ) . '</div></details>'; }
 	$h .= '</section>';
+	// Für Tiefgänger: im BaseCamp enthalten, aber kostenpflichtig
+	$ru = function_exists( 'mxst_kauf_url' ) ? mxst_kauf_url() : home_url( '/produkt/matrixxer-portal-spirituelle-entwicklung/' );
+	$h .= '<section class="mxg-sec mxg-light"><div class="mxg-head"><span class="mxg-ey">Für alle, die tiefer gehen wollen</span><h2>Ruhepol und Tiefengespräch</h2><p>Beide sind direkt im BaseCamp eingebaut. Sie gehören nicht zum kostenlosen Teil, du kannst sie dazubuchen, wenn du so weit bist.</p></div><div class="mxg-pd">'
+		. '<div class="mxg-pc"><span class="tag">Im BaseCamp · kostenpflichtig</span><i class="ic">🧘</i><h3>Ruhepol: dein Nervensystem-Reset</h3><p>Raus aus dem Überlebensmodus, in vier Wochen und in deinem Tempo.</p><ul><li>Stress-Check mit deinem Ruhepol-Wert</li><li>Persönlicher 4-Wochen-Plan mit Übungen für jeden Tag</li><li>Werkzeugkasten mit über 100 Übungen und Atemtraining</li><li>Check und Notbremse kannst du kostenlos ausprobieren</li></ul><a class="go" href="' . esc_url( $ru ) . '">Mehr zu Ruhepol</a></div>'
+		. '<div class="mxg-pc"><span class="tag">Im BaseCamp · kostenpflichtig</span><i class="ic">💬</i><h3>Tiefengespräch</h3><p>Wenn dich etwas triggert, verarbeitest du es sofort, statt es mit dir herumzutragen.</p><ul><li>Geführtes Gespräch im Beobachter, Schritt für Schritt</li><li>Vom Aspekt über den Trigger bis zum Glaubenssatz</li><li>Alles wird an den richtigen Stellen festgehalten</li><li>Erstellt von Nicki &amp; Jonathan aus ihrem Wissen, die KI führt das Gespräch</li></ul><a class="go" href="' . esc_url( home_url( '/produkt/matrixxer-portal-spirituelle-entwicklung/' ) ) . '">Mehr im Mentor Portal</a></div>'
+		. '</div>' . ( function_exists( 'mxnw_portal_html' ) ? mxnw_portal_html() : '' ) . '</section>';
 	// 6. Ein Blick in die App (echte Bildschirme)
 	if ( defined( 'MXC_FILE' ) ) {
 		$ib = plugins_url( 'img/', MXC_FILE ); $ap = '';
 		foreach ( array( 'start' => 'Deine Startseite', 'beobachter' => 'Beobachter', 'nachtlabor' => 'Nachtlabor', 'logbuch' => 'Logbuch', 'relax' => 'Relax' ) as $k => $t ) { $ap .= '<figure><img src="' . esc_url( $ib . 'app-' . $k . '.jpg' ) . '" alt="' . esc_attr( 'Matrixxer App: ' . $t ) . '" width="420" height="871" loading="lazy" decoding="async"><figcaption>' . esc_html( $t ) . '</figcaption></figure>'; }
-		$h .= '<section class="mxlp-ap" aria-label="Ein Blick in die App"><h2 style="color:#fff!important">Ein Blick in die App</h2><p style="color:#d6cef5!important">So sieht das BaseCamp auf deinem Handy aus. Wische zur Seite.</p><div class="mxlp-aps">' . $ap . '</div><p style="text-align:center;margin:16px 0 0"><a class="mxk-btn" href="https://matrixxer.com/matrixxer-mobile-app/">&#128242; Matrixxer App herunterladen</a><br><span class="mxk-small" style="color:#d6cef5!important">Die App aufs Handy holen und das BaseCamp immer dabei haben.</span></p></section>';
+		$h .= '<section class="mxg-sec mxg-dark"><div class="mxlp-ap" style="margin:0" aria-label="Ein Blick in die App"><h2 style="color:#fff!important">Ein Blick in die App</h2><p style="color:#d6cef5!important">So sieht das BaseCamp auf deinem Handy aus. Wische zur Seite.</p><div class="mxlp-aps">' . $ap . '</div><p style="text-align:center;margin:16px 0 0"><a class="mxk-btn" href="https://matrixxer.com/matrixxer-mobile-app/">&#128242; Matrixxer App herunterladen</a><br><span class="mxk-small" style="color:#d6cef5!important">Die App aufs Handy holen und das BaseCamp immer dabei haben.</span></p></div></section>';
 	}
 	// 7. Geschenke
 	$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
 	// 8. Fragen und Antworten
-	$h .= '<section class="mxlp-fq" aria-label="Fragen und Antworten"><h2 style="color:#fff!important">Fragen und Antworten</h2>'
-		. '<details><summary>Was kostet das BaseCamp?</summary><div class="in"><p>Nichts. Das BaseCamp, das Jahresprogramm und die Angebote unter „Entdecken“ sind kostenlos.</p></div></details>'
+	$h .= '<section class="mxlp-fq" aria-label="Fragen und Antworten"><h2 style="color:#1a1048!important">Fragen und Antworten</h2>'
+		. '<details><summary>Was kostet das BaseCamp?</summary><div class="in"><p>Nichts. Das BaseCamp, das Jahresprogramm und die Angebote unter „Entdecken“ sind kostenlos. Ruhepol, das Tiefengespräch und das Mentor Portal sind vertiefende Bereiche, die du dazubuchen kannst. Sie sind kostenpflichtig.</p></div></details>'
 		. '<details><summary>Was bekomme ich nach der Anmeldung?</summary><div class="in"><p>Du hast sofort Zugriff auf das BaseCamp und auf vier kostenlose Angebote unter „Entdecken“: das Seminar „Was ist die Matrix“, den Light Reset, ChangeNow und die Mediathek. Du findest sie auch in deinem Konto unter „Meine Zugänge“.</p></div></details>'
 		. '<details><summary>Ist mein Journal wirklich privat?</summary><div class="in"><p>Ja. Dein Journal und dein Logbuch bleiben privat, wenn du sie nicht ausdrücklich teilst.</p></div></details>'
 		. '<details><summary>Wie läuft das Jahr ab?</summary><div class="in"><p>Nach ' . (int) ( function_exists( 'mxco_max_sek' ) ? mxco_max_sek() / DAY_IN_SECONDS : 7 ) . ' Tagen schlägt die App dir die nächste Woche vor. Du entscheidest, ob du weitergehst oder noch in der Woche bleibst. Du kannst alle Wochen jederzeit nachlesen und in den Wochen antworten, in denen du schon bist.</p></div></details>'
@@ -211,9 +273,17 @@ function mxgast_html( $weeks ) {
 	$h .= '<p class="mxk-small"><label class="mxlp-chk"><input type="checkbox" name="mx_newsletter_optin" value="yes"><span>Ich möchte den kostenlosen Newsletter erhalten (jederzeit abbestellbar).</span></label></p>';
 	$h .= '<p><button class="mxk-btn">Kostenlos dabei sein</button></p><p class="mxlp-priv">&#128274; Dein Journal und dein Logbuch bleiben privat. Nur du siehst sie, es sei denn, du teilst etwas ausdrücklich.</p></form>';
 	$h .= '<p class="mxk-small"><a href="' . esc_url( function_exists( 'mxk_login_url_for' ) ? mxk_login_url_for( $pid ) : wp_login_url() ) . '">Schon ein Konto? Einloggen</a></p></div></div></section>';
-	// 10. Mentor Portal ganz unten
-	$h .= function_exists( 'mxnw_portal_html' ) ? mxnw_portal_html() : '';
 	// Handy: schmale Leiste unten, verschwindet am Formular
 	$h .= '</div><div class="mxlp-pad"></div><div class="mxlp-bar" id="mxlp-bar"><a href="#anmelden">Kostenlos dabei sein</a></div><script>(function(){var b=document.getElementById("mxlp-bar"),f=document.getElementById("anmelden"),k=document.querySelector(".mxg-cta");if(!b||!f||!("IntersectionObserver"in window))return;var s={a:false,c:false};function u(){b.classList.toggle("weg",s.a||s.c)}new IntersectionObserver(function(e){s.a=e[0].isIntersecting;u()}).observe(f);if(k)new IntersectionObserver(function(e){s.c=e[0].isIntersecting;u()}).observe(k)})();</script>';
 	return $h;
 }
+
+// Überschrift der Seite: "Community - BaseCamp" statt nur "Community" (Seitenüberschrift und Browser-Reiter)
+add_filter( 'the_title', function ( $t, $id = 0 ) {
+	if ( is_admin() || ! function_exists( 'mxco_page_id' ) || ! $id || (int) $id !== mxco_page_id() || ! in_the_loop() || ! is_main_query() ) { return $t; }
+	return 'Community' === trim( wp_strip_all_tags( (string) $t ) ) ? 'Community - BaseCamp' : $t;
+}, 10, 2 );
+add_filter( 'document_title_parts', function ( $p ) {
+	if ( function_exists( 'mxco_is_page' ) && mxco_is_page() && isset( $p['title'] ) && 'Community' === trim( (string) $p['title'] ) ) { $p['title'] = 'Community - BaseCamp'; }
+	return $p;
+} );
