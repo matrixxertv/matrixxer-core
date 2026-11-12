@@ -131,6 +131,8 @@ function mxln_zeitstrahl( $uid, $tag, $x, $g ) {
 		$o[] = array( 'k' => array( 'morgen' => '06:00', 'mittag' => '12:00', 'abend' => '18:00' )[ $sl ], 'z' => mb_strtolower( mxln_slots()[ $sl ][0] ), 'ic' => mxln_slots()[ $sl ][1], 't' => 'Check-in', 's' => implode( ' · ', $t ), 'u' => '', 'id' => '' );
 	}
 	foreach ( mxln_tb_tag( $tag, $x ) as $en ) { $o[] = array( 'k' => $en['z'] ?: '23:58', 'z' => $en['z'], 'ic' => $en['q'] ? '❓' : '📓', 't' => $en['q'] ? 'Frage des Tages' : 'Tagebuch', 's' => $en['sn'], 'u' => '', 'id' => $en['id'] ); }
+	$mit = array(); // Trigger, die zu einem Aspektwechsel gehören, stehen bei diesem Wechsel
+	foreach ( (array) ( $x['trig'] ?? array() ) as $t ) { if ( is_array( $t ) && ! empty( $t['aid'] ) ) { $mit[ (string) $t['aid'] ] = (string) ( $t['was'] ?? '' ); } }
 	foreach ( (array) ( $x['trig'] ?? array() ) as $t ) { if ( is_array( $t ) && empty( $t['aid'] ) ) { $z = preg_match( '/^\d{1,2}:\d{2}$/', (string) ( $t['z'] ?? '' ) ) ? str_pad( (string) $t['z'], 5, '0', STR_PAD_LEFT ) : ''; $o[] = array( 'k' => $z ?: '23:57', 'z' => $z, 'ic' => '⚡', 't' => 'Trigger', 's' => mxln_kurz( $t['was'] ?? '', 90 ), 'u' => $bo, 'id' => '' ); } }
 	if ( function_exists( 'mxtr_t' ) ) {
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT art, wann, text, eindruck, datum FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s ORDER BY id ASC', $uid, $tag ) ) as $r ) {
@@ -143,7 +145,7 @@ function mxln_zeitstrahl( $uid, $tag, $x, $g ) {
 		$st = function_exists( 'mxbo_start_heute' ) ? mxbo_start_heute( $uid ) : null; if ( is_array( $st ) && '' !== (string) ( $st['w'] ?? '' ) ) { $z = wp_date( 'H:i', (int) ( $st['ts'] ?? 0 ) ); $o[] = array( 'k' => $z, 'z' => $z, 'ic' => '🎭', 't' => 'Start-Aspekt', 's' => (string) $st['w'], 'u' => $bo, 'id' => '' ); }
 		foreach ( (array) mxbo_alle( $uid ) as $b ) {
 			if ( ! is_array( $b ) || mxbo_tag( (int) ( $b['ts'] ?? 0 ) ) !== $tag ) { continue; } $k = (string) ( $b['k'] ?? '' ); $z = wp_date( 'H:i', (int) $b['ts'] );
-			if ( 'a' === $k ) { $o[] = array( 'k' => $z, 'z' => $z, 'ic' => 'ausgeloest' === ( $b['art'] ?? '' ) ? '⚡' : '🎭', 't' => 'Aspektwechsel', 's' => (string) ( $b['w'] ?? '' ), 'u' => $bo, 'id' => '' ); }
+			if ( 'a' === $k ) { $tw = $mit[ (string) ( $b['id'] ?? '' ) ] ?? null; $o[] = array( 'k' => $z, 'z' => $z, 'ic' => null !== $tw || 'ausgeloest' === ( $b['art'] ?? '' ) ? '⚡' : '🎭', 't' => null !== $tw ? 'Trigger' : 'Aspektwechsel', 's' => null !== $tw && '' !== $tw ? mxln_kurz( $tw, 70 ) . ' → ' . (string) ( $b['w'] ?? '' ) : (string) ( $b['w'] ?? '' ), 'u' => $bo, 'id' => '' ); }
 			elseif ( 's' === $k || 't' === $k ) { $o[] = array( 'k' => $z, 'z' => $z, 'ic' => 's' === $k ? '🔀' : '✨', 't' => 's' === $k ? 'Reality Switch' : 'Traumzeichen im Alltag', 's' => mxln_kurz( trim( (string) ( $b['w'] ?? '' ) . ' ' . (string) ( $b['t'] ?? '' ) ), 90 ), 'u' => $bo, 'id' => '' ); }
 		}
 	}
@@ -249,6 +251,12 @@ function mxln_tb_aendern( $d, $id, $tx, $loeschen ) {
 	} );
 	return $da;
 }
+// Frage des Tages beantworten (oder die Antwort von heute ändern); auch von der Abend-Runde genutzt
+function mxln_save_frage( $uid, $tag, $tx ) {
+	if ( '' === (string) $tx ) { return 'Bitte schreib zuerst etwas.'; } $h = mxln_heute( $uid )['frage'];
+	if ( '' !== $h['id'] ) { mxln_tb_aendern( $tag, $h['id'], $tx, false ); return ''; }
+	return '' === mxln_tb_neu( $tag, '❓ ' . $h['q'] . "\n" . $tx ) ? 'Für heute sind es genug Einträge.' : '';
+}
 add_action( 'wp_ajax_mxln', function () {
 	check_ajax_referer( 'mxln', 'n' ); $uid = get_current_user_id();
 	if ( ! $uid || ! mxln_ok() ) { wp_send_json_error( 'Diese Ansicht ist gerade nicht verfügbar.' ); }
@@ -266,8 +274,7 @@ add_action( 'wp_ajax_mxln', function () {
 		if ( '' === $d || '' === $id ) { wp_send_json_error( 'Der Eintrag wurde nicht gefunden.' ); } if ( 'tbe' === $o && '' === $tx ) { wp_send_json_error( 'Bitte schreib zuerst etwas.' ); }
 		if ( ! mxln_tb_aendern( $d, $id, $tx, 'tbd' === $o ) ) { wp_send_json_error( 'Der Eintrag wurde nicht gefunden.' ); }
 	} elseif ( 'frage' === $o ) {
-		$tx = mxln_text( 'tx', 5000 ); if ( '' === $tx ) { wp_send_json_error( 'Bitte schreib zuerst etwas.' ); } $h = mxln_heute( $uid )['frage'];
-		if ( '' !== $h['id'] ) { mxln_tb_aendern( $tag, $h['id'], $tx, false ); } else { if ( '' === mxln_tb_neu( $tag, '❓ ' . $h['q'] . "\n" . $tx ) ) { wp_send_json_error( 'Für heute sind es genug Einträge.' ); } }
+		$f = mxln_save_frage( $uid, $tag, mxln_text( 'tx', 5000 ) ); if ( '' !== $f ) { wp_send_json_error( $f ); }
 	} elseif ( 'xneu' === $o ) {
 		$t = mxln_len( trim( sanitize_text_field( wp_unslash( $_POST['t'] ?? '' ) ) ), 80 ); $was = sanitize_key( wp_unslash( $_POST['was'] ?? '' ) ); $tage = (int) ( $_POST['tage'] ?? 7 );
 		if ( '' === $t ) { wp_send_json_error( 'Bitte tippe an oder schreib auf, was du ausprobierst.' ); } if ( ! isset( mxln_experiment_was()[ $was ] ) ) { $was = 'st'; } if ( ! in_array( $tage, array( 7, 14, 21 ), true ) ) { $tage = 7; }
