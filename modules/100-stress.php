@@ -2660,7 +2660,7 @@ function mxst_gast_ergebnis( $f, $pp ) {
 }
 
 function mxst_gast_html() {
-	return mxst_css() . mxst_bild_css() . '<div id="mxst" data-g="1" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"><div id="mxst-in">' . mxst_intro_html() . mxst_form_html() . '</div></div>' . mxst_js();
+	return '<div id="ruhepol-check" style="scroll-margin-top:100px"></div>' . mxst_css() . mxst_bild_css() . '<div id="mxst" data-g="1" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"><div id="mxst-in">' . mxst_intro_html() . mxst_form_html() . '</div></div>' . mxst_js();
 }
 add_shortcode( 'mx_ruhepol_check', function () {
 	if ( is_user_logged_in() && mxst_voll() ) {
