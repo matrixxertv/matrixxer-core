@@ -201,7 +201,7 @@ if ( $fp ) {
 	pruefe( ! empty( $r0['success'] ), 'Vorschau: Plan konnte nicht erstellt werden' );
 	pruefe( ! empty( $d0['vorschau'] ), 'Vorschau: Markierung fehlt' );
 	$hv = (string) ( $r0['data']['html'] ?? '' );
-	pruefe( false !== strpos( $hv, 'Ruhepol freischalten' ), 'Vorschau: Kaufen-Button fehlt' );
+	pruefe( false !== strpos( $hv, 'Ruhepol kaufen' ), 'Vorschau: Kaufen-Button fehlt' );
 	pruefe( false !== strpos( $hv, 'Notbremse' ), 'Vorschau: Notbremse fehlt' );
 	pruefe( false === strpos( $hv, 'data-a="done"' ), 'Vorschau: Abhaken darf nicht sichtbar sein' );
 	foreach ( array( 'done', 'pm', 'panel', 'wk' ) as $aktion ) {
@@ -264,7 +264,7 @@ $_POST = array( 'bereiche' => $bk, 'p' => array( 2, 3, 1, 2, 3 ), $kk => array( 
 $gr = mxst_f_lesen();
 pruefe( ! is_wp_error( $gr ) && 5 === count( $gr[1] ), 'Gast-Check: Antworten werden nicht gelesen' );
 $gh = mxst_gast_ergebnis( $gr[0], $gr[1] );
-pruefe( false !== strpos( $gh, 'digistore24.com/product/575545' ) && false !== strpos( $gh, 'Ruhepol starten' ), 'Gast-Check: Kauf-Button fehlt' );
+pruefe( false !== strpos( $gh, 'digistore24.com/product/575545' ) && false !== strpos( $gh, 'Ruhepol kaufen' ), 'Gast-Check: Kauf-Button fehlt' );
 pruefe( false !== strpos( $gh, 'Ruhepol-Wert' ), 'Gast-Check: Ruhepol-Wert fehlt' );
 $_POST = array( 'bereiche' => array( $bk[0] ), 'p' => array( 1, 1, 1, 1, 1 ) );
 $g1 = mxst_f_lesen();

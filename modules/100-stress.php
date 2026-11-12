@@ -2359,31 +2359,7 @@ function mxst_nachziehen( $uid, $d ) {
 
 // Vorschau für Mitglieder ohne Mentor Portal: Ergebnis, Ziel, erster Tag, Rest gesperrt, Kaufen-Button, Notbremse frei
 function mxst_vorschau_html( $uid, $d ) {
-	$p = (array) $d['plan'];
-	$B = mxsb_bereiche();
-	$W = mxsb_wochen()[0];
-	$h = '<div class="mxst-card mxst-hero"><h3>🧘 Dein Ruhepol-Plan ist bereit</h3><p style="margin:0 0 8px;font-size:16px"><b>' . esc_html( (string) ( $p['ziel'] ?? '' ) ) . '</b></p><div style="display:flex;flex-wrap:wrap;gap:6px">';
-	foreach ( (array) ( $p['areas'] ?? array() ) as $bk ) {
-		if ( isset( $B[ $bk ] ) ) {
-			$h .= '<span style="background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:14px">' . esc_html( $B[ $bk ][1] . ' ' . $B[ $bk ][0] ) . '</span>';
-		}
-	}
-	$h .= '</div></div>' . mxst_wert_html( $d );
-	$z = mxst_zeilen( $uid, $d, (string) ( $d['start_d'] ?? mxst_heute() ) );
-	$bn = array( 'm' => '🌅 Morgens', 't' => '☀️ Tagsüber', 'a' => '🌙 Abends' );
-	$h .= '<div class="mxst-card"><h3>Woche 1 · ' . esc_html( $W[0] ) . '</h3><p class="mxst-m2" style="margin:-4px 0 8px">' . esc_html( $W[1] ) . '</p><p style="margin:0 0 6px"><b>So sieht dein erster Tag aus:</b></p>';
-	foreach ( $bn as $b => $nm ) {
-		if ( empty( $z['bl'][ $b ] ) ) {
-			continue;
-		}
-		$h .= '<p style="margin:8px 0 2px"><b>' . $nm . '</b></p><ul style="margin:0 0 0 18px;padding:0;line-height:1.5">';
-		foreach ( $z['bl'][ $b ] as $r ) {
-			$h .= '<li>' . esc_html( (string) $r['ex'][1] ) . '</li>';
-		}
-		$h .= '</ul>';
-	}
-	$h .= '</div>';
-	$h .= '<div class="mxst-card"><h3>🔒 Das steckt im ganzen Ruhepol</h3><ul style="margin:0 0 12px 18px;padding:0;line-height:1.6"><li>Alle 4 Wochen, Tag für Tag, mit Abhaken</li><li>Atem-Wochenplan und Atemtraining</li><li>Werkzeugkasten mit allen Übungen</li><li>Wochen-Check, Verlauf und automatische Anpassung deines Plans</li></ul><a class="mxst-btn" style="text-decoration:none" href="' . esc_url( mxst_kauf_url() ) . '">🔓 Ruhepol freischalten</a><p style="margin:10px 0 0;font-size:13px;opacity:.8;text-align:center">Ruhepol – dein Nervensystem-Reset<br>6,90 € im Monat oder 59,90 € im Jahr · 3 Tage kostenlos testen</p></div>';
+	$h = mxst_gast_ergebnis( (array) ( $d['f'] ?? array() ), (array) ( $d['wk'][0]['p'] ?? array() ) );
 	$h .= '<div class="mxst-card"><h3>🆘 Notbremse: wenn es gerade zu viel ist</h3>';
 	foreach ( mxsb_notbremse() as $n ) {
 		$h .= '<div class="mxst-nbk"><b>' . esc_html( $n[0] ) . ' · ' . esc_html( $n[1] ) . '</b><ol style="margin:6px 0 6px 20px;padding:0;line-height:1.45">';
@@ -2596,22 +2572,89 @@ function mxst_f_lesen() { // Check-Antworten aus $_POST: array( $f, $pp ) oder W
 }
 
 // Gast-Check für die Produktseite: ohne Anmeldung, nichts wird gespeichert, am Ende geht es zum Kauf (Digistore)
+// Belastung je Gruppe (0 bis 100, hoch = mehr Belastung) aus den Körper-Fragen und dem Stress-Fragebogen
+function mxst_gruppen( $f, $pp ) {
+	$gr = array(
+		'k' => array( '🫀 Körper', array( 'ku_unruhe', 'ku_atem', 'ku_nacken', 'ku_reiz', 'ku_haltung', 'ku_zucken', 'ku_kitzel', 'ku_herz', 'ku_bauch', 'ku_schmerz', 'ku_wo' ) ),
+		'g' => array( '🧠 Kopf und Gefühle', array( 'ku_kopf', 'ku_gefuehl', 'ku_angst', 'ku_ueber' ) ),
+		'e' => array( '🌙 Erholung und Energie', array( 'ku_muede', 'ku_schlaf', 'ku_krank' ) ),
+	);
+	$mx = mxsb_koerper_max();
+	$Q = mxsb_koerper_fragen();
+	$o = array();
+	foreach ( $gr as $g => $x ) {
+		$ist = 0;
+		$soll = 0;
+		foreach ( $x[1] as $k ) {
+			$a = (array) ( $f[ $k ] ?? array() );
+			if ( ! $a || ! isset( $Q[ $k ] ) ) {
+				continue;
+			}
+			$pk = 0;
+			foreach ( $a as $v ) {
+				$pk += (int) ( $Q[ $k ][4][ $v ] ?? 0 );
+			}
+			$ist += min( $mx[ $k ] ?? 3, $pk );
+			$soll += $mx[ $k ] ?? 3;
+		}
+		$v = $soll ? $ist / $soll : null;
+		if ( 'g' === $g && $pp ) {
+			$ps = mxst_pss_wert( $pp ) / 20;
+			$v = null === $v ? $ps : ( $v + $ps ) / 2;
+		}
+		if ( null !== $v ) {
+			$o[ $g ] = array( $x[0], (int) round( 100 * max( 0, min( 1, $v ) ) ) );
+		}
+	}
+
+	return $o;
+}
+
+function mxst_balken_html( $name, $v, $rechts = '' ) {
+	$c = $v >= 60 ? '#c2255c' : ( $v >= 35 ? '#b8891c' : '#1a7a3d' );
+	$t = $v >= 60 ? 'hoch' : ( $v >= 35 ? 'mittel' : 'niedrig' );
+
+	return '<div style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:8px;margin:0 0 4px"><b>' . esc_html( $name ) . '</b><span style="color:' . $c . ';font-weight:700">' . esc_html( '' !== $rechts ? $rechts : $t ) . '</span></div><div style="height:10px;border-radius:999px;background:rgba(124,77,255,.14);overflow:hidden"><div style="height:100%;width:' . max( 4, (int) $v ) . '%;background:' . $c . ';border-radius:999px"></div></div></div>';
+}
+
+// Gast-Check: ausführliche Auswertung und Plan-Vorschau, nichts wird gespeichert; am Ende geht es zum Kauf (Digistore)
 function mxst_gast_ergebnis( $f, $pp ) {
 	$B = mxsb_bereiche();
 	$plan = mxst_plan_bauen( $f, '' );
 	$kauf = esc_url( mxst_kauf_url() );
-	$h = '<div class="mxst-card mxst-hero"><h3>🧘 Dein Ruhepol-Ergebnis</h3><p style="margin:0 0 8px;font-size:16px"><b>' . esc_html( (string) ( $plan['ziel'] ?? '' ) ) . '</b></p><div style="display:flex;flex-wrap:wrap;gap:6px">';
-	foreach ( (array) ( $plan['areas'] ?? array() ) as $bk ) {
-		if ( isset( $B[ $bk ] ) ) {
-			$h .= '<span style="background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:14px">' . esc_html( $B[ $bk ][1] . ' ' . $B[ $bk ][0] ) . '</span>';
-		}
-	}
-	$h .= '</div></div>';
 	$w = mxst_wert( $f, $pp );
+	$h = '';
 	if ( null !== $w ) {
 		$h .= mxst_wert_html( array( 'wert' => $w ) );
+		$deut = $w >= 70 ? 'Dein Nervensystem findet schon gut in die Ruhe. Mit Ruhepol festigst du das und bleibst auch unter Druck gelassen.' : ( $w >= 40 ? 'Dein Nervensystem steht öfter unter Strom, als dir guttut. Das ist bei Dauerstress normal und lässt sich mit kleinen Übungen jeden Tag verändern.' : 'Dein Nervensystem läuft gerade im Daueralarm. Dein Körper braucht jetzt vor allem Regeneration und Erholung, in kleinen Schritten, die zu deinem Alltag passen.' );
+		$h .= '<div class="mxst-card"><p style="margin:0">' . esc_html( $deut ) . '</p><p class="mxst-m2" style="margin:8px 0 0">Eine Orientierung aus deinen Antworten, keine medizinische Messung.</p></div>';
 	}
-	$h .= '<div class="mxst-card"><h3>🔒 Dein persönlicher Plan wartet auf dich</h3><ul style="margin:0 0 12px 18px;padding:0;line-height:1.6"><li>4 Wochen, Tag für Tag, passend zu deinem Ergebnis</li><li>Atemübungen, Bewegung, Sätze und Nervensystem-Übungen</li><li>Werkzeugkasten, Notbremse, Wochen-Check und Verlauf</li></ul><a class="mxst-btn" style="display:block;text-align:center;text-decoration:none" href="' . $kauf . '">Ruhepol starten ›</a><p class="mxst-m2" style="margin:8px 0 0;text-align:center">Dein Plan wird mit deinem Kauf für dich erstellt.</p></div>';
+	$gr = mxst_gruppen( $f, $pp );
+	if ( $gr ) {
+		$h .= '<div class="mxst-card"><h3>Woher dein Stress kommt</h3>';
+		foreach ( $gr as $x ) {
+			$h .= mxst_balken_html( $x[0], $x[1] );
+		}
+		$h .= '</div>';
+	}
+	$bl = '';
+	foreach ( (array) ( $plan['areas'] ?? array() ) as $bk ) {
+		if ( isset( $B[ $bk ] ) ) {
+			$bl .= mxst_balken_html( $B[ $bk ][1] . ' ' . $B[ $bk ][0], (int) round( 10 * (int) ( $f[ 'r_' . $bk ] ?? 5 ) ), (int) ( $f[ 'r_' . $bk ] ?? 5 ) . ' von 10' );
+		}
+	}
+	if ( '' !== $bl ) {
+		$h .= '<div class="mxst-card"><h3>Was dich im Alltag belastet</h3>' . $bl . '</div>';
+	}
+	// Plan-Vorschau: Woche 1 mit erstem Tag, Wochen 2 bis 4 als Überblick
+	$W = mxsb_wochen();
+	$h .= '<div class="mxst-card"><h3>Dein 4-Wochen-Plan</h3><p class="mxst-m2" style="margin:-4px 0 10px">' . esc_html( (string) ( $plan['ziel'] ?? '' ) ) . '</p>';
+	$h .= '<div style="border:2px solid #7c4dff;border-radius:14px;padding:12px;margin:0 0 10px"><b>Woche 1 · ' . esc_html( $W[0][0] ) . '</b><br><span class="mxst-m2">' . esc_html( $W[0][1] ) . '</span><ul style="margin:10px 0 0 18px;padding:0;line-height:1.6"><li>🌬 Jeden Tag eine kurze Atemübung</li><li>⚡ Powermoves für deinen Körper</li><li>💬 Dein Satz für heute</li><li>🎯 Wochenaufgabe: ' . esc_html( $W[0][2] ) . '</li></ul></div>';
+	for ( $i = 1; $i < 4; $i++ ) {
+		$h .= '<div style="border:1px dashed rgba(124,77,255,.5);border-radius:14px;padding:10px 12px;margin:0 0 8px;display:flex;gap:10px;align-items:center"><span style="font-size:20px">🔒</span><div><b>Woche ' . ( $i + 1 ) . ' · ' . esc_html( $W[ $i ][0] ) . '</b><br><span class="mxst-m2">' . esc_html( $W[ $i ][1] ) . '</span></div></div>';
+	}
+	$h .= '</div>';
+	$h .= '<div class="mxst-card"><h3>Das steckt im ganzen Ruhepol</h3><ul style="margin:0 0 12px 18px;padding:0;line-height:1.6"><li>Jeden Tag deine Übungen zum Abhaken, 4 Wochen lang</li><li>Rund 300 Übungen, Atemtraining und Notbremse</li><li>Wochen-Check, Verlauf und jeden Monat ein neuer Plan</li></ul><a class="mxst-btn" style="text-decoration:none" href="' . $kauf . '">Ruhepol kaufen</a><p class="mxst-m2" style="margin:8px 0 0;text-align:center">6,90 € pro Monat oder 59,90 € pro Jahr. Die ersten 3 Tage kostenlos.</p></div>';
 
 	return $h;
 }
