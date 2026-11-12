@@ -61,6 +61,7 @@ function mxgast_css() {
 .mxg .mxg-mid{text-align:center;margin:28px 0 0}
 /* Bereiche mit Vorschau */
 .mxg-feat{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(22px,3.4vw,40px)}
+.mxg-feat.mxg-start{grid-template-columns:minmax(0,430px) minmax(0,1fr)}.mxg-feat.mxg-solo{grid-template-columns:minmax(0,1fr)}
 .mxg-feat.rev{grid-template-columns:minmax(0,1fr) minmax(0,300px)}
 .mxg-feat.rev .mxg-ph{order:2}
 .mxg-feat h2{font-size:clamp(26px,3.4vw,38px)!important}
@@ -130,7 +131,7 @@ function mxgast_css() {
 /* Alles auf einen Blick */
 .mxg-g4s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .mxg-sm{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:16px;background:#fff;border:1px solid #d9cffa;color:#14112b}
-.mxg-sm i{flex:none;font-style:normal;font-size:24px;line-height:1}.mxg-sm b{display:block;font-size:14px;line-height:1.2;color:#1a1048!important}.mxg-sm span{display:block;margin-top:2px;font-size:12px;line-height:1.3;color:#4a4378!important}
+.mxg-sm i{flex:none;font-style:normal;font-size:24px;line-height:1}.mxg-sm{min-width:0}.mxg-sm>div{min-width:0}.mxg-sm span{overflow-wrap:anywhere}.mxg-sm b em{display:inline-block;white-space:nowrap}.mxg-sm b{display:block;font-size:14px;line-height:1.2;color:#1a1048!important;overflow-wrap:anywhere;hyphens:auto}.mxg-sm span{display:block;margin-top:2px;font-size:12px;line-height:1.3;color:#4a4378!important}
 .mxg-sm b em{margin-left:6px;padding:1px 7px;border-radius:999px;background:#fdeccb;color:#7a4a00!important;font-style:normal;font-size:10.5px;font-weight:800}
 .mxg-anm{margin:26px 0 0;padding:clamp(22px,4vw,44px);border-radius:30px;background:linear-gradient(150deg,#241257,#120c2e);border:2px solid rgba(243,210,122,.65);color:#fff}
 .mxg-anm h2{font-size:clamp(26px,3.6vw,38px)!important;color:#fff!important}
@@ -139,7 +140,7 @@ function mxgast_css() {
 .mxg-anm .mxlp-priv{background:rgba(255,255,255,.1);color:#fff!important}
 .mxg-anm .vs{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,4vw,48px);align-items:start}
 .mxg-anm ul{margin:0 0 1em;padding:0;list-style:none}.mxg-anm li{display:flex;gap:10px;margin:0 0 9px;color:#e4defa!important}.mxg-anm li:before{content:"\2713";flex:none;width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,#7c4dff,#4d7cff);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
-@media(max-width:900px){.mxg-hero{grid-template-columns:minmax(0,1fr)}.mxg-hero>*{min-width:0}.mxg-hero .tx{text-align:center}.mxg-hero .su{margin-left:auto;margin-right:auto}.mxg-von{margin-left:auto;margin-right:auto;text-align:left}.mxg-g4,.mxg-g4s{grid-template-columns:repeat(2,minmax(0,1fr))}.mxg-feat,.mxg-feat.rev{grid-template-columns:1fr}.mxg-feat.rev .mxg-ph{order:0}.mxg-nu{grid-template-columns:minmax(0,1fr)}.mxg-nu .mxg-ph{order:-1}.mxg-pd{grid-template-columns:minmax(0,1fr)}.mxg-feat .tx{text-align:center}.mxg-feat .tx p{margin-left:auto;margin-right:auto}.mxg-feat .ch{justify-content:center}.mxg-anm .vs{grid-template-columns:1fr}}
+@media(max-width:900px){.mxg-hero{grid-template-columns:minmax(0,1fr)}.mxg-hero>*{min-width:0}.mxg-hero .tx{text-align:center}.mxg-hero .su{margin-left:auto;margin-right:auto}.mxg-von{margin-left:auto;margin-right:auto;text-align:left}.mxg-g4,.mxg-g4s{grid-template-columns:repeat(2,minmax(0,1fr))}.mxg-feat,.mxg-feat.rev,.mxg-feat.mxg-start{grid-template-columns:minmax(0,1fr)}.mxg-feat.rev .mxg-ph{order:0}.mxg-nu{grid-template-columns:minmax(0,1fr)}.mxg-nu .mxg-ph{order:-1}.mxg-pd{grid-template-columns:minmax(0,1fr)}.mxg-feat .tx{text-align:center}.mxg-feat .tx p{margin-left:auto;margin-right:auto}.mxg-feat .ch{justify-content:center}.mxg-anm .vs{grid-template-columns:1fr}}
 @media(max-width:560px){.mxg-sec{border-radius:22px}.mxg-cta{display:block;text-align:center;padding:15px 18px;font-size:18px}.mxg-wk{grid-template-columns:1fr}.mxg-nf{grid-template-columns:minmax(0,1fr)}.mxg-tl li{flex-basis:78%}.mxg-gift{padding:16px 14px}.mxg-gift i{width:44px;height:44px;font-size:24px}.mxg-gift b{font-size:15.5px}.mxg-gift span{font-size:13px}.mxg-orb{--s:min(340px,78vw)}}
 @media(prefers-reduced-motion:reduce){.mxg-ring,.mxg-pi,.mxg-ball{animation:none}}
 CSS;
@@ -199,7 +200,7 @@ function mxgast_html( $weeks ) {
 		. '<a class="mxg-cta" href="#anmelden">Kostenlos dabei sein</a>'
 		. '<p class="fr">Danach sofort freigeschaltet: <b>Seminar „Was ist die Matrix“, Light Reset, ChangeNow und Mediathek.</b></p>'
 		. '<div class="mxg-von"><img src="' . esc_url( home_url( '/wp-content/uploads/2024/03/barnsteine4_v1.jpg' ) ) . '" alt="Nicki und Jonathan von der Matrixxer Academy" width="46" height="46" loading="lazy" decoding="async"><span><b>Nicki &amp; Jonathan laden dich ein.</b><br>Seit über 20 Jahren in der Bewusstseinsforschung, gemeinsam.</span></div></div>'
-		. ( defined( 'MXC_FILE' ) && file_exists( dirname( MXC_FILE ) . '/img/basecamp-orbit.jpg' ) ? '<img class="mxg-oi" src="' . esc_url( plugins_url( 'img/basecamp-orbit.jpg', MXC_FILE ) ) . '" alt="So sieht die Startseite im BaseCamp aus: die Bereiche kreisen um deine Aufgaben für heute" width="920" height="1005" decoding="async">' : mxgast_orbit() ) . '</section>';
+		. mxgast_orbit() . '</section>';
 	// 2. Entdecken: die vier kostenlosen Angebote
 	$h .= '<section class="mxg-sec mxg-light" id="entdecken"><div class="mxg-head"><span class="mxg-ey">Entdecken</span><h2>Sofort nach der Anmeldung für dich freigeschaltet</h2><p>Vier kostenlose Angebote warten im BaseCamp unter „Entdecken“. Ohne Kauf, ohne Umweg über andere Seiten.</p></div><div class="mxg-g4">';
 	foreach ( array( array( '🎓', 'Seminar „Was ist die Matrix“', 'Ca. 8,5 Stunden Grundlagen zu Matrix, Starseeds, Erwachen und Dissoziation.' ), array( '🌟', 'Light Reset', 'Kostenlose Transmission von FLUX zur sanften Rückverbindung mit deinem inneren Licht.' ), array( '✨', 'ChangeNow', 'Kostenlose Energie-Essenz von FLUX für tägliche Impulse und Veränderung.' ), array( '🎬', 'Mediathek', 'Kongress, Interviews, Live-Meetings, Frequenzen und binaurale Beats.' ) ) as $x ) {
@@ -249,8 +250,9 @@ function mxgast_html( $weeks ) {
 		. '<div class="mxg-pc"><span class="tag">Im BaseCamp · kostenpflichtig</span><i class="ic">🧘</i><h3>Ruhepol: dein Nervensystem-Reset</h3><p>Raus aus dem Überlebensmodus, in vier Wochen und in deinem Tempo.</p><ul><li>Stress-Check mit deinem Ruhepol-Wert</li><li>Persönlicher 4-Wochen-Plan mit Übungen für jeden Tag</li><li>Werkzeugkasten mit über 100 Übungen und Atemtraining</li><li>Check und Notbremse kannst du kostenlos ausprobieren</li></ul><a class="go" href="' . esc_url( $ru ) . '">Mehr zu Ruhepol</a></div>'
 		. '<div class="mxg-pc"><span class="tag">Im BaseCamp · kostenpflichtig</span><i class="ic">💬</i><h3>Tiefengespräch</h3><p>Wenn dich etwas triggert, verarbeitest du es sofort, statt es mit dir herumzutragen.</p><ul><li>Geführtes Gespräch im Beobachter, Schritt für Schritt</li><li>Vom Aspekt über den Trigger bis zum Glaubenssatz</li><li>Alles wird an den richtigen Stellen festgehalten</li><li>Erstellt von Nicki &amp; Jonathan aus ihrem Wissen, die KI führt das Gespräch</li></ul><a class="go" href="' . esc_url( home_url( '/produkt/matrixxer-portal-spirituelle-entwicklung/' ) ) . '">Mehr im Mentor Portal</a></div>'
 		. '</div>' . ( function_exists( 'mxnw_portal_html' ) ? mxnw_portal_html() : '' ) . '</section>';
-	// 6. Die App (die alten Bildschirmfotos sind entfernt, sie zeigten einen früheren Stand)
-	$h .= '<section class="mxg-sec mxg-dark" style="text-align:center"><h2>Das BaseCamp als App</h2><p style="color:#d6cef5!important;max-width:620px;margin:0 auto 18px">Hol dir die Matrixxer App aufs Handy und hab dein BaseCamp immer dabei. Alles läuft genauso im Browser am Handy und am Computer.</p><a class="mxg-cta" href="https://matrixxer.com/matrixxer-mobile-app/">&#128242; Matrixxer App herunterladen</a></section>';
+	// 6. Echte Startseite (Bildschirmfoto) und die App
+	$oi = defined( 'MXC_FILE' ) && file_exists( dirname( MXC_FILE ) . '/img/basecamp-orbit.jpg' ) ? '<img class="mxg-oi" loading="lazy" src="' . esc_url( plugins_url( 'img/basecamp-orbit.jpg', MXC_FILE ) ) . '" alt="So sieht die Startseite im BaseCamp aus: die Bereiche kreisen um deine Aufgaben für heute" width="920" height="1004" decoding="async">' : '';
+	$h .= '<section class="mxg-sec mxg-dark mxg-feat' . ( $oi ? ' mxg-start' : ' mxg-solo' ) . '">' . $oi . '<div class="tx"><span class="nr">Deine Startseite</span><h2>So sieht dein BaseCamp aus</h2><p>Alle Bereiche kreisen um deinen Tag. Ein Tipp in die Mitte und du siehst, was heute ansteht. Im Browser am Computer, am Handy und in der App.</p><p style="margin:0"><a class="mxg-cta" href="https://matrixxer.com/matrixxer-mobile-app/">&#128242; Matrixxer App herunterladen</a></p></div></section>';
 	// 7. Geschenke
 	$h .= function_exists( 'mxcx_banner_html' ) ? mxcx_banner_html() : '';
 	// 8. Fragen und Antworten
