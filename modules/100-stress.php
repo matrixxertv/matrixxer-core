@@ -2500,7 +2500,7 @@ function mxst_js() {
  function put(h,inv){inv=inv||[];var o=snap(),y=window.pageYOffset,keep={};["nv","sp"].forEach(function(k){var e=R.querySelector(".mxst-kp[data-p=\""+k+"\"]");if(e&&!e.getAttribute("data-lazy")&&inv.indexOf(k)<0)keep[k]=e});I.innerHTML=h;for(var k in keep){var ph=R.querySelector(".mxst-kp[data-p=\""+k+"\"]");if(ph)ph.replaceWith(keep[k])}o.p.forEach(function(k){var e=R.querySelector(".mxst-kp[data-p=\""+k+"\"]");if(e&&!e.getAttribute("data-lazy")){e.hidden=false;var bt=R.querySelector(".mxst-kach button[data-t=\""+k+"\"]");if(bt)bt.classList.add("on")}});var ds=dl();ds.forEach(function(x){x.open=false});o.d.forEach(function(i){if(ds[i])ds[i].open=true});fok();document.documentElement.style.overflow="";window.scrollTo(0,y);inv.forEach(function(k){if(o.p.indexOf(k)>=0){var bt=R.querySelector(".mxst-kach button[data-t=\""+k+"\"]");if(bt)bt.click()}})}
  function ax(f,cb,bt){Q=Q.then(function(){return ax2(f,cb,bt)})}
  function ax2(f,cb,bt){return new Promise(function(res){ax3(f,function(d){try{cb(d)}finally{res()}},bt,res)})}
- function ax3(f,cb,bt,fail){var x=new FormData();for(var k in f){if(!f.hasOwnProperty(k))continue;if(Array.isArray(f[k])){f[k].forEach(function(v){x.append(k+"[]",v)})}else x.append(k,f[k])}x.append("action","mxst");x.append("_ajax_nonce",R.getAttribute("data-n"));if(bt)bt.disabled=true;
+ function ax3(f,cb,bt,fail){var x=new FormData();for(var k in f){if(!f.hasOwnProperty(k))continue;if(Array.isArray(f[k])){f[k].forEach(function(v){x.append(k+"[]",v)})}else x.append(k,f[k])}if(R.getAttribute("data-g")){x.append("action","mxst_gast")}else{x.append("action","mxst");x.append("_ajax_nonce",R.getAttribute("data-n"))}if(bt)bt.disabled=true;
 fetch(R.getAttribute("data-u"),{method:"POST",body:x,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}if(!j||!j.success){msg((j&&j.data)||"Das hat nicht geklappt. Bitte noch einmal.");if(FF){FF();FF=null}fail();return}FF=null;cb(j.data)}).catch(function(){if(bt){bt.disabled=false;if(bt.getAttribute("data-t0"))bt.textContent=bt.getAttribute("data-t0")}msg("Keine Verbindung. Bitte noch einmal.");if(FF){FF();FF=null}fail()})}
  var FF=null;
  function act(){var out=[];R.querySelectorAll("#mxst-form .mxst-q").forEach(function(p){var t=p.getAttribute("data-t"),b=p.getAttribute("data-b");if(t==="fo"){var r=sel.indexOf(b);if(r<0)return}out.push(p)});return out}
@@ -2555,6 +2555,96 @@ else if(a==="neu"){if(!sure){sure=1;b.textContent="Wirklich neu starten? Der alt
 HTML;
 }
 
+function mxst_f_lesen() { // Check-Antworten aus $_POST: array( $f, $pp ) oder WP_Error
+	$f = array();
+	$B = mxsb_bereiche();
+	$f['bereiche'] = array();
+	foreach ( (array) ( $_POST['bereiche'] ?? array() ) as $v ) {
+		$v = sanitize_key( wp_unslash( $v ) );
+		if ( isset( $B[ $v ] ) && ! in_array( $v, $f['bereiche'], true ) && count( $f['bereiche'] ) < 5 ) {
+			$f['bereiche'][] = $v;
+		}
+	}
+	if ( count( $f['bereiche'] ) < 3 ) {
+		return new WP_Error( 'mxst', 'Bitte wähle mindestens 3 Bereiche.' );
+	}
+	foreach ( $f['bereiche'] as $b ) {
+		$f[ 'r_' . $b ] = max( 1, min( 10, (int) ( $_POST[ 'r_' . $b ] ?? 5 ) ) );
+		$f[ 'fo_' . $b ] = array();
+		foreach ( (array) ( $_POST[ 'fo_' . $b ] ?? array() ) as $v ) {
+			$v = sanitize_text_field( wp_unslash( $v ) );
+			if ( isset( $B[ $b ][4][ $v ] ) ) {
+				$f[ 'fo_' . $b ][] = $v;
+			}
+		}
+	}
+	foreach ( mxst_fragen_alle() as $k => $q ) {
+		$f[ $k ] = array();
+		foreach ( (array) ( $_POST[ $k ] ?? array() ) as $v ) {
+			$v = sanitize_text_field( wp_unslash( $v ) );
+			if ( isset( $q[2][ $v ] ) && ( 'm' === $q[1] || ! $f[ $k ] ) ) {
+				$f[ $k ][] = $v;
+			}
+		}
+	}
+	$pp = mxst_pss_lesen();
+	if ( count( $pp ) < 5 ) {
+		return new WP_Error( 'mxst', 'Bitte beantworte alle 5 Fragen.' );
+	}
+
+	return array( $f, $pp );
+}
+
+// Gast-Check für die Produktseite: ohne Anmeldung, nichts wird gespeichert, am Ende geht es zum Kauf (Digistore)
+function mxst_gast_ergebnis( $f, $pp ) {
+	$B = mxsb_bereiche();
+	$plan = mxst_plan_bauen( $f, '' );
+	$kauf = esc_url( mxst_kauf_url() );
+	$h = '<div class="mxst-card mxst-hero"><h3>🧘 Dein Ruhepol-Ergebnis</h3><p style="margin:0 0 8px;font-size:16px"><b>' . esc_html( (string) ( $plan['ziel'] ?? '' ) ) . '</b></p><div style="display:flex;flex-wrap:wrap;gap:6px">';
+	foreach ( (array) ( $plan['areas'] ?? array() ) as $bk ) {
+		if ( isset( $B[ $bk ] ) ) {
+			$h .= '<span style="background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:14px">' . esc_html( $B[ $bk ][1] . ' ' . $B[ $bk ][0] ) . '</span>';
+		}
+	}
+	$h .= '</div></div>';
+	$w = mxst_wert( $f, $pp );
+	if ( null !== $w ) {
+		$h .= mxst_wert_html( array( 'wert' => $w ) );
+	}
+	$h .= '<div class="mxst-card"><h3>🔒 Dein persönlicher Plan wartet auf dich</h3><ul style="margin:0 0 12px 18px;padding:0;line-height:1.6"><li>4 Wochen, Tag für Tag, passend zu deinem Ergebnis</li><li>Atemübungen, Bewegung, Sätze und Nervensystem-Übungen</li><li>Werkzeugkasten, Notbremse, Wochen-Check und Verlauf</li></ul><a class="mxst-btn" style="display:block;text-align:center;text-decoration:none" href="' . $kauf . '">Ruhepol starten ›</a><p class="mxst-m2" style="margin:8px 0 0;text-align:center">Dein Plan wird mit deinem Kauf für dich erstellt.</p></div>';
+
+	return $h;
+}
+
+function mxst_gast_html() {
+	return mxst_css() . mxst_bild_css() . '<div id="mxst" data-g="1" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"><div id="mxst-in">' . mxst_intro_html() . mxst_form_html() . '</div></div>' . mxst_js();
+}
+add_shortcode( 'mx_ruhepol_check', function () {
+	if ( is_user_logged_in() && mxst_voll() ) {
+		return '<p><a href="' . esc_url( home_url( '/community/' ) ) . '">Zu deinem Ruhepol in der Community ›</a></p>';
+	}
+
+	return mxst_gast_html();
+} );
+add_action( 'wp_ajax_nopriv_mxst_gast', 'mxst_gast_ajax' );
+add_action( 'wp_ajax_mxst_gast', 'mxst_gast_ajax' );
+function mxst_gast_ajax() {
+	$k = 'mxst_g_' . md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) );
+	$n = (int) get_transient( $k );
+	if ( $n >= 30 ) {
+		wp_send_json_error( 'Bitte versuche es in einer Stunde noch einmal.' );
+	}
+	set_transient( $k, $n + 1, HOUR_IN_SECONDS );
+	if ( 'plan' !== sanitize_key( wp_unslash( $_POST['do'] ?? '' ) ) ) {
+		wp_send_json_error( 'Das gehört zum vollen Ruhepol.' );
+	}
+	$r = mxst_f_lesen();
+	if ( is_wp_error( $r ) ) {
+		wp_send_json_error( $r->get_error_message() );
+	}
+	wp_send_json_success( array( 'html' => mxst_gast_ergebnis( $r[0], $r[1] ), 'inv' => array() ) );
+}
+
 function mxst_html( $uid ) {
 	if ( ! mxst_sichtbar() ) {
 		return '';
@@ -2592,41 +2682,11 @@ add_action( 'wp_ajax_mxst', function () {
 		if ( $l && time() - $l < 2 * MINUTE_IN_SECONDS ) {
 			wp_send_json_error( 'Der Plan wird schon geschrieben. Bitte kurz warten.' );
 		}
-		$f = array();
-		$B = mxsb_bereiche();
-		$f['bereiche'] = array();
-		foreach ( (array) ( $_POST['bereiche'] ?? array() ) as $v ) {
-			$v = sanitize_key( wp_unslash( $v ) );
-			if ( isset( $B[ $v ] ) && ! in_array( $v, $f['bereiche'], true ) && count( $f['bereiche'] ) < 5 ) {
-				$f['bereiche'][] = $v;
-			}
+		$r = mxst_f_lesen();
+		if ( is_wp_error( $r ) ) {
+			wp_send_json_error( $r->get_error_message() );
 		}
-		if ( count( $f['bereiche'] ) < 3 ) {
-			wp_send_json_error( 'Bitte wähle mindestens 3 Bereiche.' );
-		}
-		foreach ( $f['bereiche'] as $b ) {
-			$f[ 'r_' . $b ] = max( 1, min( 10, (int) ( $_POST[ 'r_' . $b ] ?? 5 ) ) );
-			$f[ 'fo_' . $b ] = array();
-			foreach ( (array) ( $_POST[ 'fo_' . $b ] ?? array() ) as $v ) {
-				$v = sanitize_text_field( wp_unslash( $v ) );
-				if ( isset( $B[ $b ][4][ $v ] ) ) {
-					$f[ 'fo_' . $b ][] = $v;
-				}
-			}
-		}
-		foreach ( mxst_fragen_alle() as $k => $q ) {
-			$f[ $k ] = array();
-			foreach ( (array) ( $_POST[ $k ] ?? array() ) as $v ) {
-				$v = sanitize_text_field( wp_unslash( $v ) );
-				if ( isset( $q[2][ $v ] ) && ( 'm' === $q[1] || ! $f[ $k ] ) ) {
-					$f[ $k ][] = $v;
-				}
-			}
-		}
-		$pp = mxst_pss_lesen();
-		if ( count( $pp ) < 5 ) {
-			wp_send_json_error( 'Bitte beantworte alle 5 Fragen.' );
-		}
+		list( $f, $pp ) = $r;
 		update_user_meta( $uid, 'mxst_laeuft', time() );
 		$ziel = mxst_voll() ? mxst_ziel_ki( $f ) : ''; // Vorschau ohne KI: fester Zieltext, keine Kosten
 		$plan = mxst_plan_bauen( $f, $ziel );

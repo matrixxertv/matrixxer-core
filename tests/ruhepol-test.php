@@ -257,6 +257,20 @@ $stx = mxst_statistik( array( 'frei' => array( $g2 => array( 'n_seufzen' ) ), 'p
 pruefe( 3 === $stx['best'] && 2 === $stx['n']['a'] && 2 === $stx['n']['b'] && 2 === $stx['n']['m'], 'Fortschritt: längste Serie oder Übungszahlen stimmen nicht' );
 pruefe( false !== strpos( mxst_inner( 1 ), 'Längste Serie' ), 'Fortschritt: Serien-Karte fehlt' );
 
+// Gast-Check (Produktseite): Ergebnis ohne Anmeldung, Weg endet beim Kauf
+$bk = array_slice( array_keys( mxsb_bereiche() ), 0, 3 );
+$kq = mxsb_koerper_fragen(); $kk = key( $kq ); $kv = array_key_first( $kq[ $kk ][4] );
+$_POST = array( 'bereiche' => $bk, 'p' => array( 2, 3, 1, 2, 3 ), $kk => array( $kv ) );
+$gr = mxst_f_lesen();
+pruefe( ! is_wp_error( $gr ) && 5 === count( $gr[1] ), 'Gast-Check: Antworten werden nicht gelesen' );
+$gh = mxst_gast_ergebnis( $gr[0], $gr[1] );
+pruefe( false !== strpos( $gh, 'digistore24.com/product/575545' ) && false !== strpos( $gh, 'Ruhepol starten' ), 'Gast-Check: Kauf-Button fehlt' );
+pruefe( false !== strpos( $gh, 'Ruhepol-Wert' ), 'Gast-Check: Ruhepol-Wert fehlt' );
+$_POST = array( 'bereiche' => array( $bk[0] ), 'p' => array( 1, 1, 1, 1, 1 ) );
+pruefe( is_wp_error( mxst_f_lesen() ), 'Gast-Check: weniger als 3 Bereiche wurde akzeptiert' );
+pruefe( false !== strpos( mxst_gast_html(), 'data-g="1"' ) && false !== strpos( mxst_gast_html(), 'mxst-form' ), 'Gast-Check: Formular fehlt' );
+$_POST = array();
+
 if ( $fehler ) {
 	echo count( $fehler ) . " von $zahl Prüfungen fehlgeschlagen:\n - " . implode( "\n - ", array_unique( $fehler ) ) . "\n";
 	exit( 1 );

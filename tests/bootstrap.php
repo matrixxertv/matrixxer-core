@@ -49,6 +49,10 @@ function delete_option( $k ) { unset( $GLOBALS['MXT_OPT'][ $k ] ); return true; 
 // Haken (Hooks) einsammeln, damit Tests die Aktionen aufrufen können
 $GLOBALS['MXT_HOOKS'] = array();
 function add_action( $n, $cb, $p = 10, $a = 1 ) { $GLOBALS['MXT_HOOKS'][ $n ][] = $cb; }
+function add_shortcode( $n, $cb ) { $GLOBALS["MXT_SC"][ $n ] = $cb; }
+if ( ! class_exists( "WP_Error" ) ) { class WP_Error { public $m; function __construct( $c = "", $m = "" ) { $this->m = $m; } function get_error_message() { return $this->m; } } }
+if ( ! function_exists( "is_wp_error" ) ) { function is_wp_error( $x ) { return $x instanceof WP_Error; } }
+if ( ! function_exists( "get_transient" ) ) { function get_transient( $k ) { return $GLOBALS["MXT_TR"][ $k ] ?? false; } function set_transient( $k, $v, $t = 0 ) { $GLOBALS["MXT_TR"][ $k ] = $v; return true; } }
 function add_filter( $n, $cb, $p = 10, $a = 1 ) { $GLOBALS['MXT_HOOKS'][ $n ][] = $cb; }
 
 // Antworten an den Browser: wir fangen sie ab
