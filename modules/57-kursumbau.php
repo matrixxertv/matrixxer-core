@@ -350,7 +350,10 @@ add_action( 'init', function () {
 	$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Mediathek', 'post_name' => 'mediathek', 'post_content' => '[mx_mediathek]' ) );
 	if ( $id && ! is_wp_error( $id ) ) { update_option( 'mxmd_seite', (int) $id, false ); }
 }, 30 );
-function mxmd_basis_url() { $id = mxmd_seite_id(); return $id ? get_permalink( $id ) : mxco_url( array( 'ansicht' => 'mediathek' ) ); }
+function mxmd_basis_url() {
+	if ( ! empty( $GLOBALS['mxfrei_bc'] ) && function_exists( 'mxfrei_bc_url' ) ) { return mxfrei_bc_url( 'mediathek' ); } // wird die Mediathek in BaseCamp angezeigt (Entdecken), bleiben alle Links dort
+	$id = mxmd_seite_id(); return $id ? get_permalink( $id ) : mxco_url( array( 'ansicht' => 'mediathek' ) );
+}
 add_filter( 'body_class', function ( $c ) { $id = mxmd_seite_id(); if ( $id && is_page( $id ) ) { $c[] = 'mxk-seite'; $c[] = 'mxco-seite'; $c[] = 'mxmd-oeffentlich'; } return $c; } );
 add_shortcode( 'mx_mediathek', function () {
 	if ( ! is_user_logged_in() && function_exists( 'mxco_url' ) ) { // seit 1.329.0: die Mediathek gehört zu Entdecken und braucht das kostenlose Konto

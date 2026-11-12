@@ -30,13 +30,70 @@ function mxfrei_angebote() {
 	);
 }
 
-function mxfrei_url( $a, $uid ) {
-	if ( $a[4] ) {
-		if ( 'mediathek' === $a[0] && function_exists( 'mxmd_basis_url' ) ) { return mxmd_basis_url(); }
-		return function_exists( 'mxk_ziel_url' ) ? mxk_ziel_url( $a[4], $uid ) : get_permalink( $a[4] );
-	}
-	return $a[5];
+// Adresse innerhalb von BaseCamp: ?ansicht=entdecken&a=<angebot>[&l=<lektion>]
+function mxfrei_bc_url( $key = '', $lektion = 0 ) {
+	return mxco_url( array( 'ansicht' => 'entdecken' ) + ( $key ? array( 'a' => $key ) : array() ) + ( $lektion ? array( 'l' => (int) $lektion ) : array() ) );
 }
+
+// Zu welchem Angebot gehört ein Kurs, Bereich oder eine Lektion? ('' = zu keinem)
+function mxfrei_key_fuer( $id ) {
+	$id = (int) $id;
+	if ( 'mx_lektion' === get_post_type( $id ) ) { $id = (int) get_post_meta( $id, '_mxk_kurs', true ); }
+	if ( ! $id ) { return ''; }
+	foreach ( mxfrei_angebote() as $a ) { if ( $a[4] && (int) $a[4] === $id ) { return $a[0]; } }
+	return '';
+}
+
+function mxfrei_url( $a, $uid ) {
+	return $a[4] ? mxfrei_bc_url( $a[0] ) : $a[5]; // alles bleibt in BaseCamp; nur ohne Zuordnung die alte Produktseite
+}
+
+// Solange ein Angebot in BaseCamp angezeigt wird, zeigen alle Links der Kurs-, Lektions- und Bereichsseiten wieder in BaseCamp
+add_filter( 'post_type_link', function ( $link, $post ) {
+	if ( empty( $GLOBALS['mxfrei_bc'] ) || ! $post || ! in_array( $post->post_type, array( 'mx_kurs', 'mx_lektion', 'mx_bereich' ), true ) ) { return $link; }
+	$k = mxfrei_key_fuer( $post->ID );
+	return $k ? mxfrei_bc_url( $k, 'mx_lektion' === $post->post_type ? $post->ID : 0 ) : $link;
+}, 10, 2 );
+
+// Ein Angebot (oder die Übersicht) innerhalb von BaseCamp anzeigen
+function mxfrei_view( $uid ) {
+	$key = isset( $_GET['a'] ) ? sanitize_key( wp_unslash( $_GET['a'] ) ) : ''; $ang = null;
+	foreach ( mxfrei_angebote() as $a ) { if ( $a[0] === $key && $a[4] ) { $ang = $a; } }
+	if ( ! $ang ) { return mxfrei_html( $uid ); }
+	$GLOBALS['mxfrei_bc'] = 1; $GLOBALS['mxfq_public'] = 1; // Links bleiben in BaseCamp
+	mxfrei_vergeben( $uid );
+	$zu = mxco_zurueck( mxfrei_bc_url() );
+	$id = (int) $ang[4]; $lek = isset( $_GET['l'] ) ? (int) $_GET['l'] : 0;
+	if ( $lek && 'mx_lektion' === get_post_type( $lek ) && mxfrei_key_fuer( $lek ) === $key ) {
+		$p = get_post( $lek );
+		return '<div class="mxk mxfrei-sicht">' . ( function_exists( 'mxk_render_lektion' ) ? mxk_render_lektion( $p, apply_filters( 'the_content', $p->post_content ) ) : '' ) . '</div>';
+	}
+	if ( 'mediathek' === $key && function_exists( 'mxmd_html' ) ) {
+		return '<div class="mxk mxmd-pub mxfrei-sicht">' . ( isset( $_GET['teil'] ) ? '' : $zu ) . mxmd_html( $uid ) . '</div>'; // in den Unterseiten bringt die Mediathek ihren eigenen Zurück-Knopf mit
+	}
+	$p = get_post( $id ); $c = apply_filters( 'the_content', $p->post_content );
+	$h = '<div class="mxk mxfrei-sicht">' . $zu . '<h2 class="mxco-titel">' . esc_html( get_the_title( $p ) ) . '</h2>';
+	if ( 'mx_kurs' === $p->post_type && function_exists( 'mxk_render_kurs' ) ) { return $h . mxk_render_kurs( $p, $c ) . '</div>'; }
+	if ( function_exists( 'mxk_render_bereich' ) ) { return $h . mxk_render_bereich( $p, $c ) . '</div>'; }
+	return $h . $c . '</div>';
+}
+
+// Wer angemeldet ist und eine der alten Adressen öffnet (Konto, E-Mail, Lesezeichen, öffentliche Mediathek), landet in BaseCamp
+add_action( 'template_redirect', function () {
+	if ( ! is_user_logged_in() || ! function_exists( 'mxco_url' ) || isset( $_GET['preview'] ) || isset( $_GET['nobc'] ) ) { return; }
+	$ziel = '';
+	if ( is_singular( array( 'mx_kurs', 'mx_bereich', 'mx_lektion' ) ) ) {
+		$id = (int) get_queried_object_id(); $k = mxfrei_key_fuer( $id );
+		if ( $k ) { $ziel = mxfrei_bc_url( $k, 'mx_lektion' === get_post_type( $id ) ? $id : 0 ); }
+		elseif ( $id && $id === mxfrei_bereich_id() ) { $ziel = mxfrei_bc_url(); }
+	} elseif ( function_exists( 'mxmd_seite_id' ) && mxmd_seite_id() && is_page( mxmd_seite_id() ) ) {
+		$ziel = mxfrei_bc_url( 'mediathek' );
+		foreach ( array( 'teil', 'kat' ) as $q ) { if ( ! empty( $_GET[ $q ] ) ) { $ziel = add_query_arg( $q, sanitize_key( wp_unslash( $_GET[ $q ] ) ), $ziel ); } }
+	}
+	if ( '' === $ziel ) { return; }
+	if ( ! empty( $_GET['mxk_msg'] ) ) { $ziel = add_query_arg( 'mxk_msg', sanitize_key( wp_unslash( $_GET['mxk_msg'] ) ), $ziel ); }
+	wp_safe_redirect( $ziel ); exit;
+}, 6 );
 
 // ---------------------------------------------------------------------------
 // Der Bereich „Entdecken: Kostenlose Angebote“ (damit der Zugang unter „Meine Zugänge“ steht)
@@ -119,4 +176,4 @@ add_filter( 'mxco_tabs', function ( $t ) {
 	if ( ! is_user_logged_in() || ! function_exists( 'mxco_url' ) ) { return $t; }
 	return $t + array( 'entdecken' => array( 'Entdecken', mxco_url( array( 'ansicht' => 'entdecken' ) ) ) ); // die Reihenfolge ordnet 47-app.php (Mein Fortschritt und Einstellungen bleiben am Ende)
 }, 30 );
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'entdecken' === $ans && $uid ? mxfrei_html( $uid ) : $x; }, 10, 3 );
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'entdecken' === $ans && $uid ? mxfrei_view( $uid ) : $x; }, 10, 3 );
