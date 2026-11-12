@@ -2648,12 +2648,57 @@ function mxst_gast_ergebnis( $f, $pp ) {
 	}
 	// Plan-Vorschau: Woche 1 mit erstem Tag, Wochen 2 bis 4 als Überblick
 	$W = mxsb_wochen();
+	$bib = mxsb_bib();
+	$pr = function_exists( 'mxat_prog' ) ? mxat_prog() : array();
+	$zl = function ( $id ) use ( $bib ) {
+		$x = $bib[ $id ] ?? null;
+
+		return $x ? preg_replace( '/^Powermove( im Sitzen)?: /', '', (string) $x[1] ) . ' · ' . $x[2] : '';
+	};
+	$wo = array();
+	foreach ( array( 1, 2, 3, 4 ) as $w ) {
+		$l = array();
+		if ( 1 === $w ) {
+			$l[] = '💬 Mein Satz für heute · 1 Min.';
+			foreach ( array( 's46', 's483' ) as $k ) {
+				if ( isset( $pr[ $k ] ) ) {
+					$l[] = '🌬 ' . $pr[ $k ][0] . ' · 2 Min.';
+				}
+			}
+			foreach ( array( 'pm_kniebeuge', 'pm_boxen' ) as $k ) {
+				if ( $zl( $k ) ) {
+					$l[] = '⚡ ' . $zl( $k );
+				}
+			}
+		} else {
+			foreach ( (array) ( $plan['t'][ $w ] ?? array() ) as $bls ) {
+				foreach ( array( 'm', 't', 'a' ) as $bb ) {
+					foreach ( (array) ( $bls[ $bb ] ?? array() ) as $id ) {
+						if ( 0 !== strpos( (string) $id, 'satz' ) && 0 !== strpos( (string) $id, 'pm:' ) && $zl( $id ) ) {
+							$l[ $id ] = '🧘 ' . $zl( $id );
+						}
+					}
+				}
+			}
+			$l = array_slice( array_values( $l ), 0, 4 );
+			$l[] = '🌬 Atemübung und ⚡ Powermoves jeden Tag';
+		}
+		$wo[ $w ] = $l;
+	}
 	$h .= '<div class="mxst-card"><h3>Dein 4-Wochen-Plan</h3><p class="mxst-m2" style="margin:-4px 0 10px">' . esc_html( (string) ( $plan['ziel'] ?? '' ) ) . '</p>';
-	$h .= '<div style="border:2px solid #7c4dff;border-radius:14px;padding:12px;margin:0 0 10px"><b>Woche 1 · ' . esc_html( $W[0][0] ) . '</b><br><span class="mxst-m2">' . esc_html( $W[0][1] ) . '</span><ul style="margin:10px 0 0 18px;padding:0;line-height:1.6"><li>🌬 Jeden Tag eine kurze Atemübung</li><li>⚡ Powermoves für deinen Körper</li><li>💬 Dein Satz für heute</li><li>🎯 Wochenaufgabe: ' . esc_html( $W[0][2] ) . '</li></ul></div>';
-	for ( $i = 1; $i < 4; $i++ ) {
-		$h .= '<div style="border:1px dashed rgba(124,77,255,.5);border-radius:14px;padding:10px 12px;margin:0 0 8px;display:flex;gap:10px;align-items:center"><span style="font-size:20px">🔒</span><div><b>Woche ' . ( $i + 1 ) . ' · ' . esc_html( $W[ $i ][0] ) . '</b><br><span class="mxst-m2">' . esc_html( $W[ $i ][1] ) . '</span></div></div>';
+	foreach ( $wo as $w => $l ) {
+		$h .= '<div style="border:' . ( 1 === $w ? '2px solid #7c4dff' : '1px dashed rgba(124,77,255,.5)' ) . ';border-radius:14px;padding:12px;margin:0 0 10px"><b>' . ( 1 === $w ? '' : '🔒 ' ) . 'Woche ' . (int) $w . ' · ' . esc_html( $W[ $w - 1 ][0] ) . '</b><br><span class="mxst-m2">' . esc_html( $W[ $w - 1 ][1] ) . '</span><ul style="margin:8px 0 0 18px;padding:0;line-height:1.6;list-style:none;margin-left:0">';
+		foreach ( $l as $t ) {
+			$h .= '<li>' . esc_html( $t ) . '</li>';
+		}
+		$h .= '</ul><p style="margin:8px 0 0;font-size:14px"><b>🎯 Wochenaufgabe:</b> ' . esc_html( $W[ $w - 1 ][2] ) . '</p></div>';
 	}
 	$h .= '</div>';
+	$sit = '';
+	foreach ( mxsb_situationen() as $x ) {
+		$sit .= '<span style="background:rgba(124,77,255,.12);border-radius:999px;padding:5px 11px;font-size:14px;display:inline-block;margin:0 6px 6px 0">' . esc_html( $x[1] . ' ' . $x[0] ) . '</span>';
+	}
+	$h .= '<div class="mxst-card"><h3>Dazu: rund ' . (int) ( floor( count( $bib ) / 10 ) * 10 ) . ' Übungen für jede Situation</h3><p class="mxst-m2" style="margin:-4px 0 10px">Wenn es mal schnell gehen muss, findest du in der Übungsbibliothek sofort etwas passendes, dazu die Notbremse für akute Momente.</p>' . $sit . '</div>';
 	$h .= '<div class="mxst-card"><h3>Das steckt im ganzen Ruhepol</h3><ul style="margin:0 0 12px 18px;padding:0;line-height:1.6"><li>Jeden Tag deine Übungen zum Abhaken, 4 Wochen lang</li><li>Rund 300 Übungen, Atemtraining und Notbremse</li><li>Wochen-Check, Verlauf und jeden Monat ein neuer Plan</li></ul><a class="mxst-btn" style="text-decoration:none" href="' . $kauf . '">Ruhepol kaufen</a><p class="mxst-m2" style="margin:8px 0 0;text-align:center">6,90 € pro Monat oder 59,90 € pro Jahr. Die ersten 3 Tage kostenlos.</p></div>';
 
 	return $h;
