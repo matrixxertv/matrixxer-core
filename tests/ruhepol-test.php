@@ -173,7 +173,7 @@ pruefe( array( 'sp' ) === ( $r['data']['inv'] ?? null ), 'Abhaken meldet "Mein P
 pruefe( strlen( $r['data']['html'] ) < 45000, 'Antwort auf Abhaken ist zu groß' );
 
 // 7. Code-Qualität: keine Syntaxfehler in den Ruhepol-Dateien
-foreach ( array( 'modules/100-stress.php', 'data/stress-bibliothek.php', 'data/stress-bereiche.php', 'data/stress-nerven.php', 'data/stress-koerper.php', 'data/stress-mini.php' ) as $datei ) {
+foreach ( array( 'modules/100-stress.php', 'data/stress-bibliothek.php', 'data/stress-bereiche.php', 'data/stress-nerven.php', 'data/stress-koerper.php', 'data/stress-mini.php', 'data/stress-lebensmini.php' ) as $datei ) {
 	exec( 'php -l ' . escapeshellarg( dirname( __DIR__ ) . '/' . $datei ) . ' 2>&1', $ausgabe, $code );
 	pruefe( 0 === $code, "Syntaxfehler in $datei" );
 }

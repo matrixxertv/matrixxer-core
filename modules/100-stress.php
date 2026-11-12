@@ -14,6 +14,7 @@ require_once dirname( __DIR__ ) . '/data/stress-bereiche.php';
 require_once dirname( __DIR__ ) . '/data/stress-nerven.php';
 require_once dirname( __DIR__ ) . '/data/stress-koerper.php';
 require_once dirname( __DIR__ ) . '/data/stress-mini.php';
+require_once dirname( __DIR__ ) . '/data/stress-lebensmini.php';
 
 // Ruhepol: Vorschau (Check, Ergebnis, Woche 1, Notbremse) sieht jedes angemeldete Mitglied
 function mxst_sichtbar() {
@@ -583,6 +584,29 @@ function mxst_waehle_n( $p, $w, $d, $max, &$benutzt, $nicht, &$alle ) {
 	return $best;
 }
 
+// Eine Übung aus einem Lebensbereich (Partnerschaft, Beruf, Geld …): kurz, passend zu den Antworten, lange nicht dran
+function mxst_waehle_lebensbereich( $p, $w, $d, $ar, &$benutzt, $letzt, $nicht ) {
+	$idx = ( $w - 1 ) * 7 + $d;
+	$best = '';
+	$bs = -1e9;
+	foreach ( mxsb_bib() as $id => $x ) {
+		if ( 'u' !== $x[8] || ( $x[10]['b'] ?? '' ) !== $ar || in_array( $id, $nicht, true ) || $x[6] > $w || (float) $x[3] > 3.0 || ! mxst_erlaubt( $id, $x, $p ) ) {
+			continue;
+		}
+		$sc = mxst_punkte( $id, $x, $p, $w, 'm', $benutzt ) - (float) $x[3] * 0.4 + ( crc32( $id . '|' . $w . '|' . $d ) % 90 ) / 100;
+		$sc += isset( $letzt[ $id ] ) ? -max( 0, 28 - ( $idx - $letzt[ $id ] ) ) * 0.5 : 3.0;
+		if ( $sc > $bs ) {
+			$bs = $sc;
+			$best = $id;
+		}
+	}
+	if ( '' !== $best ) {
+		$benutzt[ $best ] = (int) ( $benutzt[ $best ] ?? 0 ) + 1;
+	}
+
+	return $best;
+}
+
 // Eine Übung für einen Bereich (Säule) und einen Tag: passt zur Zeit, zu den Antworten im Check und zu den Einschränkungen,
 // und war möglichst noch nie oder lange nicht dran (so bleibt der Plan über 4 Wochen abwechslungsreich)
 function mxst_waehle_saeule( $p, $w, $d, $s, $ziel, &$benutzt, $letzt, $nicht ) {
@@ -822,6 +846,23 @@ function mxst_plan_bauen( $f, $ziel_ki = '', $opt = array() ) {
 				$tag[ $best ][] = $id;
 				$bm[ $best ] += $min;
 				$letzt[ $id ] = $idx;
+			}
+			// jeden Tag eine Übung aus einem der gewählten Lebensbereiche (im Wechsel), so wird der Plan persönlich
+			$lb = array_values( (array) $p['areas'] );
+			if ( $lb ) {
+				for ( $v = 0; $v < count( $lb ); $v++ ) {
+					$ar = $lb[ ( $idx + $v ) % count( $lb ) ];
+					$id = mxst_waehle_lebensbereich( $p, $w, $d, $ar, $benutzt, $letzt, $heute );
+					if ( '' !== $id ) {
+						$heute[] = $id;
+						$kern[] = $id;
+						$ok = (array) $bib[ $id ][4];
+						$best = in_array( 't', $ok, true ) ? 't' : $ok[0];
+						$tag[ $best ][] = $id;
+						$letzt[ $id ] = $idx;
+						break;
+					}
+				}
 			}
 			if ( $tier >= 2 || 'a' === $p['peak'] ) {
 				$tag['a'][] = 'satz_a';
@@ -2668,7 +2709,7 @@ function mxst_gast_ergebnis( $f, $pp ) {
 	foreach ( $bib as $x ) {
 		if ( 'pm' === $x[8] ) {
 			$pm++;
-		} elseif ( 'u' === $x[8] ) {
+		} elseif ( 'u' === $x[8] && empty( $x[10]['b'] ) ) {
 			$anz[ $x[0] ] = ( $anz[ $x[0] ] ?? 0 ) + 1;
 		}
 	}
@@ -2688,6 +2729,18 @@ function mxst_gast_ergebnis( $f, $pp ) {
 			continue;
 		}
 		$h .= '<div style="display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(124,77,255,.35);border-radius:14px;padding:10px 12px;margin:0 0 8px"><span style="font-size:24px;line-height:1.2">' . $S[ $sk ][1] . '</span><span><b>' . esc_html( $S[ $sk ][0] ) . ' · ' . (int) ( $anz[ $sk ] ?? 0 ) . ' Übungen</b><br><span class="mxst-m2">' . esc_html( $hilfe[ $sk ] ) . '</span></span></div>';
+	}
+	foreach ( (array) ( $pf['areas'] ?? array() ) as $lbk ) {
+		if ( ! isset( $B[ $lbk ] ) ) {
+			continue;
+		}
+		$ln = 0;
+		foreach ( $bib as $x ) {
+			if ( 'u' === $x[8] && ( $x[10]['b'] ?? '' ) === $lbk ) {
+				$ln++;
+			}
+		}
+		$h .= '<div style="display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(124,77,255,.35);border-radius:14px;padding:10px 12px;margin:0 0 8px"><span style="font-size:24px;line-height:1.2">' . $B[ $lbk ][1] . '</span><span><b>' . esc_html( $B[ $lbk ][0] ) . ' · ' . $ln . ' Übungen</b><br><span class="mxst-m2">Nur für dein Thema, jeden Tag eine davon</span></span></div>';
 	}
 	$h .= '<div style="display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(124,77,255,.35);border-radius:14px;padding:10px 12px;margin:0 0 8px"><span style="font-size:24px;line-height:1.2">🌬</span><span><b>Atmen · ' . ( function_exists( 'mxat_prog' ) ? max( 29, count( mxat_prog() ) ) : 29 ) . ' Programme</b><br><span class="mxst-m2">Vom schnellen Runterfahren bis zum langen Atemtraining</span></span></div>';
 	$h .= '<div style="display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(124,77,255,.35);border-radius:14px;padding:10px 12px;margin:0"><span style="font-size:24px;line-height:1.2">⚡</span><span><b>Powermoves · ' . (int) $pm . ' Übungen</b><br><span class="mxst-m2">30 Sekunden, die dich sofort wach und stark machen</span></span></div></div>';
