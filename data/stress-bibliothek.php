@@ -32,7 +32,7 @@ function mxsb_fragen() {
 		'lim' => array( 'Gibt es etwas, das bei dir nicht geht?', 'm', array( 'knie' => '🦵 Knie', 'ruecken' => '🧍 Rücken', 'gelenke' => '🤕 Gelenke oder Schmerzen', 'kreislauf' => '❤️ Kreislauf: lieber nichts Intensives oder Kaltes', 'keine' => '✅ Nichts davon' ) ),
 		'unt' => array( 'Wer kann dich im Alltag unterstützen?', 'm', array( 'partner' => '💑 Partner oder Partnerin', 'familie' => '👨‍👩‍👧 Familie', 'freunde' => '🤝 Freunde', 'niemand' => '🧍 Eher niemand' ) ),
 		'q5' => array( 'Wo bist du im Alltag meistens?', 'e', array( 'buero' => '🏢 Im Büro oder bei der Arbeit unter Leuten', 'zuhause' => '🏠 Zuhause (Homeoffice, Familie)', 'unterwegs' => '🚗 Viel unterwegs', 'gemischt' => '🔀 Gemischt' ) ),
-		'q6' => array( 'Wie viel Zeit hast du pro Tag für dich?', 'e', array( '5' => '⏱ Etwa 5 Minuten', '10' => '⏱ Etwa 10 Minuten', '20' => '⏱ Etwa 20 Minuten', '30' => '⏱ 30 Minuten oder mehr' ) ),
+		'q6' => array( 'Wie viel Zeit hast du pro Tag für dich?', 'e', array( '10' => '⏱ Etwa 10 Minuten', '20' => '⏱ Etwa 20 Minuten', '30' => '⏱ 30 Minuten oder mehr' ) ),
 		'q7' => array( 'Was magst du? Nur das kommt in deinen Plan.', 'm', array( 'atmen' => '🌬 Atemübungen', 'co2' => '🫁 Atemtraining für CO2-Toleranz und Stressresistenz', 'meditation' => '🧘 Meditation', 'powermoves' => '⚡ Powermoves (30 Sekunden Bewegung zwischendurch)', 'bewegung' => '🚶 Gehen, Dehnen, Training', 'schreiben' => '📓 Schreiben im Logbuch', 'alltag' => '🌿 Kleine Übungen im Alltag' ) ),
 		'ziel' => array( 'Was soll sich in 4 Wochen am meisten ändern?', 'e', array( 'ruhiger' => '😌 Ruhiger und gelassener werden', 'schlaf' => '😴 Besser schlafen', 'gruebeln' => '🌀 Weniger grübeln', 'energie' => '⚡ Mehr Energie', 'konflikt' => '💬 Ruhiger bleiben bei Streit und Kritik', 'selbst' => '🌟 Mehr Selbstvertrauen', 'nerven' => '🫀 Mein Nervensystem beruhigen' ) ),
 	);
@@ -153,6 +153,7 @@ function mxsb_bib() {
 	$b = array_merge( $b, mxsb_bib_neu() );
 	$b = array_merge( $b, mxsb_bib_bereiche2(), mxsb_bib_saeulen2(), mxsb_bib_neu3() );
 	$b = array_merge( $b, mxsb_pm_neu() );
+	if ( function_exists( 'mxsb_bib_mini' ) ) { $b = array_merge( $b, mxsb_bib_mini() ); }
 	if ( function_exists( 'mxsb_nerven' ) ) { $b = array_merge( $b, mxsb_nerven() ); }
 	if ( function_exists( 'mxsb_bib_koerper' ) ) { $b = array_merge( $b, mxsb_bib_koerper() ); }
 	foreach ( mxsb_zusatz() as $id => $z ) { if ( isset( $b[ $id ] ) ) { $b[ $id ][10] = array_merge( (array) ( $b[ $id ][10] ?? array() ), $z ); } }

@@ -173,7 +173,7 @@ pruefe( array( 'sp' ) === ( $r['data']['inv'] ?? null ), 'Abhaken meldet "Mein P
 pruefe( strlen( $r['data']['html'] ) < 45000, 'Antwort auf Abhaken ist zu groß' );
 
 // 7. Code-Qualität: keine Syntaxfehler in den Ruhepol-Dateien
-foreach ( array( 'modules/100-stress.php', 'data/stress-bibliothek.php', 'data/stress-bereiche.php', 'data/stress-nerven.php', 'data/stress-koerper.php' ) as $datei ) {
+foreach ( array( 'modules/100-stress.php', 'data/stress-bibliothek.php', 'data/stress-bereiche.php', 'data/stress-nerven.php', 'data/stress-koerper.php', 'data/stress-mini.php' ) as $datei ) {
 	exec( 'php -l ' . escapeshellarg( dirname( __DIR__ ) . '/' . $datei ) . ' 2>&1', $ausgabe, $code );
 	pruefe( 0 === $code, "Syntaxfehler in $datei" );
 }
@@ -273,6 +273,53 @@ $_POST = array( 'bereiche' => array(), 'p' => array( 1, 1, 1, 1, 1 ) );
 pruefe( is_wp_error( mxst_f_lesen() ), 'Check: kein Bereich wurde akzeptiert' );
 pruefe( false !== strpos( mxst_gast_html(), 'data-g="1"' ) && false !== strpos( mxst_gast_html(), 'mxst-form' ), 'Gast-Check: Formular fehlt' );
 $_POST = array();
+
+
+// Neuer Plan: jeder der 7 Bereiche steht an jedem Tag im Plan, in allen Zeitstufen, ohne doppelte Tage
+$bkx = array_keys( mxsb_bereiche() );
+$bibx = mxsb_bib();
+foreach ( array( '10', '20', '30', '5' ) as $zx ) {
+	$fx = array( 'bereiche' => array( $bkx[0] ), 'q6' => array( $zx ), 'r_' . $bkx[0] => 7, 'fo_' . $bkx[0] => array() );
+	foreach ( mxst_fragen_alle() as $kx => $qx ) {
+		if ( ! isset( $fx[ $kx ] ) ) {
+			$fx[ $kx ] = array( array_key_first( $qx[2] ) );
+		}
+	}
+	$fx['q6'] = array( $zx );
+	$plx = mxst_plan_bauen( $fx, array( 2, 3, 1, 2, 3 ) );
+	$fehlt = 0;
+	$sig = array();
+	$dist = array();
+	foreach ( $plx['t'] as $wx => $tx ) {
+		foreach ( $tx as $dx => $blx ) {
+			$sa = array();
+			$ids = array();
+			foreach ( $blx as $lx ) {
+				foreach ( (array) $lx as $idx ) {
+					$ids[] = $idx;
+					$dist[ $idx ] = 1;
+					if ( isset( $bibx[ $idx ] ) ) {
+						$sa[ $bibx[ $idx ][0] ] = 1;
+					}
+				}
+			}
+			foreach ( array( 'k', 'm', 'e', 's', 'r', 'n', 'h' ) as $sx ) {
+				if ( empty( $sa[ $sx ] ) ) {
+					$fehlt++;
+				}
+			}
+			sort( $ids );
+			$sig[ implode( ',', $ids ) ] = 1;
+		}
+	}
+	pruefe( 0 === $fehlt, "Plan ($zx Min.): an jedem Tag steht jeder der 7 Bereiche ($fehlt Lücken)" );
+	pruefe( count( $sig ) >= 27, "Plan ($zx Min.): fast jeder Tag ist anders (" . count( $sig ) . ' verschiedene)' );
+	pruefe( count( $dist ) >= 100, "Plan ($zx Min.): genug verschiedene Übungen (" . count( $dist ) . ')' );
+}
+pruefe( ! isset( mxsb_bib()['q6'] ) && false === strpos( json_encode( mxst_fragen_alle() ), 'Etwa 5 Minuten' ), 'Check: die Option 5 Minuten gibt es nicht mehr' );
+// Landkarte: keine einzelnen Übungsnamen im Gast-Ergebnis
+$lk = mxst_gast_ergebnis( $fx, array( 2, 3, 1, 2, 3 ) );
+pruefe( false !== strpos( $lk, 'Nervensystem · ' ) && false !== strpos( $lk, 'Nach Woche 1 spürst du' ) && false === strpos( $lk, 'Kniebeugen' ), 'Gast-Check: Landkarte statt Übungsliste' );
 
 if ( $fehler ) {
 	echo count( $fehler ) . " von $zahl Prüfungen fehlgeschlagen:\n - " . implode( "\n - ", array_unique( $fehler ) ) . "\n";

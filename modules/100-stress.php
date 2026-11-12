@@ -13,6 +13,7 @@ require_once dirname( __DIR__ ) . '/data/stress-bibliothek.php';
 require_once dirname( __DIR__ ) . '/data/stress-bereiche.php';
 require_once dirname( __DIR__ ) . '/data/stress-nerven.php';
 require_once dirname( __DIR__ ) . '/data/stress-koerper.php';
+require_once dirname( __DIR__ ) . '/data/stress-mini.php';
 
 // Ruhepol: Vorschau (Check, Ergebnis, Woche 1, Notbremse) sieht jedes angemeldete Mitglied
 function mxst_sichtbar() {
@@ -349,7 +350,7 @@ function mxst_profil( $f, $ad = array() ) {
 	$tags = mxst_tags( $f );
 	$pref = array_flip( (array) ( $f['q7'] ?? array() ) );
 	$minuten = (int) ( ( (array) ( $f['q6'] ?? array() ) )[0] ?? 10 );
-	$tier = 5 >= $minuten ? 0 : ( 10 >= $minuten ? 1 : ( 20 >= $minuten ? 2 : 3 ) );
+	$tier = 10 >= $minuten ? 1 : ( 20 >= $minuten ? 2 : 3 ); // 5 Minuten gibt es nicht mehr: wie 10
 	$w = array( 'k' => 1.0, 'm' => 1.0, 'e' => 1.0, 's' => 1.0, 'r' => 1.0, 'n' => 1.4, 'h' => 0.4 );
 	$map = array( 'herz' => 'k', 'atem' => 'k', 'verspannt' => 'k', 'magen' => 'k', 'kopf' => 'k', 'erschoepft' => 'r', 'schlaf' => 'r', 'reiz' => 'r', 'reizbar' => 'e', 'wut' => 'e', 'traurig' => 'e', 'rueckzug' => 'e', 'funktion' => 'e', 'unruhe' => 'm', 'blockiert' => 'm', 'gruebeln' => 'm', 'sorgen' => 'm', 'anspruch' => 's', 'zeitdruck' => 'm', 'viel' => 'm', 'konflikt' => 'e', 'erwartung' => 's', 's_kritik' => 's', 's_vergleich' => 's', 'ablenkung' => 'r', 'antreiben' => 'r' );
 	foreach ( $tags as $t => $_ ) {
@@ -409,7 +410,7 @@ function mxst_profil( $f, $ad = array() ) {
 	$pk = array( 'morgens' => 'm', 'tags' => 't', 'abends' => 'a', 'nachts' => 'a' );
 
 	return array( 'tags' => $tags, 'pref' => $pref, 'tier' => $tier, 'w' => $w, 'areas' => array_slice( $areas, 0, 5 ), 'bw' => $bw, 'lim' => $lim, 'umfeld' => (string) ( ( (array) ( $f['q5'] ?? array() ) )[0] ?? 'gemischt' ), 'nachts' => in_array( 'nachts', (array) ( $f['q2'] ?? array() ), true ),
-		'unt' => $unt, 'unt_frage' => ! empty( $un ), 'peak' => (string) ( $ad['peak'] ?? ( $pk[ $q2 ] ?? '' ) ), 'budget' => (float) max( 3, $minuten ), 'faktor' => max( 0.5, (float) ( $ad['faktor'] ?? 1.0 ) ), 'nein' => array_values( (array) ( $ad['nein'] ?? array() ) ), 'co2' => isset( $pref['co2'] ) );
+		'unt' => $unt, 'unt_frage' => ! empty( $un ), 'peak' => (string) ( $ad['peak'] ?? ( $pk[ $q2 ] ?? '' ) ), 'budget' => (float) max( 10, $minuten ), 'faktor' => max( 0.5, (float) ( $ad['faktor'] ?? 1.0 ) ), 'nein' => array_values( (array) ( $ad['nein'] ?? array() ) ), 'co2' => isset( $pref['co2'] ) );
 }
 
 // Profil mit dem gespeicherten Anpassungsstand einer Person (Faktor, Gewichte, Reihenfolge der Bereiche, abgelehnte Übungen)
@@ -582,6 +583,38 @@ function mxst_waehle_n( $p, $w, $d, $max, &$benutzt, $nicht, &$alle ) {
 	return $best;
 }
 
+// Eine Übung für einen Bereich (Säule) und einen Tag: passt zur Zeit, zu den Antworten im Check und zu den Einschränkungen,
+// und war möglichst noch nie oder lange nicht dran (so bleibt der Plan über 4 Wochen abwechslungsreich)
+function mxst_waehle_saeule( $p, $w, $d, $s, $ziel, &$benutzt, $letzt, $nicht ) {
+	$idx = ( $w - 1 ) * 7 + $d;
+	$best = '';
+	$bs = -1e9;
+	foreach ( mxsb_bib() as $id => $x ) {
+		if ( $x[0] !== $s || 'u' !== $x[8] || in_array( $id, $nicht, true ) || $x[6] > $w || (float) $x[3] > $ziel + 0.5 || ! mxst_erlaubt( $id, $x, $p ) ) {
+			continue;
+		}
+		$ar = (string) ( $x[10]['b'] ?? '' );
+		if ( '' !== $ar && ! in_array( $ar, $p['areas'], true ) ) {
+			continue;
+		}
+		$sc = mxst_punkte( $id, $x, $p, $w, 'm', $benutzt ) - abs( (float) $x[3] - $ziel ) * 0.6 + ( '' !== $ar ? 1.5 : 0 ) + ( crc32( $id . '|' . $w . '|' . $d ) % 90 ) / 100;
+		if ( isset( $letzt[ $id ] ) ) {
+			$sc -= max( 0, 14 - ( $idx - $letzt[ $id ] ) ) * 0.7;
+		} else {
+			$sc += 1.5;
+		}
+		if ( $sc > $bs ) {
+			$bs = $sc;
+			$best = $id;
+		}
+	}
+	if ( '' !== $best ) {
+		$benutzt[ $best ] = (int) ( $benutzt[ $best ] ?? 0 ) + 1;
+	}
+
+	return $best;
+}
+
 function mxst_waehle_h( $p, $w, $d, $blk, &$benutzt ) {
 	$best = '';
 	$bs = -999;
@@ -625,10 +658,11 @@ function mxst_summe( $tag, $bib ) {
 
 function mxst_tagesgrenzen( $p, $w, $atem ) {
 	$b = (float) $p['budget'] * (float) $p['faktor'];
-	$ziel = $b * ( 1 === $w ? 0.8 : 1.15 );
-	$max = 1 === $w ? $b * 1.15 : $b + min( 10.0, (float) $p['budget'] );
+	$ziel = $b * ( 1 === $w ? 1.1 : 1.25 );
+	$max = $b * 1.6;
 
-	return array( max( $ziel - $atem, 0.4 * $ziel ), max( $max - $atem, 0.4 * $ziel ) );
+	// Atmen zählt zur Zeit, aber die sieben Bereiche behalten immer ihren Platz
+	return array( max( $ziel - $atem, 0.8 * $ziel ), max( $max - $atem, 0.9 * $max ) );
 }
 
 // Kürzt einen Tag auf die Grenzen: erst Nebensächliches (größte zuerst), Sätze, Powermoves, Bereichs- und Nervensystem-Übung bleiben
@@ -715,115 +749,92 @@ function mxst_plan_bauen( $f, $ziel_ki = '', $opt = array() ) {
 			}
 		}
 	}
+	// Wie lange und wie oft jede Übung schon dran war (aus früheren Wochen eines angepassten Plans)
+	$letzt = array();
+	foreach ( $plan['t'] as $wk => $tage ) {
+		foreach ( $tage as $dk => $bl ) {
+			foreach ( $bl as $l ) {
+				foreach ( (array) $l as $id ) {
+					$mm = 0 === strpos( $id, 'pm:' ) ? substr( $id, 3 ) : $id;
+					$letzt[ $mm ] = ( (int) $wk - 1 ) * 7 + (int) $dk;
+				}
+			}
+		}
+	}
+	$benutzt = $alle;
+	$zielmin = array( 1 => 1.2, 2 => 2.0, 3 => 3.5 ); // Minuten je Bereich und Tag
+	$saeulen = array( 'n', 'k', 'e', 'm', 's', 'r', 'h' );
+	$vorl = array( 'n' => array( 'm', 'a', 't' ), 'k' => array( 't', 'm', 'a' ), 'e' => array( 'a', 't', 'm' ), 'm' => array( 't', 'm', 'a' ), 's' => array( 'm', 'a', 't' ), 'r' => array( 'a', 't', 'm' ), 'h' => array( 't', 'm', 'a' ) );
 	for ( $w = $ab; $w <= 4; $w++ ) {
-		$tier = max( 0, min( 3, 1 === $w ? $t0 - 1 : $t0 ) );
-		$benutzt = array();
+		$tier = max( 1, min( 3, ( 1 === $w && $t0 >= 3 ) ? 2 : $t0 ) );
 		$av = mxst_atem_vorschlag( $f, $w, 0, $p );
 		for ( $d = 1; $d <= 7; $d++ ) {
-			$m = array( 'satz_m' );
-			$t = array();
-			$a = array();
+			$tag = array( 'm' => array( 'satz_m' ), 't' => array(), 'a' => array() );
 			$heute = array();
-			$ax = '';
-			$axb = 'a';
-			$nx = '';
-			list( $soft, $hard ) = mxst_tagesgrenzen( $p, $w, mxst_atem_tag_min( $av[ $d ] ?? array() ) );
-			if ( $n ) { // eine Übung aus einem deiner Lebensbereiche, reihum (Rang 1 etwas öfter)
-				$pat = $n >= 5 ? array( 0, 1, 2, 3, 4, 0, 1 ) : ( 4 === $n ? array( 0, 1, 2, 3, 0, 1, 2 ) : array( 0, 1, 2, 0, 1, 2, 0 ) );
-				$cap = 0 === $tier ? 5 : ( 1 === $tier ? 10 : 20 );
-				$cap = min( $cap, max( 2, $soft * 0.55 ) );
-				for ( $k = 0; $k < $n && '' === $ax; $k++ ) {
-					$ax = mxst_waehle_bereich( $p, $w, $d, $p['areas'][ ( $pat[ ( $d - 1 + 2 * ( $w - 1 ) ) % 7 ] + $k ) % $n ], $cap, $benutzt, $heute, $alle );
-				}
-				if ( '' !== $ax ) {
-					$heute[] = $ax;
-					$bz = $bib[ $ax ][4];
-					$axb = ( $p['peak'] && in_array( $p['peak'], $bz, true ) ) ? $p['peak'] : ( in_array( 't', $bz, true ) ? 't' : ( in_array( 'a', $bz, true ) ? 'a' : 'm' ) );
-				}
-			}
-			$nx = mxst_waehle_n( $p, $w, $d, min( $tier <= 1 ? 3 : 5, max( 2, $soft * 0.45 ) ), $benutzt, $heute, $alle );
-			if ( '' !== $nx ) {
-				$heute[] = $nx;
-				$nz = $bib[ $nx ][4];
-				$nb = ( $p['peak'] && in_array( $p['peak'], $nz, true ) ) ? $p['peak'] : ( in_array( 'm', $nz, true ) && 1 === ( $d % 2 ) ? 'm' : ( in_array( 't', $nz, true ) ? 't' : ( in_array( 'a', $nz, true ) ? 'a' : 'm' ) ) );
-				if ( 'm' === $nb ) {
-					$m[] = $nx;
-				} elseif ( 't' === $nb ) {
-					$t[] = $nx;
-				} else {
-					$a[] = $nx;
-				}
-			}
-			if ( $tier >= 1 ) {
-				$x = mxst_waehle( $p, $w, $d, 'm', $tier >= 2 ? 5 : 3, $benutzt, $heute );
-				if ( $x ) {
-					$m[] = $x;
-					$heute[] = $x;
-				}
-			}
-			if ( $tier >= 3 ) {
-				$x = mxst_waehle( $p, $w, $d, 'm', 5, $benutzt, $heute );
-				if ( $x ) {
-					$m[] = $x;
-					$heute[] = $x;
-				}
-			}
+			$kern = array();
+			$atem = mxst_atem_tag_min( $av[ $d ] ?? array() );
+			list( $soft, $hard ) = mxst_tagesgrenzen( $p, $w, $atem );
+			$bm = array( 'm' => 1.0, 't' => 0.0, 'a' => 0.0 );
 			if ( isset( $p['pref']['powermoves'] ) || isset( $p['pref']['bewegung'] ) ) {
 				$x = mxst_waehle( $p, $w, $d, 't', 1, $benutzt, array(), 'pm' );
 				if ( $x ) {
-					$t[] = 'pm:' . $x;
+					$tag['t'][] = 'pm:' . $x;
+					$bm['t'] += 0.5;
 				}
 			}
-			if ( $tier >= 2 ) {
-				$x = mxst_waehle( $p, $w, $d, 't', 5, $benutzt, $heute );
-				if ( $x ) {
-					$t[] = $x;
-					$heute[] = $x;
+			// jeder Bereich jeden Tag: eine kurze Übung, die zur Zeit passt und möglichst lange nicht dran war
+			$idx = ( $w - 1 ) * 7 + $d;
+			$rf = $saeulen;
+			$gesamt = 1.0 + $bm['t'] + $atem;
+			$extra = 0;
+			$gr = $p['w'];
+			arsort( $gr );
+			$reihe = array_merge( $rf, array_keys( $gr ), array_keys( $gr ) );
+			$geschafft = 0;
+			foreach ( $reihe as $r => $sx ) {
+				if ( $r >= count( $rf ) ) { // Auffüllen bis zur gewünschten Zeit: Bereiche mit der größten Belastung zuerst
+					if ( 'h' === $sx || $gesamt >= (float) $p['budget'] * (float) $p['faktor'] * 0.92 ) {
+						continue;
+					}
 				}
-			}
-			if ( $w >= 2 && $tier >= 1 && in_array( $d, 2 === $w ? array( 3, 6 ) : array( 2, 4, 6 ), true ) ) {
-				$x = mxst_waehle_h( $p, $w, $d, 't', $benutzt );
-				if ( ! $x ) {
-					$x = mxst_waehle_h( $p, $w, $d, 'm', $benutzt );
+				$id = mxst_waehle_saeule( $p, $w, $d, $sx, $r >= count( $rf ) ? 2.5 : $zielmin[ $tier ], $benutzt, $letzt, $heute );
+				if ( '' === $id ) {
+					continue;
 				}
-				if ( $x && ! in_array( $x, $heute, true ) ) {
-					$t[] = $x;
-					$heute[] = $x;
+				$heute[] = $id;
+				$kern[] = $id;
+				$min = mxst_min( $id, $bib );
+				$gesamt += $min;
+				$ok = (array) $bib[ $id ][4];
+				$best = '';
+				$bs = 1e9;
+				foreach ( (array) $vorl[ $sx ] as $pos => $bk ) {
+					if ( ! in_array( $bk, $ok, true ) ) {
+						continue;
+					}
+					$sc = $bm[ $bk ] + $pos * 0.3 - ( $p['peak'] === $bk ? 1.0 : 0.0 );
+					if ( $sc < $bs ) {
+						$bs = $sc;
+						$best = $bk;
+					}
 				}
+				$best = '' === $best ? $ok[0] : $best;
+				$tag[ $best ][] = $id;
+				$bm[ $best ] += $min;
+				$letzt[ $id ] = $idx;
 			}
 			if ( $tier >= 2 || 'a' === $p['peak'] ) {
-				$a[] = 'satz_a';
+				$tag['a'][] = 'satz_a';
 			}
-			if ( ! ( 0 === $tier && '' !== $ax ) ) {
-				$x = mxst_waehle( $p, $w, $d, 'a', $tier >= 2 ? 10 : 5, $benutzt, $heute );
-				if ( $x ) {
-					$a[] = $x;
-					$heute[] = $x;
-				}
+			$med = 0.0;
+			if ( isset( $p['pref']['meditation'] ) && in_array( $d, $w >= 2 && $tier >= 2 ? array( 1, 3, 5, 7 ) : array( 1, 4 ), true ) ) {
+				$tag['a'][] = ( $w >= 2 && $tier >= 3 ) ? 'med10' : 'med5';
+				$med = $w >= 2 && $tier >= 3 ? 10.0 : 5.0;
 			}
-			if ( $tier >= 3 ) {
-				$x = mxst_waehle( $p, $w, $d, 'a', 5, $benutzt, $heute );
-				if ( $x ) {
-					$a[] = $x;
-					$heute[] = $x;
-				}
+			if ( isset( $p['pref']['schreiben'] ) && in_array( $d, array( 2, 5, 7 ), true ) ) {
+				$tag['a'][] = 'log';
 			}
-			if ( '' !== $ax ) {
-				if ( 't' === $axb ) {
-					$t[] = $ax;
-				} elseif ( 'm' === $axb ) {
-					$m[] = $ax;
-				} else {
-					$a[] = $ax;
-				}
-			}
-			if ( isset( $p['pref']['meditation'] ) && in_array( $d, $w >= 2 && $tier >= 1 ? array( 1, 3, 5, 7 ) : array( 1, 3, 5 ), true ) ) {
-				$a[] = ( $w >= 2 && $tier >= 2 ) ? 'med10' : 'med5';
-			}
-			if ( isset( $p['pref']['schreiben'] ) && in_array( $d, array( 2, 5, 7 ), true ) && ! in_array( 'log', $heute, true ) ) {
-				$a[] = 'log';
-			}
-			$plan['t'][ $w ][ $d ] = mxst_kuerzen( array( 'm' => $m, 't' => $t, 'a' => $a ), $soft, $hard, $bib, array_values( array_filter( array( $ax, $nx ) ) ), $w );
+			$plan['t'][ $w ][ $d ] = mxst_kuerzen( $tag, $soft + $med, $hard + $med, $bib, $kern, $w );
 		}
 	}
 	$s = mxsb_saeulen();
@@ -966,7 +977,7 @@ function mxst_atem_vorschlag( $f, $w, $uid = 0, $p = null ) {
 		}
 		$set( 'a', $ruhig, range( 1, 7 ) ); // an den übrigen Abenden eine ruhige Übung
 	} else {
-		$n = max( 1, min( 3, $p['tier'] + ( 1 === $w ? 0 : 1 ) ) );
+		$n = max( 1, min( 3, $p['tier'] ) );
 		$mittag = $w >= 3 ? 'resi' : 's483';
 		$morgen = ! empty( $tags['erschoepft'] ) ? 'aktiv' : ( $w >= 2 ? 'herz' : 's46' );
 		$slots = array( 'a' => array( $ruhig, range( 1, 7 ) ), 'mi' => array( $mittag, 1 === $w ? array( 1, 3, 5 ) : range( 1, 7 ) ), 'm' => array( $morgen, 2 === $w ? range( 1, 5 ) : range( 1, 7 ) ) );
@@ -2646,60 +2657,47 @@ function mxst_gast_ergebnis( $f, $pp ) {
 	if ( '' !== $bl ) {
 		$h .= '<div class="mxst-card"><h3>Was dich im Alltag belastet</h3>' . $bl . '</div>';
 	}
-	// Plan-Vorschau: Woche 1 mit erstem Tag, Wochen 2 bis 4 als Überblick
-	$W = mxsb_wochen();
+	// Landkarte: der Plan bleibt ein Versprechen. Keine einzelnen Übungen, sondern Module mit Zahlen, nach deiner größten Belastung sortiert
 	$bib = mxsb_bib();
-	$pr = function_exists( 'mxat_prog' ) ? mxat_prog() : array();
-	$zl = function ( $id ) use ( $bib ) {
-		$x = $bib[ $id ] ?? null;
-
-		return $x ? preg_replace( '/^Powermove( im Sitzen)?: /', '', (string) $x[1] ) . ' · ' . $x[2] : '';
-	};
-	$wo = array();
-	foreach ( array( 1, 2, 3, 4 ) as $w ) {
-		$l = array();
-		if ( 1 === $w ) {
-			$l[] = '💬 Mein Satz für heute · 1 Min.';
-			foreach ( array( 's46', 's483' ) as $k ) {
-				if ( isset( $pr[ $k ] ) ) {
-					$l[] = '🌬 ' . $pr[ $k ][0] . ' · 2 Min.';
-				}
-			}
-			foreach ( array( 'pm_kniebeuge', 'pm_boxen' ) as $k ) {
-				if ( $zl( $k ) ) {
-					$l[] = '⚡ ' . $zl( $k );
-				}
-			}
-		} else {
-			foreach ( (array) ( $plan['t'][ $w ] ?? array() ) as $bls ) {
-				foreach ( array( 'm', 't', 'a' ) as $bb ) {
-					foreach ( (array) ( $bls[ $bb ] ?? array() ) as $id ) {
-						if ( 0 !== strpos( (string) $id, 'satz' ) && 0 !== strpos( (string) $id, 'pm:' ) && $zl( $id ) ) {
-							$l[ $id ] = '🧘 ' . $zl( $id );
-						}
-					}
-				}
-			}
-			$l = array_slice( array_values( $l ), 0, 4 );
-			$l[] = '🌬 Atemübung und ⚡ Powermoves jeden Tag';
+	$S = mxsb_saeulen();
+	$pf = mxst_profil( $f, $pp );
+	$last = (array) ( $pf['w'] ?? array() );
+	arsort( $last );
+	$anz = array();
+	$pm = 0;
+	foreach ( $bib as $x ) {
+		if ( 'pm' === $x[8] ) {
+			$pm++;
+		} elseif ( 'u' === $x[8] ) {
+			$anz[ $x[0] ] = ( $anz[ $x[0] ] ?? 0 ) + 1;
 		}
-		$wo[ $w ] = $l;
 	}
-	$h .= '<div class="mxst-card"><h3>Dein 4-Wochen-Plan</h3><p class="mxst-m2" style="margin:-4px 0 10px">' . esc_html( (string) ( $plan['ziel'] ?? '' ) ) . '</p>';
-	foreach ( $wo as $w => $l ) {
-		$h .= '<div style="border:' . ( 1 === $w ? '2px solid #7c4dff' : '1px dashed rgba(124,77,255,.5)' ) . ';border-radius:14px;padding:12px;margin:0 0 10px"><b>' . ( 1 === $w ? '' : '🔒 ' ) . 'Woche ' . (int) $w . ' · ' . esc_html( $W[ $w - 1 ][0] ) . '</b><br><span class="mxst-m2">' . esc_html( $W[ $w - 1 ][1] ) . '</span><ul style="margin:8px 0 0 18px;padding:0;line-height:1.6;list-style:none;margin-left:0">';
-		foreach ( $l as $t ) {
-			$h .= '<li>' . esc_html( $t ) . '</li>';
+	$gut = null !== $w && $w >= 70;
+	$hilfe = array(
+		'n' => $gut ? 'Ruhe halten, auch wenn es laut wird' : 'Den Alarm runterfahren',
+		'k' => $gut ? 'Anspannung lösen, Energie halten' : 'Anspannung abbauen',
+		'm' => $gut ? 'Klar bleiben unter Druck' : 'Das Gedankenkarussell stoppen',
+		'e' => $gut ? 'Gefühle gelassen halten' : 'Gefühle aushalten statt kämpfen',
+		's' => $gut ? 'Innen Halt festigen' : 'Innen Halt finden',
+		'r' => $gut ? 'Reserven auffüllen' : 'Wirklich abschalten und auftanken',
+		'h' => $gut ? 'Belastbarkeit gezielt ausbauen' : 'Schritt für Schritt belastbarer werden',
+	);
+	$h .= '<div class="mxst-card"><h3>' . ( $gut ? 'So hältst du deine Ruhe auch unter Druck' : ( $w !== null && $w >= 40 ? 'So holst du dir die Ruhe zurück' : 'So kommst du aus dem Daueralarm' ) ) . '</h3><p class="mxst-m2" style="margin:-4px 0 10px">Dein Ruhepol-Plan besteht aus ' . count( $S ) . ' Bereichen. Jeden Tag bekommst du aus jedem Bereich eine kurze Übung, zusammen nur etwa 10 Minuten. Die Reihenfolge richtet sich nach deiner größten Belastung.</p>';
+	foreach ( array_keys( $last ) as $sk ) {
+		if ( ! isset( $S[ $sk ] ) ) {
+			continue;
 		}
-		$h .= '</ul><p style="margin:8px 0 0;font-size:14px"><b>🎯 Wochenaufgabe:</b> ' . esc_html( $W[ $w - 1 ][2] ) . '</p></div>';
+		$h .= '<div style="display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(124,77,255,.35);border-radius:14px;padding:10px 12px;margin:0 0 8px"><span style="font-size:24px;line-height:1.2">' . $S[ $sk ][1] . '</span><span><b>' . esc_html( $S[ $sk ][0] ) . ' · ' . (int) ( $anz[ $sk ] ?? 0 ) . ' Übungen</b><br><span class="mxst-m2">' . esc_html( $hilfe[ $sk ] ) . '</span></span></div>';
+	}
+	$h .= '<div style="display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(124,77,255,.35);border-radius:14px;padding:10px 12px;margin:0 0 8px"><span style="font-size:24px;line-height:1.2">🌬</span><span><b>Atmen · ' . ( function_exists( 'mxat_prog' ) ? max( 29, count( mxat_prog() ) ) : 29 ) . ' Programme</b><br><span class="mxst-m2">Vom schnellen Runterfahren bis zum langen Atemtraining</span></span></div>';
+	$h .= '<div style="display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(124,77,255,.35);border-radius:14px;padding:10px 12px;margin:0"><span style="font-size:24px;line-height:1.2">⚡</span><span><b>Powermoves · ' . (int) $pm . ' Übungen</b><br><span class="mxst-m2">30 Sekunden, die dich sofort wach und stark machen</span></span></div></div>';
+	$W = mxsb_wochen();
+	$h .= '<div class="mxst-card"><h3>Dein Weg in 4 Wochen</h3><p class="mxst-m2" style="margin:-4px 0 10px">Nur wenige Minuten am Tag, jede Woche mit einem klaren Ziel. Jeden Tag sind andere Übungen dran, es wird nie langweilig.</p>';
+	foreach ( $W as $i => $wk ) {
+		$h .= '<div style="border:' . ( 0 === $i ? '2px solid #7c4dff' : '1px solid rgba(124,77,255,.35)' ) . ';border-radius:14px;padding:12px;margin:0 0 10px"><b>Woche ' . ( $i + 1 ) . ' · ' . esc_html( $wk[0] ) . '</b><br><span>Nach Woche ' . ( $i + 1 ) . ' spürst du: ' . esc_html( lcfirst( rtrim( $wk[1], '.' ) ) ) . '.</span><p style="margin:8px 0 0;font-size:14px"><b>🎯 Wochenaufgabe:</b> ' . esc_html( $wk[2] ) . '</p></div>';
 	}
 	$h .= '</div>';
-	$sit = '';
-	foreach ( mxsb_situationen() as $x ) {
-		$sit .= '<span style="background:rgba(124,77,255,.12);border-radius:999px;padding:5px 11px;font-size:14px;display:inline-block;margin:0 6px 6px 0">' . esc_html( $x[1] . ' ' . $x[0] ) . '</span>';
-	}
-	$h .= '<div class="mxst-card"><h3>Dazu: rund ' . (int) ( floor( count( $bib ) / 10 ) * 10 ) . ' Übungen für jede Situation</h3><p class="mxst-m2" style="margin:-4px 0 10px">Wenn es mal schnell gehen muss, findest du in der Übungsbibliothek sofort etwas passendes, dazu die Notbremse für akute Momente.</p>' . $sit . '</div>';
-	$h .= '<div class="mxst-card"><h3>Das steckt im ganzen Ruhepol</h3><ul style="margin:0 0 12px 18px;padding:0;line-height:1.6"><li>Jeden Tag deine Übungen zum Abhaken, 4 Wochen lang</li><li>Rund 300 Übungen, Atemtraining und Notbremse</li><li>Wochen-Check, Verlauf und jeden Monat ein neuer Plan</li></ul><a class="mxst-btn" style="text-decoration:none" href="' . $kauf . '">Ruhepol kaufen</a><p class="mxst-m2" style="margin:8px 0 0;text-align:center">6,90 € pro Monat oder 59,90 € pro Jahr. Die ersten 3 Tage kostenlos.</p></div>';
+	$h .= '<div class="mxst-card"><h3>Das steckt im ganzen Ruhepol</h3><ul style="margin:0 0 12px 18px;padding:0;line-height:1.6"><li>Jeden Tag deine Übungen zum Abhaken, 4 Wochen lang</li><li>Rund 400 Übungen, Atemtraining und Notbremse</li><li>Wochen-Check, Verlauf und jeden Monat ein neuer Plan</li></ul><a class="mxst-btn" style="text-decoration:none" href="' . $kauf . '">Ruhepol kaufen</a><p class="mxst-m2" style="margin:8px 0 0;text-align:center">6,90 € pro Monat oder 59,90 € pro Jahr. Die ersten 3 Tage kostenlos.</p></div>';
 
 	return $h;
 }
