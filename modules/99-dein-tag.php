@@ -224,6 +224,7 @@ function mxdd_html( $uid ) {
 	$top = '<div class="mxdd-top"><b>Dein Tag</b><span class="mxdd-n">' . (int) $ok . ' von ' . (int) $tot . ' erledigt</span></div>'
 		. '<span class="mxdd-bar"><i style="width:' . (int) round( 100 * $ok / $tot ) . '%"></i></span>'
 		. '<p class="mxdd-fertig" hidden>🎉 Alles geschafft für heute. Schön!</p>';
+	$top .= (string) apply_filters( 'mxdd_oben', '', $uid ); // z. B. die Morgen-Runde (modules/105-morgenrunde.php)
 	$ft = '<p class="mxdd-ft"><a href="' . esc_url( mxdl_url( array( 'alt' => 1 ) ) ) . '">Schritt für Schritt durchgehen (bisheriger Durchlauf)</a><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a></p>';
 	$tabs = '';
 	if ( function_exists( 'mxst_voll' ) && function_exists( 'mxst_html' ) && mxst_voll() ) {
@@ -542,6 +543,7 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  op.onclick=function(){b.zu();oeffne(t)};bd.appendChild(re);if(t.getAttribute("data-art")!=="anzeige")bd.appendChild(op);bd.appendChild(er)}
 R.addEventListener("click",function(e){var n=e.target.closest?e.target.closest(".mxdd-next"):null;if(n&&!n.hidden){var nt=byId(n.getAttribute("data-id"));if(nt)nt.click();return}
  var t=e.target.closest?e.target.closest(".mxdd-k"):null;if(!t||busy)return;var a=t.getAttribute("data-art");if(a==="anzeige")return;if(t.classList.contains("ok")){erledigt(t);return}oeffne(t)});
+R.addEventListener("mxdd:ok",function(e){(e.detail||[]).forEach(function(id){var t=byId(id);if(t&&!t.classList.contains("ok")&&t.getAttribute("data-offen")!=="1")fertig(t,1)})});
 zaehl()})();
 JS . '</script>';
 }
