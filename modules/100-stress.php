@@ -1558,7 +1558,7 @@ function mxst_css() {
 #mxst .mxst-bk.t{background:linear-gradient(135deg,#3f8ee8,#2f6fd1)}
 #mxst .mxst-bk.a{background:linear-gradient(135deg,#4b2fd0,#26307a)}
 #mxst .mxst-z{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid #efeaff}
-#mxst .mxst-z.ok{background:#eefaf1}
+#mxst .mxst-z.ok{background:#f1f1f4}#mxst .mxst-z.ok .mxst-ic,#mxst .mxst-z.ok .mxst-zb{opacity:.5;filter:grayscale(1)}
 #mxst .mxst-ic{flex:0 0 44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px}
 #mxst .mxst-zb{flex:1;min-width:0}
 #mxst .mxst-zb b{display:block;font-size:16px;line-height:1.25}
