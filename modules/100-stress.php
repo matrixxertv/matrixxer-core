@@ -2621,7 +2621,7 @@ function mxst_gast_html() {
 }
 add_shortcode( 'mx_ruhepol_check', function () {
 	if ( is_user_logged_in() && mxst_voll() ) {
-		return '<p><a href="' . esc_url( home_url( '/community/' ) ) . '">Zu deinem Ruhepol in der Community ›</a></p>';
+		return '<p style="text-align:center"><a class="mxh-btn" href="' . esc_url( home_url( '/community/' ) ) . '">Zu deinem Ruhepol in der Community</a></p>';
 	}
 
 	return mxst_gast_html();
