@@ -425,6 +425,7 @@ function mxmr_js() {
   bd.appendChild(el("h2","mxmr-q","Wie geht es dir gerade?"));
   bd.appendChild(el("p","mxmr-lb","Stimmung"));bd.appendChild(reihe(C.stim,st,function(v){st=v;send()}));
   bd.appendChild(el("p","mxmr-lb","Energie"));bd.appendChild(reihe(C.energie,en,function(v){en=v;send()}));
+  if(W.getAttribute("data-inl")&&window.mxci&&window.mxci.btRows)window.mxci.btRows(bd,"morgen");
   if((C.gf||[]).length){bd.appendChild(el("p","mxmr-lb","Gefühle (freiwillig)"));
    C.gf.forEach(function(g){var b=btn("mxmr-gk","");b.appendChild(el("i","",g[1]));b.appendChild(el("span","",g[0]));
     b.onclick=function(){var an=b.classList.contains("on");alle(gr,"button",function(x){x.classList.remove("on")});li.innerHTML="";if(an)return;b.classList.add("on");
