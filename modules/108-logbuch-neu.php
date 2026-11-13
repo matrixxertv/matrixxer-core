@@ -626,6 +626,7 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 @media(min-width:980px){.mxln .mxln-pane.mxln-tbm{column-count:1}.mxln-tbw{display:grid;grid-template-columns:minmax(320px,2fr) minmax(0,3fr);gap:16px;align-items:start}.mxln-tbl{order:1}.mxln-tbr{order:2;position:sticky;top:70px}}
 .mxln-dy{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:14px;border:1px solid #e3ddf7;background:#fff}.mxln-dy.ok{background:#eefaf2;border-color:#bfe6cc}.mxln-dy.ein{display:block;padding:0;border:0;background:transparent}.mxln-dy span{font-weight:800;font-size:15px}.mxln-dy em{font-style:normal;font-size:13px;font-weight:700;color:#4b2fd0}
 .mxln-pane2{margin:0 0 12px}
+.mxln .mxln-ek:not(.auf) .mxes-tp{display:none!important}
 .mxln .mxln-dd,.mxln-sh .mxln-dd{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:10px 0 0;padding:6px 14px;border:2px solid #d9cffa;border-radius:14px;background:#fff;color:#14112b;font-size:15px;font-weight:800;text-align:left;cursor:pointer}
 .mxln .mxln-dd em{flex:1;min-width:0;font-style:normal;font-weight:600;font-size:14px;color:#6a6585;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mxln .mxln-dd i{font-style:normal;color:#7c4dff}.mxln .mxln-dd.on{border-color:#7c4dff}
 .mxln .mxln-ddw{margin-top:8px}.mxln .mxln-ddw>.mxln-lb,.mxln .mxln-ddw>.mxln-fbk>.mxln-lb{display:none}
@@ -754,10 +755,13 @@ function mxln_js() {
   bt.forEach(function(b){if(ESS&&b.id==="essen")return;var t=b.u?el("a","mxln-bk"+(b.ok?" ok":"")):btn("mxln-bk"+(b.ok?" ok":""),"");if(b.u)t.href=b.u;t.appendChild(el("i","",b.i));var m=el("span","");m.appendChild(el("b","",b.t));m.appendChild(el("small","",b.s));t.appendChild(m);
    if(!b.u)t.onclick=function(){if(b.id==="zyklus")zyklusBlatt();else baustein(b.id)};g.appendChild(t)});k.appendChild(g);P.appendChild(k)};
  if(ESS&&ESS.parentNode)ESS.parentNode.removeChild(ESS);
- var essenKarte=function(){if(!ESS)return;var k=fc(el("div","mxln-karte mxln-ek")),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Ernährung und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);document.getElementById("mxln-pane2").appendChild(k)};
+ var essenKarte=function(){if(!ESS)return;var k=fc(el("div","mxln-karte mxln-ek")),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Ernährung und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);var p2=document.getElementById("mxln-pane2"),op=false,host=null;
+  k.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxes-tabs button"):null;if(!b)return;
+   if(op&&b.classList.contains("on")){op=false;k.classList.remove("auf");if(host)host.appendChild(k);return}
+   if(!op){op=true;k.classList.add("auf");host=k.parentNode;if(p2)p2.appendChild(k)}},true);P.appendChild(k)};
  var heute=function(){var k=el("div","mxln-nk"),pl=el("div","mxln-pills"),n=0;(C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{};if(v.st||v.en||(v.gf||[]).length)n++});
   k.appendChild(el("small","",H.dl||"Heute"));k.appendChild(el("b","","Wie geht es dir gerade?"));pl.appendChild(el("span","mxln-pill"+(n?" ok":""),(n?"✓ ":"○ ")+n+" von 3 Check-ins"));if(H.serie>1)pl.appendChild(el("span","mxln-pill","🔥 "+H.serie+" Tage in Folge"));if(H.zyk)pl.appendChild(el("span","mxln-pill","🌙 "+H.zyk));k.appendChild(pl);P.appendChild(k);
-  var n0=P.children.length;checkin();essenKarte();frage();lichtblick();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));
+  var n0=P.children.length;checkin();frage();lichtblick();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));essenKarte();
   var hz=el("div","mxln-hz"),hl=el("div",""),hm=el("div",""),hr=el("div",""),ch=[].slice.call(P.children,n0);ch.forEach(function(x,i){(i?hm:hl).appendChild(x)});hz.appendChild(hl);hz.appendChild(hm);hz.appendChild(hr);P.appendChild(hz);bausteine();var bst=P.lastChild;
   var zs=H.zs||[],zk=karte("Mein Tag bisher",zs.length?(zs.length===1?"1 Eintrag":zs.length+" Einträge"):"");
   if(!zs.length)zk.appendChild(el("p","mxln-info","Hier wächst dein Tag: Check-ins, Tagebuch, Träume, Aspekte und Lichtblicke an einer Stelle."));
