@@ -921,7 +921,7 @@ function mxco_kacheln( $id, $items ) {
 	static $css = false; $o = '';
 	if ( ! $css ) {
 		$css = true;
-		$o .= '<style>.mxkf{margin:0 0 16px}.mxkf-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}'
+		$o .= '<style>.mxkf{margin:0 0 16px}.mxkf-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}@media(min-width:900px){.mxkf-g{grid-template-columns:repeat(auto-fill,minmax(210px,240px))}}'
 			. '.mxkf-g button.mxkf-k,.mxkf-g button.mxkf-k:hover,.mxkf-g button.mxkf-k:focus{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:96px;padding:12px 38px 12px 14px;border-radius:16px;border:2px solid #e3defa!important;background:#fff!important;color:#14112b!important;text-align:left;cursor:pointer;font-family:inherit;box-shadow:none!important;-webkit-tap-highlight-color:transparent;width:100%}'
 			. '.mxkf-k .i{font-size:24px;line-height:1}.mxkf-k b{font-size:15px;line-height:1.25;color:#14112b}.mxkf-k small{font-size:12.5px;line-height:1.3;color:#5a567a}'
 			. '.mxkf-k .pf{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:#efe9ff;display:flex;align-items:center;justify-content:center;transition:transform .2s}.mxkf-k .pf:before{content:"";width:7px;height:7px;border-right:2.5px solid #5b34d1;border-bottom:2.5px solid #5b34d1;transform:rotate(45deg);margin-top:-3px}'
