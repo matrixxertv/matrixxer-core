@@ -297,11 +297,11 @@ function mxjz_js() {
    g.appendChild(e);g.appendChild(n);g.appendChild(sn);b.appendChild(g);return null}}};
  var suppZeile=function(sl){return {k:"su",ic:"💊",t:"Supplemente",u:(C.essenu||{}).s,zaehlt:false,mehr:"noch eins eintragen",wert:function(){var n=(S.su||{})[sl]||0;return n?n+" eingetragen":"noch nichts"},ok:function(){return ((S.su||{})[sl]||0)>0}}};
  var stZeile=function(sl,key,txt){return {k:key,ic:"🙂",t:"Stimmung und Energie",wert:function(){return sWert(key==="stimmung"?(S.c||{}).abend:cs(sl))},ok:function(){if(key==="stimmung")return ok("stimmung");var c=cs(sl);return !!(c.st||c.en)},bau:function(bd){checkBau(wrap(bd),sl,true);return null}}};
- var rowsMorgen=function(){var r=[];if(C.ern)r.push(mahlZeile(0,"🍳","Frühstück"));r.push(tbZeile(false));r.push(jetztZeile());return r};
+ var rowsMorgen=function(){var r=[];if(C.ern)r.push(mahlZeile(0,"🍳","Frühstück"));r.push(jetztZeile());return r};
  var rowsTag=function(){var r=[stZeile("mittag","st")];
   if(C.lbok)r.push(lichtZeile());
   if(C.ern)r.push(mahlZeile(1,"🍝","Mittagessen"));
-  r.push(tbZeile(true));r.push(jetztZeile());return r};
+  r.push(jetztZeile());return r};
  var rowsAbend=function(){var r=[{k:"tag",ic:"📋",t:"Mein Tag",wert:function(){var n=(S.zs||[]).length;return n?n+(n===1?" Eintrag heute":" Einträge heute"):"noch nichts"},ok:function(){return ok("tag")},bau:function(bd){zeitstrahl(wrap(bd));if(!ok("tag"))jz({o:"gesehen"});return null}},
   stZeile("abend","stimmung"),
   {k:"frage",ic:"❓",t:"Frage des Tages",fertig:false,wert:function(){var a=(S.frage||{}).a;return a||((S.frage||{}).q||"noch offen")},ok:function(){return ok("frage")},bau:function(bd){return frageBau(wrap(bd))}}];
