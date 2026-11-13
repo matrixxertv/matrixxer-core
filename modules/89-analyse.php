@@ -25,6 +25,7 @@ function mxan_quellen() {
 		'wochen' => array( '📅 52-Wochen-Journal', 'Deine Journal-Einträge im Wochenprogramm', function_exists( 'mxco_t' ) ),
 		'austausch' => array( '💬 Austausch und Antworten', 'Deine Beiträge und Antworten im BaseCamp', function_exists( 'mxax_t' ) || function_exists( 'mxco_t' ) ),
 		'zaehl' => array( '🔢 Zähler und Atmen', 'Reality Check, Meditation, Atemübungen und Bestzeiten', function_exists( 'mxz_t' ) ),
+		'ruhepol' => array( '🕊 Ruhepol', 'Dein Ruhepol-Wert, der Gesamt-Stress im Wochen-Check und wie oft du geübt hast (nur Zahlen)', function_exists( 'mxst_daten' ) ),
 		'kurse' => array( '🎓 Kurse, Mediathek, Abzeichen', 'Erledigte Lektionen und erreichte Abzeichen', function_exists( 'mxk_t' ) || function_exists( 'mxcb_pruefe' ) ),
 		'alma' => array( '🦋 Gespräche mit Alma', 'Gedächtnis und deine Nachrichten', $a && function_exists( 'mxtf_ok' ) ),
 		'luna' => array( '🌙 Gespräche mit Luna', 'Gedächtnis, Notizen und deine Nachrichten', $a && function_exists( 'mxkt_ok' ) ),
@@ -124,6 +125,15 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
 	if ( function_exists( 'mxk_t' ) ) { $n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxk_t( 'fortschritt' ) . ' WHERE user_id=%d', $uid ) ); $n2 = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxk_t( 'fortschritt' ) . ' WHERE user_id=%d AND datum>=%s', $uid, $von . ' 00:00:00' ) ); if ( $E( 'kurse' ) && $n ) { $o[] = 'KURSE UND MEDIATHEK: ' . $n . ' Lektionen erledigt, davon ' . $n2 . ' im Zeitraum'; } }
 	$ab = array(); $mr = $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value FROM {$wpdb->usermeta} WHERE user_id=%d AND meta_key LIKE %s", $uid, $wpdb->esc_like( 'mxat_best_' ) . '%' ) ); foreach ( $mr as $r ) { if ( (int) $r->meta_value ) { $ab[] = str_replace( 'mxat_best_', '', $r->meta_key ) . ': ' . (int) $r->meta_value . ' Sek'; } }
 	if ( $E( 'zaehl' ) && $ab ) { $o[] = 'ATMEN, beste Zeiten: ' . implode( ', ', $ab ); }
+	if ( $E( 'ruhepol' ) && function_exists( 'mxst_daten' ) ) {
+		$rd = mxst_daten( $uid );
+		if ( $rd ) {
+			$z = array(); if ( isset( $rd['wert'] ) ) { $z[] = 'Ruhepol-Wert ' . (int) $rd['wert'] . ' von 100 (70 und mehr = in der Ruhe, unter 40 = Daueralarm)'; }
+			$wk = (array) ( $rd['wk'] ?? array() ); ksort( $wk ); if ( function_exists( 'mxst_pss_wert' ) ) { foreach ( $wk as $wn => $wx ) { $z[] = ( 0 === (int) $wn ? 'Start' : 'Woche ' . (int) $wn ) . ': Gesamt-Stress ' . (int) mxst_pss_wert( (array) ( $wx['p'] ?? array() ) ) . ' von 20'; } }
+			if ( $z ) { $o[] = 'RUHEPOL (Nervensystem, Stress): ' . implode( '; ', $z ); }
+			if ( function_exists( 'mxst_statistik' ) ) { $rs = mxst_statistik( $rd ); $o[] = 'RUHEPOL-Übungen insgesamt: Meditation ' . (int) $rs['n']['m'] . ', Atmen ' . (int) $rs['n']['a'] . ', Bewegung ' . (int) $rs['n']['b']; }
+		}
+	}
 	$bd = mxan_meta( $uid, 'mxcb_badges' ); if ( $E( 'kurse' ) && $bd ) { $o[] = 'ABZEICHEN erreicht: ' . count( $bd ); }
 	$zn = mxan_meta( $uid, 'mxnl_zeichen' ); if ( $E( 'zeichen' ) && $zn ) { $o[] = 'TRAUMZEICHEN (wiederkehrende Symbole): ' . mxan_kurz( implode( ', ', array_filter( array_map( function ( $x ) { return is_array( $x ) ? (string) ( $x['n'] ?? '' ) : ''; }, $zn ) ) ), 400 ); }
 	if ( function_exists( 'mxtr_t' ) ) { $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag, stimmung, tags FROM ' . mxtr_t( 'tb' ) . ' WHERE user_id=%d AND tag>=%s ORDER BY tag DESC LIMIT 40', $uid, $von ) ); if ( $E( 'stimm' ) && $rows ) { $o[] = 'TAGESEINDRÜCKE (Stimmung 1-5, Tags):'; foreach ( $rows as $r ) { $o[] = '- ' . $r->tag . ' Stimmung ' . (int) $r->stimmung . ( $r->tags ? ' [' . $r->tags . ']' : '' ); } } }

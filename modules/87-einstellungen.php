@@ -228,7 +228,7 @@ function mxse_html( $uid ) {
 		. ( isset( $_GET['gespeichert'] ) ? '<p class="mxk-msg">Gespeichert.</p>' : '' );
 	$F = function_exists( 'mxfz_farben' ) ? mxfz_farben() : array_fill_keys( array( 'ueber', 'tag', 'logbuch', 'nacht', 'relax', 'admin' ), '#7c5cff' );
 	$g = function ( $grp, $key, $liste ) use ( $F ) { $o = array(); foreach ( array_filter( $liste ) as $x ) { $x['g'] = $grp; $x['c'] = $F[ $key ]; $o[] = $x; } return $o; };
-	$nl = function_exists( 'mxfz_nachtlabor_einst' ) ? mxfz_nachtlabor_einst( $uid ) : ''; $rl = function_exists( 'mxfz_relax_einst' ) ? mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'relax', 'gespeichert' => 1 ) ) ) : '';
+	$nl = function_exists( 'mxfz_nachtlabor_einst' ) ? mxfz_nachtlabor_einst( $uid ) : ''; $rp = function_exists( 'mxfz_ruhepol_datenschutz' ) ? mxfz_ruhepol_datenschutz( $uid ) : ''; $rl = function_exists( 'mxfz_relax_einst' ) ? mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'relax', 'gespeichert' => 1 ) ) ) : '';
 	$k = array_merge(
 		$g( 'Allgemein', 'ueber', array(
 			array( 'k' => 'mail', 'i' => '✉️', 't' => 'E-Mails', 's' => 'Welche Mails du bekommst', 'h' => mxse_mails( $uid ) ),
@@ -246,6 +246,7 @@ function mxse_html( $uid ) {
 			'' !== $nl ? array( 'k' => 'nachtlabor', 'i' => '🌙', 't' => 'Nachtlabor', 's' => 'Bettzeit, Wecker-Plan', 'h' => $nl ) : null,
 		) ),
 		$g( 'Relax & Ruhepol', 'relax', array(
+			'' !== $rp ? array( 'k' => 'ruhepol', 'i' => '🕊', 't' => 'Ruhepol', 's' => 'Datenschutz', 'h' => $rp ) : null,
 			'' !== $rl ? array( 'k' => 'relax', 'i' => '🎯', 't' => 'Zähler-Ziele', 's' => 'Tagesziel je Zähler', 'h' => $rl ) : null,
 		) ),
 		$g( 'Admin', 'admin', array(
