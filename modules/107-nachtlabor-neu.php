@@ -167,10 +167,10 @@ function mxnn_wirk( $uid ) { $w = get_user_meta( $uid, 'mxnn_w', true ); return 
 // Welche Intention wirkt: nach Art (aus den Einträgen am Morgen danach) und nach eigener Einschätzung
 function mxnn_int_stats( $uid ) {
 	$v = function_exists( 'mxtr_vorsaetze' ) ? (array) mxtr_vorsaetze( $uid, 200 ) : array(); $typ = function_exists( 'mxtr_vtypen' ) ? mxtr_vtypen() : array(); $g = array(); $mit = 0;
-	foreach ( $v as $r ) { if ( null === $r->erfolg ) { continue; } $mit++; $k = (string) $r->art; if ( ! isset( $g[ $k ] ) ) { $g[ $k ] = array( (string) ( $typ[ $k ] ?? $k ), 0, 0 ); } $g[ $k ][2]++; if ( $r->erfolg ) { $g[ $k ][1]++; } }
+	foreach ( $v as $r ) { if ( null === $r->erfolg ) { continue; } $mit++; $tx = trim( (string) ( $r->text ?? '' ) ); $k = '' !== $tx ? mb_strtolower( preg_replace( '/\s+/u', ' ', $tx ) ) : 'art:' . (string) $r->art; $tl = (string) ( $typ[ (string) $r->art ] ?? '' ); if ( ! isset( $g[ $k ] ) ) { $g[ $k ] = array( '' !== $tx ? mb_substr( $tx, 0, 90 ) : ( '' !== $tl ? $tl : (string) $r->art ), 0, 0, '' !== $tx ? $tl : '' ); } $g[ $k ][2]++; if ( $r->erfolg ) { $g[ $k ][1]++; } }
 	$l = array_values( $g ); usort( $l, function ( $a, $b ) { return ( $b[1] / max( 1, $b[2] ) <=> $a[1] / max( 1, $a[2] ) ) ?: ( $b[2] - $a[2] ); } );
 	$w = array( 0, 0, 0 ); foreach ( mxnn_wirk( $uid ) as $x ) { $x = (int) $x; if ( isset( $w[ $x ] ) ) { $w[ $x ]++; } }
-	return array( 'n' => count( $v ), 'mit' => $mit, 'l' => $l, 'w' => array( $w[2], $w[1], $w[0] ) );
+	return array( 'n' => count( $v ), 'mit' => $mit, 'l' => array_slice( $l, 0, 8 ), 'w' => array( $w[2], $w[1], $w[0] ) );
 }
 function mxnn_weg( $uid ) {
 	$z = mxnn_zahlen( $uid ); $q = $z['q']; unset( $z['q'] ); $b = array_slice( $q, -28 );
@@ -395,7 +395,7 @@ function mxnn_css() {
 .mxnn-band{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}.mxnn-band i{display:block;aspect-ratio:1/1;border-radius:6px;background:#eceaf5}.mxnn-band i.e{background:#7c4dff}.mxnn-band i.k{background:#e0b040}.mxnn-band i.n{background:#b9b4cc}.mxnn-band i.h{box-shadow:0 0 0 2px #2a1670}
 .mxnn-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 0 0;font-size:12.5px;font-weight:700;color:#3b3660}.mxnn-leg span{display:inline-flex;align-items:center;gap:5px}.mxnn-leg i{display:block;width:11px;height:11px;border-radius:3px}
 .mxnn-zk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxnn-zk div{padding:10px 6px;border-radius:14px;background:#f6f4fd;text-align:center}.mxnn-zk b{display:block;font-size:22px;font-weight:800;color:#4b2fd0;line-height:1.1}.mxnn-zk small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#6a6585}
-.mxnn-ir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:0 0 10px;font-size:14.5px;font-weight:700}.mxnn-ir em{font-style:normal;font-size:12.5px;font-weight:800;color:#4b2fd0}.mxnn-ir .mxnn-fb{grid-column:1/-1;margin:0}
+.mxnn-ir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:0 0 10px;font-size:14.5px;font-weight:700}.mxnn-ir b{font-weight:800}.mxnn-ir small{display:block;font-size:12px;font-weight:600;color:#6a6585}.mxnn-ir em{font-style:normal;font-size:12.5px;font-weight:800;color:#4b2fd0}.mxnn-ir .mxnn-fb{grid-column:1/-1;margin:0}
 .mxnn-info{margin:0 0 6px;font-size:14.5px;color:#3b3660}
 .mxnn-wege{display:grid;gap:8px}.mxnn .mxnn-weg{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 14px;border-radius:14px;border:1px solid #e3ddf7;background:#fff;color:#14112b!important;font-size:15px;font-weight:800;text-decoration:none!important}.mxnn-weg span{color:#7c4dff}
 .mxnn-fuss{margin:14px 0 4px;text-align:center;font-size:13px;color:#6a6585}.mxnn-fuss a{color:#4b2fd0;font-weight:700}
@@ -620,7 +620,7 @@ function mxnn_js() {
   var zk=karte("In Zahlen",""),zg=el("div","mxnn-zk");[[z.er||0,"Träume"],[z.jetzt||0,"Tage in Folge"],[z.klar||0,"Klar­träume"],[z.astral||0,"Astral­reisen"],[z.tz||0,"Traum­zeichen"],[z.rc7||0,"Checks in 7 Tagen"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));zg.appendChild(d)});zk.appendChild(zg);
   var it=WEG.int||{l:[],w:[0,0,0],mit:0},ik=karte("Welche Intention wirkt bei dir?",it.mit?it.mit+(it.mit===1?" Nacht":" Nächte"):"");
   if(!it.l.length)ik.appendChild(el("p","mxnn-info","Setz abends eine Intention und trag morgens deinen Traum ein. Dann siehst du hier, was bei dir wirkt."));
-  it.l.forEach(function(a){var r=el("div","mxnn-ir"),fb=el("span","mxnn-fb"),u=el("u","");r.appendChild(el("span","",a[0]));r.appendChild(el("em","",a[1]+" von "+a[2]));u.style.width=Math.round(100*a[1]/Math.max(1,a[2]))+"%";fb.appendChild(u);r.appendChild(fb);ik.appendChild(r)});
+  it.l.forEach(function(a){var r=el("div","mxnn-ir"),fb=el("span","mxnn-fb"),u=el("u","");var lt=el("span","");lt.appendChild(el("b","",a[0]));if(a[3])lt.appendChild(el("small","",a[3]));r.appendChild(lt);r.appendChild(el("em","",a[1]+(a[1]===1?" Nacht":" Nächte")+" gewirkt von "+a[2]));u.style.width=Math.round(100*a[1]/Math.max(1,a[2]))+"%";fb.appendChild(u);r.appendChild(fb);ik.appendChild(r)});
   var ws=it.w[0]+it.w[1]+it.w[2];if(ws){ik.appendChild(el("p","mxnn-lb","Dein Gefühl am Morgen"));var wg=el("div","mxnn-zk");[[it.w[0],"Ja"],[it.w[1],"Ein wenig"],[it.w[2],"Nein"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));wg.appendChild(d)});ik.appendChild(wg)}P.appendChild(ik);
   P.appendChild(zk)};
 
