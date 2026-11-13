@@ -534,7 +534,7 @@ function mxln_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
 .mxln{max-width:none;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxln *,.mxln-sh *{box-sizing:border-box}.mxln [hidden],.mxln-karte.mxln-ci{background:#efebff;background:color-mix(in srgb,var(--c) 11%,#fff);border-width:3px}.mxln-karte.mxln-ci>.mxln-kt{background:var(--c);border-left:0;border-radius:10px;color:#fff;padding:8px 12px;margin:0 0 10px}.mxln-karte.mxln-ci>.mxln-kt span{color:#fff;font-size:1.05rem}
-.mxln .mxln-ek .mxes-tabs button{font-size:12.5px!important;gap:5px!important;padding:10px 3px!important;hyphens:manual;-webkit-hyphens:manual}.mxln .mxln-ek .mxes-tabs button span{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;text-align:center}
+.mxln .mxln-ek .mxes-tabs button{font-size:11px!important;letter-spacing:-.2px!important;gap:5px!important;padding:10px 1px!important}.mxln .mxln-ek .mxes-tabs button span{white-space:nowrap!important;text-overflow:clip!important;overflow:visible!important;text-align:center}
 .mxln-sh [hidden]{display:none!important}
 .mxln button,.mxln-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mxln-kopf{margin:0 0 10px}.mxln .mxln-kopf h2{margin:0;padding:0;font-size:24px;font-weight:800;color:#14112b;text-transform:none;letter-spacing:0}
