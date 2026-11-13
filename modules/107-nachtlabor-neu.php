@@ -142,7 +142,10 @@ function mxnn_zahlen( $uid ) {
 // Die letzten 28 Nächte: k = Klartraum oder Astralreise, e = erinnert, n = nichts erinnert, leer = kein Eintrag
 function mxnn_band_aus( $rows, $heute ) {
 	$m = array(); foreach ( (array) $rows as $r ) { $m[ (string) $r->tag ] = in_array( $r->art, array( 'klar', 'astral' ), true ) ? 'k' : ( 'nichts' === $r->art ? 'n' : 'e' ); }
-	$o = array(); for ( $i = 27; $i >= 0; $i-- ) { $d = gmdate( 'Y-m-d', strtotime( $heute . ' 12:00:00 UTC' ) - $i * DAY_IN_SECONDS ); $o[] = array( 'l' => gmdate( 'j.n.', strtotime( $d . ' 12:00:00 UTC' ) ), 's' => $m[ $d ] ?? '' ); }
+	$kt = isset( $GLOBALS['mxnn_kat'] ) ? (array) $GLOBALS['mxnn_kat'] : array();
+	$o = array(); for ( $i = 27; $i >= 0; $i-- ) { $d = gmdate( 'Y-m-d', strtotime( $heute . ' 12:00:00 UTC' ) - $i * DAY_IN_SECONDS ); $x = $kt[ $d ] ?? null; $c = ''; $k = 0;
+		if ( $x ) { $c = $x['n'] && $x['m'] ? 'nm' : ( $x['n'] ? 'n' : ( $x['m'] ? 'm' : ( $x['x'] ? '0' : '' ) ) ); $k = (int) $x['k']; }
+		$o[] = array( 'l' => gmdate( 'j.n.', strtotime( $d . ' 12:00:00 UTC' ) ), 's' => $m[ $d ] ?? '', 'c' => $c, 'k' => $k ); }
 	return $o;
 }
 function mxnn_atlas_aus( $rows, $zn ) {
@@ -172,8 +175,21 @@ function mxnn_int_stats( $uid ) {
 	$w = array( 0, 0, 0 ); foreach ( mxnn_wirk( $uid ) as $x ) { $x = (int) $x; if ( isset( $w[ $x ] ) ) { $w[ $x ]++; } }
 	return array( 'n' => count( $v ), 'mit' => $mit, 'l' => array_slice( $l, 0, 8 ), 'w' => array( $w[2], $w[1], $w[0] ) );
 }
+// Je Tag: Nacht und Mittag getrennt (c = n, m, nm, 0 = nichts erinnert, leer = kein Eintrag; k = Klartraum oder Astralreise)
+function mxnn_band_kat( $uid, $heute ) {
+	global $wpdb; $o = array(); if ( ! function_exists( 'mxtr_t' ) ) { return $o; }
+	$sql = function_exists( 'mxtj_katsql' ) ? mxtj_katsql() : "CASE WHEN wann='mittag' THEN 'mittag' ELSE 'nacht' END";
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, (' . $sql . ') AS kat FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag>=%s', $uid, gmdate( 'Y-m-d', strtotime( $heute . ' -30 days' ) ) ) ) as $r ) {
+		$d = (string) $r->tag; if ( ! isset( $o[ $d ] ) ) { $o[ $d ] = array( 'n' => 0, 'm' => 0, 'x' => 0, 'k' => 0 ); } $o[ $d ]['x'] = 1;
+		if ( 'nichts' === $r->art ) { continue; }
+		if ( 'mittag' === $r->kat ) { $o[ $d ]['m'] = 1; } elseif ( 'nacht' === $r->kat ) { $o[ $d ]['n'] = 1; }
+		if ( in_array( $r->art, array( 'klar', 'astral' ), true ) ) { $o[ $d ]['k'] = 1; }
+	}
+	return $o;
+}
 function mxnn_weg( $uid ) {
 	$z = mxnn_zahlen( $uid ); $q = $z['q']; unset( $z['q'] ); $b = array_slice( $q, -28 );
+	$GLOBALS['mxnn_kat'] = mxnn_band_kat( $uid, mxnn_tag() );
 	return array( 'leiter' => mxnn_leiter_aus( $z ), 'z' => $z, 'band' => mxnn_band_aus( $b, mxnn_tag() ), 'int' => mxnn_int_stats( $uid ) );
 }
 
@@ -392,7 +408,7 @@ function mxnn_css() {
 .mxnn-ls i{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#eceaf5;color:#6a6585;font-style:normal;font-size:15px;font-weight:800}.mxnn-ls.ok i{background:#1a9a4a;color:#fff}.mxnn-ls.dran i{background:#2a1670;color:#f3d27a}
 .mxnn-ls b{display:block;font-size:15px;font-weight:800}.mxnn-ls small{display:block;font-size:12.5px;color:#6a6585}.mxnn-ls.zu b{color:#8a86a3}.mxnn-ls em{font-style:normal;font-size:12.5px;font-weight:800;color:#4b2fd0;white-space:nowrap}
 .mxnn-fb{display:block;height:7px;margin:5px 0 0;border-radius:99px;background:#eceaf5;overflow:hidden}.mxnn-fb u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#e0b040);text-decoration:none}
-.mxnn-band{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}.mxnn-band i{display:block;aspect-ratio:1/1;border-radius:6px;background:#eceaf5}.mxnn-band i.e{background:#7c4dff}.mxnn-band i.k{background:#e0b040}.mxnn-band i.n{background:#b9b4cc}.mxnn-band i.h{box-shadow:0 0 0 2px #2a1670}
+.mxnn-band{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}.mxnn-band i{display:block;aspect-ratio:1/1;border-radius:6px;background:#eceaf5}.mxnn-band i.e{background:#7c4dff}.mxnn-band i.k{background:#e0b040}.mxnn-band i.n{background:#b9b4cc}.mxnn-band i.cn{background:#7c4dff}.mxnn-band i.cm{background:linear-gradient(90deg,#b9b4cc 50%,#f08a24 50%)}.mxnn-band i.cnm{background:linear-gradient(90deg,#7c4dff 50%,#f08a24 50%)}.mxnn-band i.c0{background:#b9b4cc}.mxnn-band i.kk{box-shadow:inset 0 0 0 3px #e0b040}.mxnn-band i.h{box-shadow:0 0 0 2px #2a1670}.mxnn-band i.kk.h{box-shadow:inset 0 0 0 3px #e0b040,0 0 0 2px #2a1670}
 .mxnn-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 0 0;font-size:12.5px;font-weight:700;color:#3b3660}.mxnn-leg span{display:inline-flex;align-items:center;gap:5px}.mxnn-leg i{display:block;width:11px;height:11px;border-radius:3px}
 .mxnn-zk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxnn-zk div{padding:10px 6px;border-radius:14px;background:#f6f4fd;text-align:center}.mxnn-zk b{display:block;font-size:22px;font-weight:800;color:#4b2fd0;line-height:1.1}.mxnn-zk small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#6a6585}
 .mxnn-ir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:0 0 10px;font-size:14.5px;font-weight:700}.mxnn-ir b{font-weight:800}.mxnn-ir small{display:block;font-size:12px;font-weight:600;color:#6a6585}.mxnn-ir em{font-style:normal;font-size:12.5px;font-weight:800;color:#4b2fd0}.mxnn-ir .mxnn-fb{grid-column:1/-1;margin:0}
@@ -615,8 +631,8 @@ function mxnn_js() {
  // Reiter „Mein Weg“
  var weg=function(){if(!WEG){P.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"weg"},function(er,d){if(tab!=="weg")return;if(er||!d||!d.weg){P.innerHTML="";P.appendChild(el("p","mxnn-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;zeichne()});return}
   var lt=WEG.leiter||{s:[],dran:-1},z=WEG.z||{};
-  var bk=karte("Meine letzten 28 Nächte",z.n30?z.quote+" % erinnert":""),bd=el("div","mxnn-band"),band=WEG.band||[];band.forEach(function(x,i){var d=el("i",(x.s||"")+(i===band.length-1?" h":""));d.title=x.l;bd.appendChild(d)});bk.appendChild(bd);
-  var lg=el("div","mxnn-leg");[["Erinnert","#7c4dff"],["Klartraum oder Astralreise","#e0b040"],["Nichts erinnert","#b9b4cc"],["Kein Eintrag","#eceaf5"]].forEach(function(a){var s=el("span",""),d=el("i","");d.style.background=a[1];s.appendChild(d);s.appendChild(document.createTextNode(a[0]));lg.appendChild(s)});bk.appendChild(lg);P.appendChild(bk);P.appendChild(leiter(lt));
+  var bk=karte("Meine letzten 28 Nächte",z.n30?z.quote+" % erinnert":""),bd=el("div","mxnn-band"),band=WEG.band||[];band.forEach(function(x,i){var d=el("i",(x.c?"c"+x.c:(x.s||""))+(x.k?" kk":"")+(i===band.length-1?" h":""));d.title=x.l+(x.c==="nm"?": nachts und mittags erinnert":(x.c==="n"?": nachts erinnert":(x.c==="m"?": mittags erinnert":(x.c==="0"?": nichts erinnert":": kein Eintrag"))))+(x.k?" · Klartraum oder Astralreise":"");bd.appendChild(d)});bk.appendChild(bd);
+  var lg=el("div","mxnn-leg");[["Nachts erinnert","#7c4dff"],["Mittags erinnert","#f08a24"],["Nachts und mittags: geteilt","linear-gradient(90deg,#7c4dff 50%,#f08a24 50%)"],["Klartraum oder Astralreise: gelber Rand","#e0b040"],["Nichts erinnert","#b9b4cc"],["Kein Eintrag","#eceaf5"]].forEach(function(a){var s=el("span",""),d=el("i","");d.style.background=a[1];s.appendChild(d);s.appendChild(document.createTextNode(a[0]));lg.appendChild(s)});bk.appendChild(lg);P.appendChild(bk);P.appendChild(leiter(lt));
   var zk=karte("In Zahlen",""),zg=el("div","mxnn-zk");[[z.er||0,"Träume"],[z.jetzt||0,"Tage in Folge"],[z.klar||0,"Klar­träume"],[z.astral||0,"Astral­reisen"],[z.tz||0,"Traum­zeichen"],[z.rc7||0,"Checks in 7 Tagen"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));zg.appendChild(d)});zk.appendChild(zg);
   var it=WEG.int||{l:[],w:[0,0,0],mit:0},ik=karte("Welche Intention wirkt bei dir?",it.mit?it.mit+(it.mit===1?" Nacht":" Nächte"):"");
   if(!it.l.length)ik.appendChild(el("p","mxnn-info","Setz abends eine Intention und trag morgens deinen Traum ein. Dann siehst du hier, was bei dir wirkt."));
