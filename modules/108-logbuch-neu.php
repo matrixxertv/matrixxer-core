@@ -627,6 +627,10 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 .mxln-dy{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:14px;border:1px solid #e3ddf7;background:#fff}.mxln-dy.ok{background:#eefaf2;border-color:#bfe6cc}.mxln-dy.ein{display:block;padding:0;border:0;background:transparent}.mxln-dy span{font-weight:800;font-size:15px}.mxln-dy em{font-style:normal;font-size:13px;font-weight:700;color:#4b2fd0}
 .mxln-pane2{margin:0 0 12px}
 .mxln .mxln-ek:not(.auf) .mxes-tp{display:none!important}
+.mxln .mxln-ek:not(.auf) .mxes-top{grid-template-columns:96px minmax(0,1fr)!important;padding:14px!important;gap:14px!important}.mxln .mxln-ek:not(.auf) .mxes-mk{grid-template-columns:1fr!important;gap:6px!important}.mxln .mxln-ek:not(.auf) .mxes-mk .mxes-fu{grid-column:auto!important}
+.mxln .mxln-ek:not(.auf) .mxes-tabs button{flex-direction:column;gap:2px;padding:6px 2px;font-size:11.5px;white-space:normal;line-height:1.15}.mxln .mxln-ek:not(.auf) .mxes-tabs button span{overflow:visible;text-overflow:clip;white-space:normal}.mxln .mxln-ek:not(.auf) .mxln-ekx{display:none}
+.mxln .mxln-ek.auf{position:fixed;z-index:2147483004;top:4vh;left:3vw;right:3vw;max-width:1180px;max-height:92vh;margin:0 auto;overflow:auto;background:#fff}.mxln .mxln-ek.auf .mxln-kt{display:flex;align-items:center;justify-content:space-between;gap:8px}.mxln .mxln-ek.auf .mxln-ekx{min-height:38px;margin-left:auto}
+.mxln-bdp{position:fixed;inset:0;z-index:2147483003;background:rgba(15,11,43,.62)}
 .mxln .mxln-dd,.mxln-sh .mxln-dd{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:10px 0 0;padding:6px 14px;border:2px solid #d9cffa;border-radius:14px;background:#fff;color:#14112b;font-size:15px;font-weight:800;text-align:left;cursor:pointer}
 .mxln .mxln-dd em{flex:1;min-width:0;font-style:normal;font-weight:600;font-size:14px;color:#6a6585;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mxln .mxln-dd i{font-style:normal;color:#7c4dff}.mxln .mxln-dd.on{border-color:#7c4dff}
 .mxln .mxln-ddw{margin-top:8px}.mxln .mxln-ddw>.mxln-lb,.mxln .mxln-ddw>.mxln-fbk>.mxln-lb{display:none}
@@ -711,6 +715,7 @@ function mxln_js() {
    fk=bdf("koerper","ko_gesamt"),fb=bdf("koerper","ko_besch"),fz=bdf("beziehung","be_stim");
   if(fk)feld(k,cp(fk,"Körper (1 = gar nicht gut, 5 = sehr gut)"),slot,"h");if(fb){var gi1=k.children.length,cv=bwert(fb.k,fb.s?slot:"","h");feld(k,cp(fb,"Was meldet dein Körper?"),slot,"h");dd(gi1,"Was meldet dein Körper?",cv instanceof Array?cv.join(", "):(cv||""),"kb")}
   if(fz)feld(k,cp(fz,"Beziehung und Verbundenheit (1 = schwer, 5 = wunderbar)"),slot,"h");
+  (H.bt||[]).forEach(function(b){if(b.id!=="zyklus")return;var t=btn("mxln-bk"+(b.ok?" ok":""),"");t.style.marginTop="12px";t.appendChild(el("i","",b.i));var m=el("span","");m.appendChild(el("b","","Zyklus"));m.appendChild(el("small","",b.s));t.appendChild(m);t.onclick=function(){zyklusBlatt()};k.appendChild(t)});
   P.appendChild(k)};
  var frage=function(){var fr=H.frage||{q:"",a:"",id:""},k=karte("Frage des Tages",fr.a&&!frEdit?"✓ beantwortet":"");k.appendChild(el("p","mxln-fq",fr.q));
   if(fr.a&&!frEdit){k.appendChild(el("div","mxln-fa",fr.a));var ae=btn("mxln-gh","Ändern");ae.style.width="100%";ae.onclick=function(){frEdit=true;zeichne()};k.appendChild(ae)}
@@ -755,14 +760,16 @@ function mxln_js() {
   bt.forEach(function(b){if(ESS&&b.id==="essen")return;var t=b.u?el("a","mxln-bk"+(b.ok?" ok":"")):btn("mxln-bk"+(b.ok?" ok":""),"");if(b.u)t.href=b.u;t.appendChild(el("i","",b.i));var m=el("span","");m.appendChild(el("b","",b.t));m.appendChild(el("small","",b.s));t.appendChild(m);
    if(!b.u)t.onclick=function(){if(b.id==="zyklus")zyklusBlatt();else baustein(b.id)};g.appendChild(t)});k.appendChild(g);P.appendChild(k)};
  if(ESS&&ESS.parentNode)ESS.parentNode.removeChild(ESS);
- var essenKarte=function(){if(!ESS)return;var k=fc(el("div","mxln-karte mxln-ek")),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Ernährung und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);var p2=document.getElementById("mxln-pane2"),op=false,host=null;
-  k.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxes-tabs button"):null;if(!b)return;
-   if(op&&b.classList.contains("on")){op=false;k.classList.remove("auf");if(host)host.appendChild(k);return}
-   if(!op){op=true;k.classList.add("auf");host=k.parentNode;if(p2)p2.appendChild(k)}},true);P.appendChild(k)};
+ var essenKarte=function(){if(!ESS)return;var k=fc(el("div","mxln-karte mxln-ek")),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Ernährung und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);var op=false,ph=null,bg=null,xb=btn("mxln-gh mxln-ekx","✕ Schließen"),
+   zu=function(){if(!op)return;op=false;k.classList.remove("auf");if(ph&&ph.parentNode)ph.parentNode.removeChild(ph);if(bg&&bg.parentNode)bg.parentNode.removeChild(bg);ph=bg=null;document.documentElement.classList.remove("mxln-lock");document.removeEventListener("keydown",es)},
+   es=function(e){if(e.key==="Escape")zu()},
+   auf=function(){if(op)return;op=true;ph=el("div","");ph.style.height=k.offsetHeight+"px";if(k.parentNode)k.parentNode.insertBefore(ph,k);bg=el("div","mxln-bdp");bg.onclick=zu;document.body.appendChild(bg);k.classList.add("auf");document.documentElement.classList.add("mxln-lock");document.addEventListener("keydown",es)};
+  xb.onclick=zu;kt.appendChild(xb);
+  k.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxes-tabs button"):null;if(!b)return;if(op&&b.classList.contains("on")){zu();return}auf()},true);P.appendChild(k)};
  var heute=function(){var k=el("div","mxln-nk"),pl=el("div","mxln-pills"),n=0;(C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{};if(v.st||v.en||(v.gf||[]).length)n++});
   k.appendChild(el("small","",H.dl||"Heute"));k.appendChild(el("b","","Wie geht es dir gerade?"));pl.appendChild(el("span","mxln-pill"+(n?" ok":""),(n?"✓ ":"○ ")+n+" von 3 Check-ins"));if(H.serie>1)pl.appendChild(el("span","mxln-pill","🔥 "+H.serie+" Tage in Folge"));if(H.zyk)pl.appendChild(el("span","mxln-pill","🌙 "+H.zyk));k.appendChild(pl);P.appendChild(k);
   var n0=P.children.length;checkin();frage();lichtblick();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));essenKarte();
-  var hz=el("div","mxln-hz"),hl=el("div",""),hm=el("div",""),hr=el("div",""),ch=[].slice.call(P.children,n0);ch.forEach(function(x,i){(i?hm:hl).appendChild(x)});hz.appendChild(hl);hz.appendChild(hm);hz.appendChild(hr);P.appendChild(hz);bausteine();var bst=P.lastChild;
+  var hz=el("div","mxln-hz"),hl=el("div",""),hm=el("div",""),hr=el("div",""),ch=[].slice.call(P.children,n0);ch.forEach(function(x,i){(i?hm:hl).appendChild(x)});hz.appendChild(hl);hz.appendChild(hm);hz.appendChild(hr);P.appendChild(hz);var bst=null;
   var zs=H.zs||[],zk=karte("Mein Tag bisher",zs.length?(zs.length===1?"1 Eintrag":zs.length+" Einträge"):"");
   if(!zs.length)zk.appendChild(el("p","mxln-info","Hier wächst dein Tag: Check-ins, Tagebuch, Träume, Aspekte und Lichtblicke an einer Stelle."));
   else{var zl=el("div","mxln-zs");zs.forEach(function(x){var r=x.u?el("a","mxln-zi"):(x.id?btn("mxln-zi",""):el("div","mxln-zi")),m=el("span","");if(x.u)r.href=x.u;r.appendChild(el("time","",x.z||""));r.appendChild(el("i","",x.ic));m.appendChild(el("b","",x.t));m.appendChild(el("span","",x.s));r.appendChild(m);
