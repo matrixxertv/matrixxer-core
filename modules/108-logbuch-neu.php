@@ -265,7 +265,7 @@ function mxln_bt_kacheln( $x, $tag ) {
 	if ( mxtb_ein( 'ernaehrung', $s ) || mxtb_ein( 'mittel', $s ) ) {
 		$m = 0; foreach ( (array) ( $f['ern_m'] ?? array() ) as $z ) { if ( is_array( $z ) ) { $m++; } } $su = 0; foreach ( (array) ( $f['mi_z'] ?? array() ) as $l ) { $su += count( (array) $l ); }
 		$t = array(); if ( $m ) { $t[] = $m . ( 1 === $m ? ' Mahlzeit' : ' Mahlzeiten' ); } if ( $su ) { $t[] = $su . ( 1 === $su ? ' Supplement' : ' Supplemente' ); }
-		$o[] = array( 'id' => 'essen', 'i' => '🍽️', 't' => 'Essen und Supplemente', 's' => $t ? implode( ' · ', $t ) : 'Noch nichts', 'ok' => (bool) $t, 'u' => mxln_url( array( 'p' => 'essen' ) ) );
+		$o[] = array( 'id' => 'essen', 'i' => '🍽️', 't' => 'Ernährung und Supplemente', 's' => $t ? implode( ' · ', $t ) : 'Noch nichts', 'ok' => (bool) $t, 'u' => mxln_url( array( 'p' => 'essen' ) ) );
 	}
 	$w = mxln_bt_werte( $x );
 	foreach ( mxln_bt_def() as $id => $b ) {
@@ -276,7 +276,7 @@ function mxln_bt_kacheln( $x, $tag ) {
 	}
 	return $o;
 }
-// Unterseite „Essen und Supplemente“ (das bestehende, von selbst speichernde Fenster aus includes/essen-mittel.php, hier im Rahmen des neuen Logbuchs)
+// Unterseite „Ernährung und Supplemente“ (das bestehende, von selbst speichernde Fenster aus includes/essen-mittel.php, hier im Rahmen des neuen Logbuchs)
 function mxln_essen_html( $uid ) {
 	$s = mxtb_set(); $tag = mxln_tag(); $d = isset( $_GET['d'] ) ? mxln_datum_ok( wp_unslash( $_GET['d'] ) ) : ''; if ( '' === $d ) { $d = $tag; }
 	$zur = '<a class="mxln-zur" href="' . esc_url( mxln_url() ) . '">‹ Logbuch</a>';
