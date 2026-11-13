@@ -765,13 +765,13 @@ function mxln_js() {
    if(!L.m)a.reverse();a.forEach(function(x){op(sw,x[0],x[1])});sw.value=L.wo};
   wbau();sj.onchange=function(){L.j=parseInt(sj.value,10)||0;L.wo="";wbau();lade(0)};sm.onchange=function(){L.m=parseInt(sm.value,10)||0;L.wo="";wbau();lade(0)};sw.onchange=function(){L.wo=sw.value;lade(0)};
   dz.appendChild(sj);dz.appendChild(sm);dz.appendChild(sw);return dz};
- var tagebuch=function(){var wide=breit(),W2=el("div","mxln-tbw"),R=el("div","mxln-tbr"),Lk=el("div","mxln-tbl");RD=wide?R:null;
+ var tagebuch=function(){var wide=breit(),W2=el("div","mxln-tbw"),R=el("div","mxln-tbr"),R1=el("div",""),Lk=el("div","mxln-tbl"),hk=null;RD=wide?R1:null;R.appendChild(R1);
   var k=karte("Was ist heute da?",""),ta=el("textarea","mxln-ta gr"),ok=btn("mxln-pr","Speichern");ta.maxLength=20000;ta.placeholder="Liebes Tagebuch …";ta.value=ENT.tb;ta.addEventListener("input",function(){ENT.tb=ta.value});ok.style.cssText="margin-top:10px;width:100%";
   ok.onclick=function(){var t=ta.value.trim();if(!t){ta.focus();return}ok.disabled=true;sav({o:"tb",tx:t},function(f){ok.disabled=false;if(f)return;ENT.tb="";zeichne()})};k.appendChild(ta);k.appendChild(ok);
-  var tb=H.tb||[];if(tb.length){var hk=karte("Heute",tb.length===1?"1 Eintrag":tb.length+" Einträge"),li=el("div","mxln-liste");tb.forEach(function(x){li.appendChild(tbZeile(x,1))});hk.appendChild(li);Lk.appendChild(hk)}
+  var tb=H.tb||[];if(tb.length){hk=karte("Heute",tb.length===1?"1 Eintrag":tb.length+" Einträge");var li=el("div","mxln-liste");tb.forEach(function(x){li.appendChild(tbZeile(x,1))});hk.appendChild(li)}
   var su=el("div","mxln-such"),si=el("input","mxln-in");si.type="search";si.maxLength=80;si.placeholder="Im Tagebuch suchen";si.value=L.q;si.setAttribute("aria-label","Im Tagebuch suchen");si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();lade(0)},380)});su.appendChild(si);Lk.appendChild(su);Lk.appendChild(zeitwahl());
   LB=fc(el("div","mxln-karte"));Lk.appendChild(LB);
-  if(wide&&L.sel){zeigeEintrag(L.sel)}else R.appendChild(k);
+  if(wide&&L.sel){zeigeEintrag(L.sel)}else R1.appendChild(k);if(hk)R.appendChild(hk);
   W2.appendChild(R);W2.appendChild(Lk);P.appendChild(W2);zListe();if(!L.da)lade(0)};
 
  // Reiter „Mein Weg“
