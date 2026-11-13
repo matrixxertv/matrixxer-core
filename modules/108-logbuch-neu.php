@@ -626,6 +626,8 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 @media(min-width:980px){.mxln .mxln-pane.mxln-tbm{column-count:1}.mxln-tbw{display:grid;grid-template-columns:minmax(320px,2fr) minmax(0,3fr);gap:16px;align-items:start}.mxln-tbl{order:1}.mxln-tbr{order:2;position:sticky;top:70px}}
 .mxln-dy{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:14px;border:1px solid #e3ddf7;background:#fff}.mxln-dy.ok{background:#eefaf2;border-color:#bfe6cc}.mxln-dy.ein{display:block;padding:0;border:0;background:transparent}.mxln-dy span{font-weight:800;font-size:15px}.mxln-dy em{font-style:normal;font-size:13px;font-weight:700;color:#4b2fd0}
 .mxln-pane2{margin:0 0 12px}
+.mxln-hz{display:block}.mxln-hz>div>*{margin:0 0 12px}.mxln .mxln-pane.mxln-one{column-count:1!important}
+@media(min-width:980px){.mxln-hz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}.mxln-hz>div:first-child{display:flex;flex-direction:column}.mxln-hz>div:first-child>*{flex:1;margin-bottom:12px}}
 .mxln-karte{border:2px solid var(--c,#e3ddf7)}.mxln .mxln-kt{padding:6px 10px;border-left:6px solid var(--c,#cdbfff);border-radius:0 10px 10px 0;background:#f6f4fd;background:color-mix(in srgb,var(--c,#cdbfff) 14%,#fff)}
 .mxln-sh [hidden]{display:none!important}
 .mxln-sh .mxln-fc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:56px;padding:4px 2px;border-radius:16px;border:2px solid #cdbfff;background:#fff;color:#14112b;cursor:pointer;box-shadow:none}
@@ -742,11 +744,12 @@ function mxln_js() {
  var essenKarte=function(){if(!ESS)return;var k=fc(el("div","mxln-karte mxln-ek")),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Essen und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);document.getElementById("mxln-pane2").appendChild(k)};
  var heute=function(){var k=el("div","mxln-nk"),pl=el("div","mxln-pills"),n=0;(C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{};if(v.st||v.en||(v.gf||[]).length)n++});
   k.appendChild(el("small","",H.dl||"Heute"));k.appendChild(el("b","","Wie geht es dir gerade?"));pl.appendChild(el("span","mxln-pill"+(n?" ok":""),(n?"✓ ":"○ ")+n+" von 3 Check-ins"));if(H.serie>1)pl.appendChild(el("span","mxln-pill","🔥 "+H.serie+" Tage in Folge"));if(H.zyk)pl.appendChild(el("span","mxln-pill","🌙 "+H.zyk));k.appendChild(pl);P.appendChild(k);
-  checkin();essenKarte();frage();lichtblick();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));bausteine();
+  var n0=P.children.length;checkin();essenKarte();frage();lichtblick();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));
+  var hz=el("div","mxln-hz"),hl=el("div",""),hr=el("div",""),ch=[].slice.call(P.children,n0);ch.forEach(function(x,i){(i?hr:hl).appendChild(x)});hz.appendChild(hl);hz.appendChild(hr);P.appendChild(hz);bausteine();
   var zs=H.zs||[],zk=karte("Mein Tag bisher",zs.length?(zs.length===1?"1 Eintrag":zs.length+" Einträge"):"");
   if(!zs.length)zk.appendChild(el("p","mxln-info","Hier wächst dein Tag: Check-ins, Tagebuch, Träume, Aspekte und Lichtblicke an einer Stelle."));
   else{var zl=el("div","mxln-zs");zs.forEach(function(x){var r=x.u?el("a","mxln-zi"):(x.id?btn("mxln-zi",""):el("div","mxln-zi")),m=el("span","");if(x.u)r.href=x.u;r.appendChild(el("time","",x.z||""));r.appendChild(el("i","",x.ic));m.appendChild(el("b","",x.t));m.appendChild(el("span","",x.s));r.appendChild(m);
-    if(x.id)r.onclick=function(){var e=null;(H.tb||[]).forEach(function(q){if(q.id===x.id)e=q});if(e)eintrag(e,0)};zl.appendChild(r)});zk.appendChild(zl)}P.appendChild(zk)};
+    if(x.id)r.onclick=function(){var e=null;(H.tb||[]).forEach(function(q){if(q.id===x.id)e=q});if(e)eintrag(e,0)};zl.appendChild(r)});zk.appendChild(zl)}var p2=document.getElementById("mxln-pane2");(p2||P).appendChild(zk)};
 
  // Reiter „Tagebuch“
  var zListe=function(){if(!LB)return;LB.innerHTML="";if(!L.da){LB.appendChild(el("p","mxln-lade","Lädt …"));return}
@@ -827,7 +830,7 @@ function mxln_js() {
   fl.style.marginTop="10px";fk.appendChild(fl);fzeig();P.appendChild(fk);
   if((C.mehr||[]).length){var mk=karte("Mehr",""),mg=el("div","mxln-wege");C.mehr.forEach(function(a){var l=el("a","mxln-weg",a[0]);l.href=a[1];l.appendChild(el("span","","›"));mg.appendChild(l)});mk.appendChild(mg);P.appendChild(mk)}};
 
- var zeichne=function(){cc=0;var p2=document.getElementById("mxln-pane2");if(p2)p2.innerHTML="";P.innerHTML="";LB=null;RD=null;P.className="mxln-pane"+(tab==="tb"?" mxln-tbm":"");if(tab==="tb")tagebuch();else if(tab==="weg")weg();else heute()};
+ var zeichne=function(){cc=0;var p2=document.getElementById("mxln-pane2");if(p2)p2.innerHTML="";P.innerHTML="";LB=null;RD=null;P.className="mxln-pane"+(tab==="tb"?" mxln-tbm":(tab==="weg"?"":" mxln-one"));if(tab==="tb")tagebuch();else if(tab==="weg")weg();else heute()};
  var geh=function(t){tab=t;alle(W,".mxln-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===t)});zeichne()};
  W.querySelector(".mxln-tabs").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(!b)return;geh(b.getAttribute("data-t"))});
  if(C.tab==="tb"||C.tab==="weg")geh(C.tab);else zeichne();
