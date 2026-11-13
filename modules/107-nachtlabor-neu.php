@@ -328,7 +328,7 @@ function mxnn_klicks() { return array( 'mxnn-auf', 'mxnn-chip', 'mxnn-dran', 'mx
 function mxnn_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
-.mxnn{max-width:760px;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxnn *,.mxnn-sh *{box-sizing:border-box}.mxnn [hidden],.mxnn-sh [hidden]{display:none!important}
+.mxnn{max-width:none;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxnn *,.mxnn-sh *{box-sizing:border-box}.mxnn [hidden],.mxnn-sh [hidden]{display:none!important}
 .mxnn button,.mxnn-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mxnn-kopf{margin:0 0 10px}.mxnn .mxnn-kopf h2{margin:0;padding:0;font-size:24px;font-weight:800;color:#14112b;text-transform:none;letter-spacing:0}
 .mxnn-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 14px;padding:4px;border-radius:16px;background:#ece8fb}
@@ -407,7 +407,7 @@ html.mxnn-lock,html.mxnn-lock body{overflow:hidden!important}
 .mxnn-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxnn-ts.on{opacity:1;transform:translate(-50%,0)}.mxnn-ts.bad{background:#b4234a;border-radius:16px}
 CSS;
-	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxnn_klicks() ) : $css ) . '</style>';
+	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxnn_klicks() ) : $css ) . '@media(min-width:980px){.mxnn .mxnn-pane{column-count:2;column-gap:12px}.mxnn .mxnn-pane>*{break-inside:avoid;margin:0 0 12px}.mxnn .mxnn-pane>.mxnn-nk,.mxnn .mxnn-pane>.mxnn-lade,.mxnn .mxnn-pane>:only-child{column-span:all}}</style>';
 }
 
 function mxnn_js() {

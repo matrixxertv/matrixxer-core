@@ -280,7 +280,7 @@ function mxbn_klicks() { return array( 'mxbn-ak', 'mxbn-akm', 'mxbn-ar', 'mxbn-b
 function mxbn_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
-.mxbn{max-width:760px;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxbn *,.mxbn-sh *{box-sizing:border-box}.mxbn [hidden],.mxbn-sh [hidden]{display:none!important}
+.mxbn{max-width:none;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxbn *,.mxbn-sh *{box-sizing:border-box}.mxbn [hidden],.mxbn-sh [hidden]{display:none!important}
 .mxbn button,.mxbn-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mxbn-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}.mxbn .mxbn-kopf h2{margin:0;padding:0;font-size:24px;font-weight:800;color:#14112b;text-transform:none;letter-spacing:0}
 .mxbn .mxbn-buch{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid #cdbfff;background:#fff;font-size:20px;text-decoration:none!important}
@@ -352,7 +352,7 @@ html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 .mxbn-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxbn-ts.on{opacity:1;transform:translate(-50%,0)}.mxbn-ts.bad{background:#b4234a;border-radius:16px}
 CSS;
-	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxbn_klicks() ) : $css ) . '</style>';
+	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxbn_klicks() ) : $css ) . '@media(min-width:980px){.mxbn .mxbn-pane{column-count:2;column-gap:12px}.mxbn .mxbn-pane>*{break-inside:avoid;margin:0 0 12px}.mxbn .mxbn-pane>.mxbn-steuer,.mxbn .mxbn-pane>.mxbn-lade,.mxbn .mxbn-pane>:only-child{column-span:all}}</style>';
 }
 
 function mxbn_js() {

@@ -479,7 +479,7 @@ function mxln_klicks() { return array( 'mxln-chip', 'mxln-fc', 'mxln-gh', 'mxln-
 function mxln_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
-.mxln{max-width:760px;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxln *,.mxln-sh *{box-sizing:border-box}.mxln [hidden],.mxln-sh [hidden]{display:none!important}
+.mxln{max-width:none;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxln *,.mxln-sh *{box-sizing:border-box}.mxln [hidden],.mxln-sh [hidden]{display:none!important}
 .mxln button,.mxln-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mxln-kopf{margin:0 0 10px}.mxln .mxln-kopf h2{margin:0;padding:0;font-size:24px;font-weight:800;color:#14112b;text-transform:none;letter-spacing:0}
 .mxln-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 14px;padding:4px;border-radius:16px;background:#ece8fb}
@@ -568,7 +568,7 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 .mxln-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxln-ts.on{opacity:1;transform:translate(-50%,0)}.mxln-ts.bad{background:#b4234a;border-radius:16px}
 CSS;
-	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxln_klicks() ) : $css ) . '</style>';
+	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxln_klicks() ) : $css ) . '@media(min-width:980px){.mxln .mxln-pane{column-count:2;column-gap:12px}.mxln .mxln-pane>*{break-inside:avoid;margin:0 0 12px}.mxln .mxln-pane>.mxln-nk,.mxln .mxln-pane>.mxln-lade,.mxln .mxln-pane>:only-child{column-span:all}}</style>';
 }
 
 function mxln_js() {
