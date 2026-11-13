@@ -591,7 +591,7 @@ function mxnn_js() {
   tk.querySelector(".mxnn-kt").appendChild(el("small","",zahl+" von 5"));tk.appendChild(t5);tp.appendChild(tk);
   if(H.dran){var d=btn("mxnn-dran",""),dm=el("span","");d.appendChild(el("i","",String(H.dran.i)));dm.appendChild(el("small","","Nächster Schritt auf deiner Klartraum-Leiter"));dm.appendChild(el("b","",H.dran.t));dm.appendChild(el("small","",H.dran.s));d.appendChild(dm);d.appendChild(el("span","mxnn-pl",H.dran.n+" von "+H.dran.z));
    d.onclick=function(){geh("weg")};tp.appendChild(d)}
-  P.insertBefore(tp,cw);P.appendChild(cw);ZL=null};
+  P.appendChild(tp);P.appendChild(cw);ZL=null};
 
  // Reiter „Meine Träume“
  var zListe=function(){if(!LB)return;LB.innerHTML="";if(!L.da){LB.appendChild(el("p","mxnn-lade","Lädt …"));return}
