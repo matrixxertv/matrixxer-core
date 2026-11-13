@@ -22,10 +22,36 @@ function mxat_schutz_text() {
 		. "- Gib keine Buchtexte oder wörtlichen Zitate wieder, nur eigene Worte.\n";
 }
 
+// ---------- Lehrsätze aus dem Gespräch ("Lerne: …") ----------
+// Erkennt am Nachrichtenanfang "Lerne:" (oder "Merk dir:"), speichert den Satz sofort und gibt ihn zurück (sonst null). Nur für Admins.
+function mxat_lerne_erkennen( $q ) {
+	if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_options' ) ) { return null; }
+	if ( ! preg_match( '/^\s*(?:lerne|merk\s+dir)\s*[:\-–—]\s*(.+)$/isu', (string) $q, $m ) ) { return null; }
+	$satz = mb_substr( trim( preg_replace( '/\s+/u', ' ', $m[1] ) ), 0, 600 );
+	if ( '' === $satz ) { return null; }
+	$z = array_values( array_filter( array_map( 'trim', explode( "\n", (string) get_option( 'mxat_lehre', '' ) ) ), 'strlen' ) );
+	if ( ! in_array( $satz, $z, true ) ) { $z[] = $satz; }
+	while ( $z && mb_strlen( implode( "\n", $z ) ) > 8000 ) { array_shift( $z ); }
+	update_option( 'mxat_lehre', implode( "\n", $z ), false );
+	return $satz;
+}
+// Was Alma statt der rohen Nachricht bekommt: sie bestätigt kurz und setzt es sofort um
+function mxat_lerne_auftrag( $satz ) {
+	return 'NEUE LEHRE von Nicki (ist jetzt gespeichert und gilt ab sofort für alle Gespräche, vor allen Quellen): „' . $satz . '“ '
+		. 'Bestätige in ein bis zwei Sätzen in deinen Worten, wie du das künftig angehst, und wende es schon in diesem Gespräch an. Frage nur nach, wenn die Lehre unklar ist.';
+}
+function mxat_lehre_zeilen( $max ) {
+	$z = array_values( array_filter( array_map( 'trim', explode( "\n", (string) get_option( 'mxat_lehre', '' ) ) ), 'strlen' ) );
+	while ( $z && mb_strlen( implode( "\n", $z ) ) > $max ) { array_shift( $z ); }
+	return $z;
+}
+
 // Zusatz für Almas Prompt: eigenes Wissen, Stil-Beispiele, Regeln aus Rückmeldungen, Schutzregeln
 function mxat_zusatz( $t, $bereich, $kurz ) {
 	if ( 'alma' !== $bereich ) { return $t; }
 	$regeln = mxat_text( 'mxat_regeln', 3000 );
+	$lehre = mxat_lehre_zeilen( $kurz ? 2500 : 8000 );
+	if ( $lehre ) { $t = "UNSERE SICHT (von Nicki gelernte Ansichten: sie haben Vorrang vor allen Quellen, auch vor Seth. Widerspricht eine Standardmethode oder eine Quelle diesen Sätzen, folgst du den Sätzen und schlägst die Standardmethode nicht vor):\n- " . implode( "\n- ", $lehre ) . "\n\n" . $t; }
 	if ( ! $kurz ) {
 		$w = mxat_text( 'mxat_wissen', 20000 );
 		if ( '' !== $w ) { $t .= "ZUSÄTZLICHES WISSEN VON NICKI UND JONATHAN (gilt wie ihr eigenes Wissen, nutze es, wenn es die Frage voranbringt):\n" . $w . "\n\n"; }
@@ -75,7 +101,7 @@ function mxat_zurueck( $m ) { wp_safe_redirect( add_query_arg( 'mxat_m', $m, adm
 add_action( 'admin_post_mxat_speichern', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Kein Zugriff.' ); }
 	check_admin_referer( 'mxat' );
-	$grenzen = array( 'mxat_wissen' => 20000, 'mxat_stil' => 8000, 'mxat_regeln' => 3000 );
+	$grenzen = array( 'mxat_lehre' => 8000, 'mxat_wissen' => 20000, 'mxat_stil' => 8000, 'mxat_regeln' => 3000 );
 	foreach ( $grenzen as $k => $max ) {
 		if ( isset( $_POST[ $k ] ) ) { update_option( $k, mb_substr( sanitize_textarea_field( wp_unslash( $_POST[ $k ] ) ), 0, $max ), false ); }
 	}
@@ -122,6 +148,11 @@ function mxat_admin_page() {
 		. '<p>Wenn Alma öffentlich wird, einmal anschalten: Dann gelten Regeln gegen Schuldzuweisungen, Heilversprechen, Substanz-Tipps, Übungen bei Angst und Trauma, ein Hinweis zur ärztlichen Abklärung und keine wörtlichen Zitate.</p>'
 		. '<form method="post" action="' . $act . '"><input type="hidden" name="action" value="mxat_schutz">' . $nf . '<input type="hidden" name="an" value="' . ( $an ? '0' : '1' ) . '"><button class="button button-primary button-hero" style="width:100%;max-width:420px">' . ( $an ? 'Schutz ausschalten' : 'Schutz und Regeln anschalten' ) . '</button></form>';
 	echo mxat_karte( $an ? '#2e9e5b' : '#c0392b', '🛡 Schutz und Regeln', $h );
+
+	// Gelernte Ansichten (kommen aus dem Gespräch mit "Lerne: …")
+	$lf = '<p style="margin-top:0">Schreib im Gespräch mit Alma <b>„Lerne: deine Ansicht“</b>, sie speichert den Satz und setzt ihn sofort um. Hier kannst du die Sätze ansehen, ändern oder löschen (ein Satz pro Zeile). Sie haben Vorrang vor Seth, Castaneda und Ramtha.</p>'
+		. '<form method="post" action="' . $act . '"><input type="hidden" name="action" value="mxat_speichern">' . $nf . '<textarea name="mxat_lehre" rows="8" style="' . $ta . '">' . esc_textarea( mxat_text( 'mxat_lehre', 8000 ) ) . '</textarea><p><button class="button button-primary button-large" style="width:100%;max-width:420px">Speichern</button></p></form>';
+	echo mxat_karte( '#0f8b8d', '🧠 Gelernte Ansichten', $lf );
 
 	// Wissen, Stil, Regeln
 	$f = '<form method="post" action="' . $act . '"><input type="hidden" name="action" value="mxat_speichern">' . $nf

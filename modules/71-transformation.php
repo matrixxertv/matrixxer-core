@@ -418,10 +418,11 @@ add_action( 'wp_ajax_mxtf_chat', function () {
 	if ( ! function_exists( 'mxw_claude' ) ) { wp_send_json_error( 'Die KI-Verbindung ist nicht aktiv (Modul Wissens-Assistent).' ); }
 	$q = trim( sanitize_textarea_field( wp_unslash( $_POST['msg'] ?? '' ) ) ); if ( '' === $q ) { wp_send_json_error( 'Schreib bitte etwas.' ); }
 	$q = mb_substr( $q, 0, 3000 ); $t = sanitize_key( $_POST['t'] ?? '' );
+	$lern = function_exists( 'mxat_lerne_erkennen' ) ? mxat_lerne_erkennen( $q ) : null; $qm = $lern ? mxat_lerne_auftrag( $lern ) : $q;
 	$h = mxtf_chat_lesen(); $uid = get_current_user_id();
 	$msgs = function_exists( 'mxzt_msgs' ) ? mxzt_msgs( $h, 16, $uid ) : array();
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
-	$msgs[] = array( 'role' => 'user', 'content' => ( function_exists( 'mxzt_fmt' ) ? '[' . mxzt_fmt( time(), $uid ) . '] ' : '' ) . $q );
+	$msgs[] = array( 'role' => 'user', 'content' => ( function_exists( 'mxzt_fmt' ) ? '[' . mxzt_fmt( time(), $uid ) . '] ' : '' ) . $qm );
 	$r = mxw_claude( array( mxtf_system( $t, false ) . ( function_exists( 'mxsr_prompt' ) ? mxsr_prompt( 'alma' ) : '' ), ( function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid ) : '' ) . ( function_exists( 'mxwt_prompt' ) ? mxwt_prompt() : '' ) ), $msgs, 1600, 'wandel' );
 	if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	$sp = function_exists( 'mxfx_sprung_extrahieren' ) ? mxfx_sprung_extrahieren( $r[1] ) : null;
