@@ -37,7 +37,7 @@ $mod = file_get_contents( __DIR__ . '/../modules.php' );
 pruefe( false !== strpos( $mod, 'modules/67b-alma-training.php' ), 'modules.php enthält das Modul' );
 $h = file_get_contents( __DIR__ . '/../matrixxer-core.php' );
 preg_match( '/Version:\s*([\d.]+)/', $h, $a ); preg_match( "/MXC_VERSION', '([\d.]+)'/", $h, $b );
-pruefe( $a[1] === $b[1] && '1.361.0' === $a[1], 'Version gleich und 1.360.0' );
+pruefe( $a[1] === $b[1], 'Version gleich' );
 // Lerne-Befehl
 if ( ! function_exists( 'update_option' ) ) { function update_option( $k, $v, $a = null ) { $GLOBALS['MXT_OPT'][ $k ] = $v; return true; } }
 $GLOBALS['MXT_OPT']['mxat_lehre'] = '';

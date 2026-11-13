@@ -65,13 +65,13 @@ const voll = t => Object.assign({}, t, { voll: 'Nacht auf den ' + t.tag, text: t
     await p.waitForTimeout(1200); chk(posts.includes('heute:'), 'Stand nach Hypnose neu geladen');
     const oben = () => p.evaluate(() => ['.mxnn-af', '.mxnn-ak'].map(c => Math.round(document.querySelector(c).getBoundingClientRect().top + scrollY)).join(',') + '|' + [...document.querySelectorAll('.mxnn-h2 > *')].map(x => x.className.split(' ')[1]).join(','));
     const o1 = await oben(); await p.locator('.mxnn-stn').nth(0).click(); await p.waitForTimeout(300); await s('7-morgen');
-    chk(await oben() === o1 && o1.endsWith('mxnn-af,mxnn-ah,mxnn-ak,mxnn-aj'), 'Beim Umschalten bleiben Fokus, Nacht-Kreis und Hypnose stehen: ' + o1 + ' / ' + await oben());
+    chk(await oben() === o1 && o1.endsWith('mxnn-ak,mxnn-zb,mxnn-af,mxnn-aj,mxnn-ah'), 'Beim Umschalten bleiben Nacht-Kreis ganz oben, + Traum, Fokus, Tageszeit-Karte und Hypnose unten stehen: ' + o1 + ' / ' + await oben());
     chk(await p.locator('.mxnn-jb > .mxnn-bx').count() === 2 && (await p.locator('.mxnn-jb .mxnn-bt').allTextContents()).join('|') === '📓 Traum festhalten|🔎 Rückblick auf die Nacht', 'Morgen: zwei Blöcke: ' + (await p.locator('.mxnn-jb .mxnn-bt').allTextContents()).join('|'));
     await p.locator('.mxnn-stn').nth(1).click(); await s('8-tag'); const tagKl = (await p.locator('.mxnn-jb .mxnn-bt').allTextContents()).join('|');
     await p.locator('.mxnn-stn').nth(3).click(); await s('9-nacht'); chk(await p.locator('.mxnn-jb > .mxnn-bx').count() === 3, 'Nacht: drei Blöcke');
     await p.locator('.mxnn-plus', { hasText: 'Traumfenster' }).click(); await p.waitForSelector('.mxnn-stn.ok >> text=Nacht');
     await p.locator('.mxnn-fk').nth(3).click(); await p.waitForSelector('.mxnn-fk.on >> text=Astral'); await p.locator('.mxnn-stn').nth(1).click(); await s('10-astral-tag');
-    chk(await p.locator('.mxnn-ex').count() === 1 && (await p.locator('.mxnn-jb .mxnn-bt').allTextContents()).join('|') === tagKl && tagKl === '☀️ Wach üben|🧪 Experiment in der Mittagsruhe', 'Tag ist bei jedem Fokus gleich aufgebaut: ' + tagKl);
+    chk(await p.locator('.mxnn-ex').count() === 1 && (await p.locator('.mxnn-jb .mxnn-bt').allTextContents()).join('|') === tagKl && tagKl === '☀️ Wach üben|💤 Mittagsschlaf|🧪 Experiment in der Mittagsruhe', 'Tag ist bei jedem Fokus gleich aufgebaut: ' + tagKl);
     await p.locator('.mxnn-fk').nth(0).click(); await p.waitForSelector('.mxnn-fk.on >> text=Erinnern'); chk((await p.locator('.mxnn-jb .mxnn-bt').allTextContents()).join('|') === tagKl && (await p.locator('.mxnn-exn').textContent()) === 'Still liegen bleiben', 'Fokus Erinnern: gleicher Aufbau, andere Technik');
     await p.locator('.mxnn-stn').nth(2).click(); chk(await p.locator('.mxnn-jb > .mxnn-bx').count() === 3, 'Abend bei Erinnern: drei Blöcke');
     chk(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Handy: nichts ragt über den Rand');

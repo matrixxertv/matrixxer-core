@@ -48,7 +48,7 @@ function mxfz_ruhepol( $uid ) {
 function mxfz_nachtlabor_einst( $uid ) {
 	if ( ! function_exists( 'mxnn_ok' ) || ! mxnn_ok() ) { return ''; }
 	$b = (string) get_user_meta( $uid, 'mxnn_bett', true ); if ( ! preg_match( '/^\d{2}:\d{2}$/', $b ) ) { $b = '23:00'; }
-	$zeiten = array( '21:00', '21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '00:30', '01:00' ); if ( ! in_array( $b, $zeiten, true ) ) { $zeiten[] = $b; sort( $zeiten ); }
+	$zeiten = array( '21:00', '21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '00:30', '01:00', '01:30', '02:00', '02:30', '03:00' ); if ( ! in_array( $b, $zeiten, true ) ) { $zeiten[] = $b; sort( $zeiten ); }
 	$o = ''; foreach ( $zeiten as $t ) { $o .= '<option value="' . esc_attr( $t ) . '"' . ( $t === $b ? ' selected' : '' ) . '>' . esc_html( $t ) . ' Uhr</option>'; }
 	return '<div class="mxk-card"><h3 style="margin-top:0">⏰ Wecker-Plan fürs Traumfenster</h3><p class="mxk-small" style="margin:0 0 8px">Wann gehst du ins Bett? Danach richtet sich der Wecker-Plan im Nachtlabor.</p>'
 		. '<select id="mxfz-bett" aria-label="Bettzeit" style="width:100%;min-height:46px;font-size:16px;border-radius:12px">' . $o . '</select><p class="mxk-small" id="mxfz-bett-m" style="margin:8px 0 0;min-height:1.4em"></p></div>'
