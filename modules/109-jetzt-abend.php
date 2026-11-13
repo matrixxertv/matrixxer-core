@@ -69,7 +69,7 @@ add_action( 'wp_ajax_mxjz', function () {
 		$was = mxln_len( trim( sanitize_text_field( wp_unslash( $_POST['was'] ?? '' ) ) ), 600 ); $asp = mxln_len( trim( sanitize_text_field( wp_unslash( $_POST['asp'] ?? '' ) ) ), 200 ); $st = (int) ( $_POST['st'] ?? 0 );
 		if ( '' === $was ) { $f = 'Bitte schreib kurz auf, was dich getriggert hat.'; } else { $r = mxbo_t_speichern( $uid, $tag, wp_date( 'H:i' ), $was, '', '', '', $asp, $st >= 1 && $st <= 5 ? (string) $st : '', '' ); if ( empty( $r[0] ) ) { $f = (string) ( $r[1] ?? 'Das hat nicht geklappt.' ); } }
 	} elseif ( 'nm' === $o ) { // „Nichts gegessen“ je Mahlzeit ein- und ausschalten
-		$mk = (int) ( $_POST['k'] ?? -1 ); if ( $mk < 0 || $mk > 2 ) { wp_send_json_error(); }
+		$mk = (int) ( $_POST['k'] ?? -1 ); if ( $mk < 0 || ( $mk > 2 && ( $mk < 10 || $mk > 12 ) ) ) { wp_send_json_error(); }
 		$m = get_user_meta( $uid, 'mxjz_nm', true ); $m = is_array( $m ) ? $m : array(); $t = isset( $m[ $tag ] ) && is_array( $m[ $tag ] ) ? $m[ $tag ] : array();
 		if ( ! empty( $t[ $mk ] ) ) { unset( $t[ $mk ] ); } else { $t[ $mk ] = 1; }
 		if ( $t ) { $m[ $tag ] = $t; } else { unset( $m[ $tag ] ); } krsort( $m ); update_user_meta( $uid, 'mxjz_nm', array_slice( $m, 0, 30, true ) );
@@ -281,7 +281,11 @@ function mxjz_js() {
  // Zeilen, die in allen drei Reitern stehen: Stimmung und Energie, Tagebuch, Zyklus, „Was ist gerade?“
  var lichtZeile=function(){return {k:"lb",ic:"🌟",t:"Lichtblick",fertig:false,mehr:"noch einen eintragen",wert:function(){return (S.lb||[]).length?(S.lb||[]).length+" im Glas":"noch offen"},ok:function(){return (S.lb||[]).length>0},bau:function(bd){lichtBau(wrap(bd),null);return null}}};
  var tbZeile=function(z){return {k:"tb",ic:"📓",t:"Tagebuch",fertig:false,zaehlt:z,mehr:"noch einen schreiben",wert:function(){var n=+S.tbn||0;return n?(n===1?"1 Eintrag heute":n+" Einträge heute"):"noch offen"},ok:function(){return (+S.tbn||0)>0},bau:function(bd){return tbBau(wrap(bd))}}};
- var jetztZeile=function(){return {k:"jetzt",ic:"＋",t:"Was ist gerade?",sub:"Aspektwechsel, Trigger, Reality Switch, Traumzeichen",zaehlt:false,wert:function(){return ""},ok:function(){return false},akt:function(){fenster();plus("")}}};
+ var jetztZeile=function(g){var k=({m:10,t:11,a:12})[g],nm=function(){return !!(S.nm&&S.nm[k])};return {k:"jetzt",ic:"＋",t:"Was ist gerade?",fertig:false,sub:"Aspektwechsel, Trigger, Reality Switch, Traumzeichen",wert:function(){return nm()?"nichts Besonderes":""},ok:nm,
+  bau:function(bd){var b=wrap(bd),gr=el("div","mxjz-zg"),e=btn("mxjz-zq",""),n=btn("mxjz-zq"+(nm()?" da":""),"");
+   e.appendChild(el("i","","＋"));e.appendChild(el("span","","Jetzt eintragen"));e.appendChild(el("em",""));e.onclick=function(){fenster();plus("")};
+   n.appendChild(el("i","","🌿"));n.appendChild(el("span","","Nichts Besonderes"));n.appendChild(el("em","","✓"));n.onclick=function(){n.disabled=true;jz({o:"nm",k:k},function(er){n.disabled=false;if(!er){n.classList.toggle("da",nm());alleNeu()}})};
+   gr.appendChild(e);gr.appendChild(n);b.appendChild(gr);return null}}};
  var zyZeile=function(){var Z=C.zy;return {k:"zy",ic:"🌙",t:"Zyklus",zaehlt:false,fertig:false,wert:function(){var d=(Z.b||[]).some(function(x){return x.da});return Z.ph||(d?"heute eingetragen":"Periode, Eisprung … eintragen")},ok:function(){return (Z.b||[]).some(function(x){return x.da})},
   bau:function(bd){var b=wrap(bd),g=el("div","mxjz-zg");if(Z.ph)b.appendChild(el("p","mxjz-info",Z.ph));
    (Z.b||[]).forEach(function(x){var q=btn("mxjz-zq"+(x.da?" da":""),""),i=el("i","",x.i),t=el("span","",({start:"Periode",ov:"Eisprung",ende:"Periode vorbei","in":"Intim"})[x.k]||x.t),h=el("em","","✓");q.appendChild(i);q.appendChild(t);q.appendChild(h);
@@ -297,18 +301,18 @@ function mxjz_js() {
    g.appendChild(e);g.appendChild(n);g.appendChild(sn);b.appendChild(g);return null}}};
  var suppZeile=function(sl){return {k:"su",ic:"💊",t:"Supplemente",u:(C.essenu||{}).s,zaehlt:false,mehr:"noch eins eintragen",wert:function(){var n=(S.su||{})[sl]||0;return n?n+" eingetragen":"noch nichts"},ok:function(){return ((S.su||{})[sl]||0)>0}}};
  var stZeile=function(sl,key,txt){return {k:key,ic:"🙂",t:"Stimmung und Energie",wert:function(){return sWert(key==="stimmung"?(S.c||{}).abend:cs(sl))},ok:function(){if(key==="stimmung")return ok("stimmung");var c=cs(sl);return !!(c.st||c.en)},bau:function(bd){checkBau(wrap(bd),sl,true);return null}}};
- var rowsMorgen=function(){var r=[];if(C.ern)r.push(mahlZeile(0,"🍳","Frühstück"));r.push(jetztZeile());return r};
+ var rowsMorgen=function(){var r=[];if(C.ern)r.push(mahlZeile(0,"🍳","Frühstück"));r.push(jetztZeile("m"));return r};
  var rowsTag=function(){var r=[stZeile("mittag","st")];
   if(C.lbok)r.push(lichtZeile());
   if(C.ern)r.push(mahlZeile(1,"🍝","Mittagessen"));
-  r.push(jetztZeile());return r};
+  r.push(jetztZeile("t"));return r};
  var rowsAbend=function(){var r=[{k:"tag",ic:"📋",t:"Mein Tag",wert:function(){var n=(S.zs||[]).length;return n?n+(n===1?" Eintrag heute":" Einträge heute"):"noch nichts"},ok:function(){return ok("tag")},bau:function(bd){zeitstrahl(wrap(bd));if(!ok("tag"))jz({o:"gesehen"});return null}},
   stZeile("abend","stimmung"),
   {k:"frage",ic:"❓",t:"Frage des Tages",fertig:false,wert:function(){var a=(S.frage||{}).a;return a||((S.frage||{}).q||"noch offen")},ok:function(){return ok("frage")},bau:function(bd){return frageBau(wrap(bd))}}];
   if(C.lbok)r.push(lichtZeile());
   r.push({k:"intention",ic:"🎯",t:"Intention für die Nacht",fertig:false,wert:function(){return S.int?S.int.text:"noch offen"},ok:function(){return ok("intention")},bau:function(bd){var b=wrap(bd);if(C.intok)intentionBau(b,null);else b.appendChild(el("p","mxjz-info","Die Intention lässt sich gerade nicht eintragen."));return null}});
   if(C.ern)r.push(mahlZeile(2,"🥗","Abendbrot"));
-  r.push(tbZeile(false));if(C.zy)r.push(zyZeile());r.push(jetztZeile());return r};
+  r.push(tbZeile(false));if(C.zy)r.push(zyZeile());r.push(jetztZeile("a"));return r};
  if(W.getAttribute("data-inl")&&window.mxci){var HM=document.getElementById("mxci-m"),HT=document.getElementById("mxci-t"),HA=document.getElementById("mxci-a");
   if(HM)IL.m=window.mxci.liste(HM,rowsMorgen());if(HT)IL.t=window.mxci.liste(HT,rowsTag());if(HA)IL.a=window.mxci.liste(HA,rowsAbend());
   inl=alleNeu;inl()}
