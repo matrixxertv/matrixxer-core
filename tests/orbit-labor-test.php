@@ -10,6 +10,6 @@ pruef( 3 === substr_count( $s, '<u class="mo m' ), 'drei Monde' );
 foreach ( array( 'Beobachter', 'Nachtjournal', 'Logbuch' ) as $n ) { pruef( false !== strpos( $s, "'$n'" ), "Kachel $n im Labor-Fenster" ); }
 pruef( false !== strpos( $s, 'function mxa_labor_sheet' ) && false !== strpos( $s, '$orb . mxa_labor_sheet()' ), 'Fenster wird auf der Startseite ausgegeben' );
 pruef( false !== strpos( $s, "if ( false && function_exists( 'mxu_name' ) )" ), 'Mentor Portal nicht mehr in der Symbolleiste' );
-pruef( false !== strpos( $s, "'labor' => 1" ) && false !== strpos( $s, "array( 'todo', 'woche', 'labor', 'academy'," ), 'Unterseiten zeigen nur Labor' );
+pruef( false !== strpos( $s, "'labor' => 1" ) && false !== strpos( $s, 'data-labor="1" role="button"' ) && false !== strpos( $s, "array( 'todo', 'woche', 'labor', 'academy'," ), 'Unterseiten zeigen nur Labor' );
 pruef( false !== strpos( $s, '.mxn-todo{display:none!important}' ), 'Heute-noch-offen am Handy aus' );
 echo $fehler ? "FEHLER: $fehler\n" : "ALLES OK\n";
