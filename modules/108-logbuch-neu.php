@@ -628,7 +628,9 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 .mxln-pane2{margin:0 0 12px}
 .mxln-hz{display:block}.mxln-hz>div>*{margin:0 0 12px}.mxln .mxln-pane.mxln-one{column-count:1!important}
 @media(min-width:980px){.mxln-hz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.mxln-hz>div:nth-child(3){grid-column:1 / -1}.mxln-hz .mxln-zs{max-height:380px;overflow-y:auto}}
-@media(min-width:1180px){.mxln-hz{grid-template-columns:repeat(3,minmax(0,1fr))}.mxln-hz>div:nth-child(3){grid-column:auto}.mxln-hz .mxln-zs{max-height:340px}}
+@media(min-width:1180px){.mxln-hz{grid-template-columns:repeat(3,minmax(0,1fr))}.mxln-hz>div:nth-child(3){grid-column:auto}.mxln-hz .mxln-zs{max-height:340px}.mxln-hz{align-items:stretch}.mxln-hz>div{display:flex;flex-direction:column}.mxln-hz>div:nth-child(-n+2)>:last-child{flex:1}
+.mxln-hz>div:nth-child(3)>.mxln-mt{flex:1;contain:size;min-height:280px;display:flex;flex-direction:column}.mxln-mt .mxln-zs{flex:1;min-height:0;max-height:none;overflow-y:auto}}
+.mxln .mxln-zs .mxln-zi{grid-template-columns:62px 34px minmax(0,1fr)}
 .mxln-karte{border:2px solid var(--c,#e3ddf7)}.mxln .mxln-kt{padding:6px 10px;border-left:6px solid var(--c,#cdbfff);border-radius:0 10px 10px 0;background:#f6f4fd;background:color-mix(in srgb,var(--c,#cdbfff) 14%,#fff)}
 .mxln-sh [hidden]{display:none!important}
 .mxln-sh .mxln-fc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:56px;padding:4px 2px;border-radius:16px;border:2px solid #cdbfff;background:#fff;color:#14112b;cursor:pointer;box-shadow:none}
@@ -750,7 +752,7 @@ function mxln_js() {
   var zs=H.zs||[],zk=karte("Mein Tag bisher",zs.length?(zs.length===1?"1 Eintrag":zs.length+" Einträge"):"");
   if(!zs.length)zk.appendChild(el("p","mxln-info","Hier wächst dein Tag: Check-ins, Tagebuch, Träume, Aspekte und Lichtblicke an einer Stelle."));
   else{var zl=el("div","mxln-zs");zs.forEach(function(x){var r=x.u?el("a","mxln-zi"):(x.id?btn("mxln-zi",""):el("div","mxln-zi")),m=el("span","");if(x.u)r.href=x.u;r.appendChild(el("time","",x.z||""));r.appendChild(el("i","",x.ic));m.appendChild(el("b","",x.t));m.appendChild(el("span","",x.s));r.appendChild(m);
-    if(x.id)r.onclick=function(){var e=null;(H.tb||[]).forEach(function(q){if(q.id===x.id)e=q});if(e)eintrag(e,0)};zl.appendChild(r)});zk.appendChild(zl)}hr.appendChild(zk);if(bst&&bst!==hz)hr.appendChild(bst)};
+    if(x.id)r.onclick=function(){var e=null;(H.tb||[]).forEach(function(q){if(q.id===x.id)e=q});if(e)eintrag(e,0)};zl.appendChild(r)});zk.appendChild(zl)}zk.classList.add("mxln-mt");hr.appendChild(zk);if(bst&&bst!==hz)hr.appendChild(bst)};
 
  // Reiter „Tagebuch“
  var zListe=function(){if(!LB)return;LB.innerHTML="";if(!L.da){LB.appendChild(el("p","mxln-lade","Lädt …"));return}
