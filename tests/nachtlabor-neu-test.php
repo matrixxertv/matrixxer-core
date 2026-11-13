@@ -137,5 +137,7 @@ pruefe( 2 === substr_count( $js, 'mittag(b)' ), 'Karte Tag zeigt den Knopf in be
 
 pruefe( 2 === substr_count( $js, '"02:30","03:00"' ), 'Bettzeit für den Wecker-Plan reicht bis 03:00 (beide Auswahlen im Nachtlabor)' );
 $fz = file_get_contents( dirname( __DIR__ ) . '/modules/112-fortschritt-zentral.php' ); pruefe( false !== strpos( $fz, "'02:30', '03:00'" ), 'Bettzeit im Fortschritt reicht bis 03:00' );
+pruefe( false !== strpos( $js, 'select",\"mxnn-sel"),AR=' ) || false !== strpos( $js, 'sa=el("select","mxnn-sel"),AR=' ), 'Art ist ein Auswahlfeld (spart Platz)' );
+pruefe( false !== strpos( $js, 'soon?"Bald verfügbar":"Frage dein Traumjournal"' ) && false !== strpos( $js, 'if(!breit()||!DEU)P.appendChild(deuKarte())' ), 'Deutung steht oben; ohne Admin-Zugang steht dort Bald verfügbar' );
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Nachtlabor neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );

@@ -13,10 +13,10 @@ const voll = t => Object.assign({}, t, { voll: 'Nacht auf den ' + t.tag, text: t
   ess: 'PsychicPower', ew: { bilder: '', duft: '', ton: 'Rauschen', gefuehl: '' }, pr: t.id === 6 ? ['a_schwere', 'a_vibration'] : [], tk: t.id === 6 ? 'seil' : '', sl: { dauer: '7' }, tei: [0, 1], info: t.id === 6 ? [['Erlebt', 'Schwere, Wärme, Kribbeln, Vibrationen'], ['Technik', 'Seil']] : [['Gefühle', 'Ruhe']] });
 (async () => {
   const b = await chromium.launch(); const errs = [];
-  const run = async (name, vp, ph, steps) => {
+  const run = async (name, vp, ph, steps, noDeu) => {
     const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1 }); const p = await ctx.newPage(); let H = JSON.parse(JSON.stringify(cfg.h)); H.ph = ph === 'nacht' ? 'abend' : ph; H.ph2 = ph; const posts = []; let last = null;
     p.on('pageerror', e => errs.push(name + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(name + ' console: ' + m.text()); });
-    await p.route('http://x.test/page', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html.replace(/data-c="[^"]*"/, 'data-c="' + JSON.stringify(Object.assign({}, cfg, { h: H })).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"') }));
+    await p.route('http://x.test/page', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: (noDeu ? html.replace('id="mxnn-deu"', 'id="mxnn-deux"') : html).replace(/data-c="[^"]*"/, 'data-c="' + JSON.stringify(Object.assign({}, cfg, { h: H })).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"') }));
     await p.route('http://x.test/ajax', async r => {
       const d = r.request().postData() || ''; const g = k => { const m = d.match(new RegExp('name="' + k.replace(/[\[\]]/g, '\\$&') + '"\\r\\n\\r\\n([^\\r]*)')); return m ? m[1] : ''; }; const o = g('o'); posts.push(o + ':' + g('v') + g('an'));
       const alleF = n => [...d.matchAll(new RegExp('name="' + n.replace(/[\[\]]/g, '\\$&') + '"\\r\\n\\r\\n([^\\r]*)', 'g'))].map(m => m[1]); if (o === 'tsave') last = { o, g, alleF };
@@ -79,13 +79,19 @@ const voll = t => Object.assign({}, t, { voll: 'Nacht auf den ' + t.tag, text: t
   for (const ph of ['morgen', 'tag', 'abend', 'nacht']) await run('d-' + ph, D, ph, async (p, s) => { await s('1'); chk(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Desktop ' + ph + ': Breite');
     chk(await p.evaluate(() => { const r = c => document.querySelector(c).getBoundingClientRect(); const a = r('.mxnn-af'), k = r('.mxnn-ak'), h = r('.mxnn-ah'), j = r('.mxnn-aj'); return Math.abs(a.top - k.top) < 2 && Math.abs(k.top - h.top) < 2 && Math.abs(a.height - k.height) < 2 && Math.abs(k.height - h.height) < 2 && j.top > a.bottom && Math.abs(j.left - a.left) < 2 && Math.abs(j.right - h.right) < 2; }), 'Desktop ' + ph + ': Fokus, Nacht-Kreis, Hypnose gleich hoch in einer Reihe, Karte darunter in voller Breite'); });
   await run('m-morgen', M, 'morgen', async (p, s) => { await s('1'); });
+  // Ohne Admin-Zugang (keine Deutung auf der Seite): Karte steht oben, sagt Bald verfügbar und öffnet nur einen Hinweis
+  await run('m-bald', M, 'abend', async (p, s) => {
+    await p.locator('.mxnn-tabs button', { hasText: 'Träume' }).click(); await p.waitForSelector('.mxnn-liste .mxnn-tr'); await s('1');
+    chk(await p.locator('.mxnn-deub small').textContent() === 'Bald verfügbar' && await p.locator('.mxnn-deub.mxnn-soon').count() === 1, 'Ohne Deutung steht dort Bald verfügbar');
+    await p.click('.mxnn-deub'); await p.waitForSelector('.mxnn-sh'); chk((await p.locator('.mxnn-sh').textContent()).includes('Hier kannst du bald') && await p.locator('.mxnn-sh #mxtd-q').count() === 0, 'Klick zeigt den Hinweis, keine Deutung'); await s('2');
+  }, true);
   await run('m-traeume', M, 'abend', async (p, s, posts, last) => {
     await p.locator('.mxnn-tabs button', { hasText: 'Träume' }).click(); await p.waitForSelector('.mxnn-liste .mxnn-tr'); await s('1');
     chk(await p.locator('.mxnn-seg').count() === 0 && await p.locator('.mxnn-liste .mxnn-tr').count() === 3 && (await p.locator('.mxnn-tabs button.on').textContent()) === 'Träume & Deutung', 'Kein Umschalter mehr, drei Träume, Reiter heißt Träume & Deutung');
-    chk(await p.evaluate(() => { const k = [...document.getElementById('mxnn-pane').children].map(x => x.className.split(' ')[0]); return k.join(','); }) === 'mxnn-such,mxnn-dz,mxnn-fl,mxnn-deub,mxnn-md,mxnn-lk', 'Reihenfolge: Suche, Zeitraum, Art, Deutung, Liste, Verweis: ' + await p.evaluate(() => [...document.getElementById('mxnn-pane').children].map(x => x.className.split(' ')[0]).join(',')));
+    chk(await p.evaluate(() => { const k = [...document.getElementById('mxnn-pane').children].map(x => x.className.split(' ')[0]); return k.join(','); }) === 'mxnn-deub,mxnn-such,mxnn-dz,mxnn-md,mxnn-lk', 'Reihenfolge: Deutung ganz oben, Suche, Zeitraum und Art als Auswahlfelder, Liste, Verweis: ' + await p.evaluate(() => [...document.getElementById('mxnn-pane').children].map(x => x.className.split(' ')[0]).join(',')));
     await p.click('.mxnn-deub'); await p.waitForSelector('.mxnn-sh #mxtd-q'); await s('1b-deutung'); await p.click('.mxnn-sh .mxnn-x'); await p.waitForSelector('.mxnn-sh', { state: 'detached' });
     await p.click('.mxnn-deub'); await p.waitForSelector('.mxnn-sh #mxtd-q'); chk(await p.locator('#mxtd-q').count() === 1, 'Deutung öffnet am Handy als Karte, auch ein zweites Mal'); await p.click('.mxnn-sh .mxnn-x'); await p.waitForSelector('.mxnn-sh', { state: 'detached' });
-    chk(await p.locator('#mxnn-pane select.mxnn-sel').count() === 3 && (await p.locator('#mxnn-pane select.mxnn-sel').first().locator('option').count()) === 3, 'Jahr, Monat, Woche mit Jahren');
+    chk(await p.locator('#mxnn-pane select.mxnn-sel').count() === 4 && (await p.locator('#mxnn-pane select.mxnn-sel').first().locator('option').count()) === 3 && (await p.locator('#mxnn-pane select.mxnn-sel').nth(3).locator('option').count()) === 6, 'Jahr, Monat, Woche mit Jahren und Art mit sechs Einträgen');
     chk((await p.locator('a.mxnn-lk').getAttribute('href')).includes('settings') , 'Verweis zu Import und Export in den Settings');
     await p.click('.mxnn-such .mxnn-pr'); await p.waitForSelector('.mxnn-sh .mxnn-ft'); chk(await p.locator('.mxnn-sh .mxnn-prb').count() === 0 && await p.locator('.mxnn-ft .mxnn-fz').count() === 4 && (await p.locator('.mxnn-fz.on b').textContent()) === 'Traum', 'Formular: vier Bereiche, Traum zuerst, kein Protokoll beim normalen Traum');
     chk((await p.locator('.mxnn-fs .mxnn-bt').allTextContents()).join('|') === '🗓️ Wann war es?|📓 Was ist noch da?|🌙 Was war es?', 'Bereich Traum: drei Gruppen: ' + (await p.locator('.mxnn-fs .mxnn-bt').allTextContents()).join('|'));
@@ -102,7 +108,7 @@ const voll = t => Object.assign({}, t, { voll: 'Nacht auf den ' + t.tag, text: t
     chk(await p.evaluate(() => { const b = document.querySelector('.mxnn-sb'); return b.scrollWidth <= b.clientWidth + 1; }), 'Formular: nichts ragt über den Rand');
     await p.locator('.mxnn-sf .mxnn-pr').click(); await p.waitForSelector('.mxnn-sh', { state: 'detached' }); let L = last();
     chk(L.o === 'tsave' && L.g('art') === 'astral_v' && L.alleF('pr[]').join() === 'a_schwere,a_vibration' && L.g('prda') === '1' && L.g('intens') === '4' && L.g('sl[dauer]') === '6' && L.g('essenz') === 'OffMatrix' && L.g('e_ton') === 'Summen' && L.g('teda') === '1' && L.g('luna') === '1' && L.g('alma') === '', 'Neuer Eintrag: alle Angaben und Protokoll werden gesendet: ' + [L.g('art'), L.alleF('pr[]').join(), L.g('intens'), L.g('sl[dauer]'), L.g('essenz'), L.g('e_ton'), L.g('teda'), L.g('luna'), L.g('alma')].join('|'));
-    await p.waitForSelector('.mxnn-liste .mxnn-tr'); await p.locator('.mxnn-fl .mxnn-chip', { hasText: 'Astral' }).click(); await p.waitForFunction(() => document.querySelectorAll('.mxnn-liste .mxnn-tr').length === 1);
+    await p.waitForSelector('.mxnn-liste .mxnn-tr'); await p.locator('.mxnn-dz select[aria-label="Art"]').selectOption({ label: '🕊️ Astral' }); await p.waitForFunction(() => document.querySelectorAll('.mxnn-liste .mxnn-tr').length === 1);
     await p.locator('.mxnn-liste .mxnn-tr').first().click(); await p.waitForSelector('.mxnn-sh .mxnn-pz'); await s('6-lesen');
     chk((await p.locator('.mxnn-sh .mxnn-sb').textContent()).includes('Erlebt') && await p.locator('.mxnn-sh a.mxnn-lk').count() === 0, 'Lesen: Protokoll steht da, kein Verweis aufs alte Formular');
     await p.locator('.mxnn-sh .mxnn-gh', { hasText: 'Diesen Traum deuten' }).click(); await p.waitForSelector('.mxnn-sh #mxtd-q');
