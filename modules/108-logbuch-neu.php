@@ -654,7 +654,7 @@ function mxln_js() {
 (function(){
  var W=document.getElementById("mxln");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
- var ESS=document.getElementById("mxln-essen"),RD=null,breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)},H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=H.slot||"abend",WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null;
+ var ESS=document.getElementById("mxln-essen"),RD=null,breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)},H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=H.slot||"abend",ciOpen=false,WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null;
  var L={j:0,m:0,wo:"",jahre:[],sel:null,q:"",rows:[],total:0,more:false,da:false,laedt:false},ENT={fr:null,lb:"",tb:""},FD={q:"",r:null,laedt:false},ft=0;
  var FARBE=["#eceaf5","#5b4a8a","#9d8fd0","#d5cdf0","#f3d27a","#e0b040"];
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
@@ -695,7 +695,7 @@ function mxln_js() {
 
  // Reiter „Heute“
  var checkin=function(){var sm=function(c){var i=el("i","mxln-sm");i.setAttribute("data-c",c);return i},k=karte("Check-in",""),c=(H.c||{})[slot]||{st:0,en:0,gf:[]},g=el("div","mxln-g3");
-  (C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{},da=v.st||v.en||(v.gf||[]).length,o=btn("mxln-opt"+(slot===a[0]?" on":"")+(da?" da":""),a[1]+" "+a[2]+(da?" ✓":""));o.setAttribute("data-s",a[0]);o.onclick=function(){slot=a[0];gfAlle=false;zeichne()};g.appendChild(o)});k.appendChild(g);
+  (C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{},da=v.st||v.en||(v.gf||[]).length,o=btn("mxln-opt"+(slot===a[0]?" on":"")+(da?" da":""),a[1]+" "+a[2]+(da?" ✓":""));o.setAttribute("data-s",a[0]);o.onclick=function(){ciOpen=(slot===a[0]&&ciOpen)?false:true;slot=a[0];gfAlle=false;zeichne()};g.appendChild(o)});k.appendChild(g);
   k.appendChild(sm("#e8a33d"));k.appendChild(el("p","mxln-lb","Stimmung"));var s5=el("div","mxln-f5");(C.sm||[]).forEach(function(a){var b=btn("mxln-fc"+(c.st===a[0]?" on":""),"");b.setAttribute("data-st",a[0]);b.appendChild(el("i","",a[1]));b.appendChild(el("span","",a[2]));
    b.onclick=function(){sav({o:"check",slot:slot,st:c.st===a[0]?0:a[0]},function(f){if(!f)zeichne()},1)};s5.appendChild(b)});k.appendChild(s5);
   k.appendChild(sm("#2fa36b"));k.appendChild(el("p","mxln-lb","Energie"));var e5=el("div","mxln-f5");[1,2,3,4,5].forEach(function(n){var b=btn("mxln-fc z"+(c.en===n?" on":""),"");b.setAttribute("data-en",n);b.appendChild(el("i","",String(n)));b.onclick=function(){sav({o:"check",slot:slot,en:c.en===n?0:n},function(f){if(!f)zeichne()},1)};e5.appendChild(b)});k.appendChild(e5);k.appendChild((function(){var l=el("div","mxln-f5l");l.appendChild(el("span","","leer"));l.appendChild(el("span","","voll"));return l})());
@@ -718,6 +718,9 @@ function mxln_js() {
   k.appendChild(sm("#2f8fd8"));if(fz)feld(k,cp(fz,"Beziehung und Verbundenheit (1 = schwer, 5 = wunderbar)"),slot,"h");
   (H.bt||[]).forEach(function(b){if(b.id!=="zyklus")return;k.appendChild(sm("#c24fa0"));var t=btn("mxln-bk"+(b.ok?" ok":""),"");t.style.marginTop="12px";t.appendChild(el("i","",b.i));var m=el("span","");m.appendChild(el("b","","Zyklus"));m.appendChild(el("small","",b.s));t.appendChild(m);t.onclick=function(){zyklusBlatt()};k.appendChild(t)});
   var cur=null;[].slice.call(k.children).forEach(function(n){if(n.classList&&n.classList.contains("mxln-sm")){cur=el("div","mxln-cs");cur.style.setProperty("--sc",n.getAttribute("data-c"));k.insertBefore(cur,n);k.removeChild(n);return}if(cur)cur.appendChild(n)});
+  // Zugeklappt: nur die drei Tageszeiten, die Felder erst nach dem Antippen (oder über „Ausklappen“)
+  var cd=el("div","mxln-cd"),kids=[].slice.call(k.children).filter(function(n){return n!==g&&!(n.classList&&n.classList.contains("mxln-kt"))});kids.forEach(function(n){cd.appendChild(n)});cd.hidden=!ciOpen;
+  var tg=btn("mxln-gh",ciOpen?"Zuklappen ▴":"Ausklappen ▾");tg.style.cssText="margin-top:10px;width:100%";tg.onclick=function(){ciOpen=!ciOpen;zeichne()};k.appendChild(tg);k.appendChild(cd);
   P.appendChild(k)};
  var frage=function(){var fr=H.frage||{q:"",a:"",id:""},k=karte("Frage des Tages",fr.a&&!frEdit?"✓ beantwortet":"");k.appendChild(el("p","mxln-fq",fr.q));
   if(fr.a&&!frEdit){k.appendChild(el("div","mxln-fa",fr.a));var ae=btn("mxln-gh","Ändern");ae.style.width="100%";ae.onclick=function(){frEdit=true;zeichne()};k.appendChild(ae)}
