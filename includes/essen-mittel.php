@@ -132,7 +132,7 @@ function mxes_html( $f, $s, $d ) {
 		foreach ( array( 'pr' => 'Eiweiß', 'kh' => 'Kohlenhydrate', 'ft' => 'Fett' ) as $k => $l ) {
 			$o .= '<div data-k="' . $k . '" data-b="' . esc_attr( (string) $bw0['w'][ $k ] ) . '"' . ( 'kh' === $k ? ' data-m="1"' : '' ) . '><span>' . esc_html( $l ) . '</span><b>0 g</b><i><u></u></i></div>';
 		}
-		$o .= '<p class="mxes-fu"><button type="button" class="mxes-bdb">⚙ Mein Bedarf: <em>' . esc_html( strtok( mxlm_formen()[ $bd['form'] ], ' ' ) === 'Low' ? 'Low Carb' : strtok( mxlm_formen()[ $bd['form'] ], ' ' ) ) . '</em></button><span class="mxes-st" aria-live="polite">Speichert von selbst</span></p></div><p class="mxes-zn">🎯 ' . esc_html( mxlm_bedarf_hinweis( $bw0 ) ) . '</p></div>';
+		$o .= '<p class="mxes-fu"><button type="button" class="mxes-bdb">⚙ Mein Bedarf: <em>' . esc_html( strtok( mxlm_formen()[ $bd['form'] ], ' ' ) === 'Low' ? 'Low Carb' : strtok( mxlm_formen()[ $bd['form'] ], ' ' ) ) . '</em></button><span class="mxes-st" aria-live="polite">Speichert von selbst</span></p></div></div>'; // der Hinweis „Gerechnet für …“ steht im Reiter Nährwerte
 	} else {
 		$o .= '<p class="mxes-st mxes-st2" aria-live="polite">Speichert von selbst</p>';
 	}
