@@ -2480,7 +2480,7 @@ function mxst_inner( $uid ) {
 	// Atem-Vorschlag (Stufen-Training, CO2-Toleranz, Stressresistenz)
 	$f0 = (array) ( $d['f'] ?? array() );
 	$vor = mxst_atem_vorschlag( $f0, $ak, $uid );
-	$mein = function_exists( 'mxat_plan' ) ? mxat_plan( $uid ) : array();
+	$mein = function_exists( 'mxat_plan_eigen' ) ? mxat_plan_eigen( $uid ) : array();
 	$ent = $d['atem_ent'][ $ak ] ?? '';
 	if ( $vor && ! $ent ) {
 		$hat = false;
@@ -2967,7 +2967,7 @@ add_action( 'wp_ajax_mxst', function () {
 			if ( $vor ) {
 				update_user_meta( $uid, 'mxat_plan', $vor );
 				$d['atem_von_uns'] = $ak;
-				$d['atem_hash'] = md5( wp_json_encode( mxat_plan( $uid ) ) );
+				$d['atem_hash'] = md5( wp_json_encode( mxat_plan_eigen( $uid ) ) );
 			}
 		}
 		$d['atem_ent'][ $ak ] = 'atem_ok' === $do ? 'ok' : 'nein';
