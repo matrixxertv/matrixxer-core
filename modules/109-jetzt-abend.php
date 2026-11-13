@@ -84,9 +84,11 @@ function mxjz_banner_html( $uid ) {
 }
 add_filter( 'mxdd_oben', function ( $h, $uid = 0 ) { return mxjz_ok() && $uid ? $h . mxjz_banner_html( (int) $uid ) : $h; }, 20, 2 );
 
+// Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
+function mxjz_klicks() { return array( 'mxjz-abend', 'mxjz-ak', 'mxjz-akm', 'mxjz-chip', 'mxjz-fc', 'mxjz-gh', 'mxjz-k', 'mxjz-mehr', 'mxjz-mk', 'mxjz-opt', 'mxjz-plus', 'mxjz-pr', 'mxjz-x' ); }
 function mxjz_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
-	return '<style>' . <<<'CSS'
+	$css = <<<'CSS'
 #mxjz{margin:8px 0 4px}.mxjz-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mxdd .mxjz-k,.mxjz-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:96px;margin:0;padding:12px 8px;border:1.5px solid #cdbfff;border-radius:18px;background:#fff;color:#14112b;font:inherit;text-align:center;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0;-webkit-tap-highlight-color:transparent}
 .mxjz-ki{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:22px;font-weight:800;line-height:1}.mxjz-abend .mxjz-ki{background:#2a1670;font-size:19px}
@@ -138,7 +140,8 @@ html.mxjz-lock,html.mxjz-lock body{overflow:hidden!important}
 .mxjz-el{display:grid;gap:6px;text-align:left}.mxjz-el p{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:8px;margin:0;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #e3ddf7;font-size:14.5px;font-weight:700}.mxjz-el p.ok{background:#e8f7ec;border-color:#bfe6cb;color:#17692f}
 .mxjz-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxjz-ts.on{opacity:1;transform:translate(-50%,0)}.mxjz-ts.bad{background:#b4234a;border-radius:16px}
-CSS . '</style>';
+CSS;
+	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxjz_klicks() ) : $css ) . '</style>';
 }
 
 function mxjz_js() {

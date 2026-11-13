@@ -323,9 +323,11 @@ function mxnn_html() {
 // Bisherige Ansicht: oben ein Weg zurück in die neue
 function mxnn_alt_leiste() { return '<p style="margin:0 0 10px"><a href="' . esc_url( mxnn_url() ) . '" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0;font-weight:700;font-size:14px;text-decoration:none">← Zur neuen Ansicht</a></p>'; }
 
+// Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
+function mxnn_klicks() { return array( 'mxnn-auf', 'mxnn-chip', 'mxnn-dran', 'mxnn-fc', 'mxnn-gh', 'mxnn-lk', 'mxnn-mehr', 'mxnn-opt', 'mxnn-plus', 'mxnn-pr', 'mxnn-rot', 'mxnn-sk2', 'mxnn-tk', 'mxnn-tr', 'mxnn-weg', 'mxnn-x' ); }
 function mxnn_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
-	return '<style>' . <<<'CSS'
+	$css = <<<'CSS'
 .mxnn{max-width:760px;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxnn *,.mxnn-sh *{box-sizing:border-box}.mxnn [hidden],.mxnn-sh [hidden]{display:none!important}
 .mxnn button,.mxnn-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mxnn-kopf{margin:0 0 10px}.mxnn .mxnn-kopf h2{margin:0;padding:0;font-size:24px;font-weight:800;color:#14112b;text-transform:none;letter-spacing:0}
@@ -404,7 +406,8 @@ html.mxnn-lock,html.mxnn-lock body{overflow:hidden!important}
 .mxnn-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}
 .mxnn-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxnn-ts.on{opacity:1;transform:translate(-50%,0)}.mxnn-ts.bad{background:#b4234a;border-radius:16px}
-CSS . '</style>';
+CSS;
+	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxnn_klicks() ) : $css ) . '</style>';
 }
 
 function mxnn_js() {

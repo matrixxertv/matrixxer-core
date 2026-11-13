@@ -66,6 +66,24 @@ function mxln_gefuehle( $e ) {
 	foreach ( $liste as $g ) { if ( count( $top ) >= 8 ) { break; } if ( ! in_array( $g, $top, true ) ) { $top[] = $g; } }
 	return array( $top, array_values( array_diff( $liste, $top ) ) );
 }
+// Gefühle nach Gruppen (nur zur Anzeige; gespeichert werden weiterhin die Wörter selbst). Eigene Wörter landen in „Sonstige“.
+function mxln_gf_gruppen( $liste ) {
+	$gr = array(
+		array( '😊', 'Froh und leicht', array( 'Fröhlich', 'Glücklich', 'Begeistert', 'Lebendig', 'Verspielt', 'Euphorisch', 'Leicht euphorisch', 'Leicht', 'Zufrieden', 'Dankbar', 'Stolz' ) ),
+		array( '😌', 'Ruhig und geborgen', array( 'Ruhig', 'Gelassen', 'Friedlich', 'Entspannt', 'Ausgeglichen', 'Zentriert', 'Geborgen', 'Im Vertrauen' ) ),
+		array( '💪', 'Klar und kraftvoll', array( 'Klar im Kopf', 'Konzentriert', 'Motiviert', 'Energiegeladen', 'Mutig', 'Selbstbewusst', 'Entschlossen', 'Neugierig', 'Kreativ', 'Inspiriert', 'Hoffnungsvoll' ) ),
+		array( '💞', 'Verbunden und weich', array( 'Voller Liebe', 'Verbunden', 'Offen', 'Mitfühlend', 'Gerührt', 'Sentimental', 'Nostalgisch', 'Sehnsüchtig' ) ),
+		array( '😟', 'Unruhig und angespannt', array( 'Nervös', 'Ängstlich', 'Unruhig', 'Angespannt', 'Besorgt', 'Unsicher', 'Gestresst', 'Aufgewühlt', 'Misstrauisch und paranoid' ) ),
+		array( '😔', 'Traurig und verletzlich', array( 'Schnell traurig', 'Nah am Wasser gebaut', 'Niedergeschlagen', 'Verletzlich', 'Dünnhäutig', 'Sehr empfindlich', 'Zurückgezogen', 'Erschöpft' ) ),
+		array( '😠', 'Gereizt und wütend', array( 'Gereizt', 'Schnell wütend', 'Aggressiv' ) ),
+		array( '🫥', 'Sonstige', array() ),
+	);
+	$liste = array_values( array_unique( array_map( 'strval', (array) $liste ) ) ); $zug = array();
+	foreach ( $gr as $i => $g ) { foreach ( $g[2] as $w ) { $zug[ $w ] = $i; } }
+	$o = array(); foreach ( $gr as $i => $g ) { $o[ $i ] = array( $g[0], $g[1], array() ); }
+	foreach ( $liste as $w ) { $o[ $zug[ $w ] ?? count( $gr ) - 1 ][2][] = $w; }
+	$r = array(); foreach ( $o as $g ) { if ( $g[2] ) { $r[] = $g; } } return $r;
+}
 // Werte eines Tages: st = Stimmung (Durchschnitt der Tageszeiten, sonst der Tageswert), en = Energie, sl = Schlafqualität
 function mxln_tagwert( $x, $g ) {
 	$s = array(); foreach ( (array) ( $g['c'] ?? array() ) as $c ) { if ( ! empty( $c['s'] ) ) { $s[] = (int) $c['s']; } }
@@ -341,7 +359,7 @@ function mxln_html() {
 		if ( mxtb_ein( 'zyklus' ) ) { $mehr[] = array( '🌙 Zyklus', mxln_url( array( 'p' => 'zyklus' ) ) ); }
 	}
 	$mehr[] = array( '⚙️ Einstellungen', mxln_url( array( 'v' => 'einst' ) ) );
-	$cfg = array( 'n' => wp_create_nonce( 'mxln' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'h' => mxln_heute( $uid ), 'sl' => $sl, 'sm' => $sm, 'gft' => $top, 'gfr' => $rest,
+	$cfg = array( 'n' => wp_create_nonce( 'mxln' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'h' => mxln_heute( $uid ), 'sl' => $sl, 'sm' => $sm, 'gft' => $top, 'gfr' => $rest, 'gfg' => mxln_gf_gruppen( array_merge( $top, $rest ) ),
 		'ideen' => mxln_experiment_ideen(), 'was' => $was, 'mehr' => $mehr, 'tab' => sanitize_key( wp_unslash( $_GET['ln'] ?? '' ) ) );
 	return mxln_css() . '<div class="mxln" id="mxln" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxln-kopf"><h2>📓 Logbuch</h2></div>'
 		. '<div class="mxln-tabs" role="tablist"><button type="button" class="on" data-t="heute">Heute</button><button type="button" data-t="tb">Tagebuch</button><button type="button" data-t="weg">Mein Weg</button></div>'
@@ -349,9 +367,11 @@ function mxln_html() {
 }
 function mxln_alt_leiste() { return '<p style="margin:0 0 10px"><a href="' . esc_url( mxln_url() ) . '" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0;font-weight:700;font-size:14px;text-decoration:none">← Zur neuen Ansicht</a></p>'; }
 
+// Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
+function mxln_klicks() { return array( 'mxln-chip', 'mxln-fc', 'mxln-gh', 'mxln-gk', 'mxln-mehr', 'mxln-opt', 'mxln-pr', 'mxln-rot', 'mxln-tr', 'mxln-tz', 'mxln-weg', 'mxln-x', 'mxln-xt', 'mxln-zi' ); }
 function mxln_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
-	return '<style>' . <<<'CSS'
+	$css = <<<'CSS'
 .mxln{max-width:760px;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxln *,.mxln-sh *{box-sizing:border-box}.mxln [hidden],.mxln-sh [hidden]{display:none!important}
 .mxln button,.mxln-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mxln-kopf{margin:0 0 10px}.mxln .mxln-kopf h2{margin:0;padding:0;font-size:24px;font-weight:800;color:#14112b;text-transform:none;letter-spacing:0}
@@ -365,6 +385,13 @@ function mxln_css() {
 .mxln-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxln-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mxln .mxln-opt,.mxln-sh .mxln-opt{min-height:48px;padding:6px 8px;border-radius:14px;border:2px solid #cdbfff;background:#fff;color:#14112b;font-size:14.5px;font-weight:700;cursor:pointer}.mxln .mxln-opt.on,.mxln-sh .mxln-opt.on{background:#7c4dff;border-color:#7c4dff;color:#fff}
 .mxln .mxln-opt.da:not(.on){border-color:#7fcf98;background:#e8f7ec}
+.mxln .mxln-gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.mxln .mxln-gk,.mxln-sh .mxln-gk{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-height:54px;margin:0;padding:8px 12px;border:2px solid #d9cffa;border-radius:16px;background:#fff;color:#14112b;font-size:14.5px;font-weight:800;line-height:1.2;text-align:left;cursor:pointer}
+.mxln .mxln-gk.on,.mxln-sh .mxln-gk.on{border-color:#7c4dff;background:#efe9ff}
+.mxln-gi{flex:none;font-size:22px;line-height:1}.mxln-gn{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.mxln .mxln-gk em,.mxln-sh .mxln-gk em{flex:none;min-width:22px;padding:1px 7px;border-radius:999px;background:#7c4dff;color:#fff;font-size:12.5px;font-style:normal;font-weight:800;text-align:center}
+.mxln .mxln-gc,.mxln-sh .mxln-gc{margin:12px 0 0;padding:12px;border-radius:16px;background:#f6f4fd}
+@media(min-width:640px){.mxln .mxln-gg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mxln-lb{margin:14px 0 8px;font-size:13.5px;font-weight:800;color:#6a6585}.mxln-karte>.mxln-lb:first-child{margin-top:0}
 .mxln-f5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-items:center}
 .mxln .mxln-fc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:62px;padding:4px 2px;border-radius:16px;border:2px solid #cdbfff;background:#fff;color:#14112b;cursor:pointer}
@@ -383,7 +410,7 @@ function mxln_css() {
 .mxln-lbl{display:grid;gap:6px;margin:10px 0 0}.mxln-lbl p{margin:0;padding:9px 12px;border-radius:12px;background:#fbf4dc;font-size:14.5px;color:#4a3800}
 .mxln-xk{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}.mxln-xk b{display:block;font-size:15.5px;font-weight:800}.mxln-xk small{display:block;font-size:12.5px;font-weight:700;color:#6a6585}
 .mxln .mxln-xt{min-height:48px;padding:0 14px;border-radius:999px;border:2px solid #cdbfff;background:#fff;color:#4b2fd0;font-size:14.5px;font-weight:800;cursor:pointer;white-space:nowrap}.mxln .mxln-xt.on{border-color:#1a9a4a;background:#e3f6ea;color:#17692f}
-.mxln-zs{position:relative;display:grid;gap:0}.mxln-zi{display:grid;grid-template-columns:46px 34px minmax(0,1fr);align-items:start;gap:8px;width:100%;padding:7px 0;border:0;background:transparent;color:#14112b;text-align:left;text-decoration:none!important}
+.mxln-zs{position:relative;display:grid;gap:0}.mxln-zi{display:grid;grid-template-columns:46px 34px minmax(0,1fr);align-items:start;gap:8px;width:100%;padding:7px 0;border:0;border-radius:0;background:transparent;color:#14112b;text-align:left;text-decoration:none!important}
 .mxln .mxln-zi{cursor:default}.mxln a.mxln-zi,.mxln button.mxln-zi{cursor:pointer}
 .mxln-zi time{padding-top:8px;font-size:12px;font-weight:700;color:#6a6585;text-align:right}.mxln-zi i{position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#f3efff;font-style:normal;font-size:17px;z-index:1}
 .mxln-zi b{display:block;font-size:12.5px;font-weight:800;color:#4b2fd0}.mxln-zi span span{display:block;font-size:14.5px;line-height:1.35;color:#14112b;overflow-wrap:break-word}
@@ -420,7 +447,8 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 .mxln-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}
 .mxln-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxln-ts.on{opacity:1;transform:translate(-50%,0)}.mxln-ts.bad{background:#b4234a;border-radius:16px}
-CSS . '</style>';
+CSS;
+	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxln_klicks() ) : $css ) . '</style>';
 }
 
 function mxln_js() {
@@ -429,7 +457,7 @@ function mxln_js() {
 (function(){
  var W=document.getElementById("mxln");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
- var H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=H.slot||"abend",WEG=null,gfAlle=false,frEdit=false,tep="st",zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null;
+ var H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=H.slot||"abend",WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null;
  var L={q:"",rows:[],total:0,more:false,da:false,laedt:false},ENT={fr:null,lb:"",tb:""},FD={q:"",r:null,laedt:false},ft=0;
  var FARBE=["#eceaf5","#5b4a8a","#9d8fd0","#d5cdf0","#f3d27a","#e0b040"];
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
@@ -472,9 +500,15 @@ function mxln_js() {
   k.appendChild(el("p","mxln-lb","Stimmung"));var s5=el("div","mxln-f5");(C.sm||[]).forEach(function(a){var b=btn("mxln-fc"+(c.st===a[0]?" on":""),"");b.setAttribute("data-st",a[0]);b.appendChild(el("i","",a[1]));b.appendChild(el("span","",a[2]));
    b.onclick=function(){sav({o:"check",slot:slot,st:c.st===a[0]?0:a[0]},function(f){if(!f)zeichne()},1)};s5.appendChild(b)});k.appendChild(s5);
   k.appendChild(el("p","mxln-lb","Energie"));var e5=el("div","mxln-f5");[1,2,3,4,5].forEach(function(n){var b=btn("mxln-fc z"+(c.en===n?" on":""),"");b.setAttribute("data-en",n);b.appendChild(el("i","",String(n)));b.onclick=function(){sav({o:"check",slot:slot,en:c.en===n?0:n},function(f){if(!f)zeichne()},1)};e5.appendChild(b)});k.appendChild(e5);k.appendChild((function(){var l=el("div","mxln-f5l");l.appendChild(el("span","","leer"));l.appendChild(el("span","","voll"));return l})());
-  k.appendChild(el("p","mxln-lb","Gefühle"));var ch=el("div","mxln-ch"),sel=(c.gf||[]).slice(),li=(C.gft||[]).slice();(C.gfr||[]).forEach(function(q){if(gfAlle||sel.indexOf(q)>-1)li.push(q)});
-  li.forEach(function(q){var b=btn("mxln-chip"+(sel.indexOf(q)>-1?" on":""),q);b.onclick=function(){var i=sel.indexOf(q);if(i>-1)sel.splice(i,1);else sel.push(q);b.classList.toggle("on",i<0);b.disabled=true;sav({o:"check",slot:slot,gfda:1,gf:sel},function(){b.disabled=false;zeichne()},1)};ch.appendChild(b)});
-  if(!gfAlle&&(C.gfr||[]).length){var mb=btn("mxln-chip mxln-mehr","Alle …");mb.onclick=function(){gfAlle=true;zeichne()};ch.appendChild(mb)}k.appendChild(ch);P.appendChild(k)};
+  k.appendChild(el("p","mxln-lb","Gefühle"));var ch=el("div","mxln-ch"),sel=(c.gf||[]).slice(),li=(C.gft||[]).slice();(C.gfr||[]).forEach(function(q){if(sel.indexOf(q)>-1)li.push(q)});
+  var chip=function(q,wo){var b=btn("mxln-chip"+(sel.indexOf(q)>-1?" on":""),q);b.onclick=function(){var i=sel.indexOf(q);if(i>-1)sel.splice(i,1);else sel.push(q);b.classList.toggle("on",i<0);b.disabled=true;sav({o:"check",slot:slot,gfda:1,gf:sel},function(){b.disabled=false;zeichne()},1)};wo.appendChild(b)};
+  li.forEach(function(q){chip(q,ch)});
+  if(!gfAlle&&(C.gfg||[]).length){var mb=btn("mxln-chip mxln-mehr","Mehr Gefühle …");mb.onclick=function(){gfAlle=true;zeichne()};ch.appendChild(mb)}
+  k.appendChild(ch);
+  if(gfAlle){var gg=el("div","mxln-gg");(C.gfg||[]).forEach(function(g,i){var n=0;g[2].forEach(function(q){if(sel.indexOf(q)>-1)n++});var b=btn("mxln-gk"+(gfGr===i?" on":""),"");b.appendChild(el("span","mxln-gi",g[0]));b.appendChild(el("span","mxln-gn",g[1]));if(n)b.appendChild(el("em","",String(n)));b.onclick=function(){gfGr=gfGr===i?-1:i;zeichne()};gg.appendChild(b)});k.appendChild(gg);
+   if(gfGr>-1&&C.gfg[gfGr]){var gc=el("div","mxln-ch mxln-gc");C.gfg[gfGr][2].forEach(function(q){chip(q,gc)});k.appendChild(gc)}
+   var wb=btn("mxln-gh","Weniger anzeigen");wb.style.cssText="margin-top:10px";wb.onclick=function(){gfAlle=false;gfGr=-1;zeichne()};k.appendChild(wb)}
+  P.appendChild(k)};
  var frage=function(){var fr=H.frage||{q:"",a:"",id:""},k=karte("Frage des Tages",fr.a&&!frEdit?"✓ beantwortet":"");k.appendChild(el("p","mxln-fq",fr.q));
   if(fr.a&&!frEdit){k.appendChild(el("div","mxln-fa",fr.a));var ae=btn("mxln-gh","Ändern");ae.style.width="100%";ae.onclick=function(){frEdit=true;zeichne()};k.appendChild(ae)}
   else{var ta=el("textarea","mxln-ta"),ok=btn("mxln-pr","Speichern");ta.maxLength=5000;ta.placeholder="Ein Satz genügt.";ta.value=ENT.fr!=null?ENT.fr:(fr.a||"");ta.addEventListener("input",function(){ENT.fr=ta.value});ok.style.cssText="margin-top:10px;width:100%";

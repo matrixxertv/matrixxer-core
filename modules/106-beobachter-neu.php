@@ -275,9 +275,11 @@ function mxbn_html() {
 // Bisherige Ansicht: oben ein Weg zurück in die neue
 function mxbn_alt_leiste() { return '<p style="margin:0 0 10px"><a href="' . esc_url( mxbn_url() ) . '" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0;font-weight:700;font-size:14px;text-decoration:none">← Zur neuen Ansicht</a></p>'; }
 
+// Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
+function mxbn_klicks() { return array( 'mxbn-ak', 'mxbn-akm', 'mxbn-ar', 'mxbn-buch', 'mxbn-chip', 'mxbn-fc', 'mxbn-gh', 'mxbn-kl', 'mxbn-kn', 'mxbn-lk', 'mxbn-mehr', 'mxbn-opt', 'mxbn-pr', 'mxbn-rot', 'mxbn-sw', 'mxbn-ut', 'mxbn-weg', 'mxbn-x', 'mxbn-z' ); }
 function mxbn_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
-	return '<style>' . <<<'CSS'
+	$css = <<<'CSS'
 .mxbn{max-width:760px;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxbn *,.mxbn-sh *{box-sizing:border-box}.mxbn [hidden],.mxbn-sh [hidden]{display:none!important}
 .mxbn button,.mxbn-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mxbn-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}.mxbn .mxbn-kopf h2{margin:0;padding:0;font-size:24px;font-weight:800;color:#14112b;text-transform:none;letter-spacing:0}
@@ -349,7 +351,8 @@ html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 .mxbn-sh .mxbn-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}.mxbn-g2+.mxbn-g2{margin-top:10px}
 .mxbn-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxbn-ts.on{opacity:1;transform:translate(-50%,0)}.mxbn-ts.bad{background:#b4234a;border-radius:16px}
-CSS . '</style>';
+CSS;
+	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxbn_klicks() ) : $css ) . '</style>';
 }
 
 function mxbn_js() {
