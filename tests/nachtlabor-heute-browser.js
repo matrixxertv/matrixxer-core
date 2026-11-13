@@ -1,9 +1,10 @@
 // Browser-Prüfung: neues Nachtlabor, Handy und Desktop. Heute (Fokus, Nacht-Kreis, Experiment, Intention, Wecker, Hypnose als Karte)
-// und Träume (Umschalter Liste/Atlas, Filter, ein Formular mit allen Angaben, Protokoll für Astral und Hypnagog, Tag und Zeit ändern).
+// Träume (Umschalter Liste/Atlas, Filter, ein Formular mit allen Angaben, Protokoll für Astral und Hypnagog, Tag und Zeit ändern)
+// und Mein Weg (vier Wege mit Stufen, 28 Nächte, Zahlen, welche Technik wirkt).
 // Aufruf: NODE_PATH=$(npm root -g) node tests/nachtlabor-heute-browser.js   (braucht Playwright und PHP; Bilder mit SHOTS=ordner)
 const { chromium } = require('playwright'); const fs = require('fs'); const os = require('os'); const path = require('path');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mxnn-')); require('child_process').execFileSync('php', [path.join(__dirname, 'nachtlabor-heute-seite.php'), tmp]);
-const html = fs.readFileSync(path.join(tmp, 'page.html'), 'utf8'), hyp = fs.readFileSync(path.join(tmp, 'hyp.html'), 'utf8'), SH = process.env.SHOTS || '';
+const html = fs.readFileSync(path.join(tmp, 'page.html'), 'utf8'), hyp = fs.readFileSync(path.join(tmp, 'hyp.html'), 'utf8'), WEG = JSON.parse(fs.readFileSync(path.join(tmp, 'weg.json'), 'utf8')), SH = process.env.SHOTS || '';
 const cfg = JSON.parse(html.match(/data-c="([^"]*)"/)[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#039;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
 const TR = [{ id: 7, tag: '2026-11-13', lab: 'Fr, 13.11.', em: '🌙', art: 'traum', artl: 'Traum', kl: 3, titel: '', sn: 'Ich laufe durch ein altes Haus, überall steht Wasser.', nichts: false },
   { id: 6, tag: '2026-11-12', lab: 'Do, 12.11. · Mittagsschlaf', em: '🚀', art: 'astral_v', artl: 'Astral-Übung', kl: 0, titel: 'Schwere und Vibrationen', sn: 'Nach zehn Minuten wurde der Körper schwer.', nichts: false },
@@ -19,6 +20,7 @@ const voll = t => Object.assign({}, t, { voll: 'Nacht auf den ' + t.tag, text: t
     await p.route('http://x.test/ajax', async r => {
       const d = r.request().postData() || ''; const g = k => { const m = d.match(new RegExp('name="' + k.replace(/[\[\]]/g, '\\$&') + '"\\r\\n\\r\\n([^\\r]*)')); return m ? m[1] : ''; }; const o = g('o'); posts.push(o + ':' + g('v') + g('an'));
       const alleF = n => [...d.matchAll(new RegExp('name="' + n.replace(/[\[\]]/g, '\\$&') + '"\\r\\n\\r\\n([^\\r]*)', 'g'))].map(m => m[1]); if (o === 'tsave') last = { o, g, alleF };
+      if (o === 'weg') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data: { weg: WEG } }) });
       if (o === 'liste') { let rows = TR.slice(); if (g('art') === 'astral') rows = rows.filter(x => x.art.indexOf('astral') === 0); if (g('q')) rows = rows.filter(x => (x.sn + x.titel).toLowerCase().includes(g('q').toLowerCase())); return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data: { rows, total: rows.length, more: false, jahre: [2026, 2025] } }) }); }
       if (o === 'atlas') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data: { atl: { zeichen: [['Wasser', 4]], orte: [['Altes Haus', 3], ['Meer', 2]], personen: [['Oma', 2]], gefuehle: [['Ruhe', 5]], bilder: [], n: 9 } } }) });
       if (o === 'tget') { const t = TR.find(x => String(x.id) === g('id')); return r.fulfill({ contentType: 'application/json', body: JSON.stringify(t ? { success: true, data: { t: voll(t) } } : { success: false, data: 'Der Traum wurde nicht gefunden.' }) }); }
@@ -95,6 +97,23 @@ const voll = t => Object.assign({}, t, { voll: 'Nacht auf den ' + t.tag, text: t
     await p.waitForSelector('.mxnn-seg'); await p.locator('.mxnn-sgb', { hasText: 'Atlas' }).click(); await p.waitForSelector('.mxnn-karte .mxnn-chip'); await s('5-atlas');
     await p.locator('.mxnn-karte .mxnn-chip', { hasText: 'Altes Haus' }).click(); await p.waitForSelector('.mxnn-such'); chk(await p.locator('.mxnn-such input').inputValue() === 'Altes Haus' && await p.locator('.mxnn-sgb.on').textContent() === '📖 Liste', 'Atlas führt zur Liste mit Suche');
     chk(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Handy Träume: nichts ragt über den Rand');
+  });
+  await run('m-weg', M, 'abend', async (p, s) => {
+    await p.locator('.mxnn-tabs button', { hasText: 'Mein Weg' }).click(); await p.waitForSelector('.mxnn-pf'); await s('1');
+    chk(await p.locator('.mxnn-pf').count() === 4 && (await p.locator('.mxnn-pf.on b').textContent()) === 'Klartraum' && (await p.locator('.mxnn-pf.on small').textContent()) === 'Stufe 5 von 7', 'Vier Wege, der Fokus ist gewählt: ' + await p.locator('.mxnn-pf.on').textContent());
+    chk(await p.locator('.mxnn-p1 .mxnn-ls').count() === 7 && await p.locator('.mxnn-p1 .mxnn-ls.ok').count() === 5 && (await p.locator('.mxnn-p1 .mxnn-ls.dran b').textContent()) === 'Bei einer Technik bleiben' && (await p.locator('.mxnn-p1 .mxnn-ls.dran em').textContent()) === '6 von 14', 'Klartraum-Stufen: ' + await p.locator('.mxnn-p1 .mxnn-ls.dran').textContent());
+    chk(await p.evaluate(() => { const b = [...document.querySelectorAll('.mxnn-pf')].map(x => Math.round(x.getBoundingClientRect().height) + 'x' + Math.round(x.getBoundingClientRect().width)); return new Set(b).size === 1; }), 'Die vier Kacheln sind gleich groß');
+    await p.locator('.mxnn-pf', { hasText: 'Astral' }).click(); await p.waitForSelector('.mxnn-pf.on >> text=Astral'); await s('2-astral');
+    chk(await p.locator('.mxnn-p1 .mxnn-ls').count() === 6 && await p.locator('.mxnn-p1 .mxnn-ls.ok').count() === 2 && (await p.locator('.mxnn-p1 .mxnn-info').textContent()).includes('in Stufen') && (await p.locator('.mxnn-p1 .mxnn-ls.dran em').textContent()) === '2 von 5', 'Astral-Stufen: ' + await p.locator('.mxnn-p1 .mxnn-ls.dran').textContent());
+    chk(await p.locator('.mxnn-band i').count() === 28 && await p.locator('.mxnn-band i.ka').count() === 2 && await p.locator('.mxnn-band i.hy').count() === 3 && await p.locator('.mxnn-band i.kk').count() === 2, '28 Nächte mit Klartraum, Astral und Hypnagog');
+    chk(await p.locator('.mxnn-p4 .mxnn-ir').count() === 3 && (await p.locator('.mxnn-p4 .mxnn-ir em').first().textContent()) === '2 von 6 Nächten' && await p.locator('.mxnn-p5 .mxnn-ir').count() === 2, 'Welche Technik und welche Intention wirkt');
+    chk((await p.locator('.mxnn-p3 .mxnn-zk').textContent()).includes('Astral-Übungen'), 'Zahlen mit Astral-Übungen');
+    chk(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Handy Mein Weg: nichts ragt über den Rand');
+  });
+  await run('d-weg', D, 'abend', async (p, s) => {
+    await p.locator('.mxnn-tabs button', { hasText: 'Mein Weg' }).click(); await p.waitForSelector('.mxnn-pf'); await s('1');
+    chk(await p.evaluate(() => { const r = c => document.querySelector(c).getBoundingClientRect(); return Math.abs(r('.mxnn-p1').bottom - r('.mxnn-p3').bottom) < 2 && Math.abs(r('.mxnn-p4').bottom - r('.mxnn-p5').bottom) < 2 && r('.mxnn-p1').left < r('.mxnn-p2').left; }), 'Desktop Mein Weg: zwei Spalten, unten bündig');
+    chk(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Desktop Mein Weg: Breite');
   });
   await run('d-traeume', D, 'abend', async (p, s) => {
     await p.locator('.mxnn-tabs button', { hasText: 'Träume' }).click(); await p.waitForSelector('.mxnn-liste .mxnn-tr'); await p.locator('.mxnn-liste .mxnn-tr').nth(1).click(); await p.waitForSelector('.mxnn-dt .mxnn-pz'); await s('1');

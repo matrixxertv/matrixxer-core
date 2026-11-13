@@ -24,6 +24,17 @@ $cfg = array( 'n' => 'n', 'u' => 'http://x.test/ajax', 'zp' => 'http://x.test/po
 	'plan' => $plan, 'asp' => array(), 'iwz' => 10, 'mehr' => array(), 'deu' => 0, 'hyp' => array( '#', '#' ), 'tab' => '', 'v2' => 1, 'fk' => $fk, 'te' => $tech, 'tac' => array( 'klar' => 'http://x.test/academy', 'erinnern' => 'http://x.test/academy', 'hypno' => 'http://x.test/academy', 'astral' => 'http://x.test/academy' )  ) + mxnn_form_cfg( 1 );
 $cfg['ess'] = array( 'OffMatrix', 'PsychicPower', 'Harmonix' ); $cfg['tei'] = array( 0, 1 );
 file_put_contents( $ziel . '/hyp.html', mxnl_entspannen_html() );
+// Mein Weg: Beispielstand aus den echten Rechen-Funktionen
+$zr = function ( $t, $art, $wann = 'nacht', $pr = '' ) { return (object) array( 'tag' => $t, 'art' => $art, 'wann' => $wann, 'eindruck' => '' !== $pr ? json_encode( array( 'pr' => $pr ) ) : '' ); };
+$pz = mxnn_pr_zahlen_aus( array( $zr( '2026-11-01', 'astral_v', 'mittag', 'a_schwere,a_vibration' ), $zr( '2026-11-02', 'astral_v', 'mittag', 'a_schwere' ), $zr( '2026-11-04', 'hypno', 'hyp_abend', 'h_farben,h_klang' ) ) );
+$kat = array(); foreach ( array( 0 => 'n', 1 => 'n', 2 => '', 3 => 'nm', 4 => 'n', 5 => 'x', 6 => 'n', 8 => 'm', 9 => 'n', 10 => 'n', 12 => 'n', 13 => 'x', 15 => 'n', 16 => 'n', 18 => 'nm', 19 => 'n', 21 => 'n', 22 => 'n', 24 => 'x', 26 => 'n' ) as $i => $c ) {
+	$kat[ gmdate( 'Y-m-d', strtotime( $tag . ' 12:00:00 UTC' ) - $i * DAY_IN_SECONDS ) ] = array( 'n' => (int) ( false !== strpos( $c, 'n' ) ), 'm' => (int) ( false !== strpos( $c, 'm' ) ), 'x' => 1, 'k' => 0, 'kl' => (int) in_array( $i, array( 3, 16 ), true ), 'a' => (int) in_array( $i, array( 5, 12 ), true ), 'y' => (int) in_array( $i, array( 1, 9, 13 ), true ) ); }
+$GLOBALS['mxnn_kat'] = $kat; $band = mxnn_band_aus( array(), $tag );
+$weg = array( 'leiter' => array( 's' => array(), 'dran' => -1 ), 'z' => array( 'er' => 37, 'jetzt' => 5, 'klar' => 2, 'astral' => 0, 'tz' => 3, 'rc7' => 19, 'quote' => 71, 'n30' => 28 ), 'band' => $band,
+	'int' => array( 'n' => 9, 'mit' => 9, 'l' => array( array( 'Heute Nacht erkenne ich, dass ich träume.', 2, 6, 'Klartraum' ), array( 'Ich erinnere mich beim Aufwachen an meine Träume.', 3, 3, 'Traumerinnerung' ) ), 'w' => array( 4, 3, 2 ) ),
+	'wege' => mxnn_wege_aus( array( 'er' => 37, 'serie' => 9, 'n28' => 17, 'tz' => 3, 'rct' => 12, 'ia' => 9, 'tn' => 6, 'prae' => 1, 'klar' => 2, 'astral' => 0, 'au' => 2, 'p' => $pz ) ),
+	'tw' => array( array( 'MILD (Absicht setzen)', 2, 6, 'Klartraum' ), array( 'Still liegen bleiben', 5, 7, 'Erinnern' ), array( 'Atemtechnik', 1, 2, 'Astral' ) ), 'zp' => array( 'av' => 2, 'hy' => 4 ) );
+file_put_contents( $ziel . '/weg.json', json_encode( $weg, JSON_UNESCAPED_UNICODE ) );
 file_put_contents( $ziel . '/page.html', '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;padding:12px;background:#f5f3fb;font-family:system-ui,sans-serif"><style>' . file_get_contents( "$R/css/css-kursbereich.css" ) . '</style>' . mxnn_css()
 	. '<div class="mxnn" id="mxnn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxnn-kopf"><h2>🌙 Nachtlabor</h2></div><div class="mxnn-tabs" role="tablist"><button type="button" class="on" data-t="nacht">Heute</button><button type="button" data-t="traeume">Träume</button><button type="button" data-t="weg">Mein Weg</button></div>'
 	. '<div class="mxnn-pane" id="mxnn-pane"></div><p class="mxnn-fuss">🔒 Deine Einträge siehst nur du.</p></div>' . mxnn_js() . '</body></html>' );

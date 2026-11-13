@@ -2,7 +2,7 @@
 /**
  * Feste Prüfung fürs Speichern eines Traums in der neuen Nachtlabor-Ansicht (ohne WordPress, mit einer kleinen Ersatz-Datenbank).
  * Aufruf: php tests/nachtlabor-speichern-test.php
- * Geprüft wird: neuer Eintrag mit Protokoll und allen Angaben, Bearbeiten (Tag und Zeit ändern, Angaben bleiben), Protokoll passt zur Art, Astral-Filter in der Liste.
+ * Geprüft wird: Mein Weg (Wege, Technik-Auswertung), neuer Eintrag mit Protokoll und allen Angaben, Bearbeiten (Tag und Zeit ändern, Angaben bleiben), Protokoll passt zur Art, Astral-Filter in der Liste.
  */
 if ( PHP_SAPI !== 'cli' ) { exit; }
 error_reporting( E_ALL ); date_default_timezone_set( 'UTC' ); define( 'ABSPATH', '/test/' ); define( 'DAY_IN_SECONDS', 86400 );
@@ -77,6 +77,15 @@ $wpdb->insert( 'x', array( 'user_id' => 1, 'tag' => '2026-11-12', 'uhr' => '', '
 $wpdb->insert( 'x', array( 'user_id' => 1, 'tag' => '2026-11-12', 'uhr' => '', 'wann' => 'mittag', 'art' => 'astral_v', 'klarheit' => 0, 'text' => 'Übung', 'eindruck' => '', 'tags' => '', 'essenz' => '' ) );
 $_POST = array( 'art' => 'astral' ); $l = mxnn_liste( 1 ); pruefe( 2 === count( $l['rows'] ) && 2 === $l['total'] && false !== strpos( $wpdb->letzte, "art IN ('astral','astral_v')" ), 'Astral-Filter: ' . count( $l['rows'] ) . ' ' . $wpdb->letzte );
 $_POST = array(); $l = mxnn_liste( 1 ); pruefe( 3 === count( $l['rows'] ), 'Ohne Filter alle: ' . count( $l['rows'] ) );
+
+// Mein Weg mit der Ersatz-Datenbank: läuft durch und liefert Wege, Technik-Auswertung und Zahlen
+function mxtr_vorsatz_abend() { return '2026-11-13'; }
+$wpdb->insert( 'x', array( 'user_id' => 1, 'tag' => '2026-11-10', 'uhr' => '', 'wann' => 'mittag', 'art' => 'astral_v', 'klarheit' => 0, 'text' => 'Vibrationen', 'eindruck' => json_encode( array( 'pr' => 'a_schwere,a_vibration' ) ), 'tags' => '', 'essenz' => '' ) );
+$GLOBALS['META']['mxnn_exp'] = array( 'f' => 'astral', 't' => array( 'astral' => 'atemtechnik' ), 'n' => array( '2026-11-10m' => array( 'f' => 'astral', 't' => 'atemtechnik' ), '2026-11-11' => array( 'f' => 'astral', 't' => 'atemtechnik' ), '2026-11-13' => array( 'f' => 'astral', 't' => 'atemtechnik' ) ) );
+$w2 = mxnn_weg2( 1, array( 'er' => 3, 'serie' => 1, 'tz' => 2, 'rct' => 0, 'prae' => 0, 'klar' => 0, 'astral' => 1 ), array( (object) array( 'tag' => '2026-11-12', 'art' => 'astral' ), (object) array( 'tag' => '2026-10-01', 'art' => 'traum' ) ) );
+pruefe( array( 'wege', 'tw', 'zp' ) === array_keys( $w2 ) && 6 === count( $w2['wege']['astral']['s'] ) && true === $w2['wege']['astral']['s'][1]['ok'] && true === $w2['wege']['astral']['s'][2]['ok'] && true === $w2['wege']['astral']['s'][5]['ok'] && 3 === $w2['wege']['astral']['s'][0]['n'], 'Mein Weg Astral: ' . json_encode( $w2['wege']['astral']['s'], JSON_UNESCAPED_UNICODE ) );
+pruefe( array( array( 'Atemtechnik', 2, 2, 'Astral' ) ) === $w2['tw'] && 2 === $w2['zp']['av'] && true === $w2['wege']['erinnern']['s'][0]['ok'], 'Technik wirkt und Zahlen: ' . json_encode( array( $w2['tw'], $w2['zp'] ), JSON_UNESCAPED_UNICODE ) );
+unset( $GLOBALS['META']['mxnn_exp'] ); $w0 = mxnn_weg2( 1, array(), array() ); pruefe( array() === $w0['tw'] && 4 === count( $w0['wege'] ), 'Mein Weg ohne Experimente' );
 
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Nachtlabor Speichern, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );

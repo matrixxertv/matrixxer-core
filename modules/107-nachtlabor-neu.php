@@ -7,7 +7,8 @@
  *                   Reality Check +1, Intention wiederholen), Abend (Intention setzen, Wecker-Plan, Hypnose), dazu die 5 Schritte und „Als Nächstes“
  *   Meine Träume  – (neue Ansicht „Träume“ ab 1.351.0: Umschalter Liste, Atlas, Deutung; ein Formular mit allen Angaben; Protokoll für Astral und Hypnagog)
  *                   Suche und Filter zum Antippen, Traumatlas (was kehrt wieder: Traumzeichen, Orte, Personen, Gefühle, Bilder), Traum lesen und bearbeiten
- *   Mein Weg      – Klartraum-Leiter, die letzten 28 Nächte, Zahlen, welche Intention wirkt, Wege zu Auswertung, Deutung, Import und Export
+ *   Mein Weg      – (neue Ansicht ab 1.352.0: vier Wege mit Stufen, 28 Nächte mit Klartraum, Astral und Hypnagog, Zahlen, welche Technik und welche Intention wirkt)
+ *                   Klartraum-Leiter, die letzten 28 Nächte, Zahlen, welche Intention wirkt, Wege zu Auswertung, Deutung, Import und Export
  *
  * Die Daten bleiben, wo sie sind: Träume in mxtr_t('seq') (Tagesstand mxtr_t('eintrag')), Intention in mxtr_t('vorsatz'), Traumzeichen user_meta mxnl_zeichen,
  * Tages-Checkliste mxnl_tag, Reality Checks im Zähler „reality“, Hypnose mxnl_ent. Neu sind nur: user_meta mxnn_w (Intention gewirkt: Tag => 0, 1, 2)
@@ -170,7 +171,7 @@ function mxnn_band_aus( $rows, $heute ) {
 	$kt = isset( $GLOBALS['mxnn_kat'] ) ? (array) $GLOBALS['mxnn_kat'] : array();
 	$o = array(); for ( $i = 27; $i >= 0; $i-- ) { $d = gmdate( 'Y-m-d', strtotime( $heute . ' 12:00:00 UTC' ) - $i * DAY_IN_SECONDS ); $x = $kt[ $d ] ?? null; $c = ''; $k = 0;
 		if ( $x ) { $c = $x['n'] && $x['m'] ? 'nm' : ( $x['n'] ? 'n' : ( $x['m'] ? 'm' : ( $x['x'] ? '0' : '' ) ) ); $k = (int) $x['k']; }
-		$o[] = array( 'l' => gmdate( 'j.n.', strtotime( $d . ' 12:00:00 UTC' ) ), 's' => $m[ $d ] ?? '', 'c' => $c, 'k' => $k ); }
+		$o[] = array( 'l' => gmdate( 'j.n.', strtotime( $d . ' 12:00:00 UTC' ) ), 's' => $m[ $d ] ?? '', 'c' => $c, 'k' => $k, 'kl' => (int) ( $x['kl'] ?? 0 ), 'a' => (int) ( $x['a'] ?? 0 ), 'y' => (int) ( $x['y'] ?? 0 ) ); }
 	return $o;
 }
 function mxnn_atlas_aus( $rows, $zn ) {
@@ -205,8 +206,10 @@ function mxnn_band_kat( $uid, $heute ) {
 	global $wpdb; $o = array(); if ( ! function_exists( 'mxtr_t' ) ) { return $o; }
 	$sql = function_exists( 'mxtj_katsql' ) ? mxtj_katsql() : "CASE WHEN wann='mittag' THEN 'mittag' ELSE 'nacht' END";
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, (' . $sql . ') AS kat FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag>=%s', $uid, gmdate( 'Y-m-d', strtotime( $heute . ' -30 days' ) ) ) ) as $r ) {
-		$d = (string) $r->tag; if ( ! isset( $o[ $d ] ) ) { $o[ $d ] = array( 'n' => 0, 'm' => 0, 'x' => 0, 'k' => 0 ); } $o[ $d ]['x'] = 1;
+		$d = (string) $r->tag; if ( ! isset( $o[ $d ] ) ) { $o[ $d ] = array( 'n' => 0, 'm' => 0, 'x' => 0, 'k' => 0, 'kl' => 0, 'a' => 0, 'y' => 0 ); } $o[ $d ]['x'] = 1;
 		if ( 'nichts' === $r->art ) { continue; }
+		if ( 'hypno' === $r->kat ) { $o[ $d ]['y'] = 1; } if ( in_array( $r->art, array( 'astral', 'astral_v' ), true ) ) { $o[ $d ]['a'] = 1; } if ( 'klar' === $r->art ) { $o[ $d ]['kl'] = 1; }
+		if ( 'astral_v' === $r->art ) { continue; } // eine Übung ist kein erinnerter Traum
 		if ( 'mittag' === $r->kat ) { $o[ $d ]['m'] = 1; } elseif ( 'nacht' === $r->kat ) { $o[ $d ]['n'] = 1; }
 		if ( in_array( $r->art, array( 'klar', 'astral' ), true ) ) { $o[ $d ]['k'] = 1; }
 	}
@@ -215,8 +218,84 @@ function mxnn_band_kat( $uid, $heute ) {
 function mxnn_weg( $uid ) {
 	$z = mxnn_zahlen( $uid ); $q = $z['q']; unset( $z['q'] ); $b = array_slice( $q, -28 );
 	$GLOBALS['mxnn_kat'] = mxnn_band_kat( $uid, mxnn_tag() );
-	return array( 'leiter' => mxnn_leiter_aus( $z ), 'z' => $z, 'band' => mxnn_band_aus( $b, mxnn_tag() ), 'int' => mxnn_int_stats( $uid ) );
+	return array( 'leiter' => mxnn_leiter_aus( $z ), 'z' => $z, 'band' => mxnn_band_aus( $b, mxnn_tag() ), 'int' => mxnn_int_stats( $uid ) ) + ( mxnn_heute2_ok() ? mxnn_weg2( $uid, $z, $q ) : array() );
 }
+// ---------------------------------------------------------------------------
+// Mein Weg (neue Ansicht): vier Wege mit eigenen Stufen, dazu „Welche Technik wirkt bei dir?“
+// ---------------------------------------------------------------------------
+// Aus den Einträgen: wie oft welche Protokoll-Angabe vorkam, dazu Astralreisen, Astral-Übungen und Hypnagog-Einträge
+function mxnn_pr_zahlen_aus( $rows ) {
+	$o = array( 'hs' => 0, 'hh' => 0, 'astral' => 0, 'astral_v' => 0, 'hypno' => 0 ); foreach ( mxnn_protokoll() as $l ) { foreach ( $l as $k => $x ) { $o[ $k ] = 0; } }
+	foreach ( (array) $rows as $r ) {
+		$a = (string) $r->art; if ( 'hypno_s' === $a ) { $o['hs']++; } elseif ( 'hypno_h' === $a ) { $o['hh']++; } elseif ( 'astral' === $a || 'astral_v' === $a ) { $o[ $a ]++; }
+		if ( 'hypno' === mxnn_pr_art( $a, (string) ( $r->wann ?? '' ) ) ) { $o['hypno']++; }
+		foreach ( mxnn_pr_liste( mxnn_ein( $r->eindruck ?? '' )['pr'] ?? '' ) as $k ) { if ( isset( $o[ $k ] ) && '_' === substr( $k, 1, 1 ) ) { $o[ $k ]++; } }
+	}
+	return $o;
+}
+function mxnn_pr_zahlen( $uid ) {
+	global $wpdb;
+	return mxnn_pr_zahlen_aus( $wpdb->get_results( $wpdb->prepare( 'SELECT art, wann, eindruck FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND ( art IN ('hypno','hypno_s','hypno_h','astral','astral_v') OR wann IN ('hyp_mittag','hyp_abend') OR eindruck LIKE %s ) ORDER BY id DESC LIMIT 3000", $uid, '%"pr":%' ) ) );
+}
+// Meiste Nächte mit ein und derselben Technik eines Fokus, und alle geübten Nächte eines Fokus
+function mxnn_exp_max( $m, $f ) { $g = array(); foreach ( (array) ( $m['n'] ?? array() ) as $x ) { if ( is_array( $x ) && $f === (string) ( $x['f'] ?? '' ) && ! empty( $x['t'] ) ) { $g[ (string) $x['t'] ] = ( $g[ (string) $x['t'] ] ?? 0 ) + 1; } } return $g ? max( $g ) : 0; }
+function mxnn_exp_anzahl( $m, $f ) { $n = 0; foreach ( (array) ( $m['n'] ?? array() ) as $x ) { if ( is_array( $x ) && $f === (string) ( $x['f'] ?? '' ) && ! empty( $x['t'] ) ) { $n++; } } return $n; }
+// Die vier Wege. $z: er, serie, n28, tz, rct, ia (Abende mit Intention), tn (meiste Nächte mit einer Klartraum-Technik), prae, klar, astral, au (Astral-Übungen), p (Protokoll-Zahlen)
+function mxnn_wege_aus( $z ) {
+	$g = function ( $k ) use ( $z ) { return (int) ( $z[ $k ] ?? 0 ); }; $p = function ( $k ) use ( $z ) { return (int) ( $z['p'][ $k ] ?? 0 ); };
+	$st = array(
+		'erinnern' => array( 'Die Traumerinnerung ist das Fundament. Jede Stufe hakt sich von selbst ab, sobald du genug Träume eingetragen hast.', array(
+			array( 'Erster Traum', '1 Traum aufgeschrieben', $g( 'er' ), 1 ), array( 'Sammeln', '5 Träume aufgeschrieben', $g( 'er' ), 5 ), array( 'Dranbleiben', '7 Tage in Folge eingetragen', $g( 'serie' ), 7 ),
+			array( 'Jede zweite Nacht', 'an 14 von 28 Nächten erinnert', $g( 'n28' ), 14 ), array( 'Fast jede Nacht', 'an 21 von 28 Nächten erinnert', $g( 'n28' ), 21 ) ) ),
+		'klar' => array( 'Sieben Stufen auf dem Weg zum Klartraum. Sie haken sich von selbst ab: durch Traumzeichen, Reality Checks, Intention, Technik und deine Einträge.', array(
+			array( 'Meine Traumzeichen kennen', '3 eigene Traumzeichen', $g( 'tz' ), 3 ), array( 'Reality Checks im Alltag', 'an 7 Tagen geübt', $g( 'rct' ), 7 ), array( 'Intention am Abend', 'an 7 Abenden gesetzt', $g( 'ia' ), 7 ),
+			array( 'Bei einer Technik bleiben', '14 Nächte mit derselben Technik', $g( 'tn' ), 14 ), array( 'Kurz davor', '1 präluzider Traum', max( $g( 'prae' ), $g( 'klar' ) ), 1 ),
+			array( 'Erster Klartraum', '1 Klartraum', $g( 'klar' ), 1 ), array( 'Klarträume festigen', '5 Klarträume erlebt', $g( 'klar' ), 5 ) ) ),
+		'hypno' => array( 'Der Übergang zwischen Wachen und Schlaf. Tippe bei einem Hypnagog-Eintrag an, was aufgetaucht ist, dann hakt sich die Stufe ab.', array(
+			array( 'Farben und Muster', 'im Halbschlaf gesehen', $p( 'h_farben' ) + $p( 'hs' ), 1 ), array( 'Bilder und Szenen', 'wie kleine Filme', $p( 'h_bilder' ), 1 ), array( 'Klänge und Stimmen', 'im Halbschlaf gehört', $p( 'h_klang' ) + $p( 'hh' ), 1 ),
+			array( 'Körpergefühl', 'Schweben, Fallen oder Kribbeln', $p( 'h_koerper' ), 1 ), array( 'Bewusst in den Traum', 'vom Halbschlaf direkt hinein', $p( 'h_traum' ), 1 ) ) ),
+		'astral' => array( 'Das Lösen geschieht meist in Stufen, nicht auf einmal. Tippe bei einer Astral-Übung an, wie weit du gekommen bist. Jede Stufe ist ein Fortschritt.', array(
+			array( 'Üben', '5 Astral-Übungen gemacht', $g( 'au' ), 5 ), array( 'Schwere', 'der Körper wird schwer', $p( 'a_schwere' ), 1 ), array( 'Wärme, Kribbeln, Vibrationen', 'einfach durch dich hindurchgehen lassen', $p( 'a_vibration' ), 1 ),
+			array( 'Bilder und Geräusche', 'kommen und gehen lassen', $p( 'a_bilder' ), 1 ), array( 'Schweben', 'der Körper fühlt sich weit weg an', $p( 'a_schweben' ), 1 ), array( 'Austritt', '1 Astralreise', max( $p( 'a_austritt' ), $g( 'astral' ) ), 1 ) ) ),
+	);
+	$o = array();
+	foreach ( $st as $f => $w ) { $s = array(); $dran = -1; foreach ( $w[1] as $i => $x ) { $ok = $x[2] >= $x[3]; if ( ! $ok && $dran < 0 ) { $dran = $i; } $s[] = array( 't' => $x[0], 's' => $x[1], 'n' => min( $x[2], $x[3] ), 'z' => $x[3], 'ok' => $ok ); } $o[ $f ] = array( 'i' => $w[0], 's' => $s, 'dran' => $dran ); }
+	return $o;
+}
+// Je Tag: was eingetragen wurde (er = Traum erinnert, kl = Klartraum oder präluzid, hy = Hypnagog, as = Astralreise oder Übung mit mindestens Vibrationen)
+function mxnn_tage_aus( $rows ) {
+	$o = array();
+	foreach ( (array) $rows as $r ) {
+		$d = (string) $r->tag; $a = (string) $r->art; if ( 'nichts' === $a ) { continue; } if ( ! isset( $o[ $d ] ) ) { $o[ $d ] = array( 'er' => 0, 'kl' => 0, 'hy' => 0, 'as' => 0 ); }
+		$pt = mxnn_pr_art( $a, (string) ( $r->wann ?? '' ) ); $pr = mxnn_pr_liste( mxnn_ein( $r->eindruck ?? '' )['pr'] ?? '' );
+		if ( '' === $pt || 'astral' === $a ) { $o[ $d ]['er'] = 1; } if ( in_array( $a, array( 'klar', 'praeluzid' ), true ) ) { $o[ $d ]['kl'] = 1; } if ( 'hypno' === $pt ) { $o[ $d ]['hy'] = 1; }
+		if ( 'astral' === $a || ( 'astral_v' === $a && array_intersect( $pr, array( 'a_vibration', 'a_bilder', 'a_schweben', 'a_austritt' ) ) ) ) { $o[ $d ]['as'] = 1; }
+	}
+	return $o;
+}
+// Welche Technik wirkt: je Technik die Nächte, in denen am Morgen danach (mittags: am selben Tag) das Ziel des Fokus eingetragen wurde. Laufende Nächte zählen noch nicht.
+function mxnn_tech_wirkt_aus( $nn, $tage, $tech, $abend, $tag ) {
+	$fk = mxnn_fokusse(); $feld = array( 'erinnern' => 'er', 'klar' => 'kl', 'hypno' => 'hy', 'astral' => 'as' ); $g = array();
+	foreach ( (array) $nn as $key => $x ) {
+		$f = is_array( $x ) ? (string) ( $x['f'] ?? '' ) : ''; if ( ! isset( $feld[ $f ] ) || empty( $x['t'] ) ) { continue; }
+		$mi = 'm' === substr( (string) $key, -1 ); $k = $mi ? substr( (string) $key, 0, -1 ) : (string) $key; if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $k ) || ( $mi ? $k >= $tag : $k >= $abend ) ) { continue; }
+		$d = $mi ? $k : gmdate( 'Y-m-d', strtotime( $k . ' 12:00:00 UTC' ) + DAY_IN_SECONDS ); $id = $f . ':' . $x['t'];
+		if ( ! isset( $g[ $id ] ) ) { $nm = ''; foreach ( (array) ( $tech[ $f ] ?? array() ) as $t ) { if ( $t['id'] === $x['t'] ) { $nm = (string) $t['n']; } } if ( '' === $nm ) { continue; } $g[ $id ] = array( $nm, 0, 0, $fk[ $f ][1] ); }
+		$g[ $id ][2]++; if ( ! empty( $tage[ $d ][ $feld[ $f ] ] ) ) { $g[ $id ][1]++; }
+	}
+	$l = array_values( $g ); usort( $l, function ( $a, $b ) { return ( $b[1] / max( 1, $b[2] ) <=> $a[1] / max( 1, $a[2] ) ) ?: ( $b[2] - $a[2] ); } );
+	return array_slice( $l, 0, 8 );
+}
+function mxnn_weg2( $uid, $z, $q ) {
+	global $wpdb; $tag = mxnn_tag(); $m = mxnn_exp( $uid ); $p = mxnn_pr_zahlen( $uid ); $ab = gmdate( 'Y-m-d', strtotime( $tag . ' -27 days' ) ); $n28 = 0;
+	foreach ( (array) $q as $r ) { if ( 'nichts' !== $r->art && (string) $r->tag >= $ab ) { $n28++; } }
+	$ia = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND text<>''", $uid ) );
+	$wege = mxnn_wege_aus( array( 'n28' => $n28, 'ia' => $ia, 'tn' => mxnn_exp_max( $m, 'klar' ), 'au' => max( $p['astral'] + $p['astral_v'], mxnn_exp_anzahl( $m, 'astral' ) ), 'p' => $p ) + $z );
+	$nn = isset( $m['n'] ) && is_array( $m['n'] ) ? $m['n'] : array(); $tw = array();
+	if ( $nn ) { $min = substr( (string) min( array_keys( $nn ) ), 0, 10 ); $tw = mxnn_tech_wirkt_aus( $nn, mxnn_tage_aus( $wpdb->get_results( $wpdb->prepare( 'SELECT tag, wann, art, eindruck FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag>=%s LIMIT 6000', $uid, $min ) ) ), mxnn_techniken(), mxnn_abend(), $tag ); }
+	return array( 'wege' => $wege, 'tw' => $tw, 'zp' => array( 'av' => (int) $p['astral_v'], 'hy' => (int) $p['hypno'] ) );
+}
+
 
 // ---------------------------------------------------------------------------
 // Neues „Heute“: Fokus, Nacht-Kreis, eine Karte je Tageszeit, Experiment. Zuerst nur Administratoren; für alle: Option mxnn_heute2 auf 1 setzen.
@@ -499,7 +578,7 @@ function mxnn_html() {
 function mxnn_alt_leiste() { return '<p class="mxci-zur" style="margin:0 0 10px"><a href="' . esc_url( mxnn_url() ) . '" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0;font-weight:700;font-size:14px;text-decoration:none">‹ Nachtlabor</a></p>'; }
 
 // Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
-function mxnn_klicks() { return array( 'mxnn-sgb', 'mxnn-fk', 'mxnn-stn', 'mxnn-row', 'mxnn-ja', 'mxnn-tq', 'mxnn-auf', 'mxnn-chip', 'mxnn-dran', 'mxnn-fc', 'mxnn-gh', 'mxnn-lk', 'mxnn-mehr', 'mxnn-opt', 'mxnn-plus', 'mxnn-pr', 'mxnn-rot', 'mxnn-sk2', 'mxnn-tk', 'mxnn-tr', 'mxnn-weg', 'mxnn-x' ); }
+function mxnn_klicks() { return array( 'mxnn-pf', 'mxnn-sgb', 'mxnn-fk', 'mxnn-stn', 'mxnn-row', 'mxnn-ja', 'mxnn-tq', 'mxnn-auf', 'mxnn-chip', 'mxnn-dran', 'mxnn-fc', 'mxnn-gh', 'mxnn-lk', 'mxnn-mehr', 'mxnn-opt', 'mxnn-plus', 'mxnn-pr', 'mxnn-rot', 'mxnn-sk2', 'mxnn-tk', 'mxnn-tr', 'mxnn-weg', 'mxnn-x' ); }
 function mxnn_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
@@ -609,6 +688,14 @@ html.mxnn-lock,html.mxnn-lock body{overflow:hidden!important}
 .mxnn-sh .mxk-card{margin:0;padding:4px 0 8px;border:0;border-radius:0;background:transparent}
 .mxnn-seg{display:grid;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;background:#ece8fb}.mxnn .mxnn-sgb{min-height:42px;padding:0 4px;border:0;border-radius:10px;background:transparent;color:#4a3c8f;font-size:14.5px;font-weight:800;cursor:pointer}.mxnn .mxnn-sgb.on{background:#fff;color:#14112b;box-shadow:0 1px 4px rgba(27,21,51,.14)}
 .mxnn-dz3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.mxnn-dz3 .mxnn-sel{width:100%;min-width:0}
+.mxnn-wt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.mxnn .mxnn-pf{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;min-height:104px;padding:12px;border-radius:16px;border:2px solid var(--f,#cdbfff);background:#fff;background:color-mix(in srgb,var(--f,#cdbfff) 9%,#fff);color:#14112b;text-align:left;cursor:pointer}
+.mxnn-pf i{font-style:normal;font-size:22px;line-height:1}.mxnn-pf b{display:block;font-size:16px;font-weight:800}.mxnn-pf small{display:block;font-size:12.5px;font-weight:700;color:#3b3660}.mxnn-pf .mxnn-fb{width:100%;margin-top:auto;background:#fff}.mxnn-pf .mxnn-fb u{background:var(--f,#7c4dff)}
+.mxnn .mxnn-pf.on{background:var(--f,#7c4dff);color:#fff}.mxnn-pf.on small{color:#fff}.mxnn-pf.on .mxnn-fb{background:rgba(255,255,255,.3)}.mxnn-pf.on .mxnn-fb u{background:#fff}
+.mxnn-wg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.mxnn-wg>*{margin:0!important;min-width:0}.mxnn-leg2{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:#6a6585}
+.mxnn-band i{position:relative}.mxnn-band i.ka{box-shadow:inset 0 0 0 3px #c2417d}.mxnn-band i.kk.ka{box-shadow:inset 0 0 0 3px #e0b040,inset 0 0 0 6px #c2417d}.mxnn-band i.ka.h{box-shadow:inset 0 0 0 3px #c2417d,0 0 0 2px #2a1670}
+.mxnn-band i.hy::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#0e8aa8;border:2px solid #fff}
+@media(min-width:900px){.mxnn-wt{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}.mxnn-wg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:16px;align-items:start}.mxnn-p1{grid-column:1;grid-row:1/span 2;align-self:stretch}.mxnn-p2{grid-column:2;grid-row:1}.mxnn-p3{grid-column:2;grid-row:2;align-self:stretch}.mxnn-p4{grid-column:1;grid-row:3;align-self:stretch}.mxnn-p5{grid-column:2;grid-row:3;align-self:stretch}}
 .mxnn-prb{background:#fff;border:2px solid var(--c,#cdbfff)}.mxnn-prb .mxnn-frage{color:var(--c,#14112b)}.mxnn-lb3{margin:10px 0 6px;font-size:12.5px;font-weight:700;color:#6a6585}.mxnn-sh .mxnn-g2 .mxnn-in{min-width:0}
 @media(min-width:900px){.mxnn-h2{display:grid;grid-template-columns:minmax(320px,2fr) minmax(0,3fr);grid-template-rows:auto auto 1fr;grid-template-areas:"f j" "k j" "r j";gap:16px;align-items:start}.mxnn-h2>*{margin:0}.mxnn-af{grid-area:f}.mxnn-ak{grid-area:k}.mxnn-aj{grid-area:j;align-self:stretch}.mxnn-ar{grid-area:r}.mxnn-jb{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}.mxnn-jb>:only-child{grid-column:1/-1}}
 CSS;
@@ -942,7 +1029,32 @@ function mxnn_js() {
   var ws=it.w[0]+it.w[1]+it.w[2];if(ws){ik.appendChild(el("p","mxnn-lb","Dein Gefühl am Morgen"));var wg=el("div","mxnn-zk");[[it.w[0],"Ja"],[it.w[1],"Ein wenig"],[it.w[2],"Nein"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));wg.appendChild(d)});ik.appendChild(wg)}
   bk.classList.add("mxnn-w1");zk.classList.add("mxnn-w2");lk0.classList.add("mxnn-w3");ik.classList.add("mxnn-w4");P.appendChild(bk);P.appendChild(zk);P.appendChild(lk0);P.appendChild(ik)};
 
- var zeichne=function(){cc=0;P.innerHTML="";LB=null;DT=null;ZL=null;P.className="mxnn-pane"+(tab==="weg"?" mxnn-cols":" mxnn-one");if(tab==="traeume"){if(C.v2)traeume2();else traeume()}else if(tab==="weg")weg();else if(C.v2&&H.x)nacht2();else nacht()};
+ // Reiter „Mein Weg“ (neue Ansicht): vier Wege mit Stufen, 28 Nächte, Zahlen, was bei dir wirkt
+ var WSEL="";
+ var weg2=function(){if(!WEG){P.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"weg"},function(er,d){if(tab!=="weg")return;if(er||!d||!d.weg){P.innerHTML="";P.appendChild(el("p","mxnn-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;zeichne()});return}
+  var wg=WEG.wege||{},z=WEG.z||{},zp=WEG.zp||{},fertig=function(w){return (w.s||[]).filter(function(x){return x.ok}).length};if(!WSEL||!wg[WSEL])WSEL=(H.x&&wg[H.x.f])?H.x.f:"klar";
+  var g=el("div","mxnn-wt");(C.fk||[]).forEach(function(a){var w=wg[a[0]]||{s:[]},n=fertig(w),t=btn("mxnn-pf"+(WSEL===a[0]?" on":""),""),fb=el("span","mxnn-fb"),u=el("u","");t.style.setProperty("--f",a[4]);
+   t.appendChild(el("i","",a[1]));t.appendChild(el("b","",a[2]));t.appendChild(el("small","","Stufe "+n+" von "+w.s.length));u.style.width=Math.round(100*n/Math.max(1,w.s.length))+"%";fb.appendChild(u);t.appendChild(fb);
+   t.onclick=function(){if(WSEL===a[0])return;WSEL=a[0];zeichne()};g.appendChild(t)});P.appendChild(g);
+  var wr=el("div","mxnn-wg"),kopf=function(k,t,r){var h=el("div","mxnn-kt");h.appendChild(el("span","",t));if(r)h.appendChild(el("small","",r));k.appendChild(h)},neu=function(c,kl){var k=el("div","mxnn-karte "+kl);k.style.setProperty("--c",c);return k};
+  var w=wg[WSEL]||{s:[],dran:-1,i:""},fa=FK(WSEL),lk=neu(fa[4],"mxnn-p1");kopf(lk,fa[1]+" "+fa[3],fertig(w)+" von "+w.s.length);if(w.i)lk.appendChild(el("p","mxnn-info",w.i));
+  w.s.forEach(function(x,i){var dr=i===w.dran,r=el("div","mxnn-ls"+(x.ok?" ok":(dr?" dran":" zu"))),m=el("span","");r.appendChild(el("i","",x.ok?"✓":String(i+1)));m.appendChild(el("b","",x.t));m.appendChild(el("small","",x.s));
+   if(dr&&x.z>1){var fb=el("span","mxnn-fb"),u=el("u","");u.style.width=Math.round(100*x.n/x.z)+"%";fb.appendChild(u);m.appendChild(fb)}r.appendChild(m);r.appendChild(el("em","",x.ok?"geschafft":(dr?(x.z>1?x.n+" von "+x.z:"als Nächstes"):"")));lk.appendChild(r)});wr.appendChild(lk);
+  var bk=neu("#2a1670","mxnn-p2"),bd=el("div","mxnn-band"),band=WEG.band||[];kopf(bk,"Meine letzten 28 Nächte",z.n30?z.quote+" % erinnert":"");
+  band.forEach(function(x,i){var d=el("i",(x.c?"c"+x.c:(x.s||""))+(x.kl?" kk":"")+(x.a?" ka":"")+(x.y?" hy":"")+(i===band.length-1?" h":""));d.title=x.l+(x.c==="nm"?": nachts und mittags erinnert":(x.c==="n"?": nachts erinnert":(x.c==="m"?": mittags erinnert":(x.c==="0"?": kein Traum erinnert":": kein Eintrag"))))+(x.kl?" · Klartraum":"")+(x.a?" · Astral":"")+(x.y?" · Hypnagog":"");bd.appendChild(d)});bk.appendChild(bd);
+  var lg=el("div","mxnn-leg");[["Nachts erinnert","#7c4dff",""],["Mittags erinnert","#f08a24",""],["Klartraum","#fff","inset 0 0 0 3px #e0b040"],["Astral","#fff","inset 0 0 0 3px #c2417d"],["Hypnagog","#0e8aa8","r"],["Nichts erinnert","#b9b4cc",""],["Kein Eintrag","#eceaf5",""]].forEach(function(a){var s=el("span",""),d=el("i","");d.style.background=a[1];if(a[2]==="r")d.style.borderRadius="50%";else if(a[2])d.style.boxShadow=a[2];s.appendChild(d);s.appendChild(document.createTextNode(a[0]));lg.appendChild(s)});bk.appendChild(lg);wr.appendChild(bk);
+  var zk=neu("#3b5bdb","mxnn-p3"),zg=el("div","mxnn-zk");kopf(zk,"In Zahlen","");[[z.er||0,"Träume"],[z.jetzt||0,"Tage in Folge"],[z.klar||0,"Klar­träume"],[zp.hy||0,"Hypnagog"],[zp.av||0,"Astral-Übungen"],[z.astral||0,"Astral­reisen"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));zg.appendChild(d)});zk.appendChild(zg);wr.appendChild(zk);
+  var tw=WEG.tw||[],tk=neu("#2fb37a","mxnn-p4");kopf(tk,"🧪 Welche Technik wirkt bei dir?","");
+  if(!tw.length)tk.appendChild(el("p","mxnn-info","Nimm dir abends in „Heute“ ein Experiment vor und trag am Morgen ein, was war. Dann siehst du hier, was bei dir wirkt."));
+  tw.forEach(function(a){var r=el("div","mxnn-ir"),fb=el("span","mxnn-fb"),u=el("u",""),lt=el("span","");lt.appendChild(el("b","",a[0]));lt.appendChild(el("small","",a[3]));r.appendChild(lt);r.appendChild(el("em","",a[1]+" von "+a[2]+(a[2]===1?" Nacht":" Nächten")));u.style.width=Math.round(100*a[1]/Math.max(1,a[2]))+"%";fb.appendChild(u);r.appendChild(fb);tk.appendChild(r)});
+  if(tw.length)tk.appendChild(el("p","mxnn-leg2","Gezählt wird der Morgen danach: Traum notiert, Klartraum oder präluzid, Hypnagog-Eintrag, Astral ab Vibrationen."));wr.appendChild(tk);
+  var it=WEG.int||{l:[],w:[0,0,0],mit:0},ik=neu("#d9a441","mxnn-p5");kopf(ik,"Welche Intention wirkt bei dir?",it.mit?it.mit+(it.mit===1?" Nacht":" Nächte"):"");
+  if(!it.l.length)ik.appendChild(el("p","mxnn-info","Setz abends eine Intention und trag morgens deinen Traum ein. Dann siehst du hier, was bei dir wirkt."));
+  it.l.forEach(function(a){var r=el("div","mxnn-ir"),fb=el("span","mxnn-fb"),u=el("u",""),lt=el("span","");lt.appendChild(el("b","",a[0]));if(a[3])lt.appendChild(el("small","",a[3]));r.appendChild(lt);r.appendChild(el("em","",a[1]+" von "+a[2]+(a[2]===1?" Nacht":" Nächten")));u.style.width=Math.round(100*a[1]/Math.max(1,a[2]))+"%";fb.appendChild(u);r.appendChild(fb);ik.appendChild(r)});
+  var ws=it.w[0]+it.w[1]+it.w[2];if(ws){ik.appendChild(el("p","mxnn-lb","Dein Gefühl am Morgen"));var wgf=el("div","mxnn-zk");[[it.w[0],"Ja"],[it.w[1],"Ein wenig"],[it.w[2],"Nein"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));wgf.appendChild(d)});ik.appendChild(wgf)}wr.appendChild(ik);
+  P.appendChild(wr)};
+
+ var zeichne=function(){cc=0;P.innerHTML="";LB=null;DT=null;ZL=null;P.className="mxnn-pane"+(tab==="weg"&&!C.v2?" mxnn-cols":" mxnn-one");if(tab==="traeume"){if(C.v2)traeume2();else traeume()}else if(tab==="weg"){if(C.v2)weg2();else weg()}else if(C.v2&&H.x)nacht2();else nacht()};
  var geh=function(t){tab=t;alle(W,".mxnn-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===t)});zeichne();try{W.scrollIntoView({block:"start"})}catch(e){}};
  W.querySelector(".mxnn-tabs").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(!b)return;tab=b.getAttribute("data-t");alle(W,".mxnn-tabs button",function(x){x.classList.toggle("on",x===b)});zeichne()});
  if(C.tab==="traeume"||C.tab==="weg")geh(C.tab);else zeichne();

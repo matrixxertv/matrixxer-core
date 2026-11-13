@@ -100,5 +100,31 @@ $m['f'] = 'astral'; $m['t'] = array( 'astral' => 'seil', 'klar' => 'gibtsnichtme
 pruefe( 'astral' === $x['f'] && 'seil' === $x['tid'] && 1 === $x['n'] && true === $x['mi'] && false === $x['an'], 'Astral mittags: ' . json_encode( $x ) );
 $m['f'] = 'klar'; pruefe( 'mildabsichtsetzen' === mxnn_exp_aus( $m, '2026-11-13', '2026-11-13', $te )['tid'], 'Gelöschte Technik fällt auf die erste zurück' );
 
+// Mein Weg: Protokoll-Zahlen, vier Wege, Tage, welche Technik wirkt
+$zr = function ( $tag, $art, $wann = 'nacht', $pr = '' ) { return (object) array( 'tag' => $tag, 'art' => $art, 'wann' => $wann, 'eindruck' => '' !== $pr ? json_encode( array( 'pr' => $pr ) ) : '' ); };
+$pz = mxnn_pr_zahlen_aus( array( $zr( '2026-11-01', 'astral_v', 'mittag', 'a_schwere,a_vibration' ), $zr( '2026-11-02', 'astral_v', 'mittag', 'a_schwere' ), $zr( '2026-11-03', 'astral' ), $zr( '2026-11-04', 'hypno_s', 'hyp_abend' ), $zr( '2026-11-05', 'hypno', 'hyp_abend', 'h_farben,h_klang,quatsch' ), $zr( '2026-11-06', 'traum', 'hyp_mittag' ) ) );
+pruefe( 2 === $pz['a_schwere'] && 1 === $pz['a_vibration'] && 0 === $pz['a_austritt'] && 1 === $pz['astral'] && 2 === $pz['astral_v'] && 1 === $pz['hs'] && 0 === $pz['hh'] && 1 === $pz['h_farben'] && 1 === $pz['h_klang'] && 3 === $pz['hypno'] && ! isset( $pz['quatsch'] ), 'Protokoll zählen: ' . json_encode( $pz ) );
+$mm = array( 'n' => array( '2026-11-01' => array( 'f' => 'klar', 't' => 'a' ), '2026-11-02' => array( 'f' => 'klar', 't' => 'a' ), '2026-11-03' => array( 'f' => 'klar', 't' => 'b' ), '2026-11-03m' => array( 'f' => 'astral', 't' => 'seil' ), '2026-11-04' => array( 'w' => 1 ) ) );
+pruefe( 2 === mxnn_exp_max( $mm, 'klar' ) && 1 === mxnn_exp_max( $mm, 'astral' ) && 0 === mxnn_exp_max( $mm, 'hypno' ) && 3 === mxnn_exp_anzahl( $mm, 'klar' ) && 0 === mxnn_exp_max( array(), 'klar' ), 'Nächte je Technik' );
+$wg = mxnn_wege_aus( array( 'er' => 6, 'serie' => 3, 'n28' => 15, 'tz' => 3, 'rct' => 2, 'ia' => 9, 'tn' => 2, 'prae' => 0, 'klar' => 0, 'astral' => 1, 'au' => 3, 'p' => $pz ) );
+pruefe( array_keys( $wg ) === array_keys( mxnn_fokusse() ) && 5 === count( $wg['erinnern']['s'] ) && 7 === count( $wg['klar']['s'] ) && 5 === count( $wg['hypno']['s'] ) && 6 === count( $wg['astral']['s'] ), 'Vier Wege mit 5, 7, 5 und 6 Stufen' );
+$ok = function ( $w ) { return array_map( function ( $x ) { return $x['ok'] ? 1 : 0; }, $w['s'] ); };
+pruefe( array( 1, 1, 0, 1, 0 ) === $ok( $wg['erinnern'] ) && 2 === $wg['erinnern']['dran'] && 3 === $wg['erinnern']['s'][2]['n'] && 7 === $wg['erinnern']['s'][2]['z'], 'Erinnern: ' . json_encode( $ok( $wg['erinnern'] ) ) );
+pruefe( array( 1, 0, 1, 0, 0, 0, 0 ) === $ok( $wg['klar'] ) && 1 === $wg['klar']['dran'], 'Klartraum: ' . json_encode( $ok( $wg['klar'] ) ) );
+pruefe( array( 1, 0, 1, 0, 0 ) === $ok( $wg['hypno'] ) && 1 === $wg['hypno']['dran'], 'Hypnagog (Stufen müssen nicht der Reihe nach fallen): ' . json_encode( $ok( $wg['hypno'] ) ) );
+pruefe( array( 0, 1, 1, 0, 0, 1 ) === $ok( $wg['astral'] ) && 0 === $wg['astral']['dran'] && 3 === $wg['astral']['s'][0]['n'] && '' !== $wg['astral']['i'], 'Astral (Austritt über eine eingetragene Astralreise): ' . json_encode( $ok( $wg['astral'] ) ) );
+$leer = mxnn_wege_aus( array() ); pruefe( 0 === $leer['klar']['dran'] && array( 0, 0, 0, 0, 0 ) === $ok( $leer['hypno'] ), 'Wege ohne Daten' );
+$tg = mxnn_tage_aus( array( $zr( '2026-11-02', 'klar' ), $zr( '2026-11-03', 'nichts' ), $zr( '2026-11-04', 'hypno_s', 'hyp_abend' ), $zr( '2026-11-05', 'astral_v', 'mittag', 'a_schwere' ), $zr( '2026-11-06', 'astral_v', 'mittag', 'a_schwere,a_vibration' ), $zr( '2026-11-07', 'traum' ), $zr( '2026-11-07', 'praeluzid' ) ) );
+pruefe( array( 'er' => 1, 'kl' => 1, 'hy' => 0, 'as' => 0 ) === $tg['2026-11-02'] && ! isset( $tg['2026-11-03'] ) && array( 'er' => 0, 'kl' => 0, 'hy' => 1, 'as' => 0 ) === $tg['2026-11-04'] && 0 === $tg['2026-11-05']['as'] && 0 === $tg['2026-11-05']['er'] && 1 === $tg['2026-11-06']['as'] && 1 === $tg['2026-11-07']['kl'], 'Tage: ' . json_encode( $tg ) );
+$nn = array( '2026-11-01' => array( 'f' => 'klar', 't' => 'mildabsichtsetzen' ), '2026-11-02' => array( 'f' => 'klar', 't' => 'mildabsichtsetzen' ), '2026-11-06' => array( 'f' => 'klar', 't' => 'mildabsichtsetzen' ), '2026-11-06m' => array( 'f' => 'astral', 't' => 'seil' ),
+	'2026-11-05m' => array( 'f' => 'astral', 't' => 'seil' ), '2026-11-13' => array( 'f' => 'klar', 't' => 'mildabsichtsetzen' ), '2026-11-13m' => array( 'f' => 'astral', 't' => 'seil' ), '2026-11-04' => array( 'w' => 1 ), '2026-11-03' => array( 'f' => 'klar', 't' => 'gibtsnicht' ) );
+$tw = mxnn_tech_wirkt_aus( $nn, $tg, $te, '2026-11-13', '2026-11-13' );
+pruefe( array( array( 'MILD (Absicht setzen)', 2, 3, 'Klartraum' ), array( 'Seil', 1, 2, 'Astral' ) ) === $tw, 'Welche Technik wirkt (laufende Nacht und heutiger Mittag zählen noch nicht): ' . json_encode( $tw, JSON_UNESCAPED_UNICODE ) );
+pruefe( array() === mxnn_tech_wirkt_aus( array(), $tg, $te, '2026-11-13', '2026-11-13' ), 'Ohne Experimente keine Auswertung' );
+// 28 Nächte: Klartraum, Astral und Hypnagog einzeln; eine Astral-Übung ist kein erinnerter Traum
+$GLOBALS['mxnn_kat'] = array( '2026-11-08' => array( 'n' => 1, 'm' => 0, 'x' => 1, 'k' => 1, 'kl' => 1, 'a' => 0, 'y' => 1 ), '2026-11-07' => array( 'n' => 0, 'm' => 0, 'x' => 1, 'k' => 0, 'kl' => 0, 'a' => 1, 'y' => 0 ) );
+$bb = mxnn_band_aus( array(), '2026-11-08' ); unset( $GLOBALS['mxnn_kat'] );
+pruefe( 28 === count( $bb ) && 'n' === $bb[27]['c'] && 1 === $bb[27]['kl'] && 1 === $bb[27]['y'] && 0 === $bb[27]['a'] && '0' === $bb[26]['c'] && 1 === $bb[26]['a'] && 0 === $bb[25]['a'] && '' === $bb[25]['c'], '28 Nächte mit Astral und Hypnagog: ' . json_encode( array_slice( $bb, 25 ) ) );
+
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Nachtlabor neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );
