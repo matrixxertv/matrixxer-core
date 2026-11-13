@@ -470,9 +470,8 @@ function mxln_html() {
 	if ( isset( $_GET['p'] ) && 'essen' === sanitize_key( wp_unslash( $_GET['p'] ) ) ) { return mxln_essen_html( $uid ); }
 	list( $top, $rest ) = mxln_gefuehle( mxtb_eintraege() ); $sl = array(); foreach ( mxln_slots() as $k => $x ) { $sl[] = array( $k, $x[1], $x[0] ); } $sm = array(); foreach ( mxln_stimmungen() as $n => $x ) { $sm[] = array( $n, $x[0], $x[1] ); }
 	$was = array(); foreach ( mxln_experiment_was() as $k => $l ) { $was[] = array( $k, $l ); }
-	$mehr = array( array( '🔎 Was fällt auf? Auswertung', mxln_url( array( 'v' => 'muster' ) ) ) );
+	$mehr = array();
 	if ( function_exists( 'mxtb_ein' ) && mxtb_ein( 'praxis' ) ) { $mehr[] = array( '✅ Daily: Tägliche Praxis', mxln_url( array( 'p' => 'daily' ) ) ); }
-	$mehr[] = array( '⚙️ Einstellungen', mxln_url( array( 'v' => 'einst' ) ) );
 	$cfg = array( 'n' => wp_create_nonce( 'mxln' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'h' => mxln_heute( $uid ), 'sl' => $sl, 'sm' => $sm, 'gft' => $top, 'gfr' => $rest, 'gfg' => mxln_gf_gruppen( array_merge( $top, $rest ) ),
 		'ideen' => mxln_experiment_ideen(), 'was' => $was, 'mehr' => $mehr, 'bd' => (object) mxln_bt_def(), 'auf' => isset( $_GET['p'] ) ? sanitize_key( wp_unslash( $_GET['p'] ) ) : '', 'tab' => sanitize_key( wp_unslash( $_GET['ln'] ?? '' ) ) );
 	return mxln_css() . '<div class="mxln" id="mxln" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxln-kopf"><h2>📓 Logbuch</h2></div>'
@@ -735,7 +734,7 @@ function mxln_js() {
   fi.addEventListener("input",function(){clearTimeout(ft);ft=setTimeout(function(){fsuch(fi.value.trim())},420)});
   if((WEG.fid||[]).length){var fc=el("div","mxln-ch");fc.style.margin="10px 0 0";WEG.fid.forEach(function(q){var c=btn("mxln-chip"+(FD.q.toLowerCase()===q.toLowerCase()?" on":""),q);c.onclick=function(){fi.value=q;alle(fc,"button",function(y){y.classList.toggle("on",y===c)});fsuch(q)};fc.appendChild(c)});fk.appendChild(fc)}
   fl.style.marginTop="10px";fk.appendChild(fl);fzeig();P.appendChild(fk);
-  var mk=karte("Mehr",""),mg=el("div","mxln-wege");(C.mehr||[]).forEach(function(a){var l=el("a","mxln-weg",a[0]);l.href=a[1];l.appendChild(el("span","","›"));mg.appendChild(l)});mk.appendChild(mg);P.appendChild(mk)};
+  if((C.mehr||[]).length){var mk=karte("Mehr",""),mg=el("div","mxln-wege");C.mehr.forEach(function(a){var l=el("a","mxln-weg",a[0]);l.href=a[1];l.appendChild(el("span","","›"));mg.appendChild(l)});mk.appendChild(mg);P.appendChild(mk)}};
 
  var zeichne=function(){P.innerHTML="";LB=null;if(tab==="tb")tagebuch();else if(tab==="weg")weg();else heute()};
  var geh=function(t){tab=t;alle(W,".mxln-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===t)});zeichne()};

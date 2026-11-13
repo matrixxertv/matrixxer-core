@@ -311,7 +311,7 @@ function mxnn_html() {
 	$uid = get_current_user_id(); if ( ! $uid ) { return ''; }
 	$kat = mxtr_kat(); $paare = function ( $a ) { $o = array(); foreach ( (array) $a as $k => $l ) { $o[] = array( (string) $k, (string) $l ); } return $o; }; $arten = array(); foreach ( mxnn_arten() as $k => $x ) { $arten[] = array( $k, $x[0], $x[1] ); }
 	$plan = array(); foreach ( mxnn_plan_kurz() as $k => $x ) { $plan[] = array( $k, $x[0], $x[1] ); } $ent = function ( $m ) { return mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'entspannen', 'modus' => $m ) ); };
-	$mehr = array( array( '📈 Auswertung', mxnn_url( array( 'n' => 'kurve' ) ) ), array( '🔮 Deutung', mxnn_url( array( 'n' => 'deutung' ) ) ), array( '✍️ Traumjournal mit allen Angaben', mxnn_url( array( 'n' => 'traum' ) ) ), array( '📚 Import und Export', mxnn_url( array( 'n' => 'tools', 'alle' => 1 ) ) ) );
+	$mehr = array( array( '🔮 Deutung', mxnn_url( array( 'n' => 'deutung' ) ) ), array( '✍️ Traumjournal mit allen Angaben', mxnn_url( array( 'n' => 'traum' ) ) ), array( '📚 Import und Export', mxnn_url( array( 'n' => 'tools', 'alle' => 1 ) ) ) );
 	$cfg = array( 'n' => wp_create_nonce( 'mxnn' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'h' => mxnn_heute( $uid ), 'arten' => $arten,
 		'vt' => $paare( function_exists( 'mxtr_vtypen' ) ? mxtr_vtypen() : array() ), 'sae' => mxnn_saetze(), 'zul' => function_exists( 'mxmr_intention_zuletzt' ) ? mxmr_intention_zuletzt( $uid ) : array(),
 		'gf' => $paare( $kat['gefuehl'][1] ?? array() ), 'bi' => $paare( $kat['bild'][1] ?? array() ), 'tz' => function_exists( 'mxtr_zeichen_namen' ) ? array_values( mxtr_zeichen_namen( $uid ) ) : array(), 'plan' => $plan, 'asp' => mxnn_aspekte( $uid ),

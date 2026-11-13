@@ -113,7 +113,7 @@ function mxnl_css() {
 		. '.mxnl-ue{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#fdf6df;border-left:5px solid #e0a93a}</style>';
 }
 function mxnl_nav( $n ) {
-	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traumjournal', 'tools' => '📚 Träume & Deutung', 'kurve' => '📈 Auswertung' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
+	$t = array( 'heute' => '🌙 Heute', 'traum' => '✍️ Traumjournal', 'tools' => '📚 Träume & Deutung' ); $h = '<nav class="mxnl-nav" aria-label="Nachtlabor">';
 	$neu = function_exists( 'mxnn_ok' ) && mxnn_ok(); // wer die neue Ansicht hat, bleibt beim Reiter „Heute“ in der bisherigen
 	foreach ( $t as $k => $l ) { $p = explode( ' ', $l, 2 ); $h .= '<a class="' . ( $k === $n ? 'on' : '' ) . '" href="' . esc_url( 'heute' === $k && $neu ? add_query_arg( 'alt', '1', mxnl_url( $k ) ) : mxnl_url( $k ) ) . '"><span class="e">' . esc_html( $p[0] ) . '</span> ' . esc_html( $p[1] ) . '</a>'; }
 	return $h . '</nav>';
