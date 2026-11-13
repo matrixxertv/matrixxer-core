@@ -81,8 +81,10 @@ const voll = t => Object.assign({}, t, { voll: 'Nacht auf den ' + t.tag, text: t
   await run('m-morgen', M, 'morgen', async (p, s) => { await s('1'); });
   await run('m-traeume', M, 'abend', async (p, s, posts, last) => {
     await p.locator('.mxnn-tabs button', { hasText: 'Träume' }).click(); await p.waitForSelector('.mxnn-liste .mxnn-tr'); await s('1');
-    chk(await p.locator('.mxnn-seg .mxnn-sgb').count() === 2 && await p.locator('.mxnn-liste .mxnn-tr').count() === 3, 'Umschalter und drei Träume');
-    chk(await p.evaluate(() => { const k = [...document.getElementById('mxnn-pane').children].map(x => x.className.split(' ')[0]); return k.join(','); }) === 'mxnn-seg,mxnn-such,mxnn-dz,mxnn-fl,mxnn-md,mxnn-lk', 'Reihenfolge: Umschalter, Suche, Zeitraum, Art, Liste, Verweis: ' + await p.evaluate(() => [...document.getElementById('mxnn-pane').children].map(x => x.className.split(' ')[0]).join(',')));
+    chk(await p.locator('.mxnn-seg').count() === 0 && await p.locator('.mxnn-liste .mxnn-tr').count() === 3 && (await p.locator('.mxnn-tabs button.on').textContent()) === 'Träume & Deutung', 'Kein Umschalter mehr, drei Träume, Reiter heißt Träume & Deutung');
+    chk(await p.evaluate(() => { const k = [...document.getElementById('mxnn-pane').children].map(x => x.className.split(' ')[0]); return k.join(','); }) === 'mxnn-such,mxnn-dz,mxnn-fl,mxnn-deub,mxnn-md,mxnn-lk', 'Reihenfolge: Suche, Zeitraum, Art, Deutung, Liste, Verweis: ' + await p.evaluate(() => [...document.getElementById('mxnn-pane').children].map(x => x.className.split(' ')[0]).join(',')));
+    await p.click('.mxnn-deub'); await p.waitForSelector('.mxnn-sh #mxtd-q'); await s('1b-deutung'); await p.click('.mxnn-sh .mxnn-x'); await p.waitForSelector('.mxnn-sh', { state: 'detached' });
+    await p.click('.mxnn-deub'); await p.waitForSelector('.mxnn-sh #mxtd-q'); chk(await p.locator('#mxtd-q').count() === 1, 'Deutung öffnet am Handy als Karte, auch ein zweites Mal'); await p.click('.mxnn-sh .mxnn-x'); await p.waitForSelector('.mxnn-sh', { state: 'detached' });
     chk(await p.locator('#mxnn-pane select.mxnn-sel').count() === 3 && (await p.locator('#mxnn-pane select.mxnn-sel').first().locator('option').count()) === 3, 'Jahr, Monat, Woche mit Jahren');
     chk((await p.locator('a.mxnn-lk').getAttribute('href')).includes('settings') , 'Verweis zu Import und Export in den Settings');
     await p.click('.mxnn-such .mxnn-pr'); await p.waitForSelector('.mxnn-sh .mxnn-ft'); chk(await p.locator('.mxnn-sh .mxnn-prb').count() === 0 && await p.locator('.mxnn-ft .mxnn-fz').count() === 4 && (await p.locator('.mxnn-fz.on b').textContent()) === 'Traum', 'Formular: vier Bereiche, Traum zuerst, kein Protokoll beim normalen Traum');
@@ -103,14 +105,16 @@ const voll = t => Object.assign({}, t, { voll: 'Nacht auf den ' + t.tag, text: t
     await p.waitForSelector('.mxnn-liste .mxnn-tr'); await p.locator('.mxnn-fl .mxnn-chip', { hasText: 'Astral' }).click(); await p.waitForFunction(() => document.querySelectorAll('.mxnn-liste .mxnn-tr').length === 1);
     await p.locator('.mxnn-liste .mxnn-tr').first().click(); await p.waitForSelector('.mxnn-sh .mxnn-pz'); await s('6-lesen');
     chk((await p.locator('.mxnn-sh .mxnn-sb').textContent()).includes('Erlebt') && await p.locator('.mxnn-sh a.mxnn-lk').count() === 0, 'Lesen: Protokoll steht da, kein Verweis aufs alte Formular');
+    await p.locator('.mxnn-sh .mxnn-gh', { hasText: 'Diesen Traum deuten' }).click(); await p.waitForSelector('.mxnn-sh #mxtd-q');
+    chk(await p.locator('#mxtd-q').inputValue() === 'Deute bitte meinen Traum vom 12.11.2026 („Schwere und Vibrationen“).', 'Diesen Traum deuten: Frage ist vorbereitet: ' + await p.locator('#mxtd-q').inputValue());
+    await p.click('.mxnn-sh .mxnn-x'); await p.waitForSelector('.mxnn-sh', { state: 'detached' }); await p.locator('.mxnn-liste .mxnn-tr').first().click(); await p.waitForSelector('.mxnn-sh .mxnn-pz');
     await p.locator('.mxnn-sf .mxnn-pr').click(); await p.waitForSelector('.mxnn-sh input[type=date]');
     chk(await p.locator('.mxnn-sh input[type=date]').inputValue() === '2026-11-12' && await p.locator('.mxnn-sh input[type=time]').inputValue() === '13:30' && await p.locator('.mxnn-prb .mxnn-chip.on').count() === 3, 'Bearbeiten: Tag, Uhrzeit, Protokoll und Technik vorbelegt: ' + await p.locator('.mxnn-prb .mxnn-chip.on').count());
     await p.locator('.mxnn-fz', { hasText: 'Zeichen' }).click(); const zf = await p.locator('.mxnn-fs-orte textarea').inputValue(); await p.locator('.mxnn-fz', { hasText: 'Gefühle' }).click();
     chk(zf === 'Der Boden war weich' && await p.locator('.mxnn-sh input[aria-label="Geräusche in deinen Worten"]').inputValue() === 'Rauschen', 'Bearbeiten: eigene Worte vorbelegt');
     await p.locator('.mxnn-fz', { hasText: 'Traum' }).first().click(); await p.locator('.mxnn-sh .mxnn-chip', { hasText: 'Hypnagog mittags' }).click(); await p.locator('.mxnn-sh input[type=date]').fill('2026-11-11'); await p.locator('.mxnn-sf .mxnn-pr').click(); await p.waitForSelector('.mxnn-sh', { state: 'detached' }); L = last();
     chk(L.o === 'tsave' && L.g('id') === '6' && L.g('wada') === '1' && L.g('tag') === '2026-11-11' && L.g('wann') === 'hyp_mittag' && L.g('uhr') === '13:30' && L.g('essenz') === 'PsychicPower' && L.g('zfrei') === 'Der Boden war weich' && L.g('sl[dauer]') === '7', 'Bearbeiten: Tag und Zeit geändert, übrige Angaben bleiben: ' + [L.g('id'), L.g('wada'), L.g('tag'), L.g('wann'), L.g('uhr'), L.g('essenz'), L.g('zfrei'), L.g('sl[dauer]')].join('|'));
-    await p.waitForSelector('.mxnn-seg'); await p.locator('.mxnn-sgb', { hasText: 'Atlas' }).click(); await p.waitForSelector('.mxnn-karte .mxnn-chip');
-    await p.locator('.mxnn-karte .mxnn-chip', { hasText: 'Altes Haus' }).click(); await p.waitForSelector('.mxnn-such'); await s('7-liste'); chk(await p.locator('.mxnn-such input').inputValue() === 'Altes Haus' && await p.locator('.mxnn-sgb.on').textContent() === '📖 Liste', 'Atlas führt zur Liste mit Suche');
+    await p.waitForSelector('.mxnn-such');
     chk(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Handy Träume: nichts ragt über den Rand');
   });
   await run('m-weg', M, 'abend', async (p, s) => {
@@ -123,21 +127,31 @@ const voll = t => Object.assign({}, t, { voll: 'Nacht auf den ' + t.tag, text: t
     chk(await p.locator('.mxnn-band i').count() === 28 && await p.locator('.mxnn-band i.ka').count() === 2 && await p.locator('.mxnn-band i.hy').count() === 3 && await p.locator('.mxnn-band i.kk').count() === 2, '28 Nächte mit Klartraum, Astral und Hypnagog');
     chk(await p.locator('.mxnn-p4 .mxnn-ir').count() === 3 && (await p.locator('.mxnn-p4 .mxnn-ir em').first().textContent()) === '2 von 6 Nächten' && await p.locator('.mxnn-p5 .mxnn-ir').count() === 2, 'Welche Technik und welche Intention wirkt');
     chk((await p.locator('.mxnn-p3 .mxnn-zk').textContent()).includes('Astral-Übungen'), 'Zahlen mit Astral-Übungen');
+    chk(await p.locator('.mxnn-p6 .mxnn-chip').count() === 5 && (await p.locator('.mxnn-p6 .mxnn-kt').textContent()).includes('Traumatlas'), 'Traumatlas steht als Karte in Mein Weg: ' + await p.locator('.mxnn-p6 .mxnn-chip').count());
+    await p.locator('.mxnn-p6 .mxnn-chip', { hasText: 'Altes Haus' }).click(); await p.waitForSelector('.mxnn-such'); chk(await p.locator('.mxnn-such input').inputValue() === 'Altes Haus' && (await p.locator('.mxnn-tabs button.on').textContent()) === 'Träume & Deutung', 'Atlas führt zu den Träumen mit Suche');
+    await p.locator('.mxnn-tabs button', { hasText: 'Mein Weg' }).click(); await p.waitForSelector('.mxnn-pf');
     chk(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Handy Mein Weg: nichts ragt über den Rand');
   });
   await run('d-weg', D, 'abend', async (p, s) => {
     await p.locator('.mxnn-tabs button', { hasText: 'Mein Weg' }).click(); await p.waitForSelector('.mxnn-pf'); await s('1');
     chk(await p.evaluate(() => { const r = c => document.querySelector(c).getBoundingClientRect(); return Math.abs(r('.mxnn-p1').bottom - r('.mxnn-p3').bottom) < 2 && Math.abs(r('.mxnn-p4').bottom - r('.mxnn-p5').bottom) < 2 && r('.mxnn-p1').left < r('.mxnn-p2').left; }), 'Desktop Mein Weg: zwei Spalten, unten bündig');
     chk(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Desktop Mein Weg: Breite');
+    chk(await p.evaluate(() => new Set([...document.querySelectorAll('.mxnn-atg > div')].map(x => Math.round(x.getBoundingClientRect().top))).size === 1), 'Desktop: Atlas-Gruppen stehen nebeneinander');
   });
   await run('d-traeume', D, 'abend', async (p, s) => {
-    await p.locator('.mxnn-tabs button', { hasText: 'Träume' }).click(); await p.waitForSelector('.mxnn-liste .mxnn-tr'); await p.locator('.mxnn-liste .mxnn-tr').nth(1).click(); await p.waitForSelector('.mxnn-dt .mxnn-pz'); await s('1');
+    await p.locator('.mxnn-tabs button', { hasText: 'Träume' }).click(); await p.waitForSelector('.mxnn-liste .mxnn-tr'); await s('0');
+    chk(await p.locator('.mxnn-dt #mxtd-q').count() === 1 && await p.locator('.mxnn-deub').count() === 0, 'Desktop: Deutung steht rechts neben der Liste');
+    await p.locator('.mxnn-liste .mxnn-tr').nth(1).click(); await p.waitForSelector('.mxnn-dt .mxnn-pz'); await s('1');
+    chk(await p.locator('.mxnn-dt #mxtd-q').count() === 0 && await p.locator('.mxnn-dt .mxnn-chip', { hasText: 'Zur Deutung' }).count() === 1, 'Desktop: Traum ersetzt die Deutung, Weg zurück ist da');
+    await p.locator('.mxnn-dt .mxnn-gh', { hasText: 'Diesen Traum deuten' }).click(); await p.waitForSelector('.mxnn-dt #mxtd-q'); chk((await p.locator('#mxtd-q').inputValue()).startsWith('Deute bitte meinen Traum vom 12.11.2026'), 'Desktop: Diesen Traum deuten füllt die Frage');
+    await p.locator('.mxnn-liste .mxnn-tr').nth(1).click(); await p.waitForSelector('.mxnn-dt .mxnn-pz');
     chk(await p.locator('.mxnn-sh').count() === 0 && (await p.locator('.mxnn-dt').textContent()).includes('Technik'), 'Desktop: Traum steht rechts neben der Liste');
     chk(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Desktop Träume: Breite');
     await p.click('.mxnn-such .mxnn-pr'); await p.waitForSelector('.mxnn-sh .mxnn-ft'); await p.locator('.mxnn-sh .mxnn-chip', { hasText: 'Astral-Übung' }).click(); await p.waitForTimeout(300); await p.screenshot({ path: SH ? path.join(SH, 'd-form-1.png') : undefined });
     chk(await p.evaluate(() => { const c = document.querySelector('.mxnn-sc').getBoundingClientRect(), r = k => document.querySelector(k).getBoundingClientRect(); return c.width >= 900 && r('.mxnn-t2').left > r('.mxnn-t1').right && r('.mxnn-t3').top >= r('.mxnn-t1').bottom && Math.abs(r('.mxnn-t2').bottom - r('.mxnn-t3').bottom) < 3; }), 'Desktop: Formular breit, Text rechts neben Wann und Art');
     await p.locator('.mxnn-fz', { hasText: 'Schlaf' }).click(); await p.waitForSelector('.mxnn-fs-schlaf'); await p.screenshot({ path: SH ? path.join(SH, 'd-form-2.png') : undefined });
-    chk(await p.evaluate(() => { const r = k => document.querySelector(k).getBoundingClientRect(), q = [...document.querySelectorAll('.mxnn-sg > div')].map(x => Math.round(x.getBoundingClientRect().left)); return new Set(q).size === 3 && r('.mxnn-s1').width > 800; }), 'Desktop: Schlaf-Fragen stehen in drei Spalten nebeneinander');
+    chk(await p.evaluate(() => { const g = [...document.querySelectorAll('.mxnn-fs-schlaf > .mxnn-fq')].map(x => x.getBoundingClientRect()); const l = new Set(g.map(r => Math.round(r.left))), t = new Set(g.map(r => Math.round(r.top))), h1 = new Set(g.slice(0, 3).map(r => Math.round(r.height))), h2 = new Set(g.slice(3).map(r => Math.round(r.height))); const cw = [...document.querySelectorAll('.mxnn-fs-schlaf > .mxnn-fq')].map(q => new Set([...q.querySelectorAll('.mxnn-cg:first-of-type .mxnn-chip')].map(c => Math.round(c.getBoundingClientRect().width))).size); return g.length === 6 && l.size === 3 && t.size === 2 && h1.size === 1 && h2.size === 1 && cw.every(n => n <= 1) && document.querySelectorAll('.mxnn-fs-schlaf .mxnn-mehr').length === 0; }), 'Desktop: Schlaf & mehr als 3 mal 2 gleich hohe Gruppen, Auswahl im gleichmäßigen Raster, kein „Mehr“');
+    chk(await p.evaluate(() => { const b = document.querySelector('.mxnn-sb'); b.scrollTop = 200; const f = document.querySelector('.mxnn-ft').getBoundingClientRect(), s = b.getBoundingClientRect(); const ok = Math.abs(f.top - s.top) < 2; b.scrollTop = 0; return ok; }), 'Kachelreihe schließt beim Scrollen oben bündig ab');
   });
   await b.close(); console.log(errs.length ? errs.length + ' FEHLER:\n - ' + errs.join('\n - ') : 'ALLES OK (Nachtlabor Heute im Browser)'); process.exit(errs.length ? 1 : 0);
 })();

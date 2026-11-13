@@ -5,7 +5,7 @@
  * Drei Reiter statt vier Unterseiten, alles auf einer Seite, nur zum Antippen, gespeichert wird sofort:
  *   Heute Nacht   – je nach Tageszeit vorn: Morgen (Aufwachen: „Was ist noch da?“, Intention von gestern: gewirkt?), Tag (Zeichen des Tages,
  *                   Reality Check +1, Intention wiederholen), Abend (Intention setzen, Wecker-Plan, Hypnose), dazu die 5 Schritte und „Als Nächstes“
- *   Meine Träume  – (neue Ansicht „Träume“ ab 1.351.0: Umschalter Liste, Atlas, Deutung; ein Formular mit allen Angaben; Protokoll für Astral und Hypnagog)
+ *   Meine Träume  – (neue Ansicht „Träume & Deutung“: Liste links, Deutung oder Traum rechts, am Handy Deutung als Karte; der Traumatlas steht seit 1.356.0 in Mein Weg)
  *                   Suche und Filter zum Antippen, Traumatlas (was kehrt wieder: Traumzeichen, Orte, Personen, Gefühle, Bilder), Traum lesen und bearbeiten
  *   Mein Weg      – (neue Ansicht ab 1.352.0: vier Wege mit Stufen, 28 Nächte mit Klartraum, Astral und Hypnagog, Zahlen, welche Technik und welche Intention wirkt)
  *                   Klartraum-Leiter, die letzten 28 Nächte, Zahlen, welche Intention wirkt, Wege zu Auswertung, Deutung, Import und Export
@@ -518,7 +518,7 @@ add_action( 'wp_ajax_mxnn', function () {
 	global $wpdb; $o = sanitize_key( wp_unslash( $_POST['o'] ?? '' ) ); $r = array(); $tag = mxnn_tag();
 	if ( 'liste' === $o ) { wp_send_json_success( mxnn_liste( $uid ) + ( ! empty( $_POST['atl'] ) ? array( 'atl' => mxnn_atlas( $uid ) ) : array() ) ); }
 	if ( 'atlas' === $o ) { wp_send_json_success( array( 'atl' => mxnn_atlas( $uid ) ) ); }
-	if ( 'weg' === $o ) { wp_send_json_success( array( 'weg' => mxnn_weg( $uid ) ) ); }
+	if ( 'weg' === $o ) { wp_send_json_success( array( 'weg' => mxnn_weg( $uid ) ) + ( mxnn_heute2_ok() ? array( 'atl' => mxnn_atlas( $uid ) ) : array() ) ); } // neue Ansicht: der Traumatlas steht in Mein Weg
 	if ( 'hyp' === $o ) { $hy = function_exists( 'mxnl_entspannen_html' ) ? (string) mxnl_entspannen_html() : ''; if ( '' === $hy ) { wp_send_json_error( 'Die Hypnose lässt sich gerade nicht laden.' ); } wp_send_json_success( array( 'html' => $hy ) ); }
 	if ( 'tget' === $o ) { $t = mxnn_voll( $uid, (int) ( $_POST['id'] ?? 0 ) ); if ( ! $t ) { wp_send_json_error( 'Der Traum wurde nicht gefunden.' ); } wp_send_json_success( array( 't' => $t ) ); }
 	if ( 'tsave' === $o ) {
@@ -573,14 +573,14 @@ function mxnn_html() {
 		'iwz' => function_exists( 'mxmr_iw_ziel' ) ? (int) mxmr_iw_ziel() : 10, 'mehr' => $mehr, 'deu' => $deu ? 1 : 0, 'hyp' => array( $ent( 'abend' ), $ent( 'tag' ) ), 'tab' => sanitize_key( wp_unslash( $_GET['nn'] ?? '' ) ) );
 	if ( mxnn_heute2_ok() ) { $fk = array(); foreach ( mxnn_fokusse() as $k => $x ) { $fk[] = array( $k, $x[0], $x[1], $x[2], $x[3] ); } $cfg += array( 'v2' => 1, 'fk' => $fk, 'te' => mxnn_techniken(), 'tac' => mxnn_tech_links() ) + mxnn_form_cfg( $uid ); }
 	return mxnn_css() . '<div class="mxnn" id="mxnn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxnn-kopf"><h2>🌙 Nachtlabor</h2></div>'
-		. '<div class="mxnn-tabs" role="tablist"><button type="button" class="on" data-t="nacht">' . ( mxnn_heute2_ok() ? 'Heute' : 'Heute Nacht' ) . '</button><button type="button" data-t="traeume">' . ( mxnn_heute2_ok() ? 'Träume' : 'Meine Träume' ) . '</button><button type="button" data-t="weg">Mein Weg</button></div>'
+		. '<div class="mxnn-tabs" role="tablist"><button type="button" class="on" data-t="nacht">' . ( mxnn_heute2_ok() ? 'Heute' : 'Heute Nacht' ) . '</button><button type="button" data-t="traeume">' . ( mxnn_heute2_ok() ? 'Träume &amp; Deutung' : 'Meine Träume' ) . '</button><button type="button" data-t="weg">Mein Weg</button></div>'
 		. '<div class="mxnn-pane" id="mxnn-pane"></div><p class="mxnn-fuss">🔒 Deine Einträge siehst nur du.</p></div>' . ( '' !== $deu ? '<div id="mxnn-deu" hidden>' . $deu . '</div>' : '' ) . mxnn_js() . ( function_exists( 'mxci_ov_assets' ) ? mxci_ov_assets() : '' );
 }
 // Unterseiten: oben ein Weg zurück
 function mxnn_alt_leiste() { return '<p class="mxci-zur" style="margin:0 0 10px"><a href="' . esc_url( mxnn_url() ) . '" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0;font-weight:700;font-size:14px;text-decoration:none">‹ Nachtlabor</a></p>'; }
 
 // Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
-function mxnn_klicks() { return array( 'mxnn-fz', 'mxnn-pf', 'mxnn-sgb', 'mxnn-fk', 'mxnn-stn', 'mxnn-hb', 'mxnn-ja', 'mxnn-tq', 'mxnn-auf', 'mxnn-chip', 'mxnn-dran', 'mxnn-fc', 'mxnn-gh', 'mxnn-lk', 'mxnn-mehr', 'mxnn-opt', 'mxnn-plus', 'mxnn-pr', 'mxnn-rot', 'mxnn-sk2', 'mxnn-tk', 'mxnn-tr', 'mxnn-weg', 'mxnn-x' ); }
+function mxnn_klicks() { return array( 'mxnn-deub', 'mxnn-fz', 'mxnn-pf', 'mxnn-fk', 'mxnn-stn', 'mxnn-hb', 'mxnn-ja', 'mxnn-tq', 'mxnn-auf', 'mxnn-chip', 'mxnn-dran', 'mxnn-fc', 'mxnn-gh', 'mxnn-lk', 'mxnn-mehr', 'mxnn-opt', 'mxnn-plus', 'mxnn-pr', 'mxnn-rot', 'mxnn-sk2', 'mxnn-tk', 'mxnn-tr', 'mxnn-weg', 'mxnn-x' ); }
 function mxnn_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
@@ -588,7 +588,7 @@ function mxnn_css() {
 .mxnn button,.mxnn-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mxnn-kopf{margin:0 0 10px}.mxnn .mxnn-kopf h2{margin:0;padding:0;font-size:24px;font-weight:800;color:#14112b;text-transform:none;letter-spacing:0}
 .mxnn-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 14px;padding:4px;border-radius:16px;background:#ece8fb}
-.mxnn .mxnn-tabs button{min-height:46px;padding:0 4px;border:0;border-radius:12px;background:transparent;color:#4a3c8f;font-size:15px;font-weight:800;cursor:pointer}.mxnn .mxnn-tabs button.on{background:#2a1670;color:#f3d27a}
+.mxnn .mxnn-tabs button{min-height:46px;padding:2px 4px;line-height:1.15;border:0;border-radius:12px;background:transparent;color:#4a3c8f;font-size:15px;font-weight:800;cursor:pointer}.mxnn .mxnn-tabs button.on{background:#2a1670;color:#f3d27a}
 .mxnn-karte{margin:0 0 12px;padding:14px;border-radius:18px;background:#fff;border:1px solid #e3ddf7}.mxnn-lade{padding:30px 0;text-align:center;color:#6a6585}
 .mxnn-kt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;font-size:15px;font-weight:800;color:#14112b}.mxnn-kt small{font-size:12.5px;font-weight:700;color:#4b2fd0;white-space:nowrap}
 .mxnn-nk{margin:0 0 12px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#150b3d,#2a1670 55%,#4b2fd0);color:#fff}
@@ -686,7 +686,6 @@ html.mxnn-lock,html.mxnn-lock body{overflow:hidden!important}
 .mxnn-sh .mxnn-tq.sel{border-color:#7c4dff;background:#f3efff}.mxnn-tq i{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#f3efff;font-style:normal;font-size:17px}
 .mxnn-tq b{display:block;font-size:15px;font-weight:800}.mxnn-tq small{display:block;font-size:12.5px;line-height:1.3;color:#6a6585}.mxnn-tq em{font-style:normal;font-size:20px;color:#7c4dff}
 .mxnn-sh .mxk-card{margin:0;padding:4px 0 8px;border:0;border-radius:0;background:transparent}
-.mxnn-seg{display:grid;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;background:#ece8fb}.mxnn .mxnn-sgb{min-height:42px;padding:0 4px;border:0;border-radius:10px;background:transparent;color:#4a3c8f;font-size:14.5px;font-weight:800;cursor:pointer}.mxnn .mxnn-sgb.on{background:#fff;color:#14112b;box-shadow:0 1px 4px rgba(27,21,51,.14)}
 .mxnn-dz3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.mxnn-dz3 .mxnn-sel{width:100%;min-width:0}
 .mxnn-wt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
 .mxnn .mxnn-pf{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;min-height:104px;padding:12px;border-radius:16px;border:2px solid var(--f,#cdbfff);background:#fff;background:color-mix(in srgb,var(--f,#cdbfff) 9%,#fff);color:#14112b;text-align:left;cursor:pointer}
@@ -695,16 +694,19 @@ html.mxnn-lock,html.mxnn-lock body{overflow:hidden!important}
 .mxnn-wg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.mxnn-wg>*{margin:0!important;min-width:0}.mxnn-leg2{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:#6a6585}
 .mxnn-band i{position:relative}.mxnn-band i.ka{box-shadow:inset 0 0 0 3px #c2417d}.mxnn-band i.kk.ka{box-shadow:inset 0 0 0 3px #e0b040,inset 0 0 0 6px #c2417d}.mxnn-band i.ka.h{box-shadow:inset 0 0 0 3px #c2417d,0 0 0 2px #2a1670}
 .mxnn-band i.hy::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#0e8aa8;border:2px solid #fff}
-@media(min-width:900px){.mxnn-wt{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}.mxnn-wg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:16px;align-items:start}.mxnn-p1{grid-column:1;grid-row:1/span 2;align-self:stretch}.mxnn-p2{grid-column:2;grid-row:1}.mxnn-p3{grid-column:2;grid-row:2;align-self:stretch}.mxnn-p4{grid-column:1;grid-row:3;align-self:stretch}.mxnn-p5{grid-column:2;grid-row:3;align-self:stretch}}
+@media(min-width:900px){.mxnn-wt{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}.mxnn-wg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:16px;align-items:start}.mxnn-p1{grid-column:1;grid-row:1/span 2;align-self:stretch}.mxnn-p2{grid-column:2;grid-row:1}.mxnn-p3{grid-column:2;grid-row:2;align-self:stretch}.mxnn-p4{grid-column:1;grid-row:3;align-self:stretch}.mxnn-p5{grid-column:2;grid-row:3;align-self:stretch}.mxnn-p6{grid-column:1/-1;grid-row:4}.mxnn-wg .mxnn-atg{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}.mxnn-dt.mxnn-dd{position:static}}
 .mxnn-ft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .mxnn-sh .mxnn-fz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:86px;padding:6px 3px;border-radius:14px;border:2px solid var(--f,#cdbfff);background:#fff;color:#14112b;text-align:center;cursor:pointer}
 .mxnn-fz i{font-style:normal;font-size:20px;line-height:1}.mxnn-fz b{display:block;font-size:12.5px;font-weight:800;line-height:1.15}.mxnn-fz small{display:block;font-size:11px;font-weight:700;color:#6a6585}.mxnn-fz.ok small{color:#17692f}
 .mxnn-sh .mxnn-fz.on{background:var(--f,#7c4dff);color:#fff}.mxnn-fz.on small,.mxnn-fz.on.ok small{color:#fff}
 .mxnn-fs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px;border-radius:18px;border:2px solid var(--c,#cdbfff);background:#f6f4fd;background:color-mix(in srgb,var(--c,#cdbfff) 9%,#fff)}
 .mxnn-fq{min-width:0;padding:12px;border-radius:14px;background:#fff;border:1px solid #e3ddf7}.mxnn-fq>*{margin-top:0;margin-bottom:0}.mxnn-fq>*+*{margin-top:10px}.mxnn-fq>.mxnn-lb3+*{margin-top:6px}.mxnn-fq>.mxnn-f5l{margin-top:5px}.mxnn-fq .mxnn-prb{margin-top:10px}
-.mxnn-sg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.mxnn-sg .mxnn-lb3{margin:0 0 6px}.mxnn-ft{position:sticky;top:0;z-index:2;margin:0 -4px 8px;padding:4px 4px 8px;background:#f5f3fb}
+.mxnn-ft{position:sticky;top:0;z-index:2;margin:0 -6px 8px;padding:6px 6px 8px;background:#f5f3fb}.mxnn-breit .mxnn-sb{padding-top:0}
+.mxnn-cg{display:grid;gap:6px}.mxnn-sh .mxnn-cg .mxnn-chip{width:100%;min-width:0;min-height:40px;padding:2px 6px;font-size:13.5px;line-height:1.15;white-space:normal}
+.mxnn .mxnn-deub{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:60px;margin:0 0 12px;padding:8px 14px;border-radius:16px;border:2px solid #7c3aed;background:#f6f0ff;color:#14112b;text-align:left;cursor:pointer}.mxnn-deub i{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#7c3aed;font-style:normal;font-size:20px}.mxnn-deub b{display:block;font-size:16px;font-weight:800}.mxnn-deub small{display:block;font-size:12.5px;font-weight:700;color:#4a3c8f}.mxnn-deub em{font-style:normal;font-size:20px;color:#7c3aed}
+.mxnn-dt #mxtd,.mxnn-sh #mxtd{margin:0!important}.mxnn-atg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.mxnn-atg .mxnn-lb3{margin:0 0 6px}
 .mxnn-fw>*+*{margin-top:8px}.mxnn-sqw>*+*{margin-top:8px}.mxnn-sqw .mxnn-ta{min-height:150px}
-@media(min-width:900px){.mxnn-breit .mxnn-sc{max-width:1040px;width:94%;max-height:92vh}.mxnn-fs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px;align-items:start}.mxnn-t1{grid-column:1;grid-row:1}.mxnn-t3{grid-column:1;grid-row:2}.mxnn-t2{grid-column:2;grid-row:1/span 2;align-self:stretch}.mxnn-t2 .mxnn-sqw .mxnn-ta{min-height:260px}.mxnn-s1{grid-column:1/-1}.mxnn-sg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px}
+@media(min-width:900px){.mxnn-breit .mxnn-sc{max-width:1040px;width:94%;max-height:92vh}.mxnn-fs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px;align-items:start}.mxnn-t1{grid-column:1;grid-row:1}.mxnn-t3{grid-column:1;grid-row:2}.mxnn-t2{grid-column:2;grid-row:1/span 2;align-self:stretch}.mxnn-t2 .mxnn-sqw .mxnn-ta{min-height:260px}.mxnn-fs.mxnn-fs-schlaf{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
 .mxnn-sh .mxnn-fz{flex-direction:row;flex-wrap:wrap;column-gap:8px;min-height:60px}.mxnn-fz b{font-size:15px}.mxnn-fz small{flex-basis:100%;font-size:12px}}
 .mxnn-prb{background:#fff;border:2px solid var(--c,#cdbfff)}.mxnn-prb .mxnn-frage{color:var(--c,#14112b)}.mxnn-lb3{margin:10px 0 6px;font-size:12.5px;font-weight:700;color:#6a6585}.mxnn-sh .mxnn-g2 .mxnn-in{min-width:0}
 @media(min-width:900px){.mxnn-h2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"f k h" "j j j";gap:16px;align-items:stretch}.mxnn-h2>*{margin:0}.mxnn-af{grid-area:f}.mxnn-ak{grid-area:k}.mxnn-ah{grid-area:h}.mxnn-aj{grid-area:j}.mxnn-jb{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:stretch}.mxnn-hb{min-height:66px}}
@@ -760,10 +762,11 @@ function mxnn_js() {
   (d.info||[]).forEach(function(a){var z=el("p","mxnn-pz");z.appendChild(el("small","",a[0]));z.appendChild(document.createTextNode(a[1]));bd.appendChild(z)});
   if(d.vi){var v=el("p","mxnn-pz");v.appendChild(el("small","","Intention am Abend davor"+(d.vi.art?" ("+d.vi.art+")":"")));v.appendChild(document.createTextNode("„"+d.vi.text+"“"));bd.appendChild(v)}
   bd.appendChild(er);if(!C.v2){var lk=el("a","mxnn-lk","Alle Angaben im bisherigen Formular");lk.href=d.url;bd.appendChild(lk)}
+  if(C.v2&&DEU&&!d.nichts){var dtb=btn("mxnn-gh","🔮 Diesen Traum deuten");dtb.style.cssText="margin-top:10px;width:100%";dtb.onclick=function(){deuFrage(d);if(!host)B.zu();deuZeig()};bd.appendChild(dtb)}
   var del=btn("mxnn-rot","Löschen"),ed=btn("mxnn-pr",d.nichts?"Doch etwas da?":"Bearbeiten");B.fu.appendChild(del);B.fu.appendChild(ed);
   ed.onclick=function(){if(!host)B.zu();traumForm(d)};
   del.onclick=function(){if(del.getAttribute("data-s")!=="1"){del.setAttribute("data-s","1");del.textContent="Wirklich löschen?";return}del.disabled=true;sav({o:"tdel",id:d.id},function(f){del.disabled=false;if(f){er.textContent=f;er.hidden=false;return}if(nach===d.id)nach=0;B.zu();zeichne()},1)}};
- var zeigeDetail=function(id){if(!DT)return;DT.innerHTML="";var k=karte("","");DT.appendChild(k);k.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"tget",id:id},function(er,d){if(L.sel!==id||!DT)return;k.innerHTML="";if(er||!d||!d.t){k.appendChild(el("p","mxnn-je",er||"Der Traum lässt sich gerade nicht öffnen."));return}lesen(d.t,k)})};
+ var zeigeDetail=function(id){if(!DT)return;DT.innerHTML="";DT.classList.remove("mxnn-dd");if(C.v2&&DEU){var zb=btn("mxnn-chip","‹ Zur Deutung");zb.style.marginBottom="8px";zb.onclick=function(){L.sel=0;zeichne()};DT.appendChild(zb)}var k=karte("","");DT.appendChild(k);k.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"tget",id:id},function(er,d){if(L.sel!==id||!DT)return;k.innerHTML="";if(er||!d||!d.t){k.appendChild(el("p","mxnn-je",er||"Der Traum lässt sich gerade nicht öffnen."));return}lesen(d.t,k)})};
  var traumBlatt=function(id,bearb){post({o:"tget",id:id},function(er,d){if(er||!d||!d.t){toast(er||"Der Traum lässt sich gerade nicht öffnen.",1);return}if(bearb)traumForm(d.t);else lesen(d.t)})};
 
  // Traum eintragen oder bearbeiten (neue Ansicht): vier Bereiche als Kacheln, darunter steht nur der gewählte Bereich. Speichern geht aus jedem Bereich.
@@ -811,9 +814,10 @@ function mxnn_js() {
       var ez=el("div","mxnn-ez"),oi=inp(a[3],40,""),ob=btn("mxnn-gh","+ Dazu");ez.style.marginTop="0";ob.onclick=function(){var n=oi.value.trim();if(!n){oi.focus();return}var schon=false;a[1].forEach(function(q){if(q.toLowerCase()===n.toLowerCase())schon=true});if(!schon)a[1].push(n);obau()};ez.appendChild(oi);ez.appendChild(ob);ow.appendChild(ez)};obau();go.appendChild(ow)});
     if((C.asp||[]).length){g=grp(c,"🎭 Wer warst du im Traum?");g.appendChild(wahl((C.asp||[]).map(function(x){return [x,x.replace(/\s*\(Oberaspekt\)$/,"")]}),fig,false,8))}
     if(!ATL)post({o:"atlas"},function(f){if(!f&&SEC==="orte"&&document.body.contains(sec))zeig("orte")})},
-   schlaf:function(c){var g;if((C.sl||[]).length){g=grp(c,"😴 Schlaf","mxnn-s1");var sgr=el("div","mxnn-sg");C.sl.forEach(function(a){var q=el("div","");q.appendChild(el("p","mxnn-lb3",a[1]));q.appendChild(wahl(a[2],slv[a[0]],false,5));sgr.appendChild(q)});g.appendChild(sgr)}
-    g=grp(c,"💧 Welche Essenz hast du genutzt?");if((C.ess||[]).length)g.appendChild(wahl(paare(C.ess),es2,false,8,function(){if(es2.length)esI.value=""}));g.appendChild(esI);
-    if(tei[0]>-1||tei[1]>-1){g=grp(c,"🤝 Teilen");var tw=el("div","mxnn-ch");[[0,"🦋 Mit Alma teilen"],[1,"🌙 Mit Luna teilen"]].forEach(function(a){if(tei[a[0]]<0)return;var cb=btn("mxnn-chip"+(tei[a[0]]?" on":""),a[1]);cb.onclick=function(){tei[a[0]]=tei[a[0]]?0:1;cb.classList.toggle("on",!!tei[a[0]])};tw.appendChild(cb)});g.appendChild(tw)}}};
+   schlaf:function(c){var g,SP={dauer:["😴",2],unterbr:["🌙",1],nach:["⏱️",2],art:["⏰",1],erholt:["🔋",1]},kurz=function(t){return String(t).replace(" aufgewacht","").replace("Keine Unterbrechung","Keine")};
+    (C.sl||[]).forEach(function(a){var sp=SP[a[0]]||["😴",2],w=wahl(a[2].map(function(q){return [q[0],kurz(q[1])]}),slv[a[0]],false);w.classList.add("mxnn-cg");w.style.gridTemplateColumns="repeat("+sp[1]+",minmax(0,1fr))";g=grp(c,sp[0]+" "+a[1]);g.appendChild(w)});
+    g=grp(c,"💧 Essenz und Teilen");lab(g,"Welche Essenz hast du genutzt?");if((C.ess||[]).length){var ew=wahl(paare(C.ess),es2,false,0,function(){if(es2.length)esI.value=""});ew.classList.add("mxnn-cg");ew.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";g.appendChild(ew)}g.appendChild(esI);
+    if(tei[0]>-1||tei[1]>-1){lab(g,"Teilen");var tw=el("div","mxnn-ch mxnn-cg");tw.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";[[0,"🦋 Mit Alma"],[1,"🌙 Mit Luna"]].forEach(function(a){if(tei[a[0]]<0)return;var cb=btn("mxnn-chip"+(tei[a[0]]?" on":""),a[1]);cb.onclick=function(){tei[a[0]]=tei[a[0]]?0:1;cb.classList.toggle("on",!!tei[a[0]])};tw.appendChild(cb)});g.appendChild(tw)}}};
   zeig=function(k){SEC=k;var a=SECS.filter(function(q){return q[0]===k})[0];kacheln();sec.innerHTML="";sec.className="mxnn-fs mxnn-fs-"+k;sec.style.setProperty("--c",a[3]);bau[k](sec);try{bd.scrollTop=0}catch(e){}};
   bd.appendChild(tiles);bd.appendChild(sec);bd.appendChild(er);zeig("traum");
   var ok=btn("mxnn-pr","Speichern");
@@ -1054,18 +1058,13 @@ function mxnn_js() {
    P.appendChild(ak)}
   var md=el("div","mxnn-md");LB=fc(el("div","mxnn-karte"));md.appendChild(LB);if(breit()){DT=el("div","mxnn-dt");md.appendChild(DT);if(L.sel)zeigeDetail(L.sel);else{var ph=karte("","");ph.appendChild(el("p","mxnn-info","Tippe links einen Traum an, dann steht er hier ganz mit allen Angaben."));DT.appendChild(ph)}}P.appendChild(md);if(!L.da){zListe();lade(0,!ATL)}else zListe()};
 
- // Reiter „Träume“ (neue Ansicht): die Liste steht sofort da, darüber nur Suche, Zeitraum und Art; Atlas und Deutung über den Umschalter
- var TV="liste",ATLF=false;
- var traeume2=function(){var seg=[["liste","📖 Liste"],["atlas","🗺️ Atlas"]];if(DEU)seg.push(["deutung","🔮 Deutung"]);if(TV==="deutung"&&!DEU)TV="liste";
-  var sg=el("div","mxnn-seg");sg.style.gridTemplateColumns="repeat("+seg.length+",minmax(0,1fr))";seg.forEach(function(a){var b=btn("mxnn-sgb"+(TV===a[0]?" on":""),a[1]);b.onclick=function(){if(TV===a[0])return;TV=a[0];zeichne()};sg.appendChild(b)});P.appendChild(sg);
-  if(TV==="deutung"){var dk=fc(el("div","mxnn-karte"));DEU.hidden=false;dk.appendChild(DEU);P.appendChild(dk);return}
-  if(TV==="atlas"){var ak=karte("🗺️ Traumatlas: Was kehrt wieder?",ATL&&ATL.n?ATL.n+(ATL.n===1?" Traum":" Träume"):"");P.appendChild(ak);
-   if(!ATL){if(ATLF){ak.appendChild(el("p","mxnn-je","Der Atlas lässt sich gerade nicht laden."));return}ak.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"atlas"},function(er){if(er)ATLF=true;if(tab==="traeume"&&TV==="atlas")zeichne()});return}
-   var gr=[["Traumzeichen","zeichen"],["Orte","orte"],["Personen","personen"],["Gefühle","gefuehle"],["Bilder","bilder"]].filter(function(a){return (ATL[a[1]]||[]).length>0});
-   if(!gr.length){ak.appendChild(el("p","mxnn-info","Dein Atlas füllt sich, sobald du bei einem Traum unter „Alle Angaben“ Traumzeichen, Orte, Personen oder Gefühle antippst."));return}
-   ak.appendChild(el("p","mxnn-info","Tippe etwas an, dann siehst du alle Träume dazu."));
-   gr.forEach(function(a){ak.appendChild(el("p","mxnn-lb",a[0]));var ch=el("div","mxnn-ch");ATL[a[1]].forEach(function(q){var c=btn("mxnn-chip",q[0]);c.appendChild(el("small","",q[1]+"×"));c.onclick=function(){L.q=q[0];L.da=false;TV="liste";zeichne()};ch.appendChild(c)});ak.appendChild(ch)});return}
-  var su=el("div","mxnn-such"),si=el("input","mxnn-in"),nb=btn("mxnn-pr","+ Traum");si.type="search";si.maxLength=80;si.placeholder="In deinen Träumen suchen";si.value=L.q;si.setAttribute("aria-label","In deinen Träumen suchen");
+ // Deutung: gehört zu „Träume & Deutung“. Am Desktop steht sie rechts neben der Liste, am Handy öffnet sie als Karte.
+ var deuFrage=function(d){var q=DEU?DEU.querySelector("#mxtd-q"):null,t=String(d.tag||"").split("-");if(q&&t.length===3)q.value="Deute bitte meinen Traum vom "+parseInt(t[2],10)+"."+parseInt(t[1],10)+"."+t[0]+(d.titel?" („"+d.titel+"“)":"")+"."};
+ var deuBlatt=function(){if(!DEU)return;var B=blatt("🔮 Deutung","Frage dein Traumjournal");B.m.classList.add("mxnn-breit");if(B.fu.parentNode)B.fu.parentNode.removeChild(B.fu);DEU.hidden=false;B.bd.appendChild(DEU)};
+ var deuZeig=function(){if(!DEU)return;if(breit()){L.sel=0;if(tab==="traeume")zeichne();try{DEU.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}else deuBlatt()};
+ // Reiter „Träume & Deutung“ (neue Ansicht): Suche, Zeitraum und Art, darunter links die Liste und rechts die Deutung oder der angetippte Traum
+ var ATLF=false;
+ var traeume2=function(){var su=el("div","mxnn-such"),si=el("input","mxnn-in"),nb=btn("mxnn-pr","+ Traum");si.type="search";si.maxLength=80;si.placeholder="In deinen Träumen suchen";si.value=L.q;si.setAttribute("aria-label","In deinen Träumen suchen");
   si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();lade(0,0)},380)});nb.onclick=function(){traumForm(null)};su.appendChild(si);su.appendChild(nb);P.appendChild(su);
   var dz=el("div","mxnn-dz mxnn-dz3"),sj=el("select","mxnn-sel"),sm=el("select","mxnn-sel"),sw=el("select","mxnn-sel"),p2=function(n){return (n<10?"0":"")+n},ymd=function(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())},
    mon=function(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x},
@@ -1079,7 +1078,9 @@ function mxnn_js() {
   dz.appendChild(sj);dz.appendChild(sm);dz.appendChild(sw);P.appendChild(dz);
   var fl=el("div","mxnn-fl");[["","alle","Alle"],["klar","alle","✨ Klartraum"],["praeluzid","alle","🌗 Präluzid"],["astral","alle","🕊️ Astral"],["","hypno","🌀 Hypnagog"],["","mittag","☀️ Mittag"]].forEach(function(a){var an=L.art===a[0]&&L.kat===a[1],c=btn("mxnn-chip"+(an?" on":""),a[2]);
    c.onclick=function(){L.art=a[0];L.kat=a[1];alle(fl,"button",function(y){y.classList.toggle("on",y===c)});lade(0,0)};fl.appendChild(c)});P.appendChild(fl);
-  var md=el("div","mxnn-md");LB=fc(el("div","mxnn-karte"));md.appendChild(LB);if(breit()){DT=el("div","mxnn-dt");md.appendChild(DT);if(L.sel)zeigeDetail(L.sel);else{var ph=karte("","");ph.appendChild(el("p","mxnn-info","Tippe links einen Traum an, dann steht er hier ganz mit allen Angaben."));DT.appendChild(ph)}}P.appendChild(md);
+  if(DEU&&!breit()){var db=btn("mxnn-deub",""),dm=el("span","");db.appendChild(el("i","","🔮"));dm.appendChild(el("b","","Deutung"));dm.appendChild(el("small","","Frage dein Traumjournal"));db.appendChild(dm);db.appendChild(el("em","","›"));db.onclick=deuBlatt;P.appendChild(db)}
+  var md=el("div","mxnn-md");LB=fc(el("div","mxnn-karte"));md.appendChild(LB);
+  if(breit()){DT=el("div","mxnn-dt");md.appendChild(DT);if(L.sel)zeigeDetail(L.sel);else if(DEU){DT.classList.add("mxnn-dd");DEU.hidden=false;DT.appendChild(DEU)}else{var ph=karte("","");ph.appendChild(el("p","mxnn-info","Tippe links einen Traum an, dann steht er hier ganz mit allen Angaben."));DT.appendChild(ph)}}P.appendChild(md);
   if(C.set){var sl=el("a","mxnn-lk","📥 Träume importieren oder exportieren: in den Settings");sl.href=C.set;sl.style.marginTop="4px";P.appendChild(sl)}
   if(!L.da){zListe();lade(0,1)}else zListe()};
 
@@ -1121,6 +1122,11 @@ function mxnn_js() {
   if(!it.l.length)ik.appendChild(el("p","mxnn-info","Setz abends eine Intention und trag morgens deinen Traum ein. Dann siehst du hier, was bei dir wirkt."));
   it.l.forEach(function(a){var r=el("div","mxnn-ir"),fb=el("span","mxnn-fb"),u=el("u",""),lt=el("span","");lt.appendChild(el("b","",a[0]));if(a[3])lt.appendChild(el("small","",a[3]));r.appendChild(lt);r.appendChild(el("em","",a[1]+" von "+a[2]+(a[2]===1?" Nacht":" Nächten")));u.style.width=Math.round(100*a[1]/Math.max(1,a[2]))+"%";fb.appendChild(u);r.appendChild(fb);ik.appendChild(r)});
   var ws=it.w[0]+it.w[1]+it.w[2];if(ws){ik.appendChild(el("p","mxnn-lb","Dein Gefühl am Morgen"));var wgf=el("div","mxnn-zk");[[it.w[0],"Ja"],[it.w[1],"Ein wenig"],[it.w[2],"Nein"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));wgf.appendChild(d)});ik.appendChild(wgf)}wr.appendChild(ik);
+  var ak=neu("#e0709a","mxnn-p6");kopf(ak,"🗺️ Traumatlas: Was kehrt wieder?",ATL&&ATL.n?ATL.n+(ATL.n===1?" Traum":" Träume"):"");wr.appendChild(ak);
+  if(!ATL){if(ATLF)ak.appendChild(el("p","mxnn-je","Der Atlas lässt sich gerade nicht laden."));else{ak.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"atlas"},function(er){if(er)ATLF=true;if(tab==="weg")zeichne()})}}
+  else{var agr=[["Traumzeichen","zeichen"],["Orte","orte"],["Personen","personen"],["Gefühle","gefuehle"],["Bilder","bilder"]].filter(function(a){return (ATL[a[1]]||[]).length>0});
+   if(!agr.length)ak.appendChild(el("p","mxnn-info","Dein Atlas füllt sich, sobald du bei einem Traum Traumzeichen, Orte, Personen oder Gefühle antippst."));
+   else{ak.appendChild(el("p","mxnn-info","Tippe etwas an, dann siehst du alle Träume dazu."));var ag2=el("div","mxnn-atg");agr.forEach(function(a){var q0=el("div","");q0.appendChild(el("p","mxnn-lb3",a[0]));var ch=el("div","mxnn-ch");ATL[a[1]].forEach(function(q){var cb=btn("mxnn-chip",q[0]);cb.appendChild(el("small","",q[1]+"×"));cb.onclick=function(){L.q=q[0];L.da=false;L.sel=0;geh("traeume")};ch.appendChild(cb)});q0.appendChild(ch);ag2.appendChild(q0)});ak.appendChild(ag2)}}
   P.appendChild(wr)};
 
  var zeichne=function(){cc=0;P.innerHTML="";LB=null;DT=null;ZL=null;P.className="mxnn-pane"+(tab==="weg"&&!C.v2?" mxnn-cols":" mxnn-one");if(tab==="traeume"){if(C.v2)traeume2();else traeume()}else if(tab==="weg"){if(C.v2)weg2();else weg()}else if(C.v2&&H.x)nacht2();else nacht()};
