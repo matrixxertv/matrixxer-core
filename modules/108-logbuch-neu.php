@@ -610,6 +610,7 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 .mxln-ib{padding:4px 2px 8px}.mxln-if{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:10px 0 0;border-top:1px solid #e0d9f7;margin-top:10px}
 @media(min-width:980px){.mxln .mxln-pane.mxln-tbm{column-count:1}.mxln-tbw{display:grid;grid-template-columns:minmax(320px,2fr) minmax(0,3fr);gap:16px;align-items:start}.mxln-tbl{order:1}.mxln-tbr{order:2;position:sticky;top:70px}}
 .mxln-dy{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:14px;border:1px solid #e3ddf7;background:#fff}.mxln-dy.ok{background:#eefaf2;border-color:#bfe6cc}.mxln-dy.ein{display:block;padding:0;border:0;background:transparent}.mxln-dy span{font-weight:800;font-size:15px}.mxln-dy em{font-style:normal;font-size:13px;font-weight:700;color:#4b2fd0}
+.mxln .mxln-pane>.mxln-ek{column-span:all;-webkit-column-span:all}
 CSS;
 	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxln_klicks() ) : $css ) . '@media(min-width:980px){.mxln .mxln-pane{column-count:2;column-gap:12px}.mxln .mxln-pane>*{break-inside:avoid;margin:0 0 12px}.mxln .mxln-pane>.mxln-nk,.mxln .mxln-pane>.mxln-lade,.mxln .mxln-pane>:only-child{column-span:all}}</style>';
 }
@@ -715,7 +716,7 @@ function mxln_js() {
   bt.forEach(function(b){if(ESS&&b.id==="essen")return;var t=b.u?el("a","mxln-bk"+(b.ok?" ok":"")):btn("mxln-bk"+(b.ok?" ok":""),"");if(b.u)t.href=b.u;t.appendChild(el("i","",b.i));var m=el("span","");m.appendChild(el("b","",b.t));m.appendChild(el("small","",b.s));t.appendChild(m);
    if(!b.u)t.onclick=function(){if(b.id==="zyklus")zyklusBlatt();else baustein(b.id)};g.appendChild(t)});k.appendChild(g);P.appendChild(k)};
  if(ESS&&ESS.parentNode)ESS.parentNode.removeChild(ESS);
- var essenKarte=function(){if(!ESS)return;var k=el("div","mxln-karte"),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Essen und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);P.appendChild(k)};
+ var essenKarte=function(){if(!ESS)return;var k=el("div","mxln-karte mxln-ek"),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Essen und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);P.appendChild(k)};
  var heute=function(){var k=el("div","mxln-nk"),pl=el("div","mxln-pills"),n=0;(C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{};if(v.st||v.en||(v.gf||[]).length)n++});
   k.appendChild(el("small","",H.dl||"Heute"));k.appendChild(el("b","","Wie geht es dir gerade?"));pl.appendChild(el("span","mxln-pill"+(n?" ok":""),(n?"✓ ":"○ ")+n+" von 3 Check-ins"));if(H.serie>1)pl.appendChild(el("span","mxln-pill","🔥 "+H.serie+" Tage in Folge"));if(H.zyk)pl.appendChild(el("span","mxln-pill","🌙 "+H.zyk));k.appendChild(pl);P.appendChild(k);
   checkin();essenKarte();frage();lichtblick();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));bausteine();
