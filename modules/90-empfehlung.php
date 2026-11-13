@@ -109,7 +109,6 @@ function mxem_stellen() {
 		'nachtlabor'  => array( array( 'astralreisen1', 'astralreisenlernen', 'monroe' ) ),
 		'traumjournal' => array( array( 'astralreisen1', 'astralreisenlernen', 'monroe' ), array( 'psychicpower' ) ),
 		'entspannen'  => array( array( 'medicon' ) ),
-		'lehrplan'    => array( array( 'spirituelledissoziation' ), array( 'astralreisen1', 'astralreisenlernen', 'monroe' ) ),
 		'relax'       => array( array( 'medicon' ), array( 'harmonix' ) ),
 		'flux'        => array( array( '20fragen', 'fragenanflux' ) ),
 	) );

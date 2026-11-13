@@ -2,7 +2,7 @@
 /**
  * Matrixxer Core: BaseCamp-Statistik (nur Admin, nur Zahlen, keine Inhalte). Funktionen: mxcs_*
  * Aufgebaut nach Bereichen (farbig). Gezählt werden immer PERSONEN: letzte 7 Tage, letzte 30 Tage und insgesamt.
- * Wo ein Bereich kein Datum speichert (z. B. Lehrplan), steht nur „insgesamt“.
+ * Wo ein Bereich kein Datum speichert (z. B. Träume-Grundkurs der Academy), steht nur „insgesamt“.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -160,7 +160,7 @@ function mxcs_daten() {
 
 	// 4. Nachtlabor
 	$add( 'Nachtlabor', 'Mein Tag im Nachtlabor (Häkchen)', mxcs_meta( 'mxnl_tag', 'mxcs_ts_tag', function ( $k, $x ) { return ! empty( $x ); } ) );
-	$add( 'Nachtlabor', 'Lehrplan (mindestens eine Lektion erledigt)', mxcs_meta( 'mxnl_done', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return true; } ) );
+	$add( 'Nachtlabor', 'Academy: Träume-Grundkurs (mindestens eine Lektion erledigt)', mxcs_meta( 'mxnl_done', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return true; } ) );
 	$add( 'Nachtlabor', 'Entspannen', mxcs_meta( 'mxnl_ent', 'mxcs_ts_tag', function ( $k, $x ) { return (int) $x > 0; } ) );
 	$add( 'Nachtlabor', 'Traumjournal: Einträge', function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'eintrag' ), 'datum' ) : $leer );
 	$add( 'Nachtlabor', 'Traumjournal: Intention für die Nacht', function_exists( 'mxtr_t' ) ? mxcs_tab( mxtr_t( 'vorsatz' ), 'datum' ) : $leer );

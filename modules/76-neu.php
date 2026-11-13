@@ -185,7 +185,7 @@ function mxnw_gate_css() {
 function mxnw_gate_html( $nur_bereiche = false ) {
 	$gross = array(
 		array( '🎭', 'Beobachter', 'Werde zum Beobachter deiner selbst. Erkenne, wann welcher Teil von dir das Steuer übernimmt, halte Trigger, Glaubenssätze und Realitätssprünge fest und lass dir Muster zeigen.', array( 'Aspekte', 'Rollenwechsel zählen', 'Trigger', 'Glaubenssätze', 'Versöhnung & Führung', 'Bewusstseinsbrüche', 'Realitätsbrüche', 'Realitätssprünge', 'Selbstbeobachtung', 'Auswertung', 'Werkzeuge' ) ),
-		array( '🔬', 'Nachtlabor', 'Klartraum üben, Schritt für Schritt. Dein Traumjournal, die Intention für die Nacht, Reality-Check-Zähler, Traumzeichen, die 28-Tage-Kurve und ein Lehrplan mit einer Übung pro Woche.', array( 'Traumjournal', 'Schlaf', 'Intention', 'Reality Checks', 'Austritts-Zähler', 'Wecker-Plan', 'Entspannen', 'Traumzeichen', '28-Tage-Kurve', 'Lehrplan' ) ),
+		array( '🔬', 'Nachtlabor', 'Klartraum üben, Schritt für Schritt. Dein Traumjournal, die Intention für die Nacht, Reality-Check-Zähler, Traumzeichen und die 28-Tage-Kurve. Das Wissen dazu steht in der Academy.', array( 'Traumjournal', 'Schlaf', 'Intention', 'Reality Checks', 'Austritts-Zähler', 'Wecker-Plan', 'Entspannen', 'Traumzeichen', '28-Tage-Kurve' ) ),
 	);
 	$mittel = array(
 		array( '🔒', 'Logbuch', 'Dein privates Tagebuch. Nur du siehst es, und es zeigt dir, was zusammenhängt.', array( 'Tagebuch', 'Stimmung & Energie', 'Zyklus', 'Gefühle', 'Ernährung', 'Beziehung', 'Körper', 'Tägliche Praxis', 'Lichtblicke & Dank', 'Supplemente', 'Verlauf', 'Was fällt auf?' ) ),

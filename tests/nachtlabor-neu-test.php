@@ -1,7 +1,8 @@
 <?php
 /**
  * Feste Prüfung für die neue Nachtlabor-Ansicht (ohne WordPress). Aufruf: php tests/nachtlabor-neu-test.php
- * Geprüft wird das Rechnen: Angaben zerlegen, Schlagworte und Traumzeichen mischen (Fremdes bleibt), Klartraum-Leiter, 28 Nächte, Traumatlas.
+ * Geprüft wird das Rechnen: Angaben zerlegen, Schlagworte und Traumzeichen mischen (Fremdes bleibt), Klartraum-Leiter, 28 Nächte, Traumatlas,
+ * dazu das neue „Heute“: Tageszeit, Technik-Karten aus der Academy, Stand des Experiments.
  */
 if ( PHP_SAPI !== 'cli' ) { exit; }
 error_reporting( E_ALL ); date_default_timezone_set( 'UTC' ); define( 'ABSPATH', '/test/' ); define( 'DAY_IN_SECONDS', 86400 );
@@ -68,6 +69,36 @@ pruefe( '✨' === mxnn_bild( 'klar' ) && '🌙' === mxnn_bild( 'traum' ) && '☀
 $j = gmdate( 'Y' ); $lab = mxnn_label( (object) array( 'tag' => '2020-03-02', 'wann' => 'mittag' ) ); pruefe( 'Mo, 2.3.2020 · Mittagsschlaf' === $lab, 'Label mit Jahr und Mittagsschlaf: ' . $lab );
 pruefe( 0 === strpos( mxnn_label( (object) array( 'tag' => $j . '-01-05', 'wann' => 'hyp_abend' ) ), mxnn_label( (object) array( 'tag' => $j . '-01-05', 'wann' => 'nacht' ) ) ) && false !== strpos( mxnn_label( (object) array( 'tag' => $j . '-01-05', 'wann' => 'hyp_abend' ) ), 'Hypnagog' ), 'Label Hypnagog' );
 pruefe( array_keys( mxnn_plan_kurz() ) === array( 'm1', 'm2', 't1', 'a5', 'n1' ), 'Schritte wie im bisherigen Plan' );
+
+// Neues „Heute“: Tageszeit, Techniken, Experiment
+pruefe( 'nacht' === mxnn_phase( 0 ) && 'nacht' === mxnn_phase( 3 ) && 'morgen' === mxnn_phase( 4 ) && 'morgen' === mxnn_phase( 10 ) && 'tag' === mxnn_phase( 11 ) && 'tag' === mxnn_phase( 16 ) && 'abend' === mxnn_phase( 17 ) && 'abend' === mxnn_phase( 23 ), 'Tageszeit im Nacht-Kreis' );
+pruefe( 'mildabsichtsetzen' === mxnn_tid( 'MILD (Absicht setzen)' ) && 'zaehlenindentraum' === mxnn_tid( 'Zählen in den Traum' ) && '3draum' === mxnn_tid( '3D-Raum' ) && '' === mxnn_tid( ' – ' ), 'Technik-Kennung: ' . mxnn_tid( 'Zählen in den Traum' ) );
+$tn = mxnn_tech_norm( array( array( 'Atem zählen', 'So geht es.', 'Tipp.' ), array( 'Atem zählen', 'doppelt' ), array( '', 'ohne Namen' ), array( 'Seil', 'Zieh dich hoch.' ) ) );
+pruefe( 2 === count( $tn ) && array( 'id' => 'atemzaehlen', 'n' => 'Atem zählen', 'w' => 'So geht es.', 't' => 'Tipp.' ) === $tn[0] && '' === $tn[1]['t'], 'Techniken säubern: ' . json_encode( $tn, JSON_UNESCAPED_UNICODE ) );
+// Die Technik-Karten kommen aus der Academy: je Fokus eine volle Liste mit eindeutigen Kennungen
+function is_user_logged_in() { return true; }
+require dirname( __DIR__ ) . '/modules/90-academy.php';
+$te = mxnn_techniken();
+pruefe( array_keys( $te ) === array_keys( mxnn_fokusse() ) && 5 === count( $te['erinnern'] ) && 10 === count( $te['klar'] ) && 10 === count( $te['hypno'] ) && 10 === count( $te['astral'] ), 'Techniken je Fokus: ' . json_encode( array_map( 'count', $te ) ) );
+foreach ( $te as $f => $l ) { foreach ( $l as $x ) { if ( '' === $x['id'] || '' === trim( $x['n'] ) || '' === trim( $x['w'] ) ) { pruefe( false, "Technik unvollständig ($f): " . json_encode( $x, JSON_UNESCAPED_UNICODE ) ); } } }
+pruefe( 'MILD (Absicht setzen)' === $te['klar'][0]['n'] && 'Projektionsmethode' === $te['astral'][0]['n'] && 'Atem zählen' === $te['hypno'][0]['n'], 'Erste Technik je Fokus wie in der Academy' );
+// Stand des Experiments
+$x = mxnn_exp_aus( array(), '2026-11-13', '2026-11-13', $te, 'klar' );
+pruefe( 'klar' === $x['f'] && 'mildabsichtsetzen' === $x['tid'] && 0 === $x['n'] && 14 === $x['ziel'] && false === $x['an'] && false === $x['mi'] && false === $x['wach'] && '' === $x['vor'], 'Experiment leer: ' . json_encode( $x ) );
+pruefe( 'erinnern' === mxnn_exp_aus( array(), '2026-11-13', '2026-11-13', $te )['f'] && 'erinnern' === mxnn_exp_aus( array( 'f' => 'gibtsnicht' ), '2026-11-13', '2026-11-13', $te, 'quatsch' )['f'], 'Fokus: unbekannt wird Erinnern' );
+$m = mxnn_exp_nacht( array( 'f' => 'klar' ), '2026-11-11', 'klar', 'mildabsichtsetzen', true ); $m = mxnn_exp_nacht( $m, '2026-11-12', 'klar', 'mildabsichtsetzen', true ); $m = mxnn_exp_nacht( $m, '2026-11-10', 'klar', 'wildirektindentraum', true );
+$x = mxnn_exp_aus( $m, '2026-11-13', '2026-11-13', $te, 'erinnern' );
+pruefe( 2 === $x['n'] && false === $x['an'] && 'MILD (Absicht setzen)' === $x['vor'], 'Zwei Nächte mit MILD, heute noch offen, letzte Nacht MILD: ' . json_encode( $x, JSON_UNESCAPED_UNICODE ) );
+$m = mxnn_exp_nacht( $m, '2026-11-13', 'klar', 'mildabsichtsetzen', true ); $x = mxnn_exp_aus( $m, '2026-11-13', '2026-11-13', $te );
+pruefe( 3 === $x['n'] && true === $x['an'], 'Heute Nacht vorgenommen zählt mit' );
+pruefe( '' === mxnn_exp_aus( $m, '2026-11-12', '2026-11-13', $te )['vor'] && true === mxnn_exp_aus( $m, '2026-11-12', '2026-11-13', $te )['an'], 'Vor 5 Uhr läuft noch die Nacht von gestern' );
+$m = mxnn_exp_wach( $m, '2026-11-13', true ); pruefe( true === mxnn_exp_aus( $m, '2026-11-13', '2026-11-13', $te )['wach'] && 'mildabsichtsetzen' === $m['n']['2026-11-13']['t'], 'Wach gewesen, Technik bleibt' );
+$m = mxnn_exp_nacht( $m, '2026-11-13', 'klar', 'mildabsichtsetzen', false ); pruefe( array( 'w' => 1 ) === $m['n']['2026-11-13'] && 2 === mxnn_exp_aus( $m, '2026-11-13', '2026-11-13', $te )['n'], 'Zurückgenommen: Wach-Haken bleibt' );
+$m = mxnn_exp_wach( $m, '2026-11-13', false ); pruefe( ! isset( $m['n']['2026-11-13'] ), 'Leerer Tag wird entfernt' );
+// Fokus Astral: eigene Technik, mittags geübt zählt, Klartraum-Nächte zählen nicht mit
+$m['f'] = 'astral'; $m['t'] = array( 'astral' => 'seil', 'klar' => 'gibtsnichtmehr' ); $m = mxnn_exp_nacht( $m, '2026-11-13m', 'astral', 'seil', true ); $x = mxnn_exp_aus( $m, '2026-11-13', '2026-11-13', $te );
+pruefe( 'astral' === $x['f'] && 'seil' === $x['tid'] && 1 === $x['n'] && true === $x['mi'] && false === $x['an'], 'Astral mittags: ' . json_encode( $x ) );
+$m['f'] = 'klar'; pruefe( 'mildabsichtsetzen' === mxnn_exp_aus( $m, '2026-11-13', '2026-11-13', $te )['tid'], 'Gelöschte Technik fällt auf die erste zurück' );
 
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Nachtlabor neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );
