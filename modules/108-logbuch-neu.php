@@ -280,7 +280,7 @@ function mxln_bt_kacheln( $x, $tag ) {
 function mxln_essen_html( $uid ) {
 	$s = mxtb_set(); $tag = mxln_tag(); $d = isset( $_GET['d'] ) ? mxln_datum_ok( wp_unslash( $_GET['d'] ) ) : ''; if ( '' === $d ) { $d = $tag; }
 	$zur = '<a class="mxln-zur" href="' . esc_url( mxln_url() ) . '">‹ Logbuch</a>';
-	$h = mxln_css() . '<div class="mxln mxln-sub" id="mxln-sub"><div class="mxln-kopf">' . $zur . '<h2>🍽️ Essen und Supplemente</h2></div>';
+	$h = mxln_css() . '<div class="mxln mxln-sub" id="mxln-sub"><div class="mxln-kopf">' . $zur . '<h2>🍽️ Ernährung und Supplemente</h2></div>';
 	if ( ! function_exists( 'mxes_html' ) || ! ( mxtb_ein( 'ernaehrung', $s ) || mxtb_ein( 'mittel', $s ) ) ) {
 		return $h . '<div class="mxln-karte"><p style="margin:0">Dieser Bereich ist in den Logbuch-Einstellungen ausgeschaltet. Du kannst ihn dort mit einem Tipp einschalten.</p><p style="margin:10px 0 0"><a class="mxln-gh mxln-lnk" href="' . esc_url( mxln_url( array( 'v' => 'einst' ) ) ) . '">⚙️ Einstellungen</a></p></div></div>';
 	}
@@ -741,7 +741,7 @@ function mxln_js() {
   bt.forEach(function(b){if(ESS&&b.id==="essen")return;var t=b.u?el("a","mxln-bk"+(b.ok?" ok":"")):btn("mxln-bk"+(b.ok?" ok":""),"");if(b.u)t.href=b.u;t.appendChild(el("i","",b.i));var m=el("span","");m.appendChild(el("b","",b.t));m.appendChild(el("small","",b.s));t.appendChild(m);
    if(!b.u)t.onclick=function(){if(b.id==="zyklus")zyklusBlatt();else baustein(b.id)};g.appendChild(t)});k.appendChild(g);P.appendChild(k)};
  if(ESS&&ESS.parentNode)ESS.parentNode.removeChild(ESS);
- var essenKarte=function(){if(!ESS)return;var k=fc(el("div","mxln-karte mxln-ek")),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Essen und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);document.getElementById("mxln-pane2").appendChild(k)};
+ var essenKarte=function(){if(!ESS)return;var k=fc(el("div","mxln-karte mxln-ek")),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Ernährung und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);document.getElementById("mxln-pane2").appendChild(k)};
  var heute=function(){var k=el("div","mxln-nk"),pl=el("div","mxln-pills"),n=0;(C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{};if(v.st||v.en||(v.gf||[]).length)n++});
   k.appendChild(el("small","",H.dl||"Heute"));k.appendChild(el("b","","Wie geht es dir gerade?"));pl.appendChild(el("span","mxln-pill"+(n?" ok":""),(n?"✓ ":"○ ")+n+" von 3 Check-ins"));if(H.serie>1)pl.appendChild(el("span","mxln-pill","🔥 "+H.serie+" Tage in Folge"));if(H.zyk)pl.appendChild(el("span","mxln-pill","🌙 "+H.zyk));k.appendChild(pl);P.appendChild(k);
   var n0=P.children.length;checkin();essenKarte();frage();lichtblick();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));
