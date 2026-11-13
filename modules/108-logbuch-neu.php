@@ -275,9 +275,9 @@ function mxln_essen_html( $uid ) {
 		. ( $nach <= $tag ? '<a class="mxln-dnb" href="' . esc_url( mxln_url( array( 'p' => 'essen', 'd' => $nach ) ) ) . '" aria-label="Tag danach">›</a>' : '<span class="mxln-dnb zu">›</span>' ) . '</div>';
 	// Aus dem Check-in: ?mz=0|1|2 springt zur Mahlzeit (Frühstück, Mittag, Abendbrot) und setzt den Cursor ins Feld, ?mz=s öffnet die Supplemente
 	$mz = isset( $_GET['mz'] ) ? sanitize_key( wp_unslash( $_GET['mz'] ) ) : ''; $js = '';
-	if ( in_array( $mz, array( '0', '1', '2', 's' ), true ) ) {
+	if ( in_array( $mz, array( '0', '1', '2', 's', 'sn' ), true ) ) {
 		$js = '<script>(function(){var m=' . wp_json_encode( $mz ) . ',n=0,t=setInterval(function(){n++;var w=document.querySelector(".mxes");if(!w){if(n>40)clearInterval(t);return}clearInterval(t);'
-			. 'if(m==="s"){var tb=[].filter.call(w.querySelectorAll(".mxes-tabs button"),function(b){return /Supplement/i.test(b.textContent)})[0];if(tb)tb.click();return}'
+			. 'if(m==="sn"){var sb=w.querySelector(".mxes-sn");if(sb){sb.click();try{sb.scrollIntoView({block:"center"})}catch(e){}}return}if(m==="s"){var tb=[].filter.call(w.querySelectorAll(".mxes-tabs button"),function(b){return /Supplement/i.test(b.textContent)})[0];if(tb)tb.click();return}'
 			. 'var h=w.querySelector("input[type=hidden][name$=\\"[k]\\"][value=\\""+m+"\\"]"),ml=h&&h.closest(".mxes-ml");if(!ml)return;try{ml.scrollIntoView({block:"center"})}catch(e){}var i=ml.querySelector(".mxlm-n");if(i){try{i.focus({preventScroll:true})}catch(e){}}},250)})();</script>';
 	}
 	return $h . $nav . '<div class="mxtb mxln-essen">' . mxes_html( $f, $s, $d ) . '</div>' . $js . '</div>';

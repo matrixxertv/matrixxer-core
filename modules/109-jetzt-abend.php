@@ -34,10 +34,10 @@ function mxjz_stand( $uid ) {
 	$h = mxln_heute( $uid ); $tag = (string) $h['tag']; $int = mxjz_intention( $uid ); $ok = mxjz_ok_aus( $h['c'], $h['frage'], $h['lb'], $int, ! empty( mxjz_gesehen( $uid )[ $tag ] ) ); $start = false; $am = '';
 	if ( function_exists( 'mxbn_jetzt' ) && function_exists( 'mxbo_alle' ) ) { $j = mxbn_jetzt( $uid ); $start = ! empty( $j['start'] ) || ! empty( $j['e'] ); $l = $j['e'] ? end( $j['e'] ) : $j['start']; $am = is_array( $l ) ? (string) ( $l['w'] ?? '' ) : ''; }
 	$tbn = 0; foreach ( (array) ( $h['tb'] ?? array() ) as $en ) { if ( '' === (string) ( $en['q'] ?? '' ) ) { $tbn++; } } $es = null; foreach ( (array) ( $h['bt'] ?? array() ) as $b ) { if ( 'essen' === ( $b['id'] ?? '' ) ) { $es = array( 's' => (string) ( $b['s'] ?? '' ), 'ok' => ! empty( $b['ok'] ) ); } }
-	$ml = array(); $su = array( 'morgen' => 0, 'mittag' => 0, 'abend' => 0 ); $fx = (array) ( mxtb_eintraege()[ $tag ]['f'] ?? array() );
+	$sn = false; $ml = array(); $su = array( 'morgen' => 0, 'mittag' => 0, 'abend' => 0 ); $fx = (array) ( mxtb_eintraege()[ $tag ]['f'] ?? array() );
 	if ( function_exists( 'mxtb_ein' ) && mxtb_ein( 'ernaehrung' ) ) { // Was heute zu Frühstück (0), Mittag (1) und Abendbrot (2) eingetragen ist
 		foreach ( (array) ( $fx['ern_m'] ?? array() ) as $z ) {
-			if ( ! is_array( $z ) ) { continue; } $mk = (int) ( $z['k'] ?? -1 ); if ( $mk < 0 || $mk > 2 ) { continue; }
+			if ( ! is_array( $z ) ) { continue; } $mk = (int) ( $z['k'] ?? -1 ); if ( 3 === $mk ) { $sn = true; continue; } if ( $mk < 0 || $mk > 2 ) { continue; }
 			$ns = array(); foreach ( (array) ( $z['it'] ?? array() ) as $li ) { if ( is_array( $li ) && ! empty( $li['n'] ) ) { $ns[] = (string) $li['n']; } }
 			if ( ! $ns && '' !== trim( (string) ( $z['tx'] ?? '' ) ) ) { $ns[] = trim( (string) $z['tx'] ); }
 			if ( $ns ) { $ml[ $mk ] = array_merge( (array) ( $ml[ $mk ] ?? array() ), $ns ); }
@@ -45,7 +45,7 @@ function mxjz_stand( $uid ) {
 		foreach ( $ml as $mk => $ns ) { $ml[ $mk ] = mb_substr( implode( ', ', array_slice( $ns, 0, 4 ) ), 0, 70 ); }
 	}
 	if ( function_exists( 'mxtb_ein' ) && mxtb_ein( 'mittel' ) && function_exists( 'mxtb_mittel_heim' ) ) { foreach ( (array) ( $fx['mi_z'] ?? array() ) as $zk => $l ) { $sl = mxtb_mittel_heim( (string) $zk ); if ( isset( $su[ $sl ] ) ) { $su[ $sl ] += count( (array) $l ); } } }
-	return array( 'tag' => $tag, 'ml' => (object) $ml, 'su' => $su, 'slot' => $h['slot'], 'c' => $h['c'], 'frage' => $h['frage'], 'lb' => $h['lb'], 'zs' => $h['zs'], 'int' => $int, 'ok' => $ok, 'n' => count( array_filter( $ok ) ), 'start' => $start, 'am' => $am, 'tbn' => $tbn, 'essen' => $es );
+	return array( 'tag' => $tag, 'ml' => (object) $ml, 'sn' => $sn, 'nm' => (object) ( ( is_array( $nm0 = get_user_meta( $uid, 'mxjz_nm', true ) ) && isset( $nm0[ $tag ] ) && is_array( $nm0[ $tag ] ) ) ? $nm0[ $tag ] : array() ), 'su' => $su, 'slot' => $h['slot'], 'c' => $h['c'], 'frage' => $h['frage'], 'lb' => $h['lb'], 'zs' => $h['zs'], 'int' => $int, 'ok' => $ok, 'n' => count( array_filter( $ok ) ), 'start' => $start, 'am' => $am, 'tbn' => $tbn, 'essen' => $es );
 }
 function mxjz_ok_ids( $uid ) {
 	if ( function_exists( 'mxmr_ok_ids' ) ) { return mxmr_ok_ids( $uid ); }
@@ -68,6 +68,11 @@ add_action( 'wp_ajax_mxjz', function () {
 		if ( ! function_exists( 'mxbo_t_speichern' ) || ! function_exists( 'mxbo_t_ok' ) || ! mxbo_t_ok() ) { wp_send_json_error( 'Der Trigger lässt sich gerade nicht eintragen.' ); }
 		$was = mxln_len( trim( sanitize_text_field( wp_unslash( $_POST['was'] ?? '' ) ) ), 600 ); $asp = mxln_len( trim( sanitize_text_field( wp_unslash( $_POST['asp'] ?? '' ) ) ), 200 ); $st = (int) ( $_POST['st'] ?? 0 );
 		if ( '' === $was ) { $f = 'Bitte schreib kurz auf, was dich getriggert hat.'; } else { $r = mxbo_t_speichern( $uid, $tag, wp_date( 'H:i' ), $was, '', '', '', $asp, $st >= 1 && $st <= 5 ? (string) $st : '', '' ); if ( empty( $r[0] ) ) { $f = (string) ( $r[1] ?? 'Das hat nicht geklappt.' ); } }
+	} elseif ( 'nm' === $o ) { // „Nichts gegessen“ je Mahlzeit ein- und ausschalten
+		$mk = (int) ( $_POST['k'] ?? -1 ); if ( $mk < 0 || $mk > 2 ) { wp_send_json_error(); }
+		$m = get_user_meta( $uid, 'mxjz_nm', true ); $m = is_array( $m ) ? $m : array(); $t = isset( $m[ $tag ] ) && is_array( $m[ $tag ] ) ? $m[ $tag ] : array();
+		if ( ! empty( $t[ $mk ] ) ) { unset( $t[ $mk ] ); } else { $t[ $mk ] = 1; }
+		if ( $t ) { $m[ $tag ] = $t; } else { unset( $m[ $tag ] ); } krsort( $m ); update_user_meta( $uid, 'mxjz_nm', array_slice( $m, 0, 30, true ) );
 	} elseif ( 'zyk' === $o ) { // Zyklus-Eintrag aus dem Check-in: die Kachel „Zyklus eingetragen“ in Dein Tag selbst abhaken
 		if ( function_exists( 'mxht_items' ) && function_exists( 'mxht_manuell' ) ) { foreach ( (array) mxht_items( $uid ) as $it ) { if ( 'lb_zyklus' === (string) ( $it['sid'] ?? '' ) ) { mxht_manuell( $uid, (string) ( $it['key'] ?? '' ), true ); break; } } }
 	} else { wp_send_json_error(); }
@@ -88,7 +93,7 @@ function mxjz_cfg( $uid, $st ) {
 		'trig' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'lbok' => function_exists( 'mxz_c' ) && mxz_c( 'dankbarkeit' ) ? 1 : 0, 'vt' => $vt, 'sae' => function_exists( 'mxnn_saetze' ) ? mxnn_saetze() : ( function_exists( 'mxmr_saetze' ) ? mxmr_saetze() : array() ),
 		'zul' => function_exists( 'mxmr_intention_zuletzt' ) ? mxmr_intention_zuletzt( $uid ) : array(), 'intok' => function_exists( 'mxnn_save_intention' ) || function_exists( 'mxmr_save_intention' ) ? 1 : 0,
 		'essen' => function_exists( 'mxtb_ein' ) && function_exists( 'mxtb_url' ) && ( mxtb_ein( 'ernaehrung' ) || mxtb_ein( 'mittel' ) ) ? mxtb_url( array( 'p' => 'essen' ) ) : '', 'ern' => function_exists( 'mxtb_ein' ) && mxtb_ein( 'ernaehrung' ) ? 1 : 0, 'mit' => function_exists( 'mxtb_ein' ) && mxtb_ein( 'mittel' ) ? 1 : 0,
-		'essenu' => function_exists( 'mxln_url' ) ? array( 'm0' => mxln_url( array( 'p' => 'essen', 'mz' => 0 ) ), 'm1' => mxln_url( array( 'p' => 'essen', 'mz' => 1 ) ), 'm2' => mxln_url( array( 'p' => 'essen', 'mz' => 2 ) ), 's' => mxln_url( array( 'p' => 'essen', 'mz' => 's' ) ) ) : array(),
+		'essenu' => function_exists( 'mxln_url' ) ? array( 'm0' => mxln_url( array( 'p' => 'essen', 'mz' => 0 ) ), 'm1' => mxln_url( array( 'p' => 'essen', 'mz' => 1 ) ), 'm2' => mxln_url( array( 'p' => 'essen', 'mz' => 2 ) ), 'm3' => mxln_url( array( 'p' => 'essen', 'mz' => 'sn' ) ), 's' => mxln_url( array( 'p' => 'essen', 'mz' => 's' ) ) ) : array(),
 		'zy' => function_exists( 'mxdd_zyklus_daten' ) && function_exists( 'mxtb_ein' ) && mxtb_ein( 'zyklus' ) ? mxdd_zyklus_daten() : null, 'schritte' => mxjz_schritte() );
 }
 function mxjz_banner_html( $uid ) {
@@ -284,7 +289,12 @@ function mxjz_js() {
      fetch(C.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){q.disabled=false;if(j&&j.success){x.da=!x.da;q.classList.toggle("da",x.da);toast(x.da?"✓ Eingetragen":"✓ Zurückgenommen");if(x.da)jz({o:"zyk"});alleNeu()}else toast((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt.",1)}).catch(function(){q.disabled=false;toast("Keine Verbindung.",1)})};g.appendChild(q)});
    b.appendChild(g);return null}}};
  // Mahlzeit: öffnet das Essen-Fenster als Karte, gleich bei der richtigen Mahlzeit
- var mahlZeile=function(k,ic,t){return {k:"ml"+k,ic:ic,t:t,u:(C.essenu||{})["m"+k],mehr:"noch etwas eintragen",wert:function(){return (S.ml&&S.ml[k])||"noch nichts"},ok:function(){return !!(S.ml&&S.ml[k])}}};
+ var mahlZeile=function(k,ic,t){var nm=function(){return !!(S.nm&&S.nm[k])};return {k:"ml"+k,ic:ic,t:t,fertig:false,mehr:"noch etwas eintragen",wert:function(){return (S.ml&&S.ml[k])||(nm()?"nichts gegessen":(k===1&&S.sn?"Snack eingetragen":"noch nichts"))},ok:function(){return !!(S.ml&&S.ml[k])||nm()||(k===1&&!!S.sn)},
+  bau:function(bd){var b=wrap(bd),g=el("div","mxjz-zg"),u=(C.essenu||{})["m"+k],e=el("a","mxjz-zq"),n=btn("mxjz-zq"+(nm()?" da":""),""),sn=el("a","mxjz-zq");
+   e.href=u;e.appendChild(el("i","","✏️"));e.appendChild(el("span","","Eintragen"));e.appendChild(el("em",""));
+   n.appendChild(el("i","","🚫"));n.appendChild(el("span","","Nichts gegessen"));n.appendChild(el("em","","✓"));n.onclick=function(){n.disabled=true;jz({o:"nm",k:k},function(er){n.disabled=false;if(!er){n.classList.toggle("da",nm());alleNeu()}})};
+   sn.href=(C.essenu||{}).m3||u;sn.appendChild(el("i","","🍪"));sn.appendChild(el("span","","Snack eintragen"));sn.appendChild(el("em",""));
+   g.appendChild(e);g.appendChild(n);g.appendChild(sn);b.appendChild(g);return null}}};
  var suppZeile=function(sl){return {k:"su",ic:"💊",t:"Supplemente",u:(C.essenu||{}).s,zaehlt:false,mehr:"noch eins eintragen",wert:function(){var n=(S.su||{})[sl]||0;return n?n+" eingetragen":"noch nichts"},ok:function(){return ((S.su||{})[sl]||0)>0}}};
  var stZeile=function(sl,key,txt){return {k:key,ic:"🙂",t:"Stimmung und Energie",wert:function(){return sWert(key==="stimmung"?(S.c||{}).abend:cs(sl))},ok:function(){if(key==="stimmung")return ok("stimmung");var c=cs(sl);return !!(c.st||c.en)},bau:function(bd){checkBau(wrap(bd),sl,true);return null}}};
  var rowsMorgen=function(){var r=[];if(C.ern)r.push(mahlZeile(0,"🍳","Frühstück"));r.push(tbZeile(false));r.push(jetztZeile());return r};
