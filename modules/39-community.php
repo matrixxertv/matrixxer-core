@@ -941,10 +941,8 @@ function mxco_kacheln( $id, $items ) {
 		$gr[ $cur ]['p'] .= '<div class="mxkf-p"' . ( '' !== $fc ? ' style="border-left:5px solid ' . $fc . ';padding-left:10px"' : '' ) . ' data-k="' . esc_attr( $x['k'] ) . '"' . ( $on ? '' : ' hidden' ) . '>' . $x['h'] . '<button type="button" class="mxkf-zu">▴ Zuklappen</button></div>';
 	}
 	$js = '<script>(function(){var w=document.getElementById(' . wp_json_encode( $id ) . ');if(!w)return;function zu(){w.querySelectorAll(".mxkf-k").forEach(function(b){b.classList.remove("on");b.setAttribute("aria-expanded","false")});w.querySelectorAll(".mxkf-p").forEach(function(p){p.hidden=true})}w.addEventListener("click",function(e){var z=e.target.closest(".mxkf-zu");if(z&&z.parentNode.parentNode===w){zu();w.scrollIntoView({block:"start",behavior:"smooth"});return}var b=e.target.closest(".mxkf-k");if(!b||b.parentNode.parentNode!==w)return;var k=b.getAttribute("data-k"),offen=b.classList.contains("on");zu();if(offen)return;b.classList.add("on");b.setAttribute("aria-expanded","true");var p=w.querySelector(".mxkf-p[data-k=\""+k+"\"]");if(p){p.hidden=false;setTimeout(function(){p.scrollIntoView({block:"start",behavior:"smooth"})},60)}})})();</script>';
-	$out = '';
-	foreach ( $gr as $q ) {
-		if ( '' === $q['g'] ) { continue; }
-		$out .= ( '' !== $q['t'] ? '<h3 class="mxkf-gt"' . ( '' !== $q['c'] ? ' style="color:' . $q['c'] . ';border-bottom:2px solid ' . $q['c'] . '"' : '' ) . '>' . esc_html( $q['t'] ) . '</h3>' : '' ) . '<div class="mxkf-g">' . $q['g'] . '</div>' . $q['p'];
-	}
+	$out = ''; $gg = ''; $pp = '';
+	foreach ( $gr as $q ) { $gg .= $q['g']; $pp .= $q['p']; }
+	if ( '' !== $gg ) { $out = '<div class="mxkf-g">' . $gg . '</div>' . $pp; }
 	return $o . '<div class="mxkf" id="' . esc_attr( $id ) . '">' . $out . '</div>' . $js;
 }
