@@ -46,6 +46,12 @@ function mxat_lehre_zeilen( $max ) {
 	return $z;
 }
 
+// Dieselben gelernten Ansichten für andere Bereiche (zum Beispiel den Wissens-Assistenten AI Mind), mit eigener Überschrift
+function mxat_lehre_block( $kopf ) {
+	$z = mxat_lehre_zeilen( 8000 );
+	return $z ? $kopf . ":\n- " . implode( "\n- ", $z ) . "\n\n" : '';
+}
+
 // Zusatz für Almas Prompt: eigenes Wissen, Stil-Beispiele, Regeln aus Rückmeldungen, Schutzregeln
 function mxat_zusatz( $t, $bereich, $kurz ) {
 	if ( 'alma' !== $bereich ) { return $t; }
@@ -150,7 +156,7 @@ function mxat_admin_page() {
 	echo mxat_karte( $an ? '#2e9e5b' : '#c0392b', '🛡 Schutz und Regeln', $h );
 
 	// Gelernte Ansichten (kommen aus dem Gespräch mit "Lerne: …")
-	$lf = '<p style="margin-top:0">Schreib im Gespräch mit Alma <b>„Lerne: deine Ansicht“</b>, sie speichert den Satz und setzt ihn sofort um. Hier kannst du die Sätze ansehen, ändern oder löschen (ein Satz pro Zeile). Sie haben Vorrang vor Seth, Castaneda und Ramtha.</p>'
+	$lf = '<p style="margin-top:0">Schreib im Gespräch mit Alma <b>„Lerne: deine Ansicht“</b>, sie speichert den Satz und setzt ihn sofort um. Hier kannst du die Sätze ansehen, ändern oder löschen (ein Satz pro Zeile). Sie gelten auch für den Wissens-Assistenten (AI Mind) und haben Vorrang vor Seth, Castaneda und Ramtha.</p>'
 		. '<form method="post" action="' . $act . '"><input type="hidden" name="action" value="mxat_speichern">' . $nf . '<textarea name="mxat_lehre" rows="8" style="' . $ta . '">' . esc_textarea( mxat_text( 'mxat_lehre', 8000 ) ) . '</textarea><p><button class="button button-primary button-large" style="width:100%;max-width:420px">Speichern</button></p></form>';
 	echo mxat_karte( '#0f8b8d', '🧠 Gelernte Ansichten', $lf );
 

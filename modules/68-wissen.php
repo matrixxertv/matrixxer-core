@@ -531,6 +531,7 @@ function mxw_system() {
 		. "- Erfinde keine Erlebnisse, Preise, Termine, Produktnamen oder URLs, die nicht in den Auszügen oder Fakten stehen.\n"
 		. "- Links und Textstellen: Jeder Auszug hat einen echten Link (Zeile „Link:“). Den darfst und sollst du 1:1 ausgeben. Du sagst NIEMALS, dass du keine direkten Links hast. Du schickst niemanden „in den Blog, die Kategorien oder die Suche“. Du listest keine Kategorie-Namen als Ersatz für Artikel. Hast du Auszüge: 2–4 Titel, jeweils den vollen https-Link und ein kurzes wörtliches Zitat (1–3 Sätze) aus genau diesem Auszug. Hast du keine Auszüge: ein Satz „Dazu liegt uns im Index gerade kein passender Artikel vor“ — und sonst unsere Haltung zum Thema.\n\n"
 		. "Fakten über uns:\n" . $fakten . "\n\n"
+		. ( function_exists( 'mxat_lehre_block' ) ? mxat_lehre_block( 'Unsere Sicht (von Nicki und Jonathan, gilt vor allem anderen, auch vor den Textauszügen; widerspricht eine übliche Standardmeinung oder Methode dieser Sicht, folgst du der Sicht)' ) : '' )
 		. "Regeln:\n"
 		. "- Sprache der Frage, Du-Form, wie im Gespräch: ein bis zwei Gedanken, keine Aufzählung aller Möglichkeiten.\n"
 		. "- Keine Quellennummern wie [1] im sichtbaren Text, nicht von „Auszügen“ sprechen. Verweise wie wir: „dazu haben wir einen Artikel“, „im Buch etwa in der Mitte“. Die Nummer in eckigen Klammern nur ganz ans Ende des Absatzes, zur Zuordnung.\n"
@@ -746,6 +747,31 @@ add_action( 'wp_ajax_mxw_frage', function () {
 	}
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	if ( $msgs && 'user' === $msgs[ count( $msgs ) - 1 ]['role'] ) { array_pop( $msgs ); }
+	list( $ok, $txt, $quellen ) = mxw_beantworten( $q, $msgs, $letzte, $uid, true );
+	if ( ! $ok ) { wp_send_json_error( $txt ); }
+	wp_send_json_success( array( 'antwort' => $txt, 'quellen' => $quellen ) );
+} );
+
+// Aus allen gut markierten und korrigierten Antworten die passendsten zur Frage (die 8 neuesten stehen schon im festen Prompt)
+function mxw_aehnliche_beispiele( $q, $max = 3 ) {
+	global $wpdb; if ( empty( $wpdb ) ) { return ''; }
+	$w = array_map( 'mxw_stamm', mxw_woerter( $q ) ); if ( ! $w ) { return ''; }
+	$rows = $wpdb->get_results( 'SELECT frage, antwort, korrektur, status FROM ' . mxw_log_t() . ' WHERE status IN (1,2) ORDER BY id DESC LIMIT 300 OFFSET 8' );
+	$sc = array();
+	foreach ( (array) $rows as $i => $r ) {
+		$f = mb_strtolower( $r->frage ); $n = 0; foreach ( $w as $x ) { if ( '' !== $x && false !== mb_strpos( $f, $x ) ) { $n++; } }
+		if ( $n >= 1 ) { $sc[ $i ] = $n; }
+	}
+	arsort( $sc ); $o = '';
+	foreach ( array_slice( array_keys( $sc ), 0, $max ) as $i ) {
+		$r = $rows[ $i ]; $gut = 2 === (int) $r->status && '' !== trim( (string) $r->korrektur ) ? $r->korrektur : $r->antwort;
+		$o .= "Frage: " . mb_substr( $r->frage, 0, 300 ) . "\nSo haben wir geantwortet: " . mb_substr( trim( $gut ), 0, 900 ) . "\n\n";
+	}
+	return trim( $o );
+}
+// Die Antwort des AI Mind auf eine Frage (Suche, Auszüge, KI). $msgs = bisheriger Verlauf (ohne die neue Frage), $log = in die Fragenliste schreiben.
+// Gibt array( ok, text, quellen ) zurück. Wird vom Chat und von der Trainingsrunde genutzt.
+function mxw_beantworten( $q, $msgs = array(), $letzte = '', $uid = 0, $log = true ) {
 	$traum = function_exists( 'mxw_traum_text' ) ? mxw_traum_text( $uid ) : '';
 	$such = trim( $q . ' ' . $letzte . ' ' . mb_substr( $traum, 0, 400 ) );
 	$chunks = mxw_suche( $such, mxw_will_stellen( $q . ' ' . $letzte ) ? 12 : 8 );
@@ -772,9 +798,9 @@ add_action( 'wp_ajax_mxw_frage', function () {
 	}
 	$privat = '' !== $traum ? "PRIVATES TRAUMPROTOKOLL NUR DIESER PERSON (nicht als öffentlichen Artikel behandeln, nicht zitieren als Quelle, nur mitdenken):\n" . mb_substr( $traum, 0, 800 ) . "\n\n" : '';
 	$pflicht = $qu ? "In den Auszügen stehen echte Links. Nenne mindestens zwei mit vollem https-Link und einem wörtlichen Zitat. Sag nicht, du hättest keine Links." : "Keine Auszüge gefunden. Keine Blog-Kategorien als Ersatz nennen.";
-	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "TEXTAUSZÜGE:\n\n" . $ctx : "TEXTAUSZÜGE: (keine passenden gefunden)\n\n" ) . $privat . "FRAGE: " . $q . "\n\n" . $pflicht . "\nAntworte jetzt direkt als wir. Keine Vorworte, keine Ablehnung unserer Themen, keine Disclaimer." );
+	$msgs[] = array( 'role' => 'user', 'content' => ( '' !== $ctx ? "TEXTAUSZÜGE:\n\n" . $ctx : "TEXTAUSZÜGE: (keine passenden gefunden)\n\n" ) . $privat . ( '' !== ( $aeh = mxw_aehnliche_beispiele( $q ) ) ? "SO HABEN WIR ÄHNLICHE FRAGEN BEANTWORTET (aus unseren Korrekturen, Maßstab für Haltung und Ton, nicht abschreiben):\n" . $aeh . "\n" : '' ) . "FRAGE: " . $q . "\n\n" . $pflicht . "\nAntworte jetzt direkt als wir. Keine Vorworte, keine Ablehnung unserer Themen, keine Disclaimer." );
 	list( $ok, $txt ) = mxw_claude( array( mxw_system(), '' ), $msgs ); // als Liste, damit der feste Text zwischengespeichert wird
-	if ( ! $ok ) { wp_send_json_error( $txt ); }
+	if ( ! $ok ) { return array( false, $txt, array() ); }
 	preg_match_all( '/\[(\d+)\]/', $txt, $m ); $used = array(); $seen = array();
 	foreach ( array_unique( array_map( 'intval', $m[1] ) ) as $nr ) {
 		if ( isset( $qu[ $nr ] ) && ! isset( $seen[ $qu[ $nr ]['url'] ] ) ) { $seen[ $qu[ $nr ]['url'] ] = 1; $used[] = $qu[ $nr ]; }
@@ -795,9 +821,9 @@ add_action( 'wp_ajax_mxw_frage', function () {
 			$txt .= "\n";
 		}
 	}
-	mxw_log_add( $q, $txt );
-	wp_send_json_success( array( 'antwort' => $txt, 'quellen' => array_slice( $used, 0, 6 ) ) );
-} );
+	if ( $log ) { mxw_log_add( $q, $txt ); }
+	return array( true, $txt, array_slice( $used, 0, 6 ) );
+}
 
 // ---------------------------------------------------------------------------
 // Chat-Fenster (Shortcode, Admin-Seite und App)
