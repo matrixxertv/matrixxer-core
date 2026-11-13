@@ -10,13 +10,13 @@
  *
  * Eigene Daten gibt es fast keine: gespeichert wird über die Bausteine der neuen Ansichten (modules/106-beobachter-neu.php, 107-nachtlabor-neu.php,
  * 108-logbuch-neu.php) und den Zähler Dankbarkeit. Neu ist nur user_meta mxjz_d (an welchem Tag „Mein Tag“ in der Abend-Runde angesehen wurde).
- * Für alle freischalten: Option mxjz_alle auf 1 setzen (die Kacheln stehen in „Dein Tag“, das selbst noch im Test ist).
+ * Für alle freigegeben. Wieder nur für Admins: Option mxjz_alle auf 0 setzen (die Kacheln stehen in „Dein Tag“, das selbst noch im Test ist).
  */
 defined( 'ABSPATH' ) || exit;
 
 function mxjz_ok() {
 	if ( ! is_user_logged_in() || ! function_exists( 'mxln_heute' ) || ! function_exists( 'mxln_save_check' ) || ! function_exists( 'mxln_tb_neu' ) || ! function_exists( 'mxtb_eintraege' ) || ! function_exists( 'mxtg_daten' ) ) { return false; }
-	return current_user_can( 'manage_options' ) || '1' === (string) get_option( 'mxjz_alle', '0' );
+	return current_user_can( 'manage_options' ) || '0' !== (string) get_option( 'mxjz_alle', '1' );
 }
 function mxjz_schritte() { return array( 'tag' => 'Mein Tag', 'stimmung' => 'Stimmung und Energie', 'frage' => 'Frage des Tages', 'lb' => 'Lichtblick', 'intention' => 'Intention' ); }
 function mxjz_gesehen( $uid ) { $m = get_user_meta( $uid, 'mxjz_d', true ); return is_array( $m ) ? $m : array(); }
@@ -57,6 +57,8 @@ add_action( 'wp_ajax_mxjz', function () {
 		if ( ! function_exists( 'mxbo_t_speichern' ) || ! function_exists( 'mxbo_t_ok' ) || ! mxbo_t_ok() ) { wp_send_json_error( 'Der Trigger lässt sich gerade nicht eintragen.' ); }
 		$was = mxln_len( trim( sanitize_text_field( wp_unslash( $_POST['was'] ?? '' ) ) ), 600 ); $asp = mxln_len( trim( sanitize_text_field( wp_unslash( $_POST['asp'] ?? '' ) ) ), 200 ); $st = (int) ( $_POST['st'] ?? 0 );
 		if ( '' === $was ) { $f = 'Bitte schreib kurz auf, was dich getriggert hat.'; } else { $r = mxbo_t_speichern( $uid, $tag, wp_date( 'H:i' ), $was, '', '', '', $asp, $st >= 1 && $st <= 5 ? (string) $st : '', '' ); if ( empty( $r[0] ) ) { $f = (string) ( $r[1] ?? 'Das hat nicht geklappt.' ); } }
+	} elseif ( 'zyk' === $o ) { // Zyklus-Eintrag aus dem Check-in: die Kachel „Zyklus eingetragen“ in Dein Tag selbst abhaken
+		if ( function_exists( 'mxht_items' ) && function_exists( 'mxht_manuell' ) ) { foreach ( (array) mxht_items( $uid ) as $it ) { if ( 'lb_zyklus' === (string) ( $it['sid'] ?? '' ) ) { mxht_manuell( $uid, (string) ( $it['key'] ?? '' ), true ); break; } } }
 	} else { wp_send_json_error(); }
 	if ( '' !== (string) $f ) { wp_send_json_error( (string) $f ); }
 	if ( function_exists( 'mxcb_pruefe' ) && 'stand' !== $o ) { mxcb_pruefe( $uid ); }
@@ -74,7 +76,7 @@ function mxjz_cfg( $uid, $st ) {
 		'top' => $top, 'rest' => $rest, 'lu' => $bn && function_exists( 'mxbn_luecken' ) ? mxbn_luecken() : array(), 'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(),
 		'trig' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'lbok' => function_exists( 'mxz_c' ) && mxz_c( 'dankbarkeit' ) ? 1 : 0, 'vt' => $vt, 'sae' => function_exists( 'mxnn_saetze' ) ? mxnn_saetze() : ( function_exists( 'mxmr_saetze' ) ? mxmr_saetze() : array() ),
 		'zul' => function_exists( 'mxmr_intention_zuletzt' ) ? mxmr_intention_zuletzt( $uid ) : array(), 'intok' => function_exists( 'mxnn_save_intention' ) || function_exists( 'mxmr_save_intention' ) ? 1 : 0,
-		'essen' => function_exists( 'mxtb_ein' ) && function_exists( 'mxtb_url' ) && ( mxtb_ein( 'ernaehrung' ) || mxtb_ein( 'mittel' ) ) ? mxtb_url( array( 'p' => 'essen' ) ) : '', 'schritte' => mxjz_schritte() );
+		'essen' => function_exists( 'mxtb_ein' ) && function_exists( 'mxtb_url' ) && ( mxtb_ein( 'ernaehrung' ) || mxtb_ein( 'mittel' ) ) ? mxtb_url( array( 'p' => 'essen' ) ) : '', 'zy' => function_exists( 'mxdd_zyklus_daten' ) && function_exists( 'mxtb_ein' ) && mxtb_ein( 'zyklus' ) ? mxdd_zyklus_daten() : null, 'schritte' => mxjz_schritte() );
 }
 function mxjz_banner_html( $uid ) {
 	if ( function_exists( 'mxci_aktiv' ) && mxci_aktiv() ) { return mxjz_css() . '<div id="mxjz" data-inl="1" data-c="' . esc_attr( wp_json_encode( mxjz_cfg( $uid, mxjz_stand( $uid ) ) ) ) . '"></div>' . mxjz_js(); } // Check-in: Tag und Abend stehen als Zeilen (modules/111-checkin.php)
@@ -87,7 +89,7 @@ function mxjz_banner_html( $uid ) {
 add_filter( 'mxdd_oben', function ( $h, $uid = 0 ) { return mxjz_ok() && $uid ? $h . mxjz_banner_html( (int) $uid ) : $h; }, 20, 2 );
 
 // Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
-function mxjz_klicks() { return array( 'mxjz-abend', 'mxjz-ak', 'mxjz-akm', 'mxjz-chip', 'mxjz-fc', 'mxjz-gh', 'mxjz-k', 'mxjz-mehr', 'mxjz-mk', 'mxjz-opt', 'mxjz-plus', 'mxjz-pr', 'mxjz-x' ); }
+function mxjz_klicks() { return array( 'mxjz-abend', 'mxjz-ak', 'mxjz-akm', 'mxjz-chip', 'mxjz-fc', 'mxjz-gh', 'mxjz-k', 'mxjz-mehr', 'mxjz-mk', 'mxjz-opt', 'mxjz-plus', 'mxjz-pr', 'mxjz-x', 'mxjz-zq' ); }
 function mxjz_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
@@ -142,6 +144,7 @@ html.mxjz-lock,html.mxjz-lock body{overflow:hidden!important}
 .mxjz-el{display:grid;gap:6px;text-align:left}.mxjz-el p{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:8px;margin:0;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #e3ddf7;font-size:14.5px;font-weight:700}.mxjz-el p.ok{background:#e8f7ec;border-color:#bfe6cb;color:#17692f}
 .mxjz-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxjz-ts.on{opacity:1;transform:translate(-50%,0)}.mxjz-ts.bad{background:#b4234a;border-radius:16px}
+.mxjz-zg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}.mxjz-zg .mxjz-zq{display:grid;grid-template-columns:28px minmax(0,1fr) 18px;align-items:center;gap:6px;min-height:58px;padding:6px 10px;border:1.5px solid #cfc2fb;border-radius:14px;background:#fff;color:#4b2fd0;font-size:14px;font-weight:700;line-height:1.25;text-align:left;cursor:pointer}.mxjz-zg .mxjz-zq i{font-style:normal;font-size:20px;text-align:center}.mxjz-zg .mxjz-zq em{font-style:normal;visibility:hidden;color:#fff}.mxjz-zg .mxjz-zq.da{background:#7c4dff;border-color:#7c4dff;color:#fff}.mxjz-zg .mxjz-zq.da em{visibility:visible}
 CSS;
 	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxjz_klicks() ) : $css ) . '</style>';
 }
@@ -257,8 +260,15 @@ function mxjz_js() {
  var ok=function(k){return !!(S.ok&&S.ok[k])};
  var lichtZeile=function(){return {k:"lb",ic:"🌟",t:"Lichtblick",fertig:false,wert:function(){return (S.lb||[]).length?(S.lb||[]).length+" im Glas":"noch offen"},ok:function(){return (S.lb||[]).length>0},bau:function(bd){lichtBau(wrap(bd),null);return null}}};
  var tbZeile=function(z){return {k:"tb",ic:"📓",t:"Tagebuch",fertig:false,zaehlt:z,wert:function(){var n=+S.tbn||0;return n?(n===1?"1 Eintrag heute":n+" Einträge heute"):"noch offen"},ok:function(){return (+S.tbn||0)>0},bau:function(bd){return tbBau(wrap(bd))}}};
+ var zyZeile=function(){var Z=C.zy;return {k:"zy",ic:"🌙",t:"Zyklus",zaehlt:false,fertig:false,wert:function(){var d=(Z.b||[]).some(function(x){return x.da});return Z.ph||(d?"heute eingetragen":"noch nichts")},ok:function(){return (Z.b||[]).some(function(x){return x.da})},
+  bau:function(bd){var b=wrap(bd),g=el("div","mxjz-zg");if(Z.ph)b.appendChild(el("p","mxjz-info",Z.ph));
+   (Z.b||[]).forEach(function(x){var q=btn("mxjz-zq"+(x.da?" da":""),""),i=el("i","",x.i),t=el("span","",({start:"Periode",ov:"Eisprung",ende:"Periode vorbei","in":"Intim"})[x.k]||x.t),h=el("em","","✓");q.appendChild(i);q.appendChild(t);q.appendChild(h);
+    q.onclick=function(){q.disabled=true;var f=new FormData();f.append("action","mxtb_zyk_jetzt");f.append("_ajax_nonce",Z.n);f.append("zq",x.k);f.append("d",Z.d);
+     fetch(C.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){q.disabled=false;if(j&&j.success){x.da=!x.da;q.classList.toggle("da",x.da);toast(x.da?"✓ Eingetragen":"✓ Zurückgenommen");if(x.da)jz({o:"zyk"});if(IL.t)IL.t.refresh()}else toast((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt.",1)}).catch(function(){q.disabled=false;toast("Keine Verbindung.",1)})};g.appendChild(q)});
+   b.appendChild(g);return null}}};
  var rowsTag=function(){var r=[{k:"st",ic:"🙂",t:"Stimmung jetzt",wert:function(){return sWert(cs())},ok:function(){var c=cs();return !!(c.st||c.en)},bau:function(bd){checkBau(wrap(bd),S.slot||"mittag",true);return null}},tbZeile(true)];
   if(C.lbok)r.push(lichtZeile());
+  if(C.zy)r.push(zyZeile());
   if(C.essen)r.push({k:"essen",ic:"🍽️",t:"Essen und Supplemente",u:C.essen,wert:function(){return S.essen?S.essen.s:""},ok:function(){return !!(S.essen&&S.essen.ok)}});
   r.push({k:"jetzt",ic:"＋",t:"Was ist gerade?",sub:"Aspektwechsel, Trigger, Reality Switch, Traumzeichen",zaehlt:false,wert:function(){return ""},ok:function(){return false},akt:function(){fenster();plus("")}});return r};
  var rowsAbend=function(){var r=[{k:"tag",ic:"📋",t:"Mein Tag",wert:function(){var n=(S.zs||[]).length;return n?n+(n===1?" Eintrag heute":" Einträge heute"):"noch nichts"},ok:function(){return ok("tag")},bau:function(bd){zeitstrahl(wrap(bd));if(!ok("tag"))jz({o:"gesehen"});return null}},

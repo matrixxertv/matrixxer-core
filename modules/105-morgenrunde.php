@@ -12,7 +12,7 @@
  * Die Kacheln in „Dein Tag“ haken sich danach von selbst ab (Ereignis „mxdd:ok“).
  *
  * Braucht modules/99-dein-tag.php (Haken „mxdd_oben“). Die einzelnen Schritte nutzen die Speicherorte der jeweiligen Module.
- * Für alle freischalten: Option mxmr_alle auf 1 setzen.
+ * Für alle freigegeben. Wieder nur für Admins: Option mxmr_alle auf 0 setzen.
  * Eigener Speicher: user_meta mxmr_d (je Tag: sid = Traum-Eintrag dieser Runde, sl = Schlafangaben).
  *
  * Dazu die Tagesaufgabe „Intention wiederholen“ (10 Mal am Tag, zählt per Tipp wie Dankbarkeit): Kachel im Bereich Nachtlabor
@@ -21,7 +21,7 @@
 defined( 'ABSPATH' ) || exit;
 
 function mxmr_ok() {
-	return is_user_logged_in() && ( current_user_can( 'manage_options' ) || '1' === (string) get_option( 'mxmr_alle', '0' ) );
+	return is_user_logged_in() && ( current_user_can( 'manage_options' ) || '0' !== (string) get_option( 'mxmr_alle', '1' ) );
 }
 function mxmr_tag() { return current_time( 'Y-m-d' ); }
 function mxmr_schritte() { return array( 'traum' => 'Traum', 'schlaf' => 'Schlaf', 'stimmung' => 'Stimmung und Energie', 'aspekt' => 'Start-Aspekt', 'intention' => 'Intention' ); }

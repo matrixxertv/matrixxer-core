@@ -11,13 +11,13 @@
  * Die Daten bleiben, wo sie sind (modules/75-tagebuch-privat.php, 49-tag.php, 48-zaehler.php): Einträge in user_meta mxtb_e (Felder en_*, gf_*, Tagebuch txl),
  * Stimmung in mxtg_d, Lichtblicke im Zähler „dankbarkeit“ (mit Notiz). Neu ist nur user_meta mxln_x (Mein Experiment).
  * Die Frage des Tages wird als Tagebuch-Eintrag gespeichert (beginnt mit „❓ “ und der Frage), damit sie auch in der bisherigen Ansicht und im Export steht.
- * Die bisherige Ansicht bleibt mit ?alt=1 (oder ?p=…, ?d=…, ?v=…) erreichbar. Für alle freischalten: Option mxln_alle auf 1 setzen.
+ * Die bisherige Ansicht bleibt mit ?alt=1 (oder ?p=…, ?d=…, ?v=…) erreichbar. Für alle freigegeben. Wieder nur für Admins: Option mxln_alle auf 0 setzen.
  */
 defined( 'ABSPATH' ) || exit;
 
 function mxln_ok() {
 	if ( ! is_user_logged_in() || ! function_exists( 'mxtb_eintraege' ) || ! function_exists( 'mxtb_eintraege_save' ) || ! function_exists( 'mxtg_daten' ) || ! function_exists( 'mxtg_speichern' ) || ! function_exists( 'mxco_url' ) ) { return false; }
-	return current_user_can( 'manage_options' ) || '1' === (string) get_option( 'mxln_alle', '0' );
+	return current_user_can( 'manage_options' ) || '0' !== (string) get_option( 'mxln_alle', '1' );
 }
 function mxln_aktiv() {
 	if ( ! mxln_ok() ) { return false; }

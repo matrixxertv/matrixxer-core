@@ -411,7 +411,7 @@ if(id&&DB[id]&&gr>0){var v=DB[id][4],i;for(i=0;i<4;i++)s[i]+=(v[i]||0)*gr/100;s[
 var o=box.querySelector(".mxlm-sum");if(o)o.textContent=n&&oh<n?("Diese Mahlzeit: "+Math.round(s[0])+" kcal · "+Math.round(s[1])+" g Eiweiß · "+Math.round(s[3])+" g Kohlenhydrate · "+Math.round(s[2])+" g Fett"+(oh?" ("+oh+" ohne Werte)":"")):""}
 function add(box,it){var l=box.querySelector(".mxlm-l");l.insertAdjacentHTML("beforeend",row(box.getAttribute("data-p"),it));upd(box);return l.lastElementChild}
 function post(f,cb){var d=new FormData(),k;for(k in f)d.append(k,f[k]);d.append("_ajax_nonce",C.n);fetch(C.u,{method:"POST",body:d,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){cb(j&&j.success?j.data:null,j&&!j.success?j.data:"")}).catch(function(){cb(null,"Keine Verbindung.")})}
-function neu(box){var inp=box.querySelector(".mxlm-n"),n=inp.value.trim().slice(0,60),bt=box.querySelector(".mxlm-add");if(!n)return;
+function neu(box){var inp=box.querySelector(".mxlm-n"),n=inp.value.trim().slice(0,60),bt=box.querySelector(".mxlm-add");if(!n||bt.disabled)return;
 var fin=function(id){var u=id&&DB[id]?DB[id][3]:{},it={n:id?DB[id][0]:n,id:id,m:1},r=add(box,it);inp.value="";var m=r.querySelector("input[type=number]");if(m){m.focus();try{m.select()}catch(x){}}},id=find(n);
 if(id||!C.ki){fin(id);return}bt.disabled=true;bt.textContent="…";post({action:"mxlm_ki",name:n},function(d){bt.disabled=false;bt.textContent="＋";if(d&&d.id&&d.e){DB[d.id]=d.e;fin(d.id)}else fin("")})}
 function items(box){var o=[];box.querySelectorAll(".mxlm-r").forEach(function(r){o.push({n:r.querySelector("b").textContent,id:r.getAttribute("data-id"),m:r.querySelector("input[type=number]").value,e:r.querySelector("select").value,gr:r.querySelector(".mxlm-gr").disabled?"":r.querySelector(".mxlm-gr").value,g:r.querySelector("input[type=hidden]").value})});return o}
@@ -439,6 +439,7 @@ msg.textContent="Speichert …";post({action:"mxlm_inh",name:mn,w:JSON.stringify
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("mxlm-n")){e.preventDefault();var b=e.target.closest(".mxlm");if(b)neu(b)}});
 document.addEventListener("input",function(e){var t=e.target;if(!t.closest)return;var b=t.closest(".mxlm");if(b&&t.closest(".mxlm-r"))upd(b)});
 document.addEventListener("change",function(e){var t=e.target;if(!t.closest)return;var b=t.closest(".mxlm"),w=t.closest(".mxlm-inh");
+if(b&&t.classList.contains("mxlm-n")){if(t.value.trim())neu(b);return}
 if(t.type==="checkbox"&&t.closest(".mxtb-mzc")){mn(t.closest(".mxtb-mz"));return}
 if(b&&t.classList.contains("mxlm-vs")){var v=t.value,nm=v.slice(1);t.value="";if(v.charAt(0)==="+"&&VL[nm]){VL[nm].forEach(function(it){add(b,it)})}else if(v.charAt(0)==="-"&&VL[nm]&&confirm("Vorlage „"+nm+"“ löschen?")){post({action:"mxlm_vl",name:nm,del:1},function(d){if(d){VL=d.vl||{};vlsync()}})}}
 else if(b&&t.closest(".mxlm-r")){if(t.tagName==="SELECT"&&!t.classList.contains("mxlm-gr")){var ni=t.parentNode.querySelector("input[type=number]"),gq=t.parentNode.querySelector(".mxlm-gr");if(ni)ni.step=stp(t.value);if(gq)gq.disabled=fest(t.value)}upd(b)}

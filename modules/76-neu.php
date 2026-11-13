@@ -37,6 +37,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-13' => array(
+			array( 'neu', '<b>Dein Check-in</b>: Morgen, Tag und Abend an einer Stelle. In „Dein Tag“ und über die Sonne „Aufgaben heute“ trägst du Traum, Schlaf, Stimmung, Startaspekt, Intention, Tagebuch, Lichtblick, Zyklus und Essen direkt ein. Es speichert sofort, nichts geht verloren. Logbuch, Beobachter und Nachtlabor sind neu aufgebaut, und alles öffnet als Karte statt als neue Seite.' ),
+		),
 		'2026-11-12' => array(
 			array( 'neu', '<b>Entdecken</b>: Was ist die Matrix, Light Reset, ChangeNow und die Mediathek sind kostenlos, sobald du angemeldet bist.' ),
 		),

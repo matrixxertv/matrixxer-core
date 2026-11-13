@@ -11,13 +11,13 @@
  * Die Daten bleiben, wo sie sind: Träume in mxtr_t('seq') (Tagesstand mxtr_t('eintrag')), Intention in mxtr_t('vorsatz'), Traumzeichen user_meta mxnl_zeichen,
  * Tages-Checkliste mxnl_tag, Reality Checks im Zähler „reality“, Hypnose mxnl_ent. Neu sind nur: user_meta mxnn_w (Intention gewirkt: Tag => 0, 1, 2)
  * und mxnn_bett (Bettzeit für den Wecker-Plan).
- * Die bisherige Ansicht bleibt mit ?alt=1 (oder ?n=…) erreichbar. Für alle freischalten: Option mxnn_alle auf 1 setzen.
+ * Die bisherige Ansicht bleibt mit ?alt=1 (oder ?n=…) erreichbar. Für alle freigegeben. Wieder nur für Admins: Option mxnn_alle auf 0 setzen.
  */
 defined( 'ABSPATH' ) || exit;
 
 function mxnn_ok() {
 	if ( ! is_user_logged_in() || ! function_exists( 'mxnl_html' ) || ! function_exists( 'mxtr_seq_add' ) || ! function_exists( 'mxtr_t' ) || ! function_exists( 'mxco_url' ) ) { return false; }
-	if ( ! current_user_can( 'manage_options' ) && '1' !== (string) get_option( 'mxnn_alle', '0' ) ) { return false; }
+	if ( ! current_user_can( 'manage_options' ) && '0' === (string) get_option( 'mxnn_alle', '1' ) ) { return false; }
 	return ! function_exists( 'mxco_stand' ) || (bool) mxco_stand( get_current_user_id() );
 }
 // Die neue Ansicht zeigt sich nur auf der reinen Nachtlabor-Adresse; alle alten Unterseiten und Rückmeldungen der alten Formulare bleiben in der bisherigen Ansicht

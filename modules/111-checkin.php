@@ -10,13 +10,13 @@
  *    Beobachter und Dein Tag (Essen und Supplemente, Auswertung, Einstellungen, Wissen …) öffnen als Karte über der aktuellen Seite.
  *    Technik: die schlanke Seite (?dlf=1, modules/99-durchlauf.php) in einem Fenster. Karten dürfen übereinander liegen.
  *
- * Für alle freischalten: Option mxci_alle auf 1 setzen (Morgen-Runde und Tag/Abend brauchen mxmr_alle und mxjz_alle).
+ * Für alle freigegeben. Wieder nur für Admins: Option mxci_alle auf 0 setzen (Morgen-Runde und Tag/Abend brauchen mxmr_alle und mxjz_alle).
  */
 defined( 'ABSPATH' ) || exit;
 
 function mxci_ok() {
 	return is_user_logged_in() && function_exists( 'mxmr_ok' ) && function_exists( 'mxjz_ok' ) && function_exists( 'mxmr_cfg' ) && function_exists( 'mxjz_cfg' ) && mxmr_ok() && mxjz_ok()
-		&& ( current_user_can( 'manage_options' ) || '1' === (string) get_option( 'mxci_alle', '0' ) );
+		&& ( current_user_can( 'manage_options' ) || '0' !== (string) get_option( 'mxci_alle', '1' ) );
 }
 // Der Check-in steht nur in „Dein Tag“ (dort ersetzt er die beiden Streifen der Morgen- und Abend-Runde)
 function mxci_aktiv() { return mxci_ok() && function_exists( 'mxdd_aktiv' ) && mxdd_aktiv(); }

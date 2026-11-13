@@ -11,12 +11,12 @@
  * Die Daten bleiben, wo sie sind (modules/88-beobachter.php): Einträge in user_meta mxbo_e, Start-Aspekt mxbo_j/mxbo_js, Trigger im Logbuch (trig),
  * Glaubenssätze mxbo_gs, Gespräche mxbo_v, Oberaspekt-Zuordnung mxoa_map. Neu sind nur: das Feld „bl“ am Aspektwechsel (danach, mitten, davor)
  * und user_meta mxbn_p (je Aspekt: Stufe und Steckbrief).
- * Die bisherige Ansicht bleibt mit ?alt=1 (oder ?tab=…) erreichbar. Für alle freischalten: Option mxbn_alle auf 1 setzen.
+ * Die bisherige Ansicht bleibt mit ?alt=1 (oder ?tab=…) erreichbar. Für alle freigegeben. Wieder nur für Admins: Option mxbn_alle auf 0 setzen.
  */
 defined( 'ABSPATH' ) || exit;
 
 function mxbn_ok() {
-	return is_user_logged_in() && function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_aspekte' ) && ( current_user_can( 'manage_options' ) || '1' === (string) get_option( 'mxbn_alle', '0' ) );
+	return is_user_logged_in() && function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_aspekte' ) && ( current_user_can( 'manage_options' ) || '0' !== (string) get_option( 'mxbn_alle', '1' ) );
 }
 function mxbn_aktiv() { return mxbn_ok() && empty( $_GET['alt'] ) && empty( $_GET['tab'] ); }
 function mxbn_url( $a = array() ) { return function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'beobachter' ) + $a ) : home_url( '/community/?ansicht=beobachter' ); }
