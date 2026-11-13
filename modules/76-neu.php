@@ -38,6 +38,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-13' => array(
+			array( 'neu', '<b>Einstellungen</b>: Alles an einem Ort, nach Bereichen geordnet. Neu: Bettzeit fürs Nachtlabor und das Tagesziel jedes Zählers.' ),
 			array( 'neu', '<b>Mein Fortschritt</b>: Alle Auswertungen an einem Ort, nach Bereichen geordnet. Neu dabei: Beobachter (Aspekte, Reality Switch, Trigger), Atmen und Ruhepol.' ),
 			array( 'neu', '<b>Dein Check-in</b>: Morgen, Tag und Abend an einer Stelle. In „Dein Tag“ und über die Sonne „Aufgaben heute“ trägst du Traum, Schlaf, Stimmung, Startaspekt, Intention, Tagebuch, Lichtblick, Zyklus und Essen direkt ein. Es speichert sofort, nichts geht verloren. Logbuch, Beobachter und Nachtlabor sind neu aufgebaut, und alles öffnet als Karte statt als neue Seite.' ),
 		),

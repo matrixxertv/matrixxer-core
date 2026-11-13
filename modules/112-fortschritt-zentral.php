@@ -9,7 +9,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Farben der Bereiche (gleich in Mein Fortschritt und Einstellungen)
-function mxfz_farben() { return array( 'ueber' => '#7c5cff', 'logbuch' => '#2fb37a', 'beob' => '#e0709a', 'nacht' => '#3b5bdb', 'relax' => '#d9a441', 'woche' => '#0e8aa8' ); }
+function mxfz_farben() { return array( 'ueber' => '#7c5cff', 'logbuch' => '#2fb37a', 'beob' => '#e0709a', 'nacht' => '#3b5bdb', 'relax' => '#d9a441', 'woche' => '#0e8aa8', 'tag' => '#e5822f', 'admin' => '#64748b' ); }
 
 // Beobachter: Aspekte (mit Zeitraum), Reality Switch und Trigger
 function mxfz_beobachter( $uid ) {
@@ -38,4 +38,35 @@ function mxfz_ruhepol( $uid ) {
 	$fo = preg_replace( '#<button\b[^>]*data-a="neu"[^>]*>.*?</button>#s', '', mxst_fort_html( $d ) );
 	$vl = function_exists( 'mxst_verlauf_html' ) ? mxst_verlauf_html( $d ) : '';
 	return ( function_exists( 'mxst_css' ) ? mxst_css() : '' ) . '<div id="mxst"><div id="mxst-in">' . $fo . $vl . '</div></div>';
+}
+
+// ---------------------------------------------------------------------------
+// Einstellungen: Karten für Nachtlabor und Relax (Anzeige in modules/87-einstellungen.php)
+// ---------------------------------------------------------------------------
+
+// Nachtlabor: Bettzeit für den Wecker-Plan (speichert sofort, über denselben Weg wie im Nachtlabor)
+function mxfz_nachtlabor_einst( $uid ) {
+	if ( ! function_exists( 'mxnn_ok' ) || ! mxnn_ok() ) { return ''; }
+	$b = (string) get_user_meta( $uid, 'mxnn_bett', true ); if ( ! preg_match( '/^\d{2}:\d{2}$/', $b ) ) { $b = '23:00'; }
+	$zeiten = array( '21:00', '21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '00:30', '01:00' ); if ( ! in_array( $b, $zeiten, true ) ) { $zeiten[] = $b; sort( $zeiten ); }
+	$o = ''; foreach ( $zeiten as $t ) { $o .= '<option value="' . esc_attr( $t ) . '"' . ( $t === $b ? ' selected' : '' ) . '>' . esc_html( $t ) . ' Uhr</option>'; }
+	return '<div class="mxk-card"><h3 style="margin-top:0">⏰ Wecker-Plan fürs Traumfenster</h3><p class="mxk-small" style="margin:0 0 8px">Wann gehst du ins Bett? Danach richtet sich der Wecker-Plan im Nachtlabor.</p>'
+		. '<select id="mxfz-bett" aria-label="Bettzeit" style="width:100%;min-height:46px;font-size:16px;border-radius:12px">' . $o . '</select><p class="mxk-small" id="mxfz-bett-m" style="margin:8px 0 0;min-height:1.4em"></p></div>'
+		. '<script>(function(){var s=document.getElementById("mxfz-bett"),m=document.getElementById("mxfz-bett-m");if(!s)return;s.addEventListener("change",function(){var f=new FormData();f.append("action","mxnn");f.append("o","bett");f.append("v",s.value);f.append("n",' . wp_json_encode( wp_create_nonce( 'mxnn' ) ) . ');'
+		. 'fetch(' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){m.textContent=j&&j.success?"✓ Gespeichert":"Das hat nicht geklappt. Bitte versuche es noch einmal."}).catch(function(){m.textContent="Das hat nicht geklappt. Bitte versuche es noch einmal."})})})();</script>';
+}
+
+// Relax: Tagesziel je Zähler (speichert beim Auswählen, kommt danach hierher zurück)
+function mxfz_relax_einst( $uid, $zurueck ) {
+	if ( ! function_exists( 'mxz_liste' ) || ! function_exists( 'mxz_ziel_wahl' ) || ! function_exists( 'mxz_ziel' ) || ! function_exists( 'mxz_post_url' ) ) { return ''; }
+	$h = '';
+	foreach ( mxz_liste() as $c ) {
+		if ( ! empty( $c['eigen'] ) ) { continue; } $wahl = mxz_ziel_wahl( $c ); if ( ! $wahl ) { continue; } $akt = (int) mxz_ziel( $uid, $c );
+		$opt = ''; foreach ( $wahl as $zz ) { $opt .= '<option value="' . (int) $zz . '"' . ( (int) $zz === $akt ? ' selected' : '' ) . '>' . ( $zz ? (int) $zz : 'Kein Ziel' ) . '</option>'; }
+		$h .= '<form method="post" class="mxfz-zf" action="' . esc_url( mxz_post_url() ) . '"><input type="hidden" name="mxz_fe" value="1"><input type="hidden" name="action" value="mxz_ziel"><input type="hidden" name="z" value="' . esc_attr( $c['slug'] ) . '"><input type="hidden" name="zurueck" value="' . esc_url( $zurueck ) . '">'
+			. wp_nonce_field( 'mxz_plus', '_wpnonce', true, false ) . '<label><span>' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</span><select name="ziel" onchange="this.form.submit()" aria-label="Tagesziel ' . esc_attr( $c['titel'] ) . '">' . $opt . '</select></label></form>';
+	}
+	if ( '' === $h ) { return ''; }
+	return '<style>.mxfz-zf{margin:0 0 8px}.mxfz-zf label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-weight:600}.mxfz-zf select{min-width:110px;min-height:42px;font-size:16px;border-radius:10px}</style>'
+		. '<div class="mxk-card"><h3 style="margin-top:0">🎯 Tagesziele der Zähler</h3><p class="mxk-small" style="margin:0 0 10px">Tippe ein Ziel an, es wird sofort gespeichert.</p>' . $h . '</div>';
 }
