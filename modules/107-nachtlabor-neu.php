@@ -118,7 +118,7 @@ function mxnn_leiter_aus( $z ) {
 		array( 'Reality Checks im Alltag', 'an 7 Tagen geübt', (int) ( $z['rct'] ?? 0 ), 7 ),
 		array( 'Kurz davor', '1 präluzider Traum', max( (int) ( $z['prae'] ?? 0 ), (int) ( $z['klar'] ?? 0 ) ), 1 ),
 		array( 'Erster Klartraum', '1 Klartraum', (int) ( $z['klar'] ?? 0 ), 1 ),
-		array( 'Klar bleiben', '5 Klarträume', (int) ( $z['klar'] ?? 0 ), 5 ),
+		array( 'Klarträume festigen', '5 Klarträume erlebt', (int) ( $z['klar'] ?? 0 ), 5 ),
 	);
 	$o = array(); $dran = -1;
 	foreach ( $s as $i => $x ) { $ok = $x[2] >= $x[3]; if ( ! $ok && $dran < 0 ) { $dran = $i; } $o[] = array( 't' => $x[0], 's' => $x[1], 'n' => min( $x[2], $x[3] ), 'z' => $x[3], 'ok' => $ok ); }
@@ -414,13 +414,14 @@ html.mxnn-lock,html.mxnn-lock body{overflow:hidden!important}
 .mxnn-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}
 .mxnn-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxnn-ts.on{opacity:1;transform:translate(-50%,0)}.mxnn-ts.bad{background:#b4234a;border-radius:16px}
-.mxnn-zw{display:block}.mxnn-md{display:block}.mxnn-cols{display:block}.mxnn .mxnn-tr.sel{border-color:#7c4dff;background:#f3efff}
+.mxnn-zw,.mxnn-tp{display:block}.mxnn-tp>*{margin:0 0 12px}.mxnn-md{display:block}.mxnn-cols{display:block}.mxnn .mxnn-tr.sel{border-color:#7c4dff;background:#f3efff}
 .mxnn-sel{min-height:40px;padding:0 10px;border-radius:12px;border:1.5px solid #cdbfff;background:#fff;color:#14112b;font-size:14px;font-weight:700;max-width:100%}.mxnn-dz{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .mxnn-ib{padding:4px 2px 8px}.mxnn-if{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:10px 0 0;border-top:1px solid #e0d9f7;margin-top:10px}
-@media(min-width:900px){.mxnn-zw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.mxnn-md{display:grid;grid-template-columns:minmax(320px,2fr) minmax(0,3fr);gap:16px;align-items:start}.mxnn-dt{position:sticky;top:70px}.mxnn-cols{column-count:2;column-gap:16px}.mxnn-cols>.mxnn-karte{break-inside:avoid}}
+@media(min-width:900px){.mxnn-tp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}.mxnn-tp>*{margin:0 0 16px}.mxnn-md{display:grid;grid-template-columns:minmax(320px,2fr) minmax(0,3fr);gap:16px;align-items:start}.mxnn-dt{position:sticky;top:70px}.mxnn-cols{column-count:2;column-gap:16px}.mxnn-cols>.mxnn-karte{break-inside:avoid}}
 .mxnn-karte,.mxnn-sek{border:2px solid var(--c,#e3ddf7)}.mxnn .mxnn-kt{padding:6px 10px;border-left:6px solid var(--c,#cdbfff);border-radius:0 10px 10px 0;background:#f6f4fd;background:color-mix(in srgb,var(--c,#cdbfff) 14%,#fff)}
 @media(min-width:900px){.mxnn-md>.mxnn-karte:first-child{max-height:calc(100vh - 150px);overflow-y:auto}}
 .mxnn .mxnn-pane.mxnn-one{column-count:1!important}
+@media(min-width:1180px){.mxnn-zw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}}
 CSS;
 	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxnn_klicks() ) : $css ) . '@media(min-width:980px){.mxnn .mxnn-pane{column-count:2;column-gap:12px}.mxnn .mxnn-pane>*{break-inside:avoid;margin:0 0 12px}.mxnn .mxnn-pane>.mxnn-nk,.mxnn .mxnn-pane>.mxnn-lade,.mxnn .mxnn-pane>:only-child{column-span:all}}</style>';
 }
@@ -563,7 +564,7 @@ function mxnn_js() {
  // Reiter „Heute Nacht“
  var nacht=function(){var ph=H.ph||"abend",tr=H.tr||[],k=el("div","mxnn-nk"),pl=el("div","mxnn-pills");
   k.appendChild(el("small","",ph==="morgen"?"Guten Morgen":(ph==="tag"?"Tagsüber":"Heute Nacht")));k.appendChild(el("b","",ph==="morgen"?(tr.length?"Dein Traum ist festgehalten.":"Was ist noch da?"):(ph==="tag"?"Bin ich wach oder träume ich?":(H.int?"„"+H.int.text+"“":"Bereit für die Nacht?"))));
-  [["Traum",tr.length>0],["Intention",!!H.int],["Hypnose",!!H.hyp]].forEach(function(a){pl.appendChild(el("span","mxnn-pill"+(a[1]?" ok":""),(a[1]?"✓ ":"○ ")+a[0]))});if(H.serie>1)pl.appendChild(el("span","mxnn-pill","🔥 "+H.serie+" Tage in Folge"));k.appendChild(pl);P.appendChild(k);var cw=el("div","mxnn-zw"),zl=el("div",""),zr=el("div","");ZL=zl;
+  [["Traum",tr.length>0],["Intention",!!H.int],["Hypnose",!!H.hyp]].forEach(function(a){pl.appendChild(el("span","mxnn-pill"+(a[1]?" ok":""),(a[1]?"✓ ":"○ ")+a[0]))});if(H.serie>1)pl.appendChild(el("span","mxnn-pill","🔥 "+H.serie+" Tage in Folge"));k.appendChild(pl);P.appendChild(k);var cw=el("div","mxnn-zw"),tp=el("div","mxnn-tp");ZL=cw;
   var S={morgen:function(){sektion("morgen","🌅","Morgen",tr.length?(echte().length?(echte().length===1?"1 Traum":echte().length+" Träume")+" notiert":"Nichts erinnert"):"Traum noch offen",tr.length>0,morgen)},
    tag:function(){sektion("tag","☀️","Tag",H.rc?(H.rc.heute===1?"1 Reality Check":H.rc.heute+" Reality Checks")+" heute":"Zeichen des Tages",!!(H.rc&&H.rc.heute>0),tagT)},
    abend:function(){sektion("abend","🌙","Abend",H.int?"Intention gesetzt":"Intention noch offen",!!H.int,abend)}};
@@ -571,9 +572,10 @@ function mxnn_js() {
   var tk=karte("Meine 5 Schritte heute",""),t5=el("div","mxnn-t5"),abg={m2:tr.length>0,t1:!!(H.rc&&H.rc.heute>0),a5:!!H.int},zahl=0;
   (C.plan||[]).forEach(function(a){var an=(H.ticks||[]).indexOf(a[0])>-1||!!abg[a[0]];if(an)zahl++;var t=btn("mxnn-tk"+(an?" on":""),"");t.appendChild(el("i","",an?"✓":a[1]));t.appendChild(el("span","",a[2]));
    t.onclick=function(){if(abg[a[0]]){toast("Das hakt sich von selbst ab.",0);return}sav({o:"tick",k:a[0],an:an?0:1},function(f){if(!f)zeichne()},1)};t5.appendChild(t)});
-  tk.querySelector(".mxnn-kt").appendChild(el("small","",zahl+" von 5"));tk.appendChild(t5);zr.appendChild(tk);
-  if(H.dran){var d=btn("mxnn-dran",""),dm=el("span","");d.appendChild(el("i","",String(H.dran.i)));dm.appendChild(el("small","","Klartraum-Leiter · als Nächstes"));dm.appendChild(el("b","",H.dran.t));d.appendChild(dm);d.appendChild(el("span","mxnn-pl",H.dran.n+" von "+H.dran.z));d.onclick=function(){leiterAuf=!leiterAuf;if(leiterAuf&&!WEG)weg0(zeichne);else zeichne()};zr.appendChild(d);if(leiterAuf){if(WEG)zr.appendChild(leiter(WEG.leiter||{s:[],dran:-1}));else weg0(zeichne)}}
-  cw.appendChild(zl);cw.appendChild(zr);P.appendChild(cw);ZL=null};
+  tk.querySelector(".mxnn-kt").appendChild(el("small","",zahl+" von 5"));tk.appendChild(t5);tp.appendChild(tk);
+  if(H.dran){var d=btn("mxnn-dran",""),dm=el("span","");d.appendChild(el("i","",String(H.dran.i)));dm.appendChild(el("small","","Nächster Schritt auf deiner Klartraum-Leiter"));dm.appendChild(el("b","",H.dran.t));dm.appendChild(el("small","",H.dran.s));d.appendChild(dm);d.appendChild(el("span","mxnn-pl",H.dran.n+" von "+H.dran.z));
+   d.onclick=function(){geh("weg")};tp.appendChild(d)}
+  P.insertBefore(tp,cw);P.appendChild(cw);ZL=null};
 
  // Reiter „Meine Träume“
  var zListe=function(){if(!LB)return;LB.innerHTML="";if(!L.da){LB.appendChild(el("p","mxnn-lade","Lädt …"));return}
