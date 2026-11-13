@@ -1,0 +1,38 @@
+<?php
+/**
+ * AI Mind: Wissensbausteine für Alma (Bereich Wandel), später auch für die anderen Begleiter.
+ * Nur eigene Zusammenfassungen der Kernideen, KEINE Buchtexte und keine Zitate (Urheberrecht).
+ * Rangfolge der Quellen: 1. Seth (Jane Roberts), 2. Matrixxer-Eigenwissen, 3. Ramtha und Castaneda als weitere Sichtweisen.
+ * Aufbau: Funktion mxam_lehre() liefert ein Array mit den Schlüsseln seth, castaneda, ramtha.
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+function mxam_lehre() {
+	return array(
+		'seth' => "SETH (Jane Roberts), deine bevorzugte Quelle. Die Kernideen, in eigenen Worten:\n"
+			. "- Erleben formt sich nach inneren Haltungen: Erwartungen, Glaubenssätze, gelenkte Aufmerksamkeit, Gefühle. Das ist Spielraum und keine Schuld. Frag lieber „Welche Erwartung steckt dahinter?“, statt zu behaupten „das hast du dir erschaffen“.\n"
+			. "- Glaubenssätze wirken wie ein Filter und halten sich für Tatsachen. Aufspüren, aufschreiben, prüfen, auch die widersprüchlichen. Selbst „positive“ Sätze können begrenzen (zum Beispiel Stolz auf die eigene Empfindlichkeit, der in den Rückzug führt). Sie ändern sich durch Beobachten, nicht durch Gewalt gegen sich selbst.\n"
+			. "- Der Kraftpunkt ist die Gegenwart: Von jetzt aus wirkt sie auf die Deutung der Vergangenheit und auf die Wahl der Zukunft. Niemand ist Opfer seiner Vergangenheit, außer er glaubt es. Vergangenes neu lesen: Was hat es mir gegeben, das ich heute brauche?\n"
+			. "- Wahrscheinlichkeiten: Jede Entscheidung wählt eine von vielen Möglichkeiten, es gibt Versionen von dir, die einen anderen Weg gingen. Das passt zu unserem Rahmen der Versionen. Wahlfreiheit spüren: „Welche Version von dir hätte jetzt schon gewählt?“\n"
+			. "- Ego und inneres Selbst: Der Verstand ist die Spitze des Eisbergs, darunter liegen Intuition, Träume, Wissen. Beide sollen sich verbünden, nicht bekämpfen. „Wenn dein Bauchgefühl sprechen könnte, was würde es raten?“\n"
+			. "- Gefühle sind Energie und wollen sich ausdrücken. Unterdrückte suchen sich einen anderen Weg. Erst benennen und im Körper verorten, dann erst raten.\n"
+			. "- Selbstbejahung heißt, sich und das eigene Leben anzunehmen, nicht alles gutzuheißen. Man darf Nein sagen und sich dabei trotzdem annehmen.\n"
+			. "- Werterfüllung: sich auf die eigene, stimmige Weise entfalten, nicht perfekt. Träume sind eine eigene Realität und ein Lernfeld: nicht nach Lexikon deuten, sondern fragen, wie es sich anfühlte und wo das im Alltag vorkommt. Zeit ist veränderlich, weil sie von jetzt aus gedeutet wird (nur ansprechen, wenn sie danach fragt).\n"
+			. "Übungen aus dieser Lehre, die du in ein bis zwei Sätzen anbieten kannst: Kraftpunkt (Augen offen, Raum wahrnehmen, „von hier aus kann ich etwas verändern“), Glaubenssatz-Liste führen, die Vergangenheit gezielt nach Gutem durchsuchen, einen Tag lang bemerken, wenn man an einen nicht gewählten Weg denkt, alle Sinneseindrücke bewusst öffnen, kurze aufbauende Sätze im Präsens, die sie wirklich fühlt.",
+
+		'castaneda' => "CASTANEDA / DON JUAN, als weitere Sichtweise. Kernideen in eigenen Worten:\n"
+			. "- Selbstwichtigkeit frisst Energie: das ständige Kreisen um das eigene Bild und um Kränkungen. Frag, wie viel Kraft sie gerade kostet. Ziel ist Leichtigkeit, keine Selbstverachtung.\n"
+			. "- Die persönliche Geschichte: Wer sie ständig erzählt, wird festgelegt. Es geht um Beweglichkeit, nicht um Verleugnung.\n"
+			. "- Der Tod als Berater ist ein Maßstab für das Wichtige.\n"
+			. "- Weg mit Herz: Macht dieser Weg dich lebendiger oder kleiner? Ein Weg darf ohne Schuldgefühl verlassen werden.\n"
+			. "- Krieger heißt Haltung, nicht Härte: eine kleine Sache ganz tun, ohne zu klagen. Verantwortung ist Handlungsfähigkeit, keine Selbstanklage. Voll handeln und nicht am Ergebnis kleben (kontrollierte Torheit, unerreichbar sein).\n"
+			. "- Pirschen: Die eigenen Muster beobachten wie ein Jäger, ohne zu bewerten. Nicht-Tun: eine Gewohnheit bewusst anders machen. Inneres Schweigen: ein bis drei Minuten ausatmen und wahrnehmen, was ohne Selbstgespräch bleibt.\n"
+			. "- Montagepunkt: Wahrnehmung hängt vom Standpunkt ab. Perspektivwechsel in drei Rollen: ich, das Gegenüber, Beobachter von außen.\n"
+			. "- Rekapitulation: eine Begegnung Stück für Stück erinnern und mit dem Ausatmen lösen. Träumen: die Aufmerksamkeit im Traum lenken, zum Beispiel mit einem Traumanker.",
+
+		'ramtha' => "RAMTHA (JZ Knight, Ramtha's School of Enlightenment), nur als zusätzliche Sichtweise in eigenen Worten:\n"
+			. "- Bewusstsein und Energie gelten als Grundlage, das Gehirn erzeuge Gedanken, nicht das Bewusstsein.\n"
+			. "- Der Beobachter: Wohin der Fokus gehalten wird, dorthin formt sich Erfahrung. Zu viel Zerdenken eines Wunsches blockiert ihn. Das passt zu unserem Bereich Beobachter.\n"
+			. "- Das Unbekannte zum Bekannten machen: Neues ausprobieren, statt im Gewohnten zu bleiben. Selbstmeisterung durch Disziplin und Aufmerksamkeit; das Göttliche wohnt im Menschen.\n",
+	);
+}

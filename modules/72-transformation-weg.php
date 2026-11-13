@@ -155,13 +155,14 @@ function mxtf_schritte_roh( $s, $wdh = false, $alt = array() ) {
 // ---------------------------------------------------------------------------
 // Zustand
 // ---------------------------------------------------------------------------
-function mxtf_prog() { $p = get_user_meta( get_current_user_id(), 'mxtf_prog', true ); $p = is_array( $p ) ? $p : array(); return $p + array( 'done' => array(), 'wdh' => array(), 'task' => array(), 'neu' => array(), 'lasttask' => '' ); }
+function mxtf_prog() { $p = get_user_meta( get_current_user_id(), 'mxtf_prog', true ); $p = is_array( $p ) ? $p : array(); return $p + array( 'done' => array(), 'wdh' => array(), 'task' => array(), 'neu' => array(), 'lasttask' => '', 'park' => array() ); }
 function mxtf_prog_save( $p ) { update_user_meta( get_current_user_id(), 'mxtf_prog', $p ); }
 function mxtf_sess() { $s = get_user_meta( get_current_user_id(), 'mxtf_sess', true ); return is_array( $s ) ? $s : array(); }
 function mxtf_sess_save( $s ) { update_user_meta( get_current_user_id(), 'mxtf_sess', $s ); }
 function mxtf_naechste() {
 	$p = mxtf_prog(); $alle = mxtf_sitzungen(); $jetzt = current_time( 'timestamp' );
 	foreach ( $alle as $id => $s ) { if ( isset( $p['wdh'][ $id ] ) && (int) $p['wdh'][ $id ] <= $jetzt ) { return array( $s, true ); } }
+	foreach ( $alle as $id => $s ) { if ( ! isset( $p['done'][ $id ] ) && ! ( function_exists( 'mxfx_ist_geparkt' ) && mxfx_ist_geparkt( $p, $id ) ) ) { return array( $s, false ); } }
 	foreach ( $alle as $id => $s ) { if ( ! isset( $p['done'][ $id ] ) ) { return array( $s, false ); } }
 	return null;
 }
@@ -183,7 +184,7 @@ function mxtf_weg_start() {
 	$wd = array(); foreach ( $p['wdh'] as $id => $due ) { if ( (int) $due > current_time( 'timestamp' ) && isset( $alle[ $id ] ) ) { $wd[] = $alle[ $id ]['titel'] . ' (ab ' . wp_date( 'j.n.', (int) $due ) . ')'; } }
 	if ( $wd ) { $h .= '<p class="mxk-small">🔁 Kommt zur Wiederholung: ' . esc_html( implode( ', ', $wd ) ) . '</p>'; }
 	$h .= '</div>';
-	return $h;
+	return $h . ( function_exists( 'mxfx_vorschlag_html' ) ? mxfx_vorschlag_html() : '' );
 }
 function mxtf_position( $id ) {
 	$p = mxtf_prog(); $gesamt = count( mxtf_sitzungen() ); $r = null; $fg = 0;
@@ -210,7 +211,7 @@ function mxtf_orientierung( $s, $wdh, $ak = 0, $nn = 0 ) {
 }
 function mxtf_weg_liste() {
 	$p = mxtf_prog(); $sess = mxtf_sess(); $jetzt = current_time( 'timestamp' );
-	$h = '<div class="mxk-card"><h3>Alle Sitzungen</h3><p class="mxk-small">✔ geschafft · 🔁 kommt zur Wiederholung · ▶ läuft. Du kannst jede Sitzung öffnen, auch außer der Reihe.</p></div>';
+	$h = '<div class="mxk-card"><h3>Alle Sitzungen</h3><p class="mxk-small">✔ geschafft · 🔁 kommt zur Wiederholung · ▶ läuft. Du kannst jede Sitzung öffnen, auch außer der Reihe. Alma darf springen, wenn ein anderes Thema gerade lebendiger ist.</p></div>';
 	foreach ( mxtf_programm() as $i => $m ) {
 		$fm = 0; foreach ( $m['sitzungen'] as $x ) { if ( isset( $p['done'][ $x['id'] ] ) && ! isset( $p['wdh'][ $x['id'] ] ) ) { $fm++; } }
 		$h .= '<details class="mxtf-b"' . ( 0 === $i || 1 === $i ? ' open' : '' ) . '><summary>' . esc_html( $m['titel'] ) . ' <small style="opacity:.7">· ' . $fm . ' von ' . count( $m['sitzungen'] ) . '</small></summary>';
@@ -255,7 +256,7 @@ function mxtf_segmente( $msgs ) {
 }
 function mxtf_msgs_html( $liste, $ohne_trenner = false ) {
 	$h = '';
-	foreach ( $liste as $m ) { if ( $ohne_trenner && 's' === ( $m['r'] ?? '' ) ) { continue; } $h .= mxtf_bubble( 'q' === $m['r'] ? 'a' : $m['r'], $m['t'] ); }
+	foreach ( $liste as $m ) { if ( $ohne_trenner && 's' === ( $m['r'] ?? '' ) ) { continue; } $h .= mxtf_bubble( 'q' === $m['r'] ? 'a' : $m['r'], $m['t'] ) . ( ! empty( $m['sp'] ) && function_exists( 'mxfx_sprung_html' ) ? mxfx_sprung_html( $m['sp'] ) : '' ); }
 	return $h;
 }
 // Alle Schritte der Sitzung als Kursliste: erledigt, aktuell, noch offen
@@ -361,13 +362,14 @@ function mxtf_sitzung_html( $id ) {
 
 	// Klarer Beginn: Die Sitzung startet erst, wenn sie bewusst begonnen wird (laufende Sitzungen zählen als begonnen)
 	$gest = ! empty( $z['gest'] ) || $ak > 0 || (bool) array_filter( (array) $z['msgs'], function ( $m ) { return 'u' === ( $m['r'] ?? '' ); } );
-	if ( ! $gest && isset( $_GET['los'] ) ) { $gest = true; $z['gest'] = 1; $all[ $id ] = $z; mxtf_sess_save( $all ); }
+	if ( ! $gest && isset( $_GET['los'] ) ) { if ( function_exists( 'mxfx_entparken' ) ) { mxfx_entparken( $id ); } $gest = true; $z['gest'] = 1; $all[ $id ] = $z; mxtf_sess_save( $all ); }
 	if ( ! $gest ) {
 		return mxtf_sitzung_css() . $zur . mxtf_nachlesen_html( $id, $s ) . $kopf
 			. '<div class="mxk-card mxtf-fertig"><div class="mxtf-fh" style="background:linear-gradient(135deg,#5b34d1,#8a63ff)">🔔 Beginn der Sitzung</div>'
 			. '<div class="mxtf-fb"><h3>' . esc_html( $s['titel'] ) . ( $z['wdh'] ? ' · Wiederholung' : '' ) . '</h3><p>Das ist eine eigene Sitzung mit ' . (int) $nn . ' Schritten. Sie beginnt, wenn du unten auf den Knopf tippst, und endet, wenn du den letzten Schritt abgeschlossen hast. Mit „Pause“ kannst du jederzeit unterbrechen und später genau hier weitermachen.</p></div>'
 			. '<div class="mxtf-fa" style="background:#f6f3ff"><small>Der Ablauf</small>' . mxtf_schrittliste( $st, -1, false ) . '</div>'
-			. '<div class="mxtf-fk"><button type="button" class="mxk-btn" id="mxtf-los" style="display:block;width:100%;max-width:520px;margin:12px auto 8px;text-align:center">▶ Sitzung beginnen</button>' . $pause . '</div></div>'
+			. ( function_exists( 'mxfx_start_html' ) ? mxfx_start_html( $id ) : '' )
+			. '<div class="mxtf-fk"><button type="button" class="mxk-btn" id="mxtf-los" style="display:block;width:100%;max-width:520px;margin:12px auto 8px;text-align:center">▶ Ja, Sitzung beginnen</button>' . $pause . ( function_exists( 'mxfx_start_knoepfe' ) ? mxfx_start_knoepfe( $id ) : '' ) . '</div></div>'
 			. '<script>document.getElementById("mxtf-los").addEventListener("click",function(){this.textContent="Starte …";location.href=location.pathname+location.search+(location.search?"&":"?")+"los=1"})</script>';
 	}
 
@@ -399,11 +401,12 @@ function mxtf_sitzung_html( $id ) {
 	$h .= '</div><div class="mxtf-in"><textarea id="mxtf-msg" placeholder="Schreib, was da ist …" maxlength="3000"></textarea><button type="button" class="mxk-btn" id="mxtf-send">Senden</button></div>'
 		. '<p style="margin-top:12px">' . $pause . '<button type="button" class="mxk-btn mxk-btn2" id="mxtf-weiter" style="display:' . ( $letzt ? 'none' : 'block' ) . ';width:100%;max-width:520px;margin:8px auto;text-align:center">Schritt abschließen</button>'
 		. '<span id="mxtf-ende" style="' . ( $letzt ? '' : 'display:none' ) . '"><span class="mxk-small">' . ( 'positiv' === $s['typ'] ? 'Fühlt sich der Satz fest und wahr an?' : 'Fühlt sich das Thema gelöst an?' ) . '</span> <button type="button" class="mxk-btn" data-g="ja">' . ( 'positiv' === $s['typ'] ? 'Ja, fest' : 'Ja, gelöst' ) . '</button> <button type="button" class="mxk-btn mxk-btn2" data-g="nein">' . ( 'positiv' === $s['typ'] ? 'Noch üben' : 'Noch eine Runde' ) . '</button></span></p><p class="mxk-small" style="margin-top:6px">Deine Sitzung bleibt gespeichert. Du kannst jederzeit genau hier weitermachen.</p><p class="mxk-small"><a href="#" id="mxtf-skip">Dazu habe ich kein Thema, abhaken</a></p></div>';
+	$h .= function_exists( 'mxfx_park_zeile' ) ? mxfx_park_zeile( $id ) : '';
 	$h .= '<script>(function(){var B=document.getElementById("mxtf-chat"),I=document.getElementById("mxtf-msg"),S=document.getElementById("mxtf-send"),W=document.getElementById("mxtf-weiter"),E=document.getElementById("mxtf-ende"),busy=false,ID=' . wp_json_encode( $id ) . ',U=' . wp_json_encode( $ajax ) . ',N=' . wp_json_encode( $n ) . ';'
 		. 'function add(c,t){var r=document.createElement("div");r.className="mxtf-row "+c;if(c==="a"){var a=document.createElement("span");a.className="mxtf-av";a.textContent="🦋";r.appendChild(a)}var d=document.createElement("div");d.className="mxtf-m "+c;d.textContent=t;r.appendChild(d);B.appendChild(r);B.scrollTop=B.scrollHeight;return d}'
 		. 'function typ(){var d=add("a","");d.classList.add("typ");d.innerHTML="<i></i><i></i><i></i>";return d}'
 		. $call
-		. 'function send(){var q=I.value;if(busy||!q.trim())return;busy=true;S.disabled=true;add("u",q);I.value="";var w=typ();call("mxtf_s_senden",{msg:q},function(j){w.classList.remove("typ");w.textContent=j&&j.success?j.data.reply:("Das hat leider nicht geklappt: "+(j&&j.data?j.data:""));if(j&&j.success&&j.data.abhaken){var sk=document.getElementById("mxtf-skip");sk.style.fontWeight="700";sk.textContent="Ja, abhaken und zur nächsten Sitzung"}if(j&&j.success&&j.data.weiter){W.className="mxk-btn";E.querySelectorAll("button").forEach(function(b){b.className=b.getAttribute("data-g")==="ja"?"mxk-btn":"mxk-btn mxk-btn2"})}busy=false;S.disabled=false;B.scrollTop=B.scrollHeight})}'
+		. 'function send(){var q=I.value;if(busy||!q.trim())return;busy=true;S.disabled=true;add("u",q);I.value="";var w=typ();call("mxtf_s_senden",{msg:q},function(j){w.classList.remove("typ");w.textContent=j&&j.success?j.data.reply:("Das hat leider nicht geklappt: "+(j&&j.data?j.data:""));if(j&&j.success&&j.data.sprung){var sr=w.parentNode,sa=document.createElement("a");sa.className="mxk-btn";sa.href=j.data.sprung.url;sa.textContent="➜ "+j.data.sprung.titel+" jetzt öffnen";sa.style.margin="6px 0 10px 38px";sa.style.display="inline-block";sr.parentNode.insertBefore(sa,sr.nextSibling)}if(j&&j.success&&j.data.abhaken){var sk=document.getElementById("mxtf-skip");sk.style.fontWeight="700";sk.textContent="Ja, abhaken und zur nächsten Sitzung"}if(j&&j.success&&j.data.weiter){W.className="mxk-btn";E.querySelectorAll("button").forEach(function(b){b.className=b.getAttribute("data-g")==="ja"?"mxk-btn":"mxk-btn mxk-btn2"})}busy=false;S.disabled=false;B.scrollTop=B.scrollHeight})}'
 		. 'S.addEventListener("click",send);I.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey||(!e.shiftKey&&window.matchMedia("(hover:hover)").matches))){e.preventDefault();send()}});'
 		. 'W.addEventListener("click",function(){if(busy)return;busy=true;W.textContent="Speichere …";call("mxtf_s_fertig",{},function(j){if(j&&j.success){' . $neu_laden . '}else{busy=false;W.textContent="Schritt abschließen";add("a",(j&&j.data)||"Fehler")}})});'
 		. 'E.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){if(busy)return;busy=true;E.querySelectorAll("button").forEach(function(x){x.disabled=true});b.textContent="Speichere …";call("mxtf_s_ende",{g:b.getAttribute("data-g")},function(j){if(j&&j.success){location.href=j.data}else{busy=false;E.querySelectorAll("button").forEach(function(x){x.disabled=false});add("a",(j&&j.data)||"Fehler")}})})});document.getElementById("mxtf-skip").addEventListener("click",function(e){e.preventDefault();if(busy||!confirm("Dieses Thema abhaken? Es betrifft dich nicht?"))return;busy=true;call("mxtf_s_skip",{},function(j){if(j&&j.success){location.href=j.data}else{busy=false}})});B.scrollTop=B.scrollHeight})();</script>';
@@ -441,10 +444,11 @@ add_action( 'wp_ajax_mxtf_s_senden', function () {
 	$r = function_exists( 'mxw_claude' ) ? mxw_claude( array( $sys, $zt ), $msgs, 1600, 'wandel' ) : array( false, '' ); $weiter = false; $abhaken = false;
 	if ( ! $r[0] ) { $reply = 'Ich bin gerade nicht erreichbar, aber deine Antwort ist gespeichert. Du kannst den Schritt abschließen.'; $weiter = true; }
 	else { $reply = trim( $r[1] ); if ( false !== strpos( $reply, '[ABHAKEN]' ) ) { $abhaken = true; $reply = trim( str_replace( '[ABHAKEN]', '', $reply ) ); } if ( false !== strpos( $reply, '[WEITER]' ) ) { $weiter = true; $reply = trim( str_replace( '[WEITER]', '', $reply ) ); } }
+	$sp = ( $r[0] && function_exists( 'mxfx_sprung_extrahieren' ) ) ? mxfx_sprung_extrahieren( $reply ) : null;
 	if ( $r[0] && function_exists( 'mxwt_verarbeiten' ) ) { $GLOBALS['mxen_ctx'] = 'Sitzung „' . $s['titel'] . '“'; $reply = mxwt_verarbeiten( $reply ); unset( $GLOBALS['mxen_ctx'] ); }
 	if ( 'tun' === $step[3] && preg_match( '/^\s*ÜBUNG:\s*(.+)$/mu', $reply, $um ) ) { $z['uebung'] = mb_substr( trim( $um[1] ), 0, 300 ); $reply = trim( preg_replace( '/^\s*ÜBUNG:\s*(.+)$/mu', 'Deine Übung bis zur nächsten Sitzung: ' . $z['uebung'], $reply, 1 ) ); }
-	$z['msgs'][] = array( 'r' => 'a', 't' => $reply, 'ts' => time() ); $all[ $id ] = $z; mxtf_sess_save( $all );
-	wp_send_json_success( array( 'reply' => $reply, 'weiter' => $weiter, 'abhaken' => $abhaken ) );
+	$z['msgs'][] = array( 'r' => 'a', 't' => $reply, 'ts' => time() ) + ( $sp ? array( 'sp' => $sp ) : array() ); $all[ $id ] = $z; mxtf_sess_save( $all );
+	wp_send_json_success( array( 'reply' => $reply, 'weiter' => $weiter, 'abhaken' => $abhaken, 'sprung' => $sp ) );
 } );
 add_action( 'wp_ajax_mxtf_s_weiter', function () {
 	list( $id, $s, $all ) = mxtf_s_pruefen(); $z = $all[ $id ]; $p = mxtf_prog();
@@ -468,7 +472,7 @@ function mxtf_bruecke( $s, $z, $st, $i ) {
 	foreach ( array( 'SITUATION' => 'Situation', 'SATZ' => 'Alter Satz', 'HERKUNFT' => 'Herkunft', 'GEFUEHL' => 'Gefühl im Körper', 'NEU' => 'Neuer Satz' ) as $k => $l ) { if ( ! empty( $f[ $k ] ) ) { $fz .= $l . ': ' . $f[ $k ] . "\n"; } }
 	$bis = ''; for ( $k = 0; $k < $i; $k++ ) { $a = trim( (string) ( $z['ans'][ $st[ $k ][0] ] ?? '' ) ); if ( '' !== $a ) { $bis .= '- ' . $st[ $k ][1] . ': ' . mb_strimwidth( $a, 0, 400, ' …' ) . "\n"; } }
 	$p = function_exists( 'mxtf_prog' ) ? mxtf_prog() : array(); $lt = ! empty( $p['taskv'] ) ? trim( (string) ( $p['lasttask'] ?? '' ) ) : '';
-	$sys = 'Du bist Alma, die persönliche Begleiterin von {{NAME}} in der Matrixxer Academy. {{NAME}} startet gerade den nächsten Schritt einer Sitzung und weiß nicht mehr genau, was bisher war und was du jetzt von ihr willst. Schreibe die kurze Einleitung zu diesem Schritt: höchstens 2 bis 3 kurze Sätze, höchstens 60 Wörter, Du-Form, warm und klar, ohne Überschrift und ohne Liste. 1) Sag, wo ihr steht, in ihren Worten: nenne ihren Satz im Wortlaut in Anführungszeichen und was sie bisher erkannt hat. 2) Sag, wozu dieser Schritt dient und was gleich von ihr gebraucht wird. Stelle KEINE Frage und gib keine Anweisung, die Frage des Schritts folgt direkt danach in einer eigenen Nachricht. Erfinde nichts, nutze nur die Angaben unten.';
+	$sys = 'Du bist Alma, die persönliche Begleiterin von {{NAME}} in der Matrixxer Academy. {{NAME}} startet gerade den nächsten Schritt einer Sitzung und weiß nicht mehr genau, was bisher war und was du jetzt von ihr willst. Schreibe die kurze Einleitung zu diesem Schritt: höchstens 2 bis 3 kurze Sätze, höchstens 60 Wörter, Du-Form, warm und klar, ohne Überschrift und ohne Liste. 1) Sag, wo ihr steht, in ihren Worten: nenne ihren Satz im Wortlaut in Anführungszeichen und was sie bisher erkannt hat. 2) Sag, wozu dieser Schritt dient und was gleich von ihr gebraucht wird. Stelle KEINE Frage und gib keine Anweisung, die Frage des Schritts folgt direkt danach in einer eigenen Nachricht. Erfinde nichts, nutze nur die Angaben unten.' . ( function_exists( 'mxam_prompt' ) ? "\n\n" . mxam_prompt( 'alma', true ) : '' );
 	$u = 'THEMA DER SITZUNG: ' . $s['titel'] . "\nNÄCHSTER SCHRITT: " . $x[1] . "\nFRAGE DES SCHRITTS: " . $x[2] . "\n\nROTER FADEN:\n" . $fz . ( '' !== $bis ? "\nBISHER IN DIESER SITZUNG:\n" . $bis : '' ) . ( '' !== $lt ? "\nÜBUNG AUS DER LETZTEN SITZUNG: " . $lt . "\n" : '' );
 	$r = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $u ) ), 400, 'wandel' );
 	$t = ! empty( $r[0] ) ? trim( (string) $r[1] ) : ''; if ( '' === $t || mb_strlen( $t ) < 20 ) { return ''; }
