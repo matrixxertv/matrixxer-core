@@ -276,7 +276,7 @@ function mxbn_html() {
 function mxbn_alt_leiste() { return '<p class="mxci-zur" style="margin:0 0 10px"><a href="' . esc_url( mxbn_url() ) . '" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0;font-weight:700;font-size:14px;text-decoration:none">‹ Beobachter</a></p>'; }
 
 // Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
-function mxbn_klicks() { return array( 'mxbn-ak', 'mxbn-akm', 'mxbn-ar', 'mxbn-buch', 'mxbn-chip', 'mxbn-fc', 'mxbn-gh', 'mxbn-kl', 'mxbn-kn', 'mxbn-lk', 'mxbn-mehr', 'mxbn-opt', 'mxbn-pr', 'mxbn-rot', 'mxbn-sw', 'mxbn-ut', 'mxbn-weg', 'mxbn-x', 'mxbn-z' ); }
+function mxbn_klicks() { return array( 'mxbn-ak', 'mxbn-akm', 'mxbn-ar', 'mxbn-buch', 'mxbn-chip', 'mxbn-fc', 'mxbn-gh', 'mxbn-hk', 'mxbn-kk', 'mxbn-kl', 'mxbn-kn', 'mxbn-lk', 'mxbn-mehr', 'mxbn-opt', 'mxbn-pr', 'mxbn-rot', 'mxbn-sw', 'mxbn-ut', 'mxbn-weg', 'mxbn-x', 'mxbn-z' ); }
 function mxbn_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
@@ -348,7 +348,7 @@ html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 .mxbn-u7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mxbn .mxbn-ut{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0;border:0;background:transparent;color:#6a6585;font-size:11.5px;font-weight:700;cursor:pointer}
 .mxbn-ut i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;max-width:100%;border-radius:50%;border:2px solid #cdbfff;background:#fff;font-style:normal;font-size:13px;font-weight:800;color:#4b2fd0}.mxbn-ut.on i{border-color:#1a9a4a;background:#1a9a4a;color:#fff}.mxbn-ut.h i{box-shadow:0 0 0 3px rgba(124,77,255,.25)}.mxbn .mxbn-ut:disabled{opacity:.45;cursor:default}
 .mxbn .mxbn-kl{margin:12px 0 0;padding:0;border:0;background:transparent;color:#4b2fd0;font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer}
-.mxbn-sh .mxbn-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}.mxbn-g2+.mxbn-g2{margin-top:10px}
+.mxbn-sh .mxbn-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}.mxbn-g2+.mxbn-g2{margin-top:10px}.mxbn .mxbn-hero{margin:0 0 10px}.mxbn .mxbn-hk{min-height:104px;justify-content:center;gap:3px;border:2px solid var(--hc);background:#fff;background:color-mix(in srgb,var(--hc) 12%,#fff);border-top-width:8px}.mxbn .mxbn-hk b{font-size:19px;line-height:1.2}.mxbn .mxbn-hk small{font-size:12.5px;font-weight:700;color:#4a4270}.mxbn .mxbn-hk small.mxbn-hs{color:var(--hc);filter:brightness(.7)}.mxbn .mxbn-hk.ha{--hc:#7c4dff}.mxbn .mxbn-hk.ha.beob{--hc:#2e9e5b}.mxbn .mxbn-hk.hr{--hc:#0e9aa7}.mxbn .mxbn-k3{margin:0 0 12px}.mxbn .mxbn-kk{min-height:56px;padding:8px 10px;font-size:13px;gap:1px;border-radius:14px}.mxbn .mxbn-kk small{font-size:11.5px}
 .mxbn-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxbn-ts.on{opacity:1;transform:translate(-50%,0)}.mxbn-ts.bad{background:#b4234a;border-radius:16px}
 CSS;
@@ -493,8 +493,15 @@ function mxbn_js() {
 
  // Reiter „Jetzt“
  var jetzt=function(){var am=jetztAm(),e=J.e||[],st=J.start;
-  var s=el("div","mxbn-steuer"+(am&&beob(am.w)?" beob":"")),sx=el("span","");s.appendChild(el("i","",am?ikon(am.w):"?"));sx.appendChild(el("small","",am?"Am Steuer":"Heute"));sx.appendChild(el("b","",am?nm(am.w):"Wer ist am Steuer?"));
-  sx.appendChild(el("span","",am?"seit "+am.z+" Uhr · "+(e.length===1?"1 Wechsel":e.length+" Wechsel")+" heute":"Tippe unten deinen Start-Aspekt an."));s.appendChild(sx);P.appendChild(s);
+  // Oben gleichwertig: Aspektwechsel und Reality Switch als zwei gleich große Kacheln, darunter die kleinen Werkzeuge
+  var hero=el("div","mxbn-g2 mxbn-hero"),ha=btn("mxbn-kn mxbn-hk ha"+(am&&beob(am.w)?" beob":""),""),hr=btn("mxbn-kn mxbn-hk hr","");
+  ha.appendChild(el("small","",am?"🎭 Am Steuer":"🎭 Aspekt"));ha.appendChild(el("b","",am?ikon(am.w)+" "+nm(am.w):"Wer ist am Steuer?"));ha.appendChild(el("small","mxbn-hs",am?(e.length===1?"1 Wechsel heute · + wechseln":e.length+" Wechsel heute · + wechseln"):"+ Start-Aspekt wählen"));
+  ha.onclick=function(){try{gk.scrollIntoView({block:"start",behavior:"smooth"})}catch(z){}};
+  hr.appendChild(el("small","","🔀 Reality Switch"));hr.appendChild(el("b","",J.rs?J.rs+" heute":"noch keiner"));hr.appendChild(el("small","mxbn-hs","+ notieren"));hr.onclick=function(){sprung("s")};
+  hero.appendChild(ha);hero.appendChild(hr);P.appendChild(hero);
+  var k3=el("div","mxbn-g3 mxbn-k3"),trn0=e.filter(function(x){return x.tr}).length,pl0=(J.plan||[]).length;
+  [["✨ Traumzeichen",J.tz?J.tz+" heute":"+ notieren",function(){sprung("t")},1],["⚡ Trigger",trn0?trn0+" heute":"+ festhalten",triggerNeu,C.trigok],["🎯 Bewusst wählen",pl0?pl0+" heute":"+ wählen",schicken,1]].forEach(function(q){if(!q[3])return;var b=btn("mxbn-kn mxbn-kk","");b.appendChild(document.createTextNode(q[0]));b.appendChild(el("small","",q[1]));b.onclick=q[2];k3.appendChild(b)});
+  if(k3.children.length<3)k3.style.gridTemplateColumns="repeat("+k3.children.length+",minmax(0,1fr))";P.appendChild(k3);
   if(nach){var ne=null;e.forEach(function(x){if(x.id===nach)ne=x});if(ne){var nk=el("div","mxbn-nach");nk.appendChild(el("p","ok","✓ Gezählt: "+nm(ne.w)+" · "+ne.z+" Uhr"));
     if(!ne.bl){nk.appendChild(el("p","mxbn-frage","Wann hast du es bemerkt?"));nk.appendChild(luecke(ne,zeichne))}
     var md=btn("mxbn-gh","Mehr dazu");md.style.cssText="margin-top:10px;width:100%";md.onclick=function(){detail(ne)};nk.appendChild(md);P.appendChild(nk)}}
@@ -516,8 +523,6 @@ function mxbn_js() {
    e.forEach(function(x){var r=btn("mxbn-z","");r.appendChild(el("span","zt",x.z));r.appendChild(el("b","",(x.tr||x.art==="ausgeloest"?"⚡ ":"")+ikon(x.w)+" "+nm(x.w)));r.appendChild(el("span","mxbn-pl "+(x.bl||"leer"),x.bl?C.lu[x.bl]:"Wann bemerkt?"));r.onclick=function(){detail(x)};li.appendChild(r)});
    bk.appendChild(li);P.appendChild(bk)}
   var plan=J.plan||[];if(plan.length){var pk=karte("Heute bewusst gewählt",""),pl=el("div","mxbn-liste");pl.style.marginTop="0";plan.forEach(function(x){var r=btn("mxbn-z","");r.appendChild(el("span","zt",x.z));r.appendChild(el("b","",x.sit+" → "+kurz(x.w)));r.appendChild(el("span","mxbn-pl "+(x.erg==="ja"?"davor":(x.erg==="teils"?"mitten":(x.erg?"":"leer"))),x.erg?C.erg[x.erg]:"Wie war es?"));r.onclick=function(){schickBlatt(x)};pl.appendChild(r)});pk.appendChild(pl);P.appendChild(pk)}
-  var kn=el("div","mxbn-g2");[["s","🔀 Reality Switch",J.rs],["t","✨ Traumzeichen",J.tz]].forEach(function(a){var b=btn("mxbn-kn","");b.appendChild(document.createTextNode(a[1]));b.appendChild(el("small","",a[2]?a[2]+" heute · + notieren":"+ notieren"));b.onclick=function(){sprung(a[0])};kn.appendChild(b)});P.appendChild(kn);
-  var kn2=el("div","mxbn-g2"),trn=e.filter(function(x){return x.tr}).length;[["⚡ Trigger",trn?trn+" heute · + festhalten":"+ festhalten",triggerNeu,C.trigok],["🎯 Bewusst wählen",plan.length?plan.length+" heute · + wählen":"Wen schicke ich rein?",schicken,1]].forEach(function(a){if(!a[3])return;var b=btn("mxbn-kn","");b.appendChild(document.createTextNode(a[0]));b.appendChild(el("small","",a[1]));b.onclick=a[2];kn2.appendChild(b)});P.appendChild(kn2);
   var ue=J.ue;if(ue){var uk=karte("Übung der Woche",ue.n+" von 7"),ub=el("div","mxbn-ue"),u7=el("div","mxbn-u7");uk.style.marginTop="12px";ub.appendChild(el("b","",ue.titel));ub.appendChild(el("p","",ue.text));
    (ue.tage||[]).forEach(function(t){var b=btn("mxbn-ut"+(t.an?" on":"")+(t.heute?" h":""),"");b.appendChild(el("i","",t.an?"✓":t.l));b.setAttribute("aria-label",t.l);b.disabled=!!t.zu;b.setAttribute("data-d",t.d);b.onclick=function(){sav({o:"ue",d:t.d},function(f){if(!f)zeichne()},1)};u7.appendChild(b)});ub.appendChild(u7);
    var an=btn("mxbn-kl","Andere Übung");an.onclick=function(){sav({o:"uenext"},function(f){if(!f)zeichne()},1)};ub.appendChild(an);uk.appendChild(ub);P.appendChild(uk)}};
