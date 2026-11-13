@@ -208,10 +208,25 @@ function mxln_bt_werte( $x ) {
 	} }
 	return $o;
 }
+// Alle Infos des bisherigen Zyklus-Reiters: Wo bist du, Mondphase, Hormone, Träume, Tipps, Berechnung (Text kommt fertig und geprüft aus dem Tagebuch-Modul)
+function mxln_zyklus_info( $d, $s ) {
+	$o = array(); if ( ! function_exists( 'mxtb_phase' ) ) { return $o; }
+	$ph = mxtb_phase( $d, $s ); $info = function_exists( 'mxtb_phase_info' ) ? mxtb_phase_info() : array(); $pn = function_exists( 'mxtb_phasen' ) ? mxtb_phasen() : array(); $i = $ph ? ( $info[ $ph['phase'] ] ?? null ) : null;
+	if ( $ph ) { $o[] = array( '🌙 Wo bist du gerade?', '<p><b>Zyklustag ' . (int) $ph['tag'] . ' · ' . esc_html( mxtb_phase_fach()[ $ph['phase'] ] ?? '' ) . '</b> (' . esc_html( $pn[ $ph['phase'] ] ?? '' ) . ')</p><p>' . mxtb_zyklus_text( $ph ) . '</p><p><b>Heute:</b> ' . esc_html( mxtb_phase_trend( $ph ) ) . '</p>' ); }
+	else { $o[] = array( '🌙 Wo bist du gerade?', '<p>Trag oben den ersten Tag deiner Periode ein, dann erscheinen Zyklustag, Phase und Anregungen.</p>' ); }
+	if ( function_exists( 'mxtb_mond_inner' ) ) { $m = mxtb_mond_inner( $d ); if ( '' !== $m ) { $o[] = array( '🌙 Mondphase', $m ); } }
+	if ( $ph && $i ) {
+		$o[] = array( '🧬 Hormone und Gefühl', '<p><b>Hormone:</b> ' . esc_html( $i[0] ) . '</p><p><b>So fühlt es sich oft an:</b> ' . esc_html( $i[1] ) . '</p><p><b>Typische Merkmale:</b> ' . esc_html( $i[2] ) . '</p>' );
+		if ( function_exists( 'mxtb_phase_traum' ) ) { $o[] = array( '💭 Träume in dieser Phase', '<p>' . esc_html( mxtb_phase_traum()[ $ph['phase'] ] ?? '' ) . '</p>' . ( function_exists( 'mxtb_traum_phase_eigen' ) ? mxtb_traum_phase_eigen( $ph['phase'] ) : '' ) ); }
+		if ( function_exists( 'mxtb_tipps_html' ) ) { $o[] = array( '💡 Tipps', mxtb_tipps_html( $ph ) ); }
+	}
+	if ( $ph && function_exists( 'mxtb_zyklus_kurz' ) && function_exists( 'mxtb_zyklus_basis' ) ) { $o[] = array( 'ⓘ Zur Berechnung', '<p>' . mxtb_zyklus_kurz( $ph ) . '<br>' . esc_html( mxtb_zyklus_basis( $ph ) ) . '. Je mehr Perioden und Eisprünge du einträgst, desto genauer wird die Zykluslänge berechnet. Das sind allgemeine Erfahrungswerte, jeder Körper ist anders.</p>' ); }
+	return $o;
+}
 // Zyklus: Phase als kurzer Text, dazu die vier Schalter für den Tag
 function mxln_bt_zyklus( $tag ) {
 	if ( ! function_exists( 'mxtb_ein' ) || ! mxtb_ein( 'zyklus' ) ) { return null; } $s = mxtb_set(); $ph = function_exists( 'mxtb_phase' ) ? mxtb_phase( $tag, $s ) : null;
-	return array( 'txt' => $ph && function_exists( 'mxtb_zyklus_text' ) ? wp_kses( mxtb_zyklus_text( $ph ), array( 'b' => array(), 'br' => array() ) ) : '', 'kurz' => mxln_zyklus( $tag ),
+	return array( 'inf' => mxln_zyklus_info( $tag, $s ), 'txt' => $ph && function_exists( 'mxtb_zyklus_text' ) ? wp_kses( mxtb_zyklus_text( $ph ), array( 'b' => array(), 'br' => array() ) ) : '', 'kurz' => mxln_zyklus( $tag ),
 		'start' => in_array( $tag, $s['zyk'], true ) ? 1 : 0, 'ende' => in_array( $tag, $s['pe'], true ) ? 1 : 0, 'ov' => in_array( $tag, $s['ov'], true ) ? 1 : 0, 'in' => in_array( $tag, $s['in'], true ) ? 1 : 0 );
 }
 function mxln_bt_zyk_save( $tag ) {
@@ -531,13 +546,13 @@ function mxln_css() {
 .mxln-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxln-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mxln .mxln-opt,.mxln-sh .mxln-opt{min-height:48px;padding:6px 8px;border-radius:14px;border:2px solid #cdbfff;background:#fff;color:#14112b;font-size:14.5px;font-weight:700;cursor:pointer}.mxln .mxln-opt.on,.mxln-sh .mxln-opt.on{background:#7c4dff;border-color:#7c4dff;color:#fff}
 .mxln .mxln-opt.da:not(.on){border-color:#7fcf98;background:#e8f7ec}
-.mxln .mxln-gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.mxln .mxln-gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:12px 0 0}
 .mxln .mxln-gk,.mxln-sh .mxln-gk{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-height:54px;margin:0;padding:8px 12px;border:2px solid #d9cffa;border-radius:16px;background:#fff;color:#14112b;font-size:14.5px;font-weight:800;line-height:1.2;text-align:left;cursor:pointer}
 .mxln .mxln-gk.on,.mxln-sh .mxln-gk.on{border-color:#7c4dff;background:#efe9ff}
 .mxln-gi{flex:none;font-size:22px;line-height:1}.mxln-gn{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .mxln .mxln-gk em,.mxln-sh .mxln-gk em{flex:none;min-width:22px;padding:1px 7px;border-radius:999px;background:#7c4dff;color:#fff;font-size:12.5px;font-style:normal;font-weight:800;text-align:center}
 .mxln .mxln-gc,.mxln-sh .mxln-gc{margin:12px 0 0;padding:12px;border-radius:16px;background:#f6f4fd}
-@media(min-width:640px){.mxln .mxln-gg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 .mxln .mxln-bg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mxln .mxln-bk,.mxln a.mxln-bk{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;margin:0;padding:10px 12px;border:2px solid #d9cffa;border-radius:16px;background:#fff;color:#14112b;text-align:left;text-decoration:none!important;cursor:pointer;box-sizing:border-box}
 .mxln .mxln-bk.ok{border-color:#9fd8b3;background:#f1faf4}
@@ -611,6 +626,12 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 @media(min-width:980px){.mxln .mxln-pane.mxln-tbm{column-count:1}.mxln-tbw{display:grid;grid-template-columns:minmax(320px,2fr) minmax(0,3fr);gap:16px;align-items:start}.mxln-tbl{order:1}.mxln-tbr{order:2;position:sticky;top:70px}}
 .mxln-dy{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:14px;border:1px solid #e3ddf7;background:#fff}.mxln-dy.ok{background:#eefaf2;border-color:#bfe6cc}.mxln-dy.ein{display:block;padding:0;border:0;background:transparent}.mxln-dy span{font-weight:800;font-size:15px}.mxln-dy em{font-style:normal;font-size:13px;font-weight:700;color:#4b2fd0}
 .mxln-pane2{margin:0 0 12px}
+.mxln-karte{border:2px solid var(--c,#e3ddf7)}.mxln .mxln-kt{padding:6px 10px;border-left:6px solid var(--c,#cdbfff);border-radius:0 10px 10px 0;background:#f6f4fd;background:color-mix(in srgb,var(--c,#cdbfff) 14%,#fff)}
+.mxln-sh [hidden]{display:none!important}
+.mxln-sh .mxln-fc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:56px;padding:4px 2px;border-radius:16px;border:2px solid #cdbfff;background:#fff;color:#14112b;cursor:pointer;box-shadow:none}
+.mxln-sh .mxln-fc i{font-style:normal;font-size:20px;font-weight:800;color:#4b2fd0}.mxln-sh .mxln-fc.on{border-color:#7c4dff;background:#7c4dff}.mxln-sh .mxln-fc.on i{color:#fff}
+.mxln-zyi p{margin:0 0 8px}.mxln-zyi p:last-child{margin:0}
+@media(min-width:980px){.mxln-tbl>.mxln-karte:last-child{max-height:calc(100vh - 150px);overflow-y:auto}}
 CSS;
 	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxln_klicks() ) : $css ) . '@media(min-width:980px){.mxln .mxln-pane{column-count:2;column-gap:12px}.mxln .mxln-pane>*{break-inside:avoid;margin:0 0 12px}.mxln .mxln-pane>.mxln-nk,.mxln .mxln-pane>.mxln-lade,.mxln .mxln-pane>:only-child{column-span:all}}</style>';
 }
@@ -633,7 +654,7 @@ function mxln_js() {
    if(j&&j.success){var d=j.data||{};if(d.h){H=d.h;WEG=null;L.da=false}cb("",d)}else cb((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt. Bitte noch einmal tippen.",null)
   }).catch(function(){cb("Keine Verbindung. Bitte versuch es gleich noch einmal.",null)})};
  var sav=function(p,cb,still){post(p,function(er,d){if(er)toast(er,1);else if(!still)toast("✓ Gespeichert");if(cb)cb(er,d)})};
- var karte=function(t,r){var k=el("div","mxln-karte");if(t){var h=el("div","mxln-kt");h.appendChild(el("span","",t));if(r)h.appendChild(el("small","",r));k.appendChild(h)}return k};
+ var PAL=["#7c5cff","#2fb37a","#e0709a","#3b5bdb","#d9a441","#0e8aa8","#e5822f"],cc=0,fc=function(k){k.style.setProperty("--c",PAL[cc++%PAL.length]);return k};var karte=function(t,r){var k=fc(el("div","mxln-karte"));if(t){var h=el("div","mxln-kt");h.appendChild(el("span","",t));if(r)h.appendChild(el("small","",r));k.appendChild(h)}return k};
  var zahl=function(v){return v==null?"–":String(v).replace(".",",")};
  var blatt=function(titel,sub){var m=el("div","mxln-sh"),c=el("div","mxln-sc"),k=el("div","mxln-sk"),kt=el("div",""),x=btn("mxln-x","✕"),bd=el("div","mxln-sb"),fu=el("div","mxln-sf");
   kt.appendChild(el("b","",titel));if(sub)kt.appendChild(el("small","",sub));k.appendChild(kt);k.appendChild(x);c.appendChild(k);c.appendChild(bd);c.appendChild(fu);m.appendChild(c);
@@ -684,7 +705,7 @@ function mxln_js() {
    fetch(C.zp,{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){ok.disabled=false;if(j&&j.success){if(j.data&&j.data.dbg){toast("Kurz warten und noch einmal tippen.",1);return}H.lb=[t].concat(H.lb||[]);H.zs=(H.zs||[]).concat([{k:"99",z:"jetzt",ic:"🌟",t:"Lichtblick",s:t,u:"",id:""}]);WEG=null;ENT.lb="";toast("✓ Im Glas");zeichne()}else toast("Das hat leider nicht geklappt. Bitte noch einmal tippen.",1)}).catch(function(){ok.disabled=false;toast("Keine Verbindung. Bitte versuch es gleich noch einmal.",1)})};
   inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ok.onclick()}});ez.appendChild(inp);ez.appendChild(ok);k.appendChild(ez);
   if(lb.length){var l=el("div","mxln-lbl");lb.forEach(function(t){l.appendChild(el("p","",t))});k.appendChild(l)}P.appendChild(k)};
- var xKarte=function(x){var k=el("div","mxln-karte"),r=el("div","mxln-xk"),m=el("span",""),t=btn("mxln-xt"+(x.heute?" on":""),x.heute?"✓ Heute gemacht":"Heute gemacht");m.appendChild(el("small","","🧪 Mein Experiment · Tag "+x.tag+" von "+x.tage));m.appendChild(el("b","",x.t));r.appendChild(m);r.appendChild(t);
+ var xKarte=function(x){var k=fc(el("div","mxln-karte")),r=el("div","mxln-xk"),m=el("span",""),t=btn("mxln-xt"+(x.heute?" on":""),x.heute?"✓ Heute gemacht":"Heute gemacht");m.appendChild(el("small","","🧪 Mein Experiment · Tag "+x.tag+" von "+x.tage));m.appendChild(el("b","",x.t));r.appendChild(m);r.appendChild(t);
   t.onclick=function(){t.disabled=true;sav({o:"xtick"},function(f){t.disabled=false;if(!f)zeichne()},1)};k.appendChild(r);return k};
  var BSL=null,ZD="",ZY=null,ZW=null;
  var bwert=function(k,sl,mit){var w=mit==="z"?(ZW||{}):(H.bw||{});return w[k+(sl?"_"+sl:"")]};
@@ -692,8 +713,9 @@ function mxln_js() {
   var cur=bwert(key,sk,ctx),blk=el("div","mxln-fbk");blk.appendChild(el("p","mxln-lb",lab));if(hint)blk.appendChild(el("small","mxln-fh",hint));
   var sp=function(v,cb){var q={o:"bsave",k:key,slot:sl||"",v:v};if(ctx==="z")q.d=ZD;sav(q,function(er,d){if(er){cb(1);return}if(ctx==="z"){ZW=ZW||{};var kk=key+(sk?"_"+sk:"");if(v===""||v===0||(v instanceof Array&&!v.length))delete ZW[kk];else ZW[kk]=v}cb(0)},1)};
   if(fl.t==="chips"||fl.t==="wahl"){var sel=fl.t==="chips"?(cur instanceof Array?cur.slice():[]):(cur?[cur]:[]),ch=el("div","mxln-ch");
-   (fl.o||[]).forEach(function(q){var b=btn("mxln-chip"+(sel.indexOf(q)>-1?" on":""),q);b.onclick=function(){var i=sel.indexOf(q),vor=sel.slice();if(fl.t==="wahl"){sel=i>-1?[]:[q]}else{if(i>-1)sel.splice(i,1);else sel.push(q)}
+   (fl.o||[]).forEach(function(q,ix){var b=btn("mxln-chip"+(sel.indexOf(q)>-1?" on":""),q);if(ix>=8&&sel.indexOf(q)<0)b.hidden=true;b.onclick=function(){var i=sel.indexOf(q),vor=sel.slice();if(fl.t==="wahl"){sel=i>-1?[]:[q]}else{if(i>-1)sel.splice(i,1);else sel.push(q)}
      alle(ch,"button",function(y){y.classList.toggle("on",sel.indexOf(y.textContent)>-1)});sp(fl.t==="wahl"?(sel[0]||""):sel,function(er){if(er){sel=vor;alle(ch,"button",function(y){y.classList.toggle("on",sel.indexOf(y.textContent)>-1)})}})};ch.appendChild(b)});
+   if((fl.o||[]).length>8&&ch.querySelector("[hidden]")){var mo=btn("mxln-chip mxln-mehr","Mehr …");mo.onclick=function(){alle(ch,"[hidden]",function(y){y.hidden=false});mo.hidden=true};ch.appendChild(mo)}
    if(!(fl.o||[]).length)ch.appendChild(el("p","mxln-info","Hier gibt es noch keine Auswahl. Die Liste kannst du in den Einstellungen anlegen."));blk.appendChild(ch)}
   else if(fl.t==="skala"){var f5=el("div","mxln-f5");[1,2,3,4,5].forEach(function(n){var b=btn("mxln-fc z"+(cur===n?" on":""),"");b.appendChild(el("i","",String(n)));b.onclick=function(){var vor=cur,neu=cur===n?0:n;cur=neu;alle(f5,"button",function(y,i){y.classList.toggle("on",neu===i+1)});sp(neu,function(er){if(er){cur=vor;alle(f5,"button",function(y,i){y.classList.toggle("on",vor===i+1)})}})};f5.appendChild(b)});blk.appendChild(f5)}
   else{var ta=el("textarea","mxln-ta"),ok=btn("mxln-pr","Speichern");ta.maxLength=2000;ta.rows=3;ta.value=typeof cur==="string"?cur:"";ok.style.cssText="margin-top:8px;width:100%";ok.onclick=function(){ok.disabled=true;sp(ta.value,function(er){ok.disabled=false;if(!er)toast("✓ Gespeichert")})};blk.appendChild(ta);blk.appendChild(ok)}
@@ -708,15 +730,16 @@ function mxln_js() {
   var draw=function(){body.innerHTML="";var nv=el("div","mxln-dn"),zur=btn("mxln-dnb","‹"),vor=btn("mxln-dnb","›");zur.setAttribute("aria-label","Tag davor");vor.setAttribute("aria-label","Tag danach");
    nv.appendChild(zur);nv.appendChild(el("b","",ZD===H.tag?"Heute":(function(){var q=ZD.split("-");return parseInt(q[2],10)+"."+parseInt(q[1],10)+"."+q[0]})()));nv.appendChild(vor);
    zur.onclick=function(){ZD=addTage(ZD,-1);lade(draw)};if(ZD>=H.tag){vor.disabled=true;vor.className+=" zu"}else vor.onclick=function(){ZD=addTage(ZD,1);lade(draw)};body.appendChild(nv);
-   if(ZY&&ZY.txt){var inf=el("div","mxln-zyt");inf.innerHTML=ZY.txt;body.appendChild(inf)}else body.appendChild(el("p","mxln-info","Trag den ersten Tag deiner Periode ein, dann erscheinen Zyklustag und Phase."));
+   var infs=(ZY&&ZY.inf)||[],kart=function(a){var c=fc(el("div","mxln-karte")),h=el("div","mxln-kt"),t=el("div","mxln-zyi");h.appendChild(el("span","",a[0]));c.appendChild(h);t.innerHTML=a[1];c.appendChild(t);return c};
+   if(infs.length){infs.slice(0,2).forEach(function(a){body.appendChild(kart(a))})}else if(ZY&&ZY.txt){var inf=el("div","mxln-zyt");inf.innerHTML=ZY.txt;body.appendChild(inf)}else body.appendChild(el("p","mxln-info","Trag den ersten Tag deiner Periode ein, dann erscheinen Zyklustag und Phase."));
    var ch=el("div","mxln-ch");[["start","Periode gestartet"],["ende","Periode vorbei"],["ov","Eisprung"],["in","Intim gewesen"]].forEach(function(a){var on=ZY&&ZY[a[0]]?1:0,c=btn("mxln-chip"+(on?" on":""),a[1]);c.onclick=function(){var neu=on?0:1;c.disabled=true;post({o:"zyk",was:a[0],an:neu,d:ZD},function(er,d){c.disabled=false;if(er){toast(er,1);return}toast("✓ Gespeichert");lade(draw)})};ch.appendChild(c)});body.appendChild(ch);
-   if(b)b.f.forEach(function(f){feld(body,f,"","z")})};
+   if(b)b.f.forEach(function(f){feld(body,f,"","z")});infs.slice(2).forEach(function(a){body.appendChild(kart(a))})};
   var fu=btn("mxln-pr","Fertig");fu.onclick=function(){s.zu();zeichne()};s.fu.appendChild(fu);s.fu.className+=" ein";s.bd.appendChild(body);lade(draw)};
  var bausteine=function(){var bt=H.bt||[];if(!bt.length)return;var k=karte("Mehr aus deinem Tag",""),g=el("div","mxln-bg");
   bt.forEach(function(b){if(ESS&&b.id==="essen")return;var t=b.u?el("a","mxln-bk"+(b.ok?" ok":"")):btn("mxln-bk"+(b.ok?" ok":""),"");if(b.u)t.href=b.u;t.appendChild(el("i","",b.i));var m=el("span","");m.appendChild(el("b","",b.t));m.appendChild(el("small","",b.s));t.appendChild(m);
    if(!b.u)t.onclick=function(){if(b.id==="zyklus")zyklusBlatt();else baustein(b.id)};g.appendChild(t)});k.appendChild(g);P.appendChild(k)};
  if(ESS&&ESS.parentNode)ESS.parentNode.removeChild(ESS);
- var essenKarte=function(){if(!ESS)return;var k=el("div","mxln-karte mxln-ek"),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Essen und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);document.getElementById("mxln-pane2").appendChild(k)};
+ var essenKarte=function(){if(!ESS)return;var k=fc(el("div","mxln-karte mxln-ek")),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Essen und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);document.getElementById("mxln-pane2").appendChild(k)};
  var heute=function(){var k=el("div","mxln-nk"),pl=el("div","mxln-pills"),n=0;(C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{};if(v.st||v.en||(v.gf||[]).length)n++});
   k.appendChild(el("small","",H.dl||"Heute"));k.appendChild(el("b","","Wie geht es dir gerade?"));pl.appendChild(el("span","mxln-pill"+(n?" ok":""),(n?"✓ ":"○ ")+n+" von 3 Check-ins"));if(H.serie>1)pl.appendChild(el("span","mxln-pill","🔥 "+H.serie+" Tage in Folge"));if(H.zyk)pl.appendChild(el("span","mxln-pill","🌙 "+H.zyk));k.appendChild(pl);P.appendChild(k);
   checkin();essenKarte();frage();lichtblick();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));bausteine();
@@ -747,7 +770,7 @@ function mxln_js() {
   ok.onclick=function(){var t=ta.value.trim();if(!t){ta.focus();return}ok.disabled=true;sav({o:"tb",tx:t},function(f){ok.disabled=false;if(f)return;ENT.tb="";zeichne()})};k.appendChild(ta);k.appendChild(ok);
   var tb=H.tb||[];if(tb.length){var hk=karte("Heute",tb.length===1?"1 Eintrag":tb.length+" Einträge"),li=el("div","mxln-liste");tb.forEach(function(x){li.appendChild(tbZeile(x,1))});hk.appendChild(li);Lk.appendChild(hk)}
   var su=el("div","mxln-such"),si=el("input","mxln-in");si.type="search";si.maxLength=80;si.placeholder="Im Tagebuch suchen";si.value=L.q;si.setAttribute("aria-label","Im Tagebuch suchen");si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();lade(0)},380)});su.appendChild(si);Lk.appendChild(su);Lk.appendChild(zeitwahl());
-  LB=el("div","mxln-karte");Lk.appendChild(LB);
+  LB=fc(el("div","mxln-karte"));Lk.appendChild(LB);
   if(wide&&L.sel){zeigeEintrag(L.sel)}else R.appendChild(k);
   W2.appendChild(R);W2.appendChild(Lk);P.appendChild(W2);zListe();if(!L.da)lade(0)};
 
@@ -799,7 +822,7 @@ function mxln_js() {
   fl.style.marginTop="10px";fk.appendChild(fl);fzeig();P.appendChild(fk);
   if((C.mehr||[]).length){var mk=karte("Mehr",""),mg=el("div","mxln-wege");C.mehr.forEach(function(a){var l=el("a","mxln-weg",a[0]);l.href=a[1];l.appendChild(el("span","","›"));mg.appendChild(l)});mk.appendChild(mg);P.appendChild(mk)}};
 
- var zeichne=function(){var p2=document.getElementById("mxln-pane2");if(p2)p2.innerHTML="";P.innerHTML="";LB=null;RD=null;P.className="mxln-pane"+(tab==="tb"?" mxln-tbm":"");if(tab==="tb")tagebuch();else if(tab==="weg")weg();else heute()};
+ var zeichne=function(){cc=0;var p2=document.getElementById("mxln-pane2");if(p2)p2.innerHTML="";P.innerHTML="";LB=null;RD=null;P.className="mxln-pane"+(tab==="tb"?" mxln-tbm":"");if(tab==="tb")tagebuch();else if(tab==="weg")weg();else heute()};
  var geh=function(t){tab=t;alle(W,".mxln-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===t)});zeichne()};
  W.querySelector(".mxln-tabs").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(!b)return;geh(b.getAttribute("data-t"))});
  if(C.tab==="tb"||C.tab==="weg")geh(C.tab);else zeichne();
