@@ -38,6 +38,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-13' => array(
+			array( 'neu', '<b>Atemplan vorschlagen lassen</b>: Du tippst an, welche Atemübungen drin sein sollen und wie oft am Tag, und der Plan wird für dich über die Woche verteilt. Du kannst auch deinen Ruhepol-Atemplan übernehmen.' ),
 			array( 'neu', '<b>Ruhepol: Datenschutz</b>: In den Einstellungen bestimmst du, ob die KI-Analyse und Alma und Luna deine Ruhepol-Zahlen lesen dürfen.' ),
 			array( 'neu', '<b>Einstellungen</b>: Alles an einem Ort, nach Bereichen geordnet. Neu: Bettzeit fürs Nachtlabor und das Tagesziel jedes Zählers.' ),
 			array( 'neu', '<b>Mein Fortschritt</b>: Alle Auswertungen an einem Ort, nach Bereichen geordnet. Neu dabei: Beobachter (Aspekte, Reality Switch, Trigger), Atmen und Ruhepol.' ),

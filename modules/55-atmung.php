@@ -20,7 +20,7 @@ function mxat_prog() {
 			'Mehr, kleinere Schritte und ein etwas höheres Ziel. Der Anstieg ist sanft, und du hast Zeit, dich an jede Stufe zu gewöhnen. Empfohlen, wenn du den Einstieg ein paar Mal gut geschafft hast.' ),
 		'stufen3' => array( 'Stufen-Training 3: Intensiv', 'Jede Stufe zweimal hintereinander (8 Stufen, also 16 Runden), mit 3 Atemzügen dazwischen. Dauert rund 20 Minuten. Die Zeiten richten sich nach deinem BOLT-Wert.', true,
 			'Die Intensivvariante: Jede Atempause machst du zweimal, bevor es eine Stufe weitergeht. Das gibt Sicherheit und trainiert Ausdauer und Ruhe. Sie dauert am längsten und ist am anspruchsvollsten. Sie wird dir erst empfohlen, wenn du den Aufbau ein paar Mal gut geschafft hast.' ),
-		'co2'     => array( 'CO2-Treppe', 'CO2-Toleranz trainieren: 2 Minuten sanft einstimmen, dann 8 Runden mit gleich langer Atempause und immer kürzerer Erholung (90 bis 30 Sekunden). Vor jeder Atempause 3 Sekunden vorbereiten und 3 ruhige Atemzüge (4-6). Dauer etwa 17 bis 22 Minuten, je nach BOLT-Wert. Die Länge der Atempause richtet sich nach deinem letzten BOLT-Wert.', true,
+		'co2'     => array( 'CO2-Treppe', 'CO2-Toleranz trainieren: 2 Minuten sanft einstimmen, dann 6 Runden mit gleich langer Atempause und immer kürzerer Erholung (80 bis 30 Sekunden, in 10er-Schritten). Vor jeder Atempause 3 Sekunden vorbereiten und 3 ruhige Atemzüge (4-6). Dauer etwa 14 bis 17 Minuten, je nach BOLT-Wert. Die Länge der Atempause richtet sich nach deinem letzten BOLT-Wert.', true,
 			'Die Atempause bleibt in jeder Runde gleich, nur die Erholung dazwischen wird kürzer. So steigt der CO2-Spiegel von Runde zu Runde etwas höher, und dein Körper gewöhnt sich daran, ohne dass du kämpfen musst. Mit der Zeit löst CO2 weniger schnell Atemnot aus, du wirst ruhiger und dein BOLT-Wert steigt meist. Am besten 3 bis 4 Mal pro Woche, nicht täglich.' ),
 		'resi'    => array( 'Impuls und Erholung', 'Stressresilienz trainieren: 5 Minuten gleichmäßig atmen, dann 3 Mal ein kleiner Stressreiz (Atempause) mit sofortiger Erholung durch den doppelten Seufzer-Atem, am Ende 2 Minuten nachspüren. Dauer etwa 11 Minuten.', true,
 			'Resilienz heißt, nach Stress schnell wieder herunterzufahren. Du setzt dem Körper einen kleinen, kontrollierten Reiz (die Atempause) und übst gleich danach die Erholung: zwei Einatemzüge und ein langes Ausatmen beruhigen das Nervensystem besonders schnell. Dieses Herunterfahren trainierst du hier, und es steht dir später im Alltag zur Verfügung. Die ruhige Basisatmung zu Beginn senkt außerdem das Grundniveau der Anspannung.' ),
@@ -46,7 +46,7 @@ function mxat_prog() {
 }
 
 // CO2-Treppe: Dauer in Minuten passend zum letzten BOLT-Wert (Atempause = 75 % BOLT, 8 bis 45 s, ohne BOLT 15 s)
-function mxat_co2_min( $uid ) { $bl = mxat_bolt( $uid ); $b = $bl ? (int) end( $bl )['v'] : 0; $h = $b ? max( 8, min( 45, (int) round( $b * .75 ) ) ) : 15; return (int) round( ( 120 + 8 * ( 33 + $h ) + 465 + 120 ) / 60 ); }
+function mxat_co2_min( $uid ) { $bl = mxat_bolt( $uid ); $b = $bl ? (int) end( $bl )['v'] : 0; $h = $b ? max( 8, min( 45, (int) round( $b * .75 ) ) ) : 15; return (int) round( ( 120 + 6 * ( 33 + $h ) + 330 + 120 ) / 60 ); }
 // Stufen-Training: Fortschritt pro Niveau (Anzahl gut geschaffter Durchgaenge) und Empfehlung
 function mxat_stufen_daten( $uid ) { $d = get_user_meta( $uid, 'mxat_stufen', true ); $d = is_array( $d ) ? $d : array(); $d['n'] = array_merge( array( 'stufen' => 0, 'stufen2' => 0, 'stufen3' => 0 ), (array) ( $d['n'] ?? array() ) ); return $d; }
 function mxat_stufen_empf( $uid ) { $n = mxat_stufen_daten( $uid )['n']; if ( (int) $n['stufen2'] >= 3 ) { return 'stufen3'; } if ( (int) $n['stufen'] >= 2 ) { return 'stufen2'; } return 'stufen'; }
@@ -68,6 +68,14 @@ function mxat_bolt_analyse( $b ) {
 		if ( $ab >= 8 && $ab >= 0.25 * $m ) { return $t . ' Der Wert von ' . $v[ $ai ] . ' s am ' . esc_html( wp_date( 'j.n.', (int) $b[ $ai ]['ts'] ) ) . ' war ein Ausreißer ' . ( $v[ $ai ] > $m ? 'nach oben' : 'nach unten' ) . ', einzelne Tage schwanken.'; }
 	}
 	return $t . ' Einzelne Tage schwanken normal.';
+}
+// Kleine Auswertung für die BOLT-Karte (aufgeklappt): letzte Messung, Trend, Einordnung
+function mxat_bolt_kurz( $uid ) {
+	$tg = array(); foreach ( mxat_bolt( $uid ) as $x ) { $tg[ wp_date( 'Y-m-d', (int) $x['ts'] ) ] = $x; } $b = array_slice( array_values( $tg ), -14 );
+	if ( ! $b ) { return '<div class="mxat-bk"><b>&#128200; Deine Auswertung</b><br>Noch keine Messung. Nach deiner ersten BOLT-Messung steht hier deine Einordnung.</div>'; }
+	$n = count( $b ); $l = (int) $b[ $n - 1 ]['v'];
+	$t = $n > 1 ? mxat_bolt_analyse( $b ) : 'Erste Messung: <b>' . $l . ' s</b>. Miss gern täglich, dann entsteht dein Verlauf.';
+	return '<div class="mxat-bk"><b>&#128200; Deine Auswertung</b><br>' . $t . '</div>';
 }
 // Verlauf: BOLT-Werte und Übungsminuten pro Woche
 function mxat_verlauf_html( $uid ) {
@@ -116,10 +124,45 @@ function mxat_detail_plan( $uid, $w ) {
 	}
 	return $o;
 }
+// Atemplan-Vorschlag: gewählte Übungen, 1 bis 3 Mal am Tag, intelligent über die Woche verteilt.
+// Anstrengende Übungen (Atem anhalten) höchstens eine pro Tag, nie an Folgetagen; ruhige Übungen abends, aktivierende morgens.
+function mxat_plan_bauen( $sel, $n ) {
+	$pr = mxat_prog(); $n = max( 1, min( 3, (int) $n ) ); $sel = array_values( array_unique( array_filter( (array) $sel, function ( $k ) use ( $pr ) { return isset( $pr[ $k ] ); } ) ) );
+	$hart = array_values( array_intersect( array( 'stufen', 'stufen2', 'stufen3', 'co2', 'resi', 's48' ), $sel ) );
+	$abend = array_values( array_intersect( array( 's483', 'e478', 'summen', 'box', 's46' ), $sel ) ); $tag = array_values( array_intersect( array( 'aktiv', 'herz', 'zwerch', 'wechsel', 'sofort', 's46', 'box' ), $sel ) );
+	$slots = 1 === $n ? array( 'a' ) : ( 2 === $n ? array( 'm', 'a' ) : array( 'm', 'mi', 'a' ) ); $hs = 1 === $n ? 'a' : 'mi'; if ( 2 === $n ) { $hs = 'a'; }
+	$plan = array(); $hd = array();
+	if ( $hart ) { // anstrengende Übungen nur an Tagen mit Abstand (Mo, Mi, Fr, So), reihum auf die gewählten Übungen verteilt
+		$tg = 1 === count( $hart ) ? array( 1, 3, 5 ) : array( 1, 3, 5, 7 );
+		foreach ( $tg as $i => $d ) { $hd[ $d ] = $hart[ $i % count( $hart ) ]; }
+		foreach ( $hd as $d => $k ) { $plan[ $d ][ $hs ] = $k; }
+	}
+	foreach ( range( 1, 7 ) as $d ) {
+		foreach ( $slots as $sl ) {
+			if ( isset( $plan[ $d ][ $sl ] ) ) { continue; }
+			$liste = 'a' === $sl ? ( $abend ?: $tag ) : ( $tag ?: $abend ); if ( ! $liste ) { continue; }
+			$off = ( $d + array_search( $sl, $slots, true ) ) % count( $liste ); $plan[ $d ][ $sl ] = $liste[ $off ];
+		}
+		if ( in_array( 'bolt', $sel, true ) && in_array( $d, array( 1, 4 ), true ) && ! isset( $plan[ $d ]['m'] ) ) { $plan[ $d ]['m'] = 'bolt'; }
+	}
+	ksort( $plan ); return $plan;
+}
+add_action( 'admin_post_mxat_plan_vorschlag', function () {
+	if ( ! is_user_logged_in() ) { wp_send_json_error(); }
+	check_admin_referer( 'mxat' ); $uid = get_current_user_id(); $sel = array_map( 'sanitize_key', (array) json_decode( wp_unslash( (string) ( $_POST['sel'] ?? '[]' ) ), true ) );
+	$plan = mxat_plan_bauen( $sel, (int) ( $_POST['n'] ?? 1 ) ); if ( ! $plan ) { wp_send_json_error(); }
+	update_user_meta( $uid, 'mxat_plan', $plan ); wp_send_json_success();
+} );
 add_action( 'admin_post_mxat_plan_detail', function () {
 	if ( ! is_user_logged_in() ) { wp_send_json_error(); }
-	check_admin_referer( 'mxat' ); $uid = get_current_user_id(); $w = (int) ( $_POST['w'] ?? 0 );
-	if ( $w < 1 || $w > 4 ) { wp_send_json_error(); }
+	check_admin_referer( 'mxat' ); $uid = get_current_user_id(); $wr = (string) ( $_POST['w'] ?? '' );
+	if ( 'r' === $wr ) { // persönlicher Atemplan aus Ruhepol (aktuelle Woche)
+		if ( ! function_exists( 'mxst_daten' ) || ! function_exists( 'mxst_atem_vorschlag' ) ) { wp_send_json_error(); }
+		$d = mxst_daten( $uid ); $ak = max( 1, min( 4, (int) mxst_woche_nr( $d ) ) ); $pl = mxst_atem_vorschlag( (array) ( $d['f'] ?? array() ), $ak, $uid ); if ( ! $pl ) { $pl = mxat_detail_plan( $uid, $ak ); }
+		if ( ! $pl ) { wp_send_json_error(); }
+		update_user_meta( $uid, 'mxat_plan', $pl ); wp_send_json_success();
+	}
+	$w = (int) $wr; if ( $w < 1 || $w > 4 ) { wp_send_json_error(); }
 	update_user_meta( $uid, 'mxat_plan', mxat_detail_plan( $uid, $w ) ); wp_send_json_success();
 } );
 function mxat_plan_uebersicht( $uid ) {
@@ -131,11 +174,24 @@ function mxat_plan_uebersicht( $uid ) {
 	}
 	return $h . '</div>';
 }
+// Bereich "Atemplan vorschlagen lassen": Übungen antippen, wie oft am Tag, Plan wird verteilt
+function mxat_vorschlag_html() {
+	$pr = mxat_prog(); $h = '<div class="mxat-bx" style="background:#eefbf3;border-color:#2f9e5f"><b style="color:#2f9e5f">&#10024; Atemplan vorschlagen lassen</b><p class="mxk-small" style="margin:4px 0 8px"><b>1. Was soll drin sein?</b> Tippe die Übungen an. Anstrengende Übungen mit Atem anhalten werden nie an Folgetagen gesetzt.</p><div class="mxat-chips">';
+	foreach ( $pr as $k => $x ) { $h .= '<button type="button" class="mxat-chip' . ( $x[2] ? ' hart' : '' ) . '" data-mxsel="' . esc_attr( $k ) . '" aria-pressed="false">' . esc_html( preg_replace( '/:.*$/', '', $x[0] ) ) . '</button>'; }
+	$h .= '</div><p class="mxk-small" style="margin:10px 0 4px"><b>2. Wie oft am Tag?</b></p><div class="mxat-chips" id="mxat-oft"><button type="button" class="mxat-chip on" data-mxn="1" aria-pressed="true">1× am Tag</button><button type="button" class="mxat-chip" data-mxn="2" aria-pressed="false">2× am Tag</button><button type="button" class="mxat-chip" data-mxn="3" aria-pressed="false">3× am Tag</button></div>'
+		. '<p style="margin:12px 0 0"><button type="button" class="mxk-btn" id="mxat-vorschlag" style="width:100%">Plan vorschlagen und verteilen</button></p><p class="mxk-small" id="mxat-vorschlag-m" style="margin:6px 0 0"></p></div>';
+	return $h;
+}
 function mxat_plan_html( $uid ) {
 	$plan = mxat_plan( $uid ); $pr = mxat_prog(); $sl = mxat_slots();
 	$opt = function ( $sel ) use ( $pr ) { $o = '<option value="">–</option>'; foreach ( $pr as $k => $x ) { $o .= '<option value="' . esc_attr( $k ) . '"' . ( $sel === $k ? ' selected' : '' ) . '>' . esc_html( $x[0] ) . '</option>'; } return $o; };
-	$h = '<div class="mxk-card"><h3>&#128197; Mein Wochenplan</h3>' . mxat_plan_uebersicht( $uid ) . '<p class="mxk-small" style="margin:8px 0 4px"><b>Fertigen Atemplan übernehmen</b> (ersetzt deinen jetzigen Wochenplan, danach kannst du ihn unter „Plan ändern“ anpassen. Die Pläne siehst du im Detailplan unter Ruhepol):</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px">'
-		. implode( '', array_map( function ( $w ) { return '<button type="button" class="mxk-btn" data-mxatdp="' . (int) $w . '" style="padding:10px 4px">Woche ' . (int) $w . '</button>'; }, array( 1, 2, 3, 4 ) ) ) . '</div>' . '<details' . ( $plan ? '' : ' open' ) . '><summary style="cursor:pointer;font-weight:700;color:#5b34d1;margin:6px 0">' . ( $plan ? 'Plan ändern' : 'Plan zusammenstellen' ) . '</summary>'
+	$ruhe = false; if ( function_exists( 'mxst_daten' ) && function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() ) { $dd = mxst_daten( $uid ); $ruhe = ! empty( $dd['plan']['t'] ); }
+	$wn = array( 1 => 'Einstieg', 2 => 'Aufbau', 3 => 'Vertiefung', 4 => 'Festigung' );
+	$h = '<div class="mxk-card"><h3>&#128197; Mein Wochenplan</h3>' . mxat_plan_uebersicht( $uid )
+		. '<div class="mxat-bx" style="background:#eaf0ff;border-color:#3a5bd0"><b style="color:#3a5bd0">&#128229; Pläne aus Ruhepol übernehmen</b><p class="mxk-small" style="margin:4px 0 8px">Tippe auf einen Plan. Er ersetzt deinen jetzigen Wochenplan, danach kannst du ihn unter „Plan ändern“ anpassen.</p>'
+		. ( $ruhe ? '<button type="button" class="mxk-btn" data-mxatdp="r" style="width:100%;margin:0 0 8px;padding:10px 6px">Mein persönlicher Ruhepol-Atemplan (aktuelle Woche)</button>' : '' )
+		. '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">' . implode( '', array_map( function ( $w ) use ( $wn ) { return '<button type="button" class="mxk-btn" data-mxatdp="' . (int) $w . '" style="padding:10px 4px;line-height:1.25">Woche ' . (int) $w . '<br><small style="font-weight:600;opacity:.85">' . esc_html( $wn[ $w ] ) . '</small></button>'; }, array( 1, 2, 3, 4 ) ) ) . '</div></div>'
+		. mxat_vorschlag_html() . '<details' . ( $plan ? '' : ' open' ) . '><summary style="cursor:pointer;font-weight:700;color:#5b34d1;margin:6px 0">' . ( $plan ? 'Plan ändern' : 'Plan zusammenstellen' ) . '</summary>'
 		. '<p class="mxk-small">Wähle für jeden Tag und jede Tageszeit eine Übung, oder lass es frei („–“). Am Plantag steht oben „Heute dran“.</p>'
 		. '<p class="mxk-small" style="margin:8px 0 4px"><b>Für alle 7 Tage auf einmal</b> (die Auswahl gilt sofort für jeden Tag, einzelne Tage änderst du darunter):</p>';
 	foreach ( $sl as $k => $nm ) { $h .= '<div class="mxat-pz"><span>' . esc_html( $nm ) . '</span><select id="mxat-all-' . esc_attr( $k ) . '" data-mxatall="' . esc_attr( $k ) . '">' . $opt( '' ) . '</select></div>'; }
@@ -179,7 +235,7 @@ function mxat_html( $uid ) {
 	. '.mxat-info{min-height:1.5em;margin:6px 0 14px;font-size:15px;color:#e6e1ff}'
 	. '.mxat-btn{display:inline-block;margin:4px;padding:13px 22px;border-radius:14px;border:0;font-size:16px;font-weight:700;cursor:pointer;background:linear-gradient(180deg,#7c4dff,#4b2fd0);color:#fff}.mxat-btn.zw{background:rgba(255,255,255,.14)}'
 	. '.mxat-erg{display:none;margin-top:14px;padding:14px;border-radius:16px;background:rgba(255,255,255,.1);font-size:15px;line-height:1.5}.mxat-erg.an{display:block}'
-	. '.mxat-warn{margin:10px 0 0!important;padding:0;background:none;color:#7a7399;font-size:12.5px}.mxat-wozu{margin:2px 0 0}.mxat-wozu summary{cursor:pointer;font-weight:700;color:#5b34d1;font-size:.9rem}.mxat-wozu p{margin:6px 0 0!important}.mxat-opt{margin:0 0 12px;font-size:14px}.mxat-opt label{margin-right:14px}.mxat-bars{display:flex;align-items:flex-end;gap:4px;min-height:110px;margin:6px 0 0}.mxat-bars>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px}.mxat-bars b{font-size:12px;color:#14112b}.mxat-bars i{display:block;width:70%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#8a63ff,#5b34d1);margin:2px 0}.mxat-bars span{color:#6b6490;font-size:10px;white-space:nowrap}.mxat-kt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.mxat-kt button{border:1px solid #d9d2f5;background:#f5f3fb;color:#2a1670;border-radius:16px;padding:12px 4px;font-size:13px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.mxat-kt button i{font-style:normal;font-size:20px}.mxat-kt button.on{background:#e6defb;border-color:#7c4dff}.mxat-pan{margin:0 0 12px}.mxat-pan .mxk-card{margin:0!important}.mxat-uv>div{display:flex;gap:10px;padding:8px 10px;border-radius:12px;margin:0 0 4px;font-size:14px;line-height:1.4}.mxat-uv>div.heute{background:#e6defb}.mxat-uv>div>b{flex:0 0 24px}.mxat-uv span{color:#6b6490}.mxat-pz{display:flex;align-items:center;gap:8px;margin:0 0 6px}.mxat-pz>span{flex:0 0 74px;font-size:14px}.mxat-pz select{flex:1 1 auto;min-width:0;max-width:100%}';
+	. '.mxat-bx{margin:12px 0;padding:12px;border:2px solid;border-radius:14px}.mxat-chips{display:flex;flex-wrap:wrap;gap:6px}.mxat-chip{padding:8px 12px;border-radius:999px;border:1.5px solid #bfe3cf;background:#fff;color:#14112b;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}.mxat-chip.hart{border-color:#f3d9b0}.mxat-chip.on{background:#2f9e5f;border-color:#2f9e5f;color:#fff}.mxat-bk{margin:12px 0 0;padding:10px 12px;background:#f3efff;border-left:4px solid #7c4dff;border-radius:8px;line-height:1.5;font-size:14px}.mxat-warn{margin:10px 0 0!important;padding:0;background:none;color:#7a7399;font-size:12.5px}.mxat-wozu{margin:2px 0 0}.mxat-wozu summary{cursor:pointer;font-weight:700;color:#5b34d1;font-size:.9rem}.mxat-wozu p{margin:6px 0 0!important}.mxat-opt{margin:0 0 12px;font-size:14px}.mxat-opt label{margin-right:14px}.mxat-bars{display:flex;align-items:flex-end;gap:4px;min-height:110px;margin:6px 0 0}.mxat-bars>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px}.mxat-bars b{font-size:12px;color:#14112b}.mxat-bars i{display:block;width:70%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#8a63ff,#5b34d1);margin:2px 0}.mxat-bars span{color:#6b6490;font-size:10px;white-space:nowrap}.mxat-kt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.mxat-kt button{border:1px solid #d9d2f5;background:#f5f3fb;color:#2a1670;border-radius:16px;padding:12px 4px;font-size:13px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.mxat-kt button i{font-style:normal;font-size:20px}.mxat-kt button.on{background:#e6defb;border-color:#7c4dff}.mxat-pan{margin:0 0 12px}.mxat-pan .mxk-card{margin:0!important}.mxat-uv>div{display:flex;gap:10px;padding:8px 10px;border-radius:12px;margin:0 0 4px;font-size:14px;line-height:1.4}.mxat-uv>div.heute{background:#e6defb}.mxat-uv>div>b{flex:0 0 24px}.mxat-uv span{color:#6b6490}.mxat-pz{display:flex;align-items:center;gap:8px;margin:0 0 6px}.mxat-pz>span{flex:0 0 74px;font-size:14px}.mxat-pz select{flex:1 1 auto;min-width:0;max-width:100%}';
 	$h = '<style>' . $css . '</style><div class="mxat" id="mxat" data-url="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'mxat' ) ) . '" data-bolt="' . (int) ( ( $bl0 = mxat_bolt( $uid ) ) ? end( $bl0 )['v'] : 0 ) . '">';
 	$h .= '<div id="mxat-start">' . mxat_heute_html( $uid ) . '@@TILES@@<div class="mxat-wahl">';
 	$wahl = ''; $boltkarte = ''; $kacheln = array();
@@ -191,14 +247,14 @@ function mxat_html( $uid ) {
 			. '<button type="button" class="mxk-btn mxat-go2" data-mxat="' . esc_attr( $k ) . '" data-info="' . esc_attr( $p[1] ) . '">Zur Übung</button>'
 			. '<details class="mxat-wozu"><summary>Wozu ist das? Was bewirkt es?</summary><p class="mxk-small">' . esc_html( $p[3] ) . '</p></details>'
 			. ( $p[2] ? '<p class="mxk-small mxat-warn">&#127807; Der Atem wird angehalten. Wird dir schwindelig oder unwohl, hör bitte auf und atme ruhig normal weiter.</p>' : '' );
-		if ( 'bolt' === $k ) { $boltkarte = '<div class="mxk-card"><h3>' . esc_html( $p[0] ) . '</h3>' . $kern . '</div>'; }
+		if ( 'bolt' === $k ) { $boltkarte = '<div class="mxk-card"><h3>' . esc_html( $p[0] ) . '</h3>' . $kern . mxat_bolt_kurz( $uid ) . '</div>'; }
 		else {
 			$kz = array(
 				's46' => array( '&#127754;', '4 s ein, 6 s aus. Beruhigt und erdet.', 'läuft offen' ), 's483' => array( '&#127769;', '4 s ein, 8 s aus, 3 s Pause. Tiefe Entspannung.', 'läuft offen' ),
 				'herz' => array( '&#128151;', '5,5 s ein und aus. Beruhigt Herz und Nervensystem.', '5 oder 10 Min.' ), 'resi' => array( '&#128737;&#65039;', 'Kleiner Stressreiz, dann schnelle Erholung.', 'ca. 11 Min.' ),
 				's48' => array( '&#127788;&#65039;', '2 Min. sanft atmen, dann Atempause.', 'läuft offen' ), 'stufen' => array( '&#129692;', '8 Stufen, anhalten nach deinem BOLT.', 'ca. 7 bis 10 Min.' ),
 				'stufen2' => array( '&#129692;', '11 kleine Stufen, anhalten nach deinem BOLT.', 'ca. 11 bis 15 Min.' ), 'stufen3' => array( '&#128257;', 'Jede Stufe zweimal, anhalten nach deinem BOLT.', 'ca. 17 bis 22 Min.' ),
-				'co2' => array( '&#128200;', '8 Runden, die Erholung wird kürzer.', 'ca. ' . mxat_co2_min( $uid ) . ' Min.' ),
+				'co2' => array( '&#128200;', '6 Runden, die Erholung wird kürzer.', 'ca. ' . mxat_co2_min( $uid ) . ' Min.' ),
 				'sofort' => array( '&#9889;', 'Doppelter Seufzer-Atem. Senkt akuten Stress schnell.', 'ca. 1 Min.' ), 'aktiv' => array( '&#9728;&#65039;', 'Sanft wach werden: 3 Runden zügig atmen.', 'ca. 3 Min.' ),
 				'box' => array( '&#128306;', '4 s ein, halten, aus, halten. Macht ruhig und klar.', 'ca. 5 Min.' ), 'zwerch' => array( '&#127880;', 'Bauchatmung lernen, die Basis für alles.', 'ca. 3 Min.' ), 'wechsel' => array( '&#9775;&#65039;', 'Links und rechts im Wechsel. Gleicht aus.', 'ca. 3 Min.' ),
 				'e478' => array( '&#128564;', '4 s ein, 7 s halten, 8 s aus. Zum Einschlafen.', 'ca. 2,5 Min.' ), 'summen' => array( '&#128029;', 'Beim Ausatmen summen. Beruhigt sofort.', 'ca. 2 Min.' ),
@@ -240,7 +296,7 @@ function mxat_html( $uid ) {
 (function(){var root=document.getElementById("mxat");if(!root)return;
 var $=function(i){return document.getElementById(i)},ball=$("mxat-ball"),wort=$("mxat-wort"),zahl=$("mxat-zahl"),info=$("mxat-info"),weiter=$("mxat-weiter"),ende=$("mxat-ende"),go=$("mxat-go"),nochmal=$("mxat-nochmal"),lastP=null,vorP=null,pbtn=$("mxat-pause"),erg=$("mxat-erg");
 var NAMEN={s46:"Ruhige Atmung 4-6",s483:"Tiefe Ruhe 4-8-3",s48:"Atempause nach 2 Minuten (Buteyko)",stufen:"Stufen-Training 1",stufen2:"Stufen-Training 2",stufen3:"Stufen-Training 3",co2:"CO2-Treppe",resi:"Impuls und Erholung",herz:"Herzkohärenz",sofort:"Soforthilfe 1 Minute",aktiv:"Wach-Atmung",zwerch:"Zwerchfell-Atmung",wechsel:"Wechselatmung",e478:"Einschlafen 4-7-8",summen:"Summen-Atmung",box:"Box-Atmung 4-4-4-4",bolt:"BOLT-Messung (Kontrollpause)"};
-var CREST=[90,80,70,60,50,45,40,30];
+var CREST=[80,70,60,50,40,30];
 function co2H(){var b=parseInt(root.getAttribute("data-bolt"),10)||0;return b?Math.max(8,Math.min(45,Math.round(b*.75))):15}
 function mxDauer(){var r=document.querySelector("input[name=mxat-dauer]:checked");return r&&r.value==="10"?10:5}
 var QB={co2:1,resi:1,herz:1,sofort:1,aktiv:1,zwerch:1,wechsel:1,e478:1,summen:1,box:1};
@@ -278,8 +334,8 @@ function mx_nextPhase(){var p=S.prog,q=S.queue;
   else if(p==="s483"){q.push({t:"ein",d:4},{t:"aus",d:8},{t:"halt",d:3})}
   else if(p==="co2"){ if(S.built)return null; S.built=1; var H=co2H(),i;
    for(i=0;i<10;i++){q.push({t:"ein",d:4,m:.7,s:"Einstimmen",h:"<b>Nur durch die Nase, ganz sanft und leicht: etwa 70 % der gewohnten Menge.</b>"},{t:"aus",d:8,s:"Einstimmen",h:"<b>Nur durch die Nase, ganz sanft und leicht: etwa 70 % der gewohnten Menge.</b>"})}
-   for(i=0;i<8;i++){q.push({t:"vorb",d:3,s:"Runde "+(i+1)+" von 8"});for(var z3=0;z3<3;z3++){q.push({t:"ein",d:4,s:"Runde "+(i+1)+" von 8"},{t:"aus",d:6,s:"Runde "+(i+1)+" von 8"})}q.push({t:"hold",d:H,ziel:H,stufe:true,s:"Runde "+(i+1)+" von 8",h:"<b>Atem nach normalem Ausatmen anhalten: "+H+" Sekunden.</b> Mit „Weiter“ geht es früher weiter. Ein leichter Luftmangel ist ab etwa Runde 5 in Ordnung. Wird dir schwindelig, atme normal weiter oder pausiere."});
-    q.push({t:"frei",d:CREST[i],w:i<7?"Erholen":"Letzte Erholung",s:"Runde "+(i+1)+" von 8",h:"Ruhig durch die Nase atmen. Am Ende normal ausatmen, dann beginnt die nächste Atempause."})}
+   for(i=0;i<6;i++){q.push({t:"vorb",d:3,s:"Runde "+(i+1)+" von 6"});for(var z3=0;z3<3;z3++){q.push({t:"ein",d:4,s:"Runde "+(i+1)+" von 6"},{t:"aus",d:6,s:"Runde "+(i+1)+" von 6"})}q.push({t:"hold",d:H,ziel:H,stufe:true,s:"Runde "+(i+1)+" von 6",h:"<b>Atem nach normalem Ausatmen anhalten: "+H+" Sekunden.</b> Mit „Weiter“ geht es früher weiter. Ein leichter Luftmangel ist ab etwa Runde 4 in Ordnung. Wird dir schwindelig, atme normal weiter oder pausiere."});
+    q.push({t:"frei",d:CREST[i],w:i<5?"Erholen":"Letzte Erholung",s:"Runde "+(i+1)+" von 6",h:"Ruhig durch die Nase atmen. Am Ende normal ausatmen, dann beginnt die nächste Atempause."})}
    for(i=0;i<12;i++){q.push({t:"ein",d:4,s:"Ausklang"},{t:"aus",d:6,s:"Ausklang"})}
   }
   else if(p==="herz"){ if(S.built)return null; S.built=1; var M=mxDauer(),c,Hh="<b>Hand aufs Herz.</b> Atme weich und gleichmäßig, ohne Pause. Halte dabei ein warmes, dankbares Gefühl im Herzraum.";
@@ -383,7 +439,7 @@ root.addEventListener("click",function(e){var t=e.target.closest&&e.target.close
 root.addEventListener("change",function(e){var a=e.target.closest&&e.target.closest("[data-mxatall]");if(!a)return;var k=a.getAttribute("data-mxatall"),v=a.value;root.querySelectorAll("select[data-mxatp]").forEach(function(s){if(s.getAttribute("data-mxatp").split("-")[1]===k)s.value=v})});
 try{var ue=new URLSearchParams(location.search).get("ue");if(ue&&NAMEN[ue]){var ub=root.querySelector("[data-mxat=\""+ue+"\"]");mx_vor(ue,ub?ub.getAttribute("data-info"):"");try{root.scrollIntoView({block:"start"})}catch(e2){}}}catch(e){}
 try{var oo=sessionStorage.getItem("mxat_open");if(oo){sessionStorage.removeItem("mxat_open");var ot=root.querySelector('[data-pan="'+oo+'"]');if(ot)ot.click()}}catch(e){}
-var mxpost=function(plan,w,msg){var f=new FormData();f.append("action",w?"mxat_plan_detail":"mxat_plan");f.append("_wpnonce",root.getAttribute("data-nonce"));if(w)f.append("w",w);else f.append("plan",plan);fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){try{sessionStorage.setItem("mxat_open","plan")}catch(e){}location.reload()}else{alert("Das hat leider nicht geklappt. Bitte noch einmal versuchen.")}}).catch(function(){alert("Keine Verbindung. Bitte noch einmal versuchen.")})};root.querySelectorAll("[data-mxatdp]").forEach(function(b){b.addEventListener("click",function(){if(confirm("Deinen jetzigen Wochenplan durch den Atemplan von Woche "+b.getAttribute("data-mxatdp")+" ersetzen?"))mxpost("",b.getAttribute("data-mxatdp"))})});var pd=$("mxat-plan-del");if(pd){pd.addEventListener("click",function(){if(confirm("Deinen Wochenplan komplett löschen und neu beginnen?"))mxpost("{}","")})}var pl=$("mxat-plan-save");if(pl){pl.addEventListener("click",function(){var P={};root.querySelectorAll("select[data-mxatp]").forEach(function(s){if(!s.value)return;var a=s.getAttribute("data-mxatp").split("-");(P[a[0]]=P[a[0]]||{})[a[1]]=s.value});var m=$("mxat-plan-m");if(!Object.keys(P).length){m.textContent="Du hast noch keine Übung ausgewählt. Wähle oben bei Mittags oder Abends eine Übung und tippe dann auf „Wochenplan speichern“.";return}pl.disabled=true;m.textContent="Wird gespeichert …";var f=new FormData();f.append("action","mxat_plan");f.append("_wpnonce",root.getAttribute("data-nonce"));f.append("plan",JSON.stringify(P));fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){pl.disabled=false;if(j&&j.success){m.textContent="Gespeichert. Ich lade die Seite neu …";try{sessionStorage.setItem("mxat_open","plan")}catch(e){}location.reload()}else{m.textContent="Das hat leider nicht geklappt. Bitte noch einmal versuchen."}}).catch(function(){pl.disabled=false;m.textContent="Keine Verbindung. Bitte noch einmal versuchen."})})}
+var mxpost=function(plan,w,msg){var f=new FormData();f.append("action",w?"mxat_plan_detail":"mxat_plan");f.append("_wpnonce",root.getAttribute("data-nonce"));if(w)f.append("w",w);else f.append("plan",plan);fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){try{sessionStorage.setItem("mxat_open","plan")}catch(e){}location.reload()}else{alert("Das hat leider nicht geklappt. Bitte noch einmal versuchen.")}}).catch(function(){alert("Keine Verbindung. Bitte noch einmal versuchen.")})};root.querySelectorAll("[data-mxatdp]").forEach(function(b){b.addEventListener("click",function(){var w=b.getAttribute("data-mxatdp");if(confirm("Deinen jetzigen Wochenplan durch "+(w==="r"?"deinen persönlichen Ruhepol-Atemplan":"den Atemplan von Woche "+w)+" ersetzen?"))mxpost("",w)})});root.querySelectorAll("[data-mxsel]").forEach(function(b){b.addEventListener("click",function(){var on=!b.classList.contains("on");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")})});root.querySelectorAll("[data-mxn]").forEach(function(b){b.addEventListener("click",function(){root.querySelectorAll("[data-mxn]").forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false")});b.classList.add("on");b.setAttribute("aria-pressed","true")})});var vb=$("mxat-vorschlag");if(vb){vb.addEventListener("click",function(){var sel=[];root.querySelectorAll("[data-mxsel].on").forEach(function(x){sel.push(x.getAttribute("data-mxsel"))});var m=$("mxat-vorschlag-m");if(!sel.length){m.textContent="Tippe zuerst mindestens eine Übung an.";return}var on=root.querySelector("[data-mxn].on"),n=on?on.getAttribute("data-mxn"):"1";if(!confirm("Deinen jetzigen Wochenplan durch diesen Vorschlag ersetzen?"))return;vb.disabled=true;m.textContent="Wird verteilt …";var f=new FormData();f.append("action","mxat_plan_vorschlag");f.append("_wpnonce",root.getAttribute("data-nonce"));f.append("sel",JSON.stringify(sel));f.append("n",n);fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){try{sessionStorage.setItem("mxat_open","plan")}catch(e){}location.reload()}else{vb.disabled=false;m.textContent="Das hat leider nicht geklappt. Bitte noch einmal versuchen."}}).catch(function(){vb.disabled=false;m.textContent="Keine Verbindung. Bitte noch einmal versuchen."})})}var pd=$("mxat-plan-del");if(pd){pd.addEventListener("click",function(){if(confirm("Deinen Wochenplan komplett löschen und neu beginnen?"))mxpost("{}","")})}var pl=$("mxat-plan-save");if(pl){pl.addEventListener("click",function(){var P={};root.querySelectorAll("select[data-mxatp]").forEach(function(s){if(!s.value)return;var a=s.getAttribute("data-mxatp").split("-");(P[a[0]]=P[a[0]]||{})[a[1]]=s.value});var m=$("mxat-plan-m");if(!Object.keys(P).length){m.textContent="Du hast noch keine Übung ausgewählt. Wähle oben bei Mittags oder Abends eine Übung und tippe dann auf „Wochenplan speichern“.";return}pl.disabled=true;m.textContent="Wird gespeichert …";var f=new FormData();f.append("action","mxat_plan");f.append("_wpnonce",root.getAttribute("data-nonce"));f.append("plan",JSON.stringify(P));fetch(root.getAttribute("data-url"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){pl.disabled=false;if(j&&j.success){m.textContent="Gespeichert. Ich lade die Seite neu …";try{sessionStorage.setItem("mxat_open","plan")}catch(e){}location.reload()}else{m.textContent="Das hat leider nicht geklappt. Bitte noch einmal versuchen."}}).catch(function(){pl.disabled=false;m.textContent="Keine Verbindung. Bitte noch einmal versuchen."})})}
 })();
 JS;
 	return $h . '<script>' . $js . '</script>';
