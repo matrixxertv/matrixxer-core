@@ -17,7 +17,7 @@ function mxnw_funktionen() {
 		array( '🌬', 'Relax', 'Zur Ruhe kommen mit Atemübungen (Atemball, Ruhige Atmung, Tiefe Ruhe, Box-Atmung, Atempause nach Buteyko und Stufen-Trainings), geführten Meditationen mit Timer und Hypnose. Hier findest du auch den Stress-Check und die Notbremse von Ruhepol.', '' ),
 		array( '✅', 'Dein Tag', 'Du weißt jeden Tag, was zu tun ist: Dein Tag zeigt alles für heute als Kacheln in farbigen Bereichen (Logbuch, Beobachter, Nachtlabor, Relax, 52 Wochen und mehr). Abhaken, mit Plus zählen, Tagebuch schreiben oder eine Atemübung machst du direkt auf einer Karte, ohne die Seite zu verlassen. Erledigtes wird grau mit grünem Haken. In den Einstellungen bestimmst du, was auf deiner Liste steht. Dazu die Tageskarte mit Impuls und kleiner Übung.', '' ),
 		array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche, dazu dein Journal und die BaseCamp-Beiträge. Hier startest du auch das Programm. Die App schlägt dir die nächste Woche vor, und du entscheidest, ob du weitergehst oder noch bleibst. Ganz unten steht das ganze Programm zum Aufklappen.', '' ),
-		array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und deine Reise auf einen Blick. Dazu Meine Analyse: Einmal pro Woche schreibt dir eine KI eine Auswertung aus deinen eigenen Daten, wenn du es erlaubst.', '' ),
+		array( '👤', 'Mein Fortschritt', 'Alle deine Auswertungen an einem Ort, nach Bereichen geordnet (Logbuch, Beobachter, Nachtlabor, Relax und Ruhepol, 52 Wochen), dazu Level, Abzeichen und deine Reise. Dazu Meine Analyse: Einmal pro Woche schreibt dir eine KI eine Auswertung aus deinen eigenen Daten, wenn du es erlaubst.', '' ),
 		array( '🤝', 'Wochenchallenge', 'Jede Woche zählt das ganze BaseCamp gemeinsam auf ein Ziel, zum Beispiel bewusste Momente. Jedes Plus von dir füllt den Balken auf der Startseite.', '' ),
 		array( '💬', 'Austausch & Beiträge', 'Lies, was andere aus dem BaseCamp geteilt haben, teile selbst Erfahrungen und antworte. Neue Beiträge zeigt dir eine rote Zahl. Beiträge und Antworten kannst du liken. Die Kategorie „Realität“ sammelt geteilte Brüche, Sprünge und Traumzeichen.', '' ),
 		array( '🔢', 'Zähler', 'Zähler für den Alltag auf der Startseite zum Hochzählen: Reality Check, Bewusst geworden, Dankbarkeit, Meditation, Atemübung und die vier Beobachter-Zähler.', '' ),
@@ -38,6 +38,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-13' => array(
+			array( 'neu', '<b>Mein Fortschritt</b>: Alle Auswertungen an einem Ort, nach Bereichen geordnet. Neu dabei: Beobachter (Aspekte, Reality Switch, Trigger), Atmen und Ruhepol.' ),
 			array( 'neu', '<b>Dein Check-in</b>: Morgen, Tag und Abend an einer Stelle. In „Dein Tag“ und über die Sonne „Aufgaben heute“ trägst du Traum, Schlaf, Stimmung, Startaspekt, Intention, Tagebuch, Lichtblick, Zyklus und Essen direkt ein. Es speichert sofort, nichts geht verloren. Logbuch, Beobachter und Nachtlabor sind neu aufgebaut, und alles öffnet als Karte statt als neue Seite.' ),
 		),
 		'2026-11-12' => array(

@@ -891,17 +891,36 @@ function mxa_bereich_html( $uid ) {
 	$GLOBALS['mxz_ohne_dank'] = 1; $ueb = mxa_bereich_uebungen_html( $uid ); unset( $GLOBALS['mxz_ohne_dank'] );
 	$traum = ''; if ( function_exists( 'mxnl_kurve_html' ) ) { $GLOBALS['mxtr_aus_base'] = mxco_url( array( 'ansicht' => 'bereich', 'k' => 'traum' ) ); $traum = mxnl_kurve_html(); unset( $GLOBALS['mxtr_aus_base'] ); }
 	$logb = ''; if ( function_exists( 'mxtb_muster' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ) { $logb = ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb">' . mxtb_muster() . '</div>'; }
-	$an_k = array(); if ( function_exists( 'mxan_ok' ) && mxan_ok() ) { $an_k[] = array( 'k' => 'analyse', 'i' => '🧠', 't' => 'Meine Analyse', 's' => 'KI-Auswertung deiner Daten (nur Administratorin)', 'h' => mxan_karte_html( mxco_url( array( 'ansicht' => 'bereich', 'k' => 'analyse' ) ) ) ); }
-	$h .= mxco_kacheln( 'mxa-ber-k', array_merge( $an_k, array(
-		array( 'k' => 'stat', 'i' => '📊', 't' => 'Statistik', 's' => 'Heute, 7 Tage, insgesamt', 'h' => function_exists( 'mxtg_fortschritt_html' ) ? mxtg_fortschritt_html( $uid ) : '' ),
-		array( 'k' => 'traum', 'i' => '🌙', 't' => 'Träume', 's' => 'Traumkurve, Woche und Monat', 'h' => $traum ),
-		array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Auswertung', 'h' => $logb ),
-		array( 'k' => 'challenge', 'i' => '🤝', 't' => 'Wochenchallenge', 's' => 'Diese Woche und frühere', 'h' => function_exists( 'mxtg_ch_kachel_html' ) ? mxtg_ch_kachel_html( $uid ) : '' ),
-		array( 'k' => 'woche', 'i' => '📅', 't' => 'Meine Woche', 's' => '52 Wochen Programm', 'h' => mxa_bereich_woche_html( $uid ) ),
-		array( 'k' => 'uebungen', 'i' => '🧘', 't' => 'Meine Übungen', 's' => 'Zähler im Verlauf', 'h' => $ueb ),
-		array( 'k' => 'dank', 'i' => '🙏', 't' => 'Dankbarkeit', 's' => 'Zähler und Logbuch', 'h' => function_exists( 'mxz_dank_liste_html' ) ? mxz_dank_liste_html( $uid, true ) : '' ),
-		array( 'k' => 'reise', 'i' => '🧭', 't' => 'Meine Reise', 's' => 'Level und Abzeichen', 'h' => mxa_reise_karte( $uid ) ),
-	) ) );
+	$F = function_exists( 'mxfz_farben' ) ? mxfz_farben() : array_fill_keys( array( 'ueber', 'logbuch', 'beob', 'nacht', 'relax', 'woche' ), '#7c5cff' );
+	$g = function ( $grp, $key, $liste ) use ( $F ) { foreach ( $liste as $i => $x ) { $liste[ $i ]['g'] = $grp; $liste[ $i ]['c'] = $F[ $key ]; } return $liste; };
+	$an_k = array(); if ( function_exists( 'mxan_ok' ) && mxan_ok() ) { $an_k[] = array( 'k' => 'analyse', 'i' => '🧠', 't' => 'Meine Analyse', 's' => 'KI-Auswertung (Admin)', 'h' => mxan_karte_html( mxco_url( array( 'ansicht' => 'bereich', 'k' => 'analyse' ) ) ) ); }
+	$bo = function_exists( 'mxfz_beobachter' ) ? mxfz_beobachter( $uid ) : ''; $at = function_exists( 'mxfz_atmen' ) ? mxfz_atmen( $uid ) : ''; $rp = function_exists( 'mxfz_ruhepol' ) ? mxfz_ruhepol( $uid ) : '';
+	$k = array_merge(
+		$g( 'Überblick', 'ueber', array_merge( $an_k, array(
+			array( 'k' => 'stat', 'i' => '📊', 't' => 'Statistik', 's' => 'Heute, 7 Tage, gesamt', 'h' => function_exists( 'mxtg_fortschritt_html' ) ? mxtg_fortschritt_html( $uid ) : '' ),
+			array( 'k' => 'reise', 'i' => '🧭', 't' => 'Meine Reise', 's' => 'Level, Abzeichen', 'h' => mxa_reise_karte( $uid ) ),
+			array( 'k' => 'challenge', 'i' => '🤝', 't' => 'Wochenchallenge', 's' => 'Diese und frühere', 'h' => function_exists( 'mxtg_ch_kachel_html' ) ? mxtg_ch_kachel_html( $uid ) : '' ),
+		) ) ),
+		$g( 'Logbuch', 'logbuch', array(
+			array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Was fällt auf?', 'h' => $logb ),
+			array( 'k' => 'dank', 'i' => '🙏', 't' => 'Dankbarkeit', 's' => 'Zähler und Logbuch', 'h' => function_exists( 'mxz_dank_liste_html' ) ? mxz_dank_liste_html( $uid, true ) : '' ),
+		) ),
+		$g( 'Beobachter', 'beob', array(
+			array( 'k' => 'beobachter', 'i' => '🎭', 't' => 'Beobachter', 's' => 'Aspekte, Switch, Trigger', 'h' => $bo ),
+		) ),
+		$g( 'Nachtlabor', 'nacht', array(
+			array( 'k' => 'traum', 'i' => '🌙', 't' => 'Nachtlabor', 's' => 'Traumkurve, Woche, Monat', 'h' => $traum ),
+		) ),
+		$g( 'Relax & Ruhepol', 'relax', array(
+			array( 'k' => 'uebungen', 'i' => '🧘', 't' => 'Meine Übungen', 's' => 'Zähler im Verlauf', 'h' => $ueb ),
+			array( 'k' => 'atmen', 'i' => '🌬', 't' => 'Atmen', 's' => 'BOLT und Minuten', 'h' => $at ),
+			array( 'k' => 'ruhepol', 'i' => '🕊', 't' => 'Ruhepol', 's' => 'Wert, Serien, Verlauf', 'h' => $rp ),
+		) ),
+		$g( '52 Wochen Programm', 'woche', array(
+			array( 'k' => 'woche', 'i' => '📅', 't' => 'Meine Woche', 's' => 'Wochen und Journal', 'h' => mxa_bereich_woche_html( $uid ) ),
+		) )
+	);
+	$h .= mxco_kacheln( 'mxa-ber-k', $k );
 	if ( function_exists( 'mxse_url' ) ) { $h .= '<p style="text-align:center;margin:16px 0 0"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxse_url() ) . '">⚙️ Einstellungen öffnen</a><br><span class="mxk-small">E-Mails, Teilen und Privatsphäre, Logbuch, Konto</span></p>'; }
 	return $h . '</div>';
 }

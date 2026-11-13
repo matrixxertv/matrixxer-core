@@ -926,17 +926,25 @@ function mxco_kacheln( $id, $items ) {
 			. '.mxkf-k .i{font-size:24px;line-height:1}.mxkf-k b{font-size:15px;line-height:1.25;color:#14112b}.mxkf-k small{font-size:12.5px;line-height:1.3;color:#5a567a}'
 			. '.mxkf-k .pf{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:#efe9ff;display:flex;align-items:center;justify-content:center;transition:transform .2s}.mxkf-k .pf:before{content:"";width:7px;height:7px;border-right:2.5px solid #5b34d1;border-bottom:2.5px solid #5b34d1;transform:rotate(45deg);margin-top:-3px}'
 			. '.mxkf-g a.mxkf-k,.mxkf-g a.mxkf-k:hover{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:96px;padding:12px 38px 12px 14px;border-radius:16px;border:2px solid #e3defa!important;background:#fff!important;color:#14112b!important;text-decoration:none!important;box-sizing:border-box;width:100%}.mxkf-k .pfa:before{transform:rotate(-45deg)!important;margin:0 3px 0 0!important}.mxkf-g button.mxkf-k.on{border-color:#7c4dff!important;background:#f3efff!important}.mxkf-k.on .pf{transform:rotate(180deg);background:#7c4dff}.mxkf-k.on .pf:before{border-color:#fff}'
-			. '.mxkf-p{margin:12px 0 0}.mxkf-p[hidden]{display:none!important}.mxkf-p>.mxkf-zu{display:block;margin:6px auto 0;padding:8px 16px;border-radius:12px;border:1px solid #cfc3f5;background:#fff;color:#4b2fd0;font-weight:700;font-family:inherit;cursor:pointer}</style>';
+			. '.mxkf-gt{margin:18px 0 8px;padding:0 0 4px;font-size:15px;line-height:1.3}.mxkf-gt:first-child{margin-top:0}.mxkf-p{margin:12px 0 0}.mxkf-p[hidden]{display:none!important}.mxkf-p>.mxkf-zu{display:block;margin:6px auto 0;padding:8px 16px;border-radius:12px;border:1px solid #cfc3f5;background:#fff;color:#4b2fd0;font-weight:700;font-family:inherit;cursor:pointer}</style>';
 	}
 	$auf = isset( $_GET['k'] ) ? sanitize_key( wp_unslash( $_GET['k'] ) ) : '';
-	$g = '<div class="mxkf-g">'; $p = '';
+	$gr = array(); $cur = -1; $letzt = null;
 	foreach ( $items as $x ) {
-		if ( ! empty( $x['u'] ) ) { $g .= '<a class="mxkf-k" href="' . esc_url( $x['u'] ) . '"><span class="i">' . $x['i'] . '</span><b>' . esc_html( $x['t'] ) . '</b>' . ( ! empty( $x['s'] ) ? '<small>' . esc_html( $x['s'] ) . '</small>' : '' ) . '<span class="pf pfa" aria-hidden="true"></span></a>'; continue; }
+		$gt = isset( $x['g'] ) ? (string) $x['g'] : ''; $fc = ! empty( $x['c'] ) && preg_match( '/^#[0-9a-fA-F]{3,8}$/', (string) $x['c'] ) ? (string) $x['c'] : '';
+		if ( $cur < 0 || $gt !== $letzt ) { $gr[] = array( 't' => $gt, 'c' => $fc, 'g' => '', 'p' => '' ); $cur = count( $gr ) - 1; $letzt = $gt; }
+		$st = '' !== $fc ? ' style="border-color:' . $fc . '!important;border-top-width:6px!important"' : '';
+		if ( ! empty( $x['u'] ) ) { $gr[ $cur ]['g'] .= '<a class="mxkf-k"' . $st . ' href="' . esc_url( $x['u'] ) . '"><span class="i">' . $x['i'] . '</span><b>' . esc_html( $x['t'] ) . '</b>' . ( ! empty( $x['s'] ) ? '<small>' . esc_html( $x['s'] ) . '</small>' : '' ) . '<span class="pf pfa" aria-hidden="true"></span></a>'; continue; }
 		if ( '' === trim( (string) $x['h'] ) ) { continue; }
 		$on = $auf === $x['k'];
-		$g .= '<button type="button" class="mxkf-k' . ( $on ? ' on' : '' ) . '" data-k="' . esc_attr( $x['k'] ) . '" aria-expanded="' . ( $on ? 'true' : 'false' ) . '"><span class="i">' . $x['i'] . '</span><b>' . esc_html( $x['t'] ) . '</b>' . ( ! empty( $x['s'] ) ? '<small>' . esc_html( $x['s'] ) . '</small>' : '' ) . '<span class="pf" aria-hidden="true"></span></button>';
-		$p .= '<div class="mxkf-p" data-k="' . esc_attr( $x['k'] ) . '"' . ( $on ? '' : ' hidden' ) . '>' . $x['h'] . '<button type="button" class="mxkf-zu">▴ Zuklappen</button></div>';
+		$gr[ $cur ]['g'] .= '<button type="button"' . $st . ' class="mxkf-k' . ( $on ? ' on' : '' ) . '" data-k="' . esc_attr( $x['k'] ) . '" aria-expanded="' . ( $on ? 'true' : 'false' ) . '"><span class="i">' . $x['i'] . '</span><b>' . esc_html( $x['t'] ) . '</b>' . ( ! empty( $x['s'] ) ? '<small>' . esc_html( $x['s'] ) . '</small>' : '' ) . '<span class="pf" aria-hidden="true"></span></button>';
+		$gr[ $cur ]['p'] .= '<div class="mxkf-p"' . ( '' !== $fc ? ' style="border-left:5px solid ' . $fc . ';padding-left:10px"' : '' ) . ' data-k="' . esc_attr( $x['k'] ) . '"' . ( $on ? '' : ' hidden' ) . '>' . $x['h'] . '<button type="button" class="mxkf-zu">▴ Zuklappen</button></div>';
 	}
 	$js = '<script>(function(){var w=document.getElementById(' . wp_json_encode( $id ) . ');if(!w)return;function zu(){w.querySelectorAll(".mxkf-k").forEach(function(b){b.classList.remove("on");b.setAttribute("aria-expanded","false")});w.querySelectorAll(".mxkf-p").forEach(function(p){p.hidden=true})}w.addEventListener("click",function(e){var z=e.target.closest(".mxkf-zu");if(z&&z.parentNode.parentNode===w){zu();w.scrollIntoView({block:"start",behavior:"smooth"});return}var b=e.target.closest(".mxkf-k");if(!b||b.parentNode.parentNode!==w)return;var k=b.getAttribute("data-k"),offen=b.classList.contains("on");zu();if(offen)return;b.classList.add("on");b.setAttribute("aria-expanded","true");var p=w.querySelector(".mxkf-p[data-k=\""+k+"\"]");if(p){p.hidden=false;setTimeout(function(){p.scrollIntoView({block:"start",behavior:"smooth"})},60)}})})();</script>';
-	return $o . '<div class="mxkf" id="' . esc_attr( $id ) . '">' . $g . '</div>' . $p . '</div>' . $js;
+	$out = '';
+	foreach ( $gr as $q ) {
+		if ( '' === $q['g'] ) { continue; }
+		$out .= ( '' !== $q['t'] ? '<h3 class="mxkf-gt"' . ( '' !== $q['c'] ? ' style="color:' . $q['c'] . ';border-bottom:2px solid ' . $q['c'] . '"' : '' ) . '>' . esc_html( $q['t'] ) . '</h3>' : '' ) . '<div class="mxkf-g">' . $q['g'] . '</div>' . $q['p'];
+	}
+	return $o . '<div class="mxkf" id="' . esc_attr( $id ) . '">' . $out . '</div>' . $js;
 }
