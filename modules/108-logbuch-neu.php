@@ -311,10 +311,13 @@ function mxln_tag_detail( $uid, $d ) {
 	if ( function_exists( 'mxtr_t' ) ) { foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT art, text FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND tag=%s AND art<>'nichts' ORDER BY id ASC LIMIT 3", $uid, $d ) ) as $r ) { $info[] = array( 'klar' === $r->art ? 'Klartraum' : 'Traum', mxln_kurz( $r->text, 200 ) ); } }
 	return array( 'd' => $d, 'dl' => mxln_dlang( $d, true ), 'info' => $info, 'url' => mxln_url( array( 'd' => $d ) ) );
 }
-function mxln_tb_liste( $q, $off, $per = 15 ) {
-	$tag = mxln_tag(); $l = array(); $q = mxln_klein( $q ); $e = mxtb_eintraege(); krsort( $e );
-	foreach ( $e as $d => $x ) { if ( (string) $d === $tag ) { continue; } foreach ( mxln_tb_tag( $d, $x ) as $en ) { if ( '' === $q || false !== mb_strpos( mxln_klein( $en['tx'] . ' ' . $en['q'] ), $q ) ) { $l[] = $en; } } }
-	return array( 'rows' => array_slice( $l, $off, $per ), 'total' => count( $l ), 'more' => $off + $per < count( $l ) );
+function mxln_tb_liste( $q, $off, $per = 15, $j = 0, $mo = 0, $wo = '' ) {
+	$tag = mxln_tag(); $l = array(); $q = mxln_klein( $q ); $e = mxtb_eintraege(); krsort( $e ); $jahre = array();
+	foreach ( array_keys( $e ) as $d ) { $y = (int) substr( (string) $d, 0, 4 ); if ( $y > 1999 ) { $jahre[ $y ] = $y; } } krsort( $jahre ); $bis = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $wo ) ? gmdate( 'Y-m-d', strtotime( $wo . ' +6 days' ) ) : '';
+	foreach ( $e as $d => $x ) { if ( (string) $d === $tag ) { continue; }
+		if ( '' !== $bis ) { if ( (string) $d < $wo || (string) $d > $bis ) { continue; } } else { if ( $j && (int) substr( (string) $d, 0, 4 ) !== (int) $j ) { continue; } if ( $mo && (int) substr( (string) $d, 5, 2 ) !== (int) $mo ) { continue; } }
+		foreach ( mxln_tb_tag( $d, $x ) as $en ) { if ( '' === $q || false !== mb_strpos( mxln_klein( $en['tx'] . ' ' . $en['q'] ), $q ) ) { $l[] = $en; } } }
+	return array( 'rows' => array_slice( $l, $off, $per ), 'total' => count( $l ), 'more' => $off + $per < count( $l ), 'jahre' => array_values( $jahre ) );
 }
 // Fäden: ein Wort über Tagebuch, Träume, Trigger, Glaubenssätze, Gespräche, Lichtblicke und Beobachter-Notizen hinweg, neueste zuerst
 function mxln_faden_treffer( $q, $texte ) { $q = mxln_klein( $q ); if ( '' === $q ) { return false; } foreach ( (array) $texte as $t ) { if ( false !== mb_strpos( mxln_klein( $t ), $q ) ) { return true; } } return false; }
@@ -427,7 +430,7 @@ add_action( 'wp_ajax_mxln', function () {
 	if ( in_array( $o, array( 'bsave', 'zyk', 'btd' ), true ) ) { $td = mxln_datum_ok( wp_unslash( $_POST['d'] ?? '' ) ); if ( '' !== $td ) { $tag = $td; } }
 	if ( 'btd' === $o ) { $e = mxtb_eintraege(); wp_send_json_success( array( 'zy' => mxln_bt_zyklus( $tag ), 'bw' => (object) mxln_bt_werte( (array) ( $e[ $tag ] ?? array() ) ) ) ); }
 	if ( 'weg' === $o ) { wp_send_json_success( array( 'weg' => mxln_weg( $uid ) ) ); }
-	if ( 'tbl' === $o ) { wp_send_json_success( mxln_tb_liste( mxln_len( sanitize_text_field( wp_unslash( $_POST['q'] ?? '' ) ), 80 ), max( 0, (int) ( $_POST['off'] ?? 0 ) ) ) ); }
+	if ( 'tbl' === $o ) { wp_send_json_success( mxln_tb_liste( mxln_len( sanitize_text_field( wp_unslash( $_POST['q'] ?? '' ) ), 80 ), max( 0, (int) ( $_POST['off'] ?? 0 ) ), 15, (int) ( $_POST['j'] ?? 0 ), (int) ( $_POST['m'] ?? 0 ), sanitize_text_field( wp_unslash( $_POST['wo'] ?? '' ) ) ) ); }
 	if ( 'faden' === $o ) { wp_send_json_success( array( 'faden' => mxln_faden( $uid, mxln_len( sanitize_text_field( wp_unslash( $_POST['q'] ?? '' ) ), 60 ) ) ) ); }
 	if ( 'tagd' === $o ) { $d = mxln_datum_ok( wp_unslash( $_POST['d'] ?? '' ) ); if ( '' === $d ) { wp_send_json_error(); } wp_send_json_success( array( 'tag' => mxln_tag_detail( $uid, $d ) ) ); }
 	if ( 'check' === $o ) { $f = mxln_save_check( $uid, $tag ); if ( '' !== $f ) { wp_send_json_error( $f ); } }
@@ -573,6 +576,9 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 .mxln-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}
 .mxln-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxln-ts.on{opacity:1;transform:translate(-50%,0)}.mxln-ts.bad{background:#b4234a;border-radius:16px}
+.mxln-tbw{display:block}.mxln .mxln-tr.sel{border-color:#7c4dff;background:#f3efff}.mxln-sel{min-height:40px;padding:0 10px;border-radius:12px;border:1.5px solid #cdbfff;background:#fff;color:#14112b;font-size:14px;font-weight:700;max-width:100%}.mxln-dz{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.mxln-ib{padding:4px 2px 8px}.mxln-if{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:10px 0 0;border-top:1px solid #e0d9f7;margin-top:10px}
+@media(min-width:980px){.mxln .mxln-pane.mxln-tbm{column-count:1}.mxln-tbw{display:grid;grid-template-columns:minmax(320px,2fr) minmax(0,3fr);gap:16px;align-items:start}.mxln-tbl{order:1}.mxln-tbr{order:2;position:sticky;top:70px}}
 CSS;
 	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxln_klicks() ) : $css ) . '@media(min-width:980px){.mxln .mxln-pane{column-count:2;column-gap:12px}.mxln .mxln-pane>*{break-inside:avoid;margin:0 0 12px}.mxln .mxln-pane>.mxln-nk,.mxln .mxln-pane>.mxln-lade,.mxln .mxln-pane>:only-child{column-span:all}}</style>';
 }
@@ -583,8 +589,8 @@ function mxln_js() {
 (function(){
  var W=document.getElementById("mxln");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
- var H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=H.slot||"abend",WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null;
- var L={q:"",rows:[],total:0,more:false,da:false,laedt:false},ENT={fr:null,lb:"",tb:""},FD={q:"",r:null,laedt:false},ft=0;
+ var RD=null,breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)},H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=H.slot||"abend",WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null;
+ var L={j:0,m:0,wo:"",jahre:[],sel:null,q:"",rows:[],total:0,more:false,da:false,laedt:false},ENT={fr:null,lb:"",tb:""},FD={q:"",r:null,laedt:false},ft=0;
  var FARBE=["#eceaf5","#5b4a8a","#9d8fd0","#d5cdf0","#f3d27a","#e0b040"];
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  var btn=function(c,x){var b=el("button",c,x);b.type="button";return b};
@@ -604,7 +610,8 @@ function mxln_js() {
   return {m:m,bd:bd,fu:fu,zu:zu}};
 
  // Tagebuch-Eintrag lesen, bearbeiten, löschen
- var eintrag=function(x,bearb){var B=blatt(x.q?"Frage des Tages":"Tagebuch",x.dl+(x.z?" · "+x.z+" Uhr":"")+(x.bs?" · bearbeitet":"")),bd=B.bd,er=el("p","mxln-je","");er.hidden=true;
+ var inl=function(host,titel,sub){var zb=btn("mxln-gh","‹ Neuer Eintrag"),k=el("div","mxln-kt"),bd=el("div","mxln-ib"),fu=el("div","mxln-if");zb.onclick=function(){L.sel=null;zeichne()};host.appendChild(zb);zb.style.cssText="margin:0 0 10px";k.appendChild(el("span","",titel));if(sub)k.appendChild(el("small","",sub));host.appendChild(k);host.appendChild(bd);host.appendChild(fu);return {bd:bd,fu:fu,zu:function(){L.sel=null}}};
+ var eintrag=function(x,bearb,host){var tt0=x.q?"Frage des Tages":"Tagebuch",ss0=x.dl+(x.z?" · "+x.z+" Uhr":"")+(x.bs?" · bearbeitet":""),B=host?inl(host,tt0,ss0):blatt(tt0,ss0),bd=B.bd,er=el("p","mxln-je","");er.hidden=true;
   if(x.q)bd.appendChild(el("p","mxln-fq",x.q));
   var tx=el("div","mxln-tx",x.tx),ta=el("textarea","mxln-ta gr");ta.maxLength=20000;ta.value=x.tx;ta.hidden=true;bd.appendChild(tx);bd.appendChild(ta);bd.appendChild(er);
   var del=btn("mxln-rot","Löschen"),ed=btn("mxln-pr","Bearbeiten"),an=false;B.fu.appendChild(del);B.fu.appendChild(ed);
@@ -612,7 +619,8 @@ function mxln_js() {
   ed.onclick=function(){if(!an){um();return}var t=ta.value.trim();if(!t){er.textContent="Bitte schreib zuerst etwas.";er.hidden=false;return}ed.disabled=true;sav({o:"tbe",d:x.d,id:x.id,tx:t},function(f){ed.disabled=false;if(f){er.textContent=f;er.hidden=false;return}B.zu();zeichne()})};
   del.onclick=function(){if(del.getAttribute("data-s")!=="1"){del.setAttribute("data-s","1");del.textContent="Wirklich löschen?";return}del.disabled=true;sav({o:"tbd",d:x.d,id:x.id},function(f){del.disabled=false;if(f){er.textContent=f;er.hidden=false;return}B.zu();zeichne()},1)};
   if(bearb)um()};
- var tbZeile=function(x,heute){var r=btn("mxln-tr","");r.appendChild(el("small","",(heute?(x.z?x.z+" Uhr":"Heute"):x.dl+(x.z?" · "+x.z+" Uhr":""))));if(x.q)r.appendChild(el("em","","❓ "+x.q));r.appendChild(el("span","",x.sn));r.onclick=function(){eintrag(x,0)};return r};
+ var tbZeile=function(x,heute){var r=btn("mxln-tr","");r.appendChild(el("small","",(heute?(x.z?x.z+" Uhr":"Heute"):x.dl+(x.z?" · "+x.z+" Uhr":""))));if(x.q)r.appendChild(el("em","","❓ "+x.q));r.appendChild(el("span","",x.sn));r.setAttribute("data-id",x.d+"|"+x.id);if(L.sel&&L.sel.d===x.d&&L.sel.id===x.id)r.classList.add("sel");r.onclick=function(){if(RD){L.sel=x;alle(P,".mxln-tr",function(y){y.classList.toggle("sel",y.getAttribute("data-id")===x.d+"|"+x.id)});zeigeEintrag(x)}else eintrag(x,0)};return r};
+ var zeigeEintrag=function(x){if(!RD)return;RD.innerHTML="";var k=karte("","");RD.appendChild(k);eintrag(x,0,k)};
 
  // Ein Tag im Überblick
  var tagBlatt=function(d){post({o:"tagd",d:d},function(er,r){if(er||!r||!r.tag){toast(er||"Der Tag lässt sich gerade nicht öffnen.",1);return}var t=r.tag,B=blatt(t.dl,"Dein Tag im Überblick");B.fu.className="mxln-sf ein";
@@ -685,16 +693,29 @@ function mxln_js() {
 
  // Reiter „Tagebuch“
  var zListe=function(){if(!LB)return;LB.innerHTML="";if(!L.da){LB.appendChild(el("p","mxln-lade","Lädt …"));return}
-  var kt=el("div","mxln-kt");kt.appendChild(el("span","",L.q?"Gefunden":"Frühere Einträge"));kt.appendChild(el("small","",L.total===1?"1 Eintrag":L.total+" Einträge"));LB.appendChild(kt);
-  if(!L.rows.length){LB.appendChild(el("p","mxln-info",L.q?"Dazu gibt es keinen Eintrag.":"Hier erscheinen deine früheren Einträge."));return}
+  var kt=el("div","mxln-kt");kt.appendChild(el("span","",L.q||L.j||L.m||L.wo?"Gefunden":"Frühere Einträge"));kt.appendChild(el("small","",L.total===1?"1 Eintrag":L.total+" Einträge"));LB.appendChild(kt);
+  if(!L.rows.length){LB.appendChild(el("p","mxln-info",L.q||L.j||L.m||L.wo?"Dazu gibt es keinen Eintrag.":"Hier erscheinen deine früheren Einträge."));return}
   var li=el("div","mxln-liste");L.rows.forEach(function(x){li.appendChild(tbZeile(x,0))});LB.appendChild(li);
   if(L.more){var mb=btn("mxln-gh","Mehr laden");mb.style.cssText="margin-top:10px;width:100%";mb.onclick=function(){mb.disabled=true;lade(1)};LB.appendChild(mb)}};
- var lade=function(mehr){if(L.laedt)return;L.laedt=true;post({o:"tbl",q:L.q,off:mehr?L.rows.length:0},function(er,d){L.laedt=false;if(er){toast(er,1);return}L.rows=mehr?L.rows.concat(d.rows||[]):(d.rows||[]);L.total=d.total||0;L.more=!!d.more;L.da=true;if(tab==="tb")zListe()})};
- var tagebuch=function(){var k=karte("Was ist heute da?",""),ta=el("textarea","mxln-ta gr"),ok=btn("mxln-pr","Speichern");ta.maxLength=20000;ta.placeholder="Liebes Tagebuch …";ta.value=ENT.tb;ta.addEventListener("input",function(){ENT.tb=ta.value});ok.style.cssText="margin-top:10px;width:100%";
-  ok.onclick=function(){var t=ta.value.trim();if(!t){ta.focus();return}ok.disabled=true;sav({o:"tb",tx:t},function(f){ok.disabled=false;if(f)return;ENT.tb="";zeichne()})};k.appendChild(ta);k.appendChild(ok);P.appendChild(k);
-  var tb=H.tb||[];if(tb.length){var hk=karte("Heute",tb.length===1?"1 Eintrag":tb.length+" Einträge"),li=el("div","mxln-liste");tb.forEach(function(x){li.appendChild(tbZeile(x,1))});hk.appendChild(li);P.appendChild(hk)}
-  var su=el("div","mxln-such"),si=el("input","mxln-in");si.type="search";si.maxLength=80;si.placeholder="Im Tagebuch suchen";si.value=L.q;si.setAttribute("aria-label","Im Tagebuch suchen");si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();lade(0)},380)});su.appendChild(si);P.appendChild(su);
-  LB=el("div","mxln-karte");P.appendChild(LB);zListe();if(!L.da)lade(0)};
+ var lade=function(mehr){if(L.laedt)return;L.laedt=true;post({o:"tbl",q:L.q,j:L.j,m:L.m,wo:L.wo,off:mehr?L.rows.length:0},function(er,d){L.laedt=false;if(er){toast(er,1);return}L.rows=mehr?L.rows.concat(d.rows||[]):(d.rows||[]);if(d.jahre)L.jahre=d.jahre;L.total=d.total||0;L.more=!!d.more;L.da=true;if(tab==="tb")zListe()})};
+ var zeitwahl=function(){var dz=el("div","mxln-dz"),sj=el("select","mxln-sel"),sm=el("select","mxln-sel"),sw=el("select","mxln-sel"),p2=function(n){return (n<10?"0":"")+n},ymd=function(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())},
+   mon=function(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x},
+   kwn=function(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)},
+   MN=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],op=function(se,v,t){var o=el("option","",t);o.value=String(v);se.appendChild(o)};
+  op(sj,0,"Jahr: alle");(L.jahre||[]).forEach(function(y){op(sj,y,String(y))});sj.value=String(L.j);op(sm,0,"Monat: alle");MN.forEach(function(n,i){op(sm,i+1,n)});sm.value=String(L.m);
+  var wbau=function(){sw.innerHTML="";op(sw,"","Woche: alle");var st,en,a=[];if(L.m){var y=L.j||new Date().getFullYear();st=mon(new Date(y,L.m-1,1));en=new Date(y,L.m,0)}else{en=new Date();st=mon(en);st.setDate(st.getDate()-77)}
+   for(var d=new Date(st);d<=en;d.setDate(d.getDate()+7)){var e=new Date(d);e.setDate(e.getDate()+6);a.push([ymd(d),"KW "+kwn(d)+" · "+p2(d.getDate())+"."+p2(d.getMonth()+1)+". bis "+p2(e.getDate())+"."+p2(e.getMonth()+1)+"."])}
+   if(!L.m)a.reverse();a.forEach(function(x){op(sw,x[0],x[1])});sw.value=L.wo};
+  wbau();sj.onchange=function(){L.j=parseInt(sj.value,10)||0;L.wo="";wbau();lade(0)};sm.onchange=function(){L.m=parseInt(sm.value,10)||0;L.wo="";wbau();lade(0)};sw.onchange=function(){L.wo=sw.value;lade(0)};
+  dz.appendChild(sj);dz.appendChild(sm);dz.appendChild(sw);return dz};
+ var tagebuch=function(){var wide=breit(),W2=el("div","mxln-tbw"),R=el("div","mxln-tbr"),Lk=el("div","mxln-tbl");RD=wide?R:null;
+  var k=karte("Was ist heute da?",""),ta=el("textarea","mxln-ta gr"),ok=btn("mxln-pr","Speichern");ta.maxLength=20000;ta.placeholder="Liebes Tagebuch …";ta.value=ENT.tb;ta.addEventListener("input",function(){ENT.tb=ta.value});ok.style.cssText="margin-top:10px;width:100%";
+  ok.onclick=function(){var t=ta.value.trim();if(!t){ta.focus();return}ok.disabled=true;sav({o:"tb",tx:t},function(f){ok.disabled=false;if(f)return;ENT.tb="";zeichne()})};k.appendChild(ta);k.appendChild(ok);
+  var tb=H.tb||[];if(tb.length){var hk=karte("Heute",tb.length===1?"1 Eintrag":tb.length+" Einträge"),li=el("div","mxln-liste");tb.forEach(function(x){li.appendChild(tbZeile(x,1))});hk.appendChild(li);Lk.appendChild(hk)}
+  var su=el("div","mxln-such"),si=el("input","mxln-in");si.type="search";si.maxLength=80;si.placeholder="Im Tagebuch suchen";si.value=L.q;si.setAttribute("aria-label","Im Tagebuch suchen");si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();lade(0)},380)});su.appendChild(si);Lk.appendChild(su);Lk.appendChild(zeitwahl());
+  LB=el("div","mxln-karte");Lk.appendChild(LB);
+  if(wide&&L.sel){zeigeEintrag(L.sel)}else R.appendChild(k);
+  W2.appendChild(R);W2.appendChild(Lk);P.appendChild(W2);zListe();if(!L.da)lade(0)};
 
  // Reiter „Mein Weg“
  var glasSvg=function(n){var NS="http://www.w3.org/2000/svg",s=document.createElementNS(NS,"svg"),mk=function(t,a){var e=document.createElementNS(NS,t);for(var q in a){if(a.hasOwnProperty(q))e.setAttribute(q,a[q])}return e},i,z=Math.min(n,24);
@@ -736,7 +757,7 @@ function mxln_js() {
   fl.style.marginTop="10px";fk.appendChild(fl);fzeig();P.appendChild(fk);
   if((C.mehr||[]).length){var mk=karte("Mehr",""),mg=el("div","mxln-wege");C.mehr.forEach(function(a){var l=el("a","mxln-weg",a[0]);l.href=a[1];l.appendChild(el("span","","›"));mg.appendChild(l)});mk.appendChild(mg);P.appendChild(mk)}};
 
- var zeichne=function(){P.innerHTML="";LB=null;if(tab==="tb")tagebuch();else if(tab==="weg")weg();else heute()};
+ var zeichne=function(){P.innerHTML="";LB=null;RD=null;P.className="mxln-pane"+(tab==="tb"?" mxln-tbm":"");if(tab==="tb")tagebuch();else if(tab==="weg")weg();else heute()};
  var geh=function(t){tab=t;alle(W,".mxln-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===t)});zeichne()};
  W.querySelector(".mxln-tabs").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(!b)return;geh(b.getAttribute("data-t"))});
  if(C.tab==="tb"||C.tab==="weg")geh(C.tab);else zeichne();
