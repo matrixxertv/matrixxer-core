@@ -613,9 +613,8 @@ function mxnn_js() {
  // Reiter „Mein Weg“
  var weg=function(){if(!WEG){P.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"weg"},function(er,d){if(tab!=="weg")return;if(er||!d||!d.weg){P.innerHTML="";P.appendChild(el("p","mxnn-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;zeichne()});return}
   var lt=WEG.leiter||{s:[],dran:-1},z=WEG.z||{};
-  P.appendChild(leiter(lt));
   var bk=karte("Meine letzten 28 Nächte",z.n30?z.quote+" % erinnert":""),bd=el("div","mxnn-band"),band=WEG.band||[];band.forEach(function(x,i){var d=el("i",(x.s||"")+(i===band.length-1?" h":""));d.title=x.l;bd.appendChild(d)});bk.appendChild(bd);
-  var lg=el("div","mxnn-leg");[["Erinnert","#7c4dff"],["Klartraum oder Astralreise","#e0b040"],["Nichts erinnert","#b9b4cc"],["Kein Eintrag","#eceaf5"]].forEach(function(a){var s=el("span",""),d=el("i","");d.style.background=a[1];s.appendChild(d);s.appendChild(document.createTextNode(a[0]));lg.appendChild(s)});bk.appendChild(lg);P.appendChild(bk);
+  var lg=el("div","mxnn-leg");[["Erinnert","#7c4dff"],["Klartraum oder Astralreise","#e0b040"],["Nichts erinnert","#b9b4cc"],["Kein Eintrag","#eceaf5"]].forEach(function(a){var s=el("span",""),d=el("i","");d.style.background=a[1];s.appendChild(d);s.appendChild(document.createTextNode(a[0]));lg.appendChild(s)});bk.appendChild(lg);P.appendChild(bk);P.appendChild(leiter(lt));
   var zk=karte("In Zahlen",""),zg=el("div","mxnn-zk");[[z.er||0,"Träume"],[z.jetzt||0,"Tage in Folge"],[z.klar||0,"Klar­träume"],[z.astral||0,"Astral­reisen"],[z.tz||0,"Traum­zeichen"],[z.rc7||0,"Checks in 7 Tagen"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));zg.appendChild(d)});zk.appendChild(zg);
   var it=WEG.int||{l:[],w:[0,0,0],mit:0},ik=karte("Welche Intention wirkt bei dir?",it.mit?it.mit+(it.mit===1?" Nacht":" Nächte"):"");
   if(!it.l.length)ik.appendChild(el("p","mxnn-info","Setz abends eine Intention und trag morgens deinen Traum ein. Dann siehst du hier, was bei dir wirkt."));
