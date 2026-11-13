@@ -34,6 +34,9 @@ function mxjz_stand( $uid ) {
 	$h = mxln_heute( $uid ); $tag = (string) $h['tag']; $int = mxjz_intention( $uid ); $ok = mxjz_ok_aus( $h['c'], $h['frage'], $h['lb'], $int, ! empty( mxjz_gesehen( $uid )[ $tag ] ) ); $start = false; $am = '';
 	if ( function_exists( 'mxbn_jetzt' ) && function_exists( 'mxbo_alle' ) ) { $j = mxbn_jetzt( $uid ); $start = ! empty( $j['start'] ) || ! empty( $j['e'] ); $l = $j['e'] ? end( $j['e'] ) : $j['start']; $am = is_array( $l ) ? (string) ( $l['w'] ?? '' ) : ''; }
 	$tbn = 0; foreach ( (array) ( $h['tb'] ?? array() ) as $en ) { if ( '' === (string) ( $en['q'] ?? '' ) ) { $tbn++; } } $es = null; foreach ( (array) ( $h['bt'] ?? array() ) as $b ) { if ( 'essen' === ( $b['id'] ?? '' ) ) { $es = array( 's' => (string) ( $b['s'] ?? '' ), 'ok' => ! empty( $b['ok'] ) ); } }
+	$jn = array( 'm' => 0, 't' => 0, 'a' => 0 ); $bk = function ( $hh ) { return $hh < 11 ? 'm' : ( $hh < 17 ? 't' : 'a' ); }; // Einträge aus „Was ist gerade?“ heute, nach Tageszeit
+	if ( function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_tag' ) ) { foreach ( (array) mxbo_alle( $uid ) as $bx ) { if ( is_array( $bx ) && mxbo_tag( (int) ( $bx['ts'] ?? 0 ) ) === $tag ) { $jn[ $bk( (int) wp_date( 'G', (int) $bx['ts'] ) ) ]++; } } }
+	foreach ( (array) ( mxtb_eintraege()[ $tag ]['trig'] ?? array() ) as $tr ) { if ( is_array( $tr ) ) { $jn[ preg_match( '/^(\d{1,2}):/', (string) ( $tr['z'] ?? '' ), $mm ) ? $bk( (int) $mm[1] ) : $bk( (int) current_time( 'G' ) ) ]++; } }
 	$sn = false; $ml = array(); $su = array( 'morgen' => 0, 'mittag' => 0, 'abend' => 0 ); $fx = (array) ( mxtb_eintraege()[ $tag ]['f'] ?? array() );
 	if ( function_exists( 'mxtb_ein' ) && mxtb_ein( 'ernaehrung' ) ) { // Was heute zu Frühstück (0), Mittag (1) und Abendbrot (2) eingetragen ist
 		foreach ( (array) ( $fx['ern_m'] ?? array() ) as $z ) {
@@ -45,7 +48,7 @@ function mxjz_stand( $uid ) {
 		foreach ( $ml as $mk => $ns ) { $ml[ $mk ] = mb_substr( implode( ', ', array_slice( $ns, 0, 4 ) ), 0, 70 ); }
 	}
 	if ( function_exists( 'mxtb_ein' ) && mxtb_ein( 'mittel' ) && function_exists( 'mxtb_mittel_heim' ) ) { foreach ( (array) ( $fx['mi_z'] ?? array() ) as $zk => $l ) { $sl = mxtb_mittel_heim( (string) $zk ); if ( isset( $su[ $sl ] ) ) { $su[ $sl ] += count( (array) $l ); } } }
-	return array( 'tag' => $tag, 'ml' => (object) $ml, 'sn' => $sn, 'nm' => (object) ( ( is_array( $nm0 = get_user_meta( $uid, 'mxjz_nm', true ) ) && isset( $nm0[ $tag ] ) && is_array( $nm0[ $tag ] ) ) ? $nm0[ $tag ] : array() ), 'su' => $su, 'slot' => $h['slot'], 'c' => $h['c'], 'frage' => $h['frage'], 'lb' => $h['lb'], 'zs' => $h['zs'], 'int' => $int, 'ok' => $ok, 'n' => count( array_filter( $ok ) ), 'start' => $start, 'am' => $am, 'tbn' => $tbn, 'essen' => $es );
+	return array( 'tag' => $tag, 'ml' => (object) $ml, 'sn' => $sn, 'jn' => $jn, 'nm' => (object) ( ( is_array( $nm0 = get_user_meta( $uid, 'mxjz_nm', true ) ) && isset( $nm0[ $tag ] ) && is_array( $nm0[ $tag ] ) ) ? $nm0[ $tag ] : array() ), 'su' => $su, 'slot' => $h['slot'], 'c' => $h['c'], 'frage' => $h['frage'], 'lb' => $h['lb'], 'zs' => $h['zs'], 'int' => $int, 'ok' => $ok, 'n' => count( array_filter( $ok ) ), 'start' => $start, 'am' => $am, 'tbn' => $tbn, 'essen' => $es );
 }
 function mxjz_ok_ids( $uid ) {
 	if ( function_exists( 'mxmr_ok_ids' ) ) { return mxmr_ok_ids( $uid ); }
@@ -194,7 +197,7 @@ function mxjz_js() {
  // Fenster mit wechselndem Inhalt
  var fenster=function(){if(F)F.zu();var m=el("div","mxjz-sh"),c=el("div","mxjz-sc"),k=el("div","mxjz-sk"),zb=btn("mxjz-x","‹"),kt=el("div",""),x=btn("mxjz-x","✕"),dots=el("div","mxjz-dots"),bd=el("div","mxjz-sb"),fu=el("div","mxjz-sf");
   zb.setAttribute("aria-label","Zurück");x.setAttribute("aria-label","Schließen");k.appendChild(zb);k.appendChild(kt);k.appendChild(x);c.appendChild(k);c.appendChild(dots);c.appendChild(bd);c.appendChild(fu);m.appendChild(c);dots.hidden=true;
-  var o={m:m,bd:bd,fu:fu,dots:dots,zu:function(){if(m.parentNode)m.parentNode.removeChild(m);document.documentElement.classList.remove("mxjz-lock");if(F===o)F=null},
+  var o={m:m,bd:bd,fu:fu,dots:dots,zu:function(){if(m.parentNode)m.parentNode.removeChild(m);document.documentElement.classList.remove("mxjz-lock");if(F===o)F=null;if(W.getAttribute("data-inl"))setTimeout(function(){jz({o:"stand"})},400)},
    kopf:function(t,s,zurueck){kt.innerHTML="";kt.appendChild(el("b","",t));if(s)kt.appendChild(el("small","",s));zb.style.visibility=zurueck?"visible":"hidden";zb.onclick=zurueck||null;bd.innerHTML="";fu.innerHTML="";fu.className="mxjz-sf";bd.scrollTop=0}};
   x.onclick=o.zu;m.addEventListener("click",function(e){if(e.target===m)o.zu()});document.body.appendChild(m);document.documentElement.classList.add("mxjz-lock");F=o;return o};
  var f5=function(v,cb){var g=el("div","mxjz-f5");[1,2,3,4,5].forEach(function(n){var b=btn("mxjz-fc z"+(v===n?" on":""),"");b.setAttribute("data-en",n);b.appendChild(el("i","",String(n)));b.onclick=function(){v=v===n?0:n;alle(g,"button",function(y,i){y.classList.toggle("on",i+1===v)});cb(v)};g.appendChild(b)});return g};
@@ -281,7 +284,7 @@ function mxjz_js() {
  // Zeilen, die in allen drei Reitern stehen: Stimmung und Energie, Tagebuch, Zyklus, „Was ist gerade?“
  var lichtZeile=function(){return {k:"lb",ic:"🌟",t:"Lichtblick",fertig:false,mehr:"noch einen eintragen",wert:function(){return (S.lb||[]).length?(S.lb||[]).length+" im Glas":"noch offen"},ok:function(){return (S.lb||[]).length>0},bau:function(bd){lichtBau(wrap(bd),null);return null}}};
  var tbZeile=function(z){return {k:"tb",ic:"📓",t:"Tagebuch",fertig:false,zaehlt:z,mehr:"noch einen schreiben",wert:function(){var n=+S.tbn||0;return n?(n===1?"1 Eintrag heute":n+" Einträge heute"):"noch offen"},ok:function(){return (+S.tbn||0)>0},bau:function(bd){return tbBau(wrap(bd))}}};
- var jetztZeile=function(g){var k=({m:10,t:11,a:12})[g],nm=function(){return !!(S.nm&&S.nm[k])};return {k:"jetzt",ic:"＋",t:"Was ist gerade?",fertig:false,sub:"Aspektwechsel, Trigger, Reality Switch, Traumzeichen",wert:function(){return nm()?"nichts Besonderes":""},ok:nm,
+ var jetztZeile=function(g){var k=({m:10,t:11,a:12})[g],nm=function(){return !!(S.nm&&S.nm[k])};return {k:"jetzt",ic:"＋",t:"Was ist gerade?",fertig:false,sub:"Aspektwechsel, Trigger, Reality Switch, Traumzeichen",wert:function(){var n=(S.jn||{})[g]||0;return n?n+(n===1?" Eintrag":" Einträge"):(nm()?"nichts Besonderes":"")},ok:function(){return nm()||((S.jn||{})[g]||0)>0},mehr:"noch etwas eintragen",
   bau:function(bd){var b=wrap(bd),gr=el("div","mxjz-zg"),e=btn("mxjz-zq",""),n=btn("mxjz-zq"+(nm()?" da":""),"");
    e.appendChild(el("i","","＋"));e.appendChild(el("span","","Jetzt eintragen"));e.appendChild(el("em",""));e.onclick=function(){fenster();plus("")};
    n.appendChild(el("i","","🌿"));n.appendChild(el("span","","Nichts Besonderes"));n.appendChild(el("em","","✓"));n.onclick=function(){n.disabled=true;jz({o:"nm",k:k},function(er){n.disabled=false;if(!er){n.classList.toggle("da",nm());alleNeu()}})};
