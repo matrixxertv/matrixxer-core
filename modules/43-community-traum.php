@@ -11,7 +11,7 @@ if ( ! function_exists( 'mxco_url' ) ) { return; }
 // Auswahllisten
 // ---------------------------------------------------------------------------
 function mxtr_arten() {
-	return array( 'traum' => 'Normaler Traum', 'praeluzid' => 'Präluzider Traum (kurz davor)', 'klar' => 'Klartraum', 'realitaet' => 'Traum in einer anderen Realität', 'leben' => 'Erinnerung aus einem anderen Leben', 'astral' => 'Außerkörperliche Erfahrung (Astralreise)', 'tzeichen' => 'Traum mit Traumzeichen', 'hypno_s' => 'Hypnagog: etwas gesehen', 'hypno_h' => 'Hypnagog: etwas gehört', 'hypno' => 'Hypnagoger Zustand (allgemein)', 'nichts' => 'Nichts erinnert' );
+	return array( 'traum' => 'Normaler Traum', 'praeluzid' => 'Präluzider Traum (kurz davor)', 'klar' => 'Klartraum', 'realitaet' => 'Traum in einer anderen Realität', 'leben' => 'Erinnerung aus einem anderen Leben', 'astral' => 'Außerkörperliche Erfahrung (Astralreise)', 'astral_v' => 'Astral-Übung (Austrittsversuch)', 'tzeichen' => 'Traum mit Traumzeichen', 'hypno_s' => 'Hypnagog: etwas gesehen', 'hypno_h' => 'Hypnagog: etwas gehört', 'hypno' => 'Hypnagoger Zustand (allgemein)', 'nichts' => 'Nichts erinnert' );
 }
 function mxtr_stimmungen() {
 	return array( 1 => '&#128532; Schwer', 2 => '&#128564; Müde', 3 => '&#128578; Okay', 4 => '&#128522; Gut', 5 => '&#129321; Strahlend' );
@@ -283,7 +283,7 @@ function mxtr_seq_sync( $uid, $tag ) { if ( function_exists( 'mxdr_nach_speicher
 	global $wpdb; $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag=%s ORDER BY id ASC', $uid, $tag ) );
 	$eid = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) );
 	if ( ! $rows ) { if ( $eid ) { $wpdb->delete( mxtr_t( 'eintrag' ), array( 'id' => $eid ) ); } return; }
-	$prio = array( 'klar' => 6, 'astral' => 5, 'praeluzid' => 5, 'tzeichen' => 4, 'traum' => 4, 'hypno_s' => 3, 'hypno_h' => 3, 'hypno' => 2, 'nichts' => 1 ); $art = 'nichts'; $kl = 0; $st = 0; $es = ''; $tags = array(); $tx = array(); $ein = array(); $nacht = false; $mittag = false; $n = count( $rows ); $i = 0;
+	$prio = array( 'klar' => 6, 'astral' => 5, 'praeluzid' => 5, 'tzeichen' => 4, 'traum' => 4, 'hypno_s' => 3, 'hypno_h' => 3, 'astral_v' => 3, 'hypno' => 2, 'nichts' => 1 ); $art = 'nichts'; $kl = 0; $st = 0; $es = ''; $tags = array(); $tx = array(); $ein = array(); $nacht = false; $mittag = false; $n = count( $rows ); $i = 0;
 	foreach ( $rows as $r ) {
 		$i++; if ( ( $prio[ $r->art ] ?? 0 ) > ( $prio[ $art ] ?? 0 ) ) { $art = $r->art; } $kl = max( $kl, (int) $r->klarheit ); if ( (int) $r->stimmung ) { $st = (int) $r->stimmung; } if ( '' !== (string) $r->essenz ) { $es = $r->essenz; }
 		foreach ( array_filter( explode( ',', (string) $r->tags ) ) as $g ) { $tags[ $g ] = 1; }
@@ -790,6 +790,14 @@ function mxtr_heute_html( $uid, $heute ) {
 	}
 	return $h . '</div>';
 }
+// Erinnerungs-Mail und Export des Traumjournals (steht unter der Traumliste und in den Einstellungen)
+function mxtr_fuss_html( $uid ) {
+	$exp = function ( $f, $l ) { return '<form method="post" class="mxbd-f" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_export"><input type="hidden" name="fmt" value="' . $f . '">' . wp_nonce_field( 'mxtr_export', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm">' . $l . '</button></form>'; };
+	$fuss = '<div class="mxk-card mxbd-fuss"><form method="post" class="mxbd-f" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_einst">' . wp_nonce_field( 'mxtr_einst', '_wpnonce', true, false )
+		. '<label class="mxk-small"><input type="checkbox" name="mail" value="1"' . checked( '1', (string) get_user_meta( $uid, 'mxtr_mail', true ), false ) . ' onchange="this.form.submit()"> Morgens eine kurze Erinnerungs-Mail bekommen</label></form>'
+		. '<div class="mxbd-aktionen">' . $exp( 'txt', 'Als Text herunterladen' ) . $exp( 'csv', 'Als Tabelle (CSV)' ) . '</div></div>';
+	return $fuss;
+}
 function mxtr_html( $uid, $teil = 'alles' ) {
 	global $wpdb;
 	$msg = array( 'ok' => 'Gespeichert.', 'schnell' => 'Gespeichert.', 'leer' => 'Schreib kurz ein paar Worte oder tippe auf „Nichts erinnert“.', 'geloescht' => 'Eintrag gelöscht.', 'einst' => 'Gespeichert.', 'art' => 'Bitte wähle zuerst, was es war.', 'zuviel' => 'Zu viele Versuche. Bitte später noch einmal.', 'vorsatz' => 'Intention gesetzt. Schlaf gut und träum schön.', 'vgeloescht' => 'Intention gelöscht.', 'vart' => 'Bitte wähle, wofür die Intention ist.', 'vleer' => 'Schreib bitte kurz deine Intention auf.', 'zeichen' => 'Gespeichert.' );
@@ -843,10 +851,7 @@ function mxtr_html( $uid, $teil = 'alles' ) {
 	}
 	if ( empty( $GLOBALS['mxtr_nur_liste'] ) ) { $h .= $oben; }
 	if ( 'traum' !== $teil ) { $h .= '<details class="mxtr-z"><summary><span>Auswertung<small>Muster, Statistik, Traumzeichen</small></span></summary><div class="zin">' . mxtr_auswertung( $uid ) . mxtr_zeichen_html( $uid ) . '</div></details>'; }
-	$exp = function ( $f, $l ) { return '<form method="post" class="mxbd-f" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_export"><input type="hidden" name="fmt" value="' . $f . '">' . wp_nonce_field( 'mxtr_export', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2 mxco-sm">' . $l . '</button></form>'; };
-	$fuss = '<div class="mxk-card mxbd-fuss"><form method="post" class="mxbd-f" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtr_einst">' . wp_nonce_field( 'mxtr_einst', '_wpnonce', true, false )
-		. '<label class="mxk-small"><input type="checkbox" name="mail" value="1"' . checked( '1', (string) get_user_meta( $uid, 'mxtr_mail', true ), false ) . ' onchange="this.form.submit()"> Morgens eine kurze Erinnerungs-Mail bekommen</label></form>'
-		. '<div class="mxbd-aktionen">' . $exp( 'txt', 'Als Text herunterladen' ) . $exp( 'csv', 'Als Tabelle (CSV)' ) . '</div></div>';
+	$fuss = mxtr_fuss_html( $uid );
 	if ( 'traum' === $teil ) { $GLOBALS['mxtr_fuss'] = $fuss; return $h; } // steht im Nachtlabor unter der Empfehlung
 	$h .= $fuss;
 	return $h;

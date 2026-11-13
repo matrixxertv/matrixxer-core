@@ -248,6 +248,7 @@ function mxti_dateien_lesen() {
 function mxti_key( $uid ) { return 'mxti_' . (int) $uid; }
 function mxti_back( $args = array() ) {
 	$u = function_exists( 'mxnl_url' ) ? mxnl_url( 'tools' ) : mxco_url( array( 'ansicht' => 'traum' ) );
+	if ( isset( $_POST['mxti_ziel'] ) && 'einstellungen' === $_POST['mxti_ziel'] && function_exists( 'mxse_url' ) ) { $u = mxse_url( array( 'k' => 'traeume' ) ); } // Import aus den Einstellungen: dorthin zurück
 	wp_safe_redirect( add_query_arg( $args, $u ) . '#mxti' ); exit;
 }
 

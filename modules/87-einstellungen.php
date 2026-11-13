@@ -222,13 +222,25 @@ function mxse_konto() {
 		. '<a class="mxk-btn mxk-btn2" href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '">Abmelden</a></div></div>';
 }
 
+// Träume: Import, Export und Erinnerungs-Mail (früher im Nachtlabor unter „Meine Träume“)
+function mxse_traeume( $uid ) {
+	$h = '';
+	if ( function_exists( 'mxti_panel' ) ) {
+		$im = (string) mxti_panel( $uid );
+		if ( '' !== $im ) { $im = preg_replace( '#(<form\b[^>]*>)#', '$1<input type="hidden" name="mxti_ziel" value="einstellungen">', $im ); $h .= preg_replace( '#<details id="mxti"(?![^>]* open)#', '<details id="mxti" open', $im, 1 ); }
+	}
+	if ( function_exists( 'mxtr_fuss_html' ) ) { $h .= '<div class="mxk-card"><h3 style="margin-top:0">📤 Exportieren und Erinnerung</h3>' . mxse_umleiten( mxtr_fuss_html( $uid ), 'traeume' ) . '</div>'; }
+	if ( '' === $h ) { return ''; }
+	return '<style>.mxse-tr #mxti .mxti-h,.mxse-tr #mxti .mxti-pf{display:none}.mxse-tr #mxti>summary{pointer-events:none;list-style:none}.mxse-tr #mxti>summary::-webkit-details-marker{display:none}.mxse-tr .mxbd-fuss{display:block;background:none;border:0;padding:0;margin:0}.mxse-tr .mxbd-aktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.mxse-tr .mxbd-aktionen form{margin:0}.mxse-tr .mxbd-aktionen .mxk-btn{width:100%;min-height:46px}</style><div class="mxse-tr">' . $h . '</div>';
+}
+
 function mxse_html( $uid ) {
 	$h = '<style>.mxse-ul{margin:6px 0 0;padding-left:0;list-style:none}.mxse-ul li{margin:0 0 8px;line-height:1.45}.mxse-c{display:flex;gap:10px;align-items:center;margin:8px 0;padding:12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-weight:600;cursor:pointer}.mxse-c input{width:20px;height:20px;margin:0;flex:none}.mxse-c small{font-weight:400;opacity:.75;margin-left:4px}.mxse-b{display:flex;flex-wrap:wrap;gap:8px}.mxse-t{width:100%;border-collapse:separate;border-spacing:0 8px}.mxse-t{table-layout:fixed}.mxse-t th{text-align:center;font-size:14px;padding:4px}.mxse-t thead th:first-child,.mxse-t tbody th{width:38%}.mxse-t tbody th{text-align:left;font-weight:700}.mxse-t td{text-align:center}.mxse-ck{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-size:12px;cursor:pointer;width:100%;box-sizing:border-box}.mxse-ck input{width:24px;height:24px;margin:0}.mxk-card.mxse-b1{border-left:6px solid #7c5cff}.mxk-card.mxse-b2{border-left:6px solid #2fb37a}.mxk-card.mxse-b3,.mxse-b3w .mxk-card{border-left:6px solid #e0709a}.mxk-card.mxse-b4{border-left:6px solid #d9a441}.mxse-gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.mxse-ck2{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;font-size:14px;cursor:pointer}.mxse-ck2 input{width:20px;height:20px;margin:0;flex:none}.mxse-gt{margin:14px 0 4px;font-weight:700}.mxse-gt span{font-weight:400;opacity:.65;font-size:13px}.mxse-gl{list-style:none;margin:0;padding:0}.mxse-gl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #ece8fb;line-height:1.35}.mxse-gl li>div{min-width:0;overflow-wrap:anywhere}.mxse-gl small{opacity:.7}.mxse-gf{margin:0;flex:none}.mxan-c{display:flex;gap:10px;align-items:flex-start;margin:6px 0;padding:11px 12px;border-radius:12px;background:#f3efff;border:1px solid #d9cffb;cursor:pointer;line-height:1.35}.mxan-c input{width:20px;height:20px;margin:1px 0 0;flex:none}.mxan-c small{display:block;font-weight:400;opacity:.75}.mxan-c b{font-weight:600}</style>'
 		. '<h2 style="margin:0 0 4px">⚙️ Einstellungen</h2><p class="mxk-small" style="margin:0 0 14px">Alles an einem Ort: E-Mails, Teilen und Privatsphäre, Logbuch und Konto. Tippe eine Kachel an.</p>'
 		. ( isset( $_GET['gespeichert'] ) ? '<p class="mxk-msg">Gespeichert.</p>' : '' );
 	$F = function_exists( 'mxfz_farben' ) ? mxfz_farben() : array_fill_keys( array( 'ueber', 'tag', 'logbuch', 'nacht', 'relax', 'admin' ), '#7c5cff' );
 	$g = function ( $grp, $key, $liste ) use ( $F ) { $o = array(); foreach ( array_filter( $liste ) as $x ) { $x['g'] = $grp; $x['c'] = $F[ $key ]; $o[] = $x; } return $o; };
-	$nl = function_exists( 'mxfz_nachtlabor_einst' ) ? mxfz_nachtlabor_einst( $uid ) : ''; $rp = function_exists( 'mxfz_ruhepol_datenschutz' ) ? mxfz_ruhepol_datenschutz( $uid ) : ''; $rl = function_exists( 'mxfz_relax_einst' ) ? mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'relax', 'gespeichert' => 1 ) ) ) : '';
+	$nl = function_exists( 'mxfz_nachtlabor_einst' ) ? mxfz_nachtlabor_einst( $uid ) : ''; $tr = mxse_traeume( $uid ); $rp = function_exists( 'mxfz_ruhepol_datenschutz' ) ? mxfz_ruhepol_datenschutz( $uid ) : ''; $rl = function_exists( 'mxfz_relax_einst' ) ? mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'relax', 'gespeichert' => 1 ) ) ) : '';
 	$k = array_merge(
 		$g( 'Allgemein', 'ueber', array(
 			array( 'k' => 'mail', 'i' => '✉️', 't' => 'E-Mails', 's' => 'Welche Mails du bekommst', 'h' => mxse_mails( $uid ) ),
@@ -244,6 +256,7 @@ function mxse_html( $uid ) {
 		) ),
 		$g( 'Nachtlabor', 'nacht', array(
 			'' !== $nl ? array( 'k' => 'nachtlabor', 'i' => '🌙', 't' => 'Nachtlabor', 's' => 'Bettzeit, Wecker-Plan', 'h' => $nl ) : null,
+			'' !== $tr ? array( 'k' => 'traeume', 'i' => '📥', 't' => 'Träume: Import & Export', 's' => 'Einfügen, herunterladen, Erinnerung', 'h' => $tr ) : null,
 		) ),
 		$g( 'Relax & Ruhepol', 'relax', array(
 			'' !== $rp ? array( 'k' => 'ruhepol', 'i' => '🕊', 't' => 'Ruhepol', 's' => 'Datenschutz', 'h' => $rp ) : null,
