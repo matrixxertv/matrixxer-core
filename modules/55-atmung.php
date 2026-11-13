@@ -137,37 +137,54 @@ function mxat_detail_plan( $uid, $w ) {
 	}
 	return $o;
 }
-// Atemplan-Vorschlag: gewählte Übungen, 1 bis 3 Mal am Tag, intelligent über die Woche verteilt.
-// Anstrengende Übungen (Atem anhalten) höchstens eine pro Tag, nie an Folgetagen; ruhige Übungen abends, aktivierende morgens.
+// Atemplan-Vorschlag: gewählte Übungen, 1 bis 3 Mal am Tag, intelligent über die Woche gemischt.
+// Regeln: anstrengende Übungen (Atem anhalten) höchstens eine pro Tag und nie an Folgetagen; morgens aktivierend, mittags Stress-Reset, abends ruhig;
+// dieselbe Übung nicht zweimal hintereinander zur selben Tageszeit; jede gewählte Übung kommt mindestens einmal in der Woche vor.
 function mxat_plan_bauen( $sel, $n, $bolt = '', $ruhig = false ) {
-	$pr = mxat_prog(); $bolt = in_array( $bolt, array( 'm', 'mi', 'a' ), true ) ? $bolt : ''; $n = max( 1, min( $bolt ? 2 : 3, (int) $n ) ); $sel = array_values( array_diff( (array) $sel, array( 'bolt' ) ) ); $sel = array_values( array_unique( array_filter( (array) $sel, function ( $k ) use ( $pr ) { return isset( $pr[ $k ] ); } ) ) );
-	$hart = array_values( array_intersect( array( 'stufen', 'stufen2', 'stufen3', 'co2', 'resi', 's48' ), $sel ) );
-	$abend = array_values( array_intersect( array( 's483', 'e478', 'summen', 'box', 's46' ), $sel ) ); $tag = array_values( array_intersect( array( 'aktiv', 'herz', 'zwerch', 'wechsel', 'sofort', 's46', 'box' ), $sel ) );
-	$frei = array_values( array_diff( array( 'm', 'mi', 'a' ), array( $bolt ) ) ); // BOLT hat täglich seinen eigenen Zeitpunkt, die Übungen verteilen sich auf die übrigen
+	$pr = mxat_prog(); $bolt = in_array( $bolt, array( 'm', 'mi', 'a' ), true ) ? $bolt : ''; $n = max( 1, min( $bolt ? 2 : 3, (int) $n ) );
+	$sel = array_values( array_unique( array_filter( array_diff( (array) $sel, array( 'bolt' ) ), function ( $k ) use ( $pr ) { return isset( $pr[ $k ] ); } ) ) );
+	$hart = array_values( array_intersect( array( 'co2', 'stufen3', 'stufen2', 'stufen', 'resi', 's48' ), $sel ) ); $weich = array_values( array_diff( $sel, $hart ) );
+	$rolle = array( // Eignung je Tageszeit, in Reihenfolge der Vorliebe
+		'm'  => array( 'aktiv', 'wechsel', 'zwerch', 'herz', 's46', 'sofort', 'box' ),
+		'mi' => array( 'herz', 'sofort', 'box', 'wechsel', 'zwerch', 'aktiv', 's46' ),
+		'a'  => array( 's483', 'e478', 'summen', 's46', 'herz', 'box', 'zwerch', 'wechsel' ),
+	);
+	$frei = array_values( array_diff( array( 'm', 'mi', 'a' ), array( $bolt ) ) ); // BOLT hat täglich seinen eigenen Zeitpunkt
 	if ( $bolt ) { $slots = 1 === $n ? array( end( $frei ) ) : $frei; } else { $slots = 1 === $n ? array( 'a' ) : ( 2 === $n ? array( 'm', 'a' ) : array( 'm', 'mi', 'a' ) ); }
-	$hs = in_array( 'mi', $slots, true ) && 3 === count( $slots ) ? 'mi' : ( in_array( 'a', $slots, true ) ? 'a' : $slots[0] );
-	if ( 'a' === $bolt ) { $ruhig = false; } // BOLT belegt dann den Abend
-	if ( $ruhig ) { // Abend ist täglich eine ruhige Übung, anstrengende Übungen wandern auf eine andere Tageszeit
-		if ( ! in_array( 'a', $slots, true ) ) { $slots[] = 'a'; }
-		$andere = array_values( array_diff( $slots, array( 'a' ) ) ); if ( ! $andere ) { $andere = array_values( array_diff( $frei, array( 'a' ) ) ); }
-		$hs = in_array( 'mi', $andere, true ) ? 'mi' : ( $andere[0] ?? 'm' );
-	}
+	if ( 'a' === $bolt ) { $ruhig = false; }
+	if ( $ruhig && ! in_array( 'a', $slots, true ) ) { $slots[] = 'a'; }
+	$andere = array_values( array_diff( $slots, array( 'a' ) ) ); if ( ! $andere ) { $andere = array_values( array_diff( $frei, array( 'a' ) ) ); }
+	$hs = $ruhig ? ( in_array( 'mi', $andere, true ) ? 'mi' : ( $andere[0] ?? 'm' ) ) : ( in_array( 'a', $slots, true ) && 3 !== count( $slots ) ? 'a' : ( in_array( 'mi', $slots, true ) ? 'mi' : $slots[0] ) );
 	$plan = array(); $hd = array();
-	if ( $hart ) { // anstrengende Übungen nur an Tagen mit Abstand (Mo, Mi, Fr, So), reihum auf die gewählten Übungen verteilt
-		$tg = 1 === count( $hart ) ? array( 1, 3, 5 ) : array( 1, 3, 5, 7 );
-		foreach ( $tg as $i => $d ) { $hd[ $d ] = $hart[ $i % count( $hart ) ]; }
-		foreach ( $hd as $d => $k ) { $plan[ $d ][ $hs ] = $k; }
+	if ( $hart ) { // nur Mo, Mi, Fr (bei mehreren auch So), reihum auf die gewählten Übungen verteilt
+		$tg = count( $hart ) > 1 ? array( 1, 3, 5, 7 ) : array( 1, 3, 5 );
+		foreach ( $tg as $i => $d ) { $hd[ $d ] = $hart[ $i % count( $hart ) ]; $plan[ $d ][ $hs ] = $hd[ $d ]; }
 	}
+	$pool = function ( $sl ) use ( $rolle, $weich, $ruhig ) {
+		$l = array_values( array_intersect( $rolle[ $sl ], $weich ) );
+		if ( 'a' === $sl && $ruhig ) { $l = array_values( array_intersect( array( 's483', 'e478', 'summen', 's46', 'box', 'herz', 'zwerch', 'wechsel' ), $weich ) ) ?: array( 's483', 'e478', 'summen' ); }
+		return $l ?: ( 'a' === $sl ? array() : $weich ); // abends nie aktivierende Übungen als Notlösung
+	};
+	$letzt = array(); $zaehl = array();
 	foreach ( range( 1, 7 ) as $d ) {
 		foreach ( $slots as $sl ) {
 			if ( isset( $plan[ $d ][ $sl ] ) ) { continue; }
-			if ( $ruhig && 'a' === $sl ) { $liste = array_values( array_intersect( array( 's483', 'e478', 'summen', 's46', 'box', 'herz', 'zwerch', 'wechsel' ), $sel ) ) ?: array( 's483', 'e478', 'summen' ); }
-			else { $liste = 'a' === $sl ? ( $abend ?: $tag ) : ( $tag ?: $abend ); }
-			if ( ! $liste ) { continue; }
-			$off = ( $d + array_search( $sl, $slots, true ) ) % count( $liste ); $plan[ $d ][ $sl ] = $liste[ $off ];
+			$l = $pool( $sl ); if ( ! $l ) { continue; }
+			usort( $l, function ( $x, $y ) use ( $zaehl, $letzt, $sl ) { // am seltensten benutzt zuerst, nicht dieselbe wie gestern zur selben Zeit
+				$cx = ( $zaehl[ $x ] ?? 0 ) + ( ( $letzt[ $sl ] ?? '' ) === $x ? 100 : 0 ); $cy = ( $zaehl[ $y ] ?? 0 ) + ( ( $letzt[ $sl ] ?? '' ) === $y ? 100 : 0 ); return $cx <=> $cy;
+			} );
+			$plan[ $d ][ $sl ] = $l[0]; $zaehl[ $l[0] ] = ( $zaehl[ $l[0] ] ?? 0 ) + 1; $letzt[ $sl ] = $l[0];
 		}
-		if ( $bolt ) { $plan[ $d ][ $bolt ] = 'bolt'; }
 	}
+	foreach ( $weich as $k ) { // jede gewählte Übung muss vorkommen: sonst ersetzt sie die am häufigsten wiederholte Übung in der passenden Tageszeit
+		if ( ! empty( $zaehl[ $k ] ) ) { continue; }
+		foreach ( $slots as $sl ) {
+			if ( ! in_array( $k, $pool( $sl ), true ) ) { continue; }
+			$best = 0; $bd = 0; foreach ( $plan as $d => $x ) { if ( isset( $x[ $sl ] ) && ! in_array( $x[ $sl ], $hart, true ) && ( $zaehl[ $x[ $sl ] ] ?? 0 ) > $best ) { $best = $zaehl[ $x[ $sl ] ]; $bd = $d; } }
+			if ( $best > 1 ) { $zaehl[ $plan[ $bd ][ $sl ] ]--; $plan[ $bd ][ $sl ] = $k; $zaehl[ $k ] = 1; break; }
+		}
+	}
+	if ( $bolt ) { foreach ( range( 1, 7 ) as $d ) { $plan[ $d ][ $bolt ] = 'bolt'; } }
 	ksort( $plan ); return $plan;
 }
 add_action( 'admin_post_mxat_plan_vorschlag', function () {
