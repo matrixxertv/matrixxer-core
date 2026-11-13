@@ -67,7 +67,7 @@ foreach ( array( array( '', 77.0, 106.0 ), array( '1,2', 58.0, 58.0 ) ) as $e ) 
 // Grenzen: Natrium über USDA-, aber unter Berg-Grenze; Zink über beiden
 $gg = mxlm_tag_html( array( 'ern_m' => array( array( 'k' => 0, 'it' => array( array( 'id' => 'roggenbrot', 'm' => 450, 'e' => 'g' ) ) ) ) ), mxtb_set() );
 $ok( false !== strpos( $gg, 'laut USDA überschritten, laut Berg nicht' ) && false === strpos( $gg, 'Obergrenze' ), 'Grenz-Hinweis fehlt oder falsch formuliert' );
-$ok( false !== strpos( $gg, 'Min 400 · Optimal 700 mg' ) && false !== strpos( $gg, 'unter Minimum' ) && false !== strpos( $gg, '<u style=' ), 'Min/Optimal-Anzeige fehlt' );
+$ok( false !== strpos( $gg, 'Min 400 · Optimal 700 mg' ) && false !== strpos( $gg, 'unter Minimum' ), 'Min/Optimal-Anzeige fehlt' );
 // Neuer Tag ohne Eingaben legt keinen leeren Eintrag an
 update_user_meta( 1, 'mxtb_e', array() ); mxtb_cache_leer( 1 );
 mxes_speichern(); mxtb_cache_leer( 1 );

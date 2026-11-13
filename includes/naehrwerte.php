@@ -658,15 +658,18 @@ function mxlm_tag_html( $f, $s ) {
 				$t .= $nm . '<small>Ziel ' . esc_html( $zahl( $lo ) . ' bis ' . $zahl( $hi ) . ' ' . $x[1] ) . '</small>' . $zus . '</td><td class="p"><div class="mxlm-bar"><i><b' . ( $kl ? ' class="' . $kl . '"' : '' ) . ' style="width:' . ( $hi > 0 ? min( 100, (int) round( 100 * $v / $hi ) ) : 100 ) . '%"></b></i><span class="z">' . esc_html( $tx ) . '</span></div></td></tr>';
 				continue;
 			}
-			$pz = $x[2] > 0 ? (int) round( 100 * $v / $x[2] ) : -1;
+			// Der Balken misst gegen das Minimum nach Berg: ist es erreicht, steht er bei 100 %. Die Farbe zeigt, ob auch das Optimum erreicht ist. Ohne Minimum (und bei Obergrenzen) zählt weiter das Ziel.
+			$ref = ( $x[7] ?? 0 ) > 0 && $x[2] > 0 && 'max' !== ( $x[5] ?? '' ) ? (float) $x[7] : (float) $x[2];
+			$pz = $ref > 0 ? (int) round( 100 * $v / $ref ) : -1;
 			$ve = (float) ( $sum[ $k ] ?? 0 ); if ( 'kh' === $k ) { $ve = max( 0, $ve - (float) ( $sum['bs'] ?? 0 ) ); }
-			$pe = $x[2] > 0 ? (int) round( 100 * $ve / $x[2] ) : -1; $emax = 'max' === ( $x[5] ?? '' );
-			$kd = ! in_array( $k, mxlm_reihe(), true ); $tk = ( $x[7] ?? 0 ) > 0 && $x[2] > 0 && 'max' !== ( $x[5] ?? '' ) ? '<u style="left:' . min( 100, (int) round( 100 * $x[7] / $x[2] ) ) . '%"></u>' : '';
-			$ess = $mi ? '<td class="e">' . ( $kd ? '<span class="kd" title="Für diesen Stoff gibt es keine Werte in der Lebensmittel-Liste">keine Daten</span>' : '' ) . ( $pe >= 0 && ! $kd ? '<span>' . ( 0 === $pe && $ve > 0 ? '&lt;1' : $pe ) . ' %</span><i><b' . $kl2( $ve, $emax, $x ) . ' style="width:' . min( 100, $pe ) . '%"></b>' . $tk . '</i>' : '' ) . '</td>' : '';
+			$pe = $ref > 0 ? (int) round( 100 * $ve / $ref ) : -1; $emax = 'max' === ( $x[5] ?? '' );
+			$kd = ! in_array( $k, mxlm_reihe(), true ); $tk = '';
+			$pl = function ( $p ) { return $p > 100 ? '✓ 100 %' : $p . ' %'; };
+			$ess = $mi ? '<td class="e">' . ( $kd ? '<span class="kd" title="Für diesen Stoff gibt es keine Werte in der Lebensmittel-Liste">keine Daten</span>' : '' ) . ( $pe >= 0 && ! $kd ? '<span>' . ( 0 === $pe && $ve > 0 ? '&lt;1 %' : $pl( $pe ) ) . '</span><i><b' . $kl2( $ve, $emax, $x ) . ' style="width:' . min( 100, $pe ) . '%"></b>' . $tk . '</i>' : '' ) . '</td>' : '';
 			$t .= $nm . ( $x[2] > 0 ? '<small>' . ( ( $x[7] ?? 0 ) > 0 && 'max' !== ( $x[5] ?? '' ) ? 'Min ' . esc_html( $zahl( (float) $x[7] ) ) . ' · Optimal ' : ( 'max' === ( $x[5] ?? '' ) ? 'höchstens ' : 'von ' ) ) . esc_html( $zahl( (float) $x[2] ) . ' ' . $x[1] ) . '</small>' : '' ) . $zus . '</td>' . $ess . '<td class="p">'
-				. ( $pz >= 0 ? '<div class="mxlm-bar"><i><b' . $kl2( $v, 'max' === ( $x[5] ?? '' ), $x ) . ' style="width:' . min( 100, $pz ) . '%"></b>' . $tk . '</i><span>' . $pz . ' %</span></div>' : '' ) . '</td></tr>';
+				. ( $pz >= 0 ? '<div class="mxlm-bar"><i><b' . $kl2( $v, 'max' === ( $x[5] ?? '' ), $x ) . ' style="width:' . min( 100, $pz ) . '%"></b>' . $tk . '</i><span>' . $pl( $pz ) . '</span></div>' : '' ) . '</td></tr>';
 		}
-		if ( '' !== $t ) { $h .= '<h5 class="' . $b . '">' . esc_html( $titel ) . '</h5><table>' . ( $mi ? '<tr class="kz"><td></td><td></td><td class="e">🍽️ nur Essen</td><td class="p">mit 💊</td></tr>' : '' ) . $t . '</table>'; }
+		if ( '' !== $t ) { $h .= '<h5 class="' . $b . '">' . esc_html( $titel ) . '</h5><table>' . ( $mi ? '<tr class="kz"><td></td><td></td><td class="e">🍽️ Essen</td><td class="p">mit 💊</td></tr>' : '' ) . $t . '</table>'; }
 	}
 
 	if ( ( (float) ( $sum['o6'] ?? 0 ) ) > 0 && ( (float) ( $sum['om'] ?? 0 ) / 1000 + (float) ( $sum['al'] ?? 0 ) ) > 0 ) {
@@ -685,7 +688,7 @@ function mxlm_tag_html( $f, $s ) {
 		foreach ( $grenz as $g ) { $h .= '<li><span>' . esc_html( $g[0] ) . '</span> ' . esc_html( $g[1] ) . '</li>'; }
 		$h .= '</ul></details>';
 	}
-	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert stehen Minimum und Optimum nach Berg, der Strich im Balken zeigt das Minimum, die Prozentzahl den Anteil am Optimum. Die Werte der Lebensmittel sind Durchschnittswerte, Biotin, Jod, Chrom und Molybdän sind Richtwerte aus mehreren Ländern. ' . esc_html( mxlm_bedarf_hinweis( $bdf ) )
+	return $h . '<p class="mxk-small" style="margin:10px 0 0">Unter jedem Wert stehen Minimum und Optimum nach Berg, der Balken zeigt den Anteil am Minimum: bei 100 % ist es erreicht, die dunkle Farbe zeigt das Optimum. Die Werte der Lebensmittel sind Durchschnittswerte, Biotin, Jod, Chrom und Molybdän sind Richtwerte aus mehreren Ländern. ' . esc_html( mxlm_bedarf_hinweis( $bdf ) )
 		. ( $ohne ? ' ' . (int) $ohne . ( 1 === $ohne ? ' Eintrag ist' : ' Einträge sind' ) . ' ohne Menge oder ohne Nährwerte und zählt hier nicht mit.' : '' )
 		. ( $mi ? ' 💊 = mit Supplementen.' : '' ) . '</p>';
 }
