@@ -616,12 +616,12 @@ function mxnn_js() {
   P.appendChild(leiter(lt));
   var bk=karte("Meine letzten 28 Nächte",z.n30?z.quote+" % erinnert":""),bd=el("div","mxnn-band"),band=WEG.band||[];band.forEach(function(x,i){var d=el("i",(x.s||"")+(i===band.length-1?" h":""));d.title=x.l;bd.appendChild(d)});bk.appendChild(bd);
   var lg=el("div","mxnn-leg");[["Erinnert","#7c4dff"],["Klartraum oder Astralreise","#e0b040"],["Nichts erinnert","#b9b4cc"],["Kein Eintrag","#eceaf5"]].forEach(function(a){var s=el("span",""),d=el("i","");d.style.background=a[1];s.appendChild(d);s.appendChild(document.createTextNode(a[0]));lg.appendChild(s)});bk.appendChild(lg);P.appendChild(bk);
-  var zk=karte("In Zahlen",""),zg=el("div","mxnn-zk");[[z.er||0,"Träume"],[z.jetzt||0,"Tage in Folge"],[z.klar||0,"Klar­träume"],[z.astral||0,"Astral­reisen"],[z.tz||0,"Traum­zeichen"],[z.rc7||0,"Checks in 7 Tagen"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));zg.appendChild(d)});zk.appendChild(zg);P.appendChild(zk);
+  var zk=karte("In Zahlen",""),zg=el("div","mxnn-zk");[[z.er||0,"Träume"],[z.jetzt||0,"Tage in Folge"],[z.klar||0,"Klar­träume"],[z.astral||0,"Astral­reisen"],[z.tz||0,"Traum­zeichen"],[z.rc7||0,"Checks in 7 Tagen"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));zg.appendChild(d)});zk.appendChild(zg);
   var it=WEG.int||{l:[],w:[0,0,0],mit:0},ik=karte("Welche Intention wirkt bei dir?",it.mit?it.mit+(it.mit===1?" Nacht":" Nächte"):"");
   if(!it.l.length)ik.appendChild(el("p","mxnn-info","Setz abends eine Intention und trag morgens deinen Traum ein. Dann siehst du hier, was bei dir wirkt."));
   it.l.forEach(function(a){var r=el("div","mxnn-ir"),fb=el("span","mxnn-fb"),u=el("u","");r.appendChild(el("span","",a[0]));r.appendChild(el("em","",a[1]+" von "+a[2]));u.style.width=Math.round(100*a[1]/Math.max(1,a[2]))+"%";fb.appendChild(u);r.appendChild(fb);ik.appendChild(r)});
   var ws=it.w[0]+it.w[1]+it.w[2];if(ws){ik.appendChild(el("p","mxnn-lb","Dein Gefühl am Morgen"));var wg=el("div","mxnn-zk");[[it.w[0],"Ja"],[it.w[1],"Ein wenig"],[it.w[2],"Nein"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));wg.appendChild(d)});ik.appendChild(wg)}P.appendChild(ik);
-  var mk=karte("Mehr",""),mg=el("div","mxnn-wege");(C.mehr||[]).forEach(function(a){var l=el("a","mxnn-weg",a[0]);l.href=a[1];l.appendChild(el("span","","›"));mg.appendChild(l)});mk.appendChild(mg);P.appendChild(mk)};
+  P.appendChild(zk)};
 
  var zeichne=function(){cc=0;P.innerHTML="";LB=null;DT=null;ZL=null;P.className="mxnn-pane"+(tab==="weg"?" mxnn-cols":" mxnn-one");if(tab==="traeume")traeume();else if(tab==="weg")weg();else nacht()};
  var geh=function(t){tab=t;alle(W,".mxnn-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===t)});zeichne();try{W.scrollIntoView({block:"start"})}catch(e){}};
