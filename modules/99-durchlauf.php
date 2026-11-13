@@ -394,6 +394,7 @@ function mxdl_start_html( $offen, $dunkel = false ) {
 // Wird nur einmal pro Seite ausgegeben, nicht auf der Durchlauf-Seite selbst und nicht in Ajax-Antworten.
 function mxdl_ov_assets() {
 	static $f = false;
+	if ( function_exists( 'mxdd_aktiv' ) && mxdd_aktiv() ) { return function_exists( 'mxci_ov_assets' ) ? mxci_ov_assets() : ''; } // Dein Tag: Karte aus modules/111-checkin.php
 	if ( $f || wp_doing_ajax() || ! is_user_logged_in() || ! function_exists( 'mxht_items' ) || 'durchlauf' === ( $_GET['ansicht'] ?? '' ) || ( function_exists( 'mxdd_aktiv' ) && mxdd_aktiv() ) ) { return ''; }
 	$f = true;
 	$cfg = wp_json_encode( array( 'n' => wp_create_nonce( 'mxdl' ), 'u' => admin_url( 'admin-ajax.php' ), 's' => mxdl_url() ) );

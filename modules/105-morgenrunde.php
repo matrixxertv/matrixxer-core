@@ -284,6 +284,7 @@ function mxmr_cfg( $uid, $st ) {
 		'energie' => mxmr_energie(), 'gf' => $gf, 'asp' => array( 'top' => $top, 'rest' => $rest ), 'vt' => $vt, 'saetze' => mxmr_saetze(), 'zuletzt' => mxmr_intention_zuletzt( $uid ), 'iwz' => mxmr_iw_ziel() );
 }
 function mxmr_banner_html( $uid ) {
+	if ( function_exists( 'mxci_aktiv' ) && mxci_aktiv() ) { return mxmr_css() . '<div id="mxmr" data-inl="1" data-c="' . esc_attr( wp_json_encode( mxmr_cfg( $uid, mxmr_stand( $uid ) ) ) ) . '"></div>' . mxmr_js(); } // Check-in: kein Streifen, die Schritte stehen als Zeilen (modules/111-checkin.php)
 	$st = mxmr_stand( $uid ); $von = count( mxmr_schritte() ); $n = (int) $st['n']; $ok = $n >= $von; $dots = '';
 	foreach ( mxmr_schritte() as $k => $nm ) { $dots .= '<i' . ( ! empty( $st['ok'][ $k ] ) ? ' class="on"' : '' ) . '></i>'; }
 	return mxmr_css() . '<div id="mxmr" data-c="' . esc_attr( wp_json_encode( mxmr_cfg( $uid, $st ) ) ) . '"><button type="button" class="mxmr-b' . ( $ok ? ' ok' : '' ) . '">'
@@ -360,7 +361,7 @@ function mxmr_js() {
 (function(){
  var W=document.getElementById("mxmr");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
- var S=C.stand||{},B=W.querySelector(".mxmr-b"),ST=["traum","schlaf","stimmung","aspekt","intention"],SH=null,ix=0,cur=null,tt=0,lab="",BAU={};
+ var S=C.stand||{},B=W.querySelector(".mxmr-b"),ST=["traum","schlaf","stimmung","aspekt","intention"],SH=null,ix=0,cur=null,tt=0,lab="",BAU={},L=null,inl=function(){};
  var NAME={traum:"Traum",schlaf:"Schlaf",stimmung:"Stimmung und Energie",aspekt:"Start-Aspekt",intention:"Intention"},ZIEL={traum:"Nachtlabor",schlaf:"Nachtlabor · Logbuch",stimmung:"Logbuch",aspekt:"Beobachter",intention:"Nachtlabor"};
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  var btn=function(c,x){var b=el("button",c,x);b.type="button";return b};
@@ -368,11 +369,11 @@ function mxmr_js() {
  var da=function(k){return !!(S.ok&&S.ok[k])};
  var zahl=function(){var n=0;ST.forEach(function(k){if(da(k))n++});return n};
  var name=function(l,v){var o="";(l||[]).forEach(function(a){if(String(a[0])===String(v))o=a[a.length-1]});return o};
- var banner=function(){if(!B)return;var n=zahl(),d=B.querySelectorAll(".mxmr-bp i"),v=n===ST.length;ST.forEach(function(k,i){if(d[i])d[i].className=da(k)?"on":""});
+ var banner=function(){inl();if(!B)return;var n=zahl(),d=B.querySelectorAll(".mxmr-bp i"),v=n===ST.length;ST.forEach(function(k,i){if(d[i])d[i].className=da(k)?"on":""});
   B.classList.toggle("ok",v);var e=B.querySelector("em"),t=B.querySelector(".mxmr-bt b");if(e)e.textContent=v?"erledigt":n+" von "+ST.length;if(t)t.textContent=v?"✓ Morgen-Runde":"Morgen-Runde"};
  var punkte=function(){if(!SH)return;alle(SH,".mxmr-pg i",function(d,n){d.className=(da(ST[n])?"on":"")+(n===ix?" jz":"")})};
  var sync=function(ids){var R=document.getElementById("mxdd");if(!R||!ids||typeof CustomEvent!=="function")return;try{R.dispatchEvent(new CustomEvent("mxdd:ok",{detail:ids}))}catch(e){}};
- var toast=function(x,bad){if(!SH)return;var t=SH.querySelector(".mxmr-ts"),k=SH.querySelector(".mxmr-ti small");clearTimeout(tt);
+ var toast=function(x,bad){if(!SH){if(window.mxci)window.mxci.toast(x,bad);return}var t=SH.querySelector(".mxmr-ts"),k=SH.querySelector(".mxmr-ti small");clearTimeout(tt);
   if(bad){t.textContent=x;t.className="mxmr-ts on bad";tt=setTimeout(function(){t.className="mxmr-ts bad"},3600);return}
   t.className="mxmr-ts";k.textContent=x;k.className="ok";tt=setTimeout(function(){k.textContent=lab;k.className=""},1300)};
  var post=function(p,cb){var f=new FormData(),k;f.append("action","mxmr");f.append("n",C.n);
@@ -472,7 +473,7 @@ function mxmr_js() {
   bd.appendChild(el("h2","mxmr-q",v?"Guten Morgen ☀️":"Stand deiner Morgen-Runde"));bd.appendChild(el("p","mxmr-sub",v?"Alles steht an der richtigen Stelle. Antippen ändert einen Punkt.":"Was da ist, steht schon an der richtigen Stelle. Antippen öffnet einen Punkt."));
   ST.forEach(function(k,i){var b=btn("mxmr-zz"+(da(k)?" ok":""),""),m=el("span","");b.appendChild(el("i","",da(k)?"✓":"○"));m.appendChild(el("b","",NAME[k]));m.appendChild(el("small","",wert(k)));b.appendChild(m);b.appendChild(el("em","",ZIEL[k]));b.onclick=function(){zeig(i)};l.appendChild(b)});
   bd.appendChild(l)};
- var zeig=function(i){if(!SH)return;if(i<0)i=0;if(i>ST.length)i=ST.length;ix=i;var end=i>=ST.length,c=SH.querySelector(".mxmr-c"),bd=SH.querySelector(".mxmr-bd"),ft=SH.querySelector(".mxmr-ft");
+ var zeig=function(i){if(!SH){if(L)L.next();return}if(i<0)i=0;if(i>ST.length)i=ST.length;ix=i;var end=i>=ST.length,c=SH.querySelector(".mxmr-c"),bd=SH.querySelector(".mxmr-bd"),ft=SH.querySelector(".mxmr-ft");
   bd.innerHTML="";bd.scrollTop=0;cur=null;c.setAttribute("data-th",!end&&ST[i]==="traum"?"nacht":"tag");
   lab=end?"Übersicht":"Schritt "+(i+1)+" von "+ST.length;clearTimeout(tt);var kl=SH.querySelector(".mxmr-ti small");kl.textContent=lab;kl.className="";SH.querySelector(".mxmr-zr").style.visibility=i>0?"visible":"hidden";
   ft.classList.toggle("ein",end);ft.querySelector(".mxmr-sk").hidden=end;ft.querySelector(".mxmr-w").textContent=end?"Zu Dein Tag":"Weiter";punkte();
@@ -499,9 +500,14 @@ function mxmr_js() {
   var zl=el("div","mxdd-zl"),zn=el("div","zn"),za=el("span",""),zg=el("small","","von "+z),zp=btn("zp","+1"),zb=el("div","zb"),zi=el("i","");zn.appendChild(za);zn.appendChild(zg);zb.appendChild(zi);zl.appendChild(zn);zl.appendChild(zp);zl.appendChild(zb);bd.appendChild(zl);bd.appendChild(er);
   var anz=function(){var n=+S.iw||0;za.textContent=n;zi.style.width=Math.min(100,Math.round(100*n/z))+"%"};anz();
   zp.onclick=function(){zp.disabled=true;er.hidden=true;post({s:"iw"},function(f){zp.disabled=false;if(f){er.textContent=f;er.hidden=false;return}anz();iwStand();zl.classList.remove("puls");void zl.offsetWidth;zl.classList.add("puls");if((+S.iw||0)===z)setTimeout(zu2,800)})}};
+ if(W.getAttribute("data-inl")&&window.mxci){var host=document.getElementById("mxci-m");if(host){var IC={traum:"🌙",schlaf:"😴",stimmung:"💭",aspekt:"🎭",intention:"🎯"};
+  var rows=ST.map(function(k){return {k:k,ic:IC[k],t:NAME[k],spar:k==="traum"||k==="intention",wert:function(){return wert(k)},ok:function(){return da(k)},
+   bau:function(bd){var sh=el("div","mxmr-sh mxmr-inl"),c=el("div","mxmr-c"),b=el("div","mxmr-bd");c.setAttribute("data-th","tag");c.appendChild(b);sh.appendChild(c);bd.appendChild(sh);ix=ST.indexOf(k);return BAU[k](b)}}});
+  L=window.mxci.liste(host,rows);inl=function(){L.refresh();var z=L.zahl();window.mxci.zahl("m",z[0],z[1])};inl();
+  if(/[?&]mr=1(&|$)/.test(location.search))L.next()}}
  var RD=document.getElementById("mxdd");if(RD)RD.addEventListener("mxdd:ext",function(e){if(e.detail&&e.detail.ext==="iw")iw()});
  if(B)B.addEventListener("click",function(){auf()});
- if(/[?&]mr=1(&|$)/.test(location.search))auf();else if(/[?&]iw=1(&|$)/.test(location.search))iw();
+ if(B&&/[?&]mr=1(&|$)/.test(location.search))auf();else if(/[?&]iw=1(&|$)/.test(location.search))iw();
 })();
 JS . '</script>';
 }
