@@ -163,7 +163,7 @@ function mxes_html( $f, $s, $d ) {
 		}
 		$tabs['ml'] = array( '🍽️', 'Mahlzeiten' ); $pan['ml'] = $ml;
 	}
-	if ( $mit ) { $tabs['su'] = array( '💊', 'Supplemente' ); $pan['su'] = mxes_sup( $f, $s ); }
+	if ( $mit ) { $tabs['su'] = array( '💊', "Supple\u{00AD}mente" ); $pan['su'] = mxes_sup( $f, $s ); }
 	if ( $ern ) {
 		$tabs['nw'] = array( '📊', 'Nährwerte' ); $pan['nw'] = '<div class="mxes-c mxes-nw"><div class="mxlm-tb"><p class="mxk-small">Lädt …</p></div></div>';
 
