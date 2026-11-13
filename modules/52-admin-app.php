@@ -20,7 +20,11 @@ function mxap_person_html( $p ) {
 	return '<p class="mxk-small" style="line-height:1.7;margin:4px 0 8px">' . implode( '<br>', $z ) . '</p>';
 }
 function mxap_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
-function mxap_url( $a = array() ) { return mxco_url( array_merge( array( 'ansicht' => 'admin' ), $a ) ); }
+// In den Einstellungen klappt der Admin-Bereich als Karte auf (k=admin); dann bleiben alle Links und Rücksprünge dort
+function mxap_url( $a = array() ) {
+	if ( isset( $_GET['ansicht'] ) && 'einstellungen' === sanitize_key( wp_unslash( $_GET['ansicht'] ) ) && function_exists( 'mxse_url' ) ) { return mxse_url( array_merge( $a, array( 'k' => 'admin' ) ) ); }
+	return mxco_url( array_merge( array( 'ansicht' => 'admin' ), $a ) );
+}
 function mxap_antw() { return array( 'Ja' => 'Ja', 'Nein' => 'Nein', 'Vielleicht' => 'Vielleicht', 'Mehr oder weniger' => 'Mehr oder weniger', 'Keine Antwort' => 'Keine Antwort' ); }
 function mxap_n( $uid ) { $k = 'mxap_m_' . $uid; $m = get_transient( $k ); if ( $m ) { delete_transient( $k ); } return $m ? (string) $m : ''; }
 function mxap_melde( $uid, $txt ) { set_transient( 'mxap_m_' . $uid, $txt, 120 ); }

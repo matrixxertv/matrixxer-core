@@ -250,7 +250,7 @@ function mxse_html( $uid ) {
 			'' !== $rl ? array( 'k' => 'relax', 'i' => '🎯', 't' => 'Zähler-Ziele', 's' => 'Tagesziel je Zähler', 'h' => $rl ) : null,
 		) ),
 		$g( 'Admin', 'admin', array(
-			( function_exists( 'mxap_ok' ) && mxap_ok() && function_exists( 'mxap_url' ) ? array( 'k' => 'admin', 'i' => '🛠', 't' => 'Admin', 's' => 'Fragen, Support, Freigaben', 'u' => mxap_url(), 'h' => '' ) : null ),
+			( function_exists( 'mxap_ok' ) && mxap_ok() && function_exists( 'mxap_url' ) ? array( 'k' => 'admin', 'i' => '🛠', 't' => 'Admin', 's' => 'Fragen, Support, Freigaben', 'h' => function_exists( 'mxap_html' ) ? mxap_html( $uid ) : '' ) : null ),
 		) )
 	);
 	return $h . mxco_kacheln( 'mxse-k', $k );
