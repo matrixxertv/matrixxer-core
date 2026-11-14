@@ -607,9 +607,17 @@ function mxp_start_html() {
 	. '.mxco-titel:has(+ .mxpm),.mxpm .mxco-titel{display:none!important}'
 	. '.mxpm{position:relative}.mxpm .mxp-bud{background:rgba(255,255,255,.08);border-color:rgba(240,200,98,.5);color:#f3efff}.mxpm .mxp-bud .ba{background:rgba(255,255,255,.18)}'
 	. '.mxp-gr{text-align:center;margin:6px 0 14px}.mxp-gr small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#f0c862}.mxp-gr b{display:block;margin:4px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;line-height:1.2;color:#fff}.mxp-gr p{margin:4px 0 0;color:#cfc6ff;font-size:1rem;font-style:italic}'
-	. '.mxpm{box-sizing:border-box;margin:6px 0 16px;padding:14px 16px 16px;border-radius:30px;background:linear-gradient(180deg,rgba(58,36,140,.5),rgba(14,8,42,.82));border:1.5px solid rgba(240,200,98,.4);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 18px 50px rgba(0,0,0,.5),0 0 60px rgba(124,77,255,.18)}.mxpm>.mxpt{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}'
+	. '.mxpm{box-sizing:border-box;margin:6px 0 16px;padding:14px 16px 16px;border-radius:30px;background:linear-gradient(180deg,rgba(58,36,140,.5),rgba(14,8,42,.82));border:1.5px solid rgba(240,200,98,.4);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 18px 50px rgba(0,0,0,.5),0 0 60px rgba(124,77,255,.18)}.mxpm>.mxpt{background:none!important;border:0!important;box-shadow:none!important;padding:0 0 4px!important;overflow:visible!important}'
 	. 'body:has(.mxpm) .mxa-mini a,body:has(.mxpm) .mxa-mini a span{color:#fff!important;opacity:1!important}'
-	. '@media(max-width:700px){.mxp-gr b{font-size:1.4rem}.mxpm{padding:10px 8px 12px;border-radius:24px}}</style>';
+	. 'html:has(.mxpm) body .mxco:has(.mxpm),html:has(.mxpm) body .mxk:has(.mxpm){background:#05030f!important;box-shadow:none!important}'
+	. '@media(max-width:700px){html:has(.mxpm),html:has(.mxpm) body{background:#05030f!important}'
+	. '.mxpm{position:relative;left:50%;width:100vw;max-width:100vw;margin:4px 0 0 -50vw;box-sizing:border-box;min-height:calc(100dvh - 250px);padding:14px 12px 22px;border-radius:26px 26px 0 0;border-left:0;border-right:0;background:linear-gradient(180deg,#34208a 0%,#1b1060 38%,#0b0626 100%)}'
+	. '.mxp-gr{margin:4px 0 12px}.mxp-gr b{font-size:1.5rem}'
+	. '.mxpm .mxpt-r,.mxpm .mxpt.gr .mxpt-r{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:16px 4px!important;align-items:start!important}'
+	. '.mxpm .mxpt-r>.mxpt-p{grid-column:span 2!important}.mxpm .mxpt-r>.mxpt-p:nth-child(4){grid-column:2/4!important}.mxpm .mxpt-r>.mxpt-p:nth-child(5){grid-column:4/6!important}'
+	. '.mxpm .mxpt-p>svg{width:100%!important;max-width:118px!important;height:auto!important}.mxpm .mxpt-p b,.mxpm .mxpt.gr .mxpt-p b{font-size:.95rem!important;letter-spacing:0!important;margin-top:4px}.mxpm .mxpt-p small,.mxpm .mxpt.gr .mxpt-p small{display:block!important;font-size:.78rem!important}.mxpm .mxpt-l{width:24px!important;height:24px!important;right:6px!important}.mxpm .mxpt-l svg{width:13px!important;height:13px!important}'
+	. '.mxpm .mxpt-n{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin-top:22px!important}.mxpm .mxpt .mxpt-n>*{font-size:1rem!important;min-height:50px!important;gap:8px!important;padding:8px 12px!important}.mxpm .mxpt-n svg.ic{display:block!important;width:20px!important;height:20px!important}'
+	. '}</style>';
 	$h .= '<div class="mxpm">' . mxp_bud_balken();
 	$h .= '<div class="mxp-gr"><small>&#129517; Im Mentor Portal</small><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Durch welches Portal gehst du heute?</p></div>' . mxp_tore_html( true ) . '</div>';
 	return $h;
