@@ -22,7 +22,7 @@ update_user_meta( 1, 'mxtb_e', array( $d => array( 'st' => 3, 'en' => 0, 'tx' =>
 mxtb_cache_leer( 1 );
 // Anzeige: Karten für Frühstück, Mittag, Abendbrot und Snacks, Mittel nur zu den gewählten Zeiten
 $h = mxes_html( array(), mxtb_set(), $d );
-$ok( 4 === substr_count( $h, 'class="mxes-c"' ) && 4 === substr_count( $h, 'role="tab"' ) && 4 === substr_count( $h, 'class="mxes-tp"' ) && false !== strpos( $h, 'name="f_ern_fasten"' ) && 1 === substr_count( $h, 'class="mxes-mi"' ) && false !== strpos( $h, 'Frühstück' ) && false !== strpos( $h, 'mxes-top' ), 'Karten oder Tagesübersicht fehlen' );
+$ok( 4 === substr_count( $h, 'class="mxes-c"' ) && 5 === substr_count( $h, 'role="tab"' ) && 5 === substr_count( $h, 'class="mxes-tp"' ) && false !== strpos( $h, 'data-t="ep"' ) && false !== strpos( $h, 'class="mxes-c mxep-pf"' ) && false !== strpos( $h, 'name="f_ern_fasten"' ) && 1 === substr_count( $h, 'class="mxes-mi"' ) && false !== strpos( $h, 'Frühstück' ) && false !== strpos( $h, 'mxes-top' ), 'Karten oder Tagesübersicht fehlen' );
 $ok( 1 === substr_count( $h, 'name="sup[0][n]" value="B1"' ) && 1 === substr_count( $h, 'name="sup[1][n]" value="Magnesium"' ) && false === strpos( $h, 'sup[2][n]' ) && false !== strpos( $h, 'name="sup[1][nacht]" value="0"' ) && false !== strpos( $h, 'name="sup_da"' ), 'Jedes Supplement muss genau einmal in der Liste stehen, mit fünf Tageszeiten' );
 // Speichern von selbst: 2 Eier zum Frühstück, Magnesium 3x morgens und 1x abends, ein neues Mittel
 $_POST = array( 'd' => $d, 'ml' => array( array( 'k' => 0, 'z' => '', 'it' => array( array( 'n' => 'Ei', 'id' => 'ei', 'm' => '2', 'e' => 'st', 'gr' => '', 'g' => 'xp' ) ) ), array( 'k' => 1, 'z' => '' ) ),

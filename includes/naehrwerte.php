@@ -307,7 +307,8 @@ function mxlm_kopf_inhalt() {
 	$c = array( 'u' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxlm' ), 'ki' => function_exists( 'mxw_claude' ) ? 1 : 0 );
 
 	return $dl . '</datalist><script>window.mxLM=' . wp_json_encode( $js ) . ';window.mxVL=' . wp_json_encode( (object) mxlm_vorlagen( $s ) ) . ';window.mxINH=' . wp_json_encode( (object) ( isset( $s['mi_inh'] ) && is_array( $s['mi_inh'] ) ? $s['mi_inh'] : array() ) )
-		. ';window.mxST=' . wp_json_encode( $st ) . ';window.mxLMc=' . wp_json_encode( $c ) . ';</script>' . mxlm_css() . ( function_exists( 'mxes_css' ) ? mxes_css() : '' ) . ( function_exists( 'mxes_js_inner' ) ? str_replace( '/*MXEM*/', mxes_js_inner(), mxlm_js() ) : mxlm_js() );
+		. ';window.mxST=' . wp_json_encode( $st ) . ';window.mxLMc=' . wp_json_encode( $c ) . ';</script>' . mxlm_css() . ( function_exists( 'mxes_css' ) ? mxes_css() : '' ) . ( function_exists( 'mxep_css' ) ? mxep_css() : '' )
+		. ( function_exists( 'mxes_js_inner' ) ? str_replace( '/*MXEM*/', mxes_js_inner() . ( function_exists( 'mxep_js_inner' ) ? mxep_js_inner() : '' ), mxlm_js() ) : mxlm_js() );
 }
 function mxlm_css() {
 	return <<<'HTML'

@@ -5,6 +5,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once dirname( __DIR__ ) . '/includes/naehrwerte.php';
 require_once dirname( __DIR__ ) . '/includes/essen-mittel.php';
+require_once dirname( __DIR__ ) . '/includes/essensplan.php';
 
 function mxtb_ok() { return is_user_logged_in(); } // Logbuch: fuer alle angemeldeten Mitglieder, jede Person sieht nur ihre eigenen Eintraege
 function mxtb_url( $a = array() ) { return mxco_url( array_merge( array( 'ansicht' => 'privat' ), $a ) ); }

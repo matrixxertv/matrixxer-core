@@ -1,0 +1,131 @@
+<?php
+/**
+ * Feste Prüfung für den Essensplan (includes/essensplan.php, data/essensplan.php): Merkmale der Lebensmittel, Rechner, Anzeige, Speichern.
+ * Aufruf: php tests/essensplan-test.php
+ */
+if ( PHP_SAPI !== 'cli' ) { exit; }
+require __DIR__ . '/bootstrap.php';
+foreach ( array( 'current_time' => function ( $t ) { return 1794300000; }, 'user_can' => function () { return true; }, 'sanitize_textarea_field' => function ( $s ) { return trim( strip_tags( (string) $s ) ); }, 'esc_js' => function ( $s ) { return $s; }, 'number_format_i18n' => function ( $n, $d = 0 ) { return number_format( $n, $d, ',', '.' ); }, 'esc_textarea' => function ( $s ) { return htmlspecialchars( (string) $s ); } ) as $fn => $cb ) {
+	if ( ! function_exists( $fn ) ) { eval( 'function ' . $fn . '( ...$a ) { return call_user_func_array( $GLOBALS["MXT_FN"]["' . $fn . '"], $a ); }' ); $GLOBALS['MXT_FN'][ $fn ] = $cb; }
+}
+require_once dirname( __DIR__ ) . '/modules/75-tagebuch-privat.php';
+$f = array(); $n = 0;
+$ok = function ( $b, $t ) use ( &$f, &$n ) { $n++; if ( ! $b ) { $f[] = $t; } };
+$a = mxlm_alle(); $mk = mxep_merkmale(); $ein = mxlm_einheiten(); $meiden = mxep_meiden();
+
+// 1. Merkmale: jedes Lebensmittel gibt es, Rolle, Mahlzeiten, Menge, Einheit und Allergene sind gültig
+$ok( count( $mk ) >= 150, 'Zu wenige Lebensmittel mit Merkmalen: ' . count( $mk ) );
+foreach ( $mk as $id => $roh ) {
+	$m = mxep_merkmal( $id );
+	$ok( isset( $a[ $id ] ), "Merkmal für unbekanntes Lebensmittel: $id" );
+	if ( ! isset( $a[ $id ] ) ) { continue; }
+	$ok( 5 === substr_count( $roh, '|' ) && 1 === strlen( $m['r'] ) && false !== strpos( 'pgoknfzdw', $m['r'] ), "$id: Rolle oder Aufbau falsch" );
+	$ok( '' !== $m['ma'] && '' === trim( $m['ma'], 'fmas' ), "$id: Mahlzeiten falsch" );
+	$ok( $m['m'] > 0 && isset( $ein[ $m['e'] ] ) && ( in_array( $m['e'], array( 'g', 'ml', 'el', 'tl', 'st', 'po' ), true ) || isset( mxlm_alle()[ $id ][3][ $m['e'] ] ) ), "$id: Einheit {$m['e']} gibt es bei diesem Lebensmittel nicht" );
+	$g = mxlm_gramm( $id, $m['m'], $m['e'] ); $ok( $g >= 5 && $g <= 400, "$id: Portion von $g g ist unplausibel" );
+	$ok( '' === trim( $m['her'], 'fime' ), "$id: Herkunft falsch" );
+	foreach ( $m['al'] as $al ) { $ok( isset( $meiden[ $al ] ), "$id: unbekanntes Allergen $al" ); }
+	$ok( 'xu' !== $a[ $id ][2], "$id: ungesunde Kohlenhydrate gehören nicht in den Plan" );
+	foreach ( mxep_faktoren( $m ) as $x ) { $mm = $m['m'] * $x; $ok( in_array( $m['e'], array( 'g', 'ml' ), true ) || abs( $mm * 2 - round( $mm * 2 ) ) < 0.001, "$id: Menge $mm lässt sich bei den Mahlzeiten nicht eintragen" ); }
+}
+// Stichproben: was tierisch ist und was Allergene hat, muss gekennzeichnet sein
+foreach ( array( 'lachs' => 'fi', 'garnelen' => 'kr', 'ei' => 'ei', 'ruehrei' => 'mi', 'joghurt_natur' => 'la', 'gouda' => 'mi', 'butter' => 'mi', 'mandeln' => 'nu', 'erdnuesse' => 'er', 'tofu' => 'so', 'tahin' => 'se', 'hummus' => 'se', 'haferflocken' => 'gl', 'vollkornbrot' => 'gl', 'bulgur_gekocht' => 'gl', 'staudensellerie' => 'sl', 'sauerkraut' => 'hi', 'speck' => 'sw', 'rinderleber' => 'le', 'kimchi' => 'fi' ) as $id => $al ) {
+	$ok( in_array( $al, mxep_merkmal( $id )['al'], true ), "$id muss als $al gekennzeichnet sein" );
+}
+foreach ( $mk as $id => $roh ) {
+	$m = mxep_merkmal( $id ); $nm = $id;
+	if ( preg_match( '/lachs|forelle|kabeljau|hering|makrele|thunfisch|sardinen/', $nm ) ) { $ok( 'i' === $m['her'] && in_array( 'fi', $m['al'], true ), "$id: Fisch nicht gekennzeichnet" ); }
+	if ( preg_match( '/haehnchen|pute|rind|schwein|lamm|ente|speck|schinken/', $nm ) ) { $ok( 'f' === $m['her'], "$id: Fleisch nicht gekennzeichnet" ); }
+	if ( preg_match( '/milch$|joghurt|quark|kaese|gouda|emmentaler|cheddar|mozzarella|feta|parmesan|camembert|butter|sahne/', $nm ) && ! preg_match( '/kokos|erdnuss/', $nm ) ) { $ok( false !== strpos( $m['her'], 'm' ) && in_array( 'mi', $m['al'], true ), "$id: Milch nicht gekennzeichnet" ); }
+	if ( preg_match( '/nuesse|mandeln|cashew|pistazien|macadamia/', $nm ) && ! preg_match( '/erdnu|kokos/', $nm ) ) { $ok( in_array( 'nu', $m['al'], true ), "$id: Nüsse nicht gekennzeichnet" ); }
+}
+
+// 2. Rechner: für jede Ernährungsform entsteht ein Tag, der die Vorgaben einhält
+$person = function ( $bd, $ep = array() ) { $s = mxtb_set(); $s['bd'] = mxlm_bd( array( 'bd' => $bd ) ); $s['ep'] = mxep_pref( array( 'ep' => $ep ) ); return $s; };
+$ids = function ( $p ) { $o = array(); foreach ( $p['sl'] as $x ) { if ( '' !== $x[3] ) { $o[] = $x[3]; } } return $o; };
+foreach ( array_keys( mxlm_formen() ) as $form ) {
+	foreach ( array( 3, 77, 4711 ) as $seed ) {
+		$s = $person( array( 'form' => $form ) ); $p = mxep_bauen( $s, $seed ); $Z = mxep_ziele( $s ); $t = mxep_summe( $p ); $l = $ids( $p ); $nm = "$form/$seed";
+		$ok( count( $l ) >= 6 && count( $l ) <= 21 && count( $l ) === count( array_unique( $l ) ), "$nm: Zahl der Lebensmittel unplausibel oder doppelt (" . count( $l ) . ')' );
+		$ok( abs( $t['en'] - $Z['en'] ) <= 0.09 * $Z['en'], "$nm: Kalorien daneben (" . round( $t['en'] ) . ' statt ' . round( $Z['en'] ) . ')' );
+		$ok( $t['khn'] <= $Z['kh'] + 1.5, "$nm: zu viele Kohlenhydrate (" . round( $t['khn'], 1 ) . ' statt höchstens ' . $Z['kh'] . ')' );
+		$ok( $t['pr'] >= ( 'vegan' === $form ? 0.75 : 0.95 ) * $Z['pr'] && $t['pr'] <= 1.12 * $Z['pro'], "$nm: Eiweiß daneben (" . round( $t['pr'] ) . ', Ziel ' . $Z['pr'] . ' bis ' . $Z['pro'] . ')' );
+		foreach ( $Z['z'] as $k => $z ) { $ok( $z['max'] <= 0 || $t[ $k ] <= $z['max'] * 1.001, "$nm: {$z['n']} über der Grenze (" . round( $t[ $k ] ) . ' > ' . $z['max'] . ')' ); }
+		$fam = array(); foreach ( $l as $id ) { $m = mxep_merkmal( $id ); if ( '' !== $m['fam'] ) { $ok( ! isset( $fam[ $m['fam'] ] ), "$nm: Familie {$m['fam']} doppelt" ); $fam[ $m['fam'] ] = 1; } }
+		foreach ( $p['sl'] as $x ) { if ( '' !== $x[3] ) { $m = mxep_merkmal( $x[3] ); $ok( false !== strpos( $x[1], $m['r'] ) && false !== strpos( $m['ma'], 'fmas'[ $x[0] ] ), "$nm: {$x[3]} steht an der falschen Stelle" ); } }
+		foreach ( $l as $id ) {
+			$m = mxep_merkmal( $id );
+			if ( 'vegan' === $form ) { $ok( '' === $m['her'], "$nm: $id ist nicht vegan" ); }
+			if ( 'vegetarisch' === $form ) { $ok( false === strpbrk( $m['her'], 'fi' ), "$nm: $id ist nicht vegetarisch" ); }
+			if ( 'carnivore' === $form ) { $ok( '' !== $m['her'], "$nm: $id ist pflanzlich" ); }
+		}
+		if ( in_array( $form, array( 'normal', 'lowcarb' ), true ) ) { $o = 0; $nn = 0; foreach ( $Z['z'] as $k => $z ) { if ( $z['dge'] > 0 ) { $nn++; if ( $t[ $k ] >= 0.995 * $z['dge'] ) { $o++; } } } $ok( $o >= $nn - 3, "$nm: offizielle Werte nur $o von $nn gedeckt" ); }
+	}
+}
+$s = $person( array( 'form' => 'normal' ) ); $ok( $ids( mxep_bauen( $s, 5 ) ) === $ids( mxep_bauen( $s, 5 ) ) && $ids( mxep_bauen( $s, 5 ) ) !== $ids( mxep_bauen( $s, 6 ) ), 'Gleiche Zahl muss denselben Plan geben, eine andere einen anderen' );
+// Eigener Bedarf: kleine Person, wenig Kalorien
+$s = $person( array( 'g' => 'w', 'alter' => 43, 'kg' => 48, 'cm' => 160, 'akt' => 2, 'form' => 'lowcarb' ) ); $Z = mxep_ziele( $s ); $t = mxep_summe( mxep_bauen( $s, 9 ) );
+$ok( $Z['en'] < 1700 && abs( $t['en'] - $Z['en'] ) <= 0.09 * $Z['en'] && $t['khn'] <= 51.5, 'Plan für kleine Person passt nicht (' . round( $t['en'] ) . ' kcal)' );
+$ok( 16.0 === mxep_dge( mxlm_bd( $s ) )['fe'] && 14.0 === mxep_dge( mxlm_bd( array( 'bd' => array( 'g' => 'w', 'alter' => 55 ) ) ) )['fe'] && 11.0 === mxep_dge( mxlm_bd( array( 'bd' => array( 'g' => 'm' ) ) ) )['fe'] && 850.0 === mxep_dge( mxlm_bd( array() ) )['va'], 'Offizielle Werte je Person stimmen nicht' );
+$ok( ! isset( mxep_ziele( $s )['z']['na'] ) && isset( mxep_ziele( $s )['z']['bz'] ) && ! isset( mxep_ziele( $person( array( 'form' => 'carnivore' ) ) )['z']['bs'] ), 'Natrium zählt nicht mit, Ballaststoffe bei Carnivore nicht' );
+
+// 3. Allergien und Vorlieben
+$alle = array_keys( $meiden );
+foreach ( $alle as $al ) {
+	$s = $person( array( 'form' => 'normal' ), array( 'al' => array( $al ) ) );
+	foreach ( array( 1, 2, 3 ) as $seed ) { foreach ( $ids( mxep_bauen( $s, $seed ) ) as $id ) { $ok( ! in_array( $al, mxep_merkmal( $id )['al'], true ), "Trotz „{$meiden[ $al ]}“ steht $id im Plan" ); } }
+}
+$s = $person( array( 'form' => 'normal' ), array( 'al' => array( 'gl', 'mi', 'la', 'ei', 'nu', 'er', 'so', 'fi', 'kr', 'hi' ) ) ); $p = mxep_bauen( $s, 8 ); $t = mxep_summe( $p );
+$ok( count( $ids( $p ) ) >= 6 && $t['en'] > 1700, 'Mit vielen Allergien entsteht kein brauchbarer Plan' );
+foreach ( $ids( $p ) as $id ) { $ok( ! array_intersect( mxep_merkmal( $id )['al'], array( 'gl', 'mi', 'la', 'ei', 'nu', 'er', 'so', 'fi', 'kr', 'hi' ) ), "Viele Allergien: $id passt nicht" ); }
+$s = $person( array( 'form' => 'normal' ), array( 'nein' => array( 'makrele', 'brokkoli', 'schweinefilet', 'ei' ), 'ja' => array( 'lachs', 'spinat', 'makrele', 'gibtsnicht' ) ) ); $pf = mxep_pref( $s );
+$ok( array( 'lachs', 'spinat' ) === $pf['ja'] && 4 === count( $pf['nein'] ), 'Vorlieben werden nicht sauber gelesen' );
+$drin = 0; foreach ( array( 1, 2, 3, 4 ) as $seed ) { $l = $ids( mxep_bauen( $s, $seed ) ); $ok( ! array_intersect( $l, $pf['nein'] ), 'Etwas aus „Mag ich nicht“ steht im Plan' ); if ( in_array( 'lachs', $l, true ) || in_array( 'spinat', $l, true ) ) { $drin++; } }
+$ok( 4 === $drin, "Lieblings-Lebensmittel kommen zu selten vor ($drin von 4)" );
+$ok( ! in_array( 'rinderleber', array_keys( mxep_kandidaten( $person( array( 'form' => 'normal', 'pf' => 'sw' ) ) ) ), true ) && isset( mxep_kandidaten( $person( array( 'form' => 'normal' ) ) )['rinderleber'] ), 'Leber in Schwangerschaft und Stillzeit nicht gesperrt' );
+
+// 4. Speichern, Anzeige und Aktionen
+$call = function ( $post ) { $_POST = $post; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxep'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { return $e->payload; } } return null; };
+$s = mxtb_set(); $s['an'] = array_values( array_unique( array_merge( (array) $s['an'], array( 'ernaehrung', 'mittel' ) ) ) ); $s['mi_inh'] = array( 'B-Komplex' => array( 'b1' => 50, 'bz' => 500 ) ); update_user_meta( 1, 'mxtb_s', $s );
+$d = wp_date( 'Y-m-d' ); update_user_meta( 1, 'mxtb_e', array( $d => array( 'st' => 0, 'en' => 0, 'tx' => '', 'ts' => 1, 'f' => array( 'mi_z' => array( 'frueh' => array( 'B-Komplex' ) ) ) ) ) ); mxtb_cache_leer( 1 );
+$r = $call( array( 'op' => 'zeigen' ) ); $h = $r['data']['html'] ?? ''; $p1 = get_user_meta( 1, 'mxep_plan', true );
+$ok( ! empty( $r['success'] ) && is_array( $p1 ) && $d === $p1['d'] && count( $ids( $p1 ) ) >= 6, 'Plan wird nicht angelegt' );
+$ok( false !== strpos( $h, 'Dein Essensplan' ) && false !== strpos( $h, 'class="mxep-neu"' ) && false !== strpos( $h, 'class="mxep-ua"' ) && substr_count( $h, 'class="mxep-t"' ) === count( $ids( $p1 ) ) && false !== strpos( $h, 'Minimum nach Berg' ) && false !== strpos( $h, 'Offizielle Werte (DGE)' ), 'Anzeige unvollständig' );
+$ok( false !== strpos( $h, 'Das schafft Essen allein nicht' ) && false !== strpos( $h, '💊 gedeckt' ) && false !== strpos( $h, 'mit deinen Supplementen von heute' ) && false !== strpos( $h, 'mit normalem Essen nicht erreichbar' ), 'Lücken und Supplemente fehlen in der Anzeige' );
+$ok( false === strpos( $h, 'Natrium</' ) && 27 === substr_count( $h, 'title="Offizieller Wert (DGE)"' ), 'Deckung zeigt nicht genau die 27 Stoffe' );
+preg_match_all( '/<li data-i="(\d+)" data-k="(\d)" data-id="([a-z_]+)" data-m="([0-9.]+)" data-e="([a-z]+)" data-n="[^"]+">/', $h, $mm, PREG_SET_ORDER );
+$ok( count( $mm ) === count( $ids( $p1 ) ), 'Zeilen tragen nicht alle Angaben zum Übernehmen' );
+foreach ( $mm as $z ) { $ok( $p1['sl'][ (int) $z[1] ][3] === $z[3] && mxlm_gramm( $z[3], (float) $z[4], $z[5] ) > 0, "Zeile {$z[3]} passt nicht zum gespeicherten Plan" ); }
+$r2 = $call( array( 'op' => 'zeigen' ) ); $ok( $ids( get_user_meta( 1, 'mxep_plan', true ) ) === $ids( $p1 ), 'Plan ändert sich beim erneuten Öffnen' );
+// Tauschen: genau ein Platz ändert sich, das alte Lebensmittel kommt dort nicht gleich wieder
+$i0 = (int) $mm[1][1]; $alt = $p1['sl'][ $i0 ][3]; $call( array( 'op' => 'tausch', 'i' => (string) $i0 ) ); $p2 = get_user_meta( 1, 'mxep_plan', true ); $anders = 0;
+foreach ( $p1['sl'] as $i => $x ) { if ( $x[3] !== $p2['sl'][ $i ][3] ) { $anders++; } }
+$ok( 1 === $anders && $p2['sl'][ $i0 ][3] !== $alt && in_array( $alt, $p2['no'][ $i0 ], true ) && count( $ids( $p2 ) ) === count( array_unique( $ids( $p2 ) ) ), 'Tauschen ändert nicht genau ein Lebensmittel' );
+$call( array( 'op' => 'tausch', 'i' => (string) $i0 ) ); $p3 = get_user_meta( 1, 'mxep_plan', true ); $ok( ! in_array( $p3['sl'][ $i0 ][3], array( $alt, $p2['sl'][ $i0 ][3] ), true ), 'Zweimal tauschen bringt etwas schon Abgelehntes zurück' );
+$r = $call( array( 'op' => 'tausch', 'i' => '999' ) ); $ok( false !== strpos( $r['data']['html'], 'keinen passenden Ersatz' ), 'Tauschen an falscher Stelle meldet nichts' );
+// Anderer Vorschlag: deutlich anders
+$call( array( 'op' => 'neu' ) ); $p4 = get_user_meta( 1, 'mxep_plan', true ); $ok( count( array_diff( $ids( $p4 ), $ids( $p3 ) ) ) >= 5 && $ids( $p3 ) === $p4['war'], 'Anderer Vorschlag ist kaum anders' );
+// Vorlieben speichern: Plan wird beim nächsten Öffnen neu gerechnet
+$r = $call( array( 'op' => 'pref', 'al' => 'fi,quatsch,la', 'nein' => 'brokkoli,<b>', 'ja' => 'spinat,brokkoli' ) ); $pf = mxep_pref( mxtb_set() );
+$ok( ! empty( $r['data']['ok'] ) && array( 'la', 'fi' ) === $pf['al'] && array( 'brokkoli' ) === $pf['nein'] && array( 'spinat' ) === $pf['ja'], 'Vorlieben werden nicht gespeichert: ' . json_encode( $pf ) );
+$call( array( 'op' => 'zeigen' ) ); $p5 = get_user_meta( 1, 'mxep_plan', true ); $ok( $p5['h'] !== $p4['h'] && ! in_array( 'brokkoli', $ids( $p5 ), true ), 'Nach neuen Vorlieben wird nicht neu gerechnet' );
+foreach ( $ids( $p5 ) as $id ) { $ok( ! array_intersect( array( 'fi', 'la' ), mxep_merkmal( $id )['al'] ), "Nach dem Speichern steht $id trotz Fisch/Laktose im Plan" ); }
+// Mein Bedarf geändert: neuer Plan
+$_POST = array( 'd' => $d, 'form' => 'keto', 'g' => 'm', 'alter' => '40', 'kg' => '80', 'cm' => '180', 'akt' => '2' ); mxes_bedarf_speichern(); $call( array( 'op' => 'zeigen' ) ); $p6 = get_user_meta( 1, 'mxep_plan', true );
+$ok( $p6['h'] !== $p5['h'] && mxep_summe( $p6 )['khn'] <= 21.5, 'Nach geändertem Bedarf wird nicht neu gerechnet' );
+// Neuer Tag: neuer Vorschlag
+$p6['d'] = '2026-01-01'; update_user_meta( 1, 'mxep_plan', $p6 ); $p7 = mxep_plan( mxtb_set() ); $ok( $d === $p7['d'] && $ids( $p7 ) !== $ids( $p6 ), 'Am neuen Tag kommt kein neuer Vorschlag' );
+// Karte Allergien und Vorlieben, Reiter im Bereich
+$h = mxep_pref_html( mxtb_set() );
+$ok( count( $meiden ) === substr_count( $h, 'aria-pressed=' ) && 2 === substr_count( $h, 'class="on"' ) && false !== strpos( $h, 'data-id="spinat"' ) && false !== strpos( $h, 'data-id="brokkoli"' ) && false !== strpos( $h, '<datalist id="mxep-dl">' ) && false !== strpos( $h, '<option value="Lachs" data-id="lachs">' ), 'Karte Allergien und Vorlieben unvollständig' );
+$h = mxes_html( array(), mxtb_set(), $d );
+$ok( false !== strpos( $h, 'data-t="ep"' ) && false !== strpos( $h, 'class="mxep" data-l="0"' ) && strpos( $h, 'data-t="nw"' ) < strpos( $h, 'data-t="ep"' ) && strpos( $h, '<button type="button" role="tab" data-t="ep"' ) < strpos( $h, '<button type="button" role="tab" data-t="ich"' ), 'Reiter Essensplan fehlt oder steht falsch' );
+$ok( 'ohne' === 'ohne' && '2 Stück' === mxep_menge( 2, 'st' ) && '½ Stück' === mxep_menge( 0.5, 'st' ) && '1½ Portionen' === mxep_menge( 1.5, 'po' ) && '3 Scheiben' === mxep_menge( 3, 'sc' ) && '150 g' === mxep_menge( 150, 'g' ) && '1 EL' === mxep_menge( 1, 'el' ), 'Mengen werden falsch geschrieben' );
+// Skript: gültig und im Lader enthalten
+$kopf = mxlm_kopf_js(); $ok( false !== strpos( $kopf, 'function epLad(' ) && false !== strpos( $kopf, 'if(k==="ep"&&typeof epLad==="function")epLad(w)' ) && false !== strpos( $kopf, '.mxtb .mxep-kopf' ), 'Skript oder Gestaltung fehlen im Lader' );
+file_put_contents( sys_get_temp_dir() . '/mxep-kopf.js', $kopf ); exec( 'command -v node >/dev/null && node --check ' . escapeshellarg( sys_get_temp_dir() . '/mxep-kopf.js' ) . ' 2>&1', $o3, $c3 ); $ok( 0 === $c3, 'Skript im Lader ist fehlerhaft: ' . implode( ' ', $o3 ) );
+// Tempo: ein Plan muss schnell gerechnet sein
+$t0 = microtime( true ); mxep_bauen( $person( array( 'form' => 'normal' ) ), 99 ); $ok( microtime( true ) - $t0 < 1.5, 'Der Rechner ist zu langsam' );
+
+echo $f ? count( $f ) . " FEHLER:\n- " . implode( "\n- ", array_slice( $f, 0, 40 ) ) . "\n" : "ALLES OK (Essensplan, $n Prüfungen)\n";
+exit( $f ? 1 : 0 );

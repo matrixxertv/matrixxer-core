@@ -125,7 +125,7 @@ function mxes_html( $f, $s, $d ) {
 	}
 	$st = mxlm_stoffe_fuer( $s ); $bd = mxlm_bd( $s ); $bw0 = mxlm_bedarf( $s );
 	// Gestaltung gleich mitliefern: Skript und Daten kommen über den Lader nach, ohne Gestaltung wäre der Ring kurz als großer schwarzer Kreis zu sehen
-	$o = mxlm_css() . mxes_css() . mxlm_kopf_html() . '<div class="mxes" data-d="' . esc_attr( $d ) . '">';
+	$o = mxlm_css() . mxes_css() . ( function_exists( 'mxep_css' ) ? mxep_css() : '' ) . mxlm_kopf_html() . '<div class="mxes" data-d="' . esc_attr( $d ) . '">';
 	if ( $ern ) {
 		$o .= '<div class="mxes-top"><div class="mxes-ring" data-b="' . esc_attr( (string) $st['en'][2] ) . '"><svg viewBox="0 0 120 120" width="108" height="108" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52" fill="none"/><circle class="fg" cx="60" cy="60" r="52" fill="none" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>'
 			. '<div><b class="mxes-kc">0</b><small class="mxes-kb">von ' . esc_html( number_format( (float) $st['en'][2], 0, ',', '.' ) ) . ' kcal</small></div></div><div class="mxes-mk">';
@@ -183,7 +183,8 @@ function mxes_html( $f, $s, $d ) {
 			. '<label class="b"><span>Ziel</span><select class="mxes-bl">' . $ol . '</select></label><label class="b"><span>Wechseljahre</span><select class="mxes-bw">' . $ow . '</select></label>'
 			. '<label class="b"><span>Schwanger oder Stillzeit</span><select class="mxes-bp">' . $op . '</select></label><label class="b"><span>Eiweiß: eigener Wert (g je kg)</span><input type="number" inputmode="decimal" min="0.8" max="3" step="0.1" class="mxes-bq" value="' . esc_attr( $bd['pk'] ? (string) $bd['pk'] : '' ) . '" placeholder="z. B. 1,5"></label></div>'
 			. '<button type="button" class="mxes-b1 mxes-bsave" style="width:100%;margin-top:12px">Speichern</button><p class="mxk-small mxes-bm"></p>'
-			. '<div class="mxes-be">' . mxes_bedarf_text( $bw ) . '</div></div>';
+			. '<div class="mxes-be">' . mxes_bedarf_text( $bw ) . '</div></div>' . ( function_exists( 'mxep_pref_html' ) ? mxep_pref_html( $s ) : '' );
+		if ( function_exists( 'mxep_reiter_html' ) ) { $tabs['ep'] = array( '🥗', "Essens\u{00AD}plan" ); $pan['ep'] = mxep_reiter_html(); } // includes/essensplan.php
 		$tabs['ich'] = array( '⚙️', 'Mein Bedarf' );
 	}
 	if ( count( $tabs ) > 1 ) {
@@ -345,8 +346,8 @@ function emZu(){var w=emW();if(w)w.querySelectorAll(".mxes-sh").forEach(function
 function emBd(w){var sh=w.querySelector(".mxes-bd"),m=sh.querySelector(".mxes-bm"),v=function(c){return sh.querySelector(c).value},fm=w.closest("form"),di=fm?fm.querySelector("input[name=d]"):null,bt=sh.querySelector(".mxes-bsave");m.textContent="";bt.disabled=true;
 post({action:"mxes_bedarf",g:v(".mxes-bg"),alter:v(".mxes-ba"),kg:String(v(".mxes-bk")).replace(",","."),cm:v(".mxes-bc"),akt:v(".mxes-bt"),form:v(".mxes-bo"),pf:v(".mxes-bp"),zl:v(".mxes-bl"),wj:v(".mxes-bw"),pk:String(v(".mxes-bq")).replace(",","."),d:di&&di.value?di.value:w.getAttribute("data-d")},function(d,er){bt.disabled=false;if(!d){m.textContent=er||"Das hat nicht geklappt.";return}
 var rg=w.querySelector(".mxes-ring");rg.setAttribute("data-b",d.w.en);w.querySelector(".mxes-kb").textContent="von "+emZ(d.w.en)+" kcal";w.querySelectorAll(".mxes-mk>div[data-k]").forEach(function(x){var k=x.getAttribute("data-k");x.setAttribute("data-b",d.w[k])});var zn=w.querySelector(".mxes-zn");if(zn)zn.textContent=d.note;
-w.querySelector(".mxes-bdb em").textContent=d.name;var tb=w.querySelector(".mxes-nw .mxlm-tb");if(tb&&d.html)tb.innerHTML=d.html;var be=w.querySelector(".mxes-be");if(be&&d.text)be.innerHTML=d.text;m.textContent=d.pers?"✓ Gespeichert":"✓ Gespeichert. Für deinen eigenen Bedarf fehlen noch Angaben.";emTag()})}
-function emTab(w,k){w.querySelectorAll(".mxes-tabs button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-t")===k)});w.querySelectorAll(".mxes-tp").forEach(function(x){x.hidden=x.getAttribute("data-t")!==k});if(k==="nw"){clearTimeout(emT);emSave()}}
+w.querySelector(".mxes-bdb em").textContent=d.name;var tb=w.querySelector(".mxes-nw .mxlm-tb");if(tb&&d.html)tb.innerHTML=d.html;var be=w.querySelector(".mxes-be");if(be&&d.text)be.innerHTML=d.text;m.textContent=d.pers?"✓ Gespeichert":"✓ Gespeichert. Für deinen eigenen Bedarf fehlen noch Angaben.";emTag();if(typeof epAlt==="function")epAlt(w)})}
+function emTab(w,k){w.querySelectorAll(".mxes-tabs button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-t")===k)});w.querySelectorAll(".mxes-tp").forEach(function(x){x.hidden=x.getAttribute("data-t")!==k});if(k==="nw"){clearTimeout(emT);emSave()}if(k==="ep"&&typeof epLad==="function")epLad(w)}
 function emInh(){emZu();emTag();emPlan()}
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var sb=t.closest(".mxlm-s");
 if(sb){e.preventDefault();var r=sb.closest(".mxlm-r"),inp=r.querySelector("input[type=number]"),ee=r.querySelector("select").value,st=(ee==="g"||ee==="ml")?10:0.5,v=parseFloat(String(inp.value).replace(",","."))||0,nv=Math.round((v+(sb.getAttribute("data-s")==="-"?-st:st))*100)/100;if(nv>0){inp.value=nv;var bx=r.closest(".mxlm");if(bx)upd(bx);emTag();emPlan()}return}
@@ -368,7 +369,7 @@ var emEn=0;function emKein(e){var t=e.target;if((e.key==="Enter"||e.keyCode===13
 document.addEventListener("submit",function(e){var f=e.target;if(f&&f.querySelector&&f.querySelector(".mxes")&&Date.now()-emEn<1200){e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener("keydown",function(e){var t=e.target;if((e.key==="Enter"||e.keyCode===13)&&t.closest&&t.closest(".mxes")&&t.tagName==="INPUT")emEn=Date.now();if(e.key!=="Enter"||!t.closest)return;if(t.classList.contains("mxes-ni")){e.preventDefault();emNeu(t)}else if(t.closest(".mxes-sh")){e.preventDefault();var b=t.closest(".mxes-sh").querySelector(".mxlm-isave,.mxes-bsave");if(b)b.click()}else if(t.closest(".mxes")&&t.tagName==="INPUT"&&t.type==="number"){e.preventDefault();t.blur()}});
 document.addEventListener("focusout",function(e){var t=e.target;if(t.classList&&t.classList.contains("mxes-ni"))setTimeout(function(){emNeu(t)},120)});
-function emCh(e){var t=e.target;if(!t.closest||!t.closest(".mxes")||t.closest(".mxes-sh")||t.closest(".mxes-bd")||t.classList.contains("mxes-ni")||t.classList.contains("mxlm-n")||t.classList.contains("mxlm-vs"))return;emTag();emPlan()}
+function emCh(e){var t=e.target;if(!t.closest||!t.closest(".mxes")||t.closest(".mxes-sh")||t.closest(".mxes-bd")||t.closest(".mxep-pf")||t.closest(".mxep")||t.classList.contains("mxes-ni")||t.classList.contains("mxlm-n")||t.classList.contains("mxlm-vs"))return;emTag();emPlan()}
 document.addEventListener("input",emCh);document.addEventListener("change",emCh);
 function emInit(){var w=emW();if(!w||w.getAttribute("data-i"))return;w.setAttribute("data-i","1");emTag();if(window.MutationObserver){new MutationObserver(function(ms){var a=false;ms.forEach(function(m){if(m.target.classList&&m.target.classList.contains("mxlm-l"))a=true});if(a){emTag();emPlan()}}).observe(w,{childList:true,subtree:true})}}
 emInit();document.addEventListener("DOMContentLoaded",emInit);setTimeout(emInit,800);
