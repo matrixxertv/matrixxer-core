@@ -140,7 +140,7 @@ function mxln_zyklus( $tag ) {
 }
 function mxln_checks( $x, $g ) {
 	$o = array(); $f = (array) ( $x['f'] ?? array() );
-	foreach ( array_keys( mxln_slots() ) as $sl ) { $o[ $sl ] = array( 'st' => (int) ( $g['c'][ $sl ]['s'] ?? 0 ), 'en' => (int) ( $f[ 'en_' . $sl ] ?? 0 ), 'gf' => array_values( array_map( 'strval', (array) ( $f[ 'gf_' . $sl ] ?? array() ) ) ) ); }
+	foreach ( array_keys( mxln_slots() ) as $sl ) { $o[ $sl ] = array( 'st' => (int) ( $g['c'][ $sl ]['s'] ?? 0 ), 'en' => (int) ( $f[ 'en_' . $sl ] ?? 0 ), 'gf' => array_values( array_map( 'strval', (array) ( $f[ 'gf_' . $sl ] ?? array() ) ) ), 'sp' => (int) ( $f[ 'wsp_' . $sl ] ?? 0 ) ); }
 	return $o;
 }
 function mxln_tb_zeile( $d, $en ) {
@@ -337,13 +337,31 @@ function mxln_daily_edit() {
 	}
 	$s['l']['pr_tun'] = array_slice( $li, 0, 60 ); $s['prx'] = $prx; mxtb_set_save( $s ); return '';
 }
+// 52-Wochen-Programm: heutiger Journaleintrag zur aktuellen Woche
+function mxln_woche( $uid ) {
+	if ( ! function_exists( 'mxco_stand' ) || ! function_exists( 'mxco_weeks' ) ) { return (object) array(); }
+	$st = mxco_stand( $uid ); $wk = mxco_weeks(); $w = min( count( $st ), count( $wk ) ); if ( $w < 1 || ! isset( $wk[ $w ] ) ) { return (object) array(); }
+	global $wpdb; $r = $wpdb->get_row( $wpdb->prepare( 'SELECT text, geteilt FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND woche=%d AND tag=%s', $uid, $w, mxco_heute( $uid ) ) );
+	return array( 'w' => $w, 't' => (string) $wk[ $w ]['titel'], 'tx' => $r ? (string) $r->text : '', 'ge' => ( $r && $r->geteilt ) ? 1 : 0, 'ok' => $r ? 1 : 0, 'sh' => function_exists( 'mxco_teilen_std' ) && mxco_teilen_std() ? 1 : 0 );
+}
+function mxln_woche_save( $uid ) {
+	if ( ! function_exists( 'mxco_stand' ) ) { return 'Das hat nicht geklappt.'; } $st = mxco_stand( $uid ); $w = (int) ( $_POST['w'] ?? 0 );
+	if ( ! $st || $w < 1 || $w > count( $st ) ) { return 'Das hat nicht geklappt.'; }
+	$tx = trim( sanitize_textarea_field( wp_unslash( $_POST['tx'] ?? '' ) ) ); $tx = mb_substr( $tx, 0, 5000 ); if ( '' === $tx ) { return 'Bitte schreib zuerst etwas.'; }
+	if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid ) ) { return 'Bitte warte kurz.'; }
+	global $wpdb; $t = mxco_t( 'eintrag' ); $ge = empty( $_POST['ge'] ) ? 0 : 1; $tag = mxco_heute( $uid );
+	$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE user_id=%d AND woche=%d AND tag=%s", $uid, $w, $tag ) );
+	if ( $id ) { $wpdb->update( $t, array( 'text' => $tx, 'geteilt' => $ge ), array( 'id' => $id ), array( '%s', '%d' ), array( '%d' ) ); }
+	else { $wpdb->insert( $t, array( 'user_id' => $uid, 'woche' => $w, 'tag' => $tag, 'text' => $tx, 'geteilt' => $ge, 'datum' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s', '%d', '%s' ) ); }
+	do_action( 'mxco_gespeichert', $uid ); return '';
+}
 function mxln_heute( $uid ) {
 	$tag = mxln_tag(); $e = mxtb_eintraege(); $g = mxtg_daten( $uid ); $x = (array) ( $e[ $tag ] ?? array() ); $gt = (array) ( $g[ $tag ] ?? array() ); $q = mxln_frage( $tag ); $ant = null; $lb = array();
 	foreach ( mxln_tb_tag( $tag, $x ) as $en ) { if ( '' !== $en['q'] && null === $ant ) { $ant = array( 'id' => $en['id'], 'q' => $en['q'], 'a' => $en['tx'] ); } }
 	foreach ( mxln_lichtblicke( $uid, array( $tag => $x ), 40 ) as $l ) { if ( $l['d'] === $tag ) { $lb[] = $l['t']; } }
 	$werte = mxln_werte( $e, $g, mxln_plus( $tag, -60 ) ); $xs = mxln_x_stand( mxln_x( $uid )['akt'], $werte, $tag );
 	return array( 'tag' => $tag, 'dl' => mxln_dlang( $tag ), 'slot' => mxln_slot_jetzt(), 'c' => mxln_checks( $x, $gt ), 'tb' => mxln_tb_tag( $tag, $x ), 'frage' => $ant ?: array( 'id' => '', 'q' => $q, 'a' => '' ),
-		'lb' => $lb, 'lbok' => function_exists( 'mxz_c' ) && (bool) mxz_c( 'dankbarkeit' ), 'zs' => mxln_zeitstrahl( $uid, $tag, $x, $gt ), 'zyk' => mxln_zyklus( $tag ), 'bt' => mxln_bt_kacheln( $x, $tag ), 'bw' => (object) mxln_bt_werte( $x ), 'dy' => mxln_daily( $x, $tag ), 'zy' => mxln_bt_zyklus( $tag ), 'serie' => mxln_serie( mxln_tage_aktiv( $e, $g ), $tag ), 'x' => $xs );
+		'lb' => $lb, 'lbok' => function_exists( 'mxz_c' ) && (bool) mxz_c( 'dankbarkeit' ), 'zs' => mxln_zeitstrahl( $uid, $tag, $x, $gt ), 'zyk' => mxln_zyklus( $tag ), 'bt' => mxln_bt_kacheln( $x, $tag ), 'bw' => (object) mxln_bt_werte( $x ), 'dy' => mxln_daily( $x, $tag ), 'wo' => mxln_woche( $uid ), 'zy' => mxln_bt_zyklus( $tag ), 'serie' => mxln_serie( mxln_tage_aktiv( $e, $g ), $tag ), 'x' => $xs );
 }
 function mxln_weg( $uid ) {
 	$tag = mxln_tag(); $e = mxtb_eintraege(); $g = mxtg_daten( $uid ); $werte = mxln_werte( $e, $g, mxln_plus( $tag, -200 ) ); $akt = mxln_tage_aktiv( $e, $g ); $tb = 0; foreach ( $e as $x ) { $tb += count( (array) ( $x['txl'] ?? array() ) ); }
@@ -499,6 +517,11 @@ add_action( 'wp_ajax_mxln', function () {
 		if ( ! mxln_tb_aendern( $d, $id, $tx, 'tbd' === $o ) ) { wp_send_json_error( 'Der Eintrag wurde nicht gefunden.' ); }
 	} elseif ( 'bsave' === $o ) {
 		$f = mxln_bt_save( $tag ); if ( '' !== $f ) { wp_send_json_error( $f ); }
+	} elseif ( 'wsp' === $o ) {
+		$sl = sanitize_key( $_POST['slot'] ?? '' ); $v = empty( $_POST['v'] ) ? 0 : 1; if ( ! isset( mxln_slots()[ $sl ] ) || 'abend' === $sl ) { wp_send_json_error( 'Das hat nicht geklappt.' ); }
+		mxln_tag_aendern( $tag, function ( $x ) use ( $sl, $v ) { if ( $v ) { $x['f'][ 'wsp_' . $sl ] = 1; } else { unset( $x['f'][ 'wsp_' . $sl ] ); } return $x; } );
+	} elseif ( 'wsave' === $o ) {
+		$f = mxln_woche_save( $uid ); if ( '' !== $f ) { wp_send_json_error( $f ); }
 	} elseif ( 'dadd' === $o || 'ddel' === $o ) {
 		$f = mxln_daily_edit(); if ( '' !== $f ) { wp_send_json_error( $f ); }
 	} elseif ( 'dsave' === $o ) {
@@ -711,7 +734,7 @@ function mxln_js() {
 
  // Reiter „Heute“
  var checkin=function(){var sm=function(c){var i=el("i","mxln-sm");i.setAttribute("data-c",c);return i},k=karte("Check-in",""),c=(H.c||{})[slot]||{st:0,en:0,gf:[]},g=el("div","mxln-g3");k.classList.add("mxln-ci");k.style.setProperty("--c","#6a4df0");
-  (C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{},da=v.st||v.en||(v.gf||[]).length,o=btn("mxln-opt"+(slot===a[0]?" on":"")+(da?" da":""),a[1]+" "+a[2]+(da?" ✓":""));o.setAttribute("data-s",a[0]);o.onclick=function(){ciOpen=(slot===a[0]&&ciOpen)?false:true;slot=a[0];gfAlle=false;zeichne()};g.appendChild(o)});k.appendChild(g);
+  (C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{},da=v.st||v.en||v.sp||(v.gf||[]).length,o=btn("mxln-opt"+(slot===a[0]?" on":"")+(da?" da":""),a[1]+" "+a[2]+(da?" ✓":""));o.setAttribute("data-s",a[0]);o.onclick=function(){ciOpen=(slot===a[0]&&ciOpen)?false:true;slot=a[0];gfAlle=false;zeichne()};g.appendChild(o)});k.appendChild(g);
   k.appendChild(sm("#e8a33d"));k.appendChild(el("p","mxln-lb","Stimmung"));var s5=el("div","mxln-f5");(C.sm||[]).forEach(function(a){var b=btn("mxln-fc"+(c.st===a[0]?" on":""),"");b.setAttribute("data-st",a[0]);b.appendChild(el("i","",a[1]));b.appendChild(el("span","",a[2]));
    b.onclick=function(){sav({o:"check",slot:slot,st:c.st===a[0]?0:a[0]},function(f){if(!f)zeichne()},1)};s5.appendChild(b)});k.appendChild(s5);
   k.appendChild(sm("#2fa36b"));k.appendChild(el("p","mxln-lb","Energie"));var e5=el("div","mxln-f5");[1,2,3,4,5].forEach(function(n){var b=btn("mxln-fc z"+(c.en===n?" on":""),"");b.setAttribute("data-en",n);b.appendChild(el("i","",String(n)));b.onclick=function(){sav({o:"check",slot:slot,en:c.en===n?0:n},function(f){if(!f)zeichne()},1)};e5.appendChild(b)});k.appendChild(e5);k.appendChild((function(){var l=el("div","mxln-f5l");l.appendChild(el("span","","leer"));l.appendChild(el("span","","voll"));return l})());
@@ -747,6 +770,13 @@ function mxln_js() {
    fetch(C.zp,{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){ok.disabled=false;if(j&&j.success){if(j.data&&j.data.dbg){toast("Kurz warten und noch einmal tippen.",1);return}H.lb=[t].concat(H.lb||[]);H.zs=(H.zs||[]).concat([{k:"99",z:"jetzt",ic:"🌟",t:"Lichtblick",s:t,u:"",id:""}]);WEG=null;ENT.lb="";toast("✓ Im Glas");zeichne()}else toast("Das hat leider nicht geklappt. Bitte noch einmal tippen.",1)}).catch(function(){ok.disabled=false;toast("Keine Verbindung. Bitte versuch es gleich noch einmal.",1)})};
   inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ok.onclick()}});ez.appendChild(inp);ez.appendChild(ok);k.appendChild(ez);
   if(lb.length){var l=el("div","mxln-lbl");lb.forEach(function(t){l.appendChild(el("p","",t))});k.appendChild(l)}P.appendChild(k)};
+ var wocheKarte=function(){var W=H.wo||{};if(!W.w)return;var k=karte("📅 52 Wochen · Woche "+W.w,W.ok?"✓ heute":""),ta=el("textarea","mxln-in"),ch=el("label","mxln-chk"),cb=el("input"),sv=btn("mxln-pr",W.ok?"Eintrag ändern":"Eintrag speichern");
+  k.appendChild(el("p","mxln-je",W.t));ta.rows=4;ta.maxLength=5000;ta.placeholder="Was hast du heute geübt oder erlebt? Dein Aha-Moment?";ta.value=ENT.wo!==undefined?ENT.wo:W.tx;ta.addEventListener("input",function(){ENT.wo=ta.value});k.appendChild(ta);
+  cb.type="checkbox";cb.checked=W.ok?!!W.ge:!!W.sh;ch.appendChild(cb);ch.appendChild(document.createTextNode(" Mit dem BaseCamp teilen"));k.appendChild(ch);
+  sv.onclick=function(){var t=ta.value.trim();if(!t){ta.focus();return}sv.disabled=true;sav({o:"wsave",w:W.w,tx:t,ge:cb.checked?1:0},function(f){sv.disabled=false;if(!f){ENT.wo=undefined;zeichne()}})};k.appendChild(sv);
+  var sp=((H.c||{})[slot]||{}).sp,vor=slot==="mittag"?"morgen":slot==="abend"?"mittag":"",ve=vor&&((H.c||{})[vor]||{}).sp;
+  if(!W.ok&&slot!=="abend"){var sb=btn("mxln-gh",sp?"✓ Auf später geschoben (zurücknehmen)":"Später");sb.style.cssText="margin-left:8px";sb.onclick=function(){sav({o:"wsp",slot:slot,v:sp?0:1},function(f){if(!f)zeichne()},1)};k.appendChild(sb)}
+  if(!W.ok&&ve)k.insertBefore(el("p","mxln-je","Von "+(vor==="morgen"?"morgens":"mittags")+" verschoben."),k.children[1]);P.appendChild(k)};
  var xKarte=function(x){var k=fc(el("div","mxln-karte")),r=el("div","mxln-xk"),m=el("span",""),t=btn("mxln-xt"+(x.heute?" on":""),x.heute?"✓ Heute gemacht":"Heute gemacht");m.appendChild(el("small","","🧪 Mein Experiment · Tag "+x.tag+" von "+x.tage));m.appendChild(el("b","",x.t));r.appendChild(m);r.appendChild(t);
   t.onclick=function(){t.disabled=true;sav({o:"xtick"},function(f){t.disabled=false;if(!f)zeichne()},1)};k.appendChild(r);return k};
  var BSL=null,ZD="",ZY=null,ZW=null;
@@ -789,7 +819,7 @@ function mxln_js() {
   k.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxes-tabs button"):null;if(!b)return;if(op&&b.classList.contains("on")){zu();return}auf()},true);P.appendChild(k)};
  var heute=function(){var k=el("div","mxln-nk"),pl=el("div","mxln-pills"),n=0;(C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{};if(v.st||v.en||(v.gf||[]).length)n++});
   k.appendChild(el("small","",H.dl||"Heute"));k.appendChild(el("b","","Wie geht es dir gerade?"));pl.appendChild(el("span","mxln-pill"+(n?" ok":""),(n?"✓ ":"○ ")+n+" von 3 Check-ins"));if(H.serie>1)pl.appendChild(el("span","mxln-pill","🔥 "+H.serie+" Tage in Folge"));if(H.zyk)pl.appendChild(el("span","mxln-pill","🌙 "+H.zyk));k.appendChild(pl);P.appendChild(k);
-  var n0=P.children.length;checkin();frage();lichtblick();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));essenKarte();
+  var n0=P.children.length;checkin();frage();lichtblick();wocheKarte();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));essenKarte();
   var hz=el("div","mxln-hz"),hl=el("div",""),hm=el("div",""),hr=el("div",""),ch=[].slice.call(P.children,n0);ch.forEach(function(x,i){(i?hm:hl).appendChild(x)});hz.appendChild(hl);hz.appendChild(hm);hz.appendChild(hr);P.appendChild(hz);var bst=null;
   var zs=H.zs||[],zk=karte("Mein Tag bisher",zs.length?(zs.length===1?"1 Eintrag":zs.length+" Einträge"):"");
   if(!zs.length)zk.appendChild(el("p","mxln-info","Hier wächst dein Tag: Check-ins, Tagebuch, Träume, Aspekte und Lichtblicke an einer Stelle."));
