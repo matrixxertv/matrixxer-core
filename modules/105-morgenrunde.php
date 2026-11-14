@@ -407,9 +407,10 @@ function mxmr_js() {
   bd.appendChild(el("h2","mxmr-q","Was ist noch da?"));bd.appendChild(el("p","mxmr-sub","Stichworte reichen. Ausbauen kannst du später im Nachtlabor."));
   if(s.nichts&&!s.n)bd.appendChild(el("p","mxmr-pill","Für heute steht „nichts erinnert“. Fällt dir doch etwas ein, schreib es einfach auf."));
   else if(s.n&&!s.sid)bd.appendChild(el("p","mxmr-pill","✓ Heute schon eingetragen. Hier kannst du noch einen Traum festhalten."));
+  var tiI=el("input","mxmr-ta");tiI.type="text";tiI.maxLength=80;tiI.placeholder="Überschrift (freiwillig)";tiI.setAttribute("aria-label","Überschrift für diesen Traum");tiI.style.cssText="min-height:0;height:44px;margin:0 0 8px";tiI.value=s.titel||"";var ti0=tiI.value;bd.appendChild(el("p","mxmr-lb","Überschrift (freiwillig)"));bd.appendChild(tiI);
   var ta=el("textarea","mxmr-ta");ta.rows=7;ta.maxLength=5000;ta.placeholder="Bilder, Orte, Personen, Gefühle …";try{dr=localStorage.getItem(key)||""}catch(e){}ta.value=alt||dr;bd.appendChild(ta);
   ta.addEventListener("input",function(){try{localStorage.setItem(key,ta.value)}catch(e){}});
-  var tiI=el("input","mxmr-ta");tiI.type="text";tiI.maxLength=80;tiI.placeholder="Überschrift (freiwillig)";tiI.setAttribute("aria-label","Überschrift für diesen Traum");tiI.style.cssText="min-height:0;height:44px;margin-top:8px";tiI.value=s.titel||"";var ti0=tiI.value;bd.appendChild(tiI);
+  ta.addEventListener("focus",function(){setTimeout(function(){try{ta.scrollIntoView({block:"center"})}catch(e){}},350)});
   var ch=el("div","mxmr-ch");
   (C.arten||[]).forEach(function(a,n){var b=btn("mxmr-chip"+(a[0]===art?" on":""),a[1]+" "+a[2]);b.setAttribute("data-k",a[0]);if(n>3&&a[0]!==art)b.hidden=true;
    b.onclick=function(){art=a[0];alle(ch,"[data-k]",function(x){x.classList.toggle("on",x===b)})};ch.appendChild(b)});
