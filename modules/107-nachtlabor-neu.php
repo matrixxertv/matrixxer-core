@@ -955,7 +955,7 @@ function mxnn_js() {
  var ST="",weckAuf=false,STN=[["morgen","🌅","Morgen","#e5822f"],["tag","☀️","Tag","#d9a441"],["abend","🌆","Abend","#7c5cff"],["nacht","🌙","Nacht","#2a1670"]];
  var X=function(){return H.x||{}},FK=function(k){var o=null;(C.fk||[]).forEach(function(a){if(a[0]===k)o=a});return o||["","","","","#7c5cff"]};
  var techs=function(){return (C.te||{})[X().f]||[]},tech=function(id){var o=null;id=id||X().tid;techs().forEach(function(t){if(t.id===id)o=t});return o};
- var stOk=function(k){return k==="morgen"?(H.tr||[]).length>0:(k==="tag"?!!(H.rc&&H.rc.heute>0):(k==="abend"?(!!H.int&&((H.ph2||H.ph||"abend")==="abend"||(H.ph2||H.ph)==="nacht"):!!X().wach))};
+ var stOk=function(k){return k==="morgen"?(H.tr||[]).length>0:(k==="tag"?!!(H.rc&&H.rc.heute>0):(k==="abend"?(!!H.int&&((H.ph2||H.ph||"abend")==="abend"||(H.ph2||H.ph)==="nacht")):!!X().wach))};
  // Technik: so geht's
  var techBlatt=function(t){var cur=t.id===X().tid,B=blatt(t.n,FK(X().f)[3]),bd=B.bd;bd.appendChild(el("div","mxnn-tx",t.w));
   if(t.t){var z=el("p","mxnn-pz");z.appendChild(el("small","","Tipp"));z.appendChild(document.createTextNode(t.t));bd.appendChild(z)}
