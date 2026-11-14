@@ -8,3 +8,13 @@ pruef( false !== strpos( $p, 'mxp_tore_schloss' ), 'alle fünf Portale mit Schlo
 pruef( false !== strpos( $p, 'return $h . mxp_tore_html( true );' ) && false === strpos( $p, 'mxp-or' ), 'Portal-Startseite zeigt die Tore statt des Orbits' );
 pruef( false === strpos( $a, '$h .= mxht_offen_kachel(' ) && 2 === substr_count( $a, 'mxp_tore_html()' ), 'Übersicht: Tore statt „Heute noch offen“ (Test- und Normalansicht)' );
 echo $fehler ? "FEHLER: $fehler\n" : "ALLES OK\n";
+
+// Obermenü neu und Umbenennung (1.378.0)
+$m = file_get_contents( __DIR__ . '/../modules/47-app.php' ); $p = file_get_contents( __DIR__ . '/../modules/78-portal.php' ); $z = file_get_contents( __DIR__ . '/../modules/48-zaehler.php' );
+foreach ( array(
+	'Leiste auf Unterseiten' => false !== strpos( $m, 'function mxa_sub_leiste' ) && false !== strpos( $z, 'mxa_sub_leiste( $uid )' ),
+	'Reihenfolge Desktop' => false !== strpos( $m, "array( 'todo', 'woche', 'labor', 'atmen', 'academy', 'portal', 'ruhepol', 'entdecken', 'flux', 'buddy', 'lesen' )" ),
+	'App ohne Reiter' => false !== strpos( $m, "return 'uebersicht' === \$aktiv ? \$h : '';" ),
+	'Klartraum mit Luna' => false !== strpos( $p, "'Klartraum', 'mit Luna'" ) && false === strpos( $p, "'Klartraum', 'Unterricht'" ),
+) as $n => $ok ) { echo ( $ok ? 'ok: ' : 'FEHLT: ' ) . $n . "\n"; if ( ! $ok ) { $fehl = true; } }
+if ( ! empty( $fehl ) ) { exit( 1 ); }

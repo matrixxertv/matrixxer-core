@@ -27,10 +27,10 @@ function mxnw_funktionen() {
 		array( '🎁', 'Geschenke', 'Deine Willkommens-Geschenke für den Start, nach 3, 6 und 12 Monaten.', '' ),
 		array( '🧘', 'Ruhepol', 'Dein Nervensystem-Reset, im BaseCamp enthalten, aber kostenpflichtig: Stress-Check mit Ruhepol-Wert, persönlicher 4-Wochen-Plan mit Übungen aus allen Bereichen für jeden Tag, Werkzeugkasten als Übungs-Bibliothek, Atemtraining und Wochen-Check. Check und Notbremse sind für alle frei.', 'portal' ),
 		array( '💬', 'Tiefengespräch', 'Im BaseCamp enthalten, aber kostenpflichtig: Wenn dich etwas triggert, verarbeitest du es sofort in einem geführten Gespräch im Beobachter, vom Aspekt über den Trigger bis zum Glaubenssatz. Alles wird an den richtigen Stellen festgehalten. Erstellt von Nicki und Jonathan aus ihrem Wissen, die KI führt das Gespräch.', 'portal' ),
-		array( '🧭', 'Mentor Portal', 'Der Bereich für Tiefgänger im Frühzugang, er gehört nicht zum kostenlosen BaseCamp: AI-Mind, Wandel, Klartraum-Unterricht, Tiefengespräch und Ruhepol.', 'portal' ),
+		array( '🧭', 'Mentor Portal', 'Der Bereich für Tiefgänger im Frühzugang, er gehört nicht zum kostenlosen BaseCamp: AI-Mind, Wandel, Klartraum mit Luna, Tiefengespräch und Ruhepol.', 'portal' ),
 		array( '🧠', 'AI-Mind', 'Fragen an das Wissen aus Blog und Videos von Nicki und Jonathan.', 'portal' ),
 		array( '🦋', 'Wandel', 'Innere Arbeit mit Alma für Ego-Transformation: geführte Sitzungen und Gespräche zum Nachlesen. Themen: Selbstwert und Selbstbild, Kindheit und Familie, Ängste und Blockaden, Glaubenssätze, Ego, Anteile und Schatten, Gefühle und Körper, Weiblichkeit, Loslassen und Verlustangst, Beziehungen und Grenzen, Arbeit, Erfolg und Geld, spirituelle Entwicklung, Vertrauen und Versorgtsein, Identität und Sinn, Neu verankern.', 'portal' ),
-		array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna, deiner persönlichen Traumlehrerin, Schritt für Schritt bis zum Klartraum. Erst eine Bestandsaufnahme: Was bremst dich? Dann Lektionen und Trainings zu Traumerinnerung (10 Methoden), 16 Reality Checks, Auslösern und Einschlaf-Sätzen, 10 Klartraum-Techniken und Klarträume halten. Jede Übung trainierst du mehrere Tage mit täglichem Check-in, Ranglisten zeigen, was bei dir wirkt. Dazu das Nachtlabor mit Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Wecker-Plan, Fortschrittskurve, Traumzeichen und Wochenrückblick mit Luna.', 'portal' ),
+		array( '🌌', 'Klartraum mit Luna', 'Einzelunterricht mit Luna, deiner persönlichen Traumlehrerin, Schritt für Schritt bis zum Klartraum. Erst eine Bestandsaufnahme: Was bremst dich? Dann Lektionen und Trainings zu Traumerinnerung (10 Methoden), 16 Reality Checks, Auslösern und Einschlaf-Sätzen, 10 Klartraum-Techniken und Klarträume halten. Jede Übung trainierst du mehrere Tage mit täglichem Check-in, Ranglisten zeigen, was bei dir wirkt. Dazu das Nachtlabor mit Tagesplan „Mein Tag im Kloster“, Reality-Check-Zähler, Wecker-Plan, Fortschrittskurve, Traumzeichen und Wochenrückblick mit Luna.', 'portal' ),
 	);
 	return $f;
 }
@@ -139,11 +139,11 @@ function mxnw_liste() {
 			array( 'neu', '<b>Logbuch</b>: alles in kleinen Kacheln.' ),
 			array( 'neu', '<b>Erinnerung nach einer Pause</b>: eine freundliche Mail nach 3 Tagen ohne Besuch (in Mein Fortschritt einschaltbar).' ),
 			array( 'neu', '<b>Zähler</b>: Kacheln zum Hochzählen mit Plus.' ),
-			array( 'portal', '<b>Wandel und Klartraum-Unterricht</b>: Fortschrittsbalken, Luna merkt sich deine Erkenntnisse.' ),
+			array( 'portal', '<b>Wandel und Klartraum mit Luna</b>: Fortschrittsbalken, Luna merkt sich deine Erkenntnisse.' ),
 		),
 		'2026-10-22' => array(
 			array( 'neu', '<b>Nachtlabor</b>: Klartraum üben mit Zählern, Entspannungs-Bildschirm, Traumjournal und Wecker-Plan.' ),
-			array( 'portal', '<b>Mentor Portal</b>: der Bereich für Tiefgänger mit AI-Mind, Wandel und Klartraum-Unterricht.' ),
+			array( 'portal', '<b>Mentor Portal</b>: der Bereich für Tiefgänger mit AI-Mind, Wandel und Klartraum mit Luna.' ),
 			array( 'neu', '<b>Logbuch</b>: dein privates Tagebuch für Körper, Zyklus, Ernährung und Muster.' ),
 			array( 'neu', '<b>Geschenke</b>: mit Zählern, Leveln und Abzeichen.' ),
 		),
@@ -222,7 +222,7 @@ function mxnw_gate_html( $nur_bereiche = false ) {
 // Mentor-Portal-Hinweis: steht ganz unten auf der Besucher-Seite
 function mxnw_portal_html() {
 	$h = mxnw_gate_css() . '<div class="mxnw-pb"><div class="mxnw-pk"><div><h3>&#129517; Mentor Portal: für Tiefgänger</h3><p>Der vertiefende Bereich für alle, die noch tiefer gehen wollen. Er gehört nicht zum kostenlosen BaseCamp. Du kannst früh einsteigen und von Anfang an dabei sein.</p></div><span class="mxnw-pz">Frühzugang</span></div><div class="mxnw-vg mxnw-vg3">';
-	foreach ( array( array( '🧠', 'AI-Mind', 'Fragen an das Wissen von Nicki und Jonathan' ), array( '🦋', 'Wandel', 'Innere Arbeit mit Alma' ), array( '🌌', 'Klartraum-Unterricht', 'Einzelunterricht mit Luna' ) ) as $x ) { $h .= '<div class="mxnw-vk mxnw-vp"><div><div class="i">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>'; }
+	foreach ( array( array( '🧠', 'AI-Mind', 'Fragen an das Wissen von Nicki und Jonathan' ), array( '🦋', 'Wandel', 'Innere Arbeit mit Alma' ), array( '🌌', 'Klartraum mit Luna', 'Einzelunterricht mit Luna' ) ) as $x ) { $h .= '<div class="mxnw-vk mxnw-vp"><div><div class="i">' . $x[0] . '</div><b>' . esc_html( $x[1] ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>'; }
 	return $h . '</div></div>';
 }
 // Inhalt mit zwei Reitern

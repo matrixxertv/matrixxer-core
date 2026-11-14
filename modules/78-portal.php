@@ -207,7 +207,7 @@ function mxp_url( $a = 'uebung' ) { return mxco_url( array( 'ansicht' => $a ) );
 // ---------------------------------------------------------------------------
 // Kostenzaehler
 // ---------------------------------------------------------------------------
-function mxp_tags() { return array( 'wissen' => 'Wissens-KI', 'wandel' => 'Wandel', 'klartraum' => 'Klartraum-Unterricht', 'analyse' => 'Meine Analyse (alle Nutzer)', 'trigger' => 'Trigger-Vorschläge (alle Nutzer)', 'admin' => 'Admin-Helfer', 'stress' => 'Ruhepol', 'durchlauf' => 'Deep Dive (Beobachter)', 'traumdeutung' => 'Traumdeutung', 'aspekte' => 'Aspekte-Helfer (Beobachter)', 'lebensmittel' => 'Lebensmittel-Nährwerte (Logbuch, alle Nutzer)' ); }
+function mxp_tags() { return array( 'wissen' => 'Wissens-KI', 'wandel' => 'Wandel', 'klartraum' => 'Klartraum mit Luna', 'analyse' => 'Meine Analyse (alle Nutzer)', 'trigger' => 'Trigger-Vorschläge (alle Nutzer)', 'admin' => 'Admin-Helfer', 'stress' => 'Ruhepol', 'durchlauf' => 'Deep Dive (Beobachter)', 'traumdeutung' => 'Traumdeutung', 'aspekte' => 'Aspekte-Helfer (Beobachter)', 'lebensmittel' => 'Lebensmittel-Nährwerte (Logbuch, alle Nutzer)' ); }
 function mxp_preise() {
 	// US-Dollar pro 1 Million Tokens (Claude Sonnet 5): Eingabe, Ausgabe, Cache lesen, Cache schreiben
 	return apply_filters( 'mxp_preise', array( 'in' => 2.0, 'out' => 10.0, 'cread' => 0.2, 'cwrite' => 2.5 ) );
@@ -567,7 +567,7 @@ function mxp_tore_html( $gross = false ) {
 	$td = function_exists( 'mxtd_ok' ) && mxtd_ok() && function_exists( 'mxnn_url' );
 	$tore = array(
 		array( 'wandel', 'Wandel', 'mit Alma', mxp_hat_zugang( 'wandel' ) ? mxp_url( 'transformation' ) : '' ),
-		array( 'klartraum', 'Klartraum', 'Unterricht', mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '' ),
+		array( 'klartraum', 'Klartraum', 'mit Luna', mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '' ),
 		array( 'wissen', 'AI Mind', 'Matrixxer', mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '' ),
 		array( 'astral', 'Astral&shy;reisen', '', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '' ),
 		array( 'dissoziation', 'Dissozia&shy;tion', '', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '' ),
@@ -610,7 +610,7 @@ function mxp_start_html() {
 
 // Mini-Kacheln des Mentor Portals statt der BaseCamp-Reiter
 add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
-	return mxp_ok() && in_array( $aktiv, mxp_ansichten(), true ) ? mxp_mini( $aktiv ) : $h;
+	return mxp_ok() && in_array( $aktiv, mxp_ansichten(), true ) ? $h . mxp_mini( $aktiv ) : $h;
 }, 20, 3 );
 
 // Zugang: nur die Admin-Person. Alle anderen sehen nur den Hinweis.

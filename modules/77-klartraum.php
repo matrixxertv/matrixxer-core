@@ -260,7 +260,7 @@ function mxkt_bewerten( $it ) {
 // ---------------------------------------------------------------------------
 // Reiter, Ansicht, Speichern
 // ---------------------------------------------------------------------------
-add_filter( 'mxco_tabs', function ( $t ) { if ( mxkt_ok() ) { $t['klartraum'] = array( 'Klartraum-Unterricht', mxkt_url() ); } return $t; }, 103 );
+add_filter( 'mxco_tabs', function ( $t ) { if ( mxkt_ok() ) { $t['klartraum'] = array( 'Klartraum mit Luna', mxkt_url() ); } return $t; }, 103 );
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'klartraum' === $ans && mxkt_ok() ? mxkt_html() : $x; }, 10, 3 );
 
 function mxkt_post_ok() { if ( ! mxkt_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxkt' ); }
@@ -480,7 +480,7 @@ function mxkt_html() {
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card"><p style="margin:0">' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$p = mxkt_prog(); $it = mxkt_aktuell(); $plan = mxkt_plan();
 	$fertig = count( array_intersect_key( $p['done'], $items ) ); $ges = count( $items );
-	$h .= '<div class="mxkt-kopf"><small>🌌 Klartraum-Unterricht mit ' . esc_html( mxkt_name() ) . '</small><h3 style="margin:4px 0 2px">' . ( $it ? esc_html( $plan[ $it['modul'] ]['titel'] ) : 'Lehrplan geschafft' ) . '</h3><p style="margin:0">' . ( $it ? esc_html( $plan[ $it['modul'] ]['ziel'] ) : 'Du hast alle Schritte durchlaufen. Dein Lehrer begleitet dich weiter.' ) . '</p>'
+	$h .= '<div class="mxkt-kopf"><small>🌌 Klartraum mit ' . esc_html( mxkt_name() ) . '</small><h3 style="margin:4px 0 2px">' . ( $it ? esc_html( $plan[ $it['modul'] ]['titel'] ) : 'Lehrplan geschafft' ) . '</h3><p style="margin:0">' . ( $it ? esc_html( $plan[ $it['modul'] ]['ziel'] ) : 'Du hast alle Schritte durchlaufen. Dein Lehrer begleitet dich weiter.' ) . '</p>'
 		. '<div class="mxkt-bar"><i style="width:' . ( $ges ? round( 100 * $fertig / $ges ) : 0 ) . '%"></i></div><small>' . (int) $fertig . ' von ' . (int) $ges . ' Schritten im Lehrplan geschafft · offen, ohne Enddatum</small>' . ( $it ? mxkt_weiter_knopf( $it ) : '' ) . '</div>';
 	if ( $it ) { if ( 'lektion' !== $it['typ'] ) { $h .= mxkt_heute_karte( $it ); } /* Lektion: nur der dunkle Kopf mit „Weitermachen“, die Karte darunter war doppelt */ foreach ( mxkt_aktive() as $aid => $ax ) { if ( $aid !== $it['id'] ) { $h .= '<p class="mxk-small" style="margin:0 0 4px">Läuft parallel:</p>' . mxkt_heute_karte( $ax ); } } }
 	$nl = function_exists( 'mxnl_url' ) ? mxnl_url() : mxkt_url( array( 'v' => 'labor' ) );

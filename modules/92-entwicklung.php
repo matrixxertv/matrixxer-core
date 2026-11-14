@@ -78,7 +78,7 @@ function mxen_alt_sammeln() {
 		}
 	}
 	if ( function_exists( 'mxkt_notizen' ) ) {
-		foreach ( mxkt_notizen() as $x ) { if ( 'satz' === ( $x['typ'] ?? '' ) ) { $c[] = array( 'tragsatz', $x['t'], (int) strtotime( ( $x['ts'] ?? '' ) . ' 12:00:00' ), 'Klartraum-Unterricht' ); } }
+		foreach ( mxkt_notizen() as $x ) { if ( 'satz' === ( $x['typ'] ?? '' ) ) { $c[] = array( 'tragsatz', $x['t'], (int) strtotime( ( $x['ts'] ?? '' ) . ' 12:00:00' ), 'Klartraum mit Luna' ); } }
 	}
 	usort( $c, function ( $a, $b ) { return $b[2] <=> $a[2]; } );
 	$z = array( 'tragsatz' => 0, 'staerken' => 0 ); $max = array( 'tragsatz' => 40, 'staerken' => 15 ); $l = array();
