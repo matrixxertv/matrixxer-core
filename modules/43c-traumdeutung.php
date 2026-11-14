@@ -1,12 +1,12 @@
 <?php
 /**
- * Traumdeutung: Fragen an das eigene Traumjournal (nur Admin, zunaechst).
+ * Traumdeutung: Fragen an das eigene Traumjournal (Administratorin und Personen mit Zugang zum Bereich Traumdeutung im Mentor Portal).
  * Ablauf: Frage -> KI-Suchhilfe macht daraus Suchbegriffe/Filter -> passende Traeume werden ausgewaehlt -> KI deutet und antwortet.
  * Die Traeume bleiben privat; zur Beantwortung werden die ausgewaehlten Auszuege an die Claude-API gesendet.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxtd_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ) && function_exists( 'mxw_claude' ) && function_exists( 'mxtr_t' ); }
+function mxtd_ok() { return is_user_logged_in() && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxp_hat_zugang' ) && mxp_hat_zugang( 'traumdeutung' ) ) ) && function_exists( 'mxw_claude' ) && function_exists( 'mxtr_t' ); }
 
 /** Sucht passende Traeume. $f: begriffe[], von, bis, art ('', 'hypno', 'traum'). Rueckgabe: array( Zeilen, Gesamtzahl der Treffer ). */
 function mxtd_suche( $uid, $f, $alle = false, $limit = 3000 ) {
@@ -67,6 +67,7 @@ function mxtd_sys() {
 		. "- Beziehe dich konkret auf die gelieferten Träume (Datum nennen, kurz zitieren). Erfinde nichts, was nicht in den Auszügen steht.\n"
 		. "- Deutungen sind Angebote, keine Tatsachen: nenne bei Bedarf 2 bis 3 mögliche Lesarten (symbolisch, emotional, im Kontext von {{NAME}}s Leben und eigenen Begriffen) und frage am Ende höchstens eine passende Rückfrage.\n"
 		. "- Bei Fragen nach Mustern, Häufigkeit oder Entwicklung (z. B. Beziehungsstatus, Gefühle, wiederkehrende Personen oder Symbole): ordne zeitlich, benenne Veränderungen und Wiederholungen und sage ehrlich, wenn die Auswahl dafür zu klein oder zu begrenzt ist.\n"
+		. "- Wenn unten ein LEBENSBILD steht (Auszug aus Logbuch, Beobachter, Deep Dive oder Ruhepol), verbinde die Träume behutsam mit dem, was gerade in ihrem Leben los ist: Gefühle, Trigger, Stress, Tage rund um den Traum. Benenne Zusammenhänge als Möglichkeit, nicht als Tatsache, und erfinde nichts, was dort nicht steht.\n"
 		. "- Keine medizinischen oder psychiatrischen Diagnosen, keine Vorhersagen der Zukunft.\n- Halte dich kompakt (höchstens etwa 450 Wörter), kurze Absätze, wenige Listen, und schließe die Antwort immer vollständig ab. Nenne keine Nummern oder IDs, nur Datumsangaben.";
 }
 function mxtd_arbeit( $uid, $q, $hraw, $kurz = false ) {
@@ -104,6 +105,7 @@ function mxtd_arbeit( $uid, $q, $hraw, $kurz = false ) {
 	list( $block, $gezeigt ) = mxtd_block( $rows );
 	// Schritt 2: Deutung
 	$var = ( '' !== trim( $glossar ) ? "Eigene Kürzel und Begriffe von {{NAME}} (Glossar):\n" . $glossar . "\n\n" : '' ) . 'Auswahl: ' . $gesamt . ' passende Einträge im Journal gefunden, ' . $gezeigt . ' davon unten gezeigt' . ( $gezeigt < $gesamt ? ' (die neuesten; ältere waren aus Platzgründen nicht dabei)' : '' ) . '.';
+	$lb = function_exists( 'mxlb_kontext' ) ? mxlb_kontext( $uid, 'traumdeutung' ) : ''; if ( '' !== $lb ) { $var .= "\n\n" . $lb; }
 	$sys = mxtd_sys();
 	$m2 = $msgs; $m2[] = array( 'role' => 'user', 'content' => array( array( 'type' => 'text', 'text' => "TRÄUME AUS DEM JOURNAL:\n\n" . $block, 'cache_control' => array( 'type' => 'ephemeral' ) ), array( 'type' => 'text', 'text' => "=====\nFRAGE:\n" . $q ) ) );
 	list( $ok2, $o2 ) = mxtd_ki( array( $sys, $var ), $m2, 3200 ); if ( ! $ok2 ) { return array( 'ok' => false, 'd' => is_string( $o2 ) ? $o2 : 'Die KI ist gerade nicht erreichbar.' ); }

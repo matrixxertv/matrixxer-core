@@ -38,6 +38,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-14' => array(
+			array( 'neu', '<b>Dein Lebensbild</b>: Deep Dive und Traumdeutung verbinden jetzt Logbuch, Nachtjournal, Beobachter und Ruhepol zu einem Gesamtbild. Was sie sehen dürfen, bestimmst du in den Einstellungen unter „Lebensbild“. Die Traumdeutung gehört jetzt zum Mentor Portal.' ),
 			array( 'neu', '<b>Zähler als Karte</b>: Auf der Startseite tippst du auf die Zähler-Leiste, und alle Zähler öffnen sich als Karte mit großen Plus-Knöpfen.' ),
 			array( 'neu', '<b>Die fünf Portale</b>: Auf der Startseite und im Mentor Portal stehen jetzt fünf Tore: Wandel, Klartraum, AI Mind, Astralreisen und Dissoziation. Dazu Deep Dive, Ruhepol und Traumdeutung. Deine offenen Aufgaben findest du weiter über die Sonne „Aufgaben heute“.' ),
 		),

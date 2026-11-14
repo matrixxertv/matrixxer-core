@@ -271,6 +271,7 @@ function mxdk_system( $s, $uid ) {
 	if ( ! empty( $s['hint'] ) ) { $var .= 'WICHTIG: ' . $s['hint'] . "\n"; }
 	$nu = mxdk_nu( $s ); $var .= 'Antworten der Person bisher: ' . $nu . ' von höchstens ' . mxdk_max_u() . ".\n" . ( $nu >= mxdk_max_u() - 10 ? "Führe jetzt zügig und sanft zum Abschluss, es bleiben nur noch wenige Antworten.\n" : '' ) . 'Aktuelle Phase: ' . ( $s['ph'] ?? 'ankommen' ) . ".\nHeute ist " . wp_date( 'Y-m-d' ) . ' (' . wp_date( 'd.m.Y' ) . ").\n";
 	$var .= "Bisher in diesem Tiefengespräch festgehalten: " . wp_json_encode( (object) (array) ( $s['daten'] ?? array() ), JSON_UNESCAPED_UNICODE );
+	$lb = function_exists( 'mxlb_kontext' ) ? mxlb_kontext( $uid, 'durchlauf' ) : ''; if ( '' !== $lb ) { $var .= "\n\n" . $lb; }
 	return array( $fix, $var );
 }
 function mxdk_parse( $txt ) {

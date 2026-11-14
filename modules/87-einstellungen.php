@@ -246,6 +246,7 @@ function mxse_html( $uid ) {
 			array( 'k' => 'mail', 'i' => '✉️', 't' => 'E-Mails', 's' => 'Welche Mails du bekommst', 'h' => mxse_mails( $uid ) ),
 			array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Teilen & Privatsphäre', 's' => 'BaseCamp, Buddy, Alma, Luna', 'h' => mxse_teilen( $uid ) ),
 			( function_exists( 'mxan_ok' ) && mxan_ok() ? array( 'k' => 'analyse', 'i' => '🧠', 't' => 'KI-Analyse', 's' => 'Was die KI lesen darf', 'h' => mxan_einst_html( $uid ) ) : null ),
+			( function_exists( 'mxlb_ok' ) && mxlb_ok() ? array( 'k' => 'lebensbild', 'i' => '🔗', 't' => 'Lebensbild', 's' => 'Was Deep Dive und Traumdeutung sehen', 'h' => mxlb_einst_html( $uid ) ) : null ),
 			array( 'k' => 'konto', 'i' => '👤', 't' => 'Konto', 's' => 'Name, E-Mail, Passwort', 'h' => mxse_konto() ),
 		) ),
 		$g( 'Dein Tag', 'tag', array(

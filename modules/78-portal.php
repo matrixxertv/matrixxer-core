@@ -22,6 +22,7 @@ function mxp_bereiche() {
 		'klartraum' => array( 'Klartraum mit Luna', 5.0 ),
 		'durchlauf' => array( 'Deep Dive', 10.0 ),
 		'stress'    => array( 'Ruhepol', 2.0 ),
+		'traumdeutung' => array( 'Traumdeutung', 3.0 ),
 		'academy'   => array( 'Academy', 0.0 ),
 	);
 }
@@ -285,7 +286,7 @@ function mxp_usd( $v ) {
 // Zaehlt die echten Kosten jeder Antwort pro Person und Kalendermonat. Ist das Budget aufgebraucht, antwortet die KI bis zum 1. des naechsten Monats nicht mehr.
 // Standard: aus. Die Admin-Person ist ausgenommen, ausser sie schaltet "Auch fuer mich pruefen" ein (Test).
 // ---------------------------------------------------------------------------
-function mxp_bud_tags() { return array( 'wissen', 'wandel', 'klartraum', 'stress', 'durchlauf', 'astral', 'dissoziation' ); }
+function mxp_bud_tags() { return array( 'wissen', 'wandel', 'klartraum', 'stress', 'durchlauf', 'traumdeutung', 'astral', 'dissoziation' ); }
 function mxp_bud_einst() {
 	$e = get_option( 'mxp_bud', null );
 	// Noch nie gespeichert: das Budget ist von Anfang an eingeschaltet (Schutz vor unbegrenzten KI-Kosten, sobald Käufer das Mentor Portal nutzen)
