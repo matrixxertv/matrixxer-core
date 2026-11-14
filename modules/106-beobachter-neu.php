@@ -133,7 +133,8 @@ function mxbn_rad( $uid ) {
 	}
 	$pr = mxbn_profile( $uid );
 	foreach ( $a as $n => $x ) { $s = $pr[ $n ]['stufe'] ?? null; $a[ $n ]['stufe'] = null !== $s ? max( 0, min( 3, (int) $s ) ) : ( $x['n'] > 0 || $x['trig'] > 0 || $x['gs'] > 0 || $x['gesp'] > 0 ? 1 : 0 ); }
-	$l = array_values( $a ); usort( $l, function ( $p, $q ) { return ( $q['n90'] - $p['n90'] ) ?: ( ( $q['n'] - $p['n'] ) ?: ( ( $q['trig'] + $q['gs'] ) - ( $p['trig'] + $p['gs'] ) ) ); } );
+	$haupt = array_map( 'mb_strtolower', (array) mxbo_aspekte() ); foreach ( $a as $n => $x ) { $a[ $n ]['extra'] = in_array( mb_strtolower( $n ), $haupt, true ) ? 0 : 1; }
+	$l = array_values( $a ); usort( $l, function ( $p, $q ) { if ( $p['extra'] !== $q['extra'] ) { return $p['extra'] - $q['extra']; } return ( $q['n90'] - $p['n90'] ) ?: ( ( $q['n'] - $p['n'] ) ?: ( ( $q['trig'] + $q['gs'] ) - ( $p['trig'] + $p['gs'] ) ) ); } );
 	return array( 'l' => $l, 'beob' => $beob );
 }
 // Profil eines Aspekts: wann er auftaucht, Unteraspekte, letzte Trigger, Glaubenssätze, Gespräche, Steckbrief
@@ -574,7 +575,7 @@ function mxbn_js() {
 
  // Reiter „Mein Rad“
  var rad=function(){if(!RAD){P.appendChild(el("p","mxbn-lade","Lädt …"));post({o:"rad"},function(er,d){if(tab!=="rad")return;if(er||!d){P.innerHTML="";P.appendChild(el("p","mxbn-je",er));return}zeichne()});return}
-  var l=RAD.l||[],ring=l;
+  var l=RAD.l||[],ring=l.filter(function(x){return !x.extra});
   var mx=1;ring.forEach(function(x){mx=Math.max(mx,x.n90||x.n)});var NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg"),k=karte("Rad der Aspekte","");sv.setAttribute("viewBox","0 0 340 344");sv.setAttribute("class","mxbn-rad");sv.setAttribute("role","img");sv.setAttribute("aria-label","Rad der Aspekte");
   var mk=function(t,a){var n=document.createElementNS(NS,t);for(var q in a){if(a.hasOwnProperty(q))n.setAttribute(q,a[q])}return n},tx=function(x,y,s,gr,f){var t=mk("text",{x:x,y:y,"text-anchor":"middle","font-size":gr});if(f)t.setAttribute("fill",f);t.textContent=s;return t};
   sv.appendChild(mk("circle",{cx:170,cy:164,r:116,fill:"none",stroke:"#e0d9f7","stroke-width":1.5}));
@@ -586,7 +587,7 @@ function mxbn_js() {
   var sl=el("div","mxbn-sl");(C.stufen||[]).forEach(function(s,i){var a=el("span","");var d=el("i","");d.style.background=SF[i];a.appendChild(d);a.appendChild(document.createTextNode(s));sl.appendChild(a)});k.appendChild(sl);
   var lk=karte("🧭 Aspektarbeit",""),ls=el("div","mxbn-wege"),leer=0;lk.appendChild(el("p","mxbn-hin","Tippe einen Aspekt an: Profil, Glaubenssatz festhalten, Gespräch mit ihm führen, Deep Dive."));
   l.forEach(function(x){var b=btn("mxbn-ar",""),m=el("span",""),t=[];b.appendChild(el("i","",ikon(x.name)));m.appendChild(el("b","",x.name));if(x.n)t.push(x.n+" Mal am Steuer");if(x.trig)t.push(x.trig+" Trigger");if(x.gs)t.push(x.gs+(x.gs===1?" Glaubenssatz":" Glaubenssätze"));if(x.gesp)t.push(x.gesp+(x.gesp===1?" Gespräch":" Gespräche"));
-   m.appendChild(el("small","",t.join(" · ")||"noch nicht eingetragen"));b.appendChild(m);var sf=el("span","mxbn-stf",(C.stufen||[])[x.stufe]||"");sf.style.background=SF[x.stufe]||SF[0];b.appendChild(sf);b.onclick=function(){profil(x.name)};if(!t.length&&!radAlle){b.hidden=true;leer++}ls.appendChild(b)});
+   m.appendChild(el("small","",(x.extra?"Eigener Aspekt, nicht im Rad · ":"")+(t.join(" · ")||"noch nicht eingetragen")));b.appendChild(m);var sf=el("span","mxbn-stf",(C.stufen||[])[x.stufe]||"");sf.style.background=SF[x.stufe]||SF[0];b.appendChild(sf);b.onclick=function(){profil(x.name)};if(!t.length&&!radAlle){b.hidden=true;leer++}ls.appendChild(b)});
   if(leer){var mb=btn("mxbn-gh",leer===1?"1 weiteren Aspekt zeigen":leer+" weitere Aspekte zeigen");mb.onclick=function(){radAlle=true;zeichne()};ls.appendChild(mb)}
   var rw=el("div","mxbn-rw");if(C.dd){var dd=el("a","mxbn-dd");dd.href=C.alt+"&tab=durchlauf";dd.appendChild(el("small","","🧭 Deep Dive"));dd.appendChild(el("b","","Das geführte Gespräch mit deinen Aspekten"));dd.appendChild(el("small","mxbn-ddt","Tiefer verstehen, was er will und braucht"));rw.appendChild(dd)}
   lk.classList.add("mxbn-rl");k.classList.add("mxbn-rk");lk.appendChild(ls);rw.appendChild(lk);rw.appendChild(k);P.appendChild(rw)};
