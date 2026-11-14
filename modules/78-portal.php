@@ -552,6 +552,8 @@ function mxp_tore_css() {
 	. '@media(min-width:1000px){.mxa.mxn:not(.mxn-t) .mxpt{grid-column:2!important;grid-row:6!important;align-self:start;margin:0!important}.mxa.mxn:not(.mxn-t) .mxo-w{grid-row-end:7!important}}'
 	. '.mxpt button.mxpt-p,.mxpt button.mxpt-p:hover,.mxpt button.mxpt-p:focus{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0!important;margin:0!important;width:100%;font:inherit;cursor:pointer;border-radius:14px!important}.mxpt .mxpt-n>button,.mxpt .mxpt-n>button:hover,.mxpt .mxpt-n>button:focus{font-family:inherit;cursor:pointer;width:100%;margin:0!important;border:1px solid rgba(243,210,122,.55)!important;border-radius:12px!important;box-shadow:none!important}'
 	. '.mxpt-h{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:3;padding:12px 22px;border-radius:14px;background:#f3d27a;color:#2a1c00;font-weight:800;font-size:1rem;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}.mxpt-h.an{opacity:1}'
+	// Startseite am Handy und in der App: kompakter, damit die Übersicht ohne Scrollen passt (keine Kopfzeile, keine Unterzeilen, niedrigere Knöpfe)
+	. '@media(max-width:999px){.mxa.mxn .mxpt{padding:8px 6px 8px!important}.mxa.mxn .mxpt .mxpt-k,.mxa.mxn .mxpt .mxpt-p small{display:none!important}.mxa.mxn .mxpt .mxpt-p>svg{max-width:78px}.mxa.mxn .mxpt .mxpt-n{margin-top:6px}.mxa.mxn .mxpt .mxpt-n>*{min-height:40px}}'
 	. '@media(prefers-reduced-motion:reduce){.mxpt-p .li{animation:none}.mxpt-p>svg{transition:none}}'
 	. '</style>';
 }
