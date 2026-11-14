@@ -98,4 +98,15 @@ $u = mxbn_uebung_aus( array( 'w' => '2026-11-09', 'i' => 8, 't' => array() ), '2
 $u = mxbn_uebung_aus( array( 'w' => 'kaputt', 'i' => 99, 't' => 'x' ), '2026-11-12' ); pruefe( $u['m']['i'] >= 0 && $u['m']['i'] < $nu && array() === $u['m']['t'], 'Übung: kaputter Stand' );
 pruefe( 8 === count( mxbn_situationen() ) && array_keys( mxbn_ergebnisse() ) === array( 'ja', 'teils', 'nein' ), 'Situationen und Ergebnisse' );
 
+// Übung: Notizen je Tag, Profil-Eintrag bei „Die zwei Seiten eines Aspekts“
+$u = mxbn_uebung_aus( array( 'w' => '2026-11-09', 'i' => 8, 't' => array( '2026-11-10' ), 'n' => array( '2026-11-10' => array( 'n1' => 'Ruhe', 'n2' => 'Nähe', 'ob' => 'Kontrolle' ), '2026-10-01' => array( 'n1' => 'alt' ) ) ), '2026-11-12' );
+pruefe( 2 === count( $u['s']['f'] ) && true === $u['s']['asp'] && 'Ruhe' === $u['s']['tage'][1]['no']['n1'] && ! isset( $u['m']['n']['2026-10-01'] ), 'Übung 9: zwei Felder, Aspektwahl, Notiz bleibt, alte Woche fällt weg' );
+$u = mxbn_uebung_aus( array( 'w' => '2026-11-02', 'i' => 3, 't' => array(), 'n' => array( '2026-11-03' => array( 'n1' => 'x' ) ) ), '2026-11-12' ); pruefe( array() === $u['m']['n'] && 1 === count( $u['s']['f'] ) && false === $u['s']['asp'], 'Neue Woche: Notizen leer, normale Übung hat ein Feld ohne Aspektwahl' );
+mxbn_ue_profil( 1, 'Kontrolle', array(), array( 'n1' => 'Sicherheit', 'n2' => 'Leichtigkeit' ) ); mxbn_ue_profil( 1, 'Kontrolle', array(), array( 'n1' => 'Ordnung' ) );
+$pf = mxbn_profile( 1 )['Kontrolle']; pruefe( 'Sicherheit · Ordnung' === $pf['will'] && 'Leichtigkeit' === $pf['kostet'], 'Profil: Notizen werden angehängt' );
+mxbn_ue_profil( 1, 'Kontrolle', array( 'n1' => 'Ordnung' ), array( 'n1' => 'Halt' ) );
+$pf = mxbn_profile( 1 )['Kontrolle']; pruefe( 'Sicherheit · Halt' === $pf['will'], 'Profil: geänderte Notiz ersetzt die alte' );
+mxbn_ue_profil( 1, 'Kontrolle', array( 'n1' => 'Sicherheit · Halt' ), array() ); mxbn_ue_profil( 1, 'Kontrolle', array( 'n2' => 'Leichtigkeit' ), array() );
+pruefe( ! isset( mxbn_profile( 1 )['Kontrolle']['will'] ) && ! isset( mxbn_profile( 1 )['Kontrolle']['kostet'] ), 'Profil: Notiz zurücknehmen entfernt sie' );
+
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

@@ -84,11 +84,30 @@ function mxbn_uebung_aus( $m, $heute ) {
 	$tage = mxbn_woche_tage( $heute ); $wk = $tage[0]; $ue = mxbn_uebungen(); $n = count( $ue ); $m = is_array( $m ) ? $m : array(); $alt = (string) ( $m['w'] ?? '' );
 	if ( $alt !== $wk ) { // neue Woche: die nächste Übung (so viele weiter, wie Wochen vergangen sind)
 		$wo = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $alt ) ? max( 1, (int) round( ( strtotime( $wk . ' 12:00:00 UTC' ) - strtotime( $alt . ' 12:00:00 UTC' ) ) / ( 7 * DAY_IN_SECONDS ) ) ) : 0;
-		$m = array( 'w' => $wk, 'i' => $wo ? ( (int) ( $m['i'] ?? 0 ) + $wo ) % $n : ( (int) gmdate( 'W', strtotime( $wk . ' 12:00:00 UTC' ) ) ) % $n, 't' => array() );
+		$m = array( 'w' => $wk, 'i' => $wo ? ( (int) ( $m['i'] ?? 0 ) + $wo ) % $n : ( (int) gmdate( 'W', strtotime( $wk . ' 12:00:00 UTC' ) ) ) % $n, 't' => array(), 'n' => array() );
 	}
-	$i = ( ( (int) $m['i'] % $n ) + $n ) % $n; $t = array_values( array_intersect( $tage, array_map( 'strval', (array) ( $m['t'] ?? array() ) ) ) ); $l = array( 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' ); $d = array();
-	foreach ( $tage as $k => $x ) { $d[] = array( 'd' => $x, 'l' => $l[ $k ], 'an' => in_array( $x, $t, true ), 'heute' => $x === $heute, 'zu' => $x > $heute ); }
-	return array( 'm' => array( 'w' => $wk, 'i' => $i, 't' => $t ), 's' => array( 'i' => $i, 'titel' => $ue[ $i ][0], 'text' => $ue[ $i ][1], 'tage' => $d, 'n' => count( $t ) ) );
+	$i = ( ( (int) $m['i'] % $n ) + $n ) % $n; $t = array_values( array_intersect( $tage, array_map( 'strval', (array) ( $m['t'] ?? array() ) ) ) ); $l = array( 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' ); $d = array(); $no = array();
+	foreach ( (array) ( $m['n'] ?? array() ) as $k => $x ) { if ( in_array( (string) $k, $tage, true ) && is_array( $x ) ) { $no[ (string) $k ] = $x; } }
+	foreach ( $tage as $k => $x ) { $d[] = array( 'd' => $x, 'l' => $l[ $k ], 'an' => in_array( $x, $t, true ), 'heute' => $x === $heute, 'zu' => $x > $heute, 'no' => $no[ $x ] ?? null ); }
+	$fe = mxbn_ue_felder( $i );
+	return array( 'm' => array( 'w' => $wk, 'i' => $i, 't' => $t, 'n' => $no ), 's' => array( 'i' => $i, 'titel' => $ue[ $i ][0], 'text' => $ue[ $i ][1], 'tage' => $d, 'n' => count( $t ), 'f' => $fe[0], 'asp' => $fe[1] ) );
+}
+// Notizfelder je Übung: [Felder, Aspekt wählen?]. Die zwei Seiten eines Aspekts (Nr. 9) schreiben ins Profil des Aspekts, die anderen bleiben Notiz der Woche
+function mxbn_ue_felder( $i ) {
+	if ( 8 === (int) $i ) { return array( array( array( 'n1', 'Was bringt er dir?' ), array( 'n2', 'Was kostet er dich?' ) ), true ); }
+	if ( 7 === (int) $i ) { return array( array( array( 'n1', 'Wie war es?' ) ), true ); }
+	return array( array( array( 'n1', 'Was ist dir aufgefallen?' ) ), false );
+}
+function mxbn_ue_profil( $uid, $ob, $alt, $neu ) {
+	if ( '' === $ob ) { return; }
+	$p = mxbn_profile( $uid ); $x = isset( $p[ $ob ] ) && is_array( $p[ $ob ] ) ? $p[ $ob ] : array();
+	foreach ( array( 'n1' => 'will', 'n2' => 'kostet' ) as $n => $k ) {
+		$cur = (string) ( $x[ $k ] ?? '' ); $o = (string) ( $alt[ $n ] ?? '' ); $v = (string) ( $neu[ $n ] ?? '' );
+		if ( '' !== $o && '' !== $cur ) { $cur = trim( str_replace( $o, '', $cur ), " ·\n" ); }
+		if ( '' !== $v ) { $cur = '' === $cur ? $v : $cur . ' · ' . $v; }
+		$cur = mb_substr( $cur, 0, 400 ); if ( '' !== $cur ) { $x[ $k ] = $cur; } else { unset( $x[ $k ] ); }
+	}
+	$p[ $ob ] = $x; update_user_meta( $uid, 'mxbn_p', array_slice( $p, -200, null, true ) );
 }
 function mxbn_uebung( $uid ) { return mxbn_uebung_aus( get_user_meta( $uid, 'mxbn_ue', true ), mxbo_tag( time() ) ); }
 // „Wen schicke ich rein?“: bewusst einen Aspekt für eine Situation wählen (user_meta mxbn_w), später antippen, wie es war
@@ -248,8 +267,20 @@ add_action( 'wp_ajax_mxbn', function () {
 		$nm = mb_substr( $name( 'name' ), 0, 60 ); if ( '' === $nm || ! function_exists( 'mxtr_zeichen_aendern' ) ) { wp_send_json_error( 'Bitte schreib ein Wort für dein Traumzeichen auf.' ); } mxtr_zeichen_aendern( $uid, 'add', $nm, '' );
 	} elseif ( 'ue' === $o || 'uenext' === $o ) { // Übung der Woche: Tag abhaken oder eine andere Übung nehmen
 		$u = mxbn_uebung( $uid ); $m = $u['m'];
-		if ( 'uenext' === $o ) { $m['i'] = ( $m['i'] + 1 ) % count( mxbn_uebungen() ); $m['t'] = array(); }
-		else { $d = (string) wp_unslash( $_POST['d'] ?? '' ); if ( ! in_array( $d, mxbn_woche_tage( mxbo_tag( time() ) ), true ) || $d > mxbo_tag( time() ) ) { wp_send_json_error(); } $m['t'] = in_array( $d, $m['t'], true ) ? array_values( array_diff( $m['t'], array( $d ) ) ) : array_merge( $m['t'], array( $d ) ); }
+		if ( 'uenext' === $o ) { $m['i'] = ( $m['i'] + 1 ) % count( mxbn_uebungen() ); $m['t'] = array(); $m['n'] = array(); }
+		else {
+			$d = (string) wp_unslash( $_POST['d'] ?? '' ); if ( ! in_array( $d, mxbn_woche_tage( mxbo_tag( time() ) ), true ) || $d > mxbo_tag( time() ) ) { wp_send_json_error(); }
+			$alt = isset( $m['n'][ $d ] ) && is_array( $m['n'][ $d ] ) ? $m['n'][ $d ] : array(); $prof = 8 === (int) $m['i'];
+			if ( 'aus' === (string) ( $_POST['mode'] ?? '' ) ) { // Haken zurücknehmen: Notiz und Profil-Eintrag verschwinden mit
+				$m['t'] = array_values( array_diff( $m['t'], array( $d ) ) ); unset( $m['n'][ $d ] ); if ( $prof ) { mxbn_ue_profil( $uid, (string) ( $alt['ob'] ?? '' ), $alt, array() ); }
+			} else {
+				if ( ! in_array( $d, $m['t'], true ) ) { $m['t'][] = $d; }
+				$w = $name( 'w' ); $ob = '' !== $w ? mxbn_ober( $w, mxbn_map( $uid ) ) : ''; $neu = array( 'n1' => mxbn_text( 'n1', 400 ), 'n2' => $prof ? mxbn_text( 'n2', 400 ) : '', 'ob' => $ob );
+				if ( $prof && '' === $ob && ( '' !== $neu['n1'] || '' !== $neu['n2'] ) ) { wp_send_json_error( 'Bitte tippe zuerst an, welchen Aspekt du meinst.' ); }
+				if ( $prof ) { mxbn_ue_profil( $uid, (string) ( $alt['ob'] ?? '' ), $alt, array() ); mxbn_ue_profil( $uid, $ob, array(), $neu ); }
+				if ( '' !== $neu['n1'] || '' !== $neu['n2'] || '' !== $ob ) { $m['n'][ $d ] = $neu; } else { unset( $m['n'][ $d ] ); }
+			}
+		}
 		update_user_meta( $uid, 'mxbn_ue', $m );
 	} else { wp_send_json_error(); }
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
@@ -345,6 +376,7 @@ html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 .mxbn-pz{margin:0 0 6px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #e3ddf7;font-size:14.5px}.mxbn-pz small{display:block;font-size:12px;font-weight:700;color:#6a6585}.mxbn-pz em{display:block;margin-top:3px;font-style:normal;color:#17692f;font-weight:700}
 .mxbn-dots{display:flex;justify-content:center;gap:6px;margin:0 0 12px}.mxbn-dots i{display:block;width:26px;height:6px;border-radius:99px;background:#dcd6f3}.mxbn-dots i.on{background:#e0b040}.mxbn-dots i.da{background:#7c4dff}
 .mxbn-ue b{display:block;font-size:16.5px;font-weight:800;color:#2a1670}.mxbn-ue p{margin:4px 0 12px;font-size:14.5px;line-height:1.4;color:#3b3660}
+.mxbn-un{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#f3efff}.mxbn-un p{margin:0 0 4px;font-size:13.5px;line-height:1.35;color:#3b3660}.mxbn-un b{color:#2a1670}
 .mxbn-u7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mxbn .mxbn-ut{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0;border:0;background:transparent;color:#6a6585;font-size:11.5px;font-weight:700;cursor:pointer}
 .mxbn-ut i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;max-width:100%;border-radius:50%;border:2px solid #cdbfff;background:#fff;font-style:normal;font-size:13px;font-weight:800;color:#4b2fd0}.mxbn-ut.on i{border-color:#1a9a4a;background:#1a9a4a;color:#fff}.mxbn-ut.h i{box-shadow:0 0 0 3px rgba(124,77,255,.25)}.mxbn .mxbn-ut:disabled{opacity:.45;cursor:default}
 .mxbn .mxbn-kl{margin:12px 0 0;padding:0;border:0;background:transparent;color:#4b2fd0;font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer}
@@ -492,6 +524,14 @@ function mxbn_js() {
    var al=el("a","mxbn-lk","Alle Glaubenssätze und Gespräche (bisherige Ansicht)");al.href=C.alt+"&tab=aspekte";bd.appendChild(al)})};
 
  // Reiter „Jetzt“
+  // Übung der Woche: Tag antippen, kleines Blatt mit freiwilliger Notiz (bei Aspekt-Übungen erst den Aspekt antippen)
+  var ueBlatt=function(ue,t){var o=t.no||{},B=blatt(ue.titel,t.l+(t.heute?" · heute":"")),bd=B.bd,fe=ue.f||[],wv=o.ob?[o.ob]:[],ti=[],er=el("p","mxbn-je","");er.hidden=true;
+   if(ue.asp){bd.appendChild(el("p","mxbn-lb","Welcher Aspekt?"));var ch=el("div","mxbn-ch");var li=(C.top||[]).slice(0,6).concat(C.rest||[]);var seen={};li.forEach(function(x){if(seen[x])return;seen[x]=1;var b=btn("mxbn-chip"+(x===o.ob||x===o.w?" on":""),kurz(x));b.setAttribute("data-v",x);b.onclick=function(){wv.length=0;wv.push(x);alle(ch,"[data-v]",function(y){y.classList.toggle("on",y===b)})};ch.appendChild(b)});bd.appendChild(ch)}
+   fe.forEach(function(f){bd.appendChild(el("p","mxbn-lb",f[1]+" (freiwillig)"));var a=el("textarea","mxbn-ta");a.maxLength=400;a.value=o[f[0]]||"";ti.push([f[0],a]);bd.appendChild(a)});bd.appendChild(er);
+   var ok=btn("mxbn-pr","Speichern"),ohne=btn("mxbn-gh","Ohne Notiz abhaken");
+   var senden=function(leer){var p={o:"ue",d:t.d,w:wv[0]||""};ti.forEach(function(a){p[a[0]]=leer?"":a[1].value.trim()});if(leer)p.w=wv[0]||"";ok.disabled=ohne.disabled=true;sav(p,function(f){ok.disabled=ohne.disabled=false;if(f){er.textContent=f;er.hidden=false;return}B.zu();zeichne()},1)};
+   ok.onclick=function(){senden(false)};ohne.onclick=function(){senden(true)};B.fu.appendChild(ohne);B.fu.appendChild(ok);
+   if(t.an){var zur=btn("mxbn-gh","Haken zurücknehmen");zur.style.cssText="width:100%;margin-top:10px";zur.onclick=function(){sav({o:"ue",d:t.d,mode:"aus"},function(f){if(!f){B.zu();zeichne()}},1)};bd.appendChild(zur)}};
  var jetzt=function(){var am=jetztAm(),e=J.e||[],st=J.start;
   // Oben gleichwertig: Aspektwechsel und Reality Switch als zwei gleich große Kacheln, darunter die kleinen Werkzeuge
   var hero=el("div","mxbn-g2 mxbn-hero"),ha=btn("mxbn-kn mxbn-hk ha"+(am&&beob(am.w)?" beob":""),""),hr=btn("mxbn-kn mxbn-hk hr","");
@@ -524,7 +564,8 @@ function mxbn_js() {
    bk.appendChild(li);P.appendChild(bk)}
   var plan=J.plan||[];if(plan.length){var pk=karte("Heute bewusst gewählt",""),pl=el("div","mxbn-liste");pl.style.marginTop="0";plan.forEach(function(x){var r=btn("mxbn-z","");r.appendChild(el("span","zt",x.z));r.appendChild(el("b","",x.sit+" → "+kurz(x.w)));r.appendChild(el("span","mxbn-pl "+(x.erg==="ja"?"davor":(x.erg==="teils"?"mitten":(x.erg?"":"leer"))),x.erg?C.erg[x.erg]:"Wie war es?"));r.onclick=function(){schickBlatt(x)};pl.appendChild(r)});pk.appendChild(pl);P.appendChild(pk)}
   var ue=J.ue;if(ue){var uk=karte("Übung der Woche",ue.n+" von 7"),ub=el("div","mxbn-ue"),u7=el("div","mxbn-u7");uk.style.marginTop="12px";ub.appendChild(el("b","",ue.titel));ub.appendChild(el("p","",ue.text));
-   (ue.tage||[]).forEach(function(t){var b=btn("mxbn-ut"+(t.an?" on":"")+(t.heute?" h":""),"");b.appendChild(el("i","",t.an?"✓":t.l));b.setAttribute("aria-label",t.l);b.disabled=!!t.zu;b.setAttribute("data-d",t.d);b.onclick=function(){sav({o:"ue",d:t.d},function(f){if(!f)zeichne()},1)};u7.appendChild(b)});ub.appendChild(u7);
+   (ue.tage||[]).forEach(function(t){var b=btn("mxbn-ut"+(t.an?" on":"")+(t.heute?" h":""),"");b.appendChild(el("i","",t.an?"✓":t.l));b.setAttribute("aria-label",t.l);b.disabled=!!t.zu;b.setAttribute("data-d",t.d);b.onclick=function(){ueBlatt(ue,t)};u7.appendChild(b)});ub.appendChild(u7);
+   var nl=el("div","mxbn-un");(ue.tage||[]).forEach(function(t){var o=t.no;if(!o||(!o.n1&&!o.n2))return;var r=el("p","");r.appendChild(el("b","",t.l+": "));r.appendChild(document.createTextNode((o.ob?nm(o.ob)+" · ":"")+(o.n1||"")+(o.n2?" · "+o.n2:"")));nl.appendChild(r)});if(nl.firstChild)ub.appendChild(nl);
    var an=btn("mxbn-kl","Andere Übung");an.onclick=function(){sav({o:"uenext"},function(f){if(!f)zeichne()},1)};ub.appendChild(an);uk.appendChild(ub);P.appendChild(uk)}};
 
  // Reiter „Mein Rad“
