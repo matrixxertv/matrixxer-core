@@ -601,10 +601,15 @@ function mxp_tore_html( $gross = false ) {
 function mxp_start_html() {
 	$u = wp_get_current_user(); $vn = trim( (string) strtok( (string) $u->display_name, ' ' ) );
 	$std = (int) wp_date( 'G' ); $gr = $std < 5 ? 'Gute Nacht' : ( $std < 11 ? 'Guten Morgen' : ( $std < 18 ? 'Hallo' : 'Guten Abend' ) );
-	$h = mxp_css() . '<style>.mxp-gr{text-align:center;margin:4px 0 0}.mxp-gr b{font-size:1.3rem;color:#2b2160}.mxp-gr p{margin:2px 0 0;color:#6b5fa8;font-size:.95rem}</style>';
-	$h .= '<h2 class="mxco-titel">&#129517; Mentor Portal</h2>';
-	$h .= mxp_bud_balken();
-	$h .= '<div class="mxp-gr"><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Durch welches Portal gehst du heute?</p></div>';
+	$h = mxp_css() . '<style>'
+	. 'html:has(.mxpm){background:#05030f!important}body:has(.mxpm),body:has(.mxpm) :is(#page,.site,#content,.site-content,.ast-container,#primary,.site-main,main,article,.entry-content,.ast-article-single,.ast-separate-container .ast-article-single,.ast-plain-container,.mxk.mxco){background:transparent!important;background-image:none!important;box-shadow:none!important}'
+	. 'body:has(.mxpm):before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(420px 420px at 12% 16%,rgba(124,77,255,.34),transparent 100%),radial-gradient(440px 440px at 92% 40%,rgba(39,193,201,.26),transparent 100%),radial-gradient(420px 420px at 18% 70%,rgba(194,87,138,.24),transparent 100%),radial-gradient(460px 460px at 85% 92%,rgba(240,200,98,.2),transparent 100%)}'
+	. '.mxco-titel:has(+ .mxpm),.mxpm .mxco-titel{display:none!important}'
+	. '.mxpm{position:relative}.mxpm .mxp-bud{background:rgba(255,255,255,.08);border-color:rgba(240,200,98,.5);color:#f3efff}.mxpm .mxp-bud .ba{background:rgba(255,255,255,.18)}'
+	. '.mxp-gr{text-align:center;margin:6px 0 14px}.mxp-gr small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#f0c862}.mxp-gr b{display:block;margin:4px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;line-height:1.2;color:#fff}.mxp-gr p{margin:4px 0 0;color:#cfc6ff;font-size:1rem;font-style:italic}'
+	. '@media(max-width:700px){.mxp-gr b{font-size:1.4rem}}</style>';
+	$h .= '<div class="mxpm">' . mxp_bud_balken();
+	$h .= '<div class="mxp-gr"><small>&#129517; Im Mentor Portal</small><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Durch welches Portal gehst du heute?</p></div></div>';
 	return $h . mxp_tore_html( true );
 }
 
