@@ -490,9 +490,18 @@ function mxen_satz_heute( $off = 0 ) {
 	$n = (int) floor( current_time( 'timestamp' ) / DAY_IN_SECONDS );
 	return mb_substr( $l[ ( $n + max( 0, (int) $off ) ) % count( $l ) ], 0, 600 );
 }
+// Der Satz wird 10x am Tag gesagt (Zähler mxen_satz_z), beim 10. Mal gilt er als abgehakt (mxen_satz_ok)
+function mxen_satz_ziel() { return 10; }
+function mxen_satz_n() { $z = get_user_meta( get_current_user_id(), 'mxen_satz_z', true ); return is_array( $z ) && ( $z['d'] ?? '' ) === current_time( 'Y-m-d' ) ? (int) ( $z['n'] ?? 0 ) : 0; }
+function mxen_satz_plus() {
+	$n = min( mxen_satz_ziel(), mxen_satz_n() + 1 ); $u = get_current_user_id();
+	update_user_meta( $u, 'mxen_satz_z', array( 'd' => current_time( 'Y-m-d' ), 'n' => $n ) );
+	if ( $n >= mxen_satz_ziel() ) { update_user_meta( $u, 'mxen_satz_ok', current_time( 'Y-m-d' ) ); }
+	return $n;
+}
 function mxen_satz_ok_heute() { return get_user_meta( get_current_user_id(), 'mxen_satz_ok', true ) === current_time( 'Y-m-d' ); }
 add_action( 'admin_post_mxen_satz_ok', function () {
-	mxtf_post_ok(); update_user_meta( get_current_user_id(), 'mxen_satz_ok', current_time( 'Y-m-d' ) );
+	mxtf_post_ok(); mxen_satz_plus();
 	mxtf_back( array( 'v' => 'weg', 'wt' => 'uebersicht', 'tm' => 'ok' ) );
 } );
 function mxen_zahlen( $paare = null ) {
@@ -628,7 +637,7 @@ function mxen_uebersicht_html() {
 	if ( $ls ) { $wwahl .= '<p class="mxk-small" style="margin:12px 0 6px"><b>Oder einen deiner tragenden Sätze</b></p>'; foreach ( $ls as $z ) { $wwahl .= $wform( '<input type="hidden" name="satz" value="' . esc_attr( $z ) . '"><button class="mxk-btn mxk-btn2" style="display:block;width:100%;text-align:left;margin:0 0 6px;white-space:normal">„' . esc_html( $z ) . '“</button>' ); } }
 	$wwahl .= '</div></details>';
 	if ( '' !== $sz ) {
-		$sb = '<p class="mxen-sz2">„' . esc_html( $sz ) . '“</p>' . ( $wakt ? '<p class="mxk-small" style="margin:0 0 8px">Dein Satz der Woche · noch ' . ( 1 === (int) $ws['rest'] ? '1 Tag' : (int) $ws['rest'] . ' Tage' ) . '</p>' : '' ) . '<div class="mxen-br">' . ( $ok ? '<span class="mxk-small">✓ Heute gesagt</span>' : mxtf_form( 'mxen_satz_ok', array(), '✓ Hab ich mir gesagt', 'mxk-btn' ) )
+		$sb = '<p class="mxen-sz2">„' . esc_html( $sz ) . '“</p>' . ( $wakt ? '<p class="mxk-small" style="margin:0 0 8px">Dein Satz der Woche · noch ' . ( 1 === (int) $ws['rest'] ? '1 Tag' : (int) $ws['rest'] . ' Tage' ) . '</p>' : '' ) . '<div class="mxen-br">' . ( $ok ? '<span class="mxk-small">✓ Heute ' . (int) mxen_satz_ziel() . 'x gesagt</span>' : mxtf_form( 'mxen_satz_ok', array(), '+1 gesagt · ' . (int) mxen_satz_n() . ' von ' . (int) mxen_satz_ziel(), 'mxk-btn' ) )
 			. ( ! $wakt && $anz > 1 ? '<a class="mxk-btn mxk-btn2" href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht', 'sn' => $off + 1 ) ) ) . '">Anderer Satz</a>' : '' ) . ( $wakt ? $wform( '<input type="hidden" name="was" value="aus"><button class="mxk-btn mxk-btn2">Loslassen</button>' ) : '' ) . '</div>' . $wwahl;
 	} else { $sb = '<p style="margin:0">Noch kein tragender Satz da. Sobald du einen hast oder ' . esc_html( $nm ) . ' einen vorschlägt, steht hier jeden Tag einer. <a href="' . $uS . '">Jetzt eintragen</a></p>' . $wwahl; }
 	if ( $ws && ! $ws['aktiv'] ) { $sb = '<div class="mxen-wv" style="margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#fff7dc;border:1px solid #f0d58a;color:#4a3b00"><p style="margin:0 0 8px"><b>Deine Woche mit „' . esc_html( $ws['t'] ) . '“ ist um.</b> Fühlt er sich schon leichter an?</p>' . $wform( '<input type="hidden" name="was" value="verl"><button class="mxk-btn">Noch 7 Tage mit diesem Satz</button>' ) . ' ' . $wform( '<input type="hidden" name="was" value="aus"><button class="mxk-btn mxk-btn2">Loslassen</button>' ) . '</div>' . $sb; }

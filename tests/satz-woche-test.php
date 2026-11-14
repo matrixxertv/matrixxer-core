@@ -22,4 +22,8 @@ $GLOBALS['MXT_TAG'] = '2026-11-21'; $w = mxen_wsatz(); pruef( $w && ! $w['aktiv'
 pruef( 'Ich bin genug.' !== mxen_satz_heute() || count( mxen_zeilen( 'tragsatz' ) ) > 0, 'danach geht es normal weiter' );
 pruef( ! mxen_wsatz_setzen( '   ' ), 'leerer Satz wird nicht gespeichert' );
 mxen_wsatz_setzen( str_repeat( 'a', 800 ) ); pruef( 600 === mb_strlen( mxen_wsatz()['t'] ), 'Satz auf 600 Zeichen gekürzt' );
+$GLOBALS['MXT_TAG'] = '2026-11-22'; pruef( 0 === mxen_satz_n() && ! mxen_satz_ok_heute(), 'neuer Tag: Zähler bei 0' );
+for ( $i = 1; $i <= 9; $i++ ) { mxen_satz_plus(); } pruef( 9 === mxen_satz_n() && ! mxen_satz_ok_heute(), 'nach 9x noch nicht abgehakt' );
+mxen_satz_plus(); pruef( 10 === mxen_satz_n() && mxen_satz_ok_heute(), 'beim 10. Mal abgehakt' ); mxen_satz_plus(); pruef( 10 === mxen_satz_n(), 'Zähler bleibt bei 10' );
+$GLOBALS['MXT_TAG'] = '2026-11-23'; pruef( 0 === mxen_satz_n() && ! mxen_satz_ok_heute(), 'am nächsten Tag wieder bei 0' );
 echo $bad ? "$bad FEHLER\n" : "ALLES OK (Satz der Woche, $ok Prüfungen)\n";

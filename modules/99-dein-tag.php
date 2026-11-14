@@ -145,7 +145,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	elseif ( 'plus_z' === $art ) { $sub = $knopf; }
 	elseif ( 'haken' === $art ) { $sub = 'Abhaken'; }
 	elseif ( 'journal' === $art || 'intention' === $art ) { $sub = 'Eintragen'; }
-	elseif ( 'satz' === $art ) { $sub = 'Ansehen'; }
+	elseif ( 'satz' === $art ) { $sub = ( function_exists( 'mxen_satz_n' ) && mxen_satz_n() > 0 && ! $ok ) ? mxen_satz_n() . ' von ' . mxen_satz_ziel() : 'Ansehen'; }
 	elseif ( 'atem' === $art ) { $sub = 'Starten'; }
 	elseif ( 'zyklus' === $art || 'eintrag' === $art ) { $sub = 'Eintragen'; }
 	elseif ( 'hypnose' === $art ) { $sub = 'Starten'; }
@@ -182,7 +182,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	if ( 'wb_analyse' === $sid ) { $at .= ' data-sk="analyse"'; }
 	if ( 'ext' === $art ) { $at .= ' data-ext="' . esc_attr( sanitize_key( (string) $x['ext'] ) ) . '"'; }
 	if ( 'zyklus' === $art ) { $at .= ' data-zy="' . esc_attr( wp_json_encode( mxdd_zyklus_daten() ) ) . '"'; }
-	if ( 'satz' === $art ) { $at .= ' data-tx="' . esc_attr( mxen_satz_heute() ) . '"'; $ww = function_exists( 'mxen_wsatz' ) ? mxen_wsatz( true ) : null; if ( $ww ) { $at .= ' data-w="' . (int) $ww['rest'] . '"'; } }
+	if ( 'satz' === $art ) { $at .= ' data-tx="' . esc_attr( mxen_satz_heute() ) . '"'; $ww = function_exists( 'mxen_wsatz' ) ? mxen_wsatz( true ) : null; if ( $ww ) { $at .= ' data-w="' . (int) $ww['rest'] . '"'; } $at .= ' data-sn="' . (int) mxen_satz_n() . '"'; }
 	$chip = ! empty( $x['zt'] ) ? mxdd_slotchip( $x['zt'] ) : '';
 	return '<button type="button" class="mxdd-k' . ( $ok ? ' ok' : '' ) . ( ! $ok && $id === $jz ? ' jz' : '' ) . '" style="--c:' . esc_attr( $st[1] ) . '"' . $at . ' title="' . esc_attr( $t ) . '">'
 		. ( '' !== $chip ? '<em>' . esc_html( $chip ) . '</em>' : '' ) . '<span' . ( '' !== $satz_txt ? ' class="mxdd-sz"' : '' ) . '>' . esc_html( '' !== $satz_txt ? '„' . $satz_txt . '“' : mxdd_icon( $t, $g ) ) . '</span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $ok ? '✓ erledigt' : $sub0 ) . '</small></button>';
@@ -341,8 +341,8 @@ add_action( 'wp_ajax_mxdd_eintrag', function () {
 add_action( 'wp_ajax_mxdd_satz', function () {
 	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
 	if ( ! $uid || ! function_exists( 'mxen_satz_heute' ) || ( function_exists( 'mxtf_ok' ) && ! mxtf_ok() ) ) { wp_send_json_error(); }
-	update_user_meta( $uid, 'mxen_satz_ok', current_time( 'Y-m-d' ) );
-	wp_send_json_success( array( 'ok' => true ) );
+	if ( ! function_exists( 'mxen_satz_plus' ) ) { update_user_meta( $uid, 'mxen_satz_ok', current_time( 'Y-m-d' ) ); wp_send_json_success( array( 'ok' => true, 'n' => 10, 'fertig' => 1 ) ); }
+	$n = mxen_satz_plus(); wp_send_json_success( array( 'ok' => true, 'n' => $n, 'fertig' => $n >= mxen_satz_ziel() ? 1 : 0, 'ziel' => mxen_satz_ziel() ) );
 } );
 // Ajax: Satz der Woche setzen (7 Tage) oder loslassen, direkt aus dem Fenster „Mein Satz heute“
 add_action( 'wp_ajax_mxdd_wsatz', function () {
@@ -412,7 +412,7 @@ html.mxdd-lock,html.mxdd-lock body{overflow:hidden!important}
 @media(min-width:700px){.mxdd-jm{align-items:center}.mxdd-jb{border-radius:22px}}
 .mxdd-bh{display:flex;align-items:flex-start;gap:12px;margin:0 0 10px}.mxdd-bh>div{flex:1;min-width:0}.mxdd-bh b{display:block;margin:0;font-size:19px;line-height:1.25}.mxdd-bh small{display:block;margin-top:3px;color:#6a6585;font-size:14px}
 .mxdd-jb .mxdd-ok{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:3px solid #cdbfff;background:#fff;color:#7c4dff;font-size:26px;line-height:1;cursor:pointer;padding:0}.mxdd-jb .mxdd-ok:hover{background:#e8f7ec;border-color:#1a9a4a;color:#1a9a4a}
-.mxdd-sw{margin:4px 0 0;padding-top:12px;border-top:1px solid #e3dcfa}.mxdd-sw p{margin:0 0 8px;font-size:14px;color:#4a4670}.mxdd-sw button{display:block;width:100%;margin:0 0 8px;padding:11px 12px;border:2px solid #cdbfff;border-radius:14px;background:#fff;color:#2a1670;font:inherit;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer;white-space:normal}.mxdd-sw input{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px;border:2px solid #cdbfff;border-radius:14px;font:inherit;font-size:16px}.mxdd-satz.lang{font-size:17px;line-height:1.45}.mxdd-satz{margin:6px 0 14px;font-size:22px;line-height:1.4;font-weight:700;color:#2a1670}.mxdd-jb select,.mxdd-jb input[type=text]{display:block;width:100%;margin:0 0 10px;padding:12px;border:2px solid #cdbfff;border-radius:14px;font:inherit;font-size:16px;background:#fff;color:#14112b}
+.mxdd-sw{margin:4px 0 0;padding-top:12px;border-top:1px solid #e3dcfa}.mxdd-sw p{margin:0 0 8px;font-size:14px;color:#4a4670}.mxdd-sw button{display:block;width:100%;margin:0 0 8px;padding:11px 12px;border:2px solid #cdbfff;border-radius:14px;background:#fff;color:#2a1670;font:inherit;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer;white-space:normal}.mxdd-sw input{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px;border:2px solid #cdbfff;border-radius:14px;font:inherit;font-size:16px}.mxdd-sz10{margin:0 0 12px;font-weight:800;color:#17692f}.mxdd-sz10 button{display:block;width:100%;padding:14px 12px;border:0;border-radius:14px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}.mxdd-satz.lang{font-size:17px;line-height:1.45}.mxdd-satz{margin:6px 0 14px;font-size:22px;line-height:1.4;font-weight:700;color:#2a1670}.mxdd-jb select,.mxdd-jb input[type=text]{display:block;width:100%;margin:0 0 10px;padding:12px;border:2px solid #cdbfff;border-radius:14px;font:inherit;font-size:16px;background:#fff;color:#14112b}
 .mxdd-info{margin:4px 0 14px;font-size:16px;line-height:1.5;color:#2b2650}.mxdd-zl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;margin:0 0 10px;padding:14px;border-radius:18px;background:#fff;border:2px solid #e3ddf7}
 .mxdd-zl .zn{font-size:34px;font-weight:800;color:#4b2fd0;line-height:1}.mxdd-zl .zn small{font-size:15px;font-weight:700;color:#6a6585;margin-left:6px}.mxdd-zl .zb{grid-column:1/-1;height:9px;border-radius:99px;background:#e0d9f7;overflow:hidden}.mxdd-zl .zb i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#c9a13b);transition:width .35s}
 .mxdd-zl .zp{min-width:84px;min-height:56px;border-radius:999px;border:0;background:linear-gradient(135deg,#e0b040,#c9a13b);color:#241457;font:800 22px/1 inherit;cursor:pointer;padding:0 18px}.mxdd-zl .zp:disabled{opacity:.6}.mxdd-zl.puls .zn{animation:mxddp .4s}@keyframes mxddp{50%{transform:scale(1.25)}}
@@ -469,7 +469,10 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  var zu=function(){if(m.parentNode)m.parentNode.removeChild(m);document.documentElement.classList.remove("mxdd-lock")};
  m.addEventListener("click",function(e){if(e.target===m||(e.target.closest&&e.target.closest("[data-j=zu]")))zu()});return {m:m,zu:zu,bd:m.querySelector(".mxdd-bd"),ok:m.querySelector(".mxdd-ok"),sm:m.querySelector("small")}}
  function satz(t){if(document.querySelector(".mxdd-jm"))return;var b=sheetBox(t),p=document.createElement("p");p.className="mxdd-satz"+((t.getAttribute("data-tx")||"").length>140?" lang":"");p.textContent="„"+t.getAttribute("data-tx")+"“";b.bd.appendChild(p);b.sm.textContent="Mein tragender Satz";
- if(!t.classList.contains("ok")){b.ok.hidden=false;b.ok.onclick=function(){b.ok.disabled=true;post({action:"mxdd_satz",n:N},function(d){b.ok.disabled=false;if(d){b.zu();fertig(t,1)}})}}
+ var Z=document.createElement("div");Z.className="mxdd-sz10";b.bd.appendChild(Z);
+ if(t.classList.contains("ok")){Z.textContent="✓ Heute 10x gesagt"}
+ else{var zn=parseInt(t.getAttribute("data-sn")||"0",10)||0,zk=document.createElement("button");zk.type="button";var zt=function(){zk.textContent="+1 gesagt · "+zn+" von 10"};zt();
+  zk.onclick=function(){zk.disabled=true;post({action:"mxdd_satz",n:N},function(d){zk.disabled=false;if(!d)return;zn=d.n||zn+1;t.setAttribute("data-sn",String(zn));zt();var sm=t.querySelector("small");if(d.fertig){b.zu();fertig(t,1)}else if(sm)sm.textContent=zn+" von 10"})};Z.appendChild(zk)}
  var W=t.getAttribute("data-w"),tx=t.getAttribute("data-tx")||"",h=document.createElement("div");h.className="mxdd-sw";
  var neu=function(satz,eigen){post({action:"mxdd_wsatz",n:N,satz:satz,eigen:eigen?1:0},function(d){if(d&&d.t){t.setAttribute("data-tx",d.t);t.setAttribute("data-w","7");var sp=t.querySelector("span"),bb=t.querySelector("b");if(sp)sp.textContent="„"+d.t+"“";if(bb)bb.textContent="Mein Satz der Woche";b.zu()}})};
  var kn=function(txt,fn){var k=document.createElement("button");k.type="button";k.textContent=txt;k.onclick=fn;h.appendChild(k);return k};
