@@ -10,7 +10,7 @@
  *   Menge:      übliche Portion im Plan, Einheit wie in mxlm_einheiten() (st, sc, bl, hv, po, gl, g, ml, el, tl)
  *   Herkunft:   f Fleisch, i Fisch und Meeresfrüchte, m Milch, e Ei (leer = pflanzlich). Daraus folgt, was zu vegetarisch, vegan und Carnivore passt.
  *   Allergene:  gl Gluten, mi Milch, la Laktose, ei Ei, nu Nüsse, er Erdnüsse, so Soja, fi Fisch, kr Krebs- und Weichtiere, se Sesam, sl Sellerie, sf Senf,
- *               hi histaminreich oder Histamin-Auslöser, sw Schweinefleisch, le Innereien
+ *               hi histaminreich oder Histamin-Auslöser, sw Schweinefleisch, le Innereien, oe Pflanzenöl außer Olivenöl
  *   Familie:    Lebensmittel derselben Familie stehen nie zweimal im selben Plan (zum Beispiel nur eine Art Ei, nur ein Blattsalat)
  *
  * Wer ein neues Lebensmittel in die Liste aufnimmt, trägt es auch hier ein. Was hier fehlt, kommt im Plan nicht vor (das gilt auch für alles, was die KI nachgeschlagen hat:
@@ -49,7 +49,7 @@ function mxep_merkmale() {
 		'mango' => 'o|fs|0.5 st|||', 'ananas' => 'o|fs|1 po||hi|', 'wassermelone' => 'o|fs|1 po|||melone', 'honigmelone' => 'o|fs|1 po|||melone', 'pfirsich' => 'o|fs|1 st|||', 'pflaume' => 'o|fs|2 st|||', 'kirschen' => 'o|fs|1 po|||',
 		'aprikose' => 'o|fs|3 st|||', 'papaya' => 'o|fs|1 po||hi|', 'granatapfel' => 'o|fs|0.5 st|||', 'guave' => 'o|fs|1 st|||', 'litschi' => 'o|fs|6 st|||', 'passionsfrucht' => 'o|fs|3 st|||', 'feigen' => 'o|fs|2 st|||',
 		// Fett, Nüsse und Samen
-		'olivenoel' => 'f|ma|1 el|||oel', 'rapsoel' => 'f|ma|1 el|||oel', 'kokosoel' => 'f|ma|1 el|||oel', 'leinoel' => 'f|ma|1 el|||oel', 'kokosmilch' => 'f|ma|100 ml|||', 'avocado' => 'f|fma|0.5 st||hi|', 'oliven' => 'f|mas|8 st|||',
+		'olivenoel' => 'f|ma|1 el|||oel', 'rapsoel' => 'f|ma|1 el||oe|oel', 'kokosoel' => 'f|ma|1 el||oe|oel', 'leinoel' => 'f|ma|1 el||oe|oel', 'kokosmilch' => 'f|ma|100 ml|||', 'avocado' => 'f|fma|0.5 st||hi|', 'oliven' => 'f|mas|8 st|||',
 		'mandeln' => 'n|fs|1 hv||nu|', 'walnuesse' => 'n|fs|1 hv||nu,hi|', 'cashewkerne' => 'n|fs|1 hv||nu|', 'haselnuesse' => 'n|fs|1 hv||nu|', 'paranuesse' => 'n|fs|2 st||nu|', 'pistazien' => 'n|fs|1 hv||nu|', 'macadamia' => 'n|fs|1 hv||nu|',
 		'pekannuesse' => 'n|fs|1 hv||nu|', 'erdnuesse' => 'n|fs|1 hv||er,hi|erdnuss', 'erdnussbutter' => 'n|fs|1 el||er|erdnuss', 'kokosnuss' => 'n|fs|1 po|||', 'sonnenblumenkerne' => 'n|fsm|1 hv|||', 'kuerbiskerne' => 'n|fsm|1 hv|||',
 		'leinsamen' => 'n|f|1 el|||', 'chiasamen' => 'n|fs|1 el|||', 'hanfsamen' => 'n|fm|1 el|||', 'sesam' => 'n|ma|1 el||se|sesam', 'tahin' => 'n|ma|1 el||se|sesam', 'hummus' => 'z|as|2 el||se|',
@@ -70,7 +70,7 @@ function mxep_merkmale() {
 function mxep_meiden() {
 	return array(
 		'gl' => 'Gluten', 'la' => 'Laktose', 'mi' => 'Milch (alles)', 'ei' => 'Ei', 'nu' => 'Nüsse', 'er' => 'Erdnüsse', 'so' => 'Soja', 'fi' => 'Fisch', 'kr' => 'Meeresfrüchte',
-		'se' => 'Sesam', 'sl' => 'Sellerie', 'hi' => 'Histamin', 'sw' => 'Schweinefleisch', 'le' => 'Leber',
+		'se' => 'Sesam', 'sl' => 'Sellerie', 'hi' => 'Histamin', 'sw' => 'Schweinefleisch', 'le' => 'Leber', 'oe' => 'Pflanzenöle (außer Olivenöl)',
 	);
 }
 
