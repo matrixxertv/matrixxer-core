@@ -74,6 +74,23 @@ function mxep_meiden() {
 	);
 }
 
+// Lebensmittel-Gruppen für „Davon gern mehr“ und „Davon nur wenig“
+function mxep_gruppen() {
+	return array( 'fl' => 'Fleisch', 'fi' => 'Fisch und Meeresfrüchte', 'ei' => 'Eier', 'mi' => 'Milchprodukte', 'ge' => 'Gemüse', 'ob' => 'Obst', 'nu' => 'Nüsse und Samen',
+		'hu' => 'Hülsenfrüchte', 'so' => 'Soja', 'gt' => 'Getreide und Reis', 'ka' => 'Kartoffeln' );
+}
+// Zu welcher Gruppe ein Lebensmittel gehört ($m aus mxep_merkmal). Leer = keine (Fett, Kräuter).
+function mxep_gruppe( $m ) {
+	if ( in_array( $m['fam'], array( 'huelse', 'bohne' ), true ) ) { return 'hu'; }
+	if ( in_array( 'so', $m['al'], true ) ) { return 'so'; }
+	if ( 'kartoffel' === $m['fam'] ) { return 'ka'; }
+	if ( 'ei' === $m['fam'] ) { return 'ei'; }
+	if ( false !== strpos( $m['her'], 'f' ) ) { return 'fl'; }
+	if ( 'i' === $m['her'] && 'g' !== $m['r'] ) { return 'fi'; }
+	if ( 'm' === $m['her'] && 'f' !== $m['r'] ) { return 'mi'; }
+	return array( 'k' => 'gt', 'g' => 'ge', 'o' => 'ob', 'n' => 'nu' )[ $m['r'] ] ?? '';
+}
+
 /**
  * Offizielle Referenzwerte für Erwachsene: DGE/ÖGE-Referenzwerte für die Nährstoffzufuhr, 3. Auflage 2025 (Stand September 2025, 25 bis unter 65 Jahre).
  * Bei Spannen gilt das untere Ende, bei Zink die mittlere Phytatzufuhr. Omega-3 (EPA und DHA): Wert der EFSA, die DGE nennt dafür keinen eigenen.

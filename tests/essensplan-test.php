@@ -84,6 +84,19 @@ $drin = 0; foreach ( array( 1, 2, 3, 4 ) as $seed ) { $l = $ids( mxep_bauen( $s,
 $ok( 4 === $drin, "Lieblings-Lebensmittel kommen zu selten vor ($drin von 4)" );
 $ok( ! in_array( 'rinderleber', array_keys( mxep_kandidaten( $person( array( 'form' => 'normal', 'pf' => 'sw' ) ) ) ), true ) && isset( mxep_kandidaten( $person( array( 'form' => 'normal' ) ) )['rinderleber'] ), 'Leber in Schwangerschaft und Stillzeit nicht gesperrt' );
 
+// 3b. Lebensmittel-Gruppen: „Davon gern mehr“ und „Davon nur wenig“
+foreach ( $mk as $id => $roh ) { $gk = mxep_gruppe( mxep_merkmal( $id ) ); $ok( '' === $gk || isset( mxep_gruppen()[ $gk ] ), "$id: unbekannte Gruppe $gk" ); }
+foreach ( array( 'lachs' => 'fi', 'garnelen' => 'fi', 'rindersteak' => 'fl', 'speck' => 'fl', 'rinderleber' => 'fl', 'ei' => 'ei', 'omelett' => 'ei', 'gouda' => 'mi', 'joghurt_natur' => 'mi', 'butter' => '', 'kimchi' => 'ge', 'brokkoli' => 'ge', 'apfel' => 'ob', 'mandeln' => 'nu', 'linsen_gekocht' => 'hu', 'kidneybohnen' => 'hu', 'tofu' => 'so', 'edamame' => 'so', 'reis_gekocht' => 'gt', 'vollkornbrot' => 'gt', 'haferflocken' => 'gt', 'kartoffeln_gekocht' => 'ka', 'suesskartoffel' => 'ka', 'olivenoel' => '', 'petersilie' => '' ) as $id => $gk ) {
+	$ok( $gk === mxep_gruppe( mxep_merkmal( $id ) ), "$id gehört in Gruppe „{$gk}“, nicht „" . mxep_gruppe( mxep_merkmal( $id ) ) . '“' );
+}
+$pf = mxep_pref( array( 'ep' => array( 'mehr' => array( 'fl', 'gt', 'quatsch' ), 'wenig' => array( 'gt', 'ka' ) ) ) ); $ok( array( 'fl' ) === $pf['mehr'] && array( 'gt', 'ka' ) === $pf['wenig'], 'Gruppen werden nicht sauber gelesen (eine Gruppe kann nicht mehr und wenig zugleich sein)' );
+$zaehle = function ( $s, $gruppen ) use ( $ids ) { $n = 0; foreach ( array( 1, 2, 3, 4, 5, 6 ) as $seed ) { foreach ( $ids( mxep_bauen( $s, $seed ) ) as $id ) { if ( in_array( mxep_gruppe( mxep_merkmal( $id ) ), $gruppen, true ) ) { $n++; } } } return $n; };
+$s0 = $person( array( 'form' => 'normal' ) ); $s1 = $person( array( 'form' => 'normal' ), array( 'wenig' => array( 'gt', 'ka', 'hu' ) ) ); $s2 = $person( array( 'form' => 'normal' ), array( 'mehr' => array( 'fl', 'fi', 'ei' ), 'wenig' => array( 'gt', 'ka', 'hu' ) ) );
+$g0 = $zaehle( $s0, array( 'gt', 'ka', 'hu' ) ); $g1 = $zaehle( $s1, array( 'gt', 'ka', 'hu' ) ); $ok( $g0 >= 6 && $g1 <= 4 && $g1 * 3 <= $g0, "„Nur wenig“ wirkt nicht: Getreide, Kartoffeln, Hülsenfrüchte $g0 mal ohne und $g1 mal mit Wunsch" );
+$t0 = $zaehle( $s0, array( 'fl', 'fi', 'ei' ) ); $t2 = $zaehle( $s2, array( 'fl', 'fi', 'ei' ) ); $ok( $t2 > $t0, "„Gern mehr“ wirkt nicht: Tierisches $t0 mal ohne und $t2 mal mit Wunsch" );
+foreach ( array( 1, 2, 3 ) as $seed ) { $p = mxep_bauen( $s2, $seed ); $Z = mxep_ziele( $s2 ); $t = mxep_summe( $p ); $ok( abs( $t['en'] - $Z['en'] ) <= 0.09 * $Z['en'] && $t['khn'] <= $Z['kh'] + 1.5 && $t['pr'] <= 1.12 * $Z['pro'], "Mit Gruppen-Wünschen passt der Tag nicht mehr ($seed)" ); }
+foreach ( $ids( mxep_bauen( $person( array( 'form' => 'normal' ), array( 'wenig' => array( 'ge' ) ) ), 3 ) ) as $id ) { $k = mxep_kandidaten( $person( array( 'form' => 'normal' ), array( 'wenig' => array( 'ge' ) ) ) )[ $id ]; $ok( $k['gw'] >= 0 || max( mxep_faktoren( $k ) ) <= 1, "$id: von „nur wenig“ gibt es mehr als die übliche Portion" ); }
+
 // 4. Speichern, Anzeige und Aktionen
 $call = function ( $post ) { $_POST = $post; foreach ( $GLOBALS['MXT_HOOKS']['wp_ajax_mxep'] as $cb ) { try { $cb(); } catch ( MxtStop $e ) { return $e->payload; } } return null; };
 $s = mxtb_set(); $s['an'] = array_values( array_unique( array_merge( (array) $s['an'], array( 'ernaehrung', 'mittel' ) ) ) ); $s['mi_inh'] = array( 'B-Komplex' => array( 'b1' => 50, 'bz' => 500 ) ); update_user_meta( 1, 'mxtb_s', $s );
@@ -103,11 +116,22 @@ foreach ( $p1['sl'] as $i => $x ) { if ( $x[3] !== $p2['sl'][ $i ][3] ) { $ander
 $ok( 1 === $anders && $p2['sl'][ $i0 ][3] !== $alt && in_array( $alt, $p2['no'][ $i0 ], true ) && count( $ids( $p2 ) ) === count( array_unique( $ids( $p2 ) ) ), 'Tauschen ändert nicht genau ein Lebensmittel' );
 $call( array( 'op' => 'tausch', 'i' => (string) $i0 ) ); $p3 = get_user_meta( 1, 'mxep_plan', true ); $ok( ! in_array( $p3['sl'][ $i0 ][3], array( $alt, $p2['sl'][ $i0 ][3] ), true ), 'Zweimal tauschen bringt etwas schon Abgelehntes zurück' );
 $r = $call( array( 'op' => 'tausch', 'i' => '999' ) ); $ok( false !== strpos( $r['data']['html'], 'keinen passenden Ersatz' ), 'Tauschen an falscher Stelle meldet nichts' );
+// 🚫: Das Lebensmittel kommt in „Mag ich nicht“, nur dieser Platz ändert sich, „Rückgängig“ stellt beides wieder her
+$pv = get_user_meta( 1, 'mxep_plan', true ); $ix = -1; foreach ( $pv['sl'] as $i => $x ) { if ( '' !== $x[3] && $i !== $i0 ) { $ix = $i; break; } } $weg = $pv['sl'][ $ix ][3]; $wm = $pv['sl'][ $ix ][4];
+$r = $call( array( 'op' => 'nein', 'i' => (string) $ix ) ); $pn = get_user_meta( 1, 'mxep_plan', true ); $anders = 0; foreach ( $pv['sl'] as $i => $x ) { if ( $x[3] !== $pn['sl'][ $i ][3] ) { $anders++; } }
+$ok( 1 === $anders && ! in_array( $weg, $ids( $pn ), true ) && in_array( $weg, mxep_pref( mxtb_set() )['nein'], true ) && $pn['h'] === mxep_stand( mxtb_set() ), '🚫 ändert nicht genau einen Platz oder merkt sich das Lebensmittel nicht' );
+$ok( false !== strpos( $r['data']['html'], 'kommt nicht mehr vor' ) && false !== strpos( $r['data']['html'], 'class="mxep-rk"' ) && false !== strpos( $r['data']['pf'], 'class="mxep-chip" data-id="' . $weg . '"' ) && substr_count( $r['data']['html'], 'class="mxep-x"' ) === count( $ids( $pn ) ), 'Hinweis, Rückgängig oder die Karte Vorlieben fehlen nach 🚫' );
+$call( array( 'op' => 'zeigen' ) ); $ok( $ids( get_user_meta( 1, 'mxep_plan', true ) ) === $ids( $pn ), 'Nach 🚫 wird der ganze Plan neu gerechnet statt nur ein Platz' );
+$r = $call( array( 'op' => 'zurueck' ) ); $pz = get_user_meta( 1, 'mxep_plan', true );
+$ok( $ids( $pz ) === $ids( $pv ) && $pz['sl'][ $ix ][4] == $wm && ! in_array( $weg, mxep_pref( mxtb_set() )['nein'], true ) && ! isset( $pz['rk'] ) && false === strpos( $r['data']['pf'], 'class="mxep-chip" data-id="' . $weg . '"' ) && false === strpos( $r['data']['html'], 'mxep-rk' ), 'Rückgängig stellt Plan und Liste nicht wieder her' );
+$call( array( 'op' => 'zeigen' ) ); $ok( $ids( get_user_meta( 1, 'mxep_plan', true ) ) === $ids( $pv ), 'Nach Rückgängig wird der Plan neu gerechnet' );
+$r = $call( array( 'op' => 'nein', 'i' => '999' ) ); $ok( ! empty( $r['data']['html'] ) && $ids( get_user_meta( 1, 'mxep_plan', true ) ) === $ids( $pv ), '🚫 an falscher Stelle verändert etwas' );
+$p3 = get_user_meta( 1, 'mxep_plan', true );
 // Anderer Vorschlag: deutlich anders
 $call( array( 'op' => 'neu' ) ); $p4 = get_user_meta( 1, 'mxep_plan', true ); $ok( count( array_diff( $ids( $p4 ), $ids( $p3 ) ) ) >= 5 && $ids( $p3 ) === $p4['war'], 'Anderer Vorschlag ist kaum anders' );
 // Vorlieben speichern: Plan wird beim nächsten Öffnen neu gerechnet
-$r = $call( array( 'op' => 'pref', 'al' => 'fi,quatsch,la', 'nein' => 'brokkoli,<b>', 'ja' => 'spinat,brokkoli' ) ); $pf = mxep_pref( mxtb_set() );
-$ok( ! empty( $r['data']['ok'] ) && array( 'la', 'fi' ) === $pf['al'] && array( 'brokkoli' ) === $pf['nein'] && array( 'spinat' ) === $pf['ja'], 'Vorlieben werden nicht gespeichert: ' . json_encode( $pf ) );
+$r = $call( array( 'op' => 'pref', 'al' => 'fi,quatsch,la', 'nein' => 'brokkoli,<b>', 'ja' => 'spinat,brokkoli', 'mehr' => 'ei,gt', 'wenig' => 'gt,unsinn' ) ); $pf = mxep_pref( mxtb_set() );
+$ok( ! empty( $r['data']['ok'] ) && array( 'la', 'fi' ) === $pf['al'] && array( 'brokkoli' ) === $pf['nein'] && array( 'spinat' ) === $pf['ja'] && array( 'ei' ) === $pf['mehr'] && array( 'gt' ) === $pf['wenig'], 'Vorlieben werden nicht gespeichert: ' . json_encode( $pf ) );
 $call( array( 'op' => 'zeigen' ) ); $p5 = get_user_meta( 1, 'mxep_plan', true ); $ok( $p5['h'] !== $p4['h'] && ! in_array( 'brokkoli', $ids( $p5 ), true ), 'Nach neuen Vorlieben wird nicht neu gerechnet' );
 foreach ( $ids( $p5 ) as $id ) { $ok( ! array_intersect( array( 'fi', 'la' ), mxep_merkmal( $id )['al'] ), "Nach dem Speichern steht $id trotz Fisch/Laktose im Plan" ); }
 // Mein Bedarf geändert: neuer Plan
@@ -117,7 +141,7 @@ $ok( $p6['h'] !== $p5['h'] && mxep_summe( $p6 )['khn'] <= 21.5, 'Nach geänderte
 $p6['d'] = '2026-01-01'; update_user_meta( 1, 'mxep_plan', $p6 ); $p7 = mxep_plan( mxtb_set() ); $ok( $d === $p7['d'] && $ids( $p7 ) !== $ids( $p6 ), 'Am neuen Tag kommt kein neuer Vorschlag' );
 // Karte Allergien und Vorlieben, Reiter im Bereich
 $h = mxep_pref_html( mxtb_set() );
-$ok( count( $meiden ) === substr_count( $h, 'aria-pressed=' ) && 2 === substr_count( $h, 'class="on"' ) && false !== strpos( $h, 'data-id="spinat"' ) && false !== strpos( $h, 'data-id="brokkoli"' ) && false !== strpos( $h, '<datalist id="mxep-dl">' ) && false !== strpos( $h, '<option value="Lachs" data-id="lachs">' ), 'Karte Allergien und Vorlieben unvollständig' );
+$ok( count( $meiden ) + 2 * count( mxep_gruppen() ) === substr_count( $h, 'aria-pressed=' ) && 4 === substr_count( $h, 'class="on"' ) && 2 === substr_count( $h, 'class="mxep-gr"' ) && 1 === preg_match( '/data-w="mehr">.*?data-k="ei" aria-pressed="true" class="on".*?data-w="wenig">.*?data-k="gt" aria-pressed="true" class="on"/s', $h ) && false !== strpos( $h, 'data-id="spinat"' ) && false !== strpos( $h, 'data-id="brokkoli"' ) && false !== strpos( $h, '<datalist id="mxep-dl">' ) && false !== strpos( $h, '<option value="Lachs" data-id="lachs">' ), 'Karte Allergien und Vorlieben unvollständig' );
 $h = mxes_html( array(), mxtb_set(), $d );
 $ok( false !== strpos( $h, 'data-t="ep"' ) && false !== strpos( $h, 'class="mxep" data-l="0"' ) && strpos( $h, 'data-t="nw"' ) < strpos( $h, 'data-t="ep"' ) && strpos( $h, '<button type="button" role="tab" data-t="ep"' ) < strpos( $h, '<button type="button" role="tab" data-t="ich"' ), 'Reiter Essensplan fehlt oder steht falsch' );
 $ok( 'ohne' === 'ohne' && '2 Stück' === mxep_menge( 2, 'st' ) && '½ Stück' === mxep_menge( 0.5, 'st' ) && '1½ Portionen' === mxep_menge( 1.5, 'po' ) && '3 Scheiben' === mxep_menge( 3, 'sc' ) && '150 g' === mxep_menge( 150, 'g' ) && '1 EL' === mxep_menge( 1, 'el' ), 'Mengen werden falsch geschrieben' );
