@@ -550,13 +550,14 @@ function mxp_tore_css() {
 	. '@media(max-width:560px){.mxpt,.mxpt.gr{padding:10px 6px 12px}.mxpt-k{padding:0 4px}.mxpt-r,.mxpt.gr .mxpt-r{gap:2px}.mxpt-p b,.mxpt.gr .mxpt-p b{font-size:.66rem;letter-spacing:-.2px}.mxpt-p small,.mxpt.gr .mxpt-p small{font-size:.6rem}.mxpt-l{width:18px;height:18px;right:0}.mxpt-l svg{width:10px;height:10px}.mxpt-n{gap:5px}.mxpt .mxpt-n>*{font-size:.72rem;gap:4px;padding:4px 2px}.mxpt-n .zu svg.ic{display:none}}'
 	// Computer, normale Startseite: die Kachel gehört in die rechte Spalte unter den Matrixblogger (nicht links unter den Orbit)
 	. '@media(min-width:1000px){.mxa.mxn:not(.mxn-t) .mxpt{grid-column:2!important;grid-row:6!important;align-self:start;margin:0!important}.mxa.mxn:not(.mxn-t) .mxo-w{grid-row-end:7!important}}'
+	. '.mxpt button.mxpt-p,.mxpt button.mxpt-p:hover,.mxpt button.mxpt-p:focus{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0!important;margin:0!important;width:100%;font:inherit;cursor:pointer;border-radius:14px!important}.mxpt .mxpt-n>button,.mxpt .mxpt-n>button:hover,.mxpt .mxpt-n>button:focus{font-family:inherit;cursor:pointer;width:100%;margin:0!important;border:1px solid rgba(243,210,122,.55)!important;border-radius:12px!important;box-shadow:none!important}'
+	. '.mxpt-h{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:3;padding:12px 22px;border-radius:14px;background:#f3d27a;color:#2a1c00;font-weight:800;font-size:1rem;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}.mxpt-h.an{opacity:1}'
 	. '@media(prefers-reduced-motion:reduce){.mxpt-p .li{animation:none}.mxpt-p>svg{transition:none}}'
 	. '</style>';
 }
 function mxp_tore_html( $gross = false ) {
 	if ( ! is_user_logged_in() ) { return ''; }
 	$akt = function_exists( 'mxu_aktive_reihen' ) ? mxu_aktive_reihen() : array();
-	$kauf = 'publish' === get_post_status( mxp_produkt_woo() ) ? (string) get_permalink( mxp_produkt_woo() ) : '';
 	$start = mxp_url( 'uebung' );
 	// Solange das Mentor Portal noch nicht verkauft wird, tragen alle fünf Portale ein Schloss (Option mxp_tore_schloss = 0 schaltet das ab)
 	$alle_zu = '0' !== (string) get_option( 'mxp_tore_schloss', '1' );
@@ -574,23 +575,24 @@ function mxp_tore_html( $gross = false ) {
 	if ( ! $gross ) { $h .= '<div class="mxpt-k"><a href="' . esc_url( $start ) . '">Mentor Portal</a><span>Fünf Portale</span></div>'; }
 	$h .= '<div class="mxpt-r">';
 	foreach ( $tore as $t ) {
-		$zu = $alle_zu || '' === $t[3]; $u = '' !== $t[3] ? $t[3] : ( '' !== $kauf ? $kauf : ( $gross ? '' : $start ) );
+		$zu = $alle_zu || '' === $t[3]; $u = $t[3]; // ohne Zugang: Antippen zeigt „Ab 2027 verfügbar“
 		$in = mxp_tor_svg( $t[0] ) . ( $zu ? '<span class="mxpt-l" role="img" aria-label="gesperrt">' . $schloss . '</span>' : '' ) . '<b>' . $t[1] . '</b><small>' . esc_html( $t[2] ) . '</small>';
-		$h .= '' !== $u ? '<a class="mxpt-p t-' . $t[0] . ( $zu ? ' zu' : '' ) . '" href="' . esc_url( $u ) . '">' . $in . '</a>' : '<div class="mxpt-p t-' . $t[0] . ' zu">' . $in . '</div>';
+		$h .= '' !== $u ? '<a class="mxpt-p t-' . $t[0] . ( $zu ? ' zu' : '' ) . '" href="' . esc_url( $u ) . '">' . $in . '</a>' : '<button type="button" class="mxpt-p t-' . $t[0] . ' zu" data-mxpt-zu="1">' . $in . '</button>';
 	}
 	$h .= '</div>';
 	$neben = array(
 		array( 'Deep Dive', $dk ? add_query_arg( 'tab', 'durchlauf', mxbo_url() ) : '', $dk, '<path d="M12 3v11"/><path d="M7 9.5l5 5 5-5"/><path d="M4 20c2.7-2 5.3 2 8 0s5.3-2 8 0"/>' ),
-		array( 'Ruhepol', function_exists( 'mxst_url' ) ? mxst_url() : '', function_exists( 'mxst_voll' ) && mxst_voll(), '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>' ),
+		array( 'Ruhepol', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), function_exists( 'mxst_voll' ) && mxst_voll(), '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>' ),
 		array( 'Traumdeutung', $td ? mxnn_url( array( 'n' => 'deutung' ) ) : '', $td, '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
 	);
 	$h .= '<div class="mxpt-n">';
 	foreach ( $neben as $n ) {
-		$u = '' !== $n[1] ? $n[1] : ( '' !== $kauf ? $kauf : ( $gross ? '' : $start ) );
+		$u = $n[1]; // ohne Zugang: Antippen zeigt „Ab 2027 verfügbar“ (Ruhepol führt zur Produktseite)
 		$in = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#f3d27a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $n[3] . '</svg>' . esc_html( $n[0] ) . ( $n[2] ? '' : str_replace( '<svg ', '<svg class="sl" ', str_replace( 'aria-hidden="true"', 'role="img" aria-label="gesperrt"', $schloss ) ) );
-		$h .= '' !== $u ? '<a' . ( $n[2] ? '' : ' class="zu"' ) . ' href="' . esc_url( $u ) . '">' . $in . '</a>' : '<span class="zu">' . $in . '</span>';
+		$h .= '' !== $u ? '<a' . ( $n[2] ? '' : ' class="zu"' ) . ' href="' . esc_url( $u ) . '">' . $in . '</a>' : '<button type="button" class="zu" data-mxpt-zu="1">' . $in . '</button>';
 	}
-	return $h . '</div></section>';
+	$h .= '</div><div class="mxpt-h" role="status" aria-live="polite">Ab 2027 verfügbar</div></section>';
+	return $h . '<script>(function(){if(window.mxptJs)return;window.mxptJs=1;var t;document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-mxpt-zu]"):null;if(!b)return;e.preventDefault();var h=b.closest(".mxpt").querySelector(".mxpt-h");if(!h)return;h.classList.add("an");clearTimeout(t);t=setTimeout(function(){h.classList.remove("an")},2600)})})();</script>';
 }
 
 // Startseite des Mentor Portals: Gesprächszeit, Begrüßung und die Portale
