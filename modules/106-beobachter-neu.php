@@ -300,14 +300,14 @@ function mxbn_html() {
 		'alt' => mxbn_url( array( 'alt' => 1 ) ), 'dd' => function_exists( 'mxdk_ok' ) && mxdk_ok() ? 1 : 0 );
 	return mxbn_css() . '<div class="mxbn" id="mxbn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxbn-kopf"><h2>🎭 Beobachter</h2><a class="mxbn-buch" href="' . esc_url( mxbn_url( array( 'alt' => 1, 'tab' => 'wissen' ) ) ) . '" aria-label="Wissen">📖</a></div>'
 		. '<p class="mxbn-leit">⭐ Die Aspekte-Übung ist der Grundstein. Alles andere baut darauf auf.</p>'
-		. '<div class="mxbn-tabs" role="tablist"><button type="button" class="on" data-t="jetzt">Jetzt</button><button type="button" data-t="rad">Mein Rad</button><button type="button" data-t="weg">Mein Weg</button></div>'
+		. '<div class="mxbn-tabs" role="tablist"><button type="button" class="on" data-t="jetzt">Jetzt</button><button type="button" data-t="rad">Aspektarbeit</button><button type="button" data-t="weg">Mein Weg</button></div>'
 		. '<div class="mxbn-pane" id="mxbn-pane"></div><p class="mxbn-fuss">🔒 Deine Einträge siehst nur du.</p></div>' . mxbn_js() . ( function_exists( 'mxci_ov_assets' ) ? mxci_ov_assets() : '' );
 }
 // Unterseiten (Wissen, Verlauf …): oben ein Weg zurück
 function mxbn_alt_leiste() { return '<p class="mxci-zur" style="margin:0 0 10px"><a href="' . esc_url( mxbn_url() ) . '" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0;font-weight:700;font-size:14px;text-decoration:none">‹ Beobachter</a></p>'; }
 
 // Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
-function mxbn_klicks() { return array( 'mxbn-ak', 'mxbn-akm', 'mxbn-ar', 'mxbn-buch', 'mxbn-chip', 'mxbn-fc', 'mxbn-gh', 'mxbn-hk', 'mxbn-kk', 'mxbn-kl', 'mxbn-kn', 'mxbn-lk', 'mxbn-mehr', 'mxbn-opt', 'mxbn-pr', 'mxbn-rot', 'mxbn-sw', 'mxbn-ut', 'mxbn-weg', 'mxbn-x', 'mxbn-z' ); }
+function mxbn_klicks() { return array( 'mxbn-ak', 'mxbn-akm', 'mxbn-aw', 'mxbn-ar', 'mxbn-buch', 'mxbn-chip', 'mxbn-fc', 'mxbn-gh', 'mxbn-hk', 'mxbn-kk', 'mxbn-kl', 'mxbn-kn', 'mxbn-lk', 'mxbn-mehr', 'mxbn-opt', 'mxbn-pr', 'mxbn-rot', 'mxbn-sw', 'mxbn-ut', 'mxbn-weg', 'mxbn-x', 'mxbn-z' ); }
 function mxbn_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
@@ -380,7 +380,8 @@ html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 .mxbn-u7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mxbn .mxbn-ut{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0;border:0;background:transparent;color:#6a6585;font-size:11.5px;font-weight:700;cursor:pointer}
 .mxbn-ut i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;max-width:100%;border-radius:50%;border:2px solid #cdbfff;background:#fff;font-style:normal;font-size:13px;font-weight:800;color:#4b2fd0}.mxbn-ut.on i{border-color:#1a9a4a;background:#1a9a4a;color:#fff}.mxbn-ut.h i{box-shadow:0 0 0 3px rgba(124,77,255,.25)}.mxbn .mxbn-ut:disabled{opacity:.45;cursor:default}
 .mxbn .mxbn-kl{margin:12px 0 0;padding:0;border:0;background:transparent;color:#4b2fd0;font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer}
-.mxbn-sh .mxbn-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}.mxbn-g2+.mxbn-g2{margin-top:10px}.mxbn .mxbn-hero{margin:0 0 10px}.mxbn .mxbn-hk{min-height:104px;justify-content:center;gap:3px;border:2px solid var(--hc);background:#fff;background:color-mix(in srgb,var(--hc) 12%,#fff);border-top-width:8px}.mxbn .mxbn-hk b{font-size:19px;line-height:1.2}.mxbn .mxbn-hk small{font-size:12.5px;font-weight:700;color:#4a4270}.mxbn .mxbn-hk small.mxbn-hs{color:var(--hc);filter:brightness(.7)}.mxbn .mxbn-hk.ha{--hc:#7c4dff}.mxbn .mxbn-hk.ha.beob{--hc:#2e9e5b}.mxbn .mxbn-hk.hr{--hc:#0e9aa7}.mxbn .mxbn-k3{margin:0 0 12px}.mxbn .mxbn-kk{min-height:56px;padding:8px 10px;font-size:13px;gap:1px;border-radius:14px}.mxbn .mxbn-kk small{font-size:11.5px}
+.mxbn-sh .mxbn-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}.mxbn-g2+.mxbn-g2{margin-top:10px}.mxbn .mxbn-hero{margin:0 0 10px}.mxbn .mxbn-hk{min-height:104px;justify-content:center;gap:3px;border:2px solid var(--hc);background:#fff;background:color-mix(in srgb,var(--hc) 12%,#fff);border-top-width:8px}.mxbn .mxbn-hk b{font-size:19px;line-height:1.2}.mxbn .mxbn-hk small{font-size:12.5px;font-weight:700;color:#4a4270}.mxbn .mxbn-hk small.mxbn-hs{color:var(--hc);filter:brightness(.7)}.mxbn .mxbn-hk.ha{--hc:#7c4dff}.mxbn .mxbn-hk.ha.beob{--hc:#2e9e5b}.mxbn .mxbn-hk.hr{--hc:#0e9aa7}.mxbn .mxbn-k3{margin:0 0 12px}.mxbn .mxbn .mxbn-aw{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:10px 0 0;padding:14px 16px;border-radius:18px;border:2px solid #d9a826;background:linear-gradient(135deg,#fff7dc,#f3e7ff);color:#2a1670;text-align:left;cursor:pointer}.mxbn-aw b{font-size:16.5px;font-weight:800;line-height:1.2}.mxbn-aw small{font-size:12.5px;font-weight:700;color:#6a4a00}
+.mxbn-kk{min-height:56px;padding:8px 10px;font-size:13px;gap:1px;border-radius:14px}.mxbn .mxbn-kk small{font-size:11.5px}
 .mxbn-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxbn-ts.on{opacity:1;transform:translate(-50%,0)}.mxbn-ts.bad{background:#b4234a;border-radius:16px}
 CSS;
@@ -542,6 +543,8 @@ function mxbn_js() {
   var k3=el("div","mxbn-g3 mxbn-k3"),trn0=e.filter(function(x){return x.tr}).length,pl0=(J.plan||[]).length;
   [["✨ Traumzeichen",J.tz?J.tz+" heute":"+ notieren",function(){sprung("t")},1],["⚡ Trigger",trn0?trn0+" heute":"+ festhalten",triggerNeu,C.trigok],["🎯 Bewusst wählen",pl0?pl0+" heute":"+ wählen",schicken,1]].forEach(function(q){if(!q[3])return;var b=btn("mxbn-kn mxbn-kk","");b.appendChild(document.createTextNode(q[0]));b.appendChild(el("small","",q[1]));b.onclick=q[2];k3.appendChild(b)});
   if(k3.children.length<3)k3.style.gridTemplateColumns="repeat("+k3.children.length+",minmax(0,1fr))";P.appendChild(k3);
+  var aw=btn("mxbn-kn mxbn-aw","");aw.appendChild(el("small","","🧭 Aspektarbeit"));aw.appendChild(el("b","","Aspekte erkennen, verstehen, führen"));aw.appendChild(el("small","mxbn-hs","Profil · Glaubenssätze · Gespräch · Deep Dive ›"));
+  aw.onclick=function(){tab="rad";alle(W,".mxbn-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")==="rad")});zeichne()};P.appendChild(aw);
   if(nach){var ne=null;e.forEach(function(x){if(x.id===nach)ne=x});if(ne){var nk=el("div","mxbn-nach");nk.appendChild(el("p","ok","✓ Gezählt: "+nm(ne.w)+" · "+ne.z+" Uhr"));
     if(!ne.bl){nk.appendChild(el("p","mxbn-frage","Wann hast du es bemerkt?"));nk.appendChild(luecke(ne,zeichne))}
     var md=btn("mxbn-gh","Mehr dazu");md.style.cssText="margin-top:10px;width:100%";md.onclick=function(){detail(ne)};nk.appendChild(md);P.appendChild(nk)}}
@@ -579,12 +582,12 @@ function mxbn_js() {
    g.addEventListener("click",function(){profil(x.name)});sv.appendChild(g)});
   sv.appendChild(mk("circle",{cx:170,cy:164,r:46,fill:"#e3f6ea",stroke:GRUEN,"stroke-width":3}));sv.appendChild(tx(170,160,"Beobachter",12.5,"#0f5f2c"));sv.appendChild(tx(170,177,RAD.beob?RAD.beob+" Mal am Steuer":"über allen",10,"#0f5f2c"));
   k.appendChild(sv);k.appendChild(el("p","mxbn-hin","Größe: wie oft am Steuer (90 Tage). Farbe: wo du mit ihm stehst. Tippen öffnet das Profil."));
-  var sl=el("div","mxbn-sl");(C.stufen||[]).forEach(function(s,i){var a=el("span","");var d=el("i","");d.style.background=SF[i];a.appendChild(d);a.appendChild(document.createTextNode(s));sl.appendChild(a)});k.appendChild(sl);P.appendChild(k);
-  var lk=karte("Meine Aspekte",""),ls=el("div","mxbn-wege"),leer=0;
+  var sl=el("div","mxbn-sl");(C.stufen||[]).forEach(function(s,i){var a=el("span","");var d=el("i","");d.style.background=SF[i];a.appendChild(d);a.appendChild(document.createTextNode(s));sl.appendChild(a)});k.appendChild(sl);
+  var lk=karte("🧭 Aspektarbeit",""),ls=el("div","mxbn-wege"),leer=0;lk.appendChild(el("p","mxbn-hin","Tippe einen Aspekt an: Profil, Glaubenssatz festhalten, Gespräch mit ihm führen, Deep Dive."));
   l.forEach(function(x){var b=btn("mxbn-ar",""),m=el("span",""),t=[];b.appendChild(el("i","",ikon(x.name)));m.appendChild(el("b","",x.name));if(x.n)t.push(x.n+" Mal am Steuer");if(x.trig)t.push(x.trig+" Trigger");if(x.gs)t.push(x.gs+(x.gs===1?" Glaubenssatz":" Glaubenssätze"));if(x.gesp)t.push(x.gesp+(x.gesp===1?" Gespräch":" Gespräche"));
    m.appendChild(el("small","",t.join(" · ")||"noch nicht eingetragen"));b.appendChild(m);var sf=el("span","mxbn-stf",(C.stufen||[])[x.stufe]||"");sf.style.background=SF[x.stufe]||SF[0];b.appendChild(sf);b.onclick=function(){profil(x.name)};if(!t.length&&!radAlle){b.hidden=true;leer++}ls.appendChild(b)});
   if(leer){var mb=btn("mxbn-gh",leer===1?"1 weiteren Aspekt zeigen":leer+" weitere Aspekte zeigen");mb.onclick=function(){radAlle=true;zeichne()};ls.appendChild(mb)}
-  lk.appendChild(ls);P.appendChild(lk)};
+  lk.appendChild(ls);P.appendChild(lk);P.appendChild(k)};
 
  // Reiter „Mein Weg“
  var weg=function(){if(!WEG){P.appendChild(el("p","mxbn-lade","Lädt …"));post({o:"weg"},function(er,d){if(tab!=="weg")return;if(er||!d||!d.weg){P.innerHTML="";P.appendChild(el("p","mxbn-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;zeichne()});return}
