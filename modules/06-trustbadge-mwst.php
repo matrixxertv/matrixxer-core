@@ -11,6 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 // --- Digistore24 Trust-Badge ---
 add_action( 'wp_footer', function () {
+    // In der Community (alle Karten, Fenster, Reiter) gibt es kein Trust-Badge
+    if ( function_exists( 'mxco_is_page' ) && mxco_is_page() ) {
+        echo '<style>.ds24b-ribbon,[id^="ds24b-"],a[href*="digistore24.com/trusted-badge"]{display:none!important}</style>';
+        return;
+    }
     ?>
     <!-- Begin of Digistore24 Trusted Badge Code -->
     <script type="text/javascript">(function(){var u=navigator.userAgent||"";var app=/wpmobile|wpmobileapp|; wv\)/i.test(u)||(/(iPhone|iPad|iPod)/.test(u)&&!/Safari/.test(u))||window.navigator.standalone===true||/(^|\s)mxapp(\s|$)/.test(document.documentElement.className)||/[?&]app=1/.test(location.search);if(app){document.documentElement.className+=" mxapp";}else{document.write('<scr'+'ipt type="text/javascript" src="https://www.digistore24.com/trusted-badge/35064/sumE09nTs5fPKA3/salespage"></scr'+'ipt>');}})();</script>
