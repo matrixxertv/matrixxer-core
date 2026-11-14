@@ -28,6 +28,7 @@ function mxdd_stil( $g ) {
 }
 // Zeichen je Aufgabe nach Stichwort im Titel (damit nicht alle Kacheln eines Bereichs gleich aussehen), sonst das Zeichen des Bereichs
 function mxdd_icon( $t, $g ) {
+	if ( 0 === mb_stripos( (string) $t, 'Mein Satz' ) ) { return '🌟'; } // tragender Satz: eigenes Symbol, nicht wie ein Gespräch
 	$k = array( 'Meditation' => '🧘', 'Atem' => '🌬', 'Powermove' => '⚡', 'Reality' => '👁', 'Dankbar' => '🙏', 'Bewusst' => '✨', 'Traum' => '🌙', 'Klartraum' => '🌌', 'Luna' => '🌌', 'Alma' => '🦋', 'Wandel' => '🦋', 'Journal' => '✍️', 'Aspekt' => '🎭', 'Trigger' => '⚡', 'Stimmung' => '💭', 'Logbuch' => '📓', 'Lesen' => '📖', 'Beitrag' => '💬', 'Buddy' => '🤝', 'FLUX' => '🔮', 'Flux' => '🔮', 'Woche' => '📅', 'Ernährung' => '🥗', 'Essen' => '🥗', 'Zyklus' => '🌙', 'Entspannung' => '🌿', 'Hypnose' => '🌀', 'Vorsatz' => '🎯', 'Gesicht' => '💆', 'Squat' => '🧎', 'Intention' => '🌙', 'Tragende' => '💎', 'Satz' => '💎', 'Sätze' => '💎' );
 	foreach ( $k as $n => $i ) { if ( false !== mb_stripos( (string) $t, $n ) ) { return $i; } }
 	return mxdd_stil( $g )[0];

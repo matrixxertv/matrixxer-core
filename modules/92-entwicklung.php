@@ -461,7 +461,31 @@ function mxen_zeilen( $k ) {
 	if ( $a ) { foreach ( preg_split( '/\R+/u', (string) $a['t'] ) as $z ) { $z = trim( (string) preg_replace( '/^[\s•–\-\*]+|\s+$/u', '', $z ) ); if ( mb_strlen( $z ) >= 3 ) { $o[] = $z; } } }
 	return array_values( array_unique( $o ) );
 }
+// Satz der Woche: ein Satz bleibt 7 Tage der Satz des Tages (user_meta mxen_wsatz: t = Satz, von/bis = Tage). Danach fragt die Karte, ob er bleibt.
+function mxen_wsatz( $nur_aktiv = false ) {
+	$w = get_user_meta( get_current_user_id(), 'mxen_wsatz', true ); if ( ! is_array( $w ) || '' === trim( (string) ( $w['t'] ?? '' ) ) ) { return null; }
+	$w['aktiv'] = ( $w['bis'] ?? '' ) >= current_time( 'Y-m-d' ); $w['rest'] = max( 0, (int) floor( ( strtotime( ( $w['bis'] ?? '' ) . ' 12:00:00' ) - strtotime( current_time( 'Y-m-d' ) . ' 12:00:00' ) ) / DAY_IN_SECONDS ) + 1 );
+	return $nur_aktiv ? ( $w['aktiv'] ? $w : null ) : $w;
+}
+function mxen_wsatz_setzen( $satz, $tage = 7 ) {
+	$satz = trim( mb_substr( trim( preg_replace( '/\s+/u', ' ', (string) $satz ) ), 0, 240 ) ); if ( '' === $satz ) { return false; }
+	$h = current_time( 'Y-m-d' ); update_user_meta( get_current_user_id(), 'mxen_wsatz', array( 't' => $satz, 'von' => $h, 'bis' => gmdate( 'Y-m-d', strtotime( $h . ' +' . ( max( 1, (int) $tage ) - 1 ) . ' day' ) ) ) ); return true;
+}
+add_action( 'admin_post_mxen_wsatz', function () {
+	mxtf_post_ok(); $w = sanitize_key( $_POST['was'] ?? '' ); $alt = mxen_wsatz();
+	if ( 'aus' === $w ) { delete_user_meta( get_current_user_id(), 'mxen_wsatz' ); }
+	elseif ( 'verl' === $w && $alt ) { mxen_wsatz_setzen( $alt['t'] ); }
+	else {
+		$eigen = trim( sanitize_text_field( wp_unslash( $_POST['eigen'] ?? '' ) ) ); $satz = '' !== $eigen ? $eigen : trim( sanitize_text_field( wp_unslash( $_POST['satz'] ?? '' ) ) );
+		if ( mxen_wsatz_setzen( $satz ) && '' !== $eigen ) { // eigener Satz kommt auch in die Liste der tragenden Sätze
+			$l = mxen_zeilen( 'tragsatz' ); $da = false; foreach ( $l as $z ) { if ( mb_strtolower( $z ) === mb_strtolower( mb_substr( $eigen, 0, 240 ) ) ) { $da = true; } }
+			if ( ! $da ) { $a = mxen_aktuell( 'tragsatz' ); mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . mb_substr( $eigen, 0, 240 ), 'selbst', 'Satz der Woche' ); }
+		}
+	}
+	mxtf_back( array( 'v' => 'weg', 'wt' => 'uebersicht', 'tm' => 'ok' ) );
+} );
 function mxen_satz_heute( $off = 0 ) {
+	$ws = mxen_wsatz( true ); if ( $ws ) { return (string) $ws['t']; }
 	$l = mxen_zeilen( 'tragsatz' ); if ( ! $l ) { return ''; }
 	$n = (int) floor( current_time( 'timestamp' ) / DAY_IN_SECONDS );
 	return mb_substr( $l[ ( $n + max( 0, (int) $off ) ) % count( $l ) ], 0, 240 );
@@ -596,10 +620,18 @@ function mxen_uebersicht_html() {
 	$h .= mxen_vor_html( true );
 	if ( $npa ) { $h .= mxen_karte_html( '#b8862e', '⚖️ Gefundene Paare', '<p style="margin:0"><b>' . ( 1 === $npa ? '1 Paar wartet' : (int) $npa . ' Paare warten' ) . '</b> auf dein Okay. <a href="' . $uS . '">Ansehen</a></p>' ); }
 	// Satz des Tages
+	$ws = mxen_wsatz(); $wakt = $ws && $ws['aktiv'];
+	$wform = function ( $inh ) { return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxen_wsatz">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . $inh . '</form>'; };
+	$wwahl = '<details class="mxen-sw" style="margin:12px 0 0"><summary class="mxk-btn mxk-btn2" style="display:inline-block;cursor:pointer;list-style:none">' . ( $wakt ? 'Satz wechseln' : 'Satz für die Woche wählen' ) . '</summary><div style="margin-top:10px">'
+		. $wform( '<p class="mxk-small" style="margin:0 0 6px"><b>Ein eigener Satz, der mich gerade trägt</b></p><input type="text" name="eigen" maxlength="240" placeholder="Zum Beispiel: Ich bin sicher und darf ich selbst sein" style="width:100%;box-sizing:border-box;min-height:46px;margin:0 0 8px"><button class="mxk-btn">Für 7 Tage behalten</button>' );
+	$ls = array_slice( mxen_zeilen( 'tragsatz' ), 0, 30 );
+	if ( $ls ) { $wwahl .= '<p class="mxk-small" style="margin:12px 0 6px"><b>Oder einen deiner tragenden Sätze</b></p>'; foreach ( $ls as $z ) { $wwahl .= $wform( '<input type="hidden" name="satz" value="' . esc_attr( $z ) . '"><button class="mxk-btn mxk-btn2" style="display:block;width:100%;text-align:left;margin:0 0 6px;white-space:normal">„' . esc_html( $z ) . '“</button>' ); } }
+	$wwahl .= '</div></details>';
 	if ( '' !== $sz ) {
-		$sb = '<p class="mxen-sz2">„' . esc_html( $sz ) . '“</p><div class="mxen-br">' . ( $ok ? '<span class="mxk-small">✓ Heute gesagt</span>' : mxtf_form( 'mxen_satz_ok', array(), '✓ Hab ich mir gesagt', 'mxk-btn' ) )
-			. ( $anz > 1 ? '<a class="mxk-btn mxk-btn2" href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht', 'sn' => $off + 1 ) ) ) . '">Anderer Satz</a>' : '' ) . '</div>';
-	} else { $sb = '<p style="margin:0">Noch kein tragender Satz da. Sobald du einen hast oder ' . esc_html( $nm ) . ' einen vorschlägt, steht hier jeden Tag einer. <a href="' . $uS . '">Jetzt eintragen</a></p>'; }
+		$sb = '<p class="mxen-sz2">„' . esc_html( $sz ) . '“</p>' . ( $wakt ? '<p class="mxk-small" style="margin:0 0 8px">Dein Satz der Woche · noch ' . ( 1 === (int) $ws['rest'] ? '1 Tag' : (int) $ws['rest'] . ' Tage' ) . '</p>' : '' ) . '<div class="mxen-br">' . ( $ok ? '<span class="mxk-small">✓ Heute gesagt</span>' : mxtf_form( 'mxen_satz_ok', array(), '✓ Hab ich mir gesagt', 'mxk-btn' ) )
+			. ( ! $wakt && $anz > 1 ? '<a class="mxk-btn mxk-btn2" href="' . esc_url( mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht', 'sn' => $off + 1 ) ) ) . '">Anderer Satz</a>' : '' ) . ( $wakt ? $wform( '<input type="hidden" name="was" value="aus"><button class="mxk-btn mxk-btn2">Loslassen</button>' ) : '' ) . '</div>' . $wwahl;
+	} else { $sb = '<p style="margin:0">Noch kein tragender Satz da. Sobald du einen hast oder ' . esc_html( $nm ) . ' einen vorschlägt, steht hier jeden Tag einer. <a href="' . $uS . '">Jetzt eintragen</a></p>' . $wwahl; }
+	if ( $ws && ! $ws['aktiv'] ) { $sb = '<div class="mxen-wv" style="margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#fff7dc;border:1px solid #f0d58a;color:#4a3b00"><p style="margin:0 0 8px"><b>Deine Woche mit „' . esc_html( $ws['t'] ) . '“ ist um.</b> Fühlt er sich schon leichter an?</p>' . $wform( '<input type="hidden" name="was" value="verl"><button class="mxk-btn">Noch 7 Tage mit diesem Satz</button>' ) . ' ' . $wform( '<input type="hidden" name="was" value="aus"><button class="mxk-btn mxk-btn2">Loslassen</button>' ) . '</div>' . $sb; }
 	// Zahlen
 	$rows = array( array( '🌟', $z['saetze'], 'Tragende Sätze', array( 'wt' => 'saetze' ) ), array( '⭐', $z['staerken'], 'Stärken', array( 'wt' => 'saetze' ) ), array( '🏆', $z['erfolge'], 'Erfolge', array( 'wt' => 'verlauf', 'wp' => 'tage' ) ), array( '⚖️', $z['paare'], 'Alt → Neu', array( 'wt' => 'saetze' ) ) );
 	$zb = ''; foreach ( $rows as $x ) { $zb .= '<a class="mxen-zr" href="' . esc_url( mxen_u( array_merge( array( 'v' => 'weg' ), $x[3] ) ) ) . '"><span>' . $x[0] . ' ' . esc_html( $x[2] ) . '</span><b>' . (int) $x[1] . '</b></a>'; }
