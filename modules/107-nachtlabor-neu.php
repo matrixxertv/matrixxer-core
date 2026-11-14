@@ -968,7 +968,8 @@ function mxnn_js() {
  var ST="",weckAuf=false,STN=[["morgen","🌅","Morgen","#e5822f"],["tag","☀️","Tag","#d9a441"],["abend","🌆","Abend","#7c5cff"],["nacht","🌙","Nacht","#2a1670"]];
  var X=function(){return H.x||{}},FK=function(k){var o=null;(C.fk||[]).forEach(function(a){if(a[0]===k)o=a});return o||["","","","","#7c5cff"]};
  var techs=function(){return (C.te||{})[X().f]||[]},tech=function(id){var o=null;id=id||X().tid;techs().forEach(function(t){if(t.id===id)o=t});return o};
- var stOk=function(k){return k==="morgen"?(H.tr||[]).length>0:(k==="tag"?!!(H.rc&&H.rc.heute>0):(k==="abend"?(!!H.int&&((H.ph2||H.ph||"abend")==="abend"||(H.ph2||H.ph)==="nacht")):!!X().wach))};
+ var jPh=function(){var h=new Date().getHours();return h<4?"nacht":(h<11?"morgen":(h<17?"tag":"abend"))};
+ var stOk=function(k){return k==="morgen"?(H.tr||[]).length>0:(k==="tag"?!!(H.rc&&H.rc.heute>0):(k==="abend"?(!!H.int&&(jPh()==="abend"||jPh()==="nacht")):!!X().wach))};
  // Technik: so geht's
  var techBlatt=function(t){var cur=t.id===X().tid,B=blatt(t.n,FK(X().f)[3]),bd=B.bd;bd.appendChild(el("div","mxnn-tx",t.w));
   if(t.t){var z=el("p","mxnn-pz");z.appendChild(el("small","","Tipp"));z.appendChild(document.createTextNode(t.t));bd.appendChild(z)}
@@ -1032,7 +1033,7 @@ function mxnn_js() {
   var w=btn("mxnn-plus"+(X().wach?" voll":""),""),wm=el("span","");w.appendChild(el("i","",X().wach?"✓":"⏰"));wm.appendChild(el("b","","Im Traumfenster wach gewesen"));wm.appendChild(el("small","",X().wach?"abgehakt":"kurz wach, Absicht wiederholt, weitergeschlafen"));w.appendChild(wm);
   w.onclick=function(){w.disabled=true;sav({o:"wach",an:X().wach?0:1},function(f){w.disabled=false;if(!f)zeichne()},1)};eb.appendChild(w);weckBlock(bx(b,"⏰ Wecker fürs Traumfenster"))};
  // Heute: oben Fokus, Nacht-Kreis und Hypnose (bleiben stehen), darunter die Karte der gewählten Tageszeit. Der Nacht-Kreis schaltet wie Reiter um.
- var nacht2=function(){var ph=H.ph2||H.ph||"abend",x=X(),cur=null,fertig=0;if(!ST)ST=ph;STN.forEach(function(s){if(s[0]===ST)cur=s;if(stOk(s[0]))fertig++});if(!cur){cur=STN[2];ST="abend"}
+ var nacht2=function(){var ph=jPh(),x=X(),cur=null,fertig=0;if(!ST)ST=ph;STN.forEach(function(s){if(s[0]===ST)cur=s;if(stOk(s[0]))fertig++});if(!cur){cur=STN[2];ST="abend"}
   var w=el("div","mxnn-h2"),kopf=function(k,t,r){var h=el("div","mxnn-kt");h.appendChild(el("span","",t));if(r)h.appendChild(el("small","",r));k.appendChild(h)};
   var zb=btn("mxnn-pr mxnn-zb","+ Traum eintragen");zb.style.cssText="width:100%";zb.onclick=function(){traumForm(null)};
   var fk=el("div","mxnn-karte mxnn-af"),fg=el("div","mxnn-g4");fk.style.setProperty("--c","#7c5cff");kopf(fk,"Mein Fokus",FK(x.f)[3]);

@@ -20,7 +20,7 @@ function mxci_ok() {
 }
 // Der Check-in steht nur in „Dein Tag“ (dort ersetzt er die beiden Streifen der Morgen- und Abend-Runde)
 function mxci_aktiv() { return mxci_ok() && function_exists( 'mxdd_aktiv' ) && mxdd_aktiv(); }
-function mxci_jetzt() { $h = (int) current_time( 'G' ); return $h < 11 ? 'm' : ( $h < 17 ? 't' : 'a' ); }
+function mxci_jetzt() { $h = function_exists( 'mxnl_stunde' ) ? (int) mxnl_stunde() : (int) current_time( 'G' ); return $h < 11 ? 'm' : ( $h < 17 ? 't' : 'a' ); }
 // Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
 function mxci_klicks() { return array( 'mxci-p', 'mxci-rk', 'mxci-ovx', 'mxci-fb', 'mxci-sm1', 'mxci-wsp' ); }
 
