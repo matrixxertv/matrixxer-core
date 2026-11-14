@@ -34,6 +34,7 @@ foreach ( array( 'Urangst', 'Frequenz der Matrix', 'Beobachter', 'Freiheit', 'po
 	pruefe( false !== strpos( mxam_lehre()['aspekte'], $w ), "Aspekte-Sicht (Alma): es fehlt $w" );
 	if ( 'integrieren' !== $w ) { pruefe( false !== strpos( mxam_aspekt_sicht(), $w ), "Aspekte-Sicht (kurz): es fehlt $w" ); }
 }
+pruefe( false !== strpos( mxam_lehre()['aspekte'], 'Auch der Ängstliche ist nur ein Aspekt' ) && false !== strpos( mxam_aspekt_sicht(), 'Auch der Ängstliche ist nur ein Aspekt' ) && false !== strpos( mxam_aspekt_sicht(), 'jede Angst beruht auf der Urangst' ), 'Der Ängstliche ist nur ein Aspekt, jede Angst beruht auf der Urangst' );
 foreach ( array( 'gespraech', 'text', 'traum', 'wissen', 'kurz' ) as $a ) { pruefe( '' !== mxam_aspekt_sicht( $a ) && mb_strlen( mxam_aspekt_sicht( $a ) ) < 1300, "Aspekte-Sicht $a fehlt oder ist zu lang" ); }
 pruefe( mb_strlen( mxam_aspekt_sicht( 'kurz' ) ) < 320 && false !== strpos( mxam_aspekt_sicht( 'gespraech' ), 'statt sie zu behaupten' ), 'Kurzfassung bleibt kurz, im Gespräch wird die Angst erfragt' );
 $ki = array( 'modules/98-durchlauf.php' => 'gespraech', 'modules/43c-traumdeutung.php' => 'traum', 'modules/77-klartraum.php' => 'traum', 'modules/89-analyse.php' => 'text', 'modules/97-aspekt-analyse.php' => 'text', 'modules/97-selbsterkenntnis.php' => 'kurz', 'modules/88-beobachter.php' => 'kurz', 'modules/101-rueckblick.php' => 'kurz', 'modules/68-wissen.php' => 'wissen' );

@@ -123,4 +123,11 @@ mxbn_profil_merke( 1, 'Der Wütende', 'pol', 'der Sanfte' ); $pz = implode( "\n"
 pruefe( false !== strpos( $pz, 'Der Wütende | Gegenpol: der Sanfte | Angst dahinter: nicht gehört zu werden' ) && false !== strpos( $pz, 'Der Optimist | Stufe frei' ), 'Profil-Zeilen für die KIs: ' . $pz );
 pruefe( 'der Sanfte' === mxbn_profil( 1, 'Der Wütende' )['f']['pol'], 'Profil liefert den Gegenpol' );
 
+// 6) Das große Bild und die Kachel „Die zwei Seiten“
+$bt = ''; foreach ( mxbn_bild() as $b ) { pruefe( 2 === count( $b ) && mb_strlen( $b[1] ) <= 90, 'Großes Bild: ein Stichwort und ein kurzer Satz (' . $b[0] . ')' ); $bt .= implode( ' ', $b ) . ' '; }
+foreach ( array( 'Aspekte', 'Gegenpol', 'harmonisieren', 'Auch der Ängstliche ist nur ein Aspekt', 'Urangst', 'Frequenz der Matrix', 'Beobachter', 'Freiheit' ) as $w ) { pruefe( false !== strpos( $bt, $w ), "Großes Bild: es fehlt $w" ); }
+$pf = mxbn_pf( 1 ); pruefe( array( 'pol' => 'der Sanfte', 'angst' => 'nicht gehört zu werden' ) === $pf['Der Wütende'] && ! isset( $pf['Der Optimist'] ), 'Kurzdaten: nur Aspekte mit Gegenpol oder Angst' );
+$src = file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' );
+pruefe( false !== strpos( $src, 'id="mxbn-bildk"' ) && false !== strpos( $src, 'var seiten=function' ) && false !== strpos( $src, 'var bild=function' ) && false !== strpos( $src, '.mxbn-rw>.mxbn-rk{order:1}' ), 'Knopf Großes Bild, Blatt Zwei Seiten und Rad vor der Liste am Handy' );
+
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

@@ -37,14 +37,14 @@ function mxam_stimme( $bereich = 'alma' ) {
 // Die Aspekte-Sicht als kurzer Block für alle KIs außer Alma (die bekommt die lange Fassung im Wissensblock).
 // $art: 'gespraech' (führt ein Gespräch und fragt), 'text' (schreibt einmal eine Auswertung), 'traum' (deutet Träume), 'wissen' (erklärt Besuchern), 'kurz' (ein Satz für Mini-Aufrufe)
 function mxam_aspekt_sicht( $art = 'gespraech' ) {
-	$kern = "UNSERE SICHT AUF ASPEKTE (Nicki und Jonathan, sie gilt in der ganzen Academy): Hinter jedem Aspekt steht am Ende Angst, die Urangst, die Frequenz der Matrix. Auf der anderen Seite steht der Beobachter, hinter beiden liegt die Freiheit. "
+	$kern = "UNSERE SICHT AUF ASPEKTE (Nicki und Jonathan, sie gilt in der ganzen Academy): Hinter jedem Aspekt steht am Ende eine Angst, und jede Angst beruht auf der Urangst, der Frequenz der Matrix. Auch der Ängstliche ist nur ein Aspekt wie jeder andere, der auf der Urangst beruht. Auf der anderen Seite steht der Beobachter, hinter beiden liegt die Freiheit. "
 		. "Der Weg: erst die Aspekte erkennen, dann zum Beobachter werden (die Aspekte kontrollieren einen nicht mehr, man hat die Freiheit der Entscheidung), ganz am Ende hinter die Urangst schauen. "
 		. "Jeder Aspekt ist polar wie eine Münze mit zwei Seiten (zum Beispiel die Wut und ihr Gegenstück). Ziel ist, beide Seiten zu erkennen, zu integrieren und zu harmonisieren. Selbstbeobachtung ist dafür elementar.\n";
 	if ( 'kurz' === $art ) { return "Unsere Sicht: Hinter jedem Aspekt steht am Ende eine Angst, jeder Aspekt hat zwei Seiten (Pol und Gegenpol), und der Beobachter ist der Weg in die freie Entscheidung. Benenne das nur, wenn es in den Angaben wirklich erkennbar ist.\n"; }
 	if ( 'text' === $art ) { return $kern . "Für deine Auswertung heißt das: Schau, welche Angst hinter den häufigsten Aspekten liegen könnte, welcher Gegenpol fehlt oder gemieden wird und wo die Person schon als Beobachter handelt. Formuliere es als Möglichkeit aus ihren Daten, nie als Tatsache, und erfinde nichts.\n"; }
 	if ( 'traum' === $art ) { return $kern . "Für die Deutung heißt das: Traumfiguren und Rollen im Traum können Aspekte oder ihr Gegenpol sein, und Angst im Traum zeigt oft, was hinter einem Aspekt steht. Biete das als eine Lesart an, wenn es zum Traum passt, und dränge es nicht auf.\n"; }
-	if ( 'wissen' === $art ) { return $kern . "Fragt jemand nach Aspekten, Ego, Rollen, Angst oder dem Beobachter, erklärst du es in diesem Sinn, mit eigenen Worten und ohne Vortrag.\n"; }
-	return $kern . "Für dein Gespräch heißt das: Frag nach der Angst hinter dem Aspekt, statt sie zu behaupten. Lass die Person den Gegenpol selbst finden. Hol sie immer wieder in den Beobachter. Nicht jedes Gespräch muss bei der Urangst enden, geh nur so tief, wie es heute greifbar ist.\n";
+	if ( 'wissen' === $art ) { return $kern . "Fragt jemand nach Aspekten, Ego, Rollen, Angst oder dem Beobachter, erklärst du es in diesem Sinn, mit eigenen Worten und ohne Vortrag. Vielen ist dieses ganze Bild neu, erkläre es deshalb von Grund auf.\n"; }
+	return $kern . "Für dein Gespräch heißt das: Vielen ist dieses ganze Bild nicht bewusst, erkläre es kurz mit, wenn es fehlt. Frag nach der Angst hinter dem Aspekt, statt sie zu behaupten. Lass die Person den Gegenpol selbst finden. Hol sie immer wieder in den Beobachter. Nicht jedes Gespräch muss bei der Urangst enden, geh nur so tief, wie es heute greifbar ist.\n";
 }
 
 // Wie du die Quellen nutzt: Rangfolge, eigene Worte, Haltung, Schutzregeln.
