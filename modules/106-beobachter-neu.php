@@ -508,7 +508,7 @@ function mxbn_js() {
   var zuB=btn("mxbn-gh","Schließen");zuB.onclick=function(){B.zu();if(tab==="rad")zeichne()};B.fu.appendChild(zuB);
   post({o:"profil",name:name},function(er,d){bd.innerHTML="";if(er||!d||!d.p){bd.appendChild(el("p","mxbn-je",er||"Das Profil lässt sich gerade nicht laden."));return}var p=d.p,r=null;((RAD||{}).l||[]).forEach(function(x){if(x.name===name)r=x});var stufe=r?r.stufe:0;
    bd.appendChild(el("p","mxbn-lb","Wo stehst du mit ihm?"));var s4=el("div","mxbn-st4");
-   (C.stufen||[]).forEach(function(s,i){var b=btn("mxbn-sw"+(i===stufe?" on":""),s);if(i===stufe)b.style.background=SF[i];b.onclick=function(){sav({o:"psave",name:name,stufe:i},function(f){if(f)return;stufe=i;alle(s4,"button",function(y,n){y.classList.toggle("on",n===i);y.style.background=n===i?SF[n]:""})})};s4.appendChild(b)});bd.appendChild(s4);
+   (C.stufen||[]).forEach(function(s,i){var b=btn("mxbn-sw"+(i===stufe?" on":""),s);if(i===stufe)b.style.background=SF[i];b.onclick=function(){sav({o:"psave",name:name,stufe:i},function(f){if(f)return;stufe=i;if(r)r.stufe=i;WEG=null;if(tab==="rad")zeichne();alle(s4,"button",function(y,n){y.classList.toggle("on",n===i);y.style.background=n===i?SF[n]:""})})};s4.appendChild(b)});bd.appendChild(s4);
    var zk=el("div","mxbn-zk v4");[[p.n,"Mal am Steuer"],[p.trn,"Trigger"],[p.gsn,"Glaubens­sätze"],[p.gen,"Gespräche"]].forEach(function(a){var z=el("div","");z.appendChild(el("b","",String(a[0])));z.appendChild(el("small","",a[1]));zk.appendChild(z)});
    bd.appendChild(el("p","mxbn-lb","In Zahlen"));bd.appendChild(zk);
    var wann=[];if(p.zeit)wann.push("meist "+p.zeit.toLowerCase());if(p.orte&&p.orte.length)wann.push(p.orte.join(", "));
