@@ -772,7 +772,7 @@ function mxnn_js() {
   var del=btn("mxnn-rot","Löschen"),ed=btn("mxnn-pr",d.nichts?"Doch etwas da?":"Bearbeiten");B.fu.appendChild(del);B.fu.appendChild(ed);
   ed.onclick=function(){if(!host)B.zu();traumForm(d)};
   del.onclick=function(){if(del.getAttribute("data-s")!=="1"){del.setAttribute("data-s","1");del.textContent="Wirklich löschen?";return}del.disabled=true;sav({o:"tdel",id:d.id},function(f){del.disabled=false;if(f){er.textContent=f;er.hidden=false;return}if(nach===d.id)nach=0;B.zu();zeichne()},1)}};
- var zeigeDetail=function(id){if(!DT)return;DT.innerHTML="";DT.classList.remove("mxnn-dd");if(C.v2&&DEU){var zb=btn("mxnn-chip","‹ Zur Deutung");zb.style.marginBottom="8px";zb.onclick=function(){L.sel=0;zeichne()};DT.appendChild(zb)}var k=karte("","");DT.appendChild(k);k.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"tget",id:id},function(er,d){if(L.sel!==id||!DT)return;k.innerHTML="";if(er||!d||!d.t){k.appendChild(el("p","mxnn-je",er||"Der Traum lässt sich gerade nicht öffnen."));return}lesen(d.t,k)})};
+ var zeigeDetail=function(id){if(!DT)return;DT.innerHTML="";DT.classList.remove("mxnn-dd");var k=karte("","");DT.appendChild(k);if(C.v2&&DEU){DEU.hidden=false;DEU.style.marginTop="12px";DT.appendChild(DEU)}k.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"tget",id:id},function(er,d){if(L.sel!==id||!DT)return;k.innerHTML="";if(er||!d||!d.t){k.appendChild(el("p","mxnn-je",er||"Der Traum lässt sich gerade nicht öffnen."));return}lesen(d.t,k);if(C.v2&&DEU){var dq=DEU.querySelector("#mxtd-q");if(dq&&(!dq.value.trim()||dq.value.indexOf("Deute bitte meinen Traum vom")===0))deuFrage(d.t)}})};
  var traumBlatt=function(id,bearb){post({o:"tget",id:id},function(er,d){if(er||!d||!d.t){toast(er||"Der Traum lässt sich gerade nicht öffnen.",1);return}if(bearb)traumForm(d.t);else lesen(d.t)})};
 
  // Traum eintragen oder bearbeiten (neue Ansicht): vier Bereiche als Kacheln, darunter steht nur der gewählte Bereich. Speichern geht aus jedem Bereich.
@@ -1097,7 +1097,7 @@ function mxnn_js() {
   AR.forEach(function(a,i){op(sa,i,a[2]);if(L.art===a[0]&&L.kat===a[1])sa.value=String(i)});sa.onchange=function(){var a=AR[parseInt(sa.value,10)||0];L.art=a[0];L.kat=a[1];lade(0,0)};
   dz.appendChild(sj);dz.appendChild(sm);dz.appendChild(sw);dz.appendChild(sa);P.appendChild(dz);
   var md=el("div","mxnn-md");LB=fc(el("div","mxnn-karte"));md.appendChild(LB);
-  if(breit()){DT=el("div","mxnn-dt");md.appendChild(DT);if(L.sel)zeigeDetail(L.sel);else if(DEU){DT.classList.add("mxnn-dd");DEU.hidden=false;DT.appendChild(DEU)}else{var ph=karte("","");ph.appendChild(el("p","mxnn-info","Tippe links einen Traum an, dann steht er hier ganz mit allen Angaben."));DT.appendChild(ph)}}P.appendChild(md);
+  if(breit()){DT=el("div","mxnn-dt");md.appendChild(DT);if(L.sel)zeigeDetail(L.sel);else if(DEU){DT.classList.add("mxnn-dd");DEU.hidden=false;DEU.style.marginTop="";DT.appendChild(DEU)}else{var ph=karte("","");ph.appendChild(el("p","mxnn-info","Tippe links einen Traum an, dann steht er hier ganz mit allen Angaben."));DT.appendChild(ph)}}P.appendChild(md);
   if(C.set){var sl=el("a","mxnn-lk","📥 Träume importieren oder exportieren: in den Settings");sl.href=C.set;sl.style.marginTop="4px";P.appendChild(sl)}
   if(!L.da){zListe();lade(0,1)}else zListe()};
 

@@ -149,7 +149,7 @@ const voll = t => Object.assign({}, t, { voll: 'Nacht auf den ' + t.tag, text: t
     await p.locator('.mxnn-tabs button', { hasText: 'Träume' }).click(); await p.waitForSelector('.mxnn-liste .mxnn-tr'); await s('0');
     chk(await p.locator('.mxnn-dt #mxtd-q').count() === 1 && await p.locator('.mxnn-deub').count() === 0, 'Desktop: Deutung steht rechts neben der Liste');
     await p.locator('.mxnn-liste .mxnn-tr').nth(1).click(); await p.waitForSelector('.mxnn-dt .mxnn-pz'); await s('1');
-    chk(await p.locator('.mxnn-dt #mxtd-q').count() === 0 && await p.locator('.mxnn-dt .mxnn-chip', { hasText: 'Zur Deutung' }).count() === 1, 'Desktop: Traum ersetzt die Deutung, Weg zurück ist da');
+    chk(await p.locator('.mxnn-dt #mxtd-q').count() === 1 && await p.locator('.mxnn-dt .mxnn-pz').count() >= 1 && await p.locator('.mxnn-dt .mxnn-chip', { hasText: 'Zur Deutung' }).count() === 0, 'Desktop: Traum und Deutung stehen gemeinsam rechts');
     await p.locator('.mxnn-dt .mxnn-gh', { hasText: 'Diesen Traum deuten' }).click(); await p.waitForSelector('.mxnn-dt #mxtd-q'); chk((await p.locator('#mxtd-q').inputValue()).startsWith('Deute bitte meinen Traum vom 12.11.2026'), 'Desktop: Diesen Traum deuten füllt die Frage');
     await p.locator('.mxnn-liste .mxnn-tr').nth(1).click(); await p.waitForSelector('.mxnn-dt .mxnn-pz');
     chk(await p.locator('.mxnn-sh').count() === 0 && (await p.locator('.mxnn-dt').textContent()).includes('Technik'), 'Desktop: Traum steht rechts neben der Liste');
