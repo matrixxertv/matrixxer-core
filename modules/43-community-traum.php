@@ -565,9 +565,14 @@ function mxtr_zeichen_liste( $uid = 0 ) {
 function mxtr_zeichen_speichern( $uid, $z ) { update_user_meta( (int) $uid, 'mxnl_zeichen', array_slice( array_values( $z ), 0, 60 ) ); }
 function mxtr_zeichen_namen( $uid = 0 ) { return array_map( function ( $x ) { return (string) $x['n']; }, mxtr_zeichen_liste( $uid ) ); }
 // Ein Zeichen hinzufügen (wenn noch nicht da) oder per Index entfernen; gemeinsam für alle Formulare
+// Ein Traumzeichen ist ein Wort oder eine kurze Wendung (höchstens 4 Wörter, 40 Zeichen), kein ganzer Satz
+function mxtr_zeichen_ok( $n ) {
+	$n = trim( (string) $n ); $l = function_exists( 'mb_strlen' ) ? mb_strlen( $n ) : strlen( $n );
+	return '' !== $n && $l <= 40 && count( preg_split( '/\s+/u', $n ) ) <= 4;
+}
 function mxtr_zeichen_aendern( $uid, $was, $name = '', $notiz = '', $i = -1 ) {
 	$z = mxtr_zeichen_liste( $uid );
-	if ( 'add' === $was && '' !== trim( $name ) ) {
+	if ( 'add' === $was && '' !== trim( $name ) && mxtr_zeichen_ok( $name ) ) {
 		$da = false; foreach ( $z as $x ) { if ( mxtr_zeichen_klein( $x['n'] ) === mxtr_zeichen_klein( $name ) ) { $da = true; } }
 		if ( ! $da ) { $z[] = array( 'n' => $name, 'b' => $notiz ); }
 	} elseif ( 'del' === $was && isset( $z[ $i ] ) ) { unset( $z[ $i ] ); }

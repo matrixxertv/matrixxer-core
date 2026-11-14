@@ -68,6 +68,7 @@ const voll = t => Object.assign({}, t, { voll: 'Nacht auf den ' + t.tag, text: t
     chk(await oben() === o1 && o1.endsWith('mxnn-ak,mxnn-zb,mxnn-af,mxnn-aj,mxnn-ah'), 'Beim Umschalten bleiben Nacht-Kreis ganz oben, + Traum, Fokus, Tageszeit-Karte und Hypnose unten stehen: ' + o1 + ' / ' + await oben());
     chk(await p.locator('.mxnn-jb > .mxnn-bx').count() === 2 && (await p.locator('.mxnn-jb .mxnn-bt').allTextContents()).join('|') === '📓 Traum festhalten|🔎 Rückblick auf die Nacht', 'Morgen: zwei Blöcke: ' + (await p.locator('.mxnn-jb .mxnn-bt').allTextContents()).join('|'));
     await p.locator('.mxnn-stn').nth(1).click(); await s('8-tag'); const tagKl = (await p.locator('.mxnn-jb .mxnn-bt').allTextContents()).join('|');
+    chk(await p.locator('.mxnn-kh').count() === 1, 'Hinweis unter dem Nacht-Kreis'); await p.locator('.mxnn-zk').click(); await p.waitForSelector('.mxnn-sh .mxnn-in'); chk((await p.locator('.mxnn-sh').textContent()).includes('Meine Traumzeichen'), 'Traumzeichen-Liste öffnet'); await p.click('.mxnn-sh .mxnn-x'); await p.waitForSelector('.mxnn-sh', { state: 'detached' });
     await p.locator('.mxnn-stn').nth(3).click(); await s('9-nacht'); chk(await p.locator('.mxnn-jb > .mxnn-bx').count() === 3, 'Nacht: drei Blöcke');
     await p.locator('.mxnn-plus', { hasText: 'Traumfenster' }).click(); await p.waitForSelector('.mxnn-stn.ok >> text=Nacht');
     await p.locator('.mxnn-fk').nth(3).click(); await p.waitForSelector('.mxnn-fk.on >> text=Astral'); await p.locator('.mxnn-stn').nth(1).click(); await s('10-astral-tag');
