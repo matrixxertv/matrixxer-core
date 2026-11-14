@@ -466,7 +466,8 @@ function mxmr_js() {
   var vor=function(){vs.innerHTML="";var l=[],da2={};
    (C.zuletzt||[]).forEach(function(z){if((!art||z[0]===art)&&!da2[z[1]]){da2[z[1]]=1;l.push({t:z[1],a:z[0]})}});
    ((C.saetze||{})[art]||[]).forEach(function(x){if(!da2[x]){da2[x]=1;l.push({t:x,a:""})}});
-   l.slice(0,5).forEach(function(o){var b=btn("mxmr-vz"+(o.t===inp.value.trim()?" on":""),o.t);b.onclick=function(){inp.value=o.t;if(o.a&&o.a!==art){art=o.a;chips();vor();return}alle(vs,"button",function(y){y.classList.toggle("on",y===b)})};vs.appendChild(b)});
+   var meh=null;l.slice(0,5).forEach(function(o,n){var b=btn("mxmr-vz"+(o.t===inp.value.trim()?" on":""),o.t);b.onclick=function(){inp.value=o.t;if(o.a&&o.a!==art){art=o.a;chips();vor();return}alle(vs,"button",function(y){y.classList.toggle("on",y===b)})};if(n>1&&o.t!==inp.value.trim())b.hidden=true;vs.appendChild(b)});
+   if(l.length>2){meh=btn("mxmr-vz mxmr-mehr","Mehr Vorschläge ▾");meh.onclick=function(){alle(vs,"button",function(y){y.hidden=false});meh.hidden=true};vs.appendChild(meh)}
    vs.hidden=!l.length};
   bd.appendChild(el("h2","mxmr-q","Deine Intention für heute"));bd.appendChild(el("p","mxmr-sub","Sie gilt für den Tag und die Nacht."));bd.appendChild(el("p","mxmr-lb","Wofür?"));
   (C.vt||[]).forEach(function(a){var b=btn("mxmr-opt",a[1]);b.setAttribute("data-k",a[0]);b.onclick=function(){art=a[0];chips();vor()};g.appendChild(b)});
