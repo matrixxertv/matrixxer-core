@@ -1275,7 +1275,7 @@ function mxbo_fortschritt_html( $uid, $zr = 'heute' ) {
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
 	if ( '' === $a || ! $uid || ( function_exists( 'mxa_ist_app' ) && mxa_ist_app() ) || ( function_exists( 'mxa_mobil' ) && mxa_mobil() ) ) { return $h; }
-	return $h . mxbo_uebersicht_html( $uid );
+	return $h; // die Beobachter-Zähler stehen jetzt in der Zähler-Karte der Leiste (47-app.php)
 }, 21, 2 );
 // In das BaseCamp einhängen (Reiter/Kachel hinter dem Nachtlabor)
 add_filter( 'mxco_tabs', function ( $t ) {

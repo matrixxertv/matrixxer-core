@@ -334,8 +334,8 @@ function mxp_bud_balken() {
 	$gilt = mxp_bud_gilt( $uid ); $used = mxp_bud_verbrauch( $uid ); $lim = mxp_bud_limit( $uid ); $pct = $lim > 0 ? min( 100, max( 0, round( $used / $lim * 100 ) ) ) : 0; $rest = 100 - $pct;
 	$farbe = $rest <= 10 ? '#d64545' : ( $rest <= 30 ? '#e0a02b' : '#4caf7d' );
 	$next = date_i18n( 'j. F', strtotime( 'first day of next month', current_time( 'timestamp' ) ) );
-	$h = '<style>.mxp-bud{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#f3f0ff;border:1px solid #d9d0ff;color:#241a4d}.mxp-bud b{font-size:14px}.mxp-bud small{display:block;margin-top:4px;font-size:12.5px;opacity:.8}.mxp-bud .ba{height:9px;border-radius:99px;background:#e1dbf7;margin-top:7px;overflow:hidden}.mxp-bud .ba i{display:block;height:100%;border-radius:99px}</style>';
-	$h .= '<div class="mxp-bud"><b>💬 Deine Gesprächszeit diesen Monat: noch ' . (int) $rest . ' %</b><div class="ba"><i style="width:' . (int) $rest . '%;background:' . $farbe . '"></i></div>';
+	$h = '<style>.mxp-bud{display:block;width:fit-content;max-width:100%;margin:0 0 8px auto;padding:3px 10px 5px;border-radius:10px;background:#f3f0ff;border:1px solid #d9d0ff;color:#241a4d;font-size:11.5px;line-height:1.3}.mxp-bud b{font-size:11.5px;font-weight:700}.mxp-bud small{display:none}.mxp-bud .ba{height:4px;border-radius:99px;background:#e1dbf7;margin-top:3px;overflow:hidden}.mxp-bud .ba i{display:block;height:100%;border-radius:99px}</style>';
+	$h .= '<div class="mxp-bud" title="Gesprächszeit diesen Monat, gilt für alle Mentor-Portal-Bereiche. Am ' . esc_attr( $next ) . ' startet dein neuer Monat."><b>💬 Gesprächszeit: noch ' . (int) $rest . ' %</b><div class="ba"><i style="width:' . (int) $rest . '%;background:' . $farbe . '"></i></div>';
 	if ( $gilt && $rest <= 10 ) { $h .= '<small>Deine Gesprächszeit ist fast aufgebraucht. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
 	elseif ( $gilt ) { $h .= '<small>Gilt gemeinsam für alle Mentor-Portal-Bereiche. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
 	if ( $adm ) { $h .= '<small>' . ( $e['aktiv'] && $e['test'] ? 'Test für dich aktiv' : ( $e['aktiv'] ? 'Als Administratorin hast du kein Limit' : 'Vorschau, das Budget ist noch ausgeschaltet' ) ) . ' · verbraucht ' . esc_html( mxp_usd( $used ) ) . ' von ' . esc_html( mxp_usd( $lim ) ) . '</small>'; }
@@ -610,7 +610,10 @@ function mxp_start_html() {
 
 // Mini-Kacheln des Mentor Portals statt der BaseCamp-Reiter
 add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
-	return mxp_ok() && in_array( $aktiv, mxp_ansichten(), true ) ? $h . mxp_mini( $aktiv ) : $h;
+	if ( ! mxp_ok() || ! in_array( $aktiv, mxp_ansichten(), true ) ) { return $h; }
+	$reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : '';
+	$ak = 'uebung' === $aktiv ? ( in_array( $reihe, array( 'astral', 'dissoziation', 'luzid' ), true ) ? $reihe : '' ) : $aktiv;
+	return $h . ( '' === $ak ? '' : mxp_bud_balken() ); // die Reiter AI-Mind, Wandel usw. sind erstmal weg
 }, 20, 3 );
 
 // Zugang: nur die Admin-Person. Alle anderen sehen nur den Hinweis.
