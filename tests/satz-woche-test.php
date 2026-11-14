@@ -21,5 +21,5 @@ $GLOBALS['MXT_TAG'] = '2026-11-14'; pruef( 7 === mxen_wsatz()['rest'], '7 Tage a
 $GLOBALS['MXT_TAG'] = '2026-11-21'; $w = mxen_wsatz(); pruef( $w && ! $w['aktiv'] && null === mxen_wsatz( true ), 'danach ist die Woche um' );
 pruef( 'Ich bin genug.' !== mxen_satz_heute() || count( mxen_zeilen( 'tragsatz' ) ) > 0, 'danach geht es normal weiter' );
 pruef( ! mxen_wsatz_setzen( '   ' ), 'leerer Satz wird nicht gespeichert' );
-mxen_wsatz_setzen( str_repeat( 'a', 400 ) ); pruef( 600 === mb_strlen( mxen_wsatz()['t'] ), 'Satz auf 600 Zeichen gekürzt' );
+mxen_wsatz_setzen( str_repeat( 'a', 800 ) ); pruef( 600 === mb_strlen( mxen_wsatz()['t'] ), 'Satz auf 600 Zeichen gekürzt' );
 echo $bad ? "$bad FEHLER\n" : "ALLES OK (Satz der Woche, $ok Prüfungen)\n";
