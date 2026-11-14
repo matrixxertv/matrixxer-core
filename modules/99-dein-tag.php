@@ -140,6 +140,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	elseif ( function_exists( 'mxat_html' ) && ( false !== strpos( $uu, 'ansicht=atmen' ) || ( false !== strpos( $uu, 'z=atem' ) && false !== strpos( $uu, 'ansicht=zaehler' ) ) ) ) { $art = 'atem'; $knopf = 'Starten'; }
 	$id = mxdl_id( $x ); $g = isset( $x['dteil'] ) ? $x['dteil'] : mxht_gz( $x ); $st = mxdd_stil( $g ); $ok = mxdd_ok( $x, $uid ); $dl = mxht_dl( $x, $uid );
 	$t = (string) $x['t']; $u = add_query_arg( 'dl', '1', (string) $x['u'] );
+	$satz_txt = ''; if ( 'satz' === $art ) { $satz_txt = (string) mxen_satz_heute(); $t = function_exists( 'mxen_wsatz' ) && mxen_wsatz( true ) ? 'Mein Satz der Woche' : 'Mein Satz heute'; } // der Satz steht in der Karte, nicht in der Kopfzeile
 	if ( 'plus_pr' === $art ) { $sub = '+1 · ' . (int) ( $x['zn'] ?? 0 ) . ' von ' . (int) ( $x['zg'] ?? 0 ); }
 	elseif ( 'plus_z' === $art ) { $sub = $knopf; }
 	elseif ( 'haken' === $art ) { $sub = 'Abhaken'; }
@@ -184,7 +185,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	if ( 'satz' === $art ) { $at .= ' data-tx="' . esc_attr( mxen_satz_heute() ) . '"'; }
 	$chip = ! empty( $x['zt'] ) ? mxdd_slotchip( $x['zt'] ) : '';
 	return '<button type="button" class="mxdd-k' . ( $ok ? ' ok' : '' ) . ( ! $ok && $id === $jz ? ' jz' : '' ) . '" style="--c:' . esc_attr( $st[1] ) . '"' . $at . ' title="' . esc_attr( $t ) . '">'
-		. ( '' !== $chip ? '<em>' . esc_html( $chip ) . '</em>' : '' ) . '<span>' . esc_html( mxdd_icon( $t, $g ) ) . '</span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $ok ? '✓ erledigt' : $sub0 ) . '</small></button>';
+		. ( '' !== $chip ? '<em>' . esc_html( $chip ) . '</em>' : '' ) . '<span' . ( '' !== $satz_txt ? ' class="mxdd-sz"' : '' ) . '>' . esc_html( '' !== $satz_txt ? '„' . $satz_txt . '“' : mxdd_icon( $t, $g ) ) . '</span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $ok ? '✓ erledigt' : $sub0 ) . '</small></button>';
 }
 // Die ganze Ansicht (ersetzt auf der Seite „Durchlauf“ die Schritt-für-Schritt-Karte)
 function mxdd_html( $uid ) {
@@ -375,6 +376,7 @@ function mxdd_css() {
 .mxdd-ug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:640px){.mxdd-ug{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:960px){.mxdd-ug{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mxdd .mxdd-k{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;margin:0;padding:0;border:0;overflow:hidden;text-align:left;font-family:inherit;color:#fff;background:#241457;aspect-ratio:1/1.18;border-radius:18px;cursor:pointer;box-shadow:0 2px 8px rgba(36,20,87,.18);-webkit-tap-highlight-color:transparent;text-transform:none;letter-spacing:0}
+.mxdd .mxdd-k span.mxdd-sz{padding:10px 12px;font-size:13.5px;font-weight:700;line-height:1.35;text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;align-items:unset}
 .mxdd .mxdd-k b{order:1;display:flex;align-items:center;height:54px;padding:6px 10px;background:#241457;color:#fff;font-size:14px;font-weight:800;line-height:1.2;overflow:hidden}
 .mxdd .mxdd-k span{order:2;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;font-size:42px;line-height:1;background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.3),transparent 58%),linear-gradient(160deg,var(--c),#241457 140%)}
 .mxdd .mxdd-k small{order:3;display:block;padding:8px 40px 8px 10px;background:#241457;color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -76,7 +76,7 @@ function mxht_items_roh( $uid ) {
 	}
 	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() && function_exists( 'mxen_satz_heute' ) && get_current_user_id() === (int) $uid ) {
 		$sz = mxen_satz_heute(); // Mein tragender Satz des Tages (Meine Entwicklung)
-		if ( '' !== $sz ) { $o[] = array( 'g' => 'Wandel', 't' => ( function_exists( 'mxen_wsatz' ) && mxen_wsatz( true ) ? 'Mein Satz der Woche: „' : 'Mein Satz heute: „' ) . ( mb_strlen( $sz ) > 70 ? rtrim( mb_substr( $sz, 0, 68 ) ) . '…' : $sz ) . '“', 'ok' => mxen_satz_ok_heute(), 'u' => mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht' ) ), 'k' => '', 'sid' => 'g_satz', 'sl' => 'Mein tragender Satz des Tages' ); }
+		if ( '' !== $sz ) { $o[] = array( 'g' => 'Wandel', 't' => ( function_exists( 'mxen_wsatz' ) && mxen_wsatz( true ) ? 'Mein Satz der Woche: „' : 'Mein Satz heute: „' ) . $sz . '“', 'ok' => mxen_satz_ok_heute(), 'u' => mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht' ) ), 'k' => '', 'sid' => 'g_satz', 'sl' => 'Mein tragender Satz des Tages' ); }
 	}
 	if ( function_exists( 'mxkt_ok' ) && mxkt_ok() && function_exists( 'mxkt_aktuell' ) ) {
 		$it = mxkt_aktuell();
