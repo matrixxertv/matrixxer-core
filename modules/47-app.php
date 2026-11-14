@@ -318,6 +318,12 @@ function mxa_css_test() {
 	. '@media(max-width:999px){.mxa.mxn.mxn-t .mxt-r .mxn-todo,.mxa.mxn .mxn-todo{display:none!important}}'
 	. '</style>';
 }
+// App und Handy: der Link /community/?labor=1 führt auf die App-Startseite, damit sich dort das Labor-Fenster öffnet (auf der BaseCamp-Seite der App gibt es das Fenster nicht)
+add_action( 'template_redirect', function () {
+	if ( empty( $_GET['labor'] ) || ! empty( $_GET['ansicht'] ) || ! is_user_logged_in() ) { return; }
+	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! function_exists( 'mxa_ist_app' ) || ! mxa_ist_app() || mxa_seite_hat() ) { return; }
+	wp_safe_redirect( add_query_arg( 'labor', 1, mxa_start_url() ) ); exit;
+}, 5 );
 // Labor: ein Fenster von unten mit den drei Werkzeugen Beobachter, Nachtjournal und Logbuch (Planet „Labor“ im Orbit, in den Unterseiten als Knopf)
 function mxa_labor_sheet() {
 	static $f = false; if ( $f || ! is_user_logged_in() ) { return ''; } $f = true;
