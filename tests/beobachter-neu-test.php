@@ -27,6 +27,7 @@ function mxbo_ober( $w, $map ) {
 	foreach ( (array) $map as $k => $v ) { if ( mb_strtolower( trim( (string) $k ) ) === mb_strtolower( $w ) && '' !== (string) $v ) { return (string) $v; } }
 	return $w;
 }
+function mxbo_aspekte_alle() { return array( 'Der Wütende', 'Der Ängstliche', 'Der Optimist', 'Der Pessimist', 'Der Tollpatsch', 'Der Verliebte', 'Der Streber', 'Der Clown', 'Der Schüchterne', 'Der Lügner', 'Der Helfer', 'Der Kontrollierende', 'Der Müde', 'Das Kind', 'Die Chef-Rolle', 'Die Partner-Rolle' ); }
 require dirname( __DIR__ ) . '/modules/106-beobachter-neu.php';
 
 $fehler = array(); $zahl = 0;
@@ -90,11 +91,11 @@ foreach ( $mm[1] as $fn ) { pruefe( 0 === strpos( $fn, 'mxbn_' ), "Funktion in S
 
 // Übung der Woche: jede Woche die nächste, Tage nur aus der laufenden Woche
 pruefe( mxbn_woche_tage( '2026-11-12' ) === array( '2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15' ) && '2026-11-09' === mxbn_woche_tage( '2026-11-15' )[0] && '2026-11-16' === mxbn_woche_tage( '2026-11-16' )[0], 'Woche: Montag bis Sonntag' );
-$nu = count( mxbn_uebungen() ); pruefe( 10 === $nu, 'Zehn Übungen' ); foreach ( mxbn_uebungen() as $u ) { pruefe( 2 === count( $u ) && mb_strlen( $u[0] ) <= 32 && mb_strlen( $u[1] ) <= 110, 'Übung kurz genug: ' . $u[0] ); }
+$nu = count( mxbn_uebungen() ); pruefe( 11 === $nu, 'Elf Übungen' ); foreach ( mxbn_uebungen() as $u ) { pruefe( 2 === count( $u ) && mb_strlen( $u[0] ) <= 32 && mb_strlen( $u[1] ) <= 110, 'Übung kurz genug: ' . $u[0] ); }
 $u = mxbn_uebung_aus( '', '2026-11-12' ); pruefe( '2026-11-09' === $u['m']['w'] && $u['m']['i'] === 46 % $nu && array() === $u['m']['t'] && 7 === count( $u['s']['tage'] ) && 0 === $u['s']['n'] && true === $u['s']['tage'][3]['heute'] && true === $u['s']['tage'][4]['zu'] && false === $u['s']['tage'][3]['zu'] && 'Do' === $u['s']['tage'][3]['l'], 'Übung ohne Stand: ' . json_encode( $u['m'] ) );
 $u = mxbn_uebung_aus( array( 'w' => '2026-11-09', 'i' => 3, 't' => array( '2026-11-10', '2026-11-12', '2026-11-01', 'x' ) ), '2026-11-12' ); pruefe( 3 === $u['m']['i'] && $u['m']['t'] === array( '2026-11-10', '2026-11-12' ) && 2 === $u['s']['n'] && true === $u['s']['tage'][1]['an'] && false === $u['s']['tage'][0]['an'] && $u['s']['titel'] === mxbn_uebungen()[3][0], 'Übung laufende Woche: ' . json_encode( $u['m'] ) );
 $u = mxbn_uebung_aus( array( 'w' => '2026-11-09', 'i' => 3, 't' => array( '2026-11-10' ) ), '2026-11-17' ); pruefe( '2026-11-16' === $u['m']['w'] && 4 === $u['m']['i'] && array() === $u['m']['t'], 'Übung nächste Woche: die nächste, Haken leer' );
-$u = mxbn_uebung_aus( array( 'w' => '2026-11-09', 'i' => 8, 't' => array() ), '2026-12-02' ); pruefe( '2026-11-30' === $u['m']['w'] && 1 === $u['m']['i'], 'Übung nach drei Wochen: drei weiter, am Ende von vorn: ' . $u['m']['i'] );
+$u = mxbn_uebung_aus( array( 'w' => '2026-11-09', 'i' => 8, 't' => array() ), '2026-12-02' ); pruefe( '2026-11-30' === $u['m']['w'] && 0 === $u['m']['i'], 'Übung nach drei Wochen: drei weiter, am Ende von vorn: ' . $u['m']['i'] );
 $u = mxbn_uebung_aus( array( 'w' => 'kaputt', 'i' => 99, 't' => 'x' ), '2026-11-12' ); pruefe( $u['m']['i'] >= 0 && $u['m']['i'] < $nu && array() === $u['m']['t'], 'Übung: kaputter Stand' );
 pruefe( 8 === count( mxbn_situationen() ) && array_keys( mxbn_ergebnisse() ) === array( 'ja', 'teils', 'nein' ), 'Situationen und Ergebnisse' );
 
@@ -111,7 +112,7 @@ pruefe( ! isset( mxbn_profile( 1 )['Kontrolle']['will'] ) && ! isset( mxbn_profi
 
 // 5) Der Weg: fünf Stufen bis „frei“, Gegenpol und Angst dahinter im Profil
 pruefe( array( 'fremd', 'erkannt', 'versöhnt', 'geführt', 'frei' ) === mxbn_stufen() && 4 === mxbn_stufe_max() && count( mxbn_stufen_text() ) === count( mxbn_stufen() ), 'Fünf Stufen mit je einem Satz' );
-pruefe( isset( mxbn_felder()['pol'], mxbn_felder()['angst'] ) && array( 'pol', 'angst' ) === array_keys( mxbn_weg_felder() ) && array( 'pol', 'angst' ) === array_slice( array_keys( mxbn_felder() ), 0, 2 ), 'Gegenpol und Angst stehen im Profil vorn' );
+pruefe( array( 'angst', 'will', 'pol', 'poldient' ) === array_keys( mxbn_weg_felder() ) && array( 'angst', 'will', 'pol', 'poldient' ) === array_slice( array_keys( mxbn_felder() ), 0, 4 ), 'Angst, Zweck, Gegenpol und sein Zweck stehen im Profil vorn' );
 update_user_meta( 1, 'mxbn_p', array( 'Der Optimist' => array( 'stufe' => 4 ), 'Der Clown' => array( 'stufe' => 9 ) ) );
 $r = mxbn_rad( 1 ); foreach ( $r['l'] as $x ) { $n[ $x['name'] ] = $x; }
 pruefe( 4 === $n['Der Optimist']['stufe'] && 4 === $n['Der Clown']['stufe'], 'Stufe frei (4) gilt, höhere Werte werden begrenzt' );
@@ -120,14 +121,22 @@ pruefe( true === mxbn_profil_merke( 1, 'Der Wütende', 'angst', 'nicht gehört z
 pruefe( false === mxbn_profil_merke( 1, 'Der Wütende', 'angst', 'etwas anderes' ) && 'nicht gehört zu werden' === mxbn_profile( 1 )['Der Wütende']['angst'], 'Eigene Angabe wird nie überschrieben' );
 pruefe( false === mxbn_profil_merke( 1, '👁 Beobachter', 'angst', 'x' ) && false === mxbn_profil_merke( 1, 'Der Helfer', 'gibtesnicht', 'x' ) && false === mxbn_profil_merke( 1, 'Der Helfer', 'angst', ' ' ), 'Beobachter, fremde Felder und leerer Text werden nicht gemerkt' );
 mxbn_profil_merke( 1, 'Der Wütende', 'pol', 'der Sanfte' ); $pz = implode( "\n", mxbn_profil_zeilen( 1 ) );
-pruefe( false !== strpos( $pz, 'Der Wütende | Gegenpol: der Sanfte | Angst dahinter: nicht gehört zu werden' ) && false !== strpos( $pz, 'Der Optimist | Stufe frei' ), 'Profil-Zeilen für die KIs: ' . $pz );
+pruefe( false !== strpos( $pz, 'Der Wütende | Angst dahinter: nicht gehört zu werden | Gegenpol: der Sanfte' ) && false !== strpos( $pz, 'Der Optimist | Stufe frei' ), 'Profil-Zeilen für die KIs: ' . $pz );
 pruefe( 'der Sanfte' === mxbn_profil( 1, 'Der Wütende' )['f']['pol'], 'Profil liefert den Gegenpol' );
 
 // 6) Das große Bild und die Kachel „Die zwei Seiten“
-$bt = ''; foreach ( mxbn_bild() as $b ) { pruefe( 2 === count( $b ) && mb_strlen( $b[1] ) <= 90, 'Großes Bild: ein Stichwort und ein kurzer Satz (' . $b[0] . ')' ); $bt .= implode( ' ', $b ) . ' '; }
-foreach ( array( 'Aspekte', 'Gegenpol', 'harmonisieren', 'Auch der Ängstliche ist nur ein Aspekt', 'Urangst', 'Frequenz der Matrix', 'Beobachter', 'Freiheit' ) as $w ) { pruefe( false !== strpos( $bt, $w ), "Großes Bild: es fehlt $w" ); }
-$pf = mxbn_pf( 1 ); pruefe( array( 'pol' => 'der Sanfte', 'angst' => 'nicht gehört zu werden' ) === $pf['Der Wütende'] && ! isset( $pf['Der Optimist'] ), 'Kurzdaten: nur Aspekte mit Gegenpol oder Angst' );
+$bt = ''; foreach ( mxbn_bild() as $b ) { pruefe( 2 === count( $b ) && mb_strlen( $b[1] ) <= 115, 'Großes Bild: ein Stichwort und ein kurzer Satz (' . $b[0] . ')' ); $bt .= implode( ' ', $b ) . ' '; }
+foreach ( array( 'Aspekte', 'Gegenpol', 'Entschlossenheit', 'harmonisieren', 'tarnt eine Angst', 'Auch der Ängstliche ist nur ein Aspekt', 'Urangst', 'Frequenz der Matrix', 'Beobachter', 'Freiheit' ) as $w ) { pruefe( false !== strpos( $bt, $w ), "Großes Bild: es fehlt $w" ); }
+$pf = mxbn_pf( 1 ); pruefe( array( 'angst' => 'nicht gehört zu werden', 'will' => '', 'pol' => 'der Sanfte', 'poldient' => '' ) === $pf['Der Wütende'] && ! isset( $pf['Der Optimist'] ), 'Kurzdaten: nur Aspekte mit Angaben' );
 $src = file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' );
 pruefe( false !== strpos( $src, 'id="mxbn-bildk"' ) && false !== strpos( $src, 'var seiten=function' ) && false !== strpos( $src, 'var bild=function' ) && false !== strpos( $src, '.mxbn-rw>.mxbn-rk{order:1}' ), 'Knopf Großes Bild, Blatt Zwei Seiten und Rad vor der Liste am Handy' );
+
+// 7) Vorschläge je Aspekt und die zweite Version der Übung
+$vo = mxbn_vorschlaege(); pruefe( array_keys( $vo ) === array_values( mxbo_aspekte_alle() ), 'Vorschläge für alle Standard-Aspekte, in derselben Reihenfolge' );
+foreach ( $vo as $n => $x ) { pruefe( array( 'angst', 'will', 'pol', 'poldient' ) === array_keys( $x ) && 0 === mb_strpos( $x['angst'], 'Angst' ) && mb_strlen( $x['pol'] ) <= 20 && mb_strlen( $x['will'] ) <= 70 && mb_strlen( $x['poldient'] ) <= 60, "Vorschlag $n vollständig und kurz" ); }
+pruefe( 'Angst vor Verletzung' === $vo['Der Wütende']['angst'] && 'Entschlossenheit' === $vo['Der Wütende']['pol'], 'Beispiel von Nicki: Der Wütende, Angst vor Verletzung, Entschlossenheit' );
+pruefe( array( 'n1' => 'will', 'n2' => 'kostet' ) === mxbn_ue_ziel( 8 ) && array( 'n1' => 'angst', 'n2' => 'pol' ) === mxbn_ue_ziel( 9 ) && array() === mxbn_ue_ziel( 3 ) && true === mxbn_ue_felder( 9 )[1] && 2 === count( mxbn_ue_felder( 9 )[0] ), 'Übung in zwei Versionen: Nutzen und Preis, Gegenpol und Angst' );
+mxbn_ue_profil( 1, 'Der Clown', array(), array( 'n1' => 'Angst vor Ablehnung', 'n2' => 'Humor' ), mxbn_ue_ziel( 9 ) ); $pc = mxbn_profile( 1 )['Der Clown'];
+pruefe( 'Angst vor Ablehnung' === $pc['angst'] && 'Humor' === $pc['pol'], 'Übung Version 2 schreibt Angst und Gegenpol ins Profil' );
 
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

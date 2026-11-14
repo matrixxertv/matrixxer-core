@@ -31,9 +31,33 @@ function mxbn_map( $uid ) { $m = get_user_meta( $uid, 'mxoa_map', true ); return
 // Oberaspekt eines Namens (eigene Namen werden über die gemerkte Zuordnung zusammengefasst), der Beobachter steht für sich
 function mxbn_ober( $w, $map ) { $w = trim( (string) $w ); if ( '' === $w ) { return ''; } if ( mxbn_ist_beob( $w ) ) { return 'Beobachter'; } return function_exists( 'mxbo_ober' ) ? (string) mxbo_ober( $w, $map ) : $w; }
 function mxbn_profile( $uid ) { $p = get_user_meta( $uid, 'mxbn_p', true ); return is_array( $p ) ? $p : array(); }
-function mxbn_felder() { return array( 'pol' => 'Der Gegenpol', 'angst' => 'Die Angst dahinter', 'stimme' => 'Stimme und Haltung', 'will' => 'Was er will', 'kostet' => 'Was er mich kostet', 'braucht' => 'Was er braucht' ); }
-// Die zwei Felder des Wegs (stehen im Profil über dem Steckbrief, jedes mit Überschrift): Schlüssel => Frage im leeren Feld
-function mxbn_weg_felder() { return array( 'pol' => 'Was ist die andere Seite dieser Münze?', 'angst' => 'Wovor schützt er dich?' ); }
+function mxbn_felder() { return array( 'angst' => 'Die Angst dahinter', 'will' => 'Wofür er dient', 'pol' => 'Der Gegenpol', 'poldient' => 'Wofür der Gegenpol dient', 'stimme' => 'Stimme und Haltung', 'kostet' => 'Was er mich kostet', 'braucht' => 'Was er braucht' ); }
+// Die vier Felder des Wegs (stehen im Profil über dem Steckbrief und im Blatt „Die zwei Seiten“, jedes mit Überschrift): Schlüssel => Frage im leeren Feld
+function mxbn_weg_felder() { return array( 'angst' => 'Welche Angst tarnt er?', 'will' => 'Was tut er für dich?', 'pol' => 'Die andere Seite der Münze: seine Stärke', 'poldient' => 'Was bringt dir diese Stärke?' ); }
+// Vorschläge je Standard-Aspekt: die Angst, die er tarnt, wofür er dient, sein Gegenpol (die Stärke derselben Münze) und wofür der Gegenpol dient.
+// Nur Vorschläge zum Übernehmen und Ändern, jede Person findet ihre eigenen Worte. Beispiel von Nicki: Der Wütende tarnt die Angst vor Verletzung, sein Gegenpol ist Entschlossenheit.
+function mxbn_vorschlaege() {
+	$v = array(
+		'Der Wütende'         => array( 'Angst vor Verletzung', 'Er tarnt die Verletzlichkeit und verteidigt deine Grenzen.', 'Entschlossenheit', 'Klar für dich einstehen, ohne zu verletzen.' ),
+		'Der Ängstliche'      => array( 'Angst, dass etwas Schlimmes passiert', 'Er warnt dich und hält dich in Sicherheit.', 'Umsicht', 'Gefahren klar sehen und trotzdem handeln.' ),
+		'Der Optimist'        => array( 'Angst vor Enttäuschung und Schwere', 'Er hält die Hoffnung hoch und blendet Schweres aus.', 'Vertrauen', 'Zuversichtlich bleiben und trotzdem hinsehen.' ),
+		'Der Pessimist'       => array( 'Angst, wieder enttäuscht zu werden', 'Er rechnet mit dem Schlimmsten, damit dich nichts überrascht.', 'Weitsicht', 'Risiken früh erkennen und vorbereitet sein.' ),
+		'Der Tollpatsch'      => array( 'Angst, zu versagen', 'Er nimmt den Druck raus, weil niemand viel von ihm erwartet.', 'Leichtigkeit', 'Fehler machen dürfen und daraus lernen.' ),
+		'Der Verliebte'       => array( 'Angst vor dem Alleinsein', 'Er sucht Nähe und macht das Leben größer.', 'Hingabe', 'Dich öffnen und lieben, ohne dich zu verlieren.' ),
+		'Der Streber'         => array( 'Angst, nicht gut genug zu sein', 'Er holt dir Anerkennung über Leistung.', 'Zielstrebigkeit', 'Dinge mit Freude zu Ende bringen.' ),
+		'Der Clown'           => array( 'Angst vor Ablehnung', 'Er überspielt Ernstes und macht dich beliebt.', 'Humor', 'Schweres leichter machen, ohne ihm auszuweichen.' ),
+		'Der Schüchterne'     => array( 'Angst, bewertet zu werden', 'Er hält dich im Hintergrund, wo du sicher bist.', 'Feingefühl', 'Genau wahrnehmen und den richtigen Moment wählen.' ),
+		'Der Lügner'          => array( 'Angst vor den Folgen der Wahrheit', 'Er schützt dein Bild und erspart dir Konflikte.', 'Vorstellungskraft', 'Möglichkeiten sehen und klug mit Worten umgehen.' ),
+		'Der Helfer'          => array( 'Angst, nicht gebraucht zu werden', 'Er sichert dir Zuneigung, indem er gibt.', 'Mitgefühl', 'Aus Fülle geben und auch annehmen können.' ),
+		'Der Kontrollierende' => array( 'Angst vor Kontrollverlust', 'Er hält alles im Griff, damit nichts schiefgeht.', 'Verantwortung', 'Führen und ordnen und dabei loslassen können.' ),
+		'Der Müde'            => array( 'Angst vor Überforderung', 'Er zieht den Stecker, bevor es zu viel wird.', 'Ruhe', 'Rechtzeitig Pause machen und Kraft sammeln.' ),
+		'Das Kind'            => array( 'Angst, verlassen zu werden', 'Es holt sich Aufmerksamkeit und Schutz.', 'Lebendigkeit', 'Staunen, spielen und dem Leben vertrauen.' ),
+		'Die Chef-Rolle'      => array( 'Angst, schwach zu wirken', 'Sie gibt den Ton an und hält den Respekt aufrecht.', 'Führungskraft', 'Klar entscheiden und andere mitnehmen.' ),
+		'Die Partner-Rolle'   => array( 'Angst, die Beziehung zu verlieren', 'Sie passt sich an, damit die Nähe bleibt.', 'Verbundenheit', 'Nah sein und trotzdem du selbst bleiben.' ),
+	);
+	$o = array(); foreach ( $v as $n => $x ) { $o[ $n ] = array( 'angst' => $x[0], 'will' => $x[1], 'pol' => $x[2], 'poldient' => $x[3] ); }
+	return $o;
+}
 // Ein Profilfeld nur füllen, wenn es noch leer ist (zum Beispiel „Die Angst dahinter“ aus dem Gespräch mit dem Aspekt oder dem Deep Dive)
 function mxbn_profil_merke( $uid, $name, $feld, $text ) {
 	$ob = mxbn_ober( $name, mxbn_map( $uid ) ); $text = mb_substr( trim( (string) $text ), 0, 400 );
@@ -46,19 +70,29 @@ function mxbn_profil_merke( $uid, $name, $feld, $text ) {
 function mxbn_bild() {
 	return array(
 		array( 'Aspekte', 'In dir wirken viele Aspekte (Rollen). Immer einer ist gerade am Steuer.' ),
-		array( 'Zwei Seiten', 'Jeder Aspekt ist polar wie eine Münze: Er hat eine Seite und ihren Gegenpol.' ),
+		array( 'Zwei Seiten', 'Jeder Aspekt ist polar wie eine Münze. Der Gegenpol ist seine Stärke, z. B. Entschlossenheit.' ),
 		array( 'Harmonie', 'Ziel ist, beide Seiten zu erkennen, anzunehmen und zu harmonisieren.' ),
-		array( 'Angst', 'Hinter jedem Aspekt steht eine Angst. Auch der Ängstliche ist nur ein Aspekt.' ),
+		array( 'Angst', 'Jeder Aspekt tarnt eine Angst. Die Wut tarnt die Angst vor Verletzung. Auch der Ängstliche ist nur ein Aspekt.' ),
 		array( 'Urangst', 'Jede Angst beruht auf der Urangst, der Frequenz der Matrix.' ),
 		array( 'Beobachter', 'Er sieht alle Aspekte, ohne einer zu sein. Mit ihm entscheidest du frei.' ),
 		array( 'Freiheit', 'Hinter Angst und Beobachter liegt die Freiheit. Dorthin führt dieser Weg.' ),
 	);
 }
-// Gegenpol und Angst dahinter je Aspekt, für die Kachel „Die zwei Seiten“ im Reiter Jetzt (nur Aspekte mit Angaben)
+// Angst, Zweck, Gegenpol und dessen Zweck je Aspekt, für die Kachel „Die zwei Seiten“ im Reiter Jetzt (nur Aspekte mit Angaben)
 function mxbn_pf( $uid ) {
 	$o = array();
-	foreach ( mxbn_profile( $uid ) as $n => $x ) { if ( ! is_array( $x ) ) { continue; } $a = array( 'pol' => trim( (string) ( $x['pol'] ?? '' ) ), 'angst' => trim( (string) ( $x['angst'] ?? '' ) ) ); if ( '' !== $a['pol'] . $a['angst'] ) { $o[ (string) $n ] = $a; } }
+	foreach ( mxbn_profile( $uid ) as $n => $x ) { if ( ! is_array( $x ) ) { continue; } $a = array(); foreach ( array_keys( mxbn_weg_felder() ) as $k ) { $a[ $k ] = trim( (string) ( $x[ $k ] ?? '' ) ); } if ( '' !== implode( '', $a ) ) { $o[ (string) $n ] = $a; } }
 	return $o;
+}
+// Deep Dive 2: im Gespräch bestätigte Angaben ins Profil. $fest überschreibt, $leer füllt nur leere Felder, $stufe (Wort) hebt die Stufe, senkt sie aber nie. Rückgabe: true, wenn sich etwas geändert hat
+function mxbn_profil_setze( $uid, $name, $fest, $leer = array(), $stufe = '' ) {
+	$ob = mxbn_ober( $name, mxbn_map( $uid ) ); if ( '' === $ob || 'Beobachter' === $ob ) { return false; }
+	$p = mxbn_profile( $uid ); $x = isset( $p[ $ob ] ) && is_array( $p[ $ob ] ) ? $p[ $ob ] : array(); $vor = $x; $fe = mxbn_felder();
+	foreach ( (array) $fest as $k => $v ) { $v = mb_substr( trim( (string) $v ), 0, 400 ); if ( isset( $fe[ $k ] ) && '' !== $v ) { $x[ $k ] = $v; } }
+	foreach ( (array) $leer as $k => $v ) { $v = mb_substr( trim( (string) $v ), 0, 400 ); if ( isset( $fe[ $k ] ) && '' !== $v && '' === trim( (string) ( $x[ $k ] ?? '' ) ) ) { $x[ $k ] = $v; } }
+	$si = array_search( mb_strtolower( trim( (string) $stufe ) ), mxbn_stufen(), true ); if ( false !== $si && (int) $si > (int) ( $x['stufe'] ?? 0 ) ) { $x['stufe'] = (int) $si; }
+	if ( $x === $vor ) { return false; }
+	$p[ $ob ] = $x; update_user_meta( $uid, 'mxbn_p', array_slice( $p, -200, null, true ) ); return true;
 }
 // Für die KIs (Deep Dive, Alma, Auswertung): je Aspekt, wo die Person mit ihm steht, sein Gegenpol und die Angst dahinter (nur Aspekte mit Angaben)
 function mxbn_profil_zeilen( $uid, $max = 16 ) {
@@ -66,7 +100,7 @@ function mxbn_profil_zeilen( $uid, $max = 16 ) {
 	foreach ( mxbn_profile( $uid ) as $n => $x ) {
 		if ( ! is_array( $x ) ) { continue; } $t = array();
 		if ( isset( $x['stufe'] ) && isset( $st[ (int) $x['stufe'] ] ) ) { $t[] = 'Stufe ' . $st[ (int) $x['stufe'] ]; }
-		foreach ( array( 'pol' => 'Gegenpol', 'angst' => 'Angst dahinter' ) as $k => $l ) { $v = trim( (string) ( $x[ $k ] ?? '' ) ); if ( '' !== $v ) { $t[] = $l . ': ' . mb_substr( preg_replace( '/\s+/u', ' ', $v ), 0, 160 ); } }
+		foreach ( array( 'angst' => 'Angst dahinter', 'will' => 'dient dazu', 'pol' => 'Gegenpol', 'poldient' => 'Gegenpol dient dazu' ) as $k => $l ) { $v = trim( (string) ( $x[ $k ] ?? '' ) ); if ( '' !== $v ) { $t[] = $l . ': ' . mb_substr( preg_replace( '/\s+/u', ' ', $v ), 0, 160 ); } }
 		if ( $t ) { $o[] = '- ' . $n . ' | ' . implode( ' | ', $t ); }
 	}
 	return array_slice( $o, -1 * max( 1, (int) $max ) );
@@ -107,7 +141,7 @@ function mxbn_jetzt( $uid ) {
 	$start = is_array( $st ) && '' !== (string) ( $st['w'] ?? '' ) ? array( 'w' => (string) $st['w'], 'ob' => mxbn_ober( $st['w'], $map ), 'ts' => (int) ( $st['ts'] ?? 0 ), 'z' => wp_date( 'H:i', (int) ( $st['ts'] ?? 0 ) ) ) : null;
 	return array( 'start' => $start, 'e' => $e, 'rs' => $rs, 'tz' => $tz, 'lu' => array( $lm, $lg ), 'now' => time(), 'plan' => mxbn_schick_heute( $uid ), 'ue' => mxbn_uebung( $uid )['s'] );
 }
-// Übung der Woche: zehn kleine Übungen aus den Werkzeugen, jede Woche die nächste, zum Abhaken je Tag (user_meta mxbn_ue: Woche, Nummer, Tage)
+// Übung der Woche: elf kleine Übungen aus den Werkzeugen, jede Woche die nächste, zum Abhaken je Tag (user_meta mxbn_ue: Woche, Nummer, Tage)
 function mxbn_uebungen() {
 	return array(
 		array( 'Der 3-Sekunden-Stopp', 'Halte mehrmals am Tag kurz inne und frag dich: „Wer ist gerade am Steuer?“' ),
@@ -119,6 +153,7 @@ function mxbn_uebungen() {
 		array( 'Die Wechselstellen finden', 'Wähle zwei Schwellen (Arbeit, Zuhause, Telefon) und zähle nur dort deine Wechsel.' ),
 		array( 'Den Aspekt bewusst wählen', 'Überlege vor einer Situation, wer dir dort am meisten hilft, und tritt in die Rolle wie in ein Kostüm.' ),
 		array( 'Die zwei Seiten eines Aspekts', 'Nimm einen Aspekt, der dich oft steuert: Was bringt er dir, was kostet er dich?' ),
+		array( 'Zwei Seiten: Gegenpol und Angst', 'Nimm einen Aspekt, der dich oft steuert: Welche Angst tarnt er, und was ist sein Gegenpol?' ),
 		array( 'Der Abend-Rückblick', 'Drei Minuten: Wer war heute am häufigsten am Steuer? Wen wählst du morgen bewusst?' ),
 	);
 }
@@ -135,16 +170,18 @@ function mxbn_uebung_aus( $m, $heute ) {
 	$fe = mxbn_ue_felder( $i );
 	return array( 'm' => array( 'w' => $wk, 'i' => $i, 't' => $t, 'n' => $no ), 's' => array( 'i' => $i, 'titel' => $ue[ $i ][0], 'text' => $ue[ $i ][1], 'tage' => $d, 'n' => count( $t ), 'f' => $fe[0], 'asp' => $fe[1] ) );
 }
-// Notizfelder je Übung: [Felder, Aspekt wählen?]. Die zwei Seiten eines Aspekts (Nr. 9) schreiben ins Profil des Aspekts, die anderen bleiben Notiz der Woche
+// Notizfelder je Übung: [Felder, Aspekt wählen?]. Die zwei Versionen von „Die zwei Seiten eines Aspekts“ (Nr. 9 und 10) schreiben ins Profil des Aspekts, die anderen bleiben Notiz der Woche
+function mxbn_ue_ziel( $i ) { $z = array( 8 => array( 'n1' => 'will', 'n2' => 'kostet' ), 9 => array( 'n1' => 'angst', 'n2' => 'pol' ) ); return $z[ (int) $i ] ?? array(); }
 function mxbn_ue_felder( $i ) {
 	if ( 8 === (int) $i ) { return array( array( array( 'n1', 'Was bringt er dir?' ), array( 'n2', 'Was kostet er dich?' ) ), true ); }
+	if ( 9 === (int) $i ) { return array( array( array( 'n1', 'Welche Angst tarnt er?' ), array( 'n2', 'Was ist sein Gegenpol?' ) ), true ); }
 	if ( 7 === (int) $i ) { return array( array( array( 'n1', 'Wie war es?' ) ), true ); }
 	return array( array( array( 'n1', 'Was ist dir aufgefallen?' ) ), false );
 }
-function mxbn_ue_profil( $uid, $ob, $alt, $neu ) {
-	if ( '' === $ob ) { return; }
+function mxbn_ue_profil( $uid, $ob, $alt, $neu, $ziel = null ) {
+	if ( '' === $ob ) { return; } $ziel = is_array( $ziel ) && $ziel ? $ziel : array( 'n1' => 'will', 'n2' => 'kostet' );
 	$p = mxbn_profile( $uid ); $x = isset( $p[ $ob ] ) && is_array( $p[ $ob ] ) ? $p[ $ob ] : array();
-	foreach ( array( 'n1' => 'will', 'n2' => 'kostet' ) as $n => $k ) {
+	foreach ( $ziel as $n => $k ) {
 		$cur = (string) ( $x[ $k ] ?? '' ); $o = (string) ( $alt[ $n ] ?? '' ); $v = (string) ( $neu[ $n ] ?? '' );
 		if ( '' !== $o && '' !== $cur ) { $cur = trim( str_replace( $o, '', $cur ), " ·\n" ); }
 		if ( '' !== $v ) { $cur = '' === $cur ? $v : $cur . ' · ' . $v; }
@@ -285,7 +322,7 @@ add_action( 'wp_ajax_mxbn', function () {
 		$t = mxbn_text( 't', 300 ); if ( '' === $t ) { wp_send_json_error( 'Bitte schreib den Satz auf.' ); } $w = $name( 'w' ); $th = $name( 'th' ); $tx = mxbn_text( 'tx', 300 );
 		$g = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 't' => $t, 'th' => '' !== $th ? $th : 'Sonstiges', 'w' => $w, 'q' => '', 's' => '', 'n' => '', 'k' => '', 'kc' => 0 );
 		if ( '' !== $tx ) { $g['tl'] = array( array( 'd' => wp_date( 'Y-m-d' ), 'tx' => $tx ) ); }
-		$l = mxbo_liste( 'mxbo_gs' ); $l[] = $g; update_user_meta( $uid, 'mxbo_gs', array_slice( $l, -300 ) ); if ( '' !== $w && ! mxbn_ist_beob( $w ) && function_exists( 'mxbo_oa_auto' ) ) { mxbo_oa_auto( $uid, $w ); } $r['gid'] = $g['id'];
+		$l = mxbo_liste( 'mxbo_gs' ); $l[] = $g; update_user_meta( $uid, 'mxbo_gs', array_slice( $l, -1 * ( function_exists( 'mxbo_gs_max' ) ? mxbo_gs_max() : 3000 ) ) ); if ( '' !== $w && ! mxbn_ist_beob( $w ) && function_exists( 'mxbo_oa_auto' ) ) { mxbo_oa_auto( $uid, $w ); } $r['gid'] = $g['id'];
 	} elseif ( 'gsup' === $o ) { // Wahrheit prüfen: wie wahr, wie stark, neuer Satz
 		$l = mxbo_liste( 'mxbo_gs' ); $da = false;
 		foreach ( $l as $i => $x ) {
@@ -316,14 +353,14 @@ add_action( 'wp_ajax_mxbn', function () {
 		if ( 'uenext' === $o ) { $m['i'] = ( $m['i'] + 1 ) % count( mxbn_uebungen() ); $m['t'] = array(); $m['n'] = array(); }
 		else {
 			$d = (string) wp_unslash( $_POST['d'] ?? '' ); if ( ! in_array( $d, mxbn_woche_tage( mxbo_tag( time() ) ), true ) || $d > mxbo_tag( time() ) ) { wp_send_json_error(); }
-			$alt = isset( $m['n'][ $d ] ) && is_array( $m['n'][ $d ] ) ? $m['n'][ $d ] : array(); $prof = 8 === (int) $m['i'];
+			$alt = isset( $m['n'][ $d ] ) && is_array( $m['n'][ $d ] ) ? $m['n'][ $d ] : array(); $zl = mxbn_ue_ziel( $m['i'] ); $prof = (bool) $zl;
 			if ( 'aus' === (string) ( $_POST['mode'] ?? '' ) ) { // Haken zurücknehmen: Notiz und Profil-Eintrag verschwinden mit
-				$m['t'] = array_values( array_diff( $m['t'], array( $d ) ) ); unset( $m['n'][ $d ] ); if ( $prof ) { mxbn_ue_profil( $uid, (string) ( $alt['ob'] ?? '' ), $alt, array() ); }
+				$m['t'] = array_values( array_diff( $m['t'], array( $d ) ) ); unset( $m['n'][ $d ] ); if ( $prof ) { mxbn_ue_profil( $uid, (string) ( $alt['ob'] ?? '' ), $alt, array(), $zl ); }
 			} else {
 				if ( ! in_array( $d, $m['t'], true ) ) { $m['t'][] = $d; }
 				$w = $name( 'w' ); $ob = '' !== $w ? mxbn_ober( $w, mxbn_map( $uid ) ) : ''; $neu = array( 'n1' => mxbn_text( 'n1', 400 ), 'n2' => $prof ? mxbn_text( 'n2', 400 ) : '', 'ob' => $ob );
 				if ( $prof && '' === $ob && ( '' !== $neu['n1'] || '' !== $neu['n2'] ) ) { wp_send_json_error( 'Bitte tippe zuerst an, welchen Aspekt du meinst.' ); }
-				if ( $prof ) { mxbn_ue_profil( $uid, (string) ( $alt['ob'] ?? '' ), $alt, array() ); mxbn_ue_profil( $uid, $ob, array(), $neu ); }
+				if ( $prof ) { mxbn_ue_profil( $uid, (string) ( $alt['ob'] ?? '' ), $alt, array(), $zl ); mxbn_ue_profil( $uid, $ob, array(), $neu, $zl ); }
 				if ( '' !== $neu['n1'] || '' !== $neu['n2'] || '' !== $ob ) { $m['n'][ $d ] = $neu; } else { unset( $m['n'][ $d ] ); }
 			}
 		}
@@ -341,7 +378,7 @@ function mxbn_html() {
 	list( $top, $rest ) = mxbn_aspekte( $uid ); $sit = array();
 	if ( function_exists( 'mxbo_sit_gruppen' ) ) { foreach ( (array) mxbo_sit_gruppen() as $n => $g ) { $sit[] = array( (string) $n, array_values( (array) ( $g[1] ?? array() ) ) ); } }
 	$cfg = array( 'n' => wp_create_nonce( 'mxbn' ), 'u' => admin_url( 'admin-ajax.php' ), 'j' => mxbn_jetzt( $uid ), 'top' => $top, 'rest' => $rest, 'std' => array_values( (array) mxbo_aspekte() ), 'sit' => $sit,
-		'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(), 'stufen' => mxbn_stufen(), 'stx' => mxbn_stufen_text(), 'lu' => mxbn_luecken(), 'felder' => mxbn_felder(), 'wegf' => mxbn_weg_felder(), 'pf' => (object) mxbn_pf( $uid ), 'bild' => mxbn_bild(), 'bildneu' => get_user_meta( $uid, 'mxbn_bild', true ) ? 0 : 1, 'themen' => function_exists( 'mxbo_glaub_themen' ) ? array_values( (array) mxbo_glaub_themen() ) : array(),
+		'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(), 'stufen' => mxbn_stufen(), 'stx' => mxbn_stufen_text(), 'lu' => mxbn_luecken(), 'felder' => mxbn_felder(), 'wegf' => mxbn_weg_felder(), 'pf' => (object) mxbn_pf( $uid ), 'vor' => mxbn_vorschlaege(), 'bild' => mxbn_bild(), 'bildneu' => get_user_meta( $uid, 'mxbn_bild', true ) ? 0 : 1, 'themen' => function_exists( 'mxbo_glaub_themen' ) ? array_values( (array) mxbo_glaub_themen() ) : array(),
 		'gef' => function_exists( 'mxbo_fuehr_gef' ) ? array_values( (array) mxbo_fuehr_gef() ) : array(), 'sits' => mxbn_situationen(), 'erg' => mxbn_ergebnisse(), 'trigok' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'tzok' => function_exists( 'mxtr_zeichen_aendern' ) ? 1 : 0,
 		'alt' => mxbn_url( array( 'alt' => 1 ) ), 'dd' => function_exists( 'mxdk_ok' ) && mxdk_ok() ? 1 : 0 );
 	return mxbn_css() . '<div class="mxbn" id="mxbn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxbn-kopf"><h2>🎭 Beobachter</h2><a class="mxbn-buch" href="' . esc_url( mxbn_url( array( 'alt' => 1, 'tab' => 'wissen' ) ) ) . '" aria-label="Wissen">📖</a></div>'
@@ -353,7 +390,7 @@ function mxbn_html() {
 function mxbn_alt_leiste() { return '<p class="mxci-zur" style="margin:0 0 10px"><a href="' . esc_url( mxbn_url() ) . '" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0;font-weight:700;font-size:14px;text-decoration:none">‹ Beobachter</a></p>'; }
 
 // Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
-function mxbn_klicks() { return array( 'mxbn-ak', 'mxbn-akm', 'mxbn-aw', 'mxbn-dd', 'mxbn-ar', 'mxbn-bildk', 'mxbn-buch', 'mxbn-chip', 'mxbn-fc', 'mxbn-gh', 'mxbn-hk', 'mxbn-kk', 'mxbn-kl', 'mxbn-kn', 'mxbn-lk', 'mxbn-mehr', 'mxbn-opt', 'mxbn-pr', 'mxbn-rot', 'mxbn-sw', 'mxbn-ut', 'mxbn-weg', 'mxbn-zs', 'mxbn-x', 'mxbn-z' ); }
+function mxbn_klicks() { return array( 'mxbn-ak', 'mxbn-akm', 'mxbn-aw', 'mxbn-dd', 'mxbn-ar', 'mxbn-bildk', 'mxbn-buch', 'mxbn-chip', 'mxbn-fc', 'mxbn-gh', 'mxbn-hk', 'mxbn-kk', 'mxbn-kl', 'mxbn-kn', 'mxbn-lk', 'mxbn-mehr', 'mxbn-opt', 'mxbn-pr', 'mxbn-rot', 'mxbn-sw', 'mxbn-ut', 'mxbn-vb', 'mxbn-weg', 'mxbn-zs', 'mxbn-x', 'mxbn-z' ); }
 function mxbn_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
@@ -384,7 +421,7 @@ function mxbn_css() {
 .mxbn-ak.on i{border-color:#7c4dff;background:#7c4dff;color:#fff;box-shadow:0 0 0 3px rgba(124,77,255,.3)}.mxbn-ak.beob i{border-color:#1a9a4a;background:#e3f6ea}.mxbn-ak.beob.on i{background:#1a9a4a;box-shadow:0 0 0 3px rgba(26,154,74,.3)}.mxbn-akm i{border-style:dashed;color:#6a6585}
 .mxbn-alle{margin:14px 0 0;padding:12px;border-radius:16px;background:#f6f4fd;border:1px solid #e3ddf7}
 .mxbn-ch{display:flex;flex-wrap:wrap;gap:8px}
-.mxbn .mxbn-chip,.mxbn-sh .mxbn-chip{min-height:42px;padding:0 14px;border-radius:999px;border:2px solid #cdbfff;background:#fff;color:#14112b;font-size:14.5px;font-weight:700;cursor:pointer}
+.mxbn .mxbn-chip,.mxbn-sh .mxbn-chip{width:auto!important;max-width:100%;min-height:42px;padding:0 14px;border-radius:999px;border:2px solid #cdbfff;background:#fff;color:#14112b;font-size:14.5px;font-weight:700;cursor:pointer}
 .mxbn .mxbn-chip.on,.mxbn-sh .mxbn-chip.on{background:#7c4dff;border-color:#7c4dff;color:#fff}.mxbn .mxbn-mehr,.mxbn-sh .mxbn-mehr{border-style:dashed;color:#6a6585}
 .mxbn-ez{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 0}
 .mxbn .mxbn-in,.mxbn-sh .mxbn-in,.mxbn-sh .mxbn-ta{display:block;width:100%;max-width:none;margin:0;padding:12px;border:2px solid #cdbfff;border-radius:14px;background:#fff;color:#14112b;font:inherit;font-size:16px;line-height:1.4;box-shadow:none}.mxbn .mxbn-in,.mxbn-sh .mxbn-in{min-height:46px;padding:0 12px}.mxbn-sh .mxbn-ta{min-height:92px;resize:vertical}
@@ -425,7 +462,7 @@ html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 .mxbn-un{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#f3efff}.mxbn-un p{margin:0 0 4px;font-size:13.5px;line-height:1.35;color:#3b3660}.mxbn-un b{color:#2a1670}
 .mxbn-u7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mxbn .mxbn-ut{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0;border:0;background:transparent;color:#6a6585;font-size:11.5px;font-weight:700;cursor:pointer}
 .mxbn-ut i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;max-width:100%;border-radius:50%;border:2px solid #cdbfff;background:#fff;font-style:normal;font-size:13px;font-weight:800;color:#4b2fd0}.mxbn-ut.on i{border-color:#1a9a4a;background:#1a9a4a;color:#fff}.mxbn-ut.h i{box-shadow:0 0 0 3px rgba(124,77,255,.25)}.mxbn .mxbn-ut:disabled{opacity:.45;cursor:default}
-.mxbn .mxbn-kl{margin:12px 0 0;padding:0;border:0;background:transparent;color:#4b2fd0;font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer}
+.mxbn .mxbn-kl,.mxbn-sh .mxbn-kl{width:auto!important;min-height:0;margin:12px 0 0;padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none;color:#4b2fd0!important;font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer}.mxbn-sh .mxbn-sel{display:block;width:100%;max-width:none;min-height:48px;margin:0;padding:0 12px;border:2px solid #cdbfff;border-radius:14px;background-color:#fff;color:#14112b;font:inherit;font-size:16px;font-weight:700;box-shadow:none}.mxbn-sh .mxbn-sel:focus{outline:0;border-color:#7c4dff}.mxbn-sh .mxbn-vb{display:block;width:100%!important;min-height:44px;margin:10px 0 0;padding:6px 12px;border-radius:14px;border:2px solid #0a7ea4;background:#eaf6fb!important;color:#075a75!important;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:none}.mxbn-sh .mxbn-ta.k{min-height:58px}
 .mxbn-sh .mxbn-lk{display:block;margin:12px 0 0;text-align:center;font-size:13.5px;font-weight:700;color:#4b2fd0}.mxbn-g2+.mxbn-g2{margin-top:10px}.mxbn .mxbn-hero{margin:0 0 10px}.mxbn .mxbn-hk{min-height:104px;justify-content:center;gap:3px;border:2px solid var(--hc);background:#fff;background:color-mix(in srgb,var(--hc) 12%,#fff);border-top-width:8px}.mxbn .mxbn-hk b{font-size:19px;line-height:1.2}.mxbn .mxbn-hk small{font-size:12.5px;font-weight:700;color:#4a4270}.mxbn .mxbn-hk small.mxbn-hs{color:var(--hc);filter:brightness(.7)}.mxbn .mxbn-hk.ha{--hc:#7c4dff}.mxbn .mxbn-hk.ha.beob{--hc:#2e9e5b}.mxbn .mxbn-hk.hr{--hc:#0e9aa7}.mxbn .mxbn-k3{margin:0 0 12px}.mxbn a.mxbn-dd{position:relative;display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:16px 56px 16px 16px;border-radius:18px;border:2px solid #b8860b;background:linear-gradient(135deg,#fff0b8,#f0c862)!important;color:#2a1670!important;text-decoration:none!important;box-shadow:0 4px 14px rgba(184,134,11,.35)}.mxbn-dd b{font-size:17px;font-weight:800;line-height:1.2;color:#2a1670}.mxbn .mxbn-dd small{font-size:12.5px;font-weight:800;color:#6a4a00!important}.mxbn-dd:after{content:"›";position:absolute;right:14px;top:50%;translate:0 -50%;width:34px;height:34px;border-radius:50%;background:#2a1670;color:#f3d27a;font-size:26px;font-weight:800;line-height:32px;text-align:center}
 .mxbn .mxbn-kn.mxbn-aw{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:10px 0 0;padding:16px 56px 16px 16px;border-radius:18px;border:2px solid #f0c862!important;background:linear-gradient(135deg,#2a1670,#5b34d1)!important;color:#fff!important;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(42,22,112,.35)}.mxbn-aw b{font-size:17px;font-weight:800;line-height:1.2;color:#fff}.mxbn .mxbn-aw small{font-size:12.5px;font-weight:700;color:#f3d27a!important}.mxbn-aw:after{content:"›";position:absolute;right:14px;top:50%;translate:0 -50%;width:34px;height:34px;border-radius:50%;background:#f0c862;color:#2a1670;font-size:26px;font-weight:800;line-height:32px;text-align:center}
 .mxbn .mxbn-kk{min-height:56px;padding:8px 6px 8px 10px;font-size:12px;letter-spacing:-.2px;gap:1px;border-radius:14px;overflow:hidden}.mxbn-kk{overflow-wrap:normal;hyphens:manual}.mxbn .mxbn-kk small{font-size:11.5px}
@@ -554,20 +591,22 @@ function mxbn_js() {
   bd.appendChild(el("p","mxbn-lb","Dein Weg mit jedem Aspekt"));(C.stufen||[]).forEach(function(s,i){var z=el("div","mxbn-bs"),n=el("span","",s);n.style.background=SF[i]||SF[0];z.appendChild(n);z.appendChild(document.createTextNode((C.stx||[])[i]||""));bd.appendChild(z)});
   var zuB=btn("mxbn-pr","Verstanden");zuB.onclick=B.zu;B.fu.appendChild(zuB);if(C.bildneu){C.bildneu=0;post({o:"bild"},function(){})}};
  // Die zwei Seiten eines Aspekts und die Angst dahinter: immer direkt eintragbar (Kachel im Reiter Jetzt), landet im Profil des Aspekts
- var seiten=function(vor){var B=blatt("⚖️ Die zwei Seiten","und die Angst dahinter"),bd=B.bd,sel=vor||"",pf=C.pf||{},er=el("p","mxbn-je","");er.hidden=true;B.fu.className="mxbn-sf";
-  bd.appendChild(el("p","mxbn-info","Jeder Aspekt hat zwei Seiten wie eine Münze. Hinter beiden steht eine Angst."));
-  bd.appendChild(el("p","mxbn-lb","Welcher Aspekt?"));var ch=el("div","mxbn-ch"),li=(C.std||[]).slice();if(sel&&li.indexOf(sel)<0)li.unshift(sel);
-  var mz=el("div","mxbn-mz"),m1=el("div",""),m2=el("div","pol"),t1=el("textarea","mxbn-ta"),t2=el("textarea","mxbn-ta");
-  var zeig=function(){m1.innerHTML="";m2.innerHTML="";m1.appendChild(el("small","","Die eine Seite"));m1.appendChild(document.createTextNode(sel?ikon(sel)+" "+kurz(sel):"Aspekt wählen"));m2.appendChild(el("small","","Der Gegenpol"));m2.appendChild(document.createTextNode(t1.value.trim()||"?"))};
-  var fuell=function(){var x=pf[sel]||{};t1.value=x.pol||"";t2.value=x.angst||"";zeig()};
-  li.forEach(function(x){var b=btn("mxbn-chip"+(x===sel?" on":""),kurz(x));b.onclick=function(){sel=x;alle(ch,".mxbn-chip",function(y){y.classList.toggle("on",y===b)});er.hidden=true;fuell()};ch.appendChild(b)});bd.appendChild(ch);
-  mz.appendChild(m1);mz.appendChild(el("span","","⇄"));mz.appendChild(m2);bd.appendChild(mz);
-  bd.appendChild(el("p","mxbn-lb",(C.felder||{}).pol||"Der Gegenpol"));t1.rows=2;t1.style.minHeight="64px";t1.maxLength=400;t1.placeholder=(C.wegf||{}).pol||"";t1.oninput=zeig;bd.appendChild(t1);
-  bd.appendChild(el("p","mxbn-lb",(C.felder||{}).angst||"Die Angst dahinter"));t2.rows=2;t2.style.minHeight="64px";t2.maxLength=400;t2.placeholder=(C.wegf||{}).angst||"";bd.appendChild(t2);bd.appendChild(er);
-  var bl=btn("mxbn-kl","Das große Bild ›");bl.style.marginTop="10px";bl.onclick=function(){B.zu();bild()};bd.appendChild(bl);
+ var seiten=function(vor){var B=blatt("⚖️ Die zwei Seiten","und die Angst dahinter"),bd=B.bd,sel=vor||"",pf=C.pf||{},VO=C.vor||{},WF=C.wegf||{},FK=Object.keys(WF),fe={},er=el("p","mxbn-je","");er.hidden=true;B.fu.className="mxbn-sf";
+  bd.appendChild(el("p","mxbn-info","Jeder Aspekt tarnt eine Angst und dient dir damit. Sein Gegenpol ist seine Stärke."));
+  var li=(C.std||[]).slice();Object.keys(pf).forEach(function(x){if(li.indexOf(x)<0)li.push(x)});if(sel&&li.indexOf(sel)<0)li.unshift(sel);
+  var sl=el("select","mxbn-sel"),o0=el("option","","Aspekt wählen …");o0.value="";sl.appendChild(o0);sl.setAttribute("aria-label","Aspekt wählen");
+  li.forEach(function(x){var o=el("option","",ikon(x)+" "+nm(x));o.value=x;if(x===sel)o.selected=true;sl.appendChild(o)});bd.appendChild(sl);
+  var mz=el("div","mxbn-mz"),m1=el("div",""),m2=el("div","pol"),vb=btn("mxbn-vb","💡 Vorschläge übernehmen");
+  var zeig=function(){m1.innerHTML="";m2.innerHTML="";m1.appendChild(el("small","","Die eine Seite"));m1.appendChild(document.createTextNode(sel?ikon(sel)+" "+kurz(sel):"?"));m2.appendChild(el("small","","Der Gegenpol"));m2.appendChild(document.createTextNode((fe.pol&&fe.pol.value.trim())||"?"))};
+  var fuell=function(){var x=pf[sel]||{},v=VO[sel]||null;FK.forEach(function(k){fe[k].value=x[k]||"";fe[k].placeholder=v&&v[k]?"Vorschlag: "+v[k]:WF[k]});vb.hidden=!v;zeig()};
+  mz.appendChild(m1);mz.appendChild(el("span","","⇄"));mz.appendChild(m2);bd.appendChild(mz);bd.appendChild(vb);
+  FK.forEach(function(k){bd.appendChild(el("p","mxbn-lb",(C.felder||{})[k]||k));var t=el("textarea","mxbn-ta k");t.rows=2;t.maxLength=400;if(k==="pol")t.oninput=zeig;fe[k]=t;bd.appendChild(t)});bd.appendChild(er);
+  sl.onchange=function(){sel=sl.value;er.hidden=true;fuell()};
+  vb.onclick=function(){var v=VO[sel];if(!v)return;FK.forEach(function(k){if(!fe[k].value.trim()&&v[k])fe[k].value=v[k]});zeig()};
+  var bl=btn("mxbn-kl","Das große Bild ›");bl.onclick=function(){B.zu();bild()};bd.appendChild(bl);
   var ab=btn("mxbn-gh","Abbrechen"),ok=btn("mxbn-pr","Speichern");ab.onclick=B.zu;B.fu.appendChild(ab);B.fu.appendChild(ok);
-  ok.onclick=function(){if(!sel){er.textContent="Bitte tippe zuerst den Aspekt an.";er.hidden=false;return}var a=t1.value.trim(),b=t2.value.trim();ok.disabled=true;
-   sav({o:"psave",name:sel,pol:a,angst:b},function(f,d){ok.disabled=false;if(f){er.textContent=f;er.hidden=false;return}if(a||b)pf[sel]={pol:a,angst:b};else delete pf[sel];C.pf=pf;if(d&&d.rad)RAD=d.rad;B.zu();zeichne()})};
+  ok.onclick=function(){if(!sel){er.textContent="Bitte wähle zuerst den Aspekt aus.";er.hidden=false;return}var q={o:"psave",name:sel},x={},voll=false;FK.forEach(function(k){x[k]=fe[k].value.trim();q[k]=x[k];if(x[k])voll=true});ok.disabled=true;
+   sav(q,function(f,d){ok.disabled=false;if(f){er.textContent=f;er.hidden=false;return}if(voll)pf[sel]=x;else delete pf[sel];C.pf=pf;if(d&&d.rad)RAD=d.rad;B.zu();zeichne()})};
   fuell()};
 
  // Profil eines Aspekts
@@ -582,10 +621,10 @@ function mxbn_js() {
    if(wann.length){bd.appendChild(el("p","mxbn-lb","Wann taucht er auf?"));bd.appendChild(el("p","mxbn-pz",wann.join(" · ")))}
    if(p.unter&&p.unter.length){bd.appendChild(el("p","mxbn-lb","Deine Namen für ihn"));bd.appendChild(el("p","mxbn-pz",p.unter.join(", ")))}
    var fe={},wf=C.wegf||{},wk=el("div","mxbn-wegk"),fld=function(k,zu,ph){var t=el("textarea","mxbn-ta");t.rows=2;t.style.minHeight="64px";t.style.marginBottom="8px";t.maxLength=400;t.placeholder=ph||C.felder[k];t.value=(p.f||{})[k]||"";fe[k]=t;zu.appendChild(t)};
-   Object.keys(wf).forEach(function(k){if(!C.felder[k])return;wk.appendChild(el("p","mxbn-lb",C.felder[k]));fld(k,wk,wf[k])});if(wk.firstChild)bd.appendChild(wk);
+   var vo=(C.vor||{})[name]||null;Object.keys(wf).forEach(function(k){if(!C.felder[k])return;wk.appendChild(el("p","mxbn-lb",C.felder[k]));fld(k,wk,vo&&vo[k]?"Vorschlag: "+vo[k]:wf[k])});if(wk.firstChild)bd.appendChild(wk);
    bd.appendChild(el("p","mxbn-lb","Steckbrief (freiwillig)"));
    Object.keys(C.felder||{}).forEach(function(k){if(!wf[k])fld(k,bd)});
-   var sb=btn("mxbn-pr","Speichern");sb.style.width="100%";sb.onclick=function(){var q={o:"psave",name:name};Object.keys(fe).forEach(function(k){q[k]=fe[k].value.trim()});sb.disabled=true;sav(q,function(f){sb.disabled=false;if(f)return;var pf=C.pf||{};if(q.pol||q.angst)pf[name]={pol:q.pol||"",angst:q.angst||""};else delete pf[name];C.pf=pf})};bd.appendChild(sb);
+   var sb=btn("mxbn-pr","Speichern");sb.style.width="100%";sb.onclick=function(){var q={o:"psave",name:name};Object.keys(fe).forEach(function(k){q[k]=fe[k].value.trim()});sb.disabled=true;sav(q,function(f){sb.disabled=false;if(f)return;var pf=C.pf||{},x={},voll=false;Object.keys(wf).forEach(function(k){x[k]=q[k]||"";if(x[k])voll=true});if(voll)pf[name]=x;else delete pf[name];C.pf=pf})};bd.appendChild(sb);
    if(p.trig&&p.trig.length){bd.appendChild(el("p","mxbn-lb","Letzte Trigger"));p.trig.forEach(function(t){var z=el("p","mxbn-pz");z.appendChild(el("small","",t.d+(t.st?" · Stärke "+t.st:"")));z.appendChild(document.createTextNode(t.was||"ohne Text"));bd.appendChild(z)})}
    if(p.gs&&p.gs.length){bd.appendChild(el("p","mxbn-lb","Glaubenssätze"));p.gs.forEach(function(g){var z=el("p","mxbn-pz");z.appendChild(document.createTextNode("„"+g.t+"“"));if(g.n)z.appendChild(el("em","","Neu: "+g.n));bd.appendChild(z)})}
    if(p.gesp&&p.gesp.length){bd.appendChild(el("p","mxbn-lb","Gespräche mit ihm"));p.gesp.forEach(function(g){var z=el("p","mxbn-pz");z.appendChild(el("small","",g.d));z.appendChild(document.createTextNode(g.was||"Gespräch"));bd.appendChild(z)})}
@@ -614,10 +653,10 @@ function mxbn_js() {
   var k3=el("div","mxbn-g3 mxbn-k3"),trn0=e.filter(function(x){return x.tr}).length,pl0=(J.plan||[]).length;
   [["✨ Traumzeichen",J.tz?J.tz+" heute":"+ notieren",function(){sprung("t")},1],["⚡ Trigger",trn0?trn0+" heute":"+ festhalten",triggerNeu,C.trigok],["🎯 Bewusst wählen",pl0?pl0+" heute":"+ wählen",schicken,1]].forEach(function(q){if(!q[3])return;var b=btn("mxbn-kn mxbn-kk","");b.appendChild(document.createTextNode(q[0]));b.appendChild(el("small","",q[1]));b.onclick=q[2];k3.appendChild(b)});
   if(k3.children.length<3)k3.style.gridTemplateColumns="repeat("+k3.children.length+",minmax(0,1fr))";P.appendChild(k3);
-  var aw=btn("mxbn-kn mxbn-aw","");aw.appendChild(el("small","","🧭 Aspektarbeit"));aw.appendChild(el("b","","Aspekte erkennen, verstehen, führen"));aw.appendChild(el("small","mxbn-hs","Profil · Glaubenssätze · Gespräch · Deep Dive ›"));
+  var aw=btn("mxbn-kn mxbn-aw","");aw.appendChild(el("small","","🧭 Aspektarbeit"));aw.appendChild(el("b","","Aspekte erkennen, verstehen, führen"));aw.appendChild(el("small","mxbn-hs","Profil · Glaubenssätze · Gespräch · Deep Dive 1 bis 3 ›"));
   aw.onclick=function(){tab="rad";alle(W,".mxbn-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")==="rad")});zeichne()};var awz=el("div","mxbn-awz");awz.appendChild(aw);P.appendChild(awz);
   var zn=am&&!beob(am.w)?(am.ob||am.w):"",zp=zn?(C.pf||{})[zn]:null,zs=btn("mxbn-kn mxbn-zs","");zs.appendChild(el("small","","⚖️ Die zwei Seiten"));zs.appendChild(el("b","",(zn?kurz(zn)+": ":"")+"Gegenpol und Angst dahinter"));
-  zs.appendChild(el("small","mxbn-hs",zp?[zp.pol,zp.angst].filter(function(v){return !!v}).join(" · "):"+ direkt eintragen"));zs.onclick=function(){seiten(zn)};awz.appendChild(zs);
+  zs.appendChild(el("small","mxbn-hs",zp&&(zp.pol||zp.angst)?[zp.angst,zp.pol].filter(function(v){return !!v}).join(" ⇄ "):"+ direkt eintragen"));zs.onclick=function(){seiten(zn)};awz.appendChild(zs);
   if(nach){var ne=null;e.forEach(function(x){if(x.id===nach)ne=x});if(ne){var nk=el("div","mxbn-nach");nk.appendChild(el("p","ok","✓ Gezählt: "+nm(ne.w)+" · "+ne.z+" Uhr"));
     if(!ne.bl){nk.appendChild(el("p","mxbn-frage","Wann hast du es bemerkt?"));nk.appendChild(luecke(ne,zeichne))}
     var md=btn("mxbn-gh","Mehr dazu");md.style.cssText="margin-top:10px;width:100%";md.onclick=function(){detail(ne)};nk.appendChild(md);P.appendChild(nk)}}
@@ -662,7 +701,7 @@ function mxbn_js() {
   l.forEach(function(x){var b=btn("mxbn-ar",""),m=el("span",""),t=[];b.appendChild(el("i","",ikon(x.name)));m.appendChild(el("b","",x.name));if(x.n)t.push(x.n+" Mal am Steuer");if(x.trig)t.push(x.trig+" Trigger");if(x.gs)t.push(x.gs+(x.gs===1?" Glaubenssatz":" Glaubenssätze"));if(x.gesp)t.push(x.gesp+(x.gesp===1?" Gespräch":" Gespräche"));
    m.appendChild(el("small","",(x.extra?"Eigener Aspekt, nicht im Rad · ":"")+(t.join(" · ")||"noch nicht eingetragen")));b.appendChild(m);var sf=el("span","mxbn-stf",(C.stufen||[])[x.stufe]||"");sf.style.background=SF[x.stufe]||SF[0];b.appendChild(sf);b.onclick=function(){profil(x.name)};if(!t.length&&!radAlle){b.hidden=true;leer++}ls.appendChild(b)});
   if(leer){var mb=btn("mxbn-gh",leer===1?"1 weiteren Aspekt zeigen":leer+" weitere Aspekte zeigen");mb.onclick=function(){radAlle=true;zeichne()};ls.appendChild(mb)}
-  var rw=el("div","mxbn-rw");if(C.dd){var dd=el("a","mxbn-dd");dd.href=C.alt+"&tab=durchlauf";dd.appendChild(el("small","","🧭 Deep Dive"));dd.appendChild(el("b","","Das geführte Gespräch mit deinen Aspekten"));dd.appendChild(el("small","mxbn-ddt","Tiefer verstehen, was er will und braucht"));rw.appendChild(dd)}
+  var rw=el("div","mxbn-rw");if(C.dd){var dd=el("a","mxbn-dd");dd.href=C.alt+"&tab=durchlauf";dd.appendChild(el("small","","🧭 Deep Dive"));dd.appendChild(el("b","","Drei geführte Gespräche in die Tiefe"));["1 · Trigger verarbeiten","2 · Die zwei Seiten und die Angst dahinter","3 · Alle Glaubenssätze finden"].forEach(function(t){dd.appendChild(el("small","mxbn-ddt",t))});rw.appendChild(dd)}
   lk.classList.add("mxbn-rl");k.classList.add("mxbn-rk");lk.appendChild(ls);rw.appendChild(lk);rw.appendChild(k);P.appendChild(rw)};
 
  // Reiter „Mein Weg“

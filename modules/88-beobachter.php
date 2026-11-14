@@ -746,6 +746,8 @@ add_action( 'wp_ajax_mxbo_teilen', function () {
 // ---------------------------------------------------------------------------
 // Glaubenssätze sammeln und Aspekten zuordnen; Versöhnung und Führung (nur für dich)
 // ---------------------------------------------------------------------------
+// So viele Glaubenssätze werden je Person aufgehoben (Deep Dive 3 arbeitet sehr viele heraus)
+function mxbo_gs_max() { return 3000; }
 function mxbo_liste( $key ) { $n = get_user_meta( get_current_user_id(), $key, true ); return is_array( $n ) ? $n : array(); }
 function mxbo_kurz( $t, $n ) { return function_exists( 'mb_substr' ) ? mb_substr( (string) $t, 0, $n ) : substr( (string) $t, 0, $n ); }
 function mxbo_glaub_quellen() { return array( 'Eltern oder Familie', 'Schule oder Lehrer', 'Gesellschaft oder Medien', 'Eigene Erfahrung', 'Beziehung oder Partner', 'Religion oder Glaube', 'Weiß ich nicht' ); }
@@ -759,6 +761,8 @@ function mxbo_glaub_tl( $x ) {
 function mxbo_glaub_eintrag( $x, $zeige, $grp = '' ) {
 	$t = (string) ( $x['th'] ?? '' ); $w = (string) ( $x['w'] ?? '' );
 	$ob = '' !== $w ? mxbo_ober( $w, (array) get_user_meta( (int) get_current_user_id(), 'mxoa_map', true ) ) : ''; $obz = ( '' !== $ob && $ob !== $w && 'th' === $zeige ) ? '<small>→ Oberaspekt: <b>' . esc_html( $ob ) . '</b></small><br>' : '';
+	static $gt = null; if ( null === $gt ) { $gt = array(); foreach ( mxbo_liste( 'mxbo_gs' ) as $y ) { if ( is_array( $y ) && ! empty( $y['id'] ) ) { $gt[ (string) $y['id'] ] = (string) ( $y['t'] ?? '' ); } } }
+	$og = (string) ( $x['ob'] ?? '' ); if ( '' !== $og && ! empty( $gt[ $og ] ) ) { $obz .= '<small>↳ gehört zu: <b>„' . esc_html( mxbo_kurz( $gt[ $og ], 90 ) ) . '“</b></small><br>'; }
 	$kopf = $obz . ( 'th' === $zeige ? ( '' !== $w ? '<b>' . esc_html( $w ) . ':</b> ' : '' ) : ( ( '' !== $grp && '' !== $w && $w !== $grp ? '<small>Unteraspekt: <b>' . esc_html( $w ) . '</b></small><br>' : '' ) . ( '' !== $t ? '<small>Thema: ' . esc_html( $t ) . '</small><br>' : '' ) ) );
 	$zu = '';
 	if ( '' === $t ) {
@@ -906,7 +910,7 @@ foreach ( array( 'gadd', 'gdel', 'gth', 'vadd', 'vdel' ) as $mxbo_a ) {
 			$t = $T( 't', 300 ); if ( '' === $t ) { wp_send_json_error( 'Bitte schreibe zuerst den Glaubenssatz auf.' ); }
 			$th = $T( 'th', 200 ); if ( '' === $th ) { wp_send_json_error( 'Bitte wähle ein Thema aus oder trag ein eigenes ein.' ); }
 			$l = mxbo_liste( 'mxbo_gs' ); $l[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 't' => $t, 'th' => $th, 'w' => $T( 'w', 200 ), 'q' => $T( 'q', 200 ), 's' => in_array( $T( 's', 1 ), array( '1', '2', '3', '4', '5' ), true ) ? $T( 's', 1 ) : '', 'n' => $T( 'neu', 300 ), 'k' => $T( 'ki', 300 ), 'kc' => (int) get_transient( 'mxbo_gkn_' . $uid . '_' . md5( mb_strtolower( $T( 't', 300 ) ) ) ) );
-			update_user_meta( $uid, 'mxbo_gs', array_slice( $l, -300 ) );
+			update_user_meta( $uid, 'mxbo_gs', array_slice( $l, -1 * mxbo_gs_max() ) );
 			$gw = $T( 'w', 200 ); if ( '' !== $gw ) { mxbo_oa_auto( $uid, $gw ); }
 			wp_send_json_success( array( 'html' => mxbo_glaub_html( $uid ) ) );
 		}
