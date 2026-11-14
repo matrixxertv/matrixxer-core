@@ -109,10 +109,10 @@ function mxmr_intention_zuletzt( $uid ) {
 // Stand von heute: was ist schon da (auch wenn es an anderer Stelle eingetragen wurde)
 function mxmr_stand( $uid ) {
 	$tag = mxmr_tag(); $m = mxmr_meta( $uid )[ $tag ] ?? array(); $m = is_array( $m ) ? $m : array();
-	$sid = (int) ( $m['sid'] ?? 0 ); $sl = is_array( $m['sl'] ?? null ) ? $m['sl'] : array(); $n = 0; $nichts = false; $tx = ''; $art = 'traum'; $meins = false; $rows = mxmr_naechte( $uid, $tag );
+	$sid = (int) ( $m['sid'] ?? 0 ); $sl = is_array( $m['sl'] ?? null ) ? $m['sl'] : array(); $n = 0; $nichts = false; $tx = ''; $ti = ''; $art = 'traum'; $meins = false; $rows = mxmr_naechte( $uid, $tag );
 	foreach ( $rows as $r ) {
 		if ( 'nichts' === $r->art ) { $nichts = true; } else { $n++; }
-		if ( $sid && (int) $r->id === $sid ) { $meins = true; if ( 'nichts' !== $r->art ) { $tx = (string) $r->text; $art = (string) $r->art; } }
+		if ( $sid && (int) $r->id === $sid ) { $meins = true; if ( 'nichts' !== $r->art ) { $tx = (string) $r->text; $art = (string) $r->art; $ti = (string) ( mxmr_eindruck( $r->eindruck )['titel'] ?? '' ); } }
 		$e = mxmr_eindruck( $r->eindruck );
 		foreach ( array( 'dauer', 'erholt' ) as $k ) { if ( empty( $sl[ $k ] ) && ! empty( $e[ 'sl_' . $k ] ) ) { $sl[ $k ] = (string) $e[ 'sl_' . $k ]; } }
 	}
@@ -121,7 +121,7 @@ function mxmr_stand( $uid ) {
 	$st = 0; if ( function_exists( 'mxtg_daten' ) ) { $g = mxtg_daten( $uid ); $st = (int) ( $g[ $tag ]['c']['morgen']['s'] ?? 0 ); }
 	$as = function_exists( 'mxbo_start_heute' ) ? mxbo_start_heute( $uid ) : null; $in = mxmr_intention( $uid );
 	$o = array(
-		'traum' => array( 'da' => (bool) $rows, 'n' => $n, 'nichts' => $nichts, 'sid' => $meins ? $sid : 0, 'text' => $tx, 'art' => isset( mxmr_traum_arten()[ $art ] ) ? $art : 'traum' ),
+		'traum' => array( 'da' => (bool) $rows, 'n' => $n, 'nichts' => $nichts, 'sid' => $meins ? $sid : 0, 'text' => $tx, 'titel' => $ti, 'art' => isset( mxmr_traum_arten()[ $art ] ) ? $art : 'traum' ),
 		'schlaf' => array( 'dauer' => isset( mxmr_dauer()[ (string) ( $sl['dauer'] ?? '' ) ] ) ? (string) $sl['dauer'] : '', 'erholt' => max( 0, min( 5, (int) ( $sl['erholt'] ?? 0 ) ) ) ),
 		'stimmung' => array( 'st' => $st, 'en' => (int) ( $f['en_morgen'] ?? 0 ), 'gf' => array_values( array_map( 'strval', (array) ( $f['gf_morgen'] ?? array() ) ) ) ),
 		'aspekt' => array( 'w' => is_array( $as ) ? (string) ( $as['w'] ?? '' ) : '' ),
@@ -190,11 +190,19 @@ function mxmr_seq_neu( $uid, $tag, $d ) {
 	global $wpdb; mxtr_seq_add( $uid, $tag, $d );
 	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND tag=%s AND wann='nacht'", $uid, $tag ) );
 }
+// Überschrift des Traums dieser Runde (steht im Eindruck des Eintrags, wie im Nachtlabor)
+function mxmr_titel_setzen( $uid, $tag, $ti ) {
+	global $wpdb; $t = mxtr_t( 'seq' ); $m = mxmr_meta( $uid )[ $tag ] ?? array(); $sid = (int) ( $m['sid'] ?? 0 ); if ( ! $sid ) { return; }
+	$r = $wpdb->get_row( $wpdb->prepare( "SELECT id, eindruck FROM $t WHERE id=%d AND user_id=%d AND tag=%s", $sid, $uid, $tag ) ); if ( ! $r ) { return; }
+	$e = mxmr_eindruck( $r->eindruck ); $e0 = $e; if ( '' !== $ti ) { $e['titel'] = $ti; } else { unset( $e['titel'] ); }
+	if ( $e !== $e0 ) { $wpdb->update( $t, array( 'eindruck' => wp_json_encode( $e, JSON_UNESCAPED_UNICODE ) ), array( 'id' => $sid ) ); if ( function_exists( 'mxtr_seq_sync' ) ) { mxtr_seq_sync( $uid, $tag ); } }
+}
 function mxmr_save_traum( $uid, $tag ) {
 	if ( ! function_exists( 'mxtr_seq_add' ) || ! function_exists( 'mxtr_t' ) || ( function_exists( 'mxco_stand' ) && ! mxco_stand( $uid ) ) ) { return 'Der Traum-Eintrag ist gerade nicht möglich.'; }
 	global $wpdb; $t = mxtr_t( 'seq' ); $m = mxmr_meta( $uid )[ $tag ] ?? array(); $sid = (int) ( $m['sid'] ?? 0 );
 	$tx = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ); $tx = function_exists( 'mxtr_len' ) ? mxtr_len( $tx, 5000 ) : mb_substr( $tx, 0, 5000 );
 	$art = sanitize_key( wp_unslash( $_POST['art'] ?? 'traum' ) ); if ( ! isset( mxmr_traum_arten()[ $art ] ) ) { $art = 'traum'; }
+	$ti = function_exists( 'mxtr_len' ) ? mxtr_len( trim( sanitize_text_field( wp_unslash( $_POST['titel'] ?? '' ) ) ), 80 ) : mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['titel'] ?? '' ) ) ), 0, 80 );
 	$alt = $sid ? $wpdb->get_row( $wpdb->prepare( "SELECT id FROM $t WHERE id=%d AND user_id=%d AND tag=%s", $sid, $uid, $tag ) ) : null;
 	if ( '' === $tx ) {
 		if ( empty( $_POST['nichts'] ) ) { return 'Bitte schreib kurz auf, was du noch weißt.'; }
@@ -206,6 +214,7 @@ function mxmr_save_traum( $uid, $tag ) {
 		if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid, 60 ) ) { return 'Zu viele Einträge in kurzer Zeit. Bitte kurz warten.'; }
 		mxmr_meta_set( $uid, $tag, 'sid', mxmr_seq_neu( $uid, $tag, array( 'wann' => 'nacht', 'art' => $art, 'text' => $tx ) ) );
 	}
+	if ( '' !== $tx ) { mxmr_titel_setzen( $uid, $tag, $ti ); }
 	mxmr_schlaf_sync( $uid, $tag ); return '';
 }
 function mxmr_save_schlaf( $uid, $tag ) {
@@ -400,6 +409,7 @@ function mxmr_js() {
   else if(s.n&&!s.sid)bd.appendChild(el("p","mxmr-pill","✓ Heute schon eingetragen. Hier kannst du noch einen Traum festhalten."));
   var ta=el("textarea","mxmr-ta");ta.rows=7;ta.maxLength=5000;ta.placeholder="Bilder, Orte, Personen, Gefühle …";try{dr=localStorage.getItem(key)||""}catch(e){}ta.value=alt||dr;bd.appendChild(ta);
   ta.addEventListener("input",function(){try{localStorage.setItem(key,ta.value)}catch(e){}});
+  var tiI=el("input","mxmr-ta");tiI.type="text";tiI.maxLength=80;tiI.placeholder="Überschrift (freiwillig)";tiI.setAttribute("aria-label","Überschrift für diesen Traum");tiI.style.cssText="min-height:0;height:44px;margin-top:8px";tiI.value=s.titel||"";var ti0=tiI.value;bd.appendChild(tiI);
   var ch=el("div","mxmr-ch");
   (C.arten||[]).forEach(function(a,n){var b=btn("mxmr-chip"+(a[0]===art?" on":""),a[1]+" "+a[2]);b.setAttribute("data-k",a[0]);if(n>3&&a[0]!==art)b.hidden=true;
    b.onclick=function(){art=a[0];alle(ch,"[data-k]",function(x){x.classList.toggle("on",x===b)})};ch.appendChild(b)});
@@ -407,8 +417,8 @@ function mxmr_js() {
   bd.appendChild(ch);
   if(!s.da){var nb=btn("mxmr-gh","Nichts erinnert");nb.onclick=function(){if(ta.value.trim()){ta.focus();return}nb.disabled=true;sav({s:"traum",nichts:1},function(er){nb.disabled=false;if(!er)zeig(ix+1)})};bd.appendChild(nb);
    setTimeout(function(){try{ta.focus()}catch(e){}},80)}
-  return {flush:function(cb){var tx=ta.value.trim();if(!tx||(tx===alt&&art===art0)){cb("");return}
-   sav({s:"traum",text:tx,art:art},function(er){if(!er){alt=tx;art0=art;try{localStorage.removeItem(key)}catch(e){}}cb(er)})}}};
+  return {flush:function(cb){var tx=ta.value.trim(),tt2=tiI.value.trim();if(!tx||(tx===alt&&art===art0&&tt2===ti0)){cb("");return}
+   sav({s:"traum",text:tx,art:art,titel:tt2},function(er){if(!er){alt=tx;art0=art;ti0=tt2;try{localStorage.removeItem(key)}catch(e){}}cb(er)})}}};
 
  BAU.schlaf=function(bd){var s=S.schlaf||{},d=s.dauer||"",er=+s.erholt||0,g=el("div","mxmr-g3");
   var send=function(){var p={s:"schlaf"};if(d)p.dauer=d;if(er)p.erholt=er;sav(p)};

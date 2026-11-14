@@ -139,5 +139,8 @@ pruefe( 2 === substr_count( $js, '"02:30","03:00"' ), 'Bettzeit für den Wecker-
 $fz = file_get_contents( dirname( __DIR__ ) . '/modules/112-fortschritt-zentral.php' ); pruefe( false !== strpos( $fz, "'02:30', '03:00'" ), 'Bettzeit im Fortschritt reicht bis 03:00' );
 pruefe( false !== strpos( $js, 'select",\"mxnn-sel"),AR=' ) || false !== strpos( $js, 'sa=el("select","mxnn-sel"),AR=' ), 'Art ist ein Auswahlfeld (spart Platz)' );
 pruefe( false !== strpos( $js, 'soon?"Bald verfügbar":"Frage dein Traumjournal"' ) && false !== strpos( $js, 'if(!breit()||!DEU)P.appendChild(deuKarte())' ), 'Deutung steht oben; ohne Admin-Zugang steht dort Bald verfügbar' );
+pruefe( false !== strpos( $js, 'bd.appendChild(el("p","mxnn-lb","Überschrift (freiwillig)"));bd.appendChild(ti);' ) && false === strpos( $js, 'mw.appendChild(ti)' ) && false !== strpos( $js, 'if(!neu||ti.value.trim())p.titel=ti.value.trim();' ), 'Überschrift steht sichtbar im Traum-Formular und wird immer mitgeschickt' );
+$mr = file_get_contents( __DIR__ . '/../modules/105-morgenrunde.php' );
+pruefe( false !== strpos( $mr, 'function mxmr_titel_setzen' ) && false !== strpos( $mr, 'Überschrift (freiwillig)' ) && false !== strpos( $mr, "'titel' => \$ti" ) && false !== strpos( $mr, 'titel:tt2' ), 'Morgenrunde: Überschrift beim Traum eintragen und speichern' );
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Nachtlabor neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );

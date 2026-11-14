@@ -849,6 +849,7 @@ function mxnn_js() {
   bd.appendChild(el("p","mxnn-lb",neu?"Was ist noch da?":"Dein Traum"));bd.appendChild(sqw);
   var sqBau=function(){sqw.innerHTML="";sq.forEach(function(t,ix){var w=el("div","");if(sq.length>1)w.appendChild(el("p","mxnn-lb","Sequenz "+(ix+1)));w.appendChild(t);sqw.appendChild(w)})},sqAdd=function(v){var t=el("textarea","mxnn-ta");t.maxLength=5000;t.placeholder="Bilder, Gefühle, einzelne Worte …";t.value=v||"";sq.push(t);sqBau();return t};
   initT.forEach(function(v){sqAdd(v)});var ta=sq[0];var sb=btn("mxnn-gh","+ Weitere Traumsequenz");sb.style.cssText="margin-top:8px;width:100%";sb.onclick=function(){var t=sqAdd("");try{t.focus()}catch(e){}};bd.appendChild(sb);
+  var ti=el("input","mxnn-in");ti.type="text";ti.maxLength=80;ti.placeholder="Überschrift für diesen Traum";ti.setAttribute("aria-label","Überschrift (freiwillig)");ti.value=neu?"":d.titel;bd.appendChild(el("p","mxnn-lb","Überschrift (freiwillig)"));bd.appendChild(ti);
   bd.appendChild(el("p","mxnn-lb","Was war es?"));ag=wahl((C.arten||[]).map(function(a){return [a[0],a[1]+" "+a[2]]}),art,false,0,function(){protoBau()});bd.appendChild(ag);bd.appendChild(pw);
   protoBau=function(){pw.innerHTML="";if(!V2)return;var a=art[0]||"",ty=(a==="astral"||a==="astral_v")?"astral":((a.indexOf("hypno")===0||(wn[0]||"").indexOf("hyp")===0)?"hypno":"");if(!ty)return;
    var bx=el("div","mxnn-bl mxnn-prb"),li=(C.pr||{})[ty]||[],da={},i;bx.style.setProperty("--c",ty==="astral"?"#c2417d":"#0e8aa8");li.forEach(function(q){da[q[0]]=1});for(i=pr.length-1;i>=0;i--){if(!da[pr[i]])pr.splice(i,1)}
@@ -856,8 +857,7 @@ function mxnn_js() {
    var tl=((C.te||{})[ty]||[]).map(function(t){return [t.id,t.n]}),td={};tl.forEach(function(q){td[q[0]]=1});if(tk.length&&!td[tk[0]])tk.length=0;
    if(tl.length){if(neu&&!tk.length&&X().f===ty&&td[X().tid])tk.push(X().tid);bx.appendChild(el("p","mxnn-lb","Mit welcher Technik?"));bx.appendChild(wahl(tl,tk,false,4))}pw.appendChild(bx)};protoBau();
   var mb=btn("mxnn-gh",V2?"Alle Angaben ▾":"Mehr dazu ▾"),mw=el("div","");mb.style.cssText="margin-top:14px;width:100%";mw.hidden=!mehrAuf;mb.hidden=mehrAuf;bd.appendChild(mb);bd.appendChild(mw);
-  var ti=el("input","mxnn-in");ti.type="text";ti.maxLength=80;ti.placeholder="Titel für diesen Traum";ti.value=neu?"":d.titel;
-  var bauMehr=function(){mw.innerHTML="";mw.appendChild(el("p","mxnn-lb","Titel (freiwillig)"));mw.appendChild(ti);
+  var bauMehr=function(){mw.innerHTML="";
    mw.appendChild(el("p","mxnn-lb","Wie klar ist die Erinnerung?"));mw.appendChild(f5(kl,function(v){kl=v}));mw.appendChild(f5l("verschwommen","ganz klar"));
    mw.appendChild(el("p","mxnn-lb","Gefühle im Traum"));mw.appendChild(wahl(C.gf||[],gf,true));
    if(V2){mw.appendChild(el("p","mxnn-lb","Wie stark war das Gefühl?"));mw.appendChild(f5(inz,function(v){inz=v}));mw.appendChild(f5l("kaum","sehr stark"))}
@@ -882,7 +882,8 @@ function mxnn_js() {
   if(neu){var ni=btn("mxnn-gh","Nichts erinnert");B.fu.appendChild(ni);ni.onclick=function(){ni.disabled=true;sav({o:"tsave",id:0,tag:tg[0],wann:wn[0],text:"",nichts:1,uhr:uhrI.value||""},function(f){ni.disabled=false;if(f){er.textContent=f;er.hidden=false;return}B.zu();zeichne()})}}else B.fu.className="mxnn-sf ein";
   B.fu.appendChild(ok);
   ok.onclick=function(){var pt=sq.map(function(t){return t.value.trim()}).filter(function(x){return x}),p={o:"tsave",id:neu?0:d.id,text:pt.length>1?pt.map(function(t,i){return "Sequenz "+(i+1)+": "+t}).join("\n\n"):(pt[0]||"")};p.seq=pt;if(art[0])p.art=art[0];if(neu){p.tag=tg[0];p.wann=wn[0];if(uhrI.value)p.uhr=uhrI.value}
-   if(beruehrt||!mw.hidden){p.kl=kl;p.titel=ti.value.trim();p.tgda=1;p.gf=gf;p.bi=bi;p.tzda=1;p.tz=tz;p.orte=or.join(", ");p.personen=pe.join(", ");p.fig=fig[0]||"";
+   if(!neu||ti.value.trim())p.titel=ti.value.trim();
+   if(beruehrt||!mw.hidden){p.kl=kl;p.tgda=1;p.gf=gf;p.bi=bi;p.tzda=1;p.tz=tz;p.orte=or.join(", ");p.personen=pe.join(", ");p.fig=fig[0]||"";
     if(V2){p.intens=inz;p.sida=1;p.si=si;p.zfrei=zfI.value.trim();EW.forEach(function(a){p["e_"+a[0]]=a[2].value.trim()});p.slda=1;(C.sl||[]).forEach(function(a){p["sl["+a[0]+"]"]=(slv[a[0]]||[])[0]||""});p.essenz=esI.value.trim()||es2[0]||"";if(tei[0]>-1||tei[1]>-1){p.teda=1;if(tei[0]>0)p.alma=1;if(tei[1]>0)p.luna=1}}}
    if(V2){p.prda=1;p.pr=pr;p.tk=tk[0]||""}if(edW){p.wada=1;p.tag=di.value||d.tag;p.wann=wn[0]||d.wann;p.uhr=uhrI.value||""}
    if(!p.text&&!(d&&d.nichts)){er.textContent="Bitte schreib kurz auf, was du noch weißt.";er.hidden=false;try{ta.focus()}catch(e){}return}
