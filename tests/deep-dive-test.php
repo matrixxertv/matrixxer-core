@@ -40,12 +40,12 @@ pruefe( array( 1, 2, 3 ) === array_keys( mxdk_teile() ) && 1 === mxdk_teil( arra
 pruefe( 9 === count( mxdk_sektionen() ) && mxdk_sektionen() === mxdk_sektionen( 1 ), 'Deep Dive 1 behält seine neun Phasen' );
 pruefe( array( 'ankommen', 'seite', 'angst', 'gegenpol', 'integration', 'urangst', 'freiheit', 'abschluss' ) === array_keys( mxdk_sektionen( 2 ) ), 'Deep Dive 2: Phasen' );
 pruefe( array( 'ankommen', 'sammeln', 'ordnen', 'abschluss' ) === array_keys( mxdk_sektionen( 3 ) ), 'Deep Dive 3: Phasen' );
-foreach ( array( 1, 2, 3 ) as $t ) { foreach ( mxdk_sektionen( $t ) as $k => $sk ) { foreach ( $sk[1] as $f ) { pruefe( isset( mxdk_felder()[ $f ] ), "Teil $t, Phase $k: Feld $f ist nicht beschrieben" ); } } pruefe( 4 === count( mxdk_teile()[ $t ] ), "Teil $t: Name, Untertitel, Erklärung, Knopf" ); }
+foreach ( array( 1, 2, 3 ) as $t ) { foreach ( mxdk_sektionen( $t ) as $k => $sk ) { foreach ( $sk[1] as $f ) { pruefe( isset( mxdk_felder()[ $f ] ), "Teil $t, Phase $k: Feld $f ist nicht beschrieben" ); } } pruefe( 5 === count( mxdk_teile()[ $t ] ) && mb_strlen( mxdk_teile()[ $t ][4] ) <= 14, "Teil $t: Name, Untertitel, Erklärung, Knopf, kurzer Reiter-Name" ); }
 pruefe( isset( mxdk_felder_teil( 2 )['p_pol'] ) && ! isset( mxdk_felder_teil( 2 )['glaubenssatz'] ) && ! isset( mxdk_felder_teil( 1 )['p_pol'] ) && isset( mxdk_felder_teil( 3 )['g_thema'] ), 'Jeder Teil nennt der KI nur seine eigenen Felder' );
 
 // 2) Gesprächsführung je Teil
 list( $f2, $v2 ) = mxdk_system( $neu( 2 ), 1 ); list( $f3, $v3 ) = mxdk_system( $neu( 3 ), 1 );
-foreach ( array( 'Deep Dive 2', 'welche Angst dieser Aspekt tarnt', 'Hier analysierst DU', 'Wut und Entschlossenheit', 'Der Wütende tarnt die Angst vor Verletzung', 'Auch er ist nur ein Aspekt', 'Urangst', 'Frequenz der Matrix', 'Beobachter', 'Freiheit', 'heute nicht greifbar', 'p_poldient', 'erkannt, versöhnt, geführt, frei', 'Notruf', '"saetze"' ) as $w ) { pruefe( false !== strpos( $f2, $w ), "Deep Dive 2: im Prompt fehlt „{$w}“" ); }
+foreach ( array( 'Deep Dive 2', 'welche Angst dieser Aspekt tarnt', 'Hier analysierst DU', 'Wut und Entschlossenheit', 'Ziele anvisieren und zielstrebig umsetzen', 'welchen Vorteil hat ihr Ego davon', 'niedlich oder unschuldig', 'Der Wütende tarnt die Angst vor Verletzung', 'Auch er ist nur ein Aspekt', 'Urangst', 'Frequenz der Matrix', 'Beobachter', 'Freiheit', 'heute nicht greifbar', 'p_poldient', 'erkannt, versöhnt, geführt, frei', 'Notruf', '"saetze"' ) as $w ) { pruefe( false !== strpos( $f2, $w ), "Deep Dive 2: im Prompt fehlt „{$w}“" ); }
 foreach ( array( 'Deep Dive 3', 'tief versteckten', 'Obersatz', 'Untersätze', 'Bis zu 12 Sätze', 'immer, nie, muss, darf nicht', 'g_bereiche', 'Bewerte und widerlege hier nichts', 'Notruf' ) as $w ) { pruefe( false !== strpos( $f3, $w ), "Deep Dive 3: im Prompt fehlt „{$w}“" ); }
 pruefe( false === strpos( $f2, 'glaub_staerke' ) && false === strpos( $f3, 'p_pol =' ) && false !== strpos( $v2, 'Aktuelle Phase: ankommen' ) && false !== strpos( $v3, 'Themen für Glaubenssätze: Geld' ), 'Prompts sauber getrennt, Stand der Person dabei' );
 pruefe( false !== strpos( mxam_aspekt_sicht( 'deepdive' ), 'Den Gegenpol analysierst hier DU' ) && false !== strpos( mxam_aspekt_sicht( 'gespraech' ), 'Lass die Person den Gegenpol selbst finden' ), 'Gegenpol: sonst findet ihn jeder selbst, im Deep Dive analysiert ihn die KI' );
@@ -121,5 +121,13 @@ $GLOBALS['KI'] = array( array( 'antwort' => 'Einen weiteren Satz habe ich notier
 $r = mxdk_runde( 1, $s, 'Ich darf ja niemanden enttäuschen' ); $s = $r[1]; $gl = mxbo_liste( 'mxbo_gs' ); $by = array(); foreach ( $gl as $x ) { $by[ $x['t'] ] = $x; }
 pruefe( true === $r[0] && 2 === count( $gl ) && isset( $by['Ich bin nicht genug'], $by['Ich darf niemanden enttäuschen'] ) && $by['Ich darf niemanden enttäuschen']['ob'] === $by['Ich bin nicht genug']['id'] && 'Der Helfer' === $by['Ich darf niemanden enttäuschen']['w'] && 'Eigener Wert' === $by['Ich darf niemanden enttäuschen']['th'], 'Deep Dive 1: Hauptsatz einmal, Nebensatz als Untersatz mit Aspekt und Thema: ' . json_encode( array_keys( $by ), JSON_UNESCAPED_UNICODE ) );
 list( $f1 ) = mxdk_system( $neu( 1 ), 1 ); pruefe( false !== strpos( $f1, 'ALLE GLAUBENSSÄTZE FESTHALTEN' ) && false !== strpos( $f1, '"saetze": []' ) && false === strpos( $f1, 'p_pol =' ) && false !== strpos( $f1, 'glaub_staerke_nach =' ), 'Deep Dive 1: Prompt hält alle Glaubenssätze fest und nennt nur die eigenen Felder' );
+
+// 7) Drei Reiter: jeder Teil setzt sein eigenes angefangenes Gespräch fort
+$a1 = $neu( 1 ); $a1['id'] = 'a1'; $a1['upd'] = time() - 100; $a2 = $neu( 2 ); $a2['id'] = 'a2'; $a2['upd'] = time() - 50; $alt = $neu( 3 ); $alt['id'] = 'a3'; $alt['upd'] = time() - 5 * DAY_IN_SECONDS; $zu = $neu( 3 ); $zu['id'] = 'a4'; $zu['fertig'] = 1;
+$all = array( 'a2' => $a2, 'a1' => $a1, 'a3' => $alt, 'a4' => $zu );
+pruefe( 'a2' === mxdk_aktuell( $all ) && 'a1' === mxdk_aktuell( $all, 1 ) && 'a2' === mxdk_aktuell( $all, 2 ) && '' === mxdk_aktuell( $all, 3 ), 'Angefangenes Gespräch je Teil, alte und beendete zählen nicht' );
+$li = array(); foreach ( mxdk_liste( $all ) as $x ) { $li[ $x['id'] ] = $x; }
+pruefe( 1 === $li['a1']['offen'] && 1 === $li['a2']['offen'] && 0 === $li['a3']['offen'] && 0 === $li['a4']['offen'] && 2 === $li['a2']['teil'], 'Protokoll kennt Teil und offen/abgeschlossen' );
+pruefe( false !== strpos( $src, 'class="mxdl-tabs"' ) && false !== strpos( $src, 'data-dl="teil"' ) && false !== strpos( $src, "\$_GET['dd']" ) && false !== strpos( $src, 'a==="teil"' ), 'Drei Reiter Deep Dive 1 bis 3, direkt anwählbar über ?dd=' );
 
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Deep Dive 1 bis 3, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

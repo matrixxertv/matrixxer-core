@@ -29,12 +29,12 @@ function mxdk_ok() {
 function mxdk_beendet( $s ) {
 	return ! empty( $s['fertig'] ); // beendet wird nur noch per Knopf „Tiefengespräch beenden“, nachdem die Person bestätigt hat
 }
-// Die drei Teile: Nummer => [Name, Untertitel, Erklärung, Start-Knopf]
+// Die drei Teile: Nummer => [Name, Untertitel, Erklärung, Start-Knopf, kurzer Name für den Reiter]
 function mxdk_teile() {
 	return array(
-		1 => array( 'Deep Dive 1', 'Trigger verarbeiten', 'Etwas hat dich getriggert? Vom Trigger über den Aspekt und den Glaubenssatz bis zur Integration. Jeder Glaubenssatz, der auftaucht, wird festgehalten.', 'Jetzt verarbeiten' ),
-		2 => array( 'Deep Dive 2', 'Die zwei Seiten', 'Ein Aspekt in der Tiefe: welche Angst er tarnt, wofür er dient, sein Gegenpol. Dann beide Seiten zusammenbringen und hinter die Angst schauen, zur Freiheit.', 'Aspekt vertiefen' ),
-		3 => array( 'Deep Dive 3', 'Alle Glaubenssätze', 'Thema für Thema: Auch versteckte und kleine Glaubenssätze werden herausgearbeitet und einem Oberthema, einem Obersatz und einem Aspekt zugeordnet.', 'Glaubenssätze finden' ),
+		1 => array( 'Deep Dive 1', 'Trigger verarbeiten', 'Etwas hat dich getriggert? Vom Trigger über den Aspekt und den Glaubenssatz bis zur Integration. Jeder Glaubenssatz, der auftaucht, wird festgehalten.', 'Jetzt verarbeiten', 'Trigger' ),
+		2 => array( 'Deep Dive 2', 'Die zwei Seiten', 'Ein Aspekt in der Tiefe: welche Angst er tarnt, wofür er dient, sein Gegenpol. Dann beide Seiten zusammenbringen und hinter die Angst schauen, zur Freiheit.', 'Aspekt vertiefen', 'Zwei Seiten' ),
+		3 => array( 'Deep Dive 3', 'Alle Glaubenssätze', 'Thema für Thema: Auch versteckte und kleine Glaubenssätze werden herausgearbeitet und einem Oberthema, einem Obersatz und einem Aspekt zugeordnet.', 'Glaubenssätze finden', 'Glaubenssätze' ),
 	);
 }
 function mxdk_teil( $s ) { $t = is_array( $s ) ? (int) ( $s['teil'] ?? 1 ) : (int) $s; return isset( mxdk_teile()[ $t ] ) ? $t : 1; }
@@ -43,7 +43,7 @@ function mxdk_gs_max() { return function_exists( 'mxbo_gs_max' ) ? (int) mxbo_gs
 function mxdk_felder() {
 	return array(
 		// Deep Dive 2: die zwei Seiten eines Aspekts
-		'p_vor' => array( '🎚 Wie stark er mich gerade steuert (0 bis 10)', 2 ), 'p_zeigt' => array( '🎭 So zeigt er sich', 400 ), 'p_dient' => array( '🛡 Wofür er dient', 400 ), 'p_kostet' => array( '💸 Was er mich kostet', 400 ),
+		'p_vor' => array( '🎚 Wie stark er mich gerade steuert (0 bis 10)', 2 ), 'p_zeigt' => array( '🎭 So zeigt er sich', 400 ), 'p_dient' => array( '🛡 Wofür er dient: der Vorteil für mein Ego', 400 ), 'p_kostet' => array( '💸 Was er mich kostet', 400 ),
 		'p_angst' => array( '😶 Die Angst, die er tarnt', 300 ), 'p_angst_tief' => array( '🌊 Die Angst darunter', 300 ),
 		'p_pol' => array( '⚖️ Sein Gegenpol (seine Stärke)', 200 ), 'p_poldient' => array( '🌟 Wofür der Gegenpol dient', 400 ), 'p_pol_lebe' => array( '✅ Wo ich den Gegenpol schon lebe', 400 ), 'p_pol_meide' => array( '🚫 Wo ich ihn meide', 400 ),
 		'p_harmonie' => array( '🤝 Wenn beide Seiten da sein dürfen', 500 ), 'p_situation' => array( '📍 Eine Situation in den nächsten Tagen', 300 ), 'p_satz' => array( '✨ Mein Satz für beide Seiten', 300 ),
@@ -144,13 +144,15 @@ function mxdk_pub( $s ) {
 }
 function mxdk_liste( $all ) {
 	$o = array(); uasort( $all, function ( $p, $q ) { return (int) ( $q['upd'] ?? 0 ) - (int) ( $p['upd'] ?? 0 ); } );
-	foreach ( $all as $s ) { if ( ! empty( $s['kein'] ) ) { continue; } $o[] = array( 'id' => (string) $s['id'], 'teil' => mxdk_teil( $s ), 'titel' => mxdk_titel( $s ), 'fertig' => ! empty( $s['fertig'] ) ? 1 : 0, 'heil' => mxdk_heil_text( $s ), 'n' => count( array_filter( (array) ( $s['daten'] ?? array() ), function ( $v ) { return '' !== trim( (string) $v ); } ) ) ); }
+	foreach ( $all as $s ) { if ( ! empty( $s['kein'] ) ) { continue; } $o[] = array( 'id' => (string) $s['id'], 'teil' => mxdk_teil( $s ), 'offen' => mxdk_offen( $s ) ? 1 : 0, 'titel' => mxdk_titel( $s ), 'fertig' => ! empty( $s['fertig'] ) ? 1 : 0, 'heil' => mxdk_heil_text( $s ), 'n' => count( array_filter( (array) ( $s['daten'] ?? array() ), function ( $v ) { return '' !== trim( (string) $v ); } ) ) ); }
 	return $o;
 }
 function mxdk_antwort( $all, $id, $up = null ) { $r = array( 'cur' => isset( $all[ $id ] ) ? mxdk_pub( $all[ $id ] ) : null, 'list' => mxdk_liste( $all ) ); if ( $up ) { $r['up'] = $up; } return $r; }
 // Ein angefangener, nicht abgeschlossener Tiefengespräch der letzten 3 Tage wird beim Öffnen fortgesetzt
-function mxdk_aktuell( $all ) {
-	foreach ( $all as $s ) { if ( empty( $s['fertig'] ) && empty( $s['kein'] ) && ! mxdk_beendet( $s ) && ( time() - (int) ( $s['upd'] ?? 0 ) ) < 3 * DAY_IN_SECONDS ) { return $s['id']; } }
+function mxdk_offen( $s ) { return is_array( $s ) && empty( $s['fertig'] ) && empty( $s['kein'] ) && ! mxdk_beendet( $s ) && ( time() - (int) ( $s['upd'] ?? 0 ) ) < 3 * DAY_IN_SECONDS; }
+// $teil > 0: nur ein angefangenes Gespräch dieses Teils (jeder der drei Reiter setzt sein eigenes Gespräch fort)
+function mxdk_aktuell( $all, $teil = 0 ) {
+	foreach ( $all as $s ) { if ( mxdk_offen( $s ) && ( ! $teil || mxdk_teil( $s ) === (int) $teil ) ) { return $s['id']; } }
 	return '';
 }
 
@@ -404,9 +406,9 @@ function mxdk_system2( $s, $uid ) {
 		. mxdk_regeln( 2 ) . "\n"
 		. "Ablauf in dieser festen Reihenfolge. Die Phasen heißen ankommen, seite, angst, gegenpol, integration, urangst, freiheit, abschluss. Jede Phase hat meist 2 bis 4 Austausche, innerhalb einer Phase klingt es wie ein Gespräch, nicht wie ein Formular:\n"
 		. "1. ankommen: Welchen Aspekt möchte sie sich ansehen (aspekt, PFLICHT)? Schlage 2 bis 3 vor, die in ihren Profilen oder Gesprächen oft vorkommen, sie kann auch einen eigenen nennen. Bitte sie, einen Schritt zurückzutreten: Sie ist der Beobachter und schaut auf diesen Aspekt. Wie stark steuert er sie gerade, von 0 bis 10 (p_vor)? Wo spürt sie ihn im Körper (koerper)?\n"
-		. "2. seite: Die eine Seite der Münze. Wie zeigt er sich, woran erkennt sie ihn (p_zeigt)? Wofür dient er ihr, was tut er für sie (p_dient)? Was kostet er sie (p_kostet)? Würdige, dass er ihr dient: Kein Aspekt ist ein Feind.\n"
+		. "2. seite: Die eine Seite der Münze. Wie zeigt er sich, woran erkennt sie ihn (p_zeigt)? Dann die wichtigste Frage dieser Phase: Warum nutzt sie gerade diesen Aspekt, welchen Vorteil hat ihr Ego davon? Beispiel zur Orientierung: Der Tollpatsch wird genutzt, um niedlich oder unschuldig zu wirken, niemand ist ihm böse. Frag konkret („Was bringt er dir in dem Moment? Wie stehst du durch ihn vor anderen da? Was musst du durch ihn nicht tun oder fühlen?“) und frag einmal nach, bis der Vorteil klar und ehrlich benannt ist (p_dient). Kein Vorwurf: Das Ego greift zu dem Aspekt, der ihm am meisten nützt. Was kostet er sie (p_kostet)? Würdige, dass er ihr dient: Kein Aspekt ist ein Feind.\n"
 		. "3. angst: Die Angst, die er tarnt. Frage, behaupte nicht: „Wovor schützt er dich?“, „Was wäre das Schlimmste, wenn er nicht einspringen würde?“ Halte ihre Antwort in p_angst fest. Dann frage ein bis zwei Mal nach unten („Und was wäre daran das Schlimmste?“), bis die Angst darunter in einem kurzen Satz dasteht (p_angst_tief). Beispiel zur Orientierung, nicht zum Vorsagen: Der Wütende tarnt die Angst vor Verletzung. Ist der Aspekt der Ängstliche selbst, gilt dasselbe: Auch er ist nur ein Aspekt, hinter seiner lauten Angst liegt eine tiefere.\n"
-		. "4. gegenpol: Hier analysierst DU. Der Gegenpol ist die andere Seite derselben Münze, die Stärke, die in diesem Aspekt steckt (Beispiel: Wut und Entschlossenheit). Leite aus allem, was sie über den Aspekt gesagt hat, 2 bis 3 mögliche Gegenpole ab, jeweils ein Wort mit einem halben Satz Begründung aus ihren eigenen Angaben, und biete sie als vorschlaege an. Sie wählt oder nennt ein eigenes Wort (p_pol). Dann: Wofür dient ihr dieser Gegenpol, was bringt er ihr (p_poldient)? Wo lebt sie ihn schon (p_pol_lebe)? Wo meidet sie ihn, und was hat das mit der Angst zu tun (p_pol_meide)?\n"
+		. "4. gegenpol: Hier analysierst DU. Der Gegenpol ist die andere Seite derselben Münze, die Stärke, die in diesem Aspekt steckt (Beispiel: Wut und Entschlossenheit, also für sich einstehen, Ziele anvisieren und zielstrebig umsetzen). Leite aus allem, was sie über den Aspekt gesagt hat, 2 bis 3 mögliche Gegenpole ab, jeweils ein Wort mit einem halben Satz Begründung aus ihren eigenen Angaben, und biete sie als vorschlaege an. Sie wählt oder nennt ein eigenes Wort (p_pol). Dann: Wofür dient ihr dieser Gegenpol, was bringt er ihr alles (p_poldient, ruhig zwei bis drei Seiten davon)? Wo lebt sie ihn schon (p_pol_lebe)? Wo meidet sie ihn, und was hat das mit der Angst zu tun (p_pol_meide)?\n"
 		. "5. integration: Beide Seiten gehören zusammen, keine soll verschwinden. Wie sähe es aus, wenn beide da sein dürfen, der Aspekt und sein Gegenpol (p_harmonie)? Eine konkrete Situation aus den nächsten Tagen, in der sie es ausprobiert (p_situation). Ein kurzer Satz in Ich-Form, der beide Seiten hält (p_satz, 2 bis 3 Vorschläge).\n"
 		. "6. urangst: Von der Angst dieses Aspekts zur Urangst. Jede Angst beruht auf der Urangst, der Frequenz der Matrix. Frage behutsam weiter: „Wovor hat diese Angst Angst?“, bis sie selbst an den Grund kommt, in ihren Worten (p_urangst). Dann hol sie in den Beobachter: „Wer sieht diese Angst gerade?“ Was nimmt der Beobachter wahr, wenn er die Angst nur ansieht (p_beobachter)? Ist das heute nicht greifbar, ist das in Ordnung: Halte in p_urangst „heute nicht greifbar“ fest und gehe weiter.\n"
 		. "7. freiheit: Hinter Angst und Beobachter liegt die Freiheit. Was wird möglich, wenn die Angst gesehen ist und nicht mehr steuert (p_freiheit)? Wie entscheidet sie beim nächsten Mal frei, wenn der Aspekt ans Steuer will (p_wahl)? Frage zuletzt, wo sie jetzt mit ihm steht, und biete die Stufen als vorschlaege an (p_stufe, genau eines der Wörter: erkannt, versöhnt, geführt, frei). Sie entscheidet das, nicht du.\n"
@@ -605,14 +607,14 @@ function mxdk_css() {
 		. '#mxdl-vs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#mxdl-vs button{border:1px solid #cfc3f5;background:#fff;color:#2a1670;border-radius:14px;padding:8px 12px;font-size:14.5px;font-weight:600;cursor:pointer;text-align:left;box-shadow:none;width:auto;line-height:1.3}'
 		. '#mxdl-t{min-height:64px}.mxdl-phs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 6px}.mxdl-pc{border:1px solid #cfc3f5;background:#fff;color:#6b6585;border-radius:10px;padding:5px 3px;font-size:12px;font-weight:700;text-align:center;line-height:1.2}.mxdl-pc.on{background:#7c4dff;color:#fff;border-color:#7c4dff}.mxdl-pc.ok{background:#e4f5ea;color:#1f7344;border-color:#a9d9bb}.mxdl-sec{border-left:5px solid #cfc3f5;padding:2px 0 2px 10px;margin:0 0 10px}.mxdl-sec.on{border-left-color:#7c4dff;background:#f5f3fb}.mxdl-sec>b{font-size:15px;color:#2a1670}.mxdl-leer{color:#8a7fb5;font-size:13.5px!important;font-style:italic}.mxdl-fest{margin:8px 0}.mxdl-fest>summary{cursor:pointer;font-weight:700;color:#4b2fd0;padding:6px 0}.mxdl-fest p{margin:0 0 6px;font-size:14.5px}.mxdl-fest small{color:#5a567a;display:block}'
 		. '.mxdl-li{display:flex;gap:8px;align-items:center;border-top:1px solid #e6e0fa;padding:9px 0}.mxdl-li:first-child{border-top:0}.mxdl-li span{flex:1;min-width:0;overflow-wrap:anywhere}.mxdl-li small{display:block;color:#5a567a}'
+		. '.mxdl-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}.mxdl-tabs button{--c:#5b34d1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:auto!important;min-height:54px;margin:0;padding:6px 4px;border:2px solid var(--c)!important;border-radius:14px;background:#fff!important;color:var(--c)!important;box-shadow:none;cursor:pointer;line-height:1.15;text-align:center}.mxdl-tabs button.t2{--c:#0a7ea4}.mxdl-tabs button.t3{--c:#a86b00}.mxdl-tabs button small{font-size:11.5px;font-weight:800;color:inherit;opacity:.85}.mxdl-tabs button b{font-size:clamp(12.5px,3.6vw,15px);font-weight:800;color:inherit}.mxdl-tabs button.on{background:var(--c)!important;color:#fff!important}.mxdl-tabs button.of:after{content:"";position:absolute;top:5px;right:6px;width:9px;height:9px;border-radius:50%;background:#e0b040;border:1.5px solid #fff}'
 		. '.mxdl-tls{display:grid;gap:12px;margin:0 0 4px}.mxdl-tl{--c:#5b34d1;display:flex;flex-direction:column;border:2px solid var(--c);border-radius:16px;background:#fff;overflow:hidden}.mxdl-tl.t2{--c:#0a7ea4}.mxdl-tl.t3{--c:#a86b00}.mxdl-tl .h{display:flex;flex-direction:column;gap:1px;padding:9px 12px;background:var(--c);color:#fff}.mxdl-tl .h small{font-size:12px;font-weight:800;color:#fff;opacity:.9}.mxdl-tl .h b{font-size:17px;font-weight:800;line-height:1.2;color:#fff}.mxdl-tl p{flex:1;margin:0!important;padding:10px 12px;font-size:14.5px;line-height:1.4;color:#14112b}.mxdl-tl .mxdl-go{width:calc(100% - 24px);margin:0 12px 12px;background:var(--c)}'
-		. '@media(min-width:900px){.mxdl-tls{grid-template-columns:repeat(3,minmax(0,1fr))}}'
 		. '@media(max-width:480px){.mxbo-nav button{font-size:13px;overflow-wrap:anywhere;hyphens:auto}}</style>';
 }
 function mxdk_js( $init ) {
 	$js = <<<'JS'
 <script>(function(){if(window.mxdlJ)return;window.mxdlJ=1;var U=__U__,N=__N__,LL=__L__,L=LL[1],TT=__T__,I=__I__;
-var C=I.cur||null,LIST=I.list||[],busy=false;
+var C=I.cur||null,LIST=I.list||[],busy=false,T=(C&&C.teil)||I.teil||1;
 var UP={ha:"mxbo-heute-a",aa:"mxbo-aus-a",hk:"mxbo-hk",vl:"mxbo-vl-a",gl:"mxbo-g-liste",fl:"mxbo-v-liste"};
 function $(i){return document.getElementById(i)}
 function P(){return document.querySelector('.mxbo-pane[data-t="durchlauf"]')}
@@ -621,7 +623,8 @@ function ax(f,cb,er){var x=new FormData();if(!f.action)f.action="mxdl";for(var k
 function fehl(t){var e=document.getElementById("mxdl-err");if(e){e.textContent="⚠️ "+t;e.style.color="#b3261e";e.style.display="block"}else{try{mxDlg.msg(t)}catch(x){}}}
 function apply(d){var u=d&&d.up;if(!u)return;for(var k in UP){if(u[k]!==undefined&&u[k]!==null){var e=document.getElementById(UP[k]);if(e)e.innerHTML=u[k]}}}
 function bubble(r,t,extra){var b=el("div","mxdl-b "+r+(extra?" "+extra:""),t);return b}
-function render(){var chat=$("mxdl-chat");if(!chat)return;chat.innerHTML="";L=LL[(C&&C.teil)||1]||LL[1];var kt=$("mxdl-kt");if(kt)kt.textContent="🧭 "+(C&&C.msgs&&C.msgs.length&&TT[C.teil]?TT[C.teil]:"Deep Dive");
+function render(){var chat=$("mxdl-chat");if(!chat)return;chat.innerHTML="";if(C&&C.teil)T=C.teil;if(!LL[T])T=1;L=LL[T];var kt=$("mxdl-kt");if(kt)kt.textContent="🧭 "+(TT[T]||"Deep Dive");
+var pp=P();if(pp){[].forEach.call(pp.querySelectorAll(".mxdl-tabs button"),function(x){var n=parseInt(x.getAttribute("data-teil"),10),of=false;LIST.forEach(function(y){if(y.offen&&y.teil===n)of=true});x.classList.toggle("on",n===T);x.classList.toggle("of",of&&n!==T)});[].forEach.call(pp.querySelectorAll(".mxdl-tl"),function(x){x.style.display=x.classList.contains("t"+T)?"":"none"})}
 var has=!!(C&&C.msgs&&C.msgs.length);var lm=has?C.msgs[C.msgs.length-1]:null,dd=(C&&C.daten)||{},rdy=!!(has&&!C.fertig&&C.id&&(C.bereit||C.rest===0||(lm&&lm.r==="a"&&/(Tiefengespräch|Deep Dive|Durchlauf) beenden/i.test(lm.t||""))||(dd.staerke_nach!==undefined&&String(dd.staerke_nach)!==""&&dd.mitnehmen&&dd.loslassen&&lm&&lm.r==="a")));$("mxdl-intro").style.display=has?"none":"block";$("mxdl-in").style.display=has&&!C.fertig&&!rdy?"block":"none";var en0=$("mxdl-ende");if(en0)en0.style.display=rdy?"block":"none";var er0=$("mxdl-err");if(er0&&!busy)er0.style.display="none";$("mxdl-t").placeholder=C&&C.fertig?"Noch etwas ergänzen oder weiterreden … (der Deep Dive ist gespeichert)":"Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)";
 if(has){C.msgs.forEach(function(m){chat.appendChild(bubble(m.r,m.t))})}
 if(busy){var WT=["Dein Begleiter überlegt …","Dein Begleiter formuliert …","Dein Begleiter nimmt sich einen Moment …","Dein Begleiter spürt in deine Worte hinein …"];chat.appendChild(bubble("a",WT[((C&&C.msgs&&C.msgs.length)||0)%WT.length],"d"))}
@@ -634,10 +637,11 @@ var hb=$("mxdl-heil"),hl=[];if(d.staerke_vor&&d.staerke_nach)hl.push("Belastung:
 var li=$("mxdl-liste");if(li){li.innerHTML="";if(!LIST.length){li.appendChild(el("p","mxdl-hint","Noch kein Deep Dive gespeichert."))}LIST.forEach(function(x){var r=el("div","mxdl-li"),s=el("span",null,x.titel),sm2=el("small",null,(x.fertig?"abgeschlossen":"begonnen")+" · "+x.n+" Angaben"+(x.heil?" · "+x.heil:""));s.appendChild(sm2);r.appendChild(s);var o=el("button","mxdl-go zw mxdl-sm","Öffnen");o.type="button";o.setAttribute("data-dl","open");o.setAttribute("data-id",x.id);r.appendChild(o);var dd=el("button","mxdl-go zw mxdl-sm","🗑");dd.type="button";dd.setAttribute("data-dl","del");dd.setAttribute("data-id",x.id);dd.setAttribute("aria-label","Deep Dive löschen");r.appendChild(dd);li.appendChild(r)})}
 try{chat.lastChild&&chat.lastChild.scrollIntoView({block:"nearest"})}catch(e){}}
 function zeig(){var p=P(),b=p&&p.querySelector('.mxbo-sub button[data-s="eintragen"]');if(b)b.click()}
-function start(tl){if(busy)return;tl=LL[tl]?tl:1;busy=true;C={id:"",msgs:[],vs:[],daten:{},teil:tl};render();$("mxdl-intro").style.display="none";$("mxdl-in").style.display="block";ax({do:"start",teil:tl},function(d){busy=false;C=d.cur;LIST=d.list;try{apply(d)}catch(e){}render();zeig()},function(){busy=false;C=null;render()})}
+function start(tl){if(busy)return;tl=LL[tl]?tl:1;T=tl;busy=true;C={id:"",msgs:[],vs:[],daten:{},teil:tl};render();$("mxdl-intro").style.display="none";$("mxdl-in").style.display="block";ax({do:"start",teil:tl},function(d){busy=false;C=d.cur;LIST=d.list;try{apply(d)}catch(e){}render();zeig()},function(){busy=false;C=null;render()})}
 function senden(){if(busy||!C||!C.id)return;var t=$("mxdl-t"),v=t.value.trim();if(!v){return}busy=true;var vor=v;C.msgs.push({r:"u",t:v});t.value="";render();ax({do:"send",id:C.id,text:v},function(d){busy=false;C=d.cur;LIST=d.list;try{apply(d)}catch(e){}render()},function(){busy=false;C.msgs.pop();t.value=vor;render()})}
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var p=P();if(!p)return;var b=t.closest("[data-dl]");if(!b||!p.contains(b))return;e.preventDefault();var a=b.getAttribute("data-dl");
 if(a==="start"){start(parseInt(b.getAttribute("data-teil")||"1",10)||1)}
+else if(a==="teil"){if(busy)return;var tn=parseInt(b.getAttribute("data-teil")||"1",10)||1;if(tn===T&&C)return;T=tn;C=null;var of=null;LIST.forEach(function(y){if(!of&&y.offen&&y.teil===tn)of=y});render();if(of){ax({do:"open",id:of.id},function(d){if(T!==tn)return;C=d.cur;LIST=d.list;render()})}}
 else if(a==="neu"){if(busy)return;if(C&&C.msgs&&C.msgs.length&&!C.fertig&&!confirm("Der aktuelle Deep Dive bleibt im Protokoll, alles Bisherige ist schon gespeichert. Ein neues beginnen?"))return;C=null;render();try{$("mxdl-intro").scrollIntoView({block:"nearest"})}catch(x){}}
 else if(a==="senden"){senden()}
 else if(a==="ende"){if(busy||!C||!C.id)return;busy=true;ax({do:"ende",id:C.id},function(d){busy=false;LIST=d.list;try{apply(d)}catch(e){}C=null;render();var m=$("mxdl-err");if(m){m.textContent="✅ Deep Dive gespeichert. Du findest ihn unten im Protokoll. Oben kannst du ein neues starten.";m.style.display="block";m.style.color="#1c7a3d"}try{var pp=P();pp&&pp.scrollIntoView({block:"start"})}catch(e){}},function(){busy=false;render()})}
@@ -655,11 +659,13 @@ JS;
 	return str_replace( array( '__U__', '__N__', '__L__', '__T__', '__I__' ), array( $j( admin_url( 'admin-ajax.php' ) ), $j( wp_create_nonce( 'mxbo' ) ), $j( (object) $L ), $j( (object) $T ), $j( $init ) ), $js );
 }
 function mxdk_pane( $uid ) {
-	$all = mxdk_laden( $uid ); $cid = mxdk_aktuell( $all ); $init = array( 'cur' => $cid ? mxdk_pub( $all[ $cid ] ) : null, 'list' => mxdk_liste( $all ) );
+	$all = mxdk_laden( $uid ); $dd = (int) ( $_GET['dd'] ?? 0 ); $dd = isset( mxdk_teile()[ $dd ] ) ? $dd : 0; // ?dd=2 öffnet gleich den Reiter Deep Dive 2
+	$cid = mxdk_aktuell( $all, $dd ); $init = array( 'cur' => $cid ? mxdk_pub( $all[ $cid ] ) : null, 'list' => mxdk_liste( $all ), 'teil' => $dd ?: ( $cid ? mxdk_teil( $all[ $cid ] ) : 1 ) );
+	$tabs = '<div class="mxdl-tabs" role="tablist">'; foreach ( mxdk_teile() as $tn => $tx ) { $tabs .= '<button type="button" class="t' . (int) $tn . '" data-dl="teil" data-teil="' . (int) $tn . '"><small>' . esc_html( $tx[0] ) . '</small><b>' . esc_html( $tx[4] ) . '</b></button>'; } $tabs .= '</div>';
 	$sub = '<div class="mxbo-sub mxdl-sub"><button type="button" data-s="eintragen">💬 Gespräch</button><button type="button" data-s="protokoll">📜 Protokoll</button></div>';
 	$tls = ''; foreach ( mxdk_teile() as $tn => $tx ) { $tls .= '<div class="mxdl-tl t' . (int) $tn . '"><div class="h"><small>' . esc_html( $tx[0] ) . '</small><b>' . esc_html( $tx[1] ) . '</b></div><p>' . esc_html( $tx[2] ) . '</p><button type="button" class="mxdl-go" data-dl="start" data-teil="' . (int) $tn . '">' . esc_html( $tx[3] ) . '</button></div>'; }
-	$chat = '<div class="mxbo-card"><div class="mxdl-kopf"><b id="mxdl-kt">🧭 Deep Dive</b><button type="button" class="mxdl-go zw mxdl-sm" data-dl="neu">＋ Neu</button></div>'
-		. '<div id="mxdl-intro"><p class="mxdl-hint">Drei geführte Gespräche in die Tiefe. Wähle, was jetzt dran ist.</p><div class="mxdl-tls">' . $tls . '</div></div>'
+	$chat = '<div class="mxbo-card">' . $tabs . '<div class="mxdl-kopf"><b id="mxdl-kt">🧭 Deep Dive</b><button type="button" class="mxdl-go zw mxdl-sm" data-dl="neu">＋ Neu</button></div>'
+		. '<div id="mxdl-intro"><div class="mxdl-tls">' . $tls . '</div></div>'
 		. '<div id="mxdl-ph"></div><div id="mxdl-chat"></div><div id="mxdl-vs"></div>'
 		. '<p class="mxdl-m" id="mxdl-err" style="display:none;color:#b3261e;font-weight:700"></p><div id="mxdl-in" style="display:none"><textarea id="mxdl-t" rows="3" maxlength="600" placeholder="Deine Antwort … (tippe oben einen Vorschlag an, um ihn zu übernehmen)" aria-label="Deine Antwort"></textarea><button type="button" class="mxdl-go" data-dl="senden">Senden</button></div><p style="margin:10px 0 0"><button type="button" class="mxdl-go" id="mxdl-ende" data-dl="ende" style="display:none;width:100%">✅ Deep Dive beenden</button></p>'
 		. '<p class="mxdl-heil" id="mxdl-heil"></p>'
