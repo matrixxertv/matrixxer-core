@@ -940,10 +940,10 @@ function mxnn_js() {
  // Reiter „Heute Nacht“
  var nacht=function(){var ph=H.ph||"abend",tr=H.tr||[],k=el("div","mxnn-nk"),pl=el("div","mxnn-pills");
   k.appendChild(el("small","",ph==="morgen"?"Guten Morgen":(ph==="tag"?"Tagsüber":"Heute Nacht")));k.appendChild(el("b","",ph==="morgen"?(tr.length?"Dein Traum ist festgehalten.":"Was ist noch da?"):(ph==="tag"?"Bin ich wach oder träume ich?":(H.int?"„"+H.int.text+"“":"Bereit für die Nacht?"))));
-  [["Traum",tr.length>0],["Intention",!!H.int],["Hypnose",!!H.hyp]].forEach(function(a){pl.appendChild(el("span","mxnn-pill"+(a[1]?" ok":""),(a[1]?"✓ ":"○ ")+a[0]))});if(H.serie>1)pl.appendChild(el("span","mxnn-pill","🔥 "+H.serie+" Tage in Folge"));k.appendChild(pl);var zb=btn("mxnn-pr","+ Traum eintragen");zb.style.cssText="width:100%;margin:0 0 10px";zb.onclick=function(){traumForm(null)};P.appendChild(zb);P.appendChild(k);var cw=el("div","mxnn-zw");ZL=cw;
+  [["Traum",tr.length>0],["Intention",!!H.int&&(ph==="abend"||ph==="nacht")],["Hypnose",!!H.hyp]].forEach(function(a){pl.appendChild(el("span","mxnn-pill"+(a[1]?" ok":""),(a[1]?"✓ ":"○ ")+a[0]))});if(H.serie>1)pl.appendChild(el("span","mxnn-pill","🔥 "+H.serie+" Tage in Folge"));k.appendChild(pl);var zb=btn("mxnn-pr","+ Traum eintragen");zb.style.cssText="width:100%;margin:0 0 10px";zb.onclick=function(){traumForm(null)};P.appendChild(zb);P.appendChild(k);var cw=el("div","mxnn-zw");ZL=cw;
   var S={morgen:function(){sektion("morgen","🌅","Morgen",tr.length?(echte().length?(echte().length===1?"1 Traum":echte().length+" Träume")+" notiert":"Nichts erinnert"):"Traum noch offen",tr.length>0,morgen)},
    tag:function(){sektion("tag","☀️","Tag",H.rc?(H.rc.heute===1?"1 Reality Check":H.rc.heute+" Reality Checks")+" heute":"Zeichen des Tages",!!(H.rc&&H.rc.heute>0),function(b){tagT(b);mittag(b)})},
-   abend:function(){sektion("abend","🌙","Abend",H.int?"Intention gesetzt":"Intention noch offen",!!H.int,abend)}};
+   abend:function(){sektion("abend","🌙","Abend",H.int?"Intention gesetzt":"Intention noch offen",!!H.int&&(ph==="abend"||ph==="nacht"),abend)}};
   (ph==="morgen"?["morgen","tag","abend"]:(ph==="tag"?["tag","abend","morgen"]:["abend","morgen","tag"])).forEach(function(x){S[x]()});
   var tk=karte("Meine 5 Schritte heute",""),t5=el("div","mxnn-t5"),abg={m2:tr.length>0,t1:!!(H.rc&&H.rc.heute>0),a5:!!H.int},zahl=0;
   (C.plan||[]).forEach(function(a){var an=(H.ticks||[]).indexOf(a[0])>-1||!!abg[a[0]];if(an)zahl++;var t=btn("mxnn-tk"+(an?" on":""),"");t.appendChild(el("i","",an?"✓":a[1]));t.appendChild(el("span","",a[2]));
@@ -955,7 +955,7 @@ function mxnn_js() {
  var ST="",weckAuf=false,STN=[["morgen","🌅","Morgen","#e5822f"],["tag","☀️","Tag","#d9a441"],["abend","🌆","Abend","#7c5cff"],["nacht","🌙","Nacht","#2a1670"]];
  var X=function(){return H.x||{}},FK=function(k){var o=null;(C.fk||[]).forEach(function(a){if(a[0]===k)o=a});return o||["","","","","#7c5cff"]};
  var techs=function(){return (C.te||{})[X().f]||[]},tech=function(id){var o=null;id=id||X().tid;techs().forEach(function(t){if(t.id===id)o=t});return o};
- var stOk=function(k){return k==="morgen"?(H.tr||[]).length>0:(k==="tag"?!!(H.rc&&H.rc.heute>0):(k==="abend"?!!H.int:!!X().wach))};
+ var stOk=function(k){return k==="morgen"?(H.tr||[]).length>0:(k==="tag"?!!(H.rc&&H.rc.heute>0):(k==="abend"?(!!H.int&&((H.ph2||H.ph||"abend")==="abend"||(H.ph2||H.ph)==="nacht"):!!X().wach))};
  // Technik: so geht's
  var techBlatt=function(t){var cur=t.id===X().tid,B=blatt(t.n,FK(X().f)[3]),bd=B.bd;bd.appendChild(el("div","mxnn-tx",t.w));
   if(t.t){var z=el("p","mxnn-pz");z.appendChild(el("small","","Tipp"));z.appendChild(document.createTextNode(t.t));bd.appendChild(z)}
