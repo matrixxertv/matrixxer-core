@@ -688,7 +688,7 @@ function mxln_js() {
 (function(){
  var W=document.getElementById("mxln");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
- var ESS=document.getElementById("mxln-essen"),RD=null,breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)},H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=H.slot||"abend",ciOpen=false,WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null;
+ var ESS=document.getElementById("mxln-essen"),RD=null,breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)},H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=(function(){var h=new Date().getHours();return h<4?"abend":(h<11?"morgen":(h<17?"mittag":"abend"))})(),ciOpen=false,WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null;
  var L={j:0,m:0,wo:"",jahre:[],sel:null,q:"",rows:[],total:0,more:false,da:false,laedt:false},ENT={fr:null,lb:"",tb:""},FD={q:"",r:null,laedt:false},ft=0;
  var FARBE=["#eceaf5","#5b4a8a","#9d8fd0","#d5cdf0","#f3d27a","#e0b040"];
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};

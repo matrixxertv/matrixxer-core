@@ -195,6 +195,7 @@ function mxci_js() {
  api.zahl=function(g,n,von){Z[g]=[n,von];pillen()};
  api.waehle=function(g){if(!R)return;[].forEach.call(R.querySelectorAll(".mxci-p"),function(b){b.classList.toggle("on",b.getAttribute("data-g")===g)});
   [].forEach.call(R.querySelectorAll(".mxci-pn"),function(p){p.hidden=p.getAttribute("data-g")!==g})};
+ if(R&&!/[?&](ar|jz|mr)=/.test(location.search)){var hh=new Date().getHours();setTimeout(function(){api.waehle(hh<11?"m":(hh<17?"t":"a"))},0)}
  if(R)R.querySelector(".mxci-pills").addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxci-p"):null;if(b)api.waehle(b.getAttribute("data-g"))});
  // Eine Liste aus Zeilen: {k, ic, t, wert(), ok(), bau(körper) -> {flush(cb)}|null} oder {u: Link} oder {akt: Funktion}; zaehlt:false = zählt nicht mit;
  // spar:true = Knopf „Speichern“ statt „Fertig“, fertig:false = kein eigener Knopf (der Baustein hat einen)
