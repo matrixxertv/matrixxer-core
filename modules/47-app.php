@@ -285,7 +285,8 @@ function mxa_test_rechts( $chd, $uid ) {
 		}
 		$h .= '</div></div>';
 	}
-	if ( function_exists( 'mxht_offen_kachel' ) ) { $h .= mxht_offen_kachel( $uid, 3 ); }
+	// Anstelle von „Heute noch offen“ stehen hier die Portale des Mentor Portals (die Liste öffnet weiterhin die Sonne „Aufgaben heute“)
+	if ( function_exists( 'mxp_tore_html' ) ) { $h .= mxp_tore_html(); }
 	return $h . '</div>';
 }
 function mxa_css_test() {
@@ -432,7 +433,7 @@ function mxa_start_neu( $uid ) {
 	if ( $test ) {
 		$h .= '<div class="mxn-pan">' . $zsh . ( '' !== $chh ? '<div class="mxn-duo solo">' . $chh . '</div>' : '' ) . '</div>' . mxa_test_rechts( $chd, $uid );
 	} else {
-		$h .= '<div class="mxn-pan">' . $zsh . ( '' !== $chh ? '<div class="mxn-duo solo">' . $chh . '</div>' : '' ) . '</div>';
+		$h .= '<div class="mxn-pan">' . $zsh . ( '' !== $chh ? '<div class="mxn-duo solo">' . $chh . '</div>' : '' ) . ( function_exists( 'mxp_tore_html' ) ? mxp_tore_html() : '' ) . '</div>';
 	}
 	// Handy-Browser: Jonathans Blog bleibt unten sichtbar; in der App gibt es ihn über die untere Leiste
 	if ( ! mxa_ist_app() && function_exists( 'mxa_blog_panel' ) ) { $bp = mxa_blog_panel(); if ( '' !== $bp ) { $h .= '<style>body.mxapp .mxn-blog{display:none!important}.mxn-blog{margin-top:4px}.mxa.mxn .mxn-blog .mxa-bp{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.16)!important;padding:12px!important;border-radius:18px!important}.mxa.mxn .mxn-blog .mxa-bt{font-size:1.1rem!important}.mxa.mxn .mxn-blog .mxa-bs{display:none!important}.mxa.mxn .mxn-blog .mxa-bp a.mxa-ba,.mxa.mxn .mxn-blog .mxa-bp .mxa-b1 a.mxa-ba,.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;min-height:0!important;gap:8px;border-radius:14px!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba{flex:0 0 200px!important}.mxa.mxn .mxn-blog .mxa-bp span.mxa-bz,.mxa.mxn .mxn-blog .mxa-bp .mxa-b1 span.mxa-bz{padding:10px 12px 2px!important;font-size:15px!important;color:#f3efff!important}.mxa.mxn .mxn-blog .mxa-bp span.mxa-bl,.mxa.mxn .mxn-blog .mxa-bp .mxa-b1 span.mxa-bl{padding:0 12px 10px!important;font-size:13px!important;color:#f0c862!important}.mxa.mxn .mxn-blog .mxa-bp a.mxa-bal{padding:10px!important;min-height:0!important;font-size:14px!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba span{color:inherit!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba span.mxa-bz{color:#f3efff!important}.mxa.mxn .mxn-blog .mxa-bp .mxa-blog a.mxa-ba span.mxa-bl{color:#f0c862!important}</style><div class="mxn-blog">' . mxa_blog_css2() . mxa_entdecken_css() . $bp . '</div>'; } }

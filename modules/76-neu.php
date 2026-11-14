@@ -37,6 +37,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-14' => array(
+			array( 'neu', '<b>Die fünf Portale</b>: Auf der Startseite und im Mentor Portal stehen jetzt fünf Tore: Wandel, Klartraum, AI Mind, Astralreisen und Dissoziation. Dazu Deep Dive, Ruhepol und Traumdeutung. Deine offenen Aufgaben findest du weiter über die Sonne „Aufgaben heute“.' ),
+		),
 		'2026-11-13' => array(
 			array( 'neu', '<b>Atemplan vorschlagen lassen</b>: Du tippst an, welche Atemübungen drin sein sollen und wie oft am Tag, und der Plan wird für dich über die Woche verteilt. Dazu wählst du Ziele (Entspannen, Aktivierung, CO2-Toleranz, Stressresilienz) und ob die BOLT-Messung täglich dabei sein soll. Jede Woche entscheidest du neu: eigener Plan, Ruhepol-Plan oder beides.' ),
 			array( 'neu', '<b>Ruhepol: Datenschutz</b>: In den Einstellungen bestimmst du, ob die KI-Analyse und Alma und Luna deine Ruhepol-Zahlen lesen dürfen.' ),

@@ -483,48 +483,123 @@ function mxp_mini( $aktiv ) {
 	return $o . '</nav>' . ( '' === $aktiv ? '' : mxp_bud_balken() );
 }
 
-// Startseite des Mentor Portals: goldene Leiste (AI-Mind) und vier Kacheln
-function mxp_start_html() {
+// Die Portale: fünf individuelle Tore (Wandel, Klartraum, AI Mind, Astralreisen, Dissoziation) und drei Nebenpunkte (Deep Dive, Ruhepol, Traumdeutung)
+// Steht in der BaseCamp-Übersicht (anstelle von „Heute noch offen“) und groß auf der Startseite des Mentor Portals
+function mxp_tor_svg( $k ) {
+	$a = '<svg viewBox="0 0 100 130" aria-hidden="true" focusable="false">';
+	if ( 'wandel' === $k ) { // Schmetterlingstor: die Flügel rahmen einen leuchtenden Kokon
+		return $a . '<defs><radialGradient id="mxptw1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#7fe9dc"/><stop offset="1" stop-color="#1c3f8f" stop-opacity=".25"/></radialGradient><linearGradient id="mxptw2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#2f5fd6"/></linearGradient></defs>'
+			. '<ellipse cx="50" cy="123" rx="30" ry="4.5" fill="#5aa8ff" opacity=".45"/>'
+			. '<path d="M47 24C44 14 38 10 34 10M53 24c3-10 9-14 13-14" fill="none" stroke="#bfe2ff" stroke-width="1.3" stroke-linecap="round"/>'
+			. '<g fill="url(#mxptw2)" fill-opacity=".55" stroke="#bfe2ff" stroke-width="1.4" stroke-linejoin="round"><path d="M48 62C34 26 6 18 5 44c-1 22 22 30 43 24z"/><path d="M52 62C66 26 94 18 95 44c1 22-22 30-43 24z"/><path d="M48 72C30 74 12 86 19 104c6 14 25 2 29-18z"/><path d="M52 72C70 74 88 86 81 104c-6 14-25 2-29-18z"/></g>'
+			. '<g fill="#fff" opacity=".4"><circle cx="22" cy="44" r="4"/><circle cx="78" cy="44" r="4"/><circle cx="30" cy="94" r="2.6"/><circle cx="70" cy="94" r="2.6"/></g>'
+			. '<ellipse class="li" cx="50" cy="66" rx="13" ry="44" fill="url(#mxptw1)" stroke="#fff" stroke-width="1.6"/><ellipse cx="50" cy="66" rx="7.5" ry="30" fill="none" stroke="#fff" stroke-opacity=".7"/><ellipse cx="50" cy="66" rx="3" ry="14" fill="#fff" opacity=".9"/></svg>';
+	}
+	if ( 'klartraum' === $k ) { // Mondtor: die Sichel hält ein Fenster in den Nachthimmel
+		return $a . '<defs><radialGradient id="mxptk1"><stop offset="0" stop-color="#5a5fe0"/><stop offset=".6" stop-color="#1b1c66"/><stop offset="1" stop-color="#070824"/></radialGradient><linearGradient id="mxptk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#e0ad3c"/></linearGradient></defs>'
+			. '<ellipse cx="50" cy="123" rx="30" ry="4.5" fill="#8f8cff" opacity=".45"/>'
+			. '<g fill="#b9b7ff" opacity=".75"><rect x="43" y="104" width="14" height="3" rx="1.5"/><rect x="40" y="110" width="20" height="3" rx="1.5"/><rect x="37" y="116" width="26" height="3" rx="1.5"/></g>'
+			. '<circle cx="50" cy="60" r="43" fill="none" stroke="#8f8cff" stroke-dasharray="1.5 5"/>'
+			. '<circle class="li" cx="50" cy="60" r="36" fill="url(#mxptk1)" stroke="#b9b7ff" stroke-width="1.6"/>'
+			. '<path d="M50 20A40 40 0 1 0 50 100A46 46 0 0 1 50 20z" fill="url(#mxptk2)"/>'
+			. '<g fill="#fff"><path d="M62 38l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/><circle cx="73" cy="64" r="1.5"/><circle cx="58" cy="76" r="1.2"/><circle cx="66" cy="86" r="1"/><circle cx="48" cy="56" r="1"/></g></svg>';
+	}
+	if ( 'wissen' === $k ) { // Kristalltor: sechseckiges Netz aus Licht mit dem wachen Auge in der Mitte
+		return $a . '<defs><radialGradient id="mxpta1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".4" stop-color="#f6d77a"/><stop offset=".85" stop-color="#a8771f" stop-opacity=".55"/><stop offset="1" stop-color="#3a2606" stop-opacity=".6"/></radialGradient></defs>'
+			. '<ellipse cx="50" cy="123" rx="30" ry="4.5" fill="#f6d77a" opacity=".5"/>'
+			. '<polygon class="li" points="50,10 86,32 86,88 50,110 14,88 14,32" fill="url(#mxpta1)" stroke="#f6d77a" stroke-width="2.2" stroke-linejoin="round"/>'
+			. '<polygon points="50,26 72,40 72,80 50,94 28,80 28,40" fill="none" stroke="#fff8dc"/>'
+			. '<path d="M50 60V26M50 60l22-20M50 60l22 20M50 60v34M50 60L28 80M50 60L28 40M50 26V10M72 40l14-8M72 80l14 8M50 94v16M28 80l-14 8M28 40l-14-8" fill="none" stroke="#fff8dc" stroke-width=".9" opacity=".85"/>'
+			. '<g fill="#fff"><circle cx="50" cy="26" r="2.6"/><circle cx="72" cy="40" r="2.6"/><circle cx="72" cy="80" r="2.6"/><circle cx="50" cy="94" r="2.6"/><circle cx="28" cy="80" r="2.6"/><circle cx="28" cy="40" r="2.6"/></g>'
+			. '<g fill="#f6d77a" stroke="#fff" stroke-width="1"><circle cx="50" cy="10" r="3.2"/><circle cx="86" cy="32" r="3.2"/><circle cx="86" cy="88" r="3.2"/><circle cx="50" cy="110" r="3.2"/><circle cx="14" cy="88" r="3.2"/><circle cx="14" cy="32" r="3.2"/></g>'
+			. '<circle cx="50" cy="60" r="10" fill="#fff"/><circle cx="50" cy="60" r="4.2" fill="#8a5f12"/></svg>';
+	}
+	if ( 'astral' === $k ) { // Sternentor: spitzer Bogen mit Galaxienwirbel und Silberschnur
+		return $a . '<defs><linearGradient id="mxpts1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1590"/><stop offset="1" stop-color="#0a0420"/></linearGradient><radialGradient id="mxpts2"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#b07bff" stop-opacity=".8"/><stop offset="1" stop-color="#b07bff" stop-opacity="0"/></radialGradient></defs>'
+			. '<ellipse cx="50" cy="123" rx="30" ry="4.5" fill="#b07bff" opacity=".45"/>'
+			. '<path d="M20 116V58C20 34 36 20 50 8C64 20 80 34 80 58V116z" fill="url(#mxpts1)" stroke="#c9a6ff" stroke-width="2" stroke-linejoin="round"/>'
+			. '<path d="M27 116V59C27 40 39 28 50 18C61 28 73 40 73 59V116" fill="none" stroke="#c9a6ff" stroke-opacity=".5"/>'
+			. '<circle class="li" cx="50" cy="62" r="25" fill="url(#mxpts2)"/>'
+			. '<path d="M50 62a4 4 0 0 1 8 0a10 10 0 0 1-20 0a16 16 0 0 1 32 0a21 21 0 0 1-42 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>'
+			. '<path d="M50 116C42 106 58 98 50 88" fill="none" stroke="#e9defd" stroke-width="1.2" stroke-dasharray="2 3" stroke-linecap="round"/>'
+			. '<g fill="#fff"><path d="M50 0l1.2 3.6 3.6 1.2-3.6 1.2L50 9.6l-1.2-3.6-3.6-1.2 3.6-1.2z"/><circle cx="14" cy="30" r="1.3"/><circle cx="86" cy="26" r="1.1"/><circle cx="91" cy="62" r="1.2"/><circle cx="9" cy="72" r="1"/></g></svg>';
+	}
+	// Spiegeltor: zwei versetzte Bögen, die Gestalt tritt aus sich heraus
+	return $a . '<defs><linearGradient id="mxptd1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0e4"/><stop offset="1" stop-color="#b0447d"/></linearGradient><radialGradient id="mxptd2"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffd0e4" stop-opacity=".6"/><stop offset="1" stop-color="#f29ac0" stop-opacity="0"/></radialGradient></defs>'
+		. '<ellipse cx="50" cy="123" rx="34" ry="4.5" fill="#f29ac0" opacity=".45"/>'
+		. '<rect x="14" y="10" width="46" height="106" rx="23" fill="url(#mxptd1)" fill-opacity=".5" stroke="#ffd0e4" stroke-width="2"/>'
+		. '<rect x="40" y="10" width="46" height="106" rx="23" fill="#f29ac0" fill-opacity=".14" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 4"/>'
+		. '<ellipse class="li" cx="50" cy="63" rx="10" ry="46" fill="url(#mxptd2)"/>'
+		. '<g fill="#fff" opacity=".95"><circle cx="37" cy="48" r="6"/><path d="M27 82c0-13 4-22 10-22s10 9 10 22z"/></g>'
+		. '<g fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="2 2.5"><circle cx="63" cy="44" r="6"/><path d="M53 78c0-13 4-22 10-22s10 9 10 22z"/></g></svg>';
+}
+function mxp_tore_css() {
+	static $da = false; if ( $da ) { return ''; } $da = true;
+	return '<style>'
+	. '.mxpt{position:relative;box-sizing:border-box;padding:12px 14px 14px;border-radius:18px;background:radial-gradient(ellipse at 50% 88%,#2b1557 0%,#130a30 55%,#080518 100%);border:1px solid rgba(255,255,255,.16);color:#fff;overflow:hidden;text-align:left}.mxpt *{box-sizing:border-box}.mxt-r>.mxpt{order:2;flex:0 0 auto}'
+	. '.mxpt-k{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 4px}.mxpt .mxpt-k a{color:#fff!important;text-decoration:none!important;font-weight:800;font-size:1.05rem;line-height:1.3}.mxpt-k span{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#f3d27a;font-weight:700;white-space:nowrap}'
+	. '.mxpt-r{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end}'
+	. '.mxpt .mxpt-p{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:2px 0;text-align:center;color:#fff!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}'
+	. '.mxpt-p>svg{display:block;width:100%;max-width:104px;height:auto;transition:transform .25s ease;overflow:visible}.mxpt a.mxpt-p:hover>svg,.mxpt a.mxpt-p:focus-visible>svg{transform:translateY(-3px) scale(1.05)}'
+	. '.mxpt-p b{font-size:.86rem;line-height:1.15;color:#fff;font-weight:800}.mxpt-p small{font-size:.72rem;line-height:1.15;color:rgba(255,255,255,.82);min-height:1.15em}'
+	. '.mxpt-l{position:absolute;top:0;right:6%;width:22px;height:22px;border-radius:50%;background:#120c2e;border:1px solid rgba(243,210,122,.85);display:grid;place-items:center}.mxpt-l svg{width:12px;height:12px;display:block}'
+	. '.mxpt-p .li{animation:mxptli 4.5s ease-in-out infinite}.mxpt-p:nth-child(2) .li{animation-delay:-.9s}.mxpt-p:nth-child(3) .li{animation-delay:-1.8s}.mxpt-p:nth-child(4) .li{animation-delay:-2.7s}.mxpt-p:nth-child(5) .li{animation-delay:-3.6s}@keyframes mxptli{50%{opacity:.6}}'
+	. '.mxpt-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}'
+	. '.mxpt .mxpt-n>*{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 6px;border-radius:12px;background:rgba(255,255,255,.08)!important;border:1px solid rgba(243,210,122,.55);color:#fff!important;font-weight:700;font-size:.86rem;line-height:1.1;text-decoration:none!important;white-space:nowrap;min-width:0}.mxpt-n svg{width:16px;height:16px;flex:none}.mxpt-n svg.sl{width:13px;height:13px}'
+	. '.mxpt.gr{max-width:780px;margin:14px auto 0;padding:18px 18px 20px;border-radius:24px}.mxpt.gr .mxpt-r{gap:10px}.mxpt.gr .mxpt-p>svg{max-width:132px}.mxpt.gr .mxpt-p b{font-size:1rem}.mxpt.gr .mxpt-p small{font-size:.8rem}.mxpt.gr .mxpt-n{margin-top:16px}'
+	. '@media(max-width:560px){.mxpt,.mxpt.gr{padding:10px 6px 12px}.mxpt-k{padding:0 4px}.mxpt-r,.mxpt.gr .mxpt-r{gap:2px}.mxpt-p b,.mxpt.gr .mxpt-p b{font-size:.66rem;letter-spacing:-.2px}.mxpt-p small,.mxpt.gr .mxpt-p small{font-size:.6rem}.mxpt-l{width:18px;height:18px;right:0}.mxpt-l svg{width:10px;height:10px}.mxpt-n{gap:5px}.mxpt .mxpt-n>*{font-size:.72rem;gap:4px;padding:4px 2px}.mxpt-n .zu svg.ic{display:none}}'
+	. '@media(prefers-reduced-motion:reduce){.mxpt-p .li{animation:none}.mxpt-p>svg{transition:none}}'
+	. '</style>';
+}
+function mxp_tore_html( $gross = false ) {
+	if ( ! is_user_logged_in() ) { return ''; }
 	$akt = function_exists( 'mxu_aktive_reihen' ) ? mxu_aktive_reihen() : array();
-	$ac = function_exists( 'mxacd_sichtbar' ) && mxacd_sichtbar();
+	$kauf = 'publish' === get_post_status( mxp_produkt_woo() ) ? (string) get_permalink( mxp_produkt_woo() ) : '';
+	$start = mxp_url( 'uebung' );
+	// Solange das Mentor Portal noch nicht verkauft wird, tragen alle fünf Portale ein Schloss (Option mxp_tore_schloss = 0 schaltet das ab)
+	$alle_zu = '0' !== (string) get_option( 'mxp_tore_schloss', '1' );
+	$dk = function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' );
+	$td = function_exists( 'mxtd_ok' ) && mxtd_ok() && function_exists( 'mxnn_url' );
+	$tore = array(
+		array( 'wandel', 'Wandel', 'mit Alma', mxp_hat_zugang( 'wandel' ) ? mxp_url( 'transformation' ) : '' ),
+		array( 'klartraum', 'Klartraum', 'Unterricht', mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '' ),
+		array( 'wissen', 'AI Mind', 'Matrixxer', mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '' ),
+		array( 'astral', 'Astral&shy;reisen', '', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '' ),
+		array( 'dissoziation', 'Dissozia&shy;tion', '', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '' ),
+	);
+	$schloss = '<svg viewBox="0 0 24 24" fill="none" stroke="#f3d27a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+	$h = mxp_tore_css() . '<section class="mxpt' . ( $gross ? ' gr' : '' ) . '" aria-label="Mentor Portal">';
+	if ( ! $gross ) { $h .= '<div class="mxpt-k"><a href="' . esc_url( $start ) . '">Mentor Portal</a><span>Fünf Portale</span></div>'; }
+	$h .= '<div class="mxpt-r">';
+	foreach ( $tore as $t ) {
+		$zu = $alle_zu || '' === $t[3]; $u = '' !== $t[3] ? $t[3] : ( '' !== $kauf ? $kauf : ( $gross ? '' : $start ) );
+		$in = mxp_tor_svg( $t[0] ) . ( $zu ? '<span class="mxpt-l" role="img" aria-label="gesperrt">' . $schloss . '</span>' : '' ) . '<b>' . $t[1] . '</b><small>' . esc_html( $t[2] ) . '</small>';
+		$h .= '' !== $u ? '<a class="mxpt-p t-' . $t[0] . ( $zu ? ' zu' : '' ) . '" href="' . esc_url( $u ) . '">' . $in . '</a>' : '<div class="mxpt-p t-' . $t[0] . ' zu">' . $in . '</div>';
+	}
+	$h .= '</div>';
+	$neben = array(
+		array( 'Deep Dive', $dk ? add_query_arg( 'tab', 'durchlauf', mxbo_url() ) : '', $dk, '<path d="M12 3v11"/><path d="M7 9.5l5 5 5-5"/><path d="M4 20c2.7-2 5.3 2 8 0s5.3-2 8 0"/>' ),
+		array( 'Ruhepol', function_exists( 'mxst_url' ) ? mxst_url() : '', function_exists( 'mxst_voll' ) && mxst_voll(), '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>' ),
+		array( 'Traumdeutung', $td ? mxnn_url( array( 'n' => 'deutung' ) ) : '', $td, '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
+	);
+	$h .= '<div class="mxpt-n">';
+	foreach ( $neben as $n ) {
+		$u = '' !== $n[1] ? $n[1] : ( '' !== $kauf ? $kauf : ( $gross ? '' : $start ) );
+		$in = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#f3d27a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $n[3] . '</svg>' . esc_html( $n[0] ) . ( $n[2] ? '' : str_replace( '<svg ', '<svg class="sl" ', str_replace( 'aria-hidden="true"', 'role="img" aria-label="gesperrt"', $schloss ) ) );
+		$h .= '' !== $u ? '<a' . ( $n[2] ? '' : ' class="zu"' ) . ' href="' . esc_url( $u ) . '">' . $in . '</a>' : '<span class="zu">' . $in . '</span>';
+	}
+	return $h . '</div></section>';
+}
+
+// Startseite des Mentor Portals: Gesprächszeit, Begrüßung und die Portale
+function mxp_start_html() {
 	$u = wp_get_current_user(); $vn = trim( (string) strtok( (string) $u->display_name, ' ' ) );
 	$std = (int) wp_date( 'G' ); $gr = $std < 5 ? 'Gute Nacht' : ( $std < 11 ? 'Guten Morgen' : ( $std < 18 ? 'Hallo' : 'Guten Abend' ) );
-	$dk = function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' ); $hw = mxp_hat_zugang( 'wissen' );
-	$kauf = 'publish' === get_post_status( mxp_produkt_woo() ) ? get_permalink( mxp_produkt_woo() ) : '';
-	$dl = $dk ? add_query_arg( 'tab', 'durchlauf', mxbo_url() ) : ( $hw ? mxp_url( 'wissen' ) : ( $kauf ?: mxp_url( 'uebung' ) ) );
-	$ast = isset( $akt['astral'] ); $dis = isset( $akt['dissoziation'] );
-	// Welten im Kreis (Winkel in Grad, 0 = oben), Reihenfolge im Uhrzeigersinn
-	$w = array(
-		array( 0, $hw ? mxp_url( 'wissen' ) : '', '&#129504;', 'AI-Mind', 'gold', ! $hw ),
-		array( 72, mxp_hat_zugang( 'wandel' ) ? mxp_url( 'transformation' ) : '', '&#129419;', 'Wandel', 'tur', ! mxp_hat_zugang( 'wandel' ) ),
-		array( 144, mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '', '&#127769;', 'Klartraum', 'nacht', ! mxp_hat_zugang( 'klartraum' ) ),
-		array( 216, $ast ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '', '&#127756;', 'Astral', 'stern', ! $ast ),
-		array( 288, $dis ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '', '&#129496;', 'Dissoziation', 'ros', ! $dis ),
-	);
-	$h = mxp_css() . '<style>'
-		. '.mxp-or{position:relative;width:100%;max-width:360px;aspect-ratio:1;margin:58px auto 8px}.mxp-or:before{content:"";position:absolute;inset:14%;border:1px dashed rgba(107,95,168,.5);border-radius:50%}.mxp-or:after{content:"";position:absolute;inset:-1%;border:1px solid rgba(107,95,168,.18);border-radius:50%}'
-		. '.mxp-core{position:absolute;left:50%;top:50%;width:36%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 35% 30%,#fff3c6,#f0c862 45%,#a8741a);color:#2a1c00!important;font-weight:800;font-size:.86rem;line-height:1.2;text-decoration:none!important;box-shadow:0 0 46px rgba(240,200,98,.6);animation:mxpp 4s ease-in-out infinite;z-index:2}'
-		. '@keyframes mxpp{50%{box-shadow:0 0 74px rgba(240,200,98,.85);transform:scale(1.04)}}'
-		. '.mxp-sat{position:absolute;width:22%;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none!important;z-index:1}'
-		. '.mxp-sat i{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;font-style:normal;font-size:1.7rem;color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:0 4px 14px rgba(18,12,46,.35)}'
-		. '.mxp-sat span{font-size:.72rem;font-weight:800;color:#2b2160!important;text-align:center;white-space:nowrap}'
-		. '.mxp-sat.lock{opacity:.55}.mxp-sat.gold i{background:linear-gradient(135deg,#f3d06b,#c99a2e)}.mxp-sat.tur i{background:linear-gradient(135deg,#0e9aa7,#4c2a9e)}.mxp-sat.nacht i{background:linear-gradient(135deg,#1e3a8a,#0b1033)}.mxp-sat.stern i{background:linear-gradient(135deg,#7c3aed,#2b1065)}.mxp-sat.ros i{background:linear-gradient(135deg,#c2578a,#5b2a6e)}'
-		. '.mxp-gr{text-align:center;margin:4px 0 0}.mxp-gr b{font-size:1.3rem;color:#2b2160}.mxp-gr p{margin:2px 0 0;color:#6b5fa8;font-size:.95rem}'
-		. '.mxp-pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 0}.mxp-pl a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:10px;border-radius:16px;background:#120c2e!important;color:#fff!important;font-weight:800;font-size:.95rem;text-decoration:none!important;border:1px solid rgba(255,255,255,.14)}'
-		. '@media(prefers-reduced-motion:reduce){.mxp-core{animation:none}}@media(max-width:420px){.mxp-sat i{font-size:1.4rem}.mxp-sat span{font-size:.66rem}.mxp-core{font-size:.78rem}}</style>';
+	$h = mxp_css() . '<style>.mxp-gr{text-align:center;margin:4px 0 0}.mxp-gr b{font-size:1.3rem;color:#2b2160}.mxp-gr p{margin:2px 0 0;color:#6b5fa8;font-size:.95rem}</style>';
 	$h .= '<h2 class="mxco-titel">&#129517; Mentor Portal</h2>';
 	$h .= mxp_bud_balken();
-	$h .= '<div class="mxp-gr"><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Was beschäftigt dich gerade?</p></div>';
-	$h .= '<div class="mxp-or"><a class="mxp-core" href="' . esc_url( $dl ) . '">' . ( $dk ? 'Deep Dive<br>starten' : ( $hw ? 'Frag die<br>AI-Mind' : 'Mehr<br>entdecken' ) ) . '</a>';
-	foreach ( $w as $x ) {
-		$r = 41; $rad = deg2rad( $x[0] ); $lx = round( 50 + $r * sin( $rad ), 2 ); $ly = round( 50 - $r * cos( $rad ), 2 );
-		$in = '<i>' . $x[2] . '</i><span>' . esc_html( $x[3] ) . ( $x[5] ? ' &#128274;' : '' ) . '</span>';
-		$st = 'left:' . $lx . '%;top:' . $ly . '%';
-		$h .= '' !== $x[1] ? '<a class="mxp-sat ' . $x[4] . '" style="' . $st . '" href="' . esc_url( $x[1] ) . '">' . $in . '</a>' : '<div class="mxp-sat lock ' . $x[4] . '" style="' . $st . '">' . $in . '</div>';
-	}
-	$h .= '</div><div class="mxp-pl">';
-	if ( function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ) { $h .= '<a href="' . esc_url( mxst_url() ) . '">&#129496; Ruhepol</a>'; }
-	return $h . '</div>';
+	$h .= '<div class="mxp-gr"><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Durch welches Portal gehst du heute?</p></div>';
+	return $h . mxp_tore_html( true );
 }
 
 // Mini-Kacheln des Mentor Portals statt der BaseCamp-Reiter
