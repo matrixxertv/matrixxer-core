@@ -548,6 +548,8 @@ function mxp_tore_css() {
 	. '.mxpt .mxpt-n>*{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 6px;border-radius:12px;background:rgba(255,255,255,.08)!important;border:1px solid rgba(243,210,122,.55);color:#fff!important;font-weight:700;font-size:.86rem;line-height:1.1;text-decoration:none!important;white-space:nowrap;min-width:0}.mxpt-n svg{width:16px;height:16px;flex:none}.mxpt-n svg.sl{width:13px;height:13px}'
 	. '.mxpt.gr{max-width:780px;margin:14px auto 0;padding:18px 18px 20px;border-radius:24px}.mxpt.gr .mxpt-r{gap:10px}.mxpt.gr .mxpt-p>svg{max-width:132px}.mxpt.gr .mxpt-p b{font-size:1rem}.mxpt.gr .mxpt-p small{font-size:.8rem}.mxpt.gr .mxpt-n{margin-top:16px}'
 	. '@media(max-width:560px){.mxpt,.mxpt.gr{padding:10px 6px 12px}.mxpt-k{padding:0 4px}.mxpt-r,.mxpt.gr .mxpt-r{gap:2px}.mxpt-p b,.mxpt.gr .mxpt-p b{font-size:.66rem;letter-spacing:-.2px}.mxpt-p small,.mxpt.gr .mxpt-p small{font-size:.6rem}.mxpt-l{width:18px;height:18px;right:0}.mxpt-l svg{width:10px;height:10px}.mxpt-n{gap:5px}.mxpt .mxpt-n>*{font-size:.72rem;gap:4px;padding:4px 2px}.mxpt-n .zu svg.ic{display:none}}'
+	// Computer, normale Startseite: die Kachel gehört in die rechte Spalte unter den Matrixblogger (nicht links unter den Orbit)
+	. '@media(min-width:1000px){.mxa.mxn:not(.mxn-t) .mxpt{grid-column:2!important;grid-row:6!important;align-self:start;margin:0!important}.mxa.mxn:not(.mxn-t) .mxo-w{grid-row-end:7!important}}'
 	. '@media(prefers-reduced-motion:reduce){.mxpt-p .li{animation:none}.mxpt-p>svg{transition:none}}'
 	. '</style>';
 }
