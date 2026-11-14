@@ -29,16 +29,16 @@ function mxbn_ober( $w, $map ) { $w = trim( (string) $w ); if ( '' === $w ) { re
 function mxbn_profile( $uid ) { $p = get_user_meta( $uid, 'mxbn_p', true ); return is_array( $p ) ? $p : array(); }
 function mxbn_felder() { return array( 'stimme' => 'Stimme und Haltung', 'will' => 'Was er will', 'kostet' => 'Was er mich kostet', 'braucht' => 'Was er braucht' ); }
 
-// Die häufigsten eigenen Aspekte zuerst (höchstens 6), der Rest hinter „Alle“; der Beobachter hat seinen festen Platz
+// Die häufigsten Standard-Aspekte zuerst (höchstens 6; selbst getippte Namen kommen nie in die Schnellauswahl), der Rest hinter „Alle“; der Beobachter hat seinen festen Platz
 function mxbn_aspekte( $uid ) {
 	$std = array_values( (array) mxbo_aspekte() ); $z = array(); $ab = time() - 120 * DAY_IN_SECONDS;
 	foreach ( (array) mxbo_alle( $uid ) as $x ) {
 		$w = is_array( $x ) ? trim( (string) ( $x['w'] ?? '' ) ) : '';
 		if ( '' !== $w && 'a' === ( $x['k'] ?? '' ) && (int) ( $x['ts'] ?? 0 ) >= $ab && ! mxbn_ist_beob( $w ) ) { $z[ $w ] = ( $z[ $w ] ?? 0 ) + 1; }
 	}
-	arsort( $z ); $eig = array_map( 'strval', array_keys( $z ) ); $top = array_slice( $eig, 0, 6 );
+	arsort( $z ); $eig = array_map( 'strval', array_keys( $z ) ); $eigs = array_values( array_filter( $eig, function ( $w ) use ( $std ) { return in_array( $w, $std, true ); } ) ); $top = array_slice( $eigs, 0, 6 );
 	foreach ( $std as $a ) { if ( count( $top ) >= 6 ) { break; } if ( ! in_array( $a, $top, true ) ) { $top[] = $a; } }
-	$rest = array(); foreach ( array_merge( array_slice( $eig, 6 ), $std ) as $a ) { if ( ! in_array( $a, $top, true ) && ! in_array( $a, $rest, true ) ) { $rest[] = $a; } }
+	$rest = array(); foreach ( array_merge( array_slice( $eigs, 6 ), $std, $eig ) as $a ) { if ( ! in_array( $a, $top, true ) && ! in_array( $a, $rest, true ) ) { $rest[] = $a; } }
 	return array( $top, $rest );
 }
 // Welche Aspektwechsel haben schon einen Trigger (Verknüpfung „aid“ im Trigger)
@@ -368,10 +368,10 @@ function mxbn_js() {
  var alle=function(n,q,f){[].forEach.call(n.querySelectorAll(q),f)};
  var beob=function(x){x=String(x||"").toLowerCase();return x.indexOf("beobachter")>-1||x.indexOf("wahres selbst")>-1};
  var IK=[["wüt","🔥"],["ängst","😨"],["optim","☀️"],["pessim","🌧️"],["tollp","🙃"],["verlieb","💗"],["streb","📚"],["clown","🤡"],["schücht","🙈"],["lügn","🤥"],["helf","🤝"],["kontroll","🎛️"],["müd","😴"],["kind","🧸"],["chef","👔"],["partner","💞"],["beobacht","👁️"]];
- var ikon=function(x){var l=String(x||"").toLowerCase();for(var i=0;i<IK.length;i++){if(l.indexOf(IK[i][0])>-1)return IK[i][1]}return String(x||"?").charAt(0).toUpperCase()};
+ var ikon=function(x){var l=String(x||"").toLowerCase();for(var i=0;i<IK.length;i++){if(l.indexOf(IK[i][0])>-1)return IK[i][1]}return String(x||"?").replace(/^(Der|Die|Das)\s+/i,"").replace(/^[^A-Za-zÄÖÜäöü0-9]+/,"").charAt(0).toUpperCase()||"?"};
  var KZ={"Wütende":"Wütend","Ängstliche":"Ängstlich","Kontrollierende":"Kontrolle","Schüchterne":"Schüchtern","Verliebte":"Verliebt"};
- var nm=function(x){return String(x||"").replace(/\s*\(Oberaspekt\)$/,"")};
- var kurz=function(x){var k=String(x||"").replace(/^(Der|Die|Das)\s+/,"").replace(/\s*\(.*\)$/,"");return KZ[k]||k};
+ var cap=function(x){x=String(x||"");return x.charAt(0).toUpperCase()+x.slice(1)};var nm=function(x){return cap(String(x||"").replace(/\s*\(Oberaspekt\)$/,""))};
+ var kurz=function(x){var k=String(x||"").replace(/^(Der|Die|Das)\s+/,"").replace(/\s*\(.*\)$/,"");return cap(KZ[k]||k)};
  var farbe=function(ob){if(beob(ob))return GRUEN;var i=(C.std||[]).indexOf(ob);if(i<0){i=0;for(var k=0;k<ob.length;k++)i=(i*31+ob.charCodeAt(k))%997}return PAL[i%PAL.length]};
  var toast=function(x,bad){if(!TS){TS=el("div","mxbn-ts");document.body.appendChild(TS)}TS.textContent=x;TS.className="mxbn-ts on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(function(){TS.className="mxbn-ts"+(bad?" bad":"")},bad?3600:1300)};
  var post=function(p,cb){var f=new FormData(),k;f.append("action","mxbn");f.append("n",C.n);for(k in p){if(p.hasOwnProperty(k))f.append(k,p[k])}
@@ -495,7 +495,7 @@ function mxbn_js() {
  var jetzt=function(){var am=jetztAm(),e=J.e||[],st=J.start;
   // Oben gleichwertig: Aspektwechsel und Reality Switch als zwei gleich große Kacheln, darunter die kleinen Werkzeuge
   var hero=el("div","mxbn-g2 mxbn-hero"),ha=btn("mxbn-kn mxbn-hk ha"+(am&&beob(am.w)?" beob":""),""),hr=btn("mxbn-kn mxbn-hk hr","");
-  ha.appendChild(el("small","",am?"🎭 Am Steuer":"🎭 Aspekt"));ha.appendChild(el("b","",am?ikon(am.w)+" "+nm(am.w):"Wer ist am Steuer?"));ha.appendChild(el("small","mxbn-hs",am?(e.length===1?"1 Wechsel heute · + wechseln":e.length+" Wechsel heute · + wechseln"):"+ Start-Aspekt wählen"));
+  ha.appendChild(el("small","",am?"🎭 Am Steuer":"🎭 Aspekt"));ha.appendChild(el("b","",am?ikon(am.ob||am.w)+" "+nm(am.ob||am.w):"Wer ist am Steuer?"));ha.appendChild(el("small","mxbn-hs",am?(e.length===1?"1 Wechsel heute · + wechseln":e.length+" Wechsel heute · + wechseln"):"+ Start-Aspekt wählen"));
   ha.onclick=function(){try{gk.scrollIntoView({block:"start",behavior:"smooth"})}catch(z){}};
   hr.appendChild(el("small","","🔀 Reality Switch"));hr.appendChild(el("b","",J.rs?J.rs+" heute":"noch keiner"));hr.appendChild(el("small","mxbn-hs","+ notieren"));hr.onclick=function(){sprung("s")};
   hero.appendChild(ha);hero.appendChild(hr);P.appendChild(hero);
@@ -520,7 +520,7 @@ function mxbn_js() {
    var uhr=function(t){var d=new Date(t*1000);return pk[0].z&&t===von?pk[0].z:("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)};
    bk.appendChild(bar);var bz=el("div","mxbn-bz");bz.appendChild(el("span","",pk[0].z+" Uhr"));bz.appendChild(el("span","","jetzt"));bk.appendChild(bz);bk.appendChild(lg);
    var li=el("div","mxbn-liste");if(st){var sr=el("div","mxbn-z st");sr.appendChild(el("span","zt",st.z));sr.appendChild(el("b","",ikon(st.w)+" "+nm(st.w)));sr.appendChild(el("span","mxbn-pl","Start"));li.appendChild(sr)}
-   e.forEach(function(x){var r=btn("mxbn-z","");r.appendChild(el("span","zt",x.z));r.appendChild(el("b","",(x.tr||x.art==="ausgeloest"?"⚡ ":"")+ikon(x.w)+" "+nm(x.w)));r.appendChild(el("span","mxbn-pl "+(x.bl||"leer"),x.bl?C.lu[x.bl]:"Wann bemerkt?"));r.onclick=function(){detail(x)};li.appendChild(r)});
+   e.forEach(function(x){var r=btn("mxbn-z","");r.appendChild(el("span","zt",x.z));r.appendChild(el("b","",(x.tr||x.art==="ausgeloest"?"⚡ ":"")+ikon(x.ob||x.w)+" "+nm(x.ob||x.w)));r.appendChild(el("span","mxbn-pl "+(x.bl||"leer"),x.bl?C.lu[x.bl]:"Wann bemerkt?"));r.onclick=function(){detail(x)};li.appendChild(r)});
    bk.appendChild(li);P.appendChild(bk)}
   var plan=J.plan||[];if(plan.length){var pk=karte("Heute bewusst gewählt",""),pl=el("div","mxbn-liste");pl.style.marginTop="0";plan.forEach(function(x){var r=btn("mxbn-z","");r.appendChild(el("span","zt",x.z));r.appendChild(el("b","",x.sit+" → "+kurz(x.w)));r.appendChild(el("span","mxbn-pl "+(x.erg==="ja"?"davor":(x.erg==="teils"?"mitten":(x.erg?"":"leer"))),x.erg?C.erg[x.erg]:"Wie war es?"));r.onclick=function(){schickBlatt(x)};pl.appendChild(r)});pk.appendChild(pl);P.appendChild(pk)}
   var ue=J.ue;if(ue){var uk=karte("Übung der Woche",ue.n+" von 7"),ub=el("div","mxbn-ue"),u7=el("div","mxbn-u7");uk.style.marginTop="12px";ub.appendChild(el("b","",ue.titel));ub.appendChild(el("p","",ue.text));

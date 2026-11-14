@@ -51,7 +51,7 @@ pruefe( mxbn_ist_beob( 'Mein wahres Selbst' ) && ! mxbn_ist_beob( 'Der Helfer' )
 // 2) Häufigste Aspekte: 6 vorne, ohne Beobachter, nichts doppelt
 list( $top, $rest ) = mxbn_aspekte( 1 );
 pruefe( 6 === count( $top ) && ! array_intersect( $top, $rest ) && ! in_array( 'Beobachter (Oberaspekt)', array_merge( $top, $rest ), true ), 'Aspekt-Auswahl: ' . implode( ', ', $top ) );
-pruefe( in_array( $top[0], array( 'Die Perfektionistin', 'Der Helfer' ), true ) && in_array( 'Meine Eigene', $top, true ), 'Eigene und häufige Aspekte stehen vorne: ' . implode( ', ', $top ) );
+pruefe( in_array( $top[0], array( 'Die Perfektionistin', 'Der Helfer' ), true ) && ! in_array( 'Meine Eigene', $top, true ) && in_array( 'Meine Eigene', $rest, true ), 'Nur Standard-Aspekte in der Schnellauswahl, Eigene hinter Alle: ' . implode( ', ', $top ) );
 pruefe( count( array_merge( $top, $rest ) ) === count( mxbo_aspekte() ) + 2, 'Es fehlt ein Aspekt in der Auswahl' );
 
 // 3) Mein Rad
