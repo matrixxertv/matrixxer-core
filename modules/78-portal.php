@@ -607,10 +607,12 @@ function mxp_start_html() {
 	. '.mxco-titel:has(+ .mxpm),.mxpm .mxco-titel{display:none!important}'
 	. '.mxpm{position:relative}.mxpm .mxp-bud{background:rgba(255,255,255,.08);border-color:rgba(240,200,98,.5);color:#f3efff}.mxpm .mxp-bud .ba{background:rgba(255,255,255,.18)}'
 	. '.mxp-gr{text-align:center;margin:6px 0 14px}.mxp-gr small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#f0c862}.mxp-gr b{display:block;margin:4px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;line-height:1.2;color:#fff}.mxp-gr p{margin:4px 0 0;color:#cfc6ff;font-size:1rem;font-style:italic}'
-	. '@media(max-width:700px){.mxp-gr b{font-size:1.4rem}}</style>';
+	. '.mxpm{box-sizing:border-box;margin:6px 0 16px;padding:14px 16px 16px;border-radius:30px;background:linear-gradient(180deg,rgba(58,36,140,.5),rgba(14,8,42,.82));border:1.5px solid rgba(240,200,98,.4);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 18px 50px rgba(0,0,0,.5),0 0 60px rgba(124,77,255,.18)}.mxpm>.mxpt{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}'
+	. 'body:has(.mxpm) .mxa-mini a,body:has(.mxpm) .mxa-mini a span{color:#fff!important;opacity:1!important}'
+	. '@media(max-width:700px){.mxp-gr b{font-size:1.4rem}.mxpm{padding:10px 8px 12px;border-radius:24px}}</style>';
 	$h .= '<div class="mxpm">' . mxp_bud_balken();
-	$h .= '<div class="mxp-gr"><small>&#129517; Im Mentor Portal</small><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Durch welches Portal gehst du heute?</p></div></div>';
-	return $h . mxp_tore_html( true );
+	$h .= '<div class="mxp-gr"><small>&#129517; Im Mentor Portal</small><b>' . esc_html( $gr . ( '' !== $vn ? ', ' . $vn : '' ) ) . '.</b><p>Durch welches Portal gehst du heute?</p></div>' . mxp_tore_html( true ) . '</div>';
+	return $h;
 }
 
 // Mini-Kacheln des Mentor Portals statt der BaseCamp-Reiter
