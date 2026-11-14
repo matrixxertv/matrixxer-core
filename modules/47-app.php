@@ -264,12 +264,13 @@ function mxa_css_orbit() {
 	. '@media(max-width:420px){.mxo-s i{font-size:22px}.mxo-s span{font-size:10.5px}.mxo-core b{font-size:13.5px}}@media(prefers-reduced-motion:reduce){.mxo a.mxo-core{animation:none}}</style>';
 }
 
-// Testansicht der Startseite am Computer (nur Admin): ?start=test schaltet ein, ?start=alt zurück zur bisherigen Ansicht
+// Kompakte Startseite (früher nur Admin-Testansicht) gilt jetzt für alle Mitglieder; als Admin schaltet ?start=alt zur bisherigen Ansicht zurück und ?start=test wieder zur neuen
 function mxa_start_test( $uid ) {
-	if ( ! $uid || ! current_user_can( 'manage_options' ) ) { return false; }
+	if ( ! $uid ) { return false; }
+	if ( ! user_can( $uid, 'manage_options' ) ) { return true; }
 	$v = isset( $_GET['start'] ) ? sanitize_key( wp_unslash( $_GET['start'] ) ) : '';
-	if ( 'test' === $v ) { update_user_meta( $uid, 'mxa_start_t', '1' ); } elseif ( 'alt' === $v ) { delete_user_meta( $uid, 'mxa_start_t' ); }
-	return '1' === (string) get_user_meta( $uid, 'mxa_start_t', true );
+	if ( 'alt' === $v ) { update_user_meta( $uid, 'mxa_start_alt', '1' ); } elseif ( 'test' === $v ) { delete_user_meta( $uid, 'mxa_start_alt' ); }
+	return '1' !== (string) get_user_meta( $uid, 'mxa_start_alt', true );
 }
 function mxa_test_rechts( $chd, $uid ) {
 	$h = '<div class="mxt-r">';
