@@ -468,7 +468,7 @@ function mxen_wsatz( $nur_aktiv = false ) {
 	return $nur_aktiv ? ( $w['aktiv'] ? $w : null ) : $w;
 }
 function mxen_wsatz_setzen( $satz, $tage = 7 ) {
-	$satz = trim( mb_substr( trim( preg_replace( '/\s+/u', ' ', (string) $satz ) ), 0, 240 ) ); if ( '' === $satz ) { return false; }
+	$satz = trim( mb_substr( trim( preg_replace( '/\s+/u', ' ', (string) $satz ) ), 0, 600 ) ); if ( '' === $satz ) { return false; }
 	$h = current_time( 'Y-m-d' ); update_user_meta( get_current_user_id(), 'mxen_wsatz', array( 't' => $satz, 'von' => $h, 'bis' => gmdate( 'Y-m-d', strtotime( $h . ' +' . ( max( 1, (int) $tage ) - 1 ) . ' day' ) ) ) ); return true;
 }
 add_action( 'admin_post_mxen_wsatz', function () {
@@ -478,8 +478,8 @@ add_action( 'admin_post_mxen_wsatz', function () {
 	else {
 		$eigen = trim( sanitize_text_field( wp_unslash( $_POST['eigen'] ?? '' ) ) ); $satz = '' !== $eigen ? $eigen : trim( sanitize_text_field( wp_unslash( $_POST['satz'] ?? '' ) ) );
 		if ( mxen_wsatz_setzen( $satz ) && '' !== $eigen ) { // eigener Satz kommt auch in die Liste der tragenden Sätze
-			$l = mxen_zeilen( 'tragsatz' ); $da = false; foreach ( $l as $z ) { if ( mb_strtolower( $z ) === mb_strtolower( mb_substr( $eigen, 0, 240 ) ) ) { $da = true; } }
-			if ( ! $da ) { $a = mxen_aktuell( 'tragsatz' ); mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . mb_substr( $eigen, 0, 240 ), 'selbst', 'Satz der Woche' ); }
+			$l = mxen_zeilen( 'tragsatz' ); $da = false; foreach ( $l as $z ) { if ( mb_strtolower( $z ) === mb_strtolower( mb_substr( $eigen, 0, 600 ) ) ) { $da = true; } }
+			if ( ! $da ) { $a = mxen_aktuell( 'tragsatz' ); mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . mb_substr( $eigen, 0, 600 ), 'selbst', 'Satz der Woche' ); }
 		}
 	}
 	mxtf_back( array( 'v' => 'weg', 'wt' => 'uebersicht', 'tm' => 'ok' ) );
@@ -488,7 +488,7 @@ function mxen_satz_heute( $off = 0 ) {
 	$ws = mxen_wsatz( true ); if ( $ws ) { return (string) $ws['t']; }
 	$l = mxen_zeilen( 'tragsatz' ); if ( ! $l ) { return ''; }
 	$n = (int) floor( current_time( 'timestamp' ) / DAY_IN_SECONDS );
-	return mb_substr( $l[ ( $n + max( 0, (int) $off ) ) % count( $l ) ], 0, 240 );
+	return mb_substr( $l[ ( $n + max( 0, (int) $off ) ) % count( $l ) ], 0, 600 );
 }
 function mxen_satz_ok_heute() { return get_user_meta( get_current_user_id(), 'mxen_satz_ok', true ) === current_time( 'Y-m-d' ); }
 add_action( 'admin_post_mxen_satz_ok', function () {
