@@ -386,7 +386,7 @@ html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 .mxbn-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxbn-ts.on{opacity:1;transform:translate(-50%,0)}.mxbn-ts.bad{background:#b4234a;border-radius:16px}
 CSS;
-	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxbn_klicks() ) : $css ) . '@media(min-width:980px){.mxbn .mxbn-pane{column-count:2;column-gap:12px}.mxbn .mxbn-pane>*{break-inside:avoid;margin:0 0 12px}.mxbn .mxbn-pane>.mxbn-steuer,.mxbn .mxbn-pane>.mxbn-lade,.mxbn .mxbn-pane>:only-child{column-span:all}}</style>';
+	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxbn_klicks() ) : $css ) . '@media(min-width:980px){.mxbn .mxbn-rw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.mxbn .mxbn-rw>*{margin:0!important}.mxbn .mxbn-rw>.mxbn-dd{grid-column:2;grid-row:1}.mxbn .mxbn-rw>.mxbn-rl{grid-column:1;grid-row:1/span 2}.mxbn .mxbn-rw>.mxbn-rk{grid-column:2;grid-row:2}.mxbn .mxbn-rw>.mxbn-rk:nth-child(2){grid-row:1}.mxbn .mxbn-pane{column-count:2;column-gap:12px}.mxbn .mxbn-pane>*{break-inside:avoid;margin:0 0 12px}.mxbn .mxbn-pane>.mxbn-steuer,.mxbn .mxbn-pane>.mxbn-lade,.mxbn .mxbn-pane>:only-child{column-span:all}}</style>';
 }
 
 function mxbn_js() {
@@ -574,12 +574,12 @@ function mxbn_js() {
 
  // Reiter „Mein Rad“
  var rad=function(){if(!RAD){P.appendChild(el("p","mxbn-lade","Lädt …"));post({o:"rad"},function(er,d){if(tab!=="rad")return;if(er||!d){P.innerHTML="";P.appendChild(el("p","mxbn-je",er));return}zeichne()});return}
-  var l=RAD.l||[],ring=l.filter(function(x){return x.n>0||x.trig>0||x.gs>0||x.gesp>0}).slice(0,8);if(ring.length<4)ring=l.slice(0,8);
-  var mx=1;ring.forEach(function(x){mx=Math.max(mx,x.n90||x.n)});var NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg"),k=karte("","");sv.setAttribute("viewBox","0 0 340 344");sv.setAttribute("class","mxbn-rad");sv.setAttribute("role","img");sv.setAttribute("aria-label","Mein Rad");
+  var l=RAD.l||[],ring=l;
+  var mx=1;ring.forEach(function(x){mx=Math.max(mx,x.n90||x.n)});var NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg"),k=karte("Rad der Aspekte","");sv.setAttribute("viewBox","0 0 340 344");sv.setAttribute("class","mxbn-rad");sv.setAttribute("role","img");sv.setAttribute("aria-label","Rad der Aspekte");
   var mk=function(t,a){var n=document.createElementNS(NS,t);for(var q in a){if(a.hasOwnProperty(q))n.setAttribute(q,a[q])}return n},tx=function(x,y,s,gr,f){var t=mk("text",{x:x,y:y,"text-anchor":"middle","font-size":gr});if(f)t.setAttribute("fill",f);t.textContent=s;return t};
   sv.appendChild(mk("circle",{cx:170,cy:164,r:116,fill:"none",stroke:"#e0d9f7","stroke-width":1.5}));
-  ring.forEach(function(x,i){var w=-Math.PI/2+i*2*Math.PI/ring.length,cx=170+116*Math.cos(w),cy=164+116*Math.sin(w),r=22+14*((x.n90||x.n)/mx),g=mk("g",{tabindex:0,role:"button","aria-label":x.name});
-   g.appendChild(mk("circle",{cx:cx,cy:cy,r:r,fill:"#fff",stroke:SF[x.stufe]||SF[0],"stroke-width":4}));g.appendChild(tx(cx,cy+r*0.3,ikon(x.name),r*0.85));g.appendChild(tx(cx,cy+r+13,kurz(x.name),10.5));
+  ring.forEach(function(x,i){var w=-Math.PI/2+i*2*Math.PI/ring.length,cx=170+116*Math.cos(w),cy=164+116*Math.sin(w),r=(ring.length>8?15:22)+(ring.length>8?10:14)*((x.n90||x.n)/mx),g=mk("g",{tabindex:0,role:"button","aria-label":x.name});
+   g.appendChild(mk("circle",{cx:cx,cy:cy,r:r,fill:"#fff",stroke:SF[x.stufe]||SF[0],"stroke-width":4}));g.appendChild(tx(cx,cy+r*0.3,ikon(x.name),r*0.85));g.appendChild(tx(cx,cy+r+12,kurz(x.name),ring.length>8?9.5:10.5));
    g.addEventListener("click",function(){profil(x.name)});sv.appendChild(g)});
   sv.appendChild(mk("circle",{cx:170,cy:164,r:46,fill:"#e3f6ea",stroke:GRUEN,"stroke-width":3}));sv.appendChild(tx(170,160,"Beobachter",12.5,"#0f5f2c"));sv.appendChild(tx(170,177,RAD.beob?RAD.beob+" Mal am Steuer":"über allen",10,"#0f5f2c"));
   k.appendChild(sv);k.appendChild(el("p","mxbn-hin","Größe: wie oft am Steuer (90 Tage). Farbe: wo du mit ihm stehst. Tippen öffnet das Profil."));
@@ -588,8 +588,8 @@ function mxbn_js() {
   l.forEach(function(x){var b=btn("mxbn-ar",""),m=el("span",""),t=[];b.appendChild(el("i","",ikon(x.name)));m.appendChild(el("b","",x.name));if(x.n)t.push(x.n+" Mal am Steuer");if(x.trig)t.push(x.trig+" Trigger");if(x.gs)t.push(x.gs+(x.gs===1?" Glaubenssatz":" Glaubenssätze"));if(x.gesp)t.push(x.gesp+(x.gesp===1?" Gespräch":" Gespräche"));
    m.appendChild(el("small","",t.join(" · ")||"noch nicht eingetragen"));b.appendChild(m);var sf=el("span","mxbn-stf",(C.stufen||[])[x.stufe]||"");sf.style.background=SF[x.stufe]||SF[0];b.appendChild(sf);b.onclick=function(){profil(x.name)};if(!t.length&&!radAlle){b.hidden=true;leer++}ls.appendChild(b)});
   if(leer){var mb=btn("mxbn-gh",leer===1?"1 weiteren Aspekt zeigen":leer+" weitere Aspekte zeigen");mb.onclick=function(){radAlle=true;zeichne()};ls.appendChild(mb)}
-  if(C.dd){var dd=el("a","mxbn-dd");dd.href=C.alt+"&tab=durchlauf";dd.appendChild(el("small","","🧭 Deep Dive"));dd.appendChild(el("b","","Das geführte Gespräch mit deinen Aspekten"));dd.appendChild(el("small","mxbn-ddt","Tiefer verstehen, was er will und braucht"));P.appendChild(dd)}
-  lk.appendChild(ls);P.appendChild(lk);P.appendChild(k)};
+  var rw=el("div","mxbn-rw");if(C.dd){var dd=el("a","mxbn-dd");dd.href=C.alt+"&tab=durchlauf";dd.appendChild(el("small","","🧭 Deep Dive"));dd.appendChild(el("b","","Das geführte Gespräch mit deinen Aspekten"));dd.appendChild(el("small","mxbn-ddt","Tiefer verstehen, was er will und braucht"));rw.appendChild(dd)}
+  lk.classList.add("mxbn-rl");k.classList.add("mxbn-rk");lk.appendChild(ls);rw.appendChild(lk);rw.appendChild(k);P.appendChild(rw)};
 
  // Reiter „Mein Weg“
  var weg=function(){if(!WEG){P.appendChild(el("p","mxbn-lade","Lädt …"));post({o:"weg"},function(er,d){if(tab!=="weg")return;if(er||!d||!d.weg){P.innerHTML="";P.appendChild(el("p","mxbn-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;zeichne()});return}
@@ -599,7 +599,7 @@ function mxbn_js() {
   var gw=el("div","mxbn-wo"),gl=el("div","mxbn-wl");wo.forEach(function(w){var s=el("div",""),t=w.danach+w.mitten+w.davor;[["danach","#b9b4cc"],["mitten","#e0b040"],["davor",GRUEN]].forEach(function(a){if(!t||!w[a[0]])return;var i=el("i","");i.style.background=a[1];i.style.height=(100*w[a[0]]/t)+"%";i.title=C.lu[a[0]]+": "+w[a[0]];s.appendChild(i)});gw.appendChild(s);gl.appendChild(el("span","",w.l))});
   k.appendChild(gw);k.appendChild(gl);var lg=el("div","mxbn-sl");[["Danach","#b9b4cc"],["Mittendrin","#e0b040"],["Davor",GRUEN]].forEach(function(a){var x=el("span","");var d=el("i","");d.style.background=a[1];x.appendChild(d);x.appendChild(document.createTextNode(a[0]));lg.appendChild(x)});k.appendChild(lg);P.appendChild(k);
   var z=WEG.z||{},zk=karte("In Zahlen",""),zg=el("div","mxbn-zk");[[z.a||0,"Aspekt­wechsel"],[WEG.trig||0,"Trigger"],[WEG.gs||0,"Glaubens­sätze"],[WEG.gesp||0,"Gespräche"],[z.s||0,"Reality Switch"],[z.t||0,"Traum­zeichen"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));zg.appendChild(d)});zk.appendChild(zg);P.appendChild(zk);
-  var sk=karte("Mein Rad in Stufen",""),sg=el("div","mxbn-zk v4");(C.stufen||[]).forEach(function(s,i){var d=el("div","");var b=el("b","",String((WEG.st||[])[i]||0));b.style.color=i?SF[i]:"#6a6585";d.appendChild(b);d.appendChild(el("small","",s));sg.appendChild(d)});sk.appendChild(sg);P.appendChild(sk);
+  var sk=karte("Rad der Aspekte in Stufen",""),sg=el("div","mxbn-zk v4");(C.stufen||[]).forEach(function(s,i){var d=el("div","");var b=el("b","",String((WEG.st||[])[i]||0));b.style.color=i?SF[i]:"#6a6585";d.appendChild(b);d.appendChild(el("small","",s));sg.appendChild(d)});sk.appendChild(sg);P.appendChild(sk);
   var wk=karte("Mehr",""),wg=el("div","mxbn-wege");[["Alle Einträge und Verlauf","aspekte"],["Wissen","wissen"],["Werkzeuge und Übungen","werkzeug"]].concat(C.dd?[["🧭 Deep Dive","durchlauf"]]:[]).forEach(function(a){var l=el("a","mxbn-weg",a[0]);l.href=C.alt+"&tab="+a[1];l.appendChild(el("span","","›"));wg.appendChild(l)});wk.appendChild(wg);P.appendChild(wk)};
 
  var zeichne=function(){P.innerHTML="";if(tab==="rad")rad();else if(tab==="weg")weg();else jetzt()};
