@@ -303,7 +303,7 @@ function mxln_daily_liste( $s ) {
 	return isset( $bb['praxis'] ) ? array_values( array_map( 'strval', (array) mxtb_liste( 'pr_tun', $bb['praxis'][3]['pr_tun'][2], $s ) ) ) : array();
 }
 function mxln_daily( $x, $tag ) {
-	if ( ! function_exists( 'mxtb_ein' ) || ! mxtb_ein( 'praxis' ) || ! function_exists( 'mxtb_pr_auto_werte' ) ) { return array(); }
+	if ( ! function_exists( 'mxtb_ein' ) || ! function_exists( 'mxtb_pr_auto_werte' ) ) { return array(); }
 	$s = mxtb_set(); $f = (array) ( $x['f'] ?? array() ); $sel = (array) ( $f['pr_tun'] ?? array() ); $cn = isset( $f['pr_n'] ) && is_array( $f['pr_n'] ) ? $f['pr_n'] : array(); $al = mxtb_pr_auto_alle(); $skip = array(); $auto = array(); $li = array();
 	foreach ( mxtb_pr_auto_werte( $s, $tag ) as $sl => $w ) { $skip = array_merge( $skip, $al[ $sl ][2] ); $auto[] = array( 'i' => $w['icon'], 't' => $w['name'], 'n' => (int) $w['n'], 'g' => (int) $w['g'], 'm' => $w['min'] ? 1 : 0, 'ok' => ( $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0 ) ? 1 : 0 ); }
 	foreach ( mxln_daily_liste( $s ) as $nm ) {
@@ -313,7 +313,7 @@ function mxln_daily( $x, $tag ) {
 	return array( 'auto' => $auto, 'liste' => $li );
 }
 function mxln_daily_save( $tag ) {
-	if ( ! function_exists( 'mxtb_ein' ) || ! mxtb_ein( 'praxis' ) ) { return 'Das hat nicht geklappt.'; } $s = mxtb_set();
+	if ( ! function_exists( 'mxtb_ein' ) ) { return 'Das hat nicht geklappt.'; } $s = mxtb_set();
 	$nm = sanitize_text_field( wp_unslash( $_POST['nm'] ?? '' ) ); $v = max( 0, min( 999, (int) ( $_POST['v'] ?? 0 ) ) );
 	if ( ! in_array( $nm, mxln_daily_liste( $s ), true ) ) { return 'Das hat nicht geklappt.'; } $g = (int) ( $s['prx'][ $nm ] ?? 0 );
 	mxln_tag_aendern( $tag, function ( $x ) use ( $nm, $v, $g ) {
@@ -324,6 +324,18 @@ function mxln_daily_save( $tag ) {
 		return $x;
 	} );
 	return '';
+}
+function mxln_daily_edit() {
+	if ( ! function_exists( 'mxtb_set_save' ) ) { return 'Das hat nicht geklappt.'; } $s = mxtb_set();
+	if ( ! in_array( 'praxis', $s['an'], true ) ) { $s['an'][] = 'praxis'; }
+	$li = mxln_daily_liste( $s ); $o = sanitize_key( $_POST['o'] ?? '' ); $prx = (array) ( $s['prx'] ?? array() );
+	if ( 'dadd' === $o ) {
+		$g = max( 0, min( 99, (int) ( $_POST['g'] ?? 0 ) ) );
+		foreach ( mxtb_liste_aus_text( wp_unslash( $_POST['nm'] ?? '' ), 10 ) as $a ) { if ( ! in_array( $a, $li, true ) ) { $li[] = $a; if ( $g >= 2 ) { $prx[ $a ] = $g; } } }
+	} else {
+		$nm = sanitize_text_field( wp_unslash( $_POST['nm'] ?? '' ) ); $li = array_values( array_diff( $li, array( $nm ) ) ); unset( $prx[ $nm ] );
+	}
+	$s['l']['pr_tun'] = array_slice( $li, 0, 60 ); $s['prx'] = $prx; mxtb_set_save( $s ); return '';
 }
 function mxln_heute( $uid ) {
 	$tag = mxln_tag(); $e = mxtb_eintraege(); $g = mxtg_daten( $uid ); $x = (array) ( $e[ $tag ] ?? array() ); $gt = (array) ( $g[ $tag ] ?? array() ); $q = mxln_frage( $tag ); $ant = null; $lb = array();
@@ -487,6 +499,8 @@ add_action( 'wp_ajax_mxln', function () {
 		if ( ! mxln_tb_aendern( $d, $id, $tx, 'tbd' === $o ) ) { wp_send_json_error( 'Der Eintrag wurde nicht gefunden.' ); }
 	} elseif ( 'bsave' === $o ) {
 		$f = mxln_bt_save( $tag ); if ( '' !== $f ) { wp_send_json_error( $f ); }
+	} elseif ( 'dadd' === $o || 'ddel' === $o ) {
+		$f = mxln_daily_edit(); if ( '' !== $f ) { wp_send_json_error( $f ); }
 	} elseif ( 'dsave' === $o ) {
 		$f = mxln_daily_save( $tag ); if ( '' !== $f ) { wp_send_json_error( $f ); }
 	} elseif ( 'zyk' === $o ) {
@@ -828,14 +842,17 @@ function mxln_js() {
    var kn2=el("div","mxln-g2"),ab=btn("mxln-gh","Abbrechen"),go=btn("mxln-pr","Starten");kn2.style.marginTop="12px";ab.onclick=function(){xNeu=false;zeichne()};
    go.onclick=function(){var t=(st.t||"").trim();if(!t){toast("Bitte tippe an oder schreib auf, was du ausprobierst.",1);return}go.disabled=true;sav({o:"xneu",t:t,was:st.was,tage:st.tage},function(f){go.disabled=false;if(f)return;xNeu=false;zeichne()})};kn2.appendChild(ab);kn2.appendChild(go);k.appendChild(kn2)}
   if(!xNeu&&(WEG.xalt||[]).length){k.appendChild(el("p","mxln-lb","Frühere Experimente"));WEG.xalt.forEach(function(a){var z=el("p","mxln-pz");z.appendChild(el("small","",a.tage+" Tage · "+a.n+" Mal gemacht"));z.appendChild(document.createTextNode(a.t+" · "+a.wasl+" "+zahl(a.vor)+" → "+zahl(a.in)));k.appendChild(z)})}};
- var dailyKarte=function(){var D=H.dy||{},au=D.auto||[],li=D.liste||[];if(!au.length&&!li.length)return;var ok=0,ges=au.length+li.length;au.concat(li).forEach(function(a){if(a.ok)ok++});
+ var dailyKarte=function(){var D=H.dy||{},au=D.auto||[],li=D.liste||[];var ok=0,ges=au.length+li.length;au.concat(li).forEach(function(a){if(a.ok)ok++});
   var k=karte("✅ Daily",ok+" von "+ges),keep=WEG;
   var dz=function(nm,v){sav({o:"dsave",nm:nm,v:v},function(f){WEG=keep;if(!f)zeichne()},1)};
   au.forEach(function(a){var r=el("div","mxln-dy"+(a.ok?" ok":""));r.appendChild(el("span","",a.i+" "+a.t));r.appendChild(el("em","",a.n+(a.g>0?" von "+a.g:"")+(a.m?" Min.":"")+(a.ok?" ✓":"")));k.appendChild(r)});
   li.forEach(function(a){var r=el("div","mxln-dy"+(a.ok?" ok":""));
    if(a.g>=2){var mi=btn("mxln-dnb","−"),pl=btn("mxln-pr","+1");mi.setAttribute("aria-label","Eins weniger");mi.disabled=a.c<1;mi.onclick=function(){dz(a.t,a.c-1)};pl.onclick=function(){dz(a.t,a.c+1)};r.appendChild(el("span","",a.t));r.appendChild(el("em","",a.c+" von "+a.g+(a.ok?" ✓":"")));r.appendChild(mi);r.appendChild(pl)}
    else{var b=btn("mxln-opt"+(a.ok?" on":""),(a.ok?"✓ ":"")+a.t);b.style.cssText="width:100%;text-align:left";b.onclick=function(){dz(a.t,a.ok?0:1)};r.appendChild(b);r.className="mxln-dy ein"}
-   k.appendChild(r)});P.appendChild(k)};
+   var x=btn("mxln-dnb","✕");x.setAttribute("aria-label","Entfernen");x.onclick=function(){if(confirm("„"+a.t+"“ entfernen?"))sav({o:"ddel",nm:a.t},function(f){WEG=null;if(!f)weg()},1)};r.appendChild(x);
+   k.appendChild(r)});
+  var ad=el("div","mxln-dy ein"),ai=el("input");ai.type="text";ai.maxLength=200;ai.placeholder="Neu, z. B. Powermoves, Dehnen";ai.setAttribute("aria-label","Neuer Eintrag");ai.style.cssText="flex:1;min-width:0";var ab=btn("mxln-pr","+ Hinzufügen");
+  ab.onclick=function(){var v=ai.value.trim();if(!v)return;sav({o:"dadd",nm:v},function(f){WEG=null;if(!f)weg()},1)};ad.appendChild(ai);ad.appendChild(ab);k.appendChild(ad);P.appendChild(k)};
  var weg=function(){if(!WEG){P.appendChild(el("p","mxln-lade","Lädt …"));post({o:"weg"},function(er,d){if(tab!=="weg")return;if(er||!d||!d.weg){P.innerHTML="";P.appendChild(el("p","mxln-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;zeichne()});return}
   dailyKarte();var tk=karte("Mein Farbteppich","12 Wochen"),tg=el("div","mxln-g3"),tp=el("div","mxln-tp"),hd=H.tag;
   [["st","Stimmung"],["en","Energie"],["sl","Schlaf"]].forEach(function(a){var o=btn("mxln-opt"+(tep===a[0]?" on":""),a[1]);o.setAttribute("data-w",a[0]);o.onclick=function(){tep=a[0];zeichne()};tg.appendChild(o)});tk.appendChild(tg);tp.style.marginTop="12px";
