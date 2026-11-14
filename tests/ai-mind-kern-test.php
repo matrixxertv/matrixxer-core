@@ -15,7 +15,7 @@ $voll = mxam_prompt( 'alma' ); $kurz = mxam_prompt( 'alma', true );
 
 // Inhalt und Rangfolge
 pruefe( false !== strpos( $voll, 'SETH' ) && false !== strpos( $voll, 'CASTANEDA' ) && false !== strpos( $voll, 'RAMTHA' ), 'Alle drei Quellen müssen im Wissensblock stehen' );
-pruefe( strpos( $voll, 'SETH (Jane Roberts)' ) < strpos( $voll, 'CASTANEDA / DON JUAN' ) && strpos( $voll, 'CASTANEDA / DON JUAN' ) < strpos( $voll, 'RAMTHA (JZ Knight' ), 'Reihenfolge der Bausteine: Seth, Castaneda, Ramtha' );
+pruefe( strpos( $voll, 'SETH (Jane Roberts)' ) < strpos( $voll, 'CASTANEDA / DON JUAN' ) && strpos( $voll, 'CASTANEDA / DON JUAN' ) < strpos( $voll, 'RAMTHA (JZ Knight' ), 'Reihenfolge der Bausteine: Aspekte, Seth, Castaneda, Ramtha' );
 pruefe( false !== strpos( $voll, 'bevorzugte Quelle' ), 'Seth muss als bevorzugte Quelle benannt sein' );
 pruefe( false !== strpos( $voll, 'Alma' ) && false !== strpos( $voll, 'Nicki und Jonathan' ), 'Stimme: eigene Figur im Stil von Nicki und Jonathan' );
 pruefe( false === strpos( $voll, 'ich bin Nicki' ) && false === strpos( $voll, 'Ich bin Nicki' ) || false !== strpos( $voll, 'nie „ich bin Nicki“' ), 'Alma gibt sich nicht als Nicki aus' );
@@ -27,6 +27,17 @@ foreach ( array( 'Schuld nie', 'Heilversprechen', 'ärztliche Abklärung', 'Subs
 pruefe( mb_strlen( $voll ) > 4000 && mb_strlen( $voll ) < 12000, 'Voller Block hat unerwartete Länge: ' . mb_strlen( $voll ) );
 pruefe( mb_strlen( $kurz ) < 2500, 'Kurzfassung zu lang: ' . mb_strlen( $kurz ) );
 pruefe( false === strpos( $kurz, 'SETH (Jane' ), 'Kurzfassung enthält keinen Wissensblock' );
+
+// Aspekte-Sicht von Nicki und Jonathan: bei Alma als erster Baustein, für alle anderen KIs als kurzer Block
+pruefe( false !== strpos( $voll, 'ASPEKTE-ARBEIT' ) && strpos( $voll, 'ASPEKTE-ARBEIT' ) < strpos( $voll, 'SETH (Jane Roberts)' ) && false !== strpos( $voll, 'DAS RÜCKGRAT' ), 'Aspekte-Sicht steht vor Seth und ist als Rückgrat benannt' );
+foreach ( array( 'Urangst', 'Frequenz der Matrix', 'Beobachter', 'Freiheit', 'polar', 'integrieren', 'Selbstbeobachtung' ) as $w ) {
+	pruefe( false !== strpos( mxam_lehre()['aspekte'], $w ), "Aspekte-Sicht (Alma): es fehlt $w" );
+	if ( 'integrieren' !== $w ) { pruefe( false !== strpos( mxam_aspekt_sicht(), $w ), "Aspekte-Sicht (kurz): es fehlt $w" ); }
+}
+foreach ( array( 'gespraech', 'text', 'traum', 'wissen', 'kurz' ) as $a ) { pruefe( '' !== mxam_aspekt_sicht( $a ) && mb_strlen( mxam_aspekt_sicht( $a ) ) < 1300, "Aspekte-Sicht $a fehlt oder ist zu lang" ); }
+pruefe( mb_strlen( mxam_aspekt_sicht( 'kurz' ) ) < 320 && false !== strpos( mxam_aspekt_sicht( 'gespraech' ), 'statt sie zu behaupten' ), 'Kurzfassung bleibt kurz, im Gespräch wird die Angst erfragt' );
+$ki = array( 'modules/98-durchlauf.php' => 'gespraech', 'modules/43c-traumdeutung.php' => 'traum', 'modules/77-klartraum.php' => 'traum', 'modules/89-analyse.php' => 'text', 'modules/97-aspekt-analyse.php' => 'text', 'modules/97-selbsterkenntnis.php' => 'kurz', 'modules/88-beobachter.php' => 'kurz', 'modules/101-rueckblick.php' => 'kurz', 'modules/68-wissen.php' => 'wissen' );
+foreach ( $ki as $f => $a ) { pruefe( false !== strpos( file_get_contents( __DIR__ . '/../' . $f ), "function_exists( 'mxam_aspekt_sicht' ) ? " ) && false !== strpos( file_get_contents( __DIR__ . '/../' . $f ), "mxam_aspekt_sicht( '$a' )" ), "$f nutzt die Aspekte-Sicht nicht ($a)" ); }
 
 // Bausteine, Cache, unbekannter Bereich
 pruefe( $voll === mxam_prompt( 'alma' ), 'Prompt muss stabil sein (Cache)' );

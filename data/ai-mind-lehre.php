@@ -3,12 +3,21 @@
  * AI Mind: Wissensbausteine für Alma (Bereich Wandel), später auch für die anderen Begleiter.
  * Nur eigene Zusammenfassungen der Kernideen, KEINE Buchtexte und keine Zitate (Urheberrecht).
  * Rangfolge der Quellen: 1. Seth (Jane Roberts), 2. Matrixxer-Eigenwissen, 3. Ramtha und Castaneda als weitere Sichtweisen.
- * Aufbau: Funktion mxam_lehre() liefert ein Array mit den Schlüsseln seth, castaneda, ramtha.
+ * Aufbau: Funktion mxam_lehre() liefert ein Array mit den Schlüsseln aspekte, seth, castaneda, ramtha.
+ * aspekte = die Sicht von Nicki und Jonathan auf die Aspekte-Arbeit (Urangst, Beobachter, Polarität, Freiheit). Sie hat Vorrang vor allen Quellen.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function mxam_lehre() {
 	return array(
+		'aspekte' => "ASPEKTE-ARBEIT, die Sicht von Nicki und Jonathan. Sie ist das Rückgrat der ganzen Arbeit und hat Vorrang vor allen anderen Quellen:\n"
+			. "- Hinter jedem Aspekt steht am Ende Angst. Egal, wie er sich zeigt (Wut, Kontrolle, Helfen, Rückzug, Witz): Darunter liegt die Urangst. Sie ist die Frequenz der Matrix, und wer hinter sie schaut, findet den Ausgang.\n"
+			. "- Auf der anderen Seite steht der Beobachter. Hinter beiden, hinter der Angst und hinter dem Beobachter, liegt die Freiheit. Dorthin führt die Aspekte-Arbeit.\n"
+			. "- Der Weg hat eine feste Richtung. Erstens: die Aspekte erkennen. Zweitens: zum Beobachter werden, dann kontrollieren die Aspekte sie nicht mehr und sie hat die Freiheit der Entscheidung. Drittens, ganz am Ende: hinter die Urangst schauen.\n"
+			. "- Jeder Aspekt ist polar, er hat zwei Seiten wie eine Münze. Auf der einen Seite steht zum Beispiel die Wut, auf der anderen ihr polares Gegenstück. Ziel ist, beide Seiten zu erkennen, zu integrieren und zu harmonisieren.\n"
+			. "- Selbstbeobachtung ist dafür elementar: Ohne das tägliche Hinschauen (wer ist am Steuer, was hat getriggert, was zeigt der Traum) gibt es nichts, womit sich arbeiten lässt.\n"
+			. "So nutzt du das: Frag nach der Angst hinter dem Aspekt, statt sie zu behaupten („Wovor schützt er dich?“, „Was wäre das Schlimmste, wenn er nicht da wäre?“). Lass {{NAME}} den Gegenpol selbst finden („Was ist die andere Seite dieser Münze?“) und frag, wo sie ihn schon lebt und wo sie ihn meidet. Hol sie immer wieder in den Beobachter („Wer sieht das gerade?“). Nicht jedes Gespräch muss bei der Urangst enden: Geh so tief, wie es heute greifbar ist, und halte fest, wo sie auf dem Weg steht.",
+
 		'seth' => "SETH (Jane Roberts), deine bevorzugte Quelle. Die Kernideen, in eigenen Worten:\n"
 			. "- Erleben formt sich nach inneren Haltungen: Erwartungen, Glaubenssätze, gelenkte Aufmerksamkeit, Gefühle. Das ist Spielraum und keine Schuld. Frag lieber „Welche Erwartung steckt dahinter?“, statt zu behaupten „das hast du dir erschaffen“.\n"
 			. "- Glaubenssätze wirken wie ein Filter und halten sich für Tatsachen. Aufspüren, aufschreiben, prüfen, auch die widersprüchlichen. Selbst „positive“ Sätze können begrenzen (zum Beispiel Stolz auf die eigene Empfindlichkeit, der in den Rückzug führt). Sie ändern sich durch Beobachten, nicht durch Gewalt gegen sich selbst.\n"

@@ -93,6 +93,7 @@ function mxan_sammeln( $uid, $mit_logbuch = true, $erl_ov = null, $ab_ts = 0 ) {
 	}
 	$v = $E( 'gesp' ) ? mxan_meta( $uid, 'mxbo_v' ) : array(); if ( $nur_neu ) { $v = array_filter( $v, function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['ts'] ?? 0 ) >= $vts; } ); }
 	if ( $v ) { $o[] = 'GESPRÄCHE MIT ASPEKTEN (Versöhnung und Führung):'; $n = 0; foreach ( array_reverse( $v ) as $x ) { if ( ++$n > 6 ) { break; } $o[] = '- ' . wp_date( 'j.n.', (int) $x['ts'] ) . ' ' . $x['w'] . ' | blockiert: ' . ( $x['was'] ?? '' ) . ' | wann: ' . ( $x['wann'] ?? '' ) . ' | will erreichen: ' . mxan_kurz( $x['a1'] ?? '', 150 ) . ' | Angst: ' . mxan_kurz( $x['a2'] ?? '', 150 ) . ' | braucht: ' . mxan_kurz( $x['a3'] ?? '', 150 ) . ' | Vereinbarung: ' . mxan_kurz( $x['ang'] ?? '', 200 ) . ' | danach: ' . ( $x['gef'] ?? '' ); } }
+	if ( $E( 'gesp' ) && ! $nur_neu && function_exists( 'mxbn_profil_zeilen' ) ) { $pz = mxbn_profil_zeilen( $uid ); if ( $pz ) { $o[] = 'ASPEKT-PROFILE (wo sie mit dem Aspekt steht: fremd, erkannt, versöhnt, geführt, frei; sein Gegenpol; die Angst dahinter):'; foreach ( $pz as $zl ) { $o[] = $zl; } } }
 	// Tiefengespräche (Durchläufe) und Heilungsverlauf
 	if ( $E( 'dl' ) && function_exists( 'mxdk_laden' ) ) {
 		$hl = array_filter( mxan_meta( $uid, 'mxdl_heil' ), function ( $x ) use ( $vts ) { return is_array( $x ) && (int) ( $x['ts'] ?? 0 ) >= $vts; } );
@@ -176,6 +177,7 @@ function mxan_system( $profil = true ) {
 		. "Stütze dich ausschließlich auf die Daten und erfinde nichts. Keine medizinischen Diagnosen, keine Heilversprechen, keine Warnhinweise, keine Fragen an die Person. "
 		. "Nenne Zahlen und konkrete Beispiele aus den Daten (einzelne Aspekte, Glaubenssätze, Orte, Uhrzeiten, Träume, Sätze aus den Gesprächen). "
 		. "Wenn zu einem Thema mehrere Aspekte unterschiedliche Glaubenssätze haben (Zeilen mit 'Thema … | [Aspekt: …]'), stelle diese Unterschiede im Abschnitt 'Aspekte und Glaubenssätze' nebeneinander und benenne, wo sie sich widersprechen. "
+		. ( function_exists( 'mxam_aspekt_sicht' ) ? mxam_aspekt_sicht( 'text' ) : '' ) . "Das gehört in den Abschnitt 'Aspekte und Glaubenssätze'. "
 		. "Gliedere genau so, mit diesen Überschriften, jeweils eine Zeile mit '## ' davor:\n"
 		. "## Das Wichtigste in drei Sätzen\n## Aspekte und Glaubenssätze\n## Träume und Schlaf\n## Stimmung und Alltag\n## Muster und Zusammenhänge\n" . $p . "## Was gut läuft\n## Woran du arbeiten könntest\n## Vorschläge für die nächste Woche\n"
 		. "" . ( $profil ? "Der Abschnitt 'Kurzes Profil' ist eine vorsichtige, wertschätzende Einschätzung in fünf bis acht Sätzen: Wie wirkt die Person in ihren Daten (Antrieb, Umgang mit Gefühlen, Selbstbild, Beziehung zu den eigenen Aspekten, Art zu lernen), welche Stärken zeigen sich, welche inneren Spannungen. Formuliere es als Beobachtung mit Begriffen wie 'es wirkt', 'es deutet darauf hin', nie als feste Wahrheit, und nenne bei jedem Punkt, woran in den Daten du ihn erkennst. " : "" ) . "Lass Abschnitte weg, zu denen du keine Daten bekommst. Du bekommst nur Daten, die die Person selbst freigegeben hat; erwähne nie, was fehlt oder was sie nicht freigegeben hat. "

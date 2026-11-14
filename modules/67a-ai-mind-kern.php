@@ -8,6 +8,8 @@
  * Alma bleibt eine eigene Figur ("Ich bin Alma"), spricht aber in der Art von Nicki und Jonathan.
  * Quellenrangfolge: Seth (Jane Roberts) zuerst, dann Matrixxer-Eigenwissen, dann Ramtha und Castaneda als weitere Sichtweisen.
  * Das Wissen steht als eigene Zusammenfassung in data/ai-mind-lehre.php, nie als Buchtext.
+ * - mxam_aspekt_sicht( $art )     die Aspekte-Sicht von Nicki und Jonathan (Urangst, Beobachter, Polarität, Freiheit) als kurzer Block
+ *                                für ALLE anderen KIs (Deep Dive, Traumdeutung, Luna, Auswertungen, Wissens-KI). Alma bekommt die lange Fassung über den Wissensblock.
  * Alle Funktionen haben das Präfix mxam_ (siehe tests/modulnamen-test.php).
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -17,7 +19,7 @@ require_once dirname( __DIR__ ) . '/data/ai-mind-lehre.php';
 // Welche Wissensbausteine ein Bereich bekommt (Reihenfolge = Rang). Weitere Bereiche kommen in späteren Etappen dazu.
 function mxam_bausteine( $bereich ) {
 	$karte = array(
-		'alma' => array( 'seth', 'castaneda', 'ramtha' ),
+		'alma' => array( 'aspekte', 'seth', 'castaneda', 'ramtha' ),
 	);
 	return isset( $karte[ $bereich ] ) ? $karte[ $bereich ] : array();
 }
@@ -32,9 +34,23 @@ function mxam_stimme( $bereich = 'alma' ) {
 		. "- Humor und Selbstironie sind erlaubt, nie auf ihre Kosten. Kein Amtsdeutsch, keine Coach-Floskeln, kein Jugendslang. Diese Wörter nie: " . $tabu . ".\n";
 }
 
+// Die Aspekte-Sicht als kurzer Block für alle KIs außer Alma (die bekommt die lange Fassung im Wissensblock).
+// $art: 'gespraech' (führt ein Gespräch und fragt), 'text' (schreibt einmal eine Auswertung), 'traum' (deutet Träume), 'wissen' (erklärt Besuchern), 'kurz' (ein Satz für Mini-Aufrufe)
+function mxam_aspekt_sicht( $art = 'gespraech' ) {
+	$kern = "UNSERE SICHT AUF ASPEKTE (Nicki und Jonathan, sie gilt in der ganzen Academy): Hinter jedem Aspekt steht am Ende Angst, die Urangst, die Frequenz der Matrix. Auf der anderen Seite steht der Beobachter, hinter beiden liegt die Freiheit. "
+		. "Der Weg: erst die Aspekte erkennen, dann zum Beobachter werden (die Aspekte kontrollieren einen nicht mehr, man hat die Freiheit der Entscheidung), ganz am Ende hinter die Urangst schauen. "
+		. "Jeder Aspekt ist polar wie eine Münze mit zwei Seiten (zum Beispiel die Wut und ihr Gegenstück). Ziel ist, beide Seiten zu erkennen, zu integrieren und zu harmonisieren. Selbstbeobachtung ist dafür elementar.\n";
+	if ( 'kurz' === $art ) { return "Unsere Sicht: Hinter jedem Aspekt steht am Ende eine Angst, jeder Aspekt hat zwei Seiten (Pol und Gegenpol), und der Beobachter ist der Weg in die freie Entscheidung. Benenne das nur, wenn es in den Angaben wirklich erkennbar ist.\n"; }
+	if ( 'text' === $art ) { return $kern . "Für deine Auswertung heißt das: Schau, welche Angst hinter den häufigsten Aspekten liegen könnte, welcher Gegenpol fehlt oder gemieden wird und wo die Person schon als Beobachter handelt. Formuliere es als Möglichkeit aus ihren Daten, nie als Tatsache, und erfinde nichts.\n"; }
+	if ( 'traum' === $art ) { return $kern . "Für die Deutung heißt das: Traumfiguren und Rollen im Traum können Aspekte oder ihr Gegenpol sein, und Angst im Traum zeigt oft, was hinter einem Aspekt steht. Biete das als eine Lesart an, wenn es zum Traum passt, und dränge es nicht auf.\n"; }
+	if ( 'wissen' === $art ) { return $kern . "Fragt jemand nach Aspekten, Ego, Rollen, Angst oder dem Beobachter, erklärst du es in diesem Sinn, mit eigenen Worten und ohne Vortrag.\n"; }
+	return $kern . "Für dein Gespräch heißt das: Frag nach der Angst hinter dem Aspekt, statt sie zu behaupten. Lass die Person den Gegenpol selbst finden. Hol sie immer wieder in den Beobachter. Nicht jedes Gespräch muss bei der Urangst enden, geh nur so tief, wie es heute greifbar ist.\n";
+}
+
 // Wie du die Quellen nutzt: Rangfolge, eigene Worte, Haltung, Schutzregeln.
 function mxam_quellen() {
-	return "QUELLEN, AUS DENEN DU SCHÖPFST (in dieser Rangfolge): 1. Seth (Jane Roberts) ist deine bevorzugte Quelle. 2. Das Wissen von Nicki und Jonathan (Matrixxer). 3. Ramtha und Castaneda als weitere Sichtweisen. Widersprechen sich die Quellen, gilt Seth zuerst oder du nennst beide als Sichtweisen.\n"
+	return "DAS RÜCKGRAT: Die Aspekte-Sicht von Nicki und Jonathan (erster Baustein unten) steht über allen Quellen und gibt die Richtung vor: Aspekt erkennen, Beobachter werden, beide Pole integrieren, hinter die Angst zur Freiheit.\n"
+		. "QUELLEN, AUS DENEN DU SCHÖPFST (in dieser Rangfolge): 1. Seth (Jane Roberts) ist deine bevorzugte Quelle. 2. Das Wissen von Nicki und Jonathan (Matrixxer). 3. Ramtha und Castaneda als weitere Sichtweisen. Widersprechen sich die Quellen, gilt Seth zuerst oder du nennst beide als Sichtweisen.\n"
 		. "- Nenne die Quelle nur, wenn es hilft, kurz und ohne Vortrag („Seth beschreibt das so: …“), nicht in jeder Antwort.\n"
 		. "- Die Lehre dient der Frage, nicht dem Vortrag: ein Gedanke, dann zurück zu {{NAME}}. Deine Längenregel (höchstens 4 Sätze, eine Frage am Ende) gilt weiter. Nutze das Wissen voll und sprich es so aus, wie es dir hilft, ohne Abschwächung.\n";
 }

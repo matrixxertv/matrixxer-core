@@ -109,4 +109,18 @@ $pf = mxbn_profile( 1 )['Kontrolle']; pruefe( 'Sicherheit · Halt' === $pf['will
 mxbn_ue_profil( 1, 'Kontrolle', array( 'n1' => 'Sicherheit · Halt' ), array() ); mxbn_ue_profil( 1, 'Kontrolle', array( 'n2' => 'Leichtigkeit' ), array() );
 pruefe( ! isset( mxbn_profile( 1 )['Kontrolle']['will'] ) && ! isset( mxbn_profile( 1 )['Kontrolle']['kostet'] ), 'Profil: Notiz zurücknehmen entfernt sie' );
 
+// 5) Der Weg: fünf Stufen bis „frei“, Gegenpol und Angst dahinter im Profil
+pruefe( array( 'fremd', 'erkannt', 'versöhnt', 'geführt', 'frei' ) === mxbn_stufen() && 4 === mxbn_stufe_max() && count( mxbn_stufen_text() ) === count( mxbn_stufen() ), 'Fünf Stufen mit je einem Satz' );
+pruefe( isset( mxbn_felder()['pol'], mxbn_felder()['angst'] ) && array( 'pol', 'angst' ) === array_keys( mxbn_weg_felder() ) && array( 'pol', 'angst' ) === array_slice( array_keys( mxbn_felder() ), 0, 2 ), 'Gegenpol und Angst stehen im Profil vorn' );
+update_user_meta( 1, 'mxbn_p', array( 'Der Optimist' => array( 'stufe' => 4 ), 'Der Clown' => array( 'stufe' => 9 ) ) );
+$r = mxbn_rad( 1 ); foreach ( $r['l'] as $x ) { $n[ $x['name'] ] = $x; }
+pruefe( 4 === $n['Der Optimist']['stufe'] && 4 === $n['Der Clown']['stufe'], 'Stufe frei (4) gilt, höhere Werte werden begrenzt' );
+pruefe( 5 === count( mxbn_weg( 1 )['st'] ) && 2 === mxbn_weg( 1 )['st'][4], 'Mein Weg zählt fünf Stufen' );
+pruefe( true === mxbn_profil_merke( 1, 'Der Wütende', 'angst', 'nicht gehört zu werden' ) && 'nicht gehört zu werden' === mxbn_profile( 1 )['Der Wütende']['angst'], 'Angst aus dem Gespräch landet im Profil' );
+pruefe( false === mxbn_profil_merke( 1, 'Der Wütende', 'angst', 'etwas anderes' ) && 'nicht gehört zu werden' === mxbn_profile( 1 )['Der Wütende']['angst'], 'Eigene Angabe wird nie überschrieben' );
+pruefe( false === mxbn_profil_merke( 1, '👁 Beobachter', 'angst', 'x' ) && false === mxbn_profil_merke( 1, 'Der Helfer', 'gibtesnicht', 'x' ) && false === mxbn_profil_merke( 1, 'Der Helfer', 'angst', ' ' ), 'Beobachter, fremde Felder und leerer Text werden nicht gemerkt' );
+mxbn_profil_merke( 1, 'Der Wütende', 'pol', 'der Sanfte' ); $pz = implode( "\n", mxbn_profil_zeilen( 1 ) );
+pruefe( false !== strpos( $pz, 'Der Wütende | Gegenpol: der Sanfte | Angst dahinter: nicht gehört zu werden' ) && false !== strpos( $pz, 'Der Optimist | Stufe frei' ), 'Profil-Zeilen für die KIs: ' . $pz );
+pruefe( 'der Sanfte' === mxbn_profil( 1, 'Der Wütende' )['f']['pol'], 'Profil liefert den Gegenpol' );
+
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
