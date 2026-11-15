@@ -91,11 +91,11 @@ foreach ( $mm[1] as $fn ) { pruefe( 0 === strpos( $fn, 'mxbn_' ), "Funktion in S
 
 // Übung der Woche: jede Woche die nächste, Tage nur aus der laufenden Woche
 pruefe( mxbn_woche_tage( '2026-11-12' ) === array( '2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15' ) && '2026-11-09' === mxbn_woche_tage( '2026-11-15' )[0] && '2026-11-16' === mxbn_woche_tage( '2026-11-16' )[0], 'Woche: Montag bis Sonntag' );
-$nu = count( mxbn_uebungen() ); pruefe( 11 === $nu, 'Elf Übungen' ); foreach ( mxbn_uebungen() as $u ) { pruefe( 2 === count( $u ) && mb_strlen( $u[0] ) <= 32 && mb_strlen( $u[1] ) <= 110, 'Übung kurz genug: ' . $u[0] ); }
+$nu = count( mxbn_uebungen() ); pruefe( 12 === $nu, 'Zwölf Übungen' ); foreach ( mxbn_uebungen() as $u ) { pruefe( 2 === count( $u ) && mb_strlen( $u[0] ) <= 32 && mb_strlen( $u[1] ) <= 110, 'Übung kurz genug: ' . $u[0] ); }
 $u = mxbn_uebung_aus( '', '2026-11-12' ); pruefe( '2026-11-09' === $u['m']['w'] && $u['m']['i'] === 46 % $nu && array() === $u['m']['t'] && 7 === count( $u['s']['tage'] ) && 0 === $u['s']['n'] && true === $u['s']['tage'][3]['heute'] && true === $u['s']['tage'][4]['zu'] && false === $u['s']['tage'][3]['zu'] && 'Do' === $u['s']['tage'][3]['l'], 'Übung ohne Stand: ' . json_encode( $u['m'] ) );
 $u = mxbn_uebung_aus( array( 'w' => '2026-11-09', 'i' => 3, 't' => array( '2026-11-10', '2026-11-12', '2026-11-01', 'x' ) ), '2026-11-12' ); pruefe( 3 === $u['m']['i'] && $u['m']['t'] === array( '2026-11-10', '2026-11-12' ) && 2 === $u['s']['n'] && true === $u['s']['tage'][1]['an'] && false === $u['s']['tage'][0]['an'] && $u['s']['titel'] === mxbn_uebungen()[3][0], 'Übung laufende Woche: ' . json_encode( $u['m'] ) );
 $u = mxbn_uebung_aus( array( 'w' => '2026-11-09', 'i' => 3, 't' => array( '2026-11-10' ) ), '2026-11-17' ); pruefe( '2026-11-16' === $u['m']['w'] && 4 === $u['m']['i'] && array() === $u['m']['t'], 'Übung nächste Woche: die nächste, Haken leer' );
-$u = mxbn_uebung_aus( array( 'w' => '2026-11-09', 'i' => 8, 't' => array() ), '2026-12-02' ); pruefe( '2026-11-30' === $u['m']['w'] && 0 === $u['m']['i'], 'Übung nach drei Wochen: drei weiter, am Ende von vorn: ' . $u['m']['i'] );
+$u = mxbn_uebung_aus( array( 'w' => '2026-11-09', 'i' => 9, 't' => array() ), '2026-12-02' ); pruefe( '2026-11-30' === $u['m']['w'] && 0 === $u['m']['i'], 'Übung nach drei Wochen: drei weiter, am Ende von vorn: ' . $u['m']['i'] );
 $u = mxbn_uebung_aus( array( 'w' => 'kaputt', 'i' => 99, 't' => 'x' ), '2026-11-12' ); pruefe( $u['m']['i'] >= 0 && $u['m']['i'] < $nu && array() === $u['m']['t'], 'Übung: kaputter Stand' );
 pruefe( 8 === count( mxbn_situationen() ) && array_keys( mxbn_ergebnisse() ) === array( 'ja', 'teils', 'nein' ), 'Situationen und Ergebnisse' );
 
