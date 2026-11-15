@@ -16,6 +16,14 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+// Die drei Arten eines Reality Switch: Auswahl per Dropdown, je mit kurzer Erklärung. Alle zählen zusammen als Reality Switch.
+function mxbn_rs_arten() {
+	return array(
+		array( 'k' => 's', 'n' => 'Reality Switch', 'e' => 'Die Wirklichkeit wechselt spürbar: eine ganze Szene, ein Ort oder ein Mensch ist plötzlich anders als eben noch.' ),
+		array( 'k' => 'r', 'n' => 'Realitätsbruch', 'e' => 'Die Außenwelt passt nicht ins Bild: ein Gegenstand ist verschoben, weg oder wieder da, ein Detail stimmt nicht.' ),
+		array( 'k' => 'b', 'n' => 'Bewusstseinsbruch', 'e' => 'Dein Erleben reißt kurz ab: ein Aussetzer, eine Zeitlücke, du bist plötzlich wieder da und weißt nicht, wo du eben warst.' ),
+	);
+}
 function mxbn_ok() {
 	return is_user_logged_in() && function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_aspekte' ) && ( current_user_can( 'manage_options' ) || '0' !== (string) get_option( 'mxbn_alle', '1' ) );
 }
@@ -327,7 +335,8 @@ add_action( 'wp_ajax_mxbn', function () {
 		$w = 's' === $o ? mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['w'] ?? '' ) ) ), 0, 200 ) : ''; $tx = mxbn_text( 't', 1000 );
 		if ( '' === $w && '' === $tx ) { wp_send_json_error( 's' === $o ? 'Bitte tippe an, was anders war, oder schreib es auf.' : 'Bitte schreib auf, was ungewöhnlich war.' ); }
 		if ( mxbn_heute_voll( $uid ) ) { wp_send_json_error( 'Für heute reicht es. Bis morgen!' ); }
-		$e = mxbo_alle( $uid ); $e[] = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 'k' => $o, 'w' => $w, 't' => $tx, 'o' => '' ); mxbo_speichern( $uid, $e );
+		$ak = 's' === $o ? sanitize_key( wp_unslash( $_POST['ak'] ?? '' ) ) : ''; $n = array( 'id' => substr( md5( $uid . microtime() ), 0, 10 ), 'ts' => time(), 'k' => $o, 'w' => $w, 't' => $tx, 'o' => '' ); if ( in_array( $ak, array( 'b', 'r' ), true ) ) { $n['ak'] = $ak; }
+		$e = mxbo_alle( $uid ); $e[] = $n; mxbo_speichern( $uid, $e );
 	} elseif ( 'trig' === $o ) { // Trigger kurz festhalten; mit Aspekt legt der Beobachter den passenden Wechsel selbst an
 		if ( ! function_exists( 'mxbo_t_speichern' ) || ! function_exists( 'mxbo_t_ok' ) || ! mxbo_t_ok() ) { wp_send_json_error( 'Der Trigger lässt sich gerade nicht eintragen.' ); }
 		$tw = mxbn_text( 'tw', 600 ); $w = $name( 'w' ); $st = (int) ( $_POST['st'] ?? 0 ); if ( '' === $tw ) { wp_send_json_error( 'Bitte schreib kurz auf, was dich getriggert hat.' ); }
@@ -392,7 +401,7 @@ function mxbn_html() {
 	list( $top, $rest ) = mxbn_aspekte( $uid ); $sit = array();
 	if ( function_exists( 'mxbo_sit_gruppen' ) ) { foreach ( (array) mxbo_sit_gruppen() as $n => $g ) { $sit[] = array( (string) $n, array_values( (array) ( $g[1] ?? array() ) ) ); } }
 	$cfg = array( 'n' => wp_create_nonce( 'mxbn' ), 'u' => admin_url( 'admin-ajax.php' ), 'j' => mxbn_jetzt( $uid ), 'top' => $top, 'rest' => $rest, 'std' => array_values( (array) mxbo_aspekte() ), 'sit' => $sit,
-		'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(), 'stufen' => mxbn_stufen(), 'stx' => mxbn_stufen_text(), 'lu' => mxbn_luecken(), 'felder' => mxbn_felder(), 'wegf' => mxbn_weg_felder(), 'pf' => (object) mxbn_pf( $uid ), 'bild' => mxbn_bild(), 'bildneu' => get_user_meta( $uid, 'mxbn_bild', true ) ? 0 : 1, 'themen' => function_exists( 'mxbo_glaub_themen' ) ? array_values( (array) mxbo_glaub_themen() ) : array(),
+		'arten' => mxbn_rs_arten(), 'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(), 'stufen' => mxbn_stufen(), 'stx' => mxbn_stufen_text(), 'lu' => mxbn_luecken(), 'felder' => mxbn_felder(), 'wegf' => mxbn_weg_felder(), 'pf' => (object) mxbn_pf( $uid ), 'bild' => mxbn_bild(), 'bildneu' => get_user_meta( $uid, 'mxbn_bild', true ) ? 0 : 1, 'themen' => function_exists( 'mxbo_glaub_themen' ) ? array_values( (array) mxbo_glaub_themen() ) : array(),
 		'gef' => function_exists( 'mxbo_fuehr_gef' ) ? array_values( (array) mxbo_fuehr_gef() ) : array(), 'sits' => mxbn_situationen(), 'erg' => mxbn_ergebnisse(), 'trigok' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'tzok' => function_exists( 'mxtr_zeichen_aendern' ) ? 1 : 0,
 		'alt' => mxbn_url( array( 'alt' => 1 ) ), 'dd' => function_exists( 'mxdk_ok' ) && mxdk_ok() ? 1 : 0 );
 	return mxbn_css() . '<div class="mxbn" id="mxbn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxbn-kopf"><h2>🎭 Beobachter</h2><a class="mxbn-buch" href="' . esc_url( mxbn_url( array( 'alt' => 1, 'tab' => 'wissen' ) ) ) . '" aria-label="Wissen">📖</a></div>'
@@ -438,7 +447,7 @@ function mxbn_css() {
 .mxbn .mxbn-chip,.mxbn-sh .mxbn-chip{width:auto!important;max-width:100%;min-height:42px;padding:0 14px;border-radius:999px;border:2px solid #cdbfff;background:#fff;color:#14112b;font-size:14.5px;font-weight:700;cursor:pointer}
 .mxbn .mxbn-chip.on,.mxbn-sh .mxbn-chip.on{background:#7c4dff;border-color:#7c4dff;color:#fff}.mxbn .mxbn-mehr,.mxbn-sh .mxbn-mehr{border-style:dashed;color:#6a6585}
 .mxbn-ez{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 0}
-.mxbn .mxbn-in,.mxbn-sh .mxbn-in,.mxbn-sh .mxbn-ta{display:block;width:100%;max-width:none;margin:0;padding:12px;border:2px solid #cdbfff;border-radius:14px;background:#fff;color:#14112b;font:inherit;font-size:16px;line-height:1.4;box-shadow:none}.mxbn .mxbn-in,.mxbn-sh .mxbn-in{min-height:46px;padding:0 12px}.mxbn-sh .mxbn-ta{min-height:92px;resize:vertical}
+.mxbn .mxbn-in,.mxbn-sh .mxbn-in,.mxbn-sh .mxbn-sel{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;margin:2px 0 6px;border:1.5px solid #cfc6f5;border-radius:12px;background:#fff;color:#1f1a3d;font:inherit;font-size:15px}.mxbn-ta{display:block;width:100%;max-width:none;margin:0;padding:12px;border:2px solid #cdbfff;border-radius:14px;background:#fff;color:#14112b;font:inherit;font-size:16px;line-height:1.4;box-shadow:none}.mxbn .mxbn-in,.mxbn-sh .mxbn-in{min-height:46px;padding:0 12px}.mxbn-sh .mxbn-ta{min-height:92px;resize:vertical}
 .mxbn .mxbn-in:focus,.mxbn-sh .mxbn-in:focus,.mxbn-sh .mxbn-ta:focus{outline:0;border-color:#7c4dff}
 .mxbn .mxbn-pr,.mxbn-sh .mxbn-pr{min-height:48px;padding:0 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font-size:15.5px;font-weight:800;cursor:pointer}.mxbn .mxbn-pr:disabled,.mxbn-sh .mxbn-pr:disabled{opacity:.6}
 .mxbn .mxbn-gh,.mxbn-sh .mxbn-gh{min-height:48px;padding:0 14px;border-radius:999px;border:2px solid #cdbfff;background:#fff;color:#4b2fd0;font-size:15px;font-weight:800;cursor:pointer;text-decoration:none!important;display:inline-flex;align-items:center;justify-content:center}
@@ -590,11 +599,14 @@ function mxbn_js() {
 
  // Reality Switch und Traumzeichen im Alltag
  var sprung=function(k){var rs=k==="s",B=blatt(rs?"🔀 Reality Switch":"✨ Traumzeichen im Alltag",rs?"Etwas ist plötzlich anders oder passt nicht ins Bild.":"Hier geht es darum, im Alltag luzid zu werden."),sel=[],er=el("p","mxbn-je","");er.hidden=true;
-  if(rs){B.bd.appendChild(el("p","mxbn-lb","Was war anders?"));B.bd.appendChild(wahl(C.spr||[],sel,false,null,7))}
+  var art="s";
+  if(rs){var ar=C.arten||[],as=el("select","mxbn-sel"),ae=el("p","mxbn-info","");B.bd.appendChild(el("p","mxbn-lb","Welche Art war es?"));
+   ar.forEach(function(a){var o=document.createElement("option");o.value=a.k;o.textContent=a.n;as.appendChild(o)});as.onchange=function(){art=as.value;ar.forEach(function(a){if(a.k===art)ae.textContent=a.e})};if(ar[0])ae.textContent=ar[0].e;B.bd.appendChild(as);B.bd.appendChild(ae);
+   B.bd.appendChild(el("p","mxbn-lb","Was war anders?"));var ws=el("select","mxbn-sel"),w0=document.createElement("option");w0.value="";w0.textContent="Bitte wählen …";ws.appendChild(w0);(C.spr||[]).forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=x;ws.appendChild(o)});ws.onchange=function(){sel.length=0;if(ws.value)sel.push(ws.value)};B.bd.appendChild(ws)}
   else B.bd.appendChild(el("p","mxbn-info","Was war ungewöhnlich? Schreib es auf und lass es erst einmal unerklärt stehen."));
   B.bd.appendChild(el("p","mxbn-lb",rs?"Was ist passiert? (freiwillig)":"Was hast du bemerkt?"));var ta=el("textarea","mxbn-ta");ta.maxLength=1000;B.bd.appendChild(ta);B.bd.appendChild(er);
   var ok=btn("mxbn-pr","Speichern");B.fu.className="mxbn-sf ein";B.fu.appendChild(ok);
-  ok.onclick=function(){ok.disabled=true;sav({o:k,w:sel[0]||"",t:ta.value.trim()},function(f){ok.disabled=false;if(f){er.textContent=f;er.hidden=false;return}zeichne();if(rs||!C.tzok){B.zu();return}
+  ok.onclick=function(){ok.disabled=true;sav({o:k,w:sel[0]||"",ak:art,t:ta.value.trim()},function(f){ok.disabled=false;if(f){er.textContent=f;er.hidden=false;return}zeichne();if(rs||!C.tzok){B.zu();return}
     B.bd.innerHTML="";B.fu.innerHTML="";B.fu.className="mxbn-sf";B.bd.appendChild(el("p","mxbn-frage","✓ Notiert. In deine Traumzeichen-Liste übernehmen?"));B.bd.appendChild(el("p","mxbn-info","Dann taucht es im Nachtlabor als Zeichen des Tages auf und du kannst es bei Träumen antippen."));
     var zi=el("input","mxbn-in");zi.type="text";zi.maxLength=60;zi.placeholder="Ein Wort, zum Beispiel: Grashalme";B.bd.appendChild(zi);var n1=btn("mxbn-gh","Nein"),n2=btn("mxbn-pr","Übernehmen");n1.onclick=B.zu;
     n2.onclick=function(){var n=zi.value.trim();if(!n){zi.focus();return}n2.disabled=true;sav({o:"tzl",name:n},function(g){n2.disabled=false;if(!g)B.zu()})};B.fu.appendChild(n1);B.fu.appendChild(n2)})}};

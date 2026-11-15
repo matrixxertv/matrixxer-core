@@ -171,7 +171,7 @@ function mxln_zeitstrahl( $uid, $tag, $x, $g ) {
 		foreach ( (array) mxbo_alle( $uid ) as $b ) {
 			if ( ! is_array( $b ) || mxbo_tag( (int) ( $b['ts'] ?? 0 ) ) !== $tag ) { continue; } $k = (string) ( $b['k'] ?? '' ); $z = wp_date( 'H:i', (int) $b['ts'] );
 			if ( 'a' === $k ) { $tw = $mit[ (string) ( $b['id'] ?? '' ) ] ?? null; $o[] = array( 'k' => $z, 'z' => $z, 'ic' => null !== $tw || 'ausgeloest' === ( $b['art'] ?? '' ) ? '⚡' : '🎭', 't' => null !== $tw ? 'Trigger' : 'Aspektwechsel', 's' => null !== $tw && '' !== $tw ? mxln_kurz( $tw, 70 ) . ' → ' . (string) ( $b['w'] ?? '' ) : (string) ( $b['w'] ?? '' ), 'u' => $bo, 'id' => '' ); }
-			elseif ( 's' === $k || 't' === $k ) { $o[] = array( 'k' => $z, 'z' => $z, 'ic' => 's' === $k ? '🔀' : '✨', 't' => 's' === $k ? 'Reality Switch' : 'Traumzeichen im Alltag', 's' => mxln_kurz( trim( (string) ( $b['w'] ?? '' ) . ' ' . (string) ( $b['t'] ?? '' ) ), 90 ), 'u' => $bo, 'id' => '' ); }
+			elseif ( 's' === $k || 't' === $k ) { $o[] = array( 'k' => $z, 'z' => $z, 'ic' => 's' === $k ? '🔀' : '✨', 't' => 's' === $k ? ( array( 'b' => 'Bewusstseinsbruch', 'r' => 'Realitätsbruch' )[ (string) ( $b['ak'] ?? '' ) ] ?? 'Reality Switch' ) : 'Traumzeichen im Alltag', 's' => mxln_kurz( trim( (string) ( $b['w'] ?? '' ) . ' ' . (string) ( $b['t'] ?? '' ) ), 90 ), 'u' => $bo, 'id' => '' ); }
 		}
 	}
 	foreach ( mxln_lichtblicke( $uid, array(), 40 ) as $l ) { if ( $l['d'] === $tag ) { $o[] = array( 'k' => $l['z'], 'z' => $l['z'], 'ic' => '🌟', 't' => 'Lichtblick', 's' => mxln_kurz( $l['t'], 90 ), 'u' => '', 'id' => '' ); } }
