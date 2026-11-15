@@ -283,5 +283,10 @@ $ok( $kok && 50 === mxlm_bd( array() )['ks'] && 50 === mxlm_bd( array( 'bd' => a
 $z10 = mxep_ziele( $person( array( 'form' => 'lowcarb', 'ks' => 10 ), array( 'berg' => 1 ) ) ); $ok( 10 === $z10['ks'], 'Kalorien-Spielraum fließt in die Ziele' );
 $s10 = $person( array( 'form' => 'lowcarb', 'ks' => 10 ), array( 'berg' => 1 ) ); $w10 = mxep_woche_summe( mxep_woche_plan_bauen( $s10, 7 ) ); $ok( $w10['W']['en'] / 7 <= 2000 * 1.16 || $w10['W']['en'] / 7 <= mxep_ziele( $s10 )['en'] * 1.16, 'Kalorien-Spielraum 10 %: Wochenschnitt bleibt nahe am Ziel' );
 $ok( false !== strpos( $hw, 'mxep-wja' ) && false !== strpos( mxep_js_inner(), 'op:"wja"' ), 'Lücken: „Mehr davon im Plan“ vorhanden' );
+$sb = $person( array( 'form' => 'lowcarb' ), array( 'berg' => 1 ) ); $kb = mxep_kandidaten( $sb ); $sb2 = $person( array( 'form' => 'lowcarb' ), array( 'berg' => 1, 'ok' => array( 'suesskartoffel' ) ) ); $kb2 = mxep_kandidaten( $sb2 );
+$ok( ! isset( $kb['suesskartoffel'] ) && isset( $kb2['suesskartoffel'] ), 'Berg-Ausnahme: Süßkartoffel erst nach „Doch erlauben“ im Plan' );
+$sb3 = $person( array( 'form' => 'lowcarb' ), array( 'berg' => 1, 'ok' => array( 'suesskartoffel' ), 'nein' => array( 'suesskartoffel' ) ) ); $ok( ! isset( mxep_kandidaten( $sb3 )['suesskartoffel'] ), 'Berg-Ausnahme: „Mag ich nicht“ gewinnt immer' );
+$gm = mxep_grund( 'suesskartoffel', mxep_merkmal( 'suesskartoffel' ), mxep_pref( $sb ), 'lowcarb' ); $ok( $gm[1] && false !== strpos( $gm[0], 'Berg' ), 'Grund und Knopf bei Berg-gesperrten Lebensmitteln' );
+$ok( false !== strpos( mxep_js_inner(), 'op:"wok"' ) && false !== strpos( mxep_pref_html( $sb2 ), 'Ausnahmen von den Berg-Regeln' ), 'Ausnahmen: Knopf, Skript und Anzeige vorhanden' );
 echo $f ? count( $f ) . " FEHLER:\n- " . implode( "\n- ", array_slice( $f, 0, 40 ) ) . "\n" : "ALLES OK (Essensplan, $n Prüfungen)\n";
 exit( $f ? 1 : 0 );

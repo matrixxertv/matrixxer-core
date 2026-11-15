@@ -43,7 +43,7 @@ function mxep_pref( $s ) {
 	$selten = array_values( array_diff( $liste( $p['selten'] ?? array() ), $nein ) );
 	$mz = array_values( array_intersect( array( 'f', 'm', 'a', 's' ), $str( $p['mz'] ?? array() ) ) );
 	return array( 'al' => $al, 'nein' => $nein, 'ja' => array_values( array_diff( $liste( $p['ja'] ?? array() ), $nein, $selten ) ), 'mehr' => $mehr, 'wenig' => $wenig, 'selten' => $selten,
-		'berg' => empty( $p['berg'] ) ? 0 : 1, 'mz' => $mz ?: array( 'f', 'm', 'a', 's' ) );
+		'ok' => array_values( array_diff( $liste( $p['ok'] ?? array() ), $nein ) ), 'berg' => empty( $p['berg'] ) ? 0 : 1, 'mz' => $mz ?: array( 'f', 'm', 'a', 's' ) );
 }
 // „Nach Dr. Berg“ (Healthy Keto): kein Getreide, keine Kartoffeln, kein Mais, keine Hülsenfrüchte (Hummus bleibt), kein Rapsöl, Obst nur Beeren.
 // Dazu viel Gemüse (siehe mxep_kandidaten) und kein Snack (der Schalter nimmt den Snack aus den Mahlzeiten). Die Kohlenhydrat-Grenze kommt weiter aus der Ernährungsform.
@@ -92,7 +92,7 @@ function mxep_kandidaten( $s ) {
 		if ( 'carnivore' === $form && ( ! $tier || ! in_array( $m['r'], array( 'p', 'z', 'f', 'd' ), true ) ) ) { continue; }
 		if ( array_intersect( $m['al'], $pf['al'] ) || in_array( $id, $pf['nein'], true ) ) { continue; }
 		if ( 'sw' === $bd['pf'] && 'leber' === $m['fam'] ) { continue; } // Schwangerschaft und Stillzeit: keine Leber (Vitamin A)
-		if ( $pf['berg'] && ! mxep_berg_passt( $id, $m ) ) { continue; }
+		if ( $pf['berg'] && ! mxep_berg_passt( $id, $m ) && ! in_array( $id, $pf['ok'], true ) ) { continue; } // Ausnahmen von Berg („Doch erlauben“) gelten
 		$g = mxlm_gramm( $id, $m['m'], $m['e'] );
 		if ( $g <= 0 ) { continue; }
 		$v = array();
@@ -142,6 +142,7 @@ function mxep_faktoren( $k ) {
 		if ( in_array( $k['e'], array( 'st', 'sc', 'bl' ), true ) && abs( $m - round( $m ) ) > 0.001 && $k['m'] > 1 ) { continue; }
 		$o[] = $x;
 	}
+	if ( 'p' === $k['r'] && 'st' === $k['e'] ) { $o = array_values( array_filter( $o, function ( $x ) { return $x >= 1; } ) ); } // Eier: nie nur ein halbes Ei, mindestens die übliche Portion
 	if ( ( $k['gw'] ?? 0 ) < 0 ) { $o = array_values( array_filter( $o, function ( $x ) { return $x <= 1; } ) ); } // „Davon nur wenig“: höchstens die übliche Portion
 	return $o ?: array( 1 );
 }
@@ -298,16 +299,16 @@ function mxep_summe( $plan ) {
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // Anteil eines Tages: Kalorien-Rahmen, Eiweiß, Kohlenhydrate, Höchstwerte je Tag und ein wenig Gleichmäßigkeit (damit ein Tag nicht ganz leer ausgeht)
 function mxep_woche_tag( $t, $Z, $anz, $bonus ) {
-	$w = (float) $bonus - 1.0 * $anz; $n = count( $t ) - 1; // je weniger Zutaten am Tag, desto einfacher
+	$w = (float) $bonus - 0.5 * $anz; $n = count( $t ) - 1; // je weniger Zutaten am Tag, desto einfacher
 	foreach ( $Z['z'] as $z ) {
 		$v = $t[ $z['i'] ];
 		if ( $z['min'] > 0 ) { $w += 0.3 * min( 1.0, $v / $z['min'] ); }
 		if ( $z['max'] > 0 && $v > $z['max'] ) { $w -= 3 + 20 * min( 2.0, $v / $z['max'] - 1 ); } elseif ( $z['opt'] > 0 && $v > $z['opt'] ) { $w -= 0.3 * min( 1.0, $v / $z['opt'] - 1 ); }
 	}
 	$r = $t[0] / $Z['en']; $hi = max( 1.04, 1 + $Z['ks'] / 100 );
-	if ( $r < 0.97 ) { $w -= 40 * ( 0.97 - $r ); } elseif ( $r > $hi ) { $w -= 40 * ( $r - $hi ); } elseif ( $r > 1.04 ) { $w -= 0.6 * ( $r - 1.04 ); }
+	if ( $r < 0.97 ) { $w -= 40 * ( 0.97 - $r ); } elseif ( $r > $hi ) { $w -= 40 * ( $r - $hi ); } elseif ( $r > 1.04 ) { $w -= 0.08 * ( $r - 1.04 ); }
 	if ( $t[ $n ] > $Z['kh'] ) { $w -= 2 + 50 * ( $t[ $n ] - $Z['kh'] ) / max( 20.0, $Z['kh'] ); }
-	if ( $t[1] < $Z['pr'] ) { $w -= 25 * ( 1 - $t[1] / $Z['pr'] ); } elseif ( $t[1] > 1.1 * $Z['pro'] ) { $w -= 8 * ( $t[1] / ( 1.1 * $Z['pro'] ) - 1 ); }
+	if ( $t[1] < $Z['pr'] ) { $w -= 25 * ( 1 - $t[1] / $Z['pr'] ); } elseif ( $t[1] > 1.1 * $Z['pro'] ) { $w -= 25 * ( $t[1] / ( 1.1 * $Z['pro'] ) - 1 ); }
 	if ( $Z['zk'] > 0 && $t[5] > $Z['zk'] ) { $w -= 1.5 * min( 2.0, $t[5] / $Z['zk'] - 1 ); }
 	return $w;
 }
@@ -477,6 +478,16 @@ function mxep_ie( $k, $v ) {
 	$f = array( 'vd' => 40.0, 'va' => 3.33, 've' => 1.49 ); if ( ! isset( $f[ $k ] ) || $v <= 0 ) { return ''; }
 	$x = $v * $f[ $k ]; return ' ≈ ' . number_format( $x, $x >= 100 ? 0 : 1, ',', '.' ) . ' IE';
 }
+// Warum steht ein Lebensmittel nicht im Plan? Kurzer Grund, und ob man es per Knopf doch erlauben kann (nur bei den Berg-Regeln, nie bei Allergien)
+function mxep_grund( $id, $m, $pf, $form ) {
+	if ( array_intersect( $m['al'], $pf['al'] ) ) { return array( 'Passt nicht zu deinen Allergien.', false ); }
+	if ( in_array( $id, $pf['nein'], true ) ) { return array( 'Steht bei „Mag ich nicht“.', false ); }
+	if ( $pf['berg'] && ! mxep_berg_passt( $id, $m ) ) {
+		$gk = mxep_gruppe( $m ); $w = array( 'gt' => 'Getreide', 'ka' => 'Kartoffeln und Knollen', 'hu' => 'Hülsenfrüchte' ); $t = $w[ $gk ] ?? ( in_array( $id, array( 'mais', 'rapsoel' ), true ) ? 'Mais und Rapsöl' : 'Obst außer Beeren' );
+		return array( 'Wegen der Berg-Regel „kein ' . $t . '“.', true );
+	}
+	return array( 'Passt nicht zu deiner Ernährungsform.', false );
+}
 // Höchstens ein Lebensmittel je Art (Ei, Spiegelei und gekochtes Ei zählen als eine Art), damit die Liste nicht dreimal dasselbe zeigt
 function mxep_eine_je_art( $l, $max ) {
 	$o = array(); $seen = array(); foreach ( $l as $x ) { $key = '' !== $x['fam'] ? $x['fam'] : $x['id']; if ( isset( $seen[ $key ] ) ) { continue; } $seen[ $key ] = 1; $o[] = $x; if ( count( $o ) >= $max ) { break; } } return $o;
@@ -556,7 +567,8 @@ function mxep_woche_html( $s, $wp, $hinweis = '', $rueck = false ) {
 		foreach ( $luecke as $l ) {
 			$z = $Z['z'][ $l[1] ]; $mit = 100 * $l[2];
 			list( $eg, $al, $mach, $plan ) = mxep_luecke_vorschlag( $s, $Z, $l[1], $KK ); $kk = $l[1]; $ist = (float) $W[ $kk ] / 7; $ziel = 0.75 * $z['min'];
-			$ch = function ( $L, $btn = false ) use ( $z, $kk ) { $o = ''; foreach ( $L as $x ) { $o .= '<span class="ch"><b>' . esc_html( $x['n'] ) . '</b><small>' . esc_html( $x['men'] ) . '</small><i>' . esc_html( mxep_zahl( $x['v'] ) . ' ' . $z['u'] . mxep_ie( $kk, $x['v'] ) ) . '</i>' . ( $btn ? '<button type="button" class="mxep-wja" data-id="' . esc_attr( $x['id'] ) . '">＋ Mehr davon im Plan</button>' : '' ) . '</span>'; } return $o; };
+			$gr = function ( $id ) use ( $s ) { $m = mxep_merkmal( $id ); return $m ? mxep_grund( $id, $m, mxep_pref( $s ), mxlm_bd( $s )['form'] ) : array( '', false ); };
+			$ch = function ( $L, $btn = false ) use ( $z, $kk, $gr ) { $o = ''; foreach ( $L as $x ) { $o .= '<span class="ch"><b>' . esc_html( $x['n'] ) . '</b><small>' . esc_html( $x['men'] ) . '</small><i>' . esc_html( mxep_zahl( $x['v'] ) . ' ' . $z['u'] . mxep_ie( $kk, $x['v'] ) ) . '</i>' . ( $btn ? '<button type="button" class="mxep-wja" data-id="' . esc_attr( $x['id'] ) . '">＋ Mehr davon im Plan</button>' : ( ( $g = $gr( $x['id'] ) ) && '' !== $g[0] ? '<em>' . esc_html( $g[0] ) . '</em>' . ( $g[1] ? '<button type="button" class="mxep-wok" data-id="' . esc_attr( $x['id'] ) . '">✓ Doch erlauben</button>' : '' ) : '' ) ) . '</span>'; } return $o; };
 			$vh = '<p class="vs z">Dein Essen liefert im Schnitt <b>' . esc_html( mxep_zahl( $ist ) . ' ' . $z['u'] . mxep_ie( $kk, $ist ) ) . '</b> am Tag. Ziel (75 % vom Minimum): <b>' . esc_html( mxep_zahl( $ziel ) . ' ' . $z['u'] . mxep_ie( $kk, $ziel ) ) . '</b>. Es fehlen <b>' . esc_html( mxep_zahl( max( 0, $ziel - $ist ) ) . ' ' . $z['u'] . mxep_ie( $kk, max( 0, $ziel - $ist ) ) ) . '</b>.</p>'
 				. '<p class="vs ' . ( $mach ? 'ja' : 'nein' ) . '">' . ( $mach ? '✅ <b>Mit Essen machbar:</b> täglich ' . esc_html( $plan ) . '.' : '💊 <b>Nur mit Supplement realistisch.</b> Auch mit den besten Lebensmitteln aus deiner Liste kommst du bei 3 Portionen am Tag nicht hin.' ) . '</p>'
 				. ( $eg ? '<p class="vs t">🍽 Aus deiner Liste (je 1 Portion)</p><div class="chs">' . $ch( $eg, true ) . '</div>' : '<p class="vs t">🍽 Aus deiner Liste gibt es dafür nichts Sinnvolles.</p>' )
@@ -687,6 +699,7 @@ function mxep_pref_html( $s ) {
 		foreach ( $pf[ $w ] as $id ) { if ( isset( $a[ $id ] ) ) { $h .= '<span class="mxep-chip" data-id="' . esc_attr( $id ) . '">' . esc_html( $a[ $id ][0] ) . '<button type="button" aria-label="' . esc_attr( $a[ $id ][0] ) . ' entfernen">×</button></span>'; } }
 		$h .= '<span class="mxep-in"><input type="text" list="mxep-dl" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="' . esc_attr( $l[1] ) . '" aria-label="' . esc_attr( $l[0] ) . '"><button type="button" class="mxep-plus" aria-label="Hinzufügen">＋</button></span></div>';
 	}
+	if ( $pf['ok'] ) { $h .= '<p class="mxep-pt">Ausnahmen von den Berg-Regeln (doch erlaubt)</p><div class="mxep-fl" data-w="ok">'; foreach ( $pf['ok'] as $id ) { if ( isset( $a[ $id ] ) ) { $h .= '<span class="mxep-chip" data-id="' . esc_attr( $id ) . '">' . esc_html( $a[ $id ][0] ) . '<button type="button" aria-label="' . esc_attr( $a[ $id ][0] ) . ' entfernen">×</button></span>'; } } $h .= '</div>'; }
 	$h .= '<datalist id="mxep-dl">';
 	foreach ( array_keys( mxep_merkmale() ) as $id ) { if ( isset( $a[ $id ] ) ) { $h .= '<option value="' . esc_attr( $a[ $id ][0] ) . '" data-id="' . esc_attr( $id ) . '">'; } }
 	return $h . '</datalist></div>';
@@ -789,7 +802,7 @@ function mxep_aktion( $op ) {
 	$s = mxtb_set();
 	if ( 'pref' === $op ) {
 		$teile = function ( $k ) { return array_filter( array_map( 'sanitize_key', explode( ',', (string) wp_unslash( $_POST[ $k ] ?? '' ) ) ) ); };
-		$s['ep'] = mxep_pref( array( 'ep' => array( 'al' => $teile( 'al' ), 'nein' => $teile( 'nein' ), 'ja' => $teile( 'ja' ), 'mehr' => $teile( 'mehr' ), 'wenig' => $teile( 'wenig' ), 'selten' => $teile( 'selten' ), 'berg' => ! empty( $_POST['berg'] ) ? 1 : 0, 'mz' => $teile( 'mz' ) ) ) );
+		$s['ep'] = mxep_pref( array( 'ep' => array( 'al' => $teile( 'al' ), 'nein' => $teile( 'nein' ), 'ja' => $teile( 'ja' ), 'mehr' => $teile( 'mehr' ), 'wenig' => $teile( 'wenig' ), 'selten' => $teile( 'selten' ), 'ok' => $teile( 'ok' ), 'berg' => ! empty( $_POST['berg'] ) ? 1 : 0, 'mz' => $teile( 'mz' ) ) ) );
 		mxtb_set_save( $s );
 		return array( 'ok' => 1, 'pref' => $s['ep'] );
 	}
@@ -829,6 +842,15 @@ function mxep_aktion( $op ) {
 		if ( ! $neu ) { return array( 'html' => mxep_html( $s, $plan, 'Dafür gibt es gerade keinen passenden Ersatz.' ) ); }
 		update_user_meta( get_current_user_id(), 'mxep_plan', $neu );
 		return array( 'html' => mxep_html( $s, $neu ) );
+	}
+	if ( 'wok' === $op ) {
+		$wp = get_user_meta( get_current_user_id(), 'mxep_woche', true ); $a = mxlm_alle(); $id = (string) ( $_POST['id'] ?? '' );
+		if ( ! is_array( $wp ) || empty( $wp['tage'] ) || '' === $id || ! isset( $a[ $id ] ) ) { return array( 'html' => mxep_woche_html( $s, mxep_woche_plan( $s ) ) ); }
+		$pf = mxep_pref( $s ); $pf['ok'] = array_values( array_unique( array_merge( $pf['ok'], array( $id ) ) ) ); $pf['ja'] = array_values( array_unique( array_merge( $pf['ja'], array( $id ) ) ) );
+		$s['ep'] = mxep_pref( array( 'ep' => $pf ) ); mxtb_set_save( $s );
+		$np = mxep_woche_plan_bauen( $s, (int) ( $wp['seed'] ?? 1 ) ) + array( 'd' => $wp['d'] ?? wp_date( 'Y-m-d' ), 'h' => mxep_stand( $s ), 'seed' => (int) ( $wp['seed'] ?? 1 ) );
+		update_user_meta( get_current_user_id(), 'mxep_woche', $np );
+		return array( 'html' => mxep_woche_html( $s, $np, '„' . $a[ $id ][0] . '“ ist jetzt trotz Berg-Regel erlaubt und kommt im Plan vor. Rückgängig unter „Allergien & Vorlieben“.' ), 'pf' => mxep_pref_html( $s ) );
 	}
 	if ( 'wja' === $op ) {
 		$wp = get_user_meta( get_current_user_id(), 'mxep_woche', true ); $a = mxlm_alle(); $id = (string) ( $_POST['id'] ?? '' );
@@ -903,7 +925,7 @@ function mxep_css() {
 .mxtb .mxep-lu ul{padding:6px 12px 0!important}
 .mxtb .mxep-lu li{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:8px;align-items:center;margin:0!important;padding:6px 0!important;border-top:1px solid #f6e9dc;font-size:14px;list-style:none!important}.mxtb .mxep-lu li:first-child{border-top:0}
 .mxtb .mxep-lu li span{font-weight:700;color:#14112b}.mxtb .mxep-lu li em{font-style:normal;font-size:13px;color:#7a4a00;white-space:nowrap}.mxtb .mxep-lu li u{font-size:12px;background:#f1ebff;color:#3a2594}.mxtb .mxep-lu li u.off{background:#f3f1f8;color:#6b6786}
-.mxtb .mxep-lu p{margin:8px 12px 12px}.mxtb .mxep-lu li .vs{grid-column:1/-1;margin:2px 0 0;font-size:13px;line-height:1.45;color:#3b3558}.mxtb .mxep-lu li .vs.ja{color:#17603c}.mxtb .mxep-lu li .vs.nein{color:#8a3b00}.mxtb .mxep-lu li .vs small{font-size:12px;color:#6b6585}.mxtb .mxep-lu li .vs.z{padding:6px 10px;border-radius:10px;background:#f6f3ff}.mxtb .mxep-lu li .vs.t{font-weight:800;margin-top:6px}.mxtb .mxep-lu li .chs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.mxtb .mxep-lu li .ch{display:flex;flex-direction:column;padding:6px 10px;border-radius:10px;border:1px solid #e0d9f7;background:#fff;line-height:1.25;min-width:0}.mxtb .mxep-lu li .ch .mxep-wja{margin-top:4px;border:1.5px solid #4a2fa8!important;background:#f3eefe!important;color:#4a2fa8!important;border-radius:99px!important;padding:3px 10px!important;font-size:12px;font-weight:700;cursor:pointer}.mxtb .mxep-lu li .ch b{font-size:13px;color:#14112b}.mxtb .mxep-lu li .ch small{font-size:11.5px;color:#6b6585}.mxtb .mxep-lu li .ch i{font-style:normal;font-size:12.5px;font-weight:800;color:#17603c}
+.mxtb .mxep-lu p{margin:8px 12px 12px}.mxtb .mxep-lu li .vs{grid-column:1/-1;margin:2px 0 0;font-size:13px;line-height:1.45;color:#3b3558}.mxtb .mxep-lu li .vs.ja{color:#17603c}.mxtb .mxep-lu li .vs.nein{color:#8a3b00}.mxtb .mxep-lu li .vs small{font-size:12px;color:#6b6585}.mxtb .mxep-lu li .vs.z{padding:6px 10px;border-radius:10px;background:#f6f3ff}.mxtb .mxep-lu li .vs.t{font-weight:800;margin-top:6px}.mxtb .mxep-lu li .chs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.mxtb .mxep-lu li .ch{display:flex;flex-direction:column;padding:6px 10px;border-radius:10px;border:1px solid #e0d9f7;background:#fff;line-height:1.25;min-width:0}.mxtb .mxep-lu li .ch em{font-style:normal;font-size:11.5px;color:#8a4a08;margin-top:2px}.mxtb .mxep-lu li .ch .mxep-wok{margin-top:4px;border:1.5px solid #1f7a4d!important;background:#e3f5ea!important;color:#17603c!important;border-radius:99px!important;padding:3px 10px!important;font-size:12px;font-weight:700;cursor:pointer}.mxtb .mxep-lu li .ch .mxep-wja{margin-top:4px;border:1.5px solid #4a2fa8!important;background:#f3eefe!important;color:#4a2fa8!important;border-radius:99px!important;padding:3px 10px!important;font-size:12px;font-weight:700;cursor:pointer}.mxtb .mxep-lu li .ch b{font-size:13px;color:#14112b}.mxtb .mxep-lu li .ch small{font-size:11.5px;color:#6b6585}.mxtb .mxep-lu li .ch i{font-style:normal;font-size:12.5px;font-weight:800;color:#17603c}
 .mxtb .mxep-wt li[data-id]{display:flex;flex-direction:row;align-items:center;gap:6px}.mxtb .mxep-wt li[data-id]>span{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}.mxtb .mxep-wx{flex:0 0 28px;width:28px;height:28px;border:0!important;border-radius:50%!important;background:#fdecec!important;font-size:13px;padding:0!important;cursor:pointer;line-height:1}
 .mxtb .mxep-hint{margin:8px 0;padding:8px 12px;border-radius:10px;background:#fff6e5;color:#7a4a00;font-size:14px}.mxtb .mxep-hint button{margin-left:6px;border:1.5px solid #c98a2b!important;background:#fff!important;border-radius:99px!important;padding:3px 12px!important;font-weight:700;cursor:pointer}
 .mxtb .mxep-er{margin:0 12px 8px;font-size:14px;line-height:1.5}.mxtb .mxep-er summary{cursor:pointer;font-weight:800;padding:8px 0;color:#4a2fa8}.mxtb .mxep-er p{margin:6px 0}.mxtb .mxep-fn{margin:0 2px 4px}
@@ -928,7 +950,7 @@ function mxep_css() {
 .mxtb .mxep-gr[data-w=mehr] button.on{background:#1f7a4d!important;border-color:#1f7a4d!important;color:#fff!important}.mxtb .mxep-gr[data-w=mehr] button.on::before{content:"▲ "}.mxtb .mxep-gr[data-w=wenig] button.on{background:#c2570a!important;border-color:#c2570a!important;color:#fff!important}.mxtb .mxep-gr[data-w=wenig] button.on::before{content:"▼ "}
 .mxtb .mxep-fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .mxtb .mxep-chip{display:inline-flex;align-items:center;gap:2px;min-height:40px;padding:0 4px 0 14px;border-radius:99px;background:#f1ebff;color:#241457;font-size:14.5px;font-weight:700}
-.mxtb .mxep-fl[data-w=nein] .mxep-chip{background:#fdecec;color:#8a2a20}.mxtb .mxep-fl[data-w=selten] .mxep-chip{background:#fff0dd;color:#8a4a08}.mxtb .mxep-fl[data-w=ja] .mxep-chip{background:#e3f5ea;color:#17603c}
+.mxtb .mxep-fl[data-w=nein] .mxep-chip{background:#fdecec;color:#8a2a20}.mxtb .mxep-fl[data-w=selten] .mxep-chip{background:#fff0dd;color:#8a4a08}.mxtb .mxep-fl[data-w=ok] .mxep-chip{background:#e8f0fe;color:#1f3f8f}.mxtb .mxep-fl[data-w=ja] .mxep-chip{background:#e3f5ea;color:#17603c}
 .mxtb .mxep-chip button{width:34px;height:34px;border:0!important;border-radius:50%!important;background:none!important;color:inherit!important;font-size:19px;line-height:1;padding:0!important;cursor:pointer;box-shadow:none!important}
 .mxtb .mxep-in{display:flex;gap:6px;flex:1 1 220px;min-width:0}
 .mxtb .mxep-in input{flex:1;min-width:0;min-height:44px;border-radius:99px!important;border:1px solid #d9cffa!important;background:#faf8ff!important;padding:0 14px!important;font-size:16px;box-sizing:border-box;margin:0}
@@ -976,7 +998,7 @@ if(!bx&&z&&mk==="3"){var sb=z.querySelector(".mxes-sn");if(sb){sb.click();bx=z.q
 var r=add(bx,{n:li.getAttribute("data-n"),id:li.getAttribute("data-id"),m:li.getAttribute("data-m"),e:li.getAttribute("data-e")});n++;var ni=r&&r.querySelector("input[type=number]");if(ni)ni.dispatchEvent(new Event("change",{bubbles:true}))});
 var m=w.querySelector(".mxep-msg");if(m)m.textContent=n?"✓ "+n+(n===1?" Eintrag":" Einträge")+" übernommen. Du findest sie im Reiter Mahlzeiten und kannst sie dort ändern.":"Das hat nicht geklappt.";
 if(n&&bt){bt.disabled=true;bt.textContent="✓ Übernommen";if(k===null)w.querySelectorAll(".mxep-um").forEach(function(b){b.disabled=true})}}
-function epPf(w){var c=w.querySelector(".mxep-pf");if(!c)return;var al=[],mz=[],l={ja:[],nein:[],selten:[]},g={mehr:[],wenig:[]},bgb=c.querySelector(".mxep-bg button"),st=c.querySelector(".mxep-ps");c.querySelectorAll(".mxep-mz button.on").forEach(function(b){mz.push(b.getAttribute("data-k"))});c.querySelectorAll(".mxep-gr").forEach(function(r){r.querySelectorAll("button.on").forEach(function(b){g[r.getAttribute("data-w")].push(b.getAttribute("data-k"))})});c.querySelectorAll(".mxep-al button.on").forEach(function(b){al.push(b.getAttribute("data-k"))});
+function epPf(w){var c=w.querySelector(".mxep-pf");if(!c)return;var al=[],mz=[],l={ja:[],nein:[],selten:[],ok:[]},g={mehr:[],wenig:[]},bgb=c.querySelector(".mxep-bg button"),st=c.querySelector(".mxep-ps");c.querySelectorAll(".mxep-mz button.on").forEach(function(b){mz.push(b.getAttribute("data-k"))});c.querySelectorAll(".mxep-gr").forEach(function(r){r.querySelectorAll("button.on").forEach(function(b){g[r.getAttribute("data-w")].push(b.getAttribute("data-k"))})});c.querySelectorAll(".mxep-al button.on").forEach(function(b){al.push(b.getAttribute("data-k"))});
 c.querySelectorAll(".mxep-fl").forEach(function(f){f.querySelectorAll(".mxep-chip").forEach(function(x){l[f.getAttribute("data-w")].push(x.getAttribute("data-id"))})});st.className="mxep-ps";st.textContent="Speichert …";
 post({action:"mxep",op:"pref",al:al.join(","),ja:l.ja.join(","),nein:l.nein.join(","),selten:l.selten.join(","),mehr:g.mehr.join(","),wenig:g.wenig.join(","),mz:mz.join(","),berg:bgb&&bgb.classList.contains("on")?"1":""},function(d,er){st.className="mxep-ps"+(d?"":" f");st.textContent=d?"✓ Gespeichert":"⚠ "+(er||"Nicht gespeichert");if(d)epAlt(w)})}
 function epNeu(inp,teil){var fl=inp.closest(".mxep-fl"),w=inp.closest(".mxes"),c=inp.closest(".mxep-pf"),n=inp.value.replace(/\s+/g," ").trim().toLowerCase(),st=c.querySelector(".mxep-ps"),id="",nm="";if(!n)return;
@@ -992,6 +1014,7 @@ if(t.closest(".mxep-kx")){e.preventDefault();t.closest(".mxep-kiv").innerHTML=""
 if((b=t.closest(".mxep-kok"))){e.preventDefault();b.disabled=true;post({action:"mxep",op:"ki_ok",v:b.getAttribute("data-v")},function(d,er){if(!d||!d.ok){b.disabled=false;var kf=b.closest(".mxep-kiv");kf.insertAdjacentHTML("beforeend",'<p class="mxep-kf">'+esc(er||"Das hat nicht geklappt.")+"</p>");return}
 epPfSet(w,d.pf);epAlt(w);var st=w.querySelector(".mxep-ps");if(st)st.textContent="✓ Übernommen";if(d.form){var fo=w.querySelector(".mxes-bo");if(fo){fo.value=d.form;emBd(w)}}});return}
 if((b=t.closest(".mxep-tg button"))){e.preventDefault();if(b.classList.contains("on"))return;epOp(w,{op:b.getAttribute("data-v")==="woche"?"woche":"zeigen"},b);return}
+if((b=t.closest(".mxep-wok"))){e.preventDefault();epOp(w,{op:"wok",id:b.getAttribute("data-id")},b);return}
 if((b=t.closest(".mxep-wja"))){e.preventDefault();epOp(w,{op:"wja",id:b.getAttribute("data-id")},b);return}
 if((b=t.closest(".mxep-wx"))){e.preventDefault();epOp(w,{op:"wnein",id:b.closest("li").getAttribute("data-id")},b);return}
 if((b=t.closest(".mxep-wrk"))){e.preventDefault();epOp(w,{op:"wzurueck"},b);return}
