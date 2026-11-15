@@ -338,7 +338,8 @@ function mxep_html( $s, $plan, $hinweis = '', $rk = false ) {
 			. esc_html( mxep_menge( $menge, $m['e'] ) . ( in_array( $m['e'], array( 'g', 'ml' ), true ) ? '' : ' · ' . $z0( $g ) . ' g' ) . ' · ' . $z0( $kc ) . ' kcal' ) . '</small></span><button type="button" class="mxep-t" aria-label="' . esc_attr( $a[ $x[3] ][0] ) . ' tauschen" title="Tauschen">🔁</button><button type="button" class="mxep-x" aria-label="' . esc_attr( $a[ $x[3] ][0] ) . ': mag ich nicht oder kann ich nicht essen" title="Mag ich nicht, kommt nie mehr vor">🚫</button></li>';
 	}
 	if ( $leer ) { return $h . '<p class="mxep-hin">Mit diesen Angaben bleibt nichts für einen Plan übrig. Nimm unter „Allergien &amp; Vorlieben“ etwas heraus.</p>'; }
-	$h .= '<div class="mxep-mg">';
+	$anz = 0; foreach ( $namen as $k => $nm ) { if ( '' !== $mz[ $k ] ) { $anz++; } }
+	$h .= '<div class="mxep-mg mxep-n' . $anz . '">';
 	foreach ( $namen as $k => $nm ) {
 		if ( '' === $mz[ $k ] ) { continue; }
 		$h .= '<div class="mxep-m m' . $k . '"><div class="mxep-mh"><b>' . esc_html( $nm ) . '</b><small>' . $z0( $ms[ $k ] ?? 0 ) . ' kcal</small><button type="button" class="mxep-um" data-k="' . $k . '">＋ Übernehmen</button></div><ul class="mxep-l">' . $mz[ $k ] . '</ul></div>';
@@ -617,7 +618,9 @@ function mxep_css() {
 .mxtb .mxep-in input{flex:1;min-width:0;min-height:44px;border-radius:99px!important;border:1px solid #d9cffa!important;background:#faf8ff!important;padding:0 14px!important;font-size:16px;box-sizing:border-box;margin:0}
 .mxtb .mxep-plus{flex:0 0 44px;height:44px;border:0!important;border-radius:50%!important;background:linear-gradient(135deg,#2a9a63,#1f7a4d)!important;color:#fff!important;font-size:20px;font-weight:700;padding:0!important;cursor:pointer;box-shadow:none!important}
 @media (min-width:760px){.mxtb .mxep-kopf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}.mxtb .mxep-kt{grid-column:1/3}.mxtb .mxep-kb{padding:0 12px 0 0}.mxtb .mxep-mg{grid-template-columns:repeat(2,minmax(0,1fr))}.mxtb .mxep-dg{grid-template-columns:repeat(2,minmax(0,1fr))}.mxtb .mxep-lu ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.mxtb .mxep-lu li:nth-child(2){border-top:0}.mxtb .mxep-ua{max-width:420px;margin-left:auto;margin-right:auto}}
-@media (min-width:1150px){.mxtb .mxep-mg{grid-template-columns:repeat(4,minmax(0,1fr))}.mxtb .mxep-um{padding:0 8px!important;font-size:12px}}
+@media (min-width:760px){.mxtb .mxep-mg.mxep-n1{grid-template-columns:minmax(0,1fr)}.mxtb .mxep-mg.mxep-n3>:last-child{grid-column:1/-1}}
+@media (min-width:900px){.mxtb .mxep-mg.mxep-n3{grid-template-columns:repeat(3,minmax(0,1fr))}.mxtb .mxep-mg.mxep-n3>:last-child{grid-column:auto}}
+@media (min-width:1150px){.mxtb .mxep-mg{grid-template-columns:repeat(4,minmax(0,1fr))}.mxtb .mxep-mg.mxep-n2{grid-template-columns:repeat(2,minmax(0,1fr))}.mxtb .mxep-mg.mxep-n3{grid-template-columns:repeat(3,minmax(0,1fr))}.mxtb .mxep-mg.mxep-n1{grid-template-columns:minmax(0,1fr)}.mxtb .mxep-um{padding:0 8px!important;font-size:12px}}
 @media (max-width:520px){.mxtb .mxes-tabs{gap:3px;padding:4px}.mxtb .mxes-tabs button{font-size:10px;letter-spacing:-.3px;padding:8px 1px!important}.mxtb .mxes-tabs button span{white-space:normal;overflow:visible;text-overflow:clip;text-align:center;hyphens:manual;line-height:1.15}.mxln .mxln-ek .mxes-tabs button{font-size:10px!important;letter-spacing:-.35px!important}}
 @media (max-width:380px){.mxtb .mxep-dg li{grid-template-columns:minmax(0,1fr) 44px 38px 70px;gap:6px}.mxtb .mxep-kb{grid-template-columns:1fr}}
 </style>
