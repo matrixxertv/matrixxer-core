@@ -261,6 +261,22 @@ $ok( 8 === substr_count( $hw, 'class="mxep-wt ' ) && false !== strpos( $hw, 'Dec
 $ok( false !== strpos( mxep_html( $sw, mxep_bauen( $sw, 5 ) ), 'class="mxep-tg"' ) && false !== strpos( mxep_html( $sw, mxep_bauen( $sw, 5 ) ), 'data-v="woche"' ), 'Tagesansicht: Umschalter fehlt' );
 $ok( false === strpos( $hw, 'Rapsöl' ), 'Berg-Woche enthält Rapsöl' );
 $jw = mxep_js_inner(); $ok( false !== strpos( $jw, 'op:b.getAttribute("data-v")==="woche"' ) && false !== strpos( $jw, '.mxep-wneu' ), 'Skript: Umschalter oder Neue Woche fehlen' );
+$ok( substr_count( $hw, 'class="mxep-wx"' ) > 20 && false !== strpos( $hw, 'data-id="' ), 'Wochenansicht: 🚫-Knöpfe an den Lebensmitteln fehlen' );
+$ok( false !== strpos( $hw, 'So liest du die Liste' ) && false !== strpos( $hw, 'drei Viertel' ) && false !== strpos( $hw, 'Dein Beispiel' ), 'Wochenansicht: Erklärung für Einsteiger fehlt' );
+$ok( ( false !== strpos( $hw, 'Mit Essen machbar' ) || false !== strpos( $hw, 'Nur mit Supplement' ) ) && false !== strpos( $hw, 'Aus deiner Liste' ) && false !== strpos( $hw, 'Allgemein am meisten drin' ), 'Wochenansicht: Vorschläge je Lücke fehlen' );
+$ok( false !== strpos( $jw, 'op:"wnein"' ) && false !== strpos( $jw, 'op:"wzurueck"' ), 'Skript: Abwählen oder Rückgängig fehlen' );
+$Kw = mxep_kandidaten( $sw ); $Zw = mxep_ziele( $sw ); $lk = null; foreach ( $Zw['z'] as $k => $z ) { if ( $z['min'] > 0 ) { $lk = $k; break; } }
+list( $eg, $al ) = mxep_luecke_vorschlag( $sw, $Zw, $lk, $Kw ); $ok( count( $eg ) <= 2 && count( $al ) <= 3 && count( $eg ) + count( $al ) > 0, 'Vorschlag: höchstens 2 eigene und 3 allgemeine' );
 
+// Abwählen in der Woche: Lebensmittel fliegt raus, steht in „Mag ich nicht“, Rückgängig holt es zurück
+$GLOBALS['M'] = array(); $sa = mxtb_set(); $sa['bd'] = mxlm_bd( array( 'bd' => array( 'form' => 'lowcarb' ) ) ); $sa['ep'] = mxep_pref( array( 'ep' => array( 'al' => array(), 'berg' => 1 ) ) );
+if ( function_exists( 'mxtb_set_save' ) && function_exists( 'mxep_aktion' ) ) {
+	try {
+		mxtb_set_save( $sa ); $w0 = mxep_woche_plan( $sa, true ); $id0 = ''; foreach ( $w0['tage'][0]['sl'] as $x ) { if ( '' !== $x[3] ) { $id0 = $x[3]; break; } }
+		$_POST = array( 'op' => 'wnein', 'id' => $id0 ); $r = mxep_aktion( 'wnein' ); $s2 = mxtb_set();
+		$ok( '' !== $id0 && in_array( $id0, mxep_pref( $s2 )['nein'], true ) && false === strpos( $r['html'], 'data-id="' . $id0 . '"' ) && false !== strpos( $r['html'], 'Rückgängig' ), 'Abwählen: Lebensmittel ist weg und steht in „Mag ich nicht“' );
+		$r = mxep_aktion( 'wzurueck' ); $ok( ! in_array( $id0, mxep_pref( mxtb_set() )['nein'], true ), 'Rückgängig: Lebensmittel ist wieder erlaubt' );
+	} catch ( \Throwable $e ) { $ok( false, 'Abwählen: ' . $e->getMessage() ); }
+}
 echo $f ? count( $f ) . " FEHLER:\n- " . implode( "\n- ", array_slice( $f, 0, 40 ) ) . "\n" : "ALLES OK (Essensplan, $n Prüfungen)\n";
 exit( $f ? 1 : 0 );

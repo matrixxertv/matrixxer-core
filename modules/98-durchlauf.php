@@ -300,7 +300,7 @@ function mxdk_saetze_lesen( $roh ) {
 	foreach ( $roh as $x ) {
 		if ( is_string( $x ) ) { $x = array( 't' => $x ); } if ( ! is_array( $x ) ) { continue; }
 		$t = mb_substr( trim( sanitize_text_field( (string) ( $x['t'] ?? '' ) ), " \t\n\"„“‚‘'" ), 0, 300 ); if ( mb_strlen( $t ) < 4 ) { continue; }
-		$o[] = array( 't' => $t, 'th' => mb_substr( trim( sanitize_text_field( (string) ( $x['th'] ?? '' ) ) ), 0, 200 ), 'w' => mb_substr( trim( sanitize_text_field( (string) ( $x['w'] ?? '' ) ) ), 0, 200 ), 'ob' => mb_substr( trim( sanitize_text_field( (string) ( $x['ob'] ?? '' ) ), " \t\n\"„“‚‘'" ), 0, 300 ) );
+		$o[] = array( 't' => $t, 'th' => mb_substr( trim( sanitize_text_field( (string) ( $x['th'] ?? '' ) ) ), 0, 200 ), 'w' => mb_substr( trim( sanitize_text_field( (string) ( $x['w'] ?? '' ) ) ), 0, 200 ), 'ob' => mb_substr( trim( sanitize_text_field( (string) ( $x['ob'] ?? '' ) ), " \t\n\"„“‚‘'" ), 0, 300 ), 'u' => mb_substr( trim( sanitize_text_field( (string) ( $x['u'] ?? '' ) ) ), 0, 60 ) );
 		if ( count( $o ) >= 12 ) { break; }
 	}
 	return $o;
@@ -311,14 +311,15 @@ function mxdk_saetze_speichern( $uid, &$s, $saetze ) {
 	$gl = mxbo_liste( 'mxbo_gs' ); $sid = (string) ( $s['id'] ?? '' ); $d = (array) ( $s['daten'] ?? array() ); $neu = 0; $geaendert = false;
 	$ut0 = trim( (string) ( $d['g_unter'] ?? '' ) ); $asp0 = mxdk_aspekt_ok( (string) ( $d['aspekt'] ?? '' ) ); $th0 = trim( (string) ( $d['g_thema'] ?? '' ) ) ?: ( trim( (string) ( $d['glaub_thema'] ?? '' ) ) ?: trim( (string) ( $d['thema'] ?? '' ) ) );
 	$ids = array_values( array_filter( array_map( 'strval', (array) ( $s['gs'] ?? array() ) ) ) );
-	$anlegen = function ( $t, $th, $w, $ob ) use ( &$gl, $uid, $sid, $ut0 ) {
+	$anlegen = function ( $t, $th, $w, $ob, $ut = null ) use ( &$gl, $uid, $sid, $ut0 ) {
+		$ut = null === $ut ? $ut0 : $ut;
 		$nid = substr( md5( $uid . microtime() . 'g' . count( $gl ) . $t ), 0, 10 );
-		$gl[] = array( 'id' => $nid, 'ts' => time(), 't' => $t, 'th' => '' !== $th ? $th : 'Sonstiges', 'w' => $w, 'q' => '', 's' => '', 'n' => '', 'k' => '', 'kc' => 0, 'dl' => $sid, 'ob' => $ob, 'ut' => $ut0 );
+		$gl[] = array( 'id' => $nid, 'ts' => time(), 't' => $t, 'th' => '' !== $th ? $th : 'Sonstiges', 'w' => $w, 'q' => '', 's' => '', 'n' => '', 'k' => '', 'kc' => 0, 'dl' => $sid, 'ob' => $ob, 'ut' => $ut );
 		return $nid;
 	};
 	foreach ( $saetze as $x ) {
-		if ( ! is_array( $x ) || '' === trim( (string) ( $x['t'] ?? '' ) ) ) { continue; } $x += array( 'th' => '', 'w' => '', 'ob' => '' );
-		$th = '' !== $x['th'] ? $x['th'] : $th0; $w = mxdk_aspekt_ok( $x['w'] ) ?: $asp0; $obid = '';
+		if ( ! is_array( $x ) || '' === trim( (string) ( $x['t'] ?? '' ) ) ) { continue; } $x += array( 'th' => '', 'w' => '', 'ob' => '', 'u' => '' );
+		$th = '' !== $x['th'] ? $x['th'] : $th0; $utx = ( '' !== $x['u'] && mxgk_ober_ok( $th ) && mxgk_unter_fest( $th, $x['u'], $uid ) ) ? $x['u'] : $ut0; $w = mxdk_aspekt_ok( $x['w'] ) ?: $asp0; $obid = '';
 		// Obersatz: Nummer eines bestehenden Satzes oder sein Wortlaut (gibt es ihn noch nicht, wird er selbst angelegt)
 		if ( '' !== $x['ob'] && mxdk_gs_norm( $x['ob'] ) !== mxdk_gs_norm( $x['t'] ) ) {
 			$oi = preg_match( '/^[a-f0-9]{10}$/', $x['ob'] ) ? mxdk_idx( $gl, $x['ob'] ) : -1; if ( $oi < 0 ) { $oi = mxdk_gs_finde( $gl, $x['ob'] ); }
@@ -326,7 +327,7 @@ function mxdk_saetze_speichern( $uid, &$s, $saetze ) {
 			elseif ( ! preg_match( '/^[a-f0-9]{10}$/', $x['ob'] ) && mb_strlen( $x['ob'] ) >= 4 ) { $obid = $anlegen( $x['ob'], $th, $w, '' ); $ids[] = $obid; $neu++; $geaendert = true; }
 		}
 		$i = mxdk_gs_finde( $gl, $x['t'] );
-		if ( $i < 0 ) { $ids[] = $anlegen( $x['t'], $th, $w, $obid ); $neu++; $geaendert = true; continue; }
+		if ( $i < 0 ) { $ids[] = $anlegen( $x['t'], $th, $w, $obid, $utx ); $neu++; $geaendert = true; continue; }
 		// Den Satz gibt es schon: nur ergänzen, was noch fehlt (eigene Angaben bleiben)
 		$g = $gl[ $i ]; $vor = $g;
 		if ( '' === (string) ( $g['w'] ?? '' ) && '' !== $w ) { $g['w'] = $w; }
@@ -428,6 +429,7 @@ function mxdk_system3( $s, $uid ) {
 		. "WICHTIG, DAS GEHT DEN ALLGEMEINEN REGELN OBEN VOR: Das hier ist KEIN Therapiegespräch, sondern eine Spurensuche. Du tröstest nicht, deutest nichts, erklärst nichts, bewertest nichts, widerlegst nichts, lässt nichts nachspüren, bietest keine Übungen an und fragst nicht, wie es ihr damit geht (Gefühle und Körper nur als Suchfrage, wenn die Suchfrage es verlangt). Du bist freundlich, knapp und sachlich. Jede Antwort hat höchstens etwa 35 Wörter: ein kurzer Satz, was du notiert hast (zum Beispiel „Zwei Sätze notiert.“), dann EINE Frage. Die einzige Ausnahme ist akute Krise (siehe oben).\n\n"
 		. "SO HÄLTST DU GLAUBENSSÄTZE FEST: In jeder Antwort steht in saetze jeder Satz, den sie in ihrer letzten Nachricht gesagt, bestätigt oder zwischen den Zeilen mitgeliefert hat: [{\"t\": \"Ich-Satz oder kurzer Satz in ihren Worten\", \"th\": \"Oberthema aus der Themenliste oder ein eigenes\", \"w\": \"Aspekt, der diesen Satz glaubt, wenn sie ihn genannt hat, sonst leer\", \"ob\": \"Nummer des Obersatzes aus der Liste unten oder sein Wortlaut, wenn dieser Satz unter einem Obersatz hängt, sonst leer\"}]. Bis zu 12 Sätze je Antwort. Auch ein Halbsatz, eine Andeutung oder ein „man“-Satz ist ein Fund: Formuliere ihn als Satz und halte ihn fest, wenn sie ihn gesagt hat. Einen Satz, den du nur vermutest, bietest du ihr erst kurz an („Klingt da mit: …?“) und hältst ihn fest, wenn sie zustimmt. Steht ein Satz schon in der Liste unten, hältst du ihn nicht noch einmal fest, du darfst aber Thema, Aspekt oder Obersatz ergänzen, indem du ihn mit demselben Wortlaut und den neuen Angaben nennst.\n\n"
 		. "DIE FESTEN SUCHFRAGEN (Schlüssel, Name: Beispielfrage). Jede einzelne gehst du für das Unterthema durch, in dieser Reihenfolge, keine lässt du aus:\n" . $so
+		. "NEUE UNTERTHEMEN: Zeigt sich ein Thema, das in der LANDKARTE unten wirklich fehlt (nicht nur anders benannt), lege es an: neue_unterthemen: [{\"o\": \"Oberthema aus der Liste\", \"u\": \"kurzer Name, höchstens 5 Wörter\"}] (höchstens eines je Antwort, nur wenn es wirklich neu ist). Sage ihr in einem Satz, dass es in der Landkarte angelegt ist und ihr es ein anderes Mal vornehmt, und bleibe bei diesem Unterthema. Sätze, die klar zu einem anderen Unterthema derselben Landkarte gehören, hältst du in saetze mit u (Name des Unterthemas) fest.\n"
 		. "Je Suchfrage: stelle die Frage in eigenen Worten passend zum Unterthema, dann höchstens zweimal „Was noch dazu?“ oder eine Nachfrage, bis nichts Neues mehr kommt, dann die nächste. Weicht sie aus oder sagt „weiß nicht“, formuliere die Frage anders oder gib zwei, drei mögliche Sätze zur Auswahl als vorschlaege. Frage bei jedem tragenden Satz einmal nach unten („Und was sagt das über dich?“), so findest du den Obersatz, und einmal zur Seite („Was folgt daraus noch?“), so findest du die Untersätze.\n\n"
 		. "Ablauf in dieser festen Reihenfolge. Die Phasen heißen ankommen, sammeln, ordnen, abschluss:\n"
 		. "1. ankommen: Ein Gespräch nimmt sich EIN Unterthema vor. Stehen Oberthema und Unterthema schon fest (siehe LANDKARTE unten und das bisher Festgehaltene), sage in einem Satz, womit ihr beginnt und wie viele Sätze dazu schon in ihrer Liste stehen, und gehe in die Phase sammeln. Sonst: Frage zuerst nach dem Oberthema (g_thema, bis zu 4 Oberthemen als vorschlaege, zuerst solche mit begonnenen Unterthemen, dann solche mit wenig Sätzen), danach nach dem Unterthema (g_unter: bis zu 4 Unterthemen dieses Oberthemas aus der festen Liste der LANDKARTE als vorschlaege, zuerst begonnene, dann noch offene; sie darf auch ein eigenes Unterthema nennen, das hältst du wörtlich fest). Sage ihr, dass sie die ganze Landkarte unten ausklappen kann. Möchte sie auf einen Aspekt schauen, halte ihn fest (aspekt), nötig ist das nicht.\n"
@@ -549,6 +551,7 @@ function mxdk_runde( $uid, $s, $text ) {
 	if ( 1 === $teil && ! empty( $j['kein_trigger'] ) && ! array_filter( $d ) ) { $s['kein'] = 1; $s['fertig'] = 1; $s['vs'] = array(); }
 	$fest = 1 === $teil ? mxdk_festhalten( $uid, $s ) : ( 2 === $teil ? mxdk_festhalten2( $uid, $s ) : false );
 	// Alle Glaubenssätze, die in dieser Runde aufgetaucht sind (nach dem Festhalten, damit der Hauptsatz von Deep Dive 1 nicht doppelt entsteht)
+	if ( 3 === $teil ) { try { foreach ( array_slice( (array) ( $j['neue_unterthemen'] ?? array() ), 0, 3 ) as $nu ) { if ( is_array( $nu ) ) { mxgk_anlegen( $uid, sanitize_text_field( (string) ( $nu['o'] ?? '' ) ), sanitize_text_field( (string) ( $nu['u'] ?? '' ) ) ); } } } catch ( \Throwable $ex ) { } } // neue Unterthemen zuerst, damit Sätze gleich dort landen können
 	$neu_gs = empty( $s['kein'] ) ? mxdk_saetze_speichern( $uid, $s, mxdk_saetze_lesen( $j['saetze'] ?? array() ) ) : 0;
 	$up = ( $fest || $neu_gs ) ? mxdk_aktual( $uid ) : null;
 	if ( 3 === $teil && empty( $s['kein'] ) ) { try { mxgk_merken( $uid, $d ); $up = (array) $up; $up['gk'] = mxgk_html( $uid ); } catch ( \Throwable $ex ) { } }
@@ -569,7 +572,7 @@ add_action( 'wp_ajax_mxdl', function () {
 		$teil = mxdk_teil( (int) ( $_POST['teil'] ?? 1 ) );
 		$s = array( 'id' => substr( md5( $uid . microtime() ), 0, 12 ), 'ts' => time(), 'upd' => time(), 'msgs' => array(), 'daten' => array(), 'vs' => array(), 'fertig' => 0, 'saved' => 0, 'ph' => 'ankommen', 'ref' => array(), 'teil' => $teil, 'gs' => array() );
 		$po = trim( sanitize_text_field( wp_unslash( $_POST['ober'] ?? '' ) ) ); $pu = trim( sanitize_text_field( wp_unslash( $_POST['unter'] ?? '' ) ) );
-		if ( 3 === $teil && mxgk_unter_fest( $po, $pu ) ) { $s['daten'] = array( 'g_thema' => $po, 'g_unter' => $pu ); $s['ph'] = 'sammeln'; $s['hint'] = 'Oberthema „' . $po . '“ und Unterthema „' . $pu . '“ stehen schon fest. Beginne direkt mit der ersten noch offenen Suchfrage, ohne nach dem Thema zu fragen.'; }
+		if ( 3 === $teil && mxgk_unter_fest( $po, $pu, $uid ) ) { $s['daten'] = array( 'g_thema' => $po, 'g_unter' => $pu ); $s['ph'] = 'sammeln'; $s['hint'] = 'Oberthema „' . $po . '“ und Unterthema „' . $pu . '“ stehen schon fest. Beginne direkt mit der ersten noch offenen Suchfrage, ohne nach dem Thema zu fragen.'; }
 		$r = mxdk_runde( $uid, $s, '' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 		$all[ $r[1]['id'] ] = $r[1]; mxdk_sichern( $uid, $all ); wp_send_json_success( mxdk_antwort( $all, $r[1]['id'], $r[2] ) );
 	}

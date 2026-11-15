@@ -12,7 +12,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 // Oberthema => Unterthemen (die Oberthemen sind die der Glaubenssatz-Liste, siehe mxbo_glaub_themen)
-function mxgk_karte() {
+function mxgk_karte_fest() {
 	return array(
 		'Geld' => array( 'Geld verdienen', 'Geld ausgeben und genießen', 'Besitz und Reichtum', 'Schulden und Verlust', 'Sparen und Vorsorge', 'Geld und andere Menschen', 'Wert, Preise und Bezahlung', 'Was die Familie über Geld sagte' ),
 		'Beziehung und Liebe' => array( 'Liebenswert sein', 'Nähe und Bindung', 'Verlassenwerden und Verlust', 'Vertrauen in den Partner', 'Körperlichkeit und Sexualität', 'Grenzen in der Beziehung', 'Treue und Eifersucht', 'Alleinsein', 'Rollen in der Partnerschaft' ),
@@ -25,6 +25,25 @@ function mxgk_karte() {
 		'Konflikt und Streit' => array( 'Wut fühlen und zeigen', 'Streit vermeiden', 'Kritik bekommen', 'Recht haben und Nachgeben', 'Verletzt werden und Vergeben', 'Sich durchsetzen', 'Harmonie um jeden Preis', 'Wut und Aggression anderer' ),
 		'Vertrauen' => array( 'Menschen vertrauen', 'Mir selbst vertrauen', 'Dem Leben vertrauen', 'Verraten werden', 'Hilfe annehmen', 'Loslassen und Kontrolle abgeben', 'Meiner Intuition vertrauen', 'Dem Unsichtbaren vertrauen' ),
 	);
+}
+// Die Landkarte einer Person: die feste Liste plus Unterthemen, die die KI im Gespräch ergänzt hat (user_meta mxgk_extra: Oberthema => Namen)
+function mxgk_extras( $uid = 0 ) {
+	if ( ! $uid && function_exists( 'get_current_user_id' ) ) { $uid = (int) get_current_user_id(); }
+	$e = $uid ? get_user_meta( $uid, 'mxgk_extra', true ) : array(); return is_array( $e ) ? $e : array();
+}
+function mxgk_karte( $uid = 0 ) {
+	$k = mxgk_karte_fest(); foreach ( mxgk_extras( $uid ) as $o => $l ) { if ( isset( $k[ $o ] ) && is_array( $l ) ) { foreach ( $l as $u ) { if ( is_string( $u ) && ! in_array( $u, $k[ $o ], true ) ) { $k[ $o ][] = $u; } } } }
+	return $k;
+}
+// Ein neues Unterthema anlegen (von der KI vorgeschlagen). Nur zu einem bekannten Oberthema, kein Doppeltes (auch nicht ähnlich geschrieben), höchstens 6 je Oberthema und 40 insgesamt.
+function mxgk_anlegen( $uid, $o, $u ) {
+	$o = trim( (string) $o ); $u = mb_substr( trim( preg_replace( '/\s+/u', ' ', (string) $u ), " \t\n\"„“'" ), 0, 60 );
+	if ( ! isset( mxgk_karte_fest()[ $o ] ) || mb_strlen( $u ) < 4 ) { return false; }
+	$norm = function ( $t ) { return preg_replace( '/[^\p{L}\p{N}]/u', '', mb_strtolower( (string) $t ) ); }; $nu = $norm( $u );
+	foreach ( mxgk_karte( $uid )[ $o ] as $x ) { if ( $norm( $x ) === $nu ) { return false; } }
+	$e = mxgk_extras( $uid ); $n = 0; foreach ( $e as $l ) { $n += is_array( $l ) ? count( $l ) : 0; }
+	if ( $n >= 40 || count( (array) ( $e[ $o ] ?? array() ) ) >= 6 ) { return false; }
+	$e[ $o ][] = $u; update_user_meta( $uid, 'mxgk_extra', $e ); return true;
 }
 // Die festen Suchfragen: Schlüssel => Name und Beispielfrage (die KI geht sie je Unterthema der Reihe nach durch)
 function mxgk_sonden() {
@@ -48,8 +67,8 @@ function mxgk_e( $t ) { return function_exists( 'esc_html' ) ? esc_html( (string
 function mxgk_a( $t ) { return function_exists( 'esc_attr' ) ? esc_attr( (string) $t ) : htmlspecialchars( (string) $t, ENT_QUOTES, 'UTF-8' ); }
 function mxgk_key( $o, $u ) { return $o . '|' . $u; }
 // Gehört das Paar zur festen Liste? (Ein eigenes Unterthema ist erlaubt, braucht aber ein bekanntes Oberthema)
-function mxgk_ober_ok( $o ) { return isset( mxgk_karte()[ (string) $o ] ); }
-function mxgk_unter_fest( $o, $u ) { return in_array( (string) $u, mxgk_karte()[ (string) $o ] ?? array(), true ); }
+function mxgk_ober_ok( $o ) { return isset( mxgk_karte_fest()[ (string) $o ] ); }
+function mxgk_unter_fest( $o, $u, $uid = 0 ) { return in_array( (string) $u, mxgk_karte( $uid )[ (string) $o ] ?? array(), true ); }
 
 // Stand je Unterthema: 'o' geschätzte offene Sätze (null = noch keine Schätzung), 'aus' ausgeschöpft, 'sd' erledigte Suchfragen (Schlüssel), 'ts' zuletzt
 function mxgk_stand( $uid ) { $s = get_user_meta( $uid, 'mxgk_stand', true ); return is_array( $s ) ? $s : array(); }
@@ -90,13 +109,13 @@ function mxgk_merken( $uid, $d ) {
 
 // Die Liste zum Ausklappen: je Oberthema ein Balken (Durchschnitt seiner Unterthemen), darin je Unterthema Anzahl, Balken und „Hier starten“
 function mxgk_html( $uid ) {
-	$st = mxgk_stand( $uid ); list( $gu, $go ) = mxgk_gefunden( $uid ); $kar = mxgk_karte(); $farben = array( '#a86b00', '#0a7ea4', '#5b34d1', '#c2417a', '#1a7a4a', '#c2570a', '#2a6fc2', '#8a3fb8', '#b8860b', '#0e8a8a' );
+	$st = mxgk_stand( $uid ); list( $gu, $go ) = mxgk_gefunden( $uid ); $kar = mxgk_karte( $uid ); $ext = mxgk_extras( $uid ); $farben = array( '#a86b00', '#0a7ea4', '#5b34d1', '#c2417a', '#1a7a4a', '#c2570a', '#2a6fc2', '#8a3fb8', '#b8860b', '#0e8a8a' );
 	$tot = 0; $sum = 0; $i = 0; $zeilen = ''; $fertig = 0; $nu = 0;
 	foreach ( $kar as $ober => $unter ) {
 		$c = $farben[ $i % count( $farben ) ]; $i++; $ps = 0; $ug = 0; $rows = '';
 		foreach ( $unter as $u ) {
 			$k = mxgk_key( $ober, $u ); $g = (int) ( $gu[ $k ] ?? 0 ); $x = $st[ $k ] ?? array(); $p = mxgk_prozent( $g, $x ); $ps += $p; $ug += $g; $nu++; if ( $p >= 100 ) { $fertig++; }
-			$rows .= '<div class="mxgk-u"><div class="mxgk-ut"><b>' . mxgk_e( $u ) . '</b><small>' . ( $g ? $g . ( 1 === $g ? ' Satz' : ' Sätze' ) : 'noch nichts' ) . ( ! empty( $x['aus'] ) ? ' · ausgeschöpft ✓' : ( isset( $x['o'] ) && null !== $x['o'] && $g ? ' · vermutlich noch ca. ' . (int) $x['o'] . ' offen' : '' ) ) . '</small></div>'
+			$rows .= '<div class="mxgk-u"><div class="mxgk-ut"><b>' . mxgk_e( $u ) . ( in_array( $u, (array) ( $ext[ $ober ] ?? array() ), true ) ? ' <span class="mxgk-n">✚ ergänzt</span>' : '' ) . '</b><small>' . ( $g ? $g . ( 1 === $g ? ' Satz' : ' Sätze' ) : 'noch nichts' ) . ( ! empty( $x['aus'] ) ? ' · ausgeschöpft ✓' : ( isset( $x['o'] ) && null !== $x['o'] && $g ? ' · vermutlich noch ca. ' . (int) $x['o'] . ' offen' : '' ) ) . '</small></div>'
 				. '<i class="mxgk-bar"><b class="' . ( $p >= 100 ? 'f' : '' ) . '" style="width:' . max( 0, min( 100, $p ) ) . '%"></b></i><em>' . $p . ' %</em>'
 				. '<button type="button" data-dl="gstart" data-ober="' . mxgk_a( $ober ) . '" data-unter="' . mxgk_a( $u ) . '">' . ( $g ? 'Weiter' : 'Hier starten' ) . '</button></div>';
 		}
@@ -108,9 +127,9 @@ function mxgk_html( $uid ) {
 		. '<p class="mxgk-h">Der Balken zeigt, wie viel von einem Unterthema schon gefunden ist: gefundene Sätze im Verhältnis zu dem, was die KI noch vermutet. Voll wird er erst, wenn alle Suchfragen durch sind und nichts Neues mehr kommt.</p>' . $zeilen . '</details>';
 }
 function mxgk_css() {
-	return '.mxgk{margin:14px 0 0;border:2px solid #5b34d1;border-radius:16px;background:#fff;overflow:hidden}.mxgk>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px;padding:11px 14px;background:#5b34d1;color:#fff}.mxgk>summary::-webkit-details-marker{display:none}.mxgk>summary b{font-size:16px;color:#fff}.mxgk>summary small{font-size:12.5px;color:#fff;opacity:.92}'
+	return '.mxgk{margin:14px 0 0;border:2px solid #5b34d1;border-radius:16px;background:#fff;overflow:hidden}.mxgk>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px;padding:11px 14px;height:auto;min-height:0;background:#5b34d1;color:#fff}.mxgk summary::-webkit-details-marker{display:none}.mxgk summary::marker{content:""}.mxgk summary::before,.mxgk summary::after{content:none!important;display:none!important}.mxgk-n{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:#fff0dd;color:#8a4a08;font-size:11px;font-weight:800;vertical-align:middle}.mxgk>summary b{font-size:16px;color:#fff}.mxgk>summary small{font-size:12.5px;color:#fff;opacity:.92}'
 		. '.mxgk-h{margin:10px 12px 4px!important;font-size:13.5px;line-height:1.4;color:#4d4a63}'
-		. '.mxgk-o{--c:#5b34d1;margin:10px 12px;border:2px solid var(--c);border-radius:14px;background:#fff;overflow:hidden}.mxgk-o>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:10px;align-items:center;padding:9px 12px;background:var(--c);color:#fff}.mxgk-o>summary::-webkit-details-marker{display:none}'
+		. '.mxgk-o{--c:#5b34d1;margin:10px 12px;border:2px solid var(--c);border-radius:14px;background:#fff;overflow:hidden}.mxgk-o>summary{cursor:pointer;list-style:none;height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:10px;align-items:center;padding:9px 12px;background:var(--c);color:#fff}'
 		. '.mxgk-on{display:flex;flex-direction:column;min-width:0}.mxgk-on b{font-size:15.5px;color:#fff}.mxgk-on small{font-size:12px;color:#fff;opacity:.9}.mxgk-o>summary em{font-style:normal;font-weight:800;font-size:13px;color:#fff;text-align:right}'
 		. '.mxgk-bar{display:block;height:9px;border-radius:99px;background:rgba(0,0,0,.13);overflow:hidden}.mxgk-bar b{display:block;height:100%;border-radius:99px;background:#2fb866}.mxgk-bar b.f{background:#1a9a4a}'
 		. '.mxgk-us{padding:2px 12px 8px}.mxgk-u{display:grid;grid-template-columns:minmax(0,1fr) 80px 40px auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eee9fb}.mxgk-u:first-child{border-top:0}.mxgk-ut{display:flex;flex-direction:column;min-width:0}.mxgk-ut b{font-size:14.5px;color:#14112b;line-height:1.25;overflow-wrap:anywhere}.mxgk-ut small{font-size:12px;color:#5a567a}'
@@ -122,7 +141,7 @@ function mxgk_css() {
 
 // Was die KI von Deep Dive 3 über die Landkarte der Person wissen muss (kurz): ohne Oberthema die Übersicht, mit Oberthema dessen Unterthemen, mit Unterthema sein Stand
 function mxgk_prompt( $uid, $d ) {
-	$kar = mxgk_karte(); $st = mxgk_stand( $uid ); list( $gu, $go ) = mxgk_gefunden( $uid ); $o = trim( (string) ( $d['g_thema'] ?? '' ) ); $u = trim( (string) ( $d['g_unter'] ?? '' ) );
+	$kar = mxgk_karte( $uid ); $st = mxgk_stand( $uid ); list( $gu, $go ) = mxgk_gefunden( $uid ); $o = trim( (string) ( $d['g_thema'] ?? '' ) ); $u = trim( (string) ( $d['g_unter'] ?? '' ) );
 	$zeile = function ( $ob, $un ) use ( $st, $gu ) { $k = mxgk_key( $ob, $un ); $g = (int) ( $gu[ $k ] ?? 0 ); $x = $st[ $k ] ?? array(); return $un . ' (' . $g . ' Sätze' . ( ! empty( $x['aus'] ) ? ', ausgeschöpft' : ( $g || ! empty( $x['sd'] ) ? ', begonnen' . ( isset( $x['o'] ) && null !== $x['o'] ? ', vermutet noch ' . (int) $x['o'] . ' offen' : '' ) : ', noch offen' ) ) . ')'; };
 	$t = "LANDKARTE (feste Unterthemen je Oberthema, mit Stand):\n";
 	if ( '' === $o || ! isset( $kar[ $o ] ) ) {
@@ -132,7 +151,7 @@ function mxgk_prompt( $uid, $d ) {
 	$t .= $o . ': ' . implode( '; ', array_map( function ( $x ) use ( $zeile, $o ) { return $zeile( $o, $x ); }, $kar[ $o ] ) ) . "\n";
 	if ( '' !== $u ) {
 		$k = mxgk_key( $o, $u ); $x = $st[ $k ] ?? array();
-		$t .= 'Dieses Gespräch: Unterthema „' . $u . '“' . ( mxgk_unter_fest( $o, $u ) ? '' : ' (eigenes Unterthema der Person)' ) . '. Schon gefundene Sätze dazu: ' . (int) ( $gu[ $k ] ?? 0 ) . '. Schon durchgegangene Suchfragen aus früheren Gesprächen: ' . ( ! empty( $x['sd'] ) ? $x['sd'] : 'keine' ) . ".\n";
+		$t .= 'Dieses Gespräch: Unterthema „' . $u . '“' . ( mxgk_unter_fest( $o, $u, $uid ) ? '' : ' (eigenes Unterthema der Person)' ) . '. Schon gefundene Sätze dazu: ' . (int) ( $gu[ $k ] ?? 0 ) . '. Schon durchgegangene Suchfragen aus früheren Gesprächen: ' . ( ! empty( $x['sd'] ) ? $x['sd'] : 'keine' ) . ".\n";
 	}
 	return $t;
 }

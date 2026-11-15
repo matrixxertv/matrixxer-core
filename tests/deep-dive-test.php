@@ -161,4 +161,18 @@ pruefe( array( 'p_urangst', 'p_trennung', 'p_beobachter' ) === mxdk_sektionen( 2
 pruefe( false !== strpos( $src, "'pform' === \$do" ) && false !== strpos( $src, 'data-teil="4"' ) && false !== strpos( $src, "'vor' => mxbn_vorschlaege()" ) && false !== strpos( $src, 'function fInit()' ) && false !== strpos( $src, '4 === $dd' ), 'Reiter 4 Formular: Vorschläge, Speichern, direkt anwählbar über ?dd=4' );
 
 
+
+// Neue Unterthemen: die KI darf ergänzen, nur sinnvoll und ohne Doppelte
+$GLOBALS['M'] = array();
+pruefe( mxgk_anlegen( 1, 'Sicherheit', 'Reisen und Unterwegssein' ) && in_array( 'Reisen und Unterwegssein', mxgk_karte( 1 )['Sicherheit'], true ), 'Neues Unterthema: wird angelegt' );
+pruefe( ! mxgk_anlegen( 1, 'Sicherheit', 'reisen und unterwegssein' ) && ! mxgk_anlegen( 1, 'Sicherheit', 'Zuhause und Ort' ) && ! mxgk_anlegen( 1, 'Quatsch', 'Etwas Neues Hier' ) && ! mxgk_anlegen( 1, 'Geld', 'ab' ), 'Neues Unterthema: keine Doppelten, nur bekannte Oberthemen, kein Kürzel' );
+for ( $q = 0; $q < 8; $q++ ) { mxgk_anlegen( 1, 'Familie', 'Zusatzthema Nummer ' . chr( 65 + $q ) . 'x' ); } pruefe( count( mxgk_extras( 1 )['Familie'] ) === 6, 'Neues Unterthema: höchstens 6 je Oberthema' );
+pruefe( false !== strpos( mxgk_html( 1 ), 'Reisen und Unterwegssein' ) && false !== strpos( mxgk_html( 1 ), 'ergänzt' ), 'Neues Unterthema: steht in der Landkarte mit Hinweis' );
+// in einer Runde: die KI legt ein Unterthema an und ordnet einen Satz einem anderen Unterthema zu
+$GLOBALS['M'] = array(); $s = $neu( 3 ); $s['daten'] = array( 'g_thema' => 'Sicherheit', 'g_unter' => 'Zuhause und Ort' ); $s['ph'] = 'sammeln';
+$GLOBALS['KI'] = array( array( 'antwort' => 'Notiert, das legen wir als Unterthema an.', 'phase' => 'sammeln', 'neue_unterthemen' => array( array( 'o' => 'Sicherheit', 'u' => 'Haustiere und Schutz' ) ), 'saetze' => array( array( 't' => 'Mein Hund darf nie allein sein', 'th' => 'Sicherheit', 'u' => 'Haustiere und Schutz' ), array( 't' => 'Ich brauche meine vier Wände', 'th' => 'Sicherheit' ) ) ) );
+$r = mxdk_runde( 1, $s, '' ); list( $gu3 ) = mxgk_gefunden( 1 );
+pruefe( true === $r[0] && in_array( 'Haustiere und Schutz', mxgk_karte( 1 )['Sicherheit'], true ) && 1 === ( $gu3['Sicherheit|Haustiere und Schutz'] ?? 0 ) && 1 === ( $gu3['Sicherheit|Zuhause und Ort'] ?? 0 ), 'Neues Unterthema: KI legt an, Satz kommt ins passende Unterthema' );
+pruefe( false !== strpos( $GLOBALS['KI_SYS'][ count( $GLOBALS['KI_SYS'] ) - 1 ][0], 'neue_unterthemen' ), 'Neues Unterthema: Anleitung steht im Prompt' );
+
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Deep Dive 1 bis 3, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
