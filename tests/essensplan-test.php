@@ -295,6 +295,10 @@ $hl = mxep_woche_html( $sn, $nb + array( 'd' => wp_date( 'Y-m-d' ), 'h' => mxep_
 $ok( false !== strpos( $hl, 'Noch offen: ' ) && false !== strpos( $hl, '<li class="lz"><details><summary>' ) && 1 === preg_match( '/class="mxep-wre" data-id="[a-z0-9_]+" data-k="[a-z0-9]+"/', $hl ) && false !== strpos( $hl, 'Passt zu: ' ) && false !== strpos( $hl, '💊 Supplement' ), 'Lücken-Liste der Woche unvollständig' );
 // Ein Wert nach Berg je Stoff: B12 500 µg, Calcium 1.000 mg, kein DGE-Wert mehr.
 $zm = mxep_ziele( $person( array( 'form' => 'lowcarb' ), array( 'berg' => 1 ) ) )['z']; $ok( 500.0 === $zm['bz']['min'] && ! isset( $zm['bz']['sup'], $zm['bz']['dge'], $zm['bz']['ess'] ) && 1000.0 === $zm['ca']['min'], 'Wert nach Berg stimmt nicht' );
+// Gezielt einplanen (＋ In den Plan): der Stoff steigt bei jedem Schritt, nie sinkt er
+$sg = $person( array( 'form' => 'lowcarb', 'ks' => 50 ), array( 'berg' => 1 ) ); $kg = mxep_woche_kz( $sg ); $sink = 0; $schr = 0;
+foreach ( array( 1, 2, 3 ) as $sd ) { $wg = mxep_woche_plan_bauen( $sg, $sd ); foreach ( array( 'mg' => 'kuerbiskerne', 'ca' => 'pak_choi' ) as $kk => $idg ) { if ( ! isset( $kg[1]['z'][ $kk ], $kg[0][ $idg ] ) ) { continue; } $ig = $kg[1]['z'][ $kk ]['i']; $cg = $wg; for ( $n = 0; $n < 7; $n++ ) { $eg = mxep_woche_einfuegen( $sg, $cg, $idg, $kg, $ig ); if ( ! $eg ) { break; } $schr++; if ( mxep_woche_lage( $sg, $eg[0], $kg )[3][ $ig ] <= mxep_woche_lage( $sg, $cg, $kg )[3][ $ig ] ) { $sink++; } $cg = $eg[0]; } } }
+$ok( 0 === $sink, 'Gezielt einplanen verschlechtert den Stoff (' . $sink . ' von ' . $schr . ' Schritten)' );
 // Höchstens 4 Sachen pro Mahlzeit
 foreach ( array( array( 'f', 'm', 'a', 's' ), array( 'f', 'a' ) ) as $mzt ) { $je = array(); foreach ( mxep_slots( 'lowcarb', $mzt, 1, 1 ) as $sl ) { $je[ $sl[0] ] = ( $je[ $sl[0] ] ?? 0 ) + 1; } $ok( max( $je ) <= 4 && count( $je ) === count( $mzt ), 'Einfache Mahlzeiten haben mehr als 4 Plätze' ); }
 $se = $person( array( 'form' => 'lowcarb' ), array( 'berg' => 1, 'einf' => 1, 'mz' => array( 'f', 'a' ) ) ); $ok( 1 === mxep_pref( $se )['einf'], 'Schalter „einfach“ wird nicht gespeichert' );

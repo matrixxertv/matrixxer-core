@@ -451,8 +451,9 @@ function mxep_woche_passt( $K, $sls, $i, $id ) {
 }
 function mxep_woche_fak( $k ) { $f = mxep_faktoren( $k ); if ( 'p' === $k['r'] && ! in_array( 2, $f ) && ! in_array( $k['e'], array( 'st', 'sc' ), true ) ) { $f[] = 2; } return $f; }
 // Bester Inhalt für einen Platz. $nur = nur dieses Lebensmittel, $ohne = diese nicht. Rückgabe: array( id, Faktor, Gewinn gegenüber jetzt ) oder null
-function mxep_woche_platz( $L, $wp, $d, $i, $nur = '', $ohne = array() ) {
+function mxep_woche_platz( $L, $wp, $d, $i, $nur = '', $ohne = array(), $ki = -1 ) {
 	list( $K, $Z, $tt, $W, $anz, $bs, $gn ) = $L; $sls = $wp['tage'][ $d ]['sl']; $cur = $sls[ $i ]; $nk = count( $W );
+	$alt = ( $ki >= 0 && '' !== $cur[3] && isset( $K[ $cur[3] ] ) ) ? $K[ $cur[3] ]['v'][ $ki ] * $cur[4] : 0.0; // was der Platz bisher vom Stoff liefert
 	$t0 = $tt[ $d ]; $W0 = $W; $a0 = $anz[ $d ]; $b0 = $bs[ $d ]; $g0 = $gn[ $d ];
 	if ( '' !== $cur[3] && isset( $K[ $cur[3] ] ) ) { $k = $K[ $cur[3] ]; for ( $q = 0; $q < $nk; $q++ ) { $y = $k['v'][ $q ] * $cur[4]; $t0[ $q ] -= $y; $W0[ $q ] -= $y; } $a0--; $b0 -= mxep_gruppen_wert( $k ); $g0 -= $k['ja']; }
 	$best = null; $bw = -1e18;
@@ -460,6 +461,7 @@ function mxep_woche_platz( $L, $wp, $d, $i, $nur = '', $ohne = array() ) {
 		if ( ! isset( $K[ $id ] ) || in_array( $id, $ohne, true ) || ! mxep_woche_passt( $K, $sls, $i, $id ) ) { continue; }
 		$k = $K[ $id ];
 		foreach ( mxep_woche_fak( $k ) as $x ) {
+			if ( $ki >= 0 && $k['v'][ $ki ] * $x <= $alt + 1e-9 ) { continue; } // gezielt für einen Stoff: der Ersatz muss mehr davon liefern als das Verdrängte
 			$t = $t0; $Wn = $W0; for ( $q = 0; $q < $nk; $q++ ) { $y = $k['v'][ $q ] * $x; $t[ $q ] += $y; $Wn[ $q ] += $y; }
 			$w = mxep_woche_tag( $t, $Z, $a0 + 1, $b0 + mxep_gruppen_wert( $k ) + mxep_gern( $g0 + $k['ja'] ) ) + mxep_woche_wo( $Wn, $Z );
 			if ( $w > $bw ) { $bw = $w; $best = array( $id, (float) $x ); }
@@ -481,7 +483,7 @@ function mxep_woche_tauschen( $s, $wp, $d, $i ) {
 	return array( $wp, $alt, $r[0] );
 }
 // ＋ Ein Lebensmittel gezielt in die Woche setzen: an den Tag und Platz, an dem es am besten passt. Rückgabe: array( Woche, Tag, Platz, was dort vorher stand ) oder null
-function mxep_woche_einfuegen( $s, $wp, $id, $kz = null ) {
+function mxep_woche_einfuegen( $s, $wp, $id, $kz = null, $ki = -1 ) {
 	$L = mxep_woche_lage( $s, $wp, $kz ); if ( ! isset( $L[0][ $id ] ) ) { return null; } $best = null;
 	if ( 'leber' === $L[0][ $id ]['fam'] ) { $nl = 0; foreach ( (array) $wp['tage'] as $p ) { foreach ( (array) $p['sl'] as $x ) { if ( '' !== $x[3] && isset( $L[0][ $x[3] ] ) && 'leber' === $L[0][ $x[3] ]['fam'] ) { $nl++; } } } if ( $nl >= 2 ) { return null; } } // Leber höchstens 2-mal in der Woche
 	foreach ( (array) $wp['tage'] as $d => $p ) {
@@ -489,7 +491,7 @@ function mxep_woche_einfuegen( $s, $wp, $id, $kz = null ) {
 			if ( $x[3] === $id ) { continue 2; } // steht an diesem Tag schon
 		}
 		foreach ( (array) $p['sl'] as $i => $x ) {
-			$r = mxep_woche_platz( $L, $wp, $d, $i, $id ); if ( ! $r ) { continue; }
+			$r = mxep_woche_platz( $L, $wp, $d, $i, $id, array(), $ki ); if ( ! $r ) { continue; }
 			$g = $r[2] + ( '' === $x[3] ? 0.4 : 0.0 ); // lieber einen freien Platz nehmen als etwas zu verdrängen
 			if ( null === $best || $g > $best[4] ) { $best = array( $d, $i, $r, (string) $x[3], $g ); }
 		}
@@ -1005,7 +1007,7 @@ function mxep_aktion( $op ) {
 		$kz = mxep_woche_kz( $s ); $zi = $kz[1]['z'][ $k ] ?? null; $cur = $wp; $wo = array(); $grenze = false;
 		$quote = function ( $p ) use ( $s, $kz, $zi ) { if ( ! $zi || $zi['min'] <= 0 ) { return 0.0; } $L = mxep_woche_lage( $s, $p, $kz ); return $L[3][ $zi['i'] ] / 7 / $zi['min']; }; $q0 = $quote( $wp );
 		for ( $n = 0; $n < 7; $n++ ) { // so viele Tage wie nötig (höchstens 7), bis der Stoff 75 % erreicht
-			$e = mxep_woche_einfuegen( $s, $cur, $id, $kz ); if ( ! $e ) { break; }
+			$e = mxep_woche_einfuegen( $s, $cur, $id, $kz, $zi ? $zi['i'] : -1 ); if ( ! $e ) { break; }
 			if ( mxep_woche_guete( mxep_woche_lage( $s, $e[0], $kz ) )[2] > mxep_woche_guete( mxep_woche_lage( $s, $cur, $kz ) )[2] ) { $grenze = true; break; } // würde Kalorien, Kohlenhydrate, Eiweiß oder eine Obergrenze reißen
 			$cur = $e[0]; $wo[] = mxep_woche_tagname( $wp, $e[1] ) . ' (' . ( mxep_mahlzeiten()[ (int) $cur['tage'][ $e[1] ]['sl'][ $e[2] ][0] ] ?? '' ) . ( '' !== $e[3] ? ', statt ' . $nm( $e[3] ) : '' ) . ')';
 			if ( ! $zi || $quote( $cur ) >= 0.75 ) { break; }
