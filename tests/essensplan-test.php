@@ -263,7 +263,7 @@ $ok( false === strpos( $hw, 'Rapsöl' ), 'Berg-Woche enthält Rapsöl' );
 $jw = mxep_js_inner(); $ok( false !== strpos( $jw, 'op:b.getAttribute("data-v")==="woche"' ) && false !== strpos( $jw, '.mxep-wneu' ), 'Skript: Umschalter oder Neue Woche fehlen' );
 $ok( substr_count( $hw, 'class="mxep-wx"' ) > 20 && false !== strpos( $hw, 'data-id="' ), 'Wochenansicht: 🚫-Knöpfe an den Lebensmitteln fehlen' );
 $ok( false !== strpos( $hw, 'So liest du die Liste' ) && false !== strpos( $hw, 'drei Viertel' ) && false !== strpos( $hw, 'Dein Beispiel' ), 'Wochenansicht: Erklärung für Einsteiger fehlt' );
-$ok( ( false !== strpos( $hw, 'Mit Essen machbar' ) || false !== strpos( $hw, 'Nur mit Supplement' ) ) && false !== strpos( $hw, 'Aus deiner Liste' ) && false !== strpos( $hw, 'Allgemein am meisten drin' ), 'Wochenansicht: Vorschläge je Lücke fehlen' );
+$ok( ( false !== strpos( $hw, 'Mit Essen machbar' ) || false !== strpos( $hw, 'Nur mit Supplement' ) ) && false !== strpos( $hw, 'Aus deiner Liste' ) && false !== strpos( $hw, 'Es fehlen' ) && false !== strpos( $hw, 'class="chs"' ), 'Wochenansicht: Vorschläge je Lücke fehlen' );
 $ok( false !== strpos( $jw, 'op:"wnein"' ) && false !== strpos( $jw, 'op:"wzurueck"' ), 'Skript: Abwählen oder Rückgängig fehlen' );
 $Kw = mxep_kandidaten( $sw ); $Zw = mxep_ziele( $sw ); $lk = null; foreach ( $Zw['z'] as $k => $z ) { if ( $z['min'] > 0 ) { $lk = $k; break; } }
 list( $eg, $al ) = mxep_luecke_vorschlag( $sw, $Zw, $lk, $Kw ); $ok( count( $eg ) <= 2 && count( $al ) <= 3 && count( $eg ) + count( $al ) > 0, 'Vorschlag: höchstens 2 eigene und 3 allgemeine' );

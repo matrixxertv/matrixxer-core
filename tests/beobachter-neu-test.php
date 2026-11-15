@@ -151,7 +151,7 @@ pruefe( 'Angst, nicht zu genügen' === $ps['angst'] && 'Lob' === $ps['will'] && 
 pruefe( false === mxbn_profil_form( 1, '', array( 'pol' => 'x' ) ) && false === mxbn_profil_form( 1, 'Beobachter', array( 'pol' => 'x' ) ), 'Formular: ohne Aspekt und für den Beobachter wird nichts gespeichert' );
 
 $ar = mxbn_rs_arten(); pruefe( array( 's', 'r', 'b' ) === array_column( $ar, 'k' ) && '' !== $ar[1]['e'] && '' !== $ar[2]['e'], 'Reality Switch: drei Arten mit Erklärung' );
-$src = file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' ); pruefe( false !== strpos( $src, 'Welche Art war es?' ) && false !== strpos( $src, 'ak:art' ) && false !== strpos( $src, "in_array( $ak, array( 'b', 'r' )" ), 'Reality Switch: Art per Dropdown und gespeichert' );
+$src = file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' ); pruefe( false !== strpos( $src, 'Welche Art war es?' ) && false !== strpos( $src, 'ak:art' ) && false !== strpos( $src, 'array( \'b\', \'r\' ), true ) ) { $n[\'ak\']' ), 'Reality Switch: Art per Dropdown und gespeichert' );
 $src2 = file_get_contents( dirname( __DIR__ ) . '/modules/109-jetzt-abend.php' ); pruefe( false !== strpos( $src2, 'Welche Art war es?' ) && false !== strpos( $src2, 'ak:art' ), 'Reality Switch (Was ist gerade?): Art per Dropdown' );
 
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
