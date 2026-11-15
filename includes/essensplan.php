@@ -47,8 +47,9 @@ function mxep_pref( $s ) {
 }
 // „Nach Dr. Berg“ (Healthy Keto): kein Getreide, keine Kartoffeln, kein Mais, keine Hülsenfrüchte (Hummus bleibt), kein Rapsöl, Obst nur Beeren.
 // Dazu viel Gemüse (siehe mxep_kandidaten) und kein Snack (der Schalter nimmt den Snack aus den Mahlzeiten). Die Kohlenhydrat-Grenze kommt weiter aus der Ernährungsform.
+// Nach Berg nicht: Getreide, Kartoffeln, Hülsenfrüchte, Soja (auch Tofu, Tempeh, Edamame), Mais, Rapsöl, Obst außer Beeren
 function mxep_berg_passt( $id, $m ) {
-	if ( in_array( mxep_gruppe( $m ), array( 'gt', 'ka', 'hu' ), true ) || in_array( $id, array( 'mais', 'rapsoel' ), true ) ) { return false; }
+	if ( in_array( mxep_gruppe( $m ), array( 'gt', 'ka', 'hu', 'so' ), true ) || in_array( $id, array( 'mais', 'rapsoel', 'edamame', 'tofu', 'tempeh' ), true ) ) { return false; }
 	return ! ( 'o' === $m['r'] && 'beere' !== $m['fam'] );
 }
 // Gibt es in dieser Gruppe überhaupt noch etwas, wenn man abzieht, was jemand nicht isst? (Sonst wäre „gern mehr“ dafür sinnlos.)
@@ -69,7 +70,7 @@ function mxep_ziele( $s ) {
 		if ( $min <= 0 ) { continue; }
 		$z[ $k ] = array( 'n' => $st[ $k ][0], 'u' => $st[ $k ][1], 'min' => $min, 'opt' => 0.0, 'max' => isset( $gr[ $k ] ) && null !== $gr[ $k ][1] ? (float) $gr[ $k ][1] : 0.0, 'b' => $st[ $k ][3], 'i' => $pos[ $k ] );
 	}
-	return array( 'z' => $z, 'en' => (float) $bw['w']['en'], 'pr' => (float) $bw['w']['pr'], 'pro' => (float) $bw['pro'], 'kh' => (float) $bw['w']['kh'], 'zk' => (float) $bw['w']['zk'], 'ft' => (float) $bw['w']['ft'], 'form' => $bw['form'], 'ks' => (int) mxlm_bd( $s )['ks'], 'prm' => 1.1 * (float) $bw['pro'] * ( 1 + (int) mxlm_bd( $s )['ks'] / 100 ) );
+	return array( 'z' => $z, 'en' => (float) $bw['w']['en'], 'pr' => (float) $bw['w']['pr'], 'pro' => (float) $bw['pro'], 'kh' => (float) $bw['w']['kh'], 'zk' => (float) $bw['w']['zk'], 'ft' => (float) $bw['w']['ft'], 'form' => $bw['form'], 'ks' => (int) mxlm_bd( $s )['ks'], 'prm' => (float) $bw['pro'] * array( 1.1, 1.0, 1.1 * ( 1 + (int) mxlm_bd( $s )['ks'] / 100 ) )[ (int) mxlm_bd( $s )['eh'] ] ); // Eiweiß höchstens: Optimum +10 % (Standard), genau das Optimum, oder wächst mit dem Kalorien-Spielraum
 }
 
 // Alle Lebensmittel, die für diese Person in Frage kommen, mit den Nährwerten ihrer üblichen Portion
@@ -311,7 +312,7 @@ function mxep_woche_tag( $t, $Z, $anz, $bonus ) {
 	$r = $t[0] / $Z['en']; $hi = max( 1.04, 1 + $Z['ks'] / 100 );
 	if ( $r < 0.97 ) { $w -= 40 * ( 0.97 - $r ); } elseif ( $r > $hi ) { $w -= 40 * ( $r - $hi ); } elseif ( $r > 1.04 ) { $w -= 0.08 * ( $r - 1.04 ); }
 	if ( $t[ $n ] > $Z['kh'] ) { $w -= 2 + 50 * ( $t[ $n ] - $Z['kh'] ) / max( 20.0, $Z['kh'] ); }
-	if ( $t[1] < $Z['pr'] ) { $w -= 25 * ( 1 - $t[1] / $Z['pr'] ); } elseif ( $t[1] > $Z['prm'] ) { $w -= 25 * ( $t[1] / $Z['prm'] - 1 ); } // Eiweiß-Deckel wächst mit dem Kalorien-Spielraum, sonst könnten die zusätzlichen Kalorien nur aus Fett kommen
+	if ( $t[1] < $Z['pr'] ) { $w -= 25 * ( 1 - $t[1] / $Z['pr'] ); } elseif ( $t[1] > $Z['prm'] ) { $w -= 25 * ( $t[1] / $Z['prm'] - 1 ); } // Eiweiß-Deckel laut „Eiweiß höchstens“, sonst könnten die zusätzlichen Kalorien nur aus Fett kommen
 	if ( $Z['zk'] > 0 && $t[5] > $Z['zk'] ) { $w -= 1.5 * min( 2.0, $t[5] / $Z['zk'] - 1 ); }
 	return $w;
 }
@@ -809,7 +810,7 @@ function mxep_pref_html( $s ) {
 	$of = ''; $sel = $pf['berg'] && 'lowcarb' === $bd['form'] ? 'berg' : $bd['form']; $fl = array(); foreach ( mxlm_formen() as $k => $l ) { $fl[ $k ] = $l; if ( 'lowcarb' === $k ) { $fl['berg'] = 'Nach Dr. Eric Berg'; } }
 	foreach ( $fl as $k => $l ) { $of .= '<option value="' . esc_attr( $k ) . '"' . ( $k === $sel ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 	$e = '<div class="mxes-bf"><label class="b"><span>Ernährungsform</span><select class="mxes-bo">' . $of . '</select></label></div>'
-		. '<p class="mxep-bgx"' . ( $pf['berg'] ? '' : ' hidden' ) . '><b>Nach Dr. Eric Berg:</b> Low Carb, kein Getreide, keine Kartoffeln, keine Hülsenfrüchte, kein Rapsöl, Obst nur Beeren, viel Gemüse, kein Snack.</p><div class="mxep-bg" hidden><button type="button" aria-pressed="' . ( $pf['berg'] ? 'true' : 'false' ) . '"' . ( $pf['berg'] ? ' class="on"' : '' ) . '>Nach Dr. Eric Berg</button></div>'
+		. '<p class="mxep-bgx"' . ( $pf['berg'] ? '' : ' hidden' ) . '><b>Nach Dr. Eric Berg:</b> Low Carb, kein Getreide, keine Kartoffeln, keine Hülsenfrüchte, kein Soja (auch kein Tofu), kein Rapsöl, Obst nur Beeren, viel Gemüse, kein Snack.</p><div class="mxep-bg" hidden><button type="button" aria-pressed="' . ( $pf['berg'] ? 'true' : 'false' ) . '"' . ( $pf['berg'] ? ' class="on"' : '' ) . '>Nach Dr. Eric Berg</button></div>'
 		. '<p class="mxep-pt">Einfach essen</p><div class="mxep-bg mxep-eb"><button type="button" aria-pressed="' . ( $pf['eine'] ? 'true' : 'false' ) . '"' . ( $pf['eine'] ? ' class="on"' : '' ) . '>Pro Mahlzeit nur eine Eiweißquelle</button><small>Zum Beispiel abends nur eine Fleischsorte statt mehrerer.</small></div>'
 		. '<div class="mxep-bg mxep-ef" style="margin-top:8px"><button type="button" aria-pressed="' . ( $pf['einf'] ? 'true' : 'false' ) . '"' . ( $pf['einf'] ? ' class="on"' : '' ) . '>Höchstens 4 Sachen pro Mahlzeit</button><small>Wenige Lebensmittel, dafür größere Portionen.</small></div>'
 		. '<p class="mxep-pt">Meine Mahlzeiten</p><div class="mxep-mz">';

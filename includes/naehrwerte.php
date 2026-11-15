@@ -65,7 +65,7 @@ function mxlm_bd( $s ) {
 	$alter = (int) ( $b['alter'] ?? 0 ); $kg = round( (float) ( $b['kg'] ?? 0 ), 1 ); $cm = (int) ( $b['cm'] ?? 0 );
 	$o = array( 'g' => in_array( $g, array( 'w', 'm' ), true ) ? $g : '', 'alter' => $alter >= 14 && $alter <= 110 ? $alter : 0, 'kg' => $kg >= 30 && $kg <= 300 ? $kg : 0, 'cm' => $cm >= 120 && $cm <= 230 ? $cm : 0,
 		'akt' => isset( mxlm_aktiv()[ $a ] ) ? $a : 2, 'form' => isset( mxlm_formen()[ $f ] ) ? ( ! empty( $s['ep']['berg'] ) && in_array( $f, array( 'normal', 'mediterran' ), true ) ? 'lowcarb' : $f ) : ( ! empty( $s['ep']['berg'] ) ? 'lowcarb' : 'normal' ), // „Nach Dr. Eric Berg“ rechnet mit Low Carb
-		'pf' => 'sw' === (string) ( $b['pf'] ?? '' ) ? 'sw' : '', 'zl' => in_array( (string) ( $b['zl'] ?? '' ), array( 'ab', 'auf' ), true ) ? (string) $b['zl'] : '', 'wj' => ! empty( $b['wj'] ) ? 1 : 0, 'ks' => in_array( (int) ( $b['ks'] ?? 50 ), array( 0, 10, 20, 30, 50 ), true ) ? (int) ( $b['ks'] ?? 50 ) : 50,
+		'pf' => 'sw' === (string) ( $b['pf'] ?? '' ) ? 'sw' : '', 'zl' => in_array( (string) ( $b['zl'] ?? '' ), array( 'ab', 'auf' ), true ) ? (string) $b['zl'] : '', 'wj' => ! empty( $b['wj'] ) ? 1 : 0, 'eh' => in_array( (int) ( $b['eh'] ?? 0 ), array( 0, 1, 2 ), true ) ? (int) ( $b['eh'] ?? 0 ) : 0, 'ks' => in_array( (int) ( $b['ks'] ?? 50 ), array( 0, 10, 20, 30, 50 ), true ) ? (int) ( $b['ks'] ?? 50 ) : 50,
 		'pk' => round( (float) ( $b['pk'] ?? 0 ), 1 ) >= 0.8 && round( (float) ( $b['pk'] ?? 0 ), 1 ) <= 3.0 ? round( (float) $b['pk'], 1 ) : 0 );
 	foreach ( array_keys( mxlm_alltag() ) as $k ) { $o[ $k ] = max( 0, min( 2, (int) ( $b[ $k ] ?? 0 ) ) ); }
 	return $o;
