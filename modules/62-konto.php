@@ -32,6 +32,7 @@ add_filter( 'body_class', function ( $c ) {
 function mxkonto_vorname( $uid ) {
 	$u = get_userdata( $uid );
 	if ( ! $u ) { return ''; }
+	if ( function_exists( 'mxco_anzeige' ) && '' !== mxco_anzeige( $uid ) ) { return mxco_anzeige( $uid ); }
 	$n = trim( (string) $u->first_name );
 	if ( '' === $n ) { $p = preg_split( '/\s+/', trim( (string) $u->display_name ) ); $n = $p ? (string) $p[0] : ''; }
 	return false === strpos( $n, '@' ) ? $n : '';

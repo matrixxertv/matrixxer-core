@@ -8,7 +8,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function mxwm_text( $u ) {
-	$v = trim( (string) $u->first_name ); if ( '' === $v ) { $v = trim( (string) $u->display_name ); } if ( '' === $v ) { $v = 'du'; }
+	$v = function_exists( 'mxco_anzeige' ) ? mxco_anzeige( $u->ID ) : ''; if ( '' === $v ) { $v = trim( (string) $u->first_name ); } if ( '' === $v ) { $v = trim( (string) $u->display_name ); } if ( '' === $v ) { $v = 'du'; }
 	$t = "Hallo " . $v . ",\n\nschön, dass du da bist! Dein kostenloses Konto bei Matrixxer ist angelegt.\n\n"
 		. "So meldest du dich an:\n"
 		. "E-Mail-Adresse: " . $u->user_email . "\n"

@@ -38,6 +38,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-15' => array(
+			array( 'neu', '<b>Anzeigename</b>: Unter Einstellungen → Konto legst du fest, wie du in Community, Austausch, App und Mails heißt, zum Beispiel nur mit dem Vornamen.' ),
 			array( 'neu', '<b>Essensplan für die Woche</b>: Mit 🔄 tauschst du ein Lebensmittel nur an einem Tag gegen einen neuen Vorschlag. Unter „Noch offen“ siehst du je Stoff, welche Lebensmittel helfen und zu welcher Mahlzeit sie passen, und setzt sie mit „＋ In den Plan“ gezielt ein. Neu in Mein Bedarf: „Höchstens 4 Sachen pro Mahlzeit“. Wo das Minimum nach Dr. Berg mit deinen Lebensmitteln nicht erreichbar ist, zählt fürs Essen der offizielle Wert.' ),
 			array( 'neu', '<b>Mein Bedarf</b>: Der Reiter in Ernährung ist jetzt kurz und klar: sechs Zeilen zum Aufklappen, alles speichert von selbst. Neu sind Fragen zu Krafttraining, Stress, Schlaf, Schwitzen, Sonne, Kaffee und Alkohol. Deine Antworten passen dein Minimum einzelner Stoffe an (orientiert nach Dr. Berg).' ),
 			array( 'neu', '<b>Deep Dive 3: Landkarte aller Glaubenssätze</b>: Zu jedem Oberthema gibt es eine feste Liste von Unterthemen (zum Beispiel bei Sicherheit: Finanzen, Körper, Beziehung, Zuhause). Ein Gespräch nimmt sich ein Unterthema vor und geht feste Suchfragen durch, bis wirklich nichts Neues mehr kommt. Das ist keine Therapie, sondern eine Spurensuche. Unten klappst du die Landkarte aus und siehst pro Unterthema einen Fortschrittsbalken: gefundene Sätze im Verhältnis zu dem, was noch vermutet wird.' ),

@@ -142,9 +142,12 @@ function mxco_wochen_zaehler() {
 }
 function mxco_kann_weiter( $s, $uid = 0 ) { return mxco_vorschlag( $s, $uid ); }
 function mxco_datum( $ts ) { return date_i18n( 'j. F', $ts ); }
+// Anzeigename, den das Mitglied selbst unter Einstellungen → Konto gewählt hat (leer = nicht gesetzt)
+function mxco_anzeige( $uid ) { $n = trim( (string) get_user_meta( (int) $uid, 'mx_anzeigename', true ) ); return '' !== $n && false === strpos( $n, '@' ) ? mb_substr( $n, 0, 30 ) : ''; }
 function mxco_name( $uid ) {
 	$u = get_userdata( $uid );
 	if ( ! $u ) { return 'Mitglied'; }
+	$an = mxco_anzeige( $uid ); if ( '' !== $an ) { return $an; }
 	$n = trim( (string) $u->first_name );
 	if ( '' === $n ) { $parts = preg_split( '/\s+/', trim( (string) $u->display_name ) ); $n = $parts ? (string) $parts[0] : ''; }
 	return '' !== $n && false === strpos( $n, '@' ) ? $n : 'Mitglied';
@@ -871,6 +874,7 @@ function mxzt_ok( $z ) { if ( '' === (string) $z || ! preg_match( '#^[A-Za-z_]+(
 // Vorname der Person (leer, wenn keiner bekannt ist oder nur eine E-Mail-Adresse vorliegt)
 function mxzt_name( $uid = 0 ) {
 	$u = get_userdata( (int) ( $uid ?: get_current_user_id() ) ); if ( ! $u ) { return ''; }
+	if ( function_exists( 'mxco_anzeige' ) && '' !== mxco_anzeige( $u->ID ) ) { return mxco_anzeige( $u->ID ); }
 	$n = trim( (string) get_user_meta( $u->ID, 'first_name', true ) ); if ( '' === $n ) { $n = trim( (string) strtok( (string) $u->display_name, ' ' ) ); }
 	return ( '' === $n || false !== strpos( $n, '@' ) ) ? '' : mb_substr( $n, 0, 30 );
 }

@@ -212,10 +212,22 @@ function mxse_logbuch() {
 	return $h;
 }
 
+// Anzeigename: so heißt das Mitglied in Community, Austausch, App und Mails (der Name im Konto bleibt unverändert)
+add_action( 'admin_post_mxse_name', function () {
+	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxse_name' );
+	$uid = get_current_user_id(); $n = trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( wp_unslash( (string) ( $_POST['anzeige'] ?? '' ) ) ) ) ); $n = mb_substr( str_replace( '@', '', $n ), 0, 30 );
+	if ( '' === $n ) { delete_user_meta( $uid, 'mx_anzeigename' ); } else { update_user_meta( $uid, 'mx_anzeigename', $n ); }
+	if ( '' !== $n ) { wp_update_user( array( 'ID' => $uid, 'display_name' => $n ) ); } // überall, wo WordPress den Anzeigenamen nutzt
+	wp_safe_redirect( mxse_url( array( 'k' => 'konto', 'gespeichert' => 1 ) ) ); exit;
+} );
 function mxse_konto() {
 	$k = function_exists( 'mxa_konto_url' ) ? mxa_konto_url() : home_url( '/mein-konto/' );
 	$ed = function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'edit-account' ) : $k;
-	return '<div class="mxk-card"><p class="mxk-small" style="margin-top:0">Name, E-Mail-Adresse und Passwort änderst du in deinem Konto.</p><div class="mxse-b">'
+	$uid = get_current_user_id(); $an = function_exists( 'mxco_anzeige' ) ? mxco_anzeige( $uid ) : '';
+	$nm = '<div class="mxk-card"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_name">' . wp_nonce_field( 'mxse_name', '_wpnonce', true, false )
+		. '<p style="margin:0 0 6px"><b>👋 Wie sollen wir dich nennen?</b></p><p class="mxk-small" style="margin:0 0 8px">So erscheinst du in der Community, im Austausch, in der App und in den Mails, zum Beispiel nur mit dem Vornamen. Leer lassen = dein Vorname aus dem Konto.</p>'
+		. '<input type="text" name="anzeige" maxlength="30" value="' . esc_attr( $an ) . '" placeholder="' . esc_attr( function_exists( 'mxco_name' ) ? mxco_name( $uid ) : '' ) . '" style="width:100%;box-sizing:border-box;margin:0 0 8px"><button class="mxk-btn">Speichern</button></form></div>';
+	return $nm . '<div class="mxk-card"><p class="mxk-small" style="margin-top:0">E-Mail-Adresse und Passwort änderst du in deinem Konto.</p><div class="mxse-b">'
 		. '<a class="mxk-btn" href="' . esc_url( $ed ) . '">Name und E-Mail ändern</a>'
 		. '<a class="mxk-btn mxk-btn2" href="' . esc_url( $ed ) . '#password_current">Passwort ändern</a>'
 		. '<a class="mxk-btn mxk-btn2" href="' . esc_url( $k ) . '">Mein Konto</a>'
@@ -247,7 +259,7 @@ function mxse_html( $uid ) {
 			array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Teilen & Privatsphäre', 's' => 'BaseCamp, Buddy, Alma, Luna', 'h' => mxse_teilen( $uid ) ),
 			( function_exists( 'mxan_ok' ) && mxan_ok() ? array( 'k' => 'analyse', 'i' => '🧠', 't' => 'KI-Analyse', 's' => 'Was die KI lesen darf', 'h' => mxan_einst_html( $uid ) ) : null ),
 			( function_exists( 'mxlb_ok' ) && mxlb_ok() ? array( 'k' => 'lebensbild', 'i' => '🔗', 't' => 'Lebensbild', 's' => 'Was Deep Dive und Traumdeutung sehen', 'h' => mxlb_einst_html( $uid ) ) : null ),
-			array( 'k' => 'konto', 'i' => '👤', 't' => 'Konto', 's' => 'Name, E-Mail, Passwort', 'h' => mxse_konto() ),
+			array( 'k' => 'konto', 'i' => '👤', 't' => 'Konto', 's' => 'Anzeigename, E-Mail, Passwort', 'h' => mxse_konto() ),
 		) ),
 		$g( 'Dein Tag', 'tag', array(
 			( function_exists( 'mxht_einst_html' ) ? array( 'k' => 'heute', 'i' => '✅', 't' => 'Heute für dich', 's' => 'Was in deiner Liste steht', 'h' => mxht_einst_html( $uid ) ) : null ),
