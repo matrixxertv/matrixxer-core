@@ -81,6 +81,7 @@ function mxbn_bild() {
 		array( 'Erkennen', 'Der Schlüssel: selbst erkennen, woher die Angst kommt. Dafür ist die Selbstbeobachtung da.' ),
 		array( 'Beobachter', 'Er sieht alle Aspekte, ohne einer zu sein. Mit ihm entscheidest du frei.' ),
 		array( 'Freiheit', 'Hinter Angst und Beobachter liegt die Freiheit. Dorthin führt dieser Weg.' ),
+		array( 'Der Weg', 'Aspekte erkennen, Gegensätze harmonisieren, Aspekte zusammenführen und integrieren. So übernimmst du im Beobachter die Kontrolle und holst dir die Herrschaft über dich und deine Realität zurück.' ),
 	);
 }
 // Angst, Zweck, Gegenpol und dessen Zweck je Aspekt, für die Kachel „Die zwei Seiten“ im Reiter Jetzt (nur Aspekte mit Angaben)

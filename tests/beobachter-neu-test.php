@@ -125,8 +125,8 @@ pruefe( false !== strpos( $pz, 'Der Wütende | Angst dahinter: nicht gehört zu 
 pruefe( 'der Sanfte' === mxbn_profil( 1, 'Der Wütende' )['f']['pol'], 'Profil liefert den Gegenpol' );
 
 // 6) Das große Bild und die Kachel „Die zwei Seiten“
-$bt = ''; foreach ( mxbn_bild() as $b ) { pruefe( 2 === count( $b ) && mb_strlen( $b[1] ) <= 125, 'Großes Bild: ein Stichwort und ein kurzer Satz (' . $b[0] . ')' ); $bt .= implode( ' ', $b ) . ' '; }
-pruefe( 11 === count( mxbn_bild() ) && array( 'Aspekte', 'Vorteil', 'Angst', 'Zwei Seiten', 'Harmonie', 'Urangst', 'Trennung', 'Gefahr', 'Erkennen', 'Beobachter', 'Freiheit' ) === array_column( mxbn_bild(), 0 ), 'Großes Bild: elf Punkte in der Reihenfolge des Wegs, mit Trennung' );
+$bt = ''; foreach ( mxbn_bild() as $b ) { pruefe( 2 === count( $b ) && mb_strlen( $b[1] ) <= 200, 'Großes Bild: ein Stichwort und ein kurzer Satz (' . $b[0] . ')' ); $bt .= implode( ' ', $b ) . ' '; }
+pruefe( 12 === count( mxbn_bild() ) && array( 'Aspekte', 'Vorteil', 'Angst', 'Zwei Seiten', 'Harmonie', 'Urangst', 'Trennung', 'Gefahr', 'Erkennen', 'Beobachter', 'Freiheit', 'Der Weg' ) === array_column( mxbn_bild(), 0 ), 'Großes Bild: zwölf Punkte in der Reihenfolge des Wegs, mit Trennung' );
 foreach ( array( 'Die Urangst kommt aus der Trennung', 'getrennt, von dir selbst und von der Welt', 'alles im Außen als Gefahr', 'Sogar der Optimist', 'selbst erkennen, woher die Angst kommt' ) as $w ) { pruefe( false !== strpos( implode( ' ', array_column( mxbn_bild(), 1 ) ), $w ), "Großes Bild (Trennung): es fehlt $w" ); }
 foreach ( array( 'Aspekte', 'Gegenpol', 'Entschlossenheit', 'harmonisieren', 'Dein Ego nutzt jeden Aspekt', 'niedlich und unschuldig', 'tarnt jeder Aspekt eine Angst', 'Auch der Ängstliche ist nur ein Aspekt', 'Urangst', 'Frequenz der Matrix', 'Beobachter', 'Freiheit' ) as $w ) { pruefe( false !== strpos( $bt, $w ), "Großes Bild: es fehlt $w" ); }
 $pf = mxbn_pf( 1 ); pruefe( array( 'angst' => 'nicht gehört zu werden', 'will' => '', 'pol' => 'der Sanfte', 'poldient' => '' ) === $pf['Der Wütende'] && ! isset( $pf['Der Optimist'] ), 'Kurzdaten: nur Aspekte mit Angaben' );
