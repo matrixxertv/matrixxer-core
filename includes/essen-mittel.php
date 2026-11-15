@@ -126,7 +126,7 @@ function mxes_anp_html( $b ) {
 	if ( empty( $b['anp'] ) ) { return ''; }
 	$st = mxlm_stoffe(); $t = array(); $z = function ( $v ) { return rtrim( rtrim( number_format( (float) $v, 1, ',', '.' ), '0' ), ',' ); };
 	foreach ( $b['anp'] as $k => $v ) { $t[] = esc_html( $st[ $k ][0] . ' ' . $z( $v[0] ) . ' → ' . $z( $v[1] ) . ' ' . $st[ $k ][1] ); }
-	return '<p class="mxk-small"><b>Dein Minimum, angepasst an deinen Alltag:</b> ' . implode( ', ', $t ) . '.</p>';
+	return '<p class="mxk-small"><b>Dein Wert, angepasst an deinen Alltag:</b> ' . implode( ', ', $t ) . '.</p>';
 }
 // Reiter „Mein Bedarf“: Tagesziel oben, darunter Zeilen zum Aufklappen. Speichert von selbst.
 function mxes_ich_html( $s ) {

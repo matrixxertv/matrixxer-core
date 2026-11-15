@@ -91,16 +91,3 @@ function mxep_gruppe( $m ) {
 	if ( 'm' === $m['her'] && 'f' !== $m['r'] ) { return 'mi'; }
 	return array( 'k' => 'gt', 'g' => 'ge', 'o' => 'ob', 'n' => 'nu' )[ $m['r'] ] ?? '';
 }
-
-/**
- * Offizielle Referenzwerte für Erwachsene: DGE/ÖGE-Referenzwerte für die Nährstoffzufuhr, 3. Auflage 2025 (Stand September 2025, 25 bis unter 65 Jahre).
- * Bei Spannen gilt das untere Ende, bei Zink die mittlere Phytatzufuhr. Omega-3 (EPA und DHA): Wert der EFSA, die DGE nennt dafür keinen eigenen.
- * Eintrag: Schlüssel => array( Männer, Frauen ). Eisen bei Frauen: 16 mg mit Menstruation, 14 mg danach (siehe mxep_dge).
- */
-function mxep_dge_tabelle() {
-	return array(
-		'bs' => array( 30, 30 ), 'va' => array( 850, 700 ), 'b1' => array( 1.2, 1.0 ), 'b2' => array( 1.4, 1.1 ), 'b3' => array( 15, 12 ), 'b5' => array( 5, 5 ), 'b6' => array( 1.6, 1.4 ), 'fo' => array( 300, 300 ), 'bz' => array( 4, 4 ),
-		'vc' => array( 110, 95 ), 'vd' => array( 20, 20 ), 've' => array( 8, 8 ), 'vk' => array( 70, 60 ), 'bi' => array( 40, 40 ), 'ca' => array( 1000, 1000 ), 'mg' => array( 350, 300 ), 'kl' => array( 4000, 4000 ), 'ph' => array( 550, 550 ),
-		'fe' => array( 11, 16 ), 'zn' => array( 14, 8 ), 'cu' => array( 1.0, 1.0 ), 'mn' => array( 2.0, 2.0 ), 'se' => array( 70, 60 ), 'jo' => array( 150, 150 ), 'cr' => array( 30, 30 ), 'mo' => array( 50, 50 ), 'om' => array( 250, 250 ),
-	);
-}

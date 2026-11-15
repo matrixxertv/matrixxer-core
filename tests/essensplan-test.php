@@ -62,14 +62,14 @@ foreach ( array_keys( mxlm_formen() ) as $form ) {
 			if ( 'vegetarisch' === $form ) { $ok( false === strpbrk( $m['her'], 'fi' ), "$nm: $id ist nicht vegetarisch" ); }
 			if ( 'carnivore' === $form ) { $ok( '' !== $m['her'], "$nm: $id ist pflanzlich" ); }
 		}
-		if ( in_array( $form, array( 'normal', 'lowcarb' ), true ) ) { $o = 0; $nn = 0; foreach ( $Z['z'] as $k => $z ) { if ( $z['dge'] > 0 ) { $nn++; if ( $t[ $k ] >= 0.995 * $z['dge'] ) { $o++; } } } $ok( $o >= $nn - 3, "$nm: offizielle Werte nur $o von $nn gedeckt" ); }
+		if ( in_array( $form, array( 'normal', 'lowcarb' ), true ) ) { $o = 0; $nn = 0; foreach ( $Z['z'] as $k => $z ) { $nn++; if ( $t[ $k ] >= 0.995 * $z['min'] ) { $o++; } } $ok( $o >= $nn - 8, "$nm: Werte nach Berg nur $o von $nn gedeckt" ); }
 	}
 }
 $s = $person( array( 'form' => 'normal' ) ); $ok( $ids( mxep_bauen( $s, 5 ) ) === $ids( mxep_bauen( $s, 5 ) ) && $ids( mxep_bauen( $s, 5 ) ) !== $ids( mxep_bauen( $s, 6 ) ), 'Gleiche Zahl muss denselben Plan geben, eine andere einen anderen' );
 // Eigener Bedarf: kleine Person, wenig Kalorien
 $s = $person( array( 'g' => 'w', 'alter' => 43, 'kg' => 48, 'cm' => 160, 'akt' => 2, 'form' => 'lowcarb' ) ); $Z = mxep_ziele( $s ); $t = mxep_summe( mxep_bauen( $s, 9 ) );
 $ok( $Z['en'] < 1700 && abs( $t['en'] - $Z['en'] ) <= 0.09 * $Z['en'] && $t['khn'] <= 51.5, 'Plan für kleine Person passt nicht (' . round( $t['en'] ) . ' kcal)' );
-$ok( 16.0 === mxep_dge( mxlm_bd( $s ) )['fe'] && 14.0 === mxep_dge( mxlm_bd( array( 'bd' => array( 'g' => 'w', 'alter' => 55 ) ) ) )['fe'] && 11.0 === mxep_dge( mxlm_bd( array( 'bd' => array( 'g' => 'm' ) ) ) )['fe'] && 850.0 === mxep_dge( mxlm_bd( array() ) )['va'], 'Offizielle Werte je Person stimmen nicht' );
+$ok( 15.0 === mxep_ziele( $s )['z']['fe']['min'] && 500.0 === mxep_ziele( $s )['z']['bz']['min'] && 200.0 === mxep_ziele( $s )['z']['vc']['min'] && 4700.0 === mxep_ziele( $s )['z']['kl']['min'] && ! isset( mxep_ziele( $s )['z']['fe']['dge'] ), 'Werte nach Berg je Person stimmen nicht' );
 $ok( ! isset( mxep_ziele( $s )['z']['na'] ) && isset( mxep_ziele( $s )['z']['bz'] ) && ! isset( mxep_ziele( $person( array( 'form' => 'carnivore' ) ) )['z']['bs'] ), 'Natrium zählt nicht mit, Ballaststoffe bei Carnivore nicht' );
 
 // 3. Allergien und Vorlieben
@@ -194,9 +194,9 @@ $s = mxtb_set(); $s['an'] = array_values( array_unique( array_merge( (array) $s[
 $d = wp_date( 'Y-m-d' ); update_user_meta( 1, 'mxtb_e', array( $d => array( 'st' => 0, 'en' => 0, 'tx' => '', 'ts' => 1, 'f' => array( 'mi_z' => array( 'frueh' => array( 'B-Komplex' ) ) ) ) ) ); mxtb_cache_leer( 1 );
 $r = $call( array( 'op' => 'zeigen' ) ); $h = $r['data']['html'] ?? ''; $p1 = get_user_meta( 1, 'mxep_plan', true );
 $ok( ! empty( $r['success'] ) && is_array( $p1 ) && $d === $p1['d'] && count( $ids( $p1 ) ) >= 6, 'Plan wird nicht angelegt' );
-$ok( false !== strpos( $h, 'Dein Essensplan' ) && false !== strpos( $h, 'class="mxep-neu"' ) && false !== strpos( $h, 'class="mxep-ua"' ) && substr_count( $h, 'class="mxep-t"' ) === count( $ids( $p1 ) ) && false !== strpos( $h, 'Minimum nach Berg' ) && false !== strpos( $h, 'Offizielle Werte (DGE)' ), 'Anzeige unvollständig' );
-$ok( false !== strpos( $h, 'Das schafft Essen allein nicht' ) && false !== strpos( $h, 'mit deinen Supplementen von heute' ) && false !== strpos( $h, 'zählt der offizielle Wert' ), 'Lücken und Supplemente fehlen in der Anzeige' );
-$ok( false === strpos( $h, 'Natrium</' ) && 27 === substr_count( $h, 'title="Offizieller Wert (DGE)"' ), 'Deckung zeigt nicht genau die 27 Stoffe' );
+$ok( false !== strpos( $h, 'Dein Essensplan' ) && false !== strpos( $h, 'class="mxep-neu"' ) && false !== strpos( $h, 'class="mxep-ua"' ) && substr_count( $h, 'class="mxep-t"' ) === count( $ids( $p1 ) ) && false !== strpos( $h, 'Wert nach Berg erreicht' ) && false === strpos( $h, 'DGE' ), 'Anzeige unvollständig' );
+$ok( false !== strpos( $h, 'Das schafft Essen allein nicht' ) && false !== strpos( $h, 'mit deinen Supplementen von heute' ) && false === strpos( $h, 'offizielle' ), 'Lücken und Supplemente fehlen in der Anzeige' );
+$ok( false === strpos( $h, 'Natrium</' ) && 27 === preg_match_all( '#<li><span>[^<]*<small>[^<]*</small></span><i><b#', $h ), 'Deckung zeigt nicht genau die 27 Stoffe' );
 preg_match_all( '/<li data-i="(\d+)" data-k="(\d)" data-id="([a-z_]+)" data-m="([0-9.]+)" data-e="([a-z]+)" data-n="[^"]+">/', $h, $mm, PREG_SET_ORDER );
 $ok( count( $mm ) === count( $ids( $p1 ) ), 'Zeilen tragen nicht alle Angaben zum Übernehmen' );
 foreach ( $mm as $z ) { $ok( $p1['sl'][ (int) $z[1] ][3] === $z[3] && mxlm_gramm( $z[3], (float) $z[4], $z[5] ) > 0, "Zeile {$z[3]} passt nicht zum gespeicherten Plan" ); }
@@ -293,8 +293,8 @@ $roh = mxep_woche_bauen( $sn, 77 ); $nb = mxep_woche_nachbessern( $sn, $roh ); $
 $ok( $g1[0] >= $g0[0] && $g1[2] <= $g0[2] && ( $g1[0] > $g0[0] || $g1[1] >= $g0[1] ), 'Nachbessern verschlechtert die Woche: ' . json_encode( array( $g0, $g1 ) ) );
 $hl = mxep_woche_html( $sn, $nb + array( 'd' => wp_date( 'Y-m-d' ), 'h' => mxep_stand( $sn ) ) );
 $ok( false !== strpos( $hl, 'Noch offen: ' ) && false !== strpos( $hl, '<li class="lz"><details><summary>' ) && 1 === preg_match( '/class="mxep-wre" data-id="[a-z0-9_]+" data-k="[a-z0-9]+"/', $hl ) && false !== strpos( $hl, 'Passt zu: ' ) && false !== strpos( $hl, '💊 Supplement' ), 'Lücken-Liste der Woche unvollständig' );
-// Maßstab fürs Essen: B12 nach Berg (500 µg) geht mit Essen nie, dort zählt der offizielle Wert. Calcium bleibt beim Minimum nach Berg.
-$zm = mxep_ziele( $person( array( 'form' => 'lowcarb' ), array( 'berg' => 1 ) ) )['z']; $ok( 1 === $zm['bz']['sup'] && $zm['bz']['ess'] === $zm['bz']['dge'] && $zm['bz']['ess'] < $zm['bz']['min'] && 0 === $zm['ca']['sup'] && $zm['ca']['ess'] === $zm['ca']['min'], 'Maßstab fürs Essen stimmt nicht' );
+// Ein Wert nach Berg je Stoff: B12 500 µg, Calcium 1.000 mg, kein DGE-Wert mehr.
+$zm = mxep_ziele( $person( array( 'form' => 'lowcarb' ), array( 'berg' => 1 ) ) )['z']; $ok( 500.0 === $zm['bz']['min'] && ! isset( $zm['bz']['sup'], $zm['bz']['dge'], $zm['bz']['ess'] ) && 1000.0 === $zm['ca']['min'], 'Wert nach Berg stimmt nicht' );
 // Höchstens 4 Sachen pro Mahlzeit
 foreach ( array( array( 'f', 'm', 'a', 's' ), array( 'f', 'a' ) ) as $mzt ) { $je = array(); foreach ( mxep_slots( 'lowcarb', $mzt, 1, 1 ) as $sl ) { $je[ $sl[0] ] = ( $je[ $sl[0] ] ?? 0 ) + 1; } $ok( max( $je ) <= 4 && count( $je ) === count( $mzt ), 'Einfache Mahlzeiten haben mehr als 4 Plätze' ); }
 $se = $person( array( 'form' => 'lowcarb' ), array( 'berg' => 1, 'einf' => 1, 'mz' => array( 'f', 'a' ) ) ); $ok( 1 === mxep_pref( $se )['einf'], 'Schalter „einfach“ wird nicht gespeichert' );

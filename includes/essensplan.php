@@ -4,7 +4,7 @@
  * Spurenelemente zu decken. Beachtet Ernährungsform, Kalorien und Kohlenhydrat-Grenze aus „Mein Bedarf“, dazu Allergien, „Mag ich nicht“ und „Mag ich besonders“.
  *
  * Ohne KI: Die App rechnet selbst aus der festen Lebensmittel-Liste (data/lebensmittel.php) und den Merkmalen in data/essensplan.php.
- * Maßstab: das Minimum nach Berg (wie im Reiter Nährwerte). Daneben steht, ob auch die offiziellen Werte (DGE/ÖGE) gedeckt sind.
+ * Maßstab: der Wert nach Berg je Stoff (wie im Reiter Nährwerte).
  * Natrium zählt nicht mit: Die Werte der Lebensmittel sind ungesalzen, Natrium kommt über das Salzen.
  *
  * Gespeichert wird: die Vorlieben in den Logbuch-Einstellungen ($s['ep']), der aktuelle Vorschlag in user_meta „mxep_plan“.
@@ -57,35 +57,17 @@ function mxep_gruppe_moeglich( $gk, $al, $berg = 0 ) {
 	return false;
 }
 
-// Offizielle Werte (DGE/ÖGE) für diese Person. Ohne Angabe zum Geschlecht gilt der höhere der beiden Werte.
-function mxep_dge( $bd ) {
-	$o = array();
-	foreach ( mxep_dge_tabelle() as $k => $v ) { $o[ $k ] = (float) ( 'm' === $bd['g'] ? $v[0] : ( 'w' === $bd['g'] ? $v[1] : max( $v[0], $v[1] ) ) ); }
-	if ( 'w' === $bd['g'] && ( ! empty( $bd['wj'] ) || $bd['alter'] >= 51 ) ) { $o['fe'] = 14.0; }
-	return $o;
-}
-
 // Reihenfolge der Werte beim Rechnen: alle Stoffe der Lebensmittel-Liste, dazu „khn“ = Kohlenhydrate netto (ohne Ballaststoffe)
 function mxep_keys() { static $k = null; if ( null === $k ) { $k = array_merge( mxlm_reihe(), array( 'khn' ) ); } return $k; }
 
-// Ziele für den Plan: je Stoff Minimum nach Berg, offizieller Wert, Optimum und Grenze, dazu Energie und Hauptnährstoffe
+// Ziele für den Plan: je Stoff der Wert nach Berg und die Obergrenze, dazu Energie und Hauptnährstoffe
 function mxep_ziele( $s ) {
-	$st = mxlm_stoffe_fuer( $s ); $bw = mxlm_bedarf( $s ); $dge = mxep_dge( mxlm_bd( $s ) ); $gr = mxlm_grenzen(); $pos = array_flip( mxep_keys() ); $z = array();
+	$st = mxlm_stoffe_fuer( $s ); $bw = mxlm_bedarf( $s ); $gr = mxlm_grenzen(); $pos = array_flip( mxep_keys() ); $z = array();
 	foreach ( mxlm_reihe() as $k ) {
 		if ( in_array( $k, array( 'en', 'pr', 'ft', 'kh', 'zk', 'gf', 'na' ), true ) || (float) $st[ $k ][2] <= 0 ) { continue; }
-		$min = (float) ( $st[ $k ][7] ?? 0 ); $off = (float) ( $dge[ $k ] ?? 0 );
-		if ( $min <= 0 && $off <= 0 ) { continue; }
-		$z[ $k ] = array( 'n' => $st[ $k ][0], 'u' => $st[ $k ][1], 'min' => $min, 'dge' => $off, 'opt' => isset( $gr[ $k ] ) ? (float) $st[ $k ][2] : 0.0, 'max' => isset( $gr[ $k ] ) && null !== $gr[ $k ][1] ? (float) $gr[ $k ][1] : 0.0, 'b' => $st[ $k ][3], 'i' => $pos[ $k ] );
-	}
-	// Maßstab fürs Essen („ess“): das Minimum nach Berg. Ist es mit den erlaubten Lebensmitteln dieser Person nicht erreichbar (auch je anderthalb Portionen der sechs reichhaltigsten
-	// Lebensmittel am selben Tag schaffen keine 75 %), dann ist Bergs Wert eine Supplement-Dosis: fürs Essen zählt dort der offizielle Wert („sup“), Berg bleibt das Ziel mit Supplement.
-	$K = mxep_kandidaten( $s );
-	foreach ( $z as $k => $x ) {
-		$z[ $k ]['ess'] = $x['min']; $z[ $k ]['sup'] = 0;
-		if ( $x['min'] <= 0 || $x['dge'] <= 0 || $x['dge'] >= $x['min'] ) { continue; }
-		$l = array(); foreach ( $K as $id => $c ) { if ( 'w' === $c['r'] ) { continue; } $key = '' !== $c['fam'] ? $c['fam'] : $id; $l[ $key ] = max( $l[ $key ] ?? 0.0, $c['v'][ $x['i'] ] ); }
-		rsort( $l );
-		if ( 1.5 * array_sum( array_slice( $l, 0, 6 ) ) < 0.75 * $x['min'] ) { $z[ $k ]['ess'] = $x['dge']; $z[ $k ]['sup'] = 1; }
+		$min = (float) ( $st[ $k ][7] ?? 0 );
+		if ( $min <= 0 ) { continue; }
+		$z[ $k ] = array( 'n' => $st[ $k ][0], 'u' => $st[ $k ][1], 'min' => $min, 'opt' => 0.0, 'max' => isset( $gr[ $k ] ) && null !== $gr[ $k ][1] ? (float) $gr[ $k ][1] : 0.0, 'b' => $st[ $k ][3], 'i' => $pos[ $k ] );
 	}
 	return array( 'z' => $z, 'en' => (float) $bw['w']['en'], 'pr' => (float) $bw['w']['pr'], 'pro' => (float) $bw['pro'], 'kh' => (float) $bw['w']['kh'], 'zk' => (float) $bw['w']['zk'], 'ft' => (float) $bw['w']['ft'], 'form' => $bw['form'], 'ks' => (int) mxlm_bd( $s )['ks'], 'prm' => 1.1 * (float) $bw['pro'] * ( 1 + (int) mxlm_bd( $s )['ks'] / 100 ) );
 }
@@ -170,13 +152,13 @@ function mxep_faktoren( $k ) {
 // Gruppen-Wunsch als Zu- oder Abschlag je Lebensmittel: „gern mehr“ zieht es in den Plan, „nur wenig“ hält es meist heraus
 function mxep_gruppen_wert( $k ) { return ( $k['gw'] ?? 0 ) > 0 ? 0.7 : ( ( $k['gw'] ?? 0 ) < 0 ? -1.6 : 0.0 ); }
 
-// Bewertung eines Tages: je Stoff die Deckung (halb Minimum nach Berg, halb offizieller Wert), abzüglich allem, was nicht passt
+// Bewertung eines Tages: je Stoff die Deckung vom Wert nach Berg, abzüglich allem, was nicht passt
 function mxep_wert( $t, $Z, $anz, $bonus ) {
 	$w = (float) $bonus - 0.12 * $anz; $n = count( $t ) - 1;
 	foreach ( $Z['z'] as $z ) {
 		$v = $t[ $z['i'] ];
-		$a = $z['min'] > 0 ? min( 1.0, $v / $z['min'] ) : -1.0; $b = $z['dge'] > 0 ? min( 1.0, $v / $z['dge'] ) : -1.0;
-		$w += ( $a < 0 ? $b : ( $b < 0 ? $a : 0.7 * $a + 0.3 * $b ) ) + ( $a >= 0.9 ? 0.9 : 0 ) + ( $a >= 0.995 ? 0.1 : 0 ) + ( $b >= 0.995 ? 0.1 : 0 ); // Ziel: möglichst viele Stoffe mit mindestens 90 % vom Minimum nach Berg
+		$a = min( 1.0, $v / $z['min'] );
+		$w += $a + ( $a >= 0.9 ? 0.9 : 0 ) + ( $a >= 0.995 ? 0.1 : 0 ); // Ziel: möglichst viele Stoffe mit mindestens 90 % vom Wert nach Berg
 		if ( $z['max'] > 0 && $v > $z['max'] ) { $w -= 3 + 20 * min( 2.0, $v / $z['max'] - 1 ); } elseif ( $z['opt'] > 0 && $v > $z['opt'] ) { $w -= 0.4 * min( 1.0, $v / $z['opt'] - 1 ); }
 	}
 	$ab = abs( $t[0] - $Z['en'] ) / $Z['en']; if ( $ab > 0.04 ) { $w -= 40 * ( $ab - 0.04 ); }
@@ -196,7 +178,7 @@ function mxep_zufall( $seed, $id ) { return ( crc32( $seed . '|' . $id ) % 1000 
  * Rückgabe: array( 'sl' => Liste der Plätze als array( Mahlzeit, Rollen, darf leer bleiben, Lebensmittel, Vielfaches, freier Platz ) )
  */
 function mxep_bauen( $s, $seed, $alt = array() ) {
-	// Mehrere Anläufe mit leicht anderem Zufall, genommen wird der Tag mit den meisten Stoffen ab 90 % vom Minimum nach Berg (bei Gleichstand der mit der besseren Bewertung)
+	// Mehrere Anläufe mit leicht anderem Zufall, genommen wird der Tag mit den meisten Stoffen ab 90 % vom Wert nach Berg (bei Gleichstand der mit der besseren Bewertung)
 	$Z = mxep_ziele( $s ); $best = null; $bz = -1; $bw = -1e9;
 	for ( $j = 0; $j < 12; $j++ ) {
 		$p = mxep_bauen1( $s, 0 === $j ? $seed : $seed * 31 + $j * 7919, $alt ); $t = mxep_summe( $p ); $n = 0;
@@ -314,7 +296,7 @@ function mxep_summe( $plan ) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
-// Wochenplan: 7 Tage zusammen geplant. Das Ziel gilt für die Woche (mindestens 75 % vom Minimum nach Berg je Stoff, wenn möglich mehr), nicht für jeden Tag.
+// Wochenplan: 7 Tage zusammen geplant. Das Ziel gilt für die Woche (mindestens 75 % vom Wert nach Berg je Stoff, wenn möglich mehr), nicht für jeden Tag.
 // Ein Tag darf also viel Omega 3 haben und der nächste keins. Kalorien dürfen bis zu 50 % über dem Ziel liegen, wenn dadurch mehr Stoffe die Woche schaffen.
 // Allergien, „Mag ich nicht“ und Berg-Regeln gelten wie im Tagesplan: Wer nicht in mxep_kandidaten steht, kommt nie vor.
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -323,7 +305,7 @@ function mxep_woche_tag( $t, $Z, $anz, $bonus ) {
 	$w = (float) $bonus - 0.5 * $anz; $n = count( $t ) - 1; // je weniger Zutaten am Tag, desto einfacher
 	foreach ( $Z['z'] as $z ) {
 		$v = $t[ $z['i'] ];
-		if ( $z['ess'] > 0 ) { $w += 0.3 * min( 1.0, $v / $z['ess'] ); }
+		if ( $z['min'] > 0 ) { $w += 0.3 * min( 1.0, $v / $z['min'] ); }
 		if ( $z['max'] > 0 && $v > $z['max'] ) { $w -= 3 + 20 * min( 2.0, $v / $z['max'] - 1 ); } elseif ( $z['opt'] > 0 && $v > $z['opt'] ) { $w -= 0.3 * min( 1.0, $v / $z['opt'] - 1 ); }
 	}
 	$r = $t[0] / $Z['en']; $hi = max( 1.04, 1 + $Z['ks'] / 100 );
@@ -338,8 +320,7 @@ function mxep_woche_wo( $W, $Z ) {
 	$w = 0.0;
 	foreach ( $Z['z'] as $z ) {
 		$v = $W[ $z['i'] ] / 7;
-		$a = $z['ess'] > 0 ? $v / $z['ess'] : -1.0; $b = $z['dge'] > 0 ? $v / $z['dge'] : -1.0;
-		$x = $a < 0 ? min( 1.0, $b ) : ( $b < 0 ? min( 1.0, $a ) : 0.7 * min( 1.0, $a ) + 0.3 * min( 1.0, $b ) );
+		$a = $v / $z['min']; $x = min( 1.0, $a );
 		$w += 2.0 * ( $x + ( $a >= 0.75 ? 1.0 : 0 ) + ( $a >= 0.9 ? 0.35 : 0 ) + ( $a >= 0.995 ? 0.1 : 0 ) );
 	}
 	return $w;
@@ -520,7 +501,7 @@ function mxep_woche_einfuegen( $s, $wp, $id, $kz = null ) {
 // Güte einer Woche: Stoffe ab 75 %, wie nah die übrigen dran sind, und wie oft eine Grenze gerissen wird (Obergrenze eines Stoffs, Kalorien, Kohlenhydrate, Eiweiß)
 function mxep_woche_guete( $L ) {
 	list( $K, $Z, $tt, $W ) = $L; $n = 0; $nah = 0.0; $bad = 0; $ln = count( $W ) - 1; $hi = max( 1.04, 1 + $Z['ks'] / 100 );
-	foreach ( $Z['z'] as $z ) { if ( $z['ess'] > 0 ) { $q = $W[ $z['i'] ] / 7 / $z['ess']; if ( $q >= 0.75 ) { $n++; } else { $nah += $q / 0.75; } } }
+	foreach ( $Z['z'] as $z ) { if ( $z['min'] > 0 ) { $q = $W[ $z['i'] ] / 7 / $z['min']; if ( $q >= 0.75 ) { $n++; } else { $nah += $q / 0.75; } } }
 	foreach ( $tt as $t ) {
 		foreach ( $Z['z'] as $z ) { if ( $z['max'] > 0 && $t[ $z['i'] ] > $z['max'] ) { $bad++; } }
 		if ( $t[0] > $Z['en'] * $hi ) { $bad++; } if ( $t[ $ln ] > 1.05 * $Z['kh'] ) { $bad++; } if ( $t[1] > 1.02 * $Z['prm'] ) { $bad++; }
@@ -533,7 +514,7 @@ function mxep_woche_nachbessern( $s, $wp, $runden = 30 ) {
 	$kz = mxep_woche_kz( $s ); list( $K, $Z ) = $kz;
 	for ( $r = 0; $r < $runden; $r++ ) {
 		$L = mxep_woche_lage( $s, $wp, $kz ); list( $n0, $nah0, $bad0 ) = mxep_woche_guete( $L ); $W = $L[3]; $off = array();
-		foreach ( $Z['z'] as $k => $z ) { if ( $z['ess'] > 0 ) { $q = $W[ $z['i'] ] / 7 / $z['ess']; if ( $q < 0.75 ) { $off[ $k ] = $q; } } }
+		foreach ( $Z['z'] as $k => $z ) { if ( $z['min'] > 0 ) { $q = $W[ $z['i'] ] / 7 / $z['min']; if ( $q < 0.75 ) { $off[ $k ] = $q; } } }
 		if ( ! $off ) { break; } arsort( $off ); $neu = null;
 		foreach ( array_keys( $off ) as $k ) {
 			$i = $Z['z'][ $k ]['i']; $l = array(); foreach ( $K as $id => $c ) { if ( $c['v'][ $i ] > 0 ) { $l[ $id ] = $c['v'][ $i ]; } } arsort( $l );
@@ -555,11 +536,11 @@ function mxep_woche_summe( $wp ) {
 	foreach ( (array) ( $wp['tage'] ?? array() ) as $p ) { $t = mxep_summe( $p ); $tg[] = $t; foreach ( $t as $k => $v ) { $W[ $k ] += $v; } }
 	return array( 'W' => $W, 'tage' => $tg );
 }
-// Wie viele Stoffe die Woche schafft: ab 75 % und ab 90 % vom Minimum nach Berg (Durchschnitt je Tag)
+// Wie viele Stoffe die Woche schafft: ab 75 % und ab 90 % vom Wert nach Berg (Durchschnitt je Tag)
 function mxep_woche_zaehlen( $wp, $Z ) {
 	$S = mxep_woche_summe( $wp ); $n75 = 0; $n90 = 0; $nb = 0; $bad = 0;
 	foreach ( $Z['z'] as $k => $z ) {
-		if ( $z['ess'] > 0 ) { $nb++; $q = $S['W'][ $k ] / 7 / $z['ess']; if ( $q >= 0.75 ) { $n75++; } if ( $q >= 0.9 ) { $n90++; } }
+		if ( $z['min'] > 0 ) { $nb++; $q = $S['W'][ $k ] / 7 / $z['min']; if ( $q >= 0.75 ) { $n75++; } if ( $q >= 0.9 ) { $n90++; } }
 		if ( $z['max'] > 0 ) { foreach ( $S['tage'] as $t ) { if ( $t[ $k ] > $z['max'] ) { $bad++; } } }
 	}
 	$ke = $S['W']['en'] / 7 / $Z['en'];
@@ -593,11 +574,11 @@ function mxep_umschalter( $woche ) {
 
 // Erklärung in einfachen Worten, mit Beispiel aus dem echten Plan
 function mxep_erklaerung( $Z, $W ) {
-	$bsp = null; foreach ( $Z['z'] as $k => $z ) { if ( $z['min'] > 0 && empty( $z['sup'] ) && 'mg' === $z['u'] && $W[ $k ] > 0 ) { $bsp = array( $z, $W[ $k ] / 7 ); break; } }
-	$e = '<p><b>Wofür ist der Balken?</b> Dein Körper braucht jeden Tag eine Mindestmenge an Vitaminen und Mineralstoffen. Dr. Berg nennt diese Menge das <b>Minimum</b>. Der Balken zeigt, wie viel davon dein Essen im Schnitt pro Tag liefert.</p>'
-		. '<p><b>Was heißt „ab 75 %“?</b> Der Stoff ist mindestens zu drei Vierteln gedeckt. Beispiel: Liegt das Minimum bei 100 mg, dann sind 75 mg am Tag „geschafft“. Weniger als 75 % gilt als Lücke. Der Plan rechnet über die ganze Woche: ein Tag mit viel gleicht einen Tag mit wenig aus.</p>';
-	if ( $bsp ) { $e .= '<p><b>Dein Beispiel ' . esc_html( $bsp[0]['n'] ) . ':</b> Minimum ' . esc_html( mxep_zahl( $bsp[0]['min'] ) . ' ' . $bsp[0]['u'] ) . ', 75 % davon sind ' . esc_html( mxep_zahl( 0.75 * $bsp[0]['min'] ) . ' ' . $bsp[0]['u'] ) . '. Dein Plan liefert im Schnitt ' . esc_html( mxep_zahl( $bsp[1] ) . ' ' . $bsp[0]['u'] ) . ' am Tag, das sind ' . (int) round( 100 * $bsp[1] / $bsp[0]['min'] ) . ' %.</p>'; }
-	return '<details class="mxep-er"><summary>❓ So liest du die Liste (einfach erklärt)</summary><div>' . $e . '<p><b>„17 von 27“</b> heißt: Bei 17 von 27 Stoffen schafft dein Wochenplan mindestens 75 % vom Minimum. Die übrigen sind Lücken, unten steht, womit du sie schließen kannst.</p><p><b>💊 Berg</b> steht bei Stoffen, bei denen das Minimum nach Berg mit deinen Lebensmitteln gar nicht erreichbar ist (zum Beispiel Vitamin B12). Dort zählt fürs Essen der offizielle Wert, und Bergs Wert erreichst du nur mit einem Supplement.</p><p><b>DGE</b> ist die offizielle Empfehlung der Deutschen Gesellschaft für Ernährung. Sie liegt oft niedriger als Berg und steht rechts als zweiter Wert.</p></div></details>';
+	$bsp = null; foreach ( $Z['z'] as $k => $z ) { if ( $z['min'] > 0 && 'mg' === $z['u'] && $W[ $k ] > 0 ) { $bsp = array( $z, $W[ $k ] / 7 ); break; } }
+	$e = '<p><b>Wofür ist der Balken?</b> Dein Körper braucht jeden Tag eine Mindestmenge an Vitaminen und Mineralstoffen. Dr. Berg nennt diese Menge deinen <b>Wert</b>. Der Balken zeigt, wie viel davon dein Essen im Schnitt pro Tag liefert.</p>'
+		. '<p><b>Was heißt „ab 75 %“?</b> Der Stoff ist mindestens zu drei Vierteln gedeckt. Beispiel: Liegt dein Wert bei 100 mg, dann sind 75 mg am Tag „geschafft“. Weniger als 75 % gilt als Lücke. Der Plan rechnet über die ganze Woche: ein Tag mit viel gleicht einen Tag mit wenig aus.</p>';
+	if ( $bsp ) { $e .= '<p><b>Dein Beispiel ' . esc_html( $bsp[0]['n'] ) . ':</b> Wert ' . esc_html( mxep_zahl( $bsp[0]['min'] ) . ' ' . $bsp[0]['u'] ) . ', 75 % davon sind ' . esc_html( mxep_zahl( 0.75 * $bsp[0]['min'] ) . ' ' . $bsp[0]['u'] ) . '. Dein Plan liefert im Schnitt ' . esc_html( mxep_zahl( $bsp[1] ) . ' ' . $bsp[0]['u'] ) . ' am Tag, das sind ' . (int) round( 100 * $bsp[1] / $bsp[0]['min'] ) . ' %.</p>'; }
+	return '<details class="mxep-er"><summary>❓ So liest du die Liste (einfach erklärt)</summary><div>' . $e . '<p><b>„17 von 27“</b> heißt: Bei 17 von 27 Stoffen schafft dein Wochenplan mindestens 75 % von deinem Wert nach Berg. Die übrigen sind Lücken, unten steht, womit du sie schließen kannst. Was Essen allein nicht schafft (zum Beispiel Vitamin B12), geht nur mit einem Supplement.</p></div></details>';
 }
 
 // Ansicht „Ganze Woche“: sieben Tageskarten plus Wochen-Karte, darunter die Deckung der Woche
@@ -634,7 +615,7 @@ function mxep_luecke_vorschlag( $s, $Z, $k, $K ) {
 		$x = $kost( $id, $m ); if ( $x['v'] > 0 ) { $all[] = $x; }
 	}
 	usort( $all, function ( $p, $q ) { return $q['v'] <=> $p['v']; } ); $all = mxep_eine_je_art( $all, 4 );
-	$need = 0.75 * $z['ess']; $v1 = $eig[0]['v'] ?? 0.0; $v2 = $eig[1]['v'] ?? 0.0; $plan = '';
+	$need = 0.75 * $z['min']; $v1 = $eig[0]['v'] ?? 0.0; $v2 = $eig[1]['v'] ?? 0.0; $plan = '';
 	if ( $v1 >= $need ) { $plan = '1× ' . $eig[0]['n']; }
 	elseif ( 2 * $v1 >= $need ) { $plan = '2× ' . $eig[0]['n']; }
 	elseif ( $v2 > 0 && $v1 + $v2 >= $need ) { $plan = '1× ' . $eig[0]['n'] . ' + 1× ' . $eig[1]['n']; }
@@ -669,8 +650,8 @@ function mxep_woche_html( $s, $wp, $hinweis = '', $rueck = false ) {
 	// Wochen-Karte (die achte Kachel, damit die Reihen voll sind)
 	$luecke = array(); $mit75 = 0;
 	foreach ( $Z['z'] as $k => $z ) {
-		if ( $z['ess'] <= 0 ) { continue; }
-		$q = $W[ $k ] / 7 / $z['ess']; $qm = ( $W[ $k ] / 7 + (float) ( $sup[ $k ] ?? 0 ) ) / $z['min'];
+		if ( $z['min'] <= 0 ) { continue; }
+		$q = $W[ $k ] / 7 / $z['min']; $qm = ( $W[ $k ] / 7 + (float) ( $sup[ $k ] ?? 0 ) ) / $z['min'];
 		if ( $q < 0.75 ) { $luecke[] = array( $q, $k, $qm ); }
 		if ( $qm >= 0.75 ) { $mit75++; }
 	}
@@ -683,10 +664,10 @@ function mxep_woche_html( $s, $wp, $hinweis = '', $rueck = false ) {
 	// Deckung der Woche
 	$nb = 0; $ob = 0; $gr = array( 'v' => '', 's' => '', 'm' => '' );
 	foreach ( $Z['z'] as $k => $z ) {
-		$v = (float) $W[ $k ] / 7; $pm = $z['ess'] > 0 ? 100 * $v / $z['ess'] : -1; $pd = $z['dge'] > 0 ? 100 * $v / $z['dge'] : -1; $pb = $z['min'] > 0 ? 100 * $v / $z['min'] : -1;
-		$p = $pm >= 0 ? $pm : $pd; $voll = $p >= 75;
+		$v = (float) $W[ $k ] / 7; $pm = $z['min'] > 0 ? 100 * $v / $z['min'] : -1; 
+		$p = $pm; $voll = $p >= 75;
 		$gr[ 'm' === $z['b'] ? 's' : $z['b'] ] .= '<li><span>' . esc_html( $z['n'] ) . '<small>Ø ' . esc_html( mxep_zahl( $v ) . ' ' . $z['u'] . mxep_ie( $k, $v ) ) . ' je Tag</small></span><i><b class="' . ( $voll ? 'ok' : '' ) . '" style="width:' . max( 2, min( 100, (int) round( $p ) ) ) . '%"></b></i><em>' . ( $p >= 100 ? '✓' : (int) round( $p ) . ' %' ) . '</em>'
-			. ( ! empty( $z['sup'] ) ? '<u class="sp" title="Das Minimum nach Berg ist mit deinen Lebensmitteln nicht erreichbar. Fürs Essen zählt hier der offizielle Wert.">💊 Berg ' . ( $pb > 0 && $pb < 1 ? '&lt;1' : (int) round( $pb ) ) . ' %</u>' : '<u class="' . ( $pd >= 100 ? 'ok' : '' ) . '" title="Offizieller Wert (DGE)">' . ( $pd < 0 ? '' : ( $pd >= 100 ? 'DGE ✓' : 'DGE ' . (int) round( $pd ) . ' %' ) ) . '</u>' ) . '</li>';
+			. '</li>';
 	}
 	$h .= '<div class="mxep-d"><div class="mxep-dh"><b>Deckung der Woche</b></div>' . mxep_erklaerung( $Z, $W ) . '<div class="mxep-db"><span class="' . ( $c['n75'] === $c['nb'] ? 'ok' : '' ) . '"><b>' . $c['n75'] . ' von ' . $c['nb'] . '</b><small>ab 75 % gedeckt</small></span><span class="' . ( $c['n90'] === $c['nb'] ? 'ok' : '' ) . '"><b>' . $c['n90'] . ' von ' . $c['nb'] . '</b><small>ab 90 % gedeckt</small></span></div>'
 		. '<div class="mxep-dg"><div><h5 class="v">Vitamine</h5><ul>' . $gr['v'] . '</ul></div><div><h5 class="s">Mineralstoffe und Spurenelemente</h5><ul>' . $gr['s'] . '</ul></div></div></div>';
@@ -695,21 +676,21 @@ function mxep_woche_html( $s, $wp, $hinweis = '', $rueck = false ) {
 		$tgz = array(); foreach ( (array) $wp['tage'] as $p ) { $da = array(); foreach ( (array) $p['sl'] as $x ) { if ( '' !== $x[3] ) { $da[ $x[3] ] = 1; } } foreach ( $da as $id => $e ) { $tgz[ $id ] = ( $tgz[ $id ] ?? 0 ) + 1; } } // an wie vielen Tagen steht ein Lebensmittel schon im Plan
 		foreach ( $luecke as $l ) {
 			$z = $Z['z'][ $l[1] ]; $mit = 100 * $l[2];
-			list( $eg, $al, $mach, $plan, $weit ) = mxep_luecke_vorschlag( $s, $Z, $l[1], $KK ); $kk = $l[1]; $ist = (float) $W[ $kk ] / 7; $ziel = 0.75 * $z['ess'];
+			list( $eg, $al, $mach, $plan, $weit ) = mxep_luecke_vorschlag( $s, $Z, $l[1], $KK ); $kk = $l[1]; $ist = (float) $W[ $kk ] / 7; $ziel = 0.75 * $z['min'];
 			$gr = function ( $id ) use ( $s ) { $m = mxep_merkmal( $id ); return $m ? mxep_grund( $id, $m, mxep_pref( $s ), mxlm_bd( $s )['form'] ) : array( '', false ); };
 			$passt = function ( $ma ) use ( $pfm, $mzn ) { $o = array(); foreach ( $pfm as $b ) { if ( false !== strpos( (string) $ma, $b ) ) { $o[] = $mzn[ $b ]; } } return $o ? 'Passt zu: ' . implode( ', ', $o ) : ''; };
 			$ch = function ( $L, $btn = false ) use ( $z, $kk, $gr, $passt, $tgz ) { $o = ''; foreach ( $L as $x ) { $pz = $btn ? $passt( $x['ma'] ?? '' ) : ''; $o .= '<span class="ch"><b>' . esc_html( $x['n'] ) . '</b><small>' . esc_html( $x['men'] ) . '</small><i>' . esc_html( mxep_zahl( $x['v'] ) . ' ' . $z['u'] . mxep_ie( $kk, $x['v'] ) ) . '</i>' . ( '' !== $pz ? '<small class="pz">' . esc_html( $pz ) . '</small>' : '' ) . ( $btn ? ( ( $tgz[ $x['id'] ] ?? 0 ) >= 7 ? '<small class="pz">✓ Steht schon jeden Tag im Plan</small>' : ( ( $tgz[ $x['id'] ] ?? 0 ) > 0 ? '<small class="pz">Schon an ' . (int) $tgz[ $x['id'] ] . ( 1 === (int) $tgz[ $x['id'] ] ? ' Tag' : ' Tagen' ) . ' im Plan</small>' : '' ) . '<button type="button" class="mxep-wre" data-id="' . esc_attr( $x['id'] ) . '" data-k="' . esc_attr( $kk ) . '">＋ In den Plan</button>' ) : ( ( $g = $gr( $x['id'] ) ) && '' !== $g[0] ? '<em>' . esc_html( $g[0] ) . '</em>' . ( $g[1] ? '<button type="button" class="mxep-wok" data-id="' . esc_attr( $x['id'] ) . '">✓ Doch erlauben</button>' : '' ) : '' ) ) . '</span>'; } return $o; };
-			$vh = '<p class="vs z">Dein Essen: <b>' . esc_html( mxep_zahl( $ist ) . ' ' . $z['u'] . mxep_ie( $kk, $ist ) ) . '</b> am Tag · Ziel: <b>' . esc_html( mxep_zahl( $ziel ) . ' ' . $z['u'] . mxep_ie( $kk, $ziel ) ) . '</b> · es fehlen <b>' . esc_html( mxep_zahl( max( 0, $ziel - $ist ) ) . ' ' . $z['u'] ) . '</b>' . ( ! empty( $z['sup'] ) ? '<br><small>Ziel ist hier der offizielle Wert. Das Minimum nach Berg (' . esc_html( mxep_zahl( $z['min'] ) . ' ' . $z['u'] . mxep_ie( $kk, $z['min'] ) ) . ') geht nur mit Supplement.</small>' : '' ) . '</p>'
+			$vh = '<p class="vs z">Dein Essen: <b>' . esc_html( mxep_zahl( $ist ) . ' ' . $z['u'] . mxep_ie( $kk, $ist ) ) . '</b> am Tag · Ziel: <b>' . esc_html( mxep_zahl( $ziel ) . ' ' . $z['u'] . mxep_ie( $kk, $ziel ) ) . '</b> · es fehlen <b>' . esc_html( mxep_zahl( max( 0, $ziel - $ist ) ) . ' ' . $z['u'] ) . '</b>' . '</p>'
 				. ( $mach ? '<p class="vs ja">✅ <b>So reicht es:</b> täglich ' . esc_html( $plan ) . '.</p>' : ( $weit ? '<p class="vs ja">✅ Mit mehreren dieser Lebensmittel am Tag zu schaffen. Setz sie mit ＋ gezielt in den Plan.</p>' : '<p class="vs nein">💊 Mit deinen Lebensmitteln nicht zu schaffen. Die Vorschläge unten bringen dich näher heran, der Rest geht nur mit Supplement.</p>' ) )
 				. ( $eg ? '<p class="vs t">🍽 Aus deiner Liste (je 1 Portion)</p><div class="chs">' . $ch( $eg, true ) . '</div>' : '<p class="vs t">🍽 Aus deiner Liste gibt es dafür nichts Sinnvolles.</p>' )
 				. ( $al ? '<p class="vs t">🔎 Besonders reich, steht aber nicht in deiner Liste</p><div class="chs">' . $ch( $al ) . '</div>' : '' );
 			$li .= '<li class="lz"><details><summary><span>' . esc_html( $z['n'] ) . '</span><em>Essen ' . ( $l[0] > 0 && $l[0] < 0.01 ? '&lt;1' : (int) floor( 100 * $l[0] ) ) . ' %</em>' . ( $mach || $weit ? '<u class="ok">🍽 machbar</u>' : '<u class="off">💊 Supplement</u>' ) . '</summary>'
-				. $vh . ( $sup && isset( $sup[ $l[1] ] ) ? '<p class="vs">💊 Mit deinen Supplementen: ' . (int) round( $mit ) . ' % vom Minimum nach Berg.</p>' : '' ) . '</details></li>';
+				. $vh . ( $sup && isset( $sup[ $l[1] ] ) ? '<p class="vs">💊 Mit deinen Supplementen: ' . (int) round( $mit ) . ' % vom Wert nach Berg.</p>' : '' ) . '</details></li>';
 		}
 		$h .= '<div class="mxep-d mxep-lu"><div class="mxep-dh"><b>Noch offen: ' . count( $luecke ) . ( 1 === count( $luecke ) ? ' Stoff' : ' Stoffe' ) . '</b></div><p class="mxk-small">Tippe einen Stoff an: Du siehst, welche Lebensmittel helfen und zu welcher Mahlzeit sie passen. „＋ In den Plan“ setzt eins gezielt an die Tage, an denen es am besten passt, und rechnet alles neu.</p><ul>' . $li . '</ul><p class="mxk-small">'
 			. ( $sup ? '💊 Deine ' . ( 'heute' === $wann ? 'Supplemente von heute' : 'zuletzt eingetragenen Supplemente' ) . ' zählen mit.' : '💊 Trag deine Supplemente im Reiter Supplemente ein, dann zählen sie hier mit.' ) . '</p></div>';
 	}
-	return $h . '<p class="mxk-small mxep-fn">Der Plan rechnet die Woche zusammen: Ein Tag darf viel von einem Stoff haben und der nächste wenig, wichtig ist der Durchschnitt. ' . ( $Z['ks'] > 0 ? 'Die Kalorien dürfen bis zu ' . (int) $Z['ks'] . ' % über deinem Ziel liegen, wenn dadurch mehr Stoffe gedeckt werden (einstellbar bei Mein Bedarf).' : 'Die Kalorien bleiben bei deinem Ziel (bei Mein Bedarf einstellbar).' ) . ' Wo das Minimum nach Berg mit deinen Lebensmitteln nicht erreichbar ist (💊), zählt fürs Essen der offizielle Wert. Salz zählt nicht mit.</p>';
+	return $h . '<p class="mxk-small mxep-fn">Der Plan rechnet die Woche zusammen: Ein Tag darf viel von einem Stoff haben und der nächste wenig, wichtig ist der Durchschnitt. ' . ( $Z['ks'] > 0 ? 'Die Kalorien dürfen bis zu ' . (int) $Z['ks'] . ' % über deinem Ziel liegen, wenn dadurch mehr Stoffe gedeckt werden (einstellbar bei Mein Bedarf).' : 'Die Kalorien bleiben bei deinem Ziel (bei Mein Bedarf einstellbar).' ) . ' Salz zählt nicht mit.</p>';
 }
 
 // Stand der Angaben, von denen der Plan abhängt: ändert sich etwas, wird neu gerechnet
@@ -781,16 +762,14 @@ function mxep_html( $s, $plan, $hinweis = '', $rk = false ) {
 	$h .= '</div><button type="button" class="mxep-ua">Alles in Mahlzeiten übernehmen</button><p class="mxep-msg" aria-live="polite"></p>';
 	// Deckung
 	list( $sup, $wann ) = mxep_supplemente( $s );
-	$nb = 0; $ob = 0; $no = 0; $oo = 0; $gr = array( 'v' => '', 's' => '', 'm' => '' ); $luecke = array();
+	$nb = 0; $ob = 0; $gr = array( 'v' => '', 's' => '', 'm' => '' ); $luecke = array();
 	foreach ( $Z['z'] as $k => $z ) {
-		$v = (float) $t[ $k ]; $pm = $z['ess'] > 0 ? 100 * $v / $z['ess'] : -1; $pd = $z['dge'] > 0 ? 100 * $v / $z['dge'] : -1;
+		$v = (float) $t[ $k ]; $pm = $z['min'] > 0 ? 100 * $v / $z['min'] : -1;
 		if ( $pm >= 0 ) { $nb++; if ( $pm >= 99.5 ) { $ob++; } else { $luecke[] = array( $pm, $k ); } }
-		if ( $pd >= 0 ) { $no++; if ( $pd >= 99.5 ) { $oo++; } }
-		$p = $pm >= 0 ? $pm : $pd; $voll = $p >= 99.5;
-		$gr[ 'm' === $z['b'] ? 's' : $z['b'] ] .= '<li><span>' . esc_html( $z['n'] ) . '<small>' . esc_html( mxep_zahl( $v ) . ' ' . $z['u'] ) . '</small></span><i><b class="' . ( $voll ? 'ok' : '' ) . '" style="width:' . max( 2, min( 100, (int) round( $p ) ) ) . '%"></b></i><em>' . ( $voll ? '✓' : (int) round( $p ) . ' %' ) . '</em>'
-			. '<u class="' . ( $pd >= 99.5 ? 'ok' : '' ) . '" title="Offizieller Wert (DGE)">' . ( $pd < 0 ? '' : ( $pd >= 99.5 ? 'DGE ✓' : 'DGE ' . (int) round( $pd ) . ' %' ) ) . '</u></li>';
+		$p = $pm; $voll = $p >= 99.5;
+		$gr[ 'm' === $z['b'] ? 's' : $z['b'] ] .= '<li><span>' . esc_html( $z['n'] ) . '<small>' . esc_html( mxep_zahl( $v ) . ' ' . $z['u'] ) . '</small></span><i><b class="' . ( $voll ? 'ok' : '' ) . '" style="width:' . max( 2, min( 100, (int) round( $p ) ) ) . '%"></b></i><em>' . ( $voll ? '✓' : (int) round( $p ) . ' %' ) . '</em></li>';
 	}
-	$h .= '<div class="mxep-d"><div class="mxep-dh"><b>Deckung aus dem Essen</b></div><div class="mxep-db"><span class="' . ( $ob === $nb ? 'ok' : '' ) . '"><b>' . $ob . ' von ' . $nb . '</b><small>Minimum nach Berg</small></span><span class="' . ( $oo === $no ? 'ok' : '' ) . '"><b>' . $oo . ' von ' . $no . '</b><small>Offizielle Werte (DGE)</small></span></div>'
+	$h .= '<div class="mxep-d"><div class="mxep-dh"><b>Deckung aus dem Essen</b></div><div class="mxep-db"><span class="' . ( $ob === $nb ? 'ok' : '' ) . '"><b>' . $ob . ' von ' . $nb . '</b><small>Wert nach Berg erreicht</small></span></div>'
 		. '<div class="mxep-dg"><div><h5 class="v">Vitamine</h5><ul>' . $gr['v'] . '</ul></div><div><h5 class="s">Mineralstoffe und Spurenelemente</h5><ul>' . $gr['s'] . '</ul></div></div></div>';
 	// Was Essen allein nicht schafft
 	if ( $luecke ) {
@@ -802,9 +781,9 @@ function mxep_html( $s, $plan, $hinweis = '', $rk = false ) {
 		}
 		$h .= '<div class="mxep-d mxep-lu"><div class="mxep-dh"><b>Das schafft Essen allein nicht</b></div><ul>' . $li . '</ul><p class="mxk-small">'
 			. ( 'heute' === $wann ? '💊 = mit deinen Supplementen von heute.' : ( 'zuletzt' === $wann ? '💊 = mit deinen zuletzt eingetragenen Supplementen.' : '💊 Trag deine Supplemente im Reiter Supplemente ein, dann zählen sie hier mit.' ) )
-			. ( $nie ? ' ' . esc_html( implode( ', ', $nie ) ) . ': Das Minimum nach Berg ist mit normalem Essen nicht erreichbar.' : '' ) . '</p></div>';
+			. ( $nie ? ' ' . esc_html( implode( ', ', $nie ) ) . ': Der Wert nach Berg ist mit normalem Essen nicht erreichbar.' : '' ) . '</p></div>';
 	}
-	return $h . '<p class="mxk-small mxep-fn">Gemessen am Minimum nach Berg. Wo das mit deinen Lebensmitteln nicht erreichbar ist, zählt der offizielle Wert. „DGE“ zeigt die offiziellen Werte (DGE/ÖGE 2025, Omega-3 nach EFSA). Durchschnittswerte. Salz zählt nicht mit (Natrium, bei Jodsalz auch Jod).</p>';
+	return $h . '<p class="mxk-small mxep-fn">Gemessen am Wert nach Berg. Durchschnittswerte. Salz zählt nicht mit (Natrium, bei Jodsalz auch Jod).</p>';
 }
 
 // Zeilen „So esse ich“, „Das esse ich nicht“ und „Vorlieben“ im Reiter Mein Bedarf (zum Aufklappen, speichert von selbst). Kurztexte dazu:
@@ -1024,7 +1003,7 @@ function mxep_aktion( $op ) {
 		}
 		$id = sanitize_key( wp_unslash( (string) ( $_POST['id'] ?? '' ) ) ); $k = sanitize_key( wp_unslash( (string) ( $_POST['k'] ?? '' ) ) );
 		$kz = mxep_woche_kz( $s ); $zi = $kz[1]['z'][ $k ] ?? null; $cur = $wp; $wo = array(); $grenze = false;
-		$quote = function ( $p ) use ( $s, $kz, $zi ) { if ( ! $zi || $zi['ess'] <= 0 ) { return 0.0; } $L = mxep_woche_lage( $s, $p, $kz ); return $L[3][ $zi['i'] ] / 7 / $zi['ess']; }; $q0 = $quote( $wp );
+		$quote = function ( $p ) use ( $s, $kz, $zi ) { if ( ! $zi || $zi['min'] <= 0 ) { return 0.0; } $L = mxep_woche_lage( $s, $p, $kz ); return $L[3][ $zi['i'] ] / 7 / $zi['min']; }; $q0 = $quote( $wp );
 		for ( $n = 0; $n < 3; $n++ ) { // bis zu 3 Tage je Tipp, bis der Stoff 75 % erreicht
 			$e = mxep_woche_einfuegen( $s, $cur, $id, $kz ); if ( ! $e ) { break; }
 			if ( mxep_woche_guete( mxep_woche_lage( $s, $e[0], $kz ) )[2] > mxep_woche_guete( mxep_woche_lage( $s, $cur, $kz ) )[2] ) { $grenze = true; break; } // würde Kalorien, Kohlenhydrate, Eiweiß oder eine Obergrenze reißen

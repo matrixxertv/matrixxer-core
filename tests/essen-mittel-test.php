@@ -60,9 +60,9 @@ $ok( 'w' === $bd['g'] && 45 === $bd['alter'] && 65.0 === (float) $bd['kg'] && 'k
 $m0 = mxlm_bedarf( mxtb_set() ); $ok( array() === $m0['anp'] && 400.0 === (float) $m0['mn']['mg'] && 1.6 === $m0['fk'], 'Ohne Alltags-Angaben darf sich das Minimum nicht ändern' );
 $_POST = array( 'd' => $d, 'g' => 'w', 'alter' => '45', 'kg' => '65,0', 'cm' => '168', 'akt' => '2', 'form' => 'keto', 'wj' => '1', 'st' => '2', 'sl' => '2', 'sw' => '2', 'so' => '2', 'kf' => '2', 'ak' => '2', 'kt' => '2' );
 $r2 = mxes_bedarf_speichern(); $m1 = mxlm_bedarf( mxtb_set() ); $stf = mxlm_stoffe();
-$ok( 680.0 === (float) $m1['mn']['mg'] && 50.0 === (float) $m1['mn']['vd'] && 4000.0 === (float) $m1['mn']['na'] && $m1['mn']['b1'] > 30 && $m1['mn']['b1'] <= 100 && $m1['mn']['kl'] <= 4700 && 2.0 === $m1['fk'] && 130.0 === $r2['w']['pr'], 'Alltag verändert das Minimum falsch: ' . json_encode( $m1['mn'] ) );
-foreach ( $m1['anp'] as $k => $v ) { $ok( $v[1] <= (float) ( $m1['w'][ $k ] ?? $stf[ $k ][2] ) + 1e-6, "Minimum von $k liegt über dem Optimum" ); }
-$ok( false !== strpos( $r2['anp'], 'Magnesium 400 → 680 mg' ) && false !== strpos( $r2['kurz']['all'], 'Stress: Viel' ) && false !== strpos( $r2['kurz']['ich'], 'Frau · 45 Jahre · 65 kg · 168 cm' ) && false !== strpos( $r2['kurz']['essen'], 'Keto' ) && isset( $r2['kurz']['nicht'], $r2['kurz']['vorl'], $r2['kurz']['fein'] ) && 1 === mxtb_set()['bd']['wj'], 'Kurztexte oder Rückgabe von Mein Bedarf unvollständig: ' . json_encode( $r2['kurz'], JSON_UNESCAPED_UNICODE ) );
+$ok( 600.0 === (float) $m1['mn']['mg'] && 130.0 === (float) $m1['mn']['vd'] && 4000.0 === (float) $m1['mn']['na'] && $m1['mn']['b1'] > 20 && $m1['mn']['b1'] <= 50 && $m1['mn']['kl'] <= 5640 && 2.0 === $m1['fk'] && 130.0 === $r2['w']['pr'], 'Alltag verändert das Minimum falsch: ' . json_encode( $m1['mn'] ) );
+foreach ( $m1['anp'] as $k => $v ) { $ok( $v[1] <= max( (float) ( mxlm_grenzen()[ $k ][0] ?? 0 ), 1.2 * $v[0], (float) ( $m1['w'][ $k ] ?? mxlm_stoffe()[ $k ][2] ) ) + 1e-6, "Wert von $k liegt über der Obergrenze" ); }
+$ok( false !== strpos( $r2['anp'], 'Magnesium 400 → 600 mg' ) && false !== strpos( $r2['kurz']['all'], 'Stress: Viel' ) && false !== strpos( $r2['kurz']['ich'], 'Frau · 45 Jahre · 65 kg · 168 cm' ) && false !== strpos( $r2['kurz']['essen'], 'Keto' ) && isset( $r2['kurz']['nicht'], $r2['kurz']['vorl'], $r2['kurz']['fein'] ) && 1 === mxtb_set()['bd']['wj'], 'Kurztexte oder Rückgabe von Mein Bedarf unvollständig: ' . json_encode( $r2['kurz'], JSON_UNESCAPED_UNICODE ) );
 $hi = mxes_ich_html( mxtb_set() ); $ok( 0 === substr_count( $hi, 'class="mxes-nf" hidden' ) && false !== strpos( $hi, 'data-k="st">' ) && false !== strpos( $hi, 'class="mxes-bo"' ) && strpos( $hi, 'mxes-be' ) < strpos( $hi, 'data-a="ich"' ), 'Reiter Mein Bedarf: Felder oder Reihenfolge stimmen nicht' );
 $_POST = array( 'd' => $d, 'g' => 'm', 'alter' => '45', 'kg' => '65,0', 'cm' => '168', 'akt' => '2', 'form' => 'keto', 'wj' => '1', 'pf' => 'sw' ); mxes_bedarf_speichern();
 $ok( 0 === mxtb_set()['bd']['wj'] && '' === mxtb_set()['bd']['pf'] && 2 === substr_count( mxes_ich_html( mxtb_set() ), 'class="mxes-nf" hidden' ), 'Wechseljahre und Schwangerschaft dürfen nur bei Frau gelten' );
@@ -77,8 +77,8 @@ foreach ( array( array( '', 77.0, 106.0 ), array( '1,2', 58.0, 58.0 ) ) as $e ) 
 }
 // Grenzen: Natrium über USDA-, aber unter Berg-Grenze; Zink über beiden
 $gg = mxlm_tag_html( array( 'ern_m' => array( array( 'k' => 0, 'it' => array( array( 'id' => 'roggenbrot', 'm' => 450, 'e' => 'g' ) ) ) ) ), mxtb_set() );
-$ok( false !== strpos( $gg, 'laut USDA überschritten, laut Berg nicht' ) && false === strpos( $gg, 'Obergrenze' ), 'Grenz-Hinweis fehlt oder falsch formuliert' );
-$ok( false !== strpos( $gg, 'Min 400 · Optimal 700 mg' ) && false !== strpos( $gg, 'unter Minimum' ), 'Min/Optimal-Anzeige fehlt' );
+$ok( false !== strpos( $gg, 'Obergrenze laut USDA überschritten' ), 'Grenz-Hinweis fehlt oder falsch formuliert' );
+$ok( false !== strpos( $gg, 'Ziel 400 mg' ) && false !== strpos( $gg, 'unter dem Ziel' ), 'Min/Optimal-Anzeige fehlt' );
 // Neuer Tag ohne Eingaben legt keinen leeren Eintrag an
 update_user_meta( 1, 'mxtb_e', array() ); mxtb_cache_leer( 1 );
 mxes_speichern(); mxtb_cache_leer( 1 );
