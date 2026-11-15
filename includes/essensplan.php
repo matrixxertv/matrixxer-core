@@ -43,7 +43,7 @@ function mxep_pref( $s ) {
 	$selten = array_values( array_diff( $liste( $p['selten'] ?? array() ), $nein ) );
 	$mz = array_values( array_intersect( array( 'f', 'm', 'a', 's' ), $str( $p['mz'] ?? array() ) ) );
 	return array( 'al' => $al, 'nein' => $nein, 'ja' => array_values( array_diff( $liste( $p['ja'] ?? array() ), $nein, $selten ) ), 'mehr' => $mehr, 'wenig' => $wenig, 'selten' => $selten,
-		'ok' => array_values( array_diff( $liste( $p['ok'] ?? array() ), $nein ) ), 'berg' => empty( $p['berg'] ) ? 0 : 1, 'mz' => $mz ?: array( 'f', 'm', 'a', 's' ) );
+		'ok' => array_values( array_diff( $liste( $p['ok'] ?? array() ), $nein ) ), 'eine' => empty( $p['eine'] ) ? 0 : 1, 'berg' => empty( $p['berg'] ) ? 0 : 1, 'mz' => $mz ?: array( 'f', 'm', 'a', 's' ) );
 }
 // „Nach Dr. Berg“ (Healthy Keto): kein Getreide, keine Kartoffeln, kein Mais, keine Hülsenfrüchte (Hummus bleibt), kein Rapsöl, Obst nur Beeren.
 // Dazu viel Gemüse (siehe mxep_kandidaten) und kein Snack (der Schalter nimmt den Snack aus den Mahlzeiten). Die Kohlenhydrat-Grenze kommt weiter aus der Ernährungsform.
@@ -106,7 +106,7 @@ function mxep_kandidaten( $s ) {
 
 // Aufbau eines Tages: Mahlzeit (0 bis 3), erlaubte Rollen, 1 = darf leer bleiben, 1 = freier Platz (Obst und Nüsse dürfen dort stehen, auch wenn sie sonst
 // zu Frühstück oder Snack gehören). $mz = gewählte Mahlzeiten (f, m, a, s). Fallen Mahlzeiten weg, bekommen die übrigen mehr Plätze, damit der Tag satt macht.
-function mxep_slots( $form, $mz = array( 'f', 'm', 'a', 's' ) ) {
+function mxep_slots( $form, $mz = array( 'f', 'm', 'a', 's' ), $eine = 0 ) {
 	$ml = array( 'f', 'm', 'a', 's' ); $an = array(); foreach ( $ml as $i => $b ) { if ( in_array( $b, $mz, true ) ) { $an[] = $i; } }
 	if ( ! $an ) { $an = array( 0, 1, 2, 3 ); }
 	$haupt = count( array_diff( $an, array( 3 ) ) ); $snack = in_array( 3, $an, true ); $o = array();
@@ -127,6 +127,9 @@ function mxep_slots( $form, $mz = array( 'f', 'm', 'a', 's' ) ) {
 		if ( ! $snack ) { $o[] = array( $i, 'on', 1, 1 ); }                                             // ohne Snack: Obst oder Nüsse als Abschluss der Mahlzeit
 		if ( $haupt < 3 ) { $o[] = array( $i, 'zf', 1, 0 ); $o[] = array( $i, 'on', 1, 1 ); $o[] = array( $i, 'pz', 1, 0 ); } // weniger Mahlzeiten: jede darf größer sein
 		if ( $haupt < 2 ) { $o[] = array( $i, 'p', 1, 0 ); $o[] = array( $i, 'g', 1, 0 ); }
+	}
+	if ( $eine ) { // „Nur eine Eiweißquelle pro Mahlzeit“: Zusatz-Eiweiß (z) fällt aus den Plätzen heraus, Plätze nur für Eiweiß verschwinden
+		$n = array(); foreach ( $o as $sl ) { $r = str_replace( 'z', '', $sl[1] ); if ( '' === $r || ( 'pz' === $sl[1] && ! in_array( $sl[0], array( 3 ), true ) ) || ( 'carnivore' === $form && 'z' === $sl[1] ) ) { continue; } $sl[1] = 'carnivore' === $form ? $sl[1] : $r; $n[] = $sl; } $o = $n;
 	}
 	return $o;
 }
@@ -188,7 +191,7 @@ function mxep_bauen( $s, $seed, $alt = array() ) {
 	return $best;
 }
 function mxep_bauen1( $s, $seed, $alt = array() ) {
-	$K = mxep_kandidaten( $s ); $Z = mxep_ziele( $s ); $slots = mxep_slots( $Z['form'], mxep_pref( $s )['mz'] ); $ml = array( 'f', 'm', 'a', 's' ); $nk = count( mxep_keys() );
+	$K = mxep_kandidaten( $s ); $Z = mxep_ziele( $s ); $slots = mxep_slots( $Z['form'], mxep_pref( $s )['mz'], mxep_pref( $s )['eine'] ); $ml = array( 'f', 'm', 'a', 's' ); $nk = count( mxep_keys() );
 	$bon = array(); $fak = array();
 	foreach ( $K as $id => $k ) {
 		$b = 0.6 * mxep_zufall( $seed, $id ) - (float) ( $alt[ $id ] ?? 0 ) + mxep_gruppen_wert( $k );
@@ -330,7 +333,7 @@ function mxep_woche_vfam( $fam, $fc ) { return 0.0; }
 function mxep_woche_bauen( $s, $seed ) {
 	$K = mxep_kandidaten( $s ); $Z = mxep_ziele( $s ); $nk = count( mxep_keys() ); $ml = array( 'f', 'm', 'a', 's' );
 	$K = array_filter( $K, function ( $k ) { return 'w' !== $k['r']; } ); // keine Kräuter und Gewürze in Gramm-Mengen: im Hotel nicht umsetzbar
-	$slots = mxep_slots( $Z['form'], mxep_pref( $s )['mz'] ); $ns = count( $slots ); $T = 7;
+	$slots = mxep_slots( $Z['form'], mxep_pref( $s )['mz'], mxep_pref( $s )['eine'] ); $ns = count( $slots ); $T = 7;
 	// Start: sieben Tagespläne, jeder meidet, was die Tage davor hatten
 	$bel = array(); $alt = array(); $tt = array(); $W = array_fill( 0, $nk, 0.0 ); $anz = array(); $bs = array(); $gn = array(); $cnt = array(); $fcnt = array();
 	$bon = array(); $fak = array();
@@ -684,6 +687,7 @@ function mxep_pref_html( $s ) {
 		$h .= '<div class="mxep-ki"><p class="mxep-pt">✨ Sag es in deinen Worten</p><textarea class="mxep-kit" rows="3" maxlength="900" placeholder="Zum Beispiel: Low Carb, vor allem Tierisches, wenig Getreide und Reis, keine Pflanzenöle, höchstens mal Olivenöl, kein Rosenkohl" aria-label="Sag es in deinen Worten"></textarea><button type="button" class="mxep-kib">Einsortieren</button><div class="mxep-kiv" aria-live="polite"></div></div>';
 	}
 	$h .= '<p class="mxep-pt">Ausrichtung</p><div class="mxep-bg"><button type="button" aria-pressed="' . ( $pf['berg'] ? 'true' : 'false' ) . '"' . ( $pf['berg'] ? ' class="on"' : '' ) . '>Nach Dr. Berg</button><small>Kein Getreide, keine Kartoffeln, keine Hülsenfrüchte, kein Rapsöl, Obst nur Beeren, viel Gemüse, kein Snack.</small></div>'
+		. '<p class="mxep-pt">Einfach essen</p><div class="mxep-bg mxep-eb"><button type="button" aria-pressed="' . ( $pf['eine'] ? 'true' : 'false' ) . '"' . ( $pf['eine'] ? ' class="on"' : '' ) . '>Pro Mahlzeit nur eine Eiweißquelle</button><small>Zum Beispiel abends nur eine Fleischsorte statt mehrerer.</small></div>'
 		. '<p class="mxep-pt">Meine Mahlzeiten</p><div class="mxep-mz">';
 	foreach ( array( 'f', 'm', 'a', 's' ) as $i => $b ) { $on = in_array( $b, $pf['mz'], true ); $h .= '<button type="button" data-k="' . $b . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . '>' . esc_html( mxep_mahlzeiten()[ $i ] ) . '</button>'; }
 	$h .= '</div><p class="mxep-pt">Das esse ich nicht</p><div class="mxep-al">';
@@ -714,7 +718,7 @@ function mxep_ki_sauber( $j ) {
 	$form = (string) ( $j['form'] ?? '' ); $offen = array();
 	foreach ( array_slice( (array) ( $j['offen'] ?? array() ), 0, 12 ) as $t ) { $t = mb_substr( trim( sanitize_text_field( (string) ( is_scalar( $t ) ? $t : '' ) ) ), 0, 160 ); if ( '' !== $t ) { $offen[] = $t; } }
 	// berg und mz nur, wenn die KI sie nennt: mz leer heißt „dazu wurde nichts gesagt“
-	$pf['berg'] = ! empty( $j['berg'] ) && 'false' !== $j['berg'] ? 1 : 0;
+	$pf['berg'] = ! empty( $j['berg'] ) && 'false' !== $j['berg'] ? 1 : 0; $pf['eine'] = ! empty( $j['eine'] ) && 'false' !== $j['eine'] ? 1 : 0;
 	$pf['mz'] = array_values( array_intersect( array( 'f', 'm', 'a', 's' ), array_map( 'strval', array_filter( (array) ( $j['mz'] ?? array() ), 'is_scalar' ) ) ) );
 	return $pf + array( 'form' => isset( mxlm_formen()[ $form ] ) ? $form : '', 'offen' => $offen );
 }
@@ -729,9 +733,10 @@ function mxep_ki_holen( $text ) {
 	$lm = array(); foreach ( array_keys( mxep_merkmale() ) as $id ) { if ( isset( $a[ $id ] ) ) { $lm[ $id ] = $a[ $id ][0]; } }
 	$sys = "Du sortierst die Essens-Wünsche einer Person in die Einstellungen einer Ernährungs-App ein. Du bekommst einen freien Text auf Deutsch.\n"
 		. "Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach:\n"
-		. '{"form":"","berg":false,"mz":[],"al":[],"mehr":[],"wenig":[],"nein":[],"selten":[],"ja":[],"offen":[]}' . "\n\n"
+		. '{"form":"","berg":false,"eine":false,"mz":[],"al":[],"mehr":[],"wenig":[],"nein":[],"selten":[],"ja":[],"offen":[]}' . "\n\n"
 		. "form: Ernährungsform, nur wenn die Person eine nennt, sonst leer. Erlaubt: " . $paar( mxlm_formen() ) . "\n"
 		. "berg: true, wenn die Person sich nach Dr. Berg, Eric Berg oder Healthy Keto ernähren möchte, sonst false. Das ist ein eigener Schalter und gehört NICHT in offen.\n"
+		. "eine: true, wenn die Person pro Mahlzeit nur eine Eiweißquelle möchte (zum Beispiel nur eine Fleischsorte pro Abendessen, nicht mehrere Fleisch- oder Fischsorten zusammen), sonst false. Das ist ein eigener Schalter und gehört NICHT in offen.\n"
 		. "mz: die Mahlzeiten, die die Person isst, nur wenn sie klar sagt, welche. Erlaubt: f = Frühstück; m = Mittag; a = Abendbrot; s = Snack. Beispiele: kein Frühstück = m,a,s. Keine Snacks = f,m,a. Nur mittags und abends = m,a. Sagt sie nur eine Zahl (zwei Mahlzeiten), ohne welche: mz leer lassen und den Wunsch in offen.\n"
 		. "al: Gruppen, die die Person gar nicht isst oder nicht verträgt. Erlaubt: " . $paar( mxep_meiden() ) . "\n"
 		. "mehr und wenig: Lebensmittel-Gruppen, von denen die Person gern mehr oder nur wenig möchte. Erlaubt: " . $paar( mxep_gruppen() ) . "\n"
@@ -756,6 +761,7 @@ function mxep_ki_mischen( $pf, $v ) {
 	foreach ( array( 'mehr' => 'wenig', 'wenig' => 'mehr' ) as $x => $y ) { $pf[ $x ] = array_merge( array_diff( $pf[ $x ], $v[ $y ] ), $v[ $x ] ); }
 	foreach ( array( 'nein', 'selten', 'ja' ) as $x ) { $andere = array(); foreach ( array( 'nein', 'selten', 'ja' ) as $y ) { if ( $y !== $x ) { $andere = array_merge( $andere, $v[ $y ] ); } } $pf[ $x ] = array_merge( array_diff( $pf[ $x ], $andere ), $v[ $x ] ); }
 	if ( ! empty( $v['mz'] ) ) { $pf['mz'] = $v['mz']; }
+	if ( ! empty( $v['eine'] ) ) { $pf['eine'] = 1; }
 	if ( ! empty( $v['berg'] ) ) { if ( empty( $pf['berg'] ) && empty( $v['mz'] ) ) { $pf['mz'] = array_values( array_diff( $pf['mz'], array( 's' ) ) ); } $pf['berg'] = 1; } // Berg heißt: kein Snack, außer es wurde ausdrücklich anders gesagt
 	// „Gern mehr“ für etwas, das die Person gar nicht isst oder verträgt, ergibt keinen Sinn und fällt weg
 	$pf = mxep_pref( array( 'ep' => $pf ) );
@@ -773,6 +779,7 @@ function mxep_ki_html( $s, $v ) {
 		$z .= '<p class="mxep-kz"><span>' . esc_html( $titel ) . '</span>' . $t . '</p>';
 	};
 	if ( '' !== $v['form'] ) { $zeile( 'Ernährungsform', array( $v['form'] ), array( $bd['form'] ), mxlm_formen(), 'f' ); }
+	if ( ! empty( $v['eine'] ) ) { $zeile( 'Regel', array( 'eine' ), $pf['eine'] ? array( 'eine' ) : array(), array( 'eine' => 'Pro Mahlzeit nur eine Eiweißquelle' ), 'f' ); }
 	if ( $v['berg'] ) { $zeile( 'Ausrichtung', array( 'berg' ), $pf['berg'] ? array( 'berg' ) : array(), array( 'berg' => 'Nach Dr. Berg' ), 'f' ); }
 	if ( $neu['mz'] !== $pf['mz'] ) { $n++; $z .= '<p class="mxep-kz"><span>Meine Mahlzeiten</span>'; foreach ( $neu['mz'] as $b ) { $z .= '<b class="f">' . esc_html( $mzn[ $b ] ) . '</b>'; } $z .= '</p>'; }
 	$weg = array_values( array_diff( $v['mehr'], $neu['mehr'] ) ); // passt nicht zu dem, was die Person nicht isst
@@ -802,7 +809,7 @@ function mxep_aktion( $op ) {
 	$s = mxtb_set();
 	if ( 'pref' === $op ) {
 		$teile = function ( $k ) { return array_filter( array_map( 'sanitize_key', explode( ',', (string) wp_unslash( $_POST[ $k ] ?? '' ) ) ) ); };
-		$s['ep'] = mxep_pref( array( 'ep' => array( 'al' => $teile( 'al' ), 'nein' => $teile( 'nein' ), 'ja' => $teile( 'ja' ), 'mehr' => $teile( 'mehr' ), 'wenig' => $teile( 'wenig' ), 'selten' => $teile( 'selten' ), 'ok' => $teile( 'ok' ), 'berg' => ! empty( $_POST['berg'] ) ? 1 : 0, 'mz' => $teile( 'mz' ) ) ) );
+		$s['ep'] = mxep_pref( array( 'ep' => array( 'al' => $teile( 'al' ), 'nein' => $teile( 'nein' ), 'ja' => $teile( 'ja' ), 'mehr' => $teile( 'mehr' ), 'wenig' => $teile( 'wenig' ), 'selten' => $teile( 'selten' ), 'ok' => $teile( 'ok' ), 'eine' => ! empty( $_POST['eine'] ) ? 1 : 0, 'berg' => ! empty( $_POST['berg'] ) ? 1 : 0, 'mz' => $teile( 'mz' ) ) ) );
 		mxtb_set_save( $s );
 		return array( 'ok' => 1, 'pref' => $s['ep'] );
 	}
@@ -940,7 +947,7 @@ function mxep_css() {
 .mxtb .mxep-kx{min-height:48px;border:1.5px solid #cfc2fb!important;border-radius:99px!important;background:#fff!important;color:#4b2fd0!important;font-size:15px;font-weight:700;cursor:pointer;box-shadow:none!important}
 .mxtb .mxep-kf{margin:10px 0 0;font-size:14px;font-weight:700;color:#a8442e}
 .mxtb .mxep-kz b.da{background:#f3f1f8;color:#6b6786;font-weight:700}.mxtb .mxep-kw{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff4e2;border:1px solid #f6e3c2;color:#5a3a00;font-size:13.5px;font-weight:700}
-.mxtb .mxep-bg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.mxtb .mxep-bg small{flex:1 1 200px;font-size:12.5px;line-height:1.35;color:#5a567a}.mxtb .mxep-mz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mxtb .mxep-bg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.mxtb .mxep-bg small{flex:1 1 200px;font-size:12.5px;line-height:1.35;color:#5a567a}.mxtb .mxep-mz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media(max-width:560px){.mxtb .mxep-mz{grid-template-columns:repeat(2,minmax(0,1fr))}}.mxtb .mxep-mz button{white-space:nowrap}
 .mxtb .mxep-bg button,.mxtb .mxep-mz button{min-height:42px;padding:0 14px!important;border:1.5px solid #d9cffa!important;border-radius:99px!important;background:#fff!important;color:#3a2594!important;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:none!important}
 .mxtb .mxep-mz button{padding:0 2px!important;font-size:13.5px;min-width:0}.mxtb .mxep-bg button.on,.mxtb .mxep-mz button.on{background:#1f7a4d!important;border-color:#1f7a4d!important;color:#fff!important}.mxtb .mxep-bg button.on::before{content:"✓ "}
 .mxtb .mxep-pt{margin:12px 0 6px;font-size:14px;font-weight:800;color:#14112b}
@@ -998,9 +1005,9 @@ if(!bx&&z&&mk==="3"){var sb=z.querySelector(".mxes-sn");if(sb){sb.click();bx=z.q
 var r=add(bx,{n:li.getAttribute("data-n"),id:li.getAttribute("data-id"),m:li.getAttribute("data-m"),e:li.getAttribute("data-e")});n++;var ni=r&&r.querySelector("input[type=number]");if(ni)ni.dispatchEvent(new Event("change",{bubbles:true}))});
 var m=w.querySelector(".mxep-msg");if(m)m.textContent=n?"✓ "+n+(n===1?" Eintrag":" Einträge")+" übernommen. Du findest sie im Reiter Mahlzeiten und kannst sie dort ändern.":"Das hat nicht geklappt.";
 if(n&&bt){bt.disabled=true;bt.textContent="✓ Übernommen";if(k===null)w.querySelectorAll(".mxep-um").forEach(function(b){b.disabled=true})}}
-function epPf(w){var c=w.querySelector(".mxep-pf");if(!c)return;var al=[],mz=[],l={ja:[],nein:[],selten:[],ok:[]},g={mehr:[],wenig:[]},bgb=c.querySelector(".mxep-bg button"),st=c.querySelector(".mxep-ps");c.querySelectorAll(".mxep-mz button.on").forEach(function(b){mz.push(b.getAttribute("data-k"))});c.querySelectorAll(".mxep-gr").forEach(function(r){r.querySelectorAll("button.on").forEach(function(b){g[r.getAttribute("data-w")].push(b.getAttribute("data-k"))})});c.querySelectorAll(".mxep-al button.on").forEach(function(b){al.push(b.getAttribute("data-k"))});
+function epPf(w){var c=w.querySelector(".mxep-pf");if(!c)return;var al=[],mz=[],l={ja:[],nein:[],selten:[],ok:[]},g={mehr:[],wenig:[]},bgb=c.querySelector(".mxep-bg:not(.mxep-eb) button"),egb=c.querySelector(".mxep-eb button"),st=c.querySelector(".mxep-ps");c.querySelectorAll(".mxep-mz button.on").forEach(function(b){mz.push(b.getAttribute("data-k"))});c.querySelectorAll(".mxep-gr").forEach(function(r){r.querySelectorAll("button.on").forEach(function(b){g[r.getAttribute("data-w")].push(b.getAttribute("data-k"))})});c.querySelectorAll(".mxep-al button.on").forEach(function(b){al.push(b.getAttribute("data-k"))});
 c.querySelectorAll(".mxep-fl").forEach(function(f){f.querySelectorAll(".mxep-chip").forEach(function(x){l[f.getAttribute("data-w")].push(x.getAttribute("data-id"))})});st.className="mxep-ps";st.textContent="Speichert …";
-post({action:"mxep",op:"pref",al:al.join(","),ja:l.ja.join(","),nein:l.nein.join(","),selten:l.selten.join(","),mehr:g.mehr.join(","),wenig:g.wenig.join(","),mz:mz.join(","),berg:bgb&&bgb.classList.contains("on")?"1":""},function(d,er){st.className="mxep-ps"+(d?"":" f");st.textContent=d?"✓ Gespeichert":"⚠ "+(er||"Nicht gespeichert");if(d)epAlt(w)})}
+post({action:"mxep",op:"pref",al:al.join(","),ja:l.ja.join(","),nein:l.nein.join(","),selten:l.selten.join(","),mehr:g.mehr.join(","),wenig:g.wenig.join(","),mz:mz.join(","),berg:bgb&&bgb.classList.contains("on")?"1":"",eine:egb&&egb.classList.contains("on")?"1":""},function(d,er){st.className="mxep-ps"+(d?"":" f");st.textContent=d?"✓ Gespeichert":"⚠ "+(er||"Nicht gespeichert");if(d)epAlt(w)})}
 function epNeu(inp,teil){var fl=inp.closest(".mxep-fl"),w=inp.closest(".mxes"),c=inp.closest(".mxep-pf"),n=inp.value.replace(/\s+/g," ").trim().toLowerCase(),st=c.querySelector(".mxep-ps"),id="",nm="";if(!n)return;
 c.querySelectorAll("#mxep-dl option").forEach(function(o){if(!id&&o.value.toLowerCase()===n){id=o.getAttribute("data-id");nm=o.value}});
 if(!id&&teil){c.querySelectorAll("#mxep-dl option").forEach(function(o){if(!id&&o.value.toLowerCase().indexOf(n)===0){id=o.getAttribute("data-id");nm=o.value}})}
@@ -1027,6 +1034,7 @@ if((b=t.closest(".mxep-um"))){e.preventDefault();epUeb(w,b.getAttribute("data-k"
 if((b=t.closest(".mxep-ua"))){e.preventDefault();epUeb(w,null,b);return}
 if(t.closest(".mxep-pfb")){e.preventDefault();emTab(w,"ich");var c=w.querySelector(".mxep-pf");if(c){try{c.scrollIntoView({block:"start",behavior:"smooth"})}catch(x){}}return}
 if((b=t.closest(".mxep-al button"))){e.preventDefault();var on=!b.classList.contains("on");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");epPf(w);return}
+if((b=t.closest(".mxep-eb button"))){e.preventDefault();var eo=!b.classList.contains("on");b.classList.toggle("on",eo);b.setAttribute("aria-pressed",eo?"true":"false");epPf(w);return}
 if((b=t.closest(".mxep-bg button"))){e.preventDefault();var bo=!b.classList.contains("on");b.classList.toggle("on",bo);b.setAttribute("aria-pressed",bo?"true":"false");if(bo){var sn=b.closest(".mxep-pf").querySelector('.mxep-mz button[data-k="s"]');if(sn&&b.closest(".mxep-pf").querySelectorAll(".mxep-mz button.on").length>1){sn.classList.remove("on");sn.setAttribute("aria-pressed","false")}}epPf(w);return}
 if((b=t.closest(".mxep-mz button"))){e.preventDefault();var mo=!b.classList.contains("on");if(!mo&&b.parentNode.querySelectorAll("button.on").length<2)return;b.classList.toggle("on",mo);b.setAttribute("aria-pressed",mo?"true":"false");epPf(w);return}
 if((b=t.closest(".mxep-gr button"))){e.preventDefault();var an=!b.classList.contains("on"),k2=b.getAttribute("data-k");if(an){b.closest(".mxep-pf").querySelectorAll('.mxep-gr button[data-k="'+k2+'"]').forEach(function(o){o.classList.remove("on");o.setAttribute("aria-pressed","false")})}b.classList.toggle("on",an);b.setAttribute("aria-pressed",an?"true":"false");epPf(w);return}
