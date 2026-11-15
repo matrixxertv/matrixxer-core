@@ -150,11 +150,11 @@ function mxep_gruppen_wert( $k ) { return ( $k['gw'] ?? 0 ) > 0 ? 0.7 : ( ( $k['
 
 // Bewertung eines Tages: je Stoff die Deckung (halb Minimum nach Berg, halb offizieller Wert), abzüglich allem, was nicht passt
 function mxep_wert( $t, $Z, $anz, $bonus ) {
-	$w = (float) $bonus - 0.22 * $anz; $n = count( $t ) - 1;
+	$w = (float) $bonus - 0.12 * $anz; $n = count( $t ) - 1;
 	foreach ( $Z['z'] as $z ) {
 		$v = $t[ $z['i'] ];
 		$a = $z['min'] > 0 ? min( 1.0, $v / $z['min'] ) : -1.0; $b = $z['dge'] > 0 ? min( 1.0, $v / $z['dge'] ) : -1.0;
-		$w += ( $a < 0 ? $b : ( $b < 0 ? $a : 0.5 * $a + 0.5 * $b ) ) + ( $a >= 0.995 ? 0.25 : 0 ) + ( $b >= 0.995 ? 0.25 : 0 ); // ganz gedeckt zählt extra
+		$w += ( $a < 0 ? $b : ( $b < 0 ? $a : 0.7 * $a + 0.3 * $b ) ) + ( $a >= 0.9 ? 0.9 : 0 ) + ( $a >= 0.995 ? 0.1 : 0 ) + ( $b >= 0.995 ? 0.1 : 0 ); // Ziel: möglichst viele Stoffe mit mindestens 90 % vom Minimum nach Berg
 		if ( $z['max'] > 0 && $v > $z['max'] ) { $w -= 3 + 20 * min( 2.0, $v / $z['max'] - 1 ); } elseif ( $z['opt'] > 0 && $v > $z['opt'] ) { $w -= 0.4 * min( 1.0, $v / $z['opt'] - 1 ); }
 	}
 	$ab = abs( $t[0] - $Z['en'] ) / $Z['en']; if ( $ab > 0.04 ) { $w -= 40 * ( $ab - 0.04 ); }
@@ -174,6 +174,19 @@ function mxep_zufall( $seed, $id ) { return ( crc32( $seed . '|' . $id ) % 1000 
  * Rückgabe: array( 'sl' => Liste der Plätze als array( Mahlzeit, Rollen, darf leer bleiben, Lebensmittel, Vielfaches, freier Platz ) )
  */
 function mxep_bauen( $s, $seed, $alt = array() ) {
+	// Mehrere Anläufe mit leicht anderem Zufall, genommen wird der Tag mit den meisten Stoffen ab 90 % vom Minimum nach Berg (bei Gleichstand der mit der besseren Bewertung)
+	$Z = mxep_ziele( $s ); $best = null; $bz = -1; $bw = -1e9;
+	for ( $j = 0; $j < 12; $j++ ) {
+		$p = mxep_bauen1( $s, 0 === $j ? $seed : $seed * 31 + $j * 7919, $alt ); $t = mxep_summe( $p ); $n = 0;
+		foreach ( $Z['z'] as $k => $z ) { if ( $z['min'] > 0 && $t[ $k ] >= 0.9 * $z['min'] ) { $n++; } }
+		$ok = abs( $t['en'] - $Z['en'] ) <= 0.09 * $Z['en'] && $t['khn'] <= $Z['kh'] + 1.5 && $t['pr'] >= 0.95 * $Z['pr'] && $t['pr'] <= 1.05 * $Z['pro'];
+		foreach ( $Z['z'] as $k => $z ) { if ( $z['max'] > 0 && $t[ $k ] > $z['max'] ) { $ok = false; } }
+		$w = $ok ? $n : $n - 100;
+		if ( null === $best || $w > $bz ) { $best = $p; $bz = $w; }
+	}
+	return $best;
+}
+function mxep_bauen1( $s, $seed, $alt = array() ) {
 	$K = mxep_kandidaten( $s ); $Z = mxep_ziele( $s ); $slots = mxep_slots( $Z['form'], mxep_pref( $s )['mz'] ); $ml = array( 'f', 'm', 'a', 's' ); $nk = count( mxep_keys() );
 	$bon = array(); $fak = array();
 	foreach ( $K as $id => $k ) {
@@ -222,7 +235,7 @@ function mxep_bauen( $s, $seed, $alt = array() ) {
 	foreach ( array( 'p', 'g', '' ) as $r ) { foreach ( $slots as $i => $sl ) { if ( ! in_array( $i, $folge, true ) && ( '' === $r || ( $r === $sl[1] && ! $sl[2] ) ) ) { $folge[] = $i; } } }
 	foreach ( $folge as $i ) { $x = $best( $i, true ); $setze( $i, $x[0] ); }
 	// 2. Verbessern: jeden Platz neu prüfen (anderes Lebensmittel, andere Menge, weglassen), bis sich nichts mehr bessert
-	for ( $runde = 0; $runde < 7; $runde++ ) {
+	for ( $runde = 0; $runde < 14; $runde++ ) {
 		$neu = false;
 		foreach ( $folge as $i ) {
 			$cur = $bel[ $i ]; $x = $best( $i );
