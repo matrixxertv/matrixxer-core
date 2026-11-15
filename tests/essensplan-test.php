@@ -242,5 +242,25 @@ file_put_contents( sys_get_temp_dir() . '/mxep-kopf.js', $kopf ); exec( 'command
 // Tempo: ein Plan muss schnell gerechnet sein
 $t0 = microtime( true ); mxep_bauen( $person( array( 'form' => 'normal' ) ), 99 ); $ok( microtime( true ) - $t0 < 1.5, 'Der Rechner ist zu langsam' );
 
+// Wochenplan: sieben Tage, Wochenziel 75 %, Ausschlüsse gelten, Höchstwerte je Tag, Anzeige, Umschalter
+foreach ( array( 'normal', 'lowcarb', 'vegan', 'carnivore' ) as $wf ) {
+	$sw = $person( array( 'form' => $wf ), array( 'al' => array( 'nuss' ), 'nein' => array( 'lachs' ) ) ); $Zw = mxep_ziele( $sw );
+	$t0 = microtime( true ); $wp = mxep_woche_plan_bauen( $sw, 7 ); $dt = microtime( true ) - $t0; $K = mxep_kandidaten( $sw );
+	$ok( 7 === count( $wp['tage'] ), "Woche $wf: nicht sieben Tage" );
+	$ok( $dt < 6, "Woche $wf: zu langsam (" . round( $dt, 1 ) . ' s)' );
+	$c = mxep_woche_zaehlen( $wp, $Zw ); $S = mxep_woche_summe( $wp );
+	$ok( $c['ok'], "Woche $wf: Kalorien, Eiweiß oder Höchstwert außerhalb" );
+	$ok( 'vegan' === $wf ? $c['n75'] >= 14 : ( 'carnivore' === $wf ? $c['n75'] >= 10 : $c['n75'] >= 18 ), "Woche $wf: nur {$c['n75']} Stoffe ab 75 %" );
+	$bad = 0; foreach ( $wp['tage'] as $tag ) { foreach ( $tag['sl'] as $x ) { if ( '' !== $x[3] && ! isset( $K[ $x[3] ] ) ) { $bad++; } } }
+	$ok( 0 === $bad, "Woche $wf: Lebensmittel, die ausgeschlossen sind (Allergie, Mag ich nicht, Ernährungsform)" );
+	$l = 0; foreach ( $wp['tage'] as $tag ) { foreach ( $tag['sl'] as $x ) { if ( 'rinderleber' === $x[3] || ( '' !== $x[3] && 'leber' === ( $K[ $x[3] ]['fam'] ?? '' ) ) ) { $l++; } } }
+	$ok( $l <= 3, "Woche $wf: Leber $l-mal in der Woche" );
+}
+$sw = $person( array( 'form' => 'lowcarb' ), array( 'berg' => 1 ) ); $wp = mxep_woche_plan_bauen( $sw, 11 ); $hw = mxep_woche_html( $sw, $wp );
+$ok( 8 === substr_count( $hw, 'class="mxep-wt ' ) && false !== strpos( $hw, 'Deckung der Woche' ) && false !== strpos( $hw, 'class="mxep-tg"' ) && false !== strpos( $hw, 'mxep-wneu' ), 'Wochenansicht: Karten, Deckung oder Schalter fehlen' );
+$ok( false !== strpos( mxep_html( $sw, mxep_bauen( $sw, 5 ) ), 'class="mxep-tg"' ) && false !== strpos( mxep_html( $sw, mxep_bauen( $sw, 5 ) ), 'data-v="woche"' ), 'Tagesansicht: Umschalter fehlt' );
+$ok( false === strpos( $hw, 'Rapsöl' ), 'Berg-Woche enthält Rapsöl' );
+$jw = mxep_js_inner(); $ok( false !== strpos( $jw, 'op:b.getAttribute("data-v")==="woche"' ) && false !== strpos( $jw, '.mxep-wneu' ), 'Skript: Umschalter oder Neue Woche fehlen' );
+
 echo $f ? count( $f ) . " FEHLER:\n- " . implode( "\n- ", array_slice( $f, 0, 40 ) ) . "\n" : "ALLES OK (Essensplan, $n Prüfungen)\n";
 exit( $f ? 1 : 0 );

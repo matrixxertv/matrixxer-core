@@ -37,6 +37,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-15' => array(
+			array( 'neu', '<b>Essensplan für die ganze Woche</b>: Der Essensplan rechnet jetzt auch sieben Tage zusammen. Wichtig ist, dass die Woche stimmt: Ein Tag darf viel Omega 3 haben und der nächste keins. Das Ziel sind mindestens 75 % vom Minimum nach Dr. Berg bei möglichst vielen Vitaminen und Mineralstoffen, die Kalorien dürfen dafür bis zu 50 % höher liegen. Allergien, „Mag ich nicht“ und die Regeln nach Dr. Berg gelten weiter. Am Ende siehst du, was Essen allein nicht schafft und was mit Supplementen gedeckt wäre.' ),
+		),
 		'2026-11-14' => array(
 			array( 'neu', '<b>Essensplan</b>: Unter „Ernährung und Supplemente“ schlägt dir die App vor, was du an einem Tag essen kannst, um möglichst alle Vitamine, Mineralstoffe und Spurenelemente zu decken. Sie beachtet deine Ernährungsform, Allergien, was du nicht magst und was du besonders magst. Du bestimmst auch, wovon du gern mehr und wovon du nur wenig möchtest (zum Beispiel mehr Fleisch und Fisch, wenig Getreide und Reis). Dazu kommen der Schalter „Nach Dr. Berg“ und die Wahl, welche Mahlzeiten dein Tag hat. Einzelne Lebensmittel tauschst du mit einem Tipp, mit 🚫 kommt eines nie mehr vor, und alles lässt sich in deine Mahlzeiten übernehmen.' ),
 			array( 'neu', '<b>Aspektarbeit: der Weg zur Freiheit</b>: Jeder Aspekt hat jetzt fünf Stufen (fremd, erkannt, versöhnt, geführt, frei). Unter „Die zwei Seiten“ im Beobachter trägst du direkt ein, welche Angst er tarnt, wofür er dient und was sein Gegenpol ist. „Das große Bild“ erklärt, worum es bei der Aspektarbeit geht.' ),
