@@ -173,6 +173,7 @@ function mxes_html( $f, $s, $d ) {
 		$op = ''; foreach ( array( '' => 'Nein', 'sw' => 'Ja' ) as $k => $l ) { $op .= '<option value="' . $k . '"' . ( $k === $bd['pf'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 		$ol = ''; foreach ( array( '' => 'Gewicht halten', 'ab' => 'Abnehmen (20 % weniger Energie)', 'auf' => 'Aufbauen (10 % mehr Energie)' ) as $k => $l ) { $ol .= '<option value="' . $k . '"' . ( $k === $bd['zl'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 		$ow = ''; foreach ( array( 0 => 'Nein', 1 => 'Ja, in den Wechseljahren oder danach' ) as $k => $l ) { $ow .= '<option value="' . $k . '"' . ( $k === (int) $bd['wj'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
+		$oks = ''; foreach ( array( 0 => 'Genau beim Ziel (kein Spielraum)', 10 => 'Bis 10 % mehr', 20 => 'Bis 20 % mehr', 30 => 'Bis 30 % mehr', 50 => 'Bis 50 % mehr (Standard)' ) as $k => $l ) { $oks .= '<option value="' . $k . '"' . ( $k === (int) $bd['ks'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 		$bw = mxlm_bedarf( $s );
 		$pan['ich'] = '<div class="mxes-c mxes-bd"><div class="mxes-ch"><span class="ic">⚙️</span><b>Mein Bedarf</b></div>'
 			. '<p class="mxk-small">Mit diesen Angaben rechnet die App deinen persönlichen Tagesbedarf aus. Nur du siehst sie.</p><div class="mxes-bf">'
@@ -180,7 +181,7 @@ function mxes_html( $f, $s, $d ) {
 			. '<label><span>Geschlecht</span><select class="mxes-bg">' . $og . '</select></label><label><span>Alter</span><input type="number" inputmode="numeric" min="14" max="110" class="mxes-ba" value="' . esc_attr( $bd['alter'] ? (string) $bd['alter'] : '' ) . '" placeholder="Jahre"></label>'
 			. '<label><span>Gewicht</span><input type="number" inputmode="decimal" min="30" max="300" step="0.1" class="mxes-bk" value="' . esc_attr( $bd['kg'] ? (string) $bd['kg'] : '' ) . '" placeholder="kg"></label><label><span>Größe</span><input type="number" inputmode="numeric" min="120" max="230" class="mxes-bc" value="' . esc_attr( $bd['cm'] ? (string) $bd['cm'] : '' ) . '" placeholder="cm"></label>'
 			. '<label class="b"><span>Bewegung</span><select class="mxes-bt">' . $oa . '</select></label>'
-			. '<label class="b"><span>Ziel</span><select class="mxes-bl">' . $ol . '</select></label><label class="b"><span>Wechseljahre</span><select class="mxes-bw">' . $ow . '</select></label>'
+			. '<label class="b"><span>Ziel</span><select class="mxes-bl">' . $ol . '</select></label><label class="b"><span>Wechseljahre</span><select class="mxes-bw">' . $ow . '</select></label><label class="b"><span>Kalorien-Spielraum im Wochenplan</span><select class="mxes-bk2">' . $oks . '</select></label>'
 			. '<label class="b"><span>Schwanger oder Stillzeit</span><select class="mxes-bp">' . $op . '</select></label><label class="b"><span>Eiweiß: eigener Wert (g je kg)</span><input type="number" inputmode="decimal" min="0.8" max="3" step="0.1" class="mxes-bq" value="' . esc_attr( $bd['pk'] ? (string) $bd['pk'] : '' ) . '" placeholder="z. B. 1,5"></label></div>'
 			. '<button type="button" class="mxes-b1 mxes-bsave" style="width:100%;margin-top:12px">Speichern</button><p class="mxk-small mxes-bm"></p>'
 			. '<div class="mxes-be">' . mxes_bedarf_text( $bw ) . '</div></div>' . ( function_exists( 'mxep_pref_html' ) ? mxep_pref_html( $s ) : '' );
@@ -344,7 +345,7 @@ function emTeil(n){var d=INH[n]||{},own=rat(n),o={n:0,ziel:{},rest:{}},k;if(!own
 function emTeilen(n,msg){var t=emTeil(n),zl=[],z;for(z in t.ziel)zl.push(z);if(!zl.length)return;msg.textContent="Teilt auf …";var go=function(){var m=zl.shift();if(!m){post({action:"mxlm_inh",name:n,w:JSON.stringify(t.rest)},function(d,er){if(d){INH=d.inh||{};emInh()}else msg.textContent=er||"Das hat nicht geklappt."});return}var nw={},q;for(q in (INH[m]||{}))nw[q]=INH[m][q];for(q in t.ziel[m]){if(q==="eu"){nw.eu=nw.eu||{};for(var q2 in t.ziel[m].eu)nw.eu[q2]=t.ziel[m].eu[q2]}else nw[q]=t.ziel[m][q]}post({action:"mxlm_inh",name:m,w:JSON.stringify(nw)},function(d,er){if(d){INH=d.inh||{};go()}else msg.textContent=er||"Das hat nicht geklappt."})};go()}
 function emZu(){var w=emW();if(w)w.querySelectorAll(".mxes-sh").forEach(function(x){x.hidden=true});emP=null}
 function emBd(w){var sh=w.querySelector(".mxes-bd"),m=sh.querySelector(".mxes-bm"),v=function(c){return sh.querySelector(c).value},fm=w.closest("form"),di=fm?fm.querySelector("input[name=d]"):null,bt=sh.querySelector(".mxes-bsave");m.textContent="";bt.disabled=true;
-post({action:"mxes_bedarf",g:v(".mxes-bg"),alter:v(".mxes-ba"),kg:String(v(".mxes-bk")).replace(",","."),cm:v(".mxes-bc"),akt:v(".mxes-bt"),form:v(".mxes-bo"),pf:v(".mxes-bp"),zl:v(".mxes-bl"),wj:v(".mxes-bw"),pk:String(v(".mxes-bq")).replace(",","."),d:di&&di.value?di.value:w.getAttribute("data-d")},function(d,er){bt.disabled=false;if(!d){m.textContent=er||"Das hat nicht geklappt.";return}
+post({action:"mxes_bedarf",g:v(".mxes-bg"),alter:v(".mxes-ba"),kg:String(v(".mxes-bk")).replace(",","."),cm:v(".mxes-bc"),akt:v(".mxes-bt"),form:v(".mxes-bo"),pf:v(".mxes-bp"),zl:v(".mxes-bl"),wj:v(".mxes-bw"),ks:v(".mxes-bk2"),pk:String(v(".mxes-bq")).replace(",","."),d:di&&di.value?di.value:w.getAttribute("data-d")},function(d,er){bt.disabled=false;if(!d){m.textContent=er||"Das hat nicht geklappt.";return}
 var rg=w.querySelector(".mxes-ring");rg.setAttribute("data-b",d.w.en);w.querySelector(".mxes-kb").textContent="von "+emZ(d.w.en)+" kcal";w.querySelectorAll(".mxes-mk>div[data-k]").forEach(function(x){var k=x.getAttribute("data-k");x.setAttribute("data-b",d.w[k])});var zn=w.querySelector(".mxes-zn");if(zn)zn.textContent=d.note;
 w.querySelector(".mxes-bdb em").textContent=d.name;var tb=w.querySelector(".mxes-nw .mxlm-tb");if(tb&&d.html)tb.innerHTML=d.html;var be=w.querySelector(".mxes-be");if(be&&d.text)be.innerHTML=d.text;m.textContent=d.pers?"✓ Gespeichert":"✓ Gespeichert. Für deinen eigenen Bedarf fehlen noch Angaben.";emTag();if(typeof epAlt==="function")epAlt(w)})}
 function emTab(w,k){w.querySelectorAll(".mxes-tabs button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-t")===k)});w.querySelectorAll(".mxes-tp").forEach(function(x){x.hidden=x.getAttribute("data-t")!==k});if(k==="nw"){clearTimeout(emT);emSave()}if(k==="ep"&&typeof epLad==="function")epLad(w)}
@@ -421,7 +422,7 @@ function mxes_speichern() {
 function mxes_bedarf_speichern() {
 	$s = mxtb_set();
 	$roh = array();
-	foreach ( array( 'g', 'alter', 'kg', 'cm', 'akt', 'form', 'pf', 'pk', 'zl', 'wj' ) as $k ) { $roh[ $k ] = str_replace( ',', '.', sanitize_text_field( wp_unslash( (string) ( $_POST[ $k ] ?? '' ) ) ) ); }
+	foreach ( array( 'g', 'alter', 'kg', 'cm', 'akt', 'form', 'pf', 'pk', 'zl', 'wj', 'ks' ) as $k ) { $roh[ $k ] = str_replace( ',', '.', sanitize_text_field( wp_unslash( (string) ( $_POST[ $k ] ?? '' ) ) ) ); }
 	$s['bd'] = mxlm_bd( array( 'bd' => $roh ) );
 	mxtb_set_save( $s );
 	$b = mxlm_bedarf( $s );

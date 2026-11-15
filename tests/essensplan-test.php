@@ -278,5 +278,10 @@ if ( function_exists( 'mxtb_set_save' ) && function_exists( 'mxep_aktion' ) ) {
 		$r = mxep_aktion( 'wzurueck' ); $ok( ! in_array( $id0, mxep_pref( mxtb_set() )['nein'], true ), 'Rückgängig: Lebensmittel ist wieder erlaubt' );
 	} catch ( \Throwable $e ) { $ok( false, 'Abwählen: ' . $e->getMessage() ); }
 }
+$kok = true; foreach ( array( 0, 10, 20, 30, 50 ) as $v ) { if ( mxlm_bd( array( 'bd' => array( 'ks' => $v ) ) )['ks'] !== $v ) { $kok = false; } }
+$ok( $kok && 50 === mxlm_bd( array() )['ks'] && 50 === mxlm_bd( array( 'bd' => array( 'ks' => 77 ) ) )['ks'], 'Kalorien-Spielraum: erlaubte Werte, Standard 50' );
+$z10 = mxep_ziele( $person( array( 'form' => 'lowcarb', 'ks' => 10 ), array( 'berg' => 1 ) ) ); $ok( 10 === $z10['ks'], 'Kalorien-Spielraum fließt in die Ziele' );
+$s10 = $person( array( 'form' => 'lowcarb', 'ks' => 10 ), array( 'berg' => 1 ) ); $w10 = mxep_woche_summe( mxep_woche_plan_bauen( $s10, 7 ) ); $ok( $w10['W']['en'] / 7 <= 2000 * 1.16 || $w10['W']['en'] / 7 <= mxep_ziele( $s10 )['en'] * 1.16, 'Kalorien-Spielraum 10 %: Wochenschnitt bleibt nahe am Ziel' );
+$ok( false !== strpos( $hw, 'mxep-wja' ) && false !== strpos( mxep_js_inner(), 'op:"wja"' ), 'Lücken: „Mehr davon im Plan“ vorhanden' );
 echo $f ? count( $f ) . " FEHLER:\n- " . implode( "\n- ", array_slice( $f, 0, 40 ) ) . "\n" : "ALLES OK (Essensplan, $n Prüfungen)\n";
 exit( $f ? 1 : 0 );
