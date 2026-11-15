@@ -46,7 +46,7 @@ pruefe( isset( mxdk_felder_teil( 2 )['p_pol'] ) && ! isset( mxdk_felder_teil( 2 
 // 2) Gesprächsführung je Teil
 list( $f2, $v2 ) = mxdk_system( $neu( 2 ), 1 ); list( $f3, $v3 ) = mxdk_system( $neu( 3 ), 1 );
 foreach ( array( 'Deep Dive 2', 'welche Angst dieser Aspekt tarnt', 'Hier analysierst DU', 'Wut und Entschlossenheit', 'Ziele anvisieren und zielstrebig umsetzen', 'welchen Vorteil hat ihr Ego davon', 'niedlich oder unschuldig', 'Der Wütende tarnt die Angst vor Verletzung', 'Auch er ist nur ein Aspekt', 'Urangst', 'Frequenz der Matrix', 'die Urangst kommt aus der Trennung', 'von uns selbst und von der Welt', 'alles im Außen als Gefahr, sogar der Optimist', 'Sie erkennt SELBST, woher ihre Angst kommt', 'Sag es ihr nicht vor', 'p_trennung', 'Beobachter', 'Freiheit', 'heute nicht greifbar', 'p_poldient', 'erkannt, versöhnt, geführt, frei', 'Notruf', '"saetze"' ) as $w ) { pruefe( false !== strpos( $f2, $w ), "Deep Dive 2: im Prompt fehlt „{$w}“" ); }
-foreach ( array( 'Deep Dive 3', 'tief versteckten', 'Obersatz', 'Untersätze', 'Bis zu 12 Sätze', 'immer, nie, muss, darf nicht', 'g_bereiche', 'Bewerte und widerlege hier nichts', 'Notruf' ) as $w ) { pruefe( false !== strpos( $f3, $w ), "Deep Dive 3: im Prompt fehlt „{$w}“" ); }
+foreach ( array( 'Deep Dive 3', 'tief versteckten', 'Obersatz', 'Untersätze', 'Bis zu 12 Sätze', 'immer, nie, muss, darf nicht', 'g_bereiche', 'KEIN Therapiegespräch', 'g_unter', 'g_offen', 'LANDKARTE', 'Notruf' ) as $w ) { pruefe( false !== strpos( $f3, $w ), "Deep Dive 3: im Prompt fehlt „{$w}“" ); }
 pruefe( false === strpos( $f2, 'glaub_staerke' ) && false === strpos( $f3, 'p_pol =' ) && false !== strpos( $v2, 'Aktuelle Phase: ankommen' ) && false !== strpos( $v3, 'Themen für Glaubenssätze: Geld' ), 'Prompts sauber getrennt, Stand der Person dabei' );
 pruefe( false !== strpos( mxam_aspekt_sicht( 'deepdive' ), 'Den Gegenpol analysierst hier DU' ) && false !== strpos( mxam_aspekt_sicht( 'gespraech' ), 'Lass die Person den Gegenpol selbst finden' ), 'Gegenpol: sonst findet ihn jeder selbst, im Deep Dive analysiert ihn die KI' );
 $src = file_get_contents( $R . '/modules/98-durchlauf.php' ); pruefe( false !== strpos( $src, 'ALLE GLAUBENSSÄTZE FESTHALTEN' ) && false !== strpos( $src, '\"saetze\\": [], \\"phase\\": \\"ankommen|trigger' ) || false !== strpos( $src, 'saetze\": [], \"phase\": \"ankommen|trigger' ) || false !== strpos( $src, 'ALLE GLAUBENSSÄTZE FESTHALTEN' ), 'Deep Dive 1 hält alle Glaubenssätze fest' );
@@ -102,9 +102,9 @@ pruefe( 'mein eigener Text' === $p['will'] && 'Kraft' === $p['kostet'] && 'Mitge
 $GLOBALS['M'] = array(); $s = $neu( 3 );
 $GLOBALS['KI'] = array(
 	array( 'antwort' => 'Mit welchem Oberthema beginnen wir?', 'vorschlaege' => array( 'Geld', 'Eigener Wert' ), 'daten' => array(), 'phase' => 'ankommen' ),
-	array( 'antwort' => 'Was muss man tun, um Geld zu haben?', 'daten' => array( 'g_thema' => 'Geld' ), 'phase' => 'sammeln' ),
-	array( 'antwort' => 'Zwei Sätze habe ich notiert. Und was bedeutet das über dich?', 'daten' => array( 'g_bereiche' => 'verdienen' ), 'phase' => 'sammeln', 'saetze' => array( array( 't' => 'Geld muss man sich hart verdienen', 'th' => 'Geld' ), array( 't' => 'Reiche Menschen sind gierig', 'th' => 'Geld' ) ) ),
-	array( 'antwort' => 'Notiert. Was folgt daraus noch?', 'daten' => array( 'g_bereiche' => 'verdienen, besitzen' ), 'phase' => 'abschluss', 'saetze' => array( array( 't' => 'Ich verdiene es nicht, viel zu haben', 'th' => 'Eigener Wert', 'w' => 'Der Schüchterne' ), array( 't' => 'Geld muss man sich hart verdienen', 'ob' => 'Ich verdiene es nicht, viel zu haben' ) ) ),
+	array( 'antwort' => 'Was muss man tun, um Geld zu haben?', 'daten' => array( 'g_thema' => 'Geld', 'g_unter' => 'Geld verdienen' ), 'phase' => 'sammeln' ),
+	array( 'antwort' => 'Zwei Sätze habe ich notiert. Und was bedeutet das über dich?', 'daten' => array( 'g_bereiche' => 'regeln', 'g_offen' => '6', 'g_stand' => 'weiter' ), 'phase' => 'sammeln', 'saetze' => array( array( 't' => 'Geld muss man sich hart verdienen', 'th' => 'Geld' ), array( 't' => 'Reiche Menschen sind gierig', 'th' => 'Geld' ) ) ),
+	array( 'antwort' => 'Notiert. Was folgt daraus noch?', 'daten' => array( 'g_bereiche' => 'regeln, erwartung', 'g_offen' => '3' ), 'phase' => 'abschluss', 'saetze' => array( array( 't' => 'Ich verdiene es nicht, viel zu haben', 'th' => 'Eigener Wert', 'w' => 'Der Schüchterne' ), array( 't' => 'Geld muss man sich hart verdienen', 'ob' => 'Ich verdiene es nicht, viel zu haben' ) ) ),
 	array( 'antwort' => 'Diese Sätze tragen die anderen.', 'daten' => array( 'g_obersaetze' => 'Ich verdiene es nicht, viel zu haben' ), 'phase' => 'abschluss', 'saetze' => array( array( 't' => 'Reiche Menschen sind gierig', 'ob' => 'Ich verdiene es nicht, viel zu haben' ) ) ),
 	array( 'antwort' => 'Heute sind drei Sätze dazugekommen. Bereit?', 'daten' => array( 'g_weiter' => 'ausgeben', 'mitnehmen' => 'Es ist ein Satz, keine Wahrheit' ), 'phase' => 'abschluss', 'bereit' => true ),
 );
@@ -114,6 +114,32 @@ pruefe( 3 === count( $gl ) && 3 === count( $s['gs'] ) && 'abschluss' === $s['ph'
 pruefe( $by['Geld muss man sich hart verdienen']['ob'] === $by['Ich verdiene es nicht, viel zu haben']['id'] && $by['Reiche Menschen sind gierig']['ob'] === $by['Ich verdiene es nicht, viel zu haben']['id'] && 'Der Schüchterne' === $by['Ich verdiene es nicht, viel zu haben']['w'] && 'Eigener Wert' === $by['Ich verdiene es nicht, viel zu haben']['th'], 'Deep Dive 3: Untersätze hängen am Obersatz, Thema und Aspekt stimmen' );
 $pub = mxdk_pub( $s ); pruefe( 3 === $pub['teil'] && 3 === $pub['fest']['gs'] && 0 === strpos( $pub['titel'], 'Deep Dive 3 · Geld' ) && '3 Glaubenssätze' === mxdk_heil_text( $s ), 'Deep Dive 3: Anzeige' );
 $sys = $GLOBALS['KI_SYS'][ count( $GLOBALS['KI_SYS'] ) - 1 ]; pruefe( is_array( $sys ) && false !== strpos( $sys[1], 'In diesem Gespräch schon festgehaltene Glaubenssätze: 3' ) && false !== strpos( $sys[1], 'Geld muss man sich hart verdienen' ), 'Deep Dive 3: die KI sieht, was schon in der Liste steht' );
+
+// 6) Landkarte: Unterthemen, Fortschritt, Suchfragen, Start mit festem Unterthema
+$kar = mxgk_karte(); $ok10 = count( $kar ) >= 10; foreach ( $kar as $ob => $un ) { if ( count( $un ) < 6 || count( $un ) !== count( array_unique( $un ) ) ) { $ok10 = false; } }
+pruefe( $ok10 && isset( $kar['Sicherheit'] ) && in_array( 'Finanzielle Sicherheit', $kar['Sicherheit'], true ), 'Landkarte: Oberthemen mit je mindestens 6 verschiedenen Unterthemen' );
+pruefe( 12 === count( mxgk_sonden() ) && 12 === mxgk_sonden_fertig( implode( ', ', array_keys( mxgk_sonden() ) ) ), 'Landkarte: zwölf feste Suchfragen' );
+pruefe( 0 === mxgk_prozent( 0, array() ) && 50 === mxgk_prozent( 5, array( 'o' => 5 ) ) && 95 === mxgk_prozent( 50, array( 'o' => 0 ) ) && 100 === mxgk_prozent( 5, array( 'aus' => 1 ) ) && mxgk_prozent( 3, array() ) <= 10, 'Landkarte: Prozent (5 gefunden, 5 offen = 50 %, vor ausgeschöpft nie über 95 %)' );
+// die Runden oben haben das Unterthema „Geld verdienen“ gemerkt: Sätze tragen das Unterthema, Stand ist gespeichert
+list( $gu, $go ) = mxgk_gefunden( 1 ); $st = mxgk_stand( 1 ); $kk = mxgk_key( 'Geld', 'Geld verdienen' );
+pruefe( ( $gu[ $kk ] ?? 0 ) >= 2 && isset( $st[ $kk ] ) && 3 === $st[ $kk ]['o'] && 'regeln, erwartung' === $st[ $kk ]['sd'] && empty( $st[ $kk ]['aus'] ), 'Landkarte: Sätze tragen das Unterthema, Schätzung und Suchfragen gemerkt' );
+$pr = mxgk_prompt( 1, array( 'g_thema' => 'Geld', 'g_unter' => 'Geld verdienen' ) ); pruefe( false !== strpos( $pr, 'Geld verdienen' ) && false !== strpos( $pr, 'regeln, erwartung' ) && false !== strpos( $pr, 'Besitz und Reichtum' ), 'Landkarte: die KI sieht Unterthemen und erledigte Suchfragen' );
+// ausgeschöpft zählt nur, wenn alle Suchfragen durch sind
+mxgk_merken( 1, array( 'g_thema' => 'Geld', 'g_unter' => 'Geld verdienen', 'g_stand' => 'ausgeschoepft', 'g_bereiche' => 'regeln, erwartung', 'g_offen' => '0' ) ); $st = mxgk_stand( 1 );
+pruefe( empty( $st[ $kk ]['aus'] ), 'Landkarte: ohne alle Suchfragen nicht ausgeschöpft' );
+mxgk_merken( 1, array( 'g_thema' => 'Geld', 'g_unter' => 'Geld verdienen', 'g_stand' => 'ausgeschoepft', 'g_bereiche' => implode( ', ', array_keys( mxgk_sonden() ) ), 'g_offen' => '0' ) ); $st = mxgk_stand( 1 );
+pruefe( ! empty( $st[ $kk ]['aus'] ) && 100 === mxgk_prozent( 3, $st[ $kk ] ), 'Landkarte: mit allen Suchfragen ausgeschöpft = 100 %' );
+$h = mxgk_html( 1 ); pruefe( 10 === substr_count( $h, 'class="mxgk-o"' ) && substr_count( $h, 'data-dl="gstart"' ) === array_sum( array_map( 'count', $kar ) ) && false !== strpos( $h, 'ausgeschöpft ✓' ) && false !== strpos( $h, '<details class="mxgk"' ), 'Landkarte: Liste zum Ausklappen mit allen Oberthemen und Unterthemen' );
+pruefe( mxgk_unter_fest( 'Sicherheit', 'Zuhause und Ort' ) && ! mxgk_unter_fest( 'Sicherheit', 'Quatsch' ) && ! mxgk_ober_ok( 'Quatsch' ), 'Landkarte: feste Paare werden geprüft' );
+// ein Gespräch mit festem Unterthema fragt nicht mehr nach dem Thema
+$GLOBALS['M'] = array(); $s = $neu( 3 ); $s['daten'] = array( 'g_thema' => 'Sicherheit', 'g_unter' => 'Zuhause und Ort' ); $s['ph'] = 'sammeln';
+$GLOBALS['KI'] = array( array( 'antwort' => 'Erste Frage zu Regeln.', 'daten' => array(), 'phase' => 'sammeln', 'saetze' => array( array( 't' => 'Ein Zuhause darf man nie verlieren', 'th' => 'Sicherheit' ) ) ) );
+$r = mxdk_runde( 1, $s, '' ); $ky = mxgk_key( 'Sicherheit', 'Zuhause und Ort' ); list( $gu2 ) = mxgk_gefunden( 1 );
+pruefe( true === $r[0] && 'sammeln' === $r[1]['ph'] && 1 === ( $gu2[ $ky ] ?? 0 ) && isset( $r[2]['gk'] ) && false !== strpos( $r[2]['gk'], 'Zuhause und Ort' ), 'Landkarte: Start mit festem Unterthema, Satz zählt dort, Liste wird mitgeschickt' );
+$sy = $GLOBALS['KI_SYS'][ count( $GLOBALS['KI_SYS'] ) - 1 ]; pruefe( false !== strpos( $sy[1], 'Unterthema „Zuhause und Ort“' ), 'Landkarte: das Unterthema steht im Gespräch' );
+// ohne Unterthema geht es nicht aus dem Ankommen heraus
+$GLOBALS['M'] = array(); $s = $neu( 3 ); $GLOBALS['KI'] = array( array( 'antwort' => 'Womit beginnen wir?', 'daten' => array( 'g_thema' => 'Geld' ), 'phase' => 'sammeln' ) ); $r = mxdk_runde( 1, $s, '' );
+pruefe( 'ankommen' === $r[1]['ph'], 'Landkarte: ohne Unterthema bleibt es beim Ankommen' );
 
 // 6) Deep Dive 1: weitere Glaubenssätze werden mitgenommen, der Hauptsatz entsteht nicht doppelt
 $GLOBALS['M'] = array(); $s = $neu( 1 ); $s['daten'] = array( 'aspekt' => 'Der Helfer', 'glaub_thema' => 'Eigener Wert' );
@@ -133,5 +159,6 @@ pruefe( false !== strpos( $src, 'class="mxdl-tabs"' ) && false !== strpos( $src,
 // 8) Reiter 4: Formular mit Vorschlägen (nur hier, im bezahlten Deep Dive)
 pruefe( array( 'p_urangst', 'p_trennung', 'p_beobachter' ) === mxdk_sektionen( 2 )['urangst'][1], 'Deep Dive 2: in der Phase Urangst wird festgehalten, wovon sie sich getrennt erlebt' );
 pruefe( false !== strpos( $src, "'pform' === \$do" ) && false !== strpos( $src, 'data-teil="4"' ) && false !== strpos( $src, "'vor' => mxbn_vorschlaege()" ) && false !== strpos( $src, 'function fInit()' ) && false !== strpos( $src, '4 === $dd' ), 'Reiter 4 Formular: Vorschläge, Speichern, direkt anwählbar über ?dd=4' );
+
 
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Deep Dive 1 bis 3, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
