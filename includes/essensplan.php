@@ -1075,7 +1075,7 @@ function mxep_css() {
 .mxtb .mxep-m{--c:#d9710f;border:2px solid var(--c);border-radius:18px;background:#fff;overflow:hidden}
 .mxtb .mxep-m.m1{--c:#0e8a8a}.mxtb .mxep-m.m2{--c:#5b34d1}.mxtb .mxep-m.m3{--c:#c2417a}
 .mxtb .mxep-mh{display:flex;align-items:center;gap:8px;background:var(--c);color:#fff;padding:6px 6px 6px 14px;min-height:48px}
-.mxtb .mxep-mh b{font-size:16px;color:#fff}.mxtb .mxep-mh small{flex:1;min-width:0;font-size:12.5px;color:#fff;opacity:.92}
+.mxtb .mxep-mh b{flex:0 1 auto;min-width:0;font-size:16px;color:#fff}.mxtb .mxep-mh small{flex:1 0 auto;font-size:12.5px;color:#fff;opacity:.92;white-space:nowrap}.mxtb .mxep-mh .mxep-um{flex:0 0 auto;width:auto!important;max-width:none;margin:0 0 0 auto!important}
 .mxtb .mxep-um{min-height:38px;border:1.5px solid rgba(255,255,255,.7)!important;border-radius:99px!important;background:rgba(255,255,255,.16)!important;color:#fff!important;font-size:13px;font-weight:800;padding:0 12px!important;cursor:pointer;box-shadow:none!important;white-space:nowrap}
 .mxtb .mxep-l{list-style:none!important;margin:0!important;padding:4px 8px 6px 14px!important}
 .mxtb .mxep-l li{display:flex;align-items:center;gap:8px;margin:0!important;padding:6px 0!important;border-top:1px solid #efeaf7;list-style:none!important}.mxtb .mxep-l li:first-child{border-top:0}.mxtb .mxep-l li::before{content:none!important}
