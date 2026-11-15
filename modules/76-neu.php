@@ -38,6 +38,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-15' => array(
+			array( 'neu', '<b>Mein Bedarf</b>: Der Reiter in Ernährung ist jetzt kurz und klar: sechs Zeilen zum Aufklappen, alles speichert von selbst. Neu sind Fragen zu Krafttraining, Stress, Schlaf, Schwitzen, Sonne, Kaffee und Alkohol. Deine Antworten passen dein Minimum einzelner Stoffe an (orientiert nach Dr. Berg).' ),
 			array( 'neu', '<b>Deep Dive 3: Landkarte aller Glaubenssätze</b>: Zu jedem Oberthema gibt es eine feste Liste von Unterthemen (zum Beispiel bei Sicherheit: Finanzen, Körper, Beziehung, Zuhause). Ein Gespräch nimmt sich ein Unterthema vor und geht feste Suchfragen durch, bis wirklich nichts Neues mehr kommt. Das ist keine Therapie, sondern eine Spurensuche. Unten klappst du die Landkarte aus und siehst pro Unterthema einen Fortschrittsbalken: gefundene Sätze im Verhältnis zu dem, was noch vermutet wird.' ),
 			array( 'neu', '<b>Essensplan für die ganze Woche</b>: Der Essensplan rechnet jetzt auch sieben Tage zusammen. Wichtig ist, dass die Woche stimmt: Ein Tag darf viel Omega 3 haben und der nächste keins. Das Ziel sind mindestens 75 % vom Minimum nach Dr. Berg bei möglichst vielen Vitaminen und Mineralstoffen, die Kalorien dürfen dafür bis zu 50 % höher liegen. Allergien, „Mag ich nicht“ und die Regeln nach Dr. Berg gelten weiter. Am Ende siehst du, was Essen allein nicht schafft und was mit Supplementen gedeckt wäre.' ),
 		),

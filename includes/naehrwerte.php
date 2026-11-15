@@ -41,15 +41,34 @@ function mxlm_minima() {
 // Mein Bedarf: Ernährungsformen und Aktivität, daraus der persönliche Bedarf an Energie und Hauptnährstoffen
 function mxlm_formen() { return array( 'normal' => 'Normal (ausgewogen)', 'mediterran' => 'Mediterran', 'lowcarb' => 'Low Carb', 'keto' => 'Keto', 'carnivore' => 'Carnivore', 'vegetarisch' => 'Vegetarisch', 'vegan' => 'Vegan' ); }
 function mxlm_aktiv() { return array( 1 => array( 'Wenig Bewegung (meist sitzen)', 1.2 ), 2 => array( 'Etwas Bewegung im Alltag', 1.4 ), 3 => array( 'Viel Bewegung oder Sport', 1.6 ), 4 => array( 'Sehr viel Bewegung, körperliche Arbeit', 1.8 ) ); }
+// Eine Zeile zum Aufklappen in „Mein Bedarf“: zugeklappt steht unter dem Namen, was eingestellt ist
+function mxlm_zeile( $a, $ic, $nm, $kurz, $inhalt ) {
+	return '<details class="mxes-ak" data-a="' . esc_attr( $a ) . '"><summary><span class="ic">' . $ic . '</span><span class="tx"><b>' . esc_html( $nm ) . '</b><small class="mxes-az">' . esc_html( $kurz ) . '</small></span></summary><div class="mxes-ab">' . $inhalt . '</div></details>';
+}
+// Alltag nach Dr. Berg: Fragen in „Mein Bedarf“ mit je drei Stufen (0, 1, 2). Stelle 2: Aufschlag aufs Minimum in Prozent je Stufe, Stelle 3: fester Aufschlag je Stufe (mg).
+// Welche Stoffe betroffen sind, folgt Dr. Berg (Stress: Magnesium, Zink, B1, Kalium, B5, Vitamin C; Schwitzen: Natrium, Kalium, Magnesium; Kaffee, Tee, Alkohol: B1). Wie stark, ist eine vorsichtige Schätzung. Nie über das Optimum.
+function mxlm_alltag() {
+	return array(
+		'kt' => array( 'Krafttraining', array( 'Nein', '1 bis 2 mal pro Woche', '3 mal und mehr' ), array(), array() ), // hebt das Eiweiß-Minimum: 1,6 / 1,8 / 2,0 g je kg
+		'st' => array( 'Stress', array( 'Wenig', 'Mittel', 'Viel' ), array( 'mg' => 15, 'b1' => 25, 'b5' => 15, 'vc' => 15, 'zn' => 10, 'kl' => 5 ), array() ),
+		'sl' => array( 'Schlaf', array( 'Gut', 'Mittel', 'Schlecht' ), array( 'mg' => 10, 'b1' => 10 ), array() ),
+		'sw' => array( 'Schwitzen, Sauna, Hitze', array( 'Kaum', 'Regelmäßig', 'Stark, täglich' ), array(), array( 'na' => 500, 'kl' => 200, 'mg' => 20 ) ),
+		'so' => array( 'Sonne auf der Haut', array( 'Kaum', 'Etwas', 'Viel' ), array( 'vd' => -25 ), array() ),
+		'kf' => array( 'Kaffee, schwarzer Tee', array( 'Kaum', '2 bis 3 Tassen', '4 und mehr' ), array( 'b1' => 10, 'mg' => 5 ), array() ),
+		'ak' => array( 'Alkohol', array( 'Selten oder nie', 'Mehrmals pro Woche', 'Täglich' ), array( 'b1' => 25, 'mg' => 10, 'zn' => 10, 'fo' => 10 ), array() ),
+	);
+}
 // Gespeicherte Angaben sauber lesen (g = w oder m, alter, kg, cm, akt 1 bis 4, form, pf = Eiweiß-Faktor kraft oder sw, pk = eigener Eiweißwert in g je kg)
 function mxlm_bd( $s ) {
 	$b = isset( $s['bd'] ) && is_array( $s['bd'] ) ? $s['bd'] : array();
 	$g = (string) ( $b['g'] ?? '' ); $f = (string) ( $b['form'] ?? 'normal' ); $a = (int) ( $b['akt'] ?? 2 );
 	$alter = (int) ( $b['alter'] ?? 0 ); $kg = round( (float) ( $b['kg'] ?? 0 ), 1 ); $cm = (int) ( $b['cm'] ?? 0 );
-	return array( 'g' => in_array( $g, array( 'w', 'm' ), true ) ? $g : '', 'alter' => $alter >= 14 && $alter <= 110 ? $alter : 0, 'kg' => $kg >= 30 && $kg <= 300 ? $kg : 0, 'cm' => $cm >= 120 && $cm <= 230 ? $cm : 0,
+	$o = array( 'g' => in_array( $g, array( 'w', 'm' ), true ) ? $g : '', 'alter' => $alter >= 14 && $alter <= 110 ? $alter : 0, 'kg' => $kg >= 30 && $kg <= 300 ? $kg : 0, 'cm' => $cm >= 120 && $cm <= 230 ? $cm : 0,
 		'akt' => isset( mxlm_aktiv()[ $a ] ) ? $a : 2, 'form' => isset( mxlm_formen()[ $f ] ) ? $f : 'normal',
 		'pf' => 'sw' === (string) ( $b['pf'] ?? '' ) ? 'sw' : '', 'zl' => in_array( (string) ( $b['zl'] ?? '' ), array( 'ab', 'auf' ), true ) ? (string) $b['zl'] : '', 'wj' => ! empty( $b['wj'] ) ? 1 : 0, 'ks' => in_array( (int) ( $b['ks'] ?? 50 ), array( 0, 10, 20, 30, 50 ), true ) ? (int) ( $b['ks'] ?? 50 ) : 50,
 		'pk' => round( (float) ( $b['pk'] ?? 0 ), 1 ) >= 0.8 && round( (float) ( $b['pk'] ?? 0 ), 1 ) <= 3.0 ? round( (float) $b['pk'], 1 ) : 0 );
+	foreach ( array_keys( mxlm_alltag() ) as $k ) { $o[ $k ] = max( 0, min( 2, (int) ( $b[ $k ] ?? 0 ) ) ); }
+	return $o;
 }
 // Bedarf an Energie und Hauptnährstoffen als feste Tagesziele, nach Nickis Vorgabe vom 10.11.2026:
 // gerechnet für rund 70 kg und 2.000 kcal, Kohlenhydrate netto (ohne Ballaststoffe). Eiweiß wächst mit dem Körpergewicht, Fett mit der Energie.
@@ -62,7 +81,7 @@ function mxlm_bedarf( $s = null ) {
 	if ( $pers ) { $kcal = ( 10 * $b['kg'] + 6.25 * $b['cm'] - 5 * $b['alter'] + ( 'm' === $b['g'] ? 5 : -161 ) ) * mxlm_aktiv()[ $b['akt'] ][1]; $kcal = max( 1200, min( 4500, round( $kcal / 10 ) * 10 ) ); if ( 'ab' === $b['zl'] ) { $kcal = max( 1200, round( $kcal * 0.8 / 10 ) * 10 ); } elseif ( 'auf' === $b['zl'] ) { $kcal = min( 4500, round( $kcal * 1.1 / 10 ) * 10 ); } }
 	// Kohlenhydrate netto höchstens (feste Obergrenze je Form), Eiweiß = Faktor mal Körpergewicht, Fett = der Rest der Energie.
 	$khm = array( 'normal' => 100, 'keto' => 20, 'lowcarb' => 50, 'mediterran' => 50, 'vegetarisch' => 50, 'vegan' => 50, 'carnivore' => 5 )[ $b['form'] ];
-	$fk = $b['pk'] ? (float) $b['pk'] : 1.6; $fo = $b['pk'] ? (float) $b['pk'] : 2.2; // Eiweiß: Minimum 1,6 g je kg, Optimum 2,2 g je kg (oder eigener Wert)
+	$fk = $b['pk'] ? (float) $b['pk'] : array( 1.6, 1.8, 2.0 )[ $b['kt'] ]; $fo = $b['pk'] ? (float) $b['pk'] : 2.2; // Eiweiß: Minimum 1,6 g je kg (mit Krafttraining 1,8 oder 2,0), Optimum 2,2 g je kg (oder eigener Wert)
 	$pr = round( $fk * $kg ); $mn = mxlm_minima(); $mn['pr'] = (float) $pr;
 	$ber = array();
 	$w = array( 'en' => (float) $kcal, 'pr' => (float) $pr, 'ft' => (float) max( 20, round( ( $kcal - 4 * $pr - 4 * $khm ) / 9 ) ), 'kh' => (float) $khm, 'bs' => 'carnivore' === $b['form'] ? 0.0 : (float) $st['bs'][2], 'zk' => (float) min( $khm, 25 ), 'gf' => 0.0 );
@@ -71,7 +90,20 @@ function mxlm_bedarf( $s = null ) {
 	if ( 'm' === $b['g'] || $nach ) { $w['fe'] = 10.0; $mn['fe'] = 8.0; }
 	if ( $nach ) { $w['ca'] = 1200.0; $mn['ca'] = 1200.0; }
 	if ( 'sw' === $b['pf'] ) { $w['va'] = 3000.0; $mn['va'] = min( 1500.0, 3000.0 ); } // Schwangerschaft und Stillzeit: Vitamin A höchstens 3.000 µg
-	return array( 'w' => $w, 'b' => $ber, 'max' => array( 'kh', 'zk', 'o6' ), 'fk' => $fk, 'mn' => $mn, 'pro' => (float) round( $fo * $kg ), 'pers' => (bool) $pers, 'form' => $b['form'], 'kg' => $kg );
+	// Alltag: Aufschläge aufs Minimum zusammenzählen (höchstens +60 %, Sonne höchstens -50 %), dann beim Optimum deckeln
+	$pz = array(); $fest = array(); $anp = array();
+	foreach ( mxlm_alltag() as $k => $x ) {
+		if ( ! $b[ $k ] ) { continue; }
+		foreach ( $x[2] as $q => $v ) { $pz[ $q ] = ( $pz[ $q ] ?? 0 ) + $v * $b[ $k ]; }
+		foreach ( $x[3] as $q => $v ) { $fest[ $q ] = ( $fest[ $q ] ?? 0 ) + $v * $b[ $k ]; }
+	}
+	foreach ( array_unique( array_merge( array_keys( $pz ), array_keys( $fest ) ) ) as $q ) {
+		$alt = (float) ( $mn[ $q ] ?? 0 ); if ( $alt <= 0 ) { continue; }
+		$neu = min( (float) ( $w[ $q ] ?? $st[ $q ][2] ), $alt * ( 1 + max( -50, min( 60, $pz[ $q ] ?? 0 ) ) / 100 ) + ( $fest[ $q ] ?? 0 ) );
+		$neu = $neu >= 100 ? round( $neu / 10 ) * 10 : ( $neu >= 10 ? round( $neu ) : round( $neu, 1 ) );
+		if ( abs( $neu - $alt ) > 1e-6 ) { $mn[ $q ] = (float) $neu; $anp[ $q ] = array( $alt, (float) $neu ); }
+	}
+	return array( 'w' => $w, 'b' => $ber, 'max' => array( 'kh', 'zk', 'o6' ), 'fk' => $fk, 'mn' => $mn, 'anp' => $anp, 'pro' => (float) round( $fo * $kg ), 'pers' => (bool) $pers, 'form' => $b['form'], 'kg' => $kg );
 }
 // Hinweis, wofür gerechnet wird
 function mxlm_bedarf_hinweis( $b ) {

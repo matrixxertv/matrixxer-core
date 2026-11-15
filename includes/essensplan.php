@@ -77,7 +77,7 @@ function mxep_ziele( $s ) {
 		if ( $min <= 0 && $off <= 0 ) { continue; }
 		$z[ $k ] = array( 'n' => $st[ $k ][0], 'u' => $st[ $k ][1], 'min' => $min, 'dge' => $off, 'opt' => isset( $gr[ $k ] ) ? (float) $st[ $k ][2] : 0.0, 'max' => isset( $gr[ $k ] ) && null !== $gr[ $k ][1] ? (float) $gr[ $k ][1] : 0.0, 'b' => $st[ $k ][3], 'i' => $pos[ $k ] );
 	}
-	return array( 'z' => $z, 'en' => (float) $bw['w']['en'], 'pr' => (float) $bw['w']['pr'], 'pro' => (float) $bw['pro'], 'kh' => (float) $bw['w']['kh'], 'zk' => (float) $bw['w']['zk'], 'ft' => (float) $bw['w']['ft'], 'form' => $bw['form'], 'ks' => (int) mxlm_bd( $s )['ks'] );
+	return array( 'z' => $z, 'en' => (float) $bw['w']['en'], 'pr' => (float) $bw['w']['pr'], 'pro' => (float) $bw['pro'], 'kh' => (float) $bw['w']['kh'], 'zk' => (float) $bw['w']['zk'], 'ft' => (float) $bw['w']['ft'], 'form' => $bw['form'], 'ks' => (int) mxlm_bd( $s )['ks'], 'prm' => 1.1 * (float) $bw['pro'] * ( 1 + (int) mxlm_bd( $s )['ks'] / 100 ) );
 }
 
 // Alle Lebensmittel, die für diese Person in Frage kommen, mit den Nährwerten ihrer üblichen Portion
@@ -311,7 +311,7 @@ function mxep_woche_tag( $t, $Z, $anz, $bonus ) {
 	$r = $t[0] / $Z['en']; $hi = max( 1.04, 1 + $Z['ks'] / 100 );
 	if ( $r < 0.97 ) { $w -= 40 * ( 0.97 - $r ); } elseif ( $r > $hi ) { $w -= 40 * ( $r - $hi ); } elseif ( $r > 1.04 ) { $w -= 0.08 * ( $r - 1.04 ); }
 	if ( $t[ $n ] > $Z['kh'] ) { $w -= 2 + 50 * ( $t[ $n ] - $Z['kh'] ) / max( 20.0, $Z['kh'] ); }
-	if ( $t[1] < $Z['pr'] ) { $w -= 25 * ( 1 - $t[1] / $Z['pr'] ); } elseif ( $t[1] > 1.1 * $Z['pro'] ) { $w -= 25 * ( $t[1] / ( 1.1 * $Z['pro'] ) - 1 ); }
+	if ( $t[1] < $Z['pr'] ) { $w -= 25 * ( 1 - $t[1] / $Z['pr'] ); } elseif ( $t[1] > $Z['prm'] ) { $w -= 25 * ( $t[1] / $Z['prm'] - 1 ); } // Eiweiß-Deckel wächst mit dem Kalorien-Spielraum, sonst könnten die zusätzlichen Kalorien nur aus Fett kommen
 	if ( $Z['zk'] > 0 && $t[5] > $Z['zk'] ) { $w -= 1.5 * min( 2.0, $t[5] / $Z['zk'] - 1 ); }
 	return $w;
 }
@@ -679,31 +679,43 @@ function mxep_html( $s, $plan, $hinweis = '', $rk = false ) {
 	return $h . '<p class="mxk-small mxep-fn">Gemessen am Minimum nach Berg, „DGE“ zeigt die offiziellen Werte (DGE/ÖGE 2025, Omega-3 nach EFSA). Durchschnittswerte. Salz zählt nicht mit (Natrium, bei Jodsalz auch Jod).</p>';
 }
 
-// Karte „Allergien und Vorlieben“ (steht im Reiter Mein Bedarf, speichert von selbst)
+// Zeilen „So esse ich“, „Das esse ich nicht“ und „Vorlieben“ im Reiter Mein Bedarf (zum Aufklappen, speichert von selbst). Kurztexte dazu:
+function mxep_pref_kurz( $s ) {
+	$pf = mxep_pref( $s ); $bd = mxlm_bd( $s ); $md = mxep_meiden(); $mzn = array_combine( array( 'f', 'm', 'a', 's' ), mxep_mahlzeiten() );
+	$essen = array( 'lowcarb' === $bd['form'] ? 'Low Carb' : strtok( mxlm_formen()[ $bd['form'] ], ' ' ) ); if ( $pf['berg'] ) { $essen[] = 'nach Dr. Berg'; }
+	$essen[] = implode( ', ', array_map( function ( $b ) use ( $mzn ) { return $mzn[ $b ]; }, $pf['mz'] ) );
+	$vl = array(); foreach ( array( 'mehr' => 'gern mehr', 'wenig' => 'nur wenig', 'nein' => 'mag ich nicht', 'selten' => 'nur selten', 'ja' => 'besonders gern' ) as $k => $l ) { if ( $pf[ $k ] ) { $vl[] = count( $pf[ $k ] ) . ' ' . $l; } }
+	return array( 'essen' => implode( ' · ', $essen ), 'nicht' => $pf['al'] ? implode( ', ', array_map( function ( $k ) use ( $md ) { return $md[ $k ]; }, $pf['al'] ) ) : 'Nichts ausgeschlossen', 'vorl' => $vl ? implode( ' · ', $vl ) : 'Noch nichts eingetragen' );
+}
 function mxep_pref_html( $s ) {
-	$pf = mxep_pref( $s ); $a = mxlm_alle();
-	$h = '<div class="mxes-c mxep-pf"><div class="mxes-ch"><span class="ic">🥗</span><b>Allergien und Vorlieben</b></div><p class="mxk-small">Gilt für deinen Essensplan. Nur du siehst das. <b class="mxep-ps" aria-live="polite">Speichert von selbst</b></p>';
+	$pf = mxep_pref( $s ); $a = mxlm_alle(); $kz = mxep_pref_kurz( $s ); $bd = mxlm_bd( $s );
+	$h = '<div class="mxep-pf">';
 	if ( mxep_ki_ok() ) {
-		$h .= '<div class="mxep-ki"><p class="mxep-pt">✨ Sag es in deinen Worten</p><textarea class="mxep-kit" rows="3" maxlength="900" placeholder="Zum Beispiel: Low Carb, vor allem Tierisches, wenig Getreide und Reis, keine Pflanzenöle, höchstens mal Olivenöl, kein Rosenkohl" aria-label="Sag es in deinen Worten"></textarea><button type="button" class="mxep-kib">Einsortieren</button><div class="mxep-kiv" aria-live="polite"></div></div>';
+		$h .= mxlm_zeile( 'ki', '✨', 'Sag es in deinen Worten', 'Schreib frei, die App sortiert es für dich ein', '<div class="mxep-ki"><textarea class="mxep-kit" rows="3" maxlength="900" placeholder="Zum Beispiel: Low Carb, vor allem Tierisches, wenig Getreide und Reis, keine Pflanzenöle, höchstens mal Olivenöl, kein Rosenkohl" aria-label="Sag es in deinen Worten"></textarea><button type="button" class="mxep-kib">Einsortieren</button><div class="mxep-kiv" aria-live="polite"></div></div>' );
 	}
-	$h .= '<p class="mxep-pt">Ausrichtung</p><div class="mxep-bg"><button type="button" aria-pressed="' . ( $pf['berg'] ? 'true' : 'false' ) . '"' . ( $pf['berg'] ? ' class="on"' : '' ) . '>Nach Dr. Berg</button><small>Kein Getreide, keine Kartoffeln, keine Hülsenfrüchte, kein Rapsöl, Obst nur Beeren, viel Gemüse, kein Snack.</small></div>'
+	$of = ''; foreach ( mxlm_formen() as $k => $l ) { $of .= '<option value="' . esc_attr( $k ) . '"' . ( $k === $bd['form'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
+	$e = '<div class="mxes-bf"><label class="b"><span>Ernährungsform</span><select class="mxes-bo">' . $of . '</select></label></div>'
+		. '<p class="mxep-pt">Ausrichtung</p><div class="mxep-bg"><button type="button" aria-pressed="' . ( $pf['berg'] ? 'true' : 'false' ) . '"' . ( $pf['berg'] ? ' class="on"' : '' ) . '>Nach Dr. Berg</button><small>Kein Getreide, keine Kartoffeln, keine Hülsenfrüchte, kein Rapsöl, Obst nur Beeren, viel Gemüse, kein Snack.</small></div>'
 		. '<p class="mxep-pt">Einfach essen</p><div class="mxep-bg mxep-eb"><button type="button" aria-pressed="' . ( $pf['eine'] ? 'true' : 'false' ) . '"' . ( $pf['eine'] ? ' class="on"' : '' ) . '>Pro Mahlzeit nur eine Eiweißquelle</button><small>Zum Beispiel abends nur eine Fleischsorte statt mehrerer.</small></div>'
 		. '<p class="mxep-pt">Meine Mahlzeiten</p><div class="mxep-mz">';
-	foreach ( array( 'f', 'm', 'a', 's' ) as $i => $b ) { $on = in_array( $b, $pf['mz'], true ); $h .= '<button type="button" data-k="' . $b . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . '>' . esc_html( mxep_mahlzeiten()[ $i ] ) . '</button>'; }
-	$h .= '</div><p class="mxep-pt">Das esse ich nicht</p><div class="mxep-al">';
-	foreach ( mxep_meiden() as $k => $l ) { $on = in_array( $k, $pf['al'], true ); $h .= '<button type="button" data-k="' . esc_attr( $k ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . '>' . esc_html( $l ) . '</button>'; }
-	$h .= '</div>';
+	foreach ( array( 'f', 'm', 'a', 's' ) as $i => $b ) { $on = in_array( $b, $pf['mz'], true ); $e .= '<button type="button" data-k="' . $b . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . '>' . esc_html( mxep_mahlzeiten()[ $i ] ) . '</button>'; }
+	$h .= mxlm_zeile( 'essen', '🥩', 'So esse ich', $kz['essen'], $e . '</div>' );
+	$n = '<p class="mxk-small" style="margin:0 0 8px">Tippe an, was du nicht verträgst oder gar nicht isst. Es kommt im Essensplan nie vor.</p><div class="mxep-al">';
+	foreach ( mxep_meiden() as $k => $l ) { $on = in_array( $k, $pf['al'], true ); $n .= '<button type="button" data-k="' . esc_attr( $k ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . '>' . esc_html( $l ) . '</button>'; }
+	$h .= mxlm_zeile( 'nicht', '🚫', 'Das esse ich nicht', $kz['nicht'], $n . '</div>' );
+	$v = '';
 	foreach ( array( 'mehr' => 'Davon gern mehr', 'wenig' => 'Davon nur wenig' ) as $w => $l ) {
-		$h .= '<p class="mxep-pt">' . esc_html( $l ) . '</p><div class="mxep-gr" data-w="' . $w . '">';
-		foreach ( mxep_gruppen() as $k => $n ) { $on = in_array( $k, $pf[ $w ], true ); $h .= '<button type="button" data-k="' . esc_attr( $k ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . '>' . esc_html( $n ) . '</button>'; }
-		$h .= '</div>';
+		$v .= '<p class="mxep-pt">' . esc_html( $l ) . '</p><div class="mxep-gr" data-w="' . $w . '">';
+		foreach ( mxep_gruppen() as $k => $nm ) { $on = in_array( $k, $pf[ $w ], true ); $v .= '<button type="button" data-k="' . esc_attr( $k ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . '>' . esc_html( $nm ) . '</button>'; }
+		$v .= '</div>';
 	}
 	foreach ( array( 'nein' => array( 'Mag ich nicht', 'z. B. Rosenkohl' ), 'selten' => array( 'Nur selten', 'z. B. Olivenöl' ), 'ja' => array( 'Mag ich besonders', 'z. B. Lachs' ) ) as $w => $l ) {
-		$h .= '<p class="mxep-pt">' . esc_html( $l[0] ) . '</p><div class="mxep-fl" data-w="' . $w . '">';
-		foreach ( $pf[ $w ] as $id ) { if ( isset( $a[ $id ] ) ) { $h .= '<span class="mxep-chip" data-id="' . esc_attr( $id ) . '">' . esc_html( $a[ $id ][0] ) . '<button type="button" aria-label="' . esc_attr( $a[ $id ][0] ) . ' entfernen">×</button></span>'; } }
-		$h .= '<span class="mxep-in"><input type="text" list="mxep-dl" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="' . esc_attr( $l[1] ) . '" aria-label="' . esc_attr( $l[0] ) . '"><button type="button" class="mxep-plus" aria-label="Hinzufügen">＋</button></span></div>';
+		$v .= '<p class="mxep-pt">' . esc_html( $l[0] ) . '</p><div class="mxep-fl" data-w="' . $w . '">';
+		foreach ( $pf[ $w ] as $id ) { if ( isset( $a[ $id ] ) ) { $v .= '<span class="mxep-chip" data-id="' . esc_attr( $id ) . '">' . esc_html( $a[ $id ][0] ) . '<button type="button" aria-label="' . esc_attr( $a[ $id ][0] ) . ' entfernen">×</button></span>'; } }
+		$v .= '<span class="mxep-in"><input type="text" list="mxep-dl" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="' . esc_attr( $l[1] ) . '" aria-label="' . esc_attr( $l[0] ) . '"><button type="button" class="mxep-plus" aria-label="Hinzufügen">＋</button></span></div>';
 	}
-	if ( $pf['ok'] ) { $h .= '<p class="mxep-pt">Ausnahmen von den Berg-Regeln (doch erlaubt)</p><div class="mxep-fl" data-w="ok">'; foreach ( $pf['ok'] as $id ) { if ( isset( $a[ $id ] ) ) { $h .= '<span class="mxep-chip" data-id="' . esc_attr( $id ) . '">' . esc_html( $a[ $id ][0] ) . '<button type="button" aria-label="' . esc_attr( $a[ $id ][0] ) . ' entfernen">×</button></span>'; } } $h .= '</div>'; }
+	if ( $pf['ok'] ) { $v .= '<p class="mxep-pt">Ausnahmen von den Berg-Regeln (doch erlaubt)</p><div class="mxep-fl" data-w="ok">'; foreach ( $pf['ok'] as $id ) { if ( isset( $a[ $id ] ) ) { $v .= '<span class="mxep-chip" data-id="' . esc_attr( $id ) . '">' . esc_html( $a[ $id ][0] ) . '<button type="button" aria-label="' . esc_attr( $a[ $id ][0] ) . ' entfernen">×</button></span>'; } } $v .= '</div>'; }
+	$h .= mxlm_zeile( 'vorl', '❤️', 'Vorlieben', $kz['vorl'], $v . '<p class="mxep-ps" aria-live="polite"></p>' );
 	$h .= '<datalist id="mxep-dl">';
 	foreach ( array_keys( mxep_merkmale() ) as $id ) { if ( isset( $a[ $id ] ) ) { $h .= '<option value="' . esc_attr( $a[ $id ][0] ) . '" data-id="' . esc_attr( $id ) . '">'; } }
 	return $h . '</datalist></div>';
@@ -811,7 +823,7 @@ function mxep_aktion( $op ) {
 		$teile = function ( $k ) { return array_filter( array_map( 'sanitize_key', explode( ',', (string) wp_unslash( $_POST[ $k ] ?? '' ) ) ) ); };
 		$s['ep'] = mxep_pref( array( 'ep' => array( 'al' => $teile( 'al' ), 'nein' => $teile( 'nein' ), 'ja' => $teile( 'ja' ), 'mehr' => $teile( 'mehr' ), 'wenig' => $teile( 'wenig' ), 'selten' => $teile( 'selten' ), 'ok' => $teile( 'ok' ), 'eine' => ! empty( $_POST['eine'] ) ? 1 : 0, 'berg' => ! empty( $_POST['berg'] ) ? 1 : 0, 'mz' => $teile( 'mz' ) ) ) );
 		mxtb_set_save( $s );
-		return array( 'ok' => 1, 'pref' => $s['ep'] );
+		return array( 'ok' => 1, 'pref' => $s['ep'], 'kurz' => function_exists( 'mxes_kurz' ) ? mxes_kurz( $s ) : mxep_pref_kurz( $s ) );
 	}
 	if ( 'ki' === $op ) {
 		if ( ! mxep_ki_ok() ) { return array( 'kiv' => '<p class="mxep-kf">Das ist noch nicht freigeschaltet.</p>' ); }
@@ -994,7 +1006,7 @@ function mxep_js_inner() {
 var epK=["frueh","mittag","abendbrot","snack"];
 function epP(w){return w?w.querySelector(".mxep"):null}
 function epSet(w,h){var p=epP(w);if(p){p.innerHTML=h;p.setAttribute("data-l","1")}}
-function epPfSet(w,h){var c=w.querySelector(".mxep-pf");if(c&&h)c.outerHTML=h}
+function epPfSet(w,h){var c=w.querySelector(".mxep-pf");if(!c||!h)return;var o=[];c.querySelectorAll("details[open]").forEach(function(x){o.push(x.getAttribute("data-a"))});c.outerHTML=h;c=w.querySelector(".mxep-pf");o.forEach(function(a){var x=c?c.querySelector('details[data-a="'+a+'"]'):null;if(x)x.open=true})}
 function epAlt(w){var p=epP(w);if(p)p.setAttribute("data-l","0")}
 function epLad(w){var p=epP(w);if(!p||p.getAttribute("data-l")==="1")return;p.setAttribute("data-l","1");p.innerHTML='<p class="mxk-small">Dein Plan wird gerechnet …</p>';
 post({action:"mxep",op:"zeigen"},function(d,er){if(d&&d.html){epSet(w,d.html)}else{p.setAttribute("data-l","0");p.innerHTML='<p class="mxk-small">'+esc(er||"Das hat nicht geklappt.")+"</p>"}})}
@@ -1006,8 +1018,8 @@ var r=add(bx,{n:li.getAttribute("data-n"),id:li.getAttribute("data-id"),m:li.get
 var m=w.querySelector(".mxep-msg");if(m)m.textContent=n?"✓ "+n+(n===1?" Eintrag":" Einträge")+" übernommen. Du findest sie im Reiter Mahlzeiten und kannst sie dort ändern.":"Das hat nicht geklappt.";
 if(n&&bt){bt.disabled=true;bt.textContent="✓ Übernommen";if(k===null)w.querySelectorAll(".mxep-um").forEach(function(b){b.disabled=true})}}
 function epPf(w){var c=w.querySelector(".mxep-pf");if(!c)return;var al=[],mz=[],l={ja:[],nein:[],selten:[],ok:[]},g={mehr:[],wenig:[]},bgb=c.querySelector(".mxep-bg:not(.mxep-eb) button"),egb=c.querySelector(".mxep-eb button"),st=c.querySelector(".mxep-ps");c.querySelectorAll(".mxep-mz button.on").forEach(function(b){mz.push(b.getAttribute("data-k"))});c.querySelectorAll(".mxep-gr").forEach(function(r){r.querySelectorAll("button.on").forEach(function(b){g[r.getAttribute("data-w")].push(b.getAttribute("data-k"))})});c.querySelectorAll(".mxep-al button.on").forEach(function(b){al.push(b.getAttribute("data-k"))});
-c.querySelectorAll(".mxep-fl").forEach(function(f){f.querySelectorAll(".mxep-chip").forEach(function(x){l[f.getAttribute("data-w")].push(x.getAttribute("data-id"))})});st.className="mxep-ps";st.textContent="Speichert …";
-post({action:"mxep",op:"pref",al:al.join(","),ja:l.ja.join(","),nein:l.nein.join(","),selten:l.selten.join(","),mehr:g.mehr.join(","),wenig:g.wenig.join(","),mz:mz.join(","),berg:bgb&&bgb.classList.contains("on")?"1":"",eine:egb&&egb.classList.contains("on")?"1":""},function(d,er){st.className="mxep-ps"+(d?"":" f");st.textContent=d?"✓ Gespeichert":"⚠ "+(er||"Nicht gespeichert");if(d)epAlt(w)})}
+c.querySelectorAll(".mxep-fl").forEach(function(f){f.querySelectorAll(".mxep-chip").forEach(function(x){l[f.getAttribute("data-w")].push(x.getAttribute("data-id"))})});var hb=w.querySelector(".mxes-bm");st.className="mxep-ps";st.textContent="";if(hb)hb.textContent="Speichert …";
+post({action:"mxep",op:"pref",al:al.join(","),ja:l.ja.join(","),nein:l.nein.join(","),selten:l.selten.join(","),mehr:g.mehr.join(","),wenig:g.wenig.join(","),mz:mz.join(","),berg:bgb&&bgb.classList.contains("on")?"1":"",eine:egb&&egb.classList.contains("on")?"1":""},function(d,er){st.className="mxep-ps"+(d?"":" f");st.textContent=d?"":"⚠ "+(er||"Nicht gespeichert");if(hb)hb.textContent=d?"✓ Gespeichert":"⚠ "+(er||"Nicht gespeichert");if(d){epAlt(w);if(typeof emKurz==="function")emKurz(w,d.kurz)}})}
 function epNeu(inp,teil){var fl=inp.closest(".mxep-fl"),w=inp.closest(".mxes"),c=inp.closest(".mxep-pf"),n=inp.value.replace(/\s+/g," ").trim().toLowerCase(),st=c.querySelector(".mxep-ps"),id="",nm="";if(!n)return;
 c.querySelectorAll("#mxep-dl option").forEach(function(o){if(!id&&o.value.toLowerCase()===n){id=o.getAttribute("data-id");nm=o.value}});
 if(!id&&teil){c.querySelectorAll("#mxep-dl option").forEach(function(o){if(!id&&o.value.toLowerCase().indexOf(n)===0){id=o.getAttribute("data-id");nm=o.value}})}
@@ -1019,7 +1031,7 @@ if((b=t.closest(".mxep-kib"))){e.preventDefault();var kc=b.closest(".mxep-ki"),k
 post({action:"mxep",op:"ki",text:kt.value},function(d,er){b.disabled=false;b.textContent="Einsortieren";kv.innerHTML=d&&d.kiv?d.kiv:'<p class="mxep-kf">'+esc(er||"Das hat nicht geklappt.")+"</p>"});return}
 if(t.closest(".mxep-kx")){e.preventDefault();t.closest(".mxep-kiv").innerHTML="";return}
 if((b=t.closest(".mxep-kok"))){e.preventDefault();b.disabled=true;post({action:"mxep",op:"ki_ok",v:b.getAttribute("data-v")},function(d,er){if(!d||!d.ok){b.disabled=false;var kf=b.closest(".mxep-kiv");kf.insertAdjacentHTML("beforeend",'<p class="mxep-kf">'+esc(er||"Das hat nicht geklappt.")+"</p>");return}
-epPfSet(w,d.pf);epAlt(w);var st=w.querySelector(".mxep-ps");if(st)st.textContent="✓ Übernommen";if(d.form){var fo=w.querySelector(".mxes-bo");if(fo){fo.value=d.form;emBd(w)}}});return}
+epPfSet(w,d.pf);epAlt(w);var st=w.querySelector(".mxes-bm");if(st)st.textContent="✓ Übernommen";if(d.form){var fo=w.querySelector(".mxes-bo");if(fo){fo.value=d.form;emBd(w)}}});return}
 if((b=t.closest(".mxep-tg button"))){e.preventDefault();if(b.classList.contains("on"))return;epOp(w,{op:b.getAttribute("data-v")==="woche"?"woche":"zeigen"},b);return}
 if((b=t.closest(".mxep-wok"))){e.preventDefault();epOp(w,{op:"wok",id:b.getAttribute("data-id")},b);return}
 if((b=t.closest(".mxep-wja"))){e.preventDefault();epOp(w,{op:"wja",id:b.getAttribute("data-id")},b);return}
@@ -1032,7 +1044,7 @@ if((b=t.closest(".mxep-x"))){e.preventDefault();epOp(w,{op:"nein",i:b.closest("l
 if((b=t.closest(".mxep-rk"))){e.preventDefault();epOp(w,{op:"zurueck"},b);return}
 if((b=t.closest(".mxep-um"))){e.preventDefault();epUeb(w,b.getAttribute("data-k"),b);return}
 if((b=t.closest(".mxep-ua"))){e.preventDefault();epUeb(w,null,b);return}
-if(t.closest(".mxep-pfb")){e.preventDefault();emTab(w,"ich");var c=w.querySelector(".mxep-pf");if(c){try{c.scrollIntoView({block:"start",behavior:"smooth"})}catch(x){}}return}
+if(t.closest(".mxep-pfb")){e.preventDefault();emTab(w,"ich");var c=w.querySelector('.mxes-ak[data-a="nicht"]');if(c){c.open=true;try{c.scrollIntoView({block:"start",behavior:"smooth"})}catch(x){}}return}
 if((b=t.closest(".mxep-al button"))){e.preventDefault();var on=!b.classList.contains("on");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");epPf(w);return}
 if((b=t.closest(".mxep-eb button"))){e.preventDefault();var eo=!b.classList.contains("on");b.classList.toggle("on",eo);b.setAttribute("aria-pressed",eo?"true":"false");epPf(w);return}
 if((b=t.closest(".mxep-bg button"))){e.preventDefault();var bo=!b.classList.contains("on");b.classList.toggle("on",bo);b.setAttribute("aria-pressed",bo?"true":"false");if(bo){var sn=b.closest(".mxep-pf").querySelector('.mxep-mz button[data-k="s"]');if(sn&&b.closest(".mxep-pf").querySelectorAll(".mxep-mz button.on").length>1){sn.classList.remove("on");sn.setAttribute("aria-pressed","false")}}epPf(w);return}
