@@ -45,7 +45,7 @@ pruefe( isset( mxdk_felder_teil( 2 )['p_pol'] ) && ! isset( mxdk_felder_teil( 2 
 
 // 2) Gesprächsführung je Teil
 list( $f2, $v2 ) = mxdk_system( $neu( 2 ), 1 ); list( $f3, $v3 ) = mxdk_system( $neu( 3 ), 1 );
-foreach ( array( 'Deep Dive 2', 'welche Angst dieser Aspekt tarnt', 'Hier analysierst DU', 'Wut und Entschlossenheit', 'Ziele anvisieren und zielstrebig umsetzen', 'welchen Vorteil hat ihr Ego davon', 'niedlich oder unschuldig', 'Der Wütende tarnt die Angst vor Verletzung', 'Auch er ist nur ein Aspekt', 'Urangst', 'Frequenz der Matrix', 'Beobachter', 'Freiheit', 'heute nicht greifbar', 'p_poldient', 'erkannt, versöhnt, geführt, frei', 'Notruf', '"saetze"' ) as $w ) { pruefe( false !== strpos( $f2, $w ), "Deep Dive 2: im Prompt fehlt „{$w}“" ); }
+foreach ( array( 'Deep Dive 2', 'welche Angst dieser Aspekt tarnt', 'Hier analysierst DU', 'Wut und Entschlossenheit', 'Ziele anvisieren und zielstrebig umsetzen', 'welchen Vorteil hat ihr Ego davon', 'niedlich oder unschuldig', 'Der Wütende tarnt die Angst vor Verletzung', 'Auch er ist nur ein Aspekt', 'Urangst', 'Frequenz der Matrix', 'die Urangst kommt aus der Trennung', 'von uns selbst und von der Welt', 'alles im Außen als Gefahr, sogar der Optimist', 'Sie erkennt SELBST, woher ihre Angst kommt', 'Sag es ihr nicht vor', 'p_trennung', 'Beobachter', 'Freiheit', 'heute nicht greifbar', 'p_poldient', 'erkannt, versöhnt, geführt, frei', 'Notruf', '"saetze"' ) as $w ) { pruefe( false !== strpos( $f2, $w ), "Deep Dive 2: im Prompt fehlt „{$w}“" ); }
 foreach ( array( 'Deep Dive 3', 'tief versteckten', 'Obersatz', 'Untersätze', 'Bis zu 12 Sätze', 'immer, nie, muss, darf nicht', 'g_bereiche', 'Bewerte und widerlege hier nichts', 'Notruf' ) as $w ) { pruefe( false !== strpos( $f3, $w ), "Deep Dive 3: im Prompt fehlt „{$w}“" ); }
 pruefe( false === strpos( $f2, 'glaub_staerke' ) && false === strpos( $f3, 'p_pol =' ) && false !== strpos( $v2, 'Aktuelle Phase: ankommen' ) && false !== strpos( $v3, 'Themen für Glaubenssätze: Geld' ), 'Prompts sauber getrennt, Stand der Person dabei' );
 pruefe( false !== strpos( mxam_aspekt_sicht( 'deepdive' ), 'Den Gegenpol analysierst hier DU' ) && false !== strpos( mxam_aspekt_sicht( 'gespraech' ), 'Lass die Person den Gegenpol selbst finden' ), 'Gegenpol: sonst findet ihn jeder selbst, im Deep Dive analysiert ihn die KI' );
@@ -129,5 +129,9 @@ pruefe( 'a2' === mxdk_aktuell( $all ) && 'a1' === mxdk_aktuell( $all, 1 ) && 'a2
 $li = array(); foreach ( mxdk_liste( $all ) as $x ) { $li[ $x['id'] ] = $x; }
 pruefe( 1 === $li['a1']['offen'] && 1 === $li['a2']['offen'] && 0 === $li['a3']['offen'] && 0 === $li['a4']['offen'] && 2 === $li['a2']['teil'], 'Protokoll kennt Teil und offen/abgeschlossen' );
 pruefe( false !== strpos( $src, 'class="mxdl-tabs"' ) && false !== strpos( $src, 'data-dl="teil"' ) && false !== strpos( $src, "\$_GET['dd']" ) && false !== strpos( $src, 'a==="teil"' ), 'Drei Reiter Deep Dive 1 bis 3, direkt anwählbar über ?dd=' );
+
+// 8) Reiter 4: Formular mit Vorschlägen (nur hier, im bezahlten Deep Dive)
+pruefe( array( 'p_urangst', 'p_trennung', 'p_beobachter' ) === mxdk_sektionen( 2 )['urangst'][1], 'Deep Dive 2: in der Phase Urangst wird festgehalten, wovon sie sich getrennt erlebt' );
+pruefe( false !== strpos( $src, "'pform' === \$do" ) && false !== strpos( $src, 'data-teil="4"' ) && false !== strpos( $src, "'vor' => mxbn_vorschlaege()" ) && false !== strpos( $src, 'function fInit()' ) && false !== strpos( $src, '4 === $dd' ), 'Reiter 4 Formular: Vorschläge, Speichern, direkt anwählbar über ?dd=4' );
 
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Deep Dive 1 bis 3, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

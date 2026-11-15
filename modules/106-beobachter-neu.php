@@ -35,6 +35,7 @@ function mxbn_felder() { return array( 'angst' => 'Die Angst dahinter', 'will' =
 // Die vier Felder des Wegs (stehen im Profil über dem Steckbrief und im Blatt „Die zwei Seiten“, jedes mit Überschrift): Schlüssel => Frage im leeren Feld
 function mxbn_weg_felder() { return array( 'angst' => 'Welche Angst tarnt er?', 'will' => 'Warum nutzt du ihn? Welchen Vorteil hat dein Ego davon?', 'pol' => 'Die andere Seite der Münze: seine Stärke', 'poldient' => 'Was bringt dir diese Stärke?' ); }
 // Vorschläge je Standard-Aspekt: die Angst, die er tarnt, wofür er dient (welchen Vorteil das Ego davon hat, warum man ihn gerade nutzt), sein Gegenpol (die Stärke derselben Münze) und wofür der Gegenpol dient.
+// Die Vorschläge stehen NUR im Deep Dive (Reiter „Formular“), nicht im öffentlichen Beobachter des BaseCamp: dort trägt jede Person ihre eigenen Worte ein.
 // Nur Vorschläge zum Übernehmen und Ändern, jede Person findet ihre eigenen Worte. Beispiel von Nicki: Der Wütende tarnt die Angst vor Verletzung, sein Gegenpol ist Entschlossenheit.
 function mxbn_vorschlaege() {
 	$v = array(
@@ -66,7 +67,7 @@ function mxbn_profil_merke( $uid, $name, $feld, $text ) {
 	if ( '' !== trim( (string) ( $x[ $feld ] ?? '' ) ) ) { return false; }
 	$x[ $feld ] = $text; $p[ $ob ] = $x; update_user_meta( $uid, 'mxbn_p', array_slice( $p, -200, null, true ) ); return true;
 }
-// Das große Bild: worum es bei der Aspektarbeit geht (Sicht von Nicki und Jonathan), acht Punkte, je ein Stichwort und ein Satz. Steht hinter dem Knopf oben im Beobachter.
+// Das große Bild: worum es bei der Aspektarbeit geht (Sicht von Nicki und Jonathan), elf Punkte, je ein Stichwort und ein Satz. Steht hinter dem Knopf oben im Beobachter.
 function mxbn_bild() {
 	return array(
 		array( 'Aspekte', 'In dir wirken viele Aspekte (Rollen). Immer einer ist gerade am Steuer.' ),
@@ -75,6 +76,9 @@ function mxbn_bild() {
 		array( 'Zwei Seiten', 'Jeder Aspekt ist polar wie eine Münze. Der Gegenpol ist seine Stärke, z. B. Entschlossenheit.' ),
 		array( 'Harmonie', 'Ziel ist, beide Seiten zu erkennen, anzunehmen und zu harmonisieren.' ),
 		array( 'Urangst', 'Jede Angst beruht auf der Urangst, der Frequenz der Matrix.' ),
+		array( 'Trennung', 'Die Urangst kommt aus der Trennung: Du erlebst dich als getrennt, von dir selbst und von der Welt.' ),
+		array( 'Gefahr', 'Darum sieht jeder Aspekt alles im Außen als Gefahr. Alles. Sogar der Optimist.' ),
+		array( 'Erkennen', 'Der Schlüssel: selbst erkennen, woher die Angst kommt. Dafür ist die Selbstbeobachtung da.' ),
 		array( 'Beobachter', 'Er sieht alle Aspekte, ohne einer zu sein. Mit ihm entscheidest du frei.' ),
 		array( 'Freiheit', 'Hinter Angst und Beobachter liegt die Freiheit. Dorthin führt dieser Weg.' ),
 	);
@@ -94,6 +98,13 @@ function mxbn_profil_setze( $uid, $name, $fest, $leer = array(), $stufe = '' ) {
 	$si = array_search( mb_strtolower( trim( (string) $stufe ) ), mxbn_stufen(), true ); if ( false !== $si && (int) $si > (int) ( $x['stufe'] ?? 0 ) ) { $x['stufe'] = (int) $si; }
 	if ( $x === $vor ) { return false; }
 	$p[ $ob ] = $x; update_user_meta( $uid, 'mxbn_p', array_slice( $p, -200, null, true ) ); return true;
+}
+// Das Formular im Deep Dive (Reiter 4): setzt die vier Weg-Felder genau so, wie sie im Formular stehen (ein leeres Feld leert die Angabe)
+function mxbn_profil_form( $uid, $name, $werte ) {
+	$name = trim( (string) $name ); if ( '' === $name || 'Beobachter' === mxbn_ober( $name, mxbn_map( $uid ) ) ) { return false; }
+	$p = mxbn_profile( $uid ); $x = isset( $p[ $name ] ) && is_array( $p[ $name ] ) ? $p[ $name ] : array();
+	foreach ( array_keys( mxbn_weg_felder() ) as $k ) { if ( ! array_key_exists( $k, (array) $werte ) ) { continue; } $v = mb_substr( trim( (string) $werte[ $k ] ), 0, 400 ); if ( '' !== $v ) { $x[ $k ] = $v; } else { unset( $x[ $k ] ); } }
+	$p[ $name ] = $x; update_user_meta( $uid, 'mxbn_p', array_slice( $p, -200, null, true ) ); return true;
 }
 // Für die KIs (Deep Dive, Alma, Auswertung): je Aspekt, wo die Person mit ihm steht, sein Gegenpol und die Angst dahinter (nur Aspekte mit Angaben)
 function mxbn_profil_zeilen( $uid, $max = 16 ) {
@@ -379,7 +390,7 @@ function mxbn_html() {
 	list( $top, $rest ) = mxbn_aspekte( $uid ); $sit = array();
 	if ( function_exists( 'mxbo_sit_gruppen' ) ) { foreach ( (array) mxbo_sit_gruppen() as $n => $g ) { $sit[] = array( (string) $n, array_values( (array) ( $g[1] ?? array() ) ) ); } }
 	$cfg = array( 'n' => wp_create_nonce( 'mxbn' ), 'u' => admin_url( 'admin-ajax.php' ), 'j' => mxbn_jetzt( $uid ), 'top' => $top, 'rest' => $rest, 'std' => array_values( (array) mxbo_aspekte() ), 'sit' => $sit,
-		'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(), 'stufen' => mxbn_stufen(), 'stx' => mxbn_stufen_text(), 'lu' => mxbn_luecken(), 'felder' => mxbn_felder(), 'wegf' => mxbn_weg_felder(), 'pf' => (object) mxbn_pf( $uid ), 'vor' => mxbn_vorschlaege(), 'bild' => mxbn_bild(), 'bildneu' => get_user_meta( $uid, 'mxbn_bild', true ) ? 0 : 1, 'themen' => function_exists( 'mxbo_glaub_themen' ) ? array_values( (array) mxbo_glaub_themen() ) : array(),
+		'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(), 'stufen' => mxbn_stufen(), 'stx' => mxbn_stufen_text(), 'lu' => mxbn_luecken(), 'felder' => mxbn_felder(), 'wegf' => mxbn_weg_felder(), 'pf' => (object) mxbn_pf( $uid ), 'bild' => mxbn_bild(), 'bildneu' => get_user_meta( $uid, 'mxbn_bild', true ) ? 0 : 1, 'themen' => function_exists( 'mxbo_glaub_themen' ) ? array_values( (array) mxbo_glaub_themen() ) : array(),
 		'gef' => function_exists( 'mxbo_fuehr_gef' ) ? array_values( (array) mxbo_fuehr_gef() ) : array(), 'sits' => mxbn_situationen(), 'erg' => mxbn_ergebnisse(), 'trigok' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'tzok' => function_exists( 'mxtr_zeichen_aendern' ) ? 1 : 0,
 		'alt' => mxbn_url( array( 'alt' => 1 ) ), 'dd' => function_exists( 'mxdk_ok' ) && mxdk_ok() ? 1 : 0 );
 	return mxbn_css() . '<div class="mxbn" id="mxbn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxbn-kopf"><h2>🎭 Beobachter</h2><a class="mxbn-buch" href="' . esc_url( mxbn_url( array( 'alt' => 1, 'tab' => 'wissen' ) ) ) . '" aria-label="Wissen">📖</a></div>'
@@ -702,7 +713,7 @@ function mxbn_js() {
   l.forEach(function(x){var b=btn("mxbn-ar",""),m=el("span",""),t=[];b.appendChild(el("i","",ikon(x.name)));m.appendChild(el("b","",x.name));if(x.n)t.push(x.n+" Mal am Steuer");if(x.trig)t.push(x.trig+" Trigger");if(x.gs)t.push(x.gs+(x.gs===1?" Glaubenssatz":" Glaubenssätze"));if(x.gesp)t.push(x.gesp+(x.gesp===1?" Gespräch":" Gespräche"));
    m.appendChild(el("small","",(x.extra?"Eigener Aspekt, nicht im Rad · ":"")+(t.join(" · ")||"noch nicht eingetragen")));b.appendChild(m);var sf=el("span","mxbn-stf",(C.stufen||[])[x.stufe]||"");sf.style.background=SF[x.stufe]||SF[0];b.appendChild(sf);b.onclick=function(){profil(x.name)};if(!t.length&&!radAlle){b.hidden=true;leer++}ls.appendChild(b)});
   if(leer){var mb=btn("mxbn-gh",leer===1?"1 weiteren Aspekt zeigen":leer+" weitere Aspekte zeigen");mb.onclick=function(){radAlle=true;zeichne()};ls.appendChild(mb)}
-  var rw=el("div","mxbn-rw");if(C.dd){var dd=el("div","mxbn-dd mxbn-dd3");dd.appendChild(el("small","","🧭 Deep Dive"));dd.appendChild(el("b","","Drei geführte Gespräche in die Tiefe"));["1 · Trigger verarbeiten","2 · Die zwei Seiten und die Angst dahinter","3 · Alle Glaubenssätze finden"].forEach(function(t,i){var a=el("a","mxbn-ddl",t);a.href=C.alt+"&tab=durchlauf&dd="+(i+1);dd.appendChild(a)});rw.appendChild(dd)}
+  var rw=el("div","mxbn-rw");if(C.dd){var dd=el("div","mxbn-dd mxbn-dd3");dd.appendChild(el("small","","🧭 Deep Dive"));dd.appendChild(el("b","","Drei geführte Gespräche in die Tiefe"));["1 · Trigger verarbeiten","2 · Die zwei Seiten und die Angst dahinter","3 · Alle Glaubenssätze finden","4 · Formular mit Vorschlägen zu jedem Aspekt"].forEach(function(t,i){var a=el("a","mxbn-ddl",t);a.href=C.alt+"&tab=durchlauf&dd="+(i+1);dd.appendChild(a)});rw.appendChild(dd)}
   lk.classList.add("mxbn-rl");k.classList.add("mxbn-rk");lk.appendChild(ls);rw.appendChild(lk);rw.appendChild(k);P.appendChild(rw)};
 
  // Reiter „Mein Weg“

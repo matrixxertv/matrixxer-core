@@ -126,7 +126,8 @@ pruefe( 'der Sanfte' === mxbn_profil( 1, 'Der Wütende' )['f']['pol'], 'Profil l
 
 // 6) Das große Bild und die Kachel „Die zwei Seiten“
 $bt = ''; foreach ( mxbn_bild() as $b ) { pruefe( 2 === count( $b ) && mb_strlen( $b[1] ) <= 125, 'Großes Bild: ein Stichwort und ein kurzer Satz (' . $b[0] . ')' ); $bt .= implode( ' ', $b ) . ' '; }
-pruefe( 8 === count( mxbn_bild() ) && array( 'Aspekte', 'Vorteil', 'Angst', 'Zwei Seiten', 'Harmonie', 'Urangst', 'Beobachter', 'Freiheit' ) === array_column( mxbn_bild(), 0 ), 'Großes Bild: acht Punkte in der Reihenfolge des Wegs' );
+pruefe( 11 === count( mxbn_bild() ) && array( 'Aspekte', 'Vorteil', 'Angst', 'Zwei Seiten', 'Harmonie', 'Urangst', 'Trennung', 'Gefahr', 'Erkennen', 'Beobachter', 'Freiheit' ) === array_column( mxbn_bild(), 0 ), 'Großes Bild: elf Punkte in der Reihenfolge des Wegs, mit Trennung' );
+foreach ( array( 'Die Urangst kommt aus der Trennung', 'getrennt, von dir selbst und von der Welt', 'alles im Außen als Gefahr', 'Sogar der Optimist', 'selbst erkennen, woher die Angst kommt' ) as $w ) { pruefe( false !== strpos( implode( ' ', array_column( mxbn_bild(), 1 ) ), $w ), "Großes Bild (Trennung): es fehlt $w" ); }
 foreach ( array( 'Aspekte', 'Gegenpol', 'Entschlossenheit', 'harmonisieren', 'Dein Ego nutzt jeden Aspekt', 'niedlich und unschuldig', 'tarnt jeder Aspekt eine Angst', 'Auch der Ängstliche ist nur ein Aspekt', 'Urangst', 'Frequenz der Matrix', 'Beobachter', 'Freiheit' ) as $w ) { pruefe( false !== strpos( $bt, $w ), "Großes Bild: es fehlt $w" ); }
 $pf = mxbn_pf( 1 ); pruefe( array( 'angst' => 'nicht gehört zu werden', 'will' => '', 'pol' => 'der Sanfte', 'poldient' => '' ) === $pf['Der Wütende'] && ! isset( $pf['Der Optimist'] ), 'Kurzdaten: nur Aspekte mit Angaben' );
 $src = file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' );
@@ -141,5 +142,12 @@ pruefe( false !== strpos( $vo['Der Tollpatsch']['will'], 'niedlich und unschuldi
 pruefe( array( 'n1' => 'will', 'n2' => 'kostet' ) === mxbn_ue_ziel( 8 ) && array( 'n1' => 'angst', 'n2' => 'pol' ) === mxbn_ue_ziel( 9 ) && array() === mxbn_ue_ziel( 3 ) && true === mxbn_ue_felder( 9 )[1] && 2 === count( mxbn_ue_felder( 9 )[0] ), 'Übung in zwei Versionen: Nutzen und Preis, Gegenpol und Angst' );
 mxbn_ue_profil( 1, 'Der Clown', array(), array( 'n1' => 'Angst vor Ablehnung', 'n2' => 'Humor' ), mxbn_ue_ziel( 9 ) ); $pc = mxbn_profile( 1 )['Der Clown'];
 pruefe( 'Angst vor Ablehnung' === $pc['angst'] && 'Humor' === $pc['pol'], 'Übung Version 2 schreibt Angst und Gegenpol ins Profil' );
+
+// 8) Vorschläge nur im Deep Dive (Formular), nicht im öffentlichen Beobachter; das Formular schreibt die vier Felder genau so ins Profil
+pruefe( false === strpos( $src, "'vor' => mxbn_vorschlaege()" ) && false !== strpos( $src, 'var seiten=function' ), 'BaseCamp: Blatt Die zwei Seiten bleibt, aber ohne Vorschläge' );
+update_user_meta( 1, 'mxbn_p', array( 'Der Streber' => array( 'stufe' => 2, 'stimme' => 'laut', 'angst' => 'alt', 'pol' => 'alt' ) ) );
+pruefe( true === mxbn_profil_form( 1, 'Der Streber', array( 'angst' => 'Angst, nicht zu genügen', 'will' => 'Lob', 'pol' => '', 'poldient' => 'Freude am Können' ) ), 'Formular speichert' ); $ps = mxbn_profile( 1 )['Der Streber'];
+pruefe( 'Angst, nicht zu genügen' === $ps['angst'] && 'Lob' === $ps['will'] && ! isset( $ps['pol'] ) && 'Freude am Können' === $ps['poldient'] && 2 === $ps['stufe'] && 'laut' === $ps['stimme'], 'Formular: vier Felder wie eingetragen, leeres Feld geleert, Stufe und Steckbrief bleiben' );
+pruefe( false === mxbn_profil_form( 1, '', array( 'pol' => 'x' ) ) && false === mxbn_profil_form( 1, 'Beobachter', array( 'pol' => 'x' ) ), 'Formular: ohne Aspekt und für den Beobachter wird nichts gespeichert' );
 
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
