@@ -444,8 +444,9 @@ function mxep_woche_bauen( $s, $seed ) {
 
 // ---- Eine fertige Woche gezielt ändern (ein Lebensmittel an einem Tag tauschen, ein Lebensmittel an der besten Stelle einfügen), ohne die Woche neu zu rechnen ----
 // Lage der Woche zum Weiterrechnen: Kandidaten, Ziele, Summen je Tag und der Woche, Anzahl und Boni je Tag
-function mxep_woche_lage( $s, $wp ) {
-	$K = array_filter( mxep_kandidaten( $s ), function ( $k ) { return 'w' !== $k['r']; } ); $Z = mxep_ziele( $s ); $nk = count( mxep_keys() );
+function mxep_woche_kz( $s ) { return array( array_filter( mxep_kandidaten( $s ), function ( $k ) { return 'w' !== $k['r']; } ), mxep_ziele( $s ) ); }
+function mxep_woche_lage( $s, $wp, $kz = null ) {
+	list( $K, $Z ) = $kz ? $kz : mxep_woche_kz( $s ); $nk = count( mxep_keys() );
 	$tt = array(); $W = array_fill( 0, $nk, 0.0 ); $anz = array(); $bs = array(); $gn = array();
 	foreach ( (array) ( $wp['tage'] ?? array() ) as $d => $p ) {
 		$tt[ $d ] = array_fill( 0, $nk, 0.0 ); $anz[ $d ] = 0; $bs[ $d ] = 0.0; $gn[ $d ] = 0;
@@ -499,8 +500,9 @@ function mxep_woche_tauschen( $s, $wp, $d, $i ) {
 	return array( $wp, $alt, $r[0] );
 }
 // ＋ Ein Lebensmittel gezielt in die Woche setzen: an den Tag und Platz, an dem es am besten passt. Rückgabe: array( Woche, Tag, Platz, was dort vorher stand ) oder null
-function mxep_woche_einfuegen( $s, $wp, $id ) {
-	$L = mxep_woche_lage( $s, $wp ); if ( ! isset( $L[0][ $id ] ) ) { return null; } $best = null;
+function mxep_woche_einfuegen( $s, $wp, $id, $kz = null ) {
+	$L = mxep_woche_lage( $s, $wp, $kz ); if ( ! isset( $L[0][ $id ] ) ) { return null; } $best = null;
+	if ( 'leber' === $L[0][ $id ]['fam'] ) { $nl = 0; foreach ( (array) $wp['tage'] as $p ) { foreach ( (array) $p['sl'] as $x ) { if ( '' !== $x[3] && isset( $L[0][ $x[3] ] ) && 'leber' === $L[0][ $x[3] ]['fam'] ) { $nl++; } } } if ( $nl >= 2 ) { return null; } } // Leber höchstens 2-mal in der Woche
 	foreach ( (array) $wp['tage'] as $d => $p ) {
 		foreach ( (array) $p['sl'] as $i => $x ) {
 			if ( $x[3] === $id ) { continue 2; } // steht an diesem Tag schon
@@ -514,6 +516,36 @@ function mxep_woche_einfuegen( $s, $wp, $id ) {
 	if ( null === $best ) { return null; }
 	$wp['tage'][ $best[0] ]['sl'][ $best[1] ][3] = $best[2][0]; $wp['tage'][ $best[0] ]['sl'][ $best[1] ][4] = $best[2][1];
 	return array( $wp, $best[0], $best[1], $best[3] );
+}
+// Güte einer Woche: Stoffe ab 75 %, wie nah die übrigen dran sind, und wie oft eine Grenze gerissen wird (Obergrenze eines Stoffs, Kalorien, Kohlenhydrate, Eiweiß)
+function mxep_woche_guete( $L ) {
+	list( $K, $Z, $tt, $W ) = $L; $n = 0; $nah = 0.0; $bad = 0; $ln = count( $W ) - 1; $hi = max( 1.04, 1 + $Z['ks'] / 100 );
+	foreach ( $Z['z'] as $z ) { if ( $z['ess'] > 0 ) { $q = $W[ $z['i'] ] / 7 / $z['ess']; if ( $q >= 0.75 ) { $n++; } else { $nah += $q / 0.75; } } }
+	foreach ( $tt as $t ) {
+		foreach ( $Z['z'] as $z ) { if ( $z['max'] > 0 && $t[ $z['i'] ] > $z['max'] ) { $bad++; } }
+		if ( $t[0] > $Z['en'] * $hi ) { $bad++; } if ( $t[ $ln ] > 1.05 * $Z['kh'] ) { $bad++; } if ( $t[1] > 1.02 * $Z['prm'] ) { $bad++; }
+	}
+	return array( $n, $nah, $bad );
+}
+// Oberste Regel: so viele Stoffe wie möglich über das Essen auf 75 % bringen. Nach dem Rechnen der Woche werden die offenen Stoffe gezielt nachgebessert:
+// die reichhaltigsten erlaubten Lebensmittel kommen an den am besten passenden Tag, solange dadurch mehr Stoffe gedeckt sind (oder ein offener näher rückt) und keine Grenze reißt.
+function mxep_woche_nachbessern( $s, $wp, $runden = 30 ) {
+	$kz = mxep_woche_kz( $s ); list( $K, $Z ) = $kz;
+	for ( $r = 0; $r < $runden; $r++ ) {
+		$L = mxep_woche_lage( $s, $wp, $kz ); list( $n0, $nah0, $bad0 ) = mxep_woche_guete( $L ); $W = $L[3]; $off = array();
+		foreach ( $Z['z'] as $k => $z ) { if ( $z['ess'] > 0 ) { $q = $W[ $z['i'] ] / 7 / $z['ess']; if ( $q < 0.75 ) { $off[ $k ] = $q; } } }
+		if ( ! $off ) { break; } arsort( $off ); $neu = null;
+		foreach ( array_keys( $off ) as $k ) {
+			$i = $Z['z'][ $k ]['i']; $l = array(); foreach ( $K as $id => $c ) { if ( $c['v'][ $i ] > 0 ) { $l[ $id ] = $c['v'][ $i ]; } } arsort( $l );
+			foreach ( array_slice( array_keys( $l ), 0, 6 ) as $id ) {
+				$e = mxep_woche_einfuegen( $s, $wp, $id, $kz ); if ( ! $e ) { continue; }
+				list( $n1, $nah1, $bad1 ) = mxep_woche_guete( mxep_woche_lage( $s, $e[0], $kz ) );
+				if ( $bad1 <= $bad0 && ( $n1 > $n0 || ( $n1 === $n0 && $nah1 > $nah0 + 0.01 ) ) ) { $neu = $e[0]; break 2; }
+			}
+		}
+		if ( null === $neu ) { break; } $wp = $neu;
+	}
+	return $wp;
 }
 function mxep_woche_tagname( $wp, $d ) { $t = array( 'Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag' ); return $t[ (int) gmdate( 'w', strtotime( ( $wp['d'] ?? wp_date( 'Y-m-d' ) ) . ' 12:00 UTC' ) + (int) $d * 86400 ) ]; }
 
@@ -541,7 +573,7 @@ function mxep_woche_plan_bauen( $s, $seed ) {
 		$z = ( $c['ok'] ? 10000 : 0 ) + 100 * $c['n75'] + $c['n90'];
 		if ( null === $best || $z > $bz ) { $best = $wp; $bz = $z; }
 	}
-	return $best;
+	return mxep_woche_nachbessern( $s, $best );
 }
 // Gespeicherte Woche holen: sie gilt 7 Tage ab dem Tag, an dem sie gerechnet wurde, oder bis sich die Angaben ändern
 function mxep_woche_plan( $s, $neu = false ) {
@@ -660,20 +692,21 @@ function mxep_woche_html( $s, $wp, $hinweis = '', $rueck = false ) {
 		. '<div class="mxep-dg"><div><h5 class="v">Vitamine</h5><ul>' . $gr['v'] . '</ul></div><div><h5 class="s">Mineralstoffe und Spurenelemente</h5><ul>' . $gr['s'] . '</ul></div></div></div>';
 	if ( $luecke ) {
 		$li = ''; $KK = mxep_kandidaten( $s ); $pfm = mxep_pref( $s )['mz']; $mzn = array_combine( array( 'f', 'm', 'a', 's' ), $namen );
+		$tgz = array(); foreach ( (array) $wp['tage'] as $p ) { $da = array(); foreach ( (array) $p['sl'] as $x ) { if ( '' !== $x[3] ) { $da[ $x[3] ] = 1; } } foreach ( $da as $id => $e ) { $tgz[ $id ] = ( $tgz[ $id ] ?? 0 ) + 1; } } // an wie vielen Tagen steht ein Lebensmittel schon im Plan
 		foreach ( $luecke as $l ) {
 			$z = $Z['z'][ $l[1] ]; $mit = 100 * $l[2];
 			list( $eg, $al, $mach, $plan, $weit ) = mxep_luecke_vorschlag( $s, $Z, $l[1], $KK ); $kk = $l[1]; $ist = (float) $W[ $kk ] / 7; $ziel = 0.75 * $z['ess'];
 			$gr = function ( $id ) use ( $s ) { $m = mxep_merkmal( $id ); return $m ? mxep_grund( $id, $m, mxep_pref( $s ), mxlm_bd( $s )['form'] ) : array( '', false ); };
 			$passt = function ( $ma ) use ( $pfm, $mzn ) { $o = array(); foreach ( $pfm as $b ) { if ( false !== strpos( (string) $ma, $b ) ) { $o[] = $mzn[ $b ]; } } return $o ? 'Passt zu: ' . implode( ', ', $o ) : ''; };
-			$ch = function ( $L, $btn = false ) use ( $z, $kk, $gr, $passt ) { $o = ''; foreach ( $L as $x ) { $pz = $btn ? $passt( $x['ma'] ?? '' ) : ''; $o .= '<span class="ch"><b>' . esc_html( $x['n'] ) . '</b><small>' . esc_html( $x['men'] ) . '</small><i>' . esc_html( mxep_zahl( $x['v'] ) . ' ' . $z['u'] . mxep_ie( $kk, $x['v'] ) ) . '</i>' . ( '' !== $pz ? '<small class="pz">' . esc_html( $pz ) . '</small>' : '' ) . ( $btn ? '<button type="button" class="mxep-wre" data-id="' . esc_attr( $x['id'] ) . '">＋ In den Plan</button>' : ( ( $g = $gr( $x['id'] ) ) && '' !== $g[0] ? '<em>' . esc_html( $g[0] ) . '</em>' . ( $g[1] ? '<button type="button" class="mxep-wok" data-id="' . esc_attr( $x['id'] ) . '">✓ Doch erlauben</button>' : '' ) : '' ) ) . '</span>'; } return $o; };
+			$ch = function ( $L, $btn = false ) use ( $z, $kk, $gr, $passt, $tgz ) { $o = ''; foreach ( $L as $x ) { $pz = $btn ? $passt( $x['ma'] ?? '' ) : ''; $o .= '<span class="ch"><b>' . esc_html( $x['n'] ) . '</b><small>' . esc_html( $x['men'] ) . '</small><i>' . esc_html( mxep_zahl( $x['v'] ) . ' ' . $z['u'] . mxep_ie( $kk, $x['v'] ) ) . '</i>' . ( '' !== $pz ? '<small class="pz">' . esc_html( $pz ) . '</small>' : '' ) . ( $btn ? ( ( $tgz[ $x['id'] ] ?? 0 ) >= 7 ? '<small class="pz">✓ Steht schon jeden Tag im Plan</small>' : ( ( $tgz[ $x['id'] ] ?? 0 ) > 0 ? '<small class="pz">Schon an ' . (int) $tgz[ $x['id'] ] . ( 1 === (int) $tgz[ $x['id'] ] ? ' Tag' : ' Tagen' ) . ' im Plan</small>' : '' ) . '<button type="button" class="mxep-wre" data-id="' . esc_attr( $x['id'] ) . '" data-k="' . esc_attr( $kk ) . '">＋ In den Plan</button>' ) : ( ( $g = $gr( $x['id'] ) ) && '' !== $g[0] ? '<em>' . esc_html( $g[0] ) . '</em>' . ( $g[1] ? '<button type="button" class="mxep-wok" data-id="' . esc_attr( $x['id'] ) . '">✓ Doch erlauben</button>' : '' ) : '' ) ) . '</span>'; } return $o; };
 			$vh = '<p class="vs z">Dein Essen: <b>' . esc_html( mxep_zahl( $ist ) . ' ' . $z['u'] . mxep_ie( $kk, $ist ) ) . '</b> am Tag · Ziel: <b>' . esc_html( mxep_zahl( $ziel ) . ' ' . $z['u'] . mxep_ie( $kk, $ziel ) ) . '</b> · es fehlen <b>' . esc_html( mxep_zahl( max( 0, $ziel - $ist ) ) . ' ' . $z['u'] ) . '</b>' . ( ! empty( $z['sup'] ) ? '<br><small>Ziel ist hier der offizielle Wert. Das Minimum nach Berg (' . esc_html( mxep_zahl( $z['min'] ) . ' ' . $z['u'] . mxep_ie( $kk, $z['min'] ) ) . ') geht nur mit Supplement.</small>' : '' ) . '</p>'
 				. ( $mach ? '<p class="vs ja">✅ <b>So reicht es:</b> täglich ' . esc_html( $plan ) . '.</p>' : ( $weit ? '<p class="vs ja">✅ Mit mehreren dieser Lebensmittel am Tag zu schaffen. Setz sie mit ＋ gezielt in den Plan.</p>' : '<p class="vs nein">💊 Mit deinen Lebensmitteln nicht zu schaffen. Die Vorschläge unten bringen dich näher heran, der Rest geht nur mit Supplement.</p>' ) )
 				. ( $eg ? '<p class="vs t">🍽 Aus deiner Liste (je 1 Portion)</p><div class="chs">' . $ch( $eg, true ) . '</div>' : '<p class="vs t">🍽 Aus deiner Liste gibt es dafür nichts Sinnvolles.</p>' )
 				. ( $al ? '<p class="vs t">🔎 Besonders reich, steht aber nicht in deiner Liste</p><div class="chs">' . $ch( $al ) . '</div>' : '' );
-			$li .= '<li class="lz"><details><summary><span>' . esc_html( $z['n'] ) . '</span><em>Essen ' . ( $l[0] > 0 && $l[0] < 0.01 ? '&lt;1' : (int) round( 100 * $l[0] ) ) . ' %</em>' . ( $mach || $weit ? '<u class="ok">🍽 machbar</u>' : '<u class="off">💊 Supplement</u>' ) . '</summary>'
+			$li .= '<li class="lz"><details><summary><span>' . esc_html( $z['n'] ) . '</span><em>Essen ' . ( $l[0] > 0 && $l[0] < 0.01 ? '&lt;1' : (int) floor( 100 * $l[0] ) ) . ' %</em>' . ( $mach || $weit ? '<u class="ok">🍽 machbar</u>' : '<u class="off">💊 Supplement</u>' ) . '</summary>'
 				. $vh . ( $sup && isset( $sup[ $l[1] ] ) ? '<p class="vs">💊 Mit deinen Supplementen: ' . (int) round( $mit ) . ' % vom Minimum nach Berg.</p>' : '' ) . '</details></li>';
 		}
-		$h .= '<div class="mxep-d mxep-lu"><div class="mxep-dh"><b>Noch offen: ' . count( $luecke ) . ( 1 === count( $luecke ) ? ' Stoff' : ' Stoffe' ) . '</b></div><p class="mxk-small">Tippe einen Stoff an: Du siehst, welche Lebensmittel helfen und zu welcher Mahlzeit sie passen. „＋ In den Plan“ setzt eins gezielt an den Tag, an dem es am besten passt.</p><ul>' . $li . '</ul><p class="mxk-small">'
+		$h .= '<div class="mxep-d mxep-lu"><div class="mxep-dh"><b>Noch offen: ' . count( $luecke ) . ( 1 === count( $luecke ) ? ' Stoff' : ' Stoffe' ) . '</b></div><p class="mxk-small">Tippe einen Stoff an: Du siehst, welche Lebensmittel helfen und zu welcher Mahlzeit sie passen. „＋ In den Plan“ setzt eins gezielt an die Tage, an denen es am besten passt, und rechnet alles neu.</p><ul>' . $li . '</ul><p class="mxk-small">'
 			. ( $sup ? '💊 Deine ' . ( 'heute' === $wann ? 'Supplemente von heute' : 'zuletzt eingetragenen Supplemente' ) . ' zählen mit.' : '💊 Trag deine Supplemente im Reiter Supplemente ein, dann zählen sie hier mit.' ) . '</p></div>';
 	}
 	return $h . '<p class="mxk-small mxep-fn">Der Plan rechnet die Woche zusammen: Ein Tag darf viel von einem Stoff haben und der nächste wenig, wichtig ist der Durchschnitt. ' . ( $Z['ks'] > 0 ? 'Die Kalorien dürfen bis zu ' . (int) $Z['ks'] . ' % über deinem Ziel liegen, wenn dadurch mehr Stoffe gedeckt werden (einstellbar bei Mein Bedarf).' : 'Die Kalorien bleiben bei deinem Ziel (bei Mein Bedarf einstellbar).' ) . ' Wo das Minimum nach Berg mit deinen Lebensmitteln nicht erreichbar ist (💊), zählt fürs Essen der offizielle Wert. Salz zählt nicht mit.</p>';
@@ -782,14 +815,16 @@ function mxep_pref_kurz( $s ) {
 	$vl = array(); foreach ( array( 'mehr' => 'gern mehr', 'wenig' => 'nur wenig', 'nein' => 'mag ich nicht', 'selten' => 'nur selten', 'ja' => 'besonders gern' ) as $k => $l ) { if ( $pf[ $k ] ) { $vl[] = count( $pf[ $k ] ) . ' ' . $l; } }
 	return array( 'essen' => implode( ' · ', $essen ), 'nicht' => $pf['al'] ? implode( ', ', array_map( function ( $k ) use ( $md ) { return $md[ $k ]; }, $pf['al'] ) ) : 'Nichts ausgeschlossen', 'vorl' => $vl ? implode( ' · ', $vl ) : 'Noch nichts eingetragen' );
 }
+// Zeile „Sag es in deinen Worten“ (nur wenn die KI dafür freigeschaltet ist)
+function mxep_ki_zeile() {
+	if ( ! mxep_ki_ok() ) { return ''; }
+	return mxlm_zeile( 'ki', '✨', 'Sag es in deinen Worten', 'Schreib frei, die App sortiert es für dich ein', '<div class="mxep-ki"><textarea class="mxep-kit" rows="3" maxlength="900" placeholder="Zum Beispiel: Low Carb, vor allem Tierisches, wenig Getreide und Reis, keine Pflanzenöle, höchstens mal Olivenöl, kein Rosenkohl" aria-label="Sag es in deinen Worten"></textarea><button type="button" class="mxep-kib">Einsortieren</button><div class="mxep-kiv" aria-live="polite"></div></div>' );
+}
 // Lebensmittel-Gruppen, aus denen wegen „Das esse ich nicht“ gar nichts mehr übrig bleibt
 function mxep_gruppen_weg( $pf ) { $o = array(); foreach ( array_keys( mxep_gruppen() ) as $k ) { if ( ! mxep_gruppe_moeglich( $k, $pf['al'] ) ) { $o[] = $k; } } return $o; }
 function mxep_pref_html( $s ) {
 	$pf = mxep_pref( $s ); $a = mxlm_alle(); $kz = mxep_pref_kurz( $s ); $bd = mxlm_bd( $s );
 	$h = '<div class="mxep-pf">';
-	if ( mxep_ki_ok() ) {
-		$h .= mxlm_zeile( 'ki', '✨', 'Sag es in deinen Worten', 'Schreib frei, die App sortiert es für dich ein', '<div class="mxep-ki"><textarea class="mxep-kit" rows="3" maxlength="900" placeholder="Zum Beispiel: Low Carb, vor allem Tierisches, wenig Getreide und Reis, keine Pflanzenöle, höchstens mal Olivenöl, kein Rosenkohl" aria-label="Sag es in deinen Worten"></textarea><button type="button" class="mxep-kib">Einsortieren</button><div class="mxep-kiv" aria-live="polite"></div></div>' );
-	}
 	$of = ''; foreach ( mxlm_formen() as $k => $l ) { $of .= '<option value="' . esc_attr( $k ) . '"' . ( $k === $bd['form'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 	$e = '<div class="mxes-bf"><label class="b"><span>Ernährungsform</span><select class="mxes-bo">' . $of . '</select></label></div>'
 		. '<p class="mxep-pt">Ausrichtung</p><div class="mxep-bg"><button type="button" aria-pressed="' . ( $pf['berg'] ? 'true' : 'false' ) . '"' . ( $pf['berg'] ? ' class="on"' : '' ) . '>Nach Dr. Berg</button><small>Kein Getreide, keine Kartoffeln, keine Hülsenfrüchte, kein Rapsöl, Obst nur Beeren, viel Gemüse, kein Snack.</small></div>'
@@ -987,10 +1022,18 @@ function mxep_aktion( $op ) {
 			update_user_meta( get_current_user_id(), 'mxep_woche', $r[0] );
 			return array( 'html' => mxep_woche_html( $s, $r[0], mxep_woche_tagname( $wp, $d ) . ': „' . $nm( $r[1] ) . '“ getauscht gegen „' . $nm( $r[2] ) . '“. Nochmal 🔄 bringt einen weiteren Vorschlag.' ) );
 		}
-		$id = sanitize_key( wp_unslash( (string) ( $_POST['id'] ?? '' ) ) ); $r = mxep_woche_einfuegen( $s, $wp, $id );
-		if ( ! $r ) { return array( 'html' => mxep_woche_html( $s, $wp, '„' . $nm( $id ) . '“ steht schon an jedem Tag oder passt auf keinen Platz.' ) ); }
-		update_user_meta( get_current_user_id(), 'mxep_woche', $r[0] ); $mz = mxep_mahlzeiten()[ (int) $r[0]['tage'][ $r[1] ]['sl'][ $r[2] ][0] ] ?? '';
-		return array( 'html' => mxep_woche_html( $s, $r[0], '„' . $nm( $id ) . '“ steht jetzt am ' . mxep_woche_tagname( $wp, $r[1] ) . ' bei ' . $mz . ( '' !== $r[3] ? ' (statt „' . $nm( $r[3] ) . '“)' : '' ) . '. Nochmal ＋ setzt es an einen weiteren Tag.' ) );
+		$id = sanitize_key( wp_unslash( (string) ( $_POST['id'] ?? '' ) ) ); $k = sanitize_key( wp_unslash( (string) ( $_POST['k'] ?? '' ) ) );
+		$kz = mxep_woche_kz( $s ); $zi = $kz[1]['z'][ $k ] ?? null; $cur = $wp; $wo = array(); $grenze = false;
+		$quote = function ( $p ) use ( $s, $kz, $zi ) { if ( ! $zi || $zi['ess'] <= 0 ) { return 0.0; } $L = mxep_woche_lage( $s, $p, $kz ); return $L[3][ $zi['i'] ] / 7 / $zi['ess']; }; $q0 = $quote( $wp );
+		for ( $n = 0; $n < 3; $n++ ) { // bis zu 3 Tage je Tipp, bis der Stoff 75 % erreicht
+			$e = mxep_woche_einfuegen( $s, $cur, $id, $kz ); if ( ! $e ) { break; }
+			if ( mxep_woche_guete( mxep_woche_lage( $s, $e[0], $kz ) )[2] > mxep_woche_guete( mxep_woche_lage( $s, $cur, $kz ) )[2] ) { $grenze = true; break; } // würde Kalorien, Kohlenhydrate, Eiweiß oder eine Obergrenze reißen
+			$cur = $e[0]; $wo[] = mxep_woche_tagname( $wp, $e[1] ) . ' (' . ( mxep_mahlzeiten()[ (int) $cur['tage'][ $e[1] ]['sl'][ $e[2] ][0] ] ?? '' ) . ( '' !== $e[3] ? ', statt ' . $nm( $e[3] ) : '' ) . ')';
+			if ( ! $zi || $quote( $cur ) >= 0.75 ) { break; }
+		}
+		if ( ! $wo ) { return array( 'html' => mxep_woche_html( $s, $wp, '„' . $nm( $id ) . '“ ' . ( $grenze ? 'passt nicht mehr hinein, ohne Kalorien, Kohlenhydrate oder Eiweiß zu überschreiten.' : 'steht schon an jedem Tag oder passt auf keinen Platz.' ) ) ); }
+		update_user_meta( get_current_user_id(), 'mxep_woche', $cur );
+		return array( 'html' => mxep_woche_html( $s, $cur, '„' . $nm( $id ) . '“ eingeplant: ' . implode( ', ', $wo ) . '.' . ( $zi ? ' ' . $zi['n'] . ': ' . (int) floor( 100 * $q0 ) . ' % → ' . (int) floor( 100 * $quote( $cur ) ) . ' %.' : '' ) . ' Alles ist neu berechnet.' ) );
 	}
 	if ( 'wnein' === $op || 'wzurueck' === $op ) {
 		$wp = get_user_meta( get_current_user_id(), 'mxep_woche', true ); $a = mxlm_alle();
@@ -1093,7 +1136,7 @@ function mxep_css() {
 .mxtb .mxep-wtx{flex:0 0 28px;width:28px;height:28px;border:0!important;border-radius:50%!important;background:#e8f0fe!important;font-size:13px;padding:0!important;cursor:pointer;line-height:1;box-shadow:none!important}
 .mxtb .mxep-lu li.lz{display:block;padding:0!important}.mxtb .mxep-lu li.lz>details>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto 14px;gap:6px;align-items:center;min-height:44px;padding:4px 0;cursor:pointer;list-style:none}.mxtb .mxep-lu li.lz>details>summary::-webkit-details-marker{display:none}.mxtb .mxep-lu li.lz>details>summary::after{content:"▾";color:#c2570a;font-size:16px;transition:transform .15s}.mxtb .mxep-lu li.lz>details[open]>summary::after{transform:rotate(180deg)}
 .mxtb .mxep-lu li.lz>details[open]{padding:0 0 12px}.mxtb .mxep-lu li.lz>details>summary>span{overflow-wrap:anywhere;line-height:1.2}.mxtb .mxep-lu li.lz>details>summary>u{padding:3px 8px}.mxtb .mxep-lu li.lz .vs{margin:6px 0 0}.mxtb .mxep-lu li.lz .chs{margin:6px 0 0}.mxtb .mxep-lu li.lz .ch{flex:1 1 150px}.mxtb .mxep-lu li.lz .ch .pz{color:#17603c;font-weight:700}.mxtb .mxep-lu li u.off{background:#f1ebff;color:#3a2594}.mxtb .mxep-lu>p.mxk-small:first-of-type{margin:10px 12px 0}
-.mxtb .mxep-wre{margin-top:6px;min-height:36px;border:0!important;border-radius:99px!important;background:#1f7a4d!important;color:#fff!important;font-size:13px;font-weight:800;padding:0 12px!important;cursor:pointer;box-shadow:none!important}.mxtb .mxep-wre:disabled{opacity:.6}.mxtb .mxep-dg li u.sp{background:#f1ebff;color:#3a2594}
+.mxtb .mxep-wre{margin-top:6px;min-height:36px;border:0!important;border-radius:99px!important;background:#1f7a4d!important;color:#fff!important;font-size:13px;font-weight:800;padding:0 12px!important;cursor:pointer;box-shadow:none!important}.mxtb .mxep-wre:disabled{opacity:.6}.mxtb .mxep-lu .mxep-hint{margin:10px 12px 0}.mxtb .mxep{overflow-anchor:none}.mxtb .mxep-dg li u.sp{background:#f1ebff;color:#3a2594}
 .mxtb .mxep-wg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 12px}
 .mxtb .mxep-wt{--c:#d9710f;border:2px solid var(--c);border-radius:18px;background:#fff;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .mxtb .mxep-wt.w1{--c:#0e8a8a}.mxtb .mxep-wt.w2{--c:#5b34d1}.mxtb .mxep-wt.w3{--c:#c2417a}.mxtb .mxep-wt.w4{--c:#2a8f3f}.mxtb .mxep-wt.w5{--c:#b8860b}.mxtb .mxep-wt.w6{--c:#2a6fc2}.mxtb .mxep-wt.w7{--c:#2a1670}
@@ -1121,13 +1164,16 @@ function mxep_js_inner() {
 
 var epK=["frueh","mittag","abendbrot","snack"];
 function epP(w){return w?w.querySelector(".mxep"):null}
-var epSc=0;function epSet(w,h){var p=epP(w);if(p){var o=[];p.querySelectorAll(".mxep-lu details[open]>summary>span").forEach(function(x){o.push(x.textContent)});p.innerHTML=h;p.setAttribute("data-l","1");p.querySelectorAll(".mxep-lu details>summary>span").forEach(function(x){if(o.indexOf(x.textContent)>=0)x.parentNode.parentNode.open=true});if(epSc){epSc=0;var hi=p.querySelector(".mxep-hint");if(hi){try{hi.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}}}}}
+function epRoll(el){var x=el?el.parentNode:null;while(x&&x!==document.body&&x.nodeType===1){var o=getComputedStyle(x).overflowY;if((o==="auto"||o==="scroll")&&x.scrollHeight>x.clientHeight+2)return x;x=x.parentNode}return null}
+function epHalt(find,y){var k=0,f=function(){var el=find();if(el){var d=el.getBoundingClientRect().top-y;if(Math.abs(d)>2){var r=epRoll(el);if(r)r.scrollTop+=d;else window.scrollBy(0,d)}}if(++k<14)requestAnimationFrame(f)};f()}
+document.addEventListener("click",function(e){var s=e.target&&e.target.closest?e.target.closest("summary"):null;if(!s||!s.closest(".mxes"))return;var y=s.getBoundingClientRect().top;requestAnimationFrame(function(){epHalt(function(){return s},y)})},true);
+var epSc=0;function epSet(w,h){var p=epP(w);if(p){var o=[];p.querySelectorAll(".mxep-lu details[open]>summary>span").forEach(function(x){o.push(x.textContent)});p.innerHTML=h;p.setAttribute("data-l","1");p.querySelectorAll(".mxep-lu details>summary>span").forEach(function(x){if(o.indexOf(x.textContent)>=0)x.parentNode.parentNode.open=true});if(epSc){epSc=0;var hi=p.querySelector(".mxep-hint"),lu=p.querySelector(".mxep-lu ul");if(hi&&lu)lu.parentNode.insertBefore(hi.cloneNode(true),lu)}}}
 function epPfSet(w,h){var c=w.querySelector(".mxep-pf");if(!c||!h)return;var o=[];c.querySelectorAll("details[open]").forEach(function(x){o.push(x.getAttribute("data-a"))});c.outerHTML=h;c=w.querySelector(".mxep-pf");o.forEach(function(a){var x=c?c.querySelector('details[data-a="'+a+'"]'):null;if(x)x.open=true})}
 function epAlt(w){var p=epP(w);if(p)p.setAttribute("data-l","0")}
 function epLad(w){var p=epP(w);if(!p||p.getAttribute("data-l")==="1")return;p.setAttribute("data-l","1");p.innerHTML='<p class="mxk-small">Dein Plan wird gerechnet …</p>';
 post({action:"mxep",op:"zeigen"},function(d,er){if(d&&d.html){epSet(w,d.html)}else{p.setAttribute("data-l","0");p.innerHTML='<p class="mxk-small">'+esc(er||"Das hat nicht geklappt.")+"</p>"}})}
-function epOp(w,f,bt){var p=epP(w);if(!p||p.getAttribute("data-b"))return;p.setAttribute("data-b","1");if(bt)bt.disabled=true;f.action="mxep";
-post(f,function(d,er){p.removeAttribute("data-b");if(bt)bt.disabled=false;if(d&&d.html){epSet(w,d.html);epPfSet(w,d.pf)}else{var m=p.querySelector(".mxep-msg");if(m)m.textContent=er||"Das hat nicht geklappt."}})}
+function epOp(w,f,bt,anc){var p=epP(w);if(!p||p.getAttribute("data-b"))return;p.setAttribute("data-b","1");if(bt)bt.disabled=true;f.action="mxep";var a0=anc?anc(p):null,y0=a0?a0.getBoundingClientRect().top:0;
+post(f,function(d,er){p.removeAttribute("data-b");if(bt)bt.disabled=false;if(d&&d.html){epSet(w,d.html);epPfSet(w,d.pf);if(a0)epHalt(function(){return anc(p)},y0)}else{var m=p.querySelector(".mxep-msg");if(m)m.textContent=er||"Das hat nicht geklappt."}})}
 function epUeb(w,k,bt){var n=0;w.querySelectorAll(".mxep-l li").forEach(function(li){var mk=li.getAttribute("data-k");if(k!==null&&mk!==k)return;var z=w.querySelector('.mxes-c[data-zk="'+epK[mk]+'"]'),bx=z?z.querySelector(".mxlm"):null;
 if(!bx&&z&&mk==="3"){var sb=z.querySelector(".mxes-sn");if(sb){sb.click();bx=z.querySelector(".mxlm")}}if(!bx)return;
 var r=add(bx,{n:li.getAttribute("data-n"),id:li.getAttribute("data-id"),m:li.getAttribute("data-m"),e:li.getAttribute("data-e")});n++;var ni=r&&r.querySelector("input[type=number]");if(ni)ni.dispatchEvent(new Event("change",{bubbles:true}))});
@@ -1151,8 +1197,8 @@ epPfSet(w,d.pf);epAlt(w);var st=w.querySelector(".mxes-bm");if(st)st.textContent
 if((b=t.closest(".mxep-tg button"))){e.preventDefault();if(b.classList.contains("on"))return;epOp(w,{op:b.getAttribute("data-v")==="woche"?"woche":"zeigen"},b);return}
 if((b=t.closest(".mxep-wok"))){e.preventDefault();epOp(w,{op:"wok",id:b.getAttribute("data-id")},b);return}
 if((b=t.closest(".mxep-wja"))){e.preventDefault();epOp(w,{op:"wja",id:b.getAttribute("data-id")},b);return}
-if((b=t.closest(".mxep-wtx"))){e.preventDefault();var tl=b.closest("li");epOp(w,{op:"wtausch",d:tl.getAttribute("data-d"),i:tl.getAttribute("data-i")},b);return}
-if((b=t.closest(".mxep-wre"))){e.preventDefault();epSc=1;epOp(w,{op:"wrein",id:b.getAttribute("data-id")},b);return}
+if((b=t.closest(".mxep-wtx"))){e.preventDefault();var tl=b.closest("li"),td=tl.getAttribute("data-d"),ti=tl.getAttribute("data-i");epOp(w,{op:"wtausch",d:td,i:ti},b,function(p){return p.querySelector('.mxep-wt li[data-d="'+td+'"][data-i="'+ti+'"]')});return}
+if((b=t.closest(".mxep-wre"))){e.preventDefault();epSc=1;var wn=b.closest("details").querySelector("summary>span").textContent;epOp(w,{op:"wrein",id:b.getAttribute("data-id"),k:b.getAttribute("data-k")||""},b,function(p){var r=null;p.querySelectorAll(".mxep-lu details>summary>span").forEach(function(x){if(x.textContent===wn)r=x});return r||p.querySelector(".mxep-lu")});return}
 if((b=t.closest(".mxep-wx"))){e.preventDefault();epOp(w,{op:"wnein",id:b.closest("li").getAttribute("data-id")},b);return}
 if((b=t.closest(".mxep-wrk"))){e.preventDefault();epOp(w,{op:"wzurueck"},b);return}
 if((b=t.closest(".mxep-wneu"))){e.preventDefault();epOp(w,{op:"wneu"},b);return}
