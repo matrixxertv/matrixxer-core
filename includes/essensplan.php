@@ -791,7 +791,7 @@ function mxep_html( $s, $plan, $hinweis = '', $rk = false ) {
 // Zeilen „So esse ich“, „Das esse ich nicht“ und „Vorlieben“ im Reiter Mein Bedarf (zum Aufklappen, speichert von selbst). Kurztexte dazu:
 function mxep_pref_kurz( $s ) {
 	$pf = mxep_pref( $s ); $bd = mxlm_bd( $s ); $md = mxep_meiden(); $mzn = array_combine( array( 'f', 'm', 'a', 's' ), mxep_mahlzeiten() );
-	$essen = array( 'lowcarb' === $bd['form'] ? 'Low Carb' : strtok( mxlm_formen()[ $bd['form'] ], ' ' ) ); if ( $pf['berg'] ) { $essen[] = 'nach Dr. Berg'; } if ( $pf['einf'] ) { $essen[] = 'einfach'; }
+	$essen = array( 'lowcarb' === $bd['form'] ? 'Low Carb' : strtok( mxlm_formen()[ $bd['form'] ], ' ' ) ); if ( $pf['berg'] ) { $essen = array( 'Nach Dr. Eric Berg' ); } if ( $pf['einf'] ) { $essen[] = 'einfach'; }
 	$essen[] = implode( ', ', array_map( function ( $b ) use ( $mzn ) { return $mzn[ $b ]; }, $pf['mz'] ) );
 	$vl = array(); foreach ( array( 'mehr' => 'gern mehr', 'wenig' => 'nur wenig', 'nein' => 'mag ich nicht', 'selten' => 'nur selten', 'ja' => 'besonders gern' ) as $k => $l ) { if ( $pf[ $k ] ) { $vl[] = count( $pf[ $k ] ) . ' ' . $l; } }
 	return array( 'essen' => implode( ' · ', $essen ), 'nicht' => $pf['al'] ? implode( ', ', array_map( function ( $k ) use ( $md ) { return $md[ $k ]; }, $pf['al'] ) ) : 'Nichts ausgeschlossen', 'vorl' => $vl ? implode( ' · ', $vl ) : 'Noch nichts eingetragen' );
@@ -806,9 +806,10 @@ function mxep_gruppen_weg( $pf ) { $o = array(); foreach ( array_keys( mxep_grup
 function mxep_pref_html( $s ) {
 	$pf = mxep_pref( $s ); $a = mxlm_alle(); $kz = mxep_pref_kurz( $s ); $bd = mxlm_bd( $s );
 	$h = '<div class="mxep-pf">';
-	$of = ''; foreach ( mxlm_formen() as $k => $l ) { $of .= '<option value="' . esc_attr( $k ) . '"' . ( $k === $bd['form'] ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
+	$of = ''; $sel = $pf['berg'] && 'lowcarb' === $bd['form'] ? 'berg' : $bd['form']; $fl = array(); foreach ( mxlm_formen() as $k => $l ) { $fl[ $k ] = $l; if ( 'lowcarb' === $k ) { $fl['berg'] = 'Nach Dr. Eric Berg'; } }
+	foreach ( $fl as $k => $l ) { $of .= '<option value="' . esc_attr( $k ) . '"' . ( $k === $sel ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
 	$e = '<div class="mxes-bf"><label class="b"><span>Ernährungsform</span><select class="mxes-bo">' . $of . '</select></label></div>'
-		. '<p class="mxep-pt">Ausrichtung</p><div class="mxep-bg"><button type="button" aria-pressed="' . ( $pf['berg'] ? 'true' : 'false' ) . '"' . ( $pf['berg'] ? ' class="on"' : '' ) . '>Nach Dr. Berg</button><small>Kein Getreide, keine Kartoffeln, keine Hülsenfrüchte, kein Rapsöl, Obst nur Beeren, viel Gemüse, kein Snack.</small></div>'
+		. '<p class="mxep-bgx"' . ( $pf['berg'] ? '' : ' hidden' ) . '><b>Nach Dr. Eric Berg:</b> Low Carb, kein Getreide, keine Kartoffeln, keine Hülsenfrüchte, kein Rapsöl, Obst nur Beeren, viel Gemüse, kein Snack.</p><div class="mxep-bg" hidden><button type="button" aria-pressed="' . ( $pf['berg'] ? 'true' : 'false' ) . '"' . ( $pf['berg'] ? ' class="on"' : '' ) . '>Nach Dr. Eric Berg</button></div>'
 		. '<p class="mxep-pt">Einfach essen</p><div class="mxep-bg mxep-eb"><button type="button" aria-pressed="' . ( $pf['eine'] ? 'true' : 'false' ) . '"' . ( $pf['eine'] ? ' class="on"' : '' ) . '>Pro Mahlzeit nur eine Eiweißquelle</button><small>Zum Beispiel abends nur eine Fleischsorte statt mehrerer.</small></div>'
 		. '<div class="mxep-bg mxep-ef" style="margin-top:8px"><button type="button" aria-pressed="' . ( $pf['einf'] ? 'true' : 'false' ) . '"' . ( $pf['einf'] ? ' class="on"' : '' ) . '>Höchstens 4 Sachen pro Mahlzeit</button><small>Wenige Lebensmittel, dafür größere Portionen.</small></div>'
 		. '<p class="mxep-pt">Meine Mahlzeiten</p><div class="mxep-mz">';
@@ -1095,6 +1096,7 @@ function mxep_css() {
 .mxtb .mxep-kx{min-height:48px;border:1.5px solid #cfc2fb!important;border-radius:99px!important;background:#fff!important;color:#4b2fd0!important;font-size:15px;font-weight:700;cursor:pointer;box-shadow:none!important}
 .mxtb .mxep-kf{margin:10px 0 0;font-size:14px;font-weight:700;color:#a8442e}
 .mxtb .mxep-kz b.da{background:#f3f1f8;color:#6b6786;font-weight:700}.mxtb .mxep-kw{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff4e2;border:1px solid #f6e3c2;color:#5a3a00;font-size:13.5px;font-weight:700}
+.mxtb .mxep-bgx{margin:6px 2px 0;font-size:12.5px;line-height:1.4;color:#5a567a}.mxtb .mxep-bgx[hidden],.mxtb .mxep-bg[hidden]{display:none}
 .mxtb .mxep-bg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.mxtb .mxep-bg small{flex:1 1 200px;font-size:12.5px;line-height:1.35;color:#5a567a}.mxtb .mxep-mz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media(max-width:560px){.mxtb .mxep-mz{grid-template-columns:repeat(2,minmax(0,1fr))}}.mxtb .mxep-mz button{white-space:nowrap}
 .mxtb .mxep-bg button,.mxtb .mxep-mz button{min-height:42px;padding:0 14px!important;border:1.5px solid #d9cffa!important;border-radius:99px!important;background:#fff!important;color:#3a2594!important;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:none!important}
 .mxtb .mxep-mz button{padding:0 2px!important;font-size:13.5px;min-width:0}.mxtb .mxep-bg button.on,.mxtb .mxep-mz button.on{background:#1f7a4d!important;border-color:#1f7a4d!important;color:#fff!important}.mxtb .mxep-bg button.on::before{content:"✓ "}
