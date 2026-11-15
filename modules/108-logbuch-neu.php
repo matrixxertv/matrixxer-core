@@ -557,7 +557,7 @@ function mxln_html() {
 	$cfg = array( 'n' => wp_create_nonce( 'mxln' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'h' => mxln_heute( $uid ), 'sl' => $sl, 'sm' => $sm, 'gft' => $top, 'gfr' => $rest, 'gfg' => mxln_gf_gruppen( array_merge( $top, $rest ) ),
 		'ideen' => mxln_experiment_ideen(), 'was' => $was, 'mehr' => $mehr, 'essen' => '' !== $essen ? 1 : 0, 'bd' => (object) mxln_bt_def(), 'auf' => isset( $_GET['p'] ) ? sanitize_key( wp_unslash( $_GET['p'] ) ) : '', 'tab' => sanitize_key( wp_unslash( $_GET['ln'] ?? '' ) ) );
 	return mxln_css() . '<div class="mxln" id="mxln" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxln-kopf"><h2>📓 Logbuch</h2></div>'
-		. '<div class="mxln-tabs" role="tablist"><button type="button" class="on" data-t="heute">Heute</button><button type="button" data-t="tb">Tagebuch</button><button type="button" data-t="weg">Mein Weg</button></div>'
+		. '<div class="mxln-tabs' . ( '' !== $essen ? ' v4' : '' ) . '" role="tablist"><button type="button" class="on" data-t="heute">Heute</button>' . ( '' !== $essen ? '<button type="button" data-t="ern">Ernährung</button>' : '' ) . '<button type="button" data-t="tb">Tagebuch</button><button type="button" data-t="weg">Mein Weg</button></div>'
 		. '<div class="mxln-pane" id="mxln-pane"></div><div class="mxln-pane2" id="mxln-pane2"></div><p class="mxln-fuss">🔒 Deine Einträge siehst nur du.</p></div>' . ( '' !== $essen ? '<div id="mxln-essen" hidden>' . $essen . '</div>' : '' ) . mxln_js() . ( function_exists( 'mxci_ov_assets' ) ? mxci_ov_assets() : '' );
 }
 function mxln_alt_leiste() { return '<p class="mxci-zur" style="margin:0 0 10px"><a href="' . esc_url( mxln_url() ) . '" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0;font-weight:700;font-size:14px;text-decoration:none">‹ Logbuch</a></p>'; }
@@ -572,7 +572,7 @@ function mxln_css() {
 .mxln-sh [hidden]{display:none!important}
 .mxln button,.mxln-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mxln-kopf{margin:0 0 10px}.mxln .mxln-kopf h2{margin:0;padding:0;font-size:24px;font-weight:800;color:#14112b;text-transform:none;letter-spacing:0}
-.mxln-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 14px;padding:4px;border-radius:16px;background:#ece8fb}
+.mxln-tabs.v4{grid-template-columns:repeat(4,1fr)}.mxln .mxln-tabs.v4 button{font-size:14px;padding:0 2px}.mxln-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 14px;padding:4px;border-radius:16px;background:#ece8fb}
 .mxln .mxln-tabs button{min-height:46px;padding:0 4px;border:0;border-radius:12px;background:transparent;color:#4a3c8f;font-size:15px;font-weight:800;cursor:pointer}.mxln .mxln-tabs button.on{background:#2a1670;color:#f3d27a}
 .mxln-karte{margin:0 0 12px;padding:14px;border-radius:18px;background:#fff;border:1px solid #e3ddf7}.mxln-lade{padding:30px 0;text-align:center;color:#6a6585}
 .mxln-kt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;font-size:15px;font-weight:800;color:#14112b}.mxln-kt small{font-size:12.5px;font-weight:700;color:#4b2fd0;white-space:nowrap}
@@ -811,10 +811,13 @@ function mxln_js() {
    auf=function(){if(op||!k.parentNode)return;op=true;ph=el("div","");ph.style.height=k.offsetHeight+"px";k.parentNode.insertBefore(ph,k);wr=el("div","mxln-sh mxln-ekw");wr.addEventListener("click",function(e){if(e.target===wr)zu()});wr.appendChild(k);document.body.appendChild(wr);k.classList.add("auf");document.documentElement.classList.add("mxln-lock");document.addEventListener("keydown",es)};
   xb.onclick=zu;kt.appendChild(xb);
   k.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxes-tabs button"):null;if(!b)return;if(op&&b.classList.contains("on")){zu();return}auf()},true);P.appendChild(k)};
+ var essenSeite=function(){if(!ESS)return;var k=fc(el("div","mxln-karte mxln-ek auf")),kt=el("div","mxln-kt");kt.appendChild(el("span","","🍽️ Ernährung und Supplemente"));k.appendChild(kt);ESS.hidden=false;k.appendChild(ESS);P.appendChild(k)};
+ var essenKachel=function(){var b=null;(H.bt||[]).forEach(function(x){if(x.id==="essen")b=x});if(!ESS||!b)return;var t=btn("mxln-bk"+(b.ok?" ok":""),""),m=el("span",""),k=fc(el("div","mxln-karte"));t.appendChild(el("i","",b.i));m.appendChild(el("b","",b.t));m.appendChild(el("small","",b.s+" · öffnen ›"));t.appendChild(m);t.onclick=function(){geh("ern")};t.style.width="100%";k.appendChild(t);P.appendChild(k)};
  var heute=function(){var k=el("div","mxln-nk"),pl=el("div","mxln-pills"),n=0;(C.sl||[]).forEach(function(a){var v=(H.c||{})[a[0]]||{};if(v.st||v.en||(v.gf||[]).length)n++});
   k.appendChild(el("small","",H.dl||"Heute"));k.appendChild(el("b","","Wie geht es dir gerade?"));pl.appendChild(el("span","mxln-pill"+(n?" ok":""),(n?"✓ ":"○ ")+n+" von 3 Check-ins"));if(H.serie>1)pl.appendChild(el("span","mxln-pill","🔥 "+H.serie+" Tage in Folge"));if(H.zyk)pl.appendChild(el("span","mxln-pill","🌙 "+H.zyk));k.appendChild(pl);P.appendChild(k);
-  var n0=P.children.length;checkin();frage();lichtblick();dailyKarte();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));essenKarte();
-  var hz=el("div","mxln-hz"),hl=el("div",""),hm=el("div",""),hr=el("div",""),ch=[].slice.call(P.children,n0);ch.forEach(function(x,i){(i?hm:hl).appendChild(x)});hz.appendChild(hl);hz.appendChild(hm);hz.appendChild(hr);P.appendChild(hz);var bst=null;
+  var n0=P.children.length;checkin();frage();lichtblick();dailyKarte();if(H.x&&!H.x.fertig)P.appendChild(xKarte(H.x));essenKachel();
+  var hz=el("div","mxln-hz"),hl=el("div",""),hm=el("div",""),hr=el("div",""),ch=[].slice.call(P.children,n0);if(!breit())ch.forEach(function(x,i){(i?hm:hl).appendChild(x)});hz.appendChild(hl);hz.appendChild(hm);hz.appendChild(hr);P.appendChild(hz);var bst=null;
+  if(breit()){var hh=function(c){var t=0;[].forEach.call(c.children,function(y){t+=y.offsetHeight+12});return t};ch.forEach(function(x){(hh(hl)<=hh(hm)?hl:hm).appendChild(x)})}
   var zs=H.zs||[],zk=karte("Mein Tag bisher",zs.length?(zs.length===1?"1 Eintrag":zs.length+" Einträge"):"");
   if(!zs.length)zk.appendChild(el("p","mxln-info","Hier wächst dein Tag: Check-ins, Tagebuch, Träume, Aspekte und Lichtblicke an einer Stelle."));
   else{var zl=el("div","mxln-zs");zs.forEach(function(x){var r=x.u?el("a","mxln-zi"):(x.id?btn("mxln-zi",""):el("div","mxln-zi")),m=el("span","");if(x.u)r.href=x.u;r.appendChild(el("time","",x.z||""));r.appendChild(el("i","",x.ic));m.appendChild(el("b","",x.t));m.appendChild(el("span","",x.s));r.appendChild(m);
@@ -902,10 +905,10 @@ function mxln_js() {
   fl.style.marginTop="10px";fk.appendChild(fl);fzeig();P.appendChild(fk);
   if((C.mehr||[]).length){var mk=karte("Mehr",""),mg=el("div","mxln-wege");C.mehr.forEach(function(a){var l=el("a","mxln-weg",a[0]);l.href=a[1];l.appendChild(el("span","","›"));mg.appendChild(l)});mk.appendChild(mg);P.appendChild(mk)}};
 
- var zeichne=function(){cc=0;var p2=document.getElementById("mxln-pane2");if(p2)p2.innerHTML="";P.innerHTML="";LB=null;RD=null;P.className="mxln-pane"+(tab==="tb"?" mxln-tbm":(tab==="weg"?"":" mxln-one"));if(tab==="tb")tagebuch();else if(tab==="weg")weg();else heute()};
+ var zeichne=function(){cc=0;var p2=document.getElementById("mxln-pane2");if(p2)p2.innerHTML="";P.innerHTML="";LB=null;RD=null;P.className="mxln-pane"+(tab==="tb"?" mxln-tbm":(tab==="weg"?"":" mxln-one"));if(tab==="tb")tagebuch();else if(tab==="weg")weg();else if(tab==="ern")essenSeite();else heute()};
  var geh=function(t){tab=t;alle(W,".mxln-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===t)});zeichne()};
  W.querySelector(".mxln-tabs").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(!b)return;geh(b.getAttribute("data-t"))});
- if(C.tab==="tb"||C.tab==="weg")geh(C.tab);else zeichne();
+ if(C.tab==="tb"||C.tab==="weg"||(C.tab==="ern"&&ESS))geh(C.tab);else zeichne();
  if(C.auf==="zyklus")zyklusBlatt();else if(C.auf&&(C.bd||{})[C.auf])baustein(C.auf);
 })();
 JS . '</script>';
