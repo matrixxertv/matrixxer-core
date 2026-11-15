@@ -230,6 +230,8 @@ $_POST = array( 'd' => $d, 'form' => 'keto', 'g' => 'm', 'alter' => '40', 'kg' =
 $ok( $p6['h'] !== $p5['h'] && mxep_summe( $p6 )['khn'] <= 21.5, 'Nach geändertem Bedarf wird nicht neu gerechnet' );
 // Neuer Tag: neuer Vorschlag
 $p6['d'] = '2026-01-01'; update_user_meta( 1, 'mxep_plan', $p6 ); $p7 = mxep_plan( mxtb_set() ); $ok( $d === $p7['d'] && $ids( $p7 ) !== $ids( $p6 ), 'Am neuen Tag kommt kein neuer Vorschlag' );
+// Vorlieben: ganz ausgeschlossene Gruppen stehen nicht mehr zur Wahl
+$hw = mxep_pref_html( array( 'ep' => array( 'al' => array( 'fi', 'kr', 'so' ), 'mehr' => array( 'fi', 'fl' ) ) ) ); $ok( in_array( 'fi', mxep_gruppen_weg( mxep_pref( array( 'ep' => array( 'al' => array( 'fi', 'kr' ) ) ) ) ), true ) && array() === mxep_gruppen_weg( mxep_pref( array() ) ) && 2 === preg_match_all( '/data-k="fi" aria-pressed="false" hidden>/', $hw ) && 1 === preg_match( '/data-k="fl" aria-pressed="true" class="on">/', $hw ), 'Ausgeschlossene Gruppen stehen noch bei den Vorlieben' );
 // Wochenplan: der Eiweiß-Deckel wächst mit dem Kalorien-Spielraum
 $zz0 = mxep_ziele( array( 'bd' => array( 'ks' => 0 ) ) ); $zz5 = mxep_ziele( array( 'bd' => array( 'ks' => 50 ) ) ); $ok( abs( $zz0['prm'] - 1.1 * $zz0['pro'] ) < 1e-6 && abs( $zz5['prm'] - 1.65 * $zz5['pro'] ) < 1e-6, 'Eiweiß-Deckel passt nicht zum Kalorien-Spielraum' );
 // Karte Allergien und Vorlieben, Reiter im Bereich

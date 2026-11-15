@@ -687,6 +687,8 @@ function mxep_pref_kurz( $s ) {
 	$vl = array(); foreach ( array( 'mehr' => 'gern mehr', 'wenig' => 'nur wenig', 'nein' => 'mag ich nicht', 'selten' => 'nur selten', 'ja' => 'besonders gern' ) as $k => $l ) { if ( $pf[ $k ] ) { $vl[] = count( $pf[ $k ] ) . ' ' . $l; } }
 	return array( 'essen' => implode( ' · ', $essen ), 'nicht' => $pf['al'] ? implode( ', ', array_map( function ( $k ) use ( $md ) { return $md[ $k ]; }, $pf['al'] ) ) : 'Nichts ausgeschlossen', 'vorl' => $vl ? implode( ' · ', $vl ) : 'Noch nichts eingetragen' );
 }
+// Lebensmittel-Gruppen, aus denen wegen „Das esse ich nicht“ gar nichts mehr übrig bleibt
+function mxep_gruppen_weg( $pf ) { $o = array(); foreach ( array_keys( mxep_gruppen() ) as $k ) { if ( ! mxep_gruppe_moeglich( $k, $pf['al'] ) ) { $o[] = $k; } } return $o; }
 function mxep_pref_html( $s ) {
 	$pf = mxep_pref( $s ); $a = mxlm_alle(); $kz = mxep_pref_kurz( $s ); $bd = mxlm_bd( $s );
 	$h = '<div class="mxep-pf">';
@@ -701,12 +703,12 @@ function mxep_pref_html( $s ) {
 	foreach ( array( 'f', 'm', 'a', 's' ) as $i => $b ) { $on = in_array( $b, $pf['mz'], true ); $e .= '<button type="button" data-k="' . $b . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . '>' . esc_html( mxep_mahlzeiten()[ $i ] ) . '</button>'; }
 	$h .= mxlm_zeile( 'essen', '🥩', 'So esse ich', $kz['essen'], $e . '</div>' );
 	$n = '<p class="mxk-small" style="margin:0 0 8px">Tippe an, was du nicht verträgst oder gar nicht isst. Es kommt im Essensplan nie vor.</p><div class="mxep-al">';
-	foreach ( mxep_meiden() as $k => $l ) { $on = in_array( $k, $pf['al'], true ); $n .= '<button type="button" data-k="' . esc_attr( $k ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . '>' . esc_html( $l ) . '</button>'; }
+	foreach ( mxep_meiden() as $k => $l ) { $on = in_array( $k, $pf['al'], true ); $n .= '<button type="button" data-k="' . esc_attr( $k ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . '>' . str_replace( array( 'Meeresfrüchte', 'Schweinefleisch', 'Pflanzenöle', 'Olivenöl' ), array( 'Meeres&shy;früchte', 'Schweine&shy;fleisch', 'Pflanzen&shy;öle', 'Oliven&shy;öl' ), esc_html( $l ) ) . '</button>'; } // Trennstellen, damit lange Namen in der schmalen Spalte sauber umbrechen
 	$h .= mxlm_zeile( 'nicht', '🚫', 'Das esse ich nicht', $kz['nicht'], $n . '</div>' );
-	$v = '';
+	$v = ''; $wg = mxep_gruppen_weg( $pf ); // Gruppen, die über „Das esse ich nicht“ ganz ausgeschlossen sind, stehen hier nicht mehr zur Wahl
 	foreach ( array( 'mehr' => 'Davon gern mehr', 'wenig' => 'Davon nur wenig' ) as $w => $l ) {
 		$v .= '<p class="mxep-pt">' . esc_html( $l ) . '</p><div class="mxep-gr" data-w="' . $w . '">';
-		foreach ( mxep_gruppen() as $k => $nm ) { $on = in_array( $k, $pf[ $w ], true ); $v .= '<button type="button" data-k="' . esc_attr( $k ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . '>' . esc_html( $nm ) . '</button>'; }
+		foreach ( mxep_gruppen() as $k => $nm ) { $weg = in_array( $k, $wg, true ); $on = ! $weg && in_array( $k, $pf[ $w ], true ); $v .= '<button type="button" data-k="' . esc_attr( $k ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' class="on"' : '' ) . ( $weg ? ' hidden' : '' ) . '>' . esc_html( $nm ) . '</button>'; }
 		$v .= '</div>';
 	}
 	foreach ( array( 'nein' => array( 'Mag ich nicht', 'z. B. Rosenkohl' ), 'selten' => array( 'Nur selten', 'z. B. Olivenöl' ), 'ja' => array( 'Mag ich besonders', 'z. B. Lachs' ) ) as $w => $l ) {
@@ -823,7 +825,7 @@ function mxep_aktion( $op ) {
 		$teile = function ( $k ) { return array_filter( array_map( 'sanitize_key', explode( ',', (string) wp_unslash( $_POST[ $k ] ?? '' ) ) ) ); };
 		$s['ep'] = mxep_pref( array( 'ep' => array( 'al' => $teile( 'al' ), 'nein' => $teile( 'nein' ), 'ja' => $teile( 'ja' ), 'mehr' => $teile( 'mehr' ), 'wenig' => $teile( 'wenig' ), 'selten' => $teile( 'selten' ), 'ok' => $teile( 'ok' ), 'eine' => ! empty( $_POST['eine'] ) ? 1 : 0, 'berg' => ! empty( $_POST['berg'] ) ? 1 : 0, 'mz' => $teile( 'mz' ) ) ) );
 		mxtb_set_save( $s );
-		return array( 'ok' => 1, 'pref' => $s['ep'], 'kurz' => function_exists( 'mxes_kurz' ) ? mxes_kurz( $s ) : mxep_pref_kurz( $s ) );
+		return array( 'ok' => 1, 'pref' => $s['ep'], 'weg' => mxep_gruppen_weg( $s['ep'] ), 'kurz' => function_exists( 'mxes_kurz' ) ? mxes_kurz( $s ) : mxep_pref_kurz( $s ) );
 	}
 	if ( 'ki' === $op ) {
 		if ( ! mxep_ki_ok() ) { return array( 'kiv' => '<p class="mxep-kf">Das ist noch nicht freigeschaltet.</p>' ); }
@@ -1019,7 +1021,7 @@ var m=w.querySelector(".mxep-msg");if(m)m.textContent=n?"✓ "+n+(n===1?" Eintra
 if(n&&bt){bt.disabled=true;bt.textContent="✓ Übernommen";if(k===null)w.querySelectorAll(".mxep-um").forEach(function(b){b.disabled=true})}}
 function epPf(w){var c=w.querySelector(".mxep-pf");if(!c)return;var al=[],mz=[],l={ja:[],nein:[],selten:[],ok:[]},g={mehr:[],wenig:[]},bgb=c.querySelector(".mxep-bg:not(.mxep-eb) button"),egb=c.querySelector(".mxep-eb button"),st=c.querySelector(".mxep-ps");c.querySelectorAll(".mxep-mz button.on").forEach(function(b){mz.push(b.getAttribute("data-k"))});c.querySelectorAll(".mxep-gr").forEach(function(r){r.querySelectorAll("button.on").forEach(function(b){g[r.getAttribute("data-w")].push(b.getAttribute("data-k"))})});c.querySelectorAll(".mxep-al button.on").forEach(function(b){al.push(b.getAttribute("data-k"))});
 c.querySelectorAll(".mxep-fl").forEach(function(f){f.querySelectorAll(".mxep-chip").forEach(function(x){l[f.getAttribute("data-w")].push(x.getAttribute("data-id"))})});var hb=w.querySelector(".mxes-bm");st.className="mxep-ps";st.textContent="";if(hb)hb.textContent="Speichert …";
-post({action:"mxep",op:"pref",al:al.join(","),ja:l.ja.join(","),nein:l.nein.join(","),selten:l.selten.join(","),mehr:g.mehr.join(","),wenig:g.wenig.join(","),mz:mz.join(","),berg:bgb&&bgb.classList.contains("on")?"1":"",eine:egb&&egb.classList.contains("on")?"1":""},function(d,er){st.className="mxep-ps"+(d?"":" f");st.textContent=d?"":"⚠ "+(er||"Nicht gespeichert");if(hb)hb.textContent=d?"✓ Gespeichert":"⚠ "+(er||"Nicht gespeichert");if(d){epAlt(w);if(typeof emKurz==="function")emKurz(w,d.kurz)}})}
+post({action:"mxep",op:"pref",al:al.join(","),ja:l.ja.join(","),nein:l.nein.join(","),selten:l.selten.join(","),mehr:g.mehr.join(","),wenig:g.wenig.join(","),mz:mz.join(","),berg:bgb&&bgb.classList.contains("on")?"1":"",eine:egb&&egb.classList.contains("on")?"1":""},function(d,er){st.className="mxep-ps"+(d?"":" f");st.textContent=d?"":"⚠ "+(er||"Nicht gespeichert");if(hb)hb.textContent=d?"✓ Gespeichert":"⚠ "+(er||"Nicht gespeichert");if(d){epAlt(w);if(typeof emKurz==="function")emKurz(w,d.kurz);if(d.weg)c.querySelectorAll(".mxep-gr button").forEach(function(b){var x=d.weg.indexOf(b.getAttribute("data-k"))>=0;b.hidden=x;if(x){b.classList.remove("on");b.setAttribute("aria-pressed","false")}})}})}
 function epNeu(inp,teil){var fl=inp.closest(".mxep-fl"),w=inp.closest(".mxes"),c=inp.closest(".mxep-pf"),n=inp.value.replace(/\s+/g," ").trim().toLowerCase(),st=c.querySelector(".mxep-ps"),id="",nm="";if(!n)return;
 c.querySelectorAll("#mxep-dl option").forEach(function(o){if(!id&&o.value.toLowerCase()===n){id=o.getAttribute("data-id");nm=o.value}});
 if(!id&&teil){c.querySelectorAll("#mxep-dl option").forEach(function(o){if(!id&&o.value.toLowerCase().indexOf(n)===0){id=o.getAttribute("data-id");nm=o.value}})}
