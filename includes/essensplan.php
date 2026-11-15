@@ -1004,7 +1004,7 @@ function mxep_aktion( $op ) {
 		$id = sanitize_key( wp_unslash( (string) ( $_POST['id'] ?? '' ) ) ); $k = sanitize_key( wp_unslash( (string) ( $_POST['k'] ?? '' ) ) );
 		$kz = mxep_woche_kz( $s ); $zi = $kz[1]['z'][ $k ] ?? null; $cur = $wp; $wo = array(); $grenze = false;
 		$quote = function ( $p ) use ( $s, $kz, $zi ) { if ( ! $zi || $zi['min'] <= 0 ) { return 0.0; } $L = mxep_woche_lage( $s, $p, $kz ); return $L[3][ $zi['i'] ] / 7 / $zi['min']; }; $q0 = $quote( $wp );
-		for ( $n = 0; $n < 3; $n++ ) { // bis zu 3 Tage je Tipp, bis der Stoff 75 % erreicht
+		for ( $n = 0; $n < 7; $n++ ) { // so viele Tage wie nötig (höchstens 7), bis der Stoff 75 % erreicht
 			$e = mxep_woche_einfuegen( $s, $cur, $id, $kz ); if ( ! $e ) { break; }
 			if ( mxep_woche_guete( mxep_woche_lage( $s, $e[0], $kz ) )[2] > mxep_woche_guete( mxep_woche_lage( $s, $cur, $kz ) )[2] ) { $grenze = true; break; } // würde Kalorien, Kohlenhydrate, Eiweiß oder eine Obergrenze reißen
 			$cur = $e[0]; $wo[] = mxep_woche_tagname( $wp, $e[1] ) . ' (' . ( mxep_mahlzeiten()[ (int) $cur['tage'][ $e[1] ]['sl'][ $e[2] ][0] ] ?? '' ) . ( '' !== $e[3] ? ', statt ' . $nm( $e[3] ) : '' ) . ')';
