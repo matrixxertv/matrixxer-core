@@ -346,7 +346,7 @@ function mxco_wochen_block( $weeks, $cur, $w ) {
 		. '.mxco-wbc .wk{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:10px 12px;border-radius:12px;border:1.5px solid #cfc3f5;background:#fff;color:#14112b!important;text-decoration:none!important;font-size:15px;line-height:1.3}.mxco-wbc .wk b{flex:none}.mxco-wbc .wk em{flex:1;font-style:normal;min-width:0}.mxco-wbc .wk i{flex:none;font-style:normal;font-size:12.5px;font-weight:800;padding:2px 10px;border-radius:999px}'
 		. '.mxco-wbc .wk.ok{border-color:#9fd8a9;background:#f0faf2}.mxco-wbc .wk.ok i{background:#d8f0dc;color:#17652f}.mxco-wbc .wk.an{border-color:#5b34d1;background:#5b34d1;color:#fff!important}.mxco-wbc .wk.an *{color:#fff!important}.mxco-wbc .wk.an i{background:rgba(255,255,255,.22)}.mxco-wbc .wk.sel{box-shadow:0 0 0 2px #5b34d1 inset}'
 		. '.mxco-wbc .wk.zu{background:#f1f0f6;border-color:#d6d3e4;color:#6b6786!important;cursor:default}.mxco-wbc .wk.zu *{color:#6b6786!important}'
-		. '.mxco-kz{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px;align-items:stretch}.mxco-kz>.mxco-head{margin:0!important}@media(max-width:640px){.mxco-kz{grid-template-columns:1fr}}</style>';
+		. '.mxco-kz{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px;align-items:stretch}.mxco-kz>.mxco-head{margin:0!important;grid-column:2;grid-row:1}.mxco-kz>.mxco-wb{grid-column:1;grid-row:1}@media(max-width:640px){.mxco-kz{grid-template-columns:1fr}.mxco-kz>.mxco-head,.mxco-kz>.mxco-wb{grid-column:1;grid-row:auto}}</style>';
 	$ob = max( 1, count( (array) $weeks ) );
 	$h = $css . '<button type="button" class="mxco-wb" id="wochen" onclick="var o=document.getElementById(\'mxco-wbo\');document.body.appendChild(o);o.classList.add(\'on\')"><b>&#128197; Bisherige &amp; kommende Wochen</b><small>Du bist in Woche ' . (int) $cur . ' von ' . (int) $ob . '. Tippe, um frühere Wochen zu öffnen.</small></button><div class="mxco-wbo" id="mxco-wbo" onclick="if(event.target===this)this.classList.remove(\'on\')"><div class="mxco-wbc"><button type="button" class="mxco-wbx" aria-label="Schließen" onclick="document.getElementById(\'mxco-wbo\').classList.remove(\'on\')">&#10005;</button><h3>Bisherige &amp; kommende Wochen</h3><div class="wb-in"><p>Frühere Wochen kannst du jederzeit nochmal machen oder weiterschreiben. Kommende Wochen öffnen sich automatisch und bleiben bis dahin gesperrt.</p>';
 	$last = -1;
@@ -465,9 +465,14 @@ function mxco_tb_form_oben( $uid, $weeks ) {
 	$h .= '<p><button class="mxk-btn">' . 'Eintrag speichern' . '</button></p></form>' . mxco_ajax_js() . '</div>';
 	return $h;
 }
-function mxco_tagebuch_kachel( $uid, $weeks ) {
+function mxco_tagebuch_kachel( $uid, $weeks, $teil = 'beide' ) {
 	$x = mxco_tagebuch( $uid, $weeks, 'kachel' ); if ( '' === $x ) { return ''; }
-	return '<style>.mxco-tbk{margin:14px 0 0;border-radius:16px;border:1px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10)}.mxco-tbk>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-weight:700;font-size:17px}.mxco-tbk>summary::-webkit-details-marker{display:none}.mxco-tbk>summary::after{content:"\25BE";transition:transform .2s}.mxco-tbk[open]>summary::after{transform:rotate(180deg)}.mxco-tbk>.mxco-tbk-in{padding:0 14px 14px}</style><details class="mxco-tbk" id="tagebuch2"><summary><span>&#128211; Meine bisherigen Einträge</span></summary><div class="mxco-tbk-in">' . $x . '</div></details>';
+	$css = '<style>.mxco-tbb{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:14px 0 0;padding:14px 18px;border-radius:16px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);color:#14112b;font:inherit;font-weight:700;font-size:17px;text-align:left;cursor:pointer}.mxco-tbb::after{content:"\25BE"}.mxco-tbb.on::after{content:"\25B4"}.mxco-tbp{display:none;margin:14px 0 0;padding:14px;border-radius:16px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10)}.mxco-tbp.on{display:block}.mxco-tbp>h3{margin:0 0 8px!important;font-size:20px!important}</style>';
+	$knopf = '<button type="button" class="mxco-tbb" onclick="var p=document.getElementById(\'tagebuch2\');if(!p)return;var on=p.classList.toggle(\'on\');this.classList.toggle(\'on\',on);if(on)try{p.scrollIntoView({behavior:\'smooth\',block:\'nearest\'})}catch(e){}"><span>&#128211; Meine bisherigen Einträge</span></button>';
+	$feld = '<div class="mxco-tbp" id="tagebuch2"><h3>&#128211; Meine bisherigen Einträge</h3>' . $x . '</div>';
+	if ( 'knopf' === $teil ) { return $css . $knopf; }
+	if ( 'feld' === $teil ) { return $feld; }
+	return $css . $knopf . $feld;
 }
 function mxco_tagebuch( $uid, $weeks, $ohne_form = false ) {
 	global $wpdb;
@@ -648,7 +653,7 @@ function mxco_shortcode() {
 	$main .= '<div class="mxco-zwei2"><div>' . $zwei_a . '</div><div>' . $tb . '</div></div>';
 	$nach = '';
 	if ( function_exists( 'mxem_karte' ) ) { $nach .= mxem_karte( 'woche' ); }
-	return mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div>' . mxco_programm_spalten( $weeks, $cur, $w ) . $nach );
+	return mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div><!--MXCO_TBP-->' . mxco_programm_spalten( $weeks, $cur, $w ) . $nach );
 }
 
 
@@ -695,7 +700,7 @@ function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
 	if ( count( $namen ) < 2 ) { $tabs = ''; }
 	$p = array();
 	foreach ( $namen as $k => $n ) {
-		if ( 'woche' === $k ) { $tbk = mxco_tagebuch_kachel( $uid, $weeks ); $p[ $k ] = $kopf . ( false !== strpos( $woche_html, '<!--MXCO_TB-->' ) ? str_replace( '<!--MXCO_TB-->', $tbk, $woche_html ) : $woche_html . $tbk ); }
+		if ( 'woche' === $k ) { $p[ $k ] = $kopf . ( false !== strpos( $woche_html, '<!--MXCO_TB-->' ) ? str_replace( array( '<!--MXCO_TB-->', '<!--MXCO_TBP-->' ), array( mxco_tagebuch_kachel( $uid, $weeks, 'knopf' ), mxco_tagebuch_kachel( $uid, $weeks, 'feld' ) ), $woche_html ) : $woche_html . mxco_tagebuch_kachel( $uid, $weeks ) ); }
 		elseif ( 'tagebuch' === $k ) { $p[ $k ] = str_replace( 'id="tagebuch"', 'id="tagebuch2"', mxco_tagebuch( $uid, $weeks ) ); }
 		elseif ( 'neueste' === $k ) { $p[ $k ] = function_exists( 'mxfd_alles' ) ? mxfd_alles( $uid ) : mxco_neueste_html( $uid ); }
 		elseif ( 'lesen' === $k ) { $p[ $k ] = mxco_lesen( $uid, $weeks, $cur ); }
