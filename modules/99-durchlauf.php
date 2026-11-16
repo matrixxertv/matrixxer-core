@@ -413,7 +413,7 @@ CSS;
  function key(e){if(e.key==="Escape")zu()}
  function zu(){if(!ov)return;var d=dirty;dirty=0;document.removeEventListener("keydown",key);if(ov.parentNode)ov.parentNode.removeChild(ov);ov=null;lock(false);if(d){location.reload()}}
  function auf(href){if(ov)return;
-ov=document.createElement("div");ov.className="mxdl-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Aufgaben heute");
+ov=document.createElement("div");ov.className="mxdl-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Mein Tag");
 var sh=document.createElement("div");sh.className="mxdl-ovs";var R=document.createElement("div");R.className="mxdt";R.setAttribute("data-n",C.n);R.setAttribute("data-u",C.u);R.setAttribute("data-s",C.s);
 R.innerHTML='<p class="mxdt-t" style="text-align:center;margin:36px 0">Einen Moment …</p>';
 sh.appendChild(R);ov.appendChild(sh);document.body.appendChild(ov);lock(true);document.addEventListener("keydown",key);

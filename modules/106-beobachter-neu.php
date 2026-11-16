@@ -755,8 +755,8 @@ function mxbn_js() {
  var sel="steuer";
  var slimSeite=function(){
   var am=jetztAm(),e=J.e||[],trn=e.filter(function(x){return x.tr}).length;
-  var kopf=el("div","mxbn-kfk");kopf.appendChild(el("b","","🪞 Selbsterkenntnis"));kopf.appendChild(el("small","",am?"Am Steuer: "+ikon(am.ob||am.w)+" "+nm(am.ob||am.w):"Erkenne, wer gerade in dir am Steuer sitzt."));var LK=el("div","mxbn-sl2"),RK=el("div","mxbn-sr2");P.classList.add("sl");LK.appendChild(kopf);
-  var gold=btn("mxbn-sgold","");gold.appendChild(el("b","","⭐ Das große Bild: worum es hier geht"));gold.appendChild(el("span","","›"));gold.onclick=bild;LK.appendChild(gold);
+  var kopf=el("div","mxbn-kfk");kopf.appendChild(el("b","","🪞 Selbsterkenntnis"));kopf.appendChild(el("small","",am?"Am Steuer: "+ikon(am.ob||am.w)+" "+nm(am.ob||am.w):"Erkenne, wer gerade in dir am Steuer sitzt."));var LK=el("div","mxbn-sl2"),RK=el("div","mxbn-sr2");P.classList.add("sl");
+  var gold=btn("mxbn-sgold","");gold.appendChild(el("b","","⭐ Das große Bild: worum es hier geht"));gold.appendChild(el("span","","›"));gold.onclick=bild;LK.appendChild(gold);LK.appendChild(kopf);
   var reihe=el("div","mxbn-st");
   [["steuer","🎭","Am Steuer",am?kurz(am.ob||am.w):"wer ist da?","#7c4dff"],["trigger","⚡","Trigger",trn?trn+" heute":"festhalten","#e0662f"],["gs","💭","Glaubenssätze","festhalten","#0e9aa7"],["rad","🧿","Mein Rad","Überblick","#b8860b"]].forEach(function(t){
    if(t[0]==="trigger"&&!C.trigok)return;

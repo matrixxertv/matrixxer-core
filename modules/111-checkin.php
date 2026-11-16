@@ -129,14 +129,14 @@ function mxci_js_ov() {
   if(!oben){try{window.parent.postMessage({mxci:"karte",u:u,t:t||""},location.origin)}catch(e){location.href=u}return}
   var ov=el("div","mxci-ov"),sh=el("div","mxci-ovs"),k=el("div","mxci-ovk"),x=el("button","mxci-ovx","✕"),fr=document.createElement("iframe"),o={ov:ov,fr:fr,dirty:0};
   x.type="button";x.setAttribute("aria-label","Schließen");ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label",t||"");
-  if(t==="Aufgaben heute"){var tb=el("div","mxci-ovt");tb.appendChild(el("small","",t));tb.appendChild(el("b","","Check In"));k.appendChild(tb)}else k.appendChild(el("b","",t||""));k.appendChild(x);fr.className="mxci-ovf";fr.title=t||"";fr.src=slim(u);sh.appendChild(k);sh.appendChild(fr);ov.appendChild(sh);
+  if(t==="Mein Tag"){var tb=el("div","mxci-ovt");tb.appendChild(el("small","",t));tb.appendChild(el("b","","Check In"));k.appendChild(tb)}else k.appendChild(el("b","",t||""));k.appendChild(x);fr.className="mxci-ovf";fr.title=t||"";fr.src=slim(u);sh.appendChild(k);sh.appendChild(fr);ov.appendChild(sh);
   if(!ST.length){document.documentElement.classList.add("mxci-lock");document.addEventListener("keydown",key)}
   document.body.appendChild(ov);ST.push(o);x.onclick=function(){zu(o)};ov.addEventListener("click",function(e){if(e.target===ov)zu(o)})};
  window.mxciKarte=auf;
  if(oben)window.addEventListener("message",function(e){if(e.origin!==location.origin||!e.data||!e.data.mxci)return;var d=e.data;
   if(d.mxci==="karte"&&d.u)auf(d.u,d.t);else if(d.mxci==="dirty"&&ST.length)ST[ST.length-1].dirty=1;else if(d.mxci==="zu"&&ST.length)zu(ST[ST.length-1])});
  // Welche Links öffnen als Karte: „Aufgaben heute“ (von außen) und Unterseiten innerhalb der neuen Ansichten
- var titel=function(a){if(C.s&&nm(a.href)===nm(C.s))return "Aufgaben heute";var t=a.getAttribute("data-ti")||"",b=a.querySelector?a.querySelector("b"):null;if(!t&&b)t=b.textContent;if(!t)t=(a.getAttribute("aria-label")||a.textContent||"").replace(/\s+/g," ").trim();t=t.replace(/\s*[›»>]+\s*$/,"").replace(/^[^A-Za-zÄÖÜäöü0-9]+/,"");return t.slice(0,48)};
+ var titel=function(a){if(C.s&&nm(a.href)===nm(C.s))return "Mein Tag";var t=a.getAttribute("data-ti")||"",b=a.querySelector?a.querySelector("b"):null;if(!t&&b)t=b.textContent;if(!t)t=(a.getAttribute("aria-label")||a.textContent||"").replace(/\s+/g," ").trim();t=t.replace(/\s*[›»>]+\s*$/,"").replace(/^[^A-Za-zÄÖÜäöü0-9]+/,"");return t.slice(0,48)};
  var karte=function(a){var h=a.href;if(!h||h.indexOf(location.origin)!==0||a.hasAttribute("data-nokarte")||(a.target&&a.target!=="_self"))return false;
   if(a.closest&&a.closest(".mxln-zur,.mxci-zur"))return false;
   if(C.s&&nm(h)===nm(C.s)&&!document.querySelector(".mxdd"))return true;
