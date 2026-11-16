@@ -302,15 +302,14 @@ function mxnn_wege_aus( $z ) {
 			array( 'Jede zweite Nacht', 'an 14 von 28 Nächten erinnert', $g( 'n28' ), 14 ), array( 'Fast jede Nacht', 'an 21 von 28 Nächten erinnert', $g( 'n28' ), 21 ), array( 'Jede Nacht', 'an 28 von 28 Nächten erinnert', $g( 'n28' ), 28 ) ) ),
 		'klar' => array( 'Der Weg zum Klartraum in kleinen Schritten. Die Stufen haken sich von selbst ab: durch Traumzeichen, Reality Checks, Intention, Technik und deine Einträge.', array(
 			array( 'Meine Traumzeichen kennen', '3 eigene Traumzeichen', $g( 'tz' ), 3 ), array( 'Reality Checks im Alltag', 'an 7 Tagen geübt', $g( 'rct' ), 7 ), array( 'Intention gesetzt', 'an 7 Tagen morgens gesetzt', $g( 'ia' ), 7 ), array( 'Intention wiederholt', 'an 3 Tagen 10 Mal wiederholt', $g( 'iwt' ), 3 ),
-			array( '7 Nächte geübt', 'Klartraum-Technik angewendet', $g( 'tt' ), 7 ), array( 'Zeichen erkannt', '1 Traumzeichen im Traum erkannt', $g( 'tzt' ), 1 ), array( '14 Nächte geübt', 'Klartraum-Technik angewendet', $g( 'tt' ), 14 ),
+			array( '7 Nächte geübt', 'Klartraum-Technik angewendet', $g( 'tt' ), 7 ), array( 'Zeichen erkannt', '1 Traumzeichen im Traum erkannt', $g( 'tzt' ), 1 ),
 			array( 'Kurz davor', '1 präluzider Traum', max( $g( 'prae' ), $g( 'klar' ) ), 1 ), array( 'Erster Klartraum', '1 Klartraum', $g( 'klar' ), 1 ),
 			array( '5 Zeichen erkannt', 'Traumzeichen im Traum erkannt', $g( 'tzt' ), 5 ), array( '28 Nächte geübt', 'Klartraum-Technik angewendet', $g( 'tt' ), 28 ), array( '5 präluzide Träume', 'kurz vor dem Klartraum', $g( 'prae' ), 5 ),
 			array( '3 Klarträume', 'erlebt', $g( 'klar' ), 3 ), array( '10 Zeichen erkannt', 'Traumzeichen im Traum erkannt', $g( 'tzt' ), 10 ), array( '10 präluzide Träume', 'kurz vor dem Klartraum', $g( 'prae' ), 10 ),
 			array( '5 Klarträume', 'erlebt, es festigt sich', $g( 'klar' ), 5 ), array( '10 Klarträume', 'erlebt, du bist sicher darin', $g( 'klar' ), 10 ) ) ),
 		'hypno' => array( 'Der Übergang zwischen Wachen und Schlaf. Tippe bei einem Hypnagog-Eintrag an, was aufgetaucht ist, dann hakt sich die Stufe ab.', array(
 			array( 'Erster Eintrag', '1 hypnagoger Eintrag', $p( 'hypno' ), 1 ), array( 'Wahrgenommen', 'im Halbschlaf etwas gesehen, gehört oder gespürt', $g( 'hw' ), 1 ),
-			array( 'Farben und Muster', 'im Halbschlaf gesehen', $p( 'h_farben' ) + $p( 'hs' ), 1 ), array( 'Bilder und Szenen', 'wie kleine Filme', $p( 'h_bilder' ), 1 ), array( 'Klänge und Stimmen', 'im Halbschlaf gehört', $p( 'h_klang' ) + $p( 'hh' ), 1 ),
-			array( 'Körpergefühl', 'Schweben, Fallen oder Kribbeln', $p( 'h_koerper' ), 1 ), array( '5 mal wahrgenommen', 'im Halbschlaf', $g( 'hw' ), 5 ), array( 'Jeden zweiten Tag', 'an 14 von 28 Tagen geübt', $g( 'hd' ), 14 ),
+			array( 'Vielfältig wahrgenommen', 'Farben, Bilder, Klänge und Körpergefühl: 4 Arten erlebt', ( ( $p( 'h_farben' ) + $p( 'hs' ) ) > 0 ? 1 : 0 ) + ( $p( 'h_bilder' ) > 0 ? 1 : 0 ) + ( ( $p( 'h_klang' ) + $p( 'hh' ) ) > 0 ? 1 : 0 ) + ( $p( 'h_koerper' ) > 0 ? 1 : 0 ), 4 ), array( '5 mal wahrgenommen', 'im Halbschlaf', $g( 'hw' ), 5 ), array( 'Jeden zweiten Tag', 'an 14 von 28 Tagen geübt', $g( 'hd' ), 14 ),
 			array( 'Bewusst in den Traum', 'vom Halbschlaf direkt hinein', $p( 'h_traum' ), 1 ), array( '10 mal wahrgenommen', 'im Halbschlaf', $g( 'hw' ), 10 ), array( 'Täglich', 'an 28 von 28 Tagen geübt', $g( 'hd' ), 28 ) ) ),
 		'astral' => array( 'Das Lösen geschieht meist in Stufen, nicht auf einmal. Tippe bei einer Astral-Übung an, was du wahrgenommen hast (Schwere, Wärme, Vibrationen, Geräusche, Bilder, Schweben) und wie weit du gekommen bist.', array(
 			array( 'Üben', '5 Astral-Übungen gemacht', $g( 'au' ), 5 ), array( '3 Nächte in Folge', 'Astral geübt', $g( 'as' ), 3 ), array( '7 Nächte in Folge', 'Astral geübt', $g( 'as' ), 7 ),
@@ -388,7 +387,7 @@ function mxnn_abend() { return function_exists( 'mxtr_vorsatz_abend' ) ? (string
 function mxnn_tid( $name ) { return substr( (string) preg_replace( '/[^a-z0-9]+/', '', strtr( mxnn_klein( $name ), array( 'ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss' ) ) ), 0, 28 ); }
 function mxnn_tech_norm( $l ) {
 	$o = array();
-	foreach ( (array) $l as $x ) { $x = array_values( (array) $x ); $n = trim( (string) ( $x[0] ?? '' ) ); $id = mxnn_tid( $n ); if ( '' === $id || isset( $o[ $id ] ) ) { continue; } $o[ $id ] = array( 'id' => $id, 'n' => $n, 'w' => (string) ( $x[1] ?? '' ), 't' => (string) ( $x[2] ?? '' ) ); }
+	foreach ( (array) $l as $x ) { $x = array_values( (array) $x ); $n = trim( (string) ( $x[0] ?? '' ) ); $id = mxnn_tid( $n ); if ( '' === $id || isset( $o[ $id ] ) ) { continue; } $o[ $id ] = array( 'id' => $id, 'n' => $n, 'w' => (string) ( $x[1] ?? '' ), 't' => (string) ( $x[2] ?? '' ), 'g' => (string) ( $x[3] ?? '' ) ); }
 	return array_values( $o );
 }
 // Techniken je Fokus (Name, so geht's, Tipp). Klartraum, Hypnagog und Astral kommen aus den Technik-Lektionen der Academy, damit es nur eine Quelle gibt.
@@ -407,8 +406,14 @@ function mxnn_techniken() {
 		'astral' => array( array( 'Atemtechnik', 'Atme langsam und tief, spüre den Atem im Körper und verlängere das Ausatmen. Mit jedem Atemzug wird der Körper schwerer.', 'Zähle die Atemzüge, damit der Kopf beschäftigt bleibt.' ) ),
 	);
 	$b = function_exists( 'mxacd_bereiche' ) ? (array) mxacd_bereiche() : array();
-	foreach ( array( 'klar' => 'traeume', 'hypno' => 'hypnagog', 'astral' => 'astral' ) as $f => $k ) {
-		foreach ( (array) ( $b[ $k ]['gruppen'] ?? array() ) as $g ) { foreach ( (array) ( $g[1] ?? array() ) as $l ) { if ( 'techniken' === ( $l['id'] ?? '' ) && ! empty( $l['tech'] ) ) { $roh[ $f ] = $l['tech']; break 2; } } }
+	// Quellen: Bereich, Lektion, Gruppe. Techniken aus allen passenden Academy-Lektionen, damit es nur eine Quelle gibt.
+	$q = array( 'erinnern' => array( array( 'traeume', 'erinnern10', 'Traumerinnerung' ) ), 'klar' => array( array( 'traeume', 'techniken', 'Einleiten' ), array( 'traeume', 'checks', 'Im Alltag' ), array( 'traeume', 'halten', 'Stabilisieren' ) ),
+		'hypno' => array( array( 'hypnagog', 'techniken', 'Beim Einschlafen wach bleiben' ) ), 'astral' => array( array( 'astral', 'techniken', 'Austritt' ), array( 'astral', 'methoden', 'Weitere Wege' ), array( 'dissoziation', 'techniken', 'Einstieg: Loslassen' ) ) );
+	foreach ( $roh as $f => $l ) { foreach ( $l as $i => $t ) { $roh[ $f ][ $i ] = array( $t[0], $t[1], $t[2] ?? '', 'erinnern' === $f ? 'Beim Aufwachen und Einschlafen' : '' ); } }
+	foreach ( $q as $f => $quellen ) {
+		$neu = array();
+		foreach ( $quellen as $qq ) { foreach ( (array) ( $b[ $qq[0] ]['gruppen'] ?? array() ) as $g ) { foreach ( (array) ( $g[1] ?? array() ) as $l ) { if ( $qq[1] === ( $l['id'] ?? '' ) && ! empty( $l['tech'] ) ) { foreach ( $l['tech'] as $t ) { $neu[] = array( $t[0] ?? '', $t[1] ?? '', $t[2] ?? '', $qq[2] ); } } } } }
+		if ( $neu ) { $roh[ $f ] = 'erinnern' === $f ? array_merge( $roh[ $f ], $neu ) : $neu; }
 	}
 	$o = array(); foreach ( $roh as $f => $l ) { $o[ $f ] = mxnn_tech_norm( $l ); }
 	return $o;
@@ -1072,9 +1077,9 @@ function mxnn_js() {
 
  // Techniken im Überblick: kurz erklärt, nach Art gruppiert (alles Ausführliche steht in der Academy)
  var TGR={klar:[["Einleiten",null],["Im Alltag",/^Reality/],["Stabilisieren",/^(Ruhig atmen|Hände reiben|Auf Details|Boden berühren|Drehen|Ansage an|Ein einfaches Ziel|Nicht zu viel|Augen kurz|Dem Traum vertrauen)/]],hypno:[["Wach bleiben",null],["Beobachten",/^(Bilder beobachten|Sinneszyklen|Dunkelheit als Raum|Wellenreise|Zählen in den Traum)/]],astral:[["Entspannen und Lösen",null]],erinnern:[["Beim Aufwachen und Einschlafen",null]]};
- var wissenListe=function(){var f=X().f,B=blatt("Techniken im Überblick",FK(f)[3]),bd=B.bd,gl=TGR[f]||[["Techniken",null]],gp=gl.map(function(){return[]});
+ var wissenListe=function(){var f=X().f,B=blatt("Techniken im Überblick",FK(f)[3]),bd=B.bd,gl=TGR[f]||[["Techniken",null]],gp=null,tl=techs(),gn=[];tl.forEach(function(t){if(t.g&&gn.indexOf(t.g)<0)gn.push(t.g)});var nachG=gn.length>1;if(nachG)gl=gn.map(function(x){return[x,null]});gp=gl.map(function(){return[]});
   bd.appendChild(el("p","mxnn-info","Kurz erklärt. Tippe eine Technik an, dann siehst du, wie sie geht."));
-  techs().forEach(function(t){var n=0,fn=false;gl.forEach(function(g,i){if(!fn&&g[1]&&g[1].test(t.n)){n=i;fn=true}});gp[n].push(t)});
+  tl.forEach(function(t){var n=0,fn=false;if(nachG){n=Math.max(0,gn.indexOf(t.g))}else gl.forEach(function(g,i){if(!fn&&g[1]&&g[1].test(t.n)){n=i;fn=true}});gp[n].push(t)});
   gl.forEach(function(g,i){if(!gp[i].length)return;if(gl.length>1)bd.appendChild(el("p","mxnn-lb",g[0]));var li=el("div","mxnn-liste");li.style.marginTop="6px";
    gp[i].forEach(function(t){var da=t.id===X().tid,r=btn("mxnn-tq"+(da?" sel":""),""),m=el("span","");r.appendChild(el("i","",da?"✓":"🧪"));m.appendChild(el("b","",t.n));m.appendChild(el("small","",t.w.length>80?t.w.slice(0,80)+" …":t.w));r.appendChild(m);r.appendChild(el("em","","›"));
     r.onclick=function(){B.zu();techBlatt(t)};li.appendChild(r)});bd.appendChild(li)});
