@@ -159,15 +159,36 @@ function mxfrei_css() {
 // Alle Bereiche, die nicht auf der Startseite stehen (für die Entdecken-Karte und die Entdecken-Seite): FLUX, Tageskarte, Funktionen & Neues, Ruhepol und die kostenlosen Angebote
 function mxfrei_alle( $uid, $ohne_med = false ) {
 	$t = array();
-	if ( function_exists( 'mxco_url' ) ) { $t['flux'] = array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX', '#a78bfa', mxco_url( array( 'ansicht' => 'flux' ) ), '' ); }
+	if ( function_exists( 'mxco_url' ) ) { $t['flux'] = array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX', '#a78bfa', mxco_url( array( 'ansicht' => 'flux' ) ), ' data-karte="1"' ); }
 	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && mxtg_karte( mxtg_heute() ) ) { $t['karte'] = array( '🔮', 'Tageskarte', 'Dein Impuls für heute', '#f0c862', '#', ' data-clk="#mxht-kb"' ); }
 	if ( function_exists( 'mxnw_kachel' ) ) { $t['neu'] = array( '🧭', 'Funktionen &amp; Neues' . ( function_exists( 'mxnw_ungesehen' ) && mxnw_ungesehen() ? ' <em class="dkb">+1</em>' : '' ), 'Was es gibt und was neu ist', '#5ff0a4', '#', ' data-clk="#mxnw-f"' ); }
 	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() ) { $t['ruhepol'] = array( '🧘', 'Ruhepol', 'Dein Nervensystem beruhigen', '#d19a2e', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), '' ); }
-	foreach ( mxfrei_angebote() as $a ) { if ( $ohne_med && 'mediathek' === $a[0] ) { continue; } $t[ $a[0] ] = array( $a[1], esc_html( $a[2] ), $a[3], '#e7d29a', mxfrei_url( $a, $uid ), '' ); }
+	foreach ( mxfrei_angebote() as $a ) { if ( $ohne_med && 'mediathek' === $a[0] ) { continue; } $t[ $a[0] ] = array( $a[1], esc_html( $a[2] ), $a[3], '#e7d29a', mxfrei_url( $a, $uid ), in_array( $a[0], array( 'lightreset', 'changenow' ), true ) && $a[4] ? ' data-karte="1"' : '' ); }
 	// feste Reihenfolge (zeilenweise von links oben nach rechts unten)
 	$o = array();
 	foreach ( array( 'seminar', 'ruhepol', 'changenow', 'lightreset', 'flux', 'karte', 'mediathek', 'neu' ) as $k ) { if ( isset( $t[ $k ] ) ) { $o[] = $t[ $k ]; unset( $t[ $k ] ); } }
 	return array_merge( $o, array_values( $t ) );
+}
+// Inhalte als Karte: dieselbe Seite, aber nur der Inhalt (für das Fenster auf der Entdecken-Seite)
+add_action( 'template_redirect', function () {
+	if ( ! isset( $_GET['mxfrag'] ) || ! is_user_logged_in() || ! function_exists( 'mxco_url' ) ) { return; }
+	$uid = get_current_user_id(); $ans = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : ''; $GLOBALS['mxfrag'] = 1; $h = '';
+	if ( 'entdecken' === $ans && ! empty( $_GET['a'] ) ) { $h = mxfrei_view( $uid ); }
+	elseif ( 'flux' === $ans ) { $x = apply_filters( 'mxco_ansicht', null, 'flux', $uid ); if ( is_string( $x ) ) { $h = $x; } }
+	if ( '' === $h ) { return; }
+	nocache_headers(); header( 'Content-Type: text/html; charset=utf-8' );
+	echo '<div class="mxk mxco mxfrag">' . $h . '</div>'; exit;
+}, 4 );
+function mxfrei_karte_js() {
+	return '<style>.mxfk-ov{position:fixed;inset:0;z-index:2147482000;background:rgba(10,7,30,.72);display:flex;align-items:center;justify-content:center;padding:16px}.mxfk-c{position:relative;width:100%;max-width:860px;max-height:92vh;overflow:auto;background:#f6f4ff;border-radius:22px;padding:46px 16px 16px;color:#14112b}.mxfk-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:1px solid #cdbfff;background:#fff;color:#2a1670;font-size:16px;cursor:pointer}.mxfk-c .mxfk-l{margin:0;padding:20px;text-align:center}'
+		. '#mxnw-p:not([hidden]){position:fixed;z-index:2147482000;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(860px,calc(100vw - 24px));max-height:90vh;overflow:auto;background:#f6f4ff;color:#14112b;border-radius:22px;padding:16px;box-shadow:0 0 0 100vmax rgba(10,7,30,.72)}</style>'
+		. '<script>(function(){if(window.mxfKarte)return;window.mxfKarte=1;function zu(){var o=document.querySelector(".mxfk-ov");if(o)o.remove()}'
+		. 'document.addEventListener("keydown",function(e){if(e.key==="Escape")zu()});'
+		. 'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.mxfrei-k[data-karte]");if(!a||!window.fetch)return;e.preventDefault();zu();'
+		. 'var o=document.createElement("div");o.className="mxfk-ov";var c=document.createElement("div");c.className="mxfk-c";var x=document.createElement("button");x.type="button";x.className="mxfk-x";x.textContent="\u2715";x.setAttribute("aria-label","Schlie\u00dfen");x.onclick=zu;o.addEventListener("click",function(ev){if(ev.target===o)zu()});'
+		. 'var l=document.createElement("p");l.className="mxfk-l";l.textContent="L\u00e4dt \u2026";c.appendChild(x);c.appendChild(l);o.appendChild(c);document.body.appendChild(o);'
+		. 'var u=a.href+(a.href.indexOf("?")<0?"?":"&")+"mxfrag=1";'
+		. 'fetch(u,{credentials:"same-origin"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var d=document.createElement("div");d.innerHTML=t;l.remove();c.appendChild(d);d.querySelectorAll("script").forEach(function(s){var n=document.createElement("script");if(s.src)n.src=s.src;else n.textContent=s.textContent;s.parentNode.replaceChild(n,s)})}).catch(function(){location.href=a.href})},true)})();</script>';
 }
 function mxfrei_html( $uid = 0 ) {
 	$uid = $uid ? (int) $uid : get_current_user_id();
@@ -181,7 +202,7 @@ function mxfrei_html( $uid = 0 ) {
 	foreach ( mxfrei_alle( $uid, function_exists( 'mxmd_teile' ) ) as $a ) {
 		$h .= '<a class="mxfrei-k" style="--dc:' . $a[3] . '" href="' . esc_url( $a[4] ) . '"' . $a[5] . '><span class="mxfrei-i">' . $a[0] . '</span><b>' . $a[1] . '</b><span class="mxfrei-u">' . esc_html( $a[2] ) . '</span></a>';
 	}
-	$h .= '</div></div>';
+	$h .= '</div></div>' . mxfrei_karte_js();
 	// Mediathek: eigener Bereich mit Überschrift und den vier Kacheln direkt
 	if ( function_exists( 'mxmd_teile' ) && function_exists( 'mxfrei_bc_url' ) ) {
 		$GLOBALS['mxfrei_bc'] = 1;

@@ -166,7 +166,7 @@ function mxco_streak( $uid ) {
 // ===========================================================================
 // 4) Aktionen (Start, weiter, Eintrag, Antwort)
 // ===========================================================================
-function mxco_zurueck( $url ) { return '<p class="mxco-zurueck" style="margin:0 0 14px"><a href="' . esc_url( $url ) . '" style="display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 18px;border-radius:14px;border:1.5px solid rgba(128,128,128,.55);font-weight:700;font-size:15px;text-decoration:none;color:inherit;box-sizing:border-box">&larr; Zurück</a></p>'; }
+function mxco_zurueck( $url ) { if ( ! empty( $GLOBALS['mxfrag'] ) ) { return ''; } return '<p class="mxco-zurueck" style="margin:0 0 14px"><a href="' . esc_url( $url ) . '" style="display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 18px;border-radius:14px;border:1.5px solid rgba(128,128,128,.55);font-weight:700;font-size:15px;text-decoration:none;color:inherit;box-sizing:border-box">&larr; Zurück</a></p>'; }
 function mxco_back( $args = array(), $anchor = '' ) { wp_safe_redirect( mxco_url( $args ) . $anchor ); exit; }
 function mxco_limit( $uid, $max = 40 ) {
 	$k = 'mxco_rl_' . $uid; $n = (int) get_transient( $k );
