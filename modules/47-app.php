@@ -367,6 +367,7 @@ function mxa_css_test() {
 	. '.mxe-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}.mxe-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.mxe-c{max-width:640px!important}'
 	. '.mxe-t{display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 14px;box-sizing:border-box;border-radius:16px;border:1.5px solid var(--dc,#a79fd6);background:color-mix(in srgb,var(--dc,#a79fd6) 14%,rgba(255,255,255,.04));color:#fff!important;text-decoration:none!important}.mxe-t i{font-style:normal;font-size:26px}.mxe-t span{display:flex;flex-direction:column;gap:2px}.mxe-t b{font-size:1rem}.mxe-t small{font-size:.78rem;color:#e3defa}.mxe-t .dkb{font-style:normal;font-size:.68rem;font-weight:800;background:#d03a38;color:#fff;border-radius:999px;padding:1px 6px;margin-left:4px}.mxe-all{display:block;margin-top:12px;text-align:center;color:#cfc8ff!important;font-weight:700;text-decoration:none!important}'
 	. '.mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk:last-of-type{grid-column:1/-1}.mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk:last-of-type .dkt small{white-space:normal}'
+	. '.mxa.mxn.mxn-t .mxn-dock .dkh~.dkh,.mxa.mxn.mxn-t .mxn-dock a.dk~.dkh{margin-top:8px}'
 	. '</style>';
 }
 // App und Handy: der Link /community/?labor=1 führt auf die App-Startseite, damit sich dort das Labor-Fenster öffnet (auf der BaseCamp-Seite der App gibt es das Fenster nicht)
@@ -520,6 +521,7 @@ function mxa_start_neu( $uid ) {
 			$nd++; $dk .= $kt( 'Entdecken', '#', isset( $tl['Entdecken'] ) ? esc_html( $tl['Entdecken']['i'] ) : '&#128301;', 'FLUX, Tageskarte, Gratis-Angebote', '#5ff0a4', ' data-ov="1"' );
 			$eov = '<div id="mxe-ov" hidden><div class="mxe-c" role="dialog" aria-label="Entdecken"><button type="button" class="mxe-x" aria-label="Schließen" onclick="var o=document.getElementById(\'mxe-ov\');if(o)o.hidden=true;return false">&#10005;</button><h3>Entdecken</h3><div class="mxe-g">' . $eov . '</div>' . '</div></div>';
 		}
+		$dk .= '<p class="dkh">Werkzeuge &amp; Einstellungen</p>';
 		if ( isset( $tl['Mein Fortschritt'] ) ) { $nd++; $dk .= $kt( 'Fortschritt', $tl['Mein Fortschritt']['u'], esc_html( $tl['Mein Fortschritt']['i'] ), 'Deine Entwicklung im Blick', '#e6e0fa' ); }
 		if ( isset( $tl['Austausch & Beiträge'] ) ) { $nd++; $dk .= $kt( 'Austausch', $tl['Austausch & Beiträge']['u'], esc_html( $tl['Austausch & Beiträge']['i'] ), 'Beiträge und Gespräche', '#6aa7ff' ); }
 		$nd++; $dk .= $kt( 'Konto &amp; Settings', mxco_url( array( 'ansicht' => 'einstellungen' ) ), '&#9881;&#xFE0E;', 'Profil und Einstellungen', '#c9c4e6' );
@@ -531,7 +533,7 @@ function mxa_start_neu( $uid ) {
 	}
 	}
 	if ( false && function_exists( 'mxu_name' ) ) { $nd++; $dk .= '<a class="dk po" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><i>&#128760;' . ( function_exists( 'mxp_hat_zugang' ) && mxp_hat_zugang() ? '' : '<u>&#128274;</u>' ) . '</i>' . esc_html( mxu_name() ) . '</a>'; }
-	$dock_h = '' !== $dk ? '<div class="mxn-dock" style="--n:' . max( 3, $nd ) . '"><p class="dkh">Werkzeuge &amp; Lernen</p>' . $dk . '</div>' . $eov . '<script>(function(){if(window.mxeInit)return;window.mxeInit=1;document.addEventListener("click",function(e){var ov=document.getElementById("mxe-ov");var a=e.target.closest&&e.target.closest("a.dk[data-ov],a.dk[data-clk],a.mxe-t[data-clk]");if(a){e.preventDefault();if(a.getAttribute("data-ov")){if(ov){if(ov.parentNode!==document.body)document.body.appendChild(ov);ov.hidden=false}return}if(ov)ov.hidden=true;var b=document.querySelector(a.getAttribute("data-clk"));if(b)b.click();return}if(ov&&!ov.hidden&&(e.target===ov||(e.target.closest&&e.target.closest(".mxe-x"))))ov.hidden=true})})();</script>' : '';
+	$dock_h = '' !== $dk ? '<div class="mxn-dock" style="--n:' . max( 3, $nd ) . '"><p class="dkh">Lernen &amp; Entdecken</p>' . $dk . '</div>' . $eov . '<script>(function(){if(window.mxeInit)return;window.mxeInit=1;document.addEventListener("click",function(e){var ov=document.getElementById("mxe-ov");var a=e.target.closest&&e.target.closest("a.dk[data-ov],a.dk[data-clk],a.mxe-t[data-clk]");if(a){e.preventDefault();if(a.getAttribute("data-ov")){if(ov){if(ov.parentNode!==document.body)document.body.appendChild(ov);ov.hidden=false}return}if(ov)ov.hidden=true;var b=document.querySelector(a.getAttribute("data-clk"));if(b)b.click();return}if(ov&&!ov.hidden&&(e.target===ov||(e.target.closest&&e.target.closest(".mxe-x"))))ov.hidden=true})})();</script>' : '';
 	if ( ! $test ) { $h .= $dock_h; }
 	$zsh = mxa_zk_zeilen( $uid );
 	$chh = ''; $chd = array();

@@ -158,13 +158,16 @@ function mxfrei_css() {
 }
 // Alle Bereiche, die nicht auf der Startseite stehen (für die Entdecken-Karte und die Entdecken-Seite): FLUX, Tageskarte, Funktionen & Neues, Ruhepol und die kostenlosen Angebote
 function mxfrei_alle( $uid ) {
+	$t = array();
+	if ( function_exists( 'mxco_url' ) ) { $t['flux'] = array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX', '#a78bfa', mxco_url( array( 'ansicht' => 'flux' ) ), '' ); }
+	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && mxtg_karte( mxtg_heute() ) ) { $t['karte'] = array( '🔮', 'Tageskarte', 'Dein Impuls für heute', '#f0c862', '#', ' data-clk="#mxht-kb"' ); }
+	if ( function_exists( 'mxnw_kachel' ) ) { $t['neu'] = array( '🧭', 'Funktionen &amp; Neues' . ( function_exists( 'mxnw_ungesehen' ) && mxnw_ungesehen() ? ' <em class="dkb">+1</em>' : '' ), 'Was es gibt und was neu ist', '#5ff0a4', '#', ' data-clk="#mxnw-f"' ); }
+	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() ) { $t['ruhepol'] = array( '🧘', 'Ruhepol', 'Dein Nervensystem beruhigen', '#d19a2e', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), '' ); }
+	foreach ( mxfrei_angebote() as $a ) { $t[ $a[0] ] = array( $a[1], esc_html( $a[2] ), $a[3], '#e7d29a', mxfrei_url( $a, $uid ), '' ); }
+	// feste Reihenfolge (zeilenweise von links oben nach rechts unten)
 	$o = array();
-	if ( function_exists( 'mxco_url' ) ) { $o[] = array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX', '#a78bfa', mxco_url( array( 'ansicht' => 'flux' ) ), '' ); }
-	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && mxtg_karte( mxtg_heute() ) ) { $o[] = array( '🔮', 'Tageskarte', 'Dein Impuls für heute', '#f0c862', '#', ' data-clk="#mxht-kb"' ); }
-	if ( function_exists( 'mxnw_kachel' ) ) { $o[] = array( '🧭', 'Funktionen &amp; Neues' . ( function_exists( 'mxnw_ungesehen' ) && mxnw_ungesehen() ? ' <em class="dkb">+1</em>' : '' ), 'Was es gibt und was neu ist', '#5ff0a4', '#', ' data-clk="#mxnw-f"' ); }
-	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() ) { $o[] = array( '🧘', 'Ruhepol', 'Dein Nervensystem beruhigen', '#d19a2e', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), '' ); }
-	foreach ( mxfrei_angebote() as $a ) { $o[] = array( $a[1], esc_html( $a[2] ), $a[3], '#e7d29a', mxfrei_url( $a, $uid ), '' ); }
-	return $o;
+	foreach ( array( 'seminar', 'ruhepol', 'changenow', 'lightreset', 'flux', 'karte', 'mediathek', 'neu' ) as $k ) { if ( isset( $t[ $k ] ) ) { $o[] = $t[ $k ]; unset( $t[ $k ] ); } }
+	return array_merge( $o, array_values( $t ) );
 }
 function mxfrei_html( $uid = 0 ) {
 	$uid = $uid ? (int) $uid : get_current_user_id();
