@@ -129,10 +129,10 @@ pruefe( 28 === count( $bb ) && 'n' === $bb[27]['c'] && 1 === $bb[27]['kl'] && 1 
 // Mittagsschlaf-Traum: Knopf in der Karte Tag, immer sichtbarer "+ Traum" auf Heute, Formular mit vorgewählter Zeit (alle Ansichten)
 $js = file_get_contents( dirname( __DIR__ ) . '/modules/107-nachtlabor-neu.php' );
 pruefe( false !== strpos( $js, 'Mittagsschlaf-Traum eintragen' ) && false !== strpos( $js, 'traumForm(null,"mittag")' ), 'Knopf Mittagsschlaf-Traum eintragen öffnet das Formular mit Mittagsschlaf' );
-pruefe( 2 === substr_count( $js, 'zb=btn("mxnn-pr","+ Traum eintragen")' ), '+ Traum eintragen steht oben auf Heute (neue und bisherige Ansicht)' );
-pruefe( false !== strpos( $js, 'w.appendChild(fk);w.appendChild(zw);w.appendChild(ik);w.appendChild(ar);w.appendChild(jk);' ) && false === strpos( $js, 'Mein Nacht-Kreis' ) && false === strpos( $js, 'Jetzt dran' ), 'Nachtlabor ohne Tageszeiten: Traum, Intention, Traumzeichen und Hypnose immer sichtbar, dann Fokus und sein Block' );
-pruefe( false !== strpos( $js, 'var sb=bx(jb,"🪜 Meine Stufen")' ) && false !== strpos( $js, 'nacht2();weg2()}' ) && false !== strpos( $js, 'if(!MG)P.appendChild(g);' ), 'Die Stufen des gewählten Fokus stehen im Fokus-Block, die vier Wege-Kacheln unten entfallen' );
-pruefe( false !== strpos( $js, 'grid-template-areas:"f f f" "z z z" "i i h" "j j j"' ), 'Desktop: Traum eintragen, dann Intention neben Traumzeichen und Hypnose, dann Fokus und sein Block über die ganze Breite' );
+pruefe( 1 === substr_count( $js, 'zb=btn("mxnn-pr","+ Traum eintragen")' ) && 1 === substr_count( $js, 'zb.appendChild(el("b","","+ Traum eintragen"))' ), '+ Traum eintragen steht oben auf Heute (neue und bisherige Ansicht)' );
+pruefe( false !== strpos( $js, 'w.appendChild(band("Immer dabei",c1))' ) && false !== strpos( $js, 'w.appendChild(band("Mein Fokus: "+fa[1]+" "+fa[3],fa[4]))' ) && false === strpos( $js, 'Mein Nacht-Kreis' ) && false === strpos( $js, 'Jetzt dran' ), 'Nachtlabor ohne Tageszeiten: Traum, Intention, Traumzeichen und Hypnose immer sichtbar, dann Fokus und sein Block' );
+pruefe( false !== strpos( $js, 'kachel(g2,fa[4],"🪜","Meine Stufen"' ) && false !== strpos( $js, 'NK==="stufen"' ) && false !== strpos( $js, 'nacht2();weg2()}' ) && false !== strpos( $js, 'if(!MG)P.appendChild(g);' ), 'Die Stufen des gewählten Fokus stehen im Fokus-Block, die vier Wege-Kacheln unten entfallen' );
+pruefe( false !== strpos( $js, '.mxnn-k3{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}' ), 'Desktop: je Reihe drei gleich große Kacheln über die ganze Breite' );
 pruefe( 2 === substr_count( $js, 'wn=[neu?(w0||"nacht"):(d.wann||"nacht")]' ) && false !== strpos( $js, 'traumForm2(d,w0,a0)' ) && false !== strpos( $js, 'traumForm(null,"","astral_v")' ), 'Beide Formulare übernehmen die vorgewählte Zeit' );
 pruefe( 2 === substr_count( $js, 'mittag(b)' ), 'Karte Tag zeigt den Knopf in beiden Ansichten' );
 
