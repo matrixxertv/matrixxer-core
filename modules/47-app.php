@@ -376,6 +376,17 @@ add_action( 'template_redirect', function () {
 	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! function_exists( 'mxa_ist_app' ) || ! mxa_ist_app() || mxa_seite_hat() ) { return; }
 	wp_safe_redirect( add_query_arg( 'labor', 1, mxa_start_url() ) ); exit;
 }, 5 );
+// Link /community/?lernen=1 (für die untere Leiste der App): öffnet auf jeder Community-Seite die Karte "Lernen" mit Academy und Entdecken
+add_action( 'wp_footer', function () {
+	if ( empty( $_GET['lernen'] ) || ! is_user_logged_in() || ! function_exists( 'mxco_url' ) ) { return; }
+	$ac = function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) );
+	$en = mxco_url( array( 'ansicht' => 'entdecken' ) );
+	echo '<style>#mxlq{position:fixed;inset:0;z-index:2147483000;background:rgba(5,3,15,.78);display:flex;align-items:center;justify-content:center;padding:16px}#mxlq[hidden]{display:none!important}#mxlq .c{position:relative;width:100%;max-width:460px;box-sizing:border-box;padding:18px 16px 16px;border-radius:22px;border:1.5px solid #f3c46a;background:#120d33;color:#fff;font-family:inherit}#mxlq h3{margin:0 0 12px;font-size:1.3rem;color:#fff}#mxlq .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}#mxlq .g{display:grid;gap:10px}#mxlq a{display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 14px;box-sizing:border-box;border-radius:16px;border:1.5px solid var(--dc);background:rgba(255,255,255,.06);color:#fff!important;text-decoration:none!important}#mxlq a i{font-style:normal;font-size:26px}#mxlq a span{display:flex;flex-direction:column;gap:2px}#mxlq a b{font-size:1rem}#mxlq a small{font-size:.78rem;color:#e3defa}</style>'
+		. '<div id="mxlq"><div class="c" role="dialog" aria-label="Lernen"><button type="button" class="x" aria-label="Schließen" onclick="document.getElementById(\'mxlq\').hidden=true;try{var u=new URL(location.href);u.searchParams.delete(\'lernen\');history.replaceState(null,\'\',u.toString())}catch(e){}return false">&#10005;</button><h3>Lernen</h3><div class="g">'
+		. '<a style="--dc:#f3c46a" href="' . esc_url( $ac ) . '"><i>🎓</i><span><b>Academy</b><small>Wissen zum Lernen und Vertiefen</small></span></a>'
+		. '<a style="--dc:#5ff0a4" href="' . esc_url( $en ) . '"><i>🔭</i><span><b>Entdecken</b><small>Mehr zum Entdecken</small></span></a>'
+		. '</div></div></div><script>document.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=document.getElementById("mxlq");if(o)o.hidden=true}});</script>';
+}, 99 );
 // Zähler: auf der Startseite steht nur eine schmale Leiste mit großem Plus; sie öffnet eine Karte, in der jeder Zähler eine breite Zeile mit großem Plus-Knopf ist
 function mxa_zk_leiste() {
 	return '<button type="button" class="mxzk-bar" data-mxzk="1" aria-haspopup="dialog"><i aria-hidden="true">+</i><span><b>Zähler</b><small>Antippen und zählen</small></span><u aria-hidden="true">&rsaquo;</u></button>';
