@@ -151,7 +151,7 @@ add_action( 'init', function () {
 function mxfrei_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	return '<style>.mxfrei{margin:0 0 18px}.mxfrei h3{margin:0 0 4px!important;font-size:20px!important}.mxfrei .mxfrei-bar{margin:0 0 12px!important;padding:9px 16px;border-radius:12px;color:#fff;font-size:18px!important;font-weight:800}.mxfrei .mxfrei-sub{margin:0 0 12px;font-size:13.5px;opacity:.85}'
-		. '.mxfrei a.mxfrei-k[style*="--dc"]{border:2px solid var(--dc)}.mxfrei-g{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:12px}@media(min-width:700px){.mxfrei-g{grid-template-columns:repeat(4,1fr)}}'
+		. '.mxfrei a.mxfrei-k[style*="--dc"]{border:2px solid var(--dc)}.mxfrei-g{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:12px}@media(min-width:700px){.mxfrei-g{grid-template-columns:repeat(4,1fr)}.mxfrei-g.mxfrei-alle{grid-template-columns:repeat(3,1fr)}}'
 		. '.mxfrei a.mxfrei-k{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;min-height:112px;padding:14px 10px;border-radius:16px;background:linear-gradient(180deg,#f7ecc9,#e7d29a)!important;border:1px solid #c9a95a;color:#2a1f08!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}'
 		. '.mxfrei a.mxfrei-k:active{background:#e0c680!important}.mxfrei .mxfrei-i{font-size:28px;line-height:1}.mxfrei a.mxfrei-k b{display:block;font-size:15.5px;line-height:1.2;color:#2a1f08}.mxfrei a.mxfrei-k span.mxfrei-u{display:block;font-size:12.5px;line-height:1.3;color:#5b4713}'
 		. '</style>';
@@ -164,9 +164,10 @@ function mxfrei_alle( $uid, $ohne_med = false ) {
 	if ( function_exists( 'mxnw_kachel' ) ) { $t['neu'] = array( '🧭', 'Funktionen &amp; Neues' . ( function_exists( 'mxnw_ungesehen' ) && mxnw_ungesehen() ? ' <em class="dkb">+1</em>' : '' ), 'Was es gibt und was neu ist', '#5ff0a4', '#', ' data-clk="#mxnw-f"' ); }
 	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() ) { $t['ruhepol'] = array( '🧘', 'Ruhepol', 'Dein Nervensystem beruhigen', '#d19a2e', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), '' ); }
 	foreach ( mxfrei_angebote() as $a ) { if ( $ohne_med && 'mediathek' === $a[0] ) { continue; } $t[ $a[0] ] = array( $a[1], esc_html( $a[2] ), $a[3], '#e7d29a', mxfrei_url( $a, $uid ), in_array( $a[0], array( 'lightreset', 'changenow' ), true ) && $a[4] ? ' data-karte="1"' : ( 'seminar' === $a[0] && $a[4] ? ' data-unten="1"' : '' ) ); }
+	unset( $t['ruhepol'] ); // Ruhepol gehört nicht zu Entdecken
 	// feste Reihenfolge (zeilenweise von links oben nach rechts unten)
 	$o = array();
-	foreach ( array( 'seminar', 'ruhepol', 'changenow', 'lightreset', 'flux', 'karte', 'mediathek', 'neu' ) as $k ) { if ( isset( $t[ $k ] ) ) { $o[] = $t[ $k ]; unset( $t[ $k ] ); } }
+	foreach ( array( 'seminar', 'changenow', 'lightreset', 'flux', 'karte', 'mediathek', 'neu' ) as $k ) { if ( isset( $t[ $k ] ) ) { $o[] = $t[ $k ]; unset( $t[ $k ] ); } }
 	return array_merge( $o, array_values( $t ) );
 }
 // Inhalte als Karte: dieselbe Seite, aber nur der Inhalt (für das Fenster auf der Entdecken-Seite)
