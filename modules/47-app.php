@@ -206,10 +206,11 @@ function mxa_orbit_html( $items, $gear = false, $prog = null, $split = false ) {
 		'ansicht=atmen' => array( '&#127788;', 'Relax', 'g4' ), 'z=atem' => array( '&#127788;', 'Relax', 'g4' ),
 		'ansicht=academy' => array( '&#127891;', 'Academy', 'g5' ),
 	);
-	$kmap = array( 'beobachter' => array( '&#127917;', 'Beobachter', 'g2' ), 'nachtlabor' => array( '&#127769;', 'Nachtlabor', 'g3' ), 'privat' => array( '&#128211;', 'Logbuch', 'g6' ) );
+	$kmap = array( 'beobachter' => array( '&#129694;', 'Selbsterkenntnis', 'g2' ), 'nachtlabor' => array( '&#127769;', 'Nachtlabor', 'g3' ), 'privat' => array( '&#128211;', 'Logbuch', 'g6' ) );
 	$sat = array(); $rest = array(); $tag = '';
 	foreach ( $items as $x ) {
 		$hit = null;
+		if ( ! empty( $x['k'] ) && 'beobachter' === $x['k'] && function_exists( 'mxbn_ok' ) && mxbn_ok() ) { $x['u'] = mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ); }
 		if ( ! empty( $x['k'] ) && isset( $kmap[ $x['k'] ] ) ) { $hit = $kmap[ $x['k'] ]; }
 		else { foreach ( $orb as $kk => $o ) { if ( false !== strpos( $x['u'], $kk ) ) { $hit = $o; break; } } }
 		if ( false !== strpos( $x['u'], 'ansicht=tag' ) ) { $tag = $x['u']; continue; }
