@@ -65,6 +65,20 @@ function mxac_html( $typ ) {
 			$zeilen .= '<div class="mxac-z"><span class="mxac-t">' . esc_html( $voll ) . '</span><button type="button" class="mxac-k" data-c="' . esc_attr( $voll ) . '">Kopieren</button></div>';
 		}
 	}
+	// Light Reset und ChangeNow sind kostenlos im BaseCamp: wer sie ohne Bestellung freigeschaltet hat, bekommt seinen persönlichen Code direkt (einmalig, im Konto gespeichert)
+	if ( '' === $zeilen ) {
+		$ak = isset( $_GET['a'] ) ? sanitize_key( wp_unslash( $_GET['a'] ) ) : '';
+		$frei = array( 'lightreset' => array( 'transmission', 28749, 'FLUX Light Reset' ), 'changenow' => array( 'essenz', 25799, 'ChangeNow: Essenz von Flux' ) );
+		if ( isset( $frei[ $ak ] ) && $frei[ $ak ][0] === $typ ) {
+			$mk = '_mxac_frei_' . $ak; $c = (string) get_user_meta( $u->ID, $mk, true );
+			if ( '' === $c ) { $c = mxac_neuer_code(); if ( '' !== $c ) { update_user_meta( $u->ID, $mk, $c ); } }
+			if ( '' !== $c ) {
+				$pt = get_the_title( $frei[ $ak ][1] ); $nm = trim( $u->first_name . ' ' . $u->last_name ); if ( '' === $nm ) { $nm = $u->display_name; }
+				$voll = ( '' !== $pt ? $pt : $frei[ $ak ][2] ) . ' ' . $nm . ' ' . $c;
+				$zeilen = '<div class="mxac-z"><span class="mxac-t">' . esc_html( $voll ) . '</span><button type="button" class="mxac-k" data-c="' . esc_attr( $voll ) . '">Kopieren</button></div>';
+			}
+		}
+	}
 	if ( '' === $zeilen ) { return '<div class="mxac"><p>Zu deinem Konto haben wir noch keine Bestellung gefunden. Schreib uns bitte, dann klären wir das.</p></div>'; }
 	return '<style>.mxac{margin:14px 0}.mxac-z{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:12px 14px;border:1px solid #d9d2f5;border-radius:14px;background:#faf8ff}.mxac-t{font-weight:700;font-size:1.05rem;word-break:break-word;flex:1 1 220px}.mxac-k{border:0;border-radius:999px;padding:8px 16px;background:#5b34d1;color:#fff;font-weight:600;cursor:pointer}</style>'
 		. '<div class="mxac"><p>Dein persönlicher Code (Name + Vor- und Nachname + dein Code):</p>' . $zeilen . '</div>'
