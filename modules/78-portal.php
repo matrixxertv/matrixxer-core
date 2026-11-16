@@ -586,6 +586,8 @@ function mxp_tore_html( $gross = false ) {
 	$h .= '</div>';
 	$neben = array(
 		array( 'Deep Dive', $dk ? add_query_arg( 'tab', 'durchlauf', mxbo_url() ) : '', $dk, '<path d="M12 3v11"/><path d="M7 9.5l5 5 5-5"/><path d="M4 20c2.7-2 5.3 2 8 0s5.3-2 8 0"/>' ),
+		array( 'Matrix &amp; Realität', $dk && function_exists( 'mxbn_url' ) ? mxbn_url( array( 'bn' => 'rs' ) ) : '', $dk, '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/>' ),
+		array( 'Ego &amp; Aspekte', $dk && function_exists( 'mxbn_url' ) ? mxbn_url() : '', $dk, '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>' ),
 		array( 'Ruhepol', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), function_exists( 'mxst_voll' ) && mxst_voll(), '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>' ),
 		array( 'Traumdeutung', $td ? mxnn_url( array( 'n' => 'deutung' ) ) : '', $td, '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
 	);

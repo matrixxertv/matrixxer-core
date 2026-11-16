@@ -395,7 +395,7 @@ function mxa_sub_leiste( $uid ) {
 function mxa_labor_sheet() {
 	static $f = false; if ( $f || ! is_user_logged_in() ) { return ''; } $f = true;
 	$kl = array(
-		array( 'beobachter', '🎭', 'Beobachter', 'Reality Switch, Aspektwechsel, Durchlauf', '#ff8fb8', '#3a0a22', mxco_url( array( 'ansicht' => 'beobachter' ) ) ),
+		array( 'beobachter', '🪞', 'Selbsterkenntnis', 'Wer ist am Steuer, Trigger, Glaubenssätze', '#ff8fb8', '#3a0a22', mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) ),
 		array( 'nachtlabor', '🌙', 'Nachtjournal', 'Träume, Deutung, Mein Weg', '#8fd0ff', '#06263d', mxco_url( array( 'ansicht' => 'nachtlabor' ) ) ),
 		array( 'privat', '📓', 'Logbuch', 'Tagebuch, Check In, Ernährung, Zyklus', '#ffd36e', '#3a2800', mxco_url( array( 'ansicht' => 'privat' ) ) ),
 	);
@@ -1030,7 +1030,7 @@ function mxa_bereich_html( $uid ) {
 			array( 'k' => 'dank', 'i' => '🙏', 't' => 'Dankbarkeit', 's' => 'Zähler und Logbuch', 'h' => function_exists( 'mxz_dank_liste_html' ) ? mxz_dank_liste_html( $uid, true ) : '' ),
 		) ),
 		$g( 'Beobachter', 'beob', array(
-			array( 'k' => 'beobachter', 'i' => '🎭', 't' => 'Beobachter', 's' => 'Aspekte, Switch, Trigger', 'h' => $bo ),
+			array( 'k' => 'beobachter', 'i' => '🪞', 't' => 'Selbsterkenntnis', 's' => 'Steuer, Trigger, Glaubenssätze', 'h' => mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) ),
 		) ),
 		$g( 'Nachtlabor', 'nacht', array(
 			array( 'k' => 'traum', 'i' => '🌙', 't' => 'Nachtlabor', 's' => 'Traumkurve, Woche, Monat', 'h' => $traum ),
