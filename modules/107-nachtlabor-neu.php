@@ -305,7 +305,7 @@ function mxnn_weg2( $uid, $z, $q ) {
 // ---------------------------------------------------------------------------
 function mxnn_heute2_ok() { return current_user_can( 'manage_options' ) || '1' === (string) get_option( 'mxnn_heute2', '0' ); }
 function mxnn_fokusse() {
-	return array( 'erinnern' => array( '🌙', 'Erinnern', 'Träume erinnern', '#3b5bdb' ), 'klar' => array( '✨', 'Klartraum', 'Klarträume erleben', '#7c5cff' ),
+	return array( 'erinnern' => array( '🌙', 'Erinnern', 'Träume erinnern', '#3b5bdb' ), 'klar' => array( '✨', 'Klartraum', 'Klarträume', '#7c5cff' ),
 		'hypno' => array( '🌀', 'Hypnagog', 'Hypnagoge Zustände', '#0e8aa8' ), 'astral' => array( '🕊️', 'Astral', 'Astralreisen', '#c2417d' ) );
 }
 // Tageszeit im Nacht-Kreis: bis 4 Uhr Nacht, bis 11 Uhr Morgen, bis 17 Uhr Tag, danach Abend
@@ -592,7 +592,7 @@ function mxnn_css() {
 .mxnn{max-width:none;margin:0 auto 14px;color:#14112b;font-size:16px;line-height:1.4}.mxnn *,.mxnn-sh *{box-sizing:border-box}.mxnn [hidden],.mxnn-sh [hidden]{display:none!important}
 .mxnn button,.mxnn-sh button{font-family:inherit;text-transform:none;letter-spacing:0;line-height:1.2;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .mxnn-kopf{margin:0 0 10px}.mxnn .mxnn-kopf h2{margin:0;padding:0;font-size:24px;font-weight:800;color:#14112b;text-transform:none;letter-spacing:0}
-.mxnn-sh2{margin:20px 0 10px;font-size:20px;font-weight:800;color:#14112b}.mxnn-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;margin:0 0 14px;padding:4px;border-radius:16px;background:#ece8fb}
+.mxnn-ov{position:fixed;inset:0;z-index:2147482000;background:rgba(10,7,30,.72);display:flex;align-items:center;justify-content:center;padding:16px}.mxnn-ovc{position:relative;width:100%;max-width:980px;max-height:92vh;overflow:auto;background:#f6f4ff;border-radius:22px;padding:46px 14px 14px}.mxnn .mxnn-ovx{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:1px solid #cdbfff;background:#fff;color:#2a1670;font-size:16px;cursor:pointer}.mxnn-ovt{margin:0 0 10px;font-size:20px;font-weight:800;color:#14112b}.mxnn-wt .mxnn-ausw{grid-column:1/-1;flex-direction:row!important;align-items:center!important;gap:12px;min-height:64px!important}.mxnn-wt .mxnn-ausw span{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.mxnn-sh2{margin:20px 0 10px;font-size:20px;font-weight:800;color:#14112b}.mxnn-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;margin:0 0 14px;padding:4px;border-radius:16px;background:#ece8fb}
 .mxnn .mxnn-tabs button{min-height:46px;padding:2px 4px;line-height:1.15;border:0;border-radius:12px;background:transparent;color:#4a3c8f;font-size:15px;font-weight:800;cursor:pointer}.mxnn .mxnn-tabs button.on{background:#2a1670;color:#f3d27a}
 .mxnn-karte{margin:0 0 12px;padding:14px;border-radius:18px;background:#fff;border:1px solid #e3ddf7}.mxnn-lade{padding:30px 0;text-align:center;color:#6a6585}
 .mxnn-kt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;font-size:15px;font-weight:800;color:#14112b}.mxnn-kt small{font-size:12.5px;font-weight:700;color:#4b2fd0;white-space:nowrap}
@@ -726,7 +726,7 @@ function mxnn_js() {
 (function(){
  var W=document.getElementById("mxnn");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
- var H=C.h||{tr:[]},P=document.getElementById("mxnn-pane"),tab="nacht",MG=!!C.v2,WEG=null,ATL=null,auf={},nach=0,intEdit=false,intArt="",atlAuf=false,TS=null,tt=0,qt=0,LB=null;
+ var H=C.h||{tr:[]},P=document.getElementById("mxnn-pane"),tab="nacht",MG=!!C.v2,ovK="",WEG=null,ATL=null,auf={},nach=0,intEdit=false,intArt="",atlAuf=false,TS=null,tt=0,qt=0,LB=null;
  var L={q:"",kat:"alle",art:"",j:0,m:0,wo:"",jahre:[],sel:0,rows:[],total:0,more:false,da:false,laedt:false},DT=null,ZL=null,leiterAuf=false,WEGL=false,deuAuf=false,DEU=document.getElementById("mxnn-deu");if(DEU&&DEU.parentNode)DEU.parentNode.removeChild(DEU);var breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:900px)").matches)};auf[H.ph||"abend"]=true;
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  var btn=function(c,x){var b=el("button",c,x);b.type="button";return b};
@@ -1130,10 +1130,10 @@ function mxnn_js() {
  // Reiter „Mein Weg“ (neue Ansicht): vier Wege mit Stufen, 28 Nächte, Zahlen, was bei dir wirkt
  var WSEL="";
  var weg2=function(){if(!WEG){P.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"weg"},function(er,d){if(tab!=="weg"&&!(MG&&tab==="nacht"))return;if(er||!d||!d.weg){P.appendChild(el("p","mxnn-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;zeichne()});return}
-  var wg=WEG.wege||{},z=WEG.z||{},zp=WEG.zp||{},fertig=function(w){return (w.s||[]).filter(function(x){return x.ok}).length};if(MG||!WSEL||!wg[WSEL])WSEL=(H.x&&wg[H.x.f]&&wg[H.x.f])?H.x.f:(wg[WSEL]?WSEL:"klar");
-  var g=el("div","mxnn-wt");(C.fk||[]).forEach(function(a){var w=wg[a[0]]||{s:[]},n=fertig(w),t=btn("mxnn-pf"+(WSEL===a[0]?" on":""),""),fb=el("span","mxnn-fb"),u=el("u","");t.style.setProperty("--f",a[4]);
-   t.appendChild(el("i","",a[1]));t.appendChild(el("b","",a[2]));t.appendChild(el("small","","Stufe "+n+" von "+w.s.length));u.style.width=Math.round(100*n/Math.max(1,w.s.length))+"%";fb.appendChild(u);t.appendChild(fb);
-   t.onclick=function(){if(WSEL===a[0])return;WSEL=a[0];zeichne()};g.appendChild(t)});if(!MG)P.appendChild(g);
+  var wg=WEG.wege||{},z=WEG.z||{},zp=WEG.zp||{},fertig=function(w){return (w.s||[]).filter(function(x){return x.ok}).length};if(!WSEL||!wg[WSEL])WSEL=(H.x&&wg[H.x.f])?H.x.f:"klar";
+  var g=el("div","mxnn-wt");(C.fk||[]).forEach(function(a){var w=wg[a[0]]||{s:[]},n=fertig(w),t=btn("mxnn-pf"+(!MG&&WSEL===a[0]?" on":""),""),fb=el("span","mxnn-fb"),u=el("u","");t.style.setProperty("--f",a[4]);
+   t.appendChild(el("i","",a[1]));t.appendChild(el("b","",a[2]));t.appendChild(el("small","","Stufe "+n+" von "+w.s.length+(MG&&H.x&&H.x.f===a[0]?" · Mein Fokus":"")));u.style.width=Math.round(100*n/Math.max(1,w.s.length))+"%";fb.appendChild(u);t.appendChild(fb);
+   t.onclick=function(){if(MG){WSEL=a[0];ovK="weg";zeichne();return}if(WSEL===a[0])return;WSEL=a[0];zeichne()};g.appendChild(t)});if(MG){var au=btn("mxnn-pf mxnn-ausw","");au.style.setProperty("--f","#2fb37a");au.appendChild(el("i","","📊"));var aus=el("span","");aus.appendChild(el("b","","Meine Auswertung"));aus.appendChild(el("small","","Letzte 28 Nächte, Zahlen, was bei dir wirkt, Traumatlas"));au.appendChild(aus);au.onclick=function(){ovK="ausw";zeichne()};g.appendChild(au)}P.appendChild(g);
   var wr=el("div","mxnn-wg"),kopf=function(k,t,r){var h=el("div","mxnn-kt");h.appendChild(el("span","",t));if(r)h.appendChild(el("small","",r));k.appendChild(h)},neu=function(c,kl){var k=el("div","mxnn-karte "+kl);k.style.setProperty("--c",c);return k};
   var w=wg[WSEL]||{s:[],dran:-1,i:""},fa=FK(WSEL),lk=neu(fa[4],"mxnn-p1");kopf(lk,fa[1]+" "+fa[3],fertig(w)+" von "+w.s.length);if(w.i)lk.appendChild(el("p","mxnn-info",w.i));
   w.s.forEach(function(x,i){var dr=i===w.dran,r=el("div","mxnn-ls"+(x.ok?" ok":(dr?" dran":" zu"))),m=el("span","");r.appendChild(el("i","",x.ok?"✓":String(i+1)));m.appendChild(el("b","",x.t));m.appendChild(el("small","",x.s));
@@ -1155,10 +1155,11 @@ function mxnn_js() {
   else{var agr=[["Traumzeichen","zeichen"],["Orte","orte"],["Personen","personen"],["Gefühle","gefuehle"],["Bilder","bilder"]].filter(function(a){return (ATL[a[1]]||[]).length>0});
    if(!agr.length)ak.appendChild(el("p","mxnn-info","Dein Atlas füllt sich, sobald du bei einem Traum Traumzeichen, Orte, Personen oder Gefühle antippst."));
    else{ak.appendChild(el("p","mxnn-info","Tippe etwas an, dann siehst du alle Träume dazu."));var ag2=el("div","mxnn-atg");agr.forEach(function(a){var q0=el("div","");q0.appendChild(el("p","mxnn-lb3",a[0]));var ch=el("div","mxnn-ch");ATL[a[1]].forEach(function(q){var cb=btn("mxnn-chip",q[0]);cb.appendChild(el("small","",q[1]+"×"));cb.onclick=function(){L.q=q[0];L.da=false;L.sel=0;geh("traeume")};ch.appendChild(cb)});q0.appendChild(ch);ag2.appendChild(q0)});ak.appendChild(ag2)}}
-  P.appendChild(wr)};
+  if(MG){var ovO=function(k){var old=W.querySelector(".mxnn-ov");if(old)old.remove();var o=el("div","mxnn-ov"),c=el("div","mxnn-ovc"),x=btn("mxnn-ovx","✕");x.setAttribute("aria-label","Schließen");var zu=function(){ovK="";o.remove()};x.onclick=zu;o.addEventListener("click",function(e){if(e.target===o)zu()});c.appendChild(x);if(k==="weg"){c.appendChild(lk)}else{c.appendChild(el("h3","mxnn-ovt","Meine Auswertung"));var q=el("div","mxnn-wg");[bk,zk,tk,ik,ak].forEach(function(n){q.appendChild(n)});c.appendChild(q)}o.appendChild(c);W.appendChild(o)};if(ovK)ovO(ovK);return}P.appendChild(wr)};
 
  var zeichne=function(){cc=0;P.innerHTML="";LB=null;DT=null;ZL=null;P.className="mxnn-pane"+(tab==="weg"&&!C.v2?" mxnn-cols":" mxnn-one");if(tab==="traeume"){if(C.v2)traeume2();else traeume()}else if(tab==="weg"){if(C.v2)weg2();else weg()}else if(C.v2&&H.x){nacht2();P.appendChild(el("h3","mxnn-sh2","Mein Weg"));weg2()}else nacht()};
  var geh=function(t){tab=t;alle(W,".mxnn-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===t)});zeichne();try{W.scrollIntoView({block:"start"})}catch(e){}};
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ovK){ovK="";var o=W.querySelector(".mxnn-ov");if(o)o.remove()}});
  W.querySelector(".mxnn-tabs").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(!b)return;tab=b.getAttribute("data-t");alle(W,".mxnn-tabs button",function(x){x.classList.toggle("on",x===b)});zeichne()});
  if(C.tab==="traeume")geh(C.tab);else{zeichne();if(C.tab==="weg"&&MG){setTimeout(function(){var h=W.querySelector(".mxnn-sh2");if(h)try{h.scrollIntoView({block:"start"})}catch(e){}},300)}}
 })();
