@@ -157,13 +157,13 @@ function mxfrei_css() {
 		. '</style>';
 }
 // Alle Bereiche, die nicht auf der Startseite stehen (für die Entdecken-Karte und die Entdecken-Seite): FLUX, Tageskarte, Funktionen & Neues, Ruhepol und die kostenlosen Angebote
-function mxfrei_alle( $uid ) {
+function mxfrei_alle( $uid, $ohne_med = false ) {
 	$t = array();
 	if ( function_exists( 'mxco_url' ) ) { $t['flux'] = array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX', '#a78bfa', mxco_url( array( 'ansicht' => 'flux' ) ), '' ); }
 	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && mxtg_karte( mxtg_heute() ) ) { $t['karte'] = array( '🔮', 'Tageskarte', 'Dein Impuls für heute', '#f0c862', '#', ' data-clk="#mxht-kb"' ); }
 	if ( function_exists( 'mxnw_kachel' ) ) { $t['neu'] = array( '🧭', 'Funktionen &amp; Neues' . ( function_exists( 'mxnw_ungesehen' ) && mxnw_ungesehen() ? ' <em class="dkb">+1</em>' : '' ), 'Was es gibt und was neu ist', '#5ff0a4', '#', ' data-clk="#mxnw-f"' ); }
 	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() ) { $t['ruhepol'] = array( '🧘', 'Ruhepol', 'Dein Nervensystem beruhigen', '#d19a2e', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), '' ); }
-	foreach ( mxfrei_angebote() as $a ) { $t[ $a[0] ] = array( $a[1], esc_html( $a[2] ), $a[3], '#e7d29a', mxfrei_url( $a, $uid ), '' ); }
+	foreach ( mxfrei_angebote() as $a ) { if ( $ohne_med && 'mediathek' === $a[0] ) { continue; } $t[ $a[0] ] = array( $a[1], esc_html( $a[2] ), $a[3], '#e7d29a', mxfrei_url( $a, $uid ), '' ); }
 	// feste Reihenfolge (zeilenweise von links oben nach rechts unten)
 	$o = array();
 	foreach ( array( 'seminar', 'ruhepol', 'changenow', 'lightreset', 'flux', 'karte', 'mediathek', 'neu' ) as $k ) { if ( isset( $t[ $k ] ) ) { $o[] = $t[ $k ]; unset( $t[ $k ] ); } }
@@ -178,10 +178,21 @@ function mxfrei_html( $uid = 0 ) {
 	mxfrei_vergeben( $uid );
 	$h = mxfrei_css() . '<div class="mxfrei"><h3>Entdecken</h3><p class="mxfrei-sub">Alles auf einen Blick, kostenlose Angebote inklusive.</p><div class="mxfrei-g mxfrei-alle">';
 	$kb = ''; $np = '';
-	foreach ( mxfrei_alle( $uid ) as $a ) {
+	foreach ( mxfrei_alle( $uid, function_exists( 'mxmd_teile' ) ) as $a ) {
 		$h .= '<a class="mxfrei-k" style="--dc:' . $a[3] . '" href="' . esc_url( $a[4] ) . '"' . $a[5] . '><span class="mxfrei-i">' . $a[0] . '</span><b>' . $a[1] . '</b><span class="mxfrei-u">' . esc_html( $a[2] ) . '</span></a>';
 	}
 	$h .= '</div></div>';
+	// Mediathek: eigener Bereich mit Überschrift und den vier Kacheln direkt
+	if ( function_exists( 'mxmd_teile' ) && function_exists( 'mxfrei_bc_url' ) ) {
+		$GLOBALS['mxfrei_bc'] = 1;
+		$tm = mxmd_teile(); $nm = array( 'frequenzen' => array( 'Binaurale Beats', 'Frequenzen und Klänge' ), 'kongress' => array( 'Awakening Kongress', 'Global Awakening Onlinekongress' ), 'zoom' => array( 'Zoom Meetings', 'Live-Meetings 2021 bis 2024' ), 'interviews' => array( 'Interviews', 'Mit den Matrixxern' ) );
+		$h .= '<style>.mxfrei .mxfrei-bar{margin:0 0 12px!important;padding:9px 16px;border-radius:12px;color:#fff;font-size:18px!important;font-weight:800}.mxfrei-med a.mxfrei-k{background:#eaf2ff!important;border:2px solid #6aa7ff!important}.mxfrei-med a.mxfrei-k:active{background:#d6e6ff!important}</style><div class="mxfrei mxfrei-med"><h3 class="mxfrei-bar" style="background:#4f8fee">Mediathek</h3><div class="mxfrei-g">';
+		foreach ( array( 'frequenzen', 'kongress', 'zoom', 'interviews' ) as $sl ) {
+			if ( ! isset( $tm[ $sl ] ) || ( 'zoom' === $sl && function_exists( 'mxmd_lektionen_fuer' ) && ! mxmd_lektionen_fuer( 'zoom' ) ) ) { continue; }
+			$h .= '<a class="mxfrei-k" href="' . esc_url( mxmd_teil_url( $sl ) ) . '"><span class="mxfrei-i">' . $tm[ $sl ][0] . '</span><b>' . esc_html( $nm[ $sl ][0] ) . '</b><span class="mxfrei-u">' . esc_html( $nm[ $sl ][1] ) . '</span></a>';
+		}
+		$h .= '</div></div>';
+	}
 	// Tageskarte und Funktionen & Neues öffnen ihre Fenster auch hier
 	if ( function_exists( 'mxht_karte_btn' ) ) { $h .= '<div hidden>' . mxht_karte_btn( $uid ) . '</div>'; }
 	if ( function_exists( 'mxnw_kachel' ) ) { $nk = mxnw_kachel(); $h .= '<div hidden>' . $nk[0] . '</div>' . $nk[1]; }
