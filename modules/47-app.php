@@ -281,7 +281,7 @@ function mxa_test_rechts( $chd, $uid, $zk = false, $dock = '' ) {
 	// Zähler-Leiste und Wochenchallenge teilen sich eine Zeile
 	$h = '<div class="mxt-r"><div class="mxt-zc">' . ( $zk ? mxa_zk_leiste() : '' );
 	if ( ! empty( $chd ) ) {
-		$h .= '<a class="mxt-ch"' . ( '' !== $chd['u'] ? ' href="' . esc_url( $chd['u'] ) . '"' : '' ) . ' style="--p:' . (int) $chd['p'] . '"><span class="rg"><span>' . (int) $chd['p'] . '%</span></span><span class="tx"><small>&#129309; Wochenchallenge' . ( preg_match( '/noch \d+ Tage?/', $chd['t0'], $m1 ) ? '<em> &middot; ' . esc_html( $m1[0] ) . '</em>' : '' ) . '</small><b>' . esc_html( $chd['tt'] ) . '</b>' . ( preg_match( '/^\d+ von \d+/', $chd['t1'], $mz ) ? '<u class="zn">' . esc_html( $mz[0] ) . '</u>' : '' ) . '</span><span class="st">' . ( preg_match( '/^\d+ von \d+/', $chd['t1'], $m0 ) ? '<b>' . esc_html( $m0[0] ) . '</b>' : '' ) . '<br>' . preg_replace( '/ &middot; Dein Beitrag.*$/', '', $chd['t2'] ) . '</span></a>';
+		$h .= '<a class="mxt-ch"' . ( '' !== $chd['u'] ? ' href="' . esc_url( $chd['u'] ) . '"' : '' ) . ' style="--p:' . (int) $chd['p'] . '"><span class="rg"><span>' . (int) $chd['p'] . '%</span></span><span class="tx"><small>&#129309; Wochenchallenge' . ( preg_match( '/noch \d+ von 7 Tagen?/', $chd['t0'], $m1 ) ? '<em> &middot; ' . esc_html( $m1[0] ) . '</em>' : '' ) . '</small><b>' . esc_html( $chd['tt'] ) . '</b>' . ( preg_match( '/^\d+ von \d+/', $chd['t1'], $mz ) ? '<u class="zn">' . esc_html( $mz[0] ) . '</u>' : '' ) . '</span><span class="st">' . ( preg_match( '/^\d+ von \d+/', $chd['t1'], $m0 ) ? '<b>' . esc_html( $m0[0] ) . '</b>' : '' ) . '<br>' . preg_replace( '/ &middot; Dein Beitrag.*$/', '', $chd['t2'] ) . '</span></a>';
 	}
 	$h .= '</div>';
 	$h .= $dock; // die Leiste (FLUX, Buddy, Austausch, Fortschritt, Entdecken) steht dort, wo früher der Matrixblogger war
@@ -334,6 +334,20 @@ function mxa_css_test() {
 	. '.mxa.mxn.mxn-t .mxt-ch{background:linear-gradient(160deg,rgba(240,200,98,.3),rgba(240,200,98,.14))!important;border:1.5px solid rgba(240,200,98,.9)!important}'
 	. '.mxa.mxn.mxn-t .mxt-bl{background:linear-gradient(160deg,rgba(96,165,250,.28),rgba(96,165,250,.13))!important;border:1.5px solid rgba(96,165,250,.85)!important}.mxa.mxn.mxn-t .mxt-bl a.bc{background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.3)!important}'
 	. '.mxa.mxn.mxn-t .mxpt{background:radial-gradient(ellipse at 50% 88%,#5a34a8 0%,#33207a 55%,#221456 100%)!important;border:1.5px solid rgba(176,123,255,.9)!important}.mxa.mxn.mxn-t .mxpt .mxpt-n>*{background:rgba(255,255,255,.14)!important}'
+	. '.mxa.mxn.mxn-t .mxt-r div.mxn-dock{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:0!important;background:none!important;border:0!important;justify-content:stretch!important;max-width:none!important;width:100%!important}'
+	. '.mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkh{grid-column:1/-1;margin:2px 2px 0;font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#cfc8ff}'
+	. '.mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk{flex:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;min-height:84px!important;padding:10px 12px!important;text-align:left!important;font-size:1rem!important;border:1.5px solid var(--dc,#a79fd6)!important;border-radius:16px!important;background:color-mix(in srgb,var(--dc,#a79fd6) 14%,rgba(255,255,255,.04))!important;box-sizing:border-box}'
+	. '.mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk i{flex:none;width:auto!important;font-size:26px!important}'
+	. '.mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk .dkt{display:flex;flex-direction:column;gap:2px;min-width:0;font-weight:800;line-height:1.15;overflow-wrap:anywhere}'
+	. '.mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk .dkt small{font-size:.74rem;font-weight:600;line-height:1.25;color:#e3defa;opacity:.95}'
+	. '.mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk:last-of-type:nth-of-type(odd){grid-column:1/-1}'
+	. '.mxa.mxn.mxn-t .mxt-zc .mxzk-bar,.mxa.mxn.mxn-t .mxt-zc .mxt-ch{height:auto!important;min-height:96px!important;align-self:stretch}'
+	. '.mxa.mxn.mxn-t .mxt-zc .mxzk-bar small{display:block!important}'
+	. '.mxa.mxn.mxn-t .mxt-zc .mxt-ch .tx small{white-space:normal!important;line-height:1.25!important}'
+	. '.mxa.mxn.mxn-t .mxt-zc .mxt-ch .tx u.zn{display:block!important}'
+	. '@media(max-width:999px){.mxa.mxn.mxn-t .mxt-r div.mxn-dock{display:grid!important;justify-content:stretch!important;gap:10px!important}.mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk{flex:none!important}}'
+	. '.mxa.mxn .mxn-bm button[data-v="b"]{border-color:rgba(240,200,98,.85);background:rgba(240,200,98,.14);color:#f6e7b4}.mxa.mxn .mxn-bm button[data-v="b"].on{background:#f0c862;color:#2a1c00;border-color:#f0c862}'
+	. '.mxa.mxn .mxn-bm button[data-v="m"]{border-color:#b07bff;background:rgba(176,123,255,.22);color:#eadcff;box-shadow:0 0 14px rgba(176,123,255,.35)}.mxa.mxn .mxn-bm button[data-v="m"].on{background:linear-gradient(135deg,#b07bff,#7c3aed);color:#fff;border-color:#d9c2ff;box-shadow:0 0 18px rgba(176,123,255,.6)}'
 	. '</style>';
 }
 // App und Handy: der Link /community/?labor=1 führt auf die App-Startseite, damit sich dort das Labor-Fenster öffnet (auf der BaseCamp-Seite der App gibt es das Fenster nicht)
@@ -477,10 +491,10 @@ function mxa_start_neu( $uid ) {
 	foreach ( $rest as $x ) {
 		if ( false !== strpos( $x['u'], 'ansicht=einstellungen' ) || 'Buddy' === $x['l'] ) { continue; } // Buddy steht nicht mehr in der Leiste (bleibt unter Funktionen)
 		$lab = 'Mein Fortschritt' === $x['l'] ? 'Fort&shy;schritt' : ( 'Austausch & Beiträge' === $x['l'] ? 'Austausch' : esc_html( $x['l'] ) ); $nd++;
-		$dk .= '<a class="dk" style="--dc:' . ( array( 'FLUX' => '#a78bfa', 'Austausch & Beiträge' => '#6aa7ff', 'Mein Fortschritt' => '#e6e0fa', 'Entdecken' => '#5ff0a4', 'Academy' => '#f3c46a' )[ $x['l'] ] ?? '#a79fd6' ) . '" href="' . esc_url( $x['u'] ) . '"><i style="background:linear-gradient(135deg,' . ( $farb[ $x['l'] ] ?? '#4338ca,#1e1b6e' ) . ')">' . esc_html( $x['i'] ) . '</i>' . $lab . '</a>';
+		$cp = array( 'FLUX' => 'Fragen und Transmissionen', 'Austausch & Beiträge' => 'Beiträge und Gespräche', 'Mein Fortschritt' => 'Deine Entwicklung im Blick', 'Entdecken' => 'Alle Funktionen finden', 'Academy' => 'Wissen zum Lernen und Vertiefen' ); $dk .= '<a class="dk" style="--dc:' . ( array( 'FLUX' => '#a78bfa', 'Austausch & Beiträge' => '#6aa7ff', 'Mein Fortschritt' => '#e6e0fa', 'Entdecken' => '#5ff0a4', 'Academy' => '#f3c46a' )[ $x['l'] ] ?? '#a79fd6' ) . '" href="' . esc_url( $x['u'] ) . '"><i style="background:linear-gradient(135deg,' . ( $farb[ $x['l'] ] ?? '#4338ca,#1e1b6e' ) . ')">' . esc_html( $x['i'] ) . '</i><span class="dkt">' . $lab . '<small>' . esc_html( $cp[ $x['l'] ] ?? '' ) . '</small></span></a>';
 	}
 	if ( false && function_exists( 'mxu_name' ) ) { $nd++; $dk .= '<a class="dk po" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><i>&#128760;' . ( function_exists( 'mxp_hat_zugang' ) && mxp_hat_zugang() ? '' : '<u>&#128274;</u>' ) . '</i>' . esc_html( mxu_name() ) . '</a>'; }
-	$dock_h = '' !== $dk ? '<div class="mxn-dock" style="--n:' . max( 3, $nd ) . '">' . $dk . '</div>' : '';
+	$dock_h = '' !== $dk ? '<div class="mxn-dock" style="--n:' . max( 3, $nd ) . '"><p class="dkh">Werkzeuge &amp; Lernen</p>' . $dk . '</div>' : '';
 	if ( ! $test ) { $h .= $dock_h; }
 	$zsh = mxa_zk_zeilen( $uid );
 	$chh = ''; $chd = array();
@@ -491,7 +505,7 @@ function mxa_start_neu( $uid ) {
 		$ein = '' !== trim( (string) $c['einheit'] ) ? $c['einheit'] : ''; $mg = (int) $st['mitglieder'];
 		$tx1 = (int) $st['summe'] . ' von ' . (int) $c['ziel'] . ( '' !== $ein ? ' ' . $ein : '' ) . ' gemeinsam';
 		$tx2 = '&#128101; ' . $mg . ' ' . ( 1 === $mg ? 'macht' : 'machen' ) . ' mit &middot; Dein Beitrag: ' . (int) $st['mein'];
-		$tx0 = 'Wochen&shy;challenge &middot; noch ' . $rest . ( 1 === $rest ? ' Tag' : ' Tage' );
+		$tx0 = 'Wochen&shy;challenge &middot; noch ' . $rest . ' von 7 ' . ( 1 === $rest ? 'Tag' : 'Tagen' );
 		$chh = '<a class="mxn-ch3"' . ( '' !== $cu ? ' href="' . esc_url( $cu ) . '"' : '' ) . '><small>' . $tx0 . '</small><div class="rg" style="--p:' . (int) min( 100, $st['pct'] ) . '"><span>' . (int) $st['pct'] . '%</span></div><b>' . esc_html( $tt ) . '</b><em>' . esc_html( $tx1 ) . '</em><span class="mxn-cx">' . $tx2 . '</span></a>';
 		$chd = array( 'u' => $cu, 'p' => (int) min( 100, $st['pct'] ), 't0' => $tx0, 'tt' => $tt, 't1' => $tx1, 't2' => $tx2 );
 	}
