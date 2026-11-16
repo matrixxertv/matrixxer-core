@@ -1067,8 +1067,7 @@ function mxnn_js() {
   var ik=el("div","mxnn-karte mxnn-ai");ik.style.setProperty("--c","#2a1670");kopf(ik,"💬 Meine Intention",H.int?"✓ gesetzt":"noch offen");var ig=el("div","mxnn-ig"),il=el("div","");ig.appendChild(il);ik.appendChild(ig);intKarte(il);
   if(H.int&&H.iw>-1&&!intEdit){var wb=btn("mxnn-plus"+(H.iw>=C.iwz?" voll":""),""),wm=el("span","");wb.style.marginTop="10px";wb.appendChild(el("i","",H.iw>=C.iwz?"✓":"+1"));wm.appendChild(el("b","","Intention wiederholen"));wm.appendChild(el("small","",H.iw+" von "+C.iwz+" heute"));wb.appendChild(wm);
    wb.onclick=function(){wb.disabled=true;sav({o:"iw"},function(e){wb.disabled=false;if(!e)zeichne()},1)};il.appendChild(wb)}
-  if(H.vi&&!intEdit&&H.wirk!==null&&H.wirk!==undefined&&!wirkAuf){var vk=btn("mxnn-gh","✓ Gestern gewirkt: "+(["Nein","Ein wenig","Ja"][H.wirk]||"")+" · ändern");vk.style.cssText="margin-top:10px;width:100%";vk.onclick=function(){wirkAuf=true;zeichne()};il.appendChild(vk)}
-  else if(H.vi&&!intEdit){var vb=el("div","mxnn-bx mxnn-vw"),vg=el("div","mxnn-g3");vb.appendChild(el("p","mxnn-bt","Hat die Intention von gestern gewirkt?"));vb.appendChild(el("p","mxnn-info","„"+H.vi.text+"“"));
+  if(H.vi&&!intEdit&&(H.wirk===null||H.wirk===undefined)){var vb=el("div","mxnn-bx mxnn-vw"),vg=el("div","mxnn-g3");vb.appendChild(el("p","mxnn-bt","Hat die Intention von gestern gewirkt?"));vb.appendChild(el("p","mxnn-info","„"+H.vi.text+"“"));
    [[2,"Ja"],[1,"Ein wenig"],[0,"Nein"]].forEach(function(a){var o=btn("mxnn-opt"+(H.wirk===a[0]?" on":""),a[1]);o.onclick=function(){sav({o:"wirk",v:H.wirk===a[0]?-1:a[0]},function(e){if(!e){wirkAuf=false;zeichne()}},1)};vg.appendChild(o)});vb.appendChild(vg);ig.appendChild(vb)}
   // Traumzeichen und Hypnose: immer sichtbar
   var ar=el("div","mxnn-ar"),tz=el("div","mxnn-karte mxnn-az"),zn=H.zl||[];tz.style.setProperty("--c","#d9a441");kopf(tz,"✨ Meine Traumzeichen",zn.length?String(zn.length):"");
