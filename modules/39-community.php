@@ -340,13 +340,15 @@ function mxco_info_html( $weeks, $mit_warum = true, $aus = false, $rahmen = fals
 
 // Ganz oben auf Woche & Journal: bisherige Wochen (nochmal machen oder weiterschreiben), aktuelle Woche, kommende Wochen gesperrt
 function mxco_wochen_block( $weeks, $cur, $w ) {
-	$css = '<style>.mxco-wb{margin:0 0 12px;border-radius:16px;border:1px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);line-height:1.5}.mxco-wb>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;font-weight:800;font-size:17px}.mxco-wb>summary small{display:block;font-weight:500;font-size:13.5px;opacity:.85}.mxco-wb>summary::-webkit-details-marker{display:none}.mxco-wb>summary::after{content:"\25BE";transition:transform .2s}.mxco-wb[open]>summary::after{transform:rotate(180deg)}'
-		. '.mxco-wb .wb-in{padding:0 14px 14px}.mxco-wb .wb-in>p{margin:0 0 8px;font-size:14.5px}.mxco-wb h4{margin:12px 0 6px!important;font-size:14px!important;opacity:.85}'
-		. '.mxco-wb .wk{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:10px 12px;border-radius:12px;border:1.5px solid #cfc3f5;background:#fff;color:#14112b!important;text-decoration:none!important;font-size:15px;line-height:1.3}.mxco-wb .wk b{flex:none}.mxco-wb .wk em{flex:1;font-style:normal;min-width:0}.mxco-wb .wk i{flex:none;font-style:normal;font-size:12.5px;font-weight:800;padding:2px 10px;border-radius:999px}'
-		. '.mxco-wb .wk.ok{border-color:#9fd8a9;background:#f0faf2}.mxco-wb .wk.ok i{background:#d8f0dc;color:#17652f}.mxco-wb .wk.an{border-color:#5b34d1;background:#5b34d1;color:#fff!important}.mxco-wb .wk.an *{color:#fff!important}.mxco-wb .wk.an i{background:rgba(255,255,255,.22)}.mxco-wb .wk.sel{box-shadow:0 0 0 2px #5b34d1 inset}'
-		. '.mxco-wb .wk.zu{background:#f1f0f6;border-color:#d6d3e4;color:#6b6786!important;cursor:default}.mxco-wb .wk.zu *{color:#6b6786!important}</style>';
+	$css = '<style>.mxco-wb{display:block;width:100%;box-sizing:border-box;margin:0;text-align:left;cursor:pointer;border-radius:16px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);padding:12px 16px;font:inherit;color:#14112b;line-height:1.35}.mxco-wb b{display:block;font-weight:800;font-size:17px}.mxco-wb small{display:block;margin-top:4px;font-weight:500;font-size:13.5px;opacity:.85}'
+		. '.mxco-wbo{position:fixed;inset:0;z-index:2147482000;background:rgba(10,7,30,.72);display:none;align-items:center;justify-content:center;padding:16px}.mxco-wbo.on{display:flex}.mxco-wbc{position:relative;width:100%;max-width:760px;max-height:92vh;overflow:auto;background:#f6f4ff;border-radius:22px;padding:46px 16px 16px;line-height:1.5;color:#14112b}.mxco-wbx{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:1px solid #cdbfff;background:#fff;color:#2a1670;font-size:16px;cursor:pointer}'
+		. '.mxco-wbc .wb-in>p{margin:0 0 8px;font-size:14.5px}.mxco-wbc h4{margin:12px 0 6px!important;font-size:14px!important;opacity:.85}.mxco-wbc h3{margin:0 0 8px!important;font-size:20px!important;font-weight:800}'
+		. '.mxco-wbc .wk{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:10px 12px;border-radius:12px;border:1.5px solid #cfc3f5;background:#fff;color:#14112b!important;text-decoration:none!important;font-size:15px;line-height:1.3}.mxco-wbc .wk b{flex:none}.mxco-wbc .wk em{flex:1;font-style:normal;min-width:0}.mxco-wbc .wk i{flex:none;font-style:normal;font-size:12.5px;font-weight:800;padding:2px 10px;border-radius:999px}'
+		. '.mxco-wbc .wk.ok{border-color:#9fd8a9;background:#f0faf2}.mxco-wbc .wk.ok i{background:#d8f0dc;color:#17652f}.mxco-wbc .wk.an{border-color:#5b34d1;background:#5b34d1;color:#fff!important}.mxco-wbc .wk.an *{color:#fff!important}.mxco-wbc .wk.an i{background:rgba(255,255,255,.22)}.mxco-wbc .wk.sel{box-shadow:0 0 0 2px #5b34d1 inset}'
+		. '.mxco-wbc .wk.zu{background:#f1f0f6;border-color:#d6d3e4;color:#6b6786!important;cursor:default}.mxco-wbc .wk.zu *{color:#6b6786!important}'
+		. '.mxco-kz{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px;align-items:stretch}.mxco-kz>.mxco-head{margin:0!important}@media(max-width:640px){.mxco-kz{grid-template-columns:1fr}}</style>';
 	$ob = max( 1, count( (array) $weeks ) );
-	$h = $css . '<details class="mxco-wb" id="wochen"><summary><span>&#128197; Bisherige &amp; kommende Wochen<small>Du bist in Woche ' . (int) $cur . ' von ' . (int) $ob . '. Tippe, um frühere Wochen zu öffnen.</small></span></summary><div class="wb-in"><p>Frühere Wochen kannst du jederzeit nochmal machen oder weiterschreiben. Kommende Wochen öffnen sich automatisch und bleiben bis dahin gesperrt.</p>';
+	$h = $css . '<button type="button" class="mxco-wb" id="wochen" onclick="var o=document.getElementById(\'mxco-wbo\');document.body.appendChild(o);o.classList.add(\'on\')"><b>&#128197; Bisherige &amp; kommende Wochen</b><small>Du bist in Woche ' . (int) $cur . ' von ' . (int) $ob . '. Tippe, um frühere Wochen zu öffnen.</small></button><div class="mxco-wbo" id="mxco-wbo" onclick="if(event.target===this)this.classList.remove(\'on\')"><div class="mxco-wbc"><button type="button" class="mxco-wbx" aria-label="Schließen" onclick="document.getElementById(\'mxco-wbo\').classList.remove(\'on\')">&#10005;</button><h3>Bisherige &amp; kommende Wochen</h3><div class="wb-in"><p>Frühere Wochen kannst du jederzeit nochmal machen oder weiterschreiben. Kommende Wochen öffnen sich automatisch und bleiben bis dahin gesperrt.</p>';
 	$last = -1;
 	foreach ( (array) $weeks as $n => $x ) {
 		if ( $x['pfad_nr'] !== $last ) { $h .= '<h4>Thema ' . (int) $x['pfad_nr'] . ': ' . esc_html( $x['pfad'] ) . '</h4>'; $last = $x['pfad_nr']; }
@@ -354,7 +356,7 @@ function mxco_wochen_block( $weeks, $cur, $w ) {
 		if ( $n > $cur ) { $h .= '<span class="wk zu" aria-disabled="true">' . $t . '<i>&#128274;</i></span>'; continue; }
 		$h .= '<a class="wk ' . ( $n === $cur ? 'an' : 'ok' ) . ( $n === $w && $w !== $cur ? ' sel' : '' ) . '" href="' . esc_url( mxco_url( array( 'woche' => $n ) ) ) . '">' . $t . '<i>' . ( $n === $cur ? 'du bist hier' : '&#10003; Öffnen' ) . '</i></a>';
 	}
-	return $h . '</div></details>';
+	return $h . '</div></div></div><script>document.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=document.getElementById("mxco-wbo");if(o)o.classList.remove("on")}})</script>';
 }
 // Zwei Spalten zum Ausklappen ganz unten auf Woche & Journal: Ueber das Programm / Das Programm im Detail
 function mxco_programm_spalten( $weeks, $cur, $w ) {
@@ -606,7 +608,8 @@ function mxco_shortcode() {
 	$vab = $cur < $max ? mxco_vorschlag_ab( $s, $uid ) : 0;
 	$nxt = $vab && time() < $vab ? '<b>Woche ' . ( $cur + 1 ) . '</b> kannst du ab ' . esc_html( mxco_datum( $vab ) ) . ' beginnen' : '';
 	$zeile = array_filter( array( $streak >= 2 ? '&#128293; ' . (int) $streak . ' Tage dabei' : '', $nxt ) );
-	$kopf .= mxco_wochen_block( $weeks, $cur, $w ) . '<style>.mxco-hk{padding:12px 16px!important;margin:0 0 12px!important}.mxco-hk .mxk-bar{height:6px;margin:6px 0}.mxco-hk p{margin:0}.mxco-hk .mxco-hkt{font-size:20px;font-weight:800;line-height:1.25;margin:4px 0 0;color:#14112b}</style><div class="mxk-card mxco-head mxco-hk"><div class="mxk-row"><span><b>Woche ' . $w . ' von ' . $max . '</b>' . ( $anz >= 2 ? ' <span class="mxk-small">(' . (int) $anz . ' sind in dieser Woche)</span>' : '' ) . '</span></div><div class="mxco-hkt">' . esc_html( $wk['titel'] ) . '</div>' . mxk_bar( (int) round( 100 * $cur / $max ) ) . ( $zeile ? '<p class="mxk-small">' . implode( ' · ', $zeile ) . '</p>' : '' ) . '</div>';
+	$kopf .= '<style>.mxco-hk{padding:12px 16px!important;margin:0 0 12px!important}.mxco-hk .mxk-bar{height:6px;margin:6px 0}.mxco-hk p{margin:0}.mxco-hk .mxco-hkt{font-size:20px;font-weight:800;line-height:1.25;margin:4px 0 0;color:#14112b}</style><div class="mxk-card mxco-head mxco-hk"><div class="mxk-row"><span><b>Woche ' . $w . ' von ' . $max . '</b>' . ( $anz >= 2 ? ' <span class="mxk-small">(' . (int) $anz . ' sind in dieser Woche)</span>' : '' ) . '</span></div><div class="mxco-hkt">' . esc_html( $wk['titel'] ) . '</div>' . mxk_bar( (int) round( 100 * $cur / $max ) ) . ( $zeile ? '<p class="mxk-small">' . implode( ' · ', $zeile ) . '</p>' : '' ) . '</div>';
+	$kopf = str_replace( '<div class="mxk-card mxco-head mxco-hk">', '<div class="mxco-kz">' . mxco_wochen_block( $weeks, $cur, $w ) . '<div class="mxk-card mxco-head mxco-hk">', $kopf ) . '</div>';
 	if ( $w === $cur ) { $kopf .= mxco_vorschlag_html( $uid, $s, $max ); }
 	// Wochenliste (Seitenspalte)
 	$cnt = mxco_counts();
@@ -641,11 +644,11 @@ function mxco_shortcode() {
 	$tb .= '<p class="mxk-small"><label><input type="checkbox" name="geteilt" value="1"' . ( $heute ? ( $heute->geteilt ? ' checked' : '' ) : ( mxco_teilen_std() ? ' checked' : '' ) ) . '> Mit dem BaseCamp teilen (sonst sieht nur du den Eintrag)</label></p>';
 	$tb .= '<p><button class="mxk-btn">' . 'Eintrag speichern' . '</button></p></form>' . mxco_ajax_js();
 	}
-	$tb .= '</div>';
+	$tb .= '<!--MXCO_TB--></div>';
 	$main .= '<div class="mxco-zwei2"><div>' . $zwei_a . '</div><div>' . $tb . '</div></div>';
 	$nach = '';
 	if ( function_exists( 'mxem_karte' ) ) { $nach .= mxem_karte( 'woche' ); }
-	return mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div><!--MXCO_TB-->' . mxco_programm_spalten( $weeks, $cur, $w ) . $nach );
+	return mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, '<div class="mxco-lay mxco-solo"><div class="mxco-main">' . $main . '</div>' . $aside . '</div>' . mxco_programm_spalten( $weeks, $cur, $w ) . $nach );
 }
 
 
