@@ -63,7 +63,7 @@ pruefe( (int) MXFREI_STAND === $GLOBALS['um'][7]['mxfrei_stand'], 'Stand wird be
 
 // 3) Übersicht: vier gleich aufgebaute Kacheln, alle führen in BaseCamp (nicht auf andere Seiten)
 $h = mxfrei_html( 7 );
-pruefe( 4 === substr_count( $h, 'class="mxfrei-k"' ), 'vier Kacheln in der Anzeige' );
+pruefe( 4 === substr_count( $h, 'class="mxfrei-k" style="--dc:#e7d29a"' ), 'vier Kacheln in der Anzeige' );
 foreach ( array( 'Was ist die Matrix', 'Light Reset', 'ChangeNow', 'Mediathek' ) as $t ) { pruefe( false !== strpos( $h, $t ), "Kachel $t" ); }
 foreach ( array( 'seminar', 'lightreset', 'changenow', 'mediathek' ) as $k ) { pruefe( false !== strpos( $h, 'href="https://t.example/community/?ansicht=entdecken&a=' . $k . '"' ), "Kachel $k bleibt in BaseCamp" ); }
 pruefe( false === strpos( $h, 't.example/p/' ) && false === strpos( $h, 't.example/mediathek/' ), 'kein Link auf eigene Kurs- oder Mediathek-Seiten' );
@@ -72,7 +72,7 @@ pruefe( false === strpos( $h, 't.example/p/' ) && false === strpos( $h, 't.examp
 $GLOBALS['opt']['mxk_produkte'] = array();
 $a2 = mxfrei_angebote();
 pruefe( 0 === $a2[0][4] && false !== strpos( mxfrei_url( $a2[0], 7 ), '/courses/was-ist-die-matrix' ), 'Ausweichadresse beim Seminar' );
-pruefe( 4 === substr_count( mxfrei_html( 7 ), 'class="mxfrei-k"' ), 'auch ohne Zuordnung vier Kacheln' );
+pruefe( 4 === substr_count( mxfrei_html( 7 ), 'class="mxfrei-k" style="--dc:#e7d29a"' ), 'auch ohne Zuordnung vier Kacheln' );
 $GLOBALS['opt']['mxk_produkte'] = array( 27811 => array( 501 ), 28749 => array( 502 ), 25799 => array( 503 ) );
 
 // 5) Besucher ohne Anmeldung: nur der Hinweis mit Anmelde-Knopf, keine Kacheln
@@ -128,8 +128,8 @@ pruefe( false !== strpos( $h, '[LEKTION 702 INHALT702]' ), 'Video der Mediathek 
 $h = ansicht( array( 'a' => 'seminar', 'l' => '702' ) );
 pruefe( false === strpos( $h, '[LEKTION' ) && false !== strpos( $h, '[KURS 501' ), 'Lektion eines anderen Angebots wird nicht gezeigt' );
 $h = ansicht( array( 'a' => 'gibtsnicht' ) );
-pruefe( 4 === substr_count( $h, 'class="mxfrei-k"' ), 'unbekanntes Angebot: Übersicht' );
+pruefe( 4 === substr_count( $h, 'class="mxfrei-k" style="--dc:#e7d29a"' ), 'unbekanntes Angebot: Übersicht' );
 $h = ansicht( array() );
-pruefe( 4 === substr_count( $h, 'class="mxfrei-k"' ), 'ohne Angebot: Übersicht' );
+pruefe( 4 === substr_count( $h, 'class="mxfrei-k" style="--dc:#e7d29a"' ), 'ohne Angebot: Übersicht' );
 
 echo $fehler ? "FEHLER ($fehler von $n)\n" : "ALLES OK (Entdecken, $n Prüfungen)\n"; exit( $fehler ? 1 : 0 );

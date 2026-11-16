@@ -151,10 +151,20 @@ add_action( 'init', function () {
 function mxfrei_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	return '<style>.mxfrei{margin:0 0 18px}.mxfrei h3{margin:0 0 4px!important;font-size:20px!important}.mxfrei .mxfrei-sub{margin:0 0 12px;font-size:13.5px;opacity:.85}'
-		. '.mxfrei-g{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:12px}@media(min-width:700px){.mxfrei-g{grid-template-columns:repeat(4,1fr)}}'
+		. '.mxfrei a.mxfrei-k[style*="--dc"]{border:2px solid var(--dc)}.mxfrei-g{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:12px}@media(min-width:700px){.mxfrei-g{grid-template-columns:repeat(4,1fr)}}'
 		. '.mxfrei a.mxfrei-k{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;min-height:112px;padding:14px 10px;border-radius:16px;background:linear-gradient(180deg,#f7ecc9,#e7d29a)!important;border:1px solid #c9a95a;color:#2a1f08!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}'
 		. '.mxfrei a.mxfrei-k:active{background:#e0c680!important}.mxfrei .mxfrei-i{font-size:28px;line-height:1}.mxfrei a.mxfrei-k b{display:block;font-size:15.5px;line-height:1.2;color:#2a1f08}.mxfrei a.mxfrei-k span.mxfrei-u{display:block;font-size:12.5px;line-height:1.3;color:#5b4713}'
 		. '</style>';
+}
+// Alle Bereiche, die nicht auf der Startseite stehen (für die Entdecken-Karte und die Entdecken-Seite): FLUX, Tageskarte, Funktionen & Neues, Ruhepol und die kostenlosen Angebote
+function mxfrei_alle( $uid ) {
+	$o = array();
+	if ( function_exists( 'mxco_url' ) ) { $o[] = array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX', '#a78bfa', mxco_url( array( 'ansicht' => 'flux' ) ), '' ); }
+	if ( function_exists( 'mxtg_karte' ) && function_exists( 'mxtg_heute' ) && mxtg_karte( mxtg_heute() ) ) { $o[] = array( '🔮', 'Tageskarte', 'Dein Impuls für heute', '#f0c862', '#', ' data-clk="#mxht-kb"' ); }
+	if ( function_exists( 'mxnw_kachel' ) ) { $o[] = array( '🧭', 'Funktionen &amp; Neues' . ( function_exists( 'mxnw_ungesehen' ) && mxnw_ungesehen() ? ' <em class="dkb">+1</em>' : '' ), 'Was es gibt und was neu ist', '#5ff0a4', '#', ' data-clk="#mxnw-f"' ); }
+	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() ) { $o[] = array( '🧘', 'Ruhepol', 'Dein Nervensystem beruhigen', '#d19a2e', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), '' ); }
+	foreach ( mxfrei_angebote() as $a ) { $o[] = array( $a[1], esc_html( $a[2] ), $a[3], '#e7d29a', mxfrei_url( $a, $uid ), '' ); }
+	return $o;
 }
 function mxfrei_html( $uid = 0 ) {
 	$uid = $uid ? (int) $uid : get_current_user_id();
@@ -163,11 +173,17 @@ function mxfrei_html( $uid = 0 ) {
 		return mxfrei_css() . '<div class="mxfrei"><h3>Entdecken</h3><p class="mxfrei-sub">Seminar, Light Reset, ChangeNow und Mediathek: kostenlos nach der Anmeldung.</p><p><a class="mxk-btn" href="' . esc_url( $login ) . '">Kostenlos in der Community anmelden</a></p></div>';
 	}
 	mxfrei_vergeben( $uid );
-	$h = mxfrei_css() . '<div class="mxfrei"><h3>Entdecken</h3><p class="mxfrei-sub">Kostenlos für dich.</p><div class="mxfrei-g">';
-	foreach ( mxfrei_angebote() as $a ) {
-		$h .= '<a class="mxfrei-k" href="' . esc_url( mxfrei_url( $a, $uid ) ) . '"><span class="mxfrei-i">' . $a[1] . '</span><b>' . esc_html( $a[2] ) . '</b><span class="mxfrei-u">' . esc_html( $a[3] ) . '</span></a>';
+	$h = mxfrei_css() . '<div class="mxfrei"><h3>Entdecken</h3><p class="mxfrei-sub">Alles auf einen Blick, kostenlose Angebote inklusive.</p><div class="mxfrei-g mxfrei-alle">';
+	$kb = ''; $np = '';
+	foreach ( mxfrei_alle( $uid ) as $a ) {
+		$h .= '<a class="mxfrei-k" style="--dc:' . $a[3] . '" href="' . esc_url( $a[4] ) . '"' . $a[5] . '><span class="mxfrei-i">' . $a[0] . '</span><b>' . $a[1] . '</b><span class="mxfrei-u">' . esc_html( $a[2] ) . '</span></a>';
 	}
-	return $h . '</div></div>';
+	$h .= '</div></div>';
+	// Tageskarte und Funktionen & Neues öffnen ihre Fenster auch hier
+	if ( function_exists( 'mxht_karte_btn' ) ) { $h .= '<div hidden>' . mxht_karte_btn( $uid ) . '</div>'; }
+	if ( function_exists( 'mxnw_kachel' ) ) { $nk = mxnw_kachel(); $h .= '<div hidden>' . $nk[0] . '</div>' . $nk[1]; }
+	$h .= '<script>(function(){if(window.mxfInit)return;window.mxfInit=1;document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.mxfrei-k[data-clk]");if(!a)return;e.preventDefault();var b=document.querySelector(a.getAttribute("data-clk"));if(b)b.click()})})();</script>';
+	return $h;
 }
 add_shortcode( 'mx_entdecken', function () { return mxfrei_html(); } );
 
