@@ -107,15 +107,15 @@ pruefe( 2 === $pz['a_schwere'] && 1 === $pz['a_vibration'] && 0 === $pz['a_austr
 $mm = array( 'n' => array( '2026-11-01' => array( 'f' => 'klar', 't' => 'a' ), '2026-11-02' => array( 'f' => 'klar', 't' => 'a' ), '2026-11-03' => array( 'f' => 'klar', 't' => 'b' ), '2026-11-03m' => array( 'f' => 'astral', 't' => 'seil' ), '2026-11-04' => array( 'w' => 1 ) ) );
 pruefe( 2 === mxnn_exp_max( $mm, 'klar' ) && 1 === mxnn_exp_max( $mm, 'astral' ) && 0 === mxnn_exp_max( $mm, 'hypno' ) && 3 === mxnn_exp_anzahl( $mm, 'klar' ) && 0 === mxnn_exp_max( array(), 'klar' ), 'Nächte je Technik' );
 $wg = mxnn_wege_aus( array( 'er' => 6, 'serie' => 3, 'n28' => 15, 'tz' => 3, 'rct' => 2, 'ia' => 9, 'tn' => 2, 'prae' => 0, 'klar' => 0, 'astral' => 1, 'au' => 3, 'p' => $pz ) );
-pruefe( array_keys( $wg ) === array_keys( mxnn_fokusse() ) && 8 === count( $wg['erinnern']['s'] ) && 16 === count( $wg['klar']['s'] ) && 11 === count( $wg['hypno']['s'] ) && 13 === count( $wg['astral']['s'] ), 'Vier Wege mit 8, 16, 11 und 13 Stufen' );
+pruefe( array_keys( $wg ) === array_keys( mxnn_fokusse() ) && 8 === count( $wg['erinnern']['s'] ) && 17 === count( $wg['klar']['s'] ) && 11 === count( $wg['hypno']['s'] ) && 13 === count( $wg['astral']['s'] ), 'Vier Wege mit 8, 17, 11 und 13 Stufen' );
 $ok = function ( $w ) { return array_map( function ( $x ) { return $x['ok'] ? 1 : 0; }, $w['s'] ); };
 pruefe( array( 1, 1, 0, 0, 0, 1, 0, 0 ) === $ok( $wg['erinnern'] ) && 2 === $wg['erinnern']['dran'] && 3 === $wg['erinnern']['s'][2]['n'] && 5 === $wg['erinnern']['s'][2]['z'], 'Erinnern: ' . json_encode( $ok( $wg['erinnern'] ) ) );
-pruefe( array( 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ) === $ok( $wg['klar'] ) && 1 === $wg['klar']['dran'], 'Klartraum: ' . json_encode( $ok( $wg['klar'] ) ) );
+pruefe( array( 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ) === $ok( $wg['klar'] ) && 1 === $wg['klar']['dran'], 'Klartraum: ' . json_encode( $ok( $wg['klar'] ) ) );
 pruefe( array( 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0 ) === $ok( $wg['hypno'] ) && 1 === $wg['hypno']['dran'], 'Hypnagog (Stufen müssen nicht der Reihe nach fallen): ' . json_encode( $ok( $wg['hypno'] ) ) );
 pruefe( array( 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0 ) === $ok( $wg['astral'] ) && 0 === $wg['astral']['dran'] && 3 === $wg['astral']['s'][0]['n'] && '' !== $wg['astral']['i'], 'Astral (Austritt über eine eingetragene Astralreise): ' . json_encode( $ok( $wg['astral'] ) ) );
 $w2 = mxnn_wege_aus( array( 'serie' => 10, 'n28' => 28, 'er' => 40, 'tz' => 4, 'rct' => 9, 'ia' => 8, 'tt' => 14, 'tzt' => 5, 'prae' => 5, 'klar' => 3, 'as' => 7, 'au' => 9, 'astral' => 5, 'aw' => 5, 'ad' => 14, 'hw' => 10, 'hd' => 28, 'p' => array( 'hypno' => 4, 'a_klang' => 1, 'a_paralyse' => 1, 'a_schwere' => 1 ) ) );
 pruefe( array( 1, 1, 1, 1, 0, 1, 1, 1 ) === $ok( $w2['erinnern'] ), 'Erinnern: 10 Tage in Folge und jede Nacht gezählt, 15 noch nicht: ' . json_encode( $ok( $w2['erinnern'] ) ) );
-pruefe( array( 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0 ) === $ok( $w2['klar'] ), 'Klartraum: Technik-Nächte, Zeichen im Traum, präluzid und Klarträume: ' . json_encode( $ok( $w2['klar'] ) ) );
+pruefe( array( 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0 ) === $ok( $w2['klar'] ), 'Klartraum: Technik-Nächte, Zeichen im Traum, präluzid und Klarträume: ' . json_encode( $ok( $w2['klar'] ) ) );
 pruefe( array( 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0 ) === $ok( $w2['astral'] ), 'Astral: in Folge, 5 mal wahrgenommen, jeden zweiten Tag, 5 Astralreisen, noch nicht täglich: ' . json_encode( $ok( $w2['astral'] ) ) );
 pruefe( array( 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1 ) === $ok( $w2['hypno'] ), 'Hypnagog: wahrgenommen 1/5/10, jeden zweiten Tag und täglich: ' . json_encode( $ok( $w2['hypno'] ) ) );
 $leer = mxnn_wege_aus( array() ); pruefe( 0 === $leer['klar']['dran'] && array( 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ) === $ok( $leer['hypno'] ), 'Wege ohne Daten' );
@@ -148,5 +148,6 @@ pruefe( false !== strpos( $js, 'soon?"Bald verfügbar":"Frage dein Traumjournal"
 pruefe( false !== strpos( $js, 'bd.appendChild(el("p","mxnn-lb","Überschrift (freiwillig)"));bd.appendChild(ti);' ) && false === strpos( $js, 'mw.appendChild(ti)' ) && false !== strpos( $js, 'if(!neu||ti.value.trim())p.titel=ti.value.trim();' ), 'Überschrift steht sichtbar im Traum-Formular und wird immer mitgeschickt' );
 $mr = file_get_contents( __DIR__ . '/../modules/105-morgenrunde.php' );
 pruefe( false !== strpos( $mr, 'function mxmr_titel_setzen' ) && false !== strpos( $mr, 'Überschrift (freiwillig)' ) && false !== strpos( $mr, "'titel' => \$ti" ) && false !== strpos( $mr, 'titel:tt2' ), 'Morgenrunde: Überschrift beim Traum eintragen und speichern' );
+$wi = mxnn_wege_aus( array( 'ia' => 7, 'iwt' => 3 ) ); pruefe( $wi['klar']['s'][2]['ok'] && $wi['klar']['s'][3]['ok'] && 'Intention wiederholt' === $wi['klar']['s'][3]['t'], 'Stufe Intention 3 Tage 10 Mal wiederholt: ' . json_encode( $wi['klar']['s'][3] ) );
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Nachtlabor neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );
