@@ -199,11 +199,13 @@ function mxcs_daten() {
 	) );
 
 	// 7. Buddy
+	if ( function_exists( 'mxbd_sichtbar' ) && mxbd_sichtbar() ) {
 	$paare = (int) floor( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxbd_partner' AND meta_value<>'' AND meta_value<>'0'" ) / 2 );
 	$such = mxcs_ids( "SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key='mxbd_opt' AND meta_value<>'' AND meta_value<>'0'" );
 	$B['Buddy'][] = array( 'Buddy-Paare (aktuell, Anzahl Paare)', null, null, $paare, null, null, null, null, null, null );
 	$add( 'Buddy', 'suchen gerade einen Buddy', array( array(), array(), $such, false ), false );
 	if ( function_exists( 'mxbd_t' ) ) { $add( 'Buddy', 'Buddy-Nachricht oder Knopf geschickt', mxcs_tab( mxbd_t(), 'erstellt', '' ) ); }
+	}
 
 	// 8. KI-Analyse und Nutzung
 	$k7 = array(); $k30 = array(); $ka = array();

@@ -14,6 +14,8 @@ function mxbd_modus() {
 	$m = get_option( 'mxbd_modus', 'aus' );
 	return in_array( $m, array( 'aus', 'knoepfe', 'nachrichten' ), true ) ? $m : 'aus';
 }
+// Buddy ist zurzeit überall ausgeblendet (Funktion bleibt erhalten); mit add_filter( 'mxbd_sichtbar', '__return_true' ) wieder einschalten
+function mxbd_sichtbar() { return (bool) apply_filters( 'mxbd_sichtbar', false ); }
 function mxbd_t() { global $wpdb; return $wpdb->prefix . 'mxbd_nachricht'; }
 function mxbd_knoepfe() {
 	return array(
@@ -309,7 +311,7 @@ function mxbd_html( $uid ) {
 	return $h;
 }
 add_filter( 'mxco_tabs', function ( $t ) {
-	if ( ! is_user_logged_in() ) { return $t; } // Buddy-Kachel ist immer sichtbar
+	if ( ! is_user_logged_in() || ! mxbd_sichtbar() ) { return $t; } // Buddy-Kachel zurzeit ausgeblendet
 	$n = 'aus' === mxbd_modus() ? 0 : mxbd_ungelesen( get_current_user_id() );
 	$t['buddy'] = array( 'Buddy' . ( $n ? ' (' . $n . ')' : '' ), mxco_url( array( 'ansicht' => 'buddy' ) ) );
 	return $t;
