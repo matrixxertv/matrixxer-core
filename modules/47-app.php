@@ -456,7 +456,7 @@ function mxa_start_neu( $uid ) {
 	// Beobachter, Nachtlabor und Logbuch wohnen jetzt im Labor; Ruhepol und Mentor Portal sind Planeten im Orbit
 	$it = array_values( array_filter( $it, function ( $x ) { return false === strpos( $x['u'], 'ansicht=beobachter' ) && false === strpos( $x['u'], 'ansicht=nachtlabor' ) && false === strpos( $x['u'], 'ansicht=privat' ) && false === strpos( $x['u'], 'ansicht=uebung' ) && 'Ruhepol' !== $x['l']; } ) );
 	// Das Labor ist in der Übersicht in drei eigene Planeten aufgeteilt. Ruhepol und Mentor Portal stehen in der Leiste (Desktop rechts, Handy unten) und fehlen hier.
-	foreach ( array( array( 'beobachter', 'Beobachter', '🎭' ), array( 'nachtlabor', 'Nachtlabor', '🌙' ), array( 'privat', 'Logbuch', '📓' ) ) as $lb ) {
+	foreach ( array( array( 'beobachter', 'Selbsterkenntnis', '🪞' ), array( 'nachtlabor', 'Nachtlabor', '🌙' ), array( 'privat', 'Logbuch', '📓' ) ) as $lb ) {
 		$st = (string) mxa_kachel_status( $lb[0] );
 		$it[] = array( 'u' => mxco_url( array( 'ansicht' => $lb[0] ) ), 'l' => $lb[1], 'i' => $lb[2], 'ok' => '' !== $st && 0 === strpos( $st, '✅' ) && false === strpos( $st, 'offen' ) && false === strpos( $st, 'fehlt' ), 'b' => '', 'k' => $lb[0] );
 	}

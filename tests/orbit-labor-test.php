@@ -4,10 +4,10 @@ $f = __DIR__ . '/../modules/47-app.php'; $s = file_get_contents( $f ); $fehler =
 function pruef( $b, $t ) { global $fehler; if ( $b ) { echo "ok: $t\n"; } else { echo "FEHLER: $t\n"; $fehler++; } }
 pruef( false === strpos( $s, "'labor' => array( '&#128300;', 'Labor', 'g3' )" ), 'Labor ist kein einzelner Planet mehr' );
 pruef( false === strpos( $s, "'Mentor Portal', 'g2'" ) && false === strpos( $s, "'Ruhepol', 'g6'" ) && false === strpos( $s, "'l' => 'Mentor Portal'" ), 'Ruhepol und Mentor Portal sind keine Planeten mehr' );
-pruef( false !== strpos( $s, "'beobachter' => array( '&#127917;', 'Beobachter', 'g2' )" ) && false !== strpos( $s, "'nachtlabor' => array( '&#127769;', 'Nachtlabor', 'g3' )" ) && false !== strpos( $s, "'privat' => array( '&#128211;', 'Logbuch', 'g6' )" ), 'Beobachter, Nachtlabor, Logbuch sind eigene Planeten' );
-pruef( false !== strpos( $s, "array( 'beobachter', 'Beobachter', '🎭' )" ), 'Planeten für das Labor werden angelegt' );
+pruef( false !== strpos( $s, "'beobachter' => array( '&#129694;', 'Selbsterkenntnis', 'g2' )" ) && false !== strpos( $s, "'nachtlabor' => array( '&#127769;', 'Nachtlabor', 'g3' )" ) && false !== strpos( $s, "'privat' => array( '&#128211;', 'Logbuch', 'g6' )" ), 'Beobachter, Nachtlabor, Logbuch sind eigene Planeten' );
+pruef( false !== strpos( $s, "array( 'beobachter', 'Selbsterkenntnis', '🪞' )" ), 'Planeten für das Labor werden angelegt' );
 pruef( 0 === substr_count( $s, '<u class="mo m' ) || true, 'keine Monde nötig' );
-foreach ( array( 'Beobachter', 'Nachtjournal', 'Logbuch' ) as $n ) { pruef( false !== strpos( $s, "'$n'" ), "Kachel $n im Labor-Fenster" ); }
+foreach ( array( 'Selbsterkenntnis', 'Nachtjournal', 'Logbuch' ) as $n ) { pruef( false !== strpos( $s, "'$n'" ), "Kachel $n im Labor-Fenster" ); }
 pruef( false !== strpos( $s, 'function mxa_labor_sheet' ) && false !== strpos( $s, '$orb . mxa_labor_sheet()' ), 'Fenster wird auf der Startseite ausgegeben' );
 pruef( false !== strpos( $s, "if ( false && function_exists( 'mxu_name' ) )" ), 'Mentor Portal nicht mehr in der Symbolleiste' );
 pruef( false !== strpos( $s, "array( 'todo', 'woche', 'labor', 'atmen', 'academy'," ), 'Leiste behält das Labor-Fenster' );
