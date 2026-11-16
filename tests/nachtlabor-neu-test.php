@@ -58,11 +58,11 @@ $a = mxnn_atlas_aus( array(
 	$t( '', 'bild:~Einhorn', array() ),
 ), $liste );
 pruefe( $a['zeichen'] === array( array( 'Wasser', 1 ), array( 'Altes Haus', 1 ), array( 'Fliegen', 1 ) ), 'Atlas Zeichen: ' . json_encode( $a['zeichen'], JSON_UNESCAPED_UNICODE ) );
-pruefe( $a['orte'][0] === array( 'Altes Haus', 2 ) && in_array( array( 'meer', 1 ), $a['orte'], true ) && in_array( array( 'Keller', 1 ), $a['orte'], true ) && 3 === count( $a['orte'] ), 'Atlas Orte: ' . json_encode( $a['orte'], JSON_UNESCAPED_UNICODE ) );
+pruefe( in_array( array( 'Altes Haus', 2 ), $a['orte'], true ) && in_array( array( 'Haus', 2 ), $a['orte'], true ) && in_array( array( 'meer', 1 ), $a['orte'], true ) && in_array( array( 'Keller', 1 ), $a['orte'], true ) && 4 === count( $a['orte'] ), 'Atlas Orte: ' . json_encode( $a['orte'], JSON_UNESCAPED_UNICODE ) );
 pruefe( $a['personen'] === array( array( 'Oma', 2 ), array( 'Thomas', 1 ) ), 'Atlas Personen: ' . json_encode( $a['personen'], JSON_UNESCAPED_UNICODE ) );
-pruefe( $a['gefuehle'] === array( array( 'Ruhe', 2 ), array( 'Freude', 1 ) ) && $a['bilder'] === array( array( 'Wasser', 2 ) ) && 4 === $a['n'], 'Atlas Gefühle/Bilder: ' . json_encode( array( $a['gefuehle'], $a['bilder'] ), JSON_UNESCAPED_UNICODE ) );
+pruefe( array( array( 'Ruhe', 2 ), array( 'Freude', 1 ) ) === $a['gefuehle'] && in_array( array( 'Wasser', 2 ), $a['bilder'], true ) && 4 === $a['n'], 'Atlas Gefühle/Bilder: ' . json_encode( array( $a['gefuehle'], $a['bilder'] ), JSON_UNESCAPED_UNICODE ) );
 $viel = array(); for ( $i = 0; $i < 12; $i++ ) { $viel[] = $t( '', '', array( 'orte' => 'Ort' . $i ) ); } pruefe( 8 === count( mxnn_atlas_aus( $viel, array() )['orte'] ), 'Atlas: höchstens 8 je Gruppe' );
-pruefe( mxnn_atlas_aus( array(), $liste ) === array( 'zeichen' => array(), 'orte' => array(), 'personen' => array(), 'gefuehle' => array(), 'bilder' => array(), 'n' => 0 ), 'Atlas leer' );
+pruefe( mxnn_atlas_aus( array(), $liste ) === array( 'zeichen' => array(), 'orte' => array(), 'personen' => array(), 'gefuehle' => array(), 'bilder' => array(), 'n' => 0, 'vor' => array() ), 'Atlas leer' );
 
 // Anzeige
 pruefe( '✨' === mxnn_bild( 'klar' ) && '🌙' === mxnn_bild( 'traum' ) && '☀️' === mxnn_bild( 'traum', 'mittag' ) && '🌀' === mxnn_bild( 'hypno_s' ) && '💤' === mxnn_bild( 'nichts' ), 'Bild je Art' );

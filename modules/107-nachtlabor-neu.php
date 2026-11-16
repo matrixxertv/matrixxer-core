@@ -179,23 +179,70 @@ function mxnn_band_aus( $rows, $heute ) {
 		$o[] = array( 'l' => gmdate( 'j.n.', strtotime( $d . ' 12:00:00 UTC' ) ), 's' => $m[ $d ] ?? '', 'c' => $c, 'k' => $k, 'kl' => (int) ( $x['kl'] ?? 0 ), 'a' => (int) ( $x['a'] ?? 0 ), 'y' => (int) ( $x['y'] ?? 0 ) ); }
 	return $o;
 }
+// Der Atlas liest auch den Text der Träume (zum Beispiel importierte): Orte, Personen, Gefühle und Bilder werden an Wortstämmen erkannt. Ein „$“ am Ende heißt: genau dieses Wort.
+function mxnn_wortlisten() {
+	return array(
+		'orte' => array( 'Haus' => 'haus|häuser', 'Wohnung' => 'wohnung', 'Zimmer' => 'zimmer', 'Keller' => 'keller', 'Garten' => 'garten|gärten', 'Schule' => 'schule', 'Büro' => 'büro', 'Stadt' => 'stadt|städte', 'Dorf' => 'dorf', 'Strand' => 'strand', 'Meer' => 'meer', 'See' => 'see$|seen$', 'Fluss' => 'fluss|flüsse', 'Wald' => 'wald|wälder', 'Berg' => 'berg', 'Brücke' => 'brücke', 'Kirche' => 'kirche', 'Krankenhaus' => 'krankenhaus', 'Hotel' => 'hotel', 'Flughafen' => 'flughafen', 'Bahnhof' => 'bahnhof', 'Straße' => 'straße|strasse', 'Auto' => 'auto', 'Zug' => 'zug$|züge$|zuges$', 'Schiff' => 'schiff', 'Flugzeug' => 'flugzeug', 'Schloss' => 'schloss', 'Höhle' => 'höhle', 'Wüste' => 'wüste', 'Insel' => 'insel', 'Treppe' => 'treppe', 'Aufzug' => 'aufzug|fahrstuhl' ),
+		'personen' => array( 'Mutter' => 'mutter|mama|mutti', 'Vater' => 'vater|papa|vati', 'Oma' => 'oma$|omas$|großmutter|grossmutter', 'Opa' => 'opa$|opas$|großvater|grossvater', 'Bruder' => 'bruder|brüder', 'Schwester' => 'schwester', 'Kind' => 'kind$|kinder', 'Baby' => 'baby|babys', 'Tochter' => 'tochter', 'Sohn' => 'sohn$|söhne$', 'Mann' => 'mann$|männer$', 'Frau' => 'frau$|frauen$', 'Freund' => 'freund', 'Partner' => 'partner', 'Chef' => 'chef', 'Lehrer' => 'lehrer', 'Nachbar' => 'nachbar', 'Tante' => 'tante', 'Onkel' => 'onkel', 'Fremder' => 'fremde$|fremder$|fremden$' ),
+		'gefuehl' => array( 'ruhe' => 'ruhe|ruhig|friedlich|gelassen', 'freude' => 'freude|froh|glücklich', 'liebe' => 'liebe$|lieben$|liebevoll|geliebt', 'staunen' => 'staun', 'freiheit' => 'freiheit|frei$', 'angst' => 'angst|ängst|furcht|panik|bedroh', 'trauer' => 'trauer|traurig|weinen|weinte', 'verwirrung' => 'verwirr' ),
+		'bild' => array( 'fliegen' => 'flieg|flog|flug$|schweb', 'wasser' => 'wasser|welle|ozean|regen$', 'licht' => 'licht|leucht|strahl', 'verstorbene' => 'verstorben|gestorben|tote$|toten$', 'tiere' => 'hund|katze|pferd|vogel|vögel|schlange|spinne|wolf|bär$|tier', 'raeume' => 'haus|häuser|zimmer|raum|räume|wohnung|keller', 'natur' => 'wald|baum|bäume|blume|berg|wiese|feld$', 'fallen' => 'fiel|fall$|fallen$|stürz|abstürz', 'weltall' => 'stern|weltall|planet|mond$|universum|galaxi', 'symbole' => 'symbol|muster|zahl$|zahlen$' ),
+	);
+}
+function mxnn_wort_trifft( $text, $muster, $lang ) {
+	foreach ( explode( '|', $muster ) as $m ) {
+		$ex = '$' === substr( $m, -1 ); $m = $ex ? substr( $m, 0, -1 ) : $m;
+		if ( preg_match( '/(?<!\p{L})' . preg_quote( $m, '/' ) . ( $ex ? '' : '\p{L}{0,' . (int) $lang . '}' ) . '(?!\p{L})/u', $text ) ) { return true; }
+	}
+	return false;
+}
+// Was im Text eines Traums vorkommt: Orte und Personen (Namen), Gefühle und Bilder (Schlüssel wie bei den Schlagworten)
+function mxnn_finde( $text ) {
+	$t = mxnn_klein( $text ); $o = array( 'orte' => array(), 'personen' => array(), 'gefuehl' => array(), 'bild' => array() ); if ( '' === $t ) { return $o; }
+	foreach ( mxnn_wortlisten() as $k => $l ) { foreach ( $l as $n => $m ) { if ( mxnn_wort_trifft( $t, $m, in_array( $k, array( 'orte', 'personen' ), true ) ? 3 : 5 ) ) { $o[ $k ][] = (string) $n; } } }
+	return $o;
+}
 function mxnn_atlas_aus( $rows, $zn ) {
 	$kat = mxtr_kat(); $z = array(); $f = array( 'orte' => array(), 'personen' => array() ); $nm = array(); $gf = array(); $bi = array();
 	foreach ( (array) $rows as $r ) {
-		$e = mxnn_ein( $r->eindruck ); $heu = mxnn_klein( $r->text . ' ' . ( $e['zeichen'] ?? '' ) . ' ' . ( $e['bilder'] ?? '' ) );
+		$e = mxnn_ein( $r->eindruck ); $heu = mxnn_klein( $r->text . ' ' . ( $e['zeichen'] ?? '' ) . ' ' . ( $e['bilder'] ?? '' ) ); $fd = mxnn_finde( (string) $r->text );
 		foreach ( (array) $zn as $n ) { $k = mxnn_klein( $n ); if ( '' !== $k && false !== mb_strpos( $heu, $k ) ) { $z[ (string) $n ] = ( $z[ (string) $n ] ?? 0 ) + 1; } }
 		foreach ( array( 'orte', 'personen' ) as $feld ) {
 			$da = array();
-			foreach ( mxnn_teile( $e[ $feld ] ?? '' ) as $t ) { $k = mxnn_klein( $t ); if ( isset( $da[ $k ] ) ) { continue; } $da[ $k ] = 1; $f[ $feld ][ $k ] = ( $f[ $feld ][ $k ] ?? 0 ) + 1; if ( ! isset( $nm[ $k ] ) ) { $nm[ $k ] = $t; } }
+			foreach ( array_merge( mxnn_teile( $e[ $feld ] ?? '' ), $fd[ $feld ] ) as $t ) { $k = mxnn_klein( $t ); if ( isset( $da[ $k ] ) ) { continue; } $da[ $k ] = 1; $f[ $feld ][ $k ] = ( $f[ $feld ][ $k ] ?? 0 ) + 1; if ( ! isset( $nm[ $k ] ) ) { $nm[ $k ] = $t; } }
 		}
-		foreach ( mxnn_tags_lesen( $r->tags ) as $k => $l ) { foreach ( $l as $v ) { if ( ! isset( $kat[ $k ][1][ $v ] ) ) { continue; } $n = $kat[ $k ][1][ $v ]; if ( 'gefuehl' === $k ) { $gf[ $n ] = ( $gf[ $n ] ?? 0 ) + 1; } else { $bi[ $n ] = ( $bi[ $n ] ?? 0 ) + 1; } } }
+		foreach ( mxnn_tags_lesen( $r->tags ) as $k => $l ) { foreach ( array_unique( array_merge( $l, $fd[ $k ] ) ) as $v ) { if ( ! isset( $kat[ $k ][1][ $v ] ) ) { continue; } $n = $kat[ $k ][1][ $v ]; if ( 'gefuehl' === $k ) { $gf[ $n ] = ( $gf[ $n ] ?? 0 ) + 1; } else { $bi[ $n ] = ( $bi[ $n ] ?? 0 ) + 1; } } }
 	}
 	$top = function ( $a, $namen = null ) { arsort( $a ); $o = array(); foreach ( array_slice( $a, 0, 8, true ) as $k => $n ) { $o[] = array( (string) ( $namen ? ( $namen[ $k ] ?? $k ) : $k ), (int) $n ); } return $o; };
-	return array( 'zeichen' => $top( $z ), 'orte' => $top( $f['orte'], $nm ), 'personen' => $top( $f['personen'], $nm ), 'gefuehle' => $top( $gf ), 'bilder' => $top( $bi ), 'n' => count( (array) $rows ) );
+	$vor = array(); $zk = array_map( 'mxnn_klein', array_map( 'strval', (array) $zn ) );
+	foreach ( array( $top( $f['orte'], $nm ), $top( $f['personen'], $nm ), $top( $bi ) ) as $l ) { foreach ( $l as $x ) { if ( $x[1] >= 3 && ! in_array( mxnn_klein( $x[0] ), $zk, true ) && mb_strlen( $x[0] ) <= 30 && false === strpos( $x[0], ' ' ) ) { $vor[ mxnn_klein( $x[0] ) ] = $x; } } }
+	uasort( $vor, function ( $a, $b ) { return $b[1] <=> $a[1]; });
+	return array( 'zeichen' => $top( $z ), 'orte' => $top( $f['orte'], $nm ), 'personen' => $top( $f['personen'], $nm ), 'gefuehle' => $top( $gf ), 'bilder' => $top( $bi ), 'n' => count( (array) $rows ), 'vor' => array_slice( array_values( $vor ), 0, 3 ) );
 }
 function mxnn_atlas( $uid ) {
 	global $wpdb; $rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT text, tags, eindruck FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND art<>'nichts' ORDER BY id DESC LIMIT 1500", $uid ) );
 	return mxnn_atlas_aus( $rows, function_exists( 'mxtr_zeichen_namen' ) ? mxtr_zeichen_namen( $uid ) : array() );
+}
+// Einmalig: alle Träume (auch importierte) durchsuchen und Gefundenes bei den Träumen ergänzen. Was schon eingetragen ist, bleibt; es kommt nur dazu.
+function mxnn_atlas_nachtragen( $uid ) {
+	global $wpdb; $t = mxtr_t( 'seq' ); $zn = function_exists( 'mxtr_zeichen_namen' ) ? array_values( (array) mxtr_zeichen_namen( $uid ) ) : array(); $kat = mxtr_kat(); $geaendert = 0; $tage = array();
+	if ( function_exists( 'set_time_limit' ) ) { @set_time_limit( 120 ); }
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, tag, text, tags, eindruck FROM $t WHERE user_id=%d AND art<>'nichts' ORDER BY id DESC LIMIT 3000", $uid ) ) as $r ) {
+		$fd = mxnn_finde( (string) $r->text ); $e = mxnn_ein( $r->eindruck ); $e0 = $e; $d = array(); $heu = mxnn_klein( $r->text );
+		foreach ( array( 'orte', 'personen' ) as $k ) {
+			$alt = mxnn_teile( $e[ $k ] ?? '' ); $kl = array_map( 'mxnn_klein', $alt );
+			foreach ( $fd[ $k ] as $n ) { if ( ! in_array( mxnn_klein( $n ), $kl, true ) ) { $alt[] = $n; $kl[] = mxnn_klein( $n ); } }
+			$neu = mb_substr( implode( ', ', $alt ), 0, 300 ); if ( $neu !== (string) ( $e[ $k ] ?? '' ) && '' !== $neu ) { $e[ $k ] = $neu; }
+		}
+		$fz = array(); foreach ( $zn as $n ) { $k2 = mxnn_klein( $n ); if ( '' !== $k2 && false !== mb_strpos( $heu, $k2 ) ) { $fz[] = $n; } }
+		if ( $fz ) { $zm = mxnn_zeichen_mix( $e['zeichen'] ?? '', array_merge( mxnn_zeichen_teile( $e['zeichen'] ?? '' ), $fz ), $zn ); if ( '' !== $zm ) { $e['zeichen'] = $zm; } }
+		if ( $e !== $e0 ) { $d['eindruck'] = wp_json_encode( $e, JSON_UNESCAPED_UNICODE ); }
+		$tg = mxnn_tags_lesen( $r->tags ); $tn = mxnn_tags_mix( $r->tags, array_values( array_unique( array_merge( $tg['gefuehl'], $fd['gefuehl'] ) ) ), array_values( array_unique( array_merge( $tg['bild'], $fd['bild'] ) ) ) );
+		if ( $tn !== (string) $r->tags ) { $d['tags'] = $tn; }
+		if ( $d ) { $wpdb->update( $t, $d, array( 'id' => (int) $r->id ) ); $geaendert++; $tage[ (string) $r->tag ] = 1; }
+	}
+	foreach ( array_keys( $tage ) as $tg ) { mxtr_seq_sync( $uid, $tg ); }
+	update_user_meta( $uid, 'mxnn_atlas_nach', array( 't' => time(), 'n' => $geaendert ) );
+	return $geaendert;
 }
 function mxnn_wirk( $uid ) { $w = get_user_meta( $uid, 'mxnn_w', true ); return is_array( $w ) ? $w : array(); }
 // Welche Intention wirkt: nach Art (aus den Einträgen am Morgen danach) und nach eigener Einschätzung
@@ -545,6 +592,7 @@ add_action( 'wp_ajax_mxnn', function () {
 	global $wpdb; $o = sanitize_key( wp_unslash( $_POST['o'] ?? '' ) ); $r = array(); $tag = mxnn_tag();
 	if ( 'liste' === $o ) { wp_send_json_success( mxnn_liste( $uid ) + ( ! empty( $_POST['atl'] ) ? array( 'atl' => mxnn_atlas( $uid ) ) : array() ) ); }
 	if ( 'atlas' === $o ) { wp_send_json_success( array( 'atl' => mxnn_atlas( $uid ) ) ); }
+	if ( 'atlasnach' === $o ) { $n = mxnn_atlas_nachtragen( $uid ); wp_send_json_success( array( 'atl' => mxnn_atlas( $uid ), 'nach' => $n ) ); }
 	if ( 'weg' === $o ) { wp_send_json_success( array( 'weg' => mxnn_weg( $uid ) ) + ( mxnn_heute2_ok() ? array( 'atl' => mxnn_atlas( $uid ) ) : array() ) ); } // neue Ansicht: der Traumatlas steht in Mein Weg
 	if ( 'hyp' === $o ) { $hy = function_exists( 'mxnl_entspannen_html' ) ? (string) mxnl_entspannen_html() : ''; if ( '' === $hy ) { wp_send_json_error( 'Die Hypnose lässt sich gerade nicht laden.' ); } wp_send_json_success( array( 'html' => $hy ) ); }
 	if ( 'tget' === $o ) { $t = mxnn_voll( $uid, (int) ( $_POST['id'] ?? 0 ) ); if ( ! $t ) { wp_send_json_error( 'Der Traum wurde nicht gefunden.' ); } wp_send_json_success( array( 't' => $t ) ); }
@@ -602,7 +650,7 @@ function mxnn_html() {
 	$cfg = array( 'n' => wp_create_nonce( 'mxnn' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'h' => mxnn_heute( $uid ), 'arten' => $arten,
 		'vt' => $paare( function_exists( 'mxtr_vtypen' ) ? mxtr_vtypen() : array() ), 'sae' => mxnn_saetze(), 'zul' => function_exists( 'mxmr_intention_zuletzt' ) ? mxmr_intention_zuletzt( $uid ) : array(),
 		'gf' => $paare( $kat['gefuehl'][1] ?? array() ), 'bi' => $paare( $kat['bild'][1] ?? array() ), 'tz' => function_exists( 'mxtr_zeichen_namen' ) ? array_values( mxtr_zeichen_namen( $uid ) ) : array(), 'plan' => $plan, 'asp' => mxnn_aspekte( $uid ),
-		'iwz' => function_exists( 'mxmr_iw_ziel' ) ? (int) mxmr_iw_ziel() : 10, 'mehr' => $mehr, 'deu' => $deu ? 1 : 0, 'hyp' => array( $ent( 'abend' ), $ent( 'tag' ) ), 'tab' => sanitize_key( wp_unslash( $_GET['nn'] ?? '' ) ) );
+		'atn' => is_array( get_user_meta( $uid, 'mxnn_atlas_nach', true ) ) ? 1 : 0, 'iwz' => function_exists( 'mxmr_iw_ziel' ) ? (int) mxmr_iw_ziel() : 10, 'mehr' => $mehr, 'deu' => $deu ? 1 : 0, 'hyp' => array( $ent( 'abend' ), $ent( 'tag' ) ), 'tab' => sanitize_key( wp_unslash( $_GET['nn'] ?? '' ) ) );
 	if ( mxnn_heute2_ok() ) { $fk = array(); foreach ( mxnn_fokusse() as $k => $x ) { $fk[] = array( $k, $x[0], $x[1], $x[2], $x[3] ); } $cfg += array( 'v2' => 1, 'fk' => $fk, 'te' => mxnn_techniken(), 'tac' => mxnn_tech_links() ) + mxnn_form_cfg( $uid ); }
 	return mxnn_css() . '<div class="mxnn" id="mxnn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '"><div class="mxnn-kopf"><h2>🌙 Nachtlabor</h2></div>'
 		. '<div class="mxnn-tabs" role="tablist"><button type="button" class="on" data-t="nacht">' . ( mxnn_heute2_ok() ? 'Nachtlabor' : 'Heute Nacht' ) . '</button><button type="button" data-t="traeume">' . ( mxnn_heute2_ok() ? 'Träume &amp; Deutung' : 'Meine Träume' ) . '</button>' . ( mxnn_heute2_ok() ? '' : '<button type="button" data-t="weg">Mein Weg</button>' ) . '</div>'
@@ -1249,8 +1297,11 @@ function mxnn_js() {
   var ak=neu("#e0709a","mxnn-p6");kopf(ak,"🗺️ Traumatlas: Was kehrt wieder?",ATL&&ATL.n?ATL.n+(ATL.n===1?" Traum":" Träume"):"");wr.appendChild(ak);
   if(!ATL){if(ATLF)ak.appendChild(el("p","mxnn-je","Der Atlas lässt sich gerade nicht laden."));else{ak.appendChild(el("p","mxnn-lade","Lädt …"));post({o:"atlas"},function(er){if(er)ATLF=true;if(tab==="weg"||(MG&&tab==="nacht"))zeichne()})}}
   else{var agr=[["Traumzeichen","zeichen"],["Orte","orte"],["Personen","personen"],["Gefühle","gefuehle"],["Bilder","bilder"]].filter(function(a){return (ATL[a[1]]||[]).length>0});
-   if(!agr.length)ak.appendChild(el("p","mxnn-info","Dein Atlas füllt sich, sobald du bei einem Traum Traumzeichen, Orte, Personen oder Gefühle antippst."));
-   else{ak.appendChild(el("p","mxnn-info","Tippe etwas an, dann siehst du alle Träume dazu."));var ag2=el("div","mxnn-atg");agr.forEach(function(a){var q0=el("div","");q0.appendChild(el("p","mxnn-lb3",a[0]));var ch=el("div","mxnn-ch");ATL[a[1]].forEach(function(q){var cb=btn("mxnn-chip",q[0]);cb.appendChild(el("small","",q[1]+"×"));cb.onclick=function(){L.q=q[0];L.da=false;L.sel=0;geh("traeume")};ch.appendChild(cb)});q0.appendChild(ch);ag2.appendChild(q0)});ak.appendChild(ag2)}}
+   if(!agr.length)ak.appendChild(el("p","mxnn-info",ATL.n<5?"Der Atlas liest deine Traumtexte und zeigt, was wiederkehrt. Ab 5 Träumen füllt er sich (bisher "+ATL.n+").":"In deinen Traumtexten kehrt bisher nichts Auffälliges wieder."));
+   else{ak.appendChild(el("p","mxnn-info","Tippe etwas an, dann siehst du alle Träume dazu."));var ag2=el("div","mxnn-atg");agr.forEach(function(a){var q0=el("div","");q0.appendChild(el("p","mxnn-lb3",a[0]));var ch=el("div","mxnn-ch");ATL[a[1]].forEach(function(q){var cb=btn("mxnn-chip",q[0]);cb.appendChild(el("small","",q[1]+"×"));cb.onclick=function(){L.q=q[0];L.da=false;L.sel=0;geh("traeume")};ch.appendChild(cb)});q0.appendChild(ch);ag2.appendChild(q0)});ak.appendChild(ag2)}
+   (function(){(ATL.vor||[]).forEach(function(v){var z=el("div","mxnn-bx"),ab=btn("mxnn-gh","Als Traumzeichen");z.style.marginTop="10px";z.appendChild(el("p","mxnn-info","„"+v[0]+"“ kehrt in "+v[1]+" Träumen wieder."));ab.style.width="100%";ab.onclick=function(){ab.disabled=true;post({o:"zneu",name:v[0]},function(er){ab.disabled=false;if(er){toast(er,1);return}zeichne()})};z.appendChild(ab);ak.appendChild(z)});
+    if(ATL.n>0&&!C.atn){var nb=el("div","mxnn-bx"),nk=btn("mxnn-pr","🔎 Alle Träume einmalig durchsuchen und nachtragen");nb.style.marginTop="10px";nb.appendChild(el("p","mxnn-info","Auch importierte Träume. Was in den Texten gefunden wird (Orte, Personen, Gefühle, Bilder, deine Traumzeichen), kommt bei den Träumen dazu. Was schon eingetragen ist, bleibt."));nk.style.width="100%";nk.onclick=function(){nk.disabled=true;nk.textContent="Durchsucht …";post({o:"atlasnach"},function(er,d){if(er){nk.disabled=false;nk.textContent="🔎 Alle Träume einmalig durchsuchen und nachtragen";toast(er,1);return}C.atn=1;toast("In "+(d&&d.nach||0)+(d&&d.nach===1?" Traum":" Träumen")+" nachgetragen.");zeichne()})};nb.appendChild(nk);ak.appendChild(nb)}
+    else if(C.atn)ak.appendChild(el("p","mxnn-info","Deine bisherigen Träume sind durchsucht. Neue Träume liest der Atlas automatisch."))})()}
   if(MG){var ovO=function(k){var old=W.querySelector(".mxnn-ov");if(old)old.remove();var o=el("div","mxnn-ov"),c=el("div","mxnn-ovc"),x=btn("mxnn-ovx","✕");x.setAttribute("aria-label","Schließen");var zu=function(){ovK="";o.remove()};x.onclick=zu;o.addEventListener("click",function(e){if(e.target===o)zu()});c.appendChild(x);var km={bk:bk,zk:zk,tk:tk,ik:ik,ak:ak};if(k==="weg"){c.appendChild(lk)}else if(km[k.slice(2)]){var q=el("div","mxnn-wg mxnn-ov1");q.appendChild(km[k.slice(2)]);c.appendChild(q)}o.appendChild(c);W.appendChild(o)};if(ovK)ovO(ovK);return}P.appendChild(wr)};
 
  var zeichne=function(){cc=0;P.innerHTML="";if(tab!=="nacht"){NK="";var on=W.querySelector(".mxnn-ovn");if(on)on.remove()}LB=null;DT=null;ZL=null;P.className="mxnn-pane"+(tab==="weg"&&!C.v2?" mxnn-cols":" mxnn-one");if(tab==="traeume"){if(C.v2)traeume2();else traeume()}else if(tab==="weg"){if(C.v2)weg2();else weg()}else if(C.v2&&H.x){nacht2();weg2()}else nacht()};
