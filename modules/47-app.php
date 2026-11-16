@@ -471,9 +471,9 @@ function mxa_sub_leiste( $uid ) {
 function mxa_labor_sheet() {
 	static $f = false; if ( $f || ! is_user_logged_in() ) { return ''; } $f = true;
 	$kl = array(
+		array( 'privat', '📓', 'Logbuch', 'Tagebuch, Check In, Ernährung, Zyklus', '#ffd36e', '#3a2800', mxco_url( array( 'ansicht' => 'privat' ) ) ),
 		array( 'beobachter', '🪞', 'Selbsterkenntnis', 'Wer ist am Steuer, Trigger, Glaubenssätze', '#ff8fb8', '#3a0a22', mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) ),
 		array( 'nachtlabor', '🌙', 'Nachtjournal', 'Träume, Deutung, Mein Weg', '#8fd0ff', '#06263d', mxco_url( array( 'ansicht' => 'nachtlabor' ) ) ),
-		array( 'privat', '📓', 'Logbuch', 'Tagebuch, Check In, Ernährung, Zyklus', '#ffd36e', '#3a2800', mxco_url( array( 'ansicht' => 'privat' ) ) ),
 	);
 	$h = '<div class="mxl-ov" id="mxl-ov" hidden><div class="mxl-bg" data-zu="1"></div><div class="mxl-sh" role="dialog" aria-modal="true" aria-label="Labor"><button type="button" class="mxl-x" data-zu="1" aria-label="Schließen">&times;</button><h3>🔬 Labor</h3><p>Deine drei Werkzeuge für Bewusstsein und Träume</p>';
 	foreach ( $kl as $k ) {
