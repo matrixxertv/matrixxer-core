@@ -397,16 +397,16 @@ add_action( 'wp_ajax_mxbn', function () {
 // Oberfläche
 // ---------------------------------------------------------------------------
 function mxbn_html( $o = array() ) {
-	$uid = get_current_user_id(); if ( ! $uid ) { return ''; } $slim = ! empty( $o['slim'] );
+	$uid = get_current_user_id(); if ( ! $uid ) { return ''; } $slim = ! empty( $o['slim'] ); $rsonly = ! empty( $o['rsonly'] );
 	list( $top, $rest ) = mxbn_aspekte( $uid ); $sit = array();
 	if ( function_exists( 'mxbo_sit_gruppen' ) ) { foreach ( (array) mxbo_sit_gruppen() as $n => $g ) { $sit[] = array( (string) $n, array_values( (array) ( $g[1] ?? array() ) ) ); } }
 	$cfg = array( 'n' => wp_create_nonce( 'mxbn' ), 'u' => admin_url( 'admin-ajax.php' ), 'j' => mxbn_jetzt( $uid ), 'top' => $top, 'rest' => $rest, 'std' => array_values( (array) mxbo_aspekte() ), 'sit' => $sit,
 		'arten' => mxbn_rs_arten(), 'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(), 'stufen' => mxbn_stufen(), 'stx' => mxbn_stufen_text(), 'lu' => mxbn_luecken(), 'felder' => mxbn_felder(), 'wegf' => mxbn_weg_felder(), 'pf' => (object) mxbn_pf( $uid ), 'bild' => mxbn_bild(), 'bildneu' => get_user_meta( $uid, 'mxbn_bild', true ) ? 0 : 1, 'themen' => function_exists( 'mxbo_glaub_themen' ) ? array_values( (array) mxbo_glaub_themen() ) : array(),
 		'gef' => function_exists( 'mxbo_fuehr_gef' ) ? array_values( (array) mxbo_fuehr_gef() ) : array(), 'sits' => mxbn_situationen(), 'erg' => mxbn_ergebnisse(), 'trigok' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'tzok' => function_exists( 'mxtr_zeichen_aendern' ) ? 1 : 0,
-		'alt' => mxbn_url( array( 'alt' => 1 ) ), 'dd' => function_exists( 'mxdk_ok' ) && mxdk_ok() ? 1 : 0, 'slim' => $slim ? 1 : 0, 'start' => ( ! $slim && isset( $_GET['bn'] ) && in_array( $_GET['bn'], array( 'rs', 'weg' ), true ) ) ? sanitize_key( $_GET['bn'] ) : 'asp' );
-	return mxbn_css() . '<div class="mxbn" id="mxbn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '">' . ( $slim ? '' : '<div class="mxbn-kopf"><h2>🎭 Beobachter</h2><a class="mxbn-buch" href="' . esc_url( mxbn_url( array( 'alt' => 1, 'tab' => 'wissen' ) ) ) . '" aria-label="Wissen">📖</a></div>' )
-		. ( $slim ? '' : '<button type="button" class="mxbn-bildk" id="mxbn-bildk"><span>⭐ Die Aspekte-Übung ist der Grundstein.</span><b>Das große Bild ›</b></button>' )
-		. ( $slim ? '' : '<div class="mxbn-tabs" role="tablist"><button type="button" class="on" data-t="asp">Aspektarbeit</button><button type="button" data-t="rs">Reality Switch</button><button type="button" data-t="weg">Mein Weg</button></div>' )
+		'alt' => mxbn_url( array( 'alt' => 1 ) ), 'dd' => function_exists( 'mxdk_ok' ) && mxdk_ok() ? 1 : 0, 'slim' => $slim ? 1 : 0, 'rsonly' => $rsonly ? 1 : 0, 'start' => ( ! $slim && isset( $_GET['bn'] ) && in_array( $_GET['bn'], array( 'rs', 'weg' ), true ) ) ? sanitize_key( $_GET['bn'] ) : 'asp' );
+	return mxbn_css() . '<div class="mxbn" id="mxbn" data-c="' . esc_attr( wp_json_encode( $cfg ) ) . '">' . ( $rsonly ? '<div class="mxbn-kopf"><h2>🌀 Matrix &amp; Realität</h2></div>' : '' ) . ( $slim || $rsonly ? '' : '<div class="mxbn-kopf"><h2>🎭 Beobachter</h2><a class="mxbn-buch" href="' . esc_url( mxbn_url( array( 'alt' => 1, 'tab' => 'wissen' ) ) ) . '" aria-label="Wissen">📖</a></div>' )
+		. ( $slim || $rsonly ? '' : '<button type="button" class="mxbn-bildk" id="mxbn-bildk"><span>⭐ Die Aspekte-Übung ist der Grundstein.</span><b>Das große Bild ›</b></button>' )
+		. ( $slim || $rsonly ? '' : '<div class="mxbn-tabs" role="tablist"><button type="button" class="on" data-t="asp">Aspektarbeit</button><button type="button" data-t="rs">Reality Switch</button><button type="button" data-t="weg">Mein Weg</button></div>' )
 		. '<div class="mxbn-pane" id="mxbn-pane"></div><p class="mxbn-fuss">🔒 Deine Einträge siehst nur du.</p></div>' . mxbn_js() . ( function_exists( 'mxci_ov_assets' ) ? mxci_ov_assets() : '' );
 }
 // Unterseiten (Wissen, Verlauf …): oben ein Weg zurück
@@ -749,8 +749,8 @@ function mxbn_js() {
   r.appendChild(el("b","","🔀 Reality Switch"));r.appendChild(el("small","",J.rs?J.rs+" heute":"noch keiner"));r.appendChild(el("small","mxbn-hs","+ notieren"));r.onclick=function(){sprung("s")};
   t.appendChild(el("b","","✨ Traumzeichen"));t.appendChild(el("small","",J.tz?J.tz+" heute":"noch keines"));t.appendChild(el("small","mxbn-hs","+ notieren"));t.onclick=function(){sprung("t")};
   g.appendChild(r);g.appendChild(t);P.appendChild(g);
-  var k=karte("Was ist ein Reality Switch?","");k.appendChild(el("p","mxbn-info","Etwas ist plötzlich anders oder passt nicht ins Bild. Notiere es, sobald du es bemerkst."));P.appendChild(k);
-  var wk=karte("Mehr",""),wg=el("div","mxbn-wege"),l=el("a","mxbn-weg","Alle Einträge und Verlauf");l.href=C.alt+"&tab=spruenge";l.appendChild(el("span","","›"));wg.appendChild(l);wk.appendChild(wg);P.appendChild(wk)};
+  var k=karte("Drei Arten, die du unterscheiden lernst","");(C.arten||[]).forEach(function(a){var q=el("p","mxbn-info","");q.appendChild(el("b","",a.n+": "));q.appendChild(document.createTextNode(a.e));k.appendChild(q)});P.appendChild(k);
+  if(!C.rsonly){var wk=karte("Mehr",""),wg=el("div","mxbn-wege"),l=el("a","mxbn-weg","Alle Einträge und Verlauf");l.href=C.alt+"&tab=spruenge";l.appendChild(el("span","","›"));wg.appendChild(l);wk.appendChild(wg);P.appendChild(wk)}};
  // Selbsterkenntnis (schlank): Kacheln, jede öffnet genau eine Karte darunter
  var sel="steuer";
  var slimSeite=function(){
@@ -783,7 +783,7 @@ function mxbn_js() {
  var tl0=W.querySelector(".mxbn-tabs");if(tl0)tl0.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(!b)return;tab=b.getAttribute("data-t");alle(W,".mxbn-tabs button",function(x){x.classList.toggle("on",x===b)});zeichne()});
  W.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[href]"):null;if(a&&(a.getAttribute("href")||"").indexOf("alt=1")>-1){try{sessionStorage.setItem("mxbn_zur",tab)}catch(x){}}});
  try{var zr=sessionStorage.getItem("mxbn_zur");if(zr){sessionStorage.removeItem("mxbn_zur");if(zr==="rad"||zr==="weg"||zr==="rs"){tab=zr==="rad"?"asp":zr;alle(W,".mxbn-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===tab)})}}}catch(x){}
- if(C.slim)tab="asp";else if(C.start==="rs"||C.start==="weg"){tab=C.start;alle(W,".mxbn-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===tab)})}
+ if(C.rsonly)tab="rs";else if(C.slim)tab="asp";else if(C.start==="rs"||C.start==="weg"){tab=C.start;alle(W,".mxbn-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===tab)})}
  var bk=document.getElementById("mxbn-bildk");if(bk)bk.onclick=bild;
  zeichne();
  if(C.bildneu)setTimeout(bild,500); // beim allerersten Besuch öffnet sich das große Bild von selbst
@@ -796,4 +796,11 @@ JS . '</script>';
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( 'selbsterkenntnis' !== $ans || ! function_exists( 'mxbn_ok' ) || ! mxbn_ok() || ! function_exists( 'mxbn_html' ) ) { return $x; }
 	return mxbn_html( array( 'slim' => 1 ) );
+}, 11, 3 );
+
+// Matrix & Realität (BaseCamp, für alle): Reality Switch und Traumzeichen festhalten, die drei Arten unterscheiden lernen.
+// Die Vertiefung (Verlauf, Auswertung, Gespräch) liegt im Mentor Portal (Ego & Aspekte / Matrix & Realität).
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
+	if ( 'matrix' !== $ans || ! function_exists( 'mxbn_ok' ) || ! mxbn_ok() || ! function_exists( 'mxbn_html' ) ) { return $x; }
+	return mxbn_html( array( 'rsonly' => 1 ) );
 }, 11, 3 );
