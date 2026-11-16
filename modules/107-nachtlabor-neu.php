@@ -46,7 +46,7 @@ function mxnn_arten() {
 // Protokoll zum Antippen: was bei einer Astral-Übung oder im Halbschlaf aufgetaucht ist. Im Traum steht es als Text unter „pr“ (z. B. „a_schwere,a_vibration“), die Technik unter „tk“.
 function mxnn_protokoll() {
 	return array(
-		'astral' => array( 'a_schwere' => 'Schwere', 'a_vibration' => 'Wärme, Kribbeln, Vibrationen', 'a_bilder' => 'Bilder und Geräusche', 'a_schweben' => 'Schweben, Körper weit weg', 'a_austritt' => 'Austritt' ),
+		'astral' => array( 'a_schwere' => 'Schwere', 'a_vibration' => 'Wärme, Kribbeln, Vibrationen', 'a_bilder' => 'Bilder', 'a_klang' => 'Geräusche', 'a_paralyse' => 'Schlafparalyse', 'a_schweben' => 'Schweben, Körper weit weg', 'a_austritt' => 'Austritt' ),
 		'hypno' => array( 'h_farben' => 'Farben und Muster', 'h_bilder' => 'Bilder und Szenen', 'h_klang' => 'Klänge und Stimmen', 'h_koerper' => 'Schweben, Fallen, Kribbeln', 'h_traum' => 'Bewusst in den Traum' ),
 	);
 }
@@ -250,18 +250,26 @@ function mxnn_wege_aus( $z ) {
 	$g = function ( $k ) use ( $z ) { return (int) ( $z[ $k ] ?? 0 ); }; $p = function ( $k ) use ( $z ) { return (int) ( $z['p'][ $k ] ?? 0 ); };
 	$st = array(
 		'erinnern' => array( 'Die Traumerinnerung ist das Fundament. Jede Stufe hakt sich von selbst ab, sobald du genug Träume eingetragen hast.', array(
-			array( 'Erster Traum', '1 Traum aufgeschrieben', $g( 'er' ), 1 ), array( 'Sammeln', '5 Träume aufgeschrieben', $g( 'er' ), 5 ), array( 'Dranbleiben', '7 Tage in Folge eingetragen', $g( 'serie' ), 7 ),
-			array( 'Jede zweite Nacht', 'an 14 von 28 Nächten erinnert', $g( 'n28' ), 14 ), array( 'Fast jede Nacht', 'an 21 von 28 Nächten erinnert', $g( 'n28' ), 21 ) ) ),
-		'klar' => array( 'Sieben Stufen auf dem Weg zum Klartraum. Sie haken sich von selbst ab: durch Traumzeichen, Reality Checks, Intention, Technik und deine Einträge.', array(
+			array( 'Erster Traum', '1 Traum aufgeschrieben', $g( 'er' ), 1 ), array( 'Sammeln', '5 Träume aufgeschrieben', $g( 'er' ), 5 ), array( '5 Tage in Folge', 'jeden Tag einen Traum eingetragen', $g( 'serie' ), 5 ),
+			array( '10 Tage in Folge', 'jeden Tag einen Traum eingetragen', $g( 'serie' ), 10 ), array( '15 Tage in Folge', 'jeden Tag einen Traum eingetragen', $g( 'serie' ), 15 ),
+			array( 'Jede zweite Nacht', 'an 14 von 28 Nächten erinnert', $g( 'n28' ), 14 ), array( 'Fast jede Nacht', 'an 21 von 28 Nächten erinnert', $g( 'n28' ), 21 ), array( 'Jede Nacht', 'an 28 von 28 Nächten erinnert', $g( 'n28' ), 28 ) ) ),
+		'klar' => array( 'Der Weg zum Klartraum in kleinen Schritten. Die Stufen haken sich von selbst ab: durch Traumzeichen, Reality Checks, Intention, Technik und deine Einträge.', array(
 			array( 'Meine Traumzeichen kennen', '3 eigene Traumzeichen', $g( 'tz' ), 3 ), array( 'Reality Checks im Alltag', 'an 7 Tagen geübt', $g( 'rct' ), 7 ), array( 'Intention am Abend', 'an 7 Abenden gesetzt', $g( 'ia' ), 7 ),
-			array( 'Bei einer Technik bleiben', '14 Nächte mit derselben Technik', $g( 'tn' ), 14 ), array( 'Kurz davor', '1 präluzider Traum', max( $g( 'prae' ), $g( 'klar' ) ), 1 ),
-			array( 'Erster Klartraum', '1 Klartraum', $g( 'klar' ), 1 ), array( 'Klarträume festigen', '5 Klarträume erlebt', $g( 'klar' ), 5 ) ) ),
+			array( '7 Nächte geübt', 'Klartraum-Technik angewendet', $g( 'tt' ), 7 ), array( 'Zeichen erkannt', '1 Traumzeichen im Traum erkannt', $g( 'tzt' ), 1 ), array( '14 Nächte geübt', 'Klartraum-Technik angewendet', $g( 'tt' ), 14 ),
+			array( 'Kurz davor', '1 präluzider Traum', max( $g( 'prae' ), $g( 'klar' ) ), 1 ), array( 'Erster Klartraum', '1 Klartraum', $g( 'klar' ), 1 ),
+			array( '5 Zeichen erkannt', 'Traumzeichen im Traum erkannt', $g( 'tzt' ), 5 ), array( '28 Nächte geübt', 'Klartraum-Technik angewendet', $g( 'tt' ), 28 ), array( '5 präluzide Träume', 'kurz vor dem Klartraum', $g( 'prae' ), 5 ),
+			array( '3 Klarträume', 'erlebt', $g( 'klar' ), 3 ), array( '10 Zeichen erkannt', 'Traumzeichen im Traum erkannt', $g( 'tzt' ), 10 ), array( '10 präluzide Träume', 'kurz vor dem Klartraum', $g( 'prae' ), 10 ),
+			array( '5 Klarträume', 'erlebt, es festigt sich', $g( 'klar' ), 5 ), array( '10 Klarträume', 'erlebt, du bist sicher darin', $g( 'klar' ), 10 ) ) ),
 		'hypno' => array( 'Der Übergang zwischen Wachen und Schlaf. Tippe bei einem Hypnagog-Eintrag an, was aufgetaucht ist, dann hakt sich die Stufe ab.', array(
-			array( 'Farben und Muster', 'im Halbschlaf gesehen', $p( 'h_farben' ) + $p( 'hs' ), 1 ), array( 'Bilder und Szenen', 'wie kleine Filme', $p( 'h_bilder' ), 1 ), array( 'Klänge und Stimmen', 'im Halbschlaf gehört', $p( 'h_klang' ) + $p( 'hh' ), 1 ),
+			array( 'Erster Eintrag', '1 hypnagoger Eintrag', $p( 'hypno' ), 1 ), array( 'Farben und Muster', 'im Halbschlaf gesehen', $p( 'h_farben' ) + $p( 'hs' ), 1 ), array( 'Bilder und Szenen', 'wie kleine Filme', $p( 'h_bilder' ), 1 ), array( 'Klänge und Stimmen', 'im Halbschlaf gehört', $p( 'h_klang' ) + $p( 'hh' ), 1 ),
 			array( 'Körpergefühl', 'Schweben, Fallen oder Kribbeln', $p( 'h_koerper' ), 1 ), array( 'Bewusst in den Traum', 'vom Halbschlaf direkt hinein', $p( 'h_traum' ), 1 ) ) ),
 		'astral' => array( 'Das Lösen geschieht meist in Stufen, nicht auf einmal. Tippe bei einer Astral-Übung an, wie weit du gekommen bist. Jede Stufe ist ein Fortschritt.', array(
-			array( 'Üben', '5 Astral-Übungen gemacht', $g( 'au' ), 5 ), array( 'Schwere', 'der Körper wird schwer', $p( 'a_schwere' ), 1 ), array( 'Wärme, Kribbeln, Vibrationen', 'einfach durch dich hindurchgehen lassen', $p( 'a_vibration' ), 1 ),
-			array( 'Bilder und Geräusche', 'kommen und gehen lassen', $p( 'a_bilder' ), 1 ), array( 'Schweben', 'der Körper fühlt sich weit weg an', $p( 'a_schweben' ), 1 ), array( 'Austritt', '1 Astralreise', max( $p( 'a_austritt' ), $g( 'astral' ) ), 1 ) ) ),
+			array( 'Üben', '5 Astral-Übungen gemacht', $g( 'au' ), 5 ), array( '3 Nächte in Folge', 'Astral geübt', $g( 'as' ), 3 ), array( '7 Nächte in Folge', 'Astral geübt', $g( 'as' ), 7 ),
+			array( 'Astral wahrgenommen', 'etwas Besonderes gespürt oder gesehen', $p( 'a_schwere' ) + $p( 'a_vibration' ) + $p( 'a_bilder' ) + $p( 'a_klang' ) + $p( 'a_paralyse' ) + $p( 'a_schweben' ) + $p( 'a_austritt' ), 1 ),
+			array( 'Schwere', 'der Körper wird schwer', $p( 'a_schwere' ), 1 ), array( 'Wärme, Kribbeln, Vibrationen', 'einfach durch dich hindurchgehen lassen', $p( 'a_vibration' ), 1 ),
+			array( 'Geräusche gehört', 'kommen und gehen lassen', $p( 'a_klang' ) + $p( 'a_bilder' ), 1 ), array( 'Bilder gesehen', 'kommen und gehen lassen', $p( 'a_bilder' ), 1 ),
+			array( 'Schlafparalyse', 'der Körper schläft, du bist wach', $p( 'a_paralyse' ), 1 ), array( 'Schweben', 'der Körper fühlt sich weit weg an', $p( 'a_schweben' ), 1 ),
+			array( 'Körper verlassen', 'Austritt gelungen', max( $p( 'a_austritt' ), $g( 'astral' ) ), 1 ), array( 'Astralreise erlebt', '1 Astralreise', $g( 'astral' ), 1 ) ) ),
 	);
 	$o = array();
 	foreach ( $st as $f => $w ) { $s = array(); $dran = -1; foreach ( $w[1] as $i => $x ) { $ok = $x[2] >= $x[3]; if ( ! $ok && $dran < 0 ) { $dran = $i; } $s[] = array( 't' => $x[0], 's' => $x[1], 'n' => min( $x[2], $x[3] ), 'z' => $x[3], 'ok' => $ok ); } $o[ $f ] = array( 'i' => $w[0], 's' => $s, 'dran' => $dran ); }
@@ -274,7 +282,7 @@ function mxnn_tage_aus( $rows ) {
 		$d = (string) $r->tag; $a = (string) $r->art; if ( 'nichts' === $a ) { continue; } if ( ! isset( $o[ $d ] ) ) { $o[ $d ] = array( 'er' => 0, 'kl' => 0, 'hy' => 0, 'as' => 0 ); }
 		$pt = mxnn_pr_art( $a, (string) ( $r->wann ?? '' ) ); $pr = mxnn_pr_liste( mxnn_ein( $r->eindruck ?? '' )['pr'] ?? '' );
 		if ( '' === $pt || 'astral' === $a ) { $o[ $d ]['er'] = 1; } if ( in_array( $a, array( 'klar', 'praeluzid' ), true ) ) { $o[ $d ]['kl'] = 1; } if ( 'hypno' === $pt ) { $o[ $d ]['hy'] = 1; }
-		if ( 'astral' === $a || ( 'astral_v' === $a && array_intersect( $pr, array( 'a_vibration', 'a_bilder', 'a_schweben', 'a_austritt' ) ) ) ) { $o[ $d ]['as'] = 1; }
+		if ( 'astral' === $a || ( 'astral_v' === $a && array_intersect( $pr, array( 'a_vibration', 'a_bilder', 'a_klang', 'a_paralyse', 'a_schweben', 'a_austritt' ) ) ) ) { $o[ $d ]['as'] = 1; }
 	}
 	return $o;
 }
@@ -291,11 +299,23 @@ function mxnn_tech_wirkt_aus( $nn, $tage, $tech, $abend, $tag ) {
 	$l = array_values( $g ); usort( $l, function ( $a, $b ) { return ( $b[1] / max( 1, $b[2] ) <=> $a[1] / max( 1, $a[2] ) ) ?: ( $b[2] - $a[2] ); } );
 	return array_slice( $l, 0, 8 );
 }
+// Für die Stufen: Einträge mit einem Traumzeichen (tzt) und die längste Reihe von Tagen mit Astral-Übung oder Astralreise (as)
+function mxnn_stufen_extra( $uid ) {
+	global $wpdb; $tzt = 0; $d = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art, eindruck FROM ' . mxtr_t( 'seq' ) . " WHERE user_id=%d AND art<>'nichts' ORDER BY id DESC LIMIT 3000", $uid ) ) as $r ) {
+		if ( in_array( $r->art, array( 'astral', 'astral_v' ), true ) ) { $d[ (string) $r->tag ] = 1; }
+		if ( ! in_array( $r->art, array( 'astral_v', 'hypno', 'hypno_s', 'hypno_h' ), true ) && '' !== trim( (string) ( mxnn_ein( $r->eindruck ?? '' )['zeichen'] ?? '' ) ) ) { $tzt++; }
+	}
+	ksort( $d ); $best = 0; $run = 0; $vor = 0;
+	foreach ( array_keys( $d ) as $k ) { $t = strtotime( $k . ' 12:00:00 UTC' ); $run = ( $vor && $t - $vor <= DAY_IN_SECONDS + 3600 ) ? $run + 1 : 1; $vor = $t; if ( $run > $best ) { $best = $run; } }
+	return array( 'tzt' => $tzt, 'as' => $best );
+}
 function mxnn_weg2( $uid, $z, $q ) {
 	global $wpdb; $tag = mxnn_tag(); $m = mxnn_exp( $uid ); $p = mxnn_pr_zahlen( $uid ); $ab = gmdate( 'Y-m-d', strtotime( $tag . ' -27 days' ) ); $n28 = 0;
 	foreach ( (array) $q as $r ) { if ( 'nichts' !== $r->art && (string) $r->tag >= $ab ) { $n28++; } }
 	$ia = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND text<>''", $uid ) );
-	$wege = mxnn_wege_aus( array( 'n28' => $n28, 'ia' => $ia, 'tn' => mxnn_exp_max( $m, 'klar' ), 'au' => max( $p['astral'] + $p['astral_v'], mxnn_exp_anzahl( $m, 'astral' ) ), 'p' => $p ) + $z );
+	$ez = mxnn_stufen_extra( $uid );
+	$wege = mxnn_wege_aus( array( 'n28' => $n28, 'ia' => $ia, 'tn' => mxnn_exp_max( $m, 'klar' ), 'tt' => mxnn_exp_anzahl( $m, 'klar' ), 'tzt' => $ez['tzt'], 'as' => $ez['as'], 'au' => max( $p['astral'] + $p['astral_v'], mxnn_exp_anzahl( $m, 'astral' ) ), 'p' => $p ) + $z );
 	$nn = isset( $m['n'] ) && is_array( $m['n'] ) ? $m['n'] : array(); $tw = array();
 	if ( $nn ) { $min = substr( (string) min( array_keys( $nn ) ), 0, 10 ); $tw = mxnn_tech_wirkt_aus( $nn, mxnn_tage_aus( $wpdb->get_results( $wpdb->prepare( 'SELECT tag, wann, art, eindruck FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND tag>=%s LIMIT 6000', $uid, $min ) ) ), mxnn_techniken(), mxnn_abend(), $tag ); }
 	return array( 'wege' => $wege, 'tw' => $tw, 'zp' => array( 'av' => (int) $p['astral_v'], 'hy' => (int) $p['hypno'] ) );
