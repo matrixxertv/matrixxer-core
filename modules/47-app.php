@@ -372,9 +372,10 @@ function mxa_css_test() {
 }
 // App und Handy: der Link /community/?labor=1 führt auf die App-Startseite, damit sich dort das Labor-Fenster öffnet (auf der BaseCamp-Seite der App gibt es das Fenster nicht)
 add_action( 'template_redirect', function () {
-	if ( empty( $_GET['labor'] ) || ! empty( $_GET['ansicht'] ) || ! is_user_logged_in() ) { return; }
+	$kk = ''; foreach ( array( 'labor', 'atlas', 'mehr', 'lernen' ) as $q ) { if ( ! empty( $_GET[ $q ] ) ) { $kk = $q; break; } }
+	if ( '' === $kk || ! empty( $_GET['ansicht'] ) || ! is_user_logged_in() ) { return; }
 	if ( ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || ! function_exists( 'mxa_ist_app' ) || ! mxa_ist_app() || mxa_seite_hat() ) { return; }
-	wp_safe_redirect( add_query_arg( 'labor', 1, mxa_start_url() ) ); exit;
+	wp_safe_redirect( add_query_arg( $kk, 1, mxa_start_url() ) ); exit;
 }, 5 );
 // Links für die untere Leiste der App: /community/?atlas=1 (früher ?lernen=1) und /community/?mehr=1 öffnen auf jeder Community-Seite die Karte "Atlas" bzw. "Mehr"
 add_action( 'wp_footer', function () {
