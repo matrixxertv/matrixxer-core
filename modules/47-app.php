@@ -207,7 +207,7 @@ function mxa_orbit_html( $items, $gear = false, $prog = null, $split = false ) {
 		'ansicht=academy' => array( '&#127891;', 'Academy', 'g5' ),
 	);
 	$kmap = array( 'beobachter' => array( '&#129694;', 'Selbsterkenntnis', 'g2' ), 'matrix' => array( '&#127744;', 'Matrix & Realität', 'g2b' ), 'nachtlabor' => array( '&#127769;', 'Nachtlabor', 'g3' ), 'privat' => array( '&#128211;', 'Logbuch', 'g6' ) );
-	$cap = array( '52 Wochen' => 'Dein Jahr, Schritt|für Schritt', 'Selbsterkenntnis' => 'Dein Ego verstehen', 'Matrix & Realität' => 'Reality Switch und|Traumzeichen', 'Nachtlabor' => 'Träume, Klarträume,|Astralreisen, Hypnagogie', 'Logbuch' => 'Körper, Geist und|Seele im Blick', 'Relax' => 'Atmen und zur|Ruhe kommen', 'Academy' => 'Wissen zum Lernen und Vertiefen' );
+	$cap = array( '52 Wochen' => 'Dein Jahr, Schritt|für Schritt', 'Selbsterkenntnis' => 'Dein Ego verstehen', 'Matrix & Realität' => 'Reality Switch und|Traumzeichen', 'Nachtlabor' => 'Träume, Klarträume,|Astralreisen, Hypnagogie', 'Logbuch' => 'Körper, Geist und|Seele im Blick', 'Relax' => 'Atmen, Meditation|und zur Ruhe kommen', 'Academy' => 'Wissen zum Lernen und Vertiefen' );
 	$sat = array(); $rest = array(); $tag = '';
 	foreach ( $items as $x ) {
 		$hit = null;
