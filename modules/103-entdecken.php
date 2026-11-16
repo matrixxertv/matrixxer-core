@@ -177,7 +177,9 @@ add_action( 'template_redirect', function () {
 	elseif ( 'flux' === $ans ) { $x = apply_filters( 'mxco_ansicht', null, 'flux', $uid ); if ( is_string( $x ) ) { $h = $x; } }
 	if ( '' === $h ) { return; }
 	nocache_headers(); header( 'Content-Type: text/html; charset=utf-8' );
-	echo '<div class="mxk mxco mxfrag">' . $h . '</div>'; exit;
+	$extra = ''; // Tabs ([mxtabs]) brauchen ihr Skript und ihre Gestaltung auch im Karten-Fenster
+	if ( false !== strpos( $h, 'mxt-body' ) && function_exists( 'mxt_js' ) && function_exists( 'mxt_css' ) ) { $extra = '<style>' . mxt_css() . '</style><script>' . mxt_js() . '</script>'; }
+	echo '<div class="mxk mxco mxfrag">' . $h . '</div>' . $extra; exit;
 }, 4 );
 function mxfrei_karte_js() {
 	return '<style>.mxfk-ov{position:fixed;inset:0;z-index:2147482000;background:rgba(10,7,30,.72);display:flex;align-items:center;justify-content:center;padding:16px}.mxfk-c{position:relative;width:100%;max-width:860px;max-height:92vh;overflow:auto;background:#f6f4ff;border-radius:22px;padding:46px 16px 16px;color:#14112b}.mxfk-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:1px solid #cdbfff;background:#fff;color:#2a1670;font-size:16px;cursor:pointer}.mxfk-c .mxfk-l{margin:0;padding:20px;text-align:center}'
