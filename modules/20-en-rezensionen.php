@@ -77,6 +77,7 @@ function mx_rv_translate_batch( $texts ) {
 		return array();
 	}
 	$body = json_decode( wp_remote_retrieve_body( $r ), true );
+	if ( function_exists( 'mxp_kosten_log' ) && ! empty( $body['usage'] ) ) { mxp_kosten_log( 'uebersetzung', (array) $body['usage'] ); }
 	$out  = '';
 	foreach ( ( $body['content'] ?? array() ) as $b ) {
 		if ( ( $b['type'] ?? '' ) === 'text' ) {

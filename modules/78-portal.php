@@ -422,7 +422,7 @@ function mxp_bud_admin_html() {
 function mxp_kosten_html() {
 	$o = get_option( 'mxp_kosten', array() ); if ( ! is_array( $o ) ) { $o = array(); }
 	$m = wp_date( 'Y-m' ); $leer = array( 0, 0, 0, 0, 0 );
-	$h = mxp_bud_admin_html() . '<div class="mxk-card mxp-kosten"><h3>Kostenzähler (KI)</h3><p class="mxk-small">Was die KI-Aufrufe bei Anthropic bisher gekostet haben, in US-Dollar. Gezählt wird mit den echten Verbrauchsdaten jeder Antwort.</p><div class="mxp-tab"><div class="mxp-z mxp-kopf"><span></span><span>Dieser Monat</span><span>Insgesamt</span><span>Antworten</span></div>';
+	$h = '@@KOPF@@<div class="mxk-card mxp-kosten"><h3>Kostenzähler (KI)</h3><p class="mxk-small">Was die KI-Aufrufe bei Anthropic bisher gekostet haben, in US-Dollar. Gezählt wird mit den echten Verbrauchsdaten jeder Antwort.</p><div class="mxp-tab"><div class="mxp-z mxp-kopf"><span></span><span>Dieser Monat</span><span>Insgesamt</span><span>Antworten</span></div>';
 	$sm = 0; $sg = 0; $sn = 0;
 	foreach ( mxp_tags() as $t => $n ) {
 		$a = $o[ $m ][ $t ] ?? $leer; $g = $o['gesamt'][ $t ] ?? $leer; $va = mxp_betrag( $a ); $vg = mxp_betrag( $g ); $sm += $va; $sg += $vg; $sn += $g[4];
@@ -437,7 +437,7 @@ function mxp_kosten_html() {
 	$seit = isset( $o['seit'] ) ? date_i18n( 'j. F Y', strtotime( $o['seit'] . ' 12:00' ) ) : 'jetzt';
 	// Preisgrundlage: Kosten je Deep Dive und je Ruhepol-Antwort
 	$dl = (int) get_option( 'mxdl_starts', 0 ); $dg = $o['gesamt']['durchlauf'] ?? $leer; $rg = $o['gesamt']['stress'] ?? $leer;
-	$h .= mxp_ein_html();
+	$h .= '<details class="mxap-ul"><summary>Budget-Grenze pro Person</summary>' . mxp_bud_admin_html() . '</details><details class="mxap-ul"><summary>Einstellungen: Sparmodus und Preise</summary>' . mxp_ein_html() . '</details><details class="mxap-ul"><summary>Preisgrundlage und Sparmodus-Vergleich</summary>';
 	$h .= '<div class="mxp-tab"><b>Als Preisgrundlage</b>';
 	$h .= '<div class="mxp-z"><span>Deep Dive: Ø pro Start</span><span></span><span>' . ( $dl > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dl ) ) : 'noch keine Daten' ) . '</span><span>' . $dl . '</span></div>';
 	$h .= '<div class="mxp-z"><span>Deep Dive: Ø pro KI-Antwort</span><span></span><span>' . ( $dg[4] > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dg[4] ) ) : 'noch keine Daten' ) . '</span><span>' . (int) $dg[4] . '</span></div>';
@@ -451,6 +451,9 @@ function mxp_kosten_html() {
 		$h .= '<div class="mxp-z"><span>' . esc_html( $nm ) . '</span><span>' . esc_html( $f( $alt ) ) . '</span><span>' . esc_html( $f( $nw ) ) . '</span><span>' . (int) $nw[4] . '</span></div>';
 	}
 	$h .= '<p class="mxk-small" style="margin:6px 0 0">Je Spalte: Kosten pro KI-Antwort · Anteil der Eingabe, der günstig aus dem Zwischenspeicher gelesen wurde. Je höher der Anteil, desto weniger kostet eine Antwort. „Mit Sparmodus“ zählt ab der Einführung' . ( ! empty( $cs['seit'] ) ? ' (' . esc_html( date_i18n( 'j. F', strtotime( $cs['seit'] . ' 12:00' ) ) ) . ')' : '' ) . '.</p></div>';
+	$kp = function ( $z, $l ) { return '<div style="flex:1 1 120px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:22px;color:#14112b">' . esc_html( $z ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $l ) . '</span></div>'; };
+	$kopf = '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px">' . $kp( mxp_usd( $sm ), 'diesen Monat' ) . $kp( mxp_usd( $sg ), 'insgesamt' ) . $kp( (string) (int) $sn, 'KI-Antworten' ) . '</div>';
+	$h = str_replace( '@@KOPF@@', $kopf, $h ) . '</details>';
 	return $h . '<p class="mxk-small">Gezählt seit ' . esc_html( $seit ) . '. Das ist eine Berechnung mit dem Preis von Sonnet 5 (2 $ pro Million Eingabe-Token, 10 $ pro Million Ausgabe-Token). Maßgeblich ist immer die Rechnung in deinem Anthropic-Konto.</p></div>';
 }
 

@@ -452,6 +452,7 @@ class MX_Translator {
         if ($code === 401 || $code === 403) return ['err' => 'Claude-API-Key ungültig oder ohne Berechtigung (HTTP ' . $code . ').', 'fatal' => true];
         if ($code === 429 || $code === 529) return ['err' => 'Claude ist gerade ausgelastet bzw. das Limit ist erreicht (HTTP ' . $code . ') – es wird automatisch später erneut versucht.', 'wait' => 90];
         if ($code !== 200) return ['err' => 'Claude-Fehler HTTP ' . $code . ': ' . substr(wp_remote_retrieve_body($r), 0, 200)];
+        if (function_exists('mxp_kosten_log') && !empty($body['usage'])) mxp_kosten_log('uebersetzung', (array) $body['usage']);
         $text = '';
         foreach (($body['content'] ?? []) as $b) if (($b['type'] ?? '') === 'text') $text .= $b['text'];
         $text = trim($text);

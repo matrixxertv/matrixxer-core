@@ -198,6 +198,25 @@ function mxcs_daten() {
 		mxcs_ids( "SELECT post_author FROM {$wpdb->posts} WHERE post_type='mx_flux_woche' AND post_author>0" ),
 	) );
 
+	$add( 'Nachtlabor', 'Wochenrückblick', mxcs_meta( 'mxnl_rueck', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return ! empty( $x ); } ) );
+	$add( 'Nachtlabor', 'Mein Weg: Wirkung bewertet', mxcs_meta( 'mxnn_w', 'mxcs_ts_tag', function ( $k, $x ) { return true; } ) );
+	$add( 'Logbuch', 'Mein Tag: etwas abgehakt', mxcs_meta( 'mxht_man', 'mxcs_ts_tag', function ( $k, $x ) { return ! empty( $x ); } ) );
+	$add( 'Nachtlabor', 'Academy: Lektion erledigt (alle Kurse)', mxcs_meta( 'mxacd_done', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return ! empty( $x ); } ) );
+
+	// Mentor Portal: wer hat zuletzt wann mit der jeweiligen KI gesprochen (Zeitpunkt der letzten Antwort je Person und Bereich)
+	if ( function_exists( 'mxp_tags' ) ) {
+		$mp = mxp_tags(); $lc = array();
+		foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxp_lc'" ) as $r ) {
+			$v = maybe_unserialize( $r->meta_value ); if ( ! is_array( $v ) ) { continue; }
+			foreach ( array( 'wandel', 'klartraum', 'durchlauf', 'wissen' ) as $tg ) { if ( ! empty( $v[ $tg ][0] ) ) { $lc[ $tg ][ (int) $r->user_id ] = (int) $v[ $tg ][0]; } }
+		}
+		foreach ( array( 'wandel', 'klartraum', 'durchlauf', 'wissen' ) as $tg ) {
+			$l7 = array(); $l30 = array(); $la = array();
+			foreach ( (array) ( $lc[ $tg ] ?? array() ) as $uid2 => $ts ) { $la[] = $uid2; if ( $ts >= $ts7 ) { $l7[] = $uid2; } if ( $ts >= $ts30 ) { $l30[] = $uid2; } }
+			$add( 'Mentor Portal', ( $mp[ $tg ] ?? $tg ) . ': mit der KI gesprochen', array( $l7, $l30, $la, true ), false );
+		}
+	}
+
 	// 7. Buddy
 	if ( function_exists( 'mxbd_sichtbar' ) && mxbd_sichtbar() ) {
 	$paare = (int) floor( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxbd_partner' AND meta_value<>'' AND meta_value<>'0'" ) / 2 );
@@ -214,14 +233,6 @@ function mxcs_daten() {
 		if ( $t >= $ts7 ) { $k7[] = $uid; } if ( $t >= $ts30 ) { $k30[] = $uid; }
 	}
 	$add( 'KI-Analyse und Nutzung', 'KI-Analyse erstellt', array( $k7, $k30, $ka, true ), false );
-	foreach ( array( 'bereich' => 'Mein Fortschritt angesehen (Zählung ab Update 1.99.35)', 'einstellungen' => 'Einstellungen angesehen (Zählung ab Update 1.99.35)' ) as $ak => $an ) {
-		$p7 = array(); $p30 = array(); $pa = array();
-		foreach ( mxcs_rows( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxcs_ans'" ) as $r ) {
-			$v = maybe_unserialize( $r->meta_value ); $l = is_array( $v ) && isset( $v[ $ak ] ) ? (array) $v[ $ak ] : array(); if ( ! $l ) { continue; }
-			foreach ( $l as $t ) { $pa[] = (int) $r->user_id; if ( (int) $t >= $ts7 ) { $p7[] = (int) $r->user_id; } if ( (int) $t >= $ts30 ) { $p30[] = (int) $r->user_id; } }
-		}
-		$add( 'KI-Analyse und Nutzung', $an, array( $p7, $p30, $pa, true ), false );
-	}
 
 	// 9. Zähler (ohne Meditation und Atmen, die stehen bei Relax)
 	if ( function_exists( 'mxz_t' ) && function_exists( 'mxz_liste' ) ) {
@@ -241,7 +252,7 @@ function mxcs_farben() {
 	return array(
 		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Beobachter' => array( '#7c4dff', '#f0eaff' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
 		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
-		'Buddy' => array( '#c43d84', '#fae8f1' ), 'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Blog' => array( '#b4234a', '#fde8ee' ),
+		'Buddy' => array( '#c43d84', '#fae8f1' ), 'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
 	);
 }
 // Gemeinsame Darstellung für den Admin-Bereich und die Admin-App
