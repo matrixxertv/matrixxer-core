@@ -51,6 +51,14 @@ function mxbo_situationen_plus() { return array_merge( mxbo_situationen(), mxbo_
 function mxbo_sprung_arten() {
 	return array( 'Detail kurz anders', 'Mikro-Filmriss / Schnitt', 'Gegenstand verschoben oder weg', 'Gegenstand wieder da', 'Erinnerung anders (Mandela-Effekt)', 'Zeitlücke', 'Déjà-vu', 'Unmöglicher Zufall', 'Stillstand / Freezing', 'Mensch verhält sich fremd', 'Ort oder Umgebung anders', 'Fremder kennt mich', 'Doppelte Szene', 'Zeitgefühl falsch', 'Anderes' );
 }
+// Je Art eines Reality Switch eine eigene Liste für „Was war anders?“ (s = Reality Switch, r = Realitätsbruch, b = Bewusstseinsbruch)
+function mxbo_sprung_arten_je() {
+	return array(
+		's' => array( 'Ort oder Umgebung anders', 'Mensch verhält sich fremd', 'Fremder kennt mich', 'Doppelte Szene', 'Unmöglicher Zufall', 'Déjà-vu', 'Anderes' ),
+		'r' => array( 'Detail kurz anders', 'Gegenstand verschoben oder weg', 'Gegenstand wieder da', 'Erinnerung anders (Mandela-Effekt)', 'Mikro-Filmriss / Schnitt', 'Anderes' ),
+		'b' => array( 'Zeitlücke', 'Stillstand / Freezing', 'Zeitgefühl falsch', 'Mini-Aussetzer („Moment, was war gerade?“)', 'Mikro-Filmriss / Schnitt', 'Anderes' ),
+	);
+}
 function mxbo_alle( $uid ) {
 	$e = get_user_meta( $uid, 'mxbo_e', true ); if ( ! is_array( $e ) ) { return array(); }
 	// Früher gab es Bewusstseinsbruch (b), Realitätsbruch (r) und Reality Switch (s). Jetzt gibt es nur noch den Reality Switch: alte Einträge werden dazugezählt (die frühere Art bleibt als "ak" erhalten).
