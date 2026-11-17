@@ -272,7 +272,7 @@ function mxtb_felder( $s = null ) {
 	foreach ( $s['eigene'] as $e ) { $o[ 'e_' . $e['id'] ] = array( 'chips', $e['name'], $e['opt'], 'eigen-' . $e['id'], '' ); }
 	return $o;
 }
-function mxtb_ein( $bid, $s = null ) { $s = $s ?: mxtb_set(); return in_array( $bid, $s['an'], true ); }
+function mxtb_ein( $bid, $s = null ) { if ( 'mittel' === $bid ) { return false; } /* Supplemente entfernt (Daten bleiben gespeichert) */ $s = $s ?: mxtb_set(); return in_array( $bid, $s['an'], true ); }
 
 // ---------------------------------------------------------------------------
 // Daten
@@ -1945,7 +1945,7 @@ function mxtb_einstellungen() {
 		. wp_nonce_field( 'mxtb', '_wpnonce', true, false );
 	$i = '<p class="mxk-small">Was soll in deinem Eintrag erscheinen? Schon Eingetragenes bleibt auch bei „aus“ erhalten.</p><div class="mxtb-chk">';
 	foreach ( $bs as $bid => $b ) {
-		if ( 'trigger' === $bid || 'gefuehle' === $bid ) {
+		if ( 'trigger' === $bid || 'gefuehle' === $bid || 'mittel' === $bid ) {
 			continue;
 		}
 		$i .= '<label><input type="checkbox" name="an[]" value="' . esc_attr( $bid ) . '"' . ( in_array( $bid, $s['an'], true ) ? ' checked' : '' )
@@ -1953,51 +1953,30 @@ function mxtb_einstellungen() {
 	}
 	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bausteine', 's' => 'Was in deinem Eintrag erscheint', 'h' => $i
 		. '</div>' ) ); // Logbuch-Einstellungen als Kacheln
-	$i = '<p class="mxk-small">Zeit anschalten, darunter schreibst du, was du dann nimmst (mit Komma, z. B. „Magnesium, Vitamin D“).</p><div id="mxtb-zt-wrap"><div class="mxtb-chk">';
-	foreach ( mxtb_zeiten() as $k => $nm ) {
-		$i .= '<label><input type="checkbox" name="mz[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $s['mz'], true ) ? ' checked' : '' )
-			. '>' . esc_html( $nm ) . '</label>';
-	}
-	$i .= '</div>';
-	foreach ( mxtb_zeiten() as $k => $nm ) {
-		$i .= '<div id="mxtb-mzw-' . esc_attr( $k ) . '"><label class="mxtb-l" for="mxtb-mzl-' . esc_attr( $k ) . '">'
-			. esc_html( $nm ) . ': was nehme ich?</label><textarea id="mxtb-mzl-' . esc_attr( $k ) . '" name="mzl_' . esc_attr( $k )
-			. '" style="min-height:56px" placeholder="z. B. Magnesium, Vitamin D">' . esc_textarea( implode( ', ', mxtb_mittel_liste( $k, $s ) ) )
-			. '</textarea></div>';
-	}
-	$i .= '</div><script>(function(){var w=document.getElementById("mxtb-zt-wrap");if(!w)return;function u(){var c=w.querySelectorAll("input[name=\'mz[]\']");for(var i=0;i<c.length;i++){var t=document.getElementById("mxtb-mzw-"+c[i].value);if(t)t.style.display=c[i].checked?"":"none"}}w.addEventListener("change",u);u()})();</script>';
-	$kach[] = array( 'k' => 'mittel', 'i' => '💊', 't' => 'Einnahmezeiten', 's' => 'Supplemente', 'h' => $i );
 	if ( in_array( 'praxis', $s['an'], true ) ) {
-		$i = '<p class="mxk-small"><b>Kommt automatisch aus den Zählern:</b> Meditation, Atem usw. musst du nicht eintippen.</p><input type="hidden" name="auto_set" value="1">';
+		$i = '<input type="hidden" name="auto_set" value="1"><p class="mxk-small"><b>Aus den Zählern</b> (automatisch abgehakt)</p><div class="mxtb-chk">';
 		foreach ( mxtb_pr_auto_alle() as $sl => $a ) {
 			$i .= '<label class="mxtb-pk"><input type="checkbox" name="auto[]" value="' . esc_attr( $sl ) . '"' . ( in_array( $sl, mxtb_pr_auto( $s ),
 				true ) ? ' checked' : '' ) . '><span>' . $a[0] . ' ' . esc_html( $a[1] ) . '</span></label>';
 		}
-		$i .= '<p class="mxk-small" style="margin-top:14px"><b>Eigene Einträge:</b> Ziel leer = abhaken, Zahl (z. B. 5) = hochzählen.</p>';
-		$i .= '<input type="hidden" name="pr_set" value="1">';
+		$i .= '</div><p class="mxk-small" style="margin-top:14px"><b>Eigene Einträge</b> (Ziel leer = abhaken, Zahl = hochzählen)</p><input type="hidden" name="pr_set" value="1">';
 		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) {
 			$g = (int) ( $s['prx'][ $nm ] ?? 0 );
 			$kk = mxtb_pr_key( $nm );
-			$i .= '<div style="margin:0 0 12px;padding:10px;border-radius:12px;background:#fff;border:1px solid #cdbfff"><label class="mxtb-l" for="mxtb-prn-'
-				. esc_attr( $kk ) . '">Name</label><input type="text" id="mxtb-prn-' . esc_attr( $kk ) . '" name="prn[' . esc_attr( $kk )
-				. ']" maxlength="40" value="' . esc_attr( $nm ) . '"><label class="mxtb-l" for="mxtb-prg-' . esc_attr( $kk )
-				. '">Ziel pro Tag (leer = abhaken)</label><input type="number" id="mxtb-prg-' . esc_attr( $kk ) . '" name="prg['
-				. esc_attr( $kk ) . ']" min="2" max="99" value="' . ( $g >= 2 ? $g : '' ) . '" placeholder="abhaken" style="max-width:140px"><label class="mxtb-pk" style="margin-top:8px"><input type="checkbox" name="prd['
-				. esc_attr( $kk ) . ']" value="1"><span>Diesen Eintrag löschen</span></label></div>';
+			$i .= '<div class="mxse-er"><input type="text" name="prn[' . esc_attr( $kk ) . ']" maxlength="40" value="' . esc_attr( $nm ) . '" aria-label="Name">'
+				. '<input type="number" name="prg[' . esc_attr( $kk ) . ']" min="2" max="99" value="' . ( $g >= 2 ? $g : '' ) . '" placeholder="Ziel" aria-label="Ziel pro Tag">'
+				. '<label class="mxse-del" title="Löschen"><input type="checkbox" name="prd[' . esc_attr( $kk ) . ']" value="1"><span>🗑</span></label></div>';
 		}
-		$i .= '<label class="mxtb-l" for="mxtb-prneu">Neuer Eintrag (mehrere mit Komma)</label><input type="text" id="mxtb-prneu" name="prneu" maxlength="200" placeholder="z. B. Powermoves, Dehnen">';
+		$i .= '<div class="mxse-er"><input type="text" name="prneu" maxlength="200" placeholder="＋ Neu, mehrere mit Komma (z. B. Dehnen, Powermoves)" aria-label="Neuer Eintrag"></div>';
 		$kach[] = array( 'k' => 'praxis', 'i' => '✅', 't' => 'Tägliche Praxis', 's' => 'Abhaken oder zählen', 'h' => $i );
 	}
 	if ( in_array( 'zyklus', $s['an'], true ) ) {
-		$i = '<label class="mxtb-l" for="mxtb-zl">Meine übliche Zykluslänge in Tagen (zum Beispiel 30)</label><input type="number" id="mxtb-zl" name="zyk_len" min="21" max="45" value="'
-			. ( ! empty( $s['zl'] ) ? (int) $s['zl'] : '' ) . '" placeholder="28" style="max-width:140px"><p class="mxk-small">Gilt, bis du zwei Periodenbeginne eingetragen hast.</p>'
-			. '<p class="mxk-small">Frühere Zyklen nachtragen oder korrigieren: ein Datum pro Zeile, z. B. 2026-10-03.</p>'
-			. '<label class="mxtb-l" for="mxtb-zt">Periodenbeginn (erster Tag der Blutung)</label><textarea id="mxtb-zt" name="zyk_text" style="min-height:90px">'
-				. esc_textarea( implode( "\n", $s['zyk'] ) ) . '</textarea>'
-			. '<label class="mxtb-l" for="mxtb-pt">Letzter Tag der Blutung</label><textarea id="mxtb-pt" name="pe_text" style="min-height:70px">'
-				. esc_textarea( implode( "\n", $s['pe'] ) ) . '</textarea>'
-			. '<label class="mxtb-l" for="mxtb-ot">Eisprung (bestätigt)</label><textarea id="mxtb-ot" name="ov_text" style="min-height:70px">'
-				. esc_textarea( implode( "\n", $s['ov'] ) ) . '</textarea>';
+		$i = '<div class="mxse-zr"><label for="mxtb-zl">Übliche Zykluslänge (Tage)</label><input type="number" id="mxtb-zl" name="zyk_len" min="21" max="45" value="'
+			. ( ! empty( $s['zl'] ) ? (int) $s['zl'] : '' ) . '" placeholder="28"></div>'
+			. '<p class="mxk-small">Früher nachtragen: ein Datum pro Zeile, z. B. 2026-10-03.</p>'
+			. '<label class="mxtb-l" for="mxtb-zt">Periodenbeginn</label><textarea id="mxtb-zt" name="zyk_text" style="min-height:64px">' . esc_textarea( implode( "\n", $s['zyk'] ) ) . '</textarea>'
+			. '<label class="mxtb-l" for="mxtb-pt">Letzter Blutungstag</label><textarea id="mxtb-pt" name="pe_text" style="min-height:64px">' . esc_textarea( implode( "\n", $s['pe'] ) ) . '</textarea>'
+			. '<label class="mxtb-l" for="mxtb-ot">Eisprung (bestätigt)</label><textarea id="mxtb-ot" name="ov_text" style="min-height:64px">' . esc_textarea( implode( "\n", $s['ov'] ) ) . '</textarea>';
 		$kach[] = array( 'k' => 'zyklus', 'i' => '🌙', 't' => 'Zyklus', 's' => 'Daten nachtragen', 'h' => $i );
 	}
 	if ( ! empty( $GLOBALS['mxtb_einst_zurueck'] ) ) {
