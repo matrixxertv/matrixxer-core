@@ -20,6 +20,7 @@ function mxtb_bausteine() {
 			array(
 			'zy_besch' => array( 'chips', 'Beschwerden rund um den Zyklus', array( 'Krämpfe', 'Brustspannen', 'Heißhunger', 'Blähbauch', 'Kopfschmerz',
 				'Rückenschmerzen', 'Schlafprobleme', 'Hautunreinheiten', 'Schmierblutung', 'Hitzewallungen' ) ),
+			'zy_hg' => array( 'chips', 'Im Hintergrund da (mehrere möglich, auch wenn der Tag insgesamt gut war)', array( 'Gereizt', 'Gedrückte Stimmung', 'Ängstlich', 'Antriebslos', 'Überfordert', 'Sensibel', 'Ruhig', 'Optimistisch' ) ),
 		) ),
 		'gefuehle' => array( '💗', 'Gefühle', 'Wie fühle ich mich genau? Mehrere Gefühle möglich.', array(
 			'gf_tags' => array( 'chips', 'Wie fühle ich mich heute?', array( 'Euphorisch', 'Voller Liebe', 'Ausgeglichen', 'Kreativ', 'Sentimental',

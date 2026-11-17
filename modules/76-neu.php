@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-17' => array(
+			array( 'neu', '<b>Zyklus und Hintergrund-Stimmung</b>: Im Zyklus-Eintrag tippst du an, was leise im Hintergrund mitläuft (gereizt, gedrückt, ängstlich …), auch eigene Stimmungen. Jede Stimmung gehört zu einem Aspekt, und die Auswertung zeigt dir pro Zyklustag, wer im Hintergrund da war.' ),
 			array( 'neu', '<b>Supplemente vom Vortag übernehmen</b>: In Ernährung → Supplemente trägst du mit einem Tipp dieselben Mengen wie am letzten Tag ein.' ),
 		),
 		'2026-11-15' => array(

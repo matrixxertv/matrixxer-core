@@ -224,7 +224,40 @@ function mxln_zyklus_info( $d, $s ) {
 		if ( function_exists( 'mxtb_tipps_html' ) ) { $o[] = array( '💡 Tipps', mxtb_tipps_html( $ph ) ); }
 	}
 	if ( $ph && function_exists( 'mxtb_zyklus_kurz' ) && function_exists( 'mxtb_zyklus_basis' ) ) { $o[] = array( 'ⓘ Zur Berechnung', '<ul class="mxln-zyl"><li><em>Dein Zyklus</em>' . mxtb_zyklus_kurz( $ph ) . '</li><li><em>Woher die Schätzung kommt</em>' . esc_html( mxtb_zyklus_basis( $ph ) ) . '</li></ul><p class="mxln-zyz"><em>Gut zu wissen</em>Je mehr Perioden und Eisprünge du einträgst, desto genauer wird die Zykluslänge berechnet. Das sind allgemeine Erfahrungswerte, jeder Körper ist anders.</p>' ); }
+	if ( $ph ) { $hg = mxln_zy_hg_auswertung( $s ); if ( '' !== $hg ) { array_splice( $o, 1, 0, array( array( '🔍 Zyklus und Hintergrund-Stimmung', $hg ) ) ); } }
 	return $o;
+}
+// Hintergrund-Stimmung -> Aspekt (Standard-Aspekte aus dem Beobachter); eigene Stimmungen werden nach Stichwörtern zugeordnet
+function mxln_zy_hg_aspekt( $w ) {
+	$fest = array( 'Gereizt' => 'Der Wütende', 'Gedrückte Stimmung' => 'Der Pessimist', 'Ängstlich' => 'Der Ängstliche', 'Antriebslos' => 'Der Müde', 'Überfordert' => 'Der Kontrollierende', 'Sensibel' => 'Das Kind', 'Optimistisch' => 'Der Optimist', 'Ruhig' => '' );
+	if ( isset( $fest[ $w ] ) ) { return $fest[ $w ]; }
+	$l = mb_strtolower( $w );
+	$st = array( 'Der Wütende' => array( 'wüt', 'gereizt', 'ärger', 'aggress', 'genervt', 'zorn' ), 'Der Pessimist' => array( 'traur', 'depr', 'gedrückt', 'hoffnung', 'niedergeschlagen', 'schwer', 'leer' ), 'Der Ängstliche' => array( 'angst', 'ängst', 'sorge', 'panik', 'nervös', 'unruh' ), 'Der Müde' => array( 'müde', 'erschöpf', 'antrieb', 'lustlos', 'kraftlos' ), 'Das Kind' => array( 'sensibel', 'weinerlich', 'wasser', 'kindlich', 'bedürftig' ), 'Der Optimist' => array( 'optimis', 'fröhlich', 'zuversicht', 'glücklich', 'euphor' ), 'Der Verliebte' => array( 'verliebt', 'zärtlich', 'sehnsucht', 'liebe' ), 'Der Schüchterne' => array( 'schüchtern', 'scheu', 'zurückgezogen' ), 'Der Kontrollierende' => array( 'kontroll', 'perfekt', 'überfordert' ) );
+	foreach ( $st as $a => $ws ) { foreach ( $ws as $x ) { if ( false !== mb_strpos( $l, $x ) ) { return $a; } } }
+	return '';
+}
+function mxln_zy_hg_bereiche( $t ) { sort( $t ); $t = array_values( array_unique( $t ) ); $o = array(); $i = 0; $n = count( $t );
+	while ( $i < $n ) { $j = $i; while ( $j + 1 < $n && $t[ $j + 1 ] === $t[ $j ] + 1 ) { $j++; } $o[] = $j > $i ? $t[ $i ] . '–' . $t[ $j ] : (string) $t[ $i ]; $i = $j + 1; }
+	return implode( ', ', $o );
+}
+// Auswertung: an welchem Zyklustag war welche Hintergrund-Stimmung (und damit welcher Aspekt) da
+function mxln_zy_hg_auswertung( $s ) {
+	if ( ! function_exists( 'mxtb_eintraege' ) || ! function_exists( 'mxtb_phase' ) ) { return ''; }
+	$z = array(); $max = 28; $tage = 0;
+	foreach ( (array) mxtb_eintraege() as $d => $x ) {
+		$w = (array) ( $x['f']['zy_hg'] ?? array() ); if ( ! $w ) { continue; }
+		$ph = mxtb_phase( (string) $d, $s ); if ( ! $ph ) { continue; } $t = (int) $ph['tag']; if ( $t < 1 || $t > 45 ) { continue; } $tage++; $max = max( $max, $t );
+		foreach ( $w as $m ) { $m = (string) $m; $a = mxln_zy_hg_aspekt( $m ); $k = '' !== $a ? $a : $m; if ( ! isset( $z[ $k ] ) ) { $z[ $k ] = array( 'm' => array(), 't' => array() ); } $z[ $k ]['m'][ $m ] = 1; $z[ $k ]['t'][ $t ] = ( $z[ $k ]['t'][ $t ] ?? 0 ) + 1; }
+	}
+	if ( ! $z ) { return '<p>Noch keine Einträge. Tippe im Zyklus-Eintrag bei „Im Hintergrund da“ an, was leise mitläuft, auch wenn der Tag gut war. Dann siehst du hier, an welchem Zyklustag welcher Aspekt im Hintergrund aktiv ist.</p>'; }
+	uasort( $z, function ( $a, $b ) { return array_sum( $b['t'] ) <=> array_sum( $a['t'] ); } );
+	$h = '<p style="margin:0 0 8px;font-size:13.5px;color:#5d5878">Jede Zeile ist ein Aspekt, jedes Kästchen ein Zyklustag (1 bis ' . (int) $max . '). Je dunkler, desto öfter war er an diesem Tag im Hintergrund da.</p>';
+	foreach ( $z as $k => $v ) {
+		$n = array_sum( $v['t'] ); $ms = implode( ', ', array_keys( $v['m'] ) ); $zeile = '';
+		for ( $i = 1; $i <= $max; $i++ ) { $c = $v['t'][ $i ] ?? 0; $zeile .= '<i title="Zyklustag ' . $i . '" style="aspect-ratio:1;border-radius:3px;background:' . ( $c ? '#6d4fd1' : '#eceaf3' ) . ';opacity:' . ( $c ? ( 1 === $c ? '.45' : ( 2 === $c ? '.72' : '1' ) ) : '1' ) . '"></i>'; }
+		$h .= '<div style="margin:0 0 10px"><b style="font-size:14.5px">' . esc_html( $k ) . '</b> <small style="color:#5d5878">' . esc_html( $ms ) . ' · ' . $n . 'x</small><div style="display:grid;grid-template-columns:repeat(' . (int) $max . ',minmax(0,1fr));gap:2px;margin:4px 0 2px">' . $zeile . '</div><small style="color:#5d5878">Zyklustag ' . esc_html( mxln_zy_hg_bereiche( array_keys( $v['t'] ) ) ) . '</small></div>';
+	}
+	return $h . '<p style="margin:6px 0 0;padding:9px 12px;border-radius:12px;background:#f1f2f6;font-size:13.5px;line-height:1.45">Aus ' . (int) $tage . ' Tagen. Ein Muster zeigt sich erst nach zwei bis drei Zyklen. Das ist ein Hinweis zum Beobachten, keine Diagnose.</p>';
 }
 // Zyklus: Phase als kurzer Text, dazu die vier Schalter für den Tag
 function mxln_bt_zyklus( $tag ) {
@@ -246,7 +279,12 @@ function mxln_bt_save( $tag ) {
 	if ( ! $fl ) { return 'Das hat nicht geklappt.'; }
 	if ( $fl['s'] && ! isset( mxln_slots()[ $sl ] ) ) { return 'Bitte tippe eine Tageszeit an.'; }
 	$roh = wp_unslash( $_POST['v'] ?? '' ); $v = '';
-	if ( 'chips' === $fl['t'] ) { $v = array(); foreach ( (array) $roh as $r ) { $r = sanitize_text_field( (string) $r ); if ( in_array( $r, $fl['o'], true ) && ! in_array( $r, $v, true ) ) { $v[] = $r; } } $v = array_slice( $v, 0, 25 ); }
+	if ( 'chips' === $fl['t'] ) {
+		$v = array(); $neu = array(); $frei = ( 'zy_hg' === $k ); // eigene Stimmungen sind nur bei „Im Hintergrund da“ erlaubt
+		foreach ( (array) $roh as $r ) { $r = $frei ? mb_substr( trim( sanitize_text_field( (string) $r ) ), 0, 30 ) : sanitize_text_field( (string) $r ); if ( '' === $r || in_array( $r, $v, true ) ) { continue; } if ( in_array( $r, $fl['o'], true ) ) { $v[] = $r; } elseif ( $frei && count( $fl['o'] ) < 40 ) { $v[] = $r; $neu[] = $r; } }
+		$v = array_slice( $v, 0, 25 );
+		if ( $neu && function_exists( 'mxtb_set' ) && function_exists( 'mxtb_liste_erweitern' ) && function_exists( 'mxtb_set_save' ) ) { $ss = mxtb_set(); mxtb_liste_erweitern( $ss, $k, $fl['o'], $neu ); mxtb_set_save( $ss ); }
+	}
 	elseif ( 'wahl' === $fl['t'] ) { $r = sanitize_text_field( is_array( $roh ) ? '' : (string) $roh ); $v = in_array( $r, $fl['o'], true ) ? $r : ''; }
 	elseif ( 'skala' === $fl['t'] ) { $n = (int) ( is_array( $roh ) ? 0 : $roh ); $v = $n >= 1 && $n <= 5 ? $n : 0; }
 	else { $v = mxln_len( trim( str_replace( array( "\r\n", "\r" ), "\n", sanitize_textarea_field( is_array( $roh ) ? '' : (string) $roh ) ) ), 2000 ); }
@@ -856,7 +894,7 @@ function mxln_js() {
      g[2].forEach(function(q){gc.appendChild(mkc(q,0,1))});h.onclick=function(){gc.hidden=!gc.hidden;h.classList.toggle("on",!gc.hidden)};gw.appendChild(h);gw.appendChild(gc)});gz();blk.appendChild(gw)}
    else{(fl.o||[]).forEach(function(q,ix){ch.appendChild(mkc(q,ix,0))});
    if((fl.o||[]).length>8&&ch.querySelector("[hidden]")){var mo=btn("mxln-chip mxln-mehr","Mehr …");mo.onclick=function(){alle(ch,"[hidden]",function(y){y.hidden=false});mo.hidden=true};ch.appendChild(mo)}
-   if(!(fl.o||[]).length)ch.appendChild(el("p","mxln-info","Hier gibt es noch keine Auswahl. Die Liste kannst du in den Einstellungen anlegen."));blk.appendChild(ch)}}
+   if(!(fl.o||[]).length)ch.appendChild(el("p","mxln-info","Hier gibt es noch keine Auswahl. Die Liste kannst du in den Einstellungen anlegen."));blk.appendChild(ch);if(fl.k==="zy_hg"){var ew=el("div",""),ei=document.createElement("input");ew.style.cssText="display:flex;gap:8px;margin-top:8px";ei.type="text";ei.maxLength=30;ei.placeholder="Eigene Stimmung …";ei.style.cssText="flex:1;min-width:0;padding:10px 12px;border:1px solid #cfc8e6;border-radius:12px;font:inherit";var eb=btn("mxln-pr","Hinzufügen");eb.style.cssText="width:auto;margin:0";eb.onclick=function(){var v=ei.value.trim();if(!v)return;if(fl.o.indexOf(v)<0){fl.o.push(v);ch.appendChild(mkc(v,0,0))}if(sel.indexOf(v)<0){sel.push(v);alle(ch,".mxln-chip",function(y){y.classList.toggle("on",sel.indexOf(y.textContent)>-1)});sp(sel,function(er){if(er){sel.pop();alle(ch,".mxln-chip",function(y){y.classList.toggle("on",sel.indexOf(y.textContent)>-1)})}})}ei.value=""};ew.appendChild(ei);ew.appendChild(eb);blk.appendChild(ew)}}}
   else if(fl.t==="skala"){var f5=el("div","mxln-f5");[1,2,3,4,5].forEach(function(n){var b=btn("mxln-fc z"+(cur===n?" on":""),"");b.appendChild(el("i","",String(n)));b.onclick=function(){var vor=cur,neu=cur===n?0:n;cur=neu;alle(f5,"button",function(y,i){y.classList.toggle("on",neu===i+1)});sp(neu,function(er){if(er){cur=vor;alle(f5,"button",function(y,i){y.classList.toggle("on",vor===i+1)})}})};f5.appendChild(b)});blk.appendChild(f5)}
   else{var ta=el("textarea","mxln-ta"),ok=btn("mxln-pr","Speichern");ta.maxLength=2000;ta.rows=3;ta.value=typeof cur==="string"?cur:"";ok.style.cssText="margin-top:8px;width:100%";ok.onclick=function(){ok.disabled=true;sp(ta.value,function(er){ok.disabled=false;if(!er)toast("✓ Gespeichert")})};blk.appendChild(ta);blk.appendChild(ok)}
   wo.appendChild(blk)};
