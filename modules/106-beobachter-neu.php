@@ -469,7 +469,7 @@ function mxbn_css() {
 .mxbn-fuss{margin:14px 0 4px;text-align:center;font-size:13px;color:#6a6585}.mxbn-fuss a{color:#4b2fd0;font-weight:700}
 html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 .mxbn-sh{position:fixed;inset:0;z-index:2147483003;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,11,43,.62);font-size:16px;line-height:1.4;color:#14112b}
-.mxbn-sc{position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;max-height:92%;background:#f5f3fb;border-radius:22px 22px 0 0}
+.mxbn-sc{position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;max-height:92%;background:#f5f3fb;border-radius:22px 22px 0 0}.mxbn-sc.mxbn-breit{max-width:760px}.mxbn .mxbn-ar.mxbn-abk{margin:14px 0 0;min-height:72px;border:2px solid #b8860b;background:#fbf4dc}.mxbn .mxbn-abk .mxbn-stf{background:#b8860b}
 @media(min-width:700px){.mxbn-sh{align-items:center}.mxbn-sc{border-radius:22px;max-height:88vh;box-shadow:0 18px 60px rgba(0,0,0,.45)}}
 .mxbn-kp2{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;padding:14px 14px 8px 18px}.mxbn-kp2 b{display:block;font-size:19px;font-weight:800;line-height:1.25}.mxbn-kp2 small{display:block;margin-top:2px;font-size:13.5px;color:#6a6585}
 .mxbn-sh .mxbn-x{width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid #cdbfff;background:#fff;color:#14112b;font-size:18px;font-weight:700;cursor:pointer}
@@ -503,7 +503,7 @@ function mxbn_js() {
 (function(){
  var W=document.getElementById("mxbn");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
- var J=C.j||{e:[]},P=document.getElementById("mxbn-pane"),RAD=null,WEG=null,tab="asp",nach="",alleAuf=false,radAlle=false,TS=null,tt=0;
+ var J=C.j||{e:[]},P=document.getElementById("mxbn-pane"),RAD=null,WEG=null,tab="asp",nach="",alleAuf=false,radAlle=false,radBl=false,RLS=null,TS=null,tt=0;
  var SF=["#b9b4cc","#e0b040","#7c4dff","#1a9a4a","#0a7ea4"],GRUEN="#1a9a4a",PAL=["#e4572e","#3a86c8","#f2b134","#6c7a89","#17a2b8","#e83e8c","#6f42c1","#fd7e14","#b565a7","#795548","#5c6bc0","#c0392b","#8d6e63","#ad1457","#1565c0","#ef6c00"];
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  var btn=function(c,x){var b=el("button",c,x);b.type="button";return b};
@@ -525,9 +525,9 @@ function mxbn_js() {
  var jetztAm=function(){var e=J.e||[];return e.length?e[e.length-1]:(J.start||null)};
 
  // Fenster von unten
- var blatt=function(titel,sub){var m=el("div","mxbn-sh"),c=el("div","mxbn-sc"),k=el("div","mxbn-kp2"),kt=el("div",""),x=btn("mxbn-x","✕"),bd=el("div","mxbn-sb"),fu=el("div","mxbn-sf");
+ var blatt=function(titel,sub,onzu){var m=el("div","mxbn-sh"),c=el("div","mxbn-sc"),k=el("div","mxbn-kp2"),kt=el("div",""),x=btn("mxbn-x","✕"),bd=el("div","mxbn-sb"),fu=el("div","mxbn-sf");
   kt.appendChild(el("b","",titel));if(sub)kt.appendChild(el("small","",sub));k.appendChild(kt);k.appendChild(x);c.appendChild(k);c.appendChild(bd);c.appendChild(fu);m.appendChild(c);
-  var zu=function(){if(m.parentNode)m.parentNode.removeChild(m);document.documentElement.classList.remove("mxbn-lock")};
+  var zu=function(){if(m.parentNode)m.parentNode.removeChild(m);if(!document.querySelector(".mxbn-sh"))document.documentElement.classList.remove("mxbn-lock");if(onzu){var f=onzu;onzu=null;f()}};
   x.setAttribute("aria-label","Schließen");x.onclick=zu;m.addEventListener("click",function(e){if(e.target===m)zu()});document.body.appendChild(m);document.documentElement.classList.add("mxbn-lock");
   return {m:m,bd:bd,fu:fu,zu:zu,kt:kt}};
  var wahl=function(liste,sel,multi,cb,max){var w=el("div","mxbn-ch"),m=null;max=max||8;
@@ -733,7 +733,13 @@ function mxbn_js() {
   l.forEach(function(x){var b=btn("mxbn-ar",""),m=el("span",""),t=[];b.appendChild(el("i","",ikon(x.name)));m.appendChild(el("b","",x.name));if(x.n)t.push(x.n+" Mal am Steuer");if(x.trig)t.push(x.trig+" Trigger");if(x.gs)t.push(x.gs+(x.gs===1?" Glaubenssatz":" Glaubenssätze"));if(x.gesp)t.push(x.gesp+(x.gesp===1?" Gespräch":" Gespräche"));
    m.appendChild(el("small","",(x.extra?"Eigener Aspekt, nicht im Rad · ":"")+(t.join(" · ")||"noch nicht eingetragen")));b.appendChild(m);var sf=el("span","mxbn-stf",(C.stufen||[])[x.stufe]||"");sf.style.background=SF[x.stufe]||SF[0];b.appendChild(sf);b.onclick=function(){profil(x.name)};if(!t.length&&!radAlle){b.hidden=true;leer++}ls.appendChild(b)});
   if(leer){var mb=btn("mxbn-gh",leer===1?"1 weiteren Aspekt zeigen":leer+" weitere Aspekte zeigen");mb.onclick=function(){radAlle=true;zeichne()};ls.appendChild(mb)}
-  if(C.slim){lk.appendChild(ls);lk.style.marginTop="12px";P.appendChild(k);P.appendChild(lk);h1.style.marginTop="14px";P.appendChild(h1);P.appendChild(h2);return}
+  if(C.slim){lk.appendChild(ls);P.appendChild(k);
+   if(window.matchMedia&&window.matchMedia("(min-width:980px)").matches){ // Desktop: die lange Liste öffnet als Karte, damit die Seite kurz bleibt
+    var ab=btn("mxbn-ar mxbn-abk",""),am=el("span","");ab.appendChild(el("i","","🧭"));am.appendChild(el("b","","Aspektarbeit"));am.appendChild(el("small","","Hier eintragen, um deine Aspekte zu integrieren."));ab.appendChild(am);ab.appendChild(el("span","mxbn-stf","Öffnen ›"));ab.onclick=function(){radBl=true;zeichne()};P.appendChild(ab);
+    if(radBl){if(!RLS){RLS=blatt("🧭 Aspektarbeit","Tippe einen Aspekt an, um mit ihm zu arbeiten",function(){RLS=null;radBl=false});RLS.m.firstChild.classList.add("mxbn-breit");RLS.bd.classList.add("mxbn");RLS.bd.style.margin="0";RLS.fu.className="mxbn-sf ein";var rf=btn("mxbn-pr","Fertig");rf.onclick=function(){if(RLS)RLS.zu()};RLS.fu.appendChild(rf)}
+     var rs0=RLS.bd.scrollTop;RLS.bd.innerHTML="";lk.style.cssText="border:0;padding:0;margin:0;background:transparent";var lh=lk.querySelector(".mxbn-kt");if(lh)lh.style.display="none";RLS.bd.appendChild(lk);RLS.bd.scrollTop=rs0}
+   }else{lk.style.marginTop="12px";P.appendChild(lk)}
+   h1.style.marginTop="14px";P.appendChild(h1);P.appendChild(h2);return}
   var rw=el("div","mxbn-rw");if(C.dd){var dd=el("div","mxbn-dd mxbn-dd3");dd.appendChild(el("small","","🧭 Deep Dive"));dd.appendChild(el("b","","Drei geführte Gespräche in die Tiefe"));["1 · Trigger verarbeiten","2 · Die zwei Seiten und die Angst dahinter","3 · Alle Glaubenssätze finden","4 · Formular mit Vorschlägen zu jedem Aspekt"].forEach(function(t,i){var a=el("a","mxbn-ddl",t);a.href=C.alt+"&tab=durchlauf&dd="+(i+1);dd.appendChild(a)});rw.appendChild(dd)}
   lk.classList.add("mxbn-rl");k.classList.add("mxbn-rk");lk.appendChild(ls);rw.appendChild(lk);rw.appendChild(k);P.appendChild(rw)};
 
