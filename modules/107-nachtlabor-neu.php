@@ -849,8 +849,8 @@ function mxnn_js() {
  // Fenster von unten
  var blatt=function(titel,sub,vz){var m=el("div","mxnn-sh"),c=el("div","mxnn-sc"),k=el("div","mxnn-sk"),kt=el("div",""),x=btn("mxnn-x","✕"),bd=el("div","mxnn-sb"),fu=el("div","mxnn-sf");
   kt.appendChild(el("b","",titel));if(sub)kt.appendChild(el("small","",sub));k.appendChild(kt);k.appendChild(x);c.appendChild(k);c.appendChild(bd);c.appendChild(fu);m.appendChild(c);
-  var auf1=true,zu=function(){if(!auf1)return;auf1=false;if(vz){try{vz()}catch(e){}}if(m.parentNode)m.parentNode.removeChild(m);if(!document.querySelector(".mxnn-sh"))document.documentElement.classList.remove("mxnn-lock")};
-  x.setAttribute("aria-label","Schließen");x.onclick=zu;m.addEventListener("click",function(e){if(e.target===m)zu()});document.body.appendChild(m);document.documentElement.classList.add("mxnn-lock");
+  var auf1=true,zu=function(){if(!auf1)return;auf1=false;if(vz){try{vz()}catch(e){}}if(m.parentNode)m.parentNode.removeChild(m);var rs=document.querySelectorAll(".mxnn-sh");if(rs.length)rs[rs.length-1].style.visibility="";if(!document.querySelector(".mxnn-sh"))document.documentElement.classList.remove("mxnn-lock")};
+  x.setAttribute("aria-label","Schließen");x.onclick=zu;m.addEventListener("click",function(e){if(e.target===m)zu()});[].forEach.call(document.querySelectorAll(".mxnn-sh"),function(o){o.style.visibility="hidden"});document.body.appendChild(m);document.documentElement.classList.add("mxnn-lock");
   return {m:m,bd:bd,fu:fu,zu:zu}};
  var zeile=function(x,heute){var r=btn("mxnn-tr"+(x.art==="klar"?" klar":""),""),m=el("span","");r.appendChild(el("i","",x.em));
   m.appendChild(el("small","",(heute?(x.nichts?"Heute":x.artl):x.lab+(x.artl&&!x.nichts&&x.art!=="traum"?" · "+x.artl:""))));

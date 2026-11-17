@@ -747,7 +747,7 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 .mxln .mxln-fr>.mxln-ubh{background:var(--c,#4f9a45)!important}.mxln-zk div,.mxln-erg div,.mxln-fa,.mxln-zyt{background:#f1f2f6}.mxln .mxln-tabs button.on{background:var(--c,#3a78d1);color:#fff}
 .mxln-chip,.mxln-sh .mxln-chip,.mxln .mxln-mehr,.mxln-sh .mxln-mehr{border-color:color-mix(in srgb,var(--c,#3a78d1) 45%,#fff)}.mxln-sc{background:#f5f5f8}.mxln-sf{border-top-color:#e2e3ea}.mxln-sh{background:rgba(15,15,25,.62)}.mxln-zk.rz.zt b{font-size:19px;padding:14px 2px 10px}
 .mxln .mxln-in,.mxln-sh .mxln-in,.mxln .mxln-ta,.mxln-sh .mxln-ta,.mxln .mxln-sel,.mxln-sh .mxln-sel{border-color:color-mix(in srgb,var(--c,#3a78d1) 45%,#fff)}
-.mxln .mxln-kc.mxln-pk{position:relative;gap:0;min-height:0;padding:0;overflow:hidden;justify-content:flex-start}.mxln-pk .mxln-pi{display:block;width:100%;height:92px;margin:0 0 9px;background-color:var(--c);background-size:cover;background-position:center}.mxln-pk b{padding:0 12px}.mxln-pk small{padding:2px 12px 12px}.mxln-pk>i{position:absolute;top:8px;right:8px}.mxln-pk:not(.ok)>i{display:none}
+.mxln .mxln-kc.mxln-pk{position:relative;gap:0;min-height:0;padding:0;overflow:visible;justify-content:flex-start}.mxln-pk .mxln-pi{display:block;width:100%;height:92px;margin:0 0 9px;border-radius:15px 15px 0 0;background-color:var(--c);background-size:cover;background-position:center}.mxln-pk b{padding:0 12px}.mxln-pk small{padding:2px 12px 12px}.mxln-pk>i{position:absolute;top:8px;right:8px}.mxln-pk:not(.ok)>i{display:none}
 @media(min-width:980px){.mxln-pk .mxln-pi{height:116px}.mxln-h2{display:block}.mxln-h2>.mxln-h2l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}.mxln-h2>.mxln-h2l>.mxln-fr{margin:0}.mxln-h2>.mxln-h2l>:not(.mxln-fr){grid-column:1/-1}}
 CSS;
 	return '<style>' . ( function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, mxln_klicks() ) : $css ) . mxln_szenen_css() . '@media(min-width:980px){.mxln .mxln-pane{column-count:2;column-gap:12px}.mxln .mxln-pane>*{break-inside:avoid;margin:0 0 12px}.mxln .mxln-pane>.mxln-nk,.mxln .mxln-pane>.mxln-lade,.mxln .mxln-pane>:only-child{column-span:all}}</style>';
@@ -775,8 +775,8 @@ function mxln_js() {
  var kk=function(t,r){var k=karte(INS?"":t,r);if(INS)k.classList.add("mxln-nackt");return k};var zahl=function(v){return v==null?"–":String(v).replace(".",",")};
  var blatt=function(titel,sub,onzu){var m=el("div","mxln-sh"),c=el("div","mxln-sc"),k=el("div","mxln-sk"),kt=el("div",""),x=btn("mxln-x","✕"),bd=el("div","mxln-sb"),fu=el("div","mxln-sf");if(AC)m.style.setProperty("--c",AC);
   kt.appendChild(el("b","",titel));if(sub)kt.appendChild(el("small","",sub));k.appendChild(kt);k.appendChild(x);c.appendChild(k);c.appendChild(bd);c.appendChild(fu);m.appendChild(c);
-  var zu=function(){if(m.parentNode)m.parentNode.removeChild(m);if(!document.querySelector(".mxln-sh"))document.documentElement.classList.remove("mxln-lock");if(onzu){var f=onzu;onzu=null;f()}};
-  x.setAttribute("aria-label","Schließen");x.onclick=zu;m.addEventListener("click",function(e){if(e.target===m)zu()});document.body.appendChild(m);document.documentElement.classList.add("mxln-lock");
+  var zu=function(){if(m.parentNode)m.parentNode.removeChild(m);var rs=document.querySelectorAll(".mxln-sh");if(rs.length)rs[rs.length-1].style.visibility="";if(!document.querySelector(".mxln-sh"))document.documentElement.classList.remove("mxln-lock");if(onzu){var f=onzu;onzu=null;f()}};
+  x.setAttribute("aria-label","Schließen");x.onclick=zu;m.addEventListener("click",function(e){if(e.target===m)zu()});[].forEach.call(document.querySelectorAll(".mxln-sh"),function(o){o.style.visibility="hidden"});document.body.appendChild(m);document.documentElement.classList.add("mxln-lock");
   return {m:m,bd:bd,fu:fu,zu:zu}};
 
  // Tagebuch-Eintrag lesen, bearbeiten, löschen
