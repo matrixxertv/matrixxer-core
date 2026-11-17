@@ -13,7 +13,7 @@ function mxacd_c_hypnagog() {
 			'Zucken, Fallen, Geräusche und Bilder im Halbschlaf sind normal. Wenn dich solche Zustände oft stark ängstigen oder du Stimmen hörst, die dich bedrohen, lass das ärztlich abklären.',
 		),
 		'gruppen' => array(
-			array( '', array(
+			array( 'Grundlagen', array(
 				array( 'id' => 'was', 't' => 'Was sind hypnagoge Zustände?', 'p' => array(
 					'Hypnagog nennt man den Zustand beim Einschlafen, hypnopomp den beim Aufwachen. Dazwischen liegt ein Bereich, in dem du weder ganz wach noch ganz im Schlaf bist.',
 					'Jeder Mensch durchläuft ihn jede Nacht, die meisten merken es nur nicht. Wer ihn bewusst erlebt, begegnet eigenen Bildern, Klängen und Gefühlen, oft sehr lebendig.',

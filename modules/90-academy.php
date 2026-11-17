@@ -112,6 +112,8 @@ function mxacd_css() {
 	. '.mxac .mxac-ik{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 12px;padding:0;border:0;background:transparent;color:#fff!important;text-align:left;cursor:pointer;box-shadow:none}.mxac .mxac-in.zu .mxac-ik{margin:0}.mxac .mxac-it{display:block;min-width:0;flex:1}.mxac .mxac-it .mxac-sub{margin:3px 0 0}.mxac .mxac-ie{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:12.5px;font-weight:800}.mxac .mxac-ie i{font-style:normal;font-size:12px}.mxac .mxac-ib[hidden]{display:none}'
 	. '@media(max-width:700px){.mxac .mxac-ie span{display:none}.mxac .mxac-ie{width:36px;height:36px;padding:0;justify-content:center}.mxac .mxac-ie i{font-size:15px}}'
 	. '@media(min-width:980px){.mxac .mxac-ie{display:none!important}.mxac .mxac-ik{cursor:default}}'
+	. '.mxac .mxac-gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 14px 12px}.mxac .mxac-gg>:last-child:nth-child(2n+1){grid-column:1/-1}.mxac button.mxac-gk{display:block;width:100%;margin:0;padding:10px 12px;border:3px solid var(--c)!important;border-radius:16px;background:color-mix(in srgb,var(--c) 7%,#fff)!important;color:#1d1740!important;text-align:left;cursor:pointer;box-shadow:none;position:relative;min-width:0}.mxac button.mxac-gk b{display:block;font-size:14.5px;font-weight:800;line-height:1.25;color:inherit;padding-right:18px}.mxac button.mxac-gk small{display:block;font-size:12px;color:#5d5878;margin-top:1px}.mxac button.mxac-gk .mxac-gb{display:block;height:6px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,#fff);margin:7px 0 3px;overflow:hidden}.mxac button.mxac-gk .mxac-gb i{display:block;height:100%;background:var(--c);border-radius:99px}.mxac button.mxac-gk em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:#5d5878}.mxac button.mxac-gk:after{content:"▾";position:absolute;right:11px;top:9px;font-size:14px;color:var(--c)}.mxac button.mxac-gk.on,.mxac button.mxac-gk.on:hover,.mxac button.mxac-gk.on:focus{background:var(--c)!important;color:#fff!important}.mxac button.mxac-gk.on small,.mxac button.mxac-gk.on em,.mxac button.mxac-gk.on:after{color:#fff}.mxac button.mxac-gk.on .mxac-gb{background:rgba(255,255,255,.3)}.mxac button.mxac-gk.on .mxac-gb i{background:#fff}.mxac button.mxac-gk.on:after{content:"▴"}.mxac .mxac-p>.mxac-gpn{margin:0 14px 14px}.mxac .mxac-gpn>.mxac-gr{display:none}.mxac .mxac-gpn[hidden]{display:none}.mxac .mxac-gpn>details:first-of-type{margin-top:0}'
+	. '@media(min-width:700px){.mxac .mxac-gg{grid-template-columns:repeat(3,minmax(0,1fr))}.mxac .mxac-gg>:last-child:nth-child(2n+1){grid-column:auto}.mxac .mxac-gg>:last-child:nth-child(3n+1){grid-column:1/-1}}'
 	. '@media(min-width:980px){.mxac-top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:stretch}.mxac .mxac-g{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px;grid-auto-rows:1fr}.mxac a.mxac-pk .mxac-pi{min-height:110px}}'
 	. '@media(max-width:700px){.mxac a.mxac-pk{padding:0!important;border-width:3px!important}.mxac a.mxac-pk .mxac-pi{min-height:78px}.mxac a.mxac-pk b{font-size:14px!important;padding:6px 9px 0}.mxac a.mxac-pk small{padding:0 9px;font-size:11px!important}.mxac a.mxac-pk .mxac-bar{margin:5px 9px 0}.mxac a.mxac-pk .mxac-st{margin:3px 9px 8px}.mxac .mxac-in h2{font-size:clamp(18px,5.4vw,24px)}.mxac .mxac-in .mxac-sub{font-size:min(13px,2.9vw)}}'
 	. '</style>' . mxacd_bild_css();
@@ -134,7 +136,7 @@ function mxacd_html( $uid ) {
 	$g .= '</div>';
 	$h = mxacd_css() . '<div class="mxac">' . ( mxacd_licht() ? '<div class="mxk-card" style="border:2px solid #f3d06b;background:#fffaf0"><p style="margin:0"><b>🎓 Die komplette Academy mit der gesamten Wissensbibliothek ist im Mentor Portal verfügbar, voraussichtlich ab 2027.</b><br>Hier bekommst du eine Kostprobe: eine Lektion pro Bereich.</p></div>' : '' ) . '<div class="mxac-top"><div class="mxac-in" id="mxac-in"><button type="button" class="mxac-ik" aria-expanded="true"><span class="mxac-it"><h2>🎓 Academy</h2><p class="mxac-sub">Das Wichtigste aus unserem Wissen.</p></span><span class="mxac-ie"><i>▲</i><span>Zuklappen</span></span></button><div class="mxac-ib"><p class="mxac-ew">Worum geht es hier?</p><p class="mxac-tx">Wir, Nicki &amp; Jonathan, haben alle unsere Artikel und Videos durchgearbeitet und nur das Wesentliche als Lektionen zusammengestellt, aufgebaut wie ein Kurs.</p><div class="mxac-is"><div><i>1</i><span><b>Bereich wählen</b><small>Träume, Astral, Hypnagogie oder Dissoziation</small></span></div><div><i>2</i><span><b>Lektionen lesen</b><small>Eine nach der anderen, in deinem Tempo</small></span></div><div><i>3</i><span><b>Abschließen</b><small>So siehst du, wie weit du schon bist</small></span></div></div><div class="mxac-st"><b>' . (int) $fer . ' von ' . (int) $ges . ' Lektionen abgeschlossen</b></div><div class="mxac-bar"><i style="width:' . ( $ges ? round( 100 * $fer / $ges ) : 0 ) . '%"></i></div></div></div>' . $g . '</div>' . $pn . mxacd_intro_js()
 		. '</div>'
-		. '<script>(function(){var g=document.getElementById("mxac-g");if(!g)return;g.addEventListener("click",function(e){var a=e.target.closest("a[data-k]");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var k=a.getAttribute("data-k"),p=document.getElementById("mxac-p-"+k),on=a.classList.contains("on");g.querySelectorAll("a").forEach(function(x){x.classList.remove("on")});document.querySelectorAll(".mxac-p").forEach(function(x){x.hidden=true});if(!on){a.classList.add("on");p.hidden=false;p.scrollIntoView({behavior:"smooth",block:"nearest"})}})})();</script>';
+		. '<script>(function(){document.addEventListener("click",function(e){var c=e.target.closest(".mxac-gk");if(!c)return;var p=c.closest(".mxac-p"),on=c.classList.contains("on"),n=c.getAttribute("data-g");p.querySelectorAll(".mxac-gk").forEach(function(x){x.classList.remove("on")});p.querySelectorAll(".mxac-gpn").forEach(function(x){x.hidden=true});if(!on){c.classList.add("on");var q=p.querySelector(".mxac-gpn[data-g=\""+n+"\"]");if(q){q.hidden=false;q.scrollIntoView({behavior:"smooth",block:"nearest"})}}})})();(function(){var g=document.getElementById("mxac-g");if(!g)return;g.addEventListener("click",function(e){var a=e.target.closest("a[data-k]");if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();var k=a.getAttribute("data-k"),p=document.getElementById("mxac-p-"+k),on=a.classList.contains("on");g.querySelectorAll("a").forEach(function(x){x.classList.remove("on")});document.querySelectorAll(".mxac-p").forEach(function(x){x.hidden=true});if(!on){a.classList.add("on");p.hidden=false;p.scrollIntoView({behavior:"smooth",block:"nearest"})}})})();</script>';
 	return $h;
 }
 
@@ -144,19 +146,33 @@ function mxacd_bereich_html( $b, $er, $offen = '' ) {
 	$h = '<div class="mxk-card"><p style="margin:0">' . esc_html( $b['intro'] ) . '</p><div class="mxac-st">' . (int) $n . ' von ' . (int) $a . ' Lektionen abgeschlossen</div>';
 	if ( $nx ) { $h .= '<a class="mxac-w" href="' . esc_url( mxacd_url( $b['slug'], $nx['id'] ) ) . '">' . ( $n ? 'Weiter mit Lektion ' : 'Starten mit Lektion ' ) . (int) $nx['nr'] . ': ' . esc_html( $nx['t'] ) . '</a>'; }
 	else { $h .= '<div class="mxac-ach" style="background:#f1fbf5;border-color:#a9dfbd;color:#0b4a2a"><b>🎉 Bereich abgeschlossen</b>Alle Lektionen sind durch. Du kannst jederzeit nachlesen und üben.</div>'; }
-	$h .= '</div>'; $all = mxacd_lektionen( $b ); $gr = null;
-	foreach ( $all as $l ) {
-		if ( $l['g'] !== $gr ) { $gr = $l['g']; if ( '' !== $gr ) { $h .= '<div class="mxac-gr">' . esc_html( $gr ) . '</div>'; } }
+	$h .= '</div>'; $all = mxacd_lektionen( $b ); $gs = array();
+	foreach ( $all as $l ) { $gs[ $l['g'] ][] = $l; }
+	$karten = count( $gs ) > 1; $gk = ''; $gp = ''; $gi = 0; $ziel = '';
+	foreach ( $gs as $gn => $ls ) { foreach ( $ls as $l ) { if ( $offen && $offen === $l['id'] ) { $ziel = $gn; } } }
+	if ( '' === $ziel && $nx ) { $ziel = $nx['g']; }
+	foreach ( $gs as $gn => $ls ) {
+		$gi++; $gd = 0; foreach ( $ls as $l ) { if ( in_array( $b['slug'] . ':' . $l['id'], $er, true ) ) { $gd++; } }
+		$h2 = '';
+		foreach ( $ls as $l ) {
 		$ok = in_array( $b['slug'] . ':' . $l['id'], $er, true );
-		$h .= '<details class="mxac-l' . ( $ok ? ' ok' : '' ) . '" id="mxac-' . esc_attr( $b['slug'] . '-' . $l['id'] ) . '"' . ( $offen === $l['id'] ? ' open' : '' ) . '><summary><span class="mxac-n">' . ( $ok ? '✓' : (int) $l['nr'] ) . '</span><span class="mxac-lt">' . esc_html( $l['t'] ) . '</span></summary><div class="mxac-art">';
-		foreach ( $l['p'] as $p ) { $h .= '<p>' . esc_html( $p ) . '</p>'; }
+		$h2 .= '<details class="mxac-l' . ( $ok ? ' ok' : '' ) . '" id="mxac-' . esc_attr( $b['slug'] . '-' . $l['id'] ) . '"' . ( $offen === $l['id'] ? ' open' : '' ) . '><summary><span class="mxac-n">' . ( $ok ? '✓' : (int) $l['nr'] ) . '</span><span class="mxac-lt">' . esc_html( $l['t'] ) . '</span></summary><div class="mxac-art">';
+		foreach ( $l['p'] as $p ) { $h2 .= '<p>' . esc_html( $p ) . '</p>'; }
 		if ( ! empty( $l['tech'] ) ) {
-			foreach ( $l['tech'] as $i => $t ) { $h .= '<div class="mxac-tc"><h4>' . ( $i + 1 ) . '. ' . esc_html( $t[0] ) . '</h4><p>' . esc_html( $t[1] ) . '</p>' . ( ! empty( $t[2] ) ? '<p class="tp">💡 ' . esc_html( $t[2] ) . '</p>' : '' ) . '</div>'; }
+			foreach ( $l['tech'] as $i => $t ) { $h2 .= '<div class="mxac-tc"><h4>' . ( $i + 1 ) . '. ' . esc_html( $t[0] ) . '</h4><p>' . esc_html( $t[1] ) . '</p>' . ( ! empty( $t[2] ) ? '<p class="tp">💡 ' . esc_html( $t[2] ) . '</p>' : '' ) . '</div>'; }
 		}
-		if ( ! empty( $l['ue'] ) ) { $h .= '<div class="mxac-ue"><b>🎯 Übung</b><br>' . esc_html( $l['ue'] ) . '</div>'; }
-		$h .= '<form class="mxac-fe" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxacd_fertig"><input type="hidden" name="b" value="' . esc_attr( $b['slug'] ) . '"><input type="hidden" name="l" value="' . esc_attr( $l['id'] ) . '">' . wp_nonce_field( 'mxac', '_wpnonce', true, false )
+		if ( ! empty( $l['ue'] ) ) { $h2 .= '<div class="mxac-ue"><b>🎯 Übung</b><br>' . esc_html( $l['ue'] ) . '</div>'; }
+		$h2 .= '<form class="mxac-fe" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxacd_fertig"><input type="hidden" name="b" value="' . esc_attr( $b['slug'] ) . '"><input type="hidden" name="l" value="' . esc_attr( $l['id'] ) . '">' . wp_nonce_field( 'mxac', '_wpnonce', true, false )
 			. '<button class="' . ( $ok ? 'und' : '' ) . '">' . ( $ok ? '✓ Abgeschlossen (zurücknehmen)' : '✓ Lektion abgeschlossen' ) . '</button></form></div></details>';
+		}
+		if ( $karten ) {
+			$auf = (string) $gn === (string) $ziel;
+			$gk .= '<button type="button" class="mxac-gk' . ( $auf ? ' on' : '' ) . '" data-g="' . $gi . '"><b>' . esc_html( $gn ) . '</b><small>' . count( $ls ) . ' Lektionen</small><span class="mxac-gb"><i style="width:' . round( 100 * $gd / count( $ls ) ) . '%"></i></span><em>' . $gd . ' von ' . count( $ls ) . ' erledigt</em></button>';
+			$gp .= '<div class="mxac-gpn" data-g="' . $gi . '"' . ( $auf ? '' : ' hidden' ) . '><div class="mxac-gr">' . esc_html( $gn ) . '</div>' . $h2 . '</div>';
+		} else { $gp .= $h2; }
 	}
+	if ( $karten ) { $h .= '<div class="mxac-gg">' . $gk . '</div>'; }
+	$h .= $gp;
 	return $h . mxacd_achtung( $b );
 }
 function mxacd_achtung( $b ) {
