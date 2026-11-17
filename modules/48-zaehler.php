@@ -447,6 +447,58 @@ function mxz_statistik_html( $uid ) {
 	}
 	return $h;
 }
+// Relax: Erklärkachel links, Bild-Karten rechts (Meditation, Hypnose, Geführt, Atmen und breit Ruhepol); der gewählte Bereich öffnet darunter im Rahmen seiner Farbe
+function mxrx_bereiche() {
+	return array(
+		'meditation' => array( '🧘', 'Meditation', 'Mit Timer, die Zeit zählt mit', '#2f8f6b' ),
+		'entspannen' => array( '🌀', 'Hypnose', 'Tiefenentspannung zum Hören', '#3a5bd0' ),
+		'gefuehrt'   => array( '🎧', 'Geführt', 'Audios zum Zurücklehnen', '#b5483a' ),
+		'atem'       => array( '🌬', 'Atmen', 'Atemball, BOLT, Wochenplan', '#0f7b8a' ),
+		'stress'     => array( '🌿', 'Ruhepol', 'Dein Nervensystem-Reset', '#a8741a' ),
+	);
+}
+function mxrx_szenen() {
+	$sp = function ( $q ) { $o = ''; foreach ( $q as $a ) { $o .= '<path transform="translate(' . $a[0] . ' ' . $a[1] . ') scale(' . $a[2] . ')" d="M0-10 2.4-2.4 10 0 2.4 2.4 0 10-2.4 2.4-10 0-2.4-2.4z" fill="#fff" opacity="' . ( $a[3] ?? '.85' ) . '"/>'; } return $o; };
+	$k = function () { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">'; };
+	$o = array();
+	$o['meditation'] = $k() . '<circle cx="200" cy="122" r="92" fill="#fff" opacity=".18"/><circle cx="200" cy="80" r="22" fill="#fff"/><path d="M162 196c0-44 14-82 38-82s38 38 38 82z" fill="#fff"/><path d="M120 200c26-22 60-26 80-10 20-16 54-12 80 10-30 10-60 12-80 4-20 8-50 6-80-4z" fill="#fff" opacity=".92"/>' . $sp( array( array( 80, 58, 1.1 ), array( 330, 66, .9 ), array( 338, 188, 1.1, '.8' ), array( 64, 182, .8, '.7' ) ) ) . '</svg>';
+	$o['entspannen'] = $k() . '<circle cx="200" cy="120" r="94" fill="#fff" opacity=".16"/><path d="M200 120m0 0a8 8 0 0 1 16 0 20 20 0 0 1-40 0 34 34 0 0 1 68 0 48 48 0 0 1-96 0 62 62 0 0 1 124 0" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>' . $sp( array( array( 66, 56, 1 ), array( 338, 62, 1.2 ), array( 342, 190, .9, '.8' ) ) ) . '</svg>';
+	$o['gefuehrt'] = $k() . '<circle cx="200" cy="122" r="92" fill="#fff" opacity=".18"/><path d="M130 142v-18a70 70 0 0 1 140 0v18" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="116" y="136" width="30" height="52" rx="14" fill="#fff"/><rect x="254" y="136" width="30" height="52" rx="14" fill="#fff"/><path d="M178 112q22 18 44 0M184 134q16 12 32 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>' . $sp( array( array( 76, 58, 1 ), array( 336, 60, 1.1 ), array( 342, 194, .9, '.8' ) ) ) . '</svg>';
+	$o['atem'] = $k() . '<circle cx="200" cy="120" r="88" fill="#fff" opacity=".14"/><circle cx="200" cy="120" r="62" fill="#fff" opacity=".22"/><circle cx="200" cy="120" r="36" fill="#fff" opacity=".95"/><path d="M60 196q70-34 140-10t140 4" stroke="#fff" stroke-width="5" fill="none" opacity=".6" stroke-linecap="round"/><path d="M70 52q60-26 120 0" stroke="#fff" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/>' . $sp( array( array( 330, 62, 1.1 ), array( 70, 150, .9, '.7' ), array( 344, 186, 1, '.8' ) ) ) . '</svg>';
+	$o['stress'] = $k() . '<circle cx="110" cy="120" r="78" fill="#fff" opacity=".14"/><path d="M110 190c-34-30-44-70-14-108 18 22 46 40 14 108z" fill="#fff"/><path d="M110 190c34-30 44-70 14-108-18 22-46 40-14 108z" fill="#fff" opacity=".8"/><path d="M200 120q30-44 60 0t60 0t60 0" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M210 160q30-30 60 0t60 0t40 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>' . $sp( array( array( 220, 56, 1 ), array( 350, 52, 1.1 ), array( 360, 190, .9, '.8' ) ) ) . '</svg>';
+	return $o;
+}
+function mxrx_css() {
+	static $f = false; if ( $f ) { return ''; } $f = true;
+	$c = '<style>.mxrx{max-width:none;margin:0}.mxrx *{box-sizing:border-box}.mxrx-top{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0 0 16px}'
+	. '.mxrx .mxrx-in{padding:16px;border-radius:20px;background:linear-gradient(135deg,#150b3d,#2a1670 55%,#4b2fd0);box-shadow:0 6px 18px rgba(42,22,112,.18);color:#fff}.mxrx .mxrx-in h2{margin:0;font-size:24px;font-weight:800;line-height:1.15;color:#fff!important}.mxrx .mxrx-in .mxrx-sub{margin:3px 0 0;font-size:14.5px;color:#d9ccff;white-space:nowrap;overflow:hidden}.mxrx .mxrx-in .mxrx-ew{margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#f7c86a}.mxrx .mxrx-in p.mxrx-tx{margin:0 0 12px;font-size:15.5px;line-height:1.55;color:#fff}'
+	. '.mxrx .mxrx-ik{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 12px;padding:0;border:0;background:transparent;color:#fff!important;text-align:left;cursor:pointer;box-shadow:none}.mxrx .mxrx-in.zu .mxrx-ik{margin:0}.mxrx .mxrx-it{display:block;min-width:0;flex:1}.mxrx .mxrx-ie{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:12.5px;font-weight:800}.mxrx .mxrx-ie i{font-style:normal;font-size:12px}.mxrx .mxrx-ib[hidden]{display:none}'
+	. '.mxrx .mxrx-is{display:grid;gap:8px;margin:0}.mxrx .mxrx-is>div{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.12)}.mxrx .mxrx-is i{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f7c86a;color:#2a1670;font-style:normal;font-weight:800}.mxrx .mxrx-is b{display:block;font-size:15px;color:#fff}.mxrx .mxrx-is small{display:block;font-size:12.5px;color:#d9ccff}'
+	. '.mxrx-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mxrx a.mxrx-pk{display:flex;flex-direction:column;padding:0;overflow:hidden;border:3px solid var(--c);border-radius:18px;background:color-mix(in srgb,var(--c) 7%,#fff);color:#14112b!important;text-decoration:none!important;position:relative;min-width:0}.mxrx a.mxrx-pk .mxrx-pi{display:block;min-height:78px;flex:1;background-color:var(--c)}.mxrx a.mxrx-pk b{display:block;padding:7px 10px 0;font-size:14.5px;font-weight:800;line-height:1.2}.mxrx a.mxrx-pk small{display:block;padding:1px 10px 9px;font-size:11.5px;line-height:1.3;color:#5d5878}.mxrx a.mxrx-pk.on{box-shadow:0 0 0 2px var(--c)}.mxrx a.mxrx-pk.on:after{content:"\\2713";position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--c);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}'
+	. '.mxrx .mxrx-g>a.mxrx-wide{grid-column:1/-1;flex-direction:row;align-items:stretch}.mxrx a.mxrx-wide .mxrx-pi{flex:0 0 38%;min-height:70px}.mxrx a.mxrx-wide .mxrx-tt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 0}.mxrx a.mxrx-wide b{font-size:16px}'
+	. '.mxrx .mxrx-p{margin:0 0 14px;border:3px solid var(--c);border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--c) 6%,#fff)}.mxrx .mxrx-p[hidden]{display:none}.mxrx .mxrx-ph{padding:11px 16px;background:var(--c);color:#fff;font-size:16px;font-weight:800}.mxrx .mxrx-pb{padding:14px}.mxrx .mxrx-pb>:first-child{margin-top:0}'
+	. '@media(max-width:700px){.mxrx .mxrx-ie span{display:none}.mxrx .mxrx-ie{width:36px;height:36px;padding:0;justify-content:center}.mxrx .mxrx-ie i{font-size:15px}.mxrx .mxrx-in h2{font-size:clamp(18px,5.4vw,24px)}.mxrx .mxrx-in .mxrx-sub{font-size:min(13px,2.9vw)}.mxrx .mxrx-pb{padding:10px}}'
+	. '@media(min-width:980px){.mxrx-top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:stretch}.mxrx-g{gap:14px;grid-template-rows:repeat(2,1fr) auto}.mxrx a.mxrx-wide .mxrx-pi{min-height:84px}.mxrx a.mxrx-pk .mxrx-pi{min-height:96px}.mxrx .mxrx-ie{display:none!important}.mxrx .mxrx-ik{cursor:default}}';
+	foreach ( mxrx_szenen() as $k => $svg ) { $c .= '.mxrx a.mxrx-pk.k-' . $k . ' .mxrx-pi{background-image:url("data:image/svg+xml,' . rawurlencode( $svg ) . '"),linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#fff),var(--c));background-size:auto 100%,cover;background-repeat:no-repeat,no-repeat;background-position:center,center}'; }
+	return $c . '</style>';
+}
+function mxrx_html( $tabs, $in, $z ) {
+	$bs = mxrx_bereiche(); $g = '<div class="mxrx-g" id="mxrx-g">'; $pn = '';
+	foreach ( $bs as $k => $b ) {
+		if ( ! isset( $tabs[ $k ] ) ) { continue; }
+		$auf = $k === $z; $breit = 'stress' === $k;
+		$g .= '<a class="mxrx-pk k-' . esc_attr( $k ) . ( $breit ? ' mxrx-wide' : '' ) . ( $auf ? ' on' : '' ) . '" data-p="' . esc_attr( $k ) . '" style="--c:' . esc_attr( $b[3] ) . '" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => $k ) ) ) . '"><span class="mxrx-pi"></span>'
+			. ( $breit ? '<span class="mxrx-tt"><b>' . esc_html( $b[1] ) . '</b><small>' . esc_html( $b[2] ) . '</small></span>' : '<b>' . esc_html( $b[1] ) . '</b><small>' . esc_html( $b[2] ) . '</small>' ) . '</a>';
+		$pn .= '<div class="mxrx-p mxz-pane" id="mxrx-p-' . esc_attr( $k ) . '" data-p="' . esc_attr( $k ) . '"' . ( $auf ? '' : ' hidden' ) . ' style="--c:' . esc_attr( $b[3] ) . '"><div class="mxrx-ph">' . $b[0] . ' ' . esc_html( $b[1] ) . '</div><div class="mxrx-pb">' . ( $in[ $k ] ?? '' ) . '</div></div>';
+	}
+	$g .= '</div>';
+	$st = '';
+	foreach ( array( array( '1', 'Übung wählen', 'Meditation, Hypnose, Geführt, Atmen oder Ruhepol' ), array( '2', 'Zur Ruhe kommen', 'Schon ein paar Minuten am Tag wirken' ), array( '3', 'Zeit zählt mit', 'Deine Übungszeit landet automatisch im Fortschritt' ) ) as $x ) { $st .= '<div><i>' . $x[0] . '</i><span><b>' . $x[1] . '</b><small>' . $x[2] . '</small></span></div>'; }
+	return mxrx_css() . '<div class="mxrx" id="mxrx"><div class="mxrx-top"><div class="mxrx-in" id="mxrx-in"><button type="button" class="mxrx-ik" aria-expanded="true"><span class="mxrx-it"><h2>🌬 Relax</h2><p class="mxrx-sub">Zur Ruhe kommen und regenerieren.</p></span><span class="mxrx-ie"><i>▲</i><span>Zuklappen</span></span></button>'
+		. '<div class="mxrx-ib"><p class="mxrx-ew">Worum geht es hier?</p><p class="mxrx-tx">Hier fährst du dein Nervensystem herunter und lässt Körper und Kopf regenerieren, mit Meditation, Hypnose, geführten Audios, Atemübungen und dem Ruhepol-Programm.</p><div class="mxrx-is">' . $st . '</div></div></div>' . $g . '</div>' . $pn . '</div>'
+		. '<script>(function(){var r=document.getElementById("mxrx-in"),g=document.getElementById("mxrx-g"),m=document.getElementById("mxrx");if(!r||!g||!m)return;var k=r.querySelector(".mxrx-ik"),b=r.querySelector(".mxrx-ib"),e=r.querySelector(".mxrx-ie");var dk=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)};var set=function(zu){b.hidden=zu;r.classList.toggle("zu",zu);k.setAttribute("aria-expanded",zu?"false":"true");e.innerHTML=zu?"<i>▼</i><span>Aufklappen</span>":"<i>▲</i><span>Zuklappen</span>"};var z=0;try{z=localStorage.getItem("mxrx_zu")==="1"?1:0}catch(x){}if(!dk()&&z)set(true);k.onclick=function(){if(dk())return;var zu=!b.hidden;set(zu);try{localStorage.setItem("mxrx_zu",zu?"1":"0")}catch(x){}};'
+		. 'g.addEventListener("click",function(ev){var a=ev.target.closest("a[data-p]");if(!a||ev.metaKey||ev.ctrlKey)return;ev.preventDefault();var p=a.getAttribute("data-p"),on=a.classList.contains("on");g.querySelectorAll("a").forEach(function(x){x.classList.remove("on")});m.querySelectorAll(".mxrx-p").forEach(function(x){x.hidden=true});if(!on){a.classList.add("on");var q=document.getElementById("mxrx-p-"+p);if(q){q.hidden=false;q.scrollIntoView({behavior:"smooth",block:"nearest"})}}})})();</script>';
+}
 function mxz_uebersicht( $uid ) {
 	$liste = array_intersect_key( mxz_liste(), array( 'meditation' => 1 ) ); if ( ! $liste ) { return '<div class="mxk-card"><p>Es sind gerade keine Zähler aktiv.</p></div>'; }
 	$z = isset( $_GET['z'] ) ? sanitize_key( wp_unslash( $_GET['z'] ) ) : 'meditation';
@@ -456,17 +508,12 @@ function mxz_uebersicht( $uid ) {
 	if ( function_exists( 'mxat_html' ) ) { $tabs['atem'] = '🌬 Atmen'; }
 	if ( function_exists( 'mxst_sichtbar' ) && mxst_sichtbar() ) { $tabs['stress'] = '🧘 Ruhepol'; }
 	if ( ! isset( $tabs[ $z ] ) ) { $z = 'meditation'; }
-	$h = mxz_css_js() . '<style>.mxz-tabs{display:flex;gap:6px;margin:0 0 14px;padding:8px;border-radius:20px;background:linear-gradient(135deg,#2a1670,#5b34d1);box-shadow:0 4px 14px rgba(43,22,112,.35)}.mxz-tabs a{flex:1 1 0;min-width:0;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:2px;overflow:hidden;padding:8px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:15px;line-height:1.15}.mxz-tabs a .e{display:block;font-size:20px;line-height:1}.mxz-tabs a .t{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}@media(max-width:480px){.mxz-tabs{gap:4px;padding:6px}.mxz-tabs a{font-size:10.5px;letter-spacing:-.2px;padding:7px 1px}.mxz-tabs a .e{font-size:18px}}.mxz-tabs a.on,.mxz-tabs a.is-on{background:linear-gradient(135deg,#e9cf86,#b88a2e)!important;border-color:#e9cf86!important;color:#241800!important}</style><div class="mxz-tabs" id="mxz-tabs">';
-	foreach ( $tabs as $k => $nm ) { if ( 'stress' === $k ) { continue; } $h .= '<a data-p="' . esc_attr( $k ) . '" class="' . ( $k === $z ? 'on' : '' ) . '" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => $k ) ) ) . '">' . ( ( $pp = explode( ' ', $nm, 2 ) ) && isset( $pp[1] ) ? '<span class="e">' . esc_html( $pp[0] ) . '</span><span class="t">' . esc_html( $pp[1] ) . '</span>' : esc_html( $nm ) ) . '</a>'; }
-	$h .= '</div>';
 	$in = array( 'meditation' => mxz_detail( $uid, $liste['meditation'], true ) );
 	if ( isset( $tabs['entspannen'] ) ) { $in['entspannen'] = '<p class="mxk-small" style="margin:0 0 10px">Die Zeit, die du hier entspannst (ab einer Minute), zählt auch zu deiner Meditationszeit.</p>' . mxnl_entspannen_html(); }
 	if ( isset( $tabs['gefuehrt'] ) ) { $in['gefuehrt'] = mxz_gefuehrt_html(); }
 	if ( isset( $tabs['atem'] ) ) { $in['atem'] = mxat_html( $uid ); }
 	if ( isset( $tabs['stress'] ) ) { $in['stress'] = mxst_html( $uid ); }
-	foreach ( $in as $k => $x ) { $h .= '<div class="mxz-pane" data-p="' . esc_attr( $k ) . '" style="display:' . ( $k === $z ? 'block' : 'none' ) . '">' . $x . '</div>'; }
-	if ( function_exists( 'mxem_karte' ) ) { $h .= mxem_karte( 'relax' ); }
-	return $h . '<script>(function(){var t=document.getElementById("mxz-tabs");if(!t)return;t.addEventListener("click",function(e){var a=e.target.closest("a[data-p]");if(!a)return;e.preventDefault();var p=a.getAttribute("data-p");t.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a)});document.querySelectorAll(".mxz-pane").forEach(function(x){x.style.display=x.getAttribute("data-p")===p?"block":"none"});window.scrollTo(0,0)})})();</script>';
+	return mxz_css_js() . mxrx_html( $tabs, $in, $z ) . ( function_exists( 'mxem_karte' ) ? mxem_karte( 'relax' ) : '' );
 }
 // ---------------------------------------------------------------------------
 // Geführte Meditationen (Audio, einmal gesprochen und als Datei im Plugin). Die Hörzeit zählt zur Meditationszeit.
