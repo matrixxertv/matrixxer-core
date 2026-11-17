@@ -250,7 +250,7 @@ function mxln_zy_hg_auswertung( $s ) {
 		$hat = false;
 		foreach ( array( 'zy_lust', 'zy_harm' ) as $q ) { $v = (int) ( $f[ $q ] ?? 0 ); if ( $v >= 1 && $v <= 5 ) { $sk[ $q ][ $t ][] = $v; $hat = true; } }
 		if ( $w ) {
-			$hat = true; $g = $gew[ (string) ( $f['zy_hgs'] ?? '' ) ] ?? 1;
+			$hat = true; $sv = $f['zy_hgs'] ?? 0; $g = is_numeric( $sv ) ? ( (int) $sv >= 4 ? 3 : ( 3 === (int) $sv ? 2 : 1 ) ) : ( $gew[ (string) $sv ] ?? 1 );
 			foreach ( $w as $m ) { $m = (string) $m; $a = mxln_zy_hg_aspekt( $m ); $k = '' !== $a ? $a : $m; if ( ! isset( $z[ $k ] ) ) { $z[ $k ] = array( 'm' => array(), 't' => array(), 'n' => 0 ); } $z[ $k ]['m'][ $m ] = 1; $z[ $k ]['n']++; $z[ $k ]['t'][ $t ] = max( $z[ $k ]['t'][ $t ] ?? 0, $g ); }
 		}
 		if ( $hat ) { $tage++; $max = max( $max, $t ); }
