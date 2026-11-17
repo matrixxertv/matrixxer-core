@@ -642,5 +642,6 @@ add_action( 'admin_post_mxnl_rueck', function () {
 	$alle = get_user_meta( $uid, 'mxnl_rueck', true ); $alle = is_array( $alle ) ? $alle : array();
 	$alle[ $wk ] = array( 'b' => array_slice( $ids, 0, 3 ), 'f' => mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['funk'] ?? '' ) ) ), 0, 600 ), 'z' => mb_substr( trim( sanitize_textarea_field( wp_unslash( $_POST['ziel'] ?? '' ) ) ), 0, 400 ) );
 	krsort( $alle ); $alle = array_slice( $alle, 0, 80, true ); update_user_meta( $uid, 'mxnl_rueck', $alle );
+	if ( 'nn' === sanitize_key( wp_unslash( $_POST['zu'] ?? '' ) ) && function_exists( 'mxnn_url' ) ) { wp_safe_redirect( add_query_arg( array( 'rb' => '1', 'nn' => 'rb' ), mxnn_url( array() ) ) ); exit; }
 	wp_safe_redirect( add_query_arg( 'rb', '1', mxnl_url( 'traum' ) ) . '#rueckblick' ); exit;
 } );

@@ -149,5 +149,10 @@ pruefe( false !== strpos( $js, 'bd.appendChild(el("p","mxnn-lb","Überschrift (f
 $mr = file_get_contents( __DIR__ . '/../modules/105-morgenrunde.php' );
 pruefe( false !== strpos( $mr, 'function mxmr_titel_setzen' ) && false !== strpos( $mr, 'Überschrift (freiwillig)' ) && false !== strpos( $mr, "'titel' => \$ti" ) && false !== strpos( $mr, 'titel:tt2' ), 'Morgenrunde: Überschrift beim Traum eintragen und speichern' );
 $wi = mxnn_wege_aus( array( 'ia' => 7, 'iwt' => 3 ) ); pruefe( $wi['klar']['s'][2]['ok'] && $wi['klar']['s'][3]['ok'] && 'Intention wiederholt' === $wi['klar']['s'][3]['t'], 'Stufe Intention 3 Tage 10 Mal wiederholt: ' . json_encode( $wi['klar']['s'][3] ) );
+$nl = file_get_contents( __DIR__ . '/../modules/80-nachtlabor.php' );
+pruefe( false !== strpos( $js, 'IN3.insertBefore(ir,IN3.querySelector(".mxnn-ib"))' ) && false === strpos( $js, 'mxnn-twh","✍️ Traum festhalten"' ) && false !== strpos( $js, '#mxnn-intro .mxnn-ir' ), 'Nachtlabor: die zwei Buttons sitzen in der Einführungskachel, außerhalb des Zuklapp-Teils' );
+pruefe( false !== strpos( $js, '.mxnn .mxnn-rs{margin-bottom:12px}' ), 'Nachtlabor: Abstand zwischen Fokus wählen und Mein Fokus' );
+pruefe( false !== strpos( $js, '"wk","📝","Wochenrückblick"' ) && false !== strpos( $js, 'wk:RWK' ) && false !== strpos( $js, 'id="mxnn-rb"' ) && false !== strpos( $js, 'zi.value="nn"' ), 'Nachtlabor: Wochenrückblick als Kachel im Überblick (Karte mit dem bestehenden Formular)' );
+pruefe( false !== strpos( $nl, "'nn' => 'rb'" ) && false !== strpos( $nl, "'nn' === sanitize_key" ), 'Wochenrückblick: nach dem Speichern zurück ins neue Nachtlabor, Karte wieder offen' );
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Nachtlabor neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );
