@@ -258,6 +258,7 @@ function mxln_zy_hg_auswertung( $s ) {
 	if ( ! $z && ! $sk['zy_lust'] && ! $sk['zy_harm'] ) { return '<p>Noch keine Einträge. Tippe im Zyklus-Eintrag bei „Stimmung im Hintergrund“ an, was leise mitläuft, und trag Lust und Harmonie ein. Dann siehst du hier, an welchem Zyklustag was da ist.</p>'; }
 	uasort( $z, function ( $a, $b ) { return $b['n'] <=> $a['n']; } );
 	$h = '<p style="margin:0 0 8px;font-size:13.5px;color:#5d5878">Jede Zeile ist ein Aspekt oder eine Frage, jedes Kästchen ein Zyklustag (1 bis ' . (int) $max . '). Je dunkler, desto stärker.</p>';
+	$h .= '<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12.5px;color:#5d5878"><span>blass</span><span style="flex:1;height:10px;border-radius:6px;background:linear-gradient(90deg,#ece8f7,#7c4dff)"></span><span>dunkel</span></div><p style="margin:0 0 12px;font-size:12.5px;color:#5d5878">Blass = schwach oder niedrig, dunkel = stark oder hoch. Bei Lust und Harmonie heißt dunkel also mehr davon.</p>';
 	$streifen = function ( $titel, $sub, $zellen, $bereiche ) use ( $max ) {
 		$zeile = ''; for ( $i = 1; $i <= $max; $i++ ) { $zeile .= $zellen( $i ); }
 		return '<div style="margin:0 0 10px"><b style="font-size:14.5px">' . esc_html( $titel ) . '</b> <small style="color:#5d5878">' . esc_html( $sub ) . '</small><div style="display:grid;grid-template-columns:repeat(' . (int) $max . ',minmax(0,1fr));gap:2px;margin:4px 0 2px">' . $zeile . '</div><small style="color:#5d5878">' . esc_html( $bereiche ) . '</small></div>';
