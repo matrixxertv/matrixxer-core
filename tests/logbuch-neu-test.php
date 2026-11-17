@@ -68,5 +68,11 @@ $lang = str_repeat( 'Wort ', 60 ) . 'dann kam die Mutter ins Zimmer und ' . str_
 pruefe( false !== mb_strpos( $sn, 'Mutter' ) && 0 === mb_strpos( $sn, '… ' ) && mb_strlen( $sn ) <= 106, 'Faden-Schnipsel zeigt die Fundstelle: ' . $sn );
 pruefe( 'Kurzer Text mit Mutter' === mxln_faden_schnipsel( 'Mutter', 'Kurzer Text mit Mutter' ) && 'abcde …' === mxln_faden_schnipsel( 'zzz', 'abcdefgh', 5 ), 'Faden-Schnipsel kurz' );
 
+// Sport: Einträge im Format des bisherigen Logbuchs (sp_m mit a, m, kc), Sportarten werden mitgeführt
+$x = mxln_sport_setzen( array( 'f' => array() ), array( array( 'z' => 'mittag', 'a' => 'Yoga', 'm' => 30, 'kc' => '', 'nt' => '' ), array( 'z' => 'abend', 'a' => 'Laufen', 'm' => 45, 'kc' => 300, 'nt' => '' ) ) );
+pruefe( 2 === count( $x['f']['sp_m'] ) && array( 'Yoga', 'Laufen' ) === $x['f']['sp_art'], 'Sport: speichern mit Sportarten' );
+$l = mxln_sport_liste( $x ); pruefe( 2 === count( $l ) && 'Laufen' === $l[1]['a'] && 45 === $l[1]['m'] && 300 === $l[1]['kc'] && 1 === $l[1]['i'], 'Sport: Liste des Tages' );
+$y = mxln_sport_setzen( $x, array() ); pruefe( ! isset( $y['f']['sp_m'] ) && ! isset( $y['f']['sp_art'] ), 'Sport: alles entfernt' );
+
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Logbuch neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );

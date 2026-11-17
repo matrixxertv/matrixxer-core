@@ -160,6 +160,7 @@ function mxht_items_roh( $uid ) {
 	if ( $ich && function_exists( 'mxtb_url' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() && function_exists( 'mxtb_set' ) ) {
 		$st2 = mxtb_set(); $lb2 = function_exists( 'mxtb_eintraege' ) ? mxtb_eintraege() : array();
 		$o[] = array( 'g' => 'Logbuch', 'gz' => 'Logbuch', 'sid' => 'lb_tagebuch', 'sl' => 'Tagebuch geschrieben', 't' => 'Tagebuch geschrieben', 'ok' => ! empty( $lb2[ $heute ]['tx'] ), 'u' => mxtb_url(), 'k' => '', 'aus' => 1 );
+		if ( mxtb_ein( 'sport', $st2 ) ) { $o[] = array( 'g' => 'Logbuch', 'gz' => 'Logbuch', 'sid' => 'lb_sport', 'sl' => 'Sport eingetragen', 't' => 'Sport eingetragen', 'ok' => ! empty( $lb2[ $heute ]['f']['sp_m'] ), 'u' => function_exists( 'mxln_url' ) ? mxln_url( array( 'p' => 'sport' ) ) : mxtb_url(), 'k' => '' ); }
 		if ( mxtb_ein( 'ernaehrung', $st2 ) ) { $o[] = array( 'g' => 'Logbuch', 'gz' => 'Logbuch', 'sid' => 'lb_ernaehrung', 'sl' => 'Ernährung eingetragen', 't' => 'Ernährung eingetragen', 'ok' => ! empty( $lb2[ $heute ]['f']['ern_m'] ), 'u' => mxtb_url( array( 'p' => 'essen' ) ), 'k' => '', 'aus' => 1 ); }
 		if ( mxtb_ein( 'zyklus', $st2 ) ) { $o[] = array( 'g' => 'Logbuch', 'gz' => 'Logbuch', 'sid' => 'lb_zyklus', 'sl' => 'Zyklus eingetragen (selbst abhaken)', 't' => 'Zyklus eingetragen', 'ok' => false, 'u' => mxtb_url(), 'k' => '', 'aus' => 1 ); }
 	}

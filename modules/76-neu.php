@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-17' => array(
+			array( 'neu', '<b>Sport im Logbuch</b>: Ist Sport in den Logbuch-Einstellungen an, gibt es im Logbuch eine Sport-Kachel (Art, Dauer, optional kcal, mehrere am Tag) und einen Punkt in „Mein Tag“.' ),
 			array( 'neu', '<b>Einrichtung für Neue</b>: Beim ersten Start führen dich Karten durchs Portal. Danach beantwortest du ein paar einfache Fragen (z. B. „Lust auf Meditieren?“), und Mein Tag, Logbuch, Nachtlabor und Mails stellen sich passend ein. Unter Hilfe &amp; Ideen startest du sie jederzeit neu.' ),
 			array( 'neu', '<b>Hilfe &amp; Ideen</b>: Unter Konto &amp; Einstellungen kannst du uns jetzt direkt schreiben, wenn du Hilfe brauchst oder eine Idee hast.' ),
 			array( 'neu', '<b>Zyklus: Lust und Beziehung</b>: Im Zyklus-Eintrag gibt es jetzt Lust auf Sex und Harmonie in der Beziehung mit je 5 Smileys, und die Stärke der Hintergrund-Stimmung. Die Auswertung zeigt alles pro Zyklustag.' ),
