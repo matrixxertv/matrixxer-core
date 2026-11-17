@@ -1147,7 +1147,7 @@ function mxa_bereich_html( $uid ) {
 		) )
 	);
 	$h .= mxco_kacheln( 'mxa-ber-k', $k );
-	if ( function_exists( 'mxse_url' ) ) { $h .= '<p style="text-align:center;margin:16px 0 0"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxse_url() ) . '">⚙️ Einstellungen öffnen</a><br><span class="mxk-small">E-Mails, Teilen und Privatsphäre, Logbuch, Konto</span></p>'; }
+	if ( function_exists( 'mxse_url' ) ) { $h .= '<p style="text-align:center;margin:16px 0 0"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxse_url() ) . '">⚙️ Einstellungen öffnen</a><br><span class="mxk-small">Konto, E-Mails und deine Bereiche</span></p>'; }
 	return $h . '</div>';
 }
 add_filter( 'mxco_tabs', function ( $t ) {

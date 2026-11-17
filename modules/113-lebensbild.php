@@ -97,5 +97,5 @@ add_action( 'admin_post_mxlb_save', function () {
 	$uid = get_current_user_id(); $z = isset( $_POST['z'] ) && is_array( $_POST['z'] ) ? wp_unslash( $_POST['z'] ) : array(); $m = array();
 	foreach ( mxlb_ki() as $k => $d ) { foreach ( array_keys( mxlb_quellen() ) as $q ) { if ( ! in_array( $q, $d[1], true ) ) { $m[ $k ][ $q ] = ! empty( $z[ $k ][ $q ] ) ? 1 : 0; } } }
 	update_user_meta( $uid, 'mxlb', $m );
-	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'lebensbild', 'gespeichert' => 1 ) ) : home_url( '/community/' ) ); exit;
+	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'ki', 's' => 'lb', 'gespeichert' => 1 ) ) : home_url( '/community/' ) ); exit;
 } );

@@ -253,7 +253,7 @@ add_action( 'admin_post_mxan_al', function () {
 	$post = isset( $_POST['q'] ) && is_array( $_POST['q'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['q'] ) ) : array(); $q = array();
 	foreach ( array_keys( mxan_al_quellen() ) as $k ) { if ( in_array( $k, $post, true ) ) { $q[] = $k; } }
 	update_user_meta( $uid, 'mxan_al', array( 'q' => $q, 'ts' => time() ) );
-	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'teilen', 'gespeichert' => 1 ) ) : admin_url() ); exit;
+	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'ki', 's' => 'al', 'gespeichert' => 1 ) ) : admin_url() ); exit;
 } );
 function mxan_al_html( $uid ) {
 	if ( ! ( function_exists( 'mxtf_ok' ) && mxtf_ok() ) && ! ( function_exists( 'mxkt_ok' ) && mxkt_ok() ) ) { return ''; }
@@ -271,7 +271,7 @@ add_action( 'admin_post_mxan_einst', function () {
 	$e = array( 'q' => $q, 'profil' => empty( $_POST['profil'] ) ? 0 : 1, 'auto' => empty( $_POST['auto'] ) ? 0 : 1, 'ts' => time() );
 	update_user_meta( $uid, 'mxan_ok', $e );
 	if ( ! $e['auto'] || ! $q ) { delete_user_meta( $uid, 'mxan_an' ); } elseif ( ! empty( mxan_meta( $uid, 'mxan_t' )['ts'] ) ) { update_user_meta( $uid, 'mxan_an', 1 ); }
-	$ziel = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse', 'gespeichert' => 1 ) ) : admin_url();
+	$ziel = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'ki', 's' => 'ana', 'gespeichert' => 1 ) ) : admin_url();
 	wp_safe_redirect( $ziel ); exit;
 } );
 // Formular mit einem Haken je Datenquelle (Einstellungen → KI-Analyse). Ohne Haken liest die KI nichts.

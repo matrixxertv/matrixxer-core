@@ -14,7 +14,7 @@ add_action( 'init', function () {
 // Liste: nur Anzeige (voller Text, Absender, Datum), kein Bearbeiten
 add_filter( 'manage_mx_idee_posts_columns', function ( $c ) { return array( 'cb' => $c['cb'] ?? '', 'mxid_text' => 'Idee', 'mxid_von' => 'Von', 'date' => 'Datum' ); } );
 add_action( 'manage_mx_idee_posts_custom_column', function ( $col, $id ) {
-	if ( 'mxid_text' === $col ) { echo '<div style="max-width:720px;white-space:pre-wrap">' . esc_html( get_post_field( 'post_content', $id ) ) . '</div>'; }
+	if ( 'mxid_text' === $col ) { echo ( 'hilfe' === get_post_meta( $id, 'mxid_art', true ) ? '<strong style="color:#b8302f">🙋 Hilfe-Anfrage</strong>' : '' ) . '<div style="max-width:720px;white-space:pre-wrap">' . esc_html( get_post_field( 'post_content', $id ) ) . '</div>'; }
 	if ( 'mxid_von' === $col ) {
 		$u = (int) get_post_meta( $id, 'mxid_uid', true ); $n = (string) get_post_meta( $id, 'mxid_name', true ); $m = (string) get_post_meta( $id, 'mxid_mail', true );
 		echo esc_html( $n ) . ( $m ? '<br><a href="mailto:' . esc_attr( $m ) . '">' . esc_html( $m ) . '</a>' : '' ) . ( $u ? '<br><span class="description">Mitglied</span>' : '' );
@@ -38,8 +38,10 @@ function mxid_senden() {
 	if ( $heute >= 5 ) { $ende( false, 'zuviel' ); }
 	update_user_meta( $uid, 'mxid_n_' . wp_date( 'Ymd' ), $heute + 1 );
 	$u = get_userdata( $uid );
-	$id = wp_insert_post( array( 'post_type' => 'mx_idee', 'post_status' => 'publish', 'post_title' => mb_substr( preg_replace( '/\s+/', ' ', $t ), 0, 70 ), 'post_content' => $t ) );
+	$hilfe = 'hilfe' === sanitize_key( wp_unslash( $_POST['mxid_art'] ?? '' ) ); // aus „Hilfe & Ideen“ in den Einstellungen: als Hilfe-Anfrage kennzeichnen
+	$id = wp_insert_post( array( 'post_type' => 'mx_idee', 'post_status' => 'publish', 'post_title' => ( $hilfe ? 'Hilfe: ' : '' ) . mb_substr( preg_replace( '/\s+/', ' ', $t ), 0, 70 ), 'post_content' => $t ) );
 	if ( ! $id || is_wp_error( $id ) ) { $ende( false, 'fehler' ); }
+	if ( $hilfe ) { update_post_meta( $id, 'mxid_art', 'hilfe' ); }
 	update_post_meta( $id, 'mxid_uid', $uid ); update_post_meta( $id, 'mxid_name', $u ? ( $u->first_name ?: $u->display_name ) : '' ); update_post_meta( $id, 'mxid_mail', $u ? $u->user_email : '' );
 	$ende( true, 'ok' );
 }
