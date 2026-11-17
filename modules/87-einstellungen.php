@@ -111,18 +111,15 @@ function mxse_mails( $uid ) {
 // BaseCamp: was andere Mitglieder sehen (Voreinstellungen fürs Teilen) und was gerade geteilt ist
 function mxse_teilen( $uid ) {
 	$name = function_exists( 'mxco_name' ) ? mxco_name( $uid ) : wp_get_current_user()->display_name; $wo = function_exists( 'mxco_teilen_std' ) && mxco_teilen_std(); $an = mxse_anon_std();
-	$h = '<div class="mxk-card"><ul class="mxse-ul">'
-		. '<li>🔒 <b>Nur du:</b> Träume, Logbuch, Tagebuch, Intentionen, Zähler und Auswertungen.</li>'
-		. '<li>👥 <b>BaseCamp:</b> nur, was du selbst teilst (Beiträge im Austausch, Wochen-Journal, Erlebnisse, FLUX-Fragen).</li></ul></div>';
+	$h = '<div class="mxk-card mxse-info"><p>🔒 <b>Nur du:</b> Träume, Logbuch, Tagebuch, Intentionen, Zähler, Auswertungen.</p><p>👥 <b>BaseCamp:</b> nur, was du selbst teilst.</p></div>';
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_teilen">' . wp_nonce_field( 'mxse_teilen', '_wpnonce', true, false )
-		. '<input type="hidden" name="block" value="community"><div class="mxk-card"><h3 style="margin-top:0">Wenn ich etwas teile</h3>'
-		. '<p class="mxk-small"><b>📅 52-Wochen-Journal:</b> Bei einem neuen Eintrag ist „Mit dem BaseCamp teilen“</p>'
-		. '<label class="mxse-c"><input type="radio" name="woche" value="0"' . ( $wo ? '' : ' checked' ) . '> Aus, ich entscheide jedes Mal selbst</label>'
-		. '<label class="mxse-c"><input type="radio" name="woche" value="1"' . ( $wo ? ' checked' : '' ) . '> Schon angehakt, ich kann es abwählen</label>'
-		. '<p class="mxk-small" style="margin-top:12px"><b>🌍 Erlebnisse und FLUX-Fragen:</b> Wie sollen wir dich zeigen?</p>'
-		. '<label class="mxse-c"><input type="radio" name="anon" value="0"' . ( $an ? '' : ' checked' ) . '> 👤 Mit Vornamen (' . esc_html( $name ) . ')</label>'
-		. '<label class="mxse-c"><input type="radio" name="anon" value="1"' . ( $an ? ' checked' : '' ) . '> 🎭 Anonym</label>'
-		. '<p class="mxk-small">Das ist nur die Voreinstellung. Bei jedem Beitrag kannst du es ändern.</p><button class="mxk-btn">Speichern</button></div></form>';
+		. '<input type="hidden" name="block" value="community"><div class="mxk-card"><p class="mxse-fh">📅 52-Wochen-Journal: neuer Eintrag</p>'
+		. '<label class="mxse-c"><input type="radio" name="woche" value="0"' . ( $wo ? '' : ' checked' ) . '> <span>Nicht geteilt, ich entscheide selbst</span></label>'
+		. '<label class="mxse-c"><input type="radio" name="woche" value="1"' . ( $wo ? ' checked' : '' ) . '> <span>Zum Teilen vorgehakt</span></label>'
+		. '<p class="mxse-fh" style="margin-top:16px">🌍 Erlebnisse &amp; FLUX-Fragen: so zeigen wir dich</p>'
+		. '<label class="mxse-c"><input type="radio" name="anon" value="0"' . ( $an ? '' : ' checked' ) . '> <span>👤 Mit Vornamen (' . esc_html( $name ) . ')</span></label>'
+		. '<label class="mxse-c"><input type="radio" name="anon" value="1"' . ( $an ? ' checked' : '' ) . '> <span>🎭 Anonym</span></label>'
+		. '<p class="mxk-small" style="margin:8px 0 0">Nur die Voreinstellung, bei jedem Beitrag änderbar.</p><button class="mxk-btn">Speichern</button></div></form>';
 	return $h . mxse_geteilt_html( $uid );
 }
 
@@ -259,7 +256,12 @@ function mxse_traeume( $uid ) {
 	$h = '';
 	if ( function_exists( 'mxti_panel' ) ) {
 		$im = (string) mxti_panel( $uid );
-		if ( '' !== $im ) { $im = preg_replace( '#(<form\b[^>]*>)#', '$1<input type="hidden" name="mxti_ziel" value="einstellungen">', $im ); $h .= preg_replace( '#<details id="mxti"(?![^>]* open)#', '<details id="mxti" open', $im, 1 ); }
+		if ( '' !== $im ) {
+			$im = str_replace( array( 'border:2px solid #5b34d1;margin:16px 0', '#7c3aed', 'rows="10"' ), array( 'margin:0', 'var(--c,#d2694c)', 'rows="5"' ), $im );
+			$im = preg_replace( '#<p class="mxk-small">Tabellen \(CSV.*?</p>#s', '<p class="mxk-small">CSV, Excel, JSON, Word, PDF oder Text. Spalten „Datum“ und „Text“.</p>', $im, 1 );
+			$im = preg_replace( '#<p class="mxk-small" style="margin:6px 0">So wird gespeichert:.*?</p>#s', '<p class="mxk-small" style="margin:6px 0">Vor dem Speichern siehst du eine Vorschau.</p>', $im, 1 );
+			$im = preg_replace( '#<p class="mxk-small" style="margin:8px 0 0">Möglich:.*?</p>#s', '<p class="mxk-small" style="margin:8px 0 0">Auch mehrere Dateien. PDF nur mit Text, keine Scans.</p>', $im, 1 );
+			$im = preg_replace( '#(<form\b[^>]*>)#', '$1<input type="hidden" name="mxti_ziel" value="einstellungen">', $im ); $h .= preg_replace( '#<details id="mxti"(?![^>]* open)#', '<details id="mxti" open', $im, 1 ); }
 	}
 	if ( function_exists( 'mxtr_fuss_html' ) ) {
 		$ex = (string) preg_replace( '#<form\b(?:(?!</form>).)*name="action" value="mxtr_einst"(?:(?!</form>).)*</form>#s', '', (string) mxtr_fuss_html( $uid ), 1 );
@@ -279,8 +281,8 @@ function mxse_alias( $k, $s = '' ) {
 // Die Bereiche mit ihren Kacheln. Jede Kachel: k, i (Symbol), t (Titel), s (Zeile), h (Inhalt der Karte) oder u (Link)
 function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 	$nl = function_exists( 'mxfz_nachtlabor_einst' ) ? (string) mxfz_nachtlabor_einst( $uid ) : ''; $tr = (string) mxse_traeume( $uid );
-	$rl = function_exists( 'mxfz_relax_einst' ) ? (string) mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'relax', 'gespeichert' => 1 ) ) ) : '';
-	$ht = function_exists( 'mxht_einst_html' ) ? str_replace( 'in deiner Liste „Heute für dich“', 'in „Mein Tag“', (string) mxht_einst_html( $uid ) ) : '';
+	$rl = function_exists( 'mxfz_relax_einst' ) ? str_replace( '<h3 style="margin-top:0">🎯 Tagesziele der Zähler</h3><p class="mxk-small" style="margin:0 0 10px">Tippe ein Ziel an, es wird sofort gespeichert.</p>', '<p class="mxk-small" style="margin:0 0 6px">Tagesziel je Zähler, wird sofort gespeichert.</p>', (string) mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'relax', 'gespeichert' => 1 ) ) ) ) : '';
+	$ht = function_exists( 'mxht_einst_html' ) ? str_replace( array( 'in deiner Liste „Heute für dich“', ' Mit Haken steht es in der Liste, ohne Haken nicht. Punkte mit „neu“ sind erstmal aus. Alles, wo du etwas eintragen oder anklicken kannst, lässt sich hier wählen.' ), array( 'in „Mein Tag“', ' Schalter an = steht in der Liste. „neu“ ist erstmal aus.' ), (string) mxht_einst_html( $uid ) ) : '';
 	$ki = mxse_ki( $uid, $s, mxse_ana_frei( $uid ) || ( 'ki' === $auf && 'ana' === $s && function_exists( 'mxan_ok' ) && mxan_ok() && function_exists( 'mxan_einst_html' ) ) );
 	$adm = function_exists( 'mxap_ok' ) && mxap_ok() && function_exists( 'mxap_url' ) && function_exists( 'mxap_html' ) ? (string) mxap_html( $uid ) : '';
 	$b = array(
@@ -373,6 +375,16 @@ function mxse_css() {
 .mxse-lz .mxse-lr{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid rgba(20,17,43,.1);color:#14112b!important;text-decoration:none!important;font-size:16px}.mxse-lz .mxse-lr:first-of-type{margin-top:4px}.mxse-lr .i{font-size:20px;flex:none}.mxse-lr b{flex:1 1 auto;font-weight:600}.mxse-ch{font-size:22px;color:var(--c,#0e8aa8);line-height:1}
 .mxse-mz{padding-top:4px;padding-bottom:4px}.mxse-mz .mxm-r{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:14px;margin:0;padding:12px 0;border-bottom:1px solid rgba(20,17,43,.1)}.mxse-mz .mxm-r:last-child{border:0}.mxse-mz .mxm-r>div{flex:1 1 auto;min-width:0}.mxse-mz .mxm-r b{display:block;font-size:15.5px;line-height:1.25}.mxse-mz .mxm-r .mxk-small{display:block;margin-top:2px;font-size:13px;line-height:1.35}.mxse-sw{flex:none;display:inline-flex;margin:0}
 .mxse-ab{display:flex;flex-direction:column;gap:10px}.mxse-ab .mxk-btn{width:100%;margin:0;text-align:center;box-sizing:border-box}
+.mxse-info p{margin:0 0 6px;font-size:14.5px;line-height:1.4}.mxse-info p:last-child{margin:0}.mxse-fh{margin:0 0 6px;font-weight:700;font-size:15px}
+.mxse-c{padding:10px 12px;margin:6px 0;font-size:15px;font-weight:600}.mxse-c span{flex:1 1 auto}
+.mxse-tr #mxti>summary{display:none}.mxse-tr #mxti{border:0!important;padding:0!important;background:none!important;box-shadow:none!important}.mxse-tr #mxti details>summary{font-size:15px}
+.mxse-p .mxht-ein label{flex-direction:row-reverse!important;justify-content:space-between!important;align-items:center!important;margin:0!important;padding:9px 0!important;border-bottom:1px solid rgba(20,17,43,.08);font-size:15px!important}
+.mxse-p .mxht-ein label>span{flex:1 1 auto}
+.mxse-p.sw .mxht-ein input[type=checkbox]{position:relative!important;margin:0!important;flex:none!important}
+.mxse-p .mxht-ein h4{margin:16px 0 2px;padding:0 0 4px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--c);border-bottom:2px solid var(--c)}
+.mxse-p .mxht-ein .mxht-nb{margin:6px 0 4px}.mxse-p .mxht-ein .mxht-nb .mxk-btn{flex:1;width:auto;min-height:38px;padding:6px 12px;font-size:14px;margin:0}
+.mxse-p .mxht-ein label.mxht-ziel select{min-height:38px;min-width:130px}
+.mxse-p .mxfz-zf{margin:0}.mxse-p .mxfz-zf label{padding:8px 0;border:0;border-bottom:1px solid rgba(20,17,43,.08);border-radius:0;background:transparent;font-size:15px}.mxse-p .mxfz-zf select{min-width:96px;min-height:38px}
 .mxse-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100000;padding:10px 18px;border-radius:999px;background:#14112b;color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}.mxse-toast[hidden]{display:none!important}.mxse-toast.f{background:#b8302f}
 CSS
 	. '</style>';
