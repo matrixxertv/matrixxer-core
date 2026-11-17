@@ -912,10 +912,10 @@ function mxbn_js() {
   var hb=0;RK.appendChild(g);P.appendChild(LK);P.appendChild(RK);
   var uw=el("div","mxbn-uw mxbn-rh mxbn-ueb"),ub=el("div","mxbn-ubar","Im Überblick"),ug=el("div","mxbn-ug"),tot=0;["t","s","r","b"].forEach(function(k){tot+=(ru.n||{})[k]||0});
   var ut=function(ic,ti,su,fn,href,bg){var t=href?el("a","mxbn-ut"):btn("mxbn-ut","");if(href)t.href=href;if(bg){t.className+=" mxbn-pk bg-"+bg;t.appendChild(el("span","mxbn-pi"))}t.appendChild(el("i","",ic));t.appendChild(el("b","",ti));t.appendChild(el("small","",su));if(fn)t.onclick=fn;ug.appendChild(t)};
-  ut("📅","Letzte Einträge",(ru.l||[]).length?"Deine letzten "+Math.min(5,(ru.l||[]).length):"Noch keine Einträge",function(){rsListe(ru,NM,IK,"")},null,"olist");
-  ut("🗂️","Nach Bereich","Alle Einträge, sortiert",function(){rsListe(ru,NM,IK,"alle")},null,"ostuf");
-  ut("🔢","In Zahlen","Diese Woche: "+(ru.wo||0)+" · Insgesamt: "+tot,function(){rsZahlen(ru,NM,IK,tot)},null,"ozahl");
-  ut("🔍","Meine Muster","Wann es dir auffällt",function(){rsMuster(ru)},null,"omuster");
+  ut("📅","Letzte Einträge",(ru.l||[]).length?"Deine letzten "+Math.min(5,(ru.l||[]).length):"Noch keine Einträge",function(){rsListe(ru,NM,IK,"")});
+  ut("🗂️","Nach Bereich","Alle Einträge, sortiert",function(){rsListe(ru,NM,IK,"alle")});
+  ut("🔢","In Zahlen","Diese Woche: "+(ru.wo||0)+" · Insgesamt: "+tot,function(){rsZahlen(ru,NM,IK,tot)});
+  ut("🔍","Meine Muster","Wann es dir auffällt",function(){rsMuster(ru)});
   uw.style.setProperty("--rc","#e8913a");uw.appendChild(ub);uw.appendChild(ug);P.appendChild(uw)};
  var rsListe=function(ru,NM,IK,modus){var ga=modus==="alle",B=blattC("#e8913a",ga?"🗂️ Einträge nach Bereich":"📅 Letzte Einträge",ga?"Filtere nach Bereich, Jahr, Monat oder Woche. Tippe einen Eintrag an, um alles zu lesen.":"Deine letzten 5 Einträge mit allen Angaben"),bd=B.bd,fl="",fy="",fm="",fw="",lb=el("div","mxbn-rl"),MN=["","Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
   var zeig=function(){lb.innerHTML="";var l=(ru.l||[]).filter(function(x){return (!fl||x.a===fl)&&(!fy||x.y===fy)&&(!fm||x.m===fm)&&(!fw||x.wk===fw)});if(!ga)l=l.slice(0,5);if(!l.length){lb.appendChild(el("p","mxbn-info",ga&&(fl||fy||fm||fw)?"Dazu gibt es keinen Eintrag.":"Noch keine Einträge. Tippe auf eine Karte, dann erscheint er hier."));return}
@@ -951,10 +951,10 @@ function mxbn_js() {
   bd.appendChild(lb);zeig();B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f)};
  var slUeb=function(){var uw=el("div","mxbn-uw mxbn-rh mxbn-ueb"),ub=el("div","mxbn-ubar","Im Überblick"),ug=el("div","mxbn-ug");
   var ut=function(ic,ti,su,fn,href,bg){var t=href?el("a","mxbn-ut"):btn("mxbn-ut","");if(href)t.href=href;if(bg){t.className+=" mxbn-pk bg-"+bg;t.appendChild(el("span","mxbn-pi"))}t.appendChild(el("i","",ic));t.appendChild(el("b","",ti));t.appendChild(el("small","",su));if(fn)t.onclick=fn;ug.appendChild(t)};
-  ut("📈","Vom Mitspieler zum Beobachter","Wie früh du es bemerkst",function(){wegBlatt("kurve","📈 Vom Mitspieler zum Beobachter")},null,"ukurve");
-  ut("🔢","In Zahlen","Wechsel, Trigger, Sätze",function(){wegBlatt("zahl","🔢 In Zahlen")},null,"uzahl");
-  ut("🎡","Rad in Stufen","Wie weit du mit jedem bist",function(){wegBlatt("stufen","🎡 Rad der Aspekte in Stufen")},null,"ustufen");
-  ut("📖","Alle Einträge","Nach Jahr, Monat, Woche",slListe,null,"ualle");
+  ut("📈","Vom Mitspieler zum Beobachter","Wie früh du es bemerkst",function(){wegBlatt("kurve","📈 Vom Mitspieler zum Beobachter")});
+  ut("🔢","In Zahlen","Wechsel, Trigger, Sätze",function(){wegBlatt("zahl","🔢 In Zahlen")});
+  ut("🎡","Rad in Stufen","Wie weit du mit jedem bist",function(){wegBlatt("stufen","🎡 Rad der Aspekte in Stufen")});
+  ut("📖","Alle Einträge","Nach Jahr, Monat, Woche",slListe);
   uw.style.setProperty("--rc","#4f9a45");ub.style.background="#4f9a45";uw.appendChild(ub);uw.appendChild(ug);P.appendChild(uw)};
  var slimSeite=function(){
   var am=jetztAm(),e=J.e||[],trn=e.filter(function(x){return x.tr}).length,wd=true,nk=breit2();
