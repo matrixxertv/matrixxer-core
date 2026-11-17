@@ -323,7 +323,7 @@ function mxse_html( $uid ) {
 			$in = '<span class="i" aria-hidden="true">' . $q['i'] . '</span><b>' . esc_html( $q['t'] ) . '</b><small>' . esc_html( $q['s'] ) . '</small>'; $br = ( $n % 2 && $i === $n - 1 ) ? ' br' : '';
 			if ( ! empty( $q['u'] ) ) { $ks .= '<a class="mxse-k' . $br . '" href="' . esc_url( $q['u'] ) . '">' . $in . '</a>'; continue; }
 			$ks .= '<button type="button" class="mxse-k' . $br . '" data-k="' . esc_attr( $q['k'] ) . '" aria-haspopup="dialog">' . $in . '</button>';
-			$ps .= '<div class="mxse-p' . ( in_array( $q['k'], array( 'admin', 'logbuch', 'traeume', 'konto', 'abmelden' ), true ) ? '' : ' sw' ) . '" data-k="' . esc_attr( $q['k'] ) . '" data-t="' . esc_attr( $q['i'] . ' ' . $q['t'] ) . '" data-c="' . esc_attr( $f[0] ) . '" data-p="' . esc_attr( $f[1] ) . '" hidden>' . $q['h'] . '</div>';
+			$ps .= '<div class="mxse-p' . ( in_array( $q['k'], array( 'admin', 'traeume', 'konto', 'abmelden' ), true ) ? '' : ' sw' ) . '" data-k="' . esc_attr( $q['k'] ) . '" data-t="' . esc_attr( $q['i'] . ' ' . $q['t'] ) . '" data-c="' . esc_attr( $f[0] ) . '" data-p="' . esc_attr( $f[1] ) . '" hidden>' . $q['h'] . '</div>';
 		}
 		$gs .= '<section class="mxse-g" style="--c:' . $f[0] . ';--p:' . $f[1] . '"><header><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></header><div class="mxse-ks">' . $ks . '</div></section>';
 	}
@@ -385,6 +385,7 @@ function mxse_css() {
 .mxse-p .mxht-ein .mxht-nb{margin:6px 0 4px}.mxse-p .mxht-ein .mxht-nb .mxk-btn{flex:1;width:auto;min-height:38px;padding:6px 12px;font-size:14px;margin:0}
 .mxse-p .mxht-ein label.mxht-ziel select{min-height:38px;min-width:130px}
 .mxse-p .mxfz-zf{margin:0}.mxse-p .mxfz-zf label{padding:8px 0;border:0;border-bottom:1px solid rgba(20,17,43,.08);border-radius:0;background:transparent;font-size:15px}.mxse-p .mxfz-zf select{min-width:96px;min-height:38px}
+.mxse-di .mxtb-chk small{display:none}.mxse-di .mxtb-chk label{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:10px 0;border-bottom:1px solid rgba(20,17,43,.08);font-size:15px}.mxse-di .mxtb-chk label>span{flex:1 1 auto}.mxse-di .mxtb-chk label b{font-weight:600}.mxse-p.sw .mxse-di input[type=checkbox]{position:relative!important}
 .mxse-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100000;padding:10px 18px;border-radius:999px;background:#14112b;color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}.mxse-toast[hidden]{display:none!important}.mxse-toast.f{background:#b8302f}
 CSS
 	. '</style>';

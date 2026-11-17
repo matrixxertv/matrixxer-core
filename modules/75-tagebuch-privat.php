@@ -1823,7 +1823,7 @@ add_action( 'admin_post_mxtb_einst', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $bs = mxtb_bausteine(); $an = array();
 	$gew = array_map( 'sanitize_key', (array) ( $_POST['an'] ?? array() ) );
 	foreach ( array_keys( $bs ) as $bid ) { if ( in_array( $bid, $gew, true ) ) { $an[] = $bid; } }
-	$alt_pr = mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ); $s['an'] = $an; $l = array();
+	$alt_pr = mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ); $s['an'] = $an; $l = isset( $s['l'] ) && is_array( $s['l'] ) ? $s['l'] : array();
 	foreach ( $bs as $bid => $b ) {
 		foreach ( $b[3] as $k => $fl ) {
 			if ( isset( $fl[2] ) && isset( $_POST[ 'l_' . $k ] ) ) {
@@ -1943,7 +1943,7 @@ function mxtb_einstellungen() {
 	$bs = mxtb_bausteine();
 	$act = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_einst">'
 		. wp_nonce_field( 'mxtb', '_wpnonce', true, false );
-	$i = '<p class="mxk-small">Hake an, was in deinem Eintrag erscheinen soll. Bereits eingetragene Daten bleiben erhalten, auch wenn du einen Baustein ausschaltest.</p><div class="mxtb-chk">';
+	$i = '<p class="mxk-small">Was soll in deinem Eintrag erscheinen? Schon Eingetragenes bleibt auch bei „aus“ erhalten.</p><div class="mxtb-chk">';
 	foreach ( $bs as $bid => $b ) {
 		if ( 'trigger' === $bid || 'gefuehle' === $bid ) {
 			continue;
@@ -1953,7 +1953,7 @@ function mxtb_einstellungen() {
 	}
 	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bausteine', 's' => 'Was in deinem Eintrag erscheint', 'h' => $i
 		. '</div>' ) ); // Logbuch-Einstellungen als Kacheln
-	$i = '<p class="mxk-small">Hake die Zeiten an, zu denen du etwas nimmst. Direkt darunter erscheint für jede angehakte Zeit ein Feld, in das du schreibst, was du dann nimmst (mit Komma getrennt, zum Beispiel „Magnesium, Vitamin D“). Jede Zeit hat ihre eigene Liste. Keine Zeit ist vorausgewählt. Danach unten auf „Einstellungen speichern“ tippen.</p><div id="mxtb-zt-wrap"><div class="mxtb-chk">';
+	$i = '<p class="mxk-small">Zeit anschalten, darunter schreibst du, was du dann nimmst (mit Komma, z. B. „Magnesium, Vitamin D“).</p><div id="mxtb-zt-wrap"><div class="mxtb-chk">';
 	foreach ( mxtb_zeiten() as $k => $nm ) {
 		$i .= '<label><input type="checkbox" name="mz[]" value="' . esc_attr( $k ) . '"' . ( in_array( $k, $s['mz'], true ) ? ' checked' : '' )
 			. '>' . esc_html( $nm ) . '</label>';
@@ -1967,24 +1967,13 @@ function mxtb_einstellungen() {
 	}
 	$i .= '</div><script>(function(){var w=document.getElementById("mxtb-zt-wrap");if(!w)return;function u(){var c=w.querySelectorAll("input[name=\'mz[]\']");for(var i=0;i<c.length;i++){var t=document.getElementById("mxtb-mzw-"+c[i].value);if(t)t.style.display=c[i].checked?"":"none"}}w.addEventListener("change",u);u()})();</script>';
 	$kach[] = array( 'k' => 'mittel', 'i' => '💊', 't' => 'Einnahmezeiten', 's' => 'Supplemente', 'h' => $i );
-	$i = '<p class="mxk-small">Schreibe die Wörter mit Komma getrennt. Neue Wörter kannst du auch direkt im Eintrag bei „Anderes hinzufügen“ eintragen, sie landen dann automatisch hier.</p>';
-	foreach ( $bs as $bid => $b ) {
-		foreach ( $b[3] as $k => $fl ) {
-			if ( isset( $fl[2] ) && 'mi_tags' !== $k && 'pr_tun' !== $k ) {
-				$i .= '<label class="mxtb-l" for="mxtb-l-' . esc_attr( $k ) . '">' . $b[0] . ' ' . esc_html( $b[1] ) . ': '
-					. esc_html( $fl[1] ) . '</label><textarea id="mxtb-l-' . esc_attr( $k ) . '" name="l_' . esc_attr( $k ) . '" style="min-height:56px">'
-					. esc_textarea( implode( ', ', mxtb_liste( $k, $fl[2], $s ) ) ) . '</textarea>';
-			}
-		}
-	}
-	$kach[] = array( 'k' => 'stichworte', 'i' => '🏷', 't' => 'Stichworte', 's' => 'Auswahl-Listen anpassen', 'h' => $i );
 	if ( in_array( 'praxis', $s['an'], true ) ) {
-		$i = '<p class="mxk-small"><b>Zahl kommt automatisch aus dem Bereich:</b> Was du im Bereich Meditation, Atem usw. zählst, steht hier ohne Eintippen. Das Ziel ist das Tagesziel des Bereichs.</p><input type="hidden" name="auto_set" value="1">';
+		$i = '<p class="mxk-small"><b>Kommt automatisch aus den Zählern:</b> Meditation, Atem usw. musst du nicht eintippen.</p><input type="hidden" name="auto_set" value="1">';
 		foreach ( mxtb_pr_auto_alle() as $sl => $a ) {
 			$i .= '<label class="mxtb-pk"><input type="checkbox" name="auto[]" value="' . esc_attr( $sl ) . '"' . ( in_array( $sl, mxtb_pr_auto( $s ),
 				true ) ? ' checked' : '' ) . '><span>' . $a[0] . ' ' . esc_html( $a[1] ) . '</span></label>';
 		}
-		$i .= '<p class="mxk-small" style="margin-top:14px">Eigene Einträge:</p><p class="mxk-small">Leer lassen = zum Abhaken. Eine Zahl (zum Beispiel 5) = zum Hochzählen: Im Eintrag tippst du bei jedem Mal auf +1, und der Haken kommt von selbst, sobald du das Ziel erreicht hast. Neue Einträge siehst du hier nach dem Speichern.</p>';
+		$i .= '<p class="mxk-small" style="margin-top:14px"><b>Eigene Einträge:</b> Ziel leer = abhaken, Zahl (z. B. 5) = hochzählen.</p>';
 		$i .= '<input type="hidden" name="pr_set" value="1">';
 		foreach ( mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) as $nm ) {
 			$g = (int) ( $s['prx'][ $nm ] ?? 0 );
@@ -1999,19 +1988,10 @@ function mxtb_einstellungen() {
 		$i .= '<label class="mxtb-l" for="mxtb-prneu">Neuer Eintrag (mehrere mit Komma)</label><input type="text" id="mxtb-prneu" name="prneu" maxlength="200" placeholder="z. B. Powermoves, Dehnen">';
 		$kach[] = array( 'k' => 'praxis', 'i' => '✅', 't' => 'Tägliche Praxis', 's' => 'Abhaken oder zählen', 'h' => $i );
 	}
-	$i = '<p class="mxk-small">Zum Beispiel „Meditation“ mit den Stichworten „kurz, lang, Atemmeditation“. Jeder eigene Baustein ist eine Auswahl zum Antippen und wird mit ausgewertet.</p>';
-	foreach ( $s['eigene'] as $e ) {
-		$i .= '<div class="mxtb-bs mxtb-a" style="padding:6px 16px 16px"><label class="mxtb-l">Name</label><input type="text" name="en_'
-			. esc_attr( $e['id'] ) . '" value="' . esc_attr( $e['name'] ) . '"><label class="mxtb-l">Stichworte (mit Komma)</label><textarea name="eo_'
-			. esc_attr( $e['id'] ) . '" style="min-height:56px">' . esc_textarea( implode( ', ', $e['opt'] ) ) . '</textarea><div class="mxtb-chk" style="margin-top:8px"><label><input type="checkbox" name="edel_'
-			. esc_attr( $e['id'] ) . '" value="1">Diesen Baustein entfernen</label></div></div>';
-	}
-	$i .= '<div class="mxtb-bs mxtb-b" style="padding:6px 16px 16px"><label class="mxtb-l" for="mxtb-nn">Neuer Baustein: Name</label><input type="text" id="mxtb-nn" name="neu_name" placeholder="z. B. Meditation"><label class="mxtb-l" for="mxtb-no">Stichworte (mit Komma)</label><textarea id="mxtb-no" name="neu_opt" style="min-height:56px" placeholder="z. B. kurz, lang, Atemmeditation"></textarea></div>';
-	$kach[] = array( 'k' => 'eigene', 'i' => '➕', 't' => 'Eigene Bausteine', 's' => 'Selbst etwas hinzufügen', 'h' => $i );
 	if ( in_array( 'zyklus', $s['an'], true ) ) {
 		$i = '<label class="mxtb-l" for="mxtb-zl">Meine übliche Zykluslänge in Tagen (zum Beispiel 30)</label><input type="number" id="mxtb-zl" name="zyk_len" min="21" max="45" value="'
-			. ( ! empty( $s['zl'] ) ? (int) $s['zl'] : '' ) . '" placeholder="28" style="max-width:140px"><p class="mxk-small">Das gilt, bis du zwei Periodenbeginne eingetragen hast. Danach rechnet das Tagebuch mit deinen echten Zyklen.</p>'
-			. '<p class="mxk-small">Ein Datum pro Zeile im Format 2026-10-03. Normalerweise trägst du alles direkt im Eintrag ein. Hier kannst du frühere Zyklen nachtragen oder Fehler korrigieren. Je mehr Perioden und Eisprünge du einträgst, desto genauer rechnet das Tagebuch deine Zykluslänge und den Eisprung aus.</p>'
+			. ( ! empty( $s['zl'] ) ? (int) $s['zl'] : '' ) . '" placeholder="28" style="max-width:140px"><p class="mxk-small">Gilt, bis du zwei Periodenbeginne eingetragen hast.</p>'
+			. '<p class="mxk-small">Frühere Zyklen nachtragen oder korrigieren: ein Datum pro Zeile, z. B. 2026-10-03.</p>'
 			. '<label class="mxtb-l" for="mxtb-zt">Periodenbeginn (erster Tag der Blutung)</label><textarea id="mxtb-zt" name="zyk_text" style="min-height:90px">'
 				. esc_textarea( implode( "\n", $s['zyk'] ) ) . '</textarea>'
 			. '<label class="mxtb-l" for="mxtb-pt">Letzter Tag der Blutung</label><textarea id="mxtb-pt" name="pe_text" style="min-height:70px">'
@@ -2019,6 +1999,11 @@ function mxtb_einstellungen() {
 			. '<label class="mxtb-l" for="mxtb-ot">Eisprung (bestätigt)</label><textarea id="mxtb-ot" name="ov_text" style="min-height:70px">'
 				. esc_textarea( implode( "\n", $s['ov'] ) ) . '</textarea>';
 		$kach[] = array( 'k' => 'zyklus', 'i' => '🌙', 't' => 'Zyklus', 's' => 'Daten nachtragen', 'h' => $i );
+	}
+	if ( ! empty( $GLOBALS['mxtb_einst_zurueck'] ) ) {
+		$ak = ''; foreach ( $kach as $n => $q ) { $ak .= '<details class="mxse-d"' . ( 0 === $n ? ' open' : '' ) . '><summary><span class="i">' . $q['i'] . '</span><span><b>' . esc_html( $q['t'] ) . '</b><small>' . esc_html( $q['s'] ) . '</small></span></summary><div class="mxse-di">' . $q['h'] . '</div></details>'; }
+		return $act . '<input type="hidden" name="zurueck" value="' . esc_attr( $GLOBALS['mxtb_einst_zurueck'] ) . '"><input type="hidden" name="k" value="logbuch">' . $ak . '<p><button class="mxk-btn">Speichern</button></p></form>'
+			. mxtb_sec( 'Deine Daten', '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_export">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2">Alles als Text laden</button></form>', false );
 	}
 	$h = $act . ( ! empty( $GLOBALS['mxtb_einst_zurueck'] ) ? '<input type="hidden" name="zurueck" value="' . esc_attr( $GLOBALS['mxtb_einst_zurueck'] )
 		. '"><input type="hidden" name="k" value="logbuch">' : '' ) . mxco_kacheln( 'mxtb-einst-k', $kach );
