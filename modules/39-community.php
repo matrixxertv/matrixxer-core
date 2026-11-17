@@ -468,7 +468,7 @@ function mxco_tb_form_oben( $uid, $weeks ) {
 function mxco_tagebuch_kachel( $uid, $weeks, $teil = 'beide' ) {
 	$x = mxco_tagebuch( $uid, $weeks, 'kachel' ); if ( '' === $x ) { return ''; }
 	$css = '<style>.mxco-tbb{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:14px 0 0;padding:14px 18px;border-radius:16px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10);color:#14112b;font:inherit;font-weight:700;font-size:17px;text-align:left;cursor:pointer}.mxco-tbb::after{content:"\25BE"}.mxco-tbb.on::after{content:"\25B4"}.mxco-tbp{display:none;margin:14px 0 0;padding:14px;border-radius:16px;border:1.5px solid rgba(124,77,255,.45);background:rgba(124,77,255,.10)}.mxco-tbp.on{display:block}.mxco-tbp>h3{margin:0 0 8px!important;font-size:20px!important}</style>';
-	$knopf = '<button type="button" class="mxco-tbb" onclick="var p=document.getElementById(\'tagebuch2\');if(!p)return;var on=p.classList.toggle(\'on\');this.classList.toggle(\'on\',on);if(on)try{p.scrollIntoView({behavior:\'smooth\',block:\'nearest\'})}catch(e){}"><span>&#128211; Meine bisherigen Einträge</span></button>';
+	$knopf = '<button type="button" class="mxco-tbb" onclick="var p=document.getElementById(\'tagebuch2\');if(!p)return;var on=p.classList.toggle(\'on\');this.classList.toggle(\'on\',on);if(on)try{p.scrollIntoView({behavior:\'smooth\',block:\'nearest\'})}catch(e){}"><span>&#128211; Bisherige Einträge</span></button>';
 	$feld = '<div class="mxco-tbp" id="tagebuch2"><h3>&#128211; Meine bisherigen Einträge</h3>' . $x . '</div>';
 	if ( 'knopf' === $teil ) { return $css . $knopf; }
 	if ( 'feld' === $teil ) { return $feld; }
