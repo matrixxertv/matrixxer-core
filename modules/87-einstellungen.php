@@ -284,7 +284,7 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 	$rl = function_exists( 'mxfz_relax_einst' ) ? str_replace( '<h3 style="margin-top:0">🎯 Tagesziele der Zähler</h3><p class="mxk-small" style="margin:0 0 10px">Tippe ein Ziel an, es wird sofort gespeichert.</p>', '<p class="mxk-small" style="margin:0 0 6px">Tagesziel je Zähler, wird sofort gespeichert.</p>', (string) mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'relax', 'gespeichert' => 1 ) ) ) ) : '';
 	$ht = function_exists( 'mxht_einst_html' ) ? str_replace( array( 'in deiner Liste „Heute für dich“', ' Mit Haken steht es in der Liste, ohne Haken nicht. Punkte mit „neu“ sind erstmal aus. Alles, wo du etwas eintragen oder anklicken kannst, lässt sich hier wählen.' ), array( 'in „Mein Tag“', ' Schalter an = steht in der Liste. „neu“ ist erstmal aus.' ), (string) mxht_einst_html( $uid ) ) : '';
 	$ki = mxse_ki( $uid, $s, mxse_ana_frei( $uid ) || ( 'ki' === $auf && 'ana' === $s && function_exists( 'mxan_ok' ) && mxan_ok() && function_exists( 'mxan_einst_html' ) ) );
-	$adm = function_exists( 'mxap_ok' ) && mxap_ok() && function_exists( 'mxap_url' ) && function_exists( 'mxap_html' ) ? (string) mxap_html( $uid ) : '';
+	$adm = function_exists( 'mxap_ok' ) && mxap_ok() && function_exists( 'mxap_url' ) && function_exists( 'mxap_html' );
 	$b = array(
 		'konto' => array( 'Mein Konto', 'Name, Zugang, E-Mails und Hilfe', array(
 			array( 'k' => 'konto', 'i' => '👤', 't' => 'Name & Zugang', 's' => 'Anzeigename, E-Mail, Passwort', 'h' => mxse_konto() ),
@@ -304,7 +304,7 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 			array( 'k' => 'ki', 'i' => '🧠', 't' => 'Was die KI lesen darf', 's' => 'Alma, Luna, Deep Dive, Traumdeutung, Analyse', 'h' => $ki ),
 		) ),
 		'admin' => array( 'Admin', 'Nur für dich sichtbar', array(
-			array( 'k' => 'admin', 'i' => '🛠', 't' => 'Admin', 's' => 'Fragen, Support, Freigaben', 'h' => $adm ),
+			array( 'k' => 'admin', 'i' => '🛠', 't' => 'Admin', 's' => 'Fragen, Support, Freigaben', 'u' => $adm ? mxco_url( array( 'ansicht' => 'admin' ) ) : '' ),
 		) ),
 	);
 	foreach ( $b as $bk => $x ) {

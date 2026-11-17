@@ -98,8 +98,8 @@ p( false !== strpos( $h, 'data-s="al" open' ) && false === strpos( $h, 'data-s="
 
 // 4) Admin: vier Bereiche
 $h = $seite( 'admin' );
-p( 4 === substr_count( $h, '<section class="mxse-g"' ) && false !== strpos( $h, 'data-k="admin"' ), 'Admin: 4 Bereiche erwartet' );
-p( 1 === preg_match( '#<div class="mxse-p" data-k="admin"#', $h ), 'Admin-Karte darf keine Schalter-Optik bekommen' );
+p( 4 === substr_count( $h, '<section class="mxse-g"' ) && false !== strpos( $h, 'ansicht=admin' ), 'Admin: 4 Bereiche erwartet' );
+p( false === strpos( $h, 'data-k="admin"' ), 'Admin öffnet als normale Seite, nicht als Karte' );
 
 // 5) Rücksprünge der Formulare und Hilfe-Kennzeichnung
 $an = file_get_contents( $d . 'modules/89-analyse.php' ); $lb = file_get_contents( $d . 'modules/113-lebensbild.php' ); $id = file_get_contents( $d . 'modules/96-ideen.php' ); $es = file_get_contents( $d . 'modules/87-einstellungen.php' );

@@ -301,13 +301,13 @@ function mxcs_html( $d, $neu_url ) {
 	$wk = array(); for ( $i = 7; $i >= 0; $i-- ) { $wk[ strtotime( 'monday this week', time() - $i * WEEK_IN_SECONDS ) ] = 0; }
 	$keys = array_keys( $wk );
 	foreach ( $d['start'] as $ts ) { foreach ( array_reverse( $keys ) as $kv ) { if ( $ts >= $kv ) { $wk[ $kv ]++; break; } } }
-	$h .= '<div class="mxk-card" style="background:#fff;max-width:900px"><h3 style="margin:0 0 6px">Neue Teilnehmer pro Woche</h3><table style="border-collapse:collapse"><thead><tr><th style="text-align:left;padding:4px 18px 4px 0">Woche ab</th><th style="padding:4px 0">Neu gestartet</th></tr></thead><tbody>';
+	$h .= '<details class="mxk-card" style="background:#fff;max-width:900px"><summary style="cursor:pointer;font-weight:700;font-size:17px">Neue Teilnehmer pro Woche</summary><table style="border-collapse:collapse"><thead><tr><th style="text-align:left;padding:4px 18px 4px 0">Woche ab</th><th style="padding:4px 0">Neu gestartet</th></tr></thead><tbody>';
 	foreach ( $wk as $ts => $n ) { $h .= '<tr><td style="padding:3px 18px 3px 0">' . esc_html( date_i18n( 'j.n.Y', $ts ) ) . '</td><td style="text-align:center">' . (int) $n . '</td></tr>'; }
-	$h .= '</tbody></table></div>';
+	$h .= '</tbody></table></details>';
 	$v = array(); foreach ( $d['wochen'] as $n ) { $v[ $n ] = ( $v[ $n ] ?? 0 ) + 1; } ksort( $v );
-	$h .= '<div class="mxk-card" style="background:#fff;max-width:900px"><h3 style="margin:0 0 6px">Bei welcher Woche stehen die Teilnehmer?</h3><table style="border-collapse:collapse"><thead><tr><th style="text-align:left;padding:4px 18px 4px 0">Woche</th><th style="padding:4px 0">Personen</th></tr></thead><tbody>';
+	$h .= '<details class="mxk-card" style="background:#fff;max-width:900px"><summary style="cursor:pointer;font-weight:700;font-size:17px">Bei welcher Woche stehen die Teilnehmer?</summary><table style="border-collapse:collapse"><thead><tr><th style="text-align:left;padding:4px 18px 4px 0">Woche</th><th style="padding:4px 0">Personen</th></tr></thead><tbody>';
 	foreach ( $v as $w => $n ) { $h .= '<tr><td style="padding:3px 18px 3px 0">Woche ' . (int) $w . '</td><td style="text-align:center">' . (int) $n . '</td></tr>'; }
-	$h .= '</tbody></table><p class="mxk-small" style="margin:8px 0 0">Die Woche schaltet sich auch ohne Aktivität weiter. Sie zeigt, wie lange jemand dabei ist.</p></div>';
+	$h .= '</tbody></table></details>';
 	if ( function_exists( 'mxlz_html' ) ) { $h .= mxlz_html(); }
 	return $h;
 }
@@ -334,14 +334,14 @@ function mxlz_html() {
 	$z = array();
 	foreach ( $o as $k => $x ) { $l = array_map( 'intval', (array) ( $x['l'] ?? array() ) ); if ( ! $l ) { continue; } sort( $l ); $z[] = array( $k, (int) round( array_sum( $l ) / count( $l ) ), (int) $l[ (int) floor( count( $l ) / 2 ) ], max( $l ), (int) $x['n'] ); }
 	usort( $z, function ( $a, $b ) { return $b[1] - $a[1]; } );
-	$h = '<div class="mxk-card" style="background:#fff;max-width:900px"><h3 style="margin:0 0 6px">⏱ Ladezeit je Bereich</h3><p class="mxk-small" style="margin:0 0 8px">Wie lange der Server braucht, bis eine Seite fertig ist (angemeldete Personen, die letzten 30 Aufrufe je Bereich). Langsamste zuerst. Die Zeit im Netz und auf dem Handy kommt noch dazu.</p>';
-	if ( ! $z ) { return $h . '<p class="mxk-small">Noch keine Messwerte. Sie füllen sich, sobald Seiten aufgerufen werden.</p></div>'; }
+	$h = '<details class="mxk-card" style="background:#fff;max-width:900px"><summary style="cursor:pointer;font-weight:700;font-size:17px">⏱ Ladezeit je Bereich</summary>';
+	if ( ! $z ) { return $h . '<p class="mxk-small">Noch keine Messwerte.</p></details>'; }
 	$h .= '<style>.mxlz td,.mxlz th{border:0!important;background:transparent!important;white-space:nowrap;font-size:14px}.mxlz td:first-child,.mxlz th:first-child{white-space:normal}</style><table class="mxlz" style="border-collapse:collapse;width:100%;border:0"><thead><tr><th style="text-align:left;padding:4px 10px 4px 0">Bereich</th><th style="padding:4px 6px">Ø</th><th style="padding:4px 6px">Mitte</th><th style="padding:4px 6px">Längste</th><th style="padding:4px 0">Aufrufe</th></tr></thead><tbody>';
 	foreach ( $z as $r ) {
 		$f = $r[1] < 800 ? '#1f7344' : ( $r[1] < 1600 ? '#8a6100' : '#b3261e' ); $bg = $r[1] < 800 ? '#e4f5ea' : ( $r[1] < 1600 ? '#fff6d6' : '#fde7e5' );
 		$h .= '<tr style="border-top:1px solid #ece8f8"><td style="padding:6px 10px 6px 0;border-top:1px solid #ece8f8!important">' . esc_html( $nm[ $r[0] ] ?? $r[0] ) . '</td><td style="text-align:center;padding:6px"><span style="background:' . $bg . ';color:' . $f . ';border-radius:8px;padding:2px 8px;font-weight:700">' . esc_html( number_format( $r[1] / 1000, 1, ',', '' ) ) . ' s</span></td><td style="text-align:center;padding:6px">' . esc_html( number_format( $r[2] / 1000, 1, ',', '' ) ) . ' s</td><td style="text-align:center;padding:6px">' . esc_html( number_format( $r[3] / 1000, 1, ',', '' ) ) . ' s</td><td style="text-align:center;padding:6px 0">' . (int) $r[4] . '</td></tr>';
 	}
-	return $h . '</tbody></table><p class="mxk-small" style="margin:8px 0 0">Grün unter 0,8 Sekunden, gelb bis 1,6, rot darüber. Das sind Richtwerte.</p></div>';
+	return $h . '</tbody></table></details>';
 }
 function mxcs_daten_cache( $neu = false ) {
 	$d = get_transient( 'mxcs_cache7' );

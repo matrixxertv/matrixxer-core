@@ -22,7 +22,6 @@ function mxap_person_html( $p ) {
 function mxap_ok() { return is_user_logged_in() && current_user_can( 'manage_options' ); }
 // In den Einstellungen klappt der Admin-Bereich als Karte auf (k=admin); dann bleiben alle Links und Rücksprünge dort
 function mxap_url( $a = array() ) {
-	if ( isset( $_GET['ansicht'] ) && 'einstellungen' === sanitize_key( wp_unslash( $_GET['ansicht'] ) ) && function_exists( 'mxse_url' ) ) { return mxse_url( array_merge( $a, array( 'k' => 'admin' ) ) ); }
 	return mxco_url( array_merge( array( 'ansicht' => 'admin' ), $a ) );
 }
 function mxap_antw() { return array( 'Ja' => 'Ja', 'Nein' => 'Nein', 'Vielleicht' => 'Vielleicht', 'Mehr oder weniger' => 'Mehr oder weniger', 'Keine Antwort' => 'Keine Antwort' ); }
