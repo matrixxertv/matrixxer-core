@@ -99,8 +99,11 @@ function mxlk_ist_neu_w( $e, $uid, $w ) { return (int) $e->user_id !== (int) $ui
 // Austausch: neue Beiträge und Antworten anderer je Thema
 function mxlk_neu_themen( $uid ) {
 	global $wpdb; $o = array(); if ( ! function_exists( 'mxax_t' ) || ! get_option( 'mxax_db' ) ) { return $o; }
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT thema, datum FROM ' . mxax_t( 'post' ) . ' WHERE geloescht IS NULL AND user_id<>%d AND datum>%s', $uid, mxlk_basis( $uid ) ) ) as $r ) { if ( (string) $r->datum > mxlk_grenze( $uid, 'a', $r->thema ) ) { $o[ $r->thema ] = ( $o[ $r->thema ] ?? 0 ) + 1; } }
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT p.thema AS thema, a.datum AS datum FROM ' . mxax_t( 'antw' ) . ' a JOIN ' . mxax_t( 'post' ) . ' p ON p.id=a.post_id WHERE a.geloescht IS NULL AND p.geloescht IS NULL AND a.user_id<>%d AND a.datum>%s', $uid, mxlk_basis( $uid ) ) ) as $r ) { if ( (string) $r->datum > mxlk_grenze( $uid, 'a', $r->thema ) ) { $o[ $r->thema ] = ( $o[ $r->thema ] ?? 0 ) + 1; } }
+	$b = mxlk_basis( $uid );
+	// Gelesen zählt je Beitrag (Feed "Alle Themen") und je Thema (Themenseite): die spätere Grenze gilt
+	$gr = function ( $id, $thema ) use ( $uid ) { return function_exists( 'mxfd_grenze' ) ? mxfd_grenze( $uid, 'a' . (int) $id, (string) $thema ) : mxlk_grenze( $uid, 'a', $thema ); };
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, thema, datum FROM ' . mxax_t( 'post' ) . ' WHERE geloescht IS NULL AND user_id<>%d AND datum>%s', $uid, $b ) ) as $r ) { if ( (string) $r->datum > $gr( $r->id, $r->thema ) ) { $o[ $r->thema ] = ( $o[ $r->thema ] ?? 0 ) + 1; } }
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT p.id AS pid, p.thema AS thema, a.datum AS datum FROM ' . mxax_t( 'antw' ) . ' a JOIN ' . mxax_t( 'post' ) . ' p ON p.id=a.post_id WHERE a.geloescht IS NULL AND p.geloescht IS NULL AND a.user_id<>%d AND a.datum>%s', $uid, $b ) ) as $r ) { if ( (string) $r->datum > $gr( $r->pid, $r->thema ) ) { $o[ $r->thema ] = ( $o[ $r->thema ] ?? 0 ) + 1; } }
 	return $o;
 }
 function mxlk_ist_neu_a( $row, $thema, $uid ) { return (int) $row->user_id !== (int) $uid && (string) $row->datum > mxlk_grenze( $uid, 'a', $thema ); }
