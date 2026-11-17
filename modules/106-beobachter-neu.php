@@ -166,6 +166,18 @@ function mxbn_trigger_aids() {
 	return $o;
 }
 // Reiter „Jetzt“: alles von heute
+// Matrix & Realität im Überblick: Anzahl je Karte (t Traumzeichen, s Reality Switch, r Realitätsbruch, b Bewusstseinsbruch), Einträge der letzten 7 Tage und die letzten fünf
+function mxbn_rs_ueb( $uid ) {
+	$n = array( 't' => 0, 's' => 0, 'r' => 0, 'b' => 0 ); $l = array(); $wo = 0; $ab = time() - 604800;
+	foreach ( (array) mxbo_alle( $uid ) as $x ) {
+		if ( ! is_array( $x ) ) { continue; } $k = (string) ( $x['k'] ?? '' );
+		if ( 't' === $k ) { $a = 't'; } elseif ( 's' === $k ) { $a = in_array( (string) ( $x['ak'] ?? '' ), array( 'b', 'r' ), true ) ? (string) $x['ak'] : 's'; } else { continue; }
+		$ts = (int) ( $x['ts'] ?? 0 ); $n[ $a ]++; if ( $ts >= $ab ) { $wo++; }
+		$l[] = array( 'ts' => $ts, 'd' => wp_date( 'd.m.', $ts ), 'z' => wp_date( 'H:i', $ts ), 'a' => $a, 'w' => (string) ( $x['w'] ?? '' ), 't' => (string) ( $x['t'] ?? '' ) );
+	}
+	usort( $l, function ( $p, $q ) { return $q['ts'] - $p['ts']; } );
+	return array( 'n' => $n, 'wo' => $wo, 'l' => array_slice( $l, 0, 5 ) );
+}
 function mxbn_jetzt( $uid ) {
 	$heute = mxbo_tag( time() ); $map = mxbn_map( $uid ); $aids = mxbn_trigger_aids(); $e = array(); $rs = 0; $tz = 0; $lm = 0; $lg = 0;
 	foreach ( (array) mxbo_alle( $uid ) as $x ) {
@@ -180,7 +192,7 @@ function mxbn_jetzt( $uid ) {
 	usort( $e, function ( $p, $q ) { return $p['ts'] - $q['ts']; } );
 	$st = function_exists( 'mxbo_start_heute' ) ? mxbo_start_heute( $uid ) : null;
 	$start = is_array( $st ) && '' !== (string) ( $st['w'] ?? '' ) ? array( 'w' => (string) $st['w'], 'ob' => mxbn_ober( $st['w'], $map ), 'ts' => (int) ( $st['ts'] ?? 0 ), 'z' => wp_date( 'H:i', (int) ( $st['ts'] ?? 0 ) ) ) : null;
-	return array( 'start' => $start, 'e' => $e, 'rs' => $rs, 'tz' => $tz, 'lu' => array( $lm, $lg ), 'now' => time(), 'plan' => mxbn_schick_heute( $uid ), 'ue' => mxbn_uebung( $uid )['s'] );
+	return array( 'start' => $start, 'e' => $e, 'rs' => $rs, 'tz' => $tz, 'ru' => mxbn_rs_ueb( $uid ), 'lu' => array( $lm, $lg ), 'now' => time(), 'plan' => mxbn_schick_heute( $uid ), 'ue' => mxbn_uebung( $uid )['s'] );
 }
 // Übung der Woche: elf kleine Übungen aus den Werkzeugen, jede Woche die nächste, zum Abhaken je Tag (user_meta mxbn_ue: Woche, Nummer, Tage)
 function mxbn_uebungen() {
@@ -523,7 +535,11 @@ html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 .mxbn-ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:2147483004;transform:translate(-50%,-8px);width:max-content;max-width:90%;padding:9px 16px;border-radius:99px;background:#17692f;color:#fff;font-size:14.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .mxbn-ts.on{opacity:1;transform:translate(-50%,0)}.mxbn-ts.bad{background:#b4234a;border-radius:16px}
 .mxbn .mxbn-arten .mxbn-info{margin:0 0 6px!important;line-height:1.4}.mxbn .mxbn-arten{padding-bottom:10px!important}.mxbn .mxbn-pane .mxbn-arten{column-span:all;-webkit-column-span:all;grid-column:1/-1;width:100%;box-sizing:border-box}.mxbn .mxbn-kfk{padding:14px 16px;border-radius:18px;border:2px solid #7c4dff;background:#fff;margin:0 0 10px}.mxbn .mxbn-kfk b{display:block;font-size:19px;color:#2a1670}.mxbn .mxbn-kfk small{display:block;margin-top:2px;font-size:13.5px;color:#4a4270}.mxbn .mxbn-sgold{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 10px;padding:12px 16px;border-radius:16px;border:2px solid #b8860b;background:linear-gradient(135deg,#fff0b8,#f0c862);color:#2a1670;font-size:15px;cursor:pointer;text-align:left}.mxbn .mxbn-sgold span{font-size:24px;font-weight:800}
-.mxbn-kfk .mxbn-kfa{margin-top:8px;font-weight:700;color:#2a1670}
+.mxbn-kfk .mxbn-kfa{display:block;margin:12px 0 0;padding:10px 14px;border-radius:14px;background:#7c4dff;color:#fff;font-size:15.5px;font-weight:800;line-height:1.3}.mxbn-kfk .mxbn-kfa.leer{background:#f1ecff;color:#2a1670;border:2px dashed #b9a5ff;font-size:14px}
+.mxbn-ueb .mxbn-wege{margin-top:12px}
+.mxbn-rsein{column-span:all;grid-column:1 / -1;margin:0 0 12px;padding:14px 16px;border-radius:18px;border:2px solid #7c4dff;background:#f6f2ff;color:#2a1f5c;font-size:14.5px;line-height:1.5}.mxbn-rsein p{margin:0 0 8px}.mxbn-rsein p:last-child{margin:0}.mxbn-rsso{padding-top:2px}
+.mxbn-bk small{padding-bottom:3px}.mxbn-bk small.mxbn-bkn{padding:0 12px 11px;font-size:12px;font-weight:800;color:#2a1670}
+@media(min-width:700px){.mxbn-ueb .mxbn-liste{grid-template-columns:repeat(auto-fit,minmax(440px,1fr))}}
 .mxbn-kfk .mxbn-sgold{margin:12px 0 0;padding:9px 14px;font-size:14px}
 .mxbn-sb2 .mxbn-erkl{margin:0 0 12px;font-size:14.5px;line-height:1.45;color:#3b3466}
 .mxbn-stk{min-height:104px;height:auto}.mxbn-stk small{line-height:1.25}.mxbn .mxbn-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:0 0 10px}.mxbn .mxbn-stk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:92px;padding:10px 4px;border-radius:16px;border:2px solid var(--tc);border-top-width:7px;background:#fff;background:color-mix(in srgb,var(--tc) 10%,#fff);cursor:pointer;text-align:center}.mxbn .mxbn-stk i{font-style:normal;font-size:22px}.mxbn .mxbn-stk{min-width:0;overflow:hidden}.mxbn .mxbn-stk b{max-width:100%;font-size:clamp(11.5px,3.2vw,13.5px);color:#2a1670;line-height:1.15;hyphens:manual;overflow-wrap:break-word}.mxbn .mxbn-stk small{max-width:100%;font-size:clamp(10px,2.9vw,11.5px);font-weight:700;color:#4a4270}.mxbn .mxbn-stk.on{background:var(--tc);background:color-mix(in srgb,var(--tc) 85%,#000)}.mxbn .mxbn-stk.on b,.mxbn .mxbn-stk.on small{color:#fff}.mxbn .mxbn-scard{border-radius:18px;border:2px solid var(--tc);background:#fff;overflow:hidden;margin:0 0 12px}.mxbn .mxbn-sh2{padding:10px 16px;background:var(--tc);background:color-mix(in srgb,var(--tc) 85%,#000);color:#fff;font-size:16px;font-weight:800}.mxbn .mxbn-sb2{padding:12px}.mxbn .mxbn-sb2>*{margin-left:0;margin-right:0}
@@ -790,16 +806,25 @@ function mxbn_js() {
   var sk=karte("Rad der Aspekte in Stufen",""),sg=el("div","mxbn-zk v"+((C.stufen||[]).length||4));(C.stufen||[]).forEach(function(s,i){var d=el("div","");var b=el("b","",String((WEG.st||[])[i]||0));b.style.color=i?SF[i]:"#6a6585";d.appendChild(b);d.appendChild(el("small","",s));sg.appendChild(d)});sk.appendChild(sg);P.appendChild(sk);
   var wk=karte("Mehr",""),wg=el("div","mxbn-wege");[["Alle Einträge und Verlauf","aspekte"],["Wissen","wissen"],["Werkzeuge und Übungen","werkzeug"]].concat(C.dd?[["🧭 Deep Dive","durchlauf"]]:[]).forEach(function(a){var l=el("a","mxbn-weg",a[0]);l.href=C.alt+"&tab="+a[1];l.appendChild(el("span","","›"));wg.appendChild(l)});wk.appendChild(wg);P.appendChild(wk)};
 
- var rsTab=function(){var g=el("div","mxbn-bg4"),bk=function(c,kat,bg,ti,sub,fn){var t=btn("mxbn-bk bg-"+bg,"");t.style.setProperty("--c",c);t.appendChild(el("em","",kat));t.appendChild(el("span",""));t.appendChild(el("b","",ti));t.appendChild(el("small","",sub));t.onclick=fn;g.appendChild(t)};
-  bk("#7c4dff","✨ Luzid im Alltag","t","Traumzeichen",J.tz?J.tz+" heute notiert":"Wundern statt erklären",function(){sprung("t")});
-  var su={s:"Die Wirklichkeit wechselt",r:"Außen passt etwas nicht",b:"Dein Erleben reißt kurz ab"};(C.arten||[]).forEach(function(a){bk("#0e8f9b","🔀 Reality Switch",a.k,a.n,su[a.k]||"",function(){sprung("s",a.k)})});
-  P.appendChild(g);if(J.rs){var hp=el("p","mxbn-hin",J.rs===1?"Heute 1 Reality Switch notiert.":"Heute "+J.rs+" Reality Switches notiert.");hp.style.cssText="column-span:all;grid-column:1 / -1;margin:0 0 10px";P.appendChild(hp)}
-  if(!C.rsonly){var wk=karte("Mehr",""),wg=el("div","mxbn-wege"),l=el("a","mxbn-weg","Alle Einträge und Verlauf");l.href=C.alt+"&tab=spruenge";l.appendChild(el("span","","›"));wg.appendChild(l);wk.appendChild(wg);P.appendChild(wk)}};
+ var rsTab=function(){var ru=J.ru||{n:{},l:[],wo:0},NM={t:"Traumzeichen",s:"Reality Switch",r:"Realitätsbruch",b:"Bewusstseinsbruch"},IK={t:"✨",s:"🔀",r:"🔀",b:"🔀"};
+  var ein=el("div","mxbn-rsein");ein.appendChild(el("p","","Manchmal wirkt die Wirklichkeit nicht ganz so, wie sie sollte: Ein Gegenstand liegt woanders, ein Ort ist plötzlich anders, ein Moment setzt kurz aus. Hier hältst du solche Momente fest, ohne sie erklären oder deuten zu müssen."));
+  ein.appendChild(el("p","","Wozu das Ganze? Wer solche Momente bemerkt, wird im Alltag wacher und kann luzid werden. Du erkennst, dass dein Erleben formbarer ist, als es scheint. Und mit der Zeit siehst du Muster: wann, wo und in welchem Zustand sie auftreten."));
+  var so=el("p","mxbn-rsso","");so.appendChild(el("b","","So geht’s: "));so.appendChild(document.createTextNode("Tippe die Karte an, die zu deinem Erlebnis passt, schreib in einem Satz auf, was war, und wähle Datum und Uhrzeit. Fertig."));ein.appendChild(so);P.appendChild(ein);
+  var g=el("div","mxbn-bg4"),bk=function(c,kat,bg,ti,sub,fn){var t=btn("mxbn-bk bg-"+bg,""),n=(ru.n||{})[bg]||0;t.style.setProperty("--c",c);t.appendChild(el("em","",kat));t.appendChild(el("span",""));t.appendChild(el("b","",ti));t.appendChild(el("small","",sub));t.appendChild(el("small","mxbn-bkn",n===1?"1 Eintrag":(n?n+" Einträge":"Noch kein Eintrag")));t.onclick=fn;g.appendChild(t)};
+  bk("#7c4dff","✨ Luzid im Alltag","t","Traumzeichen","Wenn dir etwas Ungewöhnliches auffällt, wie im Traum.",function(){sprung("t")});
+  var su={s:"Wenn ein Ort, eine Szene oder ein Mensch plötzlich anders ist.",r:"Wenn ein Gegenstand oder Detail nicht ins Bild passt.",b:"Wenn dein Erleben kurz abreißt oder eine Lücke bleibt."};(C.arten||[]).forEach(function(a){bk("#0e8f9b","🔀 Reality Switch",a.k,a.n,su[a.k]||"",function(){sprung("s",a.k)})});
+  P.appendChild(g);
+  var uk=karte("Im Überblick",ru.wo?"Diese Woche: "+ru.wo+(ru.wo===1?" Eintrag":" Einträge"):""),ul=el("div","mxbn-liste");uk.className+=" mxbn-ueb";uk.style.cssText="column-span:all;grid-column:1 / -1";
+  (ru.l||[]).forEach(function(x){var r=btn("mxbn-z",""),tx=(x.w||x.t||"").replace(/\s+/g," ");if(tx.length>46)tx=tx.slice(0,46)+" …";r.appendChild(el("span","zt",x.d));r.appendChild(el("b","",IK[x.a]+" "+NM[x.a]+(tx?" · "+tx:"")));r.onclick=function(){rsEintrag(x)};ul.appendChild(r)});
+  if(!(ru.l||[]).length)uk.appendChild(el("p","mxbn-hin","Noch keine Einträge. Tippe oben eine Karte an, dann erscheint er hier."));else{uk.appendChild(el("p","mxbn-lb","Deine letzten Einträge"));uk.appendChild(ul)}
+  var vl=el("a","mxbn-weg","Alle Einträge und Verlauf");vl.href=C.alt+"&tab=spruenge";vl.appendChild(el("span","","›"));var vw=el("div","mxbn-wege");vw.appendChild(vl);uk.appendChild(vw);P.appendChild(uk)};
+ var rsEintrag=function(x){var NM={t:"Traumzeichen",s:"Reality Switch",r:"Realitätsbruch",b:"Bewusstseinsbruch"},B=blatt((x.a==="t"?"✨ ":"🔀 ")+NM[x.a],x.d+" · "+x.z+" Uhr");if(x.w)B.bd.appendChild(el("p","mxbn-frage",x.w));if(x.t)B.bd.appendChild(el("p","mxbn-info",x.t));if(!x.w&&!x.t)B.bd.appendChild(el("p","mxbn-info","Ohne Notiz gespeichert."));
+  var vl=el("a","mxbn-lk","Im Verlauf ansehen");vl.href=C.alt+"&tab=spruenge";B.bd.appendChild(vl)};
  // Selbsterkenntnis (schlank): Kacheln, jede öffnet genau eine Karte darunter
  var sel="steuer";
  var slimSeite=function(){
   var am=jetztAm(),e=J.e||[],trn=e.filter(function(x){return x.tr}).length;
-  var kopf=el("div","mxbn-kfk");kopf.appendChild(el("b","","🪞 Selbsterkenntnis"));kopf.appendChild(el("small","mxbn-kfs","Hier lernst du die Anteile in dir kennen. In dir leben viele Aspekte, zum Beispiel der Optimist, der Kontrollierende oder das Kind. Immer einer sitzt am Steuer, meist ohne dass du es merkst. Hier hältst du fest, wer gerade lenkt, was dich triggert und welche Sätze du glaubst. So wirst du Schritt für Schritt vom Mitspieler zum Beobachter."));kopf.appendChild(el("small","mxbn-kfa",am?"Gerade am Steuer: "+ikon(am.ob||am.w)+" "+nm(am.ob||am.w):"Noch kein Aspekt gewählt. Wähle bei „Am Steuer“, wer gerade lenkt."));var LK=el("div","mxbn-sl2"),RK=el("div","mxbn-sr2");P.classList.add("sl");
+  var kopf=el("div","mxbn-kfk");kopf.appendChild(el("b","","🪞 Selbsterkenntnis"));kopf.appendChild(el("small","mxbn-kfs","Hier lernst du die Anteile in dir kennen. In dir leben viele Aspekte, zum Beispiel der Optimist, der Kontrollierende oder das Kind. Immer einer sitzt am Steuer, meist ohne dass du es merkst. Hier hältst du fest, wer gerade lenkt, was dich triggert und welche Sätze du glaubst. So wirst du Schritt für Schritt vom Mitspieler zum Beobachter."));kopf.appendChild(el("small",am?"mxbn-kfa":"mxbn-kfa leer",am?"Gerade am Steuer: "+ikon(am.ob||am.w)+" "+nm(am.ob||am.w):"Noch kein Aspekt gewählt. Wähle bei „Am Steuer“, wer gerade lenkt."));var LK=el("div","mxbn-sl2"),RK=el("div","mxbn-sr2");P.classList.add("sl");
   var gold=btn("mxbn-sgold","");gold.appendChild(el("b","","⭐ Das große Bild: worum es hier geht"));gold.appendChild(el("span","","›"));gold.onclick=bild;kopf.appendChild(gold);LK.appendChild(kopf);
   var reihe=el("div","mxbn-st");
   [["steuer","🎭","Am Steuer","Wer lenkt dich gerade?","#7c4dff"],["trigger","⚡","Trigger",trn?trn+" heute festgehalten":"Was hat dich aus der Ruhe gebracht?","#e0662f"],["gs","💭","Glaubens\u00ADsätze","Welche Sätze steuern dich?","#0e9aa7"],["rad","🧿","Mein Rad","Alle Aspekte auf einen Blick","#b8860b"]].forEach(function(t){
@@ -810,7 +835,7 @@ function mxbn_js() {
   var cd=el("div","mxbn-scard"),farbe0={steuer:"#7c4dff",trigger:"#e0662f",gs:"#0e9aa7",rad:"#b8860b"};cd.style.setProperty("--tc",farbe0[sel]||"#7c4dff");
   var titel={steuer:"Wer ist gerade am Steuer?",trigger:"Trigger festhalten",gs:"Glaubenssätze erkennen",rad:"Mein Rad der Aspekte"};
   cd.appendChild(el("div","mxbn-sh2",titel[sel]||""));var inh=el("div","mxbn-sb2");cd.appendChild(inh);RK.appendChild(cd);
-  var erkl={steuer:"Dein Ego schlüpft immer in einen bestimmten Aspekt: eine Rolle oder Stimmung, aus der du gerade denkst, fühlst und handelst. Welcher ist es jetzt? Tippe ihn an. Wer ihn bemerkt, ist schon der Beobachter.",trigger:"Ein Trigger zeigt dir, wo ein Aspekt am Steuer sitzt. Halte ihn kurz fest, dann musst du ihn nicht mit dir herumtragen.",gs:"Jeder Aspekt glaubt bestimmte Sätze. Schreib sie auf und prüfe, ob sie wirklich wahr sind.",rad:"So sieht dein Rad aus: Die Größe zeigt, wie oft ein Aspekt am Steuer war, die Farbe, wie weit du mit ihm bist. Tippe einen Aspekt an, um ihn näher kennenzulernen."};
+  var erkl={steuer:"Dein Ego schlüpft immer in einen bestimmten Aspekt: eine Rolle oder Stimmung, aus der du gerade denkst, fühlst und handelst. Welcher ist es jetzt? Tippe ihn an. Wer ihn bemerkt, ist schon der Beobachter.",trigger:"Ein Trigger ist ein Moment, in dem dich etwas aus der Ruhe bringt. Er zeigt dir, wo ein Aspekt am Steuer sitzt, meist mit einer alten Angst dahinter. Halte ihn kurz fest, dann musst du ihn nicht mit dir herumtragen. Mit der Zeit erkennst du Muster: welche Situationen, welche Aspekte, welche Angst. Und wer einen Trigger bemerkt, ist schon Beobachter und steckt nicht mehr mittendrin.",gs:"Jeder Aspekt glaubt bestimmte Sätze, zum Beispiel „Ich muss alles im Griff haben“. Du hältst sie meist für die Wahrheit, dabei sind es nur Annahmen eines Teils von dir. Schreib sie auf und prüfe, ob sie wirklich wahr sind. So verlieren sie an Macht, und du entscheidest freier, statt automatisch zu reagieren.",rad:"So sieht dein Rad aus: Die Größe zeigt, wie oft ein Aspekt am Steuer war, die Farbe, wie weit du mit ihm bist. Tippe einen Aspekt an, um ihn näher kennenzulernen."};
   if(erkl[sel])inh.appendChild(el("p","mxbn-erkl",erkl[sel]));
   var n0=P.children.length;
   if(sel==="steuer"){aspekt()}
