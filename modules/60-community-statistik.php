@@ -131,6 +131,13 @@ function mxcs_daten() {
 		$e = maybe_unserialize( $r->meta_value ); if ( ! is_array( $e ) || ! $e ) { continue; }
 		foreach ( array_keys( $e ) as $dk ) { $t = strtotime( (string) $dk . ' 12:00:00' ); if ( $t && $t > 1577836800 ) { $fr[] = $t; } }
 	}
+	// Neuanmeldungen pro Woche (Montag bis Sonntag, letzte 12 Wochen, ohne Admins)
+	$mo = strtotime( 'monday this week 00:00:00', time() ); $w0 = $mo - 11 * WEEK_IN_SECONDS; $an = array(); for ( $i = 0; $i < 12; $i++ ) { $an[ $w0 + $i * WEEK_IN_SECONDS ] = 0; }
+	foreach ( mxcs_rows( $wpdb->prepare( "SELECT ID, user_registered FROM {$wpdb->users} WHERE user_registered >= %s", gmdate( 'Y-m-d H:i:s', $w0 - DAY_IN_SECONDS ) ) ) as $r ) {
+		if ( isset( $adm[ (int) $r->ID ] ) ) { continue; } $ts = strtotime( $r->user_registered . ' UTC' ) + (int) ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ); if ( $ts < $w0 ) { continue; }
+		$k = $w0 + (int) floor( ( $ts - $w0 ) / WEEK_IN_SECONDS ) * WEEK_IN_SECONDS; if ( isset( $an[ $k ] ) ) { $an[ $k ]++; }
+	}
+	$d['anmeldungen'] = $an;
 	$d['community_seit'] = $fr ? (int) min( $fr ) : 0;
 	$akt7 = array(); $akt30 = array(); $akt7a = array(); $akt30a = array(); $B = array(); // $B[ Bereich ] = array( Farbe, Zeilen )
 	// $z = array( Liste7, Liste30, ListeAlle[, datiert] ); $zaehlt = in die Gesamt-Aktivität einrechnen
@@ -258,12 +265,18 @@ function mxcs_farben() {
 // Gemeinsame Darstellung für den Admin-Bereich und die Admin-App
 function mxcs_html( $d, $neu_url ) {
 	$p = function ( $a, $b ) { return $b ? round( 100 * $a / $b ) . ' %' : '–'; };
-	$h = '<div class="mxk-card" style="background:#fff"><h3 style="margin:0 0 4px">BaseCamp-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Namen, keine Inhalte. Gezählt werden Personen, Admins getrennt. Die Werte werden 10 Minuten zwischengespeichert. <a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
+	$h = '<div class="mxk-card" style="background:#fff"><h3 style="margin:0 0 4px">BaseCamp-Statistik</h3><p class="mxk-small" style="margin:0"><a href="' . esc_url( $neu_url ) . '">Jetzt neu berechnen</a></p></div>';
 	if ( ! empty( $d['community_seit'] ) ) { $tg = max( 0, (int) floor( ( time() - (int) $d['community_seit'] ) / DAY_IN_SECONDS ) ); $h .= '<div style="margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#ece6ff;border:1px solid #b9a6f5;color:#2a1f5c;font-size:15px">🚀 <b>BaseCamp gestartet am ' . esc_html( wp_date( 'j. F Y', (int) $d['community_seit'] ) ) . '</b> (erster Eintrag eines Mitglieds, seit ' . (int) $tg . ' ' . ( 1 === $tg ? 'Tag' : 'Tagen' ) . ')</div>'; }
 	$k = array( array( $d['konten'], 'Mitglieder-Konten (ohne Admins)' ), array( $d['gestartet'], 'haben das BaseCamp gestartet (' . $p( $d['gestartet'], $d['konten'] ) . ')' ), array( $d['aktiv30'], 'aktiv in den letzten 30 Tagen (' . $p( $d['aktiv30'], $d['gestartet'] ) . ' der Gestarteten)' ), array( $d['aktiv7'], 'aktiv in den letzten 7 Tagen (' . $p( $d['aktiv7'], $d['gestartet'] ) . ')' ) );
 	$h .= '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">';
 	foreach ( $k as $x ) { $h .= '<div style="flex:1 1 150px;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:12px 14px"><b style="display:block;font-size:26px;color:#2a1f5c">' . esc_html( number_format_i18n( $x[0] ) ) . '</b><span style="font-size:13px;color:#50575e">' . esc_html( $x[1] ) . '</span></div>'; }
-	$h .= '</div><p class="mxk-small" style="margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#f1f6b8;color:#3f4700;border:1px solid #c9d63a"><b>Admins sind herausgerechnet.</b> Oben und in den Spalten „Mitglieder“ zählen nur Mitglieder: große Zahl = wie viele Personen, kleine Zahl darunter = wie oft genutzt. Die ' . (int) ( $d['admin_konten'] ?? 0 ) . ' Admin-Konten stehen getrennt in den hellgelben Spalten „Admin“, dort steht nur die Anzahl der Nutzungen (davon gestartet: ' . (int) ( $d['admin_gestartet'] ?? 0 ) . ', aktiv 30 Tage: ' . (int) ( $d['admin_aktiv30'] ?? 0 ) . ', aktiv 7 Tage: ' . (int) ( $d['admin_aktiv7'] ?? 0 ) . ').</p><p class="mxk-small" style="margin:0 0 14px">Aktiv heißt: irgendein Bereich des BaseCamps genutzt (ohne KI-Analyse, Ansehen von Seiten und Kurs-Fortschritt). „–“ bedeutet: Dieser Bereich speichert kein Datum, deshalb gibt es nur „insgesamt“.</p>';
+	$h .= '</div>';
+	if ( ! empty( $d['anmeldungen'] ) ) {
+		$an = $d['anmeldungen']; $mx = max( 1, max( $an ) ); $sum = array_sum( $an ); $dies = (int) end( $an ); $vor = count( $an ) > 1 ? (int) array_values( $an )[ count( $an ) - 2 ] : 0;
+		$h .= '<div style="margin:0 0 18px;border:2px solid #1a7f37;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:#1a7f37;padding:10px 16px"><b style="color:#fff!important;font-size:17px">Neuanmeldungen pro Woche</b></div><div style="padding:12px 16px;background:#e4f4e8;display:flex;gap:18px;flex-wrap:wrap"><span><b style="font-size:22px">' . $dies . '</b> <span style="font-size:13px">diese Woche</span></span><span><b style="font-size:22px">' . $vor . '</b> <span style="font-size:13px">letzte Woche</span></span><span><b style="font-size:22px">' . $sum . '</b> <span style="font-size:13px">in 12 Wochen</span></span></div><div style="padding:10px 16px 14px">';
+		foreach ( array_reverse( $an, true ) as $ts => $n ) { $h .= '<div style="display:flex;align-items:center;gap:10px;margin:5px 0;font-size:13px"><span style="flex:0 0 78px;color:#50575e">' . esc_html( wp_date( 'j.n.', $ts ) ) . '</span><span style="flex:1;background:#eef1ee;border-radius:6px;height:16px"><span style="display:block;height:16px;border-radius:6px;background:#1a7f37;width:' . round( 100 * $n / $mx ) . '%;min-width:' . ( $n ? '4px' : '0' ) . '"></span></span><b style="flex:0 0 32px;text-align:right">' . (int) $n . '</b></div>'; }
+		$h .= '</div></div>';
+	}
 	$f = mxcs_farben();
 	foreach ( $d['bereiche'] as $bn => $zeilen ) {
 		$c = $f[ $bn ] ?? array( '#555', '#eee' );

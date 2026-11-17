@@ -243,7 +243,7 @@ function mxse_konto() {
 	$lr = function ( $i, $t, $u ) { return '<a class="mxse-lr" href="' . esc_url( $u ) . '"><span class="i">' . $i . '</span><b>' . esc_html( $t ) . '</b><span class="mxse-ch">›</span></a>'; };
 	return $nm . '<div class="mxk-card mxse-lz"><p style="margin:0 0 4px"><b>🔑 Zugang</b> <span class="mxk-small">(öffnet dein Konto auf der Website)</span></p>'
 		. $lr( '✉️', 'E-Mail ändern', $ed ) . $lr( '🔒', 'Passwort ändern', $ed . '#password_current' ) . $lr( '🧾', 'Bestellungen & Konto', $k ) . '</div>'
-		. ( '' !== $del ? '<p class="mxk-small" style="text-align:center;margin:14px 0 0"><a href="' . esc_url( $del ) . '" style="color:#8a8798">Konto löschen</a></p>' : '' );
+		;
 }
 // Abmelden: erst nachfragen
 function mxse_abmelden() {
@@ -290,7 +290,7 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 			array( 'k' => 'konto', 'i' => '👤', 't' => 'Name & Zugang', 's' => 'Anzeigename, E-Mail, Passwort', 'h' => mxse_konto() ),
 			array( 'k' => 'mail', 'i' => '✉️', 't' => 'E-Mails', 's' => 'Welche Mails du bekommst', 'h' => mxse_mails( $uid ) ),
 			array( 'k' => 'hilfe', 'i' => '💬', 't' => 'Hilfe & Ideen', 's' => 'Einführung, Nachricht an uns', 'h' => mxse_hilfe() ),
-			array( 'k' => 'abmelden', 'i' => '🚪', 't' => 'Abmelden', 's' => 'Auf diesem Gerät', 'h' => mxse_abmelden() ),
+			array( 'k' => 'daten', 'i' => '🛡️', 't' => 'Daten & Abmelden', 's' => 'Laden, Mails aus, löschen', 'h' => ( function_exists( 'mxds_html' ) ? mxds_html() : '' ) . '<details class="mxse-d" style="margin-top:12px"><summary><span class="i">🚪</span><span><b>Abmelden</b><small>Auf diesem Gerät</small></span></summary><div class="mxse-di">' . mxse_abmelden() . '</div></details>' ),
 		) ),
 		'basecamp' => array( 'BaseCamp', 'Passe deine Bereiche an', array(
 			array( 'k' => 'heute', 'i' => '☀️', 't' => 'Mein Tag', 's' => 'Was in deiner Liste steht', 'h' => $ht ),
@@ -323,7 +323,7 @@ function mxse_html( $uid ) {
 			$in = '<span class="i" aria-hidden="true">' . $q['i'] . '</span><b>' . esc_html( $q['t'] ) . '</b><small>' . esc_html( $q['s'] ) . '</small>'; $br = ( $n % 2 && $i === $n - 1 ) ? ' br' : '';
 			if ( ! empty( $q['u'] ) ) { $ks .= '<a class="mxse-k' . $br . '" href="' . esc_url( $q['u'] ) . '">' . $in . '</a>'; continue; }
 			$ks .= '<button type="button" class="mxse-k' . $br . '" data-k="' . esc_attr( $q['k'] ) . '" aria-haspopup="dialog">' . $in . '</button>';
-			$ps .= '<div class="mxse-p' . ( in_array( $q['k'], array( 'admin', 'traeume', 'konto', 'abmelden' ), true ) ? '' : ' sw' ) . '" data-k="' . esc_attr( $q['k'] ) . '" data-t="' . esc_attr( $q['i'] . ' ' . $q['t'] ) . '" data-c="' . esc_attr( $f[0] ) . '" data-p="' . esc_attr( $f[1] ) . '" hidden>' . $q['h'] . '</div>';
+			$ps .= '<div class="mxse-p' . ( in_array( $q['k'], array( 'admin', 'traeume', 'konto', 'daten' ), true ) ? '' : ' sw' ) . '" data-k="' . esc_attr( $q['k'] ) . '" data-t="' . esc_attr( $q['i'] . ' ' . $q['t'] ) . '" data-c="' . esc_attr( $f[0] ) . '" data-p="' . esc_attr( $f[1] ) . '" hidden>' . $q['h'] . '</div>';
 		}
 		$gs .= '<section class="mxse-g" style="--c:' . $f[0] . ';--p:' . $f[1] . '"><header><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></header><div class="mxse-ks">' . $ks . '</div></section>';
 	}

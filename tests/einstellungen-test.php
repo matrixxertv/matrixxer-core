@@ -49,6 +49,7 @@ function mxti_panel( $u ) { return '<details id="mxti"><summary>Importieren</sum
 function mxtr_fuss_html( $u ) { return '<div class="mxk-card mxbd-fuss"><form method="post" class="mxbd-f" action="/wp-admin/admin-post.php"><input type="hidden" name="action" value="mxtr_einst"><label class="mxk-small"><input type="checkbox" name="mail" value="1" onchange="this.form.submit()"> Morgens eine kurze Erinnerungs-Mail bekommen</label></form><div class="mxbd-aktionen"><form method="post" class="mxbd-f"><input type="hidden" name="action" value="mxtr_export"><button class="mxk-btn mxk-btn2">Als Text herunterladen</button></form><form method="post" class="mxbd-f"><input type="hidden" name="action" value="mxtr_export"><button class="mxk-btn mxk-btn2">Als Tabelle (CSV)</button></form></div></div>'; }
 function mxbd_modus() { return 'an'; } function mxbd_teilen_liste( $u ) { return array(); } function mxbd_pruefe_zugang() { return true; }
 function mxid_senden() {}
+function mxds_html() { return '<div class="mxk-card">Meine Daten</div>'; }
 function mxap_ok() { return 'admin' === $GLOBALS['ROLLE']; } function mxap_url() { return '/admin'; } function mxap_html( $u ) { return '<div class="mxk-card"><h3>Admin</h3><label><input type="checkbox"> Freigabe</label></div>'; }
 require $d . 'modules/87-einstellungen.php';
 
@@ -73,7 +74,7 @@ p( false === strpos( $h, 'class="mxse-k br"' ), 'BaseCamp-Mitglied: alle Reihen 
 // jede Kachel hat genau eine Karte
 preg_match_all( '#<button type="button" class="mxse-k[^"]*" data-k="([a-z]+)"#', $h, $kb ); preg_match_all( '#<div class="mxse-p[^"]*" data-k="([a-z]+)"#', $h, $kp );
 p( $kb[1] === $kp[1] && count( $kb[1] ) === count( array_unique( $kb[1] ) ), 'Kacheln und Karten passen nicht zusammen' );
-p( array( 'konto', 'mail', 'hilfe', 'abmelden', 'heute', 'logbuch', 'nachtlabor', 'relax', 'teilen', 'traeume' ) === $kb[1], 'Reihenfolge der Kacheln stimmt nicht: ' . implode( ',', $kb[1] ) );
+p( array( 'konto', 'mail', 'hilfe', 'daten', 'heute', 'logbuch', 'nachtlabor', 'relax', 'teilen', 'traeume' ) === $kb[1], 'Reihenfolge der Kacheln stimmt nicht: ' . implode( ',', $kb[1] ) );
 
 // 2) BaseCamp-Mitglied, das der KI-Analyse früher etwas freigegeben hat: kann es weiter abwählen
 $GLOBALS['M']['mxan_ok'] = array( 'q' => array( 'traum' ) ); $h = $seite( 'basecamp' );
