@@ -404,6 +404,7 @@ function senden(f){fetch(f.getAttribute("action"),{method:"POST",body:new FormDa
 w.querySelectorAll(".mxse-p.sw form").forEach(function(f){if(f.hasAttribute("onsubmit")||f.closest("#mxse-hf"))return;var el=[].slice.call(f.elements),wahl=0,sub=0,ok=true;el.forEach(function(x){var t=(x.type||"").toLowerCase();if("checkbox"===t||"radio"===t){wahl++;if(x.hasAttribute("onchange"))ok=false}else if("submit"===t){sub++}else if("hidden"!==t&&"button"!==t&&"fieldset"!==t){ok=false}});if(!ok||!wahl||1!==sub)return;f.classList.add("mxse-auto");var z=0;function spaeter(){clearTimeout(z);z=setTimeout(function(){senden(f)},350)}f.addEventListener("change",spaeter);f.addEventListener("click",function(e){if(e.target.closest("a[onclick],button[type=button]"))setTimeout(spaeter,30)});});
 // Logbuch: Schalter speichern sofort (das ganze Formular), Textfelder weiter mit „Speichern“
 var lb=w.querySelector('.mxse-p[data-k="logbuch"] form');if(lb){var lz=0;lb.addEventListener("change",function(e){if(e.target.type!=="checkbox")return;clearTimeout(lz);lz=setTimeout(function(){senden(lb)},350)})}
+w.querySelectorAll(".mxse-shk .mxse-x").forEach(function(x){x.addEventListener("click",function(e){e.stopPropagation();zu()})});
 var k=w.getAttribute("data-auf");if(k)auf(k,true);if(w.getAttribute("data-ok"))toast("✓ Gespeichert");
 })();
 JS

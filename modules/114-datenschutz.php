@@ -85,8 +85,8 @@ function mxds_html() {
 	$f = function ( $akt, $i, $t, $s, $cf = '' ) use ( $post, $n ) { return '<form method="post" action="' . $post . '" class="mxds-z"' . ( $cf ? ' onsubmit="return confirm(\'' . esc_js( $cf ) . '\')"' : '' ) . '><input type="hidden" name="action" value="' . esc_attr( $akt ) . '">' . $n
 		. '<button class="mxds-b"><span class="i">' . $i . '</span><span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $s ) . '</small></span><span class="mxse-ch">›</span></button></form>'; };
 	$h = '<div class="mxk-card mxds"><p class="mxk-small" style="margin:0 0 10px">🔒 Deine Daten gehören dir. Hier lädst du sie, schaltest alle Mails aus oder löschst alles.</p>'
-		. $f( 'mxds_export', '📦', 'Alle meine Daten laden', 'Eine Datei mit allem, was du eingetragen hast' )
-		. $f( 'mxds_mails_aus', '🔕', 'Alle Mails ausschalten', 'Erinnerungen, Antworten, Geschenk, FLUX', 'Alle Mails ausschalten? Mails zu Bestellungen und deinem Konto kommen weiter.' );
+		. $f( 'mxds_export', '⬇️', 'Alle meine Daten laden', 'Eine Datei mit allem, was du eingetragen hast' )
+		. $f( 'mxds_mails_aus', '✉️', 'Alle Mails ausschalten', 'Erinnerungen, Antworten, Geschenk, FLUX', 'Alle Mails ausschalten? Mails zu Bestellungen und deinem Konto kommen weiter.' );
 	if ( '' !== $del ) { $h .= '<a class="mxds-b mxds-rot" href="' . esc_url( $del ) . '"><span class="i">🗑</span><span><b>Konto und alle Daten löschen</b><small>Endgültig, mit Nachfrage</small></span><span class="mxse-ch">›</span></a>'; }
 	return $h . '</div><style>.mxds .mxds-z{margin:0}.mxds .mxds-b{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;padding:12px 4px;border:0;border-bottom:1px solid rgba(20,17,43,.08);background:transparent;color:#14112b;text-decoration:none;cursor:pointer;font:inherit}.mxds .mxds-b .i{font-size:22px}.mxds .mxds-b span+span{flex:1}.mxds .mxds-b b{display:block;font-size:15px}.mxds .mxds-b small{display:block;font-size:12.5px;color:#5a567a}.mxds .mxds-b .mxse-ch{flex:none;color:#8a8798}.mxds .mxds-rot b{color:#b8302f}</style>';
 }

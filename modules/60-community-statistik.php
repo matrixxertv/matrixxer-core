@@ -273,14 +273,13 @@ function mxcs_html( $d, $neu_url ) {
 	$h .= '</div>';
 	if ( ! empty( $d['anmeldungen'] ) ) {
 		$an = $d['anmeldungen']; $mx = max( 1, max( $an ) ); $sum = array_sum( $an ); $dies = (int) end( $an ); $vor = count( $an ) > 1 ? (int) array_values( $an )[ count( $an ) - 2 ] : 0;
-		$h .= '<div style="margin:0 0 18px;border:2px solid #1a7f37;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:#1a7f37;padding:10px 16px"><b style="color:#fff!important;font-size:17px">Neuanmeldungen pro Woche</b></div><div style="padding:12px 16px;background:#e4f4e8;display:flex;gap:18px;flex-wrap:wrap"><span><b style="font-size:22px">' . $dies . '</b> <span style="font-size:13px">diese Woche</span></span><span><b style="font-size:22px">' . $vor . '</b> <span style="font-size:13px">letzte Woche</span></span><span><b style="font-size:22px">' . $sum . '</b> <span style="font-size:13px">in 12 Wochen</span></span></div><div style="padding:10px 16px 14px">';
-		foreach ( array_reverse( $an, true ) as $ts => $n ) { $h .= '<div style="display:flex;align-items:center;gap:10px;margin:5px 0;font-size:13px"><span style="flex:0 0 78px;color:#50575e">' . esc_html( wp_date( 'j.n.', $ts ) ) . '</span><span style="flex:1;background:#eef1ee;border-radius:6px;height:16px"><span style="display:block;height:16px;border-radius:6px;background:#1a7f37;width:' . round( 100 * $n / $mx ) . '%;min-width:' . ( $n ? '4px' : '0' ) . '"></span></span><b style="flex:0 0 32px;text-align:right">' . (int) $n . '</b></div>'; }
-		$h .= '</div></div>';
+		$h .= '<div style="margin:0 0 18px;border:2px solid #1a7f37;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:#1a7f37;padding:10px 16px"><b style="color:#fff!important;font-size:17px">Neuanmeldungen pro Woche</b></div><div style="padding:12px 16px;background:#e4f4e8;display:flex;gap:18px;flex-wrap:wrap"><span><b style="font-size:22px">' . $dies . '</b> <span style="font-size:13px">diese Woche</span></span><span><b style="font-size:22px">' . $vor . '</b> <span style="font-size:13px">letzte Woche</span></span><span><b style="font-size:22px">' . $sum . '</b> <span style="font-size:13px">in 12 Wochen</span></span></div>';
+		$h .= '</div>';
 	}
 	$f = mxcs_farben();
 	foreach ( $d['bereiche'] as $bn => $zeilen ) {
 		$c = $f[ $bn ] ?? array( '#555', '#eee' );
-		$h .= '<div style="margin:0 0 18px;border:2px solid ' . $c[0] . ';border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:' . $c[0] . ';padding:10px 16px"><b style="color:#fff!important;font-size:17px">' . esc_html( $bn ) . '</b></div>'
+		$h .= '<details style="margin:0 0 12px;border:2px solid ' . $c[0] . ';border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><summary style="background:' . $c[0] . ';padding:12px 16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center"><b style="color:#fff!important;font-size:17px">' . esc_html( $bn ) . '</b><span style="color:#fff!important;font-size:13px">' . count( $zeilen ) . ' ▾</span></summary>'
 			. '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:' . $c[1] . '"><th rowspan="2" style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Was</th><th colspan="3" style="padding:6px 4px 0;font-size:12px;color:#14112b">Mitglieder: Personen (Nutzungen)</th><th colspan="3" style="padding:6px 4px 0;font-size:12px;color:#3f4700;background:#e3ec7a;border-left:3px solid #8a9a00">Admin: Nutzungen</th></tr>'
 			. '<tr style="background:' . $c[1] . '"><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#14112b">7 Tage</th><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#14112b">30 Tage</th><th style="padding:2px 4px 8px;font-size:12px;width:62px;color:#14112b">gesamt</th><th style="padding:2px 4px 8px;font-size:12px;width:44px;color:#3f4700;background:#e3ec7a;border-left:3px solid #8a9a00">7 T.</th><th style="padding:2px 4px 8px;font-size:12px;width:44px;color:#3f4700;background:#e3ec7a">30 T.</th><th style="padding:2px 4px 8px;font-size:12px;width:52px;color:#3f4700;background:#e3ec7a">ges.</th></tr></thead><tbody>';
 		foreach ( $zeilen as $z ) {
@@ -291,12 +290,12 @@ function mxcs_html( $d, $neu_url ) {
 			}
 			$h .= '</tr>';
 		}
-		$h .= '</tbody></table></div>';
+		$h .= '</tbody></table></details>';
 	}
 	if ( ! empty( $d['blog_top'] ) ) {
-		$h .= '<div style="margin:0 0 18px;border:2px solid #b4234a;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:#b4234a;padding:10px 16px"><b style="color:#fff!important;font-size:17px">Blog: meistgeöffnete Beiträge (Personen, ohne Admins)</b></div><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#fde8ee"><th style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Beitrag</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">7 Tage</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">30 Tage</th><th style="padding:8px 10px;font-size:13px;width:90px;color:#14112b">insgesamt</th></tr></thead><tbody>';
+		$h .= '<details style="margin:0 0 12px;border:2px solid #b4234a;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><summary style="background:#b4234a;padding:12px 16px;cursor:pointer;list-style:none"><b style="color:#fff!important;font-size:17px">Blog: meistgeöffnete Beiträge (Personen, ohne Admins)</b></summary><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#fde8ee"><th style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Beitrag</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">7 Tage</th><th style="padding:8px 6px;font-size:13px;width:70px;color:#14112b">30 Tage</th><th style="padding:8px 10px;font-size:13px;width:90px;color:#14112b">insgesamt</th></tr></thead><tbody>';
 		foreach ( $d['blog_top'] as $z ) { $h .= '<tr style="border-top:1px solid #fde8ee"><td style="padding:9px 14px;font-size:14px;color:#14112b">' . esc_html( $z[0] ) . '</td><td style="text-align:center;padding:9px 6px;color:#14112b">' . (int) $z[1] . '</td><td style="text-align:center;padding:9px 6px;color:#14112b">' . (int) $z[2] . '</td><td style="text-align:center;padding:9px 6px;font-weight:700;color:#14112b">' . (int) $z[3] . '</td></tr>'; }
-		$h .= '</tbody></table></div>';
+		$h .= '</tbody></table></details>';
 	}
 	// Neue Starter pro Woche
 	$wk = array(); for ( $i = 7; $i >= 0; $i-- ) { $wk[ strtotime( 'monday this week', time() - $i * WEEK_IN_SECONDS ) ] = 0; }
