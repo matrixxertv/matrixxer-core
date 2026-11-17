@@ -21,6 +21,9 @@ function mxtb_bausteine() {
 			'zy_besch' => array( 'chips', 'Beschwerden rund um den Zyklus', array( 'Krämpfe', 'Brustspannen', 'Heißhunger', 'Blähbauch', 'Kopfschmerz',
 				'Rückenschmerzen', 'Schlafprobleme', 'Hautunreinheiten', 'Schmierblutung', 'Hitzewallungen' ) ),
 			'zy_hg' => array( 'chips', 'Im Hintergrund da (mehrere möglich, auch wenn der Tag insgesamt gut war)', array( 'Gereizt', 'Gedrückte Stimmung', 'Ängstlich', 'Antriebslos', 'Überfordert', 'Sensibel', 'Ruhig', 'Optimistisch' ) ),
+			'zy_hgs' => array( 'wahl', 'Wie stark ist das im Hintergrund?', array( 'Leicht', 'Mittel', 'Deutlich' ) ),
+			'zy_lust' => array( 'skala', 'Wie ist die Lust auf Sex? (1 = keine, 5 = große Lust)' ),
+			'zy_harm' => array( 'skala', 'Wie ist die Harmonie in der Beziehung? (1 = angespannt, 5 = sehr harmonisch)' ),
 		) ),
 		'gefuehle' => array( '💗', 'Gefühle', 'Wie fühle ich mich genau? Mehrere Gefühle möglich.', array(
 			'gf_tags' => array( 'chips', 'Wie fühle ich mich heute?', array( 'Euphorisch', 'Voller Liebe', 'Ausgeglichen', 'Kreativ', 'Sentimental',
