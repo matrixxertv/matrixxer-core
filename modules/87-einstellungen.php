@@ -354,6 +354,7 @@ function mxse_css() {
 .mxse-shk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 10px 16px;background:var(--c,#7c5cff);color:#fff;flex:none}.mxse-shk b{font-size:17px;line-height:1.25;color:#fff}
 .mxse-shk .mxse-x,.mxse-shk .mxse-x:hover,.mxse-shk .mxse-x:focus{flex:none;width:40px;height:40px;padding:0;border-radius:50%!important;border:0!important;background:rgba(255,255,255,.22)!important;color:#fff!important;font-size:18px;line-height:1;cursor:pointer;box-shadow:none!important}
 .mxse-shb{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+@media(max-width:699px){.mxse-sh{max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px)}.mxse-shb{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 @media(min-width:700px){.mxse-ov{align-items:center;padding:20px}.mxse-sh{border-radius:22px;border-bottom:2px solid var(--c,#7c5cff);max-height:88vh}.mxse-shb{padding:18px 20px 20px}}
 .mxse-p[hidden]{display:none!important}.mxse-p .mxk-card{margin:0 0 12px;border-radius:14px}.mxse-p .mxk-card:last-child{margin-bottom:0}.mxse-p h3{font-size:16px}
 .mxse-p.sw input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:46px!important;height:26px!important;margin:0!important;border-radius:26px;border:0;background:#c9c6d6;cursor:pointer;transition:background .15s;vertical-align:middle}
