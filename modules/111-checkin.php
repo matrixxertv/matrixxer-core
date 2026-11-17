@@ -22,7 +22,7 @@ function mxci_ok() {
 function mxci_aktiv() { return mxci_ok() && function_exists( 'mxdd_aktiv' ) && mxdd_aktiv(); }
 function mxci_jetzt() { $h = function_exists( 'mxnl_stunde' ) ? (int) mxnl_stunde() : (int) current_time( 'G' ); return $h < 11 ? 'm' : ( $h < 17 ? 't' : 'a' ); }
 // Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
-function mxci_klicks() { return array( 'mxci-p', 'mxci-rk', 'mxci-ovx', 'mxci-fb', 'mxci-sm1', 'mxci-wsp' ); }
+function mxci_klicks() { return array( 'mxci-p', 'mxci-ed', 'mxci-rk', 'mxci-ovx', 'mxci-fb', 'mxci-sm1', 'mxci-wsp' ); }
 
 function mxci_html( $uid ) {
 	$g = isset( $_GET['ar'] ) ? 'a' : ( isset( $_GET['jz'] ) ? 't' : ( isset( $_GET['mr'] ) ? 'm' : mxci_jetzt() ) );
@@ -31,7 +31,7 @@ function mxci_html( $uid ) {
 		$tabs .= '<button type="button" class="mxci-p' . ( $k === $g ? ' on' : '' ) . '" data-g="' . $k . '"><span class="mxci-pi" aria-hidden="true">' . $p[0] . '</span><b>' . esc_html( $p[1] ) . '</b><em></em></button>';
 		$panes .= '<div class="mxci-pn" data-g="' . $k . '" id="mxci-' . $k . '"' . ( $k === $g ? '' : ' hidden' ) . '></div>';
 	}
-	return mxci_css() . '<div class="mxci" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( mxci_wo_cfg( $uid ) ) ) . '"><div class="mxci-kopf"><b>Dein Check-in</b><small>Alles an einer Stelle. Antippen, eintragen, fertig.</small></div><div class="mxci-pills">' . $tabs . '</div>' . $panes . '</div>' . mxci_js() . mxci_ov_assets();
+	return mxci_css() . '<div class="mxci" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( mxci_wo_cfg( $uid ) ) ) . '"><div class="mxci-kopf"><b>Dein Check-in</b></div><div class="mxci-pills">' . $tabs . '</div>' . $panes . '</div>' . mxci_js() . mxci_ov_assets();
 }
 // Smiley-Reihen „Wie geht es dem Körper?“ und „Wie ist die Beziehung?“ unter Stimmung und Energie (nur, wenn der Baustein im Logbuch eingeschaltet ist).
 // Gespeichert wird in denselben Feldern des Logbuchs wie bisher (ko_gesamt, be_stim je Tageszeit).
@@ -155,20 +155,21 @@ JS;
 function mxci_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
-.mxci{margin:0 0 14px;padding:14px;border-radius:18px;background:#f7f4ff;border:1.5px solid #cdbfff;color:#14112b;font-size:16px;line-height:1.4}.mxci *{box-sizing:border-box}.mxci [hidden]{display:none!important}
-.mxci-kopf b{display:block;font-size:19px;font-weight:800;line-height:1.25;color:#2a1670}.mxci-kopf small{display:block;margin-top:2px;font-size:13px;color:#6a6585}
-.mxci-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
-.mxci .mxci-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:66px;margin:0;padding:6px 4px;border:2px solid #cdbfff;border-radius:16px;background:#fff;color:#14112b;font:inherit;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}
-.mxci-p .mxci-pi{font-size:22px;line-height:1.1}.mxci-p b{font-size:14.5px;font-weight:800;line-height:1.2}.mxci-p em{min-height:15px;font-style:normal;font-size:12px;font-weight:800;line-height:1.2;color:#a8651e}
+.mxci{margin:0 0 10px;padding:0;border:0;background:transparent;color:#14112b;font-size:16px;line-height:1.4}.mxci *{box-sizing:border-box}.mxci [hidden]{display:none!important}
+.mxci-kopf b{display:block;font-size:17px;font-weight:800;line-height:1.25;color:#2a1670}.mxci-kopf small{display:block;margin-top:2px;font-size:13px;color:#6a6585}
+.mxci-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+.mxci .mxci-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;margin:0;padding:5px 4px;border:2px solid #cdbfff;border-radius:14px;background:#fff;color:#14112b;font:inherit;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}
+.mxci-p .mxci-pi{font-size:20px;line-height:1.1}.mxci-p b{font-size:14.5px;font-weight:800;line-height:1.2}.mxci-p em{min-height:15px;font-style:normal;font-size:12px;font-weight:800;line-height:1.2;color:#a8651e}
 .mxci .mxci-p.on{background:#2a1670;border-color:#2a1670;color:#fff}.mxci-p.on em{color:#f3d27a}.mxci-p.voll em{color:#1a9a4a}.mxci-p.on.voll em{color:#7fe0a0}
-.mxci-pn{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-@media(min-width:900px){.mxci-pn{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.mxci-pn .mxci-r.auf{grid-column:1/-1}}
-.mxci-r{margin:0;border:1.5px solid #e3ddf7;border-radius:16px;background:#fff;overflow:hidden}.mxci-r.auf{border-color:#7c4dff;box-shadow:0 2px 12px rgba(75,47,208,.12)}.mxci-r.ok{background:#f3fbf5;border-color:#bfe5cb}.mxci-r.ok.auf{border-color:#7c4dff}
-.mxci .mxci-rk{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:62px;margin:0;padding:8px 12px;border:0;border-radius:0;background:transparent;color:#14112b;font:inherit;text-align:left;text-decoration:none;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}
-.mxci-ri{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#ece5ff;font-style:normal;font-size:19px;font-weight:800;line-height:1;color:#4b2fd0}.mxci-r.ok .mxci-ri{background:#1a9a4a;color:#fff;font-size:18px}
-.mxci-rt{min-width:0}.mxci-rt b{display:block;font-size:15.5px;font-weight:800;line-height:1.25;color:#14112b}.mxci-rt small{display:block;margin-top:1px;font-size:13px;line-height:1.3;color:#6a6585;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mxci-pn{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+@media(min-width:900px){.mxci-pn{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.mxci-pn .mxci-r.auf,.mxci-pn .mxci-ed{grid-column:1/-1}}
+.mxci-r{margin:0;border:1.5px solid #e3ddf7;border-radius:14px;background:#fff;overflow:hidden}.mxci-r.auf{border-color:#7c4dff;box-shadow:0 2px 12px rgba(75,47,208,.12)}.mxci-r.ok{background:#f3fbf5;border-color:#bfe5cb}.mxci-r.ok.auf{border-color:#7c4dff}
+.mxci .mxci-rk{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:46px;margin:0;padding:6px 10px;border:0;border-radius:0;background:transparent;color:#14112b;font:inherit;text-align:left;text-decoration:none;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}
+.mxci-ri{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#ece5ff;font-style:normal;font-size:16px;font-weight:800;line-height:1;color:#4b2fd0}.mxci-r.ok .mxci-ri{background:#1a9a4a;color:#fff;font-size:15px}
+.mxci-rt{min-width:0}.mxci-rt b{display:block;font-size:15.5px;font-weight:800;line-height:1.25;color:#14112b}.mxci-rt small{display:block;margin-top:0;font-size:12.5px;line-height:1.3;color:#6a6585;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mxci-r.ok .mxci-rt small{color:#2d7a47}.mxci-rc{font-style:normal;font-size:22px;line-height:1;color:#9a8fcf;transition:transform .2s}.mxci-r.auf .mxci-rc{transform:rotate(90deg);color:#7c4dff}.mxci-r.auf{overflow:visible}.mxci-r.auf .mxci-rk{border-radius:14px 14px 0 0}.mxmr-sh textarea,.mxmr-sh input{-webkit-transform:none;transform:none;-webkit-appearance:none;appearance:none}
 .mxci-rc.pl{color:#2d7a47;font-size:26px;font-weight:700}.mxci-r.auf .mxci-rc.pl{transform:none}
+.mxci .mxci-ed{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin:0;padding:6px 12px;border:1.5px dashed #bfe5cb;border-radius:14px;background:#f3fbf5;color:#2d7a47;font:inherit;font-size:14.5px;font-weight:800;text-align:left;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxci-ed i{margin-left:auto;font-style:normal;font-size:20px;line-height:1;transition:transform .2s}.mxci-ed.on i{transform:rotate(90deg)}
 .mxci-bl{margin:14px 0 6px;font-size:15px;font-weight:700;color:#6a6585}.mxci-sm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .mxci .mxci-sm1{min-height:50px;padding:0;border:1.5px solid #e3ddf7;border-radius:14px;background:#fff;font-size:26px;line-height:1;cursor:pointer}.mxci .mxci-sm1.on{background:#7c4dff;border-color:#7c4dff;box-shadow:0 0 0 2px rgba(124,77,255,.25)}.mxci .mxci-sm1:disabled{opacity:.6}
 .mxci-rb{padding:4px 14px 14px;border-top:1px solid #efeafc}
@@ -200,7 +201,7 @@ function mxci_js() {
  // Eine Liste aus Zeilen: {k, ic, t, wert(), ok(), bau(körper) -> {flush(cb)}|null} oder {u: Link} oder {akt: Funktion}; zaehlt:false = zählt nicht mit;
  // spar:true = Knopf „Speichern“ statt „Fertig“, fertig:false = kein eigener Knopf (der Baustein hat einen)
  api.liste=function(host,rows){if(host.mxciL){host.mxciL.add(rows);return host.mxciL}
-  var cur=null,it={},L={},keys=[],all=[];host.mxciL=L;
+  var cur=null,it={},L={},keys=[],all=[],ed=null,edOn=false;host.mxciL=L;
   var add=function(rs){rs.forEach(function(r){all.push(r);keys.push(r.k);var w=el("div","mxci-r"),h=r.u?el("a","mxci-rk"):el("button","mxci-rk"),b=el("div","mxci-rb"),i=el("i","mxci-ri",r.ic||"•"),m=el("span","mxci-rt"),c=el("i","mxci-rc","›");
    if(r.u)h.href=r.u;else h.type="button";h.setAttribute("data-ti",r.t);m.appendChild(el("b","",r.t));m.appendChild(el("small",""));h.appendChild(i);h.appendChild(m);h.appendChild(c);b.hidden=true;w.appendChild(h);w.appendChild(b);host.appendChild(w);
    it[r.k]={r:r,w:w,h:h,b:b,i:i,c:c,s:m.querySelector("small"),fl:null};
@@ -214,7 +215,13 @@ function mxci_js() {
    if(cur&&cur!==k)zu(cur,function(er){if(!er)los()});else los()};
   // mehr: Text für „noch einen eintragen“; die Zeile bleibt grün und abgehakt, rechts steht dann ein Plus
   L.refresh=function(){all.forEach(function(r){var x=it[r.k],o=!!r.ok();x.w.classList.toggle("ok",o);x.i.textContent=o?"✓":(r.ic||"•");x.s.textContent=r.sub&&!o?r.sub:r.wert()+(r.mehr&&o?" · "+r.mehr:"");x.s.hidden=!x.s.textContent;
-   x.c.textContent=r.mehr&&o?"＋":"›";x.c.classList.toggle("pl",!!(r.mehr&&o))})};
+   x.c.textContent=r.mehr&&o?"＋":"›";x.c.classList.toggle("pl",!!(r.mehr&&o))});
+   // Erledigtes wandert nach unten in eine zugeklappte Zeile; die gerade geöffnete Zeile bleibt, wo sie ist
+   var offen=[],fertig=[];all.forEach(function(r){var x=it[r.k];(x.w.classList.contains("ok")&&cur!==r.k?fertig:offen).push(x.w)});
+   if(!ed){ed=el("button","mxci-ed");ed.type="button";ed.onclick=function(){edOn=!edOn;L.refresh()}}
+   ed.hidden=!fertig.length;ed.className="mxci-ed"+(edOn?" on":"");ed.textContent="✓ "+fertig.length+" erledigt";ed.appendChild(el("i","","›"));
+   offen.forEach(function(w){w.hidden=false});fertig.forEach(function(w){w.hidden=!edOn});
+   var want=offen.concat([ed],fertig),q;for(q=0;q<want.length;q++){if(host.children[q]!==want[q])host.insertBefore(want[q],host.children[q]||null)}};
   L.zahl=function(){var n=0,v=0;all.forEach(function(r){if(r.zaehlt===false)return;v++;if(r.ok())n++});return [n,v]};
   L.zu=zu;L.auf=auf;L.add=function(rs){add(rs);L.refresh()};
   L.next=function(){var s=cur?keys.indexOf(cur):-1,j,x;for(j=s+1;j<keys.length;j++){x=it[keys[j]];if(x.r.bau&&!x.r.ok()){auf(keys[j]);return}}if(cur)zu(cur)};

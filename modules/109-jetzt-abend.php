@@ -311,7 +311,7 @@ function mxjz_js() {
   if(C.lbok)r.push(lichtZeile());
   if(C.ern)r.push(mahlZeile(1,"🍝","Mittagessen"));
   r.push(jetztZeile("t"));return r};
- var rowsAbend=function(){var r=[{k:"tag",ic:"📋",t:"Mein Tag",wert:function(){var n=(S.zs||[]).length;return n?n+(n===1?" Eintrag heute":" Einträge heute"):"noch nichts"},ok:function(){return ok("tag")},bau:function(bd){zeitstrahl(wrap(bd));if(!ok("tag"))jz({o:"gesehen"});return null}},
+ var rowsAbend=function(){var r=[
   stZeile("abend","stimmung"),
   {k:"frage",ic:"❓",t:"Frage des Tages",fertig:false,wert:function(){var a=(S.frage||{}).a;return a||((S.frage||{}).q||"noch offen")},ok:function(){return ok("frage")},bau:function(bd){return frageBau(wrap(bd))}}];
   if(C.lbok)r.push(lichtZeile());

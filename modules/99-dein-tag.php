@@ -374,7 +374,7 @@ function mxdd_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	return '<style>' . <<<'CSS'
 .mxdd{max-width:none;margin:0 auto 14px;padding:16px;background:#fff;border:1px solid #e3ddf7;border-radius:18px;color:#14112b;line-height:1.35}.mxdd *{box-sizing:border-box}
-.mxdd-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}.mxdd-top b{font-size:22px;font-weight:800;color:#14112b}.mxdd-n{font-size:14px;font-weight:700;color:#4b2fd0}
+.mxdd-n,.mxdd-bar{display:none!important}.mxdd-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}.mxdd-top b{font-size:22px;font-weight:800;color:#14112b}.mxdd-n{font-size:14px;font-weight:700;color:#4b2fd0}
 .mxdd .mxdd-x{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0!important;font-weight:700;font-size:14px;text-decoration:none!important}
 .mxdd-bar{display:block;height:8px;border-radius:99px;background:#e0d9f7;overflow:hidden;margin:0 0 12px}.mxdd-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#c9a13b);transition:width .4s}
 .mxdd .mxdd-next{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0 0 4px;padding:12px 18px;border-radius:18px;border:0;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(75,47,208,.3)}
