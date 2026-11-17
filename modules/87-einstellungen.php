@@ -166,7 +166,7 @@ function mxse_ki( $uid, $s = '', $ana = false ) {
 // Hilfe und Ideen: Einführung noch einmal ansehen und eine Nachricht an uns (gleicher Weg wie „Deine Idee für die Community“)
 function mxse_hilfe() {
 	$st = function_exists( 'mxa_start_url' ) ? mxa_start_url() : ( function_exists( 'mxco_url' ) ? mxco_url() : home_url( '/community/' ) );
-	$h = '<div class="mxk-card"><h3 style="margin-top:0">🧭 Einführung</h3><p class="mxk-small" style="margin:0 0 10px">Du weißt nicht, wo du anfangen sollst? Die kurze Einführung zeigt dir den ersten Schritt.</p><a class="mxk-btn" href="' . esc_url( add_query_arg( 'willkommen', 1, $st ) ) . '">Einführung ansehen</a></div>';
+	$h = '<div class="mxk-card"><h3 style="margin-top:0">🧭 Einrichtung</h3><p class="mxk-small" style="margin:0 0 10px">Einführung und Fragen noch einmal durchgehen. Deine Antworten stellen Mein Tag, Logbuch und Mails neu ein.</p><a class="mxk-btn" href="' . esc_url( add_query_arg( 'willkommen', 1, $st ) ) . '">Einrichtung starten</a></div>';
 	if ( ! function_exists( 'mxid_senden' ) ) { return $h; }
 	return $h . '<div class="mxk-card" id="mxse-hf"><h3 style="margin-top:0">💬 Schreib uns</h3><p class="mxk-small" style="margin:0 0 10px">Du brauchst Hilfe, etwas funktioniert nicht oder du hast eine Idee? Schreib es uns hier.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxid_senden"><input type="hidden" name="_mxid" value="' . esc_attr( wp_create_nonce( 'mxid' ) ) . '">'

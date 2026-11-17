@@ -415,6 +415,7 @@ function mxa_willkommen_html( $uid ) {
 	$u = get_userdata( $uid );
 	$neu = $u && ( time() - strtotime( $u->user_registered ) ) < 14 * DAY_IN_SECONDS && ! get_user_meta( $uid, 'mxa_willkommen', true );
 	if ( ! $neu && empty( $_GET['willkommen'] ) ) { return ''; }
+	if ( function_exists( 'mxon_html' ) ) { return mxon_html( $uid ); }
 	$st = function_exists( 'mxa_start_url' ) ? mxa_start_url() : home_url( '/community/' );
 	$vn = $u ? trim( (string) $u->first_name ) : '';
 	return '<style>#mxw-ov{position:fixed;inset:0;z-index:2147482500;background:rgba(5,3,15,.82);display:flex;align-items:center;justify-content:center;padding:16px}#mxw-ov .c{position:relative;width:100%;max-width:440px;box-sizing:border-box;padding:24px 20px 20px;border-radius:24px;border:1.5px solid #f0c862;background:#120d33;color:#fff;text-align:center}#mxw-ov h3{margin:0 0 10px;font-size:1.45rem;color:#fff}#mxw-ov p{margin:0 0 18px;font-size:1rem;line-height:1.5;color:#e3defa}#mxw-ov .go{display:block;padding:14px;border-radius:14px;background:#f0c862;color:#2a1c00!important;font-weight:800;font-size:1.05rem;text-decoration:none!important}#mxw-ov .sp{display:inline-block;margin-top:12px;color:#bdb2f0!important;font-size:.9rem;text-decoration:none!important}#mxw-ov .x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff!important;text-decoration:none!important;display:grid;place-items:center}</style>'
