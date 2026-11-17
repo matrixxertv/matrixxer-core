@@ -87,17 +87,25 @@ add_action( 'admin_post_mxse_mailsw', function () {
 	if ( isset( mxse_mailsw()[ $w ] ) ) { update_user_meta( get_current_user_id(), 'mxse_mail_' . $w, empty( $_POST['an'] ) ? '0' : '1' ); }
 	wp_safe_redirect( mxse_url( array( 'k' => 'mail', 'gespeichert' => 1 ) ) ); exit;
 } );
+// Eine Mail-Zeile als Schalter (speichert sofort): Text links, Schalter rechts
+function mxse_schalter( $form ) {
+	$an = false !== strpos( $form, 'Ist an' ); $feld = false !== strpos( $form, 'value="mxtr_einst"' ) ? 'mail' : 'an';
+	$form = str_replace( '<input type="hidden" name="' . $feld . '" value="1">', '', $form );
+	$form = preg_replace( '#<button\b[^>]*>.*?</button>#s', '<label class="mxse-sw"><input type="checkbox" name="' . $feld . '" value="1"' . ( $an ? ' checked' : '' ) . '><span class="screen-reader-text"></span></label><button class="mxk-btn">Speichern</button>', $form, 1 );
+	return $form;
+}
 function mxse_mails( $uid ) {
-	$h = function_exists( 'mxa_bereich_mails_html' ) ? mxa_bereich_mails_html( $uid ) : '';
+	$h = function_exists( 'mxa_bereich_mails_html' ) ? mxa_bereich_mails_html( $uid ) : ''; $z = array();
+	if ( preg_match_all( '#<form\b.*?</form>#s', $h, $m ) ) { foreach ( $m[0] as $f ) { $z[] = mxse_schalter( $f ); } }
 	$an = function_exists( 'mxco_antwort_mail_an' ) ? mxco_antwort_mail_an( $uid ) : true;
-	$h .= '<div class="mxk-card"><form method="post" class="mxm-r" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_amail">' . wp_nonce_field( 'mxse_amail', '_wpnonce', true, false ) . ( $an ? '' : '<input type="hidden" name="an" value="1">' )
-		. '<div><b>💬 Antwort auf meinen Beitrag</b><span class="mxk-small">Eine Mail, sobald jemand auf deinen Beitrag im Austausch oder auf deinen geteilten Wochen-Eintrag antwortet.</span></div><button class="mxk-btn' . ( $an ? ' mxk-btn2' : '' ) . '">' . ( $an ? 'Ist an · ausschalten' : 'Einschalten' ) . '</button></form></div>';
+	$z[] = mxse_schalter( '<form method="post" class="mxm-r" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_amail">' . wp_nonce_field( 'mxse_amail', '_wpnonce', true, false ) . ( $an ? '' : '<input type="hidden" name="an" value="1">' )
+		. '<div><b>💬 Antwort auf meinen Beitrag</b><span class="mxk-small">Wenn jemand auf deinen Beitrag oder Wochen-Eintrag antwortet.</span></div><button class="mxk-btn">' . ( $an ? 'Ist an' : 'Einschalten' ) . '</button></form>' );
 	foreach ( mxse_mailsw() as $w => $x ) {
 		if ( ! function_exists( $x[0] ) ) { continue; } $an = mxse_mail_an( $uid, $w );
-		$h .= '<div class="mxk-card"><form method="post" class="mxm-r" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_mailsw"><input type="hidden" name="w" value="' . esc_attr( $w ) . '">' . wp_nonce_field( 'mxse_mailsw', '_wpnonce', true, false ) . ( $an ? '' : '<input type="hidden" name="an" value="1">' )
-			. '<div><b>' . esc_html( $x[1] ) . '</b><span class="mxk-small">' . esc_html( $x[2] ) . '</span></div><button class="mxk-btn' . ( $an ? ' mxk-btn2' : '' ) . '">' . ( $an ? 'Ist an · ausschalten' : 'Einschalten' ) . '</button></form></div>';
+		$z[] = mxse_schalter( '<form method="post" class="mxm-r" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_mailsw"><input type="hidden" name="w" value="' . esc_attr( $w ) . '">' . wp_nonce_field( 'mxse_mailsw', '_wpnonce', true, false ) . ( $an ? '' : '<input type="hidden" name="an" value="1">' )
+			. '<div><b>' . esc_html( $x[1] ) . '</b><span class="mxk-small">' . esc_html( $x[2] ) . '</span></div><button class="mxk-btn">' . ( $an ? 'Ist an' : 'Einschalten' ) . '</button></form>' );
 	}
-	return mxse_umleiten( '<p class="mxk-small" style="margin:0 0 10px">Wähle, welche E-Mails du von uns bekommen möchtest. Wichtige Mails zu Bestellungen und deinem Konto kommen immer.</p>' . $h, 'mail' );
+	return mxse_umleiten( '<p class="mxk-small" style="margin:0 0 10px">Wichtige Mails zu Bestellungen und deinem Konto kommen immer.</p><div class="mxk-card mxse-mz">' . implode( '', $z ) . '</div>', 'mail' );
 }
 
 // BaseCamp: was andere Mitglieder sehen (Voreinstellungen fürs Teilen) und was gerade geteilt ist
@@ -233,13 +241,17 @@ function mxse_konto() {
 	$del = function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'delete-account' ) : '';
 	$uid = get_current_user_id(); $an = function_exists( 'mxco_anzeige' ) ? mxco_anzeige( $uid ) : '';
 	$nm = '<div class="mxk-card"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_name">' . wp_nonce_field( 'mxse_name', '_wpnonce', true, false )
-		. '<p style="margin:0 0 6px"><b>👋 Wie sollen wir dich nennen?</b></p><p class="mxk-small" style="margin:0 0 8px">So erscheinst du im BaseCamp, im Austausch, in der App und in den Mails, zum Beispiel nur mit dem Vornamen. Leer lassen = dein Vorname aus dem Konto.</p>'
-		. '<input type="text" name="anzeige" maxlength="30" value="' . esc_attr( $an ) . '" placeholder="' . esc_attr( function_exists( 'mxco_name' ) ? mxco_name( $uid ) : '' ) . '" style="width:100%;box-sizing:border-box;margin:0 0 8px;font-size:16px"><button class="mxk-btn">Speichern</button></form></div>';
-	return $nm . '<div class="mxk-card"><p style="margin:0 0 6px"><b>🔑 E-Mail und Passwort</b></p><p class="mxk-small" style="margin:0 0 10px">Das änderst du in deinem Konto auf der Website. Dort findest du auch deine Bestellungen.</p><div class="mxse-b">'
-		. '<a class="mxk-btn" href="' . esc_url( $ed ) . '">E-Mail ändern</a>'
-		. '<a class="mxk-btn mxk-btn2" href="' . esc_url( $ed ) . '#password_current">Passwort ändern</a>'
-		. '<a class="mxk-btn mxk-btn2" href="' . esc_url( $k ) . '">Mein Konto öffnen</a></div></div>'
+		. '<p style="margin:0 0 2px"><b>👋 Wie sollen wir dich nennen?</b></p><p class="mxk-small" style="margin:0 0 8px">So siehst du im BaseCamp und in Mails aus. Leer = dein Vorname.</p>'
+		. '<div class="mxse-nr"><input type="text" name="anzeige" maxlength="30" value="' . esc_attr( $an ) . '" placeholder="' . esc_attr( function_exists( 'mxco_name' ) ? mxco_name( $uid ) : '' ) . '"><button class="mxk-btn">Speichern</button></div></form></div>';
+	$lr = function ( $i, $t, $u ) { return '<a class="mxse-lr" href="' . esc_url( $u ) . '"><span class="i">' . $i . '</span><b>' . esc_html( $t ) . '</b><span class="mxse-ch">›</span></a>'; };
+	return $nm . '<div class="mxk-card mxse-lz"><p style="margin:0 0 4px"><b>🔑 Zugang</b> <span class="mxk-small">(öffnet dein Konto auf der Website)</span></p>'
+		. $lr( '✉️', 'E-Mail ändern', $ed ) . $lr( '🔒', 'Passwort ändern', $ed . '#password_current' ) . $lr( '🧾', 'Bestellungen & Konto', $k ) . '</div>'
 		. ( '' !== $del ? '<p class="mxk-small" style="text-align:center;margin:14px 0 0"><a href="' . esc_url( $del ) . '" style="color:#8a8798">Konto löschen</a></p>' : '' );
+}
+// Abmelden: erst nachfragen
+function mxse_abmelden() {
+	return '<div class="mxk-card" style="text-align:center"><p style="margin:0 0 6px;font-size:18px"><b>Wirklich abmelden?</b></p><p class="mxk-small" style="margin:0 0 14px">Du wirst auf diesem Gerät abgemeldet. Deine Daten bleiben gespeichert, du kannst dich jederzeit wieder anmelden.</p>'
+		. '<div class="mxse-ab"><a class="mxk-btn" href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '">Ja, abmelden</a><button type="button" class="mxk-btn mxk-btn2 mxse-x">Abbrechen</button></div></div>';
 }
 
 // Träume: Import und Export (die Erinnerungs-Mail steht nur noch unter „E-Mails“)
@@ -276,7 +288,7 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 			array( 'k' => 'konto', 'i' => '👤', 't' => 'Name & Zugang', 's' => 'Anzeigename, E-Mail, Passwort', 'h' => mxse_konto() ),
 			array( 'k' => 'mail', 'i' => '✉️', 't' => 'E-Mails', 's' => 'Welche Mails du bekommst', 'h' => mxse_mails( $uid ) ),
 			array( 'k' => 'hilfe', 'i' => '💬', 't' => 'Hilfe & Ideen', 's' => 'Einführung, Nachricht an uns', 'h' => mxse_hilfe() ),
-			array( 'k' => 'abmelden', 'i' => '🚪', 't' => 'Abmelden', 's' => 'Auf diesem Gerät', 'u' => wp_logout_url( home_url( '/' ) ) ),
+			array( 'k' => 'abmelden', 'i' => '🚪', 't' => 'Abmelden', 's' => 'Auf diesem Gerät', 'h' => mxse_abmelden() ),
 		) ),
 		'basecamp' => array( 'BaseCamp', 'Passe deine Bereiche an', array(
 			array( 'k' => 'heute', 'i' => '☀️', 't' => 'Mein Tag', 's' => 'Was in deiner Liste steht', 'h' => $ht ),
@@ -309,7 +321,7 @@ function mxse_html( $uid ) {
 			$in = '<span class="i" aria-hidden="true">' . $q['i'] . '</span><b>' . esc_html( $q['t'] ) . '</b><small>' . esc_html( $q['s'] ) . '</small>'; $br = ( $n % 2 && $i === $n - 1 ) ? ' br' : '';
 			if ( ! empty( $q['u'] ) ) { $ks .= '<a class="mxse-k' . $br . '" href="' . esc_url( $q['u'] ) . '">' . $in . '</a>'; continue; }
 			$ks .= '<button type="button" class="mxse-k' . $br . '" data-k="' . esc_attr( $q['k'] ) . '" aria-haspopup="dialog">' . $in . '</button>';
-			$ps .= '<div class="mxse-p' . ( in_array( $q['k'], array( 'admin', 'logbuch', 'traeume' ), true ) ? '' : ' sw' ) . '" data-k="' . esc_attr( $q['k'] ) . '" data-t="' . esc_attr( $q['i'] . ' ' . $q['t'] ) . '" data-c="' . esc_attr( $f[0] ) . '" data-p="' . esc_attr( $f[1] ) . '" hidden>' . $q['h'] . '</div>';
+			$ps .= '<div class="mxse-p' . ( in_array( $q['k'], array( 'admin', 'logbuch', 'traeume', 'konto', 'abmelden' ), true ) ? '' : ' sw' ) . '" data-k="' . esc_attr( $q['k'] ) . '" data-t="' . esc_attr( $q['i'] . ' ' . $q['t'] ) . '" data-c="' . esc_attr( $f[0] ) . '" data-p="' . esc_attr( $f[1] ) . '" hidden>' . $q['h'] . '</div>';
 		}
 		$gs .= '<section class="mxse-g" style="--c:' . $f[0] . ';--p:' . $f[1] . '"><header><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></header><div class="mxse-ks">' . $ks . '</div></section>';
 	}
@@ -356,6 +368,10 @@ function mxse_css() {
 .mxse-d>summary:after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-7px;border-right:2.5px solid var(--c,#7c5cff);border-bottom:2.5px solid var(--c,#7c5cff);transform:rotate(45deg);transition:transform .15s}.mxse-d[open]>summary:after{transform:rotate(225deg);margin-top:-2px}
 .mxse-di{padding:12px}.mxse-di .mxk-card{box-shadow:none}
 .mxse-art{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}.mxse-art .mxse-c{margin:0;font-size:14px}
+.mxse-nr{display:flex;gap:8px;align-items:stretch}.mxse-nr input{flex:1 1 auto;min-width:0;margin:0!important;font-size:16px;box-sizing:border-box}.mxse-nr .mxk-btn{flex:none;width:auto;margin:0}
+.mxse-lz .mxse-lr{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid rgba(20,17,43,.1);color:#14112b!important;text-decoration:none!important;font-size:16px}.mxse-lz .mxse-lr:first-of-type{margin-top:4px}.mxse-lr .i{font-size:20px;flex:none}.mxse-lr b{flex:1 1 auto;font-weight:600}.mxse-ch{font-size:22px;color:var(--c,#0e8aa8);line-height:1}
+.mxse-mz{padding-top:4px;padding-bottom:4px}.mxse-mz .mxm-r{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:14px;margin:0;padding:12px 0;border-bottom:1px solid rgba(20,17,43,.1)}.mxse-mz .mxm-r:last-child{border:0}.mxse-mz .mxm-r>div{flex:1 1 auto;min-width:0}.mxse-mz .mxm-r b{display:block;font-size:15.5px;line-height:1.25}.mxse-mz .mxm-r .mxk-small{display:block;margin-top:2px;font-size:13px;line-height:1.35}.mxse-sw{flex:none;display:inline-flex;margin:0}
+.mxse-ab{display:flex;flex-direction:column;gap:10px}.mxse-ab .mxk-btn{width:100%;margin:0;text-align:center;box-sizing:border-box}
 .mxse-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100000;padding:10px 18px;border-radius:999px;background:#14112b;color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}.mxse-toast[hidden]{display:none!important}.mxse-toast.f{background:#b8302f}
 CSS
 	. '</style>';

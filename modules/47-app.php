@@ -773,6 +773,7 @@ function mxa_shortcode() {
 		$h .= '<h2>Willkommen bei Matrixxer</h2><p>Melde dich an, um dein BaseCamp, dein Traumprotokoll und deine Kurse zu sehen. Den kostenlosen Astralreise-Test kannst du auch ohne Konto starten.</p><a class="mxa-anm" href="' . esc_url( $login ) . '">Anmelden</a>';
 	}
 	$h .= '</div>' . ( '' !== $ht[0] ? '' : ( '' !== $nwk[0] ? $nwk[0] . '</div>' . $nwk[1] : '' ) ) . ( $uid && function_exists( 'mxu_name' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>' . ( function_exists( 'mxp_hat_zugang' ) && mxp_hat_zugang() ? 'dein Zugang' : 'Frühzugang' ) . '</span></a>' : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' )  . '';
+	if ( ! $uid ) { return $h . '</div>'; } // abgemeldet: nur die Willkommen-Seite mit Anmelden
 	$it = array();
 	foreach ( mxa_kacheln() as $k ) { $p = explode( "\x01", (string) $k[2] ); $it[] = array( 'u' => $uid ? $k[3] : mxa_login_ziel( $k[3] ), 'l' => $k[1], 'i' => $k[0], 'ok' => ! empty( $p[1] ) && 0 === strpos( $p[1], '✅' ) && false === strpos( $p[1], 'offen' ) && false === strpos( $p[1], 'fehlt' ), 'b' => false !== strpos( (string) $k[3], 'ansicht=academy' ) ? 'NEU' : '' ); }
 	return $h . mxa_orbit_html( $it ) . ( function_exists( 'mxan_karte' ) ? mxan_karte() : '' ) . mxa_css_kacheln() . mxa_entdecken_css() . mxa_blog_css2() . mxa_blog_panel() . '</div>';

@@ -67,13 +67,13 @@ p( false === strpos( $h, 'Erinnerungs-Mail bekommen' ) && false !== strpos( $h, 
 p( false !== strpos( $h, 'Traumtagebuch am Morgen' ), 'E-Mails: Traum-Erinnerung fehlt' );
 p( false === strpos( $h, 'Heute für dich' ) && false !== strpos( $h, '<b>Mein Tag</b>' ), '„Heute für dich“ muss „Mein Tag“ heißen' );
 preg_match( '#<section class="mxse-g"[^>]*0e8aa8.*?</section>#s', $h, $m ); p( 4 === preg_match_all( '#class="mxse-k( br)?"#', $m[0] ?? '' ), 'Mein Konto braucht 4 Kacheln (gerade Zahl)' );
-p( false !== strpos( $h, 'href="/abmelden"' ), 'Abmelden fehlt als Kachel' );
+p( false !== strpos( $h, 'href="/abmelden"' ) && false !== strpos( $h, 'Wirklich abmelden?' ) && false === strpos( $h, '<a class="mxse-k' ), 'Abmelden: Kachel öffnet Rückfrage-Karte mit Abmelde-Link' );
 p( false !== strpos( $h, 'name="mxid_art" value="hilfe"' ) && false !== strpos( $h, 'willkommen=1' ), 'Hilfe: Formular oder Einführung fehlt' );
 p( false === strpos( $h, 'class="mxse-k br"' ), 'BaseCamp-Mitglied: alle Reihen müssen voll sein (keine einzelne breite Kachel)' );
 // jede Kachel hat genau eine Karte
 preg_match_all( '#<button type="button" class="mxse-k[^"]*" data-k="([a-z]+)"#', $h, $kb ); preg_match_all( '#<div class="mxse-p[^"]*" data-k="([a-z]+)"#', $h, $kp );
 p( $kb[1] === $kp[1] && count( $kb[1] ) === count( array_unique( $kb[1] ) ), 'Kacheln und Karten passen nicht zusammen' );
-p( array( 'konto', 'mail', 'hilfe', 'heute', 'logbuch', 'nachtlabor', 'relax', 'teilen', 'traeume' ) === $kb[1], 'Reihenfolge der Kacheln stimmt nicht: ' . implode( ',', $kb[1] ) );
+p( array( 'konto', 'mail', 'hilfe', 'abmelden', 'heute', 'logbuch', 'nachtlabor', 'relax', 'teilen', 'traeume' ) === $kb[1], 'Reihenfolge der Kacheln stimmt nicht: ' . implode( ',', $kb[1] ) );
 
 // 2) BaseCamp-Mitglied, das der KI-Analyse früher etwas freigegeben hat: kann es weiter abwählen
 $GLOBALS['M']['mxan_ok'] = array( 'q' => array( 'traum' ) ); $h = $seite( 'basecamp' );
