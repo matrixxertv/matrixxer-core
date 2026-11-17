@@ -846,6 +846,7 @@ function mxbn_js() {
   var g=el("div","mxbn-bg4"),bk=function(c,kat,bg,ti,sub,fn){var t=btn("mxbn-bk bg-"+bg,""),n=(ru.n||{})[bg]||0;t.style.setProperty("--c",c);t.appendChild(el("em","",kat));t.appendChild(el("span",""));t.appendChild(el("b","",ti));t.appendChild(el("small","",sub));var bn=el("small","mxbn-bkn"+(n?"":" leer"));bn.appendChild(el("label","","Einträge insgesamt"));bn.appendChild(el("b","",String(n)));t.appendChild(bn);t.onclick=fn;g.appendChild(t)};
   bk("#b8368c","✨ Luzid im Alltag","t","Traumzeichen","Wenn dir etwas Ungewöhnliches auffällt, wie im Traum.",function(){sprung("t")});
   var su={s:"Wenn ein Ort, eine Szene oder ein Mensch plötzlich anders ist.",r:"Wenn ein Gegenstand oder Detail nicht ins Bild passt.",b:"Wenn dein Erleben kurz abreißt oder eine Lücke bleibt."};(C.arten||[]).forEach(function(a){bk("#0e8f9b","🔀 Reality Switch",a.k,a.n,su[a.k]||"",function(){sprung("s",a.k)})});
+  var hb=el("div","mxbn-ubar","Was ist dir aufgefallen?");hb.style.background="#0e9aa7";hb.style.gridColumn="1 / -1";hb.style.columnSpan="all";hb.style.margin="4px 0 10px";P.appendChild(hb);
   P.appendChild(g);
   var uw=el("div","mxbn-uw"),ub=el("div","mxbn-ubar","Im Überblick"),ug=el("div","mxbn-ug"),tot=0;["t","s","r","b"].forEach(function(k){tot+=(ru.n||{})[k]||0});
   var ut=function(ic,ti,su,fn,href){var t=href?el("a","mxbn-ut"):btn("mxbn-ut","");if(href)t.href=href;t.appendChild(el("i","",ic));t.appendChild(el("b","",ti));t.appendChild(el("small","",su));if(fn)t.onclick=fn;ug.appendChild(t)};
