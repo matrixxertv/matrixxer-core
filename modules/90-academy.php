@@ -22,6 +22,19 @@ function mxacd_bereiche() {
 		$f = 'mxacd_c_' . $k;
 		if ( function_exists( $f ) ) { $x = $f(); $x['slug'] = $k; if ( function_exists( 'mxacd_zusatz' ) && ( $zg = mxacd_zusatz( $k ) ) ) { $x['gruppen'][] = $zg; } if ( function_exists( 'mxacd_zusatz2' ) ) { foreach ( mxacd_zusatz2( $k ) as $zg ) { $x['gruppen'][] = $zg; } } if ( function_exists( 'mxacd_zusatz3' ) ) { foreach ( mxacd_zusatz3( $k ) as $zg ) { $x['gruppen'][] = $zg; } } $b[ $k ] = $x; }
 	}
+	// Zu kleine Abschnitte (1 bis 2 Lektionen) mit dem nächsten zusammenlegen, damit keine fast leeren Karten entstehen
+	$zl = array( 'traeume' => array( 'Einstieg', 'Grundkurs', 'Grundkurs' ), 'astral' => array( 'Grundlagen', 'Techniken', 'Grundlagen und Techniken' ) );
+	foreach ( $zl as $k => $m ) {
+		if ( ! isset( $b[ $k ] ) ) { continue; }
+		$neu = array(); $merk = null;
+		foreach ( $b[ $k ]['gruppen'] as $g ) {
+			if ( $m[0] === $g[0] ) { $merk = $g[1]; continue; }
+			if ( null !== $merk && $m[1] === $g[0] ) { $g = array( $m[2], array_merge( $merk, $g[1] ) ); $merk = null; }
+			$neu[] = $g;
+		}
+		if ( null !== $merk ) { array_unshift( $neu, array( $m[0], $merk ) ); }
+		$b[ $k ]['gruppen'] = $neu;
+	}
 	if ( mxacd_licht() ) { foreach ( $b as $k => $x ) { $fl = mxacd_lektionen( $x ); if ( $fl ) { $l = $fl[0]; unset( $l['nr'], $l['g'] ); $b[ $k ]['gruppen'] = array( array( '', array( $l ) ) ); } } }
 	return $b;
 }
