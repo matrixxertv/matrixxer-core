@@ -2,15 +2,23 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.446.3
+ * Version: 1.446.4
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.446.3' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.446.4' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
+// Nach einem Plugin-Update einmal den Seiten-Cache leeren, damit abgemeldete Besucher sofort die neue Startseite sehen
+add_action( 'init', function () {
+	if ( get_option( 'mxc_cache_v' ) === MXC_VERSION ) { return; }
+	update_option( 'mxc_cache_v', MXC_VERSION, false );
+	do_action( 'litespeed_purge_all' ); do_action( 'hostinger_purge_cache' ); do_action( 'wpfc_clear_all_cache' );
+	if ( function_exists( 'rocket_clean_domain' ) ) { rocket_clean_domain(); }
+	if ( function_exists( 'wp_cache_clear_cache' ) ) { wp_cache_clear_cache(); }
+}, 1 );
 // Notbremse: in wp-config.php  define( 'MXC_SAFE_MODE', true );  schaltet alle Module ab.
 
 // ---------------------------------------------------------------------------
