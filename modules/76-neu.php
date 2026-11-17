@@ -36,6 +36,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-17' => array(
+			array( 'neu', '<b>Supplemente vom Vortag übernehmen</b>: In Ernährung → Supplemente trägst du mit einem Tipp dieselben Mengen wie am letzten Tag ein.' ),
+		),
 		'2026-11-15' => array(
 			array( 'neu', '<b>Anzeigename</b>: Unter Einstellungen → Konto legst du fest, wie du in Community, Austausch, App und Mails heißt, zum Beispiel nur mit dem Vornamen.' ),
 			array( 'neu', '<b>Essensplan für die Woche</b>: Mit 🔄 tauschst du ein Lebensmittel nur an einem Tag gegen einen neuen Vorschlag. Unter „Noch offen“ siehst du je Stoff, welche Lebensmittel helfen und zu welcher Mahlzeit sie passen, und setzt sie mit „＋ In den Plan“ gezielt ein. Neu in Mein Bedarf: „Höchstens 4 Sachen pro Mahlzeit“. Wo das Minimum nach Dr. Berg mit deinen Lebensmitteln nicht erreichbar ist, zählt fürs Essen der offizielle Wert.' ),
