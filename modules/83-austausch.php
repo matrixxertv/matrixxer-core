@@ -153,6 +153,7 @@ function mxax_css() {
 		. '@media(max-width:560px){.mxax-k{grid-template-columns:1fr}}</style>';
 }
 function mxax_html( $uid ) {
+	if ( function_exists( 'mxtk_html' ) ) { return mxtk_html( $uid ); } // neue Ansicht (modules/116-talk.php); das hier darunter bleibt als Ersatz, falls das Modul aus ist
 	global $wpdb; $admin = current_user_can( 'manage_options' ); $themen = mxax_themen();
 	$f = isset( $_GET['thema'] ) ? sanitize_key( wp_unslash( $_GET['thema'] ) ) : ''; $w52 = ( 'woche52' === $f && function_exists( 'mxfd_feed52' ) ); if ( ! isset( $themen[ $f ] ) ) { $f = ''; }
 	$msg = array( 'leer' => 'Bitte schreibe zuerst etwas.', 'zuviel' => 'Das waren gerade sehr viele Beiträge. Bitte versuche es später noch einmal.', 'ok' => 'Gespeichert.', 'gemeldet' => 'Danke, wir schauen uns den Beitrag an.', 'geloescht' => 'Gelöscht. Falls das ein Versehen war, kann die Administratorin es 30 Tage lang wiederherstellen.', 'wieder' => 'Wiederhergestellt.' );
