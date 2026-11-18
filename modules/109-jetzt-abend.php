@@ -328,12 +328,15 @@ function mxjz_js() {
   r.push({k:"intention",ic:"🎯",t:"Intention für die Nacht",fertig:false,wert:function(){return S.int?S.int.text:"noch offen"},ok:function(){return ok("intention")},bau:function(bd){var b=wrap(bd);if(C.intok)intentionBau(b,null);else b.appendChild(el("p","mxjz-info","Die Intention lässt sich gerade nicht eintragen."));return null}});
   if(C.ern)r.push(mahlZeile(2,"🥗","Abendbrot"));
   r.push(tbZeile(false));if(C.zy)r.push(zyZeile());r.push(jetztZeile("a"));return r};
- var ernZeile=function(){return {k:"ern",ic:"🍽️",t:"Ernährung",fertig:false,mehr:"noch etwas eintragen",wert:function(){var n=0;[0,1,2].forEach(function(k){if(S.ml&&S.ml[k])n++});return n?n+(n===1?" Mahlzeit":" Mahlzeiten")+(S.sn?" · Snack":""):(S.sn?"Snack eingetragen":"noch nichts")},
-  ok:function(){return [0,1,2].some(function(k){return !!(S.ml&&S.ml[k])||!!(S.nm&&S.nm[k])})||!!S.sn},
-  bau:function(bd){var b=wrap(bd),g=el("div","mxjz-zg");[["m0","🍳","Frühstück"],["m1","🍝","Mittagessen"],["m2","🥗","Abendbrot"],["m3","🍪","Snack"]].forEach(function(x){var e=el("a","mxjz-zq");e.href=(C.essenu||{})[x[0]]||"#";e.appendChild(el("i","",x[1]));e.appendChild(el("span","",x[2]));e.appendChild(el("em",""));g.appendChild(e)});b.appendChild(g);return null}}};
+ var suN=function(){var n=0,k;for(k in (S.su||{}))n+=+S.su[k]||0;return n};
+ var ernZeile=function(){return {k:"ern",ic:"🍽️",t:"Ernährung",fertig:false,mehr:"noch etwas eintragen",wert:function(){var n=0,su=suN();[0,1,2].forEach(function(k){if(S.ml&&S.ml[k])n++});var t=n?n+(n===1?" Mahlzeit":" Mahlzeiten")+(S.sn?" · Snack":""):(S.sn?"Snack eingetragen":"");if(su)t+=(t?" · ":"")+"Supplemente";return t||"noch nichts"},
+  ok:function(){return [0,1,2].some(function(k){return !!(S.ml&&S.ml[k])||!!(S.nm&&S.nm[k])})||!!S.sn||suN()>0},
+  bau:function(bd){var b=wrap(bd),g=el("div","mxjz-zg");(C.ern?[["m0","🍳","Frühstück"],["m1","🍝","Mittagessen"],["m2","🥗","Abendbrot"],["m3","🍪","Snack"]]:[]).forEach(function(x){var e=el("a","mxjz-zq");e.href=(C.essenu||{})[x[0]]||"#";e.appendChild(el("i","",x[1]));e.appendChild(el("span","",x[2]));e.appendChild(el("em",""));g.appendChild(e)});
+   if(C.mit&&(C.essenu||{}).s){var su=el("a","mxjz-zq");su.href=C.essenu.s;su.style.gridColumn="1/-1";su.appendChild(el("i","","💊"));su.appendChild(el("span","","Supplemente"));su.appendChild(el("em",""));g.appendChild(su)}
+   b.appendChild(g);return null}}};
  if(W.getAttribute("data-inl")&&window.mxci){var HE=document.getElementById("mxci-e");
   if(HE){var h1=new Date().getHours(),sl1=h1<17?"mittag":"abend",ra=rowsAbend(),get=function(k){return ra.filter(function(r){return r.k===k})[0]},ee=[stZeile(sl1,sl1==="abend"?"stimmung":"st")];
-   if(C.ern)ee.push(ernZeile());if(C.lbok)ee.push(get("lb"));if(C.jt)ee.push(jetztZeile(h1<17?"t":"a"));if(C.zy)ee.push(zyZeile());ee.push(tbZeile(false));ee.push(get("frage"));ee.push(get("intention"));
+   if(C.ern||C.mit)ee.push(ernZeile());if(C.lbok)ee.push(get("lb"));if(C.jt)ee.push(jetztZeile(h1<17?"t":"a"));if(C.zy)ee.push(zyZeile());ee.push(tbZeile(false));ee.push(get("frage"));ee.push(get("intention"));
    ee=ee.filter(Boolean);IL.e=window.mxci.liste(HE,ee)}
   inl=alleNeu;inl()}
  var pb=W.querySelector(".mxjz-plus"),ab=W.querySelector(".mxjz-abend");if(pb)pb.onclick=function(){fenster();plus("")};if(ab)ab.onclick=function(){fenster();abend(erster())};
