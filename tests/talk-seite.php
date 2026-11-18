@@ -96,7 +96,7 @@ if ( $neu_db ) {
 	$wpdb->insert( 'wp_mxco_eintrag', array( 'user_id' => 2, 'woche' => 2, 'tag' => 'x', 'text' => 'Privater Eintrag, darf nie erscheinen.', 'geteilt' => 0, 'datum' => $d( 40 ) ) );
 	$wpdb->insert( 'wp_mxco_antwort', array( 'eintrag_id' => 2, 'user_id' => 2, 'text' => 'Schön geschrieben!', 'datum' => $d( 2000 ) ) );
 	$wpdb->insert( 'wp_mxlk_like', array( 'typ' => 'ap', 'obj' => 1, 'user_id' => 3, 'datum' => $d( 5 ) ) );
-	mxax_themen_umzug(); // alte Themen (Klarträume, Astralreisen, Meditation) ziehen um wie auf der echten Seite
+	mxax_themen_umzug(); // alte Themen (Klarträume, Astralreisen, Meditation, Fragen, Erfolge) ziehen um wie auf der echten Seite
 	$wpdb->insert( 'wp_mxlk_like', array( 'typ' => 'ap', 'obj' => 23, 'user_id' => 2, 'datum' => $d( 5 ) ) );
 }
 
