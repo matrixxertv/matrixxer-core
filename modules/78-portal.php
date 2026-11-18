@@ -28,9 +28,9 @@ function mxp_bereiche() {
 }
 // Schlüssel => ID des Mitgliederbereichs (Beitrag mx_bereich) je Einzelbereich
 function mxp_bz_ids() { $o = get_option( 'mxp_bz', array() ); return is_array( $o ) ? $o : array(); }
-// Noch nicht freigegebene Bereiche: Deep Dive, Traumdeutung, Klartraum mit Luna. Nur die Leitung kommt hinein, bis die Freigabe da ist
+// Noch nicht freigegebene Bereiche: alle Mentor-Portal-Bereiche ausser Ruhepol (Wissen, Wandel/Alma, Klartraum/Luna, Deep Dive, Traumdeutung, Academy). Nur die Leitung kommt hinein, bis die Freigabe da ist
 // (Option mxp_frei_<bereich> = 1 oder ab 27.11.2026). Gilt für Kacheln und direkte Links, weil alle Prüfungen über mxp_hat_zugang laufen.
-function mxp_gesperrt_keys() { return array( 'durchlauf', 'traumdeutung', 'klartraum' ); }
+function mxp_gesperrt_keys() { return array_values( array_diff( array_keys( mxp_bereiche() ), array( 'stress' ) ) ); } // alles ausser Ruhepol
 function mxp_ist_frei( $key ) {
 	if ( ! in_array( $key, mxp_gesperrt_keys(), true ) ) { return true; }
 	if ( get_option( 'mxp_frei_' . $key ) || wp_date( 'Y-m-d' ) >= '2026-11-27' ) { return true; }
