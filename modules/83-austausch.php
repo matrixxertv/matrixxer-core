@@ -6,7 +6,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function mxax_t( $n ) { global $wpdb; return $wpdb->prefix . 'mxax_' . $n; }
-function mxax_themen() { return array( 'traum' => 'Träume & Astral', 'aspekt' => 'Selbsterkenntnis', 'erlebt' => 'Realität', 'sonst' => 'Fragen & Sonstiges' ); }
+function mxax_themen() { return array( 'traum' => 'Träume & Astral', 'aspekt' => 'Selbsterkenntnis', 'erlebt' => 'Matrix & Realität', 'sonst' => 'Fragen & Sonstiges' ); }
 // Themen zusammengelegt (18. Nov 2026): Klarträume und Astralreisen gehören zu "Träume & Astral", Erfolge zu "Selbsterkenntnis", Fragen sowie Meditation und Atmen zu "Fragen & Sonstiges". Vorhandene Beiträge ziehen einmalig mit um.
 function mxax_themen_umzug() {
 	global $wpdb;
