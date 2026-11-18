@@ -91,13 +91,20 @@ function mxjz_cfg( $uid, $st ) {
 	$sm = array(); foreach ( mxln_stimmungen() as $n => $x ) { $sm[] = array( (int) $n, $x[0], $x[1] ); } list( $gft, $gfr ) = mxln_gefuehle( mxtb_eintraege() ); $vt = array(); if ( function_exists( 'mxtr_vtypen' ) ) { foreach ( mxtr_vtypen() as $k => $l ) { $vt[] = array( (string) $k, (string) $l ); } }
 	$bn = function_exists( 'mxbn_ok' ) && mxbn_ok() && function_exists( 'mxbn_aspekte' ); $top = array(); $rest = array(); if ( $bn ) { list( $top, $rest ) = mxbn_aspekte( $uid ); }
 	$sl = array(); foreach ( mxln_slots() as $k => $x ) { $sl[ $k ] = $x[1] . ' ' . $x[0]; }
-	return array( 'n' => wp_create_nonce( 'mxjz' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'bn' => $bn ? wp_create_nonce( 'mxbn' ) : '', 'stand' => $st, 'sm' => $sm, 'sl' => $sl, 'gft' => $gft, 'gfr' => $gfr,
+	return array( 'jt' => mxjz_jt( $uid ) ? 1 : 0, 'n' => wp_create_nonce( 'mxjz' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'bn' => $bn ? wp_create_nonce( 'mxbn' ) : '', 'stand' => $st, 'sm' => $sm, 'sl' => $sl, 'gft' => $gft, 'gfr' => $gfr,
 		'top' => $top, 'rest' => $rest, 'lu' => $bn && function_exists( 'mxbn_luecken' ) ? mxbn_luecken() : array(), 'arten' => function_exists( 'mxbn_rs_arten' ) ? mxbn_rs_arten() : array(), 'sprj' => function_exists( 'mxbo_sprung_arten_je' ) ? mxbo_sprung_arten_je() : array(), 'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(),
 		'trig' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'lbok' => function_exists( 'mxz_c' ) && mxz_c( 'dankbarkeit' ) ? 1 : 0, 'vt' => $vt, 'sae' => function_exists( 'mxnn_saetze' ) ? mxnn_saetze() : ( function_exists( 'mxmr_saetze' ) ? mxmr_saetze() : array() ),
 		'zul' => function_exists( 'mxmr_intention_zuletzt' ) ? mxmr_intention_zuletzt( $uid ) : array(), 'intok' => function_exists( 'mxnn_save_intention' ) || function_exists( 'mxmr_save_intention' ) ? 1 : 0,
 		'essen' => function_exists( 'mxtb_ein' ) && function_exists( 'mxtb_url' ) && ( mxtb_ein( 'ernaehrung' ) || mxtb_ein( 'mittel' ) ) ? mxtb_url( array( 'p' => 'essen' ) ) : '', 'ern' => function_exists( 'mxtb_ein' ) && mxtb_ein( 'ernaehrung' ) ? 1 : 0, 'mit' => function_exists( 'mxtb_ein' ) && mxtb_ein( 'mittel' ) ? 1 : 0,
 		'essenu' => function_exists( 'mxln_url' ) ? array( 'm0' => mxln_url( array( 'p' => 'essen', 'mz' => 0 ) ), 'm1' => mxln_url( array( 'p' => 'essen', 'mz' => 1 ) ), 'm2' => mxln_url( array( 'p' => 'essen', 'mz' => 2 ) ), 'm3' => mxln_url( array( 'p' => 'essen', 'mz' => 'sn' ) ), 's' => mxln_url( array( 'p' => 'essen', 'mz' => 's' ) ) ) : array(),
 		'zy' => function_exists( 'mxdd_zyklus_daten' ) && function_exists( 'mxtb_ein' ) && mxtb_ein( 'zyklus' ) ? mxdd_zyklus_daten() : null, 'schritte' => mxjz_schritte() );
+}
+// „Was ist gerade?“ steht im Check-in nur, wenn in „Mein Tag“ mindestens einer dieser Punkte angeschaltet ist: Aspektwechsel, Trigger, Reality Switch
+function mxjz_jt( $uid ) {
+	if ( ! function_exists( 'mxht_items_roh' ) || ! function_exists( 'mxht_wahl' ) || ! function_exists( 'mxht_sichtbar' ) ) { return true; }
+	$w = mxht_wahl( $uid );
+	foreach ( mxht_items_roh( $uid ) as $x ) { if ( in_array( (string) ( $x['sid'] ?? '' ), array( 'as_wechsel', 'as_trigger', 'rl_wechsel' ), true ) && mxht_sichtbar( $x, $w ) ) { return true; } }
+	return false;
 }
 function mxjz_banner_html( $uid ) {
 	if ( function_exists( 'mxci_aktiv' ) && mxci_aktiv() ) { return mxjz_css() . '<div id="mxjz" data-inl="1" data-c="' . esc_attr( wp_json_encode( mxjz_cfg( $uid, mxjz_stand( $uid ) ) ) ) . '"></div>' . mxjz_js(); } // Check-in: Tag und Abend stehen als Zeilen (modules/111-checkin.php)
@@ -323,7 +330,7 @@ function mxjz_js() {
   bau:function(bd){var b=wrap(bd),g=el("div","mxjz-zg");[["m0","🍳","Frühstück"],["m1","🍝","Mittagessen"],["m2","🥗","Abendbrot"],["m3","🍪","Snack"]].forEach(function(x){var e=el("a","mxjz-zq");e.href=(C.essenu||{})[x[0]]||"#";e.appendChild(el("i","",x[1]));e.appendChild(el("span","",x[2]));e.appendChild(el("em",""));g.appendChild(e)});b.appendChild(g);return null}}};
  if(W.getAttribute("data-inl")&&window.mxci){var HE=document.getElementById("mxci-e");
   if(HE){var h1=new Date().getHours(),sl1=h1<17?"mittag":"abend",ra=rowsAbend(),get=function(k){return ra.filter(function(r){return r.k===k})[0]},ee=[stZeile(sl1,sl1==="abend"?"stimmung":"st")];
-   if(C.ern)ee.push(ernZeile());if(C.lbok)ee.push(get("lb"));ee.push(jetztZeile(h1<17?"t":"a"));if(C.zy)ee.push(zyZeile());ee.push(tbZeile(false));ee.push(get("frage"));ee.push(get("intention"));
+   if(C.ern)ee.push(ernZeile());if(C.lbok)ee.push(get("lb"));if(C.jt)ee.push(jetztZeile(h1<17?"t":"a"));if(C.zy)ee.push(zyZeile());ee.push(tbZeile(false));ee.push(get("frage"));ee.push(get("intention"));
    ee=ee.filter(Boolean);IL.e=window.mxci.liste(HE,ee)}
   inl=alleNeu;inl()}
  var pb=W.querySelector(".mxjz-plus"),ab=W.querySelector(".mxjz-abend");if(pb)pb.onclick=function(){fenster();plus("")};if(ab)ab.onclick=function(){fenster();abend(erster())};
