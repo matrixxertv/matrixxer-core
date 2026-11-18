@@ -214,7 +214,10 @@ function mxjz_js() {
  var checkBau=function(bd,slot,mitGf){var c=(S.c||{})[slot]||{st:0,en:0,gf:[]};bd.appendChild(el("p","mxjz-lb","Stimmung"));bd.appendChild(smileys(c.st,function(v){jz({o:"check",slot:slot,st:v})}));
   bd.appendChild(el("p","mxjz-lb","Energie"));bd.appendChild(f5(c.en,function(v){jz({o:"check",slot:slot,en:v})}));bd.appendChild(f5l("leer","voll"));
   if(W.getAttribute("data-inl")&&window.mxci&&window.mxci.btRows)window.mxci.btRows(bd,slot);
-  if(!mitGf)return;bd.appendChild(el("p","mxjz-lb","Gefühle"));var ch=el("div","mxjz-ch"),sel=(c.gf||[]).slice(),auf=false;
+  if(!mitGf)return;bd.appendChild(el("p","mxjz-lb","Gefühle"));
+  if(W.getAttribute("data-inl")&&window.mxci&&window.mxci.mehr){var alle1=(C.gft||[]).concat(C.gfr||[]);(c.gf||[]).forEach(function(q){if(alle1.indexOf(q)<0)alle1.push(q)});
+   window.mxci.mehr(bd,{opts:alle1,sel:c.gf||[],ph:"Gefühle wählen",chg:function(v,cb){jz({o:"check",slot:slot,gfda:1,gf:v},function(er){cb(er)})}});return}
+  var ch=el("div","mxjz-ch"),sel=(c.gf||[]).slice(),auf=false;
   var bau=function(){ch.innerHTML="";var li=(C.gft||[]).slice();(C.gfr||[]).forEach(function(q){if(auf||sel.indexOf(q)>-1)li.push(q)});
    li.forEach(function(q){var b=btn("mxjz-chip"+(sel.indexOf(q)>-1?" on":""),q);b.onclick=function(){var i=sel.indexOf(q);if(i>-1)sel.splice(i,1);else sel.push(q);b.classList.toggle("on",i<0);jz({o:"check",slot:slot,gfda:1,gf:sel})};ch.appendChild(b)});
    if(!auf&&(C.gfr||[]).length){var mb=btn("mxjz-chip mxjz-mehr","Alle …");mb.onclick=function(){auf=true;bau()};ch.appendChild(mb)}};bau();bd.appendChild(ch)};

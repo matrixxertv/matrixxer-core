@@ -22,7 +22,7 @@ function mxci_ok() {
 function mxci_aktiv() { return mxci_ok() && function_exists( 'mxdd_aktiv' ) && mxdd_aktiv(); }
 function mxci_jetzt() { $h = function_exists( 'mxnl_stunde' ) ? (int) mxnl_stunde() : (int) current_time( 'G' ); return $h < 11 ? 'm' : ( $h < 17 ? 't' : 'a' ); }
 // Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
-function mxci_klicks() { return array( 'mxci-p', 'mxci-ed', 'mxci-rk', 'mxci-ovx', 'mxci-fb', 'mxci-sm1', 'mxci-wsp', 'mxci-ch' ); }
+function mxci_klicks() { return array( 'mxci-p', 'mxci-ed', 'mxci-rk', 'mxci-ovx', 'mxci-fb', 'mxci-sm1', 'mxci-wsp', 'mxci-ch', 'mxci-ddk', 'mxci-ddo' ); }
 
 function mxci_html( $uid ) {
 	return mxci_css() . '<div class="mxci mxci1" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( mxci_wo_cfg( $uid ) ) ) . '"><div class="mxci-kopf mxci1-k"><b>Dein Check-in</b><em id="mxci1-n"></em></div><div class="mxci-pn" id="mxci-e"></div></div>' . mxci_js() . mxci_ov_assets();
@@ -180,6 +180,9 @@ function mxci_css() {
 .mxci-bl{margin:14px 0 6px;font-size:15px;font-weight:700;color:#6a6585}.mxci-sm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .mxci .mxci-sm1{min-height:50px;padding:0;border:1.5px solid #e3ddf7;border-radius:14px;background:#fff;font-size:26px;line-height:1;cursor:pointer}.mxci .mxci-sm1.on{background:#7c4dff;border-color:#7c4dff;box-shadow:0 0 0 2px rgba(124,77,255,.25)}.mxci .mxci-sm1:disabled{opacity:.6}
 .mxci-chs{display:flex;flex-wrap:wrap;gap:6px}.mxci .mxci-ch{min-height:38px;margin:0;padding:4px 14px;border:2px solid #cdbfff;border-radius:99px;background:#fff;color:#14112b;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxci .mxci-ch.on{background:#2a1670;border-color:#2a1670;color:#fff}.mxci-fh{display:block;margin:-2px 0 6px;font-size:12.5px;color:#6a6585}.mxci-ei{display:flex;gap:8px;margin-top:8px}.mxci-ei input{flex:1;min-width:0;padding:9px 12px;border:1.5px solid #cdbfff;border-radius:12px;font:inherit;font-size:15px}
+.mxci-dd{display:block;margin:0 0 4px}.mxci .mxci-ddk{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;margin:0;padding:6px 14px;border:2px solid #cdbfff;border-radius:14px;background:#fff;color:#14112b;font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxci-ddk i{font-style:normal;font-size:22px;line-height:1;color:#9a8fcf;transition:transform .2s}.mxci-ddk.auf i{transform:rotate(90deg)}
+.mxci-ddl{max-height:260px;overflow:auto;margin:6px 0 0;border:1.5px solid #e3ddf7;border-radius:14px;background:#fff}.mxci .mxci-ddo{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0;padding:6px 14px;border:0;border-bottom:1px solid #efeafc;border-radius:0;background:transparent;color:#14112b;font:inherit;font-size:15px;text-align:left;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxci-ddo:last-child{border-bottom:0}.mxci-ddo i{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;border:1.5px solid #cdbfff;border-radius:7px;font-style:normal;font-size:14px;font-weight:800;color:#fff}.mxci-ddo.on i{background:#2a1670;border-color:#2a1670}.mxci-ddo.on{font-weight:800}
+.mxci-dda{margin-top:8px}.mxci .mxci-sel{display:block;width:100%;min-height:46px;margin:0;padding:6px 12px;border:2px solid #cdbfff;border-radius:14px;background:#fff;color:#14112b;font:inherit;font-size:15px;font-weight:700}
 .mxci-rb{padding:4px 14px 14px;border-top:1px solid #efeafc}
 .mxci .mxci-fb{display:block;width:100%;min-height:48px;margin:14px 0 0;padding:0 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxmr-inl .mxmr-ta{min-height:110px}
 .mxci-wta{display:block;width:100%;min-height:96px;margin:6px 0 0;padding:10px 12px;border:1.5px solid #cdbfff;border-radius:14px;background:#fff;font:inherit;font-size:16px;color:#14112b;resize:vertical}.mxci-wcb{display:block;margin:8px 0 0;font-size:14.5px}.mxci-wbar{display:flex;gap:8px;margin-top:10px}.mxci-wbar .mxci-fb{flex:1;margin:0}.mxci .mxci-wsp{min-height:48px;margin:0;padding:0 18px;border:2px solid #cdbfff;border-radius:999px;background:#fff;color:#4b2fd0;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:none;text-transform:none}
@@ -245,6 +248,19 @@ function mxci_js() {
      bd.appendChild(bar);return null}};
    api.liste(h,[rw]);api.eNeu()})};
  setTimeout(woAnbau,40);
+ // Auswahl mit mehr als 3 Möglichkeiten als Dropdown: mehrere (api.mehr) oder eine (api.waehlen). Gewählte stehen darunter als Knöpfe mit ✕. chg(Auswahl, cb(fehler)) speichert.
+ api.mehr=function(bd,o){var sel=(o.sel||[]).slice(),opts=(o.opts||[]).slice(),w=el("div","mxci-dd"),kn=el("button","mxci-ddk"),li=el("div","mxci-ddl"),aus=el("div","mxci-chs mxci-dda");kn.type="button";li.hidden=true;
+  var kopf=function(){kn.textContent="";kn.appendChild(el("span","",(o.ph||"Auswählen …")+(sel.length?" · "+sel.length+" gewählt":"")));kn.appendChild(el("i","","›"));kn.classList.toggle("auf",!li.hidden)};
+  var wechsle,zeige=function(){li.innerHTML="";opts.forEach(function(q){var on=sel.indexOf(q)>-1,b=el("button","mxci-ddo"+(on?" on":""));b.type="button";b.appendChild(el("i","",on?"✓":""));b.appendChild(el("span","",q));b.onclick=function(){wechsle(q)};li.appendChild(b)});
+   aus.innerHTML="";sel.forEach(function(q){var b=el("button","mxci-ch on",q+" ✕");b.type="button";b.onclick=function(){wechsle(q)};aus.appendChild(b)});aus.hidden=!sel.length;kopf()};
+  wechsle=function(q){var v=sel.slice(),i=sel.indexOf(q);if(i>-1)sel.splice(i,1);else sel.push(q);zeige();o.chg(sel.slice(),function(er){if(er){sel=v;zeige()}})};
+  kn.onclick=function(){li.hidden=!li.hidden;kopf()};w.appendChild(kn);w.appendChild(li);w.appendChild(aus);
+  if(o.frei){var ew=el("div","mxci-ei"),ei=document.createElement("input"),eb=el("button","mxci-ch","Hinzufügen");ei.type="text";ei.maxLength=30;ei.placeholder=o.frei;eb.type="button";
+   eb.onclick=function(){var v=ei.value.trim();if(!v)return;ei.value="";if(opts.indexOf(v)<0)opts.push(v);if(sel.indexOf(v)<0)wechsle(v);else zeige()};ew.appendChild(ei);ew.appendChild(eb);w.appendChild(ew)}
+  bd.appendChild(w);zeige();return w};
+ api.waehlen=function(bd,o){var cur=o.sel||"",se=document.createElement("select"),z=document.createElement("option");se.className="mxci-sel";z.value="";z.textContent=o.ph||"Bitte wählen";se.appendChild(z);
+  (o.opts||[]).forEach(function(q){var p=document.createElement("option");p.value=q;p.textContent=q;se.appendChild(p)});se.value=cur;
+  se.onchange=function(){var v=se.value,vor=cur;cur=v;o.chg(v,function(er){if(er){cur=vor;se.value=vor}})};bd.appendChild(se);return se};
  // Zyklus-Fragen unter den vier Knöpfen der Zyklus-Zeile (speichern sofort, wie in der Logbuch-Karte)
  var ZW=null,zcfg=function(){var c={};try{c=JSON.parse(R.getAttribute("data-bt")||"{}")}catch(x){}if(!ZW)ZW=c.zw||{};return c};
  api.zyHat=function(){if(!R)return false;zcfg();var h=false,k,v;for(k in ZW){v=ZW[k];if(v&&(!(v instanceof Array)||v.length))h=true}return h};
@@ -254,6 +270,8 @@ function mxci_js() {
   F.forEach(function(fl){var lab=fl.l,hint="",m=lab.match(/^(.*?)\s*\((.*)\)\s*$/);if(m){lab=m[1];hint=m[2]}bd.appendChild(el("p","mxci-bl",lab));if(hint)bd.appendChild(el("small","mxci-fh",hint));
    if(fl.t==="skala"){var cur=+ZW[fl.k]||0,row=el("div","mxci-sm"),bs=[];["😞","🙁","😐","🙂","😄"].forEach(function(e,i){var b=el("button","mxci-sm1",e);b.type="button";b.setAttribute("aria-label",String(i+1));if(cur===i+1)b.classList.add("on");
      b.onclick=function(){var vor=cur,neu=cur===i+1?0:i+1;cur=neu;bs.forEach(function(x,q){x.classList.toggle("on",neu===q+1)});sp(fl.k,neu,function(er){if(er){cur=vor;bs.forEach(function(x,q){x.classList.toggle("on",vor===q+1)})}})};bs.push(b);row.appendChild(b)});bd.appendChild(row);return}
+   if((fl.o||[]).length>3){if(fl.t==="chips"){api.mehr(bd,{opts:fl.o,sel:ZW[fl.k] instanceof Array?ZW[fl.k]:[],ph:fl.k==="zy_besch"?"Beschwerden wählen":(fl.k==="zy_hg"?"Stimmung wählen":"Auswählen …"),frei:fl.k==="zy_hg"?"Eigene Stimmung …":"",chg:function(v,cb){sp(fl.k,v,cb)}})}
+    else api.waehlen(bd,{opts:fl.o,sel:ZW[fl.k]||"",chg:function(v,cb){sp(fl.k,v,cb)}});return}
    var sel=fl.t==="chips"?(ZW[fl.k] instanceof Array?ZW[fl.k].slice():[]):(ZW[fl.k]?[ZW[fl.k]]:[]),ch=el("div","mxci-chs"),opts=(fl.o||[]).slice();
    var mark=function(){[].forEach.call(ch.querySelectorAll(".mxci-ch"),function(y){y.classList.toggle("on",sel.indexOf(y.getAttribute("data-v"))>-1)})};
    var speich=function(vor){sp(fl.k,fl.t==="wahl"?(sel[0]||""):sel,function(er){if(er){sel=vor;mark()}})};
