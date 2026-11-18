@@ -272,7 +272,7 @@ function mxtb_felder( $s = null ) {
 	foreach ( $s['eigene'] as $e ) { $o[ 'e_' . $e['id'] ] = array( 'chips', $e['name'], $e['opt'], 'eigen-' . $e['id'], '' ); }
 	return $o;
 }
-function mxtb_ein( $bid, $s = null ) { if ( 'mittel' === $bid ) { return false; } /* Supplemente entfernt (Daten bleiben gespeichert) */ $s = $s ?: mxtb_set(); return in_array( $bid, $s['an'], true ); }
+function mxtb_ein( $bid, $s = null ) { $s = $s ?: mxtb_set(); if ( 'mittel' === $bid ) { return in_array( 'mittel', $s['an'], true ) || in_array( 'ernaehrung', $s['an'], true ); } /* Supplemente gehören zu „Ernährung und Supplemente“: sie sind da, sobald Ernährung an ist (kein eigener Schalter mehr) */ return in_array( $bid, $s['an'], true ); }
 
 // ---------------------------------------------------------------------------
 // Daten
