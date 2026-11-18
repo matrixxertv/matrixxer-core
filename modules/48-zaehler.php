@@ -550,6 +550,12 @@ function mxz_gefuehrt_liste() {
 		'koerperreise' => array( 'titel' => 'Körperreise zur Tiefenentspannung', 'min' => 10, 'datei' => 'data/meditation/koerperreise.mp3', 'text' => 'Du wanderst mit deiner Aufmerksamkeit langsam durch deinen ganzen Körper, von den Füßen bis zum Gesicht, und lässt dabei Stück für Stück los. Am Ende zählst du dich in eine tiefe Ruhe hinein. Gut vor dem Einschlafen oder als Pause mitten am Tag.' ),
 		'klartraum' => array( 'titel' => 'Einschlafmeditation für Klarträume', 'min' => 14, 'datei' => 'data/meditation/klartraum-1.mp3', 'teile' => array( 'data/meditation/klartraum-1.mp3', 'data/meditation/klartraum-2.mp3', 'data/meditation/klartraum-3.mp3' ), 'text' => 'Du entspannst deinen Körper, sinkst in den Zustand zwischen Wachen und Schlafen und nimmst dort Suggestionen auf, die dich im Traum erkennen lassen, dass du träumst. Den Suggestions-Teil (Teil 2) kannst du mehrmals hintereinander hören. Gedacht zum Einschlafen.' ),
 	);
+	// Drei kurze gesprochene Meditationen aus Ruhepol sind für alle frei (jeweils kurz und lang)
+	if ( function_exists( 'mxsb_meditationen' ) ) {
+		foreach ( mxsb_meditationen() as $k => $x ) {
+			if ( ! empty( $x['frei'] ) ) { $l[ 'rp_' . $k ] = array( 'titel' => $x['titel'], 'min' => (int) $x['k'], 'min_l' => (int) $x['l'], 'datei' => mxsb_gm_datei( $k, 'k' ), 'lang' => mxsb_gm_datei( $k, 'l' ), 'text' => $x['text'] ); }
+		}
+	}
 	foreach ( $l as $k => $x ) { if ( ! defined( 'MXC_DIR' ) || ! file_exists( MXC_DIR . $x['datei'] ) ) { unset( $l[ $k ] ); } }
 	return $l;
 }
@@ -566,7 +572,11 @@ function mxz_gefuehrt_html() {
 			$u = array(); foreach ( $x['teile'] as $t ) { $u[] = plugins_url( $t, MXC_FILE ) . '?v=' . MXC_VERSION; }
 			$tl = ' data-teile="' . esc_attr( wp_json_encode( $u ) ) . '"'; $min = 'ca. ' . (int) $x['min'] . ' Minuten, mit Wiederholung länger';
 		}
+		if ( ! empty( $x['lang'] ) ) { $min = (int) $x['min'] . ' oder ' . (int) $x['min_l'] . ' Minuten'; }
 		$h .= '<div class="mxk-card"><h3>' . esc_html( $x['titel'] . ' (' . $min . ')' ) . '</h3><p style="margin:0 0 6px">' . esc_html( $x['text'] ) . '</p>';
+		if ( ! empty( $x['lang'] ) ) {
+			$h .= '<p style="margin:10px 0 4px"><b>⏱ Länge</b></p><select class="mxg-ver" aria-label="Länge wählen" style="width:100%;min-height:46px;border-radius:12px;border:1px solid #cfc8f0;padding:8px 10px;font-size:16px;background:#fff;color:#14112b"><option value="' . esc_url( $src ) . '">Kurz: ' . (int) $x['min'] . ' Min., wenn es schnell gehen soll</option><option value="' . esc_url( plugins_url( $x['lang'], MXC_FILE ) . '?v=' . MXC_VERSION ) . '">Lang: ' . (int) $x['min_l'] . ' Min., mit mehr Stille zum Nachspüren</option></select>';
+		}
 		if ( $tl ) {
 			$h .= '<ul class="mxg-tipps"><li><b>Teil 1: Einleitung und Entspannung</b>, ca. 8 Minuten</li><li><b>Teil 2: Hypnose und Suggestionen</b>, ca. 4,5 Minuten pro Durchgang</li><li><b>Teil 3: Ausleitung in den Schlaf</b>, ca. 1 Minute</li></ul><p style="margin:10px 0 4px"><b>🔁 Teil 2 (Hypnose und Suggestionen) wiederholen</b></p><select class="mxg-wd" style="width:100%;min-height:46px;border-radius:12px;border:1px solid #cfc8f0;padding:8px 10px;font-size:16px;background:#fff;color:#14112b">';
 			foreach ( array( 1 => '1× (ca. 14 Minuten gesamt)', 2 => '2× (ca. 18 Minuten gesamt)', 3 => '3× (ca. 23 Minuten gesamt)', 4 => '4× (ca. 28 Minuten gesamt)', 5 => '5× (ca. 32 Minuten gesamt)', 7 => '7× (ca. 41 Minuten gesamt)', 10 => '10× (ca. 55 Minuten gesamt)' ) as $n => $lb ) { $h .= '<option value="' . (int) $n . '">' . esc_html( $lb ) . '</option>'; }
@@ -575,12 +585,13 @@ function mxz_gefuehrt_html() {
 		$h .= '<audio class="mxg-a" controls preload="none" controlslist="nodownload" data-k="' . esc_attr( $k ) . '"' . $tl . ' src="' . esc_url( $src ) . '">Dein Browser kann die Aufnahme nicht abspielen.</audio></div>';
 	}
 	return $h . '<script>(function(){var u=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',n=' . wp_json_encode( wp_create_nonce( 'mxnl_ent' ) ) . ';document.querySelectorAll("audio.mxg-a").forEach(function(a){var t0=0,sek=0;
-function stop(){if(t0){sek+=(Date.now()-t0)/1000;t0=0}if(sek>=60){var f=new FormData();f.append("action","mxnl_ent");f.append("min",Math.max(1,Math.round(sek/60)));f.append("k",a.getAttribute("data-k")||"");f.append("_ajax_nonce",n);try{fetch(u,{method:"POST",body:f,credentials:"same-origin"}).catch(function(){})}catch(e){}sek=0}}
+function stop(){if(t0){sek+=(Date.now()-t0)/1000;t0=0}if(sek>=50){var f=new FormData();f.append("action","mxnl_ent");f.append("min",Math.max(1,Math.round(sek/60)));f.append("k",a.getAttribute("data-k")||"");f.append("_ajax_nonce",n);try{fetch(u,{method:"POST",body:f,credentials:"same-origin"}).catch(function(){})}catch(e){}sek=0}}
 var ks=document.getElementById("mxg-kl"),lt=document.getElementById("mxg-lt");function kl(an){if(!window.mxKlang)return;if(!an||!ks||!ks.value){window.mxKlang("");return}if(window.mxAudioInit)window.mxAudioInit();window.mxKlang(ks.value);if(window.mxKlangLaut&&lt)window.mxKlangLaut(lt.value/100)}
 if(ks&&!ks.getAttribute("data-i")){ks.setAttribute("data-i","1");try{var sv=localStorage.getItem("mxgkl"),sl=localStorage.getItem("mxglt");if(sv)ks.value=sv;if(sl&&lt)lt.value=sl}catch(e){}ks.addEventListener("change",function(){try{localStorage.setItem("mxgkl",ks.value)}catch(e){}var l=document.querySelector("audio.mxg-a");kl(l&&!l.paused&&!l.ended)});if(lt)lt.addEventListener("input",function(){try{localStorage.setItem("mxglt",lt.value)}catch(e){}if(window.mxKlangLaut)window.mxKlangLaut(lt.value/100)})}
 var tl=null,ti=0,td=0,sel=null,st=null;try{tl=JSON.parse(a.getAttribute("data-teile")||"null")}catch(e){}if(tl){var cd=a.closest(".mxk-card");sel=cd.querySelector(".mxg-wd");st=cd.querySelector(".mxg-st");try{var sw=localStorage.getItem("mxgwd");if(sw&&sel)sel.value=sw}catch(e){}if(sel)sel.addEventListener("change",function(){try{localStorage.setItem("mxgwd",sel.value)}catch(e){}stx()})}
 function stx(){if(!st)return;var N=sel?parseInt(sel.value,10)||1:1;st.textContent=ti===0?"Jetzt: Teil 1 (Entspannung)":ti===1?"Jetzt: Teil 2, Durchgang "+(td+1)+" von "+N:"Jetzt: Teil 3 (Ausleitung)"}
 function go(i){ti=i;a.src=tl[i];a.play();stx()}
+var vs=a.parentNode.querySelector("select.mxg-ver");if(vs)vs.addEventListener("change",function(){a.pause();a.src=vs.value;a.load()});
 a.addEventListener("playing",function(){if(!t0)t0=Date.now();kl(true);stx()});a.addEventListener("pause",function(){if(tl&&a.ended&&ti<2)return;stop();kl(false)});
 a.addEventListener("ended",function(){if(tl){var N=sel?parseInt(sel.value,10)||1:1;if(ti===0){td=0;go(1);return}if(ti===1){td++;if(td<N){a.currentTime=0;a.play();stx()}else{go(2)}return}ti=0;td=0;a.src=tl[0];if(st)st.textContent="Fertig. Gute Nacht."}stop();kl(false)});window.addEventListener("pagehide",stop)})})();</script>';
 }

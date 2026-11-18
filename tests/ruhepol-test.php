@@ -336,6 +336,50 @@ pruefe( false !== strpos( mxst_fort_html( $n ), 'Frühere Durchgänge' ) && fals
 mxt_call( 'plan', mxt_post_aus_antworten( $personen['buero_schlaf'] ) ); $n = get_user_meta( 1, 'mxst', true );
 pruefe( 2 === count( (array) $n['frueher'] ) && 2 === count( (array) ( $n['done'] ?? array() ) ), 'neuer Check über einen laufenden Plan: abgelegt, nichts gelöscht' );
 
+// Gesprochene Meditationen (1.475.0): 15 Stück, jede kurz und lang, drei frei; täglich im Plan, wenn Meditation gewählt ist
+$gmm = mxsb_meditationen(); $frei = 0;
+pruefe( 15 === count( $gmm ), '15 gesprochene Meditationen erwartet, es sind ' . count( $gmm ) );
+foreach ( $gmm as $gid => $gx ) {
+	$frei += empty( $gx['frei'] ) ? 0 : 1;
+	pruefe( isset( $bib[ 'gm_' . $gid ] ) && 'gm' === $bib[ 'gm_' . $gid ][8], "Meditation $gid fehlt in der Bibliothek" );
+	pruefe( $gx['l'] > $gx['k'], "Meditation $gid: lang muss länger sein als kurz" );
+	foreach ( array( 'k', 'l' ) as $gv ) { $gf = dirname( __DIR__ ) . '/' . mxsb_gm_datei( $gid, $gv ); pruefe( file_exists( $gf ) && filesize( $gf ) > 50000, "Aufnahme fehlt: " . mxsb_gm_datei( $gid, $gv ) ); }
+	foreach ( $gx['sit'] as $gr ) { pruefe( isset( mxsb_situationen()[ $gr ] ), "Meditation $gid: Reihe $gr gibt es nicht" ); }
+	pruefe( ! preg_match( '/Arzt|Therap|Patient|Diagnos|Trauma/iu', $gx['titel'] . $gx['text'] ), "Meditation $gid: Text ohne Arzt- und Therapie-Wörter" );
+}
+pruefe( 3 === $frei, 'genau drei Meditationen sind frei' );
+$dau = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/data/meditation/rp/dauer.json' ), true );
+foreach ( $gmm as $gid => $gx ) { foreach ( array( 'k', 'l' ) as $gv ) { pruefe( abs( (float) ( $dau[ $gid ][ $gv ]['sek'] ?? 0 ) - 60 * $gx[ $gv ] ) <= 5, "Aufnahme $gid ($gv) dauert nicht " . $gx[ $gv ] . ' Minuten' ); } }
+foreach ( $personen as $name => $f ) {
+	list( $r, $d ) = neuer_nutzer( $f ); $mit = in_array( 'meditation', (array) ( $f['q7'] ?? array() ), true ); $alle = array(); $okt = true;
+	foreach ( plan_ids( $d['plan'] ) as $w => $tage ) { foreach ( $tage as $tag => $ids ) { $g = array_values( array_filter( $ids, function ( $i ) { return 0 === strpos( $i, 'gm_' ); } ) ); if ( count( $g ) !== ( $mit ? 1 : 0 ) ) { $okt = false; } foreach ( $g as $i ) { $alle[ $i ] = 1; } } }
+	pruefe( $okt, "$name: " . ( $mit ? 'jeden Tag genau eine gesprochene Meditation' : 'ohne Vorliebe Meditation keine gesprochene Meditation im Plan' ) );
+	if ( $mit ) { pruefe( 15 === count( $alle ), "$name: in 4 Wochen kommen alle 15 Meditationen vor, es sind " . count( $alle ) ); }
+}
+// Zu Ende gehört: im Plan abgehakt; nicht im Plan: zählt als freie Übung; die stille Meditation bleibt offen
+list( $r, $d ) = neuer_nutzer( $personen['buero_schlaf'] ); $z = mxst_zeilen( 1, $d ); $gk = ''; $gi = '';
+foreach ( $z['bl'] as $l ) { foreach ( $l as $zr ) { if ( 'gm' === $zr['typ'] ) { $gk = $zr['key']; $gi = substr( $zr['id'], 3 ); pruefe( ! $zr['ok'], 'Meditation ist am Anfang offen' ); } } }
+pruefe( '' !== $gk, 'heute steht eine gesprochene Meditation im Plan' );
+$r = mxt_call( 'gm', array( 'id' => $gi, 'v' => 'l', 'k' => $gk ) ); $d = get_user_meta( 1, 'mxst', true ); $z2 = mxst_zeilen( 1, $d );
+pruefe( ! empty( $r['success'] ) && $z2['ist'] === $z['ist'] + 1 && ! empty( $d['done'][ mxst_heute() ][ $gk ] ), 'Meditation zu Ende gehört: im Plan abgehakt' );
+mxt_call( 'gm', array( 'id' => $gi, 'v' => 'k', 'k' => $gk ) ); $d = get_user_meta( 1, 'mxst', true ); pruefe( ! empty( $d['done'][ mxst_heute() ][ $gk ] ), 'zweimal hören nimmt den Haken nicht wieder weg' );
+$and = 'gm_' . $gi === 'gm_erden' ? 'weite' : 'erden'; mxt_call( 'gm', array( 'id' => $and, 'v' => 'k', 'k' => '' ) ); $d = get_user_meta( 1, 'mxst', true );
+pruefe( in_array( 'gm_' . $and, (array) ( $d['frei'][ mxst_heute() ] ?? array() ), true ), 'Meditation außerhalb des Plans zählt als freie Übung' );
+$r = mxt_call( 'gm', array( 'id' => 'gibtsnicht' ) ); pruefe( ! empty( $r['success'] ), 'unbekannte Meditation: kein Fehler, nichts passiert' );
+// Anzeige: Tagesfenster und Werkzeugkasten spielen ab, kurz und lang wählbar
+$th = mxst_tag_html( $z2, $d, 'm' );
+pruefe( false !== strpos( $th, '🎧 Meditation' ) && 1 === substr_count( $th, 'class="mxst-au"' ) && false !== strpos( $th, 'data-a="gv" data-v="l"' ), 'Dein Tag: eigene Gruppe Meditation mit Abspielen und Auswahl kurz/lang' );
+$wz = mxst_wz_html( $d );
+pruefe( 15 === substr_count( $wz, 'class="mxst-au"' ) && 15 === preg_match_all( '/<template data-id="gm_[a-z]+"><p class="mxst-gt">/', $wz ), 'Werkzeugkasten: 15 Meditationen zum Abspielen' );
+pruefe( 1 === preg_match( '/<section class="mxst-row" data-r="medi">.*?data-id="gm_hier"/s', $wz ) && 1 === preg_match( '/<section class="mxst-row" data-r="schlaf">.*?data-id="gm_schlaf"/s', $wz ) && false === strpos( $wz, 'data-f="gm"' ), 'Werkzeugkasten: Meditationen stehen in ihren Reihen, ohne zusätzlichen Filterknopf' );
+// Plan von vor 1.475.0: die tägliche Meditation wird ergänzt, bei allen anderen bleibt der Plan, wie er ist
+foreach ( array( 'buero_schlaf' => true, 'mutter_energie' => in_array( 'meditation', (array) ( $personen['mutter_energie']['q7'] ?? array() ), true ) ) as $name => $mit ) {
+	list( $r, $d ) = neuer_nutzer( $personen[ $name ] ); unset( $d['plan']['gm'] ); $vor = 0;
+	foreach ( $d['plan']['t'] as $w => $tage ) { foreach ( $tage as $tag => $bl ) { foreach ( $bl as $b => $l ) { $d['plan']['t'][ $w ][ $tag ][ $b ] = array_values( array_filter( $l, function ( $i ) { return 0 !== strpos( $i, 'gm_' ); } ) ); $vor += count( $d['plan']['t'][ $w ][ $tag ][ $b ] ); } } }
+	$d = mxst_nachziehen( 1, $d ); $nach = 0; foreach ( plan_ids( $d['plan'] ) as $tage ) { foreach ( $tage as $ids ) { $nach += count( $ids ); } }
+	pruefe( ! empty( $d['plan']['gm'] ) && $nach === $vor + ( $mit ? 28 : 0 ), "$name: alter Plan " . ( $mit ? 'bekommt 28 Meditationen dazu' : 'bleibt unverändert' ) . " ($vor, $nach)" );
+}
+
 if ( $fehler ) {
 	echo count( $fehler ) . " von $zahl Prüfungen fehlgeschlagen:\n - " . implode( "\n - ", array_unique( $fehler ) ) . "\n";
 	exit( 1 );

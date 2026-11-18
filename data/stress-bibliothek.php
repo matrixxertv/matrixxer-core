@@ -157,6 +157,7 @@ function mxsb_bib() {
 	if ( function_exists( 'mxsb_bib_lebensmini' ) ) { $b = array_merge( $b, mxsb_bib_lebensmini() ); }
 	if ( function_exists( 'mxsb_nerven' ) ) { $b = array_merge( $b, mxsb_nerven() ); }
 	if ( function_exists( 'mxsb_bib_koerper' ) ) { $b = array_merge( $b, mxsb_bib_koerper() ); }
+	if ( function_exists( 'mxsb_bib_meditation' ) ) { $b = array_merge( $b, mxsb_bib_meditation() ); }
 	foreach ( mxsb_zusatz() as $id => $z ) { if ( isset( $b[ $id ] ) ) { $b[ $id ][10] = array_merge( (array) ( $b[ $id ][10] ?? array() ), $z ); } }
 	return $b;
 }

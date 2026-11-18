@@ -15,6 +15,7 @@ require_once dirname( __DIR__ ) . '/data/stress-nerven.php';
 require_once dirname( __DIR__ ) . '/data/stress-koerper.php';
 require_once dirname( __DIR__ ) . '/data/stress-mini.php';
 require_once dirname( __DIR__ ) . '/data/stress-lebensmini.php';
+require_once dirname( __DIR__ ) . '/data/stress-meditation.php';
 
 // Ruhepol: Vorschau (Check, Ergebnis, Woche 1, Notbremse) sieht jedes angemeldete Mitglied
 function mxst_sichtbar() {
@@ -510,7 +511,7 @@ function mxst_erlaubt( $id, $x, $p ) {
 	if ( 'log' === $art ) {
 		return isset( $pf['schreiben'] );
 	}
-	if ( 'satz' === $art ) {
+	if ( 'satz' === $art || 'gm' === $art ) {
 		return false;
 	}
 	if ( in_array( $id, array( 'gehen', 'muskeln', 'kalt', 'dehnen', 'yoga', 'hiit', 'kraft', 'koerper_bewegung', 'k_treppe' ), true ) && ! isset( $pf['bewegung'] ) && ! isset( $pf['alltag'] ) ) {
@@ -755,7 +756,7 @@ function mxst_kuerzen( $tag, $soft, $hard, $bib, $kern, $w ) {
 		return 0 === strpos( $id, 'pm:' )
 			|| 0 === strpos( $id, 'satz_' )
 			|| in_array( $id, $kern, true )
-			|| ( isset( $bib[ $id ] ) && in_array( $bib[ $id ][8], array( 'med', 'log' ), true ) );
+			|| ( isset( $bib[ $id ] ) && in_array( $bib[ $id ][8], array( 'med', 'log', 'gm' ), true ) );
 	};
 	while ( mxst_summe( $tag, $bib ) > $soft + 0.01 ) {
 		$cand = null;
@@ -810,7 +811,7 @@ function mxst_plan_bauen( $f, $ziel_ki = '', $opt = array() ) {
 	$alle = array();
 	$ab = max( 1, min( 4, (int) ( $opt['ab'] ?? 1 ) ) );
 	$alt = (array) ( $opt['alt'] ?? array() );
-	$plan = array( 'v' => 3, 't' => $ab > 1 ? (array) ( $alt['t'] ?? array() ) : array(), 'areas' => $p['areas'] );
+	$plan = array( 'v' => 3, 'gm' => 1, 't' => $ab > 1 ? (array) ( $alt['t'] ?? array() ) : array(), 'areas' => $p['areas'] );
 	foreach ( $plan['t'] as $wk => $tage ) {
 		if ( $wk >= $ab ) {
 			unset( $plan['t'][ $wk ] );
@@ -923,6 +924,11 @@ function mxst_plan_bauen( $f, $ziel_ki = '', $opt = array() ) {
 			if ( isset( $p['pref']['meditation'] ) && in_array( $d, $w >= 2 && $tier >= 2 ? array( 1, 3, 5, 7 ) : array( 1, 4 ), true ) ) {
 				$tag['a'][] = ( $w >= 2 && $tier >= 3 ) ? 'med10' : 'med5';
 				$med = $w >= 2 && $tier >= 3 ? 10.0 : 5.0;
+			}
+			if ( isset( $p['pref']['meditation'] ) ) { // jeden Tag eine kurze gesprochene Meditation, im Wechsel
+				list( $gm, $gb ) = mxsb_gm_tag( $idx );
+				$tag[ $gb ][] = $gm;
+				$med += mxst_min( $gm, $bib );
 			}
 			if ( isset( $p['pref']['schreiben'] ) && in_array( $d, array( 2, 5, 7 ), true ) ) {
 				$tag['a'][] = 'log';
@@ -1326,7 +1332,7 @@ function mxst_auto( $uid, $datum ) {
 	$r = array( 'med' => false, 'log' => false, 'atem' => array() );
 	if ( function_exists( 'mxz_t' ) ) {
 		$t = mxz_t();
-		$r['med'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE user_id=%d AND zaehler='meditation' AND tag=%s", $uid, $datum ) ) > 0;
+		$r['med'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE user_id=%d AND zaehler='meditation' AND tag=%s AND ( notiz IS NULL OR notiz NOT LIKE 'rp:%%' )", $uid, $datum ) ) > 0;
 		foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT notiz FROM $t WHERE user_id=%d AND zaehler='atem' AND tag=%s", $uid, $datum ) ) as $n ) {
 			$r['atem'][ $n ] = ( $r['atem'][ $n ] ?? 0 ) + 1;
 		}
@@ -1700,6 +1706,7 @@ function mxst_css() {
 #mxst .mxst-ub ol{margin:0 0 0 20px;padding:0;font-size:16px;line-height:1.5}
 #mxst .mxst-ub li{margin:0 0 8px}
 #mxst .mxst-uw{margin:0 0 10px;color:#c2255c;font-weight:700;font-size:14px}
+#mxst .mxst-gt{margin:0 0 12px;font-size:16px;line-height:1.5}#mxst .mxst-gp{margin:0 0 6px}#mxst .mxst-gv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}#mxst .mxst-gv button{min-height:46px;border-radius:12px;border:2px solid #4b2fd0;background:#fff;color:#4b2fd0;font-weight:700;font-size:15px;cursor:pointer}#mxst .mxst-gv button.on{background:#4b2fd0;color:#fff}#mxst .mxst-au{display:block;width:100%;height:48px;margin:0 0 8px}#mxst .mxst-z.gm{flex-wrap:wrap}#mxst .mxst-z.gm .mxst-gz{flex:0 0 100%;margin-top:12px}
 #mxst .mxst-us .mxst-btn{width:calc(100% - 36px);margin:6px 18px 0}
 @media (min-width:700px){#mxst .mxst-ud{align-items:center}#mxst .mxst-us{border-radius:22px;padding-bottom:18px}#mxst .mxst-row.auf .mxst-rs,#mxst .mxst-ug{grid-template-columns:repeat(4,minmax(0,1fr))}#mxst .mxst-rs .mxst-uk{flex-basis:190px}#mxst .mxst-chk{max-width:640px;margin-left:auto;margin-right:auto}}
 </style>
@@ -1771,13 +1778,16 @@ function mxst_tag_html( $z, $d, $jetzt ) {
 			$x = $r['ex'];
 			$typ = $r['typ'];
 			$id = (string) ( $r['id'] ?? '' );
-			$g = 'atem' === $typ ? 'at' : $x[0];
+			$g = 'atem' === $typ ? 'at' : ( 'gm' === $typ ? 'gm' : $x[0] );
 			$s = $S[ $x[0] ] ?? array( 'Übung', '•', '#7c4dff' );
-			$ic = 'atem' === $typ ? '🌬' : ( 'pm' === $typ ? '⚡' : ( 'med' === $typ ? '🧘' : $s[1] ) );
-			$col = 'atem' === $typ ? '#1f8fb5' : $s[2];
+			$ic = 'atem' === $typ ? '🌬' : ( 'pm' === $typ ? '⚡' : ( 'med' === $typ ? '🧘' : ( 'gm' === $typ ? '🎧' : $s[1] ) ) );
+			$col = 'atem' === $typ ? '#1f8fb5' : ( 'gm' === $typ ? '#4b2fd0' : $s[2] );
 			$gcol[ $g ] = $col;
 			$lb = (string) ( $x[10]['b'] ?? '' );
 			$bk = 'atem' === $typ ? 'at1' : ( ( 'pm' === $typ ? 'pm' : ( isset( $B[ $lb ] ) ? 'lb' : $x[0] ) ) . ( 1 + ( abs( crc32( $id ) ) % 2 ) ) );
+			if ( 'gm' === $typ ) {
+				$bk = 'md1';
+			}
 			if ( '' !== $id && isset( $bi[ 'u_' . $id ] ) ) {
 				$bk = 'u_' . $id;
 			}
@@ -1790,12 +1800,12 @@ function mxst_tag_html( $z, $d, $jetzt ) {
 	if ( ! $grp ) {
 		return '';
 	}
-	$name = array( 'at' => '🌬 Atmen' );
+	$name = array( 'at' => '🌬 Atmen', 'gm' => '🎧 Meditation' );
 	foreach ( $S as $k => $sx ) {
 		$name[ $k ] = $sx[1] . ' ' . $sx[0];
 	}
 	$h = '<div class="mxst-card mxst-tg"><h3>Dein Tag</h3>';
-	foreach ( array( 'n', 'at', 'k', 'm', 'e', 's', 'r', 'h' ) as $g ) {
+	foreach ( array( 'n', 'at', 'gm', 'k', 'm', 'e', 's', 'r', 'h' ) as $g ) {
 		if ( ! empty( $grp[ $g ] ) ) {
 			$h .= '<div class="mxst-bg" style="--mxc:' . esc_attr( $gcol[ $g ] ?? '#7c4dff' ) . '"><h5>' . esc_html( $name[ $g ] ) . '</h5><div class="mxst-ug">' . implode( '', $grp[ $g ] ) . '</div></div>';
 		}
@@ -1810,14 +1820,14 @@ function mxst_zeile_html( $r, $a ) {
 	$s = $S[ $x[0] ] ?? array( '', '•', '#7c4dff', '' );
 	$typ = $r['typ'];
 	$key = esc_attr( $r['key'] );
-	$icon = 'atem' === $typ ? '🌬' : ( 'pm' === $typ ? '⚡' : ( 'med' === $typ ? '🧘' : $s[1] ) );
-	$farbe = 'atem' === $typ ? '#3b6fd1' : ( 'pm' === $typ ? '#e8590c' : $s[2] );
-	$meta = 'atem' === $typ ? 'Aus deinem Atem-Wochenplan' : ( 'pm' === $typ ? '<b>' . esc_html( mxsb_pm_vorgabe( (string) ( $r['id'] ?? '' ), (int) ( $a['bw'] ?? 2 ) ) ) . '</b> · ' . esc_html( $s[0] ) : esc_html( $x[2] . ' · ' . $s[0] ) );
-	$h = '<div class="mxst-z' . ( $r['ok'] ? ' ok' : '' ) . '"><div class="mxst-ic" style="background:' . esc_attr( $farbe ) . '22">' . $icon . '</div><div class="mxst-zb"><b>' . esc_html( $x[1] ) . '</b><small>' . $meta . '</small>';
+	$icon = 'atem' === $typ ? '🌬' : ( 'pm' === $typ ? '⚡' : ( 'med' === $typ ? '🧘' : ( 'gm' === $typ ? '🎧' : $s[1] ) ) );
+	$farbe = 'atem' === $typ ? '#3b6fd1' : ( 'pm' === $typ ? '#e8590c' : ( 'gm' === $typ ? '#4b2fd0' : $s[2] ) );
+	$meta = 'atem' === $typ ? 'Aus deinem Atem-Wochenplan' : ( 'gm' === $typ ? esc_html( $x[2] ) . ' · Gesprochene Meditation' : ( 'pm' === $typ ? '<b>' . esc_html( mxsb_pm_vorgabe( (string) ( $r['id'] ?? '' ), (int) ( $a['bw'] ?? 2 ) ) ) . '</b> · ' . esc_html( $s[0] ) : esc_html( $x[2] . ' · ' . $s[0] ) ) );
+	$h = '<div class="mxst-z' . ( $r['ok'] ? ' ok' : '' ) . ( 'gm' === $typ ? ' gm' : '' ) . '"><div class="mxst-ic" style="background:' . esc_attr( $farbe ) . '22">' . $icon . '</div><div class="mxst-zb"><b>' . esc_html( $x[1] ) . '</b><small>' . $meta . '</small>';
 	if ( ! empty( $r['satz'] ) ) {
 		$h .= '<span class="mxst-q2">„' . esc_html( $r['satz'] ) . '“</span>';
 	}
-	if ( $x[7] ) {
+	if ( 'gm' !== $typ && $x[7] ) {
 		$h .= '<details><summary>So geht’s</summary><ol>';
 		foreach ( $x[7] as $st ) {
 			$h .= '<li>' . esc_html( $st ) . '</li>';
@@ -1838,6 +1848,9 @@ function mxst_zeile_html( $r, $a ) {
 		$h .= '<div class="mxst-pl2"><button type="button" class="mxst-ck" data-a="pm" data-v="1" aria-label="Einen Powermove eintragen">+1</button><b>' . (int) $r['n'] . ' / ' . (int) $r['ziel'] . '</b>' . ( $r['n'] > 0 ? '<button type="button" class="mxst-sb" style="min-height:32px;padding:2px 10px" data-a="pm" data-v="-1" aria-label="Einen zurücknehmen">−1</button>' : '' ) . '</div>';
 	} else {
 		$h .= '<button type="button" class="mxst-ck" data-a="done" data-k="' . $key . '" aria-label="Erledigt">✓</button>';
+	}
+	if ( 'gm' === $typ ) { // Abspielen über die ganze Breite unter der Zeile
+		$h .= '<div class="mxst-gz">' . mxst_gm_player( (string) ( $x[10]['gm'] ?? '' ) ) . '</div>';
 	}
 
 	return $h . '</div>';
@@ -1963,6 +1976,9 @@ function mxst_sit( $id, $x ) {
 	if ( ! empty( $x[10]['b'] ) || 'satz' === $x[8] ) {
 		return array();
 	}
+	if ( 'gm' === $x[8] ) {
+		return (array) ( $x[10]['sit'] ?? array() );
+	}
 	$t = array_flip( (array) $x[5] );
 	$z = (array) $x[4];
 	$s = $x[0];
@@ -1992,8 +2008,42 @@ function mxst_sit( $id, $x ) {
 // Art einer Übung: a = Atmen, b = Bewegen, m = Meditation
 function mxst_art( $x ) {
 	$pm = 'pm' === $x[8];
+	if ( 'gm' === $x[8] ) {
+		return 'm';
+	}
 
 	return preg_match( '/atm|seufz|summ|brumm|gähn/iu', $x[1] ) && ! $pm ? 'a' : ( $pm || 'k' === $x[0] || preg_match( '/schütt|dreh|beweg|wieg|klopf|massier|streich|gurgel|beine|augen|blick|schau|gehen|gang|tanz|dehn|streck|pump|druck/iu', $x[1] ) ? 'b' : 'm' );
+}
+
+// Gesprochene Meditation: Text, Auswahl kurz oder lang, Abspielen. Am Ende hakt sie sich selbst ab.
+function mxst_gm_player( $id ) {
+	$M = mxsb_meditationen();
+	if ( ! isset( $M[ $id ] ) ) {
+		return '';
+	}
+	$m = $M[ $id ];
+	$h = '<p class="mxst-gt">' . esc_html( $m['text'] ) . '</p>';
+	if ( empty( $m['frei'] ) && ! mxst_voll() ) {
+		return $h . '<p class="mxst-m2">Diese Meditation gehört zum vollen Ruhepol.</p>';
+	}
+	$u = function ( $v ) use ( $id ) {
+		return defined( 'MXC_FILE' ) && function_exists( 'plugins_url' ) ? plugins_url( mxsb_gm_datei( $id, $v ), MXC_FILE ) . '?v=' . ( defined( 'MXC_VERSION' ) ? MXC_VERSION : '1' ) : mxsb_gm_datei( $id, $v );
+	};
+
+	return $h . '<div class="mxst-gp" data-gm="' . esc_attr( $id ) . '" data-v="k"><div class="mxst-gv"><button type="button" class="on" data-a="gv" data-v="k">Kurz · ' . (int) $m['k'] . ' Min.</button><button type="button" data-a="gv" data-v="l">Lang · ' . (int) $m['l'] . ' Min.</button></div>'
+		. '<audio class="mxst-au" controls preload="none" controlslist="nodownload" data-k="' . esc_url( $u( 'k' ) ) . '" data-l="' . esc_url( $u( 'l' ) ) . '" src="' . esc_url( $u( 'k' ) ) . '">Dein Browser kann die Aufnahme nicht abspielen.</audio>'
+		. '<p class="mxst-m2" style="margin:0">Am Ende wird die Meditation von selbst abgehakt.</p></div>';
+}
+
+// Gehörte Minuten zur Meditationszeit rechnen (Kennzeichen rp:, damit die stille Meditation im Plan davon nicht abgehakt wird)
+function mxst_gm_zaehlen( $uid, $id, $min ) {
+	global $wpdb;
+	if ( ! function_exists( 'mxz_t' ) || ! is_object( $wpdb ) ) {
+		return;
+	}
+	$t = current_time( 'Y-m-d' );
+	$wpdb->insert( mxz_t(), array( 'user_id' => (int) $uid, 'zaehler' => 'meditation', 'tag' => $t, 'zeit' => current_time( 'mysql' ), 'art' => 'a', 'wert' => max( 1, (int) $min ), 'notiz' => 'rp:' . $id ) );
+	delete_transient( 'mxz_g_meditation_' . $t );
 }
 
 // Eine Übung als Kachel
@@ -2012,13 +2062,22 @@ function mxst_uk( $id, $x, $p ) {
 	$lab = $pm ? 'Powermove' : ( isset( $B[ $b ] ) ? $B[ $b ][0] : $s[0] );
 	$ic = $pm ? '⚡' : ( isset( $B[ $b ] ) ? $B[ $b ][1] : $s[1] );
 	$col = isset( $B[ $b ] ) ? $B[ $b ][2] : $s[2];
+	$gm = 'gm' === $x[8];
+	if ( $gm ) {
+		$lab = 'Geführt';
+		$ic = '🎧';
+		$col = '#4b2fd0';
+	}
 	$art = mxst_art( $x );
 	$bk = ( $pm ? 'pm' : ( isset( $B[ $b ] ) ? 'lb' : $x[0] ) ) . ( 1 + ( abs( crc32( (string) $id ) ) % 2 ) );
+	if ( $gm ) {
+		$bk = 'md1';
+	}
 	if ( isset( $bi[ 'u_' . $id ] ) ) {
 		$bk = 'u_' . $id;
 	}
 
-	return '<button type="button" class="mxst-uk bg-' . esc_attr( $bk ) . ( isset( $bi[ $bk ] ) ? ' hat' : '' ) . '" style="--c:' . esc_attr( $col ) . '" data-a="ux" data-id="' . esc_attr( $id ) . '" data-t="' . $art . '" data-q="' . esc_attr( function_exists( 'mb_strtolower' ) ? mb_strtolower( $ti . ' ' . $lab ) : strtolower( $ti . ' ' . $lab ) ) . '"><em>' . esc_html( $lab ) . '</em><span>' . esc_html( $ic ) . '</span><b>' . esc_html( $ti ) . '</b><small>🕒 ' . esc_html( $sub ) . ( '' !== mxst_wz_hinweis( $id, $x, $p ) ? ' · ⚠' : '' ) . '</small></button>';
+	return '<button type="button" class="mxst-uk bg-' . esc_attr( $bk ) . ( isset( $bi[ $bk ] ) ? ' hat' : '' ) . '" style="--c:' . esc_attr( $col ) . '" data-a="ux" data-id="' . esc_attr( $id ) . '" data-t="' . $art . '" data-q="' . esc_attr( function_exists( 'mb_strtolower' ) ? mb_strtolower( $ti . ' ' . $lab ) : strtolower( $ti . ' ' . $lab ) ) . '"><em>' . esc_html( $lab ) . '</em><span>' . esc_html( $ic ) . '</span><b>' . esc_html( $ti ) . '</b><small>' . ( $gm ? '🎧 ' : '🕒 ' ) . esc_html( $sub ) . ( '' !== mxst_wz_hinweis( $id, $x, $p ) ? ' · ⚠' : '' ) . '</small></button>';
 }
 
 // Werkzeugkasten als Übungs-Bibliothek: Suche, Filter, Reihen nach Situation, Kacheln. Enthält weiterhin alle Übungen.
@@ -2033,6 +2092,7 @@ function mxst_wz_html( $d ) {
 	$tpl = '';
 	$reihen = array();
 	$zahl = 0;
+	$gmr = array();
 	// Gruppen: jede Übung steht genau einmal in einer Gruppe
 	$nv = '';
 	foreach ( $G as $g => $gi ) {
@@ -2046,6 +2106,14 @@ function mxst_wz_html( $d ) {
 			$nv .= '<h5>' . esc_html( $gi[1] . ' ' . $gi[0] ) . '</h5><p class="mxst-m2" style="margin:0 0 8px">' . esc_html( $gi[2] ) . '</p>' . $ug( $t );
 		}
 	}
+	$t = '';
+	foreach ( $bib as $id => $x ) {
+		if ( 'gm' === $x[8] ) {
+			$t .= mxst_uk( $id, $x, $p );
+		}
+	}
+	$gmk = $t; // gesprochene Meditationen: eigene Gruppe (für Suche und Filter Meditation), ohne eigenen Knopf
+	$grp['gm'] = array( '🎧 Gesprochene Meditationen', 'Eine ruhige Stimme führt dich. Jede gibt es kurz und lang.', $ug( $t ) );
 	$grp['n'] = array( '🫀 Nervensystem', 'Zeigt deinem Nervensystem: Du bist sicher.', $nv );
 	$t = '';
 	foreach ( $bib as $id => $x ) {
@@ -2060,7 +2128,7 @@ function mxst_wz_html( $d ) {
 		}
 		$t = '';
 		foreach ( $bib as $id => $x ) {
-			if ( $x[0] === $k && 'pm' !== $x[8] && empty( $x[10]['b'] ) && mxst_wz_ok( $id, $x, $p ) ) {
+			if ( $x[0] === $k && 'pm' !== $x[8] && 'gm' !== $x[8] && empty( $x[10]['b'] ) && mxst_wz_ok( $id, $x, $p ) ) {
 				$t .= mxst_uk( $id, $x, $p );
 			}
 		}
@@ -2087,6 +2155,13 @@ function mxst_wz_html( $d ) {
 		}
 		$zahl++;
 		$hw = mxst_wz_hinweis( $id, $x, $p );
+		if ( 'gm' === $x[8] ) { // gesprochene Meditation: Abspielen statt Schritte; in den Reihen steht sie vorn mit dabei
+			$tpl .= '<template data-id="' . esc_attr( $id ) . '">' . mxst_gm_player( (string) ( $x[10]['gm'] ?? '' ) ) . '</template>';
+			foreach ( mxst_sit( $id, $x ) as $r ) {
+				$gmr[ $r ][] = mxst_uk( $id, $x, $p );
+			}
+			continue;
+		}
 		$tpl .= '<template data-id="' . esc_attr( $id ) . '">' . ( '' !== $hw ? '<p class="mxst-uw">' . esc_html( $hw ) . '</p>' : '' ) . '<ol>';
 		foreach ( (array) $x[7] as $st ) {
 			$tpl .= '<li>' . esc_html( $st ) . '</li>';
@@ -2097,6 +2172,10 @@ function mxst_wz_html( $d ) {
 				$reihen[ $r ][] = mxst_uk( $id, $x, $p );
 			}
 		}
+	}
+	foreach ( $gmr as $r => $l ) { // nach den ersten beiden Übungen einreihen
+		$reihen[ $r ] = (array) ( $reihen[ $r ] ?? array() );
+		array_splice( $reihen[ $r ], min( 2, count( $reihen[ $r ] ) ), 0, $l );
 	}
 	// Reihe Atmen: zuerst die geführten Übungen mit dem Atemball (öffnen den Atem-Bereich)
 	if ( function_exists( 'mxat_prog' ) ) {
@@ -2113,11 +2192,14 @@ function mxst_wz_html( $d ) {
 	$md = array();
 	if ( function_exists( 'mxz_gefuehrt_liste' ) ) {
 		foreach ( (array) mxz_gefuehrt_liste() as $mk => $mx ) {
+			if ( 0 === strpos( (string) $mk, 'rp_' ) ) {
+				continue;
+			}
 			$md[] = '<a class="mxst-uk bg-md1" style="--c:#4b2fd0" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'gefuehrt' ) ) ) . '"><em>Geführt</em><span>🎧</span><b>' . esc_html( (string) $mx['titel'] ) . '</b><small>🎧 ' . (int) $mx['min'] . ' Min. zum Anhören</small></a>';
 		}
 	}
 	$md[] = '<a class="mxst-uk bg-m1" style="--c:#5b34d1" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'meditation' ) ) ) . '"><em>Timer</em><span>🧘</span><b>Stille Meditation mit Gong</b><small>🕒 Dauer frei wählbar</small></a>';
-	$reihen['medi'] = $md;
+	$reihen['medi'] = array_merge( array( $gmk ), $md );
 	// Reihen: was zu den Antworten im Check passt, rückt nach vorn (Sofort runterkommen bleibt oben)
 	$sit = mxsb_situationen();
 	$vorn = array();
@@ -2140,6 +2222,10 @@ function mxst_wz_html( $d ) {
 	$gh = '';
 	foreach ( $grp as $k => $gx ) {
 		if ( '' === $gx[2] ) {
+			continue;
+		}
+		if ( 'gm' === $k ) {
+			$gh .= '<section class="mxst-grp" data-g="gm" hidden>' . $gx[2] . '</section>';
 			continue;
 		}
 		$ch .= '<button type="button" data-a="bf" data-f="' . esc_attr( $k ) . '">' . esc_html( $gx[0] ) . '</button>';
@@ -2443,6 +2529,19 @@ function mxst_nachziehen( $uid, $d ) {
 		return $d;
 	}
 	$geaendert = false;
+	if ( empty( $d['plan']['gm'] ) ) { // Pläne von vor 1.475.0: die tägliche gesprochene Meditation ergänzen (nur wer Meditation gewählt hat)
+		if ( isset( mxst_profil_d( $d )['pref']['meditation'] ) ) {
+			foreach ( (array) $d['plan']['t'] as $w => $tage ) {
+				foreach ( (array) $tage as $dk => $bl ) {
+					list( $gm, $gb ) = mxsb_gm_tag( ( (int) $w - 1 ) * 7 + (int) $dk );
+					$d['plan']['t'][ $w ][ $dk ][ $gb ][] = $gm;
+				}
+			}
+			$GLOBALS['mxst_plan_neu'] = true;
+		}
+		$d['plan']['gm'] = 1;
+		$geaendert = true;
+	}
 	for ( $w = 1; $w <= 3; $w++ ) {
 		if ( empty( $d['wk'][ $w ] ) || (int) ( $d['adapt_w'] ?? 0 ) >= $w ) {
 			continue;
@@ -2601,6 +2700,7 @@ R.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("
  var lab=function(){if(en.textContent==="Zurück zur Auswahl")en.textContent="Zurück zu Ruhepol"};if(window.MutationObserver)new MutationObserver(lab).observe(en,{childList:true,characterData:true,subtree:true});k.click();lab();if(!bu.classList.contains("an")){zu();location.href=href}};
  if(alt){b.innerHTML="";b.appendChild(alt);los();return}
  ax3({"do":"atem"},function(d){b.innerHTML=d.atem||"";b.querySelectorAll("script").forEach(function(sc){var c=document.createElement("script");c.text=sc.text;sc.parentNode.replaceChild(c,sc)});los()},null,function(){location.href=href})}
+R.addEventListener("ended",function(e){var t=e.target;if(!t.classList||!t.classList.contains("mxst-au"))return;var gp=t.closest(".mxst-gp"),td=t.closest(".mxst-td"),ck=td?td.querySelector(".mxst-ck[data-a=done]"):null,M=t.closest(".mxst-ud");ax({"do":"gm",id:gp.getAttribute("data-gm"),v:gp.getAttribute("data-v")||"k",k:ck?ck.getAttribute("data-k"):""},function(d){if(M)M.hidden=true;document.documentElement.style.overflow="";put(d.html,d.inv)})},true);
 R.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-a]"):null;if(!b||!R.contains(b))return;var a=b.getAttribute("data-a");
 if(a==="start"){var it=R.querySelector(".mxst-hero"),fm=document.getElementById("mxst-form");if(it)it.hidden=true;if(fm)fm.hidden=false;show(0)}
 else if(a==="kt"){var tt=b.getAttribute("data-t"),pn2=R.querySelector(".mxst-kp[data-p=\""+tt+"\"]");if(pn2&&pn2.getAttribute("data-lazy")){ax({"do":"panel",p:tt},function(d){var t=document.createElement("div");t.innerHTML=d.html;if(t.firstChild)pn2.replaceWith(t.firstChild);b.click()},b);return}var was=pn2&&!pn2.hidden;R.querySelectorAll(".mxst-kp").forEach(function(x){x.hidden=true});R.querySelectorAll(".mxst-kach button").forEach(function(x){x.classList.remove("on")});if(pn2&&!was){pn2.hidden=false;b.classList.add("on");try{pn2.scrollIntoView({block:"nearest"})}catch(x){}}fok()}
@@ -2617,7 +2717,8 @@ else if(a==="fr"){b.hidden=true;if(b.nextElementSibling)b.nextElementSibling.hid
 else if(a==="bt"){var P3=b.closest(".mxst-bib"),ty=b.getAttribute("data-t"),sr3=P3.querySelector(".mxst-sr"),h3="";P3.querySelectorAll(".mxst-ch button").forEach(function(x){x.classList.toggle("on",x===b)});var su3=P3.querySelector(".mxst-su");if(su3)su3.value="";P3.querySelector(".mxst-bv").hidden=true;P3.querySelectorAll(".mxst-grp").forEach(function(x){x.hidden=true});P3.querySelectorAll(".mxst-grp .mxst-uk[data-t=\""+ty+"\"]").forEach(function(c){h3+=c.outerHTML});if(ty==="a"||ty==="m"){var ar=P3.querySelector(".mxst-row[data-r=\""+(ty==="a"?"atem":"medi")+"\"] .mxst-rs");if(ar){var al="";ar.querySelectorAll("a.mxst-uk").forEach(function(c){al+=c.outerHTML});h3=al+h3}}sr3.innerHTML="<div class=\"mxst-ug\">"+h3+"</div>";sr3.hidden=false}
 else if(a==="ra"){var rw=b.closest(".mxst-row"),auf=rw.classList.toggle("auf");b.textContent=auf?"Weniger":"Alle ansehen"}
 else if(a==="ux"){var P2=b.closest(".mxst-bib"),tp2=P2.querySelector("template[data-id=\""+b.getAttribute("data-id")+"\"]"),M=P2.querySelector(".mxst-ud");if(!tp2||!M)return;var hd=M.querySelector(".mxst-uh");hd.className=b.className.replace("mxst-uk","mxst-uh");hd.style.cssText=b.style.cssText;hd.innerHTML=b.innerHTML;M.querySelector(".mxst-ub").innerHTML=tp2.innerHTML;M.setAttribute("data-id",b.getAttribute("data-id"));M.hidden=false;M.querySelector(".mxst-us").scrollTop=0;document.documentElement.style.overflow="hidden"}
-else if(a==="uz"){if(e.target.closest("[data-a]")!==b)return;b.closest(".mxst-ud").hidden=true;document.documentElement.style.overflow=""}
+else if(a==="gv"){var gp=b.closest(".mxst-gp"),ga=gp.querySelector("audio"),gv=b.getAttribute("data-v");gp.querySelectorAll(".mxst-gv button").forEach(function(x){x.classList.toggle("on",x===b)});gp.setAttribute("data-v",gv);ga.pause();ga.src=ga.getAttribute("data-"+gv);ga.load()}
+else if(a==="uz"){if(e.target.closest("[data-a]")!==b)return;b.closest(".mxst-ud").querySelectorAll("audio").forEach(function(x){x.pause()});b.closest(".mxst-ud").hidden=true;document.documentElement.style.overflow=""}
 else if(a==="zu"){show(qi-1)}
 else if(a==="plan"){var f={"do":"plan",bereiche:sel.slice()};R.querySelectorAll(".mxst-f:checked").forEach(function(c){var k=c.getAttribute("data-k");if(k.indexOf("fo_")===0&&sel.indexOf(k.slice(3))<0)return;(f[k]=f[k]||[]).push(c.value)});sel.forEach(function(k){var r=R.querySelector(".mxst-r[data-b="+k+"]");f["r_"+k]=r?r.value:5});f.p=[];R.querySelectorAll(".mxst-p:checked").forEach(function(c){f.p[parseInt(c.getAttribute("data-i"),10)]=c.value});var fm2=document.getElementById("mxst-form"),ca=document.getElementById("mxst-calc"),t0=Date.now(),li=ca?ca.querySelectorAll("li"):[],n0=0,iv=setInterval(function(){if(n0<li.length-1){li[n0].classList.add("ok");n0++}},750);if(ca){fm2.hidden=true;ca.hidden=false;try{R.scrollIntoView({block:"start"})}catch(x){}}FF=function(){clearInterval(iv);if(ca){ca.hidden=true;fm2.hidden=false;for(var i=0;i<li.length;i++)li[i].classList.remove("ok")}};ax(f,function(d){return new Promise(function(res){setTimeout(function(){clearInterval(iv);I.innerHTML=d.html;try{R.scrollIntoView({block:"start"})}catch(x){}res()},Math.max(0,3200-(Date.now()-t0)))})},b)}
 else if(a==="done"){ax({"do":"done",k:b.getAttribute("data-k")},function(d){put(d.html,d.inv)},b)}
@@ -2998,6 +3099,36 @@ add_action( 'wp_ajax_mxst', function () {
 			$d['frei'][ $heute ] = $l;
 			mxst_speichern( $uid, $d );
 		}
+	} elseif ( 'gm' === $do ) { // gesprochene Meditation zu Ende gehört: im Plan abhaken (oder als freie Übung zählen) und zur Meditationszeit rechnen
+		$gid = sanitize_key( wp_unslash( $_POST['id'] ?? '' ) );
+		$gmm = mxsb_meditationen();
+		if ( isset( $gmm[ $gid ] ) ) {
+			$wk = (string) wp_unslash( $_POST['k'] ?? '' );
+			$hit = '';
+			if ( mxst_plan_ok( $d ) ) {
+				$zz = mxst_zeilen( $uid, $d );
+				foreach ( $zz['bl'] as $zl ) {
+					foreach ( $zl as $zr ) {
+						if ( 'gm_' . $gid === (string) ( $zr['id'] ?? '' ) && ( '' === $hit || $zr['key'] === $wk ) ) {
+							$hit = $zr['key'];
+						}
+					}
+				}
+			}
+			if ( '' !== $hit ) {
+				$d['done'][ $heute ][ $hit ] = 1;
+				$d['done'] = array_slice( (array) $d['done'], -200, null, true );
+			} else {
+				$l = (array) ( $d['frei'][ $heute ] ?? array() );
+				if ( ! in_array( 'gm_' . $gid, $l, true ) && count( $l ) < 60 ) {
+					$l[] = 'gm_' . $gid;
+				}
+				$d['frei'] = array_slice( (array) ( $d['frei'] ?? array() ), -120, null, true );
+				$d['frei'][ $heute ] = $l;
+			}
+			mxst_speichern( $uid, $d );
+			mxst_gm_zaehlen( $uid, $gid, 'l' === ( $_POST['v'] ?? '' ) ? (int) $gmm[ $gid ]['l'] : (int) $gmm[ $gid ]['k'] );
+		}
 	} elseif ( 'heute' === $do ) {
 		if ( '0' === (string) ( $_POST['v'] ?? '1' ) ) {
 			$d['heute_aus'] = 1;
@@ -3034,7 +3165,7 @@ add_action( 'wp_ajax_mxst', function () {
 	$html = mxst_inner( $uid );
 	// Welche bereits geladenen großen Teile veraltet sind und neu geholt werden müssen
 	$inv = array();
-	if ( in_array( $do, array( 'done', 'pm' ), true ) ) {
+	if ( in_array( $do, array( 'done', 'pm', 'gm' ), true ) ) {
 		$inv = array( 'sp' );
 	}
 	if ( 'wk' === $do || ! empty( $GLOBALS['mxst_plan_neu'] ) ) {
