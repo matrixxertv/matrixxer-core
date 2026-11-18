@@ -36,6 +36,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-18' => array(
+			array( 'neu', '<b>Check-in einmal am Tag</b>: Dein Check-in ist jetzt eine einzige Liste mit allem aus Morgen, Tag und Abend, ohne Reiter.' ),
+		),
 		'2026-11-17' => array(
 			array( 'neu', '<b>Sport im Logbuch</b>: Ist Sport in den Logbuch-Einstellungen an, gibt es im Logbuch eine Sport-Kachel (Art, Dauer, optional kcal, mehrere am Tag) und einen Punkt in „Mein Tag“.' ),
 			array( 'neu', '<b>Einrichtung für Neue</b>: Beim ersten Start führen dich Karten durchs Portal. Danach beantwortest du ein paar einfache Fragen (z. B. „Lust auf Meditieren?“), und Mein Tag, Logbuch, Nachtlabor und Mails stellen sich passend ein. Unter Hilfe &amp; Ideen startest du sie jederzeit neu.' ),

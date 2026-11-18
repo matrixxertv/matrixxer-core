@@ -513,12 +513,11 @@ function mxmr_js() {
   var zl=el("div","mxdd-zl"),zn=el("div","zn"),za=el("span",""),zg=el("small","","von "+z),zp=btn("zp","+1"),zb=el("div","zb"),zi=el("i","");zn.appendChild(za);zn.appendChild(zg);zb.appendChild(zi);zl.appendChild(zn);zl.appendChild(zp);zl.appendChild(zb);bd.appendChild(zl);bd.appendChild(er);
   var anz=function(){var n=+S.iw||0;za.textContent=n;zi.style.width=Math.min(100,Math.round(100*n/z))+"%"};anz();
   zp.onclick=function(){zp.disabled=true;er.hidden=true;post({s:"iw"},function(f){zp.disabled=false;if(f){er.textContent=f;er.hidden=false;return}anz();iwStand();zl.classList.remove("puls");void zl.offsetWidth;zl.classList.add("puls");if((+S.iw||0)===z)setTimeout(zu2,800)})}};
- if(W.getAttribute("data-inl")&&window.mxci){var host=document.getElementById("mxci-m");if(host){var IC={traum:"🌙",schlaf:"😴",stimmung:"💭",aspekt:"🎭",intention:"🎯"};
+ if(W.getAttribute("data-inl")&&window.mxci){var host=document.getElementById("mxci-e");if(host){var IC={traum:"🌙",schlaf:"😴",stimmung:"💭",aspekt:"🎭",intention:"🎯"};
   var mk=function(k){return {k:k,ic:IC[k],t:NAME[k],spar:k==="traum"||k==="intention",wert:function(){return wert(k)},ok:function(){return da(k)},
    bau:function(bd){var sh=el("div","mxmr-sh mxmr-inl"),c=el("div","mxmr-c"),b=el("div","mxmr-bd");c.setAttribute("data-th","tag");c.appendChild(b);sh.appendChild(c);bd.appendChild(sh);ix=ST.indexOf(k);return BAU[k](b)}}};
-  var rows=ST.map(mk),HE=document.getElementById("mxci-e");
-  if(HE)window.mxci.liste(HE,[mk("traum"),mk("schlaf")]);
-  L=window.mxci.liste(host,rows);inl=function(){L.refresh();var z=L.zahl();window.mxci.zahl("m",z[0],z[1]);if(window.mxci.eNeu)window.mxci.eNeu()};inl();
+  var ri=mk("intention");ri.k="intention_t";ri.t="Intention für den Tag";
+  L=window.mxci.liste(host,[mk("traum"),mk("schlaf"),mk("aspekt"),ri]);inl=function(){if(window.mxci.eNeu)window.mxci.eNeu()};inl();
   if(/[?&]mr=1(&|$)/.test(location.search))L.next()}}
  var RD=document.getElementById("mxdd");if(RD)RD.addEventListener("mxdd:ext",function(e){if(e.detail&&e.detail.ext==="iw")iw()});
  if(B)B.addEventListener("click",function(){auf()});

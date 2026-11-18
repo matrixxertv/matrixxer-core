@@ -25,14 +25,7 @@ function mxci_jetzt() { $h = function_exists( 'mxnl_stunde' ) ? (int) mxnl_stund
 function mxci_klicks() { return array( 'mxci-p', 'mxci-ed', 'mxci-rk', 'mxci-ovx', 'mxci-fb', 'mxci-sm1', 'mxci-wsp' ); }
 
 function mxci_html( $uid ) {
-	$g = isset( $_GET['ar'] ) ? 'a' : ( isset( $_GET['jz'] ) ? 't' : ( isset( $_GET['mr'] ) ? 'm' : mxci_jetzt() ) );
-	$pill = array( 'm' => array( '🌅', 'Morgen' ), 't' => array( '☀️', 'Tag' ), 'a' => array( '🌙', 'Abend' ) ); $tabs = ''; $panes = '';
-	foreach ( $pill as $k => $p ) {
-		$tabs .= '<button type="button" class="mxci-p' . ( $k === $g ? ' on' : '' ) . '" data-g="' . $k . '"><span class="mxci-pi" aria-hidden="true">' . $p[0] . '</span><b>' . esc_html( $p[1] ) . '</b><em></em></button>';
-		$panes .= '<div class="mxci-pn" data-g="' . $k . '" id="mxci-' . $k . '"' . ( $k === $g ? '' : ' hidden' ) . '></div>';
-	}
-	$ein = '<div class="mxci mxci1" id="mxci1"><div class="mxci-kopf mxci1-k"><b>Variante A · 1× am Tag</b><em id="mxci1-n"></em></div><div class="mxci-pn" id="mxci-e"></div></div>';
-	return mxci_css() . $ein . '<div class="mxci" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( mxci_wo_cfg( $uid ) ) ) . '"><div class="mxci-kopf"><b>Dein Check-in</b></div><div class="mxci-pills">' . $tabs . '</div>' . $panes . '</div>' . mxci_js() . mxci_ov_assets();
+	return mxci_css() . '<div class="mxci mxci1" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( mxci_wo_cfg( $uid ) ) ) . '"><div class="mxci-kopf mxci1-k"><b>Dein Check-in</b><em id="mxci1-n"></em></div><div class="mxci-pn" id="mxci-e"></div></div>' . mxci_js() . mxci_ov_assets();
 }
 // Smiley-Reihen „Wie geht es dem Körper?“ und „Wie ist die Beziehung?“ unter Stimmung und Energie (nur, wenn der Baustein im Logbuch eingeschaltet ist).
 // Gespeichert wird in denselben Feldern des Logbuchs wie bisher (ko_gesamt, be_stim je Tageszeit).
@@ -193,14 +186,8 @@ function mxci_js() {
  var R=document.getElementById("mxci"),Z={},api=window.mxci={},tt=0;
  api.toast=function(x,bad){var t=document.getElementById("mxci-ts");if(!t){t=el("div","mxci-ts");t.id="mxci-ts";document.body.appendChild(t)}
   t.textContent=x;t.className="mxci-ts on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(function(){t.className="mxci-ts"+(bad?" bad":"")},bad?3600:1300)};
- var pillen=function(){if(!R)return;[].forEach.call(R.querySelectorAll(".mxci-p"),function(b){var z=Z[b.getAttribute("data-g")],e=b.querySelector("em");if(!z){e.textContent="";return}
-  var v=z[0]>=z[1];e.textContent=v?"✓ fertig":z[0]+" von "+z[1];b.classList.toggle("voll",v)})};
- api.zahl=function(g,n,von){Z[g]=[n,von];pillen();if(g==="e"){var q=document.getElementById("mxci1-n");if(q)q.textContent=n>=von?"✓ fertig":n+" von "+von}};
+ api.zahl=function(g,n,von){Z[g]=[n,von];if(g==="e"){var q=document.getElementById("mxci1-n");if(q)q.textContent=n>=von?"✓ fertig":n+" von "+von}};
  api.eNeu=function(){var h=document.getElementById("mxci-e");if(h&&h.mxciL){h.mxciL.refresh();var z=h.mxciL.zahl();api.zahl("e",z[0],z[1])}};
- api.waehle=function(g){if(!R)return;[].forEach.call(R.querySelectorAll(".mxci-p"),function(b){b.classList.toggle("on",b.getAttribute("data-g")===g)});
-  [].forEach.call(R.querySelectorAll(".mxci-pn"),function(p){p.hidden=p.getAttribute("data-g")!==g})};
- if(R&&!/[?&](ar|jz|mr)=/.test(location.search)){var hh=new Date().getHours();setTimeout(function(){api.waehle(hh<11?"m":(hh<17?"t":"a"))},0)}
- if(R)R.querySelector(".mxci-pills").addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".mxci-p"):null;if(b)api.waehle(b.getAttribute("data-g"))});
  // Eine Liste aus Zeilen: {k, ic, t, wert(), ok(), bau(körper) -> {flush(cb)}|null} oder {u: Link} oder {akt: Funktion}; zaehlt:false = zählt nicht mit;
  // spar:true = Knopf „Speichern“ statt „Fertig“, fertig:false = kein eigener Knopf (der Baustein hat einen)
  api.liste=function(host,rows){if(host.mxciL){host.mxciL.add(rows);return host.mxciL}
@@ -230,22 +217,20 @@ function mxci_js() {
   L.next=function(){var s=cur?keys.indexOf(cur):-1,j,x;for(j=s+1;j<keys.length;j++){x=it[keys[j]];if(x.r.bau&&!x.r.ok()){auf(keys[j]);return}}if(cur)zu(cur)};
   add(rows);L.refresh();return L};
  // 52-Wochen-Zeile je Tageszeit (wird nach den anderen Zeilen angehängt)
- api.wochenNeu=function(){["m","t","a"].forEach(function(g){var h=document.getElementById("mxci-"+g);if(h&&h.mxciL){h.mxciL.refresh();var z=h.mxciL.zahl();api.zahl(g,z[0],z[1])}})};
+ api.wochenNeu=function(){api.eNeu()};
  var woAnbau=function(){if(!R)return;var cfg={},Wo={},bt={};try{cfg=JSON.parse(R.getAttribute("data-bt")||"{}");Wo=JSON.parse(R.getAttribute("data-wo")||"{}")}catch(x){}if(!Wo.w)return;
   var post=function(p,cb){var f=new FormData(),k;f.append("action","mxci_wo");f.append("n",cfg.n);for(k in p)f.append(k,p[k]);
    fetch(cfg.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){if(j.data&&j.data.wo)Wo=j.data.wo;cb("")}else cb((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt.")}).catch(function(){cb("Keine Verbindung.")})};
-  [["m","Morgen"],["t","Tag"],["a","Abend"]].forEach(function(q){var g=q[0],h=document.getElementById("mxci-"+g);if(!h||h.mxciWo)return;h.mxciWo=1;
-   var vor=g==="t"?"m":g==="a"?"t":"",sp=function(x){return g!=="a"&&!!Wo[g]&&!Wo.ok};
-   var rw={k:"wo"+g,ic:"📅",t:"52 Wochen · Woche "+Wo.w,wert:function(){return Wo.ok?"Eingetragen":(Wo[g]&&g!=="a"?"Auf später geschoben":(vor&&Wo[vor]?"Von "+(vor==="m"?"morgens":"mittags")+" verschoben":(Wo.t||"noch offen")))},
-    ok:function(){return !!Wo.ok||(g!=="a"&&!!Wo[g])},fertig:false,
+  [["e"]].forEach(function(q){var g=q[0],h=document.getElementById("mxci-e");if(!h||h.mxciWo)return;h.mxciWo=1;
+   var rw={k:"wo"+g,ic:"📅",t:"52 Wochen · Woche "+Wo.w,wert:function(){return Wo.ok?"Eingetragen":(Wo.t||"noch offen")},
+    ok:function(){return !!Wo.ok},fertig:false,
     bau:function(bd){var ta=el("textarea",""),ch=el("label","mxci-wcb"),cb=el("input"),bar=el("div","mxci-wbar"),sv=el("button","mxci-fb",Wo.ok?"Eintrag ändern":"Eintrag speichern"),L=h.mxciL;
      bd.appendChild(el("p","mxci-bl",Wo.t||""));ta.rows=4;ta.maxLength=5000;ta.className="mxci-wta";ta.placeholder="Was hast du heute geübt oder erlebt? Dein Aha-Moment?";ta.value=Wo.tx||"";bd.appendChild(ta);
      cb.type="checkbox";cb.checked=Wo.ok?!!Wo.ge:!!Wo.sh;ch.appendChild(cb);ch.appendChild(document.createTextNode(" Mit dem BaseCamp teilen"));bd.appendChild(ch);
      sv.type="button";sv.onclick=function(){var t=ta.value.trim();if(!t){ta.focus();return}sv.disabled=true;post({o:"save",w:Wo.w,tx:t,ge:cb.checked?1:0},function(er){sv.disabled=false;if(er){api.toast(er,1);return}api.toast("✓ Gespeichert");L.zu(rw.k);api.wochenNeu()})};
      bar.appendChild(sv);
-     if(g!=="a"&&!Wo.ok){var lb=el("button","mxci-wsp",Wo[g]?"Später zurücknehmen":"Später");lb.type="button";lb.onclick=function(){lb.disabled=true;post({o:"sp",g:g,v:Wo[g]?0:1},function(er){lb.disabled=false;if(er){api.toast(er,1);return}L.zu(rw.k);api.wochenNeu()})};bar.appendChild(lb)}
      bd.appendChild(bar);return null}};
-   api.liste(h,[rw]);var z=h.mxciL.zahl();api.zahl(g,z[0],z[1])})};
+   api.liste(h,[rw]);api.eNeu()})};
  setTimeout(woAnbau,40);
  // Smiley-Reihen für Körper und Beziehung (je Tageszeit: morgen, mittag, abend)
  api.btRows=function(bd,slot){var cfg={};try{cfg=JSON.parse(R.getAttribute("data-bt")||"{}")}catch(x){}var K=cfg.k||{},W=cfg.w||{},F=["😞","😕","😐","🙂","😄"],any=false;
