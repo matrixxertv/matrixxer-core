@@ -37,8 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-18' => array(
-			array( 'neu', '<b>E-Mail und Passwort in der App ändern</b>: Unter Konto &amp; Einstellungen änderst du beides jetzt direkt in der Karte „Name &amp; Zugang“.' ),
-			array( 'neu', '<b>Meine Daten</b>: Alles laden, Träume einfügen oder herunterladen und das Logbuch als Text findest du jetzt an einer Stelle.' ),
+			array( 'neu', '<b>Konto direkt in der App</b>: Unter Konto &amp; Einstellungen änderst du E-Mail, Passwort und Rechnungsadresse jetzt direkt in der Karte „Name &amp; Zugang“. Dort siehst du auch deine Bestellungen.' ),
 			array( 'neu', '<b>Check-in einmal am Tag</b>: Dein Check-in ist jetzt eine einzige Liste mit allem aus Morgen, Tag und Abend, ohne Reiter.' ),
 			array( 'neu', '<b>Glaubenssätze auf einer Karte</b>: Art (positiv oder negativ), Thema, Satz und bei negativen dein neuer hilfreicher Glaubenssatz, alles zusammen.' ),
 			array( 'neu', '<b>Nachtragen</b>: Im Logbuch kannst du bei „Wie geht es mir?“, Tagebuch und Ernährung ein Datum wählen und vergangene Tage nachtragen.' ),
@@ -223,7 +222,7 @@ function mxnw_gate_html( $nur_bereiche = false ) {
 	);
 	$klein = array(
 		array( '✅', 'Heute für dich', 'Deine Liste für den Tag, mit Tageskarte' ), array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe und Frage der Woche' ), array( '👤', 'Mein Fortschritt', 'Level, Abzeichen, Reise und Analyse' ), array( '🤝', 'Wochenchallenge', 'Ein gemeinsames Ziel jede Woche' ),
-		array( '💬', 'Austausch & Beiträge', 'Lesen, teilen, antworten' ), array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX' ), array( '🎬', 'Mediathek', 'Kongress, Interviews, Frequenzen' ), array( '🤝', 'Buddy', 'Üben zu zweit (bald)' ),
+		array( '💬', 'Austausch & Beiträge', 'Lesen, teilen, antworten' ), array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX' ), array( '🎬', 'Mediathek', 'Kongress, Interviews, Frequenzen' ),
 	);
 	$h = mxnw_gate_css() . '<style>.mxnw2{margin:30px 0 0}.mxnw2 h2{margin:0 0 4px}.mxnw2>p{margin:0 0 16px}.mxnw2-g{display:grid;gap:14px;margin:0 0 14px}.mxnw2-g.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.mxnw2-g.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}'
 		. '.mxnw2-k{display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:20px;background:linear-gradient(150deg,#241257,#120c2e);border:1.5px solid rgba(243,210,122,.6);color:#fff;box-sizing:border-box}.mxnw2-k .ic{flex:none;display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.12);font-size:34px;line-height:1}'

@@ -18,6 +18,9 @@ function mxds_tabellen() {
 	foreach ( array( 'teil', 'kenne' ) as $a ) { $add( 'Erlebnisse: ' . $a, 'mxer_t', $a ); }
 	return $t;
 }
+// Das Buddy-System gibt es nicht mehr (1.464.0). Die Tabelle mit den alten Nachrichten bleibt, damit nichts ungefragt gelöscht wird;
+// beim Löschen eines Kontos und beim Daten-Download wird sie weiter beachtet.
+function mxds_buddy_t() { global $wpdb; return $wpdb->prefix . 'mxbd_nachricht'; }
 function mxds_meta_keys( $uid ) {
 	global $wpdb; $k = array();
 	foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT meta_key FROM {$wpdb->usermeta} WHERE user_id=%d AND ( meta_key LIKE %s OR meta_key IN ('mx_anzeigename','mx_tz','mxa_start_alt') )", $uid, 'mx%' ) ) as $m ) { $k[] = (string) $m; }
@@ -32,7 +35,7 @@ function mxds_sammeln( $uid ) {
 		$z = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$tab}` WHERE user_id=%d", $uid ), ARRAY_A );
 		if ( $z ) { $d['tabellen'][ $n ] = $z; }
 	}
-	if ( function_exists( 'mxbd_t' ) ) { $z = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM `' . mxbd_t() . '` WHERE von=%d OR an=%d', $uid, $uid ), ARRAY_A ); if ( $z ) { $d['tabellen']['Buddy: Nachrichten'] = $z; } }
+	$z = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM `' . mxds_buddy_t() . '` WHERE von=%d OR an=%d', $uid, $uid ), ARRAY_A ); if ( $z ) { $d['tabellen']['Buddy (früher): Nachrichten'] = $z; }
 	if ( function_exists( 'mxe_t' ) ) { $z = $wpdb->get_results( $wpdb->prepare( 'SELECT email, vorname, status, newsletter, start, erstellt FROM `' . mxe_t() . '` WHERE email=%s', $u->user_email ), ARRAY_A ); if ( $z ) { $d['tabellen']['Einführung per Mail'] = $z; } }
 	$wpdb->suppress_errors( false );
 	return $d;
@@ -41,7 +44,7 @@ function mxds_loeschen( $uid ) {
 	global $wpdb; $uid = (int) $uid; if ( $uid < 1 ) { return; }
 	$wpdb->suppress_errors( true );
 	foreach ( mxds_tabellen() as $tab ) { $wpdb->query( $wpdb->prepare( "DELETE FROM `{$tab}` WHERE user_id=%d", $uid ) ); }
-	if ( function_exists( 'mxbd_t' ) ) { $wpdb->query( $wpdb->prepare( 'DELETE FROM `' . mxbd_t() . '` WHERE von=%d OR an=%d', $uid, $uid ) ); }
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM `' . mxds_buddy_t() . '` WHERE von=%d OR an=%d', $uid, $uid ) ); // Fehler (Tabelle fehlt) sind hier unterdrückt
 	$u = get_userdata( $uid ); // Einführungs-Mails (7 Tage) laufen über die E-Mail-Adresse
 	if ( $u && function_exists( 'mxe_t' ) ) { $wpdb->delete( mxe_t(), array( 'email' => $u->user_email ) ); }
 	$wpdb->suppress_errors( false );
@@ -59,7 +62,7 @@ add_action( 'admin_post_mxds_export', function () {
 // Alle Mails ausschalten (Erinnerungen, Antworten, Geschenk, FLUX); Mails zu Bestellungen und Konto kommen weiter
 add_action( 'admin_post_mxds_mails_aus', function () {
 	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxds' ); $uid = get_current_user_id();
-	foreach ( array( 'mxse_mail_geschenk', 'mxse_mail_flux', 'mxse_antwort_mail', 'mxbd_mail' ) as $k ) { update_user_meta( $uid, $k, '0' ); }
+	foreach ( array( 'mxse_mail_geschenk', 'mxse_mail_flux', 'mxse_antwort_mail' ) as $k ) { update_user_meta( $uid, $k, '0' ); }
 	foreach ( array( 'mxcx_mail', 'mxtr_mail', 'mxpm_mail' ) as $k ) { delete_user_meta( $uid, $k ); }
 	$u = get_userdata( $uid ); if ( $u && function_exists( 'mxe_t' ) ) { global $wpdb; $wpdb->suppress_errors( true ); $wpdb->delete( mxe_t(), array( 'email' => $u->user_email ) ); $wpdb->suppress_errors( false ); }
 	wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'mail', 'gespeichert' => 1 ) ) : home_url( '/' ) ); exit;

@@ -224,14 +224,6 @@ function mxcs_daten() {
 		}
 	}
 
-	// 7. Buddy
-	if ( function_exists( 'mxbd_sichtbar' ) && mxbd_sichtbar() ) {
-	$paare = (int) floor( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key='mxbd_partner' AND meta_value<>'' AND meta_value<>'0'" ) / 2 );
-	$such = mxcs_ids( "SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key='mxbd_opt' AND meta_value<>'' AND meta_value<>'0'" );
-	$B['Buddy'][] = array( 'Buddy-Paare (aktuell, Anzahl Paare)', null, null, $paare, null, null, null, null, null, null );
-	$add( 'Buddy', 'suchen gerade einen Buddy', array( array(), array(), $such, false ), false );
-	if ( function_exists( 'mxbd_t' ) ) { $add( 'Buddy', 'Buddy-Nachricht oder Knopf geschickt', mxcs_tab( mxbd_t(), 'erstellt', '' ) ); }
-	}
 
 	// 8. KI-Analyse und Nutzung
 	$k7 = array(); $k30 = array(); $ka = array();
@@ -259,7 +251,7 @@ function mxcs_farben() {
 	return array(
 		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Beobachter' => array( '#7c4dff', '#f0eaff' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
 		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
-		'Buddy' => array( '#c43d84', '#fae8f1' ), 'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
+		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
 	);
 }
 // Gemeinsame Darstellung für den Admin-Bereich und die Admin-App

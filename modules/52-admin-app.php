@@ -376,45 +376,6 @@ function mxap_tabelle( $kopf, $zeilen ) {
 function mxap_stat() {
 	return mxcs_html( mxcs_daten_cache( ! empty( $_GET['neu'] ) ), mxap_url( array( 'bereich' => 'stat', 'neu' => 1 ) ) );
 }
-function mxap_buddy() {
-	global $wpdb;
-	$modus = function_exists( 'mxbd_modus' ) ? mxbd_modus() : 'aus';
-	$ml = array( 'aus' => 'aus', 'knoepfe' => 'nur Knöpfe', 'nachrichten' => 'Knöpfe und Nachrichten' );
-	$wpdb->suppress_errors( true );
-	// Paare: beide Seiten verweisen aufeinander
-	$rows = $wpdb->get_results( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxbd_partner' AND meta_value<>'' AND meta_value<>'0'" );
-	$pm = array(); foreach ( (array) $rows as $r ) { $pm[ (int) $r->user_id ] = (int) $r->meta_value; }
-	$paare = array(); foreach ( $pm as $a => $b ) { if ( isset( $pm[ $b ] ) && $pm[ $b ] === $a ) { $paare[ mxbd_paar( $a, $b ) ] = array( $a, $b ); } }
-	$seit = array(); foreach ( (array) $wpdb->get_results( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxbd_seit'" ) as $r ) { $seit[ (int) $r->user_id ] = (int) $r->meta_value; }
-	$tage = array(); foreach ( $paare as $ab ) { if ( ! empty( $seit[ $ab[0] ] ) ) { $tage[] = ( time() - $seit[ $ab[0] ] ) / DAY_IN_SECONDS; } }
-	$suchend = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT user_id) FROM {$wpdb->usermeta} WHERE meta_key='mxbd_opt' AND meta_value<>'' AND meta_value<>'0'" );
-	$t7 = gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ); $t30 = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS ); $T = mxbd_t();
-	$n7 = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $T WHERE erstellt >= '$t7'" ); $n30 = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $T WHERE erstellt >= '$t30'" );
-	$akt7 = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT paar) FROM $T WHERE erstellt >= '$t7'" ); $akt30 = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT paar) FROM $T WHERE erstellt >= '$t30'" );
-	$art = (array) $wpdb->get_results( "SELECT art, COUNT(*) n FROM $T WHERE erstellt >= '$t30' GROUP BY art" );
-	$alt = 0; foreach ( (array) $wpdb->get_col( "SELECT meta_value FROM {$wpdb->usermeta} WHERE meta_key='mxbd_alt'" ) as $m ) { $x = maybe_unserialize( $m ); if ( is_array( $x ) ) { $alt += count( $x ); } }
-	$wpdb->suppress_errors( false );
-	$mel = get_option( 'mxbd_meldungen', array() ); $mel = is_array( $mel ) ? count( $mel ) : 0;
-	$np = count( $paare );
-	$h = '<div class="mxk-card"><h3>Buddy-Statistik</h3><p class="mxk-small" style="margin:0">Nur Zahlen, keine Nachrichten. Buddy-System: <b>' . esc_html( $ml[ $modus ] ?? $modus ) . '</b></p></div>';
-	$h .= mxap_kacheln( array(
-		array( $np, 'aktive Buddy-Paare' ),
-		array( $suchend, 'suchen gerade einen Buddy' ),
-		array( $tage ? round( array_sum( $tage ) / count( $tage ) ) . ' Tage' : '–', 'Paare bestehen im Schnitt seit' ),
-		array( $akt7 . ' von ' . $np, 'Paare mit Nachricht in 7 Tagen' ),
-		array( $akt30 . ' von ' . $np, 'Paare mit Nachricht in 30 Tagen' ),
-		array( $n7, 'Nachrichten / Knöpfe in 7 Tagen' ),
-		array( $n30, 'Nachrichten / Knöpfe in 30 Tagen' ),
-		array( (int) round( $alt / 2 ), 'bisher beendete Buddy-Verbindungen (ca.)' ),
-		array( $mel, 'Meldungen (Buddy gemeldet)' ),
-	) );
-	if ( $art ) {
-		$nm = array( 'text' => 'Nachricht', 'anstups' => 'Knopf (Anstupser)' ); $z = array();
-		foreach ( $art as $r ) { $z[] = array( $nm[ $r->art ] ?? $r->art, (int) $r->n ); }
-		$h .= '<div class="mxk-card"><h3>Letzte 30 Tage nach Art</h3>' . mxap_tabelle( array( 'Art', 'Anzahl' ), $z ) . '</div>';
-	}
-	return $h;
-}
 function mxap_flux_liste() {
 	$q = get_posts( array( 'post_type' => 'mx_flux_frage', 'post_status' => 'any', 'numberposts' => 80, 'orderby' => 'date', 'order' => 'DESC' ) );
 	$o = array(); $f = array();

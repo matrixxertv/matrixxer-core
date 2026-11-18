@@ -61,7 +61,7 @@ function mxp_hat_paket( $uid = 0 ) {
 	$b = mxp_bereich_id(); return $b > 0 && function_exists( 'mxk_has_access' ) && mxk_has_access( $b, $uid );
 }
 function mxp_ok() { return is_user_logged_in() && mxp_hat_zugang(); }
-function mxp_ansichten() { return array( 'uebung', 'transformation', 'klartraum', 'wissen' ); }
+function mxp_ansichten() { return array( 'uebung', 'transformation', 'klartraum', 'wissen', 'analyse' ); }
 
 // Einmalig einrichten: Mitgliederbereich anlegen, Produkt 38790 zuordnen, Digistore24-Zuordnung eintragen, bereits bezahlte Bestellungen freischalten
 add_action( 'wp_loaded', function () {
@@ -217,7 +217,7 @@ function mxp_url( $a = 'uebung' ) { return mxco_url( array( 'ansicht' => $a ) );
 // ---------------------------------------------------------------------------
 // Kostenzaehler
 // ---------------------------------------------------------------------------
-function mxp_tags() { return array( 'wissen' => 'Wissens-KI', 'wandel' => 'Wandel', 'klartraum' => 'Klartraum mit Luna', 'analyse' => 'Meine Analyse (alle Nutzer)', 'trigger' => 'Trigger-Vorschläge (alle Nutzer)', 'admin' => 'Admin-Helfer', 'stress' => 'Ruhepol', 'durchlauf' => 'Deep Dive (Beobachter)', 'traumdeutung' => 'Traumdeutung', 'aspekte' => 'Aspekte-Helfer (Beobachter)', 'lebensmittel' => 'Lebensmittel-Nährwerte (Logbuch, alle Nutzer)' ); }
+function mxp_tags() { return array( 'wissen' => 'Wissens-KI', 'wandel' => 'Wandel', 'klartraum' => 'Klartraum mit Luna', 'analyse' => 'Meine Analyse (Mentor Portal)', 'trigger' => 'Trigger-Vorschläge (alle Nutzer)', 'admin' => 'Admin-Helfer', 'stress' => 'Ruhepol', 'durchlauf' => 'Deep Dive (Beobachter)', 'traumdeutung' => 'Traumdeutung', 'aspekte' => 'Aspekte-Helfer (Beobachter)', 'lebensmittel' => 'Lebensmittel-Nährwerte (Logbuch, alle Nutzer)' ); }
 function mxp_preise() {
 	// US-Dollar pro 1 Million Tokens (Claude Sonnet 5): Eingabe, Ausgabe, Cache lesen, Cache schreiben
 	return apply_filters( 'mxp_preise', array( 'in' => 2.0, 'out' => 10.0, 'cread' => 0.2, 'cwrite' => 2.5 ) );
@@ -496,7 +496,7 @@ function mxp_mini( $aktiv ) {
 	return $o . '</nav>' . ( '' === $aktiv ? '' : mxp_bud_balken() );
 }
 
-// Die Portale: fünf individuelle Tore (Wandel, Klartraum, AI Mind, Astralreisen, Dissoziation) und drei Nebenpunkte (Deep Dive, Ruhepol, Traumdeutung)
+// Die Portale: fünf individuelle Tore (Wandel, Klartraum, AI Mind, Astralreisen, Dissoziation) und sechs Nebenpunkte (Deep Dive, Matrix & Realität, Ego & Aspekte, Ruhepol, Traumdeutung, Meine Analyse)
 // Steht in der BaseCamp-Übersicht (anstelle von „Heute noch offen“) und groß auf der Startseite des Mentor Portals
 function mxp_tor_svg( $k ) {
 	$a = '<svg viewBox="0 0 100 130" aria-hidden="true" focusable="false">';
@@ -579,6 +579,7 @@ function mxp_tore_html( $gross = false ) {
 	$alle_zu = '0' !== (string) get_option( 'mxp_tore_schloss', '1' );
 	$dk = function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' );
 	$td = function_exists( 'mxtd_ok' ) && mxtd_ok() && function_exists( 'mxnn_url' );
+	$an = function_exists( 'mxan_zugang' ) && mxan_zugang() && function_exists( 'mxan_karte_html' );
 	$tore = array(
 		array( 'wandel', 'Wandel', 'mit Alma', mxp_hat_zugang( 'wandel' ) ? mxp_url( 'transformation' ) : '' ),
 		array( 'klartraum', 'Klartraum', 'mit Luna', mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '' ),
@@ -602,6 +603,7 @@ function mxp_tore_html( $gross = false ) {
 		array( 'Ego &amp; Aspekte', $dk && function_exists( 'mxbn_url' ) ? mxbn_url() : '', $dk, '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>' ),
 		array( 'Ruhepol', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), function_exists( 'mxst_voll' ) && mxst_voll(), '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>' ),
 		array( 'Traumdeutung', $td ? mxnn_url( array( 'n' => 'deutung' ) ) : '', $td, '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
+		array( 'Meine Analyse', $an ? mxp_url( 'analyse' ) : '', $an, '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/>' ),
 	);
 	$h .= '<div class="mxpt-n">';
 	foreach ( $neben as $n ) {
@@ -654,11 +656,12 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! in_array( $ans, mxp_ansichten(), true ) ) { return $x; }
 	$ak = array( 'wissen' => 'wissen', 'transformation' => 'wandel', 'klartraum' => 'klartraum' );
-	if ( ! mxp_ok() || ( isset( $ak[ $ans ] ) && ! mxp_hat_zugang( $ak[ $ans ] ) ) ) {
+	if ( ! mxp_ok() || ( isset( $ak[ $ans ] ) && ! mxp_hat_zugang( $ak[ $ans ] ) ) || ( 'analyse' === $ans && ( ! function_exists( 'mxan_zugang' ) || ! mxan_zugang() ) ) ) {
 		$kauf = 'publish' === get_post_status( mxp_produkt_woo() ) ? get_permalink( mxp_produkt_woo() ) : '';
 		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Mentor Portal' ) . '</h3><p>Das Mentor Portal ist der vertiefende Bereich mit AI-Mind, Wandel, Klartraum, Deep Dive und Ruhepol. Du bekommst Zugang mit dem Mentor Portal oder einzeln zu den Bereichen.</p>' . mxp_fr_html() . ( $kauf ? '<p><a class="mxk-btn" href="' . esc_url( $kauf ) . '">Mehr zum Mentor Portal</a></p>' : '' ) . '</div>';
 	}
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
+	if ( 'analyse' === $ans ) { return '<p style="margin:0 0 12px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxp_url( 'uebung' ) ) . '">‹ Mentor Portal</a></p>' . mxan_karte_html( mxp_url( 'analyse' ) ); } // Meine Analyse wohnt im Mentor Portal
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && is_string( $x ) ) { return mxp_start_html(); }
 	return $x;
 }, 50, 3 );

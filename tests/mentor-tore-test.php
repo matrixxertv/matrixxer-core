@@ -13,7 +13,7 @@ echo $fehler ? "FEHLER: $fehler\n" : "ALLES OK\n";
 $m = file_get_contents( __DIR__ . '/../modules/47-app.php' ); $p = file_get_contents( __DIR__ . '/../modules/78-portal.php' ); $z = file_get_contents( __DIR__ . '/../modules/48-zaehler.php' );
 foreach ( array(
 	'Leiste auf Unterseiten' => false !== strpos( $m, 'function mxa_sub_leiste' ) && false !== strpos( $z, 'mxa_sub_leiste( $uid )' ),
-	'Reihenfolge Desktop' => false !== strpos( $m, "array( 'todo', 'woche', 'labor', 'atmen', 'academy', 'portal', 'ruhepol', 'entdecken', 'flux', 'buddy', 'lesen' )" ),
+	'Reihenfolge Desktop' => false !== strpos( $m, "array( 'todo', 'woche', 'labor', 'atmen', 'lernen', 'portal', 'lesen' )" ),
 	'App ohne Reiter' => false !== strpos( $m, "return 'uebersicht' === \$aktiv ? \$h : '';" ),
 	'Klartraum mit Luna' => false !== strpos( $p, "'Klartraum', 'mit Luna'" ) && false === strpos( $p, "'Klartraum', 'Unterricht'" ),
 ) as $n => $ok ) { echo ( $ok ? 'ok: ' : 'FEHLT: ' ) . $n . "\n"; if ( ! $ok ) { $fehl = true; } }

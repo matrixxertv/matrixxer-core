@@ -30,14 +30,17 @@ function add_query_arg( $k, $v, $u ) { return $u . ( false === strpos( $u, '?' )
 function checked( $a, $b, $e = true ) { return $a === $b ? ' checked' : ''; }
 function get_posts( $a ) { return array(); }
 function wp_get_current_user() { return (object) array( 'display_name' => 'Mira', 'user_email' => 'mira@example.test' ); }
-$GLOBALS['TR'] = array(); function get_transient( $k ) { return $GLOBALS['TR'][ $k ] ?? false; } function set_transient( $k, $v, $t = 0 ) { if ( 'mxse_recht' !== $k ) { $GLOBALS['TR'][ $k ] = $v; } return true; } function delete_transient( $k ) { unset( $GLOBALS['TR'][ $k ] ); return true; }
+$GLOBALS['TR'] = array(); function get_transient( $k ) { return $GLOBALS['TR'][ $k ] ?? false; } function set_transient( $k, $v, $t = 0 ) { if ( 0 !== strpos( $k, 'mxse_recht' ) ) { $GLOBALS['TR'][ $k ] = $v; } return true; } function delete_transient( $k ) { unset( $GLOBALS['TR'][ $k ] ); return true; }
 // Ersatz für die Konto-Funktionen von WordPress (E-Mail und Passwort ändern)
 class MxseStop extends Exception {} $GLOBALS['UPD'] = array();
 function check_admin_referer( $a ) { return true; } function wp_die( $m = '' ) { throw new MxseStop( 'die' ); } function wp_safe_redirect( $u ) { $GLOBALS['ZIEL'] = $u; throw new MxseStop( 'weiter' ); } function is_wp_error( $x ) { return false; }
 function get_userdata( $u ) { return (object) array( 'ID' => 1, 'user_email' => 'mira@example.test', 'user_pass' => 'geheim-alt' ); } function wp_check_password( $pw, $hash, $id = 0 ) { return $pw === $hash; }
 function sanitize_email( $e ) { return trim( (string) $e ); } function is_email( $e ) { return (bool) preg_match( '/^[^@\s]+@[^@\s]+\.[a-z]+$/i', (string) $e ); } function email_exists( $e ) { return 'schon@da.test' === $e ? 7 : false; }
 function wp_update_user( $a ) { $GLOBALS['UPD'][] = $a; return 1; } function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); } define( 'DAY_IN_SECONDS', 86400 ); define( 'MINUTE_IN_SECONDS', 60 );
-function get_privacy_policy_url() { return 'https://example.test/datenschutz/'; } function get_page_by_path( $p ) { return 'impressum' === $p ? (object) array( 'post_status' => 'publish', 'slug' => $p ) : null; } function get_permalink( $p ) { return 'https://example.test/' . $p->slug . '/'; }
+function get_option( $k, $d = false ) { return 'wp_page_for_privacy_policy' === $k ? 3 : $d; } function get_post( $id ) { return 3 === (int) $id ? (object) array( 'ID' => 3, 'post_status' => 'publish', 'slug' => 'datenschutz', 'post_content' => '<p>Datenschutz-Text</p>' ) : ( 2 === (int) $id ? (object) array( 'ID' => 2, 'post_status' => 'publish', 'slug' => 'impressum', 'post_content' => '<p>Impressum-Text</p>' ) : null ); }
+function get_page_by_path( $p ) { return 'impressum' === $p ? get_post( 2 ) : null; } function get_permalink( $p ) { return 'https://example.test/' . $p->slug . '/'; }
+function wc_get_orders( $a ) { return array(); } function check_ajax_referer( $a, $f = '' ) { return true; } function apply_filters( $n, $v ) { return $v; }
+class MxseJson extends Exception { public $d; } function wp_send_json_success( $d = null ) { $e = new MxseJson( 'ok' ); $e->d = $d; throw $e; } function wp_send_json_error( $d = null ) { throw new MxseJson( 'fehler' ); }
 function wp_lostpassword_url() { return '/passwort-vergessen'; } function wc_get_account_endpoint_url( $e ) { return '/konto/' . $e . '/'; }
 function mxco_url( $a = array() ) { return '/community/?' . http_build_query( $a ); }
 function mxco_name( $u ) { return 'Mira'; } function mxco_anzeige( $u ) { return ''; }
@@ -56,10 +59,8 @@ function mxtb_ok() { return true; } function mxtb_css() { return ''; } function 
 function mxtb_set() { return array( 'an' => array( 'stimmung', 'zyklus', 'gefuehle' ) ); } function mxtb_bausteine() { return array( 'stimmung' => 1, 'zyklus' => 1, 'sport' => 1, 'gefuehle' => 1 ); } function mxnn_ok() { return true; }
 function mxfz_nachtlabor_einst( $u ) { return '<div class="mxk-card"><h3 style="margin-top:0">⏰ Wecker-Plan fürs Traumfenster</h3><select><option>23:00 Uhr</option></select></div>'; }
 function mxfz_relax_einst( $u, $z ) { return '<div class="mxk-card"><h3 style="margin-top:0">🎯 Tagesziele der Zähler</h3><p class="mxk-small" style="margin:0 0 10px">Tippe ein Ziel an, es wird sofort gespeichert.</p><form method="post" class="mxfz-zf" action="/community/"><label><span>🌬 Atmen</span><select name="ziel" onchange="this.form.submit()"><option>5</option><option>10</option></select></label></form></div>'; }
-function mxfz_ruhepol_datenschutz( $u ) { return '<div class="mxk-card"><h3>🕊 Ruhepol: Datenschutz</h3></div>'; }
 function mxti_panel( $u ) { return '<details id="mxti"><summary>Importieren</summary><form method="post"><textarea name="t"></textarea><button class="mxk-btn">Einfügen</button></form></details>'; }
 function mxtr_fuss_html( $u ) { return '<div class="mxk-card mxbd-fuss"><form method="post" class="mxbd-f" action="/wp-admin/admin-post.php"><input type="hidden" name="action" value="mxtr_einst"><label class="mxk-small"><input type="checkbox" name="mail" value="1" onchange="this.form.submit()"> Morgens eine kurze Erinnerungs-Mail bekommen</label></form><div class="mxbd-aktionen"><form method="post" class="mxbd-f"><input type="hidden" name="action" value="mxtr_export"><button class="mxk-btn mxk-btn2">Als Text herunterladen</button></form><form method="post" class="mxbd-f"><input type="hidden" name="action" value="mxtr_export"><button class="mxk-btn mxk-btn2">Als Tabelle (CSV)</button></form></div></div>'; }
-function mxbd_modus() { return 'an'; } function mxbd_teilen_liste( $u ) { return array(); } function mxbd_pruefe_zugang() { return true; }
 function mxid_senden() {}
 function mxds_sammeln( $u ) { return array(); }
 function mxap_ok() { return 'admin' === $GLOBALS['ROLLE']; } function mxap_url() { return '/admin'; } function mxap_html( $u ) { return '<div class="mxk-card"><h3>Admin</h3><label><input type="checkbox"> Freigabe</label></div>'; }
@@ -77,34 +78,41 @@ p( false === strpos( $h, 'Was die KI lesen darf' ) && false === strpos( $h, 'Leb
 p( false === stripos( $h, 'buddy' ), 'Buddy steht noch in den Einstellungen' );
 p( false === strpos( $h, 'Ruhepol: Datenschutz' ), 'Die Kachel Ruhepol-Datenschutz ist noch da' );
 p( false === strpos( $h, 'Erinnerungs-Mail bekommen' ) && false !== strpos( $h, 'Als Tabelle (CSV)' ), 'Träume: Erinnerungs-Mail muss weg, Export muss bleiben' );
-// Meine Daten: alles an einer Stelle (alles laden, Logbuch als Text, Träume, Konto löschen); Mails ausschalten steht bei den E-Mails
+// Meine Daten: alles laden, Logbuch als Text, Konto löschen; Mails ausschalten steht bei den E-Mails, Träume im Nachtlabor
 preg_match( '#<div class="mxse-p" data-k="daten".*?(?=<div class="mxse-p)#s', $h, $md ); $md = $md[0] ?? '';
-p( false !== strpos( $md, 'value="mxds_export"' ) && false !== strpos( $md, 'value="mxtb_export"' ) && false !== strpos( $md, 'data-s="traeume"' ) && false !== strpos( $md, '/konto/delete-account/' ), 'Meine Daten: es fehlt etwas (alles laden, Logbuch, Träume, Konto löschen)' );
+p( false !== strpos( $md, 'value="mxds_export"' ) && false !== strpos( $md, 'value="mxtb_export"' ) && false === strpos( $md, 'data-s="traeume"' ) && false !== strpos( $md, '/konto/delete-account/' ), 'Meine Daten: alles laden, Logbuch und Konto löschen müssen da sein, Träume nicht mehr' );
+preg_match( '#<div class="mxse-p sw" data-k="nachtlabor".*?(?=<div class="mxse-p)#s', $h, $mn ); $mn = $mn[0] ?? '';
+p( false !== strpos( $mn, 'data-s="wecker" open' ) && false !== strpos( $mn, 'data-s="traeume"' ) && false !== strpos( $mn, 'Als Tabelle (CSV)' ) && false !== strpos( $h, '<small>Wecker und Import Träume</small>' ), 'Nachtlabor: Wecker-Plan und Träume (Import, Export) müssen in einer Karte stehen' );
 p( false === strpos( $md, 'mxds_mails_aus' ) && false === strpos( $md, 'abmelden' ), 'Meine Daten: Mails ausschalten und Abmelden gehören nicht mehr hierher' );
 preg_match( '#<div class="mxse-p sw" data-k="mail".*?(?=<div class="mxse-p)#s', $h, $mm ); p( false !== strpos( $mm[0] ?? '', 'value="mxds_mails_aus"' ), 'E-Mails: „Alle Mails ausschalten“ fehlt' );
+// Was andere sehen: „Was habe ich geteilt?“ ist zugeklappt, die Voreinstellungen darüber bleiben offen
+p( false !== strpos( $h, '<details class="mxse-d mxse-b4" data-s="geteilt"' ) && false === strpos( $h, 'data-s="geteilt" open' ) && false !== strpos( $h, 'Gerade nichts geteilt' ) && false !== strpos( $h, 'name="anon"' ), 'Was andere sehen: der Teil „Was habe ich geteilt?“ muss zugeklappt sein' );
 // Name & Zugang: E-Mail und Passwort direkt in der Karte
 p( false !== strpos( $h, 'value="mxse_email"' ) && false !== strpos( $h, 'value="mxse_pw"' ) && 3 === substr_count( $h, 'name="pw_akt"' ) + substr_count( $h, 'name="pw_neu"' ) && false !== strpos( $h, 'name="pw_neu2"' ), 'Name & Zugang: Formulare für E-Mail und Passwort fehlen' );
 // Stand auf den Kacheln
-foreach ( array( 'mira@example.test', '1 von 2 an', '1 von 2 Punkten', '2 von 3 Bausteinen', 'Bettzeit 23:00 Uhr', 'Mit Vornamen' ) as $t ) { p( false !== strpos( $h, '<small class="st">' . $t . '</small>' ), 'Stand auf der Kachel fehlt: ' . $t ); }
+foreach ( array( 'mira@example.test', '1 von 2 an', '1 von 2 Punkten', '2 von 3 Bausteinen', 'Mit Vornamen' ) as $t ) { p( false !== strpos( $h, '<small class="st">' . $t . '</small>' ), 'Stand auf der Kachel fehlt: ' . $t ); }
 // Mein Tag: Liste und Tagesziele in einer Karte, die Ziel-Auswahl steht nur einmal da
 preg_match( '#<div class="mxse-p sw" data-k="heute".*?(?=<div class="mxse-p)#s', $h, $mh ); $mh = $mh[0] ?? '';
 p( false !== strpos( $mh, 'data-s="liste" open' ) && false !== strpos( $mh, 'data-s="ziele"' ) && false === strpos( $mh, 'mxht-ziel' ) && 1 === substr_count( $mh, '<select' ), 'Mein Tag: Liste und Tagesziele müssen zusammen in einer Karte stehen (Ziele nur einmal)' );
 // Rechtliches und Zyklus-Datumswähler
-p( false !== strpos( $h, 'https://example.test/impressum/' ) && false !== strpos( $h, 'https://example.test/datenschutz/' ), 'Hilfe: Links zu Impressum und Datenschutz fehlen' );
+p( false !== strpos( $h, 'data-lade="recht:Impressum"' ) && false !== strpos( $h, 'data-lade="recht:Datenschutz"' ) && false === strpos( $h, 'href="https://example.test/impressum/"' ), 'Hilfe: Impressum und Datenschutz müssen als Abschnitte in der Karte aufklappen (kein Link nach außen)' );
+// Name & Zugang: Bestellungen und Rechnungsadresse klappen in der Karte auf
+p( false !== strpos( $h, 'data-lade="bestellungen"' ) && false !== strpos( $h, 'value="mxse_adresse"' ) && false !== strpos( $h, 'name="adr_postcode"' ) && false === strpos( $h, 'Bestellungen &amp; Adressen' ), 'Name & Zugang: Bestellungen und Rechnungsadresse fehlen in der Karte' );
 p( false !== strpos( $h, 'class="mxse-dl"' ) && false !== strpos( $es = file_get_contents( $d . 'modules/87-einstellungen.php' ), 'inp.type="date"' ), 'Zyklus: Datumswähler fehlt' );
 p( false !== strpos( $h, 'Traumtagebuch am Morgen' ), 'E-Mails: Traum-Erinnerung fehlt' );
 p( false === strpos( $h, 'Heute für dich' ) && false !== strpos( $h, '<b>Mein Tag</b>' ), '„Heute für dich“ muss „Mein Tag“ heißen' );
 preg_match( '#<section class="mxse-g"[^>]*0e8aa8.*?</section>#s', $h, $m ); p( 4 === preg_match_all( '#class="mxse-k( br)?"#', $m[0] ?? '' ), 'Mein Konto braucht 4 Kacheln (gerade Zahl)' );
 p( false !== strpos( $h, 'href="/abmelden"' ) && false !== strpos( $h, 'Wirklich abmelden?' ) && false === strpos( $h, '<a class="mxse-k' ) && 1 === substr_count( $h, '<button type="button" class="mxse-aus" data-k="abmelden"' ) && false !== strpos( $h, '<div class="mxse-p" data-k="abmelden"' ), 'Abmelden: eigene Zeile, öffnet Rückfrage-Karte mit Abmelde-Link' );
 p( false !== strpos( $h, 'name="mxid_art" value="hilfe"' ), 'Hilfe: Formular fehlt' );
-p( 1 === substr_count( $h, '<a class="mxse-start"' ) && 1 === substr_count( $h, 'willkommen=1' ) && strpos( $h, 'mxse-start' ) < strpos( $h, '<section class="mxse-g"' ) && false === strpos( $h, 'Einrichtung starten' ), '„Schnell einrichten“ muss genau einmal ganz oben stehen' );
+p( 1 === substr_count( $h, '<a class="mxse-start"' ) && 1 === substr_count( $h, 'willkommen=1' ) && strpos( $h, 'mxse-start' ) < strpos( $h, '<section class="mxse-g"' ) && false === strpos( $h, 'Einrichtung starten' ) && false === strpos( $h, 'ansicht=admin' ), '„Schnell einrichten“ muss genau einmal ganz oben stehen (ohne Admin-Zeile für Mitglieder)' );
+preg_match( '#<section class="mxse-g"[^>]*0e8aa8.*?</section>#s', $h, $mk ); p( false !== strpos( $mk[0] ?? '', 'class="mxse-aus" data-k="abmelden"' ), 'Abmelden muss unten im Bereich Mein Konto stehen' );
 p( false === strpos( $h, 'class="mxse-k br"' ), 'BaseCamp-Mitglied: alle Reihen müssen voll sein (keine einzelne breite Kachel)' );
 // jede Kachel hat genau eine Karte
 preg_match_all( '#<button type="button" class="mxse-k[^"]*" data-k="([a-z]+)"#', $h, $kb ); preg_match_all( '#<div class="mxse-p[^"]*" data-k="([a-z]+)"#', $h, $kp );
 p( array_merge( $kb[1], array( 'abmelden' ) ) === $kp[1] && count( $kb[1] ) === count( array_unique( $kb[1] ) ), 'Kacheln und Karten passen nicht zusammen' );
 p( array( 'konto', 'mail', 'daten', 'hilfe', 'heute', 'logbuch', 'nachtlabor', 'teilen' ) === $kb[1], 'Reihenfolge der Kacheln stimmt nicht: ' . implode( ',', $kb[1] ) );
 // alte Links landen in der richtigen Karte
-$h2 = $seite( 'basecamp', array( 'k' => 'traeume' ) ); p( false !== strpos( $h2, 'data-auf="daten"' ) && false !== strpos( $h2, 'data-s="traeume" open' ), 'Alter Link k=traeume öffnet Meine Daten nicht beim Abschnitt Träume' );
+$h2 = $seite( 'basecamp', array( 'k' => 'traeume' ) ); p( false !== strpos( $h2, 'data-auf="nachtlabor"' ) && false !== strpos( $h2, 'data-s="traeume" open' ) && false === strpos( $h2, 'data-s="wecker" open' ), 'Alter Link k=traeume öffnet das Nachtlabor nicht beim Abschnitt Träume' );
 $h2 = $seite( 'basecamp', array( 'k' => 'relax', 'gespeichert' => 1 ) ); p( false !== strpos( $h2, 'data-auf="heute"' ) && false !== strpos( $h2, 'data-s="ziele" open' ) && false === strpos( $h2, 'data-s="liste" open' ), 'Alter Link k=relax öffnet Mein Tag nicht bei den Tageszielen' );
 $h2 = $seite( 'basecamp', array( 'k' => 'konto', 's' => 'pw', 'meld' => 'pw_falsch' ) ); p( false !== strpos( $h2, 'Das aktuelle Passwort stimmt nicht.' ) && false !== strpos( $h2, 'data-s="pw" open' ), 'Meldung nach falschem Passwort fehlt oder der Abschnitt ist zu' );
 
@@ -130,7 +138,7 @@ p( false !== strpos( $h, 'data-s="al" open' ) && false === strpos( $h, 'data-s="
 
 // 4) Admin: vier Bereiche
 $h = $seite( 'admin' );
-p( 4 === substr_count( $h, '<section class="mxse-g"' ) && false !== strpos( $h, 'ansicht=admin' ), 'Admin: 4 Bereiche erwartet' );
+p( 3 === substr_count( $h, '<section class="mxse-g"' ) && 1 === substr_count( $h, 'ansicht=admin' ) && strpos( $h, 'ansicht=admin' ) < strpos( $h, 'willkommen=1' ), 'Admin: drei Bereiche und die Admin-Zeile ganz oben (vor Schnell einrichten)' );
 p( false === strpos( $h, 'data-k="admin"' ), 'Admin öffnet als normale Seite, nicht als Karte' );
 
 // 5) Rücksprünge der Formulare und Hilfe-Kennzeichnung
@@ -154,6 +162,15 @@ p( 'mail_ok' === $tu( 'mxse_email', array( 'email' => 'neu@example.test', 'pw_ak
 for ( $i = 0; $i < 5; $i++ ) { $m = $tu( 'mxse_email', array( 'email' => 'neu@example.test', 'pw_akt' => 'falsch' ) ); }
 p( 'pw_falsch' === $m && 'zu_oft' === $tu( 'mxse_email', array( 'email' => 'neu@example.test', 'pw_akt' => 'geheim-alt' ) ) && ! $GLOBALS['UPD'], 'Nach 5 Fehlversuchen muss gesperrt sein (auch mit richtigem Passwort)' );
 $GLOBALS['TR'] = array(); $_POST = array();
+// 7) Rechnungsadresse speichern, Inhalte zum Aufklappen holen
+$voll = array( 'adr_first_name' => 'Mira', 'adr_last_name' => 'Muster', 'adr_address_1' => 'Weg 1', 'adr_postcode' => '8010', 'adr_city' => 'Graz', 'adr_country' => 'AT' );
+p( 'adr_fehlt' === $tu( 'mxse_adresse', array( 'adr_city' => '' ) + $voll ) && '' === get_user_meta( 1, 'billing_first_name', true ), 'Adresse: unvollständige Adresse darf nicht gespeichert werden' );
+p( 'adr_ok' === $tu( 'mxse_adresse', $voll ) && 'Graz' === get_user_meta( 1, 'billing_city', true ) && 'AT' === get_user_meta( 1, 'billing_country', true ), 'Adresse: Speichern klappt nicht' );
+$GLOBALS['M'] = array();
+$hol = function ( $was ) { $_POST = array( 'was' => $was ); try { call_user_func( $GLOBALS['H']['wp_ajax_mxse_laden'] ); } catch ( MxseJson $e ) { return 'ok' === $e->getMessage() ? (string) $e->d['html'] : 'FEHLER'; } return ''; };
+p( false !== strpos( $hol( 'recht:Impressum' ), 'Impressum-Text' ) && false !== strpos( $hol( 'recht:Datenschutz' ), 'Datenschutz-Text' ) && 'FEHLER' === $hol( 'recht:Geheim' ) && 'FEHLER' === $hol( 'irgendwas' ), 'Rechtliches: Inhalt der Seiten kommt nicht (oder es kommt zu viel)' );
+p( false !== strpos( $hol( 'bestellungen' ), 'noch keine Bestellung' ), 'Bestellungen: leere Liste muss freundlich sein' );
+$_POST = array();
 
 if ( ! empty( $argv[1] ) ) {
 	$get = array(); if ( ! empty( $argv[3] ) ) { parse_str( $argv[3], $get ); }

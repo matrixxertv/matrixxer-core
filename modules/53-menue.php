@@ -51,7 +51,6 @@ function mxm_eintraege() {
 	$add( 'BaseCamp', 'Übungsschritte', mxm_pt_aktiv( 'mx_uebung' ) ? 'edit.php?post_type=mx_uebung' : '', null, 'Schritte der Übungsreihen' );
 	$add( 'BaseCamp', 'Übungsreihen: Einstellungen', $url( 'mxu-admin' ), null, 'Reihen und Namen' );
 	$add( 'BaseCamp', 'Geschenke', $url( 'mxcx-geschenke' ), null, 'Geschenke nach 3, 6 und 12 Monaten' );
-	if ( function_exists( 'mxbd_sichtbar' ) && mxbd_sichtbar() ) { $add( 'BaseCamp', 'Buddy-System', $url( 'mxbd-admin' ), null, 'Gemeinsam üben' ); }
 	$add( 'BaseCamp', 'Traumprotokoll', $url( 'mxtr-admin' ), null, 'Traumprotokoll: Einstellungen und Frequenzen' );
 	$add( 'BaseCamp', 'Astralreise-Test', $url( 'mxe-admin' ), null, 'Test und Auswertung' );
 	$add( 'BaseCamp', 'Challenges', $url( 'mxtg-admin' ), null, 'Wochen-Challenges' );

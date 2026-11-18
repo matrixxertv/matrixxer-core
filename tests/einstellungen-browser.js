@@ -33,6 +33,7 @@ const html = fs.readFileSync(datei, 'utf8');
     if (!breit) await p.click('.mxse-x');
     // Abmelden: eigene Zeile, erst Nachfrage
     await p.click('button.mxse-aus'); p_((await offen()) === 'abmelden' && await p.isVisible('text=Wirklich abmelden?'), n + ': Abmelden muss erst nachfragen');
+    p_(await p.evaluate(() => !!document.querySelector('section.mxse-g .mxse-aus') && document.querySelector('a.mxse-start').href.indexOf('ansicht=admin') > 0), n + ': Abmelden gehört in den Bereich Mein Konto, Admin ganz nach oben');
     if (!breit) { await p.click('.mxse-p[data-k="abmelden"] .mxse-x'); p_((await offen()) === '', 'Handy: „Abbrechen“ schließt die Karte nicht'); }
     else { const r = await p.evaluate(() => { const a = document.querySelector('.mxse-li').getBoundingClientRect(), o = document.querySelector('.mxse-sh').getBoundingClientRect(); return o.left >= a.right && o.width > 500; }); p_(r, 'Desktop: die Karte muss rechts neben den Kacheln stehen'); }
     await p.close();

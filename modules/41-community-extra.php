@@ -18,7 +18,6 @@ function mxcb_defs() {
 		'geteilt' => array( '&#128172;', 'Erster geteilter Beitrag', 'Du hast etwas mit dem BaseCamp geteilt.' ),
 		'antwort' => array( '&#129309;', 'Erste Antwort', 'Du hast jemand anderem geantwortet.' ),
 		'flux'    => array( '&#128302;', 'Erste Frage an FLUX', 'Du hast FLUX deine erste Wochenfrage gestellt.' ),
-		'buddy'   => array( '&#129309;', 'Erster Buddy', 'Du hast im BaseCamp einen Buddy gefunden.' ),
 		'tr1'     => array( '&#128564;', 'Erstes Traumprotokoll', 'Du hast deinen ersten Traum- oder Erlebniseintrag gemacht.' ),
 		'tr7'     => array( '&#128173;', '7 Tage Traumprotokoll', 'Sieben Tage hintereinander ins Traumprotokoll eingetragen.' ),
 		'klar1'   => array( '&#127752;', 'Erster Klartraum', 'Du hast einen Klartraum festgehalten.' ),
@@ -50,7 +49,6 @@ function mxcb_stats( $uid ) {
 		'antwort' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $ta a JOIN $te e ON e.id=a.eintrag_id WHERE a.user_id=%d AND e.user_id<>%d", $uid, $uid ) ),
 		'flux'    => (int) count( get_posts( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'author' => $uid, 'numberposts' => 1, 'fields' => 'ids' ) ) ),
 		'woche'   => count( mxco_stand( $uid ) ),
-		'buddy'   => (int) get_user_meta( $uid, 'mxbd_je', true ),
 		'einstieg' => (int) get_user_meta( $uid, 'mxe_fertig', true ),
 	);
 }
@@ -62,7 +60,7 @@ function mxcb_pruefe( $uid ) {
 	$s = mxcb_stats( $uid );
 	$ok = array(
 		'erster' => $s['tage'] >= 1, 't10' => $s['tage'] >= 10, 's7' => $s['serie'] >= 7, 's30' => $s['serie'] >= 30,
-		'geteilt' => $s['geteilt'] >= 1, 'antwort' => $s['antwort'] >= 1, 'flux' => $s['flux'] >= 1, 'buddy' => $s['buddy'] >= 1, 'u1' => $s['u_schritte'] >= 1, 'ureihe' => $s['u_reihen'] >= 1, 'einstieg' => $s['einstieg'] >= 1,
+		'geteilt' => $s['geteilt'] >= 1, 'antwort' => $s['antwort'] >= 1, 'flux' => $s['flux'] >= 1, 'u1' => $s['u_schritte'] >= 1, 'ureihe' => $s['u_reihen'] >= 1, 'einstieg' => $s['einstieg'] >= 1,
 		'tr1' => $s['tr'] >= 1, 'tr7' => $s['trserie'] >= 7, 'klar1' => $s['klar'] >= 1, 'astral1' => $s['astral'] >= 1,
 		'w4' => $s['woche'] >= 4, 'w10' => $s['woche'] >= 10, 'w26' => $s['woche'] >= 26, 'w52' => $s['woche'] >= 52,
 	);

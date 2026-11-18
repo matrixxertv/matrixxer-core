@@ -2,7 +2,7 @@
 /**
  * Matrixxer Core: Uebungsreihen (Praefix mxu_).
  * Bezahlte Reihen (Luzides Traeumen, Astralreisen, Dissoziation) als Reiter im BaseCamp.
- * Zugang ueber den bestehenden Kursbereich (Bereich/Kurs), Kopplung an das Buddy-System.
+ * Zugang ueber den bestehenden Kursbereich (Bereich/Kurs), 
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 if ( ! function_exists( 'mxco_url' ) ) { return; }
@@ -143,17 +143,6 @@ add_action( 'admin_post_mxu_pause', function () {
 	check_admin_referer( 'mxu_pause' ); list( $uid, $r ) = mxu_pruefen();
 	$x = mxu_pf_reihe( $uid, $r ); $x['pause'] = $x['pause'] ? 0 : 1; mxu_pf_save( $uid, $r, $x ); mxu_zurueck( array( 'reihe' => $r, 'meld' => $x['pause'] ? 'pause' : 'weiter' ) );
 } );
-add_action( 'admin_post_mxu_teilen', function () {
-	check_admin_referer( 'mxu_teilen' ); list( $uid, $r ) = mxu_pruefen(); $n = (int) ( $_POST['schritt'] ?? 0 );
-	$x = mxu_pf_reihe( $uid, $r ); $st = mxu_schritte( $r ); $f = $x['fertig'][ $n ] ?? null;
-	if ( ! $f || ! function_exists( 'mxbd_partner' ) || 'aus' === mxbd_modus() ) { mxu_zurueck(); }
-	$p = mxbd_partner( $uid ); if ( ! $p ) { mxu_zurueck( array( 'reihe' => $r, 'schritt' => $n, 'meld' => 'keinbuddy' ) ); }
-	if ( ! mxbd_limit( $uid, 20 ) ) { mxu_zurueck( array( 'reihe' => $r, 'schritt' => $n, 'meld' => 'zuviel' ) ); }
-	$t = mxbd_clean( 'Mein Ergebnis aus „' . mxu_reihen()[ $r ]['titel'] . ', Schritt ' . $n . ': ' . $st[ $n ]['titel'] . '“: ' . ( '' !== $f['notiz'] ? $f['notiz'] : 'Ich habe den Schritt abgeschlossen.' ) );
-	global $wpdb; $wpdb->insert( mxbd_t(), array( 'paar' => mxbd_paar( $uid, $p ), 'von' => $uid, 'an' => $p, 'art' => 'ergebnis', 'text' => $t, 'erstellt' => gmdate( 'Y-m-d H:i:s' ) ) );
-	mxbd_mail_hinweis( $p, 'Dein Buddy hat sein Ergebnis geteilt', 'Dein Buddy hat dir sein Ergebnis aus der Übungsreihe geschickt.' );
-	mxu_zurueck( array( 'reihe' => $r, 'schritt' => $n, 'meld' => 'geteilt' ) );
-} );
 
 // ---------------------------------------------------------------------------
 // Ansichten
@@ -186,16 +175,16 @@ function mxu_kacheln_html() {
 }
 function mxu_html( $uid ) {
 	if ( empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && ! apply_filters( 'mxu_alte_ansicht', false ) ) { return mxu_kacheln_html(); }
-	$msg = array( 'zustimmung' => 'Bitte setze das Häkchen, bevor du startest.', 'check' => 'Notiert. Schön, dass du geübt hast.', 'fertig' => 'Schritt abgeschlossen. Gut gemacht.', 'zuwenig' => 'Du brauchst noch ein paar Übungstage, bevor du den Schritt abschließt.', 'pause' => 'Die Reihe ist pausiert. Du kannst jederzeit weitermachen.', 'weiter' => 'Willkommen zurück.', 'geteilt' => 'Dein Ergebnis wurde an deinen Buddy geschickt.', 'keinbuddy' => 'Du hast gerade keinen Buddy.', 'zuviel' => 'Zu viele Nachrichten. Bitte später noch einmal.' );
+	$msg = array( 'zustimmung' => 'Bitte setze das Häkchen, bevor du startest.', 'check' => 'Notiert. Schön, dass du geübt hast.', 'fertig' => 'Schritt abgeschlossen. Gut gemacht.', 'zuwenig' => 'Du brauchst noch ein paar Übungstage, bevor du den Schritt abschließt.', 'pause' => 'Die Reihe ist pausiert. Du kannst jederzeit weitermachen.', 'weiter' => 'Willkommen zurück.' );
 	$m = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
-	$h = ''; if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'zustimmung', 'zuwenig', 'keinbuddy', 'zuviel' ), true ) ? 'fehl' : 'ok' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
+	$h = ''; if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'zustimmung', 'zuwenig' ), true ) ? 'fehl' : 'ok' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$reihen = mxu_aktive_reihen();
 	$r = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : '';
 	if ( ! $reihen ) { return $h . '<div class="mxk-card"><h3>' . esc_html( mxu_name() ) . '</h3><p>Dieser Bereich kommt bald.</p></div>'; }
 	if ( ! isset( $reihen[ $r ] ) ) {
 		$h .= mxu_vorschau_leiste( $uid );
 		$kein = ! mxu_irgendwas( $uid );
-		$h .= '<div class="mxk-card' . ( $kein ? ' mxu-zugang' : '' ) . '"><h3>' . esc_html( $kein ? 'Zugang zum ' . mxu_name() : mxu_name() ) . '</h3><p>Schritt für Schritt üben, mit klarer Anleitung, einer Aufgabe pro Woche und, wenn du magst, einem Buddy, der in einer anderen Reihe übt und sich mit dir austauscht.</p>' . ( mxu_gesamt( $uid ) ? '' : '<p>' . ( $kein ? 'Dieser Bereich ist für Mitglieder. Unten siehst du, was dich erwartet. ' : '' ) . 'Du kannst einzelne Reihen freischalten oder alle mit dem Gesamtpaket.</p>' . mxu_kauf_btn() ) . '</div>';
+		$h .= '<div class="mxk-card' . ( $kein ? ' mxu-zugang' : '' ) . '"><h3>' . esc_html( $kein ? 'Zugang zum ' . mxu_name() : mxu_name() ) . '</h3><p>Schritt für Schritt üben, mit klarer Anleitung und einer Aufgabe pro Woche.</p>' . ( mxu_gesamt( $uid ) ? '' : '<p>' . ( $kein ? 'Dieser Bereich ist für Mitglieder. Unten siehst du, was dich erwartet. ' : '' ) . 'Du kannst einzelne Reihen freischalten oder alle mit dem Gesamtpaket.</p>' . mxu_kauf_btn() ) . '</div>';
 		foreach ( $reihen as $k => $d ) {
 			$ok = mxu_zugang( $uid, $k ); $st = mxu_schritte( $k ); $x = mxu_pf_reihe( $uid, $k ); $fertig = count( $x['fertig'] );
 			$h .= '<div class="mxk-card mxu-reihe"><div><h3>' . wp_kses( $d['icon'], array() ) . ' ' . esc_html( $d['titel'] ) . '</h3><p>' . esc_html( $d['kurz'] ) . '</p><p class="mxk-small">' . count( $st ) . ' Schritte' . ( $ok && $x['start'] ? ' · ' . (int) $fertig . ' geschafft' : '' ) . '</p></div><a class="mxk-btn' . ( $ok ? '' : ' mxk-btn2' ) . '" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung', 'reihe' => $k ) ) ) . '">' . ( $ok ? ( $x['start'] ? 'Weiter' : 'Ansehen' ) : 'Vorschau' ) . '</a></div>';
@@ -242,10 +231,9 @@ function mxu_html( $uid ) {
 	$h .= '<div class="mxk-card"><h3>Dein Fortschritt</h3><p>' . (int) count( $checks ) . ' von ' . $need . ' Übungstagen' . ( $fer ? ' · geschafft' : '' ) . '</p>';
 	if ( ! $fer ) {
 		$h .= ( $heute ? '<p><b>&#10003; Heute notiert</b></p>' : mxu_form( 'mxu_check', 'Heute geübt', array( 'reihe' => $r, 'schritt' => $n ) ) );
-		if ( count( $checks ) >= $need ) { $h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxu_fertig"><input type="hidden" name="reihe" value="' . esc_attr( $r ) . '"><input type="hidden" name="schritt" value="' . (int) $n . '">' . wp_nonce_field( 'mxu_fertig', '_wpnonce', true, false ) . '<p class="mxk-small mxtr-lab">Dein Ergebnis in ein paar Sätzen (optional, nur für dich, du kannst es später mit deinem Buddy teilen)</p><textarea name="notiz" rows="3" maxlength="600"></textarea><p><button class="mxk-btn">Schritt abschließen</button></p></form>'; }
+		if ( count( $checks ) >= $need ) { $h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxu_fertig"><input type="hidden" name="reihe" value="' . esc_attr( $r ) . '"><input type="hidden" name="schritt" value="' . (int) $n . '">' . wp_nonce_field( 'mxu_fertig', '_wpnonce', true, false ) . '<p class="mxk-small mxtr-lab">Dein Ergebnis in ein paar Sätzen (optional, nur für dich)</p><textarea name="notiz" rows="3" maxlength="600"></textarea><p><button class="mxk-btn">Schritt abschließen</button></p></form>'; }
 	} else {
 		if ( '' !== $fer['notiz'] ) { $h .= '<p class="mxk-small">Dein Ergebnis: ' . esc_html( $fer['notiz'] ) . '</p>'; }
-		if ( function_exists( 'mxbd_partner' ) && 'aus' !== mxbd_modus() && mxbd_partner( $uid ) ) { $h .= mxu_form( 'mxu_teilen', 'Ergebnis mit meinem Buddy teilen', array( 'reihe' => $r, 'schritt' => $n ), 'mxk-btn mxk-btn2', 'Dein Ergebnis an deinen Buddy schicken?' ); }
 	}
 	$h .= '</div><p><a class="mxk-btn mxk-btn2" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung', 'reihe' => $r ) ) ) . '">Zur Übersicht der Reihe</a></p>';
 	return $h;
@@ -276,27 +264,6 @@ function mxu_stats( $uid ) {
 	return array( 'u_schritte' => $sch, 'u_reihen' => $rei );
 }
 
-// ---------------------------------------------------------------------------
-// Buddy-Kopplung: Gegenseitig sehen, was geuebt wird, und Reihen-Tausch bevorzugen
-// ---------------------------------------------------------------------------
-function mxu_fokus( $uid ) {
-	$z = (string) get_user_meta( $uid, 'mxu_zuletzt', true ); $reihen = mxu_reihen(); if ( ! isset( $reihen[ $z ] ) || ! mxu_zugang( $uid, $z ) ) { return null; }
-	$st = mxu_schritte( $z ); $x = mxu_pf_reihe( $uid, $z ); if ( ! $x['start'] || ! $st ) { return null; }
-	$n = mxu_aktueller_schritt( $x, $st ); if ( ! $n ) { return null; }
-	return array( 'reihe' => $z, 'reihe_titel' => $reihen[ $z ]['titel'], 'schritt' => $n, 'titel' => $st[ $n ]['titel'] );
-}
-add_filter( 'mxbd_score', function ( $d, $uid, $c ) {
-	$a = mxu_fokus( $uid ); $b = mxu_fokus( $c );
-	return ( $a && $b && $a['reihe'] !== $b['reihe'] ) ? $d - 0.5 : $d;
-}, 10, 3 );
-add_filter( 'mxbd_extra', function ( $h, $uid, $p ) {
-	$a = mxu_fokus( $uid ); $b = mxu_fokus( $p ); if ( ! $a && ! $b ) { return $h; }
-	$o = '<div class="mxk-card mxu-duo"><h3>Wo steht ihr gerade?</h3>';
-	$o .= '<p><b>Du:</b> ' . ( $a ? esc_html( $a['reihe_titel'] . ', Schritt ' . $a['schritt'] . ': ' . $a['titel'] ) : 'noch nichts gestartet' ) . '</p>';
-	$o .= '<p><b>' . esc_html( mxbd_anzeige( $p ) ) . ':</b> ' . ( $b ? esc_html( $b['reihe_titel'] . ', Schritt ' . $b['schritt'] . ': ' . $b['titel'] ) : 'noch nichts gestartet' ) . '</p>';
-	if ( $a && $b && $a['reihe'] !== $b['reihe'] ) { $o .= '<p class="mxk-small">Ihr übt verschiedene Dinge. Das ist perfekt zum Tauschen: Erzählt euch am Ende der Woche, was bei euch funktioniert hat. Mit „Ergebnis mit meinem Buddy teilen“ im Schritt schickst du deine Notiz direkt hierher.</p>'; }
-	return $h . $o . '</div>';
-}, 10, 3 );
 
 // ---------------------------------------------------------------------------
 // Admin

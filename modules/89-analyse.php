@@ -5,7 +5,18 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function mxan_ok() { return is_user_logged_in() && function_exists( 'mxw_claude' ); }
+function mxan_ok() { return is_user_logged_in() && function_exists( 'mxw_claude' ); } // die KI ist da (Freigaben ansehen und abwählen darf jede Person)
+// „Meine Analyse“ ansehen und schreiben lassen: gehört zum Mentor Portal (Paket oder ein Bereich außer Ruhepol).
+// Bis zur Freigabe (Option mxp_frei_analyse = 1 oder ab 27.11.2026) kommt wie bei den anderen Bereichen nur die Leitung hinein.
+function mxan_zugang( $uid = 0 ) {
+	$uid = (int) ( $uid ?: get_current_user_id() ); if ( $uid < 1 || ! function_exists( 'mxw_claude' ) ) { return false; }
+	if ( user_can( $uid, 'manage_options' ) ) { return true; }
+	if ( ! function_exists( 'mxp_hat_zugang' ) || ! function_exists( 'mxp_gesperrt_keys' ) ) { return false; }
+	if ( ! get_option( 'mxp_frei_analyse' ) && wp_date( 'Y-m-d' ) < '2026-11-27' ) { return false; }
+	if ( function_exists( 'mxp_hat_paket' ) && mxp_hat_paket( $uid ) ) { return true; }
+	foreach ( mxp_gesperrt_keys() as $k ) { if ( mxp_hat_zugang( $k, $uid ) ) { return true; } }
+	return false;
+}
 // Datenquellen, die die KI nutzen darf. Jede einzelne muss von der Person selbst angehakt werden (Einstellungen → KI-Analyse)
 function mxan_quellen() {
 	$a = current_user_can( 'manage_options' );
@@ -204,11 +215,11 @@ function mxan_erstellen( $uid ) {
 add_action( 'init', function () { if ( ! wp_next_scheduled( 'mxan_woche' ) ) { wp_schedule_event( time() + 6 * HOUR_IN_SECONDS, 'weekly', 'mxan_woche' ); } } );
 add_filter( 'cron_schedules', function ( $s ) { if ( ! isset( $s['weekly'] ) ) { $s['weekly'] = array( 'interval' => WEEK_IN_SECONDS, 'display' => 'Einmal pro Woche' ); } return $s; } );
 add_action( 'mxan_woche', function () {
-	foreach ( get_users( array( 'meta_key' => 'mxan_an', 'meta_value' => '1', 'fields' => 'ID' ) ) as $uid ) { $ei = mxan_einst( (int) $uid ); if ( ! empty( $ei['auto'] ) && $ei['q'] ) { $t = mxan_meta( (int) $uid, 'mxan_t' ); if ( empty( $t['ts'] ) || time() >= (int) $t['ts'] + 6 * DAY_IN_SECONDS ) { mxan_lauf( (int) $uid ); } } }
+	foreach ( get_users( array( 'meta_key' => 'mxan_an', 'meta_value' => '1', 'fields' => 'ID' ) ) as $uid ) { if ( ! mxan_zugang( (int) $uid ) ) { continue; } /* ohne Mentor Portal keine automatische Analyse */ $ei = mxan_einst( (int) $uid ); if ( ! empty( $ei['auto'] ) && $ei['q'] ) { $t = mxan_meta( (int) $uid, 'mxan_t' ); if ( empty( $t['ts'] ) || time() >= (int) $t['ts'] + 6 * DAY_IN_SECONDS ) { mxan_lauf( (int) $uid ); } } }
 } );
 
 add_action( 'admin_post_mxan_neu', function () {
-	if ( ! mxan_ok() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxan_neu' ); $uid = get_current_user_id();
+	if ( ! mxan_zugang() ) { wp_die( 'Kein Zugriff.' ); } check_admin_referer( 'mxan_neu' ); $uid = get_current_user_id();
 	$zurueck = isset( $_POST['zurueck'] ) ? esc_url_raw( wp_unslash( $_POST['zurueck'] ) ) : admin_url();
 	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true );
 	if ( $l && time() - $l < 4 * MINUTE_IN_SECONDS ) { wp_safe_redirect( add_query_arg( 'mxan', 'laeuft', $zurueck ) . '#mxan' ); exit; }
@@ -309,7 +320,7 @@ function mxan_text_html( $t ) {
 }
 // Karte fuer "Mein Fortschritt" und die Admin-Seite. $zurueck: Adresse, zu der nach dem Erstellen zurueckgekehrt wird
 function mxan_karte_html( $zurueck ) {
-	if ( ! mxan_ok() ) { return ''; } $uid = get_current_user_id(); $d = mxan_meta( $uid, 'mxan_t' ); $m = isset( $_GET['mxan'] ) ? sanitize_key( wp_unslash( $_GET['mxan'] ) ) : '';
+	if ( ! mxan_zugang() ) { return ''; } $uid = get_current_user_id(); $d = mxan_meta( $uid, 'mxan_t' ); $m = isset( $_GET['mxan'] ) ? sanitize_key( wp_unslash( $_GET['mxan'] ) ) : '';
 	$h = '<div class="mxk-card" id="mxan" style="border:2px solid #7c4dff"><h3>🧠 Meine Analyse</h3><p class="mxk-small" style="margin:0 0 8px">Nur für dich. Die KI liest nur die Daten, die du in den Einstellungen angehakt hast (seit du dabei bist, höchstens 120 Tage), und schreibt eine Auswertung. Es ist kein Chat. Es gibt sie einmal alle 7 Tage. Dafür werden die angehakten Daten an die KI (Claude) gesendet.</p>';
 	$ei = mxan_einst( $uid ); $su = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse' ) ) : '';
 	$l = (int) get_user_meta( $uid, 'mxan_laeuft', true ); $laeuft = $l && time() - $l < 4 * MINUTE_IN_SECONDS; $fe = (string) get_user_meta( $uid, 'mxan_fehler', true );

@@ -34,13 +34,13 @@ function mxht_vorsatz_heute( $uid ) {
 	return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND tag IN ($ph) LIMIT 1", array_merge( array( $uid ), $tage ) ) );
 }
 // Gruppen nach den Kacheln der Startseite. 'g' bleibt die alte Gruppe (gespeicherte Wahl, Abhaken, Durchlauf), 'gz' ist die Gruppe, in der der Punkt angezeigt wird.
-function mxht_gruppen() { return array( 'Logbuch' => '📓', 'Beobachter' => '🎭', 'Nachtlabor' => '🌌', 'Relax' => '🌬', 'Mentor Portal' => '🧭', '52 Wochen' => '📅', 'Austausch & Beiträge' => '💬', 'FLUX' => '🔮', 'Buddy' => '🤝', 'Zähler' => '🔢' ); }
+function mxht_gruppen() { return array( 'Logbuch' => '📓', 'Beobachter' => '🎭', 'Nachtlabor' => '🌌', 'Relax' => '🌬', 'Mentor Portal' => '🧭', '52 Wochen' => '📅', 'Austausch & Beiträge' => '💬', 'FLUX' => '🔮', 'Zähler' => '🔢' ); }
 function mxht_gz( $x ) {
 	if ( ! empty( $x['gz'] ) ) { return (string) $x['gz']; }
 	$sid = (string) ( $x['sid'] ?? '' ); $sl = (string) ( $x['sl'] ?? '' ); $g = (string) ( $x['g'] ?? '' );
 	$nach = array( 'Logbuch geführt' => 'Logbuch', 'Wie geht es dir gerade?' => 'Logbuch', 'Dankbar gewesen' => 'Zähler', 'Bewusst geworden' => 'Zähler', 'Reality Check gemacht' => 'Zähler', 'Geatmet oder meditiert' => 'Relax', 'Entspannungsübung gemacht' => 'Relax', 'Traum eingetragen' => 'Nachtlabor', 'Wochen-Journal geschrieben' => '52 Wochen', 'Beitrag geschrieben' => 'Austausch & Beiträge' );
 	if ( 0 === strpos( $sid, 'tr_' ) && isset( $nach[ $sl ] ) ) { return $nach[ $sl ]; }
-	$m = array( 'as_start' => 'Beobachter', 'as_wechsel' => 'Beobachter', 'as_trigger' => 'Beobachter', 'rl_wechsel' => 'Beobachter', 'g_wandel' => 'Mentor Portal', 'g_satz' => 'Mentor Portal', 'g_klartraum' => 'Mentor Portal', 'g_astral' => 'Mentor Portal', 'g_dissoziation' => 'Mentor Portal', 'wb_gefuehrt' => 'Relax', 'wb_woche' => '52 Wochen', 'wb_lesen' => 'Austausch & Beiträge', 'wb_flux' => 'FLUX', 'wb_buddy' => 'Buddy' );
+	$m = array( 'as_start' => 'Beobachter', 'as_wechsel' => 'Beobachter', 'as_trigger' => 'Beobachter', 'rl_wechsel' => 'Beobachter', 'g_wandel' => 'Mentor Portal', 'g_satz' => 'Mentor Portal', 'g_klartraum' => 'Mentor Portal', 'g_astral' => 'Mentor Portal', 'g_dissoziation' => 'Mentor Portal', 'wb_gefuehrt' => 'Relax', 'wb_woche' => '52 Wochen', 'wb_lesen' => 'Austausch & Beiträge', 'wb_flux' => 'FLUX' );
 	if ( isset( $m[ $sid ] ) ) { return $m[ $sid ]; }
 	if ( 0 === strpos( $sid, 'nl_' ) ) { return 'Nachtlabor'; } if ( 0 === strpos( $sid, 'dy_' ) ) { return 'Logbuch'; } if ( 0 === strpos( $sid, 'zk_' ) ) { return 'Zähler'; }
 	if ( in_array( $g, array( 'Wandel', 'Klartraum', 'Astralreisen', 'Spirituelle Dissoziation' ), true ) ) { return 'Mentor Portal'; }
@@ -58,7 +58,6 @@ function mxht_gz_url( $g ) {
 		case '52 Wochen': return $u( 'woche' );
 		case 'Austausch & Beiträge': return $u( 'lesen' );
 		case 'FLUX': return $u( 'flux' );
-		case 'Buddy': return $u( 'buddy' );
 		case 'Zähler': return $u( 'zaehler' );
 	}
 	return '';
@@ -151,8 +150,7 @@ function mxht_items_roh( $uid ) {
 		$o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_flux', 'sl' => 'Frage an FLUX stellen', 't' => 'Frage an FLUX gestellt', 'ok' => function_exists( 'mxcb_fq_eigene' ) && function_exists( 'mxcb_fq_woche' ) && ! empty( array_filter( mxcb_fq_eigene( $uid, 5 ), function ( $q ) { return get_post_meta( $q->ID, 'mxcb_fq_woche', true ) === mxcb_fq_woche(); } ) ), 'u' => mxco_url( array( 'ansicht' => 'flux' ) ), 'k' => '', 'aus' => 1 );
 		$o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_lesen', 'sl' => 'Im Austausch lesen oder antworten', 't' => 'Im Austausch gelesen', 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'lesen' ) ), 'k' => '', 'aus' => 1 );
 		$o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_woche', 'sl' => '52-Wochen-Programm: Wochenaufgabe, Journaleintrag gemacht', 't' => 'Wochenaufgabe: Journaleintrag gemacht', 'ok' => function_exists( 'mxco_t' ) && (int) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $heute ) ) > 0, 'u' => mxco_url( array( 'ansicht' => 'woche' ) ), 'k' => '', 'aus' => 1 );
-		if ( function_exists( 'mxbd_t' ) && function_exists( 'mxbd_modus' ) && 'aus' !== mxbd_modus() && get_user_meta( $uid, 'mxbd_partner', true ) ) { $o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_buddy', 'sl' => 'Mit dem Buddy schreiben', 't' => 'Mit dem Buddy geschrieben', 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'buddy' ) ), 'k' => '', 'aus' => 1 ); }
-		if ( function_exists( 'mxan_ok' ) && mxan_ok() ) { $o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_analyse', 'sl' => 'Meine Analyse ansehen', 't' => 'Meine Analyse angesehen', 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'bereich', 'k' => 'analyse' ) ), 'k' => '', 'aus' => 1 ); }
+		if ( function_exists( 'mxan_zugang' ) && mxan_zugang( (int) $uid ) ) { $o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_analyse', 'sl' => 'Meine Analyse ansehen', 't' => 'Meine Analyse angesehen', 'ok' => false, 'u' => mxco_url( array( 'ansicht' => 'analyse' ) ), 'k' => '', 'aus' => 1 ); }
 		if ( function_exists( 'mxp_url' ) && function_exists( 'mxp_hat_zugang' ) && mxp_hat_zugang( 'wissen', (int) $uid ) ) { $o[] = array( 'g' => 'Weitere Bereiche', 'sid' => 'wb_wissen', 'sl' => 'AI-Mind (Wissens-KI) fragen', 't' => 'AI-Mind gefragt', 'ok' => false, 'u' => mxp_url( 'wissen' ), 'k' => '', 'aus' => 1 ); }
 	}
 	// Neue Punkte und Anzeige-Gruppen (Kacheln der Startseite)
