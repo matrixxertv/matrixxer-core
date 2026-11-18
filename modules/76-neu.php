@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-18' => array(
+			array( 'neu', '<b>Schnell einrichten, Bereich für Bereich</b>: Die Einrichtung führt dich jetzt durch Logbuch, Selbsterkenntnis, Matrix &amp; Realität, Nachtlabor, Relax und Mails. Wenn du sie wiederholst, siehst du deine aktuellen Einstellungen schon ausgewählt.' ),
 			array( 'neu', '<b>Tragender Satz mit Dauer</b>: Übernimmst du einen Glaubenssatz als tragenden Satz, wählst du jetzt, wie lange er bleibt (1, 3, 7 oder 14 Tage). Unter Konto &amp; Einstellungen, Mein Tag, änderst oder beendest du ihn.' ),
 			array( 'neu', '<b>Konto direkt in der App</b>: Unter Konto &amp; Einstellungen änderst du E-Mail, Passwort und Adressen jetzt direkt in der Karte „Name &amp; Zugang“. Dort siehst du auch deine Bestellungen, Kurse und Zugänge.' ),
 			array( 'neu', '<b>Check-in einmal am Tag</b>: Dein Check-in ist jetzt eine einzige Liste mit allem aus Morgen, Tag und Abend, ohne Reiter.' ),
