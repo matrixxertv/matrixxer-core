@@ -298,7 +298,19 @@ function mxnl_intentionen_liste( $alle ) {
 		. '.mxnl-ir .ic{grid-row:1/span 2;text-align:center;font-weight:800;color:#8a7fb5}.mxnl-ir .ic.ok{color:#1a9d5a}.mxnl-ir .kopf{font-size:14px;color:#2a1670}.mxnl-ir .res{font-size:13px;color:#5a567a;text-align:right}'
 		. '.mxnl-ir .txt{grid-column:2;font-size:15px;line-height:1.35;color:#14112b;word-break:break-word}.mxnl-ir form{grid-column:3;grid-row:2;margin:0;justify-self:end}'
 		. '.mxnl-ir form button{width:28px;height:28px;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;color:#8a7fb5!important;font-size:18px;line-height:1;box-shadow:none!important;cursor:pointer}</style>';
-	return $css . '<div class="mxnl-iwrap"><h4>Alle Intentionen</h4><select class="mxnl-ifs" aria-label="Intentionen nach Art auswählen">' . $opt . '</select><div class="mxnl-il">' . $zeilen . '</div><p class="mxk-small" style="margin:0 0 10px">&#10003; geklappt · &#8211; diesmal nicht · &#9711; noch offen</p></div>';
+	return $css . '<div class="mxnl-iwrap"><h4>Alle Intentionen <small style="font-weight:400">· unabhängig vom Zeitraum</small></h4><select class="mxnl-ifs" aria-label="Intentionen nach Art auswählen">' . $opt . '</select><div class="mxnl-il">' . $zeilen . '</div><p class="mxk-small" style="margin:0 0 10px">&#10003; geklappt · &#8211; diesmal nicht · &#9711; noch offen</p></div>';
+}
+// Kurze, einheitliche Namen der Traumarten für Auswertungen (ohne Klammerzusätze)
+function mxnl_art_kurz( $k, $nm ) {
+	$m = array( 'praeluzid' => 'Präluzider Traum', 'astral' => 'Astralreise', 'hypno' => 'Hypnagoger Zustand', 'nichts' => 'Nichts erinnert' );
+	return $m[ $k ] ?? (string) $nm;
+}
+// Kurzer Name einer abgehakten Übung: Kernschritte mit festem Kurznamen, sonst der Anfang der Beschreibung
+function mxnl_uebung_name( $k, $l ) {
+	$kn = function_exists( 'mxnn_plan_kurz' ) ? mxnn_plan_kurz() : array();
+	if ( isset( $kn[ $k ] ) ) { return $kn[ $k ][0] . ' ' . $kn[ $k ][1]; }
+	$t = preg_split( '/[:(,]/u', (string) $l ); $t = trim( (string) $t[0] );
+	return function_exists( 'mb_strimwidth' ) ? mb_strimwidth( $t, 0, 36, '…' ) : $t;
 }
 // Auswertung im selben Aufbau wie bei den Aspekten: Zeitraum wählbar (Woche, Monat, Jahr, Gesamt), farbige Bereiche, Sätze statt Tabellen
 function mxnl_aus_html( $uid, $p = 'w', $o = 0, $huelle = true ) {
@@ -309,8 +321,9 @@ function mxnl_aus_html( $uid, $p = 'w', $o = 0, $huelle = true ) {
 	$tage_er = function ( $v, $b ) use ( $wpdb, $uid, $T ) { return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT tag) FROM $T WHERE user_id=%d AND tag>=%s AND tag<=%s AND art<>'nichts'", $uid, $v, $b ) ); };
 	$n1 = $tage_er( $von, $bis ); $n0 = $pv ? $tage_er( $pv[0], $pv[1] ) : 0;
 	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT tag, art, klarheit, text FROM $T WHERE user_id=%d AND tag>=%s AND tag<=%s LIMIT 2000", $uid, $von, $bis ) );
-	$first = 'g' === $p ? (string) $wpdb->get_var( $wpdb->prepare( "SELECT MIN(tag) FROM $T WHERE user_id=%d", $uid ) ) : $von;
-	$bis_t = min( $bis, $heute ); $tn = $first && $bis_t >= $first ? (int) floor( ( strtotime( $bis_t . ' 12:00:00 UTC' ) - strtotime( $first . ' 12:00:00 UTC' ) ) / DAY_IN_SECONDS ) + 1 : 0;
+	// Gerechnet wird immer ab dem ersten Eintrag (nicht ab Zeitraumanfang), sonst wirken neue Nutzer mit lauter „nicht erinnert“
+	$first = (string) $wpdb->get_var( $wpdb->prepare( "SELECT MIN(tag) FROM $T WHERE user_id=%d", $uid ) ); $ab = '' !== $first ? max( $von, $first ) : '';
+	$bis_t = min( $bis, $heute ); $tn = $ab && $bis_t >= $ab ? (int) floor( ( strtotime( $bis_t . ' 12:00:00 UTC' ) - strtotime( $ab . ' 12:00:00 UTC' ) ) / DAY_IN_SECONDS ) + 1 : 0;
 	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxbo-sec ' . $cls . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
 	$css = '<style>.mxbo-sec{border-radius:20px;margin:0 0 16px;overflow:hidden;border:2px solid var(--c2)}.mxbo-sec .sh{padding:13px 16px;font-size:17px;font-weight:700;color:#fff;background:var(--c1)}.mxbo-sec .sb{padding:14px 14px 4px;background:var(--c3)}.mxbo-sec.s-heute{--c1:#6b46e5;--c2:#cfc3f5;--c3:#f3efff}.mxbo-sec.s-neu{--c1:#2f6fe4;--c2:#b9d0f7;--c3:#eef4ff}.mxbo-sec.s-trg{--c1:#d97706;--c2:#f5d199;--c3:#fff6e8}.mxbo-sec.s-int{--c1:#3b2a9a;--c2:#c5bdf0;--c3:#efecfb}.mxbo-sec.s-int .mxtr-aus{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;margin:0 0 10px!important}.mxbo-sec.s-int .mxtr-aus h3{font-size:16px;margin:0 0 6px}.mxbo-sec.s-int h4{margin:12px 0 6px;font-size:16px}.mxbo-sec.s-zei{--c1:#0f8a7a;--c2:#9fd8cd;--c3:#e8f6f3}.mxnl-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.mxnl-kp div{background:#fff;border:1px solid var(--c2);border-radius:14px;padding:12px 6px;text-align:center}.mxnl-kp b{display:block;font-size:28px;line-height:1.1;color:var(--c1)}.mxnl-kp small{font-size:13px;color:#5a567a}.mxnl-s{margin:0 0 12px;font-size:16px;line-height:1.5;color:#14112b}'
 		. '.mxnl-ap{display:flex;gap:6px;margin:0 0 8px}.mxnl-ap button{flex:1;width:auto;border:1px solid #cfc3f5!important;background:#fff!important;color:#2a1670!important;border-radius:999px;padding:9px 6px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:none!important;min-height:0}.mxnl-ap button.on{background:#7c4dff!important;border-color:#7c4dff!important;color:#fff!important}'
@@ -318,14 +331,15 @@ function mxnl_aus_html( $uid, $p = 'w', $o = 0, $huelle = true ) {
 	$sw = '<div class="mxnl-ap">'; foreach ( array( 'w' => 'Woche', 'm' => 'Monat', 'j' => 'Jahr', 'g' => 'Gesamt' ) as $k => $t ) { $sw .= '<button type="button" data-nap="' . $k . '" data-o="0"' . ( $k === $p ? ' class="on"' : '' ) . '>' . $t . '</button>'; } $sw .= '</div>';
 	if ( 'g' !== $p ) { $sw .= '<div class="mxnl-an"><button type="button" data-nap="' . $p . '" data-o="' . ( $o + 1 ) . '" aria-label="Früher">‹</button><b>' . esc_html( $lab ) . '</b><button type="button" data-nap="' . $p . '" data-o="' . max( 0, $o - 1 ) . '"' . ( 0 === $o ? ' disabled' : '' ) . ' aria-label="Später">›</button></div>'; }
 	// 1) Überblick
-	$nein = max( 0, $tn - $n1 ); $qt = $tn ? (int) round( 100 * $n1 / $tn ) : 0;
-	$ue = '<div class="mxnl-kp"><div><b>' . $n1 . '</b><small>Tage erinnert</small></div><div><b>' . $nein . '</b><small>Tage nicht erinnert</small></div><div><b>' . $qt . ' %</b><small>Erinnerungsquote</small></div></div>';
+	$nein = max( 0, $tn - $n1 ); $qt = $tn ? (int) round( 100 * $n1 / $tn ) : null;
+	$ue = '<div class="mxnl-kp"><div><b>' . $n1 . '</b><small>Tage erinnert</small></div><div><b>' . ( $tn ? $nein : '–' ) . '</b><small>Tage nicht erinnert</small></div><div><b>' . ( null !== $qt ? $qt . ' %' : '–' ) . '</b><small>Erinnerungsquote</small></div></div>'
+		. '<p class="mxk-small" style="margin:0 0 10px">' . ( $tn ? 'Erinnerungsquote: erinnerte Tage von allen Tagen seit deinem ersten Eintrag.' : 'Für diesen Zeitraum gibt es noch keine Einträge.' ) . '</p>';
 	$out = $css . $sw . $sec( 's-neu', '📊 Traumerinnerung', $ue );
 	// 2) Träume
 	// Alle Arten aus dem Traumjournal werden gezeigt, auch mit 0 (so sieht man, was man schon erreicht hat und was noch fehlt)
-	$za = array(); foreach ( $arten as $k => $nm ) { $za[ 'nichts' === $k ? 'Nicht erinnert' : $nm ] = 0; }
-	$ks = 0; $kn = 0; foreach ( $rows as $r ) { if ( 'nichts' === $r->art ) { continue; } $nm = $arten[ $r->art ] ?? $r->art; $za[ $nm ] = ( $za[ $nm ] ?? 0 ) + 1; if ( (int) $r->klarheit > 0 ) { $ks += (int) $r->klarheit; $kn++; } }
-	$za['Nicht erinnert'] = $nein; arsort( $za ); $tr = ( function_exists( 'mxbo_balken' ) ? mxbo_balken( $za ) : '' );
+	$za = array(); foreach ( $arten as $k => $nm ) { if ( 'nichts' !== $k ) { $za[ mxnl_art_kurz( $k, $nm ) ] = 0; } }
+	$ks = 0; $kn = 0; foreach ( $rows as $r ) { if ( 'nichts' === $r->art ) { continue; } $nm = mxnl_art_kurz( (string) $r->art, $arten[ $r->art ] ?? $r->art ); $za[ $nm ] = ( $za[ $nm ] ?? 0 ) + 1; if ( (int) $r->klarheit > 0 ) { $ks += (int) $r->klarheit; $kn++; } }
+	$za['Nichts erinnert (Tage)'] = $tn ? $nein : 0; arsort( $za ); $tr = '<p class="mxk-small" style="margin:0 0 8px">Gezählt werden Träume, an einem Tag können es mehrere sein. „Nichts erinnert“ zählt Tage.</p>' . ( function_exists( 'mxbo_balken' ) ? mxbo_balken( $za ) : '' );
 	if ( $kn ) { $tr .= '<p class="mxnl-s" style="margin-top:10px">Die Erinnerung war im Schnitt <b>' . number_format_i18n( $ks / $kn, 1 ) . ' von 5</b> klar.</p>'; }
 	$out .= $sec( 's-heute', '✍️ Arten von Träumen', $tr );
 	// 3) Intentionen
@@ -333,7 +347,7 @@ function mxnl_aus_html( $uid, $p = 'w', $o = 0, $huelle = true ) {
 	$vn = count( $vf ); $ok = 0; $mit = 0; $byart = array(); $vt = function_exists( 'mxtr_vtypen' ) ? mxtr_vtypen() : array();
 	foreach ( $vf as $v ) { if ( null !== $v->erfolg ) { $mit++; if ( $v->erfolg ) { $ok++; } $k = $vt[ $v->art ] ?? $v->art; $byart[ $k ] = $byart[ $k ] ?? array( 0, 0 ); $byart[ $k ][1]++; if ( $v->erfolg ) { $byart[ $k ][0]++; } } }
 	$in = ''; $sa = array(); foreach ( $vf as $v ) { $k = $vt[ $v->art ] ?? $v->art; $sa[ $k ] = ( $sa[ $k ] ?? 0 ) + 1; } arsort( $sa );
-	$in .= '<div class="mxnl-kp"><div><b>' . $vn . '</b><small>' . ( 1 === $vn ? 'Intention gesetzt' : 'Intentionen gesetzt' ) . '</small></div><div><b>' . $ok . '</b><small>geklappt</small></div><div><b>' . ( $mit ? (int) round( 100 * $ok / $mit ) : 0 ) . ' %</b><small>Trefferquote</small></div></div>';
+	$in .= '<div class="mxnl-kp"><div><b>' . $vn . '</b><small>' . ( 1 === $vn ? 'Intention gesetzt' : 'Intentionen gesetzt' ) . '</small></div><div><b>' . ( $mit ? $ok : '–' ) . '</b><small>geklappt</small></div><div><b>' . ( $mit ? (int) round( 100 * $ok / $mit ) . ' %' : '–' ) . '</b><small>Trefferquote</small></div></div>' . ( $vn && ! $mit ? '<p class="mxk-small" style="margin:0 0 10px">Noch kein Ergebnis eingetragen, die Intentionen sind offen.</p>' : '' );
 	if ( $vn ) {
 		if ( function_exists( 'mxbo_balken' ) ) { $in .= '<p class="mxnl-s"><b>Arten der Intention</b></p>' . mxbo_balken( $sa ); }
 		if ( $byart ) { uasort( $byart, function ( $a, $b ) { return array( $b[0] / $b[1], $b[1] ) <=> array( $a[0] / $a[1], $a[1] ); } ); $kb = key( $byart ); $in .= '<p class="mxnl-s">🏆 Am besten geklappt: <b>' . esc_html( $kb ) . '</b> (' . (int) $byart[ $kb ][0] . ' von ' . (int) $byart[ $kb ][1] . ')</p>'; }
@@ -341,8 +355,8 @@ function mxnl_aus_html( $uid, $p = 'w', $o = 0, $huelle = true ) {
 	$in .= mxnl_intentionen_liste( $vall ); // alle je gesetzten Intentionen, unabhängig vom Zeitraum
 	$out .= $sec( 's-int', '🌙 Deine Intentionen', $in );
 	// 4) Traumzeichen, Reality Checks, Austritte für Astralreisen
-	$zeilen = array(); $zc = function ( $slug ) use ( $wpdb, $uid, $von, $bis ) { if ( ! function_exists( 'mxz_t' ) ) { return 0; } return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler=%s AND art='a' AND wert>0 AND tag>=%s AND tag<=%s", $uid, $slug, $von, $bis ) ); };
-	$rc = $zc( 'reality' ); $au = $zc( 'austritte' ); foreach ( $rows as $r ) { if ( 'astral' === $r->art ) { $au++; } }
+	$zeilen = array(); $zc = function ( $slug ) use ( $wpdb, $uid, $von, $bis ) { if ( ! function_exists( 'mxz_t' ) ) { return 0; } return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(wert),0) FROM ' . mxz_t() . " WHERE user_id=%d AND zaehler=%s AND art='a' AND wert>0 AND tag>=%s AND tag<=%s", $uid, $slug, $von, $bis ) ); };
+	$rc = $zc( 'reality' ); $au = $zc( 'austritte' ); // Astralreisen und Austrittsversuche stehen als eigene Traumarten oben, hier nichts doppelt
 	// Träume, in denen Traumzeichen vorkamen: als "Traum mit Traumzeichen" eingetragen oder ein eigenes Traumzeichen steht im Text (0, wenn keiner)
 	$zt = 0; $zliste = (array) mxnl_zeichen();
 	foreach ( $rows as $r ) {
@@ -353,10 +367,21 @@ function mxnl_aus_html( $uid, $p = 'w', $o = 0, $huelle = true ) {
 	$zz = '<div class="mxnl-kp"><div><b>' . $zt . '</b><small>Träume mit Traumzeichen</small></div><div><b>' . $rc . '</b><small>Reality Checks</small></div><div><b>' . $au . '</b><small>Austritte</small></div></div>';
 	$zn = array(); foreach ( (array) mxnl_zeichen() as $x ) { $c = 0; foreach ( $rows as $r ) { if ( '' !== $x['n'] && false !== mb_stripos( (string) $r->text, $x['n'] ) ) { $c++; } } if ( $c ) { $zn[ $x['n'] ] = $c; } }
 	if ( $zn ) { arsort( $zn ); $zz .= '<p class="mxnl-s">🗝 In deinen Träumen kamen vor:</p>' . ( function_exists( 'mxbo_balken' ) ? mxbo_balken( $zn ) : '' ); }
-	$out .= $sec( 's-zei', '🗝 Traumzeichen, Reality Checks, Austritte für Astralreisen', $zz );
-	// 5) Entspannen
-	$em = get_user_meta( $uid, 'mxnl_ent', true ); $en = 0; if ( is_array( $em ) ) { foreach ( $em as $d => $c ) { if ( $d >= $von && $d <= $bis && $c ) { $en++; } } }
-	$out .= $sec( 's-trg', '🌀 Dein Training', '<p class="mxnl-s">Du hast an <b>' . $en . ( 1 === $en ? ' Tag' : ' Tagen' ) . '</b> entspannt oder geübt.</p>' );
+	$out .= $sec( 's-zei', '🗝 Traumzeichen, Reality Checks und Austritte', $zz );
+	// 5) Übungen: abgehakte Schritte im Nachtlabor (Kernschritte, Klartraum-Unterricht) und Hypnose
+	$lab = (array) mxnl_plan(); if ( function_exists( 'mxkl_tag_alle' ) ) { $lab = (array) mxkl_tag_alle() + $lab; }
+	$ub = array(); $ut = array();
+	foreach ( (array) mxnl_ticks( $uid ) as $d => $l ) {
+		if ( $d < $von || $d > $bis ) { continue; }
+		foreach ( (array) $l as $k ) { if ( ! isset( $lab[ $k ] ) ) { continue; } $nm = mxnl_uebung_name( (string) $k, (string) $lab[ $k ] ); $ub[ $nm ] = ( $ub[ $nm ] ?? 0 ) + 1; $ut[ $d ] = 1; }
+	}
+	$em = get_user_meta( $uid, 'mxnl_ent', true ); $hy = 0; if ( is_array( $em ) ) { foreach ( $em as $d => $c ) { if ( $d >= $von && $d <= $bis && $c ) { $hy++; $ut[ $d ] = 1; } } }
+	if ( $hy ) { $ub['🌀 Hypnose und geführte Meditation'] = $hy; }
+	$un = array_sum( $ub ); $utn = count( $ut ); arsort( $ub );
+	$ue2 = '<div class="mxnl-kp"><div><b>' . $utn . '</b><small>' . ( 1 === $utn ? 'Tag geübt' : 'Tage geübt' ) . '</small></div><div><b>' . $un . '</b><small>Übungen abgehakt</small></div><div><b>' . $hy . '</b><small>' . ( 1 === $hy ? 'Tag Hypnose' : 'Tage Hypnose' ) . '</small></div></div>';
+	$ue2 .= $un ? ( function_exists( 'mxbo_balken' ) ? mxbo_balken( array_slice( $ub, 0, 8, true ) ) : '' ) : '<p class="mxnl-s">In diesem Zeitraum hast du noch keine Übung abgehakt.</p>';
+	if ( $von < gmdate( 'Y-m-d', time() - 150 * DAY_IN_SECONDS ) ) { $ue2 .= '<p class="mxk-small" style="margin:6px 0 10px">Abgehakte Übungen werden für die letzten 150 Tage gespeichert.</p>'; }
+	$out .= $sec( 's-trg', '🧘 Deine Übungen', $ue2 );
 	return $huelle ? '<div id="mxnl-aus-in" class="mxbo">' . $out . '</div>' : $out;
 }
 add_action( 'wp_ajax_mxnl_aus', function () {

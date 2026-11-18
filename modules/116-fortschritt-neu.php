@@ -109,6 +109,17 @@ function mxfn_nacht_tage( $uid ) {
 }
 // Nächte mit Eintrag, Nächte mit Erinnerung und Träume in einem Zeitraum
 function mxfn_nacht_zr( $tg, $v, $b ) { $n = 0; $e = 0; $t = 0; foreach ( $tg as $d => $x ) { if ( $d >= $v && $d <= $b ) { $n++; if ( $x[0] ) { $e++; } $t += $x[0]; } } return array( $n, $e, $t ); }
+// Erinnerungsquote wie im Nachtlabor: erinnerte Tage von allen Tagen seit dem ersten Eintrag (im Zeitraum), null ohne Tage
+function mxfn_nacht_erst( $uid ) {
+	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	global $wpdb; return $c[ $uid ] = function_exists( 'mxtr_t' ) ? (string) $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(tag) FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d', $uid ) ) : '';
+}
+function mxfn_nacht_q( $uid, $tg, $v, $b ) {
+	$erst = mxfn_nacht_erst( $uid ); if ( $tg ) { $m = min( array_keys( $tg ) ); if ( '' === $erst || $m < $erst ) { $erst = $m; } } if ( '' === $erst ) { return null; } $ab = max( $v, $erst ); if ( $ab > $b ) { return null; }
+	$tage = (int) floor( ( strtotime( $b . ' 12:00:00 UTC' ) - strtotime( $ab . ' 12:00:00 UTC' ) ) / DAY_IN_SECONDS ) + 1; $e = 0;
+	foreach ( $tg as $d => $x ) { if ( $d >= $ab && $d <= $b && $x[0] ) { $e++; } }
+	return (int) round( 100 * $e / max( 1, $tage ) );
+}
 // Stimmung, Energie und Schlaf je Tag (letzte 90 Tage), aus Logbuch und Check-in
 function mxfn_lb_tage( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
@@ -241,7 +252,8 @@ function mxfn_kenn( $uid ) {
 	if ( isset( $ks['nacht'] ) ) {
 		$nt = mxfn_nacht_tage( $uid ); $m1 = mxfn_nacht_zr( $nt, $v30, $h ); $m0 = mxfn_nacht_zr( $nt, $v60, $b60 ); $hat = (bool) $nt;
 		if ( ! $hat && function_exists( 'mxnn_weg' ) ) { $w = (array) mxnn_weg( $uid ); $hat = (int) ( $w['z']['er'] ?? 0 ) > 0; }
-		$o['nacht'] = $m1[0] ? array( (int) round( 100 * $m1[1] / $m1[0] ) . ' %', 'Nächte erinnert', $m0[0] ? $ri( $m1[1] / $m1[0], $m0[1] / $m0[0] ) : '', $hat ) : array( '0', 'Träume · 30 Tage', $m0[2] ? 'dn' : '', $hat );
+		$q1 = mxfn_nacht_q( $uid, $nt, $v30, $h ); $q0 = mxfn_nacht_q( $uid, $nt, $v60, $b60 ); // dieselbe Erinnerungsquote wie im Detail
+		$o['nacht'] = null !== $q1 ? array( $q1 . ' %', 'Erinnerungsquote', null !== $q0 ? $ri( $q1, $q0 ) : '', $hat ) : array( '0', 'Träume · 30 Tage', $m0[2] ? 'dn' : '', $hat );
 	}
 	if ( isset( $ks['relax'] ) ) {
 		$bl = function_exists( 'mxat_bolt' ) ? (array) mxat_bolt( $uid ) : array(); $bt = array(); foreach ( $bl as $x ) { if ( is_array( $x ) && isset( $x['v'], $x['ts'] ) ) { $bt[ (int) $x['ts'] ] = (int) $x['v']; } } ksort( $bt ); $t = $tage( 'relax' );
@@ -609,9 +621,18 @@ function mxfn_k_selbst( $uid ) {
 }
 
 // Matrix & Realität: Verlauf pro Monat, nach Art, deine Muster (wann es dir auffällt, worum es geht)
+// Letzte 7 Tage in Matrix & Realität: eine Spalte je Art, ausgeschrieben (am Handy gibt es kein Darüberfahren mit der Maus)
+function mxfn_matrix_7( $li, $heute ) {
+	$spalten = array( 't' => '✨ Traum&shy;zeichen', 's' => '🔀 Reality Switch', 'r' => '🧩 Realitäts&shy;bruch', 'b' => '⏳ Bewusst&shy;seins&shy;bruch' ); $z = array();
+	for ( $i = 0; $i < 7; $i++ ) { $z[ mxfn_plus( $heute, -$i ) ] = array( 't' => 0, 's' => 0, 'r' => 0, 'b' => 0 ); }
+	foreach ( (array) $li as $x ) { $d = wp_date( 'Y-m-d', (int) ( $x['ts'] ?? 0 ) ); $a = (string) ( $x['a'] ?? '' ); if ( isset( $z[ $d ][ $a ] ) ) { $z[ $d ][ $a ]++; } }
+	$h = '<table class="mxbo-tab"><tr><th>Tag</th>'; foreach ( $spalten as $t ) { $h .= '<th>' . $t . '</th>'; } $h .= '</tr>'; $i = 0;
+	foreach ( $z as $d => $w ) { $h .= '<tr><td>' . esc_html( 0 === $i++ ? 'Heute' : mxfn_wtag( $d ) . ' ' . mxfn_datum( $d ) ) . '</td>'; foreach ( $w as $n ) { $h .= '<td>' . ( $n ? '<b>' . (int) $n . '</b>' : '·' ) . '</td>'; } $h .= '</tr>'; }
+	return ( function_exists( 'mxbo_css' ) ? mxbo_css() : '' ) . '<div class="mxbo mxfn-alt mxfn-aus">' . $h . '</table></div>';
+}
 function mxfn_k_matrix( $uid ) {
 	if ( ! function_exists( 'mxbn_rs_ueb' ) ) { return mxfn_leer( 'Matrix & Realität ist gerade nicht verfügbar.' ); }
-	$r = (array) mxbn_rs_ueb( $uid ); $n = (array) ( $r['n'] ?? array() ); $nm = array( 's' => array( '🔀', 'Reality Switch' ), 'r' => array( '🧩', 'Realitätsbruch' ), 'b' => array( '⏳', 'Bewusstseinsbruch' ), 't' => array( '🌙', 'Traumzeichen im Alltag' ) );
+	$r = (array) mxbn_rs_ueb( $uid, 5000 ); $n = (array) ( $r['n'] ?? array() ); $nm = array( 's' => array( '🔀', 'Reality Switch' ), 'r' => array( '🧩', 'Realitätsbruch' ), 'b' => array( '⏳', 'Bewusstseinsbruch' ), 't' => array( '✨', 'Traumzeichen im Alltag' ) );
 	if ( function_exists( 'mxbn_rs_arten' ) ) { foreach ( mxbn_rs_arten() as $a ) { if ( isset( $nm[ $a['k'] ] ) ) { $nm[ $a['k'] ][1] = (string) $a['n']; } } }
 	$art = array(); $tot = 0; foreach ( $nm as $k => $x ) { $v = (int) ( $n[ $k ] ?? 0 ); $tot += $v; $art[ $x[0] . ' ' . $x[1] ] = $v; }
 	if ( ! $tot ) { return mxfn_leer( 'Halte in Matrix & Realität fest, wenn etwas plötzlich anders ist. Dann erkennst du hier deine Muster.' ); }
@@ -626,11 +647,11 @@ function mxfn_k_matrix( $uid ) {
 	arsort( $zeit ); $zt = array_filter( $zeit ); $oft = $zt ? strtolower( (string) array_key_first( $zt ) ) : '';
 	$satz = 'In den letzten 30 Tagen hast du ' . $n30 . ( 1 === $n30 ? ' Eintrag' : ' Einträge' ) . ' gemacht, ' . mxfn_gegen( $n30, $v30 ) . '.' . ( '' !== $oft && count( $li ) >= 4 ? ' Am häufigsten fällt es dir ' . $oft . ' auf.' : '' );
 	$z = array( array( '🌐', $n30, 'Einträge in 30 Tagen', mxfn_pfeil( $n30, $v30 ) ), array( '∑', mxfn_zahl( $tot ), 'Insgesamt' ) );
-	$u = mxfn_s( 'Verlauf pro Monat', mxfn_saeulen( array_values( $mo ) ), 'Alle Einträge der letzten 6 Monate.' ) . mxfn_s( 'Nach Art', mxfn_balken( array_filter( $art ) ) );
-	$zus = $zt ? mxfn_s( 'Wann es dir auffällt', mxfn_balken( $zt ) ) : '';
-	if ( $wor ) { arsort( $wor ); $zus .= mxfn_s( 'Worum es am häufigsten ging', mxfn_balken( array_slice( $wor, 0, 5, true ) ) ); }
-	$l = array(); foreach ( array_slice( $li, 0, 4 ) as $x ) { $tx = trim( (string) ( '' !== (string) $x['t'] ? $x['t'] : $x['w'] ) ); $l[] = '<small>' . esc_html( $x['d'] . ' · ' . ( $nm[ $x['a'] ][1] ?? '' ) ) . '</small> ' . esc_html( function_exists( 'mb_strimwidth' ) ? mb_strimwidth( $tx, 0, 140, ' …' ) : $tx ); }
-	$det = mxfn_s( 'Deine letzten Einträge', '<div class="mxfn-glas">' . mxfn_liste( $l ) . '</div>' ) . mxfn_s( 'Reality Switch im Detail', mxfn_bo_aus( $uid, 's' ), 'Letzte 7 Tage und worum es ging.' );
+	$u = mxfn_s( 'Verlauf pro Monat', mxfn_saeulen( array_values( $mo ) ), 'Alle vier Arten zusammen, letzte 6 Monate.' ) . mxfn_s( 'Nach Art (insgesamt)', mxfn_balken( array_filter( $art ) ) );
+	$zus = $zt ? mxfn_s( 'Wann es dir auffällt (insgesamt)', mxfn_balken( $zt ) ) : '';
+	if ( $wor ) { arsort( $wor ); $zus .= mxfn_s( 'Worum es am häufigsten ging (insgesamt)', mxfn_balken( array_slice( $wor, 0, 6, true ) ) ); }
+	$l = array(); foreach ( array_slice( $li, 0, 5 ) as $x ) { $tx = trim( (string) ( '' !== (string) $x['t'] ? $x['t'] : $x['w'] ) ); $l[] = '<small>' . esc_html( $x['d'] . ' · ' . ( $nm[ $x['a'] ][1] ?? '' ) ) . '</small> ' . esc_html( function_exists( 'mb_strimwidth' ) ? mb_strimwidth( $tx, 0, 140, ' …' ) : $tx ); }
+	$det = mxfn_s( 'Deine letzten Einträge', '<div class="mxfn-glas">' . mxfn_liste( $l ) . '</div>' ) . mxfn_s( 'Letzte 7 Tage', mxfn_matrix_7( $li, $heute ), 'Alle vier Arten, Tag für Tag.' );
 	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
 }
 
@@ -643,9 +664,9 @@ function mxfn_k_nacht( $uid ) {
 	}
 	$w = (array) mxnn_weg( $uid ); $zw = (array) ( $w['z'] ?? array() ); $tg = mxfn_nacht_tage( $uid );
 	if ( ! (int) ( $zw['er'] ?? 0 ) ) { return mxfn_leer( 'Hier erscheint deine Auswertung ab deinem ersten Traum: deine Traumkurve, was bei dir wirkt und dein Verlauf.' ); }
-	$m1 = mxfn_nacht_zr( $tg, mxfn_plus( $heute, -29 ), $heute ); $m0 = mxfn_nacht_zr( $tg, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ); $q1 = $m1[0] ? (int) round( 100 * $m1[1] / $m1[0] ) : null; $q0 = $m0[0] ? (int) round( 100 * $m0[1] / $m0[0] ) : null;
-	$satz = null !== $q1 ? 'Du erinnerst dich in ' . $q1 . ' % der Nächte an einen Traum' . ( null !== $q0 ? ( $q1 > $q0 ? ', öfter als in den 30 Tagen davor (' . $q0 . ' %)' : ( $q1 < $q0 ? ', seltener als in den 30 Tagen davor (' . $q0 . ' %)' : ', so oft wie in den 30 Tagen davor' ) ) : '' ) . '.' : 'In den letzten 30 Tagen hast du keine Nacht eingetragen.';
-	$z = array( array( '🌙', (int) $m1[2], 'Träume in 30 Tagen', mxfn_pfeil( $m1[2], $m0[2] ) ), array( '✨', (int) ( $zw['klar'] ?? 0 ), 'Klarträume gesamt' ), array( '📈', null !== $q1 ? $q1 . ' %' : '–', 'Nächte erinnert' ) );
+	$m1 = mxfn_nacht_zr( $tg, mxfn_plus( $heute, -29 ), $heute ); $m0 = mxfn_nacht_zr( $tg, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ); $q1 = mxfn_nacht_q( $uid, $tg, mxfn_plus( $heute, -29 ), $heute ); $q0 = mxfn_nacht_q( $uid, $tg, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) );
+	$satz = null !== $q1 ? 'Deine Erinnerungsquote liegt bei ' . $q1 . ' %: an so vielen Tagen erinnerst du dich an einen Traum' . ( null !== $q0 ? ( $q1 > $q0 ? ', öfter als in den 30 Tagen davor (' . $q0 . ' %)' : ( $q1 < $q0 ? ', seltener als in den 30 Tagen davor (' . $q0 . ' %)' : ', so oft wie in den 30 Tagen davor' ) ) : '' ) . '.' : 'In den letzten 30 Tagen hast du keine Nacht eingetragen.';
+	$z = array( array( '🌙', (int) $m1[2], 'Träume in 30 Tagen', mxfn_pfeil( $m1[2], $m0[2] ) ), array( '✨', (int) ( $zw['klar'] ?? 0 ), 'Klarträume gesamt' ), array( '📈', null !== $q1 ? $q1 . ' %' : '–', 'Erinnerungsquote (30 Tage)' ) );
 	// Die Traumkurve: groß und offen
 	$u = ''; $kur = '';
 	if ( function_exists( 'mxnl_kurve_karte' ) && function_exists( 'mxnl_traeume' ) ) { $kur = str_replace( array( '#7c4dff', '#b9a6f5', '#d9d2f5' ), array( '#2f47a8', '#c3c9e6', '#d5d9ea' ), (string) mxnl_kurve_karte( mxnl_traeume( 70 ), true ) ); }
@@ -669,11 +690,10 @@ function mxfn_k_nacht( $uid ) {
 	$det .= mxfn_s( 'Klarträume und Astralreisen pro Monat', '' !== $ks ? '<div class="mxfn-gold">' . $ks . '</div>' : '<p class="mxfn-h">In den letzten 6 Monaten noch keiner eingetragen.</p>' );
 	$bd = ''; foreach ( (array) ( $w['band'] ?? array() ) as $x ) { $s = (string) ( $x['s'] ?? '' ); $bd .= '<i class="' . ( 'k' === $s ? 'k' : ( 'e' === $s ? 'e' : ( 'n' === $s ? 'n' : '' ) ) ) . '" title="' . esc_attr( $x['l'] . ' · ' . ( 'k' === $s ? 'Klartraum oder Astralreise' : ( 'e' === $s ? 'Traum erinnert' : ( 'n' === $s ? 'nichts erinnert' : 'kein Eintrag' ) ) ) ) . '"></i>'; }
 	if ( '' !== $bd ) { $det .= mxfn_s( 'Letzte 28 Nächte', '<div class="mxfn-28">' . $bd . '</div><p class="mxfn-leg l"><span><i class="k"></i>Klartraum oder Astral</span><span><i class="e"></i>erinnert</span><span><i class="n"></i>nichts erinnert</span></p>' ); }
-	$det .= mxfn_s( 'Insgesamt', mxfn_liste( array( 'Träume erinnert: <b>' . mxfn_zahl( (int) ( $zw['er'] ?? 0 ) ) . '</b>', 'Klarträume: <b>' . mxfn_zahl( (int) ( $zw['klar'] ?? 0 ) ) . '</b>', 'Fast klar (präluzid): <b>' . mxfn_zahl( (int) ( $zw['prae'] ?? 0 ) ) . '</b>', 'Astralreisen: <b>' . mxfn_zahl( (int) ( $zw['astral'] ?? 0 ) ) . '</b>' ) ) );
 	if ( function_exists( 'mxnl_kurve_html' ) ) {
 		$GLOBALS['mxtr_aus_base'] = mxfn_url( array( 'k' => 'nacht' ) ); $k = (string) mxnl_kurve_html(); unset( $GLOBALS['mxtr_aus_base'] );
 		$k = preg_replace( '#<section class="mxbo-sec s-kur">.*?</section>#s', '', $k ); // die Kurve steht schon im Überblick
-		if ( '' !== trim( wp_strip_all_tags( preg_replace( '#<(script|style)\b.*?</\1>#s', '', $k ) ) ) ) { $det .= mxfn_s( 'Woche, Monat und Traumatlas', '<div class="mxfn-alt">' . $k . '</div>' ); }
+		if ( '' !== trim( wp_strip_all_tags( preg_replace( '#<(script|style)\b.*?</\1>#s', '', $k ) ) ) ) { $det .= mxfn_s( 'Auswertung nach Zeitraum', '<div class="mxfn-alt">' . $k . '</div>' ); }
 	}
 	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
 }

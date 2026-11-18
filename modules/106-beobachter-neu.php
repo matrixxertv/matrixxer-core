@@ -202,7 +202,7 @@ function mxbn_trigger_aids() {
 }
 // Reiter „Jetzt“: alles von heute
 // Matrix & Realität im Überblick: Anzahl je Karte (t Traumzeichen, s Reality Switch, r Realitätsbruch, b Bewusstseinsbruch), Einträge der letzten 7 Tage und die letzten fünf
-function mxbn_rs_ueb( $uid ) {
+function mxbn_rs_ueb( $uid, $cap = 400 ) { // $cap: so viele jüngste Einträge kommen in die Liste (die Summen zählen immer alle)
 	$n = array( 't' => 0, 's' => 0, 'r' => 0, 'b' => 0 ); $l = array(); $wo = 0; $ab = time() - 604800;
 	foreach ( (array) mxbo_alle( $uid ) as $x ) {
 		if ( ! is_array( $x ) ) { continue; } $k = (string) ( $x['k'] ?? '' );
@@ -211,7 +211,7 @@ function mxbn_rs_ueb( $uid ) {
 		$l[] = array( 'ts' => $ts, 'd' => wp_date( 'd.m.Y', $ts ), 'y' => wp_date( 'Y', $ts ), 'm' => wp_date( 'n', $ts ), 'wk' => wp_date( 'o-W', $ts ), 'z' => wp_date( 'H:i', $ts ), 'a' => $a, 'w' => (string) ( $x['w'] ?? '' ), 't' => (string) ( $x['t'] ?? '' ) );
 	}
 	usort( $l, function ( $p, $q ) { return $q['ts'] - $p['ts']; } );
-	return array( 'n' => $n, 'wo' => $wo, 'l' => array_slice( $l, 0, 400 ) );
+	return array( 'n' => $n, 'wo' => $wo, 'l' => array_slice( $l, 0, max( 1, (int) $cap ) ) );
 }
 function mxbn_sl_ueb( $uid ) {
 	$map = mxbn_map( $uid ); $aids = mxbn_trigger_aids(); $l = array();

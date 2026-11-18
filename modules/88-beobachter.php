@@ -318,7 +318,7 @@ function mxbo_auswertung_html( $uid, $g = 'a' ) {
 	$h .= '</tr>';
 	for ( $i = 0; $i < 7; $i++ ) { $d = gmdate( 'Y-m-d', $t0 - $i * DAY_IN_SECONDS ); $z = mxbo_zaehlen( $e, $d, $d ); $h .= '<tr><td>' . esc_html( 0 === $i ? 'Heute' : wp_date( 'D j.n.', strtotime( $d . ' 12:00:00 UTC' ) ) ) . '</td>'; foreach ( $ks as $k ) { $h .= '<td>' . ( $z[ $k ] ? '<b>' . (int) $z[ $k ] . '</b>' : '·' ) . '</td>'; } $h .= '</tr>'; }
 	$h .= '</table>';
-	$ges = mxbo_zaehlen( $e ); $t = array(); foreach ( $ks as $k ) { $t[] = (int) $ges[ $k ] . ' ' . ( 'a' === $k ? 'Aspektwechsel' : $arten[ $k ][1] . ( 1 === (int) $ges[ $k ] ? '' : ( 's' === $k ? 'sprünge' : ( 't' === $k ? '' : 'e' ) ) ) ); }
+	$ges = mxbo_zaehlen( $e ); $t = array(); foreach ( $ks as $k ) { $t[] = (int) $ges[ $k ] . ' ' . ( 'a' === $k ? 'Aspektwechsel' : $arten[ $k ][1] . ( 1 === (int) $ges[ $k ] ? '' : ( 's' === $k ? 'es' : ( 't' === $k ? '' : 'e' ) ) ) ); }
 	$h .= '<p><b>Insgesamt:</b> ' . esc_html( implode( ' · ', $t ) ) . '</p>';
 	$mine = array_filter( $e, function ( $x ) use ( $ks, $von ) { return in_array( $x['k'], $ks, true ) && mxbo_tag( $x['ts'] ) >= $von; } );
 	if ( 'a' === $g ) {
