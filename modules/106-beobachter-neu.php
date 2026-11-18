@@ -189,7 +189,7 @@ function mxbn_aspekte( $uid ) {
 	}
 	arsort( $z ); $eig = array_map( 'strval', array_keys( $z ) ); $eigs = array_values( array_filter( $eig, function ( $w ) use ( $std ) { return in_array( $w, $std, true ); } ) ); $top = array_slice( $eigs, 0, 6 );
 	foreach ( $std as $a ) { if ( count( $top ) >= 6 ) { break; } if ( ! in_array( $a, $top, true ) ) { $top[] = $a; } }
-	$map = mxbn_map( $uid ); $eigk = array(); foreach ( $eig as $w ) { $o = mxbn_ober( $w, $map ); if ( '' === $o || 'Beobachter' === $o || in_array( $o, $std, true ) ) { continue; } $eigk[ $o ] = 1; } $eigk = array_keys( $eigk );
+	$eigk = array(); foreach ( (array) ( mxbn_rad( $uid )['l'] ?? array() ) as $x ) { $eigk[] = (string) $x['name']; } // exakt dieselben Namen wie im Rad und in der Aspektarbeit
 	$rest = array(); foreach ( array_merge( array_slice( $eigs, 6 ), $std, $eigk ) as $a ) { if ( ! in_array( $a, $top, true ) && ! in_array( $a, $rest, true ) ) { $rest[] = $a; } }
 	return array( $top, $rest );
 }
@@ -437,6 +437,11 @@ add_action( 'wp_ajax_mxbn', function () {
 		$sz = mxbn_text( 'sz', 300 ); if ( '' === $sz || ! function_exists( 'mxen_wsatz_setzen' ) || ! function_exists( 'mxen_add' ) ) { wp_send_json_error( 'Das lässt sich gerade nicht übernehmen.' ); }
 		mxen_wsatz_setzen( $sz ); $l = function_exists( 'mxen_zeilen' ) ? mxen_zeilen( 'tragsatz' ) : array();
 		if ( ! in_array( mb_strtolower( $sz ), array_map( 'mb_strtolower', $l ), true ) ) { $a = function_exists( 'mxen_aktuell' ) ? mxen_aktuell( 'tragsatz' ) : null; mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . $sz, 'selbst', 'Glaubenssatz' ); }
+	} elseif ( 'oaset' === $o ) { // eigenen Aspekt-Namen einem Oberaspekt zuordnen (oder Zuordnung lösen)
+		$nm = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ), 0, 200 ); $oa = trim( sanitize_text_field( wp_unslash( $_POST['oa'] ?? '' ) ) ); $mm = mxbn_map( $uid );
+		if ( '' === $nm || ( '' !== $oa && ! in_array( $oa, (array) mxbo_aspekte(), true ) ) ) { wp_send_json_error( 'Ungültig.' ); }
+		foreach ( array_keys( $mm ) as $k ) { if ( mb_strtolower( trim( (string) $k ) ) === mb_strtolower( $nm ) ) { unset( $mm[ $k ] ); } }
+		if ( '' !== $oa ) { $mm[ $nm ] = $oa; } update_user_meta( $uid, 'mxoa_map', array_slice( $mm, -300, null, true ) );
 	} elseif ( 'gspol' === $o ) { // Glaubenssatz nachträglich als positiv oder negativ einordnen
 		$pl = sanitize_key( wp_unslash( $_POST['pol'] ?? '' ) ); $l = mxbo_liste( 'mxbo_gs' ); $da = false;
 		if ( in_array( $pl, array( 'pos', 'neg' ), true ) ) { foreach ( $l as $i => $x ) { if ( '' !== $id && is_array( $x ) && ( $x['id'] ?? '' ) === $id ) { $l[ $i ]['pol'] = $pl; $da = true; } } }
@@ -696,7 +701,7 @@ function mxbn_js() {
  // Einzelheiten zu einem Aspektwechsel
  var detail=function(e){var B=blatt(nm(e.w),e.z+" Uhr · Aspektwechsel"),bd=B.bd,art=e.art||"",ort=e.o?e.o.split(" · "):[],st=0,er=el("p","mxbn-je","");er.hidden=true;
   var bl=e.bl||"",r2=el("div","mxbn-g2 mxbn-dr2"),fx=function(t,n){var x=el("div","mxbn-dx");x.appendChild(el("p","mxbn-lb",t));x.appendChild(n);r2.appendChild(x)};
-  var sb=el("select","mxbn-sel"),so=el("option","","Bitte wählen …");so.value="";sb.appendChild(so);Object.keys(C.lu||{}).forEach(function(k){var o=el("option","",C.lu[k]);o.value=k;if(bl===k)o.selected=true;sb.appendChild(o)});sb.onchange=function(){bl=sb.value};fx("Wann hast du es bemerkt?",sb);
+  var sb=el("select","mxbn-sel"),so=el("option","","Bitte wählen …");so.value="";sb.appendChild(so);Object.keys(C.lu||{}).forEach(function(k){var o=el("option","",C.lu[k]);o.value=k;if(bl===k)o.selected=true;sb.appendChild(o)});sb.onchange=function(){bl=sb.value};fx("Wie war der Wechsel?",sb);
   var tw=el("div",""),ta=el("textarea","mxbn-ta");ta.maxLength=600;ta.placeholder="Was hat dich getriggert?";
   var sa=el("select","mxbn-sel"),sao=el("option","","Bitte wählen …");sao.value="";sa.appendChild(sao);[["rolle","Rolle oder Situation"],["ausgeloest","Trigger, plötzlich ausgelöst"]].forEach(function(a){var o=el("option","",a[1]);o.value=a[0];if(art===a[0])o.selected=true;sa.appendChild(o)});sa.onchange=function(){art=sa.value;tw.hidden=art!=="ausgeloest"||e.tr};fx("Was war es?",sa);bd.appendChild(r2);
   tw.appendChild(el("p","mxbn-lb","Trigger"));tw.appendChild(ta);tw.appendChild(el("p","mxbn-lb","Wie stark? (1 leicht, 5 sehr stark)"));var f5=el("div","mxbn-f5");
@@ -804,6 +809,8 @@ function mxbn_js() {
   post({o:"profil",name:name},function(er,d){bd.innerHTML="";if(er||!d||!d.p){bd.appendChild(el("p","mxbn-je",er||"Das Profil lässt sich gerade nicht laden."));return}var p=d.p,r=null;((RAD||{}).l||[]).forEach(function(x){if(x.name===name)r=x});var stufe=r?r.stufe:0;
    bd.appendChild(el("p","mxbn-lb","Wo stehst du mit ihm?"));var s4=el("div","mxbn-st4");
    (C.stufen||[]).forEach(function(s,i){var b=btn("mxbn-sw"+(i===stufe?" on":""),s);if(i===stufe)b.style.background=SF[i];b.onclick=function(){sav({o:"psave",name:name,stufe:i},function(f){if(f)return;stufe=i;if(r)r.stufe=i;WEG=null;if(tab==="asp")zeichne();alle(s4,"button",function(y,n){y.classList.toggle("on",n===i);y.style.background=n===i?SF[n]:""});sx.textContent=(C.stx||[])[i]||""})};s4.appendChild(b)});bd.appendChild(s4);var sx=el("p","mxbn-stx",(C.stx||[])[stufe]||"");bd.appendChild(sx);
+   if(r&&r.extra){bd.appendChild(el("p","mxbn-lb","Gehört zu welchem Oberaspekt?"));var oz=el("select","mxbn-sel"),oo=el("option","","Eigener Aspekt, noch keinem zugeordnet");oo.value="";oz.appendChild(oo);var std=[].concat((C.top||[]),(C.rest||[])).filter(function(a){return(RAD.l||[]).every(function(q){return q.name!==a||!q.extra})});std.forEach(function(a){var q=document.createElement("option");q.value=a;q.textContent=a;oz.appendChild(q)});
+    oz.onchange=function(){if(!oz.value)return;oz.disabled=true;sav({o:"oaset",name:name,oa:oz.value},function(f){oz.disabled=false;if(f)return;post({o:"rad"},function(e2,d2){if(!e2&&d2&&d2.rad)RAD=d2.rad;WEG=null;B.zu();zeichne()})})};bd.appendChild(oz)}
    var zk=el("div","mxbn-zk v4");[[p.n,"Mal am Steuer"],[p.trn,"Trigger"],[p.gsn,"Glaubens­sätze"],[p.gen,"Gespräche"]].forEach(function(a){var z=el("div","");z.appendChild(el("b","",String(a[0])));z.appendChild(el("small","",a[1]));zk.appendChild(z)});
    var zl=el("p","mxbn-lb","In Zahlen");bd.appendChild(zl);bd.appendChild(zk);
    var wann=[];if(p.zeit)wann.push("meist "+p.zeit.toLowerCase());if(p.orte&&p.orte.length)wann.push(p.orte.join(", "));
