@@ -28,7 +28,7 @@ add_action( 'woocommerce_before_customer_login_form', function () {
 function mxa_standard() {
 	$k = array();
 	$k[] = array( '📅', '52 Wochen Programm', 'Impuls, Aufgabe, Frage und Journal', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'woche' ) ) : home_url( '/community/' ) );
-	$k[] = array( '👤', 'Mein Fortschritt', 'Woche, Übungen, Level, Abzeichen und Reise', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'bereich' ) ) : home_url( '/community/' ) );
+	$k[] = array( '👤', 'Mein Fortschritt', 'Serie, Level, Abzeichen und alle Auswertungen', function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'bereich' ) ) : home_url( '/community/' ) );
 	$k[] = array( '📖', 'Austausch & Beiträge', 'Neueste Beiträge, BaseCamp und Austausch', mxco_url( array( 'ansicht' => 'lesen' ) ) );
 	if ( function_exists( 'mxat_html' ) ) { $k[] = array( '🌬', 'Relax', 'Atem, Meditation, Hypnose', mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ) ); }
 	if ( function_exists( 'mxtr_html' ) ) { $k[] = array( '🔬', 'Nachtlabor', 'Traumjournal, Intention, Zähler, Entspannen', mxco_url( array( 'ansicht' => 'nachtlabor' ) + ( function_exists( 'mxnn_ok' ) && mxnn_ok() ? array() : array( 'n' => 'traum' ) ) ) ); }
@@ -108,7 +108,7 @@ function mxa_kacheln() {
 	foreach ( mxa_kacheln_roh() as $x ) {
 		$u = (string) ( $x[3] ?? '' );
 		if ( false !== strpos( $u, 'ansicht=tag' ) || false !== strpos( $u, 'ansicht=mediathek' ) ) { continue; }
-		if ( false !== strpos( $u, 'ansicht=bereich' ) ) { $x[1] = 'Mein Fortschritt'; $x[2] = 'Woche, Übungen, Level, Abzeichen und Reise'; }
+		if ( false !== strpos( $u, 'ansicht=bereich' ) ) { $x[1] = 'Mein Fortschritt'; $x[2] = 'Serie, Level, Abzeichen und alle Auswertungen'; }
 		if ( false !== strpos( $u, 'ansicht=atmen' ) || false !== strpos( $u, 'z=atem' ) ) { $x[1] = 'Relax'; $x[2] = 'Atem, Meditation, Hypnose'; $x[3] = mxco_url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) ); }
 		$k[] = $x;
 	}
@@ -1120,7 +1120,7 @@ function mxa_bereich_html( $uid ) {
 	$logb = ''; if ( function_exists( 'mxtb_muster' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ) { $logb = ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb">' . mxtb_muster() . '</div>'; }
 	$F = function_exists( 'mxfz_farben' ) ? mxfz_farben() : array_fill_keys( array( 'ueber', 'logbuch', 'beob', 'nacht', 'relax', 'woche' ), '#7c5cff' );
 	$g = function ( $grp, $key, $liste ) use ( $F ) { foreach ( $liste as $i => $x ) { $liste[ $i ]['g'] = $grp; $liste[ $i ]['c'] = $F[ $key ]; } return $liste; };
-	$bo = function_exists( 'mxfz_beobachter' ) ? mxfz_beobachter( $uid ) : ''; $at = function_exists( 'mxfz_atmen' ) ? mxfz_atmen( $uid ) : ''; $rp = function_exists( 'mxfz_ruhepol' ) ? mxfz_ruhepol( $uid ) : '';
+	$at = function_exists( 'mxfz_atmen' ) ? mxfz_atmen( $uid ) : ''; $rp = function_exists( 'mxfz_ruhepol' ) ? mxfz_ruhepol( $uid ) : '';
 	$k = array_merge(
 		$g( 'Überblick', 'ueber', array(
 			array( 'k' => 'stat', 'i' => '📊', 't' => 'Statistik', 's' => 'Heute, 7 Tage, gesamt', 'h' => function_exists( 'mxtg_fortschritt_html' ) ? mxtg_fortschritt_html( $uid ) : '' ),
@@ -1132,8 +1132,8 @@ function mxa_bereich_html( $uid ) {
 			array( 'k' => 'dank', 'i' => '🙏', 't' => 'Dankbarkeit', 's' => 'Zähler und Logbuch', 'h' => function_exists( 'mxz_dank_liste_html' ) ? mxz_dank_liste_html( $uid, true ) : '' ),
 		) ),
 		$g( 'Beobachter', 'beob', array(
-			array( 'k' => 'beobachter', 'i' => '🪞', 't' => 'Selbsterkenntnis', 's' => 'Steuer, Trigger, Glaubenssätze', 'h' => mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) ),
-			array( 'k' => 'matrix', 'i' => '🌐', 't' => 'Matrix & Realität', 's' => 'Reality Switch, Traumzeichen', 'h' => mxco_url( array( 'ansicht' => 'matrix' ) ) ),
+			array( 'k' => 'beobachter', 'i' => '🪞', 't' => 'Selbsterkenntnis', 's' => 'Steuer, Trigger, Glaubenssätze', 'h' => '', 'u' => mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) ),
+			array( 'k' => 'matrix', 'i' => '🌐', 't' => 'Matrix & Realität', 's' => 'Reality Switch, Traumzeichen', 'h' => '', 'u' => mxco_url( array( 'ansicht' => 'matrix' ) ) ),
 		) ),
 		$g( 'Nachtlabor', 'nacht', array(
 			array( 'k' => 'traum', 'i' => '🌙', 't' => 'Nachtlabor', 's' => 'Traumkurve, Woche, Monat', 'h' => $traum ),

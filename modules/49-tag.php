@@ -230,7 +230,17 @@ function mxtg_werte( $uid ) {
 	$gn = get_user_meta( $uid, 'mxg_nutz', true ); if ( is_array( $gn ) ) { foreach ( $gn as $k => $zs ) { $n = is_array( $zs ) ? count( $zs ) : 0; $w['gef'] += $n; if ( 'klartraum' === $k ) { $w['gef_kl'] = $n; } } }
 	$nt = get_user_meta( $uid, 'mxnl_tag', true ); if ( is_array( $nt ) ) { foreach ( $nt as $l ) { if ( ! empty( $l ) ) { $w['nacht']++; } } }
 	$w['likes'] = function_exists( 'mxlk_erhalten' ) ? mxlk_erhalten( $uid ) : 0;
-	$w['punkte'] = $w['tage'] * 10 + $w['karten'] * 3 + $w['checkins'] * 3 + $w['trigger'] * 3 + $w['glaub'] * 3 + (int) floor( ( $w['reality'] + $w['bewusst'] + $w['atem'] + $w['meditation'] + $w['dankbarkeit'] + $w['asp'] + $w['bb'] + $w['rb'] + $w['rs'] ) / 5 ) + $w['likes'] * 2;
+	// Träume, Ernährung, Lichtblicke und Ruhepol zählen mit (seit 1.468.0)
+	global $wpdb; $w['traeume'] = 0; $w['essen'] = 0; $w['licht'] = 0; $w['ruhepol'] = 0; $w['ruhepol_da'] = false;
+	if ( function_exists( 'mxtr_t' ) ) { $w['traeume'] = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'eintrag' ) . " WHERE user_id=%d AND art<>'nichts'", $uid ) ); }
+	$le = function_exists( 'mxtb_eintraege_laden' ) ? mxtb_eintraege_laden( $uid ) : $lb;
+	if ( is_array( $le ) ) { foreach ( $le as $e ) { if ( is_array( $e ) && ! empty( $e['f']['ern_m'] ) ) { $w['essen']++; } } }
+	if ( function_exists( 'mxln_lichtblicke' ) ) { $w['licht'] = count( mxln_lichtblicke( $uid, is_array( $le ) ? $le : array() ) ); }
+	$rp = get_user_meta( $uid, 'mxst', true );
+	if ( is_array( $rp ) && $rp ) { $w['ruhepol_da'] = true; foreach ( (array) ( $rp['done'] ?? array() ) as $l ) { $w['ruhepol'] += count( (array) $l ); } foreach ( (array) ( $rp['pm'] ?? array() ) as $n ) { $w['ruhepol'] += max( 0, (int) $n ); } }
+	if ( function_exists( 'mxst_voll' ) && mxst_voll() ) { $w['ruhepol_da'] = true; }
+	$w['punkte'] = $w['tage'] * 10 + $w['karten'] * 3 + $w['checkins'] * 3 + $w['trigger'] * 3 + $w['glaub'] * 3 + (int) floor( ( $w['reality'] + $w['bewusst'] + $w['atem'] + $w['meditation'] + $w['dankbarkeit'] + $w['asp'] + $w['bb'] + $w['rb'] + $w['rs'] ) / 5 ) + $w['likes'] * 2
+		+ $w['traeume'] * 2 + $w['essen'] * 2 + $w['licht'] + $w['ruhepol'];
 	return $w;
 }
 function mxtg_level_liste() { return array( array( 0, 'Neugieriger' ), array( 30, 'Beobachter' ), array( 90, 'Suchender' ), array( 180, 'Wanderer' ), array( 320, 'Reisender' ), array( 520, 'Wissender' ), array( 800, 'Klarträumer' ), array( 1200, 'Eingeweihter' ), array( 1800, 'Meister der Aufmerksamkeit' ) ); }
@@ -240,7 +250,7 @@ function mxtg_level( $p ) {
 	return array( 'nr' => $i + 1, 'name' => $l[ $i ][1], 'next' => $nxt ? $nxt[1] : '', 'pct' => $nxt ? (int) round( 100 * ( $p - $von ) / max( 1, $nxt[0] - $von ) ) : 100, 'fehlt' => $nxt ? $nxt[0] - $p : 0 );
 }
 function mxtg_abzeichen( $w ) {
-	return array(
+	$l = array(
 		array( '🔮', 'Erste Karte', 'Deine erste Tageskarte aufdecken', $w['karten'] >= 1 ),
 		array( '🃏', '30 Karten', '30 Tageskarten aufdecken', $w['karten'] >= 30 ),
 		array( '🌠', '100 Karten', '100 Tageskarten aufdecken', $w['karten'] >= 100 ),
@@ -280,6 +290,26 @@ function mxtg_abzeichen( $w ) {
 		array( '💖', '50 Likes', '50 Likes für deine Beiträge bekommen', $w['likes'] >= 50 ),
 		array( '💝', '200 Likes', '200 Likes für deine Beiträge bekommen', $w['likes'] >= 200 ),
 	);
+	// Neu seit 1.468.0: Träume, Ernährung, Lichtblicke und (nur mit Ruhepol) Ruhepol-Übungen
+	$l = array_merge( $l, array(
+		array( '🌙', '10 Träume', '10 Träume oder Erlebnisse im Nachtlabor festgehalten', ( $w['traeume'] ?? 0 ) >= 10 ),
+		array( '🌙', '50 Träume', '50 Träume oder Erlebnisse im Nachtlabor festgehalten', ( $w['traeume'] ?? 0 ) >= 50 ),
+		array( '🌌', '200 Träume', '200 Träume oder Erlebnisse im Nachtlabor festgehalten', ( $w['traeume'] ?? 0 ) >= 200 ),
+		array( '🥗', '7 Tage Ernährung', 'An 7 Tagen deine Mahlzeiten eingetragen', ( $w['essen'] ?? 0 ) >= 7 ),
+		array( '🥗', '30 Tage Ernährung', 'An 30 Tagen deine Mahlzeiten eingetragen', ( $w['essen'] ?? 0 ) >= 30 ),
+		array( '🥇', '100 Tage Ernährung', 'An 100 Tagen deine Mahlzeiten eingetragen', ( $w['essen'] ?? 0 ) >= 100 ),
+		array( '🌟', '10 Lichtblicke', '10 Lichtblicke gesammelt', ( $w['licht'] ?? 0 ) >= 10 ),
+		array( '🌟', '50 Lichtblicke', '50 Lichtblicke gesammelt', ( $w['licht'] ?? 0 ) >= 50 ),
+		array( '✨', '200 Lichtblicke', '200 Lichtblicke gesammelt', ( $w['licht'] ?? 0 ) >= 200 ),
+	) );
+	if ( ! empty( $w['ruhepol_da'] ) ) {
+		$l = array_merge( $l, array(
+			array( '🌿', '10 Ruhepol-Übungen', '10 Übungen im Ruhepol gemacht', ( $w['ruhepol'] ?? 0 ) >= 10 ),
+			array( '🌿', '50 Ruhepol-Übungen', '50 Übungen im Ruhepol gemacht', ( $w['ruhepol'] ?? 0 ) >= 50 ),
+			array( '🕊', '200 Ruhepol-Übungen', '200 Übungen im Ruhepol gemacht', ( $w['ruhepol'] ?? 0 ) >= 200 ),
+		) );
+	}
+	return $l;
 }
 function mxtg_level_css() {
 	return '<style>.mxtg-lv{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.mxtg-lv b{font-size:20px}.mxtg-bar{height:12px;border-radius:8px;background:rgba(128,128,128,.25);overflow:hidden;margin:8px 0}.mxtg-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a13b,#e9cf86)}'

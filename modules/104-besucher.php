@@ -238,7 +238,7 @@ function mxgast_html( $weeks ) {
 	$h .= '</section>';
 	// 5. Alles auf einen Blick
 	$h .= '<section class="mxg-sec mxg-light"><div class="mxg-head"><span class="mxg-ey">Und das ist noch nicht alles</span><h2>Alles auf einen Blick</h2></div><div class="mxg-g4s">';
-	foreach ( array( array( '✅', 'Dein Tag', 'Alles für heute als Kacheln', '' ), array( '👤', 'Mein Fortschritt', 'Level, Abzeichen, Reise und Analyse', '' ), array( '🤝', 'Wochenchallenge', 'Ein gemeinsames Ziel jede Woche', '' ), array( '💬', 'Austausch & Beiträge', 'Lesen, teilen, antworten', '' ), array( '🎓', 'Academy', 'Wissensbibliothek mit über 130 Lektionen', 'neu' ), array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX', '' ), array( '🍽️', 'Ernährung', 'Nährwerte, Supplemente, Fasten', 'neu' ) ) as $x ) {
+	foreach ( array( array( '✅', 'Dein Tag', 'Alles für heute als Kacheln', '' ), array( '👤', 'Mein Fortschritt', 'Serie, Level, Abzeichen, alle Auswertungen', '' ), array( '🤝', 'Wochenchallenge', 'Ein gemeinsames Ziel jede Woche', '' ), array( '💬', 'Austausch & Beiträge', 'Lesen, teilen, antworten', '' ), array( '🎓', 'Academy', 'Wissensbibliothek mit über 130 Lektionen', 'neu' ), array( '🔮', 'FLUX', 'Deine Frage der Woche an FLUX', '' ), array( '🍽️', 'Ernährung', 'Nährwerte, Supplemente, Fasten', 'neu' ) ) as $x ) {
 		$h .= '<div class="mxg-sm' . ( 'neu' === $x[3] ? ' neu' : '' ) . '"><i>' . $x[0] . '</i><div><b>' . esc_html( $x[1] ) . ( $x[3] ? '<em>' . esc_html( $x[3] ) . '</em>' : '' ) . '</b><span>' . esc_html( $x[2] ) . '</span></div></div>';
 	}
 	$h .= '</div>';
