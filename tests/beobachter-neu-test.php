@@ -52,8 +52,8 @@ pruefe( mxbn_ist_beob( 'Mein wahres Selbst' ) && ! mxbn_ist_beob( 'Der Helfer' )
 // 2) Häufigste Aspekte: 6 vorne, ohne Beobachter, nichts doppelt
 list( $top, $rest ) = mxbn_aspekte( 1 );
 pruefe( 6 === count( $top ) && ! array_intersect( $top, $rest ) && ! in_array( 'Beobachter (Oberaspekt)', array_merge( $top, $rest ), true ), 'Aspekt-Auswahl: ' . implode( ', ', $top ) );
-pruefe( in_array( $top[0], array( 'Die Perfektionistin', 'Der Helfer' ), true ) && ! in_array( 'Meine Eigene', $top, true ) && in_array( 'Meine Eigene', $rest, true ), 'Nur Standard-Aspekte in der Schnellauswahl, Eigene hinter Alle: ' . implode( ', ', $top ) );
-pruefe( count( array_merge( $top, $rest ) ) === count( mxbo_aspekte() ) + 1 && ! in_array( 'Die Perfektionistin', array_merge( $top, $rest ), true ), 'Auswahl: Standard plus nicht zugeordnete eigene, zugeordnete Namen stehen nicht extra drin' );
+pruefe( in_array( $top[0], array( 'Der Kontrollierende', 'Der Helfer' ), true ) && ! in_array( 'Meine Eigene', $top, true ) && ! in_array( 'Meine Eigene', $rest, true ), 'Nur Oberaspekte in der Schnellauswahl und in Alle: ' . implode( ', ', $top ) );
+pruefe( count( array_merge( $top, $rest ) ) === count( mxbo_aspekte() ) && ! in_array( 'Meine Eigene', array_merge( $top, $rest ), true ) && ! in_array( 'Die Perfektionistin', array_merge( $top, $rest ), true ), 'Auswahl: nur die Oberaspekte, keine eigenen Namen' );
 
 // 3) Mein Rad
 $r = mxbn_rad( 1 ); $n = array(); foreach ( $r['l'] as $x ) { $n[ $x['name'] ] = $x; }

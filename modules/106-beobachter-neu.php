@@ -187,10 +187,9 @@ function mxbn_aspekte( $uid ) {
 		$w = is_array( $x ) ? trim( (string) ( $x['w'] ?? '' ) ) : '';
 		if ( '' !== $w && 'a' === ( $x['k'] ?? '' ) && (int) ( $x['ts'] ?? 0 ) >= $ab && ! mxbn_ist_beob( $w ) ) { $z[ $w ] = ( $z[ $w ] ?? 0 ) + 1; }
 	}
-	arsort( $z ); $eig = array_map( 'strval', array_keys( $z ) ); $eigs = array_values( array_filter( $eig, function ( $w ) use ( $std ) { return in_array( $w, $std, true ); } ) ); $top = array_slice( $eigs, 0, 6 );
+	$map = mxbn_map( $uid ); $z2 = array(); foreach ( $z as $w => $c ) { $ob = mxbn_ober( (string) $w, $map ); if ( in_array( $ob, $std, true ) ) { $z2[ $ob ] = ( $z2[ $ob ] ?? 0 ) + $c; } } arsort( $z2 ); $eigs = array_map( 'strval', array_keys( $z2 ) ); $top = array_slice( $eigs, 0, 6 ); // nur Oberaspekte; eigene Namen zählen für ihren Oberaspekt
 	foreach ( $std as $a ) { if ( count( $top ) >= 6 ) { break; } if ( ! in_array( $a, $top, true ) ) { $top[] = $a; } }
-	$eigk = array(); foreach ( (array) ( mxbn_rad( $uid )['l'] ?? array() ) as $x ) { $eigk[] = (string) $x['name']; } // exakt dieselben Namen wie im Rad und in der Aspektarbeit
-	$rest = array(); foreach ( array_merge( array_slice( $eigs, 6 ), $std, $eigk ) as $a ) { if ( ! in_array( $a, $top, true ) && ! in_array( $a, $rest, true ) ) { $rest[] = $a; } }
+	$rest = array(); foreach ( array_merge( array_slice( $eigs, 6 ), $std ) as $a ) { if ( ! in_array( $a, $top, true ) && ! in_array( $a, $rest, true ) ) { $rest[] = $a; } }
 	return array( $top, $rest );
 }
 // Welche Aspektwechsel haben schon einen Trigger (Verknüpfung „aid“ im Trigger)
@@ -803,6 +802,10 @@ function mxbn_js() {
    sav(q,function(f,d){ok.disabled=false;if(f){er.textContent=f;er.hidden=false;return}if(voll)pf[sel]=x;else delete pf[sel];C.pf=pf;if(d&&d.rad)RAD=d.rad;B.zu();zeichne()})};
   fuell()};
 
+ // Eigene Namen ohne Oberaspekt: jedem einen der 16 zuordnen
+ var zuordnen=function(fr){var B=blatt("🧩 Eigene Namen zuordnen","Zu welchem Oberaspekt gehört der Name?"),bd=B.bd;B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=function(){B.zu();WEG=null;zeichne()};B.fu.appendChild(f);
+  var std=(C.top||[]).concat(C.rest||[]);fr.forEach(function(x){var z=el("div","mxbn-pz");z.appendChild(el("b","",x.name));var s2=el("select","mxbn-sel"),o0=el("option","","Oberaspekt wählen …");o0.value="";s2.appendChild(o0);std.forEach(function(a){var q=el("option","",a);q.value=a;s2.appendChild(q)});
+   s2.onchange=function(){if(!s2.value)return;s2.disabled=true;sav({o:"oaset",name:x.name,oa:s2.value},function(er){s2.disabled=false;if(er)return;z.remove();post({o:"rad"},function(e2,d2){if(!e2&&d2&&d2.rad)RAD=d2.rad;WEG=null;if(!bd.querySelector(".mxbn-pz")){B.zu();zeichne()}})})};z.appendChild(s2);bd.appendChild(z)})};
  // Profil eines Aspekts
  var profil=function(name){var B=blatt(ikon(name)+" "+name,"Profil"),bd=B.bd;B.fu.className="mxbn-sf ein";bd.appendChild(el("p","mxbn-lade","Lädt …"));
   var zuB=btn("mxbn-gh","Schließen");zuB.onclick=function(){B.zu();if(tab==="asp")zeichne()};B.fu.appendChild(zuB);
@@ -893,8 +896,10 @@ function mxbn_js() {
   k.appendChild(sv);var h1=el("p","mxbn-hin","Größe: wie oft am Steuer (90 Tage). Farbe: wo du mit ihm stehst. Tippen öffnet das Profil."),h2=el("p","mxbn-hin","Der Weg jedes Aspekts: erkennen, beide Seiten annehmen, frei entscheiden, hinter die Angst schauen.");if(!C.slim){k.appendChild(h1);k.appendChild(h2)}
   var sl=el("div","mxbn-sl");(C.stufen||[]).forEach(function(s,i){var a=el("span","");var d=el("i","");d.style.background=SF[i];a.appendChild(d);a.appendChild(document.createTextNode(s));sl.appendChild(a)});k.appendChild(sl);
   var lk=karte("🧭 Aspektarbeit",""),ls=el("div","mxbn-wege"),leer=0;lk.appendChild(el("p","mxbn-hin",C.slim?"Tippe einen Aspekt an: Stufe setzen, deinen Weg mit ihm eintragen und einen Glaubenssatz festhalten.":"Tippe einen Aspekt an: Profil, Glaubenssatz festhalten, Gespräch mit ihm führen, Deep Dive."));
+  var fr=l.filter(function(x){return x.extra});l=l.filter(function(x){return !x.extra});
   l.forEach(function(x){var b=btn("mxbn-ar",""),m=el("span",""),t=[];b.appendChild(el("i","",ikon(x.name)));m.appendChild(el("b","",x.name));if(x.n)t.push(x.n+" Mal am Steuer");if(x.trig)t.push(x.trig+" Trigger");if(x.gs)t.push(x.gs+(x.gs===1?" Glaubenssatz":" Glaubenssätze"));if(x.gesp)t.push(x.gesp+(x.gesp===1?" Gespräch":" Gespräche"));
    m.appendChild(el("small","",(x.extra?"Eigener Aspekt, nicht im Rad · ":"")+(t.join(" · ")||"noch nicht eingetragen")));b.appendChild(m);var sf=el("span","mxbn-stf",(C.stufen||[])[x.stufe]||"");sf.style.background=SF[x.stufe]||SF[0];b.appendChild(sf);b.onclick=function(){profil(x.name)};if(!t.length&&!radAlle){b.hidden=true;leer++}ls.appendChild(b)});
+  if(fr.length){var zb=btn("mxbn-ar mxbn-abk","");zb.appendChild(el("i","","🧩"));var zm=el("span","");zm.appendChild(el("b","","Eigene Namen zuordnen"));zm.appendChild(el("small","",fr.length+(fr.length===1?" Name":" Namen")+" ohne Oberaspekt"));zb.appendChild(zm);zb.appendChild(el("span","mxbn-stf","Zuordnen ›"));zb.onclick=function(){zuordnen(fr)};ls.appendChild(zb)}
   if(leer){var mb=btn("mxbn-gh",leer===1?"1 weiteren Aspekt zeigen":leer+" weitere Aspekte zeigen");mb.onclick=function(){radAlle=true;zeichne()};ls.appendChild(mb)}
   if(C.slim){lk.appendChild(ls);P.appendChild(k);
    if(window.matchMedia&&window.matchMedia("(min-width:980px)").matches){ // Desktop: die lange Liste öffnet als Karte, damit die Seite kurz bleibt

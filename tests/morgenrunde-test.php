@@ -35,13 +35,13 @@ pruefe( 9 === count( mxmr_dauer() ), 'Es sollen 9 Dauern sein (3 x 3 Kacheln)' )
 foreach ( array_keys( mxmr_traum_arten() ) as $a ) { pruefe( false !== strpos( $tr, "'" . $a . "' => '" ), "Traum-Art $a fehlt im Traumjournal" ); }
 foreach ( array_keys( mxmr_saetze() ) as $a ) { pruefe( false !== strpos( $tr, "'" . $a . "' => '" ), "Intentions-Zweck $a fehlt im Traumjournal" ); }
 
-// 2) Aspekte: Start-Aspekte zählen doppelt, eigene Namen kommen mit, Altes und Reality Switches nicht; immer 7 vorne
+// 2) Aspekte: Start-Aspekte zählen doppelt, eigene Namen zählen nicht mit, Altes und Reality Switches nicht; immer 7 vorne
 list( $top, $rest ) = mxmr_aspekte( 1 );
 pruefe( 7 === count( $top ), 'Vorne sollen 7 Aspekte stehen, sind ' . count( $top ) );
-pruefe( 'Der Clown' === $top[0] && 'Der Helfer' === $top[1] && 'Die Träumerin' === $top[2], 'Reihenfolge der häufigsten: ' . implode( ', ', array_slice( $top, 0, 3 ) ) );
+pruefe( 'Der Clown' === $top[0] && 'Der Helfer' === $top[1] && 'Der Wütende' === $top[2], 'Reihenfolge der häufigsten: ' . implode( ', ', array_slice( $top, 0, 3 ) ) );
 pruefe( ! in_array( 'Glitch', array_merge( $top, $rest ), true ) && ! in_array( 'Uralt', array_merge( $top, $rest ), true ), 'Reality Switch oder alter Eintrag in der Aspekt-Auswahl' );
 pruefe( ! array_intersect( $top, $rest ) && in_array( 'Beobachter (Oberaspekt)', $rest, true ), 'Rest-Liste doppelt oder ohne Beobachter' );
-pruefe( count( array_unique( array_merge( $top, $rest ) ) ) === count( mxbo_aspekte() ) + 2, 'Es fehlt ein Aspekt in der Auswahl' );
+pruefe( count( array_unique( array_merge( $top, $rest ) ) ) === count( mxbo_aspekte() ) + 1, 'Nur Oberaspekte und der Beobachter in der Auswahl' );
 
 // 3) Logbuch: Felder setzen, Tageswerte ableiten, Leeres löscht, anderes bleibt unberührt
 $tag = '2026-11-12'; $GLOBALS['MXT_LB'] = array( $tag => array( 'st' => 3, 'en' => 2, 'tx' => 'Text bleibt', 'txl' => array( array( 'id' => 'a', 'tx' => 'Text bleibt' ) ), 'f' => array( 'en_abend' => 2, 'gf_abend' => array( 'Müde' ), 'gf_tags' => array( 'Müde' ), 'ern_m' => array( 1 ) ) ) );
