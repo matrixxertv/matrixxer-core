@@ -296,7 +296,7 @@ function mxjz_js() {
    (Z.b||[]).forEach(function(x){var q=btn("mxjz-zq"+(x.da?" da":""),""),i=el("i","",x.i),t=el("span","",({start:"Periode",ov:"Eisprung",ende:"Periode vorbei","in":"Intim"})[x.k]||x.t),h=el("em","","✓");q.appendChild(i);q.appendChild(t);q.appendChild(h);
     q.onclick=function(){q.disabled=true;var f=new FormData();f.append("action","mxtb_zyk_jetzt");f.append("_ajax_nonce",Z.n);f.append("zq",x.k);f.append("d",Z.d);
      fetch(C.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){q.disabled=false;if(j&&j.success){x.da=!x.da;q.classList.toggle("da",x.da);toast(x.da?"✓ Eingetragen":"✓ Zurückgenommen");if(x.da)jz({o:"zyk"});alleNeu()}else toast((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt.",1)}).catch(function(){q.disabled=false;toast("Keine Verbindung.",1)})};g.appendChild(q)});
-   b.appendChild(g);return null}}};
+   b.appendChild(g);if(window.mxci.zyFelder)window.mxci.zyFelder(b);return null}}};
  // Mahlzeit: öffnet das Essen-Fenster als Karte, gleich bei der richtigen Mahlzeit
  var mahlZeile=function(k,ic,t){var nm=function(){return !!(S.nm&&S.nm[k])};return {k:"ml"+k,ic:ic,t:t,fertig:false,mehr:"noch etwas eintragen",wert:function(){return (S.ml&&S.ml[k])||(nm()?"nichts gegessen":(k===1&&S.sn?"Snack eingetragen":"noch nichts"))},ok:function(){return !!(S.ml&&S.ml[k])||nm()||(k===1&&!!S.sn)},
   bau:function(bd){var b=wrap(bd),g=el("div","mxjz-zg"),u=(C.essenu||{})["m"+k],e=el("a","mxjz-zq"),n=btn("mxjz-zq"+(nm()?" da":""),""),sn=el("a","mxjz-zq");

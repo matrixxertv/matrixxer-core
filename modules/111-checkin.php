@@ -22,7 +22,7 @@ function mxci_ok() {
 function mxci_aktiv() { return mxci_ok() && function_exists( 'mxdd_aktiv' ) && mxdd_aktiv(); }
 function mxci_jetzt() { $h = function_exists( 'mxnl_stunde' ) ? (int) mxnl_stunde() : (int) current_time( 'G' ); return $h < 11 ? 'm' : ( $h < 17 ? 't' : 'a' ); }
 // Knöpfe und Links dieser Ansicht (für den Hover-Schutz, modules/110-hover-schutz.php)
-function mxci_klicks() { return array( 'mxci-p', 'mxci-ed', 'mxci-rk', 'mxci-ovx', 'mxci-fb', 'mxci-sm1', 'mxci-wsp' ); }
+function mxci_klicks() { return array( 'mxci-p', 'mxci-ed', 'mxci-rk', 'mxci-ovx', 'mxci-fb', 'mxci-sm1', 'mxci-wsp', 'mxci-ch' ); }
 
 function mxci_html( $uid ) {
 	return mxci_css() . '<div class="mxci mxci1" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( mxci_wo_cfg( $uid ) ) ) . '"><div class="mxci-kopf mxci1-k"><b>Dein Check-in</b><em id="mxci1-n"></em></div><div class="mxci-pn" id="mxci-e"></div></div>' . mxci_js() . mxci_ov_assets();
@@ -36,13 +36,25 @@ function mxci_bt_werte() {
 	foreach ( mxci_bt_felder() as $x ) { foreach ( array( 'morgen', 'mittag', 'abend' ) as $sl ) { $v = (int) ( $f[ $x[1] . '_' . $sl ] ?? 0 ); if ( $v > 0 ) { $o[ $x[1] . '_' . $sl ] = $v; } } }
 	return (object) $o;
 }
+// Zyklus-Fragen (Beschwerden, Stimmung im Hintergrund, Lust, Harmonie): dieselben Felder wie in der Logbuch-Karte „Zyklus“, nur wenn der Baustein eingeschaltet ist
+function mxci_zy_felder() {
+	$o = array(); if ( ! function_exists( 'mxln_bt_def' ) ) { return $o; } $def = mxln_bt_def(); if ( ! isset( $def['zyklus'] ) ) { return $o; }
+	foreach ( $def['zyklus']['f'] as $fl ) { if ( in_array( $fl['t'], array( 'chips', 'wahl', 'skala' ), true ) && empty( $fl['s'] ) ) { $o[] = array( 'k' => $fl['k'], 't' => $fl['t'], 'l' => $fl['l'], 'o' => $fl['o'] ); } }
+	return $o;
+}
+function mxci_zy_werte() {
+	$o = array(); if ( ! function_exists( 'mxln_tag' ) || ! function_exists( 'mxtb_eintraege' ) ) { return (object) $o; }
+	$f = (array) ( mxtb_eintraege()[ mxln_tag() ]['f'] ?? array() );
+	foreach ( mxci_zy_felder() as $x ) { if ( isset( $f[ $x['k'] ] ) && '' !== $f[ $x['k'] ] && array() !== $f[ $x['k'] ] ) { $o[ $x['k'] ] = $f[ $x['k'] ]; } }
+	return (object) $o;
+}
 function mxci_bt_cfg() {
 	$k = array();
 	if ( function_exists( 'mxln_bt_def' ) ) {
 		$def = mxln_bt_def();
 		foreach ( mxci_bt_felder() as $n => $x ) { if ( isset( $def[ $x[0] ] ) ) { foreach ( $def[ $x[0] ]['f'] as $fl ) { if ( $fl['k'] === $x[1] ) { $k[ $n ] = array( $x[1], $x[2] ); } } } }
 	}
-	return array( 'n' => wp_create_nonce( 'mxci' ), 'u' => admin_url( 'admin-ajax.php' ), 'k' => (object) $k, 'w' => mxci_bt_werte() );
+	return array( 'n' => wp_create_nonce( 'mxci' ), 'u' => admin_url( 'admin-ajax.php' ), 'k' => (object) $k, 'w' => mxci_bt_werte(), 'z' => mxci_zy_felder(), 'zw' => mxci_zy_werte() );
 }
 // 52-Wochen-Programm im Check-in: Eintrag zur aktuellen Woche je Tageszeit, oder „Später“ (morgens und mittags: gilt als abgehakt und geht zur nächsten Tageszeit)
 function mxci_wo_sp( $uid ) { $m = get_user_meta( $uid, 'mxci_wsp', true ); $h = function_exists( 'mxco_heute' ) ? mxco_heute( $uid ) : current_time( 'Y-m-d' ); return ( is_array( $m ) && ( $m['d'] ?? '' ) === $h ) ? $m : array( 'd' => $h ); }
@@ -64,10 +76,10 @@ add_action( 'wp_ajax_mxci_wo', function () {
 add_action( 'wp_ajax_mxci_bt', function () {
 	check_ajax_referer( 'mxci', 'n' );
 	if ( ! mxci_ok() || ! function_exists( 'mxln_bt_save' ) ) { wp_send_json_error( 'Das ist gerade nicht verfügbar.' ); }
-	$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ); $erlaubt = array(); foreach ( mxci_bt_felder() as $x ) { $erlaubt[] = $x[1]; }
+	$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ); $erlaubt = array(); foreach ( mxci_bt_felder() as $x ) { $erlaubt[] = $x[1]; } foreach ( mxci_zy_felder() as $x ) { $erlaubt[] = $x['k']; }
 	if ( ! in_array( $k, $erlaubt, true ) ) { wp_send_json_error( 'Das hat nicht geklappt.' ); }
 	$f = mxln_bt_save( mxln_tag() ); if ( '' !== (string) $f ) { wp_send_json_error( (string) $f ); }
-	wp_send_json_success( array( 'w' => mxci_bt_werte() ) );
+	wp_send_json_success( array( 'w' => mxci_bt_werte(), 'zw' => mxci_zy_werte() ) );
 } );
 // Vor den Streifen der Morgen- und Abend-Runde (die geben dann nur noch ihre Daten und Bausteine her)
 add_filter( 'mxdd_oben', function ( $h, $uid = 0 ) { return mxci_aktiv() && $uid ? $h . mxci_html( (int) $uid ) : $h; }, 5, 2 );
@@ -167,6 +179,7 @@ function mxci_css() {
 .mxci .mxci-ed{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin:0;padding:6px 12px;border:1.5px dashed #bfe5cb;border-radius:14px;background:#f3fbf5;color:#2d7a47;font:inherit;font-size:14.5px;font-weight:800;text-align:left;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxci-ed i{margin-left:auto;font-style:normal;font-size:20px;line-height:1;transition:transform .2s}.mxci-ed.on i{transform:rotate(90deg)}
 .mxci-bl{margin:14px 0 6px;font-size:15px;font-weight:700;color:#6a6585}.mxci-sm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .mxci .mxci-sm1{min-height:50px;padding:0;border:1.5px solid #e3ddf7;border-radius:14px;background:#fff;font-size:26px;line-height:1;cursor:pointer}.mxci .mxci-sm1.on{background:#7c4dff;border-color:#7c4dff;box-shadow:0 0 0 2px rgba(124,77,255,.25)}.mxci .mxci-sm1:disabled{opacity:.6}
+.mxci-chs{display:flex;flex-wrap:wrap;gap:6px}.mxci .mxci-ch{min-height:38px;margin:0;padding:4px 14px;border:2px solid #cdbfff;border-radius:99px;background:#fff;color:#14112b;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxci .mxci-ch.on{background:#2a1670;border-color:#2a1670;color:#fff}.mxci-fh{display:block;margin:-2px 0 6px;font-size:12.5px;color:#6a6585}.mxci-ei{display:flex;gap:8px;margin-top:8px}.mxci-ei input{flex:1;min-width:0;padding:9px 12px;border:1.5px solid #cdbfff;border-radius:12px;font:inherit;font-size:15px}
 .mxci-rb{padding:4px 14px 14px;border-top:1px solid #efeafc}
 .mxci .mxci-fb{display:block;width:100%;min-height:48px;margin:14px 0 0;padding:0 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxmr-inl .mxmr-ta{min-height:110px}
 .mxci-wta{display:block;width:100%;min-height:96px;margin:6px 0 0;padding:10px 12px;border:1.5px solid #cdbfff;border-radius:14px;background:#fff;font:inherit;font-size:16px;color:#14112b;resize:vertical}.mxci-wcb{display:block;margin:8px 0 0;font-size:14.5px}.mxci-wbar{display:flex;gap:8px;margin-top:10px}.mxci-wbar .mxci-fb{flex:1;margin:0}.mxci .mxci-wsp{min-height:48px;margin:0;padding:0 18px;border:2px solid #cdbfff;border-radius:999px;background:#fff;color:#4b2fd0;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:none;text-transform:none}
@@ -232,6 +245,22 @@ function mxci_js() {
      bd.appendChild(bar);return null}};
    api.liste(h,[rw]);api.eNeu()})};
  setTimeout(woAnbau,40);
+ // Zyklus-Fragen unter den vier Knöpfen der Zyklus-Zeile (speichern sofort, wie in der Logbuch-Karte)
+ api.zyFelder=function(bd){var cfg={};try{cfg=JSON.parse(R.getAttribute("data-bt")||"{}")}catch(x){}var F=cfg.z||[],W=cfg.zw||{};if(!F.length)return;
+  var sp=function(k,v,cb){var f=new FormData();f.append("action","mxci_bt");f.append("n",cfg.n);f.append("k",k);f.append("slot","");if(v instanceof Array){v.forEach(function(q){f.append("v[]",q)})}else f.append("v",String(v));
+   fetch(cfg.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){if(j.data&&j.data.zw)W=j.data.zw;api.toast("✓ Gespeichert");cb(0)}else{api.toast((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt.",1);cb(1)}}).catch(function(){api.toast("Keine Verbindung.",1);cb(1)})};
+  F.forEach(function(fl){var lab=fl.l,hint="",m=lab.match(/^(.*?)\s*\((.*)\)\s*$/);if(m){lab=m[1];hint=m[2]}bd.appendChild(el("p","mxci-bl",lab));if(hint)bd.appendChild(el("small","mxci-fh",hint));
+   if(fl.t==="skala"){var cur=+W[fl.k]||0,row=el("div","mxci-sm"),bs=[];["😞","🙁","😐","🙂","😄"].forEach(function(e,i){var b=el("button","mxci-sm1",e);b.type="button";b.setAttribute("aria-label",String(i+1));if(cur===i+1)b.classList.add("on");
+     b.onclick=function(){var vor=cur,neu=cur===i+1?0:i+1;cur=neu;bs.forEach(function(x,q){x.classList.toggle("on",neu===q+1)});sp(fl.k,neu,function(er){if(er){cur=vor;bs.forEach(function(x,q){x.classList.toggle("on",vor===q+1)})}})};bs.push(b);row.appendChild(b)});bd.appendChild(row);return}
+   var sel=fl.t==="chips"?(W[fl.k] instanceof Array?W[fl.k].slice():[]):(W[fl.k]?[W[fl.k]]:[]),ch=el("div","mxci-chs"),opts=(fl.o||[]).slice();
+   var mark=function(){[].forEach.call(ch.querySelectorAll(".mxci-ch"),function(y){y.classList.toggle("on",sel.indexOf(y.getAttribute("data-v"))>-1)})};
+   var speich=function(vor){sp(fl.k,fl.t==="wahl"?(sel[0]||""):sel,function(er){if(er){sel=vor;mark()}})};
+   var mkc=function(q,verb){var b=el("button","mxci-ch",q);b.type="button";b.setAttribute("data-v",q);if(verb)b.hidden=true;b.onclick=function(){var vor=sel.slice(),i=sel.indexOf(q);if(fl.t==="wahl")sel=i>-1?[]:[q];else if(i>-1)sel.splice(i,1);else sel.push(q);mark();speich(vor)};return b};
+   opts.forEach(function(q,i){ch.appendChild(mkc(q,i>=8&&sel.indexOf(q)<0))});
+   if(opts.length>8&&ch.querySelector("[hidden]")){var mo=el("button","mxci-ch mxci-mo","Mehr …");mo.type="button";mo.onclick=function(){[].forEach.call(ch.querySelectorAll("[hidden]"),function(y){y.hidden=false});mo.hidden=true};ch.appendChild(mo)}
+   mark();bd.appendChild(ch);
+   if(fl.k==="zy_hg"){var ew=el("div","mxci-ei"),ei=document.createElement("input"),eb=el("button","mxci-ch","Hinzufügen");ei.type="text";ei.maxLength=30;ei.placeholder="Eigene Stimmung …";eb.type="button";
+    eb.onclick=function(){var v=ei.value.trim();if(!v)return;var vor=sel.slice();if(opts.indexOf(v)<0){opts.push(v);ch.insertBefore(mkc(v,0),ch.querySelector(".mxci-ch.mxci-mo")||null)}if(sel.indexOf(v)<0)sel.push(v);mark();ei.value="";speich(vor)};ew.appendChild(ei);ew.appendChild(eb);bd.appendChild(ew)}})};
  // Smiley-Reihen für Körper und Beziehung (je Tageszeit: morgen, mittag, abend)
  api.btRows=function(bd,slot){var cfg={};try{cfg=JSON.parse(R.getAttribute("data-bt")||"{}")}catch(x){}var K=cfg.k||{},W=cfg.w||{},F=["😞","😕","😐","🙂","😄"],any=false;
   ["ko","be"].forEach(function(n){var d=K[n];if(!d)return;any=true;var key=d[0]+"_"+slot,cur=+W[key]||0,row=el("div","mxci-sm"),bs=[];
