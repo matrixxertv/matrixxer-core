@@ -282,7 +282,7 @@ function mxjz_js() {
   var spar=function(cb){var t=ta.value.trim();if(!t||t===(fr.a||"")){cb("");return}jz({o:"frage",tx:t},function(f){if(!f){fr=S.frage||fr;toast("✓ Gespeichert")}cb(f)})};
   ok.style.cssText="margin-top:10px;width:100%";ok.onclick=function(){ok.disabled=true;spar(function(){ok.disabled=false})};bd.appendChild(ok);return {flush:spar}};
  var ok=function(k){return !!(S.ok&&S.ok[k])};
- var alleNeu=function(){["m","t","a"].forEach(function(g){var l=IL[g];if(!l)return;l.refresh();var z=l.zahl();window.mxci.zahl(g,z[0],z[1])})};
+ var alleNeu=function(){["m","t","a"].forEach(function(g){var l=IL[g];if(!l)return;l.refresh();var z=l.zahl();window.mxci.zahl(g,z[0],z[1])});if(window.mxci.eNeu)window.mxci.eNeu()};
  // Zeilen, die in allen drei Reitern stehen: Stimmung und Energie, Tagebuch, Zyklus, „Was ist gerade?“
  var lichtZeile=function(){return {k:"lb",ic:"🌟",t:"Lichtblick",fertig:false,mehr:"noch einen eintragen",wert:function(){return (S.lb||[]).length?(S.lb||[]).length+" im Glas":"noch offen"},ok:function(){return (S.lb||[]).length>0},bau:function(bd){lichtBau(wrap(bd),null);return null}}};
  var tbZeile=function(z){return {k:"tb",ic:"📓",t:"Tagebuch",fertig:false,zaehlt:z,mehr:"noch einen schreiben",wert:function(){var n=+S.tbn||0;return n?(n===1?"1 Eintrag heute":n+" Einträge heute"):"noch offen"},ok:function(){return (+S.tbn||0)>0},bau:function(bd){return tbBau(wrap(bd))}}};
@@ -320,6 +320,9 @@ function mxjz_js() {
   r.push(tbZeile(false));if(C.zy)r.push(zyZeile());r.push(jetztZeile("a"));return r};
  if(W.getAttribute("data-inl")&&window.mxci){var HM=document.getElementById("mxci-m"),HT=document.getElementById("mxci-t"),HA=document.getElementById("mxci-a");
   if(HM)IL.m=window.mxci.liste(HM,rowsMorgen());if(HT)IL.t=window.mxci.liste(HT,rowsTag());if(HA)IL.a=window.mxci.liste(HA,rowsAbend());
+  var HE=document.getElementById("mxci-e");
+  if(HE){var sl1=new Date().getHours()<17?"mittag":"abend",pick={frage:1,lb:1,tb:1,intention:1},re=rowsAbend().filter(function(r){return pick[r.k]}),ord=["stimmung","lb","tb","intention","frage"],ee=[stZeile(sl1,sl1==="abend"?"stimmung":"st")].concat(re);
+   ee.sort(function(x,y){var i=ord.indexOf(x.k==="st"?"stimmung":x.k),j=ord.indexOf(y.k==="st"?"stimmung":y.k);return i-j});window.mxci.liste(HE,ee)}
   inl=alleNeu;inl()}
  var pb=W.querySelector(".mxjz-plus"),ab=W.querySelector(".mxjz-abend");if(pb)pb.onclick=function(){fenster();plus("")};if(ab)ab.onclick=function(){fenster();abend(erster())};
  try{var q=location.search;if(W.getAttribute("data-inl")){}else if(/[?&]jz=1/.test(q)){fenster();plus("")}else if(/[?&]ar=1/.test(q)){fenster();abend(erster())}}catch(e){}
