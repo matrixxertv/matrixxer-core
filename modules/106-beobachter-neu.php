@@ -79,7 +79,7 @@ function mxbn_stufen() { return array( 'fremd', 'erkannt', 'versöhnt', 'geführ
 // Was jede Stufe heißt (ein kurzer Satz, steht im Profil unter der Auswahl): der Weg jedes Aspekts bis hinter die Angst
 function mxbn_stufen_text() { return array( 'Er steuert dich, ohne dass du es merkst.', 'Du bemerkst ihn als Beobachter.', 'Du kennst seine zwei Seiten und nimmst beide an.', 'Du entscheidest frei, wann er ans Steuer darf.', 'Du hast die Angst hinter ihm durchschaut.' ); }
 function mxbn_stufe_max() { return count( mxbn_stufen() ) - 1; }
-function mxbn_luecken() { return array( 'danach' => 'Danach', 'mitten' => 'Mittendrin', 'davor' => 'Davor' ); }
+function mxbn_luecken() { return array( 'davor' => 'Bewusst gewählt', 'mitten' => 'Beim Wechsel', 'danach' => 'Nach dem Wechsel' ); }
 function mxbn_ist_beob( $w ) { $w = (string) $w; return false !== mb_stripos( $w, 'beobachter' ) || false !== mb_stripos( $w, 'wahres selbst' ) || 0 === mb_strpos( $w, '👁' ); }
 function mxbn_map( $uid ) { $m = get_user_meta( $uid, 'mxoa_map', true ); return is_array( $m ) ? $m : array(); }
 // Glaubenssätze kurz für den Überblick: Art (pos, neg, leer), Satz, Thema, Stärke, neuer Satz (die letzten 60, neueste zuerst)
@@ -846,7 +846,7 @@ function mxbn_js() {
   var zn=am&&!beob(am.w)?(am.ob||am.w):"",zp=zn?(C.pf||{})[zn]:null,zs=btn("mxbn-kn mxbn-zs","");zs.appendChild(el("small","","⚖️ Die zwei Seiten"));zs.appendChild(el("b","",(zn?kurz(zn)+": ":"")+"Gegenpol und Angst dahinter"));
   zs.appendChild(el("small","mxbn-hs",zp&&(zp.pol||zp.angst)?[zp.angst,zp.pol].filter(function(v){return !!v}).join(" ⇄ "):"+ direkt eintragen"));zs.onclick=function(){seiten(zn)};awz.appendChild(zs);
   if(nach){var ne=null;e.forEach(function(x){if(x.id===nach)ne=x});if(ne){var nk=el("div","mxbn-nach");nk.appendChild(el("p","ok","✓ Gezählt: "+nm(ne.w)+(ne.ob&&nm(ne.ob)!==nm(ne.w)?" → "+nm(ne.ob):"")+" · "+ne.z+" Uhr"));
-    if(!ne.bl){nk.appendChild(el("p","mxbn-frage","Wann hast du es bemerkt?"));nk.appendChild(luecke(ne,zeichne))}
+    if(!ne.bl){nk.appendChild(el("p","mxbn-frage","Wie war der Wechsel?"));nk.appendChild(luecke(ne,zeichne))}
     var md=btn("mxbn-gh","Mehr dazu");md.style.cssText="margin-top:10px;width:100%";md.onclick=function(){detail(ne)};nk.appendChild(md);P.appendChild(nk)}}
   var hat=!!(st||e.length)&&!stAend,gk=karte("",""),fr=el("p","mxbn-frage",stAend?"Wer war heute früh am Steuer?":(hat?"Wer ist jetzt da?":"Wer ist heute am Steuer?"));fr.appendChild(el("small","",stAend?"Dein Start-Aspekt wird ersetzt.":(hat?"Ein Tipp zählt den Wechsel.":"Dein Start-Aspekt. Ein Tipp genügt.")));if(!C.slim)gk.appendChild(fr);if(st){var sr=el("div","mxbn-stz"),sx=el("span","","🌅 Start-Aspekt: "+ikon(st.ob||st.w)+" "+nm(st.ob||st.w)),sb=btn("mxbn-gh",stAend?"Abbrechen":"Ändern");sb.onclick=function(){stAend=!stAend;zeichne()};sr.appendChild(sx);sr.appendChild(sb);gk.appendChild(sr)}
   var g=el("div","mxbn-g4"),al=el("div","mxbn-alle");al.hidden=!alleAuf;
@@ -906,7 +906,7 @@ function mxbn_js() {
   var k=karte("Vom Mitspieler zum Beobachter",sum?"diese Woche: "+(jetztW.mitten+jetztW.davor)+" von "+(jetztW.danach+jetztW.mitten+jetztW.davor)+" im Moment":"");try{var kh=k.firstChild;kh.style.flexWrap="wrap";kh.firstChild.style.whiteSpace="nowrap";if(kh.children[1])kh.children[1].style.flex="0 0 100%"}catch(e){}
   if(!sum){k.appendChild(el("p","mxbn-info","Die Kurve wächst ab deinem nächsten Eintrag: Tippe nach einem Wechsel an, wann du ihn bemerkt hast (danach, mittendrin oder davor)."))}
   var gw=el("div","mxbn-wo"),gl=el("div","mxbn-wl");wo.forEach(function(w){var s=el("div",""),t=w.danach+w.mitten+w.davor;[["danach","#b9b4cc"],["mitten","#e0b040"],["davor",GRUEN]].forEach(function(a){if(!t||!w[a[0]])return;var i=el("i","");i.style.background=a[1];i.style.height=(100*w[a[0]]/t)+"%";i.title=C.lu[a[0]]+": "+w[a[0]];s.appendChild(i)});gw.appendChild(s);gl.appendChild(el("span","",w.l))});
-  k.appendChild(gw);k.appendChild(gl);var lg=el("div","mxbn-sl");[["Danach","#b9b4cc"],["Mittendrin","#e0b040"],["Davor",GRUEN]].forEach(function(a){var x=el("span","");var d=el("i","");d.style.background=a[1];x.appendChild(d);x.appendChild(document.createTextNode(a[0]));lg.appendChild(x)});k.appendChild(lg);T.appendChild(k);
+  k.appendChild(gw);k.appendChild(gl);var lg=el("div","mxbn-sl");[["Nach dem Wechsel","#b9b4cc"],["Beim Wechsel","#e0b040"],["Bewusst gewählt",GRUEN]].forEach(function(a){var x=el("span","");var d=el("i","");d.style.background=a[1];x.appendChild(d);x.appendChild(document.createTextNode(a[0]));lg.appendChild(x)});k.appendChild(lg);T.appendChild(k);
   }
   if(al||w==="zahl"){
   var z=WEG.z||{},zk=karte("In Zahlen",""),zg=el("div","mxbn-zk");[[z.a||0,"Aspekt­wechsel"],[WEG.trig||0,"Trigger"],[WEG.gs||0,"Glaubens­sätze"],[WEG.gesp||0,"Gespräche"],[z.s||0,"Reality Switch"],[z.t||0,"Traum­zeichen"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));zg.appendChild(d)});zk.appendChild(zg);T.appendChild(zk);
