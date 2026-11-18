@@ -55,7 +55,7 @@ def bauen(mid, m, q, lang):
         out += t + stille(max(MINP, g * rest / sum(gew)))
     out += stille(NACH)
     name = '%s-%s-%s.mp3' % (mid, 'l' if lang else 'k', hashlib.sha1(('mxrp:' + mid).encode()).hexdigest()[:8])
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-ar', '24000', '-c:a', 'libmp3lame', '-q:a', '5', os.path.join(ZIEL, name)], input=out.tobytes(), check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-ar', '24000', '-c:a', 'libmp3lame', '-q:a', '6', os.path.join(ZIEL, name)], input=out.tobytes(), check=True)
     return name, round(len(out) / RATE, 1), round(rede, 1)
 
 

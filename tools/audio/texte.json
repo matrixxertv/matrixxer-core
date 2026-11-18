@@ -10,7 +10,7 @@
   ["Alles, was war, ist vorbei. Alles, was kommt, ist noch nicht da. Es gibt nur diesen Atemzug.", 2.5],
   ["Ich bin hier. Jetzt.", 3],
   ["Nimm diese Ruhe mit in deinen Tag.", 0.5]]},
- "praesenz": {"k": 60, "l": 180, "z": [
+ "praesenz": {"k": 60, "l": 120, "z": [
   ["Für die nächste Minute gibt es nichts zu erledigen.", 1],
   ["Lass deinen Blick weich werden oder schließ die Augen.", 1],
   ["Spür, wie dein Atem von selbst kommt und geht. Du musst ihn nicht lenken.", 3],
@@ -20,7 +20,7 @@
   ["Du bist da. Mehr braucht dieser Moment nicht.", 3],
   ["Atme einmal tief ein, und lang wieder aus.", 2],
   ["Gut gemacht. Nimm diese Wachheit mit.", 0.5]]},
- "sinne": {"k": 180, "l": 360, "z": [
+ "sinne": {"k": 180, "l": 300, "z": [
   ["Diese Übung holt dich aus dem Kopf zurück in den Moment. Lass die Augen offen und schau dich in Ruhe um.", 1.5],
   ["Finde fünf Dinge, die du sehen kannst. Benenne sie innerlich, eins nach dem anderen.", 6],
   ["Achte auf Farben, auf Formen, auf Licht und Schatten.", 4],
@@ -42,7 +42,7 @@
   ["Wenn dein Kopf abschweift, kehr freundlich zu den Worten zurück.", 6],
   ["Ich bin hier. Jetzt.", 3],
   ["Lass das Mantra ausklingen und spür die Stille danach.", 2]]},
- "seufzen": {"k": 60, "l": 180, "wdh": [3, 4, 3], "z": [
+ "seufzen": {"k": 60, "l": 120, "wdh": [3, 4, 3], "z": [
   ["Zieh die Schultern einmal hoch zu den Ohren, und lass sie fallen.", 2],
   ["Atme durch die Nase ein. Zieh am Ende noch ein kleines Stück Luft nach.", 1.5],
   ["Und lass alles mit einem langen, hörbaren Seufzer aus dem Mund strömen.", 3],
@@ -52,7 +52,7 @@
   ["Und alles loslassen. Schultern, Gesicht, Bauch.", 3],
   ["Atme jetzt ganz normal weiter. Spür nach, was sich gelöst hat.", 4],
   ["Dein Körper weiß, wie Loslassen geht.", 0.5]]},
- "wahl": {"k": 60, "l": 180, "z": [
+ "wahl": {"k": 60, "l": 120, "z": [
   ["Wenn alles zu viel wird, vergisst der Körper, dass er wählen kann. Wir erinnern ihn daran.", 1],
   ["Frag dich: Möchte ich gerade sitzen, stehen oder liegen? Wähl, und folge dem.", 4],
   ["Frag dich: Möchte ich die Augen offen oder geschlossen haben?", 3],
@@ -70,7 +70,7 @@
   ["Atme noch dreimal lang aus und lass das Gefühl größer werden.", 6],
   ["Lös die Hände langsam. Die Ruhe bleibt.", 2],
   ["Immer wenn du deine Hände so auf dein Herz legst, erinnert sich dein Körper an diesen Moment.", 0.5]]},
- "sicherort": {"k": 240, "l": 480, "z": [
+ "sicherort": {"k": 240, "l": 420, "z": [
   ["Mach es dir bequem und schließ die Augen. In den nächsten Minuten besuchst du einen Ort, an dem du vollkommen geborgen bist.", 2],
   ["Atme ein paarmal ruhig ein und lang aus. Mit jedem Ausatmen sinkst du ein wenig tiefer in deine Unterlage.", 5],
   ["Lass vor deinem inneren Auge einen Ort entstehen. Er kann echt sein oder erfunden. Ein Strand, eine Lichtung, ein Zimmer, ein Ort aus deiner Kindheit.", 6],
@@ -124,7 +124,7 @@
   ["Atme durch die Füße ein, als käme der Atem aus der Erde. Und atme durch die Füße wieder aus.", 8],
   ["Du bist hier. Du bist getragen. Du bist verwurzelt.", 4],
   ["Atme tief ein, streck dich, und nimm diese Standfestigkeit mit.", 0.5]]},
- "beobachter": {"k": 180, "l": 360, "z": [
+ "beobachter": {"k": 180, "l": 300, "z": [
   ["In dir gibt es einen Platz, von dem aus du alles anschauen kannst, ohne mitgerissen zu werden. Dorthin gehen wir jetzt.", 2],
   ["Schließ die Augen und atme ein paarmal ruhig aus.", 4],
   ["Stell dir vor, du sitzt am Ufer eines Flusses. Das Wasser zieht ruhig an dir vorbei.", 5],
