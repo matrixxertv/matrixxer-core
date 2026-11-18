@@ -348,6 +348,8 @@ foreach ( $gmm as $gid => $gx ) {
 	pruefe( ! preg_match( '/Arzt|Therap|Patient|Diagnos|Trauma/iu', $gx['titel'] . $gx['text'] ), "Meditation $gid: Text ohne Arzt- und Therapie-Wörter" );
 }
 pruefe( 3 === $frei, 'genau drei Meditationen sind frei' );
+foreach ( $gmm as $gid => $gx ) { $bf = dirname( __DIR__ ) . '/img/ruhepol/u_gm_' . $gid . '.jpg'; pruefe( file_exists( $bf ) && filesize( $bf ) > 20000, "Kachelbild fehlt: u_gm_$gid.jpg" ); }
+foreach ( array( 'koerperreise', 'klartraum' ) as $rb ) { pruefe( file_exists( dirname( __DIR__ ) . '/img/relax/' . $rb . '.jpg' ), "Kachelbild fehlt: img/relax/$rb.jpg" ); }
 $dau = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/data/meditation/rp/dauer.json' ), true );
 foreach ( $gmm as $gid => $gx ) { foreach ( array( 'k', 'l' ) as $gv ) { pruefe( abs( (float) ( $dau[ $gid ][ $gv ]['sek'] ?? 0 ) - 60 * $gx[ $gv ] ) <= 5, "Aufnahme $gid ($gv) dauert nicht " . $gx[ $gv ] . ' Minuten' ); } }
 foreach ( $personen as $name => $f ) {

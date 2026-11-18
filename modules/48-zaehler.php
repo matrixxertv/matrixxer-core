@@ -506,7 +506,7 @@ function mxrx_html( $tabs, $in, $z ) {
 	foreach ( $bs as $k => $b ) {
 		if ( ! isset( $tabs[ $k ] ) ) { continue; }
 		$auf = $k === $z; $breit = 'stress' === $k;
-		$g .= '<a class="mxrx-pk k-' . esc_attr( $k ) . ( $breit ? ' mxrx-wide' : '' ) . ( $auf ? ' on' : '' ) . '" data-p="' . esc_attr( $k ) . '" style="--c:' . esc_attr( $b[3] ) . '" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => $k ) ) ) . '"><span class="mxrx-pi"></span>'
+		$g .= '<a class="mxrx-pk k-' . esc_attr( $k ) . ( $breit ? ' mxrx-wide' : '' ) . ( $auf ? ' on' : '' ) . '" data-p="' . esc_attr( $k ) . '" style="--c:' . esc_attr( $b[3] ) . '" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => $k ) ) ) . '"><span class="mxrx-pi"></span>' . ( 'gefuehrt' === $k && function_exists( 'mxz_gefuehrt_neu_zahl' ) && mxz_gefuehrt_neu_zahl() > 0 ? '<em class="mxrx-neu">+' . (int) mxz_gefuehrt_neu_zahl() . ' Neu</em>' : '' )
 			. ( $breit ? '<span class="mxrx-tt"><b>' . esc_html( $b[1] ) . '</b><small>' . esc_html( $b[2] ) . '</small></span>' : '<b>' . esc_html( $b[1] ) . '</b><small>' . esc_html( $b[2] ) . '</small>' ) . '</a>';
 		$pn .= '<div class="mxrx-p mxz-pane" id="mxrx-p-' . esc_attr( $k ) . '" data-p="' . esc_attr( $k ) . '"' . ( $auf ? '' : ' hidden' ) . ' style="--c:' . esc_attr( $b[3] ) . '"><div class="mxrx-ph">' . $b[0] . ' ' . esc_html( $b[1] ) . '</div><div class="mxrx-pb">' . ( $in[ $k ] ?? '' ) . '</div></div>';
 	}
@@ -547,43 +547,72 @@ function mxz_uebersicht( $uid ) {
 // ---------------------------------------------------------------------------
 function mxz_gefuehrt_liste() {
 	$l = array(
-		'koerperreise' => array( 'titel' => 'Körperreise zur Tiefenentspannung', 'min' => 10, 'datei' => 'data/meditation/koerperreise.mp3', 'text' => 'Du wanderst mit deiner Aufmerksamkeit langsam durch deinen ganzen Körper, von den Füßen bis zum Gesicht, und lässt dabei Stück für Stück los. Am Ende zählst du dich in eine tiefe Ruhe hinein. Gut vor dem Einschlafen oder als Pause mitten am Tag.' ),
-		'klartraum' => array( 'titel' => 'Einschlafmeditation für Klarträume', 'min' => 14, 'datei' => 'data/meditation/klartraum-1.mp3', 'teile' => array( 'data/meditation/klartraum-1.mp3', 'data/meditation/klartraum-2.mp3', 'data/meditation/klartraum-3.mp3' ), 'text' => 'Du entspannst deinen Körper, sinkst in den Zustand zwischen Wachen und Schlafen und nimmst dort Suggestionen auf, die dich im Traum erkennen lassen, dass du träumst. Den Suggestions-Teil (Teil 2) kannst du mehrmals hintereinander hören. Gedacht zum Einschlafen.' ),
+		'koerperreise' => array( 'titel' => 'Körperreise zur Tiefenentspannung', 'bild' => 'img/relax/koerperreise.jpg', 'min' => 10, 'datei' => 'data/meditation/koerperreise.mp3', 'text' => 'Du wanderst mit deiner Aufmerksamkeit langsam durch deinen ganzen Körper, von den Füßen bis zum Gesicht, und lässt dabei Stück für Stück los. Am Ende zählst du dich in eine tiefe Ruhe hinein. Gut vor dem Einschlafen oder als Pause mitten am Tag.' ),
+		'klartraum' => array( 'titel' => 'Einschlafmeditation für Klarträume', 'bild' => 'img/relax/klartraum.jpg', 'min' => 14, 'datei' => 'data/meditation/klartraum-1.mp3', 'teile' => array( 'data/meditation/klartraum-1.mp3', 'data/meditation/klartraum-2.mp3', 'data/meditation/klartraum-3.mp3' ), 'text' => 'Du entspannst deinen Körper, sinkst in den Zustand zwischen Wachen und Schlafen und nimmst dort Suggestionen auf, die dich im Traum erkennen lassen, dass du träumst. Den Suggestions-Teil (Teil 2) kannst du mehrmals hintereinander hören. Gedacht zum Einschlafen.' ),
 	);
 	// Drei kurze gesprochene Meditationen aus Ruhepol sind für alle frei (jeweils kurz und lang)
 	if ( function_exists( 'mxsb_meditationen' ) ) {
 		foreach ( mxsb_meditationen() as $k => $x ) {
-			if ( ! empty( $x['frei'] ) ) { $l[ 'rp_' . $k ] = array( 'titel' => $x['titel'], 'min' => (int) $x['k'], 'min_l' => (int) $x['l'], 'datei' => mxsb_gm_datei( $k, 'k' ), 'lang' => mxsb_gm_datei( $k, 'l' ), 'text' => $x['text'] ); }
+			if ( ! empty( $x['frei'] ) ) { $l[ 'rp_' . $k ] = array( 'titel' => $x['titel'], 'min' => (int) $x['k'], 'min_l' => (int) $x['l'], 'datei' => mxsb_gm_datei( $k, 'k' ), 'lang' => mxsb_gm_datei( $k, 'l' ), 'text' => $x['text'], 'bild' => 'img/ruhepol/u_gm_' . $k . '.jpg', 'neu' => '2026-11-18' ); }
 		}
 	}
 	foreach ( $l as $k => $x ) { if ( ! defined( 'MXC_DIR' ) || ! file_exists( MXC_DIR . $x['datei'] ) ) { unset( $l[ $k ] ); } }
 	return $l;
 }
+// Neu-Kennzeichen: 3 Wochen ab dem Datum im Eintrag
+function mxz_gefuehrt_neu( $x ) {
+	$d = (string) ( $x['neu'] ?? '' );
+	return '' !== $d && time() - (int) strtotime( $d ) < 21 * DAY_IN_SECONDS;
+}
+function mxz_gefuehrt_neu_zahl() {
+	$n = 0; foreach ( mxz_gefuehrt_liste() as $x ) { if ( mxz_gefuehrt_neu( $x ) ) { $n++; } }
+	return $n;
+}
 function mxz_gefuehrt_html() {
 	$liste = mxz_gefuehrt_liste(); if ( ! $liste ) { return ''; }
-	$h = '<style>.mxg-a{display:block;width:100%;margin:10px 0 4px;height:48px}.mxg-tipps{margin:8px 0 0;padding-left:20px}.mxg-tipps li{margin:3px 0}</style>'
-		. '<div class="mxk-card"><h3>🎧 Geführte Meditation</h3><p style="margin:0">Eine ruhige Stimme führt dich durch die Übung. Du musst nichts tun, außer zuzuhören. Die Zeit, die du zuhörst (ab einer Minute), zählt zu deiner Meditationszeit.</p>'
-		. '<ul class="mxg-tipps"><li>Lege dich bequem hin oder setze dich entspannt hin.</li><li>Stell das Handy auf „Bitte nicht stören“ und die Lautstärke leise.</li><li>Du darfst dabei einschlafen. Die Aufnahme endet von selbst.</li></ul>'
-		. '<p style="margin:12px 0 4px"><b>🎵 Hintergrundklang</b> (läuft leise unter der Stimme)</p><select id="mxg-kl" style="width:100%;min-height:46px;border-radius:12px;border:1px solid #cfc8f0;padding:8px 10px;font-size:16px;background:#fff;color:#14112b"><option value="">Ohne Musik</option><option value="pad">Sanfter Klangteppich</option><option value="meer">Meeresrauschen</option><option value="regen">Regen</option><option value="schale">Klangschale</option></select>'
-		. '<p style="margin:10px 0 0" class="mxk-small">Lautstärke des Hintergrunds: <input type="range" id="mxg-lt" min="5" max="100" value="35" style="vertical-align:middle;width:55%"></p></div>';
+	$feld = 'width:100%;min-height:46px;border-radius:12px;border:1px solid #cfc8f0;padding:8px 10px;font-size:16px;background:#fff;color:#14112b';
+	// Kacheln: Bild, Titel, Dauer. Ein Tipp öffnet die Karte mit dem Player.
+	$h = '<style>.mxg-a{display:block;width:100%;margin:10px 0 4px;height:48px}.mxg-tipps{margin:8px 0 0;padding-left:20px}.mxg-tipps li{margin:3px 0}'
+		. '.mxg-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}.mxg-g button.mxg-k{position:relative;display:flex;flex-direction:column;padding:0;margin:0;overflow:hidden;border:3px solid var(--c,#b5483a);border-radius:18px;background:#fff;color:#14112b;text-align:left;cursor:pointer;box-shadow:none;min-width:0;font:inherit}'
+		. '.mxg-k .mxg-bi{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;background:var(--c,#b5483a) center/cover no-repeat;font-size:40px}.mxg-k b{display:block;padding:8px 10px 0;font-size:14.5px;font-weight:800;line-height:1.25;color:#14112b}.mxg-k small{display:block;padding:2px 10px 10px;margin-top:auto;font-size:12px;color:#5d5878}'
+		. '.mxg-k em,.mxrx a.mxrx-pk em.mxrx-neu{position:absolute;left:8px;top:8px;padding:3px 9px;border-radius:999px;background:#f7c86a;color:#2a1670;font-style:normal;font-size:11.5px;font-weight:800;line-height:1.3;box-shadow:0 1px 4px rgba(0,0,0,.25)}'
+		. '.mxg-ov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:999999;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,12,60,.6)}.mxg-ov[hidden]{display:none}.mxg-kt{box-sizing:border-box;width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:0 0 calc(84px + env(safe-area-inset-bottom))}'
+		. '.mxg-kh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--c,#b5483a);color:#fff;font-size:16px;font-weight:800;position:sticky;top:0;z-index:2}.mxg-kh button{flex:0 0 auto;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:18px;font-weight:800;cursor:pointer;box-shadow:none}'
+		. '.mxg-kbild{width:100%;aspect-ratio:16/9;background:var(--c,#b5483a) center/cover no-repeat}.mxg-kb{padding:14px 16px 4px}.mxg-kb .mxk-card{margin:0 0 12px;padding:0;background:transparent!important;box-shadow:none!important;border:0}.mxg-kb .mxk-card[hidden]{display:none}.mxg-kb .mxk-card>h3{margin:0 0 6px}.mxg-kb details{margin:0 0 10px;border-top:1px solid #ece8f8;padding-top:10px}.mxg-kb summary{font-weight:800;cursor:pointer;color:#14112b}.mxg-zu{display:block;width:100%;min-height:48px;margin:6px 0 0;border:0;border-radius:999px;background:#f0ebff;color:#4b2fd0;font-size:16px;font-weight:800;cursor:pointer}'
+		. '@media(min-width:700px){.mxg-g{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.mxg-ov{align-items:center}.mxg-kt{border-radius:22px;padding-bottom:16px}}</style>'
+		. '<div class="mxg-w" style="grid-column:1/-1"><p style="margin:0 0 12px">Eine ruhige Stimme führt dich durch die Übung. Tippe eine Kachel an und lehn dich zurück. Die Hörzeit zählt zu deiner Meditationszeit.</p>';
+	$g = ''; $k0 = '';
 	foreach ( $liste as $k => $x ) {
-		$tl = ''; $src = plugins_url( $x['datei'], MXC_FILE ) . '?v=' . MXC_VERSION; $min = (int) $x['min'] . ' Minuten';
+		$bu = ! empty( $x['bild'] ) && file_exists( MXC_DIR . $x['bild'] ) ? plugins_url( $x['bild'], MXC_FILE ) . '?v=' . MXC_VERSION : '';
+		$dz = ! empty( $x['lang'] ) ? (int) $x['min'] . ' oder ' . (int) $x['min_l'] . ' Min.' : ( ! empty( $x['teile'] ) ? 'ab ' . (int) $x['min'] . ' Min.' : (int) $x['min'] . ' Min.' );
+		$g .= '<button type="button" class="mxg-k" data-k="' . esc_attr( $k ) . '" data-b="' . esc_url( $bu ) . '" data-t="' . esc_attr( $x['titel'] ) . '"><span class="mxg-bi"' . ( $bu ? ' style="background-image:url(' . esc_url( $bu ) . ')"' : '' ) . '>' . ( $bu ? '' : '🎧' ) . '</span>' . ( mxz_gefuehrt_neu( $x ) ? '<em>Neu</em>' : '' ) . '<b>' . esc_html( $x['titel'] ) . '</b><small>🎧 ' . esc_html( $dz ) . '</small></button>';
+	}
+	$h .= '<div class="mxg-g">' . $g . '</div></div><div class="mxg-ov" id="mxg-ov" hidden><div class="mxg-kt"><div class="mxg-kh"><span id="mxg-kn"></span><button type="button" class="mxg-x" aria-label="Schließen">✕</button></div><div class="mxg-kbild" id="mxg-kbild"></div><div class="mxg-kb">';
+	foreach ( $liste as $k => $x ) {
+		$tl = ''; $src = plugins_url( $x['datei'], MXC_FILE ) . '?v=' . MXC_VERSION;
 		if ( ! empty( $x['teile'] ) ) {
 			$u = array(); foreach ( $x['teile'] as $t ) { $u[] = plugins_url( $t, MXC_FILE ) . '?v=' . MXC_VERSION; }
-			$tl = ' data-teile="' . esc_attr( wp_json_encode( $u ) ) . '"'; $min = 'ca. ' . (int) $x['min'] . ' Minuten, mit Wiederholung länger';
+			$tl = ' data-teile="' . esc_attr( wp_json_encode( $u ) ) . '"';
 		}
-		if ( ! empty( $x['lang'] ) ) { $min = (int) $x['min'] . ' oder ' . (int) $x['min_l'] . ' Minuten'; }
-		$h .= '<div class="mxk-card"><h3>' . esc_html( $x['titel'] . ' (' . $min . ')' ) . '</h3><p style="margin:0 0 6px">' . esc_html( $x['text'] ) . '</p>';
+		$h .= '<div class="mxk-card" data-k="' . esc_attr( $k ) . '" hidden><p style="margin:0 0 6px">' . esc_html( $x['text'] ) . '</p>';
 		if ( ! empty( $x['lang'] ) ) {
-			$h .= '<p style="margin:10px 0 4px"><b>⏱ Länge</b></p><select class="mxg-ver" aria-label="Länge wählen" style="width:100%;min-height:46px;border-radius:12px;border:1px solid #cfc8f0;padding:8px 10px;font-size:16px;background:#fff;color:#14112b"><option value="' . esc_url( $src ) . '">Kurz: ' . (int) $x['min'] . ' Min., wenn es schnell gehen soll</option><option value="' . esc_url( plugins_url( $x['lang'], MXC_FILE ) . '?v=' . MXC_VERSION ) . '">Lang: ' . (int) $x['min_l'] . ' Min., mit mehr Stille zum Nachspüren</option></select>';
+			$h .= '<p style="margin:10px 0 4px"><b>⏱ Länge</b></p><select class="mxg-ver" aria-label="Länge wählen" style="' . $feld . '"><option value="' . esc_url( $src ) . '">Kurz: ' . (int) $x['min'] . ' Min., wenn es schnell gehen soll</option><option value="' . esc_url( plugins_url( $x['lang'], MXC_FILE ) . '?v=' . MXC_VERSION ) . '">Lang: ' . (int) $x['min_l'] . ' Min., mit mehr Stille zum Nachspüren</option></select>';
 		}
 		if ( $tl ) {
-			$h .= '<ul class="mxg-tipps"><li><b>Teil 1: Einleitung und Entspannung</b>, ca. 8 Minuten</li><li><b>Teil 2: Hypnose und Suggestionen</b>, ca. 4,5 Minuten pro Durchgang</li><li><b>Teil 3: Ausleitung in den Schlaf</b>, ca. 1 Minute</li></ul><p style="margin:10px 0 4px"><b>🔁 Teil 2 (Hypnose und Suggestionen) wiederholen</b></p><select class="mxg-wd" style="width:100%;min-height:46px;border-radius:12px;border:1px solid #cfc8f0;padding:8px 10px;font-size:16px;background:#fff;color:#14112b">';
+			$h .= '<ul class="mxg-tipps"><li><b>Teil 1: Einleitung und Entspannung</b>, ca. 8 Minuten</li><li><b>Teil 2: Hypnose und Suggestionen</b>, ca. 4,5 Minuten pro Durchgang</li><li><b>Teil 3: Ausleitung in den Schlaf</b>, ca. 1 Minute</li></ul><p style="margin:10px 0 4px"><b>🔁 Teil 2 (Hypnose und Suggestionen) wiederholen</b></p><select class="mxg-wd" style="' . $feld . '">';
 			foreach ( array( 1 => '1× (ca. 14 Minuten gesamt)', 2 => '2× (ca. 18 Minuten gesamt)', 3 => '3× (ca. 23 Minuten gesamt)', 4 => '4× (ca. 28 Minuten gesamt)', 5 => '5× (ca. 32 Minuten gesamt)', 7 => '7× (ca. 41 Minuten gesamt)', 10 => '10× (ca. 55 Minuten gesamt)' ) as $n => $lb ) { $h .= '<option value="' . (int) $n . '">' . esc_html( $lb ) . '</option>'; }
 			$h .= '</select><p class="mxk-small mxg-st" style="margin:6px 0 0"></p>';
 		}
 		$h .= '<audio class="mxg-a" controls preload="none" controlslist="nodownload" data-k="' . esc_attr( $k ) . '"' . $tl . ' src="' . esc_url( $src ) . '">Dein Browser kann die Aufnahme nicht abspielen.</audio></div>';
 	}
+	$h .= '<details><summary>🎵 Hintergrundklang</summary><p style="margin:8px 0 4px" class="mxk-small">Läuft leise unter der Stimme.</p><select id="mxg-kl" style="' . $feld . '"><option value="">Ohne Musik</option><option value="pad">Sanfter Klangteppich</option><option value="meer">Meeresrauschen</option><option value="regen">Regen</option><option value="schale">Klangschale</option></select>'
+		. '<p style="margin:10px 0 0" class="mxk-small">Lautstärke des Hintergrunds: <input type="range" id="mxg-lt" min="5" max="100" value="35" style="vertical-align:middle;width:55%"></p></details>'
+		. '<details><summary>💡 Tipps</summary><ul class="mxg-tipps"><li>Lege dich bequem hin oder setze dich entspannt hin.</li><li>Stell das Handy auf „Bitte nicht stören“ und die Lautstärke leise.</li><li>Du darfst dabei einschlafen. Die Aufnahme endet von selbst.</li><li>Die Zeit, die du zuhörst (ab etwa einer Minute), zählt zu deiner Meditationszeit.</li></ul></details>'
+		. '<button type="button" class="mxg-zu mxg-x">Schließen</button></div></div></div>'
+		. '<script>(function(){var ov=document.getElementById("mxg-ov");if(!ov||ov.getAttribute("data-i"))return;ov.setAttribute("data-i","1");var pn=ov.closest(".mxrx-p");if(pn){var c=getComputedStyle(pn).getPropertyValue("--c");if(c)ov.style.setProperty("--c",c)}document.body.appendChild(ov);'
+		. 'function zu(){ov.querySelectorAll("audio").forEach(function(a){a.pause()});ov.hidden=true;document.documentElement.style.overflow=""}'
+		. 'document.addEventListener("click",function(e){var k=e.target.closest?e.target.closest("button.mxg-k"):null;if(!k)return;var id=k.getAttribute("data-k"),b=k.getAttribute("data-b");ov.querySelectorAll(".mxg-kb .mxk-card").forEach(function(x){x.hidden=x.getAttribute("data-k")!==id});document.getElementById("mxg-kn").textContent=k.getAttribute("data-t");var kb=document.getElementById("mxg-kbild");kb.style.backgroundImage=b?"url("+b+")":"";kb.style.display=b?"":"none";ov.hidden=false;ov.querySelector(".mxg-kt").scrollTop=0;document.documentElement.style.overflow="hidden"});'
+		. 'ov.addEventListener("click",function(e){if(e.target===ov||(e.target.closest&&e.target.closest(".mxg-x")))zu()});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)zu()})})();</script>';
 	return $h . '<script>(function(){var u=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ',n=' . wp_json_encode( wp_create_nonce( 'mxnl_ent' ) ) . ';document.querySelectorAll("audio.mxg-a").forEach(function(a){var t0=0,sek=0;
 function stop(){if(t0){sek+=(Date.now()-t0)/1000;t0=0}if(sek>=50){var f=new FormData();f.append("action","mxnl_ent");f.append("min",Math.max(1,Math.round(sek/60)));f.append("k",a.getAttribute("data-k")||"");f.append("_ajax_nonce",n);try{fetch(u,{method:"POST",body:f,credentials:"same-origin"}).catch(function(){})}catch(e){}sek=0}}
 var ks=document.getElementById("mxg-kl"),lt=document.getElementById("mxg-lt");function kl(an){if(!window.mxKlang)return;if(!an||!ks||!ks.value){window.mxKlang("");return}if(window.mxAudioInit)window.mxAudioInit();window.mxKlang(ks.value);if(window.mxKlangLaut&&lt)window.mxKlangLaut(lt.value/100)}
