@@ -28,6 +28,14 @@ function mxp_bereiche() {
 }
 // Schlüssel => ID des Mitgliederbereichs (Beitrag mx_bereich) je Einzelbereich
 function mxp_bz_ids() { $o = get_option( 'mxp_bz', array() ); return is_array( $o ) ? $o : array(); }
+// Noch nicht freigegebene Bereiche: Deep Dive, Traumdeutung, Klartraum mit Luna. Nur die Leitung kommt hinein, bis die Freigabe da ist
+// (Option mxp_frei_<bereich> = 1 oder ab 27.11.2026). Gilt für Kacheln und direkte Links, weil alle Prüfungen über mxp_hat_zugang laufen.
+function mxp_gesperrt_keys() { return array( 'durchlauf', 'traumdeutung', 'klartraum' ); }
+function mxp_ist_frei( $key ) {
+	if ( ! in_array( $key, mxp_gesperrt_keys(), true ) ) { return true; }
+	if ( get_option( 'mxp_frei_' . $key ) || wp_date( 'Y-m-d' ) >= '2026-11-27' ) { return true; }
+	return 'durchlauf' === $key && function_exists( 'mxbn_dd_frei' ) && mxbn_dd_frei();
+}
 // Zugang: Admin, Paket (alle Bereiche) oder der einzeln gekaufte Bereich. $key leer = irgendein Bereich.
 function mxp_hat_zugang( $key = '', $uid = 0 ) {
 	static $c = array();
@@ -36,10 +44,11 @@ function mxp_hat_zugang( $key = '', $uid = 0 ) {
 	if ( $uid < 1 ) { return false; }
 	$ck = $uid . '|' . $key; if ( isset( $c[ $ck ] ) ) { return $c[ $ck ]; }
 	$ok = user_can( $uid, 'manage_options' );
+	if ( ! $ok && '' !== $key && ! mxp_ist_frei( $key ) ) { return $c[ $ck ] = false; }
 	if ( ! $ok && function_exists( 'mxk_has_access' ) ) {
 		$b = mxp_bereich_id(); $ok = $b > 0 && mxk_has_access( $b, $uid );
 		if ( ! $ok ) {
-			$ids = mxp_bz_ids(); $keys = '' === $key ? array_keys( mxp_bereiche() ) : array( $key );
+			$ids = mxp_bz_ids(); $keys = '' === $key ? array_values( array_filter( array_keys( mxp_bereiche() ), 'mxp_ist_frei' ) ) : array( $key );
 			foreach ( $keys as $k ) { $id = (int) ( $ids[ $k ] ?? 0 ); if ( $id > 0 && mxk_has_access( $id, $uid ) ) { $ok = true; break; } }
 		}
 	}
