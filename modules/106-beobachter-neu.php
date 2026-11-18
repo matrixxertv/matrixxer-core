@@ -559,7 +559,7 @@ function mxbn_css() {
 .mxbn-liste{display:grid;gap:6px;margin:12px 0 0}
 .mxbn .mxbn-z{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 10px;border-radius:14px;border:1px solid #e3ddf7;background:#faf9fe;color:#14112b;font-size:14.5px;text-align:left;cursor:pointer}
 .mxbn-z .zt{font-size:12.5px;font-weight:700;color:#6a6585}.mxbn-z b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mxbn-z .st{cursor:default}
-.mxbn .mxbn-sq{display:grid;gap:5px;margin:10px 0 0;padding:10px 12px;border-radius:16px;border:2px solid #e8590c;background:#fff4ec}.mxbn .mxbn-sq b{font-size:14px;color:#8a3a06}.mxbn .mxbn-sq small{font-size:11.5px;color:#6a6585}.mxbn .mxbn-sq select{width:100%;min-height:42px}
+.mxbn .mxbn-sqh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mxbn .mxbn-sq{display:grid;gap:5px;margin:10px 0 0;padding:10px 12px;border-radius:16px;border:2px solid #e8590c;background:#fff4ec}.mxbn .mxbn-sq b{font-size:14px;color:#8a3a06}.mxbn .mxbn-sq small{font-size:11.5px;color:#6a6585}.mxbn .mxbn-sq select{width:100%;min-height:42px}
 .mxbn .mxbn-kompakt{padding:10px 12px}.mxbn .mxbn-kompakt .mxbn-kt{margin:0 0 6px;font-size:14px}.mxbn .mxbn-kompakt .mxbn-bar{height:10px}.mxbn .mxbn-kompakt .mxbn-leg{margin-top:6px;gap:2px 10px;font-size:11.5px}.mxbn .mxbn-kompakt .mxbn-leg i{width:8px;height:8px}.mxbn .mxbn-kompakt .mxbn-lz{color:#6a6585;font-weight:600}.mxbn .mxbn-kompakt .mxbn-liste{gap:4px;margin:8px 0 0}.mxbn .mxbn-kompakt .mxbn-z{min-height:34px;padding:3px 9px;border-radius:11px;font-size:13.5px;grid-template-columns:40px minmax(0,1fr) auto}
 .mxbn-pl{display:inline-flex;align-items:center;min-height:26px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:800;white-space:nowrap;background:#ece5ff;color:#4b2fd0}.mxbn-pl.davor{background:#e8f7ec;color:#17692f}.mxbn-pl.mitten{background:#fbf0d2;color:#7a5600}.mxbn-pl.leer{background:transparent;border:1.5px dashed #cdbfff;color:#6a6585}
 .mxbn-frage{margin:0 0 10px;font-size:15px;font-weight:800;color:#14112b}.mxbn-frage small{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#6a6585}
@@ -1072,10 +1072,10 @@ function mxbn_js() {
    b.onclick=function(){sel=t[0];zeichne()};reihe.appendChild(b)});
   var vb=tagesBalken();if(vb)P.appendChild(vb);
   if(wd)RK.appendChild(reihe);else LK.appendChild(reihe);
-  var sq=el("div","mxbn-sq"),sqs=el("select","mxbn-sel"),sq0=document.createElement("option"),hat0=!!(J.start||e.length);sq.appendChild(el("b","","⚡ Schnelleintrag"));sq0.value="";sq0.textContent=am?"Wer ist jetzt da? Aspekt wählen …":"Wer ist heute am Steuer? Aspekt wählen …";sqs.appendChild(sq0);
+  var sq=el("div","mxbn-sq"),sqs=el("select","mxbn-sel"),sq0=document.createElement("option"),hat0=!!(J.start||e.length);var sqh=el("div","mxbn-sqh");sqh.appendChild(el("b","","⚡ Schnelleintrag"));sqh.appendChild(el("small","","Ein Tipp zählt einen Wechsel."));sq.appendChild(sqh);sq0.value="";sq0.textContent=am?"Wer ist jetzt da? Aspekt wählen …":"Wer ist heute am Steuer? Aspekt wählen …";sqs.appendChild(sq0);
   (C.top||[]).concat(["Beobachter (Oberaspekt)"],C.rest||[]).forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=ikon(x)+" "+nm(x);sqs.appendChild(o)});
   sqs.onchange=function(){var x=sqs.value;if(!x)return;if(am&&am.w===x){toast(kurz(x)+" ist schon am Steuer.",1);sqs.value="";return}sav({o:hat0?"a":"start",w:x},function(er){if(er){sqs.value="";return}toast("✓ "+nm(x)+" gezählt");zeichne()},hat0)};
-  sq.appendChild(sqs);sq.appendChild(el("small","","Ein Tipp zählt einen Wechsel."));(wd?RK:LK).appendChild(sq);P.appendChild(LK);P.appendChild(RK);
+  sq.appendChild(sqs);(wd?RK:LK).appendChild(sq);P.appendChild(LK);P.appendChild(RK);
   if(!sel){if(SSH){var s0=SSH;SSH=null;s0.stumm=1;s0.zu()}slUeb();return}
   var cd=el("div","mxbn-scard"),farbe0={steuer:"#e8590c",trigger:"#d6336c",gs:"#0e9aa7",rad:"#b8860b"};cd.style.setProperty("--tc",farbe0[sel]||"#7c4dff");if(sel==="steuer")cd.classList.add("st");
   var titel={steuer:"Wer ist gerade am Steuer?",trigger:"Trigger festhalten",gs:"Glaubenssätze erkennen",rad:"Mein Rad der Aspekte"};
