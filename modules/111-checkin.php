@@ -246,13 +246,15 @@ function mxci_js() {
    api.liste(h,[rw]);api.eNeu()})};
  setTimeout(woAnbau,40);
  // Zyklus-Fragen unter den vier Knöpfen der Zyklus-Zeile (speichern sofort, wie in der Logbuch-Karte)
- api.zyFelder=function(bd){var cfg={};try{cfg=JSON.parse(R.getAttribute("data-bt")||"{}")}catch(x){}var F=cfg.z||[],W=cfg.zw||{};if(!F.length)return;
+ var ZW=null,zcfg=function(){var c={};try{c=JSON.parse(R.getAttribute("data-bt")||"{}")}catch(x){}if(!ZW)ZW=c.zw||{};return c};
+ api.zyHat=function(){if(!R)return false;zcfg();var h=false,k,v;for(k in ZW){v=ZW[k];if(v&&(!(v instanceof Array)||v.length))h=true}return h};
+ api.zyFelder=function(bd){var cfg=zcfg(),F=cfg.z||[];if(!F.length)return;
   var sp=function(k,v,cb){var f=new FormData();f.append("action","mxci_bt");f.append("n",cfg.n);f.append("k",k);f.append("slot","");if(v instanceof Array){v.forEach(function(q){f.append("v[]",q)})}else f.append("v",String(v));
-   fetch(cfg.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){if(j.data&&j.data.zw)W=j.data.zw;api.toast("✓ Gespeichert");cb(0)}else{api.toast((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt.",1);cb(1)}}).catch(function(){api.toast("Keine Verbindung.",1);cb(1)})};
+   fetch(cfg.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){if(j.data&&j.data.zw)ZW=j.data.zw;api.toast("✓ Gespeichert");cb(0);api.eNeu()}else{api.toast((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt.",1);cb(1)}}).catch(function(){api.toast("Keine Verbindung.",1);cb(1)})};
   F.forEach(function(fl){var lab=fl.l,hint="",m=lab.match(/^(.*?)\s*\((.*)\)\s*$/);if(m){lab=m[1];hint=m[2]}bd.appendChild(el("p","mxci-bl",lab));if(hint)bd.appendChild(el("small","mxci-fh",hint));
-   if(fl.t==="skala"){var cur=+W[fl.k]||0,row=el("div","mxci-sm"),bs=[];["😞","🙁","😐","🙂","😄"].forEach(function(e,i){var b=el("button","mxci-sm1",e);b.type="button";b.setAttribute("aria-label",String(i+1));if(cur===i+1)b.classList.add("on");
+   if(fl.t==="skala"){var cur=+ZW[fl.k]||0,row=el("div","mxci-sm"),bs=[];["😞","🙁","😐","🙂","😄"].forEach(function(e,i){var b=el("button","mxci-sm1",e);b.type="button";b.setAttribute("aria-label",String(i+1));if(cur===i+1)b.classList.add("on");
      b.onclick=function(){var vor=cur,neu=cur===i+1?0:i+1;cur=neu;bs.forEach(function(x,q){x.classList.toggle("on",neu===q+1)});sp(fl.k,neu,function(er){if(er){cur=vor;bs.forEach(function(x,q){x.classList.toggle("on",vor===q+1)})}})};bs.push(b);row.appendChild(b)});bd.appendChild(row);return}
-   var sel=fl.t==="chips"?(W[fl.k] instanceof Array?W[fl.k].slice():[]):(W[fl.k]?[W[fl.k]]:[]),ch=el("div","mxci-chs"),opts=(fl.o||[]).slice();
+   var sel=fl.t==="chips"?(ZW[fl.k] instanceof Array?ZW[fl.k].slice():[]):(ZW[fl.k]?[ZW[fl.k]]:[]),ch=el("div","mxci-chs"),opts=(fl.o||[]).slice();
    var mark=function(){[].forEach.call(ch.querySelectorAll(".mxci-ch"),function(y){y.classList.toggle("on",sel.indexOf(y.getAttribute("data-v"))>-1)})};
    var speich=function(vor){sp(fl.k,fl.t==="wahl"?(sel[0]||""):sel,function(er){if(er){sel=vor;mark()}})};
    var mkc=function(q,verb){var b=el("button","mxci-ch",q);b.type="button";b.setAttribute("data-v",q);if(verb)b.hidden=true;b.onclick=function(){var vor=sel.slice(),i=sel.indexOf(q);if(fl.t==="wahl")sel=i>-1?[]:[q];else if(i>-1)sel.splice(i,1);else sel.push(q);mark();speich(vor)};return b};
