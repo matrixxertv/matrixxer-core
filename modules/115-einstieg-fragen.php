@@ -101,7 +101,6 @@ function mxon_intro() {
 		array( 'i' => '🏕', 't' => 'Dein BaseCamp', 'x' => 'Hier beobachtest du dich selbst, in kleinen Schritten. Vier Bereiche warten auf dich:', 'l' => $l ),
 		array( 'i' => '🌬', 't' => 'Relax und 52 Wochen', 'x' => 'In Relax kommst du mit Atmen, Meditation und Hypnose zur Ruhe. Das 52-Wochen-Programm führt dich Woche für Woche, mit einem Thema und einer kleinen Aufgabe.' ),
 		array( 'i' => '☀️', 't' => 'Mein Tag', 'x' => 'Deine Liste für jeden Tag. Sie zeigt nur das, was du dir aussuchst. Gleich legst du fest, was darauf steht.' ),
-		array( 'i' => '🧭', 't' => 'Mentor Portal', 'x' => 'Der vertiefende Bereich mit persönlicher Begleitung öffnet später. Bis dahin hast du im BaseCamp alles, was du brauchst.' ),
 		array( 'i' => '🔒', 't' => 'Deine Daten', 'x' => 'Träume, Logbuch und Tagebuch siehst nur du. Geteilt wird nur, was du selbst teilst.' ),
 		array( 'i' => '✨', 't' => 'Jetzt bist du dran', 'x' => 'Es kommen ein paar einfache Fragen, Bereich für Bereich. Es gibt kein Richtig oder Falsch, und du kannst alles später ändern.' ),
 	);

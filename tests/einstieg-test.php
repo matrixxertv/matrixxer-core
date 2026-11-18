@@ -35,7 +35,7 @@ t( ! isset( $M['mxnn_bett'] ) && ! isset( $M['mxht_sel'] ) && ! isset( $M['mxtb_
 $M = array(); $F = mxon_fragen( 1 ); $ids = array_column( $F, 'id' ); $gr = array_values( array_unique( array_column( $F, 'g' ) ) );
 t( array( 'logbuch', 'selbst', 'matrix', 'nachtlabor', 'relax', 'mails' ) === $gr && $gr === array_values( array_intersect( array_keys( mxon_bereiche() ), $gr ) ), 'Fragen sind nach den BaseCamp-Bereichen geordnet' );
 foreach ( array( 'selbst', 'matrix', 'sport', 'beziehung', 'erinn' ) as $id ) { t( in_array( $id, $ids, true ), 'Frage fehlt: ' . $id ); }
-t( false === strpos( wp_json_encode_x( mxon_intro() ), 'KI-Begleiter' ) && false !== strpos( wp_json_encode_x( mxon_intro() ), 'öffnet später' ) && false !== strpos( wp_json_encode_x( mxon_intro() ), 'Selbsterkenntnis' ), 'Einführung: Mentor Portal „öffnet später“, Selbsterkenntnis gehört zum BaseCamp' );
+t( false === strpos( wp_json_encode_x( mxon_intro() ), 'KI-Begleiter' ) && false === strpos( wp_json_encode_x( mxon_intro() ), 'Mentor Portal' ) && 6 === count( mxon_intro() ) && false !== strpos( wp_json_encode_x( mxon_intro() ), 'Selbsterkenntnis' ), 'Einführung: sechs Karten ohne Mentor Portal, Selbsterkenntnis gehört zum BaseCamp' );
 // Traumzeichen-Fehler: „Träume festhalten“ darf den Reality Switch nicht mitschalten
 $_POST = array( 'a' => array( 'traum' => '1' ) ); try { $H['admin_post_mxon_fertig'](); } catch ( Exception $e ) {} $s = $M['mxht_sel']['s'];
 t( 1 === $s['tr_traum'] && 1 === $s['nl_zeichen'] && ! isset( $s['rl_wechsel'] ), 'Träume festhalten schaltet Traum und Traumzeichen, aber nicht den Reality Switch' );
