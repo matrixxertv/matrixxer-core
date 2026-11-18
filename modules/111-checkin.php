@@ -59,7 +59,7 @@ function mxci_bt_cfg() {
 // 52-Wochen-Programm im Check-in: Eintrag zur aktuellen Woche je Tageszeit, oder „Später“ (morgens und mittags: gilt als abgehakt und geht zur nächsten Tageszeit)
 function mxci_wo_sp( $uid ) { $m = get_user_meta( $uid, 'mxci_wsp', true ); $h = function_exists( 'mxco_heute' ) ? mxco_heute( $uid ) : current_time( 'Y-m-d' ); return ( is_array( $m ) && ( $m['d'] ?? '' ) === $h ) ? $m : array( 'd' => $h ); }
 function mxci_wo_cfg( $uid ) {
-	if ( ! function_exists( 'mxln_woche' ) ) { return (object) array(); } $w = mxln_woche( $uid ); if ( empty( $w['w'] ) ) { return (object) array(); } $sp = mxci_wo_sp( $uid );
+	if ( ! function_exists( 'mxln_woche' ) ) { return (object) array(); } $w = mxln_woche( $uid ); if ( ! is_array( $w ) || empty( $w['w'] ) ) { return (object) array(); } // wer das 52-Wochen-Programm noch nicht gestartet hat, bekommt hier ein leeres Objekt zurück $sp = mxci_wo_sp( $uid );
 	return $w + array( 'm' => (int) ( $sp['m'] ?? 0 ), 't' => (int) ( $sp['t'] ?? 0 ) );
 }
 add_action( 'wp_ajax_mxci_wo', function () {
