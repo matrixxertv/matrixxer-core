@@ -1,4 +1,4 @@
-// Browser-Prüfung für „Mein Fortschritt“: Kacheln öffnen ihre Karte (Handy von unten, Desktop rechts), jede Karte lädt erst beim Antippen,
+// Browser-Prüfung für „Mein Fortschritt“: Kacheln (Meine Woche, Meine Bereiche, Dranbleiben) öffnen ihre Karte (Handy von unten, Desktop rechts), jede Karte lädt erst beim Antippen,
 // nichts ragt aus der Karte oder aus der Seite, die Karte schließt am Handy wieder. Geprüft mit vollem und mit leerem Konto.
 // Aufruf: NODE_PATH=$(npm root -g) node tests/fortschritt-browser.js   (braucht Playwright und PHP; Bilder mit BILDER=/ordner)
 const { chromium } = require('playwright'); const { execFileSync } = require('child_process'); const path = require('path'); const os = require('os'); const fs = require('fs');
@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const { execFileSync } = require('ch
       await p.route('http://x.test/**', r => { const q = r.request(); if ('POST' === q.method()) { posts++; const m = /name="mxfn_k"\r\n\r\n(\w+)/.exec(q.postData() || ''); const k = m ? m[1] : ''; return r.fulfill({ contentType: 'application/json', body: JSON.stringify(karten[k] ? { success: true, data: { html: karten[k] } } : { success: false }) }); } return r.fulfill({ contentType: 'text/html', body: html }); });
       await p.goto('http://x.test/community/?ansicht=bereich'); await p.waitForTimeout(300);
       const offen = () => p.evaluate(() => { const o = document.querySelector('.mxfn-ov'); if (!o || 'none' === getComputedStyle(o).display) return ''; const x = document.querySelector('.mxfn-k.on'); return x ? x.getAttribute('data-k') : ''; });
-      if ((await offen()) !== (breit ? 'bereiche' : '')) f.push(n + ': beim Öffnen ' + (breit ? 'muss rechts die erste Karte stehen' : 'darf keine Karte offen sein'));
+      if ((await offen()) !== (breit ? 'tag' : '')) f.push(n + ': beim Öffnen ' + (breit ? 'muss rechts die Karte Meine Woche stehen' : 'darf keine Karte offen sein'));
       if (posts !== (breit ? 1 : 0)) f.push(n + ': beim Öffnen der Seite darf nur die sichtbare Karte geladen werden');
       for (const k of Object.keys(karten)) {
         await p.click('.mxfn-k[data-k="' + k + '"]'); await p.waitForTimeout(200); if ((await offen()) !== k) f.push(n + ': Karte ' + k + ' öffnet nicht');
@@ -23,8 +23,20 @@ const { chromium } = require('playwright'); const { execFileSync } = require('ch
         if (process.env.BILDER) await p.screenshot({ path: path.join(process.env.BILDER, konto + (breit ? '-desktop-' : '-handy-') + k + '.png') });
         if (!breit) { await p.click('.mxfn-x'); await p.waitForTimeout(80); if ((await offen()) !== '') f.push(n + ': Karte ' + k + ' schließt nicht'); }
       }
-      // Meine Bereiche: ein Bereich in der Liste öffnet seine Karte
-      if ('voll' === konto) { await p.click('.mxfn-k[data-k="bereiche"]'); await p.waitForTimeout(150); await p.click('.mxfn-br[data-geh="nacht"]'); await p.waitForTimeout(200); if ((await offen()) !== 'nacht') f.push(n + ': Tipp auf Nachtlabor in Meine Bereiche öffnet die Karte nicht'); }
+      if ('voll' === konto) {
+        // Meine Woche: ein Bereich in der Liste öffnet seine Karte
+        await p.click('.mxfn-k[data-k="tag"]'); await p.waitForTimeout(150); await p.click('.mxfn-br[data-geh="nacht"]'); await p.waitForTimeout(200); if ((await offen()) !== 'nacht') f.push(n + ': Tipp auf Nachtlabor in Meine Woche öffnet die Karte nicht');
+        // Reiter: Zusammenhänge zeigt nur seinen Inhalt, der Überblick ist dann weg
+        await p.click('.mxfn-tabs button[data-t="z"]'); await p.waitForTimeout(80);
+        const r = await p.evaluate(() => [...document.querySelectorAll('.mxfn-shb .mxfn-tp')].filter(x => 'none' !== getComputedStyle(x).display).map(x => x.getAttribute('data-t')).join(','));
+        if ('z' !== r) f.push(n + ': Reiter Zusammenhänge zeigt nicht nur seinen Inhalt (' + r + ')');
+        if (process.env.BILDER) await p.screenshot({ path: path.join(process.env.BILDER, konto + (breit ? '-desktop-' : '-handy-') + 'nacht-zus.png') });
+        if (!breit) { await p.click('.mxfn-x'); await p.waitForTimeout(80); }
+        // Ein Satz in Meine Woche öffnet seine Karte
+        const ziel = await p.getAttribute('.mxfn-auf button[data-geh]', 'data-geh'); await p.click('.mxfn-auf button[data-geh]'); await p.waitForTimeout(200); if ((await offen()) !== ziel) f.push(n + ': ein Satz in Meine Woche öffnet seine Karte nicht');
+        if (!breit) { await p.click('.mxfn-x'); await p.waitForTimeout(80); }
+      }
+      if (process.env.BILDER) { await p.evaluate(() => window.scrollTo(0, 0)); await p.screenshot({ path: path.join(process.env.BILDER, konto + (breit ? '-desktop-' : '-handy-') + 'seite.png'), fullPage: !breit }); }
       if (posts > Object.keys(karten).length) f.push(n + ': eine schon geladene Karte wurde noch einmal geladen');
       await p.close();
     }

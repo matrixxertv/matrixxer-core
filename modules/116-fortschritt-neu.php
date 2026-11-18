@@ -1,24 +1,19 @@
 <?php
 /**
- * Matrixxer Core: Mein Fortschritt, neu aufgebaut (Funktionen mxfn_, Oberfläche mxfn-).
+ * Matrixxer Core: Mein Fortschritt (Funktionen mxfn_, Oberfläche mxfn-).
  *
- * Aufbau: oben die Erklärkachel und „Auf einen Blick“ (vier Zahlen, immer sichtbar). Darunter gleich große Kacheln, jede in ihrer Farbe.
+ * Die Seite, von oben nach unten:
+ *  - Meine Woche        immer offen: eine Serie, die letzten 7 Tage und bis zu drei Sätze, was diese Woche auffällt (quer über alle Bereiche)
+ *  - Meine Bereiche     eine Kachel je Bereich, die wichtigste Zahl steht schon außen (letzte 30 Tage gegen die 30 davor).
+ *                       Bereiche ohne Eintrag stehen klein unter „Noch nicht begonnen“.
+ *  - Dranbleiben        Level & Abzeichen, 52 Wochen, Academy, Wochenchallenge als kleine Kacheln
  * Eine Kachel öffnet ihre Karte: am Handy und in der App von unten, am Desktop rechts neben den Kacheln. Keine Unterseiten.
  * Jede Karte wird erst beim Antippen geladen (ein Aufruf der Seite selbst mit mxfn_k), damit die Seite schnell da ist.
  *
- * Gedacht aus Sicht der Person: Bleibe ich dran? Wo bin ich wie aktiv? Werde ich besser? Was wirkt bei mir?
- *  - Meine Bereiche     aktive Tage je Bereich in den letzten 30 Tagen (mit Pfeil gegen die 30 davor)
- *  - Mein Tag & Serie   Serie, 7 Tage, was oft offen bleibt (gemerkter Stand von „Mein Tag“, user_meta mxfn_tg)
- *  - Level & Abzeichen  mit Balken zu den nächsten Abzeichen
- *  - 52 Wochen          mit Rückblick je Programmwoche
- *  - Logbuch            was dir guttut, Monatsvergleich, Beschwerden, Lichtblick-Glas, Sport, Zyklus
- *  - Ernährung          Hauptnährstoffe, Eiweißziel, was regelmäßig zu kurz kommt
- *  - Selbsterkenntnis, Matrix & Realität, Nachtlabor: Zahlen wie „Im Überblick“ im Bereich, dazu Verlauf und was wirkt
- *  - Relax & Atmen      BOLT (Start gegen heute), Atem- und Meditations-Minuten
- *  - Meine Zähler       Reality Check, bewusste Momente, Dankbarkeit, eigener Zähler (eigene Kachel, nicht bei Relax)
- *  - Academy            Lernfortschritt je Bereich
- *  - Wochenchallenge    das Gemeinschaftsziel, am Ende
- * Fast jede Karte zeigt den Vergleich: die letzten 7 Tage gegen die 7 Tage davor.
+ * Jede Karte ist gleich aufgebaut (mxfn_bau): ein Satz, höchstens drei Zahlen, die wichtigste Grafik groß und offen,
+ * dann die Reiter „Zusammenhänge“ und „Alles im Detail“. Ein Zeitraum für alles: die letzten 30 Tage gegen die 30 davor.
+ * Es gibt nur eine Serie (oben in Meine Woche), Stimmung und Lichtblicke stehen nur im Logbuch.
+ * Zusammenhänge zwischen den Bereichen (mxfn_zus) erscheinen erst bei genug Einträgen und nur, wenn der Unterschied deutlich ist.
  * Die Daten bleiben, wo sie sind; hier wird nur angezeigt. Ohne dieses Modul erscheint die alte Seite (modules/47-app.php, mxa_bereich_html).
  */
 defined( 'ABSPATH' ) || exit;
@@ -41,9 +36,9 @@ function mxfn_logbuch( $uid ) { if ( function_exists( 'mxtb_eintraege' ) && (int
 // ---------------------------------------------------------------------------
 // Bausteine für die Karten
 // ---------------------------------------------------------------------------
-// Zahlen-Kacheln: array( Symbol, Wert, Beschriftung )
+// Zahlen-Kacheln: array( Symbol, Wert, Beschriftung, Pfeil als fertiges HTML (kann fehlen) )
 function mxfn_z( $l ) {
-	$h = ''; foreach ( $l as $x ) { if ( ! $x ) { continue; } $h .= '<div><i aria-hidden="true">' . $x[0] . '</i><b>' . esc_html( (string) $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></div>'; }
+	$h = ''; foreach ( $l as $x ) { if ( ! $x ) { continue; } $h .= '<div><i aria-hidden="true">' . $x[0] . '</i><b>' . esc_html( (string) $x[1] ) . ( isset( $x[3] ) && '' !== $x[3] ? ' ' . $x[3] : '' ) . '</b><small>' . esc_html( $x[2] ) . '</small></div>'; }
 	$n = substr_count( $h, '<div>' ); // Spalten am Desktop: bis 4 nebeneinander, 6 als 3 + 3, damit keine Kachel allein in einer Reihe steht
 	return '' === $h ? '' : '<div class="mxfn-z s' . ( $n <= 4 ? $n : ( 0 === $n % 3 ? 3 : 4 ) ) . '">' . $h . '</div>';
 }
@@ -64,18 +59,12 @@ function mxfn_saeulen( $l, $einheit = '' ) {
 	foreach ( $l as $x ) { $h .= '<div><b>' . esc_html( mxfn_komma( $x[1] ) ) . '</b><i><u style="height:' . round( 100 * (float) $x[1] / $max, 1 ) . '%"></u></i><small>' . esc_html( (string) $x[0] ) . '</small></div>'; }
 	return '<div class="mxfn-sa e" style="grid-template-columns:repeat(' . count( $l ) . ',minmax(0,1fr))" title="' . esc_attr( $einheit ) . '">' . $h . '</div>';
 }
-// Vergleich: die letzten 7 Tage gegen die 7 Tage davor (Pfeil nach oben, unten oder gleich)
-function mxfn_vgl( $jetzt, $vor, $was, $weniger_gut = false ) {
-	$jetzt = (float) $jetzt; $vor = (float) $vor; if ( $jetzt <= 0 && $vor <= 0 ) { return ''; }
-	$r = $jetzt > $vor ? 'up' : ( $jetzt < $vor ? 'dn' : 'eq' ); $gut = 'eq' === $r ? 'eq' : ( ( 'up' === $r ) !== $weniger_gut ? 'gut' : 'acht' );
-	return '<p class="mxfn-vg ' . $gut . '"><i aria-hidden="true">' . ( 'up' === $r ? '▲' : ( 'dn' === $r ? '▼' : '●' ) ) . '</i><span><b>' . esc_html( mxfn_komma( $jetzt ) . ' ' . $was ) . '</b> in den letzten 7 Tagen<small>Die 7 Tage davor: ' . esc_html( mxfn_komma( $vor ) ) . ( 'up' === $r ? ' · mehr als zuvor' : ( 'dn' === $r ? ' · weniger als zuvor' : ' · gleich geblieben' ) ) . '</small></span></p>';
-}
 // Kleiner Pfeil für Listen (Monat gegen Vormonat)
 function mxfn_pfeil( $jetzt, $vor ) { return (float) $jetzt > (float) $vor ? '<em class="up">▲</em>' : ( (float) $jetzt < (float) $vor ? '<em class="dn">▼</em>' : '<em class="eq">●</em>' ); }
 function mxfn_in( $set, $von, $bis ) { $n = 0; foreach ( (array) $set as $d => $x ) { if ( (string) $d >= $von && (string) $d <= $bis ) { $n++; } } return $n; }
 
 // ---------------------------------------------------------------------------
-// Aktive Tage je Bereich (letzte 60 Tage): Grundlage für „Meine Bereiche“ und den Vergleich zur Vorwoche
+// Aktive Tage je Bereich (letzte 60 Tage): Grundlage für die Kennzahlen, Meine Woche und die Zusammenhänge
 // ---------------------------------------------------------------------------
 function mxfn_aktiv( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
@@ -107,13 +96,90 @@ function mxfn_aktiv( $uid ) {
 }
 // Atmen und Meditieren (Minuten) gehören zu Relax & Atmen, alle anderen Zähler zu „Meine Zähler“
 function mxfn_ist_relax( $z ) { return in_array( (string) ( $z['slug'] ?? '' ), array( 'atem', 'meditation' ), true ); }
-function mxfn_vgl_bereich( $uid, $k, $was = 'Tage aktiv' ) {
-	$a = mxfn_aktiv( $uid ); $h = mxfn_heute();
-	return mxfn_vgl( mxfn_in( $a[ $k ] ?? array(), mxfn_plus( $h, -6 ), $h ), mxfn_in( $a[ $k ] ?? array(), mxfn_plus( $h, -13 ), mxfn_plus( $h, -7 ) ), $was );
+
+// ---------------------------------------------------------------------------
+// Gemeinsame Daten: Träume, Stimmung und Schlaf je Tag
+// ---------------------------------------------------------------------------
+// Träume je Tag (letzte 185 Tage): array( Tag => array( erinnert, davon klar oder astral ) ); ein Tag mit „nichts erinnert“ steht mit 0 drin
+function mxfn_nacht_tage( $uid ) {
+	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	global $wpdb; $tg = array(); if ( ! function_exists( 'mxtr_t' ) ) { return $c[ $uid ] = $tg; }
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s', $uid, mxfn_plus( mxfn_heute(), -185 ) ) ) as $r ) { $d = (string) $r->tag; $a = (string) $r->art; if ( ! isset( $tg[ $d ] ) ) { $tg[ $d ] = array( 0, 0 ); } if ( 'nichts' !== $a ) { $tg[ $d ][0]++; } if ( in_array( $a, array( 'klar', 'astral' ), true ) ) { $tg[ $d ][1]++; } }
+	return $c[ $uid ] = $tg;
+}
+// Nächte mit Eintrag, Nächte mit Erinnerung und Träume in einem Zeitraum
+function mxfn_nacht_zr( $tg, $v, $b ) { $n = 0; $e = 0; $t = 0; foreach ( $tg as $d => $x ) { if ( $d >= $v && $d <= $b ) { $n++; if ( $x[0] ) { $e++; } $t += $x[0]; } } return array( $n, $e, $t ); }
+// Stimmung, Energie und Schlaf je Tag (letzte 90 Tage), aus Logbuch und Check-in
+function mxfn_lb_tage( $uid ) {
+	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	$lb = mxfn_logbuch( $uid ); $g = function_exists( 'mxtg_daten' ) ? (array) mxtg_daten( $uid ) : array(); $von = mxfn_plus( mxfn_heute(), -89 ); $o = array();
+	foreach ( array_unique( array_merge( array_keys( (array) $lb ), array_keys( $g ) ) ) as $d ) {
+		$d = (string) $d; if ( $d < $von ) { continue; } $x = (array) ( $lb[ $d ] ?? array() ); $cc = array(); foreach ( (array) ( $g[ $d ]['c'] ?? array() ) as $q ) { if ( ! empty( $q['s'] ) ) { $cc[] = (int) $q['s']; } }
+		$st = $cc ? array_sum( $cc ) / count( $cc ) : (float) ( $x['st'] ?? 0 ); $t = array();
+		if ( $st > 0 ) { $t['st'] = $st; } if ( ! empty( $x['en'] ) ) { $t['en'] = (float) $x['en']; } if ( ! empty( $x['f']['ko_schlaf'] ) ) { $t['sl'] = (float) $x['f']['ko_schlaf']; }
+		if ( $t ) { $o[ $d ] = $t; }
+	}
+	return $c[ $uid ] = $o;
 }
 
 // ---------------------------------------------------------------------------
-// Auf einen Blick und die Kacheln
+// Zusammenhänge zwischen den Bereichen
+// Gezeigt wird nur, was sich deutlich zeigt: mindestens 5 Tage mit und 5 ohne, und ein klarer Unterschied.
+// ---------------------------------------------------------------------------
+// Mittelwert an Tagen mit dem Faktor gegen Tage ohne: array( mit, Tage mit, ohne, Tage ohne ) oder null
+function mxfn_zus_mw( $mit, $werte ) {
+	$a = array(); $b = array(); foreach ( $werte as $d => $v ) { if ( isset( $mit[ $d ] ) ) { $a[] = (float) $v; } else { $b[] = (float) $v; } }
+	if ( count( $a ) < 5 || count( $b ) < 5 ) { return null; }
+	return array( array_sum( $a ) / count( $a ), count( $a ), array_sum( $b ) / count( $b ), count( $b ) );
+}
+// Wie oft etwas eintritt (0 oder 1 je Tag), nach Tagen mit dem Faktor gegen Tage ohne; $plus = 1 heißt: am Tag danach
+function mxfn_zus_q( $mit, $erg, $plus = 0 ) {
+	$a = array( 0, 0 ); $b = array( 0, 0 );
+	foreach ( $erg as $d => $v ) { $f = $plus ? mxfn_plus( (string) $d, -$plus ) : (string) $d; if ( isset( $mit[ $f ] ) ) { $a[0]++; $a[1] += $v ? 1 : 0; } else { $b[0]++; $b[1] += $v ? 1 : 0; } }
+	if ( $a[0] < 5 || $b[0] < 5 ) { return null; }
+	return array( $a[1], $a[0], $b[1], $b[0] );
+}
+function mxfn_zus( $uid ) {
+	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	$o = array(); $heute = mxfn_heute(); $von = mxfn_plus( $heute, -89 );
+	$lt = mxfn_lb_tage( $uid ); $st = array(); $sl = array(); foreach ( $lt as $d => $x ) { if ( isset( $x['st'] ) ) { $st[ $d ] = $x['st']; } if ( isset( $x['sl'] ) ) { $sl[ $d ] = $x['sl']; } }
+	$er = array(); $kl = array(); foreach ( mxfn_nacht_tage( $uid ) as $d => $x ) { if ( $d >= $von ) { $er[ $d ] = $x[0] ? 1 : 0; $kl[ $d ] = $x[1] ? 1 : 0; } }
+	$zs = function ( $slug ) use ( $uid, $von ) { $s = array(); if ( function_exists( 'mxz_summen' ) && ( ! function_exists( 'mxz_c' ) || mxz_c( $slug ) ) ) { foreach ( (array) mxz_summen( $uid, $slug, 'a', $von ) as $d => $n ) { if ( (int) $n > 0 ) { $s[ (string) $d ] = 1; } } } return $s; };
+	$rc = $zs( 'reality' ); $ruhe = $zs( 'atem' ) + $zs( 'meditation' ); $a = mxfn_aktiv( $uid ); $rp = array(); foreach ( (array) ( $a['ruhepol'] ?? array() ) as $d => $x ) { $rp[ (string) $d ] = 1; }
+	$pz = function ( $x ) { return (int) round( 100 * $x[0] / max( 1, $x[1] ) ); };
+	// Stimmung höher an Tagen mit …
+	$mw = function ( $mit, $b, $text, $werte = null ) use ( &$o, $st ) {
+		if ( ! $mit ) { return; } $r = mxfn_zus_mw( $mit, null === $werte ? $st : $werte ); if ( ! $r || $r[0] - $r[2] < 0.4 ) { return; }
+		$o[] = array( 'b' => $b, 't' => $text, 's' => 'Stimmung ' . mxfn_komma( $r[0] ) . ' gegen ' . mxfn_komma( $r[2] ) . ' (von 5) · ' . $r[1] . ' Tage mit, ' . $r[3] . ' ohne', 'w' => min( 1, ( $r[0] - $r[2] ) / 2 ) );
+	};
+	// … tritt öfter ein nach Tagen mit …
+	$qu = function ( $mit, $erg, $plus, $b, $text, $was, $beide = '', $ein = 'Nächten' ) use ( &$o, $pz ) {
+		if ( ! $mit || ! $erg ) { return; } $r = mxfn_zus_q( $mit, $erg, $plus ); if ( ! $r ) { return; } $p = $pz( array( $r[0], $r[1] ) ); $q = $pz( array( $r[2], $r[3] ) );
+		if ( $p - $q < 20 && ! ( '' !== $beide && $q - $p >= 20 ) ) { return; }
+		$o[] = array( 'b' => $b, 't' => $p >= $q ? $text : $beide, 's' => $was . ' in ' . $r[0] . ' von ' . $r[1] . ' ' . $ein . ', sonst in ' . $r[2] . ' von ' . $r[3], 'w' => min( 1, abs( $p - $q ) / 100 ) );
+	};
+	$mw( $ruhe, array( 'relax', 'logbuch' ), 'An Tagen mit Meditation oder Atemübung ist deine Stimmung höher' );
+	$mw( $rp, array( 'ruhepol', 'logbuch' ), 'An Tagen mit einer Ruhepol-Übung ist deine Stimmung höher' );
+	$trt = array(); foreach ( $er as $d => $v ) { if ( $v ) { $trt[ $d ] = 1; } }
+	$mw( $trt, array( 'nacht', 'logbuch' ), 'An Tagen, an denen du dich an einen Traum erinnerst, ist deine Stimmung höher', array_intersect_key( $st, $er ) ); // nur Tage, an denen die Nacht eingetragen ist
+	if ( array_sum( $kl ) >= 2 ) { $qu( $rc, $kl, 1, array( 'zaehler', 'nacht' ), 'Nach Tagen mit Reality Checks hast du öfter einen Klartraum', 'Klartraum' ); }
+	$qu( $ruhe, $er, 1, array( 'relax', 'nacht' ), 'Nach Tagen mit Meditation oder Atemübung erinnerst du dich öfter an Träume', 'Traum erinnert' );
+	$gut = array(); $slk = array(); foreach ( $sl as $d => $v ) { if ( isset( $er[ $d ] ) ) { $slk[ $d ] = $er[ $d ]; if ( $v >= 4 ) { $gut[ $d ] = 1; } } }
+	$qu( $gut, $slk, 0, array( 'logbuch', 'nacht' ), 'Nach gutem Schlaf erinnerst du dich öfter an Träume', 'Traum erinnert', 'Nach unruhigem Schlaf erinnerst du dich öfter an Träume' );
+	// Reality Checks und Matrix & Realität: nur an Tagen, an denen du überhaupt aktiv warst
+	$akt = function_exists( 'mxtg_aktive_tage' ) ? (array) mxtg_aktive_tage( $uid ) : array(); $mx = array(); foreach ( $akt as $d => $x ) { if ( (string) $d >= $von ) { $mx[ (string) $d ] = isset( $a['matrix'][ (string) $d ] ) ? 1 : 0; } }
+	if ( array_sum( $mx ) >= 3 ) { $qu( $rc, $mx, 0, array( 'zaehler', 'matrix' ), 'An Tagen mit Reality Checks fällt dir öfter etwas an der Realität auf', 'Eintrag in Matrix & Realität', '', 'Tagen' ); }
+	usort( $o, function ( $p, $q ) { return $q['w'] <=> $p['w']; } );
+	return $c[ $uid ] = $o;
+}
+// Die Zusammenhänge eines Bereichs als Liste
+function mxfn_zus_html( $uid, $k ) {
+	$z = ''; foreach ( mxfn_zus( $uid ) as $x ) { if ( in_array( $k, $x['b'], true ) ) { $z .= '<li><b>' . esc_html( $x['t'] ) . '</b><small>' . esc_html( $x['s'] ) . '</small></li>'; } }
+	return '' === $z ? '' : mxfn_s( 'Mit anderen Bereichen', '<ul class="mxfn-gs gut">' . $z . '</ul>', 'Auffälligkeiten aus deinen Einträgen der letzten 90 Tage. Hier steht nur, was sich deutlich zeigt.' );
+}
+
+// ---------------------------------------------------------------------------
+// Die Kacheln: Meine Bereiche (mit Kennzahl) und Dranbleiben
 // ---------------------------------------------------------------------------
 function mxfn_blick( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
@@ -124,47 +190,132 @@ function mxfn_blick( $uid ) {
 	if ( function_exists( 'mxco_stand' ) && function_exists( 'mxco_weeks' ) ) { $o['woche'] = count( (array) mxco_stand( $uid ) ); $o['wmax'] = count( (array) mxco_weeks() ); }
 	return $c[ $uid ] = $o;
 }
-// Reihenfolge: zuerst der Überblick über alle Bereiche, dann Dranbleiben, dann die Bereiche, die Wochenchallenge (Gemeinschaftsziel) am Ende
+// Welche Kacheln es gibt: Schlüssel => array( Symbol, Name, Zeile, Farbe, Gruppe ). Gruppe: w = Meine Woche, b = Meine Bereiche, d = Dranbleiben
 function mxfn_kacheln( $uid ) {
 	$b = mxfn_blick( $uid ); $k = array();
-	$k['bereiche'] = array( '🧭', 'Meine Bereiche', 'Wo du wie aktiv bist', '#3f4a5a' );
-	$k['tag'] = array( '☀️', 'Mein Tag & Serie', $b['serie'] >= 2 ? '🔥 ' . $b['serie'] . ' Tage in Folge' : 'Dranbleiben, 7 Tage, insgesamt', '#d07a2c' );
-	if ( function_exists( 'mxtg_werte' ) ) { $k['level'] = array( '⭐', 'Level & Abzeichen', $b['level'] ? 'Level ' . $b['level'] . ' · ' . $b['lname'] : 'Punkte und Abzeichen', '#8c6b4f' ); }
-	if ( function_exists( 'mxco_weeks' ) ) { $k['woche'] = array( '📅', '52 Wochen', $b['woche'] ? 'Woche ' . $b['woche'] . ' von ' . $b['wmax'] : 'Noch nicht gestartet', '#008f8c' ); }
-	if ( function_exists( 'mxln_weg' ) || function_exists( 'mxtb_muster' ) ) { $k['logbuch'] = array( '📓', 'Logbuch', 'Stimmung, was dir guttut, Sport', '#2f9d6e' ); }
-	if ( function_exists( 'mxlm_rechne' ) && function_exists( 'mxtb_ein' ) && mxtb_ein( 'ernaehrung' ) ) { $k['essen'] = array( '🥗', 'Ernährung', 'Nährwerte, was zu kurz kommt', '#b5533c' ); }
-	if ( function_exists( 'mxbn_weg' ) && function_exists( 'mxbo_alle' ) ) { $k['selbst'] = array( '🪞', 'Selbsterkenntnis', 'Aspekte, Trigger, Glaubenssätze', '#c2578a' ); }
-	if ( function_exists( 'mxbn_rs_ueb' ) && function_exists( 'mxbo_alle' ) ) { $k['matrix'] = array( '🌐', 'Matrix & Realität', 'Reality Switch, deine Muster', '#2f7fb8' ); }
-	if ( function_exists( 'mxnn_weg' ) || function_exists( 'mxnl_kurve_html' ) ) { $k['nacht'] = array( '🌙', 'Nachtlabor', 'Träume, Klarträume, was wirkt', '#2f47a8' ); }
-	if ( function_exists( 'mxat_bolt' ) || function_exists( 'mxz_summen' ) ) { $k['relax'] = array( '🌬', 'Relax & Atmen', 'BOLT, Atmen, Meditation', '#b8921c' ); }
-	if ( function_exists( 'mxz_liste' ) && function_exists( 'mxz_stand' ) ) { $k['zaehler'] = array( '🔢', 'Meine Zähler', 'Reality Check, bewusste Momente', '#9c3d54' ); }
-	if ( function_exists( 'mxacd_bereiche' ) && function_exists( 'mxacd_erledigt' ) && ( ! function_exists( 'mxacd_sichtbar' ) || mxacd_sichtbar() ) ) { $k['academy'] = array( '🎓', 'Academy', 'Dein Lernfortschritt', '#1d5d7a' ); }
-	if ( function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_daten' ) && mxst_daten( $uid ) ) { $k['ruhepol'] = array( '🌿', 'Ruhepol', 'Wert, Serien, Verlauf', '#5f7f8f' ); }
-	if ( function_exists( 'mxtg_ch_kachel_html' ) ) { $k['challenge'] = array( '🤝', 'Wochenchallenge', 'Das gemeinsame Ziel', '#6d8f2f' ); }
+	$k['tag'] = array( '☀️', 'Meine Woche', 'Serie, aktive Tage, was offen bleibt', '#d07a2c', 'w' );
+	if ( function_exists( 'mxln_weg' ) || function_exists( 'mxtb_muster' ) ) { $k['logbuch'] = array( '📓', 'Logbuch', 'Stimmung, was dir guttut', '#2f9d6e', 'b' ); }
+	if ( function_exists( 'mxlm_rechne' ) && function_exists( 'mxtb_ein' ) && mxtb_ein( 'ernaehrung' ) ) { $k['essen'] = array( '🥗', 'Ernährung', 'Nährwerte, was zu kurz kommt', '#b5533c', 'b' ); }
+	if ( function_exists( 'mxbn_weg' ) && function_exists( 'mxbo_alle' ) ) { $k['selbst'] = array( '🪞', 'Selbsterkenntnis', 'Aspekte, Trigger, Glaubenssätze', '#c2578a', 'b' ); }
+	if ( function_exists( 'mxbn_rs_ueb' ) && function_exists( 'mxbo_alle' ) ) { $k['matrix'] = array( '🌐', 'Matrix & Realität', 'Reality Switch, deine Muster', '#2f7fb8', 'b' ); }
+	if ( function_exists( 'mxnn_weg' ) || function_exists( 'mxnl_kurve_html' ) ) { $k['nacht'] = array( '🌙', 'Nachtlabor', 'Träume, Klarträume, was wirkt', '#2f47a8', 'b' ); }
+	if ( function_exists( 'mxat_bolt' ) || function_exists( 'mxz_summen' ) ) { $k['relax'] = array( '🌬', 'Relax & Atmen', 'BOLT, Atmen, Meditation', '#b8921c', 'b' ); }
+	if ( function_exists( 'mxz_liste' ) && function_exists( 'mxz_stand' ) ) { $k['zaehler'] = array( '🔢', 'Meine Zähler', 'Reality Check, bewusste Momente', '#9c3d54', 'b' ); }
+	if ( function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_daten' ) && mxst_daten( $uid ) ) { $k['ruhepol'] = array( '🌿', 'Ruhepol', 'Wert, Serien, Verlauf', '#5f7f8f', 'b' ); }
+	if ( function_exists( 'mxtg_werte' ) ) { $k['level'] = array( '⭐', 'Level & Abzeichen', $b['level'] ? 'Level ' . $b['level'] . ' · ' . $b['lname'] : 'Punkte und Abzeichen', '#8c6b4f', 'd' ); }
+	if ( function_exists( 'mxco_weeks' ) ) { $k['woche'] = array( '📅', '52 Wochen', $b['woche'] ? 'Woche ' . $b['woche'] . ' von ' . $b['wmax'] : 'Noch nicht gestartet', '#008f8c', 'd' ); }
+	if ( function_exists( 'mxacd_bereiche' ) && function_exists( 'mxacd_erledigt' ) && ( ! function_exists( 'mxacd_sichtbar' ) || mxacd_sichtbar() ) ) { $k['academy'] = array( '🎓', 'Academy', 'Dein Lernfortschritt', '#1d5d7a', 'd' ); }
+	if ( function_exists( 'mxtg_ch_kachel_html' ) ) { $k['challenge'] = array( '🤝', 'Wochenchallenge', 'Das gemeinsame Ziel', '#6d8f2f', 'd' ); }
 	return $k;
 }
-// Alte Links (k=stat, k=reise …) landen bei der neuen Karte
+// Alte Links (k=stat, k=reise, k=bereiche …) landen bei der neuen Karte
 function mxfn_alias( $k ) {
-	$m = array( 'stat' => 'tag', 'reise' => 'level', 'dank' => 'logbuch', 'beobachter' => 'selbst', 'traum' => 'nacht', 'uebungen' => 'zaehler', 'atmen' => 'relax' );
+	$m = array( 'stat' => 'tag', 'bereiche' => 'tag', 'reise' => 'level', 'dank' => 'logbuch', 'beobachter' => 'selbst', 'traum' => 'nacht', 'uebungen' => 'zaehler', 'atmen' => 'relax' );
 	return $m[ $k ] ?? $k;
 }
+// Die eine Zahl je Bereich, die außen auf der Kachel steht: array( Wert, Beschriftung, Richtung (up, dn, eq oder leer), schon begonnen )
+// Verglichen werden immer die letzten 30 Tage mit den 30 Tagen davor.
+function mxfn_kenn( $uid ) {
+	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	$a = mxfn_aktiv( $uid ); $ks = mxfn_kacheln( $uid ); $h = mxfn_heute(); $v30 = mxfn_plus( $h, -29 ); $b60 = mxfn_plus( $h, -30 ); $v60 = mxfn_plus( $h, -59 ); $o = array();
+	$tage = function ( $k ) use ( $a, $h, $v30, $b60, $v60 ) { return array( mxfn_in( $a[ $k ] ?? array(), $v30, $h ), mxfn_in( $a[ $k ] ?? array(), $v60, $b60 ) ); };
+	$ri = function ( $j, $v ) { return (float) $j > (float) $v ? 'up' : ( (float) $j < (float) $v ? 'dn' : 'eq' ); };
+	$tg = function ( $n ) { return (int) $n . ' / 30'; };
+	if ( isset( $ks['logbuch'] ) ) {
+		$lb = mxfn_logbuch( $uid ); $g = function_exists( 'mxtg_daten' ) ? (array) mxtg_daten( $uid ) : array(); $m1 = mxfn_logbuch_monat( $lb, $g, $v30, $h ); $m0 = mxfn_logbuch_monat( $lb, $g, $v60, $b60 ); $t = $tage( 'logbuch' ); $hat = $t[0] + $t[1] > 0;
+		if ( ! $hat ) { foreach ( $lb as $x ) { if ( is_array( $x ) && ( ! empty( $x['st'] ) || ! empty( $x['tx'] ) || ! empty( $x['en'] ) ) ) { $hat = true; break; } } }
+		$o['logbuch'] = null !== $m1['st'] ? array( mxfn_komma( $m1['st'] ), 'Stimmung (von 5)', null !== $m0['st'] ? $ri( $m1['st'], $m0['st'] ) : '', $hat ) : array( $tg( $t[0] ), 'Tage eingetragen', $ri( $t[0], $t[1] ), $hat );
+	}
+	if ( isset( $ks['essen'] ) ) { $t = $tage( 'essen' ); $hat = $t[0] + $t[1] > 0; if ( ! $hat ) { foreach ( mxfn_logbuch( $uid ) as $x ) { if ( is_array( $x ) && ! empty( $x['f']['ern_m'] ) ) { $hat = true; break; } } } $o['essen'] = array( $tg( $t[0] ), 'Tage eingetragen', $ri( $t[0], $t[1] ), $hat ); }
+	$bo = array( 'a' => array( 0, 0, 0 ), 'm' => array( 0, 0, 0 ) );
+	if ( function_exists( 'mxbo_alle' ) ) {
+		foreach ( (array) mxbo_alle( $uid ) as $x ) {
+			if ( ! is_array( $x ) || empty( $x['ts'] ) ) { continue; } $kk = (string) ( $x['k'] ?? '' ); $g = 'a' === $kk ? 'a' : ( in_array( $kk, array( 's', 't', 'b', 'r' ), true ) ? 'm' : '' ); if ( '' === $g ) { continue; }
+			$d = wp_date( 'Y-m-d', (int) $x['ts'] ); $bo[ $g ][2]++; if ( $d >= $v30 ) { $bo[ $g ][0]++; } elseif ( $d >= $v60 ) { $bo[ $g ][1]++; }
+		}
+	}
+	if ( isset( $ks['selbst'] ) ) { $t = $tage( 'selbst' ); $o['selbst'] = array( (string) $bo['a'][0], 'Wechsel in 30 Tagen', $ri( $bo['a'][0], $bo['a'][1] ), $bo['a'][2] > 0 || $t[0] + $t[1] > 0 ); }
+	// Matrix & Realität zählt wie die Karte selbst (dieselbe Liste), damit Kachel und Karte dieselbe Zahl zeigen
+	if ( isset( $ks['matrix'] ) && function_exists( 'mxbn_rs_ueb' ) ) { $rs = (array) mxbn_rs_ueb( $uid ); $t30 = strtotime( $v30 . ' 00:00:00' ); $t60 = strtotime( $v60 . ' 00:00:00' ); $bo['m'] = array( 0, 0, array_sum( array_map( 'intval', (array) ( $rs['n'] ?? array() ) ) ) ); foreach ( (array) ( $rs['l'] ?? array() ) as $x ) { $ts = (int) ( $x['ts'] ?? 0 ); if ( $ts >= $t30 ) { $bo['m'][0]++; } elseif ( $ts >= $t60 ) { $bo['m'][1]++; } } }
+	if ( isset( $ks['matrix'] ) ) { $o['matrix'] = array( (string) $bo['m'][0], 1 === $bo['m'][0] ? 'Eintrag · 30 Tage' : 'Einträge · 30 Tage', $ri( $bo['m'][0], $bo['m'][1] ), $bo['m'][2] > 0 ); }
+	if ( isset( $ks['nacht'] ) ) {
+		$nt = mxfn_nacht_tage( $uid ); $m1 = mxfn_nacht_zr( $nt, $v30, $h ); $m0 = mxfn_nacht_zr( $nt, $v60, $b60 ); $hat = (bool) $nt;
+		if ( ! $hat && function_exists( 'mxnn_weg' ) ) { $w = (array) mxnn_weg( $uid ); $hat = (int) ( $w['z']['er'] ?? 0 ) > 0; }
+		$o['nacht'] = $m1[0] ? array( (int) round( 100 * $m1[1] / $m1[0] ) . ' %', 'Nächte erinnert', $m0[0] ? $ri( $m1[1] / $m1[0], $m0[1] / $m0[0] ) : '', $hat ) : array( '0', 'Träume · 30 Tage', $m0[2] ? 'dn' : '', $hat );
+	}
+	if ( isset( $ks['relax'] ) ) {
+		$bl = function_exists( 'mxat_bolt' ) ? (array) mxat_bolt( $uid ) : array(); $bt = array(); foreach ( $bl as $x ) { if ( is_array( $x ) && isset( $x['v'], $x['ts'] ) ) { $bt[ (int) $x['ts'] ] = (int) $x['v']; } } ksort( $bt ); $t = $tage( 'relax' );
+		$o['relax'] = $bt ? array( end( $bt ) . ' s', 'BOLT-Wert', count( $bt ) > 1 ? $ri( end( $bt ), reset( $bt ) ) : '', true ) : array( $tg( $t[0] ), 'Tage geübt', $ri( $t[0], $t[1] ), $t[0] + $t[1] > 0 );
+	}
+	if ( isset( $ks['zaehler'] ) ) {
+		$t = $tage( 'zaehler' ); $hat = $t[0] + $t[1] > 0;
+		if ( ! $hat ) { foreach ( (array) mxz_liste() as $z ) { if ( empty( $z['pr'] ) && ! mxfn_ist_relax( $z ) ) { $s = (array) mxz_stand( $uid, $z ); if ( (int) ( $s['gesamt'] ?? 0 ) > 0 ) { $hat = true; break; } } } }
+		$o['zaehler'] = array( $tg( $t[0] ), 'Tage gezählt', $ri( $t[0], $t[1] ), $hat );
+	}
+	if ( isset( $ks['ruhepol'] ) ) { $t = $tage( 'ruhepol' ); $o['ruhepol'] = array( $tg( $t[0] ), 'Tage geübt', $ri( $t[0], $t[1] ), true ); }
+	return $c[ $uid ] = $o;
+}
+function mxfn_ri_html( $r ) { return 'up' === $r ? '<em class="up">▲</em>' : ( 'dn' === $r ? '<em class="dn">▼</em>' : '' ); }
 
 // ---------------------------------------------------------------------------
-// Die Karten
+// Meine Woche: steht oben auf der Seite und ist immer offen
 // ---------------------------------------------------------------------------
-// Meine Bereiche: an wie vielen der letzten 30 Tage du in jedem Bereich aktiv warst
-function mxfn_k_bereiche( $uid ) {
-	$a = mxfn_aktiv( $uid ); $ks = mxfn_kacheln( $uid ); $h = mxfn_heute(); $v30 = mxfn_plus( $h, -29 ); $v60 = mxfn_plus( $h, -59 ); $b30 = mxfn_plus( $h, -30 ); $l = array();
-	foreach ( $a as $k => $set ) { if ( ! isset( $ks[ $k ] ) ) { continue; } $l[ $k ] = array( mxfn_in( $set, $v30, $h ), mxfn_in( $set, $v60, $b30 ) ); }
-	if ( ! $l || ! array_sum( array_column( $l, 0 ) ) ) { return mxfn_leer( 'Hier siehst du bald, in welchem Bereich du wie oft aktiv bist. Es beginnt mit deinem ersten Eintrag.' ); }
-	uasort( $l, function ( $p, $q ) { return $q[0] - $p[0]; } ); $top = array_key_first( $l ); $low = array_key_last( $l ); $an = 0; foreach ( $l as $x ) { if ( $x[0] > 0 ) { $an++; } }
-	$h1 = mxfn_z( array( array( $ks[ $top ][0], $ks[ $top ][1], 'Dein stärkster Bereich' ), array( '📊', $an . ' / ' . count( $l ), 'Bereiche genutzt' ), $low !== $top ? array( $ks[ $low ][0], $ks[ $low ][1], 0 === $l[ $low ][0] ? 'Noch unberührt' : 'Am wenigsten genutzt' ) : null ) );
-	$z = '';
-	foreach ( $l as $k => $x ) { $z .= '<button type="button" class="mxfn-br" data-geh="' . esc_attr( $k ) . '" style="--c:' . esc_attr( $ks[ $k ][3] ) . '"><span>' . $ks[ $k ][0] . ' ' . esc_html( $ks[ $k ][1] ) . '</span><i><u style="width:' . (int) round( 100 * $x[0] / 30 ) . '%"></u></i><b>' . (int) $x[0] . '</b>' . mxfn_pfeil( $x[0], $x[1] ) . '</button>'; }
-	return $h1 . mxfn_s( 'Aktive Tage in den letzten 30 Tagen', '<div class="mxfn-brs">' . $z . '</div>', 'Der Pfeil vergleicht mit den 30 Tagen davor. Tippe einen Bereich an, um seine Auswertung zu öffnen.' );
+// Bis zu drei Sätze, was diese Woche auffällt: array( Text, Karte )
+function mxfn_woche_saetze( $uid ) {
+	$a = mxfn_aktiv( $uid ); $ks = mxfn_kacheln( $uid ); $kn = mxfn_kenn( $uid ); $h = mxfn_heute(); $v7 = mxfn_plus( $h, -6 ); $b14 = mxfn_plus( $h, -7 ); $v14 = mxfn_plus( $h, -13 ); $o = array(); $kand = array();
+	// 1. Was diese Woche am deutlichsten mehr war
+	foreach ( $a as $k => $set ) {
+		if ( ! isset( $ks[ $k ] ) || 'b' !== $ks[ $k ][4] ) { continue; }
+		if ( 'nacht' === $k ) { $nt = mxfn_nacht_tage( $uid ); $j = mxfn_nacht_zr( $nt, $v7, $h )[2]; $v = mxfn_nacht_zr( $nt, $v14, $b14 )[2]; $txt = $j . ( 1 === $j ? ' Traum erinnert' : ' Träume erinnert' ); }
+		else { $j = mxfn_in( $set, $v7, $h ); $v = mxfn_in( $set, $v14, $b14 ); $txt = $ks[ $k ][1] . ': an ' . $j . ( 1 === $j ? ' Tag' : ' Tagen' ) . ' aktiv'; }
+		if ( $j > 0 ) { $kand[] = array( $j - $v, $j, $txt . ( $j > $v ? ', ' . ( $j - $v ) . ' mehr als letzte Woche' : ( $j < $v ? ', ' . ( $v - $j ) . ' weniger als letzte Woche' : ', wie letzte Woche' ) ), $k ); }
+	}
+	usort( $kand, function ( $p, $q ) { return ( $q[0] <=> $p[0] ) ?: ( $q[1] <=> $p[1] ); } );
+	if ( $kand ) { $o[] = array( $kand[0][2], $kand[0][3] ); }
+	// 2. Der deutlichste Zusammenhang
+	$z = mxfn_zus( $uid ); if ( $z ) { $o[] = array( $z[0]['t'], $z[0]['b'][1] ); }
+	// 3. Ein Bereich, der gerade eingeschlafen ist (7 bis 30 Tage ohne Eintrag)
+	$ruht = null;
+	foreach ( $a as $k => $set ) {
+		if ( ! isset( $ks[ $k ] ) || 'b' !== $ks[ $k ][4] || ! $set || empty( $kn[ $k ][3] ) ) { continue; } $l = max( array_map( 'strval', array_keys( $set ) ) ); if ( $l > $h ) { continue; }
+		$n = (int) round( ( strtotime( $h . ' 12:00:00 UTC' ) - strtotime( $l . ' 12:00:00 UTC' ) ) / DAY_IN_SECONDS ); if ( $n >= 7 && $n <= 30 && ( null === $ruht || $n < $ruht[0] ) ) { $ruht = array( $n, $k ); }
+	}
+	if ( $ruht ) { $o[] = array( $ks[ $ruht[1] ][1] . ': seit ' . $ruht[0] . ' Tagen kein Eintrag', $ruht[1] ); }
+	elseif ( count( $kand ) > 1 ) { $o[] = array( $kand[1][2], $kand[1][3] ); }
+	return array_slice( $o, 0, 3 );
+}
+function mxfn_woche_html( $uid ) {
+	$b = mxfn_blick( $uid ); $ks = mxfn_kacheln( $uid ); $heute = mxfn_heute(); $akt = function_exists( 'mxtg_aktive_tage' ) ? (array) mxtg_aktive_tage( $uid ) : array(); $pk = ''; $a7 = 0;
+	for ( $i = 6; $i >= 0; $i-- ) { $t = mxfn_plus( $heute, -$i ); $an = ! empty( $akt[ $t ] ); if ( $an ) { $a7++; } $pk .= '<span class="' . ( $t === $heute ? 'h' : '' ) . ( $an ? ' an' : '' ) . '"><i>' . ( $an ? '✓' : '' ) . '</i><small>' . esc_html( mxfn_wtag( $t ) ) . '</small></span>'; }
+	$sz = '';
+	if ( $akt ) { foreach ( mxfn_woche_saetze( $uid ) as $x ) { $sz .= '<li><button type="button" data-geh="' . esc_attr( $x[1] ) . '"><span>' . esc_html( $x[0] ) . '</span><i aria-hidden="true">›</i></button></li>'; } }
+	else { $sz = '<li class="leer">Mach heute deinen ersten Eintrag, zum Beispiel in „Mein Tag“. Dann steht hier, was bei dir auffällt.</li>'; }
+	$x = $ks['tag'];
+	return '<div class="mxfn-mw" style="--c:' . esc_attr( $x[3] ) . ';--p:' . esc_attr( mxfn_hell( $x[3] ) ) . '"><span class="mxfn-bt">Meine Woche</span>'
+		. '<div class="mxfn-mwa"><p class="mxfn-ser"><b>🔥 ' . (int) $b['serie'] . '</b><span>' . ( 1 === (int) $b['serie'] ? 'Tag in Folge' : 'Tage in Folge' ) . ' · ' . $a7 . ' von 7 aktiv</span></p><div class="mxfn-7">' . $pk . '</div></div>'
+		. '<div class="mxfn-mwb"><ul class="mxfn-auf">' . $sz . '</ul>'
+		. '<button type="button" class="mxfn-k mxfn-mehr" data-k="tag" data-t="' . esc_attr( $x[0] . ' ' . $x[1] ) . '" style="--c:' . esc_attr( $x[3] ) . ';--p:' . esc_attr( mxfn_hell( $x[3] ) ) . '" aria-haspopup="dialog">Mehr zu meiner Woche <span aria-hidden="true">›</span></button></div></div>';
 }
 
-// Mein Tag & Serie: Dranbleiben. Die Liste von heute steht in „Mein Tag“ selbst; hier zählt, wie es über die Tage läuft.
+// ---------------------------------------------------------------------------
+// Die Karten. Jede Karte ist gleich aufgebaut: ein Satz, höchstens drei Zahlen, die wichtigste Grafik,
+// dann die Reiter „Zusammenhänge“ und „Alles im Detail“. Verglichen werden die letzten 30 Tage mit den 30 davor.
+// ---------------------------------------------------------------------------
+// Baut eine Karte: satz, z (Zahlen), u (Überblick), zus (Zusammenhänge), det (Alles im Detail)
+function mxfn_bau( $a ) {
+	$u = ( ! empty( $a['satz'] ) ? '<p class="mxfn-satz">' . esc_html( (string) $a['satz'] ) . '</p>' : '' ) . ( ! empty( $a['z'] ) ? str_replace( 'class="mxfn-z ', 'class="mxfn-z drei ', mxfn_z( array_slice( array_values( array_filter( $a['z'] ) ), 0, 3 ) ) ) : '' ) . (string) ( $a['u'] ?? '' );
+	$t = array( 'u' => array( 'Überblick', $u ) );
+	if ( '' !== trim( (string) ( $a['zus'] ?? '' ) ) ) { $t['z'] = array( 'Zusammenhänge', (string) $a['zus'] ); }
+	if ( '' !== trim( (string) ( $a['det'] ?? '' ) ) ) { $t['d'] = array( 'Alles im Detail', (string) $a['det'] ); }
+	if ( count( $t ) < 2 ) { return $u; }
+	$kn = ''; $pn = '';
+	foreach ( $t as $k => $x ) { $on = 'u' === $k; $kn .= '<button type="button" data-t="' . $k . '" class="' . ( $on ? 'on' : '' ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '">' . esc_html( $x[0] ) . '</button>'; $pn .= '<div class="mxfn-tp" data-t="' . $k . '"' . ( $on ? '' : ' hidden' ) . '>' . $x[1] . '</div>'; }
+	return '<div class="mxfn-tabs" role="group" aria-label="Ansicht">' . $kn . '</div>' . $pn;
+}
+// Halbsatz zum Vergleich: „mehr als in den 30 Tagen davor (3)“
+function mxfn_gegen( $j, $v, $mehr = 'mehr', $weniger = 'weniger' ) { $j = (float) $j; $v = (float) $v; return $j > $v ? $mehr . ' als in den 30 Tagen davor (' . mxfn_komma( $v ) . ')' : ( $j < $v ? $weniger . ' als in den 30 Tagen davor (' . mxfn_komma( $v ) . ')' : 'so wie in den 30 Tagen davor' ); }
+
+// Meine Woche: Serie, aktive Tage je Bereich, was oft offen bleibt und was gut läuft
 function mxfn_tag_liste( $uid ) {
 	$o = array();
 	if ( function_exists( 'mxht_gruppiert' ) && function_exists( 'mxdd_ok' ) ) {
@@ -195,15 +346,19 @@ function mxfn_serie_max( $akt ) {
 	return $max;
 }
 function mxfn_k_tag( $uid ) {
-	global $wpdb; $heute = mxfn_heute(); $b = mxfn_blick( $uid ); $akt = function_exists( 'mxtg_aktive_tage' ) ? (array) mxtg_aktive_tage( $uid ) : array();
-	$tage7 = array(); for ( $i = 6; $i >= 0; $i-- ) { $tage7[] = mxfn_plus( $heute, -$i ); } $a7 = mxfn_in( $akt, $tage7[0], $heute ); $v7 = mxfn_in( $akt, mxfn_plus( $heute, -13 ), mxfn_plus( $heute, -7 ) );
-	$max = max( mxfn_serie_max( $akt ), $b['serie'] ); $tg = array_keys( $akt ); sort( $tg );
-	$h = mxfn_z( array( array( '🔥', $b['serie'], 1 === $b['serie'] ? 'Tag in Folge' : 'Tage in Folge' ), array( '🏅', $max, 'Längste Serie' ), array( '📆', $a7 . ' / 7', 'Diese Woche aktiv' ), array( '🌱', count( $akt ), 'Aktive Tage gesamt' ) ) );
-	if ( ! $akt ) { return $h . mxfn_leer( 'Hier siehst du, an welchen Tagen du etwas für dich getan hast. Es beginnt mit deinem ersten Eintrag, zum Beispiel in „Mein Tag“.' ); }
-	$h .= mxfn_vgl( $a7, $v7, 1 === $a7 ? 'Tag aktiv' : 'Tage aktiv' );
-	$pk = ''; foreach ( $tage7 as $t ) { $pk .= '<span class="' . ( $t === $heute ? 'h' : '' ) . ( ! empty( $akt[ $t ] ) ? ' an' : '' ) . '"><i>' . ( ! empty( $akt[ $t ] ) ? '✓' : '' ) . '</i><small>' . esc_html( mxfn_wtag( $t ) ) . '</small></span>'; }
-	$h .= mxfn_s( 'Deine letzten 7 Tage', '<div class="mxfn-7">' . $pk . '</div>' );
-
+	$heute = mxfn_heute(); $b = mxfn_blick( $uid ); $akt = function_exists( 'mxtg_aktive_tage' ) ? (array) mxtg_aktive_tage( $uid ) : array();
+	if ( ! $akt ) { return mxfn_leer( 'Hier siehst du, an welchen Tagen du etwas für dich getan hast und in welchem Bereich. Es beginnt mit deinem ersten Eintrag, zum Beispiel in „Mein Tag“.' ); }
+	$a30 = mxfn_in( $akt, mxfn_plus( $heute, -29 ), $heute ); $v30 = mxfn_in( $akt, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ); $max = max( mxfn_serie_max( $akt ), $b['serie'] );
+	$satz = 'Du warst an ' . $a30 . ' der letzten 30 Tage aktiv, ' . mxfn_gegen( $a30, $v30 ) . '.';
+	$z = array( array( '🔥', $b['serie'], 1 === $b['serie'] ? 'Tag in Folge' : 'Tage in Folge' ), array( '🏅', $max, 'Längste Serie' ), array( '🌱', count( $akt ), 'Aktive Tage gesamt' ) );
+	// Aktive Tage je Bereich
+	$a = mxfn_aktiv( $uid ); $ks = mxfn_kacheln( $uid ); $l = array(); $u = '';
+	foreach ( $a as $k => $set ) { if ( ! isset( $ks[ $k ] ) ) { continue; } $l[ $k ] = array( mxfn_in( $set, mxfn_plus( $heute, -29 ), $heute ), mxfn_in( $set, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ) ); }
+	if ( $l && array_sum( array_column( $l, 0 ) ) ) {
+		uasort( $l, function ( $p, $q ) { return $q[0] - $p[0]; } ); $zl = '';
+		foreach ( $l as $k => $x ) { $zl .= '<button type="button" class="mxfn-br" data-geh="' . esc_attr( $k ) . '" style="--c:' . esc_attr( $ks[ $k ][3] ) . '"><span>' . $ks[ $k ][0] . ' ' . esc_html( $ks[ $k ][1] ) . '</span><i><u style="width:' . (int) round( 100 * $x[0] / 30 ) . '%"></u></i><b>' . (int) $x[0] . '</b>' . mxfn_pfeil( $x[0], $x[1] ) . '</button>'; }
+		$u .= mxfn_s( 'Wo du wie aktiv warst', '<div class="mxfn-brs">' . $zl . '</div>', 'Aktive Tage in den letzten 30 Tagen. Der Pfeil vergleicht mit den 30 Tagen davor. Tippe einen Bereich an.' );
+	}
 	// Was oft offen bleibt und was gut läuft (aus dem gemerkten Stand von „Mein Tag“)
 	mxfn_tag_merken( $uid ); $m = get_user_meta( $uid, 'mxfn_tg', true ); $m = is_array( $m ) ? $m : array(); $st = array(); $nt = 0;
 	foreach ( $m as $d => $t ) { if ( (string) $d === $heute || ! is_array( $t ) ) { continue; } $nt++; foreach ( $t as $id => $x ) { if ( ! isset( $st[ $id ] ) ) { $st[ $id ] = array( (string) $x[0], 0, 0 ); } $st[ $id ][2]++; if ( ! empty( $x[1] ) ) { $st[ $id ][1]++; } } }
@@ -212,28 +367,12 @@ function mxfn_k_tag( $uid ) {
 		uasort( $st, function ( $p, $q ) { return ( $p[1] / $p[2] <=> $q[1] / $q[2] ) ?: ( $q[2] - $p[2] ); } );
 		$zl = function ( $l ) { $o = ''; foreach ( $l as $x ) { $o .= '<div class="mxfn-b"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . (int) round( 100 * $x[1] / $x[2] ) . '%"></u></i><b>' . (int) $x[1] . ' / ' . (int) $x[2] . '</b></div>'; } return '<div class="mxfn-bs">' . $o . '</div>'; };
 		$offen = array_filter( $st, function ( $x ) { return $x[1] / $x[2] < 0.6; } ); $gut = array_reverse( array_filter( $st, function ( $x ) { return $x[1] / $x[2] >= 0.8; } ), true );
-		$h .= mxfn_s( 'Das lässt du oft aus', $offen ? $zl( array_slice( $offen, 0, 5 ) ) : '<p class="mxfn-h">Nichts. Du erledigst fast alles, was auf deiner Liste steht.</p>', 'Erledigt an so vielen der letzten ' . $nt . ' gemerkten Tage. Passt ein Punkt nicht zu dir, nimm ihn in Konto & Settings aus deiner Liste.' );
-		if ( $gut ) { $h .= mxfn_s( 'Das läuft gut', $zl( array_slice( $gut, 0, 5 ) ) ); }
-	} else { $h .= mxfn_s( 'Das lässt du oft aus', '<p class="mxfn-h">Das füllt sich in den nächsten Tagen: Ab jetzt wird jeden Tag gemerkt, was auf deiner Liste erledigt war und was offen blieb.</p>' ); }
-
-	if ( function_exists( 'mxtg_daten' ) && function_exists( 'mxtg_slots' ) && function_exists( 'mxtg_stimmungen' ) ) {
-		$d = (array) mxtg_daten( $uid ); $sm = mxtg_stimmungen(); $sum = array(); $anz = array();
-		foreach ( $tage7 as $t ) { foreach ( (array) ( $d[ $t ]['c'] ?? array() ) as $sl => $c ) { $sum[ $sl ] = ( $sum[ $sl ] ?? 0 ) + (int) $c['s']; $anz[ $sl ] = ( $anz[ $sl ] ?? 0 ) + 1; } }
-		if ( $anz ) { $zz = ''; foreach ( mxtg_slots() as $k => $x ) { $zz .= '<span><small>' . esc_html( $x[0] ) . '</small><b>' . ( ! empty( $anz[ $k ] ) ? $sm[ max( 1, min( 5, (int) round( $sum[ $k ] / $anz[ $k ] ) ) ) ][0] : '–' ) . '</b></span>'; } $h .= mxfn_s( 'Wie es dir ging (Durchschnitt der 7 Tage)', '<div class="mxfn-st">' . $zz . '</div>' ); }
-	}
-	// Insgesamt
-	$p3 = $tg ? '<p class="mxfn-h">Dabei seit ' . esc_html( wp_date( 'j. F Y', strtotime( $tg[0] . ' 12:00:00' ) ) ) . '.</p>' : '';
-	$ein = array(); $lb = mxfn_logbuch( $uid ); $nlb = 0; $nes = 0; $nsp = 0; $nli = 0;
-	foreach ( $lb as $x ) { if ( ! is_array( $x ) ) { continue; } if ( ! empty( $x['tx'] ) || ! empty( $x['f'] ) || ! empty( $x['trig'] ) ) { $nlb++; } if ( ! empty( $x['f']['ern_m'] ) ) { $nes++; } if ( ! empty( $x['f']['sp_m'] ) ) { $nsp += count( (array) $x['f']['sp_m'] ); } }
-	if ( function_exists( 'mxln_lichtblicke' ) ) { $nli = count( mxln_lichtblicke( $uid, $lb ) ); }
-	$ntr = function_exists( 'mxtr_t' ) ? (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'eintrag' ) . " WHERE user_id=%d AND art<>'nichts'", $uid ) ) : 0;
-	$njo = function_exists( 'mxco_t' ) ? (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d', $uid ) ) : 0;
-	$nka = 0; $nsm = 0; if ( function_exists( 'mxtg_daten' ) ) { foreach ( (array) mxtg_daten( $uid ) as $e ) { if ( ! empty( $e['k'] ) ) { $nka++; } if ( ! empty( $e['c'] ) ) { $nsm++; } } }
-	$nbo = array( 'a' => 0, 's' => 0, 't' => 0 ); if ( function_exists( 'mxbo_alle' ) ) { foreach ( (array) mxbo_alle( $uid ) as $x ) { $kk = is_array( $x ) ? (string) ( $x['k'] ?? '' ) : ''; if ( isset( $nbo[ $kk ] ) ) { $nbo[ $kk ]++; } } }
-	foreach ( array( array( '📓 Logbuch', $nlb, ' Tage' ), array( '🙂 Stimmung', $nsm, ' Tage' ), array( '🌟 Lichtblicke', $nli, '' ), array( '🥗 Ernährung', $nes, ' Tage' ), array( '🏃 Sport', $nsp, ' Einheiten' ), array( '🌙 Träume', $ntr, '' ), array( '🎭 Aspektwechsel', $nbo['a'], '' ), array( '🔀 Reality Switches', $nbo['s'] + $nbo['t'], '' ), array( '📅 Wochen-Journal', $njo, ' Einträge' ), array( '🔮 Tageskarten', $nka, '' ) ) as $x ) {
-		if ( $x[1] > 0 ) { $ein[] = esc_html( $x[0] ) . ': <b>' . mxfn_zahl( $x[1] ) . esc_html( $x[2] ) . '</b>'; }
-	}
-	return $h . mxfn_d( 'Alles, was du bisher eingetragen hast', 'Insgesamt, seit du dabei bist', $p3 . mxfn_liste( $ein ) );
+		$u .= mxfn_s( 'Das lässt du oft aus', $offen ? $zl( array_slice( $offen, 0, 5 ) ) : '<p class="mxfn-h">Nichts. Du erledigst fast alles, was auf deiner Liste steht.</p>', 'Erledigt an so vielen der letzten ' . $nt . ' gemerkten Tage. Passt ein Punkt nicht zu dir, nimm ihn in Konto & Settings aus deiner Liste.' );
+		if ( $gut ) { $u .= mxfn_s( 'Das läuft gut', $zl( array_slice( $gut, 0, 5 ) ) ); }
+	} else { $u .= mxfn_s( 'Das lässt du oft aus', '<p class="mxfn-h">Das füllt sich in den nächsten Tagen: Ab jetzt wird jeden Tag gemerkt, was auf deiner Liste erledigt war und was offen blieb.</p>' ); }
+	$zus = ''; $zz = ''; foreach ( mxfn_zus( $uid ) as $x ) { $zz .= '<li><b>' . esc_html( $x['t'] ) . '</b><small>' . esc_html( $x['s'] ) . '</small></li>'; }
+	if ( '' !== $zz ) { $zus = mxfn_s( 'Was bei dir zusammenhängt', '<ul class="mxfn-gs gut">' . $zz . '</ul>', 'Auffälligkeiten aus deinen Einträgen der letzten 90 Tage, quer über alle Bereiche. Hier steht nur, was sich deutlich zeigt.' ); }
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus );
 }
 
 // Level & Abzeichen (mit dem Geschenk fürs Dabeibleiben)
@@ -244,49 +383,47 @@ function mxfn_k_level( $uid ) {
 	if ( function_exists( 'mxcb_defs' ) && function_exists( 'mxcb_pruefe' ) ) { $have = (array) mxcb_pruefe( $uid ); foreach ( mxcb_defs() as $k => $d ) { $t = $d[1]; if ( false !== strpos( $t, 'in Folge' ) ) { $t .= ' (Tagebuch)'; } $items[] = array( $d[0], $t, $d[2], isset( $have[ $k ] ), 0, 0 ); } }
 	$ok = array_values( array_filter( $items, function ( $x ) { return $x[3]; } ) ); $offen = array_values( array_filter( $items, function ( $x ) { return ! $x[3]; } ) );
 	$kachel = function ( $l ) { $o = ''; foreach ( $l as $a ) { $o .= '<div class="' . ( $a[3] ? 'an' : 'aus' ) . '"><em aria-hidden="true">' . $a[0] . '</em><b>' . esc_html( $a[1] ) . '</b><small>' . esc_html( $a[3] ? 'Geschafft' : wp_strip_all_tags( $a[2] ) ) . '</small></div>'; } return '<div class="mxfn-ab">' . $o . '</div>'; };
-	$h = mxfn_z( array( array( '⭐', 'Level ' . (int) $lv['nr'], $lv['name'] ), array( '✨', mxfn_zahl( $w['punkte'] ), 'Punkte' ), array( '🏅', count( $ok ) . ' / ' . count( $items ), 'Abzeichen' ) ) );
-	$h .= '<div class="mxfn-fort"><b>' . ( $lv['next'] ? 'Noch ' . mxfn_zahl( $lv['fehlt'] ) . ' Punkte bis „' . esc_html( $lv['next'] ) . '“' : 'Du hast das höchste Level erreicht' ) . '</b><i><u style="width:' . (int) $lv['pct'] . '%"></u></i></div>';
+	$satz = $lv['next'] ? 'Du bist ' . $lv['name'] . '. Noch ' . mxfn_zahl( $lv['fehlt'] ) . ' Punkte bis „' . $lv['next'] . '“.' : 'Du hast das höchste Level erreicht.';
+	$z = array( array( '⭐', 'Level ' . (int) $lv['nr'], $lv['name'] ), array( '✨', mxfn_zahl( $w['punkte'] ), 'Punkte' ), array( '🏅', count( $ok ) . ' / ' . count( $items ), 'Abzeichen' ) );
+	$u = '<div class="mxfn-fort"><b>' . ( $lv['next'] ? 'Dein Weg zu „' . esc_html( $lv['next'] ) . '“' : 'Höchstes Level' ) . '</b><i><u style="width:' . (int) $lv['pct'] . '%"></u></i></div>';
 	// Die nächsten Abzeichen: die, denen du am nächsten bist, mit Balken („37 von 50“)
 	$nah = array_values( array_filter( $offen, function ( $x ) { return $x[5] > 0; } ) ); usort( $nah, function ( $p, $q ) { return ( $q[4] / $q[5] <=> $p[4] / $p[5] ) ?: ( $p[5] - $q[5] ); } );
 	if ( $nah ) {
-		$z = ''; foreach ( array_slice( $nah, 0, 5 ) as $a ) { $z .= '<div class="mxfn-zb"><span><b>' . $a[0] . ' ' . esc_html( $a[1] ) . '</b><small>' . mxfn_zahl( min( $a[4], $a[5] ) ) . ' von ' . mxfn_zahl( $a[5] ) . '</small></span><i><u style="width:' . (int) min( 100, round( 100 * $a[4] / $a[5] ) ) . '%"></u></i></div>'; }
-		$h .= mxfn_s( 'Deine nächsten Abzeichen', $z, 'Am nächsten dran bist du hier.' );
+		$zb = ''; foreach ( array_slice( $nah, 0, 4 ) as $a ) { $zb .= '<div class="mxfn-zb"><span><b>' . $a[0] . ' ' . esc_html( $a[1] ) . '</b><small>' . mxfn_zahl( min( $a[4], $a[5] ) ) . ' von ' . mxfn_zahl( $a[5] ) . '</small></span><i><u style="width:' . (int) min( 100, round( 100 * $a[4] / $a[5] ) ) . '%"></u></i></div>'; }
+		$u .= mxfn_s( 'Deine nächsten Abzeichen', $zb );
 	}
-	$h .= mxfn_s( 'Deine Abzeichen', $ok ? $kachel( $ok ) : mxfn_leer( 'Dein erstes Abzeichen wartet schon. Oben siehst du, was als Nächstes kommt.' ) );
-	if ( $offen ) { $h .= mxfn_d( 'Alle offenen Abzeichen', count( $offen ) . ' warten noch auf dich', $kachel( $offen ) ); }
-	$pl = '<ul class="mxfn-lv">'; foreach ( mxtg_level_liste() as $i => $x ) { $cl = ( $i + 1 ) === (int) $lv['nr'] ? 'am' : ( $w['punkte'] >= $x[0] ? 'ok' : '' ); $pl .= '<li class="' . $cl . '"><span>' . ( $w['punkte'] >= $x[0] ? '✅ ' : '' ) . ( $i + 1 ) . '. ' . esc_html( $x[1] ) . '</span><span>ab ' . mxfn_zahl( $x[0] ) . '</span></li>'; } $pl .= '</ul>';
-	$h .= mxfn_d( 'Die ' . count( mxtg_level_liste() ) . ' Level', 'Du bist bei Level ' . (int) $lv['nr'], $pl );
-	$h .= mxfn_d( 'So bekommst du Punkte', 'Was wie viel zählt', mxfn_liste( array( 'Jeder aktive Tag: <b>10</b>', 'Jeder Check-in, jede Tageskarte, jeder Trigger, jeder Glaubenssatz: <b>3</b>', 'Jeder Traum und jeder Tag mit eingetragenen Mahlzeiten: <b>2</b>', 'Jeder Like für deine Beiträge: <b>2</b>', 'Jeder Lichtblick und jede Ruhepol-Übung: <b>1</b>', 'Je 5 Einträge bei Atmen, Meditieren, Reality Check, Bewusst werden, Dankbarkeit, Aspektwechsel und Reality Switch: <b>1</b>' ) ) );
 	if ( function_exists( 'mxcx_aktiv' ) && mxcx_aktiv() && function_exists( 'mxcx_stufen' ) ) {
 		$st = mxcx_stufen(); $e = (array) mxcx_erreicht( $uid ); $tage = (int) mxcx_tage( $uid ); $n = null; $gw = function_exists( 'mxcx_gewaehlt' ) ? (array) mxcx_gewaehlt( $uid ) : array(); $wahl = false;
 		foreach ( $st as $k => $x ) { if ( ! empty( $x['aktiv'] ) && '' !== $x['titel'] && ! isset( $e[ $k ] ) && null === $n ) { $n = $x; } if ( isset( $e[ $k ] ) && ! empty( $x['wahl'] ) && $x['kurse'] && ! isset( $gw[ $k ] ) ) { $wahl = true; } }
 		$g = $n ? '<div class="mxfn-fort"><b>Nach ' . esc_html( $n['label'] ) . ': ' . esc_html( $n['titel'] ) . ' · ' . $tage . ' von ' . (int) $n['tage'] . ' Tagen</b><i><u style="width:' . (int) min( 100, round( 100 * $tage / max( 1, (int) $n['tage'] ) ) ) . '%"></u></i></div>' : '<p class="mxfn-h">Alle Geschenke sind freigeschaltet. Danke, dass du dabeibleibst!</p>';
 		if ( $wahl ) { $g .= '<p><a class="mxk-btn" href="' . esc_url( mxco_url( array( 'ansicht' => 'geschenke' ) ) ) . '">Wähle jetzt deinen Kurs</a></p>'; }
-		$h .= mxfn_s( '🎁 Mein Geschenk', $g );
+		$u .= mxfn_s( '🎁 Mein Geschenk', $g );
 	}
-	return $h;
+	$det = mxfn_s( 'Deine Abzeichen', $ok ? $kachel( $ok ) : mxfn_leer( 'Dein erstes Abzeichen wartet schon. Im Überblick siehst du, was als Nächstes kommt.' ) );
+	if ( $offen ) { $det .= mxfn_s( 'Noch offen', $kachel( $offen ) ); }
+	$pl = '<ul class="mxfn-lv">'; foreach ( mxtg_level_liste() as $i => $x ) { $cl = ( $i + 1 ) === (int) $lv['nr'] ? 'am' : ( $w['punkte'] >= $x[0] ? 'ok' : '' ); $pl .= '<li class="' . $cl . '"><span>' . ( $w['punkte'] >= $x[0] ? '✅ ' : '' ) . ( $i + 1 ) . '. ' . esc_html( $x[1] ) . '</span><span>ab ' . mxfn_zahl( $x[0] ) . '</span></li>'; } $pl .= '</ul>';
+	$det .= mxfn_d( 'ⓘ So funktionieren Level und Punkte', 'Die ' . count( mxtg_level_liste() ) . ' Level und was wie viel zählt', $pl . mxfn_liste( array( 'Jeder aktive Tag: <b>10</b>', 'Jeder Check-in, jede Tageskarte, jeder Trigger, jeder Glaubenssatz: <b>3</b>', 'Jeder Traum und jeder Tag mit eingetragenen Mahlzeiten: <b>2</b>', 'Jeder Like für deine Beiträge: <b>2</b>', 'Jeder Lichtblick und jede Ruhepol-Übung: <b>1</b>', 'Je 5 Einträge bei Atmen, Meditieren, Reality Check, Bewusst werden, Dankbarkeit, Aspektwechsel und Reality Switch: <b>1</b>' ) ) );
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'det' => $det );
 }
 
 // 52 Wochen: wo du stehst und wie regelmäßig du in jeder Woche dran warst
 function mxfn_k_woche( $uid ) {
 	$s = function_exists( 'mxco_stand' ) ? (array) mxco_stand( $uid ) : array(); $weeks = function_exists( 'mxco_weeks' ) ? (array) mxco_weeks() : array();
 	if ( ! $s || ! $weeks ) { return mxfn_leer( 'Du hast das 52-Wochen-Programm noch nicht gestartet. Sobald du Woche 1 beginnst, siehst du hier, wo du stehst.' ); }
-	global $wpdb; $cur = count( $s ); $max = count( $weeks ); $wk = $weeks[ $cur ] ?? null; $pct = (int) round( 100 * $cur / max( 1, $max ) ); $heute = mxfn_heute();
+	global $wpdb; $cur = count( $s ); $max = count( $weeks ); $pct = (int) round( 100 * $cur / max( 1, $max ) ); $heute = mxfn_heute();
 	$tg = array(); $jo = 0;
 	if ( function_exists( 'mxco_t' ) ) { foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT tag FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 800', $uid ) ) as $t ) { $tg[ (string) $t ] = 1; } $jo = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d', $uid ) ); }
 	// Tage mit Eintrag je Programmwoche (von ihrem Start bis zum Start der nächsten)
 	$je = array(); for ( $i = 1; $i <= $cur; $i++ ) { $von = wp_date( 'Y-m-d', (int) $s[ $i - 1 ] ); $bis = $i < $cur ? mxfn_plus( wp_date( 'Y-m-d', (int) $s[ $i ] ), -1 ) : $heute; $je[ $i ] = mxfn_in( $tg, $von, max( $von, $bis ) ); }
-	$streak = function_exists( 'mxco_streak' ) ? (int) mxco_streak( $uid ) : 0;
-	$h = mxfn_z( array( array( '📅', $cur . ' / ' . $max, 'Woche' ), array( '✍️', min( 7, (int) $je[ $cur ] ) . ' / 7', 'Tage diese Woche' ), array( '📖', mxfn_zahl( $jo ), 'Journal-Einträge' ), $streak >= 2 ? array( '🔥', $streak, 'Journal-Tage in Folge' ) : null ) );
-	$h .= '<div class="mxfn-fort"><b>' . $pct . ' % vom Jahresweg</b><i><u style="width:' . $pct . '%"></u></i></div>';
-	if ( $cur > 1 ) { $h .= mxfn_vgl( min( 7, (int) $je[ $cur ] ), min( 7, (int) $je[ $cur - 1 ] ), 'Tage bearbeitet', false ); }
-	if ( $wk ) { $h .= mxfn_s( 'Deine Woche', mxfn_liste( array_filter( array( '<b>Aufgabe:</b> ' . esc_html( (string) $wk['titel'] ), ! empty( $wk['pfad'] ) ? '<b>Pfad ' . (int) $wk['pfad_nr'] . ':</b> ' . esc_html( (string) $wk['pfad'] ) : '' ) ) ) ); }
+	$dw = min( 7, (int) $je[ $cur ] );
+	$satz = 'Du bist in Woche ' . $cur . ' von ' . $max . '. In dieser Woche warst du an ' . $dw . ( 1 === $dw ? ' Tag' : ' Tagen' ) . ' dran' . ( $cur > 1 ? ', in der Woche davor an ' . min( 7, (int) $je[ $cur - 1 ] ) : '' ) . '.';
+	$z = array( array( '📅', $cur . ' / ' . $max, 'Woche' ), array( '✍️', $dw . ' / 7', 'Tage diese Woche' ), array( '📖', mxfn_zahl( $jo ), 'Journal-Einträge' ) );
+	$u = '<div class="mxfn-fort"><b>' . $pct . ' % vom Jahresweg</b><i><u style="width:' . $pct . '%"></u></i></div>';
 	$rb = ''; foreach ( array_slice( array_reverse( $je, true ), 0, 8, true ) as $i => $n ) { $rb .= '<div class="mxfn-b"><span>Woche ' . (int) $i . ( isset( $weeks[ $i ]['titel'] ) ? ' · ' . esc_html( (string) $weeks[ $i ]['titel'] ) : '' ) . '</span><i><u style="width:' . (int) round( 100 * min( 7, $n ) / 7 ) . '%"></u></i><b>' . (int) $n . ( 1 === (int) $n ? ' Tag' : ' Tage' ) . '</b></div>'; }
-	$h .= mxfn_s( 'Rückblick: so oft warst du dran', '<div class="mxfn-bs">' . $rb . '</div>', 'Tage mit einem Eintrag je Programmwoche, die neueste oben.' );
+	$u .= mxfn_s( 'Rückblick: so oft warst du dran', '<div class="mxfn-bs">' . $rb . '</div>', 'Tage mit einem Eintrag je Programmwoche, die neueste oben.' );
 	$pw = '';
 	foreach ( $weeks as $nr => $x ) { $cl = $nr < $cur ? 'd' : ( (int) $nr === $cur ? 'c' : '' ); $pw .= '<span class="' . $cl . ( in_array( (int) $nr, array( 4, 10, 26, $max ), true ) ? ' m' : '' ) . '" title="' . esc_attr( 'Woche ' . $nr . ': ' . $x['titel'] ) . '">' . (int) $nr . '</span>'; }
-	$h .= mxfn_d( 'Alle 52 Wochen', 'Gefüllt = geschafft', '<div class="mxfn-wo">' . $pw . '</div>' );
-	return $h;
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'det' => mxfn_s( 'Alle 52 Wochen', '<div class="mxfn-wo">' . $pw . '</div>', 'Gefüllt heißt geschafft, umrandet ist deine aktuelle Woche.' ) );
 }
 
 // Wochenchallenge: das gemeinsame Ziel, diese und frühere
@@ -295,7 +432,7 @@ function mxfn_k_challenge( $uid ) {
 	return '' !== trim( $h ) ? '<div class="mxfn-alt">' . $h . '</div>' : mxfn_leer( 'Gerade läuft keine Wochenchallenge.' );
 }
 
-// Logbuch: was dir guttut steht oben, dazu Monatsvergleich, Beschwerden, Stimmung in 12 Wochen, Sport, Zyklus, Lichtblick-Glas
+// Logbuch: Stimmung, Energie und Schlaf, der Stimmungs-Teppich und was dir guttut
 function mxfn_logbuch_monat( $lb, $g, $von, $bis ) {
 	$s = array( 'st' => array(), 'en' => array(), 'sl' => array() ); $be = array();
 	foreach ( array_unique( array_merge( array_keys( (array) $lb ), array_keys( (array) $g ) ) ) as $d ) {
@@ -306,67 +443,64 @@ function mxfn_logbuch_monat( $lb, $g, $von, $bis ) {
 	$o = array( 'be' => $be ); foreach ( $s as $k => $l ) { $o[ $k ] = $l ? round( array_sum( $l ) / count( $l ), 1 ) : null; }
 	return $o;
 }
+// Was guttut und was runterzieht (die deutlichsten Zusammenhänge aus „Was fällt auf?“); $nur = 'essen' zeigt nur die Ernährung
+function mxfn_gut_schlecht( $nur = '' ) {
+	if ( ! function_exists( 'mxtb_muster_daten' ) ) { return array( array(), array() ); }
+	$md = (array) mxtb_muster_daten(); $gut = array(); $schl = array();
+	foreach ( (array) ( $md['vergleich'] ?? array() ) as $r ) {
+		if ( ! is_array( $r ) || '' === (string) ( $r['txt'] ?? '' ) ) { continue; }
+		$ess = 0 === strpos( (string) ( $r['g'] ?? '' ), 'ern' ) || 0 === strpos( (string) $r['txt'], 'Ernährung' ); if ( 'essen' === $nur && ! $ess ) { continue; }
+		$ds = (float) ( $r['d_st'] ?? 0 ); $de = (float) ( $r['d_en'] ?? 0 ); $v = abs( $ds ) >= abs( $de ) ? $ds : $de; if ( abs( $v ) < 0.4 ) { continue; }
+		$zl = array( preg_replace( '/^[^:]{2,24}: /u', '', (string) $r['txt'] ), $v, abs( $ds ) >= abs( $de ) ? 'Stimmung' : 'Energie', (int) ( $r['mit'][2] ?? 0 ) ); if ( $v > 0 ) { $gut[] = $zl; } else { $schl[] = $zl; }
+	}
+	$sort = function ( &$l ) { usort( $l, function ( $p, $q ) { return abs( $q[1] ) <=> abs( $p[1] ); } ); $l = array_slice( $l, 0, 3 ); }; $sort( $gut ); $sort( $schl );
+	return array( $gut, $schl );
+}
+function mxfn_gs_html( $gut, $schl ) {
+	$zl = function ( $l, $cl ) { $o = ''; foreach ( $l as $x ) { $o .= '<li><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[2] . ' ' . ( $x[1] > 0 ? '+' : '−' ) . mxfn_komma( abs( $x[1] ) ) . ' Punkte · an ' . $x[3] . ' Tagen' ) . '</small></li>'; } return '<ul class="mxfn-gs ' . $cl . '">' . $o . '</ul>'; };
+	return '<div class="mxfn-g2">' . mxfn_s( '✅ Das tut dir gut', $gut ? $zl( $gut, 'gut' ) : '<p class="mxfn-h">Noch nichts Eindeutiges.</p>' ) . mxfn_s( '⚠️ Das zieht dich runter', $schl ? $zl( $schl, 'acht' ) : '<p class="mxfn-h">Bisher fällt nichts auf.</p>' ) . '</div>';
+}
 function mxfn_k_logbuch( $uid ) {
-	$h = ''; $heute = mxfn_heute(); $lb = mxfn_logbuch( $uid ); $w = function_exists( 'mxln_weg' ) ? (array) mxln_weg( $uid ) : array(); $g = function_exists( 'mxtg_daten' ) ? (array) mxtg_daten( $uid ) : array();
-	if ( ! empty( $w['z'] ) ) {
-		$z = $w['z'];
-		$h .= mxfn_z( array( array( '📓', (int) $z['tage'], 'Tage eingetragen' ), array( '🔥', (int) $z['serie'], 'Tage in Folge' ), array( '🙂', null === $z['st7'] ? '–' : mxfn_komma( $z['st7'] ), 'Stimmung (7 Tage, von 5)' ), array( '⚡', null === $z['en7'] ? '–' : mxfn_komma( $z['en7'] ), 'Energie (7 Tage, von 5)' ), array( '✍️', (int) $z['tb'], 'Tagebuch-Einträge' ), array( '🌟', (int) $z['lb'], 'Lichtblicke' ) ) );
-		if ( ! (int) $z['tage'] ) { return $h . mxfn_leer( 'Trag im Logbuch ein, wie es dir geht. Nach ein paar Tagen siehst du hier, was dir guttut.' ); }
-	}
-	$h .= mxfn_vgl_bereich( $uid, 'logbuch', 'Tage eingetragen' );
-	// Was dir guttut und was dich runterzieht (die deutlichsten Zusammenhänge aus „Was fällt auf?“)
-	if ( function_exists( 'mxtb_muster_daten' ) ) {
-		$md = (array) mxtb_muster_daten(); $gut = array(); $schl = array();
-		foreach ( (array) ( $md['vergleich'] ?? array() ) as $r ) {
-			if ( ! is_array( $r ) || '' === (string) ( $r['txt'] ?? '' ) ) { continue; } $ds = (float) ( $r['d_st'] ?? 0 ); $de = (float) ( $r['d_en'] ?? 0 ); $v = abs( $ds ) >= abs( $de ) ? $ds : $de; if ( abs( $v ) < 0.4 ) { continue; }
-			$zl = array( preg_replace( '/^[^:]{2,24}: /u', '', (string) $r['txt'] ), $v, abs( $ds ) >= abs( $de ) ? 'Stimmung' : 'Energie', (int) ( $r['mit'][2] ?? 0 ) ); if ( $v > 0 ) { $gut[] = $zl; } else { $schl[] = $zl; }
-		}
-		$sort = function ( &$l ) { usort( $l, function ( $p, $q ) { return abs( $q[1] ) <=> abs( $p[1] ); } ); $l = array_slice( $l, 0, 3 ); }; $sort( $gut ); $sort( $schl );
-		$zl = function ( $l, $cl ) { $o = ''; foreach ( $l as $x ) { $o .= '<li><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[2] . ' ' . ( $x[1] > 0 ? '+' : '−' ) . mxfn_komma( abs( $x[1] ) ) . ' Punkte · an ' . $x[3] . ' Tagen' ) . '</small></li>'; } return '<ul class="mxfn-gs ' . $cl . '">' . $o . '</ul>'; };
-		if ( $gut || $schl ) {
-			$h .= '<div class="mxfn-g2">' . mxfn_s( '✅ Das tut dir gut', $gut ? $zl( $gut, 'gut' ) : '<p class="mxfn-h">Noch nichts Eindeutiges.</p>' ) . mxfn_s( '⚠️ Das zieht dich runter', $schl ? $zl( $schl, 'acht' ) : '<p class="mxfn-h">Bisher fällt nichts auf.</p>' ) . '</div>';
-		} else { $h .= mxfn_s( 'Was dir guttut', '<p class="mxfn-h">Noch zu wenige Tage. Je mehr du einträgst (Schlaf, Sport, Essen, Meditation), desto eher zeigt sich hier, was dir guttut und was dich runterzieht.</p>' ); }
-	}
-	// Dieser Monat gegen den davor
-	$m1 = mxfn_logbuch_monat( $lb, $g, mxfn_plus( $heute, -29 ), $heute ); $m0 = mxfn_logbuch_monat( $lb, $g, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ); $mv = '';
-	foreach ( array( 'st' => array( '🙂', 'Stimmung' ), 'en' => array( '⚡', 'Energie' ), 'sl' => array( '😴', 'Schlaf' ) ) as $k => $x ) {
-		if ( null === $m1[ $k ] ) { continue; }
-		$mv .= '<div><i aria-hidden="true">' . $x[0] . '</i><b>' . mxfn_komma( $m1[ $k ] ) . ( null !== $m0[ $k ] ? ' ' . mxfn_pfeil( $m1[ $k ], $m0[ $k ] ) : '' ) . '</b><small>' . esc_html( $x[1] . ( null !== $m0[ $k ] ? ' · davor ' . mxfn_komma( $m0[ $k ] ) : ' · von 5' ) ) . '</small></div>';
-	}
-	if ( '' !== $mv ) { $h .= mxfn_s( 'Letzte 30 Tage gegen die 30 davor', '<div class="mxfn-z s' . substr_count( $mv, '<div>' ) . '">' . $mv . '</div>', 'Durchschnitt von 1 bis 5.' ); }
-	if ( $m1['be'] ) {
-		arsort( $m1['be'] ); $bz = '';
-		foreach ( array_slice( $m1['be'], 0, 5, true ) as $n => $c ) { $v = (int) ( $m0['be'][ $n ] ?? 0 ); $bz .= '<div class="mxfn-b"><span>' . esc_html( $n ) . '</span><i><u style="width:' . (int) round( 100 * $c / 30 ) . '%"></u></i><b>' . (int) $c . ' ' . ( $c < $v ? '<em class="up">▼</em>' : ( $c > $v ? '<em class="dn">▲</em>' : '<em class="eq">●</em>' ) ) . '</b></div>'; }
-		$h .= mxfn_s( 'Deine häufigsten Beschwerden', '<div class="mxfn-bs">' . $bz . '</div>', 'Tage in den letzten 30 Tagen. Grüner Pfeil nach unten: seltener als in den 30 Tagen davor.' );
-	}
+	$heute = mxfn_heute(); $lb = mxfn_logbuch( $uid ); $w = function_exists( 'mxln_weg' ) ? (array) mxln_weg( $uid ) : array(); $g = function_exists( 'mxtg_daten' ) ? (array) mxtg_daten( $uid ) : array(); $zz = (array) ( $w['z'] ?? array() );
+	$m1 = mxfn_logbuch_monat( $lb, $g, mxfn_plus( $heute, -29 ), $heute ); $m0 = mxfn_logbuch_monat( $lb, $g, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) );
+	if ( null === $m1['st'] && null === $m0['st'] && ! $lb && empty( $zz['tage'] ) ) { return mxfn_leer( 'Trag im Logbuch ein, wie es dir geht. Nach ein paar Tagen siehst du hier, was dir guttut.' ); }
+	$satz = null !== $m1['st'] ? 'Deine Stimmung liegt im Schnitt bei ' . mxfn_komma( $m1['st'] ) . ' von 5' . ( null !== $m0['st'] ? ', ' . mxfn_gegen( $m1['st'], $m0['st'], 'höher', 'niedriger' ) : '' ) . '.' : 'In den letzten 30 Tagen hast du keine Stimmung eingetragen.';
+	$z = array();
+	foreach ( array( 'st' => array( '🙂', 'Stimmung' ), 'en' => array( '⚡', 'Energie' ), 'sl' => array( '😴', 'Schlaf' ) ) as $k => $x ) { $z[] = array( $x[0], null === $m1[ $k ] ? '–' : mxfn_komma( $m1[ $k ] ), $x[1] . ( null !== $m0[ $k ] ? ' · davor ' . mxfn_komma( $m0[ $k ] ) : ' · von 5' ), null !== $m1[ $k ] && null !== $m0[ $k ] ? mxfn_pfeil( $m1[ $k ], $m0[ $k ] ) : '' ); }
+	$u = '';
 	// Farbteppich: 12 Wochen Stimmung
 	if ( ! empty( $w['tep'] ) ) {
 		$f = array( 0 => '', 1 => '#c98a86', 2 => '#dcb48a', 3 => '#e2d595', 4 => '#a8cf98', 5 => '#5fae7e' ); $c = ''; $da = false;
 		foreach ( (array) $w['tep'] as $x ) { if ( null === $x ) { $c .= '<i class="z"></i>'; continue; } $v = max( 0, min( 5, (int) round( (float) ( $x['st'] ?? 0 ) ) ) ); if ( $v ) { $da = true; } $c .= '<i' . ( $v ? ' style="background:' . $f[ $v ] . '"' : '' ) . ' title="' . esc_attr( ( $x['l'] ?? '' ) . ( $v ? ' · Stimmung ' . $v . ' von 5' : ' · kein Eintrag' ) ) . '"></i>'; }
-		if ( $da ) { $leg = ''; foreach ( array( 1, 2, 3, 4, 5 ) as $v ) { $leg .= '<i style="background:' . $f[ $v ] . '"></i>'; } $h .= mxfn_s( 'Deine Stimmung in 12 Wochen', '<div class="mxfn-tep">' . $c . '</div><p class="mxfn-leg"><span>schwer</span>' . $leg . '<span>richtig gut</span></p>', 'Jedes Feld ist ein Tag, jede Spalte eine Woche (Montag oben).' ); }
+		if ( $da ) { $leg = ''; foreach ( array( 1, 2, 3, 4, 5 ) as $v ) { $leg .= '<i style="background:' . $f[ $v ] . '"></i>'; } $u .= mxfn_s( 'Deine Stimmung in 12 Wochen', '<div class="mxfn-tep">' . $c . '</div><p class="mxfn-leg"><span>schwer</span>' . $leg . '<span>richtig gut</span></p>', 'Jedes Feld ist ein Tag, jede Spalte eine Woche (Montag oben).' ); }
 	}
-	// Sport in 30 Tagen
+	list( $gut, $schl ) = mxfn_gut_schlecht();
+	if ( $gut || $schl ) { $u .= mxfn_gs_html( $gut, $schl ); }
+	else { $u .= mxfn_s( 'Was dir guttut', '<p class="mxfn-h">Noch zu wenige Tage. Je mehr du einträgst (Schlaf, Sport, Essen, Meditation), desto eher zeigt sich hier, was dir guttut und was dich runterzieht.</p>' ); }
+	// Zusammenhänge: mit anderen Bereichen (kommt in mxfn_karte dazu), Zyklus und Hintergrund-Stimmung, alle Muster aus dem Logbuch
+	$zus = '';
+	if ( function_exists( 'mxln_zyklus' ) && mxln_zyklus( $heute ) && function_exists( 'mxln_zy_hg_auswertung' ) && function_exists( 'mxtb_set' ) ) { $hg = (string) mxln_zy_hg_auswertung( mxtb_set() ); if ( '' !== trim( wp_strip_all_tags( $hg ) ) ) { $zus .= mxfn_s( 'Zyklus und Hintergrund-Stimmung', '<div class="mxfn-alt">' . $hg . '</div>', 'Welcher Aspekt an welchem Zyklustag im Hintergrund da ist.' ); } }
+	if ( function_exists( 'mxtb_muster' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ) { $m = (string) mxtb_muster(); if ( '' !== trim( wp_strip_all_tags( $m ) ) ) { $zus .= mxfn_s( 'Alle Zusammenhänge aus dem Logbuch', ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb mxfn-alt">' . $m . '</div>', 'Ernährung, Zyklus, Histamin und Verlauf.' ); } }
+	// Alles im Detail
+	$det = '';
+	if ( $m1['be'] ) {
+		arsort( $m1['be'] ); $bz = '';
+		foreach ( array_slice( $m1['be'], 0, 5, true ) as $n => $c ) { $v = (int) ( $m0['be'][ $n ] ?? 0 ); $bz .= '<div class="mxfn-b"><span>' . esc_html( $n ) . '</span><i><u style="width:' . (int) round( 100 * $c / 30 ) . '%"></u></i><b>' . (int) $c . ' ' . ( $c < $v ? '<em class="up">▼</em>' : ( $c > $v ? '<em class="dn">▲</em>' : '<em class="eq">●</em>' ) ) . '</b></div>'; }
+		$det .= mxfn_s( 'Deine häufigsten Beschwerden', '<div class="mxfn-bs">' . $bz . '</div>', 'Tage in den letzten 30 Tagen. Grüner Pfeil nach unten: seltener als in den 30 Tagen davor.' );
+	}
 	$von = mxfn_plus( $heute, -29 ); $sp = array(); $spn = 0; $spm = 0;
 	foreach ( $lb as $d => $x ) { if ( (string) $d < $von || ! is_array( $x ) ) { continue; } foreach ( (array) ( $x['f']['sp_m'] ?? array() ) as $s ) { if ( ! is_array( $s ) ) { continue; } $spn++; $m = (int) ( $s['m'] ?? 0 ); $spm += $m; $a = trim( (string) ( $s['a'] ?? '' ) ); $a = '' !== $a ? $a : 'Sport'; $sp[ $a ] = ( $sp[ $a ] ?? 0 ) + max( 1, $m ); } }
-	if ( $spn ) { arsort( $sp ); $h .= mxfn_s( 'Sport in 30 Tagen', mxfn_z( array( array( '🏃', $spn, 1 === $spn ? 'Einheit' : 'Einheiten' ), array( '⏱', mxfn_zahl( $spm ), 'Minuten' ) ) ) . mxfn_balken( array_slice( $sp, 0, 6, true ), ' Min.' ) ); }
-	// Zyklus (nur wer ihn eingeschaltet hat)
-	if ( function_exists( 'mxln_zyklus' ) ) {
-		$zy = mxln_zyklus( $heute );
-		if ( $zy ) { $hg = function_exists( 'mxln_zy_hg_auswertung' ) && function_exists( 'mxtb_set' ) ? (string) mxln_zy_hg_auswertung( mxtb_set() ) : ''; $h .= mxfn_s( 'Zyklus', '<p class="mxfn-zy">🌙 ' . esc_html( $zy ) . '</p>' . mxfn_d( 'Zyklus und Hintergrund-Stimmung', 'Welcher Aspekt an welchem Zyklustag', $hg ) ); }
-	}
-	// Lichtblick-Glas
+	if ( $spn ) { arsort( $sp ); $det .= mxfn_s( 'Sport in 30 Tagen', mxfn_balken( array_slice( $sp, 0, 6, true ), ' Min.' ), $spn . ( 1 === $spn ? ' Einheit' : ' Einheiten' ) . ', zusammen ' . mxfn_zahl( $spm ) . ' Minuten.' ); }
+	if ( function_exists( 'mxln_zyklus' ) ) { $zy = mxln_zyklus( $heute ); if ( $zy ) { $det .= mxfn_s( 'Zyklus', '<p class="mxfn-zy">🌙 ' . esc_html( $zy ) . '</p>' ); } }
 	$gl = (array) ( $w['glas']['l'] ?? array() );
 	if ( ! $gl && function_exists( 'mxln_lichtblicke' ) ) { $gl = array_slice( mxln_lichtblicke( $uid, $lb ), 0, 60 ); }
 	if ( $gl ) {
 		$zl = function ( $l ) { $o = array(); foreach ( $l as $x ) { $o[] = '<small>' . esc_html( mxfn_datum( (string) $x['d'] ) ) . '</small> ' . esc_html( (string) $x['t'] ); } return mxfn_liste( $o ); };
-		$h .= mxfn_s( '🌟 Lichtblick-Glas', '<div class="mxfn-glas">' . $zl( array_slice( $gl, 0, 4 ) ) . '</div>' . ( count( $gl ) > 4 ? mxfn_d( 'Weitere Lichtblicke', ( count( $gl ) - 4 ) . ' ältere', '<div class="mxfn-glas">' . $zl( array_slice( $gl, 4 ) ) . '</div>' ) : '' ), 'Alles Gute gesammelt: aus dem Logbuch und aus dem Zähler Dankbarkeit.' );
+		$det .= mxfn_s( '🌟 Lichtblick-Glas', '<div class="mxfn-glas">' . $zl( array_slice( $gl, 0, 4 ) ) . '</div>' . ( count( $gl ) > 4 ? mxfn_d( 'Weitere Lichtblicke', ( count( $gl ) - 4 ) . ' ältere', '<div class="mxfn-glas">' . $zl( array_slice( $gl, 4 ) ) . '</div>' ) : '' ), 'Alles Gute gesammelt: aus dem Logbuch und aus dem Zähler Dankbarkeit.' );
 	}
-	// Alle Zusammenhänge im Detail
-	if ( function_exists( 'mxtb_muster' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ) {
-		$m = (string) mxtb_muster();
-		if ( '' !== trim( wp_strip_all_tags( $m ) ) ) { $h .= mxfn_d( '🔍 Alle Zusammenhänge im Detail', 'Ernährung, Zyklus, Histamin, Verlauf', ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb mxfn-alt">' . $m . '</div>' ); }
-	}
-	return '' !== trim( $h ) ? $h : mxfn_leer( 'Trag im Logbuch ein, wie es dir geht. Nach ein paar Tagen siehst du hier, was dir guttut.' );
+	$iz = array(); if ( ! empty( $zz['tage'] ) ) { $iz[] = 'Tage eingetragen: <b>' . mxfn_zahl( $zz['tage'] ) . '</b>'; } if ( ! empty( $zz['tb'] ) ) { $iz[] = 'Tagebuch-Einträge: <b>' . mxfn_zahl( $zz['tb'] ) . '</b>'; }
+	if ( $iz ) { $det .= mxfn_s( 'Insgesamt', mxfn_liste( $iz ) ); }
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
 }
 
 // Ernährung: Hauptnährstoffe gegen dein Ziel, Eiweißziel, und welche Vitamine und Mineralstoffe regelmäßig zu kurz kommen
@@ -385,18 +519,19 @@ function mxfn_k_essen( $uid ) {
 	$lb = mxfn_logbuch( $uid ); $heute = mxfn_heute(); $tage = array(); $ges = 0;
 	foreach ( $lb as $d => $x ) { if ( is_array( $x ) && ! empty( $x['f']['ern_m'] ) ) { $ges++; $tage[ (string) $d ] = $x['f']; } }
 	if ( ! $ges ) { return mxfn_leer( 'Trag im Logbuch unter Ernährung ein, was du isst. Dann siehst du hier Kalorien, Eiweiß, Kohlenhydrate und Fett im Vergleich zu deinem Tagesziel und was bei dir regelmäßig zu kurz kommt.' ); }
-	krsort( $tage ); $von7 = mxfn_plus( $heute, -6 ); $n7 = 0; $w = array(); foreach ( $tage as $d => $f ) { if ( $d >= $von7 ) { $n7++; } if ( count( $w ) < 7 ) { $t = mxfn_essen_tag( $f ); if ( $t ) { $w[ $d ] = $t; } } }
+	krsort( $tage ); $w = array(); foreach ( $tage as $d => $f ) { if ( count( $w ) < 7 ) { $t = mxfn_essen_tag( $f ); if ( $t ) { $w[ $d ] = $t; } } }
+	$n30 = mxfn_in( $tage, mxfn_plus( $heute, -29 ), $heute ); $v30 = mxfn_in( $tage, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) );
 	$avg = array( 'en' => 0, 'pr' => 0, 'kh' => 0, 'ft' => 0 ); foreach ( $w as $t ) { foreach ( $avg as $k => $v ) { $avg[ $k ] += $t[ $k ]; } } if ( $w ) { foreach ( $avg as $k => $v ) { $avg[ $k ] = $v / count( $w ); } }
 	$bd = function_exists( 'mxlm_bedarf' ) ? (array) mxlm_bedarf() : array(); $ziel = (array) ( $bd['w'] ?? array() ); $prmin = (float) ( $bd['mn']['pr'] ?? ( $ziel['pr'] ?? 0 ) ); $prok = 0; if ( $prmin > 0 ) { foreach ( $w as $t ) { if ( $t['pr'] >= $prmin ) { $prok++; } } }
-	$h = mxfn_z( array( array( '🥗', $ges, 'Tage eingetragen' ), array( '📆', $n7 . ' / 7', 'Diese Woche' ), $w ? array( '🔥', mxfn_zahl( $avg['en'] ), 'kcal im Schnitt' ) : null, $w && $prmin > 0 ? array( '🥩', $prok . ' / ' . count( $w ), 'Tage Eiweißziel erreicht' ) : null ) );
-	$h .= mxfn_vgl_bereich( $uid, 'essen', 'Tage eingetragen' );
-	if ( ! $w ) { return $h . mxfn_leer( 'Für die Nährwerte fehlen noch Mengen. Trag bei den Mahlzeiten Lebensmittel mit Menge ein.' ); }
+	$z = array( array( '🥗', $n30, 'Tage in 30 Tagen', mxfn_pfeil( $n30, $v30 ) ), $w ? array( '🔥', mxfn_zahl( $avg['en'] ), 'kcal im Schnitt' ) : null, $w && $prmin > 0 ? array( '🥩', $prok . ' / ' . count( $w ), 'Tage Eiweißziel erreicht' ) : null );
+	if ( ! $w ) { return array( 'satz' => 'Du hast an ' . $n30 . ' der letzten 30 Tage Essen eingetragen. Für die Nährwerte fehlen noch Mengen: Trag bei den Mahlzeiten Lebensmittel mit Menge ein.', 'z' => $z ); }
+	$satz = $prmin > 0 ? 'An ' . $prok . ' von ' . count( $w ) . ' eingetragenen Tagen hast du dein Eiweißziel erreicht.' : 'Du hast an ' . $n30 . ' der letzten 30 Tage Essen eingetragen.';
 	$nm = array( 'en' => array( 'Kalorien', ' kcal', 0 ), 'pr' => array( 'Eiweiß', ' g', 0 ), 'kh' => array( 'Kohlenhydrate', ' g', 1 ), 'ft' => array( 'Fett', ' g', 0 ) ); $bz = '';
 	foreach ( $nm as $k => $x ) {
-		$z = 'pr' === $k && $prmin > 0 ? $prmin : (float) ( $ziel[ $k ] ?? 0 ); $v = (float) $avg[ $k ]; $pct = $z > 0 ? (int) min( 100, round( 100 * $v / $z ) ) : 0; $ueber = $x[2] && $z > 0 && $v > $z;
-		$bz .= '<div class="mxfn-zb' . ( $ueber ? ' ue' : '' ) . '"><span><b>' . esc_html( $x[0] ) . '</b><small>' . mxfn_zahl( $v ) . $x[1] . ( $z > 0 ? ( $x[2] ? ' · höchstens ' : ' · Ziel ' ) . mxfn_zahl( $z ) . $x[1] : '' ) . '</small></span>' . ( $z > 0 ? '<i><u style="width:' . $pct . '%"></u></i>' : '' ) . '</div>';
+		$zi = 'pr' === $k && $prmin > 0 ? $prmin : (float) ( $ziel[ $k ] ?? 0 ); $v = (float) $avg[ $k ]; $pct = $zi > 0 ? (int) min( 100, round( 100 * $v / $zi ) ) : 0; $ueber = $x[2] && $zi > 0 && $v > $zi;
+		$bz .= '<div class="mxfn-zb' . ( $ueber ? ' ue' : '' ) . '"><span><b>' . esc_html( $x[0] ) . '</b><small>' . mxfn_zahl( $v ) . $x[1] . ( $zi > 0 ? ( $x[2] ? ' · höchstens ' : ' · Ziel ' ) . mxfn_zahl( $zi ) . $x[1] : '' ) . '</small></span>' . ( $zi > 0 ? '<i><u style="width:' . $pct . '%"></u></i>' : '' ) . '</div>';
 	}
-	$h .= mxfn_s( 'Durchschnitt der letzten ' . count( $w ) . ' eingetragenen Tage', $bz, $ziel ? 'Verglichen mit deinem Tagesziel aus „Mein Bedarf“.' : '' );
+	$u = mxfn_s( 'Dein Schnitt gegen dein Tagesziel', $bz, 'Die letzten ' . count( $w ) . ' eingetragenen Tage' . ( $ziel ? ', verglichen mit „Mein Bedarf“.' : '.' ) ); $det = '';
 	// Was regelmäßig zu kurz kommt: Vitamine und Mineralstoffe aus Essen und Supplementen gegen dein Minimum
 	if ( function_exists( 'mxlm_stoffe_fuer' ) ) {
 		$st = (array) mxlm_stoffe_fuer(); $set = function_exists( 'mxtb_set' ) ? mxtb_set() : array(); $tg = array();
@@ -405,19 +540,22 @@ function mxfn_k_essen( $uid ) {
 			$kurz = array(); $gut = 0; $n = count( $tg );
 			foreach ( $st as $k => $x ) {
 				if ( ! in_array( (string) ( $x[3] ?? '' ), array( 'v', 's' ), true ) || 'max' === ( $x[5] ?? '' ) ) { continue; } $min = (float) ( $x[7] ?? 0 ); if ( $min <= 0 ) { $min = (float) ( $x[2] ?? 0 ); } if ( $min <= 0 ) { continue; }
-				$u = 0; $sum = 0; foreach ( $tg as $su ) { $v = (float) ( $su[ $k ] ?? 0 ); $sum += $v; if ( $v < $min ) { $u++; } } $p = (int) round( 100 * ( $sum / $n ) / $min );
-				if ( $u * 2 > $n ) { $kurz[] = array( (string) $x[0], $p, $u ); } else { $gut++; }
+				$uu = 0; $sum = 0; foreach ( $tg as $su ) { $v = (float) ( $su[ $k ] ?? 0 ); $sum += $v; if ( $v < $min ) { $uu++; } } $p = (int) round( 100 * ( $sum / $n ) / $min );
+				if ( $uu * 2 > $n ) { $kurz[] = array( (string) $x[0], $p, $uu ); } else { $gut++; }
 			}
 			usort( $kurz, function ( $p, $q ) { return $p[1] - $q[1]; } );
 			if ( $kurz ) {
 				$kz = function ( $l ) use ( $n ) { $o = ''; foreach ( $l as $x ) { $o .= '<div class="mxfn-b k"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . (int) min( 100, $x[1] ) . '%"></u></i><b>' . (int) $x[1] . ' %<small>' . (int) $x[2] . ' / ' . $n . ' Tage</small></b></div>'; } return '<div class="mxfn-bs">' . $o . '</div>'; };
-				$h .= mxfn_s( 'Was bei dir regelmäßig zu kurz kommt', $kz( array_slice( $kurz, 0, 6 ) ) . ( count( $kurz ) > 6 ? mxfn_d( 'Weitere Stoffe', ( count( $kurz ) - 6 ) . ' mehr unter dem Minimum', $kz( array_slice( $kurz, 6 ) ) ) : '' ), 'Essen und Supplemente zusammen, im Schnitt in Prozent von deinem Minimum, und an wie vielen der ' . $n . ' Tage es zu wenig war. Gut versorgt: ' . $gut . ( 1 === $gut ? ' Stoff.' : ' Stoffe.' ) );
-			} else { $h .= mxfn_s( 'Was bei dir regelmäßig zu kurz kommt', '<p class="mxfn-h">Nichts. An den meisten Tagen erreichst du bei allen ' . $gut . ' Vitaminen und Mineralstoffen dein Minimum.</p>' ); }
+				$u .= mxfn_s( 'Was bei dir regelmäßig zu kurz kommt', $kz( array_slice( $kurz, 0, 6 ) ), 'Essen und Supplemente zusammen, in Prozent von deinem Minimum. Gut versorgt: ' . $gut . ( 1 === $gut ? ' Stoff.' : ' Stoffe.' ) );
+				if ( count( $kurz ) > 6 ) { $det .= mxfn_s( 'Weitere Stoffe unter dem Minimum', $kz( array_slice( $kurz, 6 ) ) ); }
+			} else { $u .= mxfn_s( 'Was bei dir regelmäßig zu kurz kommt', '<p class="mxfn-h">Nichts. An den meisten Tagen erreichst du bei allen ' . $gut . ' Vitaminen und Mineralstoffen dein Minimum.</p>' ); }
 		}
 	}
+	list( $gut2, $schl2 ) = mxfn_gut_schlecht( 'essen' ); $zus = $gut2 || $schl2 ? mxfn_gs_html( $gut2, $schl2 ) . '<p class="mxfn-h">So hängt dein Essen mit Stimmung und Energie zusammen, aus deinem Logbuch.</p>' : '';
 	$tb = '<table class="mxfn-t"><tr><th>Tag</th><th>kcal</th><th>Eiweiß</th><th>KH</th><th>Fett</th></tr>';
 	foreach ( $w as $d => $t ) { $tb .= '<tr><td>' . esc_html( mxfn_wtag( $d ) . ' ' . mxfn_datum( $d ) ) . '</td><td>' . mxfn_zahl( $t['en'] ) . '</td><td>' . mxfn_zahl( $t['pr'] ) . ' g</td><td>' . mxfn_zahl( $t['kh'] ) . ' g</td><td>' . mxfn_zahl( $t['ft'] ) . ' g</td></tr>'; }
-	return $h . mxfn_d( 'Tag für Tag', 'Die letzten ' . count( $w ) . ' eingetragenen Tage', $tb . '</table>' );
+	$det .= mxfn_s( 'Tag für Tag', $tb . '</table>', 'Die letzten ' . count( $w ) . ' eingetragenen Tage. Insgesamt eingetragen: ' . $ges . ( 1 === $ges ? ' Tag.' : ' Tage.' ) );
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
 }
 
 // Auswertung aus dem Beobachter mit Zeitraum-Knöpfen (der Inhalt lädt in denselben Kasten nach)
@@ -426,107 +564,118 @@ function mxfn_bo_aus( $uid, $g ) {
 	$in = (string) mxbo_auswertung_html( $uid, $g ); if ( '' === trim( wp_strip_all_tags( $in ) ) ) { return ''; }
 	return ( function_exists( 'mxbo_css' ) ? mxbo_css() : '' ) . '<div class="mxbo mxfn-alt mxfn-aus" data-n="' . esc_attr( wp_create_nonce( 'mxbo' ) ) . '">' . ( function_exists( 'mxbo_bal' ) ? mxbo_bal( $in ) : $in ) . '</div>';
 }
-// Selbsterkenntnis: wie früh du es bemerkst, Rad in Stufen, Glaubenssätze, häufigste Aspekte im Monatsvergleich
+// Selbsterkenntnis: wie früh du es bemerkst, wer am Steuer war, was dich auslöst, Rad in Stufen, Glaubenssätze
 function mxfn_k_selbst( $uid ) {
 	if ( ! function_exists( 'mxbn_weg' ) ) { return mxfn_leer( 'Die Selbsterkenntnis ist gerade nicht verfügbar.' ); }
-	$w = (array) mxbn_weg( $uid ); $z = (array) ( $w['z'] ?? array() ); $na = (int) ( $z['a'] ?? 0 ); $heute = mxfn_heute();
-	$h = mxfn_z( array( array( '🎭', $na, 'Aspektwechsel' ), array( '⚡', (int) ( $w['trig'] ?? 0 ), 'Trigger' ), array( '💭', (int) ( $w['gs'] ?? 0 ), 'Glaubenssätze' ), array( '💬', (int) ( $w['gesp'] ?? 0 ), 'Gespräche' ) ) );
-	if ( ! $na && empty( $w['trig'] ) && empty( $w['gs'] ) ) { return $h . mxfn_leer( 'Sobald du in der Selbsterkenntnis einträgst, wer gerade am Steuer ist, siehst du hier deine Entwicklung.' ); }
-	$h .= mxfn_vgl_bereich( $uid, 'selbst', 'Tage mit Eintrag' );
+	$w = (array) mxbn_weg( $uid ); $zw = (array) ( $w['z'] ?? array() ); $na = (int) ( $zw['a'] ?? 0 ); $heute = mxfn_heute(); $kn = mxfn_kenn( $uid )['selbst'] ?? array( '0', '', '' );
+	if ( ! $na && empty( $w['trig'] ) && empty( $w['gs'] ) ) { return mxfn_leer( 'Sobald du in der Selbsterkenntnis einträgst, wer gerade am Steuer ist, siehst du hier deine Entwicklung.' ); }
 	// Vom Mitspieler zum Beobachter: 8 Wochen
-	$wo = (array) ( $w['wo'] ?? array() ); $mx = 0; foreach ( $wo as $x ) { $mx = max( $mx, (int) $x['danach'] + (int) $x['mitten'] + (int) $x['davor'] + (int) $x['ohne'] ); }
+	$wo = array_values( (array) ( $w['wo'] ?? array() ) ); $mx = 0; foreach ( $wo as $x ) { $mx = max( $mx, (int) $x['danach'] + (int) $x['mitten'] + (int) $x['davor'] + (int) $x['ohne'] ); }
+	$ant = function ( $l ) { $d = 0; $n = 0; foreach ( $l as $x ) { $d += (int) $x['davor']; $n += (int) $x['davor'] + (int) $x['mitten'] + (int) $x['danach']; } return $n >= 3 ? (int) round( 100 * $d / $n ) : null; };
+	$p1 = $ant( array_slice( $wo, -4 ) ); $p0 = count( $wo ) > 4 ? $ant( array_slice( $wo, 0, -4 ) ) : null;
+	$satz = null !== $p1 ? 'In ' . $p1 . ' % der Fälle wählst du bewusst, wer am Steuer ist' . ( null !== $p0 ? ( $p1 > $p0 ? ', öfter als in den vier Wochen davor (' . $p0 . ' %)' : ( $p1 < $p0 ? ', seltener als in den vier Wochen davor (' . $p0 . ' %)' : ', so oft wie in den vier Wochen davor' ) ) : '' ) . '.' : 'Du hast in den letzten 30 Tagen ' . (int) $kn[0] . ' Aspektwechsel bemerkt.';
+	$z = array( array( '🎭', (int) $kn[0], 'Aspektwechsel in 30 Tagen', mxfn_ri_html( (string) ( $kn[2] ?? '' ) ) ), array( '⚡', (int) ( $w['trig'] ?? 0 ), 'Trigger' ), array( '💭', (int) ( $w['gs'] ?? 0 ), 'Glaubenssätze' ) );
+	$u = '';
 	if ( $mx > 0 ) {
 		$sp = ''; $fa = array( 'davor' => '#2f9d6e', 'mitten' => '#d9a441', 'danach' => '#c2578a', 'ohne' => '#c9c6d6' );
 		foreach ( $wo as $x ) { $t = ''; foreach ( $fa as $k => $c ) { $n = (int) $x[ $k ]; if ( $n ) { $t .= '<u style="height:' . round( 100 * $n / $mx, 1 ) . '%;background:' . $c . '" title="' . $n . '"></u>'; } } $sp .= '<div><i>' . $t . '</i><small>' . esc_html( (string) $x['l'] ) . '</small></div>'; }
 		$lk = function_exists( 'mxbn_luecken' ) ? mxbn_luecken() : array(); $leg = '';
 		foreach ( array( 'davor', 'mitten', 'danach' ) as $k ) { $leg .= '<span><i style="background:' . $fa[ $k ] . '"></i>' . esc_html( $lk[ $k ] ?? $k ) . '</span>'; } $leg .= '<span><i style="background:' . $fa['ohne'] . '"></i>ohne Angabe</span>';
-		$h .= mxfn_s( 'Vom Mitspieler zum Beobachter', '<div class="mxfn-sa">' . $sp . '</div><p class="mxfn-leg l">' . $leg . '</p>', 'Wie früh du einen Wechsel bemerkst, Woche für Woche. Je mehr Grün, desto bewusster wählst du.' );
+		$u .= mxfn_s( 'Vom Mitspieler zum Beobachter', '<div class="mxfn-sa gr">' . $sp . '</div><p class="mxfn-leg l">' . $leg . '</p>', 'Wie früh du einen Wechsel bemerkst, Woche für Woche. Je mehr Grün, desto bewusster wählst du.' );
 	}
-	// Rad in Stufen
-	$st = (array) ( $w['st'] ?? array() ); $nm = function_exists( 'mxbn_stufen' ) ? mxbn_stufen() : array(); $rb = array();
-	foreach ( $nm as $i => $n ) { $rb[ ucfirst( $n ) ] = (int) ( $st[ $i ] ?? 0 ); }
-	if ( array_sum( $rb ) > 0 ) { $h .= mxfn_s( 'Dein Rad der Aspekte in Stufen', mxfn_balken( $rb ), 'Von fremd (er steuert dich) bis frei: so viele Aspekte stehen auf jeder Stufe.' ); }
 	// Häufigste Aspekte: letzte 30 Tage gegen die 30 davor
 	if ( function_exists( 'mxbn_sl_ueb' ) ) {
 		$t30 = strtotime( mxfn_plus( $heute, -29 ) . ' 00:00:00' ); $t60 = strtotime( mxfn_plus( $heute, -59 ) . ' 00:00:00' ); $a1 = array(); $a0 = array();
 		foreach ( (array) mxbn_sl_ueb( $uid ) as $x ) { $n = trim( (string) ( $x['ob'] ?? '' ) ); $ts = (int) ( $x['ts'] ?? 0 ); if ( '' === $n || $ts < $t60 ) { continue; } if ( $ts >= $t30 ) { $a1[ $n ] = ( $a1[ $n ] ?? 0 ) + 1; } else { $a0[ $n ] = ( $a0[ $n ] ?? 0 ) + 1; } }
-		if ( $a1 ) { arsort( $a1 ); $mxa = max( $a1 ); $bz = ''; foreach ( array_slice( $a1, 0, 5, true ) as $n => $c ) { $bz .= '<div class="mxfn-b"><span>' . esc_html( $n ) . '</span><i><u style="width:' . (int) round( 100 * $c / $mxa ) . '%"></u></i><b>' . (int) $c . ' ' . mxfn_pfeil( $c, $a0[ $n ] ?? 0 ) . '</b></div>'; } $h .= mxfn_s( 'Wer am häufigsten am Steuer war', '<div class="mxfn-bs">' . $bz . '</div>', 'Letzte 30 Tage. Der Pfeil vergleicht mit den 30 Tagen davor.' ); }
+		if ( $a1 ) { arsort( $a1 ); $mxa = max( $a1 ); $bz = ''; foreach ( array_slice( $a1, 0, 5, true ) as $n => $c ) { $bz .= '<div class="mxfn-b"><span>' . esc_html( $n ) . '</span><i><u style="width:' . (int) round( 100 * $c / $mxa ) . '%"></u></i><b>' . (int) $c . ' ' . mxfn_pfeil( $c, $a0[ $n ] ?? 0 ) . '</b></div>'; } $u .= mxfn_s( 'Wer am häufigsten am Steuer war', '<div class="mxfn-bs">' . $bz . '</div>', 'Letzte 30 Tage. Der Pfeil vergleicht mit den 30 Tagen davor.' ); }
 	}
-	// Glaubenssätze: positiv, negativ, offen und wie viele du schon umgewandelt hast
+	// Zusammenhänge: was dich auslöst, Zyklus und Hintergrund-Stimmung
+	$zus = '';
+	if ( function_exists( 'mxbo_t_aus_html' ) ) { $t = (string) mxbo_t_aus_html( $uid ); if ( '' !== trim( wp_strip_all_tags( $t ) ) ) { $zus .= mxfn_s( 'Was dich auslöst', ( function_exists( 'mxbo_css' ) ? mxbo_css() : '' ) . '<div class="mxbo mxfn-alt">' . $t . '</div>' ); } }
+	if ( function_exists( 'mxln_zyklus' ) && mxln_zyklus( $heute ) && function_exists( 'mxln_zy_hg_auswertung' ) && function_exists( 'mxtb_set' ) ) { $hg = (string) mxln_zy_hg_auswertung( mxtb_set() ); if ( '' !== trim( wp_strip_all_tags( $hg ) ) ) { $zus .= mxfn_s( 'Aspekte und Zyklus', '<div class="mxfn-alt">' . $hg . '</div>', 'Welcher Aspekt an welchem Zyklustag im Hintergrund da ist, aus deinem Logbuch.' ); } }
+	// Alles im Detail
+	$det = '';
+	$st = (array) ( $w['st'] ?? array() ); $nm = function_exists( 'mxbn_stufen' ) ? mxbn_stufen() : array(); $rb = array();
+	foreach ( $nm as $i => $n ) { $rb[ ucfirst( $n ) ] = (int) ( $st[ $i ] ?? 0 ); }
+	if ( array_sum( $rb ) > 0 ) { $det .= mxfn_s( 'Dein Rad der Aspekte in Stufen', mxfn_balken( $rb ), 'Von fremd (er steuert dich) bis frei: so viele Aspekte stehen auf jeder Stufe.' ); }
 	$gs = get_user_meta( $uid, 'mxbo_gs', true );
 	if ( is_array( $gs ) && $gs ) {
 		$gp = 0; $gn = 0; $go = 0; $gu = 0; foreach ( $gs as $x ) { if ( ! is_array( $x ) ) { continue; } $p = (string) ( $x['pol'] ?? '' ); if ( 'pos' === $p ) { $gp++; } elseif ( 'neg' === $p ) { $gn++; if ( '' !== trim( (string) ( $x['n'] ?? '' ) ) ) { $gu++; } } else { $go++; } }
-		$h .= mxfn_s( 'Deine Glaubenssätze', mxfn_z( array( array( '🌱', $gp, 'Stärkend' ), array( '🪨', $gn, 'Bremsend' ), array( '🔁', $gu, 'Davon umgewandelt' ), array( '❔', $go, 'Noch offen' ) ) ), 'Umgewandelt heißt: Du hast zu einem bremsenden Satz einen neuen, hilfreichen Satz gefunden.' );
+		$det .= mxfn_s( 'Deine Glaubenssätze', mxfn_z( array( array( '🌱', $gp, 'Stärkend' ), array( '🪨', $gn, 'Bremsend' ), array( '🔁', $gu, 'Davon umgewandelt' ), array( '❔', $go, 'Noch offen' ) ) ), 'Umgewandelt heißt: Du hast zu einem bremsenden Satz einen neuen, hilfreichen Satz gefunden.' );
 	}
-	$h .= mxfn_d( '🎭 Aspekte im Detail', 'Häufigste Aspekte, Situationen, Tageszeit', mxfn_bo_aus( $uid, 'a' ) );
-	if ( function_exists( 'mxbo_t_aus_html' ) ) { $t = (string) mxbo_t_aus_html( $uid ); if ( '' !== trim( wp_strip_all_tags( $t ) ) ) { $h .= mxfn_d( '⚡ Trigger im Detail', 'Was dich auslöst', ( function_exists( 'mxbo_css' ) ? mxbo_css() : '' ) . '<div class="mxbo mxfn-alt">' . $t . '</div>' ); } }
-	return $h;
+	$det .= mxfn_s( 'Aspekte im Detail', mxfn_bo_aus( $uid, 'a' ), 'Häufigste Aspekte, Situationen und Tageszeit.' );
+	$det .= mxfn_s( 'Insgesamt', mxfn_liste( array( 'Aspektwechsel bemerkt: <b>' . mxfn_zahl( $na ) . '</b>', 'Gespräche mit Aspekten: <b>' . mxfn_zahl( (int) ( $w['gesp'] ?? 0 ) ) . '</b>' ) ) );
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
 }
 
-// Matrix & Realität: Zahlen, Verlauf pro Monat und deine Muster (wann es dir auffällt, worum es geht)
+// Matrix & Realität: Verlauf pro Monat, nach Art, deine Muster (wann es dir auffällt, worum es geht)
 function mxfn_k_matrix( $uid ) {
 	if ( ! function_exists( 'mxbn_rs_ueb' ) ) { return mxfn_leer( 'Matrix & Realität ist gerade nicht verfügbar.' ); }
 	$r = (array) mxbn_rs_ueb( $uid ); $n = (array) ( $r['n'] ?? array() ); $nm = array( 's' => array( '🔀', 'Reality Switch' ), 'r' => array( '🧩', 'Realitätsbruch' ), 'b' => array( '⏳', 'Bewusstseinsbruch' ), 't' => array( '🌙', 'Traumzeichen im Alltag' ) );
 	if ( function_exists( 'mxbn_rs_arten' ) ) { foreach ( mxbn_rs_arten() as $a ) { if ( isset( $nm[ $a['k'] ] ) ) { $nm[ $a['k'] ][1] = (string) $a['n']; } } }
-	$z = array(); $tot = 0; foreach ( $nm as $k => $x ) { $v = (int) ( $n[ $k ] ?? 0 ); $tot += $v; $z[] = array( $x[0], $v, $x[1] ); }
-	$h = mxfn_z( $z );
-	if ( ! $tot ) { return $h . mxfn_leer( 'Halte in Matrix & Realität fest, wenn etwas plötzlich anders ist. Dann erkennst du hier deine Muster.' ); }
-	$li = (array) ( $r['l'] ?? array() ); $jetzt = time(); $n7 = 0; $v7 = 0; $mo = array(); $zeit = array( 'Morgens' => 0, 'Mittags' => 0, 'Abends' => 0, 'Nachts' => 0 ); $wor = array();
-	for ( $i = 5; $i >= 0; $i-- ) { $t = strtotime( gmdate( 'Y-m-15', strtotime( mxfn_heute() . ' 12:00:00 UTC' ) ) . ' -' . $i . ' month' ); $mo[ gmdate( 'Y-n', $t ) ] = array( array( 1 => 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez' )[ (int) gmdate( 'n', $t ) ], 0 ); }
+	$art = array(); $tot = 0; foreach ( $nm as $k => $x ) { $v = (int) ( $n[ $k ] ?? 0 ); $tot += $v; $art[ $x[0] . ' ' . $x[1] ] = $v; }
+	if ( ! $tot ) { return mxfn_leer( 'Halte in Matrix & Realität fest, wenn etwas plötzlich anders ist. Dann erkennst du hier deine Muster.' ); }
+	$li = (array) ( $r['l'] ?? array() ); $jetzt = time(); $heute = mxfn_heute(); $t30 = strtotime( mxfn_plus( $heute, -29 ) . ' 00:00:00' ); $t60 = strtotime( mxfn_plus( $heute, -59 ) . ' 00:00:00' ); $n30 = 0; $v30 = 0; $mo = array(); $zeit = array( 'Morgens' => 0, 'Mittags' => 0, 'Abends' => 0, 'Nachts' => 0 ); $wor = array();
+	for ( $i = 5; $i >= 0; $i-- ) { $t = strtotime( gmdate( 'Y-m-15', strtotime( $heute . ' 12:00:00 UTC' ) ) . ' -' . $i . ' month' ); $mo[ gmdate( 'Y-n', $t ) ] = array( array( 1 => 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez' )[ (int) gmdate( 'n', $t ) ], 0 ); }
 	foreach ( $li as $x ) {
-		$ts = (int) ( $x['ts'] ?? 0 ); if ( $ts >= $jetzt - 7 * DAY_IN_SECONDS ) { $n7++; } elseif ( $ts >= $jetzt - 14 * DAY_IN_SECONDS ) { $v7++; }
+		$ts = (int) ( $x['ts'] ?? 0 ); if ( $ts >= $t30 ) { $n30++; } elseif ( $ts >= $t60 ) { $v30++; }
 		$mk = ( $x['y'] ?? '' ) . '-' . ( $x['m'] ?? '' ); if ( isset( $mo[ $mk ] ) ) { $mo[ $mk ][1]++; }
 		$st = (int) substr( (string) ( $x['z'] ?? '' ), 0, 2 ); $zeit[ $st >= 5 && $st < 11 ? 'Morgens' : ( $st >= 11 && $st < 17 ? 'Mittags' : ( $st >= 17 && $st < 23 ? 'Abends' : 'Nachts' ) ) ]++;
 		$wq = trim( (string) ( $x['w'] ?? '' ) ); if ( '' !== $wq ) { foreach ( array_filter( array_map( 'trim', explode( ' · ', $wq ) ) ) as $q ) { $wor[ $q ] = ( $wor[ $q ] ?? 0 ) + 1; } }
 	}
-	$h .= mxfn_vgl( $n7, $v7, 1 === $n7 ? 'Eintrag' : 'Einträge' );
-	$h .= mxfn_s( 'Verlauf pro Monat', mxfn_saeulen( array_values( $mo ) ), 'Alle Einträge der letzten 6 Monate.' );
-	arsort( $zeit ); $h .= mxfn_s( 'Wann es dir auffällt', mxfn_balken( array_filter( $zeit ) ) );
-	if ( $wor ) { arsort( $wor ); $h .= mxfn_s( 'Worum es am häufigsten ging', mxfn_balken( array_slice( $wor, 0, 5, true ) ) ); }
+	arsort( $zeit ); $zt = array_filter( $zeit ); $oft = $zt ? strtolower( (string) array_key_first( $zt ) ) : '';
+	$satz = 'In den letzten 30 Tagen hast du ' . $n30 . ( 1 === $n30 ? ' Eintrag' : ' Einträge' ) . ' gemacht, ' . mxfn_gegen( $n30, $v30 ) . '.' . ( '' !== $oft && count( $li ) >= 4 ? ' Am häufigsten fällt es dir ' . $oft . ' auf.' : '' );
+	$z = array( array( '🌐', $n30, 'Einträge in 30 Tagen', mxfn_pfeil( $n30, $v30 ) ), array( '∑', mxfn_zahl( $tot ), 'Insgesamt' ) );
+	$u = mxfn_s( 'Verlauf pro Monat', mxfn_saeulen( array_values( $mo ) ), 'Alle Einträge der letzten 6 Monate.' ) . mxfn_s( 'Nach Art', mxfn_balken( array_filter( $art ) ) );
+	$zus = $zt ? mxfn_s( 'Wann es dir auffällt', mxfn_balken( $zt ) ) : '';
+	if ( $wor ) { arsort( $wor ); $zus .= mxfn_s( 'Worum es am häufigsten ging', mxfn_balken( array_slice( $wor, 0, 5, true ) ) ); }
 	$l = array(); foreach ( array_slice( $li, 0, 4 ) as $x ) { $tx = trim( (string) ( '' !== (string) $x['t'] ? $x['t'] : $x['w'] ) ); $l[] = '<small>' . esc_html( $x['d'] . ' · ' . ( $nm[ $x['a'] ][1] ?? '' ) ) . '</small> ' . esc_html( function_exists( 'mb_strimwidth' ) ? mb_strimwidth( $tx, 0, 140, ' …' ) : $tx ); }
-	$h .= mxfn_s( 'Deine letzten Einträge', '<div class="mxfn-glas">' . mxfn_liste( $l ) . '</div>' );
-	$h .= mxfn_d( '🔍 Reality Switch im Detail', 'Letzte 7 Tage und worum es ging', mxfn_bo_aus( $uid, 's' ) );
-	return $h;
+	$det = mxfn_s( 'Deine letzten Einträge', '<div class="mxfn-glas">' . mxfn_liste( $l ) . '</div>' ) . mxfn_s( 'Reality Switch im Detail', mxfn_bo_aus( $uid, 's' ), 'Letzte 7 Tage und worum es ging.' );
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
 }
 
-// Nachtlabor: was bei dir wirkt steht oben, dazu Träume und Klarträume pro Monat und die Erinnerungsquote gegen den Vormonat
+// Nachtlabor: die Traumkurve steht groß und offen, darunter was bei dir wirkt
 function mxfn_k_nacht( $uid ) {
-	global $wpdb; $h = ''; $heute = mxfn_heute();
+	$heute = mxfn_heute();
 	if ( ! function_exists( 'mxnn_weg' ) || ! function_exists( 'mxtr_t' ) ) {
 		if ( function_exists( 'mxnl_kurve_html' ) ) { $k = (string) mxnl_kurve_html(); if ( '' !== trim( wp_strip_all_tags( $k ) ) ) { return '<div class="mxfn-alt">' . $k . '</div>'; } }
 		return mxfn_leer( 'Hier erscheint deine Auswertung ab deinem ersten Traum.' );
 	}
-	$w = (array) mxnn_weg( $uid ); $z = (array) ( $w['z'] ?? array() );
-	// Einträge der letzten 6 Monate: je Tag, was erinnert wurde
-	$von = mxfn_plus( $heute, -185 ); $tg = array();
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT tag, art FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s', $uid, $von ) ) as $r ) { $d = (string) $r->tag; $a = (string) $r->art; if ( ! isset( $tg[ $d ] ) ) { $tg[ $d ] = array( 0, 0 ); } if ( 'nichts' !== $a ) { $tg[ $d ][0]++; } if ( in_array( $a, array( 'klar', 'astral' ), true ) ) { $tg[ $d ][1]++; } }
-	$zr = function ( $v, $b ) use ( $tg ) { $n = 0; $e = 0; $t = 0; foreach ( $tg as $d => $x ) { if ( $d >= $v && $d <= $b ) { $n++; if ( $x[0] ) { $e++; } $t += $x[0]; } } return array( $n, $e, $t ); };
-	$q30 = $zr( mxfn_plus( $heute, -29 ), $heute ); // dieselbe Zahl wie unten im Monatsvergleich
-	$h .= mxfn_z( array( array( '🌙', (int) ( $z['er'] ?? 0 ), 'Träume erinnert' ), array( '✨', (int) ( $z['klar'] ?? 0 ), 'Klarträume' ), array( '🌗', (int) ( $z['prae'] ?? 0 ), 'Fast klar (präluzid)' ), array( '🚀', (int) ( $z['astral'] ?? 0 ), 'Astralreisen' ), array( '🔥', (int) ( $z['jetzt'] ?? 0 ), 'Nächte in Folge' ), array( '📈', ( $q30[0] ? (int) round( 100 * $q30[1] / $q30[0] ) : 0 ) . ' %', 'Nächte erinnert (30 Tage)' ) ) );
-	if ( ! (int) ( $z['er'] ?? 0 ) ) { return $h . mxfn_leer( 'Hier erscheint deine Auswertung ab deinem ersten Traum: was bei dir wirkt, letzte 28 Nächte und dein Verlauf.' ); }
-	$j7 = $zr( mxfn_plus( $heute, -6 ), $heute ); $v7 = $zr( mxfn_plus( $heute, -13 ), mxfn_plus( $heute, -7 ) );
-	$h .= mxfn_vgl( $j7[2], $v7[2], 1 === $j7[2] ? 'Traum erinnert' : 'Träume erinnert' );
-	// Was bei dir wirkt: Technik und Intention mit ihrer Trefferzahl
-	$wk = array(); foreach ( (array) ( $w['tw'] ?? array() ) as $x ) { if ( (int) $x[2] >= 2 ) { $wk[] = array( '🧪 ' . (string) $x[0], (int) $x[1], (int) $x[2] ); } } foreach ( (array) ( $w['int']['l'] ?? array() ) as $x ) { if ( (int) $x[2] >= 2 ) { $wk[] = array( '💡 ' . (string) $x[0], (int) $x[1], (int) $x[2] ); } }
-	usort( $wk, function ( $p, $q ) { return ( $q[1] / $q[2] <=> $p[1] / $p[2] ) ?: ( $q[2] - $p[2] ); } );
-	if ( $wk ) { $bz = ''; foreach ( array_slice( $wk, 0, 5 ) as $x ) { $bz .= '<div class="mxfn-b"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . (int) round( 100 * $x[1] / $x[2] ) . '%"></u></i><b>' . $x[1] . ' / ' . $x[2] . '</b></div>'; } $h .= mxfn_s( 'Was bei dir wirkt', '<div class="mxfn-bs">' . $bz . '</div>', 'Technik (🧪) und Intention (💡): in so vielen Nächten hat es geklappt.' ); }
-	else { $h .= mxfn_s( 'Was bei dir wirkt', '<p class="mxfn-h">Das zeigt sich, sobald du eine Technik oder Intention in mindestens zwei Nächten ausprobiert und eingetragen hast, ob es geklappt hat.</p>' ); }
-	// Erinnerungsquote: letzte 30 Tage gegen die 30 davor
-	$m1 = $zr( mxfn_plus( $heute, -29 ), $heute ); $m0 = $zr( mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ); $q1 = $m1[0] ? (int) round( 100 * $m1[1] / $m1[0] ) : null; $q0 = $m0[0] ? (int) round( 100 * $m0[1] / $m0[0] ) : null;
-	if ( null !== $q1 ) { $h .= mxfn_s( 'Letzte 30 Tage gegen die 30 davor', '<div class="mxfn-z s2"><div><i aria-hidden="true">📈</i><b>' . $q1 . ' % ' . ( null !== $q0 ? mxfn_pfeil( $q1, $q0 ) : '' ) . '</b><small>Nächte erinnert' . ( null !== $q0 ? ' · davor ' . $q0 . ' %' : '' ) . '</small></div><div><i aria-hidden="true">🌙</i><b>' . (int) $m1[2] . ' ' . mxfn_pfeil( $m1[2], $m0[2] ) . '</b><small>Träume · davor ' . (int) $m0[2] . '</small></div></div>', 'Von den Nächten mit Eintrag.' ); }
+	$w = (array) mxnn_weg( $uid ); $zw = (array) ( $w['z'] ?? array() ); $tg = mxfn_nacht_tage( $uid );
+	if ( ! (int) ( $zw['er'] ?? 0 ) ) { return mxfn_leer( 'Hier erscheint deine Auswertung ab deinem ersten Traum: deine Traumkurve, was bei dir wirkt und dein Verlauf.' ); }
+	$m1 = mxfn_nacht_zr( $tg, mxfn_plus( $heute, -29 ), $heute ); $m0 = mxfn_nacht_zr( $tg, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ); $q1 = $m1[0] ? (int) round( 100 * $m1[1] / $m1[0] ) : null; $q0 = $m0[0] ? (int) round( 100 * $m0[1] / $m0[0] ) : null;
+	$satz = null !== $q1 ? 'Du erinnerst dich in ' . $q1 . ' % der Nächte an einen Traum' . ( null !== $q0 ? ( $q1 > $q0 ? ', öfter als in den 30 Tagen davor (' . $q0 . ' %)' : ( $q1 < $q0 ? ', seltener als in den 30 Tagen davor (' . $q0 . ' %)' : ', so oft wie in den 30 Tagen davor' ) ) : '' ) . '.' : 'In den letzten 30 Tagen hast du keine Nacht eingetragen.';
+	$z = array( array( '🌙', (int) $m1[2], 'Träume in 30 Tagen', mxfn_pfeil( $m1[2], $m0[2] ) ), array( '✨', (int) ( $zw['klar'] ?? 0 ), 'Klarträume gesamt' ), array( '📈', null !== $q1 ? $q1 . ' %' : '–', 'Nächte erinnert' ) );
+	// Die Traumkurve: groß und offen
+	$u = ''; $kur = '';
+	if ( function_exists( 'mxnl_kurve_karte' ) && function_exists( 'mxnl_traeume' ) ) { $kur = str_replace( array( '#7c4dff', '#b9a6f5', '#d9d2f5' ), array( '#2f47a8', '#c3c9e6', '#d5d9ea' ), (string) mxnl_kurve_karte( mxnl_traeume( 70 ), true ) ); }
+	if ( '' !== trim( wp_strip_all_tags( $kur ) ) ) { $u .= mxfn_s( 'Deine Traumkurve', '<div class="mxfn-alt mxfn-kur">' . $kur . '</div>' ); }
 	// Träume und Klarträume pro Monat
 	$mo = array(); $mk = array(); $mn = array( 1 => 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez' );
 	for ( $i = 5; $i >= 0; $i-- ) { $t = strtotime( gmdate( 'Y-m-15', strtotime( $heute . ' 12:00:00 UTC' ) ) . ' -' . $i . ' month' ); $mo[ gmdate( 'Y-m', $t ) ] = array( $mn[ (int) gmdate( 'n', $t ) ], 0 ); $mk[ gmdate( 'Y-m', $t ) ] = array( $mn[ (int) gmdate( 'n', $t ) ], 0 ); }
 	foreach ( $tg as $d => $x ) { $k = substr( $d, 0, 7 ); if ( isset( $mo[ $k ] ) ) { $mo[ $k ][1] += $x[0]; $mk[ $k ][1] += $x[1]; } }
-	$h .= mxfn_s( 'Träume pro Monat', mxfn_saeulen( array_values( $mo ) ) );
-	$ks = mxfn_saeulen( array_values( $mk ) ); $h .= mxfn_s( 'Klarträume und Astralreisen pro Monat', '' !== $ks ? '<div class="mxfn-gold">' . $ks . '</div>' : '<p class="mxfn-h">In den letzten 6 Monaten noch keiner eingetragen.</p>' );
+	$monat = mxfn_s( 'Träume pro Monat', mxfn_saeulen( array_values( $mo ) ) );
+	if ( '' === $u ) { $u .= $monat; $monat = ''; }
+	// Was bei dir wirkt: Technik und Intention mit ihrer Trefferzahl
+	$wk = array(); foreach ( (array) ( $w['tw'] ?? array() ) as $x ) { if ( (int) $x[2] >= 2 ) { $wk[] = array( '🧪 ' . (string) $x[0], (int) $x[1], (int) $x[2] ); } } foreach ( (array) ( $w['int']['l'] ?? array() ) as $x ) { if ( (int) $x[2] >= 2 ) { $wk[] = array( '💡 ' . (string) $x[0], (int) $x[1], (int) $x[2] ); } }
+	usort( $wk, function ( $p, $q ) { return ( $q[1] / $q[2] <=> $p[1] / $p[2] ) ?: ( $q[2] - $p[2] ); } );
+	if ( $wk ) { $bz = ''; foreach ( array_slice( $wk, 0, 5 ) as $x ) { $bz .= '<div class="mxfn-b"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . (int) round( 100 * $x[1] / $x[2] ) . '%"></u></i><b>' . $x[1] . ' / ' . $x[2] . '</b></div>'; } $u .= mxfn_s( 'Was bei dir wirkt', '<div class="mxfn-bs">' . $bz . '</div>', 'Technik (🧪) und Intention (💡): in so vielen Nächten hat es geklappt.' ); }
+	else { $u .= mxfn_s( 'Was bei dir wirkt', '<p class="mxfn-h">Das zeigt sich, sobald du eine Technik oder Intention in mindestens zwei Nächten ausprobiert und eingetragen hast, ob es geklappt hat.</p>' ); }
+	// Zusammenhänge: was deine Erinnerung beeinflusst (Faktoren aus dem Check-in)
+	$zus = '';
+	if ( function_exists( 'mxkt_faktoren_html' ) && ( ! function_exists( 'mxkt_ok' ) || mxkt_ok() ) ) { $fk = (string) mxkt_faktoren_html(); $fk = preg_replace( '#<details class="mxkt-m"><summary>(.*?)</summary>#s', '', $fk ); $fk = str_replace( '</details>', '', $fk ); if ( '' !== trim( wp_strip_all_tags( $fk ) ) ) { $zus .= mxfn_s( 'Was deine Erinnerung beeinflusst', '<div class="mxfn-alt">' . $fk . '</div>', 'Aus den Angaben in deinem Check-in.' ); } }
+	// Alles im Detail
+	$det = $monat; $ks = mxfn_saeulen( array_values( $mk ) );
+	$det .= mxfn_s( 'Klarträume und Astralreisen pro Monat', '' !== $ks ? '<div class="mxfn-gold">' . $ks . '</div>' : '<p class="mxfn-h">In den letzten 6 Monaten noch keiner eingetragen.</p>' );
 	$bd = ''; foreach ( (array) ( $w['band'] ?? array() ) as $x ) { $s = (string) ( $x['s'] ?? '' ); $bd .= '<i class="' . ( 'k' === $s ? 'k' : ( 'e' === $s ? 'e' : ( 'n' === $s ? 'n' : '' ) ) ) . '" title="' . esc_attr( $x['l'] . ' · ' . ( 'k' === $s ? 'Klartraum oder Astralreise' : ( 'e' === $s ? 'Traum erinnert' : ( 'n' === $s ? 'nichts erinnert' : 'kein Eintrag' ) ) ) ) . '"></i>'; }
-	if ( '' !== $bd ) { $h .= mxfn_s( 'Letzte 28 Nächte', '<div class="mxfn-28">' . $bd . '</div><p class="mxfn-leg l"><span><i class="k"></i>Klartraum oder Astral</span><span><i class="e"></i>erinnert</span><span><i class="n"></i>nichts erinnert</span></p>' ); }
+	if ( '' !== $bd ) { $det .= mxfn_s( 'Letzte 28 Nächte', '<div class="mxfn-28">' . $bd . '</div><p class="mxfn-leg l"><span><i class="k"></i>Klartraum oder Astral</span><span><i class="e"></i>erinnert</span><span><i class="n"></i>nichts erinnert</span></p>' ); }
+	$det .= mxfn_s( 'Insgesamt', mxfn_liste( array( 'Träume erinnert: <b>' . mxfn_zahl( (int) ( $zw['er'] ?? 0 ) ) . '</b>', 'Klarträume: <b>' . mxfn_zahl( (int) ( $zw['klar'] ?? 0 ) ) . '</b>', 'Fast klar (präluzid): <b>' . mxfn_zahl( (int) ( $zw['prae'] ?? 0 ) ) . '</b>', 'Astralreisen: <b>' . mxfn_zahl( (int) ( $zw['astral'] ?? 0 ) ) . '</b>' ) ) );
 	if ( function_exists( 'mxnl_kurve_html' ) ) {
 		$GLOBALS['mxtr_aus_base'] = mxfn_url( array( 'k' => 'nacht' ) ); $k = (string) mxnl_kurve_html(); unset( $GLOBALS['mxtr_aus_base'] );
-		if ( '' !== trim( wp_strip_all_tags( $k ) ) ) { $h .= mxfn_d( '📈 Traumkurve und alle Zusammenhänge', 'Woche, Monat, Schlaf, Traumatlas', '<div class="mxfn-alt">' . $k . '</div>' ); }
+		$k = preg_replace( '#<section class="mxbo-sec s-kur">.*?</section>#s', '', $k ); // die Kurve steht schon im Überblick
+		if ( '' !== trim( wp_strip_all_tags( preg_replace( '#<(script|style)\b.*?</\1>#s', '', $k ) ) ) ) { $det .= mxfn_s( 'Woche, Monat und Traumatlas', '<div class="mxfn-alt">' . $k . '</div>' ); }
 	}
-	return $h;
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
 }
 
 // Relax & Atmen: BOLT (Start gegen heute), Atem-Minuten und Meditations-Minuten. Die anderen Zähler haben ihre eigene Kachel.
@@ -537,22 +686,24 @@ function mxfn_minuten_wochen( $uid, $slug ) {
 	return $o;
 }
 function mxfn_k_relax( $uid ) {
-	$h = ''; $heute = mxfn_heute(); $z = array(); $da = false;
+	$heute = mxfn_heute(); $z = array(); $da = false; $u = ''; $det = '';
 	$bl = function_exists( 'mxat_bolt' ) ? (array) mxat_bolt( $uid ) : array(); $tg = array(); foreach ( $bl as $x ) { if ( is_array( $x ) && isset( $x['v'], $x['ts'] ) ) { $tg[ wp_date( 'Y-m-d', (int) $x['ts'] ) ] = (int) $x['v']; } } ksort( $tg );
 	$min = array(); foreach ( array( 'atem' => array( '🌬', 'Atem-Minuten' ), 'meditation' => array( '🧘', 'Meditations-Minuten' ) ) as $sl => $x ) { if ( function_exists( 'mxz_c' ) && mxz_c( $sl ) ) { $min[ $sl ] = array( $x, mxfn_minuten_wochen( $uid, $sl ) ); } }
-	if ( $tg ) { $da = true; $er = reset( $tg ); $le = end( $tg ); $z[] = array( '🫁', $le . ' s', 'BOLT heute' ); $z[] = array( '🚩', $er . ' s', 'BOLT am Start' ); }
-	$j7 = 0; $v7 = 0;
-	foreach ( $min as $sl => $x ) { $wk = $x[1]; $s8 = array_sum( array_column( $wk, 1 ) ); if ( $s8 > 0 ) { $da = true; } $m = function_exists( 'mxz_summen' ) ? (array) mxz_summen( $uid, $sl, 'a', mxfn_plus( $heute, -13 ) ) : array(); $a = 0; $b = 0; foreach ( $m as $d => $n ) { if ( (string) $d >= mxfn_plus( $heute, -6 ) ) { $a += (int) $n; } else { $b += (int) $n; } } $j7 += $a; $v7 += $b; $z[] = array( $x[0][0], $a . ' Min.', ( 'atem' === $sl ? 'Atmen' : 'Meditation' ) . ' (7 Tage)' ); }
+	if ( $tg ) { $da = true; $z[] = array( '🫁', end( $tg ) . ' s', 'BOLT heute · Start ' . reset( $tg ) . ' s', count( $tg ) > 1 ? mxfn_pfeil( end( $tg ), reset( $tg ) ) : '' ); }
+	$j30 = 0; $v30 = 0;
+	foreach ( $min as $sl => $x ) { if ( array_sum( array_column( $x[1], 1 ) ) > 0 ) { $da = true; } $m = function_exists( 'mxz_summen' ) ? (array) mxz_summen( $uid, $sl, 'a', mxfn_plus( $heute, -59 ) ) : array(); $a = 0; $b = 0; foreach ( $m as $d => $n ) { if ( (string) $d >= mxfn_plus( $heute, -29 ) ) { $a += (int) $n; } else { $b += (int) $n; } } if ( $a + $b > 0 ) { $da = true; } $j30 += $a; $v30 += $b; $z[] = array( $x[0][0], $a . ' Min.', ( 'atem' === $sl ? 'Atmen' : 'Meditation' ) . ' in 30 Tagen', mxfn_pfeil( $a, $b ) ); }
 	if ( ! $da ) { return mxfn_leer( 'Sobald du atmest, meditierst oder deinen BOLT-Wert misst, siehst du hier deinen Verlauf.' ); }
-	$h .= mxfn_z( $z ) . mxfn_vgl( $j7, $v7, 'Minuten geübt' );
+	$satz = 'In den letzten 30 Tagen hast du ' . $j30 . ' Minuten geübt, ' . mxfn_gegen( $j30, $v30 ) . '.';
 	if ( $tg ) {
 		$er = reset( $tg ); $le = end( $tg ); $df = $le - $er; $best = max( $tg ); $e = $le < 10 ? 'noch niedrig' : ( $le < 20 ? 'ausbaufähig' : ( $le < 25 ? 'ordentlich' : ( $le < 40 ? 'gut' : 'sehr gut' ) ) );
 		$txt = count( $tg ) > 1 ? 'Am ' . mxfn_datum( (string) array_key_first( $tg ) ) . ' lagst du bei ' . $er . ' s, jetzt bei ' . $le . ' s: ' . ( $df >= 3 ? 'ein Plus von ' . $df . ' Sekunden.' : ( $df <= -3 ? $df . ' Sekunden weniger. Einzelne Tage schwanken.' : 'das ist stabil.' ) ) . ' Dein bester Wert war ' . $best . ' s.' : 'Erste Messung. Miss gern täglich, dann entsteht dein Verlauf.';
+		$satz = 'Dein BOLT-Wert liegt bei ' . $le . ' Sekunden, das ist ' . $e . '.' . ( count( $tg ) > 1 && $df >= 3 ? ' Seit dem Start ist das ein Plus von ' . $df . ' Sekunden.' : '' );
 		$sa = array(); foreach ( array_slice( $tg, -12, null, true ) as $d => $v ) { $sa[] = array( mxfn_datum( (string) $d ), $v ); }
-		$h .= mxfn_s( 'BOLT: deine CO2-Toleranz', '<p class="mxfn-zy"><b>' . $le . ' s ist ' . $e . '.</b> ' . esc_html( $txt ) . '</p>' . ( count( $sa ) > 1 ? mxfn_saeulen( $sa, 'Sekunden' ) : '' ), 'Je höher der Wert, desto ruhiger reagiert dein Körper auf Stress.' );
-	} elseif ( function_exists( 'mxat_bolt' ) ) { $h .= mxfn_s( 'BOLT: deine CO2-Toleranz', '<p class="mxfn-h">Noch keine Messung. Starte unter Relax, Atmen die BOLT-Messung, dann siehst du hier deinen Start und deine Entwicklung.</p>' ); }
-	foreach ( $min as $sl => $x ) { $sa = mxfn_saeulen( $x[1], 'Minuten' ); if ( '' !== $sa ) { $h .= mxfn_s( $x[0][0] . ' ' . $x[0][1] . ' pro Woche', $sa, 'Die letzten 8 Wochen, jede Woche beginnt am Montag.' ); } }
-	return $h;
+		$u .= mxfn_s( 'BOLT: deine CO2-Toleranz', ( count( $sa ) > 1 ? mxfn_saeulen( $sa, 'Sekunden' ) : '' ) . '<p class="mxfn-zy">' . esc_html( $txt ) . '</p>', 'Je höher der Wert, desto ruhiger reagiert dein Körper auf Stress.' );
+	} elseif ( function_exists( 'mxat_bolt' ) ) { $u .= mxfn_s( 'BOLT: deine CO2-Toleranz', '<p class="mxfn-h">Noch keine Messung. Starte unter Relax, Atmen die BOLT-Messung, dann siehst du hier deinen Start und deine Entwicklung.</p>' ); }
+	$mi = ''; foreach ( $min as $sl => $x ) { $sa = mxfn_saeulen( $x[1], 'Minuten' ); if ( '' !== $sa ) { $mi .= mxfn_s( $x[0][0] . ' ' . $x[0][1] . ' pro Woche', $sa, 'Die letzten 8 Wochen, jede Woche beginnt am Montag.' ); } }
+	if ( $tg ) { $det = $mi; } else { $u .= $mi; }
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'det' => $det );
 }
 
 // Meine Zähler: Reality Check, bewusste Momente, Dankbarkeit und der eigene Zähler (ohne Atmen und Meditieren)
@@ -560,46 +711,48 @@ function mxfn_k_zaehler( $uid ) {
 	if ( ! function_exists( 'mxz_liste' ) || ! function_exists( 'mxz_stand' ) ) { return mxfn_leer( 'Die Zähler sind gerade nicht verfügbar.' ); }
 	$l = array(); foreach ( (array) mxz_liste() as $c ) { if ( ! mxfn_ist_relax( $c ) ) { $l[] = $c; } } if ( function_exists( 'mxz_eigen_c' ) ) { $e = mxz_eigen_c( $uid ); if ( $e ) { $l[] = $e; } }
 	if ( ! $l ) { return mxfn_leer( 'Es ist noch kein Zähler eingerichtet.' ); }
-	$heute = mxfn_heute(); $h = ''; $ges = 0; $bl = '';
+	$ges = 0; $bl = ''; $satz = '';
 	foreach ( $l as $c ) {
 		$s = (array) mxz_stand( $uid, $c ); $ges += (int) ( $s['gesamt'] ?? 0 ); $tage = (array) ( $s['tage'] ?? array() ); $ziel = function_exists( 'mxz_ziel' ) ? (int) mxz_ziel( $uid, $c ) : (int) ( $c['ziel'] ?? 0 ); $min = 'minuten' === ( $c['art'] ?? '' );
 		$zt = 0; $mx = max( 1, $ziel, $tage ? max( $tage ) : 0 ); $pk = '';
 		foreach ( $tage as $d => $n ) { $ok = $ziel > 0 ? $n >= $ziel : $n > 0; if ( $ok ) { $zt++; } $pk .= '<div class="' . ( $ok ? 'ok' : '' ) . '"><b>' . (int) $n . '</b><i><u style="height:' . round( 100 * $n / $mx, 1 ) . '%"></u></i><small>' . esc_html( mxfn_wtag( (string) $d ) ) . '</small></div>'; }
+		if ( '' === $satz && (int) ( $s['woche'] ?? 0 ) > 0 ) { $satz = $c['titel'] . ': ' . ( $ziel > 0 ? 'Tagesziel an ' . $zt . ' von ' . max( 1, count( $tage ) ) . ' Tagen erreicht.' : 'an ' . $zt . ' von ' . max( 1, count( $tage ) ) . ' Tagen gezählt.' ); }
 		$bl .= '<section class="mxfn-zk"><h4>' . esc_html( $c['icon'] . ' ' . $c['titel'] ) . '</h4>'
-			. mxfn_z( array( array( '🔥', (int) ( $s['serie'] ?? 0 ), 'Tage in Folge' ), array( '📆', (int) ( $s['woche'] ?? 0 ) . ( $min ? ' Min.' : '' ), 'Letzte 7 Tage' ), array( '🎯', $zt . ' / ' . max( 1, count( $tage ) ), $ziel > 0 ? 'Tagesziel ' . $ziel . ' erreicht' : 'Tage gezählt' ), array( '∑', mxfn_zahl( (int) ( $s['gesamt'] ?? 0 ) ), 'Insgesamt' ) ) )
+			. str_replace( 'class="mxfn-z ', 'class="mxfn-z drei ', mxfn_z( array( array( '📆', (int) ( $s['woche'] ?? 0 ) . ( $min ? ' Min.' : '' ), 'Letzte 7 Tage' ), array( '🎯', $zt . ' / ' . max( 1, count( $tage ) ), $ziel > 0 ? 'Tagesziel ' . $ziel . ' erreicht' : 'Tage gezählt' ), array( '∑', mxfn_zahl( (int) ( $s['gesamt'] ?? 0 ) ), 'Insgesamt' ) ) ) )
 			. ( '' !== $pk ? '<div class="mxfn-sa e z7">' . $pk . '</div>' : '' ) . '</section>';
 	}
-	if ( ! $ges ) { $h .= mxfn_leer( 'Tippe im Alltag deine Zähler an, zum Beispiel bei jedem Reality Check. Hier siehst du dann, wie oft du es schaffst und ob du dein Tagesziel erreichst.' ); }
-	else { $h .= mxfn_vgl_bereich( $uid, 'zaehler', 'Tage gezählt' ); }
-	return $h . $bl . '<p class="mxfn-h">Farbige Säule: Tagesziel erreicht. Dein Tagesziel änderst du in Konto &amp; Settings unter „Mein Tag“.</p>';
+	if ( ! $ges ) { return mxfn_leer( 'Tippe im Alltag deine Zähler an, zum Beispiel bei jedem Reality Check. Hier siehst du dann, wie oft du es schaffst und ob du dein Tagesziel erreichst.' ) . $bl; }
+	return array( 'satz' => '' !== $satz ? $satz : 'In den letzten 7 Tagen hast du nichts gezählt.', 'u' => $bl . '<p class="mxfn-h">Farbige Säule: Tagesziel erreicht. Dein Tagesziel änderst du in Konto &amp; Settings unter „Mein Tag“.</p>' );
 }
 
-// Academy: wie viele Lektionen du gelesen hast, je Bereich, und was als Nächstes kommt
+// Academy: wie viele Lektionen du gelesen hast, je Bereich
 function mxfn_k_academy( $uid ) {
 	if ( ! function_exists( 'mxacd_bereiche' ) || ! function_exists( 'mxacd_erledigt' ) || ! function_exists( 'mxacd_zaehle' ) ) { return mxfn_leer( 'Die Academy ist gerade nicht verfügbar.' ); }
-	$er = (array) mxacd_erledigt( $uid ); $n = 0; $t = 0; $z = ''; $fertig = 0; $nx = array();
+	$er = (array) mxacd_erledigt( $uid ); $n = 0; $t = 0; $zb = ''; $fertig = 0;
 	foreach ( (array) mxacd_bereiche() as $b ) {
 		list( $a, $g ) = mxacd_zaehle( $b, $er ); if ( ! $g ) { continue; } $n += $a; $t += $g; if ( $a >= $g ) { $fertig++; }
-		$z .= '<div class="mxfn-zb"><span><b>' . ( $b['icon'] ?? '' ) . ' ' . esc_html( (string) ( $b['titel'] ?? '' ) ) . '</b><small>' . (int) $a . ' von ' . (int) $g . ' Lektionen</small></span><i><u style="width:' . (int) round( 100 * $a / $g ) . '%"></u></i></div>';
-		if ( function_exists( 'mxacd_naechste' ) ) { $l = mxacd_naechste( $b, $er ); if ( $l && ! empty( $l['t'] ) ) { $nx[] = '<small>' . esc_html( (string) ( $b['titel'] ?? '' ) ) . '</small> ' . esc_html( (string) $l['t'] ); } }
+		$zb .= '<div class="mxfn-zb"><span><b>' . ( $b['icon'] ?? '' ) . ' ' . esc_html( (string) ( $b['titel'] ?? '' ) ) . '</b><small>' . (int) $a . ' von ' . (int) $g . ' Lektionen</small></span><i><u style="width:' . (int) round( 100 * $a / $g ) . '%"></u></i></div>';
 	}
 	if ( ! $t ) { return mxfn_leer( 'Die Academy ist gerade nicht verfügbar.' ); }
-	$h = mxfn_z( array( array( '🎓', $n . ' / ' . $t, 'Lektionen gelesen' ), array( '📈', (int) round( 100 * $n / $t ) . ' %', 'der Academy' ), array( '🏁', $fertig, 1 === $fertig ? 'Bereich abgeschlossen' : 'Bereiche abgeschlossen' ) ) );
-	if ( ! $n ) { $h .= mxfn_leer( 'Hake in der Academy eine Lektion ab, wenn du sie gelesen hast. Dann siehst du hier, wie weit du in jedem Bereich bist.' ); }
-	$h .= mxfn_s( 'Dein Stand je Bereich', $z );
-	if ( $nx ) { $h .= mxfn_s( 'Deine nächsten Lektionen', '<div class="mxfn-glas">' . mxfn_liste( $nx ) . '</div>' ); }
-	return $h;
+	if ( ! $n ) { return mxfn_leer( 'Hake in der Academy eine Lektion ab, wenn du sie gelesen hast. Dann siehst du hier, wie weit du in jedem Bereich bist.' ) . mxfn_s( 'Dein Stand je Bereich', $zb ); }
+	return array( 'satz' => 'Du hast ' . $n . ' von ' . $t . ' Lektionen gelesen.', 'z' => array( array( '🎓', $n . ' / ' . $t, 'Lektionen gelesen' ), array( '📈', (int) round( 100 * $n / $t ) . ' %', 'der Academy' ), array( '🏁', $fertig, 1 === $fertig ? 'Bereich abgeschlossen' : 'Bereiche abgeschlossen' ) ), 'u' => mxfn_s( 'Dein Stand je Bereich', $zb ) );
 }
 function mxfn_k_ruhepol( $uid ) {
 	$h = function_exists( 'mxfz_ruhepol' ) ? (string) mxfz_ruhepol( $uid ) : '';
-	return '' !== trim( $h ) ? mxfn_vgl_bereich( $uid, 'ruhepol', 'Tage geübt' ) . '<div class="mxfn-alt">' . $h . '</div>' : mxfn_leer( 'Mach im Ruhepol deinen ersten Check, dann siehst du hier deinen Wert und deinen Verlauf.' );
+	if ( '' === trim( $h ) ) { return mxfn_leer( 'Mach im Ruhepol deinen ersten Check, dann siehst du hier deinen Wert und deinen Verlauf.' ); }
+	$a = mxfn_aktiv( $uid ); $heute = mxfn_heute(); $j = mxfn_in( $a['ruhepol'] ?? array(), mxfn_plus( $heute, -29 ), $heute ); $v = mxfn_in( $a['ruhepol'] ?? array(), mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) );
+	return array( 'satz' => 'Du hast an ' . $j . ' der letzten 30 Tage im Ruhepol geübt, ' . mxfn_gegen( $j, $v ) . '.', 'u' => '<div class="mxfn-alt">' . $h . '</div>' );
 }
 
 function mxfn_karte( $uid, $k ) {
 	$ks = mxfn_kacheln( $uid ); if ( ! isset( $ks[ $k ] ) ) { return ''; }
 	$fn = 'mxfn_k_' . $k; if ( ! function_exists( $fn ) ) { return ''; }
 	// Fällt ein Bereich aus, bleibt die Seite stehen und nur diese Karte sagt Bescheid
-	try { return (string) $fn( $uid ); } catch ( \Throwable $e ) { if ( function_exists( 'error_log' ) ) { error_log( 'Matrixxer Core, Mein Fortschritt, Karte ' . $k . ': ' . $e->getMessage() ); } return mxfn_leer( 'Diese Auswertung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.' ); }
+	try {
+		$r = $fn( $uid ); if ( ! is_array( $r ) ) { return (string) $r; }
+		if ( 'tag' !== $k ) { $r['zus'] = mxfn_zus_html( $uid, $k ) . (string) ( $r['zus'] ?? '' ); }
+		return mxfn_bau( $r );
+	} catch ( \Throwable $e ) { if ( function_exists( 'error_log' ) ) { error_log( 'Matrixxer Core, Mein Fortschritt, Karte ' . $k . ': ' . $e->getMessage() ); } return mxfn_leer( 'Diese Auswertung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.' ); }
 }
 // Karte nachladen: die Seite selbst wird mit mxfn_k aufgerufen und liefert nur die Karte (so stimmen Adressen und Rechte wie auf der Seite)
 add_action( 'template_redirect', function () {
@@ -614,21 +767,31 @@ add_action( 'template_redirect', function () {
 // ---------------------------------------------------------------------------
 // Die Seite
 // ---------------------------------------------------------------------------
+function mxfn_knopf( $k, $x, $cls, $in ) { return '<button type="button" class="mxfn-k' . $cls . '" data-k="' . esc_attr( $k ) . '" data-t="' . esc_attr( $x[0] . ' ' . $x[1] ) . '" style="--c:' . esc_attr( $x[3] ) . ';--p:' . esc_attr( mxfn_hell( $x[3] ) ) . '" aria-haspopup="dialog">' . $in . '</button>'; }
 function mxfn_html( $uid ) {
 	$uid = (int) $uid; $ks = mxfn_kacheln( $uid ); $b = mxfn_blick( $uid );
+	try { $kn = mxfn_kenn( $uid ); } catch ( \Throwable $e ) { $kn = array(); }
+	try { $mw = mxfn_woche_html( $uid ); } catch ( \Throwable $e ) { $mw = ''; }
 	$auf = mxfn_alias( isset( $_GET['k'] ) ? sanitize_key( wp_unslash( $_GET['k'] ) ) : '' ); if ( ! isset( $ks[ $auf ] ) ) { $auf = ''; }
-	$kh = ''; $n = count( $ks ); $i = 0;
-	foreach ( $ks as $k => $x ) {
-		$i++; $br = ( $n % 2 && $i === $n ) ? ' br' : '';
-		$kh .= '<button type="button" class="mxfn-k' . $br . '" data-k="' . esc_attr( $k ) . '" data-t="' . esc_attr( $x[0] . ' ' . $x[1] ) . '" style="--c:' . esc_attr( $x[3] ) . ';--p:' . esc_attr( mxfn_hell( $x[3] ) ) . '" aria-haspopup="dialog"><span class="i" aria-hidden="true">' . $x[0] . '</span><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small><span class="ch" aria-hidden="true">›</span></button>';
+	// Meine Bereiche: nur was schon begonnen ist, mit der wichtigsten Zahl außen. Der Rest steht klein unter „Noch nicht begonnen“.
+	$an = array(); $aus = array(); $dr = array();
+	foreach ( $ks as $k => $x ) { if ( 'b' === $x[4] ) { if ( ! isset( $kn[ $k ] ) || ! empty( $kn[ $k ][3] ) ) { $an[ $k ] = $x; } else { $aus[ $k ] = $x; } } elseif ( 'd' === $x[4] ) { $dr[ $k ] = $x; } }
+	$bh = ''; $i = 0; $n = count( $an );
+	foreach ( $an as $k => $x ) {
+		$i++; $z = $kn[ $k ] ?? null;
+		$bh .= mxfn_knopf( $k, $x, ( $n % 2 && $i === $n ) ? ' br' : '', '<span class="i" aria-hidden="true">' . $x[0] . '</span><b>' . esc_html( $x[1] ) . '</b>' . ( $z ? '<span class="kz">' . esc_html( (string) $z[0] ) . mxfn_ri_html( (string) $z[2] ) . '</span><small>' . esc_html( (string) $z[1] ) . '</small>' : '<small>' . esc_html( $x[2] ) . '</small>' ) . '<span class="ch" aria-hidden="true">›</span>' );
 	}
+	$nh = ''; foreach ( $aus as $k => $x ) { $nh .= mxfn_knopf( $k, $x, ' nb', '<span aria-hidden="true">' . $x[0] . '</span> ' . esc_html( $x[1] ) ); }
+	$dh = ''; $i = 0; $n = count( $dr );
+	foreach ( $dr as $k => $x ) { $i++; $dh .= mxfn_knopf( $k, $x, ' kl' . ( ( $n % 2 && $i === $n ) ? ' br' : '' ), '<span class="i" aria-hidden="true">' . $x[0] . '</span><span class="tx"><b>' . esc_html( $x[1] ) . '</b><small>' . esc_html( $x[2] ) . '</small></span>' ); }
 	$neu = ! $b['tage'];
-	$bl = mxfn_z( array( array( '🔥', $b['serie'], 1 === $b['serie'] ? 'Tag in Folge' : 'Tage in Folge' ), array( '🌱', mxfn_zahl( $b['tage'] ), 'Aktive Tage' ), array( '⭐', $b['level'] ? $b['level'] : '–', $b['lname'] ? 'Level · ' . $b['lname'] : 'Level' ), array( '📅', $b['woche'] ? $b['woche'] . ' / ' . $b['wmax'] : '–', $b['woche'] ? 'Woche' : '52 Wochen: noch nicht gestartet' ) ) );
 	return mxfn_css() . '<div class="mxfn" id="mxfn" data-u="' . esc_url( mxfn_url() ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxfn' ) ) . '" data-auf="' . esc_attr( $auf ) . '" data-bz="' . esc_attr( isset( $_GET['bz'] ) ? sanitize_key( wp_unslash( $_GET['bz'] ) ) : '' ) . '" data-bo="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '">'
-		. '<div class="mxfn-top"><div class="mxfn-intro"><h2>📈 Mein Fortschritt</h2><p>' . ( $neu ? 'Hier sammelt sich alles, was du einträgst. Mach heute deinen ersten Eintrag, dann füllen sich die Zahlen.' : 'Alle deine Auswertungen an einem Ort. Tippe eine Kachel an.' ) . '</p></div>'
-		. '<div class="mxfn-blick"><span class="mxfn-bt">Auf einen Blick</span>' . $bl . '</div></div>'
-		. '<div class="mxfn-2"><div class="mxfn-ks">' . $kh . '</div>'
-		. '<div class="mxfn-ov" hidden><div class="mxfn-sh" role="dialog" aria-modal="true" aria-labelledby="mxfn-tt"><div class="mxfn-shk"><b id="mxfn-tt"></b><button type="button" class="mxfn-x" aria-label="Schließen">&#10005;</button></div><div class="mxfn-shb"></div></div></div></div>'
+		. '<div class="mxfn-top"><div class="mxfn-intro"><h2>📈 Mein Fortschritt</h2><p>' . ( $neu ? 'Hier sammelt sich alles, was du einträgst. Mach heute deinen ersten Eintrag, dann füllen sich die Zahlen.' : 'Oben deine Woche, darunter jeder Bereich mit seiner wichtigsten Zahl. Tippe eine Kachel an.' ) . '</p></div>' . $mw . '</div>'
+		. '<div class="mxfn-2"><div class="mxfn-li">'
+		. '<h3 class="mxfn-gh">Meine Bereiche</h3>' . ( '' !== $bh ? '<div class="mxfn-ks">' . $bh . '</div>' : '<p class="mxfn-leer">Sobald du in einem Bereich etwas einträgst, erscheint er hier mit seiner wichtigsten Zahl.</p>' )
+		. ( '' !== $nh ? '<p class="mxfn-gh2">Noch nicht begonnen</p><div class="mxfn-nbs">' . $nh . '</div>' : '' )
+		. ( '' !== $dh ? '<h3 class="mxfn-gh">Dranbleiben</h3><div class="mxfn-kd">' . $dh . '</div>' : '' )
+		. '</div><div class="mxfn-ov" hidden><div class="mxfn-sh" role="dialog" aria-modal="true" aria-labelledby="mxfn-tt"><div class="mxfn-shk"><b id="mxfn-tt"></b><button type="button" class="mxfn-x" aria-label="Schließen">&#10005;</button></div><div class="mxfn-shb"></div></div></div></div>'
 		. '</div>' . mxfn_js();
 }
 add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'bereich' === $ans && function_exists( 'mxco_url' ) ? mxfn_html( $uid ) : $x; }, 20, 3 );
@@ -638,14 +801,34 @@ function mxfn_css() {
 .mxfn{color:#14112b;margin:0 0 18px}.mxfn *{box-sizing:border-box}
 .mxfn-top{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 14px}
 .mxfn-intro{padding:14px 16px;border-radius:20px;background:#7c5cff;color:#fff}.mxfn-intro h2{margin:0 0 2px;font-size:21px;line-height:1.2;color:#fff!important;text-align:left}.mxfn-intro p{margin:0;font-size:14px;line-height:1.4;color:#fff!important;opacity:.95;text-align:left}
-.mxfn-blick{padding:10px 12px 12px;border-radius:20px;background:#fff;border:2px solid #64748b}.mxfn-bt{display:block;margin:0 0 8px;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#475569}
+.mxfn-mw{padding:12px 14px 12px;border-radius:20px;background:#fff;border:2px solid var(--c,#64748b)}.mxfn-mw>.mxfn-bt{color:var(--c,#475569)}
+.mxfn-ser{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0 0 10px}.mxfn-ser b{font-size:26px;line-height:1;color:#14112b}.mxfn-ser span{font-size:14px;line-height:1.3;color:#4d4a68}
+.mxfn-mw .mxfn-7{margin:0 0 12px;max-width:340px}
+.mxfn-auf{list-style:none!important;margin:0 0 6px!important;padding:0!important}.mxfn-auf li{margin:0 0 6px;padding:0}
+.mxfn-auf button,.mxfn-auf button:hover,.mxfn-auf button:focus{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:8px 12px;border-radius:12px!important;border:0!important;background:var(--p,#f1f5f9)!important;color:#14112b!important;font:inherit;font-size:14.5px;font-weight:600;line-height:1.3;text-align:left;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}
+.mxfn-auf button i{flex:none;font-style:normal;font-size:20px;line-height:1;color:var(--c,#64748b);font-weight:700}.mxfn-auf li.leer{padding:10px 12px;border-radius:12px;background:var(--p,#f1f5f9);font-size:14.5px;line-height:1.4;color:#14112b}
+.mxfn .mxfn-mehr,.mxfn .mxfn-mehr:hover,.mxfn .mxfn-mehr:focus{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:0;padding:4px 2px;border:0!important;border-radius:8px!important;background:none!important;color:var(--c,#64748b)!important;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}.mxfn .mxfn-mehr.on{text-decoration:underline}
+@media(min-width:700px){.mxfn-mw{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:0 18px;align-items:start}.mxfn-mw>.mxfn-bt{grid-column:1/-1}}
+.mxfn-gh{margin:16px 0 8px!important;padding:0 0 0 10px!important;border-left:5px solid #64748b;font-size:16.5px!important;line-height:1.3;color:#14112b!important;text-align:left}.mxfn-li>.mxfn-gh:first-child{margin-top:0!important}
+.mxfn-gh2{margin:12px 0 6px!important;font-size:13px;color:#5a567a!important}
+.mxfn-k .kz{font-size:21px;font-weight:800;line-height:1.15;color:#14112b}.mxfn-k .kz em{margin-left:5px}
+.mxfn-kd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}
+.mxfn-kd .mxfn-k,.mxfn-kd .mxfn-k:hover,.mxfn-kd .mxfn-k:focus{display:flex;align-items:center;gap:10px;min-height:62px;width:100%;margin:0;padding:8px 10px;border-radius:14px!important;border:1.5px solid var(--c)!important;border-left:6px solid var(--c)!important;background:var(--p)!important;color:#14112b!important;text-align:left;font:inherit;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}
+.mxfn-kd .mxfn-k .i{flex:none;font-size:20px}.mxfn-kd .tx{display:flex;flex-direction:column;min-width:0}.mxfn-kd .tx b{font-size:13.5px;line-height:1.2;overflow-wrap:anywhere}@media(max-width:699px){.mxfn-kd .mxfn-k,.mxfn-kd .mxfn-k:hover,.mxfn-kd .mxfn-k:focus{gap:8px;padding:8px}.mxfn .mxfn-tabs button{font-size:13px;padding:6px 3px}}@media(min-width:700px){.mxfn-kd .tx b{font-size:14.5px}}.mxfn-kd .tx small{font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mxfn-kd .mxfn-k.br{grid-column:1/-1}.mxfn-kd .mxfn-k.on,.mxfn-nbs .mxfn-k.on{background:#fff!important;box-shadow:0 0 0 3px var(--c)!important}.mxfn-kd .mxfn-k:focus-visible,.mxfn-nbs .mxfn-k:focus-visible,.mxfn-auf button:focus-visible,.mxfn .mxfn-mehr:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.mxfn-nbs{display:flex;flex-wrap:wrap;gap:8px}.mxfn-nbs .mxfn-k,.mxfn-nbs .mxfn-k:hover,.mxfn-nbs .mxfn-k:focus{min-height:40px;margin:0;padding:6px 12px;border-radius:20px!important;border:1.5px dashed var(--c)!important;background:#fff!important;color:#14112b!important;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}
+.mxfn-satz{margin:0 0 12px!important;padding:12px 14px;border-radius:14px;background:var(--p,#f1f5f9);border-left:5px solid var(--c,#64748b);font-size:16px;line-height:1.4;font-weight:600;color:#14112b!important}
+.mxfn-z.drei.s3{grid-template-columns:repeat(3,minmax(0,1fr))}.mxfn-z.drei.s2{grid-template-columns:repeat(2,minmax(0,1fr))}.mxfn-z.drei.s1{grid-template-columns:minmax(0,1fr)}
+.mxfn-z.drei>div{grid-column:auto!important;grid-template-columns:minmax(0,1fr);padding:8px 9px}.mxfn-z.drei i{grid-row:auto;font-size:17px;margin:0 0 2px}.mxfn-z.drei b{font-size:17px}.mxfn-z.drei small{font-size:11.5px}
+.mxfn-kur svg{max-width:none!important;height:auto}.mxfn-kur p{margin:0 0 8px}.mxfn-sa.gr i{height:150px;max-width:44px}
+.mxfn-bt{display:block;margin:0 0 8px;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#475569}
 .mxfn-z{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}.mxfn-blick .mxfn-z{margin:0}
 .mxfn-z>div{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:9px 10px;border-radius:14px;background:var(--p,#f1f5f9);border:1px solid rgba(20,17,43,.1)}
 .mxfn-z i{grid-row:1/3;font-style:normal;font-size:22px;line-height:1}.mxfn-z b{font-size:19px;line-height:1.15;color:#14112b;overflow-wrap:anywhere}.mxfn-z small{font-size:12px;line-height:1.25;color:#5a567a}
 @media(max-width:699px){.mxfn-z>div:last-child:nth-child(odd){grid-column:1/-1}}
 @media(min-width:700px){.mxfn-z{grid-template-columns:repeat(4,minmax(0,1fr))}.mxfn-z.s3{grid-template-columns:repeat(3,minmax(0,1fr))}.mxfn-z.s2{grid-template-columns:repeat(2,minmax(0,1fr))}.mxfn-z.s1{grid-template-columns:minmax(0,1fr)}.mxfn-z.s4>div:last-child:nth-child(4n+1),.mxfn-z.s3>div:last-child:nth-child(3n+1){grid-column:1/-1}}
 @media(min-width:1000px){.mxfn-top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:stretch}.mxfn-intro{display:flex;flex-direction:column;justify-content:center;padding:18px 22px}.mxfn-intro h2{font-size:24px}}
-.mxfn-ks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.mxfn-ks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;align-content:start}
 .mxfn-ks .mxfn-k,.mxfn-ks .mxfn-k:hover,.mxfn-ks .mxfn-k:focus{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-height:112px;width:100%;margin:0;padding:12px 26px 12px 14px;border-radius:16px!important;border:1.5px solid var(--c)!important;border-top:7px solid var(--c)!important;background:var(--p)!important;color:#14112b!important;text-align:left;font:inherit;cursor:pointer;box-shadow:none!important;-webkit-tap-highlight-color:transparent;text-transform:none;letter-spacing:0}
 .mxfn-ks .mxfn-k:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .mxfn-k .i{font-size:26px;line-height:1.1}.mxfn-k b{font-size:15.5px;line-height:1.2;color:#14112b}.mxfn-k small{font-size:12.5px;line-height:1.3;color:#4d4a68;font-weight:400}
@@ -670,8 +853,8 @@ function mxfn_css() {
 .mxfn-d>summary span{display:flex;flex-direction:column;min-width:0}.mxfn-d>summary b{font-size:15px;line-height:1.25;color:#14112b}.mxfn-d>summary small{font-size:12.5px;line-height:1.3;color:#5a567a}
 .mxfn-d>summary:after{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid var(--c,#64748b);border-bottom:2.5px solid var(--c,#64748b);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}.mxfn-d[open]>summary:after{transform:rotate(225deg);margin-top:4px}
 .mxfn-di{padding:12px 14px}.mxfn-di>:last-child{margin-bottom:0}
-.mxfn-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--p,#f1f5f9)}
-.mxfn-tabs button,.mxfn-tabs button:hover,.mxfn-tabs button:focus{min-height:42px;margin:0;padding:6px 4px;border-radius:11px!important;border:0!important;background:transparent!important;color:#14112b!important;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}
+.mxfn-tabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--p,#f1f5f9)}
+.mxfn-tabs button,.mxfn-tabs button:hover,.mxfn-tabs button:focus{flex:1 1 auto;min-width:0;white-space:nowrap;min-height:42px;margin:0;padding:6px 4px;border-radius:11px!important;border:0!important;background:transparent!important;color:#14112b!important;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}
 .mxfn-tabs button.on,.mxfn-tabs button.on:hover,.mxfn-tabs button.on:focus{background:var(--c,#64748b)!important;color:#fff!important}
 .mxfn-tp[hidden]{display:none!important}
 .mxfn-fort{margin:0 0 12px}.mxfn-fort b{display:block;margin:0 0 5px;font-size:14.5px;color:#14112b}.mxfn-fort i,.mxfn-zb i,.mxfn-b i{display:block;height:10px;border-radius:6px;background:rgba(20,17,43,.1);overflow:hidden}.mxfn-fort u,.mxfn-zb u,.mxfn-b u{display:block;height:100%;border-radius:6px;background:var(--c,#64748b);text-decoration:none}
@@ -729,8 +912,8 @@ function zu(){if(breit())return;ov.hidden=true;document.documentElement.style.ov
 w.addEventListener("click",function(e){var t=e.target;
 var k=t.closest(".mxfn-k");if(k&&w.contains(k)){auf(k.getAttribute("data-k"));return}
 if(t.closest(".mxfn-x")||t===ov){zu();return}
-var gh=t.closest("[data-geh]");if(gh&&bd.contains(gh)){auf(gh.getAttribute("data-geh"));return}
-var tb=t.closest(".mxfn-tabs button");if(tb){var p=tb.getAttribute("data-t");tb.parentNode.querySelectorAll("button").forEach(function(x){var on=x===tb;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});bd.querySelectorAll(".mxfn-tp").forEach(function(x){x.hidden=x.getAttribute("data-t")!==p});return}
+var gh=t.closest("[data-geh]");if(gh&&w.contains(gh)){auf(gh.getAttribute("data-geh"));return}
+var tb=t.closest(".mxfn-tabs button");if(tb){var p=tb.getAttribute("data-t");tb.parentNode.querySelectorAll("button").forEach(function(x){var on=x===tb;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});bd.querySelectorAll(".mxfn-tp").forEach(function(x){x.hidden=x.getAttribute("data-t")!==p});bd.scrollTop=0;return}
 // Zeitraum-Knöpfe der Beobachter-Auswertung: der Inhalt lädt im selben Kasten nach
 var ab=t.closest('.mxfn-aus button[data-act="aus"]');if(ab&&!ab.disabled){e.preventDefault();var box=ab.closest(".mxfn-aus"),f=new FormData();f.append("action","mxbo_aus");f.append("p",ab.getAttribute("data-p"));f.append("o",ab.getAttribute("data-o"));f.append("n",box.getAttribute("data-n"));
 fetch(BO,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){var z=box.querySelector("[id=mxbo-aus-in]");if(z)z.innerHTML=j.data.html}})}});

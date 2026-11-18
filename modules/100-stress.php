@@ -102,6 +102,57 @@ function mxst_daten( $uid ) {
 	return mxst_migrieren( $d );
 }
 
+// Ein neuer Check darf nichts löschen: Der bisherige Durchgang wird abgelegt (Start, Ende, Ziel, Ruhepol-Wert, Wochen-Checks) …
+function mxst_frueher_mit( $alt ) {
+	$fr = array_values( (array) ( $alt['frueher'] ?? array() ) );
+	if ( ! empty( $alt['plan'] ) ) {
+		$fr[] = array( 'start' => (int) ( $alt['start'] ?? 0 ), 'start_d' => (string) ( $alt['start_d'] ?? '' ), 'bis' => mxst_heute(), 'ziel' => (string) ( $alt['plan']['ziel'] ?? '' ), 'wert' => isset( $alt['wert'] ) ? (int) $alt['wert'] : null, 'wk' => (array) ( $alt['wk'] ?? array() ) );
+	}
+
+	return array_slice( $fr, -36 );
+}
+
+// … und alles, was du gemacht hast, bleibt stehen: erledigte Übungen, Powermoves, freie Übungen und Stress-Momente (für Serien und „Übungen gemacht“)
+function mxst_behalten( $d, $alt ) {
+	foreach ( array( 'done', 'pm', 'frei', 'mom' ) as $k ) {
+		if ( ! empty( $alt[ $k ] ) && is_array( $alt[ $k ] ) ) {
+			$d[ $k ] = $alt[ $k ];
+		}
+	}
+
+	return $d;
+}
+
+// Frühere Durchgänge für den Reiter Fortschritt: Zeitraum, Ruhepol-Wert und Gesamt-Stress vom Start bis zum letzten Wochen-Check
+function mxst_frueher_html( $d ) {
+	$fr = array_reverse( (array) ( $d['frueher'] ?? array() ) );
+	$z = '';
+	foreach ( $fr as $x ) {
+		if ( ! is_array( $x ) ) {
+			continue;
+		}
+		$von = ! empty( $x['start_d'] ) ? strtotime( $x['start_d'] . ' 12:00:00' ) : (int) ( $x['start'] ?? 0 );
+		if ( ! $von ) {
+			continue;
+		}
+		$zeit = wp_date( 'j.n.Y', $von ) . ( ! empty( $x['bis'] ) ? ' bis ' . wp_date( 'j.n.Y', strtotime( $x['bis'] . ' 12:00:00' ) ) : '' );
+		$wk = (array) ( $x['wk'] ?? array() );
+		ksort( $wk );
+		$t = array();
+		if ( isset( $x['wert'] ) && null !== $x['wert'] ) {
+			$t[] = 'Ruhepol-Wert ' . (int) $x['wert'];
+		}
+		if ( $wk ) {
+			$a = mxst_pss_wert( reset( $wk )['p'] ?? array() );
+			$e = mxst_pss_wert( end( $wk )['p'] ?? array() );
+			$t[] = 'Gesamt-Stress ' . (int) $a . ( count( $wk ) > 1 ? ' → ' . (int) $e : '' ) . ' (von 20)';
+		}
+		$z .= '<li style="margin:0;padding:8px 0;border-top:1px solid rgba(20,17,43,.1)"><b>' . esc_html( $zeit ) . '</b><br><span class="mxst-m2">' . esc_html( implode( ' · ', $t ) ) . '</span></li>';
+	}
+
+	return '' === $z ? '' : '<div class="mxst-card mxst-fo"><h3>Frühere Durchgänge</h3><ul style="list-style:none;margin:0;padding:0">' . $z . '</ul></div>';
+}
+
 function mxst_speichern( $uid, $d ) {
 	$d['sv'] = MXST_SV;
 	update_user_meta( $uid, 'mxst', $d );
@@ -320,6 +371,7 @@ function mxst_fort_html( $d ) {
 	$h .= '<button type="button" class="mxst-btn zw" data-a="neu">Check wiederholen</button></div>';
 	$h .= '<div class="mxst-card mxst-fo"><h3>Serien</h3><div class="mxst-f2"><div><b>' . $tg( $sk ) . '</b><small>Aktuelle Serie 🔥</small></div><div><b>' . $tg( $st['best'] ) . '</b><small>Längste Serie 📅</small></div></div></div>';
 	$h .= '<div class="mxst-card mxst-fo"><h3>Übungen gemacht (' . array_sum( $st['n'] ) . ')</h3><div class="mxst-f3"><div><b>🧘 ' . (int) $st['n']['m'] . '</b><small>Meditation</small></div><div><b>🌬 ' . (int) $st['n']['a'] . '</b><small>Atmen</small></div><div><b>🤸 ' . (int) $st['n']['b'] . '</b><small>Bewegen</small></div></div></div>';
+	$h .= mxst_frueher_html( $d );
 
 	return $h;
 }
@@ -2832,9 +2884,11 @@ add_action( 'wp_ajax_mxst', function () {
 		delete_user_meta( $uid, 'mxst_laeuft' );
 		$alt = $d;
 		$d = array( 'f' => $f, 'plan' => $plan, 'start' => time(), 'start_d' => $heute, 'wk' => array( 0 => array( 'p' => $pp, 'r' => mxst_r_lesen( $f['bereiche'], $f ) ) ), 'mom' => array(), 'wt' => array(), 'done' => array(), 'pm' => array(), 'ers' => array(), 'atem_ent' => array() );
-		if ( ! empty( $alt['frueher'] ) ) {
-			$d['frueher'] = $alt['frueher'];
+		$fr = mxst_frueher_mit( $alt ); // lief noch ein Plan, wird er hier abgelegt
+		if ( $fr ) {
+			$d['frueher'] = $fr;
 		}
+		$d = mxst_behalten( $d, $alt );
 		$wert = mxst_wert( $f, $pp );
 		if ( null !== $wert ) {
 			$d['wert'] = $wert;
@@ -2974,10 +3028,8 @@ add_action( 'wp_ajax_mxst', function () {
 		mxst_speichern( $uid, $d );
 	} elseif ( 'neu' === $do ) {
 		$alt = $d;
-		$d = array( 'frueher' => (array) ( $alt['frueher'] ?? array() ) );
-		if ( ! empty( $alt['plan'] ) ) {
-			$d['frueher'][] = array( 'start' => (int) ( $alt['start'] ?? 0 ), 'ziel' => (string) ( $alt['plan']['ziel'] ?? '' ), 'wk' => (array) ( $alt['wk'] ?? array() ) );
-		} mxst_speichern( $uid, $d );
+		$d = mxst_behalten( array( 'frueher' => mxst_frueher_mit( $alt ) ), $alt );
+		mxst_speichern( $uid, $d );
 	}
 	$html = mxst_inner( $uid );
 	// Welche bereits geladenen großen Teile veraltet sind und neu geholt werden müssen

@@ -321,6 +321,21 @@ pruefe( ! isset( mxsb_bib()['q6'] ) && false === strpos( json_encode( mxst_frage
 $lk = mxst_gast_ergebnis( $fx, array( 2, 3, 1, 2, 3 ) );
 pruefe( false !== strpos( $lk, 'Nervensystem · ' ) && false !== strpos( $lk, 'Nach Woche 1 spürst du' ) && false === strpos( $lk, 'Kniebeugen' ), 'Gast-Check: Landkarte statt Übungsliste' );
 
+// Ein neuer Check löscht nichts: gemachte Übungen, Powermoves und Stress-Momente bleiben, der alte Durchgang wird abgelegt
+list( , $d ) = neuer_nutzer( $personen['buero_schlaf'] );
+$d['done'] = array( '2026-10-01' => array( 'm:x' => 1 ), '2026-10-02' => array( 'm:y' => 1 ) ); $d['pm'] = array( '2026-10-02' => 3 ); $d['frei'] = array( '2026-10-03' => array( 'z' ) ); $d['mom'] = array( array( time() - 86400, 7, '' ) );
+$wert_alt = $d['wert'] ?? null; update_user_meta( 1, 'mxst', $d );
+mxt_call( 'neu', array() ); $n = get_user_meta( 1, 'mxst', true );
+pruefe( empty( $n['plan'] ) && 2 === count( (array) ( $n['done'] ?? array() ) ) && 3 === (int) ( $n['pm']['2026-10-02'] ?? 0 ) && ! empty( $n['frei']['2026-10-03'] ) && 1 === count( (array) ( $n['mom'] ?? array() ) ), 'Check wiederholen: gemachte Übungen, Powermoves, freie Übungen und Momente müssen bleiben' );
+pruefe( 1 === count( (array) ( $n['frueher'] ?? array() ) ) && array_key_exists( 'wert', $n['frueher'][0] ) && $n['frueher'][0]['wert'] === ( null === $wert_alt ? null : (int) $wert_alt ) && ! empty( $n['frueher'][0]['bis'] ) && ! empty( $n['frueher'][0]['wk'] ), 'Check wiederholen: der alte Durchgang wird mit Wert, Ende und Wochen-Checks abgelegt' );
+mxt_call( 'plan', mxt_post_aus_antworten( $personen['buero_schlaf'] ) ); $n = get_user_meta( 1, 'mxst', true );
+pruefe( ! empty( $n['plan'] ) && 2 === count( (array) ( $n['done'] ?? array() ) ) && 3 === (int) ( $n['pm']['2026-10-02'] ?? 0 ) && 1 === count( (array) $n['frueher'] ), 'neuer Plan nach dem Check: nichts verloren, der alte Durchgang nur einmal abgelegt' );
+$st = mxst_statistik( $n ); pruefe( array_sum( $st['n'] ) >= 6 && $st['best'] >= 3, 'Serien und „Übungen gemacht“ zählen die alten Tage weiter mit: ' . json_encode( $st ) );
+pruefe( false !== strpos( mxst_fort_html( $n ), 'Frühere Durchgänge' ) && false !== strpos( mxst_fort_html( $n ), 'Gesamt-Stress' ), 'Fortschritt zeigt die früheren Durchgänge' );
+// Auch ohne „Check wiederholen“ (direkt ein neuer Check über einen laufenden Plan) wird abgelegt statt gelöscht
+mxt_call( 'plan', mxt_post_aus_antworten( $personen['buero_schlaf'] ) ); $n = get_user_meta( 1, 'mxst', true );
+pruefe( 2 === count( (array) $n['frueher'] ) && 2 === count( (array) ( $n['done'] ?? array() ) ), 'neuer Check über einen laufenden Plan: abgelegt, nichts gelöscht' );
+
 if ( $fehler ) {
 	echo count( $fehler ) . " von $zahl Prüfungen fehlgeschlagen:\n - " . implode( "\n - ", array_unique( $fehler ) ) . "\n";
 	exit( 1 );
