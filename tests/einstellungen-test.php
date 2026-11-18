@@ -110,7 +110,7 @@ p( false === strpos( $h, 'Heute für dich' ) && false !== strpos( $h, '<b>Mein T
 preg_match( '#<section class="mxse-g"[^>]*0e8aa8.*?</section>#s', $h, $m ); p( 4 === preg_match_all( '#class="mxse-k( br)?"#', $m[0] ?? '' ), 'Mein Konto braucht 4 Kacheln (gerade Zahl)' );
 p( false !== strpos( $h, 'href="/abmelden"' ) && false !== strpos( $h, 'Wirklich abmelden?' ) && false === strpos( $h, '<a class="mxse-k' ) && 1 === substr_count( $h, '<button type="button" class="mxse-aus" data-k="abmelden"' ) && false !== strpos( $h, '<div class="mxse-p" data-k="abmelden"' ), 'Abmelden: eigene Zeile, öffnet Rückfrage-Karte mit Abmelde-Link' );
 p( false !== strpos( $h, 'name="mxid_art" value="hilfe"' ), 'Hilfe: Formular fehlt' );
-p( 1 === substr_count( $h, '<a class="mxse-start"' ) && 1 === substr_count( $h, 'willkommen=1' ) && strpos( $h, 'mxse-start' ) < strpos( $h, '<section class="mxse-g"' ) && false === strpos( $h, 'Einrichtung starten' ) && false === strpos( $h, 'ansicht=admin' ), '„Schnell einrichten“ muss genau einmal ganz oben stehen (ohne Admin-Zeile für Mitglieder)' );
+p( 1 === substr_count( $h, '<a class="mxse-start"' ) && 1 === substr_count( $h, 'willkommen=1' ) && strpos( $h, 'mxse-start' ) < strpos( $h, '<section class="mxse-g"' ) && false === strpos( $h, 'Einrichtung starten' ) && false === strpos( $h, 'class="mxse-start mxse-adm"' ) && false === strpos( $h, 'data-k="admin"' ), '„Schnell einrichten“ muss genau einmal ganz oben stehen (ohne Admin für Mitglieder)' );
 preg_match( '#<section class="mxse-g"[^>]*0e8aa8.*?</section>#s', $h, $mk ); p( false !== strpos( $mk[0] ?? '', 'class="mxse-aus" data-k="abmelden"' ), 'Abmelden muss unten im Bereich Mein Konto stehen' );
 p( false === strpos( $h, 'class="mxse-k br"' ), 'BaseCamp-Mitglied: alle Reihen müssen voll sein (keine einzelne breite Kachel)' );
 // jede Kachel hat genau eine Karte
@@ -144,8 +144,9 @@ p( false !== strpos( $h, 'data-s="al" open' ) && false === strpos( $h, 'data-s="
 
 // 4) Admin: vier Bereiche
 $h = $seite( 'admin' );
-p( 3 === substr_count( $h, '<section class="mxse-g"' ) && 1 === substr_count( $h, 'ansicht=admin' ) && strpos( $h, 'ansicht=admin' ) < strpos( $h, 'willkommen=1' ), 'Admin: drei Bereiche und die Admin-Zeile ganz oben (vor Schnell einrichten)' );
-p( false === strpos( $h, 'data-k="admin"' ), 'Admin öffnet als normale Seite, nicht als Karte' );
+p( 3 === substr_count( $h, '<section class="mxse-g"' ) && 1 === substr_count( $h, 'class="mxse-start mxse-adm"' ) && strpos( $h, 'mxse-adm' ) < strpos( $h, 'willkommen=1' ), 'Admin: drei Bereiche und die Admin-Zeile ganz oben (vor Schnell einrichten)' );
+p( false !== strpos( $h, '<button type="button" class="mxse-start mxse-adm"' ) && false !== strpos( $h, '<div class="mxse-p" data-k="admin"' ) && false === strpos( $h, 'ansicht=admin' ), 'Admin öffnet als Karte in Konto & Einstellungen, nicht als eigene Seite' );
+$h = $seite( 'admin', array( 'k' => 'admin', 'bereich' => 'stat' ) ); p( false !== strpos( $h, 'data-auf="admin"' ), 'Link k=admin öffnet die Admin-Karte nicht' );
 
 // 5) Rücksprünge der Formulare und Hilfe-Kennzeichnung
 $an = file_get_contents( $d . 'modules/89-analyse.php' ); $lb = file_get_contents( $d . 'modules/113-lebensbild.php' ); $id = file_get_contents( $d . 'modules/96-ideen.php' ); $es = file_get_contents( $d . 'modules/87-einstellungen.php' );
