@@ -38,6 +38,7 @@ function mxnw_liste() {
 	return array(
 		'2026-11-18' => array(
 			array( 'neu', '<b>Check-in einmal am Tag</b>: Dein Check-in ist jetzt eine einzige Liste mit allem aus Morgen, Tag und Abend, ohne Reiter.' ),
+			array( 'neu', '<b>Nachtragen</b>: Im Logbuch kannst du bei „Wie geht es mir?“, Tagebuch und Ernährung ein Datum wählen und vergangene Tage nachtragen.' ),
 		),
 		'2026-11-17' => array(
 			array( 'neu', '<b>Sport im Logbuch</b>: Ist Sport in den Logbuch-Einstellungen an, gibt es im Logbuch eine Sport-Kachel (Art, Dauer, optional kcal, mehrere am Tag) und einen Punkt in „Mein Tag“.' ),
