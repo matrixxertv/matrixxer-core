@@ -396,6 +396,12 @@ function mxtg_ch_stand( $c, $uid ) {
 	return array( 'summe' => $g[0], 'mitglieder' => $g[1], 'mein' => $mein, 'pct' => min( 100, (int) round( 100 * $g[0] / max( 1, $c['ziel'] ) ) ) );
 }
 
+// Wohin „Jetzt mitmachen“ führt: Atmen und Meditation haben ihre eigene Seite in Relax, Reality Check, Bewusst werden und Dankbarkeit zählt man mit den +1-Knöpfen auf der Startseite
+function mxtg_ch_ziel_url( $c ) {
+	$z = (string) ( $c['z'] ?? '' );
+	if ( in_array( $z, array( 'atem', 'meditation' ), true ) && function_exists( 'mxz_url' ) ) { $u = mxz_url( array( 'slug' => $z ) ); if ( '' !== $u ) { return $u; } }
+	return mxco_url();
+}
 function mxtg_ch_html( $uid ) {
 	$c = mxtg_ch_aktuell(); if ( ! $c ) { return ''; } $s = mxtg_ch_stand( $c, $uid ); if ( ! $s ) { return ''; }
 	$rest = max( 0, (int) round( ( strtotime( $c['ende'] . ' 23:59:59 UTC' ) - strtotime( current_time( 'Y-m-d H:i:s' ) . ' UTC' ) ) / DAY_IN_SECONDS ) );
@@ -403,7 +409,7 @@ function mxtg_ch_html( $uid ) {
 	$h = mxtg_level_css() . '<div class="mxk-card mxa-ber-sec mxtg-chcard"><h3>🤝 Wochenchallenge: ' . esc_html( $c['titel'] ) . '</h3><p class="mxk-small" style="margin:0 0 8px">Läuft von Montag bis Sonntag: <b>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</b></p>';
 	$h .= '<p>Alle zählen zusammen: <b>' . (int) $s['summe'] . ' von ' . (int) $c['ziel'] . '</b> ' . esc_html( $c['einheit'] ) . '</p><div class="mxtg-bar"><i style="width:' . (int) $s['pct'] . '%"></i></div>';
 	$h .= '<p class="mxk-small">' . ( $s['pct'] >= 100 ? 'Geschafft! Gemeinsam habt ihr das Ziel erreicht. ' : '' ) . '<b>' . (int) $s['mitglieder'] . '</b> ' . ( 1 === (int) $s['mitglieder'] ? 'Mitglied macht' : 'Mitglieder machen' ) . ' mit · Dein Anteil: <b>' . (int) $s['mein'] . '</b>' . ( $s['mein'] > 0 ? ' (' . $anteil . ' %)' : '' ) . ' · noch ' . $rest . ' ' . ( 1 === $rest ? 'Tag' : 'Tage' ) . '</p>';
-	$h .= '<p><a class="mxk-btn mxco-sm" href="' . esc_url( mxco_url( array( 'ansicht' => 'zaehler', 'z' => $c['z'] ) ) ) . '">Jetzt mitmachen</a></p></div>';
+	$h .= '<p><a class="mxk-btn mxco-sm" href="' . esc_url( mxtg_ch_ziel_url( $c ) ) . '">Jetzt mitmachen</a></p></div>';
 	return $h;
 }
 // Kachel „Wochenchallenge“ in Mein Fortschritt: die laufende Challenge oben, darunter die vergangenen Wochen
