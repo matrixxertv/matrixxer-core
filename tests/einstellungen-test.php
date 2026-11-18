@@ -39,7 +39,7 @@ function sanitize_email( $e ) { return trim( (string) $e ); } function is_email(
 function wp_update_user( $a ) { $GLOBALS['UPD'][] = $a; return 1; } function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); } define( 'DAY_IN_SECONDS', 86400 ); define( 'MINUTE_IN_SECONDS', 60 );
 function get_option( $k, $d = false ) { return 'wp_page_for_privacy_policy' === $k ? 3 : $d; } function get_post( $id ) { return 3 === (int) $id ? (object) array( 'ID' => 3, 'post_status' => 'publish', 'slug' => 'datenschutz', 'post_content' => '<p>Datenschutz-Text</p>' ) : ( 2 === (int) $id ? (object) array( 'ID' => 2, 'post_status' => 'publish', 'slug' => 'impressum', 'post_content' => '<p>Impressum-Text</p>' ) : null ); }
 function get_page_by_path( $p ) { return 'impressum' === $p ? get_post( 2 ) : null; } function get_permalink( $p ) { return 'https://example.test/' . $p->slug . '/'; }
-function wc_get_orders( $a ) { return array(); } function check_ajax_referer( $a, $f = '' ) { return true; } function apply_filters( $n, $v ) { return $v; }
+function wc_get_orders( $a ) { return array(); } function has_action( $n ) { return true; } function do_action( $n ) { if ( 'woocommerce_account_meine-kurse_endpoint' === $n ) { echo '<div class="mxk mxk-account"><h3>Meine Kurse</h3></div>'; } } function check_ajax_referer( $a, $f = '' ) { return true; } function apply_filters( $n, $v ) { return $v; }
 class MxseJson extends Exception { public $d; } function wp_send_json_success( $d = null ) { $e = new MxseJson( 'ok' ); $e->d = $d; throw $e; } function wp_send_json_error( $d = null ) { throw new MxseJson( 'fehler' ); }
 function wp_lostpassword_url() { return '/passwort-vergessen'; } function wc_get_account_endpoint_url( $e ) { return '/konto/' . $e . '/'; }
 function mxco_url( $a = array() ) { return '/community/?' . http_build_query( $a ); }
@@ -63,6 +63,10 @@ function mxti_panel( $u ) { return '<details id="mxti"><summary>Importieren</sum
 function mxtr_fuss_html( $u ) { return '<div class="mxk-card mxbd-fuss"><form method="post" class="mxbd-f" action="/wp-admin/admin-post.php"><input type="hidden" name="action" value="mxtr_einst"><label class="mxk-small"><input type="checkbox" name="mail" value="1" onchange="this.form.submit()"> Morgens eine kurze Erinnerungs-Mail bekommen</label></form><div class="mxbd-aktionen"><form method="post" class="mxbd-f"><input type="hidden" name="action" value="mxtr_export"><button class="mxk-btn mxk-btn2">Als Text herunterladen</button></form><form method="post" class="mxbd-f"><input type="hidden" name="action" value="mxtr_export"><button class="mxk-btn mxk-btn2">Als Tabelle (CSV)</button></form></div></div>'; }
 function mxid_senden() {}
 function mxds_sammeln( $u ) { return array(); }
+// Ersatz für den tragenden Satz (Modul Meine Entwicklung)
+function mxen_wsatz_tage_wahl() { return array( 1 => '1 Tag', 3 => '3 Tage', 7 => '7 Tage', 14 => '14 Tage' ); } function mxen_wsatz_tage() { $t = (int) get_user_meta( 1, 'mxen_wsatz_tage', true ); return isset( mxen_wsatz_tage_wahl()[ $t ] ) ? $t : 7; }
+function mxen_wsatz_tage_merken( $t ) { if ( ! isset( mxen_wsatz_tage_wahl()[ (int) $t ] ) ) { return mxen_wsatz_tage(); } update_user_meta( 1, 'mxen_wsatz_tage', (int) $t ); return (int) $t; }
+function mxen_wsatz( $a = false ) { $w = get_user_meta( 1, 'mxen_wsatz', true ); return is_array( $w ) ? $w + array( 'aktiv' => true, 'rest' => $w['tg'] ) : null; } function mxen_wsatz_setzen( $s, $tg = 7 ) { update_user_meta( 1, 'mxen_wsatz', array( 't' => $s, 'tg' => $tg ) ); return true; }
 function mxap_ok() { return 'admin' === $GLOBALS['ROLLE']; } function mxap_url() { return '/admin'; } function mxap_html( $u ) { return '<div class="mxk-card"><h3>Admin</h3><label><input type="checkbox"> Freigabe</label></div>'; }
 require $d . 'modules/87-einstellungen.php';
 
@@ -93,11 +97,13 @@ p( false !== strpos( $h, 'value="mxse_email"' ) && false !== strpos( $h, 'value=
 foreach ( array( 'mira@example.test', '1 von 2 an', '1 von 2 Punkten', '2 von 3 Bausteinen', 'Mit Vornamen' ) as $t ) { p( false !== strpos( $h, '<small class="st">' . $t . '</small>' ), 'Stand auf der Kachel fehlt: ' . $t ); }
 // Mein Tag: Liste und Tagesziele in einer Karte, die Ziel-Auswahl steht nur einmal da
 preg_match( '#<div class="mxse-p sw" data-k="heute".*?(?=<div class="mxse-p)#s', $h, $mh ); $mh = $mh[0] ?? '';
-p( false !== strpos( $mh, 'data-s="liste" open' ) && false !== strpos( $mh, 'data-s="ziele"' ) && false === strpos( $mh, 'mxht-ziel' ) && 1 === substr_count( $mh, '<select' ), 'Mein Tag: Liste und Tagesziele müssen zusammen in einer Karte stehen (Ziele nur einmal)' );
+p( false !== strpos( $mh, 'data-s="liste" open' ) && false !== strpos( $mh, 'data-s="ziele"' ) && false === strpos( $mh, 'mxht-ziel' ) && 1 === substr_count( $mh, '<select name="ziel"' ), 'Mein Tag: Liste und Tagesziele müssen zusammen in einer Karte stehen (Ziele nur einmal)' );
 // Rechtliches und Zyklus-Datumswähler
 p( false !== strpos( $h, 'data-lade="recht:Impressum"' ) && false !== strpos( $h, 'data-lade="recht:Datenschutz"' ) && false === strpos( $h, 'href="https://example.test/impressum/"' ), 'Hilfe: Impressum und Datenschutz müssen als Abschnitte in der Karte aufklappen (kein Link nach außen)' );
 // Name & Zugang: Bestellungen und Rechnungsadresse klappen in der Karte auf
 p( false !== strpos( $h, 'data-lade="bestellungen"' ) && false !== strpos( $h, 'value="mxse_adresse"' ) && false !== strpos( $h, 'name="adr_postcode"' ) && false === strpos( $h, 'Bestellungen &amp; Adressen' ), 'Name & Zugang: Bestellungen und Rechnungsadresse fehlen in der Karte' );
+preg_match( '#<div class="mxse-p" data-k="konto".*?(?=<div class="mxse-p)#s', $h, $mko ); $mko = $mko[0] ?? '';
+p( false !== strpos( $mko, 'data-lade="kurse"' ) && false !== strpos( $mko, 'data-lade="zugaenge"' ) && false !== strpos( $mko, 'name="art" value="shipping"' ) && false !== strpos( $mko, 'data-s="liefer"' ) && false === strpos( $mko, '<a class="mxse-lr"' ) && false === strpos( $mko, '(Website)' ), 'Name & Zugang: Kurse, Zugänge und Lieferadresse müssen in der Karte aufklappen, kein Link auf die Website' );
 p( false !== strpos( $h, 'class="mxse-dl"' ) && false !== strpos( $es = file_get_contents( $d . 'modules/87-einstellungen.php' ), 'inp.type="date"' ), 'Zyklus: Datumswähler fehlt' );
 p( false !== strpos( $h, 'Traumtagebuch am Morgen' ), 'E-Mails: Traum-Erinnerung fehlt' );
 p( false === strpos( $h, 'Heute für dich' ) && false !== strpos( $h, '<b>Mein Tag</b>' ), '„Heute für dich“ muss „Mein Tag“ heißen' );
@@ -166,10 +172,19 @@ $GLOBALS['TR'] = array(); $_POST = array();
 $voll = array( 'adr_first_name' => 'Mira', 'adr_last_name' => 'Muster', 'adr_address_1' => 'Weg 1', 'adr_postcode' => '8010', 'adr_city' => 'Graz', 'adr_country' => 'AT' );
 p( 'adr_fehlt' === $tu( 'mxse_adresse', array( 'adr_city' => '' ) + $voll ) && '' === get_user_meta( 1, 'billing_first_name', true ), 'Adresse: unvollständige Adresse darf nicht gespeichert werden' );
 p( 'adr_ok' === $tu( 'mxse_adresse', $voll ) && 'Graz' === get_user_meta( 1, 'billing_city', true ) && 'AT' === get_user_meta( 1, 'billing_country', true ), 'Adresse: Speichern klappt nicht' );
+// Mein tragender Satz: Abschnitt in Mein Tag, Dauer wählbar, Satz setzen und beenden
+p( false !== strpos( $h = $seite( 'basecamp' ), 'data-s="satz"' ) && false !== strpos( $h, 'Gerade kein Satz aktiv' ) && 4 === substr_count( $h, '<option value="' . 1 . '"' ) + substr_count( $h, '<option value="3"' ) + substr_count( $h, '<option value="7" selected' ) + substr_count( $h, '<option value="14"' ), 'Mein tragender Satz: Abschnitt mit Dauer 1, 3, 7, 14 Tage fehlt (7 voreingestellt)' );
+$tu( 'mxse_satz', array( 'satz' => '  Ich darf   vertrauen. ', 'tage' => '3' ) ); $w = get_user_meta( 1, 'mxen_wsatz', true );
+p( is_array( $w ) && 'Ich darf vertrauen.' === $w['t'] && 3 === $w['tg'] && 3 === mxen_wsatz_tage(), 'Mein tragender Satz: Speichern mit 3 Tagen klappt nicht' );
+$h = $seite( 'basecamp', array( 'k' => 'heute', 's' => 'satz' ) ); p( false !== strpos( $h, 'data-s="satz" open' ) && false === strpos( $h, 'data-s="liste" open' ) && false !== strpos( $h, 'Aktiv · noch 3 Tage' ) && false !== strpos( $h, 'value="Ich darf vertrauen."' ) && false !== strpos( $h, 'Satz beenden' ), 'Mein tragender Satz: aktiver Satz wird nicht richtig gezeigt' );
+$tu( 'mxse_satz', array( 'tage' => '99', 'satz' => '' ) ); p( 3 === mxen_wsatz_tage() && 'Ich darf vertrauen.' === get_user_meta( 1, 'mxen_wsatz', true )['t'], 'Mein tragender Satz: ungültige Dauer oder leerer Satz darf nichts ändern' );
+$tu( 'mxse_satz', array( 'aus' => '1' ) ); p( '' === get_user_meta( 1, 'mxen_wsatz', true ), 'Mein tragender Satz: Beenden klappt nicht' );
 $GLOBALS['M'] = array();
 $hol = function ( $was ) { $_POST = array( 'was' => $was ); try { call_user_func( $GLOBALS['H']['wp_ajax_mxse_laden'] ); } catch ( MxseJson $e ) { return 'ok' === $e->getMessage() ? (string) $e->d['html'] : 'FEHLER'; } return ''; };
 p( false !== strpos( $hol( 'recht:Impressum' ), 'Impressum-Text' ) && false !== strpos( $hol( 'recht:Datenschutz' ), 'Datenschutz-Text' ) && 'FEHLER' === $hol( 'recht:Geheim' ) && 'FEHLER' === $hol( 'irgendwas' ), 'Rechtliches: Inhalt der Seiten kommt nicht (oder es kommt zu viel)' );
 p( false !== strpos( $hol( 'bestellungen' ), 'noch keine Bestellung' ), 'Bestellungen: leere Liste muss freundlich sein' );
+p( false !== strpos( $hol( 'kurse' ), 'mxk-account' ) && false !== strpos( $hol( 'zugaenge' ), 'noch keine freigeschalteten' ), 'Kurse und Zugänge: Inhalt kommt nicht' );
+$tu( 'mxse_adresse', array( 'art' => 'shipping' ) + $voll ); p( 'Graz' === get_user_meta( 1, 'shipping_city', true ) && '' === get_user_meta( 1, 'billing_city', true ), 'Lieferadresse: wird nicht getrennt von der Rechnungsadresse gespeichert' );
 $_POST = array();
 
 if ( ! empty( $argv[1] ) ) {

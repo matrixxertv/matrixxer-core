@@ -661,7 +661,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Mentor Portal' ) . '</h3><p>Das Mentor Portal ist der vertiefende Bereich mit AI-Mind, Wandel, Klartraum, Deep Dive und Ruhepol. Du bekommst Zugang mit dem Mentor Portal oder einzeln zu den Bereichen.</p>' . mxp_fr_html() . ( $kauf ? '<p><a class="mxk-btn" href="' . esc_url( $kauf ) . '">Mehr zum Mentor Portal</a></p>' : '' ) . '</div>';
 	}
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
-	if ( 'analyse' === $ans ) { return '<p style="margin:0 0 12px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxp_url( 'uebung' ) ) . '">‹ Mentor Portal</a></p>' . mxan_karte_html( mxp_url( 'analyse' ) ); } // Meine Analyse wohnt im Mentor Portal
+	if ( 'analyse' === $ans ) { return '<p style="margin:0 0 12px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxp_url( 'uebung' ) ) . '">‹ Mentor Portal</a></p>' . mxan_karte_html( mxp_url( 'analyse' ) ) . ( function_exists( 'mxtb_ki_karte' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ? ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb" style="margin-top:14px">' . mxtb_ki_karte() . '</div>' : '' ); } // Meine Analyse und die Logbuch-Auswertung mit KI wohnen im Mentor Portal
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && is_string( $x ) ) { return mxp_start_html(); }
 	return $x;
 }, 50, 3 );

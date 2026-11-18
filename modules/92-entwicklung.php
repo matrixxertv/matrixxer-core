@@ -467,6 +467,12 @@ function mxen_wsatz( $nur_aktiv = false ) {
 	$w['aktiv'] = ( $w['bis'] ?? '' ) >= current_time( 'Y-m-d' ); $w['rest'] = max( 0, (int) floor( ( strtotime( ( $w['bis'] ?? '' ) . ' 12:00:00' ) - strtotime( current_time( 'Y-m-d' ) . ' 12:00:00' ) ) / DAY_IN_SECONDS ) + 1 );
 	return $nur_aktiv ? ( $w['aktiv'] ? $w : null ) : $w;
 }
+// Wie lange ein tragender Satz bleibt: die Person wählt 1, 3, 7 oder 14 Tage (gemerkt in mxen_wsatz_tage, Standard 7)
+function mxen_wsatz_tage_wahl() { return array( 1 => '1 Tag', 3 => '3 Tage', 7 => '7 Tage', 14 => '14 Tage' ); }
+function mxen_wsatz_tage() { $t = (int) get_user_meta( get_current_user_id(), 'mxen_wsatz_tage', true ); return isset( mxen_wsatz_tage_wahl()[ $t ] ) ? $t : 7; }
+function mxen_wsatz_tage_merken( $t ) { $t = (int) $t; if ( ! isset( mxen_wsatz_tage_wahl()[ $t ] ) ) { return mxen_wsatz_tage(); } update_user_meta( get_current_user_id(), 'mxen_wsatz_tage', $t ); return $t; }
+// Läuft der aktive Satz genau 7 Tage? Nur dann heißt er „Satz der Woche“
+function mxen_wsatz_woche() { $w = mxen_wsatz( true ); return $w && 6 === (int) round( ( strtotime( ( $w['bis'] ?? '' ) . ' 12:00:00' ) - strtotime( ( $w['von'] ?? '' ) . ' 12:00:00' ) ) / DAY_IN_SECONDS ); }
 function mxen_wsatz_setzen( $satz, $tage = 7 ) {
 	$satz = trim( mb_substr( trim( preg_replace( '/\s+/u', ' ', (string) $satz ) ), 0, 600 ) ); if ( '' === $satz ) { return false; }
 	$h = current_time( 'Y-m-d' ); update_user_meta( get_current_user_id(), 'mxen_wsatz', array( 't' => $satz, 'von' => $h, 'bis' => gmdate( 'Y-m-d', strtotime( $h . ' +' . ( max( 1, (int) $tage ) - 1 ) . ' day' ) ) ) ); return true;
@@ -486,6 +492,7 @@ add_action( 'admin_post_mxen_wsatz', function () {
 } );
 function mxen_satz_heute( $off = 0 ) {
 	$ws = mxen_wsatz( true ); if ( $ws ) { return (string) $ws['t']; }
+	if ( function_exists( 'mxtf_ok' ) && ! mxtf_ok() ) { return ''; } // ohne Wandel gibt es nur den selbst gewählten Satz für die gewählte Dauer (kein täglicher Wechsel)
 	$l = mxen_zeilen( 'tragsatz' ); if ( ! $l ) { return ''; }
 	$n = (int) floor( current_time( 'timestamp' ) / DAY_IN_SECONDS );
 	return mb_substr( $l[ ( $n + max( 0, (int) $off ) ) % count( $l ) ], 0, 600 );

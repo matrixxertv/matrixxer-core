@@ -2856,6 +2856,8 @@ function mxtb_traum_daten() {
 }
 /* ===== KI-Auswertung im Logbuch (Zyklus, Traeume, Stimmung, Koerper) ===== */
 function mxtb_ki_ok() { return is_user_logged_in() && function_exists( 'mxw_claude' ) && function_exists( 'mxan_erlaubt' ); }
+// Die Auswertung schreiben lassen und ansehen: gehört zum Mentor Portal (gleicher Zugang wie „Meine Analyse“)
+function mxtb_ki_zugang() { return mxtb_ki_ok() && function_exists( 'mxan_zugang' ) && mxan_zugang(); }
 function mxtb_ki_daten( $uid ) {
 	$erl = mxan_erlaubt( $uid ); $E = function ( $k ) use ( $erl ) { return ! empty( $erl[ $k ] ); };
 	$s = mxtb_set(); $e = mxtb_eintraege(); $fach = mxtb_phase_fach(); $tr = $E( 'traum' ) ? mxtb_traum_daten() : array( 'tage' => array(), 'ph' => array() );
@@ -3003,7 +3005,7 @@ function mxtb_ki_frei( $uid ) {
 	return array( $ok, $d, ! empty( $d['ts'] ) ? 'ab ' . wp_date( 'j. F', (int) $d['ts'] + 7 * DAY_IN_SECONDS ) . ' wieder' : '' );
 }
 add_action( 'wp_ajax_mxtb_ki', function () {
-	check_ajax_referer( 'mxtb_ki' ); if ( ! mxtb_ki_ok() ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
+	check_ajax_referer( 'mxtb_ki' ); if ( ! mxtb_ki_zugang() ) { wp_send_json_error( 'Die KI ist gerade nicht verfügbar.' ); }
 	$uid = get_current_user_id(); list( $frei, $vor, $wann ) = mxtb_ki_frei( $uid ); if ( ! $frei ) {
 		wp_send_json_error( 'Die nächste Auswertung ist ' . $wann . ' möglich.' );
 	}
@@ -3097,7 +3099,7 @@ add_action( 'wp_ajax_mxtb_ki_frei', function () {
 	list( , $txt ) = mxtb_ki_frei_stand( $uid ); wp_send_json_success( array( 'txt' => $txt ) );
 } );
 function mxtb_ki_karte() {
-	if ( ! mxtb_ki_ok() ) { return ''; } $uid = get_current_user_id(); list( $frei, $d, $wann ) = mxtb_ki_frei( $uid ); $adm = user_can( $uid, 'manage_options' );
+	if ( ! mxtb_ki_zugang() ) { return ''; } $uid = get_current_user_id(); list( $frei, $d, $wann ) = mxtb_ki_frei( $uid ); $adm = user_can( $uid, 'manage_options' );
 	$n = wp_create_nonce( 'mxtb_ki' );
 	list( $alle, $stand ) = mxtb_ki_frei_stand( $uid );
 	$ein_url = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'analyse' ) ) : admin_url();
@@ -3401,7 +3403,7 @@ function mxtb_muster() {
 					array_merge( $hi, $er ), 'Noch zu wenige Tage. Trage bei Mahlzeiten Stichworte (z. B. Histamin) und die Reaktion deines Körpers ein, dann siehst du hier Zusammenhänge.' );
 			$h .= '<div class="mxtb-ab">🔍 Was sonst auffällt</div>' . $inh;
 			$h .= '<p class="mxk-small" style="margin:6px 0 0">Gezählt aus deinen eigenen Einträgen, nur Vergleiche mit mindestens 4 Tagen mit und 4 Tagen ohne. Das zeigt, was zusammen auftritt, nicht sicher, was die Ursache ist. Wo der Zyklus mitspielen kann, steht ein Hinweis dabei. Was du jeden Tag gleich machst, lässt sich nicht vergleichen.</p></div>';
-		$h .= mxtb_ki_karte();
+		// Die Auswertung mit KI steht im Mentor Portal (Seite „Meine Analyse“)
 	}
 	// 3. Verlauf: Kurve und alle Tage
 	$h .= '<div class="mxk-card"><h3 style="margin:0 0 8px">📈 Verlauf</h3>' . mxtb_kurve() . '<details class="mxtb-det"'

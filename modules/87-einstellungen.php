@@ -194,6 +194,10 @@ add_action( 'wp_ajax_mxse_laden', function () {
 	check_ajax_referer( 'mxse_laden', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
 	$was = sanitize_text_field( wp_unslash( (string) ( $_POST['was'] ?? '' ) ) );
 	if ( 'bestellungen' === $was ) { wp_send_json_success( array( 'html' => mxse_bestellungen_html( $uid ) ) ); }
+	if ( 'kurse' === $was || 'zugaenge' === $was ) { // gleicher Inhalt wie unter „Mein Konto“ auf der Website
+		ob_start(); do_action( 'kurse' === $was ? 'woocommerce_account_meine-kurse_endpoint' : 'woocommerce_account_meine-zugaenge_endpoint' ); $in = trim( (string) ob_get_clean() );
+		wp_send_json_success( array( 'html' => '' !== $in ? $in : '<p class="mxk-small" style="margin:0">' . ( 'kurse' === $was ? 'Du bist aktuell in keinem Kurs eingeschrieben.' : 'Du hast aktuell noch keine freigeschalteten Inhalte.' ) . '</p>' ) );
+	}
 	if ( 0 === strpos( $was, 'recht:' ) ) {
 		$r = mxse_recht(); $t = substr( $was, 6 ); if ( ! isset( $r[ $t ] ) ) { wp_send_json_error(); }
 		$pg = get_post( $r[ $t ]['id'] ); if ( ! $pg || 'publish' !== $pg->post_status ) { wp_send_json_error(); }
@@ -211,11 +215,12 @@ add_action( 'admin_post_mxse_adresse', function () {
 	foreach ( mxse_adr_felder() as $k => $f ) {
 		$v = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST[ 'adr_' . $k ] ?? '' ) ) ), 0, 120 );
 		if ( 'country' === $k && $la && ! isset( $la[ $v ] ) ) { $v = ''; }
-		if ( $f[1] && '' === $v ) { mxse_zu_konto( 'adr_fehlt', 'adresse' ); }
+		if ( $f[1] && '' === $v ) { mxse_zu_konto( 'adr_fehlt', 'shipping' === sanitize_key( wp_unslash( $_POST['art'] ?? '' ) ) ? 'liefer' : 'adresse' ); }
 		$w[ $k ] = $v;
 	}
-	foreach ( $w as $k => $v ) { update_user_meta( $uid, 'billing_' . $k, $v ); }
-	mxse_zu_konto( 'adr_ok', 'adresse' );
+	$art = 'shipping' === sanitize_key( wp_unslash( $_POST['art'] ?? '' ) ) ? 'shipping' : 'billing'; // Rechnungs- oder Lieferadresse
+	foreach ( $w as $k => $v ) { update_user_meta( $uid, $art . '_' . $k, $v ); }
+	mxse_zu_konto( 'adr_ok', 'shipping' === $art ? 'liefer' : 'adresse' );
 } );
 // Hilfe und Ideen: eine Nachricht an uns (gleicher Weg wie „Deine Idee für die Community“) und die rechtlichen Seiten
 function mxse_hilfe() {
@@ -326,7 +331,7 @@ function mxse_meldungen() { return array(
 	'pw_kurz' => array( 0, 'Das neue Passwort braucht mindestens 8 Zeichen.' ), 'pw_ungleich' => array( 0, 'Die beiden neuen Passwörter sind nicht gleich.' ), 'fehler' => array( 0, 'Das hat nicht geklappt. Bitte versuche es noch einmal.' ),
 ); }
 function mxse_konto( $s = '' ) {
-	$k = function_exists( 'mxa_konto_url' ) ? mxa_konto_url() : home_url( '/mein-konto/' ); $post = esc_url( admin_url( 'admin-post.php' ) );
+	$post = esc_url( admin_url( 'admin-post.php' ) );
 	$uid = get_current_user_id(); $an = function_exists( 'mxco_anzeige' ) ? mxco_anzeige( $uid ) : ''; $u = wp_get_current_user(); $em = (string) ( $u->user_email ?? '' );
 	$md = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : ''; $M = mxse_meldungen(); $mh = '';
 	if ( isset( $M[ $md ] ) ) { $mh = '<p class="mxse-md' . ( $M[ $md ][0] ? ' ok' : '' ) . '" role="status">' . ( $M[ $md ][0] ? '✓ ' : '⚠️ ' ) . esc_html( $M[ $md ][1] ) . '</p>'; }
@@ -342,21 +347,26 @@ function mxse_konto( $s = '' ) {
 		. $fe( 'Dein aktuelles Passwort', 'pw_akt', 'password', 'current-password' ) . $fe( 'Neues Passwort', 'pw_neu', 'password', 'new-password' ) . $fe( 'Neues Passwort wiederholen', 'pw_neu2', 'password', 'new-password' )
 		. '<label class="mxse-zg"><input type="checkbox" onchange="var f=this.form;[\'pw_akt\',\'pw_neu\',\'pw_neu2\'].forEach(function(n){f.elements[n].type=event.target.checked?\'text\':\'password\'})"> Passwörter anzeigen</label>'
 		. '<button class="mxk-btn">Passwort ändern</button>' . ( '' !== $lp ? '<p class="mxk-small" style="margin:10px 0 0"><a href="' . esc_url( $lp ) . '">Passwort vergessen?</a></p>' : '' ) . '</form>' );
-	// Bestellungen und Rechnungsadresse klappen hier auf (nur mit Shop)
-	$be = ''; $ad = '';
+	// Käufe, Kurse und Adressen klappen hier auf, nichts führt auf eine andere Seite
+	$be = ''; $ad = ''; $zw = function ( $t ) { return '<p class="mxse-fh" style="margin:16px 0 8px">' . $t . '</p>'; };
 	if ( function_exists( 'wc_get_orders' ) ) {
 		$be = mxse_lade( 'bestellungen', '🧾', 'Meine Bestellungen', 'Nummer, Datum, Status, Summe' );
-		$la = mxse_laender(); $af = '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="mxse_adresse">' . wp_nonce_field( 'mxse_adresse', '_wpnonce', true, false ); $ort = array();
-		foreach ( mxse_adr_felder() as $fk => $f ) {
-			$v = (string) get_user_meta( $uid, 'billing_' . $fk, true ); if ( in_array( $fk, array( 'postcode', 'city' ), true ) && '' !== $v ) { $ort[] = $v; }
-			if ( 'country' === $fk && $la ) {
-				$op = '<option value="">Bitte wählen</option>'; foreach ( $la as $lc => $ln ) { $op .= '<option value="' . esc_attr( $lc ) . '"' . ( $lc === $v ? ' selected' : '' ) . '>' . esc_html( $ln ) . '</option>'; }
-				$af .= '<label class="mxse-fl"><span>' . esc_html( $f[0] ) . '</span><select name="adr_country" required autocomplete="country">' . $op . '</select></label>';
-			} else { $af .= '<label class="mxse-fl"><span>' . esc_html( $f[0] ) . '</span><input type="text" name="adr_' . $fk . '" maxlength="120" value="' . esc_attr( $v ) . '"' . ( $f[1] ? ' required' : '' ) . ' autocomplete="' . $f[2] . '"></label>'; }
+		$la = mxse_laender();
+		foreach ( array( 'billing' => array( 'adresse', '🏠', 'Rechnungsadresse' ), 'shipping' => array( 'liefer', '📦', 'Lieferadresse' ) ) as $art => $ax ) {
+			$af = '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="mxse_adresse"><input type="hidden" name="art" value="' . $art . '">' . wp_nonce_field( 'mxse_adresse', '_wpnonce', true, false ); $ort = array();
+			foreach ( mxse_adr_felder() as $fk => $f ) {
+				$v = (string) get_user_meta( $uid, $art . '_' . $fk, true ); if ( in_array( $fk, array( 'postcode', 'city' ), true ) && '' !== $v ) { $ort[] = $v; }
+				if ( 'country' === $fk && $la ) {
+					$op = '<option value="">Bitte wählen</option>'; foreach ( $la as $lc => $ln ) { $op .= '<option value="' . esc_attr( $lc ) . '"' . ( $lc === $v ? ' selected' : '' ) . '>' . esc_html( $ln ) . '</option>'; }
+					$af .= '<label class="mxse-fl"><span>' . esc_html( $f[0] ) . '</span><select name="adr_country" required autocomplete="' . $art . ' country">' . $op . '</select></label>';
+				} else { $af .= '<label class="mxse-fl"><span>' . esc_html( $f[0] ) . '</span><input type="text" name="adr_' . $fk . '" maxlength="120" value="' . esc_attr( $v ) . '"' . ( $f[1] ? ' required' : '' ) . ' autocomplete="' . $art . ' ' . $f[2] . '"></label>'; }
+			}
+			$ad .= $auf( $ax[0], $ax[1], $ax[2], $ort ? implode( ' ', $ort ) : 'Noch nicht eingetragen', $af . '<button class="mxk-btn">Adresse speichern</button></form>' );
 		}
-		$ad = $auf( 'adresse', '🏠', 'Rechnungsadresse', $ort ? implode( ' ', $ort ) : 'Noch nicht eingetragen', $af . '<button class="mxk-btn">Adresse speichern</button></form>' );
 	}
-	return $mh . $nm . $ml . $pw . $be . $ad . '<div class="mxk-card mxse-lz" style="margin-top:12px"><a class="mxse-lr" style="border:0;margin:0;padding:4px 2px" href="' . esc_url( $k ) . '"><span class="i">🎓</span><b>Meine Kurse &amp; Zugänge <small class="mxk-small" style="display:inline;font-weight:400">(Website)</small></b><span class="mxse-ch">›</span></a></div>';
+	$ku = has_action( 'woocommerce_account_meine-kurse_endpoint' ) ? mxse_lade( 'kurse', '🎓', 'Meine Kurse', 'Deine gebuchten Kurse' ) : '';
+	$zu = has_action( 'woocommerce_account_meine-zugaenge_endpoint' ) ? mxse_lade( 'zugaenge', '🗝', 'Meine Zugänge', 'Deine Mitgliederbereiche' ) : '';
+	return $mh . $nm . $ml . $pw . ( '' !== $be . $ku . $zu ? $zw( '🛍 Käufe & Kurse' ) . $be . $ku . $zu : '' ) . ( '' !== $ad ? $zw( '📮 Adressen' ) . $ad : '' );
 }
 // Meine Daten: alles laden, Logbuch als Text, Konto löschen
 function mxse_daten( $uid ) {
@@ -420,6 +430,34 @@ function mxse_stand( $uid ) {
 	$o['teilen'] = mxse_anon_std() ? 'Anonym' : 'Mit Vornamen';
 	return $o;
 }
+// Mein tragender Satz: Satz, Dauer (1, 3, 7 oder 14 Tage) und Beenden. Rückgabe: array( Zeile für den Kopf, Inhalt ) oder null
+add_action( 'admin_post_mxse_satz', function () {
+	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxse_satz' ); $uid = get_current_user_id();
+	if ( function_exists( 'mxen_wsatz_setzen' ) && function_exists( 'mxen_wsatz_tage_merken' ) ) {
+		if ( ! empty( $_POST['aus'] ) ) { delete_user_meta( $uid, 'mxen_wsatz' ); }
+		else {
+			$tg = mxen_wsatz_tage_merken( (int) ( $_POST['tage'] ?? 0 ) ); $sz = mb_substr( trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( wp_unslash( (string) ( $_POST['satz'] ?? '' ) ) ) ) ), 0, 300 );
+			if ( '' !== $sz ) { // der Satz läuft ab heute für die gewählte Dauer und kommt in die eigene Liste der tragenden Sätze
+				mxen_wsatz_setzen( $sz, $tg );
+				if ( function_exists( 'mxen_zeilen' ) && function_exists( 'mxen_add' ) && ! in_array( mb_strtolower( $sz ), array_map( 'mb_strtolower', (array) mxen_zeilen( 'tragsatz' ) ), true ) ) { $a = function_exists( 'mxen_aktuell' ) ? mxen_aktuell( 'tragsatz' ) : null; mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . $sz, 'selbst', 'Einstellungen' ); }
+			}
+		}
+	}
+	wp_safe_redirect( mxse_url( array( 'k' => 'heute', 's' => 'satz', 'gespeichert' => 1 ) ) ); exit;
+} );
+function mxse_satz( $uid ) {
+	if ( ! function_exists( 'mxen_wsatz_setzen' ) || ! function_exists( 'mxen_wsatz' ) || ! function_exists( 'mxen_wsatz_tage' ) || ! function_exists( 'mxen_wsatz_tage_wahl' ) ) { return null; }
+	$w = mxen_wsatz( true ); $tg = mxen_wsatz_tage(); $op = '';
+	foreach ( mxen_wsatz_tage_wahl() as $k => $l ) { $op .= '<option value="' . (int) $k . '"' . ( (int) $k === $tg ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
+	$kopf = $w ? 'Aktiv · noch ' . (int) $w['rest'] . ( 1 === (int) $w['rest'] ? ' Tag' : ' Tage' ) : 'Gerade kein Satz aktiv';
+	$h = '<p class="mxk-small" style="margin:0 0 10px">Ein Satz, der dich trägt. Er steht in Mein Tag und im Check-in, du sprichst ihn 10× am Tag. Du übernimmst ihn aus deinen Glaubenssätzen (Selbsterkenntnis) oder schreibst ihn hier.</p>'
+		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_satz">' . wp_nonce_field( 'mxse_satz', '_wpnonce', true, false )
+		. '<label class="mxse-fl"><span>Mein Satz</span><input type="text" name="satz" maxlength="300" value="' . esc_attr( $w ? (string) $w['t'] : '' ) . '" placeholder="Zum Beispiel: Ich darf vertrauen."></label>'
+		. '<label class="mxse-fl"><span>Wie lange soll er bleiben?</span><select name="tage">' . $op . '</select></label>'
+		. '<p class="mxk-small" style="margin:0 0 10px">Beim Speichern läuft der Satz ab heute für die gewählte Dauer. Danach wählst du einen neuen.</p>'
+		. '<div class="mxse-sb"><button class="mxk-btn">Speichern</button>' . ( $w ? '<button class="mxk-btn mxk-btn2" name="aus" value="1" formnovalidate>Satz beenden</button>' : '' ) . '</div></form>';
+	return array( $kopf, $h );
+}
 // Die Bereiche mit ihren Kacheln. Jede Kachel: k, i (Symbol), t (Titel), s (Zeile), h (Inhalt der Karte) oder u (Link)
 function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 	$nl = function_exists( 'mxfz_nachtlabor_einst' ) ? (string) mxfz_nachtlabor_einst( $uid ) : ''; $tr = (string) mxse_traeume( $uid );
@@ -431,15 +469,15 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 	$rl = function_exists( 'mxfz_relax_einst' ) ? str_replace( '<h3 style="margin-top:0">🎯 Tagesziele der Zähler</h3><p class="mxk-small" style="margin:0 0 10px">Tippe ein Ziel an, es wird sofort gespeichert.</p>', '', (string) mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'heute', 's' => 'ziele', 'gespeichert' => 1 ) ) ) ) : '';
 	$ht = function_exists( 'mxht_einst_html' ) ? str_replace( array( 'in deiner Liste „Heute für dich“', ' Mit Haken steht es in der Liste, ohne Haken nicht. Punkte mit „neu“ sind erstmal aus. Alles, wo du etwas eintragen oder anklicken kannst, lässt sich hier wählen.' ), array( 'in „Mein Tag“', ' Schalter an = steht in der Liste. „neu“ ist erstmal aus.' ), (string) mxht_einst_html( $uid ) ) : '';
 	// Mein Tag: die Liste (nur Schalter, speichert sofort) und darunter die Tagesziele der Zähler (früher eine eigene Kachel)
-	if ( '' !== $ht && '' !== $rl ) {
-		$ht = (string) preg_replace( '#<label class="mxht-ziel">.*?</label>#s', '', $ht );
-		$ab = function ( $key, $i, $t, $z, $in, $offen ) { return '<details class="mxse-d" data-s="' . $key . '"' . ( $offen ? ' open' : '' ) . '><summary><span class="i">' . $i . '</span><span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $z ) . '</small></span></summary><div class="mxse-di">' . $in . '</div></details>'; };
-		$ht = $ab( 'liste', '☀️', 'Meine Liste', 'Was jeden Tag in „Mein Tag“ steht', $ht, 'ziele' !== $s ) . $ab( 'ziele', '🎯', 'Tagesziele', 'Wie oft oder wie lange am Tag', $rl, 'ziele' === $s );
-	} elseif ( '' === $ht ) { $ht = $rl; }
+	$sa = mxse_satz( $uid ); $ab = function ( $key, $i, $t, $z, $in, $offen ) { return '<details class="mxse-d" data-s="' . $key . '"' . ( $offen ? ' open' : '' ) . '><summary><span class="i">' . $i . '</span><span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $z ) . '</small></span></summary><div class="mxse-di">' . $in . '</div></details>'; };
+	if ( '' !== $ht && ( '' !== $rl || $sa ) ) {
+		if ( '' !== $rl ) { $ht = (string) preg_replace( '#<label class="mxht-ziel">.*?</label>#s', '', $ht ); }
+		$ht = $ab( 'liste', '☀️', 'Meine Liste', 'Was jeden Tag in „Mein Tag“ steht', $ht, ! in_array( $s, array( 'ziele', 'satz' ), true ) ) . ( '' !== $rl ? $ab( 'ziele', '🎯', 'Tagesziele', 'Wie oft oder wie lange am Tag', $rl, 'ziele' === $s ) : '' ) . ( $sa ? $ab( 'satz', '🌟', 'Mein tragender Satz', $sa[0], $sa[1], 'satz' === $s ) : '' );
+	} elseif ( '' === $ht ) { $ht = $rl . ( $sa ? $ab( 'satz', '🌟', 'Mein tragender Satz', $sa[0], $sa[1], 'satz' === $s ) : '' ); }
 	$ki = mxse_ki( $uid, $s, mxse_ana_frei( $uid ) || ( 'ki' === $auf && 'ana' === $s && function_exists( 'mxan_ok' ) && mxan_ok() && function_exists( 'mxan_einst_html' ) ) );
 	$b = array(
 		'konto' => array( 'Mein Konto', 'Name, Zugang, E-Mails, Daten und Hilfe', array(
-			array( 'k' => 'konto', 'i' => '👤', 't' => 'Name & Zugang', 's' => 'Name, E-Mail, Passwort', 'h' => mxse_konto( 'konto' === $auf ? $s : '' ) ),
+			array( 'k' => 'konto', 'i' => '👤', 't' => 'Name & Zugang', 's' => 'Name, Passwort, Käufe, Adressen', 'h' => mxse_konto( 'konto' === $auf ? $s : '' ) ),
 			array( 'k' => 'mail', 'i' => '✉️', 't' => 'E-Mails', 's' => 'Welche Mails du bekommst', 'h' => mxse_mails( $uid ) ),
 			array( 'k' => 'daten', 'i' => '🛡️', 't' => 'Meine Daten', 's' => 'Herunterladen, Konto löschen', 'h' => mxse_daten( $uid ) ),
 			array( 'k' => 'hilfe', 'i' => '💬', 't' => 'Hilfe & Ideen', 's' => 'Schreib uns, Rechtliches', 'h' => mxse_hilfe() ),
@@ -560,8 +598,10 @@ function mxse_css() {
 .mxse-dk>:last-child .mxse-db,.mxse-dk>a.mxse-db:last-child{border-bottom:0!important}
 .mxse-db .i{font-size:22px;flex:none}.mxse-db>span:nth-child(2){flex:1 1 auto;min-width:0}.mxse-db b{display:block;font-size:15px;line-height:1.25}.mxse-db small{display:block;font-size:12.5px;line-height:1.3;color:#5a567a}.mxse-db .mxse-ch{flex:none;font-size:18px;color:var(--c,#0e8aa8)}.mxse-db.rot b{color:#b8302f}.mxse-db.rot .mxse-ch{font-size:22px;color:#b8302f}
 .mxse-fl select{width:100%!important;box-sizing:border-box;height:46px!important;margin:0!important;padding:0 10px!important;border:1px solid #cdd5dc!important;border-radius:12px!important;background:#fff!important;color:#14112b!important;font-size:16px!important}
+.mxse-rt .mxk-account h3{margin:12px 0 8px;font-size:15px}.mxse-rt .mxk-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.mxse-rt .mxk-card{margin:0;padding:12px 14px}.mxse-rt .mxk-card p{margin:8px 0 0}.mxse-rt table{width:100%;border-collapse:collapse}.mxse-rt td,.mxse-rt th{padding:8px 4px;text-align:left;border-bottom:1px solid rgba(20,17,43,.1)}
 .mxse-rt{font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}.mxse-rt h1,.mxse-rt h2,.mxse-rt h3,.mxse-rt h4{margin:14px 0 6px;font-size:16px;line-height:1.3;color:#14112b}.mxse-rt>:first-child{margin-top:0}.mxse-rt p{margin:0 0 10px}.mxse-rt img,.mxse-rt table{max-width:100%;height:auto}
 .mxse-bl{list-style:none;margin:0;padding:0}.mxse-bl li{padding:10px 0;border-bottom:1px solid rgba(20,17,43,.1)}.mxse-bl li:first-child{padding-top:0}.mxse-bl li:last-child{border:0;padding-bottom:0}.mxse-bl .k{display:flex;justify-content:space-between;gap:10px;font-size:15px}.mxse-bl .k span{font-weight:700;white-space:nowrap}.mxse-bl small{display:block;color:#5a567a;font-size:13px}.mxse-bl p{margin:4px 0 0;font-size:14px;line-height:1.4}
+.mxse-sb{display:flex;gap:8px;flex-wrap:wrap}.mxse-sb .mxk-btn{flex:1 1 140px;margin:0}
 .mxse-alle{margin:12px 0 0;text-align:center}.mxse-alle .mxk-btn{width:100%;margin:0;box-sizing:border-box}
 .mxse-dl{margin:0 0 12px}.mxse-dl>b{display:block;margin:0 0 6px;font-size:14px}.mxse-dl textarea{display:none!important}
 .mxse-dl ul{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:6px}.mxse-dl li{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:999px;background:var(--p,#fbf2ee);border:1px solid var(--c,#d2694c);font-size:14px;font-weight:600}

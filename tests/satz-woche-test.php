@@ -9,6 +9,7 @@ function delete_user_meta( $u, $k ) { unset( $GLOBALS['MXT_META'][ $u ][ $k ] );
 function get_current_user_id() { return 1; }
 function current_time( $f ) { return 'Y-m-d' === $f ? $GLOBALS['MXT_TAG'] : strtotime( $GLOBALS['MXT_TAG'] . ' 12:00:00 UTC' ); }
 function add_action() {} function add_filter() {}
+$GLOBALS['MXT_WANDEL'] = true; function mxtf_ok() { return $GLOBALS['MXT_WANDEL']; } // mit oder ohne Wandel (Mentor Portal)
 require dirname( __DIR__ ) . '/modules/92-entwicklung.php';
 $ok = 0; $bad = 0; function pruef( $b, $t ) { global $ok, $bad; if ( $b ) { $ok++; } else { $bad++; echo "FEHLER: $t\n"; } }
 mxen_add( 'tragsatz', "Ich bin sicher.\nIch darf ich selbst sein.\nIch bin genug.", 'selbst', 'test' );
@@ -26,4 +27,12 @@ $GLOBALS['MXT_TAG'] = '2026-11-22'; pruef( 0 === mxen_satz_n() && ! mxen_satz_ok
 for ( $i = 1; $i <= 9; $i++ ) { mxen_satz_plus(); } pruef( 9 === mxen_satz_n() && ! mxen_satz_ok_heute(), 'nach 9x noch nicht abgehakt' );
 mxen_satz_plus(); pruef( 10 === mxen_satz_n() && mxen_satz_ok_heute(), 'beim 10. Mal abgehakt' ); mxen_satz_plus(); pruef( 10 === mxen_satz_n(), 'Zähler bleibt bei 10' );
 $GLOBALS['MXT_TAG'] = '2026-11-23'; pruef( 0 === mxen_satz_n() && ! mxen_satz_ok_heute(), 'am nächsten Tag wieder bei 0' );
+// Dauer wählbar (1, 3, 7, 14 Tage), gemerkt je Person; „Satz der Woche“ heißt er nur bei 7 Tagen
+pruef( 7 === mxen_wsatz_tage() && 3 === mxen_wsatz_tage_merken( 3 ) && 3 === mxen_wsatz_tage() && 3 === mxen_wsatz_tage_merken( 5 ), 'Dauer: Standard 7, nur 1/3/7/14 werden gemerkt' );
+$GLOBALS['MXT_TAG'] = '2026-12-01'; mxen_wsatz_setzen( 'Ich darf vertrauen.', 3 ); pruef( 3 === mxen_wsatz()['rest'] && ! mxen_wsatz_woche(), '3 Tage: Rest 3, kein Satz der Woche' );
+$GLOBALS['MXT_TAG'] = '2026-12-03'; pruef( 'Ich darf vertrauen.' === mxen_satz_heute() && 1 === mxen_wsatz()['rest'], '3 Tage: am dritten Tag noch da' );
+$GLOBALS['MXT_WANDEL'] = false; $GLOBALS['MXT_TAG'] = '2026-12-04'; pruef( '' === mxen_satz_heute(), 'ohne Wandel: nach Ablauf steht kein Satz mehr da (kein täglicher Wechsel)' );
+$GLOBALS['MXT_WANDEL'] = true; pruef( '' !== mxen_satz_heute(), 'mit Wandel: nach Ablauf wechselt der Satz wieder täglich' );
+mxen_wsatz_setzen( 'Ich bin genug.', 1 ); pruef( 1 === mxen_wsatz()['rest'], '1 Tag: Rest 1' ); $GLOBALS['MXT_TAG'] = '2026-12-05'; pruef( null === mxen_wsatz( true ), '1 Tag: am nächsten Tag vorbei' );
+mxen_wsatz_setzen( 'Ich bin genug.' ); pruef( mxen_wsatz_woche(), '7 Tage: heißt Satz der Woche' );
 echo $bad ? "$bad FEHLER\n" : "ALLES OK (Satz der Woche, $ok Prüfungen)\n";

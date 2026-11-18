@@ -73,9 +73,9 @@ function mxht_items_roh( $uid ) {
 		$n = mxtf_naechste();
 		if ( $n && ! empty( $n[0]['id'] ) ) { $s = $n[0]; $o[] = array( 'g' => 'Wandel', 't' => ( $n[1] ? 'Wiederholen: ' : 'Weitermachen: ' ) . ( $s['titel'] ?? $s['id'] ), 'ok' => mxht_alma_heute( $s['id'] ), 'u' => mxtf_url_sitzung( $s['id'] ), 'k' => '', 'sid' => 'g_wandel', 'sl' => 'Nächste Wandel-Sitzung' ); }
 	}
-	if ( function_exists( 'mxtf_ok' ) && mxtf_ok() && function_exists( 'mxen_satz_heute' ) && get_current_user_id() === (int) $uid ) {
-		$sz = mxen_satz_heute(); // Mein tragender Satz des Tages (Meine Entwicklung)
-		if ( '' !== $sz ) { $o[] = array( 'g' => 'Wandel', 't' => ( function_exists( 'mxen_wsatz' ) && mxen_wsatz( true ) ? 'Mein Satz der Woche: „' : 'Mein Satz heute: „' ) . $sz . '“', 'ok' => mxen_satz_ok_heute(), 'u' => mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht' ) ), 'k' => '', 'sid' => 'g_satz', 'sl' => 'Mein tragender Satz des Tages' ); }
+	if ( function_exists( 'mxen_satz_heute' ) && get_current_user_id() === (int) $uid ) { // für alle: ein Satz aus den Glaubenssätzen (Selbsterkenntnis) oder aus Meine Entwicklung (Wandel)
+		$sz = mxen_satz_heute(); $wd = function_exists( 'mxtf_ok' ) && mxtf_ok(); // Mein tragender Satz des Tages
+		if ( '' !== $sz ) { $o[] = array( 'g' => $wd ? 'Wandel' : 'Beobachter', 'gz' => $wd ? 'Mentor Portal' : 'Beobachter', 't' => ( function_exists( 'mxen_wsatz_woche' ) && mxen_wsatz_woche() ? 'Mein Satz der Woche: „' : 'Mein Satz heute: „' ) . $sz . '“', 'ok' => mxen_satz_ok_heute(), 'u' => $wd || ! function_exists( 'mxse_url' ) ? mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht' ) ) : mxse_url( array( 'k' => 'heute', 's' => 'satz' ) ), 'k' => '', 'sid' => 'g_satz', 'sl' => 'Mein tragender Satz des Tages' ); }
 	}
 	if ( function_exists( 'mxkt_ok' ) && mxkt_ok() && function_exists( 'mxkt_aktuell' ) ) {
 		$it = mxkt_aktuell();

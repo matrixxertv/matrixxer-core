@@ -140,7 +140,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	elseif ( function_exists( 'mxat_html' ) && ( false !== strpos( $uu, 'ansicht=atmen' ) || ( false !== strpos( $uu, 'z=atem' ) && false !== strpos( $uu, 'ansicht=zaehler' ) ) ) ) { $art = 'atem'; $knopf = 'Starten'; }
 	$id = mxdl_id( $x ); $g = isset( $x['dteil'] ) ? $x['dteil'] : mxht_gz( $x ); $st = mxdd_stil( $g ); $ok = mxdd_ok( $x, $uid ); $dl = mxht_dl( $x, $uid );
 	$t = (string) $x['t']; $u = add_query_arg( 'dl', '1', (string) $x['u'] );
-	$satz_txt = ''; if ( 'satz' === $art ) { $satz_txt = (string) mxen_satz_heute(); $t = function_exists( 'mxen_wsatz' ) && mxen_wsatz( true ) ? 'Mein Satz der Woche' : 'Mein Satz heute'; } // der Satz steht in der Karte, nicht in der Kopfzeile
+	$satz_txt = ''; if ( 'satz' === $art ) { $satz_txt = (string) mxen_satz_heute(); $t = function_exists( 'mxen_wsatz_woche' ) && mxen_wsatz_woche() ? 'Mein Satz der Woche' : 'Mein Satz heute'; } // der Satz steht in der Karte, nicht in der Kopfzeile
 	if ( 'plus_pr' === $art ) { $sub = '+1 · ' . (int) ( $x['zn'] ?? 0 ) . ' von ' . (int) ( $x['zg'] ?? 0 ); }
 	elseif ( 'plus_z' === $art ) { $sub = $knopf; }
 	elseif ( 'haken' === $art ) { $sub = 'Abhaken'; }
@@ -340,18 +340,18 @@ add_action( 'wp_ajax_mxdd_eintrag', function () {
 // Ajax: tragenden Satz als gesagt abhaken
 add_action( 'wp_ajax_mxdd_satz', function () {
 	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
-	if ( ! $uid || ! function_exists( 'mxen_satz_heute' ) || ( function_exists( 'mxtf_ok' ) && ! mxtf_ok() ) ) { wp_send_json_error(); }
+	if ( ! $uid || ! function_exists( 'mxen_satz_heute' ) || '' === (string) mxen_satz_heute() ) { wp_send_json_error(); }
 	if ( ! function_exists( 'mxen_satz_plus' ) ) { update_user_meta( $uid, 'mxen_satz_ok', current_time( 'Y-m-d' ) ); wp_send_json_success( array( 'ok' => true, 'n' => 10, 'fertig' => 1 ) ); }
 	$n = mxen_satz_plus(); wp_send_json_success( array( 'ok' => true, 'n' => $n, 'fertig' => $n >= mxen_satz_ziel() ? 1 : 0, 'ziel' => mxen_satz_ziel() ) );
 } );
 // Ajax: Satz der Woche setzen (7 Tage) oder loslassen, direkt aus dem Fenster „Mein Satz heute“
 add_action( 'wp_ajax_mxdd_wsatz', function () {
 	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
-	if ( ! $uid || ! function_exists( 'mxen_wsatz_setzen' ) || ( function_exists( 'mxtf_ok' ) && ! mxtf_ok() ) ) { wp_send_json_error(); }
+	if ( ! $uid || ! function_exists( 'mxen_wsatz_setzen' ) ) { wp_send_json_error(); } $tg = function_exists( 'mxen_wsatz_tage' ) ? mxen_wsatz_tage() : 7; // so lange, wie die Person es eingestellt hat
 	if ( 'aus' === ( $_POST['was'] ?? '' ) ) { delete_user_meta( $uid, 'mxen_wsatz' ); wp_send_json_success( array( 'ok' => true ) ); }
-	$satz = trim( sanitize_text_field( wp_unslash( $_POST['satz'] ?? '' ) ) ); if ( ! mxen_wsatz_setzen( $satz ) ) { wp_send_json_error(); }
+	$satz = trim( sanitize_text_field( wp_unslash( $_POST['satz'] ?? '' ) ) ); if ( ! mxen_wsatz_setzen( $satz, $tg ) ) { wp_send_json_error(); }
 	if ( ! empty( $_POST['eigen'] ) ) { $l = mxen_zeilen( 'tragsatz' ); $sa = mb_substr( $satz, 0, 600 ); if ( ! in_array( mb_strtolower( $sa ), array_map( 'mb_strtolower', $l ), true ) ) { $a = mxen_aktuell( 'tragsatz' ); mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . $sa, 'selbst', 'Satz der Woche' ); } }
-	wp_send_json_success( array( 'ok' => true, 't' => mb_substr( $satz, 0, 600 ) ) );
+	wp_send_json_success( array( 'ok' => true, 't' => mb_substr( $satz, 0, 600 ), 'w' => $tg ) );
 } );
 // Ajax: Intention für die Nacht setzen (wie das Formular im Nachtlabor)
 add_action( 'wp_ajax_mxdd_vorsatz', function () {
@@ -474,7 +474,7 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  else{var zn=parseInt(t.getAttribute("data-sn")||"0",10)||0,zk=document.createElement("button");zk.type="button";var zt=function(){zk.textContent="+1 gesagt · "+zn+" von 10"};zt();
   zk.onclick=function(){zk.disabled=true;post({action:"mxdd_satz",n:N},function(d){zk.disabled=false;if(!d)return;zn=d.n||zn+1;t.setAttribute("data-sn",String(zn));zt();var sm=t.querySelector("small");if(d.fertig){b.zu();fertig(t,1)}else if(sm)sm.textContent=zn+" von 10"})};Z.appendChild(zk)}
  var W=t.getAttribute("data-w"),tx=t.getAttribute("data-tx")||"",h=document.createElement("div");h.className="mxdd-sw";
- var neu=function(satz,eigen){post({action:"mxdd_wsatz",n:N,satz:satz,eigen:eigen?1:0},function(d){if(d&&d.t){t.setAttribute("data-tx",d.t);t.setAttribute("data-w","7");var sp=t.querySelector("span"),bb=t.querySelector("b");if(sp)sp.textContent="„"+d.t+"“";if(bb)bb.textContent="Mein Satz der Woche";b.zu()}})};
+ var neu=function(satz,eigen){post({action:"mxdd_wsatz",n:N,satz:satz,eigen:eigen?1:0},function(d){if(d&&d.t){t.setAttribute("data-tx",d.t);t.setAttribute("data-w",String(d.w||7));var sp=t.querySelector("span"),bb=t.querySelector("b");if(sp)sp.textContent="„"+d.t+"“";if(bb)bb.textContent="Mein Satz der Woche";b.zu()}})};
  var kn=function(txt,fn){var k=document.createElement("button");k.type="button";k.textContent=txt;k.onclick=fn;h.appendChild(k);return k};
  var ti=function(x){var e=document.createElement("p");e.textContent=x;h.appendChild(e)};
  if(W){ti("Dein Satz der Woche · noch "+W+(W==="1"?" Tag":" Tage"));kn("Loslassen",function(){post({action:"mxdd_wsatz",n:N,was:"aus"},function(d){if(d){b.zu();location.reload()}})})}
