@@ -297,8 +297,27 @@ function mxbn_schick_heute( $uid ) {
 	return $o;
 }
 // Reiter „Mein Rad“: je Oberaspekt, wie oft am Steuer (alle und letzte 90 Tage), Trigger, Glaubenssätze, Gespräche, Stufe
+// Alle eigenen Namen ohne Oberaspekt (aus Wechseln, Start-Aspekten, Triggern, Glaubenssätzen, Gesprächen)
+function mxbn_offene_namen( $uid ) {
+	$map = mxbn_map( $uid ); $o = array(); $add = function ( $w ) use ( &$o, $map ) { $w = trim( (string) $w ); if ( '' === $w || mxbn_ist_beob( $w ) ) { return; } $ob = function_exists( 'mxbo_ober' ) ? (string) mxbo_ober( $w, $map ) : $w; if ( $ob === $w && ! in_array( mb_strtolower( $w ), array_map( 'mb_strtolower', (array) mxbo_aspekte() ), true ) ) { $o[ mb_strtolower( $w ) ] = $w; } };
+	foreach ( (array) mxbo_alle( $uid ) as $x ) { if ( is_array( $x ) && 'a' === ( $x['k'] ?? '' ) ) { $add( $x['w'] ?? '' ); } }
+	if ( function_exists( 'mxbo_starts' ) ) { foreach ( (array) mxbo_starts( $uid ) as $x ) { if ( is_array( $x ) ) { $add( $x['w'] ?? '' ); } } }
+	if ( function_exists( 'mxbo_t_alle' ) ) { foreach ( (array) mxbo_t_alle() as $t ) { $add( $t['t']['asp'] ?? '' ); } }
+	foreach ( array( 'mxbo_gs', 'mxbo_v' ) as $mk ) { foreach ( (array) get_user_meta( $uid, $mk, true ) as $x ) { if ( is_array( $x ) ) { $add( $x['w'] ?? '' ); } } }
+	return array_values( $o );
+}
+// Ordnet bisher nicht zugeordnete Namen automatisch einem Oberaspekt zu (höchstens 4 pro Aufruf, jeder Name nur alle 12 Stunden neu versucht)
+function mxbn_nachordnen( $uid ) {
+	if ( ! function_exists( 'mxbo_oa_auto' ) ) { return; }
+	$try = get_user_meta( $uid, 'mxbn_oatry', true ); $try = is_array( $try ) ? $try : array(); $n = 0; $jetzt = time();
+	foreach ( mxbn_offene_namen( $uid ) as $w ) {
+		if ( $n >= 4 ) { break; } $k = mb_strtolower( $w ); if ( isset( $try[ $k ] ) && $jetzt - (int) $try[ $k ] < 12 * HOUR_IN_SECONDS ) { continue; }
+		$n++; $try[ $k ] = $jetzt; mxbo_oa_auto( $uid, $w );
+	}
+	if ( $n ) { update_user_meta( $uid, 'mxbn_oatry', array_slice( $try, -200, null, true ) ); }
+}
 function mxbn_rad( $uid ) {
-	$map = mxbn_map( $uid ); $ab = time() - 90 * DAY_IN_SECONDS; $a = array(); $beob = 0;
+	mxbn_nachordnen( $uid ); $map = mxbn_map( $uid ); $ab = time() - 90 * DAY_IN_SECONDS; $a = array(); $beob = 0;
 	$neu = function ( $n ) use ( &$a ) { if ( ! isset( $a[ $n ] ) ) { $a[ $n ] = array( 'name' => $n, 'n' => 0, 'n90' => 0, 'trig' => 0, 'gs' => 0, 'gesp' => 0 ); } };
 	foreach ( (array) mxbo_aspekte() as $s ) { $neu( (string) $s ); }
 	$zaehl = function ( $w, $ts ) use ( &$a, &$beob, $map, $ab, $neu ) { $ob = mxbn_ober( $w, $map ); if ( '' === $ob ) { return; } if ( 'Beobachter' === $ob ) { $beob++; return; } $neu( $ob ); $a[ $ob ]['n']++; if ( (int) $ts >= $ab ) { $a[ $ob ]['n90']++; } };

@@ -117,13 +117,20 @@ add_action( 'wp_ajax_mxbo_add', function () {
 function mxbo_oa_ki( $nm ) {
 	$nm = mb_substr( trim( (string) $nm ), 0, 80 ); $ob = mxbo_aspekte();
 	if ( '' === $nm || false !== mb_stripos( $nm, 'beobachter' ) || false !== mb_stripos( $nm, 'wahres selbst' ) || ! function_exists( 'mxw_claude' ) ) { return ''; }
-	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Es gibt nur einen Beobachter, er steht über allen Aspekten und wird nie zugeordnet. Sie hat einen eigenen Namen für einen Aspekt vergeben. Ordne ihn dem Standardaspekt aus der Liste zu, der am ehesten passt (Bedeutung, Gefühl, Rolle). Erfinde keinen neuen Aspekt. Passt wirklich keiner, antworte mit KEINER. Antworte NUR mit dem Namen des Standardaspekts exakt wie in der Liste, sonst nichts.\nStandardaspekte: " . implode( ' | ', $ob );
+	$sys = "Du hilfst einer Person, die ihr Bewusstsein erforscht (Aspekte, Beobachter, wahres Selbst). Es gibt nur einen Beobachter, er steht über allen Aspekten und wird nie zugeordnet. Sie hat einen eigenen Namen für einen Aspekt vergeben. Ordne ihn dem Standardaspekt aus der Liste zu, der am ehesten passt (Bedeutung, Gefühl, Rolle). Erfinde keinen neuen Aspekt. Wähle immer den Standardaspekt, der am ehesten passt, auch wenn er nur ungefähr passt (zum Beispiel emotionslos oder sachlich passt zum Kontrollierenden, verunsichert oder ohne Selbstwert zum Ängstlichen). Antworte NUR mit dem Namen des Standardaspekts exakt wie in der Liste, sonst nichts.\nStandardaspekte: " . implode( ' | ', $ob );
 	for ( $try = 0; $try < 2; $try++ ) {
 		list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => 'Name: ' . $nm ) ), 600, 'aspekte' );
 		if ( ! $ok ) { continue; }
 		$v = trim( (string) $out );
 		foreach ( $ob as $o2 ) { if ( mb_strtolower( $o2 ) === mb_strtolower( $v ) || false !== mb_stripos( $v, $o2 ) ) { return $o2; } }
 	}
+	return mxbo_oa_lokal( $nm );
+}
+// Notnagel ohne KI: Stichwörter im Namen führen zum passenden Oberaspekt. Rückgabe: Oberaspekt oder ''
+function mxbo_oa_lokal( $nm ) {
+	$l = mb_strtolower( (string) $nm ); $std = (array) mxbo_aspekte();
+	$k = array( 'Der Kontrollierende' => array( 'neutral', 'sachlich', 'emotionslos', 'kühl', 'rational', 'kontroll', 'perfekt', 'streng', 'ordn', 'planer' ), 'Der Ängstliche' => array( 'ängst', 'angst', 'unsicher', 'verunsich', 'selbstwert', 'sorge', 'panik', 'nervös', 'zweifel', 'schwach' ), 'Der Wütende' => array( 'wüt', 'wut', 'zorn', 'ärger', 'aggress', 'gereizt' ), 'Der Müde' => array( 'müde', 'erschöpf', 'antriebslos', 'träge', 'schlapp' ), 'Der Optimist' => array( 'optimis', 'fröhlich', 'glück', 'freud', 'zuversicht' ), 'Der Pessimist' => array( 'pessimis', 'negativ', 'hoffnungs', 'traurig', 'schwarzseh', 'depress' ), 'Der Streber' => array( 'streb', 'leistung', 'ehrgeiz', 'karriere', 'fleiß' ), 'Der Schüchterne' => array( 'schüchtern', 'scheu', 'zurückhalt', 'versteck' ), 'Der Lügner' => array( 'lüg', 'täusch', 'verstell', 'maske', 'schauspiel' ), 'Der Tollpatsch' => array( 'tollpatsch', 'chaot', 'ungeschick', 'vergesslich' ), 'Der Verliebte' => array( 'verliebt', 'romant', 'liebe' ), 'Der Clown' => array( 'clown', 'witz', 'spaß', 'lustig', 'komiker' ), 'Der Helfer' => array( 'helf', 'gefall', 'retter', 'fürsorg', 'kümmer' ), 'Das Kind' => array( 'kind', 'trotz', 'klein', 'spiel' ), 'Die Chef-Rolle' => array( 'chef', 'boss', 'leiter', 'führ', 'arbeit' ), 'Die Partner-Rolle' => array( 'partner', 'beziehung', 'freundin' ) );
+	foreach ( $k as $o => $ws ) { if ( ! in_array( $o, $std, true ) ) { continue; } foreach ( $ws as $w ) { if ( false !== mb_strpos( $l, $w ) ) { return $o; } } }
 	return '';
 }
 // Ältere Aufrufer (Erlebnisse): KI-Vorschlag senden wie bisher
