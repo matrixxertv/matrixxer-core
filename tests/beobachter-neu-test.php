@@ -53,7 +53,7 @@ pruefe( mxbn_ist_beob( 'Mein wahres Selbst' ) && ! mxbn_ist_beob( 'Der Helfer' )
 list( $top, $rest ) = mxbn_aspekte( 1 );
 pruefe( 6 === count( $top ) && ! array_intersect( $top, $rest ) && ! in_array( 'Beobachter (Oberaspekt)', array_merge( $top, $rest ), true ), 'Aspekt-Auswahl: ' . implode( ', ', $top ) );
 pruefe( in_array( $top[0], array( 'Die Perfektionistin', 'Der Helfer' ), true ) && ! in_array( 'Meine Eigene', $top, true ) && in_array( 'Meine Eigene', $rest, true ), 'Nur Standard-Aspekte in der Schnellauswahl, Eigene hinter Alle: ' . implode( ', ', $top ) );
-pruefe( count( array_merge( $top, $rest ) ) === count( mxbo_aspekte() ) + 2, 'Es fehlt ein Aspekt in der Auswahl' );
+pruefe( count( array_merge( $top, $rest ) ) === count( mxbo_aspekte() ) + 1 && ! in_array( 'Die Perfektionistin', array_merge( $top, $rest ), true ), 'Auswahl: Standard plus nicht zugeordnete eigene, zugeordnete Namen stehen nicht extra drin' );
 
 // 3) Mein Rad
 $r = mxbn_rad( 1 ); $n = array(); foreach ( $r['l'] as $x ) { $n[ $x['name'] ] = $x; }

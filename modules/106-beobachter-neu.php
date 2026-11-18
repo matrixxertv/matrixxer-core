@@ -85,11 +85,12 @@ function mxbn_map( $uid ) { $m = get_user_meta( $uid, 'mxoa_map', true ); return
 // Glaubenssätze kurz für den Überblick: Art (pos, neg, leer), Satz, Thema, Stärke, neuer Satz (die letzten 60, neueste zuerst)
 function mxbn_gs_kurz() {
 	$o = array(); if ( ! function_exists( 'mxbo_liste' ) ) { return $o; }
-	foreach ( array_reverse( array_values( (array) mxbo_liste( 'mxbo_gs' ) ) ) as $g ) { if ( ! is_array( $g ) || count( $o ) >= 60 ) { continue; } $o[] = array( (string) ( $g['pol'] ?? '' ), (string) ( $g['t'] ?? '' ), (string) ( $g['th'] ?? '' ), (string) ( $g['s'] ?? '' ), (string) ( $g['n'] ?? '' ) ); }
+	foreach ( array_reverse( array_values( (array) mxbo_liste( 'mxbo_gs' ) ) ) as $g ) { if ( ! is_array( $g ) || count( $o ) >= 60 ) { continue; } $o[] = array( (string) ( $g['pol'] ?? '' ), (string) ( $g['t'] ?? '' ), (string) ( $g['th'] ?? '' ), (string) ( $g['s'] ?? '' ), (string) ( $g['n'] ?? '' ), (string) ( $g['id'] ?? '' ) ); }
 	return $o;
 }
 // Oberaspekt eines Namens (eigene Namen werden über die gemerkte Zuordnung zusammengefasst), der Beobachter steht für sich
-function mxbn_ober( $w, $map ) { $w = trim( (string) $w ); if ( '' === $w ) { return ''; } if ( mxbn_ist_beob( $w ) ) { return 'Beobachter'; } return function_exists( 'mxbo_ober' ) ? (string) mxbo_ober( $w, $map ) : $w; }
+function mxbn_gross( $w ) { return preg_replace_callback( '/(^|\s)(\p{Ll})/u', function ( $m ) { return $m[1] . mb_strtoupper( $m[2] ); }, trim( (string) $w ) ); } // „Der nüchterne“ und „Der Nüchterne“ sind derselbe eigene Aspekt
+function mxbn_ober( $w, $map ) { $w = trim( (string) $w ); if ( '' === $w ) { return ''; } if ( mxbn_ist_beob( $w ) ) { return 'Beobachter'; } $o = function_exists( 'mxbo_ober' ) ? (string) mxbo_ober( $w, $map ) : $w; return $o === $w ? mxbn_gross( $w ) : $o; }
 function mxbn_profile( $uid ) { $p = get_user_meta( $uid, 'mxbn_p', true ); return is_array( $p ) ? $p : array(); }
 function mxbn_felder() { return array( 'angst' => 'Die Angst dahinter', 'will' => 'Wofür er dient: der Vorteil für dein Ego', 'pol' => 'Der Gegenpol', 'poldient' => 'Wofür der Gegenpol dient', 'stimme' => 'Stimme und Haltung', 'kostet' => 'Was er mich kostet', 'braucht' => 'Was er braucht' ); }
 // Die vier Felder des Wegs (stehen im Profil über dem Steckbrief und im Blatt „Die zwei Seiten“, jedes mit Überschrift): Schlüssel => Frage im leeren Feld
@@ -188,7 +189,8 @@ function mxbn_aspekte( $uid ) {
 	}
 	arsort( $z ); $eig = array_map( 'strval', array_keys( $z ) ); $eigs = array_values( array_filter( $eig, function ( $w ) use ( $std ) { return in_array( $w, $std, true ); } ) ); $top = array_slice( $eigs, 0, 6 );
 	foreach ( $std as $a ) { if ( count( $top ) >= 6 ) { break; } if ( ! in_array( $a, $top, true ) ) { $top[] = $a; } }
-	$rest = array(); foreach ( array_merge( array_slice( $eigs, 6 ), $std, $eig ) as $a ) { if ( ! in_array( $a, $top, true ) && ! in_array( $a, $rest, true ) ) { $rest[] = $a; } }
+	$map = mxbn_map( $uid ); $eigk = array(); foreach ( $eig as $w ) { $o = mxbn_ober( $w, $map ); if ( '' === $o || 'Beobachter' === $o || in_array( $o, $std, true ) ) { continue; } $eigk[ $o ] = 1; } $eigk = array_keys( $eigk );
+	$rest = array(); foreach ( array_merge( array_slice( $eigs, 6 ), $std, $eigk ) as $a ) { if ( ! in_array( $a, $top, true ) && ! in_array( $a, $rest, true ) ) { $rest[] = $a; } }
 	return array( $top, $rest );
 }
 // Welche Aspektwechsel haben schon einen Trigger (Verknüpfung „aid“ im Trigger)
@@ -435,6 +437,10 @@ add_action( 'wp_ajax_mxbn', function () {
 		$sz = mxbn_text( 'sz', 300 ); if ( '' === $sz || ! function_exists( 'mxen_wsatz_setzen' ) || ! function_exists( 'mxen_add' ) ) { wp_send_json_error( 'Das lässt sich gerade nicht übernehmen.' ); }
 		mxen_wsatz_setzen( $sz ); $l = function_exists( 'mxen_zeilen' ) ? mxen_zeilen( 'tragsatz' ) : array();
 		if ( ! in_array( mb_strtolower( $sz ), array_map( 'mb_strtolower', $l ), true ) ) { $a = function_exists( 'mxen_aktuell' ) ? mxen_aktuell( 'tragsatz' ) : null; mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . $sz, 'selbst', 'Glaubenssatz' ); }
+	} elseif ( 'gspol' === $o ) { // Glaubenssatz nachträglich als positiv oder negativ einordnen
+		$pl = sanitize_key( wp_unslash( $_POST['pol'] ?? '' ) ); $l = mxbo_liste( 'mxbo_gs' ); $da = false;
+		if ( in_array( $pl, array( 'pos', 'neg' ), true ) ) { foreach ( $l as $i => $x ) { if ( '' !== $id && is_array( $x ) && ( $x['id'] ?? '' ) === $id ) { $l[ $i ]['pol'] = $pl; $da = true; } } }
+		if ( ! $da ) { wp_send_json_error( 'Der Glaubenssatz wurde nicht gefunden.' ); } update_user_meta( $uid, 'mxbo_gs', $l );
 	} elseif ( 'gsup' === $o ) { // Wahrheit prüfen: wie wahr, wie stark, neuer Satz
 		$l = mxbo_liste( 'mxbo_gs' ); $da = false;
 		foreach ( $l as $i => $x ) {
@@ -657,7 +663,7 @@ function mxbn_js() {
  var alle=function(n,q,f){[].forEach.call(n.querySelectorAll(q),f)};
  var beob=function(x){x=String(x||"").toLowerCase();return x.indexOf("beobachter")>-1||x.indexOf("wahres selbst")>-1};
  var IK=[["wüt","🔥"],["ängst","😨"],["optim","☀️"],["pessim","🌧️"],["tollp","🙃"],["verlieb","💗"],["streb","📚"],["clown","🤡"],["schücht","🙈"],["lügn","🤥"],["helf","🤝"],["kontroll","🎛️"],["müd","😴"],["kind","🧸"],["chef","👔"],["partner","💞"],["beobacht","👁️"]];
- var ikon=function(x){var l=String(x||"").toLowerCase();for(var i=0;i<IK.length;i++){if(l.indexOf(IK[i][0])>-1)return IK[i][1]}return String(x||"?").replace(/^(Der|Die|Das)\s+/i,"").replace(/^[^A-Za-zÄÖÜäöü0-9]+/,"").charAt(0).toUpperCase()||"?"};
+ var ikon=function(x){var l=String(x||"").toLowerCase();for(var i=0;i<IK.length;i++){if(l.indexOf(IK[i][0])>-1)return IK[i][1]}return String(x||"?").replace(/^(Der|Die|Das)\s+/i,"").replace(/^[^A-Za-zÄÖÜäöü0-9]+/,"").charAt(0).toUpperCase()?"🎭":"🎭"};
  var KZ={"Wütende":"Wütend","Ängstliche":"Ängstlich","Kontrollierende":"Kontrolle","Schüchterne":"Schüchtern","Verliebte":"Verliebt"};
  var cap=function(x){x=String(x||"");return x.charAt(0).toUpperCase()+x.slice(1)};var nm=function(x){return cap(String(x||"").replace(/\s*\(Oberaspekt\)$/,""))};
  var kurz=function(x){var k=String(x||"").replace(/^(Der|Die|Das)\s+/,"").replace(/\s*\(.*\)$/,"");return cap(KZ[k]||k)};
@@ -970,10 +976,17 @@ function mxbn_js() {
    uni=function(f){var m={},a=[];l0.forEach(function(x){var k=f(x);if(k&&!m[k[0]]){m[k[0]]=1;a.push(k)}});return a},fg=el("div","mxbn-fg");
   fg.appendChild(sl("Jahr",uni(function(x){return [x.y,x.y]}),function(v){fy=v}));fg.appendChild(sl("Monat",uni(function(x){return [x.m,MN[+x.m]]}).sort(function(a,b){return a[0]-b[0]}),function(v){fm=v}));fg.appendChild(sl("Woche",uni(function(x){return [x.wk,"Woche "+(+x.wk.split("-")[1])+" · "+x.wk.split("-")[0]]}),function(v){fw=v}));bd.appendChild(fg);
   bd.appendChild(lb);zeig();B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f)};
- var gsUeb=function(gl,gp,gn){var B=blattC("#0e9aa7","💭 Glaubenssätze","So viele hast du festgehalten"),bd=B.bd,z=el("div","mxbn-g2");[[gp,"Positiv","stärken dich"],[gn,"Negativ","belasten dich"]].forEach(function(a){var c=el("div","mxbn-pz");c.appendChild(el("small","",a[1]+" · "+a[2]));var b=el("b","",String(a[0]));b.style.fontSize="28px";c.appendChild(b);z.appendChild(c)});bd.appendChild(z);
-  if(!gl.length)bd.appendChild(el("p","mxbn-info","Noch nichts da. Unter „Glaubenssätze“ hältst du den ersten fest."));
-  gl.forEach(function(x){var r=el("div","mxbn-pz");r.appendChild(el("small","",(x[0]==="pos"?"➕ Positiv":(x[0]==="neg"?"➖ Negativ":"Ohne Art"))+(x[2]?" · "+x[2]:"")+(x[3]?" · glaubst du "+x[3]+" von 5":"")));r.appendChild(document.createTextNode("„"+x[1]+"“"));if(x[4])r.appendChild(el("p","mxbn-info","Neu: „"+x[4]+"“"));bd.appendChild(r)});
-  B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f)};
+ var gsUeb=function(gl){var B=blattC("#0e9aa7","💭 Glaubenssätze","Positiv, negativ und noch nicht zugeordnet"),bd=B.bd,art=null,th="";
+  var zeig=function(){bd.innerHTML="";B.fu.innerHTML="";B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr",art===null?"Fertig":"Zurück");f.onclick=function(){if(art===null)B.zu();else{art=null;th="";zeig()}};B.fu.appendChild(f);
+   var an=function(a){return gl.filter(function(x){return a==="off"?(x[0]!=="pos"&&x[0]!=="neg"):x[0]===a})};
+   if(art===null){var g=el("div","mxbn-g3");[["pos","➕","Positiv"],["neg","➖","Negativ"],["off","❔","Noch nicht zugeordnet"]].forEach(function(a){var n=an(a[0]).length,t=btn("mxbn-opt","");t.style.cssText="display:flex;flex-direction:column;gap:4px;padding:12px 6px;min-height:92px";t.appendChild(el("i","",a[1]));t.appendChild(el("b","",String(n)));t.appendChild(el("small","",a[2]));t.onclick=function(){art=a[0];th="";zeig()};g.appendChild(t)});bd.appendChild(g);if(!gl.length)bd.appendChild(el("p","mxbn-info","Noch nichts da. Unter „Glaubenssätze“ hältst du den ersten fest."));return}
+   var li=an(art),ths=[];li.forEach(function(x){var t=x[2]||"Sonstiges";if(ths.indexOf(t)<0)ths.push(t)});ths.sort();
+   bd.appendChild(el("p","mxbn-lb",art==="pos"?"➕ Positive Glaubenssätze":(art==="neg"?"➖ Negative Glaubenssätze":"❔ Noch nicht zugeordnet")));
+   var se=el("select","mxbn-sel"),o0=document.createElement("option");o0.value="";o0.textContent="Alle Themen";se.appendChild(o0);ths.forEach(function(t){var o=document.createElement("option");o.value=t;o.textContent=t;se.appendChild(o)});se.value=th;se.onchange=function(){th=se.value;zeig()};bd.appendChild(se);
+   var sh=li.filter(function(x){return !th||(x[2]||"Sonstiges")===th});if(!sh.length)bd.appendChild(el("p","mxbn-info","Hier ist nichts."));
+   sh.forEach(function(x){var r=el("div","mxbn-pz");r.appendChild(el("small","",(x[2]||"Sonstiges")+(x[3]?" · glaubst du "+x[3]+" von 5":"")));r.appendChild(document.createTextNode("„"+x[1]+"“"));if(x[4])r.appendChild(el("p","mxbn-info","Neu: „"+x[4]+"“"));
+    if(art==="off"&&x[5]){var rw=el("div","mxbn-g2");rw.style.marginTop="8px";[["pos","➕ Positiv"],["neg","➖ Negativ"]].forEach(function(a){var b=btn("mxbn-opt",a[1]);b.onclick=function(){b.disabled=true;sav({o:"gspol",id:x[5],pol:a[0]},function(f){if(f){b.disabled=false;return}x[0]=a[0];zeichne();zeig()})};rw.appendChild(b)});r.appendChild(rw)}bd.appendChild(r)})};
+  zeig()};
  var ddBlatt=function(){var B=blattC("#4f9a45","🧭 Deep Dive","Geführt in die Tiefe"),bd=B.bd;[["💭","Glaubenssätze ändern","Alle Sätze finden und neu formulieren",3],["⚡","Trigger integrieren","Trigger verarbeiten und loslassen",1],["🎭","Aspekte bekannt machen und integrieren","Die zwei Seiten und die Angst dahinter",2]].forEach(function(a){var l=el("a","mxbn-gh");l.href=C.alt+"&tab=durchlauf&dd="+a[3];l.style.cssText="display:block;margin:8px 0;text-align:left;text-decoration:none";l.appendChild(el("b","",a[0]+" "+a[1]));l.appendChild(el("small","",a[2])).style.display="block";bd.appendChild(l)});
   B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Schließen");f.onclick=B.zu;B.fu.appendChild(f)};
  var slUeb=function(){var uw=el("div","mxbn-uw mxbn-rh mxbn-ueb"),ub=el("div","mxbn-ubar","Im Überblick"),ug=el("div","mxbn-ug");
@@ -982,7 +995,7 @@ function mxbn_js() {
   ut("🔢","In Zahlen","Wechsel, Trigger, Sätze",function(){wegBlatt("zahl","🔢 In Zahlen")});
   ut("🎡","Rad in Stufen","Wie weit du mit jedem bist",function(){wegBlatt("stufen","🎡 Rad der Aspekte in Stufen")});
   ut("📖","Alle Einträge","Nach Jahr, Monat, Woche",slListe);
-  var gl=C.gsl||[],gp=gl.filter(function(x){return x[0]==="pos"}).length,gn=gl.filter(function(x){return x[0]==="neg"}).length;ut("💭","Glaubenssätze",gl.length?gp+" positiv · "+gn+" negativ":"Noch keine festgehalten",function(){gsUeb(gl,gp,gn)});
+  var gl=C.gsl||[],gp=gl.filter(function(x){return x[0]==="pos"}).length,gn=gl.filter(function(x){return x[0]==="neg"}).length;var go=gl.length-gp-gn;ut("💭","Glaubenssätze",gl.length?gp+" positiv · "+gn+" negativ"+(go?" · "+go+" offen":""):"Noch keine festgehalten",function(){gsUeb(gl)});
   if(C.dd)ut("🧭","Deep Dive","Sätze ändern, Trigger und Aspekte integrieren",function(){ddBlatt()});
   if(C.wza)ut("🧰","Werkzeuge","Kleine Übungen für den Alltag",function(){wzBlatt("🧰 Werkzeuge: Aspekte",C.wza,"#4f9a45")});
   uw.style.setProperty("--rc","#4f9a45");ub.style.background="#4f9a45";uw.appendChild(ub);uw.appendChild(ug);P.appendChild(uw)};
