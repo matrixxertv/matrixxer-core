@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const { execFileSync } = require('ch
       await p.route('http://x.test/**', r => { const q = r.request(); if ('POST' === q.method()) { posts++; const m = /name="mxfn_k"\r\n\r\n(\w+)/.exec(q.postData() || ''); const k = m ? m[1] : ''; return r.fulfill({ contentType: 'application/json', body: JSON.stringify(karten[k] ? { success: true, data: { html: karten[k] } } : { success: false }) }); } return r.fulfill({ contentType: 'text/html', body: html }); });
       await p.goto('http://x.test/community/?ansicht=bereich'); await p.waitForTimeout(300);
       const offen = () => p.evaluate(() => { const o = document.querySelector('.mxfn-ov'); if (!o || 'none' === getComputedStyle(o).display) return ''; const x = document.querySelector('.mxfn-k.on'); return x ? x.getAttribute('data-k') : ''; });
-      if ((await offen()) !== (breit ? 'tag' : '')) f.push(n + ': beim Öffnen ' + (breit ? 'muss rechts die erste Karte stehen' : 'darf keine Karte offen sein'));
+      if ((await offen()) !== (breit ? 'bereiche' : '')) f.push(n + ': beim Öffnen ' + (breit ? 'muss rechts die erste Karte stehen' : 'darf keine Karte offen sein'));
       if (posts !== (breit ? 1 : 0)) f.push(n + ': beim Öffnen der Seite darf nur die sichtbare Karte geladen werden');
       for (const k of Object.keys(karten)) {
         await p.click('.mxfn-k[data-k="' + k + '"]'); await p.waitForTimeout(200); if ((await offen()) !== k) f.push(n + ': Karte ' + k + ' öffnet nicht');
@@ -23,9 +23,8 @@ const { chromium } = require('playwright'); const { execFileSync } = require('ch
         if (process.env.BILDER) await p.screenshot({ path: path.join(process.env.BILDER, konto + (breit ? '-desktop-' : '-handy-') + k + '.png') });
         if (!breit) { await p.click('.mxfn-x'); await p.waitForTimeout(80); if ((await offen()) !== '') f.push(n + ': Karte ' + k + ' schließt nicht'); }
       }
-      // Reiter in Mein Tag & Serie
-      await p.click('.mxfn-k[data-k="tag"]'); await p.waitForTimeout(150); await p.click('.mxfn-tabs button[data-t="alle"]');
-      if (!(await p.evaluate(() => { const a = document.querySelector('.mxfn-tp[data-t="alle"]'), h = document.querySelector('.mxfn-tp[data-t="heute"]'); return a && !a.hidden && h.hidden; }))) f.push(n + ': Reiter Insgesamt wechselt nicht');
+      // Meine Bereiche: ein Bereich in der Liste öffnet seine Karte
+      if ('voll' === konto) { await p.click('.mxfn-k[data-k="bereiche"]'); await p.waitForTimeout(150); await p.click('.mxfn-br[data-geh="nacht"]'); await p.waitForTimeout(200); if ((await offen()) !== 'nacht') f.push(n + ': Tipp auf Nachtlabor in Meine Bereiche öffnet die Karte nicht'); }
       if (posts > Object.keys(karten).length) f.push(n + ': eine schon geladene Karte wurde noch einmal geladen');
       await p.close();
     }
