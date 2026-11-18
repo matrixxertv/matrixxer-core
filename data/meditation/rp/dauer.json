@@ -10,5 +10,173 @@
    "sek": 180.0,
    "rede": 71.0
   }
+ },
+ "praesenz": {
+  "k": {
+   "datei": "praesenz-k-fca4aca7.mp3",
+   "sek": 60.4,
+   "rede": 40.3
+  },
+  "l": {
+   "datei": "praesenz-l-fca4aca7.mp3",
+   "sek": 120.0,
+   "rede": 40.3
+  }
+ },
+ "sinne": {
+  "k": {
+   "datei": "sinne-k-90b8d420.mp3",
+   "sek": 180.0,
+   "rede": 63.8
+  },
+  "l": {
+   "datei": "sinne-l-90b8d420.mp3",
+   "sek": 300.0,
+   "rede": 63.8
+  }
+ },
+ "mantra": {
+  "k": {
+   "datei": "mantra-k-082184f8.mp3",
+   "sek": 60.0,
+   "rede": 34.1
+  },
+  "l": {
+   "datei": "mantra-l-082184f8.mp3",
+   "sek": 180.0,
+   "rede": 53.1
+  }
+ },
+ "seufzen": {
+  "k": {
+   "datei": "seufzen-k-c2fabb1f.mp3",
+   "sek": 60.4,
+   "rede": 39.8
+  },
+  "l": {
+   "datei": "seufzen-l-c2fabb1f.mp3",
+   "sek": 120.0,
+   "rede": 55.3
+  }
+ },
+ "wahl": {
+  "k": {
+   "datei": "wahl-k-d90027c8.mp3",
+   "sek": 60.2,
+   "rede": 35.5
+  },
+  "l": {
+   "datei": "wahl-l-d90027c8.mp3",
+   "sek": 120.0,
+   "rede": 35.5
+  }
+ },
+ "anker": {
+  "k": {
+   "datei": "anker-k-a7d9fd92.mp3",
+   "sek": 120.0,
+   "rede": 52.3
+  },
+  "l": {
+   "datei": "anker-l-a7d9fd92.mp3",
+   "sek": 240.0,
+   "rede": 52.3
+  }
+ },
+ "sicherort": {
+  "k": {
+   "datei": "sicherort-k-84f13b2d.mp3",
+   "sek": 240.0,
+   "rede": 90.9
+  },
+  "l": {
+   "datei": "sicherort-l-84f13b2d.mp3",
+   "sek": 420.0,
+   "rede": 90.9
+  }
+ },
+ "abschluss": {
+  "k": {
+   "datei": "abschluss-k-d480b259.mp3",
+   "sek": 120.0,
+   "rede": 46.4
+  },
+  "l": {
+   "datei": "abschluss-l-d480b259.mp3",
+   "sek": 240.0,
+   "rede": 46.4
+  }
+ },
+ "voo": {
+  "k": {
+   "datei": "voo-k-6083beb1.mp3",
+   "sek": 180.0,
+   "rede": 60.5
+  },
+  "l": {
+   "datei": "voo-l-6083beb1.mp3",
+   "sek": 300.0,
+   "rede": 82.4
+  }
+ },
+ "erden": {
+  "k": {
+   "datei": "erden-k-25a970c9.mp3",
+   "sek": 240.0,
+   "rede": 82.8
+  },
+  "l": {
+   "datei": "erden-l-25a970c9.mp3",
+   "sek": 420.0,
+   "rede": 82.8
+  }
+ },
+ "beobachter": {
+  "k": {
+   "datei": "beobachter-k-96311c3a.mp3",
+   "sek": 180.0,
+   "rede": 60.9
+  },
+  "l": {
+   "datei": "beobachter-l-96311c3a.mp3",
+   "sek": 300.0,
+   "rede": 60.9
+  }
+ },
+ "weite": {
+  "k": {
+   "datei": "weite-k-218b7643.mp3",
+   "sek": 120.0,
+   "rede": 40.9
+  },
+  "l": {
+   "datei": "weite-l-218b7643.mp3",
+   "sek": 240.0,
+   "rede": 40.9
+  }
+ },
+ "herz": {
+  "k": {
+   "datei": "herz-k-51c35a5f.mp3",
+   "sek": 120.0,
+   "rede": 44.0
+  },
+  "l": {
+   "datei": "herz-l-51c35a5f.mp3",
+   "sek": 240.0,
+   "rede": 44.0
+  }
+ },
+ "schlaf": {
+  "k": {
+   "datei": "schlaf-k-72edbc61.mp3",
+   "sek": 180.0,
+   "rede": 61.2
+  },
+  "l": {
+   "datei": "schlaf-l-72edbc61.mp3",
+   "sek": 360.0,
+   "rede": 61.2
+  }
  }
 }
