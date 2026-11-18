@@ -247,7 +247,9 @@ function mxmr_save_aspekt( $uid ) {
 	$w = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['w'] ?? '' ) ) ), 0, 200 ); if ( '' === $w ) { return 'Bitte tippe einen Aspekt an oder schreib einen auf.'; }
 	update_user_meta( $uid, 'mxbo_j', array( 'w' => $w, 'ts' => time() ) );
 	$sj = array_values( array_filter( mxbo_starts( $uid ), function ( $x ) { return mxbo_tag( (int) ( $x['ts'] ?? 0 ) ) !== mxbo_tag( time() ); } ) ); $sj[] = array( 'w' => $w, 'ts' => time() );
-	update_user_meta( $uid, 'mxbo_js', array_slice( $sj, -400 ) ); return '';
+	update_user_meta( $uid, 'mxbo_js', array_slice( $sj, -400 ) );
+	if ( function_exists( 'mxbo_oa_auto' ) ) { $GLOBALS['mxmr_ob'] = mxbo_oa_auto( $uid, $w ); }
+	return '';
 }
 function mxmr_save_intention( $uid ) {
 	if ( ! function_exists( 'mxtr_vtypen' ) || ! function_exists( 'mxtr_t' ) || ! function_exists( 'mxtr_vorsatz_abend' ) || ( function_exists( 'mxco_stand' ) && ! mxco_stand( $uid ) ) ) { return 'Die Intention lässt sich gerade nicht eintragen.'; }
@@ -276,7 +278,7 @@ add_action( 'wp_ajax_mxmr', function () {
 	else { wp_send_json_error(); }
 	if ( '' !== (string) $f ) { wp_send_json_error( (string) $f ); }
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
-	wp_send_json_success( array( 'stand' => mxmr_stand( $uid ), 'ok' => mxmr_ok_ids( $uid ) ) );
+	wp_send_json_success( array( 'stand' => mxmr_stand( $uid ), 'ok' => mxmr_ok_ids( $uid ), 'ob' => (string) ( $GLOBALS['mxmr_ob'] ?? '' ) ) );
 } );
 
 // ---------------------------------------------------------------------------
@@ -327,7 +329,8 @@ html.mxmr-lock,html.mxmr-lock body{overflow:hidden!important}
 .mxmr-sub{margin:0 0 14px;font-size:14.5px;color:var(--mu)}.mxmr-lb{margin:18px 0 8px;font-size:13.5px;font-weight:800;color:var(--mu)}
 .mxmr-pill{margin:0 0 12px;padding:9px 12px;border-radius:12px;background:var(--ka);border:1px solid var(--li);font-size:14px;color:var(--fg)}
 .mxmr-sh .mxmr-ta{display:block;width:100%;max-width:none;min-height:150px;margin:0;padding:14px;border:2px solid var(--li);border-radius:16px;background:var(--ka);color:var(--fg);font:inherit;font-size:17px;line-height:1.45;resize:vertical;box-shadow:none}
-.mxmr-sh .mxmr-ta:focus,.mxmr-sh .mxmr-in:focus{outline:0;border-color:var(--ak)}.mxmr-sh .mxmr-ta::placeholder{color:var(--mu);opacity:.8}.mxmr-sh .mxmr-ta2{min-height:74px}
+.mxmr-sh .mxmr-ta:focus,.mxmr-sh .mxmr-sel{display:block;width:100%;min-height:46px;margin:0 0 8px;padding:0 12px;border:2px solid var(--li);border-radius:12px;background:#fff;color:#14112b;font:inherit;font-size:16px}
+.mxmr-sh .mxmr-in:focus{outline:0;border-color:var(--ak)}.mxmr-sh .mxmr-ta::placeholder{color:var(--mu);opacity:.8}.mxmr-sh .mxmr-ta2{min-height:74px}
 .mxmr-ch{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .mxmr-sh .mxmr-chip{min-height:42px;padding:0 14px;border-radius:999px;border:2px solid var(--li);background:var(--ka);color:var(--fg);font-size:14.5px;font-weight:700;cursor:pointer}
 .mxmr-sh .mxmr-chip.on,.mxmr-sh .mxmr-opt.on{background:#7c4dff;border-color:#7c4dff;color:#fff}.mxmr-sh .mxmr-mehr{border-style:dashed;color:var(--mu)}
@@ -388,9 +391,9 @@ function mxmr_js() {
  var post=function(p,cb){var f=new FormData(),k;f.append("action","mxmr");f.append("n",C.n);
   for(k in p){if(!p.hasOwnProperty(k))continue;if(Object.prototype.toString.call(p[k])==="[object Array]"){for(var i=0;i<p[k].length;i++)f.append(k+"[]",p[k][i])}else f.append(k,p[k])}
   fetch(C.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){
-   if(j&&j.success&&j.data){S=j.data.stand||S;banner();punkte();sync(j.data.ok);cb("")}else cb((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt. Bitte noch einmal tippen.")
+   if(j&&j.success&&j.data){S=j.data.stand||S;banner();punkte();sync(j.data.ok);cb("",j.data)}else cb((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt. Bitte noch einmal tippen.")
   }).catch(function(){cb("Keine Verbindung. Bitte versuch es gleich noch einmal.")})};
- var sav=function(p,cb){post(p,function(er){if(er)toast(er,1);else toast("✓ Gespeichert");if(cb)cb(er)})};
+ var sav=function(p,cb){post(p,function(er,d){if(er)toast(er,1);else toast("✓ Gespeichert");if(cb)cb(er,d)})};
  var leer=function(cb){if(cur&&cur.flush)cur.flush(cb);else cb("")};
  var zu=function(){if(!SH)return;if(SH.parentNode)SH.parentNode.removeChild(SH);SH=null;cur=null;document.documentElement.classList.remove("mxmr-lock")};
  var erst=function(){for(var i=0;i<ST.length;i++){if(!da(ST[i]))return i}return ST.length};
@@ -449,13 +452,13 @@ function mxmr_js() {
   return {flush:function(cb){if(tm){jetzt(cb)}else cb("")}}};
 
  BAU.aspekt=function(bd){var s=S.aspekt||{},w=s.w||"",A=C.asp||{},top=A.top||[],g=el("div","mxmr-g4"),al=el("div","mxmr-alle"),wl=el("p","mxmr-wahl","");
-  var zeigw=function(){wl.textContent="Heute am Steuer: "+w;wl.hidden=!w;alle(bd,"[data-a]",function(b){b.classList.toggle("on",b.getAttribute("data-a")===w)})};
-  var setz=function(x,cb){w=x;zeigw();sav({s:"aspekt",w:x},cb)};
+  var ob="",zeigw=function(){wl.textContent="Heute am Steuer: "+w+(ob&&ob!==w?" → "+ob:"");wl.hidden=!w;alle(bd,"[data-a]",function(b){b.classList.toggle("on",b.getAttribute("data-a")===w)})};
+  var setz=function(x,cb){w=x;ob="";zeigw();sav({s:"aspekt",w:x},function(er,d){if(!er&&d&&d.ob&&d.ob!==x){ob=d.ob;zeigw()}if(cb)cb(er)})};
   bd.appendChild(el("h2","mxmr-q","Wer ist gerade am Steuer?"));bd.appendChild(el("p","mxmr-sub","Dein Start-Aspekt für heute. Ein Tipp genügt."));bd.appendChild(wl);
   top.forEach(function(x){var b=btn("mxmr-ak","");b.setAttribute("data-a",x);b.appendChild(el("i","",ikon(x)));b.appendChild(el("span","",kurz(x)));b.onclick=function(){setz(x)};g.appendChild(b)});
   var ab=btn("mxmr-ak mxmr-akm","");ab.appendChild(el("i","","⋯"));ab.appendChild(el("span","","Alle"));al.hidden=true;
   ab.onclick=function(){al.hidden=!al.hidden;ab.classList.toggle("auf",!al.hidden);if(!al.hidden)setTimeout(function(){try{al.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}},40)};g.appendChild(ab);bd.appendChild(g);
-  var ch=el("div","mxmr-ch");(A.rest||[]).forEach(function(x){var b=btn("mxmr-chip",x);b.setAttribute("data-a",x);b.onclick=function(){setz(x)};ch.appendChild(b)});al.appendChild(ch);
+  var sl=el("select","mxmr-sel"),s0=document.createElement("option");s0.value="";s0.textContent="Weitere Aspekte …";sl.appendChild(s0);(C.rest||[]).forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=x;sl.appendChild(o)});sl.onchange=function(){if(sl.value)setz(sl.value)};al.appendChild(sl);
   var ez=el("div","mxmr-ez"),inp=el("input","mxmr-in"),ok=btn("mxmr-ok","Übernehmen");inp.type="text";inp.maxLength=60;inp.placeholder="Eigener Aspekt";
   ok.onclick=function(){var x=inp.value.trim();if(!x){inp.focus();return}ok.disabled=true;setz(x,function(er){ok.disabled=false;if(!er)inp.value=""})};
   ez.appendChild(inp);ez.appendChild(ok);al.appendChild(ez);bd.appendChild(al);zeigw();return null};
