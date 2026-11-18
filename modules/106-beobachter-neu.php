@@ -1070,12 +1070,12 @@ function mxbn_js() {
    if(t[0]==="trigger"&&!C.trigok)return;
    var b=btn("mxbn-stk bg-"+t[0]+(sel===t[0]?" on":""),"");b.style.setProperty("--tc",t[4]);b.appendChild(el("span","mxbn-pi"));b.appendChild(el("i","",t[1]));b.appendChild(el("b","",t[2]));b.appendChild(el("small","",t[3]));
    b.onclick=function(){sel=t[0];zeichne()};reihe.appendChild(b)});
-  var vb=tagesBalken();if(vb)P.appendChild(vb);
+  var vb=tagesBalken();if(vb)LK.appendChild(vb);
   if(wd)RK.appendChild(reihe);else LK.appendChild(reihe);
   var sq=el("div","mxbn-sq"),sqs=el("select","mxbn-sel"),sq0=document.createElement("option"),hat0=!!(J.start||e.length);var sqh=el("div","mxbn-sqh");sqh.appendChild(el("b","","⚡ Schnelleintrag"));sqh.appendChild(el("small","","Ein Tipp zählt einen Wechsel."));sq.appendChild(sqh);sq0.value="";sq0.textContent=am?"⚡ Wer ist jetzt da? Aspekt wählen …":"⚡ Wer ist heute am Steuer? Aspekt wählen …";sqs.appendChild(sq0);
   (C.top||[]).concat(["Beobachter (Oberaspekt)"],C.rest||[]).forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=ikon(x)+" "+nm(x);sqs.appendChild(o)});
   sqs.onchange=function(){var x=sqs.value;if(!x)return;if(am&&am.w===x){toast(kurz(x)+" ist schon am Steuer.",1);sqs.value="";return}sav({o:hat0?"a":"start",w:x},function(er){if(er){sqs.value="";return}toast("✓ "+nm(x)+" gezählt");zeichne()},hat0)};
-  if(vb){sqs.classList.add("mxbn-vsel");vb.appendChild(sqs)}else{sq.appendChild(sqs);(wd?RK:LK).appendChild(sq)}P.appendChild(LK);P.appendChild(RK);
+  if(vb){sqs.classList.add("mxbn-vsel");vb.appendChild(sqs)}else{sq.appendChild(sqs);LK.appendChild(sq)}P.appendChild(LK);P.appendChild(RK);
   if(!sel){if(SSH){var s0=SSH;SSH=null;s0.stumm=1;s0.zu()}slUeb();return}
   var cd=el("div","mxbn-scard"),farbe0={steuer:"#e8590c",trigger:"#d6336c",gs:"#0e9aa7",rad:"#b8860b"};cd.style.setProperty("--tc",farbe0[sel]||"#7c4dff");if(sel==="steuer")cd.classList.add("st");
   var titel={steuer:"Wer ist gerade am Steuer?",trigger:"Trigger festhalten",gs:"Glaubenssätze erkennen",rad:"Mein Rad der Aspekte"};
