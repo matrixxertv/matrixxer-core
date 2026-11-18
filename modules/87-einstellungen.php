@@ -8,7 +8,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-function mxse_url( $a = array() ) { return mxco_url( array( 'ansicht' => 'einstellungen' ) + $a ); }
+function mxse_url( $a = array() ) { if ( isset( $a['s'] ) ) { $a['sb'] = $a['s']; } unset( $a['s'] ); /* 's' ist in WordPress die Suche, darum heißt der Parameter 'sb' */ return mxco_url( array( 'ansicht' => 'einstellungen' ) + $a ); }
 
 // Kachel bei den anderen (vor Admin)
 add_filter( 'mxco_tabs', function ( $t ) {
@@ -502,7 +502,7 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 }
 
 function mxse_html( $uid ) {
-	list( $auf, $s ) = mxse_alias( isset( $_GET['k'] ) ? sanitize_key( wp_unslash( $_GET['k'] ) ) : '', isset( $_GET['s'] ) ? sanitize_key( wp_unslash( $_GET['s'] ) ) : '' );
+	list( $auf, $s ) = mxse_alias( isset( $_GET['k'] ) ? sanitize_key( wp_unslash( $_GET['k'] ) ) : '', isset( $_GET['sb'] ) ? sanitize_key( wp_unslash( $_GET['sb'] ) ) : '' );
 	$b = mxse_bereiche( $uid, $auf, $s ); $F = mxse_farben(); $gs = ''; $ps = '';
 	foreach ( $b as $bk => $x ) {
 		$f = $F[ $bk ]; $n = count( $x[2] ); $ks = '';

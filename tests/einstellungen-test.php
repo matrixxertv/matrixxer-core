@@ -70,7 +70,7 @@ function mxen_wsatz( $a = false ) { $w = get_user_meta( 1, 'mxen_wsatz', true );
 function mxap_ok() { return 'admin' === $GLOBALS['ROLLE']; } function mxap_url() { return '/admin'; } function mxap_html( $u ) { return '<div class="mxk-card"><h3>Admin</h3><label><input type="checkbox"> Freigabe</label></div>'; }
 require $d . 'modules/87-einstellungen.php';
 
-$seite = function ( $rolle, $get = array() ) { $GLOBALS['ROLLE'] = $rolle; $_GET = $get; return mxse_html( 1 ); };
+$seite = function ( $rolle, $get = array() ) { $GLOBALS['ROLLE'] = $rolle; if ( isset( $get['s'] ) ) { $get['sb'] = $get['s']; unset( $get['s'] ); } $_GET = $get; return mxse_html( 1 ); };
 $kacheln = function ( $h ) { preg_match_all( '#class="mxse-k[^"]*"(?: href="[^"]*"| data-k="([a-z]+)")#', $h, $m ); return $m[0]; };
 
 // 1) Mitglied nur im BaseCamp: zwei Bereiche, kein Mentor Portal, kein Admin
