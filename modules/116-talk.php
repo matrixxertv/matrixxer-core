@@ -2,6 +2,7 @@
 /**
  * Matrixxer Core: Talk & Austausch als eine Ansicht (Präfix mxtk_).
  * Eine Liste für alles (Austausch und geteilte Einträge aus den 52 Wochen), Themen als Auswahl mit Anzahl,
+ * nach Monaten gegliedert (neuester Monat offen, je Monat zuerst 6 Beiträge, dann "Mehr anzeigen"),
  * der Beitrag öffnet als Karte (am Computer rechts neben der Liste, am Handy anstelle der Liste).
  * Schreiben, Antworten, Liken, Bearbeiten, Löschen und Melden laufen ohne Neuladen der Seite.
  * Die Daten bleiben, wo sie sind: Tabellen aus modules/83-austausch.php und modules/39-community.php.
@@ -10,7 +11,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function mxtk_symbol( $k ) {
-	$ic = array( '' => '📚', 'klartraum' => '🌙', 'astral' => '✨', 'meditation' => '🧘', 'traum' => '💭', 'frage' => '❓', 'erfolg' => '🏆', 'aspekt' => '🎭', 'erlebt' => '🌌', 'sonst' => '💬', 'woche52' => '📅' );
+	$ic = array( '' => '📚', 'traum' => '🌙', 'frage' => '❓', 'erfolg' => '🏆', 'aspekt' => '🎭', 'erlebt' => '🌌', 'sonst' => '💬', 'woche52' => '📅' );
 	return $ic[ $k ] ?? '💬';
 }
 function mxtk_hat_a() { return function_exists( 'mxax_t' ) && get_option( 'mxax_db' ) === '2'; }
@@ -41,10 +42,10 @@ function mxtk_grenze( $uid, $key, $sub ) {
 }
 function mxtk_merke( $uid, $key ) {
 	$s = mxtk_gesehen( $uid ); unset( $s[ $key ] ); $s[ $key ] = current_time( 'mysql' );
-	update_user_meta( $uid, 'mxfd_s', array_slice( $s, -400, 400, true ) );
+	update_user_meta( $uid, 'mxfd_s', array_slice( $s, -400, 400, true ) ); unset( $GLOBALS['mxtk_neu_c'] );
 }
 function mxtk_alles_gelesen( $uid ) {
-	$jetzt = current_time( 'mysql' );
+	$jetzt = current_time( 'mysql' ); unset( $GLOBALS['mxtk_neu_c'] );
 	if ( function_exists( 'mxlk_seen' ) ) {
 		$sa = mxlk_seen( 'a' ); foreach ( array_keys( mxax_themen() ) as $t ) { $sa[ $t ] = $jetzt; }
 		global $wpdb; if ( mxtk_hat_a() ) { foreach ( (array) $wpdb->get_col( 'SELECT DISTINCT thema FROM ' . mxax_t( 'post' ) ) as $t ) { $sa[ (string) $t ] = $jetzt; } }
@@ -52,28 +53,32 @@ function mxtk_alles_gelesen( $uid ) {
 		$sw = mxlk_seen( 'w' ); for ( $w = 1; $w <= 60; $w++ ) { $sw[ $w ] = $jetzt; } update_user_meta( $uid, 'mxlk_sw', $sw );
 	} else { update_user_meta( $uid, 'mxlk_base', $jetzt ); }
 }
-function mxtk_neu_w52( $uid ) {
-	global $wpdb; $n = 0; $te = mxco_t( 'eintrag' ); $ta = mxco_t( 'antwort' );
-	$b = function_exists( 'mxlk_basis' ) ? mxlk_basis( $uid ) : '0000-00-00 00:00:00';
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, woche, datum FROM $te WHERE geteilt=1 AND user_id<>%d AND datum>%s", $uid, $b ) ) as $r ) {
-		if ( (string) $r->datum > mxtk_grenze( $uid, 'w' . (int) $r->id, (int) $r->woche ) ) { $n++; }
+// Alles Neue von anderen in einem Durchgang: Schlüssel => array( 'f' => Thema, 'm' => Monat des Beitrags, 'n' => Anzahl )
+function mxtk_neu_alle( $uid ) {
+	if ( isset( $GLOBALS['mxtk_neu_c'][ $uid ] ) ) { return $GLOBALS['mxtk_neu_c'][ $uid ]; }
+	global $wpdb; $o = array(); $themen = mxax_themen(); $b = function_exists( 'mxlk_basis' ) ? mxlk_basis( $uid ) : '0000-00-00 00:00:00';
+	$zu = function ( $key, $sub, $f, $pd, $datum ) use ( &$o, $uid ) {
+		if ( (string) $datum <= mxtk_grenze( $uid, $key, $sub ) ) { return; }
+		if ( ! isset( $o[ $key ] ) ) { $o[ $key ] = array( 'f' => $f, 'm' => substr( (string) $pd, 0, 7 ), 'n' => 0 ); } $o[ $key ]['n']++;
+	};
+	if ( mxtk_hat_a() ) {
+		$tp = mxax_t( 'post' ); $tn = mxax_t( 'antw' );
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, thema, datum FROM $tp WHERE geloescht IS NULL AND user_id<>%d AND datum>%s", $uid, $b ) ) as $r ) { $zu( 'a' . (int) $r->id, (string) $r->thema, isset( $themen[ $r->thema ] ) ? $r->thema : 'sonst', $r->datum, $r->datum ); }
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT p.id AS pid, p.thema AS thema, p.datum AS pd, a.datum AS datum FROM $tn a JOIN $tp p ON p.id=a.post_id WHERE a.geloescht IS NULL AND p.geloescht IS NULL AND a.user_id<>%d AND a.datum>%s", $uid, $b ) ) as $r ) { $zu( 'a' . (int) $r->pid, (string) $r->thema, isset( $themen[ $r->thema ] ) ? $r->thema : 'sonst', $r->pd, $r->datum ); }
 	}
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT e.id AS eid, e.woche AS woche, a.datum AS datum FROM $ta a JOIN $te e ON e.id=a.eintrag_id WHERE e.geteilt=1 AND a.user_id<>%d AND a.datum>%s", $uid, $b ) ) as $r ) {
-		if ( (string) $r->datum > mxtk_grenze( $uid, 'w' . (int) $r->eid, (int) $r->woche ) ) { $n++; }
-	}
-	return $n;
+	$te = mxco_t( 'eintrag' ); $ta = mxco_t( 'antwort' );
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, woche, datum FROM $te WHERE geteilt=1 AND user_id<>%d AND datum>%s", $uid, $b ) ) as $r ) { $zu( 'w' . (int) $r->id, (int) $r->woche, 'woche52', $r->datum, $r->datum ); }
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT e.id AS eid, e.woche AS woche, e.datum AS pd, a.datum AS datum FROM $ta a JOIN $te e ON e.id=a.eintrag_id WHERE e.geteilt=1 AND a.user_id<>%d AND a.datum>%s", $uid, $b ) ) as $r ) { $zu( 'w' . (int) $r->eid, (int) $r->woche, 'woche52', $r->pd, $r->datum ); }
+	$GLOBALS['mxtk_neu_c'][ $uid ] = $o; return $o;
 }
 // Je Auswahl: array( Anzahl Beiträge, davon neu ). Schlüssel: '' = alle, Themen, 'woche52'.
 function mxtk_zahlen( $uid ) {
 	global $wpdb; $themen = mxax_themen(); $z = array( '' => array( 0, 0 ) );
 	foreach ( $themen as $k => $n ) { $z[ $k ] = array( 0, 0 ); }
 	$z['woche52'] = array( 0, 0 );
-	if ( mxtk_hat_a() ) {
-		foreach ( (array) $wpdb->get_results( 'SELECT thema, COUNT(*) AS n FROM ' . mxax_t( 'post' ) . ' WHERE geloescht IS NULL GROUP BY thema' ) as $r ) { $k = isset( $themen[ $r->thema ] ) ? $r->thema : 'sonst'; $z[ $k ][0] += (int) $r->n; }
-		if ( function_exists( 'mxlk_neu_themen' ) ) { foreach ( mxlk_neu_themen( $uid ) as $t => $n ) { $k = isset( $themen[ $t ] ) ? $t : 'sonst'; $z[ $k ][1] += (int) $n; } }
-	}
+	if ( mxtk_hat_a() ) { foreach ( (array) $wpdb->get_results( 'SELECT thema, COUNT(*) AS n FROM ' . mxax_t( 'post' ) . ' WHERE geloescht IS NULL GROUP BY thema' ) as $r ) { $k = isset( $themen[ $r->thema ] ) ? $r->thema : 'sonst'; $z[ $k ][0] += (int) $r->n; } }
 	$z['woche52'][0] = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . mxco_t( 'eintrag' ) . ' WHERE geteilt=1' );
-	$z['woche52'][1] = mxtk_neu_w52( $uid );
+	foreach ( mxtk_neu_alle( $uid ) as $x ) { if ( isset( $z[ $x['f'] ] ) ) { $z[ $x['f'] ][1] += $x['n']; } }
 	foreach ( $z as $k => $v ) { if ( '' !== $k ) { $z[''][0] += $v[0]; $z[''][1] += $v[1]; } }
 	return $z;
 }
@@ -107,22 +112,61 @@ function mxtk_fuellen( $uid, $items ) {
 	}
 	return $items;
 }
-function mxtk_liste( $uid, $f, $seite ) {
-	global $wpdb; $per = 15; $seite = max( 1, min( 40, (int) $seite ) ); $lim = $per * $seite + 1; $items = array();
+// Welche Austausch-Beiträge gehören zur Auswahl? array( SQL-Bedingung, Werte )
+function mxtk_wo( $f ) {
+	$wo = 'p.geloescht IS NULL'; $arg = array();
+	if ( 'sonst' === $f ) { $and = array_diff( array_keys( mxax_themen() ), array( 'sonst' ) ); $wo .= " AND p.thema NOT IN ('" . implode( "','", array_map( 'sanitize_key', $and ) ) . "')"; }
+	elseif ( '' !== $f ) { $wo .= ' AND p.thema=%s'; $arg[] = $f; }
+	return array( $wo, $arg );
+}
+// Monate der Auswahl, neueste zuerst: 'JJJJ-MM' => array( Anzahl Beiträge, davon neu )
+function mxtk_monate( $uid, $f ) {
+	global $wpdb; $m = array();
+	if ( '' === $f || 'woche52' === $f ) { foreach ( (array) $wpdb->get_results( 'SELECT SUBSTR(datum,1,7) AS m, COUNT(*) AS n FROM ' . mxco_t( 'eintrag' ) . ' WHERE geteilt=1 GROUP BY SUBSTR(datum,1,7)' ) as $r ) { $m[ $r->m ] = array( (int) $r->n, 0 ); } }
+	if ( 'woche52' !== $f && mxtk_hat_a() ) {
+		list( $wo, $arg ) = mxtk_wo( $f ); $q = 'SELECT SUBSTR(p.datum,1,7) AS m, COUNT(*) AS n FROM ' . mxax_t( 'post' ) . " p WHERE $wo GROUP BY SUBSTR(p.datum,1,7)";
+		foreach ( (array) $wpdb->get_results( $arg ? $wpdb->prepare( $q, $arg ) : $q ) as $r ) { if ( ! isset( $m[ $r->m ] ) ) { $m[ $r->m ] = array( 0, 0 ); } $m[ $r->m ][0] += (int) $r->n; }
+	}
+	foreach ( mxtk_neu_alle( $uid ) as $x ) { if ( ( '' === $f || $x['f'] === $f ) && isset( $m[ $x['m'] ] ) ) { $m[ $x['m'] ][1] += $x['n']; } }
+	krsort( $m ); return $m;
+}
+function mxtk_pro_seite() { return 6; }
+// Beiträge eines Monats (zuletzt Aktives zuerst)
+function mxtk_monat_items( $uid, $f, $mon, $seite ) {
+	global $wpdb; $items = array(); if ( ! preg_match( '/^[0-9]{4}-[0-9]{2}$/', (string) $mon ) ) { return $items; }
+	$lim = mxtk_pro_seite() * max( 1, min( 60, (int) $seite ) ); $von = $mon . '-01 00:00:00'; $bis = gmdate( 'Y-m', strtotime( $mon . '-01 +1 month' ) ) . '-01 00:00:00';
 	if ( '' === $f || 'woche52' === $f ) {
 		$te = mxco_t( 'eintrag' ); $ta = mxco_t( 'antwort' );
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT e.id, e.user_id, e.woche, e.text, e.datum, COALESCE((SELECT MAX(a.datum) FROM $ta a WHERE a.eintrag_id=e.id), e.datum) AS akt FROM $te e WHERE e.geteilt=1 ORDER BY akt DESC, e.id DESC LIMIT %d", $lim ) ) as $e ) { $items[] = mxtk_roh_w( $e ); }
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT e.id, e.user_id, e.woche, e.text, e.datum, COALESCE((SELECT MAX(a.datum) FROM $ta a WHERE a.eintrag_id=e.id), e.datum) AS akt FROM $te e WHERE e.geteilt=1 AND e.datum>=%s AND e.datum<%s ORDER BY akt DESC, e.id DESC LIMIT %d", $von, $bis, $lim ) ) as $e ) { $items[] = mxtk_roh_w( $e ); }
 	}
 	if ( 'woche52' !== $f && mxtk_hat_a() ) {
-		$tp = mxax_t( 'post' ); $tn = mxax_t( 'antw' ); $wo = 'p.geloescht IS NULL'; $arg = array();
-		if ( 'sonst' === $f ) { $and = array_diff( array_keys( mxax_themen() ), array( 'sonst' ) ); $wo .= " AND p.thema NOT IN ('" . implode( "','", array_map( 'sanitize_key', $and ) ) . "')"; }
-		elseif ( '' !== $f ) { $wo .= ' AND p.thema=%s'; $arg[] = $f; }
-		$arg[] = $lim;
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT p.id, p.user_id, p.thema, p.text, p.datum, p.gemeldet, p.bearbeitet, COALESCE((SELECT MAX(a.datum) FROM $tn a WHERE a.geloescht IS NULL AND a.post_id=p.id), p.datum) AS akt FROM $tp p WHERE $wo ORDER BY akt DESC, p.id DESC LIMIT %d", $arg ) ) as $e ) { $items[] = mxtk_roh_a( $e ); }
+		$tp = mxax_t( 'post' ); $tn = mxax_t( 'antw' ); list( $wo, $arg ) = mxtk_wo( $f ); $arg[] = $von; $arg[] = $bis; $arg[] = $lim;
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT p.id, p.user_id, p.thema, p.text, p.datum, p.gemeldet, p.bearbeitet, COALESCE((SELECT MAX(a.datum) FROM $tn a WHERE a.geloescht IS NULL AND a.post_id=p.id), p.datum) AS akt FROM $tp p WHERE $wo AND p.datum>=%s AND p.datum<%s ORDER BY akt DESC, p.id DESC LIMIT %d", $arg ) ) as $e ) { $items[] = mxtk_roh_a( $e ); }
 	}
 	usort( $items, function ( $a, $b ) { $c = strcmp( $b['akt'], $a['akt'] ); return $c ? $c : strcmp( $b['key'], $a['key'] ); } );
-	$mehr = count( $items ) > $per * $seite; $items = array_slice( $items, 0, $per * $seite );
-	return array( mxtk_fuellen( $uid, $items ), $mehr );
+	return mxtk_fuellen( $uid, array_slice( $items, 0, $lim ) );
+}
+// Die Liste: je Monat eine Zeile mit Anzahl, offene Monate zeigen ihre Beiträge. $auf: 'JJJJ-MM' => Seiten (je 6 Beiträge)
+function mxtk_liste_html( $uid, $f, $auf = array(), $zeig = '' ) {
+	$mon = mxtk_monate( $uid, $f ); if ( ! $mon ) { return '<p class="mxtk-leer">Noch nichts hier. Schreib den ersten Beitrag!</p>'; }
+	$auf = array_intersect_key( (array) $auf, $mon );
+	if ( $zeig && ( $x = mxtk_einer( $uid, $zeig ) ) ) { $zm = substr( $x['datum'], 0, 7 ); if ( isset( $mon[ $zm ] ) && ! isset( $auf[ $zm ] ) ) { $auf[ $zm ] = 1; } }
+	if ( ! $auf ) { $auf = array( (string) array_key_first( $mon ) => 1 ); }
+	$h = '';
+	foreach ( $mon as $m => $z ) {
+		$m = (string) $m; $offen = isset( $auf[ $m ] ); $s = $offen ? max( 1, (int) $auf[ $m ] ) : 0;
+		$h .= '<div class="mxtk-mo' . ( $offen ? ' auf' : '' ) . '" data-m="' . esc_attr( $m ) . '" data-s="' . (int) $s . '"><button type="button" class="mxtk-mh" data-akt="monat" aria-expanded="' . ( $offen ? 'true' : 'false' ) . '"><span class="mxtk-mn2">' . esc_html( date_i18n( 'F Y', strtotime( $m . '-01' ) ) ) . '</span>' . ( $z[1] ? '<span class="mxtk-neu">' . (int) $z[1] . ' neu</span>' : '' ) . '<span class="mxtk-oz">' . (int) $z[0] . '</span><span class="mxtk-ddp" aria-hidden="true"></span></button><div class="mxtk-mb">';
+		if ( $offen ) {
+			$items = mxtk_monat_items( $uid, $f, $m, $s ); foreach ( $items as $x ) { $h .= mxtk_karte( $x ); }
+			$rest = $z[0] - count( $items ); if ( $rest > 0 ) { $h .= '<button type="button" class="mxtk-mehr" data-akt="mehr">Mehr anzeigen (' . (int) $rest . ( 1 === $rest ? ' weiterer' : ' weitere' ) . ')</button>'; }
+		}
+		$h .= '</div></div>';
+	}
+	return $h;
+}
+function mxtk_auf_lesen( $t ) {
+	$o = array(); foreach ( explode( ',', (string) $t ) as $x ) { if ( preg_match( '/^([0-9]{4}-[0-9]{2}):([0-9]{1,2})$/', trim( $x ), $m ) ) { $o[ $m[1] ] = max( 1, (int) $m[2] ); } }
+	return array_slice( $o, 0, 24, true );
 }
 function mxtk_einer( $uid, $key ) {
 	global $wpdb; if ( ! preg_match( '/^([aw])([0-9]+)$/', (string) $key, $m ) ) { return null; }
@@ -146,10 +190,6 @@ function mxtk_karte( $x ) {
 		. '<span class="mxtk-c1"><b>' . esc_html( $x['name'] ) . '</b><i>' . esc_html( mxtk_datum( strtotime( $x['datum'] ) ) ) . '</i><em>' . mxtk_symbol( $x['thema'] ) . ' ' . esc_html( $x['label'] ) . '</em></span>'
 		. '<span class="mxtk-c2">' . esc_html( mxtk_kurz( $x['text'], 220 ) ) . '</span>'
 		. '<span class="mxtk-c3"><span>❤ ' . (int) $x['likes'] . '</span><span>💬 ' . (int) $x['n'] . '</span>' . ( $warn ? '<span class="mxtk-warn">⚠ gemeldet</span>' : '' ) . ( $x['neu'] ? '<span class="mxtk-neu">+' . (int) $x['neu'] . ' neu</span>' : '' ) . '</span></button>';
-}
-function mxtk_karten( $items ) {
-	if ( ! $items ) { return '<p class="mxtk-leer">Noch nichts hier. Schreib den ersten Beitrag!</p>'; }
-	$h = ''; foreach ( $items as $x ) { $h .= mxtk_karte( $x ); } return $h;
 }
 function mxtk_like( $typ, $obj, $owner, $uid ) {
 	if ( ! function_exists( 'mxlk_map' ) ) { return ''; }
@@ -248,13 +288,14 @@ function mxtk_css() {
 		. '.mxtk-neu{display:inline-block;flex:none;padding:1px 9px;border-radius:999px;background:#d03a38;color:#fff;font-size:12px;font-weight:800;line-height:1.6;font-style:normal;white-space:nowrap}.mxtk-warn{color:#a65a00;font-weight:800;font-size:12.5px}'
 		. '.mxtk-lz{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}'
 		. $b( '.mxtk-tl' ) . '{width:auto!important;min-height:36px;margin:0!important;padding:5px 14px!important;border:1.5px solid var(--tkm)!important;border-radius:999px!important;background:#fff!important;color:var(--tkd)!important;font:inherit;font-size:13.5px!important;font-weight:800!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important;cursor:pointer}.mxtk-pk{margin-left:auto!important}'
-		. '.mxtk-liste{display:grid;gap:8px}'
+		. '.mxtk-liste{display:grid;gap:8px}.mxtk-mb{display:none;gap:8px;padding:8px 0 4px}.mxtk-mo.auf>.mxtk-mb{display:grid}.mxtk-mo.auf>.mxtk-mh .mxtk-neu{display:none}.mxtk-mn2{flex:1;min-width:0}.mxtk-mo.auf>.mxtk-mh .mxtk-ddp{transform:rotate(-135deg);margin-top:4px}'
+		. $b( '.mxtk-mh' ) . '{display:flex;align-items:center;gap:10px;width:100%!important;max-width:none!important;min-height:46px;margin:0!important;padding:6px 14px!important;border:1.5px solid var(--tk)!important;border-radius:12px!important;background:#fff!important;color:var(--tkd)!important;font:inherit;font-size:15.5px!important;font-weight:800!important;text-align:left;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important;cursor:pointer}.mxtk .mxtk-mo.auf>.mxtk-mh{background:var(--tk)!important;color:#fff!important}.mxtk .mxtk-mo.auf>.mxtk-mh .mxtk-ddp{border-color:#fff}.mxtk .mxtk-mh .mxtk-oz{background:var(--tkp)}'
 		. $b( '.mxtk-c' ) . '{display:flex;flex-direction:column;gap:5px;width:100%!important;max-width:none!important;margin:0!important;padding:11px 14px!important;border:1.5px solid var(--tkm)!important;border-radius:14px!important;background:var(--tkp)!important;color:#14112b!important;font:inherit;text-align:left;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important;cursor:pointer;white-space:normal}'
 		. '.mxtk .mxtk-c:hover{border-color:var(--tk)!important}.mxtk .mxtk-c.on{border:2px solid var(--tk)!important;background:#dfeaf6!important;padding:10.5px 13.5px!important}.mxtk .mxtk-c.n{border-color:#d03a38!important}'
 		. '.mxtk-c1{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#4a5a70;min-width:0}.mxtk-c1 b{font-size:15px;font-weight:800;color:#14112b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mxtk-c1 i{font-style:normal;flex:none}.mxtk-c1 em{margin-left:auto;flex:none;font-style:normal;font-size:12.5px;font-weight:700;color:var(--tkd);white-space:nowrap}'
 		. '.mxtk-c2{font-size:15px;font-weight:400;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.mxtk-c3{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:700;color:#4a5a70}.mxtk-c3 .mxtk-neu{margin-left:auto}'
 		. '.mxtk-leer{margin:0;padding:22px 14px;text-align:center;border:1.5px dashed var(--tkm);border-radius:14px;color:#4a5a70;font-size:15px}'
-		. $b( '.mxtk-mehr' ) . '{display:block;width:100%!important;max-width:none!important;min-height:46px;margin:10px 0 0!important;padding:10px!important;border:2px solid var(--tk)!important;border-radius:999px!important;background:#fff!important;color:var(--tkd)!important;font:inherit;font-size:15px!important;font-weight:800!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important;cursor:pointer}'
+		. $b( '.mxtk-mehr' ) . '{display:block;width:100%!important;max-width:none!important;min-height:46px;margin:0!important;padding:8px!important;border:1.5px solid var(--tkm)!important;border-radius:999px!important;background:#fff!important;color:var(--tkd)!important;font:inherit;font-size:14.5px!important;font-weight:800!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important;cursor:pointer}'
 		. '.mxtk-d{border:2px solid var(--tk);border-radius:16px;background:#fff;overflow:hidden}.mxtk-dh{display:flex;align-items:center;gap:8px;min-height:50px;padding:6px 10px;background:var(--tkp);border-bottom:1.5px solid var(--tkm)}.mxtk-dt{flex:1;min-width:0;font-size:14.5px;font-weight:800;color:var(--tkd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
 		. $b( '.mxtk-zu' ) . ',' . $b( '.mxtk-me' ) . '{flex:none;width:auto!important;min-width:44px;min-height:40px;margin:0!important;padding:6px 14px!important;border:1.5px solid var(--tk)!important;border-radius:999px!important;background:#fff!important;color:var(--tkd)!important;font:inherit;font-size:14.5px!important;font-weight:800!important;line-height:1.2!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important;cursor:pointer}.mxtk .mxtk-me{font-size:20px!important;padding:2px 12px!important}'
 		. '.mxtk-mn{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:var(--tkp);border-bottom:1.5px solid var(--tkm)}'
@@ -278,10 +319,9 @@ function mxtk_css() {
 // ---------------------------------------------------------------------------
 function mxtk_html( $uid ) {
 	$f = isset( $_GET['thema'] ) ? sanitize_key( wp_unslash( $_GET['thema'] ) ) : ''; if ( ! mxtk_filter_ok( $f ) ) { $f = ''; }
-	list( $items, $mehr ) = mxtk_liste( $uid, $f, 1 );
 	$h = mxtk_css() . '<div class="mxtk" id="mxax" data-f="' . esc_attr( $f ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxtk' ) ) . '" data-ln="' . esc_attr( wp_create_nonce( 'mxlk' ) ) . '"' . ( isset( $_GET['neu'] ) ? ' data-neu="1"' : '' ) . '>';
 	$h .= '<div class="mxtk-kopf"><h2>💬 Talk &amp; Austausch</h2>' . ( mxtk_hat_a() ? '<button type="button" class="mxtk-nb" data-akt="schreiben">✍ Neuer Beitrag</button>' : '' ) . '</div>';
-	$h .= '<p class="mxtk-msg" role="status" hidden></p><div class="mxtk-in"><div class="mxtk-li"><div class="mxtk-lei">' . mxtk_leiste( $uid, $f ) . '</div><div class="mxtk-liste">' . mxtk_karten( $items ) . '</div><button type="button" class="mxtk-mehr" data-akt="mehr"' . ( $mehr ? '' : ' hidden' ) . '>Mehr anzeigen</button></div>';
+	$h .= '<p class="mxtk-msg" role="status" hidden></p><div class="mxtk-in"><div class="mxtk-li"><div class="mxtk-lei">' . mxtk_leiste( $uid, $f ) . '</div><div class="mxtk-liste">' . mxtk_liste_html( $uid, $f ) . '</div></div>';
 	$h .= '<div class="mxtk-de"><p class="mxtk-hint">Tippe links einen Beitrag an, dann öffnet er sich hier.</p><div class="mxtk-box"></div>';
 	if ( mxtk_hat_a() ) {
 		$h .= '<div class="mxtk-d mxtk-sf" hidden><div class="mxtk-dh"><button type="button" class="mxtk-zu" data-akt="zu">‹ Zurück</button><span class="mxtk-dt">✍ Neuer Beitrag</span></div><div class="mxtk-db"><p class="mxtk-hinw">Frag etwas, erzähl von einem Erlebnis oder teile, was dir gerade hilft. Alle im BaseCamp können lesen und antworten. Bitte bleib freundlich.</p>'
@@ -296,8 +336,8 @@ function mxtk_js() {
 	(function(){
 		var R=document.querySelector(".mxtk");if(!R||R.getAttribute("data-an"))return;R.setAttribute("data-an","1");
 		var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),LN=R.getAttribute("data-ln");
-		var LEI=R.querySelector(".mxtk-lei"),LI=R.querySelector(".mxtk-liste"),MEHR=R.querySelector(".mxtk-mehr"),BOX=R.querySelector(".mxtk-box"),SF=R.querySelector(".mxtk-sf"),HI=R.querySelector(".mxtk-hint"),MSG=R.querySelector(".mxtk-msg");
-		var st={f:R.getAttribute("data-f")||"",seite:1,offen:"",y:0,hist:false},mq=window.matchMedia("(min-width:980px)"),mt=0;
+		var LEI=R.querySelector(".mxtk-lei"),LI=R.querySelector(".mxtk-liste"),BOX=R.querySelector(".mxtk-box"),SF=R.querySelector(".mxtk-sf"),HI=R.querySelector(".mxtk-hint"),MSG=R.querySelector(".mxtk-msg");
+		var st={f:R.getAttribute("data-f")||"",offen:"",y:0,hist:false},mq=window.matchMedia("(min-width:980px)"),mt=0;
 		var breit=function(){return mq.matches};
 		var meld=function(t,fehler){if(!t){MSG.hidden=true;return}MSG.textContent=t;MSG.classList.toggle("f",!!fehler);MSG.hidden=false;clearTimeout(mt);mt=setTimeout(function(){MSG.hidden=true},6000)};
 		var api=function(d,cb,btn){var fd=new FormData();fd.append("action","mxtk");fd.append("_ajax_nonce",N);fd.append("f",st.f);for(var k in d){fd.append(k,d[k])}if(btn)btn.disabled=true;
@@ -312,9 +352,10 @@ function mxtk_js() {
 		var oeffne=function(key){st.offen=key;markiere();api({"do":"detail",key:key},function(d){if(!d.detail){meld("Diesen Beitrag gibt es nicht mehr.",1);var c=karte(key);if(c)c.remove();if(st.offen===key){st.offen=""}return}zeige(d.detail,key);ersetze(d);if(d.lei)LEI.innerHTML=d.lei})};
 		var erste=function(){var c=LI.querySelector(".mxtk-c");if(c&&breit()&&!st.offen)oeffne(c.getAttribute("data-k"))};
 		var ersetze=function(d){var c=karte(d.key);if(c&&d.karte){c.insertAdjacentHTML("afterend",d.karte);c.remove();markiere()}};
-		var liste=function(dann,btn){api({"do":"liste",seite:st.seite},function(d){LI.innerHTML=d.html;MEHR.hidden=!d.mehr;LEI.innerHTML=d.lei;markiere();if(dann)dann()},btn)};
+		var zust=function(){return [].map.call(LI.querySelectorAll(".mxtk-mo.auf"),function(m){return m.getAttribute("data-m")+":"+(m.getAttribute("data-s")||1)}).join(",")};
+		var liste=function(dann,btn,o){o=o||{};api({"do":o.gelesen?"gelesen":"liste",auf:o.frisch?"":zust(),zeig:o.zeig||""},function(d){LI.innerHTML=d.html;LEI.innerHTML=d.lei;markiere();if(dann)dann()},btn)};
 		var nach=function(d){if(d.msg)meld(d.msg);if(d.lei)LEI.innerHTML=d.lei;
-			if(d.weg){var c=karte(d.weg);if(c)c.remove();if(!LI.querySelector(".mxtk-c"))liste();if(st.hist&&!breit()){history.back()}else{st.hist=false;zu();erste()}return}
+			if(d.weg){var c=karte(d.weg);if(c)c.remove();if(st.hist&&!breit()){history.back();liste()}else{st.hist=false;zu();liste(erste)}return}
 			if(d.detail){BOX.innerHTML=d.detail}ersetze(d)};
 		R.addEventListener("click",function(e){
 			var lb=e.target.closest(".mxtk-lb");
@@ -323,15 +364,16 @@ function mxtk_js() {
 			var c=e.target.closest(".mxtk-c");if(c){oeffne(c.getAttribute("data-k"));return}
 			var b=e.target.closest("[data-akt]");if(!b)return;var a=b.getAttribute("data-akt"),D=b.closest(".mxtk-d"),key=D?D.getAttribute("data-k"):"",r=b.closest(".mxtk-r"),ta;
 			if(a==="wahl"){var l=LEI.querySelector(".mxtk-ddl"),o=l.hidden;l.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false");return}
-			if(a==="thema"){st.f=b.getAttribute("data-f")||"";st.seite=1;if(st.offen&&breit()){BOX.innerHTML="";st.offen=""}liste(function(){erste()});return}
-			if(a==="mehr"){st.seite++;liste(null,b);return}
-			if(a==="gelesen"){api({"do":"gelesen"},function(d){LI.innerHTML=d.html;MEHR.hidden=!d.mehr;LEI.innerHTML=d.lei;markiere();meld("Alles als gelesen markiert.")},b);return}
+			if(a==="thema"){st.f=b.getAttribute("data-f")||"";if(st.offen&&breit()){BOX.innerHTML="";st.offen=""}liste(erste,null,{frisch:1});return}
+			if(a==="monat"){var mo=b.closest(".mxtk-mo");if(mo.classList.contains("auf")){mo.classList.remove("auf");b.setAttribute("aria-expanded","false")}else{mo.classList.add("auf");b.setAttribute("aria-expanded","true");if(!mo.querySelector(".mxtk-c")){mo.setAttribute("data-s","1");liste(null,b)}}return}
+			if(a==="mehr"){var mm=b.closest(".mxtk-mo");mm.setAttribute("data-s",(parseInt(mm.getAttribute("data-s"),10)||1)+1);liste(null,b);return}
+			if(a==="gelesen"){liste(function(){meld("Alles als gelesen markiert.")},b,{gelesen:1});return}
 			if(a==="papierkorb"){api({"do":"papierkorb"},function(d){zeige(d.detail,"")},b);return}
 			if(a==="wieder"){api({"do":"wieder",art:b.getAttribute("data-art"),id:b.getAttribute("data-id")},function(d){BOX.innerHTML=d.detail;meld(d.msg);liste()},b);return}
 			if(a==="schreiben"){if(!SF)return;BOX.innerHTML="";st.offen="";markiere();var s=SF.querySelector(".mxtk-nt");if(s&&st.f&&s.querySelector('option[value="'+st.f+'"]'))s.value=st.f;SF.hidden=false;auf();return}
 			if(a==="zu"){schliesse();return}
 			if(a==="neu"){ta=SF.querySelector(".mxtk-nx");if(!ta.value.trim()){meld("Bitte schreibe zuerst etwas.",1);return}
-				api({"do":"neu",text:ta.value,thema:SF.querySelector(".mxtk-nt").value},function(d){ta.value="";if(st.f&&st.f!==d.thema)st.f="";st.seite=1;meld(d.msg);liste(function(){zeige(d.detail,d.key)})},b);return}
+				api({"do":"neu",text:ta.value,thema:SF.querySelector(".mxtk-nt").value},function(d){ta.value="";var fr=st.f&&st.f!==d.thema;if(fr)st.f="";meld(d.msg);liste(function(){zeige(d.detail,d.key)},null,{zeig:d.key,frisch:fr})},b);return}
 			if(a==="menu"){var m=D.querySelector(".mxtk-mn");m.hidden=!m.hidden;return}
 			if(a==="ab"){[].forEach.call(D.querySelectorAll(".mxtk-fr,.mxtk-ef,.mxtk-mn"),function(x){x.hidden=true});D.classList.remove("ed");[].forEach.call(D.querySelectorAll(".mxtk-r.ed"),function(x){x.classList.remove("ed")});return}
 			if(a==="bearb-auf"){D.querySelector(".mxtk-mn").hidden=true;D.classList.add("ed");D.querySelector(".mxtk-db>.mxtk-ef").hidden=false;return}
@@ -364,7 +406,7 @@ add_action( 'wp_ajax_mxtk', function () {
 	$admin = current_user_can( 'manage_options' ); $jetzt = current_time( 'mysql' ); $key = (string) wp_unslash( $_POST['key'] ?? '' ); $id = (int) ( $_POST['id'] ?? 0 );
 	$art = ''; $pid = 0; if ( preg_match( '/^([aw])([0-9]+)$/', $key, $m ) ) { $art = $m[1]; $pid = (int) $m[2]; } else { $key = ''; }
 	if ( 'a' === $art && ! mxtk_hat_a() ) { wp_send_json_error( 'Das hat nicht geklappt.' ); }
-	$lst = function ( $o = array() ) use ( $uid, $f ) { list( $items, $mehr ) = mxtk_liste( $uid, $f, (int) ( $_POST['seite'] ?? 1 ) ); wp_send_json_success( array( 'html' => mxtk_karten( $items ), 'mehr' => $mehr, 'lei' => mxtk_leiste( $uid, $f ) ) + $o ); };
+	$lst = function () use ( $uid, $f ) { $zeig = (string) wp_unslash( $_POST['zeig'] ?? '' ); wp_send_json_success( array( 'html' => mxtk_liste_html( $uid, $f, mxtk_auf_lesen( wp_unslash( $_POST['auf'] ?? '' ) ), preg_match( '/^[aw][0-9]+$/', $zeig ) ? $zeig : '' ), 'lei' => mxtk_leiste( $uid, $f ) ) ); };
 	// Antwort nach einer Aktion: der Beitrag frisch (oder "weg", wenn es ihn nicht mehr gibt) und die Zeile mit den Zahlen
 	$fertig = function ( $key, $o = array() ) use ( $uid, $f ) {
 		$x = mxtk_einer( $uid, $key ); if ( $x ) { mxtk_merke( $uid, $key ); $x = mxtk_einer( $uid, $key ); }

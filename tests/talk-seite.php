@@ -23,13 +23,14 @@ class MxtDb {
 	function delete( $t, $w ) { $c = array(); foreach ( $w as $k => $v ) { $c[] = "$k=?"; } return $this->pdo->prepare( "DELETE FROM $t WHERE " . implode( ' AND ', $c ) )->execute( array_values( $w ) ); }
 }
 $neu_db = ! file_exists( $GLOBALS['MXT_F'] ) || isset( $_GET['reset'] );
-if ( $neu_db ) { @unlink( $GLOBALS['MXT_F'] ); @unlink( $GLOBALS['MXT_M'] ); }
+if ( $neu_db ) { @unlink( $GLOBALS['MXT_F'] ); @unlink( $GLOBALS['MXT_M'] ); @unlink( $GLOBALS['MXT_M'] . '.t' ); }
 $wpdb = new MxtDb( $GLOBALS['MXT_F'] );
 
 // Kleine Ersatz-Funktionen für WordPress
-function mxt_jetzt() { return time() + 7 * 3600; } // so tun, als wäre die Seite auf Ortszeit +7
+// Festes Datum (20. Nov 2026, 8 Uhr) plus die Sekunden seit dem Anlegen der Testdaten: so bleiben die Monate im Test immer gleich
+function mxt_jetzt() { $f = $GLOBALS['MXT_M'] . '.t'; if ( ! file_exists( $f ) ) { file_put_contents( $f, (string) time() ); } return gmmktime( 8, 0, 0, 11, 20, 2026 ) + time() - (int) file_get_contents( $f ); }
 function current_time( $t ) { return 'mysql' === $t ? gmdate( 'Y-m-d H:i:s', mxt_jetzt() ) : mxt_jetzt(); }
-function date_i18n( $f, $ts ) { $m = array( 'Jan' => 'Jan.', 'Mar' => 'März', 'May' => 'Mai', 'Oct' => 'Okt.', 'Dec' => 'Dez.' ); return strtr( gmdate( $f, $ts ), $m ); }
+function date_i18n( $f, $ts ) { $m = array( 'Jan' => 'Jan.', 'Mar' => 'März', 'May' => 'Mai', 'Oct' => 'Okt.', 'Dec' => 'Dez.' ); $mo = array( 'October' => 'Oktober', 'December' => 'Dezember', 'March' => 'März', 'May' => 'Mai', 'January' => 'Januar', 'February' => 'Februar', 'June' => 'Juni', 'July' => 'Juli' ); return false !== strpos( $f, 'F' ) ? strtr( gmdate( $f, $ts ), $mo ) : strtr( gmdate( $f, $ts ), $m ); }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_textarea( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function esc_url( $s ) { return (string) $s; } function wp_json_encode( $x ) { return json_encode( $x, JSON_UNESCAPED_UNICODE ); }
 function wp_strip_all_tags( $s ) { return trim( strip_tags( (string) $s ) ); } function wp_unslash( $s ) { return $s; }
@@ -84,6 +85,9 @@ if ( $neu_db ) {
 	$wpdb->insert( 'wp_mxax_post', array( 'user_id' => 1, 'thema' => 'klartraum', 'text' => 'Mein eigener Beitrag von Nicki zum Testen.', 'datum' => $d( 200 ) ) ); // id 23
 	$wpdb->insert( 'wp_mxax_post', array( 'user_id' => 3, 'thema' => 'frage', 'text' => 'Gelöschter Beitrag im Papierkorb.', 'datum' => $d( 5000 ), 'geloescht' => $d( 100 ) ) ); // id 24
 	$wpdb->insert( 'wp_mxax_post', array( 'user_id' => 3, 'thema' => 'sprung', 'text' => 'Beitrag mit altem Thema, zählt zu Sonstiges.', 'datum' => $d( 9000 ) ) ); // id 25
+	$wpdb->insert( 'wp_mxax_post', array( 'user_id' => 2, 'thema' => 'traum', 'text' => 'Alter Beitrag aus dem Oktober, Nummer eins.', 'datum' => '2026-10-12 09:00:00' ) ); // id 26
+	$wpdb->insert( 'wp_mxax_post', array( 'user_id' => 3, 'thema' => 'astral', 'text' => 'Alter Beitrag aus dem Oktober, Nummer zwei.', 'datum' => '2026-10-03 09:00:00' ) ); // id 27
+	$wpdb->insert( 'wp_mxax_post', array( 'user_id' => 4, 'thema' => 'frage', 'text' => 'Ganz alter Beitrag aus dem September.', 'datum' => '2026-09-21 09:00:00' ) ); // id 28
 	$wpdb->insert( 'wp_mxax_antw', array( 'post_id' => 1, 'user_id' => 4, 'text' => 'Glückwunsch, die Uhr ist ein super Traumzeichen.', 'datum' => $d( 20 ) ) );
 	$wpdb->insert( 'wp_mxax_antw', array( 'post_id' => 1, 'user_id' => 1, 'text' => 'Wie lange konntest du klar bleiben?', 'datum' => $d( 10 ) ) );
 	$wpdb->insert( 'wp_mxax_antw', array( 'post_id' => 10, 'user_id' => 2, 'text' => 'Diese Antwort holt einen alten Beitrag nach oben.', 'datum' => $d( 5 ) ) );
@@ -92,6 +96,7 @@ if ( $neu_db ) {
 	$wpdb->insert( 'wp_mxco_eintrag', array( 'user_id' => 2, 'woche' => 2, 'tag' => 'x', 'text' => 'Privater Eintrag, darf nie erscheinen.', 'geteilt' => 0, 'datum' => $d( 40 ) ) );
 	$wpdb->insert( 'wp_mxco_antwort', array( 'eintrag_id' => 2, 'user_id' => 2, 'text' => 'Schön geschrieben!', 'datum' => $d( 2000 ) ) );
 	$wpdb->insert( 'wp_mxlk_like', array( 'typ' => 'ap', 'obj' => 1, 'user_id' => 3, 'datum' => $d( 5 ) ) );
+	mxax_themen_umzug(); // alte Themen (Klarträume, Astralreisen, Meditation) ziehen um wie auf der echten Seite
 	$wpdb->insert( 'wp_mxlk_like', array( 'typ' => 'ap', 'obj' => 23, 'user_id' => 2, 'datum' => $d( 5 ) ) );
 }
 

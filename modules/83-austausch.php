@@ -6,7 +6,14 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function mxax_t( $n ) { global $wpdb; return $wpdb->prefix . 'mxax_' . $n; }
-function mxax_themen() { return array( 'klartraum' => 'Klarträume', 'astral' => 'Astralreisen', 'meditation' => 'Meditation und Atmen', 'traum' => 'Träume', 'frage' => 'Fragen', 'erfolg' => 'Erfolge', 'aspekt' => 'Aspekte', 'erlebt' => 'Realität', 'sonst' => 'Sonstiges' ); }
+function mxax_themen() { return array( 'traum' => 'Träume & Astral', 'frage' => 'Fragen', 'erfolg' => 'Erfolge', 'aspekt' => 'Selbsterkenntnis', 'erlebt' => 'Realität', 'sonst' => 'Sonstiges' ); }
+// Themen zusammengelegt (18. Nov 2026): Klarträume und Astralreisen gehören zu "Träume & Astral", Meditation und Atmen zu Sonstiges. Vorhandene Beiträge ziehen einmalig mit um.
+function mxax_themen_umzug() {
+	global $wpdb;
+	$wpdb->query( 'UPDATE ' . mxax_t( 'post' ) . " SET thema='traum' WHERE thema IN ('klartraum','astral')" );
+	$wpdb->query( 'UPDATE ' . mxax_t( 'post' ) . " SET thema='sonst' WHERE thema='meditation'" );
+}
+add_action( 'init', function () { if ( get_option( 'mxax_db' ) !== '2' || get_option( 'mxax_th' ) === '2' ) { return; } mxax_themen_umzug(); update_option( 'mxax_th', '2', false ); }, 9 );
 function mxax_url( $a = array() ) { return mxco_url( array( 'ansicht' => 'austausch' ) + $a ); }
 
 add_action( 'init', function () {
