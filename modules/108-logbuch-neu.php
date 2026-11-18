@@ -1018,7 +1018,7 @@ function mxln_js() {
   d=H.dy||{};ges=(d.auto||[]).length+(d.liste||[]).length;(d.auto||[]).concat(d.liste||[]).forEach(function(q){if(q.ok)ok++});a.push({id:"daily",i:"✅",t:"Daily",s:ges?ok+" von "+ges+" erledigt"+(ok>=ges?" ✓":""):"Deine tägliche Praxis",ok:ges>0&&ok>=ges,c:GCOL.daily});
   (H.bt||[]).forEach(function(b){if(b.id==="essen"&&ESS)a.push({id:"essen",i:"🍽️",t:"Ernährung",s:b.ok?b.s+" ✓":"Mahlzeiten und Supplemente",ok:!!b.ok,c:GCOL.essen})});
   (H.bt||[]).forEach(function(b){if(b.id==="sport")a.push({id:"sport",i:"🏃",t:"Sport",s:b.ok?b.s+" ✓":"Art und Dauer",ok:!!b.ok,c:GCOL.sport})});
-  (H.bt||[]).forEach(function(b){if(b.id==="zyklus")a.push({id:"zyklus",i:"🌙",t:"Zyklus",s:H.zyk||(b.ok?b.s:"Periode, Phase und Mond"),ok:false,info:1,c:GCOL.zyklus})});
+  (H.bt||[]).forEach(function(b){if(b.id==="zyklus")a.push({id:"zyklus",i:"🌙",t:"Zyklus",s:b.ok?(H.zyk||b.s)+" ✓":(H.zyk||"Periode, Phase und Mond"),ok:!!b.ok,c:GCOL.zyklus})});
   var zn=(H.zs||[]).length;a.push({id:"tag",i:"🗓️",t:"Mein Tag bisher",s:zn?(zn===1?"1 Eintrag heute":zn+" Einträge heute"):"Alles von heute an einer Stelle",ok:false,info:1,c:GCOL.tag});
   return a};
  var meinTag=function(wo){var zs=H.zs||[],zk=kk("Mein Tag bisher",zs.length?(zs.length===1?"1 Eintrag":zs.length+" Einträge"):"");zk.classList.add("mxln-mt");zk.appendChild(el("p","mxln-info","Alles, was du heute eingetragen hast, der Reihe nach."));
