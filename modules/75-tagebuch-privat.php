@@ -1973,16 +1973,16 @@ function mxtb_einstellungen() {
 	if ( in_array( 'zyklus', $s['an'], true ) ) {
 		$i = '<div class="mxse-zr"><label for="mxtb-zl">Übliche Zykluslänge (Tage)</label><input type="number" id="mxtb-zl" name="zyk_len" min="21" max="45" value="'
 			. ( ! empty( $s['zl'] ) ? (int) $s['zl'] : '' ) . '" placeholder="28"></div>'
-			. '<p class="mxk-small">Früher nachtragen: ein Datum pro Zeile, z. B. 2026-10-03.</p>'
-			. '<label class="mxtb-l" for="mxtb-zt">Periodenbeginn</label><textarea id="mxtb-zt" name="zyk_text" style="min-height:64px">' . esc_textarea( implode( "\n", $s['zyk'] ) ) . '</textarea>'
-			. '<label class="mxtb-l" for="mxtb-pt">Letzter Blutungstag</label><textarea id="mxtb-pt" name="pe_text" style="min-height:64px">' . esc_textarea( implode( "\n", $s['pe'] ) ) . '</textarea>'
-			. '<label class="mxtb-l" for="mxtb-ot">Eisprung (bestätigt)</label><textarea id="mxtb-ot" name="ov_text" style="min-height:64px">' . esc_textarea( implode( "\n", $s['ov'] ) ) . '</textarea>';
+			. '<p class="mxk-small">' . ( ! empty( $GLOBALS['mxtb_einst_zurueck'] ) ? 'Frühere Tage nachtragen: Datum wählen und hinzufügen.' : 'Früher nachtragen: ein Datum pro Zeile, z. B. 2026-10-03.' ) . '</p>';
+		// In Konto & Einstellungen wird daraus eine Liste mit Datumswähler (das Textfeld bleibt die Quelle, ein Datum pro Zeile)
+		foreach ( array( 'zyk_text' => array( 'zyk', 'mxtb-zt', 'Periodenbeginn' ), 'pe_text' => array( 'pe', 'mxtb-pt', 'Letzter Blutungstag' ), 'ov_text' => array( 'ov', 'mxtb-ot', 'Eisprung (bestätigt)' ) ) as $fn => $fx ) {
+			$i .= '<div class="mxse-dl" data-l="' . esc_attr( $fx[2] ) . '"><b>' . esc_html( $fx[2] ) . '</b><textarea id="' . $fx[1] . '" name="' . $fn . '" aria-label="' . esc_attr( $fx[2] . ', ein Datum pro Zeile' ) . '" style="min-height:64px">' . esc_textarea( implode( "\n", $s[ $fx[0] ] ) ) . '</textarea></div>';
+		}
 		$kach[] = array( 'k' => 'zyklus', 'i' => '🌙', 't' => 'Zyklus', 's' => 'Daten nachtragen', 'h' => $i );
 	}
 	if ( ! empty( $GLOBALS['mxtb_einst_zurueck'] ) ) {
 		$ak = ''; foreach ( $kach as $n => $q ) { $ak .= '<details class="mxse-d"' . ( 0 === $n ? ' open' : '' ) . '><summary><span class="i">' . $q['i'] . '</span><span><b>' . esc_html( $q['t'] ) . '</b><small>' . esc_html( $q['s'] ) . '</small></span></summary><div class="mxse-di">' . $q['h'] . '</div></details>'; }
-		return $act . '<input type="hidden" name="zurueck" value="' . esc_attr( $GLOBALS['mxtb_einst_zurueck'] ) . '"><input type="hidden" name="k" value="logbuch">' . $ak . '<p><button class="mxk-btn">Speichern</button></p></form>'
-			. mxtb_sec( 'Deine Daten', '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxtb_export">' . wp_nonce_field( 'mxtb', '_wpnonce', true, false ) . '<button class="mxk-btn mxk-btn2">Alles als Text laden</button></form>', false );
+		return $act . '<input type="hidden" name="zurueck" value="' . esc_attr( $GLOBALS['mxtb_einst_zurueck'] ) . '"><input type="hidden" name="k" value="logbuch">' . $ak . '<p><button class="mxk-btn">Speichern</button></p></form>'; // „Alles als Text laden“ steht in Konto & Einstellungen unter „Meine Daten"
 	}
 	$h = $act . ( ! empty( $GLOBALS['mxtb_einst_zurueck'] ) ? '<input type="hidden" name="zurueck" value="' . esc_attr( $GLOBALS['mxtb_einst_zurueck'] )
 		. '"><input type="hidden" name="k" value="logbuch">' : '' ) . mxco_kacheln( 'mxtb-einst-k', $kach );

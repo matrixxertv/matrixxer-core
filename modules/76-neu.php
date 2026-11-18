@@ -37,13 +37,15 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-18' => array(
+			array( 'neu', '<b>E-Mail und Passwort in der App ändern</b>: Unter Konto &amp; Einstellungen änderst du beides jetzt direkt in der Karte „Name &amp; Zugang“.' ),
+			array( 'neu', '<b>Meine Daten</b>: Alles laden, Träume einfügen oder herunterladen und das Logbuch als Text findest du jetzt an einer Stelle.' ),
 			array( 'neu', '<b>Check-in einmal am Tag</b>: Dein Check-in ist jetzt eine einzige Liste mit allem aus Morgen, Tag und Abend, ohne Reiter.' ),
 			array( 'neu', '<b>Glaubenssätze auf einer Karte</b>: Art (positiv oder negativ), Thema, Satz und bei negativen dein neuer hilfreicher Glaubenssatz, alles zusammen.' ),
 			array( 'neu', '<b>Nachtragen</b>: Im Logbuch kannst du bei „Wie geht es mir?“, Tagebuch und Ernährung ein Datum wählen und vergangene Tage nachtragen.' ),
 		),
 		'2026-11-17' => array(
 			array( 'neu', '<b>Sport im Logbuch</b>: Ist Sport in den Logbuch-Einstellungen an, gibt es im Logbuch eine Sport-Kachel (Art, Dauer, optional kcal, mehrere am Tag) und einen Punkt in „Mein Tag“.' ),
-			array( 'neu', '<b>Einrichtung für Neue</b>: Beim ersten Start führen dich Karten durchs Portal. Danach beantwortest du ein paar einfache Fragen (z. B. „Lust auf Meditieren?“), und Mein Tag, Logbuch, Nachtlabor und Mails stellen sich passend ein. Unter Hilfe &amp; Ideen startest du sie jederzeit neu.' ),
+			array( 'neu', '<b>Einrichtung für Neue</b>: Beim ersten Start führen dich Karten durchs Portal. Danach beantwortest du ein paar einfache Fragen (z. B. „Lust auf Meditieren?“), und Mein Tag, Logbuch, Nachtlabor und Mails stellen sich passend ein. Unter Konto &amp; Einstellungen startest du sie mit „Schnell einrichten“ jederzeit neu.' ),
 			array( 'neu', '<b>Hilfe &amp; Ideen</b>: Unter Konto &amp; Einstellungen kannst du uns jetzt direkt schreiben, wenn du Hilfe brauchst oder eine Idee hast.' ),
 			array( 'neu', '<b>Zyklus: Lust und Beziehung</b>: Im Zyklus-Eintrag gibt es jetzt Lust auf Sex und Harmonie in der Beziehung mit je 5 Smileys, und die Stärke der Hintergrund-Stimmung. Die Auswertung zeigt alles pro Zyklustag.' ),
 			array( 'neu', '<b>Zyklus und Hintergrund-Stimmung</b>: Im Zyklus-Eintrag tippst du an, was leise im Hintergrund mitläuft (gereizt, gedrückt, ängstlich …), auch eigene Stimmungen. Jede Stimmung gehört zu einem Aspekt, und die Auswertung zeigt dir pro Zyklustag, wer im Hintergrund da war.' ),
