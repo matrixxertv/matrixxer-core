@@ -76,7 +76,7 @@ add_action( 'wp_ajax_mxci_wo', function () {
 // „Heute nicht“ je Zeile des Check-ins: gilt nur für heute, die Zeile zählt dann als erledigt (user_meta mxci_hn: Tag und Schlüssel)
 function mxci_hn( $uid ) { $m = get_user_meta( $uid, 'mxci_hn', true ); return is_array( $m ) && ( $m['d'] ?? '' ) === current_time( 'Y-m-d' ) ? array_values( array_filter( array_map( 'strval', (array) ( $m['k'] ?? array() ) ) ) ) : array(); }
 // Dieselbe Liste mit den festen Namen der Zeilen (52 Wochen und Stimmung heißen auf der Seite je Tageszeit anders)
-function mxci_hn_norm( $uid ) { $o = array(); foreach ( mxci_hn( $uid ) as $k ) { $o[] = 0 === strpos( $k, 'wo' ) ? 'wo' : ( 'st' === $k ? 'stimmung' : $k ); } return array_values( array_unique( $o ) ); }
+function mxci_hn_norm( $uid ) { $o = array(); foreach ( mxci_hn( $uid ) as $k ) { $o[] = 0 === strpos( $k, 'wo' ) ? 'wo' : ( 'st' === $k ? 'stimmung' : ( 'intention_t' === $k ? 'intention' : $k ) ); } return array_values( array_unique( $o ) ); }
 add_action( 'wp_ajax_mxci_hn', function () {
 	check_ajax_referer( 'mxci', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxci_ok() ) { wp_send_json_error( 'Das ist gerade nicht verfügbar.' ); }
 	$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ); if ( '' === $k || strlen( $k ) > 24 ) { wp_send_json_error( 'Das hat nicht geklappt.' ); }

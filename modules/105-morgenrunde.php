@@ -505,6 +505,7 @@ function mxmr_js() {
   SH.querySelector(".mxmr-w").onclick=function(){var w=this;if(w.disabled)return;if(ix>=ST.length){zu();return}w.disabled=true;leer(function(er){w.disabled=false;if(!er)zeig(ix+1)})};
   SH.addEventListener("click",function(e){if(e.target===SH)leer(function(){zu()})});
   zeig(i==null?erst():i)};
+ var iwKn=null,iwTxt=function(){if(!iwKn)return;var n=+S.iw||0,z=+C.iwz||10;iwKn.textContent=(n>=z?"✓ ":"+1 · ")+"Intention wiederholen · "+n+" von "+z};
  var iwStand=function(){var R=document.getElementById("mxdd"),n=+S.iw||0,z=+C.iwz||10;if(!R||typeof CustomEvent!=="function")return;
   try{R.dispatchEvent(new CustomEvent("mxdd:stand",{detail:{id:"nl_iw",sub:"+1 · "+n+" von "+z,ok:n>=z}}))}catch(e){}};
  var iw=function(){if(document.querySelector(".mxdd-jm")||SH)return;var z=+C.iwz||10,tx=(S.intention||{}).text||"",m=el("div","mxdd-jm"),b=el("div","mxdd-jb"),k=el("div","mxdd-bh"),kt=el("div",""),bd=el("div","mxdd-bd"),er=el("p","mxdd-je","");
@@ -522,9 +523,11 @@ function mxmr_js() {
   var mk=function(k){return {k:k,ic:IC[k],t:NAME[k],spar:k==="traum"||k==="intention",wert:function(){return wert(k)},ok:function(){return da(k)},
    bau:function(bd){var sh=el("div","mxmr-sh mxmr-inl"),c=el("div","mxmr-c"),b=el("div","mxmr-bd");c.setAttribute("data-th","tag");c.appendChild(b);sh.appendChild(c);bd.appendChild(sh);ix=ST.indexOf(k);return BAU[k](b)}}};
   var ri=mk("intention");ri.k="intention_t";ri.t="Intention für den Tag";
+  // Intention wiederholen steht direkt in der Zeile (die Kachel darunter entfällt)
+  var bau0=ri.bau;ri.bau=function(bd){var r=bau0(bd);if((S.intention||{}).text){iwKn=el("button","");iwKn.type="button";iwKn.style.cssText="display:block;width:100%;min-height:46px;margin:12px 0 0;padding:0 14px;border-radius:999px;border:2px solid #7c4dff;background:#fff;color:#4b2fd0;font:800 15px/1.2 inherit;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0";iwTxt();iwKn.onclick=function(){var kn=iwKn;kn.disabled=true;post({s:"iw"},function(f){kn.disabled=false;if(f)return;iwTxt();iwStand();try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:"int",n:+S.iw||0}}))}catch(zx){}})};bd.appendChild(iwKn)}return r};
   var ZL=C.zl||{traum:1,aspekt:1,intention:1},rs=[];if(ZL.traum)rs.push(mk("traum"));rs.push(mk("schlaf"));if(ZL.aspekt)rs.push(mk("aspekt"));if(ZL.intention)rs.push(ri);L=window.mxci.liste(host,rs);inl=function(){if(window.mxci.eNeu)window.mxci.eNeu()};inl();
   if(/[?&]mr=1(&|$)/.test(location.search))L.next()}}
- document.addEventListener("mx:zahl",function(e){var d=e.detail||{},n=+d.n;if(d.k!=="int"||isNaN(n)||(+S.iw||0)===n)return;S.iw=n;iwStand()});
+ document.addEventListener("mx:zahl",function(e){var d=e.detail||{},n=+d.n;if(d.k!=="int"||isNaN(n)||(+S.iw||0)===n)return;S.iw=n;iwStand();iwTxt()});
  var RD=document.getElementById("mxdd");if(RD)RD.addEventListener("mxdd:ext",function(e){if(e.detail&&e.detail.ext==="iw")iw()});
  if(B)B.addEventListener("click",function(){auf()});
  if(B&&/[?&]mr=1(&|$)/.test(location.search))auf();else if(/[?&]iw=1(&|$)/.test(location.search))iw();
