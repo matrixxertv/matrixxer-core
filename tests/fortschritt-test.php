@@ -149,7 +149,22 @@ function mxkt_faktoren_html() { return L() ? '' : '<details class="mxkt-m"><summ
 // Zweites Konto (Nummer 2) nur für die Zusammenhänge: an 8 Tagen geatmet, an diesen Tagen ist die Stimmung deutlich höher
 function mxtb_eintraege_laden( $u ) { $o = array(); for ( $i = 2; $i < 22; $i++ ) { $o[ tag( $i ) ] = array( 'st' => ( 0 === $i % 2 && $i <= 16 ) ? 4.5 : 3, 'en' => 3 ); } return $o; }
 // Ruhepol
-function mxst_voll() { return ! L(); } function mxst_daten( $u ) { return L() ? array() : array( 'wert' => 62 ); } function mxfz_ruhepol( $u ) { return L() ? '' : '<div class="mxst-card"><h3>Ruhepol-Wert</h3><p>62 von 100</p></div>'; }
+function mxst_voll() { return ! L(); }
+// Ruhepol: Durchgang seit 10 Tagen (Woche 2), Gesamt-Stress 12 beim Start und 9 nach Woche 1, ein früherer Durchgang, Stress im Moment abends höher
+function mxst_daten( $u ) {
+	if ( L() ) { return array(); } $mom = array();
+	for ( $n = 1; $n <= 8; $n++ ) { $mom[] = array( $GLOBALS['JETZT'] - $n * 86400 + 9 * 3600, 6, 'beruf' ); } for ( $n = 1; $n <= 3; $n++ ) { $mom[] = array( $GLOBALS['JETZT'] - $n * 86400 - 2 * 3600, 3, '' ); } foreach ( array( 40, 41 ) as $n ) { $mom[] = array( $GLOBALS['JETZT'] - $n * 86400, 8, '' ); }
+	return array( 'wert' => 62, 'start_d' => tag( 10 ), 'plan' => array( 't' => array( 1 => array() ), 'ziel' => 'Abends leichter abschalten.', 'areas' => array( 'beruf', 'partner' ) ), 'wk' => array( 0 => array( 'p' => array( 3, 3, 3, 3 ), 'r' => array( 'beruf' => 8, 'partner' => 6 ) ), 1 => array( 'p' => array( 2, 3, 2, 2 ), 'r' => array( 'beruf' => 6, 'partner' => 6 ) ) ),
+		'mom' => $mom, 'frei' => array( tag( 3 ) => array( 'n_ausatmen' ) ), 'frueher' => array( array( 'start_d' => tag( 45 ), 'bis' => tag( 11 ), 'wert' => 48, 'wk' => array( 0 => array( 'p' => array( 4, 4, 4, 3 ) ), 3 => array( 'p' => array( 3, 3, 3, 3 ) ) ) ) ) );
+}
+function mxst_pss_wert( $l ) { return array_sum( array_map( 'intval', (array) $l ) ); } function mxst_pss_stufe( $w ) { return $w <= 6 ? 'niedrig' : ( $w <= 12 ? 'mittel' : 'hoch' ); }
+function mxst_bereich_name( $b ) { $n = array( 'beruf' => '💼 Beruf und Arbeit', 'partner' => '💑 Partnerschaft' ); return $n[ $b ] ?? ''; } function mxst_band( $ts ) { $h = (int) gmdate( 'G', (int) $ts ); return $h < 11 ? 'm' : ( $h < 17 ? 't' : 'a' ); }
+function mxst_woche_nr( $d, $datum = null ) { $datum = $datum ?: tag( 0 ); return 1 + (int) floor( ( strtotime( $datum . ' 12:00:00 UTC' ) - strtotime( $d['start_d'] . ' 12:00:00 UTC' ) ) / ( 7 * 86400 ) ); }
+function mxsb_saeulen() { return array( 'k' => array( 'Körper', '💪' ), 'm' => array( 'Mental', '🧠' ), 'n' => array( 'Nervensystem', '🫀' ) ); }
+function mxsb_bib() { return array( 'n_ausatmen' => array( 'n', 'Langes Ausatmen', '2 Min.', 2, array(), array(), 1, array(), 'u', false ) ); }
+function mxst_streak( $d ) { return 2; } function mxst_statistik( $d ) { return array( 'best' => 5, 'n' => array() ); }
+// Tagesplan: morgens Nervensystem (an geraden Tagen gemacht), tagsüber ein Powermove (jeden dritten Tag), abends Mental (nie)
+function mxst_zeilen( $u, $d, $t = null ) { $n = (int) round( ( $GLOBALS['JETZT'] - strtotime( $t . ' 10:00:00 UTC' ) ) / 86400 ); return array( 'bl' => array( 'm' => array( array( 'typ' => 'u', 'ex' => array( 'n', 'Langes Ausatmen', '2 Min.', 2 ), 'ok' => 0 === $n % 2 ) ), 't' => array( array( 'typ' => 'pm', 'ex' => array( 'k', 'Powermove: Kniebeugen', '30 Sek.', 0.5 ), 'ok' => 0 === $n % 3, 'n' => 2 ) ), 'a' => array( array( 'typ' => 'u', 'ex' => array( 'm', 'Gedanken beobachten', '5 Min.', 5 ), 'ok' => false ) ) ) ); } function mxfz_ruhepol( $u ) { return L() ? '' : '<div class="mxst-card"><h3>Ruhepol-Wert</h3><p>62 von 100</p></div>'; }
 
 if ( ! L() ) {
 	$GLOBALS['M']['mxbo_gs'] = array( array( 'pol' => 'pos', 't' => 'Ich darf' ), array( 'pol' => 'neg', 't' => 'Ich muss', 'n' => 'Ich darf wählen' ), array( 'pol' => 'neg', 't' => 'Ich kann nicht', 'n' => '' ), array( 'pol' => '', 't' => 'offen' ) );
@@ -312,6 +327,15 @@ if ( ! L() ) {
 	// BOLT und CO2-Training (Konto 6): 14 Messungen, 8 davon mit CO2-Training in den 7 Tagen davor
 	$z6 = array_values( array_filter( mxfn_zus( 6 ), function ( $x ) { return false !== strpos( $x['t'], 'CO2-Training' ); } ) );
 	p( 1 === count( $z6 ) && array( 'relax', 'relax' ) === $z6[0]['b'] && 'BOLT 25 gegen 18 Sekunden · 8 Messungen mit, 6 ohne' === $z6[0]['s'], 'Zusammenhang CO2-Training und BOLT fehlt: ' . json_encode( mxfn_zus( 6 ), JSON_UNESCAPED_UNICODE ) );
+	// Ruhepol (1.505.0): gleicher Aufbau, Gesamt-Stress als Hauptzahl (weniger ist besser), Plan, Säulen
+	$rp = mxfn_karte( $uid, 'ruhepol' ); $ru = $teil( $rp, 'u' ); $rd = $teil( $rp, 'd' );
+	p( 'Überblick,Alles im Detail' === $reiter( $rp ) && false !== strpos( $ru, 'Dein Gesamt-Stress liegt bei 9 von 20, 3 weniger als beim Start.' ) && '9 / 20' === $zahl( $ru, 'Gesamt-Stress · weniger ist besser' ) && '30 %' === $zahl( $ru, 'vom Plan gemacht' ) && false !== strpos( $ru, '<b>9 / 20 <em class="up">▼</em></b>' ), 'Ruhepol: Satz, drei Zahlen, gesunkener Stress zeigt einen grünen Pfeil nach unten' );
+	p( false !== strpos( $ru, 'Seit dem Start ist dein Gesamt-Stress von 12 auf 9 gesunken. Das ist gut: weniger ist besser.' ) && false !== strpos( $ru, 'Stufe jetzt: <b>mittel</b>' ) && false !== strpos( $ru, 'Du bist in <b>Woche 2 von 4</b>. Dein Ziel: Abends leichter abschalten.' ) && false !== strpos( $ru, '10 von 33 geplanten Übungen gemacht' ) && 1 === preg_match( '#Woche 1</span>.*?<b>6 / 21</b>.*?Woche 2</span>.*?<b>4 / 12</b>#s', $ru ), 'Ruhepol, Überblick: Stress-Verlauf in Worten und der Plan mit gemacht von geplant' );
+	p( false !== strpos( $ru, 'Im Schnitt <b>5,4 von 10</b> <em class="up">▼</em>, in den 30 Tagen davor 8 · an 8 Tagen eingetragen.' ) && false !== strpos( $ru, 'Dein Stress ist meist abends am höchsten (Ø 6). Am stärksten erlebst du ihn bei „💼 Beruf und Arbeit“ (Ø 6).' ), 'Ruhepol, Überblick: Stress im Moment mit Vergleich und Muster' );
+	p( 1 === preg_match( '#Im Plan: gemacht von geplant je Säule.*?Mental</span>.*?<b>0 / 11</b>.*?Nervensystem</span>.*?<b>6 / 11</b>.*?Powermoves</span>.*?<b>4 / 11</b>.*?Das kommt gerade zu kurz: Mental, Powermoves\.#s', $rd ) && 1 === preg_match( '#Frei gewählt: aus dem Werkzeugkasten.*?Nervensystem</span>.*?<b>1 ×</b>#s', $rd ), 'Ruhepol, Detail: Säulen im Plan und frei gewählte Übungen getrennt' );
+	p( 1 === preg_match( '#Deine häufigsten Übungen · 30 Tage.*?rund 18 Minuten geübt.*?Langes Ausatmen</span>.*?<b>7 ×</b>#s', $rd ) && 1 === preg_match( '#Beruf und Arbeit</b><small>8 → 6 <em class="up">▼</em></small>#', $rd ) && 1 === preg_match( '#Deine Durchgänge.*?<td>4\.10\. bis 7\.11\.</td><td>48</td><td>15 → 12 <em class="up">▼</em></td>.*?<td>Seit 8\.11\. \(läuft\)</td><td>62</td><td>12 → 9#s', $rd ), 'Ruhepol, Detail: häufigste Übungen mit Minuten, Lebensbereiche, Durchgänge im Vergleich' );
+	p( false === strpos( $rp, 'mxst-card' ) && false === strpos( $rp, 'Mit regelmäßigem Üben steigt dein Wert' ) && false === strpos( $ru, 'Ruhepol-Wert' ), 'Ruhepol: die alte eingebettete Ansicht ist raus, der Ruhepol-Wert steht nur noch im Detail' );
+	p( '<em class="up">▼</em>' === mxfn_pfeil_weniger( 3, 5 ) && '<em class="dn">▲</em>' === mxfn_pfeil_weniger( 5, 3 ), 'Pfeil für „weniger ist besser“' );
 	// Meine Zähler: eine Zeile je Zähler (30 Tage), ein Zähler im Detail per Auswahl
 	$zk = mxfn_karte( $uid, 'zaehler' ); $zu = $teil( $zk, 'u' ); if ( '' === $zu ) { $zu = $zk; }
 	p( false !== strpos( $zk, 'Du hast an 8 der letzten 30 Tage gezählt' ) && false !== strpos( $zk, 'Am treuesten bist du bei „Reality Check“.' ) && '8 / 30' === $zahl( $zk, 'Tage gezählt' ), 'Meine Zähler: ein Satz fürs Ganze, Tage gezählt wie auf der Kachel' );

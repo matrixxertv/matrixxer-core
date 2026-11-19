@@ -92,7 +92,7 @@ function mxfn_aktiv( $uid ) {
 		foreach ( array( 'mxmr_iw', 'mxen_satz_v' ) as $mk ) { $m = get_user_meta( $uid, $mk, true ); foreach ( is_array( $m ) ? $m : array() as $d => $n ) { if ( (int) $n > 0 && (string) $d >= $von ) { $o['zaehler'][ (string) $d ] = 1; } } } // Intention für die Nacht und tragender Satz
 	}
 	$rp = get_user_meta( $uid, 'mxst', true );
-	if ( is_array( $rp ) ) { foreach ( (array) ( $rp['done'] ?? array() ) as $d => $l ) { if ( (string) $d >= $von && $l ) { $o['ruhepol'][ (string) $d ] = 1; } } foreach ( (array) ( $rp['pm'] ?? array() ) as $d => $n ) { if ( (string) $d >= $von && (int) $n > 0 ) { $o['ruhepol'][ (string) $d ] = 1; } } }
+	if ( is_array( $rp ) ) { foreach ( (array) ( $rp['done'] ?? array() ) as $d => $l ) { if ( (string) $d >= $von && $l ) { $o['ruhepol'][ (string) $d ] = 1; } } foreach ( (array) ( $rp['pm'] ?? array() ) as $d => $n ) { if ( (string) $d >= $von && (int) $n > 0 ) { $o['ruhepol'][ (string) $d ] = 1; } } foreach ( (array) ( $rp['frei'] ?? array() ) as $d => $l ) { if ( (string) $d >= $von && $l ) { $o['ruhepol'][ (string) $d ] = 1; } } }
 	return $c[ $uid ] = $o;
 }
 // Atmen und Meditieren (Minuten) gehören zu Relax & Atmen, alle anderen Zähler zu „Meine Zähler“
@@ -215,8 +215,8 @@ function mxfn_zus( $uid ) {
 	$pz = function ( $x ) { return (int) round( 100 * $x[0] / max( 1, $x[1] ) ); };
 	// Ein Wert ist höher an Tagen mit … (Voreinstellung: Stimmung von 5). $p: w = Werte je Tag, was = Name des Werts, min = kleinster Unterschied, ein = Einheit, tage = Wort für die Tage, n = Mindestzahl
 	$mw = function ( $mit, $b, $text, $p = array() ) use ( &$o, $st ) {
-		$werte = $p['w'] ?? $st; $min = (float) ( $p['min'] ?? 0.4 ); if ( ! $mit || ! $werte ) { return; } $r = mxfn_zus_mw( $mit, $werte, (int) ( $p['n'] ?? 8 ) ); if ( ! $r || $r[0] - $r[2] < $min ) { return; }
-		$o[] = array( 'b' => $b, 't' => $text, 's' => ( $p['was'] ?? 'Stimmung' ) . ' ' . mxfn_komma( $r[0] ) . ' gegen ' . mxfn_komma( $r[2] ) . ( $p['ein'] ?? ' (von 5)' ) . ' · ' . $r[1] . ' ' . ( $p['tage'] ?? 'Tage' ) . ' mit, ' . $r[3] . ' ohne', 'w' => min( 1, ( $r[0] - $r[2] ) / ( 5 * $min ) ) );
+		$werte = $p['w'] ?? $st; $min = (float) ( $p['min'] ?? 0.4 ); if ( ! $mit || ! $werte ) { return; } $r = mxfn_zus_mw( $mit, $werte, (int) ( $p['n'] ?? 8 ) ); if ( ! $r ) { return; } $df = empty( $p['inv'] ) ? $r[0] - $r[2] : $r[2] - $r[0]; if ( $df < $min ) { return; }
+		$o[] = array( 'b' => $b, 't' => $text, 's' => ( $p['was'] ?? 'Stimmung' ) . ' ' . mxfn_komma( $r[0] ) . ' gegen ' . mxfn_komma( $r[2] ) . ( $p['ein'] ?? ' (von 5)' ) . ' · ' . $r[1] . ' ' . ( $p['tage'] ?? 'Tage' ) . ' mit, ' . $r[3] . ' ohne', 'w' => min( 1, $df / ( 5 * $min ) ) );
 	};
 	// … tritt öfter ein nach Tagen mit …
 	$qu = function ( $mit, $erg, $plus, $b, $text, $was, $beide = '', $ein = 'Nächten' ) use ( &$o, $pz ) {
@@ -232,6 +232,17 @@ function mxfn_zus( $uid ) {
 	$mw( $rp, array( 'ruhepol', 'logbuch' ), 'An Tagen mit einer Ruhepol-Übung ist deine Stimmung höher' );
 	$wo = array(); foreach ( (array) ( $a['woche'] ?? array() ) as $d => $x ) { $wo[ (string) $d ] = 1; }
 	$mw( $wo, array( 'woche', 'logbuch' ), 'An Tagen mit einem Eintrag im 52-Wochen-Programm ist deine Stimmung höher' );
+	// Ruhepol (1.505.0): Schlaf der folgenden Nacht, Energie und der Stress im Moment (1 bis 10, weniger ist besser)
+	$rd = function_exists( 'mxst_daten' ) && ( ! function_exists( 'mxst_voll' ) || mxst_voll() ) ? (array) mxst_daten( $uid ) : array(); $mom = array(); foreach ( mxfn_rp_mom( $rd ) as $d => $x ) { if ( $d >= $von ) { $mom[ $d ] = $x; } }
+	$sp = array( 'w' => $mom, 'was' => 'Stress im Moment', 'ein' => ' (von 10)', 'min' => 0.8 );
+	$rpn = array(); foreach ( $rp as $d => $x ) { $rpn[ mxfn_plus( $d, 1 ) ] = 1; }
+	$mw( $rpn, array( 'ruhepol', 'logbuch' ), 'Nach Tagen mit einer Ruhepol-Übung schläfst du besser', array( 'w' => $sl, 'was' => 'Schlaf' ) );
+	$mw( $rp, array( 'ruhepol', 'logbuch' ), 'An Tagen mit einer Ruhepol-Übung ist deine Energie höher', array( 'w' => $en, 'was' => 'Energie' ) );
+	if ( $mom ) {
+		$mw( $rp, array( 'ruhepol', 'ruhepol' ), 'An Tagen mit einer Ruhepol-Übung ist dein Stress im Moment niedriger', array( 'inv' => 1 ) + $sp );
+		$trg = array(); foreach ( mxfn_logbuch( $uid ) as $d => $x ) { if ( is_array( $x ) && ! empty( $x['trig'] ) && (string) $d >= $von ) { $trg[ (string) $d ] = 1; } }
+		$mw( $trg, array( 'selbst', 'ruhepol' ), 'An Tagen mit Trigger ist dein Stress im Moment höher', $sp );
+	}
 	$trt = array(); foreach ( $er as $d => $v ) { if ( $v ) { $trt[ $d ] = 1; } }
 	$mw( $trt, array( 'nacht', 'logbuch' ), 'An Tagen, an denen du dich an einen Traum erinnerst, ist deine Stimmung höher', array( 'w' => array_intersect_key( $st, $er ) ) ); // nur Tage, an denen die Nacht eingetragen ist
 	if ( array_sum( $kl ) >= 2 ) { $qu( $rc, $kl, 1, array( 'zaehler', 'nacht' ), 'Nach Tagen mit Reality Checks hast du öfter einen Klartraum', 'Klartraum' ); }
@@ -252,6 +263,7 @@ function mxfn_zus( $uid ) {
 		$mw( array_intersect_key( $gut, $bolt ), array( 'relax', 'logbuch' ), 'Nach gutem Schlaf ist dein BOLT-Wert höher', array( 'w' => array_intersect_key( $bolt, $sl ), 'n' => 5 ) + $bp );
 		$so = array_values( $bolt ); sort( $so ); $md = $so[ intdiv( count( $so ), 2 ) ]; $hb = array(); foreach ( $bolt as $d => $v ) { if ( $v >= $md ) { $hb[ $d ] = 1; } }
 		$mw( $hb, array( 'relax', 'logbuch' ), 'An Tagen mit hohem BOLT-Wert ist deine Energie höher', array( 'w' => array_intersect_key( $en, $bolt ), 'was' => 'Energie', 'n' => 5, 'tage' => 'Messungen' ) );
+		if ( $mom ) { $mw( $hb, array( 'relax', 'ruhepol' ), 'An Tagen mit hohem BOLT-Wert ist dein Stress im Moment niedriger', array( 'inv' => 1, 'n' => 5, 'tage' => 'Messungen', 'w' => array_intersect_key( $mom, $bolt ) ) + $sp ); }
 	}
 	// Klartraum oder hypnagoges Erlebnis nach Meditation bzw. nach Hypnose (zählt zum Nachtlabor)
 	$seq = mxfn_nacht_seq( $uid ); $kh = array(); foreach ( $er as $d => $v ) { $kh[ $d ] = ( $kl[ $d ] || ! empty( $seq[ $d ]['hy'] ) ) ? 1 : 0; } foreach ( $seq as $d => $x ) { if ( ! isset( $kh[ $d ] ) && $d >= $von ) { $kh[ $d ] = ( $x['hy'] || $x['kl'] || $x['as'] ) ? 1 : 0; } }
@@ -273,6 +285,12 @@ function mxfn_zus( $uid ) {
 				$erg = array_intersect_key( $y[0], $alle ); if ( array_sum( $erg ) < $y[3] ) { continue; } $best = null;
 				foreach ( $ph as $k => $set ) { $r = mxfn_zus_q( $set, $erg, 0 ); if ( ! $r ) { continue; } $df = $pz( array( $r[0], $r[1] ) ) - $pz( array( $r[2], $r[3] ) ); if ( $df >= 20 && ( null === $best || $df > $best[0] ) ) { $best = array( $df, $k, $r ); } }
 				if ( $best ) { $o[] = array( 'b' => array( 'logbuch', 'nacht' ), 't' => 'In der Zyklusphase „' . ( $pn[ $best[1] ] ?? $best[1] ) . '“ ' . $y[1], 's' => $y[2] . ' in ' . $best[2][0] . ' von ' . $best[2][1] . ' Nächten, sonst in ' . $best[2][2] . ' von ' . $best[2][3], 'w' => min( 1, $best[0] / 100 ) ); }
+			}
+			// Zyklusphase und Stress im Moment: die Phase mit dem höchsten Schnitt
+			if ( $mom ) {
+				$pm = array(); $pa = array(); foreach ( $mom as $d => $x ) { $p = mxtb_phase( $d, $zs2 ); if ( is_array( $p ) && ! empty( $p['phase'] ) ) { $pm[ (string) $p['phase'] ][ $d ] = 1; $pa[ $d ] = $x; } } $best = null;
+				foreach ( $pm as $k => $set ) { $r = mxfn_zus_mw( $set, $pa ); if ( $r && $r[0] - $r[2] >= 0.8 && ( null === $best || $r[0] - $r[2] > $best[0] ) ) { $best = array( $r[0] - $r[2], $k, $r ); } }
+				if ( $best ) { $o[] = array( 'b' => array( 'logbuch', 'ruhepol' ), 't' => 'In der Zyklusphase „' . ( $pn[ $best[1] ] ?? $best[1] ) . '“ ist dein Stress im Moment am höchsten', 's' => 'Stress im Moment ' . mxfn_komma( $best[2][0] ) . ' gegen ' . mxfn_komma( $best[2][2] ) . ' (von 10) · ' . $best[2][1] . ' Tage in dieser Phase, ' . $best[2][3] . ' sonst', 'w' => min( 1, $best[0] / 4 ) ); }
 			}
 		}
 	}
@@ -1249,11 +1267,108 @@ function mxfn_k_zaehler( $uid ) {
 	return array( 'satz' => $satz, 'z' => $zk, 'u' => $u );
 }
 
+// ---------------------------------------------------------------------------
+// Ruhepol (neu in 1.505.0): gleicher Aufbau wie alle Karten. Die Hauptzahl ist der Gesamt-Stress aus dem Wochen-Check (weniger ist besser),
+// der Ruhepol-Wert steht als Startwert des Durchgangs im Detail. Gezählt wird nach Säulen, getrennt nach Plan und frei gewählten Übungen.
+// ---------------------------------------------------------------------------
+// Stress im Moment je Tag (Schnitt der Einträge, 1 bis 10), aus den Ruhepol-Daten
+function mxfn_rp_mom( $d ) {
+	$t = array(); foreach ( (array) ( $d['mom'] ?? array() ) as $e ) { if ( ! is_array( $e ) || empty( $e[0] ) ) { continue; } $t[ wp_date( 'Y-m-d', (int) $e[0] ) ][] = (int) ( $e[1] ?? 0 ); }
+	$o = array(); foreach ( $t as $k => $l ) { $o[ $k ] = array_sum( $l ) / count( $l ); } ksort( $o ); return $o;
+}
+// Pfeil für Werte, bei denen weniger besser ist (Stress): gesunken ist grün
+function mxfn_pfeil_weniger( $jetzt, $vor ) { return (float) $jetzt < (float) $vor ? '<em class="up">▼</em>' : ( (float) $jetzt > (float) $vor ? '<em class="dn">▲</em>' : '<em class="eq">●</em>' ); }
+// Die letzten 30 Tage des Plans (frühestens ab dem Start des Durchgangs): geplant und gemacht je Säule, je Plan-Woche, die Übungen und die Minuten
+function mxfn_rp_plan( $uid, $d ) {
+	$o = array( 'soll' => 0, 'ist' => 0, 'sae' => array(), 'wo' => array(), 'ueb' => array(), 'min' => 0.0, 'tage' => 0 );
+	if ( ! function_exists( 'mxst_zeilen' ) || empty( $d['plan']['t'] ) || empty( $d['start_d'] ) ) { return $o; }
+	$heute = mxfn_heute(); $ab = max( mxfn_plus( $heute, -29 ), (string) $d['start_d'] );
+	for ( $t = $ab; $t <= $heute; $t = mxfn_plus( $t, 1 ) ) {
+		$z = (array) mxst_zeilen( $uid, $d, $t ); $o['tage']++; $wn = function_exists( 'mxst_woche_nr' ) ? max( 1, (int) mxst_woche_nr( $d, $t ) ) : 1;
+		if ( ! isset( $o['wo'][ $wn ] ) ) { $o['wo'][ $wn ] = array( 0, 0 ); }
+		foreach ( (array) ( $z['bl'] ?? array() ) as $bl ) {
+			foreach ( (array) $bl as $r ) {
+				$ex = (array) ( $r['ex'] ?? array() ); $typ = (string) ( $r['typ'] ?? '' ); $s = 'atem' === $typ ? 'atem' : ( 'pm' === $typ ? 'pm' : (string) ( $ex[0] ?? 'm' ) ); $ok = ! empty( $r['ok'] );
+				if ( ! isset( $o['sae'][ $s ] ) ) { $o['sae'][ $s ] = array( 0, 0 ); }
+				$o['soll']++; $o['sae'][ $s ][1]++; $o['wo'][ $wn ][1]++;
+				if ( $ok ) { $o['ist']++; $o['sae'][ $s ][0]++; $o['wo'][ $wn ][0]++; $nm = (string) ( $ex[1] ?? '' ); if ( '' !== $nm ) { $o['ueb'][ $nm ] = ( $o['ueb'][ $nm ] ?? 0 ) + 1; } $o['min'] += (float) ( $ex[3] ?? 0 ) * ( 'pm' === $typ ? max( 1, (int) ( $r['n'] ?? 1 ) ) : 1 ); }
+			}
+		}
+	}
+	ksort( $o['wo'] ); return $o;
+}
 function mxfn_k_ruhepol( $uid ) {
-	$h = function_exists( 'mxfz_ruhepol' ) ? (string) mxfz_ruhepol( $uid ) : '';
-	if ( '' === trim( $h ) ) { return mxfn_leer( 'Mach im Ruhepol deinen ersten Check, dann siehst du hier deinen Wert und deinen Verlauf.' ); }
-	$a = mxfn_aktiv( $uid ); $heute = mxfn_heute(); $j = mxfn_in( $a['ruhepol'] ?? array(), mxfn_plus( $heute, -29 ), $heute ); $v = mxfn_in( $a['ruhepol'] ?? array(), mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) );
-	return array( 'satz' => 'Du hast an ' . $j . ' der letzten 30 Tage im Ruhepol geübt, ' . mxfn_gegen( $j, $v ) . '.', 'u' => '<div class="mxfn-alt">' . $h . '</div>' );
+	$d = function_exists( 'mxst_daten' ) ? (array) mxst_daten( $uid ) : array();
+	if ( ! $d ) { return mxfn_leer( 'Mach im Ruhepol deinen ersten Check, dann siehst du hier deinen Stress-Verlauf, deinen Plan und was du übst.' ); }
+	if ( ! function_exists( 'mxst_pss_wert' ) || ! function_exists( 'mxsb_saeulen' ) ) { $h = function_exists( 'mxfz_ruhepol' ) ? (string) mxfz_ruhepol( $uid ) : ''; return '' !== trim( $h ) ? '<div class="mxfn-alt">' . $h . '</div>' : mxfn_leer( 'Der Ruhepol ist gerade nicht verfügbar.' ); }
+	$heute = mxfn_heute(); $v30 = mxfn_plus( $heute, -29 ); $b60 = mxfn_plus( $heute, -30 ); $v60 = mxfn_plus( $heute, -59 );
+	$a = mxfn_aktiv( $uid ); $j = mxfn_in( $a['ruhepol'] ?? array(), $v30, $heute ); $v = mxfn_in( $a['ruhepol'] ?? array(), $v60, $b60 );
+	// Gesamt-Stress aus dem Wochen-Check: Start und jede Woche (0 bis 20, weniger ist besser)
+	$wk = (array) ( $d['wk'] ?? array() ); ksort( $wk ); $st = array(); foreach ( $wk as $k => $x ) { $st[ (int) $k ] = (int) mxst_pss_wert( (array) ( $x['p'] ?? array() ) ); }
+	$s0 = $st ? (int) reset( $st ) : null; $s1 = $st ? (int) end( $st ) : null; $stufe = null !== $s1 && function_exists( 'mxst_pss_stufe' ) ? (string) mxst_pss_stufe( $s1 ) : '';
+	$pl = mxfn_rp_plan( $uid, $d ); $pct = $pl['soll'] ? (int) round( 100 * $pl['ist'] / $pl['soll'] ) : null;
+	$satz = 'Du hast an ' . $j . ' der letzten 30 Tage im Ruhepol geübt, ' . mxfn_gegen( $j, $v ) . '.';
+	if ( null !== $s1 ) { $satz .= ' Dein Gesamt-Stress liegt bei ' . $s1 . ' von 20' . ( count( $st ) > 1 ? ( $s1 < $s0 ? ', ' . ( $s0 - $s1 ) . ' weniger als beim Start' : ( $s1 > $s0 ? ', ' . ( $s1 - $s0 ) . ' mehr als beim Start' : ', so wie beim Start' ) ) : '' ) . '.'; }
+	$z = array( array( '📆', $j . ' / 30', 'Tage geübt', mxfn_pfeil( $j, $v ) ) );
+	if ( null !== $s1 ) { $z[] = array( '🌡', $s1 . ' / 20', 'Gesamt-Stress · weniger ist besser', count( $st ) > 1 ? mxfn_pfeil_weniger( $s1, $s0 ) : '' ); }
+	if ( null !== $pct ) { $z[] = array( '✅', $pct . ' %', 'vom Plan gemacht' ); }
+	$u = ''; $det = ''; $box = function ( $titel, $in ) { return '<div class="mxfn-zk"><h4>' . $titel . '</h4>' . $in . '</div>'; };
+	// 1. Stress-Verlauf in Worten und als Säulen
+	if ( $st ) {
+		$sa = array(); foreach ( $st as $k => $x ) { $sa[] = array( 0 === $k ? 'Start' : 'W' . $k, $x ); }
+		$tx = count( $st ) > 1 ? ( $s1 < $s0 ? 'Seit dem Start ist dein Gesamt-Stress von ' . $s0 . ' auf ' . $s1 . ' gesunken. Das ist gut: weniger ist besser.' : ( $s1 > $s0 ? 'Seit dem Start ist dein Gesamt-Stress von ' . $s0 . ' auf ' . $s1 . ' gestiegen. Einzelne Wochen schwanken.' : 'Dein Gesamt-Stress ist seit dem Start gleich geblieben (' . $s1 . ').' ) ) : 'Dein Gesamt-Stress beim Start: ' . $s1 . '. Nach dem ersten Wochen-Check siehst du hier, wie er sich bewegt.';
+		$u .= $box( '🌡 Dein Stress-Verlauf', '<p class="mxfn-zy">' . esc_html( $tx ) . ( '' !== $stufe ? ' Stufe jetzt: <b>' . esc_html( $stufe ) . '</b>.' : '' ) . '</p>' . ( count( $sa ) > 1 ? '<p class="mxfn-h">Gesamt-Stress je Wochen-Check, von 0 (ganz ruhig) bis 20 (sehr hoch).</p>' . mxfn_saeulen( $sa ) : '' ) );
+	}
+	// 2. Dein Plan: Woche, Ziel, gemacht von geplant
+	if ( $pl['soll'] ) {
+		$wn = function_exists( 'mxst_woche_nr' ) ? max( 1, (int) mxst_woche_nr( $d ) ) : 1; $ziel = trim( wp_strip_all_tags( (string) ( $d['plan']['ziel'] ?? '' ) ) );
+		$in = '<p class="mxfn-zy">' . ( $wn <= 4 ? 'Du bist in <b>Woche ' . $wn . ' von 4</b>.' : 'Du hast die 4 Wochen geschafft und übst weiter mit dem Plan von Woche 4.' ) . ( '' !== $ziel ? ' Dein Ziel: ' . esc_html( $ziel ) : '' ) . '</p>'
+			. '<div class="mxfn-zb"><span><b>' . $pl['ist'] . ' von ' . $pl['soll'] . ' geplanten Übungen gemacht</b><small>' . $pct . ' %</small></span><i><u style="width:' . $pct . '%"></u></i></div>';
+		if ( count( $pl['wo'] ) > 1 ) { $wb = ''; foreach ( $pl['wo'] as $k => $x ) { $wb .= '<div class="mxfn-b"><span>Woche ' . (int) $k . '</span><i><u style="width:' . (int) round( 100 * $x[0] / max( 1, $x[1] ) ) . '%"></u></i><b>' . (int) $x[0] . ' / ' . (int) $x[1] . '</b></div>'; } $in .= '<div class="mxfn-bs">' . $wb . '</div>'; }
+		$u .= $box( '🗓 Dein Plan', $in . '<p class="mxfn-h" style="margin-top:8px">Gezählt sind die letzten ' . (int) $pl['tage'] . ' Tage dieses Durchgangs.</p>' );
+	}
+	// 3. Stress im Moment und dein Muster (letzte 30 Tage gegen die 30 davor)
+	$mom = mxfn_rp_mom( $d ); $m1 = array(); $m0 = array(); foreach ( $mom as $t => $x ) { if ( $t >= $v30 ) { $m1[] = $x; } elseif ( $t >= $v60 ) { $m0[] = $x; } }
+	if ( $m1 ) {
+		$a1 = array_sum( $m1 ) / count( $m1 ); $in = '<p class="mxfn-zy">Im Schnitt <b>' . mxfn_komma( $a1 ) . ' von 10</b> ' . ( $m0 ? mxfn_pfeil_weniger( round( $a1, 1 ), round( array_sum( $m0 ) / count( $m0 ), 1 ) ) . ', in den 30 Tagen davor ' . mxfn_komma( array_sum( $m0 ) / count( $m0 ) ) : '' ) . ' · an ' . count( $m1 ) . ( 1 === count( $m1 ) ? ' Tag' : ' Tagen' ) . ' eingetragen.</p>';
+		$bd = array( 'm' => array(), 't' => array(), 'a' => array() ); $br = array(); $ab = strtotime( $v30 . ' 00:00:00 UTC' ); $n = 0;
+		foreach ( (array) ( $d['mom'] ?? array() ) as $e ) { if ( ! is_array( $e ) || (int) ( $e[0] ?? 0 ) < $ab ) { continue; } $n++; $bd[ function_exists( 'mxst_band' ) ? (string) mxst_band( (int) $e[0] ) : 't' ][] = (int) $e[1]; if ( ! empty( $e[2] ) ) { $br[ (string) $e[2] ][] = (int) $e[1]; } }
+		if ( $n >= 6 ) {
+			$bn = array( 'm' => 'morgens', 't' => 'am Nachmittag', 'a' => 'abends' ); $av = array(); foreach ( $bd as $k => $l ) { if ( count( $l ) >= 2 ) { $av[ $k ] = array_sum( $l ) / count( $l ); } } arsort( $av ); $ms = array();
+			if ( count( $av ) > 1 ) { $k = (string) key( $av ); $ms[] = 'Dein Stress ist meist ' . $bn[ $k ] . ' am höchsten (Ø ' . mxfn_komma( $av[ $k ] ) . ').'; }
+			$bb = array(); foreach ( $br as $k => $l ) { if ( count( $l ) >= 2 ) { $bb[ $k ] = array_sum( $l ) / count( $l ); } } arsort( $bb );
+			if ( $bb && function_exists( 'mxst_bereich_name' ) ) { $k = (string) key( $bb ); $ms[] = 'Am stärksten erlebst du ihn bei „' . trim( wp_strip_all_tags( (string) mxst_bereich_name( $k ) ) ) . '“ (Ø ' . mxfn_komma( $bb[ $k ] ) . ').'; }
+			if ( $ms ) { $in .= '<p class="mxfn-tipp">💡 Dein Muster: ' . esc_html( implode( ' ', $ms ) ) . '</p>'; }
+		}
+		$u .= $box( '⚡ Stress im Moment · 30 Tage', $in );
+	}
+	// Alles im Detail: Lebensbereiche
+	$f = $wk ? (array) reset( $wk ) : array(); $l = $wk ? (array) end( $wk ) : array(); $lb = '';
+	foreach ( (array) ( $d['plan']['areas'] ?? array() ) as $b ) {
+		$a0 = (int) ( $f['r'][ $b ] ?? 0 ); $a1 = (int) ( $l['r'][ $b ] ?? 0 ); if ( ! $a0 || ! function_exists( 'mxst_bereich_name' ) ) { continue; } if ( ! $a1 ) { $a1 = $a0; }
+		$lb .= '<div class="mxfn-zb"><span><b>' . esc_html( trim( wp_strip_all_tags( (string) mxst_bereich_name( $b ) ) ) ) . '</b><small>' . ( count( $wk ) > 1 ? $a0 . ' → ' . $a1 . ' ' . mxfn_pfeil_weniger( $a1, $a0 ) : $a1 . ' von 10' ) . '</small></span><i><u style="width:' . ( 10 * $a1 ) . '%"></u></i></div>';
+	}
+	if ( '' !== $lb ) { $det .= mxfn_s( 'Deine Lebensbereiche', $lb, 'Belastung von 1 bis 10, vom Start bis zum letzten Wochen-Check. Weniger ist besser.' ); }
+	// Säulen: im Plan geplant und gemacht, dazu frei gewählte Übungen (Werkzeugkasten)
+	$sn = (array) mxsb_saeulen(); $name = function ( $k ) use ( $sn ) { return 'atem' === $k ? '🌬 Atmen' : ( 'pm' === $k ? '⚡ Powermoves' : ( isset( $sn[ $k ] ) ? $sn[ $k ][1] . ' ' . $sn[ $k ][0] : 'Weitere' ) ); };
+	if ( $pl['sae'] ) {
+		$zl = ''; $kurz = array(); $ord = array_merge( array_keys( $sn ), array( 'atem', 'pm' ) );
+		foreach ( $ord as $k ) { if ( ! isset( $pl['sae'][ $k ] ) ) { continue; } $x = $pl['sae'][ $k ]; $q = $x[1] ? $x[0] / $x[1] : 0; if ( $x[1] >= 4 && $q < 0.4 ) { $kurz[] = trim( preg_replace( '/^\S+\s/u', '', $name( $k ) ) ); } $zl .= '<div class="mxfn-b"><span>' . esc_html( $name( $k ) ) . '</span><i><u style="width:' . (int) round( 100 * $q ) . '%"></u></i><b>' . (int) $x[0] . ' / ' . (int) $x[1] . '</b></div>'; }
+		$det .= mxfn_s( 'Im Plan: gemacht von geplant je Säule', '<div class="mxfn-bs">' . $zl . '</div>' . ( $kurz ? '<p class="mxfn-tipp">💡 Das kommt gerade zu kurz: ' . esc_html( implode( ', ', $kurz ) ) . '.</p>' : '' ), 'Die letzten ' . (int) $pl['tage'] . ' Tage. Nur Übungen, die in deinem Plan stehen.' );
+	}
+	$bib = function_exists( 'mxsb_bib' ) ? (array) mxsb_bib() : array(); $fr = array(); $frn = 0; $ueb = $pl['ueb']; $min = (float) $pl['min'];
+	foreach ( (array) ( $d['frei'] ?? array() ) as $t => $ids ) { if ( (string) $t < $v30 ) { continue; } foreach ( (array) $ids as $id ) { $x = $bib[ (string) $id ] ?? null; if ( ! $x ) { continue; } $frn++; $k = 'pm' === ( $x[8] ?? '' ) ? 'pm' : (string) $x[0]; $fr[ $name( $k ) ] = ( $fr[ $name( $k ) ] ?? 0 ) + 1; $ueb[ (string) $x[1] ] = ( $ueb[ (string) $x[1] ] ?? 0 ) + 1; $min += (float) ( $x[3] ?? 0 ); } }
+	if ( $fr ) { arsort( $fr ); $det .= mxfn_s( 'Frei gewählt: aus dem Werkzeugkasten', mxfn_balken( $fr, ' ×' ), 'Übungen der letzten 30 Tage, die nicht im Plan standen.' ); }
+	if ( $ueb ) { arsort( $ueb ); $det .= mxfn_s( 'Deine häufigsten Übungen · 30 Tage', mxfn_balken( array_slice( $ueb, 0, 6, true ), ' ×' ), $min >= 1 ? 'Zusammen rund ' . mxfn_zahl( round( $min ) ) . ' Minuten geübt (ohne Atemübungen, die bei Relax & Atmen zählen).' : '' ); }
+	// Serien
+	if ( function_exists( 'mxst_streak' ) && function_exists( 'mxst_statistik' ) ) { $sk = (int) mxst_streak( $d ); $sb = (int) ( mxst_statistik( $d )['best'] ?? 0 ); $det .= mxfn_s( 'Deine Serien', mxfn_z( array( array( '🔥', $sk, 1 === $sk ? 'Tag in Folge' : 'Tage in Folge' ), array( '📅', max( $sk, $sb ), 'längste Serie' ) ) ) ); }
+	// Durchgänge im Vergleich: Ruhepol-Wert beim Start und Gesamt-Stress vom Start bis zum Ende
+	$tr = '';
+	$zeile = function ( $wann, $wert, $w ) { ksort( $w ); $p = array(); foreach ( $w as $x ) { $p[] = (int) mxst_pss_wert( (array) ( $x['p'] ?? array() ) ); } return '<tr><td>' . esc_html( $wann ) . '</td><td>' . ( null !== $wert ? (int) $wert : '–' ) . '</td><td>' . ( $p ? ( count( $p ) > 1 ? reset( $p ) . ' → ' . end( $p ) . ' ' . mxfn_pfeil_weniger( end( $p ), reset( $p ) ) : (string) reset( $p ) ) : '–' ) . '</td></tr>'; };
+	foreach ( (array) ( $d['frueher'] ?? array() ) as $x ) { if ( ! is_array( $x ) ) { continue; } $von = ! empty( $x['start_d'] ) ? (string) $x['start_d'] : ( ! empty( $x['start'] ) ? wp_date( 'Y-m-d', (int) $x['start'] ) : '' ); if ( '' === $von ) { continue; } $tr .= $zeile( mxfn_datum( $von ) . ( ! empty( $x['bis'] ) ? ' bis ' . mxfn_datum( (string) $x['bis'] ) : '' ), $x['wert'] ?? null, (array) ( $x['wk'] ?? array() ) ); }
+	$tr .= $zeile( 'Seit ' . ( ! empty( $d['start_d'] ) ? mxfn_datum( (string) $d['start_d'] ) : 'dem Start' ) . ' (läuft)', $d['wert'] ?? null, $wk );
+	$det .= mxfn_s( 'Deine Durchgänge', '<table class="mxfn-t"><tr><th>Zeitraum</th><th>Ruhepol-Wert beim Start</th><th>Gesamt-Stress</th></tr>' . $tr . '</table>', 'Der Ruhepol-Wert (bis 100, mehr ist besser) wird nur beim Check ermittelt und gilt als Startwert des Durchgangs. Der Gesamt-Stress (bis 20, weniger ist besser) bewegt sich mit jedem Wochen-Check.' );
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'det' => $det );
 }
 
 function mxfn_karte( $uid, $k ) {
