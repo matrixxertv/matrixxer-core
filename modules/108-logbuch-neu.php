@@ -234,6 +234,24 @@ function mxln_zy_zeilen( $ph ) {
 	foreach ( $z as $r ) { $h .= '<div><i>' . $r[0] . '</i><span><small>' . esc_html( $r[1] ) . '</small><b>' . esc_html( $r[2] ) . '</b></span>' . ( '' !== $r[3] ? '<em>' . esc_html( $r[3] ) . '</em>' : '' ) . '</div>'; }
 	return $h . '</div>';
 }
+// Überblick: der eigene Zyklus Tag für Tag (Stimmung, Stärke, Aspekt), zugeklappt
+function mxln_zyt_tabelle( $d ) {
+	if ( ! function_exists( 'mxtb_phase' ) || ! function_exists( 'mxtb_eintraege' ) || ! function_exists( 'mxtb_ein' ) || ! mxtb_ein( 'zyklus' ) ) { return ''; }
+	$ph = mxtb_phase( $d ); if ( ! $ph ) { return ''; }
+	$z = mxln_zyt_zeilen( $d ); $m = mxln_zyt_marken( get_current_user_id() ); $e = (array) mxtb_eintraege(); $t0 = strtotime( (string) $ph['start'] . ' 12:00:00 UTC' );
+	$h = '';
+	foreach ( $z['z'] as $r ) {
+		$mood = ''; $st = ''; $oa = ''; $k = $m[ $r['d'] ] ?? null;
+		if ( $k && 2 === $k['s'] && '' !== $k['t'] ) { $mood = $k['t']; $st = $k['st']; $oa = $k['oa']; }
+		elseif ( $k && 1 === $k['s'] ) { $mood = '✔ ' . $r['s']; }
+		else {
+			$f = (array) ( $e[ gmdate( 'Y-m-d', $t0 + ( $r['d'] - 1 ) * DAY_IN_SECONDS ) ]['f'] ?? array() ); $w = array_values( array_filter( array_map( 'strval', (array) ( $f['zy_hg'] ?? array() ) ) ) );
+			if ( $w ) { $mood = implode( ', ', $w ); $sv = $f['zy_hgs'] ?? ''; $st = is_numeric( $sv ) ? ( (int) $sv >= 4 ? 'Stark' : ( 3 === (int) $sv ? 'Mittel' : 'Leicht' ) ) : (string) $sv; $as = array(); foreach ( $w as $q ) { $a = mxln_zy_hg_aspekt( $q ); if ( '' !== $a ) { $as[ $a ] = 1; } } $oa = implode( ', ', array_keys( $as ) ); }
+		}
+		$h .= '<tr' . ( (int) $z['heute'] === (int) $r['d'] ? ' class="heute"' : '' ) . '><td>' . (int) $r['d'] . '</td><td>' . esc_html( $r['l'] ) . '</td><td>' . ( '' !== $mood ? esc_html( $mood ) : '–' ) . '</td><td>' . ( '' !== $st ? esc_html( $st ) : '–' ) . '</td><td>' . ( '' !== $oa ? esc_html( $oa ) : '–' ) . '</td></tr>';
+	}
+	return '<details class="mxln-zyd mxln-zq-d"><summary>Tabelle öffnen: ' . count( $z['z'] ) . ' Tage</summary><div class="mxln-zq-w"><table class="mxln-zq-tab"><thead><tr><th>Tag</th><th>Phase</th><th>Stimmung</th><th>Stärke</th><th>Aspekt</th></tr></thead><tbody>' . $h . '</tbody></table></div></details>';
+}
 function mxln_zyklus_info( $d, $s ) {
 	$o = array(); if ( ! function_exists( 'mxtb_phase' ) ) { return $o; }
 	$ph = mxtb_phase( $d, $s ); $info = function_exists( 'mxtb_phase_info' ) ? mxtb_phase_info() : array(); $pn = function_exists( 'mxtb_phasen' ) ? mxtb_phasen() : array(); $i = $ph ? ( $info[ $ph['phase'] ] ?? null ) : null;
@@ -247,6 +265,7 @@ function mxln_zyklus_info( $d, $s ) {
 	}
 	if ( $ph && function_exists( 'mxtb_zyklus_kurz' ) && function_exists( 'mxtb_zyklus_basis' ) ) { $o[] = array( 'ⓘ Zur Berechnung', '<ul class="mxln-zyl"><li><em>Dein Zyklus</em>' . mxtb_zyklus_kurz( $ph ) . '</li><li><em>Woher die Schätzung kommt</em>' . esc_html( mxtb_zyklus_basis( $ph ) ) . '</li></ul><p class="mxln-zyz"><em>Gut zu wissen</em>Je mehr Perioden und Eisprünge du einträgst, desto genauer wird die Zykluslänge berechnet. Das sind allgemeine Erfahrungswerte, jeder Körper ist anders.</p>' ); }
 	if ( $ph ) { $hg = mxln_zy_hg_auswertung( $s ); if ( '' !== $hg ) { array_splice( $o, 1, 0, array( array( '🔍 Zyklus und Hintergrund-Stimmung', $hg ) ) ); } }
+	$tb = mxln_zyt_tabelle( $d ); if ( '' !== $tb ) { $o[] = array( '📋 Mein Zyklus Tag für Tag', '<p>Deine Zykluslänge: ' . (int) $ph['len'] . ' Tage. Stimmung, Stärke und Aspekt aus deinen Einträgen.</p>' . $tb ); }
 	return $o;
 }
 // Hintergrund-Stimmung -> Aspekt (Standard-Aspekte aus dem Beobachter); eigene Stimmungen werden nach Stichwörtern zugeordnet
@@ -322,16 +341,17 @@ function mxln_zyt_zeilen( $tag ) {
 }
 function mxln_zyt_optionen() { foreach ( mxln_bt_def() as $b ) { foreach ( $b['f'] as $f ) { if ( 'zy_hg' === $f['k'] ) { return array_values( (array) $f['o'] ); } } } return array(); }
 // Die Stimmung des heutigen Zyklustags landet auch im Eintrag von heute (für die Auswertung „Zyklus und Hintergrund-Stimmung“)
-function mxln_zyt_heute_sync( $tag, $alt, $neu ) {
+function mxln_zyt_heute_sync( $tag, $alt, $neu, $st = '' ) {
 	if ( ! function_exists( 'mxtb_eintraege' ) || ! function_exists( 'mxtb_eintraege_save' ) ) { return; }
 	$e = (array) mxtb_eintraege(); $f = (array) ( $e[ $tag ]['f'] ?? array() ); $h = array_values( array_filter( (array) ( $f['zy_hg'] ?? array() ), function ( $q ) use ( $alt ) { return (string) $q !== $alt; } ) );
 	if ( '' !== $neu && ! in_array( $neu, $h, true ) ) { $h[] = $neu; }
 	if ( $h ) { $f['zy_hg'] = $h; } else { unset( $f['zy_hg'] ); }
+	if ( '' !== $st ) { $f['zy_hgs'] = $st; } elseif ( ! $h ) { unset( $f['zy_hgs'] ); }
 	$e[ $tag ]['f'] = $f; mxtb_eintraege_save( $e );
 }
 function mxln_zyt_marken( $uid ) {
 	$m = get_user_meta( $uid, 'mxln_zyst', true ); $o = array();
-	foreach ( is_array( $m ) ? $m : array() as $d => $x ) { if ( is_array( $x ) && in_array( (int) ( $x['s'] ?? 0 ), array( 1, 2 ), true ) ) { $t = (string) ( $x['t'] ?? '' ); $o[ (int) $d ] = array( 's' => (int) $x['s'], 't' => $t, 'oa' => '' !== $t ? mxln_zy_hg_aspekt( $t ) : '' ); } }
+	foreach ( is_array( $m ) ? $m : array() as $d => $x ) { if ( is_array( $x ) && in_array( (int) ( $x['s'] ?? 0 ), array( 1, 2 ), true ) ) { $t = (string) ( $x['t'] ?? '' ); $st = (string) ( $x['st'] ?? '' ); $o[ (int) $d ] = array( 's' => (int) $x['s'], 't' => $t, 'st' => in_array( $st, array( 'Leicht', 'Mittel', 'Stark' ), true ) ? $st : '', 'oa' => '' !== $t ? mxln_zy_hg_aspekt( $t ) : '' ); } }
 	return $o;
 }
 // Zyklus: Phase als kurzer Text, dazu die vier Schalter für den Tag
@@ -650,12 +670,12 @@ add_action( 'wp_ajax_mxln', function () {
 	if ( 'zyt' === $o ) { wp_send_json_success( array( 'zyt' => mxln_zyt_zeilen( $tag ) + array( 'm' => (object) mxln_zyt_marken( $uid ), 'o' => mxln_zyt_optionen() ) ) ); }
 	if ( 'zyts' === $o ) {
 		$zt = (int) ( $_POST['zt'] ?? 0 ); $sv = (int) ( $_POST['s'] ?? 0 ); if ( $zt < 1 || $zt > 60 ) { wp_send_json_error(); }
-		$m = mxln_zyt_marken( $uid ); $alt = (string) ( $m[ $zt ]['t'] ?? '' ); $neu = 2 === $sv ? mxln_len( trim( sanitize_text_field( wp_unslash( $_POST['t'] ?? '' ) ) ), 30 ) : '';
-		if ( in_array( $sv, array( 1, 2 ), true ) ) { $m[ $zt ] = array( 's' => $sv, 't' => $neu ); } else { unset( $m[ $zt ] ); }
+		$m = mxln_zyt_marken( $uid ); $alt = (string) ( $m[ $zt ]['t'] ?? '' ); $neu = 2 === $sv ? mxln_len( trim( sanitize_text_field( wp_unslash( $_POST['t'] ?? '' ) ) ), 30 ) : ''; $stv = sanitize_text_field( wp_unslash( $_POST['st'] ?? '' ) ); $stv = '' !== $neu && in_array( $stv, array( 'Leicht', 'Mittel', 'Stark' ), true ) ? $stv : '';
+		if ( in_array( $sv, array( 1, 2 ), true ) ) { $m[ $zt ] = array( 's' => $sv, 't' => $neu, 'st' => $stv ); } else { unset( $m[ $zt ] ); }
 		foreach ( $m as $k => $x ) { unset( $m[ $k ]['oa'] ); }
 		update_user_meta( $uid, 'mxln_zyst', $m );
 		$ph = function_exists( 'mxtb_ein' ) && mxtb_ein( 'zyklus' ) && function_exists( 'mxtb_phase' ) ? mxtb_phase( $tag ) : null;
-		if ( $ph && (int) $ph['tag'] === $zt ) { mxln_zyt_heute_sync( $tag, $alt, $neu ); }
+		if ( $ph && (int) $ph['tag'] === $zt ) { mxln_zyt_heute_sync( $tag, $alt, $neu, $stv ); }
 		wp_send_json_success( array( 'oa' => '' !== $neu ? mxln_zy_hg_aspekt( $neu ) : '' ) );
 	}
 	if ( 'introzu' === $o ) { update_user_meta( $uid, 'mxln_introzu', empty( $_POST['v'] ) ? 0 : 1 ); wp_send_json_success(); }
@@ -894,7 +914,7 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 
 .mxln .mxln-zk.rz,.mxln-sh .mxln-zk.rz{gap:10px}.mxln-zk.rz div{display:flex;flex-direction:column;padding:0;background:#fff;border:2px solid #d5d7e0;border-radius:14px;overflow:hidden}.mxln-zk.rz b{padding:12px 4px 8px;background:#e9f2e5;background:color-mix(in srgb,var(--c,#4f9a45) 14%,#fff);color:color-mix(in srgb,var(--c,#4f9a45) 70%,#000);font-size:26px}.mxln-zk.rz small{flex:1;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;hyphens:auto;line-height:1.25;margin:0;padding:8px 2px;background:#f1f2f6;color:#4a4a63;font-size:11.5px;border-top:2px solid #d5d7e0}
 .mxln .mxln-zyst,.mxln-sh .mxln-zyst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxln .mxln-zyst .mxln-chip,.mxln-sh .mxln-zyst .mxln-chip{border-radius:12px;text-align:center;padding:0 6px}
-.mxln-zq-th{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:#5d5878}.mxln-zq-ts{max-height:460px;overflow:auto;display:grid;gap:8px;padding:2px}.mxln-zq-t{padding:10px 12px;border-radius:14px;border:2px solid #f0d3df;background:#fdf6f9}.mxln-zq-t.heute{border-color:#d0527e;background:#fbe9f0}.mxln-zq-k{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mxln-zq-k b{font-size:14.5px}.mxln-zq-k small{font-size:12px;font-weight:700;color:#8a3c5c}.mxln-zq-s{margin:4px 0 8px;font-size:14px}.mxln-zq-b{display:flex;gap:8px;flex-wrap:wrap}.mxln-zq-b button{flex:1;min-width:130px;padding:8px 10px;border-radius:12px;border:2px solid #e3d9de;background:#fff;font-weight:700;font-size:13.5px;cursor:pointer}.mxln-zq-b .mxln-zq-j.on{background:#2f9e6b;border-color:#2f9e6b;color:#fff}.mxln-zq-b .mxln-zq-n.on{background:#6a6585;border-color:#6a6585;color:#fff}.mxln-zq-e{display:grid;gap:8px;margin-top:8px}.mxln-zq-o{margin:0;font-size:13.5px;font-weight:800;color:#8a3c5c}.mxln-zq-i{display:block;width:100%;box-sizing:border-box;margin:8px 0 0;padding:9px 11px;border-radius:12px;border:2px solid #e3d9de;font-size:14px}.mxln-zq-n2{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:#14112b}@media(min-width:720px){.mxln-zq-ts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mxln-zq-th{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:#5d5878}.mxln-zq-ts{max-height:460px;overflow:auto;display:grid;gap:8px;padding:2px}.mxln-zq-t{padding:10px 12px;border-radius:14px;border:2px solid #f0d3df;background:#fdf6f9}.mxln-zq-t.heute{border-color:#d0527e;background:#fbe9f0}.mxln-zq-k{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mxln-zq-k b{font-size:14.5px}.mxln-zq-k small{font-size:12px;font-weight:700;color:#8a3c5c}.mxln-zq-s{margin:4px 0 8px;font-size:14px}.mxln-zq-b{display:flex;gap:8px;flex-wrap:wrap}.mxln-zq-b button{flex:1;min-width:130px;padding:8px 10px;border-radius:12px;border:2px solid #e3d9de;background:#fff;font-weight:700;font-size:13.5px;cursor:pointer}.mxln-zq-b .mxln-zq-j.on{background:#2f9e6b;border-color:#2f9e6b;color:#fff}.mxln-zq-b .mxln-zq-n.on{background:#6a6585;border-color:#6a6585;color:#fff}.mxln-zq-w{overflow:auto;max-height:420px;margin-top:8px}.mxln-zq-tab{width:100%;border-collapse:collapse;font-size:13px}.mxln-zq-tab th,.mxln-zq-tab td{padding:6px 8px;border-bottom:1px solid #eadde3;text-align:left;vertical-align:top}.mxln-zq-tab th{position:sticky;top:0;background:#fbe9f0;font-size:12px}.mxln-zq-tab tr.heute td{background:#fbe9f0;font-weight:800}.mxln-zq-e{display:grid;gap:8px;margin-top:8px}.mxln-zq-o{margin:0;font-size:13.5px;font-weight:800;color:#8a3c5c}.mxln-zq-i{display:block;width:100%;box-sizing:border-box;margin:8px 0 0;padding:9px 11px;border-radius:12px;border:2px solid #e3d9de;font-size:14px}.mxln-zq-n2{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:#14112b}@media(min-width:720px){.mxln-zq-ts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mxln-zyd{display:block;border-top:1px solid #e6e2f3}.mxln-zyd>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:13px 4px;font-weight:800;font-size:16px}.mxln-zyd>summary::-webkit-details-marker{display:none}.mxln-zyd>summary:after{content:"\25BE";color:#5d5878}.mxln-zyd[open]>summary:after{content:"\25B4"}.mxln-zyin{display:block;padding:0 4px 14px}.mxln-zyt0{display:block;padding:0 0 12px}.mxln-zyueb{display:block;margin:0 0 10px;font-weight:800;font-size:16px}.mxln-zyk .mxln-fbk{margin:0}.mxln-zyh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:stretch;margin:0 0 10px}.mxln-zyn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:92px;padding:8px 10px;border-radius:14px;background:var(--c,#d0527e);color:#fff}.mxln-zyn b{font-size:30px;font-weight:800;line-height:1;color:#fff}.mxln-zyn small{margin-top:3px;font-size:11.5px;font-weight:700;color:#fff}.mxln-zyp{display:flex;flex-direction:column;justify-content:center;padding:8px 12px;border-radius:14px;border:2px solid color-mix(in srgb,var(--c,#d0527e) 40%,#fff);background:color-mix(in srgb,var(--c,#d0527e) 8%,#fff)}.mxln-zyp b{font-size:16px;font-weight:800;line-height:1.2;color:#14112b}.mxln-zyp small{margin-top:2px;font-size:13px;font-weight:700;color:#55507a}
 .mxln-zyr{margin:0 0 10px;display:grid;gap:6px}.mxln-zyr>div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#f1f2f6}.mxln-zyr i{font-style:normal;font-size:20px;flex:none}.mxln-zyr span{flex:1;min-width:0}.mxln-zyr small{display:block;font-size:12px;color:#6a6585;font-weight:700}.mxln-zyr b{font-size:15px;color:#14112b}.mxln-zyr em{font-style:normal;font-size:12.5px;font-weight:800;color:#6a6585;text-align:right;flex:none;max-width:38%}
 .mxln-zyi .mxln-zyx{margin:0 0 10px;font-size:14.5px;line-height:1.5}.mxln-zyi .mxln-zyz{margin:0;padding:9px 12px;border-radius:12px;background:#f1f2f6;font-size:14px;line-height:1.45}.mxln-zyi .mxln-zyz em,.mxln-zyi .mxln-zyl li em{display:block;margin:0 0 2px;font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--c,#d0527e) 75%,#000)}.mxln-zyi .mxln-zyl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}.mxln-zyi .mxln-zyl li{margin:0;padding:9px 12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--c,#d0527e) 35%,#fff);background:color-mix(in srgb,var(--c,#d0527e) 7%,#fff);font-size:14px;line-height:1.45}
@@ -1053,16 +1073,17 @@ function mxln_js() {
    var Z=d.zyt,M=Z.m||{};inn.appendChild(el("p","mxln-zq-th","Typische Tendenzen in einem Zyklus, dazu passende Nährstoffe über Nahrung und Supplemente. Tippe an, ob die Stimmung bei dir passt. Wenn nicht, wähl deine Stimmung: Der Oberaspekt erscheint dann automatisch."+(Z.std?" Trag den ersten Tag deiner Periode ein, dann passen sich die Tage an deinen Zyklus an.":"")));
    var fr=el("div","mxln-zq-ts");inn.appendChild(fr);
    var OP=Z.o||[];Z.z.forEach(function(r){var m=M[r.d]||{s:0,t:"",oa:""},c=el("div","mxln-zq-t"+(Z.heute===r.d?" heute":"")),h=el("div","mxln-zq-k"),a=el("b","","Tag "+r.d+" · "+r.l),p=el("small","",r.p);h.appendChild(a);h.appendChild(p);c.appendChild(h);
-    c.appendChild(el("p","mxln-zq-s","Typisch: "+r.s));var bw=el("div","mxln-zq-b"),ja=btn("mxln-zq-j"+(m.s===1?" on":""),"✔ Passt bei mir"),ne=btn("mxln-zq-n"+(m.s===2?" on":""),"🚫 Passt nicht"),eg=el("div","mxln-zq-e"),sl=document.createElement("select"),tx=el("input","mxln-zq-i"),oa=el("p","mxln-zq-o","");
+    c.appendChild(el("p","mxln-zq-s","Typisch: "+r.s));var bw=el("div","mxln-zq-b"),ja=btn("mxln-zq-j"+(m.s===1?" on":""),"✔ Passt bei mir"),ne=btn("mxln-zq-n"+(m.s===2?" on":""),"🚫 Passt nicht"),eg=el("div","mxln-zq-e"),sl=document.createElement("select"),tx=el("input","mxln-zq-i"),sg=document.createElement("select"),oa=el("p","mxln-zq-o","");
     var o0=document.createElement("option");o0.value="";o0.textContent="Wie ist es bei dir? Stimmung wählen …";sl.appendChild(o0);OP.forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=x;sl.appendChild(o)});
     tx.type="text";tx.maxLength=30;tx.placeholder="oder eigene Stimmung …";tx.value=m.t||"";sl.className="mxln-zq-i";sl.setAttribute("aria-label","Meine Stimmung an Tag "+r.d);tx.setAttribute("aria-label","Eigene Stimmung an Tag "+r.d);
+    ["Stärke wählen …","Leicht","Mittel","Stark"].forEach(function(x,i){var o=document.createElement("option");o.value=i?x:"";o.textContent=x;sg.appendChild(o)});sg.className="mxln-zq-i";sg.value=m.st||"";sg.setAttribute("aria-label","Stärke an Tag "+r.d);
     if(m.t&&OP.indexOf(m.t)>-1)sl.value=m.t;
     var zeigO=function(){oa.textContent=m.oa?"Oberaspekt: "+m.oa:"";oa.hidden=!m.oa};var zeigE=function(){eg.style.display=m.s===2?"":"none"};zeigO();zeigE();
-    var sp=function(v){post({o:"zyts",zt:r.d,s:m.s,t:v||""},function(er,d){if(er){toast(er,1);return}m.oa=d&&d.oa?d.oa:"";zeigO()})};
-    ja.onclick=function(){m.s=m.s===1?0:1;m.t="";m.oa="";sl.value="";tx.value="";ja.className="mxln-zq-j"+(m.s===1?" on":"");ne.className="mxln-zq-n";zeigE();zeigO();sp("")};
-    ne.onclick=function(){m.s=m.s===2?0:2;if(m.s!==2){m.t="";m.oa="";sl.value="";tx.value=""}ne.className="mxln-zq-n"+(m.s===2?" on":"");ja.className="mxln-zq-j";zeigE();zeigO();sp(m.t)};
-    sl.onchange=function(){m.t=sl.value;tx.value="";sp(m.t)};tx.onchange=function(){m.t=tx.value.trim();sl.value=OP.indexOf(m.t)>-1?m.t:"";sp(m.t)};
-    bw.appendChild(ja);bw.appendChild(ne);c.appendChild(bw);eg.appendChild(sl);eg.appendChild(tx);eg.appendChild(oa);c.appendChild(eg);if(r.n)c.appendChild(el("p","mxln-zq-n2","🌿 "+r.n));fr.appendChild(c)})})})};
+    var sp=function(v){post({o:"zyts",zt:r.d,s:m.s,t:v||"",st:sg.value},function(er,d){if(er){toast(er,1);return}m.oa=d&&d.oa?d.oa:"";zeigO()})};
+    ja.onclick=function(){m.s=m.s===1?0:1;m.t="";m.oa="";sl.value="";tx.value="";sg.value="";ja.className="mxln-zq-j"+(m.s===1?" on":"");ne.className="mxln-zq-n";zeigE();zeigO();sp("")};
+    ne.onclick=function(){m.s=m.s===2?0:2;if(m.s!==2){m.t="";m.oa="";sl.value="";tx.value="";sg.value=""}ne.className="mxln-zq-n"+(m.s===2?" on":"");ja.className="mxln-zq-j";zeigE();zeigO();sp(m.t)};
+    sg.onchange=function(){if(m.t)sp(m.t)};sl.onchange=function(){m.t=sl.value;tx.value="";sp(m.t)};tx.onchange=function(){m.t=tx.value.trim();sl.value=OP.indexOf(m.t)>-1?m.t:"";sp(m.t)};
+    bw.appendChild(ja);bw.appendChild(ne);c.appendChild(bw);eg.appendChild(sl);eg.appendChild(tx);eg.appendChild(sg);eg.appendChild(oa);c.appendChild(eg);if(r.n)c.appendChild(el("p","mxln-zq-n2","🌿 "+r.n));fr.appendChild(c)})})})};
  var zyklusBlatt=function(){var zyOf={};AC=GCOL.zyklus;var b=(C.bd||{}).zyklus,s=blatt("🌙 Zyklus","Tippen speichert sofort"),body=el("div","");s.m.firstChild.classList.add("mxln-zbr");ZD=ZD||H.tag;
   var lade=function(cb){if(ZD===H.tag&&!DAY){ZY=H.zy;ZW=H.bw;cb();return}post({o:"btd",d:ZD},function(er,d){if(er){toast(er,1);return}ZY=d.zy;ZW=d.bw;cb()})};
   var draw=function(){body.innerHTML="";var nv=el("div","mxln-dn"),zur=btn("mxln-dnb","‹"),vor=btn("mxln-dnb","›");zur.setAttribute("aria-label","Tag davor");vor.setAttribute("aria-label","Tag danach");
