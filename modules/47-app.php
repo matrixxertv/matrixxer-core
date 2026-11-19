@@ -513,18 +513,16 @@ function mxa_labor_sheet() {
 // Die Zähler-Zeilen (für die Zähler-Karte): auf der Startseite und, mit $sub, in der Leiste der Unterseiten
 // Zusatz-Zähler in der Zähler-Karte: wie oft heute die Intention für die Nacht und der tragende Satz gesprochen wurden.
 // Jede Zeile: Schlüssel, Titel, Stand heute, Ziel (0 = ohne), Text. Nur wenn der Punkt gewählt ist und es einen Eintrag gibt.
-function mxa_zk_int_tag() { return function_exists( 'mxtr_vorsatz_abend' ) ? mxtr_vorsatz_abend() : current_time( 'Y-m-d' ); }
+// Die Intention zählt mit demselben Zähler wie „Intention wiederholen“ im Nachtjournal und in Mein Tag (mxmr_iw, Ziel 10)
 function mxa_zk_int_text( $uid ) {
-	global $wpdb; if ( ! function_exists( 'mxtr_t' ) ) { return ''; }
+	if ( ! function_exists( 'mxmr_intention' ) || ! function_exists( 'mxmr_iw_heute' ) ) { return ''; }
 	if ( function_exists( 'mxci_zeilen' ) ) { $z = (array) mxci_zeilen( $uid ); if ( isset( $z['intention'] ) && ! $z['intention'] ) { return ''; } }
-	$t = $wpdb->get_var( $wpdb->prepare( 'SELECT text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, mxa_zk_int_tag() ) );
-	return trim( (string) $t );
+	return trim( (string) mxmr_intention( $uid )['text'] );
 }
-function mxa_zk_int_n( $uid ) { $m = get_user_meta( $uid, 'mxa_intz', true ); return is_array( $m ) && ( $m['d'] ?? '' ) === mxa_zk_int_tag() ? (int) ( $m['n'] ?? 0 ) : 0; }
 function mxa_zk_extra( $uid ) {
 	$o = array();
 	try {
-		$it = mxa_zk_int_text( $uid ); if ( '' !== $it ) { $o[] = array( 'int', 'Intention für die Nacht', mxa_zk_int_n( $uid ), 0, $it ); }
+		$it = mxa_zk_int_text( $uid ); if ( '' !== $it ) { $o[] = array( 'int', 'Intention für die Nacht', (int) mxmr_iw_heute( $uid ), (int) mxmr_iw_ziel(), $it ); }
 		if ( function_exists( 'mxjz_sz' ) && (int) $uid === (int) get_current_user_id() ) { $q = mxjz_sz( $uid ); if ( is_array( $q ) ) { $o[] = array( 'satz', 'Tragender Satz', (int) $q['n'], (int) $q['z'], (string) $q['t'] ); } }
 	} catch ( \Throwable $e ) { return $o; }
 	return $o;
@@ -533,7 +531,7 @@ add_action( 'wp_ajax_mxa_zx', function () {
 	check_ajax_referer( 'mxa_zx', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
 	$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) );
 	if ( 'satz' === $k && function_exists( 'mxen_satz_plus' ) && function_exists( 'mxjz_sz' ) && null !== mxjz_sz( $uid ) ) { wp_send_json_success( array( 'n' => (int) mxen_satz_plus() ) ); }
-	if ( 'int' === $k && '' !== mxa_zk_int_text( $uid ) ) { $n = min( 999, mxa_zk_int_n( $uid ) + 1 ); update_user_meta( $uid, 'mxa_intz', array( 'd' => mxa_zk_int_tag(), 'n' => $n ) ); wp_send_json_success( array( 'n' => $n ) ); }
+	if ( 'int' === $k && '' !== mxa_zk_int_text( $uid ) && function_exists( 'mxmr_iw_plus' ) ) { wp_send_json_success( array( 'n' => (int) mxmr_iw_plus( $uid ) ) ); }
 	wp_send_json_error();
 } );
 function mxa_zk_zeilen( $uid, $sub = false ) {

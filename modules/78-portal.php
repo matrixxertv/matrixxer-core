@@ -23,7 +23,6 @@ function mxp_bereiche() {
 		'durchlauf' => array( 'Deep Dive', 10.0 ),
 		'stress'    => array( 'Ruhepol', 2.0 ),
 		'traumdeutung' => array( 'Traumdeutung', 3.0 ),
-		'academy'   => array( 'Academy', 0.0 ),
 	);
 }
 // Schlüssel => ID des Mitgliederbereichs (Beitrag mx_bereich) je Einzelbereich
@@ -33,7 +32,7 @@ function mxp_bz_ids() { $o = get_option( 'mxp_bz', array() ); return is_array( $
 function mxp_gesperrt_keys() { return array_values( array_diff( array_keys( mxp_bereiche() ), array( 'stress' ) ) ); } // alles ausser Ruhepol
 // FREIGABEN (seit 1.488.0): Nichts öffnet sich von selbst, kein Datum, kein Schalter. Offen für Käufer ist nur, was in dieser Liste steht.
 // Die Liste wird ausschließlich im Code geändert, und nur nach ausdrücklicher schriftlicher Freigabe durch Nicki.
-// Mögliche Einträge: 'portal' (Mentor Portal als Ganzes), 'wissen', 'wandel', 'klartraum', 'durchlauf', 'traumdeutung', 'academy', 'analyse'. Ruhepol ('stress') ist schon offen.
+// Mögliche Einträge: 'portal' (Mentor Portal als Ganzes), 'wissen', 'wandel', 'klartraum', 'durchlauf', 'traumdeutung', 'analyse'. Die Academy gehört nicht zum Mentor Portal (frei im BaseCamp). Ruhepol ('stress') ist schon offen.
 function mxp_freigaben() { return array(); }
 function mxp_ist_frei( $key ) {
 	if ( ! in_array( $key, mxp_gesperrt_keys(), true ) ) { return true; }
@@ -48,7 +47,6 @@ function mxp_menue() {
 	$o[] = array( '🚀', 'Astralreisen', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) );
 	$o[] = array( '🌀', 'Dissoziation', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) );
 	if ( function_exists( 'mxst_url' ) ) { $o[] = array( '🧘', 'Ruhepol', 'Nervensystem beruhigen', mxst_url() ); }
-	$o[] = array( '🎓', 'Academy', 'Wissensbibliothek', mxco_url( array( 'ansicht' => 'academy' ) ) );
 	return $o;
 }
 // Zugang: Admin, Paket (alle Bereiche) oder der einzeln gekaufte Bereich. $key leer = irgendein Bereich.
