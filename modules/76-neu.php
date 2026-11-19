@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-19' => array(
+			array( 'neu', '<b>Perfekter Tag</b>: Hast du alles in „Mein Tag“ geschafft, leuchtet der Start-Knopf golden und zeigt „Geschafft“. Perfekte Tage bekommen einen Stern im Kalender von „Meine Woche“, dazu gibt es drei neue Abzeichen.' ),
 			array( 'neu', '<b>Mein Fortschritt, Logbuch</b>: Neu sind der Verlauf pro Woche, dein Tagesverlauf, deine Wochentage, deine häufigsten Gefühle, Körpergefühl, Schlafdauer und Sport mit Vergleich. Dazu siehst du, wie es dir in jeder Zyklusphase geht.' ),
 			array( 'neu', '<b>Mein Fortschritt, Meine Woche</b>: Ein Kalender zeigt deine letzten 30 Tage auf einen Blick. Dazu der Vergleich der letzten 7 Tage mit den 7 davor, deine aktiven Tage pro Woche und deine stärksten Wochentage.' ),
 			array( 'neu', '<b>Mein Fortschritt, Selbsterkenntnis</b>: Du siehst, wie oft du bewusst wählst, wer am Steuer ist, wie oft der Beobachter da war, deine Trigger mit Stärke und Auslösern, Glaubenssätze nach Thema und neue Zusammenhänge mit Schlaf, Meditation, Ruhepol und Träumen.' ),

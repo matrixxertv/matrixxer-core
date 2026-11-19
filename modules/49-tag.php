@@ -51,6 +51,19 @@ function mxtg_aktive_tage( $uid, $von = '' ) {
 	if ( is_array( $rp ) ) { foreach ( array( 'done', 'pm' ) as $rk ) { foreach ( (array) ( $rp[ $rk ] ?? array() ) as $t => $n ) { $t = (string) $t; if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $t ) && ( '' === $von || $t >= $von ) && ( is_array( $n ) ? $n : (int) $n > 0 ) ) { $o[ $t ] = true; } } } }
 	return $o;
 }
+// Perfekte Tage (seit 1.510.0): Tage, an denen alles in „Mein Tag“ geschafft war. Einmal gemerkt, bleibt der Tag perfekt.
+function mxtg_perfekt( $uid ) { $m = get_user_meta( $uid, 'mxtg_pf', true ); return is_array( $m ) ? $m : array(); }
+function mxtg_perfekt_merken( $uid, $ok, $n ) {
+	if ( (int) $n < 1 || (int) $ok < (int) $n ) { return false; } $h = function_exists( 'mxtg_heute' ) ? mxtg_heute() : wp_date( 'Y-m-d' ); $m = mxtg_perfekt( $uid ); if ( isset( $m[ $h ] ) ) { return true; }
+	$m[ $h ] = (int) $n; ksort( $m ); update_user_meta( $uid, 'mxtg_pf', $m ); if ( function_exists( 'delete_transient' ) ) { delete_transient( 'mxtg_pk_' . $uid ); } return true;
+}
+// Leise nach einer Eingabe prüfen (höchstens alle 20 Sekunden), damit der Tag auch zählt, wenn danach niemand mehr die Startseite öffnet
+function mxtg_perfekt_leise() {
+	if ( ! is_user_logged_in() || ! function_exists( 'mxht_zahlen' ) ) { return; } $uid = get_current_user_id(); $h = function_exists( 'mxtg_heute' ) ? mxtg_heute() : wp_date( 'Y-m-d' );
+	if ( isset( mxtg_perfekt( $uid )[ $h ] ) || get_transient( 'mxtg_pfl_' . $uid ) ) { return; } set_transient( 'mxtg_pfl_' . $uid, 1, 20 );
+	try { $z = (array) mxht_zahlen( $uid ); mxtg_perfekt_merken( $uid, (int) ( $z[0] ?? 0 ), (int) ( $z[1] ?? 0 ) ); } catch ( \Throwable $e ) { return; }
+}
+add_action( 'shutdown', function () { if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() && ! empty( $_POST ) ) { mxtg_perfekt_leise(); } }, 2 );
 function mxtg_serie( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
 	$a = mxtg_aktive_tage( $uid, gmdate( 'Y-m-d', strtotime( mxtg_heute() . ' 12:00:00 UTC' ) - 400 * DAY_IN_SECONDS ) ); $t = strtotime( mxtg_heute() . ' 12:00:00 UTC' ); $n = 0;
@@ -331,7 +344,7 @@ function mxtg_werte( $uid ) {
 	$nt = get_user_meta( $uid, 'mxnl_tag', true ); if ( is_array( $nt ) ) { foreach ( $nt as $l ) { if ( ! empty( $l ) ) { $w['nacht']++; } } }
 	$w['likes'] = function_exists( 'mxlk_erhalten' ) ? mxlk_erhalten( $uid ) : 0;
 	// Träume, Ernährung, Lichtblicke und Ruhepol zählen mit (seit 1.468.0)
-	global $wpdb; $w['traeume'] = 0; $w['essen'] = 0; $w['licht'] = 0; $w['ruhepol'] = 0; $w['ruhepol_da'] = false;
+	global $wpdb; $w['traeume'] = 0; $w['essen'] = 0; $w['licht'] = 0; $w['ruhepol'] = 0; $w['ruhepol_da'] = false; $w['perfekt'] = count( mxtg_perfekt( $uid ) );
 	if ( function_exists( 'mxtr_t' ) ) { $w['traeume'] = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mxtr_t( 'eintrag' ) . " WHERE user_id=%d AND art<>'nichts'", $uid ) ); }
 	$le = function_exists( 'mxtb_eintraege_laden' ) ? mxtb_eintraege_laden( $uid ) : $lb;
 	if ( is_array( $le ) ) { foreach ( $le as $e ) { if ( is_array( $e ) && ! empty( $e['f']['ern_m'] ) ) { $w['essen']++; } } }
@@ -404,6 +417,9 @@ function mxtg_abzeichen( $w ) {
 		array( '🌟', '10 Lichtblicke', '10 Lichtblicke gesammelt', ( $w['licht'] ?? 0 ) >= 10, (int) ( $w['licht'] ?? 0 ), 10 ),
 		array( '🌟', '50 Lichtblicke', '50 Lichtblicke gesammelt', ( $w['licht'] ?? 0 ) >= 50, (int) ( $w['licht'] ?? 0 ), 50 ),
 		array( '✨', '200 Lichtblicke', '200 Lichtblicke gesammelt', ( $w['licht'] ?? 0 ) >= 200, (int) ( $w['licht'] ?? 0 ), 200 ),
+		array( '💎', 'Erster perfekter Tag', 'An einem Tag alles in „Mein Tag“ geschafft', ( $w['perfekt'] ?? 0 ) >= 1, (int) ( $w['perfekt'] ?? 0 ), 1 ),
+		array( '💎', '7 perfekte Tage', 'An 7 Tagen alles in „Mein Tag“ geschafft', ( $w['perfekt'] ?? 0 ) >= 7, (int) ( $w['perfekt'] ?? 0 ), 7 ),
+		array( '🏅', '30 perfekte Tage', 'An 30 Tagen alles in „Mein Tag“ geschafft', ( $w['perfekt'] ?? 0 ) >= 30, (int) ( $w['perfekt'] ?? 0 ), 30 ),
 	) );
 	if ( ! empty( $w['ruhepol_da'] ) ) {
 		$l = array_merge( $l, array(

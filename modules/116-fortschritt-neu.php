@@ -581,10 +581,11 @@ function mxfn_k_tag( $uid ) {
 	// Kalender der letzten 30 Tage: je Tag, in wie vielen Bereichen du etwas gemacht hast
 	$a = mxfn_aktiv( $uid ); $ks = mxfn_kacheln( $uid ); $l = array(); $u = ''; $uw = ''; $jt = array();
 	foreach ( $a as $k => $set ) { if ( ! isset( $ks[ $k ] ) ) { continue; } $l[ $k ] = array( mxfn_in( $set, mxfn_plus( $heute, -29 ), $heute ), mxfn_in( $set, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ) ); foreach ( $set as $d => $x ) { $jt[ (string) $d ] = ( $jt[ (string) $d ] ?? 0 ) + 1; } }
+	$pf = function_exists( 'mxtg_perfekt' ) ? (array) mxtg_perfekt( $uid ) : array(); $pn = 0; // perfekte Tage: alles in „Mein Tag“ geschafft
 	$kal = ''; foreach ( array( 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' ) as $q ) { $kal .= '<small>' . $q . '</small>'; } $erst = mxfn_plus( $heute, -29 );
 	for ( $i = 1; $i < (int) gmdate( 'N', strtotime( $erst . ' 12:00:00 UTC' ) ); $i++ ) { $kal .= '<span class="l"></span>'; }
-	for ( $i = 29; $i >= 0; $i-- ) { $d = mxfn_plus( $heute, -$i ); $n = ! empty( $akt[ $d ] ) ? max( 1, (int) ( $jt[ $d ] ?? 0 ) ) : 0; $kal .= '<span class="s' . min( 3, $n ) . ( $d === $heute ? ' h' : '' ) . '" title="' . esc_attr( mxfn_datum( $d ) . ' ' . ( $n ? $n . ( 1 === $n ? ' Bereich' : ' Bereiche' ) : 'nicht aktiv' ) ) . '">' . (int) substr( $d, 8, 2 ) . '</span>'; }
-	$uk = mxfn_s( 'Deine letzten 30 Tage', '<div class="mxfn-kal">' . $kal . '</div><p class="mxfn-leg l"><span><i class="k1"></i>1 Bereich</span><span><i class="k2"></i>2 Bereiche</span><span><i class="k3"></i>3 und mehr</span></p>' );
+	for ( $i = 29; $i >= 0; $i-- ) { $d = mxfn_plus( $heute, -$i ); $n = ! empty( $akt[ $d ] ) ? max( 1, (int) ( $jt[ $d ] ?? 0 ) ) : 0; $pt = isset( $pf[ $d ] ); if ( $pt ) { $pn++; } $kal .= '<span class="s' . min( 3, $n ) . ( $d === $heute ? ' h' : '' ) . ( $pt ? ' pf' : '' ) . '" title="' . esc_attr( mxfn_datum( $d ) . ' ' . ( $n ? $n . ( 1 === $n ? ' Bereich' : ' Bereiche' ) : 'nicht aktiv' ) . ( $pt ? ' · alles geschafft' : '' ) ) . '">' . (int) substr( $d, 8, 2 ) . ( $pt ? '<em aria-hidden="true">★</em>' : '' ) . '</span>'; }
+	$uk = mxfn_s( 'Deine letzten 30 Tage', '<div class="mxfn-kal">' . $kal . '</div><p class="mxfn-leg l"><span><i class="k1"></i>1 Bereich</span><span><i class="k2"></i>2 Bereiche</span><span><i class="k3"></i>3 und mehr</span>' . ( $pn ? '<span>★ alles geschafft</span>' : '' ) . '</p>' );
 	// Aktive Tage je Bereich
 	if ( $l && array_sum( array_column( $l, 0 ) ) ) {
 		uasort( $l, function ( $p, $q ) { return $q[0] - $p[0]; } ); $zl = ''; $gen = 0;
@@ -616,7 +617,7 @@ function mxfn_k_tag( $uid ) {
 	if ( '' !== $det ) { $det = '<div class="mxfn-g2">' . $det . '</div>'; }
 	$ins = array();
 	if ( isset( $b['w']['punkte'] ) ) { $pm = mxfn_pkt_merken( $uid, (int) $b['w']['punkte'] ); $p7 = mxfn_pkt_vor( $pm, 7 ); if ( $p7 ) { $g = max( 0, (int) $b['w']['punkte'] - $p7[1] ); $p14 = mxfn_pkt_vor( $pm, 14 ); $ins[] = 'Punkte in den letzten 7 Tagen: <b>+' . mxfn_zahl( $g ) . '</b>' . ( $p14 ? ' ' . mxfn_pfeil( $g, max( 0, $p7[1] - $p14[1] ) ) : '' ); } }
-	$tg = array_keys( $akt ); sort( $tg ); $ins[] = 'Längste Serie: <b>' . $max . ( 1 === $max ? ' Tag' : ' Tage' ) . '</b>'; $ins[] = 'Aktive Tage gesamt: <b>' . mxfn_zahl( count( $akt ) ) . '</b>'; if ( $tg ) { $ins[] = 'Dein erster aktiver Tag: <b>' . esc_html( mxfn_datum( (string) $tg[0] ) . substr( (string) $tg[0], 0, 4 ) ) . '</b>'; }
+	$tg = array_keys( $akt ); sort( $tg ); $ins[] = 'Längste Serie: <b>' . $max . ( 1 === $max ? ' Tag' : ' Tage' ) . '</b>'; $ins[] = 'Aktive Tage gesamt: <b>' . mxfn_zahl( count( $akt ) ) . '</b>'; if ( $pf ) { $ins[] = 'Perfekte Tage (alles in „Mein Tag“ geschafft): <b>' . mxfn_zahl( count( $pf ) ) . '</b>'; } if ( $tg ) { $ins[] = 'Dein erster aktiver Tag: <b>' . esc_html( mxfn_datum( (string) $tg[0] ) . substr( (string) $tg[0], 0, 4 ) ) . '</b>'; }
 	$det .= mxfn_s( 'Insgesamt', mxfn_liste( $ins ) );
 	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
 }
@@ -1728,7 +1729,8 @@ function mxfn_css() {
 .mxfn-kal span.s1,.mxfn-leg i.k1{background:color-mix(in srgb,var(--c,#64748b) 30%,#fff);color:#14112b}
 .mxfn-kal span.s2,.mxfn-leg i.k2{background:color-mix(in srgb,var(--c,#64748b) 62%,#fff);color:#14112b}
 .mxfn-kal span.s3,.mxfn-leg i.k3{background:var(--c,#64748b);color:#fff}
-.mxfn-kal span.h{outline:2px solid #14112b;outline-offset:1px}.mxfn-7 span{display:flex;flex-direction:column;align-items:center;gap:4px}.mxfn-7 i{display:flex;align-items:center;justify-content:center;width:100%;max-width:40px;aspect-ratio:1;border-radius:50%;border:2px solid rgba(20,17,43,.18);font-style:normal;font-weight:800;color:#fff}.mxfn-7 .an i{background:var(--c,#64748b);border-color:var(--c,#64748b)}.mxfn-7 small{font-size:12px;color:#5a567a}.mxfn-7 .h small{font-weight:800;color:#14112b}
+.mxfn-kal span.h{outline:2px solid #14112b;outline-offset:1px}
+.mxfn-kal span{position:relative}.mxfn-kal span.pf em{position:absolute;right:-3px;top:-6px;font-style:normal;font-size:13px;line-height:1;color:#e2a90f;text-shadow:0 0 2px #fff,0 0 2px #fff}.mxfn-7 span{display:flex;flex-direction:column;align-items:center;gap:4px}.mxfn-7 i{display:flex;align-items:center;justify-content:center;width:100%;max-width:40px;aspect-ratio:1;border-radius:50%;border:2px solid rgba(20,17,43,.18);font-style:normal;font-weight:800;color:#fff}.mxfn-7 .an i{background:var(--c,#64748b);border-color:var(--c,#64748b)}.mxfn-7 small{font-size:12px;color:#5a567a}.mxfn-7 .h small{font-weight:800;color:#14112b}
 .mxfn-bs{display:grid;gap:7px}.mxfn-b{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}.mxfn-b span{overflow-wrap:anywhere;color:#14112b}.mxfn-b b{min-width:26px;text-align:right;color:#14112b}
 .mxfn-zb{margin:0 0 10px}.mxfn-zb span{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:0 0 4px}.mxfn-zb b{font-size:14.5px;color:#14112b}.mxfn-zb small{font-size:12.5px;color:#5a567a;text-align:right}.mxfn-zb.ue u{background:#b3261e}
 .mxfn-t{width:100%;border-collapse:collapse;font-size:13.5px}.mxfn-t th,.mxfn-t td{padding:7px 4px;text-align:right;border-bottom:1px solid rgba(20,17,43,.1);color:#14112b;background:none}.mxfn-t th:first-child,.mxfn-t td:first-child{text-align:left}.mxfn-t th{font-size:12.5px;color:#5a567a;font-weight:700}
