@@ -37,6 +37,8 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-19' => array(
+			array( 'neu', '<b>Zyklus</b>: Sobald an einem Zyklustag ein Oberaspekt erscheint, kannst du eintragen, ob du in den Gegenpol gewechselt bist. In „Mein Zyklus“ siehst du je Zyklus, ab welchem Tag es geklappt hat.' ),
+			array( 'neu', '<b>Logbuch</b>: Die Kachel „Aus meinem Glas“ zeigt dir jeden Tag einen früheren Lichtblick.' ),
 			array( 'neu', '<b>Matrix & Realität</b>: Neue Karte „Muster & Zahlen“ zeigt, was dir am häufigsten auffällt, wo und wann, und wie Schlaf, Stimmung, Meditation, Aspekt und Zyklus an diesen Tagen waren. Einträge kannst du jetzt ändern und löschen, dazu gibt es das Feld „Wo war es?“.' ),
 			array( 'neu', '<b>Logbuch, Im Überblick</b>: Drei neue Karten: „Was mir guttut“, „Mein Körper“ (Körpergefühl je Woche und was sich meldet) und „Meine Gefühle“ (was du am häufigsten fühlst). „Mein Tag bisher“ steht jetzt direkt oben im Logbuch und in Mein Tag.' ),
 			array( 'neu', '<b>Was dir guttut und was dich runterzieht</b>: In Mein Fortschritt beim Logbuch stehen jetzt klare Vergleiche, zum Beispiel Schlaf, Eiweiß, Sport, Fasten oder Zyklusphase gegen Stimmung und Energie, auch am nächsten Tag. Gezeigt wird nur, was sich an mindestens 8 Tagen deutlich zeigt.' ),
