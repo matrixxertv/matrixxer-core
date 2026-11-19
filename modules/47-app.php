@@ -476,7 +476,7 @@ function mxa_labor_sheet() {
 		array( 'privat', '📓', 'Logbuch', 'Wie geht es mir?, Tagebuch, Ernährung, Zyklus', '#ffd36e', '#3a2800', mxco_url( array( 'ansicht' => 'privat' ) ) ),
 		array( 'beobachter', '🪞', 'Selbsterkenntnis', 'Wer ist am Steuer, Trigger, Glaubenssätze', '#ff8fb8', '#3a0a22', mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ) ),
 		array( 'matrix', '🌀', 'Matrix & Realität', 'Reality Switch und Traumzeichen im Alltag', '#b9a6ff', '#1f1150', mxco_url( array( 'ansicht' => 'matrix' ) ) ),
-		array( 'nachtlabor', '🌙', 'Nachtjournal', 'Träume, Deutung, Mein Weg', '#8fd0ff', '#06263d', mxco_url( array( 'ansicht' => 'nachtlabor' ) ) ),
+		array( 'nachtlabor', '🌙', 'Nachtlabor', 'Träume, Klarträume, Astralreisen', '#8fd0ff', '#06263d', mxco_url( array( 'ansicht' => 'nachtlabor' ) ) ),
 	);
 	$h = '<div class="mxl-ov" id="mxl-ov" hidden><div class="mxl-bg" data-zu="1"></div><div class="mxl-sh" role="dialog" aria-modal="true" aria-label="Labor"><button type="button" class="mxl-x" data-zu="1" aria-label="Schließen">&times;</button><h3>🔬 Labor</h3><p>Deine vier Werkzeuge für Bewusstsein und Träume</p>';
 	foreach ( $kl as $k ) {

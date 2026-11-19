@@ -302,7 +302,6 @@ function mxtr_seq_add( $uid, $tag, $d ) {
 function mxtr_seq_speichern( $nonce ) {
 	mxco_need_login(); check_admin_referer( $nonce );
 	global $wpdb; $uid = get_current_user_id();
-	if ( ! mxco_stand( $uid ) ) { mxtr_zurueck(); }
 	$tag = sanitize_text_field( wp_unslash( $_POST['datum'] ?? '' ) ); if ( ! mxtr_datum_ok( $tag ) ) { $tag = current_time( 'Y-m-d' ); }
 	$wann = sanitize_key( $_POST['wann'] ?? 'nacht' ); if ( ! isset( mxtr_wann()[ $wann ] ) ) { $wann = 'nacht'; }
 	$uhr = trim( sanitize_text_field( wp_unslash( $_POST['uhr'] ?? '' ) ) ); if ( ! preg_match( '/^\d{1,2}:\d{2}$/', $uhr ) ) { $uhr = ''; }
@@ -456,7 +455,6 @@ function mxtr_nacht_vorsatz_html( $uid, $traum_tag ) {
 add_action( 'admin_post_mxtr_vorsatz', function () {
 	mxco_need_login(); check_admin_referer( 'mxtr_vorsatz' );
 	global $wpdb; $uid = get_current_user_id();
-	if ( ! mxco_stand( $uid ) ) { mxtr_zurueck(); }
 	$tag = sanitize_text_field( wp_unslash( $_POST['datum'] ?? '' ) ); if ( ! mxtr_datum_ok( $tag ) ) { $tag = mxtr_vorsatz_abend(); }
 	$art = sanitize_key( $_POST['vart'] ?? '' ); if ( ! isset( mxtr_vtypen()[ $art ] ) ) { mxtr_zurueck( 'vart', array( 'z' => time() ) ); }
 	$text = mxtr_len( trim( sanitize_text_field( wp_unslash( $_POST['vtext'] ?? '' ) ) ), 400 );

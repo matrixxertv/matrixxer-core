@@ -111,6 +111,8 @@ function mxdd_slotchip( $zt ) {
 	return $m[ (string) $zt ] ?? '';
 }
 // Das Logbuch ist in eigene Bereiche aufgeteilt: je Bereich eine Überschrift, eine Farbe und die passende Ansicht im Logbuch
+// Name eines Bereichs, wie er in „Mein Tag“ steht (die Schlüssel bleiben die alten)
+function mxdd_gname( $g ) { $m = array( 'Beobachter' => 'Selbsterkenntnis', 'Austausch & Beiträge' => 'Talk & Austausch' ); $g = trim( (string) $g ); return $m[ $g ] ?? $g; }
 function mxdd_lb_teil( $x ) {
 	$sid = (string) ( $x['sid'] ?? '' );
 	if ( 'lb_tagebuch' === $sid ) { return array( 'Logbuch', 'tag', 0 ); }
@@ -191,6 +193,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 function mxdd_html( $uid ) {
 	delete_user_meta( $uid, 'mxdl_aktiv' );
 	$gr = mxht_gruppiert( $uid ); $tot = 0; $ok = 0;
+	if ( function_exists( 'mxci_deckt' ) ) { foreach ( $gr as $g0 => $l0 ) { $gr[ $g0 ] = array_values( array_filter( $l0, function ( $x ) use ( $uid ) { return ! mxci_deckt( $x, $uid ); } ) ); if ( ! $gr[ $g0 ] ) { unset( $gr[ $g0 ] ); } } } // steht schon als Zeile im Check-in
 	foreach ( $gr as $l ) { foreach ( $l as $x ) { if ( 'st_heute' === ( $x['sid'] ?? '' ) || ( 'g_satz' === ( $x['sid'] ?? '' ) && mxdd_hat_satzzaehler( $gr ) ) ) { continue; } $tot++; if ( mxdd_ok( $x, $uid ) ) { $ok++; } } }
 	$nonce = wp_create_nonce( 'mxdl' ); $heute = function_exists( 'mxa_start_url' ) ? mxa_start_url() : mxco_url();
 	$wurzel = ' id="mxdd" data-az="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-n="' . esc_attr( $nonce ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-s="' . esc_url( mxdl_url() ) . '"';
@@ -199,8 +202,8 @@ function mxdd_html( $uid ) {
 		$wurzel .= ' data-vf="' . esc_attr( wp_json_encode( array( 'arten' => mxtr_vtypen(), 'art' => $vt ? (string) $vt->art : '', 'text' => $vt ? (string) $vt->text : '' ) ) ) . '"';
 	}
 	$set = function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'heute' ) ) : mxco_url();
-	if ( ! $tot ) {
-		return mxdd_css() . '<div class="mxdd"' . $wurzel . '><div class="mxdd-top"><b>Dein Tag</b></div><p>Hier steht noch nichts für heute.</p><p class="mxdd-ft"><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a></p></div>';
+	if ( ! $tot && ! ( function_exists( 'mxci_aktiv' ) && mxci_aktiv() ) ) { // mit Check-in bleibt die Seite stehen: seine Zeilen gibt es auch ohne Kacheln
+		return mxdd_css() . '<div class="mxdd"' . $wurzel . '><div class="mxdd-top"><b>Mein Tag</b></div><p>Hier steht noch nichts für heute.</p><p class="mxdd-ft"><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a></p></div>';
 	}
 	$p = function_exists( 'mxdl_plan' ) ? mxdl_plan( $uid ) : array( 'jetzt' => array() );
 	$jz = ! empty( $p['jetzt'][0] ) ? mxdl_id( $p['jetzt'][0] ) : '';
@@ -211,7 +214,7 @@ function mxdd_html( $uid ) {
 		if ( ! $l ) { continue; }
 		if ( 'Logbuch' !== $g ) { $teile[ $g ] = array( $l, '' ); continue; }
 		foreach ( $l as $x ) {
-			list( $tn, $pn, $rg ) = mxdd_lb_teil( $x ); $x['dteil'] = $tn; $x['rg'] = $rg; if ( 'log' === $pn ) { $x['t'] = 'Check In'; }
+			list( $tn, $pn, $rg ) = mxdd_lb_teil( $x ); $x['dteil'] = $tn; $x['rg'] = $rg; if ( 'log' === $pn && 'lb_sport' !== (string) ( $x['sid'] ?? '' ) ) { $x['t'] = 'Check-in'; }
 			if ( function_exists( 'mxtb_url' ) ) { $x['u'] = mxtb_url( array( 'p' => $pn ) ); }
 			if ( ! isset( $teile[ $tn ] ) ) { $teile[ $tn ] = array( array(), $pn ); }
 			$teile[ $tn ][0][] = $x;
@@ -223,11 +226,11 @@ function mxdd_html( $uid ) {
 		$l = $tl[0]; $k = 0; $kach = '';
 		foreach ( $l as $x ) { if ( mxdd_ok( $x, $uid ) ) { $k++; } $kach .= mxdd_kachel( $x, $uid, $jz ); }
 		$fa = mxdd_stil( $g )[1];
-		$h .= '<section class="mxdd-g" style="--mxc:' . esc_attr( $fa ) . '"><h5>' . esc_html( ( $ic[ $g ] ?? mxdd_stil( $g )[0] ) . ' ' . trim( $g ) ) . '<small>' . (int) $k . ' von ' . count( $l ) . '</small></h5><div class="mxdd-ug">' . $kach . '</div></section>';
+		$h .= '<section class="mxdd-g" style="--mxc:' . esc_attr( $fa ) . '"><h5>' . esc_html( ( $ic[ $g ] ?? mxdd_stil( $g )[0] ) . ' ' . mxdd_gname( $g ) ) . '<small>' . (int) $k . ' von ' . count( $l ) . '</small></h5><div class="mxdd-ug">' . $kach . '</div></section>';
 	}
 	$ende = add_query_arg( 'dlende', '1', $heute );
-	$top = '<div class="mxdd-top"><b>Dein Tag</b><span class="mxdd-n">' . (int) $ok . ' von ' . (int) $tot . ' erledigt</span></div>'
-		. '<span class="mxdd-bar"><i style="width:' . (int) round( 100 * $ok / $tot ) . '%"></i></span>'
+	$top = '<div class="mxdd-top"><b>Mein Tag</b><span class="mxdd-n">' . (int) $ok . ' von ' . (int) $tot . ' erledigt</span></div>'
+		. '<span class="mxdd-bar"><i style="width:' . (int) round( 100 * $ok / max( 1, $tot ) ) . '%"></i></span>'
 		. '<p class="mxdd-fertig" hidden>🎉 Alles geschafft für heute. Schön!</p>';
 	$top .= (string) apply_filters( 'mxdd_oben', '', $uid ); // z. B. die Morgen-Runde (modules/105-morgenrunde.php)
 	$ft = '<p class="mxdd-ft"><a href="' . esc_url( mxdl_url( array( 'alt' => 1 ) ) ) . '">Schritt für Schritt durchgehen (bisheriger Durchlauf)</a><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a></p>';
@@ -294,7 +297,7 @@ add_action( 'wp_ajax_mxdd_seite', function () {
 // Ajax: Nachtlabor-Einträge direkt machen (Aufwach-Moment, Traum/Stichwort, Traumzeichen)
 add_action( 'wp_ajax_mxdd_eintrag', function () {
 	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
-	if ( ! $uid || ! function_exists( 'mxtr_seq_add' ) || ! function_exists( 'mxtr_t' ) || ( function_exists( 'mxco_stand' ) && ! mxco_stand( $uid ) ) ) { wp_send_json_error( 'Der Eintrag ist gerade nicht möglich.' ); }
+	if ( ! $uid || ! function_exists( 'mxtr_seq_add' ) || ! function_exists( 'mxtr_t' ) ) { wp_send_json_error( 'Der Eintrag ist gerade nicht möglich.' ); }
 	if ( function_exists( 'mxco_limit' ) && ! mxco_limit( $uid, 60 ) ) { wp_send_json_error( 'Zu viele Einträge in kurzer Zeit. Bitte kurz warten.' ); }
 	$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ); $tx = trim( sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ); $tx = function_exists( 'mxtr_len' ) ? mxtr_len( $tx, 5000 ) : mb_substr( $tx, 0, 5000 ); $tag = current_time( 'Y-m-d' );
 	if ( 'zeichen' === $k ) {
@@ -356,7 +359,7 @@ add_action( 'wp_ajax_mxdd_wsatz', function () {
 // Ajax: Intention für die Nacht setzen (wie das Formular im Nachtlabor)
 add_action( 'wp_ajax_mxdd_vorsatz', function () {
 	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
-	if ( ! $uid || ! function_exists( 'mxtr_vtypen' ) || ! function_exists( 'mxtr_t' ) || ( function_exists( 'mxco_stand' ) && ! mxco_stand( $uid ) ) ) { wp_send_json_error(); }
+	if ( ! $uid || ! function_exists( 'mxtr_vtypen' ) || ! function_exists( 'mxtr_t' ) ) { wp_send_json_error(); }
 	global $wpdb; $tag = mxtr_vorsatz_abend();
 	$art = sanitize_key( wp_unslash( $_POST['vart'] ?? '' ) ); if ( ! isset( mxtr_vtypen()[ $art ] ) ) { wp_send_json_error( 'Bitte wähle, wofür die Intention ist.' ); }
 	$text = trim( sanitize_text_field( wp_unslash( $_POST['vtext'] ?? '' ) ) ); $text = function_exists( 'mxtr_len' ) ? mxtr_len( $text, 400 ) : mb_substr( $text, 0, 400 ); if ( '' === $text ) { wp_send_json_error( 'Bitte schreib deine Intention auf.' ); }
@@ -374,7 +377,7 @@ function mxdd_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	return '<style>' . <<<'CSS'
 .mxdd{max-width:none;margin:0 auto 14px;padding:16px;background:#fff;border:1px solid #e3ddf7;border-radius:18px;color:#14112b;line-height:1.35}.mxdd *{box-sizing:border-box}
-.mxdd-n,.mxdd-bar{display:none!important}.mxdd-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}.mxdd-top b{font-size:22px;font-weight:800;color:#14112b}.mxdd-n{font-size:14px;font-weight:700;color:#4b2fd0}
+.mxdd-bar{display:none!important}.mxdd-top{justify-content:space-between}.mxdd-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}.mxdd-top b{font-size:22px;font-weight:800;color:#14112b}.mxdd-n{font-size:14px;font-weight:700;color:#4b2fd0}
 .mxdd .mxdd-x{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #cdbfff;background:#fff;color:#4b2fd0!important;font-weight:700;font-size:14px;text-decoration:none!important}
 .mxdd-bar{display:block;height:8px;border-radius:99px;background:#e0d9f7;overflow:hidden;margin:0 0 12px}.mxdd-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#c9a13b);transition:width .4s}
 .mxdd .mxdd-next{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0 0 4px;padding:12px 18px;border-radius:18px;border:0;background:linear-gradient(135deg,#7c4dff,#4b2fd0);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(75,47,208,.3)}
@@ -435,12 +438,12 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  function tiles(){return [].slice.call(R.querySelectorAll(".mxdd-k"))}
  function byId(id){return tiles().filter(function(t){return t.getAttribute("data-id")===id})[0]}
  function sub(t,x){var s=t.querySelector("small");if(s)s.textContent=x}
- function zaehl(){var a=tiles(),o=a.filter(function(t){return t.classList.contains("ok")}).length,n=R.querySelector(".mxdd-n"),b=R.querySelector(".mxdd-bar i");
- if(n)n.textContent=o+" von "+a.length+" erledigt";if(b)b.style.width=Math.round(100*o/Math.max(a.length,1))+"%";
+ function zaehl(){var a=tiles(),o=a.filter(function(t){return t.classList.contains("ok")}).length,n=R.querySelector(".mxdd-n"),b=R.querySelector(".mxdd-bar i"),ze=(window.mxci&&window.mxci.zahlE)||[0,0];
+ if(n)n.textContent=(o+ze[0])+" von "+(a.length+ze[1])+" erledigt";if(b)b.style.width=Math.round(100*o/Math.max(a.length,1))+"%";
  R.querySelectorAll(".mxdd-g").forEach(function(g){var l=[].slice.call(g.querySelectorAll(".mxdd-k")),k=l.filter(function(t){return t.classList.contains("ok")}).length,s=g.querySelector("h5 small");if(s)s.textContent=k+" von "+l.length});
  a.forEach(function(t){t.classList.remove("jz")});
  var j=a.filter(function(t){return !t.classList.contains("ok")&&!t.classList.contains("dim")})[0],nx=R.querySelector(".mxdd-next"),al=R.querySelector(".mxdd-fertig");
- if(j){j.classList.add("jz");if(nx){nx.hidden=false;nx.setAttribute("data-id",j.getAttribute("data-id"));nx.querySelector("span").textContent=j.getAttribute("data-ti")}if(al)al.hidden=true}else{if(nx)nx.hidden=true;if(al)al.hidden=false}}
+ if(j){j.classList.add("jz");if(nx){nx.hidden=false;nx.setAttribute("data-id",j.getAttribute("data-id"));nx.querySelector("span").textContent=j.getAttribute("data-ti")}if(al)al.hidden=true}else{if(nx)nx.hidden=true;if(al)al.hidden=!(a.length+ze[1]>0&&o+ze[0]>=a.length+ze[1])}}
  function fertig(t,v){if(v&&t.getAttribute("data-offen")==="1"){t.removeAttribute("data-offen");post({action:"mxdd_offen",n:N,i:t.getAttribute("data-id"),v:0},function(){})}t.classList.toggle("ok",!!v);t.setAttribute("data-ok",v?"1":"0");if(v){t.classList.remove("dim");if(t.getAttribute("data-art")==="haken")t.setAttribute("data-man","1")}sub(t,v?"✓ erledigt":(t.getAttribute("data-sub0")||""));zaehl()}
  function los(t,f){busy=1;t.classList.add("wait");f(function(){busy=0;t.classList.remove("wait")})}
  function toggle(t){var v=t.classList.contains("ok")?0:1;los(t,function(end){post({action:"mxdd_tk",n:N,i:t.getAttribute("data-id"),v:v},function(d){end();if(d)fertig(t,d.ok)})})}
@@ -577,6 +580,6 @@ R.addEventListener("click",function(e){var n=e.target.closest?e.target.closest("
 R.addEventListener("mxdd:stand",function(e){var d=e.detail||{},t=byId(d.id);if(!t)return;var b=t.querySelector("b");if(d.titel){if(b)b.textContent=d.titel;t.setAttribute("data-ti",d.titel);t.title=d.titel}if(d.sub)t.setAttribute("data-sub0",d.sub);
  if(d.ok){if(!t.classList.contains("ok"))fertig(t,1)}else if(!t.classList.contains("ok")){sub(t,t.getAttribute("data-sub0")||"");zaehl()}});
 R.addEventListener("mxdd:ok",function(e){(e.detail||[]).forEach(function(id){var t=byId(id);if(t&&!t.classList.contains("ok")&&t.getAttribute("data-offen")!=="1")fertig(t,1)})});
-zaehl()})();
+document.addEventListener("mxci:zahl",zaehl);zaehl()})();
 JS . '</script>';
 }

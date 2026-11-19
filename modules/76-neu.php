@@ -36,6 +36,10 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-19' => array(
+			array( 'neu', '<b>Das neue Nachtlabor für alle</b>: Fokus wählen, Traum eintragen, Stufen, Technik, Wecker und Zeichen stehen jetzt jedem offen. Träume und Intentionen kannst du eintragen, auch wenn du das 52-Wochen-Programm noch nicht gestartet hast.' ),
+			array( 'neu', '<b>Mein Tag ohne Doppeltes</b>: Was im Check-in steht, steht darunter nicht noch einmal als Kachel. Oben siehst du eine Zahl für alles, dieselbe wie in der Sonne auf der Startseite. „Schnell einrichten“ fragt jetzt alle Punkte ab, und was du abwählst, verschwindet aus deiner Liste.' ),
+		),
 		'2026-11-18' => array(
 			array( 'neu', '<b>Gesprochene Meditationen in Ruhepol</b>: 15 kurze Meditationen mit ruhiger Stimme, jede in einer kurzen und einer langen Fassung, zum Beispiel „Dein sicherer Ort“, „4 Minuten Erden“ oder „Der stille Beobachter“. Du findest sie im Werkzeugkasten, und wer im Check Meditation gewählt hat, bekommt jeden Tag eine in den Plan. Drei davon sind für alle frei, unter Relax bei „Geführt“.' ),
 			array( 'neu', '<b>Talk &amp; Austausch auf einer Seite</b>: Thema wählen, Beitrag öffnen, antworten, liken und schreiben geht jetzt ohne Neuladen. Die Themen-Auswahl zeigt, wie viele Beiträge es je Thema gibt und wo etwas neu ist. Die Liste ist nach Monaten gegliedert, der neueste Monat ist offen.' ),

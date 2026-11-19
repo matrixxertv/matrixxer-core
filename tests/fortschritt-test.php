@@ -148,12 +148,12 @@ $_GET['k'] = 'stat'; p( false !== strpos( mxfn_html( $uid ), 'data-auf="tag"' ),
 $zahl = function ( $h, $label ) { return preg_match( '#<b>([^<]*)(?: <em[^>]*>.</em>)?</b><small>' . preg_quote( $label, '#' ) . '#u', $h, $m ) ? trim( $m[1] ) : null; };
 $reiter = function ( $h ) { preg_match_all( '#<button type="button" data-t="\w"[^>]*>([^<]+)</button>#u', $h, $m ); return implode( ',', $m[1] ); };
 $teil = function ( $h, $t ) { return preg_match( '#<div class="mxfn-tp" data-t="' . $t . '"[^>]*>(.*?)(?=<div class="mxfn-tp" data-t=|$)#s', $h, $m ) ? $m[1] : ''; };
-// Bausteine der Zusammenhänge: mindestens 5 Tage mit und 5 ohne
-$w10 = array(); for ( $i = 0; $i < 10; $i++ ) { $w10[ tag( $i ) ] = $i < 5 ? 4 : 3; } $m5 = array(); for ( $i = 0; $i < 5; $i++ ) { $m5[ tag( $i ) ] = 1; }
-$r = mxfn_zus_mw( $m5, $w10 ); p( is_array( $r ) && 4.0 === (float) $r[0] && 5 === $r[1] && 3.0 === (float) $r[2] && 5 === $r[3], 'Mittelwert mit und ohne falsch' );
-unset( $m5[ tag( 0 ) ] ); p( null === mxfn_zus_mw( $m5, $w10 ), 'weniger als 5 Tage mit dem Faktor: kein Zusammenhang' );
-$e10 = array(); for ( $i = 0; $i < 10; $i++ ) { $e10[ tag( $i ) ] = $i < 4 ? 1 : 0; } $m6 = array(); for ( $i = 1; $i < 6; $i++ ) { $m6[ tag( $i ) ] = 1; }
-$r = mxfn_zus_q( $m6, $e10, 1 ); p( array( 4, 5, 0, 5 ) === $r, 'Quote am Tag danach falsch: ' . json_encode( $r ) );
+// Bausteine der Zusammenhänge: mindestens 8 Tage mit und 8 ohne
+$w10 = array(); for ( $i = 0; $i < 16; $i++ ) { $w10[ tag( $i ) ] = $i < 8 ? 4 : 3; } $m5 = array(); for ( $i = 0; $i < 8; $i++ ) { $m5[ tag( $i ) ] = 1; }
+$r = mxfn_zus_mw( $m5, $w10 ); p( is_array( $r ) && 4.0 === (float) $r[0] && 8 === $r[1] && 3.0 === (float) $r[2] && 8 === $r[3], 'Mittelwert mit und ohne falsch' );
+unset( $m5[ tag( 0 ) ] ); p( null === mxfn_zus_mw( $m5, $w10 ), 'weniger als 8 Tage mit dem Faktor: kein Zusammenhang' );
+$e10 = array(); for ( $i = 0; $i < 16; $i++ ) { $e10[ tag( $i ) ] = $i < 7 ? 1 : 0; } $m6 = array(); for ( $i = 1; $i < 9; $i++ ) { $m6[ tag( $i ) ] = 1; }
+$r = mxfn_zus_q( $m6, $e10, 1 ); p( array( 7, 8, 0, 8 ) === $r, 'Quote am Tag danach falsch: ' . json_encode( $r ) );
 $z2 = mxfn_zus( 2 ); p( 1 === count( $z2 ) && array( 'relax', 'logbuch' ) === $z2[0]['b'] && false !== strpos( $z2[0]['t'], 'Meditation oder Atemübung' ) && false !== strpos( $z2[0]['s'], '4,5 gegen 3' ), 'Zusammenhang Atmen und Stimmung (4,5 gegen 3) fehlt: ' . json_encode( $z2, JSON_UNESCAPED_UNICODE ) );
 p( false !== strpos( mxfn_zus_html( 2, 'relax' ), 'Mit anderen Bereichen' ) && false !== strpos( mxfn_zus_html( 2, 'logbuch' ), 'Stimmung höher' ) && '' === mxfn_zus_html( 2, 'matrix' ), 'Zusammenhang erscheint in beiden Bereichen, sonst nirgends' );
 if ( ! L() ) {

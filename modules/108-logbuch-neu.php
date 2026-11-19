@@ -365,6 +365,8 @@ function mxln_zyt_marken( $uid ) {
 	}
 	return $o;
 }
+// Der Gegenpol je Aspekt (die Stärke derselben Münze, z. B. Der Wütende: Entschlossenheit), für die eigene Spalte in der Zyklus-Tabelle
+function mxln_zyt_gegenpole() { $o = array(); if ( function_exists( 'mxbn_vorschlaege' ) ) { foreach ( (array) mxbn_vorschlaege() as $n => $x ) { if ( ! empty( $x['pol'] ) ) { $o[ (string) $n ] = (string) $x['pol']; } } } return $o; }
 // Ein Tag: Stimmung, Stärke, Oberaspekt (Marke vor altem Hintergrund-Eintrag)
 function mxln_zyt_tag( $dat, $marken, $e ) {
 	$k = $marken[ $dat ] ?? null;
@@ -390,7 +392,7 @@ function mxln_zyt_farben() { return array( 'Der Wütende' => '#c26a5f', 'Der Än
 function mxln_zyt_auswertung( $uid, $start ) {
 	$s = function_exists( 'mxtb_set' ) ? mxtb_set() : array(); $zy = mxln_zyt_zyklen( $s ); $e = (array) mxtb_eintraege(); $mk = mxln_zyt_marken( $uid ); $heute = mxln_tag(); $mon = array(); $vg = array();
 	$sel = null; foreach ( $zy as $c ) { if ( $c['a'] === $start ) { $sel = $c; } } if ( ! $sel && $zy ) { $sel = $zy[0]; }
-	if ( ! $sel ) { return array( 'cycles' => array(), 'rows' => array(), 'vg' => array(), 'ins' => array(), 'pal' => mxln_zyt_farben() ); }
+	if ( ! $sel ) { return array( 'cycles' => array(), 'rows' => array(), 'vg' => array(), 'ins' => array(), 'pal' => mxln_zyt_farben(), 'gp' => mxln_zyt_gegenpole() ); }
 	$std = mxln_zyt_std();
 	$bau = function ( $c ) use ( $e, $mk, $heute ) {
 		$len = $c['len'] ? $c['len'] : ( ( $ph = mxtb_phase( $heute ) ) && (string) $ph['start'] === $c['a'] ? (int) $ph['len'] : 28 ); $len = max( 15, min( 60, $len ) ); $r = array();
@@ -419,7 +421,7 @@ function mxln_zyt_auswertung( $uid, $start ) {
 	}
 	if ( $tag_n ) { $b = 0; $bd = 0; foreach ( $tag_n as $d => $c2 ) { $av = $tag_st[ $d ] / $c2; if ( $av > $b || ( $av === $b && $c2 > ( $tag_n[ $bd ] ?? 0 ) ) ) { $b = $av; $bd = $d; } } $ins[] = 'Am stärksten war die Stimmung im Schnitt an Zyklustag ' . $bd . ' (' . ( $b >= 2.5 ? 'stark' : ( $b >= 1.5 ? 'mittel' : 'leicht' ) ) . ').'; }
 	if ( count( $tage_abw ) >= 2 ) { $ins[] = 'Tage mit abweichender Stimmung: ' . $tage_abw[0] . ' in diesem Zyklus, ' . $tage_abw[1] . ' im Zyklus davor.'; }
-	return array( 'cycles' => $zy, 'sel' => $sel['a'], 'len' => $len, 'rows' => $rows, 'vg' => $vg, 'ins' => $ins, 'pal' => mxln_zyt_farben(), 'nz' => count( $zy ) );
+	return array( 'cycles' => $zy, 'sel' => $sel['a'], 'len' => $len, 'rows' => $rows, 'vg' => $vg, 'ins' => $ins, 'pal' => mxln_zyt_farben(), 'gp' => mxln_zyt_gegenpole(), 'nz' => count( $zy ) );
 }
 // Zyklus: Phase als kurzer Text, dazu die vier Schalter für den Tag
 function mxln_bt_zyklus( $tag ) {
@@ -1281,9 +1283,9 @@ function mxln_js() {
   var DAT=null,lade=function(st,cb){post({o:"zytab",c:st||""},function(er,d){if(er||!d||!(d.cycles||[]).length){cb(null);return}DAT=d;cb(d)})};
   var tab=function(inn,st){inn.innerHTML="";inn.appendChild(el("p","mxln-info","Lädt …"));lade(st,function(d){inn.innerHTML="";if(!d){inn.appendChild(el("p","mxln-info","Noch keine Zyklen eingetragen."));return}
     var sl=document.createElement("select");sl.className="mxln-zq-i";sl.setAttribute("aria-label","Monat wählen");d.cycles.forEach(function(z){var o=document.createElement("option");o.value=z.a;o.textContent=z.l+(z.len?" · "+z.len+" Tage":"");if(z.a===d.sel)o.selected=true;sl.appendChild(o)});sl.onchange=function(){tab(inn,sl.value)};inn.appendChild(sl);
-    inn.appendChild(el("p","mxln-info","Zykluslänge: "+d.len+" Tage. Stimmung, Stärke und Oberaspekt aus deinen Einträgen."));
-    var w=el("div","mxln-zq-w"),tb=document.createElement("table");tb.className="mxln-zq-tab";var hd=document.createElement("thead");hd.innerHTML="<tr><th>Tag</th><th>Phase</th><th>Stimmung</th><th>Stärke</th><th>Oberaspekt</th></tr>";tb.appendChild(hd);var bd=document.createElement("tbody");
-    d.rows.forEach(function(r){var tr=document.createElement("tr");if(r.dat===(H.tag||""))tr.className="heute";[r.d+"",(r.l||"")+(r.p?" · "+r.p:""),r.ok?"✔ passt":(r.m||"–"),r.st||"–",r.oa||(r.m?"noch nicht zugeordnet":"–")].forEach(function(x,i){var td=document.createElement("td");td.textContent=x;if(i===4&&r.oa&&d.pal[r.oa]){td.style.borderLeft="6px solid "+d.pal[r.oa]}tr.appendChild(td)});bd.appendChild(tr)});
+    inn.appendChild(el("p","mxln-info","Zykluslänge: "+d.len+" Tage. Stimmung, Stärke und Oberaspekt aus deinen Einträgen, dazu der Gegenpol: die Stärke hinter dem Aspekt."));
+    var w=el("div","mxln-zq-w"),tb=document.createElement("table");tb.className="mxln-zq-tab";var hd=document.createElement("thead");hd.innerHTML="<tr><th>Tag</th><th>Phase</th><th>Stimmung</th><th>Stärke</th><th>Oberaspekt</th><th>Gegenpol</th></tr>";tb.appendChild(hd);var bd=document.createElement("tbody");
+    d.rows.forEach(function(r){var tr=document.createElement("tr");if(r.dat===(H.tag||""))tr.className="heute";[r.d+"",(r.l||"")+(r.p?" · "+r.p:""),r.ok?"✔ passt":(r.m||"–"),r.st||"–",r.oa||(r.m?"noch nicht zugeordnet":"–"),(r.oa&&d.gp&&d.gp[r.oa])||"–"].forEach(function(x,i){var td=document.createElement("td");td.textContent=x;if(i===4&&r.oa&&d.pal[r.oa]){td.style.borderLeft="6px solid "+d.pal[r.oa]}tr.appendChild(td)});bd.appendChild(tr)});
     tb.appendChild(bd);w.appendChild(tb);inn.appendChild(w)})};
   mk("Tabelle: jeder Tag mit Stimmung, Stärke und Aspekt",function(inn){tab(inn,"")});
   mk("Monate im Vergleich",function(inn){inn.appendChild(el("p","mxln-info","Lädt …"));lade("",function(d){inn.innerHTML="";if(!d||!d.vg||!d.vg.length){inn.appendChild(el("p","mxln-info","Noch keine Zyklen eingetragen."));return}

@@ -15,6 +15,7 @@ function mxon_bereiche() {
 		'matrix'     => array( '🌐', 'Matrix & Realität', '#9db4d6', 'Hier schulst du deinen Blick für das, was im Alltag nicht ins Bild passt.' ),
 		'nachtlabor' => array( '🌙', 'Nachtlabor', '#a3a8e6', 'Hier geht es um deine Nächte: Träume erinnern, Klarträume und mehr.' ),
 		'relax'      => array( '🌬', 'Relax', '#e0bd7a', 'Hier kommst du zur Ruhe: Atmen, Meditation und Hypnose.' ),
+		'gemeinsam'  => array( '🤝', '52 Wochen & Talk', '#8fc7c4', 'Hier geht es um dein Jahresprogramm und den Austausch mit anderen.' ),
 		'mails'      => array( '✉️', 'Mails & Privatsphäre', '#a9b8c4', 'Zum Schluss: was wir dir schicken dürfen und wie du dich zeigst.' ),
 	);
 }
@@ -31,7 +32,8 @@ function mxon_fragen( $uid ) {
 		$add( array( 'id' => 'tagebuch', 'g' => 'logbuch', 'i' => '📓', 't' => 'Schreibst du gern Tagebuch?', 'x' => 'Ein ruhiger Ort für deine Gedanken, nur für dich.', 'k' => 'Tagebuch', 're' => '/tagebuch geschrieben/iu', 'sid' => array( 'lb_tagebuch' ) ) );
 		if ( $hat( '/lichtblick|dankbar/iu' ) || isset( $bs['dank'] ) ) { $add( array( 'id' => 'dank', 'g' => 'logbuch', 'i' => '🌟', 't' => 'Magst du Lichtblicke sammeln?', 'x' => 'Jeden Tag ein paar schöne Momente und Dankbarkeit festhalten.', 'k' => 'Lichtblicke', 're' => '/lichtblick|dankbar/iu', 'bs' => 'dank' ) ); }
 		if ( isset( $bs['ernaehrung'] ) ) { $add( array( 'id' => 'ern', 'g' => 'logbuch', 'i' => '🥗', 't' => 'Möchtest du deine Ernährung festhalten?', 'x' => 'Was du isst und wie es dir damit geht.', 'k' => 'Ernährung', 'sid' => array( 'lb_ernaehrung' ), 'bs' => 'ernaehrung' ) ); }
-		if ( isset( $bs['sport'] ) ) { $add( array( 'id' => 'sport', 'g' => 'logbuch', 'i' => '🏃', 't' => 'Machst du Sport und magst ihn eintragen?', 'x' => 'Art und Dauer, damit du siehst, was Bewegung mit dir macht.', 'k' => 'Sport', 'sid' => array( 'lb_sport' ), 'bs' => 'sport' ) ); }
+		if ( isset( $bs['sport'] ) ) { $add( array( 'id' => 'sport', 'g' => 'logbuch', 'i' => '🏃', 't' => 'Machst du Sport und magst ihn eintragen?', 'x' => 'Art und Dauer, damit du siehst, was Bewegung mit dir macht.', 'k' => 'Sport', 're' => '/\bsport\b/iu', 'sid' => array( 'lb_sport' ), 'bs' => 'sport' ) ); }
+		if ( $hat( '/selbstpflege/iu' ) ) { $add( array( 'id' => 'pflege', 'g' => 'logbuch', 'i' => '🛁', 't' => 'Möchtest du dir jeden Tag etwas Gutes tun?', 'x' => 'Selbstpflege steht dann als kleiner Punkt zum Abhaken in deiner Liste.', 'k' => 'Selbstpflege', 're' => '/selbstpflege/iu' ) ); }
 		if ( isset( $bs['beziehung'] ) ) { $add( array( 'id' => 'beziehung', 'g' => 'logbuch', 'i' => '💞', 't' => 'Möchtest du festhalten, wie Beziehung und Nähe auf dich wirken?', 'x' => 'Passt auch ohne Partner: Es geht um Verbundenheit und was sie mit dir macht.', 'k' => 'Beziehung', 'bs' => 'beziehung' ) ); }
 		if ( isset( $bs['zyklus'] ) ) { $add( array( 'id' => 'zyklus', 'g' => 'logbuch', 'i' => '🌸', 't' => 'Möchtest du deinen Zyklus begleiten?', 'x' => 'Zyklustag und Phase werden für dich mitgerechnet.', 'k' => 'Zyklus', 'sid' => array( 'lb_zyklus' ), 'bs' => 'zyklus' ) ); }
 	}
@@ -39,10 +41,11 @@ function mxon_fragen( $uid ) {
 	if ( ! function_exists( 'mxbn_ok' ) || mxbn_ok() ) {
 		$add( array( 'id' => 'selbst', 'g' => 'selbst', 'i' => '🪞', 't' => 'Möchtest du dich selbst beobachten?', 'x' => 'Einmal am Tag kurz hinschauen: Wer in mir ist gerade am Steuer, und was hat mich ausgelöst?', 'k' => 'Mich selbst beobachten', 'sid' => array( 'as_start', 'as_wechsel', 'as_trigger' ) ) );
 		$add( array( 'id' => 'matrix', 'g' => 'matrix', 'i' => '🌐', 't' => 'Möchtest du auf Seltsames im Alltag achten?', 'x' => 'Momente, in denen etwas nicht ins Bild passt. Du hältst sie kurz fest und lernst, sie zu unterscheiden.', 'k' => 'Reality Switch', 'sid' => array( 'rl_wechsel' ) ) );
+		if ( $hat( '/bewusst geworden/iu' ) ) { $add( array( 'id' => 'bewusst', 'g' => 'matrix', 'i' => '✨', 't' => 'Möchtest du bewusste Momente zählen?', 'x' => 'Ein Tipp, jedes Mal wenn dir auffällt: Ich bin gerade wach und da.', 'k' => 'Bewusste Momente', 're' => '/bewusst geworden/iu' ) ); }
 	}
 	// 4) Nachtlabor
 	if ( function_exists( 'mxnn_ok' ) && mxnn_ok() ) {
-		if ( $hat( '/traumzeichen|traum eingetragen/iu' ) ) { $add( array( 'id' => 'traum', 'g' => 'nachtlabor', 'i' => '🌙', 't' => 'Willst du deine Träume festhalten?', 'x' => 'Morgens kurz aufschreiben, was du geträumt hast.', 'k' => 'Träume festhalten', 're' => '/traum eingetragen/iu', 'sid' => array( 'nl_zeichen' ) ) ); }
+		if ( $hat( '/traumzeichen|traum eingetragen/iu' ) ) { $add( array( 'id' => 'traum', 'g' => 'nachtlabor', 'i' => '🌙', 't' => 'Willst du deine Träume festhalten?', 'x' => 'Morgens kurz aufschreiben, was du geträumt hast.', 'k' => 'Träume festhalten', 're' => '/traum eingetragen|still aufgewacht/iu', 'sid' => array( 'nl_zeichen' ) ) ); }
 		if ( $hat( '/intention/iu' ) ) { $add( array( 'id' => 'intention', 'g' => 'nachtlabor', 'i' => '🎯', 't' => 'Eine Intention für die Nacht setzen?', 'x' => 'Abends dem Traum eine Richtung geben.', 'k' => 'Intention für die Nacht', 're' => '/intention/iu' ) ); }
 		if ( $hat( '/reality check|realitätscheck/iu' ) ) { $add( array( 'id' => 'reality', 'g' => 'nachtlabor', 'i' => '👁', 't' => 'Reality Checks im Alltag?', 'x' => 'Mehrmals am Tag fragen: Träume ich gerade? Das trainiert Klarträume.', 'k' => 'Reality Checks', 're' => '/reality check|realitätscheck/iu' ) ); }
 		$add( array( 'id' => 'wecker', 'g' => 'nachtlabor', 'i' => '⏰', 't' => 'Möchtest du einen Wecker-Plan fürs Traumfenster?', 'x' => 'Er weckt dich zur besten Zeit, um dich an Träume zu erinnern.', 'k' => 'Wecker-Plan', 're' => '/wecker/iu' ) );
@@ -52,7 +55,11 @@ function mxon_fragen( $uid ) {
 	// 5) Relax
 	if ( $hat( '/meditier/iu' ) ) { $add( array( 'id' => 'med', 'g' => 'relax', 'i' => '🧘', 't' => 'Hast du Lust auf Meditieren?', 'x' => 'Wenn ja, steht es jeden Tag in deiner Liste „Mein Tag“.', 'k' => 'Meditieren', 're' => '/meditier/iu' ) ); }
 	if ( $hat( '/atm(en|ung)|geatmet/iu' ) ) { $add( array( 'id' => 'atem', 'g' => 'relax', 'i' => '🌬', 't' => 'Möchtest du bewusst atmen?', 'x' => 'Kurze Atemübungen, die dich zur Ruhe bringen.', 'k' => 'Atmen', 're' => '/atm(en|ung)|geatmet/iu' ) ); }
-	// 6) Mails & Privatsphäre
+	if ( $hat( '/hypnose/iu' ) ) { $add( array( 'id' => 'hypnose', 'g' => 'relax', 'i' => '🌀', 't' => 'Magst du Hypnose zum Entspannen?', 'x' => 'Tiefenentspannung zum Hören, abends oder zwischendurch.', 'k' => 'Hypnose', 're' => '/hypnose/iu' ) ); }
+	// 6) 52 Wochen und Talk
+	if ( function_exists( 'mxco_weeks' ) && mxco_weeks() ) { $add( array( 'id' => 'woche', 'g' => 'gemeinsam', 'i' => '📅', 't' => 'Möchtest du mit dem 52-Wochen-Programm starten?', 'x' => 'Jede Woche ein Impuls, eine kleine Aufgabe und eine Frage. Du gehst in deinem Tempo.', 'k' => '52-Wochen-Programm', 're' => '/wochen-journal/iu', 'sid' => array( 'wb_woche' ) ) ); }
+	if ( $hat( '/beitrag geschrieben/iu' ) ) { $add( array( 'id' => 'talk', 'g' => 'gemeinsam', 'i' => '💬', 't' => 'Möchtest du dich mit anderen austauschen?', 'x' => 'Beiträge lesen und selbst schreiben in Talk & Austausch.', 'k' => 'Talk & Austausch', 're' => '/beitrag geschrieben/iu' ) ); }
+	// 7) Mails & Privatsphäre
 	$add( array( 'id' => 'mails', 'g' => 'mails', 'i' => '✉️', 't' => 'Dürfen wir dir kleine Hinweise mailen?', 'x' => 'Wenn jemand auf deinen Beitrag antwortet, FLUX deine Frage beantwortet hat oder ein Geschenk auf dich wartet. Wichtige Mails zu Bestellungen kommen immer.', 'k' => 'Hinweise per Mail' ) );
 	if ( mxon_erinn_arten() ) { $add( array( 'id' => 'erinn', 'g' => 'mails', 'i' => '🔔', 't' => 'Magst du freundliche Erinnerungen per Mail?', 'x' => 'Einmal pro Woche deine Woche, morgens ein Anstoß fürs Traumtagebuch und eine Mail, wenn du länger nicht da warst.', 'k' => 'Erinnerungen per Mail' ) ); }
 	$add( array( 'id' => 'anon', 'g' => 'mails', 'i' => '🎭', 't' => 'Wie sollen wir dich zeigen, wenn du etwas teilst?', 'x' => 'Nur die Voreinstellung. Bei jedem Beitrag kannst du es ändern. Alles andere bleibt privat.', 'k' => 'Anzeige beim Teilen', 'typ' => 'wahl',
@@ -100,7 +107,7 @@ function mxon_intro() {
 		array( 'i' => '🌌', 't' => 'Willkommen', 'x' => 'Schön, dass du da bist. In etwa drei Minuten richten wir dein BaseCamp so ein, dass es zu dir passt.' ),
 		array( 'i' => '🏕', 't' => 'Dein BaseCamp', 'x' => 'Hier beobachtest du dich selbst, in kleinen Schritten. Vier Bereiche warten auf dich:', 'l' => $l ),
 		array( 'i' => '🌬', 't' => 'Relax und 52 Wochen', 'x' => 'In Relax kommst du mit Atmen, Meditation und Hypnose zur Ruhe. Das 52-Wochen-Programm führt dich Woche für Woche, mit einem Thema und einer kleinen Aufgabe.' ),
-		array( 'i' => '☀️', 't' => 'Mein Tag', 'x' => 'Deine Liste für jeden Tag. Sie zeigt nur das, was du dir aussuchst. Gleich legst du fest, was darauf steht.' ),
+		array( 'i' => '☀️', 't' => 'Mein Tag', 'x' => 'Deine Liste für jeden Tag. Sie richtet sich nach dem, was du dir aussuchst. Gleich legst du fest, was darauf steht.' ),
 		array( 'i' => '🔒', 't' => 'Deine Daten', 'x' => 'Träume, Logbuch und Tagebuch siehst nur du. Geteilt wird nur, was du selbst teilst.' ),
 		array( 'i' => '✨', 't' => 'Jetzt bist du dran', 'x' => 'Es kommen ein paar einfache Fragen, Bereich für Bereich. Es gibt kein Richtig oder Falsch, und du kannst alles später ändern.' ),
 	);
@@ -138,6 +145,8 @@ add_action( 'admin_post_mxon_fertig', function () {
 		}
 		if ( $ge ) { $ls['an'] = array_values( array_unique( $an ) ); update_user_meta( $uid, 'mxtb_s', $ls ); }
 	}
+	// 52-Wochen-Programm: bei Ja mit Woche 1 starten (wer schon dabei ist, bleibt, wo er ist)
+	if ( $ja( 'woche' ) && function_exists( 'mxco_stand' ) && function_exists( 'mxco_weeks' ) && ! mxco_stand( $uid ) && mxco_weeks() ) { update_user_meta( $uid, 'mxco_stand', array( time() ) ); }
 	// Bettzeit
 	if ( $ja( 'wecker' ) && isset( $a['bett'] ) && preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $a['bett'] ) ) { update_user_meta( $uid, 'mxnn_bett', $a['bett'] ); }
 	// Mails: Hinweise (Antwort, Geschenk, FLUX) und Erinnerungen (Woche, Traumtagebuch, Pause)

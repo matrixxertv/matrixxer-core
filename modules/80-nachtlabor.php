@@ -164,7 +164,6 @@ add_filter( 'mxkt_system_extra', function ( $s ) {
 add_action( 'wp_ajax_mxnl_qe', function () {
 	check_ajax_referer( 'mxnl_qe', 'n' ); $uid = get_current_user_id();
 	if ( ! $uid || ! function_exists( 'mxtr_seq_add' ) ) { wp_send_json_error( 'nein' ); }
-	if ( function_exists( 'mxco_stand' ) && ! mxco_stand( $uid ) ) { wp_send_json_error( 'nein' ); }
 	$nichts = ! empty( $_POST['nichts'] ); $t = trim( sanitize_textarea_field( wp_unslash( $_POST['t'] ?? '' ) ) ); $t = function_exists( 'mxtr_len' ) ? mxtr_len( $t, 5000 ) : mb_substr( $t, 0, 5000 );
 	if ( ! $nichts && '' === $t ) { wp_send_json_error( 'leer' ); }
 	mxtr_seq_add( $uid, current_time( 'Y-m-d' ), $nichts ? array( 'art' => 'nichts', 'wann' => 'nacht' ) : array( 'art' => 'traum', 'wann' => 'nacht', 'text' => $t ) );

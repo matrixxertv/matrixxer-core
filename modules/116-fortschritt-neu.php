@@ -135,19 +135,19 @@ function mxfn_lb_tage( $uid ) {
 
 // ---------------------------------------------------------------------------
 // Zusammenhänge zwischen den Bereichen
-// Gezeigt wird nur, was sich deutlich zeigt: mindestens 5 Tage mit und 5 ohne, und ein klarer Unterschied.
+// Gezeigt wird nur, was sich deutlich zeigt: mindestens 8 Tage mit und 8 ohne (seit 1.481.0, vorher 5), und ein klarer Unterschied.
 // ---------------------------------------------------------------------------
 // Mittelwert an Tagen mit dem Faktor gegen Tage ohne: array( mit, Tage mit, ohne, Tage ohne ) oder null
 function mxfn_zus_mw( $mit, $werte ) {
 	$a = array(); $b = array(); foreach ( $werte as $d => $v ) { if ( isset( $mit[ $d ] ) ) { $a[] = (float) $v; } else { $b[] = (float) $v; } }
-	if ( count( $a ) < 5 || count( $b ) < 5 ) { return null; }
+	if ( count( $a ) < 8 || count( $b ) < 8 ) { return null; }
 	return array( array_sum( $a ) / count( $a ), count( $a ), array_sum( $b ) / count( $b ), count( $b ) );
 }
 // Wie oft etwas eintritt (0 oder 1 je Tag), nach Tagen mit dem Faktor gegen Tage ohne; $plus = 1 heißt: am Tag danach
 function mxfn_zus_q( $mit, $erg, $plus = 0 ) {
 	$a = array( 0, 0 ); $b = array( 0, 0 );
 	foreach ( $erg as $d => $v ) { $f = $plus ? mxfn_plus( (string) $d, -$plus ) : (string) $d; if ( isset( $mit[ $f ] ) ) { $a[0]++; $a[1] += $v ? 1 : 0; } else { $b[0]++; $b[1] += $v ? 1 : 0; } }
-	if ( $a[0] < 5 || $b[0] < 5 ) { return null; }
+	if ( $a[0] < 8 || $b[0] < 8 ) { return null; }
 	return array( $a[1], $a[0], $b[1], $b[0] );
 }
 function mxfn_zus( $uid ) {
@@ -257,7 +257,9 @@ function mxfn_kenn( $uid ) {
 	}
 	if ( isset( $ks['relax'] ) ) {
 		$bl = function_exists( 'mxat_bolt' ) ? (array) mxat_bolt( $uid ) : array(); $bt = array(); foreach ( $bl as $x ) { if ( is_array( $x ) && isset( $x['v'], $x['ts'] ) ) { $bt[ (int) $x['ts'] ] = (int) $x['v']; } } ksort( $bt ); $t = $tage( 'relax' );
-		$o['relax'] = $bt ? array( end( $bt ) . ' s', 'BOLT-Wert', count( $bt ) > 1 ? $ri( end( $bt ), reset( $bt ) ) : '', true ) : array( $tg( $t[0] ), 'Tage geübt', $ri( $t[0], $t[1] ), $t[0] + $t[1] > 0 );
+		// Pfeil wie überall: Schnitt der letzten 30 Tage gegen den Schnitt der 30 Tage davor (vorher: gegen die allererste Messung)
+		$b1 = array(); $b0 = array(); $t30 = strtotime( $v30 . ' 00:00:00' ); $t60 = strtotime( $v60 . ' 00:00:00' ); foreach ( $bt as $ts => $v ) { if ( $ts >= $t30 ) { $b1[] = $v; } elseif ( $ts >= $t60 ) { $b0[] = $v; } }
+		$o['relax'] = $bt ? array( end( $bt ) . ' s', 'BOLT-Wert', $b1 && $b0 ? $ri( array_sum( $b1 ) / count( $b1 ), array_sum( $b0 ) / count( $b0 ) ) : '', true ) : array( $tg( $t[0] ), 'Tage geübt', $ri( $t[0], $t[1] ), $t[0] + $t[1] > 0 );
 	}
 	if ( isset( $ks['zaehler'] ) ) {
 		$t = $tage( 'zaehler' ); $hat = $t[0] + $t[1] > 0;

@@ -45,6 +45,10 @@ function mxtg_aktive_tage( $uid, $von = '' ) {
 	if ( function_exists( 'mxco_t' ) ) { $q[] = 'SELECT DISTINCT tag FROM ' . mxco_t( 'eintrag' ) . $wpdb->prepare( ' WHERE user_id=%d', $uid ) . $w; }
 	foreach ( $q as $sql ) { foreach ( (array) $wpdb->get_col( $sql ) as $t ) { if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $t ) ) { $o[ $t ] = true; } } }
 	if ( function_exists( 'mxtb_eintraege' ) ) { foreach ( mxtb_eintraege() as $t => $x ) { if ( ( '' === $von || $t >= $von ) && ( ! empty( $x['tx'] ) || ! empty( $x['f'] ) || ! empty( $x['trig'] ) ) ) { $o[ $t ] = true; } } }
+	// Seit 1.481.0 zählen auch Selbsterkenntnis, Matrix & Realität und Ruhepol als aktiver Tag (wie in den Bereichen von Mein Fortschritt)
+	if ( function_exists( 'mxbo_alle' ) ) { foreach ( (array) mxbo_alle( $uid ) as $x ) { if ( ! is_array( $x ) || empty( $x['ts'] ) || ! in_array( (string) ( $x['k'] ?? '' ), array( 'a', 's', 't', 'b', 'r' ), true ) ) { continue; } $t = wp_date( 'Y-m-d', (int) $x['ts'] ); if ( '' === $von || $t >= $von ) { $o[ $t ] = true; } } }
+	$rp = get_user_meta( $uid, 'mxst', true );
+	if ( is_array( $rp ) ) { foreach ( array( 'done', 'pm' ) as $rk ) { foreach ( (array) ( $rp[ $rk ] ?? array() ) as $t => $n ) { $t = (string) $t; if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $t ) && ( '' === $von || $t >= $von ) && ( is_array( $n ) ? $n : (int) $n > 0 ) ) { $o[ $t ] = true; } } } }
 	return $o;
 }
 function mxtg_serie( $uid ) {

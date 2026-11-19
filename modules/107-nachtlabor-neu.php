@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 function mxnn_ok() {
 	if ( ! is_user_logged_in() || ! function_exists( 'mxnl_html' ) || ! function_exists( 'mxtr_seq_add' ) || ! function_exists( 'mxtr_t' ) || ! function_exists( 'mxco_url' ) ) { return false; }
 	if ( ! current_user_can( 'manage_options' ) && '0' === (string) get_option( 'mxnn_alle', '1' ) ) { return false; }
-	return ! function_exists( 'mxco_stand' ) || (bool) mxco_stand( get_current_user_id() );
+	return true; // seit 1.481.0 auch ohne gestartetes 52-Wochen-Programm (vorher sahen Neue das alte Nachtlabor)
 }
 // Die neue Ansicht zeigt sich nur auf der reinen Nachtlabor-Adresse; alle alten Unterseiten und Rückmeldungen der alten Formulare bleiben in der bisherigen Ansicht
 function mxnn_aktiv() {
@@ -376,7 +376,7 @@ function mxnn_weg2( $uid, $z, $q ) {
 // Neues „Heute“: Fokus, Nacht-Kreis, eine Karte je Tageszeit, Experiment. Zuerst nur Administratoren; für alle: Option mxnn_heute2 auf 1 setzen.
 // Speicher: user_meta mxnn_exp = array( 'f' => Fokus, 't' => array( Fokus => Technik ), 'n' => array( Abend-Tag (mittags: Tag + „m“) => array( 'f', 't', 'w' ) ) )
 // ---------------------------------------------------------------------------
-function mxnn_heute2_ok() { return current_user_can( 'manage_options' ) || '1' === (string) get_option( 'mxnn_heute2', '0' ); }
+function mxnn_heute2_ok() { return current_user_can( 'manage_options' ) || '0' !== (string) get_option( 'mxnn_heute2', '1' ); } // seit 1.481.0 für alle; wieder nur Admins: Option mxnn_heute2 auf 0
 function mxnn_fokusse() {
 	return array( 'erinnern' => array( '🌙', 'Erinnern', 'Träume erinnern', '#3b5bdb' ), 'klar' => array( '✨', 'Klartraum', 'Klarträume', '#7c5cff' ),
 		'hypno' => array( '🌀', 'Hypnagog', 'Hypnagoge Zustände', '#0e8aa8' ), 'astral' => array( '🕊️', 'Astral', 'Astralreisen', '#c2417d' ) );

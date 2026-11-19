@@ -7,7 +7,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 /** Fuer alle BaseCamp-Mitglieder (wer ins Traumjournal darf) und Admins. */
-function mxti_ok() { return is_user_logged_in() && ( current_user_can( 'manage_options' ) || ( function_exists( 'mxco_stand' ) && mxco_stand( get_current_user_id() ) ) ); }
+function mxti_ok() { return is_user_logged_in(); } // seit 1.481.0 auch ohne gestartetes 52-Wochen-Programm
 /** Einfache Mengenbremse pro Person und Stunde (Schutz vor Missbrauch). */
 function mxti_bremse( $art, $max ) {
 	$k = 'mxti_rl_' . $art . '_' . get_current_user_id(); $n = (int) get_transient( $k ); if ( $n >= $max ) { return false; } set_transient( $k, $n + 1, HOUR_IN_SECONDS ); return true;

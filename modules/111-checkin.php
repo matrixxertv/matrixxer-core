@@ -25,7 +25,7 @@ function mxci_jetzt() { $h = function_exists( 'mxnl_stunde' ) ? (int) mxnl_stund
 function mxci_klicks() { return array( 'mxci-p', 'mxci-ed', 'mxci-rk', 'mxci-ovx', 'mxci-fb', 'mxci-sm1', 'mxci-wsp', 'mxci-ch', 'mxci-ddk', 'mxci-ddo' ); }
 
 function mxci_html( $uid ) {
-	return mxci_css() . '<div class="mxci mxci1" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( mxci_wo_cfg( $uid ) ) ) . '"><div class="mxci-kopf mxci1-k"><b>Dein Check-in</b><em id="mxci1-n"></em></div><div class="mxci-pn" id="mxci-e"></div></div>' . mxci_js() . mxci_ov_assets();
+	return mxci_css() . '<div class="mxci mxci1" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( mxci_wo_cfg( $uid ) ) ) . '"><div class="mxci-kopf mxci1-k"><b>Mein Check-in</b><em id="mxci1-n"></em></div><div class="mxci-pn" id="mxci-e"></div></div>' . mxci_js() . mxci_ov_assets();
 }
 // Smiley-Reihen „Wie geht es dem Körper?“ und „Wie ist die Beziehung?“ unter Stimmung und Energie (nur, wenn der Baustein im Logbuch eingeschaltet ist).
 // Gespeichert wird in denselben Feldern des Logbuchs wie bisher (ko_gesamt, be_stim je Tageszeit).
@@ -202,7 +202,7 @@ function mxci_js() {
  var R=document.getElementById("mxci"),Z={},api=window.mxci={},tt=0;
  api.toast=function(x,bad){var t=document.getElementById("mxci-ts");if(!t){t=el("div","mxci-ts");t.id="mxci-ts";document.body.appendChild(t)}
   t.textContent=x;t.className="mxci-ts on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(function(){t.className="mxci-ts"+(bad?" bad":"")},bad?3600:1300)};
- api.zahl=function(g,n,von){Z[g]=[n,von];if(g==="e"){var q=document.getElementById("mxci1-n");if(q)q.textContent=n>=von?"✓ fertig":n+" von "+von}};
+ api.zahl=function(g,n,von){Z[g]=[n,von];if(g==="e"){api.zahlE=[n,von];try{document.dispatchEvent(new CustomEvent("mxci:zahl"))}catch(x){}var q=document.getElementById("mxci1-n");if(q)q.textContent=n>=von?"✓ fertig":n+" von "+von}};
  api.eNeu=function(){var h=document.getElementById("mxci-e");if(h&&h.mxciL){h.mxciL.refresh();var z=h.mxciL.zahl();api.zahl("e",z[0],z[1])}};
  // Eine Liste aus Zeilen: {k, ic, t, wert(), ok(), bau(körper) -> {flush(cb)}|null} oder {u: Link} oder {akt: Funktion}; zaehlt:false = zählt nicht mit;
  // spar:true = Knopf „Speichern“ statt „Fertig“, fertig:false = kein eigener Knopf (der Baustein hat einen)
@@ -293,3 +293,92 @@ function mxci_js() {
 })();
 JS . '</script>';
 }
+
+// ---------------------------------------------------------------------------
+// Seit 1.481.0: Was im Check-in als Zeile steht, steht darunter nicht noch einmal als Kachel, die Zeilen folgen der Auswahl
+// in „Mein Tag“ (Konto & Einstellungen, Schnell einrichten), und es gibt eine Zahl für alles (Sonne, Menü, Seite).
+// ---------------------------------------------------------------------------
+// Ist ein Punkt aus „Mein Tag“ angeschaltet? null = diesen Punkt gibt es gar nicht. $sids: feste Punkte, $namen: Namen der Tagesritual-Punkte (tr_…)
+function mxci_punkt( $uid, $sids = array(), $namen = array() ) {
+	static $c = array();
+	if ( ! function_exists( 'mxht_items_roh' ) || ! function_exists( 'mxht_wahl' ) || ! function_exists( 'mxht_sichtbar' ) ) { return null; }
+	if ( ! isset( $c[ $uid ] ) ) { $c[ $uid ] = array( (array) mxht_items_roh( $uid ), (array) mxht_wahl( $uid ) ); }
+	$da = null;
+	foreach ( $c[ $uid ][0] as $x ) {
+		$sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid ) { continue; }
+		if ( in_array( $sid, (array) $sids, true ) || ( 0 === strpos( $sid, 'tr_' ) && in_array( (string) ( $x['sl'] ?? '' ), (array) $namen, true ) ) ) { $da = (bool) $da || mxht_sichtbar( $x, $c[ $uid ][1] ); }
+	}
+	return $da;
+}
+// Hat die Person den Punkt ausdrücklich abgewählt (Einstellungen oder Schnell einrichten)? Nur dann verschwindet seine Zeile; wer nie gewählt hat, behält alle Zeilen wie bisher.
+function mxci_abgewaehlt( $uid, $sids = array(), $namen = array() ) {
+	if ( ! function_exists( 'mxht_items_roh' ) || ! function_exists( 'mxht_wahl' ) ) { return false; } $w = (array) mxht_wahl( $uid ); $n = 0;
+	foreach ( (array) mxht_items_roh( $uid ) as $x ) {
+		$sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid ) { continue; }
+		if ( in_array( $sid, (array) $sids, true ) || ( 0 === strpos( $sid, 'tr_' ) && in_array( (string) ( $x['sl'] ?? '' ), (array) $namen, true ) ) ) { if ( ! isset( $w[ $sid ] ) || ! empty( $w[ $sid ] ) ) { return false; } $n++; }
+	}
+	return $n > 0;
+}
+// Welche Zeilen stehen im Check-in? Schlüssel => true/false
+function mxci_zeilen( $uid ) {
+	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	$ein = function ( $b ) { return function_exists( 'mxtb_ein' ) && mxtb_ein( $b ); };
+	$wo = (array) mxci_wo_cfg( $uid );
+	return $c[ $uid ] = array(
+		'traum' => ! mxci_abgewaehlt( $uid, array(), array( 'Traum eingetragen' ) ), 'schlaf' => true, 'aspekt' => ! mxci_abgewaehlt( $uid, array( 'as_start' ) ),
+		'intention' => ! mxci_abgewaehlt( $uid, array( 'nl_a5' ) ), 'stimmung' => true, 'ern' => $ein( 'ernaehrung' ) || $ein( 'mittel' ),
+		'lb' => function_exists( 'mxz_c' ) && mxz_c( 'dankbarkeit' ) && ! mxci_abgewaehlt( $uid, array(), array( 'Dankbar gewesen' ) ),
+		'jetzt' => function_exists( 'mxjz_jt' ) && mxjz_jt( $uid ), 'zy' => function_exists( 'mxdd_zyklus_daten' ) && $ein( 'zyklus' ),
+		'satz' => function_exists( 'mxjz_sz' ) && null !== mxjz_sz( $uid ), 'tb' => function_exists( 'mxjz_tb_an' ) && mxjz_tb_an( $uid ), 'frage' => true, 'wo' => ! empty( $wo['w'] ),
+	);
+}
+// Welche Zeile deckt einen Punkt aus „Mein Tag“ ab? '' = keine
+function mxci_kachel_zeile( $x ) {
+	$sid = (string) ( $x['sid'] ?? '' ); $sl = (string) ( $x['sl'] ?? '' );
+	if ( 0 === strpos( $sid, 'tr_' ) ) { $m = array( 'Traum eingetragen' => 'traum', 'Logbuch geführt' => 'stimmung', 'Wie geht es dir gerade?' => 'stimmung', 'Dankbar gewesen' => 'lb', 'Wochen-Journal geschrieben' => 'wo' ); return $m[ $sl ] ?? ''; }
+	$m = array( 'as_start' => 'aspekt', 'nl_a5' => 'intention', 'lb_ernaehrung' => 'ern', 'lb_zyklus' => 'zy', 'lb_tagebuch' => 'tb', 'as_wechsel' => 'jetzt', 'as_trigger' => 'jetzt', 'rl_wechsel' => 'jetzt', 'wb_woche' => 'wo' );
+	return $m[ $sid ] ?? '';
+}
+// Steht dieser Punkt schon im Check-in (oder doppelt in der Liste)? Dann entfällt die Kachel darunter.
+function mxci_deckt( $x, $uid ) {
+	if ( ! mxci_aktiv() ) { return false; }
+	$k = mxci_kachel_zeile( $x ); if ( '' !== $k ) { return ! empty( mxci_zeilen( $uid )[ $k ] ); }
+	$sid = (string) ( $x['sid'] ?? '' );
+	if ( 0 === strpos( $sid, 'dy_' ) ) { // Tägliche Praxis, die es schon als eigenen Punkt gibt
+		$n = trim( (string) ( $x['sl'] ?? '' ) );
+		if ( 'Reality Check' === $n && true === mxci_punkt( $uid, array(), array( 'Reality Check gemacht' ) ) ) { return true; }
+		if ( 'Sport' === $n && true === mxci_punkt( $uid, array( 'lb_sport' ) ) ) { return true; }
+	}
+	return false;
+}
+// Zählende Zeilen des Check-ins: array( erledigt, gesamt ). Zyklus und Tagebuch zählen wie auf der Seite nicht mit.
+function mxci_zahl( $uid ) {
+	$z = mxci_zeilen( $uid ); $feld = function ( $x ) { $x = json_decode( (string) wp_json_encode( $x ), true ); return is_array( $x ) ? $x : array(); }; // Objekte im Stand zu Feldern machen
+	$m = function_exists( 'mxmr_stand' ) ? $feld( mxmr_stand( $uid ) ) : array(); $mo = (array) ( $m['ok'] ?? array() );
+	$j = function_exists( 'mxjz_stand' ) ? $feld( mxjz_stand( $uid ) ) : array(); $jo = (array) ( $j['ok'] ?? array() ); $jz = mxci_jetzt(); $ab = 'a' === $jz; $l = array();
+	if ( $z['traum'] ) { $l[] = ! empty( $mo['traum'] ); } $l[] = ! empty( $mo['schlaf'] );
+	if ( $z['aspekt'] ) { $l[] = ! empty( $mo['aspekt'] ); } if ( $z['intention'] ) { $l[] = ! empty( $mo['intention'] ); }
+	$cm = (array) ( $j['c']['mittag'] ?? array() ); $l[] = $ab ? ! empty( $jo['stimmung'] ) : ( ! empty( $cm['st'] ) || ! empty( $cm['en'] ) );
+	if ( $z['ern'] ) { $l[] = (bool) array_filter( (array) ( $j['ml'] ?? array() ) ) || (bool) array_filter( array_intersect_key( (array) ( $j['nm'] ?? array() ), array( 0 => 1, 1 => 1, 2 => 1 ) ) ) || ! empty( $j['sn'] ) || array_sum( array_map( 'intval', (array) ( $j['su'] ?? array() ) ) ) > 0; }
+	if ( $z['lb'] ) { $l[] = ! empty( $j['lb'] ); }
+	if ( $z['jetzt'] ) { $l[] = ! empty( $j['nm'][ $ab ? 12 : 11 ] ) || (int) ( $j['jn'][ $ab ? 'a' : 't' ] ?? 0 ) > 0; }
+	if ( $z['satz'] ) { $q = (array) mxjz_sz( $uid ); $l[] = (int) ( $q['n'] ?? 0 ) >= (int) ( $q['z'] ?? 10 ); }
+	$l[] = ! empty( $jo['frage'] ); if ( $z['intention'] ) { $l[] = ! empty( $jo['intention'] ); }
+	if ( $z['wo'] ) { $l[] = ! empty( ( (array) mxci_wo_cfg( $uid ) )['ok'] ); }
+	return array( count( array_filter( $l ) ), count( $l ) );
+}
+// Die eine Zahl: Zeilen des Check-ins plus die Kacheln, die darunter noch stehen
+add_filter( 'mxht_zahlen', function ( $r, $uid ) {
+	if ( ! mxci_aktiv() || ! function_exists( 'mxht_items' ) ) { return $r; }
+	try {
+		$it = (array) mxht_items( $uid ); $satz = false; foreach ( $it as $x ) { $y = (string) ( $x['sid'] ?? '' ); if ( 0 === strpos( $y, 'zk_' ) && false !== stripos( (string) ( $x['t'] ?? '' ), 'satz' ) ) { $satz = true; } }
+		$ok = 0; $tot = 0;
+		foreach ( $it as $x ) {
+			$sid = (string) ( $x['sid'] ?? '' ); if ( 'st_heute' === $sid || mxci_deckt( $x, $uid ) ) { continue; }
+			if ( 'g_satz' === $sid && function_exists( 'mxdd_hat_satzzaehler' ) && function_exists( 'mxht_gruppiert' ) && mxdd_hat_satzzaehler( mxht_gruppiert( $uid ) ) ) { continue; }
+			$tot++; if ( function_exists( 'mxdd_ok' ) ? mxdd_ok( $x, $uid ) : ! empty( $x['ok'] ) ) { $ok++; }
+		}
+		list( $a, $b ) = mxci_zahl( $uid );
+		return array( $ok + $a, $tot + $b, $tot + $b - $ok - $a );
+	} catch ( \Throwable $e ) { return $r; }
+}, 10, 2 );
