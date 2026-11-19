@@ -1015,7 +1015,9 @@ function mxfn_k_level( $uid ) {
 	$b = mxfn_blick( $uid ); if ( empty( $b['w'] ) ) { return mxfn_leer( 'Level und Abzeichen sind gerade nicht verfügbar.' ); }
 	$w = $b['w']; $lv = $b['lv']; $items = array(); $reihe = mxfn_abz_reihen( $w );
 	foreach ( (array) mxtg_abzeichen( $w ) as $i => $x ) { $items[] = array( $x[0], $x[1], $x[2], (bool) $x[3], (int) ( $x[4] ?? 0 ), (int) ( $x[5] ?? 0 ), (string) ( $reihe[ $i ] ?? 'x' . $i ) ); }
-	if ( function_exists( 'mxcb_defs' ) && function_exists( 'mxcb_pruefe' ) ) { $have = (array) mxcb_pruefe( $uid ); foreach ( mxcb_defs() as $k => $d ) { $t = $d[1]; if ( false !== strpos( $t, 'in Folge' ) ) { $t .= ' (Tagebuch)'; } $items[] = array( $d[0], $t, $d[2], isset( $have[ $k ] ), 0, 0, 'cb' . $k ); } }
+	// Einmalige Abzeichen, die aufeinander aufbauen, bilden eine Reihe (seit 1.504.2): offen steht nur die nächste Stufe, in der Reihenfolge von mxcb_defs()
+	$cbr = array( 'erster' => 'tb', 't10' => 'tb', 's7' => 'tbs', 's30' => 'tbs', 'tr1' => 'tr', 'tr7' => 'tr', 'u1' => 'ue', 'ureihe' => 'ue', 'w4' => 'wo', 'w10' => 'wo', 'w26' => 'wo', 'w52' => 'wo' );
+	if ( function_exists( 'mxcb_defs' ) && function_exists( 'mxcb_pruefe' ) ) { $have = (array) mxcb_pruefe( $uid ); foreach ( mxcb_defs() as $k => $d ) { $t = $d[1]; if ( false !== strpos( $t, 'in Folge' ) ) { $t .= ' (Tagebuch)'; } $items[] = array( $d[0], $t, $d[2], isset( $have[ $k ] ), 0, 0, 'cb' . ( $cbr[ $k ] ?? $k ) ); } }
 	$ok = array_values( array_filter( $items, function ( $x ) { return $x[3]; } ) ); $offen = array_values( array_filter( $items, function ( $x ) { return ! $x[3]; } ) );
 	// Noch offen: je Reihe nur die nächste Stufe (die kleinste offene); die höheren erscheinen, sobald die vorige geschafft ist
 	$next = array(); foreach ( $offen as $x ) { if ( ! isset( $next[ $x[6] ] ) || ( $x[5] > 0 && $x[5] < $next[ $x[6] ][5] ) ) { $next[ $x[6] ] = $x; } } $next = array_values( $next );
