@@ -196,10 +196,12 @@ function mxht_items_roh( $uid ) {
 // Was die Person in den Einstellungen für ihre Liste gewählt hat (sid => 1/0). Nicht gewählt: Standard (neue Punkte aus, alle anderen an).
 function mxht_wahl( $uid ) { $m = get_user_meta( $uid, 'mxht_sel', true ); return is_array( $m ) && is_array( $m['s'] ?? null ) ? $m['s'] : array(); }
 function mxht_sichtbar( $x, $w ) { $sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid ) { return true; } if ( 'rl_wechsel' === $sid && ! isset( $w['rl_wechsel'] ) && ( isset( $w['rl_bruch'] ) || isset( $w['rl_sprung'] ) ) ) { return ! empty( $w['rl_bruch'] ) || ! empty( $w['rl_sprung'] ); } /* früher zwei Punkte, jetzt einer */ return isset( $w[ $sid ] ) ? (bool) $w[ $sid ] : empty( $x['aus'] ); }
+// Punkte, die für den Rest der Woche aus der Liste verschwinden, sobald sie erledigt sind (die Frage an FLUX geht nur einmal pro Woche).
+function mxht_weg( $x ) { return 'wb_flux' === (string) ( $x['sid'] ?? '' ) && ! empty( $x['ok'] ); }
 function mxht_items( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
 	$heute = current_time( 'Y-m-d' ); $w = mxht_wahl( $uid ); $o = array();
-	foreach ( mxht_items_roh( $uid ) as $x ) { if ( mxht_sichtbar( $x, $w ) ) { $o[] = $x; } }
+	foreach ( mxht_items_roh( $uid ) as $x ) { if ( mxht_sichtbar( $x, $w ) && ! mxht_weg( $x ) ) { $o[] = $x; } }
 	$man = get_user_meta( $uid, 'mxht_man', true ); $man = is_array( $man ) ? (array) ( $man[ $heute ] ?? array() ) : array();
 	foreach ( $o as $i => $x ) { $o[ $i ]['key'] = substr( md5( $x['g'] . '|' . $x['t'] ), 0, 10 ); $o[ $i ]['man'] = false; if ( ! $x['ok'] && isset( $man[ $o[ $i ]['key'] ] ) ) { $o[ $i ]['ok'] = true; $o[ $i ]['man'] = true; } }
 	return $c[ $uid ] = apply_filters( 'mxht_items', $o, $uid );
