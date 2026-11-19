@@ -77,5 +77,7 @@ $y = mxln_sport_setzen( $x, array() ); pruefe( ! isset( $y['f']['sp_m'] ) && ! i
 $zs = mxln_zyt_std(); pruefe( 28 === count( $zs ) && 'traurig, müde' === $zs[1][0] && 'Hochgefühl, lustvoll' === $zs[14][0] && '' === $zs[9][1] && false !== strpos( $zs[25][1], 'B6' ), 'Zyklus-Tabelle: Standardwerte' );
 $zz = mxln_zyt_zeilen( '2026-01-01' ); pruefe( 28 === count( $zz['z'] ) && 'Periodentag 1' === $zz['z'][0]['l'] && 'Menstruation' === $zz['z'][4]['p'] && '1 Tag nach Periode' === $zz['z'][5]['l'] && 'Eisprung' === $zz['z'][13]['l'] && '1 Tag nach Eisprung' === $zz['z'][14]['l'] && 'Lutealphase' === $zz['z'][27]['p'] && 'angespannt, erschöpft' === $zz['z'][27]['s'], 'Zyklus-Tabelle: Zeilen im Standardzyklus' );
 
+pruefe( 'Der Wütende' === mxln_zy_hg_aspekt( 'Gereizt' ) && 'Der Pessimist' === mxln_zy_hg_aspekt( 'Gedrückte Stimmung' ), 'Zyklus-Tabelle: Oberaspekt aus der Stimmung' );
+
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Logbuch neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );
