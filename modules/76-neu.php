@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-19' => array(
+			array( 'neu', '<b>Logbuch, Im Überblick</b>: Drei neue Karten: „Was mir guttut“, „Mein Körper“ (Körpergefühl je Woche und was sich meldet) und „Meine Gefühle“ (was du am häufigsten fühlst). „Mein Tag bisher“ steht jetzt direkt oben im Logbuch und in Mein Tag.' ),
 			array( 'neu', '<b>Was dir guttut und was dich runterzieht</b>: In Mein Fortschritt beim Logbuch stehen jetzt klare Vergleiche, zum Beispiel Schlaf, Eiweiß, Sport, Fasten oder Zyklusphase gegen Stimmung und Energie, auch am nächsten Tag. Gezeigt wird nur, was sich an mindestens 8 Tagen deutlich zeigt.' ),
 			array( 'neu', '<b>Mein Tag bisher zeigt alles</b>: Im Logbuch stehen jetzt auch Mahlzeiten, Sport, Meditation, Atemübung, Zähler, dein 52-Wochen-Journal, Ruhepol und deine Beiträge aus Talk &amp; Austausch.' ),
 			array( 'neu', '<b>Das neue Nachtlabor für alle</b>: Fokus wählen, Traum eintragen, Stufen, Technik, Wecker und Zeichen stehen jetzt jedem offen. Träume und Intentionen kannst du eintragen, auch wenn du das 52-Wochen-Programm noch nicht gestartet hast.' ),

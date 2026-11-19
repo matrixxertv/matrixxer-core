@@ -487,10 +487,12 @@ function mxfn_gs_daten( $uid ) {
 			$gr = 0.0; if ( $ziel > 0 && function_exists( 'mxlm_rechne' ) ) { try { $et = mxfn_essen_tag( $f ); $gr = (float) ( $et['pr'] ?? 0 ); } catch ( \Throwable $e ) { $gr = 0.0; } }
 			$t['prg'] = $gr > 0 ? $gr >= 0.8 * $ziel : ( $hm >= 2 ? $hp === $hm : null ); // Gramm bekannt: mindestens 80 % vom Ziel; sonst: jede Hauptmahlzeit mit Eiweiß
 		}
-		$t['hist'] = $hist && (bool) array_intersect( array_merge( $liste( $f['ern_reakt'] ?? array() ), $liste( $f['ko_besch'] ?? array() ) ), $hist );
+		$bs = array(); foreach ( array( '', '_morgen', '_mittag', '_abend' ) as $zz ) { $bs = array_merge( $bs, $liste( $f[ 'ko_besch' . $zz ] ?? array() ) ); } // Beschwerden: am Tag oder je Tageszeit
+		$rk = $liste( $f['ern_reakt'] ?? array() ); foreach ( (array) ( $f['ern_m'] ?? array() ) as $z ) { if ( is_array( $z ) ) { $rk = array_merge( $rk, $liste( $z['r'] ?? array() ) ); } }
+		$t['hist'] = $hist && (bool) array_intersect( array_merge( $rk, $bs ), $hist );
 		$fa = $liste( $f['ern_fasten'] ?? array() ); $t['fasten'] = $fa ? ( preg_match( '/^(\d+)/', $fa[0], $m ) ? (int) $m[1] : 0 ) : null;
 		$min = 0; foreach ( (array) ( $f['sp_m'] ?? array() ) as $z ) { if ( is_array( $z ) ) { $min += max( 1, (int) ( $z['m'] ?? 0 ) ); } } $t['sport'] = $min > 0;
-		$t['besch'] = (bool) $liste( $f['ko_besch'] ?? array() ); $t['trig'] = ! empty( $x['trig'] );
+		$t['besch'] = (bool) $bs; $t['trig'] = ! empty( $x['trig'] );
 		$t['licht'] = false; foreach ( array( 'da_text', 'da_text_morgen', 'da_text_mittag', 'da_text_abend', 'da_text_ganz' ) as $dk ) { if ( '' !== trim( (string) ( is_scalar( $f[ $dk ] ?? '' ) ? ( $f[ $dk ] ?? '' ) : '' ) ) ) { $t['licht'] = true; } }
 		$t['phase'] = null; if ( function_exists( 'mxtb_phase' ) && is_array( $set ) && ! empty( $set['zyk'] ) ) { try { $ph = mxtb_phase( $d, $set ); $t['phase'] = $ph ? (string) $ph['phase'] : null; } catch ( \Throwable $e ) { $t['phase'] = null; } }
 		$o[ $d ] = $t;
