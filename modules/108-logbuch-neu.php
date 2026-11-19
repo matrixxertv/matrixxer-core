@@ -75,8 +75,8 @@ function mxln_gefuehle( $e ) {
 	return array( $top, array_values( array_diff( $liste, $top ) ) );
 }
 // Gefühle nach Gruppen (nur zur Anzeige; gespeichert werden weiterhin die Wörter selbst). Eigene Wörter landen in „Sonstige“.
-function mxln_gf_gruppen( $liste ) {
-	$gr = array(
+function mxln_gf_def() {
+	return array(
 		array( '😊', 'Froh und leicht', array( 'Fröhlich', 'Glücklich', 'Begeistert', 'Lebendig', 'Verspielt', 'Euphorisch', 'Leicht euphorisch', 'Leicht', 'Zufrieden', 'Dankbar', 'Stolz' ) ),
 		array( '😌', 'Ruhig und geborgen', array( 'Ruhig', 'Gelassen', 'Friedlich', 'Entspannt', 'Ausgeglichen', 'Zentriert', 'Geborgen', 'Im Vertrauen' ) ),
 		array( '💪', 'Klar und kraftvoll', array( 'Klar im Kopf', 'Konzentriert', 'Motiviert', 'Energiegeladen', 'Mutig', 'Selbstbewusst', 'Entschlossen', 'Neugierig', 'Kreativ', 'Inspiriert', 'Hoffnungsvoll' ) ),
@@ -86,6 +86,9 @@ function mxln_gf_gruppen( $liste ) {
 		array( '😠', 'Gereizt und wütend', array( 'Gereizt', 'Schnell wütend', 'Aggressiv' ) ),
 		array( '🫥', 'Sonstige', array() ),
 	);
+}
+function mxln_gf_gruppen( $liste ) {
+	$gr = mxln_gf_def();
 	$liste = array_values( array_unique( array_map( 'strval', (array) $liste ) ) ); $zug = array();
 	foreach ( $gr as $i => $g ) { foreach ( $g[2] as $w ) { $zug[ $w ] = $i; } }
 	$o = array(); foreach ( $gr as $i => $g ) { $o[ $i ] = array( $g[0], $g[1], array() ); }
@@ -269,7 +272,22 @@ function mxln_zyklus_info( $d, $s ) {
 	return $o;
 }
 // Hintergrund-Stimmung -> Aspekt (Standard-Aspekte aus dem Beobachter); eigene Stimmungen werden nach Stichwörtern zugeordnet
+// Jede Emotion der Liste gehört fest zu einem Oberaspekt (Aspekte aus dem Beobachter)
+function mxln_zy_gf_aspekt() {
+	$W = 'Der Wütende'; $A = 'Der Ängstliche'; $O = 'Der Optimist'; $P = 'Der Pessimist'; $V = 'Der Verliebte'; $S = 'Der Streber'; $C = 'Der Clown'; $Sc = 'Der Schüchterne'; $H = 'Der Helfer'; $K = 'Der Kontrollierende'; $M = 'Der Müde'; $Ki = 'Das Kind'; $Ch = 'Die Chef-Rolle'; $Pa = 'Die Partner-Rolle';
+	return array(
+		'Fröhlich' => $O, 'Glücklich' => $O, 'Begeistert' => $O, 'Lebendig' => $O, 'Verspielt' => $C, 'Euphorisch' => $O, 'Leicht euphorisch' => $O, 'Leicht' => $O, 'Zufrieden' => $O, 'Dankbar' => $O, 'Stolz' => $S,
+		'Ruhig' => $O, 'Gelassen' => $O, 'Friedlich' => $O, 'Entspannt' => $O, 'Ausgeglichen' => $O, 'Zentriert' => $O, 'Geborgen' => $Ki, 'Im Vertrauen' => $O,
+		'Klar im Kopf' => $S, 'Konzentriert' => $S, 'Motiviert' => $S, 'Energiegeladen' => $O, 'Mutig' => $Ch, 'Selbstbewusst' => $Ch, 'Entschlossen' => $Ch, 'Neugierig' => $Ki, 'Kreativ' => $Ki, 'Inspiriert' => $O, 'Hoffnungsvoll' => $O,
+		'Voller Liebe' => $V, 'Verbunden' => $Pa, 'Offen' => $H, 'Mitfühlend' => $H, 'Gerührt' => $V, 'Sentimental' => $V, 'Nostalgisch' => $Ki, 'Sehnsüchtig' => $V,
+		'Nervös' => $A, 'Ängstlich' => $A, 'Unruhig' => $A, 'Angespannt' => $K, 'Besorgt' => $A, 'Unsicher' => $Sc, 'Gestresst' => $K, 'Aufgewühlt' => $A, 'Misstrauisch und paranoid' => $K,
+		'Schnell traurig' => $P, 'Nah am Wasser gebaut' => $Ki, 'Niedergeschlagen' => $P, 'Verletzlich' => $Ki, 'Dünnhäutig' => $Ki, 'Sehr empfindlich' => $Ki, 'Zurückgezogen' => $Sc, 'Erschöpft' => $M,
+		'Gereizt' => $W, 'Schnell wütend' => $W, 'Aggressiv' => $W,
+		'Gedrückte Stimmung' => $P, 'Antriebslos' => $M, 'Überfordert' => $K, 'Sensibel' => $Ki, 'Optimistisch' => $O, 'Resignierend' => $P,
+	);
+}
 function mxln_zy_hg_aspekt( $w ) {
+	$all = mxln_zy_gf_aspekt(); if ( isset( $all[ $w ] ) ) { return $all[ $w ]; }
 	$fest = array( 'Gereizt' => 'Der Wütende', 'Gedrückte Stimmung' => 'Der Pessimist', 'Ängstlich' => 'Der Ängstliche', 'Antriebslos' => 'Der Müde', 'Überfordert' => 'Der Kontrollierende', 'Sensibel' => 'Das Kind', 'Optimistisch' => 'Der Optimist', 'Ruhig' => '' );
 	if ( isset( $fest[ $w ] ) ) { return $fest[ $w ]; }
 	$l = mb_strtolower( $w );
@@ -339,7 +357,12 @@ function mxln_zyt_zeilen( $tag ) {
 	}
 	return array( 'z' => $z, 'heute' => $ph ? (int) $ph['tag'] : 0, 'std' => ! $ph );
 }
-function mxln_zyt_optionen() { foreach ( mxln_bt_def() as $b ) { foreach ( $b['f'] as $f ) { if ( 'zy_hg' === $f['k'] ) { return array_values( (array) $f['o'] ); } } } return array(); }
+function mxln_zyt_optionen() {
+	$o = array(); foreach ( mxln_bt_def() as $b ) { foreach ( $b['f'] as $f ) { if ( 'zy_hg' === $f['k'] ) { $o = array_values( (array) $f['o'] ); } } }
+	$alle = array(); foreach ( mxln_gf_def() as $g ) { foreach ( $g[2] as $w ) { $alle[] = $w; } }
+	$gr = array(); foreach ( mxln_gf_gruppen( array_merge( $alle, $o ) ) as $g ) { $gr[] = array( 'l' => $g[0] . ' ' . $g[1], 'w' => array_values( $g[2] ) ); }
+	return $gr;
+}
 // Die Stimmung des heutigen Zyklustags landet auch im Eintrag von heute (für die Auswertung „Zyklus und Hintergrund-Stimmung“)
 function mxln_zyt_heute_sync( $tag, $alt, $neu, $st = '' ) {
 	if ( ! function_exists( 'mxtb_eintraege' ) || ! function_exists( 'mxtb_eintraege_save' ) ) { return; }
@@ -1074,15 +1097,15 @@ function mxln_js() {
    var fr=el("div","mxln-zq-ts");inn.appendChild(fr);
    var OP=Z.o||[];Z.z.forEach(function(r){var m=M[r.d]||{s:0,t:"",oa:""},c=el("div","mxln-zq-t"+(Z.heute===r.d?" heute":"")),h=el("div","mxln-zq-k"),a=el("b","","Tag "+r.d+" · "+r.l),p=el("small","",r.p);h.appendChild(a);h.appendChild(p);c.appendChild(h);
     c.appendChild(el("p","mxln-zq-s","Typisch: "+r.s));var bw=el("div","mxln-zq-b"),ja=btn("mxln-zq-j"+(m.s===1?" on":""),"✔ Passt bei mir"),ne=btn("mxln-zq-n"+(m.s===2?" on":""),"🚫 Passt nicht"),eg=el("div","mxln-zq-e"),sl=document.createElement("select"),tx=el("input","mxln-zq-i"),sg=document.createElement("select"),oa=el("p","mxln-zq-o","");
-    var o0=document.createElement("option");o0.value="";o0.textContent="Wie ist es bei dir? Stimmung wählen …";sl.appendChild(o0);OP.forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=x;sl.appendChild(o)});
+    var o0=document.createElement("option");o0.value="";o0.textContent="Wie ist es bei dir? Stimmung wählen …";sl.appendChild(o0);var FL=[];OP.forEach(function(g){var og=document.createElement("optgroup");og.label=g.l;g.w.forEach(function(x){FL.push(x);var o=document.createElement("option");o.value=x;o.textContent=x;og.appendChild(o)});sl.appendChild(og)});
     tx.type="text";tx.maxLength=30;tx.placeholder="oder eigene Stimmung …";tx.value=m.t||"";sl.className="mxln-zq-i";sl.setAttribute("aria-label","Meine Stimmung an Tag "+r.d);tx.setAttribute("aria-label","Eigene Stimmung an Tag "+r.d);
     ["Stärke wählen …","Leicht","Mittel","Stark"].forEach(function(x,i){var o=document.createElement("option");o.value=i?x:"";o.textContent=x;sg.appendChild(o)});sg.className="mxln-zq-i";sg.value=m.st||"";sg.setAttribute("aria-label","Stärke an Tag "+r.d);
-    if(m.t&&OP.indexOf(m.t)>-1)sl.value=m.t;
-    var zeigO=function(){oa.textContent=m.oa?"Oberaspekt: "+m.oa:"";oa.hidden=!m.oa};var zeigE=function(){eg.style.display=m.s===2?"":"none"};zeigO();zeigE();
+    if(m.t&&FL.indexOf(m.t)>-1)sl.value=m.t;
+    var zeigO=function(){oa.textContent=m.t?(m.oa?"Oberaspekt: "+m.oa:"Noch keinem Oberaspekt zugeordnet"):"";oa.hidden=!m.t};var zeigE=function(){eg.style.display=m.s===2?"":"none"};zeigO();zeigE();
     var sp=function(v){post({o:"zyts",zt:r.d,s:m.s,t:v||"",st:sg.value},function(er,d){if(er){toast(er,1);return}m.oa=d&&d.oa?d.oa:"";zeigO()})};
     ja.onclick=function(){m.s=m.s===1?0:1;m.t="";m.oa="";sl.value="";tx.value="";sg.value="";ja.className="mxln-zq-j"+(m.s===1?" on":"");ne.className="mxln-zq-n";zeigE();zeigO();sp("")};
     ne.onclick=function(){m.s=m.s===2?0:2;if(m.s!==2){m.t="";m.oa="";sl.value="";tx.value="";sg.value=""}ne.className="mxln-zq-n"+(m.s===2?" on":"");ja.className="mxln-zq-j";zeigE();zeigO();sp(m.t)};
-    sg.onchange=function(){if(m.t)sp(m.t)};sl.onchange=function(){m.t=sl.value;tx.value="";sp(m.t)};tx.onchange=function(){m.t=tx.value.trim();sl.value=OP.indexOf(m.t)>-1?m.t:"";sp(m.t)};
+    sg.onchange=function(){if(m.t)sp(m.t)};sl.onchange=function(){m.t=sl.value;tx.value="";sp(m.t)};tx.onchange=function(){m.t=tx.value.trim();sl.value=FL.indexOf(m.t)>-1?m.t:"";sp(m.t)};
     bw.appendChild(ja);bw.appendChild(ne);c.appendChild(bw);eg.appendChild(sl);eg.appendChild(tx);eg.appendChild(sg);eg.appendChild(oa);c.appendChild(eg);if(r.n)c.appendChild(el("p","mxln-zq-n2","🌿 "+r.n));fr.appendChild(c)})})})};
  var zyklusBlatt=function(){var zyOf={};AC=GCOL.zyklus;var b=(C.bd||{}).zyklus,s=blatt("🌙 Zyklus","Tippen speichert sofort"),body=el("div","");s.m.firstChild.classList.add("mxln-zbr");ZD=ZD||H.tag;
   var lade=function(cb){if(ZD===H.tag&&!DAY){ZY=H.zy;ZW=H.bw;cb();return}post({o:"btd",d:ZD},function(er,d){if(er){toast(er,1);return}ZY=d.zy;ZW=d.bw;cb()})};

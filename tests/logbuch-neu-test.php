@@ -79,5 +79,9 @@ $zz = mxln_zyt_zeilen( '2026-01-01' ); pruefe( 28 === count( $zz['z'] ) && 'Peri
 
 pruefe( 'Der Wütende' === mxln_zy_hg_aspekt( 'Gereizt' ) && 'Der Pessimist' === mxln_zy_hg_aspekt( 'Gedrückte Stimmung' ), 'Zyklus-Tabelle: Oberaspekt aus der Stimmung' );
 
+$alleW = array(); foreach ( mxln_gf_def() as $g ) { foreach ( $g[2] as $w ) { $alleW[] = $w; } }
+$ohne = array(); foreach ( $alleW as $w ) { if ( '' === mxln_zy_hg_aspekt( $w ) ) { $ohne[] = $w; } } pruefe( count( $alleW ) > 50 && ! $ohne, 'Jede Emotion hat einen Oberaspekt: ' . implode( ', ', $ohne ) );
+$zg = mxln_gf_gruppen( $alleW ); pruefe( 7 === count( $zg ) && 'Unruhig und angespannt' === $zg[4][1], 'Gefühle nach Gruppen für die Zyklus-Tabelle' );
+
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Logbuch neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );
