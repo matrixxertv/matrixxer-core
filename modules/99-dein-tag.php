@@ -197,6 +197,72 @@ function mxdd_kachel( $x, $uid, $jz ) {
 		. ( '' !== $chip ? '<em>' . esc_html( $chip ) . '</em>' : '' ) . '<span' . ( '' !== $satz_txt ? ' class="mxdd-sz"' : '' ) . '>' . esc_html( '' !== $satz_txt ? '„' . $satz_txt . '“' : mxdd_icon( $t, $g ) ) . '</span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $ok ? '✓ erledigt' : $sub0 ) . '</small></button>';
 }
 // Die ganze Ansicht (ersetzt auf der Seite „Durchlauf“ die Schritt-für-Schritt-Karte)
+// ---------------------------------------------------------------------------
+// Stationen (seit 1.493.0): Mein Tag besteht aus sechs gleich großen Stationen. Ein Tipp öffnet die Station als Karte
+// (am Handy an Ort und Stelle, am Desktop rechts daneben). Darin stehen die Zeilen des Check-ins und die Kacheln, die dazugehören.
+// ---------------------------------------------------------------------------
+// Schlüssel => Name, Zeichen, Farbe, Pastellton (jede Station eine eigene, ruhige Farbe, kein Lila)
+function mxdd_stationen() {
+	return array(
+		'an' => array( 'Ankommen', '☀️', '#b9831f', '#fbf4e2' ),
+		'na' => array( 'Nacht & Traum', '🌙', '#2f4a9c', '#e9edf8' ),
+		'ko' => array( 'Körper', '🍃', '#3a8f55', '#e9f5ed' ),
+		'sc' => array( 'Schreiben', '✍️', '#1f8585', '#e5f4f3' ),
+		'ue' => array( 'Üben', '🎯', '#a3465a', '#f8e9ec' ),
+		'be' => array( 'Begleitung', '🤝', '#55667f', '#edf0f5' ),
+	);
+}
+// Zu welcher Station gehört eine Kachel? $g = Bereich der Kachel (Logbuch, Daily, Nachtlabor …)
+function mxdd_station( $x, $g ) {
+	$sid = (string) ( $x['sid'] ?? '' ); $g = trim( (string) $g );
+	if ( 'lb_tagebuch' === $sid ) { return 'sc'; }
+	if ( in_array( $sid, array( 'lb_ernaehrung', 'lb_zyklus', 'lb_sport' ), true ) ) { return 'ko'; }
+	if ( 'g_satz' === $sid ) { return 'an'; }
+	if ( 0 === strpos( $sid, 'dy_' ) || 'Daily' === $g ) { return 'ue'; }
+	$m = array( 'Logbuch' => 'an', 'Beobachter' => 'an', 'Nachtlabor' => 'na', 'Relax' => 'ue', 'Zähler' => 'ue', '52 Wochen' => 'ue', 'Mentor Portal' => 'be', 'Austausch & Beiträge' => 'be', 'FLUX' => 'be', 'Ernährung' => 'ko', 'Zyklus' => 'ko', 'Tagebuch' => 'sc' );
+	return $m[ $g ] ?? 'ue';
+}
+// $ci = fertiges HTML des Check-ins, $snk = Kacheln je Station
+function mxdd_stationen_html( $ci, $snk ) {
+	$t = ''; $kg = '';
+	foreach ( mxdd_stationen() as $k => $d ) {
+		$t .= '<button type="button" class="mxsn-t" data-s="' . esc_attr( $k ) . '" data-ic="' . esc_attr( $d[1] ) . '" data-nm="' . esc_attr( $d[0] ) . '" style="--sc:' . esc_attr( $d[2] ) . ';--sp:' . esc_attr( $d[3] ) . '"><i aria-hidden="true">' . esc_html( $d[1] ) . '</i><b>' . esc_html( $d[0] ) . '</b><small></small></button>';
+		if ( ! empty( $snk[ $k ] ) ) { $kg .= '<div class="mxdd-ug mxsn-kg" data-sn="' . esc_attr( $k ) . '">' . $snk[ $k ] . '</div>'; }
+	}
+	return '<div class="mxsn" id="mxsn"><div class="mxsn-g">' . $t . '</div>'
+		. '<div class="mxsn-p"><div class="mxsn-pk"><i aria-hidden="true"></i><b></b><small></small><button type="button" class="mxsn-x" aria-label="Schließen">✕</button></div>'
+		. '<div class="mxsn-pb">' . $ci . $kg . '</div></div></div>';
+}
+function mxdd_stationen_js() {
+	return '<script>' . <<<'JS'
+(function(){var W=document.getElementById("mxsn");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
+ var P=W.querySelector(".mxsn-p"),G=W.querySelector(".mxsn-g"),T=[].slice.call(G.querySelectorAll(".mxsn-t")),cur="",warte=0,
+  MAP={st:"an",stimmung:"an",aspekt:"an",jetzt:"an",satz:"an",traum:"na",schlaf:"na",intention_t:"na",intention:"na",ern:"ko",su:"ko",zy:"ko",tb:"sc",lb:"sc",frage:"sc"},
+  von=function(k){k=String(k);return MAP[k]||(k.indexOf("ml")===0?"ko":"ue")},
+  breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:760px)").matches)},
+  liste=function(){var h=document.getElementById("mxci-e");return h&&h.mxciL?h.mxciL:null};
+ function stand(){var o={},L=liste();T.forEach(function(t){o[t.getAttribute("data-s")]={n:0,v:0,da:0}});
+  if(L&&L.stand)L.stand().forEach(function(r){var s=von(r.k);if(!o[s])s="ue";r.w.setAttribute("data-sn",s);o[s].da++;if(r.z){o[s].v++;if(r.ok)o[s].n++}if(!cur&&!breit()&&r.w.classList.contains("auf"))cur=s});
+  [].forEach.call(W.querySelectorAll(".mxsn-kg .mxdd-k"),function(k){var s=k.parentNode.getAttribute("data-sn");if(!o[s])return;o[s].da++;o[s].v++;if(k.classList.contains("ok"))o[s].n++});return o}
+ function zeig(){warte=0;var o=stand(),erst="",da=[];
+  T.forEach(function(t){var s=t.getAttribute("data-s"),d=o[s];if(d.da){da.push(t);if(!erst&&!(d.v>0&&d.n>=d.v))erst=s}});
+  if(cur&&!(o[cur]&&o[cur].da))cur="";if(!cur&&breit()&&da.length)cur=erst||da[0].getAttribute("data-s");
+  T.forEach(function(t){var s=t.getAttribute("data-s"),d=o[s],voll=d.v>0&&d.n>=d.v;t.hidden=!d.da;t.classList.toggle("ok",voll);t.classList.toggle("on",s===cur);t.classList.remove("breit");
+   t.querySelector("small").textContent=d.v?(voll?"erledigt":d.n+" von "+d.v):"";t.querySelector("i").textContent=voll?"✓":t.getAttribute("data-ic");
+   if(s===cur){P.style.setProperty("--sc",t.style.getPropertyValue("--sc"));P.style.setProperty("--sp",t.style.getPropertyValue("--sp"));
+    P.querySelector(".mxsn-pk i").textContent=t.getAttribute("data-ic");P.querySelector(".mxsn-pk b").textContent=t.getAttribute("data-nm");P.querySelector(".mxsn-pk small").textContent=d.v?(voll?"✓ erledigt":d.n+" von "+d.v):""}});
+  if(da.length%2)da[da.length-1].classList.add("breit");
+  [].forEach.call(P.querySelectorAll("[data-sn]"),function(e){e.classList.toggle("mxsn-aus",e.getAttribute("data-sn")!==cur)});
+  W.classList.toggle("auf",!!cur);W.classList.toggle("leer",!da.length)}
+ function neu(){if(warte)return;warte=1;setTimeout(zeig,0)}
+ function wahl(s){var L=liste(),los=function(){cur=s;zeig();if(s&&!breit()){try{W.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}}};
+  if(L&&L.zuAlle)L.zuAlle(function(er){if(!er)los()});else los()}
+ G.addEventListener("click",function(e){var t=e.target.closest?e.target.closest(".mxsn-t"):null;if(!t)return;var s=t.getAttribute("data-s");if(s===cur&&breit())return;wahl(s)});
+ P.querySelector(".mxsn-x").onclick=function(){wahl("")};
+ document.addEventListener("mxsn:neu",neu);document.addEventListener("mxci:zahl",neu);window.addEventListener("resize",neu);
+ zeig();setTimeout(zeig,150);setTimeout(zeig,600)})();
+JS . '</script>';
+}
 function mxdd_html( $uid ) {
 	delete_user_meta( $uid, 'mxdl_aktiv' );
 	$gr = mxht_gruppiert( $uid ); $tot = 0; $ok = 0;
@@ -229,24 +295,23 @@ function mxdd_html( $uid ) {
 	}
 	if ( isset( $teile['Logbuch'] ) ) { usort( $teile['Logbuch'][0], function ( $a, $b ) { return (int) ( $a['rg'] ?? 0 ) - (int) ( $b['rg'] ?? 0 ); } ); }
 	if ( isset( $teile['Logbuch'], $teile['Daily'] ) ) { $teile = array_merge( array_intersect_key( $teile, array( 'Logbuch' => 1 ) ), array_diff_key( $teile, array( 'Logbuch' => 1 ) ) ); }
-	foreach ( $teile as $g => $tl ) {
-		$l = $tl[0]; $k = 0; $kach = '';
-		foreach ( $l as $x ) { if ( mxdd_ok( $x, $uid ) ) { $k++; } $kach .= mxdd_kachel( $x, $uid, $jz ); }
-		$fa = mxdd_stil( $g )[1];
-		$h .= '<section class="mxdd-g" style="--mxc:' . esc_attr( $fa ) . '"><h5>' . esc_html( ( $ic[ $g ] ?? mxdd_stil( $g )[0] ) . ' ' . mxdd_gname( $g ) ) . '<small>' . (int) $k . ' von ' . count( $l ) . '</small></h5><div class="mxdd-ug">' . $kach . '</div></section>';
-	}
+	// Seit 1.493.0: sechs Stationen statt langer Liste. Jede Kachel gehört zu einer Station (mxdd_station), die Zeilen des Check-ins ordnet das Skript zu.
+	$snk = array();
+	foreach ( $teile as $g => $tl ) { foreach ( $tl[0] as $x ) { $sn = mxdd_station( $x, $g ); $snk[ $sn ] = ( $snk[ $sn ] ?? '' ) . mxdd_kachel( $x, $uid, $jz ); } }
 	$ende = add_query_arg( 'dlende', '1', $heute );
 	$top = '<div class="mxdd-top"><b>Mein Tag</b><span class="mxdd-n">' . (int) $ok . ' von ' . (int) $tot . ' erledigt</span></div>'
 		. '<span class="mxdd-bar"><i style="width:' . (int) round( 100 * $ok / max( 1, $tot ) ) . '%"></i></span>'
 		. '<p class="mxdd-fertig" hidden>🎉 Alles geschafft für heute. Schön!</p>';
-	if ( function_exists( 'mxln_bisher_html' ) ) { try { $top .= mxln_bisher_html( $uid ); } catch ( \Throwable $e ) { } } // „Mein Tag bisher“ ganz oben, über dem Check-in
-	$top .= (string) apply_filters( 'mxdd_oben', '', $uid ); // z. B. die Morgen-Runde (modules/105-morgenrunde.php)
+	if ( function_exists( 'mxln_bisher_html' ) ) { try { $top .= mxln_bisher_html( $uid ); } catch ( \Throwable $e ) { } } // „Mein Tag bisher“ ganz oben, über den Stationen
+	$ci = (string) apply_filters( 'mxdd_oben', '', $uid ); // der Check-in (modules/111-checkin.php) mit seinen Bausteinen: steht in der Karte der Stationen
+	if ( ! ( function_exists( 'mxci_aktiv' ) && mxci_aktiv() ) ) { $top .= $ci; $ci = ''; } // ohne Check-in bleiben die Streifen der Morgen- und Abend-Runde oben stehen
+	$h = mxdd_stationen_html( $ci, $snk );
 	$ft = '<p class="mxdd-ft"><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a></p>';
 	$tabs = '';
 	if ( function_exists( 'mxst_voll' ) && function_exists( 'mxst_html' ) && mxst_voll() ) {
 		$tabs = '<div class="mxdd-tabs"><button type="button" class="on" data-t="d">☀️ Daily ToDo</button><button type="button" data-t="r">🧘 Ruhepol</button></div>';
 	}
-	return mxdd_css() . '<div class="mxdd-w">' . $tabs . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $ft . '</div><div class="mxdd-rp" hidden></div></div>' . mxdd_js() . ( '' !== $tabs ? mxdd_tabs_js() : '' );
+	return mxdd_css() . '<div class="mxdd-w">' . $tabs . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $ft . '</div><div class="mxdd-rp" hidden></div></div>' . mxdd_js() . mxdd_stationen_js() . ( '' !== $tabs ? mxdd_tabs_js() : '' );
 }
 // Ajax: Ruhepol (tägliche Übersicht) in den zweiten Reiter laden
 add_action( 'wp_ajax_mxdd_rp', function () {
@@ -407,6 +472,20 @@ function mxdd_css() {
 .mxdd .mxdd-k.ok{background:#8b88a0;box-shadow:none}.mxdd .mxdd-k.ok b,.mxdd .mxdd-k.ok small{background:#8b88a0;color:#f1f0f6}.mxdd .mxdd-k.ok span{filter:grayscale(1);opacity:.45;background:linear-gradient(160deg,#a9a6bb,#8b88a0)}.mxdd .mxdd-k.ok em{background:rgba(60,56,90,.45)}
 .mxdd .mxdd-k.ok::after{content:"✓";width:32px;height:32px;right:6px;bottom:3px;border-radius:50%;background:#1a9a4a;color:#fff;font-size:18px;line-height:32px;font-weight:800;box-shadow:0 0 0 2px #fff}
 .mxdd .mxdd-k.jz{box-shadow:0 0 0 3px #e0b040}.mxdd .mxdd-k.dim{opacity:.6}.mxdd .mxdd-k.wait{pointer-events:none;opacity:.7}
+.mxsn{margin:12px 0 0}.mxsn [hidden]{display:none!important}.mxsn .mxsn-aus{display:none!important}.mxsn.leer{display:none}
+.mxsn-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mxdd .mxsn-t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:120px;margin:0;padding:12px 8px;border:2px solid var(--sc);border-radius:18px;background:var(--sp);color:#14112b;font:inherit;text-align:center;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0;-webkit-tap-highlight-color:transparent}
+.mxsn-t i{display:flex;align-items:center;justify-content:center;height:44px;font-style:normal;font-size:34px;line-height:1}.mxsn-t b{font-size:16px;font-weight:800;line-height:1.2;color:var(--sc)}.mxsn-t small{min-height:17px;font-size:13px;font-weight:700;line-height:1.3;color:#4a4670}
+.mxdd .mxsn-t.breit{grid-column:1/-1}
+.mxdd .mxsn-t.ok{border-color:#1a9a4a;background:#e8f7ec}.mxsn-t.ok b,.mxsn-t.ok small{color:#17692f}.mxsn-t.ok i{width:44px;border-radius:50%;background:#1a9a4a;color:#fff;font-size:24px;font-weight:800}
+.mxdd .mxsn-t.on{box-shadow:0 0 0 3px var(--sc)}.mxdd .mxsn-t.on.ok{box-shadow:0 0 0 3px #1a9a4a}
+.mxsn-p{display:none;border:2px solid var(--sc,#55667f);border-radius:20px;overflow:hidden;background:var(--sp,#f5f5f8)}
+.mxsn.auf .mxsn-p{display:block;animation:mxsnr .2s ease-out}.mxsn.auf .mxsn-g{display:none}@keyframes mxsnr{from{transform:translateY(14px);opacity:.4}to{transform:none;opacity:1}}
+.mxsn-pk{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px 8px 16px;background:var(--sc,#55667f);color:#fff}.mxsn-pk i{font-style:normal;font-size:22px;line-height:1}.mxsn-pk b{font-size:18px;font-weight:800;line-height:1.2;color:#fff}.mxsn-pk small{margin-left:auto;font-size:13.5px;font-weight:700;color:#fff}
+.mxdd .mxsn-x{flex:0 0 auto;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:#fff;color:#14112b;font:inherit;font-size:17px;font-weight:700;line-height:1;cursor:pointer;box-shadow:none;text-transform:none}
+.mxsn-pb{padding:12px}.mxsn .mxci{margin:0}.mxsn .mxci1-k{display:none}.mxsn .mxci-pn{grid-template-columns:minmax(0,1fr)}.mxsn .mxci-pn .mxci-r.auf{grid-column:auto}
+.mxsn-pb .mxsn-kg{margin-top:10px}.mxsn-pb .mxci-pn:empty+*{margin-top:0}
+@media(min-width:760px){.mxsn{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}.mxsn.auf .mxsn-g{display:grid}.mxdd .mxsn-x{display:none}.mxsn-pk small{margin-right:8px}.mxsn .mxsn-kg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mxdd-ft{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0;font-size:13.5px}.mxdd-ft a{color:#4b2fd0!important;font-weight:700;text-decoration:none!important}
 html.mxdd-lock,html.mxdd-lock body{overflow:hidden!important}
 .mxdd-sh{position:fixed;inset:0;z-index:2147483000;display:flex;justify-content:center;align-items:stretch;background:rgba(15,11,43,.6)}
@@ -450,6 +529,7 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  function zaehl(){var a=tiles(),o=a.filter(function(t){return t.classList.contains("ok")}).length,n=R.querySelector(".mxdd-n"),b=R.querySelector(".mxdd-bar i"),ze=(window.mxci&&window.mxci.zahlE)||[0,0];
  if(n)n.textContent=(o+ze[0])+" von "+(a.length+ze[1])+" erledigt";if(b)b.style.width=Math.round(100*o/Math.max(a.length,1))+"%";
  R.querySelectorAll(".mxdd-g").forEach(function(g){var l=[].slice.call(g.querySelectorAll(".mxdd-k")),k=l.filter(function(t){return t.classList.contains("ok")}).length,s=g.querySelector("h5 small");if(s)s.textContent=k+" von "+l.length});
+ try{document.dispatchEvent(new CustomEvent("mxsn:neu"))}catch(sx){}
  a.forEach(function(t){t.classList.remove("jz")});
  var j=a.filter(function(t){return !t.classList.contains("ok")&&!t.classList.contains("dim")})[0],nx=R.querySelector(".mxdd-next"),al=R.querySelector(".mxdd-fertig");
  if(j){j.classList.add("jz");if(nx){nx.hidden=false;nx.setAttribute("data-id",j.getAttribute("data-id"));nx.querySelector("span").textContent=j.getAttribute("data-ti")}if(al)al.hidden=true}else{if(nx)nx.hidden=true;if(al)al.hidden=!(a.length+ze[1]>0&&o+ze[0]>=a.length+ze[1])}}

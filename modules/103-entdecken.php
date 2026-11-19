@@ -298,7 +298,7 @@ function mxfrei_daten( $uid ) {
 		$done = function_exists( 'mxk_done_ids' ) ? mxk_done_ids( $uid, $s[4] ) : array(); $ids = array_column( $L, 'id' ); $n = count( array_intersect( $ids, $done ) ); $tot = count( $L );
 		$next = function_exists( 'mxk_next_open' ) ? (int) mxk_next_open( $s[4], $uid ) : 0; if ( ! in_array( $next, $ids, true ) ) { $next = $ids[0]; }
 		$pos = (int) array_search( $next, $ids, true ) + 1; $neu = ! $n && empty( $z['seminar'] );
-		$d['sem'] = array( 'id' => (int) $s[4], 'L' => $L, 'done' => $done, 'n' => $n, 'tot' => $tot, 'next' => $next );
+		$d['sem'] = array( 'id' => (int) $s[4], 'L' => $L, 'done' => $done, 'n' => $n, 'tot' => $tot, 'next' => $next, 'start' => ! $neu );
 		$d['weiter'][] = array( 't' => (int) ( $z['seminar']['t'] ?? 0 ), 'href' => mxfrei_bc_url( 'seminar', $next ), 'titel' => $s[2], 'bild' => mxfrei_thumb( $next ), 'fb' => mxfrei_bild( 'seminar' ),
 			'sub' => $n >= $tot ? 'Abgeschlossen, noch einmal ansehen' : ( $neu ? $tot . ( 1 === $tot ? ' Lektion' : ' Lektionen' ) . ', jetzt starten' : 'Lektion ' . $pos . ' von ' . $tot ),
 			'btn' => $neu ? 'Seminar starten' : 'Weiter ansehen' );
@@ -339,8 +339,8 @@ function mxfrei_karte( $href, $titel, $sub, $bild, $fb, $o = array() ) {
 		. ( isset( $o['nr'] ) ? '<i class="nr">' . (int) $o['nr'] . '</i>' : '' ) . ( ! empty( $o['done'] ) ? '<i class="ok">&#10003;</i>' : '' ) . ( ! empty( $o['play'] ) ? '<i class="pl">&#9654;</i>' : '' ) . ( $o['marke'] ?? '' )
 		. '</span><b>' . $titel . '</b>' . ( '' !== (string) $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '</a>';
 }
-function mxfrei_regal( $id, $farbe, $titel, $rechts, $innen, $pfeile = false ) {
-	return '<section class="mxen-rg"' . ( $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . ' style="--f:' . $farbe[0] . ';--p:' . $farbe[1] . '"><div class="mxen-rh"><h3>' . esc_html( $titel ) . '</h3>' . ( '' !== $rechts ? '<em>' . esc_html( $rechts ) . '</em>' : '' )
+function mxfrei_regal( $id, $farbe, $titel, $rechts, $innen, $pfeile = false, $knopf = '' ) { // $knopf: fertiges HTML für einen Knopf im Kopf (z. B. „Neu beginnen“)
+	return '<section class="mxen-rg"' . ( $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . ' style="--f:' . $farbe[0] . ';--p:' . $farbe[1] . '"><div class="mxen-rh"><h3>' . esc_html( $titel ) . '</h3>' . ( '' !== $rechts ? '<em>' . esc_html( $rechts ) . '</em>' : '' ) . $knopf
 		. ( $pfeile ? '<span class="mxen-pf"><button type="button" data-pf="-1" aria-label="Zurück blättern">&#8249;</button><button type="button" data-pf="1" aria-label="Weiter blättern">&#8250;</button></span>' : '' ) . '</div><div class="mxen-ri">' . $innen . '</div></section>';
 }
 function mxfrei_zeile( $href, $titel, $sub, $bild, $fb, $attr = ' data-b="1"', $symbol = '' ) {
@@ -358,7 +358,8 @@ function mxfrei_regale_html( $uid, $d = null ) {
 	$s = $d['ang']['seminar']; $x = '';
 	if ( $d['sem'] ) {
 		foreach ( $d['sem']['L'] as $i => $l ) { $x .= mxfrei_karte( mxfrei_bc_url( 'seminar', $l['id'] ), esc_html( $l['title'] ), '', mxfrei_thumb( $l['id'] ), mxfrei_bild( 'seminar' ), array( 'nr' => $i + 1, 'done' => in_array( $l['id'], $d['sem']['done'], true ), 'play' => 1, 'lid' => $l['id'] ) ); }
-		$h .= mxfrei_regal( 'mxen-sem', $f['seminar'], 'Seminar: ' . $s[2], $d['sem']['n'] . ' von ' . $d['sem']['tot'] . ' erledigt', '<div class="mxen-rw">' . $x . '</div>', true );
+		$h .= mxfrei_regal( 'mxen-sem', $f['seminar'], 'Seminar: ' . $s[2], $d['sem']['n'] . ' von ' . $d['sem']['tot'] . ' erledigt', '<div class="mxen-rw">' . $x . '</div>', true,
+			! empty( $d['sem']['start'] ) ? '<button type="button" class="mxen-rs" data-reset="seminar" data-frage="Seminar neu beginnen? Dein Fortschritt wird zurückgesetzt, alle Lektionen sind wieder offen.">&#8634; Neu beginnen</button>' : '' );
 	} else {
 		$x = mxfrei_karte( $s[4] ? mxfrei_bc_url( 'seminar' ) : $s[5], esc_html( $s[2] ), $s[3], '', mxfrei_bild( 'seminar' ), array( 'play' => 1, 'ext' => ! $s[4] ) );
 		$h .= mxfrei_regal( 'mxen-sem', $f['seminar'], 'Seminar: ' . $s[2], '', '<div class="mxen-rw">' . $x . '</div>' );
@@ -441,6 +442,7 @@ function mxfrei_css() {
 .mxen-rg{margin:0 0 14px;border:2px solid var(--f);border-radius:18px;background:var(--p);overflow:hidden}
 .mxen-rh{display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 10px 6px 16px;background:var(--f);color:#fff}
 .mxen-rh h3{flex:1;min-width:0;margin:0!important;font-size:17px!important;line-height:1.25!important;font-weight:800;color:#fff!important}.mxen-rh em{flex:none;font-style:normal;font-size:12.5px;color:#fff}
+.mxen-rh .mxen-rs{all:unset;flex:none;box-sizing:border-box;min-height:32px;padding:4px 12px;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}.mxen-rh .mxen-rs:disabled{opacity:.6}
 .mxen-rg{position:relative}.mxen-rg.pf{padding-bottom:66px}.mxen-pf{display:none}.mxen-rg.pf .mxen-pf{display:flex;position:absolute;left:0;right:0;bottom:10px;justify-content:center;gap:20px}
 .mxen-pf button{all:unset;cursor:pointer;width:64px;height:48px;border-radius:999px;background:var(--f);color:#fff;font-weight:800;font-size:34px;line-height:42px;text-align:center;-webkit-tap-highlight-color:transparent}.mxen-pf button:active{filter:brightness(.9)}
 .mxen-ri{padding:12px}
@@ -526,6 +528,7 @@ function mxfrei_js() {
     var ch=t.closest(".mxen-ch");if(ch&&W.contains(ch)){e.preventDefault();setTeil(ch.getAttribute("data-t"));return}
     var pf=t.closest("[data-pf]");if(pf&&W.contains(pf)){e.preventDefault();var r=pf.closest(".mxen-rg").querySelector(".mxen-rw:not([hidden])");if(r)r.scrollBy({left:(+pf.getAttribute("data-pf"))*Math.max(220,r.clientWidth-120),behavior:"smooth"});return}
     var dn=t.closest("[data-done]");if(dn&&W.contains(dn)){e.preventDefault();erledigt(dn);return}
+    var rs=t.closest("[data-reset]");if(rs&&W.contains(rs)){e.preventDefault();neuBeginnen(rs);return}
     var a=t.closest("a");if(!a||!W.contains(a))return;
     var ck=a.getAttribute("data-clk");if(ck){e.preventDefault();var k=document.querySelector(ck);if(k)k.click();return}
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
@@ -543,6 +546,14 @@ function mxfrei_js() {
       ids.forEach(function(id){W.querySelectorAll('.mxen-ci[data-bl="'+id+'"]').forEach(function(e){e.removeAttribute("data-bl");var u=j.data&&j.data[id];if(u){var i=document.createElement("img");i.alt="";i.onerror=function(){i.remove()};i.src=u;e.insertBefore(i,e.firstChild)}})});
       bilder(runde+1);
     }).catch(function(){holt=false});
+  }
+  // Kurs neu beginnen: Fortschritt und „Weiter ansehen“ zurücksetzen, die Seite zeigt sich wieder wie beim ersten Besuch
+  function neuBeginnen(btn){
+    if(btn.disabled||!window.confirm(btn.getAttribute("data-frage")||"Neu beginnen?"))return;btn.disabled=true;var f=new FormData();
+    f.append("action","mxfrei_reset");f.append("n",W.getAttribute("data-n"));f.append("a",btn.getAttribute("data-reset"));
+    fetch(W.getAttribute("data-ajax"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){
+      if(!j||!j.success||!j.data)throw 0;regale(j.data);if(offen)zu();
+    }).catch(function(){btn.disabled=false});
   }
   function erledigt(btn){
     if(btn.disabled)return;btn.disabled=true;var nr=++lauf,f=new FormData();
@@ -634,6 +645,23 @@ add_action( 'wp_ajax_mxfrei_done', function () {
 	if ( ! $b ) { wp_send_json_error(); }
 	$d = mxfrei_daten( $uid );
 	wp_send_json_success( array( 'b' => $b, 'm' => $meld, 'p' => mxfrei_poster_html( $uid, $d ), 'r' => mxfrei_regale_html( $uid, $d ) ) );
+} );
+
+// Kurs neu beginnen (seit 1.493.0): alle erledigten Lektionen des Seminars wieder offen, „Weiter ansehen“ vergisst den Kurs. Gilt nur für die eigene Person.
+function mxfrei_zuruecksetzen( $uid, $key ) {
+	if ( 'seminar' !== $key || ! function_exists( 'mxk_done_ids' ) || ! function_exists( 'mxk_set_done' ) ) { return false; }
+	$kurs = 0; foreach ( mxfrei_angebote() as $a ) { if ( 'seminar' === $a[0] ) { $kurs = (int) $a[4]; } }
+	if ( ! $uid || ! $kurs ) { return false; }
+	foreach ( (array) mxk_done_ids( $uid, $kurs ) as $lid ) { mxk_set_done( $uid, (int) $lid, false ); }
+	$z = get_user_meta( $uid, 'mxfrei_zuletzt', true ); if ( is_array( $z ) && isset( $z['seminar'] ) ) { unset( $z['seminar'] ); update_user_meta( $uid, 'mxfrei_zuletzt', $z ); }
+	return true;
+}
+add_action( 'wp_ajax_mxfrei_reset', function () {
+	check_ajax_referer( 'mxfrei', 'n' );
+	$uid = get_current_user_id();
+	if ( ! mxfrei_zuruecksetzen( $uid, sanitize_key( wp_unslash( $_POST['a'] ?? '' ) ) ) ) { wp_send_json_error(); }
+	$d = mxfrei_daten( $uid );
+	wp_send_json_success( array( 'p' => mxfrei_poster_html( $uid, $d ), 'r' => mxfrei_regale_html( $uid, $d ) ) );
 } );
 
 // Vorschaubilder, die noch fehlen (Vimeo), holt die Seite nach dem Laden im Hintergrund: höchstens sechs je Aufruf, danach sind sie gemerkt

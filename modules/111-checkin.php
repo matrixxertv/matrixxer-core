@@ -223,7 +223,7 @@ function mxci_js() {
   var hnSet=function(k,v,cb){var f=new FormData();f.append("action","mxci_hn");f.append("n",HC.n||"");f.append("k",k);f.append("v",v?"1":"");fetch(HC.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){if(j&&j.success){if(v)HN[k]=1;else delete HN[k];cb("")}else cb("x")}).catch(function(){cb("x")})};
   var hnKnopf=function(r,kl,danach){var hb=el("button",kl,"");hb.type="button";var txt=function(){hb.textContent=HN[r.k]?"Doch heute":"Heute nicht"};txt();hb.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();hb.disabled=true;hnSet(r.k,!HN[r.k],function(er){hb.disabled=false;if(er)return;txt();danach()})};return hb};
   var add=function(rs){rs.forEach(function(r){all.push(r);keys.push(r.k);var w=el("div","mxci-r"),h=r.u?el("a","mxci-rk"):el("button","mxci-rk"),b=el("div","mxci-rb"),i=el("i","mxci-ri",r.ic||"•"),m=el("span","mxci-rt"),c=el("i","mxci-rc","›");
-   if(r.u)h.href=r.u;else h.type="button";h.setAttribute("data-ti",r.t);m.appendChild(el("b","",r.t));m.appendChild(el("small",""));h.appendChild(i);h.appendChild(m);h.appendChild(c);b.hidden=true;w.appendChild(h);w.appendChild(b);host.appendChild(w);
+   if(r.u)h.href=r.u;else h.type="button";h.setAttribute("data-ti",r.t);w.setAttribute("data-k",r.k);m.appendChild(el("b","",r.t));m.appendChild(el("small",""));h.appendChild(i);h.appendChild(m);h.appendChild(c);b.hidden=true;w.appendChild(h);w.appendChild(b);host.appendChild(w);
    if(HC.u&&!r.ok0){r.ok0=r.ok;r.ok=function(){return !!HN[r.k]||!!r.ok0()}}
    it[r.k]={r:r,w:w,h:h,b:b,i:i,c:c,s:m.querySelector("small"),fl:null,hl:null};
    if(HC.u&&(r.u||r.akt||!r.bau)){var hl=hnKnopf(r,"mxci-hnl",function(){L.refresh();var z=L.zahl();if(host.id==="mxci-e")api.zahl("e",z[0],z[1])});w.appendChild(hl);it[r.k].hl=hl}
@@ -240,13 +240,16 @@ function mxci_js() {
   L.refresh=function(){all.forEach(function(r){var x=it[r.k],o=!!r.ok(),hn=!!HN[r.k]&&!!r.ok0&&!r.ok0();var hb=!o&&!!(r.halb&&r.halb());x.w.classList.toggle("ok",o);x.w.classList.toggle("hn",hn);x.w.classList.toggle("halb",hb);x.i.textContent=o?"✓":(hb?"◐":(r.ic||"•"));x.s.textContent=hn?"Heute nicht":(r.sub&&!o?r.sub:r.wert()+(r.mehr&&o?" · "+r.mehr:""));x.s.hidden=!x.s.textContent;if(x.hl)x.hl.hidden=o&&!hn;
    x.c.textContent=r.mehr&&o?"＋":"›";x.c.classList.toggle("pl",!!(r.mehr&&o))});
    // Erledigtes wandert nach unten in eine zugeklappte Zeile; die gerade geöffnete Zeile bleibt, wo sie ist
-   var offen=[],fertig=[];all.forEach(function(r){var x=it[r.k];(x.w.classList.contains("ok")&&cur!==r.k?fertig:offen).push(x.w)});
+   // In den Stationen von „Mein Tag“ (modules/99-dein-tag.php) bleibt jede Zeile an ihrem Platz: Erledigtes wird grün, wandert aber nicht in eine Sammelzeile
+    if(host.id==="mxci-e"&&document.getElementById("mxsn")){if(ed)ed.hidden=true;all.forEach(function(r){it[r.k].w.hidden=false});try{document.dispatchEvent(new CustomEvent("mxsn:neu"))}catch(sx){}return}
+    var offen=[],fertig=[];all.forEach(function(r){var x=it[r.k];(x.w.classList.contains("ok")&&cur!==r.k?fertig:offen).push(x.w)});
    if(!ed){ed=el("button","mxci-ed");ed.type="button";ed.onclick=function(){edOn=!edOn;L.refresh()}}
    ed.hidden=!fertig.length;ed.className="mxci-ed"+(edOn?" on":"");ed.textContent="✓ "+fertig.length+" erledigt";ed.appendChild(el("i","","›"));
    offen.forEach(function(w){w.hidden=false});fertig.forEach(function(w){w.hidden=!edOn});
    var want=offen.concat([ed],fertig),q;for(q=0;q<want.length;q++){if(host.children[q]!==want[q])host.insertBefore(want[q],host.children[q]||null)}};
   L.zahl=function(){var n=0,v=0;all.forEach(function(r){if(r.zaehlt===false)return;v++;if(r.ok())n++});return [n,v]};
-  L.zu=zu;L.auf=auf;L.add=function(rs){add(rs);L.refresh()};
+  L.stand=function(){return all.map(function(r){return {k:r.k,ok:!!r.ok(),z:r.zaehlt!==false,w:it[r.k].w}})};L.zuAlle=function(cb){if(cur)zu(cur,cb);else if(cb)cb("")};
+   L.zu=zu;L.auf=auf;L.add=function(rs){add(rs);L.refresh()};
   L.next=function(){var s=cur?keys.indexOf(cur):-1,j,x;for(j=s+1;j<keys.length;j++){x=it[keys[j]];if(x.r.bau&&!x.r.ok()){auf(keys[j]);return}}if(cur)zu(cur)};
   add(rows);L.refresh();return L};
  // 52-Wochen-Zeile je Tageszeit (wird nach den anderen Zeilen angehängt)
