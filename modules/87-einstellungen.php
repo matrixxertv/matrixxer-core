@@ -85,6 +85,22 @@ function mxse_schalter( $form ) {
 	$form = preg_replace( '#<button\b[^>]*>.*?</button>#s', '<label class="mxse-sw"><input type="checkbox" name="' . $feld . '" value="1"' . ( $an ? ' checked' : '' ) . '><span class="screen-reader-text"></span></label><button class="mxk-btn">Speichern</button>', $form, 1 );
 	return $form;
 }
+// Zähler: welche in der Zähler-Karte und in der Leiste oben stehen (ein Schalter je Zähler, speichert sofort)
+add_action( 'admin_post_mxse_zk', function () {
+	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxse_zk' ); $uid = get_current_user_id(); $w = preg_replace( '/[^a-z0-9_]/', '', strtolower( (string) wp_unslash( $_POST['w'] ?? '' ) ) );
+	if ( function_exists( 'mxa_zk_alle' ) && isset( mxa_zk_alle( $uid )[ $w ] ) ) { $aus = mxa_zk_aus( $uid ); if ( empty( $_POST['an'] ) ) { $aus[ $w ] = 1; } else { unset( $aus[ $w ] ); } update_user_meta( $uid, 'mxa_zk_aus', array_keys( $aus ) ); }
+	wp_safe_redirect( mxse_url( array( 'k' => 'zaehler', 'gespeichert' => 1 ) ) ); exit;
+} );
+function mxse_zaehler( $uid ) {
+	if ( ! function_exists( 'mxa_zk_alle' ) ) { return ''; } $alle = mxa_zk_alle( $uid ); if ( ! $alle ) { return ''; } $aus = mxa_zk_aus( $uid ); $z = '';
+	foreach ( $alle as $k => $t ) {
+		$an = ! isset( $aus[ $k ] );
+		$z .= mxse_schalter( '<form method="post" class="mxm-r" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_zk"><input type="hidden" name="w" value="' . esc_attr( $k ) . '">' . wp_nonce_field( 'mxse_zk', '_wpnonce', true, false ) . ( $an ? '' : '<input type="hidden" name="an" value="1">' )
+			. '<div><b>' . esc_html( $t ) . '</b></div><button class="mxk-btn">' . ( $an ? 'Ist an' : 'Einschalten' ) . '</button></form>' );
+	}
+	$GLOBALS['mxse_zk_stand'] = array( count( $alle ) - count( array_intersect_key( $aus, $alle ) ), count( $alle ) );
+	return '<p class="mxk-small" style="margin:0 0 10px">Schalter an = der Zähler steht in deiner Zähler-Karte. Ausgeblendete Zähler behalten ihre Zahlen.</p><div class="mxk-card mxse-mz">' . $z . '</div>';
+}
 function mxse_mails( $uid ) {
 	$h = function_exists( 'mxa_bereich_mails_html' ) ? mxa_bereich_mails_html( $uid ) : ''; $z = array();
 	if ( preg_match_all( '#<form\b.*?</form>#s', $h, $m ) ) { foreach ( $m[0] as $f ) { $z[] = mxse_schalter( $f ); } }
@@ -411,7 +427,7 @@ function mxse_traeume( $uid ) {
 function mxse_farben() { return array( 'start' => array( '#2f8f6b', '#edf7f2' ), 'konto' => array( '#0e8aa8', '#eef7fa' ), 'basecamp' => array( '#d2694c', '#fbf2ee' ), 'portal' => array( '#7c5cff', '#f3efff' ), 'admin' => array( '#64748b', '#f1f4f7' ), 'aus' => array( '#8a6d3b', '#f8f4ec' ) ); }
 // Frühere Kachel-Namen (Links aus anderen Bereichen und gespeicherte Rücksprünge) auf die neuen Karten umleiten: array( Karte, Abschnitt )
 function mxse_alias( $k, $s = '' ) {
-	$a = array( 'analyse' => array( 'ki', 'ana' ), 'lebensbild' => array( 'ki', 'lb' ), 'ruhepol' => array( 'ki', 'ana' ), 'relax' => array( 'heute', 'ziele' ), 'traeume' => array( 'nachtlabor', 'traeume' ) );
+	$a = array( 'analyse' => array( 'ki', 'ana' ), 'lebensbild' => array( 'ki', 'lb' ), 'ruhepol' => array( 'ki', 'ana' ), 'relax' => array( 'zaehler', 'ziele' ), 'traeume' => array( 'nachtlabor', 'traeume' ) );
 	return isset( $a[ $k ] ) ? $a[ $k ] : array( $k, $s );
 }
 // Aktueller Stand je Kachel (eine kurze Zeile), damit man nicht jede Karte öffnen muss
@@ -427,6 +443,7 @@ function mxse_stand( $uid ) {
 		$st = mxtb_set(); $bs = array_diff( array_keys( (array) mxtb_bausteine() ), array( 'trigger', 'gefuehle', 'mittel' ) );
 		if ( $bs ) { $o['logbuch'] = count( array_intersect( $bs, (array) ( $st['an'] ?? array() ) ) ) . ' von ' . count( $bs ) . ' Bausteinen'; }
 	}
+	$zs = $GLOBALS['mxse_zk_stand'] ?? null; if ( is_array( $zs ) && $zs[1] ) { $o['zaehler'] = $zs[0] . ' von ' . $zs[1] . ' angezeigt'; }
 	$o['teilen'] = mxse_anon_std() ? 'Anonym' : 'Mit Vornamen';
 	return $o;
 }
@@ -466,14 +483,18 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 		$nb = function ( $key, $i, $t, $z, $in, $offen ) { return '<details class="mxse-d" data-s="' . $key . '"' . ( $offen ? ' open' : '' ) . '><summary><span class="i">' . $i . '</span><span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $z ) . '</small></span></summary><div class="mxse-di">' . $in . '</div></details>'; };
 		$nl = ( '' !== $nl ? $nb( 'wecker', '⏰', 'Wecker-Plan', 'Deine Bettzeit', $nl, 'traeume' !== $s || 'nachtlabor' !== $auf ) : '' ) . $nb( 'traeume', '📥', 'Träume einfügen & herunterladen', 'Import aus Datei oder Text, Export als Datei', $tr, '' === $nl || ( 'traeume' === $s && 'nachtlabor' === $auf ) );
 	}
-	$rl = function_exists( 'mxfz_relax_einst' ) ? str_replace( '<h3 style="margin-top:0">🎯 Tagesziele der Zähler</h3><p class="mxk-small" style="margin:0 0 10px">Tippe ein Ziel an, es wird sofort gespeichert.</p>', '', (string) mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'heute', 's' => 'ziele', 'gespeichert' => 1 ) ) ) ) : '';
+	$rl = function_exists( 'mxfz_relax_einst' ) ? str_replace( '<h3 style="margin-top:0">🎯 Tagesziele der Zähler</h3><p class="mxk-small" style="margin:0 0 10px">Tippe ein Ziel an, es wird sofort gespeichert.</p>', '', (string) mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'zaehler', 's' => 'ziele', 'gespeichert' => 1 ) ) ) ) : '';
 	$ht = function_exists( 'mxht_einst_html' ) ? str_replace( array( 'in deiner Liste „Heute für dich“', ' Mit Haken steht es in der Liste, ohne Haken nicht. Punkte mit „neu“ sind erstmal aus. Alles, wo du etwas eintragen oder anklicken kannst, lässt sich hier wählen.' ), array( 'in „Mein Tag“', ' Schalter an = steht in der Liste. „neu“ ist erstmal aus.' ), (string) mxht_einst_html( $uid ) ) : '';
-	// Mein Tag: die Liste (nur Schalter, speichert sofort) und darunter die Tagesziele der Zähler (früher eine eigene Kachel)
+	// Mein Tag: die Liste (nur Schalter, speichert sofort) und der tragende Satz. Die Tagesziele stehen seit 1.496.0 in der Kachel „Zähler“.
 	$sa = mxse_satz( $uid ); $ab = function ( $key, $i, $t, $z, $in, $offen ) { return '<details class="mxse-d" data-s="' . $key . '"' . ( $offen ? ' open' : '' ) . '><summary><span class="i">' . $i . '</span><span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $z ) . '</small></span></summary><div class="mxse-di">' . $in . '</div></details>'; };
-	if ( '' !== $ht && ( '' !== $rl || $sa ) ) {
+	if ( '' !== $ht ) {
 		if ( '' !== $rl ) { $ht = (string) preg_replace( '#<label class="mxht-ziel">.*?</label>#s', '', $ht ); }
-		$ht = $ab( 'liste', '☀️', 'Meine Liste', 'Was jeden Tag in „Mein Tag“ steht', $ht, ! in_array( $s, array( 'ziele', 'satz' ), true ) ) . ( '' !== $rl ? $ab( 'ziele', '🎯', 'Tagesziele', 'Wie oft oder wie lange am Tag', $rl, 'ziele' === $s ) : '' ) . ( $sa ? $ab( 'satz', '🌟', 'Mein tragender Satz', $sa[0], $sa[1], 'satz' === $s ) : '' );
-	} elseif ( '' === $ht ) { $ht = $rl . ( $sa ? $ab( 'satz', '🌟', 'Mein tragender Satz', $sa[0], $sa[1], 'satz' === $s ) : '' ); }
+		if ( $sa ) { $ht = $ab( 'liste', '☀️', 'Meine Liste', 'Was jeden Tag in „Mein Tag“ steht', $ht, 'satz' !== $s ) . $ab( 'satz', '🌟', 'Mein tragender Satz', $sa[0], $sa[1], 'satz' === $s ); }
+	} elseif ( $sa ) { $ht = $ab( 'satz', '🌟', 'Mein tragender Satz', $sa[0], $sa[1], 'satz' === $s ); }
+	// Zähler: welche angezeigt werden, und die Tagesziele
+	$zk = mxse_zaehler( $uid ); $zh = '';
+	if ( '' !== $zk ) { $zh = $ab( 'zeigen', '👁', 'Welche Zähler angezeigt werden', 'In der Zähler-Karte und in der Leiste oben', $zk, 'ziele' !== $s || 'zaehler' !== $auf ) . ( '' !== $rl ? $ab( 'ziele', '🎯', 'Tagesziele', 'Wie oft oder wie lange am Tag', $rl, 'ziele' === $s && 'zaehler' === $auf ) : '' ); }
+	elseif ( '' !== $rl ) { $zh = $rl; }
 	$ki = mxse_ki( $uid, $s, mxse_ana_frei( $uid ) || ( 'ki' === $auf && 'ana' === $s && function_exists( 'mxan_ok' ) && mxan_ok() && function_exists( 'mxan_einst_html' ) ) );
 	$b = array(
 		'konto' => array( 'Mein Konto', 'Name, Zugang, E-Mails, Daten und Hilfe', array(
@@ -483,7 +504,8 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 			array( 'k' => 'hilfe', 'i' => '💬', 't' => 'Hilfe & Ideen', 's' => 'Schreib uns, Rechtliches', 'h' => mxse_hilfe() ),
 		) ),
 		'basecamp' => array( 'BaseCamp', 'Passe deine Bereiche an', array(
-			array( 'k' => 'heute', 'i' => '☀️', 't' => 'Mein Tag', 's' => 'Deine Liste und Tagesziele', 'h' => $ht ),
+			array( 'k' => 'heute', 'i' => '☀️', 't' => 'Mein Tag', 's' => 'Deine Liste für jeden Tag', 'h' => $ht ),
+			array( 'k' => 'zaehler', 'i' => '🔢', 't' => 'Zähler', 's' => 'Anzeige und Tagesziele', 'h' => $zh ),
 			array( 'k' => 'logbuch', 'i' => '📓', 't' => 'Logbuch', 's' => 'Bausteine, Praxis, Zyklus', 'h' => (string) mxse_logbuch() ),
 			array( 'k' => 'nachtlabor', 'i' => '🌙', 't' => 'Nachtlabor', 's' => 'Wecker und Import Träume', 'h' => $nl ),
 			array( 'k' => 'teilen', 'i' => '🔒', 't' => 'Was andere sehen', 's' => 'Teilen und Privatsphäre', 'h' => mxse_teilen( $uid ) ),
@@ -504,6 +526,12 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 function mxse_html( $uid ) {
 	list( $auf, $s ) = mxse_alias( isset( $_GET['k'] ) ? sanitize_key( wp_unslash( $_GET['k'] ) ) : '', isset( $_GET['sb'] ) ? sanitize_key( wp_unslash( $_GET['sb'] ) ) : '' );
 	$b = mxse_bereiche( $uid, $auf, $s ); $F = mxse_farben(); $gs = ''; $ps = '';
+	// Reiter (seit 1.496.0): BaseCamp, Mentor Portal (nur wenn es dort etwas einzustellen gibt) und Admin (nur für die Leitung)
+	$adm = function_exists( 'mxap_ok' ) && mxap_ok() && function_exists( 'mxap_url' ) && function_exists( 'mxap_html' );
+	$hatmp = isset( $b['portal'] ); $zwei = $hatmp || $adm; $rt = 'bc'; if ( $hatmp ) { foreach ( $b['portal'][2] as $q ) { if ( $q['k'] === $auf ) { $rt = 'mp'; } } }
+	if ( $adm && ( 'admin' === $auf || '' === $auf ) ) { $rt = 'ad'; } // für die Leitung steht Admin vorne und ist beim Öffnen schon gewählt (außer ein Link zeigt auf eine andere Karte)
+	$tb = function ( $k, $t, $c ) use ( $rt ) { return '<button type="button" data-tab="' . $k . '" class="' . ( $k === $rt ? 'on' : '' ) . '" aria-pressed="' . ( $k === $rt ? 'true' : 'false' ) . '" style="--c:' . $c . '">' . $t . '</button>'; };
+	$tabs = $zwei ? '<div class="mxse-tabs" role="group" aria-label="Bereich">' . ( $adm ? $tb( 'ad', 'Admin', $F['admin'][0] ) : '' ) . $tb( 'bc', 'BaseCamp', $F['basecamp'][0] ) . ( $hatmp ? $tb( 'mp', 'Mentor Portal', $F['portal'][0] ) : '' ) . '</div>' : '';
 	foreach ( $b as $bk => $x ) {
 		$f = $F[ $bk ]; $n = count( $x[2] ); $ks = '';
 		foreach ( $x[2] as $i => $q ) {
@@ -515,10 +543,11 @@ function mxse_html( $uid ) {
 		}
 		// Abmelden steht unten im Bereich „Mein Konto“, als eigene Zeile mit Nachfrage
 		$ab = 'konto' === $bk ? '<button type="button" class="mxse-aus" data-k="abmelden" aria-haspopup="dialog"><span class="i" aria-hidden="true">🚪</span><b>Abmelden</b><span class="mxse-ch" aria-hidden="true">›</span></button>' : '';
-		$gs .= '<section class="mxse-g" style="--c:' . $f[0] . ';--p:' . $f[1] . '"><header><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></header><div class="mxse-ks">' . $ks . '</div>' . $ab . '</section>';
+		$tab = 'portal' === $bk ? 'mp' : 'bc';
+		$gs .= '<section class="mxse-g" data-tab="' . $tab . '"' . ( $zwei && $tab !== $rt ? ' hidden' : '' ) . ' style="--c:' . $f[0] . ';--p:' . $f[1] . '"><header><b>' . esc_html( $x[0] ) . '</b><small>' . esc_html( $x[1] ) . '</small></header><div class="mxse-ks">' . $ks . '</div>' . $ab . '</section>';
 	}
-	// Ganz oben: Admin (nur für die Leitung sichtbar), dann Schnell einrichten (der Fragen-Durchlauf)
-	$adm = function_exists( 'mxap_ok' ) && mxap_ok() && function_exists( 'mxap_url' ) && function_exists( 'mxap_html' ); $fd = $F['admin'];
+	// Ganz oben: Schnell einrichten (der Fragen-Durchlauf). Admin (nur für die Leitung sichtbar) steht im eigenen Reiter.
+	$fd = $F['admin'];
 	$admin = $adm ? '<button type="button" class="mxse-start mxse-adm" style="--c:' . $fd[0] . ';--p:' . $fd[1] . '" data-k="admin" aria-haspopup="dialog"><span class="i" aria-hidden="true">🛠</span><span><b>Admin</b><small>Nur für dich sichtbar: Fragen, Support, Freigaben</small></span><span class="mxse-ch" aria-hidden="true">›</span></button>' : '';
 	if ( $adm ) { $ps .= '<div class="mxse-p" data-k="admin" data-t="🛠 Admin" data-c="' . esc_attr( $fd[0] ) . '" data-p="' . esc_attr( $fd[1] ) . '" hidden>' . mxap_html( $uid ) . '</div>'; } // öffnet als Karte (am Desktop rechts), nicht als eigene Seite
 	$su = function_exists( 'mxa_start_url' ) ? mxa_start_url() : ( function_exists( 'mxco_url' ) ? mxco_url() : home_url( '/community/' ) ); $fs = $F['start']; $fa = $F['aus'];
@@ -526,12 +555,12 @@ function mxse_html( $uid ) {
 	$ps .= '<div class="mxse-p" data-k="abmelden" data-t="🚪 Abmelden" data-c="' . esc_attr( $fa[0] ) . '" data-p="' . esc_attr( $fa[1] ) . '" hidden>' . mxse_abmelden() . '</div>';
 	return mxse_css() . '<div class="mxse-w" id="mxse-w" data-auf="' . esc_attr( $auf ) . '" data-ok="' . ( isset( $_GET['gespeichert'] ) ? '1' : '' ) . '" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxse_laden' ) ) . '">'
 		. '<h2 class="mxse-h">⚙️ Konto &amp; Einstellungen</h2><p class="mxse-l">Tippe eine Kachel an. Schalter speichern sofort.</p>'
-		. '<div class="mxse-2"><div class="mxse-li">' . $admin . $start . '<div class="mxse-gs">' . $gs . '</div></div>'
+		. '<div class="mxse-2"><div class="mxse-li">' . $start . $tabs . '<div class="mxse-gs">' . ( $adm ? '<section class="mxse-g mxse-gad" data-tab="ad"' . ( 'ad' !== $rt ? ' hidden' : '' ) . ' style="--c:' . $fd[0] . ';--p:' . $fd[1] . '"><header><b>Admin</b><small>Nur für dich sichtbar</small></header><div class="mxse-ada">' . $admin . '</div></section>' : '' ) . $gs . '</div></div>'
 		. '<div class="mxse-ov" hidden><div class="mxse-sh" role="dialog" aria-modal="true" aria-labelledby="mxse-tt"><div class="mxse-shk"><b id="mxse-tt"></b><button type="button" class="mxse-x" aria-label="Schließen">&#10005;</button></div><div class="mxse-shb">' . $ps . '</div></div></div></div>'
 		. '<div class="mxse-toast" role="status" aria-live="polite" hidden></div></div>' . mxse_js();
 }
 function mxse_css() {
-	return '<style>' . <<<'CSS'
+	return '<style>.mxse-tabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;background:rgba(20,17,43,.07)}.mxse-w .mxse-tabs button,.mxse-w .mxse-tabs button:hover,.mxse-w .mxse-tabs button:focus{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:6px 8px;border:0!important;border-radius:11px!important;background:none!important;color:#3a3655!important;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}.mxse-w .mxse-tabs button.on{background:var(--c)!important;color:#fff!important}.mxse-w .mxse-tabs button:focus-visible{outline:3px solid var(--c);outline-offset:2px}.mxse-g[hidden]{display:none!important}.mxse-ada{padding:12px}.mxse-ada .mxse-start{margin:0!important}' . <<<'CSS'
 .mxse-ul{margin:0;padding-left:0;list-style:none}.mxse-ul li{margin:0 0 8px;line-height:1.45}.mxse-ul li:last-child{margin:0}
 .mxse-c{display:flex;gap:10px;align-items:center;margin:8px 0;padding:12px;border-radius:12px;background:var(--p,#f3efff);border:1px solid rgba(20,17,43,.12);font-weight:600;cursor:pointer}.mxse-c input{width:20px;height:20px;margin:0;flex:none}.mxse-c small{font-weight:400;opacity:.75;margin-left:4px}
 .mxse-b{display:flex;flex-wrap:wrap;gap:8px}
@@ -631,9 +660,9 @@ function auf(k,ohne){var p=w.querySelector('.mxse-p[data-k="'+k+'"]');if(!p)retu
 w.querySelectorAll("button[data-k]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-k")===k)});w.querySelector(".mxse-shb").scrollTop=0;
 if(breit()){sh.setAttribute("aria-modal","false");return true}sh.setAttribute("aria-modal","true");document.documentElement.style.overflow="hidden";if(!ohne){von=w.querySelector('button[data-k="'+k+'"]');w.querySelector(".mxse-x").focus()}return true}
 function zu(){if(breit())return;ov.hidden=true;document.documentElement.style.overflow="";w.querySelectorAll("button[data-k].on").forEach(function(b){b.classList.remove("on")});if(von){von.focus();von=null}}
-function erste(){var b=w.querySelector("button.mxse-k[data-k]");if(b)auf(b.getAttribute("data-k"),true)}
+function erste(){var b=w.querySelector(".mxse-g:not([hidden]) button[data-k]")||w.querySelector("button.mxse-k[data-k]");if(b)auf(b.getAttribute("data-k"),true)}
 w.addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(b&&w.contains(b)){auf(b.getAttribute("data-k"));return}if(e.target.closest(".mxse-x")||e.target===ov){zu()}});
-document.addEventListener("keydown",function(e){if("Escape"===e.key&&!ov.hidden)zu()});
+w.querySelectorAll(".mxse-tabs button").forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-tab");w.querySelectorAll(".mxse-tabs button").forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});w.querySelectorAll(".mxse-g[data-tab]").forEach(function(g){g.hidden=g.getAttribute("data-tab")!==t});if("ad"===t)auf("admin")})});document.addEventListener("keydown",function(e){if("Escape"===e.key&&!ov.hidden)zu()});
 // Formulare, die nur aus Schaltern bestehen, speichern sofort (ohne Knopf)
 function senden(f,dann){fetch(f.getAttribute("action")||location.href,{method:"POST",body:new FormData(f),credentials:"same-origin"}).then(function(r){if(!r.ok)throw 0;toast("✓ Gespeichert");if(dann)dann()}).catch(function(){toast("Das hat nicht geklappt. Bitte versuche es noch einmal.",1)})}
 w.querySelectorAll(".mxse-p.sw form").forEach(function(f){if(f.hasAttribute("onsubmit")||f.closest("#mxse-hf")||f.closest(".mxse-tr"))return;var el=[].slice.call(f.elements),wahl=0,sub=0,ok=true;el.forEach(function(x){var t=(x.type||"").toLowerCase();if("checkbox"===t||"radio"===t){wahl++;if(x.hasAttribute("onchange"))ok=false}else if("submit"===t){sub++}else if("hidden"!==t&&"button"!==t&&"fieldset"!==t){ok=false}});if(!ok||!wahl||1!==sub)return;f.classList.add("mxse-auto");var z=0;function spaeter(){clearTimeout(z);z=setTimeout(function(){senden(f,function(){stand(f)})},350)}f.addEventListener("change",spaeter);f.addEventListener("click",function(e){if(e.target.closest("a[onclick],button[type=button]"))setTimeout(spaeter,30)});});
@@ -642,6 +671,7 @@ function kz(k){var s=w.querySelector('button.mxse-k[data-k="'+k+'"] small.st');r
 function stand(f){var p=f.closest(".mxse-p");if(!p)return;var k=p.getAttribute("data-k"),s=kz(k);if(!s)return;
 if("mail"===k){var a=p.querySelectorAll(".mxse-sw input"),n=0;a.forEach(function(x){if(x.checked)n++});s.textContent=n+" von "+a.length+" an"}
 else if("heute"===k){var b=p.querySelectorAll('.mxht-ein input[type=checkbox]'),m=0;b.forEach(function(x){if(x.checked)m++});s.textContent=m+" von "+b.length+" Punkten"}
+else if("zaehler"===k){var c=p.querySelectorAll('details[data-s="zeigen"] .mxse-sw input'),q=0;c.forEach(function(x){if(x.checked)q++});s.textContent=q+" von "+c.length+" angezeigt"}
 else if("teilen"===k){var r=p.querySelector('input[name=anon]:checked');if(r)s.textContent="1"===r.value?"Anonym":"Mit Vornamen"}}
 // Logbuch: Schalter speichern sofort (das ganze Formular), Textfelder weiter mit „Speichern“
 var lb=w.querySelector('.mxse-p[data-k="logbuch"] form');if(lb){var lz=0;lb.addEventListener("change",function(e){if(e.target.type!=="checkbox")return;clearTimeout(lz);lz=setTimeout(function(){senden(lb,function(){var s=kz("logbuch"),c=lb.querySelectorAll('input[name="an[]"]'),n=0;c.forEach(function(x){if(x.checked)n++});if(s&&c.length)s.textContent=n+" von "+c.length+" Bausteinen"})},350)})}

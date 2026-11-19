@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-19' => array(
+			array( 'neu', '<b>Zähler ein- und ausblenden</b>: Unter Konto &amp; Einstellungen gibt es die neue Kachel „Zähler“. Dort wählst du, welche Zähler in deiner Zähler-Karte stehen, und stellst deine Tagesziele ein. Unten in der Zähler-Karte führt ein Link direkt dorthin.' ),
 			array( 'neu', '<b>Meine Zähler im Fortschritt</b>: Eine Zeile je Zähler zeigt, an wie vielen der letzten 30 Tage du dein Tagesziel erreicht hast. Darunter wählst du einen Zähler und siehst die 30 Tage, wann am Tag du zählst, deine Wochentage und deinen besten Tag. Neue Zusammenhänge zeigen, was die Zähler mit Träumen, Stimmung und Aspekten zu tun haben.' ),
 			array( 'neu', '<b>Check-in</b>: Jede Zeile hat jetzt den Knopf „Heute nicht“. Sie bekommt dann einen grünen Haken und wandert zu „erledigt“.' ),
 			array( 'neu', '<b>Zähler</b>: Zähle jetzt auch, wie oft du deine Intention für die Nacht und deinen tragenden Satz gesprochen hast. Beide erscheinen, sobald du sie gewählt und eingetragen hast.' ),

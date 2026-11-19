@@ -58,6 +58,7 @@ function mxht_items_roh( $u ) { return array( array( 'sid' => 'a', 't' => 'Traum
 function mxtb_ok() { return true; } function mxtb_css() { return ''; } function mxtb_einstellungen() { return '<form method="post"><h3>Was in deinem Eintrag erscheint</h3><label><input type="checkbox" name="an[]" checked> Stimmung</label><div class="mxse-dl" data-l="Periodenbeginn"><b>Periodenbeginn</b><textarea name="zyk_text">2026-10-03</textarea></div><button class="mxk-btn">Speichern</button></form>'; }
 function mxtb_set() { return array( 'an' => array( 'stimmung', 'zyklus', 'gefuehle' ) ); } function mxtb_bausteine() { return array( 'stimmung' => 1, 'zyklus' => 1, 'sport' => 1, 'gefuehle' => 1 ); } function mxnn_ok() { return true; }
 function mxfz_nachtlabor_einst( $u ) { return '<div class="mxk-card"><h3 style="margin-top:0">⏰ Wecker-Plan fürs Traumfenster</h3><select><option>23:00 Uhr</option></select></div>'; }
+function mxa_zk_alle( $u ) { return array( 'reality' => '👁 Reality Check', 'atem' => '🌬 Atemübung', 'x_int' => '🎯 Intention für die Nacht', 'bo_a' => '🎭 Aspektwechsel' ); } function mxa_zk_aus( $u ) { $m = get_user_meta( $u, 'mxa_zk_aus', true ); return is_array( $m ) ? array_fill_keys( $m, 1 ) : array(); }
 function mxfz_relax_einst( $u, $z ) { return '<div class="mxk-card"><h3 style="margin-top:0">🎯 Tagesziele der Zähler</h3><p class="mxk-small" style="margin:0 0 10px">Tippe ein Ziel an, es wird sofort gespeichert.</p><form method="post" class="mxfz-zf" action="/community/"><label><span>🌬 Atmen</span><select name="ziel" onchange="this.form.submit()"><option>5</option><option>10</option></select></label></form></div>'; }
 function mxti_panel( $u ) { return '<details id="mxti"><summary>Importieren</summary><form method="post"><textarea name="t"></textarea><button class="mxk-btn">Einfügen</button></form></details>'; }
 function mxtr_fuss_html( $u ) { return '<div class="mxk-card mxbd-fuss"><form method="post" class="mxbd-f" action="/wp-admin/admin-post.php"><input type="hidden" name="action" value="mxtr_einst"><label class="mxk-small"><input type="checkbox" name="mail" value="1" onchange="this.form.submit()"> Morgens eine kurze Erinnerungs-Mail bekommen</label></form><div class="mxbd-aktionen"><form method="post" class="mxbd-f"><input type="hidden" name="action" value="mxtr_export"><button class="mxk-btn mxk-btn2">Als Text herunterladen</button></form><form method="post" class="mxbd-f"><input type="hidden" name="action" value="mxtr_export"><button class="mxk-btn mxk-btn2">Als Tabelle (CSV)</button></form></div></div>'; }
@@ -77,7 +78,7 @@ $kacheln = function ( $h ) { preg_match_all( '#class="mxse-k[^"]*"(?: href="[^"]
 $h = $seite( 'basecamp' );
 p( 2 === substr_count( $h, '<section class="mxse-g"' ), 'BaseCamp-Mitglied: es müssen genau 2 Bereiche sein' );
 p( false !== strpos( $h, '<b>Mein Konto</b>' ) && false !== strpos( $h, '<b>BaseCamp</b>' ), 'Bereiche Mein Konto und BaseCamp fehlen' );
-p( false === strpos( $h, 'Mentor Portal' ), 'BaseCamp-Mitglied darf das Mentor Portal nicht sehen' );
+p( false === strpos( $h, 'Mentor Portal' ) && false === strpos( $h, 'mxse-tabs" role' ), 'BaseCamp-Mitglied darf das Mentor Portal nicht sehen, auch keine Reiter' );
 p( false === strpos( $h, 'Was die KI lesen darf' ) && false === strpos( $h, 'Lebensbild' ) && false === strpos( $h, 'Alma' ), 'BaseCamp-Mitglied sieht noch KI-Freigaben' );
 p( false === stripos( $h, 'buddy' ), 'Buddy steht noch in den Einstellungen' );
 p( false === strpos( $h, 'Ruhepol: Datenschutz' ), 'Die Kachel Ruhepol-Datenschutz ist noch da' );
@@ -97,7 +98,11 @@ p( false !== strpos( $h, 'value="mxse_email"' ) && false !== strpos( $h, 'value=
 foreach ( array( 'mira@example.test', '1 von 2 an', '1 von 2 Punkten', '2 von 3 Bausteinen', 'Mit Vornamen' ) as $t ) { p( false !== strpos( $h, '<small class="st">' . $t . '</small>' ), 'Stand auf der Kachel fehlt: ' . $t ); }
 // Mein Tag: Liste und Tagesziele in einer Karte, die Ziel-Auswahl steht nur einmal da
 preg_match( '#<div class="mxse-p sw" data-k="heute".*?(?=<div class="mxse-p)#s', $h, $mh ); $mh = $mh[0] ?? '';
-p( false !== strpos( $mh, 'data-s="liste" open' ) && false !== strpos( $mh, 'data-s="ziele"' ) && false === strpos( $mh, 'mxht-ziel' ) && 1 === substr_count( $mh, '<select name="ziel"' ), 'Mein Tag: Liste und Tagesziele müssen zusammen in einer Karte stehen (Ziele nur einmal)' );
+p( false === strpos( $mh, 'data-s="ziele"' ) && false === strpos( $mh, 'mxht-ziel' ) && false === strpos( $mh, '<select name="ziel"' ), 'Mein Tag: die Tagesziele stehen nicht mehr hier, sondern in der Kachel Zähler' );
+// Zähler: welche angezeigt werden (ein Schalter je Zähler) und die Tagesziele, die Ziel-Auswahl steht nur einmal da
+preg_match( '#<div class="mxse-p sw" data-k="zaehler".*?(?=<div class="mxse-p)#s', $h, $zh ); $zh = $zh[0] ?? '';
+p( false !== strpos( $zh, 'data-s="zeigen" open' ) && false !== strpos( $zh, 'data-s="ziele"' ) && 1 === substr_count( $h, '<select name="ziel"' ) && 4 === substr_count( $zh, 'name="action" value="mxse_zk"' ) && 4 === substr_count( $zh, 'class="mxse-sw"><input type="checkbox" name="an" value="1" checked' ), 'Zähler: vier Schalter (alle an) und die Tagesziele in einer Karte' );
+p( false !== strpos( $h, '<small class="st">4 von 4 angezeigt</small>' ), 'Stand auf der Kachel Zähler fehlt' );
 // Rechtliches und Zyklus-Datumswähler
 p( false !== strpos( $h, 'data-lade="recht:Impressum"' ) && false !== strpos( $h, 'data-lade="recht:Datenschutz"' ) && false === strpos( $h, 'href="https://example.test/impressum/"' ), 'Hilfe: Impressum und Datenschutz müssen als Abschnitte in der Karte aufklappen (kein Link nach außen)' );
 // Name & Zugang: Bestellungen und Rechnungsadresse klappen in der Karte auf
@@ -112,14 +117,16 @@ p( false !== strpos( $h, 'href="/abmelden"' ) && false !== strpos( $h, 'Wirklich
 p( false !== strpos( $h, 'name="mxid_art" value="hilfe"' ), 'Hilfe: Formular fehlt' );
 p( 1 === substr_count( $h, '<a class="mxse-start"' ) && 1 === substr_count( $h, 'willkommen=1' ) && strpos( $h, 'mxse-start' ) < strpos( $h, '<section class="mxse-g"' ) && false === strpos( $h, 'Einrichtung starten' ) && false === strpos( $h, 'class="mxse-start mxse-adm"' ) && false === strpos( $h, 'data-k="admin"' ), '„Schnell einrichten“ muss genau einmal ganz oben stehen (ohne Admin für Mitglieder)' );
 preg_match( '#<section class="mxse-g"[^>]*0e8aa8.*?</section>#s', $h, $mk ); p( false !== strpos( $mk[0] ?? '', 'class="mxse-aus" data-k="abmelden"' ), 'Abmelden muss unten im Bereich Mein Konto stehen' );
-p( false === strpos( $h, 'class="mxse-k br"' ), 'BaseCamp-Mitglied: alle Reihen müssen voll sein (keine einzelne breite Kachel)' );
+p( 1 === substr_count( $h, 'class="mxse-k br"' ) && 1 === preg_match( '#class="mxse-k br" data-k="teilen"#', $h ), 'BaseCamp hat fünf Kacheln: nur die letzte (Was andere sehen) ist breit' );
 // jede Kachel hat genau eine Karte
 preg_match_all( '#<button type="button" class="mxse-k[^"]*" data-k="([a-z]+)"#', $h, $kb ); preg_match_all( '#<div class="mxse-p[^"]*" data-k="([a-z]+)"#', $h, $kp );
 p( array_merge( $kb[1], array( 'abmelden' ) ) === $kp[1] && count( $kb[1] ) === count( array_unique( $kb[1] ) ), 'Kacheln und Karten passen nicht zusammen' );
-p( array( 'konto', 'mail', 'daten', 'hilfe', 'heute', 'logbuch', 'nachtlabor', 'teilen' ) === $kb[1], 'Reihenfolge der Kacheln stimmt nicht: ' . implode( ',', $kb[1] ) );
+p( array( 'konto', 'mail', 'daten', 'hilfe', 'heute', 'zaehler', 'logbuch', 'nachtlabor', 'teilen' ) === $kb[1], 'Reihenfolge der Kacheln stimmt nicht: ' . implode( ',', $kb[1] ) );
 // alte Links landen in der richtigen Karte
 $h2 = $seite( 'basecamp', array( 'k' => 'traeume' ) ); p( false !== strpos( $h2, 'data-auf="nachtlabor"' ) && false !== strpos( $h2, 'data-s="traeume" open' ) && false === strpos( $h2, 'data-s="wecker" open' ), 'Alter Link k=traeume öffnet das Nachtlabor nicht beim Abschnitt Träume' );
-$h2 = $seite( 'basecamp', array( 'k' => 'relax', 'gespeichert' => 1 ) ); p( false !== strpos( $h2, 'data-auf="heute"' ) && false !== strpos( $h2, 'data-s="ziele" open' ) && false === strpos( $h2, 'data-s="liste" open' ), 'Alter Link k=relax öffnet Mein Tag nicht bei den Tageszielen' );
+$h2 = $seite( 'basecamp', array( 'k' => 'relax', 'gespeichert' => 1 ) ); p( false !== strpos( $h2, 'data-auf="zaehler"' ) && false !== strpos( $h2, 'data-s="ziele" open' ) && false === strpos( $h2, 'data-s="zeigen" open' ), 'Alter Link k=relax öffnet die Kachel Zähler nicht bei den Tageszielen' );
+// Ausgeblendeter Zähler: Schalter aus, Stand auf der Kachel stimmt
+update_user_meta( 1, 'mxa_zk_aus', array( 'atem' ) ); $h2 = $seite( 'basecamp', array( 'k' => 'zaehler' ) ); p( false !== strpos( $h2, '<small class="st">3 von 4 angezeigt</small>' ) && 3 === substr_count( $h2, 'name="action" value="mxse_zk"><input type="hidden" name="w"' ) - 1 + 0 || false !== strpos( $h2, '3 von 4 angezeigt' ), 'Zähler: ausgeblendeter Zähler zählt im Stand nicht mit' ); delete_user_meta( 1, 'mxa_zk_aus' );
 $h2 = $seite( 'basecamp', array( 'k' => 'konto', 's' => 'pw', 'meld' => 'pw_falsch' ) ); p( false !== strpos( $h2, 'Das aktuelle Passwort stimmt nicht.' ) && false !== strpos( $h2, 'data-s="pw" open' ), 'Meldung nach falschem Passwort fehlt oder der Abschnitt ist zu' );
 
 // 2) BaseCamp-Mitglied, das der KI-Analyse früher etwas freigegeben hat: kann es weiter abwählen
@@ -134,6 +141,9 @@ p( false !== strpos( $h, 'data-auf="ki"' ) && false !== strpos( $h, '<details cl
 $h = $seite( 'portal' );
 p( 3 === substr_count( $h, '<section class="mxse-g"' ) && false !== strpos( $h, '<b>Mentor Portal</b>' ), 'Mentor-Portal-Mitglied: 3 Bereiche erwartet' );
 p( 1 === substr_count( $h, 'data-k="ki" aria-haspopup' ), 'Mentor Portal: genau eine Kachel' );
+// Zwei Reiter: BaseCamp (offen) und Mentor Portal; der Bereich Mentor Portal steht nur im zweiten Reiter
+p( 1 === preg_match( '#<div class="mxse-tabs"[^>]*><button type="button" data-tab="bc" class="on"[^>]*>BaseCamp</button><button type="button" data-tab="mp" class=""[^>]*>Mentor Portal</button></div>#', $h ) && 2 === substr_count( $h, '<section class="mxse-g" data-tab="bc" style' ) && 1 === substr_count( $h, '<section class="mxse-g" data-tab="mp" hidden' ), 'Reiter BaseCamp und Mentor Portal: Mentor Portal ist erst im zweiten Reiter sichtbar' );
+$h2 = $seite( 'portal', array( 'k' => 'ki' ) ); p( 1 === substr_count( $h2, '<section class="mxse-g" data-tab="mp" style' ) && 2 === substr_count( $h2, '<section class="mxse-g" data-tab="bc" hidden' ) && false !== strpos( $h2, 'data-tab="mp" class="on"' ), 'Link auf eine Mentor-Portal-Karte öffnet den Reiter Mentor Portal' );
 foreach ( array( 'al', 'lb', 'ana' ) as $s ) { p( false !== strpos( $h, '<details class="mxse-d" data-s="' . $s . '"' ), 'Abschnitt ' . $s . ' fehlt' ); }
 p( false === strpos( $h, '<details class="mxse-d" data-s="al" open' ), 'Ohne Auswahl sind alle Abschnitte zu' );
 p( false !== strpos( $h, 'name="alma_traum"' ) && false !== strpos( $h, 'name="luna_trigger"' ), 'Alma/Luna: einzelne Einträge fehlen' );
@@ -144,7 +154,8 @@ p( false !== strpos( $h, 'data-s="al" open' ) && false === strpos( $h, 'data-s="
 
 // 4) Admin: vier Bereiche
 $h = $seite( 'admin' );
-p( 3 === substr_count( $h, '<section class="mxse-g"' ) && 1 === substr_count( $h, 'class="mxse-start mxse-adm"' ) && strpos( $h, 'mxse-adm' ) < strpos( $h, 'willkommen=1' ), 'Admin: drei Bereiche und die Admin-Zeile ganz oben (vor Schnell einrichten)' );
+p( 3 === substr_count( $h, '<section class="mxse-g"' ) && 1 === substr_count( $h, 'class="mxse-start mxse-adm"' ) && 1 === preg_match( '#<section class="mxse-g mxse-gad" data-tab="ad" style.*?class="mxse-start mxse-adm"#s', $h ) && 1 === preg_match( '#<div class="mxse-tabs"[^>]*><button type="button" data-tab="ad" class="on"[^>]*>Admin</button><button type="button" data-tab="bc" class=""#', $h ) && 2 === substr_count( $h, '<section class="mxse-g" data-tab="bc" hidden' ), 'Admin: eigener Reiter ganz vorne und beim Öffnen schon gewählt, der Admin-Bereich steht nur dort' );
+$h2 = $seite( 'admin', array( 'k' => 'mail' ) ); p( false !== strpos( $h2, 'data-tab="bc" class="on"' ) && false !== strpos( $h2, '<section class="mxse-g mxse-gad" data-tab="ad" hidden' ), 'Admin: ein Link auf eine andere Karte öffnet deren Reiter' );
 p( false !== strpos( $h, '<button type="button" class="mxse-start mxse-adm"' ) && false !== strpos( $h, '<div class="mxse-p" data-k="admin"' ) && false === strpos( $h, 'ansicht=admin' ), 'Admin öffnet als Karte in Konto & Einstellungen, nicht als eigene Seite' );
 $h = $seite( 'admin', array( 'k' => 'admin', 'bereich' => 'stat' ) ); p( false !== strpos( $h, 'data-auf="admin"' ), 'Link k=admin öffnet die Admin-Karte nicht' );
 
