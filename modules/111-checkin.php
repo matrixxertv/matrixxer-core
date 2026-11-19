@@ -354,6 +354,12 @@ function mxci_kachel_zeile( $x ) {
 	$m = array( 'as_start' => 'aspekt', 'nl_a5' => 'intention', 'lb_ernaehrung' => 'ern', 'lb_zyklus' => 'zy', 'lb_tagebuch' => 'tb', 'as_wechsel' => 'jetzt', 'as_trigger' => 'jetzt', 'rl_wechsel' => 'jetzt', 'wb_woche' => 'wo' );
 	return $m[ $sid ] ?? '';
 }
+// „Heute nicht“ im Check-in gilt überall: der passende Punkt der Tagesliste zählt als erledigt (grüner Haken, auch am Planeten im Orbit)
+add_filter( 'mxht_items', function ( $o, $uid ) {
+	if ( ! function_exists( 'mxci_hn' ) ) { return $o; } $hn = mxci_hn( $uid ); if ( ! $hn ) { return $o; }
+	foreach ( $o as $i => $x ) { if ( empty( $x['ok'] ) ) { $k = mxci_kachel_zeile( $x ); if ( 'g_satz' === (string) ( $x['sid'] ?? '' ) ) { $k = 'satz'; } if ( '' !== $k && in_array( $k, $hn, true ) ) { $o[ $i ]['ok'] = true; $o[ $i ]['hn'] = true; } } }
+	return $o;
+}, 99, 2 );
 // Steht dieser Punkt schon im Check-in (oder doppelt in der Liste)? Dann entfällt die Kachel darunter.
 function mxci_deckt( $x, $uid ) {
 	if ( ! mxci_aktiv() ) { return false; }

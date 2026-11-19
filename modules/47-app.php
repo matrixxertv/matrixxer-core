@@ -237,6 +237,11 @@ function mxa_orbit_html( $items, $gear = false, $prog = null, $split = false ) {
 		$a = $n > 0 ? 360 / $n * $i : 0; $i++; $rad = deg2rad( $a );
 		$st = 'left:' . round( 50 + 41 * sin( $rad ), 2 ) . '%;top:' . round( 50 - 41 * cos( $rad ), 2 ) . '%';
 		$ok = ! empty( $v[1]['ok'] ); $bd = $v[1]['b'] ?? '';
+		if ( ! $ok && is_user_logged_in() && function_exists( 'mxht_gruppiert' ) ) { // alle Punkte des Bereichs erledigt oder „Heute nicht“: grüner Haken am Planeten
+			static $mxgr = null; if ( null === $mxgr ) { try { $mxgr = (array) mxht_gruppiert( get_current_user_id() ); } catch ( \Throwable $e ) { $mxgr = array(); } }
+			$gn = array( 'Selbsterkenntnis' => 'Beobachter', 'Matrix & Realität' => 'Beobachter' ); $gk = $gn[ $v[0][1] ] ?? $v[0][1]; $gl = (array) ( $mxgr[ $gk ] ?? array() );
+			if ( $gl ) { $ok = true; foreach ( $gl as $gx ) { if ( empty( $gx['ok'] ) ) { $ok = false; break; } } }
+		}
 		$mo = '';
 		$h .= '<a class="mxo-s ' . $g . ( ! empty( $v[1]['k'] ) ? ' k-' . esc_attr( $v[1]['k'] ) : '' ) . '" style="' . $st . '"' . ' href="' . esc_url( $v[1]['u'] ) . '"' . '><i>' . $v[0][0] . $mo . ( $ok ? '<em class="ok">&#10003;</em>' : ( '' !== $bd ? '<em>' . esc_html( $bd ) . '</em>' : '' ) ) . '</i><span>' . $v[0][1] . ( isset( $cap[ $v[0][1] ] ) ? '<small class="cap">' . str_replace( '|', '<br>', esc_html( $cap[ $v[0][1] ] ) ) . '</small>' : '' ) . '</span></a>';
 	}

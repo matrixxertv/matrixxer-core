@@ -94,6 +94,13 @@ function mxdd_offen_liste( $uid ) {
 	return $c[ $uid ] = is_array( $m ) && ( $m['d'] ?? '' ) === $d && is_array( $m['i'] ?? null ) ? array_values( $m['i'] ) : array();
 }
 function mxdd_ok( $x, $uid ) { return ! empty( $x['ok'] ) && ! in_array( mxdl_id( $x ), mxdd_offen_liste( $uid ), true ); }
+// „Heute nicht“ an einer Kachel: der Punkt bekommt für heute den grünen Haken (wie von Hand abgehakt) und zählt überall als erledigt
+add_action( 'wp_ajax_mxdd_hn', function () {
+	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! function_exists( 'mxht_items' ) || ! function_exists( 'mxht_manuell' ) ) { wp_send_json_error(); }
+	$id = mxdl_id_rein( $_POST['i'] ?? '' ); $x = '' !== $id ? mxdl_finde( $uid, $id ) : null; if ( ! $x || empty( $x['key'] ) ) { wp_send_json_error(); }
+	$l = array_values( array_diff( mxdd_offen_liste( $uid ), array( $id ) ) ); update_user_meta( $uid, 'mxdd_offen', array( 'd' => current_time( 'Y-m-d' ), 'i' => $l ) );
+	mxht_manuell( $uid, (string) $x['key'], true ); wp_send_json_success( array( 'ok' => 1 ) );
+} );
 add_action( 'wp_ajax_mxdd_offen', function () {
 	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! function_exists( 'mxht_items' ) ) { wp_send_json_error(); }
 	$id = mxdl_id_rein( $_POST['i'] ?? '' ); if ( '' === $id ) { wp_send_json_error(); }
@@ -388,6 +395,7 @@ function mxdd_css() {
 .mxdd-g{margin:14px 0 0;border-radius:20px;overflow:hidden;border:2px solid var(--mxc,#7c4dff);background:#f6f4fd}.mxdd-g h5{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:0;padding:13px 16px;background:var(--mxc,#7c4dff);color:#fff}.mxdd-g h5 small{margin-left:auto;font-size:13px;font-weight:700;color:#fff;opacity:.9}.mxdd-g .mxdd-ug{padding:12px}
 .mxdd-ug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:640px){.mxdd-ug{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:960px){.mxdd-ug{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mxdd .mxdd-k .mxdd-hn{position:absolute;top:60px;right:6px;z-index:3;order:9;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.93);color:#3a2a80;font-style:normal;font-size:11.5px;font-weight:800;line-height:1.3;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
 .mxdd .mxdd-k{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;margin:0;padding:0;border:0;overflow:hidden;text-align:left;font-family:inherit;color:#fff;background:#241457;aspect-ratio:1/1.18;border-radius:18px;cursor:pointer;box-shadow:0 2px 8px rgba(36,20,87,.18);-webkit-tap-highlight-color:transparent;text-transform:none;letter-spacing:0}
 .mxdd .mxdd-k span.mxdd-sz{padding:10px 12px;font-size:13.5px;font-weight:700;line-height:1.35;text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;align-items:unset}
 .mxdd .mxdd-k b{order:1;display:flex;align-items:center;height:54px;padding:6px 10px;background:#241457;color:#fff;font-size:14px;font-weight:800;line-height:1.2;overflow:hidden}
@@ -445,7 +453,10 @@ var U=R.getAttribute("data-u"),N=R.getAttribute("data-n"),S=R.getAttribute("data
  a.forEach(function(t){t.classList.remove("jz")});
  var j=a.filter(function(t){return !t.classList.contains("ok")&&!t.classList.contains("dim")})[0],nx=R.querySelector(".mxdd-next"),al=R.querySelector(".mxdd-fertig");
  if(j){j.classList.add("jz");if(nx){nx.hidden=false;nx.setAttribute("data-id",j.getAttribute("data-id"));nx.querySelector("span").textContent=j.getAttribute("data-ti")}if(al)al.hidden=true}else{if(nx)nx.hidden=true;if(al)al.hidden=!(a.length+ze[1]>0&&o+ze[0]>=a.length+ze[1])}}
- function fertig(t,v){if(v&&t.getAttribute("data-offen")==="1"){t.removeAttribute("data-offen");post({action:"mxdd_offen",n:N,i:t.getAttribute("data-id"),v:0},function(){})}t.classList.toggle("ok",!!v);t.setAttribute("data-ok",v?"1":"0");if(v){t.classList.remove("dim");if(t.getAttribute("data-art")==="haken")t.setAttribute("data-man","1")}sub(t,v?"✓ erledigt":(t.getAttribute("data-sub0")||""));zaehl()}
+ function hnBau(){[].forEach.call(document.querySelectorAll(".mxdd .mxdd-k"),function(t){var h=t.querySelector(".mxdd-hn");if(t.classList.contains("ok")){if(h)t.removeChild(h);return}if(h||!t.getAttribute("data-id"))return;h=document.createElement("i");h.className="mxdd-hn";h.setAttribute("role","button");h.setAttribute("aria-label","Heute nicht");h.textContent="Heute nicht";t.appendChild(h)})}
+ document.addEventListener("click",function(e){var h=e.target.closest?e.target.closest(".mxdd-hn"):null;if(!h)return;e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();var t=h.closest(".mxdd-k");if(!t||h.getAttribute("data-w"))return;h.setAttribute("data-w","1");post({action:"mxdd_hn",n:N,i:t.getAttribute("data-id")},function(d){h.removeAttribute("data-w");if(d){fertig(t,1)}})},true);
+ setTimeout(hnBau,0);document.addEventListener("click",function(){setTimeout(hnBau,450)});
+ function fertig(t,v){if(v&&t.getAttribute("data-offen")==="1"){t.removeAttribute("data-offen");post({action:"mxdd_offen",n:N,i:t.getAttribute("data-id"),v:0},function(){})}t.classList.toggle("ok",!!v);t.setAttribute("data-ok",v?"1":"0");if(v){t.classList.remove("dim");if(t.getAttribute("data-art")==="haken")t.setAttribute("data-man","1")}sub(t,v?"✓ erledigt":(t.getAttribute("data-sub0")||""));zaehl();hnBau()}
  function los(t,f){busy=1;t.classList.add("wait");f(function(){busy=0;t.classList.remove("wait")})}
  function toggle(t){var v=t.classList.contains("ok")?0:1;los(t,function(end){post({action:"mxdd_tk",n:N,i:t.getAttribute("data-id"),v:v},function(d){end();if(d)fertig(t,d.ok)})})}
  function plusPr(t,cb){los(t,function(end){post({action:"mxdd_plus",n:N,i:t.getAttribute("data-id")},function(d){end();if(!d){if(cb)cb(null);return}var b=t.querySelector("b");if(b&&d.t)b.textContent=d.t;if(d.t){t.setAttribute("data-ti",d.t);t.title=d.t}t.setAttribute("data-n",d.n);t.setAttribute("data-sub0","+1 · "+d.n+" von "+d.zg);if(d.ok){fertig(t,1)}else{sub(t,t.getAttribute("data-sub0"));zaehl()}if(cb)cb({n:d.n,g:d.zg,ok:d.ok})})})}
