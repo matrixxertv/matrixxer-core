@@ -172,11 +172,12 @@ add_action( 'admin_post_mxcb_fq_aktion', function () {
 // Gestaltung der Seite „Frage an FLUX“ (einmal je Seite ausgegeben)
 function mxcb_fq_css() {
 	$c = <<<'CSS'
-.mxfq{max-width:820px}
+.mxfq{max-width:none;width:100%}
 .mxfq *{box-sizing:border-box}
 .mxfq .mxfq-kopf{background:linear-gradient(135deg,#2a1670,#5b34d1);color:#fff;border-radius:22px;padding:22px 24px;margin:0 0 18px}
 .mxfq .mxfq-kopf h3{margin:0 0 14px;color:#fff;font-size:1.5rem}
 .mxfq .mxfq-kopf p{margin:14px 0 0;color:#e9e3ff;line-height:1.5}
+.mxfq .mxfq-kopf p.mxfq-nicht{margin:10px 0 0;color:#fff;font-size:1.2rem;font-weight:800;line-height:1.35}
 .mxfq .mxfq-kach{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .mxfq .mxfq-kach>div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
 .mxfq .mxfq-kach span{font-size:1.4rem;line-height:1}
@@ -245,7 +246,7 @@ function mxcb_fq_html( $uid ) {
 	$m = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
 	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxfq-sec ' . esc_attr( $cls ) . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
 	$h = '<div class="mxfq">' . mxcb_fq_css();
-	$h .= '<div class="mxfq-kopf"><h3>🔮 Frage an FLUX</h3><div class="mxfq-kach"><div><span>📅</span><b>Jede Woche eine Frage</b></div><div><span>🆓</span><b>Kostenlos</b></div><div><span>✅</span><b>Am besten Ja oder Nein</b></div></div><p>Allgemeine Fragen zu Themen wie Astralreisen, Matrix, Bewusstsein oder Träumen. Persönliche Fragen beantwortet FLUX nicht.</p></div>';
+	$h .= '<div class="mxfq-kopf"><h3>🔮 Frage an FLUX</h3><div class="mxfq-kach"><div><span>📅</span><b>Jede Woche eine Frage</b></div><div><span>🆓</span><b>Kostenlos</b></div><div><span>✅</span><b>Am besten Ja oder Nein</b></div></div><p>Allgemeine Fragen zu Themen wie Astralreisen, Matrix, Bewusstsein oder Träumen.</p><p class="mxfq-nicht">Persönliche Fragen beantwortet FLUX nicht.</p></div>';
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'gesendet', 'weg', 'pub', 'priv' ), true ) ? 'ok' : 'fehl' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
 	$vor = ''; if ( 'persoenlich' === $m ) { $vor = (string) get_transient( 'mxcb_fq_txt_' . $uid ); } delete_transient( 'mxcb_fq_txt_' . $uid );
 	$eig = mxcb_fq_eigene( $uid ); $wk = mxcb_fq_woche(); $diese = null;
