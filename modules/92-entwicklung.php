@@ -498,7 +498,7 @@ function mxen_satz_heute( $off = 0 ) {
 	return mb_substr( $l[ ( $n + max( 0, (int) $off ) ) % count( $l ) ], 0, 600 );
 }
 // Der Satz wird 10x am Tag gesagt (Zähler mxen_satz_z), beim 10. Mal gilt er als abgehakt (mxen_satz_ok)
-function mxen_satz_ziel() { return 10; }
+function mxen_satz_ziel() { $z = (int) get_user_meta( get_current_user_id(), 'mxen_satz_ziel', true ); return $z >= 1 && $z <= 99 ? $z : 10; } // seit 1.497.0 wählbar (vorher fest 10)
 function mxen_satz_n() { $z = get_user_meta( get_current_user_id(), 'mxen_satz_z', true ); return is_array( $z ) && ( $z['d'] ?? '' ) === current_time( 'Y-m-d' ) ? (int) ( $z['n'] ?? 0 ) : 0; }
 function mxen_satz_plus() {
 	$n = min( mxen_satz_ziel(), mxen_satz_n() + 1 ); $u = get_current_user_id();

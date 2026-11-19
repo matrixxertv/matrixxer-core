@@ -107,7 +107,7 @@ function mxht_items_roh( $uid ) {
 				$al = mxtb_pr_auto_alle();
 				foreach ( mxtb_pr_auto_werte( $st, $heute ) as $sl => $w ) {
 					$skip = array_merge( $skip, $al[ $sl ][2] );
-					if ( 'reality' === $sl ) { continue; } // steht schon im Tagesritual (Reality Check gemacht)
+					if ( 'reality' === $sl || ! mxz_c( $sl ) || 'eigen' === $sl ) { continue; } // Reality Check steht schon im Tagesritual; Zähler mit eigenem Speicher haben ihren eigenen Punkt
 					$rxda[ $sl ] = 1;
 					$o[] = array( 'g' => 'Daily', 'gz' => in_array( $sl, array( 'atem', 'meditation' ), true ) ? 'Relax' : 'Zähler', 'sid' => 'dy_' . substr( md5( $w['name'] ), 0, 6 ), 'sl' => $w['name'], 't' => $w['name'] . ( $w['g'] > 0 ? ' (' . (int) $w['n'] . ' von ' . (int) $w['g'] . ( $w['min'] ? ' Min.' : '' ) . ')' : '' ), 'ok' => $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0, 'u' => function_exists( 'mxco_url' ) && mxz_c( $sl ) ? mxco_url( array( 'ansicht' => 'zaehler', 'z' => $sl ) ) : $u, 'k' => '', 'z' => $sl, 'zn' => (int) $w['n'], 'zg' => (int) $w['g'] ) + ( in_array( $sl, array( 'atem', 'meditation' ), true ) ? array( 'auto' => 1, 'av' => ( $w['g'] > 0 ? (int) $w['n'] . ' von ' . (int) $w['g'] : (string) (int) $w['n'] ) . ( $w['min'] ? ' Min.' : ( $w['g'] > 0 ? '' : '×' ) ) ) : array() );
 				}
@@ -418,7 +418,9 @@ add_action( 'admin_post_mxht_einst', function () {
 	if ( ! is_user_logged_in() ) { wp_die( 'Bitte melde dich an.' ); } check_admin_referer( 'mxht_einst' ); $uid = get_current_user_id();
 	$an = isset( $_POST['an'] ) && is_array( $_POST['an'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['an'] ) ) : array();
 	$s = array(); $g = array(); $d = array();
-	foreach ( mxht_items_roh( $uid ) as $x ) { $sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid ) { continue; } $s[ $sid ] = in_array( $sid, $an, true ) ? 1 : 0; $g[ $sid ] = (string) $x['g']; $d[ $sid ] = empty( $x['aus'] ) ? 1 : 0; }
+	// Punkte, die nicht in diesem Formular stehen (die Zähler: sie werden in Konto & Einstellungen, Zähler, Mein Tag geschaltet), behalten ihre Wahl
+	$ohne = isset( $_POST['ohne'] ) && is_array( $_POST['ohne'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['ohne'] ) ) : array(); $vor = mxht_wahl( $uid );
+	foreach ( mxht_items_roh( $uid ) as $x ) { $sid = (string) ( $x['sid'] ?? '' ); if ( '' === $sid ) { continue; } $g[ $sid ] = (string) $x['g']; $d[ $sid ] = empty( $x['aus'] ) ? 1 : 0; $s[ $sid ] = in_array( $sid, $ohne, true ) ? ( isset( $vor[ $sid ] ) ? (int) $vor[ $sid ] : $d[ $sid ] ) : ( in_array( $sid, $an, true ) ? 1 : 0 ); }
 	if ( function_exists( 'mxz_c' ) && function_exists( 'mxz_ziel_wahl' ) ) { foreach ( array( 'atem', 'meditation', 'reality', 'bewusst', 'dankbarkeit' ) as $zs ) { $cz = mxz_c( $zs ); if ( $cz && isset( $_POST[ 'ziel_' . $zs ] ) ) { $zm = (int) $_POST[ 'ziel_' . $zs ]; if ( in_array( $zm, mxz_ziel_wahl( $cz ), true ) ) { update_user_meta( $uid, 'mxz_ziel_' . $zs, $zm ); } } } }
 	$alt = get_user_meta( $uid, 'mxht_sel', true ); // Punkte, die heute nicht in der Liste sind, behalten ihre Wahl
 	if ( is_array( $alt ) ) { foreach ( (array) ( $alt['s'] ?? array() ) as $k => $v ) { if ( ! isset( $s[ $k ] ) ) { $s[ $k ] = (int) $v; $g[ $k ] = (string) ( $alt['g'][ $k ] ?? '' ); $d[ $k ] = (int) ( $alt['d'][ $k ] ?? 1 ); } } }

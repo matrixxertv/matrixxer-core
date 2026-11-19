@@ -135,7 +135,7 @@ function mxmr_stand( $uid ) {
 	return $o;
 }
 // Intention wiederholen: Zählstand je Tag, Ziel 10
-function mxmr_iw_ziel() { return 10; }
+function mxmr_iw_ziel() { $z = (int) get_user_meta( get_current_user_id(), 'mxmr_iw_ziel', true ); return $z >= 1 && $z <= 99 ? $z : 10; } // seit 1.497.0 in Konto & Einstellungen, Zähler, Tagesziele wählbar (vorher fest 10)
 function mxmr_iw_alle( $uid ) { $m = get_user_meta( $uid, 'mxmr_iw', true ); return is_array( $m ) ? $m : array(); }
 function mxmr_iw_heute( $uid ) { return max( 0, (int) ( mxmr_iw_alle( $uid )[ mxmr_tag() ] ?? 0 ) ); }
 function mxmr_iw_plus( $uid ) {

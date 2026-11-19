@@ -1330,9 +1330,16 @@ function mxtb_sp_text( $z ) {
 }
 // Praxis-Eintraege, deren Zahl automatisch aus dem jeweiligen Bereich (Zaehler) kommt
 function mxtb_pr_auto_alle() {
-	return array( 'meditation' => array( '🧘', 'Meditieren', array( 'meditieren', 'meditation' ) ), 'atem' => array( '🌬', 'Atmen', array( 'atmen',
+	$o = array( 'meditation' => array( '🧘', 'Meditieren', array( 'meditieren', 'meditation' ) ), 'atem' => array( '🌬', 'Atmen', array( 'atmen',
 		'atemübung', 'atemübungen' ) ), 'reality' => array( '👁', 'Reality Check', array( 'reality check', 'reality checks' ) ), 'bewusst' => array( '🌟',
 		'Bewusst werden', array( 'bewusst werden', 'bewusst geworden' ) ), 'dankbarkeit' => array( '🙏', 'Dankbarkeit', array( 'dankbarkeit' ) ) );
+	// Seit 1.497.0 lassen sich alle Zähler der Zähler-Karte wählen: der eigene Zähler (wenn er nicht selbst eine tägliche Praxis ist),
+	// Intention für die Nacht, tragender Satz, Aspektwechsel und Reality Switch
+	if ( function_exists( 'mxz_eigen_c' ) ) { $e = mxz_eigen_c( get_current_user_id() ); if ( $e && empty( $e['pr'] ) ) { $o['eigen'] = array( (string) $e['icon'], (string) $e['titel'], array( mb_strtolower( (string) $e['titel'] ) ) ); } }
+	if ( function_exists( 'mxmr_iw_alle' ) ) { $o['x_int'] = array( '🎯', 'Intention für die Nacht', array() ); }
+	if ( function_exists( 'mxen_satz_ziel' ) ) { $o['x_satz'] = array( '🌟', 'Tragender Satz', array() ); }
+	if ( function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_zaehlen' ) ) { $o['bo_a'] = array( '🎭', 'Aspektwechsel', array() ); $o['bo_s'] = array( '🔀', 'Reality Switch', array() ); }
+	return $o;
 }
 function mxtb_pr_auto( $s ) {
 	$a = isset( $s['auto'] ) && is_array( $s['auto'] ) ? $s['auto'] : array( 'meditation', 'atem' );
@@ -1341,6 +1348,14 @@ function mxtb_pr_auto( $s ) {
 function mxtb_pr_auto_werte( $s, $d ) {
 	$o = array(); if ( ! function_exists( 'mxz_c' ) || ! function_exists( 'mxz_summen' ) ) { return $o; } $uid = get_current_user_id();
 	foreach ( mxtb_pr_auto( $s ) as $sl ) {
+		if ( in_array( $sl, array( 'x_int', 'x_satz', 'bo_a', 'bo_s' ), true ) ) { // Zähler mit eigenem Speicher
+			$a = mxtb_pr_auto_alle()[ $sl ]; $n = 0; $g = 1;
+			if ( 'x_int' === $sl ) { $m = mxmr_iw_alle( $uid ); $n = (int) ( $m[ $d ] ?? 0 ); $g = function_exists( 'mxmr_iw_ziel' ) ? (int) mxmr_iw_ziel() : 10; }
+			elseif ( 'x_satz' === $sl ) { $m = get_user_meta( $uid, 'mxen_satz_v', true ); $n = is_array( $m ) ? (int) ( $m[ $d ] ?? 0 ) : 0; $g = (int) mxen_satz_ziel(); }
+			else { $z = (array) mxbo_zaehlen( mxbo_alle( $uid ), $d, $d ); $n = 'bo_a' === $sl ? (int) ( $z['a'] ?? 0 ) : (int) ( $z['rs'] ?? ( (int) ( $z['b'] ?? 0 ) + (int) ( $z['r'] ?? 0 ) + (int) ( $z['s'] ?? 0 ) + (int) ( $z['t'] ?? 0 ) ) ); $g = function_exists( 'mxbo_ziel' ) ? max( 1, (int) mxbo_ziel( 'bo_a' === $sl ? 'a' : 's', $uid ) ) : 1; }
+			$o[ $sl ] = array( 'name' => $a[1], 'icon' => $a[0], 'n' => $n, 'g' => $g, 'min' => false );
+			continue;
+		}
 		$c = mxz_c( $sl );
 		if ( ! $c ) {
 			continue;
@@ -1819,8 +1834,28 @@ add_action( 'admin_post_mxtb_del', function () {
 	}
 	mxtb_eintraege_save( $e ); mxtb_back( array( 'v' => 'verlauf', 'tm' => 'weg' ) );
 } );
+// Eigene Einträge der täglichen Praxis speichern (umbenennen, Ziel, löschen, neu); gibt die geänderten Einstellungen zurück
+function mxtb_praxis_speichern( $s, $bs, $alt_pr ) {
+	$neu = array(); $ren = array(); $prn = (array) ( $_POST['prn'] ?? array() ); $prd = (array) ( $_POST['prd'] ?? array() ); $pg = (array) ( $_POST['prg'] ?? array() );
+	foreach ( $alt_pr as $nm ) {
+		$k = mxtb_pr_key( $nm ); if ( ! empty( $prd[ $k ] ) ) { continue; }
+		$n2 = mb_substr( trim( sanitize_text_field( wp_unslash( $prn[ $k ] ?? $nm ) ) ), 0, 40 ); if ( '' === $n2 ) { $n2 = $nm; }
+		if ( ! in_array( $n2, $neu, true ) ) { $neu[] = $n2; $ren[ $nm ] = $n2; }
+	}
+	foreach ( mxtb_liste_aus_text( wp_unslash( $_POST['prneu'] ?? '' ), 10 ) as $a ) { if ( ! in_array( $a, $neu, true ) ) { $neu[] = $a; } }
+	if ( ! isset( $s['l'] ) || ! is_array( $s['l'] ) ) { $s['l'] = array(); }
+	$s['l']['pr_tun'] = array_slice( $neu, 0, 60 ); $prx = array();
+	foreach ( $ren as $alt => $nw ) { $g = (int) ( $pg[ mxtb_pr_key( $alt ) ] ?? 0 ); if ( $g >= 2 && $g <= 99 ) { $prx[ $nw ] = $g; } }
+	$s['prx'] = $prx;
+	return $s;
+}
 add_action( 'admin_post_mxtb_einst', function () {
 	mxtb_post_ok(); $s = mxtb_set(); $bs = mxtb_bausteine(); $an = array();
+	// Aus Konto & Einstellungen, Kachel Zähler: nur die eigenen Einträge, alles andere (Bausteine, Zyklus …) bleibt unberührt
+	if ( ! empty( $_POST['nur_praxis'] ) ) {
+		$s = mxtb_praxis_speichern( $s, $bs, mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ) ); mxtb_set_save( $s );
+		wp_safe_redirect( function_exists( 'mxse_url' ) ? mxse_url( array( 'k' => 'zaehler', 's' => 'logbuch', 'gespeichert' => 1 ) ) : mxtb_url() ); exit;
+	}
 	$gew = array_map( 'sanitize_key', (array) ( $_POST['an'] ?? array() ) );
 	foreach ( array_keys( $bs ) as $bid ) { if ( in_array( $bid, $gew, true ) ) { $an[] = $bid; } }
 	$alt_pr = mxtb_liste( 'pr_tun', $bs['praxis'][3]['pr_tun'][2], $s ); $s['an'] = $an; $l = isset( $s['l'] ) && is_array( $s['l'] ) ? $s['l'] : array();
@@ -1832,18 +1867,7 @@ add_action( 'admin_post_mxtb_einst', function () {
 		}
 	}
 	$s['l'] = $l;
-	if ( isset( $_POST['pr_set'] ) ) {
-		$neu = array(); $ren = array(); $prn = (array) ( $_POST['prn'] ?? array() ); $prd = (array) ( $_POST['prd'] ?? array() ); $pg = (array) ( $_POST['prg'] ?? array() );
-		foreach ( $alt_pr as $nm ) {
-			$k = mxtb_pr_key( $nm ); if ( ! empty( $prd[ $k ] ) ) { continue; }
-			$n2 = mb_substr( trim( sanitize_text_field( wp_unslash( $prn[ $k ] ?? $nm ) ) ), 0, 40 ); if ( '' === $n2 ) { $n2 = $nm; }
-			if ( ! in_array( $n2, $neu, true ) ) { $neu[] = $n2; $ren[ $nm ] = $n2; }
-		}
-		foreach ( mxtb_liste_aus_text( wp_unslash( $_POST['prneu'] ?? '' ), 10 ) as $a ) { if ( ! in_array( $a, $neu, true ) ) { $neu[] = $a; } }
-		$s['l']['pr_tun'] = array_slice( $neu, 0, 60 ); $prx = array();
-		foreach ( $ren as $alt => $nw ) { $g = (int) ( $pg[ mxtb_pr_key( $alt ) ] ?? 0 ); if ( $g >= 2 && $g <= 99 ) { $prx[ $nw ] = $g; } }
-		$s['prx'] = $prx;
-	}
+	if ( isset( $_POST['pr_set'] ) ) { $s = mxtb_praxis_speichern( $s, $bs, $alt_pr ); }
 	if ( isset( $_POST['auto_set'] ) ) {
 		$s['auto'] = array_values( array_intersect( array_keys( mxtb_pr_auto_alle() ), array_map( 'sanitize_key', (array) ( $_POST['auto'] ?? array() ) ) ) );
 	}
@@ -1953,7 +1977,7 @@ function mxtb_einstellungen() {
 	}
 	$kach = array( array( 'k' => 'bausteine', 'i' => '🧩', 't' => 'Bausteine', 's' => 'Was in deinem Eintrag erscheint', 'h' => $i
 		. '</div>' ) ); // Logbuch-Einstellungen als Kacheln
-	if ( in_array( 'praxis', $s['an'], true ) ) {
+	if ( in_array( 'praxis', $s['an'], true ) && empty( $GLOBALS['mxtb_einst_zurueck'] ) ) { // in Konto & Einstellungen steht das in der Kachel „Zähler“
 		$i = '<input type="hidden" name="auto_set" value="1"><p class="mxk-small"><b>Aus den Zählern</b> (automatisch abgehakt)</p><div class="mxtb-chk">';
 		foreach ( mxtb_pr_auto_alle() as $sl => $a ) {
 			$i .= '<label class="mxtb-pk"><input type="checkbox" name="auto[]" value="' . esc_attr( $sl ) . '"' . ( in_array( $sl, mxtb_pr_auto( $s ),

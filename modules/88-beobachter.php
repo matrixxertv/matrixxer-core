@@ -1228,12 +1228,14 @@ function mxbo_html() {
 // ---------------------------------------------------------------------------
 // Übersicht: vier Zähler zum Antippen (+1), ersetzt dort die Tageskarte
 // ---------------------------------------------------------------------------
+// Tagesziel für Aspektwechsel (a) und Reality Switch (s): 0 = kein Ziel. Einstellbar in Konto & Einstellungen, Zähler, Tagesziele.
+function mxbo_ziel( $k, $uid = 0 ) { $z = (int) get_user_meta( $uid ?: get_current_user_id(), 'mxbo_ziel_' . ( 'a' === $k ? 'a' : 's' ), true ); return $z >= 1 && $z <= 99 ? $z : 0; }
 function mxbo_uebersicht_html( $uid, $form = 'reihe' ) {
 	if ( ! $uid ) { return ''; }
 	static $fertig = false; $z = mxbo_zaehlen( mxbo_alle( $uid ), mxbo_tag( time() ), mxbo_tag( time() ) ); $arten = mxbo_arten();
 	$kurz = array( 'a' => 'Aspekt&shy;wechsel', 's' => 'Reality Switch' );
 	$h = '<div class="mxbo-st' . ( 'spalte' === $form ? ' mxbo-sp1' : '' ) . '">';
-	foreach ( $kurz as $k => $nm ) { $a = $arten[ $k ]; $zk = 's' === $k ? 'rs' : $k; $h .= '<div class="mxbo-mt" role="button" tabindex="0" data-k="' . esc_attr( $k ) . '" data-z="' . esc_attr( $zk ) . '" aria-label="' . esc_attr( $a[1] . ' +1' ) . '"><span class="mi">' . $a[0] . '</span><span class="mz">' . (int) $z[ $zk ] . '</span><span class="mn">' . $nm . '</span><span class="pl" aria-hidden="true">+</span></div>'; }
+	foreach ( $kurz as $k => $nm ) { $a = $arten[ $k ]; $zk = 's' === $k ? 'rs' : $k; $h .= '<div class="mxbo-mt" role="button" tabindex="0" data-k="' . esc_attr( $k ) . '" data-z="' . esc_attr( $zk ) . '" aria-label="' . esc_attr( $a[1] . ' +1' ) . '"><span class="mi">' . $a[0] . '</span><span class="mz">' . (int) $z[ $zk ] . '</span><span class="mn">' . $nm . ( mxbo_ziel( $k, $uid ) ? ' · Ziel ' . mxbo_ziel( $k, $uid ) : '' ) . '</span><span class="pl" aria-hidden="true">+</span></div>'; }
 	// Ruhepol steht jetzt unten in der Reihe der Kreise // Ruhepol: nimmt die zwei frei gewordenen Plätze ein
 	$h .= '</div>';
 	if ( $fertig ) { return $h; } $fertig = true;

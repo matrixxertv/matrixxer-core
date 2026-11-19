@@ -859,11 +859,11 @@ function mxfn_zaehler_daten( $uid ) {
 	// Intention für die Nacht (Wiederholungen, user_meta mxmr_iw) mit der Einschlaf-Intention (Abende, an denen sie gesetzt wurde) als ein Zähler
 	$iw = get_user_meta( $uid, 'mxmr_iw', true ); $iw = is_array( $iw ) ? $iw : array(); $ges = array();
 	if ( function_exists( 'mxz_summen' ) && function_exists( 'mxz_t' ) ) { foreach ( (array) mxz_summen( $uid, 'einschlafen', 'a', $v30 ) as $d => $n ) { if ( (int) $n > 0 ) { $ges[ (string) $d ] = 1; } } }
-	if ( array_sum( array_map( 'intval', $iw ) ) > 0 || $ges ) { $o['x_int'] = array( 'slug' => 'x_int', 'icon' => '🎯', 'titel' => 'Intention für die Nacht', 'ziel' => function_exists( 'mxmr_iw_ziel' ) ? (int) mxmr_iw_ziel() : 10, 'min' => false, 'fix' => true, 'tage' => $fenster( $iw ), 'gesamt' => array_sum( array_map( 'intval', $iw ) ), 'best' => $best( $iw ), 'std' => null, 'b30' => null, 'label2' => '', 'gesetzt' => count( $ges ) ); }
+	if ( array_sum( array_map( 'intval', $iw ) ) > 0 || $ges ) { $o['x_int'] = array( 'slug' => 'x_int', 'icon' => '🎯', 'titel' => 'Intention für die Nacht', 'ziel' => function_exists( 'mxmr_iw_ziel' ) ? (int) mxmr_iw_ziel() : 10, 'min' => false, 'fix' => false, 'tage' => $fenster( $iw ), 'gesamt' => array_sum( array_map( 'intval', $iw ) ), 'best' => $best( $iw ), 'std' => null, 'b30' => null, 'label2' => '', 'gesetzt' => count( $ges ) ); }
 	// Tragender Satz (user_meta mxen_satz_v, Tag => Anzahl)
 	$sv = get_user_meta( $uid, 'mxen_satz_v', true ); $sv = is_array( $sv ) ? $sv : array();
 	$sz = get_user_meta( $uid, 'mxen_satz_z', true ); if ( is_array( $sz ) && ! empty( $sz['d'] ) && (int) ( $sz['n'] ?? 0 ) > (int) ( $sv[ $sz['d'] ] ?? 0 ) ) { $sv[ (string) $sz['d'] ] = (int) $sz['n']; } // der letzte gezählte Tag vor 1.494.0 zählt mit
-	if ( array_sum( array_map( 'intval', $sv ) ) > 0 ) { $o['x_satz'] = array( 'slug' => 'x_satz', 'icon' => '🌟', 'titel' => 'Tragender Satz', 'ziel' => function_exists( 'mxen_satz_ziel' ) ? (int) mxen_satz_ziel() : 10, 'min' => false, 'fix' => true, 'tage' => $fenster( $sv ), 'gesamt' => array_sum( array_map( 'intval', $sv ) ), 'best' => $best( $sv ), 'std' => null, 'b30' => null, 'label2' => '', 'gesetzt' => null ); }
+	if ( array_sum( array_map( 'intval', $sv ) ) > 0 ) { $o['x_satz'] = array( 'slug' => 'x_satz', 'icon' => '🌟', 'titel' => 'Tragender Satz', 'ziel' => function_exists( 'mxen_satz_ziel' ) ? (int) mxen_satz_ziel() : 10, 'min' => false, 'fix' => false, 'tage' => $fenster( $sv ), 'gesamt' => array_sum( array_map( 'intval', $sv ) ), 'best' => $best( $sv ), 'std' => null, 'b30' => null, 'label2' => '', 'gesetzt' => null ); }
 	return $cc[ $uid ] = $o;
 }
 // Tage, an denen das Tagesziel erreicht wurde (ohne Ziel: Tage, an denen gezählt wurde), in einem Zeitraum
@@ -909,7 +909,7 @@ function mxfn_k_zaehler( $uid ) {
 		if ( array_sum( $wt ) >= 14 ) { $sa = array(); foreach ( $wt as $k => $n ) { $sa[] = array( $wn[ $k ], (int) round( $n / 8 ) ); } $ws = mxfn_saeulen( $sa ); if ( '' !== $ws ) { $d .= mxfn_s( 'An welchen Wochentagen', $ws, 'Schnitt je Wochentag aus den letzten 8 Wochen.' ); } }
 		// Passt das Tagesziel?
 		if ( $z['ziel'] > 0 && $z['t1'] >= 10 ) {
-			$wo = $z['fix'] ? '' : ' Du änderst es in Konto & Settings unter „Mein Tag“.';
+			$wo = $z['fix'] ? '' : ' Du änderst es in Konto & Settings unter „Zähler“.';
 			if ( $z['ok1'] >= 27 ) { $d .= '<p class="mxfn-tipp">💡 Du erreichst dein Tagesziel fast jeden Tag.' . ( $z['fix'] ? '' : ' Vielleicht passt jetzt ein höheres Ziel.' . esc_html( $wo ) ) . '</p>'; }
 			elseif ( 0 === $z['ok1'] ) { $d .= '<p class="mxfn-tipp">💡 Du zählst regelmäßig, erreichst das Tagesziel von ' . (int) $z['ziel'] . ' aber nie.' . ( $z['fix'] ? '' : ' Ein kleineres Ziel motiviert mehr.' . esc_html( $wo ) ) . '</p>'; }
 		}

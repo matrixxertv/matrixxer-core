@@ -28,7 +28,9 @@ const html = fs.readFileSync(datei, 'utf8');
     // Zähler: Schalter speichert sofort und zieht den Stand mit, Tagesziel speichert ohne Neuladen
     await p.click('button.mxse-k[data-k="zaehler"]'); posts.length = 0; await p.click('.mxse-p[data-k="zaehler"] .mxse-sw input >> nth=0'); await p.waitForTimeout(700);
     p_(posts.length === 1 && /von \d+ angezeigt/.test(await p.textContent('button.mxse-k[data-k="zaehler"] small.st')), n + ': Zähler-Schalter speichert nicht sofort oder der Stand fehlt');
-    await p.click('.mxse-p[data-k="zaehler"] details[data-s="ziele"] summary'); posts.length = 0; const nv = nav; await p.selectOption('.mxse-p[data-k="zaehler"] .mxfz-zf select', '10'); await p.waitForTimeout(400);
+    await p.click('.mxse-p[data-k="zaehler"] .mxse-zt button[data-zt="tag"]'); p_('tag' === await p.evaluate(() => [...document.querySelectorAll('.mxse-p[data-k="zaehler"] .mxse-zp')].filter(x => !x.hidden).map(x => x.getAttribute('data-zt')).join(',')), n + ': der Reiter Mein Tag in der Kachel Zähler zeigt nicht nur seinen Inhalt');
+    posts.length = 0; await p.click('.mxse-p[data-k="zaehler"] .mxse-zp[data-zt="tag"] .mxse-sw input >> nth=0'); await p.waitForTimeout(700); p_(posts.length === 1 && /mxse_zk_tag/.test(posts[0]), n + ': der Schalter im Reiter Mein Tag speichert nicht sofort');
+    await p.click('.mxse-p[data-k="zaehler"] .mxse-zt button[data-zt="ziele"]'); posts.length = 0; const nv = nav; await p.selectOption('.mxse-p[data-k="zaehler"] .mxfz-zf select', '10'); await p.waitForTimeout(400);
     p_(posts.length === 1 && nav === nv, n + ': Tagesziel muss ohne Neuladen speichern');
     if (!breit) await p.click('.mxse-x');
     // Reiter: Mentor Portal zeigt nur den Bereich Mentor Portal, BaseCamp wieder alles andere
