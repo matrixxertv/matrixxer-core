@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-19' => array(
+			array( 'neu', '<b>Mein Tag bisher zeigt alles</b>: Im Logbuch stehen jetzt auch Mahlzeiten, Sport, Meditation, Atemübung, Zähler, dein 52-Wochen-Journal, Ruhepol und deine Beiträge aus Talk &amp; Austausch.' ),
 			array( 'neu', '<b>Das neue Nachtlabor für alle</b>: Fokus wählen, Traum eintragen, Stufen, Technik, Wecker und Zeichen stehen jetzt jedem offen. Träume und Intentionen kannst du eintragen, auch wenn du das 52-Wochen-Programm noch nicht gestartet hast.' ),
 			array( 'neu', '<b>Mein Tag ohne Doppeltes</b>: Was im Check-in steht, steht darunter nicht noch einmal als Kachel. Oben siehst du eine Zahl für alles, dieselbe wie in der Sonne auf der Startseite. „Schnell einrichten“ fragt jetzt alle Punkte ab, und was du abwählst, verschwindet aus deiner Liste.' ),
 		),

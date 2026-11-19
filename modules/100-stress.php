@@ -1012,7 +1012,7 @@ function mxst_ziel_ki( $f ) {
 // ---------------------------------------------------------------------------
 // Dauer der Atemübungen in Minuten (Schätzung) für das Zeitbudget
 function mxst_atem_min() {
-	return array( 's46' => 4, 's483' => 5, 'box' => 5, 'herz' => 5, 'summen' => 2, 'e478' => 3, 'wechsel' => 3, 'zwerch' => 3, 'aktiv' => 3, 'bolt' => 2, 's48' => 6, 'stufen' => 9, 'stufen2' => 13, 'stufen3' => 20, 'co2' => 15, 'resi' => 11, 'sofort' => 1 );
+	return array( 's46' => 4, 's483' => 5, 'box' => 5, 'herz' => 5, 'summen' => 2, 'e478' => 3, 'wechsel' => 3, 'zwerch' => 3, 'aktiv' => 3, 'bolt' => 2, 's48' => 6, 'stufen' => 9, 'stufen2' => 12, 'stufen3' => 20, 'co2' => 15, 'resi' => 11, 'sofort' => 1 );
 }
 
 function mxst_atem_tag_min( $slots ) {

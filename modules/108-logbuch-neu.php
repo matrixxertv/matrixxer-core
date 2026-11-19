@@ -187,7 +187,50 @@ function mxln_zeitstrahl( $uid, $tag, $x, $g ) {
 		}
 	}
 	foreach ( mxln_lichtblicke( $uid, array(), 40 ) as $l ) { if ( $l['d'] === $tag ) { $o[] = array( 'k' => $l['z'], 'z' => $l['z'], 'ic' => '🌟', 't' => 'Lichtblick', 's' => mxln_kurz( $l['t'], 90 ), 'u' => '', 'id' => '' ); } }
+	try { $o = array_merge( $o, mxln_zeitstrahl_mehr( $uid, $tag, $x ) ); } catch ( \Throwable $e ) { } // die übrigen Bereiche von BaseCamp
 	usort( $o, function ( $a, $b ) { return strcmp( $a['k'], $b['k'] ); } );
+	return $o;
+}
+// Seit 1.482.0 steht in „Mein Tag bisher“ alles aus BaseCamp: auch Schlaf, Intention für den Tag, Mahlzeiten, Supplemente, Sport, Meditation, Atmen, Hypnose,
+// Zähler, 52-Wochen-Journal, Ruhepol und Beiträge in Talk & Austausch. Was keine Uhrzeit hat, steht am Ende.
+function mxln_zeitstrahl_mehr( $uid, $tag, $x ) {
+	global $wpdb; $o = array(); $n = 0; $f = (array) ( $x['f'] ?? array() ); $url = function ( $a ) { return function_exists( 'mxco_url' ) ? mxco_url( $a ) : ''; };
+	$ohne = function ( $ic, $t, $s, $u = '' ) use ( &$o, &$n ) { $o[] = array( 'k' => sprintf( '23:%02d', min( 56, 30 + $n++ ) ), 'z' => '', 'ic' => $ic, 't' => $t, 's' => (string) $s, 'u' => (string) $u, 'id' => '' ); };
+	$mit = function ( $z, $ic, $t, $s, $u = '' ) use ( &$o, $ohne ) { if ( ! preg_match( '/^\d{2}:\d{2}$/', (string) $z ) ) { $ohne( $ic, $t, $s, $u ); return; } $o[] = array( 'k' => $z, 'z' => $z, 'ic' => $ic, 't' => $t, 's' => (string) $s, 'u' => (string) $u, 'id' => '' ); };
+	// Schlaf und Intention für den Tag (nur für heute bekannt)
+	if ( function_exists( 'mxmr_stand' ) && function_exists( 'mxmr_tag' ) && mxmr_tag() === $tag ) {
+		$m = json_decode( (string) wp_json_encode( mxmr_stand( $uid ) ), true ); $m = is_array( $m ) ? $m : array();
+		$sd = (string) ( $m['schlaf']['dauer'] ?? '' ); $se = (int) ( $m['schlaf']['erholt'] ?? 0 );
+		if ( '' !== $sd || $se ) { $dl = function_exists( 'mxmr_dauer' ) ? (array) mxmr_dauer() : array(); $ohne( '😴', 'Schlaf', implode( ' · ', array_filter( array( '' !== $sd ? (string) ( $dl[ $sd ] ?? $sd ) : '', $se ? 'erholt ' . $se . ' von 5' : '' ) ) ) ); }
+		$it = trim( (string) ( $m['intention']['text'] ?? '' ) ); if ( '' !== $it ) { $ohne( '🎯', 'Intention für den Tag', mxln_kurz( $it, 90 ) ); }
+	}
+	// Ernährung, Supplemente, Sport
+	$mn = array( 0 => array( '🍳', 'Frühstück' ), 1 => array( '🍝', 'Mittagessen' ), 2 => array( '🥗', 'Abendbrot' ), 3 => array( '🍪', 'Snack' ) ); $ml = array();
+	foreach ( (array) ( $f['ern_m'] ?? array() ) as $z ) {
+		if ( ! is_array( $z ) ) { continue; } $mk = (int) ( $z['k'] ?? -1 ); if ( ! isset( $mn[ $mk ] ) ) { continue; } $ns = array();
+		foreach ( (array) ( $z['it'] ?? array() ) as $li ) { if ( is_array( $li ) && ! empty( $li['n'] ) ) { $ns[] = (string) $li['n']; } }
+		if ( ! $ns && '' !== trim( (string) ( $z['tx'] ?? '' ) ) ) { $ns[] = trim( (string) $z['tx'] ); }
+		$ml[ $mk ] = array_merge( (array) ( $ml[ $mk ] ?? array() ), $ns );
+	}
+	ksort( $ml ); foreach ( $ml as $mk => $ns ) { $ohne( $mn[ $mk ][0], $mn[ $mk ][1], $ns ? mxln_kurz( implode( ', ', array_slice( $ns, 0, 5 ) ), 90 ) : 'eingetragen', function_exists( 'mxln_url' ) ? mxln_url( array( 'p' => 'essen' ) ) : '' ); }
+	$su = 0; foreach ( (array) ( $f['mi_z'] ?? array() ) as $l ) { $su += count( (array) $l ); } if ( $su ) { $ohne( '💊', 'Supplemente', 1 === $su ? '1 Einnahme' : $su . ' Einnahmen' ); }
+	foreach ( mxln_sport_liste( $x ) as $sp ) { if ( '' !== $sp['a'] || $sp['m'] ) { $ohne( '🏃', 'Sport', trim( $sp['a'] . ( $sp['m'] ? ' · ' . $sp['m'] . ' Min.' : '' ), ' ·' ) ); } }
+	// Relax und Zähler
+	if ( function_exists( 'mxz_summen' ) ) {
+		$zs = function ( $slug ) use ( $uid, $tag ) { return (int) ( mxz_summen( $uid, $slug, 'a', $tag )[ $tag ] ?? 0 ); }; $rx = $url( array( 'ansicht' => 'zaehler', 'z' => 'atem' ) );
+		$v = $zs( 'meditation' ); if ( $v ) { $ohne( '🧘', 'Meditation', $v . ' Min.', $rx ); }
+		$v = $zs( 'atem' ); if ( $v ) { $ohne( '🌬', 'Atemübung', $v . ' Min.', $rx ); }
+		$v = $zs( 'reality' ); if ( $v ) { $ohne( '👁', 'Reality Check', $v . ' Mal' ); }
+		$v = $zs( 'bewusst' ); if ( $v ) { $ohne( '✨', 'Bewusst geworden', $v . ' Mal' ); }
+		$ec = function_exists( 'mxz_eigen_c' ) && (int) $uid === (int) get_current_user_id() ? mxz_eigen_c( $uid ) : null;
+		if ( is_array( $ec ) && ! empty( $ec['slug'] ) && empty( $ec['pr'] ) ) { $v = $zs( (string) $ec['slug'] ); if ( $v ) { $ohne( '🔢', (string) ( $ec['titel'] ?? 'Mein Zähler' ), $v . ' Mal' ); } }
+	}
+	$em = get_user_meta( $uid, 'mxnl_ent', true ); if ( is_array( $em ) && ! empty( $em[ $tag ] ) ) { $ohne( '🌀', 'Hypnose', 'geübt', $url( array( 'ansicht' => 'nachtlabor' ) ) ); }
+	// 52-Wochen-Journal, Ruhepol, Talk & Austausch
+	if ( function_exists( 'mxco_t' ) ) { foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT woche, text, datum FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND tag=%s', $uid, $tag ) ) as $r ) { $mit( substr( (string) $r->datum, 0, 10 ) === $tag ? substr( (string) $r->datum, 11, 5 ) : '', '📅', '52 Wochen · Woche ' . (int) $r->woche, mxln_kurz( $r->text, 90 ), $url( array( 'ansicht' => 'woche' ) ) ); } }
+	$rp = get_user_meta( $uid, 'mxst', true );
+	if ( is_array( $rp ) ) { $rn = count( (array) ( $rp['done'][ $tag ] ?? array() ) ) + ( (int) ( $rp['pm'][ $tag ] ?? 0 ) > 0 ? 1 : 0 ); if ( $rn ) { $ohne( '🌿', 'Ruhepol', 1 === $rn ? '1 Übung' : $rn . ' Übungen' ); } }
+	if ( function_exists( 'mxax_t' ) ) { foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT text, datum FROM ' . mxax_t( 'post' ) . ' WHERE user_id=%d AND geloescht IS NULL AND datum>=%s AND datum<=%s ORDER BY datum ASC', $uid, $tag . ' 00:00:00', $tag . ' 23:59:59' ) ) as $r ) { $mit( substr( (string) $r->datum, 11, 5 ), '💬', 'Beitrag in Talk & Austausch', mxln_kurz( $r->text, 90 ), $url( array( 'ansicht' => 'lesen' ) ) ); } }
 	return $o;
 }
 // ---------------------------------------------------------------------------
@@ -954,7 +997,7 @@ html.mxln-lock,html.mxln-lock body{overflow:hidden!important}
 .mxln .mxln-kc.sel{box-shadow:0 0 0 3px #2a1670}
 .mxln-h2l>*,.mxln-h2r>*{margin:0 0 12px}.mxln-mt .mxln-kt em{font-style:normal;color:#4b2fd0}.mxln .mxln-mw{margin:16px 0 0;text-align:center}
 .mxln-un>*{margin:0 0 12px}.mxln-dy.bearb{grid-template-columns:minmax(0,1fr) auto auto}.mxln-dy.neu{flex-wrap:wrap;gap:6px}.mxln-dy.neu .mxln-in{flex:1 1 150px}.mxln-dy .mxln-sel{min-height:38px}
-@media(min-width:980px){.mxln-sc.mxln-breit{max-width:min(1120px,94vw);height:88vh}@media(min-width:900px){.mxln-zbr{max-width:min(860px,94vw)!important}}.mxln-sb .mxln-tbr{position:static}.mxln-sb .mxln-tbl>.mxln-karte:last-child{max-height:none;overflow:visible}}
+@media(min-width:980px){.mxln-sc.mxln-zyb{max-width:min(940px,94vw)}.mxln-sc.mxln-breit{max-width:min(1120px,94vw);height:88vh}@media(min-width:900px){.mxln-zbr{max-width:min(860px,94vw)!important}}.mxln-sb .mxln-tbr{position:static}.mxln-sb .mxln-tbl>.mxln-karte:last-child{max-height:none;overflow:visible}}
 .mxln .mxln-grp,.mxln-h2l>.mxln-grp{display:block;width:100%;box-sizing:border-box;margin:6px 0 8px;padding:7px 14px;border-radius:12px;background:var(--c,#7c5cff);color:#fff!important;font-size:15px;font-weight:800;line-height:1.2;text-align:left}.mxln-h2l>.mxln-kg{margin:0 0 10px}
 .mxln-ubh{margin:6px 0 12px;padding:10px 16px;border-radius:14px;background:#5fb37f;color:#fff;font-size:18px;font-weight:800}.mxln-sb .mxln-nackt>.mxln-kt{display:none}
 @media(min-width:980px){.mxln-h2r .mxln-cd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.mxln-h2r .mxln-cd>.mxln-cs{margin:0;padding:0 10px 10px}.mxln-h2r .mxln-cd>.mxln-mw,.mxln-h2r .mxln-cd>.mxln-cv{grid-column:1 / -1}.mxln-h2r .mxln-cd>.mxln-mw{margin:2px 0 0}.mxln-h2r .mxln-cd>.mxln-cv{padding:8px 10px}.mxln-h2r .mxln-cv>.mxln-dd{margin:0}
@@ -1215,7 +1258,7 @@ function mxln_js() {
   var UB=[["tep","🎨","Mein Farbteppich","Stimmung, Energie, Schlaf"],["zahl","🔢","In Zahlen","Dein Logbuch auf einen Blick"],["glas","🌟","Lichtblick-Glas","Alles Gute gesammelt"],["exp","🧪","Mein Experiment",H.x&&!H.x.fertig?"Tag "+H.x.tag+" von "+H.x.tage:"Etwas ausprobieren"]].concat((H.bt||[]).some(function(b){return b.id==="zyklus"})?[["zyk","🌙","Mein Zyklus","Zyklustag, Phase, Stimmung"]]:[]),ug2=el("div","mxln-kg mxln-ubg");
   var ufr=el("div","mxln-fr"),uh=el("div","mxln-ubh","Im Überblick");ufr.style.setProperty("--c",UBC);ufr.style.setProperty("--fc",UBC);uh.style.setProperty("--c",UBC);ufr.appendChild(uh);UB.forEach(function(a){var t=btn("mxln-kc mxln-uk","");t.style.setProperty("--c",UBC);t.setAttribute("data-u",a[0]);t.appendChild(el("i","",a[1]));t.appendChild(el("b","",a[2]));t.appendChild(el("small","",a[3]));t.onclick=function(){ub=a[0];zeichne()};ug2.appendChild(t)});ufr.appendChild(ug2);P.appendChild(ufr);
   if(ub){var ut="";UB.forEach(function(a){if(a[0]===ub)ut=a[2]});if(USH&&USH.id!==ub){var u1=USH;USH=null;u1.stumm=1;u1.zu()}
-   if(!USH){AC=UBC;var U={id:ub,stumm:0};var B2=blatt(ut,"",function(){if(U.stumm)return;USH=null;ub=null;xNeu=false;zeichne()});U.bd=B2.bd;U.zu=B2.zu;B2.bd.classList.add("mxln");B2.bd.style.margin="0";B2.fu.className="mxln-sf ein";var f2=btn("mxln-pr","Fertig");f2.onclick=function(){B2.zu()};B2.fu.appendChild(f2);USH=U}
+   if(!USH){AC=UBC;var U={id:ub,stumm:0};var B2=blatt(ut,"",function(){if(U.stumm)return;USH=null;ub=null;xNeu=false;zeichne()});U.bd=B2.bd;U.zu=B2.zu;if(ub==="zyk")B2.m.firstChild.classList.add("mxln-zyb");B2.bd.classList.add("mxln");B2.bd.style.margin="0";B2.fu.className="mxln-sf ein";var f2=btn("mxln-pr","Fertig");f2.onclick=function(){B2.zu()};B2.fu.appendChild(f2);USH=U}
    var s2=USH.bd.scrollTop;USH.bd.innerHTML="";AC=UBC;weg(ub,USH.bd);USH.bd.scrollTop=s2}};
 
  // Reiter „Tagebuch“
