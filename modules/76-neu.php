@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-19' => array(
+			array( 'neu', '<b>Mein Fortschritt, Meine Woche</b>: Ein Kalender zeigt deine letzten 30 Tage auf einen Blick. Dazu der Vergleich der letzten 7 Tage mit den 7 davor, deine aktiven Tage pro Woche und deine stärksten Wochentage.' ),
 			array( 'neu', '<b>Mein Fortschritt, Selbsterkenntnis</b>: Du siehst, wie oft du bewusst wählst, wer am Steuer ist, wie oft der Beobachter da war, deine Trigger mit Stärke und Auslösern, Glaubenssätze nach Thema und neue Zusammenhänge mit Schlaf, Meditation, Ruhepol und Träumen.' ),
 			array( 'neu', '<b>Mein Fortschritt, Matrix & Realität</b>: Du siehst die vier Arten im Vergleich, was dir am häufigsten auffällt, wo und wann, und neue Zusammenhänge mit Schlaf, Stimmung, Träumen und Zählern. Die Karte „Muster & Zahlen“ ist dafür hierher umgezogen.' ),
 			array( 'neu', '<b>Punkte für alles, neue Level-Grenzen</b>: Ab jetzt gibt es für alles Punkte, auch für 52 Wochen, Academy, Tagebuch, Klarträume und Beiträge. Die Level sind dafür deutlich höher gesteckt, dein Level kann deshalb zunächst niedriger sein als bisher. Alle Regeln stehen in Mein Fortschritt unter „Level &amp; Abzeichen“.' ),

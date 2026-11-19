@@ -365,6 +365,19 @@ function mxfn_zus( $uid ) {
 		$mw( $set, $bb, 'An Tagen mit ' . $nm . ' am Steuer ist deine Stimmung höher' ); $mw( $set, $bb, 'An Tagen mit ' . $nm . ' am Steuer ist deine Stimmung niedriger', array( 'inv' => 1 ) );
 		$mw( $set, $bb, 'An Tagen mit ' . $nm . ' am Steuer ist deine Energie höher', array( 'w' => $en, 'was' => 'Energie' ) ); $mw( $set, $bb, 'An Tagen mit ' . $nm . ' am Steuer ist deine Energie niedriger', array( 'w' => $en, 'was' => 'Energie', 'inv' => 1 ) );
 	}
+	// Meine Woche (1.508.0): Wochenende, viele Bereiche an einem Tag, und wie viel von der Liste in „Mein Tag“ nach gutem Schlaf erledigt ist
+	$at = function_exists( 'mxtg_aktive_tage' ) ? (array) mxtg_aktive_tage( $uid ) : array();
+	if ( $at ) {
+		$tg = array_keys( $at ); sort( $tg ); $ab = max( $von, (string) $tg[0] ); $ad = array(); $wen = array();
+		for ( $d = $ab; $d <= $heute; $d = mxfn_plus( $d, 1 ) ) { $ad[ $d ] = empty( $at[ $d ] ) ? 0 : 1; if ( (int) gmdate( 'N', strtotime( $d . ' 12:00:00 UTC' ) ) >= 6 ) { $wen[ $d ] = 1; } }
+		$qu( $wen, $ad, 0, array( 'tag' ), 'Am Wochenende bist du öfter aktiv', 'Aktiv', 'Unter der Woche bist du öfter aktiv', 'Tagen' );
+		$jt = array(); foreach ( $a as $k => $set ) { foreach ( (array) $set as $d => $x ) { $jt[ (string) $d ] = ( $jt[ (string) $d ] ?? 0 ) + 1; } }
+		$viel = array(); foreach ( $jt as $d => $n ) { if ( $n >= 3 ) { $viel[ $d ] = 1; } } $v60 = mxfn_plus( $heute, -59 ); $st60 = array(); foreach ( $st as $d => $v ) { if ( $d >= $v60 ) { $st60[ $d ] = $v; } }
+		$mw( $viel, array( 'tag', 'logbuch' ), 'An Tagen mit drei oder mehr Bereichen ist deine Stimmung höher', array( 'w' => $st60 ) );
+		$tm = get_user_meta( $uid, 'mxfn_tg', true ); $eq = array();
+		foreach ( is_array( $tm ) ? $tm : array() as $d => $t ) { $d = (string) $d; if ( $d === $heute || ! is_array( $t ) || ! $t || ! isset( $sl[ $d ] ) ) { continue; } $e = 0; foreach ( $t as $x ) { if ( ! empty( $x[1] ) ) { $e++; } } $eq[ $d ] = round( 100 * $e / count( $t ) ); }
+		$mw( $gut, array( 'tag', 'logbuch' ), 'Nach gutem Schlaf erledigst du mehr von deiner Liste in „Mein Tag“', array( 'w' => $eq, 'was' => 'Erledigt', 'ein' => ' %', 'min' => 10 ) );
+	}
 	usort( $o, function ( $p, $q ) { return $q['w'] <=> $p['w']; } );
 	return $c[ $uid ] = $o;
 }
@@ -544,19 +557,26 @@ function mxfn_serie_max( $akt ) {
 	foreach ( $tage as $t ) { $lauf = ( '' !== $vor && mxfn_plus( $vor, 1 ) === $t ) ? $lauf + 1 : 1; $max = max( $max, $lauf ); $vor = $t; }
 	return $max;
 }
+// Meine Woche (neu in 1.508.0): die letzten 7 Tage gegen die 7 davor, dann 30 Tage gegen die 30 davor. Kalender der 30 Tage, Wochentage, Verlauf über 8 Wochen.
+// Unter „Zusammenhänge“ stehen nur noch die Zusammenhänge rund um die Woche und die fünf deutlichsten aus allen Bereichen (Entscheidung 19.11.2026).
 function mxfn_k_tag( $uid ) {
 	$heute = mxfn_heute(); $b = mxfn_blick( $uid ); $akt = function_exists( 'mxtg_aktive_tage' ) ? (array) mxtg_aktive_tage( $uid ) : array();
 	if ( ! $akt ) { return mxfn_leer( 'Hier siehst du, an welchen Tagen du etwas für dich getan hast und in welchem Bereich. Es beginnt mit deinem ersten Eintrag, zum Beispiel in „Mein Tag“.' ); }
-	$a30 = mxfn_in( $akt, mxfn_plus( $heute, -29 ), $heute ); $v30 = mxfn_in( $akt, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ); $max = max( mxfn_serie_max( $akt ), $b['serie'] );
-	$satz = 'Du warst an ' . $a30 . ' der letzten 30 Tage aktiv, ' . mxfn_gegen( $a30, $v30 ) . '.';
-	$z = array( array( '🔥', $b['serie'], 1 === $b['serie'] ? 'Tag in Folge' : 'Tage in Folge' ), array( '🏅', $max, 'Längste Serie' ), array( '🌱', count( $akt ), 'Aktive Tage gesamt' ) );
+	$a30 = mxfn_in( $akt, mxfn_plus( $heute, -29 ), $heute ); $v30 = mxfn_in( $akt, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ); $a7 = mxfn_in( $akt, mxfn_plus( $heute, -6 ), $heute ); $v7 = mxfn_in( $akt, mxfn_plus( $heute, -13 ), mxfn_plus( $heute, -7 ) ); $max = max( mxfn_serie_max( $akt ), $b['serie'] );
+	$satz = 'Du warst an ' . $a7 . ' der letzten 7 Tage aktiv, ' . ( $a7 > $v7 ? 'mehr als in den 7 Tagen davor (' . $v7 . ')' : ( $a7 < $v7 ? 'weniger als in den 7 Tagen davor (' . $v7 . ')' : 'so wie in den 7 Tagen davor' ) ) . '. In 30 Tagen waren es ' . $a30 . ', ' . mxfn_gegen( $a30, $v30 ) . '.';
+	$z = array( array( '📆', $a7 . ' / 7', 'Aktive Tage · 7 Tage', mxfn_pfeil( $a7, $v7 ) ), array( '🌱', $a30 . ' / 30', 'Aktive Tage · 30 Tage', mxfn_pfeil( $a30, $v30 ) ), array( '🔥', $b['serie'], 1 === $b['serie'] ? 'Tag in Folge' : 'Tage in Folge' ) );
+	// Kalender der letzten 30 Tage: je Tag, in wie vielen Bereichen du etwas gemacht hast
+	$a = mxfn_aktiv( $uid ); $ks = mxfn_kacheln( $uid ); $l = array(); $u = ''; $uw = ''; $jt = array();
+	foreach ( $a as $k => $set ) { if ( ! isset( $ks[ $k ] ) ) { continue; } $l[ $k ] = array( mxfn_in( $set, mxfn_plus( $heute, -29 ), $heute ), mxfn_in( $set, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ) ); foreach ( $set as $d => $x ) { $jt[ (string) $d ] = ( $jt[ (string) $d ] ?? 0 ) + 1; } }
+	$kal = ''; foreach ( array( 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' ) as $q ) { $kal .= '<small>' . $q . '</small>'; } $erst = mxfn_plus( $heute, -29 );
+	for ( $i = 1; $i < (int) gmdate( 'N', strtotime( $erst . ' 12:00:00 UTC' ) ); $i++ ) { $kal .= '<span class="l"></span>'; }
+	for ( $i = 29; $i >= 0; $i-- ) { $d = mxfn_plus( $heute, -$i ); $n = ! empty( $akt[ $d ] ) ? max( 1, (int) ( $jt[ $d ] ?? 0 ) ) : 0; $kal .= '<span class="s' . min( 3, $n ) . ( $d === $heute ? ' h' : '' ) . '" title="' . esc_attr( mxfn_datum( $d ) . ' ' . ( $n ? $n . ( 1 === $n ? ' Bereich' : ' Bereiche' ) : 'nicht aktiv' ) ) . '">' . (int) substr( $d, 8, 2 ) . '</span>'; }
+	$uk = mxfn_s( 'Deine letzten 30 Tage', '<div class="mxfn-kal">' . $kal . '</div><p class="mxfn-leg l"><span><i class="k1"></i>1 Bereich</span><span><i class="k2"></i>2 Bereiche</span><span><i class="k3"></i>3 und mehr</span></p>' );
 	// Aktive Tage je Bereich
-	$a = mxfn_aktiv( $uid ); $ks = mxfn_kacheln( $uid ); $l = array(); $u = '';
-	foreach ( $a as $k => $set ) { if ( ! isset( $ks[ $k ] ) ) { continue; } $l[ $k ] = array( mxfn_in( $set, mxfn_plus( $heute, -29 ), $heute ), mxfn_in( $set, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) ) ); }
 	if ( $l && array_sum( array_column( $l, 0 ) ) ) {
-		uasort( $l, function ( $p, $q ) { return $q[0] - $p[0]; } ); $zl = '';
-		foreach ( $l as $k => $x ) { $zl .= '<button type="button" class="mxfn-br" data-geh="' . esc_attr( $k ) . '" style="--c:' . esc_attr( $ks[ $k ][3] ) . '"><span>' . $ks[ $k ][0] . ' ' . esc_html( $ks[ $k ][1] ) . '</span><i><u style="width:' . (int) round( 100 * $x[0] / 30 ) . '%"></u></i><b>' . (int) $x[0] . '</b>' . mxfn_pfeil( $x[0], $x[1] ) . '</button>'; }
-		$u .= mxfn_s( 'Wo du wie aktiv warst', '<div class="mxfn-brs">' . $zl . '</div>', 'Aktive Tage in den letzten 30 Tagen. Der Pfeil vergleicht mit den 30 Tagen davor. Tippe einen Bereich an.' );
+		uasort( $l, function ( $p, $q ) { return $q[0] - $p[0]; } ); $zl = ''; $gen = 0;
+		foreach ( $l as $k => $x ) { if ( $x[0] > 0 ) { $gen++; } $zl .= '<button type="button" class="mxfn-br" data-geh="' . esc_attr( $k ) . '" style="--c:' . esc_attr( $ks[ $k ][3] ) . '"><span>' . $ks[ $k ][0] . ' ' . esc_html( $ks[ $k ][1] ) . '</span><i><u style="width:' . (int) round( 100 * $x[0] / 30 ) . '%"></u></i><b>' . (int) $x[0] . '</b>' . mxfn_pfeil( $x[0], $x[1] ) . '</button>'; }
+		$uw = mxfn_s( 'Wo du wie aktiv warst · 30 Tage', '<div class="mxfn-brs">' . $zl . '</div>', 'Du nutzt ' . $gen . ' von ' . count( $l ) . ' Bereichen. Der Pfeil vergleicht mit den 30 Tagen davor. Tippe einen Bereich an.' );
 	}
 	// Was oft offen bleibt und was gut läuft (aus dem gemerkten Stand von „Mein Tag“)
 	mxfn_tag_merken( $uid ); $m = get_user_meta( $uid, 'mxfn_tg', true ); $m = is_array( $m ) ? $m : array(); $st = array(); $nt = 0;
@@ -566,12 +586,26 @@ function mxfn_k_tag( $uid ) {
 		uasort( $st, function ( $p, $q ) { return ( $p[1] / $p[2] <=> $q[1] / $q[2] ) ?: ( $q[2] - $p[2] ); } );
 		$zl = function ( $l ) { $o = ''; foreach ( $l as $x ) { $o .= '<div class="mxfn-b"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . (int) round( 100 * $x[1] / $x[2] ) . '%"></u></i><b>' . (int) $x[1] . ' / ' . (int) $x[2] . '</b></div>'; } return '<div class="mxfn-bs">' . $o . '</div>'; };
 		$offen = array_filter( $st, function ( $x ) { return $x[1] / $x[2] < 0.6; } ); $gut = array_reverse( array_filter( $st, function ( $x ) { return $x[1] / $x[2] >= 0.8; } ), true );
-		$u .= mxfn_s( 'Das lässt du oft aus', $offen ? $zl( array_slice( $offen, 0, 5 ) ) : '<p class="mxfn-h">Nichts. Du erledigst fast alles, was auf deiner Liste steht.</p>', 'Erledigt an so vielen der letzten ' . $nt . ' gemerkten Tage. Passt ein Punkt nicht zu dir, nimm ihn in Konto & Settings aus deiner Liste.' );
-		if ( $gut ) { $u .= mxfn_s( 'Das läuft gut', $zl( array_slice( $gut, 0, 5 ) ) ); }
-	} else { $u .= mxfn_s( 'Das lässt du oft aus', '<p class="mxfn-h">Das füllt sich in den nächsten Tagen: Ab jetzt wird jeden Tag gemerkt, was auf deiner Liste erledigt war und was offen blieb.</p>' ); }
-	$zus = ''; $zz = ''; foreach ( mxfn_zus( $uid ) as $x ) { $zz .= '<li><b>' . esc_html( $x['t'] ) . '</b><small>' . esc_html( $x['s'] ) . '</small></li>'; }
-	if ( '' !== $zz ) { $zus = mxfn_s( 'Was bei dir zusammenhängt', '<ul class="mxfn-gs gut">' . $zz . '</ul>', 'Auffälligkeiten aus deinen Einträgen der letzten 90 Tage, quer über alle Bereiche. Hier steht nur, was sich deutlich zeigt.' ); }
-	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus );
+		$uo = mxfn_s( 'Das lässt du oft aus', $offen ? $zl( array_slice( $offen, 0, 5 ) ) : '<p class="mxfn-h">Nichts. Du erledigst fast alles, was auf deiner Liste steht.</p>', 'Erledigt an so vielen der letzten ' . $nt . ' gemerkten Tage.' ) . ( $gut ? mxfn_s( 'Das läuft gut', $zl( array_slice( $gut, 0, 5 ) ) ) : '' );
+	} else { $uo = mxfn_s( 'Das lässt du oft aus', '<p class="mxfn-h">Das füllt sich in den nächsten Tagen: Ab jetzt wird jeden Tag gemerkt, was auf deiner Liste erledigt war und was offen blieb.</p>' ); }
+	$u = '<div class="mxfn-g2">' . $uk . '<div>' . $uo . '</div></div>' . $uw; // am Desktop: Kalender links, Liste rechts, darunter die Bereiche
+	// Zusammenhänge: erst was mit der Woche selbst zu tun hat, dann die fünf deutlichsten aus allen Bereichen
+	$zus = ''; $zw = ''; $zz = ''; $nz = 0;
+	foreach ( mxfn_zus( $uid ) as $x ) { $li = '<li><b>' . esc_html( $x['t'] ) . '</b><small>' . esc_html( $x['s'] ) . '</small></li>'; if ( in_array( 'tag', $x['b'], true ) ) { $zw .= $li; } elseif ( $nz < 5 ) { $zz .= $li; $nz++; } }
+	if ( '' !== $zw ) { $zus .= mxfn_s( 'Rund um deine Woche', '<ul class="mxfn-gs gut">' . $zw . '</ul>' ); }
+	if ( '' !== $zz ) { $zus .= mxfn_s( 'Die deutlichsten Zusammenhänge', '<ul class="mxfn-gs gut">' . $zz . '</ul>', 'Aus deinen Einträgen der letzten 90 Tage, quer über alle Bereiche. Alle weiteren stehen in den Karten der Bereiche.' ); }
+	// Alles im Detail: Verlauf über 8 Wochen, Wochentage, Punkte, Serien
+	$det = ''; $mo = strtotime( 'monday this week', strtotime( $heute . ' 12:00:00 UTC' ) ); $ws = array();
+	for ( $i = 7; $i >= 0; $i-- ) { $t = gmdate( 'Y-m-d', $mo - $i * 7 * 86400 ); $ws[] = array( mxfn_datum( $t ), mxfn_in( $akt, $t, min( $heute, mxfn_plus( $t, 6 ) ) ) ); }
+	$det .= mxfn_s( 'Aktive Tage pro Woche · 8 Wochen', mxfn_saeulen( $ws ), 'Jede Säule ist eine Woche ab Montag. Die letzte ist die laufende Woche.' );
+	$wt = array_fill( 1, 7, 0 ); $v90 = mxfn_plus( $heute, -89 ); foreach ( $akt as $d => $x ) { $d = (string) $d; if ( $d >= $v90 && $d <= $heute ) { $wt[ (int) gmdate( 'N', strtotime( $d . ' 12:00:00 UTC' ) ) ]++; } }
+	if ( array_sum( $wt ) >= 7 ) { $wn = array( 1 => 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' ); $sa = array(); foreach ( $wt as $k => $c ) { $sa[] = array( $wn[ $k ], (int) $c ); } $det .= mxfn_s( 'An welchen Wochentagen · 90 Tage', str_replace( 'class="mxfn-sa e"', 'class="mxfn-sa e z7 an"', mxfn_saeulen( $sa ) ) ); }
+	if ( '' !== $det ) { $det = '<div class="mxfn-g2">' . $det . '</div>'; }
+	$ins = array();
+	if ( isset( $b['w']['punkte'] ) ) { $pm = mxfn_pkt_merken( $uid, (int) $b['w']['punkte'] ); $p7 = mxfn_pkt_vor( $pm, 7 ); if ( $p7 ) { $g = max( 0, (int) $b['w']['punkte'] - $p7[1] ); $p14 = mxfn_pkt_vor( $pm, 14 ); $ins[] = 'Punkte in den letzten 7 Tagen: <b>+' . mxfn_zahl( $g ) . '</b>' . ( $p14 ? ' ' . mxfn_pfeil( $g, max( 0, $p7[1] - $p14[1] ) ) : '' ); } }
+	$tg = array_keys( $akt ); sort( $tg ); $ins[] = 'Längste Serie: <b>' . $max . ( 1 === $max ? ' Tag' : ' Tage' ) . '</b>'; $ins[] = 'Aktive Tage gesamt: <b>' . mxfn_zahl( count( $akt ) ) . '</b>'; if ( $tg ) { $ins[] = 'Dein erster aktiver Tag: <b>' . esc_html( mxfn_datum( (string) $tg[0] ) . substr( (string) $tg[0], 0, 4 ) ) . '</b>'; }
+	$det .= mxfn_s( 'Insgesamt', mxfn_liste( $ins ) );
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
 }
 
 
@@ -1623,7 +1657,15 @@ function mxfn_css() {
 .mxfn-l li{margin:0;padding:7px 0;border-top:1px solid rgba(20,17,43,.08);font-size:14.5px;line-height:1.4;color:#14112b;overflow-wrap:anywhere}.mxfn-l li:first-child{border-top:0}.mxfn-l small{color:#5a567a;font-size:12.5px}
 .mxfn-glas .mxfn-l li{padding:9px 12px;margin:0 0 6px;border:0;border-radius:12px;background:var(--p,#f1f5f9)}.mxfn-glas .mxfn-l small{display:block}
 .mxfn-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxfn-st span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--p,#f1f5f9)}.mxfn-st small{font-size:12px;color:#5a567a}.mxfn-st b{font-size:24px;line-height:1.1}
-.mxfn-7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 14px}.mxfn-7 span{display:flex;flex-direction:column;align-items:center;gap:4px}.mxfn-7 i{display:flex;align-items:center;justify-content:center;width:100%;max-width:40px;aspect-ratio:1;border-radius:50%;border:2px solid rgba(20,17,43,.18);font-style:normal;font-weight:800;color:#fff}.mxfn-7 .an i{background:var(--c,#64748b);border-color:var(--c,#64748b)}.mxfn-7 small{font-size:12px;color:#5a567a}.mxfn-7 .h small{font-weight:800;color:#14112b}
+.mxfn-7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.mxfn-kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:420px;margin:0 0 8px}
+.mxfn-kal small{text-align:center;font-size:12px;color:#5a567a}
+.mxfn-kal span{display:flex;align-items:center;justify-content:center;height:32px;border-radius:9px;font-size:13px;font-weight:700;color:#5a567a;background:#f0eff3}
+.mxfn-kal span.l{background:none}
+.mxfn-kal span.s1,.mxfn-leg i.k1{background:color-mix(in srgb,var(--c,#64748b) 30%,#fff);color:#14112b}
+.mxfn-kal span.s2,.mxfn-leg i.k2{background:color-mix(in srgb,var(--c,#64748b) 62%,#fff);color:#14112b}
+.mxfn-kal span.s3,.mxfn-leg i.k3{background:var(--c,#64748b);color:#fff}
+.mxfn-kal span.h{outline:2px solid #14112b;outline-offset:1px}.mxfn-7 span{display:flex;flex-direction:column;align-items:center;gap:4px}.mxfn-7 i{display:flex;align-items:center;justify-content:center;width:100%;max-width:40px;aspect-ratio:1;border-radius:50%;border:2px solid rgba(20,17,43,.18);font-style:normal;font-weight:800;color:#fff}.mxfn-7 .an i{background:var(--c,#64748b);border-color:var(--c,#64748b)}.mxfn-7 small{font-size:12px;color:#5a567a}.mxfn-7 .h small{font-weight:800;color:#14112b}
 .mxfn-bs{display:grid;gap:7px}.mxfn-b{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}.mxfn-b span{overflow-wrap:anywhere;color:#14112b}.mxfn-b b{min-width:26px;text-align:right;color:#14112b}
 .mxfn-zb{margin:0 0 10px}.mxfn-zb span{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:0 0 4px}.mxfn-zb b{font-size:14.5px;color:#14112b}.mxfn-zb small{font-size:12.5px;color:#5a567a;text-align:right}.mxfn-zb.ue u{background:#b3261e}
 .mxfn-t{width:100%;border-collapse:collapse;font-size:13.5px}.mxfn-t th,.mxfn-t td{padding:7px 4px;text-align:right;border-bottom:1px solid rgba(20,17,43,.1);color:#14112b;background:none}.mxfn-t th:first-child,.mxfn-t td:first-child{text-align:left}.mxfn-t th{font-size:12.5px;color:#5a567a;font-weight:700}
