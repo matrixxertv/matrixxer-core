@@ -221,6 +221,102 @@ function mxtg_serie_max( $d ) {
 	foreach ( $tage as $t ) { $z = strtotime( $t . ' 12:00:00 UTC' ); $lauf = ( null !== $vor && $z - $vor === DAY_IN_SECONDS ) ? $lauf + 1 : 1; $vor = $z; if ( $lauf > $max ) { $max = $lauf; } }
 	return $max;
 }
+// ---------------------------------------------------------------------------
+// Punkte (seit 1.504.0): es gibt für alles Punkte. Tägliche Routine bringt wenig, echter Fortschritt viel.
+// Was man beliebig oft tun kann, zählt höchstens einige Male pro Tag (Beiträge, Kommentare) oder insgesamt (Traumzeichen).
+// ---------------------------------------------------------------------------
+// Die Regeln: Schlüssel => array( Bereich, Bezeichnung, Punkte je Stück )
+function mxtg_punkte_regeln() {
+	return array(
+		'aktiv' => array( 'Dabei sein', 'Aktive Tage', 10 ), 'checkins' => array( 'Dabei sein', 'Check-ins', 3 ), 'karten' => array( 'Dabei sein', 'Tageskarten', 3 ),
+		'tb' => array( 'Logbuch', 'Tage mit Tagebuch-Eintrag', 2 ), 'essen' => array( 'Logbuch', 'Tage mit Mahlzeiten', 2 ), 'wg' => array( 'Logbuch', 'Tage mit „Wie geht es mir?“', 1 ), 'sport' => array( 'Logbuch', 'Tage mit Sport', 1 ),
+		'zyklus' => array( 'Logbuch', 'Tage mit Zyklus-Eintrag', 1 ), 'suppl' => array( 'Logbuch', 'Tage mit Supplementen', 1 ), 'frage' => array( 'Logbuch', 'Frage des Tages beantwortet', 1 ), 'licht' => array( 'Logbuch', 'Lichtblicke', 1 ),
+		'trigger' => array( 'Selbsterkenntnis', 'Trigger', 3 ), 'glaub' => array( 'Selbsterkenntnis', 'Glaubenssätze', 3 ), 'pfeld' => array( 'Selbsterkenntnis', 'Felder im Aspekt-Profil', 2 ),
+		'pstufe' => array( 'Selbsterkenntnis', 'Stufen im Rad der Aspekte', 10 ), 'ue' => array( 'Selbsterkenntnis', 'Übung der Woche (Tage)', 1 ),
+		'traeume' => array( 'Nachtlabor', 'Träume', 2 ), 'klar' => array( 'Nachtlabor', 'Klarträume (zusätzlich)', 10 ), 'astral' => array( 'Nachtlabor', 'Astralreisen (zusätzlich)', 15 ), 'prae' => array( 'Nachtlabor', 'Präluzide Träume (zusätzlich)', 3 ),
+		'hypno' => array( 'Nachtlabor', 'Hypnagoge Erlebnisse', 2 ), 'nstufe' => array( 'Nachtlabor', 'Erreichte Stufen', 10 ), 'int' => array( 'Nachtlabor', 'Tage mit Intention', 1 ), 'nueb' => array( 'Nachtlabor', 'Tage mit abgehakter Übung', 1 ),
+		'hyp' => array( 'Nachtlabor', 'Tage mit Hypnose', 1 ), 'tz' => array( 'Nachtlabor', 'Traumzeichen (höchstens 20)', 1 ),
+		'bolt' => array( 'Relax & Atmen', 'Tage mit BOLT-Messung', 1 ), 'stufen' => array( 'Relax & Atmen', 'Stufen-Training gut geschafft', 3 ), 'ruhepol' => array( 'Relax & Atmen', 'Ruhepol-Übungen', 1 ),
+		'w52' => array( 'Lernen', '52 Wochen: Tage mit Eintrag', 3 ), 'w52w' => array( 'Lernen', '52 Wochen: Woche abgeschlossen', 10 ), 'lekt' => array( 'Lernen', 'Academy: Lektion gelesen', 5 ), 'bereich' => array( 'Lernen', 'Academy: Bereich abgeschlossen', 25 ),
+		'likes' => array( 'Gemeinschaft', 'Likes für deine Beiträge', 2 ), 'posts' => array( 'Gemeinschaft', 'Beiträge in Talk (höchstens 2 pro Tag)', 3 ), 'komm' => array( 'Gemeinschaft', 'Kommentare (höchstens 3 pro Tag)', 1 ),
+		'chd' => array( 'Gemeinschaft', 'Wochenchallenge: mitgezählt', 3 ), 'chz' => array( 'Gemeinschaft', 'Wochenchallenge: Ziel erreicht', 5 ),
+		'pool' => array( 'Zähler', 'Zähler, Aspektwechsel und Reality Switch (5 Einträge = 1)', 0.2 ),
+	);
+}
+// Was die Person bisher getan hat: Schlüssel => Anzahl (roh, aus den aktuellen Daten)
+function mxtg_punkte_zahlen( $uid, $w ) {
+	global $wpdb; $z = array_fill_keys( array_keys( mxtg_punkte_regeln() ), 0 );
+	foreach ( array( 'checkins', 'karten', 'essen', 'licht', 'trigger', 'glaub', 'traeume', 'ruhepol', 'likes' ) as $k ) { $z[ $k ] = (int) ( $w[ $k ] ?? 0 ); }
+	$z['aktiv'] = max( (int) ( $w['tage'] ?? 0 ), function_exists( 'mxtg_aktive_tage' ) ? count( (array) mxtg_aktive_tage( $uid ) ) : 0 );
+	$z['nueb'] = (int) ( $w['nacht'] ?? 0 );
+	// Logbuch: je Tag
+	$le = function_exists( 'mxtb_eintraege_laden' ) ? mxtb_eintraege_laden( $uid ) : get_user_meta( $uid, 'mxtb_e', true );
+	foreach ( is_array( $le ) ? $le : array() as $e ) {
+		if ( ! is_array( $e ) ) { continue; } $f = (array) ( $e['f'] ?? array() ); $tx0 = is_string( $e['tx'] ?? null ) ? trim( $e['tx'] ) : ''; $fr = '' !== $tx0 && 0 === strpos( $tx0, '❓ ' ); $tb = '' !== $tx0 && ! $fr;
+		foreach ( (array) ( $e['txl'] ?? array() ) as $en ) { $t = is_array( $en ) ? trim( (string) ( $en['tx'] ?? '' ) ) : ''; if ( '' === $t ) { continue; } if ( 0 === strpos( $t, '❓ ' ) ) { $fr = true; } else { $tb = true; } }
+		if ( $tb ) { $z['tb']++; } if ( $fr ) { $z['frage']++; }
+		$wg = ! empty( $e['st'] ) || ! empty( $e['en'] ); $zy = false; $su = false;
+		foreach ( $f as $k => $v ) { if ( empty( $v ) ) { continue; } $k = (string) $k; if ( 0 === strpos( $k, 'zy_' ) ) { $zy = true; } elseif ( 0 === strpos( $k, 'mi_' ) ) { $su = true; } elseif ( 0 === strpos( $k, 'ko_' ) || 0 === strpos( $k, 'be_' ) || 0 === strpos( $k, 'gf_' ) ) { $wg = true; } }
+		if ( $wg ) { $z['wg']++; } if ( $zy ) { $z['zyklus']++; } if ( $su ) { $z['suppl']++; } if ( ! empty( $f['sp_m'] ) || ! empty( $f['sp_art'] ) ) { $z['sport']++; }
+	}
+	// Selbsterkenntnis: Profil-Felder, Stufen im Rad, Übung der Woche (diese Woche; frühere Wochen stehen im Konto)
+	$pf = get_user_meta( $uid, 'mxbn_p', true ); $fe = function_exists( 'mxbn_felder' ) ? array_keys( (array) mxbn_felder() ) : array( 'angst', 'will', 'pol', 'poldient', 'stimme', 'kostet', 'braucht' );
+	foreach ( is_array( $pf ) ? $pf : array() as $x ) { if ( ! is_array( $x ) ) { continue; } foreach ( $fe as $k ) { if ( '' !== trim( (string) ( $x[ $k ] ?? '' ) ) ) { $z['pfeld']++; } } $z['pstufe'] += max( 0, min( 4, (int) ( $x['stufe'] ?? 0 ) ) ); }
+	// Nachtlabor: besondere Erlebnisse, Stufen, Intention, Hypnose, Traumzeichen
+	if ( function_exists( 'mxtr_t' ) ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT art, wann, COUNT(*) c FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d GROUP BY art, wann', $uid ) ) as $r ) {
+			$a = (string) ( $r->art ?? '' ); $n = (int) ( $r->c ?? 0 );
+			if ( 'klar' === $a ) { $z['klar'] += $n; } elseif ( 'astral' === $a ) { $z['astral'] += $n; } elseif ( 'praeluzid' === $a ) { $z['prae'] += $n; }
+			elseif ( in_array( $a, array( 'hypno', 'hypno_s', 'hypno_h' ), true ) || ( 'nichts' !== $a && 'astral_v' !== $a && 0 === strpos( (string) ( $r->wann ?? '' ), 'hyp' ) ) ) { $z['hypno'] += $n; }
+		}
+		$z['int'] = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT tag) FROM ' . mxtr_t( 'vorsatz' ) . " WHERE user_id=%d AND text<>''", $uid ) );
+	}
+	if ( function_exists( 'mxnn_weg' ) ) { try { $wg = (array) mxnn_weg( $uid ); foreach ( (array) ( $wg['wege'] ?? array() ) as $x ) { foreach ( (array) ( $x['s'] ?? array() ) as $s ) { if ( ! empty( $s['ok'] ) ) { $z['nstufe']++; } } } } catch ( \Throwable $e ) { $z['nstufe'] = 0; } }
+	$em = get_user_meta( $uid, 'mxnl_ent', true ); foreach ( is_array( $em ) ? $em : array() as $n ) { if ( (int) $n > 0 ) { $z['hyp']++; } }
+	$z['tz'] = min( 20, function_exists( 'mxtr_zeichen_liste' ) ? count( (array) mxtr_zeichen_liste( $uid ) ) : 0 );
+	// Relax & Atmen
+	$bt = array(); foreach ( function_exists( 'mxat_bolt' ) ? (array) mxat_bolt( $uid ) : array() as $x ) { if ( is_array( $x ) && isset( $x['ts'] ) ) { $bt[ wp_date( 'Y-m-d', (int) $x['ts'] ) ] = 1; } } $z['bolt'] = count( $bt );
+	if ( function_exists( 'mxat_stufen_daten' ) ) { $sd = (array) mxat_stufen_daten( $uid ); $z['stufen'] = (int) array_sum( array_map( 'intval', (array) ( $sd['n'] ?? array() ) ) ); }
+	// Lernen
+	if ( function_exists( 'mxco_t' ) ) { $z['w52'] = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT tag) FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d', $uid ) ); }
+	if ( function_exists( 'mxco_stand' ) ) { $z['w52w'] = max( 0, count( (array) mxco_stand( $uid ) ) - 1 ); }
+	if ( function_exists( 'mxacd_bereiche' ) && function_exists( 'mxacd_erledigt' ) && function_exists( 'mxacd_zaehle' ) ) { $er = (array) mxacd_erledigt( $uid ); foreach ( (array) mxacd_bereiche() as $b ) { list( $a, $g ) = mxacd_zaehle( $b, $er ); $z['lekt'] += (int) $a; if ( $g && $a >= $g ) { $z['bereich']++; } } }
+	// Gemeinschaft: Beiträge und Kommentare mit Obergrenze pro Tag
+	$jetag = function ( $tab, $max, $del ) use ( $wpdb, $uid ) { $n = 0; foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT DATE(datum) d, COUNT(*) c FROM ' . $tab . ' WHERE user_id=%d' . ( $del ? ' AND geloescht IS NULL' : '' ) . ' GROUP BY d', $uid ) ) as $r ) { $n += min( $max, (int) ( $r->c ?? 0 ) ); } return $n; };
+	if ( function_exists( 'mxax_t' ) && get_option( 'mxax_db' ) ) { $z['posts'] = $jetag( mxax_t( 'post' ), 2, true ); $z['komm'] = $jetag( mxax_t( 'antw' ), 3, true ); }
+	if ( function_exists( 'mxco_t' ) ) { $z['komm'] += $jetag( mxco_t( 'antwort' ), 3, false ); }
+	// Zähler: alle zusammen, 5 Einträge = 1 Punkt
+	$pool = (int) ( $w['reality'] ?? 0 ) + (int) ( $w['bewusst'] ?? 0 ) + (int) ( $w['atem'] ?? 0 ) + (int) ( $w['meditation'] ?? 0 ) + (int) ( $w['dankbarkeit'] ?? 0 ) + (int) ( $w['asp'] ?? 0 ) + (int) ( $w['bb'] ?? 0 ) + (int) ( $w['rb'] ?? 0 ) + (int) ( $w['rs'] ?? 0 );
+	foreach ( array( 'austritte', 'einschlafen', 'eigen' ) as $s ) { $pool += mxtg_zsumme( $uid, $s ); }
+	foreach ( array( 'mxmr_iw', 'mxen_satz_v' ) as $mk ) { $m = get_user_meta( $uid, $mk, true ); foreach ( is_array( $m ) ? $m : array() as $n ) { $pool += max( 0, (int) $n ); } }
+	$z['pool'] = $pool;
+	return $z;
+}
+// Punkte-Konto (user_meta mxtg_pz): der höchste je erreichte Stand jeder Zahl, dazu Übung der Woche und Wochenchallenge je Woche.
+// So sinken Punkte nie, auch wenn alte Tage aus dem Speicher fallen (z. B. Hypnose nach 90 Tagen).
+function mxtg_punkte( $uid, $w ) {
+	$rg = mxtg_punkte_regeln(); $z = mxtg_punkte_zahlen( $uid, $w ); $k = get_user_meta( $uid, 'mxtg_pz', true ); $k = is_array( $k ) ? $k : array(); $alt = $k;
+	$k['max'] = isset( $k['max'] ) && is_array( $k['max'] ) ? $k['max'] : array(); $k['ue'] = isset( $k['ue'] ) && is_array( $k['ue'] ) ? $k['ue'] : array(); $k['ch'] = isset( $k['ch'] ) && is_array( $k['ch'] ) ? $k['ch'] : array();
+	// Übung der Woche: abgehakte Tage dieser Woche merken
+	$um = get_user_meta( $uid, 'mxbn_ue', true ); if ( is_array( $um ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $um['w'] ?? '' ) ) ) { $n = min( 7, count( (array) ( $um['t'] ?? array() ) ) ); if ( $n > (int) ( $k['ue'][ $um['w'] ] ?? 0 ) ) { $k['ue'][ $um['w'] ] = $n; } }
+	$z['ue'] = (int) array_sum( array_map( 'intval', $k['ue'] ) );
+	// Wochenchallenge: die laufende Woche und beim ersten Mal die letzten 26 Wochen, danach nur noch, was fehlt (höchstens 8 zurück)
+	if ( function_exists( 'mxtg_ch_aktuell' ) && function_exists( 'mxtg_ch_stand' ) ) {
+		$zur = empty( $k['chv'] ) ? 26 : 8; $k['chv'] = 1;
+		for ( $v = 0; $v >= -$zur; $v-- ) {
+			$c = mxtg_ch_aktuell( $v ); if ( ! $c ) { break; } $st = (string) $c['start']; if ( $v < 0 && isset( $k['ch'][ $st ] ) && ! empty( $k['ch'][ $st ][2] ) ) { continue; }
+			$s = mxtg_ch_stand( $c, $uid ); if ( ! $s ) { continue; } $d = (int) $s['mein'] > 0 ? 1 : 0; $e = $d && (int) $s['pct'] >= 100 ? 1 : 0; $vor = (array) ( $k['ch'][ $st ] ?? array( 0, 0, 0 ) );
+			$k['ch'][ $st ] = array( max( $d, (int) ( $vor[0] ?? 0 ) ), max( $e, (int) ( $vor[1] ?? 0 ) ), $v < 0 ? 1 : 0 ); // 3. Wert: Woche ist vorbei und fertig gezählt
+		}
+		foreach ( $k['ch'] as $x ) { $z['chd'] += (int) ( $x[0] ?? 0 ); $z['chz'] += (int) ( $x[1] ?? 0 ); }
+	}
+	// Höchststände
+	foreach ( $z as $key => $n ) { $n = max( (int) $n, (int) ( $k['max'][ $key ] ?? 0 ) ); $z[ $key ] = $n; $k['max'][ $key ] = $n; }
+	if ( $k !== $alt ) { update_user_meta( $uid, 'mxtg_pz', $k ); }
+	$zeilen = array(); $summe = 0;
+	foreach ( $rg as $key => $r ) { $p = (int) floor( $z[ $key ] * $r[2] + 0.0001 ); $summe += $p; $zeilen[ $key ] = array( 'b' => $r[0], 't' => $r[1], 'n' => (int) $z[ $key ], 'je' => $r[2], 'p' => $p ); }
+	return array( 'punkte' => $summe, 'zeilen' => $zeilen );
+}
 function mxtg_werte( $uid ) {
 	$d = mxtg_daten( $uid ); $w = array( 'tage' => 0, 'karten' => 0, 'checkins' => 0 );
 	foreach ( $d as $e ) { if ( mxtg_tag_aktiv( $e ) ) { $w['tage']++; } if ( ! empty( $e['k'] ) ) { $w['karten']++; } if ( ! empty( $e['c'] ) && is_array( $e['c'] ) ) { $w['checkins'] += count( $e['c'] ); } }
@@ -243,11 +339,13 @@ function mxtg_werte( $uid ) {
 	$rp = get_user_meta( $uid, 'mxst', true );
 	if ( is_array( $rp ) && $rp ) { $w['ruhepol_da'] = true; foreach ( (array) ( $rp['done'] ?? array() ) as $l ) { $w['ruhepol'] += count( (array) $l ); } foreach ( (array) ( $rp['pm'] ?? array() ) as $n ) { $w['ruhepol'] += max( 0, (int) $n ); } }
 	if ( function_exists( 'mxst_voll' ) && mxst_voll() ) { $w['ruhepol_da'] = true; }
-	$w['punkte'] = $w['tage'] * 10 + $w['karten'] * 3 + $w['checkins'] * 3 + $w['trigger'] * 3 + $w['glaub'] * 3 + (int) floor( ( $w['reality'] + $w['bewusst'] + $w['atem'] + $w['meditation'] + $w['dankbarkeit'] + $w['asp'] + $w['bb'] + $w['rb'] + $w['rs'] ) / 5 ) + $w['likes'] * 2
-		+ $w['traeume'] * 2 + $w['essen'] * 2 + $w['licht'] + $w['ruhepol'];
+	// Punkte nach den Regeln in mxtg_punkte_regeln() (seit 1.504.0); zwei Minuten zwischengespeichert, weil viele Bereiche gezählt werden
+	$ck = 'mxtg_pk_' . (int) $uid; $pk = get_transient( $ck ); if ( ! is_array( $pk ) || ! isset( $pk['punkte'], $pk['zeilen'] ) ) { $pk = mxtg_punkte( $uid, $w ); set_transient( $ck, $pk, 2 * MINUTE_IN_SECONDS ); }
+	$w['punkte'] = (int) $pk['punkte']; $w['pz'] = $pk['zeilen'];
 	return $w;
 }
-function mxtg_level_liste() { return array( array( 0, 'Neugieriger' ), array( 30, 'Beobachter' ), array( 90, 'Suchender' ), array( 180, 'Wanderer' ), array( 320, 'Reisender' ), array( 520, 'Wissender' ), array( 800, 'Klarträumer' ), array( 1200, 'Eingeweihter' ), array( 1800, 'Meister der Aufmerksamkeit' ) ); }
+// Level-Grenzen seit 1.504.0 (vorher 0, 30, 90, 180, 320, 520, 800, 1200, 1800): wer normal aktiv ist, braucht für Level 5 etwa 5 Monate, für Level 7 etwa anderthalb Jahre
+function mxtg_level_liste() { return array( array( 0, 'Neugieriger' ), array( 100, 'Beobachter' ), array( 400, 'Suchender' ), array( 1200, 'Wanderer' ), array( 3000, 'Reisender' ), array( 6000, 'Wissender' ), array( 12000, 'Klarträumer' ), array( 25000, 'Eingeweihter' ), array( 50000, 'Meister der Aufmerksamkeit' ) ); }
 function mxtg_level( $p ) {
 	$l = mxtg_level_liste(); $i = 0; foreach ( $l as $n => $x ) { if ( $p >= $x[0] ) { $i = $n; } }
 	$nxt = $l[ $i + 1 ] ?? null; $von = $l[ $i ][0];

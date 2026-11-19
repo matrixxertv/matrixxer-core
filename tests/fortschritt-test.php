@@ -31,6 +31,7 @@ class MxfnDb {
 	function get_results( $q ) {
 		if ( false !== strpos( $q, 'notiz' ) ) { return L() ? array() : mxfn_test_relax( $q ); }
 		if ( false !== strpos( $q, 'eindruck' ) ) { return L() ? array() : mxfn_test_seq(); }
+		if ( false !== strpos( $q, 'GROUP BY art, wann' ) ) { return L() ? array() : array( (object) array( 'art' => 'traum', 'wann' => 'nacht', 'c' => 30 ), (object) array( 'art' => 'klar', 'wann' => 'nacht', 'c' => 3 ), (object) array( 'art' => 'praeluzid', 'wann' => 'nacht', 'c' => 2 ), (object) array( 'art' => 'astral', 'wann' => 'mittag', 'c' => 1 ), (object) array( 'art' => 'hypno_s', 'wann' => 'hyp_abend', 'c' => 4 ), (object) array( 'art' => 'traum', 'wann' => 'hyp_mittag', 'c' => 1 ), (object) array( 'art' => 'astral_v', 'wann' => 'nacht', 'c' => 6 ) ); }
 		if ( ! L() && false !== strpos( $q, 'HOUR(' ) ) { return array( (object) array( 's' => 8, 'n' => 30 ), (object) array( 's' => 13, 'n' => 20 ), (object) array( 's' => 19, 'n' => 2 ) ); } if ( ! L() && false !== strpos( $q, 'ORDER BY n DESC' ) ) { return array( (object) array( 'tag' => tag( 80 ), 'n' => 24 ) ); } if ( L() || false === strpos( $q, 'mxtr' ) ) { return array(); } $o = array(); foreach ( array( 0 => 'traum', 1 => 'klar', 2 => 'traum', 3 => 'nichts', 5 => 'traum', 6 => 'traum', 8 => 'nichts', 10 => 'traum', 33 => 'traum', 35 => 'nichts', 41 => 'nichts', 70 => 'klar', 100 => 'traum', 61 => 'traum', 62 => 'traum', 63 => 'traum', 64 => 'traum', 65 => 'traum', 66 => 'traum', 67 => 'traum', 68 => 'traum', 69 => 'traum' ) as $n => $a ) { $o[] = (object) array( 'tag' => tag( $n ), 'art' => $a ); } return $o; }
 }
 $GLOBALS['wpdb'] = new MxfnDb();
@@ -70,9 +71,9 @@ function tag( $n ) { return gmdate( 'Y-m-d', $GLOBALS['JETZT'] - $n * 86400 ); }
 function mxtg_heute() { return tag( 0 ); }
 function mxtg_serie( $u ) { return L() ? 0 : 5; }
 function mxtg_aktive_tage( $u, $von = '' ) { $o = array(); if ( L() ) { return $o; } foreach ( array( 0, 1, 2, 3, 4, 8, 9, 10, 11, 12, 13, 14, 20, 30, 31 ) as $n ) { $o[ tag( $n ) ] = true; } return $o; }
-function mxtg_level_liste() { return array( array( 0, 'Neugieriger' ), array( 30, 'Beobachter' ), array( 90, 'Suchender' ), array( 180, 'Wanderer' ) ); }
 function mxtg_level( $p ) { $l = mxtg_level_liste(); $i = 0; foreach ( $l as $n => $x ) { if ( $p >= $x[0] ) { $i = $n; } } $nx = $l[ $i + 1 ] ?? null; return array( 'nr' => $i + 1, 'name' => $l[ $i ][1], 'next' => $nx ? $nx[1] : '', 'pct' => $nx ? (int) round( 100 * ( $p - $l[ $i ][0] ) / ( $nx[0] - $l[ $i ][0] ) ) : 100, 'fehlt' => $nx ? $nx[0] - $p : 0 ); }
-function mxtg_werte( $u ) { $w = array( 'tage' => 9, 'karten' => 4, 'checkins' => 12, 'serie_max' => 7, 'reality' => 120, 'bewusst' => 40, 'atem' => 70, 'meditation' => 30, 'dankbarkeit' => 12, 'asp' => 22, 'bb' => 0, 'rb' => 0, 'rs' => 11, 'trigger' => 6, 'glaub' => 4, 'gef' => 2, 'gef_kl' => 0, 'nacht' => 12, 'likes' => 3, 'traeume' => 37, 'essen' => 8, 'licht' => 14, 'ruhepol' => 12, 'ruhepol_da' => true, 'punkte' => 131 ); if ( L() ) { foreach ( $w as $k => $v ) { $w[ $k ] = 0; } $w['ruhepol_da'] = false; } return $w; }
+function mxtg_werte( $u ) { $w = array( 'tage' => 9, 'karten' => 4, 'checkins' => 12, 'serie_max' => 7, 'reality' => 120, 'bewusst' => 40, 'atem' => 70, 'meditation' => 30, 'dankbarkeit' => 12, 'asp' => 22, 'bb' => 0, 'rb' => 0, 'rs' => 11, 'trigger' => 6, 'glaub' => 4, 'gef' => 2, 'gef_kl' => 0, 'nacht' => 12, 'likes' => 3, 'traeume' => 37, 'essen' => 8, 'licht' => 14, 'ruhepol' => 12, 'ruhepol_da' => true, 'punkte' => 0 ); if ( L() ) { foreach ( $w as $k => $v ) { $w[ $k ] = 0; } $w['ruhepol_da'] = false; } $pk = mxtg_punkte( $u, $w ); $w['punkte'] = $pk['punkte']; $w['pz'] = $pk['zeilen']; return $w; }
+function mxtg_zsumme( $u, $s ) { return L() ? 0 : ( 'eigen' === $s ? 15 : 0 ); } function get_option( $k, $d = false ) { return $d; }
 function mxtg_daten( $u ) { if ( L() ) { return array(); } return array( tag( 0 ) => array( 'c' => array( 'morgen' => array( 's' => 4 ), 'mittag' => array( 's' => 3 ) ), 'k' => 1 ), tag( 1 ) => array( 'c' => array( 'morgen' => array( 's' => 5 ), 'abend' => array( 's' => 4 ) ) ) ); }
 function mxtg_slots() { return array( 'morgen' => array( 'Morgens', '🌅' ), 'mittag' => array( 'Mittags', '☀️' ), 'abend' => array( 'Abends', '🌙' ) ); }
 function mxtg_stimmungen() { return array( 1 => array( '😞', 'Schwer' ), 2 => array( '🙁', 'Mau' ), 3 => array( '😐', 'Okay' ), 4 => array( '🙂', 'Gut' ), 5 => array( '😄', 'Richtig gut' ) ); }
@@ -152,13 +153,15 @@ function mxst_voll() { return ! L(); } function mxst_daten( $u ) { return L() ? 
 if ( ! L() ) {
 	$GLOBALS['M']['mxbo_gs'] = array( array( 'pol' => 'pos', 't' => 'Ich darf' ), array( 'pol' => 'neg', 't' => 'Ich muss', 'n' => 'Ich darf wählen' ), array( 'pol' => 'neg', 't' => 'Ich kann nicht', 'n' => '' ), array( 'pol' => '', 't' => 'offen' ) );
 	$GLOBALS['M']['mxat_best_co2'] = 31; $GLOBALS['M']['mxnl_ent'] = array( tag( 2 ) => 1, tag( 7 ) => 2 ); $GLOBALS['M']['mxg_nutz'] = array( 'koerperreise' => array( $GLOBALS['JETZT'] - 2 * 86400, $GLOBALS['JETZT'] - 7 * 86400, $GLOBALS['JETZT'] - 50 * 86400 ) );
-	$GLOBALS['M']['mxfn_pkt'] = array( tag( 35 ) => 80, tag( 65 ) => 50 );
+	$GLOBALS['M']['mxfn_pkt2'] = array( tag( 35 ) => 600, tag( 65 ) => 500 );
 	$GLOBALS['M']['mxst'] = array( 'done' => array( tag( 1 ) => array( 'a' => 1 ), tag( 9 ) => array( 'a' => 1 ) ) );
 	// Mein Tag an 5 früheren Tagen: Atemübung nur an 1 von 5 erledigt, Traum an 5 von 5
 	for ( $i = 1; $i <= 5; $i++ ) { $GLOBALS['M']['mxfn_tg'][ tag( $i ) ] = array( 'a' => array( 'Traum eintragen', 1 ), 'd' => array( 'Atemübung', 1 === $i ? 1 : 0 ), 'c' => array( 'Check In', $i <= 3 ? 1 : 0 ) ); }
 }
 // Die echten Abzeichen aus modules/49-tag.php (nur diese eine Funktion)
-preg_match( '/^function mxtg_abzeichen\(.*?^}/ms', file_get_contents( $d . 'modules/49-tag.php' ), $am ); eval( $am[0] );
+$tagphp = file_get_contents( $d . 'modules/49-tag.php' );
+foreach ( array( 'mxtg_abzeichen', 'mxtg_punkte_regeln', 'mxtg_punkte_zahlen', 'mxtg_punkte' ) as $fn ) { preg_match( '/^function ' . $fn . '\(.*?^}/ms', $tagphp, $am ); eval( $am[0] ); }
+preg_match( '/^function mxtg_level_liste\(.*$/m', $tagphp, $am ); eval( $am[0] );
 require $d . 'modules/116-fortschritt-neu.php';
 
 $uid = 1; $ks = mxfn_kacheln( $uid ); $seite = mxfn_html( $uid );
@@ -223,11 +226,24 @@ if ( ! L() ) {
 	p( isset( $GLOBALS['M']['mxfn_tg'][ tag( 0 ) ]['d'] ) && 0 === $GLOBALS['M']['mxfn_tg'][ tag( 0 ) ]['d'][1] && 1 === $GLOBALS['M']['mxfn_tg'][ tag( 0 ) ]['a'][1] && ! isset( $GLOBALS['M']['mxfn_tg'][ tag( 0 ) ]['st_heute'] ), 'der Stand von heute wird gemerkt (wie in Mein Tag gezählt)' );
 	p( false === strpos( $t, 'Alles, was du bisher eingetragen hast' ) && false === strpos( $t, 'Wie es dir ging' ), 'Meine Woche: die Gesamtliste und die Stimmung sind raus' );
 	// Level: Balken zu den nächsten Abzeichen, Regeln hinter dem i
-	$v = mxfn_karte( $uid, 'level' ); p( 'Überblick,Alles im Detail' === $reiter( $v ) && false !== strpos( $v, 'Noch 49 Punkte bis „Wanderer“' ), 'Level-Karte: Satz oder Reiter fehlen' );
+	$v = mxfn_karte( $uid, 'level' ); p( 'Überblick,Alles im Detail' === $reiter( $v ) && false !== strpos( $v, 'Noch 481 Punkte bis „Wanderer“' ), 'Level-Karte: Satz oder Reiter fehlen' );
 	p( 1 === preg_match( '#Deine nächsten Abzeichen.*?50 Träume</b><small>37 von 50</small>#s', $teil( $v, 'u' ) ), 'Balken zum nächsten Abzeichen fehlt (37 von 50 Träume)' );
-	p( 0 === substr_count( $v, '<details' ) && false !== strpos( $teil( $v, 'd' ), 'Die 4 Level' ) && 1 === preg_match( '#Woher deine Punkte kommen.*?Aktive Tage \(je 10\)</span>.*?<b>90</b>.*?Träume \(je 2\)</span>.*?<b>74</b>#s', $teil( $v, 'u' ) ) && false !== strpos( $v, 'Likes für deine Beiträge (je 2)' ), 'Level: woher die Punkte kommen steht offen im Überblick, die Level-Liste offen im Detail' );
-	p( false !== strpos( $teil( $v, 'u' ), 'In den letzten 30 Tagen: <b>+51 Punkte</b> <em class="up">▲</em>, in den 30 Tagen davor +30.' ) && false !== strpos( $teil( $v, 'u' ), 'Bei diesem Tempo erreichst du „Wanderer“ in etwa 34 Tagen.' ), 'Level: Punkte in 30 Tagen gegen die 30 davor und das Tempo zum nächsten Level' );
-	$vo = explode( 'Die 4 Level', explode( 'Noch offen: die jeweils nächste Stufe', $teil( $v, 'd' ) )[1] ?? '' )[0];
+	p( 0 === substr_count( $v, '<details' ) && false !== strpos( $teil( $v, 'd' ), 'Die 9 Level' ) && '719' === $zahl( $v, 'Punkte' ) && 1 === preg_match( '#Woher deine Punkte kommen.*?Nachtlabor</span>.*?<b>244</b>.*?Dabei sein</span>.*?<b>198</b>.*?Gemeinschaft</span>.*?<b>17</b>#s', $teil( $v, 'u' ) ), 'Level: woher die Punkte kommen steht je Bereich offen im Überblick, die Level-Liste offen im Detail' );
+	$vp = explode( 'Alle Punkte im Einzelnen', $teil( $v, 'd' ) )[1] ?? '';
+	p( false !== strpos( $vp, '<td>Aktive Tage</td><td>15</td><td>× 10</td><td><b>150</b></td>' ) && false !== strpos( $vp, '<td>Astralreisen (zusätzlich)</td><td>1</td><td>× 15</td><td><b>15</b></td>' ) && false !== strpos( $vp, '<td>Erreichte Stufen</td><td>9</td><td>× 10</td><td><b>90</b></td>' ) && false !== strpos( $vp, '<tr class="nu"><td>Beiträge in Talk (höchstens 2 pro Tag)</td><td>0</td>' ) && false !== strpos( $vp, '<td>320</td><td>× ⅕</td><td><b>64</b></td>' ) && 8 === substr_count( $vp, '<tr class="g">' ), 'Level, Detail: jede Regel mit Anzahl, Wert und Punkten, nach acht Bereichen' );
+	// Punkte (1.504.0): die Summe stimmt mit den Zeilen überein, es gibt für alles eine Regel, und Punkte sinken nie
+	$pk = mxtg_punkte( 1, mxtg_werte( 1 ) ); $sum = 0; foreach ( $pk['zeilen'] as $x ) { $sum += $x['p']; }
+	p( 719 === $pk['punkte'] && $sum === $pk['punkte'] && 39 === count( $pk['zeilen'] ) && 2 === $pk['zeilen']['chd']['n'] && 1 === $pk['zeilen']['chz']['n'] && 6 === $pk['zeilen']['w52w']['n'] && 5 === $pk['zeilen']['hypno']['n'], 'Punkte: 719 aus 39 Regeln, Wochenchallenge 2 Mal dabei und 1 Mal geschafft: ' . $pk['punkte'] . ' / ' . count( $pk['zeilen'] ) );
+	$mh = $GLOBALS['M']['mxnl_ent']; $GLOBALS['M']['mxnl_ent'] = array(); $pk2 = mxtg_punkte( 1, mxtg_werte( 1 ) ); $GLOBALS['M']['mxnl_ent'] = $mh;
+	p( 2 === $pk2['zeilen']['hyp']['n'] && 719 === $pk2['punkte'] && 5 === (int) $GLOBALS['M']['mxtg_pz']['max']['bolt'], 'Punkte sinken nicht, wenn alte Tage aus dem Speicher fallen (Hypnose)' );
+	$GLOBALS['M']['mxbn_ue'] = array( 'w' => tag( 2 ), 't' => array( tag( 2 ), tag( 1 ), tag( 0 ) ) ); $pk3 = mxtg_punkte( 1, mxtg_werte( 1 ) ); $GLOBALS['M']['mxbn_ue'] = array( 'w' => tag( -5 ), 't' => array( tag( -5 ), tag( -4 ) ) ); $pk4 = mxtg_punkte( 1, mxtg_werte( 1 ) );
+	p( 3 === $pk3['zeilen']['ue']['n'] && 5 === $pk4['zeilen']['ue']['n'] && 724 === $pk4['punkte'], 'Übung der Woche: die Tage früherer Wochen bleiben im Konto (3, dann 5)' );
+	unset( $GLOBALS['M']['mxbn_ue'] ); $GLOBALS['M']['mxtg_pz']['ue'] = array(); unset( $GLOBALS['M']['mxtg_pz']['max']['ue'] );
+	$GLOBALS['M']['mxbn_p'] = array( 'Der Helfer' => array( 'angst' => 'Angst, nicht zu genügen', 'pol' => 'Fürsorge', 'stufe' => 2 ), 'Der Streber' => array( 'will' => '', 'stufe' => 1 ) ); $pk5 = mxtg_punkte( 1, mxtg_werte( 1 ) ); unset( $GLOBALS['M']['mxbn_p'], $GLOBALS['M']['mxtg_pz']['max']['pfeld'], $GLOBALS['M']['mxtg_pz']['max']['pstufe'] );
+	p( 2 === $pk5['zeilen']['pfeld']['n'] && 3 === $pk5['zeilen']['pstufe']['n'] && 34 === $pk5['zeilen']['pfeld']['p'] + $pk5['zeilen']['pstufe']['p'], 'Aspekt-Profil: 2 ausgefüllte Felder und 3 Stufen im Rad' );
+	p( array( 0, 100, 400, 1200, 3000, 6000, 12000, 25000, 50000 ) === array_column( mxtg_level_liste(), 0 ) && 5 === mxtg_level( 3000 )['nr'] && 4 === mxtg_level( 2999 )['nr'], 'Neue Level-Grenzen' );
+	p( false !== strpos( $teil( $v, 'u' ), 'In den letzten 30 Tagen: <b>+119 Punkte</b> <em class="up">▲</em>, in den 30 Tagen davor +100.' ) && false !== strpos( $teil( $v, 'u' ), 'Bei diesem Tempo erreichst du „Wanderer“ in etwa 142 Tagen.' ), 'Level: Punkte in 30 Tagen gegen die 30 davor und das Tempo zum nächsten Level' );
+	$vo = explode( 'Die 9 Level', explode( 'Noch offen: die jeweils nächste Stufe', $teil( $v, 'd' ) )[1] ?? '' )[0];
 	p( false !== strpos( $vo, '30 Reality Switches</b><small>11 von 30</small>' ) && false === strpos( $vo, '50 Reality Switches' ) && false === strpos( $vo, '100 Reality Switches' ) && false === strpos( $vo, '200 Träume' ) && false !== strpos( $vo, '30 Karten</b><small>4 von 30</small>' ) && false === strpos( $vo, '100 Karten' ), 'Level, Noch offen: je Reihe nur die nächste Stufe, jede mit Stand' );
 	p( array( 'karten', 'karten', 'karten', 'checkins' ) === array_slice( array_values( mxfn_abz_reihen( mxtg_werte( 1 ) ) ), 0, 4 ), 'Abzeichen-Reihen: die drei Karten-Abzeichen gehören zusammen' );
 	// 52 Wochen

@@ -464,7 +464,7 @@ function mxfn_tag_merken_leise() {
 // Auf der BaseCamp-Seite und nach dem Speichern eines Eintrags (höchstens alle 3 Minuten)
 add_action( 'wp_footer', function () { if ( function_exists( 'mxco_is_page' ) && mxco_is_page() ) { mxfn_tag_merken_leise(); mxfn_pkt_leise(); } }, 99 );
 function mxfn_pkt_leise() {
-	if ( ! is_user_logged_in() || ! function_exists( 'mxtg_werte' ) ) { return; } $uid = get_current_user_id(); $m = get_user_meta( $uid, 'mxfn_pkt', true ); if ( is_array( $m ) && isset( $m[ mxfn_heute() ] ) ) { return; }
+	if ( ! is_user_logged_in() || ! function_exists( 'mxtg_werte' ) ) { return; } $uid = get_current_user_id(); $m = get_user_meta( $uid, 'mxfn_pkt2', true ); if ( is_array( $m ) && isset( $m[ mxfn_heute() ] ) ) { return; }
 	try { $w = mxtg_werte( $uid ); mxfn_pkt_merken( $uid, (int) ( $w['punkte'] ?? 0 ) ); } catch ( \Throwable $e ) { return; }
 }
 add_action( 'shutdown', function () { if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() && ! empty( $_POST ) ) { mxfn_tag_merken_leise(); } }, 1 );
@@ -991,8 +991,8 @@ function mxfn_k_relax( $uid ) {
 // ---------------------------------------------------------------------------
 // Punkte je Tag merken (user_meta mxfn_pkt, Tag => Punkte, 100 Tage), damit „Punkte in 30 Tagen“ und das Tempo zum nächsten Level möglich sind
 function mxfn_pkt_merken( $uid, $punkte ) {
-	$m = get_user_meta( $uid, 'mxfn_pkt', true ); $m = is_array( $m ) ? $m : array(); $h = mxfn_heute(); if ( isset( $m[ $h ] ) && (int) $m[ $h ] === (int) $punkte ) { return $m; }
-	$m[ $h ] = (int) $punkte; krsort( $m ); $m = array_slice( $m, 0, 100, true ); update_user_meta( $uid, 'mxfn_pkt', $m ); return $m;
+	$m = get_user_meta( $uid, 'mxfn_pkt2', true ); $m = is_array( $m ) ? $m : array(); $h = mxfn_heute(); if ( isset( $m[ $h ] ) && (int) $m[ $h ] === (int) $punkte ) { return $m; }
+	$m[ $h ] = (int) $punkte; krsort( $m ); $m = array_slice( $m, 0, 100, true ); update_user_meta( $uid, 'mxfn_pkt2', $m ); return $m;
 }
 // Punkte vor rund $tage Tagen: der jüngste gemerkte Stand, der mindestens so alt ist; sonst (wenn $sonst) der älteste überhaupt. array( Tag, Punkte ) oder null
 function mxfn_pkt_vor( $m, $tage, $sonst = false ) {
@@ -1002,9 +1002,9 @@ function mxfn_pkt_vor( $m, $tage, $sonst = false ) {
 }
 // Zu welcher Reihe ein Abzeichen gehört (z. B. alle Abzeichen für Reality Checks): Nummer des Abzeichens => Name des Werts
 function mxfn_abz_reihen( $w ) {
-	$base = array(); foreach ( $w as $k => $v ) { $base[ $k ] = is_bool( $v ) ? $v : 0; } $map = array();
+	$base = array(); foreach ( $w as $k => $v ) { $base[ $k ] = is_bool( $v ) ? $v : ( is_array( $v ) ? array() : 0 ); } $map = array();
 	foreach ( $w as $k => $v ) {
-		if ( is_bool( $v ) || 'punkte' === $k ) { continue; } $p = $base; $p[ $k ] = 1000000000;
+		if ( ! is_int( $v ) && ! is_float( $v ) || 'punkte' === $k ) { continue; } $p = $base; $p[ $k ] = 1000000000;
 		foreach ( (array) mxtg_abzeichen( $p ) as $i => $x ) { if ( ! empty( $x[3] ) && ! isset( $map[ $i ] ) ) { $map[ $i ] = (string) $k; } }
 	}
 	ksort( $map ); return $map;
@@ -1034,13 +1034,9 @@ function mxfn_k_level( $uid ) {
 		if ( $lv['next'] && $gew > 0 && $tage >= 7 ) { $noch = (int) ceil( (int) $lv['fehlt'] / ( $gew / $tage ) ); $tx .= ' Bei diesem Tempo erreichst du „' . esc_html( $lv['next'] ) . '“ in etwa ' . ( $noch <= 1 ? 'einem Tag' : mxfn_zahl( $noch ) . ' Tagen' ) . '.'; }
 	}
 	if ( '' !== $tx ) { $u .= '<p class="mxfn-zy">' . $tx . '</p>'; }
-	// Woher deine Punkte kommen: jede Zeile zeigt, was wie viel zählt
-	$je5 = (int) floor( ( (int) $w['reality'] + (int) $w['bewusst'] + (int) $w['atem'] + (int) $w['meditation'] + (int) $w['dankbarkeit'] + (int) $w['asp'] + (int) ( $w['bb'] ?? 0 ) + (int) ( $w['rb'] ?? 0 ) + (int) $w['rs'] ) / 5 );
-	$pk = array( 'Aktive Tage (je 10)' => (int) $w['tage'] * 10, 'Check-ins (je 3)' => (int) $w['checkins'] * 3, 'Tageskarten (je 3)' => (int) $w['karten'] * 3, 'Trigger (je 3)' => (int) $w['trigger'] * 3, 'Glaubenssätze (je 3)' => (int) $w['glaub'] * 3,
-		'Träume (je 2)' => (int) ( $w['traeume'] ?? 0 ) * 2, 'Tage mit Mahlzeiten (je 2)' => (int) ( $w['essen'] ?? 0 ) * 2, 'Likes für deine Beiträge (je 2)' => (int) $w['likes'] * 2, 'Lichtblicke (je 1)' => (int) ( $w['licht'] ?? 0 ), 'Ruhepol-Übungen (je 1)' => (int) ( $w['ruhepol'] ?? 0 ),
-		'Zähler, Aspektwechsel und Reality Switch (5 Einträge = 1)' => $je5 );
-	arsort( $pk );
-	if ( $pk ) { $u .= mxfn_s( 'Woher deine Punkte kommen', mxfn_balken( $pk ), 'In Klammern steht, wie viele Punkte ein Eintrag bringt.' ); }
+	// Woher deine Punkte kommen: im Überblick je Bereich, im Detail jede einzelne Regel mit Anzahl und Punkten
+	$pz = (array) ( $w['pz'] ?? array() ); $bp = array(); foreach ( $pz as $x ) { $bp[ (string) $x['b'] ] = ( $bp[ (string) $x['b'] ] ?? 0 ) + (int) $x['p']; } arsort( $bp );
+	if ( $bp ) { $u .= mxfn_s( 'Woher deine Punkte kommen', mxfn_balken( $bp ), 'Jede einzelne Regel steht unter „Alles im Detail“.' ); }
 	$nah = array_values( array_filter( $next, function ( $x ) { return $x[5] > 0; } ) );
 	if ( $nah ) { $zb = ''; foreach ( array_slice( $nah, 0, 4 ) as $a ) { $zb .= $zeile( $a ); } $u .= mxfn_s( 'Deine nächsten Abzeichen', $zb ); }
 	if ( function_exists( 'mxcx_aktiv' ) && mxcx_aktiv() && function_exists( 'mxcx_stufen' ) ) {
@@ -1054,6 +1050,11 @@ function mxfn_k_level( $uid ) {
 	if ( $next ) { $zb = ''; foreach ( $next as $a ) { $zb .= $zeile( $a ); } $det .= mxfn_s( 'Noch offen: die jeweils nächste Stufe', $zb, count( $offen ) > count( $next ) ? 'Je Reihe steht hier das nächste Abzeichen mit deinem Stand. Die höheren Stufen erscheinen, sobald du es geschafft hast.' : '' ); }
 	$pl = '<ul class="mxfn-lv">'; foreach ( mxtg_level_liste() as $i => $x ) { $cl = ( $i + 1 ) === (int) $lv['nr'] ? 'am' : ( $w['punkte'] >= $x[0] ? 'ok' : '' ); $pl .= '<li class="' . $cl . '"><span>' . ( $w['punkte'] >= $x[0] ? '✅ ' : '' ) . ( $i + 1 ) . '. ' . esc_html( $x[1] ) . '</span><span>ab ' . mxfn_zahl( $x[0] ) . '</span></li>'; } $pl .= '</ul>';
 	$det .= mxfn_s( 'Die ' . count( mxtg_level_liste() ) . ' Level', $pl, 'Ab so vielen Punkten erreichst du das Level.' );
+	if ( $pz ) {
+		$tb = ''; $vb = ''; $je = function ( $x ) { return $x < 1 ? '⅕' : (string) (int) $x; };
+		foreach ( $pz as $x ) { if ( (string) $x['b'] !== $vb ) { $vb = (string) $x['b']; $tb .= '<tr class="g"><th colspan="4">' . esc_html( $vb ) . '</th></tr>'; } $tb .= '<tr' . ( $x['p'] ? '' : ' class="nu"' ) . '><td>' . esc_html( (string) $x['t'] ) . '</td><td>' . mxfn_zahl( $x['n'] ) . '</td><td>× ' . $je( $x['je'] ) . '</td><td><b>' . mxfn_zahl( $x['p'] ) . '</b></td></tr>'; }
+		$det .= mxfn_s( 'Alle Punkte im Einzelnen', '<table class="mxfn-t mxfn-pt"><tr><th>Wofür</th><th>Anzahl</th><th>je</th><th>Punkte</th></tr>' . $tb . '</table>', 'Für alles gibt es Punkte. Grau ist, was du noch nicht genutzt hast.' );
+	}
 	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'det' => $det );
 }
 function mxfn_k_woche( $uid ) {
@@ -1398,7 +1399,8 @@ function mxfn_css() {
 .mxfn-sa.e{grid-template-columns:repeat(8,minmax(0,1fr))}.mxfn-sa.e>div>b{font-size:12.5px;color:#14112b;line-height:1}.mxfn-sa.e i{height:84px}.mxfn-sa.e u{background:var(--c,#64748b);border-radius:6px 6px 0 0}.mxfn-sa.z7{grid-template-columns:repeat(7,minmax(0,1fr))}.mxfn-sa.z7 i{height:54px}.mxfn-sa.z7 u{background:rgba(20,17,43,.28)}.mxfn-sa.z7 .ok u{background:var(--c,#64748b)}
 .mxfn-gold .mxfn-sa.e u{background:#e2b93b}
 .mxfn-zk{margin:0 0 14px;padding:12px;border-radius:16px;border:1.5px solid var(--c,#64748b);background:#fff}.mxfn-zk>h4{margin:0 0 8px;font-size:16px;line-height:1.3;color:#14112b!important}.mxfn-zk .mxfn-z{margin-bottom:10px}
-.mxfn-kd .tx b.lw{font-size:clamp(10.5px,3vw,12.5px);overflow-wrap:normal;word-break:normal;white-space:nowrap;letter-spacing:-.01em}@media(min-width:700px){.mxfn-kd .tx b.lw{font-size:13.5px}}@media(max-width:345px){.mxfn-kd .tx b.lw{font-size:9.5px;white-space:normal;overflow-wrap:anywhere}}.mxfn-sa.z7.an u{background:var(--c,#64748b)}.mxfn-nx{margin:4px 0 0!important;font-size:13px;line-height:1.35;color:#5a567a!important}.mxfn-nx b{color:#14112b}.mxfn-zb b small{font-weight:400;font-size:12px;color:#5a567a}
+.mxfn-kd .tx b.lw{font-size:clamp(10.5px,3vw,12.5px);overflow-wrap:normal;word-break:normal;white-space:nowrap;letter-spacing:-.01em}@media(min-width:700px){.mxfn-kd .tx b.lw{font-size:13.5px}}@media(max-width:345px){.mxfn-kd .tx b.lw{font-size:9.5px;white-space:normal;overflow-wrap:anywhere}}.mxfn-sa.z7.an u{background:var(--c,#64748b)}.mxfn-pt tr.g th{padding-top:12px;text-align:left;font-size:13.5px;color:#14112b;border-bottom:2px solid var(--c,#64748b)}.mxfn-pt td:first-child{overflow-wrap:anywhere}.mxfn-pt td{white-space:nowrap}.mxfn-pt td:first-child{white-space:normal}.mxfn-pt tr.nu td{color:#8a879c}.mxfn-pt tr.nu td b{color:#8a879c;font-weight:400}
+.mxfn-nx{margin:4px 0 0!important;font-size:13px;line-height:1.35;color:#5a567a!important}.mxfn-nx b{color:#14112b}.mxfn-zb b small{font-weight:400;font-size:12px;color:#5a567a}
 .mxfn-tk{display:flex;align-items:flex-end;gap:2px;height:96px;padding:0 0 2px;border-bottom:1px solid rgba(20,17,43,.18)}.mxfn-tk>i{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:2px;font-style:normal}.mxfn-tk u{display:block;width:100%;height:22%;border-radius:3px;background:var(--c,#2f47a8);text-decoration:none}.mxfn-tk u.m,.mxfn-leg i.m{background:#c9772a;border-color:#c9772a}.mxfn-tk u.k{background:#e2b93b}.mxfn-tk u.y,.mxfn-leg i.y{background:#0e8aa8;border-color:#0e8aa8}.mxfn-tk i.n u{height:5px;background:rgba(20,17,43,.22)}
 .mxfn-tkl{display:flex;justify-content:space-between;margin:3px 0 0!important;font-size:11.5px;color:#5a567a!important}.mxfn-st.kl b{font-size:17px}.mxfn-zk>.mxfn-gh2{margin-top:10px!important}.mxfn-zk>:last-child{margin-bottom:0!important}.mxfn-zk .mxfn-bs{margin:0 0 4px}
 .mxfn-alt{color:#14112b}.mxfn-alt .mxk-card,.mxfn-alt .mxa-ber-sec,.mxfn-alt .mxbo-card,.mxfn-alt .mxst-card{background:#fff!important;color:#14112b!important;border:1px solid rgba(20,17,43,.14)!important;border-radius:14px!important;box-shadow:none!important;margin:0 0 10px!important}

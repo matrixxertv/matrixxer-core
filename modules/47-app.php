@@ -1130,7 +1130,7 @@ function mxa_reise_karte( $uid ) {
 	// Bereich Level
 	$pl = '<h4>Die 9 Level</h4><ul class="mxr-lv">';
 	foreach ( mxtg_level_liste() as $i => $x ) { $cl = ( $i + 1 ) === (int) $lv['nr'] ? 'am' : ( $w['punkte'] >= $x[0] ? 'ok' : '' ); $pl .= '<li class="' . $cl . '"><span>' . ( $w['punkte'] >= $x[0] ? '✅ ' : '' ) . ( $i + 1 ) . '. ' . esc_html( $x[1] ) . '</span><span>ab ' . number_format_i18n( $x[0] ) . ' Punkten</span></li>'; }
-	$pl .= '</ul><p class="mxk-small" style="margin:8px 0 0"><b>So bekommst du Punkte:</b> jeder aktive Tag 10 (Tageskarte aufgedeckt oder eingecheckt), jede Tageskarte 3, jeder Check-in 3 und je 5 Einträge bei Atmen, Meditieren, Reality Check, Bewusst werden und Dankbarkeit 1.</p>';
+	$pl .= '</ul><p class="mxk-small" style="margin:8px 0 0"><b>So bekommst du Punkte:</b> für alles, was du im BaseCamp tust. Was wie viel zählt und woher deine Punkte kommen, steht in Mein Fortschritt unter „Level &amp; Abzeichen“.</p>';
 	// Bereich Abzeichen
 	$rc = function_exists( 'mxtg_zaehler_heute' ) ? mxtg_zaehler_heute( array( 'reality' ) ) : null; $bw = function_exists( 'mxtg_zaehler_heute' ) ? mxtg_zaehler_heute( array( 'bewusst' ) ) : null;
 	$pa = '<h4>Abzeichen (' . count( $ok ) . ' von ' . count( $items ) . ')</h4>';

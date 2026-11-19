@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-19' => array(
+			array( 'neu', '<b>Punkte für alles, neue Level-Grenzen</b>: Ab jetzt gibt es für alles Punkte, auch für 52 Wochen, Academy, Tagebuch, Klarträume und Beiträge. Die Level sind dafür deutlich höher gesteckt, dein Level kann deshalb zunächst niedriger sein als bisher. Alle Regeln stehen in Mein Fortschritt unter „Level &amp; Abzeichen“.' ),
 			array( 'neu', '<b>Mein Fortschritt, Dranbleiben</b>: Du siehst, woher deine Punkte kommen und wann das nächste Level kommt. 52 Wochen zeigt die Aufgabe der Woche, die Academy deine nächste Lektion und die Wochenchallenge, wie du mitmachst.' ),
 			array( 'neu', '<b>Mein Fortschritt, Nachtlabor und Relax & Atmen</b>: Im Nachtlabor siehst du deinen Fokus mit Stufe und deine Traumkurve der letzten 30 Tage. Bei Relax & Atmen stehen Atmen, Meditation und BOLT nebeneinander, mit deinen häufigsten Übungen und neuen Zusammenhängen.' ),
 			array( 'neu', '<b>Intention im Check-in</b>: Oben steht deine Intention von gestern mit der Frage „Hat sie gewirkt?“. Darunter trägst du nur noch die Intention für heute ein und zählst sie.' ),
