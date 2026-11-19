@@ -18,6 +18,8 @@ function mxjz_ok() {
 	if ( ! is_user_logged_in() || ! function_exists( 'mxln_heute' ) || ! function_exists( 'mxln_save_check' ) || ! function_exists( 'mxln_tb_neu' ) || ! function_exists( 'mxtb_eintraege' ) || ! function_exists( 'mxtg_daten' ) ) { return false; }
 	return current_user_can( 'manage_options' ) || '0' !== (string) get_option( 'mxjz_alle', '1' );
 }
+// Tagebuch-Zeile nur, wenn „Tagebuch geschrieben“ in Mein Tag angeschaltet ist (standardmäßig aus)
+function mxjz_tb_an( $uid ) { if ( ! function_exists( 'mxht_wahl' ) ) { return true; } $w = mxht_wahl( $uid ); return isset( $w['lb_tagebuch'] ) && ! empty( $w['lb_tagebuch'] ); }
 function mxjz_schritte() { return array( 'tag' => 'Mein Tag', 'stimmung' => 'Stimmung und Energie', 'frage' => 'Frage des Tages', 'lb' => 'Lichtblick', 'intention' => 'Intention' ); }
 function mxjz_gesehen( $uid ) { $m = get_user_meta( $uid, 'mxjz_d', true ); return is_array( $m ) ? $m : array(); }
 function mxjz_intention( $uid ) {
@@ -99,7 +101,7 @@ function mxjz_cfg( $uid, $st ) {
 		'zul' => function_exists( 'mxmr_intention_zuletzt' ) ? mxmr_intention_zuletzt( $uid ) : array(), 'intok' => function_exists( 'mxnn_save_intention' ) || function_exists( 'mxmr_save_intention' ) ? 1 : 0,
 		'essen' => function_exists( 'mxtb_ein' ) && function_exists( 'mxtb_url' ) && ( mxtb_ein( 'ernaehrung' ) || mxtb_ein( 'mittel' ) ) ? mxtb_url( array( 'p' => 'essen' ) ) : '', 'ern' => function_exists( 'mxtb_ein' ) && mxtb_ein( 'ernaehrung' ) ? 1 : 0, 'mit' => function_exists( 'mxtb_ein' ) && mxtb_ein( 'mittel' ) ? 1 : 0,
 		'essenu' => function_exists( 'mxln_url' ) ? array( 'm0' => mxln_url( array( 'p' => 'essen', 'mz' => 0 ) ), 'm1' => mxln_url( array( 'p' => 'essen', 'mz' => 1 ) ), 'm2' => mxln_url( array( 'p' => 'essen', 'mz' => 2 ) ), 'm3' => mxln_url( array( 'p' => 'essen', 'mz' => 'sn' ) ), 's' => mxln_url( array( 'p' => 'essen', 'mz' => 's' ) ) ) : array(),
-		'zy' => function_exists( 'mxdd_zyklus_daten' ) && function_exists( 'mxtb_ein' ) && mxtb_ein( 'zyklus' ) ? mxdd_zyklus_daten() : null, 'schritte' => mxjz_schritte() );
+		'zy' => function_exists( 'mxdd_zyklus_daten' ) && function_exists( 'mxtb_ein' ) && mxtb_ein( 'zyklus' ) ? mxdd_zyklus_daten() : null, 'tbs' => mxjz_tb_an( $uid ) ? 1 : 0, 'schritte' => mxjz_schritte() );
 }
 // „Was ist gerade?“ steht im Check-in nur, wenn in „Mein Tag“ mindestens einer dieser Punkte angeschaltet ist: Aspektwechsel, Trigger, Reality Switch
 // Mein tragender Satz im Check-in: nur wenn „Mein tragender Satz des Tages“ in Mein Tag angeschaltet ist
@@ -338,7 +340,7 @@ function mxjz_js() {
   if(C.lbok)r.push(lichtZeile());
   r.push({k:"intention",ic:"🎯",t:"Intention für die Nacht",fertig:false,wert:function(){return S.int?S.int.text:"noch offen"},ok:function(){return ok("intention")},bau:function(bd){var b=wrap(bd);if(C.intok)intentionBau(b,null);else b.appendChild(el("p","mxjz-info","Die Intention lässt sich gerade nicht eintragen."));return null}});
   if(C.ern)r.push(mahlZeile(2,"🥗","Abendbrot"));
-  r.push(tbZeile(false));if(C.zy)r.push(zyZeile());r.push(jetztZeile("a"));return r};
+  if(C.tbs)r.push(tbZeile(false));if(C.zy)r.push(zyZeile());r.push(jetztZeile("a"));return r};
  var szZeile=function(){return {k:"satz",ic:"🌟",t:"Mein tragender Satz",fertig:false,wert:function(){var q=C.sz;return q?(q.n+" von "+q.z+" gesagt"):""},ok:function(){var q=C.sz;return !!q&&q.n>=q.z},bau:function(bd){var b=wrap(bd),q=C.sz;if(!q)return null;var p=el("p","mxjz-frage",q.t),g=btn("mxjz-pr","");var an=function(){q=C.sz||q;g.textContent=q.n>=q.z?"✓ Heute "+q.z+"× gesagt":"Gesagt ("+q.n+" von "+q.z+")";g.disabled=q.n>=q.z};an();g.onclick=function(){g.disabled=true;jz({o:"satz"},function(er){if(er){g.disabled=false;return}an();if(window.mxci)inl()})};b.appendChild(p);b.appendChild(el("p","mxjz-info","Sprich ihn über den Tag verteilt laut oder innerlich aus. Jeder Tipp zählt einmal."));b.appendChild(g);return null}}};
  var suN=function(){var n=0,k;for(k in (S.su||{}))n+=+S.su[k]||0;return n};
  var ernZeile=function(){return {k:"ern",ic:"🍽️",t:"Ernährung",fertig:false,mehr:"noch etwas eintragen",wert:function(){var n=0,su=suN();[0,1,2].forEach(function(k){if(S.ml&&S.ml[k])n++});var t=n?n+(n===1?" Mahlzeit":" Mahlzeiten")+(S.sn?" · Snack":""):(S.sn?"Snack eingetragen":"");if(su)t+=(t?" · ":"")+"Supplemente";return t||"noch nichts"},
@@ -348,7 +350,7 @@ function mxjz_js() {
    b.appendChild(g);return null}}};
  if(W.getAttribute("data-inl")&&window.mxci){var HE=document.getElementById("mxci-e");
   if(HE){var h1=new Date().getHours(),sl1=h1<17?"mittag":"abend",ra=rowsAbend(),get=function(k){return ra.filter(function(r){return r.k===k})[0]},ee=[stZeile(sl1,sl1==="abend"?"stimmung":"st")];
-   if(C.ern||C.mit)ee.push(ernZeile());if(C.lbok)ee.push(get("lb"));if(C.jt)ee.push(jetztZeile(h1<17?"t":"a"));if(C.zy)ee.push(zyZeile());if(C.sz)ee.push(szZeile());ee.push(tbZeile(false));ee.push(get("frage"));ee.push(get("intention"));
+   if(C.ern||C.mit)ee.push(ernZeile());if(C.lbok)ee.push(get("lb"));if(C.jt)ee.push(jetztZeile(h1<17?"t":"a"));if(C.zy)ee.push(zyZeile());if(C.sz)ee.push(szZeile());if(C.tbs)ee.push(tbZeile(false));ee.push(get("frage"));ee.push(get("intention"));
    ee=ee.filter(Boolean);IL.e=window.mxci.liste(HE,ee)}
   inl=alleNeu;inl()}
  var pb=W.querySelector(".mxjz-plus"),ab=W.querySelector(".mxjz-abend");if(pb)pb.onclick=function(){fenster();plus("")};if(ab)ab.onclick=function(){fenster();abend(erster())};
