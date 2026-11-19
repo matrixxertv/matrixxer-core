@@ -522,7 +522,7 @@ function mxmr_js() {
  if(W.getAttribute("data-inl")&&window.mxci){var host=document.getElementById("mxci-e");if(host){var IC={traum:"🌙",schlaf:"😴",stimmung:"💭",aspekt:"🎭",intention:"🎯"};
   var mk=function(k){return {k:k,ic:IC[k],t:NAME[k],spar:k==="traum"||k==="intention",wert:function(){return wert(k)},ok:function(){return da(k)},
    bau:function(bd){var sh=el("div","mxmr-sh mxmr-inl"),c=el("div","mxmr-c"),b=el("div","mxmr-bd");c.setAttribute("data-th","tag");c.appendChild(b);sh.appendChild(c);bd.appendChild(sh);ix=ST.indexOf(k);return BAU[k](b)}}};
-  var ri=mk("intention");ri.k="intention_t";ri.t="Intention für den Tag";
+  var ri=mk("intention");ri.k="intention_t";ri.t="Meine Intention";
   // Intention wiederholen steht direkt in der Zeile (die Kachel darunter entfällt)
   var bau0=ri.bau;ri.bau=function(bd){var r=bau0(bd);if((S.intention||{}).text){iwKn=el("button","");iwKn.type="button";iwKn.style.cssText="display:block;width:100%;min-height:46px;margin:12px 0 0;padding:0 14px;border-radius:999px;border:2px solid #7c4dff;background:#fff;color:#4b2fd0;font:800 15px/1.2 inherit;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0";iwTxt();iwKn.onclick=function(){var kn=iwKn;kn.disabled=true;post({s:"iw"},function(f){kn.disabled=false;if(f)return;iwTxt();iwStand();try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:"int",n:+S.iw||0}}))}catch(zx){}})};bd.appendChild(iwKn)}return r};
   var ZL=C.zl||{traum:1,aspekt:1,intention:1},rs=[];if(ZL.traum)rs.push(mk("traum"));rs.push(mk("schlaf"));if(ZL.aspekt)rs.push(mk("aspekt"));if(ZL.intention)rs.push(ri);L=window.mxci.liste(host,rs);inl=function(){if(window.mxci.eNeu)window.mxci.eNeu()};inl();

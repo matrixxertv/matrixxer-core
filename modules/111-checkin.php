@@ -387,7 +387,7 @@ function mxci_zahl( $uid ) {
 	if ( $z['lb'] ) { $p( 'lb', ! empty( $j['lb'] ) ); }
 	if ( $z['jetzt'] ) { $p( 'jetzt', ! empty( $j['nm'][ $ab ? 12 : 11 ] ) || (int) ( $j['jn'][ $ab ? 'a' : 't' ] ?? 0 ) > 0 ); }
 	if ( $z['satz'] ) { $q = (array) mxjz_sz( $uid ); $p( 'satz', (int) ( $q['n'] ?? 0 ) >= (int) ( $q['z'] ?? 10 ) ); }
-	$p( 'frage', ! empty( $jo['frage'] ) ); if ( $z['intention'] ) { $p( 'intention', ! empty( $jo['intention'] ) ); }
+	$p( 'frage', ! empty( $jo['frage'] ) ); if ( $z['intention'] && ! function_exists( 'mxmr_stand' ) ) { $p( 'intention', ! empty( $jo['intention'] ) ); } // seit 1.491.0 nur noch eine Zeile „Meine Intention“
 	if ( $z['wo'] ) { $p( 'wo', ! empty( ( (array) mxci_wo_cfg( $uid ) )['ok'] ) ); }
 	return array( count( array_filter( $l ) ), count( $l ) );
 }
