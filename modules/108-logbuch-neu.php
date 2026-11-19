@@ -137,7 +137,15 @@ function mxln_x_stand( $a, $werte, $heute ) {
 function mxln_zyklus( $tag ) {
 	if ( ! function_exists( 'mxtb_ein' ) || ! mxtb_ein( 'zyklus' ) || ! function_exists( 'mxtb_phase' ) ) { return null; }
 	$ph = mxtb_phase( $tag ); if ( ! $ph ) { return null; } $n = function_exists( 'mxtb_phasen' ) ? mxtb_phasen() : array();
-	return 'Zyklustag ' . (int) $ph['tag'] . ( isset( $n[ $ph['phase'] ] ) ? ' · ' . $n[ $ph['phase'] ] : '' );
+	// Auf der Kachel zählt vor allem, wie lange es noch dauert: bis zum Eisprung, danach bis zur Periode
+	$tage = function ( $z ) { return 'Noch ' . (int) $z . ( 1 === (int) $z ? ' Tag' : ' Tage' ); };
+	$bo = (int) ( $ph['bis_ov'] ?? 0 ); $bp = (int) ( $ph['bis_per'] ?? 0 );
+	if ( $bo > 0 ) { $w = $tage( $bo ) . ' bis zum Eisprung'; }
+	elseif ( 0 === $bo ) { $w = 'Eisprung heute erwartet'; }
+	elseif ( $bp > 0 ) { $w = $tage( $bp ) . ' bis zur Periode'; }
+	elseif ( 0 === $bp ) { $w = 'Periode heute erwartet'; }
+	else { $w = isset( $n[ $ph['phase'] ] ) ? $n[ $ph['phase'] ] : ''; }
+	return 'Zyklustag ' . (int) $ph['tag'] . ( '' !== $w ? ' · ' . $w : '' );
 }
 function mxln_checks( $x, $g ) {
 	$o = array(); $f = (array) ( $x['f'] ?? array() );
