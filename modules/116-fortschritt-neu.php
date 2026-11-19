@@ -211,7 +211,7 @@ function mxfn_kacheln( $uid ) {
 	if ( function_exists( 'mxbn_rs_ueb' ) && function_exists( 'mxbo_alle' ) ) { $k['matrix'] = array( '🌐', 'Matrix & Realität', 'Reality Switch, deine Muster', '#2f7fb8', 'b' ); }
 	if ( function_exists( 'mxnn_weg' ) || function_exists( 'mxnl_kurve_html' ) ) { $k['nacht'] = array( '🌙', 'Nachtlabor', 'Träume, Klarträume, was wirkt', '#2f47a8', 'b' ); }
 	if ( function_exists( 'mxat_bolt' ) || function_exists( 'mxz_summen' ) ) { $k['relax'] = array( '🌬', 'Relax & Atmen', 'BOLT, Atmen, Meditation', '#b8921c', 'b' ); }
-	if ( function_exists( 'mxz_liste' ) && function_exists( 'mxz_stand' ) ) { $k['zaehler'] = array( '🔢', 'Meine Zähler', 'Reality Check, bewusste Momente', '#9c3d54', 'b' ); }
+	if ( function_exists( 'mxz_liste' ) && function_exists( 'mxz_stand' ) ) { $k['zaehler'] = array( '🔢', 'Meine Zähler', 'Reality Check, Intention, Satz', '#9c3d54', 'b' ); }
 	if ( function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_daten' ) && mxst_daten( $uid ) ) { $k['ruhepol'] = array( '🌿', 'Ruhepol', 'Wert, Serien, Verlauf', '#5f7f8f', 'b' ); }
 	if ( function_exists( 'mxtg_werte' ) ) { $k['level'] = array( '⭐', 'Level & Abzeichen', $b['level'] ? 'Level ' . $b['level'] . ' · ' . $b['lname'] : 'Punkte und Abzeichen', '#8c6b4f', 'd' ); }
 	if ( function_exists( 'mxco_weeks' ) ) { $k['woche'] = array( '📅', '52 Wochen', $b['woche'] ? 'Woche ' . $b['woche'] . ' von ' . $b['wmax'] : 'Noch nicht gestartet', '#008f8c', 'd' ); }
@@ -813,14 +813,31 @@ function mxfn_k_relax( $uid ) {
 	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'det' => $det );
 }
 
-// Meine Zähler: Reality Check, bewusste Momente, Dankbarkeit und der eigene Zähler (ohne Atmen und Meditieren)
+// Zähler mit eigenem Speicher: Intention für die Nacht (user_meta mxmr_iw, Tag => Anzahl) und tragender Satz (user_meta mxen_satz_v, Tag => Anzahl, ab 1.494.0).
+// Rückgabe wie ein Zähler aus mxz_liste, aber mit fertigem Stand (Schlüssel 'stand': tage der letzten 7 Tage, woche, gesamt).
+function mxfn_zaehler_stand( $alle ) {
+	$h = mxfn_heute(); $tage = array(); for ( $i = 6; $i >= 0; $i-- ) { $d = mxfn_plus( $h, -$i ); $tage[ $d ] = max( 0, (int) ( $alle[ $d ] ?? 0 ) ); }
+	return array( 'tage' => $tage, 'woche' => array_sum( $tage ), 'gesamt' => array_sum( array_map( 'intval', (array) $alle ) ) );
+}
+function mxfn_zaehler_extra( $uid ) {
+	$o = array();
+	$iw = get_user_meta( $uid, 'mxmr_iw', true ); $iw = is_array( $iw ) ? $iw : array();
+	if ( array_sum( array_map( 'intval', $iw ) ) > 0 ) { $o[] = array( 'slug' => 'x_int', 'icon' => '🎯', 'titel' => 'Intention für die Nacht', 'art' => 'tipp', 'ziel' => function_exists( 'mxmr_iw_ziel' ) ? (int) mxmr_iw_ziel() : 10, 'stand' => mxfn_zaehler_stand( $iw ) ); }
+	$sv = get_user_meta( $uid, 'mxen_satz_v', true ); $sv = is_array( $sv ) ? $sv : array();
+	$sz = get_user_meta( $uid, 'mxen_satz_z', true ); if ( is_array( $sz ) && ! empty( $sz['d'] ) && (int) ( $sz['n'] ?? 0 ) > (int) ( $sv[ $sz['d'] ] ?? 0 ) ) { $sv[ (string) $sz['d'] ] = (int) $sz['n']; } // der letzte gezählte Tag vor 1.494.0 zählt mit
+	if ( array_sum( array_map( 'intval', $sv ) ) > 0 ) { $o[] = array( 'slug' => 'x_satz', 'icon' => '🌟', 'titel' => 'Tragender Satz', 'art' => 'tipp', 'ziel' => function_exists( 'mxen_satz_ziel' ) ? (int) mxen_satz_ziel() : 10, 'stand' => mxfn_zaehler_stand( $sv ) ); }
+	return $o;
+}
+// Meine Zähler: Reality Check, bewusste Momente, Dankbarkeit, der eigene Zähler, Intention für die Nacht und tragender Satz (ohne Atmen und Meditieren, die stehen bei Relax)
 function mxfn_k_zaehler( $uid ) {
 	if ( ! function_exists( 'mxz_liste' ) || ! function_exists( 'mxz_stand' ) ) { return mxfn_leer( 'Die Zähler sind gerade nicht verfügbar.' ); }
 	$l = array(); foreach ( (array) mxz_liste() as $c ) { if ( ! mxfn_ist_relax( $c ) ) { $l[] = $c; } } if ( function_exists( 'mxz_eigen_c' ) ) { $e = mxz_eigen_c( $uid ); if ( $e ) { $l[] = $e; } }
+	// Seit 1.494.0: auch die Zähler aus der Zähler-Karte, die keine „richtigen“ Zähler sind (Intention für die Nacht, tragender Satz), sobald dort etwas gezählt wurde
+	foreach ( mxfn_zaehler_extra( $uid ) as $e ) { $l[] = $e; }
 	if ( ! $l ) { return mxfn_leer( 'Es ist noch kein Zähler eingerichtet.' ); }
 	$ges = 0; $bl = ''; $satz = '';
 	foreach ( $l as $c ) {
-		$s = (array) mxz_stand( $uid, $c ); $ges += (int) ( $s['gesamt'] ?? 0 ); $tage = (array) ( $s['tage'] ?? array() ); $ziel = function_exists( 'mxz_ziel' ) ? (int) mxz_ziel( $uid, $c ) : (int) ( $c['ziel'] ?? 0 ); $min = 'minuten' === ( $c['art'] ?? '' );
+		$s = isset( $c['stand'] ) ? (array) $c['stand'] : (array) mxz_stand( $uid, $c ); $ges += (int) ( $s['gesamt'] ?? 0 ); $tage = (array) ( $s['tage'] ?? array() ); $ziel = isset( $c['stand'] ) ? (int) $c['ziel'] : ( function_exists( 'mxz_ziel' ) ? (int) mxz_ziel( $uid, $c ) : (int) ( $c['ziel'] ?? 0 ) ); $min = 'minuten' === ( $c['art'] ?? '' );
 		$zt = 0; $mx = max( 1, $ziel, $tage ? max( $tage ) : 0 ); $pk = '';
 		foreach ( $tage as $d => $n ) { $ok = $ziel > 0 ? $n >= $ziel : $n > 0; if ( $ok ) { $zt++; } $pk .= '<div class="' . ( $ok ? 'ok' : '' ) . '"><b>' . (int) $n . '</b><i><u style="height:' . round( 100 * $n / $mx, 1 ) . '%"></u></i><small>' . esc_html( mxfn_wtag( (string) $d ) ) . '</small></div>'; }
 		if ( '' === $satz && (int) ( $s['woche'] ?? 0 ) > 0 ) { $satz = $c['titel'] . ': ' . ( $ziel > 0 ? 'Tagesziel an ' . $zt . ' von ' . max( 1, count( $tage ) ) . ' Tagen erreicht.' : 'an ' . $zt . ' von ' . max( 1, count( $tage ) ) . ' Tagen gezählt.' ); }

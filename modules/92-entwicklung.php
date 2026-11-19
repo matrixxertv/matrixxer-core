@@ -503,6 +503,7 @@ function mxen_satz_n() { $z = get_user_meta( get_current_user_id(), 'mxen_satz_z
 function mxen_satz_plus() {
 	$n = min( mxen_satz_ziel(), mxen_satz_n() + 1 ); $u = get_current_user_id();
 	update_user_meta( $u, 'mxen_satz_z', array( 'd' => current_time( 'Y-m-d' ), 'n' => $n ) );
+	$v = get_user_meta( $u, 'mxen_satz_v', true ); $v = is_array( $v ) ? $v : array(); $v[ current_time( 'Y-m-d' ) ] = $n; krsort( $v ); update_user_meta( $u, 'mxen_satz_v', array_slice( $v, 0, 400, true ) ); // Verlauf je Tag für Mein Fortschritt, Meine Zähler
 	if ( $n >= mxen_satz_ziel() ) { update_user_meta( $u, 'mxen_satz_ok', current_time( 'Y-m-d' ) ); }
 	return $n;
 }
