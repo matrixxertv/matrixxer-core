@@ -25,7 +25,7 @@ function mxci_jetzt() { $h = function_exists( 'mxnl_stunde' ) ? (int) mxnl_stund
 function mxci_klicks() { return array( 'mxci-p', 'mxci-ed', 'mxci-rk', 'mxci-ovx', 'mxci-fb', 'mxci-sm1', 'mxci-wsp', 'mxci-ch', 'mxci-ddk', 'mxci-ddo' ); }
 
 function mxci_html( $uid ) {
-	return mxci_css() . '<div class="mxci mxci1" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( mxci_wo_cfg( $uid ) ) ) . '"><div class="mxci-kopf mxci1-k"><b>Mein Check-in</b><em id="mxci1-n"></em></div><div class="mxci-pn" id="mxci-e"></div></div>' . mxci_js() . mxci_ov_assets();
+	return mxci_css() . '<div class="mxci mxci1" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( mxci_wo_cfg( $uid ) ) ) . '" data-hn="' . esc_attr( wp_json_encode( array( 'k' => mxci_hn( $uid ), 'n' => wp_create_nonce( 'mxci' ), 'u' => admin_url( 'admin-ajax.php' ) ) ) ) . '"><div class="mxci-kopf mxci1-k"><b>Mein Check-in</b><em id="mxci1-n"></em></div><div class="mxci-pn" id="mxci-e"></div></div>' . mxci_js() . mxci_ov_assets();
 }
 // Smiley-Reihen „Wie geht es dem Körper?“ und „Wie ist die Beziehung?“ unter Stimmung und Energie (nur, wenn der Baustein im Logbuch eingeschaltet ist).
 // Gespeichert wird in denselben Feldern des Logbuchs wie bisher (ko_gesamt, be_stim je Tageszeit).
@@ -72,6 +72,15 @@ add_action( 'wp_ajax_mxci_wo', function () {
 		$sp = mxci_wo_sp( $uid ); if ( empty( $_POST['v'] ) ) { unset( $sp[ $g ] ); } else { $sp[ $g ] = 1; } update_user_meta( $uid, 'mxci_wsp', $sp );
 	} else { wp_send_json_error( 'Das hat nicht geklappt.' ); }
 	wp_send_json_success( array( 'wo' => mxci_wo_cfg( $uid ) ) );
+} );
+// „Heute nicht“ je Zeile des Check-ins: gilt nur für heute, die Zeile zählt dann als erledigt (user_meta mxci_hn: Tag und Schlüssel)
+function mxci_hn( $uid ) { $m = get_user_meta( $uid, 'mxci_hn', true ); return is_array( $m ) && ( $m['d'] ?? '' ) === current_time( 'Y-m-d' ) ? array_values( array_filter( array_map( 'strval', (array) ( $m['k'] ?? array() ) ) ) ) : array(); }
+add_action( 'wp_ajax_mxci_hn', function () {
+	check_ajax_referer( 'mxci', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxci_ok() ) { wp_send_json_error( 'Das ist gerade nicht verfügbar.' ); }
+	$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ); if ( '' === $k || strlen( $k ) > 24 ) { wp_send_json_error( 'Das hat nicht geklappt.' ); }
+	$l = array_values( array_diff( mxci_hn( $uid ), array( $k ) ) ); if ( ! empty( $_POST['v'] ) ) { $l[] = $k; }
+	update_user_meta( $uid, 'mxci_hn', array( 'd' => current_time( 'Y-m-d' ), 'k' => array_slice( $l, 0, 40 ) ) );
+	wp_send_json_success( array( 'k' => $l ) );
 } );
 add_action( 'wp_ajax_mxci_bt', function () {
 	check_ajax_referer( 'mxci', 'n' );
@@ -170,7 +179,7 @@ function mxci_css() {
 .mxci .mxci-p.on{background:#2a1670;border-color:#2a1670;color:#fff}.mxci-p.on em{color:#f3d27a}.mxci-p.voll em{color:#1a9a4a}.mxci-p.on.voll em{color:#7fe0a0}
 .mxci-pn{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 @media(min-width:900px){.mxci-pn{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.mxci-pn .mxci-r.auf,.mxci-pn .mxci-ed{grid-column:1/-1}}
-.mxci-r{margin:0;border:1.5px solid #e3ddf7;border-radius:14px;background:#fff;overflow:hidden}.mxci-r.auf{border-color:#7c4dff;box-shadow:0 2px 12px rgba(75,47,208,.12)}.mxci-r.ok{background:#f3fbf5;border-color:#bfe5cb}.mxci-r.ok.auf{border-color:#7c4dff}
+.mxci-r{margin:0;border:1.5px solid #e3ddf7;border-radius:14px;background:#fff;overflow:hidden}.mxci-r.auf{border-color:#7c4dff;box-shadow:0 2px 12px rgba(75,47,208,.12)}.mxci-r.ok{background:#f3fbf5;border-color:#bfe5cb}.mxci .mxci-hnb,.mxci .mxci-hnb:hover,.mxci .mxci-hnb:focus{display:block;width:100%;min-height:40px;margin:8px 0 0;padding:0 14px;border:1.5px solid #d8d2ee;border-radius:999px;background:#fff;color:#5d5878;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxci .mxci-hnl,.mxci .mxci-hnl:hover,.mxci .mxci-hnl:focus{display:block;width:auto;min-height:0;margin:-2px 12px 8px auto;padding:3px 10px;border:1px solid #d8d2ee;border-radius:999px;background:#fff;color:#5d5878;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxci .mxci-hnl[hidden]{display:none}.mxci-r.ok.auf{border-color:#7c4dff}
 .mxci .mxci-rk{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:46px;margin:0;padding:6px 10px;border:0;border-radius:0;background:transparent;color:#14112b;font:inherit;text-align:left;text-decoration:none;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}
 .mxci-ri{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#ece5ff;font-style:normal;font-size:16px;font-weight:800;line-height:1;color:#4b2fd0}.mxci-r.ok .mxci-ri{background:#1a9a4a;color:#fff;font-size:15px}
 .mxci-rt{min-width:0}.mxci-rt b{display:block;font-size:15.5px;font-weight:800;line-height:1.25;color:#14112b}.mxci-rt small{display:block;margin-top:0;font-size:12.5px;line-height:1.3;color:#6a6585;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -208,19 +217,25 @@ function mxci_js() {
  // spar:true = Knopf „Speichern“ statt „Fertig“, fertig:false = kein eigener Knopf (der Baustein hat einen)
  api.liste=function(host,rows){if(host.mxciL){host.mxciL.add(rows);return host.mxciL}
   var cur=null,it={},L={},keys=[],all=[],ed=null,edOn=false;host.mxciL=L;
+  var HC={},HN={};try{HC=JSON.parse((R&&R.getAttribute("data-hn"))||"{}")}catch(hx){}(HC.k||[]).forEach(function(k){HN[k]=1});
+  var hnSet=function(k,v,cb){var f=new FormData();f.append("action","mxci_hn");f.append("n",HC.n||"");f.append("k",k);f.append("v",v?"1":"");fetch(HC.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){if(j&&j.success){if(v)HN[k]=1;else delete HN[k];cb("")}else cb("x")}).catch(function(){cb("x")})};
+  var hnKnopf=function(r,kl,danach){var hb=el("button",kl,"");hb.type="button";var txt=function(){hb.textContent=HN[r.k]?"Doch heute":"Heute nicht"};txt();hb.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();hb.disabled=true;hnSet(r.k,!HN[r.k],function(er){hb.disabled=false;if(er)return;txt();danach()})};return hb};
   var add=function(rs){rs.forEach(function(r){all.push(r);keys.push(r.k);var w=el("div","mxci-r"),h=r.u?el("a","mxci-rk"):el("button","mxci-rk"),b=el("div","mxci-rb"),i=el("i","mxci-ri",r.ic||"•"),m=el("span","mxci-rt"),c=el("i","mxci-rc","›");
    if(r.u)h.href=r.u;else h.type="button";h.setAttribute("data-ti",r.t);m.appendChild(el("b","",r.t));m.appendChild(el("small",""));h.appendChild(i);h.appendChild(m);h.appendChild(c);b.hidden=true;w.appendChild(h);w.appendChild(b);host.appendChild(w);
-   it[r.k]={r:r,w:w,h:h,b:b,i:i,c:c,s:m.querySelector("small"),fl:null};
+   if(HC.u&&!r.ok0){r.ok0=r.ok;r.ok=function(){return !!HN[r.k]||!!r.ok0()}}
+   it[r.k]={r:r,w:w,h:h,b:b,i:i,c:c,s:m.querySelector("small"),fl:null,hl:null};
+   if(HC.u&&(r.u||r.akt||!r.bau)){var hl=hnKnopf(r,"mxci-hnl",function(){L.refresh();var z=L.zahl();if(host.id==="mxci-e")api.zahl("e",z[0],z[1])});w.appendChild(hl);it[r.k].hl=hl}
    if(!r.u)h.onclick=function(){if(r.akt){r.akt();return}if(cur===r.k)zu(r.k);else auf(r.k)}})};
   var zu=function(k,cb){var x=it[k];if(!x||x.b.hidden){if(cb)cb("");return}
    var fin=function(er){if(er){if(cb)cb(er);return}x.b.hidden=true;x.b.innerHTML="";x.fl=null;x.w.classList.remove("auf");if(cur===k)cur=null;L.refresh();if(cb)cb("")};
    if(x.fl&&x.fl.flush)x.fl.flush(fin);else fin("")};
   var auf=function(k){var x=it[k];if(!x)return;var los=function(){x.b.hidden=false;x.b.innerHTML="";x.w.classList.add("auf");cur=k;x.fl=x.r.bau?(x.r.bau(x.b)||null):null;
    if(x.r.fertig!==false){var fb=el("button","mxci-fb",x.r.spar?"Speichern":"Fertig");fb.type="button";fb.onclick=function(){zu(k)};x.b.appendChild(fb)}
+   if(HC.u&&(!x.r.ok0||!x.r.ok0()||HN[k])){x.b.appendChild(hnKnopf(x.r,"mxci-hnb",function(){zu(k,function(){var z=L.zahl();if(host.id==="mxci-e")api.zahl("e",z[0],z[1])})}))}
    setTimeout(function(){try{x.w.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}},60)};
    if(cur&&cur!==k)zu(cur,function(er){if(!er)los()});else los()};
   // mehr: Text für „noch einen eintragen“; die Zeile bleibt grün und abgehakt, rechts steht dann ein Plus
-  L.refresh=function(){all.forEach(function(r){var x=it[r.k],o=!!r.ok();x.w.classList.toggle("ok",o);x.i.textContent=o?"✓":(r.ic||"•");x.s.textContent=r.sub&&!o?r.sub:r.wert()+(r.mehr&&o?" · "+r.mehr:"");x.s.hidden=!x.s.textContent;
+  L.refresh=function(){all.forEach(function(r){var x=it[r.k],o=!!r.ok(),hn=!!HN[r.k]&&!!r.ok0&&!r.ok0();x.w.classList.toggle("ok",o);x.w.classList.toggle("hn",hn);x.i.textContent=o?"✓":(r.ic||"•");x.s.textContent=hn?"Heute nicht":(r.sub&&!o?r.sub:r.wert()+(r.mehr&&o?" · "+r.mehr:""));x.s.hidden=!x.s.textContent;if(x.hl)x.hl.hidden=o&&!hn;
    x.c.textContent=r.mehr&&o?"＋":"›";x.c.classList.toggle("pl",!!(r.mehr&&o))});
    // Erledigtes wandert nach unten in eine zugeklappte Zeile; die gerade geöffnete Zeile bleibt, wo sie ist
    var offen=[],fertig=[];all.forEach(function(r){var x=it[r.k];(x.w.classList.contains("ok")&&cur!==r.k?fertig:offen).push(x.w)});
@@ -356,15 +371,16 @@ function mxci_zahl( $uid ) {
 	$z = mxci_zeilen( $uid ); $feld = function ( $x ) { $x = json_decode( (string) wp_json_encode( $x ), true ); return is_array( $x ) ? $x : array(); }; // Objekte im Stand zu Feldern machen
 	$m = function_exists( 'mxmr_stand' ) ? $feld( mxmr_stand( $uid ) ) : array(); $mo = (array) ( $m['ok'] ?? array() );
 	$j = function_exists( 'mxjz_stand' ) ? $feld( mxjz_stand( $uid ) ) : array(); $jo = (array) ( $j['ok'] ?? array() ); $jz = mxci_jetzt(); $ab = 'a' === $jz; $l = array();
-	if ( $z['traum'] ) { $l[] = ! empty( $mo['traum'] ); } $l[] = ! empty( $mo['schlaf'] );
-	if ( $z['aspekt'] ) { $l[] = ! empty( $mo['aspekt'] ); } if ( $z['intention'] ) { $l[] = ! empty( $mo['intention'] ); }
-	$cm = (array) ( $j['c']['mittag'] ?? array() ); $l[] = $ab ? ! empty( $jo['stimmung'] ) : ( ! empty( $cm['st'] ) || ! empty( $cm['en'] ) );
-	if ( $z['ern'] ) { $l[] = (bool) array_filter( (array) ( $j['ml'] ?? array() ) ) || (bool) array_filter( array_intersect_key( (array) ( $j['nm'] ?? array() ), array( 0 => 1, 1 => 1, 2 => 1 ) ) ) || ! empty( $j['sn'] ) || array_sum( array_map( 'intval', (array) ( $j['su'] ?? array() ) ) ) > 0; }
-	if ( $z['lb'] ) { $l[] = ! empty( $j['lb'] ); }
-	if ( $z['jetzt'] ) { $l[] = ! empty( $j['nm'][ $ab ? 12 : 11 ] ) || (int) ( $j['jn'][ $ab ? 'a' : 't' ] ?? 0 ) > 0; }
-	if ( $z['satz'] ) { $q = (array) mxjz_sz( $uid ); $l[] = (int) ( $q['n'] ?? 0 ) >= (int) ( $q['z'] ?? 10 ); }
-	$l[] = ! empty( $jo['frage'] ); if ( $z['intention'] ) { $l[] = ! empty( $jo['intention'] ); }
-	if ( $z['wo'] ) { $l[] = ! empty( ( (array) mxci_wo_cfg( $uid ) )['ok'] ); }
+	$hn = mxci_hn( $uid ); $p = function ( $k, $v ) use ( &$l, $hn ) { $l[] = (bool) $v || in_array( $k, $hn, true ); }; // „Heute nicht“ zählt als erledigt
+	if ( $z['traum'] ) { $p( 'traum', ! empty( $mo['traum'] ) ); } $p( 'schlaf', ! empty( $mo['schlaf'] ) );
+	if ( $z['aspekt'] ) { $p( 'aspekt', ! empty( $mo['aspekt'] ) ); } if ( $z['intention'] ) { $p( 'intention', ! empty( $mo['intention'] ) ); }
+	$cm = (array) ( $j['c']['mittag'] ?? array() ); $p( 'stimmung', $ab ? ! empty( $jo['stimmung'] ) : ( ! empty( $cm['st'] ) || ! empty( $cm['en'] ) ) );
+	if ( $z['ern'] ) { $p( 'ern', (bool) array_filter( (array) ( $j['ml'] ?? array() ) ) || (bool) array_filter( array_intersect_key( (array) ( $j['nm'] ?? array() ), array( 0 => 1, 1 => 1, 2 => 1 ) ) ) || ! empty( $j['sn'] ) || array_sum( array_map( 'intval', (array) ( $j['su'] ?? array() ) ) ) > 0 ); }
+	if ( $z['lb'] ) { $p( 'lb', ! empty( $j['lb'] ) ); }
+	if ( $z['jetzt'] ) { $p( 'jetzt', ! empty( $j['nm'][ $ab ? 12 : 11 ] ) || (int) ( $j['jn'][ $ab ? 'a' : 't' ] ?? 0 ) > 0 ); }
+	if ( $z['satz'] ) { $q = (array) mxjz_sz( $uid ); $p( 'satz', (int) ( $q['n'] ?? 0 ) >= (int) ( $q['z'] ?? 10 ) ); }
+	$p( 'frage', ! empty( $jo['frage'] ) ); if ( $z['intention'] ) { $p( 'intention', ! empty( $jo['intention'] ) ); }
+	if ( $z['wo'] ) { $p( 'wo', ! empty( ( (array) mxci_wo_cfg( $uid ) )['ok'] ) ); }
 	return array( count( array_filter( $l ) ), count( $l ) );
 }
 // Die eine Zahl: Zeilen des Check-ins plus die Kacheln, die darunter noch stehen

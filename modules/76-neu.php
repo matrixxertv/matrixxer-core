@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-19' => array(
+			array( 'neu', '<b>Check-in</b>: Jede Zeile hat jetzt den Knopf „Heute nicht“. Sie bekommt dann einen grünen Haken und wandert zu „erledigt“.' ),
 			array( 'neu', '<b>Zähler</b>: Zähle jetzt auch, wie oft du deine Intention für die Nacht und deinen tragenden Satz gesprochen hast. Beide erscheinen, sobald du sie gewählt und eingetragen hast.' ),
 			array( 'neu', '<b>Zyklus</b>: Sobald an einem Zyklustag ein Oberaspekt erscheint, kannst du eintragen, ob du in den Gegenpol gewechselt bist. In „Mein Zyklus“ siehst du je Zyklus, ab welchem Tag es geklappt hat.' ),
 			array( 'neu', '<b>Logbuch</b>: Die Kachel „Aus meinem Glas“ zeigt dir jeden Tag einen früheren Lichtblick.' ),

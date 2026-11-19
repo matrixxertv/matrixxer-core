@@ -872,6 +872,7 @@ function mxnn_js() {
    if(j&&j.success){var d=j.data||{};if(d.h){H=d.h;WEG=null;L.da=false;ATL=null}if(d.atl)ATL=d.atl;if(d.tz)C.tz=d.tz;cb("",d)}else cb((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt. Bitte noch einmal tippen.",null)
   }).catch(function(){cb("Keine Verbindung. Bitte versuch es gleich noch einmal.",null)})};
  var sav=function(p,cb,still){post(p,function(er,d){if(er)toast(er,1);else if(!still)toast("✓ Gespeichert");if(cb)cb(er,d)})};
+ document.addEventListener("mx:zahl",function(e){var d=e.detail||{},n=+d.n;if(!H||isNaN(n))return;if(d.k==="int"&&H.iw>-1&&H.iw!==n){H.iw=n;zeichne()}else if(d.k==="reality"&&H.rc&&H.rc.heute!==n){H.rc.woche=(+H.rc.woche||0)+Math.max(0,n-H.rc.heute);H.rc.heute=n;zeichne()}});
  var PAL=["#7c5cff","#2fb37a","#e0709a","#3b5bdb","#d9a441","#0e8aa8","#e5822f"],cc=0,fc=function(k){k.style.setProperty("--c",PAL[cc++%PAL.length]);return k};var karte=function(t,r){var k=fc(el("div","mxnn-karte"));if(t){var h=el("div","mxnn-kt");h.appendChild(el("span","",t));if(r)h.appendChild(el("small","",r));k.appendChild(h)}return k};
  var f5=function(v,cb){var g=el("div","mxnn-f5");[1,2,3,4,5].forEach(function(n){var b=btn("mxnn-fc"+(v===n?" on":""),String(n));b.onclick=function(){v=v===n?0:n;alle(g,"button",function(y,i){y.classList.toggle("on",i+1===v)});cb(v)};g.appendChild(b)});return g};
  var f5l=function(a,b){var l=el("div","mxnn-f5l");l.appendChild(el("span","",a));l.appendChild(el("span","",b));return l};
@@ -1081,9 +1082,9 @@ function mxnn_js() {
   b.appendChild(z);
   if(H.rc){var r=btn("mxnn-plus",""),rm=el("span","");r.style.marginTop="12px";r.appendChild(el("i","","+1"));rm.appendChild(el("b","","Reality Check"));rm.appendChild(el("small","","heute "+H.rc.heute+" · 7 Tage "+H.rc.woche));r.appendChild(rm);
    r.onclick=function(){r.disabled=true;var f=new FormData();f.append("action","mxz_plus");f.append("mxz_fe","1");f.append("z","reality");f.append("art","a");f.append("ajax","1");f.append("_wpnonce",C.zn);
-    fetch(C.zp,{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){r.disabled=false;if(j&&j.success&&j.data){H.rc={heute:j.data.heute,woche:j.data.woche};WEG=null;toast("✓ Gezählt");zeichne()}else toast("Das hat leider nicht geklappt. Bitte noch einmal tippen.",1)}).catch(function(){r.disabled=false;toast("Keine Verbindung. Bitte versuch es gleich noch einmal.",1)})};b.appendChild(r)}
+    fetch(C.zp,{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){r.disabled=false;if(j&&j.success&&j.data){H.rc={heute:j.data.heute,woche:j.data.woche};WEG=null;toast("✓ Gezählt");zeichne();try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:"reality",n:j.data.heute}}))}catch(zx){}}else toast("Das hat leider nicht geklappt. Bitte noch einmal tippen.",1)}).catch(function(){r.disabled=false;toast("Keine Verbindung. Bitte versuch es gleich noch einmal.",1)})};b.appendChild(r)}
   if(H.int&&H.iw>-1){var w=btn("mxnn-plus"+(H.iw>=C.iwz?" voll":""),""),wm=el("span","");w.style.marginTop="10px";w.appendChild(el("i","",H.iw>=C.iwz?"✓":"+1"));wm.appendChild(el("b","","Intention wiederholen"));wm.appendChild(el("small","",H.iw+" von "+C.iwz+" · „"+H.int.text+"“"));w.appendChild(wm);
-   w.onclick=function(){w.disabled=true;sav({o:"iw"},function(f){w.disabled=false;if(!f)zeichne()},1)};b.appendChild(w)}};
+   w.onclick=function(){w.disabled=true;sav({o:"iw"},function(f){w.disabled=false;if(!f){zeichne();try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:"int",n:H.iw}}))}catch(zx){}}},1)};b.appendChild(w)}};
 
  var uhr=function(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mi=Math.round(m%60);return (h<10?"0":"")+h+":"+(mi<10?"0":"")+mi};
  var vorsch=false;
@@ -1246,7 +1247,7 @@ function mxnn_js() {
   var kt=function(t,c0,r){var k=el("div","mxnn-karte");k.style.setProperty("--c",c0);k.style.margin="0";var h=el("div","mxnn-kt");h.appendChild(el("span","",t));if(r)h.appendChild(el("small","",r));k.appendChild(h);c.appendChild(k);return k};
   if(NK==="int"){var ik=kt("💬 Meine Intention",fa[4],H.int?"✓ gesetzt":"noch offen");intKarte(ik);
    if(H.int&&H.iw>-1&&!intEdit){var wb=btn("mxnn-plus"+(H.iw>=C.iwz?" voll":""),""),wm=el("span","");wb.style.marginTop="10px";wb.appendChild(el("i","",H.iw>=C.iwz?"✓":"+1"));wm.appendChild(el("b","","Intention wiederholen"));wm.appendChild(el("small","",H.iw+" von "+C.iwz+" heute"));wb.appendChild(wm);
-    wb.onclick=function(){wb.disabled=true;sav({o:"iw"},function(e){wb.disabled=false;if(!e)zeichne()},1)};ik.appendChild(wb)}
+    wb.onclick=function(){wb.disabled=true;sav({o:"iw"},function(e){wb.disabled=false;if(!e){zeichne();try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:"int",n:H.iw}}))}catch(zx){}}},1)};ik.appendChild(wb)}
    if(H.vi&&!intEdit&&(H.wirk===null||H.wirk===undefined)){var vb=el("div","mxnn-bx"),vg=el("div","mxnn-g3");vb.style.marginTop="10px";vb.appendChild(el("p","mxnn-bt","Hat die Intention von gestern gewirkt?"));vb.appendChild(el("p","mxnn-info","„"+H.vi.text+"“"));
     [[2,"Ja"],[1,"Ein wenig"],[0,"Nein"]].forEach(function(a){var q=btn("mxnn-opt",a[1]);q.onclick=function(){sav({o:"wirk",v:a[0]},function(e){if(!e)zeichne()},1)};vg.appendChild(q)});vb.appendChild(vg);ik.appendChild(vb)}}
   else if(NK==="hyp"){var hk=hypKarte();hk.style.margin="0";c.appendChild(hk)}
