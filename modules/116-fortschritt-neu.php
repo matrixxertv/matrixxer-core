@@ -365,6 +365,25 @@ function mxfn_zus( $uid ) {
 		$mw( $set, $bb, 'An Tagen mit ' . $nm . ' am Steuer ist deine Stimmung höher' ); $mw( $set, $bb, 'An Tagen mit ' . $nm . ' am Steuer ist deine Stimmung niedriger', array( 'inv' => 1 ) );
 		$mw( $set, $bb, 'An Tagen mit ' . $nm . ' am Steuer ist deine Energie höher', array( 'w' => $en, 'was' => 'Energie' ) ); $mw( $set, $bb, 'An Tagen mit ' . $nm . ' am Steuer ist deine Energie niedriger', array( 'w' => $en, 'was' => 'Energie', 'inv' => 1 ) );
 	}
+	// Ernährung (1.511.0): Eiweißziel und Energie, ungesunde Kohlenhydrate bzw. Histamin und der Schlaf danach, schlechter Schlaf und ungesunde Kohlenhydrate, Zyklusphase mit den meisten Histamin-Reaktionen
+	$eb = array( 'essen', 'logbuch' ); $epr = array(); $exu = array(); $exn = array(); $ehn = array(); $ehi = array(); $ess = array(); $eph = array();
+	foreach ( mxfn_gs_daten( $uid ) as $d => $t ) {
+		$d = (string) $d; if ( $d < $von || empty( $t['essen'] ) ) { continue; } $ess[ $d ] = 1; $exu[ $d ] = empty( $t['xu'] ) ? 0 : 1; $ehi[ $d ] = empty( $t['hist'] ) ? 0 : 1; if ( true === ( $t['prg'] ?? null ) ) { $epr[ $d ] = 1; }
+		if ( ! empty( $t['xu'] ) ) { $exn[ mxfn_plus( $d, 1 ) ] = 1; } if ( ! empty( $t['hist'] ) ) { $ehn[ mxfn_plus( $d, 1 ) ] = 1; } if ( ! empty( $t['phase'] ) ) { $eph[ (string) $t['phase'] ][ $d ] = 1; }
+	}
+	if ( $ess ) {
+		$sln = array(); foreach ( $sl as $d => $v ) { if ( isset( $ess[ mxfn_plus( $d, -1 ) ] ) ) { $sln[ $d ] = $v; } } // Schlaf nur nach Tagen, an denen Essen eingetragen war
+		$mw( $epr, $eb, 'An Tagen mit erreichtem Eiweißziel ist deine Energie höher', array( 'w' => array_intersect_key( $en, $ess ), 'was' => 'Energie' ) );
+		$mw( $exn, $eb, 'Nach Tagen mit ungesunden Kohlenhydraten schläfst du schlechter', array( 'w' => $sln, 'was' => 'Schlaf', 'inv' => 1 ) );
+		$mw( $ehn, $eb, 'Nach Tagen mit Histamin-Reaktion schläfst du schlechter', array( 'w' => $sln, 'was' => 'Schlaf', 'inv' => 1 ) );
+		$sls = array(); foreach ( $sl as $d => $v ) { if ( $v <= 2 ) { $sls[ $d ] = 1; } }
+		if ( array_sum( $exu ) >= 3 ) { $qu( $sls, array_intersect_key( $exu, $sl ), 0, array( 'logbuch', 'essen' ), 'Nach schlechtem Schlaf isst du öfter ungesunde Kohlenhydrate', 'Ungesunde Kohlenhydrate', '', 'Tagen' ); }
+		if ( array_sum( $ehi ) >= 3 && function_exists( 'mxtb_phasen' ) ) {
+			$pn4 = (array) mxtb_phasen(); $best = null;
+			foreach ( $eph as $k => $set ) { $r = mxfn_zus_q( $set, $ehi, 0 ); if ( ! $r ) { continue; } $df = $pz( array( $r[0], $r[1] ) ) - $pz( array( $r[2], $r[3] ) ); if ( $df >= 20 && ( null === $best || $df > $best[0] ) ) { $best = array( $df, $k, $r ); } }
+			if ( $best ) { $o[] = array( 'b' => $eb, 't' => 'In der Zyklusphase „' . ( $pn4[ $best[1] ] ?? $best[1] ) . '“ hast du öfter eine Histamin-Reaktion', 's' => 'Histamin-Reaktion an ' . $best[2][0] . ' von ' . $best[2][1] . ' Tagen, sonst an ' . $best[2][2] . ' von ' . $best[2][3], 'w' => min( 1, $best[0] / 100 ) ); }
+		}
+	}
 	// Logbuch (1.509.0): Wochenende und Stimmung, Sport und der Schlaf danach, guter Schlaf und Energie bzw. Körpergefühl, Beziehung und Stimmung
 	$lgb = array( 'logbuch', 'logbuch' ); $wen2 = array(); foreach ( $st as $d => $v ) { if ( (int) gmdate( 'N', strtotime( $d . ' 12:00:00 UTC' ) ) >= 6 ) { $wen2[ $d ] = 1; } }
 	$mw( $wen2, $lgb, 'Am Wochenende ist deine Stimmung höher' ); $mw( $wen2, $lgb, 'Unter der Woche ist deine Stimmung höher', array( 'inv' => 1 ) );
@@ -842,48 +861,104 @@ function mxfn_essen_tag( $f ) {
 	if ( ! $da ) { return null; } $s['alle'] = $it ? $voll : null; // alle Stoffe nur, wenn Lebensmittel mit Menge eingetragen sind
 	return $s;
 }
+// Ernährung (neu in 1.511.0): alles auf 30 Tage gegen die 30 davor (gerechnet über die eingetragenen Tage), Verlauf pro Woche statt „Tag für Tag“.
+// Dazu, was vorher nur im alten Logbuch-Block stand: Wirkung am selben Tag, später und am nächsten Tag, Körperreaktion je Mahlzeit, Histamin.
 function mxfn_k_essen( $uid ) {
 	if ( ! function_exists( 'mxlm_rechne' ) ) { return mxfn_leer( 'Die Ernährung ist gerade nicht verfügbar.' ); }
-	$lb = mxfn_logbuch( $uid ); $heute = mxfn_heute(); $tage = array(); $ges = 0;
-	foreach ( $lb as $d => $x ) { if ( is_array( $x ) && ! empty( $x['f']['ern_m'] ) ) { $ges++; $tage[ (string) $d ] = $x['f']; } }
+	$lb = mxfn_logbuch( $uid ); $heute = mxfn_heute(); $tage = array(); $v30 = mxfn_plus( $heute, -29 ); $b60 = mxfn_plus( $heute, -30 ); $v60 = mxfn_plus( $heute, -59 ); $ich = (int) $uid === (int) get_current_user_id();
+	foreach ( $lb as $d => $x ) { if ( is_array( $x ) && ! empty( $x['f']['ern_m'] ) && (string) $d <= $heute ) { $tage[ (string) $d ] = (array) $x['f']; } }
+	$ges = count( $tage );
 	if ( ! $ges ) { return mxfn_leer( 'Trag im Logbuch unter Ernährung ein, was du isst. Dann siehst du hier Kalorien, Eiweiß, Kohlenhydrate und Fett im Vergleich zu deinem Tagesziel und was bei dir regelmäßig zu kurz kommt.' ); }
-	krsort( $tage ); $w = array(); foreach ( $tage as $d => $f ) { if ( count( $w ) < 7 ) { $t = mxfn_essen_tag( $f ); if ( $t ) { $w[ $d ] = $t; } } }
-	$n30 = mxfn_in( $tage, mxfn_plus( $heute, -29 ), $heute ); $v30 = mxfn_in( $tage, mxfn_plus( $heute, -59 ), mxfn_plus( $heute, -30 ) );
-	$avg = array( 'en' => 0, 'pr' => 0, 'kh' => 0, 'ft' => 0 ); foreach ( $w as $t ) { foreach ( $avg as $k => $v ) { $avg[ $k ] += $t[ $k ]; } } if ( $w ) { foreach ( $avg as $k => $v ) { $avg[ $k ] = $v / count( $w ); } }
-	$bd = function_exists( 'mxlm_bedarf' ) ? (array) mxlm_bedarf() : array(); $ziel = (array) ( $bd['w'] ?? array() ); $prmin = (float) ( $bd['mn']['pr'] ?? ( $ziel['pr'] ?? 0 ) ); $prok = 0; if ( $prmin > 0 ) { foreach ( $w as $t ) { if ( $t['pr'] >= $prmin ) { $prok++; } } }
-	$z = array( array( '🥗', $n30, 'Tage in 30 Tagen', mxfn_pfeil( $n30, $v30 ) ), $w ? array( '🔥', mxfn_zahl( $avg['en'] ), 'kcal im Schnitt' ) : null, $w && $prmin > 0 ? array( '🥩', $prok . ' / ' . count( $w ), 'Tage Eiweißziel erreicht' ) : null );
-	if ( ! $w ) { return array( 'satz' => 'Du hast an ' . $n30 . ' der letzten 30 Tage Essen eingetragen. Für die Nährwerte fehlen noch Mengen: Trag bei den Mahlzeiten Lebensmittel mit Menge ein.', 'z' => $z ); }
-	$satz = $prmin > 0 ? 'An ' . $prok . ' von ' . count( $w ) . ' eingetragenen Tagen hast du dein Eiweißziel erreicht.' : 'Du hast an ' . $n30 . ' der letzten 30 Tage Essen eingetragen.';
-	$nm = array( 'en' => array( 'Kalorien', ' kcal', 0 ), 'pr' => array( 'Eiweiß', ' g', 0 ), 'kh' => array( 'Kohlenhydrate', ' g', 1 ), 'ft' => array( 'Fett', ' g', 0 ) ); $bz = '';
-	foreach ( $nm as $k => $x ) {
-		$zi = 'pr' === $k && $prmin > 0 ? $prmin : (float) ( $ziel[ $k ] ?? 0 ); $v = (float) $avg[ $k ]; $pct = $zi > 0 ? (int) min( 100, round( 100 * $v / $zi ) ) : 0; $ueber = $x[2] && $zi > 0 && $v > $zi;
-		$bz .= '<div class="mxfn-zb' . ( $ueber ? ' ue' : '' ) . '"><span><b>' . esc_html( $x[0] ) . '</b><small>' . mxfn_zahl( $v ) . $x[1] . ( $zi > 0 ? ( $x[2] ? ' · höchstens ' : ' · Ziel ' ) . mxfn_zahl( $zi ) . $x[1] : '' ) . '</small></span>' . ( $zi > 0 ? '<i><u style="width:' . $pct . '%"></u></i>' : '' ) . '</div>';
+	krsort( $tage ); $erst = (string) array_key_last( $tage ); $letzt = (string) array_key_first( $tage ); $n = array( 0, 0 ); $W = array( array(), array() );
+	$mz = array( array( 'm' => 0, 'h' => 0, 's' => 0, 'xp' => 0, 'xk' => 0, 'xu' => 0, 'xf' => 0, 'op' => 0 ), array( 'm' => 0, 'h' => 0, 's' => 0, 'xp' => 0, 'xk' => 0, 'xu' => 0, 'xf' => 0, 'op' => 0 ) ); $fa = array( array(), array() ); $fd = array(); $re = array( array(), array() ); $hi = array( 0, 0 );
+	$hist = function_exists( 'mxtb_histamin_liste' ) ? (array) mxtb_histamin_liste() : array(); $liste = function ( $v ) { return array_values( array_filter( array_map( 'trim', array_map( 'strval', (array) $v ) ), 'strlen' ) ); };
+	foreach ( $tage as $d => $f ) {
+		$p = $d >= $v30 ? 0 : ( $d >= $v60 && $d <= $b60 ? 1 : -1 ); if ( $p < 0 ) { continue; } $n[ $p ]++; $t = mxfn_essen_tag( $f ); if ( $t ) { $W[ $p ][ $d ] = $t; } $rk = $liste( $f['ern_reakt'] ?? array() );
+		foreach ( (array) $f['ern_m'] as $mi => $z ) {
+			if ( ! is_array( $z ) ) { continue; } $rk = array_merge( $rk, $liste( $z['r'] ?? array() ) ); $g = function_exists( 'mxtb_ern_gruppen' ) ? (array) mxtb_ern_gruppen( $z ) : array(); $sn = 3 === (int) ( $z['k'] ?? $mi );
+			$mz[ $p ]['m']++; $mz[ $p ][ $sn ? 's' : 'h' ]++; foreach ( array( 'xp', 'xk', 'xu', 'xf' ) as $k ) { if ( ! empty( $g[ $k ] ) ) { $mz[ $p ][ $k ]++; } } if ( $g && ! $sn && empty( $g['xp'] ) ) { $mz[ $p ]['op']++; }
+		}
+		$rk = array_unique( $rk ); foreach ( $rk as $q ) { $re[ $p ][ $q ] = ( $re[ $p ][ $q ] ?? 0 ) + 1; } if ( $hist && array_intersect( $rk, $hist ) ) { $hi[ $p ]++; }
+		$q = $liste( $f['ern_fasten'] ?? array() ); if ( $q ) { $fa[ $p ][ $d ] = 1; if ( 0 === $p ) { $fd[ $q[0] ] = ( $fd[ $q[0] ] ?? 0 ) + 1; } }
 	}
-	$u = mxfn_s( 'Dein Schnitt gegen dein Tagesziel', $bz, 'Die letzten ' . count( $w ) . ' eingetragenen Tage' . ( $ziel ? ', verglichen mit „Mein Bedarf“.' : '.' ) ); $det = '';
-	// Was regelmäßig zu kurz kommt: Vitamine und Mineralstoffe aus Essen und Supplementen gegen dein Minimum
-	if ( function_exists( 'mxlm_stoffe_fuer' ) ) {
-		$st = (array) mxlm_stoffe_fuer(); $set = function_exists( 'mxtb_set' ) ? mxtb_set() : array(); $tg = array();
-		foreach ( $w as $d => $t ) { if ( ! is_array( $t['alle'] ) ) { continue; } $su = $t['alle']; if ( function_exists( 'mxlm_mittel_summe' ) ) { foreach ( (array) mxlm_mittel_summe( $tage[ $d ], $set ) as $k => $v ) { $su[ $k ] = ( $su[ $k ] ?? 0 ) + (float) $v; } } $tg[ $d ] = $su; }
-		if ( $tg ) {
-			$kurz = array(); $gut = 0; $n = count( $tg );
-			foreach ( $st as $k => $x ) {
-				if ( ! in_array( (string) ( $x[3] ?? '' ), array( 'v', 's' ), true ) || 'max' === ( $x[5] ?? '' ) ) { continue; } $min = (float) ( $x[7] ?? 0 ); if ( $min <= 0 ) { $min = (float) ( $x[2] ?? 0 ); } if ( $min <= 0 ) { continue; }
-				$uu = 0; $sum = 0; foreach ( $tg as $su ) { $v = (float) ( $su[ $k ] ?? 0 ); $sum += $v; if ( $v < $min ) { $uu++; } } $p = (int) round( 100 * ( $sum / $n ) / $min );
-				if ( $uu * 2 > $n ) { $kurz[] = array( (string) $x[0], $p, $uu ); } else { $gut++; }
+	$bd = function_exists( 'mxlm_bedarf' ) ? (array) mxlm_bedarf() : array(); $ziel = (array) ( $bd['w'] ?? array() ); $prmin = (float) ( $bd['mn']['pr'] ?? ( $ziel['pr'] ?? 0 ) );
+	$schn = function ( $w ) { $a = array( 'en' => 0, 'pr' => 0, 'kh' => 0, 'ft' => 0 ); if ( ! $w ) { return null; } foreach ( $w as $t ) { foreach ( $a as $k => $v ) { $a[ $k ] += $t[ $k ]; } } foreach ( $a as $k => $v ) { $a[ $k ] = $v / count( $w ); } return $a; };
+	$a1 = $schn( $W[0] ); $a0 = $schn( $W[1] ); $pk = function ( $w ) use ( $prmin ) { $c = 0; foreach ( $w as $t ) { if ( $t['pr'] >= $prmin ) { $c++; } } return $c; }; $p1 = $prmin > 0 ? $pk( $W[0] ) : 0; $p0 = $prmin > 0 ? $pk( $W[1] ) : 0; $w1 = count( $W[0] ); $w0 = count( $W[1] );
+	$z = array( array( '🥗', $n[0] . ' / 30', 'Tage eingetragen', mxfn_pfeil( $n[0], $n[1] ) ), $a1 ? array( '🔥', mxfn_zahl( $a1['en'] ), 'kcal im Schnitt', $a0 ? mxfn_pfeil_neutral( round( $a1['en'] ), round( $a0['en'] ) ) : '' ) : null, $a1 && $prmin > 0 ? array( '🥩', $p1 . ' / ' . $w1, 'Tage Eiweißziel erreicht', $w0 ? mxfn_pfeil( $p1 / $w1, $p0 / $w0 ) : '' ) : null );
+	$ins = mxfn_s( 'Insgesamt', mxfn_liste( array( 'Tage mit Essen eingetragen: <b>' . mxfn_zahl( $ges ) . '</b>', 'Dein erster Eintrag: <b>' . esc_html( mxfn_datum( $erst ) . substr( $erst, 0, 4 ) ) . '</b>' ) ) );
+	if ( ! $n[0] ) { return array( 'satz' => 'In den letzten 30 Tagen hast du kein Essen eingetragen. Dein letzter Eintrag war am ' . mxfn_datum( $letzt ) . substr( $letzt, 0, 4 ) . '.', 'z' => array( $z[0] ), 'u' => $ins ); }
+	$satz = 'Du hast an ' . $n[0] . ' der letzten 30 Tage Essen eingetragen, ' . mxfn_gegen( $n[0], $n[1] ) . '.' . ( $a1 ? ( $prmin > 0 ? ' Dein Eiweißziel hast du an ' . $p1 . ' von ' . $w1 . ( 1 === $w1 ? ' Tag' : ' Tagen' ) . ' erreicht.' : '' ) : ' Für die Nährwerte fehlen noch Mengen: Trag bei den Mahlzeiten Lebensmittel mit Menge ein.' );
+	$u = ''; $det = ''; $zus = '';
+	// Überblick: dein Schnitt gegen dein Tagesziel, und was regelmäßig zu kurz kommt (beides über die eingetragenen Tage der letzten 30 Tage)
+	if ( $a1 ) {
+		$nm = array( 'en' => array( 'Kalorien', ' kcal', 0 ), 'pr' => array( 'Eiweiß', ' g', 0 ), 'kh' => array( 'Kohlenhydrate', ' g', 1 ), 'ft' => array( 'Fett', ' g', 0 ) ); $bz = '';
+		foreach ( $nm as $k => $x ) {
+			$zi = 'pr' === $k && $prmin > 0 ? $prmin : (float) ( $ziel[ $k ] ?? 0 ); $v = (float) $a1[ $k ]; $pct = $zi > 0 ? (int) min( 100, round( 100 * $v / $zi ) ) : 0; $ueber = $x[2] && $zi > 0 && $v > $zi;
+			$bz .= '<div class="mxfn-zb' . ( $ueber ? ' ue' : '' ) . '"><span><b>' . esc_html( $x[0] ) . '</b><small>' . mxfn_zahl( $v ) . $x[1] . ( $zi > 0 ? ( $x[2] ? ' · höchstens ' : ' · Ziel ' ) . mxfn_zahl( $zi ) . $x[1] : '' ) . ( $a0 ? ' · davor ' . mxfn_zahl( $a0[ $k ] ) . $x[1] : '' ) . '</small></span>' . ( $zi > 0 ? '<i><u style="width:' . $pct . '%"></u></i>' : '' ) . '</div>';
+		}
+		$u .= mxfn_s( 'Dein Schnitt gegen dein Tagesziel · 30 Tage', $bz, 'Aus ' . $w1 . ( 1 === $w1 ? ' eingetragenem Tag' : ' eingetragenen Tagen' ) . ( $ziel ? ', verglichen mit „Mein Bedarf“.' : '.' ) );
+		// Was regelmäßig zu kurz kommt: Vitamine und Mineralstoffe aus Essen und Supplementen gegen dein Minimum
+		if ( function_exists( 'mxlm_stoffe_fuer' ) ) {
+			$st = (array) mxlm_stoffe_fuer(); $set = function_exists( 'mxtb_set' ) ? mxtb_set() : array(); $tg = array();
+			foreach ( $W[0] as $d => $t ) { if ( ! is_array( $t['alle'] ) ) { continue; } $su = $t['alle']; if ( function_exists( 'mxlm_mittel_summe' ) ) { foreach ( (array) mxlm_mittel_summe( $tage[ $d ], $set ) as $k => $v ) { $su[ $k ] = ( $su[ $k ] ?? 0 ) + (float) $v; } } $tg[ $d ] = $su; }
+			if ( $tg ) {
+				$kurz = array(); $gut = 0; $nt = count( $tg );
+				foreach ( $st as $k => $x ) {
+					if ( ! in_array( (string) ( $x[3] ?? '' ), array( 'v', 's' ), true ) || 'max' === ( $x[5] ?? '' ) ) { continue; } $min = (float) ( $x[7] ?? 0 ); if ( $min <= 0 ) { $min = (float) ( $x[2] ?? 0 ); } if ( $min <= 0 ) { continue; }
+					$uu = 0; $sum = 0; foreach ( $tg as $su ) { $v = (float) ( $su[ $k ] ?? 0 ); $sum += $v; if ( $v < $min ) { $uu++; } } $p = (int) round( 100 * ( $sum / $nt ) / $min );
+					if ( $uu * 2 > $nt ) { $kurz[] = array( (string) $x[0], $p, $uu ); } else { $gut++; }
+				}
+				usort( $kurz, function ( $p, $q ) { return $p[1] - $q[1]; } );
+				if ( $kurz ) {
+					$kz = function ( $l ) use ( $nt ) { $o = ''; foreach ( $l as $x ) { $o .= '<div class="mxfn-b k"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . (int) min( 100, $x[1] ) . '%"></u></i><b>' . (int) $x[1] . ' %<small>' . (int) $x[2] . ' / ' . $nt . ' Tage</small></b></div>'; } return '<div class="mxfn-bs">' . $o . '</div>'; };
+					$u .= mxfn_s( 'Was bei dir regelmäßig zu kurz kommt · 30 Tage', $kz( array_slice( $kurz, 0, 6 ) ), 'Essen und Supplemente zusammen, in Prozent von deinem Minimum. Gut versorgt: ' . $gut . ( 1 === $gut ? ' Stoff.' : ' Stoffe.' ) );
+					if ( count( $kurz ) > 6 ) { $det .= mxfn_s( 'Weitere Stoffe unter dem Minimum', $kz( array_slice( $kurz, 6 ) ) ); }
+				} else { $u .= mxfn_s( 'Was bei dir regelmäßig zu kurz kommt · 30 Tage', '<p class="mxfn-h">Nichts. An den meisten Tagen erreichst du bei allen ' . $gut . ' Vitaminen und Mineralstoffen dein Minimum.</p>' ); }
 			}
-			usort( $kurz, function ( $p, $q ) { return $p[1] - $q[1]; } );
-			if ( $kurz ) {
-				$kz = function ( $l ) use ( $n ) { $o = ''; foreach ( $l as $x ) { $o .= '<div class="mxfn-b k"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . (int) min( 100, $x[1] ) . '%"></u></i><b>' . (int) $x[1] . ' %<small>' . (int) $x[2] . ' / ' . $n . ' Tage</small></b></div>'; } return '<div class="mxfn-bs">' . $o . '</div>'; };
-				$u .= mxfn_s( 'Was bei dir regelmäßig zu kurz kommt', $kz( array_slice( $kurz, 0, 6 ) ), 'Essen und Supplemente zusammen, in Prozent von deinem Minimum. Gut versorgt: ' . $gut . ( 1 === $gut ? ' Stoff.' : ' Stoffe.' ) );
-				if ( count( $kurz ) > 6 ) { $det .= mxfn_s( 'Weitere Stoffe unter dem Minimum', $kz( array_slice( $kurz, 6 ) ) ); }
-			} else { $u .= mxfn_s( 'Was bei dir regelmäßig zu kurz kommt', '<p class="mxfn-h">Nichts. An den meisten Tagen erreichst du bei allen ' . $gut . ' Vitaminen und Mineralstoffen dein Minimum.</p>' ); }
 		}
 	}
-	list( $gut2, $schl2 ) = mxfn_gut_schlecht( 'essen' ); $zus = $gut2 || $schl2 ? mxfn_gs_html( $gut2, $schl2 ) . '<p class="mxfn-h">So hängt dein Essen mit Stimmung und Energie zusammen, aus deinem Logbuch.</p>' : '';
-	$tb = '<table class="mxfn-t"><tr><th>Tag</th><th>kcal</th><th>Eiweiß</th><th>KH</th><th>Fett</th></tr>';
-	foreach ( $w as $d => $t ) { $tb .= '<tr><td>' . esc_html( mxfn_wtag( $d ) . ' ' . mxfn_datum( $d ) ) . '</td><td>' . mxfn_zahl( $t['en'] ) . '</td><td>' . mxfn_zahl( $t['pr'] ) . ' g</td><td>' . mxfn_zahl( $t['kh'] ) . ' g</td><td>' . mxfn_zahl( $t['ft'] ) . ' g</td></tr>'; }
-	$det .= mxfn_s( 'Tag für Tag', $tb . '</table>', 'Die letzten ' . count( $w ) . ' eingetragenen Tage. Insgesamt eingetragen: ' . $ges . ( 1 === $ges ? ' Tag.' : ' Tage.' ) );
-	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
+	// Zusammenhänge: tut gut / zieht runter, Wirkung am selben Tag, später und am nächsten Tag, Körperreaktion je Mahlzeit
+	list( $gut2, $schl2 ) = mxfn_gut_schlecht( 'essen' ); if ( $gut2 || $schl2 ) { $zus .= mxfn_gs_html( $gut2, $schl2 ) . '<p class="mxfn-h">So hängt dein Essen mit Stimmung und Energie zusammen, aus deinem Logbuch.</p>'; }
+	$md = $ich && function_exists( 'mxtb_muster_daten' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ? (array) mxtb_muster_daten() : array();
+	$find = function ( $l, $lab ) { foreach ( (array) $l as $r ) { if ( is_array( $r ) && (string) ( $r['txt'] ?? '' ) === $lab && (int) ( $r['mit'][2] ?? 0 ) >= 8 && (int) ( $r['ohne'][2] ?? 0 ) >= 8 ) { return $r; } } return null; };
+	$vz = function ( $v ) { return ( $v >= 0 ? '+' : '−' ) . mxfn_komma( round( abs( (float) $v ), 1 ) ); }; $wl = array( '', '' );
+	foreach ( function_exists( 'mxtb_fest_ernaehrung' ) ? (array) mxtb_fest_ernaehrung() : array() as $lab ) {
+		$r0 = $find( $md['vergleich'] ?? array(), $lab ); $r1 = $find( $md['folge'] ?? array(), $lab ); $rz = $find( $md['zeit'] ?? array(), $lab ); if ( ! $r0 && ! $r1 && ! $rz ) { continue; } $wv = array();
+		if ( $r0 ) { $wv['Stimmung am selben Tag'] = $r0['d_st'] ?? null; $wv['Energie am selben Tag'] = $r0['d_en'] ?? null; } if ( $rz ) { $wv['Energie später am Tag'] = $rz['diff'] ?? null; } if ( $r1 ) { $wv['Stimmung am nächsten Tag'] = $r1['d_st'] ?? null; $wv['Energie am nächsten Tag'] = $r1['d_en'] ?? null; }
+		$wv = array_filter( $wv, function ( $v ) { return null !== $v && abs( (float) $v ) >= 0.4; } ); if ( ! $wv ) { continue; } $tx = array(); $sm = 0; foreach ( $wv as $k => $v ) { $tx[] = $k . ' ' . $vz( $v ); $sm += (float) $v; } $rr = $r0 ?: ( $r1 ?: $rz );
+		$wl[ $sm >= 0 ? 0 : 1 ] .= '<li><b>' . esc_html( str_replace( 'Ernährung: ', '', $lab ) ) . '</b><small>' . esc_html( implode( ' · ', $tx ) . ' · ' . (int) $rr['mit'][2] . ' Tage mit, ' . (int) $rr['ohne'][2] . ' ohne' ) . '</small></li>';
+	}
+	if ( '' !== $wl[0] . $wl[1] ) { $zus .= mxfn_s( 'Wie dein Essen nachwirkt', ( '' !== $wl[0] ? '<ul class="mxfn-gs gut">' . $wl[0] . '</ul>' : '' ) . ( '' !== $wl[1] ? '<ul class="mxfn-gs acht">' . $wl[1] . '</ul>' : '' ), 'Stimmung und Energie von 1 bis 5 im Vergleich zu Tagen ohne: am selben Tag, später am Tag und am nächsten Tag.' ); }
+	$kr = array( '', '' );
+	foreach ( (array) ( $md['essen'] ?? array() ) as $r ) {
+		if ( ! is_array( $r ) || (int) ( $r['mit'][1] ?? 0 ) < 8 || (int) ( $r['ohne'][1] ?? 0 ) < 8 || substr_count( $kr[0] . $kr[1], '<li>' ) >= 5 ) { continue; } $p = explode( ': ', (string) ( $r['a'] ?? '' ), 2 ); $hf = 'häufiger' === ( $r['ri'] ?? '' ); $gv = 'Gut vertragen' === ( $r['b'] ?? '' ); $sl = $gv ? ! $hf : $hf;
+		$kr[ $sl ? 1 : 0 ] .= '<li><b>' . esc_html( $p[1] ?? $p[0] ) . '</b><small>' . esc_html( (string) $r['b'] . ' kam ' . ( $hf ? 'häufiger' : 'seltener' ) . ' vor · mit: ' . (int) $r['mit'][0] . ' von ' . (int) $r['mit'][1] . ' Mahlzeiten, ohne: ' . (int) $r['ohne'][0] . ' von ' . (int) $r['ohne'][1] ) . '</small></li>';
+	}
+	if ( '' !== $kr[0] . $kr[1] ) { $zus .= mxfn_s( 'Wie dein Körper auf Mahlzeiten reagiert', ( '' !== $kr[0] ? '<ul class="mxfn-gs gut">' . $kr[0] . '</ul>' : '' ) . ( '' !== $kr[1] ? '<ul class="mxfn-gs acht">' . $kr[1] . '</ul>' : '' ) ); }
+	// Alles im Detail: Verlauf pro Woche, was du isst, Mahlzeiten und Snacks, Fasten, Reaktionen
+	$mo = strtotime( 'monday this week', strtotime( $heute . ' 12:00:00 UTC' ) ); $tr = ''; $nw = 0;
+	for ( $i = 7; $i >= 0; $i-- ) {
+		$t = gmdate( 'Y-m-d', $mo - $i * 7 * 86400 ); $bis = min( $heute, mxfn_plus( $t, 6 ) ); $wt = array(); $ne = 0; foreach ( $tage as $d => $f ) { if ( $d >= $t && $d <= $bis ) { $ne++; $q = mxfn_essen_tag( $f ); if ( $q ) { $wt[] = $q; } } }
+		$q = $schn( $wt ); if ( $ne ) { $nw++; } if ( ! $nw ) { continue; } /* beginnt mit der ersten Woche mit Einträgen */ $tr .= '<tr><td>' . esc_html( mxfn_datum( $t ) ) . '</td><td>' . ( $q ? mxfn_zahl( $q['en'] ) : '–' ) . '</td><td>' . ( $q ? mxfn_zahl( $q['pr'] ) . ' g' : '–' ) . '</td><td>' . $ne . '</td></tr>';
+	}
+	if ( $nw >= 2 ) { $det .= mxfn_s( 'Verlauf pro Woche · 8 Wochen', '<table class="mxfn-t"><tr><th>Woche ab</th><th>kcal</th><th>Eiweiß</th><th>Tage</th></tr>' . $tr . '</table>', 'Durchschnitt je eingetragenem Tag. Die letzte Zeile ist die laufende Woche.' ); }
+	if ( $mz[0]['xp'] + $mz[0]['xk'] + $mz[0]['xu'] + $mz[0]['xf'] > 0 ) {
+		$ant = function ( $p, $k, $bas = 'm' ) use ( $mz ) { return $mz[ $p ][ $bas ] > 0 ? (int) round( 100 * $mz[ $p ][ $k ] / $mz[ $p ][ $bas ] ) : null; }; $h = '';
+		foreach ( array( 'xp' => array( 'Mit Eiweiß', 1, 'm' ), 'xk' => array( 'Mit gesunden Kohlenhydraten', 1, 'm' ), 'xf' => array( 'Mit Fett & Gemüse', 1, 'm' ), 'xu' => array( 'Mit ungesunden Kohlenhydraten', -1, 'm' ), 'op' => array( 'Hauptmahlzeit ohne Eiweiß', -1, 'h' ) ) as $k => $x ) {
+			$q1 = $ant( 0, $k, $x[2] ); $q0 = $ant( 1, $k, $x[2] ); if ( null === $q1 ) { continue; } $h .= '<div class="mxfn-b"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . $q1 . '%"></u></i><b>' . $q1 . ' % ' . ( null === $q0 ? '' : ( $x[1] > 0 ? mxfn_pfeil( $q1, $q0 ) : mxfn_pfeil_weniger( $q1, $q0 ) ) ) . '</b></div>';
+		}
+		$det .= mxfn_s( 'Was du isst · 30 Tage', '<div class="mxfn-bs">' . $h . '</div>', 'Anteil deiner ' . $mz[0]['m'] . ' eingetragenen Mahlzeiten. Der Pfeil vergleicht mit den 30 Tagen davor.' );
+	}
+	$mt = function ( $p, $k ) use ( $mz, $n ) { return $n[ $p ] ? round( $mz[ $p ][ $k ] / $n[ $p ], 1 ) : null; };
+	$det .= mxfn_s( 'Mahlzeiten und Snacks · 30 Tage', mxfn_z( array( array( '🍽️', mxfn_komma( $mt( 0, 'h' ) ), 'Mahlzeiten pro Tag', null !== $mt( 1, 'h' ) ? mxfn_pfeil_neutral( $mt( 0, 'h' ), $mt( 1, 'h' ) ) : '' ), array( '🍪', mxfn_komma( $mt( 0, 's' ) ), 'Snacks pro Tag', null !== $mt( 1, 's' ) ? mxfn_pfeil_neutral( $mt( 0, 's' ), $mt( 1, 's' ) ) : '' ) ) ), 'An Tagen mit eingetragenem Essen.' );
+	if ( $fa[0] || $fa[1] ) { arsort( $fd ); $det .= mxfn_s( 'Fasten · 30 Tage', mxfn_z( array( array( '⏳', count( $fa[0] ), 'Tage gefastet', mxfn_pfeil_neutral( count( $fa[0] ), count( $fa[1] ) ) ) ) ) . ( $fd ? mxfn_balken( $fd ) : '' ), $fd ? 'So oft hast du diese Dauer eingetragen.' : '' ); }
+	if ( $re[0] || $hi[0] + $hi[1] ) {
+		arsort( $re[0] ); $h = $hist ? mxfn_z( array( array( '🌡️', $hi[0], 'Tage mit Histamin-Reaktion', mxfn_pfeil_weniger( $hi[0], $hi[1] ) ) ) ) : ''; $q = '';
+		foreach ( array_slice( $re[0], 0, 6, true ) as $nmr => $c ) { $q .= '<div class="mxfn-b"><span>' . esc_html( $nmr ) . '</span><i><u style="width:' . (int) round( 100 * $c / max( 1, $n[0] ) ) . '%"></u></i><b>' . (int) $c . ' ' . ( 'Gut vertragen' === $nmr ? mxfn_pfeil( $c, $re[1][ $nmr ] ?? 0 ) : mxfn_pfeil_weniger( $c, $re[1][ $nmr ] ?? 0 ) ) . '</b></div>'; }
+		$det .= mxfn_s( 'Wie du dein Essen verträgst · 30 Tage', $h . ( '' !== $q ? '<div class="mxfn-bs">' . $q . '</div>' : '' ), 'Tage mit dieser Reaktion. Der Pfeil vergleicht mit den 30 Tagen davor.' );
+	}
+	if ( '' !== $det ) { $det = '<div class="mxfn-g2">' . $det . '</div>'; }
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det . $ins );
 }
 
 // Auswertung aus dem Beobachter mit Zeitraum-Knöpfen (der Inhalt lädt in denselben Kasten nach)
