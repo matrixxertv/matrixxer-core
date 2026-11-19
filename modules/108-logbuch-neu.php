@@ -189,7 +189,30 @@ function mxln_zeitstrahl( $uid, $tag, $x, $g ) {
 	foreach ( mxln_lichtblicke( $uid, array(), 40 ) as $l ) { if ( $l['d'] === $tag ) { $o[] = array( 'k' => $l['z'], 'z' => $l['z'], 'ic' => '🌟', 't' => 'Lichtblick', 's' => mxln_kurz( $l['t'], 90 ), 'u' => '', 'id' => '' ); } }
 	try { $o = array_merge( $o, mxln_zeitstrahl_mehr( $uid, $tag, $x ) ); } catch ( \Throwable $e ) { } // die übrigen Bereiche von BaseCamp
 	usort( $o, function ( $a, $b ) { return strcmp( $a['k'], $b['k'] ); } );
+	// Uhrzeiten in der Zeit der Person zeigen (gespeichert ist die Zeit der Website; ohne das stand z. B. 06:13 statt 10:13)
+	$vs = mxln_zeit_versatz( $uid );
+	if ( $vs ) { foreach ( $o as $i => $r ) { if ( preg_match( '/^(\d{2}):(\d{2})$/', (string) $r['z'], $m ) ) { $t = ( ( (int) $m[1] * 60 + (int) $m[2] + $vs ) % 1440 + 1440 ) % 1440; $o[ $i ]['z'] = sprintf( '%02d:%02d', intdiv( $t, 60 ), $t % 60 ); } } }
 	return $o;
+}
+// Unterschied zwischen der Zeit der Person (Zeitzone ihres Geräts) und der Zeit der Website, in Minuten
+function mxln_zeit_versatz( $uid ) {
+	if ( ! function_exists( 'mxzt_tz' ) || ! function_exists( 'wp_timezone' ) ) { return 0; }
+	try { $a = new DateTime( 'now', new DateTimeZone( (string) mxzt_tz( $uid ) ) ); $b = new DateTime( 'now', wp_timezone() ); return (int) round( ( $a->getOffset() - $b->getOffset() ) / 60 ); } catch ( \Throwable $e ) { return 0; }
+}
+// „Mein Tag bisher“ als auffälliger Knopf ganz oben in „Mein Tag“ (über dem Check-in): klappt auf der Seite auf, alles von heute aus ganz BaseCamp
+function mxln_bisher_html( $uid ) {
+	if ( ! function_exists( 'mxln_ok' ) || ! mxln_ok() ) { return ''; }
+	try { $h = mxln_heute( $uid ); } catch ( \Throwable $e ) { return ''; }
+	$zs = array_values( (array) ( $h['zs'] ?? array() ) ); $n = count( $zs ); $zl = '';
+	foreach ( $zs as $r ) { $zl .= '<li><time>' . esc_html( (string) $r['z'] ) . '</time><i aria-hidden="true">' . esc_html( (string) $r['ic'] ) . '</i><span><b>' . esc_html( (string) $r['t'] ) . '</b>' . ( '' !== (string) $r['s'] ? '<small>' . esc_html( (string) $r['s'] ) . '</small>' : '' ) . '</span></li>'; }
+	$lz = ''; foreach ( array_reverse( $zs ) as $r ) { if ( preg_match( '/^\d{2}:\d{2}$/', (string) $r['z'] ) ) { $lz = (string) $r['z']; break; } }
+	$sub = $n ? ( 1 === $n ? '1 Eintrag' : $n . ' Einträge' ) . ( '' !== $lz ? ' · zuletzt ' . $lz : '' ) : 'Noch nichts eingetragen';
+	$css = '<style>.mxln-bisher{margin:0 0 12px;border-radius:18px;background:linear-gradient(135deg,#17726f,#2aa39a);color:#fff;box-shadow:0 6px 16px rgba(23,114,111,.28);overflow:hidden}.mxln-bisher>summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:9px 16px;cursor:pointer;list-style:none}.mxln-bisher>summary::-webkit-details-marker{display:none}'
+		. '.mxln-bisher>summary>i{flex:none;font-style:normal;font-size:26px;line-height:1}.mxln-bisher>summary>span{flex:1;min-width:0}.mxln-bisher>summary b{display:block;font-size:17px;font-weight:800;line-height:1.2;color:#fff}.mxln-bisher>summary small{display:block;font-size:13px;color:#dff5f2}.mxln-bisher>summary>em{flex:none;font-style:normal;font-size:24px;font-weight:800;transition:transform .2s}.mxln-bisher[open]>summary>em{transform:rotate(90deg)}'
+		. '.mxln-bisher>ul{list-style:none;margin:0;padding:6px 14px 12px;background:#f1faf8;color:#14112b}.mxln-bisher li{display:grid;grid-template-columns:54px 28px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-top:1px solid #d5ece8}.mxln-bisher li:first-child{border-top:0}.mxln-bisher time{font-size:13px;font-weight:700;color:#3d6b67;padding-top:2px}.mxln-bisher li>i{font-style:normal;font-size:19px;line-height:1.2;text-align:center}.mxln-bisher li b{display:block;font-size:14px;font-weight:800;color:#17726f}.mxln-bisher li small{display:block;font-size:15px;line-height:1.35;color:#14112b;overflow-wrap:anywhere}.mxln-bisher .leer{padding:12px 4px;font-size:15px}'
+		. '@media(min-width:900px){.mxln-bisher>ul{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}.mxln-bisher>ul>li:nth-child(2){border-top:0}}</style>';
+	return $css . '<details class="mxln-bisher"><summary><i aria-hidden="true">🗓️</i><span><b>Mein Tag bisher</b><small>' . esc_html( $sub ) . '</small></span><em aria-hidden="true">›</em></summary><ul>'
+		. ( $n ? $zl : '<li class="leer" style="display:block">Sobald du heute etwas einträgst, steht es hier der Reihe nach.</li>' ) . '</ul></details>';
 }
 // Seit 1.482.0 steht in „Mein Tag bisher“ alles aus BaseCamp: auch Schlaf, Intention für den Tag, Mahlzeiten, Supplemente, Sport, Meditation, Atmen, Hypnose,
 // Zähler, 52-Wochen-Journal, Ruhepol und Beiträge in Talk & Austausch. Was keine Uhrzeit hat, steht am Ende.

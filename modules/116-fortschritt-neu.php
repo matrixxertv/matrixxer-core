@@ -458,16 +458,99 @@ function mxfn_logbuch_monat( $lb, $g, $von, $bis ) {
 	return $o;
 }
 // Was guttut und was runterzieht (die deutlichsten Zusammenhänge aus „Was fällt auf?“); $nur = 'essen' zeigt nur die Ernährung
-function mxfn_gut_schlecht( $nur = '' ) {
-	if ( ! function_exists( 'mxtb_muster_daten' ) ) { return array( array(), array() ); }
-	$md = (array) mxtb_muster_daten(); $gut = array(); $schl = array();
-	foreach ( (array) ( $md['vergleich'] ?? array() ) as $r ) {
-		if ( ! is_array( $r ) || '' === (string) ( $r['txt'] ?? '' ) ) { continue; }
-		$ess = 0 === strpos( (string) ( $r['g'] ?? '' ), 'ern' ) || 0 === strpos( (string) $r['txt'], 'Ernährung' ); if ( 'essen' === $nur && ! $ess ) { continue; }
-		$ds = (float) ( $r['d_st'] ?? 0 ); $de = (float) ( $r['d_en'] ?? 0 ); $v = abs( $ds ) >= abs( $de ) ? $ds : $de; if ( abs( $v ) < 0.4 ) { continue; }
-		$zl = array( preg_replace( '/^[^:]{2,24}: /u', '', (string) $r['txt'] ), $v, abs( $ds ) >= abs( $de ) ? 'Stimmung' : 'Energie', (int) ( $r['mit'][2] ?? 0 ) ); if ( $v > 0 ) { $gut[] = $zl; } else { $schl[] = $zl; }
+// Seit 1.483.0: 18 feste, logische Vergleiche (von Nicki ausgewählt) statt aller Merkmale des Logbuchs. Verglichen wird nur, was man tut oder was vorher war,
+// mit dem, was danach kommt. Regeln: jede Zeile nennt ihren Bereich, mindestens 8 Tage mit und 8 Tage ohne, Unterschied ab 0,4 Punkten (von 5).
+// Verglichen wird nur innerhalb der Tage, an denen der Bereich überhaupt eingetragen ist („nicht eingetragen“ heißt nicht „nicht gemacht“).
+function mxfn_gs_daten( $uid ) {
+	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	$lb = mxfn_logbuch( $uid ); $lt = mxfn_lb_tage( $uid ); $von = mxfn_plus( mxfn_heute(), -119 ); $o = array();
+	$set = function_exists( 'mxtb_set' ) ? mxtb_set() : null; $hist = function_exists( 'mxtb_histamin_liste' ) ? (array) mxtb_histamin_liste() : array();
+	$ziel = 0.0; if ( function_exists( 'mxlm_bedarf' ) ) { try { $bd = (array) mxlm_bedarf(); $ziel = (float) ( $bd['w']['pr'] ?? 0 ); } catch ( \Throwable $e ) { $ziel = 0.0; } }
+	$liste = function ( $v ) { return array_values( array_filter( array_map( 'strval', (array) $v ), 'strlen' ) ); };
+	foreach ( (array) $lb as $d => $x ) {
+		$d = (string) $d; if ( $d < $von || ! is_array( $x ) ) { continue; } $f = (array) ( $x['f'] ?? array() ); $t = array();
+		$t['st'] = isset( $lt[ $d ]['st'] ) ? (float) $lt[ $d ]['st'] : ( ! empty( $x['st'] ) ? (float) $x['st'] : null ); $t['en'] = isset( $lt[ $d ]['en'] ) ? (float) $lt[ $d ]['en'] : ( ! empty( $x['en'] ) ? (float) $x['en'] : null );
+		$mw = function ( $k ) use ( $f ) { $w = array(); foreach ( array( '', '_morgen', '_mittag', '_abend' ) as $z ) { $v = (float) ( is_scalar( $f[ $k . $z ] ?? null ) ? $f[ $k . $z ] : 0 ); if ( $v > 0 ) { $w[] = $v; } } return $w ? array_sum( $w ) / count( $w ) : null; };
+		$t['ko'] = $mw( 'ko_gesamt' ); $t['be'] = $mw( 'be_stim' );
+		// Schlaf: 1 = gut, -1 = schlecht oder zu kurz, 0 = mittel, null = nicht eingetragen
+		$q = (int) ( is_scalar( $f['ko_schlaf'] ?? null ) ? $f['ko_schlaf'] : 0 ); $gn = $liste( $f['ko_genug'] ?? array() ); $da = $liste( $f['ko_dauer'] ?? array() ); $t['sq'] = $q > 0 ? (float) $q : null;
+		$schl = ( $q > 0 && $q <= 2 ) || in_array( 'Zu wenig', $gn, true ) || (bool) array_intersect( $da, array( 'Unter 4 Stunden', '4 bis 5 Stunden' ) ); $gut = $q >= 4 || in_array( 'Genug', $gn, true );
+		$t['schlaf'] = $schl ? -1 : ( $gut ? 1 : ( ( $q || $gn || $da ) ? 0 : null ) );
+		// Essen
+		$t['essen'] = false; $t['xk'] = false; $t['xu'] = false; $t['ohnep'] = false; $t['prg'] = null; $hm = 0; $hp = 0;
+		foreach ( (array) ( $f['ern_m'] ?? array() ) as $mi => $z ) {
+			if ( ! is_array( $z ) ) { continue; } $g = function_exists( 'mxtb_ern_gruppen' ) ? (array) mxtb_ern_gruppen( $z ) : array(); if ( ! $g ) { continue; } $t['essen'] = true;
+			if ( ! empty( $g['xk'] ) ) { $t['xk'] = true; } if ( ! empty( $g['xu'] ) ) { $t['xu'] = true; }
+			if ( 3 !== (int) ( $z['k'] ?? $mi ) ) { $hm++; if ( ! empty( $g['xp'] ) ) { $hp++; } else { $t['ohnep'] = true; } }
+		}
+		if ( $t['essen'] ) {
+			$gr = 0.0; if ( $ziel > 0 && function_exists( 'mxlm_rechne' ) ) { try { $et = mxfn_essen_tag( $f ); $gr = (float) ( $et['pr'] ?? 0 ); } catch ( \Throwable $e ) { $gr = 0.0; } }
+			$t['prg'] = $gr > 0 ? $gr >= 0.8 * $ziel : ( $hm >= 2 ? $hp === $hm : null ); // Gramm bekannt: mindestens 80 % vom Ziel; sonst: jede Hauptmahlzeit mit Eiweiß
+		}
+		$t['hist'] = $hist && (bool) array_intersect( array_merge( $liste( $f['ern_reakt'] ?? array() ), $liste( $f['ko_besch'] ?? array() ) ), $hist );
+		$fa = $liste( $f['ern_fasten'] ?? array() ); $t['fasten'] = $fa ? ( preg_match( '/^(\d+)/', $fa[0], $m ) ? (int) $m[1] : 0 ) : null;
+		$min = 0; foreach ( (array) ( $f['sp_m'] ?? array() ) as $z ) { if ( is_array( $z ) ) { $min += max( 1, (int) ( $z['m'] ?? 0 ) ); } } $t['sport'] = $min > 0;
+		$t['besch'] = (bool) $liste( $f['ko_besch'] ?? array() ); $t['trig'] = ! empty( $x['trig'] );
+		$t['licht'] = false; foreach ( array( 'da_text', 'da_text_morgen', 'da_text_mittag', 'da_text_abend', 'da_text_ganz' ) as $dk ) { if ( '' !== trim( (string) ( is_scalar( $f[ $dk ] ?? '' ) ? ( $f[ $dk ] ?? '' ) : '' ) ) ) { $t['licht'] = true; } }
+		$t['phase'] = null; if ( function_exists( 'mxtb_phase' ) && is_array( $set ) && ! empty( $set['zyk'] ) ) { try { $ph = mxtb_phase( $d, $set ); $t['phase'] = $ph ? (string) $ph['phase'] : null; } catch ( \Throwable $e ) { $t['phase'] = null; } }
+		$o[ $d ] = $t;
 	}
-	$sort = function ( &$l ) { usort( $l, function ( $p, $q ) { return abs( $q[1] ) <=> abs( $p[1] ); } ); $l = array_slice( $l, 0, 3 ); }; $sort( $gut ); $sort( $schl );
+	return $c[ $uid ] = $o;
+}
+function mxfn_gut_schlecht( $nur = '' ) {
+	$uid = get_current_user_id(); $T = mxfn_gs_daten( $uid ); if ( count( $T ) < 16 ) { return array( array(), array() ); }
+	$von = mxfn_plus( mxfn_heute(), -119 ); $ruhe = array(); $dank = array();
+	if ( function_exists( 'mxz_summen' ) ) { foreach ( array( 'atem', 'meditation' ) as $sl ) { foreach ( (array) mxz_summen( $uid, $sl, 'a', $von ) as $d => $n ) { if ( (int) $n > 0 ) { $ruhe[ (string) $d ] = 1; } } } foreach ( (array) mxz_summen( $uid, 'dankbarkeit', 'a', $von ) as $d => $n ) { if ( (int) $n > 0 ) { $dank[ (string) $d ] = 1; } } }
+	$wert = function ( $k ) use ( $T ) { $o = array(); foreach ( $T as $d => $t ) { if ( null !== ( $t[ $k ] ?? null ) ) { $o[ $d ] = (float) $t[ $k ]; } } return $o; };
+	$ST = $wert( 'st' ); $EN = $wert( 'en' ); $SQ = $wert( 'sq' ); $KO = $wert( 'ko' ); $BEI = array(); foreach ( $T as $d => $t ) { $w = array_filter( array( $t['st'], $t['en'] ), function ( $v ) { return null !== $v; } ); if ( $w ) { $BEI[ $d ] = array_sum( $w ) / count( $w ); } }
+	$tage = function ( $fn ) use ( $T ) { $o = array(); foreach ( $T as $d => $t ) { if ( $fn( $t, $d ) ) { $o[ $d ] = 1; } } return $o; };
+	$alle = $tage( function () { return true; } );
+	// Unterschied des Werts an Tagen mit dem Faktor gegen Tage ohne (nur aus $pool); $lag = 1: der Wert vom Tag danach. array( Unterschied, Tage mit ) oder null
+	$cmp = function ( $mit, $pool, $w, $lag = 0 ) { $a = array(); $b = array(); foreach ( $pool as $d => $x ) { $z = $lag ? mxfn_plus( (string) $d, $lag ) : (string) $d; if ( ! isset( $w[ $z ] ) ) { continue; } if ( isset( $mit[ $d ] ) ) { $a[] = $w[ $z ]; } else { $b[] = $w[ $z ]; } }
+		if ( count( $a ) < 8 || count( $b ) < 8 ) { return null; } return array( array_sum( $a ) / count( $a ) - array_sum( $b ) / count( $b ), count( $a ) ); };
+	$gut = array(); $schl = array();
+	// Ein Kandidat: Name, Tage mit, Vergleichstage, Liste der Wirkungen array( Werte, Tag danach?, Text ), Richtung (+1 gut, -1 runter)
+	$kand = function ( $name, $mit, $pool, $wirk, $ri ) use ( &$gut, &$schl, $cmp ) {
+		$best = null; foreach ( $wirk as $x ) { $r = $cmp( $mit, $pool, $x[0], $x[1] ); if ( $r && $ri * $r[0] >= 0.4 && ( null === $best || abs( $r[0] ) > abs( $best[1] ) ) ) { $best = array( $name, $r[0], $x[2], $r[1] ); } }
+		if ( $best ) { if ( $ri > 0 ) { $gut[] = $best; } else { $schl[] = $best; } }
+	};
+	$sE = array( $EN, 0, 'Energie' ); $sE1 = array( $EN, 1, 'Energie am nächsten Tag' ); $sS = array( $ST, 0, 'Stimmung' ); $sS1 = array( $ST, 1, 'Stimmung am nächsten Tag' );
+	$pS = $tage( function ( $t ) { return null !== $t['schlaf']; } ); $pE = $tage( function ( $t ) { return $t['essen']; } );
+	// Das tut dir gut
+	$kand( 'Schlaf: gut geschlafen', $tage( function ( $t ) { return 1 === $t['schlaf']; } ), $pS, array( $sS, $sE ), 1 );
+	$pP = $tage( function ( $t ) { return null !== $t['prg']; } );
+	$kand( 'Ernährung: genug Eiweiß am Tag', $tage( function ( $t ) { return true === $t['prg']; } ), $pP, array( $sE, $sE1 ), 1 );
+	$kand( 'Ernährung: gesunde Kohlenhydrate', $tage( function ( $t ) { return $t['xk']; } ), $pE, array( $sE, $sE1 ), 1 );
+	$sp = $tage( function ( $t ) { return $t['sport']; } );
+	$kand( 'Sport', $sp, $alle, array( $sS, array( $SQ, 1, 'Schlaf in der Nacht danach' ) ), 1 );
+	$kand( 'Meditation oder Atemübung', array_intersect_key( $ruhe, $alle ), $alle, array( $sS ), 1 );
+	$kand( 'Lichtblick eingetragen', $tage( function ( $t, $d ) use ( $dank ) { return $t['licht'] || isset( $dank[ $d ] ); } ), $alle, array( $sS1 ), 1 );
+	$kand( 'Beziehung: gestern gut', $tage( function ( $t ) { return null !== $t['be'] && $t['be'] >= 4; } ), $tage( function ( $t ) { return null !== $t['be']; } ), array( $sS1 ), 1 );
+	// Das zieht dich runter
+	$kand( 'Schlaf: schlecht oder zu kurz', $tage( function ( $t ) { return -1 === $t['schlaf']; } ), $pS, array( $sS, $sE ), -1 );
+	$kand( 'Ernährung: ungesunde Kohlenhydrate', $tage( function ( $t ) { return $t['xu']; } ), $pE, array( $sE, $sE1 ), -1 );
+	$kand( 'Ernährung: Mahlzeit ohne Eiweiß', $tage( function ( $t ) { return $t['ohnep']; } ), $pE, array( $sE ), -1 );
+	$kand( 'Ernährung: Histamin-Reaktion', $tage( function ( $t ) { return $t['hist']; } ), $pE, array( $sE, array( $KO, 0, 'Körpergefühl' ) ), -1 );
+	$kand( 'Selbsterkenntnis: Tage mit Trigger', $tage( function ( $t ) { return $t['trig']; } ), $alle, array( $sS, $sS1 ), -1 );
+	$akt = $sp + array_intersect_key( $ruhe, $alle ); $p3 = array(); $o3 = array();
+	foreach ( $alle as $d => $x ) { $g1 = mxfn_plus( $d, -1 ); $g2 = mxfn_plus( $d, -2 ); if ( ! isset( $alle[ $g1 ], $alle[ $g2 ] ) ) { continue; } $p3[ $d ] = 1; if ( ! isset( $akt[ $d ] ) && ! isset( $akt[ $g1 ] ) && ! isset( $akt[ $g2 ] ) ) { $o3[ $d ] = 1; } }
+	$kand( 'Mehrere Tage ohne Sport oder Übung', $o3, $p3, array( $sE ), -1 );
+	$kand( 'Körper: Beschwerden', $tage( function ( $t ) { return $t['besch']; } ), $tage( function ( $t ) { return $t['besch'] || null !== $t['ko']; } ), array( $sS ), -1 );
+	// Fasten und Zyklusphase: je eine Zeile für das, was am besten und was am schlechtesten bekommt (Stimmung und Energie zusammen)
+	$extrem = function ( $feld, $namen, $kopf, $min ) use ( $T, $tage, $cmp, $BEI, &$gut, &$schl ) {
+		$pool = $tage( function ( $t ) use ( $feld ) { return null !== $t[ $feld ]; } ); $werte = array(); foreach ( $pool as $d => $x ) { $werte[ (string) $T[ $d ][ $feld ] ] = 1; } $b = null; $s = null;
+		foreach ( array_keys( $werte ) as $v ) {
+			$v = (string) $v; if ( $min > 0 && (int) $v < $min ) { continue; } $r = $cmp( $tage( function ( $t ) use ( $feld, $v ) { return null !== $t[ $feld ] && (string) $t[ $feld ] === $v; } ), $pool, $BEI ); if ( ! $r ) { continue; }
+			$zl = array( $kopf . ': ' . ( $namen[ $v ] ?? $v ), $r[0], 'Stimmung und Energie', $r[1] );
+			if ( $r[0] >= 0.4 && ( null === $b || $r[0] > $b[1] ) ) { $b = $zl; } if ( $r[0] <= -0.4 && ( null === $s || $r[0] < $s[1] ) ) { $s = $zl; }
+		}
+		if ( $b ) { $gut[] = $b; } if ( $s ) { $schl[] = $s; }
+	};
+	$fn = array(); foreach ( array( 12, 14, 16, 18, 20 ) as $h ) { $fn[ (string) $h ] = $h . ' Stunden'; } $fn['24'] = '24 Stunden oder mehr';
+	$extrem( 'fasten', $fn, 'Fasten', 1 );
+	$extrem( 'phase', function_exists( 'mxtb_phasen' ) ? (array) mxtb_phasen() : array(), 'Zyklus', 0 );
+	if ( 'essen' === $nur ) { $f = function ( $x ) { return 0 === strpos( $x[0], 'Ernährung' ) || 0 === strpos( $x[0], 'Fasten' ); }; $gut = array_values( array_filter( $gut, $f ) ); $schl = array_values( array_filter( $schl, $f ) ); }
+	$sort = function ( &$l ) { usort( $l, function ( $p, $q ) { return abs( $q[1] ) <=> abs( $p[1] ); } ); $l = array_slice( $l, 0, 5 ); }; $sort( $gut ); $sort( $schl );
 	return array( $gut, $schl );
 }
 function mxfn_gs_html( $gut, $schl ) {

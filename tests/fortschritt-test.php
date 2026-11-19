@@ -192,7 +192,7 @@ if ( ! L() ) {
 	$lu = $teil( $l, 'u' ); $lz = $teil( $l, 'z' ); $ld = $teil( $l, 'd' );
 	p( false !== strpos( $lu, 'Deine Stimmung liegt im Schnitt bei 4,1 von 5, höher als in den 30 Tagen davor (2).' ) && '4,1' === $zahl( $lu, 'Stimmung · davor 2' ) && '4' === $zahl( $lu, 'Schlaf · davor 2' ), 'Logbuch: Satz und Zahlen (30 Tage gegen die 30 davor)' );
 	p( 84 === substr_count( explode( '</div>', explode( 'mxfn-tep">', $lu )[1] )[0], '<i' ) && false === strpos( $lu, '<details' ), 'Logbuch: der Stimmungs-Teppich (84 Felder) steht offen im Überblick' );
-	p( 1 === preg_match( '#mxfn-gs gut"><li><b>Sport</b><small>Energie \+0,9#u', $lu ) && 1 === preg_match( '#mxfn-gs acht"><li><b>Ungesunde Kohlenhydrate</b><small>Energie −0,8#u', $lu ) && false === strpos( $l, 'Kaum Unterschied' ), 'was guttut und was runterzieht: stärkster Zusammenhang zuerst, Schwaches bleibt weg' );
+	// „Das tut dir gut / Das zieht dich runter“ prüft seit 1.483.0 tests/gut-schlecht-test.php
 	p( false !== strpos( $lz, 'Alle Zusammenhänge aus dem Logbuch' ) && false !== strpos( $lz, 'An Tagen mit Sport' ) && false !== strpos( $lz, 'Der Wütende' ) && false === strpos( $lz, '<details' ), 'Logbuch: alle Zusammenhänge offen im zweiten Reiter' );
 	foreach ( array( 'Deine häufigsten Beschwerden', 'Lichtblick-Glas', 'Sport in 30 Tagen', 'Zyklustag 12', 'Weitere Lichtblicke', 'Tagebuch-Einträge' ) as $w ) { p( false !== strpos( $ld, $w ), 'Logbuch, Alles im Detail: „' . $w . '“ fehlt' ); }
 	p( 1 === preg_match( '#Kopfschmerz</span>.*?<b>2 <em class="up">▼</em>#s', $ld ), 'Beschwerden: Kopfschmerz 2 Tage, seltener als davor' );
@@ -201,7 +201,7 @@ if ( ! L() ) {
 	$e = mxfn_karte( $uid, 'essen' ); $eu = $teil( $e, 'u' ); p( false !== strpos( $eu, 'Ziel 1.800 kcal' ) && false !== strpos( $eu, 'höchstens 50 g' ) && false !== strpos( $eu, 'An 7 von 7 eingetragenen Tagen hast du dein Eiweißziel erreicht.' ), 'Ernährung: Satz und Schnitt gegen Tagesziel' ); p( 7 === substr_count( $teil( $e, 'd' ), '<tr><td>' ), 'Ernährung: Tag für Tag (7 Tage) im Detail' );
 	p( '7 / 7' === $zahl( $e, 'Tage Eiweißziel erreicht' ) && '9' === $zahl( $e, 'Tage in 30 Tagen' ), 'Ernährung: Eiweißziel an 7 von 7 Tagen, 9 Tage eingetragen' );
 	p( 1 === preg_match( '#regelmäßig zu kurz kommt.*?Magnesium</span>.*?<b>45 %<small>7 / 7 Tage#s', $eu ) && false === strpos( $e, 'Vitamin C</span>' ) && false === strpos( $e, 'Zink</span>' ) && false !== strpos( $eu, 'Gut versorgt: 2 Stoffe' ), 'zu kurz: nur Magnesium (45 % mit Supplement), Vitamin C und Zink sind versorgt' );
-	p( false !== strpos( $teil( $e, 'z' ), 'Ungesunde Kohlenhydrate' ) && false === strpos( $teil( $e, 'z' ), '<b>Sport</b>' ), 'Ernährung, Zusammenhänge: nur was mit dem Essen zu tun hat' );
+	// „Das tut dir gut / Das zieht dich runter“ prüft seit 1.483.0 tests/gut-schlecht-test.php
 	$tg = mxfn_essen_tag( array( 'ern_m' => array( array( 'kc' => 600, 'ep' => 40, 'kh' => 12, 'fe' => 45 ), array( 'it' => array( 1 ) ) ) ) ); p( 910.0 === $tg['en'] && 66.0 === $tg['pr'] && 100.0 === $tg['alle']['mg'], 'Tageswerte der Ernährung falsch gerechnet' );
 	// Selbsterkenntnis
 	$s = mxfn_karte( $uid, 'selbst' ); $su = $teil( $s, 'u' ); $sd = $teil( $s, 'd' );

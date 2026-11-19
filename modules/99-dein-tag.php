@@ -232,6 +232,7 @@ function mxdd_html( $uid ) {
 	$top = '<div class="mxdd-top"><b>Mein Tag</b><span class="mxdd-n">' . (int) $ok . ' von ' . (int) $tot . ' erledigt</span></div>'
 		. '<span class="mxdd-bar"><i style="width:' . (int) round( 100 * $ok / max( 1, $tot ) ) . '%"></i></span>'
 		. '<p class="mxdd-fertig" hidden>🎉 Alles geschafft für heute. Schön!</p>';
+	if ( function_exists( 'mxln_bisher_html' ) ) { try { $top .= mxln_bisher_html( $uid ); } catch ( \Throwable $e ) { } } // „Mein Tag bisher“ ganz oben, über dem Check-in
 	$top .= (string) apply_filters( 'mxdd_oben', '', $uid ); // z. B. die Morgen-Runde (modules/105-morgenrunde.php)
 	$ft = '<p class="mxdd-ft"><a href="' . esc_url( mxdl_url( array( 'alt' => 1 ) ) ) . '">Schritt für Schritt durchgehen (bisheriger Durchlauf)</a><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a></p>';
 	$tabs = '';
