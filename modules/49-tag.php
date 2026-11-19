@@ -345,7 +345,7 @@ add_action( 'init', function () {
 }, 14 );
 // Einmalig (1.490.1): Wochenchallenge Reality Check von 300 auf 150. Nur der alte Wert 300 wird ersetzt.
 add_action( 'init', function () {
-	if ( get_option( 'mxtg_ziele_v3' ) ) { return; } update_option( 'mxtg_ziele_v3', 1, false );
+	if ( get_option( 'mxtg_ziele_v4' ) ) { return; } update_option( 'mxtg_ziele_v4', 1, false );
 	$txt = (string) get_option( 'mxtg_challenges', '' ); if ( '' === trim( $txt ) ) { return; }
 	$n = preg_replace( '/^(.*\|\s*reality\s*\|\s*)300(\s*(\|.*)?)$/mi', '${1}150${2}', $txt );
 	if ( $n !== $txt ) { update_option( 'mxtg_challenges', $n, false ); }

@@ -351,7 +351,7 @@ function mxci_zeilen( $uid ) {
 function mxci_kachel_zeile( $x ) {
 	$sid = (string) ( $x['sid'] ?? '' ); $sl = (string) ( $x['sl'] ?? '' );
 	if ( 0 === strpos( $sid, 'tr_' ) ) { $m = array( 'Traum eingetragen' => 'traum', 'Logbuch geführt' => 'stimmung', 'Wie geht es dir gerade?' => 'stimmung', 'Dankbar gewesen' => 'lb', 'Wochen-Journal geschrieben' => 'wo' ); return $m[ $sl ] ?? ''; }
-	$m = array( 'as_start' => 'aspekt', 'nl_a5' => 'intention', 'lb_ernaehrung' => 'ern', 'lb_zyklus' => 'zy', 'lb_tagebuch' => 'tb', 'as_wechsel' => 'jetzt', 'as_trigger' => 'jetzt', 'rl_wechsel' => 'jetzt', 'wb_woche' => 'wo' );
+	$m = array( 'as_start' => 'aspekt', 'nl_a5' => 'intention', 'lb_ernaehrung' => 'ern', 'lb_zyklus' => 'zy', 'lb_tagebuch' => 'tb', 'as_wechsel' => 'jetzt', 'as_trigger' => 'jetzt', 'rl_wechsel' => 'jetzt', 'wb_woche' => 'wo', 'g_satz' => 'satz' ); // der tragende Satz steht oben im Check-in, die Kachel entfällt dann
 	return $m[ $sid ] ?? '';
 }
 // „Heute nicht“ im Check-in gilt überall: der passende Punkt der Tagesliste zählt als erledigt (grüner Haken, auch am Planeten im Orbit)
