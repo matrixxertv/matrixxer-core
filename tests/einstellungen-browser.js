@@ -44,10 +44,12 @@ const html = fs.readFileSync(datei, 'utf8');
     if (!breit) await p.click('.mxse-x');
     // Abmelden: eigene Zeile, erst Nachfrage
     await p.click('button.mxse-aus'); p_((await offen()) === 'abmelden' && await p.isVisible('text=Wirklich abmelden?'), n + ': Abmelden muss erst nachfragen');
-    p_(await p.evaluate(() => !!document.querySelector('section.mxse-g .mxse-aus') && !!document.querySelector('section.mxse-g[data-tab="ad"][hidden] button.mxse-adm')), n + ': Abmelden gehört in den Bereich Mein Konto, Admin in den eigenen Reiter');
+    p_(await p.evaluate(() => !!document.querySelector('section.mxse-g .mxse-aus') && !!document.querySelector('section.mxse-g[data-tab="ad"][hidden] a.mxap-gk')), n + ': Abmelden gehört in den Bereich Mein Konto, Admin in den eigenen Reiter');
     if (!breit) { await p.click('.mxse-p[data-k="abmelden"] .mxse-x'); p_((await offen()) === '', 'Handy: „Abbrechen“ schließt die Karte nicht'); }
     else { const r = await p.evaluate(() => { const a = document.querySelector('.mxse-li').getBoundingClientRect(), o = document.querySelector('.mxse-sh').getBoundingClientRect(); return o.left >= a.right && o.width > 500; }); p_(r, 'Desktop: die Karte muss rechts neben den Kacheln stehen'); }
-    await p.click('.mxse-tabs button[data-tab="ad"]'); p_((await offen()) === 'admin' && await p.evaluate(() => [...document.querySelectorAll('.mxse-g')].filter(x => !x.hidden).length === 1), n + ': der Reiter Admin zeigt nur den Admin-Bereich und öffnet ihn als Karte');
+    await p.click('.mxse-tabs button[data-tab="ad"]'); p_((await offen()) === (breit ? 'admin' : '') && await p.evaluate(() => [...document.querySelectorAll('.mxse-g')].filter(x => !x.hidden).length === 1), n + ': der Reiter Admin zeigt nur den Admin-Bereich (am Desktop rechts die Admin-Karte)');
+    await p.evaluate(() => document.addEventListener('click', e => { if (e.target.closest('a.mxap-gk')) e.preventDefault(); })); // im echten Plugin lädt der Admin-Bereich den Inhalt selbst nach
+    await p.click('.mxse-gad a.mxap-gk >> nth=0'); await p.waitForTimeout(150); p_((await offen()) === 'admin', n + ': eine Admin-Kachel links öffnet die Admin-Karte');
     await p.close();
   }
   await b.close(); console.log(f.length ? 'FEHLER:\n - ' + f.join('\n - ') : 'ALLES OK (Konto & Einstellungen im Browser)'); process.exit(f.length ? 1 : 0);
