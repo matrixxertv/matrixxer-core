@@ -31,10 +31,25 @@ function mxp_bz_ids() { $o = get_option( 'mxp_bz', array() ); return is_array( $
 // Noch nicht freigegebene Bereiche: alle Mentor-Portal-Bereiche ausser Ruhepol (Wissen, Wandel/Alma, Klartraum/Luna, Deep Dive, Traumdeutung, Academy). Nur die Leitung kommt hinein, bis die Freigabe da ist
 // (Option mxp_frei_<bereich> = 1 oder ab 27.11.2026). Gilt für Kacheln und direkte Links, weil alle Prüfungen über mxp_hat_zugang laufen.
 function mxp_gesperrt_keys() { return array_values( array_diff( array_keys( mxp_bereiche() ), array( 'stress' ) ) ); } // alles ausser Ruhepol
+// FREIGABEN (seit 1.488.0): Nichts öffnet sich von selbst, kein Datum, kein Schalter. Offen für Käufer ist nur, was in dieser Liste steht.
+// Die Liste wird ausschließlich im Code geändert, und nur nach ausdrücklicher schriftlicher Freigabe durch Nicki.
+// Mögliche Einträge: 'portal' (Mentor Portal als Ganzes), 'wissen', 'wandel', 'klartraum', 'durchlauf', 'traumdeutung', 'academy', 'analyse'. Ruhepol ('stress') ist schon offen.
+function mxp_freigaben() { return array(); }
 function mxp_ist_frei( $key ) {
 	if ( ! in_array( $key, mxp_gesperrt_keys(), true ) ) { return true; }
-	if ( get_option( 'mxp_frei_' . $key ) || wp_date( 'Y-m-d' ) >= '2026-11-27' ) { return true; }
-	return 'durchlauf' === $key && function_exists( 'mxbn_dd_frei' ) && mxbn_dd_frei();
+	return in_array( $key, mxp_freigaben(), true );
+}
+// Die Bereiche für das Aufklapp-Menü am Knopf „Mentor Portal“ (nur für die Leitung)
+function mxp_menue() {
+	$o = array( array( '🧭', 'Übersicht', 'Alle Portale auf einen Blick', mxp_url( 'uebung' ) ), array( '🦋', 'Wandel mit Alma', 'Gespräche, tragende Sätze, Entwicklung', mxp_url( 'transformation' ) ), array( '🌌', 'Klartraum mit Luna', 'Klartraum-Begleitung', mxp_url( 'klartraum' ) ), array( '🧠', 'AI-Mind', 'Fragen an das Matrixxer-Wissen', mxp_url( 'wissen' ) ) );
+	if ( function_exists( 'mxbo_url' ) ) { $o[] = array( '🤿', 'Deep Dive', 'Geführter Durchlauf durch einen Aspekt', add_query_arg( 'tab', 'durchlauf', mxbo_url() ) ); }
+	if ( function_exists( 'mxnn_url' ) ) { $o[] = array( '🔮', 'Traumdeutung', 'Träume deuten lassen', mxnn_url( array( 'n' => 'deutung' ) ) ); }
+	$o[] = array( '📈', 'Meine Analyse', 'Auswertung mit KI', mxp_url( 'analyse' ) );
+	$o[] = array( '🚀', 'Astralreisen', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) );
+	$o[] = array( '🌀', 'Dissoziation', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) );
+	if ( function_exists( 'mxst_url' ) ) { $o[] = array( '🧘', 'Ruhepol', 'Nervensystem beruhigen', mxst_url() ); }
+	$o[] = array( '🎓', 'Academy', 'Wissensbibliothek', mxco_url( array( 'ansicht' => 'academy' ) ) );
+	return $o;
 }
 // Zugang: Admin, Paket (alle Bereiche) oder der einzeln gekaufte Bereich. $key leer = irgendein Bereich.
 function mxp_hat_zugang( $key = '', $uid = 0 ) {
@@ -45,6 +60,7 @@ function mxp_hat_zugang( $key = '', $uid = 0 ) {
 	$ck = $uid . '|' . $key; if ( isset( $c[ $ck ] ) ) { return $c[ $ck ]; }
 	$ok = user_can( $uid, 'manage_options' );
 	if ( ! $ok && '' !== $key && ! mxp_ist_frei( $key ) ) { return $c[ $ck ] = false; }
+	if ( ! $ok && '' === $key && ! in_array( 'portal', mxp_freigaben(), true ) ) { return $c[ $ck ] = false; } // das Mentor Portal selbst ist zu, bis es freigegeben ist
 	if ( ! $ok && function_exists( 'mxk_has_access' ) ) {
 		$b = mxp_bereich_id(); $ok = $b > 0 && mxk_has_access( $b, $uid );
 		if ( ! $ok ) {
@@ -587,9 +603,11 @@ function mxp_tore_html( $gross = false ) {
 		array( 'astral', 'Astral&shy;reisen', '', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '' ),
 		array( 'dissoziation', 'Dissozia&shy;tion', '', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '' ),
 	);
+	$adm = current_user_can( 'manage_options' );
+	if ( ! $adm ) { foreach ( $tore as $i => $t ) { $tore[ $i ][3] = ''; } $alle_zu = true; } // geschlossen für alle außer der Leitung
 	$schloss = '<svg viewBox="0 0 24 24" fill="none" stroke="#f3d27a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 	$h = mxp_tore_css() . '<section class="mxpt' . ( $gross ? ' gr' : '' ) . '" aria-label="Mentor Portal">';
-	if ( ! $gross ) { $h .= '<div class="mxpt-k"><a href="' . esc_url( $start ) . '">Mentor Portal</a><span>Fünf Portale</span></div>'; }
+	if ( ! $gross ) { $h .= '<div class="mxpt-k">' . ( $adm ? '<a href="' . esc_url( $start ) . '">Mentor Portal</a>' : '<a aria-disabled="true" style="pointer-events:none">Mentor Portal</a>' ) . '<span>Fünf Portale</span></div>'; }
 	$h .= '<div class="mxpt-r">';
 	foreach ( $tore as $t ) {
 		$zu = $alle_zu || '' === $t[3]; $u = $t[3]; // ohne Zugang: Antippen zeigt „Ab 2027 verfügbar“
@@ -608,7 +626,7 @@ function mxp_tore_html( $gross = false ) {
 	$h .= '<div class="mxpt-n">';
 	foreach ( $neben as $n ) {
 		$u = $n[1]; // ohne Zugang: Antippen zeigt „Ab 2027 verfügbar“ (Ruhepol führt zur Produktseite)
-		$rp = 'Ruhepol' === $n[0]; // Ruhepol ist schon da: goldene Füllung, kein Schloss
+		$rp = 'Ruhepol' === $n[0]; if ( ! $adm && ! $rp ) { $u = ''; $n[2] = false; } // Ruhepol ist schon da: goldene Füllung, kein Schloss
 		$in = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="' . ( $rp ? '#7dffb8' : '#f3d27a' ) . '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $n[3] . '</svg>' . ( $rp ? '<span class="rp-t">' . esc_html( $n[0] ) . '<small>' . ( $n[2] ? 'Dein Ruhepol &#10003;' : 'Bereits verfügbar' ) . '</small></span>' : esc_html( $n[0] ) ) . ( $n[2] || $rp ? '' : str_replace( '<svg ', '<svg class="sl" ', str_replace( 'aria-hidden="true"', 'role="img" aria-label="gesperrt"', $schloss ) ) );
 		$h .= '' !== $u ? '<a' . ( $rp ? ' class="rp"' : ( $n[2] ? '' : ' class="zu"' ) ) . ' href="' . esc_url( $u ) . '">' . $in . '</a>' : '<button type="button" class="zu" data-mxpt-zu="1">' . $in . '</button>';
 	}
@@ -657,8 +675,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	if ( ! in_array( $ans, mxp_ansichten(), true ) ) { return $x; }
 	$ak = array( 'wissen' => 'wissen', 'transformation' => 'wandel', 'klartraum' => 'klartraum' );
 	if ( ! mxp_ok() || ( isset( $ak[ $ans ] ) && ! mxp_hat_zugang( $ak[ $ans ] ) ) || ( 'analyse' === $ans && ( ! function_exists( 'mxan_zugang' ) || ! mxan_zugang() ) ) ) {
-		$kauf = 'publish' === get_post_status( mxp_produkt_woo() ) ? get_permalink( mxp_produkt_woo() ) : '';
-		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Mentor Portal' ) . '</h3><p>Das Mentor Portal ist der vertiefende Bereich mit AI-Mind, Wandel, Klartraum, Deep Dive und Ruhepol. Du bekommst Zugang mit dem Mentor Portal oder einzeln zu den Bereichen.</p>' . mxp_fr_html() . ( $kauf ? '<p><a class="mxk-btn" href="' . esc_url( $kauf ) . '">Mehr zum Mentor Portal</a></p>' : '' ) . '</div>';
+		return '<div class="mxk-card"><h3>&#129517; ' . esc_html( function_exists( 'mxu_name' ) ? mxu_name() : 'Mentor Portal' ) . '</h3><p>&#128274; Das Mentor Portal ist noch geschlossen.</p></div>'; // kein Kauf, kein Frühzugang: es öffnet erst nach Freigabe
 	}
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
 	if ( 'analyse' === $ans ) { return '<p style="margin:0 0 12px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxp_url( 'uebung' ) ) . '">‹ Mentor Portal</a></p>' . mxan_karte_html( mxp_url( 'analyse' ) ) . ( function_exists( 'mxtb_ki_karte' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ? ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb" style="margin-top:14px">' . mxtb_ki_karte() . '</div>' : '' ); } // Meine Analyse und die Logbuch-Auswertung mit KI wohnen im Mentor Portal

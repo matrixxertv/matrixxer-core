@@ -82,7 +82,7 @@ function mxbn_stufe_max() { return count( mxbn_stufen() ) - 1; }
 function mxbn_luecken() { return array( 'davor' => 'Bewusst gewählt', 'mitten' => 'Beim Wechsel', 'danach' => 'Nach dem Wechsel' ); }
 function mxbn_ist_beob( $w ) { $w = (string) $w; return false !== mb_stripos( $w, 'beobachter' ) || false !== mb_stripos( $w, 'wahres selbst' ) || 0 === mb_strpos( $w, '👁' ); }
 // Deep Dive: öffnet am 27. November 2026 oder sobald die Leitung es in der App für alle öffnet
-function mxbn_dd_frei() { return (bool) get_option( 'mxbn_dd_frei' ) || wp_date( 'Y-m-d' ) >= '2026-11-27'; }
+function mxbn_dd_frei() { return function_exists( 'mxp_freigaben' ) && in_array( 'durchlauf', mxp_freigaben(), true ); } // kein Datum, kein Schalter: nur nach schriftlicher Freigabe (siehe mxp_freigaben)
 function mxbn_map( $uid ) { $m = get_user_meta( $uid, 'mxoa_map', true ); return is_array( $m ) ? $m : array(); }
 // Glaubenssätze kurz für den Überblick: Art (pos, neg, leer), Satz, Thema, Stärke, neuer Satz (die letzten 60, neueste zuerst)
 function mxbn_gs_kurz() {

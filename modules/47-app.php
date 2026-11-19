@@ -191,12 +191,18 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 		$o = str_replace( '--mxn:' . max( 1, count( $t ) ), '--mxn:' . max( 1, count( $alle ) ), $o );
 		foreach ( $alle as $k => $x ) {
 			$bd = 'todo' === $k ? ( $todo > 0 ? '<em>' . (int) $todo . '</em>' : '<em class="ok">✓</em>' ) : '';
-			$o .= '<a class="k-' . esc_attr( $k ) . ( $k === $aktiv ? ' is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( 'labor' === $k ? ' data-labor="1"' : '' ) . ( 'lernen' === $k ? ' data-lern="1"' : '' ) . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . ( $ic[ $k ] ?? '✦' ) . $bd . '</i><span>' . ( 'portal' === $k ? 'Mentor<br>Portal' : esc_html( $kn[ $k ] ?? $x[0] ) ) . '</span></a>';
+			if ( 'portal' === $k && ! current_user_can( 'manage_options' ) ) { $o .= '<a class="k-portal k-zu" aria-disabled="true" tabindex="-1" style="pointer-events:none;opacity:.45;cursor:default"><i>🔒</i><span>Mentor<br>Portal</span></a>'; continue; } // geschlossen: für niemanden anklickbar außer der Leitung
+			$o .= '<a class="k-' . esc_attr( $k ) . ( $k === $aktiv ? ' is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( 'portal' === $k ? ' data-mportal="1"' : '' ) . ( 'labor' === $k ? ' data-labor="1"' : '' ) . ( 'lernen' === $k ? ' data-lern="1"' : '' ) . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . ( $ic[ $k ] ?? '✦' ) . $bd . '</i><span>' . ( 'portal' === $k ? 'Mentor<br>Portal' : esc_html( $kn[ $k ] ?? $x[0] ) ) . '</span></a>';
 		}
 		$lov = '';
 		if ( $lern ) { $lov = '<style>#mxlr-ov{position:fixed;inset:0;z-index:99999;background:rgba(5,3,15,.78);display:flex;align-items:center;justify-content:center;padding:16px}#mxlr-ov[hidden]{display:none!important}.mxlr-c{position:relative;width:100%;max-width:460px;box-sizing:border-box;padding:18px 16px 16px;border-radius:22px;border:1.5px solid #f3c46a;background:#120d33;color:#fff}.mxlr-c h3{margin:0 0 12px;font-size:1.3rem;color:#fff}.mxlr-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}.mxlr-g{display:grid;gap:10px}.mxlr-t{display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 14px;box-sizing:border-box;border-radius:16px;border:1.5px solid var(--dc);background:rgba(255,255,255,.06);color:#fff!important;text-decoration:none!important}.mxlr-t i{font-style:normal;font-size:26px}.mxlr-t span{display:flex;flex-direction:column;gap:2px}.mxlr-t b{font-size:1rem}.mxlr-t small{font-size:.78rem;color:#e3defa}</style><div id="mxlr-ov" hidden><div class="mxlr-c" role="dialog" aria-label="Lernen"><button type="button" class="mxlr-x" aria-label="Schließen" onclick="var o=document.getElementById(\'mxlr-ov\');if(o)o.hidden=true;return false">&#10005;</button><h3>Lernen</h3><div class="mxlr-g">';
 			foreach ( $lern as $lx ) { $lov .= '<a class="mxlr-t" style="--dc:' . $lx[4] . '" href="' . esc_url( $lx[3] ) . '"><i>' . $lx[0] . '</i><span><b>' . esc_html( $lx[1] ) . '</b><small>' . esc_html( $lx[2] ) . '</small></span></a>'; }
 			$lov .= '</div></div></div><script>(function(){if(window.mxlrInit)return;window.mxlrInit=1;window.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=document.getElementById("mxlr-ov");if(o)o.hidden=true}});window.addEventListener("click",function(e){var ov=document.getElementById("mxlr-ov");if(!ov)return;var a=e.target.closest&&e.target.closest("a[data-lern]");if(a){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(ov.parentNode!==document.body)document.body.appendChild(ov);ov.hidden=false;return}if(!ov.hidden&&(e.target===ov||(e.target.closest&&e.target.closest(".mxlr-x"))))ov.hidden=true},true)})();</script>'; }
+		if ( isset( $alle['portal'] ) && current_user_can( 'manage_options' ) && function_exists( 'mxp_menue' ) ) { // Aufklapp-Menü mit allen Bereichen des Mentor Portals (nur Leitung)
+			$lov .= '<style>#mxmp-ov{position:fixed;inset:0;z-index:99999;background:rgba(5,3,15,.78);display:flex;align-items:center;justify-content:center;padding:16px}#mxmp-ov[hidden]{display:none!important}.mxmp-c{position:relative;width:100%;max-width:560px;max-height:88vh;overflow:auto;box-sizing:border-box;padding:18px 16px 16px;border-radius:22px;border:1.5px solid #f0c862;background:#120d33;color:#fff}.mxmp-c h3{margin:0 0 12px;font-size:1.3rem;color:#fff}.mxmp-x,.mxmp-x:hover,.mxmp-x:focus{position:absolute;top:10px;right:10px;width:36px!important;height:36px;padding:0;border-radius:50%!important;border:1px solid rgba(255,255,255,.3)!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-size:16px;cursor:pointer}.mxmp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mxmp-g a:first-child{grid-column:1/-1}.mxmp-t{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px;box-sizing:border-box;border-radius:14px;border:1.5px solid rgba(240,200,98,.55);background:rgba(255,255,255,.06);color:#fff!important;text-decoration:none!important}.mxmp-t i{font-style:normal;font-size:22px}.mxmp-t span{display:flex;flex-direction:column;gap:1px;min-width:0}.mxmp-t b{font-size:.95rem;line-height:1.2}.mxmp-t small{font-size:.74rem;line-height:1.2;color:#e3defa}@media(max-width:480px){.mxmp-g{grid-template-columns:minmax(0,1fr)}}</style><div id="mxmp-ov" hidden><div class="mxmp-c" role="dialog" aria-label="Mentor Portal"><button type="button" class="mxmp-x" aria-label="Schließen">&#10005;</button><h3>🧭 Mentor Portal</h3><div class="mxmp-g">';
+			foreach ( mxp_menue() as $mx ) { $lov .= '<a class="mxmp-t" href="' . esc_url( $mx[3] ) . '"><i>' . $mx[0] . '</i><span><b>' . esc_html( $mx[1] ) . '</b><small>' . esc_html( $mx[2] ) . '</small></span></a>'; }
+			$lov .= '</div></div></div><script>(function(){if(window.mxmpInit)return;window.mxmpInit=1;window.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=document.getElementById("mxmp-ov");if(o)o.hidden=true}});window.addEventListener("click",function(e){var ov=document.getElementById("mxmp-ov");if(!ov||!e.target.closest)return;var a=e.target.closest("a[data-mportal]");if(a){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(ov.parentNode!==document.body)document.body.appendChild(ov);ov.hidden=false;return}if(!ov.hidden&&(e.target===ov||e.target.closest(".mxmp-x")))ov.hidden=true},true)})();</script>';
+		}
 		return $o . '</nav>' . $lov . ( isset( $alle['labor'] ) ? mxa_labor_sheet() : '' ) . ( isset( $zus['todo'] ) && function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : '' );
 	}
 	$it = array(); $ic = mxa_tab_icons();
@@ -443,6 +449,7 @@ function mxa_zk_karte() {
 	. '#mxzk-ov a.mxn-z b{font-size:1.3rem!important;line-height:1.1;color:#fff!important;white-space:nowrap}#mxzk-ov a.mxn-z b small{font-size:.82rem;color:#fff!important;opacity:.9}#mxzk-ov a.mxn-z>span{font-size:1rem!important;font-weight:700;line-height:1.2!important;color:#fff!important;overflow-wrap:normal!important;text-align:left}'
 	. '#mxzk-ov .mxn-pl{position:absolute!important;right:10px!important;top:50%!important;left:auto!important;transform:translateY(-50%);width:52px!important;height:52px!important;line-height:50px!important;font-size:30px!important;border-radius:50%;background:#f0c862;color:#1b1533;text-align:center;z-index:3;pointer-events:none}'
 	. '#mxzk-ov .mxn-zw a.mxn-ed{position:absolute!important;left:auto!important;right:70px!important;top:50%!important;transform:translateY(-50%);z-index:4;width:40px;height:40px;display:grid;place-items:center;font-size:18px!important;opacity:1!important;color:#f3e2ab!important;text-decoration:none!important}'
+	. '#mxzk-ov .mxn-zf{position:absolute!important;inset:0!important;margin:0!important}#mxzk-ov .mxn-zf form{position:absolute!important;inset:0!important;margin:0!important}#mxzk-ov .mxn-zf button{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;cursor:pointer;border-radius:16px!important;z-index:2}'
 	. '#mxzk-ov .mxn-bo,#mxzk-ov .mxbo-st,#mxzk-ov .mxbo-st.mxbo-sp1{display:contents!important}'
 	. '#mxzk-ov .mxbo-mt{position:relative!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;min-height:64px!important;height:auto!important;width:auto!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:8px 76px 8px 16px!important;border-radius:16px!important;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.3)!important;text-align:left!important;cursor:pointer}'
 	. '#mxzk-ov .mxbo-mt .mi{display:none!important}#mxzk-ov .mxbo-mt .mn{order:1;flex:1 1 auto;margin:0!important;font-size:1rem!important;font-weight:700;line-height:1.2;color:#fff!important;text-align:left}#mxzk-ov .mxbo-mt .mz{order:2;font-size:1.3rem!important;font-weight:800;line-height:1.1;color:#fff!important}'
@@ -452,6 +459,7 @@ function mxa_zk_karte() {
 	$js = '<script>(function(){var o=document.getElementById("mxzk-ov");if(!o||o.getAttribute("data-js"))return;o.setAttribute("data-js","1");var z=document.querySelector(".mxa.mxn .mxn-zs,.mxsb-z .mxn-zs");if(z)o.querySelector(".mxzk-in").appendChild(z);'
 	. 'function auf(){if(o.parentNode!==document.body)document.body.appendChild(o);o.hidden=false;document.documentElement.classList.add("mxl-lock")}function zu(){o.hidden=true;document.documentElement.classList.remove("mxl-lock")}'
 	. 'document.addEventListener("click",function(e){if(!e.target.closest)return;if(e.target.closest("[data-mxzk]")){e.preventDefault();auf();return}if(!o.hidden&&(e.target===o||e.target.closest("[data-mxzk-zu]")))zu()});'
+	. 'document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mxzx-plus]");if(!b||b.disabled)return;e.preventDefault();b.disabled=true;var k=b.getAttribute("data-mxzx-plus"),f=new FormData();f.append("action","mxa_zx");f.append("k",k);f.append("n",b.getAttribute("data-n"));fetch(b.getAttribute("data-u"),{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){b.disabled=false;if(j&&j.success){[].forEach.call(document.querySelectorAll("[data-mxzx=\\""+k+"\\"]"),function(x){x.textContent=j.data.n})}}).catch(function(){b.disabled=false})});'
 	. 'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!o.hidden)zu()})})();</script>';
 	return $css . ( function_exists( 'mxz_css_js' ) ? mxz_css_js() : '' ) . $h . $js; // mit Zähl-Skript: Zählen ohne Neuladen, die Karte bleibt offen
 }
@@ -503,6 +511,31 @@ function mxa_labor_sheet() {
 }
 // Neue Startseite (nur angemeldet): Begrüßung, Orbit, Zähler, Aufgaben, Challenge, Kacheln, Blog
 // Die Zähler-Zeilen (für die Zähler-Karte): auf der Startseite und, mit $sub, in der Leiste der Unterseiten
+// Zusatz-Zähler in der Zähler-Karte: wie oft heute die Intention für die Nacht und der tragende Satz gesprochen wurden.
+// Jede Zeile: Schlüssel, Titel, Stand heute, Ziel (0 = ohne), Text. Nur wenn der Punkt gewählt ist und es einen Eintrag gibt.
+function mxa_zk_int_tag() { return function_exists( 'mxtr_vorsatz_abend' ) ? mxtr_vorsatz_abend() : current_time( 'Y-m-d' ); }
+function mxa_zk_int_text( $uid ) {
+	global $wpdb; if ( ! function_exists( 'mxtr_t' ) ) { return ''; }
+	if ( function_exists( 'mxci_zeilen' ) ) { $z = (array) mxci_zeilen( $uid ); if ( isset( $z['intention'] ) && ! $z['intention'] ) { return ''; } }
+	$t = $wpdb->get_var( $wpdb->prepare( 'SELECT text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, mxa_zk_int_tag() ) );
+	return trim( (string) $t );
+}
+function mxa_zk_int_n( $uid ) { $m = get_user_meta( $uid, 'mxa_intz', true ); return is_array( $m ) && ( $m['d'] ?? '' ) === mxa_zk_int_tag() ? (int) ( $m['n'] ?? 0 ) : 0; }
+function mxa_zk_extra( $uid ) {
+	$o = array();
+	try {
+		$it = mxa_zk_int_text( $uid ); if ( '' !== $it ) { $o[] = array( 'int', 'Intention für die Nacht', mxa_zk_int_n( $uid ), 0, $it ); }
+		if ( function_exists( 'mxjz_sz' ) && (int) $uid === (int) get_current_user_id() ) { $q = mxjz_sz( $uid ); if ( is_array( $q ) ) { $o[] = array( 'satz', 'Tragender Satz', (int) $q['n'], (int) $q['z'], (string) $q['t'] ); } }
+	} catch ( \Throwable $e ) { return $o; }
+	return $o;
+}
+add_action( 'wp_ajax_mxa_zx', function () {
+	check_ajax_referer( 'mxa_zx', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+	$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) );
+	if ( 'satz' === $k && function_exists( 'mxen_satz_plus' ) && function_exists( 'mxjz_sz' ) && null !== mxjz_sz( $uid ) ) { wp_send_json_success( array( 'n' => (int) mxen_satz_plus() ) ); }
+	if ( 'int' === $k && '' !== mxa_zk_int_text( $uid ) ) { $n = min( 999, mxa_zk_int_n( $uid ) + 1 ); update_user_meta( $uid, 'mxa_intz', array( 'd' => mxa_zk_int_tag(), 'n' => $n ) ); wp_send_json_success( array( 'n' => $n ) ); }
+	wp_send_json_error();
+} );
 function mxa_zk_zeilen( $uid, $sub = false ) {
 	$zsh = '';
 	if ( function_exists( 'mxz_liste' ) ) {
@@ -515,6 +548,9 @@ function mxa_zk_zeilen( $uid, $sub = false ) {
 			if ( ! empty( $c['eigen'] ) ) { $h .= '<a class="mxn-ed" href="' . esc_url( mxco_url( array( 'ansicht' => 'eigen' ) ) ) . '" aria-label="Eigenen Zähler ändern">&#9998;</a>'; }
 			if ( $tp && function_exists( 'mxz_form' ) ) { $h .= '<div class="mxn-zf">' . mxz_form( 'mxz_plus', $c, '+ 1', '', array( 'art' => 'a', 'zurueck' => home_url( add_query_arg( null, null ) ) ) ) . '</div><i class="mxn-pl">+</i>'; } else { $h .= '<i class="mxn-pl">&rsaquo;</i>'; }
 			$h .= '</div>';
+		}
+		foreach ( mxa_zk_extra( $uid ) as $xz ) { // Intention für die Nacht und tragender Satz: nur wenn gewählt und eingetragen
+			$h .= '<div class="mxn-zw mxn-xz" title="' . esc_attr( $xz[4] ) . '"><a class="mxn-z"><b><span data-mxzx="' . esc_attr( $xz[0] ) . '">' . (int) $xz[2] . '</span>' . ( $xz[3] ? ' <small>/ ' . (int) $xz[3] . '</small>' : '' ) . '</b><span>' . esc_html( $xz[1] ) . '</span></a><div class="mxn-zf"><button type="button" data-mxzx-plus="' . esc_attr( $xz[0] ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxa_zx' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" aria-label="' . esc_attr( $xz[1] ) . ', plus 1">+ 1</button></div><i class="mxn-pl">+</i></div>';
 		}
 		if ( ! $ec && function_exists( 'mxz_eigen_c' ) ) { $h .= '<div class="mxn-zw mxn-eg"><a class="mxn-z" href="' . esc_url( mxco_url( array( 'ansicht' => 'eigen' ) ) ) . '"><b>+</b><span>Eigener Zähler</span></a><i class="mxn-pl">&rsaquo;</i></div>'; }
 		if ( function_exists( 'mxbo_uebersicht_html' ) ) { $h .= '<div class="mxn-bo">' . mxbo_uebersicht_html( $uid, 'spalte' ) . '</div>'; }
@@ -773,7 +809,7 @@ function mxa_shortcode() {
 		$login = add_query_arg( 'mxa_ziel', rawurlencode( ( get_queried_object_id() ? get_permalink( get_queried_object_id() ) : '' ) ?: home_url( '/app/' ) ), mxa_konto_url() );
 		$h .= '<h2>Willkommen bei Matrixxer</h2><p>Melde dich an, um dein BaseCamp, dein Traumprotokoll und deine Kurse zu sehen. Den kostenlosen Astralreise-Test kannst du auch ohne Konto starten.</p><a class="mxa-anm" href="' . esc_url( $login ) . '">Anmelden</a>';
 	}
-	$h .= '</div>' . ( '' !== $ht[0] ? '' : ( '' !== $nwk[0] ? $nwk[0] . '</div>' . $nwk[1] : '' ) ) . ( $uid && function_exists( 'mxu_name' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>' . ( function_exists( 'mxp_hat_zugang' ) && mxp_hat_zugang() ? 'dein Zugang' : 'Frühzugang' ) . '</span></a>' : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' )  . '';
+	$h .= '</div>' . ( '' !== $ht[0] ? '' : ( '' !== $nwk[0] ? $nwk[0] . '</div>' . $nwk[1] : '' ) ) . ( $uid && function_exists( 'mxu_name' ) ? ( current_user_can( 'manage_options' ) ? '<a class="mxa-bar" href="' . esc_url( mxco_url( array( 'ansicht' => 'uebung' ) ) ) . '"><span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>dein Zugang</span></a>' : '<div class="mxa-bar" style="opacity:.6"><span>&#128274; <b>' . esc_html( mxu_name() ) . '</b></span><span>noch geschlossen</span></div>' ) : '' ) . ( $uid && function_exists( 'mxz_strip_html' ) ? mxz_strip_html( $uid ) : '' ) . ( $uid && function_exists( 'mxtg_ring_html' ) ? mxtg_css() . mxtg_ring_html( $uid, true ) : '' )  . '';
 	if ( ! $uid ) { return $h . '</div>'; } // abgemeldet: nur die Willkommen-Seite mit Anmelden
 	$it = array();
 	foreach ( mxa_kacheln() as $k ) { $p = explode( "\x01", (string) $k[2] ); $it[] = array( 'u' => $uid ? $k[3] : mxa_login_ziel( $k[3] ), 'l' => $k[1], 'i' => $k[0], 'ok' => ! empty( $p[1] ) && 0 === strpos( $p[1], '✅' ) && false === strpos( $p[1], 'offen' ) && false === strpos( $p[1], 'fehlt' ), 'b' => false !== strpos( (string) $k[3], 'ansicht=academy' ) ? 'NEU' : '' ); }
@@ -1221,6 +1257,7 @@ add_filter( 'mxco_oben', function ( $h, $uid ) {
 		$kauf = function_exists( 'mxp_produkt_woo' ) && 'publish' === get_post_status( mxp_produkt_woo() ) ? get_permalink( mxp_produkt_woo() ) : '';
 		$in = '<span>&#129517; <b>' . esc_html( mxu_name() ) . '</b></span><span>' . ( $hat ? 'dein Zugang' : 'Frühzugang' ) . '</span>';
 		$ziel = $offen ? mxco_url( array( 'ansicht' => 'uebung' ) ) : $kauf;
+		if ( ! current_user_can( 'manage_options' ) ) { $ziel = ''; $in = '<span>&#128274; <b>' . esc_html( mxu_name() ) . '</b></span><span>noch geschlossen</span>'; } // geschlossen: kein Link, kein Kauf
 		$portal = $ziel ? '<a class="mxco-portal" href="' . esc_url( $ziel ) . '">' . $in . '</a>' : '<div class="mxco-portal">' . $in . '</div>';
 	}
 	return $css . $portal . $h;

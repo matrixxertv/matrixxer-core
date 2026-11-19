@@ -12,7 +12,7 @@ function mxan_zugang( $uid = 0 ) {
 	$uid = (int) ( $uid ?: get_current_user_id() ); if ( $uid < 1 || ! function_exists( 'mxw_claude' ) ) { return false; }
 	if ( user_can( $uid, 'manage_options' ) ) { return true; }
 	if ( ! function_exists( 'mxp_hat_zugang' ) || ! function_exists( 'mxp_gesperrt_keys' ) ) { return false; }
-	if ( ! get_option( 'mxp_frei_analyse' ) && wp_date( 'Y-m-d' ) < '2026-11-27' ) { return false; }
+	if ( ! function_exists( 'mxp_freigaben' ) || ! in_array( 'analyse', mxp_freigaben(), true ) ) { return false; } // öffnet nur nach schriftlicher Freigabe
 	if ( function_exists( 'mxp_hat_paket' ) && mxp_hat_paket( $uid ) ) { return true; }
 	foreach ( mxp_gesperrt_keys() as $k ) { if ( mxp_hat_zugang( $k, $uid ) ) { return true; } }
 	return false;
