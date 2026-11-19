@@ -460,7 +460,7 @@ function mxmr_js() {
   top.forEach(function(x){var b=btn("mxmr-ak","");b.setAttribute("data-a",x);b.appendChild(el("i","",ikon(x)));b.appendChild(el("span","",kurz(x)));b.onclick=function(){setz(x)};g.appendChild(b)});
   var ab=btn("mxmr-ak mxmr-akm","");ab.appendChild(el("i","","⋯"));ab.appendChild(el("span","","Alle"));al.hidden=true;
   ab.onclick=function(){al.hidden=!al.hidden;ab.classList.toggle("auf",!al.hidden);if(!al.hidden)setTimeout(function(){try{al.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}},40)};g.appendChild(ab);bd.appendChild(g);
-  var sl=el("select","mxmr-sel"),s0=document.createElement("option");s0.value="";s0.textContent="Weitere Aspekte …";sl.appendChild(s0);(C.rest||[]).forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=x;sl.appendChild(o)});sl.onchange=function(){if(sl.value)setz(sl.value)};al.appendChild(sl);
+  var sl=el("select","mxmr-sel"),s0=document.createElement("option");s0.value="";s0.textContent="Weitere Aspekte …";sl.appendChild(s0);(A.rest||C.rest||[]).forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=x;sl.appendChild(o)});sl.onchange=function(){if(sl.value)setz(sl.value)};al.appendChild(sl);
   var ez=el("div","mxmr-ez"),inp=el("input","mxmr-in"),ok=btn("mxmr-ok","Übernehmen");inp.type="text";inp.maxLength=60;inp.placeholder="Eigener Aspekt";
   ok.onclick=function(){var x=inp.value.trim();if(!x){inp.focus();return}ok.disabled=true;setz(x,function(er){ok.disabled=false;if(!er)inp.value=""})};
   ez.appendChild(inp);ez.appendChild(ok);al.appendChild(ez);bd.appendChild(al);zeigw();return null};
