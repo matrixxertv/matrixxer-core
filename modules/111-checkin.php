@@ -75,6 +75,8 @@ add_action( 'wp_ajax_mxci_wo', function () {
 } );
 // „Heute nicht“ je Zeile des Check-ins: gilt nur für heute, die Zeile zählt dann als erledigt (user_meta mxci_hn: Tag und Schlüssel)
 function mxci_hn( $uid ) { $m = get_user_meta( $uid, 'mxci_hn', true ); return is_array( $m ) && ( $m['d'] ?? '' ) === current_time( 'Y-m-d' ) ? array_values( array_filter( array_map( 'strval', (array) ( $m['k'] ?? array() ) ) ) ) : array(); }
+// Dieselbe Liste mit den festen Namen der Zeilen (52 Wochen und Stimmung heißen auf der Seite je Tageszeit anders)
+function mxci_hn_norm( $uid ) { $o = array(); foreach ( mxci_hn( $uid ) as $k ) { $o[] = 0 === strpos( $k, 'wo' ) ? 'wo' : ( 'st' === $k ? 'stimmung' : $k ); } return array_values( array_unique( $o ) ); }
 add_action( 'wp_ajax_mxci_hn', function () {
 	check_ajax_referer( 'mxci', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxci_ok() ) { wp_send_json_error( 'Das ist gerade nicht verfügbar.' ); }
 	$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) ); if ( '' === $k || strlen( $k ) > 24 ) { wp_send_json_error( 'Das hat nicht geklappt.' ); }
@@ -351,12 +353,12 @@ function mxci_zeilen( $uid ) {
 function mxci_kachel_zeile( $x ) {
 	$sid = (string) ( $x['sid'] ?? '' ); $sl = (string) ( $x['sl'] ?? '' );
 	if ( 0 === strpos( $sid, 'tr_' ) ) { $m = array( 'Traum eingetragen' => 'traum', 'Logbuch geführt' => 'stimmung', 'Wie geht es dir gerade?' => 'stimmung', 'Dankbar gewesen' => 'lb', 'Wochen-Journal geschrieben' => 'wo' ); return $m[ $sl ] ?? ''; }
-	$m = array( 'as_start' => 'aspekt', 'nl_a5' => 'intention', 'lb_ernaehrung' => 'ern', 'lb_zyklus' => 'zy', 'lb_tagebuch' => 'tb', 'as_wechsel' => 'jetzt', 'as_trigger' => 'jetzt', 'rl_wechsel' => 'jetzt', 'wb_woche' => 'wo', 'g_satz' => 'satz' ); // der tragende Satz steht oben im Check-in, die Kachel entfällt dann
+	$m = array( 'as_start' => 'aspekt', 'nl_a5' => 'intention', 'lb_ernaehrung' => 'ern', 'lb_zyklus' => 'zy', 'lb_tagebuch' => 'tb', 'as_wechsel' => 'jetzt', 'as_trigger' => 'jetzt', 'rl_wechsel' => 'jetzt', 'wb_woche' => 'wo', 'g_satz' => 'satz', 'nl_iw' => 'intention' ); // „Intention wiederholen“ zählt man im Zähler und im Nachtjournal // der tragende Satz steht oben im Check-in, die Kachel entfällt dann
 	return $m[ $sid ] ?? '';
 }
 // „Heute nicht“ im Check-in gilt überall: der passende Punkt der Tagesliste zählt als erledigt (grüner Haken, auch am Planeten im Orbit)
 add_filter( 'mxht_items', function ( $o, $uid ) {
-	if ( ! function_exists( 'mxci_hn' ) ) { return $o; } $hn = mxci_hn( $uid ); if ( ! $hn ) { return $o; }
+	if ( ! function_exists( 'mxci_hn_norm' ) ) { return $o; } $hn = mxci_hn_norm( $uid ); if ( ! $hn ) { return $o; }
 	foreach ( $o as $i => $x ) { if ( empty( $x['ok'] ) ) { $k = mxci_kachel_zeile( $x ); if ( 'g_satz' === (string) ( $x['sid'] ?? '' ) ) { $k = 'satz'; } if ( '' !== $k && in_array( $k, $hn, true ) ) { $o[ $i ]['ok'] = true; $o[ $i ]['hn'] = true; } } }
 	return $o;
 }, 99, 2 );
@@ -377,7 +379,7 @@ function mxci_zahl( $uid ) {
 	$z = mxci_zeilen( $uid ); $feld = function ( $x ) { $x = json_decode( (string) wp_json_encode( $x ), true ); return is_array( $x ) ? $x : array(); }; // Objekte im Stand zu Feldern machen
 	$m = function_exists( 'mxmr_stand' ) ? $feld( mxmr_stand( $uid ) ) : array(); $mo = (array) ( $m['ok'] ?? array() );
 	$j = function_exists( 'mxjz_stand' ) ? $feld( mxjz_stand( $uid ) ) : array(); $jo = (array) ( $j['ok'] ?? array() ); $jz = mxci_jetzt(); $ab = 'a' === $jz; $l = array();
-	$hn = mxci_hn( $uid ); $p = function ( $k, $v ) use ( &$l, $hn ) { $l[] = (bool) $v || in_array( $k, $hn, true ); }; // „Heute nicht“ zählt als erledigt
+	$hn = mxci_hn_norm( $uid ); $p = function ( $k, $v ) use ( &$l, $hn ) { $l[] = (bool) $v || in_array( $k, $hn, true ); }; // „Heute nicht“ zählt als erledigt
 	if ( $z['traum'] ) { $p( 'traum', ! empty( $mo['traum'] ) ); } $p( 'schlaf', ! empty( $mo['schlaf'] ) );
 	if ( $z['aspekt'] ) { $p( 'aspekt', ! empty( $mo['aspekt'] ) ); } if ( $z['intention'] ) { $p( 'intention', ! empty( $mo['intention'] ) ); }
 	$cm = (array) ( $j['c']['mittag'] ?? array() ); $p( 'stimmung', $ab ? ! empty( $jo['stimmung'] ) : ( ! empty( $cm['st'] ) || ! empty( $cm['en'] ) ) );
