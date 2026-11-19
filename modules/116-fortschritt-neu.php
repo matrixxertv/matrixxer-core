@@ -435,9 +435,7 @@ function mxfn_k_woche( $uid ) {
 	$u = '<div class="mxfn-fort"><b>' . $pct . ' % vom Jahresweg</b><i><u style="width:' . $pct . '%"></u></i></div>';
 	$rb = ''; foreach ( array_slice( array_reverse( $je, true ), 0, 8, true ) as $i => $n ) { $rb .= '<div class="mxfn-b"><span>Woche ' . (int) $i . ( isset( $weeks[ $i ]['titel'] ) ? ' · ' . esc_html( (string) $weeks[ $i ]['titel'] ) : '' ) . '</span><i><u style="width:' . (int) round( 100 * min( 7, $n ) / 7 ) . '%"></u></i><b>' . (int) $n . ( 1 === (int) $n ? ' Tag' : ' Tage' ) . '</b></div>'; }
 	$u .= mxfn_s( 'Rückblick: so oft warst du dran', '<div class="mxfn-bs">' . $rb . '</div>', 'Tage mit einem Eintrag je Programmwoche, die neueste oben.' );
-	$pw = '';
-	foreach ( $weeks as $nr => $x ) { $cl = $nr < $cur ? 'd' : ( (int) $nr === $cur ? 'c' : '' ); $pw .= '<span class="' . $cl . ( in_array( (int) $nr, array( 4, 10, 26, $max ), true ) ? ' m' : '' ) . '" title="' . esc_attr( 'Woche ' . $nr . ': ' . $x['titel'] ) . '">' . (int) $nr . '</span>'; }
-	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'det' => mxfn_s( 'Alle 52 Wochen', '<div class="mxfn-wo">' . $pw . '</div>', 'Gefüllt heißt geschafft, umrandet ist deine aktuelle Woche.' ) );
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u ); // ohne den Reiter „Alles im Detail“ (Entscheidung 19.11.2026)
 }
 
 // Wochenchallenge: das gemeinsame Ziel, diese und frühere

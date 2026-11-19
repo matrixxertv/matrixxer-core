@@ -407,21 +407,14 @@ function mxtg_ch_stand( $c, $uid ) {
 	return array( 'summe' => $g[0], 'mitglieder' => $g[1], 'mein' => $mein, 'pct' => min( 100, (int) round( 100 * $g[0] / max( 1, $c['ziel'] ) ) ) );
 }
 
-// Wohin „Jetzt mitmachen“ führt: Atmen und Meditation haben ihre eigene Seite in Relax, Reality Check, Bewusst werden und Dankbarkeit zählt man mit den +1-Knöpfen auf der Startseite
-function mxtg_ch_ziel_url( $c ) {
-	$z = (string) ( $c['z'] ?? '' );
-	if ( in_array( $z, array( 'atem', 'meditation' ), true ) && function_exists( 'mxz_url' ) ) { $u = mxz_url( array( 'slug' => $z ) ); if ( '' !== $u ) { return $u; } }
-	return mxco_url();
-}
 function mxtg_ch_html( $uid ) {
 	$c = mxtg_ch_aktuell(); if ( ! $c ) { return ''; } $s = mxtg_ch_stand( $c, $uid ); if ( ! $s ) { return ''; }
 	$rest = max( 0, (int) round( ( strtotime( $c['ende'] . ' 23:59:59 UTC' ) - strtotime( current_time( 'Y-m-d H:i:s' ) . ' UTC' ) ) / DAY_IN_SECONDS ) );
 	$anteil = $s['summe'] > 0 ? (int) round( 100 * $s['mein'] / $s['summe'] ) : 0;
 	$h = mxtg_level_css() . '<div class="mxk-card mxa-ber-sec mxtg-chcard"><h3>🤝 Wochenchallenge: ' . esc_html( $c['titel'] ) . '</h3><p class="mxk-small" style="margin:0 0 8px">Läuft von Montag bis Sonntag: <b>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</b></p>';
 	$h .= '<p>Alle zählen zusammen: <b>' . (int) $s['summe'] . ' von ' . (int) $c['ziel'] . '</b> ' . esc_html( $c['einheit'] ) . '</p><div class="mxtg-bar"><i style="width:' . (int) $s['pct'] . '%"></i></div>';
-	$h .= '<p class="mxk-small">' . ( $s['pct'] >= 100 ? 'Geschafft! Gemeinsam habt ihr das Ziel erreicht. ' : '' ) . '<b>' . (int) $s['mitglieder'] . '</b> ' . ( 1 === (int) $s['mitglieder'] ? 'Mitglied macht' : 'Mitglieder machen' ) . ' mit · Dein Anteil: <b>' . (int) $s['mein'] . '</b>' . ( $s['mein'] > 0 ? ' (' . $anteil . ' %)' : '' ) . ' · noch ' . $rest . ' ' . ( 1 === $rest ? 'Tag' : 'Tage' ) . '</p>';
-	$h .= '<p><a class="mxk-btn mxco-sm" href="' . esc_url( mxtg_ch_ziel_url( $c ) ) . '">Jetzt mitmachen</a></p></div>';
-	return $h;
+	$h .= '<p class="mxk-small">' . ( $s['pct'] >= 100 ? 'Geschafft! Gemeinsam habt ihr das Ziel erreicht. ' : '' ) . 'Dein Anteil: <b>' . (int) $s['mein'] . '</b>' . ( $s['mein'] > 0 ? ' (' . $anteil . ' %)' : '' ) . ' · noch ' . $rest . ' ' . ( 1 === $rest ? 'Tag' : 'Tage' ) . '</p>';
+	return $h . '</div>'; // ohne Knopf und ohne Zahl der Mitglieder (Entscheidung 19.11.2026)
 }
 // Kachel „Wochenchallenge“ in Mein Fortschritt: die laufende Challenge oben, darunter die vergangenen Wochen
 function mxtg_ch_kachel_html( $uid ) {
@@ -432,7 +425,7 @@ function mxtg_ch_kachel_html( $uid ) {
 		$ok = $s['pct'] >= 100;
 		$z .= '<div class="mxtg-chv"><div class="mxtg-chk"><b>' . ( $ok ? '✅ ' : '' ) . esc_html( $c['titel'] ) . '</b><small>' . esc_html( mxtg_ch_zeitraum( $c ) ) . '</small></div>'
 			. '<div class="mxtg-bar"><i style="width:' . (int) $s['pct'] . '%"></i></div>'
-			. '<p class="mxk-small" style="margin:4px 0 0">' . (int) $s['summe'] . ' von ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . ' · ' . (int) $s['mitglieder'] . ' ' . ( 1 === (int) $s['mitglieder'] ? 'Mitglied' : 'Mitglieder' ) . ' · Dein Anteil: <b>' . (int) $s['mein'] . '</b></p></div>';
+			. '<p class="mxk-small" style="margin:4px 0 0">' . (int) $s['summe'] . ' von ' . (int) $c['ziel'] . ' ' . esc_html( $c['einheit'] ) . ' · Dein Anteil: <b>' . (int) $s['mein'] . '</b></p></div>';
 	}
 	$css = '<style>.mxtg-chv{padding:10px 0;border-top:1px solid rgba(128,128,128,.25)}.mxtg-chv:first-of-type{border-top:0}.mxtg-chk{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 4px}.mxtg-chk small{opacity:.75}</style>';
 	return $h . $css . '<div class="mxk-card mxa-ber-sec"><h3>📜 Frühere Wochen</h3>' . ( '' !== $z ? $z : '<p class="mxk-small" style="margin:0">Noch keine frühere Woche. Hier erscheinen die Challenges, die schon vorbei sind.</p>' ) . '</div>';

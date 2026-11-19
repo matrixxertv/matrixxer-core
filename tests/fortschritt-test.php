@@ -185,7 +185,7 @@ if ( ! L() ) {
 	p( 1 === preg_match( '#Deine nächsten Abzeichen.*?50 Träume</b><small>37 von 50</small>#s', $teil( $v, 'u' ) ), 'Balken zum nächsten Abzeichen fehlt (37 von 50 Träume)' );
 	p( 1 === substr_count( $v, '<details' ) && false !== strpos( $teil( $v, 'd' ), 'So funktionieren Level und Punkte' ) && false !== strpos( $v, 'Jeder aktive Tag' ), 'Level-Liste und Punkte-Regeln stehen zusammen hinter dem i' );
 	// 52 Wochen
-	$wo = mxfn_karte( $uid, 'woche' ); p( '7 / 52' === $zahl( $wo, 'Woche' ) && 52 === substr_count( explode( 'mxfn-wo">', $wo )[1], '<span' ), '52 Wochen: Woche 7 von 52 und alle 52 Wochen' );
+	$wo = mxfn_karte( $uid, 'woche' ); p( '7 / 52' === $zahl( $wo, 'Woche' ) && false === strpos( $wo, 'mxfn-tabs' ) && false === strpos( $wo, 'Alle 52 Wochen' ), '52 Wochen: Woche 7 von 52, ohne den Reiter „Alles im Detail“' );
 	p( false !== strpos( $wo, 'In dieser Woche warst du an 3 Tagen dran, in der Woche davor an 6.' ) && 1 === preg_match( '#Woche 7 · Aufgabe 7</span>.*?<b>3 Tage</b>#s', $wo ) && false === strpos( $wo, '<b>Aufgabe:</b>' ), '52 Wochen: Satz, Rückblick je Woche; die Aufgabe der Woche steht nur im Programm' );
 	// Logbuch: Satz, drei Zahlen, Teppich offen, was guttut; Zusammenhänge und Details in den Reitern
 	$l = mxfn_karte( $uid, 'logbuch' ); p( 'Überblick,Zusammenhänge,Alles im Detail' === $reiter( $l ), 'Logbuch: drei Reiter' );
