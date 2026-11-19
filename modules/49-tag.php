@@ -326,7 +326,7 @@ function mxtg_level_css() {
 // Gemeinsame Wochen-Challenge: alle Mitglieder zaehlen auf ein Ziel ein, jede Woche eine neue
 // ---------------------------------------------------------------------------
 function mxtg_ch_standard() {
-	return "Gemeinsam wach | reality | 300 | Reality Checks\nGemeinsam bewusst | bewusst | 300 | bewusste Momente\nGemeinsam still | meditation | 600 | Minuten Meditation\nGemeinsam atmen | atem | 250 | Minuten Atmen\nGemeinsam dankbar | dankbarkeit | 300 | Momente der Dankbarkeit";
+	return "Gemeinsam wach | reality | 150 | Reality Checks\nGemeinsam bewusst | bewusst | 300 | bewusste Momente\nGemeinsam still | meditation | 600 | Minuten Meditation\nGemeinsam atmen | atem | 250 | Minuten Atmen\nGemeinsam dankbar | dankbarkeit | 300 | Momente der Dankbarkeit";
 }
 function mxtg_dank_sicher() {
 	if ( get_option( 'mxtg_dank_16511' ) ) { return; }
@@ -343,6 +343,13 @@ add_action( 'init', function () {
 	$n = preg_replace( '/^(.*\|\s*meditation\s*\|\s*)100(\s*(\|.*)?)$/mi', '${1}600${2}', $txt );
 	if ( $n !== $txt ) { update_option( 'mxtg_challenges', $n, false ); }
 }, 14 );
+// Einmalig (1.490.1): Wochenchallenge Reality Check von 300 auf 150. Nur der alte Wert 300 wird ersetzt.
+add_action( 'init', function () {
+	if ( get_option( 'mxtg_ziele_v3' ) ) { return; } update_option( 'mxtg_ziele_v3', 1, false );
+	$txt = (string) get_option( 'mxtg_challenges', '' ); if ( '' === trim( $txt ) ) { return; }
+	$n = preg_replace( '/^(.*\|\s*reality\s*\|\s*)300(\s*(\|.*)?)$/mi', '${1}150${2}', $txt );
+	if ( $n !== $txt ) { update_option( 'mxtg_challenges', $n, false ); }
+}, 15 );
 // Einmalig: neue Standardziele (Meditation 100, Atmen 250, Dankbarkeit 300). Nur die alten Standardwerte werden ersetzt, selbst geänderte Zahlen bleiben.
 add_action( 'init', function () {
 	if ( get_option( 'mxtg_ziele_v2' ) ) { return; } update_option( 'mxtg_ziele_v2', 1, false );
