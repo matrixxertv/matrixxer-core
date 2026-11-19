@@ -78,6 +78,8 @@ pruefe( 2 === count( $jt['e'] ) && $jt['e'][0]['ts'] <= $jt['e'][1]['ts'] && nul
 $m = array(); foreach ( $jt['e'] as $x ) { $m[ $x['id'] ] = $x; }
 pruefe( true === $m['heute1']['tr'] && false === $m['heute2']['tr'] && 'mitten' === $m['heute1']['bl'] && '' === $m['heute2']['bl'] && array( 1, 1 ) === $jt['lu'] && 1 === $jt['rs'] && 0 === $jt['tz'], 'Lücke, Trigger-Verknüpfung, Zähler' );
 
+pruefe( isset( $jt['kz']['gs'], $jt['kz']['ra'], $jt['kz']['rg'] ) && $jt['kz']['ra'] <= $jt['kz']['rg'], 'Zahlen für die vier Kacheln (Glaubenssätze, erkannte Aspekte) kommen mit: ' . json_encode( $jt['kz'] ?? null ) );
+$srcU = file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' ); pruefe( false !== strpos( $srcU, "isset( \$_POST['zt'] )" ) && false !== strpos( $srcU, 'mxbn-zt' ), 'Uhrzeit eines Wechsels lässt sich ändern' );
 // 6) Mein Weg
 $w = mxbn_weg( 1 ); $sum = array( 'danach' => 0, 'mitten' => 0, 'davor' => 0, 'ohne' => 0 ); foreach ( $w['wo'] as $x ) { foreach ( $sum as $k => $v ) { $sum[ $k ] += $x[ $k ]; } }
 pruefe( 8 === count( $w['wo'] ) && 8 === $w['z']['a'] && 1 === $w['z']['s'] && 1 === $w['z']['t'], 'Wochen und Zahlen: ' . wp_json_encode_ersatz( $w['z'] ) );
