@@ -53,6 +53,8 @@ function mxacd_erledigt( $uid = 0 ) {
 }
 function mxacd_setze( $uid, $b, $id, $an ) {
 	$k = $b . ':' . $id;
+	// Seit 1.503.0: wann eine Lektion abgehakt wurde (user_meta mxacd_zeit), für „gelesen in 30 Tagen“ in Mein Fortschritt
+	$zt = get_user_meta( $uid, 'mxacd_zeit', true ); $zt = is_array( $zt ) ? $zt : array(); if ( $an ) { if ( ! isset( $zt[ $k ] ) ) { $zt[ $k ] = time(); } } else { unset( $zt[ $k ] ); } update_user_meta( $uid, 'mxacd_zeit', $zt );
 	if ( 'traeume' === $b && preg_match( '/^g([1-8])$/', $id, $m ) ) {
 		$a = get_user_meta( $uid, 'mxnl_done', true ); $a = is_array( $a ) ? array_map( 'intval', $a ) : array(); $i = (int) $m[1];
 		$a = $an ? array_values( array_unique( array_merge( $a, array( $i ) ) ) ) : array_values( array_diff( $a, array( $i ) ) );

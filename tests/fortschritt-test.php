@@ -94,7 +94,13 @@ function mxacd_naechste( $b, $er ) { foreach ( mxacd_lektionen( $b ) as $l ) { i
 function mxz_statistik_html( $u ) { return L() ? '' : '<div class="mxk-card"><h3>Meine Übungen</h3><p class="mxk-small">Serie, Woche und Gesamt für jeden Zähler.</p></div><div class="mxk-card"><h3>👁 Reality Check</h3><p>120 gesamt</p></div>'; }
 function mxat_verlauf_html( $u ) { return L() ? '' : '<div class="mxk-card"><h3>Dein Verlauf</h3><p>BOLT-Wert (Sekunden): 24</p></div>'; }
 function mxfz_atmen( $u ) { return mxat_verlauf_html( $u ); }
-function mxco_stand( $u ) { return L() ? array() : array( 1, 2, 3, 4, 5, 6, $GLOBALS['JETZT'] - 3 * 86400 ); }
+// 52 Wochen: Woche 7 seit 3 Tagen, Woche 6 dauerte 7 Tage, in Woche 5 blieb sie 14 Tage; Woche 8 geht in 4 Tagen auf
+function mxco_stand( $u ) { if ( L() ) { return array(); } $o = array(); foreach ( array( 52, 45, 38, 31, 24, 10, 3 ) as $n ) { $o[] = $GLOBALS['JETZT'] - $n * 86400; } return $o; }
+function mxco_vorschlag_ab( $s, $u = 0 ) { return $GLOBALS['JETZT'] + 4 * 86400; }
+// Wochenchallenge: diese Woche 410 von 1000 (eigener Anteil 40), letzte Woche geschafft, die davor nicht, noch frühere ohne Einträge
+function mxtg_ch_aktuell( $v = 0 ) { if ( $v < -3 ) { return null; } $st = tag( 2 - 7 * $v ); return array( 'titel' => 0 === $v ? 'Gemeinsam bewusst' : 'Gemeinsam wach', 'z' => 0 === $v ? 'bewusst' : 'reality', 'ziel' => 1000, 'einheit' => 0 === $v ? 'bewusste Momente' : 'Reality Checks', 'start' => $st, 'ende' => gmdate( 'Y-m-d', strtotime( $st . ' 12:00:00 UTC' ) + 6 * 86400 ) ); }
+function mxtg_ch_stand( $c, $u ) { if ( L() ) { return array( 'summe' => 0, 'mitglieder' => 0, 'mein' => 0, 'pct' => 0 ); } $m = array( tag( 2 ) => array( 410, 40 ), tag( 9 ) => array( 1000, 12 ), tag( 16 ) => array( 500, 0 ) ); $x = $m[ $c['start'] ] ?? array( 0, 0 ); return array( 'summe' => $x[0], 'mitglieder' => 5, 'mein' => $x[1], 'pct' => min( 100, (int) round( $x[0] / 10 ) ) ); }
+function mxtg_ch_zeitraum( $c ) { return gmdate( 'j.n.', strtotime( $c['start'] ) ) . ' bis ' . gmdate( 'j.n.Y', strtotime( $c['ende'] ) ); }
 function mxco_weeks() { $w = array(); for ( $i = 1; $i <= 52; $i++ ) { $w[ $i ] = array( 'titel' => 'Aufgabe ' . $i, 'pfad' => 'Aufwachen', 'pfad_nr' => 1 ); } return $w; }
 function mxco_t( $t ) { return 'wp_mxco_' . $t; } function mxco_streak( $u ) { return L() ? 0 : 3; }
 function mxtr_t( $t ) { return 'wp_mxtr_' . $t; }
@@ -146,6 +152,7 @@ function mxst_voll() { return ! L(); } function mxst_daten( $u ) { return L() ? 
 if ( ! L() ) {
 	$GLOBALS['M']['mxbo_gs'] = array( array( 'pol' => 'pos', 't' => 'Ich darf' ), array( 'pol' => 'neg', 't' => 'Ich muss', 'n' => 'Ich darf wählen' ), array( 'pol' => 'neg', 't' => 'Ich kann nicht', 'n' => '' ), array( 'pol' => '', 't' => 'offen' ) );
 	$GLOBALS['M']['mxat_best_co2'] = 31; $GLOBALS['M']['mxnl_ent'] = array( tag( 2 ) => 1, tag( 7 ) => 2 ); $GLOBALS['M']['mxg_nutz'] = array( 'koerperreise' => array( $GLOBALS['JETZT'] - 2 * 86400, $GLOBALS['JETZT'] - 7 * 86400, $GLOBALS['JETZT'] - 50 * 86400 ) );
+	$GLOBALS['M']['mxfn_pkt'] = array( tag( 35 ) => 80, tag( 65 ) => 50 );
 	$GLOBALS['M']['mxst'] = array( 'done' => array( tag( 1 ) => array( 'a' => 1 ), tag( 9 ) => array( 'a' => 1 ) ) );
 	// Mein Tag an 5 früheren Tagen: Atemübung nur an 1 von 5 erledigt, Traum an 5 von 5
 	for ( $i = 1; $i <= 5; $i++ ) { $GLOBALS['M']['mxfn_tg'][ tag( $i ) ] = array( 'a' => array( 'Traum eintragen', 1 ), 'd' => array( 'Atemübung', 1 === $i ? 1 : 0 ), 'c' => array( 'Check In', $i <= 3 ? 1 : 0 ) ); }
@@ -189,7 +196,7 @@ $r = mxfn_zus_mw( $m5, $w10 ); p( is_array( $r ) && 4.0 === (float) $r[0] && 8 =
 unset( $m5[ tag( 0 ) ] ); p( null === mxfn_zus_mw( $m5, $w10 ), 'weniger als 8 Tage mit dem Faktor: kein Zusammenhang' );
 $e10 = array(); for ( $i = 0; $i < 16; $i++ ) { $e10[ tag( $i ) ] = $i < 7 ? 1 : 0; } $m6 = array(); for ( $i = 1; $i < 9; $i++ ) { $m6[ tag( $i ) ] = 1; }
 $r = mxfn_zus_q( $m6, $e10, 1 ); p( array( 7, 8, 0, 8 ) === $r, 'Quote am Tag danach falsch: ' . json_encode( $r ) );
-$z2 = mxfn_zus( 2 ); p( 1 === count( $z2 ) && array( 'relax', 'logbuch' ) === $z2[0]['b'] && 'An Tagen mit Atemübung ist deine Stimmung höher' === $z2[0]['t'] && false !== strpos( $z2[0]['s'], '4,5 gegen 3' ), 'Zusammenhang Atmen und Stimmung (4,5 gegen 3) fehlt: ' . json_encode( $z2, JSON_UNESCAPED_UNICODE ) );
+$z2 = array_values( array_filter( mxfn_zus( 2 ), function ( $x ) { return 'relax' === $x['b'][0]; } ) ); p( 1 === count( $z2 ) && array( 'relax', 'logbuch' ) === $z2[0]['b'] && 'An Tagen mit Atemübung ist deine Stimmung höher' === $z2[0]['t'] && false !== strpos( $z2[0]['s'], '4,5 gegen 3' ), 'Zusammenhang Atmen und Stimmung (4,5 gegen 3) fehlt: ' . json_encode( $z2, JSON_UNESCAPED_UNICODE ) );
 p( false !== strpos( mxfn_zus_html( 2, 'relax' ), 'Mit anderen Bereichen' ) && false !== strpos( mxfn_zus_html( 2, 'logbuch' ), 'Stimmung höher' ) && '' === mxfn_zus_html( 2, 'matrix' ), 'Zusammenhang erscheint in beiden Bereichen, sonst nirgends' );
 if ( ! L() ) {
 	// Aktive Tage je Bereich
@@ -218,10 +225,16 @@ if ( ! L() ) {
 	// Level: Balken zu den nächsten Abzeichen, Regeln hinter dem i
 	$v = mxfn_karte( $uid, 'level' ); p( 'Überblick,Alles im Detail' === $reiter( $v ) && false !== strpos( $v, 'Noch 49 Punkte bis „Wanderer“' ), 'Level-Karte: Satz oder Reiter fehlen' );
 	p( 1 === preg_match( '#Deine nächsten Abzeichen.*?50 Träume</b><small>37 von 50</small>#s', $teil( $v, 'u' ) ), 'Balken zum nächsten Abzeichen fehlt (37 von 50 Träume)' );
-	p( 1 === substr_count( $v, '<details' ) && false !== strpos( $teil( $v, 'd' ), 'So funktionieren Level und Punkte' ) && false !== strpos( $v, 'Jeder aktive Tag' ), 'Level-Liste und Punkte-Regeln stehen zusammen hinter dem i' );
+	p( 0 === substr_count( $v, '<details' ) && false !== strpos( $teil( $v, 'd' ), 'Die 4 Level' ) && 1 === preg_match( '#Woher deine Punkte kommen.*?Aktive Tage \(je 10\)</span>.*?<b>90</b>.*?Träume \(je 2\)</span>.*?<b>74</b>#s', $teil( $v, 'u' ) ) && false !== strpos( $v, 'Likes für deine Beiträge (je 2)' ), 'Level: woher die Punkte kommen steht offen im Überblick, die Level-Liste offen im Detail' );
+	p( false !== strpos( $teil( $v, 'u' ), 'In den letzten 30 Tagen: <b>+51 Punkte</b> <em class="up">▲</em>, in den 30 Tagen davor +30.' ) && false !== strpos( $teil( $v, 'u' ), 'Bei diesem Tempo erreichst du „Wanderer“ in etwa 34 Tagen.' ), 'Level: Punkte in 30 Tagen gegen die 30 davor und das Tempo zum nächsten Level' );
+	$vo = explode( 'Die 4 Level', explode( 'Noch offen: die jeweils nächste Stufe', $teil( $v, 'd' ) )[1] ?? '' )[0];
+	p( false !== strpos( $vo, '30 Reality Switches</b><small>11 von 30</small>' ) && false === strpos( $vo, '50 Reality Switches' ) && false === strpos( $vo, '100 Reality Switches' ) && false === strpos( $vo, '200 Träume' ) && false !== strpos( $vo, '30 Karten</b><small>4 von 30</small>' ) && false === strpos( $vo, '100 Karten' ), 'Level, Noch offen: je Reihe nur die nächste Stufe, jede mit Stand' );
+	p( array( 'karten', 'karten', 'karten', 'checkins' ) === array_slice( array_values( mxfn_abz_reihen( mxtg_werte( 1 ) ) ), 0, 4 ), 'Abzeichen-Reihen: die drei Karten-Abzeichen gehören zusammen' );
 	// 52 Wochen
 	$wo = mxfn_karte( $uid, 'woche' ); p( '7 / 52' === $zahl( $wo, 'Woche' ) && false === strpos( $wo, 'mxfn-tabs' ) && false === strpos( $wo, 'Alle 52 Wochen' ), '52 Wochen: Woche 7 von 52, ohne den Reiter „Alles im Detail“' );
-	p( false !== strpos( $wo, 'In dieser Woche warst du an 3 Tagen dran, in der Woche davor an 6.' ) && 1 === preg_match( '#Woche 7 · Aufgabe 7</span>.*?<b>3 Tage</b>#s', $wo ) && false === strpos( $wo, '<b>Aufgabe:</b>' ), '52 Wochen: Satz, Rückblick je Woche; die Aufgabe der Woche steht nur im Programm' );
+	p( false !== strpos( $wo, 'Du bist in Woche 7 von 52: „Aufgabe 7“. In dieser Woche warst du an 3 Tagen dran, in der Woche davor an 3.' ) && '3 / 7' === $zahl( $wo, 'Tage diese Woche' ) && false === strpos( $wo, 'vom Jahresweg' ), '52 Wochen: Satz mit der Aufgabe, ohne den doppelten Prozent-Balken' );
+	p( 1 === preg_match( '#<h4>Diese Woche</h4>.*?<b>Aufgabe 7</b>.*?Pfad „Aufwachen“: Woche 7 von 52.*?Woche 8 kannst du ab dem 22\.11\. beginnen\.#s', $wo ) && strpos( $wo, 'Diese Woche</h4>' ) < strpos( $wo, 'Rückblick' ), '52 Wochen: Aufgabe, Pfad und Start der nächsten Woche stehen oben' );
+	p( 1 === preg_match( '#Woche 7 · Aufgabe 7</span>.*?<b>3 / 7</b>.*?Woche 5 · Aufgabe 5</span><i><u style="width:21%"></u></i><b>3 / 14</b>#s', $wo ), '52 Wochen, Rückblick: eine Woche, in der man 14 Tage blieb, zählt gegen 14 Tage' );
 	// Logbuch: Satz, drei Zahlen, Teppich offen, was guttut; Zusammenhänge und Details in den Reitern
 	$l = mxfn_karte( $uid, 'logbuch' ); p( 'Überblick,Zusammenhänge,Alles im Detail' === $reiter( $l ), 'Logbuch: drei Reiter' );
 	$lu = $teil( $l, 'u' ); $lz = $teil( $l, 'z' ); $ld = $teil( $l, 'd' );
@@ -293,7 +306,17 @@ if ( ! L() ) {
 	$zd = mxfn_zaehler_daten( 3 ); p( isset( $zd['x_int'], $zd['x_satz'] ) && ! isset( $zd['einschlafen'] ) && 26 === $zd['x_int']['gesamt'] && array( 12, tag( 40 ) ) === $zd['x_int']['best'] && 1 === $zd['x_int']['gesetzt'] && 1 === mxfn_zaehler_ok( $zd['x_int'], tag( 29 ), tag( 0 ) ) && 1 === mxfn_zaehler_ok( $zd['x_int'], tag( 59 ), tag( 30 ) ), 'Intention für die Nacht: ein Zähler mit Wiederholungen und gesetzten Abenden: ' . json_encode( $zd['x_int'] ?? null ) );
 	unset( $GLOBALS['M']['mxmr_iw'], $GLOBALS['M']['mxen_satz_v'] );
 	// Academy
-	$ac = mxfn_karte( $uid, 'academy' ); p( '3 / 9' === $zahl( $ac, 'Lektionen gelesen' ) && false !== strpos( $ac, '3 von 5 Lektionen' ) && false !== strpos( $ac, '0 von 4 Lektionen' ) && false === strpos( $ac, 'Lektion D' ), 'Academy: 3 von 9 und je Bereich; die nächste Lektion steht nur in der Academy' );
+	$ac = mxfn_karte( $uid, 'academy' ); p( '3 / 9' === $zahl( $ac, 'Lektionen gelesen' ) && '0 / 2' === $zahl( $ac, 'Bereiche abgeschlossen' ) && false === strpos( $ac, '33 %' ) && false !== strpos( $ac, '3 von 5 Lektionen' ) && false !== strpos( $ac, '0 von 4 Lektionen' ), 'Academy: 3 von 9, Bereiche abgeschlossen, ohne die doppelte Prozentzahl' );
+	p( 1 === preg_match( '#Träume <small>· dein Fokus im Nachtlabor</small>.*?Als Nächstes: <b>Lektion D</b>.*?Astralreisen.*?Als Nächstes: <b>Lektion A</b>#s', $ac ) && false === strpos( $ac, 'gelesen in 30 Tagen' ), 'Academy: nächste Lektion je Bereich, der Fokus-Bereich zuerst; ohne Lesedatum keine 30-Tage-Zahl' );
+	$GLOBALS['M']['mxacd_zeit'] = array( 'traeume:c' => $GLOBALS['JETZT'] - 5 * 86400 ); $ac2 = mxfn_karte( $uid, 'academy' ); unset( $GLOBALS['M']['mxacd_zeit'] );
+	p( '1' === $zahl( $ac2, 'gelesen in 30 Tagen' ) && false !== strpos( $ac2, 'Du hast 3 von 9 Lektionen gelesen, 1 davon in den letzten 30 Tagen.' ) && false !== strpos( $ac2, 'haben noch kein Lesedatum' ), 'Academy: mit Lesedatum steht „gelesen in 30 Tagen“' );
+	// Wochenchallenge: gleicher Aufbau wie die anderen Karten
+	$ch = mxfn_karte( $uid, 'challenge' ); $cu = $teil( $ch, 'u' ); $cd = $teil( $ch, 'd' );
+	p( 'Überblick,Alles im Detail' === $reiter( $ch ) && false !== strpos( $cu, 'Diese Woche: „Gemeinsam bewusst“. Gemeinsam habt ihr 410 von 1.000 bewusste Momente geschafft.' ) && '41 %' === $zahl( $cu, 'vom gemeinsamen Ziel' ) && '40' === $zahl( $cu, 'dein Anteil' ) && '4' === $zahl( $cu, 'Tage noch' ), 'Wochenchallenge: Satz und drei Zahlen' );
+	p( false !== strpos( $cu, 'So machst du mit: Tippe den Zähler „🌟 Bewusst geworden“ an' ) && 7 === substr_count( explode( '</section>', explode( 'Dein Anteil je Tag', $cu )[1] )[0], '<small>' ) && false !== strpos( $cu, 'im Schnitt <b>1 am Tag</b>, in den 4 Wochen davor 0.' ) && false === strpos( $ch, 'machen mit' ) && false === strpos( $ch, 'Jetzt mitmachen' ), 'Wochenchallenge: so machst du mit, Anteil je Tag, Vergleich; ohne Knopf und ohne Zahl der Mitglieder' );
+	p( false !== strpos( $cd, 'In <b>1 von 2</b> früheren Wochen wurde das Ziel erreicht. Du hast bei 1 davon mitgezählt.' ) && false !== strpos( $cd, '✅ Gemeinsam wach' ) && false !== strpos( $cd, 'dein Anteil: <b>12</b>' ), 'Wochenchallenge, Detail: frühere Wochen mit Bilanz' );
+	// Kacheln außen: Academy und Wochenchallenge zeigen ihren Stand; das lange Wort ist kleiner gesetzt
+	p( 1 === preg_match( '#data-k="academy".*?<small>3 von 9 Lektionen</small>#s', $seite ) && 1 === preg_match( '#data-k="challenge".*?<b class="lw">Wochenchallenge</b><small>41 % · noch 4 Tage</small>#s', $seite ) && 1 === substr_count( $seite, 'class="lw"' ), 'Dranbleiben: Academy und Wochenchallenge zeigen ihren Stand, Wochenchallenge ist kleiner gesetzt' );
 } else {
 	// Neues Mitglied: freundliche Hinweise statt leerer Karten, nichts stürzt ab, alle Bereiche klein unter „Noch nicht begonnen“
 	p( false !== strpos( $seite, 'ersten Eintrag' ), 'neue Mitglieder brauchen einen Hinweis' );
