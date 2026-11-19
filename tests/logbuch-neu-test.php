@@ -74,5 +74,8 @@ pruefe( 2 === count( $x['f']['sp_m'] ) && array( 'Yoga', 'Laufen' ) === $x['f'][
 $l = mxln_sport_liste( $x ); pruefe( 2 === count( $l ) && 'Laufen' === $l[1]['a'] && 45 === $l[1]['m'] && 300 === $l[1]['kc'] && 1 === $l[1]['i'], 'Sport: Liste des Tages' );
 $y = mxln_sport_setzen( $x, array() ); pruefe( ! isset( $y['f']['sp_m'] ) && ! isset( $y['f']['sp_art'] ), 'Sport: alles entfernt' );
 
+$zs = mxln_zyt_std(); pruefe( 28 === count( $zs ) && 'traurig, müde' === $zs[1][0] && 'Hochgefühl, lustvoll' === $zs[14][0] && '' === $zs[9][1] && false !== strpos( $zs[25][1], 'B6' ), 'Zyklus-Tabelle: Standardwerte' );
+$zz = mxln_zyt_zeilen( '2026-01-01' ); pruefe( 28 === count( $zz['z'] ) && 'Periodentag 1' === $zz['z'][0]['l'] && 'Menstruation' === $zz['z'][4]['p'] && '1 Tag nach Periode' === $zz['z'][5]['l'] && 'Eisprung' === $zz['z'][13]['l'] && '1 Tag nach Eisprung' === $zz['z'][14]['l'] && 'Lutealphase' === $zz['z'][27]['p'] && 'angespannt, erschöpft' === $zz['z'][27]['s'], 'Zyklus-Tabelle: Zeilen im Standardzyklus' );
+
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Logbuch neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );
