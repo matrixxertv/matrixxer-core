@@ -568,7 +568,7 @@ function mxa_zk_zeilen( $uid, $sub = false ) {
 		}
 		foreach ( mxa_zk_extra( $uid ) as $xz ) { // Intention für die Nacht und tragender Satz: nur wenn gewählt und eingetragen
 			if ( isset( $aus[ 'x_' . $xz[0] ] ) ) { continue; }
-			$h .= '<div class="mxn-zw mxn-xz" title="' . esc_attr( $xz[4] ) . '"><a class="mxn-z"><b><span data-mxzx="' . esc_attr( $xz[0] ) . '">' . (int) $xz[2] . '</span>' . ( $xz[3] ? ' <small>/ ' . (int) $xz[3] . '</small>' : '' ) . '</b><span>' . esc_html( $xz[1] ) . '</span></a><div class="mxn-zf"><button type="button" data-mxzx-plus="' . esc_attr( $xz[0] ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxa_zx' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" aria-label="' . esc_attr( $xz[1] ) . ', plus 1">+ 1</button></div><i class="mxn-pl">+</i></div>';
+			$h .= '<div class="mxn-zw mxn-xz" title="' . esc_attr( $xz[4] ) . '"><a class="mxn-z"><b><span data-mxzx="' . esc_attr( $xz[0] ) . '">' . (int) $xz[2] . '</span>' . ( $xz[3] ? ' <small>/ ' . (int) $xz[3] . '</small>' : '' ) . '</b><span>' . esc_html( $xz[1] ) . ( '' !== trim( (string) $xz[4] ) ? '<em class="mxn-xt">„' . esc_html( trim( (string) $xz[4] ) ) . '“</em>' : '' ) . '</span></a><div class="mxn-zf"><button type="button" data-mxzx-plus="' . esc_attr( $xz[0] ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxa_zx' ) ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" aria-label="' . esc_attr( $xz[1] ) . ', plus 1">+ 1</button></div><i class="mxn-pl">+</i></div>';
 		}
 		if ( ! $ec && function_exists( 'mxz_eigen_c' ) ) { $h .= '<div class="mxn-zw mxn-eg"><a class="mxn-z" href="' . esc_url( mxco_url( array( 'ansicht' => 'eigen' ) ) ) . '"><b>+</b><span>Eigener Zähler</span></a><i class="mxn-pl">&rsaquo;</i></div>'; }
 		if ( function_exists( 'mxbo_uebersicht_html' ) && ! ( isset( $aus['bo_a'] ) && isset( $aus['bo_s'] ) ) ) {
@@ -578,7 +578,7 @@ function mxa_zk_zeilen( $uid, $sub = false ) {
 		}
 		$h .= '<!--CHZ-->';
 		// Nur in der geöffneten Zähler-Karte sichtbar: Link zu den Einstellungen der Zähler
-		if ( function_exists( 'mxse_url' ) ) { $h .= '<style>.mxn-zs .mxn-zlink{display:none}#mxzk-ov .mxn-zs a.mxn-zlink{display:block;grid-column:1/-1;margin:4px 0 0;padding:10px 8px;text-align:center;font-size:14px;font-weight:700;color:#f0c862!important;text-decoration:underline!important}</style><a class="mxn-zlink" href="' . esc_url( mxse_url( array( 'k' => 'zaehler' ) ) ) . '">⚙️ Hier einstellen, welche Zähler angezeigt werden</a>'; }
+		if ( function_exists( 'mxse_url' ) ) { $h .= '<style>.mxn-zs .mxn-zlink,.mxn-zs .mxn-xt{display:none}#mxzk-ov .mxn-zs .mxn-xt{display:block;margin:4px 0 0;font-size:.86rem;font-weight:500;font-style:italic;line-height:1.3;color:#fff;opacity:.85;overflow-wrap:anywhere}#mxzk-ov .mxn-zs a.mxn-zlink{display:block;order:100;grid-column:1/-1;margin:4px 0 0;padding:10px 8px;text-align:center;font-size:14px;font-weight:700;color:#f0c862!important;text-decoration:underline!important}</style><a class="mxn-zlink" href="' . esc_url( mxse_url( array( 'k' => 'zaehler' ) ) ) . '">⚙️ Hier einstellen, welche Zähler angezeigt werden</a>'; }
 		if ( ! $sub && function_exists( 'mxht_karte_btn' ) ) { $kb = mxht_karte_btn( $uid ); if ( '' !== $kb ) { $h .= '<div class="mxn-zw mxn-kt">' . $kb . '</div><script>(function(){var k=document.querySelector(".mxn-kt"),h=document.querySelector(".mxn-kopf");if(k&&h)h.appendChild(k)})();</script>'; } }
 		$h .= '</div>'; $zsh = $h;
 	}
