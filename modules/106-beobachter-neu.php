@@ -216,37 +216,7 @@ function mxbn_rs_ueb( $uid, $cap = 400 ) { // $cap: so viele jüngste Einträge 
 		$l[] = array( 'id' => (string) ( $x['id'] ?? '' ), 'ts' => $ts, 'd' => wp_date( 'd.m.Y', $u ), 'di' => wp_date( 'Y-m-d', $u ), 'y' => wp_date( 'Y', $u ), 'm' => wp_date( 'n', $u ), 'wk' => wp_date( 'o-W', $u ), 'z' => $oz ? '' : wp_date( 'H:i', $u ), 'a' => $a, 'w' => (string) ( $x['w'] ?? '' ), 't' => (string) ( $x['t'] ?? '' ), 'wo' => in_array( $ort, $orte, true ) ? $ort : '' );
 	}
 	usort( $l, function ( $p, $q ) { return $q['ts'] - $p['ts']; } );
-	return array( 'n' => $n, 'wo' => $wo, 'l' => array_slice( $l, 0, max( 1, (int) $cap ) ), 'mu' => mxbn_rs_muster( $uid, $l ) );
-}
-// Muster & Zahlen: Zahlen, Verlauf je Monat und was an Tagen mit Eintrag anders ist als sonst (letzte 120 Tage)
-function mxbn_rs_muster( $uid, $l ) {
-	$v = mxbn_versatz( $uid ); $jetzt = time() + $v; $hm = wp_date( 'Y-n', $jetzt ); $lm = wp_date( 'Y-n', strtotime( wp_date( 'Y-m-01', $jetzt ) . ' 12:00:00' ) - 5 * DAY_IN_SECONDS );
-	$dm = 0; $vm = 0; $erst = 0; $mon = array(); $tage = array();
-	foreach ( $l as $x ) { $ym = $x['y'] . '-' . $x['m']; if ( $ym === $hm ) { $dm++; } if ( $ym === $lm ) { $vm++; } if ( ! $erst || $x['ts'] < $erst ) { $erst = (int) $x['ts']; } $mon[ $ym ] = ( $mon[ $ym ] ?? 0 ) + 1; $tage[ $x['di'] ] = 1; }
-	$mo = array(); $kz = array( '', 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez' ); $y = (int) wp_date( 'Y', $jetzt ); $m = (int) wp_date( 'n', $jetzt );
-	for ( $i = 0; $i < 6; $i++ ) { array_unshift( $mo, array( $kz[ $m ] . ' ' . substr( (string) $y, 2 ), (int) ( $mon[ $y . '-' . $m ] ?? 0 ) ) ); $m--; if ( $m < 1 ) { $m = 12; $y--; } }
-	$wochen = $erst ? max( 1, ( time() - $erst ) / 604800 ) : 1; $sch = count( $l ) / $wochen;
-	$o = array( 'dm' => $dm, 'vm' => $vm, 'sch' => $l ? round( $sch, 1 ) : 0, 'erst' => $erst ? wp_date( 'd.m.Y', $erst + $v ) : '', 'mo' => $mo, 'zus' => array(), 'zt' => 0 );
-	// Zusammenhänge: nur Tage der letzten 120 Tage
-	$von = wp_date( 'Y-m-d', $jetzt - 119 * DAY_IN_SECONDS ); $E = array(); foreach ( $tage as $d => $q ) { if ( $d >= $von ) { $E[ $d ] = 1; } } $o['zt'] = count( $E );
-	if ( count( $E ) < 5 || ! function_exists( 'mxfn_gs_daten' ) ) { return $o; }
-	try { $T = (array) mxfn_gs_daten( $uid ); } catch ( \Throwable $e ) { $T = array(); }
-	// Anteil der Tage mit einer Eigenschaft: an Tagen mit Eintrag gegen die anderen Tage
-	$anteil = function ( $name, $pool ) use ( &$o, $E ) { $a = 0; $an = 0; $b = 0; $bn = 0; foreach ( $pool as $d => $ja ) { if ( isset( $E[ $d ] ) ) { $an++; if ( $ja ) { $a++; } } else { $bn++; if ( $ja ) { $b++; } } } if ( $an >= 4 && $bn >= 8 ) { $o['zus'][] = array( 'p', $name, (int) round( 100 * $a / $an ), (int) round( 100 * $b / $bn ) ); } };
-	$schnitt = function ( $name, $k ) use ( &$o, $E, $T ) { $a = array(); $b = array(); foreach ( $T as $d => $t ) { if ( null === ( $t[ $k ] ?? null ) ) { continue; } if ( isset( $E[ $d ] ) ) { $a[] = (float) $t[ $k ]; } else { $b[] = (float) $t[ $k ]; } } if ( count( $a ) >= 4 && count( $b ) >= 8 ) { $o['zus'][] = array( 'w', $name, round( array_sum( $a ) / count( $a ), 1 ), round( array_sum( $b ) / count( $b ), 1 ) ); } };
-	$pool = array(); foreach ( $T as $d => $t ) { if ( null !== ( $t['schlaf'] ?? null ) ) { $pool[ $d ] = -1 === (int) $t['schlaf']; } } $anteil( 'Schlecht oder zu kurz geschlafen', $pool );
-	if ( function_exists( 'mxz_summen' ) ) { $ruhe = array(); foreach ( array( 'atem', 'meditation' ) as $sl ) { foreach ( (array) mxz_summen( $uid, $sl, 'a', $von ) as $d => $nn ) { if ( (int) $nn > 0 ) { $ruhe[ (string) $d ] = 1; } } }
-		$pool = array(); for ( $i = 0; $i < 120; $i++ ) { $d = wp_date( 'Y-m-d', $jetzt - $i * DAY_IN_SECONDS ); $pool[ $d ] = isset( $ruhe[ $d ] ); } if ( $ruhe ) { $anteil( 'Meditation oder Atemübung', $pool ); } }
-	$pool = array(); foreach ( $T as $d => $t ) { $pool[ $d ] = ! empty( $t['trig'] ); } if ( array_filter( $pool ) ) { $anteil( 'Trigger am selben Tag', $pool ); }
-	$schnitt( 'Stimmung (von 5)', 'st' ); $schnitt( 'Energie (von 5)', 'en' );
-	// Aspekt am Steuer an Tagen mit Eintrag
-	$map = mxbn_map( $uid ); $az = array(); $at = array();
-	foreach ( (array) mxbo_alle( $uid ) as $x ) { if ( ! is_array( $x ) || 'a' !== (string) ( $x['k'] ?? '' ) || '' === trim( (string) ( $x['w'] ?? '' ) ) ) { continue; } $d = wp_date( 'Y-m-d', (int) ( $x['ts'] ?? 0 ) + $v ); if ( ! isset( $E[ $d ] ) ) { continue; } $ob = (string) mxbn_ober( $x['w'], $map ); if ( '' === $ob ) { $ob = (string) $x['w']; } $az[ $ob ][ $d ] = 1; $at[ $d ] = 1; }
-	if ( count( $at ) >= 4 ) { $top = ''; $tn = 0; foreach ( $az as $nm => $dd ) { if ( count( $dd ) > $tn ) { $tn = count( $dd ); $top = $nm; } } if ( $tn >= 2 ) { $o['zus'][] = array( 't', 'Häufigster Aspekt an diesen Tagen', $top . ' (an ' . $tn . ' von ' . count( $at ) . ' Tagen)' ); } }
-	// Zyklusphase: wo Einträge am dichtesten sind
-	$pm = array(); $pa = array(); foreach ( $T as $d => $t ) { $ph = (string) ( $t['phase'] ?? '' ); if ( '' === $ph ) { continue; } $pa[ $ph ] = ( $pa[ $ph ] ?? 0 ) + 1; if ( isset( $E[ $d ] ) ) { $pm[ $ph ] = ( $pm[ $ph ] ?? 0 ) + 1; } }
-	if ( array_sum( $pm ) >= 4 ) { $top = ''; $tr = 0; foreach ( $pm as $ph => $c ) { if ( $c >= 2 && $pa[ $ph ] >= 5 && $c / $pa[ $ph ] > $tr ) { $tr = $c / $pa[ $ph ]; $top = $ph; } } if ( '' !== $top ) { $o['zus'][] = array( 't', 'Zyklusphase mit den meisten Einträgen', $top . ' (an ' . $pm[ $top ] . ' von ' . $pa[ $top ] . ' Tagen)' ); } }
-	return $o;
+	return array( 'n' => $n, 'wo' => $wo, 'l' => array_slice( $l, 0, max( 1, (int) $cap ) ) );
 }
 function mxbn_sl_ueb( $uid ) {
 	$map = mxbn_map( $uid ); $aids = mxbn_trigger_aids(); $l = array();
@@ -1049,8 +1019,8 @@ function mxbn_js() {
   var ut=function(ic,ti,su,fn,href,bg){var t=href?el("a","mxbn-ut"):btn("mxbn-ut","");if(href)t.href=href;if(bg){t.className+=" mxbn-pk bg-"+bg;t.appendChild(el("span","mxbn-pi"))}t.appendChild(el("i","",ic));t.appendChild(el("b","",ti));t.appendChild(el("small","",su));if(fn)t.onclick=fn;ug.appendChild(t)};
   ut("📅","Letzte Einträge",(ru.l||[]).length?"Deine letzten "+Math.min(5,(ru.l||[]).length):"Noch keine Einträge",function(){rsListe(ru,NM,IK,"")});
   ut("🗂️","Nach Bereich","Alle Einträge, sortiert",function(){rsListe(ru,NM,IK,"alle")});
-  ut("🔍","Muster & Zahlen","Letzte 7 Tage: "+(ru.wo||0)+" · Insgesamt: "+tot,function(){rsMuster(ru,NM,IK,tot)});
   if(C.wzs)ut("🧰","Werkzeuge","So hältst du Reality Switches fest",function(){wzBlatt("🧰 Werkzeuge: Reality Switch",C.wzs,"#0e8f9b")});
+  if(ug.children.length===3)ug.className+=" n3";
   uw.style.setProperty("--rc","#e8913a");uw.appendChild(ub);uw.appendChild(ug);P.appendChild(uw)};
  var rsListe=function(ru,NM,IK,modus){var ga=modus==="alle",B=blattC("#e8913a",ga?"🗂️ Einträge nach Bereich":"📅 Letzte Einträge",ga?"Filtere nach Bereich, Jahr, Monat oder Woche. Tippe einen Eintrag an, um alles zu lesen.":"Deine letzten 5 Einträge mit allen Angaben"),bd=B.bd,fl="",fy="",fm="",fw="",lb=el("div","mxbn-rl"),MN=["","Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
   var zeig=function(){lb.innerHTML="";var l=(ru.l||[]).filter(function(x){return (!fl||x.a===fl)&&(!fy||x.y===fy)&&(!fm||x.m===fm)&&(!fw||x.wk===fw)});if(!ga)l=l.slice(0,5);if(!l.length){lb.appendChild(el("p","mxbn-info",ga&&(fl||fy||fm||fw)?"Dazu gibt es keinen Eintrag.":"Noch keine Einträge. Tippe auf eine Karte, dann erscheint er hier."));return}
@@ -1063,22 +1033,6 @@ function mxbn_js() {
     uni=function(f){var m={},a=[];(ru.l||[]).forEach(function(x){var k=f(x);if(k&&!m[k[0]]){m[k[0]]=1;a.push(k)}});return a},fg=el("div","mxbn-fg");
    fg.appendChild(sl("Jahr",uni(function(x){return [x.y,x.y]}),function(v){fy=v}));fg.appendChild(sl("Monat",uni(function(x){return [x.m,MN[+x.m]]}).sort(function(a,b){return a[0]-b[0]}),function(v){fm=v}));fg.appendChild(sl("Woche",uni(function(x){return [x.wk,"Woche "+(+x.wk.split("-")[1])+" · "+x.wk.split("-")[0]]}),function(v){fw=v}));bd.appendChild(fg)}
   bd.appendChild(lb);zeig();B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f)};
- var rsMuster=function(ru,NM,IK,tot){var B=blattC("#e8913a","🔍 Muster & Zahlen","Wann, wo und in welchem Zustand es dir auffällt"),bd=B.bd,l=ru.l||[],mu=ru.mu||{};B.fu.className="mxbn-sf ein";var fe=btn("mxbn-pr","Fertig");fe.onclick=B.zu;B.fu.appendChild(fe);
-  var zk=el("div","mxbn-zk rz");[["Letzte 7 Tage",ru.wo||0],["Dieser Monat",mu.dm||0],["Letzter Monat",mu.vm||0],["Im Schnitt pro Woche",String(mu.sch||0).replace(".",",")],["Insgesamt",tot||0],["Erster Eintrag",mu.erst||"–"]].forEach(function(q){var d=el("div","");d.appendChild(el("b","",String(q[1])));d.appendChild(el("small","",q[0]));zk.appendChild(d)});bd.appendChild(zk);
-  if(!l.length){bd.appendChild(el("p","mxbn-info","Sobald du ein paar Einträge hast, siehst du hier deine Muster."));return}
-  var bars=function(tit,lab,cnt){var mx=1;cnt.forEach(function(n){if(n>mx)mx=n});bd.appendChild(el("p","mxbn-lb",tit));lab.forEach(function(t,i){var r=el("div","mxbn-mb"),b=el("span","bb"),f=el("span","");f.style.width=Math.round(100*cnt[i]/mx)+"%";b.appendChild(f);r.appendChild(el("span","",t));r.appendChild(b);r.appendChild(el("span","",String(cnt[i])));bd.appendChild(r)})};
-  var top=function(tit,f,max){var m={},a=[];l.forEach(function(x){var k=f(x);if(k)m[k]=(m[k]||0)+1});Object.keys(m).forEach(function(k){a.push([k,m[k]])});a.sort(function(p,q){return q[1]-p[1]});a=a.slice(0,max);if(a.length)bars(tit,a.map(function(q){return q[0]}),a.map(function(q){return q[1]}))};
-  bars("Nach Bereich",["t","s","r","b"].map(function(k){return IK[k]+" "+NM[k]}),["t","s","r","b"].map(function(k){return (ru.n||{})[k]||0}));
-  top("Was dir am häufigsten auffällt",function(x){return x.w&&x.w!=="Anderes"?x.w:""},6);
-  top("Wo es passiert",function(x){return x.wo},8);
-  if(mu.mo&&mu.mo.length)bars("Verlauf je Monat",mu.mo.map(function(q){return q[0]}),mu.mo.map(function(q){return q[1]}));
-  var tz=[0,0,0,0],wt=[0,0,0,0,0,0,0],oz=0;l.forEach(function(x){if(x.z){var h=parseInt(x.z.split(":")[0],10)||0;tz[h<6?0:h<12?1:h<18?2:3]++}else oz++;var q=(x.di||"").split("-");if(q.length===3){var d=new Date(+q[0],+q[1]-1,+q[2]).getDay();wt[(d+6)%7]++}});
-  bars("Tageszeit",["Nachts (0–6)","Morgens (6–12)","Tagsüber (12–18)","Abends (18–24)"],tz);if(oz)bd.appendChild(el("p","mxbn-info",oz+(oz===1?" Eintrag":" Einträge")+" ohne Uhrzeit "+(oz===1?"zählt":"zählen")+" hier nicht mit."));
-  bars("Wochentag",["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"],wt);
-  bd.appendChild(el("p","mxbn-lb","In welchem Zustand"));var zu=mu.zus||[];
-  if(!zu.length){bd.appendChild(el("p","mxbn-info",(mu.zt||0)<5?"Das zeigt sich ab 5 Tagen mit Eintrag. Dann siehst du hier, wie Schlaf, Stimmung, Meditation, Aspekt und Zyklus an diesen Tagen waren.":"Dafür fehlen noch Einträge im Logbuch (Schlaf, Stimmung) an genug Tagen."));return}
-  bd.appendChild(el("p","mxbn-info","Tage mit Eintrag im Vergleich zu deinen anderen Tagen (letzte 120 Tage)."));
-  zu.forEach(function(q){var r=el("div","mxbn-mz");r.appendChild(el("b","",q[1]));if(q[0]==="t"){r.appendChild(el("span","",q[2]))}else{var e=q[0]==="p"?" %":"",f=function(n){return String(n).replace(".",",")+e};var a=el("span","");a.appendChild(el("i","",f(q[2])));a.appendChild(document.createTextNode(" mit Eintrag"));var b=el("span","");b.appendChild(el("i","",f(q[3])));b.appendChild(document.createTextNode(" sonst"));r.appendChild(a);r.appendChild(b)}bd.appendChild(r)})};
  // Selbsterkenntnis (schlank): Kacheln, jede öffnet genau eine Karte darunter
  var sel=null,SSH=null;
  var slListe=function(){var l0=J.su||[],B=blattC("#4f9a45","📖 Alle Einträge","Filtere nach Jahr, Monat oder Woche. Tippe einen Eintrag an, um alles zu lesen."),bd=B.bd,fl="",fy="",fm="",fw="",lb=el("div","mxbn-rl"),MN=["","Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];

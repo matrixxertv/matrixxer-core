@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-19' => array(
+			array( 'neu', '<b>Mein Fortschritt, Matrix & Realität</b>: Du siehst die vier Arten im Vergleich, was dir am häufigsten auffällt, wo und wann, und neue Zusammenhänge mit Schlaf, Stimmung, Träumen und Zählern. Die Karte „Muster & Zahlen“ ist dafür hierher umgezogen.' ),
 			array( 'neu', '<b>Punkte für alles, neue Level-Grenzen</b>: Ab jetzt gibt es für alles Punkte, auch für 52 Wochen, Academy, Tagebuch, Klarträume und Beiträge. Die Level sind dafür deutlich höher gesteckt, dein Level kann deshalb zunächst niedriger sein als bisher. Alle Regeln stehen in Mein Fortschritt unter „Level &amp; Abzeichen“.' ),
 			array( 'neu', '<b>Mein Fortschritt, Dranbleiben</b>: Du siehst, woher deine Punkte kommen und wann das nächste Level kommt. 52 Wochen zeigt die Aufgabe der Woche, die Academy deine nächste Lektion und die Wochenchallenge, wie du mitmachst.' ),
 			array( 'neu', '<b>Mein Fortschritt, Nachtlabor und Relax & Atmen</b>: Im Nachtlabor siehst du deinen Fokus mit Stufe und deine Traumkurve der letzten 30 Tage. Bei Relax & Atmen stehen Atmen, Meditation und BOLT nebeneinander, mit deinen häufigsten Übungen und neuen Zusammenhängen.' ),
@@ -47,7 +48,7 @@ function mxnw_liste() {
 			array( 'neu', '<b>Zähler</b>: Zähle jetzt auch, wie oft du deine Intention für die Nacht und deinen tragenden Satz gesprochen hast. Beide erscheinen, sobald du sie gewählt und eingetragen hast.' ),
 			array( 'neu', '<b>Zyklus</b>: Sobald an einem Zyklustag ein Oberaspekt erscheint, kannst du eintragen, ob du in den Gegenpol gewechselt bist. In „Mein Zyklus“ siehst du je Zyklus, ab welchem Tag es geklappt hat.' ),
 			array( 'neu', '<b>Logbuch</b>: Die Kachel „Aus meinem Glas“ zeigt dir jeden Tag einen früheren Lichtblick.' ),
-			array( 'neu', '<b>Matrix & Realität</b>: Neue Karte „Muster & Zahlen“ zeigt, was dir am häufigsten auffällt, wo und wann, und wie Schlaf, Stimmung, Meditation, Aspekt und Zyklus an diesen Tagen waren. Einträge kannst du jetzt ändern und löschen, dazu gibt es das Feld „Wo war es?“.' ),
+			array( 'neu', '<b>Matrix & Realität</b>: Einträge kannst du jetzt ändern und löschen, dazu gibt es das Feld „Wo war es?“.' ),
 			array( 'neu', '<b>Logbuch, Im Überblick</b>: Drei neue Karten: „Was mir guttut“, „Mein Körper“ (Körpergefühl je Woche und was sich meldet) und „Meine Gefühle“ (was du am häufigsten fühlst). „Mein Tag bisher“ steht jetzt direkt oben im Logbuch und in Mein Tag.' ),
 			array( 'neu', '<b>Was dir guttut und was dich runterzieht</b>: In Mein Fortschritt beim Logbuch stehen jetzt klare Vergleiche, zum Beispiel Schlaf, Eiweiß, Sport, Fasten oder Zyklusphase gegen Stimmung und Energie, auch am nächsten Tag. Gezeigt wird nur, was sich an mindestens 8 Tagen deutlich zeigt.' ),
 			array( 'neu', '<b>Mein Tag bisher zeigt alles</b>: Im Logbuch stehen jetzt auch Mahlzeiten, Sport, Meditation, Atemübung, Zähler, dein 52-Wochen-Journal, Ruhepol und deine Beiträge aus Talk &amp; Austausch.' ),
