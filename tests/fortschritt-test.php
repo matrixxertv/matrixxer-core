@@ -25,12 +25,45 @@ function get_user_meta( $u, $k, $s = false ) { return $GLOBALS['M'][ $k ] ?? '';
 function get_transient( $k ) { return $GLOBALS['TR'][ $k ] ?? false; } function set_transient( $k, $v, $t = 0 ) { $GLOBALS['TR'][ $k ] = $v; return true; } function wp_doing_ajax() { return false; }
 function mxco_url( $a = array() ) { return 'http://x.test/community/' . ( $a ? '?' . http_build_query( $a ) : '' ); }
 class MxfnDb {
-	function prepare( $q ) { return $q; } function get_var( $q ) { if ( L() ) { return 0; } return false !== strpos( $q, 'DISTINCT tag' ) ? 5 : 37; }
+	function prepare( $q, ...$a ) { foreach ( $a as $x ) { $q = preg_replace( '/%[ds]/', is_int( $x ) ? (string) $x : "'" . $x . "'", $q, 1 ); } return $q; } function get_var( $q ) { if ( L() ) { return 0; } return false !== strpos( $q, 'DISTINCT tag' ) ? 5 : 37; }
 	// Tage mit Eintrag: Nachtlabor an 12 der letzten 30 Tage, 52 Wochen an 7
 	function get_col( $q ) { if ( L() ) { return array(); } $o = array(); foreach ( false !== strpos( $q, 'mxtr' ) ? array( 0, 1, 2, 3, 5, 6, 8, 10, 12, 15, 20, 25, 33, 35, 41 ) : array( 0, 1, 2, 4, 5, 9, 12, 13, 14 ) as $n ) { $o[] = tag( $n ); } return $o; }
-	function get_results( $q ) { if ( ! L() && false !== strpos( $q, 'HOUR(' ) ) { return array( (object) array( 's' => 8, 'n' => 30 ), (object) array( 's' => 13, 'n' => 20 ), (object) array( 's' => 19, 'n' => 2 ) ); } if ( ! L() && false !== strpos( $q, 'ORDER BY n DESC' ) ) { return array( (object) array( 'tag' => tag( 80 ), 'n' => 24 ) ); } if ( L() || false === strpos( $q, 'mxtr' ) ) { return array(); } $o = array(); foreach ( array( 0 => 'traum', 1 => 'klar', 2 => 'traum', 3 => 'nichts', 5 => 'traum', 6 => 'traum', 8 => 'nichts', 10 => 'traum', 33 => 'traum', 35 => 'nichts', 41 => 'nichts', 70 => 'klar', 100 => 'traum' ) as $n => $a ) { $o[] = (object) array( 'tag' => tag( $n ), 'art' => $a ); } return $o; }
+	function get_results( $q ) {
+		if ( false !== strpos( $q, 'notiz' ) ) { return L() ? array() : mxfn_test_relax( $q ); }
+		if ( false !== strpos( $q, 'eindruck' ) ) { return L() ? array() : mxfn_test_seq(); }
+		if ( ! L() && false !== strpos( $q, 'HOUR(' ) ) { return array( (object) array( 's' => 8, 'n' => 30 ), (object) array( 's' => 13, 'n' => 20 ), (object) array( 's' => 19, 'n' => 2 ) ); } if ( ! L() && false !== strpos( $q, 'ORDER BY n DESC' ) ) { return array( (object) array( 'tag' => tag( 80 ), 'n' => 24 ) ); } if ( L() || false === strpos( $q, 'mxtr' ) ) { return array(); } $o = array(); foreach ( array( 0 => 'traum', 1 => 'klar', 2 => 'traum', 3 => 'nichts', 5 => 'traum', 6 => 'traum', 8 => 'nichts', 10 => 'traum', 33 => 'traum', 35 => 'nichts', 41 => 'nichts', 70 => 'klar', 100 => 'traum', 61 => 'traum', 62 => 'traum', 63 => 'traum', 64 => 'traum', 65 => 'traum', 66 => 'traum', 67 => 'traum', 68 => 'traum', 69 => 'traum' ) as $n => $a ) { $o[] = (object) array( 'tag' => tag( $n ), 'art' => $a ); } return $o; }
 }
 $GLOBALS['wpdb'] = new MxfnDb();
+// Atmen: 4 Übungen in 30 Tagen (2× Box abends, 1× CO2-Treppe, 1× Stufen-Training morgens), eine davor; Meditation: dieselben Tage, mittags
+function mxfn_test_relax( $q ) {
+	$o = array(); $at = false !== strpos( $q, "'atem'" );
+	if ( false !== strpos( $q, 'user_id=6 ' ) ) { if ( $at ) { foreach ( array( 7, 9 ) as $n ) { $o[] = (object) array( 'tag' => tag( $n ), 's' => 8, 'wert' => 15, 'notiz' => 'CO2-Treppe' ); } } return $o; }
+	foreach ( array( 0 => array( 10, 19, 'Box-Atmung 4-4-4-4' ), 2 => array( 15, 20, 'Box-Atmung 4-4-4-4' ), 9 => array( 5, 7, 'CO2-Treppe' ), 16 => array( 20, 8, 'Stufen-Training 1: Einstieg' ), 30 => array( 10, 8, 'CO2-Treppe' ) ) as $n => $x ) { $o[] = (object) array( 'tag' => tag( $n ), 's' => $at ? $x[1] : 12, 'wert' => $x[0], 'notiz' => $at ? $x[2] : null ); }
+	return $o;
+}
+// Einzelne Träume: wie die Tages-Einträge, dazu am Tag 1 ein Klartraum im Mittagsschlaf, am Tag 2 ein hypnagoges Erlebnis, am Tag 5 eine Astral-Übung
+function mxfn_test_seq() {
+	$o = array();
+	foreach ( array( 0 => 'traum', 1 => 'klar', 2 => 'traum', 3 => 'nichts', 5 => 'traum', 6 => 'traum', 8 => 'nichts', 10 => 'traum', 33 => 'traum', 35 => 'nichts', 41 => 'nichts', 70 => 'klar' ) as $n => $a ) { $o[] = (object) array( 'tag' => tag( $n ), 'wann' => 1 === $n ? 'mittag' : 'nacht', 'art' => $a, 'klarheit' => 'nichts' === $a ? 0 : ( $n < 30 ? 4 : 2 ), 'eindruck' => 0 === $n ? '{"zeichen":"Wasser"}' : '' ); }
+	$o[] = (object) array( 'tag' => tag( 1 ), 'wann' => 'nacht', 'art' => 'traum', 'klarheit' => 3, 'eindruck' => '' );
+	$o[] = (object) array( 'tag' => tag( 2 ), 'wann' => 'hyp_abend', 'art' => 'hypno_s', 'klarheit' => 0, 'eindruck' => '' );
+	$o[] = (object) array( 'tag' => tag( 5 ), 'wann' => 'nacht', 'art' => 'astral_v', 'klarheit' => 0, 'eindruck' => '' );
+	return $o;
+}
+// Atmen: Übungen, Ziele, Stufen-Training, Wochenplan (Box jeden Abend)
+function mxat_prog() { return array( 'box' => array( 'Box-Atmung 4-4-4-4', '', false ), 'co2' => array( 'CO2-Treppe', '', true ), 'stufen' => array( 'Stufen-Training 1: Einstieg', '', true ), 'stufen2' => array( 'Stufen-Training 2: Aufbau', '', true ), 'stufen3' => array( 'Stufen-Training 3: Intensiv', '', true ), 'bolt' => array( 'BOLT-Messung (Kontrollpause)', '', true ) ); }
+function mxat_kategorien() { return array( 'Entspannen' => array( 'box' ), 'CO2-Toleranz' => array( 'stufen', 'stufen2', 'stufen3', 'co2' ), 'Messen' => array( 'bolt' ) ); }
+function mxat_stufen_daten( $u ) { return array( 'n' => array( 'stufen' => L() ? 0 : 3, 'stufen2' => 0, 'stufen3' => 0 ) ); } function mxat_stufen_empf( $u ) { return 'stufen2'; }
+function mxat_plan( $u ) { if ( L() ) { return array(); } $o = array(); for ( $d = 1; $d <= 7; $d++ ) { $o[ $d ] = array( 'a' => 'box' ); } return $o; }
+function mxz_gefuehrt_liste() { return array( 'koerperreise' => array( 'titel' => 'Körperreise zur Tiefenentspannung' ) ); }
+// Nachtlabor: Fokus Klartraum, Traumatlas, Übungen, Faktoren aus dem Check-in
+function mxnn_fokusse() { return array( 'erinnern' => array( '🌙', 'Erinnern', 'Träume erinnern', '#3b5bdb' ), 'klar' => array( '✨', 'Klartraum', 'Klarträume', '#7c5cff' ), 'hypno' => array( '🌀', 'Hypnagog', 'Hypnagoge Zustände', '#0e8aa8' ), 'astral' => array( '🕊️', 'Astral', 'Astralreisen', '#c2417d' ) ); }
+function mxnn_exp( $u ) { return L() ? array() : array( 'f' => 'klar' ); }
+function mxnn_atlas( $u ) { return L() ? array() : array( 'zeichen' => array( array( 'Wasser', 12 ), array( 'Fliegen', 7 ), array( 'Zug', 4 ), array( 'Hund', 2 ) ), 'orte' => array( array( 'Schule', 5 ) ), 'personen' => array(), 'gefuehle' => array( array( 'Freude', 9 ) ), 'n' => 37 ); }
+function mxnl_plan() { return array( 'm1' => '🌅 Morgens still aufgewacht', 't1' => '☀️ Reality Checks gemacht' ); } function mxnl_ticks( $u = 0 ) { return L() ? array() : array( tag( 1 ) => array( 'm1', 't1' ), tag( 4 ) => array( 'm1' ), tag( 40 ) => array( 'm1' ) ); }
+function mxkt_ok() { return true; } function mxkt_faktoren() { return array( 'spaet' => 'Spät gegessen', 'ritual' => 'Einschlaf-Ritual gemacht', 'selten' => 'Kommt nur dreimal vor' ); }
+// Spät gegessen an 8 Nächten (4 davon erinnert), an 12 anderen nicht (alle erinnert); „selten“ nur an 3 Nächten: zu wenig
+function mxkt_log() { if ( L() ) { return array(); } $o = array(); foreach ( array( 3, 8, 35, 41, 61, 62, 63, 64 ) as $n ) { $o[ tag( $n ) ] = array( '_f' => array( 'spaet' ) ); } foreach ( array( 0, 1, 2, 5, 6, 10, 33, 65, 66, 67, 68, 69 ) as $i => $n ) { $o[ tag( $n ) ] = array( '_f' => $i < 3 ? array( 'selten' ) : array() ); } return $o; }
 function tag( $n ) { return gmdate( 'Y-m-d', $GLOBALS['JETZT'] - $n * 86400 ); }
 
 // --- Ersatz-Daten der Bereiche ---
@@ -52,7 +85,7 @@ function mxz_t() { return 'wp_mxz'; } function mxz_c( $s ) { return mxz_liste()[
 // Reality Check an 6 der letzten 7 Tage und an 2 der 7 davor, Atmen und Meditation mit Minuten über mehrere Wochen
 function mxz_summen( $u, $s, $a, $von ) { if ( 2 === (int) $u ) { $o = array(); if ( 'atem' === $s ) { for ( $i = 2; $i <= 16; $i += 2 ) { $o[ tag( $i ) ] = 10; } } return $o; } if ( L() ) { return array(); } $o = array(); $t = in_array( $s, array( 'atem', 'meditation' ), true ) ? array( 0 => 10, 2 => 15, 9 => 5, 16 => 20, 30 => 10 ) : ( 'reality' === $s ? array( 0 => 12, 1 => 10, 2 => 4, 3 => 11, 5 => 10, 6 => 2, 9 => 3, 12 => 10 ) : array( 1 => 3 ) ); foreach ( $t as $n => $v ) { if ( tag( $n ) >= $von ) { $o[ tag( $n ) ] = $v; } } return $o; }
 function mxz_stand( $u, $c ) { $t = array(); for ( $i = 6; $i >= 0; $i-- ) { $t[ tag( $i ) ] = 0; } foreach ( mxz_summen( $u, $c['slug'], 'a', tag( 6 ) ) as $d => $n ) { $t[ $d ] = $n; } return array( 'gesamt' => L() ? 0 : 120, 'heute' => 3, 'woche' => array_sum( $t ), 'serie' => L() ? 0 : 4, 'tage' => $t ); }
-function mxat_bolt( $u ) { if ( L() ) { return array(); } $o = array(); foreach ( array( 40 => 14, 30 => 17, 20 => 16, 10 => 21, 1 => 24 ) as $n => $v ) { $o[] = array( 'ts' => $GLOBALS['JETZT'] - $n * 86400, 'v' => $v ); } return $o; }
+function mxat_bolt( $u ) { if ( L() ) { return array(); } $o = array(); if ( 6 === (int) $u ) { for ( $n = 14; $n >= 1; $n-- ) { $o[] = array( 'ts' => $GLOBALS['JETZT'] - $n * 86400, 'v' => $n <= 8 ? 25 : 18 ); } return $o; } foreach ( array( 40 => 14, 30 => 17, 20 => 16, 10 => 21, 1 => 24 ) as $n => $v ) { $o[] = array( 'ts' => $GLOBALS['JETZT'] - $n * 86400, 'v' => $v ); } return $o; }
 // Academy: zwei Bereiche, 3 von 5 und 0 von 4 Lektionen
 function mxacd_sichtbar() { return true; } function mxacd_erledigt( $u = 0 ) { return L() ? array() : array( 'traeume:a', 'traeume:b', 'traeume:c' ); }
 function mxacd_bereiche() { $l = function ( $n ) { $o = array(); foreach ( array_slice( array( 'a', 'b', 'c', 'd', 'e' ), 0, $n ) as $i ) { $o[] = array( 'id' => $i, 't' => 'Lektion ' . strtoupper( $i ) ); } return array( array( 'Grundkurs', $o ) ); }; return array( 'traeume' => array( 'slug' => 'traeume', 'icon' => '🌙', 'titel' => 'Träume', 'gruppen' => $l( 5 ) ), 'astral' => array( 'slug' => 'astral', 'icon' => '🚀', 'titel' => 'Astralreisen', 'gruppen' => $l( 4 ) ) ); }
@@ -99,7 +132,8 @@ function mxbo_auswertung_html( $u, $g = 'a' ) { if ( L() ) { return ''; } return
 function mxbo_t_aus_html( $u ) { return L() ? '' : '<h3>Was dich auslöst</h3><p>Kritik 3</p>'; }
 function mxbo_alle( $u ) { if ( L() ) { return array(); } $o = array(); foreach ( array( 0, 1, 2, 3, 5, 9, 20 ) as $n ) { $o[] = array( 'k' => 'a', 'ts' => $GLOBALS['JETZT'] - $n * 86400 ); } foreach ( array( 4, 18 ) as $n ) { $o[] = array( 'k' => 's', 'ts' => $GLOBALS['JETZT'] - $n * 86400 ); } $o[] = array( 'k' => 't', 'ts' => $GLOBALS['JETZT'] - 50 * 86400 ); return $o; }
 // Nachtlabor
-function mxnn_weg( $u ) { $b = array(); for ( $i = 27; $i >= 0; $i-- ) { $b[] = array( 'l' => $i . '.', 's' => L() ? '' : array( 'e', 'e', 'n', '', 'k', 'e', '' )[ $i % 7 ] ); } return array( 'z' => array( 'er' => L() ? 0 : 37, 'klar' => L() ? 0 : 3, 'prae' => 2, 'astral' => 1, 'jetzt' => 4, 'quote' => 63 ), 'band' => $b, 'tw' => L() ? array() : array( array( 'MILD', 4, 6, 'Klartraum' ), array( 'Nur einmal', 1, 1, 'Klartraum' ) ), 'int' => array( 'l' => L() ? array() : array( array( 'Ich erinnere mich an meine Träume', 5, 6, '' ) ) ) ); }
+function mxnn_weg( $u ) { $b = array(); for ( $i = 27; $i >= 0; $i-- ) { $b[] = array( 'l' => $i . '.', 's' => L() ? '' : array( 'e', 'e', 'n', '', 'k', 'e', '' )[ $i % 7 ] ); } return array( 'z' => array( 'er' => L() ? 0 : 37, 'klar' => L() ? 0 : 3, 'prae' => 2, 'astral' => 1, 'jetzt' => 4, 'quote' => 63 ), 'band' => $b, 'tw' => L() ? array() : array( array( 'MILD', 4, 6, 'Klartraum' ), array( 'Nur viermal', 4, 4, 'Klartraum' ) ), 'int' => array( 'l' => L() ? array() : array( array( 'Ich erinnere mich an meine Träume', 5, 6, '' ), array( 'Nur zweimal', 2, 2, '' ) ) ), 'wege' => L() ? array() : mxfn_test_wege() ); }
+function mxfn_test_wege() { $w = function ( $ok, $n ) { $s = array(); for ( $i = 0; $i < $n; $i++ ) { $s[] = array( 't' => 'Stufe ' . ( $i + 1 ), 's' => 'an 7 Tagen geübt', 'n' => $i < $ok ? 7 : 3, 'z' => 7, 'ok' => $i < $ok ); } return array( 'i' => '', 's' => $s, 'dran' => $ok < $n ? $ok : -1 ); }; return array( 'erinnern' => $w( 5, 8 ), 'klar' => $w( 3, 16 ), 'hypno' => $w( 1, 8 ), 'astral' => $w( 0, 13 ) ); }
 function mxnl_kurve_html() { return L() ? '' : '<section class="mxbo-sec"><div class="sh">📈 Deine Traumkurve</div><div class="sb"><p>Kurve</p></div></section>'; }
 // Nachtlabor: Traumkurve und Faktoren aus dem Check-in
 function mxnl_traeume( $t = 70 ) { return array(); } function mxnl_kurve_karte( $tr = null, $roh = false ) { return L() ? '' : '<p class="mxnl-s">Letzte 28 Tage: Traum erinnert an <b>9 Tagen</b>.</p><svg viewBox="0 0 560 172"><rect fill="#7c4dff"/></svg>'; }
@@ -111,6 +145,7 @@ function mxst_voll() { return ! L(); } function mxst_daten( $u ) { return L() ? 
 
 if ( ! L() ) {
 	$GLOBALS['M']['mxbo_gs'] = array( array( 'pol' => 'pos', 't' => 'Ich darf' ), array( 'pol' => 'neg', 't' => 'Ich muss', 'n' => 'Ich darf wählen' ), array( 'pol' => 'neg', 't' => 'Ich kann nicht', 'n' => '' ), array( 'pol' => '', 't' => 'offen' ) );
+	$GLOBALS['M']['mxat_best_co2'] = 31; $GLOBALS['M']['mxnl_ent'] = array( tag( 2 ) => 1, tag( 7 ) => 2 ); $GLOBALS['M']['mxg_nutz'] = array( 'koerperreise' => array( $GLOBALS['JETZT'] - 2 * 86400, $GLOBALS['JETZT'] - 7 * 86400, $GLOBALS['JETZT'] - 50 * 86400 ) );
 	$GLOBALS['M']['mxst'] = array( 'done' => array( tag( 1 ) => array( 'a' => 1 ), tag( 9 ) => array( 'a' => 1 ) ) );
 	// Mein Tag an 5 früheren Tagen: Atemübung nur an 1 von 5 erledigt, Traum an 5 von 5
 	for ( $i = 1; $i <= 5; $i++ ) { $GLOBALS['M']['mxfn_tg'][ tag( $i ) ] = array( 'a' => array( 'Traum eintragen', 1 ), 'd' => array( 'Atemübung', 1 === $i ? 1 : 0 ), 'c' => array( 'Check In', $i <= 3 ? 1 : 0 ) ); }
@@ -138,7 +173,7 @@ p( strpos( $seite, 'data-k="tag"' ) < strpos( $seite, 'data-k="logbuch"' ), 'der
 foreach ( $ks as $k => $x ) {
 	$h = mxfn_karte( $uid, $k ); p( '' !== trim( wp_strip_all_tags( $h ) ), 'Karte ' . $k . ' ist leer' ); p( 0 !== strpos( trim( wp_strip_all_tags( $h ) ), 'http' ), 'Karte ' . $k . ' zeigt eine Adresse statt Inhalt' );
 	if ( preg_match( '#class="mxfn-z drei s(\d)"#', $h, $m ) ) { p( (int) $m[1] <= 3, 'Karte ' . $k . ': oben höchstens drei Zahlen' ); }
-	if ( ! in_array( $k, array( 'tag', 'ruhepol', 'level' ), true ) ) { p( false === strpos( $h, 'in Folge' ), 'Karte ' . $k . ': „Tage in Folge“ steht nur noch in Meine Woche' ); }
+	if ( ! in_array( $k, array( 'tag', 'ruhepol', 'level', 'nacht' ), true ) ) { p( false === strpos( $h, 'in Folge' ), 'Karte ' . $k . ': „Tage in Folge“ steht nur noch in Meine Woche' ); }
 	p( false === strpos( $h, 'in den letzten 7 Tagen<small>Die 7 Tage davor' ), 'Karte ' . $k . ': der alte 7-Tage-Vergleich ist raus' );
 }
 p( '' === mxfn_karte( $uid, 'gibtesnicht' ), 'unbekannte Karte muss leer sein' );
@@ -154,7 +189,7 @@ $r = mxfn_zus_mw( $m5, $w10 ); p( is_array( $r ) && 4.0 === (float) $r[0] && 8 =
 unset( $m5[ tag( 0 ) ] ); p( null === mxfn_zus_mw( $m5, $w10 ), 'weniger als 8 Tage mit dem Faktor: kein Zusammenhang' );
 $e10 = array(); for ( $i = 0; $i < 16; $i++ ) { $e10[ tag( $i ) ] = $i < 7 ? 1 : 0; } $m6 = array(); for ( $i = 1; $i < 9; $i++ ) { $m6[ tag( $i ) ] = 1; }
 $r = mxfn_zus_q( $m6, $e10, 1 ); p( array( 7, 8, 0, 8 ) === $r, 'Quote am Tag danach falsch: ' . json_encode( $r ) );
-$z2 = mxfn_zus( 2 ); p( 1 === count( $z2 ) && array( 'relax', 'logbuch' ) === $z2[0]['b'] && false !== strpos( $z2[0]['t'], 'Meditation oder Atemübung' ) && false !== strpos( $z2[0]['s'], '4,5 gegen 3' ), 'Zusammenhang Atmen und Stimmung (4,5 gegen 3) fehlt: ' . json_encode( $z2, JSON_UNESCAPED_UNICODE ) );
+$z2 = mxfn_zus( 2 ); p( 1 === count( $z2 ) && array( 'relax', 'logbuch' ) === $z2[0]['b'] && 'An Tagen mit Atemübung ist deine Stimmung höher' === $z2[0]['t'] && false !== strpos( $z2[0]['s'], '4,5 gegen 3' ), 'Zusammenhang Atmen und Stimmung (4,5 gegen 3) fehlt: ' . json_encode( $z2, JSON_UNESCAPED_UNICODE ) );
 p( false !== strpos( mxfn_zus_html( 2, 'relax' ), 'Mit anderen Bereichen' ) && false !== strpos( mxfn_zus_html( 2, 'logbuch' ), 'Stimmung höher' ) && '' === mxfn_zus_html( 2, 'matrix' ), 'Zusammenhang erscheint in beiden Bereichen, sonst nirgends' );
 if ( ! L() ) {
 	// Aktive Tage je Bereich
@@ -166,7 +201,7 @@ if ( ! L() ) {
 	// Meine Bereiche: acht Kacheln, jede mit ihrer Zahl außen; nichts unter „Noch nicht begonnen“
 	p( 8 === substr_count( $seite, '<span class="kz">' ) && false === strpos( $seite, 'Noch nicht begonnen' ), 'acht Bereichs-Kacheln mit Kennzahl, nichts unter „Noch nicht begonnen“' );
 	$kn = mxfn_kenn( $uid );
-	p( '20 %' === $kn['nacht'][0] && 'up' === $kn['nacht'][2] && '24 s' === $kn['relax'][0] && '4,1' === $kn['logbuch'][0] && '9 / 30' === $kn['essen'][0] && '7' === $kn['selbst'][0] && '7' === $kn['matrix'][0] && '8 / 30' === $kn['zaehler'][0] && '2 / 30' === $kn['ruhepol'][0], 'Kennzahlen der Bereiche falsch: ' . json_encode( $kn, JSON_UNESCAPED_UNICODE ) );
+	p( '20 %' === $kn['nacht'][0] && 'up' === $kn['nacht'][2] && '4 / 30' === $kn['relax'][0] && 'Tage geübt' === $kn['relax'][1] && 'up' === $kn['relax'][2] && '4,1' === $kn['logbuch'][0] && '9 / 30' === $kn['essen'][0] && '7' === $kn['selbst'][0] && '7' === $kn['matrix'][0] && '8 / 30' === $kn['zaehler'][0] && '2 / 30' === $kn['ruhepol'][0], 'Kennzahlen der Bereiche falsch: ' . json_encode( $kn, JSON_UNESCAPED_UNICODE ) );
 	p( 1 === preg_match( '#data-k="nacht".*?<span class="kz">20 %<em class="up">▲</em></span><small>Erinnerungsquote</small>#s', $seite ), 'Kachel Nachtlabor zeigt 20 % Erinnerungsquote mit Pfeil nach oben' );
 	// Meine Woche: Serie, 7 Tage, Sätze zum Antippen
 	p( 1 === preg_match( '#<b>🔥 5</b><span>Tage in Folge · 5 von 7 aktiv</span>#u', $seite ), 'Meine Woche: Serie 5, 5 von 7 Tagen aktiv' );
@@ -217,17 +252,34 @@ if ( ! L() ) {
 	p( 4 === substr_count( $md, '<th>' ) - 1 && false !== strpos( $md, 'Realitäts&shy;bruch' ) && false !== strpos( $md, 'Bewusst&shy;seins&shy;bruch' ) && false !== strpos( $md, 'Traum&shy;zeichen' ) && false === strpos( $md, 'Reality Switch im Detail' ), 'Matrix, Letzte 7 Tage: vier Arten als ausgeschriebene Spalten' );
 	p( false !== strpos( $mu, 'Nach Art (insgesamt)' ) && false !== strpos( $mz, 'Wann es dir auffällt (insgesamt)' ) && false !== strpos( $mz, 'Worum es am häufigsten ging (insgesamt)' ) && false === strpos( $m, '🌙 Traumzeichen' ), 'Matrix: Zeitraum in den Überschriften, ein Symbol für Traumzeichen' );
 	p( 7 === substr_count( $md, '<tr><td>' ), 'Matrix, Letzte 7 Tage: genau sieben Tageszeilen' );
-	// Nachtlabor: die Traumkurve steht offen im Überblick
-	$n = mxfn_karte( $uid, 'nacht' ); $nu = $teil( $n, 'u' ); $nd = $teil( $n, 'd' );
-	p( false !== strpos( $nu, 'Deine Erinnerungsquote liegt bei 20 %: an so vielen Tagen erinnerst du dich an einen Traum, öfter als in den 30 Tagen davor (3 %).' ) && '20 %' === $zahl( $nu, 'Erinnerungsquote (30 Tage)' ) && '6' === $zahl( $nu, 'Träume in 30 Tagen' ), 'Nachtlabor: Satz und Zahlen' );
-	p( false !== strpos( $nu, 'Deine Traumkurve' ) && false !== strpos( $nu, '<svg' ) && false === strpos( $nu, '<details' ) && false === strpos( $n, '#7c4dff' ), 'Nachtlabor: die Traumkurve steht offen im Überblick, ohne Lila' );
-	p( strpos( $nu, 'Deine Traumkurve' ) < strpos( $nu, 'Was bei dir wirkt' ) && 1 === preg_match( '#Was bei dir wirkt.*?Ich erinnere mich an meine Träume</span>.*?<b>5 / 6</b>.*?MILD</span>.*?<b>4 / 6</b>#s', $nu ) && false === strpos( $n, 'Nur einmal' ), 'Was wirkt: Intention 5 von 6 vor Technik 4 von 6, einmalige Versuche bleiben weg' );
-	p( false !== strpos( $teil( $n, 'z' ), 'Spät gegessen' ) && false === strpos( $teil( $n, 'z' ), '<details' ), 'Nachtlabor, Zusammenhänge: was die Erinnerung beeinflusst, offen' );
-	p( 28 === substr_count( explode( '</div>', explode( 'mxfn-28">', $nd )[1] )[0], '<i' ) && false !== strpos( $nd, 'Träume pro Monat' ) && false !== strpos( $nd, 'Klarträume und Astralreisen pro Monat' ) && false === strpos( $nd, 'Fast klar (präluzid)' ) && false !== strpos( $nd, 'Auswertung nach Zeitraum' ), 'Nachtlabor, Alles im Detail: 28 Nächte, Monate, Auswertung nach Zeitraum, kein doppeltes Insgesamt' );
-	p( 1 === substr_count( $n, '20 %' ) - substr_count( $n, 'bei 20 %' ), 'Nachtlabor: die Quote steht nur einmal als Zahl' );
-	// Relax & Atmen
-	$r = mxfn_karte( $uid, 'relax' ); p( '24 s' === $zahl( $r, 'BOLT heute · Start 14 s' ) && false !== strpos( $r, 'ein Plus von 10 Sekunden' ) && false !== strpos( $r, 'Dein BOLT-Wert liegt bei 24 Sekunden' ), 'BOLT: Start 14 s gegen heute 24 s fehlt' );
-	p( false !== strpos( $teil( $r, 'd' ), 'Atem-Minuten pro Woche' ) && false !== strpos( $teil( $r, 'd' ), 'Meditations-Minuten pro Woche' ) && false === strpos( $r, 'Reality Check' ) && '50 Min.' === $zahl( $r, 'Atmen in 30 Tagen' ), 'Relax & Atmen: nur BOLT, Atmen und Meditation, 50 Minuten in 30 Tagen' );
+	// Nachtlabor (1.500.0): oben der Fokus mit Stufe, dann die Traumkurve der letzten 30 Tage und was wirkt
+	$n = mxfn_karte( $uid, 'nacht' ); $nu = $teil( $n, 'u' ); $nd = $teil( $n, 'd' ); $nz = $teil( $n, 'z' );
+	p( false !== strpos( $nu, 'Deine Erinnerungsquote liegt bei 20 %: an so vielen Tagen erinnerst du dich an einen Traum, öfter als in den 30 Tagen davor (3 %).' ) && '7' === $zahl( $nu, 'Träume in 30 Tagen' ) && '1' === $zahl( $nu, 'Klarträume in 30 Tagen' ) && '4' === $zahl( $nu, 'Eingetragene Träume in Folge · beste Serie 4' ), 'Nachtlabor: Satz und Zahlen (Träume, Zahl zum Fokus, Träume in Folge)' );
+	p( false === strpos( $n, 'Erinnerungsquote (30 Tage)' ) && 1 === substr_count( $n, '20 %' ), 'Nachtlabor: die Quote steht in der Karte nur noch im Satz' );
+	p( false !== strpos( $nu, 'Dein Fokus: ✨ Klartraum' ) && false !== strpos( $nu, 'Stufe 3 von 16' ) && false !== strpos( $nu, 'Als Nächstes: <b>Stufe 4</b> · an 7 Tagen geübt (3 von 7)' ) && 1 === preg_match( '#Erinnern</small><b>5 / 8</b>.*?Hypnagog</small><b>1 / 8</b>.*?Astral</small><b>0 / 13</b>#s', $nu ), 'Nachtlabor: Fokus mit Stufe, nächstem Schritt und den anderen drei Wegen' );
+	p( strpos( $nu, 'Dein Fokus' ) < strpos( $nu, 'Deine Traumkurve · 30 Tage' ) && strpos( $nu, 'Deine Traumkurve' ) < strpos( $nu, 'Was bei dir wirkt' ), 'Nachtlabor: Reihenfolge Fokus, Traumkurve, Was wirkt' );
+	$tk = explode( '<p class="mxfn-tkl">', explode( '<div class="mxfn-tk">', $nu )[1] ?? '' )[0];
+	p( 30 === substr_count( $tk, '<i' ) && 6 === substr_count( $tk, '<u class="e">' ) && 1 === substr_count( $tk, '<u class="k">' ) && 1 === substr_count( $tk, '<u class="y">' ) && 2 === substr_count( $tk, '<i class="n"' ) && false === strpos( $n, '<svg' ) && false === strpos( $n, '#7c4dff' ), 'Traumkurve: 30 Tage, ein Kästchen je Traum (6 Träume, 1 Klartraum, 1 hypnagog), 2 Tage nichts erinnert, ohne Lila: ' . substr_count( $tk, '<u class="e">' ) );
+	p( false !== strpos( $nu, 'Klartraum oder Astralreise</span>' ) && false !== strpos( $nu, 'hypnagog</span>' ) && false === strpos( $nu, 'Traum mittags' ), 'Traumkurve: die Legende nennt nur, was vorkommt' );
+	p( 1 === preg_match( '#Was bei dir wirkt.*?Ich erinnere mich an meine Träume</span>.*?<b>5 / 6</b>.*?MILD</span>.*?<b>4 / 6</b>#s', $nu ) && false === strpos( $n, 'Nur viermal' ) && false === strpos( $n, 'Nur zweimal' ), 'Was wirkt: Intention 5 von 6 vor Technik 4 von 6, erst ab 5 Nächten' );
+	p( false !== strpos( $nz, 'Spät gegessen</b><small>Traum erinnert in 4 von 8 Nächten, sonst in 12 von 12' ) && false !== strpos( $nz, 'Danach erinnerst du dich seltener' ) && false === strpos( $nz, 'Kommt nur dreimal vor' ) && false === strpos( $nz, 'Einschlaf-Ritual' ) && false === strpos( $nz, '<details' ), 'Nachtlabor, Zusammenhänge: Faktoren erst ab 8 Nächten mit und 8 ohne' );
+	p( false === strpos( $n, 'mxfn-28' ) && false === strpos( $n, 'Auswertung nach Zeitraum' ) && false === strpos( $n, 'Letzte 28 Nächte' ) && false === strpos( $n, 'data-nap' ), 'Nachtlabor: 28 Nächte und der Umschalter Woche/Monat/Jahr sind raus' );
+	p( 1 === preg_match( '#Was du erlebt hast · 30 Tage.*?Träume</span>.*?<b>7</b>.*?Klarträume</span>.*?<b>1</b>.*?Zeichen im Traum erkannt</span>.*?<b>1</b>.*?Hypnagoge Erlebnisse</span>.*?<b>1</b>.*?Astral-Übungen</span>.*?<b>1</b>#s', $nd ) && false === strpos( $nd, 'Präluzide' ), 'Nachtlabor, Detail: was du erlebt hast, ohne Nullen' );
+	p( false !== strpos( $nd, 'Im Schnitt <b>3,9 von 5</b>' ) && 1 === preg_match( '#Nacht und Mittagsschlaf.*?Nacht</td><td>8</td><td>1</td>.*?Mittagsschlaf</td><td>1</td><td>1</td>#s', $nd ), 'Nachtlabor, Detail: Klarheit und Nacht gegen Mittagsschlaf' );
+	p( 1 === preg_match( '#Was in deinen Träumen wiederkehrt.*?Zeichen:</b> Wasser <small>12×</small> · Fliegen <small>7×</small> · Zug <small>4×</small>#s', $nd ) && false === strpos( $nd, 'Hund' ) && false === strpos( $nd, 'Personen' ), 'Nachtlabor, Detail: Traumatlas in Kurzform, je Gruppe höchstens drei' );
+	p( false !== strpos( $nd, 'Nächte mit Traum pro Monat' ) && false !== strpos( $nd, 'Klarträume und Astralreisen pro Monat' ) && 1 === preg_match( '#Deine Übungen · 30 Tage.*?An <b>4 von 30 Tagen</b> geübt, mehr als in den 30 Tagen davor \(1\).*?Hypnose und geführte Meditation</span>.*?<b>2</b>#s', $nd ), 'Nachtlabor, Detail: Monate und Übungen mit Hypnose' );
+	// Relax & Atmen (1.500.0): drei gleichwertige Teile, außen und oben die geübten Tage
+	$r = mxfn_karte( $uid, 'relax' ); $ru = $teil( $r, 'u' ); $rd = $teil( $r, 'd' );
+	p( false !== strpos( $ru, 'Du hast an 4 der letzten 30 Tage geübt, mehr als in den 30 Tagen davor (1): 50 Minuten Atmen und 50 Minuten Meditation.' ) && '4 / 30' === $zahl( $ru, 'Tage geübt' ) && '50 Min.' === $zahl( $ru, 'Atmen in 30 Tagen' ) && '50 Min.' === $zahl( $ru, 'Meditation in 30 Tagen' ), 'Relax & Atmen: Satz und Zahlen (Tage geübt, Atmen, Meditation)' );
+	p( 3 === substr_count( $ru, '<div class="mxfn-zk">' ) && strpos( $ru, '<h4>🌬 Atmen</h4>' ) < strpos( $ru, '<h4>🧘 Meditation</h4>' ) && strpos( $ru, '<h4>🧘 Meditation</h4>' ) < strpos( $ru, '<h4>🫁 BOLT: deine CO2-Toleranz</h4>' ), 'Relax & Atmen: drei Teile Atmen, Meditation, BOLT im Überblick' );
+	p( 1 === preg_match( '#Deine häufigsten Übungen · 30 Tage.*?Box-Atmung 4-4-4-4</span>.*?<b>2 ×</b>#s', $ru ) && 1 === preg_match( '#Deine geführten Meditationen · 30 Tage.*?Körperreise zur Tiefenentspannung</span>.*?<b>2 ×</b>#s', $ru ), 'Relax & Atmen: häufigste Übungen und geführte Meditationen' );
+	p( false !== strpos( $ru, 'Letzte Messung gestern: <b>24 Sekunden</b>, das ist ordentlich.' ) && false !== strpos( $ru, 'Im Schnitt der letzten 30 Tage: <b>20,3 s</b> <em class="up">▲</em>, in den 30 Tagen davor 15,5 s.' ) && false !== strpos( $ru, 'Deine erste Messung am 9.10.: 14 s.' ) && false === strpos( $r, 'BOLT heute' ) && false === strpos( $r, 'Seit dem Start' ), 'BOLT: letzte Messung mit Datum, Vergleich 30 Tage gegen die 30 davor' );
+	p( 1 === preg_match( '#Wofür du atmest · 30 Tage.*?Entspannen</span>.*?<b>25 Min\.</b>.*?CO2-Toleranz</span>.*?<b>25 Min\.</b>#s', $rd ) && 1 === preg_match( '#Wann am Tag du übst.*?Mittags</span>.*?<b>60 Min\.</b>#s', $rd ), 'Relax & Atmen, Detail: wofür und wann' );
+	p( false !== strpos( $rd, '3 Mal gut geschafft' ) && false !== strpos( $rd, 'Empfohlen als Nächstes: Stufen-Training 2: Aufbau' ) && 1 === preg_match( '#Deine Rekorde der Atempause.*?CO2-Treppe</span>.*?<b>31 s</b>#s', $rd ) && false !== strpos( $rd, '1 von 28 geplanten Übungen gemacht' ), 'Relax & Atmen, Detail: Stufen-Training, Rekorde, Wochenplan' );
+	p( false === strpos( $r, 'Reality Check' ) && false === strpos( $r, 'Hypnose' ), 'Relax & Atmen: keine anderen Zähler und keine Hypnose (die zählt zum Nachtlabor)' );
+	// BOLT und CO2-Training (Konto 6): 14 Messungen, 8 davon mit CO2-Training in den 7 Tagen davor
+	$z6 = array_values( array_filter( mxfn_zus( 6 ), function ( $x ) { return false !== strpos( $x['t'], 'CO2-Training' ); } ) );
+	p( 1 === count( $z6 ) && array( 'relax', 'relax' ) === $z6[0]['b'] && 'BOLT 25 gegen 18 Sekunden · 8 Messungen mit, 6 ohne' === $z6[0]['s'], 'Zusammenhang CO2-Training und BOLT fehlt: ' . json_encode( mxfn_zus( 6 ), JSON_UNESCAPED_UNICODE ) );
 	// Meine Zähler: eine Zeile je Zähler (30 Tage), ein Zähler im Detail per Auswahl
 	$zk = mxfn_karte( $uid, 'zaehler' ); $zu = $teil( $zk, 'u' ); if ( '' === $zu ) { $zu = $zk; }
 	p( false !== strpos( $zk, 'Du hast an 8 der letzten 30 Tage gezählt' ) && false !== strpos( $zk, 'Am treuesten bist du bei „Reality Check“.' ) && '8 / 30' === $zahl( $zk, 'Tage gezählt' ), 'Meine Zähler: ein Satz fürs Ganze, Tage gezählt wie auf der Kachel' );

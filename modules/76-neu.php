@@ -37,6 +37,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-19' => array(
+			array( 'neu', '<b>Mein Fortschritt, Nachtlabor und Relax & Atmen</b>: Im Nachtlabor siehst du deinen Fokus mit Stufe und deine Traumkurve der letzten 30 Tage. Bei Relax & Atmen stehen Atmen, Meditation und BOLT nebeneinander, mit deinen häufigsten Übungen und neuen Zusammenhängen.' ),
 			array( 'neu', '<b>Intention im Check-in</b>: Oben steht deine Intention von gestern mit der Frage „Hat sie gewirkt?“. Darunter trägst du nur noch die Intention für heute ein und zählst sie.' ),
 			array( 'neu', '<b>Alles zu deinen Zählern an einer Stelle</b>: Unter Konto &amp; Einstellungen gibt es die Kachel „Zähler“ mit vier Reitern. Du wählst für jeden Zähler, ob er in der Zähler-Karte, in Mein Tag und in der Daily-Karte im Logbuch steht, und stellst alle Tagesziele ein, jetzt auch für Intention, tragenden Satz, Aspektwechsel und Reality Switch. Unten in der Zähler-Karte führt ein Link direkt dorthin.' ),
 			array( 'neu', '<b>Meine Zähler im Fortschritt</b>: Eine Zeile je Zähler zeigt, an wie vielen der letzten 30 Tage du dein Tagesziel erreicht hast. Darunter wählst du einen Zähler und siehst die 30 Tage, wann am Tag du zählst, deine Wochentage und deinen besten Tag. Neue Zusammenhänge zeigen, was die Zähler mit Träumen, Stimmung und Aspekten zu tun haben.' ),
