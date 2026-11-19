@@ -32,6 +32,12 @@ const { chromium } = require('playwright'); const { execFileSync } = require('ch
         if ('z' !== r) f.push(n + ': Reiter Zusammenhänge zeigt nicht nur seinen Inhalt (' + r + ')');
         if (process.env.BILDER) await p.screenshot({ path: path.join(process.env.BILDER, konto + (breit ? '-desktop-' : '-handy-') + 'nacht-zus.png') });
         if (!breit) { await p.click('.mxfn-x'); await p.waitForTimeout(80); }
+        // Meine Zähler: die Auswahl zeigt genau einen Zähler im Detail
+        await p.click('.mxfn-k[data-k="zaehler"]'); await p.waitForTimeout(250); await p.selectOption('.mxfn-zsel', 'dankbarkeit'); await p.waitForTimeout(80);
+        const zs = await p.evaluate(() => [...document.querySelectorAll('.mxfn-shb .mxfn-zd')].filter(x => 'none' !== getComputedStyle(x).display).map(x => x.getAttribute('data-z')).join(','));
+        if ('dankbarkeit' !== zs) f.push(n + ': die Zähler-Auswahl zeigt nicht genau den gewählten Zähler (' + zs + ')');
+        if (process.env.BILDER) await p.screenshot({ path: path.join(process.env.BILDER, konto + (breit ? '-desktop-' : '-handy-') + 'zaehler-wahl.png') });
+        if (!breit) { await p.click('.mxfn-x'); await p.waitForTimeout(80); }
         // Ein Satz in Meine Woche öffnet seine Karte
         const ziel = await p.getAttribute('.mxfn-auf button[data-geh]', 'data-geh'); await p.click('.mxfn-auf button[data-geh]'); await p.waitForTimeout(200); if ((await offen()) !== ziel) f.push(n + ': ein Satz in Meine Woche öffnet seine Karte nicht');
         if (!breit) { await p.click('.mxfn-x'); await p.waitForTimeout(80); }

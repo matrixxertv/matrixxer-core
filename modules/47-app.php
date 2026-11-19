@@ -638,9 +638,9 @@ function mxa_start_neu( $uid ) {
 		$tt = function_exists( 'mxz_c' ) && mxz_c( $c['z'] ) ? mxz_c( $c['z'] )['titel'] : $c['titel'];
 		$cz = function_exists( 'mxz_c' ) ? mxz_c( $c['z'] ) : null; $cu = $cz ? mxz_url( $cz ) : '';
 		$rest = max( 0, (int) round( ( strtotime( $c['ende'] . ' 23:59:59 UTC' ) - strtotime( current_time( 'Y-m-d H:i:s' ) . ' UTC' ) ) / DAY_IN_SECONDS ) );
-		$ein = '' !== trim( (string) $c['einheit'] ) ? $c['einheit'] : ''; $mg = (int) $st['mitglieder'];
+		$ein = '' !== trim( (string) $c['einheit'] ) ? $c['einheit'] : '';
 		$tx1 = (int) $st['summe'] . ' von ' . (int) $c['ziel'] . ( '' !== $ein ? ' ' . $ein : '' ) . ' gemeinsam';
-		$tx2 = '&#128101; ' . $mg . ' ' . ( 1 === $mg ? 'macht' : 'machen' ) . ' mit &middot; Dein Beitrag: ' . (int) $st['mein'];
+		$tx2 = 'Dein Beitrag: ' . (int) $st['mein']; // ohne Zahl der Mitglieder (Entscheidung 19.11.2026)
 		$tx0 = 'Wochen&shy;challenge &middot; noch ' . $rest . ' von 7 ' . ( 1 === $rest ? 'Tag' : 'Tagen' );
 		$chh = '<a class="mxn-ch3"' . ( '' !== $cu ? ' href="' . esc_url( $cu ) . '"' : '' ) . '><small>' . $tx0 . '</small><div class="rg" style="--p:' . (int) min( 100, $st['pct'] ) . '"><span>' . (int) $st['pct'] . '%</span></div><b>' . esc_html( $tt ) . '</b><em>' . esc_html( $tx1 ) . '</em><span class="mxn-cx">' . $tx2 . '</span></a>';
 		$chd = array( 'u' => $cu, 'p' => (int) min( 100, $st['pct'] ), 't0' => $tx0, 'tt' => $tt, 't1' => $tx1, 't2' => $tx2 );
