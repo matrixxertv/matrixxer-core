@@ -108,6 +108,18 @@ function mxmr_intention_zuletzt( $uid ) {
 	foreach ( (array) $r as $x ) { $t = trim( (string) $x->text ); if ( '' === $t || isset( $da[ $t ] ) ) { continue; } $da[ $t ] = 1; $o[] = array( (string) $x->art, $t ); if ( count( $o ) >= 3 ) { break; } }
 	return $o;
 }
+// Intention von gestern Abend und die Antwort auf „Hat sie gewirkt?“ (user_meta mxnn_w, dieselbe Angabe wie im Nachtlabor): array( 'text', 'wirk' => 0|1|2|null ) oder null
+function mxmr_gestern( $uid ) {
+	if ( ! function_exists( 'mxtr_nacht_vorsatz' ) ) { return null; }
+	$tag = mxmr_tag(); $v = mxtr_nacht_vorsatz( $uid, $tag ); if ( ! $v || '' === trim( (string) $v->text ) ) { return null; }
+	$w = get_user_meta( $uid, 'mxnn_w', true ); $w = is_array( $w ) ? $w : array();
+	return array( 'text' => trim( (string) $v->text ), 'wirk' => isset( $w[ $tag ] ) ? (int) $w[ $tag ] : null );
+}
+function mxmr_wirk_setzen( $uid, $v ) {
+	$tag = mxmr_tag(); $w = get_user_meta( $uid, 'mxnn_w', true ); $w = is_array( $w ) ? $w : array(); $v = (int) $v;
+	if ( $v >= 0 && $v <= 2 ) { $w[ $tag ] = $v; } else { unset( $w[ $tag ] ); }
+	krsort( $w ); update_user_meta( $uid, 'mxnn_w', array_slice( $w, 0, 400, true ) ); return '';
+}
 // Stand von heute: was ist schon da (auch wenn es an anderer Stelle eingetragen wurde)
 function mxmr_stand( $uid ) {
 	$tag = mxmr_tag(); $m = mxmr_meta( $uid )[ $tag ] ?? array(); $m = is_array( $m ) ? $m : array();
@@ -132,6 +144,7 @@ function mxmr_stand( $uid ) {
 	$o['ok'] = array( 'traum' => $o['traum']['da'], 'schlaf' => '' !== $o['schlaf']['dauer'] || $o['schlaf']['erholt'] > 0, 'stimmung' => $o['stimmung']['st'] > 0 || $o['stimmung']['en'] > 0,
 		'aspekt' => '' !== $o['aspekt']['w'], 'intention' => '' !== $o['intention']['text'] );
 	$o['n'] = count( array_filter( $o['ok'] ) ); $o['iw'] = mxmr_iw_heute( $uid );
+	$o['vi'] = mxmr_gestern( $uid ); // Intention von gestern mit der Antwort auf „Hat sie gewirkt?“ (dieselbe Angabe wie im Nachtlabor)
 	return $o;
 }
 // Intention wiederholen: Zählstand je Tag, Ziel 10
@@ -256,8 +269,8 @@ function mxmr_save_aspekt( $uid ) {
 function mxmr_save_intention( $uid ) {
 	if ( ! function_exists( 'mxtr_vtypen' ) || ! function_exists( 'mxtr_t' ) || ! function_exists( 'mxtr_vorsatz_abend' ) ) { return 'Die Intention lässt sich gerade nicht eintragen.'; }
 	global $wpdb; $tag = mxtr_vorsatz_abend(); $t = mxtr_t( 'vorsatz' );
-	$art = sanitize_key( wp_unslash( $_POST['vart'] ?? '' ) ); if ( ! isset( mxtr_vtypen()[ $art ] ) ) { return 'Bitte tippe an, wofür die Intention ist.'; }
-	$text = trim( sanitize_text_field( wp_unslash( $_POST['vtext'] ?? '' ) ) ); $text = function_exists( 'mxtr_len' ) ? mxtr_len( $text, 400 ) : mb_substr( $text, 0, 400 ); if ( '' === $text ) { return 'Bitte tippe einen Satz an oder schreib deinen eigenen.'; }
+	$art = sanitize_key( wp_unslash( $_POST['vart'] ?? '' ) ); if ( ! isset( mxtr_vtypen()[ $art ] ) ) { return 'Bitte wähle aus, wofür die Intention ist.'; }
+	$text = trim( sanitize_text_field( wp_unslash( $_POST['vtext'] ?? '' ) ) ); $text = function_exists( 'mxtr_len' ) ? mxtr_len( $text, 400 ) : mb_substr( $text, 0, 400 ); if ( '' === $text ) { return 'Bitte schreib deine Intention in das Feld.'; }
 	$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE user_id=%d AND tag=%s", $uid, $tag ) );
 	if ( $id ) { $wpdb->update( $t, array( 'art' => $art, 'text' => $text ), array( 'id' => $id ) ); }
 	else { $wpdb->insert( $t, array( 'user_id' => $uid, 'tag' => $tag, 'art' => $art, 'text' => $text, 'datum' => current_time( 'mysql' ) ) ); }
@@ -276,6 +289,7 @@ add_action( 'wp_ajax_mxmr', function () {
 	elseif ( 'stimmung' === $s ) { $f = mxmr_save_stimmung( $uid, $tag ); }
 	elseif ( 'aspekt' === $s ) { $f = mxmr_save_aspekt( $uid ); }
 	elseif ( 'intention' === $s ) { $f = mxmr_save_intention( $uid ); }
+	elseif ( 'wirk' === $s ) { $f = mxmr_wirk_setzen( $uid, (int) ( $_POST['v'] ?? -1 ) ); }
 	elseif ( 'iw' === $s ) { $f = '' === mxmr_intention( $uid )['text'] ? 'Setz zuerst deine Intention für heute.' : ''; if ( '' === $f ) { mxmr_iw_plus( $uid ); } }
 	else { wp_send_json_error(); }
 	if ( '' !== (string) $f ) { wp_send_json_error( (string) $f ); }
@@ -337,7 +351,10 @@ html.mxmr-lock,html.mxmr-lock body{overflow:hidden!important}
 .mxmr-sh .mxmr-chip{min-height:42px;padding:0 14px;border-radius:999px;border:2px solid var(--li);background:var(--ka);color:var(--fg);font-size:14.5px;font-weight:700;cursor:pointer}
 .mxmr-sh .mxmr-chip.on,.mxmr-sh .mxmr-opt.on{background:#7c4dff;border-color:#7c4dff;color:#fff}.mxmr-sh .mxmr-mehr{border-style:dashed;color:var(--mu)}
 .mxmr-sh .mxmr-gh{display:block;width:100%;min-height:50px;margin:16px 0 0;padding:0 14px;border-radius:999px;border:2px solid var(--li);background:transparent;color:var(--fg);font-size:16px;font-weight:800;cursor:pointer}
-.mxmr-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxmr-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mxmr-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}
+.mxmr-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxmr-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mxmr-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mxmr-gv{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--li)}.mxmr-gv[hidden]{display:none}.mxmr-gy{margin:0 0 4px;font-size:13.5px;font-weight:800;color:var(--mu)}.mxmr-gs,.mxmr-is{margin:0;font-size:17px;font-weight:700;line-height:1.35;color:var(--fg);overflow-wrap:anywhere}.mxmr-gv .mxmr-lb{margin:10px 0 8px}
+.mxmr-sh .mxmr-g1,.mxmr-sh .mxmr-g1:hover,.mxmr-sh .mxmr-g1:focus{display:flex;width:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--mu);font:inherit;font-size:14px;font-weight:600;line-height:1.4;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer}.mxmr-g1 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mxmr-g1 b{flex:0 0 auto;white-space:pre;color:var(--fg)}
+.mxmr-sh .mxmr-ae,.mxmr-sh .mxmr-ae:hover,.mxmr-sh .mxmr-ae:focus{display:inline-block;min-height:0;margin:6px 0 0;padding:4px 0;border:0;background:none;box-shadow:none;color:var(--ak);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-transform:none;letter-spacing:0;cursor:pointer}.mxmr-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}
 .mxmr-sh .mxmr-opt{overflow-wrap:normal;word-break:normal;hyphens:manual}.mxmr-opt{min-height:50px;padding:6px 6px;border-radius:14px;border:2px solid var(--li);background:var(--ka);color:var(--fg);font-size:clamp(13px,3.7vw,15px);font-weight:700;cursor:pointer}
 .mxmr-f5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-items:center}
 .mxmr-sh .mxmr-fc{width:100%;max-width:62px;aspect-ratio:1/1;padding:0;border-radius:50%;border:2px solid var(--li);background:var(--ka);color:#4b2fd0;font-size:26px;font-weight:800;line-height:1;cursor:pointer}
@@ -465,21 +482,23 @@ function mxmr_js() {
   ok.onclick=function(){var x=inp.value.trim();if(!x){inp.focus();return}ok.disabled=true;setz(x,function(er){ok.disabled=false;if(!er)inp.value=""})};
   ez.appendChild(inp);ez.appendChild(ok);al.appendChild(ez);bd.appendChild(al);zeigw();return null};
 
- BAU.intention=function(bd){var s=S.intention||{},art=s.art||"",art0=art,alt=s.text||"",g=el("div","mxmr-g2"),vs=el("div","mxmr-vs"),inp=el("textarea","mxmr-ta mxmr-ta2");
-  inp.rows=2;inp.maxLength=400;inp.placeholder="In eigenen Worten …";inp.value=alt;
-  var chips=function(){alle(g,"button",function(x){x.classList.toggle("on",x.getAttribute("data-k")===art)})};
-  var vor=function(){vs.innerHTML="";var l=[],da2={};
-   (C.zuletzt||[]).forEach(function(z){if((!art||z[0]===art)&&!da2[z[1]]){da2[z[1]]=1;l.push({t:z[1],a:z[0]})}});
-   ((C.saetze||{})[art]||[]).forEach(function(x){if(!da2[x]){da2[x]=1;l.push({t:x,a:""})}});
-   var meh=null;l.slice(0,5).forEach(function(o,n){var b=btn("mxmr-vz"+(o.t===inp.value.trim()?" on":""),o.t);b.onclick=function(){inp.value=o.t;if(o.a&&o.a!==art){art=o.a;chips();vor();return}alle(vs,"button",function(y){y.classList.toggle("on",y===b)})};if(n>1&&o.t!==inp.value.trim())b.hidden=true;vs.appendChild(b)});
-   if(l.length>2){meh=btn("mxmr-vz mxmr-mehr","Mehr Vorschläge ▾");meh.onclick=function(){alle(vs,"button",function(y){y.hidden=false});meh.hidden=true};vs.appendChild(meh)}
-   vs.hidden=!l.length};
-  bd.appendChild(el("h2","mxmr-q","Deine Intention für heute"));bd.appendChild(el("p","mxmr-sub","Sie gilt für den Tag und die Nacht."));bd.appendChild(el("p","mxmr-lb","Wofür?"));
-  (C.vt||[]).forEach(function(a){var b=btn("mxmr-opt",a[1]);b.setAttribute("data-k",a[0]);b.onclick=function(){art=a[0];chips();vor()};g.appendChild(b)});
-  bd.appendChild(g);bd.appendChild(el("p","mxmr-lb","Dein Satz"));bd.appendChild(vs);bd.appendChild(inp);chips();vor();
-  return {flush:function(cb){var tx=inp.value.trim();if((!tx&&!art)||(tx===alt&&art===art0)){cb("");return}
-   if(!tx){toast("Bitte tippe einen Satz an oder schreib deinen eigenen.",1);cb("x");return}if(!art){toast("Bitte tippe an, wofür die Intention ist.",1);cb("x");return}
-   sav({s:"intention",vart:art,vtext:tx},function(er){if(!er){alt=tx;art0=art}cb(er)})}}};
+ BAU.intention=function(bd){var s=S.intention||{},art=s.art||"",alt=s.text||"",edit=!alt,inp=null,sel=null,gv=el("div","mxmr-gv"),hz=el("div","");
+  var WL=["nicht gewirkt","ein wenig gewirkt","gewirkt"],offen=false;
+  // Intention von gestern: erst die Frage, nach der Antwort nur noch eine Zeile (antippen ändert die Antwort)
+  var gestern=function(){var v=S.vi;gv.innerHTML="";gv.hidden=!v;if(!v)return;
+   if(v.wirk!=null&&!offen){var z=btn("mxmr-g1","");z.appendChild(el("span","","Gestern: „"+v.text+"“"));z.appendChild(el("b",""," · "+WL[v.wirk]));z.title="Antippen, um die Antwort zu ändern";z.onclick=function(){offen=true;gestern()};gv.appendChild(z);return}
+   gv.appendChild(el("p","mxmr-gy","Deine Intention von gestern"));gv.appendChild(el("p","mxmr-gs","„"+v.text+"“"));gv.appendChild(el("p","mxmr-lb","Hat sie gewirkt?"));var g=el("div","mxmr-g3");
+   [[2,"Ja"],[1,"Ein wenig"],[0,"Nein"]].forEach(function(a){var o=btn("mxmr-opt"+(v.wirk===a[0]?" on":""),a[1]);o.onclick=function(){alle(g,"button",function(y){y.disabled=true});post({s:"wirk",v:a[0]},function(f){if(f){toast(f,1);alle(g,"button",function(y){y.disabled=false});return}offen=false;gestern()})};g.appendChild(o)});gv.appendChild(g)};
+  // Intention für heute: gesetzt steht nur der Satz da, sonst Auswahl „Wofür?“ und ein leeres Feld
+  var heute=function(){hz.innerHTML="";inp=null;sel=null;
+   if(!edit){hz.appendChild(el("p","mxmr-is","„"+alt+"“"));var ae=btn("mxmr-ae","Ändern");ae.onclick=function(){edit=true;heute();if(inp)inp.focus()};hz.appendChild(ae);return}
+   sel=el("select","mxmr-sel");var o0=document.createElement("option");o0.value="";o0.textContent="Wofür? Bitte wählen …";sel.appendChild(o0);
+   (C.vt||[]).forEach(function(a){var o=document.createElement("option");o.value=a[0];o.textContent=a[1];sel.appendChild(o)});sel.value=alt?art:"";sel.setAttribute("aria-label","Wofür ist die Intention?");
+   inp=el("textarea","mxmr-ta mxmr-ta2");inp.rows=2;inp.maxLength=400;inp.placeholder="Deine Intention in eigenen Worten …";inp.value=alt;hz.appendChild(sel);hz.appendChild(inp)};
+  bd.appendChild(gv);bd.appendChild(el("h2","mxmr-q","Deine Intention für heute"));bd.appendChild(hz);gestern();heute();
+  return {flush:function(cb){if(!edit||!inp){cb("");return}var tx=inp.value.trim(),a=sel.value;if((!tx&&!a)||(tx===alt&&a===art)){if(alt){edit=false;heute()}cb("");return}
+   if(!tx){toast("Bitte schreib deine Intention in das Feld.",1);cb("x");return}if(!a){toast("Bitte wähle aus, wofür die Intention ist.",1);cb("x");return}
+   sav({s:"intention",vart:a,vtext:tx},function(er){if(!er){alt=tx;art=a;edit=false;heute();iwTxt()}cb(er)})}}};
 
  var wert=function(k){var s=S[k]||{},o=[];
   if(k==="traum"){if(s.text)return s.text;if(s.n)return s.n===1?"1 Traum eingetragen":s.n+" Träume eingetragen";return s.nichts?"Nichts erinnert":"noch offen"}
@@ -505,7 +524,7 @@ function mxmr_js() {
   SH.querySelector(".mxmr-w").onclick=function(){var w=this;if(w.disabled)return;if(ix>=ST.length){zu();return}w.disabled=true;leer(function(er){w.disabled=false;if(!er)zeig(ix+1)})};
   SH.addEventListener("click",function(e){if(e.target===SH)leer(function(){zu()})});
   zeig(i==null?erst():i)};
- var iwKn=null,iwTxt=function(){if(!iwKn)return;var n=+S.iw||0,z=+C.iwz||10;iwKn.textContent=(n>=z?"✓ ":"+1 · ")+"Intention wiederholen · "+Math.min(n,z)+" von "+z;iwKn.disabled=n>=z};
+ var iwKn=null,iwTxt=function(){if(!iwKn)return;var n=+S.iw||0,z=+C.iwz||10;iwKn.textContent=(n>=z?"✓ ":"+1 · ")+"Intention wiederholen · "+Math.min(n,z)+" von "+z;iwKn.disabled=n>=z;iwKn.hidden=!((S.intention||{}).text)};
  var iwStand=function(){var R=document.getElementById("mxdd"),n=+S.iw||0,z=+C.iwz||10;if(!R||typeof CustomEvent!=="function")return;
   try{R.dispatchEvent(new CustomEvent("mxdd:stand",{detail:{id:"nl_iw",sub:"+1 · "+n+" von "+z,ok:n>=z}}))}catch(e){}};
  var iw=function(){if(document.querySelector(".mxdd-jm")||SH)return;var z=+C.iwz||10,tx=(S.intention||{}).text||"",m=el("div","mxdd-jm"),b=el("div","mxdd-jb"),k=el("div","mxdd-bh"),kt=el("div",""),bd=el("div","mxdd-bd"),er=el("p","mxdd-je","");
@@ -526,7 +545,7 @@ function mxmr_js() {
   // ganz erledigt erst, wenn sie gesetzt und oft genug wiederholt ist; nur gesetzt = halb erledigt
   var iwVoll=function(){return (+S.iw||0)>=(+C.iwz||10)};ri.ok=function(){return da("intention")&&iwVoll()};ri.halb=function(){return da("intention")&&!iwVoll()};var iwW0=ri.wert;ri.wert=function(){var t=iwW0();return da("intention")?Math.min(+S.iw||0,+C.iwz||10)+" von "+(+C.iwz||10)+" wiederholt"+(t?" · "+t:""):t};
   // Intention wiederholen steht direkt in der Zeile (die Kachel darunter entfällt)
-  var bau0=ri.bau;ri.bau=function(bd){var r=bau0(bd);if((S.intention||{}).text){iwKn=el("button","");iwKn.type="button";iwKn.style.cssText="display:block;width:100%;min-height:46px;margin:12px 0 0;padding:0 14px;border-radius:999px;border:2px solid #7c4dff;background:#fff;color:#4b2fd0;font:800 15px/1.2 inherit;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0";iwTxt();iwKn.onclick=function(){var kn=iwKn;kn.disabled=true;post({s:"iw"},function(f){kn.disabled=false;if(f)return;iwTxt();iwStand();try{if(inl)inl()}catch(ix){}try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:"int",n:+S.iw||0}}))}catch(zx){}})};bd.appendChild(iwKn)}return r};
+  var bau0=ri.bau;ri.bau=function(bd){var r=bau0(bd);{iwKn=el("button","");iwKn.type="button";iwKn.style.cssText="display:block;width:100%;min-height:46px;margin:12px 0 0;padding:0 14px;border-radius:999px;border:2px solid #7c4dff;background:#fff;color:#4b2fd0;font:800 15px/1.2 inherit;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0";iwTxt();iwKn.onclick=function(){var kn=iwKn;kn.disabled=true;post({s:"iw"},function(f){kn.disabled=false;if(f)return;iwTxt();iwStand();try{if(inl)inl()}catch(ix){}try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:"int",n:+S.iw||0}}))}catch(zx){}})};bd.appendChild(iwKn)}return r};
   var ZL=C.zl||{traum:1,aspekt:1,intention:1},rs=[];if(ZL.traum)rs.push(mk("traum"));rs.push(mk("schlaf"));if(ZL.aspekt)rs.push(mk("aspekt"));if(ZL.intention)rs.push(ri);L=window.mxci.liste(host,rs);inl=function(){if(window.mxci.eNeu)window.mxci.eNeu()};inl();
   if(/[?&]mr=1(&|$)/.test(location.search))L.next()}}
  document.addEventListener("mx:zahl",function(e){var d=e.detail||{},n=+d.n;if(d.k!=="int"||isNaN(n)||(+S.iw||0)===n)return;S.iw=n;iwStand();iwTxt();try{if(inl)inl()}catch(ix){}});

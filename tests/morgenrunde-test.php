@@ -65,5 +65,10 @@ pruefe( 0 === mxmr_iw_heute( 1 ) && 1 === mxmr_iw_plus( 1 ) && 2 === mxmr_iw_plu
 // 5) Kein Skript-Text darf wie eine PHP-Funktion in Spalte 0 aussehen (sonst überspringt das Plugin das Modul)
 preg_match_all( '/^function\s+(\w+)\s*\(/m', file_get_contents( dirname( __DIR__ ) . '/modules/105-morgenrunde.php' ), $m );
 foreach ( $m[1] as $n ) { pruefe( 0 === strpos( $n, 'mxmr_' ), "Funktion in Spalte 0 ohne mxmr_: $n" ); }
+// Intention (1.499.0): Intention von gestern mit „Hat sie gewirkt?“, „Wofür?“ als Auswahlfeld, keine Vorschläge mehr
+$q = file_get_contents( dirname( __DIR__ ) . '/modules/105-morgenrunde.php' );
+pruefe( function_exists( 'mxmr_gestern' ) && function_exists( 'mxmr_wirk_setzen' ), 'Funktionen für die Intention von gestern fehlen' );
+pruefe( false !== strpos( $q, "'wirk' === " . '$' . 's' ) && false !== strpos( $q, 'Hat sie gewirkt?' ), 'die Frage „Hat sie gewirkt?“ fehlt in der Intention' );
+pruefe( false === strpos( $q, 'Mehr Vorschläge' ) && false !== strpos( $q, 'Wofür? Bitte wählen' ), 'Vorschläge sind raus, „Wofür?“ ist ein Auswahlfeld' );
 
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Morgen-Runde, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
