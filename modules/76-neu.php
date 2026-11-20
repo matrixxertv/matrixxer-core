@@ -38,6 +38,8 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-20' => array(
+			array( 'neu', '<b>Mein tragender Satz im Logbuch</b>: Eine neue Kachel im Logbuch zeigt deinen tragenden Satz. Du kannst ihn dort festlegen, ändern, aus deinen Glaubenssätzen übernehmen und wählen, wie lange er bleibt.' ),
+			array( 'neu', '<b>Zähler direkt in Mein Tag einstellen</b>: Unten in Mein Tag öffnet „Zähler einstellen“ eine Karte. Dort wählst du, welche Zähler du siehst, und stellst deine Tagesziele ein.' ),
 			array( 'neu', '<b>Medialität</b>: Ein neuer Planet im BaseCamp. Zehn Lernbereiche mit über 100 Übungen: Drittes Auge, Empfangszustand, Hellsehen, Hellhören, Hellfühlen, Aura, Telepathie, geistige Welt, Fernwahrnehmung und Telekinese. Die App zieht verdeckt Karten und Zielbilder und zeigt deine Treffer neben dem Zufallswert.' ),
 		),
 		'2026-11-19' => array(

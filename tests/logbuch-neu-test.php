@@ -83,5 +83,17 @@ $alleW = array(); foreach ( mxln_gf_def() as $g ) { foreach ( $g[2] as $w ) { $a
 $ohne = array(); foreach ( $alleW as $w ) { if ( '' === mxln_zy_hg_aspekt( $w ) ) { $ohne[] = $w; } } pruefe( count( $alleW ) > 50 && ! $ohne, 'Jede Emotion hat einen Oberaspekt: ' . implode( ', ', $ohne ) );
 $zg = mxln_gf_gruppen( $alleW ); pruefe( 7 === count( $zg ) && 'Unruhig und angespannt' === $zg[4][1], 'Gefühle nach Gruppen für die Zyklus-Tabelle' );
 
+// Mein tragender Satz im Logbuch (seit 1.516.0): aktiver Satz, Dauer und Sätze zum Übernehmen ohne Doppelte
+if ( ! function_exists( 'mxen_wsatz' ) ) {
+	pruefe( null === mxln_satz( 1 ), 'ohne das Modul für tragende Sätze gibt es keine Satz-Kachel' );
+	function mxen_wsatz( $a = false ) { return $GLOBALS['WS'] ?? null; } function mxen_wsatz_setzen() { return true; } function mxen_wsatz_tage() { return 7; }
+	function mxen_wsatz_tage_wahl() { return array( 1 => '1 Tag', 3 => '3 Tage', 7 => '7 Tage', 14 => '14 Tage' ); } function mxen_zeilen( $k ) { return array( 'Ich bin genug.', 'ich BIN genug.', 'Ich vertraue.' ); }
+	$eig = ! function_exists( 'mxbo_liste' ); if ( $eig ) { function mxbo_liste( $k ) { return array( array( 'pol' => 'neg', 't' => 'Ich bin nichts wert', 'n' => 'Ich bin genug.' ), array( 'pol' => 'pos', 't' => 'Ich schaffe das', 'n' => '' ) ); } }
+	$sz = mxln_satz( 1 ); pruefe( is_array( $sz ) && '' === $sz['t'] && 7 === $sz['tg'] && array( 14, '14 Tage' ) === $sz['wahl'][3], 'ohne aktiven Satz: leer, Dauer 7 Tage, vier Möglichkeiten' );
+	$GLOBALS['WS'] = array( 't' => 'Ich schaffe das', 'rest' => 3 ); $sz = mxln_satz( 1 ); pruefe( 'Ich schaffe das' === $sz['t'] && 3 === $sz['rest'], 'aktiver Satz mit Resttagen' );
+	pruefe( in_array( 'Ich vertraue.', $sz['gs'], true ) && 1 === count( array_keys( array_map( 'mb_strtolower', $sz['gs'] ), 'ich bin genug.' ) ), 'Sätze zum Übernehmen ohne Doppelte: ' . json_encode( $sz['gs'], JSON_UNESCAPED_UNICODE ) );
+	if ( $eig ) { pruefe( array( 'Ich schaffe das', 'Ich bin genug.', 'Ich vertraue.' ) === $sz['gs'] && ! in_array( 'Ich bin nichts wert', $sz['gs'], true ), 'aus den Glaubenssätzen kommen nur neue und stärkende Sätze' ); }
+}
+
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Logbuch neu, $zahl Prüfungen)\n";
 exit( $fehler ? 1 : 0 );

@@ -159,6 +159,19 @@ function mxse_zk_zeile( $aktion, $k, $t, $an, $hinweis = '' ) {
 	return mxse_schalter( '<form method="post" class="mxm-r" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( $aktion ) . '"><input type="hidden" name="w" value="' . esc_attr( $k ) . '">' . wp_nonce_field( 'mxse_zk', '_wpnonce', true, false ) . ( $an ? '' : '<input type="hidden" name="an" value="1">' )
 		. '<div><b>' . esc_html( $t ) . '</b>' . ( '' !== $hinweis ? '<span class="mxk-small">' . esc_html( $hinweis ) . '</span>' : '' ) . '</div><button class="mxk-btn">' . ( $an ? 'Ist an' : 'Einschalten' ) . '</button></form>' );
 }
+// Zähler einstellen als Karte in „Mein Tag“ (seit 1.516.0): dieselbe Karte mit denselben vier Reitern wie in Konto & Einstellungen, ohne die Seite zu verlassen.
+// Das Skript dazu steht in modules/99-dein-tag.php (Schalter und Tagesziele speichern sofort, Reiter wechseln, Formulare ohne Neuladen).
+function mxse_zk_karte_html( $uid, $s = '' ) {
+	if ( ! $uid || ! function_exists( 'mxse_zaehler' ) ) { return ''; }
+	$rl = function_exists( 'mxfz_relax_einst' ) ? str_replace( '<h3 style="margin-top:0">🎯 Tagesziele der Zähler</h3><p class="mxk-small" style="margin:0 0 10px">Tippe ein Ziel an, es wird sofort gespeichert.</p>', '', (string) mxfz_relax_einst( $uid, mxse_url( array( 'k' => 'zaehler', 's' => 'ziele', 'gespeichert' => 1 ) ) ) ) : '';
+	$z = (string) mxse_zaehler( $uid, $rl, in_array( $s, array( 'karte', 'tag', 'logbuch', 'ziele' ), true ) ? $s : 'karte' ); if ( '' === $z ) { return ''; }
+	return ( function_exists( 'mxse_css' ) ? mxse_css() : '' ) . '<style>.mxse-zkk form.mxm-r button.mxk-btn{display:none!important}.mxse-zkk .mxse-p{display:block!important}</style><div class="mxse-w mxse-zkk"><div class="mxse-p sw" data-k="zaehler" style="--kc:#0f9d94">' . $z . '</div></div>';
+}
+add_action( 'wp_ajax_mxse_zk_karte', function () {
+	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id(); if ( ! $uid ) { wp_send_json_error(); }
+	$h = mxse_zk_karte_html( $uid, sanitize_key( wp_unslash( $_POST['s'] ?? '' ) ) ); if ( '' === $h ) { wp_send_json_error(); }
+	wp_send_json_success( array( 'html' => $h ) );
+} );
 // Die Karte mit ihren vier Reitern; $rl = die Tagesziele der Zähler aus der Zähler-Tabelle (fertiges HTML), $s = welcher Reiter offen ist
 function mxse_zaehler( $uid, $rl = '', $s = '' ) {
 	if ( ! function_exists( 'mxa_zk_alle' ) ) { return ''; } $alle = mxa_zk_alle( $uid ); if ( ! $alle ) { return ''; } $aus = mxa_zk_aus( $uid );
