@@ -167,7 +167,7 @@ function mxcx_banner_html() {
 		. '@media(max-width:560px){.mxco-ban{padding:24px 18px 20px!important;margin:24px 0!important}.mxco-ban .mxco-ban-g{grid-template-columns:1fr;gap:14px!important}}</style>'
 		. '<div class="mxco-ban"><div class="mxco-ban-k"><h2>&#127873; Tolle Geschenke warten auf dich</h2><p>Schreib im BaseCamp regelmäßig in dein Tagebuch und schalte nach und nach drei Geschenke frei.</p></div><div class="mxco-ban-g">';
 	foreach ( $z as $x ) { $h .= '<div class="mxco-ban-1"><span class="g" aria-hidden="true">&#127873;</span><span class="l">Nach ' . esc_html( str_replace( 'Monate', 'Monaten', $x['label'] ) ) . '</span><b>' . esc_html( '' !== $x['titel'] ? $x['titel'] : 'Eine Überraschung' ) . '</b></div>'; }
-	return $h . '</div><div class="mxco-ban-plus"><span aria-hidden="true">&#127942;</span><div><b>Je länger du dranbleibst, desto wertvoller werden sie.</b> Dazu sammelst du Punkte in deinen Zählern, steigst Level für Level auf, bekommst Abzeichen und kannst deine Reise unter „Mein Fortschritt“ verfolgen.</div></div></div>';
+	return $h . '</div><div class="mxco-ban-plus"><span aria-hidden="true">&#127942;</span><div><b>Je länger du dranbleibst, desto wertvoller werden sie.</b> Dazu sammelst du Punkte in deinen Zählern, steigst Level für Level auf, bekommst Abzeichen und kannst deine Reise in jedem Bereich unter „Mein Fortschritt“ verfolgen.</div></div></div>';
 }
 function mxcx_mail_form( $uid, $gross = false ) {
 	$an = '1' === (string) get_user_meta( $uid, 'mxcx_mail', true );

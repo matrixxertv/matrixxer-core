@@ -421,10 +421,35 @@ p( true === ( $a1['10 Träume'] ?? null ) && false === ( $a1['50 Träume'] ?? nu
 p( true === ( $a1['7 Tage Ernährung'] ?? null ) && false === ( $a1['10 Lichtblicke'] ?? null ), 'Abzeichen Ernährung oder Lichtblicke stimmt nicht' );
 p( true === ( $a1['50 Ruhepol-Übungen'] ?? null ) && ! isset( $a0['10 Ruhepol-Übungen'] ), 'Ruhepol-Abzeichen nur mit Ruhepol' );
 p( isset( $a0['Erste Karte'], $a0['10 Likes'] ) && count( $a1 ) === count( $a0 ) + 3, 'bestehende Abzeichen müssen bleiben' );
+// Seit 1.517.0: Mein Fortschritt wohnt in den Bereichen (Zeile „Mein Fortschritt“, Karte über der Seite, alte Links)
+if ( ! function_exists( 'add_query_arg' ) ) { function add_query_arg( $k, $v, $u ) { return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . $k . '=' . $v; } }
+$boot = mxfn_boot( $uid ); $bd = array(); if ( preg_match( '#window\.mxfnBoot=(\{.*?\});</script>#s', $boot, $bm ) ) { $bd = json_decode( $bm[1], true ); }
+p( '' !== $boot && '' === mxfn_boot( $uid ), 'Gestaltung, Daten und Skript stehen nur einmal je Seite' );
+p( is_array( $bd ) && array_keys( $ks ) === array_keys( (array) ( $bd['d'] ?? array() ) ) && 'nonce' === ( $bd['n'] ?? '' ) && false === strpos( (string) ( $bd['u'] ?? '' ), 'ansicht=bereich' ), 'die Daten kennen jede Karte und rufen nicht mehr die alte Seite auf' );
+p( '' === mxfn_ek( $uid, 'gibtesnicht' ) && '' === mxfn_ek( 0, 'nacht' ), 'unbekannte Karte oder niemand angemeldet: keine Zeile' );
+p( false === strpos( mxfn_ek( $uid, 'nacht' ), '<style' ) && false === strpos( mxfn_ek( $uid, 'nacht' ), '<script' ), 'die Zeile bringt Gestaltung und Skript nicht doppelt mit' );
+foreach ( array_keys( $ks ) as $k ) { $e = mxfn_ek( $uid, $k ); p( 1 === substr_count( $e, 'data-mxfn="' . $k . '"' ) && false !== strpos( $e, '<b>Mein Fortschritt</b>' ) && 1 === preg_match( '#<small>[^<]+</small>#u', $e ), 'Zeile für ' . $k . ' fehlt oder ist leer' ); }
+p( false !== strpos( mxfn_ek( $uid, 'nacht', '#2fb37a', 'rd' ), 'class="mxfn-ek rd"' ) && false !== strpos( mxfn_ek( $uid, 'nacht', '#2fb37a' ), 'data-c="#2fb37a"' ) && false !== strpos( mxfn_ek( $uid, 'nacht', 'rot' ), 'data-c="#2f47a8"' ), 'die Zeile nimmt die Farbe des Bereichs, sonst die der Karte' );
+p( false !== strpos( mxfn_ek( $uid, 'level', '', '', 'Level & Abzeichen' ), '<b>Level &amp; Abzeichen</b>' ), 'die Zeile kann einen eigenen Titel tragen' );
+p( false !== strpos( mxfn_ziel( 'nacht' ), 'ansicht=nachtlabor' ) && false !== strpos( mxfn_ziel( 'nacht' ), 'mxfn=nacht' ) && false !== strpos( mxfn_ziel( 'essen' ), 'ansicht=privat' ) && false !== strpos( mxfn_ziel( 'ruhepol' ), 'z=stress' ) && false === strpos( mxfn_ziel( 'level' ), 'ansicht=' ) && false !== strpos( mxfn_ziel( 'level' ), 'mxfn=level' ) && false === strpos( mxfn_ziel( '' ), 'mxfn' ), 'alte Links führen in den passenden Bereich und öffnen dort die Karte' );
+if ( ! L() ) {
+	$e = mxfn_ek( $uid, 'nacht' ); p( false !== strpos( $e, '<span class="kz">20 %<em>▲</em></span>' ) && false !== strpos( $e, '<small>Erinnerungsquote</small>' ), 'Zeile Nachtlabor zeigt 20 % Erinnerungsquote mit Pfeil nach oben' );
+	p( array( '🔥 5', 'Tage in Folge', '' ) === mxfn_ek_zeile( $uid, 'tag' ) && array( '4,1', 'Stimmung (von 5)' ) === array_slice( mxfn_ek_zeile( $uid, 'logbuch' ), 0, 2 ), 'Meine Woche zeigt die Serie, das Logbuch die Stimmung' );
+	$nur = mxfn_kenn( $uid, array( 'nacht' ) ); p( $nur['nacht'] === mxfn_kenn( $uid )['nacht'], 'einzeln gerechnet steht dieselbe Zahl wie in der Übersicht' );
+	$mj = mxfn_ek_mehr( $uid, array( 'logbuch', 'essen', 'gibtesnicht' ) ); p( false !== strpos( $mj, 'window.mxfnMehr' ) && false !== strpos( $mj, '"z":"4,1"' ) && false !== strpos( $mj, '"essen"' ) && false === strpos( $mj, 'gibtesnicht' ), 'Bereiche, die sich selbst zeichnen, bekommen ihre Zahlen mit' );
+} else {
+	$e = mxfn_ek( $uid, 'nacht' ); p( false === strpos( $e, 'class="kz"' ) && false !== strpos( $e, '<small>Dein Fokus, Träume, was wirkt</small>' ), 'leeres Konto: die Zeile zeigt, worum es geht, statt einer leeren Zahl' );
+}
 // Für den Browser: Seite und Karten als Datei
 if ( ! empty( $argv[1] ) && 'leer' !== $argv[1] ) {
 	$karten = array(); foreach ( $ks as $k => $x ) { $karten[ $k ] = mxfn_karte( $uid, $k ); }
 	file_put_contents( $argv[1], '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:14px;font-family:system-ui,sans-serif;background:#f4f2fb}h2,h3,h4{font-family:inherit}</style></head><body><div class="mxk">' . $seite . '</div></body></html>' );
 	file_put_contents( $argv[1] . '.json', json_encode( $karten, JSON_UNESCAPED_UNICODE ) );
+	// Seit 1.517.0: eine Seite wie in den Bereichen (Zeilen auf hellem und dunklem Grund, eine vom Skript gezeichnete Zeile, Level neben dem Namen, Wochenchallenge als Link)
+	$zl = ''; foreach ( array_keys( $ks ) as $k ) { $zl .= mxfn_ek( $uid, $k ); }
+	file_put_contents( $argv[1] . '.bereich.html', '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:14px;font-family:system-ui,sans-serif;background:#f4f2fb}h2,h3,h4{font-family:inherit}#dunkel{margin:14px 0;padding:14px;border-radius:18px;background:#101c36;color:#fff}#rahmen{margin:14px 0;border:2px solid #4f9a45;border-radius:18px;padding:0 0 10px;background:#fff}#rahmen h3{margin:0;padding:8px 12px;background:#4f9a45;color:#fff;border-radius:14px 14px 0 0;font-size:16px}</style></head><body>'
+		. $boot . mxfn_ek_mehr( $uid, array_keys( $ks ) ) . '<div id="hell">' . $zl . '</div><div id="rahmen"><h3>Im Überblick</h3></div><div id="dunkel"><b>Hallo, Nicki. <button type="button" id="lv" data-mxfn="level">⭐ Level 3</button></b>' . mxfn_ek( $uid, 'zaehler', '', 'dk' ) . '<p><a id="ch" href="http://x.test/weg" data-mxfn="challenge" style="color:#fff">Wochenchallenge</a> <a id="fremd" href="#x" data-mxfn="gibtesnicht" style="color:#fff">Unbekannt</a></p></div>'
+		. '<script>var z=window.mxfnEk("logbuch","#4f9a45","rd");if(z)document.getElementById("rahmen").appendChild(z);</script></body></html>' );
+	file_put_contents( $argv[1] . '.bereich.json', json_encode( array( 'karten' => $karten, 'css' => mxfn_css() ), JSON_UNESCAPED_UNICODE ) );
 }
 echo $f ? "FEHLER (" . count( $f ) . " von $z):\n - " . implode( "\n - ", $f ) . "\n" : "ALLES OK (Mein Fortschritt" . ( L() ? ', leeres Konto' : '' ) . ", $z Prüfungen)\n"; exit( $f ? 1 : 0 );

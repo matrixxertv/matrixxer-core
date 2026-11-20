@@ -2,7 +2,10 @@
 /**
  * Matrixxer Core: Mein Fortschritt (Funktionen mxfn_, Oberfläche mxfn-).
  *
- * Die Seite, von oben nach unten:
+ * Seit 1.517.0 wohnt Mein Fortschritt in den Bereichen: jede Karte öffnet dort über eine Zeile „Mein Fortschritt“ (siehe ganz unten: mxfn_ek, mxfn_boot, mxfn_ziel).
+ * Die eigene Seite unten (mxfn_html) ist seither nur noch Rückfall und wird nicht mehr verlinkt; ?ansicht=bereich leitet in den passenden Bereich um.
+ *
+ * Die frühere Seite, von oben nach unten:
  *  - Meine Woche        immer offen: eine Serie, die letzten 7 Tage und bis zu drei Sätze, was diese Woche auffällt (quer über alle Bereiche)
  *  - Meine Bereiche     eine Kachel je Bereich, die wichtigste Zahl steht schon außen (letzte 30 Tage gegen die 30 davor).
  *                       Bereiche ohne Eintrag stehen klein unter „Noch nicht begonnen“.
@@ -456,9 +459,9 @@ function mxfn_alias( $k ) {
 }
 // Die eine Zahl je Bereich, die außen auf der Kachel steht: array( Wert, Beschriftung, Richtung (up, dn, eq oder leer), schon begonnen )
 // Verglichen werden immer die letzten 30 Tage mit den 30 Tagen davor.
-function mxfn_kenn( $uid ) {
-	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
-	$a = mxfn_aktiv( $uid ); $ks = mxfn_kacheln( $uid ); $h = mxfn_heute(); $v30 = mxfn_plus( $h, -29 ); $b60 = mxfn_plus( $h, -30 ); $v60 = mxfn_plus( $h, -59 ); $o = array();
+function mxfn_kenn( $uid, $nur = null ) {
+	static $c = array(); $ck = $uid . '|' . ( is_array( $nur ) ? implode( ',', $nur ) : '*' ); if ( isset( $c[ $ck ] ) ) { return $c[ $ck ]; } if ( isset( $c[ $uid . '|*' ] ) ) { return $c[ $uid . '|*' ]; }
+	$a = mxfn_aktiv( $uid ); $ks = mxfn_kacheln( $uid ); if ( is_array( $nur ) ) { $ks = array_intersect_key( $ks, array_flip( $nur ) ); } /* in den Bereichen wird nur die eigene Zahl gebraucht */ $h = mxfn_heute(); $v30 = mxfn_plus( $h, -29 ); $b60 = mxfn_plus( $h, -30 ); $v60 = mxfn_plus( $h, -59 ); $o = array();
 	$tage = function ( $k ) use ( $a, $h, $v30, $b60, $v60 ) { return array( mxfn_in( $a[ $k ] ?? array(), $v30, $h ), mxfn_in( $a[ $k ] ?? array(), $v60, $b60 ) ); };
 	$ri = function ( $j, $v ) { return (float) $j > (float) $v ? 'up' : ( (float) $j < (float) $v ? 'dn' : 'eq' ); };
 	$tg = function ( $n ) { return (int) $n . ' / 30'; };
@@ -469,7 +472,7 @@ function mxfn_kenn( $uid ) {
 	}
 	if ( isset( $ks['essen'] ) ) { $t = $tage( 'essen' ); $hat = $t[0] + $t[1] > 0; if ( ! $hat ) { foreach ( mxfn_logbuch( $uid ) as $x ) { if ( is_array( $x ) && ! empty( $x['f']['ern_m'] ) ) { $hat = true; break; } } } $o['essen'] = array( $tg( $t[0] ), 'Tage eingetragen', $ri( $t[0], $t[1] ), $hat ); }
 	$bo = array( 'a' => array( 0, 0, 0 ), 'm' => array( 0, 0, 0 ) );
-	if ( function_exists( 'mxbo_alle' ) ) {
+	if ( function_exists( 'mxbo_alle' ) && ( isset( $ks['selbst'] ) || isset( $ks['matrix'] ) ) ) {
 		foreach ( (array) mxbo_alle( $uid ) as $x ) {
 			if ( ! is_array( $x ) || empty( $x['ts'] ) ) { continue; } $kk = (string) ( $x['k'] ?? '' ); $g = 'a' === $kk ? 'a' : ( in_array( $kk, array( 's', 't', 'b', 'r' ), true ) ? 'm' : '' ); if ( '' === $g ) { continue; }
 			$d = wp_date( 'Y-m-d', (int) $x['ts'] ); $bo[ $g ][2]++; if ( $d >= $v30 ) { $bo[ $g ][0]++; } elseif ( $d >= $v60 ) { $bo[ $g ][1]++; }
@@ -493,7 +496,7 @@ function mxfn_kenn( $uid ) {
 		$o['zaehler'] = array( $tg( $t[0] ), 'Tage gezählt', $ri( $t[0], $t[1] ), $hat );
 	}
 	if ( isset( $ks['ruhepol'] ) ) { $t = $tage( 'ruhepol' ); $o['ruhepol'] = array( $tg( $t[0] ), 'Tage geübt', $ri( $t[0], $t[1] ), true ); }
-	return $c[ $uid ] = $o;
+	return $c[ $ck ] = $o;
 }
 function mxfn_ri_html( $r ) { return 'up' === $r ? '<em class="up">▲</em>' : ( 'dn' === $r ? '<em class="dn">▼</em>' : '' ); }
 
@@ -1690,7 +1693,8 @@ add_action( 'template_redirect', function () {
 	$k = mxfn_alias( sanitize_key( wp_unslash( (string) $_POST['mxfn_k'] ) ) ); $uid = get_current_user_id();
 	nocache_headers(); $h = mxfn_karte( $uid, $k );
 	if ( '' === trim( $h ) ) { wp_send_json_error(); }
-	wp_send_json_success( array( 'html' => $h ) );
+	$aw = array( 'html' => $h ); if ( ! empty( $_POST['c'] ) ) { $aw['css'] = mxfn_css(); }
+	wp_send_json_success( $aw );
 }, 0 );
 
 // ---------------------------------------------------------------------------
@@ -1723,7 +1727,7 @@ function mxfn_html( $uid ) {
 		. '</div><div class="mxfn-ov" hidden><div class="mxfn-sh" role="dialog" aria-modal="true" aria-labelledby="mxfn-tt"><div class="mxfn-shk"><b id="mxfn-tt"></b><button type="button" class="mxfn-x" aria-label="Schließen">&#10005;</button></div><div class="mxfn-shb"></div></div></div></div>'
 		. '</div>' . mxfn_js();
 }
-add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'bereich' === $ans && function_exists( 'mxco_url' ) ? mxfn_html( $uid ) : $x; }, 20, 3 );
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) { return 'bereich' === $ans && function_exists( 'mxco_url' ) ? mxfn_html( $uid ) : $x; }, 20, 3 ); // seit 1.517.0 nur noch Rückfall: die Seite leitet in die Bereiche um (mxfn_ziel)
 
 function mxfn_css() {
 	return '<style>' . <<<'CSS'
@@ -1866,6 +1870,134 @@ w.addEventListener("change",function(e){var t=e.target;if(!t||!t.classList||!t.c
 var start=w.getAttribute("data-auf");
 if(start){auf(start,true)}else if(breit()){var b=w.querySelector(".mxfn-k");if(b)auf(b.getAttribute("data-k"),true)}
 if(mq){var um=function(){if(breit()){document.documentElement.style.overflow="";if(!akt){var b=w.querySelector(".mxfn-k");if(b)auf(b.getAttribute("data-k"),true)}}else if(akt&&!start){ov.hidden=true;w.querySelectorAll(".mxfn-k.on").forEach(function(x){x.classList.remove("on")});akt=""}};if(mq.addEventListener)mq.addEventListener("change",um);else if(mq.addListener)mq.addListener(um)}
+})();
+JS
+		. '</script>';
+}
+
+// ---------------------------------------------------------------------------
+// Seit 1.517.0: Mein Fortschritt wohnt in den Bereichen.
+// Die eigene Seite und ihre Kachel in der Übersicht entfallen. Jeder Bereich zeigt eine Zeile „Mein Fortschritt“ (mxfn-ek) mit seiner wichtigsten Zahl,
+// die dieselbe Karte wie bisher öffnet (Überblick, Zusammenhänge, Alles im Detail): überall als Karte über der Seite, am Handy von unten.
+//  - Bereiche, die ihr Skript selbst zeichnen (Logbuch mit Ernährung, Selbsterkenntnis, Matrix & Realität, Nachtlabor), holen die Zeile mit window.mxfnEk( Schlüssel, Farbe ).
+//  - Alle anderen (Relax, Ruhepol, 52 Wochen, Academy, Startseite, Konto & Settings) setzen sie mit mxfn_ek() oder einem eigenen Element mit data-mxfn="Schlüssel".
+// Ohne eigenen Bereich: Meine Woche, Wochenchallenge, Meine Zähler und Level & Abzeichen stehen auf der Startseite (modules/47-app.php), Level zusätzlich in Konto & Settings.
+// Alte Links auf ?ansicht=bereich landen im passenden Bereich und öffnen dort die Karte (mxfn_ziel).
+// ---------------------------------------------------------------------------
+// Wohin eine Karte gehört: Adresse des Bereichs, die Karte geht dort von selbst auf (?mxfn=Schlüssel)
+function mxfn_ziel( $k ) {
+	$start = function_exists( 'mxa_start_url' ) ? mxa_start_url() : mxco_url();
+	$m = array( 'logbuch' => array( 'ansicht' => 'privat' ), 'essen' => array( 'ansicht' => 'privat' ), 'selbst' => array( 'ansicht' => 'selbsterkenntnis' ), 'matrix' => array( 'ansicht' => 'matrix' ), 'nacht' => array( 'ansicht' => 'nachtlabor' ),
+		'relax' => array( 'ansicht' => 'zaehler' ), 'ruhepol' => array( 'ansicht' => 'zaehler', 'z' => 'stress' ), 'woche' => array( 'ansicht' => 'woche' ), 'academy' => array( 'ansicht' => 'academy' ) );
+	$u = isset( $m[ $k ] ) ? mxco_url( $m[ $k ] ) : $start;
+	return '' !== (string) $k ? add_query_arg( 'mxfn', $k, $u ) : $u;
+}
+add_action( 'template_redirect', function () {
+	if ( 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) || ! is_user_logged_in() || ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || 'bereich' !== ( $_GET['ansicht'] ?? '' ) ) { return; }
+	$k = mxfn_alias( sanitize_key( wp_unslash( (string) ( $_GET['k'] ?? '' ) ) ) ); if ( 'analyse' === $k ) { return; } // Meine Analyse leitet modules/47-app.php ins Mentor Portal
+	try { $ks = mxfn_kacheln( get_current_user_id() ); } catch ( \Throwable $e ) { $ks = array(); }
+	wp_safe_redirect( mxfn_ziel( isset( $ks[ $k ] ) ? $k : '' ) ); exit;
+}, 5 );
+// Die Kachel „Mein Fortschritt“ steht nicht mehr in Reitern, Leisten und auf der Startseite
+add_filter( 'mxco_tabs', function ( $t ) { unset( $t['bereich'] ); return $t; }, 9999 );
+
+// Was außen auf der Zeile steht: array( Wert, Beschriftung, Richtung )
+function mxfn_ek_zeile( $uid, $k ) {
+	$ks = mxfn_kacheln( $uid ); if ( ! isset( $ks[ $k ] ) ) { return array( '', '', '' ); } $x = $ks[ $k ];
+	if ( 'tag' === $k ) { $b = mxfn_blick( $uid ); return array( '🔥 ' . (int) $b['serie'], 1 === (int) $b['serie'] ? 'Tag in Folge' : 'Tage in Folge', '' ); }
+	if ( 'b' !== $x[4] ) { return array( '', (string) $x[2], '' ); }
+	try { $kn = mxfn_kenn( $uid, array( $k ) ); } catch ( \Throwable $e ) { $kn = array(); }
+	$z = $kn[ $k ] ?? null; if ( ! $z || empty( $z[3] ) ) { return array( '', (string) $x[2], '' ); }
+	return array( (string) $z[0], (string) $z[1], (string) $z[2] );
+}
+// Einmal je Seite: Gestaltung, Daten und Skript für Zeile und Karte
+function mxfn_boot( $uid ) {
+	static $da = false; $uid = (int) $uid; if ( $da || ! $uid || ! function_exists( 'mxco_url' ) ) { return ''; }
+	try { $ks = mxfn_kacheln( $uid ); } catch ( \Throwable $e ) { return ''; }
+	$da = true; $d = array(); foreach ( $ks as $k => $x ) { $d[ $k ] = array( 't' => 'b' === $x[4] ? $x[0] . ' Fortschritt: ' . $x[1] : $x[0] . ' ' . $x[1], 'c' => $x[3], 'l' => $x[2] ); } // Titel der Karte
+	return mxfn_ek_css() . '<script>window.mxfnBoot=' . wp_json_encode( array( 'd' => $d, 'u' => mxco_url(), 'n' => wp_create_nonce( 'mxfn' ) ) ) . ';</script>' . mxfn_ek_js();
+}
+// Zahlen für Zeilen, die ein Bereich selbst zeichnet
+function mxfn_ek_mehr( $uid, $keys ) {
+	$o = array(); foreach ( (array) $keys as $k ) { $z = mxfn_ek_zeile( $uid, $k ); if ( '' !== $z[0] || '' !== $z[1] ) { $o[ $k ] = array( 'z' => $z[0], 's' => $z[1], 'r' => $z[2] ); } }
+	return $o ? '<script>window.mxfnMehr&&window.mxfnMehr(' . wp_json_encode( $o ) . ');</script>' : '';
+}
+// Die Zeile als fertiges HTML. $kl: zusätzliche Klasse (dk = auf dunklem Grund), $titel: anderer Titel als „Mein Fortschritt“
+function mxfn_ek( $uid, $k, $farbe = '', $kl = '', $titel = '' ) {
+	$uid = (int) $uid; if ( ! $uid ) { return ''; }
+	try {
+		$ks = mxfn_kacheln( $uid ); if ( ! isset( $ks[ $k ] ) ) { return ''; } $x = $ks[ $k ]; $z = mxfn_ek_zeile( $uid, $k ); $c = preg_match( '/^#[0-9a-fA-F]{6}$/', (string) $farbe ) ? $farbe : $x[3];
+		return mxfn_boot( $uid ) . '<button type="button" class="mxfn-ek' . ( '' !== $kl ? ' ' . esc_attr( $kl ) : '' ) . '" data-mxfn="' . esc_attr( $k ) . '" data-c="' . esc_attr( $c ) . '" style="--c:' . esc_attr( $c ) . ';--p:' . esc_attr( mxfn_hell( $c ) ) . '" aria-haspopup="dialog">'
+			. '<i aria-hidden="true">📈</i><span class="tx"><b>' . esc_html( '' !== $titel ? $titel : 'Mein Fortschritt' ) . '</b><small>' . esc_html( $z[1] ) . '</small></span>'
+			. ( '' !== $z[0] ? '<span class="kz">' . esc_html( $z[0] ) . ( 'up' === $z[2] ? '<em>▲</em>' : ( 'dn' === $z[2] ? '<em>▼</em>' : '' ) ) . '</span>' : '' ) . '<span class="ch" aria-hidden="true">›</span></button>';
+	} catch ( \Throwable $e ) { return ''; }
+}
+// Bereiche, die ihr Skript selbst zeichnen, bekommen Daten und Skript vor ihren Inhalt gesetzt (auch wenn die Ansicht nachgeladen wird)
+add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
+	if ( ! is_string( $x ) || '' === $x || ! $uid ) { return $x; }
+	$m = array( 'privat' => array( 'logbuch', 'essen' ), 'selbsterkenntnis' => array( 'selbst' ), 'matrix' => array( 'matrix' ), 'beobachter' => array( 'selbst', 'matrix' ), 'nachtlabor' => array( 'nacht' ) );
+	if ( ! isset( $m[ $ans ] ) ) { return $x; }
+	try { return mxfn_boot( $uid ) . mxfn_ek_mehr( $uid, $m[ $ans ] ) . $x; } catch ( \Throwable $e ) { return $x; }
+}, 9999, 3 );
+
+function mxfn_ek_css() {
+	return '<style>' . <<<'CSS'
+.mxfn-ek,.mxfn-ek:hover,.mxfn-ek:focus{all:unset;box-sizing:border-box!important;display:flex!important;align-items:center;gap:10px;width:100%!important;max-width:none!important;min-height:56px;margin:10px 0 0;padding:8px 12px!important;border-radius:14px!important;border:2px solid var(--c,#64748b)!important;background:var(--p,#f1f5f9)!important;color:#14112b!important;font-family:inherit;text-align:left;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mxfn-ek:focus-visible{outline:3px solid var(--c,#64748b);outline-offset:2px}
+.mxfn-ek>i{flex:none;font-style:normal;font-size:24px;line-height:1}
+.mxfn-ek .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mxfn-ek .tx b{font-size:15px;line-height:1.2;font-weight:800;color:#14112b}
+.mxfn-ek .tx small{font-size:12.5px;line-height:1.25;color:#4d4a68;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mxfn-ek .kz{flex:none;font-size:18px;line-height:1.1;font-weight:800;color:#14112b;white-space:nowrap}.mxfn-ek .kz em{font-style:normal;font-size:11px;margin-left:4px;color:var(--c,#64748b)}
+.mxfn-ek .ch{flex:none;font-size:22px;line-height:1;font-weight:700;color:var(--c,#64748b)}
+.mxfn-ek.dk,.mxfn-ek.dk:hover,.mxfn-ek.dk:focus{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.4)!important;color:#fff!important}.mxfn-ek.dk .tx b,.mxfn-ek.dk .kz,.mxfn-ek.dk .ch,.mxfn-ek.dk .kz em{color:#fff}.mxfn-ek.dk .tx small{color:#e3defa}
+.mxfn-ek.rd{margin:10px 10px 0;width:calc(100% - 20px)!important}
+.mxfn-ek.mxrx-fo,.mxfn-ek.mxac-fo{margin:12px 0}.mxfn-ek.mxco-fo{margin:0 0 12px}
+.mxfg{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,8,28,.6)}.mxfg[hidden]{display:none!important}
+.mxfg-sh{display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:900px;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);border-radius:22px 22px 0 0;background:#fff;border:2px solid var(--c,#64748b);border-bottom:0;overflow:hidden;color:#14112b;text-align:left}
+.mxfg-k{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 10px 16px;background:var(--c,#64748b);color:#fff;flex:none}.mxfg-k b{font-size:17px;line-height:1.25;color:#fff}
+.mxfg-k .mxfg-x,.mxfg-k .mxfg-x:hover,.mxfg-k .mxfg-x:focus{flex:none;width:40px;height:40px;min-height:0;margin:0;padding:0;border-radius:50%!important;border:0!important;background:rgba(255,255,255,.22)!important;color:#fff!important;font-size:18px;line-height:1;cursor:pointer;box-shadow:none!important}
+.mxfg .mxfg-b{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;margin:0!important;max-height:none!important;min-height:0!important;padding:14px 14px calc(120px + env(safe-area-inset-bottom));background:#fff}
+.mxfg-l{display:flex;align-items:center;justify-content:center;min-height:160px;margin:0;color:#5a567a;font-size:14px}
+@media(min-width:700px){.mxfg{align-items:center;padding:20px}.mxfg-sh{border-radius:22px;border-bottom:2px solid var(--c,#64748b);max-height:88vh}.mxfg .mxfg-b{padding:18px 20px 20px}}
+CSS
+		. '</style>';
+}
+function mxfn_ek_js() {
+	return '<script>' . <<<'JS'
+(function(){var B=window.mxfnBoot||{};
+if(window.mxfnAuf){if(window.mxfnMehr&&B.d)window.mxfnMehr(B.d);return}
+var D=B.d||{},U=B.u,N=B.n,ov=null,sh,bd,tt,cache={},akt="",css=0,von=null;
+function hell(h,t){h=String(h||"").replace("#","");if(h.length!==6)return"#f6f5fa";var o="#";for(var i=0;i<6;i+=2){var v=parseInt(h.substr(i,2),16);o+=("0"+Math.round(v+(255-v)*(t||.9)).toString(16)).slice(-2)}return o}
+function laufen(el){[].slice.call(el.querySelectorAll("script")).forEach(function(s){var n=document.createElement("script");n.text=s.textContent;s.parentNode.replaceChild(n,s)})}
+function zeig(k,html){if(akt!==k)return;bd.innerHTML=html;bd.scrollTop=0;laufen(bd)}
+function fehler(k){zeig(k,'<p class="mxfg-l">Das hat gerade nicht geklappt. Bitte tippe noch einmal.</p>')}
+function lade(k){if(cache[k]){zeig(k,cache[k]);return}bd.innerHTML='<p class="mxfg-l">Lädt …</p>';var f=new FormData();f.append("mxfn_k",k);f.append("n",N);if(!css)f.append("c","1");
+fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success&&j.data&&j.data.html){if(j.data.css&&!css){css=1;document.head.insertAdjacentHTML("beforeend",j.data.css)}cache[k]=j.data.html;zeig(k,j.data.html)}else fehler(k)}).catch(function(){fehler(k)})}
+function zu(){if(!ov||ov.hidden)return;ov.hidden=true;document.documentElement.style.overflow="";akt="";if(von&&von.focus){try{von.focus()}catch(e){}}von=null}
+function bau(){if(ov)return;ov=document.createElement("div");ov.className="mxfg";ov.hidden=true;
+ov.innerHTML='<div class="mxfg-sh mxfn-sh" role="dialog" aria-modal="true" aria-labelledby="mxfg-tt"><div class="mxfg-k"><b id="mxfg-tt"></b><button type="button" class="mxfg-x" aria-label="Schließen">&#10005;</button></div><div class="mxfn mxfn-shb mxfg-b"></div></div>';
+document.body.appendChild(ov);sh=ov.querySelector(".mxfg-sh");bd=ov.querySelector(".mxfg-b");tt=ov.querySelector("#mxfg-tt");
+ov.addEventListener("click",function(e){var t=e.target;if(t===ov||t.closest(".mxfg-x")){zu();return}
+var gh=t.closest("[data-geh]");if(gh&&D[gh.getAttribute("data-geh")]){auf(gh.getAttribute("data-geh"));return}
+var k2=t.closest(".mxfn-k[data-k]");if(k2&&D[k2.getAttribute("data-k")]){auf(k2.getAttribute("data-k"));return}
+var tb=t.closest(".mxfn-tabs button");if(tb){var p=tb.getAttribute("data-t");tb.parentNode.querySelectorAll("button").forEach(function(x){var on=x===tb;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});bd.querySelectorAll(".mxfn-tp").forEach(function(x){x.hidden=x.getAttribute("data-t")!==p});bd.scrollTop=0}});
+ov.addEventListener("change",function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains("mxfn-zsel"))return;bd.querySelectorAll(".mxfn-zd").forEach(function(x){x.hidden=x.getAttribute("data-z")!==t.value})})}
+function auf(k,el,farbe){var d=D[k];if(!d)return;bau();if(ov.parentNode!==document.body||ov!==document.body.lastChild)document.body.appendChild(ov);akt=k;var c=farbe||(el&&el.getAttribute&&el.getAttribute("data-c"))||d.c;
+sh.style.setProperty("--c",c);sh.style.setProperty("--p",hell(c));bd.style.setProperty("--c",c);bd.style.setProperty("--p",hell(c));tt.textContent=d.t;
+var war=!ov.hidden;ov.hidden=false;document.documentElement.style.overflow="hidden";if(!war){von=el||null;try{ov.querySelector(".mxfg-x").focus()}catch(e){}}lade(k)}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mxfn]");if(!b)return;var k=b.getAttribute("data-mxfn");if(!D[k])return;e.preventDefault();auf(k,b)});
+document.addEventListener("keydown",function(e){if("Escape"===e.key&&ov&&!ov.hidden)zu()});
+window.mxfnAuf=auf;
+window.mxfnMehr=function(o){for(var k in o){if(!Object.prototype.hasOwnProperty.call(o,k))continue;if(!D[k])D[k]={};for(var q in o[k])D[k][q]=o[k][q]}};
+window.mxfnHat=function(k){return !!(D[k]&&D[k].t)};
+// Zeile für Bereiche, die ihr Skript selbst zeichnen: mxfnEk( Schlüssel, Farbe, zusätzliche Klasse )
+window.mxfnEk=function(k,c,kl){var d=D[k];if(!d||!d.t)return null;c=c||d.c;var b=document.createElement("button");b.type="button";b.className="mxfn-ek"+(kl?" "+kl:"");b.setAttribute("data-mxfn",k);b.setAttribute("data-c",c);b.setAttribute("aria-haspopup","dialog");b.style.setProperty("--c",c);b.style.setProperty("--p",hell(c));
+var e=function(t,cl,x){var n=document.createElement(t);if(cl)n.className=cl;if(x!=null)n.textContent=x;return n};var i=e("i","","📈");i.setAttribute("aria-hidden","true");b.appendChild(i);
+var tx=e("span","tx");tx.appendChild(e("b","","Mein Fortschritt"));tx.appendChild(e("small","",d.s||d.l||""));b.appendChild(tx);
+if(d.z){var kz=e("span","kz",d.z);if(d.r==="up"||d.r==="dn")kz.appendChild(e("em","",d.r==="up"?"▲":"▼"));b.appendChild(kz)}
+var ch=e("span","ch","›");ch.setAttribute("aria-hidden","true");b.appendChild(ch);return b};
+var m=/[?&]mxfn=([a-z]+)/.exec(location.search);if(m&&D[m[1]]){var los=function(){setTimeout(function(){auf(m[1])},250)};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",los);else los()}
 })();
 JS
 		. '</script>';

@@ -624,12 +624,14 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 	// Zähler: eine Karte mit Reitern (Zähler-Karte, Mein Tag, Logbuch, Tagesziele)
 	$zh = mxse_zaehler( $uid, $rl, 'zaehler' === $auf ? ( 'zeigen' === $s ? 'karte' : $s ) : '' ); if ( '' === $zh ) { $zh = $rl; }
 	$ki = mxse_ki( $uid, $s, mxse_ana_frei( $uid ) || ( 'ki' === $auf && 'ana' === $s && function_exists( 'mxan_ok' ) && mxan_ok() && function_exists( 'mxan_einst_html' ) ) );
+	$lvz = 'Punkte und Abzeichen'; if ( function_exists( 'mxfn_ek_zeile' ) ) { try { $lz = mxfn_ek_zeile( $uid, 'level' ); if ( '' !== $lz[1] ) { $lvz = $lz[1]; } } catch ( \Throwable $e ) { $lvz = 'Punkte und Abzeichen'; } }
 	$b = array(
 		'konto' => array( 'Mein Konto', 'Name, Zugang, E-Mails, Daten und Hilfe', array(
 			array( 'k' => 'konto', 'i' => '👤', 't' => 'Name & Zugang', 's' => 'Name, Passwort, Käufe, Adressen', 'h' => mxse_konto( 'konto' === $auf ? $s : '' ) ),
 			array( 'k' => 'mail', 'i' => '✉️', 't' => 'E-Mails', 's' => 'Welche Mails du bekommst', 'h' => mxse_mails( $uid ) ),
 			array( 'k' => 'daten', 'i' => '🛡️', 't' => 'Meine Daten', 's' => 'Herunterladen, Konto löschen', 'h' => mxse_daten( $uid ) ),
 			array( 'k' => 'hilfe', 'i' => '💬', 't' => 'Hilfe & Ideen', 's' => 'Schreib uns, Rechtliches', 'h' => mxse_hilfe() ),
+			array( 'k' => 'level', 'i' => '⭐', 't' => 'Level & Abzeichen', 's' => $lvz, 'mxfn' => function_exists( 'mxfn_boot' ) && function_exists( 'mxtg_werte' ) ? 'level' : '' ), // seit 1.517.0: öffnet die Karte aus Mein Fortschritt
 		) ),
 		'basecamp' => array( 'BaseCamp', 'Passe deine Bereiche an', array(
 			array( 'k' => 'heute', 'i' => '☀️', 't' => 'Mein Tag', 's' => 'Deine Liste für jeden Tag', 'h' => $ht ),
@@ -644,7 +646,7 @@ function mxse_bereiche( $uid, $auf = '', $s = '' ) {
 	);
 	$st = mxse_stand( $uid ); // erst jetzt: die Karten oben haben ihre Zahlen schon gezählt
 	foreach ( $b as $bk => $x ) {
-		$b[ $bk ][2] = array_values( array_filter( $x[2], function ( $q ) { return ! empty( $q['u'] ) || '' !== trim( (string) ( $q['h'] ?? '' ) ); } ) );
+		$b[ $bk ][2] = array_values( array_filter( $x[2], function ( $q ) { return ! empty( $q['u'] ) || ! empty( $q['mxfn'] ) || '' !== trim( (string) ( $q['h'] ?? '' ) ); } ) );
 		foreach ( $b[ $bk ][2] as $n => $q ) { if ( isset( $st[ $q['k'] ] ) ) { $b[ $bk ][2][ $n ]['z'] = $st[ $q['k'] ]; } }
 		if ( ! $b[ $bk ][2] ) { unset( $b[ $bk ] ); }
 	}
@@ -666,6 +668,7 @@ function mxse_html( $uid ) {
 			// Zeile unter dem Titel: der aktuelle Stand, sonst die kurze Beschreibung
 			$in = '<span class="i" aria-hidden="true">' . $q['i'] . '</span><b>' . esc_html( $q['t'] ) . '</b>' . ( isset( $q['z'] ) ? '<small class="st">' . esc_html( $q['z'] ) . '</small>' : '<small>' . esc_html( $q['s'] ) . '</small>' ); $br = ( $n % 2 && $i === $n - 1 ) ? ' br' : '';
 			if ( ! empty( $q['u'] ) ) { $ks .= '<a class="mxse-k' . $br . '" href="' . esc_url( $q['u'] ) . '">' . $in . '</a>'; continue; }
+			if ( ! empty( $q['mxfn'] ) ) { $ks .= '<button type="button" class="mxse-k' . $br . '" data-mxfn="' . esc_attr( $q['mxfn'] ) . '" data-c="' . esc_attr( $f[0] ) . '" aria-haspopup="dialog">' . $in . '</button>'; continue; } // Karte aus Mein Fortschritt (Level & Abzeichen)
 			$ks .= '<button type="button" class="mxse-k' . $br . '" data-k="' . esc_attr( $q['k'] ) . '" aria-haspopup="dialog">' . $in . '</button>';
 			$ps .= '<div class="mxse-p' . ( in_array( $q['k'], array( 'admin', 'konto', 'daten' ), true ) ? '' : ' sw' ) . '" data-k="' . esc_attr( $q['k'] ) . '" data-t="' . esc_attr( $q['i'] . ' ' . $q['t'] ) . '" data-c="' . esc_attr( $f[0] ) . '" data-p="' . esc_attr( $f[1] ) . '" hidden>' . $q['h'] . '</div>';
 		}
@@ -681,7 +684,7 @@ function mxse_html( $uid ) {
 	$su = function_exists( 'mxa_start_url' ) ? mxa_start_url() : ( function_exists( 'mxco_url' ) ? mxco_url() : home_url( '/community/' ) ); $fs = $F['start']; $fa = $F['aus'];
 	$start = '<a class="mxse-start" style="--c:' . $fs[0] . ';--p:' . $fs[1] . '" href="' . esc_url( add_query_arg( 'willkommen', 1, $su ) ) . '"><span class="i" aria-hidden="true">✨</span><span><b>Schnell einrichten</b><small>Ein paar einfache Fragen, und alles stellt sich passend für dich ein</small></span><span class="mxse-ch" aria-hidden="true">›</span></a>';
 	$ps .= '<div class="mxse-p" data-k="abmelden" data-t="🚪 Abmelden" data-c="' . esc_attr( $fa[0] ) . '" data-p="' . esc_attr( $fa[1] ) . '" hidden>' . mxse_abmelden() . '</div>';
-	return mxse_css() . '<div class="mxse-w" id="mxse-w" data-auf="' . esc_attr( $auf ) . '" data-ok="' . ( isset( $_GET['gespeichert'] ) ? '1' : '' ) . '" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxse_laden' ) ) . '">'
+	return ( function_exists( 'mxfn_boot' ) ? mxfn_boot( $uid ) : '' ) . mxse_css() . '<div class="mxse-w" id="mxse-w" data-auf="' . esc_attr( $auf ) . '" data-ok="' . ( isset( $_GET['gespeichert'] ) ? '1' : '' ) . '" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxse_laden' ) ) . '">'
 		. '<h2 class="mxse-h">⚙️ Konto &amp; Einstellungen</h2><p class="mxse-l">Tippe eine Kachel an. Schalter speichern sofort.</p>'
 		. '<div class="mxse-2"><div class="mxse-li">' . $tabs . '<div class="mxse-st" data-tab="bc"' . ( $zwei && 'bc' !== $rt ? ' hidden' : '' ) . '>' . $start . '</div><div class="mxse-gs">' . ( $adm ? '<section class="mxse-g mxse-gad" data-tab="ad" data-erste="admin"' . ( 'ad' !== $rt ? ' hidden' : '' ) . ' style="--c:' . $fd[0] . ';--p:' . $fd[1] . '"><header><b>Admin</b><small>Nur für dich sichtbar</small></header><div class="mxse-ada">' . $admin . '</div></section>' : '' ) . $gs . '</div></div>'
 		. '<div class="mxse-ov" hidden><div class="mxse-sh" role="dialog" aria-modal="true" aria-labelledby="mxse-tt"><div class="mxse-shk"><b id="mxse-tt"></b><button type="button" class="mxse-x" aria-label="Schließen">&#10005;</button></div><div class="mxse-shb">' . $ps . '</div></div></div></div>'

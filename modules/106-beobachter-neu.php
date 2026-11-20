@@ -1022,7 +1022,7 @@ function mxbn_js() {
   ut("🗂️","Nach Bereich","Alle Einträge, sortiert",function(){rsListe(ru,NM,IK,"alle")});
   if(C.wzs)ut("🧰","Werkzeuge","So hältst du Reality Switches fest",function(){wzBlatt("🧰 Werkzeuge: Reality Switch",C.wzs,"#0e8f9b")});
   if(ug.children.length===3)ug.className+=" n3";
-  uw.style.setProperty("--rc","#e8913a");uw.appendChild(ub);uw.appendChild(ug);P.appendChild(uw)};
+  uw.style.setProperty("--rc","#e8913a");uw.appendChild(ub);var uf=window.mxfnEk?window.mxfnEk("matrix","#e8913a","rd"):null;if(uf)uw.appendChild(uf);uw.appendChild(ug);P.appendChild(uw)};
  var rsListe=function(ru,NM,IK,modus){var ga=modus==="alle",B=blattC("#e8913a",ga?"🗂️ Einträge nach Bereich":"📅 Letzte Einträge",ga?"Filtere nach Bereich, Jahr, Monat oder Woche. Tippe einen Eintrag an, um alles zu lesen.":"Deine letzten 5 Einträge mit allen Angaben"),bd=B.bd,fl="",fy="",fm="",fw="",lb=el("div","mxbn-rl"),MN=["","Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
   var zeig=function(){lb.innerHTML="";var l=(ru.l||[]).filter(function(x){return (!fl||x.a===fl)&&(!fy||x.y===fy)&&(!fm||x.m===fm)&&(!fw||x.wk===fw)});if(!ga)l=l.slice(0,5);if(!l.length){lb.appendChild(el("p","mxbn-info",ga&&(fl||fy||fm||fw)?"Dazu gibt es keinen Eintrag.":"Noch keine Einträge. Tippe auf eine Karte, dann erscheint er hier."));return}
    l.forEach(function(x){var w=el("div","mxbn-rw"),r=btn("mxbn-rz",""),tx=(x.w||x.t||"").replace(/\s+/g," "),de=el("div","mxbn-rd");if(tx.length>70)tx=tx.slice(0,70)+" …";r.appendChild(el("span","zt",x.d+(x.z?" · "+x.z+" Uhr":"")+(x.wo?" · "+x.wo:"")));r.appendChild(el("b","",IK[x.a]+" "+NM[x.a]+(ga&&tx?" · "+tx:"")));
@@ -1072,7 +1072,7 @@ function mxbn_js() {
   var gl=C.gsl||[],gp=gl.filter(function(x){return x[0]==="pos"}).length,gn=gl.filter(function(x){return x[0]==="neg"}).length;var go=gl.length-gp-gn;ut("💭","Glaubenssätze",gl.length?gp+" positiv · "+gn+" negativ"+(go?" · "+go+" offen":""):"Noch keine festgehalten",function(){gsUeb(gl)});
   if(C.wza)ut("🧰","Werkzeuge","Kleine Übungen für den Alltag",function(){wzBlatt("🧰 Werkzeuge: Aspekte",C.wza,"#4f9a45")});
   if(C.dd||C.ddz){var dt=ut("🧭","Deep Dive",C.dd?"Sätze ändern, Trigger und Aspekte integrieren":"Öffnet am 27. November",function(){if(C.dd)ddBlatt();else ddSperre()});if(dt)dt.className+=" mxbn-dg"+(C.dd?"":" zu")}
-  var uz=ug.children.length;if(uz===4||uz===3)ug.className="mxbn-ug n"+uz;uw.style.setProperty("--rc","#4f9a45");ub.style.background="#4f9a45";uw.appendChild(ub);uw.appendChild(ug);P.appendChild(uw)};
+  var uz=ug.children.length;if(uz===4||uz===3)ug.className="mxbn-ug n"+uz;uw.style.setProperty("--rc","#4f9a45");ub.style.background="#4f9a45";uw.appendChild(ub);var uf=window.mxfnEk?window.mxfnEk("selbst","#4f9a45","rd"):null;if(uf)uw.appendChild(uf);uw.appendChild(ug);P.appendChild(uw)};
  // Verlauf des Tages: wer war wann am Steuer (immer ganz oben auf der Seite sichtbar)
  var tagesBalken=function(){var st=J.start,e=J.e||[],pk=[];if(st)pk.push({w:st.w,ob:st.ob||st.w,ts:st.ts,z:st.z});e.forEach(function(x){pk.push(x)});if(!pk.length)return null;pk.sort(function(a,b){return a.ts-b.ts});
   var k=el("div","mxbn-vbk"),h=el("p","mxbn-vbt","Wer war heute am Steuer?"),now=J.now||Math.floor(Date.now()/1000),von=pk[0].ts,bis=Math.max(now,von+3600),bar=el("div","mxbn-bar"),lg=el("div","mxbn-leg"),ges={};

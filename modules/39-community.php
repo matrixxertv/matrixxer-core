@@ -702,7 +702,7 @@ function mxco_panes( $h, $kopf, $aktiv, $uid, $weeks, $cur, $woche_html ) {
 	if ( count( $namen ) < 2 ) { $tabs = ''; }
 	$p = array();
 	foreach ( $namen as $k => $n ) {
-		if ( 'woche' === $k ) { $p[ $k ] = $kopf . ( false !== strpos( $woche_html, '<!--MXCO_TB-->' ) ? str_replace( array( '<!--MXCO_TB-->', '<!--MXCO_TBP-->' ), array( mxco_tagebuch_kachel( $uid, $weeks, 'knopf' ), mxco_tagebuch_kachel( $uid, $weeks, 'feld' ) ), $woche_html ) : $woche_html . mxco_tagebuch_kachel( $uid, $weeks ) ); }
+		if ( 'woche' === $k ) { $p[ $k ] = $kopf . ( function_exists( 'mxfn_ek' ) ? mxfn_ek( $uid, 'woche', '', 'mxco-fo' ) : '' ) . ( false !== strpos( $woche_html, '<!--MXCO_TB-->' ) ? str_replace( array( '<!--MXCO_TB-->', '<!--MXCO_TBP-->' ), array( mxco_tagebuch_kachel( $uid, $weeks, 'knopf' ), mxco_tagebuch_kachel( $uid, $weeks, 'feld' ) ), $woche_html ) : $woche_html . mxco_tagebuch_kachel( $uid, $weeks ) ); }
 		elseif ( 'tagebuch' === $k ) { $p[ $k ] = str_replace( 'id="tagebuch"', 'id="tagebuch2"', mxco_tagebuch( $uid, $weeks ) ); }
 		elseif ( 'neueste' === $k ) { $p[ $k ] = function_exists( 'mxfd_alles' ) ? mxfd_alles( $uid ) : mxco_neueste_html( $uid ); }
 		elseif ( 'lesen' === $k ) { $p[ $k ] = mxco_lesen( $uid, $weeks, $cur ); }
