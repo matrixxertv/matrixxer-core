@@ -268,6 +268,16 @@ function mxcs_html( $d, $neu_url ) {
 		$h .= '<div style="margin:0 0 18px;border:2px solid #1a7f37;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><div style="background:#1a7f37;padding:10px 16px"><b style="color:#fff!important;font-size:17px">Neuanmeldungen pro Woche</b></div><div style="padding:12px 16px;background:#e4f4e8;display:flex;gap:18px;flex-wrap:wrap"><span><b style="font-size:22px">' . $dies . '</b> <span style="font-size:13px">diese Woche</span></span><span><b style="font-size:22px">' . $vor . '</b> <span style="font-size:13px">letzte Woche</span></span><span><b style="font-size:22px">' . $sum . '</b> <span style="font-size:13px">in 12 Wochen</span></span></div>';
 		$h .= '</div>';
 	}
+	// Top 10: die am meisten genutzten Sachen der letzten 30 Tage (nach Personen, bei Gleichstand nach Nutzungen), nur Mitglieder ohne Admins
+	$top = array();
+	foreach ( $d['bereiche'] as $bn => $zeilen ) { foreach ( $zeilen as $z ) { if ( null === ( $z[2] ?? null ) || (int) $z[2] < 1 ) { continue; } $top[] = array( (string) $z[0], (string) $bn, (int) $z[2], (int) ( $z[8] ?? 0 ), (int) ( $z[1] ?? 0 ), (int) $z[3] ); } }
+	usort( $top, function ( $x, $y ) { return array( $y[2], $y[3], $y[5] ) <=> array( $x[2], $x[3], $x[5] ); } ); $top = array_slice( $top, 0, 10 );
+	if ( $top ) {
+		$h .= '<details open style="margin:0 0 12px;border:2px solid #8c5a2b;border-radius:14px;overflow:hidden;background:#fff;max-width:900px"><summary style="background:#8c5a2b;padding:12px 16px;cursor:pointer;list-style:none"><b style="color:#fff!important;font-size:17px">🏆 Top 10: am meisten genutzt (letzte 30 Tage)</b></summary>'
+			. '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:#f6eee6"><th style="text-align:left;padding:8px 14px;font-size:13px;color:#14112b">Was</th><th style="padding:8px 4px;font-size:12px;width:78px;color:#14112b">Personen 30 Tage</th><th style="padding:8px 4px;font-size:12px;width:78px;color:#14112b">Nutzungen 30 Tage</th><th style="padding:8px 4px;font-size:12px;width:70px;color:#14112b">Personen 7 Tage</th></tr></thead><tbody>';
+		foreach ( $top as $i => $t ) { $h .= '<tr style="border-top:1px solid #f6eee6"><td style="padding:9px 14px;font-size:14px;color:#14112b"><b>' . ( $i + 1 ) . '.</b> ' . esc_html( $t[0] ) . ' <small style="color:#6b6585">· ' . esc_html( $t[1] ) . '</small></td><td style="text-align:center;padding:7px 4px;font-size:15px;font-weight:700;color:#14112b">' . (int) $t[2] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[3] . '</td><td style="text-align:center;padding:7px 4px;font-size:14px;color:#14112b">' . (int) $t[4] . '</td></tr>'; }
+		$h .= '</tbody></table></details>';
+	}
 	$f = mxcs_farben();
 	foreach ( $d['bereiche'] as $bn => $zeilen ) {
 		$c = $f[ $bn ] ?? array( '#555', '#eee' );
