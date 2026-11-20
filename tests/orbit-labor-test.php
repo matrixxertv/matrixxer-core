@@ -12,4 +12,5 @@ pruef( false !== strpos( $s, 'function mxa_labor_sheet' ) && false !== strpos( $
 pruef( false !== strpos( $s, "if ( false && function_exists( 'mxu_name' ) )" ), 'Mentor Portal nicht mehr in der Symbolleiste' );
 pruef( false !== strpos( $s, "array( 'todo', 'woche', 'labor', 'atmen', 'lernen'," ), 'Leiste behält das Labor-Fenster' );
 pruef( false !== strpos( $s, '.mxn-todo{display:none!important}' ), 'Heute-noch-offen am Handy aus' );
+pruef( false !== strpos( $s, "'medial' => array( '&#10024;', 'Medialität', 'g7' )" ) && false !== strpos( $s, "array( 'medial', 'Medialität', '✨' )" ) && false !== strpos( $s, '.mxo-s.g7 i{' ), 'Medialität ist ein eigener Planet' );
 echo $fehler ? "FEHLER: $fehler\n" : "ALLES OK\n";
