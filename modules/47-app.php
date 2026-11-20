@@ -179,7 +179,7 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 		if ( is_user_logged_in() ) {
 			$lab_an = isset( $roh['beobachter'] ) || isset( $roh['nachtlabor'] ) || isset( $roh['privat'] ); unset( $roh['beobachter'], $roh['nachtlabor'], $roh['privat'] );
 			if ( $lab_an ) { $roh['labor'] = array( 'Labor', mxco_url( array( 'labor' => 1 ) ) ); }
-			if ( in_array( $aktiv, array( 'beobachter', 'nachtlabor', 'privat', 'matrix' ), true ) ) { $aktiv = 'labor'; }
+			if ( in_array( $aktiv, array( 'beobachter', 'nachtlabor', 'privat', 'matrix', 'selbsterkenntnis', 'medial' ), true ) ) { $aktiv = 'labor'; }
 		}
 		// feste Reihenfolge: vorne die Hauptbereiche, hinten Fortschritt und Settings
 		$hinten = array( 'bereich', 'einstellungen' );
@@ -492,7 +492,7 @@ function mxa_sub_leiste( $uid ) {
 	$js = '<script>(function(){function g(){var m=document.querySelector(".mxa-mini"),w=document.querySelector(".mxsb");if(!m||!w||m.querySelector(".k-zaehler"))return;var z=document.querySelector(".mxco-zt");var a1=document.createElement("a");a1.className="k-zurueck";a1.href=z?z.getAttribute("href"):"#";a1.innerHTML="<i>\\u2190</i><span>Zur\\u00fcck</span>";var a2=document.createElement("a");a2.className="k-zaehler";a2.href="#";a2.setAttribute("data-mxzk","1");a2.innerHTML="<i>+</i><span>Z\\u00e4hler</span>";m.insertBefore(a2,m.firstChild);m.insertBefore(a1,m.firstChild)}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){setTimeout(g,50)})}else{setTimeout(g,50)}})();</script>';
 	return $css . '<div class="mxsb">' . mxa_zk_leiste() . '<a class="mxsb-x mxsb-ci" href="' . esc_url( $ci ) . '"><i aria-hidden="true">&#9989;</i><span>Mein Tag</span></a><a class="mxsb-x mxsb-lb" href="' . esc_url( mxco_url( array( 'labor' => 1 ) ) ) . '" data-labor="1"><i aria-hidden="true">&#128300;</i><span>Labor</span></a></div><div class="mxsb-z">' . $zeilen . '</div>' . mxa_zk_karte() . mxa_labor_sheet() . $js;
 }
-// Labor: ein Fenster von unten mit den vier Werkzeugen Logbuch, Selbsterkenntnis, Matrix & Realität und Nachtjournal (Planet „Labor“ im Orbit, in den Unterseiten als Knopf)
+// Labor: ein Fenster von unten mit den Werkzeugen Logbuch, Selbsterkenntnis, Matrix & Realität, Nachtjournal und Medialität (seit 1.515.0) (Planet „Labor“ im Orbit, in den Unterseiten als Knopf)
 function mxa_labor_sheet() {
 	static $f = false; if ( $f || ! is_user_logged_in() ) { return ''; } $f = true;
 	$kl = array(
@@ -501,12 +501,15 @@ function mxa_labor_sheet() {
 		array( 'matrix', '🌀', 'Matrix & Realität', 'Reality Switch und Traumzeichen im Alltag', '#b9a6ff', '#1f1150', mxco_url( array( 'ansicht' => 'matrix' ) ) ),
 		array( 'nachtlabor', '🌙', 'Nachtlabor', 'Träume, Klarträume, Astralreisen', '#8fd0ff', '#06263d', mxco_url( array( 'ansicht' => 'nachtlabor' ) ) ),
 	);
-	$h = '<div class="mxl-ov" id="mxl-ov" hidden><div class="mxl-bg" data-zu="1"></div><div class="mxl-sh" role="dialog" aria-modal="true" aria-label="Labor"><button type="button" class="mxl-x" data-zu="1" aria-label="Schließen">&times;</button><h3>🔬 Labor</h3><p>Deine vier Werkzeuge für Bewusstsein und Träume</p>';
+	if ( function_exists( 'mxme_html' ) ) { $kl[] = array( 'medial', '✨', 'Medialität', 'Hellsinne, Telepathie, Telekinese', '#7fdcb6', '#06301f', mxco_url( array( 'ansicht' => 'medial' ) ) ); }
+	$zw = array( 4 => 'vier', 5 => 'fünf', 6 => 'sechs' ); $zw = $zw[ count( $kl ) ] ?? (string) count( $kl );
+	$h = '<div class="mxl-ov" id="mxl-ov" hidden><div class="mxl-bg" data-zu="1"></div><div class="mxl-sh" role="dialog" aria-modal="true" aria-label="Labor"><button type="button" class="mxl-x" data-zu="1" aria-label="Schließen">&times;</button><h3>🔬 Labor</h3><p>Deine ' . $zw . ' Werkzeuge für Bewusstsein und Träume</p>';
 	foreach ( $kl as $k ) {
 		$st = (string) mxa_kachel_status( $k[0] ); $ok = '' !== $st && 0 === strpos( $st, '✅' );
 		if ( 'nachtlabor' === $k[0] ) { $txt = false !== strpos( $st, '✅ Traumjournal' ) ? '✓ Traum heute eingetragen' : 'Heute: noch offen'; }
 		elseif ( 'beobachter' === $k[0] ) { $txt = $ok ? '✓ Start-Aspekt gesetzt' : 'Heute: noch offen'; }
 		elseif ( 'matrix' === $k[0] ) { $txt = 'Festhalten, wenn dir etwas auffällt'; }
+		elseif ( 'medial' === $k[0] ) { $txt = $ok ? '✓ Heute geübt' : 'Heute: noch offen'; }
 		else { $txt = $ok ? '✓ ' . trim( str_replace( '✅', '', strtok( $st, "\n" ) ) ) : 'Heute: noch offen'; }
 		$h .= '<div class="mxl-t" style="--c:' . $k[4] . ';--d:' . $k[5] . '"><a class="mxl-ta" href="' . esc_url( $k[6] ) . '"><b>' . esc_html( $k[2] ) . '</b><span class="mxl-in"><em>' . $k[1] . '</em><span>' . esc_html( $k[3] ) . '<small' . ( $ok || 0 === strpos( $txt, '✓' ) ? ' class="ok"' : '' ) . '>' . esc_html( $txt ) . '</small></span></span></a><a class="mxl-p" href="' . esc_url( $k[6] ) . '" aria-label="' . esc_attr( $k[2] ) . ' öffnen">+</a></div>';
 	}

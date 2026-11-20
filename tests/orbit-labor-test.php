@@ -13,4 +13,5 @@ pruef( false !== strpos( $s, "if ( false && function_exists( 'mxu_name' ) )" ), 
 pruef( false !== strpos( $s, "array( 'todo', 'woche', 'labor', 'atmen', 'lernen'," ), 'Leiste behält das Labor-Fenster' );
 pruef( false !== strpos( $s, '.mxn-todo{display:none!important}' ), 'Heute-noch-offen am Handy aus' );
 pruef( false !== strpos( $s, "'medial' => array( '&#10024;', 'Medialität', 'g7' )" ) && false !== strpos( $s, "array( 'medial', 'Medialität', '✨' )" ) && false !== strpos( $s, '.mxo-s.g7 i{' ), 'Medialität ist ein eigener Planet' );
+pruef( false !== strpos( $s, "array( 'medial', '✨', 'Medialität', 'Hellsinne, Telepathie, Telekinese'" ) && false !== strpos( $s, "'matrix', 'selbsterkenntnis', 'medial' ), true ) ) { \$aktiv = 'labor'; }" ) && false === strpos( $s, 'Deine vier Werkzeuge' ), 'Medialität steht im Labor-Fenster, Labor ist dort im Menü markiert' );
 echo $fehler ? "FEHLER: $fehler\n" : "ALLES OK\n";
