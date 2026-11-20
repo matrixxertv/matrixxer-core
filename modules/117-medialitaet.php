@@ -16,6 +16,8 @@ defined( 'ABSPATH' ) || exit;
 
 function mxme_daten() { static $d = null; if ( null === $d ) { $f = dirname( __DIR__ ) . '/data/medialitaet.php'; $d = file_exists( $f ) ? (array) require $f : array( 'karten' => array(), 'bereiche' => array(), 'ziele' => array() ); } return $d; }
 function mxme_ok() { return is_user_logged_in(); }
+// Rotes „NEU“ am Planeten: so lange, bis die Person den Bereich einmal geöffnet hat
+function mxme_neu( $uid ) { return ! get_user_meta( $uid, 'mxme_gesehen', true ); }
 function mxme_url( $a = array() ) { return function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'medial' ) + $a ) : home_url( '/community/?ansicht=medial' ); }
 function mxme_tag( $uid, $ts = null ) {
 	if ( null === $ts && function_exists( 'mxco_heute' ) ) { return (string) mxco_heute( $uid ); }
@@ -202,6 +204,7 @@ function mxme_css() {
 
 function mxme_html() {
 	$uid = get_current_user_id(); if ( ! $uid ) { return ''; } $d = mxme_daten();
+	if ( mxme_neu( $uid ) ) { update_user_meta( $uid, 'mxme_gesehen', 1 ); }
 	$be = array(); foreach ( $d['bereiche'] as $k => $x ) { $ue = array(); foreach ( $x['ue'] as $u ) { $ue[] = array( $u[0], $u[1], (int) $u[2], isset( $u[3] ) ? $u[3] : null ); } $be[] = array( 'k' => $k, 'n' => $x['n'], 'c' => $x['k'], 'i' => $x['i'], 'w' => $x['w'], 'ue' => $ue ); }
 	$ka = array(); foreach ( $d['karten'] as $k => $x ) { $ka[] = array( 'k' => $k, 'n' => $x[0], 'u' => $x[1], 'f' => $x[2] ); }
 	$cfg = array( 'n' => wp_create_nonce( 'mxme' ), 'u' => admin_url( 'admin-ajax.php' ), 'be' => $be, 'ka' => $ka, 'st' => mxme_stand( $uid ), 'li' => mxme_verlauf( $uid ), 'of' => mxme_offen( $uid ), 'talk' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'lesen' ) ) : '' );

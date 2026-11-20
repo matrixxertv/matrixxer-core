@@ -69,11 +69,14 @@ tag( '2026-11-22' ); $r = ruf( array( 'op' => 'wocheauf' ) ); p( true === $r['su
 $r = ruf( array( 'op' => 'wochet', 't' => 'doch Feuer' ) ); p( false === $r['success'], 'nach dem Aufdecken lässt sich der Eindruck nicht mehr ändern' );
 $r = ruf( array( 'op' => 'save', 'b' => 'tele', 'u' => 9, 'r' => 'j' ) ); p( true === $r['success'] && 'Wasser' === $r['data']['li'][0]['t'] && null === $r['data']['of']['w'], 'Bild der Woche gespeichert' );
 tag( '2026-11-23' ); ruf( array( 'op' => 'wochet', 't' => 'neu' ) ); tag( '2026-12-02' ); $o = mxme_offen( 1 ); p( '2026-W48' === $o['w']['w'] && 1 === $o['w']['darf'], 'verpasste Woche lässt sich später aufdecken' );
+// Rotes NEU am Planeten: bis zum ersten Öffnen
+p( true === mxme_neu( 1 ), 'vor dem ersten Öffnen: NEU' );
 // Seite
 $h = mxme_html(); p( false !== strpos( $h, 'id="mxme"' ) && false !== strpos( $h, 'mxme-seite' ) && false === strpos( $h, 'Arzt' ), 'Seite wird ausgegeben' );
 $c = json_decode( html_entity_decode( preg_match( '/data-c="([^"]*)"/', $h, $m ) ? $m[1] : '', ENT_QUOTES ), true ); p( 10 === count( $c['be'] ) && 5 === count( $c['ka'] ) && 11 === count( $c['be'][0]['ue'] ), 'Seite bekommt alle Bereiche und Übungen' );
 p( false === strpos( wp_json_encode( $c['of'] ), 'Vulkan' ) || null !== $c['of']['w']['bild'], 'offenes Bild der Woche steht nicht verdeckt im Seitentext' );
 preg_match_all( '/^function\s+(\w+)\s*\(/m', (string) file_get_contents( __DIR__ . '/../modules/117-medialitaet.php' ), $fm ); foreach ( $fm[1] as $fn ) { p( 0 === strpos( $fn, 'mxme_' ), "Funktion in Spalte 0 heißt mxme_: $fn" ); }
+p( false === mxme_neu( 1 ), 'nach dem ersten Öffnen: kein NEU mehr' );
 foreach ( mxme_klicks() as $k ) { p( false !== strpos( $h, '.' . $k ), "Hover-Schutz kennt $k" ); }
 @unlink( sys_get_temp_dir() . '/mxme-test-meta.json' );
 echo $fehler ? "FEHLER: $fehler von $n\n" : "ALLES OK (Medialität, $n Prüfungen)\n"; exit( $fehler ? 1 : 0 );
