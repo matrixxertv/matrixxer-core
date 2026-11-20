@@ -122,6 +122,11 @@ function mxtb_gruppen_def() {
 				'Neidisch', 'Eifersüchtig', 'Verbittert' ) ),
 			'Leer und rückzugsbereit' => array( '🌫️', array( 'Zurückgezogen', 'Isoliert', 'Leer', 'Taub', 'Gleichgültig', 'Abwesend', 'Wie neben mir', 'Abgestumpft' ) ),
 		),
+		'zy_hg' => array(
+			'Belastend' => array( '😟', array( 'Gereizt', 'Gedrückte Stimmung', 'Ängstlich', 'Antriebslos', 'Überfordert' ) ),
+			'Weich und ruhig' => array( '🕊️', array( 'Sensibel', 'Ruhig' ) ),
+			'Zuversichtlich' => array( '🌤️', array( 'Optimistisch' ) ),
+		),
 		'be_gedanken' => array(
 			'Nähe und Verbundenheit' => array( '💞', array( 'Dankbar', 'Geborgen', 'Gelassen', 'Verbunden', 'Vertraut', 'Liebevoll', 'Verliebt',
 				'Zärtlich', 'Gesehen', 'Verstanden', 'Sicher', 'Zugehörig' ) ),
