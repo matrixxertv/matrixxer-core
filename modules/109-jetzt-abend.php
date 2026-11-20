@@ -95,7 +95,7 @@ function mxjz_cfg( $uid, $st ) {
 	$sm = array(); foreach ( mxln_stimmungen() as $n => $x ) { $sm[] = array( (int) $n, $x[0], $x[1] ); } list( $gft, $gfr ) = mxln_gefuehle( mxtb_eintraege() ); $vt = array(); if ( function_exists( 'mxtr_vtypen' ) ) { foreach ( mxtr_vtypen() as $k => $l ) { $vt[] = array( (string) $k, (string) $l ); } }
 	$bn = function_exists( 'mxbn_ok' ) && mxbn_ok() && function_exists( 'mxbn_aspekte' ); $top = array(); $rest = array(); if ( $bn ) { list( $top, $rest ) = mxbn_aspekte( $uid ); }
 	$sl = array(); foreach ( mxln_slots() as $k => $x ) { $sl[ $k ] = $x[1] . ' ' . $x[0]; }
-	return array( 'jt' => mxjz_jt( $uid ) ? 1 : 0, 'sz' => mxjz_sz( $uid ), 'n' => wp_create_nonce( 'mxjz' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'bn' => $bn ? wp_create_nonce( 'mxbn' ) : '', 'stand' => $st, 'sm' => $sm, 'sl' => $sl, 'gft' => $gft, 'gfr' => $gfr,
+	return array( 'jt' => mxjz_jt( $uid ) ? 1 : 0, 'sz' => mxjz_sz( $uid ), 'n' => wp_create_nonce( 'mxjz' ), 'u' => admin_url( 'admin-ajax.php' ), 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'bn' => $bn ? wp_create_nonce( 'mxbn' ) : '', 'stand' => $st, 'sm' => $sm, 'sl' => $sl, 'gft' => $gft, 'gfr' => $gfr, 'gfg' => function_exists( 'mxln_gf_gruppen' ) ? mxln_gf_gruppen( array_merge( (array) $gft, (array) $gfr ) ) : array(),
 		'top' => $top, 'rest' => $rest, 'lu' => $bn && function_exists( 'mxbn_luecken' ) ? mxbn_luecken() : array(), 'arten' => function_exists( 'mxbn_rs_arten' ) ? mxbn_rs_arten() : array(), 'sprj' => function_exists( 'mxbo_sprung_arten_je' ) ? mxbo_sprung_arten_je() : array(), 'spr' => function_exists( 'mxbo_sprung_arten' ) ? array_values( (array) mxbo_sprung_arten() ) : array(),
 		'trig' => function_exists( 'mxbo_t_speichern' ) ? 1 : 0, 'lbok' => function_exists( 'mxz_c' ) && mxz_c( 'dankbarkeit' ) ? 1 : 0, 'vt' => $vt, 'sae' => function_exists( 'mxnn_saetze' ) ? mxnn_saetze() : ( function_exists( 'mxmr_saetze' ) ? mxmr_saetze() : array() ),
 		'zul' => function_exists( 'mxmr_intention_zuletzt' ) ? mxmr_intention_zuletzt( $uid ) : array(), 'intok' => function_exists( 'mxnn_save_intention' ) || function_exists( 'mxmr_save_intention' ) ? 1 : 0,
@@ -229,7 +229,7 @@ function mxjz_js() {
   if(W.getAttribute("data-inl")&&window.mxci&&window.mxci.btRows)window.mxci.btRows(bd,slot);
   if(!mitGf)return;bd.appendChild(el("p","mxjz-lb","Gefühle"));
   if(W.getAttribute("data-inl")&&window.mxci&&window.mxci.mehr){var alle1=(C.gft||[]).concat(C.gfr||[]);(c.gf||[]).forEach(function(q){if(alle1.indexOf(q)<0)alle1.push(q)});
-   window.mxci.mehr(bd,{opts:alle1,sel:c.gf||[],ph:"Gefühle wählen",chg:function(v,cb){jz({o:"check",slot:slot,gfda:1,gf:v},function(er){cb(er)})}});return}
+   window.mxci.mehr(bd,{opts:alle1,grp:C.gfg,sel:c.gf||[],ph:"Gefühle wählen",chg:function(v,cb){jz({o:"check",slot:slot,gfda:1,gf:v},function(er){cb(er)})}});return}
   var ch=el("div","mxjz-ch"),sel=(c.gf||[]).slice(),auf=false;
   var bau=function(){ch.innerHTML="";var li=(C.gft||[]).slice();(C.gfr||[]).forEach(function(q){if(auf||sel.indexOf(q)>-1)li.push(q)});
    li.forEach(function(q){var b=btn("mxjz-chip"+(sel.indexOf(q)>-1?" on":""),q);b.onclick=function(){var i=sel.indexOf(q);if(i>-1)sel.splice(i,1);else sel.push(q);b.classList.toggle("on",i<0);jz({o:"check",slot:slot,gfda:1,gf:sel})};ch.appendChild(b)});
