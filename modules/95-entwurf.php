@@ -67,7 +67,7 @@ var sub=JSON.parse(ls(function(){return localStorage.getItem(P+"sub")})||"null")
 if(sub){ls(function(){localStorage.removeItem(P+"sub")});if(Date.now()-sub.t<15000&&!document.querySelector(".mxk-fehler")){ls(function(){localStorage.removeItem(P+sub.k)});ax({do:"del",k:sub.k})}}
  function alle(){document.querySelectorAll("form").forEach(bind)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",alle);else alle();
-try{new MutationObserver(function(){alle()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+var at=0;try{new MutationObserver(function(){if(at)return;at=setTimeout(function(){at=0;alle()},300)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();</script>
 JS;
 	echo str_replace( array( '__U__', '__N__', '__ID__' ), array( wp_json_encode( admin_url( 'admin-ajax.php' ) ), wp_json_encode( wp_create_nonce( 'mxdr' ) ), (int) $u ), $js );

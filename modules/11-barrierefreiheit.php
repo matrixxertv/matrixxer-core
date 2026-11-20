@@ -213,7 +213,19 @@ add_action('wp_footer', function () {
         }
 
         runAllFixes();
-        new MutationObserver(runAllFixes).observe(document.body, { childList: true, subtree: true });
+        // Seit 1.516.1 gebündelt: nicht mehr bei jeder kleinen Änderung der Seite, sondern höchstens alle 400 ms und nie, während jemand tippt
+        // (vorher liefen alle Prüfungen bei jeder Änderung sofort, das hat das Schreiben in der App gebremst)
+        var mxWarten = 0;
+        var mxSpaeter = function () {
+            if (mxWarten) return;
+            mxWarten = setTimeout(function () {
+                mxWarten = 0;
+                var a = document.activeElement;
+                if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' || a.isContentEditable)) { mxSpaeter(); return; }
+                runAllFixes();
+            }, 400);
+        };
+        new MutationObserver(mxSpaeter).observe(document.body, { childList: true, subtree: true });
     })();
     </script>
     <?php
