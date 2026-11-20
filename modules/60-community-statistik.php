@@ -210,6 +210,16 @@ function mxcs_daten() {
 	$add( 'Logbuch', 'Mein Tag: etwas abgehakt', mxcs_meta( 'mxht_man', 'mxcs_ts_tag', function ( $k, $x ) { return ! empty( $x ); } ) );
 	$add( 'Nachtlabor', 'Academy: Lektion erledigt (alle Kurse)', mxcs_meta( 'mxacd_done', function ( $k, $x ) { return 0; }, function ( $k, $x ) { return ! empty( $x ); } ) );
 
+	// Medialität (seit 1.516.3): Übungen aus modules/117-medialitaet.php (Meta 'mxme_e'), insgesamt, je Bild-Karte und nach Art
+	if ( function_exists( 'mxme_daten' ) ) {
+		$mk = array(); $mn = array(); $md = mxme_daten(); foreach ( (array) ( $md['bereiche'] ?? array() ) as $bk => $bx ) { $mk[ $bk ] = (string) ( $bx['k'] ?? '' ); } foreach ( (array) ( $md['karten'] ?? array() ) as $kk => $kx ) { $mn[ $kk ] = (string) ( $kx[0] ?? $kk ); }
+		$add( 'Medialität', 'Übung festgehalten (alle Lernbereiche)', mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && isset( $x['b'] ); } ) );
+		foreach ( $mn as $kk => $name ) { $add( 'Medialität', 'Karte ' . $name, mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) use ( $mk, $kk ) { return is_array( $x ) && ( $mk[ (string) ( $x['b'] ?? '' ) ] ?? '' ) === $kk; } ) ); }
+		$add( 'Medialität', 'Treffer-Übung mit Zähler (Raten, Absicht, für zwei)', mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['n'] ); } ) );
+		$add( 'Medialität', 'Zielbild, Ziel von morgen oder Bild der Woche aufgedeckt', mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && '' !== (string) ( $x['z'] ?? '' ); } ) );
+		$add( 'Medialität', 'Eindruck notiert (Medial-Journal)', mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && '' !== trim( (string) ( $x['t'] ?? '' ) ); } ) );
+	}
+
 	// Mentor Portal: wer hat zuletzt wann mit der jeweiligen KI gesprochen (Zeitpunkt der letzten Antwort je Person und Bereich)
 	if ( function_exists( 'mxp_tags' ) ) {
 		$mp = mxp_tags(); $lc = array();
@@ -250,7 +260,7 @@ function mxcs_daten() {
 function mxcs_farben() {
 	return array(
 		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Beobachter' => array( '#7c4dff', '#f0eaff' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
-		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
+		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Medialität' => array( '#0f8a6a', '#e0f5ee' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
 		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
 	);
 }
