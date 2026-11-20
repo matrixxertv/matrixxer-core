@@ -70,13 +70,13 @@ $r = ruf( array( 'op' => 'wochet', 't' => 'doch Feuer' ) ); p( false === $r['suc
 $r = ruf( array( 'op' => 'save', 'b' => 'tele', 'u' => 9, 'r' => 'j' ) ); p( true === $r['success'] && 'Wasser' === $r['data']['li'][0]['t'] && null === $r['data']['of']['w'], 'Bild der Woche gespeichert' );
 tag( '2026-11-23' ); ruf( array( 'op' => 'wochet', 't' => 'neu' ) ); tag( '2026-12-02' ); $o = mxme_offen( 1 ); p( '2026-W48' === $o['w']['w'] && 1 === $o['w']['darf'], 'verpasste Woche lässt sich später aufdecken' );
 // Rotes NEU am Planeten: bis zum ersten Öffnen
-p( true === mxme_neu( 1 ), 'vor dem ersten Öffnen: NEU' );
+tag( '2026-11-20' ); p( true === mxme_neu( 1 ), 'NEU am Planeten in den ersten zwei Wochen' ); tag( '2026-12-04' ); p( true === mxme_neu( 1 ), 'NEU bis einschließlich 4. Dezember' ); tag( '2026-12-05' ); p( false === mxme_neu( 1 ), 'ab 5. Dezember kein NEU mehr' ); tag( '2026-11-23' );
 // Seite
 $h = mxme_html(); p( false !== strpos( $h, 'id="mxme"' ) && false !== strpos( $h, 'mxme-seite' ) && false === strpos( $h, 'Arzt' ), 'Seite wird ausgegeben' );
 $c = json_decode( html_entity_decode( preg_match( '/data-c="([^"]*)"/', $h, $m ) ? $m[1] : '', ENT_QUOTES ), true ); p( 10 === count( $c['be'] ) && 5 === count( $c['ka'] ) && 11 === count( $c['be'][0]['ue'] ), 'Seite bekommt alle Bereiche und Übungen' );
 p( false === strpos( wp_json_encode( $c['of'] ), 'Vulkan' ) || null !== $c['of']['w']['bild'], 'offenes Bild der Woche steht nicht verdeckt im Seitentext' );
 preg_match_all( '/^function\s+(\w+)\s*\(/m', (string) file_get_contents( __DIR__ . '/../modules/117-medialitaet.php' ), $fm ); foreach ( $fm[1] as $fn ) { p( 0 === strpos( $fn, 'mxme_' ), "Funktion in Spalte 0 heißt mxme_: $fn" ); }
-p( false === mxme_neu( 1 ), 'nach dem ersten Öffnen: kein NEU mehr' );
+p( true === mxme_neu( 1 ), 'NEU bleibt auch nach dem Öffnen' );
 // Kein HTML im Klartext im Skript: Filter auf dem Seiteninhalt (Überschriften-Anker) dürfen nichts verändern können
 preg_match( '/<script>(.*)<\/script>/s', $h, $sk ); p( isset( $sk[1] ) && strlen( $sk[1] ) > 5000 && ! preg_match( '/<[A-Za-z\/!]/', $sk[1] ) && false === strpos( str_replace( '&&', '', $sk[1] ), '&' ), 'im Skript steht kein HTML-Tag und keine Entität im Klartext' );
 $anker = preg_replace_callback( '/<h([2-4])(\s[^>]*)?>(.*?)<\/h\1>/is', function ( $x ) { return '<h' . $x[1] . ' id="x">' . $x[3] . '</h' . $x[1] . '>'; }, $h ); p( $anker === $h, 'Überschriften-Anker finden in der Ausgabe nichts zum Verändern' );
