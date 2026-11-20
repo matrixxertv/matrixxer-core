@@ -647,7 +647,7 @@ function mxep_woche_html( $s, $wp, $hinweis = '', $rueck = false ) {
 		}
 		$li = ''; foreach ( $namen as $k => $nm ) { if ( '' !== $m[ $k ] ) { $li .= '<li class="mh">' . esc_html( $nm ) . '</li>' . $m[ $k ]; } }
 		$tn = $tage[ (int) gmdate( 'w', $start + $d * 86400 ) ];
-		$k8 .= '<div class="mxep-wt w' . $d . '"><div class="mxep-wh"><b>' . esc_html( $tn ) . '</b><small>' . $z0( $ke ) . ' kcal</small></div><ul>' . $li . '</ul></div>';
+		$k8 .= '<div class="mxep-wt w' . $d . '" data-w="' . (int) $d . '"><button type="button" class="mxep-wh" aria-expanded="false"><b>' . esc_html( $tn ) . '</b><small>' . $z0( $ke ) . ' kcal</small><i>▾</i></button><div class="mxep-wb"><ul>' . $li . '</ul></div></div>';
 	}
 	// Wochen-Karte (die achte Kachel, damit die Reihen voll sind)
 	$luecke = array(); $mit75 = 0;
@@ -659,9 +659,9 @@ function mxep_woche_html( $s, $wp, $hinweis = '', $rueck = false ) {
 	}
 	usort( $luecke, function ( $x, $y ) { return $x[0] <=> $y[0]; } );
 	$off = array(); foreach ( $luecke as $l ) { $off[] = esc_html( $Z['z'][ $l[1] ]['n'] ); }
-	$k8 .= '<div class="mxep-wt w7"><div class="mxep-wh"><b>Die Woche</b><small>' . $z0( $W['en'] ) . ' kcal</small></div><div class="mxep-wf"><p><b>' . $c['n75'] . ' von ' . $c['nb'] . '</b> Vitamine und Mineralstoffe sind über das Essen zu mindestens 75 % gedeckt.</p>'
+	$k8 .= '<div class="mxep-wt w7" data-w="7"><button type="button" class="mxep-wh" aria-expanded="false"><b>Die Woche</b><small>' . $z0( $W['en'] ) . ' kcal</small><i>▾</i></button><div class="mxep-wb"><div class="mxep-wf"><p><b>' . $c['n75'] . ' von ' . $c['nb'] . '</b> Vitamine und Mineralstoffe sind über das Essen zu mindestens 75 % gedeckt.</p>'
 		. ( $off ? '<p class="o">Offen bleibt: ' . implode( ', ', $off ) . '.</p>' : '<p class="g">Alles ist gedeckt.</p>' )
-		. '</div></div>';
+		. '</div></div></div>';
 	$h .= '<div class="mxep-wg">' . $k8 . '</div>';
 	// Deckung der Woche
 	$nb = 0; $ob = 0; $gr = array( 'v' => '', 's' => '', 'm' => '' );
@@ -1119,6 +1119,8 @@ function mxep_css() {
 .mxtb .mxep-wt{--c:#d9710f;border:2px solid var(--c);border-radius:18px;background:#fff;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .mxtb .mxep-wt.w1{--c:#0e8a8a}.mxtb .mxep-wt.w2{--c:#5b34d1}.mxtb .mxep-wt.w3{--c:#c2417a}.mxtb .mxep-wt.w4{--c:#2a8f3f}.mxtb .mxep-wt.w5{--c:#b8860b}.mxtb .mxep-wt.w6{--c:#2a6fc2}.mxtb .mxep-wt.w7{--c:#2a1670}
 .mxtb .mxep-wh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:var(--c);color:#fff;padding:9px 14px;min-height:44px;box-sizing:border-box}.mxtb .mxep-wh b{font-size:16px;color:#fff}.mxtb .mxep-wh small{font-size:12.5px;color:#fff;opacity:.92}
+.mxtb .mxep-wt .mxep-wb{display:none}.mxtb .mxep-wt.auf .mxep-wb{display:block}.mxtb .mxep-wt.auf{grid-column:1/-1}
+.mxtb button.mxep-wh{width:100%;margin:0;border:0!important;border-radius:0!important;align-items:center;font:inherit;text-align:left;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}.mxtb button.mxep-wh b{flex:1}.mxtb button.mxep-wh i{font-style:normal;font-size:13px;color:#fff;transition:transform .15s}.mxtb .mxep-wt.auf button.mxep-wh i{transform:rotate(180deg)}
 .mxtb .mxep-wt ul{list-style:none!important;margin:0!important;padding:4px 12px 8px!important;flex:1}
 .mxtb .mxep-wt li{display:flex;flex-direction:column;margin:0!important;padding:4px 0!important;border-top:1px solid #efeaf7;list-style:none!important;line-height:1.25}.mxtb .mxep-wt li::before{content:none!important}
 .mxtb .mxep-wt li.mh{border-top:0;padding:8px 0 2px!important;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}.mxtb .mxep-wt li.mh:first-child{padding-top:4px!important}
@@ -1150,8 +1152,8 @@ function epPfSet(w,h){var c=w.querySelector(".mxep-pf");if(!c||!h)return;var o=[
 function epAlt(w){var p=epP(w);if(p)p.setAttribute("data-l","0")}
 function epLad(w){var p=epP(w);if(!p||p.getAttribute("data-l")==="1")return;p.setAttribute("data-l","1");p.innerHTML='<p class="mxk-small">Dein Plan wird gerechnet …</p>';
 post({action:"mxep",op:"zeigen"},function(d,er){if(d&&d.html){epSet(w,d.html)}else{p.setAttribute("data-l","0");p.innerHTML='<p class="mxk-small">'+esc(er||"Das hat nicht geklappt.")+"</p>"}})}
-function epOp(w,f,bt,anc){var p=epP(w);if(!p||p.getAttribute("data-b"))return;p.setAttribute("data-b","1");if(bt)bt.disabled=true;f.action="mxep";var a0=anc?anc(p):null,y0=a0?a0.getBoundingClientRect().top:0;
-post(f,function(d,er){p.removeAttribute("data-b");if(bt)bt.disabled=false;if(d&&d.html){epSet(w,d.html);epPfSet(w,d.pf);if(a0)epHalt(function(){return anc(p)},y0)}else{var m=p.querySelector(".mxep-msg");if(m)m.textContent=er||"Das hat nicht geklappt."}})}
+function epOp(w,f,bt,anc){var p=epP(w);if(!p||p.getAttribute("data-b"))return;p.setAttribute("data-b","1");if(bt)bt.disabled=true;f.action="mxep";var of=[];p.querySelectorAll(".mxep-wt.auf").forEach(function(x){of.push(x.getAttribute("data-w"))});var a0=anc?anc(p):null,y0=a0?a0.getBoundingClientRect().top:0;
+post(f,function(d,er){p.removeAttribute("data-b");if(bt)bt.disabled=false;if(d&&d.html){epSet(w,d.html);epPfSet(w,d.pf);of.forEach(function(k){var x=p.querySelector('.mxep-wt[data-w="'+k+'"]');if(x){x.classList.add("auf");var hb=x.querySelector(".mxep-wh");if(hb)hb.setAttribute("aria-expanded","true")}});if(a0)epHalt(function(){return anc(p)},y0)}else{var m=p.querySelector(".mxep-msg");if(m)m.textContent=er||"Das hat nicht geklappt."}})}
 function epUeb(w,k,bt){var n=0;w.querySelectorAll(".mxep-l li").forEach(function(li){var mk=li.getAttribute("data-k");if(k!==null&&mk!==k)return;var z=w.querySelector('.mxes-c[data-zk="'+epK[mk]+'"]'),bx=z?z.querySelector(".mxlm"):null;
 if(!bx&&z&&mk==="3"){var sb=z.querySelector(".mxes-sn");if(sb){sb.click();bx=z.querySelector(".mxlm")}}if(!bx)return;
 var r=add(bx,{n:li.getAttribute("data-n"),id:li.getAttribute("data-id"),m:li.getAttribute("data-m"),e:li.getAttribute("data-e")});n++;var ni=r&&r.querySelector("input[type=number]");if(ni)ni.dispatchEvent(new Event("change",{bubbles:true}))});
@@ -1173,6 +1175,7 @@ if(t.closest(".mxep-kx")){e.preventDefault();t.closest(".mxep-kiv").innerHTML=""
 if((b=t.closest(".mxep-kok"))){e.preventDefault();b.disabled=true;post({action:"mxep",op:"ki_ok",v:b.getAttribute("data-v")},function(d,er){if(!d||!d.ok){b.disabled=false;var kf=b.closest(".mxep-kiv");kf.insertAdjacentHTML("beforeend",'<p class="mxep-kf">'+esc(er||"Das hat nicht geklappt.")+"</p>");return}
 epPfSet(w,d.pf);epAlt(w);var st=w.querySelector(".mxes-bm");if(st)st.textContent="✓ Übernommen";if(d.form){var fo=w.querySelector(".mxes-bo");if(fo){fo.value=d.form;emBd(w)}}});return}
 if((b=t.closest(".mxep-tg button"))){e.preventDefault();if(b.classList.contains("on"))return;epOp(w,{op:b.getAttribute("data-v")==="woche"?"woche":"zeigen"},b);return}
+if((b=t.closest(".mxep-wh"))){e.preventDefault();var wt=b.closest(".mxep-wt");b.setAttribute("aria-expanded",wt.classList.toggle("auf")?"true":"false");return}
 if((b=t.closest(".mxep-wok"))){e.preventDefault();epOp(w,{op:"wok",id:b.getAttribute("data-id")},b);return}
 if((b=t.closest(".mxep-wja"))){e.preventDefault();epOp(w,{op:"wja",id:b.getAttribute("data-id")},b);return}
 if((b=t.closest(".mxep-wtx"))){e.preventDefault();var tl=b.closest("li"),td=tl.getAttribute("data-d"),ti=tl.getAttribute("data-i");epOp(w,{op:"wtausch",d:td,i:ti},b,function(p){return p.querySelector('.mxep-wt li[data-d="'+td+'"][data-i="'+ti+'"]')});return}
