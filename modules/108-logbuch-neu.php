@@ -271,8 +271,12 @@ function mxln_bt_def() {
 		foreach ( $bb[ $id ][3] as $k => $f ) {
 			$typ = $f[0]; if ( ! in_array( $typ, array( 'chips', 'wahl', 'skala', 'text' ), true ) ) { continue; }
 			$opt = in_array( $typ, array( 'chips', 'wahl' ), true ) ? array_values( array_map( 'strval', (array) mxtb_liste( $k, $f[2] ?? array(), $s ) ) ) : array();
+			if ( 'zy_hg' === $k ) { foreach ( mxln_gf_def() as $gd ) { foreach ( $gd[2] as $w ) { if ( ! in_array( $w, $opt, true ) ) { $opt[] = $w; } } } } // Hintergrund-Stimmung: dieselbe Liste wie bei Gefühle
 			$e = array( 'k' => $k, 't' => $typ, 'l' => (string) $f[1], 'o' => $opt, 's' => in_array( $k, mxln_bt_slotfelder(), true ) ? 1 : 0 );
 			if ( 'chips' === $typ && function_exists( 'mxtb_gruppiere' ) && function_exists( 'mxtb_gk' ) && isset( mxtb_gruppen_def()[ mxtb_gk( $k ) ] ) && $opt ) { $gg = mxtb_gruppiere( $k, $opt ); if ( count( $gg ) > 1 ) { $e['g'] = $gg; } }
+			if ( 'zy_hg' === $k && 'chips' === $typ && $opt ) { // Wörter der alten Zyklus-Liste, die in der Gefühle-Liste fehlen, kommen in die passende Gruppe statt in „Sonstige“
+				$ex = array( 'Gedrückte Stimmung' => 5, 'Antriebslos' => 5, 'Lethargisch' => 5, 'Resignierend' => 5, 'Sensibel' => 5, 'Überfordert' => 4, 'Optimistisch' => 0 ); $gd = mxln_gf_def(); $gl = array(); foreach ( $gd as $gi => $gx ) { $gl[ $gi ] = array_values( $gx[2] ); }
+				foreach ( $ex as $w => $gi ) { if ( in_array( $w, $opt, true ) ) { $gl[ $gi ][] = $w; } } $gg = array(); foreach ( $gd as $gi => $gx ) { $it = array_values( array_filter( $gl[ $gi ], function ( $w ) use ( $opt ) { return in_array( $w, $opt, true ); } ) ); if ( $gi === count( $gd ) - 1 ) { $it = array_values( array_diff( $opt, array_merge( ...array_values( array_slice( $gl, 0, -1 ) ) ) ) ); } if ( $it ) { $gg[] = array( $gx[0], $gx[1], $it ); } } $e['g'] = $gg; }
 			$fl[] = $e;
 		}
 		if ( $fl ) { $o[ $id ] = array( 'i' => (string) $bb[ $id ][0], 't' => (string) $bb[ $id ][1], 'f' => $fl ); }
