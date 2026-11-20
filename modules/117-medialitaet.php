@@ -214,56 +214,58 @@ function mxme_html() {
 }
 
 // Im Skript steht kein „function“ am Zeilenanfang: das Plugin prüft Funktionsnamen in Spalte 0 und würde das Modul sonst überspringen.
+// Im Skript steht außerdem kein HTML-Tag im Klartext (\x3C statt der spitzen Klammer, \x26 statt des Und-Zeichens): Filter auf dem Seiteninhalt wie die
+// Überschriften-Anker (modules/74-ueberschriften-anker.php) verändern sonst Überschriften mitten im Skript, und die ganze Seite bleibt leer (Fehler in 1.514.0).
 function mxme_js() {
 	return '<script>' . <<<'JS'
 (function(){
 var W=document.getElementById("mxme");if(!W||W.getAttribute("data-js"))return;W.setAttribute("data-js","1");
 var C=JSON.parse(W.getAttribute("data-c")),S=C.st,L=C.li,OF=C.of,seite=document.getElementById("mxme-seite"),ov=null,sicht=null,timer=null;
- function h(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
- function B(k){for(var i=0;i<C.be.length;i++)if(C.be[i].k===k)return C.be[i];return null}
- function K(k){for(var i=0;i<C.ka.length;i++)if(C.ka[i].k===k)return C.ka[i];return null}
+ function h(s){return String(s==null?"":s).replace(/\x26/g,"\x26amp;").replace(/\x3C/g,"\x26lt;").replace(/\x3E/g,"\x26gt;").replace(/\x22/g,"\x26quot;")}
+ function B(k){for(var i=0;i< C.be.length;i++)if(C.be[i].k===k)return C.be[i];return null}
+ function K(k){for(var i=0;i< C.ka.length;i++)if(C.ka[i].k===k)return C.ka[i];return null}
  function dunkel(f){return f==="#b8860b"?"#6b4e06":(f==="#3d6f9e"?"#234a70":"#0f5a3f")}
  function zufall(n){var a=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(a);return a[0]%n}
  function komma(x){return String(Math.round(x*10)/10).replace(".",",")}
- function gemacht(b){var m=S.b[b.k].m,n=0;for(var i=0;i<b.ue.length;i++)if(m[i])n++;return n}
- function naechste(b){var m=S.b[b.k].m;for(var i=0;i<b.ue.length;i++)if(!m[i])return i;return -1}
+ function gemacht(b){var m=S.b[b.k].m,n=0;for(var i=0;i< b.ue.length;i++)if(m[i])n++;return n}
+ function naechste(b){var m=S.b[b.k].m;for(var i=0;i< b.ue.length;i++)if(!m[i])return i;return -1}
  function bereiche(k){return C.be.filter(function(b){return b.c===k})}
  function datum(d){var p=String(d).split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:d}
 // Übung des Tages: zuerst das Fundament der Reihe nach, danach wechselt der Lernbereich jeden Tag
  function heuteUe(){
   var f=bereiche("fund"),i,j;
-  for(i=0;i<f.length;i++){j=naechste(f[i]);if(j>-1&&gemacht(f[i])<4)return[f[i],j]}
+  for(i=0;i< f.length;i++){j=naechste(f[i]);if(j>-1&&gemacht(f[i])<4)return[f[i],j]}
   var t=Math.floor(Date.now()/864e5),b=C.be[t%C.be.length];j=naechste(b);if(j<0)j=t%b.ue.length;return[b,j]
 }
  function kachel(k,breit){
   var ka=K(k),bs=bereiche(k),g=0,a=0,he=0,nx="";
   bs.forEach(function(b){g+=gemacht(b);a+=b.ue.length;if(S.b[b.k].h)he=1;var j=naechste(b);if(!nx&&j>-1)nx=b.ue[j][0]});
   var st=g===0?"Noch nicht begonnen":(g>=a?"Alle "+a+" Übungen gemacht":g+" von "+a+" geübt"+(nx?" · weiter: "+nx:""));
-  var tx="<b>"+h(ka.n)+"</b><small>"+h(ka.u)+"</small><small class=\"st\">"+h(st)+"</small>";
-  return "<button type=\"button\" class=\"mxme-bk bg-"+k+(breit?" breit":"")+"\" data-k=\""+k+"\" style=\"--tc:"+ka.f+";--tcd:"+dunkel(ka.f)+";--p:"+Math.round(100*g/Math.max(1,a))+"%\"><span class=\"mxme-pi\"></span>"+(breit?"<span class=\"tx\">"+tx+"</span>":tx)+(he?"<span class=\"ok\" title=\"Heute geübt\">✓</span>":"")+"</button>";
+  var tx="\x3Cb>"+h(ka.n)+"\x3C/b>\x3Csmall>"+h(ka.u)+"\x3C/small>\x3Csmall class=\"st\">"+h(st)+"\x3C/small>";
+  return "\x3Cbutton type=\"button\" class=\"mxme-bk bg-"+k+(breit?" breit":"")+"\" data-k=\""+k+"\" style=\"--tc:"+ka.f+";--tcd:"+dunkel(ka.f)+";--p:"+Math.round(100*g/Math.max(1,a))+"%\">\x3Cspan class=\"mxme-pi\">\x3C/span>"+(breit?"\x3Cspan class=\"tx\">"+tx+"\x3C/span>":tx)+(he?"\x3Cspan class=\"ok\" title=\"Heute geübt\">✓\x3C/span>":"")+"\x3C/button>";
 }
  function quoteKurz(){var x=0,n=0;for(var k in S.w){x+=S.w[k][0];n+=S.w[k][1]}return n?x+" von "+n+" Treffern":"Noch keine Runde"}
  function wegKurz(){var g=0,a=0;C.be.forEach(function(b){g+=gemacht(b);a+=b.ue.length});return g+" von "+a+" Übungen"}
  function zeichne(){
   var hu=heuteUe();
-  seite.innerHTML="<div class=\"mxme-top\"><div class=\"mxme-ek\"><h2>✨ Medialität</h2><p class=\"ut\">Deine feinen Sinne trainieren</p>"
-  +"<p>Hellsehen, Hellfühlen, Telepathie und mehr lassen sich üben wie ein Muskel: kurz, regelmäßig und mit ehrlichem Mitschreiben.</p>"
-  +"<ul><li><i>1</i><span>Starte mit dem Fundament: Drittes Auge und Empfangszustand.</span></li><li><i>2</i><span>Wähle danach frei. Jede Karte hat zwei Lernbereiche mit Übungen von leicht nach schwer.</span></li><li><i>3</i><span>Halte nach jeder Übung fest, was war. Bei Treffer-Übungen zeigt dir die App den Zufallswert daneben.</span></li></ul>"
-  +"<button type=\"button\" class=\"mxme-ht\" data-b=\""+hu[0].k+"\" data-u=\""+hu[1]+"\"><i>"+hu[0].i+"</i><span><small>"+(S.heute?"Heute schon geübt · noch eine?":"Deine Übung für heute")+"</small><b>"+h(hu[0].ue[hu[1]][0])+"</b></span><em>›</em></button></div>"
-  +"<div class=\"mxme-re\"><div class=\"mxme-ra\" style=\"--rc:#b8860b\"><h3>Fundament</h3><div>"+kachel("fund",1)+"</div></div>"
-  +"<div class=\"mxme-ra\" style=\"--rc:#1f8a63\"><h3>Lernbereiche</h3><div class=\"mxme-g\">"+kachel("sehen")+kachel("fuehlen")+kachel("verb")+kachel("geist")+"</div></div></div></div>"
-  +"<div class=\"mxme-ra\" style=\"--rc:#3d6f9e\"><h3>Im Überblick</h3><div class=\"mxme-ug\">"
-  +"<button type=\"button\" class=\"mxme-ut\" data-ue=\"quote\"><i>🎯</i><b>Trefferquote</b><small>"+h(quoteKurz())+"</small></button>"
-  +"<button type=\"button\" class=\"mxme-ut\" data-ue=\"weg\"><i>🪜</i><b>Mein Weg</b><small>"+h(wegKurz())+"</small></button>"
-  +"<button type=\"button\" class=\"mxme-ut\" data-ue=\"verlauf\"><i>🗂</i><b>Verlauf Medialität</b><small>"+S.n+(S.n===1?" Eintrag":" Einträge")+"</small></button>"
-  +"<button type=\"button\" class=\"mxme-ut\" data-ue=\"journal\"><i>📔</i><b>Medial-Journal</b><small>Deine Eindrücke zum Nachlesen</small></button>"
-  +"</div></div>";
+  seite.innerHTML="\x3Cdiv class=\"mxme-top\">\x3Cdiv class=\"mxme-ek\">\x3Ch2>✨ Medialität\x3C/h2>\x3Cp class=\"ut\">Deine feinen Sinne trainieren\x3C/p>"
+  +"\x3Cp>Hellsehen, Hellfühlen, Telepathie und mehr lassen sich üben wie ein Muskel: kurz, regelmäßig und mit ehrlichem Mitschreiben.\x3C/p>"
+  +"\x3Cul>\x3Cli>\x3Ci>1\x3C/i>\x3Cspan>Starte mit dem Fundament: Drittes Auge und Empfangszustand.\x3C/span>\x3C/li>\x3Cli>\x3Ci>2\x3C/i>\x3Cspan>Wähle danach frei. Jede Karte hat zwei Lernbereiche mit Übungen von leicht nach schwer.\x3C/span>\x3C/li>\x3Cli>\x3Ci>3\x3C/i>\x3Cspan>Halte nach jeder Übung fest, was war. Bei Treffer-Übungen zeigt dir die App den Zufallswert daneben.\x3C/span>\x3C/li>\x3C/ul>"
+  +"\x3Cbutton type=\"button\" class=\"mxme-ht\" data-b=\""+hu[0].k+"\" data-u=\""+hu[1]+"\">\x3Ci>"+hu[0].i+"\x3C/i>\x3Cspan>\x3Csmall>"+(S.heute?"Heute schon geübt · noch eine?":"Deine Übung für heute")+"\x3C/small>\x3Cb>"+h(hu[0].ue[hu[1]][0])+"\x3C/b>\x3C/span>\x3Cem>›\x3C/em>\x3C/button>\x3C/div>"
+  +"\x3Cdiv class=\"mxme-re\">\x3Cdiv class=\"mxme-ra\" style=\"--rc:#b8860b\">\x3Ch3>Fundament\x3C/h3>\x3Cdiv>"+kachel("fund",1)+"\x3C/div>\x3C/div>"
+  +"\x3Cdiv class=\"mxme-ra\" style=\"--rc:#1f8a63\">\x3Ch3>Lernbereiche\x3C/h3>\x3Cdiv class=\"mxme-g\">"+kachel("sehen")+kachel("fuehlen")+kachel("verb")+kachel("geist")+"\x3C/div>\x3C/div>\x3C/div>\x3C/div>"
+  +"\x3Cdiv class=\"mxme-ra\" style=\"--rc:#3d6f9e\">\x3Ch3>Im Überblick\x3C/h3>\x3Cdiv class=\"mxme-ug\">"
+  +"\x3Cbutton type=\"button\" class=\"mxme-ut\" data-ue=\"quote\">\x3Ci>🎯\x3C/i>\x3Cb>Trefferquote\x3C/b>\x3Csmall>"+h(quoteKurz())+"\x3C/small>\x3C/button>"
+  +"\x3Cbutton type=\"button\" class=\"mxme-ut\" data-ue=\"weg\">\x3Ci>🪜\x3C/i>\x3Cb>Mein Weg\x3C/b>\x3Csmall>"+h(wegKurz())+"\x3C/small>\x3C/button>"
+  +"\x3Cbutton type=\"button\" class=\"mxme-ut\" data-ue=\"verlauf\">\x3Ci>🗂\x3C/i>\x3Cb>Verlauf Medialität\x3C/b>\x3Csmall>"+S.n+(S.n===1?" Eintrag":" Einträge")+"\x3C/small>\x3C/button>"
+  +"\x3Cbutton type=\"button\" class=\"mxme-ut\" data-ue=\"journal\">\x3Ci>📔\x3C/i>\x3Cb>Medial-Journal\x3C/b>\x3Csmall>Deine Eindrücke zum Nachlesen\x3C/small>\x3C/button>"
+  +"\x3C/div>\x3C/div>";
 }
 // ---- Karte ----
  function auf(f,titel,inhalt,zur,gross){
-  if(!ov){ov=document.createElement("div");ov.className="mxme-ov";ov.hidden=true;ov.innerHTML="<div class=\"mxme-bg\" data-zu=\"1\"></div><div class=\"mxme-sh\" role=\"dialog\" aria-modal=\"true\"><div class=\"mxme-kh\"></div><div class=\"mxme-kb\"></div></div>";document.body.appendChild(ov);ov.addEventListener("click",klick);ov.addEventListener("input",tippen);ov.addEventListener("change",tippen)}
+  if(!ov){ov=document.createElement("div");ov.className="mxme-ov";ov.hidden=true;ov.innerHTML="\x3Cdiv class=\"mxme-bg\" data-zu=\"1\">\x3C/div>\x3Cdiv class=\"mxme-sh\" role=\"dialog\" aria-modal=\"true\">\x3Cdiv class=\"mxme-kh\">\x3C/div>\x3Cdiv class=\"mxme-kb\">\x3C/div>\x3C/div>";document.body.appendChild(ov);ov.addEventListener("click",klick);ov.addEventListener("input",tippen);ov.addEventListener("change",tippen)}
   var sh=ov.querySelector(".mxme-sh");sh.style.setProperty("--tc",f);sh.style.setProperty("--tcd",dunkel(f));sh.className="mxme-sh"+(gross?" gross":"");sh.setAttribute("aria-label",titel);
-  ov.querySelector(".mxme-kh").innerHTML=(zur?"<button type=\"button\" class=\"mxme-zur\" data-zur=\"1\" aria-label=\"Zurück\">‹</button>":"")+"<b>"+h(titel)+"</b><button type=\"button\" class=\"mxme-x\" data-zu=\"1\" aria-label=\"Schließen\">×</button>";
+  ov.querySelector(".mxme-kh").innerHTML=(zur?"\x3Cbutton type=\"button\" class=\"mxme-zur\" data-zur=\"1\" aria-label=\"Zurück\">‹\x3C/button>":"")+"\x3Cb>"+h(titel)+"\x3C/b>\x3Cbutton type=\"button\" class=\"mxme-x\" data-zu=\"1\" aria-label=\"Schließen\">×\x3C/button>";
   var kb=ov.querySelector(".mxme-kb");kb.innerHTML=inhalt;kb.scrollTop=0;ov.hidden=false;document.documentElement.classList.add("mxme-lock");
 }
  function zu(){if(timer){clearInterval(timer);timer=null}if(ov)ov.hidden=true;document.documentElement.classList.remove("mxme-lock");sicht=null;zeichne()}
@@ -271,48 +273,48 @@ var C=JSON.parse(W.getAttribute("data-c")),S=C.st,L=C.li,OF=C.of,seite=document.
  function zeigeKarte(k){
   sicht={v:"karte",k:k};var ka=K(k),o="";
   bereiche(k).forEach(function(b){
-    var m=S.b[b.k].m,st=0;o+="<div class=\"mxme-lb\"><h4><i style=\"font-style:normal\">"+b.i+"</i>"+h(b.n)+"<span>"+gemacht(b)+" von "+b.ue.length+"</span></h4><details><summary>Worum geht es?</summary><p>"+h(b.w)+"</p></details>";
-    b.ue.forEach(function(u,i){var s=stufe(i);if(s!==st){st=s;o+="<p class=\"mxme-stu\">Stufe "+s+"</p>"}
-      o+="<button type=\"button\" class=\"mxme-ul"+(m[i]?" ok":"")+"\" data-b=\""+b.k+"\" data-u=\""+i+"\"><i>"+(m[i]?"✓":(i+1))+"</i><span>"+h(u[0])+"</span><small>"+(u[3]?"Mit Zähler · ":"")+u[2]+" Min.</small></button>"});
-    o+="</div>";
+    var m=S.b[b.k].m,st=0;o+="\x3Cdiv class=\"mxme-lb\">\x3Ch4>\x3Ci style=\"font-style:normal\">"+b.i+"\x3C/i>"+h(b.n)+"\x3Cspan>"+gemacht(b)+" von "+b.ue.length+"\x3C/span>\x3C/h4>\x3Cdetails>\x3Csummary>Worum geht es?\x3C/summary>\x3Cp>"+h(b.w)+"\x3C/p>\x3C/details>";
+    b.ue.forEach(function(u,i){var s=stufe(i);if(s!==st){st=s;o+="\x3Cp class=\"mxme-stu\">Stufe "+s+"\x3C/p>"}
+      o+="\x3Cbutton type=\"button\" class=\"mxme-ul"+(m[i]?" ok":"")+"\" data-b=\""+b.k+"\" data-u=\""+i+"\">\x3Ci>"+(m[i]?"✓":(i+1))+"\x3C/i>\x3Cspan>"+h(u[0])+"\x3C/span>\x3Csmall>"+(u[3]?"Mit Zähler · ":"")+u[2]+" Min.\x3C/small>\x3C/button>"});
+    o+="\x3C/div>";
   });
   auf(ka.f,ka.n,o,0,0);
 }
 var lauf=null; // Stand des Werkzeugs der offenen Übung
  function zeigeUebung(bk,i){
   var b=B(bk),u=b.ue[i],ka=K(b.c),w=u[3],o="";sicht={v:"ue",b:bk,u:i,k:b.c};lauf=null;if(timer){clearInterval(timer);timer=null}
-  o+="<div class=\"mxme-meta\"><span>"+b.i+" "+h(b.n)+"</span><span>Stufe "+stufe(i)+"</span><span>"+u[2]+" Min.</span>"+(S.b[bk].m[i]?"<span>"+S.b[bk].m[i]+"× gemacht</span>":"")+"</div><p class=\"mxme-an\">"+h(u[1])+"</p>";
-  if(bk==="tele"&&C.talk){o+="<p style=\"margin:-4px 0 12px;font-size:13.5px\"><a href=\""+h(C.talk)+"\" style=\"color:"+dunkel(ka.f)+";font-weight:800\">Übungspartner in Talk &amp; Austausch finden ›</a></p>"}
-  if(!w){o+="<div class=\"mxme-box\"><div class=\"mxme-row\" style=\"align-items:center\"><span id=\"mxme-tz\" style=\"flex:none;min-width:74px;font-size:24px;font-weight:800;color:"+dunkel(ka.f)+"\">"+zeit(u[2]*60)+"</span><button type=\"button\" class=\"mxme-b2\" data-akt=\"timer\" data-s=\""+(u[2]*60)+"\">Timer starten</button></div></div>"+formular(0)}
-  else if(w.m==="rate"||w.m==="will"||w.m==="send"){o+="<div class=\"mxme-box\" id=\"mxme-wz\"></div><div id=\"mxme-fo\"></div>"}
-  else{o+="<div id=\"mxme-zi\"></div>"}
+  o+="\x3Cdiv class=\"mxme-meta\">\x3Cspan>"+b.i+" "+h(b.n)+"\x3C/span>\x3Cspan>Stufe "+stufe(i)+"\x3C/span>\x3Cspan>"+u[2]+" Min.\x3C/span>"+(S.b[bk].m[i]?"\x3Cspan>"+S.b[bk].m[i]+"× gemacht\x3C/span>":"")+"\x3C/div>\x3Cp class=\"mxme-an\">"+h(u[1])+"\x3C/p>";
+  if(bk==="tele"&&C.talk){o+="\x3Cp style=\"margin:-4px 0 12px;font-size:13.5px\">\x3Ca href=\""+h(C.talk)+"\" style=\"color:"+dunkel(ka.f)+";font-weight:800\">Übungspartner in Talk \x26amp; Austausch finden ›\x3C/a>\x3C/p>"}
+  if(!w){o+="\x3Cdiv class=\"mxme-box\">\x3Cdiv class=\"mxme-row\" style=\"align-items:center\">\x3Cspan id=\"mxme-tz\" style=\"flex:none;min-width:74px;font-size:24px;font-weight:800;color:"+dunkel(ka.f)+"\">"+zeit(u[2]*60)+"\x3C/span>\x3Cbutton type=\"button\" class=\"mxme-b2\" data-akt=\"timer\" data-s=\""+(u[2]*60)+"\">Timer starten\x3C/button>\x3C/div>\x3C/div>"+formular(0)}
+  else if(w.m==="rate"||w.m==="will"||w.m==="send"){o+="\x3Cdiv class=\"mxme-box\" id=\"mxme-wz\">\x3C/div>\x3Cdiv id=\"mxme-fo\">\x3C/div>"}
+  else{o+="\x3Cdiv id=\"mxme-zi\">\x3C/div>"}
   auf(ka.f,u[0],o,1,0);
   if(w&&(w.m==="rate"||w.m==="will"||w.m==="send")){lauf={w:w,i:0,x:0,ziel:-1,wahl:-1,fertig:0};werkzeug()}
   if(w&&(w.m==="ziel"||w.m==="morgen"||w.m==="woche")){zielbild()}
 }
  function zeit(s){var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
  function formular(mitZahl){
-  var o="<div class=\"mxme-box\"><h5>Festhalten</h5>";
-  if(mitZahl){o+="<div class=\"mxme-gr\"><b>"+lauf.x+" von "+lauf.w.n+"</b><small>Zufall wäre "+komma(lauf.w.n/lauf.w.o.length)+"</small></div>"}
-  else{o+="<label>Hat es geklappt?</label><div class=\"mxme-row\" style=\"margin:0 0 10px\"><button type=\"button\" class=\"mxme-r\" data-r=\"j\">Ja</button><button type=\"button\" class=\"mxme-r\" data-r=\"t\">Teilweise</button><button type=\"button\" class=\"mxme-r\" data-r=\"n\">Noch nicht</button></div>"}
-  return o+"<label for=\"mxme-t\">Dein Eindruck (freiwillig)</label><textarea id=\"mxme-t\" placeholder=\"Was hast du wahrgenommen?\"></textarea><div style=\"margin-top:10px\"><button type=\"button\" class=\"mxme-btn w\" data-akt=\"save\">Speichern</button></div><p class=\"mxme-msg\" id=\"mxme-msg\"></p></div>";
+  var o="\x3Cdiv class=\"mxme-box\">\x3Ch5>Festhalten\x3C/h5>";
+  if(mitZahl){o+="\x3Cdiv class=\"mxme-gr\">\x3Cb>"+lauf.x+" von "+lauf.w.n+"\x3C/b>\x3Csmall>Zufall wäre "+komma(lauf.w.n/lauf.w.o.length)+"\x3C/small>\x3C/div>"}
+  else{o+="\x3Clabel>Hat es geklappt?\x3C/label>\x3Cdiv class=\"mxme-row\" style=\"margin:0 0 10px\">\x3Cbutton type=\"button\" class=\"mxme-r\" data-r=\"j\">Ja\x3C/button>\x3Cbutton type=\"button\" class=\"mxme-r\" data-r=\"t\">Teilweise\x3C/button>\x3Cbutton type=\"button\" class=\"mxme-r\" data-r=\"n\">Noch nicht\x3C/button>\x3C/div>"}
+  return o+"\x3Clabel for=\"mxme-t\">Dein Eindruck (freiwillig)\x3C/label>\x3Ctextarea id=\"mxme-t\" placeholder=\"Was hast du wahrgenommen?\">\x3C/textarea>\x3Cdiv style=\"margin-top:10px\">\x3Cbutton type=\"button\" class=\"mxme-btn w\" data-akt=\"save\">Speichern\x3C/button>\x3C/div>\x3Cp class=\"mxme-msg\" id=\"mxme-msg\">\x3C/p>\x3C/div>";
 }
 // Werkzeuge: rate (raten), will (Absicht), send (für zwei)
  function werkzeug(){
   var el=document.getElementById("mxme-wz"),w=lauf.w,o="",n=w.n,p=1/w.o.length;if(!el)return;
-  var kopf="<div class=\"mxme-gr\"><small>Runde "+Math.min(lauf.i+1,n)+" von "+n+" · Treffer: "+lauf.x+"</small></div>";
-  function wahl(akt){if(w.o.length>3){var s="<select id=\"mxme-sel\"><option value=\"\">Bitte wählen</option>";w.o.forEach(function(t,j){s+="<option value=\""+j+"\">"+h(t)+"</option>"});return s+"</select><div style=\"margin-top:8px\"><button type=\"button\" class=\"mxme-btn w\" data-akt=\""+akt+"\">Weiter</button></div>"}
-    var r="<div class=\"mxme-row\">";w.o.forEach(function(t,j){r+="<button type=\"button\" class=\"mxme-opt\" data-akt=\""+akt+"\" data-j=\""+j+"\">"+h(t)+"</button>"});return r+"</div>"}
-  if(lauf.fertig){el.innerHTML="<div class=\"mxme-gr\"><small>Fertig</small><b>"+lauf.x+" von "+n+"</b><small>Zufall wäre "+komma(n*p)+"</small></div><div class=\"mxme-row\"><button type=\"button\" class=\"mxme-b2\" data-akt=\"nochmal\">Noch eine Runde</button></div>";var fo=document.getElementById("mxme-fo");if(fo&&!fo.innerHTML)fo.innerHTML=formular(1);return}
+  var kopf="\x3Cdiv class=\"mxme-gr\">\x3Csmall>Runde "+Math.min(lauf.i+1,n)+" von "+n+" · Treffer: "+lauf.x+"\x3C/small>\x3C/div>";
+  function wahl(akt){if(w.o.length>3){var s="\x3Cselect id=\"mxme-sel\">\x3Coption value=\"\">Bitte wählen\x3C/option>";w.o.forEach(function(t,j){s+="\x3Coption value=\""+j+"\">"+h(t)+"\x3C/option>"});return s+"\x3C/select>\x3Cdiv style=\"margin-top:8px\">\x3Cbutton type=\"button\" class=\"mxme-btn w\" data-akt=\""+akt+"\">Weiter\x3C/button>\x3C/div>"}
+    var r="\x3Cdiv class=\"mxme-row\">";w.o.forEach(function(t,j){r+="\x3Cbutton type=\"button\" class=\"mxme-opt\" data-akt=\""+akt+"\" data-j=\""+j+"\">"+h(t)+"\x3C/button>"});return r+"\x3C/div>"}
+  if(lauf.fertig){el.innerHTML="\x3Cdiv class=\"mxme-gr\">\x3Csmall>Fertig\x3C/small>\x3Cb>"+lauf.x+" von "+n+"\x3C/b>\x3Csmall>Zufall wäre "+komma(n*p)+"\x3C/small>\x3C/div>\x3Cdiv class=\"mxme-row\">\x3Cbutton type=\"button\" class=\"mxme-b2\" data-akt=\"nochmal\">Noch eine Runde\x3C/button>\x3C/div>";var fo=document.getElementById("mxme-fo");if(fo&&!fo.innerHTML)fo.innerHTML=formular(1);return}
   if(w.m==="rate"){
     if(lauf.ziel<0)lauf.ziel=zufall(w.o.length);
-    o=kopf+(lauf.letzt?"<p style=\"text-align:center;font-weight:800\">"+lauf.letzt+"</p>":"<p style=\"text-align:center\">Die App hat gezogen. Was ist es?</p>")+wahl("rate");
+    o=kopf+(lauf.letzt?"\x3Cp style=\"text-align:center;font-weight:800\">"+lauf.letzt+"\x3C/p>":"\x3Cp style=\"text-align:center\">Die App hat gezogen. Was ist es?\x3C/p>")+wahl("rate");
   }else if(w.m==="will"){
-    if(lauf.wahl<0){o="<h5>Was soll kommen?</h5>"+wahl("will")}
-    else{o="<div class=\"mxme-gr\"><small>Deine Absicht: "+h(w.o[lauf.wahl])+"</small><b id=\"mxme-zug\">…</b><small id=\"mxme-zst\">Runde 0 von "+n+"</small></div>";el.innerHTML=o;ziehen();return}
+    if(lauf.wahl<0){o="\x3Ch5>Was soll kommen?\x3C/h5>"+wahl("will")}
+    else{o="\x3Cdiv class=\"mxme-gr\">\x3Csmall>Deine Absicht: "+h(w.o[lauf.wahl])+"\x3C/small>\x3Cb id=\"mxme-zug\">…\x3C/b>\x3Csmall id=\"mxme-zst\">Runde 0 von "+n+"\x3C/small>\x3C/div>";el.innerHTML=o;ziehen();return}
   }else{
     if(lauf.ziel<0)lauf.ziel=zufall(w.o.length);
-    o=kopf+"<p style=\"text-align:center;margin:0\">Nur für den Sender:</p><div class=\"mxme-gr\"><b>"+h(w.o[lauf.ziel])+"</b></div><div class=\"mxme-row\"><button type=\"button\" class=\"mxme-opt\" data-akt=\"send\" data-j=\"1\">Treffer</button><button type=\"button\" class=\"mxme-opt\" data-akt=\"send\" data-j=\"0\">Daneben</button></div>";
+    o=kopf+"\x3Cp style=\"text-align:center;margin:0\">Nur für den Sender:\x3C/p>\x3Cdiv class=\"mxme-gr\">\x3Cb>"+h(w.o[lauf.ziel])+"\x3C/b>\x3C/div>\x3Cdiv class=\"mxme-row\">\x3Cbutton type=\"button\" class=\"mxme-opt\" data-akt=\"send\" data-j=\"1\">Treffer\x3C/button>\x3Cbutton type=\"button\" class=\"mxme-opt\" data-akt=\"send\" data-j=\"0\">Daneben\x3C/button>\x3C/div>";
   }
   el.innerHTML=o;
 }
@@ -327,13 +329,13 @@ var lauf=null; // Stand des Werkzeugs der offenen Übung
 // Zielbild, Ziel von morgen, Bild der Woche
  function zielbild(){
   var el=document.getElementById("mxme-zi"),b=B(sicht.b),u=b.ue[sicht.u],m=u[3].m,o="",p=m==="woche"?OF.w:OF.z;if(!el)return;
-  if(m!=="woche"&&p&&(p.b!==sicht.b||p.u!==sicht.u)){var ab=B(p.b);el.innerHTML="<div class=\"mxme-box\"><p>Du hast noch ein offenes Zielbild bei „"+h(ab?ab.ue[p.u][0]:"")+"“. Schließe es dort ab oder verwirf es.</p><div class=\"mxme-row\"><button type=\"button\" class=\"mxme-b2\" data-akt=\"zielweg\">Offenes Zielbild verwerfen</button></div><p class=\"mxme-msg\" id=\"mxme-msg\"></p></div>";return}
+  if(m!=="woche"&&p&&(p.b!==sicht.b||p.u!==sicht.u)){var ab=B(p.b);el.innerHTML="\x3Cdiv class=\"mxme-box\">\x3Cp>Du hast noch ein offenes Zielbild bei „"+h(ab?ab.ue[p.u][0]:"")+"“. Schließe es dort ab oder verwirf es.\x3C/p>\x3Cdiv class=\"mxme-row\">\x3Cbutton type=\"button\" class=\"mxme-b2\" data-akt=\"zielweg\">Offenes Zielbild verwerfen\x3C/button>\x3C/div>\x3Cp class=\"mxme-msg\" id=\"mxme-msg\">\x3C/p>\x3C/div>";return}
   if(!p){
-    o="<div class=\"mxme-box\"><h5>"+(m==="woche"?"Das Bild der Woche liegt verdeckt bereit":(m==="morgen"?"Das Bild wird erst morgen gezogen":"Dein Zielbild wird beim Aufdecken gezeigt"))+"</h5><label for=\"mxme-t\">Dein Eindruck: Formen, Farben, Gefühl</label><textarea id=\"mxme-t\" placeholder=\"Beschreibe, statt zu benennen.\"></textarea><div style=\"margin-top:10px\"><button type=\"button\" class=\"mxme-btn w\" data-akt=\""+(m==="woche"?"wochet":"zielneu")+"\">"+(m==="ziel"?"Eindruck speichern und aufdecken":"Eindruck speichern")+"</button></div><p class=\"mxme-msg\" id=\"mxme-msg\"></p></div>";
+    o="\x3Cdiv class=\"mxme-box\">\x3Ch5>"+(m==="woche"?"Das Bild der Woche liegt verdeckt bereit":(m==="morgen"?"Das Bild wird erst morgen gezogen":"Dein Zielbild wird beim Aufdecken gezeigt"))+"\x3C/h5>\x3Clabel for=\"mxme-t\">Dein Eindruck: Formen, Farben, Gefühl\x3C/label>\x3Ctextarea id=\"mxme-t\" placeholder=\"Beschreibe, statt zu benennen.\">\x3C/textarea>\x3Cdiv style=\"margin-top:10px\">\x3Cbutton type=\"button\" class=\"mxme-btn w\" data-akt=\""+(m==="woche"?"wochet":"zielneu")+"\">"+(m==="ziel"?"Eindruck speichern und aufdecken":"Eindruck speichern")+"\x3C/button>\x3C/div>\x3Cp class=\"mxme-msg\" id=\"mxme-msg\">\x3C/p>\x3C/div>";
   }else if(!p.bild){
-    o="<div class=\"mxme-box\"><h5>Dein Eindruck"+(p.d?" vom "+datum(p.d):"")+"</h5><p style=\"white-space:pre-wrap\">"+h(p.t)+"</p>"+(p.darf?"<button type=\"button\" class=\"mxme-btn w\" data-akt=\""+(m==="woche"?"wocheauf":"zielauf")+"\">Bild aufdecken</button>":"<p style=\"font-weight:800;margin:0\">"+(m==="woche"?"Das Bild der Woche wird am Sonntag aufgedeckt.":"Ab morgen kannst du das Bild aufdecken.")+"</p>")+"<p class=\"mxme-msg\" id=\"mxme-msg\"></p></div>";
+    o="\x3Cdiv class=\"mxme-box\">\x3Ch5>Dein Eindruck"+(p.d?" vom "+datum(p.d):"")+"\x3C/h5>\x3Cp style=\"white-space:pre-wrap\">"+h(p.t)+"\x3C/p>"+(p.darf?"\x3Cbutton type=\"button\" class=\"mxme-btn w\" data-akt=\""+(m==="woche"?"wocheauf":"zielauf")+"\">Bild aufdecken\x3C/button>":"\x3Cp style=\"font-weight:800;margin:0\">"+(m==="woche"?"Das Bild der Woche wird am Sonntag aufgedeckt.":"Ab morgen kannst du das Bild aufdecken.")+"\x3C/p>")+"\x3Cp class=\"mxme-msg\" id=\"mxme-msg\">\x3C/p>\x3C/div>";
   }else{
-    o="<div class=\"mxme-box\"><div class=\"mxme-gr\"><span class=\"mxme-zb\">"+p.bild[0]+"</span><b style=\"font-size:22px\">"+h(p.bild[1])+"</b></div><h5>Dein Eindruck</h5><p style=\"white-space:pre-wrap\">"+h(p.t)+"</p><label>Wie nah warst du?</label><div class=\"mxme-row\" style=\"margin:0 0 10px\"><button type=\"button\" class=\"mxme-r\" data-r=\"j\">Treffer</button><button type=\"button\" class=\"mxme-r\" data-r=\"t\">Teilweise</button><button type=\"button\" class=\"mxme-r\" data-r=\"n\">Daneben</button></div><button type=\"button\" class=\"mxme-btn w\" data-akt=\"save\">Speichern</button><p class=\"mxme-msg\" id=\"mxme-msg\"></p></div>";
+    o="\x3Cdiv class=\"mxme-box\">\x3Cdiv class=\"mxme-gr\">\x3Cspan class=\"mxme-zb\">"+p.bild[0]+"\x3C/span>\x3Cb style=\"font-size:22px\">"+h(p.bild[1])+"\x3C/b>\x3C/div>\x3Ch5>Dein Eindruck\x3C/h5>\x3Cp style=\"white-space:pre-wrap\">"+h(p.t)+"\x3C/p>\x3Clabel>Wie nah warst du?\x3C/label>\x3Cdiv class=\"mxme-row\" style=\"margin:0 0 10px\">\x3Cbutton type=\"button\" class=\"mxme-r\" data-r=\"j\">Treffer\x3C/button>\x3Cbutton type=\"button\" class=\"mxme-r\" data-r=\"t\">Teilweise\x3C/button>\x3Cbutton type=\"button\" class=\"mxme-r\" data-r=\"n\">Daneben\x3C/button>\x3C/div>\x3Cbutton type=\"button\" class=\"mxme-btn w\" data-akt=\"save\">Speichern\x3C/button>\x3Cp class=\"mxme-msg\" id=\"mxme-msg\">\x3C/p>\x3C/div>";
   }
   el.innerHTML=o;
 }
@@ -341,25 +343,25 @@ var lauf=null; // Stand des Werkzeugs der offenen Übung
  function zeigeQuote(){
   sicht={v:"quote"};var o="",n=0;
   C.be.forEach(function(b){b.ue.forEach(function(u,i){var w=S.w[b.k+":"+i];if(!w)return;n++;var p=Math.round(100*w[0]/Math.max(1,w[1])),e=Math.round(100*w[2]/Math.max(1,w[1]));
-    o+="<div class=\"mxme-qz\"><b>"+h(u[0])+"</b><small>"+b.i+" "+h(b.n)+"</small><div class=\"z\"><strong>"+w[0]+" von "+w[1]+"</strong><span>Zufall wäre "+komma(w[2])+"</span></div><div class=\"mxme-bar\"><i style=\"width:"+p+"%\"></i><u style=\"left:"+e+"%\" title=\"Zufall\"></u></div></div>"})});
-  var fr="";C.be.forEach(function(b){var x=S.b[b.k],s=x.j+x.t+x.nn;if(!s)return;fr+="<div class=\"mxme-qz\"><b>"+b.i+" "+h(b.n)+"</b><div class=\"z\"><span>Ja: <strong>"+x.j+"</strong></span><span>Teilweise: <strong>"+x.t+"</strong></span><span>Noch nicht: <strong>"+x.nn+"</strong></span></div></div>"});
-  o=(n?"<p style=\"margin:0 0 10px;font-size:13.5px\">Der Strich im Balken zeigt, was reiner Zufall ergeben würde. Aussagekräftig wird es erst nach vielen Runden.</p><div class=\"mxme-q\">"+o+"</div>":"<p class=\"mxme-leer\">Noch keine Treffer-Übung gemacht. Du findest sie in den Karten mit dem Hinweis „Mit Zähler“.</p>")+(fr?"<h5 style=\"margin:16px 0 8px;font-size:14px\">Übungen ohne Zähler</h5><div class=\"mxme-q\">"+fr+"</div>":"");
+    o+="\x3Cdiv class=\"mxme-qz\">\x3Cb>"+h(u[0])+"\x3C/b>\x3Csmall>"+b.i+" "+h(b.n)+"\x3C/small>\x3Cdiv class=\"z\">\x3Cstrong>"+w[0]+" von "+w[1]+"\x3C/strong>\x3Cspan>Zufall wäre "+komma(w[2])+"\x3C/span>\x3C/div>\x3Cdiv class=\"mxme-bar\">\x3Ci style=\"width:"+p+"%\">\x3C/i>\x3Cu style=\"left:"+e+"%\" title=\"Zufall\">\x3C/u>\x3C/div>\x3C/div>"})});
+  var fr="";C.be.forEach(function(b){var x=S.b[b.k],s=x.j+x.t+x.nn;if(!s)return;fr+="\x3Cdiv class=\"mxme-qz\">\x3Cb>"+b.i+" "+h(b.n)+"\x3C/b>\x3Cdiv class=\"z\">\x3Cspan>Ja: \x3Cstrong>"+x.j+"\x3C/strong>\x3C/span>\x3Cspan>Teilweise: \x3Cstrong>"+x.t+"\x3C/strong>\x3C/span>\x3Cspan>Noch nicht: \x3Cstrong>"+x.nn+"\x3C/strong>\x3C/span>\x3C/div>\x3C/div>"});
+  o=(n?"\x3Cp style=\"margin:0 0 10px;font-size:13.5px\">Der Strich im Balken zeigt, was reiner Zufall ergeben würde. Aussagekräftig wird es erst nach vielen Runden.\x3C/p>\x3Cdiv class=\"mxme-q\">"+o+"\x3C/div>":"\x3Cp class=\"mxme-leer\">Noch keine Treffer-Übung gemacht. Du findest sie in den Karten mit dem Hinweis „Mit Zähler“.\x3C/p>")+(fr?"\x3Ch5 style=\"margin:16px 0 8px;font-size:14px\">Übungen ohne Zähler\x3C/h5>\x3Cdiv class=\"mxme-q\">"+fr+"\x3C/div>":"");
   auf("#3d6f9e","Trefferquote",o,0,0);
 }
  function zeigeWeg(){
-  sicht={v:"weg"};var o="<div class=\"mxme-q\">";
+  sicht={v:"weg"};var o="\x3Cdiv class=\"mxme-q\">";
   C.be.forEach(function(b){var g=gemacht(b),a=b.ue.length,t=g===0?"Noch nicht begonnen":(g>=a?"Alle Übungen gemacht":(g<4?"Stufe 1":(g<7?"Stufe 2":"Stufe 3")));
-    o+="<div class=\"mxme-qz\"><b>"+b.i+" "+h(b.n)+"</b><div class=\"z\"><strong>"+g+" von "+a+"</strong><span>"+t+"</span></div><div class=\"mxme-bar\"><i style=\"width:"+Math.round(100*g/a)+"%\"></i></div></div>"});
-  auf("#3d6f9e","Mein Weg",o+"</div>",0,0);
+    o+="\x3Cdiv class=\"mxme-qz\">\x3Cb>"+b.i+" "+h(b.n)+"\x3C/b>\x3Cdiv class=\"z\">\x3Cstrong>"+g+" von "+a+"\x3C/strong>\x3Cspan>"+t+"\x3C/span>\x3C/div>\x3Cdiv class=\"mxme-bar\">\x3Ci style=\"width:"+Math.round(100*g/a)+"%\">\x3C/i>\x3C/div>\x3C/div>"});
+  auf("#3d6f9e","Mein Weg",o+"\x3C/div>",0,0);
 }
 var fil={q:"",j:"",m:""},offen=0;
  function zeigeVerlauf(journal){
   sicht={v:journal?"journal":"verlauf"};var jahre={},mon=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
   L.forEach(function(e){jahre[String(e.d).slice(0,4)]=1});
-  var o="<div class=\"mxme-fl\"><input type=\"search\" id=\"mxme-fq\" placeholder=\"Suche\" value=\""+h(fil.q)+"\"><select id=\"mxme-fj\"><option value=\"\">Jahr</option>";
-  Object.keys(jahre).sort().reverse().forEach(function(j){o+="<option"+(fil.j===j?" selected":"")+">"+j+"</option>"});
-  o+="</select><select id=\"mxme-fm\"><option value=\"\">Monat</option>";mon.forEach(function(m,i){var v=(i<9?"0":"")+(i+1);o+="<option value=\""+v+"\""+(fil.m===v?" selected":"")+">"+m+"</option>"});
-  o+="</select></div><div id=\"mxme-vl\"></div>";
+  var o="\x3Cdiv class=\"mxme-fl\">\x3Cinput type=\"search\" id=\"mxme-fq\" placeholder=\"Suche\" value=\""+h(fil.q)+"\">\x3Cselect id=\"mxme-fj\">\x3Coption value=\"\">Jahr\x3C/option>";
+  Object.keys(jahre).sort().reverse().forEach(function(j){o+="\x3Coption"+(fil.j===j?" selected":"")+">"+j+"\x3C/option>"});
+  o+="\x3C/select>\x3Cselect id=\"mxme-fm\">\x3Coption value=\"\">Monat\x3C/option>";mon.forEach(function(m,i){var v=(i<9?"0":"")+(i+1);o+="\x3Coption value=\""+v+"\""+(fil.m===v?" selected":"")+">"+m+"\x3C/option>"});
+  o+="\x3C/select>\x3C/div>\x3Cdiv id=\"mxme-vl\">\x3C/div>";
   auf("#3d6f9e",journal?"Medial-Journal":"Verlauf Medialität",o,0,1);liste();
 }
  function ergebnis(e){if(e.n)return e.x+" von "+e.n;return e.r==="j"?"Ja":(e.r==="t"?"Teilweise":(e.r==="n"?"Noch nicht":""))}
@@ -368,10 +370,10 @@ var fil={q:"",j:"",m:""},offen=0;
   L.forEach(function(e){
     var b=B(e.b);if(!b||!b.ue[e.u])return;if(jo&&!e.t)return;if(fil.j&&String(e.d).slice(0,4)!==fil.j)return;if(fil.m&&String(e.d).slice(5,7)!==fil.m)return;
     var ti=b.ue[e.u][0];if(q&&(ti+" "+b.n+" "+(e.t||"")+" "+(e.z||"")).toLowerCase().indexOf(q)<0)return;n++;
-    o+="<button type=\"button\" class=\"mxme-ve\" data-id=\""+e.id+"\"><span class=\"k\"><span>"+datum(e.d)+"</span><span>"+b.i+" "+h(b.n)+"</span><em>"+h(ergebnis(e))+"</em></span><b>"+h(ti)+(e.z?" · "+h(e.z):"")+"</b>"+(e.t?"<p>"+h(e.t)+"</p>":"")+"</button>";
-    if(offen===e.id){o+="<div class=\"mxme-vf\">"+(e.n?"":"<div class=\"mxme-row\" style=\"margin:0 0 10px\"><button type=\"button\" class=\"mxme-r"+(e.r==="j"?" on":"")+"\" data-r=\"j\">Ja</button><button type=\"button\" class=\"mxme-r"+(e.r==="t"?" on":"")+"\" data-r=\"t\">Teilweise</button><button type=\"button\" class=\"mxme-r"+(e.r==="n"?" on":"")+"\" data-r=\"n\">Noch nicht</button></div>")+"<textarea id=\"mxme-et\">"+h(e.t||"")+"</textarea><div class=\"mxme-row\" style=\"margin-top:10px\"><button type=\"button\" class=\"mxme-btn\" data-akt=\"edit\" data-id=\""+e.id+"\">Speichern</button><button type=\"button\" class=\"mxme-b2\" data-akt=\"del\" data-id=\""+e.id+"\">Löschen</button></div><p class=\"mxme-msg\" id=\"mxme-msg\"></p></div>"}
+    o+="\x3Cbutton type=\"button\" class=\"mxme-ve\" data-id=\""+e.id+"\">\x3Cspan class=\"k\">\x3Cspan>"+datum(e.d)+"\x3C/span>\x3Cspan>"+b.i+" "+h(b.n)+"\x3C/span>\x3Cem>"+h(ergebnis(e))+"\x3C/em>\x3C/span>\x3Cb>"+h(ti)+(e.z?" · "+h(e.z):"")+"\x3C/b>"+(e.t?"\x3Cp>"+h(e.t)+"\x3C/p>":"")+"\x3C/button>";
+    if(offen===e.id){o+="\x3Cdiv class=\"mxme-vf\">"+(e.n?"":"\x3Cdiv class=\"mxme-row\" style=\"margin:0 0 10px\">\x3Cbutton type=\"button\" class=\"mxme-r"+(e.r==="j"?" on":"")+"\" data-r=\"j\">Ja\x3C/button>\x3Cbutton type=\"button\" class=\"mxme-r"+(e.r==="t"?" on":"")+"\" data-r=\"t\">Teilweise\x3C/button>\x3Cbutton type=\"button\" class=\"mxme-r"+(e.r==="n"?" on":"")+"\" data-r=\"n\">Noch nicht\x3C/button>\x3C/div>")+"\x3Ctextarea id=\"mxme-et\">"+h(e.t||"")+"\x3C/textarea>\x3Cdiv class=\"mxme-row\" style=\"margin-top:10px\">\x3Cbutton type=\"button\" class=\"mxme-btn\" data-akt=\"edit\" data-id=\""+e.id+"\">Speichern\x3C/button>\x3Cbutton type=\"button\" class=\"mxme-b2\" data-akt=\"del\" data-id=\""+e.id+"\">Löschen\x3C/button>\x3C/div>\x3Cp class=\"mxme-msg\" id=\"mxme-msg\">\x3C/p>\x3C/div>"}
   });
-  el.innerHTML=n?o:"<p class=\"mxme-leer\">"+(L.length?"Dazu gibt es keinen Eintrag.":(jo?"Hier stehen deine Eindrücke, sobald du bei einer Übung etwas notiert hast.":"Hier stehen deine Übungen, sobald du die erste festgehalten hast."))+"</p>";
+  el.innerHTML=n?o:"\x3Cp class=\"mxme-leer\">"+(L.length?"Dazu gibt es keinen Eintrag.":(jo?"Hier stehen deine Eindrücke, sobald du bei einer Übung etwas notiert hast.":"Hier stehen deine Übungen, sobald du die erste festgehalten hast."))+"\x3C/p>";
 }
 // ---- Speichern ----
  function sende(d,dann){
@@ -388,7 +390,7 @@ var fil={q:"",j:"",m:""},offen=0;
   if(t.closest("[data-zu]")){zu();return}
   if(t.closest("[data-zur]")){zeigeKarte(sicht&&sicht.k?sicht.k:"fund");return}
   if((x=t.closest(".mxme-ul"))){zeigeUebung(x.getAttribute("data-b"),+x.getAttribute("data-u"));return}
-  if((x=t.closest(".mxme-r"))){var al=x.parentNode.querySelectorAll(".mxme-r");for(var i=0;i<al.length;i++)al[i].classList.remove("on");x.classList.add("on");return}
+  if((x=t.closest(".mxme-r"))){var al=x.parentNode.querySelectorAll(".mxme-r");for(var i=0;i< al.length;i++)al[i].classList.remove("on");x.classList.add("on");return}
   if((x=t.closest(".mxme-ve"))){var id=+x.getAttribute("data-id");offen=offen===id?0:id;liste();return}
   x=t.closest("[data-akt]");if(!x)return;var a=x.getAttribute("data-akt"),tx=document.getElementById("mxme-t");
   if(a==="timer"){var s=+x.getAttribute("data-s"),tz=document.getElementById("mxme-tz");if(timer){clearInterval(timer);timer=null;x.textContent="Timer starten";tz.textContent=zeit(s);return}x.textContent="Timer stoppen";timer=setInterval(function(){s--;if(!document.getElementById("mxme-tz")){clearInterval(timer);timer=null;return}tz.textContent=s>0?zeit(s):"Fertig ✓";if(s<=0){clearInterval(timer);timer=null;x.textContent="Timer starten"}},1000);return}

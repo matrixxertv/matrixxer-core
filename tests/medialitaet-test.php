@@ -77,6 +77,9 @@ $c = json_decode( html_entity_decode( preg_match( '/data-c="([^"]*)"/', $h, $m )
 p( false === strpos( wp_json_encode( $c['of'] ), 'Vulkan' ) || null !== $c['of']['w']['bild'], 'offenes Bild der Woche steht nicht verdeckt im Seitentext' );
 preg_match_all( '/^function\s+(\w+)\s*\(/m', (string) file_get_contents( __DIR__ . '/../modules/117-medialitaet.php' ), $fm ); foreach ( $fm[1] as $fn ) { p( 0 === strpos( $fn, 'mxme_' ), "Funktion in Spalte 0 heißt mxme_: $fn" ); }
 p( false === mxme_neu( 1 ), 'nach dem ersten Öffnen: kein NEU mehr' );
+// Kein HTML im Klartext im Skript: Filter auf dem Seiteninhalt (Überschriften-Anker) dürfen nichts verändern können
+preg_match( '/<script>(.*)<\/script>/s', $h, $sk ); p( isset( $sk[1] ) && strlen( $sk[1] ) > 5000 && ! preg_match( '/<[A-Za-z\/!]/', $sk[1] ) && false === strpos( str_replace( '&&', '', $sk[1] ), '&' ), 'im Skript steht kein HTML-Tag und keine Entität im Klartext' );
+$anker = preg_replace_callback( '/<h([2-4])(\s[^>]*)?>(.*?)<\/h\1>/is', function ( $x ) { return '<h' . $x[1] . ' id="x">' . $x[3] . '</h' . $x[1] . '>'; }, $h ); p( $anker === $h, 'Überschriften-Anker finden in der Ausgabe nichts zum Verändern' );
 foreach ( mxme_klicks() as $k ) { p( false !== strpos( $h, '.' . $k ), "Hover-Schutz kennt $k" ); }
 @unlink( sys_get_temp_dir() . '/mxme-test-meta.json' );
 echo $fehler ? "FEHLER: $fehler von $n\n" : "ALLES OK (Medialität, $n Prüfungen)\n"; exit( $fehler ? 1 : 0 );
