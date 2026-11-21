@@ -40,7 +40,7 @@ function mxnw_liste() {
 		'2026-11-21' => array(
 			array( 'neu', '<b>Widerstände</b>: Eine neue Karte in der Selbsterkenntnis. Halte fest, wogegen sich etwas in dir wehrt und wie du ausweichst, und löse es geführt in fünf Schritten.' ),
 			array( 'neu', '<b>Medialität: Meine Erfolge</b>: Deine Highlights auf einen Blick, zum Beispiel dein bester Treffer und was du schon geschafft hast.' ),
-			array( 'neu', '<b>Mehr Gefühle zur Auswahl</b>: Vier neue Kategorien, darunter „Gedrückt und schwer“, „Müde und antriebslos“ und „Unzufrieden und frustriert“.' ),
+			array( 'neu', '<b>Mehr Gefühle zur Auswahl</b>: Fünf neue Kategorien, darunter „Gedrückt und schwer“, „Müde und antriebslos“ und „Unzufrieden und frustriert“.' ),
 		),
 		'2026-11-20' => array(
 			array( 'neu', '<b>Mein tragender Satz im Logbuch</b>: Eine neue Kachel im Logbuch zeigt deinen tragenden Satz. Du kannst ihn dort festlegen, ändern, aus deinen Glaubenssätzen übernehmen und wählen, wie lange er bleibt.' ),

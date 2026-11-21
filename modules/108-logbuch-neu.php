@@ -88,6 +88,7 @@ function mxln_gf_def() {
 		array( '🌧️', 'Gedrückt und schwer', array( 'Gedrückte Stimmung', 'Bedrückt', 'Niedergeschlagen', 'Hoffnungslos', 'Resigniert', 'Leer', 'Einsam', 'Isoliert', 'Melancholisch' ) ),
 		array( '🥱', 'Müde und antriebslos', array( 'Müde', 'Erschöpft', 'Lethargisch', 'Antriebslos', 'Lustlos', 'Kraftlos', 'Überfordert', 'Gleichgültig', 'Abgestumpft', 'Taub', 'Abwesend', 'Wie neben mir' ) ),
 		array( '😒', 'Unzufrieden und frustriert', array( 'Unzufrieden', 'Frustriert', 'Enttäuscht', 'Genervt', 'Ungeduldig', 'Gelangweilt', 'Neidisch', 'Eifersüchtig', 'Verbittert' ) ),
+		array( '🤢', 'Abneigung und Ekel', array( 'Abneigung', 'Widerwille', 'Ekel', 'Abscheu', 'Verachtung', 'Hass', 'Groll' ) ), // seit 1.521.0
 		array( '😠', 'Gereizt und wütend', array( 'Gereizt', 'Schnell wütend', 'Aggressiv', 'Trotzig' ) ),
 		array( '😳', 'Schuld und Scham', array( 'Schuldig', 'Beschämt', 'Verlegen', 'Reumütig' ) ),
 		array( '🫥', 'Sonstige', array() ),
@@ -346,6 +347,7 @@ function mxln_zy_gf_aspekt() {
 		'Müde' => $M, 'Lustlos' => $M, 'Kraftlos' => $M, 'Gleichgültig' => $M, 'Abgestumpft' => $M, 'Taub' => $M, 'Abwesend' => $M, 'Wie neben mir' => $M,
 		'Unzufrieden' => $P, 'Frustriert' => $W, 'Enttäuscht' => $P, 'Genervt' => $W, 'Ungeduldig' => $K, 'Gelangweilt' => $M, 'Neidisch' => $Ki, 'Eifersüchtig' => $Pa, 'Verbittert' => $P,
 		'Schuldig' => $P, 'Beschämt' => $Sc, 'Verlegen' => $Sc, 'Reumütig' => $P,
+		'Abneigung' => $K, 'Widerwille' => $K, 'Ekel' => $K, 'Abscheu' => $K, 'Verachtung' => $W, 'Hass' => $W, 'Groll' => $W, // seit 1.521.0 (Zuordnung von Nicki bestätigt)
 		'Lethargisch' => $M, 'Gedrückte Stimmung' => $P, 'Antriebslos' => $M, 'Überfordert' => $K, 'Sensibel' => $Ki, 'Optimistisch' => $O, 'Resignierend' => $P,
 	);
 }

@@ -119,7 +119,7 @@ function mxtb_gruppen_def() {
 			'Traurig und schwer' => array( '🌧️', array( 'Schnell traurig', 'Niedergeschlagen', 'Traurig', 'Melancholisch', 'Einsam', 'Hoffnungslos',
 				'Hilflos', 'Schuldig', 'Beschämt', 'Antriebslos', 'Erschöpft', 'Gedrückte Stimmung', 'Bedrückt', 'Resigniert', 'Verlegen', 'Reumütig' ) ),
 			'Ärger und Anspannung' => array( '⚡', array( 'Gereizt', 'Schnell wütend', 'Aggressiv', 'Genervt', 'Frustriert', 'Ungeduldig', 'Trotzig',
-				'Neidisch', 'Eifersüchtig', 'Verbittert', 'Unzufrieden', 'Enttäuscht' ) ),
+				'Neidisch', 'Eifersüchtig', 'Verbittert', 'Unzufrieden', 'Enttäuscht', 'Abneigung', 'Widerwille', 'Ekel', 'Abscheu', 'Verachtung', 'Hass', 'Groll' ) ),
 			'Leer und rückzugsbereit' => array( '🌫️', array( 'Zurückgezogen', 'Isoliert', 'Leer', 'Taub', 'Gleichgültig', 'Abwesend', 'Wie neben mir', 'Abgestumpft', 'Lethargisch', 'Müde', 'Lustlos', 'Kraftlos', 'Gelangweilt' ) ), // 'Sensibel' bis 'Gelangweilt': neue Wörter seit 1.518.0 (mxtb_gf_neu_1518); angezeigt werden die Gefühle nach den Gruppen aus mxln_gf_def()
 		),
 		'be_gedanken' => array(
@@ -195,6 +195,7 @@ function mxtb_gruppen_def() {
 	return $d;
 }
 function mxtb_gf_neu_1518() { return array( 'Sensibel', 'Gedrückte Stimmung', 'Bedrückt', 'Resigniert', 'Verlegen', 'Reumütig', 'Unzufrieden', 'Enttäuscht', 'Lethargisch', 'Müde', 'Lustlos', 'Kraftlos', 'Gelangweilt' ); } // Gefühle, die es seit 1.518.0 neu in der Standardliste gibt
+function mxtb_gf_neu_1521() { return array( 'Abneigung', 'Widerwille', 'Ekel', 'Abscheu', 'Verachtung', 'Hass', 'Groll' ); } // Kategorie „Abneigung und Ekel“, neu seit 1.521.0
 function mxtb_gk( $key ) { return in_array( $key, array( 'be_ich_tags', 'be_partner_tags' ), true ) ? 'be_rolle' : $key; }
 // Flache Standardliste (jeder Eintrag nur einmal, in der Reihenfolge der Gruppen)
 function mxtb_std_liste( $key ) {
@@ -256,6 +257,10 @@ function mxtb_set() {
 		// einmalig (1.518.0): die neuen Gefühlswörter auch bei allen ergänzen, die schon eine eigene Gefühle-Liste gespeichert haben; nur die neuen, damit bewusst Gelöschtes weg bleibt
 		if ( isset( $s['l']['gf_tags'] ) && is_array( $s['l']['gf_tags'] ) ) { $s['l']['gf_tags'] = array_slice( array_values( array_unique( array_merge( $s['l']['gf_tags'], mxtb_gf_neu_1518() ) ) ), 0, 200 ); }
 		$s['m1518'] = 1; update_user_meta( get_current_user_id(), 'mxtb_s', $s );
+	}
+	if ( empty( $s['m1521'] ) && get_current_user_id() ) { // einmalig (1.521.0): die Wörter der Kategorie „Abneigung und Ekel“ zu schon gespeicherten Gefühle-Listen ergänzen
+		if ( isset( $s['l']['gf_tags'] ) && is_array( $s['l']['gf_tags'] ) ) { $s['l']['gf_tags'] = array_slice( array_values( array_unique( array_merge( $s['l']['gf_tags'], mxtb_gf_neu_1521() ) ) ), 0, 200 ); }
+		$s['m1521'] = 1; update_user_meta( get_current_user_id(), 'mxtb_s', $s );
 	}
 	return $s;
 }

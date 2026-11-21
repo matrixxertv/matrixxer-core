@@ -1179,10 +1179,11 @@ function mxbn_js() {
   var wsForm=function(k){var f=(C.wsf||{})[k];return f?f[0]:""};
   var wsStand=function(x){return x.st?((C.wss||{})[x.st]||""):"Offen"};
   var wsLos=function(x){
+   // Jeder Schritt hat einen Satz zum innerlich Sagen (Wunsch vom 21.11.2026); Schritt 1 und 5 stammen wörtlich aus der Lektion
    var S=[["Bewusst machen","Sag dir innerlich:","Da ist ein Widerstand. Ich nehme ihn bewusst wahr.","Allein das nimmt ihm die erste gebundene Energie."],
-    ["Fühlen","Fühle den Widerstand, so tief es heute geht. Du musst nichts verändern.","","Lass alles hochkommen und da sein, wie es ist. Bewerte es nicht. Bleib neutraler Beobachter und identifiziere dich nicht."],
-    ["Verantwortung übernehmen","Übernimm die Verantwortung dafür.","","Mach dir klar, dass du dich selbst, bewusst oder unbewusst, in diese Situation oder dieses Gefühl gebracht hast."],
-    ["Loslassen","Während du wahrnimmst, fühlst und die Verantwortung trägst, beginnt der Widerstand sich zu lösen.","","Spüre, wie das Gefühl leichter wird und zu fließen beginnt. Lass es zu, lass los, entspanne dich und vertraue darauf, dass alles gut und richtig ist, wie es ist."],
+    ["Fühlen","Fühle den Widerstand, so tief es heute geht. Du musst nichts verändern. Sag dir innerlich:","Ich fühle dich. Du darfst da sein.","Lass alles hochkommen und da sein, wie es ist. Bewerte es nicht. Bleib neutraler Beobachter und identifiziere dich nicht."],
+    ["Verantwortung übernehmen","Übernimm die Verantwortung dafür. Sag dir innerlich:","Ich übernehme die Verantwortung für dieses Gefühl.","Mach dir klar, dass du dich selbst, bewusst oder unbewusst, in diese Situation oder dieses Gefühl gebracht hast."],
+    ["Loslassen","Während du wahrnimmst, fühlst und die Verantwortung trägst, beginnt der Widerstand sich zu lösen. Sag dir innerlich:","Ich lasse los. Alles ist gut und richtig, wie es ist.","Spüre, wie das Gefühl leichter wird und zu fließen beginnt. Lass es zu, lass los, entspanne dich und vertraue darauf, dass alles gut und richtig ist, wie es ist."],
     ["Herzöffnung","Setze die Absicht:","Mein Herz ist JETZT ganz offen und weit.","Lass die gelöste Energie, gesehen oder gefühlt, in dein offenes Herz fließen. Dort wird sie zu neutraler, reiner Energie."]];
    var B=blattC(WSC,"🕊️ Widerstand auflösen",wsText(x)),bd=B.bd,i=0;
    var zeig=function(){bd.innerHTML="";B.fu.innerHTML="";bd.scrollTop=0;
