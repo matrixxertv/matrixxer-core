@@ -29,6 +29,14 @@ const PORT = 8795, B = 'http://127.0.0.1:' + PORT, SH = process.env.SHOTS || '';
 			// auf gestern nachtragen: verschwindet aus heute
 			await p.fill( blatt + ' input[type=date]', tag( 1 ) ); await p.fill( blatt + ' input[type=time]', '21:30' ); await p.click( blatt + ' .mxbn-sf .mxbn-pr' ); await p.waitForFunction( () => document.querySelectorAll( '.mxbn-scard .mxbn-liste .mxbn-z' ).length === 2 );
 			l = await liste(); ok( name + ': auf gestern nachgetragen steht er nicht mehr bei heute', 2 === l.length && ! /Optimist/.test( l.join( ' ' ) ) );
+			// Seit 1.526.0: Uhrzeit des Start-Aspekts ändern (bei „Ändern“)
+			const startZeile = () => p.evaluate( () => { var a = document.querySelectorAll( '.mxbn-scard .mxbn-liste .mxbn-z' ); return a.length ? a[0].innerText.replace( /\s+/g, ' ' ) : ''; } );
+			await p.click( '.mxbn-scard .mxbn-stz .mxbn-gh' ); await p.waitForSelector( '.mxbn-scard .mxbn-stu input[type=time]' ); ok( name + ': bei „Ändern“ steht die Uhrzeit des Start-Aspekts zum Einstellen', uhr( 180 ) === await p.inputValue( '.mxbn-scard .mxbn-stu input[type=time]' ) ); await foto( '4-start' );
+			await p.fill( '.mxbn-scard .mxbn-stu input[type=time]', uhr( 240 ) ); await p.click( '.mxbn-scard .mxbn-stu .mxbn-gh' ); await p.waitForFunction( z => { var a = document.querySelectorAll( '.mxbn-scard .mxbn-liste .mxbn-z' ); return a.length && a[0].innerText.indexOf( z ) === 0; }, uhr( 240 ) );
+			ok( name + ': neue Startzeit steht in der Liste, der Start-Aspekt bleibt derselbe', /Start/.test( await startZeile() ) && /Wütend/.test( await startZeile() ) && ! await p.$( '.mxbn-scard .mxbn-stu' ) );
+			await auf( 'Ängstlich' ); await p.fill( blatt + ' input[type=time]', uhr( 60 ) ); await p.click( blatt + ' .mxbn-sf .mxbn-pr' ); await p.waitForFunction( z => { var a = document.querySelectorAll( '.mxbn-scard .mxbn-liste .mxbn-z' ); return a.length === 2 && a[1].innerText.indexOf( z ) === 0; }, uhr( 60 ) );
+			await p.click( '.mxbn-scard .mxbn-stz .mxbn-gh' ); await p.waitForSelector( '.mxbn-scard .mxbn-stu input[type=time]' ); await p.fill( '.mxbn-scard .mxbn-stu input[type=time]', uhr( 30 ) ); await p.click( '.mxbn-scard .mxbn-stu .mxbn-gh' );
+			await p.waitForFunction( () => /ersten Wechsel/.test( ( document.querySelector( '.mxbn-ts' ) || {} ).textContent || '' ) ); ok( name + ': Startzeit nach dem ersten Wechsel wird abgelehnt', uhr( 240 ) === ( await startZeile() ).slice( 0, 5 ) );
 			ok( name + ': nichts ragt über den Rand', await p.evaluate( () => document.documentElement.scrollWidth <= window.innerWidth ) );
 			await p.close();
 		}

@@ -901,6 +901,34 @@ function mxzt_tz( $uid = 0 ) {
 	$m = $uid ? (string) get_user_meta( $uid, 'mx_tz', true ) : ''; if ( mxzt_ok( $m ) ) { return $m; }
 	return wp_timezone_string();
 }
+// ---------------------------------------------------------------------------
+// Gerätezeit zentral (seit 1.526.0): In BaseCamp, App und Mentor Portal gilt für alle Uhrzeiten und Tagesgrenzen die Zeitzone des Geräts.
+// Dazu liefert WordPress für diese Aufrufe die Zeitzone der Person statt der Website (wp_date, current_time, wp_timezone rechnen dann von selbst richtig).
+// Gilt nur für angemeldete Personen auf Seiten des Plugins und bei dessen Aufrufen (admin-ajax und admin-post mit „mx…“), nicht für Shop, Blog, WordPress-Admin oder Automatik (Cron).
+// ---------------------------------------------------------------------------
+function mxzt_geraet_tz() { // Zeitzone des Geräts ohne Rückgriff auf die Website-Zeit: Cookie des Browsers, sonst die zuletzt gemerkte; '' = unbekannt
+	static $c = null; if ( null !== $c ) { return $c; } $c = ''; $uid = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0; if ( ! $uid ) { return $c; }
+	$z = isset( $_COOKIE['mx_tz'] ) ? sanitize_text_field( rawurldecode( wp_unslash( $_COOKIE['mx_tz'] ) ) ) : ''; if ( '' !== $z && ! mxzt_ok( $z ) ) { $z = mxzt_alias( $z ); }
+	if ( mxzt_ok( $z ) ) { if ( get_user_meta( $uid, 'mx_tz', true ) !== $z ) { update_user_meta( $uid, 'mx_tz', $z ); } return $c = $z; }
+	$m = (string) get_user_meta( $uid, 'mx_tz', true ); return $c = ( mxzt_ok( $m ) ? $m : '' );
+}
+function mxzt_geraet_f_tz() { return (string) $GLOBALS['mxzt_geraet']; }
+function mxzt_geraet_f_off() { try { return ( new DateTime( 'now', new DateTimeZone( (string) $GLOBALS['mxzt_geraet'] ) ) )->getOffset() / 3600; } catch ( Exception $e ) { return false; } }
+function mxzt_geraet_an() { // einschalten (einmal je Aufruf); ohne bekannte Zeitzone bleibt alles bei der Website-Zeit
+	if ( ! empty( $GLOBALS['mxzt_geraet'] ) || ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) ) { return ! empty( $GLOBALS['mxzt_geraet'] ); }
+	$z = mxzt_geraet_tz(); if ( '' === $z ) { return false; } $GLOBALS['mxzt_geraet'] = $z;
+	add_filter( 'pre_option_timezone_string', 'mxzt_geraet_f_tz' ); add_filter( 'pre_option_gmt_offset', 'mxzt_geraet_f_off' ); return true;
+}
+function mxzt_geraet_codes() { return array( 'mx_community', 'mx_app', 'mx_einstieg', 'mx_entdecken', 'mx_ruhepol_check' ); } // Seiten des Plugins für Mitglieder
+add_action( 'init', function () { // Aufrufe des Plugins: admin-ajax und admin-post mit einer „mx…“-Aktion
+	if ( ! is_admin() ) { return; } $a = isset( $_REQUEST['action'] ) ? (string) wp_unslash( $_REQUEST['action'] ) : ''; if ( 0 !== strpos( $a, 'mx' ) ) { return; }
+	if ( ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) || 'admin-post.php' === ( $GLOBALS['pagenow'] ?? '' ) ) { mxzt_geraet_an(); }
+}, 0 );
+add_action( 'wp', function () { // Seiten mit einem Bereich des Plugins
+	if ( is_admin() || ! is_singular() ) { return; } $p = get_post(); $in = $p ? (string) $p->post_content : '';
+	foreach ( mxzt_geraet_codes() as $c ) { if ( false !== strpos( $in, '[' . $c ) ) { mxzt_geraet_an(); return; } }
+}, 0 );
+add_filter( 'pre_do_shortcode_tag', function ( $r, $tag ) { if ( in_array( $tag, mxzt_geraet_codes(), true ) ) { mxzt_geraet_an(); } return $r; }, 1, 2 ); // auch wenn der Bereich über einen Seiten-Baukasten eingebunden ist
 function mxzt_tag( $ts, $uid = 0 ) { $w = array( 1 => 'Montag', 2 => 'Dienstag', 3 => 'Mittwoch', 4 => 'Donnerstag', 5 => 'Freitag', 6 => 'Samstag', 7 => 'Sonntag' ); return $w[ (int) wp_date( 'N', (int) $ts, new DateTimeZone( mxzt_tz( $uid ) ) ) ]; }
 function mxzt_fmt( $ts, $uid = 0 ) { return mxzt_tag( $ts, $uid ) . ', ' . wp_date( 'j.n., H:i', (int) $ts, new DateTimeZone( mxzt_tz( $uid ) ) ) . ' Uhr'; }
 function mxzt_vor( $sek ) {

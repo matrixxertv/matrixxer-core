@@ -38,6 +38,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-21' => array(
+			array( 'neu', '<b>Deine Uhrzeit überall</b>: Alle Uhrzeiten und der Tageswechsel richten sich jetzt nach der Zeit deines Geräts.' ),
 			array( 'neu', '<b>Aspektwechsel nachtragen</b>: Tippe einen Eintrag an und stell Datum und Uhrzeit ein. Er sortiert sich von selbst richtig ein.' ),
 			array( 'neu', '<b>Widerstände</b>: Eine neue Karte in der Selbsterkenntnis. Halte fest, wogegen sich etwas in dir wehrt und wie du ausweichst, und löse es geführt in fünf Schritten. Zählt bei Fortschritt, Punkten und Abzeichen mit.' ),
 			array( 'neu', '<b>Medialität: Meine Erfolge</b>: Deine Highlights auf einen Blick, zum Beispiel dein bester Treffer und was du schon geschafft hast.' ),

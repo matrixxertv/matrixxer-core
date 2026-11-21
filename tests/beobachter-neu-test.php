@@ -92,6 +92,16 @@ if ( (int) gmdate( 'G', $zj ) >= 1 ) {
 	$GLOBALS['MXT_META'][1]['mxbo_j'] = array( 'w' => 'Der Pessimist', 'ts' => $zj - 1800 ); $zn = 0;
 	pruefe( false !== strpos( mxbn_wechsel_zeit( 1, $zj, $zh, gmdate( 'H:i', $zj - 3000 ), $zn ), 'vor deinem Start-Aspekt' ) && '' === mxbn_wechsel_zeit( 1, $zj, $zh, gmdate( 'H:i', $zj - 1800 ), $zn ) && '' === mxbn_wechsel_zeit( 1, $zj, $zh, gmdate( 'H:i', $zj - 600 ), $zn ) && '' === mxbn_wechsel_zeit( 1, $zj, $zg, '03:00', $zn ), 'heute nicht vor dem Start-Aspekt, ab seiner Minute und an anderen Tagen ja' );
 }
+// Seit 1.526.0: Uhrzeit des Start-Aspekts nachtragen
+if ( (int) gmdate( 'G', $zj ) >= 2 ) {
+	$alte = $GLOBALS['MXT_META'][1]['mxbo_e'] ?? null; $GLOBALS['MXT_META'][1]['mxbo_e'] = array( array( 'id' => 'sz1', 'ts' => $zj - 1800, 'k' => 'a', 'w' => 'Der Optimist' ), array( 'id' => 'sz2', 'ts' => $zj - 600, 'k' => 'a', 'w' => 'Der Helfer' ), array( 'id' => 'sz0', 'ts' => $zj - 86400, 'k' => 'a', 'w' => 'Der Helfer' ) ); $sn = 0;
+	pruefe( '' === mxbn_start_zeit( 1, gmdate( 'H:i', $zj - 3600 ), $sn ) && gmdate( 'Y-m-d H:i', $sn ) === gmdate( 'Y-m-d H:i', $zj - 3600 ), 'Start-Aspekt: Uhrzeit von heute nachtragen' );
+	$sn = 0; pruefe( false !== strpos( mxbn_start_zeit( 1, gmdate( 'H:i', $zj - 900 ), $sn ), 'vor deinem ersten Wechsel liegen (' . gmdate( 'H:i', $zj - 1800 ) ) && 0 === $sn, 'Start-Aspekt: nicht nach dem ersten Wechsel des Tages' );
+	pruefe( ( '23:59' === gmdate( 'H:i', $zj ) || false !== strpos( mxbn_start_zeit( 1, '23:59', $sn ), 'Zukunft' ) || false !== strpos( mxbn_start_zeit( 1, '23:59', $sn ), 'ersten Wechsel' ) ) && '' !== mxbn_start_zeit( 1, '7:5', $sn ), 'Start-Aspekt: Zukunft und ungültige Uhrzeit werden abgelehnt' );
+	$GLOBALS['MXT_META'][1]['mxbo_e'] = array(); pruefe( false !== strpos( mxbn_start_zeit( 1, gmdate( 'H:i', $zj + 1800 ), $sn ), 'Zukunft' ) || (int) gmdate( 'G', $zj ) >= 23, 'Start-Aspekt ohne Wechsel: Zukunft wird abgelehnt' );
+	if ( null === $alte ) { unset( $GLOBALS['MXT_META'][1]['mxbo_e'] ); } else { $GLOBALS['MXT_META'][1]['mxbo_e'] = $alte; }
+}
+pruefe( false !== strpos( $srcU, 'Uhrzeit des Start-Aspekts' ) && false !== strpos( $srcU, '{o:"start",w:st.w,zt:stZeit.value}' ) && false !== strpos( $srcU, "mxbn_start_zeit( \$uid, (string) wp_unslash( \$_POST['zt'] ), \$sts )" ), 'Start-Aspekt: Uhrzeit-Feld bei „Ändern“ und Prüfung beim Speichern' );
 if ( null === $altj ) { unset( $GLOBALS['MXT_META'][1]['mxbo_j'] ); } else { $GLOBALS['MXT_META'][1]['mxbo_j'] = $altj; }
 if ( ! function_exists( 'mxtb_eintraege' ) ) { function mxtb_eintraege() { return $GLOBALS['MXT_LB']; } function mxtb_eintraege_save( $e ) { $GLOBALS['MXT_LB'] = $e; } }
 $GLOBALS['MXT_LB'] = array( $zh => array( 'tx' => 'Text', 'trig' => array( array( 'was' => 'A', 'z' => '10:00' ), array( 'was' => 'B', 'z' => '11:00', 'aid' => 'w77' ) ) ) );
