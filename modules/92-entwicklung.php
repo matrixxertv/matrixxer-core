@@ -462,8 +462,10 @@ function mxen_zeilen( $k ) {
 	return array_values( array_unique( $o ) );
 }
 // Satz der Woche: ein Satz bleibt 7 Tage der Satz des Tages (user_meta mxen_wsatz: t = Satz, von/bis = Tage). Danach fragt die Karte, ob er bleibt.
-function mxen_wsatz( $nur_aktiv = false ) {
-	$w = get_user_meta( get_current_user_id(), 'mxen_wsatz', true ); if ( ! is_array( $w ) || '' === trim( (string) ( $w['t'] ?? '' ) ) ) { return null; }
+// Seit 1.525.0 getrennt: BaseCamp hat seinen eigenen Satz (mxen_wsatz), das Mentor Portal seinen (mxen_wsatz_mp, $mp = true). Keiner zeigt den des anderen.
+function mxen_wsatz_key( $mp = false ) { return $mp ? 'mxen_wsatz_mp' : 'mxen_wsatz'; }
+function mxen_wsatz( $nur_aktiv = false, $mp = false ) {
+	$w = get_user_meta( get_current_user_id(), mxen_wsatz_key( $mp ), true ); if ( ! is_array( $w ) || '' === trim( (string) ( $w['t'] ?? '' ) ) ) { return null; }
 	$w['aktiv'] = ( $w['bis'] ?? '' ) >= current_time( 'Y-m-d' ); $w['rest'] = max( 0, (int) floor( ( strtotime( ( $w['bis'] ?? '' ) . ' 12:00:00' ) - strtotime( current_time( 'Y-m-d' ) . ' 12:00:00' ) ) / DAY_IN_SECONDS ) + 1 );
 	return $nur_aktiv ? ( $w['aktiv'] ? $w : null ) : $w;
 }
@@ -473,25 +475,28 @@ function mxen_wsatz_tage() { $t = (int) get_user_meta( get_current_user_id(), 'm
 function mxen_wsatz_tage_merken( $t ) { $t = (int) $t; if ( ! isset( mxen_wsatz_tage_wahl()[ $t ] ) ) { return mxen_wsatz_tage(); } update_user_meta( get_current_user_id(), 'mxen_wsatz_tage', $t ); return $t; }
 // Läuft der aktive Satz genau 7 Tage? Nur dann heißt er „Satz der Woche“
 function mxen_wsatz_woche() { $w = mxen_wsatz( true ); return $w && 6 === (int) round( ( strtotime( ( $w['bis'] ?? '' ) . ' 12:00:00' ) - strtotime( ( $w['von'] ?? '' ) . ' 12:00:00' ) ) / DAY_IN_SECONDS ); }
-function mxen_wsatz_setzen( $satz, $tage = 7 ) {
+function mxen_wsatz_setzen( $satz, $tage = 7, $mp = false ) {
 	$satz = trim( mb_substr( trim( preg_replace( '/\s+/u', ' ', (string) $satz ) ), 0, 600 ) ); if ( '' === $satz ) { return false; }
-	$h = current_time( 'Y-m-d' ); update_user_meta( get_current_user_id(), 'mxen_wsatz', array( 't' => $satz, 'von' => $h, 'bis' => gmdate( 'Y-m-d', strtotime( $h . ' +' . ( max( 1, (int) $tage ) - 1 ) . ' day' ) ) ) ); return true;
+	$h = current_time( 'Y-m-d' ); update_user_meta( get_current_user_id(), mxen_wsatz_key( $mp ), array( 't' => $satz, 'von' => $h, 'bis' => gmdate( 'Y-m-d', strtotime( $h . ' +' . ( max( 1, (int) $tage ) - 1 ) . ' day' ) ) ) ); return true;
 }
 add_action( 'admin_post_mxen_wsatz', function () {
-	mxtf_post_ok(); $w = sanitize_key( $_POST['was'] ?? '' ); $alt = mxen_wsatz();
-	if ( 'aus' === $w ) { delete_user_meta( get_current_user_id(), 'mxen_wsatz' ); }
-	elseif ( 'verl' === $w && $alt ) { mxen_wsatz_setzen( $alt['t'] ); }
+	mxtf_post_ok(); $w = sanitize_key( $_POST['was'] ?? '' ); $alt = mxen_wsatz( false, true ); // Mentor Portal: eigener Platz
+	if ( 'aus' === $w ) { delete_user_meta( get_current_user_id(), mxen_wsatz_key( true ) ); }
+	elseif ( 'verl' === $w && $alt ) { mxen_wsatz_setzen( $alt['t'], 7, true ); }
 	else {
 		$eigen = trim( sanitize_text_field( wp_unslash( $_POST['eigen'] ?? '' ) ) ); $satz = '' !== $eigen ? $eigen : trim( sanitize_text_field( wp_unslash( $_POST['satz'] ?? '' ) ) );
-		if ( mxen_wsatz_setzen( $satz ) && '' !== $eigen ) { // eigener Satz kommt auch in die Liste der tragenden Sätze
+		if ( mxen_wsatz_setzen( $satz, 7, true ) && '' !== $eigen ) { // eigener Satz kommt auch in die Liste der tragenden Sätze
 			$l = mxen_zeilen( 'tragsatz' ); $da = false; foreach ( $l as $z ) { if ( mb_strtolower( $z ) === mb_strtolower( mb_substr( $eigen, 0, 600 ) ) ) { $da = true; } }
 			if ( ! $da ) { $a = mxen_aktuell( 'tragsatz' ); mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . mb_substr( $eigen, 0, 600 ), 'selbst', 'Satz der Woche' ); }
 		}
 	}
 	mxtf_back( array( 'v' => 'weg', 'wt' => 'uebersicht', 'tm' => 'ok' ) );
 } );
+// BaseCamp (Mein Tag, Check-in, Dein Tag, Logbuch): nur der selbst festgelegte Satz, nie einer aus Meine Entwicklung
+function mxen_satz_eigen() { $ws = mxen_wsatz( true ); return $ws ? (string) $ws['t'] : ''; }
+// Mentor Portal (Meine Entwicklung): der dort gewählte Satz der Woche, sonst täglich einer aus der Liste der tragenden Sätze
 function mxen_satz_heute( $off = 0 ) {
-	$ws = mxen_wsatz( true ); if ( $ws ) { return (string) $ws['t']; }
+	$ws = mxen_wsatz( true, true ); if ( $ws ) { return (string) $ws['t']; }
 	if ( function_exists( 'mxtf_ok' ) && ! mxtf_ok() ) { return ''; } // ohne Wandel gibt es nur den selbst gewählten Satz für die gewählte Dauer (kein täglicher Wechsel)
 	$l = mxen_zeilen( 'tragsatz' ); if ( ! $l ) { return ''; }
 	$n = (int) floor( current_time( 'timestamp' ) / DAY_IN_SECONDS );
@@ -640,7 +645,7 @@ function mxen_uebersicht_html() {
 	$h .= mxen_vor_html( true );
 	if ( $npa ) { $h .= mxen_karte_html( '#b8862e', '⚖️ Gefundene Paare', '<p style="margin:0"><b>' . ( 1 === $npa ? '1 Paar wartet' : (int) $npa . ' Paare warten' ) . '</b> auf dein Okay. <a href="' . $uS . '">Ansehen</a></p>' ); }
 	// Satz des Tages
-	$ws = mxen_wsatz(); $wakt = $ws && $ws['aktiv'];
+	$ws = mxen_wsatz( false, true ); $wakt = $ws && $ws['aktiv'];
 	$wform = function ( $inh ) { return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxen_wsatz">' . wp_nonce_field( 'mxtf', '_wpnonce', true, false ) . $inh . '</form>'; };
 	$wwahl = '<details class="mxen-sw" style="margin:12px 0 0"><summary class="mxk-btn mxk-btn2" style="display:inline-block;cursor:pointer;list-style:none">' . ( $wakt ? 'Satz wechseln' : 'Satz für die Woche wählen' ) . '</summary><div style="margin-top:10px">'
 		. $wform( '<p class="mxk-small" style="margin:0 0 6px"><b>Ein eigener Satz, der mich gerade trägt</b></p><input type="text" name="eigen" maxlength="240" placeholder="Zum Beispiel: Ich bin sicher und darf ich selbst sein" style="width:100%;box-sizing:border-box;min-height:46px;margin:0 0 8px"><button class="mxk-btn">Für 7 Tage behalten</button>' );

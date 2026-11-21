@@ -97,11 +97,11 @@ if ( ! function_exists( 'mxen_wsatz' ) ) {
 	$eig = ! function_exists( 'mxbo_liste' ); if ( $eig ) { function mxbo_liste( $k ) { return array( array( 'pol' => 'neg', 't' => 'Ich bin nichts wert', 'n' => 'Ich bin genug.' ), array( 'pol' => 'pos', 't' => 'Ich schaffe das', 'n' => '' ) ); } }
 	$sz = mxln_satz( 1 ); pruefe( is_array( $sz ) && '' === $sz['t'] && 7 === $sz['tg'] && array( 14, '14 Tage' ) === $sz['wahl'][3], 'ohne aktiven Satz: leer, Dauer 7 Tage, vier Möglichkeiten' );
 	$GLOBALS['WS'] = array( 't' => 'Ich schaffe das', 'rest' => 3 ); $sz = mxln_satz( 1 ); pruefe( 'Ich schaffe das' === $sz['t'] && 3 === $sz['rest'], 'aktiver Satz mit Resttagen' );
-	pruefe( in_array( 'Ich vertraue.', $sz['gs'], true ) && 1 === count( array_keys( array_map( 'mb_strtolower', $sz['gs'] ), 'ich bin genug.' ) ), 'Sätze zum Übernehmen ohne Doppelte: ' . json_encode( $sz['gs'], JSON_UNESCAPED_UNICODE ) );
+	pruefe( ! in_array( 'Ich vertraue.', $sz['gs'], true ) && 1 === count( array_keys( array_map( 'mb_strtolower', $sz['gs'] ), 'ich bin genug.' ) ), 'Sätze zum Übernehmen: ohne Doppelte und (seit 1.525.0) ohne Sätze aus Meine Entwicklung: ' . json_encode( $sz['gs'], JSON_UNESCAPED_UNICODE ) );
 	pruefe( 0 === $sz['zl'] && array() === $sz['zw'], 'ohne die Funktion fürs Tagesziel gibt es keine Auswahl „Wie oft am Tag“' );
 	$q108s = (string) file_get_contents( dirname( __DIR__ ) . '/modules/108-logbuch-neu.php' ); $q92s = (string) file_get_contents( dirname( __DIR__ ) . '/modules/92-entwicklung.php' );
 	pruefe( false !== strpos( $q108s, 'Wie oft am Tag möchtest du ihn sagen?' ) && false !== strpos( $q108s, 'post({o:"satzziel",zl:v}' ) && false !== strpos( $q108s, "'satzziel' === \$o" ) && false !== strpos( $q92s, 'array( 3, 5, 10, 15, 20, 30, 50 )' ), 'Fenster „Mein tragender Satz“: wie oft am Tag wählbar (3 bis 50), speichert sofort' );
-	if ( $eig ) { pruefe( array( 'Ich schaffe das', 'Ich bin genug.', 'Ich vertraue.' ) === $sz['gs'] && ! in_array( 'Ich bin nichts wert', $sz['gs'], true ), 'aus den Glaubenssätzen kommen nur neue und stärkende Sätze' ); }
+	if ( $eig ) { pruefe( array( 'Ich schaffe das', 'Ich bin genug.' ) === $sz['gs'] && ! in_array( 'Ich bin nichts wert', $sz['gs'], true ), 'aus den Glaubenssätzen kommen nur neue und stärkende Sätze' ); }
 }
 
 echo $fehler ? count( $fehler ) . " FEHLER:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Logbuch neu, $zahl Prüfungen)\n";

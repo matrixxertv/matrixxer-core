@@ -73,8 +73,8 @@ function mxht_items_roh( $uid ) {
 		$n = mxtf_naechste();
 		if ( $n && ! empty( $n[0]['id'] ) ) { $s = $n[0]; $o[] = array( 'g' => 'Wandel', 't' => ( $n[1] ? 'Wiederholen: ' : 'Weitermachen: ' ) . ( $s['titel'] ?? $s['id'] ), 'ok' => mxht_alma_heute( $s['id'] ), 'u' => mxtf_url_sitzung( $s['id'] ), 'k' => '', 'sid' => 'g_wandel', 'sl' => 'Nächste Wandel-Sitzung' ); }
 	}
-	if ( function_exists( 'mxen_satz_heute' ) && get_current_user_id() === (int) $uid ) { // für alle: ein Satz aus den Glaubenssätzen (Selbsterkenntnis) oder aus Meine Entwicklung (Wandel)
-		$sz = mxen_satz_heute(); $wd = function_exists( 'mxtf_ok' ) && mxtf_ok(); // Mein tragender Satz des Tages
+	if ( function_exists( 'mxen_satz_eigen' ) && get_current_user_id() === (int) $uid ) { // für alle: nur der selbst festgelegte Satz (seit 1.525.0 nie einer aus Meine Entwicklung, BaseCamp und Mentor Portal bleiben getrennt)
+		$sz = mxen_satz_eigen(); $wd = false; // Mein tragender Satz des Tages
 		if ( '' !== $sz ) { $o[] = array( 'g' => $wd ? 'Wandel' : 'Beobachter', 'gz' => $wd ? 'Mentor Portal' : 'Beobachter', 't' => ( function_exists( 'mxen_wsatz_woche' ) && mxen_wsatz_woche() ? 'Mein Satz der Woche: „' : 'Mein Satz heute: „' ) . $sz . '“', 'ok' => mxen_satz_ok_heute(), 'u' => $wd || ! function_exists( 'mxse_url' ) ? mxen_u( array( 'v' => 'weg', 'wt' => 'uebersicht' ) ) : mxse_url( array( 'k' => 'heute', 's' => 'satz' ) ), 'k' => '', 'sid' => 'g_satz', 'sl' => 'Mein tragender Satz des Tages' ); }
 	}
 	if ( function_exists( 'mxkt_ok' ) && mxkt_ok() && function_exists( 'mxkt_aktuell' ) ) {

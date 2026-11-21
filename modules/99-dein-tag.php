@@ -69,7 +69,7 @@ function mxdd_eigen( $x, $uid ) {
 		global $wpdb; $v = $wpdb->get_var( $wpdb->prepare( 'SELECT text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d AND tag=%s', $uid, mxtr_vorsatz_abend() ) );
 		return (string) $v;
 	}
-	if ( false !== mb_strpos( $t, 'tragende s' ) && function_exists( 'mxen_satz_heute' ) ) { return (string) mxen_satz_heute(); }
+	if ( false !== mb_strpos( $t, 'tragende s' ) && function_exists( 'mxen_satz_eigen' ) ) { return (string) mxen_satz_eigen(); }
 	return '';
 }
 // Zyklus: die vier Ein-Tipp-Knöpfe des Logbuchs (gleiche Einträge wie dort) und wo man gerade ist
@@ -133,7 +133,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	list( $art, $knopf, $zs ) = mxdl_art( $x );
 	$art = 'fenster' === $art ? 'seite' : $art;
 	$sid = (string) ( $x['sid'] ?? '' ); $uu = (string) ( $x['u'] ?? '' );
-	if ( 'g_satz' === $sid && function_exists( 'mxen_satz_heute' ) ) { $art = 'satz'; $knopf = 'Ansehen'; }
+	if ( 'g_satz' === $sid && function_exists( 'mxen_satz_eigen' ) ) { $art = 'satz'; $knopf = 'Ansehen'; }
 	elseif ( 'nl_a5' === $sid && function_exists( 'mxtr_vtypen' ) && function_exists( 'mxtr_vorsatz_abend' ) ) { $art = 'intention'; $knopf = 'Eintragen'; }
 	elseif ( 'wb_flux' === $sid && function_exists( 'mxcb_fq_woche' ) && function_exists( 'mxcb_fq_persoenlich' ) ) { $art = 'eintrag'; $knopf = 'Eintragen'; }
 	elseif ( 'lb_tagebuch' === $sid && function_exists( 'mxtb_eintraege' ) && function_exists( 'mxtb_tx_sync' ) ) { $art = 'eintrag'; $knopf = 'Eintragen'; }
@@ -149,7 +149,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	elseif ( function_exists( 'mxat_html' ) && ( false !== strpos( $uu, 'ansicht=atmen' ) || ( false !== strpos( $uu, 'z=atem' ) && false !== strpos( $uu, 'ansicht=zaehler' ) ) ) ) { $art = 'atem'; $knopf = 'Starten'; }
 	$id = mxdl_id( $x ); $g = isset( $x['dteil'] ) ? $x['dteil'] : mxht_gz( $x ); $st = mxdd_stil( $g ); $ok = mxdd_ok( $x, $uid ); $dl = mxht_dl( $x, $uid );
 	$t = (string) $x['t']; $u = add_query_arg( 'dl', '1', (string) $x['u'] );
-	$satz_txt = ''; if ( 'satz' === $art ) { $satz_txt = (string) mxen_satz_heute(); $t = function_exists( 'mxen_wsatz_woche' ) && mxen_wsatz_woche() ? 'Mein Satz der Woche' : 'Mein Satz heute'; } // der Satz steht in der Karte, nicht in der Kopfzeile
+	$satz_txt = ''; if ( 'satz' === $art ) { $satz_txt = (string) mxen_satz_eigen(); $t = function_exists( 'mxen_wsatz_woche' ) && mxen_wsatz_woche() ? 'Mein Satz der Woche' : 'Mein Satz heute'; } // der Satz steht in der Karte, nicht in der Kopfzeile
 	if ( 'plus_pr' === $art ) { $sub = '+1 · ' . (int) ( $x['zn'] ?? 0 ) . ' von ' . (int) ( $x['zg'] ?? 0 ); }
 	elseif ( 'plus_z' === $art ) { $sub = $knopf; }
 	elseif ( 'haken' === $art ) { $sub = 'Abhaken'; }
@@ -191,7 +191,7 @@ function mxdd_kachel( $x, $uid, $jz ) {
 	if ( 'wb_analyse' === $sid ) { $at .= ' data-sk="analyse"'; }
 	if ( 'ext' === $art ) { $at .= ' data-ext="' . esc_attr( sanitize_key( (string) $x['ext'] ) ) . '"'; }
 	if ( 'zyklus' === $art ) { $at .= ' data-zy="' . esc_attr( wp_json_encode( mxdd_zyklus_daten() ) ) . '"'; }
-	if ( 'satz' === $art ) { $at .= ' data-tx="' . esc_attr( mxen_satz_heute() ) . '"'; $ww = function_exists( 'mxen_wsatz' ) ? mxen_wsatz( true ) : null; if ( $ww ) { $at .= ' data-w="' . (int) $ww['rest'] . '"'; } $at .= ' data-sn="' . (int) mxen_satz_n() . '"'; }
+	if ( 'satz' === $art ) { $at .= ' data-tx="' . esc_attr( mxen_satz_eigen() ) . '"'; $ww = function_exists( 'mxen_wsatz' ) ? mxen_wsatz( true ) : null; if ( $ww ) { $at .= ' data-w="' . (int) $ww['rest'] . '"'; } $at .= ' data-sn="' . (int) mxen_satz_n() . '"'; }
 	$chip = ! empty( $x['zt'] ) ? mxdd_slotchip( $x['zt'] ) : '';
 	return '<button type="button" class="mxdd-k' . ( $ok ? ' ok' : '' ) . ( ! $ok && $id === $jz ? ' jz' : '' ) . '" style="--c:' . esc_attr( $st[1] ) . '"' . $at . ' title="' . esc_attr( $t ) . '">'
 		. ( '' !== $chip ? '<em>' . esc_html( $chip ) . '</em>' : '' ) . '<span' . ( '' !== $satz_txt ? ' class="mxdd-sz"' : '' ) . '>' . esc_html( '' !== $satz_txt ? '„' . $satz_txt . '“' : mxdd_icon( $t, $g ) ) . '</span><b>' . esc_html( $t ) . '</b><small>' . esc_html( $ok ? '✓ erledigt' : $sub0 ) . '</small></button>';
@@ -446,7 +446,7 @@ add_action( 'wp_ajax_mxdd_eintrag', function () {
 // Ajax: tragenden Satz als gesagt abhaken
 add_action( 'wp_ajax_mxdd_satz', function () {
 	check_ajax_referer( 'mxdl', 'n' ); $uid = get_current_user_id();
-	if ( ! $uid || ! function_exists( 'mxen_satz_heute' ) || '' === (string) mxen_satz_heute() ) { wp_send_json_error(); }
+	if ( ! $uid || ! function_exists( 'mxen_satz_eigen' ) || '' === (string) mxen_satz_eigen() ) { wp_send_json_error(); }
 	if ( ! function_exists( 'mxen_satz_plus' ) ) { update_user_meta( $uid, 'mxen_satz_ok', current_time( 'Y-m-d' ) ); wp_send_json_success( array( 'ok' => true, 'n' => 10, 'fertig' => 1 ) ); }
 	$n = mxen_satz_plus(); wp_send_json_success( array( 'ok' => true, 'n' => $n, 'fertig' => $n >= mxen_satz_ziel() ? 1 : 0, 'ziel' => mxen_satz_ziel() ) );
 } );
@@ -456,7 +456,6 @@ add_action( 'wp_ajax_mxdd_wsatz', function () {
 	if ( ! $uid || ! function_exists( 'mxen_wsatz_setzen' ) ) { wp_send_json_error(); } $tg = function_exists( 'mxen_wsatz_tage' ) ? mxen_wsatz_tage() : 7; // so lange, wie die Person es eingestellt hat
 	if ( 'aus' === ( $_POST['was'] ?? '' ) ) { delete_user_meta( $uid, 'mxen_wsatz' ); wp_send_json_success( array( 'ok' => true ) ); }
 	$satz = trim( sanitize_text_field( wp_unslash( $_POST['satz'] ?? '' ) ) ); if ( ! mxen_wsatz_setzen( $satz, $tg ) ) { wp_send_json_error(); }
-	if ( ! empty( $_POST['eigen'] ) ) { $l = mxen_zeilen( 'tragsatz' ); $sa = mb_substr( $satz, 0, 600 ); if ( ! in_array( mb_strtolower( $sa ), array_map( 'mb_strtolower', $l ), true ) ) { $a = mxen_aktuell( 'tragsatz' ); mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . $sa, 'selbst', 'Satz der Woche' ); } }
 	wp_send_json_success( array( 'ok' => true, 't' => mb_substr( $satz, 0, 600 ), 'w' => $tg ) );
 } );
 // Ajax: Intention für die Nacht setzen (wie das Formular im Nachtlabor)

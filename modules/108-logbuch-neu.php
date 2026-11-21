@@ -690,7 +690,7 @@ function mxln_satz( $uid ) {
 	$w = mxen_wsatz( true ); $gs = array(); $da = array();
 	$dazu = function ( $t ) use ( &$gs, &$da ) { $t = trim( (string) preg_replace( '/\s+/u', ' ', (string) $t ) ); $k = mb_strtolower( $t ); if ( mb_strlen( $t ) < 3 || isset( $da[ $k ] ) || count( $gs ) >= 40 ) { return; } $da[ $k ] = 1; $gs[] = mxln_len( $t, 300 ); };
 	if ( function_exists( 'mxbo_liste' ) ) { foreach ( array_reverse( array_values( (array) mxbo_liste( 'mxbo_gs' ) ) ) as $g ) { if ( ! is_array( $g ) ) { continue; } $dazu( $g['n'] ?? '' ); if ( 'pos' === ( $g['pol'] ?? '' ) ) { $dazu( $g['t'] ?? '' ); } } }
-	if ( function_exists( 'mxen_zeilen' ) ) { foreach ( (array) mxen_zeilen( 'tragsatz' ) as $z ) { $dazu( $z ); } }
+	// seit 1.525.0: keine Sätze aus Meine Entwicklung (Mentor Portal) mehr, nur die eigenen Glaubenssätze aus der Selbsterkenntnis
 	$wahl = array(); foreach ( mxen_wsatz_tage_wahl() as $k => $l ) { $wahl[] = array( (int) $k, (string) $l ); }
 	$zw = array(); if ( function_exists( 'mxen_satz_ziel_wahl' ) ) { foreach ( mxen_satz_ziel_wahl() as $k => $l ) { $zw[] = array( (int) $k, (string) $l ); } } // wie oft am Tag (seit 1.524.0)
 	return array( 't' => $w ? (string) $w['t'] : '', 'rest' => $w ? (int) $w['rest'] : 0, 'tg' => (int) mxen_wsatz_tage(), 'wahl' => $wahl, 'gs' => $gs, 'zl' => function_exists( 'mxen_satz_ziel' ) ? (int) mxen_satz_ziel() : 0, 'zw' => $zw );
@@ -925,7 +925,6 @@ add_action( 'wp_ajax_mxln', function () {
 		$sa = mxln_len( trim( (string) preg_replace( '/\s+/u', ' ', sanitize_text_field( wp_unslash( $_POST['v'] ?? '' ) ) ) ), 300 ); if ( mb_strlen( $sa ) < 3 ) { wp_send_json_error( 'Bitte schreib deinen Satz auf.' ); }
 		if ( isset( $_POST['zl'] ) && function_exists( 'mxen_satz_ziel_merken' ) ) { mxen_satz_ziel_merken( (int) $_POST['zl'] ); }
 		$tg = mxen_wsatz_tage_merken( (int) ( $_POST['tg'] ?? 0 ) ); if ( ! mxen_wsatz_setzen( $sa, $tg ) ) { wp_send_json_error( 'Der Satz konnte nicht gespeichert werden.' ); }
-		if ( function_exists( 'mxen_zeilen' ) && function_exists( 'mxen_aktuell' ) && function_exists( 'mxen_add' ) && ! in_array( mb_strtolower( $sa ), array_map( 'mb_strtolower', (array) mxen_zeilen( 'tragsatz' ) ), true ) ) { $a = mxen_aktuell( 'tragsatz' ); mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . $sa, 'selbst', 'Logbuch' ); } // kommt auch in die Liste der tragenden Sätze
 	} elseif ( 'satzziel' === $o && function_exists( 'mxen_satz_ziel_merken' ) ) { $zl = (int) ( $_POST['zl'] ?? 0 ); if ( $zl < 1 || $zl > 99 ) { wp_send_json_error( 'Bitte wähle, wie oft am Tag.' ); } mxen_satz_ziel_merken( $zl ); // wie oft am Tag, auch bei laufendem Satz
 	} elseif ( 'satzweg' === $o && function_exists( 'mxen_wsatz' ) ) { delete_user_meta( $uid, 'mxen_wsatz' );
 	} else { wp_send_json_error(); }

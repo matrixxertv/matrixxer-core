@@ -106,9 +106,9 @@ function mxjz_cfg( $uid, $st ) {
 // „Was ist gerade?“ steht im Check-in nur, wenn in „Mein Tag“ mindestens einer dieser Punkte angeschaltet ist: Aspektwechsel, Trigger, Reality Switch
 // Mein tragender Satz im Check-in: nur wenn „Mein tragender Satz des Tages“ in Mein Tag angeschaltet ist
 function mxjz_sz( $uid ) {
-	if ( ! function_exists( 'mxen_satz_heute' ) ) { return null; }
+	if ( ! function_exists( 'mxen_satz_eigen' ) ) { return null; }
 	if ( function_exists( 'mxht_items_roh' ) && function_exists( 'mxht_wahl' ) && function_exists( 'mxht_sichtbar' ) ) { $w = mxht_wahl( $uid ); $an = false; foreach ( mxht_items_roh( $uid ) as $x ) { if ( 'g_satz' === (string) ( $x['sid'] ?? '' ) && mxht_sichtbar( $x, $w ) ) { $an = true; } } if ( ! $an ) { return null; } }
-	$t = (string) mxen_satz_heute(); if ( '' === $t ) { return null; }
+	$t = (string) mxen_satz_eigen(); if ( '' === $t ) { return null; }
 	return array( 't' => $t, 'n' => function_exists( 'mxen_satz_n' ) ? mxen_satz_n() : 0, 'z' => function_exists( 'mxen_satz_ziel' ) ? mxen_satz_ziel() : 10 );
 }
 function mxjz_jt( $uid ) {

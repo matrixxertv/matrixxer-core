@@ -581,9 +581,8 @@ add_action( 'admin_post_mxse_satz', function () {
 		else {
 			if ( isset( $_POST['oft'] ) && function_exists( 'mxen_satz_ziel_merken' ) ) { mxen_satz_ziel_merken( (int) $_POST['oft'] ); } // gilt auch für den laufenden Satz
 			$tg = mxen_wsatz_tage_merken( (int) ( $_POST['tage'] ?? 0 ) ); $sz = mb_substr( trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( wp_unslash( (string) ( $_POST['satz'] ?? '' ) ) ) ) ), 0, 300 );
-			if ( '' !== $sz ) { // der Satz läuft ab heute für die gewählte Dauer und kommt in die eigene Liste der tragenden Sätze
+			if ( '' !== $sz ) { // der Satz läuft ab heute für die gewählte Dauer (bleibt im BaseCamp, seit 1.525.0 nicht mehr in Meine Entwicklung)
 				mxen_wsatz_setzen( $sz, $tg );
-				if ( function_exists( 'mxen_zeilen' ) && function_exists( 'mxen_add' ) && ! in_array( mb_strtolower( $sz ), array_map( 'mb_strtolower', (array) mxen_zeilen( 'tragsatz' ) ), true ) ) { $a = function_exists( 'mxen_aktuell' ) ? mxen_aktuell( 'tragsatz' ) : null; mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . $sz, 'selbst', 'Einstellungen' ); }
 			}
 		}
 	}

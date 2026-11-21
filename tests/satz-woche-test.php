@@ -16,7 +16,7 @@ mxen_add( 'tragsatz', "Ich bin sicher.\nIch darf ich selbst sein.\nIch bin genug
 $t1 = mxen_satz_heute(); $GLOBALS['MXT_TAG'] = '2026-11-15'; $t2 = mxen_satz_heute();
 pruef( $t1 !== $t2, 'ohne Woche wechselt der Satz täglich' );
 $GLOBALS['MXT_TAG'] = '2026-11-14'; mxen_wsatz_setzen( 'Ich bin genug.' );
-$alle = array(); foreach ( range( 14, 20 ) as $d ) { $GLOBALS['MXT_TAG'] = '2026-11-' . $d; $alle[ mxen_satz_heute() ] = 1; }
+$alle = array(); foreach ( range( 14, 20 ) as $d ) { $GLOBALS['MXT_TAG'] = '2026-11-' . $d; $alle[ mxen_satz_eigen() ] = 1; }
 pruef( array_keys( $alle ) === array( 'Ich bin genug.' ), 'der Satz bleibt 7 Tage' );
 $GLOBALS['MXT_TAG'] = '2026-11-14'; pruef( 7 === mxen_wsatz()['rest'], '7 Tage am ersten Tag' ); $GLOBALS['MXT_TAG'] = '2026-11-20'; pruef( 1 === mxen_wsatz()['rest'], '1 Tag am letzten Tag' );
 $GLOBALS['MXT_TAG'] = '2026-11-21'; $w = mxen_wsatz(); pruef( $w && ! $w['aktiv'] && null === mxen_wsatz( true ), 'danach ist die Woche um' );
@@ -30,9 +30,16 @@ $GLOBALS['MXT_TAG'] = '2026-11-23'; pruef( 0 === mxen_satz_n() && ! mxen_satz_ok
 // Dauer wählbar (1, 3, 7, 14 Tage), gemerkt je Person; „Satz der Woche“ heißt er nur bei 7 Tagen
 pruef( 7 === mxen_wsatz_tage() && 3 === mxen_wsatz_tage_merken( 3 ) && 3 === mxen_wsatz_tage() && 3 === mxen_wsatz_tage_merken( 5 ), 'Dauer: Standard 7, nur 1/3/7/14 werden gemerkt' );
 $GLOBALS['MXT_TAG'] = '2026-12-01'; mxen_wsatz_setzen( 'Ich darf vertrauen.', 3 ); pruef( 3 === mxen_wsatz()['rest'] && ! mxen_wsatz_woche(), '3 Tage: Rest 3, kein Satz der Woche' );
-$GLOBALS['MXT_TAG'] = '2026-12-03'; pruef( 'Ich darf vertrauen.' === mxen_satz_heute() && 1 === mxen_wsatz()['rest'], '3 Tage: am dritten Tag noch da' );
-$GLOBALS['MXT_WANDEL'] = false; $GLOBALS['MXT_TAG'] = '2026-12-04'; pruef( '' === mxen_satz_heute(), 'ohne Wandel: nach Ablauf steht kein Satz mehr da (kein täglicher Wechsel)' );
-$GLOBALS['MXT_WANDEL'] = true; pruef( '' !== mxen_satz_heute(), 'mit Wandel: nach Ablauf wechselt der Satz wieder täglich' );
+$GLOBALS['MXT_TAG'] = '2026-12-03'; pruef( 'Ich darf vertrauen.' === mxen_satz_eigen() && 1 === mxen_wsatz()['rest'], '3 Tage: am dritten Tag noch da' );
+$GLOBALS['MXT_WANDEL'] = false; $GLOBALS['MXT_TAG'] = '2026-12-04'; pruef( '' === mxen_satz_eigen() && '' === mxen_satz_heute(), 'ohne Wandel: nach Ablauf steht kein Satz mehr da (kein täglicher Wechsel)' );
+$GLOBALS['MXT_WANDEL'] = true; pruef( '' !== mxen_satz_heute(), 'mit Wandel: im Mentor Portal wechselt der Satz wieder täglich' );
+// Seit 1.525.0: BaseCamp und Mentor Portal getrennt
+pruef( '' === mxen_satz_eigen(), 'BaseCamp zeigt ohne eigenen Satz keinen, auch nicht mit Wandel (nichts aus Meine Entwicklung)' );
+mxen_wsatz_setzen( 'Nur im Mentor Portal.', 7, true ); pruef( 'Nur im Mentor Portal.' === mxen_satz_heute() && '' === mxen_satz_eigen() && null === mxen_wsatz( true ) && 7 === mxen_wsatz( true, true )['rest'], 'Satz der Woche aus dem Mentor Portal erscheint nicht im BaseCamp' );
+mxen_wsatz_setzen( 'Nur im BaseCamp.', 3 ); pruef( 'Nur im BaseCamp.' === mxen_satz_eigen() && 'Nur im Mentor Portal.' === mxen_satz_heute(), 'eigener Satz im BaseCamp ändert den im Mentor Portal nicht' );
+delete_user_meta( get_current_user_id(), 'mxen_wsatz' ); pruef( '' === mxen_satz_eigen() && 'Nur im Mentor Portal.' === mxen_satz_heute(), 'Löschen im BaseCamp: dort ist er weg, im Mentor Portal bleibt der dortige' );
+delete_user_meta( get_current_user_id(), 'mxen_wsatz_mp' );
+foreach ( array( '86-heute', '99-dein-tag', '109-jetzt-abend', '108-logbuch-neu', '87-einstellungen', '106-beobachter-neu' ) as $md ) { $q = (string) file_get_contents( dirname( __DIR__ ) . '/modules/' . $md . '.php' ); pruef( false === strpos( $q, 'mxen_satz_heute' ) && false === strpos( $q, "mxen_zeilen( 'tragsatz' )" ) && false === strpos( $q, "mxen_add( 'tragsatz'" ), $md . ': BaseCamp liest und schreibt nichts in Meine Entwicklung' ); }
 mxen_wsatz_setzen( 'Ich bin genug.', 1 ); pruef( 1 === mxen_wsatz()['rest'], '1 Tag: Rest 1' ); $GLOBALS['MXT_TAG'] = '2026-12-05'; pruef( null === mxen_wsatz( true ), '1 Tag: am nächsten Tag vorbei' );
 mxen_wsatz_setzen( 'Ich bin genug.' ); pruef( mxen_wsatz_woche(), '7 Tage: heißt Satz der Woche' );
 // Seit 1.524.0: wie oft am Tag, als Auswahl
