@@ -16,7 +16,7 @@ const PORT = 8797, B = 'http://127.0.0.1:' + PORT, SH = process.env.SHOTS || '';
 			if ( 'desktop' === name ) {
 				ok( name + ': Knopf steht im Kreis-Menü direkt vor „Mein Tag“ und der schwebende Knopf ist weg', await t( '(function(){var a=document.querySelector(".mxa-mini .k-schnell");return !!a&&a.nextElementSibling.classList.contains("k-todo")&&getComputedStyle(document.querySelector(".mxqe-fab")).display==="none"})()' ) );
 			} else {
-				ok( name + ': schwebender Knopf unten rechts mit „Jetzt eintragen, später vervollständigen“, ragt nicht über den Rand', await t( '(function(){var f=document.querySelector(".mxqe-fab"),r=f.getBoundingClientRect();return /Jetzt eintragen, später vervollständigen/.test(f.innerText)&&r.left>=0&&r.right>window.innerWidth-30&&r.bottom>window.innerHeight-40&&Math.round(r.height)===56})()' ) );
+				ok( name + ': schwebender Knopf unten rechts: kleiner runder Knopf ohne Text', await t( '(function(){var f=document.querySelector(".mxqe-fab"),r=f.getBoundingClientRect();return Math.round(r.width)===56&&Math.round(r.height)===56&&!f.querySelector("span")&&r.right>window.innerWidth-30&&r.bottom>window.innerHeight-40})()' ) );
 			}
 			// Karte: 16 gleich große Kacheln in 4×4
 			await p.click( knopf ); await p.waitForSelector( '.mxqe-g4' ); await p.waitForTimeout( 350 ); // die Karte fährt kurz herein
@@ -67,8 +67,8 @@ const PORT = 8797, B = 'http://127.0.0.1:' + PORT, SH = process.env.SHOTS || '';
 			await p.click( '.mxln-ubg [data-mxqe-k="er"]' ); await p.waitForSelector( '.mxqe-fi' ); ok( name + ': Karte Meine Erfolge zeigt den Erfolg', /Ruhig geblieben/.test( await p.textContent( '.mxqe-fi + .mxqe-b' ) ) ); await p.keyboard.press( 'Escape' ); await zuWarten();
 			// Übersicht ohne Kreis-Menü: fester Knopf unten rechts, am Desktop mit Beschriftung
 			await p.goto( B + '/?seite=start' ); await p.waitForSelector( '.mxqe-fab' );
-			ok( name + ': auf der Übersicht steht der Knopf fest unten rechts' + ( 'desktop' === name ? ' mit Beschriftung' : '' ), await t( '(function(){var f=document.querySelector(".mxqe-fab"),r=f.getBoundingClientRect();return getComputedStyle(f).position==="fixed"&&r.right>window.innerWidth-40&&r.bottom>window.innerHeight-50&&' + ( 'desktop' === name ? '/Schnelleintrag/.test(f.innerText)&&r.width>120' : 'r.width>120&&r.left>=0' ) + '})()' ) ); await foto( '10-uebersicht' );
-			if ( 'handy' === name ) { await t( 'document.documentElement.classList.add("mxapp")' ); ok( name + ': in der App sitzt der Knopf unten links über der unteren Leiste und lässt rechts Platz für den Plus-Knopf', await t( '(function(){var r=document.querySelector(".mxqe-fab").getBoundingClientRect();return r.left<20&&r.right<window.innerWidth-90&&Math.round(window.innerHeight-r.bottom)===92})()' ) ); await foto( '11-app' ); }
+			ok( name + ': auf der Übersicht steht der Knopf fest unten rechts als kleiner runder Knopf', await t( '(function(){var f=document.querySelector(".mxqe-fab"),r=f.getBoundingClientRect();return getComputedStyle(f).position==="fixed"&&r.right>window.innerWidth-40&&r.bottom>window.innerHeight-50&&' + 'Math.round(r.width)===56&&/Schnelleintrag/.test(f.title)' + '})()' ) ); await foto( '10-uebersicht' );
+			if ( 'handy' === name ) { await t( 'document.documentElement.classList.add("mxapp")' ); ok( name + ': in der App sitzt der Knopf unten links über der unteren Leiste und lässt rechts Platz für den Plus-Knopf', await t( '(function(){var r=document.querySelector(".mxqe-fab").getBoundingClientRect();return r.left<20&&Math.round(r.width)===48&&Math.round(window.innerHeight-r.bottom)===66})()' ) ); await foto( '11-app' ); }
 			await p.close();
 		}
 	} catch ( e ) { console.log( 'FEHLER: ' + e.message.split( '\n' )[0] ); fehler++; }
