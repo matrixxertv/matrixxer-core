@@ -1468,6 +1468,7 @@ function mxln_js() {
 
  var zeichne=function(){cc=0;AC=null;var p2=document.getElementById("mxln-pane2");if(p2)p2.innerHTML="";P.innerHTML="";LB=null;RD=null;P.className="mxln-pane mxln-one";heute()};
   var sg=W.querySelector(".mxln-sg");if(sg)sg.onclick=sogehts;var br0=breit();window.addEventListener("resize",function(){var b=breit();if(b!==br0){br0=b;if(tab==="heute")zeichne()}});
+ document.addEventListener("mx:schnell",function(e){var a=(e.detail||{}).a;if(a==="lb"||a==="koe"||a==="gef"||a==="trig"||a==="ws")post({o:"h"},function(er){if(!er)zeichne()})}); // Schnelleintrag: „Mein Tag bisher“ und Lichtblick ohne Neuladen
  if(C.tab==="tb")auf="tb";zeichne();if(C.tab==="ern"&&ESS)essenBlatt();if(C.tab==="weg"){var uh=W.querySelector(".mxln-ubh");if(uh&&uh.scrollIntoView)uh.scrollIntoView()}
  if(C.auf==="zyklus")zyklusBlatt();else if(C.auf==="sport")sportBlatt();else if(C.auf&&(C.bd||{})[C.auf])baustein(C.auf);
 })();

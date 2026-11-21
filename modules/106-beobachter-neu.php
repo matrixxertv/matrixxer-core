@@ -259,14 +259,14 @@ function mxbn_ws_formen() {
 	);
 }
 // Kurztext eines Widerstands: wogegen, dazu die eigenen Worte
-function mxbn_ws_text( $x ) { $g = (string) ( $x['g'] ?? '' ); $gf = trim( (string) ( $x['gf'] ?? '' ) ); $tx = trim( (string) ( $x['tx'] ?? '' ) ); return ( 'gefuehl' === $g && '' !== $gf ? 'Gefühl: ' . $gf : (string) ( mxbn_ws_gegen()[ $g ] ?? '' ) ) . ( '' !== $tx ? ' · ' . $tx : '' ); }
+function mxbn_ws_text( $x ) { $g = (string) ( $x['g'] ?? '' ); $gf = trim( (string) ( $x['gf'] ?? '' ) ); $tx = trim( (string) ( $x['tx'] ?? '' ) ); $kopf = 'gefuehl' === $g && '' !== $gf ? 'Gefühl: ' . $gf : (string) ( mxbn_ws_gegen()[ $g ] ?? '' ); return $kopf . ( '' !== $tx ? ( '' !== $kopf ? ' · ' : '' ) . $tx : '' ); }
 function mxbn_ws_stand() { return array( 'fest' => 'Noch fest', 'leichter' => 'Leichter', 'geloest' => 'Aufgelöst' ); }
 function mxbn_ws_liste( $uid ) { $l = get_user_meta( $uid, 'mxbn_ws', true ); return is_array( $l ) ? array_values( array_filter( $l, 'is_array' ) ) : array(); }
 // Für die Seite: Einträge (neueste zuerst) und die Zahlen für die Karte
 function mxbn_ws_daten( $uid ) {
 	$v = mxbn_versatz( $uid ); $heute = mxbo_tag( time() + $v ); $l = array(); $h = 0; $hl = 0; $nl = 0; $fo = mxbn_ws_formen(); $ge = mxbn_ws_gegen(); $st = mxbn_ws_stand();
 	foreach ( mxbn_ws_liste( $uid ) as $x ) {
-		$ts = (int) ( $x['ts'] ?? 0 ); $g = (string) ( $x['g'] ?? '' ); $aw = (string) ( $x['aw'] ?? '' ); if ( ! $ts || ! isset( $ge[ $g ] ) || ! isset( $fo[ $aw ] ) ) { continue; }
+		$ts = (int) ( $x['ts'] ?? 0 ); $g = (string) ( $x['g'] ?? '' ); $aw = (string) ( $x['aw'] ?? '' ); $qe = '' === $g && '' === $aw && '' !== trim( (string) ( $x['tx'] ?? '' ) ); /* aus dem Schnelleintrag (seit 1.528.0): nur der Satz, Wogegen und Ausweich-Form folgen beim Ergänzen */ if ( ! $ts || ( ! $qe && ( ! isset( $ge[ $g ] ) || ! isset( $fo[ $aw ] ) ) ) ) { continue; }
 		$u = $ts + $v; $ih = mxbo_tag( $u ) === $heute; $s = isset( $st[ (string) ( $x['st'] ?? '' ) ] ) ? (string) $x['st'] : ''; $lt = (int) ( $x['lt'] ?? 0 );
 		if ( $ih ) { $h++; } if ( 'geloest' === $s ) { $nl++; if ( $lt && mxbo_tag( $lt + $v ) === $heute ) { $hl++; } }
 		$l[] = array( 'id' => (string) ( $x['id'] ?? '' ), 'ts' => $ts, 'd' => wp_date( 'd.m.Y', $u ), 'y' => wp_date( 'Y', $u ), 'm' => (int) wp_date( 'n', $u ), 'z' => wp_date( 'H:i', $u ), 'h' => $ih ? 1 : 0, 'g' => $g, 'gf' => (string) ( $x['gf'] ?? '' ), 'tx' => (string) ( $x['tx'] ?? '' ), 'aw' => $aw, 'as' => (string) ( $x['as'] ?? '' ), 'an' => (string) ( $x['an'] ?? '' ), 'st' => $s );
@@ -486,6 +486,7 @@ add_action( 'wp_ajax_mxbn', function () {
 	if ( ! $uid || ! mxbn_ok() ) { wp_send_json_error( 'Diese Ansicht ist gerade nicht verfügbar.' ); }
 	$o = sanitize_key( wp_unslash( $_POST['o'] ?? '' ) ); $id = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['id'] ?? '' ) ); $r = array();
 	$name = function ( $k ) { return mb_substr( trim( sanitize_text_field( wp_unslash( $_POST[ $k ] ?? '' ) ) ), 0, 200 ); };
+	if ( 'j' === $o ) { wp_send_json_success( array( 'j' => mxbn_jetzt( $uid ) ) ); } // nur den Stand neu laden (nach einem Schnelleintrag, seit 1.528.0)
 	if ( 'rad' === $o ) { wp_send_json_success( array( 'rad' => mxbn_rad( $uid ) ) ); }
 	if ( 'weg' === $o ) { wp_send_json_success( array( 'weg' => mxbn_weg( $uid ) ) ); }
 	if ( 'profil' === $o ) { $nm = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ) ), 0, 200 ); if ( '' === $nm ) { wp_send_json_error(); } wp_send_json_success( array( 'p' => mxbn_profil( $uid, $nm ) ) ); }
@@ -1226,7 +1227,7 @@ function mxbn_js() {
   h.appendChild(el("small","",(pk[0].z||"")+" Uhr bis jetzt"));k.appendChild(bar);k.appendChild(lg);return k};
   // Widerstände (seit 1.520.0): festhalten, geführt auflösen, Muster und Verlauf. Farbe Schieferblau.
   var WSC="#51688f",wsVerl=0,wsSu="",wsJ="",wsM="";
-  var wsText=function(x){var g=x.g==="gefuehl"&&x.gf?"Gefühl: "+x.gf:((C.wsg||{})[x.g]||"");return g+(x.tx?" · "+x.tx:"")};
+  var wsText=function(x){var g=x.g==="gefuehl"&&x.gf?"Gefühl: "+x.gf:((C.wsg||{})[x.g]||"");return g+(x.tx?(g?" · ":"")+x.tx:"")};
   var wsForm=function(k){var f=(C.wsf||{})[k];return f?f[0]:""};
   var wsStand=function(x){return x.st?((C.wss||{})[x.st]||""):"Offen"};
   var wsLos=function(x){
@@ -1265,7 +1266,7 @@ function mxbn_js() {
    z("Wogegen",wsText(x));z("Wie ich ausweiche",wsForm(x.aw)+(((C.wsf||{})[x.aw]||[])[1]?": "+C.wsf[x.aw][1]:""));z("Aspekt, der sich wehrt",x.as?ikon(x.as)+" "+nm(x.as):"");z("Die Angst dahinter",x.an);z("Stand",wsStand(x));bd.appendChild(dl);
    B.fu.className="mxbn-sf";var lb=btn("mxbn-wsk","Löschen"),ab=btn("mxbn-pr",x.st?"Noch einmal auflösen":"Auflösen");
    lb.onclick=function(){if(!window.confirm("Diesen Widerstand wirklich löschen?"))return;lb.disabled=true;sav({o:"wsweg",id:x.id},function(er){if(er){lb.disabled=false;return}B.zu();zeichne()})};ab.onclick=function(){B.zu();wsLos(x)};B.fu.appendChild(lb);B.fu.appendChild(ab)};
-  var wsZeile=function(x,mitDatum){var r=btn("mxbn-wsr",""),t=el("span","");t.appendChild(el("b","",wsText(x)));t.appendChild(el("small","",(mitDatum?x.d+" · ":"")+wsForm(x.aw)+(x.as?" · "+kurz(x.as):"")));r.appendChild(t);// seit 1.521.2: oben („Noch nicht aufgelöst“) führt der Tipp ins Auflösen; im Verlauf steht nur der Stand und der Tipp öffnet die Details
+  var wsZeile=function(x,mitDatum){var r=btn("mxbn-wsr",""),t=el("span","");t.appendChild(el("b","",wsText(x)));t.appendChild(el("small","",(mitDatum?x.d+" · ":"")+(wsForm(x.aw)||"⚡ Schnelleintrag, noch ergänzen")+(x.as?" · "+kurz(x.as):"")));r.appendChild(t);// seit 1.521.2: oben („Noch nicht aufgelöst“) führt der Tipp ins Auflösen; im Verlauf steht nur der Stand und der Tipp öffnet die Details
    var em=el("em",x.st==="geloest"?"ok":"");if(mitDatum){em.classList.add("vl");em.appendChild(el("span","",x.st==="geloest"?"✓ Aufgelöst":wsStand(x)));em.appendChild(el("small","","Details ›"))}else em.textContent=x.st?wsStand(x)+" ›":"Auflösen ›";r.appendChild(em);r.onclick=function(){if(mitDatum)wsDetail(x);else wsLos(x)};return r};
   var wsKarte=function(inh){
    var L=(J.ws||{}).l||[],nb=btn("mxbn-pr","🛡️ Widerstand festhalten");nb.style.width="100%";nb.onclick=wsNeu;inh.appendChild(nb);
@@ -1333,6 +1334,7 @@ function mxbn_js() {
  var tl0=W.querySelector(".mxbn-tabs");if(tl0)tl0.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-t]"):null;if(!b)return;tab=b.getAttribute("data-t");alle(W,".mxbn-tabs button",function(x){x.classList.toggle("on",x===b)});zeichne()});
  W.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[href]"):null;if(a&&(a.getAttribute("href")||"").indexOf("alt=1")>-1){try{sessionStorage.setItem("mxbn_zur",tab)}catch(x){}}});
  try{var zr=sessionStorage.getItem("mxbn_zur");if(zr){sessionStorage.removeItem("mxbn_zur");if(zr==="rad"||zr==="weg"||zr==="rs"){tab=zr==="rad"?"asp":zr;alle(W,".mxbn-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===tab)})}}}catch(x){}
+ document.addEventListener("mx:schnell",function(){post({o:"j"},function(er){if(!er)zeichne()})}); // Schnelleintrag (modules/120-schnelleintrag.php): Stand der Seite neu laden
  if(C.rsonly)tab="rs";else if(C.slim)tab="asp";else if(C.start==="rs"||C.start==="weg"){tab=C.start;alle(W,".mxbn-tabs button",function(x){x.classList.toggle("on",x.getAttribute("data-t")===tab)})}
  var bk=document.getElementById("mxbn-bildk");if(bk)bk.onclick=bild;
  zeichne();

@@ -223,6 +223,14 @@ function mxcs_daten() {
 		$add( 'Medialität', 'Eindruck notiert (Medial-Journal)', mxcs_meta( 'mxme_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && '' !== trim( (string) ( $x['t'] ?? '' ) ); } ) );
 	}
 
+	// Schnelleintrag (seit 1.528.0): modules/120-schnelleintrag.php (Meta 'mxqe_l' = alle Schnelleinträge, 'mxqe_e' = eigene Karten)
+	if ( function_exists( 'mxqe_arten' ) ) {
+		$add( 'Schnelleintrag', 'Schnelleintrag festgehalten (alle Arten)', mxcs_meta( 'mxqe_l', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['a'] ); } ) );
+		$add( 'Schnelleintrag', 'Schnelleintrag ergänzt oder abgehakt', mxcs_meta( 'mxqe_l', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['st'] ); } ) );
+		$add( 'Schnelleintrag', 'Wahrnehmungen & Erkenntnisse (Karte in Medialität)', mxcs_meta( 'mxqe_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && in_array( (string) ( $x['k'] ?? '' ), array( 'erk', 'wahr', 'syn' ), true ); } ) );
+		$add( 'Schnelleintrag', 'Meine Erfolge (Karte im Logbuch)', mxcs_meta( 'mxqe_e', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && 'erf' === (string) ( $x['k'] ?? '' ); } ) );
+	}
+
 	// Mentor Portal: wer hat zuletzt wann mit der jeweiligen KI gesprochen (Zeitpunkt der letzten Antwort je Person und Bereich)
 	if ( function_exists( 'mxp_tags' ) ) {
 		$mp = mxp_tags(); $lc = array();
@@ -263,7 +271,7 @@ function mxcs_daten() {
 function mxcs_farben() {
 	return array(
 		'52-Wochen-Programm' => array( '#2f6fd1', '#e8f0fc' ), 'Beobachter' => array( '#7c4dff', '#f0eaff' ), 'Logbuch' => array( '#b8891c', '#fbf3df' ),
-		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Medialität' => array( '#0f8a6a', '#e0f5ee' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
+		'Nachtlabor' => array( '#26307a', '#e6e8f7' ), 'Medialität' => array( '#0f8a6a', '#e0f5ee' ), 'Schnelleintrag' => array( '#b8860b', '#fdf6df' ), 'Relax' => array( '#1f8fb5', '#e3f4fa' ), 'Austausch und FLUX' => array( '#1a7f37', '#e4f4e8' ),
 		'KI-Analyse und Nutzung' => array( '#d9710f', '#fdeedd' ), 'Zähler' => array( '#55677a', '#eaeef2' ), 'Blog' => array( '#b4234a', '#fde8ee' ), 'Mentor Portal' => array( '#0f766e', '#e3f4f2' ),
 	);
 }
