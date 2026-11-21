@@ -80,6 +80,25 @@ pruefe( true === $m['heute1']['tr'] && false === $m['heute2']['tr'] && 'mitten' 
 
 pruefe( isset( $jt['kz']['gs'], $jt['kz']['ra'], $jt['kz']['rg'] ) && $jt['kz']['ra'] <= $jt['kz']['rg'], 'Zahlen für die vier Kacheln (Glaubenssätze, erkannte Aspekte) kommen mit: ' . json_encode( $jt['kz'] ?? null ) );
 $srcU = file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' ); pruefe( false !== strpos( $srcU, "isset( \$_POST['zt'] )" ) && false !== strpos( $srcU, 'mxbn-zt' ), 'Uhrzeit eines Wechsels lässt sich ändern' );
+// Seit 1.523.0: Datum und Uhrzeit eines Wechsels ändern (nachtragen), der Trigger dazu wandert mit
+if ( ! defined( 'DAY_IN_SECONDS' ) ) { define( 'DAY_IN_SECONDS', 86400 ); }
+pruefe( isset( $jt['e'][0]['di'] ) && gmdate( 'Y-m-d' ) === $jt['e'][0]['di'], 'Einträge von heute bringen ihr Datum mit' );
+$zj = time(); $zh = gmdate( 'Y-m-d', $zj ); $zg = gmdate( 'Y-m-d', $zj - 86400 ); $zn = 0; $altj = $GLOBALS['MXT_META'][1]['mxbo_j'] ?? null; unset( $GLOBALS['MXT_META'][1]['mxbo_j'] );
+pruefe( '' === mxbn_wechsel_zeit( 1, $zj, $zg, '09:30', $zn ) && gmdate( 'Y-m-d H:i', $zn ) === $zg . ' 09:30', 'Wechsel auf gestern 09:30 nachtragen' );
+$zn = 0; pruefe( '' === mxbn_wechsel_zeit( 1, $zj - 86400, '', '00:00', $zn ) && gmdate( 'Y-m-d H:i', $zn ) === $zg . ' 00:00', 'ohne Datum bleibt der Tag des Eintrags' );
+$zn = 0; pruefe( false !== strpos( mxbn_wechsel_zeit( 1, $zj, gmdate( 'Y-m-d', $zj + 86400 ), '09:30', $zn ), 'Zukunft' ) && ( '23:59' === gmdate( 'H:i', $zj ) || false !== strpos( mxbn_wechsel_zeit( 1, $zj, $zh, '23:59', $zn ), 'Zukunft' ) ) && 0 === $zn, 'Zukunft wird abgelehnt (Datum und Uhrzeit)' );
+pruefe( '' !== mxbn_wechsel_zeit( 1, $zj, '2026-02-31', '09:30', $zn ) && '' !== mxbn_wechsel_zeit( 1, $zj, $zh, '25:00', $zn ) && false !== strpos( mxbn_wechsel_zeit( 1, $zj, gmdate( 'Y-m-d', $zj - 400 * 86400 ), '09:30', $zn ), 'zu weit' ), 'ungültiges Datum, ungültige Uhrzeit und mehr als ein Jahr zurück werden abgelehnt' );
+if ( (int) gmdate( 'G', $zj ) >= 1 ) {
+	$GLOBALS['MXT_META'][1]['mxbo_j'] = array( 'w' => 'Der Pessimist', 'ts' => $zj - 1800 ); $zn = 0;
+	pruefe( false !== strpos( mxbn_wechsel_zeit( 1, $zj, $zh, gmdate( 'H:i', $zj - 3000 ), $zn ), 'vor deinem Start-Aspekt' ) && '' === mxbn_wechsel_zeit( 1, $zj, $zh, gmdate( 'H:i', $zj - 1800 ), $zn ) && '' === mxbn_wechsel_zeit( 1, $zj, $zh, gmdate( 'H:i', $zj - 600 ), $zn ) && '' === mxbn_wechsel_zeit( 1, $zj, $zg, '03:00', $zn ), 'heute nicht vor dem Start-Aspekt, ab seiner Minute und an anderen Tagen ja' );
+}
+if ( null === $altj ) { unset( $GLOBALS['MXT_META'][1]['mxbo_j'] ); } else { $GLOBALS['MXT_META'][1]['mxbo_j'] = $altj; }
+if ( ! function_exists( 'mxtb_eintraege' ) ) { function mxtb_eintraege() { return $GLOBALS['MXT_LB']; } function mxtb_eintraege_save( $e ) { $GLOBALS['MXT_LB'] = $e; } }
+$GLOBALS['MXT_LB'] = array( $zh => array( 'tx' => 'Text', 'trig' => array( array( 'was' => 'A', 'z' => '10:00' ), array( 'was' => 'B', 'z' => '11:00', 'aid' => 'w77' ) ) ) );
+pruefe( true === mxbn_trigger_zeit( 'w77', strtotime( $zh . ' 08:15:00 UTC' ) ) && '08:15' === $GLOBALS['MXT_LB'][ $zh ]['trig'][1]['z'] && 2 === count( $GLOBALS['MXT_LB'][ $zh ]['trig'] ), 'Trigger zum Wechsel bekommt die neue Uhrzeit' );
+pruefe( true === mxbn_trigger_zeit( 'w77', strtotime( $zg . ' 21:40:00 UTC' ) ) && 1 === count( $GLOBALS['MXT_LB'][ $zh ]['trig'] ) && 'A' === $GLOBALS['MXT_LB'][ $zh ]['trig'][0]['was'] && 'Text' === $GLOBALS['MXT_LB'][ $zh ]['tx'] && 'B' === $GLOBALS['MXT_LB'][ $zg ]['trig'][0]['was'] && '21:40' === $GLOBALS['MXT_LB'][ $zg ]['trig'][0]['z'] && 'w77' === $GLOBALS['MXT_LB'][ $zg ]['trig'][0]['aid'], 'bei anderem Datum wandert der Trigger im Logbuch auf den neuen Tag, der Rest bleibt' );
+pruefe( false === mxbn_trigger_zeit( 'gibtsnicht', $zj ) && false === mxbn_trigger_zeit( '', $zj ), 'ohne verknüpften Trigger passiert nichts' );
+pruefe( false !== strpos( $srcU, 'p.zd=zdi.value;p.zt=zti.value' ) && false !== strpos( $srcU, 'Wann war es?' ) && false !== strpos( $srcU, 'Uhrzeit ändern: einfach antippen.' ) && false !== strpos( $srcU, 'mxbn_trigger_zeit( $id, $zneu )' ), 'Fenster hat Datum und Uhrzeit, der Hinweis steht bei „Gezählt“' );
 // 6) Mein Weg
 $w = mxbn_weg( 1 ); $sum = array( 'danach' => 0, 'mitten' => 0, 'davor' => 0, 'ohne' => 0 ); foreach ( $w['wo'] as $x ) { foreach ( $sum as $k => $v ) { $sum[ $k ] += $x[ $k ]; } }
 pruefe( 8 === count( $w['wo'] ) && 8 === $w['z']['a'] && 1 === $w['z']['s'] && 1 === $w['z']['t'], 'Wochen und Zahlen: ' . wp_json_encode_ersatz( $w['z'] ) );

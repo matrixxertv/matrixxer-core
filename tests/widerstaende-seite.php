@@ -2,7 +2,7 @@
 /**
  * Test-Bühne für die Karte „Widerstände“ in der Selbsterkenntnis (modules/106-beobachter-neu.php), ohne WordPress:
  *   php -S 127.0.0.1:8796 tests/widerstaende-seite.php
- * Seite: / (zeigt die Selbsterkenntnis), /?reset=1 leert die Testdaten, /?demo=1 legt Beispiel-Widerstände an.
+ * Seite: / (zeigt die Selbsterkenntnis), /?reset=1 leert die Testdaten, /?demo=1 legt Beispiel-Widerstände an, /?start=120 stellt den Start-Aspekt 120 Minuten zurück.
  * Die Daten liegen als kleine Datei im Temp-Ordner. Benutzt von tests/widerstaende-browser.js.
  */
 error_reporting( E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED ); date_default_timezone_set( 'UTC' );
@@ -35,5 +35,6 @@ if ( isset( $_GET['demo'] ) ) {
 	}
 	update_user_meta( 1, 'mxbn_ws', $l );
 }
+if ( isset( $_GET['start'] ) ) { $j = get_user_meta( 1, 'mxbo_j', true ); if ( is_array( $j ) && ! empty( $j['ts'] ) ) { $j['ts'] = (int) $j['ts'] - 60 * (int) $_GET['start']; update_user_meta( 1, 'mxbo_j', $j ); } } // Start-Aspekt um so viele Minuten zurückstellen (für den Test zum Nachtragen)
 if ( isset( $_GET['ajax'] ) ) { $a = (string) ( $_POST['action'] ?? '' ); if ( isset( $GLOBALS['MXT_A'][ 'wp_ajax_' . $a ] ) ) { $GLOBALS['MXT_A'][ 'wp_ajax_' . $a ](); } wp_send_json_error( 'unbekannt' ); }
 echo '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Selbsterkenntnis</title><style>body{margin:0;padding:12px;background:#f5f3fb;font-family:system-ui,sans-serif}.seite{max-width:1180px;margin:0 auto}</style></head><body><div class="seite">' . mxbn_html( array( 'slim' => 1 ) ) . '</div></body></html>';
