@@ -793,6 +793,7 @@ html.mxbn-lock,html.mxbn-lock body{overflow:hidden!important}
 .mxbn-wsn{margin:0 0 6px;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#51688f}
 .mxbn-wst{margin:0 0 10px;font-size:20px;line-height:1.2;font-weight:800;color:#14112b}
 .mxbn-wsp{margin:0 0 12px;font-size:16px;line-height:1.5;color:#14112b}
+.mxbn-wsq span{display:block}.mxbn-wsq span+span{margin-top:9px}
 .mxbn-wsq{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#eef2f9;border-left:5px solid #51688f;font-size:17px;line-height:1.4;font-weight:700;color:#24324f}
 .mxbn-wsd{display:flex;gap:6px;margin:0 0 14px}.mxbn-wsd i{flex:1;height:6px;border-radius:3px;background:#d7deea}.mxbn-wsd i.an{background:#51688f}
 .mxbn-wsog{display:grid;gap:8px}
@@ -1179,16 +1180,16 @@ function mxbn_js() {
   var wsForm=function(k){var f=(C.wsf||{})[k];return f?f[0]:""};
   var wsStand=function(x){return x.st?((C.wss||{})[x.st]||""):"Offen"};
   var wsLos=function(x){
-   // Jeder Schritt hat einen Satz zum innerlich Sagen (Wunsch vom 21.11.2026); Schritt 1 und 5 stammen wörtlich aus der Lektion
+   // Jeder Schritt hat Sätze zum innerlich Sagen: Schritt 1 und 5 wörtlich aus der Lektion, Schritt 2 bis 4 von Nicki vorgegeben (21.11.2026, seit 1.521.1), je Satz eine Zeile
    var S=[["Bewusst machen","Sag dir innerlich:","Da ist ein Widerstand. Ich nehme ihn bewusst wahr.","Allein das nimmt ihm die erste gebundene Energie."],
-    ["Fühlen","Fühle den Widerstand, so tief es heute geht. Du musst nichts verändern. Sag dir innerlich:","Ich fühle dich. Du darfst da sein.","Lass alles hochkommen und da sein, wie es ist. Bewerte es nicht. Bleib neutraler Beobachter und identifiziere dich nicht."],
-    ["Verantwortung übernehmen","Übernimm die Verantwortung dafür. Sag dir innerlich:","Ich übernehme die Verantwortung für dieses Gefühl.","Mach dir klar, dass du dich selbst, bewusst oder unbewusst, in diese Situation oder dieses Gefühl gebracht hast."],
-    ["Loslassen","Während du wahrnimmst, fühlst und die Verantwortung trägst, beginnt der Widerstand sich zu lösen. Sag dir innerlich:","Ich lasse los. Alles ist gut und richtig, wie es ist.","Spüre, wie das Gefühl leichter wird und zu fließen beginnt. Lass es zu, lass los, entspanne dich und vertraue darauf, dass alles gut und richtig ist, wie es ist."],
+    ["Fühlen","Fühle den Widerstand, so tief es heute geht. Du musst nichts verändern. Sag dir innerlich:","Ich fühle den Widerstand.\nEs ist mein Widerstand.\nIch fühle das Gefühl des Widerstands.\nMein Widerstand darf da sein.","Lass alles hochkommen und da sein, wie es ist. Bewerte es nicht. Bleib neutraler Beobachter und identifiziere dich nicht."],
+    ["Verantwortung übernehmen","Übernimm die Verantwortung dafür. Sag dir innerlich:","Ich erkenne mich als Schöpfer des Widerstands.\nIch erkenne mich als Schöpfer dieses Gefühls.\nIch erkenne mich als Schöpfer, der dies erschaffen hat, um etwas zu lernen.\nIch übernehme die Verantwortung für diesen Widerstand und dieses Gefühl.","Mach dir klar, dass du dich selbst, bewusst oder unbewusst, in diese Situation oder dieses Gefühl gebracht hast."],
+    ["Loslassen","Während du wahrnimmst, fühlst und die Verantwortung trägst, beginnt der Widerstand sich zu lösen. Sag dir innerlich:","Ich darf endlich loslassen.\nIch lasse den Widerstand los.\nIch entscheide mich für eine neue Realität.\nIch lasse den Widerstand frei.","Spüre, wie das Gefühl leichter wird und zu fließen beginnt. Lass es zu, lass los, entspanne dich und vertraue darauf, dass alles gut und richtig ist, wie es ist."],
     ["Herzöffnung","Setze die Absicht:","Mein Herz ist JETZT ganz offen und weit.","Lass die gelöste Energie, gesehen oder gefühlt, in dein offenes Herz fließen. Dort wird sie zu neutraler, reiner Energie."]];
    var B=blattC(WSC,"🕊️ Widerstand auflösen",wsText(x)),bd=B.bd,i=0;
    var zeig=function(){bd.innerHTML="";B.fu.innerHTML="";bd.scrollTop=0;
     var pk=el("div","mxbn-wsd");for(var k=0;k<=S.length;k++)pk.appendChild(el("i",k<=i?"an":""));bd.appendChild(pk);
-    if(i<S.length){var q=S[i];bd.appendChild(el("p","mxbn-wsn","Schritt "+(i+1)+" von "+S.length));bd.appendChild(el("p","mxbn-wst",q[0]));bd.appendChild(el("p","mxbn-wsp",q[1]));if(q[2])bd.appendChild(el("p","mxbn-wsq","„"+q[2]+"“"));bd.appendChild(el("p","mxbn-wsp",q[3]));
+    if(i<S.length){var q=S[i];bd.appendChild(el("p","mxbn-wsn","Schritt "+(i+1)+" von "+S.length));bd.appendChild(el("p","mxbn-wst",q[0]));bd.appendChild(el("p","mxbn-wsp",q[1]));if(q[2]){var qq=el("p","mxbn-wsq");("„"+q[2]+"“").split("\n").forEach(function(z){qq.appendChild(el("span","",z))});bd.appendChild(qq)}bd.appendChild(el("p","mxbn-wsp",q[3]));
      B.fu.className="mxbn-sf";var zb=btn("mxbn-wsk",i?"Zurück":"Später"),wb=btn("mxbn-pr","Weiter");zb.onclick=function(){if(!i){B.zu();return}i--;zeig()};wb.onclick=function(){i++;zeig()};B.fu.appendChild(zb);B.fu.appendChild(wb);return}
     bd.appendChild(el("p","mxbn-wsn","Zum Schluss"));bd.appendChild(el("p","mxbn-wst","Wie fühlt es sich jetzt an?"));bd.appendChild(el("p","mxbn-wsp","Jede Antwort ist richtig. Ein Widerstand darf sich auch in mehreren Anläufen lösen, jedes Mal ein Stück mehr."));
     var og=el("div","mxbn-wsog");[["fest","Noch fest"],["leichter","Leichter"],["geloest","Aufgelöst"]].forEach(function(o){var b=btn("mxbn-wso",o[1]);b.onclick=function(){alle(og,"button",function(y){y.disabled=true});sav({o:"wslos",id:x.id,st:o[0]},function(er){if(er){alle(og,"button",function(y){y.disabled=false});return}B.zu();zeichne()})};og.appendChild(b)});bd.appendChild(og);
