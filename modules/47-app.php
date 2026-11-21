@@ -346,7 +346,7 @@ function mxa_css_test() {
 	// Sichtbarkeit: jeder Bereich hat eine eigene Farbe (Rand und getönte, hellere Fläche): Zähler türkis, Wochenchallenge gold, Matrixblogger blau, Mentor Portal violett
 	// Handy-Browser und App: Symbolreihe mittig; damit die ganze Übersicht ohne Scrollen passt, richtet sich die Orbit-Größe nach der Bildschirmhöhe, und in der App rückt alles etwas höher
 	. '@media(max-width:999px){.mxa.mxn.mxn-t .mxn-dock{display:flex!important;justify-content:center!important;gap:4px!important}.mxa.mxn.mxn-t .mxn-dock a.dk{flex:0 1 72px!important;min-width:0!important}'
-	. '.mxa.mxn.mxn-t .mxo-w{max-width:clamp(236px,calc((100vh - 445px)*1.12),400px)!important;max-width:clamp(236px,calc((100dvh - 445px)*1.12),400px)!important;margin:16px auto 10px!important}html.mxapp .mxa.mxn.mxn-t{margin-top:-20px!important}}'
+	. '.mxa.mxn.mxn-t .mxo-w{max-width:clamp(236px,calc((100vh - 445px)*1.12),400px)!important;max-width:clamp(236px,calc((100dvh - 445px)*1.12),400px)!important;margin:16px auto 10px!important}html.mxapp .mxa.mxn.mxn-t{margin-top:-20px!important}html.mxapp:not(.mxapp-web) .mxa.mxn.mxn-t{margin-top:-6px!important}/* seit 1.528.2: in der App war die Begrüßungskachel oben angeschnitten */}'
 	// Zähler-Leiste und Wochenchallenge nebeneinander in einer Zeile (Desktop, Handy-Browser, App); die alte Zählerfläche ist leer und entfällt
 	. '.mxa.mxn.mxn-t .mxn-pan{display:none!important}@media(min-width:1000px){.mxa.mxn.mxn-t .mxt-r{grid-row:2/span 3!important}}'
 	. '.mxa.mxn.mxn-t .mxt-zc{order:-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;min-width:0;flex:0 0 auto}.mxa.mxn .mxt-zc .mxzk-bar{grid-column:auto!important;grid-row:auto!important;min-height:64px;height:64px}'
