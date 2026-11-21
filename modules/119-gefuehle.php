@@ -1,0 +1,147 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+/*
+ * Gefühle: eine zentrale Liste für das ganze Plugin (seit 1.527.0).
+ *
+ * Kategorien, Gefühle und der Oberaspekt jedes Gefühls stehen in data/gefuehle.php. Jede Auswahl im Plugin liest sie hier:
+ * Check-in (Morgen, Tag, Abend), Logbuch, Tagebuch, Zyklus (Stimmung im Hintergrund), Widerstände (Selbsterkenntnis) und Traum-Formular.
+ * Im Admin (Inhalte, Gefühle) kann jede Zuordnung zu einem Oberaspekt geändert und ein neues Gefühl ergänzt werden.
+ * Gespeichert werden nur die Abweichungen von der Standardliste (Option mxgf_zu) und die selbst ergänzten Wörter (Option mxgf_eigen).
+ */
+
+// Kürzel in data/gefuehle.php -> Oberaspekt
+function mxgf_codes() {
+	return array( 'W' => 'Der Wütende', 'A' => 'Der Ängstliche', 'O' => 'Der Optimist', 'P' => 'Der Pessimist', 'T' => 'Der Tollpatsch', 'V' => 'Der Verliebte', 'S' => 'Der Streber', 'C' => 'Der Clown',
+		'Sc' => 'Der Schüchterne', 'L' => 'Der Lügner', 'H' => 'Der Helfer', 'K' => 'Der Kontrollierende', 'M' => 'Der Müde', 'Ki' => 'Das Kind', 'Ch' => 'Die Chef-Rolle', 'Pa' => 'Die Partner-Rolle', '-' => '' );
+}
+// Die 16 Oberaspekte (wie im Beobachter)
+function mxgf_ober() {
+	if ( function_exists( 'mxbo_aspekte' ) ) { $a = array_values( array_filter( array_map( 'strval', (array) mxbo_aspekte() ) ) ); if ( $a ) { return $a; } }
+	return array_values( array_filter( mxgf_codes() ) );
+}
+// Standardliste: array( array( 'e' => Symbol, 'n' => Name, 'w' => array( Wort => array( 'a' => Oberaspekt, 'neu' => 0/1 ) ) ) )
+function mxgf_roh() {
+	static $r = null; if ( null !== $r ) { return $r; }
+	$r = array(); $c = mxgf_codes(); $f = defined( 'MXC_DIR' ) ? MXC_DIR . 'data/gefuehle.php' : dirname( __DIR__ ) . '/data/gefuehle.php'; $d = file_exists( $f ) ? include $f : array();
+	foreach ( (array) $d as $k ) {
+		$w = array();
+		foreach ( explode( '|', (string) $k[2] ) as $x ) {
+			$x = trim( $x ); if ( '' === $x ) { continue; } $neu = 0 === strpos( $x, '+' ) ? 1 : 0; if ( $neu ) { $x = substr( $x, 1 ); }
+			list( $wort, $code ) = array_pad( explode( '=', $x, 2 ), 2, '-' ); $w[ $wort ] = array( 'a' => $c[ $code ] ?? '', 'neu' => $neu );
+		}
+		$r[] = array( 'e' => (string) $k[0], 'n' => (string) $k[1], 'w' => $w );
+	}
+	return $r;
+}
+function mxgf_opt( $name ) { $o = function_exists( 'get_option' ) ? get_option( $name, array() ) : array(); return is_array( $o ) ? $o : array(); }
+// Selbst ergänzte Wörter: array( Kategorie => array( Wort, … ) )
+function mxgf_eigen() { return mxgf_opt( 'mxgf_eigen' ); }
+// Geänderte Zuordnungen: array( Wort => Oberaspekt oder '-' für keinen )
+function mxgf_zu_opt() { return mxgf_opt( 'mxgf_zu' ); }
+// Kategorien mit Wörtern (Standard plus selbst ergänzte): array( array( Symbol, Name, array( Wörter ) ) ), ohne „Sonstige“
+function mxgf_def() {
+	$o = array(); $eig = mxgf_eigen(); $alle = array();
+	foreach ( mxgf_roh() as $k ) { $w = array_keys( $k['w'] ); foreach ( (array) ( $eig[ $k['n'] ] ?? array() ) as $x ) { if ( ! isset( $k['w'][ $x ] ) ) { $w[] = (string) $x; } } $o[] = array( $k['e'], $k['n'], $w ); }
+	return $o;
+}
+function mxgf_alle_woerter() { $o = array(); foreach ( mxgf_def() as $k ) { foreach ( $k[2] as $w ) { $o[] = $w; } } return array_values( array_unique( $o ) ); }
+// Wort -> Oberaspekt ('' = keinem Aspekt): Standard, ältere Zusatzwörter, dann die Änderungen aus dem Admin
+function mxgf_standard_zu() {
+	static $z = null; if ( null !== $z ) { return $z; }
+	$z = array();
+	foreach ( mxgf_roh() as $k ) { foreach ( $k['w'] as $w => $x ) { $z[ $w ] = $x['a']; } }
+	return $z;
+}
+function mxgf_zuordnung() {
+	$z = mxgf_standard_zu(); $z += array( 'Resignierend' => 'Der Pessimist' ); // älteres Zusatzwort, das es in der Liste nicht gibt
+	foreach ( mxgf_zu_opt() as $w => $a ) { $z[ (string) $w ] = '-' === $a ? '' : (string) $a; }
+	return $z;
+}
+// Wörter, die seit 1.527.0 neu sind (für Listen, die Mitglieder schon gespeichert haben)
+function mxgf_neu_1527() { $o = array(); foreach ( mxgf_roh() as $k ) { foreach ( $k['w'] as $w => $x ) { if ( $x['neu'] ) { $o[] = $w; } } } return $o; }
+// Kategorie eines Wortes
+function mxgf_kategorie( $wort ) { foreach ( mxgf_def() as $k ) { if ( in_array( $wort, $k[2], true ) ) { return $k[1]; } } return ''; }
+// Stand der Admin-Ergänzungen: steigt mit jedem neuen Wort, damit gespeicherte Listen es einmal übernehmen
+function mxgf_ver() { return (int) ( function_exists( 'get_option' ) ? get_option( 'mxgf_ver', 0 ) : 0 ); }
+function mxgf_eigene_woerter() { $o = array(); foreach ( mxgf_eigen() as $l ) { foreach ( (array) $l as $w ) { $o[] = (string) $w; } } return array_values( array_unique( $o ) ); }
+
+// Schlüssel für das Traum-Formular (Schlagwort „gefuehl:<schluessel>“)
+function mxgf_slug( $w ) {
+	$s = function_exists( 'mb_strtolower' ) ? mb_strtolower( (string) $w ) : strtolower( (string) $w );
+	$s = strtr( $s, array( 'ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss' ) );
+	return trim( preg_replace( '/[^a-z0-9]+/', '_', $s ), '_' );
+}
+// Gefühle fürs Traum-Formular: die acht bisherigen Schlüssel bleiben, alle Wörter der Liste kommen dazu. Rückgabe: array( Schlüssel => Anzeige )
+function mxgf_traum_liste( $alt ) {
+	$o = (array) $alt; $vor = array(); foreach ( $o as $l ) { $vor[ strtolower( (string) $l ) ] = 1; }
+	foreach ( mxgf_alle_woerter() as $w ) { $k = mxgf_slug( $w ); if ( '' === $k || isset( $o[ $k ] ) || isset( $vor[ strtolower( $w ) ] ) ) { continue; } $o[ $k ] = $w; }
+	return $o;
+}
+// Dasselbe mit Kategorie, fürs Dropdown im Nachtlabor: array( array( Schlüssel, Anzeige, Gruppe ) )
+function mxgf_traum_paare( $alt ) {
+	$o = array(); $vor = array(); foreach ( (array) $alt as $k => $l ) { $o[] = array( (string) $k, (string) $l, 'Häufig im Traum' ); $vor[ strtolower( (string) $l ) ] = 1; $vor[ 'k:' . $k ] = 1; }
+	foreach ( mxgf_def() as $g ) { foreach ( $g[2] as $w ) { $k = mxgf_slug( $w ); if ( '' === $k || isset( $vor[ 'k:' . $k ] ) || isset( $vor[ strtolower( $w ) ] ) ) { continue; } $vor[ 'k:' . $k ] = 1; $o[] = array( $k, $w, $g[0] . ' ' . $g[1] ); } }
+	return $o;
+}
+
+// ---------------------------------------------------------------------------
+// Admin: Inhalte -> Gefühle
+// ---------------------------------------------------------------------------
+function mxgf_admin_farben() {
+	return array( '#b5543f', '#3f6fb5', '#2f7f7a', '#9a7414', '#7a5fb5', '#b5547a', '#4f8a4f', '#8a6a3f', '#3f8aa3', '#a05a8a', '#6a7f3f', '#b57a3f', '#5f6fa3', '#a3573f', '#3f7f6a', '#7f5f3f' );
+}
+function mxgf_admin_html( $n ) {
+	$zu = mxgf_zuordnung(); $std = mxgf_standard_zu(); $ober = mxgf_ober(); $eig = mxgf_eigene_woerter(); $farb = mxgf_admin_farben();
+	$nach = array(); foreach ( $ober as $a ) { $nach[ $a ] = array(); } $nach[''] = array();
+	foreach ( mxgf_def() as $k ) { foreach ( $k[2] as $w ) { $a = (string) ( $zu[ $w ] ?? '' ); if ( ! isset( $nach[ $a ] ) ) { $a = ''; } $nach[ $a ][] = array( $w, $k[0] . ' ' . $k[1] ); } }
+	$h = '<div class="mxk-card"><h3>Gefühle und Oberaspekte</h3><p class="mxk-small" style="margin:0">Jedes Gefühl gehört zu einem Oberaspekt. Diese Liste gilt überall: Check-in, Logbuch, Zyklus, Widerstände, Tagebuch und Traum. Oberaspekt aufklappen, bei einem Gefühl den passenden Aspekt wählen und speichern.</p><p class="mxk-small" style="margin:8px 0 0"><b>' . count( mxgf_alle_woerter() ) . '</b> Gefühle in <b>' . count( mxgf_def() ) . '</b> Kategorien.</p></div>';
+	$opt = function ( $sel, $mit_keiner = true ) use ( $ober ) { $o = ''; foreach ( $ober as $a ) { $o .= '<option value="' . esc_attr( $a ) . '"' . selected( $sel, $a, false ) . '>' . esc_html( $a ) . '</option>'; } if ( $mit_keiner ) { $o .= '<option value="-"' . selected( $sel, '', false ) . '>Keinem Aspekt (Beobachter)</option>'; } return $o; };
+	$i = 0;
+	foreach ( $nach as $a => $liste ) {
+		$c = '' === $a ? '#6b6b80' : $farb[ $i % count( $farb ) ]; if ( '' !== $a ) { $i++; }
+		$h .= '<details class="mxk-card mxgf-d" style="border:2px solid ' . $c . ';padding:0 14px"><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center;gap:8px;color:' . $c . '">' . esc_html( '' === $a ? 'Keinem Aspekt zugeordnet' : $a ) . ' <span class="mxap-b n">' . count( $liste ) . '</span></summary>';
+		if ( ! $liste ) { $h .= '<p class="mxk-small">Hier ist noch kein Gefühl. Ordne in einem anderen Oberaspekt eines hierher zu.</p></details>'; continue; }
+		$h .= mxap_form_kopf( 'gfzu', 0, $n ) . '<div style="padding:4px 0 10px">';
+		foreach ( $liste as $x ) {
+			$ge = ( $zu[ $x[0] ] ?? '' ) !== ( $std[ $x[0] ] ?? '' ) || ! array_key_exists( $x[0], $std );
+			$h .= '<div class="mxap-f" style="padding:8px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="flex:1 1 150px;min-width:0"><b>' . esc_html( $x[0] ) . '</b>' . ( $ge ? ' <span class="mxk-small">· geändert</span>' : '' ) . '<br><span class="mxk-small">' . esc_html( $x[1] ) . '</span></span>'
+				. '<input type="hidden" name="w[]" value="' . esc_attr( $x[0] ) . '"><select name="a[]" style="flex:1 1 190px;min-width:0;padding:10px;border-radius:10px;border:1px solid #c9c2e6;font-size:16px">' . $opt( $a )
+				. ( in_array( $x[0], $eig, true ) ? '<option value="!">Gefühl entfernen (nur selbst ergänzte)</option>' : '' ) . '</select></div>';
+		}
+		$h .= '</div><button type="submit" class="mxap-btn" style="margin:0 0 14px">Speichern</button></form></details>';
+	}
+	$kat = ''; foreach ( mxgf_def() as $k ) { $kat .= '<option value="' . esc_attr( $k[1] ) . '">' . esc_html( $k[0] . ' ' . $k[1] ) . '</option>'; }
+	$h .= '<details class="mxk-card" style="padding:0 14px"><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center">+ Neues Gefühl ergänzen</summary>' . mxap_form_kopf( 'gfneu', 0, $n )
+		. '<p class="mxk-small" style="margin:0 0 6px">Das neue Gefühl erscheint danach überall in der Auswahl, auch bei allen, die ihre Gefühle-Liste schon angepasst haben.</p>'
+		. '<p><input type="text" name="wort" maxlength="40" placeholder="Gefühl" autocomplete="off"></p><p><select name="kat" style="width:100%;padding:10px;border-radius:10px;border:1px solid #c9c2e6;font-size:16px">' . $kat . '</select></p>'
+		. '<p><select name="asp" style="width:100%;padding:10px;border-radius:10px;border:1px solid #c9c2e6;font-size:16px">' . $opt( '' ) . '</select></p><button type="submit" class="mxap-btn" style="margin:0 0 14px">Ergänzen</button></form></details>';
+	return $h;
+}
+// Speichern (Formular „gfzu“: Zuordnungen, „gfneu“: neues Gefühl). Gibt die Meldung zurück.
+function mxgf_admin_speichern( $akt, $P ) {
+	$ober = mxgf_ober(); $std = mxgf_standard_zu(); $eig = mxgf_eigen();
+	if ( 'gfneu' === $akt ) {
+		$w = trim( preg_replace( '/\s+/', ' ', preg_replace( '/[:~,|=+]+/', ' ', sanitize_text_field( (string) ( $P['wort'] ?? '' ) ) ) ) ); $w = function_exists( 'mb_substr' ) ? mb_substr( $w, 0, 40 ) : substr( $w, 0, 40 );
+		if ( '' === $w ) { return 'Bitte ein Gefühl eintippen.'; }
+		foreach ( mxgf_alle_woerter() as $x ) { if ( 0 === strcasecmp( $x, $w ) ) { return '„' . $x . '“ gibt es schon.'; } }
+		$kats = array(); foreach ( mxgf_def() as $k ) { $kats[] = $k[1]; } $kat = (string) ( $P['kat'] ?? '' ); if ( ! in_array( $kat, $kats, true ) ) { return 'Bitte eine Kategorie wählen.'; }
+		$a = (string) ( $P['asp'] ?? '-' ); if ( '-' !== $a && ! in_array( $a, $ober, true ) ) { return 'Bitte einen Oberaspekt wählen.'; }
+		$eig[ $kat ][] = $w; update_option( 'mxgf_eigen', $eig, false ); $zu = mxgf_zu_opt(); $zu[ $w ] = $a; update_option( 'mxgf_zu', $zu, false ); update_option( 'mxgf_ver', mxgf_ver() + 1, false );
+		return '„' . $w . '“ ist ergänzt (' . ( '-' === $a ? 'ohne Aspekt' : $a ) . ').';
+	}
+	$ws = array_values( (array) ( $P['w'] ?? array() ) ); $as = array_values( (array) ( $P['a'] ?? array() ) ); $zu = mxgf_zu_opt(); $n = 0; $weg = 0; $alle = mxgf_alle_woerter();
+	foreach ( $ws as $i => $w ) {
+		$w = (string) $w; $a = (string) ( $as[ $i ] ?? '' ); if ( ! in_array( $w, $alle, true ) ) { continue; }
+		if ( '!' === $a ) { // nur selbst ergänzte Wörter lassen sich entfernen
+			foreach ( $eig as $k => $l ) { $eig[ $k ] = array_values( array_diff( (array) $l, array( $w ) ) ); if ( ! $eig[ $k ] ) { unset( $eig[ $k ] ); } }
+			unset( $zu[ $w ] ); $weg++; continue;
+		}
+		if ( '-' !== $a && ! in_array( $a, $ober, true ) ) { continue; }
+		$ist = array_key_exists( $w, $zu ) ? (string) $zu[ $w ] : ( isset( $std[ $w ] ) ? ( '' === $std[ $w ] ? '-' : $std[ $w ] ) : '-' ); $in_std = isset( $std[ $w ] ); $std_a = $in_std ? ( '' === $std[ $w ] ? '-' : $std[ $w ] ) : null;
+		if ( $a === $ist ) { continue; }
+		if ( $in_std && $a === $std_a ) { unset( $zu[ $w ] ); } else { $zu[ $w ] = $a; }
+		$n++;
+	}
+	update_option( 'mxgf_zu', $zu, false ); update_option( 'mxgf_eigen', $eig, false );
+	return $n || $weg ? ( $n ? $n . ' Zuordnung' . ( 1 === $n ? '' : 'en' ) . ' gespeichert.' : '' ) . ( $weg ? ' ' . $weg . ' Gefühl entfernt.' : '' ) : 'Nichts geändert.';
+}

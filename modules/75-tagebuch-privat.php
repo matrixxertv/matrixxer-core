@@ -105,23 +105,7 @@ function mxtb_phasen() {
 function mxtb_gruppen_def() {
 	static $d = null; if ( null !== $d ) { return $d; }
 	$d = array(
-		'gf_tags' => array(
-			'Freude und Leichtigkeit' => array( '😊', array( 'Euphorisch', 'Fröhlich', 'Glücklich', 'Zufrieden', 'Leicht', 'Verspielt', 'Begeistert',
-				'Lebendig', 'Dankbar', 'Stolz', 'Hoffnungsvoll' ) ),
-			'Ruhe und Verbundenheit' => array( '🕊️', array( 'Ausgeglichen', 'Ruhig', 'Gelassen', 'Entspannt', 'Friedlich', 'Zentriert', 'Geborgen',
-				'Voller Liebe', 'Verbunden', 'Offen', 'Mitfühlend' ) ),
-			'Antrieb und Kraft' => array( '🔥', array( 'Motiviert', 'Energiegeladen', 'Kreativ', 'Inspiriert', 'Klar im Kopf', 'Konzentriert',
-				'Mutig', 'Selbstbewusst', 'Entschlossen', 'Neugierig' ) ),
-			'Sensibel und nachdenklich' => array( '🌙', array( 'Sentimental', 'Nah am Wasser gebaut', 'Nachdenklich', 'Sehr empfindlich', 'Dünnhäutig',
-				'Verletzlich', 'Nostalgisch', 'Sehnsüchtig', 'Gerührt', 'Sensibel' ) ),
-			'Unruhe und Angst' => array( '🌀', array( 'Ängstlich', 'Unruhig', 'Nervös', 'Angespannt', 'Besorgt', 'Unsicher', 'Gestresst', 'Überfordert',
-				'Reizüberflutet', 'Getrieben', 'Panisch', 'Misstrauisch und paranoid' ) ),
-			'Traurig und schwer' => array( '🌧️', array( 'Schnell traurig', 'Niedergeschlagen', 'Traurig', 'Melancholisch', 'Einsam', 'Hoffnungslos',
-				'Hilflos', 'Schuldig', 'Beschämt', 'Antriebslos', 'Erschöpft', 'Gedrückte Stimmung', 'Bedrückt', 'Resigniert', 'Verlegen', 'Reumütig' ) ),
-			'Ärger und Anspannung' => array( '⚡', array( 'Gereizt', 'Schnell wütend', 'Aggressiv', 'Genervt', 'Frustriert', 'Ungeduldig', 'Trotzig',
-				'Neidisch', 'Eifersüchtig', 'Verbittert', 'Unzufrieden', 'Enttäuscht', 'Abneigung', 'Widerwille', 'Ekel', 'Abscheu', 'Verachtung', 'Hass', 'Groll' ) ),
-			'Leer und rückzugsbereit' => array( '🌫️', array( 'Zurückgezogen', 'Isoliert', 'Leer', 'Taub', 'Gleichgültig', 'Abwesend', 'Wie neben mir', 'Abgestumpft', 'Lethargisch', 'Müde', 'Lustlos', 'Kraftlos', 'Gelangweilt' ) ), // 'Sensibel' bis 'Gelangweilt': neue Wörter seit 1.518.0 (mxtb_gf_neu_1518); angezeigt werden die Gefühle nach den Gruppen aus mxln_gf_def()
-		),
+		'gf_tags' => array(), // seit 1.527.0: unten aus der zentralen Gefühle-Liste (modules/119-gefuehle.php) gefüllt
 		'be_gedanken' => array(
 			'Nähe und Verbundenheit' => array( '💞', array( 'Dankbar', 'Geborgen', 'Gelassen', 'Verbunden', 'Vertraut', 'Liebevoll', 'Verliebt',
 				'Zärtlich', 'Gesehen', 'Verstanden', 'Sicher', 'Zugehörig' ) ),
@@ -192,10 +176,12 @@ function mxtb_gruppen_def() {
 				'Online-Vergleich' ) ),
 		),
 	);
+	if ( function_exists( 'mxgf_def' ) ) { foreach ( mxgf_def() as $gk ) { $d['gf_tags'][ $gk[1] ] = array( $gk[0], $gk[2] ); } }
 	return $d;
 }
 function mxtb_gf_neu_1518() { return array( 'Sensibel', 'Gedrückte Stimmung', 'Bedrückt', 'Resigniert', 'Verlegen', 'Reumütig', 'Unzufrieden', 'Enttäuscht', 'Lethargisch', 'Müde', 'Lustlos', 'Kraftlos', 'Gelangweilt' ); } // Gefühle, die es seit 1.518.0 neu in der Standardliste gibt
 function mxtb_gf_neu_1521() { return array( 'Abneigung', 'Widerwille', 'Ekel', 'Abscheu', 'Verachtung', 'Hass', 'Groll' ); } // Kategorie „Abneigung und Ekel“, neu seit 1.521.0
+function mxtb_liste_max( $key ) { return 'gf_tags' === $key ? 400 : 200; } // Gefühle haben seit 1.527.0 über 230 Wörter
 function mxtb_gk( $key ) { return in_array( $key, array( 'be_ich_tags', 'be_partner_tags' ), true ) ? 'be_rolle' : $key; }
 // Flache Standardliste (jeder Eintrag nur einmal, in der Reihenfolge der Gruppen)
 function mxtb_std_liste( $key ) {
@@ -247,7 +233,7 @@ function mxtb_set() {
 		foreach ( array_keys( mxtb_gruppen_def() ) as $gk ) {
 			foreach ( ( 'be_rolle' === $gk ? array( 'be_ich_tags', 'be_partner_tags' ) : array( $gk ) ) as $lk ) {
 				if ( isset( $s['l'][ $lk ] ) && is_array( $s['l'][ $lk ] ) ) {
-					$s['l'][ $lk ] = array_slice( array_values( array_unique( array_merge( $s['l'][ $lk ], mxtb_std_liste( $lk ) ) ) ), 0, 200 );
+					$s['l'][ $lk ] = array_slice( array_values( array_unique( array_merge( $s['l'][ $lk ], mxtb_std_liste( $lk ) ) ) ), 0, mxtb_liste_max( $lk ) );
 				}
 			}
 		}
@@ -255,12 +241,20 @@ function mxtb_set() {
 	}
 	if ( empty( $s['m1518'] ) && get_current_user_id() ) {
 		// einmalig (1.518.0): die neuen Gefühlswörter auch bei allen ergänzen, die schon eine eigene Gefühle-Liste gespeichert haben; nur die neuen, damit bewusst Gelöschtes weg bleibt
-		if ( isset( $s['l']['gf_tags'] ) && is_array( $s['l']['gf_tags'] ) ) { $s['l']['gf_tags'] = array_slice( array_values( array_unique( array_merge( $s['l']['gf_tags'], mxtb_gf_neu_1518() ) ) ), 0, 200 ); }
+		if ( isset( $s['l']['gf_tags'] ) && is_array( $s['l']['gf_tags'] ) ) { $s['l']['gf_tags'] = array_slice( array_values( array_unique( array_merge( $s['l']['gf_tags'], mxtb_gf_neu_1518() ) ) ), 0, mxtb_liste_max( 'gf_tags' ) ); }
 		$s['m1518'] = 1; update_user_meta( get_current_user_id(), 'mxtb_s', $s );
 	}
 	if ( empty( $s['m1521'] ) && get_current_user_id() ) { // einmalig (1.521.0): die Wörter der Kategorie „Abneigung und Ekel“ zu schon gespeicherten Gefühle-Listen ergänzen
-		if ( isset( $s['l']['gf_tags'] ) && is_array( $s['l']['gf_tags'] ) ) { $s['l']['gf_tags'] = array_slice( array_values( array_unique( array_merge( $s['l']['gf_tags'], mxtb_gf_neu_1521() ) ) ), 0, 200 ); }
+		if ( isset( $s['l']['gf_tags'] ) && is_array( $s['l']['gf_tags'] ) ) { $s['l']['gf_tags'] = array_slice( array_values( array_unique( array_merge( $s['l']['gf_tags'], mxtb_gf_neu_1521() ) ) ), 0, mxtb_liste_max( 'gf_tags' ) ); }
 		$s['m1521'] = 1; update_user_meta( get_current_user_id(), 'mxtb_s', $s );
+	}
+	if ( empty( $s['m1527'] ) && get_current_user_id() ) { // einmalig (1.527.0): die neuen Gefühle der zentralen Liste zu schon gespeicherten Gefühle-Listen ergänzen (nur die neuen, damit bewusst Gelöschtes weg bleibt)
+		if ( function_exists( 'mxgf_neu_1527' ) && isset( $s['l']['gf_tags'] ) && is_array( $s['l']['gf_tags'] ) ) { $s['l']['gf_tags'] = array_slice( array_values( array_unique( array_merge( $s['l']['gf_tags'], mxgf_neu_1527() ) ) ), 0, mxtb_liste_max( 'gf_tags' ) ); }
+		$s['m1527'] = 1; update_user_meta( get_current_user_id(), 'mxtb_s', $s );
+	}
+	if ( function_exists( 'mxgf_ver' ) && (int) ( $s['gfv'] ?? 0 ) < mxgf_ver() && get_current_user_id() ) { // im Admin ergänzte Gefühle übernehmen
+		if ( isset( $s['l']['gf_tags'] ) && is_array( $s['l']['gf_tags'] ) ) { $s['l']['gf_tags'] = array_slice( array_values( array_unique( array_merge( $s['l']['gf_tags'], mxgf_eigene_woerter() ) ) ), 0, mxtb_liste_max( 'gf_tags' ) ); }
+		$s['gfv'] = mxgf_ver(); update_user_meta( get_current_user_id(), 'mxtb_s', $s );
 	}
 	return $s;
 }
@@ -1473,7 +1467,7 @@ function mxtb_liste_erweitern( &$s, $key, $aktuell, $neu ) {
 	if ( ! $neu ) {
 		return;
 	}
-	$s['l'][ $key ] = array_slice( array_values( array_unique( array_merge( $aktuell, $neu ) ) ), 0, 200 );
+	$s['l'][ $key ] = array_slice( array_values( array_unique( array_merge( $aktuell, $neu ) ) ), 0, mxtb_liste_max( $key ) );
 }
 
 // Mahlzeiten und Mittel aus dem Formular lesen: gemeinsam genutzt vom Speichern des ganzen Tages und vom selbsttätigen Speichern in „Essen & Mittel“

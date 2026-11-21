@@ -34,6 +34,12 @@ function mxtr_extra( $r ) {
 	return $o;
 }
 function mxtr_kat() {
+	static $k = null; if ( null !== $k ) { return $k; }
+	$k = mxtr_kat_roh();
+	if ( function_exists( 'mxgf_traum_liste' ) ) { $k['gefuehl'][1] = mxgf_traum_liste( $k['gefuehl'][1] ); } // seit 1.527.0: alle Gefühle der zentralen Liste, die acht bisherigen Schlüssel bleiben
+	return $k;
+}
+function mxtr_kat_roh() {
 	return array(
 		'bild' => array( 'Bilder', array( 'fliegen' => 'Fliegen', 'wasser' => 'Wasser', 'licht' => 'Licht', 'menschen' => 'Bekannte Menschen', 'verstorbene' => 'Verstorbene', 'tiere' => 'Tiere', 'raeume' => 'Häuser und Räume', 'natur' => 'Natur', 'fallen' => 'Fallen', 'weltall' => 'Sterne und Weltall', 'symbole' => 'Symbole und Muster' ) ),
 		'gefuehl' => array( 'Gefühle', array( 'ruhe' => 'Ruhe', 'freude' => 'Freude', 'liebe' => 'Liebe', 'staunen' => 'Staunen', 'freiheit' => 'Freiheit', 'angst' => 'Angst', 'trauer' => 'Trauer', 'verwirrung' => 'Verwirrung' ) ),

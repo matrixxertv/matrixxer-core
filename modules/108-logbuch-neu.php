@@ -76,23 +76,8 @@ function mxln_gefuehle( $e ) {
 }
 // Gefühle nach Gruppen (nur zur Anzeige; gespeichert werden weiterhin die Wörter selbst). Eigene Wörter landen in „Sonstige“.
 function mxln_gf_def() {
-	return array(
-		array( '😊', 'Froh und leicht', array( 'Fröhlich', 'Glücklich', 'Begeistert', 'Lebendig', 'Verspielt', 'Euphorisch', 'Leicht euphorisch', 'Leicht', 'Zufrieden', 'Dankbar', 'Stolz' ) ),
-		array( '😌', 'Ruhig und geborgen', array( 'Ruhig', 'Gelassen', 'Friedlich', 'Entspannt', 'Ausgeglichen', 'Zentriert', 'Geborgen', 'Im Vertrauen' ) ),
-		array( '💪', 'Klar und kraftvoll', array( 'Klar im Kopf', 'Konzentriert', 'Motiviert', 'Energiegeladen', 'Mutig', 'Selbstbewusst', 'Entschlossen', 'Neugierig', 'Kreativ', 'Inspiriert', 'Hoffnungsvoll' ) ),
-		array( '💞', 'Verbunden und weich', array( 'Voller Liebe', 'Verbunden', 'Offen', 'Mitfühlend', 'Gerührt', 'Sentimental', 'Nostalgisch', 'Sehnsüchtig' ) ),
-		array( '😟', 'Unruhig und angespannt', array( 'Nervös', 'Ängstlich', 'Unruhig', 'Angespannt', 'Besorgt', 'Unsicher', 'Gestresst', 'Aufgewühlt', 'Reizüberflutet', 'Getrieben', 'Panisch', 'Misstrauisch und paranoid' ) ),
-		array( '😔', 'Traurig und verletzlich', array( 'Traurig', 'Schnell traurig', 'Nah am Wasser gebaut', 'Verletzlich', 'Dünnhäutig', 'Sehr empfindlich', 'Sensibel', 'Hilflos', 'Nachdenklich', 'Zurückgezogen' ) ),
-		// Seit 1.518.0 (Entscheidung 21.11.2026): vier neue Gruppen. „Niedergeschlagen“ und „Erschöpft“ sind aus „Traurig und verletzlich“ hierher gewandert.
-		// Alle Wörter der Standardliste (modules/75-tagebuch-privat.php) haben jetzt eine Gruppe; in „Sonstige“ stehen nur noch eigene Wörter.
-		array( '🌧️', 'Gedrückt und schwer', array( 'Gedrückte Stimmung', 'Bedrückt', 'Niedergeschlagen', 'Hoffnungslos', 'Resigniert', 'Leer', 'Einsam', 'Isoliert', 'Melancholisch' ) ),
-		array( '🥱', 'Müde und antriebslos', array( 'Müde', 'Erschöpft', 'Lethargisch', 'Antriebslos', 'Lustlos', 'Kraftlos', 'Überfordert', 'Gleichgültig', 'Abgestumpft', 'Taub', 'Abwesend', 'Wie neben mir' ) ),
-		array( '😒', 'Unzufrieden und frustriert', array( 'Unzufrieden', 'Frustriert', 'Enttäuscht', 'Genervt', 'Ungeduldig', 'Gelangweilt', 'Neidisch', 'Eifersüchtig', 'Verbittert' ) ),
-		array( '🤢', 'Abneigung und Ekel', array( 'Abneigung', 'Widerwille', 'Ekel', 'Abscheu', 'Verachtung', 'Hass', 'Groll' ) ), // seit 1.521.0
-		array( '😠', 'Gereizt und wütend', array( 'Gereizt', 'Schnell wütend', 'Aggressiv', 'Trotzig' ) ),
-		array( '😳', 'Schuld und Scham', array( 'Schuldig', 'Beschämt', 'Verlegen', 'Reumütig' ) ),
-		array( '🫥', 'Sonstige', array() ),
-	);
+	// seit 1.527.0 aus der zentralen Gefühle-Liste (data/gefuehle.php, im Admin änderbar): array( Symbol, Name, Wörter )
+	$o = function_exists( 'mxgf_def' ) ? mxgf_def() : array(); $o[] = array( '🫥', 'Sonstige', array() ); return $o;
 }
 function mxln_gf_gruppen( $liste ) {
 	$gr = mxln_gf_def();
@@ -340,24 +325,9 @@ function mxln_zyklus_info( $d, $s ) {
 // Hintergrund-Stimmung -> Aspekt (Standard-Aspekte aus dem Beobachter); eigene Stimmungen werden nach Stichwörtern zugeordnet
 // Jede Emotion der Liste gehört fest zu einem Oberaspekt (Aspekte aus dem Beobachter)
 function mxln_zy_gf_aspekt() {
-	$W = 'Der Wütende'; $A = 'Der Ängstliche'; $O = 'Der Optimist'; $P = 'Der Pessimist'; $V = 'Der Verliebte'; $S = 'Der Streber'; $C = 'Der Clown'; $Sc = 'Der Schüchterne'; $H = 'Der Helfer'; $K = 'Der Kontrollierende'; $M = 'Der Müde'; $Ki = 'Das Kind'; $Ch = 'Die Chef-Rolle'; $Pa = 'Die Partner-Rolle';
-	return array(
-		'Fröhlich' => $O, 'Glücklich' => $O, 'Begeistert' => $O, 'Lebendig' => $O, 'Verspielt' => $C, 'Euphorisch' => $O, 'Leicht euphorisch' => $O, 'Leicht' => $O, 'Zufrieden' => $O, 'Dankbar' => $O, 'Stolz' => $S,
-		'Ruhig' => $O, 'Gelassen' => $O, 'Friedlich' => $O, 'Entspannt' => $O, 'Ausgeglichen' => $O, 'Zentriert' => $O, 'Geborgen' => $Ki, 'Im Vertrauen' => $O,
-		'Klar im Kopf' => $S, 'Konzentriert' => $S, 'Motiviert' => $S, 'Energiegeladen' => $O, 'Mutig' => $Ch, 'Selbstbewusst' => $Ch, 'Entschlossen' => $Ch, 'Neugierig' => $Ki, 'Kreativ' => $Ki, 'Inspiriert' => $O, 'Hoffnungsvoll' => $O,
-		'Voller Liebe' => $V, 'Verbunden' => $Pa, 'Offen' => $H, 'Mitfühlend' => $H, 'Gerührt' => $V, 'Sentimental' => $V, 'Nostalgisch' => $Ki, 'Sehnsüchtig' => $V,
-		'Nervös' => $A, 'Ängstlich' => $A, 'Unruhig' => $A, 'Angespannt' => $K, 'Besorgt' => $A, 'Unsicher' => $Sc, 'Gestresst' => $K, 'Aufgewühlt' => $A, 'Misstrauisch und paranoid' => $K,
-		'Schnell traurig' => $P, 'Nah am Wasser gebaut' => $Ki, 'Niedergeschlagen' => $P, 'Verletzlich' => $Ki, 'Dünnhäutig' => $Ki, 'Sehr empfindlich' => $Ki, 'Zurückgezogen' => $Sc, 'Erschöpft' => $M,
-		'Gereizt' => $W, 'Schnell wütend' => $W, 'Aggressiv' => $W,
-		// seit 1.518.0: die neuen Gruppen und alle übrigen Wörter der Standardliste
-		'Reizüberflutet' => $A, 'Getrieben' => $K, 'Panisch' => $A, 'Traurig' => $P, 'Hilflos' => $Ki, 'Nachdenklich' => $P, 'Trotzig' => $Ki,
-		'Bedrückt' => $P, 'Hoffnungslos' => $P, 'Resigniert' => $P, 'Leer' => $P, 'Einsam' => $P, 'Isoliert' => $Sc, 'Melancholisch' => $P,
-		'Müde' => $M, 'Lustlos' => $M, 'Kraftlos' => $M, 'Gleichgültig' => $M, 'Abgestumpft' => $M, 'Taub' => $M, 'Abwesend' => $M, 'Wie neben mir' => $M,
-		'Unzufrieden' => $P, 'Frustriert' => $W, 'Enttäuscht' => $P, 'Genervt' => $W, 'Ungeduldig' => $K, 'Gelangweilt' => $M, 'Neidisch' => $Ki, 'Eifersüchtig' => $Pa, 'Verbittert' => $P,
-		'Schuldig' => $P, 'Beschämt' => $Sc, 'Verlegen' => $Sc, 'Reumütig' => $P,
-		'Abneigung' => $K, 'Widerwille' => $K, 'Ekel' => $K, 'Abscheu' => $K, 'Verachtung' => $W, 'Hass' => $W, 'Groll' => $W, // seit 1.521.0 (Zuordnung von Nicki bestätigt)
-		'Lethargisch' => $M, 'Gedrückte Stimmung' => $P, 'Antriebslos' => $M, 'Überfordert' => $K, 'Sensibel' => $Ki, 'Optimistisch' => $O, 'Resignierend' => $P,
-	);
+	// seit 1.527.0 aus der zentralen Gefühle-Liste (data/gefuehle.php), Änderungen aus dem Admin gelten zuerst
+	$o = function_exists( 'mxgf_zuordnung' ) ? mxgf_zuordnung() : array();
+	return $o + array( 'Lethargisch' => 'Der Müde', 'Gedrückte Stimmung' => 'Der Pessimist', 'Antriebslos' => 'Der Müde', 'Überfordert' => 'Der Kontrollierende', 'Sensibel' => 'Das Kind', 'Optimistisch' => 'Der Optimist', 'Resignierend' => 'Der Pessimist' );
 }
 function mxln_zy_hg_aspekt( $w ) {
 	$all = mxln_zy_gf_aspekt(); if ( isset( $all[ $w ] ) ) { return $all[ $w ]; }

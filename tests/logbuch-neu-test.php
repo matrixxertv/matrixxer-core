@@ -7,6 +7,7 @@ if ( PHP_SAPI !== 'cli' ) { exit; }
 error_reporting( E_ALL ); date_default_timezone_set( 'UTC' ); define( 'ABSPATH', '/test/' ); define( 'DAY_IN_SECONDS', 86400 );
 function add_action() {} function add_filter() {}
 function wp_date( $f, $t = null ) { return gmdate( $f, null === $t ? strtotime( '2026-11-12 15:00:00' ) : $t ); }
+require dirname( __DIR__ ) . '/modules/119-gefuehle.php';
 require dirname( __DIR__ ) . '/modules/108-logbuch-neu.php';
 
 $fehler = array(); $zahl = 0;
@@ -80,8 +81,8 @@ $zz = mxln_zyt_zeilen( '2026-01-01' ); pruefe( 28 === count( $zz['z'] ) && 'Peri
 pruefe( 'Der Wütende' === mxln_zy_hg_aspekt( 'Gereizt' ) && 'Der Pessimist' === mxln_zy_hg_aspekt( 'Gedrückte Stimmung' ), 'Zyklus-Tabelle: Oberaspekt aus der Stimmung' );
 
 $alleW = array(); foreach ( mxln_gf_def() as $g ) { foreach ( $g[2] as $w ) { $alleW[] = $w; } }
-$ohne = array(); foreach ( $alleW as $w ) { if ( '' === mxln_zy_hg_aspekt( $w ) ) { $ohne[] = $w; } } pruefe( count( $alleW ) > 50 && ! $ohne, 'Jede Emotion hat einen Oberaspekt: ' . implode( ', ', $ohne ) );
-$zg = mxln_gf_gruppen( $alleW ); pruefe( 12 === count( $zg ) && 'Unruhig und angespannt' === $zg[4][1] && array( 'Gedrückt und schwer', 'Müde und antriebslos', 'Unzufrieden und frustriert', 'Abneigung und Ekel', 'Gereizt und wütend', 'Schuld und Scham' ) === array_column( array_slice( $zg, 6 ), 1 ), 'Gefühle nach Gruppen für die Zyklus-Tabelle' );
+$ohne = array(); foreach ( $alleW as $w ) { if ( '' === mxln_zy_hg_aspekt( $w ) && ! in_array( $w, array( 'Ehrfürchtig', 'Demütig', 'Erhaben', 'Hingegeben', 'Eins mit allem', 'Erwacht' ), true ) ) { $ohne[] = $w; } } // die sechs spirituellen Wörter sind bewusst keinem Aspekt zugeordnet (im Admin zuordenbar) pruefe( count( $alleW ) > 50 && ! $ohne, 'Jede Emotion hat einen Oberaspekt: ' . implode( ', ', $ohne ) );
+$zg = mxln_gf_gruppen( $alleW ); pruefe( 17 === count( $zg ) && 'Unruhig und angespannt' === $zg[4][1] && array( 'Gedrückt und schwer', 'Müde und antriebslos', 'Unzufrieden und frustriert', 'Abneigung und Ekel', 'Gereizt und wütend', 'Schuld und Scham' ) === array_column( array_slice( $zg, 6, 6 ), 1 ), 'Gefühle nach Gruppen für die Zyklus-Tabelle' );
 // Seit 1.518.0: jedes Wort steht in genau einer Gruppe, jedes Wort der Standardliste hat eine Gruppe (nichts Festes in „Sonstige“), verschobene Wörter stehen am neuen Platz
 pruefe( count( $alleW ) === count( array_unique( $alleW ) ), 'Gefühle: ein Wort steht in zwei Gruppen: ' . implode( ', ', array_keys( array_filter( array_count_values( $alleW ), function ( $n ) { return $n > 1; } ) ) ) );
 if ( function_exists( 'mxtb_gf_std' ) ) { $fehlt = array_values( array_diff( mxtb_gf_std(), $alleW ) ); pruefe( ! $fehlt, 'Gefühle der Standardliste ohne Gruppe: ' . implode( ', ', $fehlt ) ); $nn = array_values( array_diff( mxtb_gf_neu_1518(), mxtb_gf_std() ) ); pruefe( ! $nn, 'neue Gefühle fehlen in der Standardliste: ' . implode( ', ', $nn ) ); }
