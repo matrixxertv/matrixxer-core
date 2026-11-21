@@ -156,4 +156,20 @@ $ar = mxbn_rs_arten(); pruefe( array( 's', 'r', 'b' ) === array_column( $ar, 'k'
 $src = file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' ); pruefe( false !== strpos( $src, 'Welche Art war es?' ) && false !== strpos( $src, 'ak:art' ) && false !== strpos( $src, 'array( \'b\', \'r\' ), true ) ) { $n[\'ak\']' ), 'Reality Switch: Art per Dropdown und gespeichert' );
 $src2 = file_get_contents( dirname( __DIR__ ) . '/modules/109-jetzt-abend.php' ); pruefe( false !== strpos( $src2, 'Welche Art war es?' ) && false !== strpos( $src2, 'ak:art' ), 'Reality Switch (Was ist gerade?): Art per Dropdown' );
 
+// Widerstände (seit 1.520.0): 14 Ausweich-Formen mit Erklärung, sechs „Wogegen“, Zahlen für die Karte, kaputte Einträge fallen heraus
+$wf = mxbn_ws_formen(); pruefe( 14 === count( $wf ) && 14 === count( array_filter( $wf, function ( $x ) { return is_array( $x ) && '' !== trim( (string) $x[0] ) && '' !== trim( (string) $x[1] ); } ) ) && isset( $wf['verdraengen'], $wf['ablenken'], $wf['schoenreden'], $wf['betaeuben'], $wf['schieben'] ), 'Widerstände: 14 Ausweich-Formen, jede mit Name und Erklärung' );
+pruefe( array( 'gefuehl', 'gedanke', 'situation', 'mensch', 'aufgabe', 'koerper' ) === array_keys( mxbn_ws_gegen() ) && array( 'fest', 'leichter', 'geloest' ) === array_keys( mxbn_ws_stand() ), 'Widerstände: Auswahl „Wogegen“ und Stand nach dem Auflösen' );
+$wd0 = mxbn_ws_daten( 1 ); pruefe( array() === $wd0['l'] && 0 === $wd0['n'] && 0 === $wd0['h'], 'Widerstände: ohne Einträge ist alles leer' );
+$jz = time(); $GLOBALS['MXT_META'][1]['mxbn_ws'] = array(
+	array( 'id' => 'aaa111aaa111', 'ts' => $jz - 60, 'g' => 'gefuehl', 'gf' => 'Traurig', 'tx' => 'Telefonat', 'aw' => 'ablenken', 'as' => 'Der Optimist', 'an' => 'nicht genügen', 'st' => '', 'lt' => 0 ),
+	array( 'id' => 'bbb222bbb222', 'ts' => $jz - 3 * 86400, 'g' => 'aufgabe', 'gf' => '', 'tx' => 'Steuer', 'aw' => 'aufschieben', 'as' => '', 'an' => '', 'st' => 'geloest', 'lt' => $jz - 30 ),
+	array( 'id' => 'ccc333ccc333', 'ts' => $jz - 9 * 86400, 'g' => 'mensch', 'gf' => '', 'tx' => '', 'aw' => 'rueckzug', 'as' => '', 'an' => '', 'st' => 'geloest', 'lt' => $jz - 8 * 86400 ),
+	array( 'id' => 'kaputt', 'ts' => $jz, 'g' => 'gibtesnicht', 'aw' => 'ablenken' ), array( 'id' => 'kaputt2', 'ts' => $jz, 'g' => 'gefuehl', 'aw' => 'gibtesnicht' ), 'kein Eintrag',
+);
+$wd = mxbn_ws_daten( 1 ); pruefe( 3 === $wd['n'] && 3 === count( $wd['l'] ) && 'aaa111aaa111' === $wd['l'][0]['id'] && 'ccc333ccc333' === $wd['l'][2]['id'], 'Widerstände: nur gültige Einträge, neueste zuerst' );
+pruefe( 1 === $wd['h'] && 1 === $wd['hl'] && 2 === $wd['nl'], 'Widerstände: heute erkannt 1, heute aufgelöst 1, insgesamt aufgelöst 2 (' . $wd['h'] . '/' . $wd['hl'] . '/' . $wd['nl'] . ')' );
+pruefe( 1 === $wd['l'][0]['h'] && 'Traurig' === $wd['l'][0]['gf'] && '' === $wd['l'][0]['st'] && 'geloest' === $wd['l'][1]['st'] && 1 === preg_match( '/^\d\d\.\d\d\.\d{4}$/', $wd['l'][0]['d'] ), 'Widerstände: Felder eines Eintrags für die Seite' );
+pruefe( isset( mxbn_jetzt( 1 )['ws']['l'] ) && 3 === mxbn_jetzt( 1 )['ws']['n'], 'Widerstände stehen im Stand der Seite (kommen nach jedem Speichern frisch mit)' );
+unset( $GLOBALS['MXT_META'][1]['mxbn_ws'] );
+
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );
