@@ -193,6 +193,14 @@ function mxln_zeitstrahl( $uid, $tag, $x, $g ) {
 			elseif ( 's' === $k || 't' === $k ) { $o[] = array( 'k' => $z, 'z' => $z, 'ic' => 's' === $k ? '🔀' : '✨', 't' => 's' === $k ? ( array( 'b' => 'Bewusstseinsbruch', 'r' => 'Realitätsbruch' )[ (string) ( $b['ak'] ?? '' ) ] ?? 'Reality Switch' ) : 'Traumzeichen im Alltag', 's' => mxln_kurz( trim( (string) ( $b['w'] ?? '' ) . ' ' . (string) ( $b['t'] ?? '' ) ), 90 ), 'u' => $bo, 'id' => '' ); }
 		}
 	}
+	if ( function_exists( 'mxbn_ws_liste' ) && function_exists( 'mxbn_ws_text' ) && function_exists( 'mxbo_tag' ) ) { // Widerstände aus der Selbsterkenntnis (seit 1.522.0): festgehalten und aufgelöst
+		$wu = mxco_url( array( 'ansicht' => 'selbsterkenntnis' ) ); $wfo = mxbn_ws_formen();
+		foreach ( mxbn_ws_liste( $uid ) as $b ) {
+			$ts = (int) ( $b['ts'] ?? 0 ); $aw = (string) ( $b['aw'] ?? '' ); if ( ! $ts || ! isset( $wfo[ $aw ] ) ) { continue; } $lt = (int) ( $b['lt'] ?? 0 );
+			if ( mxbo_tag( $ts ) === $tag ) { $z = wp_date( 'H:i', $ts ); $o[] = array( 'k' => $z, 'z' => $z, 'ic' => '🛡️', 't' => 'Widerstand', 's' => mxln_kurz( mxbn_ws_text( $b ) . ' · ' . $wfo[ $aw ][0], 90 ), 'u' => $wu, 'id' => '' ); }
+			if ( 'geloest' === ( $b['st'] ?? '' ) && $lt && mxbo_tag( $lt ) === $tag ) { $z = wp_date( 'H:i', $lt ); $o[] = array( 'k' => $z, 'z' => $z, 'ic' => '🕊️', 't' => 'Widerstand aufgelöst', 's' => mxln_kurz( mxbn_ws_text( $b ), 90 ), 'u' => $wu, 'id' => '' ); }
+		}
+	}
 	foreach ( mxln_lichtblicke( $uid, array(), 40 ) as $l ) { if ( $l['d'] === $tag ) { $o[] = array( 'k' => $l['z'], 'z' => $l['z'], 'ic' => '🌟', 't' => 'Lichtblick', 's' => mxln_kurz( $l['t'], 90 ), 'u' => '', 'id' => '' ); } }
 	try { $o = array_merge( $o, mxln_zeitstrahl_mehr( $uid, $tag, $x ) ); } catch ( \Throwable $e ) { } // die übrigen Bereiche von BaseCamp
 	usort( $o, function ( $a, $b ) { return strcmp( $a['k'], $b['k'] ); } );

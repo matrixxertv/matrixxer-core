@@ -258,6 +258,8 @@ function mxbn_ws_formen() {
 		'auslassen' => array( 'An anderen auslassen', 'Du lädst es bei jemandem ab, der nichts dafür kann.' ),
 	);
 }
+// Kurztext eines Widerstands: wogegen, dazu die eigenen Worte
+function mxbn_ws_text( $x ) { $g = (string) ( $x['g'] ?? '' ); $gf = trim( (string) ( $x['gf'] ?? '' ) ); $tx = trim( (string) ( $x['tx'] ?? '' ) ); return ( 'gefuehl' === $g && '' !== $gf ? 'Gefühl: ' . $gf : (string) ( mxbn_ws_gegen()[ $g ] ?? '' ) ) . ( '' !== $tx ? ' · ' . $tx : '' ); }
 function mxbn_ws_stand() { return array( 'fest' => 'Noch fest', 'leichter' => 'Leichter', 'geloest' => 'Aufgelöst' ); }
 function mxbn_ws_liste( $uid ) { $l = get_user_meta( $uid, 'mxbn_ws', true ); return is_array( $l ) ? array_values( array_filter( $l, 'is_array' ) ) : array(); }
 // Für die Seite: Einträge (neueste zuerst) und die Zahlen für die Karte
@@ -408,9 +410,11 @@ function mxbn_profil( $uid, $name ) {
 		$ids = array(); foreach ( mxnn_fig( $uid ) as $sid => $fw ) { if ( mxbn_ober( $fw, $map ) === $name ) { $ids[] = (int) $sid; } }
 		if ( $ids ) { global $wpdb; rsort( $ids ); foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id,tag,uhr,wann,art,klarheit,text,eindruck FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND id IN (' . implode( ',', array_slice( $ids, 0, 200 ) ) . ') ORDER BY tag DESC, id DESC', $uid ) ) as $r ) { $z = mxnn_zeile( $r ); $tm[] = array( 'd' => $z['lab'], 'was' => $z['titel'] ?: $z['sn'] ); } }
 	}
+	$wsl = array(); // Widerstände, bei denen sich dieser Aspekt wehrt (seit 1.522.0), neueste zuerst
+	foreach ( array_reverse( mxbn_ws_liste( $uid ) ) as $x ) { if ( (string) ( $x['as'] ?? '' ) !== $name || ! isset( mxbn_ws_formen()[ (string) ( $x['aw'] ?? '' ) ] ) ) { continue; } $wsl[] = array( 'd' => wp_date( 'j.n.', (int) ( $x['ts'] ?? 0 ) + mxbn_versatz( $uid ) ), 'was' => mxbn_ws_text( $x ), 'aw' => mxbn_ws_formen()[ (string) $x['aw'] ][0], 'st' => (string) ( mxbn_ws_stand()[ (string) ( $x['st'] ?? '' ) ] ?? '' ) ); }
 	$p = mxbn_profile( $uid )[ $name ] ?? array(); $fe = array(); foreach ( mxbn_felder() as $k => $l ) { $fe[ $k ] = (string) ( $p[ $k ] ?? '' ); }
 	return array( 'name' => $name, 'n' => $n, 'unter' => array_slice( array_keys( $un ), 0, 8 ), 'orte' => array_slice( array_keys( $ort ), 0, 3 ), 'zeit' => $n ? (string) array_key_first( $zeit ) : '',
-		'trig' => array_slice( $tr, 0, 3 ), 'trn' => count( $tr ), 'gs' => array_slice( $gs, 0, 3 ), 'gsn' => count( $gs ), 'gesp' => array_slice( $ge, 0, 2 ), 'gen' => count( $ge ), 'f' => $fe, 'traum' => array_slice( $tm, 0, 3 ), 'trmn' => count( $tm ), 'nl' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'nachtlabor', 'nn' => 'traeume' ) ) : '' );
+		'trig' => array_slice( $tr, 0, 3 ), 'trn' => count( $tr ), 'ws' => array_slice( $wsl, 0, 3 ), 'wsn' => count( $wsl ), 'gs' => array_slice( $gs, 0, 3 ), 'gsn' => count( $gs ), 'gesp' => array_slice( $ge, 0, 2 ), 'gen' => count( $ge ), 'f' => $fe, 'traum' => array_slice( $tm, 0, 3 ), 'trmn' => count( $tm ), 'nl' => function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'nachtlabor', 'nn' => 'traeume' ) ) : '' );
 }
 // Reiter „Mein Weg“: Beobachter-Lücke je Woche (letzte 8 Wochen) und Zahlen
 function mxbn_weg( $uid ) {
@@ -912,6 +916,7 @@ function mxbn_js() {
   ok.onclick=function(){var t=ta.value.trim();if(!t){er.textContent="Bitte schreib kurz auf, was dich getriggert hat.";er.hidden=false;ta.focus();return}ok.disabled=true;var al=aus.slice();if(ae.value.trim())al.push(ae.value.trim());
    sav({o:"trig",tw:t,st:st,w:asp[0],d:di.value,z:ti.value,a:al.join(" · "),re:re.value.trim(),da:da.value.trim(),wu:wu.value.trim()},function(f){ok.disabled=false;if(f){er.textContent=f;er.hidden=false;return}zeichne();
     bd.innerHTML="";B.fu.innerHTML="";B.fu.className="mxbn-sf";bd.appendChild(el("p","mxbn-frage","✓ Trigger festgehalten"));bd.appendChild(el("p","mxbn-info","Magst du ihm jetzt nachgehen? Was hast du in dem Moment geglaubt, und ist das wirklich wahr?"));
+     var wb=btn("mxbn-wsk","🛡️ Da war Widerstand");wb.style.width="100%";wb.style.marginTop="12px";wb.onclick=function(){B.zu();wsNeu({g:"situation",tx:t.slice(0,300),as:(C.std||[]).indexOf(asp[0])>-1?asp[0]:"",an:da.value.trim().slice(0,300)})};bd.appendChild(wb);bd.appendChild(el("p","mxbn-wse","Hat sich etwas in dir gewehrt? Halte es fest, der Trigger ist schon eingetragen."));
     var z1=btn("mxbn-gh","Fertig"),z2=btn("mxbn-pr","Dem nachgehen");z1.onclick=B.zu;z2.onclick=function(){B.zu();faden({w:asp[0],tw:t})};B.fu.appendChild(z1);B.fu.appendChild(z2)},1)}};
 
  // Wen schicke ich rein? Bewusst wählen, wer ans Steuer geht
@@ -986,6 +991,7 @@ function mxbn_js() {
    if(!C.slim)Object.keys(C.felder||{}).forEach(function(k){if(!wf[k])fld(k,bd)});
    var sb=btn("mxbn-pr","Speichern");sb.style.width="100%";sb.onclick=function(){var q={o:"psave",name:name};Object.keys(fe).forEach(function(k){q[k]=fe[k].value.trim()});sb.disabled=true;sav(q,function(f){sb.disabled=false;if(f)return;var pf=C.pf||{},x={},voll=false;Object.keys(wf).forEach(function(k){x[k]=q[k]||"";if(x[k])voll=true});if(voll)pf[name]=x;else delete pf[name];C.pf=pf})};if(C.slim)bd.insertBefore(sb,zl);else bd.appendChild(sb);
    if(p.trig&&p.trig.length){bd.appendChild(el("p","mxbn-lb","Letzte Trigger"));p.trig.forEach(function(t){var z=el("p","mxbn-pz");z.appendChild(el("small","",t.d+(t.st?" · Stärke "+t.st:"")));z.appendChild(document.createTextNode(t.was||"ohne Text"));bd.appendChild(z)})}
+   if(p.ws&&p.ws.length){bd.appendChild(el("p","mxbn-lb","Wogegen er sich wehrt"+(p.wsn>p.ws.length?" ("+p.wsn+")":"")));p.ws.forEach(function(t){var z=el("p","mxbn-pz");z.appendChild(el("small","",t.d+" · "+t.aw+(t.st?" · "+t.st:"")));z.appendChild(document.createTextNode(t.was||"ohne Text"));bd.appendChild(z)})}
    if(p.gs&&p.gs.length){bd.appendChild(el("p","mxbn-lb","Glaubenssätze"));p.gs.forEach(function(g){var z=el("p","mxbn-pz");z.appendChild(document.createTextNode("„"+g.t+"“"));if(g.n)z.appendChild(el("em","","Neu: "+g.n));bd.appendChild(z)})}
    if(p.gesp&&p.gesp.length&&!C.slim){bd.appendChild(el("p","mxbn-lb","Gespräche mit ihm"));p.gesp.forEach(function(g){var z=el("p","mxbn-pz");z.appendChild(el("small","",g.d));z.appendChild(document.createTextNode(g.was||"Gespräch"));bd.appendChild(z)})}
    if(p.traum&&p.traum.length){bd.appendChild(el("p","mxbn-lb","Träume als dieser Aspekt"+(p.trmn>p.traum.length?" ("+p.trmn+")":"")));p.traum.forEach(function(t){var z=el("p","mxbn-pz");z.appendChild(el("small","",t.d));z.appendChild(document.createTextNode(t.was||"Traum"));bd.appendChild(z)});if(p.nl){var tl=el("a","mxbn-lk","Zu meinen Träumen");tl.href=p.nl;tl.style.margin="4px 0 0";bd.appendChild(tl)}}
@@ -1196,7 +1202,7 @@ function mxbn_js() {
     var og=el("div","mxbn-wsog");[["fest","Noch fest"],["leichter","Leichter"],["geloest","Aufgelöst"]].forEach(function(o){var b=btn("mxbn-wso",o[1]);b.onclick=function(){alle(og,"button",function(y){y.disabled=true});sav({o:"wslos",id:x.id,st:o[0]},function(er){if(er){alle(og,"button",function(y){y.disabled=false});return}B.zu();zeichne()})};og.appendChild(b)});bd.appendChild(og);
     B.fu.className="mxbn-sf ein";var z2=btn("mxbn-wsk","Zurück");z2.onclick=function(){i--;zeig()};B.fu.appendChild(z2)};
    zeig()};
-  var wsNeu=function(){
+  var wsNeu=function(vor){vor=vor&&typeof vor.g==="string"?vor:null; // vor: Vorbelegung, wenn man vom Trigger kommt
    var B=blattC(WSC,"🛡️ Widerstand festhalten","Wogegen wehrt sich gerade etwas in dir?"),bd=B.bd,er=el("p","mxbn-je","");er.hidden=true;
    var sl=function(ph){var s=el("select","mxbn-sel"),o=document.createElement("option");o.value="";o.textContent=ph;s.appendChild(o);return s},op=function(s,v,t){var o=document.createElement("option");o.value=v;o.textContent=t;s.appendChild(o)};
    bd.appendChild(el("p","mxbn-lb","Wogegen?"));var sg=sl("Bitte wählen …"),k;for(k in C.wsg||{})op(sg,k,C.wsg[k]);bd.appendChild(sg);
@@ -1207,6 +1213,7 @@ function mxbn_js() {
    sa.onchange=function(){var f=(C.wsf||{})[sa.value];ae.textContent=f?f[1]:"";ae.hidden=!f};
    bd.appendChild(el("p","mxbn-lb","Welcher Aspekt wehrt sich? (freiwillig)"));var ss=sl("Aspekt wählen …");(C.std||[]).forEach(function(a){op(ss,a,ikon(a)+" "+nm(a))});bd.appendChild(ss);
    bd.appendChild(el("p","mxbn-lb","Welche Angst steckt dahinter? (freiwillig)"));var an=el("textarea","mxbn-ta");an.rows=2;an.maxLength=300;an.placeholder="Wovor schützt dich dieser Widerstand?";an.style.minHeight="64px";bd.appendChild(an);bd.appendChild(er);
+   if(vor){sg.value=vor.g;tx.value=vor.tx||"";if(vor.as)ss.value=vor.as;an.value=vor.an||""}
    var los=function(auf,b1,b2){er.hidden=true;if(!sg.value){er.textContent="Bitte wähle aus, wogegen sich etwas in dir wehrt.";er.hidden=false;sg.focus();return}if(!sa.value){er.textContent="Bitte wähle aus, wie du ausweichst.";er.hidden=false;sa.focus();return}
     b1.disabled=b2.disabled=true;sav({o:"wsneu",g:sg.value,gf:sg.value==="gefuehl"?sf.value:"",tx:tx.value,aw:sa.value,as:ss.value,an:an.value},function(e2,d){if(e2){b1.disabled=b2.disabled=false;return}B.zu();zeichne();if(auf){var n=((J.ws||{}).l||[]).filter(function(y){return y.id===(d||{}).wsid})[0];if(n)wsLos(n)}})};
    B.fu.className="mxbn-sf";var b1=btn("mxbn-wsk","Nur festhalten"),b2=btn("mxbn-pr","Festhalten und auflösen");b1.onclick=function(){los(0,b1,b2)};b2.onclick=function(){los(1,b1,b2)};B.fu.appendChild(b1);B.fu.appendChild(b2)};

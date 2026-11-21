@@ -245,6 +245,7 @@ function mxtg_punkte_regeln() {
 		'tb' => array( 'Logbuch', 'Tage mit Tagebuch-Eintrag', 2 ), 'essen' => array( 'Logbuch', 'Tage mit Mahlzeiten', 2 ), 'wg' => array( 'Logbuch', 'Tage mit „Wie geht es mir?“', 1 ), 'sport' => array( 'Logbuch', 'Tage mit Sport', 1 ),
 		'zyklus' => array( 'Logbuch', 'Tage mit Zyklus-Eintrag', 1 ), 'suppl' => array( 'Logbuch', 'Tage mit Supplementen', 1 ), 'frage' => array( 'Logbuch', 'Frage des Tages beantwortet', 1 ), 'licht' => array( 'Logbuch', 'Lichtblicke', 1 ),
 		'trigger' => array( 'Selbsterkenntnis', 'Trigger', 3 ), 'glaub' => array( 'Selbsterkenntnis', 'Glaubenssätze', 3 ), 'pfeld' => array( 'Selbsterkenntnis', 'Felder im Aspekt-Profil', 2 ),
+		'wsn' => array( 'Selbsterkenntnis', 'Widerstände festgehalten', 3 ), 'wsl' => array( 'Selbsterkenntnis', 'Widerstände aufgelöst', 5 ), /* seit 1.522.0 */
 		'pstufe' => array( 'Selbsterkenntnis', 'Stufen im Rad der Aspekte', 10 ), 'ue' => array( 'Selbsterkenntnis', 'Übung der Woche (Tage)', 1 ),
 		'traeume' => array( 'Nachtlabor', 'Träume', 2 ), 'klar' => array( 'Nachtlabor', 'Klarträume (zusätzlich)', 10 ), 'astral' => array( 'Nachtlabor', 'Astralreisen (zusätzlich)', 15 ), 'prae' => array( 'Nachtlabor', 'Präluzide Träume (zusätzlich)', 3 ),
 		'hypno' => array( 'Nachtlabor', 'Hypnagoge Erlebnisse', 2 ), 'nstufe' => array( 'Nachtlabor', 'Erreichte Stufen', 10 ), 'int' => array( 'Nachtlabor', 'Tage mit Intention', 1 ), 'nueb' => array( 'Nachtlabor', 'Tage mit abgehakter Übung', 1 ),
@@ -259,7 +260,7 @@ function mxtg_punkte_regeln() {
 // Was die Person bisher getan hat: Schlüssel => Anzahl (roh, aus den aktuellen Daten)
 function mxtg_punkte_zahlen( $uid, $w ) {
 	global $wpdb; $z = array_fill_keys( array_keys( mxtg_punkte_regeln() ), 0 );
-	foreach ( array( 'checkins', 'karten', 'essen', 'licht', 'trigger', 'glaub', 'traeume', 'ruhepol', 'likes' ) as $k ) { $z[ $k ] = (int) ( $w[ $k ] ?? 0 ); }
+	foreach ( array( 'checkins', 'karten', 'essen', 'licht', 'trigger', 'glaub', 'wsn', 'wsl', 'traeume', 'ruhepol', 'likes' ) as $k ) { $z[ $k ] = (int) ( $w[ $k ] ?? 0 ); }
 	$z['aktiv'] = max( (int) ( $w['tage'] ?? 0 ), function_exists( 'mxtg_aktive_tage' ) ? count( (array) mxtg_aktive_tage( $uid ) ) : 0 );
 	$z['nueb'] = (int) ( $w['nacht'] ?? 0 );
 	// Logbuch: je Tag
@@ -340,6 +341,8 @@ function mxtg_werte( $uid ) {
 	if ( function_exists( 'mxbo_alle' ) && function_exists( 'mxbo_zaehlen' ) ) { $bz = mxbo_zaehlen( mxbo_alle( $uid ) ); $w['asp'] = (int) $bz['a']; $w['rs'] = (int) $bz['s']; }
 	$lb = get_user_meta( $uid, 'mxtb_e', true ); if ( is_array( $lb ) ) { foreach ( $lb as $e ) { if ( is_array( $e ) && ! empty( $e['trig'] ) && is_array( $e['trig'] ) ) { $w['trigger'] += count( $e['trig'] ); } } }
 	$gs = get_user_meta( $uid, 'mxbo_gs', true ); $w['glaub'] = is_array( $gs ) ? count( $gs ) : 0;
+	$w['wsn'] = 0; $w['wsl'] = 0; $wsm = get_user_meta( $uid, 'mxbn_ws', true ); // Widerstände: festgehalten und aufgelöst (Selbsterkenntnis, seit 1.522.0)
+	if ( is_array( $wsm ) ) { foreach ( $wsm as $e ) { if ( is_array( $e ) && ! empty( $e['aw'] ) ) { $w['wsn']++; if ( 'geloest' === ( $e['st'] ?? '' ) ) { $w['wsl']++; } } } }
 	$gn = get_user_meta( $uid, 'mxg_nutz', true ); if ( is_array( $gn ) ) { foreach ( $gn as $k => $zs ) { $n = is_array( $zs ) ? count( $zs ) : 0; $w['gef'] += $n; if ( 'klartraum' === $k ) { $w['gef_kl'] = $n; } } }
 	$nt = get_user_meta( $uid, 'mxnl_tag', true ); if ( is_array( $nt ) ) { foreach ( $nt as $l ) { if ( ! empty( $l ) ) { $w['nacht']++; } } }
 	$w['likes'] = function_exists( 'mxlk_erhalten' ) ? mxlk_erhalten( $uid ) : 0;
@@ -397,6 +400,10 @@ function mxtg_abzeichen( $w ) {
 		array( '⚡', '50 Trigger erkannt', '50 Trigger im Beobachter eingetragen', $w['trigger'] >= 50, (int) ( $w['trigger'] ?? 0 ), 50 ),
 		array( '💭', '10 Glaubenssätze', '10 Glaubenssätze gesammelt', $w['glaub'] >= 10, (int) ( $w['glaub'] ?? 0 ), 10 ),
 		array( '💭', '30 Glaubenssätze', '30 Glaubenssätze gesammelt', $w['glaub'] >= 30, (int) ( $w['glaub'] ?? 0 ), 30 ),
+		array( '🛡️', '10 Widerstände erkannt', '10 Widerstände in der Selbsterkenntnis festgehalten', (int) ( $w['wsn'] ?? 0 ) >= 10, (int) ( $w['wsn'] ?? 0 ), 10 ),
+		array( '🛡️', '50 Widerstände erkannt', '50 Widerstände in der Selbsterkenntnis festgehalten', (int) ( $w['wsn'] ?? 0 ) >= 50, (int) ( $w['wsn'] ?? 0 ), 50 ),
+		array( '🕊️', '10 Widerstände aufgelöst', '10 Widerstände Schritt für Schritt aufgelöst', (int) ( $w['wsl'] ?? 0 ) >= 10, (int) ( $w['wsl'] ?? 0 ), 10 ),
+		array( '🕊️', '30 Widerstände aufgelöst', '30 Widerstände Schritt für Schritt aufgelöst', (int) ( $w['wsl'] ?? 0 ) >= 30, (int) ( $w['wsl'] ?? 0 ), 30 ),
 		array( '🎧', 'Erste geführte Meditation', 'Eine geführte Meditation gehört', $w['gef'] >= 1, (int) ( $w['gef'] ?? 0 ), 1 ),
 		array( '🎧', '30 geführte Meditationen', '30 Mal eine geführte Meditation gehört', $w['gef'] >= 30, (int) ( $w['gef'] ?? 0 ), 30 ),
 		array( '🌌', 'Klartraum-Meditation 10 Mal', 'Die Einschlafmeditation für Klarträume 10 Mal gehört', $w['gef_kl'] >= 10, (int) ( $w['gef_kl'] ?? 0 ), 10 ),

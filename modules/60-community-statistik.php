@@ -160,6 +160,9 @@ function mxcs_daten() {
 	$add( 'Beobachter', 'Reality Switch (mit früheren Brüchen und Sprüngen)', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 'b', 'r', 's' ) ) ) );
 	$add( 'Beobachter', 'Luzid werden im Alltag (Traumzeichen im Alltag)', mxcs_meta( 'mxbo_e', 'mxcs_ts_feld', $kurz( array( 't' ) ) ) );
 	$add( 'Beobachter', 'Trigger', mxcs_meta( 'mxtb_e', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['trig'] ); } ) );
+	// Widerstände (seit 1.522.0): Karte in der Selbsterkenntnis (Meta 'mxbn_ws')
+	$add( 'Beobachter', 'Widerstand festgehalten', mxcs_meta( 'mxbn_ws', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && ! empty( $x['aw'] ); } ) );
+	$add( 'Beobachter', 'Widerstand aufgelöst', mxcs_meta( 'mxbn_ws', 'mxcs_ts_feld', function ( $k, $x ) { return is_array( $x ) && 'geloest' === ( $x['st'] ?? '' ); } ) );
 
 	// 3. Logbuch
 	$add( 'Logbuch', 'Tagebuch (Text eingetragen)', mxcs_meta( 'mxtb_e', 'mxcs_ts_tag', function ( $k, $x ) { return is_array( $x ) && '' !== trim( (string) ( $x['tx'] ?? '' ) ); } ) );

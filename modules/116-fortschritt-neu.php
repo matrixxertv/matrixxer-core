@@ -69,6 +69,15 @@ function mxfn_in( $set, $von, $bis ) { $n = 0; foreach ( (array) $set as $d => $
 // ---------------------------------------------------------------------------
 // Aktive Tage je Bereich (letzte 60 Tage): Grundlage für die Kennzahlen, Meine Woche und die Zusammenhänge
 // ---------------------------------------------------------------------------
+// Widerstände aus der Selbsterkenntnis (seit 1.522.0): Tag des Festhaltens und des Auflösens, nur gültige Einträge
+function mxfn_ws( $uid ) {
+	$o = array(); if ( ! function_exists( 'mxbn_ws_liste' ) ) { return $o; } $fo = mxbn_ws_formen(); $ge = mxbn_ws_gegen();
+	foreach ( mxbn_ws_liste( $uid ) as $x ) {
+		$ts = (int) ( $x['ts'] ?? 0 ); $aw = (string) ( $x['aw'] ?? '' ); $g = (string) ( $x['g'] ?? '' ); if ( ! $ts || ! isset( $fo[ $aw ] ) || ! isset( $ge[ $g ] ) ) { continue; } $lt = (int) ( $x['lt'] ?? 0 );
+		$o[] = array( 'd' => wp_date( 'Y-m-d', $ts ), 'ld' => $lt ? wp_date( 'Y-m-d', $lt ) : '', 'g' => $g, 'gf' => trim( (string) ( $x['gf'] ?? '' ) ), 'aw' => $aw, 'as' => trim( (string) ( $x['as'] ?? '' ) ), 'st' => (string) ( $x['st'] ?? '' ) );
+	}
+	return $o;
+}
 function mxfn_aktiv( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
 	global $wpdb; $heute = mxfn_heute(); $von = mxfn_plus( $heute, -59 );
@@ -87,6 +96,7 @@ function mxfn_aktiv( $uid ) {
 			if ( 'a' === $k ) { $o['selbst'][ $d ] = 1; } elseif ( in_array( $k, array( 's', 't', 'b', 'r' ), true ) ) { $o['matrix'][ $d ] = 1; }
 		}
 	}
+	foreach ( mxfn_ws( $uid ) as $x ) { if ( $x['d'] >= $von ) { $o['selbst'][ $x['d'] ] = 1; } if ( '' !== $x['ld'] && $x['ld'] >= $von ) { $o['selbst'][ $x['ld'] ] = 1; } } // ein festgehaltener oder aufgelöster Widerstand zählt als aktiver Tag
 	$sql = function ( $q ) use ( $wpdb, &$o ) { foreach ( (array) $wpdb->get_col( $q[1] ) as $t ) { if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $t ) ) { $o[ $q[0] ][ (string) $t ] = 1; } } };
 	if ( function_exists( 'mxtr_t' ) ) { $sql( array( 'nacht', $wpdb->prepare( 'SELECT DISTINCT tag FROM ' . mxtr_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s', $uid, $von ) ) ); }
 	if ( function_exists( 'mxco_t' ) ) { $sql( array( 'woche', $wpdb->prepare( 'SELECT DISTINCT tag FROM ' . mxco_t( 'eintrag' ) . ' WHERE user_id=%d AND tag>=%s', $uid, $von ) ) ); }
@@ -1007,7 +1017,8 @@ function mxfn_selbst_daten( $uid ) {
 function mxfn_k_selbst( $uid ) {
 	if ( ! function_exists( 'mxbn_weg' ) ) { return mxfn_leer( 'Die Selbsterkenntnis ist gerade nicht verfügbar.' ); }
 	$w = (array) mxbn_weg( $uid ); $D = mxfn_selbst_daten( $uid ); $gs = get_user_meta( $uid, 'mxbo_gs', true ); $gs = is_array( $gs ) ? $gs : array();
-	if ( ! $D['a'] && ! $D['t'] && ! $gs && empty( $w['z']['a'] ) ) { return mxfn_leer( 'Sobald du in der Selbsterkenntnis einträgst, wer gerade am Steuer ist, siehst du hier deine Entwicklung.' ); }
+	$WS = mxfn_ws( $uid );
+	if ( ! $D['a'] && ! $D['t'] && ! $gs && ! $WS && empty( $w['z']['a'] ) ) { return mxfn_leer( 'Sobald du in der Selbsterkenntnis einträgst, wer gerade am Steuer ist, siehst du hier deine Entwicklung.' ); }
 	$heute = mxfn_heute(); $v30 = mxfn_plus( $heute, -29 ); $b60 = mxfn_plus( $heute, -30 ); $v60 = mxfn_plus( $heute, -59 ); $v90 = mxfn_plus( $heute, -89 );
 	$in = function ( $d ) use ( $heute, $v30, $b60, $v60 ) { return $d >= $v30 && $d <= $heute ? 0 : ( $d >= $v60 && $d <= $b60 ? 1 : -1 ); }; // 0 = letzte 30 Tage, 1 = die 30 davor
 	// Aspektwechsel: 30 Tage gegen die 30 davor, Aufschlüsselungen über 90 Tage
@@ -1076,11 +1087,23 @@ function mxfn_k_selbst( $uid ) {
 		$det .= mxfn_s( 'Deine Glaubenssätze', mxfn_z( array( array( '🌱', $gp, 'Stärkend' ), array( '🪨', $gn, 'Bremsend' ), array( '🔁', $gu, 'Davon umgewandelt' ), array( '❔', $go, 'Noch offen' ) ) ), 'Umgewandelt heißt: Du hast zu einem bremsenden Satz einen neuen, hilfreichen Satz gefunden.' );
 		if ( $th ) { $det .= mxfn_s( 'Glaubenssätze nach Thema', mxfn_balken( $top( $th, 6 ) ) ); }
 	}
+	if ( $WS ) { // Widerstände (seit 1.522.0): 30 Tage gegen die 30 davor, Aufschlüsselungen über 90 Tage
+		$wn = array( 0, 0 ); $wl = array( 0, 0 ); $wo = 0; $wf = array(); $wg = array(); $wa = array(); $fo = mxbn_ws_formen(); $ge = mxbn_ws_gegen();
+		foreach ( $WS as $x ) {
+			$i = $in( $x['d'] ); if ( $i >= 0 ) { $wn[ $i ]++; } if ( 'geloest' === $x['st'] ) { $j = '' !== $x['ld'] ? $in( $x['ld'] ) : -1; if ( $j >= 0 ) { $wl[ $j ]++; } } else { $wo++; }
+			if ( $x['d'] < $v90 || $x['d'] > $heute ) { continue; } $f = (string) $fo[ $x['aw'] ][0]; $wf[ $f ] = ( $wf[ $f ] ?? 0 ) + 1; $g = 'gefuehl' === $x['g'] && '' !== $x['gf'] ? $x['gf'] : (string) $ge[ $x['g'] ]; $wg[ $g ] = ( $wg[ $g ] ?? 0 ) + 1;
+			if ( '' !== $x['as'] ) { $wa[ $x['as'] ][ $f ] = ( $wa[ $x['as'] ][ $f ] ?? 0 ) + 1; }
+		}
+		$det .= mxfn_s( 'Deine Widerstände · 30 Tage', mxfn_z( array( array( '🛡️', $wn[0], 'Erkannt', mxfn_pfeil_neutral( $wn[0], $wn[1] ) ), array( '🕊️', $wl[0], 'Aufgelöst', mxfn_pfeil( $wl[0], $wl[1] ) ), array( '⏳', $wo, 'Noch offen' ) ) ), 'Der Pfeil vergleicht mit den 30 Tagen davor. „Noch offen“ zählt alle, die du noch nicht aufgelöst hast.' );
+		if ( $wf ) { $det .= mxfn_s( 'Wie du ausweichst · 90 Tage', mxfn_balken( $top( $wf, 6 ) ) ); }
+		if ( $wg ) { $det .= mxfn_s( 'Wogegen du dich wehrst · 90 Tage', mxfn_balken( $top( $wg, 6 ) ) ); }
+		$zus .= mxfn_s( 'Wie welcher Aspekt ausweicht · 90 Tage', mxfn_liste( $paar( $wa, 3, 'weicht meist aus mit' ) ) );
+	}
 	$sm = array(); foreach ( $D['s'] as $x ) { if ( $x['d'] >= $v90 && $x['d'] <= $heute ) { $sm[ $x['ob'] ] = ( $sm[ $x['ob'] ] ?? 0 ) + 1; } }
 	if ( $sm ) { $det .= mxfn_s( 'Womit du in den Tag startest · 90 Tage', mxfn_balken( $top( $sm, 5 ) ) ); }
 	if ( '' !== $det ) { $det = '<div class="mxfn-g2">' . $det . '</div>'; }
 	$ins = array( 'Aspektwechsel bemerkt: <b>' . mxfn_zahl( max( count( $D['a'] ), (int) ( $w['z']['a'] ?? 0 ) ) ) . '</b>' ); if ( $beob ) { $ins[] = 'Davon als Beobachter: <b>' . mxfn_zahl( $beob ) . '</b>'; }
-	if ( $D['t'] ) { $ins[] = 'Trigger festgehalten: <b>' . mxfn_zahl( count( $D['t'] ) ) . '</b>'; } $ins[] = 'Gespräche mit Aspekten: <b>' . mxfn_zahl( (int) ( $w['gesp'] ?? 0 ) ) . '</b>';
+	if ( $D['t'] ) { $ins[] = 'Trigger festgehalten: <b>' . mxfn_zahl( count( $D['t'] ) ) . '</b>'; } $ins[] = 'Gespräche mit Aspekten: <b>' . mxfn_zahl( (int) ( $w['gesp'] ?? 0 ) ) . '</b>'; if ( $WS ) { $ins[] = 'Widerstände festgehalten: <b>' . mxfn_zahl( count( $WS ) ) . '</b>'; $ins[] = 'Davon aufgelöst: <b>' . mxfn_zahl( count( array_filter( $WS, function ( $x ) { return 'geloest' === $x['st']; } ) ) ) . '</b>'; }
 	if ( function_exists( 'mxbn_profile' ) ) { $pf = 0; foreach ( (array) mxbn_profile( $uid ) as $x ) { if ( ! is_array( $x ) ) { continue; } foreach ( array( 'angst', 'will', 'pol', 'poldient' ) as $k ) { if ( '' !== trim( (string) ( $x[ $k ] ?? '' ) ) ) { $pf++; break; } } } $ga = array_sum( $st ); $ins[] = 'Aspekt-Profile ausgefüllt: <b>' . $pf . ( $ga > 0 ? ' von ' . $ga : '' ) . '</b>'; }
 	$det .= mxfn_s( 'Insgesamt', mxfn_liste( $ins ) );
 	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );

@@ -170,6 +170,13 @@ $wd = mxbn_ws_daten( 1 ); pruefe( 3 === $wd['n'] && 3 === count( $wd['l'] ) && '
 pruefe( 1 === $wd['h'] && 1 === $wd['hl'] && 2 === $wd['nl'], 'Widerstände: heute erkannt 1, heute aufgelöst 1, insgesamt aufgelöst 2 (' . $wd['h'] . '/' . $wd['hl'] . '/' . $wd['nl'] . ')' );
 pruefe( 1 === $wd['l'][0]['h'] && 'Traurig' === $wd['l'][0]['gf'] && '' === $wd['l'][0]['st'] && 'geloest' === $wd['l'][1]['st'] && 1 === preg_match( '/^\d\d\.\d\d\.\d{4}$/', $wd['l'][0]['d'] ), 'Widerstände: Felder eines Eintrags für die Seite' );
 pruefe( isset( mxbn_jetzt( 1 )['ws']['l'] ) && 3 === mxbn_jetzt( 1 )['ws']['n'], 'Widerstände stehen im Stand der Seite (kommen nach jedem Speichern frisch mit)' );
+// Seit 1.522.0: Kurztext, Aspekt-Profil („Wogegen er sich wehrt“), Knopf nach dem Trigger
+pruefe( 'Gefühl: Traurig · Telefonat' === mxbn_ws_text( $GLOBALS['MXT_META'][1]['mxbn_ws'][0] ) && 'Eine Aufgabe · Steuer' === mxbn_ws_text( $GLOBALS['MXT_META'][1]['mxbn_ws'][1] ), 'Widerstände: Kurztext (' . mxbn_ws_text( $GLOBALS['MXT_META'][1]['mxbn_ws'][1] ) . ')' );
+$wp = mxbn_profil( 1, 'Der Optimist' ); pruefe( 1 === $wp['wsn'] && 'Ablenken' === $wp['ws'][0]['aw'] && 'Gefühl: Traurig · Telefonat' === $wp['ws'][0]['was'] && 0 === mxbn_profil( 1, 'Der Helfer' )['wsn'], 'Aspekt-Profil zeigt, wogegen sich der Aspekt wehrt' );
+$q106 = (string) file_get_contents( dirname( __DIR__ ) . '/modules/106-beobachter-neu.php' );
+pruefe( false !== strpos( $q106, 'Da war Widerstand' ) && false !== strpos( $q106, 'wsNeu({g:"situation"' ) && false !== strpos( $q106, 'Wogegen er sich wehrt' ), 'Trigger führt zum vorbelegten Widerstand, Profil hat den Abschnitt' );
+$q108 = (string) file_get_contents( dirname( __DIR__ ) . '/modules/108-logbuch-neu.php' ); $q60 = (string) file_get_contents( dirname( __DIR__ ) . '/modules/60-community-statistik.php' );
+pruefe( false !== strpos( $q108, "'t' => 'Widerstand aufgelöst'" ) && false !== strpos( $q108, "'t' => 'Widerstand'," ) && false !== strpos( $q60, "'Widerstand festgehalten'" ) && false !== strpos( $q60, "'Widerstand aufgelöst'" ), 'Widerstände stehen in „Mein Tag bisher“ und in der Admin-Statistik' );
 unset( $GLOBALS['MXT_META'][1]['mxbn_ws'] );
 
 echo $fehler ? count( $fehler ) . " FEHLER von $zahl:\n - " . implode( "\n - ", $fehler ) . "\n" : "ALLES OK (Beobachter neu, $zahl Prüfungen)\n"; exit( $fehler ? 1 : 0 );

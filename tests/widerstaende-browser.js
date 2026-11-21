@@ -45,6 +45,24 @@ const PORT = 8796, B = 'http://127.0.0.1:' + PORT, SH = process.env.SHOTS || '';
 			await p.click( '.mxbn-scard .mxbn-wsfi + .mxbn-wsl .mxbn-wsr' ); await p.waitForFunction( () => [].some.call( document.querySelectorAll( '.mxbn-sh .mxbn-wsdl' ), x => /Aufschieben/.test( x.textContent ) ) ); await foto( '8-detail' );
 			await p.click( blatt + ' .mxbn-sf .mxbn-wsk' ); await p.waitForFunction( () => /Verlauf meiner Widerstände \(4\)/.test( ( document.querySelector( '.mxbn-scard .mxbn-wsv' ) || {} ).innerText || '' ) ); ok( name + ': Löschen entfernt den Eintrag', true );
 			ok( name + ': nichts ragt über den Rand (mit Karte)', await t( 'document.documentElement.scrollWidth<=window.innerWidth' ) );
+			// Seit 1.522.0: nach einem Trigger führt „Da war Widerstand“ ins vorbelegte Formular
+			await p.goto( B + '/?reset=1' ); await p.waitForSelector( '.mxbn-stk.bg-trigger' ); await p.click( '.mxbn-stk.bg-trigger' ); await p.waitForSelector( '.mxbn-scard .mxbn-pr' ); await p.click( '.mxbn-scard .mxbn-pr' );
+			await p.waitForFunction( () => [].some.call( document.querySelectorAll( '.mxbn-sh .mxbn-kp2 b' ), x => /Trigger festhalten/.test( x.textContent ) ) );
+			const tas = await p.$$( blatt + ' textarea.mxbn-ta' ); await tas[0].fill( 'Kollege hat mich übergangen' ); await tas[2].fill( 'Nicht gesehen zu werden' );
+			await p.click( blatt + ' .mxbn-ak' ); const gew = await t( '(function(){var b=document.querySelector(\'.mxbn-sh:not([style*="hidden"]) .mxbn-ak.on\');return b?1:0})()' );
+			await p.click( blatt + ' .mxbn-sf .mxbn-pr' ); await p.waitForSelector( blatt + ' .mxbn-wsk' ); ok( name + ': nach dem Trigger steht der Knopf „Da war Widerstand“', /Da war Widerstand/.test( await p.textContent( blatt + ' .mxbn-wsk' ) ) ); await foto( '9-trigger' );
+			await p.click( blatt + ' .mxbn-wsk' ); await p.waitForFunction( () => [].some.call( document.querySelectorAll( '.mxbn-sh .mxbn-kp2 b' ), x => /Widerstand festhalten/.test( x.textContent ) ) );
+			const vb = await t( '(function(){var s=document.querySelector(\'.mxbn-sh:not([style*="hidden"])\'),q=s.querySelectorAll("select.mxbn-sel");return{g:q[0].value,tx:s.querySelector("input.mxbn-in").value,as:q[3].value,an:s.querySelector("textarea").value,aw:q[2].value}})()' );
+			ok( name + ': Formular ist vorbelegt (Situation, Text, Aspekt, Angst), die Ausweich-Form bleibt offen', 'situation' === vb.g && 'Kollege hat mich übergangen' === vb.tx && 'Nicht gesehen zu werden' === vb.an && '' === vb.aw && ( ! gew || '' !== vb.as ) ); await foto( '10-vorbelegt' );
+			const s2 = await p.$$( blatt + ' select.mxbn-sel' ); await s2[2].selectOption( 'kaempfen' ); await p.click( blatt + ' .mxbn-sf .mxbn-wsk' );
+			await p.waitForFunction( () => /1 heute erkannt/.test( ( document.querySelector( '.mxbn-stk.breit' ) || {} ).innerText || '' ) ); ok( name + ': der Widerstand aus dem Trigger ist gespeichert', true );
+			// Aspekt-Profil: „Wogegen er sich wehrt“
+			if ( vb.as ) {
+				await p.goto( B + '/' ); await p.waitForSelector( '.mxbn-stk.bg-rad' ); await p.click( '.mxbn-stk.bg-rad' ); await p.waitForTimeout( 400 );
+				const da = await p.evaluate( nm => { var b = document.querySelectorAll( '.mxbn-scard button.mxbn-ar, .mxbn-scard svg g[role=button]' ); for ( var i = 0; i < b.length; i++ ) { if ( ( b[i].getAttribute( 'aria-label' ) || b[i].textContent ).indexOf( nm ) > -1 ) { b[i].dispatchEvent( new MouseEvent( 'click', { bubbles: true } ) ); return 1; } } return 0; }, vb.as );
+				if ( da ) { await p.waitForFunction( () => [].some.call( document.querySelectorAll( '.mxbn-sh .mxbn-lb' ), x => /Wogegen er sich wehrt/.test( x.textContent ) ), null, { timeout: 5000 } ).then( () => ok( name + ': im Aspekt-Profil steht „Wogegen er sich wehrt“', true ), () => ok( name + ': im Aspekt-Profil steht „Wogegen er sich wehrt“', false ) ); await foto( '11-profil' ); }
+				else { ok( name + ': Aspekt im Rad gefunden', false ); }
+			}
 			await p.close();
 		}
 	} catch ( e ) { console.log( 'FEHLER: Ablauf bricht ab: ' + e.message.split( '\n' )[0] ); fehler++; }

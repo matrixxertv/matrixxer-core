@@ -265,7 +265,7 @@ if ( ! L() ) {
 	p( false !== strpos( $vp, '<td>Aktive Tage</td><td>15</td><td>× 10</td><td><b>150</b></td>' ) && false !== strpos( $vp, '<td>Astralreisen (zusätzlich)</td><td>1</td><td>× 15</td><td><b>15</b></td>' ) && false !== strpos( $vp, '<td>Erreichte Stufen</td><td>9</td><td>× 10</td><td><b>90</b></td>' ) && false !== strpos( $vp, '<tr class="nu"><td>Beiträge in Talk (höchstens 2 pro Tag)</td><td>0</td>' ) && false !== strpos( $vp, '<td>320</td><td>× ⅕</td><td><b>64</b></td>' ) && 8 === substr_count( $vp, '<tr class="g">' ), 'Level, Detail: jede Regel mit Anzahl, Wert und Punkten, nach acht Bereichen' );
 	// Punkte (1.504.0): die Summe stimmt mit den Zeilen überein, es gibt für alles eine Regel, und Punkte sinken nie
 	$pk = mxtg_punkte( 1, mxtg_werte( 1 ) ); $sum = 0; foreach ( $pk['zeilen'] as $x ) { $sum += $x['p']; }
-	p( 719 === $pk['punkte'] && $sum === $pk['punkte'] && 39 === count( $pk['zeilen'] ) && 2 === $pk['zeilen']['chd']['n'] && 1 === $pk['zeilen']['chz']['n'] && 6 === $pk['zeilen']['w52w']['n'] && 5 === $pk['zeilen']['hypno']['n'], 'Punkte: 719 aus 39 Regeln, Wochenchallenge 2 Mal dabei und 1 Mal geschafft: ' . $pk['punkte'] . ' / ' . count( $pk['zeilen'] ) );
+	p( 719 === $pk['punkte'] && $sum === $pk['punkte'] && 41 === count( $pk['zeilen'] ) && 2 === $pk['zeilen']['chd']['n'] && 1 === $pk['zeilen']['chz']['n'] && 6 === $pk['zeilen']['w52w']['n'] && 5 === $pk['zeilen']['hypno']['n'], 'Punkte: 719 aus 41 Regeln, Wochenchallenge 2 Mal dabei und 1 Mal geschafft: ' . $pk['punkte'] . ' / ' . count( $pk['zeilen'] ) );
 	$mh = $GLOBALS['M']['mxnl_ent']; $GLOBALS['M']['mxnl_ent'] = array(); $pk2 = mxtg_punkte( 1, mxtg_werte( 1 ) ); $GLOBALS['M']['mxnl_ent'] = $mh;
 	p( 2 === $pk2['zeilen']['hyp']['n'] && 719 === $pk2['punkte'] && 5 === (int) $GLOBALS['M']['mxtg_pz']['max']['bolt'], 'Punkte sinken nicht, wenn alte Tage aus dem Speicher fallen (Hypnose)' );
 	$GLOBALS['M']['mxbn_ue'] = array( 'w' => tag( 2 ), 't' => array( tag( 2 ), tag( 1 ), tag( 0 ) ) ); $pk3 = mxtg_punkte( 1, mxtg_werte( 1 ) ); $GLOBALS['M']['mxbn_ue'] = array( 'w' => tag( -5 ), 't' => array( tag( -5 ), tag( -4 ) ) ); $pk4 = mxtg_punkte( 1, mxtg_werte( 1 ) );
@@ -410,6 +410,34 @@ if ( ! L() ) {
 	p( false === strpos( explode( 'class="mxfn-2"', $seite )[0], 'data-geh=' ), 'leeres Konto: Meine Woche zeigt den Hinweis statt Sätzen' );
 	foreach ( array( 'tag', 'woche', 'logbuch', 'essen', 'selbst', 'matrix', 'nacht', 'relax', 'zaehler', 'academy' ) as $k ) { p( false !== strpos( mxfn_karte( $uid, $k ), 'mxfn-leer' ), 'leeres Konto: Karte ' . $k . ' braucht einen Hinweis' ); }
 }
+// Widerstände (1.522.0): zählen in der Selbsterkenntnis-Karte, als aktiver Tag, bei Punkten und Abzeichen
+function mxbn_ws_formen() { return array( 'ablenken' => array( 'Ablenken', 'x' ), 'kaempfen' => array( 'Dagegen ankämpfen', 'x' ) ); } function mxbn_ws_gegen() { return array( 'gefuehl' => 'Ein Gefühl', 'aufgabe' => 'Eine Aufgabe' ); }
+function mxbn_ws_liste( $u ) { $m = $GLOBALS['M']['mxbn_ws'] ?? array(); return is_array( $m ) ? $m : array(); }
+p( array() === mxfn_ws( 1 ), 'ohne Widerstände ist die Liste leer' );
+if ( ! L() ) {
+	p( false === strpos( mxfn_karte( $uid, 'selbst' ), 'Deine Widerstände' ), 'ohne Widerstände kein Abschnitt in der Selbsterkenntnis-Karte' );
+	$J = $GLOBALS['JETZT']; $GLOBALS['M']['mxbn_ws'] = array(
+		array( 'id' => 'a', 'ts' => $J - 50 * 86400, 'g' => 'aufgabe', 'aw' => 'ablenken', 'as' => 'Der Helfer', 'st' => '' ),
+		array( 'id' => 'b', 'ts' => $J - 40 * 86400, 'g' => 'aufgabe', 'aw' => 'ablenken', 'as' => 'Der Helfer', 'st' => 'geloest', 'lt' => $J - 3 * 86400 ),
+		array( 'id' => 'c', 'ts' => $J - 5 * 86400, 'g' => 'gefuehl', 'gf' => 'Traurig', 'aw' => 'ablenken', 'as' => 'Der Helfer', 'st' => 'leichter' ),
+		array( 'id' => 'd', 'ts' => $J - 2 * 86400, 'g' => 'gefuehl', 'gf' => 'Traurig', 'aw' => 'kaempfen', 'st' => 'geloest', 'lt' => $J - 2 * 86400 ),
+		array( 'id' => 'e', 'ts' => $J, 'g' => 'gibtsnicht', 'aw' => 'ablenken' ), array( 'id' => 'f', 'ts' => $J, 'g' => 'aufgabe', 'aw' => '' ), 'kaputt',
+	);
+	p( 4 === count( mxfn_ws( 1 ) ), 'Widerstände: nur gültige Einträge zählen' );
+	$sw = mxfn_karte( $uid, 'selbst' ); $swd = $teil( $sw, 'd' );
+	$swa = explode( 'Wie du ausweichst', explode( 'Deine Widerstände · 30 Tage', $swd )[1] ?? '' )[0];
+	p( '2' === $zahl( $swa, 'Erkannt' ) && '2' === $zahl( $swa, 'Aufgelöst' ) && '2' === $zahl( $swa, 'Noch offen' ), 'Widerstände 30 Tage: 2 erkannt, 2 aufgelöst, 2 noch offen (' . $zahl( $swa, 'Erkannt' ) . '/' . $zahl( $swa, 'Aufgelöst' ) . '/' . $zahl( $swa, 'Noch offen' ) . ')' );
+	p( 1 === preg_match( '#Wie du ausweichst · 90 Tage.*?Ablenken</span>.*?<b>3.*?Dagegen ankämpfen</span>.*?<b>1#s', $swd ) && 1 === preg_match( '#Wogegen du dich wehrst · 90 Tage.*?(Traurig|Eine Aufgabe)</span>.*?<b>2#s', $swd ), 'Widerstände: wie du ausweichst und wogegen (90 Tage)' );
+	p( false !== strpos( $teil( $sw, 'z' ), '<b>Der Helfer</b>: weicht meist aus mit Ablenken (3 von 3)' ), 'Zusammenhänge: wie welcher Aspekt ausweicht' );
+	p( false !== strpos( $swd, 'Widerstände festgehalten: <b>4</b>' ) && false !== strpos( $swd, 'Davon aufgelöst: <b>2</b>' ), 'Insgesamt: Widerstände festgehalten und aufgelöst' );
+	$aw = mxfn_aktiv( 77 ); p( isset( $aw['selbst'][ tag( 50 ) ], $aw['selbst'][ tag( 3 ) ], $aw['selbst'][ tag( 2 ) ] ) && ! isset( $aw['selbst'][ tag( 0 ) ] ) === ! isset( mxfn_aktiv( $uid )['selbst'][ tag( 0 ) ] ), 'ein festgehaltener oder aufgelöster Widerstand zählt als aktiver Tag in der Selbsterkenntnis' );
+	$ww = mxtg_werte( 1 ); $ww['wsn'] = 4; $ww['wsl'] = 2; $pkw = mxtg_punkte( 1, $ww );
+	p( 741 === $pkw['punkte'] && 12 === $pkw['zeilen']['wsn']['p'] && 10 === $pkw['zeilen']['wsl']['p'], 'Punkte: 3 je festgehaltenem, 5 je aufgelöstem Widerstand (719 + 22): ' . $pkw['punkte'] );
+	unset( $GLOBALS['M']['mxbn_ws'] );
+}
+p( false !== strpos( (string) file_get_contents( __DIR__ . '/../modules/49-tag.php' ), "\$w['wsn']++; if ( 'geloest' === ( \$e['st'] ?? '' ) ) { \$w['wsl']++; }" ), 'mxtg_werte zählt festgehaltene und aufgelöste Widerstände' );
+$wa = array(); foreach ( mxtg_abzeichen( array_fill_keys( array( 'tage', 'karten', 'checkins', 'serie_max', 'reality', 'bewusst', 'atem', 'meditation', 'dankbarkeit', 'asp', 'rs', 'trigger', 'glaub', 'gef', 'gef_kl', 'nacht', 'likes' ), 0 ) + array( 'wsn' => 12, 'wsl' => 10 ) ) as $x ) { $wa[ $x[1] ] = (bool) $x[3]; }
+p( true === ( $wa['10 Widerstände erkannt'] ?? null ) && false === ( $wa['50 Widerstände erkannt'] ?? null ) && true === ( $wa['10 Widerstände aufgelöst'] ?? null ) && false === ( $wa['30 Widerstände aufgelöst'] ?? null ), 'Abzeichen für Widerstände (10/50 erkannt, 10/30 aufgelöst)' );
 // Neue Abzeichen: Träume, Ernährung, Lichtblicke; Ruhepol nur für Menschen mit Ruhepol
 $w0 = array_fill_keys( array( 'tage', 'karten', 'checkins', 'serie_max', 'reality', 'bewusst', 'atem', 'meditation', 'dankbarkeit', 'asp', 'rs', 'trigger', 'glaub', 'gef', 'gef_kl', 'nacht', 'likes' ), 0 );
 $name = function ( $w ) { $o = array(); foreach ( mxtg_abzeichen( $w ) as $x ) { $o[ $x[1] ] = (bool) $x[3]; } return $o; };
