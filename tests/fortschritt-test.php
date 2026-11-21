@@ -182,7 +182,7 @@ if ( ! L() ) {
 	$GLOBALS['M']['mxfn_pkt2'] = array( tag( 35 ) => 600, tag( 65 ) => 500 );
 	$GLOBALS['M']['mxst'] = array( 'done' => array( tag( 1 ) => array( 'a' => 1 ), tag( 9 ) => array( 'a' => 1 ) ) );
 	// Mein Tag an 5 früheren Tagen: Atemübung nur an 1 von 5 erledigt, Traum an 5 von 5
-	for ( $i = 1; $i <= 5; $i++ ) { $GLOBALS['M']['mxfn_tg'][ tag( $i ) ] = array( 'a' => array( 'Traum eintragen', 1 ), 'd' => array( 'Atemübung', 1 === $i ? 1 : 0 ), 'c' => array( 'Check In', $i <= 3 ? 1 : 0 ) ); }
+	for ( $i = 1; $i <= 5; $i++ ) { $GLOBALS['M']['mxfn_tg'][ tag( $i ) ] = array( 'a' => array( 'Traum eintragen', 1 ), 'd' => array( 'Atemübung', 1 === $i ? 1 : 0 ), 'c' => array( 'Check In', $i <= 3 ? 1 : 0 ), 's' => array( 'Mein Satz der Woche: „Er ist der Eine. Ich darf endlich losl', 0 ), 'm' => array( 'Atmen Min.)', 1 ), 'bo' => array( 'Atemübung morgens: BOLT-Messung (Kontrollpause)', 1 ) ); }
 }
 // Die echten Abzeichen aus modules/49-tag.php (nur diese eine Funktion)
 $tagphp = file_get_contents( $d . 'modules/49-tag.php' );
@@ -254,7 +254,7 @@ if ( ! L() ) {
 	p( false === strpos( $t, 'Konto &amp; Settings' ) && false === strpos( $t, 'Was bei dir zusammenhängt' ), 'Meine Woche: langer Hinweis und die Gesamtliste der Zusammenhänge sind raus' );
 	p( substr_count( $t, 'class="mxfn-br"' ) === 9 && 1 === preg_match( '#data-geh="nacht".*?<b>12</b><em class="up">#s', $t ) && strpos( $t, 'data-geh="nacht"' ) < strpos( $t, 'data-geh="matrix"' ), 'Meine Woche: aktive Tage je Bereich, sortiert, Nachtlabor 12 mit Pfeil' );
 	p( false !== strpos( $t, 'Längste Serie: <b>7 Tage</b>' ) && false !== strpos( $t, 'Aktive Tage gesamt: <b>15</b>' ), 'Meine Woche: längste Serie und aktive Tage' );
-	p( 1 === preg_match( '#Das lässt du oft aus.*?Atemübung</span>.*?<b>1 / 5</b>#s', $t ) && 1 === preg_match( '#Das läuft gut.*?Traum eintragen</span>.*?<b>5 / 5</b>#s', $t ), 'was oft offen bleibt und was gut läuft stimmt nicht' );
+	p( 1 === preg_match( '#Das läuft gut.*?So oft erledigt in den letzten 5 Tagen\..*?Traum eintragen</span><b>5 von 5</b><i>.*?Das lässt du oft aus.*?Atemübung</span><b>1 von 5</b><i>#s', $t ) && false === strpos( $t, 'gemerkten Tage' ), 'was oft offen bleibt und was gut läuft stimmt nicht' );
 	p( isset( $GLOBALS['M']['mxfn_tg'][ tag( 0 ) ]['d'] ) && 0 === $GLOBALS['M']['mxfn_tg'][ tag( 0 ) ]['d'][1] && 1 === $GLOBALS['M']['mxfn_tg'][ tag( 0 ) ]['a'][1] && ! isset( $GLOBALS['M']['mxfn_tg'][ tag( 0 ) ]['st_heute'] ), 'der Stand von heute wird gemerkt (wie in Mein Tag gezählt)' );
 	p( false === strpos( $t, 'Alles, was du bisher eingetragen hast' ) && false === strpos( $t, 'Wie es dir ging' ), 'Meine Woche: die Gesamtliste und die Stimmung sind raus' );
 	// Level: Balken zu den nächsten Abzeichen, Regeln hinter dem i
@@ -421,6 +421,9 @@ p( true === ( $a1['10 Träume'] ?? null ) && false === ( $a1['50 Träume'] ?? nu
 p( true === ( $a1['7 Tage Ernährung'] ?? null ) && false === ( $a1['10 Lichtblicke'] ?? null ), 'Abzeichen Ernährung oder Lichtblicke stimmt nicht' );
 p( true === ( $a1['50 Ruhepol-Übungen'] ?? null ) && ! isset( $a0['10 Ruhepol-Übungen'] ), 'Ruhepol-Abzeichen nur mit Ruhepol' );
 p( isset( $a0['Erste Karte'], $a0['10 Likes'] ) && count( $a1 ) === count( $a0 ) + 3, 'bestehende Abzeichen müssen bleiben' );
+// Seit 1.517.1: kurze Namen in „Das läuft gut“ und „Das lässt du oft aus“ (kein abgeschnittener Satz, keine halbe Klammer)
+foreach ( array( 'Mein Satz der Woche: „Er ist der Eine. Ich darf endlich losl' => 'Mein Satz der Woche', 'Atmen Min.)' => 'Atmen', 'Atmen (10 von 15 Min.)' => 'Atmen', 'Atemübung morgens: BOLT-Messung (Kontrollpause)' => 'Atemübung morgens: BOLT-Messung', 'Intention wiederholen (2 von 3)' => 'Intention wiederholen', 'Reality Check 3 / 10' => 'Reality Check', 'Traum eingetragen' => 'Traum eingetragen', '' => '' ) as $roh => $soll ) { p( $soll === mxfn_tag_name( $roh ), 'Name der Aufgabe falsch gekürzt: ' . $roh . ' wird ' . mxfn_tag_name( $roh ) ); }
+p( function_exists( 'mb_strlen' ) && mb_strlen( mxfn_tag_name( str_repeat( 'Wort ', 30 ) ) ) <= 50 && ' …' === mb_substr( mxfn_tag_name( str_repeat( 'Wort ', 30 ) ), -2 ), 'sehr lange Namen enden am Wort mit Auslassungspunkten' );
 // Seit 1.517.0: Mein Fortschritt wohnt in den Bereichen (Zeile „Mein Fortschritt“, Karte über der Seite, alte Links)
 if ( ! function_exists( 'add_query_arg' ) ) { function add_query_arg( $k, $v, $u ) { return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . $k . '=' . $v; } }
 $boot = mxfn_boot( $uid ); $bd = array(); if ( preg_match( '#window\.mxfnBoot=(\{.*?\});</script>#s', $boot, $bm ) ) { $bd = json_decode( $bm[1], true ); }

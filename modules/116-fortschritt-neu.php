@@ -568,10 +568,23 @@ function mxfn_tag_liste( $uid ) {
 	return $o;
 }
 // Merkt sich den Stand der Liste von heute (höchstens 35 Tage), damit sichtbar wird, was oft offen bleibt
+// Kurzer Name einer Aufgabe aus „Mein Tag“ für die Listen in Meine Woche (seit 1.517.1): ohne Zählstand, ohne Zusätze in Klammern, der Satz der Woche ohne den Satz selbst.
+// Räumt auch Namen auf, die früher mitten im Wort oder mit halber Klammer gemerkt wurden („Atmen Min.)“).
+function mxfn_tag_name( $s ) {
+	$s = trim( (string) $s ); if ( '' === $s ) { return ''; }
+	if ( 1 === preg_match( '/^((?:Mein\s+)?Satz der Woche)\b/ui', $s, $m ) ) { return $m[1]; }
+	$s = preg_replace( '/\s*\([^()]*\)/u', '', $s ); // ganze Klammern
+	$s = preg_replace( '/\s*\(?\d+\s*(?:von|\/)\s*\d+\)?/u', '', $s ); // Zählstand ohne Klammer
+	$s = preg_replace( '/\s*\([^()]*$/u', '', $s ); // offene Klammer am Ende
+	$s = preg_replace( '/\s+[^\s()]*\)\s*$/u', '', $s ); // Rest einer Klammer am Ende, z. B. „Min.)“
+	$s = rtrim( trim( (string) $s ), " :·-–," ); if ( '' === $s ) { return ''; }
+	if ( function_exists( 'mb_strlen' ) && mb_strlen( $s ) > 48 ) { $k = mb_substr( $s, 0, 48 ); $p = mb_strrpos( $k, ' ' ); $s = rtrim( $p > 24 ? mb_substr( $k, 0, $p ) : $k, " :·-–,„“\"" ) . ' …'; }
+	return $s;
+}
 function mxfn_tag_merken( $uid ) {
 	$li = mxfn_tag_liste( $uid ); if ( ! $li ) { return; }
 	$m = get_user_meta( $uid, 'mxfn_tg', true ); $m = is_array( $m ) ? $m : array(); $heute = mxfn_heute(); $t = array();
-	foreach ( $li as $x ) { $t[ substr( preg_replace( '/[^A-Za-z0-9_\-]/', '', $x[3] ), 0, 24 ) ] = array( function_exists( 'mb_substr' ) ? mb_substr( preg_replace( '/\s*\(?\d+\s*(von|\/)\s*\d+\)?/u', '', $x[0] ), 0, 60 ) : $x[0], $x[1] ? 1 : 0 ); }
+	foreach ( $li as $x ) { $t[ substr( preg_replace( '/[^A-Za-z0-9_\-]/', '', $x[3] ), 0, 24 ) ] = array( mxfn_tag_name( $x[0] ), $x[1] ? 1 : 0 ); }
 	if ( ( $m[ $heute ] ?? null ) === $t ) { return; }
 	$m[ $heute ] = $t; krsort( $m ); $m = array_slice( $m, 0, 35, true ); update_user_meta( $uid, 'mxfn_tg', $m );
 }
@@ -620,9 +633,10 @@ function mxfn_k_tag( $uid ) {
 	$st = array_filter( $st, function ( $x ) { return $x[2] >= 3; } );
 	if ( $st ) {
 		uasort( $st, function ( $p, $q ) { return ( $p[1] / $p[2] <=> $q[1] / $q[2] ) ?: ( $q[2] - $p[2] ); } );
-		$zl = function ( $l ) { $o = ''; foreach ( $l as $x ) { $o .= '<div class="mxfn-b"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . (int) round( 100 * $x[1] / $x[2] ) . '%"></u></i><b>' . (int) $x[1] . ' / ' . (int) $x[2] . '</b></div>'; } return '<div class="mxfn-bs">' . $o . '</div>'; };
+		$zl = function ( $l ) { $o = ''; foreach ( $l as $x ) { $nm = mxfn_tag_name( $x[0] ); $o .= '<div class="mxfn-b z2"><span>' . esc_html( '' !== $nm ? $nm : $x[0] ) . '</span><b>' . (int) $x[1] . ' von ' . (int) $x[2] . '</b><i><u style="width:' . (int) round( 100 * $x[1] / $x[2] ) . '%"></u></i></div>'; } return '<div class="mxfn-bs">' . $o . '</div>'; }; // seit 1.517.1 zweizeilig: Name und Stand oben, Balken darunter
 		$offen = array_filter( $st, function ( $x ) { return $x[1] / $x[2] < 0.6; } ); $gut = array_reverse( array_filter( $st, function ( $x ) { return $x[1] / $x[2] >= 0.8; } ), true );
-		$uo = mxfn_s( 'Das lässt du oft aus', $offen ? $zl( array_slice( $offen, 0, 5 ) ) : '<p class="mxfn-h">Nichts. Du erledigst fast alles, was auf deiner Liste steht.</p>', 'Erledigt an so vielen der letzten ' . $nt . ' gemerkten Tage.' ) . ( $gut ? mxfn_s( 'Das läuft gut', $zl( array_slice( $gut, 0, 5 ) ) ) : '' );
+		$hw = 'So oft erledigt in den letzten ' . $nt . ' Tagen.'; // seit 1.517.1: erst was gut läuft (grün), dann was oft offen bleibt (in der Farbe der Karte)
+		$uo = ( $gut ? '<div class="mxfn-gutb" style="--c:#2f9d6e">' . mxfn_s( '✓ Das läuft gut', $zl( array_slice( $gut, 0, 5 ) ), $hw ) . '</div>' : '' ) . mxfn_s( 'Das lässt du oft aus', $offen ? $zl( array_slice( $offen, 0, 5 ) ) : '<p class="mxfn-h">Nichts. Du erledigst fast alles, was auf deiner Liste steht.</p>', $gut ? '' : $hw );
 	} else { $uo = mxfn_s( 'Das lässt du oft aus', '<p class="mxfn-h">Das füllt sich in den nächsten Tagen: Ab jetzt wird jeden Tag gemerkt, was auf deiner Liste erledigt war und was offen blieb.</p>' ); }
 	$u = '<div class="mxfn-g2">' . $uk . '<div>' . $uo . '</div></div>' . $uw; // am Desktop: Kalender links, Liste rechts, darunter die Bereiche
 	// Zusammenhänge: erst was mit der Woche selbst zu tun hat, dann die fünf deutlichsten aus allen Bereichen
@@ -1831,6 +1845,7 @@ function mxfn_css() {
 .mxfn-g2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px}@media(min-width:700px){.mxfn-g2{grid-template-columns:repeat(2,minmax(0,1fr))}.mxfn .mxfn-g2 .mxfn-z.s4,.mxfn .mxfn-g2 .mxfn-z.s3{grid-template-columns:repeat(2,minmax(0,1fr))}.mxfn .mxfn-g2 .mxfn-z.s3>div:last-child{grid-column:1/-1}}
 .mxfn-gs{list-style:none!important;margin:0!important;padding:0!important}.mxfn-gs li{margin:0 0 6px;padding:9px 12px;border-radius:12px;font-size:14.5px;line-height:1.3;color:#14112b}.mxfn-gs li b{display:block;color:#14112b}.mxfn-gs li small{font-size:12.5px;color:#5a567a}.mxfn-gs.gut li{background:#eaf5ee;border-left:5px solid #2f8f5b}.mxfn-gs.acht li{background:#fbf1e2;border-left:5px solid #c0852a}
 .mxfn-b.k b{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.mxfn-b.k b small{font-size:11.5px;font-weight:400;color:#5a567a}.mxfn-b b{white-space:nowrap}
+.mxfn-b.z2{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:2px 0}.mxfn-b.z2 span{font-weight:600;line-height:1.3}.mxfn-b.z2 b{font-size:13.5px}.mxfn-b.z2 i{grid-column:1/-1}.mxfn-bs:has(.z2){gap:12px}
 .mxfn-sa.e{grid-template-columns:repeat(8,minmax(0,1fr))}.mxfn-sa.e>div>b{font-size:12.5px;color:#14112b;line-height:1}.mxfn-sa.e i{height:84px}.mxfn-sa.e u{background:var(--c,#64748b);border-radius:6px 6px 0 0}.mxfn-sa.z7{grid-template-columns:repeat(7,minmax(0,1fr))}.mxfn-sa.z7 i{height:54px}.mxfn-sa.z7 u{background:rgba(20,17,43,.28)}.mxfn-sa.z7 .ok u{background:var(--c,#64748b)}
 .mxfn-gold .mxfn-sa.e u{background:#e2b93b}
 .mxfn-zk{margin:0 0 14px;padding:12px;border-radius:16px;border:1.5px solid var(--c,#64748b);background:#fff}.mxfn-zk>h4{margin:0 0 8px;font-size:16px;line-height:1.3;color:#14112b!important}.mxfn-zk .mxfn-z{margin-bottom:10px}
