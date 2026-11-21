@@ -5,6 +5,7 @@
  *
  * Aufbau wie Selbsterkenntnis, Logbuch und Nachtlabor: links die Erklärkachel, rechts die breite Karte „Fundament“ und vier Bild-Karten in 2×2,
  * darunter „Im Überblick“ als kompakte Kacheln (Trefferquote, Mein Weg, Verlauf, Journal). Alles öffnet als Karte, keine Unterseiten.
+ * In der Erklärkachel steht seit 1.519.0 „Meine Erfolge“ (bis zu fünf Highlights aus den eigenen Einträgen; am Desktop offen, am Handy zugeklappt).
  * Inhalte (zehn Lernbereiche, Übungen von leicht nach schwer, Zielbilder): data/medialitaet.php.
  *
  * Daten je Person (user_meta, beginnen mit mx und werden deshalb beim Löschen des Kontos mitgelöscht):
@@ -160,7 +161,7 @@ function mxme_css() {
 	. '.mxme-ek{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#5b3fe0,#2a1670);color:#fff}'
 	. '.mxme-ek h2{margin:0;font-size:22px;line-height:1.15;color:#fff;white-space:nowrap;text-align:left}.mxme-ek .ut{margin:-6px 0 0;font-size:13.5px;color:#d9ccff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}.mxme-ek p{margin:0;font-size:14px;color:#efeaff}'
 	. '.mxme-ek ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.mxme-ek li{display:flex;gap:8px;font-size:13.5px;color:#efeaff}.mxme-ek li i{font-style:normal}'
-	. '.mxme button.mxme-ht{display:flex;align-items:center;gap:10px;width:100%;margin:auto 0 0;padding:10px 12px;border:0;border-radius:14px;background:#fff;color:#2a1670;text-align:left;cursor:pointer;font:inherit}.mxme-ht i{font-style:normal;font-size:22px}.mxme-ht span{flex:1;min-width:0}.mxme-ht small{display:block;font-size:11.5px;font-weight:700;color:#6a5fb0}.mxme-ht b{display:block;font-size:14.5px;color:#2a1670;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mxme-ht em{font-style:normal;font-size:20px;font-weight:800;color:#2a1670}'
+	. '.mxme button.mxme-ht{display:flex;align-items:center;gap:10px;width:100%;margin:auto 0 0;padding:10px 12px;border:0;border-radius:14px;background:#fff;color:#2a1670;text-align:left;cursor:pointer;font:inherit}.mxme-ht i{font-style:normal;font-size:22px}.mxme-ht span{flex:1;min-width:0}.mxme-ht small{display:block;font-size:11.5px;font-weight:700;color:#6a5fb0}.mxme-ht b{display:block;font-size:14.5px;color:#2a1670;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mxme-ht em{font-style:normal;font-size:20px;font-weight:800;color:#2a1670}.mxme-erf{margin:4px 0 0;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff}.mxme-erf summary{display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:44px;padding:10px 12px;cursor:pointer;list-style:none;border-radius:14px}.mxme-erf summary::-webkit-details-marker{display:none}.mxme-erf summary:focus-visible{outline:2px solid #fff;outline-offset:2px}.mxme-erf summary b{font-size:14.5px;color:#fff}.mxme-erf summary small{font-size:12px;color:#d9ccff;white-space:nowrap}.mxme-erf summary small:after{content:" ▾"}.mxme-erf[open] summary small:after{content:" ▴"}.mxme-erf .in{display:grid;gap:10px;padding:0 12px 12px}.mxme-erf .er{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.35;color:#fff}.mxme-erf .er i{flex:none;font-style:normal;font-size:17px;line-height:1.25}.mxme-erf .er span{min-width:0;overflow-wrap:anywhere}.mxme-erf .er b{display:block;font-size:12px;font-weight:700;color:#d9ccff}.mxme-erf .le{font-size:13.5px;color:#efeaff}@media(min-width:700px){.mxme-erf summary{pointer-events:none;cursor:default}.mxme-erf summary small:after,.mxme-erf[open] summary small:after{content:""}}'
 	. '.mxme-re{display:grid;gap:12px;min-width:0}'
 	. '.mxme-ra{border:2px solid var(--rc);border-radius:20px;overflow:hidden;background:#fff}.mxme-ra>h3{margin:0;padding:8px 14px;background:var(--rc);color:#fff;font-size:15px;font-weight:800;line-height:1.2}.mxme-ra>div{padding:10px}'
 	. '.mxme-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}'
@@ -237,6 +238,26 @@ var C=JSON.parse(W.getAttribute("data-c")),S=C.st,L=C.li,OF=C.of,seite=document.
   for(i=0;i< f.length;i++){j=naechste(f[i]);if(j>-1&&gemacht(f[i])<4)return[f[i],j]}
   var t=Math.floor(Date.now()/864e5),b=C.be[t%C.be.length];j=naechste(b);if(j<0)j=t%b.ue.length;return[b,j]
 }
+// Meine Erfolge (seit 1.519.0): bis zu fünf Highlights aus den eigenen Einträgen, in der freien Fläche der Erklärkachel. Am Desktop offen, am Handy zugeklappt.
+// Bester Treffer (am weitesten über dem Zufallswert), Geübt (Übungen, Tage, längste Serie), Geschafft (Fundament, begonnene Lernbereiche),
+// Letztes Erlebnis (jüngste eigene Notiz zu einem Treffer), Erstes Mal (der zuletzt neu begonnene Lernbereich). Ohne Einträge steht ein Satz.
+ function erfolge(){
+  var z=[],i,e,b,ue,bt=null,bw=0;
+  for(i=0;i< L.length;i++){e=L[i];var n=+e.n||0,x=+e.x||0;if(n< 1||x< 1)continue;b=B(e.b);ue=b?b.ue[+e.u]:null;if(!ue)continue;var o=ue[3]&&ue[3].o?ue[3].o.length:0,er=o?n/o:0;if(x-er>bw){bw=x-er;bt=[x,n,ue[0],er]}}
+  if(bt)z.push(["🎯","Bester Treffer",bt[0]+" von "+bt[1]+" bei „"+bt[2]+"“"+(bt[3]?" · Zufall wäre "+komma(bt[3]):"")]);
+  var tg={},nt=0;for(i=0;i< L.length;i++){if(L[i].d&&!tg[L[i].d]){tg[L[i].d]=1;nt++}}
+  var mx=0,lf=0,vor=0;Object.keys(tg).sort().forEach(function(d){var t=Math.round(Date.parse(d+"T12:00:00Z")/864e5);lf=(vor&&t===vor+1)?lf+1:1;if(lf>mx)mx=lf;vor=t});
+  if(L.length)z.push(["💪","Geübt",L.length+(L.length===1?" Übung":" Übungen")+" an "+nt+(nt===1?" Tag":" Tagen")+(mx>1?" · längste Serie "+mx+" Tage":"")]);
+  var fg=0,fa=0;bereiche("fund").forEach(function(q){fg+=gemacht(q);fa+=q.ue.length});var beg=C.be.filter(function(q){return gemacht(q)>0}).length;
+  if(beg)z.push(["🏅","Geschafft",(fa&&fg>=fa?"Fundament abgeschlossen · ":(fg?"Fundament: "+fg+" von "+fa+" Übungen · ":""))+beg+" von "+C.be.length+" Lernbereichen begonnen"]);
+  for(i=0;i< L.length;i++){e=L[i];var tx=String(e.t||"").replace(/\s+/g," ").trim();if(!tx||!(e.r==="j"||((+e.n||0)>0&&(+e.x||0)>0)))continue;b=B(e.b);ue=b?b.ue[+e.u]:null;z.push(["✨","Letztes Erlebnis","„"+(tx.length>110?tx.slice(0,107).replace(/\s+\S*$/,"")+" …":tx)+"“"+(ue?" · "+ue[0]:"")]);break}
+  var da={},jf=null;for(i=L.length-1;i>=0;i--){e=L[i];if(e.b&&!da[e.b]&&B(e.b)){da[e.b]=1;jf=e}}
+  if(jf){var dp=String(jf.d||"").split("-");z.push(["🌱","Erstes Mal","Erste Übung in „"+B(jf.b).n+"“"+(dp.length===3?" am "+dp[2]+"."+dp[1]+".":"")])}
+  var breit=window.matchMedia&&window.matchMedia("(min-width:700px)").matches,inn="";
+  if(!z.length)inn="\x3Cp class=\"le\">Hier sammeln sich deine Erfolge, sobald du die erste Übung festhältst.\x3C/p>";
+  else z.forEach(function(q){inn+="\x3Cdiv class=\"er\">\x3Ci>"+q[0]+"\x3C/i>\x3Cspan>\x3Cb>"+h(q[1])+"\x3C/b>"+h(q[2])+"\x3C/span>\x3C/div>"});
+  return "\x3Cdetails class=\"mxme-erf\""+(breit?" open":"")+">\x3Csummary"+(breit?" tabindex=\"-1\"":"")+">\x3Cb>🏆 Meine Erfolge\x3C/b>\x3Csmall>"+(z.length?z.length+(z.length===1?" Highlight":" Highlights"):"Noch leer")+"\x3C/small>\x3C/summary>\x3Cdiv class=\"in\">"+inn+"\x3C/div>\x3C/details>";
+}
  function kachel(k,breit){
   var ka=K(k),bs=bereiche(k),g=0,a=0,he=0,nx="";
   bs.forEach(function(b){g+=gemacht(b);a+=b.ue.length;if(S.b[b.k].h)he=1;var j=naechste(b);if(!nx&&j>-1)nx=b.ue[j][0]});
@@ -251,7 +272,8 @@ var C=JSON.parse(W.getAttribute("data-c")),S=C.st,L=C.li,OF=C.of,seite=document.
   seite.innerHTML="\x3Cdiv class=\"mxme-top\">\x3Cdiv class=\"mxme-ek\">\x3Ch2>✨ Medialität\x3C/h2>\x3Cp class=\"ut\">Deine feinen Sinne trainieren\x3C/p>"
   +"\x3Cp>Hellsehen, Hellfühlen, Telepathie und mehr lassen sich üben wie ein Muskel: kurz, regelmäßig und mit ehrlichem Mitschreiben.\x3C/p>"
   +"\x3Cul>\x3Cli>\x3Ci>1\x3C/i>\x3Cspan>Starte mit dem Fundament: Drittes Auge und Empfangszustand.\x3C/span>\x3C/li>\x3Cli>\x3Ci>2\x3C/i>\x3Cspan>Wähle danach frei. Jede Karte hat zwei Lernbereiche mit Übungen von leicht nach schwer.\x3C/span>\x3C/li>\x3Cli>\x3Ci>3\x3C/i>\x3Cspan>Halte nach jeder Übung fest, was war. Bei Treffer-Übungen zeigt dir die App den Zufallswert daneben.\x3C/span>\x3C/li>\x3C/ul>"
-  +"\x3Cbutton type=\"button\" class=\"mxme-ht\" data-b=\""+hu[0].k+"\" data-u=\""+hu[1]+"\">\x3Ci>"+hu[0].i+"\x3C/i>\x3Cspan>\x3Csmall>"+(S.heute?"Heute schon geübt · noch eine?":"Deine Übung für heute")+"\x3C/small>\x3Cb>"+h(hu[0].ue[hu[1]][0])+"\x3C/b>\x3C/span>\x3Cem>›\x3C/em>\x3C/button>\x3C/div>"
+  +erfolge()
+   +"\x3Cbutton type=\"button\" class=\"mxme-ht\" data-b=\""+hu[0].k+"\" data-u=\""+hu[1]+"\">\x3Ci>"+hu[0].i+"\x3C/i>\x3Cspan>\x3Csmall>"+(S.heute?"Heute schon geübt · noch eine?":"Deine Übung für heute")+"\x3C/small>\x3Cb>"+h(hu[0].ue[hu[1]][0])+"\x3C/b>\x3C/span>\x3Cem>›\x3C/em>\x3C/button>\x3C/div>"
   +"\x3Cdiv class=\"mxme-re\">\x3Cdiv class=\"mxme-ra\" style=\"--rc:#b8860b\">\x3Ch3>Fundament\x3C/h3>\x3Cdiv>"+kachel("fund",1)+"\x3C/div>\x3C/div>"
   +"\x3Cdiv class=\"mxme-ra\" style=\"--rc:#1f8a63\">\x3Ch3>Lernbereiche\x3C/h3>\x3Cdiv class=\"mxme-g\">"+kachel("sehen")+kachel("fuehlen")+kachel("verb")+kachel("geist")+"\x3C/div>\x3C/div>\x3C/div>\x3C/div>"
   +"\x3Cdiv class=\"mxme-ra\" style=\"--rc:#3d6f9e\">\x3Ch3>Im Überblick\x3C/h3>\x3Cdiv class=\"mxme-ug\">"

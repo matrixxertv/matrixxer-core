@@ -37,6 +37,10 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-21' => array(
+			array( 'neu', '<b>Medialität: Meine Erfolge</b>: Deine Highlights auf einen Blick, zum Beispiel dein bester Treffer und was du schon geschafft hast.' ),
+			array( 'neu', '<b>Mehr Gefühle zur Auswahl</b>: Vier neue Kategorien, darunter „Gedrückt und schwer“, „Müde und antriebslos“ und „Unzufrieden und frustriert“.' ),
+		),
 		'2026-11-20' => array(
 			array( 'neu', '<b>Mein tragender Satz im Logbuch</b>: Eine neue Kachel im Logbuch zeigt deinen tragenden Satz. Du kannst ihn dort festlegen, ändern, aus deinen Glaubenssätzen übernehmen und wählen, wie lange er bleibt.' ),
 			array( 'neu', '<b>Zähler direkt in Mein Tag einstellen</b>: Unten in Mein Tag öffnet „Zähler einstellen“ eine Karte. Dort wählst du, welche Zähler du siehst, und stellst deine Tagesziele ein.' ),
