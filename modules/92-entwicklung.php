@@ -499,6 +499,9 @@ function mxen_satz_heute( $off = 0 ) {
 }
 // Der Satz wird 10x am Tag gesagt (Zähler mxen_satz_z), beim 10. Mal gilt er als abgehakt (mxen_satz_ok)
 function mxen_satz_ziel() { $z = (int) get_user_meta( get_current_user_id(), 'mxen_satz_ziel', true ); return $z >= 1 && $z <= 99 ? $z : 10; } // seit 1.497.0 wählbar (vorher fest 10)
+// Wie oft am Tag (seit 1.524.0 auch im Fenster „Mein tragender Satz“ und in den Einstellungen wählbar): die Stufen, dazu der eigene Wert aus „Zähler einstellen“
+function mxen_satz_ziel_wahl() { $o = array(); foreach ( array( 3, 5, 10, 15, 20, 30, 50 ) as $n ) { $o[ $n ] = $n . ' Mal am Tag'; } $z = mxen_satz_ziel(); if ( ! isset( $o[ $z ] ) ) { $o[ $z ] = $z . ' Mal am Tag'; ksort( $o ); } return $o; }
+function mxen_satz_ziel_merken( $z ) { $z = (int) $z; if ( $z >= 1 && $z <= 99 ) { update_user_meta( get_current_user_id(), 'mxen_satz_ziel', $z ); } return mxen_satz_ziel(); }
 function mxen_satz_n() { $z = get_user_meta( get_current_user_id(), 'mxen_satz_z', true ); return is_array( $z ) && ( $z['d'] ?? '' ) === current_time( 'Y-m-d' ) ? (int) ( $z['n'] ?? 0 ) : 0; }
 function mxen_satz_plus() {
 	$n = min( mxen_satz_ziel(), mxen_satz_n() + 1 ); $u = get_current_user_id();

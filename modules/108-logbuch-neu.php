@@ -692,7 +692,8 @@ function mxln_satz( $uid ) {
 	if ( function_exists( 'mxbo_liste' ) ) { foreach ( array_reverse( array_values( (array) mxbo_liste( 'mxbo_gs' ) ) ) as $g ) { if ( ! is_array( $g ) ) { continue; } $dazu( $g['n'] ?? '' ); if ( 'pos' === ( $g['pol'] ?? '' ) ) { $dazu( $g['t'] ?? '' ); } } }
 	if ( function_exists( 'mxen_zeilen' ) ) { foreach ( (array) mxen_zeilen( 'tragsatz' ) as $z ) { $dazu( $z ); } }
 	$wahl = array(); foreach ( mxen_wsatz_tage_wahl() as $k => $l ) { $wahl[] = array( (int) $k, (string) $l ); }
-	return array( 't' => $w ? (string) $w['t'] : '', 'rest' => $w ? (int) $w['rest'] : 0, 'tg' => (int) mxen_wsatz_tage(), 'wahl' => $wahl, 'gs' => $gs );
+	$zw = array(); if ( function_exists( 'mxen_satz_ziel_wahl' ) ) { foreach ( mxen_satz_ziel_wahl() as $k => $l ) { $zw[] = array( (int) $k, (string) $l ); } } // wie oft am Tag (seit 1.524.0)
+	return array( 't' => $w ? (string) $w['t'] : '', 'rest' => $w ? (int) $w['rest'] : 0, 'tg' => (int) mxen_wsatz_tage(), 'wahl' => $wahl, 'gs' => $gs, 'zl' => function_exists( 'mxen_satz_ziel' ) ? (int) mxen_satz_ziel() : 0, 'zw' => $zw );
 }
 function mxln_heute( $uid, $tag = '' ) {
 	$tag = '' !== $tag ? $tag : mxln_tag(); $e = mxtb_eintraege(); $g = mxtg_daten( $uid ); $x = (array) ( $e[ $tag ] ?? array() ); $gt = (array) ( $g[ $tag ] ?? array() ); $q = mxln_frage( $tag ); $ant = null; $lb = array();
@@ -922,8 +923,10 @@ add_action( 'wp_ajax_mxln', function () {
 		update_user_meta( $uid, 'mxln_x', $x );
 	} elseif ( 'satz' === $o && function_exists( 'mxen_wsatz_setzen' ) && function_exists( 'mxen_wsatz_tage_merken' ) ) { // Mein tragender Satz: festlegen oder ändern, mit Dauer
 		$sa = mxln_len( trim( (string) preg_replace( '/\s+/u', ' ', sanitize_text_field( wp_unslash( $_POST['v'] ?? '' ) ) ) ), 300 ); if ( mb_strlen( $sa ) < 3 ) { wp_send_json_error( 'Bitte schreib deinen Satz auf.' ); }
+		if ( isset( $_POST['zl'] ) && function_exists( 'mxen_satz_ziel_merken' ) ) { mxen_satz_ziel_merken( (int) $_POST['zl'] ); }
 		$tg = mxen_wsatz_tage_merken( (int) ( $_POST['tg'] ?? 0 ) ); if ( ! mxen_wsatz_setzen( $sa, $tg ) ) { wp_send_json_error( 'Der Satz konnte nicht gespeichert werden.' ); }
 		if ( function_exists( 'mxen_zeilen' ) && function_exists( 'mxen_aktuell' ) && function_exists( 'mxen_add' ) && ! in_array( mb_strtolower( $sa ), array_map( 'mb_strtolower', (array) mxen_zeilen( 'tragsatz' ) ), true ) ) { $a = mxen_aktuell( 'tragsatz' ); mxen_add( 'tragsatz', ( $a ? rtrim( (string) $a['t'] ) . "\n" : '' ) . $sa, 'selbst', 'Logbuch' ); } // kommt auch in die Liste der tragenden Sätze
+	} elseif ( 'satzziel' === $o && function_exists( 'mxen_satz_ziel_merken' ) ) { $zl = (int) ( $_POST['zl'] ?? 0 ); if ( $zl < 1 || $zl > 99 ) { wp_send_json_error( 'Bitte wähle, wie oft am Tag.' ); } mxen_satz_ziel_merken( $zl ); // wie oft am Tag, auch bei laufendem Satz
 	} elseif ( 'satzweg' === $o && function_exists( 'mxen_wsatz' ) ) { delete_user_meta( $uid, 'mxen_wsatz' );
 	} else { wp_send_json_error(); }
 	if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
@@ -1339,7 +1342,9 @@ function mxln_js() {
   else{var l0=el("p","mxln-info","Sobald du in der Selbsterkenntnis bei einem Glaubenssatz einen neuen Satz notierst, kannst du ihn hier übernehmen.");l0.style.margin="0 0 8px";k.appendChild(l0)}
   k.appendChild(ta);
   var l2=el("p","mxln-info","Wie lange soll er bleiben?");l2.style.cssText="margin:12px 0 4px;font-weight:800";k.appendChild(l2);(s.wahl||[]).forEach(function(w){var o=el("option","",w[1]);o.value=w[0];if(+w[0]===+s.tg)o.selected=true;dl.appendChild(o)});dl.style.cssText="display:block;width:100%;margin:0 0 12px";k.appendChild(dl);
-  var ez=el("div","mxln-ez"),ok=btn("mxln-pr",s.t?"Satz ändern":"Satz festlegen");ok.onclick=function(){var t=ta.value.trim();if(!t){ta.focus();return}ok.disabled=true;post({o:"satz",v:t,tg:dl.value},function(err){ok.disabled=false;if(err){toast(err,1);return}ENT.satz=null;toast("✓ Gespeichert");zeichne()})};ez.appendChild(ok);
+  var zs=el("select","mxln-sel");if(s.zw&&s.zw.length){var l3=el("p","mxln-info","Wie oft am Tag möchtest du ihn sagen?");l3.style.cssText="margin:0 0 4px;font-weight:800";k.appendChild(l3);s.zw.forEach(function(w){var o=el("option","",w[1]);o.value=w[0];if(+w[0]===+s.zl)o.selected=true;zs.appendChild(o)});zs.style.cssText="display:block;width:100%;margin:0 0 12px";zs.setAttribute("data-satzziel","1");
+   zs.onchange=function(){var v=zs.value;zs.disabled=true;post({o:"satzziel",zl:v},function(err){zs.disabled=false;if(err){toast(err,1);zs.value=s.zl;return}s.zl=+v;toast("✓ "+v+" Mal am Tag")})};k.appendChild(zs)}
+  var ez=el("div","mxln-ez"),ok=btn("mxln-pr",s.t?"Satz ändern":"Satz festlegen");ok.onclick=function(){var t=ta.value.trim();if(!t){ta.focus();return}ok.disabled=true;post(s.zw&&s.zw.length?{o:"satz",v:t,tg:dl.value,zl:zs.value}:{o:"satz",v:t,tg:dl.value},function(err){ok.disabled=false;if(err){toast(err,1);return}ENT.satz=null;toast("✓ Gespeichert");zeichne()})};ez.appendChild(ok);
   if(s.t){var weg=btn("mxln-gh","Loslassen");weg.onclick=function(){weg.disabled=true;post({o:"satzweg"},function(err){weg.disabled=false;if(err){toast(err,1);return}ENT.satz=null;toast("Losgelassen");zeichne()})};ez.appendChild(weg)}
   k.appendChild(ez);wo.appendChild(k)};
  var zsListe=function(zs){var zl=el("div","mxln-zs");zs.forEach(function(x){var r=x.u?el("a","mxln-zi"):(x.id?btn("mxln-zi",""):el("div","mxln-zi")),m=el("span","");if(x.u)r.href=x.u;r.appendChild(el("time","",x.z||""));r.appendChild(el("i","",x.ic));m.appendChild(el("b","",x.t));m.appendChild(el("span","",x.s));r.appendChild(m);

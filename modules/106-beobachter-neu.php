@@ -289,7 +289,7 @@ function mxbn_jetzt( $uid ) {
 	}
 	usort( $e, function ( $p, $q ) { return $p['ts'] - $q['ts']; } );
 	$st = function_exists( 'mxbo_start_heute' ) ? mxbo_start_heute( $uid ) : null;
-	$start = is_array( $st ) && '' !== (string) ( $st['w'] ?? '' ) ? array( 'w' => (string) $st['w'], 'ob' => mxbn_ober( $st['w'], $map ), 'ts' => (int) ( $st['ts'] ?? 0 ), 'z' => wp_date( 'H:i', (int) ( $st['ts'] ?? 0 ) ) ) : null;
+	$start = is_array( $st ) && '' !== (string) ( $st['w'] ?? '' ) ? array( 'w' => (string) $st['w'], 'ob' => mxbn_ober( $st['w'], $map ), 'ts' => (int) ( $st['ts'] ?? 0 ), 'z' => wp_date( 'H:i', (int) ( $st['ts'] ?? 0 ) + $v ) ) : null; // + $v seit 1.524.0: auch die Uhrzeit des Start-Aspekts in der Zeit der Person
 	return array( 'start' => $start, 'e' => $e, 'rs' => $rs, 'tz' => $tz, 'ru' => mxbn_rs_ueb( $uid ), 'su' => mxbn_sl_ueb( $uid ), 'lu' => array( $lm, $lg ), 'now' => time(), 'plan' => mxbn_schick_heute( $uid ), 'ue' => mxbn_uebung( $uid )['s'], 'ws' => mxbn_ws_daten( $uid ),
 		'kz' => array( 'gs' => count( (array) ( get_user_meta( $uid, 'mxbo_gs', true ) ?: array() ) ), 'ra' => count( $erk ), 'rg' => count( $std ) ) ); // Zahlen für die vier Kacheln der Selbsterkenntnis
 }

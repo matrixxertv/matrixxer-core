@@ -35,4 +35,9 @@ $GLOBALS['MXT_WANDEL'] = false; $GLOBALS['MXT_TAG'] = '2026-12-04'; pruef( '' ==
 $GLOBALS['MXT_WANDEL'] = true; pruef( '' !== mxen_satz_heute(), 'mit Wandel: nach Ablauf wechselt der Satz wieder täglich' );
 mxen_wsatz_setzen( 'Ich bin genug.', 1 ); pruef( 1 === mxen_wsatz()['rest'], '1 Tag: Rest 1' ); $GLOBALS['MXT_TAG'] = '2026-12-05'; pruef( null === mxen_wsatz( true ), '1 Tag: am nächsten Tag vorbei' );
 mxen_wsatz_setzen( 'Ich bin genug.' ); pruef( mxen_wsatz_woche(), '7 Tage: heißt Satz der Woche' );
+// Seit 1.524.0: wie oft am Tag, als Auswahl
+$zu = get_current_user_id(); unset( $GLOBALS['MXT_META'][ $zu ]['mxen_satz_ziel'] );
+pruef( array( 3, 5, 10, 15, 20, 30, 50 ) === array_keys( mxen_satz_ziel_wahl() ) && '10 Mal am Tag' === mxen_satz_ziel_wahl()[10] && 10 === mxen_satz_ziel(), 'Wie oft am Tag: sieben Stufen, 10 ist Standard' );
+pruef( 20 === mxen_satz_ziel_merken( 20 ) && 20 === mxen_satz_ziel() && 20 === mxen_satz_ziel_merken( 0 ) && 20 === mxen_satz_ziel_merken( 500 ), 'Wie oft am Tag: merken, unsinnige Werte ändern nichts' );
+mxen_satz_ziel_merken( 12 ); pruef( array( 3, 5, 10, 12, 15, 20, 30, 50 ) === array_keys( mxen_satz_ziel_wahl() ), 'ein eigener Wert aus „Zähler einstellen“ bleibt in der Auswahl erhalten' );
 echo $bad ? "$bad FEHLER\n" : "ALLES OK (Satz der Woche, $ok Prüfungen)\n";

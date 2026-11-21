@@ -579,6 +579,7 @@ add_action( 'admin_post_mxse_satz', function () {
 	if ( function_exists( 'mxen_wsatz_setzen' ) && function_exists( 'mxen_wsatz_tage_merken' ) ) {
 		if ( ! empty( $_POST['aus'] ) ) { delete_user_meta( $uid, 'mxen_wsatz' ); }
 		else {
+			if ( isset( $_POST['oft'] ) && function_exists( 'mxen_satz_ziel_merken' ) ) { mxen_satz_ziel_merken( (int) $_POST['oft'] ); } // gilt auch für den laufenden Satz
 			$tg = mxen_wsatz_tage_merken( (int) ( $_POST['tage'] ?? 0 ) ); $sz = mb_substr( trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( wp_unslash( (string) ( $_POST['satz'] ?? '' ) ) ) ) ), 0, 300 );
 			if ( '' !== $sz ) { // der Satz läuft ab heute für die gewählte Dauer und kommt in die eigene Liste der tragenden Sätze
 				mxen_wsatz_setzen( $sz, $tg );
@@ -592,11 +593,13 @@ function mxse_satz( $uid ) {
 	if ( ! function_exists( 'mxen_wsatz_setzen' ) || ! function_exists( 'mxen_wsatz' ) || ! function_exists( 'mxen_wsatz_tage' ) || ! function_exists( 'mxen_wsatz_tage_wahl' ) ) { return null; }
 	$w = mxen_wsatz( true ); $tg = mxen_wsatz_tage(); $op = '';
 	foreach ( mxen_wsatz_tage_wahl() as $k => $l ) { $op .= '<option value="' . (int) $k . '"' . ( (int) $k === $tg ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; }
+	$oz = ''; if ( function_exists( 'mxen_satz_ziel_wahl' ) ) { $zz = (int) mxen_satz_ziel(); foreach ( mxen_satz_ziel_wahl() as $k => $l ) { $oz .= '<option value="' . (int) $k . '"' . ( (int) $k === $zz ? ' selected' : '' ) . '>' . esc_html( $l ) . '</option>'; } } // wie oft am Tag (seit 1.524.0)
 	$kopf = $w ? 'Aktiv · noch ' . (int) $w['rest'] . ( 1 === (int) $w['rest'] ? ' Tag' : ' Tage' ) : 'Gerade kein Satz aktiv';
-	$h = '<p class="mxk-small" style="margin:0 0 10px">Ein Satz, der dich trägt. Er steht in Mein Tag und im Check-in, du sprichst ihn ' . ( function_exists( 'mxen_satz_ziel' ) ? (int) mxen_satz_ziel() : 10 ) . '× am Tag (das Ziel änderst du in der Kachel „Zähler“). Du übernimmst ihn aus deinen Glaubenssätzen (Selbsterkenntnis) oder schreibst ihn hier.</p>'
+	$h = '<p class="mxk-small" style="margin:0 0 10px">Ein Satz, der dich trägt. Er steht in Mein Tag und im Check-in, du sprichst ihn ' . ( function_exists( 'mxen_satz_ziel' ) ? (int) mxen_satz_ziel() : 10 ) . '× am Tag. Du übernimmst ihn aus deinen Glaubenssätzen (Selbsterkenntnis) oder schreibst ihn hier.</p>'
 		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxse_satz">' . wp_nonce_field( 'mxse_satz', '_wpnonce', true, false )
 		. '<label class="mxse-fl"><span>Mein Satz</span><input type="text" name="satz" maxlength="300" value="' . esc_attr( $w ? (string) $w['t'] : '' ) . '" placeholder="Zum Beispiel: Ich darf vertrauen."></label>'
 		. '<label class="mxse-fl"><span>Wie lange soll er bleiben?</span><select name="tage">' . $op . '</select></label>'
+		. ( '' !== $oz ? '<label class="mxse-fl"><span>Wie oft am Tag möchtest du ihn sagen?</span><select name="oft">' . $oz . '</select></label>' : '' )
 		. '<p class="mxk-small" style="margin:0 0 10px">Beim Speichern läuft der Satz ab heute für die gewählte Dauer. Danach wählst du einen neuen.</p>'
 		. '<div class="mxse-sb"><button class="mxk-btn">Speichern</button>' . ( $w ? '<button class="mxk-btn mxk-btn2" name="aus" value="1" formnovalidate>Satz beenden</button>' : '' ) . '</div></form>';
 	return array( $kopf, $h );
