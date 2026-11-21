@@ -16,12 +16,12 @@ const PORT = 8797, B = 'http://127.0.0.1:' + PORT, SH = process.env.SHOTS || '';
 			if ( 'desktop' === name ) {
 				ok( name + ': Knopf steht im Kreis-Menü direkt vor „Mein Tag“ und der schwebende Knopf ist weg', await t( '(function(){var a=document.querySelector(".mxa-mini .k-schnell");return !!a&&a.nextElementSibling.classList.contains("k-todo")&&getComputedStyle(document.querySelector(".mxqe-fab")).display==="none"})()' ) );
 			} else {
-				ok( name + ': schwebender Knopf unten rechts, 60 Pixel groß', await t( '(function(){var r=document.querySelector(".mxqe-fab").getBoundingClientRect();return Math.round(r.width)===60&&r.right>window.innerWidth-30&&r.bottom>window.innerHeight-40})()' ) );
+				ok( name + ': schwebender Knopf unten rechts mit „Jetzt eintragen, später vervollständigen“, ragt nicht über den Rand', await t( '(function(){var f=document.querySelector(".mxqe-fab"),r=f.getBoundingClientRect();return /Jetzt eintragen, später vervollständigen/.test(f.innerText)&&r.left>=0&&r.right>window.innerWidth-30&&r.bottom>window.innerHeight-40&&Math.round(r.height)===56})()' ) );
 			}
 			// Karte: 16 gleich große Kacheln in 4×4
 			await p.click( knopf ); await p.waitForSelector( '.mxqe-g4' ); await p.waitForTimeout( 350 ); // die Karte fährt kurz herein
 			const g = await t( '(function(){var k=[].slice.call(document.querySelectorAll(".mxqe-k")),h=k.map(function(x){return Math.round(x.getBoundingClientRect().height)}),ww=k.map(function(x){return Math.round(x.getBoundingClientRect().width)}),tops={};k.forEach(function(x){tops[Math.round(x.getBoundingClientRect().top)]=1});var sh=document.querySelector(".mxqe-sh").getBoundingClientRect();return {n:k.length,gleich:Math.max.apply(null,h)-Math.min.apply(null,h)<=1&&Math.max.apply(null,ww)-Math.min.apply(null,ww)<=1,reihen:Object.keys(tops).length,ueber:k.some(function(x){return x.scrollWidth>x.clientWidth+1}),passt:sh.bottom<=window.innerHeight+1&&sh.top>=0}})()' );
-			ok( name + ': 16 Kacheln, alle gleich groß, vier Reihen', 16 === g.n && g.gleich && 4 === g.reihen ); ok( name + ': kein Kachel-Text ragt über und die Karte passt auf den Bildschirm', ! g.ueber && g.passt ); await foto( '1-kacheln' );
+			ok( name + ': 16 Kacheln, alle gleich groß, vier Reihen', 16 === g.n && g.gleich && 4 === g.reihen ); ok( name + ': oben steht die Erklärung „Du hast gerade keine Zeit?“', /Du hast gerade keine Zeit\?/.test( await p.textContent( '.mxqe-ek' ) ) && /in Ruhe durch/.test( await p.textContent( '.mxqe-ek' ) ) ); ok( name + ': kein Kachel-Text ragt über und die Karte passt auf den Bildschirm', ! g.ueber && g.passt ); await foto( '1-kacheln' );
 			// Eingabe: Textfeld hat sofort den Fokus, ohne Text kommt ein Hinweis
 			await p.click( '.mxqe-k[data-a="trig"]' ); await p.waitForSelector( '.mxqe-ta' ); ok( name + ': Textfeld hat sofort den Fokus', await t( 'document.activeElement===document.querySelector(".mxqe-ta")' ) );
 			await p.click( '.mxqe-fu .mxqe-pr' ); ok( name + ': ohne Text wird nicht gespeichert', /schreib/.test( await p.textContent( '.mxqe-je' ) ) );
@@ -67,7 +67,7 @@ const PORT = 8797, B = 'http://127.0.0.1:' + PORT, SH = process.env.SHOTS || '';
 			await p.click( '.mxln-ubg [data-mxqe-k="er"]' ); await p.waitForSelector( '.mxqe-fi' ); ok( name + ': Karte Meine Erfolge zeigt den Erfolg', /Ruhig geblieben/.test( await p.textContent( '.mxqe-fi + .mxqe-b' ) ) ); await p.keyboard.press( 'Escape' ); await zuWarten();
 			// Übersicht ohne Kreis-Menü: fester Knopf unten rechts, am Desktop mit Beschriftung
 			await p.goto( B + '/?seite=start' ); await p.waitForSelector( '.mxqe-fab' );
-			ok( name + ': auf der Übersicht steht der Knopf fest unten rechts' + ( 'desktop' === name ? ' mit Beschriftung' : '' ), await t( '(function(){var f=document.querySelector(".mxqe-fab"),r=f.getBoundingClientRect();return getComputedStyle(f).position==="fixed"&&r.right>window.innerWidth-40&&r.bottom>window.innerHeight-50&&' + ( 'desktop' === name ? '/Schnelleintrag/.test(f.innerText)&&r.width>120' : 'r.width<70' ) + '})()' ) ); await foto( '10-uebersicht' );
+			ok( name + ': auf der Übersicht steht der Knopf fest unten rechts' + ( 'desktop' === name ? ' mit Beschriftung' : '' ), await t( '(function(){var f=document.querySelector(".mxqe-fab"),r=f.getBoundingClientRect();return getComputedStyle(f).position==="fixed"&&r.right>window.innerWidth-40&&r.bottom>window.innerHeight-50&&' + ( 'desktop' === name ? '/Schnelleintrag/.test(f.innerText)&&r.width>120' : 'r.width>120&&r.left>=0' ) + '})()' ) ); await foto( '10-uebersicht' );
 			await p.close();
 		}
 	} catch ( e ) { console.log( 'FEHLER: ' + e.message.split( '\n' )[0] ); fehler++; }
