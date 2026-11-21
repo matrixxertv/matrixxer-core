@@ -81,9 +81,15 @@ function mxln_gf_def() {
 		array( '😌', 'Ruhig und geborgen', array( 'Ruhig', 'Gelassen', 'Friedlich', 'Entspannt', 'Ausgeglichen', 'Zentriert', 'Geborgen', 'Im Vertrauen' ) ),
 		array( '💪', 'Klar und kraftvoll', array( 'Klar im Kopf', 'Konzentriert', 'Motiviert', 'Energiegeladen', 'Mutig', 'Selbstbewusst', 'Entschlossen', 'Neugierig', 'Kreativ', 'Inspiriert', 'Hoffnungsvoll' ) ),
 		array( '💞', 'Verbunden und weich', array( 'Voller Liebe', 'Verbunden', 'Offen', 'Mitfühlend', 'Gerührt', 'Sentimental', 'Nostalgisch', 'Sehnsüchtig' ) ),
-		array( '😟', 'Unruhig und angespannt', array( 'Nervös', 'Ängstlich', 'Unruhig', 'Angespannt', 'Besorgt', 'Unsicher', 'Gestresst', 'Aufgewühlt', 'Misstrauisch und paranoid' ) ),
-		array( '😔', 'Traurig und verletzlich', array( 'Schnell traurig', 'Nah am Wasser gebaut', 'Niedergeschlagen', 'Verletzlich', 'Dünnhäutig', 'Sehr empfindlich', 'Zurückgezogen', 'Erschöpft' ) ),
-		array( '😠', 'Gereizt und wütend', array( 'Gereizt', 'Schnell wütend', 'Aggressiv' ) ),
+		array( '😟', 'Unruhig und angespannt', array( 'Nervös', 'Ängstlich', 'Unruhig', 'Angespannt', 'Besorgt', 'Unsicher', 'Gestresst', 'Aufgewühlt', 'Reizüberflutet', 'Getrieben', 'Panisch', 'Misstrauisch und paranoid' ) ),
+		array( '😔', 'Traurig und verletzlich', array( 'Traurig', 'Schnell traurig', 'Nah am Wasser gebaut', 'Verletzlich', 'Dünnhäutig', 'Sehr empfindlich', 'Sensibel', 'Hilflos', 'Nachdenklich', 'Zurückgezogen' ) ),
+		// Seit 1.518.0 (Entscheidung 21.11.2026): vier neue Gruppen. „Niedergeschlagen“ und „Erschöpft“ sind aus „Traurig und verletzlich“ hierher gewandert.
+		// Alle Wörter der Standardliste (modules/75-tagebuch-privat.php) haben jetzt eine Gruppe; in „Sonstige“ stehen nur noch eigene Wörter.
+		array( '🌧️', 'Gedrückt und schwer', array( 'Gedrückte Stimmung', 'Bedrückt', 'Niedergeschlagen', 'Hoffnungslos', 'Resigniert', 'Leer', 'Einsam', 'Isoliert', 'Melancholisch' ) ),
+		array( '🥱', 'Müde und antriebslos', array( 'Müde', 'Erschöpft', 'Lethargisch', 'Antriebslos', 'Lustlos', 'Kraftlos', 'Überfordert', 'Gleichgültig', 'Abgestumpft', 'Taub', 'Abwesend', 'Wie neben mir' ) ),
+		array( '😒', 'Unzufrieden und frustriert', array( 'Unzufrieden', 'Frustriert', 'Enttäuscht', 'Genervt', 'Ungeduldig', 'Gelangweilt', 'Neidisch', 'Eifersüchtig', 'Verbittert' ) ),
+		array( '😠', 'Gereizt und wütend', array( 'Gereizt', 'Schnell wütend', 'Aggressiv', 'Trotzig' ) ),
+		array( '😳', 'Schuld und Scham', array( 'Schuldig', 'Beschämt', 'Verlegen', 'Reumütig' ) ),
 		array( '🫥', 'Sonstige', array() ),
 	);
 }
@@ -275,7 +281,7 @@ function mxln_bt_def() {
 			$e = array( 'k' => $k, 't' => $typ, 'l' => (string) $f[1], 'o' => $opt, 's' => in_array( $k, mxln_bt_slotfelder(), true ) ? 1 : 0 );
 			if ( 'chips' === $typ && function_exists( 'mxtb_gruppiere' ) && function_exists( 'mxtb_gk' ) && isset( mxtb_gruppen_def()[ mxtb_gk( $k ) ] ) && $opt ) { $gg = mxtb_gruppiere( $k, $opt ); if ( count( $gg ) > 1 ) { $e['g'] = $gg; } }
 			if ( 'zy_hg' === $k && 'chips' === $typ && $opt ) { // Wörter der alten Zyklus-Liste, die in der Gefühle-Liste fehlen, kommen in die passende Gruppe statt in „Sonstige“
-				$ex = array( 'Gedrückte Stimmung' => 5, 'Antriebslos' => 5, 'Lethargisch' => 5, 'Resignierend' => 5, 'Sensibel' => 5, 'Überfordert' => 4, 'Optimistisch' => 0 ); $gd = mxln_gf_def(); $gl = array(); foreach ( $gd as $gi => $gx ) { $gl[ $gi ] = array_values( $gx[2] ); }
+				$gd = mxln_gf_def(); $gl = array(); $gt = array(); foreach ( $gd as $gi => $gx ) { $gl[ $gi ] = array_values( $gx[2] ); $gt[ $gx[1] ] = $gi; } $ex = array( 'Resignierend' => $gt['Gedrückt und schwer'] ?? 0, 'Optimistisch' => $gt['Froh und leicht'] ?? 0 ); // seit 1.518.0 nach Titel der Gruppe, die übrigen alten Wörter stehen jetzt in der Gefühle-Liste selbst
 				foreach ( $ex as $w => $gi ) { if ( in_array( $w, $opt, true ) ) { $gl[ $gi ][] = $w; } } $gg = array(); foreach ( $gd as $gi => $gx ) { $it = array_values( array_filter( $gl[ $gi ], function ( $w ) use ( $opt ) { return in_array( $w, $opt, true ); } ) ); if ( $gi === count( $gd ) - 1 ) { $it = array_values( array_diff( $opt, array_merge( ...array_values( array_slice( $gl, 0, -1 ) ) ) ) ); } if ( $it ) { $gg[] = array( $gx[0], $gx[1], $it ); } } $e['g'] = $gg; }
 			$fl[] = $e;
 		}
@@ -334,6 +340,12 @@ function mxln_zy_gf_aspekt() {
 		'Nervös' => $A, 'Ängstlich' => $A, 'Unruhig' => $A, 'Angespannt' => $K, 'Besorgt' => $A, 'Unsicher' => $Sc, 'Gestresst' => $K, 'Aufgewühlt' => $A, 'Misstrauisch und paranoid' => $K,
 		'Schnell traurig' => $P, 'Nah am Wasser gebaut' => $Ki, 'Niedergeschlagen' => $P, 'Verletzlich' => $Ki, 'Dünnhäutig' => $Ki, 'Sehr empfindlich' => $Ki, 'Zurückgezogen' => $Sc, 'Erschöpft' => $M,
 		'Gereizt' => $W, 'Schnell wütend' => $W, 'Aggressiv' => $W,
+		// seit 1.518.0: die neuen Gruppen und alle übrigen Wörter der Standardliste
+		'Reizüberflutet' => $A, 'Getrieben' => $K, 'Panisch' => $A, 'Traurig' => $P, 'Hilflos' => $Ki, 'Nachdenklich' => $P, 'Trotzig' => $Ki,
+		'Bedrückt' => $P, 'Hoffnungslos' => $P, 'Resigniert' => $P, 'Leer' => $P, 'Einsam' => $P, 'Isoliert' => $Sc, 'Melancholisch' => $P,
+		'Müde' => $M, 'Lustlos' => $M, 'Kraftlos' => $M, 'Gleichgültig' => $M, 'Abgestumpft' => $M, 'Taub' => $M, 'Abwesend' => $M, 'Wie neben mir' => $M,
+		'Unzufrieden' => $P, 'Frustriert' => $W, 'Enttäuscht' => $P, 'Genervt' => $W, 'Ungeduldig' => $K, 'Gelangweilt' => $M, 'Neidisch' => $Ki, 'Eifersüchtig' => $Pa, 'Verbittert' => $P,
+		'Schuldig' => $P, 'Beschämt' => $Sc, 'Verlegen' => $Sc, 'Reumütig' => $P,
 		'Lethargisch' => $M, 'Gedrückte Stimmung' => $P, 'Antriebslos' => $M, 'Überfordert' => $K, 'Sensibel' => $Ki, 'Optimistisch' => $O, 'Resignierend' => $P,
 	);
 }
