@@ -20,7 +20,7 @@ $fehler = array(); $zahl = 0; function pruefe( $ok, $t ) { global $fehler, $zahl
 $ober = array( 'Der Wütende', 'Der Ängstliche', 'Der Optimist', 'Der Pessimist', 'Der Tollpatsch', 'Der Verliebte', 'Der Streber', 'Der Clown', 'Der Schüchterne', 'Der Lügner', 'Der Helfer', 'Der Kontrollierende', 'Der Müde', 'Das Kind', 'Die Chef-Rolle', 'Die Partner-Rolle' );
 $def = mxgf_def(); $alle = mxgf_alle_woerter();
 pruefe( 17 === count( $def ), '17 Kategorien, gefunden: ' . count( $def ) );
-pruefe( 233 === count( $alle ) && count( $alle ) === count( array_unique( $alle ) ), 'Wörter: 233 und keins doppelt, gefunden ' . count( $alle ) );
+pruefe( 239 === count( $alle ) && count( $alle ) === count( array_unique( $alle ) ), 'Wörter: 239 und keins doppelt, gefunden ' . count( $alle ) );
 pruefe( 105 === count( $alle ) - count( mxgf_neu_1527() ), 'Davon 105 schon vorhanden' );
 $zu = mxgf_zuordnung();
 foreach ( $alle as $w ) { if ( ! array_key_exists( $w, $zu ) ) { pruefe( false, 'Ohne Zuordnung: ' . $w ); } elseif ( '' !== $zu[ $w ] && ! in_array( $zu[ $w ], $ober, true ) ) { pruefe( false, 'Unbekannter Oberaspekt bei ' . $w . ': ' . $zu[ $w ] ); } }
@@ -29,7 +29,7 @@ pruefe( 'Der Wütende' === $zu['Wütend'] && 'Der Lügner' === $zu['Ertappt'] &&
 pruefe( 'Der Pessimist' === mxln_zy_gf_aspekt()['Resignierend'] && 'Der Wütende' === mxln_zy_hg_aspekt( 'Wütend' ) && '' === mxln_zy_hg_aspekt( 'Eins mit allem' ), 'Logbuch liest die zentrale Zuordnung' );
 // Logbuch-Gruppen
 $gr = mxln_gf_gruppen( $alle ); pruefe( 17 === count( $gr ) && 'Froh und leicht' === $gr[0][1], 'Logbuch-Gruppen: ' . count( $gr ) );
-$sum = 0; foreach ( $gr as $g ) { $sum += count( $g[2] ); } pruefe( 233 === $sum, 'Logbuch-Gruppen enthalten alle Wörter' );
+$sum = 0; foreach ( $gr as $g ) { $sum += count( $g[2] ); } pruefe( 239 === $sum, 'Logbuch-Gruppen enthalten alle Wörter' );
 // Traum
 $k = mxgf_traum_liste( array( 'ruhe' => 'Ruhe', 'angst' => 'Angst' ) );
 pruefe( 'Ruhe' === $k['ruhe'] && 'Wütend' === $k['wuetend'] && 'Gesehen und verstanden' === $k['gesehen_und_verstanden'] && count( $k ) > 200, 'Traum-Schlüssel' );

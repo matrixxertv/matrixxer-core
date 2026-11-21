@@ -59,6 +59,8 @@ function mxgf_zuordnung() {
 }
 // Wörter, die seit 1.527.0 neu sind (für Listen, die Mitglieder schon gespeichert haben)
 function mxgf_neu_1527() { $o = array(); foreach ( mxgf_roh() as $k ) { foreach ( $k['w'] as $w => $x ) { if ( $x['neu'] ) { $o[] = $w; } } } return $o; }
+// Sechs Wörter, die nach der ersten Auslieferung von 1.527.0 dazukamen (für Listen, die die erste Übernahme schon hinter sich haben)
+function mxgf_neu_1527b() { return array( 'Selbstmitleidig', 'Zu kurz gekommen', 'Unsichtbar', 'Verraten', 'Fremdbestimmt', 'Nicht gut genug' ); }
 // Kategorie eines Wortes
 function mxgf_kategorie( $wort ) { foreach ( mxgf_def() as $k ) { if ( in_array( $wort, $k[2], true ) ) { return $k[1]; } } return ''; }
 // Stand der Admin-Ergänzungen: steigt mit jedem neuen Wort, damit gespeicherte Listen es einmal übernehmen
