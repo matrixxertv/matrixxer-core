@@ -510,7 +510,7 @@ function mxp_mini( $aktiv ) {
 	return $o . '</nav>' . ( '' === $aktiv ? '' : mxp_bud_balken() );
 }
 
-// Die Portale: fünf individuelle Tore (Wandel, Klartraum, AI Mind, Astralreisen, Dissoziation) und sechs Nebenpunkte (Deep Dive, Matrix & Realität, Ego & Aspekte, Ruhepol, Traumdeutung, Meine Analyse)
+// Die Portale (seit 1.529.0): acht individuelle Tore (Wandel, Deep Dive, Ego & Aspekte, Matrix & Realität, AI Mind, Klartraum, Astralreisen, Dissoziation) und drei Kacheln (Meine Analyse, Traumdeutung, Ruhepol)
 // Steht in der BaseCamp-Übersicht (anstelle von „Heute noch offen“) und groß auf der Startseite des Mentor Portals
 function mxp_tor_svg( $k ) {
 	$a = '<svg viewBox="0 0 100 130" aria-hidden="true" focusable="false">';
@@ -551,6 +551,37 @@ function mxp_tor_svg( $k ) {
 			. '<path d="M50 116C42 106 58 98 50 88" fill="none" stroke="#e9defd" stroke-width="1.2" stroke-dasharray="2 3" stroke-linecap="round"/>'
 			. '<g fill="#fff"><path d="M50 0l1.2 3.6 3.6 1.2-3.6 1.2L50 9.6l-1.2-3.6-3.6-1.2 3.6-1.2z"/><circle cx="14" cy="30" r="1.3"/><circle cx="86" cy="26" r="1.1"/><circle cx="91" cy="62" r="1.2"/><circle cx="9" cy="72" r="1"/></g></svg>';
 	}
+	if ( 'durchlauf' === $k ) { // Brunnentor: ein Bogen voll Wasser, das Licht wartet in der Tiefe
+		return $a . '<defs><linearGradient id="mxptv1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f8f9c"/><stop offset=".55" stop-color="#0c3a5c"/><stop offset="1" stop-color="#040a1e"/></linearGradient><radialGradient id="mxptv2"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#7ff0e4" stop-opacity=".85"/><stop offset="1" stop-color="#7ff0e4" stop-opacity="0"/></radialGradient></defs>'
+			. '<ellipse cx="50" cy="123" rx="30" ry="4.5" fill="#4fd6cf" opacity=".45"/>'
+			. '<path d="M18 116V50a32 32 0 0 1 64 0v66z" fill="url(#mxptv1)" stroke="#9ff3ea" stroke-width="2" stroke-linejoin="round"/>'
+			. '<path d="M25 116V51a25 25 0 0 1 50 0v65" fill="none" stroke="#9ff3ea" stroke-opacity=".5"/>'
+			. '<path d="M25 44c4-3 8 3 12.5 0s8-3 12.5 0 8 3 12.5 0 8-3 12.5 0" fill="none" stroke="#dffdfa" stroke-width="1.3" stroke-linecap="round"/>'
+			. '<g fill="none" stroke="#9ff3ea"><ellipse cx="50" cy="60" rx="20" ry="5" opacity=".8"/><ellipse cx="50" cy="73" rx="15" ry="4" opacity=".6"/><ellipse cx="50" cy="85" rx="10" ry="3" opacity=".45"/></g>'
+			. '<circle class="li" cx="50" cy="99" r="14" fill="url(#mxptv2)"/><circle cx="50" cy="99" r="3" fill="#fff"/>'
+			. '<path d="M50 22v29M44 45l6 7 6-7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+			. '<g fill="#fff" opacity=".7"><circle cx="36" cy="67" r="1.4"/><circle cx="65" cy="79" r="1.2"/><circle cx="39" cy="91" r="1"/></g></svg>';
+	}
+	if ( 'matrix' === $k ) { // Rastertor: das Raster der Matrix läuft auf eine Tür aus Licht zu, daneben schon die nächste Realität
+		return $a . '<defs><linearGradient id="mxptm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f4433"/><stop offset="1" stop-color="#03110d"/></linearGradient><radialGradient id="mxptm2"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#8ff0b8" stop-opacity=".8"/><stop offset="1" stop-color="#8ff0b8" stop-opacity="0"/></radialGradient></defs>'
+			. '<ellipse cx="50" cy="123" rx="30" ry="4.5" fill="#6fe0a0" opacity=".45"/>'
+			. '<rect x="18" y="10" width="64" height="106" rx="6" fill="url(#mxptm1)" stroke="#a6f5c8" stroke-width="2"/>'
+			. '<g fill="#a6f5c8" opacity=".8"><rect x="26" y="16" width="1.6" height="9" rx=".8"/><rect x="33" y="20" width="1.6" height="14" rx=".8"/><rect x="72" y="16" width="1.6" height="12" rx=".8"/><rect x="66" y="22" width="1.6" height="7" rx=".8"/><rect x="26" y="32" width="1.6" height="6" rx=".8"/><rect x="72" y="36" width="1.6" height="8" rx=".8"/></g>'
+			. '<g fill="none" stroke="#6fe0a0" stroke-width=".9" opacity=".8"><path d="M18 116L50 62L82 116M34 116L50 62L66 116M50 62V116"/><path d="M22.7 108h54.6M28.7 98h42.6M34.6 88h30.8M40 79h20M45 70.5h10"/></g>'
+			. '<circle class="li" cx="50" cy="52" r="22" fill="url(#mxptm2)"/>'
+			. '<rect x="47" y="30" width="18" height="28" rx="2" fill="none" stroke="#fff" stroke-dasharray="2 2.5" opacity=".85"/>'
+			. '<rect x="39" y="34" width="18" height="28" rx="2" fill="#eafff3" fill-opacity=".92" stroke="#fff"/></svg>';
+	}
+	if ( 'ego' === $k ) { // Radtor: das Rad der Aspekte, in der Mitte der Beobachter
+		return $a . '<defs><radialGradient id="mxpte1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#ffc89a" stop-opacity=".85"/><stop offset="1" stop-color="#ffc89a" stop-opacity="0"/></radialGradient><radialGradient id="mxpte2"><stop offset="0" stop-color="#6a3216"/><stop offset="1" stop-color="#170905"/></radialGradient></defs>'
+			. '<ellipse cx="50" cy="123" rx="30" ry="4.5" fill="#ffb37a" opacity=".45"/>'
+			. '<path d="M39 117l5-16h12l5 16z" fill="#c2703a" opacity=".75"/>'
+			. '<circle cx="50" cy="60" r="42" fill="url(#mxpte2)" stroke="#ffc89a" stroke-width="2"/><circle cx="50" cy="60" r="30" fill="none" stroke="#ffc89a" stroke-opacity=".55"/>'
+			. '<path d="M50 18v26M50 76v26M8 60h26M66 60h26M61.3 48.7l18.4-18.4M38.7 48.7L20.3 30.3M61.3 71.3l18.4 18.4M38.7 71.3L20.3 89.7" fill="none" stroke="#ffc89a" stroke-width=".9" opacity=".7"/>'
+			. '<g stroke="#fff" stroke-width=".8"><circle cx="50" cy="30" r="3.4" fill="#f6d77a"/><circle cx="71.2" cy="38.8" r="3.4" fill="#ffb37a"/><circle cx="80" cy="60" r="3.4" fill="#7fe9dc"/><circle cx="71.2" cy="81.2" r="3.4" fill="#b9b7ff"/><circle cx="50" cy="90" r="3.4" fill="#f6d77a"/><circle cx="28.8" cy="81.2" r="3.4" fill="#ffb37a"/><circle cx="20" cy="60" r="3.4" fill="#7fe9dc"/><circle cx="28.8" cy="38.8" r="3.4" fill="#b9b7ff"/></g>'
+			. '<circle class="li" cx="50" cy="60" r="18" fill="url(#mxpte1)"/>'
+			. '<g fill="#fff"><circle cx="50" cy="54" r="5"/><path d="M41 72c0-8 4-11 9-11s9 3 9 11z"/></g></svg>';
+	}
 	// Spiegeltor: zwei versetzte Bögen, die Gestalt tritt aus sich heraus
 	return $a . '<defs><linearGradient id="mxptd1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0e4"/><stop offset="1" stop-color="#b0447d"/></linearGradient><radialGradient id="mxptd2"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffd0e4" stop-opacity=".6"/><stop offset="1" stop-color="#f29ac0" stop-opacity="0"/></radialGradient></defs>'
 		. '<ellipse cx="50" cy="123" rx="34" ry="4.5" fill="#f29ac0" opacity=".45"/>'
@@ -565,23 +596,23 @@ function mxp_tore_css() {
 	return '<style>'
 	. '.mxpt{position:relative;box-sizing:border-box;padding:12px 14px 14px;border-radius:18px;background:radial-gradient(ellipse at 50% 88%,#2b1557 0%,#130a30 55%,#080518 100%);border:1px solid rgba(255,255,255,.16);color:#fff;overflow:hidden;text-align:left}.mxpt *{box-sizing:border-box}.mxt-r>.mxpt{order:2;flex:0 0 auto}'
 	. '.mxpt-k{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 4px}.mxpt .mxpt-k a{color:#fff!important;text-decoration:none!important;font-weight:800;font-size:1.05rem;line-height:1.3}.mxpt-k span{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#f3d27a;font-weight:700;white-space:nowrap}'
-	. '.mxpt-r{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end}'
+	. '.mxpt{container-type:inline-size}.mxpt-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;align-items:start}@container (min-width:640px){.mxpt-r{grid-template-columns:repeat(8,minmax(0,1fr))}}'
 	. '.mxpt .mxpt-p{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:2px 0;text-align:center;color:#fff!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}'
 	. '.mxpt-p>svg{display:block;width:100%;max-width:104px;height:auto;transition:transform .25s ease;overflow:visible}.mxpt a.mxpt-p:hover>svg,.mxpt a.mxpt-p:focus-visible>svg{transform:translateY(-3px) scale(1.05)}'
 	. '.mxpt-p b{font-size:.86rem;line-height:1.15;color:#fff;font-weight:800}.mxpt-p small{font-size:.72rem;line-height:1.15;color:rgba(255,255,255,.82);min-height:1.15em}'
 	. '.mxpt-l{position:absolute;top:0;right:6%;width:22px;height:22px;border-radius:50%;background:#120c2e;border:1px solid rgba(243,210,122,.85);display:grid;place-items:center}.mxpt-l svg{width:12px;height:12px;display:block}'
-	. '.mxpt-p .li{animation:mxptli 4.5s ease-in-out infinite}.mxpt-p:nth-child(2) .li{animation-delay:-.9s}.mxpt-p:nth-child(3) .li{animation-delay:-1.8s}.mxpt-p:nth-child(4) .li{animation-delay:-2.7s}.mxpt-p:nth-child(5) .li{animation-delay:-3.6s}@keyframes mxptli{50%{opacity:.6}}'
+	. '.mxpt-p .li{animation:mxptli 4.5s ease-in-out infinite}.mxpt-p:nth-child(2) .li{animation-delay:-.9s}.mxpt-p:nth-child(3) .li{animation-delay:-1.8s}.mxpt-p:nth-child(4) .li{animation-delay:-2.7s}.mxpt-p:nth-child(5) .li{animation-delay:-3.6s}.mxpt-p:nth-child(6) .li{animation-delay:-.5s}.mxpt-p:nth-child(7) .li{animation-delay:-1.4s}.mxpt-p:nth-child(8) .li{animation-delay:-2.3s}@keyframes mxptli{50%{opacity:.6}}'
 	. '.mxpt-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}'
 	. '.mxpt .mxpt-n>a.rp,.mxa.mxn.mxn-t .mxpt .mxpt-n>a.rp,.mxa.mxn .mxpt .mxpt-n>a.rp{background:linear-gradient(160deg,#17684a,#0b3326)!important;border-color:#5ff0a4!important;color:#d8ffe9!important;box-shadow:0 0 16px rgba(95,240,164,.4)}.mxpt .mxpt-n>a.rp .rp-t{color:#e4fff0!important;opacity:1!important}.mxpt .mxpt-n>a.rp .rp-t small{color:#9df5c4!important;opacity:1!important}.mxpt .mxpt-n .rp-t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.mxpt .mxpt-n .rp-t small{font-size:.62rem;font-weight:800;opacity:.85;white-space:nowrap}.mxpt-z{margin:8px 0 0;text-align:center;font-size:.72rem;color:#9df5c4}'
 	. '.mxpt .mxpt-n>*{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 6px;border-radius:12px;background:rgba(255,255,255,.08)!important;border:1px solid rgba(243,210,122,.55);color:#fff!important;font-weight:700;font-size:.86rem;line-height:1.1;text-decoration:none!important;white-space:nowrap;min-width:0}.mxpt-n svg{width:16px;height:16px;flex:none}.mxpt-n svg.sl{width:13px;height:13px}'
-	. '.mxpt.gr{max-width:780px;margin:14px auto 0;padding:18px 18px 20px;border-radius:24px}.mxpt.gr .mxpt-r{gap:10px}.mxpt.gr .mxpt-p>svg{max-width:132px}.mxpt.gr .mxpt-p b{font-size:1rem}.mxpt.gr .mxpt-p small{font-size:.8rem}.mxpt.gr .mxpt-n{margin-top:16px}'
+	. '.mxpt.gr{max-width:1040px;margin:14px auto 0;padding:18px 18px 20px;border-radius:24px}.mxpt.gr .mxpt-r{gap:10px}.mxpt.gr .mxpt-p>svg{max-width:116px}.mxpt.gr .mxpt-p b{font-size:1rem}.mxpt.gr .mxpt-p small{font-size:.8rem}.mxpt.gr .mxpt-n{margin-top:16px}'
 	. '@media(max-width:560px){.mxpt,.mxpt.gr{padding:10px 6px 12px}.mxpt-k{padding:0 4px}.mxpt-r,.mxpt.gr .mxpt-r{gap:2px}.mxpt-p b,.mxpt.gr .mxpt-p b{font-size:.66rem;letter-spacing:-.2px}.mxpt-p small,.mxpt.gr .mxpt-p small{font-size:.6rem}.mxpt-l{width:18px;height:18px;right:0}.mxpt-l svg{width:10px;height:10px}.mxpt-n{gap:5px}.mxpt .mxpt-n>*{font-size:.72rem;gap:4px;padding:4px 2px}.mxpt-n .zu svg.ic{display:none}}'
 	// Computer, normale Startseite: die Kachel gehört in die rechte Spalte unter den Matrixblogger (nicht links unter den Orbit)
 	. '@media(min-width:1000px){.mxa.mxn:not(.mxn-t) .mxpt{grid-column:2!important;grid-row:6!important;align-self:start;margin:0!important}.mxa.mxn:not(.mxn-t) .mxo-w{grid-row-end:7!important}}'
 	. '.mxpt button.mxpt-p,.mxpt button.mxpt-p:hover,.mxpt button.mxpt-p:focus{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0!important;margin:0!important;width:100%;font:inherit;cursor:pointer;border-radius:14px!important}.mxpt .mxpt-n>button,.mxpt .mxpt-n>button:hover,.mxpt .mxpt-n>button:focus{font-family:inherit;cursor:pointer;width:100%;margin:0!important;border:1px solid rgba(243,210,122,.55)!important;border-radius:12px!important;box-shadow:none!important}'
 	. '.mxpt-h{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:3;padding:12px 22px;border-radius:14px;background:#f3d27a;color:#2a1c00;font-weight:800;font-size:1rem;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}.mxpt-h.an{opacity:1}'
 	// Startseite am Handy und in der App: kompakter, damit die Übersicht ohne Scrollen passt (keine Kopfzeile, keine Unterzeilen, niedrigere Knöpfe)
-	. '@media(max-width:999px){.mxa.mxn .mxpt .mxpt-z{display:none!important}.mxa.mxn .mxpt .rp-t{align-items:center!important}.mxa.mxn .mxpt{padding:8px 6px 8px!important}.mxa.mxn .mxpt .mxpt-k,.mxa.mxn .mxpt .mxpt-p small{display:none!important}.mxa.mxn .mxpt .mxpt-p>svg{max-width:78px}.mxa.mxn .mxpt .mxpt-n{margin-top:6px}.mxa.mxn .mxpt .mxpt-n>*{min-height:40px}}'
+	. '@media(max-width:999px){.mxa.mxn .mxpt .mxpt-z{display:none!important}.mxa.mxn .mxpt .rp-t{align-items:center!important}.mxa.mxn .mxpt{padding:8px 6px 8px!important}.mxa.mxn .mxpt .mxpt-k,.mxa.mxn .mxpt .mxpt-p small{display:none!important}.mxa.mxn .mxpt .mxpt-p>svg{max-width:60px}.mxa.mxn .mxpt .mxpt-r{gap:6px 2px}.mxa.mxn .mxpt .mxpt-n{margin-top:6px}.mxa.mxn .mxpt .mxpt-n>*{min-height:40px}}'
 	. '@media(prefers-reduced-motion:reduce){.mxpt-p .li{animation:none}.mxpt-p>svg{transition:none}}'
 	. '</style>';
 }
@@ -589,15 +620,18 @@ function mxp_tore_html( $gross = false ) {
 	if ( ! is_user_logged_in() ) { return ''; }
 	$akt = function_exists( 'mxu_aktive_reihen' ) ? mxu_aktive_reihen() : array();
 	$start = mxp_url( 'uebung' );
-	// Solange das Mentor Portal noch nicht verkauft wird, tragen alle fünf Portale ein Schloss (Option mxp_tore_schloss = 0 schaltet das ab)
+	// Solange das Mentor Portal noch nicht verkauft wird, tragen alle acht Portale ein Schloss (Option mxp_tore_schloss = 0 schaltet das ab)
 	$alle_zu = '0' !== (string) get_option( 'mxp_tore_schloss', '1' );
 	$dk = function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' );
 	$td = function_exists( 'mxtd_ok' ) && mxtd_ok() && function_exists( 'mxnn_url' );
 	$an = function_exists( 'mxan_zugang' ) && mxan_zugang() && function_exists( 'mxan_karte_html' );
 	$tore = array(
 		array( 'wandel', 'Wandel', 'mit Alma', mxp_hat_zugang( 'wandel' ) ? mxp_url( 'transformation' ) : '' ),
-		array( 'klartraum', 'Klartraum', 'mit Luna', mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '' ),
+		array( 'durchlauf', 'Deep Dive', '', $dk ? add_query_arg( 'tab', 'durchlauf', mxbo_url() ) : '' ),
+		array( 'ego', 'Ego &amp; Aspekte', '', $dk && function_exists( 'mxbn_url' ) ? mxbn_url() : '' ),
+		array( 'matrix', 'Matrix &amp; Realität', '', $dk && function_exists( 'mxbn_url' ) ? mxbn_url( array( 'bn' => 'rs' ) ) : '' ),
 		array( 'wissen', 'AI Mind', 'Matrixxer', mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '' ),
+		array( 'klartraum', 'Klartraum', 'mit Luna', mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '' ),
 		array( 'astral', 'Astral&shy;reisen', '', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '' ),
 		array( 'dissoziation', 'Dissozia&shy;tion', '', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '' ),
 	);
@@ -605,7 +639,7 @@ function mxp_tore_html( $gross = false ) {
 	if ( ! $adm ) { foreach ( $tore as $i => $t ) { $tore[ $i ][3] = ''; } $alle_zu = true; } // geschlossen für alle außer der Leitung
 	$schloss = '<svg viewBox="0 0 24 24" fill="none" stroke="#f3d27a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 	$h = mxp_tore_css() . '<section class="mxpt' . ( $gross ? ' gr' : '' ) . '" aria-label="Mentor Portal">';
-	if ( ! $gross ) { $h .= '<div class="mxpt-k">' . ( $adm ? '<a href="' . esc_url( $start ) . '">Mentor Portal</a>' : '<a aria-disabled="true" style="pointer-events:none">Mentor Portal</a>' ) . '<span>Fünf Portale</span></div>'; }
+	if ( ! $gross ) { $h .= '<div class="mxpt-k">' . ( $adm ? '<a href="' . esc_url( $start ) . '">Mentor Portal</a>' : '<a aria-disabled="true" style="pointer-events:none">Mentor Portal</a>' ) . '<span>Acht Portale</span></div>'; }
 	$h .= '<div class="mxpt-r">';
 	foreach ( $tore as $t ) {
 		$zu = $alle_zu || '' === $t[3]; $u = $t[3]; // ohne Zugang: Antippen zeigt „Ab 2027 verfügbar“
@@ -614,12 +648,9 @@ function mxp_tore_html( $gross = false ) {
 	}
 	$h .= '</div>';
 	$neben = array(
-		array( 'Deep Dive', $dk ? add_query_arg( 'tab', 'durchlauf', mxbo_url() ) : '', $dk, '<path d="M12 3v11"/><path d="M7 9.5l5 5 5-5"/><path d="M4 20c2.7-2 5.3 2 8 0s5.3-2 8 0"/>' ),
-		array( 'Matrix &amp; Realität', $dk && function_exists( 'mxbn_url' ) ? mxbn_url( array( 'bn' => 'rs' ) ) : '', $dk, '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/>' ),
-		array( 'Ego &amp; Aspekte', $dk && function_exists( 'mxbn_url' ) ? mxbn_url() : '', $dk, '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>' ),
-		array( 'Ruhepol', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), function_exists( 'mxst_voll' ) && mxst_voll(), '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>' ),
-		array( 'Traumdeutung', $td ? mxnn_url( array( 'n' => 'deutung' ) ) : '', $td, '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
 		array( 'Meine Analyse', $an ? mxp_url( 'analyse' ) : '', $an, '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/>' ),
+		array( 'Traumdeutung', $td ? mxnn_url( array( 'n' => 'deutung' ) ) : '', $td, '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>' ),
+		array( 'Ruhepol', function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ), function_exists( 'mxst_voll' ) && mxst_voll(), '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>' ),
 	);
 	$h .= '<div class="mxpt-n">';
 	foreach ( $neben as $n ) {
@@ -649,9 +680,9 @@ function mxp_start_html() {
 	. 'body:has(.mxpm) .mxsb{position:relative;z-index:5;padding:6px;border-radius:20px;background:linear-gradient(160deg,rgba(124,77,255,.5),rgba(39,193,201,.26));border:1.5px solid rgba(167,139,250,.75);margin:0 0 10px;box-shadow:0 6px 20px rgba(0,0,0,.35)}'
 	. '.mxpm{position:relative;left:50%;width:100vw;max-width:100vw;margin:0 0 0 -50vw;box-sizing:border-box;min-height:100dvh;padding:12px 12px 90px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,#1b1060 0%,#12093f 40%,#05030f 100%)}'
 	. '.mxpm .mxp-bud{margin:0 0 4px auto;padding:2px 8px 4px}.mxp-gr{margin:2px 0 8px}.mxp-gr small{font-size:.66rem}.mxp-gr b{font-size:1.35rem;margin:2px 0 0}.mxp-gr p{font-size:.9rem;margin:2px 0 0}'
-	. '.mxpm .mxpt-r,.mxpm .mxpt.gr .mxpt-r{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px 4px!important;align-items:start!important}'
-	. '.mxpm .mxpt-r>.mxpt-p{grid-column:span 2!important}.mxpm .mxpt-r>.mxpt-p:nth-child(4){grid-column:2/4!important}.mxpm .mxpt-r>.mxpt-p:nth-child(5){grid-column:4/6!important}'
-	. '.mxpm .mxpt-p>svg{width:100%!important;max-width:92px!important;height:auto!important}.mxpm .mxpt-p b,.mxpm .mxpt.gr .mxpt-p b{font-size:.9rem!important;letter-spacing:0!important;margin-top:2px}.mxpm .mxpt-p small,.mxpm .mxpt.gr .mxpt-p small{display:block!important;font-size:.72rem!important;line-height:1.1}.mxpm .mxpt-l{width:22px!important;height:22px!important;right:10px!important}.mxpm .mxpt-l svg{width:12px!important;height:12px!important}'
+	. '.mxpm .mxpt-r,.mxpm .mxpt.gr .mxpt-r{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px 2px!important;align-items:start!important}'
+	. ''
+	. '.mxpm .mxpt-p>svg{width:100%!important;max-width:74px!important;height:auto!important}.mxpm .mxpt-p b,.mxpm .mxpt.gr .mxpt-p b{font-size:.74rem!important;line-height:1.15!important;letter-spacing:0!important;margin-top:2px}.mxpm .mxpt-p small,.mxpm .mxpt.gr .mxpt-p small{display:block!important;font-size:.72rem!important;line-height:1.1}.mxpm .mxpt-l{width:20px!important;height:20px!important;right:4px!important}.mxpm .mxpt-l svg{width:12px!important;height:12px!important}'
 	. '.mxpm .mxpt-n{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-top:12px!important}.mxpm .mxpt .mxpt-n>*{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;font-size:.76rem!important;min-height:52px!important;gap:3px!important;padding:6px 3px!important;text-align:center}.mxpm .mxpt-n .rp-t{align-items:center!important}.mxpm .mxpt-z{font-size:.7rem!important;margin-top:8px!important}.mxpm .mxpt-n svg.ic{display:block!important;width:18px!important;height:18px!important}.mxpm .mxpt-n svg.sl{width:11px!important;height:11px!important}'
 	. '}</style>';
 	$js = '<script>(function(){function f(){var m=document.querySelector(".mxpm");if(!m)return;m.style.marginTop="";m.style.paddingTop="";if(window.innerWidth>700)return;var r=m.getBoundingClientRect(),b=document.querySelector(".mxsb"),app=/mxapp/.test(document.documentElement.className+" "+document.body.className);var t=app?-(window.pageYOffset||0):(b?b.getBoundingClientRect().top-10:r.top);var d=Math.max(0,Math.round(r.top-t));m.style.marginTop=(-d)+"px";m.style.paddingTop=(12+d)+"px"}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",f)}else{f()}window.addEventListener("load",f);window.addEventListener("resize",f);setTimeout(f,400)})();</script>';
