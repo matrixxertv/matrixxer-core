@@ -314,7 +314,7 @@ function mxjz_js() {
    e.appendChild(el("i","","＋"));e.appendChild(el("span","","Jetzt eintragen"));e.appendChild(el("em",""));e.onclick=function(){fenster();plus("")};
    n.appendChild(el("i","","🌿"));n.appendChild(el("span","","Nichts Besonderes"));n.appendChild(el("em","","✓"));n.onclick=function(){n.disabled=true;jz({o:"nm",k:k},function(er){n.disabled=false;if(!er){n.classList.toggle("da",nm());alleNeu()}})};
    gr.appendChild(e);gr.appendChild(n);b.appendChild(gr);return null}}};
- var zyZeile=function(){var Z=C.zy;return {k:"zy",ic:"🌙",t:"Zyklus",zaehlt:false,fertig:false,wert:function(){var d=(Z.b||[]).some(function(x){return x.da})||(window.mxci.zyHat&&window.mxci.zyHat());return Z.ph||(d?"heute eingetragen":"Periode, Eisprung … eintragen")},ok:function(){return (Z.b||[]).some(function(x){return x.da})||!!(window.mxci.zyHat&&window.mxci.zyHat())},
+ var zyZeile=function(){var Z=C.zy;return {k:"zy",ic:"🌙",t:"Zyklus",fertig:false,wert:function(){var d=(Z.b||[]).some(function(x){return x.da})||(window.mxci.zyHat&&window.mxci.zyHat());return Z.ph||(d?"heute eingetragen":"Periode, Eisprung … eintragen")},ok:function(){return (Z.b||[]).some(function(x){return x.da})||!!(window.mxci.zyHat&&window.mxci.zyHat())},
   bau:function(bd){var b=wrap(bd),g=el("div","mxjz-zg");if(Z.ph)b.appendChild(el("p","mxjz-info",Z.ph));
    (Z.b||[]).forEach(function(x){var q=btn("mxjz-zq"+(x.da?" da":""),""),i=el("i","",x.i),t=el("span","",({start:"Periode",ov:"Eisprung",ende:"Periode vorbei","in":"Intim"})[x.k]||x.t),h=el("em","","✓");q.appendChild(i);q.appendChild(t);q.appendChild(h);
     q.onclick=function(){q.disabled=true;var f=new FormData();f.append("action","mxtb_zyk_jetzt");f.append("_ajax_nonce",Z.n);f.append("zq",x.k);f.append("d",Z.d);

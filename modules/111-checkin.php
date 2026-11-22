@@ -380,7 +380,7 @@ function mxci_deckt( $x, $uid ) {
 	}
 	return false;
 }
-// Zählende Zeilen des Check-ins: array( erledigt, gesamt ). Zyklus und Tagebuch zählen wie auf der Seite nicht mit.
+// Zählende Zeilen des Check-ins: array( erledigt, gesamt ). Das Tagebuch zählt wie auf der Seite nicht mit.
 function mxci_zahl( $uid ) {
 	$z = mxci_zeilen( $uid ); $feld = function ( $x ) { $x = json_decode( (string) wp_json_encode( $x ), true ); return is_array( $x ) ? $x : array(); }; // Objekte im Stand zu Feldern machen
 	$m = function_exists( 'mxmr_stand' ) ? $feld( mxmr_stand( $uid ) ) : array(); $mo = (array) ( $m['ok'] ?? array() );
@@ -391,6 +391,7 @@ function mxci_zahl( $uid ) {
 	$cm = (array) ( $j['c']['mittag'] ?? array() ); $p( 'stimmung', $ab ? ! empty( $jo['stimmung'] ) : ( ! empty( $cm['st'] ) || ! empty( $cm['en'] ) ) );
 	if ( $z['ern'] ) { $p( 'ern', (bool) array_filter( (array) ( $j['ml'] ?? array() ) ) || (bool) array_filter( array_intersect_key( (array) ( $j['nm'] ?? array() ), array( 0 => 1, 1 => 1, 2 => 1 ) ) ) || ! empty( $j['sn'] ) || array_sum( array_map( 'intval', (array) ( $j['su'] ?? array() ) ) ) > 0 ); }
 	if ( $z['lb'] ) { $p( 'lb', ! empty( $j['lb'] ) ); }
+	if ( ! empty( $z['zy'] ) && function_exists( 'mxht_items' ) ) { $zo = false; foreach ( (array) mxht_items( $uid ) as $it ) { if ( 'lb_zyklus' === (string) ( $it['sid'] ?? '' ) ) { $zo = function_exists( 'mxdd_ok' ) ? mxdd_ok( $it, $uid ) : ! empty( $it['ok'] ); break; } } $p( 'zy', $zo ); } // seit 1.529.1 zählt der Zyklus mit (eingetragen oder „Heute nicht“), sonst stand „Körper erledigt“ trotz offenem Zyklus
 	if ( $z['jetzt'] ) { $p( 'jetzt', ! empty( $j['nm'][ $ab ? 12 : 11 ] ) || (int) ( $j['jn'][ $ab ? 'a' : 't' ] ?? 0 ) > 0 ); }
 	if ( $z['satz'] ) { $q = (array) mxjz_sz( $uid ); $p( 'satz', (int) ( $q['n'] ?? 0 ) >= (int) ( $q['z'] ?? 10 ) ); }
 	$p( 'frage', ! empty( $jo['frage'] ) ); if ( $z['intention'] && ! function_exists( 'mxmr_stand' ) ) { $p( 'intention', ! empty( $jo['intention'] ) ); } // seit 1.491.0 nur noch eine Zeile „Meine Intention“
