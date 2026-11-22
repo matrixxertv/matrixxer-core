@@ -22,7 +22,7 @@ function mxat_prog() {
 			'Die Intensivvariante: Jede Atempause machst du zweimal, bevor es eine Stufe weitergeht. Das gibt Sicherheit und trainiert Ausdauer und Ruhe. Sie dauert am längsten und ist am anspruchsvollsten. Sie wird dir erst empfohlen, wenn du den Aufbau ein paar Mal gut geschafft hast.' ),
 		'co2'     => array( 'CO2-Treppe', 'CO2-Toleranz trainieren: 2 Minuten sanft einstimmen, dann 6 Runden mit gleich langer Atempause und immer kürzerer Erholung (80 bis 30 Sekunden, in 10er-Schritten). Vor jeder Atempause 3 Sekunden vorbereiten und 3 ruhige Atemzüge (4-6). Dauer etwa 14 bis 17 Minuten, je nach BOLT-Wert. Die Länge der Atempause richtet sich nach deinem letzten BOLT-Wert.', true,
 			'Die Atempause bleibt in jeder Runde gleich, nur die Erholung dazwischen wird kürzer. So steigt der CO2-Spiegel von Runde zu Runde etwas höher, und dein Körper gewöhnt sich daran, ohne dass du kämpfen musst. Mit der Zeit löst CO2 weniger schnell Atemnot aus, du wirst ruhiger und dein BOLT-Wert steigt meist. Am besten 3 bis 4 Mal pro Woche, nicht täglich.' ),
-		'resi'    => array( 'Impuls und Erholung', 'Stressresilienz trainieren: 5 Minuten gleichmäßig atmen, dann 3 Mal ein kleiner Stressreiz (Atempause) mit sofortiger Erholung durch den doppelten Seufzer-Atem, am Ende 2 Minuten nachspüren. Dauer etwa 11 Minuten.', true,
+		'resi'    => array( 'Impuls und Erholung', 'Stressresilienz trainieren: 3 Minuten gleichmäßig atmen, dann 3 Mal ein kleiner Stressreiz (Atempause) mit sofortiger Erholung durch den doppelten Seufzer-Atem, am Ende 1 Minute nachspüren. Dauer etwa 8 Minuten.', true,
 			'Resilienz heißt, nach Stress schnell wieder herunterzufahren. Du setzt dem Körper einen kleinen, kontrollierten Reiz (die Atempause) und übst gleich danach die Erholung: zwei Einatemzüge und ein langes Ausatmen beruhigen das Nervensystem besonders schnell. Dieses Herunterfahren trainierst du hier, und es steht dir später im Alltag zur Verfügung. Die ruhige Basisatmung zu Beginn senkt außerdem das Grundniveau der Anspannung.' ),
 		'box'    => array( 'Box-Atmung 4-4-4-4', 'Vier gleich lange Seiten wie bei einem Quadrat: 4 Sekunden ein, 4 Sekunden halten, 4 Sekunden aus, 4 Sekunden halten. 18 Runden, etwa 5 Minuten.', false,
 			'Die Box-Atmung (Box Breathing) nutzen viele, um in angespannten Momenten ruhig und klar zu bleiben. Der gleichmäßige Rhythmus mit den beiden kurzen Pausen beruhigt den Puls, sammelt die Gedanken und hilft, wieder bei dir anzukommen. Gut vor Gesprächen, bei Aufregung, zwischendurch am Schreibtisch und zum Fokussieren. Sind dir 4 Sekunden Halten zu lang, halte kürzer.' ),
@@ -314,7 +314,7 @@ function mxat_html( $uid ) {
 		else {
 			$kz = array(
 				's46' => array( '&#127754;', '4 s ein, 6 s aus. Beruhigt und erdet.', 'läuft offen' ), 's483' => array( '&#127769;', '4 s ein, 8 s aus, 3 s Pause. Tiefe Entspannung.', 'läuft offen' ),
-				'herz' => array( '&#128151;', '5,5 s ein und aus. Beruhigt Herz und Nervensystem.', '5 oder 10 Min.' ), 'resi' => array( '&#128737;&#65039;', 'Kleiner Stressreiz, dann schnelle Erholung.', 'ca. 11 Min.' ),
+				'herz' => array( '&#128151;', '5,5 s ein und aus. Beruhigt Herz und Nervensystem.', '5 oder 10 Min.' ), 'resi' => array( '&#128737;&#65039;', 'Kleiner Stressreiz, dann schnelle Erholung.', 'ca. 8 Min.' ),
 				's48' => array( '&#127788;&#65039;', '2 Min. sanft atmen, dann Atempause.', 'läuft offen' ), 'stufen' => array( '&#129692;', '8 Stufen, anhalten nach deinem BOLT.', 'ca. 7 bis 10 Min.' ),
 				'stufen2' => array( '&#129692;', '10 kleine Stufen, anhalten nach deinem BOLT.', 'ca. 10 bis 14 Min.' ), 'stufen3' => array( '&#128257;', 'Jede Stufe zweimal, anhalten nach deinem BOLT.', 'ca. 17 bis 22 Min.' ),
 				'co2' => array( '&#128200;', '6 Runden, die Erholung wird kürzer.', 'ca. ' . mxat_co2_min( $uid ) . ' Min.' ),
@@ -432,10 +432,10 @@ function mx_nextPhase(){var p=S.prog,q=S.queue;
    for(var a=0;a<10;a++){q.push({t:"ein",d:4,s:"Runde "+(a+1)+" von 10",h:"Durch die Nase einatmen."},{t:"aus",d:8,w:"Summen",s:"Runde "+(a+1)+" von 10",h:"<b>Mund geschlossen, beim Ausatmen summen.</b> Spüre die Schwingung im Gesicht und im Kopf."})}
   }
   else if(p==="resi"){ if(S.built)return null; S.built=1; var j,k;
-   for(j=0;j<27;j++){q.push({t:"ein",d:5.5,s:"Basis",h:"Gleichmäßig und weich atmen, etwa 5 bis 6 Atemzüge pro Minute."},{t:"aus",d:5.5,s:"Basis",h:"Gleichmäßig und weich atmen, etwa 5 bis 6 Atemzüge pro Minute."})}
+   for(j=0;j<16;j++){q.push({t:"ein",d:5.5,s:"Basis",h:"Gleichmäßig und weich atmen, etwa 5 bis 6 Atemzüge pro Minute."},{t:"aus",d:5.5,s:"Basis",h:"Gleichmäßig und weich atmen, etwa 5 bis 6 Atemzüge pro Minute."})}
    for(j=0;j<3;j++){q.push({t:"hold",d:0,ziel:0,s:"Impuls "+(j+1)+" von 3",h:"<b>Nach dem Ausatmen den Atem anhalten, bis du den ersten deutlichen Wunsch zu atmen spürst.</b> Nicht kämpfen. Dann tippe auf „Fertig“. Wird dir schwindelig, atme normal weiter."});
     for(k=0;k<6;k++){q.push({t:"ein",d:2.5,m:.85,w:"Einatmen",s:"Erholung "+(j+1)+" von 3",h:"Tief durch die Nase einatmen."},{t:"ein",d:1,m:1,w:"Nachatmen",s:"Erholung "+(j+1)+" von 3",h:"Gleich noch ein kurzer zweiter Zug obendrauf."},{t:"aus",d:6,s:"Erholung "+(j+1)+" von 3",h:"Lang und langsam ausatmen. Der Atem darf schnell wieder ruhig werden."})}}
-   q.push({t:"frei",d:120,w:"Nachspüren",s:"Ausklang",h:"Spüre in den Körper, mit weichem Blick. Was hat sich verändert? Mit „Überspringen“ kannst du früher beenden."})
+   q.push({t:"frei",d:60,w:"Nachspüren",s:"Ausklang",h:"Spüre in den Körper, mit weichem Blick. Was hat sich verändert? Mit „Überspringen“ kannst du früher beenden."})
   }
   else if(p==="bolt"){ if(S.zug>=3){q.push({t:"hold",d:0,ziel:0,bolt:true})}else{q.push({t:"ein",d:4},{t:"aus",d:6})} }
   else if(p==="s48"){ if(S.atemzeit>=120){ if(mxPos()==="ein")q.push({t:"ein",d:4}); q.push({t:"hold",d:0,ziel:30}); } else {q.push({t:"ein",d:4},{t:"aus",d:8})} }
