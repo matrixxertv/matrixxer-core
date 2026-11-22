@@ -23,9 +23,21 @@ function mxu_schritte( $reihe ) {
 	static $c = array();
 	if ( isset( $c[ $reihe ] ) ) { return $c[ $reihe ]; }
 	$o = array();
-	foreach ( get_posts( array( 'post_type' => 'mx_uebung', 'post_status' => 'publish', 'numberposts' => -1, 'suppress_filters' => true, 'meta_key' => '_mxu_reihe', 'meta_value' => $reihe ) ) as $p ) {
+	// Die Leitung sieht auch Entwürfe (seit 1.531.0), damit sie jede Reihe ansehen kann, bevor etwas veröffentlicht ist. Mitglieder sehen nur Veröffentlichtes.
+	$adm = current_user_can( 'manage_options' );
+	foreach ( get_posts( array( 'post_type' => 'mx_uebung', 'post_status' => $adm ? array( 'publish', 'draft', 'pending', 'private' ) : 'publish', 'numberposts' => -1, 'suppress_filters' => true, 'meta_key' => '_mxu_reihe', 'meta_value' => $reihe ) ) as $p ) {
 		$n = (int) get_post_meta( $p->ID, '_mxu_nr', true ); if ( $n < 1 ) { continue; }
 		$o[ $n ] = array( 'id' => $p->ID, 'titel' => $p->post_title, 'kurz' => (string) get_post_meta( $p->ID, '_mxu_kurz', true ), 'technik' => (string) get_post_meta( $p->ID, '_mxu_technik', true ), 'aufgabe' => (string) get_post_meta( $p->ID, '_mxu_aufgabe', true ), 'tipps' => (string) get_post_meta( $p->ID, '_mxu_tipps', true ), 'gruppe' => (string) get_post_meta( $p->ID, '_mxu_gruppe', true ) );
+	}
+	// Gibt es auf der Website noch gar keine Schritte, sieht die Leitung die Vorlage aus dem Plugin (nur Ansicht, es wird nichts angelegt)
+	if ( ! $o && $adm ) {
+		if ( 'astral' === $reihe ) {
+			$f = MXC_DIR . 'data/portal-astral.json'; $d = is_readable( $f ) ? json_decode( (string) file_get_contents( $f ), true ) : null;
+			foreach ( is_array( $d ) ? $d : array() as $i => $x ) { $o[ $i + 1 ] = array( 'id' => 0, 'titel' => (string) ( $x['titel'] ?? '' ), 'kurz' => (string) ( $x['kurz'] ?? '' ), 'technik' => (string) ( $x['technik'] ?? '' ), 'aufgabe' => (string) ( $x['aufgabe'] ?? '' ), 'tipps' => (string) ( $x['tipps'] ?? '' ), 'gruppe' => (string) ( $x['gruppe'] ?? '' ) ); }
+		} elseif ( function_exists( 'mxu_starter' ) ) {
+			$st = mxu_starter();
+			foreach ( $st[ $reihe ] ?? array() as $i => $x ) { $o[ $i + 1 ] = array( 'id' => 0, 'titel' => $x[0], 'kurz' => $x[1], 'technik' => $x[2], 'aufgabe' => $x[3], 'tipps' => $x[4], 'gruppe' => '' ); }
+		}
 	}
 	ksort( $o ); return $c[ $reihe ] = $o;
 }
