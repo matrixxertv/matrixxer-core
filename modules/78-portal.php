@@ -41,11 +41,11 @@ function mxp_ist_frei( $key ) {
 // Die Bereiche für das Aufklapp-Menü am Knopf „Mentor Portal“ (nur für die Leitung)
 function mxp_menue() {
 	$o = array( array( '🧭', 'Übersicht', 'Alle Portale auf einen Blick', mxp_url( 'uebung' ) ), array( '🦋', 'Wandel mit Alma', 'Gespräche, tragende Sätze, Entwicklung', mxp_url( 'transformation' ) ), array( '🌌', 'Klartraum mit Luna', 'Klartraum-Begleitung', mxp_url( 'klartraum' ) ), array( '🧠', 'AI-Mind', 'Fragen an das Matrixxer-Wissen', mxp_url( 'wissen' ) ) );
-	if ( function_exists( 'mxbo_url' ) ) { $o[] = array( '🤿', 'Deep Dive', 'Geführter Durchlauf durch einen Aspekt', add_query_arg( 'tab', 'durchlauf', mxbo_url() ) ); }
+	if ( function_exists( 'mxbo_url' ) ) { $o[] = array( '🤿', 'Deep Dive', 'Geführtes Gespräch, dazu Ego & Aspekte', mxp_teil_url( 'deepdive' ) ); }
 	if ( function_exists( 'mxnn_url' ) ) { $o[] = array( '🔮', 'Traumdeutung', 'Träume deuten lassen', mxnn_url( array( 'n' => 'deutung' ) ) ); }
 	$o[] = array( '📈', 'Meine Analyse', 'Auswertung mit KI', mxp_url( 'analyse' ) );
 	$o[] = array( '🚀', 'Astralreisen', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) );
-	$o[] = array( '🌀', 'Dissoziation', 'Übungsreihe', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) );
+	$o[] = array( '🌀', 'Dissoziation', 'Übungsreihe, dazu Matrix & Realität', mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) );
 	if ( function_exists( 'mxst_url' ) ) { $o[] = array( '🧘', 'Ruhepol', 'Nervensystem beruhigen', mxst_url() ); }
 	return $o;
 }
@@ -628,7 +628,7 @@ function mxp_tore_html( $gross = false ) {
 	$an = function_exists( 'mxan_zugang' ) && mxan_zugang() && function_exists( 'mxan_karte_html' );
 	$tore = array(
 		array( 'wandel', 'Wandel', 'mit Alma', mxp_hat_zugang( 'wandel' ) ? mxp_url( 'transformation' ) : '' ),
-		array( 'durchlauf', 'Deep Dive', 'Ego & Aspekte', $dk ? add_query_arg( 'tab', 'durchlauf', mxbo_url() ) : '' ),
+		array( 'durchlauf', 'Deep Dive', 'Ego & Aspekte', $dk ? mxp_teil_url( 'deepdive' ) : '' ),
 		array( 'wissen', 'AI Mind', 'Matrixxer', mxp_hat_zugang( 'wissen' ) ? mxp_url( 'wissen' ) : '' ),
 		array( 'klartraum', 'Klartraum', 'mit Luna', mxp_hat_zugang( 'klartraum' ) ? mxp_url( 'klartraum' ) : '' ),
 		array( 'astral', 'Astral&shy;reisen', '', isset( $akt['astral'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'astral' ) ) : '' ),
@@ -660,6 +660,45 @@ function mxp_tore_html( $gross = false ) {
 	}
 	$h .= '</div><p class="mxpt-z">Ruhepol bereits verfügbar &middot; alle weiteren Bereiche ab 2027</p><div class="mxpt-h" role="status" aria-live="polite">Ab 2027 verfügbar</div></section>';
 	return $h . '<script>(function(){if(window.mxptJs)return;window.mxptJs=1;var t;document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-mxpt-zu]"):null;if(!b)return;e.preventDefault();var h=b.closest(".mxpt").querySelector(".mxpt-h");if(!h)return;h.classList.add("an");clearTimeout(t);t=setTimeout(function(){h.classList.remove("an")},2600)})})();</script>';
+}
+
+// Portale mit zwei Teilen (seit 1.532.0): Deep Dive enthält Ego & Aspekte, Dissoziation enthält Matrix & Realität.
+// Beide Teile stehen auf derselben Portal-Seite, oben wählt man den Teil. Vorerst nur für die Leitung (alle Mentor-Portal-Bereiche sind noch geschlossen).
+function mxp_teile() {
+	return array(
+		'deepdive'     => array( 'Deep Dive', '#4fd6cf', array( '' => array( 'Deep Dive', 'Das geführte Gespräch' ), 'ego' => array( 'Ego & Aspekte', 'Aspektarbeit, Rad, Widerstände' ) ) ),
+		'dissoziation' => array( 'Dissoziation', '#e7a3c4', array( '' => array( 'Dissoziation', 'Die Übungsreihe' ), 'matrix' => array( 'Matrix & Realität', 'Reality Switch und Traumzeichen' ) ) ),
+	);
+}
+function mxp_teil_url( $p, $teil = '' ) {
+	$a = 'dissoziation' === $p ? array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) : array( 'ansicht' => 'uebung', 'mp' => 'deepdive' );
+	if ( '' !== $teil ) { $a['teil'] = $teil; } elseif ( 'deepdive' === $p ) { $a['tab'] = 'durchlauf'; } // die Gesprächs-Ansicht liest ?tab=durchlauf
+	return mxco_url( $a );
+}
+function mxp_teil_kopf( $p, $teil ) {
+	$t = mxp_teile(); if ( ! isset( $t[ $p ] ) ) { return ''; } $x = $t[ $p ]; $c = $x[1];
+	$h = '<style>.mxp-tk{box-sizing:border-box;margin:0 0 14px;padding:10px 12px 12px;border-radius:18px;background:#0e0a26;border:1.5px solid ' . $c . ';border-top-width:6px;color:#fff}.mxp-tk *{box-sizing:border-box}'
+		. '.mxp-tk-o{display:flex;align-items:center;gap:10px;margin:0 0 10px}.mxp-tk .mxp-tk-o a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);color:#fff!important;font-weight:700;font-size:.86rem;text-decoration:none!important;white-space:nowrap}.mxp-tk-o b{font-size:1.15rem;line-height:1.2;color:#fff}'
+		. '.mxp-tk-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mxp-tk .mxp-tk-w a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:#fff!important;text-decoration:none!important;line-height:1.2;min-width:0}'
+		. '.mxp-tk-w a b{font-size:.98rem;color:#fff}.mxp-tk-w a small{font-size:.76rem;color:rgba(255,255,255,.8)}.mxp-tk .mxp-tk-w a.on{background:' . $c . ';border-color:' . $c . '}.mxp-tk-w a.on b,.mxp-tk-w a.on small{color:#0b0820}'
+		. '@media(max-width:560px){.mxp-tk{padding:8px 8px 10px}.mxp-tk-o b{font-size:1rem}.mxp-tk-w a{padding:6px 8px}.mxp-tk-w a b{font-size:.86rem}.mxp-tk-w a small{font-size:.68rem}}</style>';
+	$h .= '<div class="mxp-tk"><div class="mxp-tk-o"><a href="' . esc_url( mxp_url( 'uebung' ) ) . '">‹ Mentor Portal</a><b>' . esc_html( $x[0] ) . '</b></div><nav class="mxp-tk-w" aria-label="' . esc_attr( $x[0] ) . '">';
+	foreach ( $x[2] as $k => $n ) { $on = (string) $k === (string) $teil; $h .= '<a class="' . ( $on ? 'on' : '' ) . '" href="' . esc_url( mxp_teil_url( $p, (string) $k ) ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '><b>' . esc_html( $n[0] ) . '</b><small>' . esc_html( $n[1] ) . '</small></a>'; }
+	return $h . '</nav></div>';
+}
+function mxp_teil_html( $x ) {
+	if ( ! current_user_can( 'manage_options' ) ) { return null; }
+	$mp = isset( $_GET['mp'] ) ? sanitize_key( wp_unslash( $_GET['mp'] ) ) : ''; $reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : ''; $teil = isset( $_GET['teil'] ) ? sanitize_key( wp_unslash( $_GET['teil'] ) ) : '';
+	if ( 'deepdive' === $mp ) {
+		if ( 'ego' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_teil_kopf( 'deepdive', 'ego' ) . mxbn_html( array( 'slim' => 1 ) ); }
+		if ( function_exists( 'mxbo_html' ) && function_exists( 'mxdk_ok' ) && mxdk_ok() ) { $_GET['tab'] = 'durchlauf'; return mxp_teil_kopf( 'deepdive', '' ) . mxbo_html(); }
+		return null;
+	}
+	if ( 'dissoziation' === $reihe ) {
+		if ( 'matrix' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_teil_kopf( 'dissoziation', 'matrix' ) . mxbn_html( array( 'rsonly' => 1 ) ); }
+		if ( is_string( $x ) ) { return mxp_teil_kopf( 'dissoziation', '' ) . $x; }
+	}
+	return null;
 }
 
 // Startseite des Mentor Portals: Gesprächszeit, Begrüßung und die Portale
@@ -707,6 +746,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 	}
 	if ( 'wissen' === $ans ) { return function_exists( 'mxw_chat_html' ) ? mxw_chat_html( true ) : '<p>Die Wissens-KI ist nicht aktiv.</p>'; }
 	if ( 'analyse' === $ans ) { return '<p style="margin:0 0 12px"><a class="mxk-btn mxk-btn2" href="' . esc_url( mxp_url( 'uebung' ) ) . '">‹ Mentor Portal</a></p>' . mxan_karte_html( mxp_url( 'analyse' ) ) . ( function_exists( 'mxtb_ki_karte' ) && function_exists( 'mxtb_ok' ) && mxtb_ok() ? ( function_exists( 'mxtb_css' ) ? mxtb_css() : '' ) . '<div class="mxtb" style="margin-top:14px">' . mxtb_ki_karte() . '</div>' : '' ); } // Meine Analyse und die Logbuch-Auswertung mit KI wohnen im Mentor Portal
+	if ( 'uebung' === $ans ) { $tl = mxp_teil_html( $x ); if ( null !== $tl ) { return $tl; } } // Deep Dive mit Ego & Aspekte, Dissoziation mit Matrix & Realität
 	if ( 'uebung' === $ans && empty( $_GET['reihe'] ) && empty( $_GET['meld'] ) && is_string( $x ) ) { return mxp_start_html(); }
 	return $x;
 }, 50, 3 );
