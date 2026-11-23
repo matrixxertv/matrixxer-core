@@ -594,6 +594,7 @@ function mxfn_tag_name( $s ) {
 function mxfn_tag_merken( $uid ) {
 	$li = mxfn_tag_liste( $uid ); if ( ! $li ) { return; }
 	$m = get_user_meta( $uid, 'mxfn_tg', true ); $m = is_array( $m ) ? $m : array(); $heute = mxfn_heute(); $t = array();
+	if ( function_exists( 'mxtg_pause_tage' ) && isset( mxtg_pause_tage( $uid )[ $heute ] ) ) { if ( isset( $m[ $heute ] ) ) { unset( $m[ $heute ] ); update_user_meta( $uid, 'mxfn_tg', $m ); } return; } // Pause-Tag: nichts davon gilt als „offen geblieben“
 	foreach ( $li as $x ) { $t[ substr( preg_replace( '/[^A-Za-z0-9_\-]/', '', $x[3] ), 0, 24 ) ] = array( mxfn_tag_name( $x[0] ), $x[1] ? 1 : 0 ); }
 	if ( ( $m[ $heute ] ?? null ) === $t ) { return; }
 	$m[ $heute ] = $t; krsort( $m ); $m = array_slice( $m, 0, 35, true ); update_user_meta( $uid, 'mxfn_tg', $m );
@@ -612,7 +613,12 @@ function mxfn_pkt_leise() {
 add_action( 'shutdown', function () { if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() && ! empty( $_POST ) ) { mxfn_tag_merken_leise(); } }, 1 );
 function mxfn_serie_max( $akt ) {
 	$tage = array_keys( (array) $akt ); sort( $tage ); $max = 0; $lauf = 0; $vor = '';
-	foreach ( $tage as $t ) { $lauf = ( '' !== $vor && mxfn_plus( $vor, 1 ) === $t ) ? $lauf + 1 : 1; $max = max( $max, $lauf ); $vor = $t; }
+	$pz = function_exists( 'mxtg_pause_tage' ) && function_exists( 'get_current_user_id' ) && get_current_user_id() ? mxtg_pause_tage( get_current_user_id() ) : array();
+	foreach ( $tage as $t ) {
+		$ok = '' !== $vor && mxfn_plus( $vor, 1 ) === $t;
+		if ( ! $ok && '' !== $vor && $pz ) { $ok = true; for ( $q = mxfn_plus( $vor, 1 ), $g = 0; $q < $t && $g < 60; $q = mxfn_plus( $q, 1 ), $g++ ) { if ( empty( $pz[ $q ] ) ) { $ok = false; break; } } } // Pause-Tage dazwischen halten die Serie
+		$lauf = $ok ? $lauf + 1 : 1; $max = max( $max, $lauf ); $vor = $t;
+	}
 	return $max;
 }
 // Meine Woche (neu in 1.508.0): die letzten 7 Tage gegen die 7 davor, dann 30 Tage gegen die 30 davor. Kalender der 30 Tage, Wochentage, Verlauf über 8 Wochen.

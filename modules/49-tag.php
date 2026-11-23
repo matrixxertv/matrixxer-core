@@ -64,11 +64,15 @@ function mxtg_perfekt_leise() {
 	try { $z = (array) mxht_zahlen( $uid ); mxtg_perfekt_merken( $uid, (int) ( $z[0] ?? 0 ), (int) ( $z[1] ?? 0 ) ); } catch ( \Throwable $e ) { return; }
 }
 add_action( 'shutdown', function () { if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() && ! empty( $_POST ) ) { mxtg_perfekt_leise(); } }, 2 );
+// Pause-Tage (seit 1.535.0): Tage, an denen jemand „Heute Pause“ getippt hat. Sie halten die Serie, zählen aber nicht als aktiver Tag und nicht als „offen geblieben“.
+function mxtg_pause_tage( $uid ) { $m = get_user_meta( $uid, 'mxtg_pause', true ); return is_array( $m ) ? array_fill_keys( array_map( 'strval', $m ), 1 ) : array(); }
+function mxtg_pause_heute( $uid ) { $h = function_exists( 'mxtg_heute' ) ? mxtg_heute() : wp_date( 'Y-m-d' ); return isset( mxtg_pause_tage( $uid )[ $h ] ); }
 function mxtg_serie( $uid ) {
 	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
 	$a = mxtg_aktive_tage( $uid, gmdate( 'Y-m-d', strtotime( mxtg_heute() . ' 12:00:00 UTC' ) - 400 * DAY_IN_SECONDS ) ); $t = strtotime( mxtg_heute() . ' 12:00:00 UTC' ); $n = 0;
 	if ( empty( $a[ gmdate( 'Y-m-d', $t ) ] ) ) { $t -= DAY_IN_SECONDS; }
-	while ( ! empty( $a[ gmdate( 'Y-m-d', $t ) ] ) ) { $n++; $t -= DAY_IN_SECONDS; }
+	$pz = mxtg_pause_tage( $uid ); $g = 0;
+	while ( $g++ < 800 ) { $d = gmdate( 'Y-m-d', $t ); if ( ! empty( $a[ $d ] ) ) { $n++; } elseif ( empty( $pz[ $d ] ) ) { break; } $t -= DAY_IN_SECONDS; } // ein Pause-Tag hält die Serie, zählt aber nicht mit
 	return $c[ $uid ] = $n;
 }
 function mxtg_zaehler_heute( $slugs ) {
