@@ -88,14 +88,14 @@ function mxln_gf_gruppen( $liste ) {
 	foreach ( $liste as $w ) { $ak = ! isset( $zug[ $w ] ) && function_exists( 'mxtp_auto_kat' ) ? mxtp_auto_kat( $w ) : ''; $o[ $zug[ $w ] ?? ( $nam[ $ak ] ?? count( $gr ) - 1 ) ][2][] = $w; }
 	$r = array(); foreach ( $o as $g ) { if ( $g[2] ) { $r[] = $g; } } return $r;
 }
-// Werte eines Tages: st = Stimmung (Durchschnitt der Tageszeiten, sonst der Tageswert), en = Energie, sl = Schlafqualität
+// Werte eines Tages: st = Stimmung (Durchschnitt der Tageszeiten, sonst der Tageswert), en = Energie, sl = Schlafqualität, ko = Körpergefühl (seit 1.539.0)
 function mxln_tagwert( $x, $g ) {
 	$s = array(); foreach ( (array) ( $g['c'] ?? array() ) as $c ) { if ( ! empty( $c['s'] ) ) { $s[] = (int) $c['s']; } }
 	$st = $s ? array_sum( $s ) / count( $s ) : (float) ( $x['st'] ?? 0 );
-	return array( 'st' => round( $st, 1 ), 'en' => (int) ( $x['en'] ?? 0 ), 'sl' => (int) ( $x['f']['ko_schlaf'] ?? 0 ) );
+	return array( 'st' => round( $st, 1 ), 'en' => (int) ( $x['en'] ?? 0 ), 'sl' => (int) ( $x['f']['ko_schlaf'] ?? 0 ), 'ko' => (int) ( $x['f']['ko_gesamt'] ?? 0 ) );
 }
 function mxln_werte( $e, $g, $von ) {
-	$o = array(); foreach ( array_unique( array_merge( array_keys( (array) $e ), array_keys( (array) $g ) ) ) as $d ) { $d = (string) $d; if ( $d < $von ) { continue; } $w = mxln_tagwert( $e[ $d ] ?? array(), $g[ $d ] ?? array() ); if ( $w['st'] || $w['en'] || $w['sl'] ) { $o[ $d ] = $w; } }
+	$o = array(); foreach ( array_unique( array_merge( array_keys( (array) $e ), array_keys( (array) $g ) ) ) as $d ) { $d = (string) $d; if ( $d < $von ) { continue; } $w = mxln_tagwert( $e[ $d ] ?? array(), $g[ $d ] ?? array() ); if ( $w['st'] || $w['en'] || $w['sl'] || $w['ko'] ) { $o[ $d ] = $w; } }
 	ksort( $o ); return $o;
 }
 // Tage mit irgendeinem Eintrag (Logbuch oder Check-in) und die Serie bis heute (oder gestern)
@@ -109,6 +109,19 @@ function mxln_serie( $akt, $heute ) { $d = $heute; if ( empty( $akt[ $d ] ) ) { 
 function mxln_teppich_aus( $werte, $heute ) {
 	$t = strtotime( $heute . ' 12:00:00 UTC' ); $mo = mxln_plus( $heute, -( (int) gmdate( 'N', $t ) - 1 ) - 77 ); $o = array();
 	for ( $i = 0; $i < 84; $i++ ) { $d = mxln_plus( $mo, $i ); $o[] = $d > $heute ? null : array( 'd' => $d, 'l' => mxln_dlabel( $d ) ) + ( $werte[ $d ] ?? array( 'st' => 0, 'en' => 0, 'sl' => 0 ) ); }
+	return $o;
+}
+// Farbteppich nach Monaten (seit 1.539.0): der laufende Monat und die $n davor, neueste zuerst.
+// Je Monat: k = Jahr-Monat, n = Name, kn = Kurzname, t = Zahl der Tage, h = heutiger Tag (0 = nicht der laufende Monat), dazu je Bereich (st, en, ko, sl) ein Wert von 0 bis 5 pro Tag (0 = nichts eingetragen)
+function mxln_monate_aus( $werte, $heute, $n = 6 ) {
+	$mn = array( 1 => 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember' ); $ku = array( 1 => 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez' );
+	$o = array(); $y = (int) substr( (string) $heute, 0, 4 ); $m = (int) substr( (string) $heute, 5, 2 ); if ( $y < 2000 || $m < 1 || $m > 12 ) { return $o; }
+	for ( $i = 0; $i <= $n; $i++ ) {
+		$k = sprintf( '%04d-%02d', $y, $m ); $t = (int) gmdate( 't', gmmktime( 12, 0, 0, $m, 1, $y ) ); $z = array( 'st' => array(), 'en' => array(), 'ko' => array(), 'sl' => array() );
+		for ( $d = 1; $d <= $t; $d++ ) { $w = (array) ( $werte[ $k . sprintf( '-%02d', $d ) ] ?? array() ); foreach ( array_keys( $z ) as $b ) { $z[ $b ][] = max( 0, min( 5, (int) round( (float) ( $w[ $b ] ?? 0 ) ) ) ); } }
+		$o[] = array( 'k' => $k, 'n' => $mn[ $m ] . ' ' . $y, 'kn' => $ku[ $m ], 't' => $t, 'h' => 0 === $i ? (int) substr( (string) $heute, 8, 2 ) : 0 ) + $z;
+		$m--; if ( $m < 1 ) { $m = 12; $y--; }
+	}
 	return $o;
 }
 function mxln_schnitt( $werte, $k, $von, $bis ) { $a = array(); foreach ( $werte as $d => $w ) { if ( $d >= $von && $d <= $bis && ! empty( $w[ $k ] ) ) { $a[] = (float) $w[ $k ]; } } return $a ? round( array_sum( $a ) / count( $a ), 1 ) : null; }
@@ -705,10 +718,10 @@ function mxln_ueb_gefuehle( $e, $tag ) {
 	return $o;
 }
 function mxln_weg( $uid ) {
-	$tag = mxln_tag(); $e = mxtb_eintraege(); $g = mxtg_daten( $uid ); $werte = mxln_werte( $e, $g, mxln_plus( $tag, -200 ) ); $akt = mxln_tage_aktiv( $e, $g ); $tb = 0; foreach ( $e as $x ) { $tb += count( (array) ( $x['txl'] ?? array() ) ); }
+	$tag = mxln_tag(); $e = mxtb_eintraege(); $g = mxtg_daten( $uid ); $werte = mxln_werte( $e, $g, mxln_plus( $tag, -225 ) ); $akt = mxln_tage_aktiv( $e, $g ); $tb = 0; foreach ( $e as $x ) { $tb += count( (array) ( $x['txl'] ?? array() ) ); }
 	$lb = mxln_lichtblicke( $uid, $e ); $xx = mxln_x( $uid ); $zeiten = array();
 	if ( function_exists( 'mxtb_tag_daten' ) ) { foreach ( (array) ( mxtb_tag_daten()['slots'] ?? array() ) as $sl => $a ) { if ( isset( mxln_slots()[ $sl ] ) ) { $zeiten[] = array( mxln_slots()[ $sl ][1] . ' ' . mxln_slots()[ $sl ][0], null === $a[0] ? null : round( $a[0], 1 ), null === $a[1] ? null : round( $a[1], 1 ) ); } } }
-	return array( 'tep' => mxln_teppich_aus( $werte, $tag ), 'z' => array( 'tage' => count( $akt ), 'serie' => mxln_serie( $akt, $tag ), 'st7' => mxln_schnitt( $werte, 'st', mxln_plus( $tag, -6 ), $tag ), 'en7' => mxln_schnitt( $werte, 'en', mxln_plus( $tag, -6 ), $tag ), 'tb' => $tb, 'lb' => count( $lb ) ),
+	return array( 'tep' => mxln_teppich_aus( $werte, $tag ), 'mon' => mxln_monate_aus( $werte, $tag ), 'z' => array( 'tage' => count( $akt ), 'serie' => mxln_serie( $akt, $tag ), 'st7' => mxln_schnitt( $werte, 'st', mxln_plus( $tag, -6 ), $tag ), 'en7' => mxln_schnitt( $werte, 'en', mxln_plus( $tag, -6 ), $tag ), 'tb' => $tb, 'lb' => count( $lb ) ),
 		'zeiten' => $zeiten, 'glas' => array( 'n' => count( $lb ), 'l' => array_slice( $lb, 0, 60 ) ), 'fid' => mxln_faden_ideen( $uid ), 'x' => mxln_x_stand( $xx['akt'], $werte, $tag ), 'xalt' => array_slice( array_reverse( $xx['alt'] ), 0, 5 ),
 		'gs' => function_exists( 'mxfn_gut_schlecht' ) && (int) $uid === (int) get_current_user_id() ? mxfn_gut_schlecht() : array( array(), array() ), 'ko' => mxln_ueb_koerper( $e, $tag ), 'gef' => mxln_ueb_gefuehle( $e, $tag ) ); // seit 1.484.0: Was mir guttut, Mein Körper, Meine Gefühle
 }
@@ -961,7 +974,7 @@ function mxln_szenen_css() {
 	foreach ( mxln_szenen() as $k => $svg ) { $css .= '.mxln .mxln-kc.bg-' . $k . ' .mxln-pi{background-image:url("data:image/svg+xml,' . rawurlencode( $svg ) . '")}'; }
 	return $css;
 }
-function mxln_klicks() { return array( 'mxln-ik', 'mxln-sg', 'mxln-chip', 'mxln-dd', 'mxln-fc', 'mxln-gh', 'mxln-gk', 'mxln-mehr', 'mxln-opt', 'mxln-pr', 'mxln-rot', 'mxln-tr', 'mxln-tz', 'mxln-weg', 'mxln-x', 'mxln-xt', 'mxln-zi', 'mxln-bk', 'mxln-dnb', 'mxln-dx', 'mxln-zur', 'mxln-lnk', 'mxln-kc', 'mxln-sg', 'mxln-zkn', 'mxln-zynb', 'mxln-zq-j', 'mxln-zq-n' ); }
+function mxln_klicks() { return array( 'mxln-ik', 'mxln-sg', 'mxln-chip', 'mxln-dd', 'mxln-fc', 'mxln-gh', 'mxln-gk', 'mxln-mehr', 'mxln-opt', 'mxln-pr', 'mxln-rot', 'mxln-tr', 'mxln-tz', 'mxln-weg', 'mxln-x', 'mxln-xt', 'mxln-zi', 'mxln-bk', 'mxln-dnb', 'mxln-dx', 'mxln-zur', 'mxln-lnk', 'mxln-kc', 'mxln-sg', 'mxln-zkn', 'mxln-zynb', 'mxln-zq-j', 'mxln-zq-n', 'mxln-mb' ); }
 function mxln_css() {
 	static $f = false; if ( $f ) { return ''; } $f = true;
 	$css = <<<'CSS'
@@ -1031,6 +1044,25 @@ function mxln_css() {
 .mxln .mxln-tr{display:block;width:100%;padding:11px 14px;border-radius:16px;border:1px solid #e3ddf7;background:#fff;color:#14112b;text-align:left;cursor:pointer}
 .mxln-tr small{display:block;margin:0 0 3px;font-size:12px;font-weight:700;color:#6a6585}.mxln-tr em{display:block;margin:0 0 2px;font-style:normal;font-size:13px;font-weight:800;color:#4b2fd0}.mxln-tr span{display:block;font-size:14.5px;line-height:1.4;overflow-wrap:break-word}
 .mxln-such{margin:0 0 10px}
+/* Farbteppich nach Monaten (seit 1.539.0): je Bereich ein Streifen mit einem Kästchen pro Tag, alle Streifen stehen Tag für Tag untereinander */
+.mxln-mn{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 0}.mxln-mn b{min-width:150px;text-align:center;font-size:16px;font-weight:800;color:#14112b}
+.mxln-mg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 8px;align-items:center;margin:10px 0 0}
+.mxln-ml{font-size:11.5px;font-weight:800;color:#3b3660;line-height:1;white-space:nowrap}
+.mxln-ms{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:1.5px;min-width:0}
+.mxln-ms i{display:block;height:26px;border-radius:3px;background:#fff;font-style:normal;box-sizing:border-box}
+.mxln-ms i.le{box-shadow:inset 0 0 0 1px #d6d1e6}
+.mxln-ms i.zu{background:transparent}
+.mxln-ms i.zk{background:transparent}
+.mxln-ms i.h{border-bottom:3px solid #14112b}
+.mxln-ms i.s,.mxln-ms i.le.s{box-shadow:0 0 0 2px #14112b;position:relative;z-index:1}
+.mxln-mg.o .mxln-ms{cursor:pointer}
+.mxln-ms.mxln-mz{cursor:default}.mxln-ms.mxln-mz i{display:flex;justify-content:center;height:auto;background:transparent;font-size:9.5px;font-weight:700;color:#6a6585;line-height:1;white-space:nowrap;overflow:visible}
+.mxln-md{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#f1f2f6;font-size:13.5px;line-height:1.35;color:#14112b}.mxln-md span{flex:1 1 180px;min-width:0}.mxln-md b{font-weight:800}
+.mxln-mv{margin:16px 0 0}.mxln-mv>b{display:block;font-size:14px;font-weight:800;color:#14112b}.mxln-mv .mxln-mg{margin:6px 0 0;gap:4px 8px}.mxln-mv .mxln-ms i{height:18px}
+.mxln-mb{min-height:26px;min-width:44px;margin:0;padding:0 8px;border-radius:999px;border:1.5px solid #cfc8e6;background:#fff;color:#14112b;font-family:inherit;font-size:11.5px;font-weight:800;line-height:1;cursor:pointer}
+.mxln-mb.on{background:#14112b;border-color:#14112b;color:#fff}
+.mxln-mt{margin:20px 0 0;padding:14px 0 0;border-top:1px solid #e6e2f3;font-size:15.5px;font-weight:800;color:#14112b}
+@media(min-width:760px){.mxln-ms{gap:3px}.mxln-ms i{height:30px;border-radius:5px}.mxln-mv .mxln-ms i{height:22px}.mxln-ml{font-size:13px}.mxln-ms.mxln-mz i{font-size:11px}.mxln-mb{font-size:12.5px}}
 .mxln-tp{display:grid;grid-template-columns:26px repeat(12,minmax(0,1fr));grid-template-rows:auto repeat(7,auto);gap:4px}.mxln-tl{align-self:center;font-size:11.5px;font-weight:800;color:#6a6585;line-height:1}.mxln-tm{justify-self:start;white-space:nowrap;margin:0 0 2px}
 .mxln .mxln-tz{display:block;width:100%;aspect-ratio:1/1;min-height:0;padding:0;border:0;border-radius:6px;background:#eceaf5;cursor:pointer}.mxln .mxln-tz.zu{background:transparent;cursor:default}.mxln .mxln-tz.h{box-shadow:0 0 0 2px #2a1670}
 .mxln-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:10px 0 0;font-size:12.5px;font-weight:700;color:#3b3660}.mxln-leg i{display:block;width:14px;height:14px;border-radius:4px}
@@ -1148,7 +1180,7 @@ function mxln_js() {
 (function(){
  var W=document.getElementById("mxln");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
- var ESS=document.getElementById("mxln-essen"),RD=null,breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)},H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=(function(){var h=new Date().getHours();return h<4?"abend":(h<11?"morgen":(h<17?"mittag":"abend"))})(),WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null,auf=null,SHT=null,INS=false,dyEdit=false,tbAlt=false,UN=null,TSH=null,ub=null,USH=null,ESH=null;
+ var ESS=document.getElementById("mxln-essen"),RD=null,breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)},H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=(function(){var h=new Date().getHours();return h<4?"abend":(h<11?"morgen":(h<17?"mittag":"abend"))})(),WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",tepM=0,tepT=0,zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null,auf=null,SHT=null,INS=false,dyEdit=false,tbAlt=false,UN=null,TSH=null,ub=null,USH=null,ESH=null;
  var DAY=null,L={j:0,m:0,wo:"",jahre:[],sel:null,q:"",rows:[],total:0,more:false,da:false,laedt:false},ENT={fr:null,lb:"",tb:"",satz:null},FD={q:"",r:null,laedt:false},ft=0;
  var FARBE=["#eceaf5","#5b4a8a","#9d8fd0","#d5cdf0","#f3d27a","#e0b040"];
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
@@ -1373,7 +1405,7 @@ function mxln_js() {
   TOP.appendChild(hz);P.appendChild(TOP);if(wide&&un.children.length)P.appendChild(un);UN=null;
   if(tbAlt){if(!TSH){AC=GCOL.tb;var T={stumm:0};var B3=blatt("Frühere Einträge","Dein Tagebuch zum Nachlesen",function(){TSH=null;tbAlt=false;L.sel=null;if(!T.stumm)zeichne()});T.bd=B3.bd;T.zu=B3.zu;B3.m.firstChild.classList.add("mxln-breit");B3.bd.classList.add("mxln");B3.bd.style.margin="0";B3.fu.className="mxln-sf ein";var f3=btn("mxln-pr","Fertig");f3.onclick=function(){B3.zu()};B3.fu.appendChild(f3);TSH=T}
    var s3=TSH.bd.scrollTop;TSH.bd.innerHTML="";AC=GCOL.tb;fruehere(TSH.bd);TSH.bd.scrollTop=s3}
-  var UB=[["tep","🎨","Mein Farbteppich","Stimmung, Energie, Schlaf"],["zahl","🔢","In Zahlen","Dein Logbuch auf einen Blick"],["gut","✅","Was mir guttut","Und was mich runterzieht"],["koe","🫀","Mein Körper","Körpergefühl, was sich meldet"],["gef","💗","Meine Gefühle","Was ich am häufigsten fühle"],["glas","🌟","Lichtblick-Glas","Alles Gute gesammelt"],["exp","🧪","Mein Experiment",H.x&&!H.x.fertig?"Tag "+H.x.tag+" von "+H.x.tage:"Etwas ausprobieren"]].concat((H.bt||[]).some(function(b){return b.id==="zyklus"})?[["zyk","🌙","Mein Zyklus","Zyklustag, Phase, Stimmung"]]:[]),ug2=el("div","mxln-kg mxln-ubg");
+  var UB=[["tep","🎨","Mein Farbteppich","Stimmung, Energie, Körper, Schlaf"],["zahl","🔢","In Zahlen","Dein Logbuch auf einen Blick"],["gut","✅","Was mir guttut","Und was mich runterzieht"],["koe","🫀","Mein Körper","Körpergefühl, was sich meldet"],["gef","💗","Meine Gefühle","Was ich am häufigsten fühle"],["glas","🌟","Lichtblick-Glas","Alles Gute gesammelt"],["exp","🧪","Mein Experiment",H.x&&!H.x.fertig?"Tag "+H.x.tag+" von "+H.x.tage:"Etwas ausprobieren"]].concat((H.bt||[]).some(function(b){return b.id==="zyklus"})?[["zyk","🌙","Mein Zyklus","Zyklustag, Phase, Stimmung"]]:[]),ug2=el("div","mxln-kg mxln-ubg");
   var ufr=el("div","mxln-fr"),uh=el("div","mxln-ubh","Im Überblick");ufr.style.setProperty("--c",UBC);ufr.style.setProperty("--fc",UBC);uh.style.setProperty("--c",UBC);ufr.appendChild(uh);UB.forEach(function(a){var t=btn("mxln-kc mxln-uk","");t.style.setProperty("--c",UBC);t.setAttribute("data-u",a[0]);t.appendChild(el("i","",a[1]));t.appendChild(el("b","",a[2]));t.appendChild(el("small","",a[3]));t.onclick=function(){ub=a[0];zeichne()};ug2.appendChild(t)});var uf=window.mxfnEk?window.mxfnEk("logbuch",UBC,"rd"):null;if(uf)ufr.appendChild(uf);ufr.appendChild(ug2);P.appendChild(ufr);
   if(ub){var ut="";UB.forEach(function(a){if(a[0]===ub)ut=a[2]});if(USH&&USH.id!==ub){var u1=USH;USH=null;u1.stumm=1;u1.zu()}
    if(!USH){AC=UBC;var U={id:ub,stumm:0};var B2=blatt(ut,"",function(){if(U.stumm)return;USH=null;ub=null;xNeu=false;zeichne()});U.bd=B2.bd;U.zu=B2.zu;if(ub==="zyk")B2.m.firstChild.classList.add("mxln-zyb");B2.bd.classList.add("mxln");B2.bd.style.margin="0";B2.fu.className="mxln-sf ein";var f2=btn("mxln-pr","Fertig");f2.onclick=function(){B2.zu()};B2.fu.appendChild(f2);USH=U}
@@ -1464,15 +1496,23 @@ function mxln_js() {
  var weg=function(id,wo){if(id==="zyk"){var zi=(H.zy&&H.zy.inf)||[];if(!zi.length){wo.appendChild(el("p","mxln-je","Trag den ersten Tag deiner Periode ein, dann erscheinen hier deine Auswertungen."));return}var ueb=function(a){return String(a[0]).indexOf("Wo bist du")>-1||String(a[0]).indexOf("Hintergrund")>-1},kart=function(a){var c=el("div","mxln-karte"),h=el("div","mxln-kt"),t=el("div","mxln-zyi");t.innerHTML=a[1];if(String(a[0]).indexOf("Hintergrund")>-1){var d=document.createElement("details"),sm=document.createElement("summary");d.className="mxln-zyd";d.style.borderTop="0";sm.textContent=a[0];d.appendChild(sm);d.appendChild(t);c.appendChild(d);return c}h.appendChild(el("span","",a[0]));c.appendChild(h);c.appendChild(t);return c};zi.filter(ueb).forEach(function(a){wo.appendChild(kart(a))});wo.appendChild(zyTabKarte());return}
  if(!WEG){wo.appendChild(el("p","mxln-lade","Lädt …"));post({o:"weg"},function(er,d){if(!ub)return;if(er||!d||!d.weg){wo.innerHTML="";wo.appendChild(el("p","mxln-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;zeichne()});return}
   var nk=function(k){k.classList.add("mxln-nackt");wo.appendChild(k)};
-  var tk=karte("Mein Farbteppich","12 Wochen"),tg=el("div","mxln-g3"),tp=el("div","mxln-tp"),hd=H.tag;tk.appendChild(el("p","mxln-info","Jedes Feld ist ein Tag. Die Farbe zeigt, wie es dir ging."));
-  [["st","Stimmung"],["en","Energie"],["sl","Schlaf"]].forEach(function(a){var o=btn("mxln-opt"+(tep===a[0]?" on":""),a[1]);o.setAttribute("data-w",a[0]);o.onclick=function(){tep=a[0];zeichne()};tg.appendChild(o)});tk.appendChild(tg);tp.style.marginTop="12px";
-  (WEG.tep||[]).forEach(function(x){if(!x){var l=el("span","mxln-tz zu");tp.appendChild(l);return}var v=Math.round(x[tep]||0),b=btn("mxln-tz"+(x.d===hd?" h":""),"");b.style.background=FARBE[v]||FARBE[0];b.setAttribute("aria-label",x.l+(v?": "+zahl(x[tep]):""));b.title=x.l;b.setAttribute("data-v",v);b.onclick=function(){tagBlatt(x.d)};tp.appendChild(b)});
-  [].forEach.call(tp.children,function(c,i){c.style.gridColumn=String(Math.floor(i/7)+2);c.style.gridRow=String(i%7+2)});
-  var t0=(WEG.tep||[])[0];if(t0&&t0.d){var q=t0.d.split("-"),MN=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],mv=-1;
-   for(var ci=0;ci<12;ci++){var dd=new Date(Date.UTC(+q[0],+q[1]-1,+q[2]+ci*7)),mm=dd.getUTCMonth();if(mm!==mv){var ml=el("span","mxln-tl mxln-tm",MN[mm]);ml.style.gridColumn=String(ci+2);ml.style.gridRow="1";tp.appendChild(ml);mv=mm}}
-   ["Mo","Di","Mi","Do","Fr","Sa","So"].forEach(function(n,ri){var wl=el("span","mxln-tl",n);wl.style.gridColumn="1";wl.style.gridRow=String(ri+2);tp.appendChild(wl)})}
-  tk.appendChild(tp);
-  var lg=el("div","mxln-leg");lg.appendChild(document.createTextNode(tep==="st"?"schwer":(tep==="en"?"leer":"schlecht")));[1,2,3,4,5].forEach(function(n){var i=el("i","");i.style.background=FARBE[n];lg.appendChild(i)});lg.appendChild(document.createTextNode(tep==="st"?"super":(tep==="en"?"voll":"sehr gut")));lg.appendChild(el("span","","· Tippe einen Tag an."));tk.appendChild(lg);if(id==="tep")nk(tk);
+  // Farbteppich nach Monaten (seit 1.539.0): oben ein Monat mit allen Bereichen untereinander (Tag für Tag vergleichbar), darunter je Bereich die letzten Monate
+  var tk=karte("Mein Farbteppich","Monat für Monat"),MON=WEG.mon||[],BER=[["st","Stimmung"],["en","Energie"],["ko","Körper"],["sl","Schlaf"]];if(tepM>=MON.length)tepM=0;
+  var streifen=function(w,m,sel){var r=el("div","mxln-ms");for(var q=0;q<31;q++){var c=el("i","");if(q>=m.t)c.className="zu";else if(m.h&&q+1>m.h)c.className="zk";else if(!w[q])c.className="le";else c.style.background=FARBE[w[q]]||FARBE[0];if(m.h===q+1)c.classList.add("h");if(sel===q+1)c.classList.add("s");r.appendChild(c)}return r};
+  tk.appendChild(el("p","mxln-info","Jedes Kästchen ist ein Tag, jede Zeile ein Bereich. Stehen gleiche Farben untereinander, hängen die Bereiche zusammen."));
+  var M=MON[tepM];if(M){var mn=el("div","mxln-mn"),mz=btn("mxln-dnb","‹"),mv=btn("mxln-dnb","›");mz.setAttribute("aria-label","Monat davor");mv.setAttribute("aria-label","Monat danach");
+   if(tepM>=MON.length-1){mz.disabled=true;mz.className+=" zu"}else mz.onclick=function(){tepM++;tepT=0;zeichne()};if(tepM<=0){mv.disabled=true;mv.className+=" zu"}else mv.onclick=function(){tepM--;tepT=0;zeichne()};
+   mn.appendChild(mz);mn.appendChild(el("b","",M.n));mn.appendChild(mv);tk.appendChild(mn);
+   var gt=el("div","mxln-mg o"),zl=el("div","mxln-ms mxln-mz");for(var zi=0;zi<31;zi++)zl.appendChild(el("i","",zi<M.t&&(zi===0||(zi+1)%5===0)?String(zi+1):""));gt.appendChild(el("span","mxln-ml",""));gt.appendChild(zl);
+   BER.forEach(function(a){gt.appendChild(el("span","mxln-ml",a[1]));gt.appendChild(streifen(M[a[0]]||[],M,tepT))});
+   gt.onclick=function(e){var sx=e.target.closest?e.target.closest(".mxln-ms"):null;if(!sx)return;var r=sx.getBoundingClientRect(),n=Math.floor((e.clientX-r.left)/r.width*31)+1;if(n<1||n>M.t||(M.h&&n>M.h))return;tepT=n;zeichne()};tk.appendChild(gt);
+   var lg=el("div","mxln-leg");lg.appendChild(document.createTextNode("niedrig"));[1,2,3,4,5].forEach(function(n){var i=el("i","");i.style.background=FARBE[n];lg.appendChild(i)});lg.appendChild(document.createTextNode("hoch"));var li0=el("i","");li0.style.background="#fff";li0.style.boxShadow="inset 0 0 0 1px #d6d1e6";li0.style.marginLeft="8px";lg.appendChild(li0);lg.appendChild(document.createTextNode("nichts eingetragen"));tk.appendChild(lg);
+   var md=el("div","mxln-md"),ms=el("span","");if(tepT&&tepT<=M.t){ms.appendChild(el("b","",tepT+". "+M.n+": "));ms.appendChild(document.createTextNode(BER.map(function(a){var v=(M[a[0]]||[])[tepT-1]||0;return a[1]+" "+(v?v+" von 5":"–")}).join(" · ")));md.appendChild(ms);var mo=btn("mxln-gh","Tag öffnen"),dk=M.k+"-"+("0"+tepT).slice(-2);mo.onclick=function(){tagBlatt(dk)};md.appendChild(mo)}
+   else{ms.textContent="Tippe einen Tag an, dann stehen hier seine Werte.";md.appendChild(ms)}tk.appendChild(md);
+   if(MON.length>1){tk.appendChild(el("p","mxln-mt","Im Vergleich: die letzten Monate"));tk.appendChild(el("p","mxln-info","Je Bereich eine Zeile pro Monat. Tippe einen Monat an, dann steht er oben mit allen Bereichen."));
+    BER.forEach(function(a){var bl=el("div","mxln-mv"),g=el("div","mxln-mg");bl.appendChild(el("b","",a[1]));MON.forEach(function(m,ix){var lb=btn("mxln-mb"+(ix===tepM?" on":""),m.kn);lb.setAttribute("aria-label",m.n+" oben zeigen");lb.onclick=function(){tepM=ix;tepT=0;zeichne();setTimeout(function(){var x=document.querySelector(".mxln-mn");try{if(x)x.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},80)};g.appendChild(lb);g.appendChild(streifen(m[a[0]]||[],m,0))});bl.appendChild(g);tk.appendChild(bl)})}}
+  else tk.appendChild(el("p","mxln-info","Sobald du Stimmung, Energie, Körper oder Schlaf einträgst, füllt sich dein Farbteppich."));
+  if(id==="tep")nk(tk);
   var z=WEG.z||{},zk=karte("In Zahlen",""),zg=el("div","mxln-zk rz");zk.appendChild(el("p","mxln-info","Dein Logbuch auf einen Blick."));[[z.tage||0,"Tage eingetragen"],[z.serie||0,"Tage in Folge"],[z.tb||0,"Tagebuch-Einträge"],[zahl(z.st7),"Stimmung, 7 Tage"],[zahl(z.en7),"Energie, 7 Tage"],[z.lb||0,"Lichtblicke"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));zg.appendChild(d)});zk.appendChild(zg);if(id==="zahl")nk(zk);
   if((WEG.zeiten||[]).length){var uk=karte("Meine Tageszeiten","Stimmung · Energie"),ug=el("div","mxln-zk rz zt");uk.appendChild(el("p","mxln-info","Wann am Tag es dir im Schnitt am besten geht."));WEG.zeiten.forEach(function(a){var d=el("div","");d.appendChild(el("b","",zahl(a[1])+" · "+zahl(a[2])));d.appendChild(el("small","",a[0]));ug.appendChild(d)});uk.appendChild(ug);if(id==="zahl")wo.appendChild(uk)}
   var gl=WEG.glas||{n:0,l:[]},gk=karte("🌟 Mein Lichtblick-Glas",""),gw=el("div","mxln-glas"),gm=el("span","");gk.appendChild(el("p","mxln-info","Alles Gute, das du gesammelt hast. Zieh einen, wenn du ihn brauchst."));gw.appendChild(glasSvg(gl.n));gm.appendChild(el("b","",String(gl.n)));gm.appendChild(el("small","",gl.n===1?"Lichtblick gesammelt":"Lichtblicke gesammelt"));

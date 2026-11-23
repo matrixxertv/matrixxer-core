@@ -39,6 +39,7 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-23' => array(
+			array( 'neu', '<b>Farbteppich Monat für Monat</b>: Im Logbuch siehst du Stimmung, Energie, Körper und Schlaf jetzt Tag für Tag untereinander und erkennst auf einen Blick, was zusammenhängt. Darunter stehen die letzten Monate im Vergleich.' ),
 			array( 'neu', '<b>Gefühle einfach eintippen</b>: Statt langer Listen tippst du jetzt ein, was du fühlst oder was dein Körper meldet. Beim Tippen erscheinen passende Wörter, und alles wird von selbst der richtigen Kategorie und dem Oberaspekt (dem inneren Anteil dahinter) zugeordnet.' ),
 		),
 		'2026-11-21' => array(

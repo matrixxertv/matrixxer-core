@@ -31,12 +31,12 @@ pruefe( null === mxln_frage_teile( 'Normaler Eintrag ❓' ) && mxln_frage_teile(
 pruefe( 'Kurz' === mxln_kurz( "  Kurz \n " ) && 'abcde …' === mxln_kurz( 'abcdefgh', 5 ) && "a b" === mxln_kurz( "a\n\n b" ), 'Kürzen' );
 
 // Tageswerte
-pruefe( mxln_tagwert( array( 'st' => 2, 'en' => 4, 'f' => array( 'ko_schlaf' => 5 ) ), array( 'c' => array( 'morgen' => array( 's' => 3 ), 'abend' => array( 's' => 4 ) ) ) ) === array( 'st' => 3.5, 'en' => 4, 'sl' => 5 ), 'Tageswert: Stimmung aus den Tageszeiten' );
-pruefe( mxln_tagwert( array( 'st' => 2 ), array() ) === array( 'st' => 2.0, 'en' => 0, 'sl' => 0 ) && mxln_tagwert( array(), array() ) === array( 'st' => 0.0, 'en' => 0, 'sl' => 0 ), 'Tageswert: Rückfall und leer' );
+pruefe( mxln_tagwert( array( 'st' => 2, 'en' => 4, 'f' => array( 'ko_schlaf' => 5 ) ), array( 'c' => array( 'morgen' => array( 's' => 3 ), 'abend' => array( 's' => 4 ) ) ) ) === array( 'st' => 3.5, 'en' => 4, 'sl' => 5, 'ko' => 0 ), 'Tageswert: Stimmung aus den Tageszeiten' );
+pruefe( mxln_tagwert( array( 'st' => 2 ), array() ) === array( 'st' => 2.0, 'en' => 0, 'sl' => 0, 'ko' => 0 ) && 4 === mxln_tagwert( array( 'f' => array( 'ko_gesamt' => 4 ) ), array() )['ko'] && mxln_tagwert( array(), array() ) === array( 'st' => 0.0, 'en' => 0, 'sl' => 0, 'ko' => 0 ), 'Tageswert: Rückfall und leer' );
 $e = array( '2026-11-10' => array( 'en' => 4, 'f' => array( 'x' => 1 ) ), '2026-11-11' => array( 'tx' => 'Text', 'f' => array() ), '2026-11-08' => array( 'st' => 3 ), '2026-10-01' => array( 'en' => 1 ) );
 $g = array( '2026-11-12' => array( 'c' => array( 'morgen' => array( 's' => 5 ) ) ), '2026-11-10' => array( 'c' => array( 'mittag' => array( 's' => 2 ) ) ), '2026-11-09' => array( 'k' => 1 ) );
 $w = mxln_werte( $e, $g, '2026-11-01' );
-pruefe( array_keys( $w ) === array( '2026-11-08', '2026-11-10', '2026-11-12' ) && $w['2026-11-10'] === array( 'st' => 2.0, 'en' => 4, 'sl' => 0 ) && 5.0 === $w['2026-11-12']['st'], 'Werte: ' . json_encode( $w ) );
+pruefe( array_keys( $w ) === array( '2026-11-08', '2026-11-10', '2026-11-12' ) && $w['2026-11-10'] === array( 'st' => 2.0, 'en' => 4, 'sl' => 0, 'ko' => 0 ) && 5.0 === $w['2026-11-12']['st'], 'Werte: ' . json_encode( $w ) );
 $a = mxln_tage_aktiv( $e, $g ); pruefe( array_keys( $a ) == array( '2026-11-10', '2026-11-11', '2026-11-08', '2026-10-01', '2026-11-12' ) && ! isset( $a['2026-11-09'] ), 'Aktive Tage: ' . json_encode( array_keys( $a ) ) );
 pruefe( 3 === mxln_serie( $a, '2026-11-12' ) && 2 === mxln_serie( $a, '2026-11-11' ) && 3 === mxln_serie( $a, '2026-11-13' ) && 0 === mxln_serie( $a, '2026-11-14' ) && 0 === mxln_serie( array(), '2026-11-12' ), 'Serie (heute oder gestern zählt)' );
 pruefe( 3.3 === mxln_schnitt( $w, 'st', '2026-11-06', '2026-11-12' ) && 4.0 === mxln_schnitt( $w, 'en', '2026-11-06', '2026-11-12' ) && null === mxln_schnitt( $w, 'sl', '2026-11-06', '2026-11-12' ) && 3.0 === mxln_schnitt( $w, 'st', '2026-11-08', '2026-11-08' ), 'Durchschnitt: ' . json_encode( mxln_schnitt( $w, 'st', '2026-11-06', '2026-11-12' ) ) );
@@ -44,6 +44,12 @@ pruefe( 3.3 === mxln_schnitt( $w, 'st', '2026-11-06', '2026-11-12' ) && 4.0 === 
 // Farbteppich: 12 Wochen ab Montag, Donnerstag 12.11. steht in Zeile 4 der letzten Spalte, danach Zukunft
 $t = mxln_teppich_aus( $w, '2026-11-12' );
 pruefe( 84 === count( $t ) && '2026-08-24' === $t[0]['d'] && 1 === (int) gmdate( 'N', strtotime( $t[0]['d'] ) ) && '2026-11-12' === $t[80]['d'] && 5.0 === $t[80]['st'] && null === $t[81] && null === $t[83] && '2026-11-10' === $t[78]['d'] && 4 === $t[78]['en'] && 0 === $t[79]['en'], 'Teppich: ' . json_encode( array( $t[0], $t[80], $t[81] ) ) );
+// Farbteppich nach Monaten (seit 1.539.0): laufender Monat plus sechs davor, ein Wert pro Tag und Bereich
+$mo = mxln_monate_aus( array( '2026-11-10' => array( 'st' => 2.4, 'en' => 4, 'sl' => 0, 'ko' => 5 ), '2026-10-31' => array( 'st' => 4.6, 'en' => 0, 'sl' => 9, 'ko' => 0 ), '2026-02-28' => array( 'st' => 1 ) ), '2026-11-12' );
+pruefe( 7 === count( $mo ) && '2026-11' === $mo[0]['k'] && 'November 2026' === $mo[0]['n'] && 30 === $mo[0]['t'] && 12 === $mo[0]['h'] && 30 === count( $mo[0]['st'] ), 'Monate: laufender Monat zuerst, 30 Tage, heute markiert' );
+pruefe( 2 === $mo[0]['st'][9] && 4 === $mo[0]['en'][9] && 5 === $mo[0]['ko'][9] && 0 === $mo[0]['sl'][9] && 0 === $mo[0]['st'][0], 'Monate: Werte am richtigen Tag, gerundet, leer = 0' );
+pruefe( 'Okt' === $mo[1]['kn'] && 31 === $mo[1]['t'] && 0 === $mo[1]['h'] && 5 === $mo[1]['st'][30] && 5 === $mo[1]['sl'][30] && '2026-05' === $mo[6]['k'], 'Monate: Oktober mit 31 Tagen, Werte auf 5 begrenzt, sechs Monate zurück' );
+$mj = mxln_monate_aus( array(), '2027-02-03' ); pruefe( '2027-02' === $mj[0]['k'] && 28 === $mj[0]['t'] && '2026-12' === $mj[2]['k'] && 'Dezember 2026' === $mj[2]['n'] && array() === mxln_monate_aus( array(), 'x' ), 'Monate: Jahreswechsel, Februar, ungültiges Datum' );
 $t = mxln_teppich_aus( array(), '2026-11-15' ); pruefe( 84 === count( $t ) && '2026-11-15' === $t[83]['d'] && '2026-08-24' === $t[0]['d'], 'Teppich am Sonntag voll' );
 $t = mxln_teppich_aus( array(), '2026-11-16' ); pruefe( '2026-11-16' === $t[77]['d'] && null === $t[78] && '2026-08-31' === $t[0]['d'], 'Teppich am Montag: neue Spalte' );
 

@@ -69,6 +69,11 @@ if ( ! defined( 'MXC_DIR' ) ) { define( 'MXC_DIR', dirname( __DIR__ ) . '/' ); }
 require "$R/modules/119-gefuehle.php"; require "$R/modules/122-tippfeld.php"; require "$R/modules/75-tagebuch-privat.php"; require "$R/modules/88-beobachter.php"; require "$R/modules/108-logbuch-neu.php"; require "$R/modules/106-beobachter-neu.php"; require "$R/modules/107-nachtlabor-neu.php";
 require "$R/modules/110-hover-schutz.php"; require "$R/modules/117-medialitaet.php"; require "$R/modules/120-schnelleintrag.php";
 if ( isset( $_GET['reset'] ) ) { update_user_meta( 1, 'mxtb_s', array( 'an' => array( 'zyklus', 'koerper', 'beziehung', 'gefuehle' ), 'zs' => array( gmdate( 'Y-m-d', time() - 6 * 86400 ) ) ) ); }
+if ( isset( $_GET['demo'] ) ) { // Beispielwerte für den Farbteppich: sieben Monate Stimmung, Energie, Körper, Schlaf (mit Lücken)
+	$e = array(); mt_srand( 7 ); for ( $i = 0; $i < 215; $i++ ) { if ( 0 === mt_rand( 0, 5 ) ) { continue; } $d = gmdate( 'Y-m-d', time() - $i * 86400 ); $b = 3 + 1.6 * sin( $i / 4.5 ); $v = function ( $x ) { return max( 1, min( 5, (int) round( $x + mt_rand( -8, 8 ) / 10 ) ) ); };
+		$e[ $d ] = array( 'st' => $v( $b ), 'en' => $v( $b ), 'tx' => '', 'ts' => time(), 'f' => array( 'ko_gesamt' => mt_rand( 0, 4 ) ? $v( $b - 0.4 ) : 0, 'ko_schlaf' => mt_rand( 0, 3 ) ? $v( 3 + 1.2 * cos( $i / 3 ) ) : 0 ) ); }
+	update_user_meta( 1, 'mxtb_e', $e );
+}
 if ( isset( $_GET['ajax'] ) ) { $a = (string) ( $_POST['action'] ?? '' ); if ( isset( $GLOBALS['MXT_A'][ 'wp_ajax_' . $a ] ) ) { $GLOBALS['MXT_A'][ 'wp_ajax_' . $a ](); } wp_send_json_error( 'unbekannt' ); }
 $seite = sanitize_key( $_GET['seite'] ?? 'lo' ); $ans = array( 'se' => 'selbsterkenntnis', 'lo' => 'privat', 'nl' => 'nachtlabor' ); $_GET['ansicht'] = $ans[ $seite ] ?? '';
 if ( isset( $_GET['roh'] ) ) { header( 'Content-Type: application/json' ); echo json_encode( $GLOBALS['wpdb']->zeilen( mxtr_t( 'seq' ) ), JSON_UNESCAPED_UNICODE ); exit; } // für den Browser-Test: gespeicherte Träume
