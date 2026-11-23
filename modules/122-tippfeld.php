@@ -240,29 +240,31 @@ function mxtp_html() {
 add_action( 'wp_head', function () { if ( mxtp_hier() ) { echo mxtp_html(); } }, 30 ); // phpcs:ignore WordPress.Security.EscapeOutput
 
 function mxtp_css() {
-	return <<<'HTML'
+	$css = <<<'HTML'
 <style id="mxtp-css">
-.mxtp{display:flex;flex-direction:column;gap:8px;margin:0 0 8px;min-width:0;text-align:left}
-.mxtp-z{display:flex;gap:8px;align-items:stretch;min-width:0}
-.mxtp-z input.mxtp-in{flex:1 1 auto;min-width:0;width:100%;min-height:46px;margin:0;box-sizing:border-box;padding:10px 12px;border:2px solid #cdbfff;border-radius:14px;background:#fff;color:#14112b;font:inherit;font-size:16px;font-weight:600;box-shadow:none}
-.mxtp-z input.mxtp-in:focus{outline:2px solid #14112b;outline-offset:1px}
-.mxtp button{font:inherit;margin:0;box-shadow:none;text-transform:none;letter-spacing:0;cursor:pointer}
-.mxtp .mxtp-add{flex:none;min-height:46px;padding:0 14px;border:0;border-radius:14px;background:#14112b;color:#fff;font-size:14.5px;font-weight:800}
+.mxtp{display:flex;flex-direction:column;gap:8px;margin:0 0 8px;min-width:0;max-width:100%;text-align:left;box-sizing:border-box}
+.mxtp-z{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;min-width:0;width:100%;box-sizing:border-box}
+.mxtp .mxtp-z input.mxtp-in{display:block!important;float:none!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:46px!important;margin:0!important;box-sizing:border-box!important;padding:10px 12px!important;border:2px solid #cdbfff!important;border-radius:14px!important;background:#fff!important;color:#14112b!important;font:inherit;font-size:16px!important;font-weight:600;line-height:1.3!important;box-shadow:none!important}
+.mxtp .mxtp-z input.mxtp-in:focus{outline:2px solid #14112b;outline-offset:1px}
+.mxtp button{font:inherit;margin:0!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important;cursor:pointer;float:none!important;box-sizing:border-box!important;line-height:1.2!important}
+.mxtp .mxtp-add{display:block!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:46px!important;padding:0 14px!important;border:0!important;border-radius:14px!important;background:#14112b!important;color:#fff!important;font-size:14.5px!important;font-weight:800!important;white-space:nowrap}
 .mxtp .mxtp-add:disabled{opacity:.5}
 .mxtp-vs{display:flex;flex-wrap:wrap;gap:6px}
 .mxtp-vs:empty,.mxtp-st:empty,.mxtp-aus:empty{display:none}
-.mxtp .mxtp-v{min-height:40px;padding:4px 14px;border:2px solid #cdbfff;border-radius:999px;background:#fff;color:#14112b;font-size:14.5px;font-weight:700}
+.mxtp .mxtp-v{display:inline-block!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:40px!important;padding:4px 14px!important;border:2px solid #cdbfff!important;border-radius:999px!important;background:#fff!important;color:#14112b!important;font-size:14.5px!important;font-weight:700!important}
 .mxtp-st{margin:0;font-size:13.5px;color:#3b3660}
 .mxtp-st.f{color:#a3271f;font-weight:700}
 .mxtp-aus{display:flex;flex-direction:column;gap:6px}
-.mxtp-e{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 4px 12px;border-radius:12px;background:#fff;border:1px solid #cdbfff;color:#14112b}
+.mxtp-e{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 4px 12px;border-radius:12px;background:#fff;border:1px solid #cdbfff;color:#14112b;box-sizing:border-box;max-width:100%}
 .mxtp-e>span{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
-.mxtp-e b{font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.mxtp-e b{font-size:15px;font-weight:800;overflow-wrap:anywhere;color:#14112b}
 .mxtp-e small{font-size:12.5px;color:#3b3660;overflow-wrap:anywhere}
-.mxtp .mxtp-x{flex:none;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#14112b;font-size:16px;font-weight:800}
+.mxtp .mxtp-x{display:block!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#14112b!important;font-size:16px!important;font-weight:800!important}
 @media(min-width:700px){.mxtp-aus{flex-direction:row;flex-wrap:wrap}.mxtp-e{flex:0 1 auto;max-width:100%}}
 </style>
 HTML;
+	// Themes färben und verbreitern Knöpfe beim Antippen: dieselben Regeln gelten auch für :hover, :focus und :active (modules/110-hover-schutz.php)
+	return function_exists( 'mxhs_guard' ) ? mxhs_guard( $css, array( 'mxtp-add', 'mxtp-v', 'mxtp-x' ) ) : $css;
 }
 function mxtp_js() {
 	return <<<'HTML'
