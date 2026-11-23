@@ -306,12 +306,50 @@ function mxdd_html( $uid ) {
 	$ci = (string) apply_filters( 'mxdd_oben', '', $uid ); // der Check-in (modules/111-checkin.php) mit seinen Bausteinen: steht in der Karte der Stationen
 	if ( ! ( function_exists( 'mxci_aktiv' ) && mxci_aktiv() ) ) { $top .= $ci; $ci = ''; } // ohne Check-in bleiben die Streifen der Morgen- und Abend-Runde oben stehen
 	$h = mxdd_stationen_html( $ci, $snk );
+	$zkh = function_exists( 'mxdd_zaehler_html' ) ? mxdd_zaehler_html( $uid ) : '';
 	$ft = '<p class="mxdd-ft"><a href="' . esc_url( $set ) . '">⚙️ Was soll hier stehen?</a>' . ( function_exists( 'mxse_zk_karte_html' ) ? '<button type="button" class="mxdd-zkb" data-zkk="1">🔢 Zähler einstellen</button>' : '' ) . '</p>' . ( function_exists( 'mxse_zk_karte_html' ) ? mxdd_zk_skript() : '' );
 	$tabs = '';
 	if ( function_exists( 'mxst_voll' ) && function_exists( 'mxst_html' ) && mxst_voll() ) {
 		$tabs = '<div class="mxdd-tabs"><button type="button" class="on" data-t="d">☀️ Daily ToDo</button><button type="button" data-t="r">🧘 Ruhepol</button></div>';
 	}
-	return mxdd_css() . '<div class="mxdd-w">' . $tabs . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $ft . '</div><div class="mxdd-rp" hidden></div></div>' . mxdd_js() . mxdd_stationen_js() . ( '' !== $tabs ? mxdd_tabs_js() : '' );
+	return mxdd_css() . '<div class="mxdd-w">' . $tabs . '<div class="mxdd"' . $wurzel . '>' . $top . $h . $zkh . $ft . '</div><div class="mxdd-rp" hidden></div></div>' . mxdd_js() . mxdd_stationen_js() . ( '' !== $tabs ? mxdd_tabs_js() : '' );
+}
+// Seit 1.534.0: die Zähler als kompakte Kacheln unten in „Mein Tag“, direkt zum Antippen (gleiche Auswahl wie die Zähler-Karte oben; ausgeblendete Zähler fehlen auch hier).
+function mxdd_zaehler_html( $uid ) {
+	if ( ! function_exists( 'mxz_liste' ) || ! function_exists( 'mxz_stand' ) ) { return ''; }
+	$aus = function_exists( 'mxa_zk_aus' ) ? mxa_zk_aus( $uid ) : array(); $k = '';
+	try {
+		$zl = mxz_liste(); $ec = function_exists( 'mxz_eigen_c' ) ? mxz_eigen_c( $uid ) : null; if ( $ec ) { $zl['eigen'] = $ec; }
+		foreach ( $zl as $c ) {
+			if ( isset( $aus[ (string) $c['slug'] ] ) ) { continue; }
+			$st = mxz_stand( $uid, $c ); $ziel = (int) ( $st['ziel'] ?? 0 ); $n = (int) ( $st['heute'] ?? 0 ); $min = 'minuten' === $c['art'];
+			$stand = '<b data-zkn>' . $n . '</b>' . ( $ziel > 0 && ! $min ? '<small>/ ' . $ziel . '</small>' : ( $min ? '<small>Min</small>' : '' ) );
+			$ic = trim( (string) ( $c['icon'] ?? '' ) ); $nm = '<span class="zn">' . ( '' !== $ic ? '<i aria-hidden="true">' . esc_html( $ic ) . '</i>' : '' ) . '<em>' . esc_html( (string) $c['titel'] ) . '</em></span>';
+			if ( in_array( $c['art'], array( 'tipp', 'tagesmal' ), true ) ) {
+				$k .= '<div class="mxdd-zc" data-zkc="' . esc_attr( (string) $c['slug'] ) . '">' . $nm . '<span class="zs">' . $stand . '</span><button type="button" class="zp" data-zk-z="' . esc_attr( (string) $c['slug'] ) . '" aria-label="' . esc_attr( (string) $c['titel'] . ': +1' ) . '">+</button></div>';
+			} else {
+				$url = function_exists( 'mxz_url' ) ? (string) mxz_url( $c ) : ''; $tag = '' !== $url ? 'a' : 'div';
+				$k .= '<' . $tag . ' class="mxdd-zc zl"' . ( '' !== $url ? ' href="' . esc_url( $url ) . '"' : '' ) . '>' . $nm . '<span class="zs">' . $stand . '</span><span class="zp zg" aria-hidden="true">›</span></' . $tag . '>';
+			}
+		}
+		if ( function_exists( 'mxa_zk_extra' ) ) {
+			foreach ( mxa_zk_extra( $uid ) as $xz ) {
+				if ( isset( $aus[ 'x_' . $xz[0] ] ) ) { continue; }
+				$k .= '<div class="mxdd-zc" data-zkc="x_' . esc_attr( (string) $xz[0] ) . '"><span class="zn"><i aria-hidden="true">' . ( 'int' === $xz[0] ? '🎯' : '🌟' ) . '</i><em>' . esc_html( (string) $xz[1] ) . '</em></span><span class="zs"><b data-zkn>' . (int) $xz[2] . '</b>' . ( $xz[3] ? '<small>/ ' . (int) $xz[3] . '</small>' : '' ) . '</span><button type="button" class="zp" data-zk-x="' . esc_attr( (string) $xz[0] ) . '" aria-label="' . esc_attr( (string) $xz[1] . ': +1' ) . '">+</button></div>';
+			}
+		}
+	} catch ( \Throwable $e ) { return ''; }
+	if ( '' === $k ) { return ''; }
+	$cfg = wp_json_encode( array( 'zp' => admin_url( 'admin-post.php' ), 'zn' => wp_create_nonce( 'mxz_plus' ), 'xu' => admin_url( 'admin-ajax.php' ), 'xn' => wp_create_nonce( 'mxa_zx' ) ) );
+	$css = '<style>.mxdd-zk{margin:12px 0 0;border:3px solid #3f7f8c;border-radius:18px;overflow:hidden;background:#fff}.mxdd-zk>h4{margin:0;padding:9px 14px;background:#3f7f8c;color:#fff;font-size:15px;font-weight:800;line-height:1.2}.mxdd-zg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}@media(min-width:700px){.mxdd-zg{grid-template-columns:repeat(3,minmax(0,1fr))}}'
+		. '.mxdd-zc{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:5px 6px 5px 9px;border:1.5px solid #cfe3e6;border-radius:14px;background:#f2f9fa;color:#14112b;text-decoration:none!important;box-sizing:border-box}.mxdd-zc .zn{flex:1;min-width:0;display:flex;align-items:center;gap:5px}.mxdd-zc .zn i{font-style:normal;font-size:17px;line-height:1;flex:none}.mxdd-zc .zn em{font-style:normal;font-size:12.5px;font-weight:700;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+		. '.mxdd-zc .zs{flex:none;display:flex;align-items:baseline;gap:2px;white-space:nowrap}.mxdd-zc .zs b{font-size:15px;font-weight:800;color:#2f6470}.mxdd-zc .zs small{font-size:10.5px;color:#5d7f86}'
+		. '.mxdd-zc .zp{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0;padding:0;border:0;border-radius:50%;background:#3f7f8c;color:#fff;font:inherit;font-size:20px;font-weight:800;line-height:1;cursor:pointer;box-shadow:none}.mxdd-zc .zp:disabled{opacity:.5}.mxdd-zc .zg{background:transparent;color:#3f7f8c;font-size:22px}.mxdd-zc.zk{border-color:#3f7f8c}</style>';
+	$js = '<script>(function(){var C=' . $cfg . ',R=document;if(window.mxddZk)return;window.mxddZk=1;var set=function(b,n,z){var c=b.closest(".mxdd-zc"),e=c&&c.querySelector("[data-zkn]");if(e)e.textContent=n;if(c)c.classList.toggle("zk",z>0&&n>=z)};'
+		. 'R.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".mxdd-zk button.zp");if(!b||b.disabled)return;e.preventDefault();b.disabled=true;var f=new FormData(),zx=b.getAttribute("data-zk-x"),u,fin=function(){b.disabled=false};'
+		. 'if(zx){f.append("action","mxa_zx");f.append("k",zx);f.append("n",C.xn);u=C.xu}else{f.append("action","mxz_plus");f.append("mxz_fe","1");f.append("z",b.getAttribute("data-zk-z"));f.append("art","a");f.append("ajax","1");f.append("_wpnonce",C.zn);u=C.zp}'
+		. 'fetch(u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){fin();if(!j||!j.success)return;var d=j.data||{},n=zx?+d.n:+d.heute;if(isNaN(n))return;set(b,n,+d.ziel||0);if(zx){try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:zx,n:n}}))}catch(x){}}}).catch(fin)});})();</script>';
+	return $css . '<div class="mxdd-zk"><h4>🔢 Zähler · tippen zum Zählen</h4><div class="mxdd-zg">' . $k . '</div></div>' . $js;
 }
 // Ajax: Ruhepol (tägliche Übersicht) in den zweiten Reiter laden
 add_action( 'wp_ajax_mxdd_rp', function () {
