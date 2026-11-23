@@ -1,0 +1,330 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+/*
+ * Tippfeld statt Auswahlliste (seit 1.538.0).
+ *
+ * Überall, wo früher eine Liste aufging (Gefühle, Körper-Beschwerden, Zyklus-Beschwerden, „Was ist gerade da?“, Reaktion aufs Essen,
+ * Trigger „Wodurch?“, Beziehung), steht nur noch ein Feld zum Tippen. Beim Tippen erscheinen ein paar passende Wörter.
+ * Die bisherigen Listen bleiben im Hintergrund der Sortierschlüssel: Jedes Wort wird seiner Kategorie zugeordnet, Gefühle zusätzlich ihrem Oberaspekt.
+ * Tippfehler und andere Schreibweisen werden dem richtigen Wort zugeordnet. Ein unbekanntes Wort sortiert die KI einmal ein;
+ * es steht dann im Admin (Inhalte, Gefühle) unter „Neu, bitte prüfen“. Andere Mitglieder sehen ein neues Wort erst als Vorschlag, wenn es dort übernommen wurde.
+ *
+ * Gespeichert: Option mxtp_auto = array( Art => array( Schlüssel => array( w Wort, g Kategorie, a Oberaspekt, gl gleichbedeutendes Listenwort, ok 0 offen / 1 übernommen / -1 abgelehnt, ki 0/1, ts, u ) ) ).
+ */
+
+// Arten: Schlüssel => array( Name im Admin, Platzhalter im Feld )
+function mxtp_arten() {
+	return array(
+		'gf'          => array( 'Gefühl', 'Gefühl eintippen …' ),
+		'ko_besch'    => array( 'Körper', 'z. B. Kopfschmerz' ),
+		'zy_besch'    => array( 'Zyklus', 'z. B. Krämpfe' ),
+		'ern_reakt'   => array( 'Reaktion aufs Essen', 'z. B. Blähbauch' ),
+		'tr_ausl'     => array( 'Trigger', 'z. B. Kritik' ),
+		'be_gedanken' => array( 'Beziehung: was da ist', 'z. B. Sehnsucht' ),
+		'be_koerper'  => array( 'Beziehung: Körper', 'z. B. Anspannung' ),
+		'be_rolle'    => array( 'Beziehung: wie jemand ist', 'z. B. liebevoll' ),
+	);
+}
+// Feld des Logbuchs -> Art ('' = dieses Feld bleibt eine Auswahl)
+function mxtp_art_von( $feld ) {
+	$m = array( 'gf_tags' => 'gf', 'zy_hg' => 'gf', 'be_ich_tags' => 'be_rolle', 'be_partner_tags' => 'be_rolle' );
+	if ( isset( $m[ $feld ] ) ) { return $m[ $feld ]; }
+	return isset( mxtp_arten()[ $feld ] ) && 'gf' !== $feld ? (string) $feld : '';
+}
+function mxtp_klein( $s ) { return function_exists( 'mb_strtolower' ) ? mb_strtolower( (string) $s ) : strtolower( (string) $s ); }
+function mxtp_kurz( $s, $n ) { return function_exists( 'mb_substr' ) ? mb_substr( (string) $s, 0, $n ) : substr( (string) $s, 0, $n ); }
+// Schlüssel zum Vergleichen: klein, Umlaute aufgelöst, nur Buchstaben und Ziffern
+function mxtp_norm( $s ) {
+	$s = strtr( mxtp_klein( $s ), array( 'ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'é' => 'e', 'è' => 'e', 'á' => 'a', 'à' => 'a' ) );
+	return (string) preg_replace( '/[^a-z0-9]+/', '', $s );
+}
+// Ein getipptes Wort säubern: keine Sonderzeichen, die in Listen eine Bedeutung haben, höchstens 40 Zeichen, erster Buchstabe groß
+function mxtp_wort( $s ) {
+	$s = function_exists( 'sanitize_text_field' ) ? sanitize_text_field( (string) $s ) : trim( strip_tags( (string) $s ) );
+	$s = trim( (string) preg_replace( '/\s+/u', ' ', (string) preg_replace( '/[:~,;|=+<>"\\\\]+/u', ' ', $s ) ) );
+	$s = trim( mxtp_kurz( $s, 40 ) ); if ( '' === $s ) { return ''; }
+	return function_exists( 'mb_strtoupper' ) ? mb_strtoupper( mb_substr( $s, 0, 1 ) ) . mb_substr( $s, 1 ) : ucfirst( $s );
+}
+function mxtp_auto() { $o = function_exists( 'get_option' ) ? get_option( 'mxtp_auto', array() ) : array(); return is_array( $o ) ? $o : array(); }
+function mxtp_auto_save( $o ) { foreach ( $o as $art => $l ) { if ( count( (array) $l ) > 1500 ) { $o[ $art ] = array_slice( (array) $l, -1500, null, true ); } } update_option( 'mxtp_auto', $o, false ); $GLOBALS['mxtp_cache'] = array(); }
+
+// Kategorien einer Art: array( array( Symbol, Name, Wörter ) ). Übernommene neue Wörter stehen in ihrer Kategorie.
+function mxtp_gruppen( $art ) {
+	if ( isset( $GLOBALS['mxtp_cache'][ 'g' . $art ] ) ) { return $GLOBALS['mxtp_cache'][ 'g' . $art ]; }
+	$o = array();
+	if ( 'gf' === $art ) { $o = function_exists( 'mxgf_def' ) ? mxgf_def() : array(); }
+	elseif ( isset( mxtp_arten()[ $art ] ) ) {
+		$d = function_exists( 'mxtb_gruppen_def' ) ? ( mxtb_gruppen_def()[ $art ] ?? array() ) : array();
+		foreach ( (array) $d as $n => $g ) { $o[] = array( (string) $g[0], (string) $n, array_values( (array) $g[1] ) ); }
+		if ( 'zy_besch' === $art && function_exists( 'mxtb_bausteine' ) ) { $o[] = array( '🌙', 'Rund um den Zyklus', array_values( (array) ( mxtb_bausteine()['zyklus'][3]['zy_besch'][2] ?? array() ) ) ); }
+		$da = array(); foreach ( $o as $g ) { foreach ( $g[2] as $w ) { $da[ mxtp_norm( $w ) ] = 1; } }
+		foreach ( (array) ( mxtp_auto()[ $art ] ?? array() ) as $n => $x ) {
+			if ( 1 !== (int) ( $x['ok'] ?? 0 ) || '' !== (string) ( $x['gl'] ?? '' ) || isset( $da[ $n ] ) ) { continue; } $drin = false;
+			foreach ( $o as $i => $g ) { if ( $g[1] === (string) ( $x['g'] ?? '' ) ) { $o[ $i ][2][] = (string) $x['w']; $drin = true; break; } }
+			if ( ! $drin ) { $o[] = array( '✏️', 'Weitere', array( (string) $x['w'] ) ); }
+		}
+	}
+	return $GLOBALS['mxtp_cache'][ 'g' . $art ] = $o;
+}
+// Nachschlage-Tabelle einer Art: Schlüssel => array( Wort, Kategorie mit Symbol )
+function mxtp_index( $art ) {
+	if ( isset( $GLOBALS['mxtp_cache'][ 'i' . $art ] ) ) { return $GLOBALS['mxtp_cache'][ 'i' . $art ]; }
+	$o = array(); foreach ( mxtp_gruppen( $art ) as $g ) { foreach ( $g[2] as $w ) { $n = mxtp_norm( $w ); if ( '' !== $n && ! isset( $o[ $n ] ) ) { $o[ $n ] = array( (string) $w, trim( $g[0] . ' ' . $g[1] ) ); } } }
+	return $GLOBALS['mxtp_cache'][ 'i' . $art ] = $o;
+}
+function mxtp_gruppe_label( $art, $name ) { foreach ( mxtp_gruppen( $art ) as $g ) { if ( $g[1] === $name ) { return trim( $g[0] . ' ' . $g[1] ); } } return (string) $name; }
+function mxtp_aspekt( $art, $wort ) { if ( 'gf' !== $art || ! function_exists( 'mxgf_zuordnung' ) ) { return ''; } return (string) ( mxgf_zuordnung()[ $wort ] ?? '' ); }
+function mxtp_treffer( $art, $x ) { return array( 'w' => (string) $x[0], 'g' => (string) $x[1], 'a' => mxtp_aspekt( $art, (string) $x[0] ), 'neu' => 0, 'bek' => 1 ); }
+
+/*
+ * Ein getipptes Wort nachschlagen (ohne KI). Rückgabe: array( w Wort, g Kategorie, a Oberaspekt, neu 0/1, bek 0/1 ).
+ * Reihenfolge: genau die Liste, bekannte neue Wörter, Tippfehler (ein bis zwei Buchstaben daneben). bek = 0: das Wort ist noch nirgends einsortiert.
+ */
+function mxtp_finden( $art, $roh ) {
+	$w = mxtp_wort( $roh ); if ( '' === $w || ! isset( mxtp_arten()[ $art ] ) ) { return null; }
+	$n = mxtp_norm( $w ); $ix = mxtp_index( $art ); if ( '' === $n ) { return null; }
+	if ( isset( $ix[ $n ] ) ) { return mxtp_treffer( $art, $ix[ $n ] ); }
+	foreach ( array( 'sein', 'gefuehl' ) as $end ) { $k = strlen( $n ) - strlen( $end ); if ( $k >= 4 && substr( $n, $k ) === $end && isset( $ix[ substr( $n, 0, $k ) ] ) ) { return mxtp_treffer( $art, $ix[ substr( $n, 0, $k ) ] ); } } // „genervt sein“
+	$au = (array) ( mxtp_auto()[ $art ] ?? array() );
+	if ( isset( $au[ $n ] ) ) {
+		$x = $au[ $n ]; $gl = (string) ( $x['gl'] ?? '' );
+		if ( '' !== $gl && isset( $ix[ mxtp_norm( $gl ) ] ) ) { return mxtp_treffer( $art, $ix[ mxtp_norm( $gl ) ] ); }
+		$g = (string) ( $x['g'] ?? '' ); $bek = '' !== $g || ! empty( $x['ki'] ) || 0 !== (int) ( $x['ok'] ?? 0 ) ? 1 : 0;
+		return array( 'w' => (string) $x['w'], 'g' => '' !== $g ? mxtp_gruppe_label( $art, $g ) : '', 'a' => 'gf' === $art ? (string) ( $x['a'] ?? '' ) : '', 'neu' => 1, 'bek' => $bek );
+	}
+	$len = strlen( $n );
+	if ( $len >= 4 ) { // Tippfehler: genau ein bester Treffer mit höchstens einem (ab 9 Buchstaben zwei) falschen Buchstaben
+		$max = $len >= 9 ? 2 : 1; $best = null; $bd = 99; $gleich = 0;
+		foreach ( $ix as $k => $x ) { if ( abs( strlen( $k ) - $len ) > $max || $k[0] !== $n[0] ) { continue; } $d = levenshtein( $n, $k ); if ( $d > $max ) { continue; } if ( $d < $bd ) { $bd = $d; $best = $x; $gleich = 1; } elseif ( $d === $bd ) { $gleich++; } }
+		if ( $best && 1 === $gleich ) { return mxtp_treffer( $art, $best ); }
+	}
+	return array( 'w' => $w, 'g' => '', 'a' => '', 'neu' => 1, 'bek' => 0 );
+}
+// Für die Speicher-Funktionen: getippte Wörter in ihre gespeicherte Form bringen (ohne KI). Unbekanntes bleibt, wie es getippt wurde, und kommt in die Prüfliste.
+function mxtp_liste_sauber( $art, $roh, $max = 25 ) {
+	$o = array(); $neu = array();
+	foreach ( (array) $roh as $r ) {
+		if ( ! is_scalar( $r ) ) { continue; } $f = mxtp_finden( $art, (string) $r ); if ( ! $f || in_array( $f['w'], $o, true ) ) { continue; }
+		$o[] = $f['w']; if ( ! $f['bek'] ) { $neu[] = $f['w']; } if ( count( $o ) >= $max ) { break; }
+	}
+	if ( $neu ) { mxtp_merken( $art, $neu ); }
+	return $o;
+}
+// Dasselbe für ein einzelnes Wort ('' = nichts)
+function mxtp_eins_sauber( $art, $roh ) { $l = mxtp_liste_sauber( $art, array( $roh ), 1 ); return $l ? $l[0] : ''; }
+// Unbekannte Wörter in die Prüfliste legen (noch ohne Kategorie)
+function mxtp_merken( $art, $woerter ) {
+	$a = mxtp_auto(); $da = false;
+	foreach ( (array) $woerter as $w ) { $n = mxtp_norm( $w ); if ( '' === $n || isset( $a[ $art ][ $n ] ) ) { continue; } $a[ $art ][ $n ] = array( 'w' => (string) $w, 'g' => '', 'a' => '', 'gl' => '', 'ok' => 0, 'ki' => 0, 'ts' => time(), 'u' => function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0 ); $da = true; }
+	if ( $da ) { mxtp_auto_save( $a ); }
+}
+// Wort -> Oberaspekt für die neuen Gefühle (für mxgf_zuordnung) und Wort -> Kategorie (für die Gruppen im Logbuch)
+function mxtp_auto_zu() { $o = array(); foreach ( (array) ( mxtp_auto()['gf'] ?? array() ) as $x ) { if ( '' === (string) ( $x['gl'] ?? '' ) && -1 !== (int) ( $x['ok'] ?? 0 ) ) { $o[ (string) $x['w'] ] = (string) ( $x['a'] ?? '' ); } } return $o; }
+function mxtp_auto_kat( $wort ) { $x = mxtp_auto()['gf'][ mxtp_norm( $wort ) ] ?? null; return is_array( $x ) ? (string) ( $x['g'] ?? '' ) : ''; }
+
+// ---------------------------------------------------------------------------
+// KI: ein unbekanntes Wort einsortieren (einmal je Wort, das Ergebnis gilt danach für alle)
+// ---------------------------------------------------------------------------
+function mxtp_ki_frei( $uid ) {
+	if ( ! function_exists( 'mxw_claude' ) ) { return false; }
+	if ( function_exists( 'user_can' ) && user_can( $uid, 'manage_options' ) ) { return true; }
+	$z = (array) get_user_meta( $uid, 'mxtp_kn', true ); return (int) ( $z[ gmdate( 'Y-m-d' ) ] ?? 0 ) < 25;
+}
+function mxtp_ki( $art, $wort ) {
+	$gr = mxtp_gruppen( $art ); if ( ! $gr || ! function_exists( 'mxw_claude' ) ) { return null; }
+	$uid = get_current_user_id(); $heute = gmdate( 'Y-m-d' ); $z = (array) get_user_meta( $uid, 'mxtp_kn', true ); update_user_meta( $uid, 'mxtp_kn', array( $heute => (int) ( $z[ $heute ] ?? 0 ) + 1 ) );
+	$kat = array(); foreach ( $gr as $g ) { $kat[] = '- ' . $g[1] . ': ' . implode( ', ', $g[2] ); }
+	$was = array( 'gf' => 'ein Gefühl oder eine Stimmung', 'ko_besch' => 'eine körperliche Beschwerde oder ein Körpergefühl', 'zy_besch' => 'eine Beschwerde rund um den Zyklus', 'ern_reakt' => 'eine Reaktion des Körpers auf das Essen',
+		'tr_ausl' => 'einen Auslöser für einen Trigger (wodurch sich jemand getriggert fühlt)', 'be_gedanken' => 'etwas, das in einer Beziehung gerade da ist (Gefühl, Gedanke, Körper)', 'be_koerper' => 'eine Reaktion des Körpers in der Beziehung', 'be_rolle' => 'wie jemand gerade in der Beziehung ist' );
+	$sys = 'Du sortierst ein einzelnes Wort ein, das jemand in ein Tagebuch getippt hat. Es beschreibt ' . ( $was[ $art ] ?? 'einen Eintrag' ) . ".\n"
+		. "Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach:\n" . ( 'gf' === $art ? '{"gleich":"","kategorie":"","aspekt":""}' : '{"gleich":"","kategorie":""}' ) . "\n\n"
+		. "Die Kategorien und ihre Wörter:\n" . implode( "\n", $kat ) . "\n\n"
+		. "gleich: Nur wenn das getippte Wort dasselbe meint wie ein Wort der Liste und nur anders geschrieben oder gebeugt ist (zum Beispiel ein Hauptwort statt des Eigenschaftsworts, ein Tippfehler, mit „sehr“ oder „total“ davor), trage hier genau dieses Wort der Liste ein. Sonst leer lassen. Ein verwandtes, aber eigenes Wort ist NICHT gleich.\n"
+		. "kategorie: genau der Name der Kategorie, in die das Wort am besten passt. Passt das Wort in keine Kategorie oder ist es kein sinnvoller Eintrag, leer lassen.\n"
+		. ( 'gf' === $art ? 'aspekt: der innere Anteil (Oberaspekt), zu dem das Gefühl am ehesten gehört. Erlaubt ist genau einer von: ' . implode( '; ', function_exists( 'mxgf_ober' ) ? mxgf_ober() : array() ) . ". Orientiere dich daran, welchem Oberaspekt ähnliche Gefühle zugeordnet sind. Ruhige, weite oder spirituelle Zustände ohne inneren Anteil: leer lassen.\n" : '' );
+	if ( 'gf' === $art && function_exists( 'mxgf_zuordnung' ) ) { $bsp = array(); foreach ( array_slice( mxgf_zuordnung(), 0, 400, true ) as $w => $a ) { if ( '' !== $a ) { $bsp[ $a ][] = $w; } } $t = array(); foreach ( $bsp as $a => $l ) { $t[] = '- ' . $a . ': ' . implode( ', ', array_slice( $l, 0, 14 ) ); } $sys .= "\nBeispiele für die Zuordnung:\n" . implode( "\n", $t ); }
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => $wort ) ), 120, 'tippfeld' );
+	if ( ! $ok ) { return null; }
+	$j = preg_match( '/\{.*\}/s', (string) $out, $m ) ? json_decode( $m[0], true ) : null; if ( ! is_array( $j ) ) { return null; }
+	$ix = mxtp_index( $art ); $gl = isset( $j['gleich'] ) && is_scalar( $j['gleich'] ) ? mxtp_norm( (string) $j['gleich'] ) : ''; $gl = '' !== $gl && isset( $ix[ $gl ] ) ? $ix[ $gl ][0] : '';
+	$g = ''; $k = isset( $j['kategorie'] ) && is_scalar( $j['kategorie'] ) ? trim( (string) $j['kategorie'] ) : ''; foreach ( $gr as $x ) { if ( 0 === strcasecmp( $x[1], $k ) ) { $g = $x[1]; } }
+	$a = ''; if ( 'gf' === $art && function_exists( 'mxgf_ober' ) ) { $w0 = isset( $j['aspekt'] ) && is_scalar( $j['aspekt'] ) ? trim( (string) $j['aspekt'] ) : ''; foreach ( mxgf_ober() as $x ) { if ( 0 === strcasecmp( $x, $w0 ) ) { $a = $x; } } }
+	return array( 'gl' => $gl, 'g' => $g, 'a' => $a );
+}
+// Nachschlagen und, wenn nötig und erlaubt, per KI einsortieren. Rückgabe wie mxtp_finden.
+function mxtp_einordnen( $art, $roh, $mit_ki = true ) {
+	$f = mxtp_finden( $art, $roh ); if ( ! $f || $f['bek'] ) { return $f; }
+	$uid = get_current_user_id(); $n = mxtp_norm( $f['w'] ); $r = $mit_ki && mxtp_ki_frei( $uid ) ? mxtp_ki( $art, $f['w'] ) : null;
+	$a = mxtp_auto(); $alt = (array) ( $a[ $art ][ $n ] ?? array() );
+	$a[ $art ][ $n ] = array( 'w' => $f['w'], 'g' => $r ? $r['g'] : '', 'a' => $r ? $r['a'] : '', 'gl' => $r ? $r['gl'] : '', 'ok' => $r && '' !== $r['gl'] ? 1 : 0, 'ki' => $r ? 1 : 0, 'ts' => (int) ( $alt['ts'] ?? time() ), 'u' => (int) ( $alt['u'] ?? $uid ) );
+	mxtp_auto_save( $a );
+	return mxtp_finden( $art, $f['w'] );
+}
+
+add_action( 'wp_ajax_mxtp', function () {
+	check_ajax_referer( 'mxtp', 'n' );
+	if ( ! is_user_logged_in() ) { wp_send_json_error( 'Bitte melde dich an.' ); }
+	$art = sanitize_key( wp_unslash( $_POST['art'] ?? '' ) ); if ( ! isset( mxtp_arten()[ $art ] ) ) { wp_send_json_error( 'Das hat nicht geklappt.' ); }
+	$ki = empty( $_POST['nk'] ); $l = array(); $teile = preg_split( '/[,;\n]+/u', (string) wp_unslash( $_POST['t'] ?? '' ) );
+	foreach ( array_slice( (array) $teile, 0, $ki ? 8 : 40 ) as $t ) {
+		$t = trim( (string) $t ); if ( '' === $t ) { continue; } $f = $ki ? mxtp_einordnen( $art, $t ) : mxtp_finden( $art, $t ); if ( ! $f ) { continue; }
+		$l[] = array( 'r' => $t, 'w' => $f['w'], 'g' => $f['g'], 'a' => $f['a'], 'neu' => (int) $f['neu'] );
+	}
+	wp_send_json_success( array( 'l' => $l ) );
+} );
+
+// ---------------------------------------------------------------------------
+// Admin (Inhalte, Gefühle): „Neu, bitte prüfen“
+// ---------------------------------------------------------------------------
+function mxtp_offen() { $o = array(); foreach ( mxtp_auto() as $art => $l ) { if ( ! isset( mxtp_arten()[ $art ] ) ) { continue; } foreach ( (array) $l as $n => $x ) { if ( 0 === (int) ( $x['ok'] ?? 0 ) && '' === (string) ( $x['gl'] ?? '' ) ) { $o[] = array( 'art' => (string) $art, 'n' => (string) $n ) + (array) $x; } } } usort( $o, function ( $a, $b ) { return (int) ( $b['ts'] ?? 0 ) <=> (int) ( $a['ts'] ?? 0 ); } ); return $o; }
+function mxtp_admin_html( $n ) {
+	$off = mxtp_offen(); if ( ! function_exists( 'mxap_form_kopf' ) ) { return ''; }
+	$h = '<details class="mxk-card" style="border:2px solid #b8860b;padding:0 14px"' . ( $off ? ' open' : '' ) . '><summary style="cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center;gap:8px;color:#8a6500">Neu, bitte prüfen <span class="mxap-b' . ( $off ? '' : ' n' ) . '">' . count( $off ) . '</span></summary>';
+	if ( ! $off ) { return $h . '<p class="mxk-small">Gerade ist nichts zu prüfen. Tippt jemand ein Wort, das es noch nicht gibt, sortiert die KI es ein und es erscheint hier.</p></details>'; }
+	$h .= '<p class="mxk-small" style="margin:0 0 6px">Diese Wörter haben Mitglieder neu eingetippt. Die KI hat sie einsortiert. Prüfe Kategorie und Oberaspekt und wähle „Übernehmen“: Dann sehen alle das Wort als Vorschlag. „Ablehnen“: Das Wort bleibt nur im Eintrag der Person.</p>' . mxap_form_kopf( 'tppr', 0, $n ) . '<div style="padding:4px 0 10px">';
+	$ober = function_exists( 'mxgf_ober' ) ? mxgf_ober() : array(); $arten = mxtp_arten(); $st = 'flex:1 1 150px;min-width:0;padding:10px;border-radius:10px;border:1px solid #c9c2e6;font-size:16px';
+	foreach ( array_slice( $off, 0, 60 ) as $x ) {
+		$art = $x['art']; $kat = '<option value="">Ohne Kategorie</option>'; foreach ( mxtp_gruppen( $art ) as $g ) { $kat .= '<option value="' . esc_attr( $g[1] ) . '"' . selected( (string) ( $x['g'] ?? '' ), $g[1], false ) . '>' . esc_html( trim( $g[0] . ' ' . $g[1] ) ) . '</option>'; }
+		$asp = ''; if ( 'gf' === $art ) { $asp = '<select name="a[]" aria-label="Oberaspekt" style="' . $st . '"><option value="">Keinem Oberaspekt</option>'; foreach ( $ober as $a ) { $asp .= '<option value="' . esc_attr( $a ) . '"' . selected( (string) ( $x['a'] ?? '' ), $a, false ) . '>' . esc_html( $a ) . '</option>'; } $asp .= '</select>'; } else { $asp = '<input type="hidden" name="a[]" value="">'; }
+		$h .= '<div class="mxap-f" style="padding:8px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="flex:1 1 100%;min-width:0"><b>' . esc_html( (string) $x['w'] ) . '</b> <span class="mxk-small">· ' . esc_html( $arten[ $art ][0] ) . ( empty( $x['ki'] ) ? ' · noch nicht einsortiert' : '' ) . '</span></span>'
+			. '<input type="hidden" name="k[]" value="' . esc_attr( $art . '|' . $x['n'] ) . '"><select name="g[]" aria-label="Kategorie" style="' . $st . '">' . $kat . '</select>' . $asp
+			. '<select name="t[]" aria-label="Was soll passieren?" style="' . $st . '"><option value="">Noch offen lassen</option><option value="ja">Übernehmen</option><option value="nein">Ablehnen</option></select></div>';
+	}
+	return $h . '</div><button type="submit" class="mxap-btn" style="margin:0 0 14px">Speichern</button></form></details>';
+}
+function mxtp_admin_speichern( $P ) {
+	$a = mxtp_auto(); $ja = 0; $nein = 0; $ober = function_exists( 'mxgf_ober' ) ? mxgf_ober() : array();
+	$ks = array_values( (array) ( $P['k'] ?? array() ) ); $gs = array_values( (array) ( $P['g'] ?? array() ) ); $as = array_values( (array) ( $P['a'] ?? array() ) ); $ts = array_values( (array) ( $P['t'] ?? array() ) );
+	foreach ( $ks as $i => $k ) {
+		list( $art, $n ) = array_pad( explode( '|', (string) $k, 2 ), 2, '' ); if ( ! isset( $a[ $art ][ $n ] ) || ! isset( mxtp_arten()[ $art ] ) ) { continue; }
+		$x = $a[ $art ][ $n ]; $g = ''; foreach ( mxtp_gruppen( $art ) as $gr ) { if ( $gr[1] === (string) ( $gs[ $i ] ?? '' ) ) { $g = $gr[1]; } } $as0 = in_array( (string) ( $as[ $i ] ?? '' ), $ober, true ) ? (string) $as[ $i ] : ''; $t = (string) ( $ts[ $i ] ?? '' );
+		$x['g'] = $g; $x['a'] = 'gf' === $art ? $as0 : ''; $x['ki'] = 1;
+		if ( 'nein' === $t ) { $x['ok'] = -1; $x['g'] = ''; $x['a'] = ''; $nein++; }
+		elseif ( 'ja' === $t ) {
+			if ( '' === $g ) { continue; } $ja++;
+			if ( 'gf' === $art ) { // in die zentrale Gefühle-Liste übernehmen
+				$eig = function_exists( 'mxgf_eigen' ) ? mxgf_eigen() : array(); $eig[ $g ][] = (string) $x['w']; $eig[ $g ] = array_values( array_unique( $eig[ $g ] ) ); update_option( 'mxgf_eigen', $eig, false );
+				$zu = function_exists( 'mxgf_zu_opt' ) ? mxgf_zu_opt() : array(); $zu[ (string) $x['w'] ] = '' === $as0 ? '-' : $as0; update_option( 'mxgf_zu', $zu, false ); update_option( 'mxgf_ver', ( function_exists( 'mxgf_ver' ) ? mxgf_ver() : 0 ) + 1, false );
+				unset( $a[ $art ][ $n ] ); continue;
+			}
+			$x['ok'] = 1;
+		}
+		$a[ $art ][ $n ] = $x;
+	}
+	mxtp_auto_save( $a );
+	return $ja || $nein ? trim( ( $ja ? $ja . ( 1 === $ja ? ' Wort' : ' Wörter' ) . ' übernommen.' : '' ) . ( $nein ? ' ' . $nein . ' abgelehnt.' : '' ) ) : 'Gespeichert.';
+}
+
+// ---------------------------------------------------------------------------
+// Ausgabe: Daten, Aussehen und das Feld selbst (window.mxTipp)
+// ---------------------------------------------------------------------------
+function mxtp_daten() {
+	$a = array(); $ph = array(); foreach ( mxtp_arten() as $art => $x ) { $ph[ $art ] = $x[1]; $l = array(); foreach ( mxtp_gruppen( $art ) as $g ) { if ( $g[2] ) { $l[] = array( trim( $g[0] . ' ' . $g[1] ), array_values( array_map( 'strval', $g[2] ) ) ); } } $a[ $art ] = $l; }
+	$z = array(); if ( function_exists( 'mxgf_zuordnung' ) ) { foreach ( mxgf_zuordnung() as $w => $as ) { if ( '' !== (string) $as ) { $z[ (string) $w ] = (string) $as; } } }
+	return array( 'u' => admin_url( 'admin-ajax.php' ), 'n' => wp_create_nonce( 'mxtp' ), 'a' => $a, 'z' => $z, 'ph' => $ph );
+}
+// Für Formulare, die der Server baut (Essen, bisherige Logbuch-Ansicht): Das Skript macht daraus das Tippfeld und pflegt die versteckten Felder NAME[].
+function mxtp_form_html( $art, $name, $sel ) {
+	$sel = array_values( array_filter( array_map( 'strval', (array) $sel ), 'strlen' ) ); $h = '';
+	foreach ( $sel as $w ) { $h .= '<input type="hidden" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $w ) . '">'; }
+	return '<div class="mxtp-auto" data-art="' . esc_attr( $art ) . '" data-name="' . esc_attr( $name ) . '" data-sel="' . esc_attr( wp_json_encode( $sel ) ) . '">' . $h . '</div>';
+}
+function mxtp_hier() {
+	if ( ! is_user_logged_in() || is_admin() ) { return false; }
+	return ( function_exists( 'mxco_is_page' ) && mxco_is_page() ) || ( function_exists( 'mxa_seite_hat' ) && mxa_seite_hat() );
+}
+function mxtp_html() {
+	static $f = false; if ( $f ) { return ''; } $f = true;
+	return mxtp_css() . '<script>window.mxTippD=' . wp_json_encode( mxtp_daten() ) . ';</script>' . mxtp_js();
+}
+add_action( 'wp_head', function () { if ( mxtp_hier() ) { echo mxtp_html(); } }, 30 ); // phpcs:ignore WordPress.Security.EscapeOutput
+
+function mxtp_css() {
+	return <<<'HTML'
+<style id="mxtp-css">
+.mxtp{display:flex;flex-direction:column;gap:8px;margin:0 0 8px;min-width:0;text-align:left}
+.mxtp-z{display:flex;gap:8px;align-items:stretch;min-width:0}
+.mxtp-z input.mxtp-in{flex:1 1 auto;min-width:0;width:100%;min-height:46px;margin:0;box-sizing:border-box;padding:10px 12px;border:2px solid #cdbfff;border-radius:14px;background:#fff;color:#14112b;font:inherit;font-size:16px;font-weight:600;box-shadow:none}
+.mxtp-z input.mxtp-in:focus{outline:2px solid #14112b;outline-offset:1px}
+.mxtp button{font:inherit;margin:0;box-shadow:none;text-transform:none;letter-spacing:0;cursor:pointer}
+.mxtp .mxtp-add{flex:none;min-height:46px;padding:0 14px;border:0;border-radius:14px;background:#14112b;color:#fff;font-size:14.5px;font-weight:800}
+.mxtp .mxtp-add:disabled{opacity:.5}
+.mxtp-vs{display:flex;flex-wrap:wrap;gap:6px}
+.mxtp-vs:empty,.mxtp-st:empty,.mxtp-aus:empty{display:none}
+.mxtp .mxtp-v{min-height:40px;padding:4px 14px;border:2px solid #cdbfff;border-radius:999px;background:#fff;color:#14112b;font-size:14.5px;font-weight:700}
+.mxtp-st{margin:0;font-size:13.5px;color:#3b3660}
+.mxtp-st.f{color:#a3271f;font-weight:700}
+.mxtp-aus{display:flex;flex-direction:column;gap:6px}
+.mxtp-e{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 4px 12px;border-radius:12px;background:#fff;border:1px solid #cdbfff;color:#14112b}
+.mxtp-e>span{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.mxtp-e b{font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.mxtp-e small{font-size:12.5px;color:#3b3660;overflow-wrap:anywhere}
+.mxtp .mxtp-x{flex:none;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#14112b;font-size:16px;font-weight:800}
+@media(min-width:700px){.mxtp-aus{flex-direction:row;flex-wrap:wrap}.mxtp-e{flex:0 1 auto;max-width:100%}}
+</style>
+HTML;
+}
+function mxtp_js() {
+	return <<<'HTML'
+<script>(function(){
+if(window.mxTipp)return;
+var D=window.mxTippD||{},A=D.a||{},Z=D.z||{},IDX={},INFO={};
+var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+var norm=function(s){return String(s||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"")};
+var gross=function(s){s=String(s||"").replace(/[:~,;|=+<>"\\]+/g," ").replace(/\s+/g," ").trim().slice(0,40).trim();return s?s.charAt(0).toUpperCase()+s.slice(1):""};
+var idx=function(art){if(IDX[art])return IDX[art];var o={l:[],m:{}};(A[art]||[]).forEach(function(g){(g[1]||[]).forEach(function(w){var n=norm(w);if(!n||o.m[n])return;o.m[n]={w:w,g:g[0],a:art==="gf"?(Z[w]||""):""};o.l.push([n,w])})});IDX[art]=o;return o};
+var hole=function(art,txt,nk,cb){var f=new FormData();f.append("action","mxtp");f.append("n",D.n||"");f.append("art",art);f.append("t",txt);if(nk)f.append("nk","1");
+ fetch(D.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){cb(j&&j.success&&j.data?(j.data.l||[]):null)}).catch(function(){cb(null)})};
+/* o: art (Art der Wörter), sel (gewählt: Liste, bei ein:1 ein Wort), chg(Wert, cb(fehler)) speichert, ein = nur ein Wort, max = Höchstzahl, ph = eigener Platzhalter */
+window.mxTipp=function(bd,o){
+ var art=A[o.art]?o.art:"gf",ein=!!o.ein,max=o.max||25,I=idx(art),sel=ein?(o.sel?[String(o.sel)]:[]):(o.sel||[]).map(String),gut=sel.slice(),laeuft=0,wartet=null,nach=0;
+ var w=el("div","mxtp"),zl=el("div","mxtp-z"),inp=el("input","mxtp-in"),add=el("button","mxtp-add","Eintragen"),vs=el("div","mxtp-vs"),st=el("p","mxtp-st"),aus=el("div","mxtp-aus");
+ inp.type="text";inp.maxLength=120;inp.autocomplete="off";inp.setAttribute("autocapitalize","sentences");inp.setAttribute("enterkeyhint","done");inp.placeholder=o.tph||(D.ph||{})[art]||"Eintippen …";inp.setAttribute("aria-label",inp.placeholder);add.type="button";st.setAttribute("aria-live","polite");
+ var info=function(q){var h=I.m[norm(q)];if(h&&h.w===q)return h;return INFO[art+"|"+q]||null};
+ var sag=function(t,f){st.textContent=t||"";st.classList.toggle("f",!!f)};
+ var wert=function(){return ein?(sel[0]||""):sel.slice()};
+ var sende=function(){var v=wert(),merk=sel.slice();if(laeuft){wartet=1;return}laeuft=1;
+  o.chg(v,function(er){laeuft=0;if(er){sel=gut.slice();wartet=null;zeige();return}gut=merk;if(wartet){wartet=null;sende()}})};
+ var zeige=function(){aus.innerHTML="";sel.forEach(function(q){var r=el("div","mxtp-e"),sp=el("span",""),x=el("button","mxtp-x","✕"),i=info(q),t=[];sp.appendChild(el("b","",q));
+   if(i){if(i.g)t.push(i.g);if(art==="gf"&&i.a)t.push("Oberaspekt: "+i.a)}else if(i===null&&nach===2)t.push("Wird noch einsortiert");
+   if(t.length)sp.appendChild(el("small","",t.join(" · ")));x.type="button";x.setAttribute("aria-label",q+" entfernen");
+   x.onclick=function(){var k=sel.indexOf(q);if(k<0)return;sel.splice(k,1);zeige();sende()};r.appendChild(sp);r.appendChild(x);aus.appendChild(r)});
+  if(!nach){var un=sel.filter(function(q){return !info(q)});if(un.length){nach=1;hole(art,un.join(","),1,function(l){nach=2;(l||[]).forEach(function(r){if(r.g||r.a)INFO[art+"|"+r.r]={w:r.r,g:r.g,a:r.a}});zeige()})}else nach=2}};
+ var passend=function(q){var a=[],b=[];if(q.length<2)return [a,b];I.l.forEach(function(x){if(sel.indexOf(x[1])>-1)return;var p=x[0].indexOf(q);if(p===0)a.push(x[1]);else if(p>0)b.push(x[1])});return [a,b]};
+ /* Angefangenes Wort beim Abschicken: Enter nimmt den ersten Vorschlag, der so beginnt. Beim Verlassen des Felds nur, wenn es genau einen gibt; ein sehr kurzer Rest bleibt sonst im Feld stehen. */
+ var fertigTeil=function(t,enter){var q=norm(t);if(!q||I.m[q])return t;var a=passend(q)[0];if(a.length&&(enter||a.length===1))return a[0];if(!enter&&q.length<4)return null;return t};
+ var vorschlag=function(){vs.innerHTML="";var teile=inp.value.split(/[,;]/),q=norm(teile[teile.length-1]),ab=passend(q),a=ab[0],b=ab[1];
+  a.concat(b).slice(0,4).forEach(function(q2){var v=el("button","mxtp-v",q2);v.type="button";v.onmousedown=function(e){e.preventDefault()};
+   v.onclick=function(){teile[teile.length-1]=q2;inp.value=teile.join(",");los(1);try{inp.focus()}catch(e){}};vs.appendChild(v)})};
+ /* enter = 0: das Feld wurde verlassen (oft, weil gerade ein Knopf wie „Speichern“ getippt wird). Die Auswahl gilt sofort, gezeichnet wird einen Moment später, damit sich unter dem Finger nichts verschiebt. */
+ var los=function(enter){var roh=inp.value.split(/[,;\n]+/).map(gross).filter(Boolean),teile=[],rest="",mal=enter?function(f){f()}:function(f){setTimeout(f,260)};roh.forEach(function(t,i){var f=i===roh.length-1?fertigTeil(t,enter):t;if(f===null)rest=t;else teile.push(f)});inp.value=rest;mal(function(){vs.innerHTML=""});if(!teile.length)return;mal(function(){sag("")});
+  var offen=[],neu=0,voll=0;
+  teile.forEach(function(p){var h=I.m[norm(p)],q=h?h.w:p;if(!h&&!INFO[art+"|"+p])offen.push(p);if(ein){if(sel[0]!==q){sel=[q];neu++}return}if(sel.indexOf(q)>-1)return;if(sel.length>=max){voll=1;return}sel.push(q);neu++});
+  if(voll)mal(function(){sag("Mehr als "+max+" gehen hier nicht.",1)});
+  mal(zeige);if(!neu)return;sende();
+  if(!offen.length)return;mal(function(){sag("Wird einsortiert …")});
+  hole(art,offen.join(","),0,function(l){mal(function(){sag(l?"":"Gespeichert. Einsortiert wird es, sobald wieder Verbindung da ist.")});if(!l)return;var anders=0;
+   l.forEach(function(r){var roh=gross(r.r),k=sel.indexOf(roh);INFO[art+"|"+r.w]={w:r.w,g:r.g,a:r.a};if(k<0||r.w===roh)return;anders=1;if(sel.indexOf(r.w)>-1)sel.splice(k,1);else sel[k]=r.w});
+   mal(zeige);if(anders)sende();else if(o.nach)o.nach()})};
+ inp.oninput=vorschlag;
+ inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();los(1)}};
+ inp.onblur=function(){if(inp.value.trim().length>1)los(0);else vs.innerHTML=""};
+ add.onmousedown=function(e){e.preventDefault()};add.onclick=function(){los(1);inp.focus()};
+ zl.appendChild(inp);zl.appendChild(add);w.appendChild(zl);w.appendChild(vs);w.appendChild(st);w.appendChild(aus);bd.appendChild(w);zeige();
+ return {el:w,wert:wert,setze:function(v){sel=ein?(v?[String(v)]:[]):(v||[]).map(String);gut=sel.slice();zeige()},fertig:function(){if(inp.value.trim().length>1)los(0);return wert()}};
+};
+var auto=function(){[].forEach.call(document.querySelectorAll(".mxtp-auto:not([data-an])"),function(c){var nm=c.getAttribute("data-name")||"",jn=c.getAttribute("data-join");if(nm.indexOf("__")>-1||(c.closest&&c.closest("template")))return;c.setAttribute("data-an","1");
+  var sel=[],T=null,eigen=0;try{sel=JSON.parse(c.getAttribute("data-sel")||"[]")}catch(e){}
+  if(jn!==null){ /* ein verstecktes Feld, Wörter mit Trennzeichen (das Feld gehört dem Formular und behält Namen und Kennung) */
+   var h=c.querySelector("input[type=hidden]");if(!h)return;var teile=function(v){return String(v||"").split(jn).map(function(x){return x.trim()}).filter(Boolean)},d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+   T=window.mxTipp(c,{art:c.getAttribute("data-art"),max:12,sel:teile(h.value),chg:function(v,cb){eigen=1;h.value=v.join(jn);eigen=0;cb(0);try{h.dispatchEvent(new Event("change",{bubbles:true}))}catch(e){}}});
+   try{Object.defineProperty(h,"value",{configurable:true,get:function(){return d.get.call(h)},set:function(v){d.set.call(h,v);if(!eigen)T.setze(teile(v))}})}catch(e){}return}
+  [].slice.call(c.querySelectorAll("input[type=hidden]")).forEach(function(i){i.parentNode.removeChild(i)});var hid=el("div","");hid.hidden=true;c.appendChild(hid);
+  var setz=function(v){hid.innerHTML="";v.forEach(function(q){var i=document.createElement("input");i.type="hidden";i.name=nm+"[]";i.value=q;hid.appendChild(i)})};setz(sel);
+  window.mxTipp(c,{art:c.getAttribute("data-art"),sel:sel,chg:function(v,cb){setz(v);cb(0);try{c.dispatchEvent(new Event("change",{bubbles:true}))}catch(e){}}})})};
+var warte=0,spaeter=function(){if(warte)return;warte=setTimeout(function(){warte=0;auto()},40)};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",auto);else auto();
+document.addEventListener("DOMContentLoaded",function(){try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].addedNodes&&ms[i].addedNodes.length){spaeter();return}}}).observe(document.body,{childList:true,subtree:true})}catch(e){}});
+})();</script>
+HTML;
+}

@@ -138,6 +138,11 @@ function mxtr_chip_gruppen( $tags, $kopf = true ) {
 	$h = '';
 	foreach ( mxtr_kat() as $k => $d ) {
 		$eig = array(); foreach ( (array) ( $sel[ $k ] ?? array() ) as $v ) { if ( '' !== $v && '~' === $v[0] ) { $eig[] = mxtr_tag_label( $k . ':' . $v ); } }
+		if ( 'gefuehl' === $k && function_exists( 'mxtp_form_html' ) ) { // seit 1.538.0: Gefühle im Traum werden getippt (modules/122-tippfeld.php), alle Wörter stehen mit Komma getrennt im Feld „eigen“
+			$alle = array(); foreach ( (array) ( $sel[ $k ] ?? array() ) as $v ) { if ( '' !== $v && '~' !== $v[0] && isset( $d[1][ $v ] ) ) { $alle[] = (string) $d[1][ $v ]; } } $alle = array_values( array_unique( array_merge( $alle, $eig ) ) );
+			$h .= '<p class="mxk-small mxtr-lab">' . esc_html( $d[0] ) . '</p><div class="mxtp-auto" data-art="gf" data-join=", " data-sel="' . esc_attr( wp_json_encode( $alle ) ) . '"><input type="hidden" name="mxtr_gefuehl_eigen" value="' . esc_attr( implode( ', ', $alle ) ) . '"></div>';
+			continue;
+		}
 		$h .= '<p class="mxk-small mxtr-lab">' . esc_html( $d[0] ) . '</p>' . mxtr_chips( 'mxtr_' . $k, $d[1], $sel[ $k ] ?? array() )
 			. '<input type="text" class="mxtr-eigen" name="mxtr_' . esc_attr( $k ) . '_eigen" maxlength="120" value="' . esc_attr( implode( ', ', $eig ) ) . '" placeholder="Eigenes ergänzen, mehrere mit Komma trennen">';
 	}
@@ -148,6 +153,11 @@ function mxtr_tags_aus_post() {
 	foreach ( mxtr_kat() as $k => $d ) {
 		foreach ( (array) ( $_POST[ 'mxtr_' . $k ] ?? array() ) as $v ) { $v = sanitize_key( $v ); if ( isset( $d[1][ $v ] ) ) { $o[] = $k . ':' . $v; } }
 		$eig = sanitize_text_field( wp_unslash( $_POST[ 'mxtr_' . $k . '_eigen' ] ?? '' ) ); $n = 0;
+		if ( 'gefuehl' === $k && function_exists( 'mxtp_liste_sauber' ) && function_exists( 'mxgf_slug' ) ) { // getippte Gefühle: Wörter der Liste als Schlagwort, alles andere wie bisher als eigenes Wort
+			$rest = array(); $nach = array(); foreach ( $d[1] as $key => $lab ) { $nach[ mxtp_norm( $lab ) ] = (string) $key; }
+			foreach ( mxtp_liste_sauber( 'gf', explode( ',', $eig ), 12 ) as $w ) { $key = $nach[ mxtp_norm( $w ) ] ?? mxgf_slug( $w ); if ( isset( $d[1][ $key ] ) ) { $o[] = $k . ':' . $key; } else { $rest[] = $w; } }
+			$eig = implode( ',', $rest );
+		}
 		foreach ( explode( ',', $eig ) as $w ) {
 			$w = trim( preg_replace( '/\s+/', ' ', preg_replace( '/[:~,]+/', ' ', $w ) ) ); $w = function_exists( 'mb_strtolower' ) ? mb_strtolower( mxtr_len( $w, 30 ) ) : strtolower( mxtr_len( $w, 30 ) );
 			if ( '' === $w || $n >= 6 ) { continue; } $o[] = $k . ':~' . $w; $n++;

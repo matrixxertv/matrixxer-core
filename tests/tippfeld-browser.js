@@ -1,0 +1,70 @@
+// Browser-Test für das Tippfeld (seit 1.538.0): startet die Test-Bühne tests/tippfeld-seite.php und tippt in Logbuch, Zyklus, Traum, Formular und Admin.
+//   NODE_PATH=$(npm root -g) node tests/tippfeld-browser.js      (mit SHOTS=/ordner entstehen Bildschirmfotos)
+const { chromium } = require( 'playwright' ); const { spawn } = require( 'child_process' ); const path = require( 'path' );
+const PORT = 8799, B = 'http://127.0.0.1:' + PORT, SH = process.env.SHOTS || ''; let fehler = 0; function ok( n, v ) { if ( process.env.V ) console.log( '  .. ' + n + ' => ' + !! v ); if ( ! v ) { console.log( 'FEHLER: ' + n ); fehler++; } }
+( async () => {
+	const srv = spawn( 'php', [ '-S', '127.0.0.1:' + PORT, path.join( __dirname, 'tippfeld-seite.php' ) ], { stdio: 'ignore' } ); await new Promise( r => setTimeout( r, 900 ) );
+	const b = await chromium.launch(); const errs = [];
+	try {
+		for ( const [ name, w, hh ] of [ [ 'desktop', 1280, 900 ], [ 'handy', 390, 800 ] ] ) {
+			const p = await b.newPage( { viewport: { width: w, height: hh } } ); p.on( 'pageerror', e => errs.push( name + ': ' + e.message ) ); p.on( 'dialog', d => d.accept() );
+			const t = s => p.evaluate( s ), foto = async n => { if ( SH ) { await p.waitForTimeout( 300 ); await p.screenshot( { path: path.join( SH, 'tp-' + name + '-' + n + '.png' ) } ); } };
+			const aus = i => t( '[].map.call(document.querySelectorAll(".mxtp")[' + i + '].querySelectorAll(".mxtp-e"),function(x){return x.textContent}).join(" | ")' );
+			const wart = ( i, re ) => p.waitForFunction( a => new RegExp( a[1] ).test( ( document.querySelectorAll( '.mxtp' )[ a[0] ] || {} ).textContent || '' ), [ i, re ] );
+
+			// Logbuch, „Wie geht es mir?“: zwei Felder zum Tippen, keine Liste, kein Fenster mehr
+			await p.goto( B + '/?reset=1&seite=lo' ); await p.waitForSelector( '.mxln-kc' ); await p.click( '.mxln-kc:has-text("Wie geht es mir?")' ); await p.waitForSelector( '.mxtp' );
+			ok( name + ': Gefühle und Körper sind Tippfelder', 2 === await t( 'document.querySelectorAll(".mxtp").length' ) ); ok( name + ': keine Auswahlliste und kein Fenster-Knopf mehr', 0 === await t( 'document.querySelectorAll(".mxln-ddk,.mxln-ddl,.mxln-dd,.mxln-gk").length' ) );
+			const gf = p.locator( '.mxtp input' ).nth( 0 ); await gf.scrollIntoViewIfNeeded(); await gf.type( 'ger' ); await p.waitForSelector( '.mxtp-v' );
+			const vs = await t( '[].map.call(document.querySelectorAll(".mxtp-v"),function(x){return x.textContent})' ); ok( name + ': nach „ger“ kommen höchstens vier Vorschläge, „Gereizt“ ist dabei', vs.length <= 4 && vs.indexOf( 'Gereizt' ) > -1 ); await foto( '1-vorschlag' );
+			await p.click( '.mxtp-v:has-text("Gereizt")' ); await wart( 0, 'Gereizt' ); ok( name + ': Gereizt steht mit Kategorie und Oberaspekt da', /Gereizt.*Gereizt und wütend · Oberaspekt: Der Wütende/.test( await aus( 0 ) ) );
+			ok( name + ': nach dem Antippen bleibt das Feld bereit', 'INPUT' === await t( 'document.activeElement.tagName' ) && '' === await gf.inputValue() );
+			// mehrere mit Komma: unbekanntes Wort (KI), Tippfehler, gleichbedeutendes Wort, Dopplung
+			await gf.type( 'zappelig, erschöpt, Müdigkeit, gereizt' ); await gf.press( 'Enter' ); await wart( 0, 'Zappelig.*Der Ängstliche' ); await wart( 0, 'Erschöpft' ); await wart( 0, 'Müde[^r]' ); const a1 = await aus( 0 );
+			ok( name + ': unbekanntes Wort wird einsortiert (Kategorie und Oberaspekt)', /Zappelig.*Unruhig und angespannt · Oberaspekt: Der Ängstliche/.test( a1 ) ); ok( name + ': Tippfehler wird zum richtigen Wort', /Erschöpft/.test( a1 ) && ! /Erschöpt/.test( a1 ) );
+			ok( name + ': „Müdigkeit“ wird zu „Müde“', /Müde.*Der Müde/.test( a1 ) && ! /Müdigkeit/.test( a1 ) ); ok( name + ': nichts doppelt', 4 === a1.split( ' | ' ).length ); await foto( '2-gefuehle' );
+			// Enter mit angefangenem Wort nimmt den Vorschlag; entfernen mit ✕
+			const ko = p.locator( '.mxtp input' ).nth( 1 ); await ko.scrollIntoViewIfNeeded(); await ko.type( 'kopfs' ); await ko.press( 'Enter' ); await wart( 1, 'Kopfschmerz' ); ok( name + ': Körper: Kopfschmerz mit Kategorie, ohne Oberaspekt', /Kopfschmerz.*Kopf und Nerven/.test( await aus( 1 ) ) && ! /Oberaspekt/.test( await aus( 1 ) ) );
+			await p.click( '.mxtp >> nth=0 >> .mxtp-x >> nth=0' ); await p.waitForFunction( () => ! /Gereizt/.test( document.querySelectorAll( '.mxtp' )[0].textContent ) ); await p.waitForTimeout( 500 );
+			// gespeichert: nach dem Neuladen steht alles wieder da
+			await p.goto( B + '/?seite=lo' ); await p.waitForSelector( '.mxln-kc' ); await p.click( '.mxln-kc:has-text("Wie geht es mir?")' ); await p.waitForSelector( '.mxtp-e' ); const a2 = await aus( 0 );
+			ok( name + ': Gefühle sind gespeichert (ohne das entfernte)', /Zappelig/.test( a2 ) && /Erschöpft/.test( a2 ) && /Müde/.test( a2 ) && ! /Gereizt/.test( a2 ) ); ok( name + ': Körper ist gespeichert', /Kopfschmerz/.test( await aus( 1 ) ) );
+
+			// Zyklus: Beschwerden und eigene Stimmung getippt, der Gegenpol folgt dem Oberaspekt
+			await p.goto( B + '/?seite=lo' ); await p.waitForSelector( '.mxln-kc' ); await p.click( '.mxln-kc:has-text("Zyklus")' ); await p.waitForSelector( '.mxln-zkn' ); await p.click( '.mxln-zkn:has-text("Periode gestartet")' );
+			await p.waitForSelector( '.mxln-zq-n' ); await p.click( '.mxln-zq-n:has-text("Passt nicht")' ); await p.waitForSelector( '.mxln-zq-mo .mxtp' );
+			ok( name + ': Zyklus: keine Stimmungs-Liste mehr', 0 === await t( 'document.querySelectorAll(".mxln-zq-mo select, .mxln-zq-mo optgroup").length' ) );
+			const st = p.locator( '.mxln-zq-mo .mxtp input' ); await st.scrollIntoViewIfNeeded(); await st.type( 'stinksauer' ); await st.press( 'Enter' );
+			await p.waitForFunction( () => /Oberaspekt: Der Wütende/.test( document.querySelector( '.mxln-zq-mo' ).textContent ) ); await p.waitForFunction( () => /Gegenpol: \S+\./.test( ( document.querySelector( '.mxln-zq-g p' ) || {} ).textContent || '' ) );
+			ok( name + ': Zyklus: eigene Stimmung bekommt Oberaspekt und Gegenpol', true ); await foto( '3-zyklus' );
+			const be = p.locator( '.mxln-zy2 .mxtp input' ); await be.type( 'krä' ); await be.press( 'Enter' ); await p.waitForFunction( () => /Krämpfe/.test( document.querySelector( '.mxln-zy2 .mxtp-aus' ).textContent ) ); ok( name + ': Zyklus: Beschwerde getippt', true ); await p.waitForTimeout( 500 );
+
+			// Traum: Wort der Liste wird Schlagwort, anderes bleibt in eigenen Worten (auch ohne Enter, direkt vor „Speichern“)
+			await p.goto( B + '/?seite=nl' ); await p.waitForSelector( 'button:has-text("+ Traum eintragen")' ); await p.click( 'button:has-text("+ Traum eintragen")' ); await p.waitForSelector( '.mxnn-breit textarea' ); await p.fill( '.mxnn-breit textarea >> nth=0', 'Ich flog über ein Meer.' );
+			await p.click( 'button:has-text("Gefühle & Bilder")' ); await p.waitForSelector( '.mxnn-breit .mxtp' ); ok( name + ': Traum: Gefühle ohne Liste', 0 === await t( '[].filter.call(document.querySelectorAll(".mxnn-breit select"),function(s){return /Gefühl/.test(s.options[0].textContent)}).length' ) );
+			const tg = p.locator( '.mxnn-breit .mxtp input' ); await tg.type( 'ängst' ); await tg.press( 'Enter' ); await p.waitForFunction( () => /Ängstlich/.test( document.querySelector( '.mxnn-breit .mxtp-aus' ).textContent ) ); await tg.type( 'schwebend frei' ); await foto( '4-traum' );
+			await p.click( '.mxnn-breit button:has-text("Speichern")' ); await p.waitForTimeout( 1200 );
+			const tr = await ( await p.request.get( B + '/?seite=nl&roh=1' ) ).json(); ok( name + ': Traum gespeichert: Schlagwort und eigene Worte', tr.some( x => /gefuehl:aengstlich/.test( x.tags ) && /Schwebend frei/.test( x.eindruck ) ) );
+
+			// Formulare: Reaktion aufs Essen (versteckte Felder) und Auslöser (ein Feld mit „ · “)
+			await p.goto( B + '/?seite=form' ); await p.waitForSelector( '.mxtp' ); ok( name + ': Formular: Vorhandenes steht da', /Blähbauch/.test( await aus( 0 ) ) && /Kritik/.test( await aus( 1 ) ) );
+			const e1 = p.locator( '.mxtp input' ).nth( 0 ); await e1.type( 'übel' ); await e1.press( 'Enter' ); const e2 = p.locator( '.mxtp input' ).nth( 1 ); await e2.type( 'chef' ); await e2.press( 'Enter' ); await p.waitForTimeout( 300 );
+			const hf = await t( '[].map.call(document.querySelectorAll("#f input[type=hidden]"),function(i){return (i.name||i.id)+"="+i.value}).join(";")' );
+			ok( name + ': Formular: Felder tragen die Wörter', /ml\[0\]\[r\]\[\]=Blähbauch;ml\[0\]\[r\]\[\]=Übelkeit/.test( hf ) && /mxbo-t-a=Kritik · Chef \/ Vorgesetzte/.test( hf ) );
+			await t( 'document.getElementById("mxbo-t-a").value=""' ); ok( name + ': Formular: wird das Feld geleert, leert sich die Anzeige', 0 === await t( 'document.querySelectorAll(".mxtp")[1].querySelectorAll(".mxtp-e").length' ) );
+
+			// Admin: „Neu, bitte prüfen“, übernehmen -> Vorschlag für alle
+			if ( 'desktop' === name ) {
+				await p.goto( B + '/?seite=admin' ); ok( 'Admin: Zappelig und Stinksauer stehen zur Prüfung', /Neu, bitte prüfen/.test( await p.textContent( 'body' ) ) && /Zappelig/.test( await p.textContent( 'details[open]' ) ) && /Stinksauer/.test( await p.textContent( 'details[open]' ) ) ); await foto( '5-admin' );
+				const z = await t( '(function(){var r=[].filter.call(document.querySelectorAll("details[open] .mxap-f"),function(x){return /Zappelig/.test(x.textContent)})[0],s=r.querySelectorAll("select");return {g:s[0].value,a:s[1].value}})()' ); ok( 'Admin: Kategorie und Oberaspekt der KI sind vorgewählt', 'Unruhig und angespannt' === z.g && 'Der Ängstliche' === z.a );
+				await t( '(function(){var r=[].filter.call(document.querySelectorAll("details[open] .mxap-f"),function(x){return /Zappelig/.test(x.textContent)})[0];r.querySelectorAll("select")[2].value="ja"})()' ); await Promise.all( [ p.waitForNavigation(), p.click( 'details[open] button[type=submit]' ) ] );
+				ok( 'Admin: übernommen', /1 Wort übernommen/.test( await p.textContent( '#meld' ) ) && ! /Zappelig/.test( await p.textContent( 'details[open]' ) ) );
+				await p.goto( B + '/?seite=form' ); ok( 'danach ist Zappelig ein Vorschlag für alle', await t( '(window.mxTippD.a.gf||[]).some(function(g){return g[1].indexOf("Zappelig")>-1})' ) );
+			}
+			await p.close();
+		}
+	} catch ( e ) { console.log( 'FEHLER: Ablauf bricht ab: ' + e.message.split( '\n' )[0] ); fehler++; }
+	errs.forEach( e => { console.log( 'FEHLER im Skript: ' + e ); fehler++; } );
+	await b.close(); srv.kill();
+	console.log( fehler ? fehler + ' Fehler' : 'Tippfeld im Browser: alles in Ordnung' ); process.exit( fehler ? 1 : 0 );
+} )();

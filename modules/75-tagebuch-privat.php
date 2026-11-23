@@ -194,9 +194,12 @@ function mxtb_gruppiere( $key, $liste ) {
 	$liste = array_values( array_unique( (array) $liste ) ); $d = mxtb_gruppen_def()[ mxtb_gk( $key ) ] ?? null;
 	if ( ! $d ) { return array( array( '', '', $liste ) ); }
 	$o = array(); $used = array();
+	// frei getippte Wörter (seit 1.538.0) stehen in der Kategorie, in die sie einsortiert wurden
+	$auto = array(); $tart = function_exists( 'mxtp_art_von' ) ? ( 'gf_tags' === $key ? 'gf' : mxtp_art_von( $key ) ) : '';
+	if ( '' !== $tart ) { $au = (array) ( mxtp_auto()[ $tart ] ?? array() ); foreach ( $liste as $x ) { $ax = $au[ mxtp_norm( $x ) ] ?? null; if ( is_array( $ax ) && '' !== (string) ( $ax['g'] ?? '' ) && (string) $ax['w'] === (string) $x ) { $auto[ (string) $ax['g'] ][] = $x; } } }
 	foreach ( $d as $n => $g ) {
 		$in = array();
-		foreach ( $g[1] as $x ) {
+		foreach ( array_merge( $g[1], $auto[ $n ] ?? array() ) as $x ) {
 			if ( in_array( $x, $liste, true ) && ! in_array( $x, $used, true ) ) {
 				$in[] = $x;
 				$used[] = $x;
@@ -763,11 +766,13 @@ function mxtb_anderes_html( $name ) {
 // Gleiche Feldnamen wie früher, das Speichern bleibt unverändert. Zähler und Chips pflegt das Skript dd() im Formular.
 function mxtb_dd_html( $name, $opt, $sel, $an = '', $key = '' ) {
 	$sel = (array) $sel;
+	if ( '' === $key ) { $key = preg_replace( '/_(morgen|mittag|abend|ganz)$/', '', preg_replace( '/^f_/', '', $name ) ); }
+	$tart = function_exists( 'mxtp_art_von' ) && function_exists( 'mxtp_form_html' ) ? mxtp_art_von( $key ) : ''; // seit 1.538.0: tippen statt Liste (modules/122-tippfeld.php)
+	if ( '' !== $tart ) { return mxtp_form_html( $tart, $name, $sel ); }
 	if ( ! $opt ) {
 		return '<div class="mxtb-dd"><p class="mxk-small">Noch keine Stichworte, schreibe unten etwas hinein.</p>' . ( $an ? mxtb_anderes_html( $an ) : '' )
 			. '</div>';
 	}
-	if ( '' === $key ) { $key = preg_replace( '/_(morgen|mittag|abend|ganz)$/', '', preg_replace( '/^f_/', '', $name ) ); }
 	$n = 0; $i = 0; $chips = ''; $h = '';
 	foreach ( mxtb_gruppiere( $key, $opt ) as $g ) {
 		$in = '<div class="mxtb-tg">'; $gn = 0;
@@ -1498,13 +1503,16 @@ function mxtb_save_ern( &$x, &$s, $fe ) {
 			}
 			foreach ( $an as $w ) { if ( ! in_array( $w, $t, true ) ) { $t[] = $w; } }
 			$ran = mxtb_liste_aus_text( wp_unslash( $z['ran'] ?? '' ), 6 ); $rr = array();
-			foreach ( $ran as $w ) { if ( ! in_array( $w, $lr, true ) ) { $lr[] = $w; $nwr[] = $w; } }
-			foreach ( (array) ( $z['r'] ?? array() ) as $r ) {
-				$r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $lr, true ) && ! in_array( $r, $rr, true ) ) {
-					$rr[] = $r;
+			if ( function_exists( 'mxtp_liste_sauber' ) ) { $rr = mxtp_liste_sauber( 'ern_reakt', array_merge( (array) wp_unslash( (array) ( $z['r'] ?? array() ) ), $ran ), 12 ); } // seit 1.538.0 getippt
+			else {
+				foreach ( $ran as $w ) { if ( ! in_array( $w, $lr, true ) ) { $lr[] = $w; $nwr[] = $w; } }
+				foreach ( (array) ( $z['r'] ?? array() ) as $r ) {
+					$r = sanitize_text_field( wp_unslash( $r ) ); if ( in_array( $r, $lr, true ) && ! in_array( $r, $rr, true ) ) {
+						$rr[] = $r;
+					}
 				}
+				foreach ( $ran as $w ) { if ( ! in_array( $w, $rr, true ) ) { $rr[] = $w; } }
 			}
-			foreach ( $ran as $w ) { if ( ! in_array( $w, $rr, true ) ) { $rr[] = $w; } }
 			$it = array( 'k' => $k, 'tx' => $tx, 't' => $t, 'r' => $rr, 'z' => in_array( $z['z'] ?? '', array( 'morgen', 'mittag', 'abend' ),
 				true ) ? $z['z'] : mxtb_k_slot( $k ) );
 			foreach ( array( 'kc' => 9999, 'kh' => 999, 'ep' => 999, 'fe' => 999 ) as $nk => $mx ) {
@@ -1583,8 +1591,9 @@ add_action( 'admin_post_mxtb_save', function () {
 	$neuw = array(); $x_alt = isset( $e0[ $d ]['f']['mi_z'] ) && is_array( $e0[ $d ]['f']['mi_z'] ) ? $e0[ $d ]['f']['mi_z'] : array();
 	foreach ( $fe as $k => $fl ) {
 		$typ = $fl[0]; if ( ! empty( $fl[4] ) || 'trigger' === $fl[3] ) { continue; }
-		$raw = $_POST[ 'f_' . $k ] ?? null; $liste = $fl[2];
-		if ( 'chips' === $typ || 'check' === $typ ) {
+		$raw = $_POST[ 'f_' . $k ] ?? null; $liste = $fl[2]; $tart = 'chips' === $typ && function_exists( 'mxtp_art_von' ) ? mxtp_art_von( $k ) : '';
+		if ( '' !== $tart ) { $v = mxtp_liste_sauber( $tart, (array) wp_unslash( (array) $raw ) ); // getippt: jedes Wort ist erlaubt und wird einsortiert
+		} elseif ( 'chips' === $typ || 'check' === $typ ) {
 			$an = mxtb_liste_aus_text( wp_unslash( $_POST[ 'an_' . $k ] ?? '' ), 8 ); $v = array();
 			foreach ( $an as $w ) { if ( ! in_array( $w, $liste, true ) ) { $liste[] = $w; $neuw[ $k ][] = $w; } }
 			foreach ( (array) $raw as $r ) {
@@ -1626,8 +1635,9 @@ add_action( 'admin_post_mxtb_save', function () {
 		foreach ( $grp as $k => $gd ) {
 			$key = $k . '_' . $sk; $typ = $gd[0];
 			if ( ! in_array( $sk, $aktiv, true ) ) { if ( isset( $alt[ $key ] ) ) { $x['f'][ $key ] = $alt[ $key ]; } continue; }
-			$raw = $_POST[ 'f_' . $key ] ?? null;
-			if ( 'chips' === $typ ) {
+			$raw = $_POST[ 'f_' . $key ] ?? null; $tart = 'chips' === $typ && function_exists( 'mxtp_art_von' ) ? mxtp_art_von( $gd[2] ) : '';
+			if ( '' !== $tart ) { $v = mxtp_liste_sauber( $tart, (array) wp_unslash( (array) $raw ) );
+			} elseif ( 'chips' === $typ ) {
 				$an = mxtb_liste_aus_text( wp_unslash( $_POST[ 'an_' . $key ] ?? '' ), 8 ); $v = array();
 				foreach ( $an as $w ) { if ( ! in_array( $w, $grp[ $k ][1], true ) ) { $grp[ $k ][1][] = $w; $neuw[ $gd[2] ][] = $w; } }
 				foreach ( (array) $raw as $r ) {

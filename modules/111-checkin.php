@@ -39,7 +39,7 @@ function mxci_bt_werte() {
 // Zyklus-Fragen (Beschwerden, Stimmung im Hintergrund, Lust, Harmonie): dieselben Felder wie in der Logbuch-Karte „Zyklus“, nur wenn der Baustein eingeschaltet ist
 function mxci_zy_felder() {
 	$o = array(); if ( ! function_exists( 'mxln_bt_def' ) ) { return $o; } $def = mxln_bt_def(); if ( ! isset( $def['zyklus'] ) ) { return $o; }
-	foreach ( $def['zyklus']['f'] as $fl ) { if ( in_array( $fl['t'], array( 'chips', 'wahl', 'skala' ), true ) && empty( $fl['s'] ) ) { $e = array( 'k' => $fl['k'], 't' => $fl['t'], 'l' => $fl['l'], 'o' => $fl['o'] ); if ( ! empty( $fl['g'] ) ) { $e['g'] = $fl['g']; } $o[] = $e; } }
+	foreach ( $def['zyklus']['f'] as $fl ) { if ( in_array( $fl['t'], array( 'chips', 'wahl', 'skala' ), true ) && empty( $fl['s'] ) ) { $e = array( 'k' => $fl['k'], 't' => $fl['t'], 'l' => $fl['l'], 'o' => $fl['o'] ); if ( ! empty( $fl['g'] ) ) { $e['g'] = $fl['g']; } if ( ! empty( $fl['art'] ) ) { $e['art'] = $fl['art']; } $o[] = $e; } }
 	return $o;
 }
 function mxci_zy_werte() {
@@ -275,7 +275,7 @@ function mxci_js() {
    api.liste(h,[rw]);api.eNeu()})};
  setTimeout(woAnbau,40);
  // Auswahl mit mehr als 3 Möglichkeiten als Dropdown: mehrere (api.mehr) oder eine (api.waehlen). Gewählte stehen darunter als Knöpfe mit ✕. chg(Auswahl, cb(fehler)) speichert.
- api.mehr=function(bd,o){var sel=(o.sel||[]).slice(),opts=(o.opts||[]).slice(),w=el("div","mxci-dd"),kn=el("button","mxci-ddk"),li=el("div","mxci-ddl"),aus=el("div","mxci-chs mxci-dda"),OFF={};kn.type="button";li.hidden=true;
+ api.mehr=function(bd,o){if(o.art&&window.mxTipp)return window.mxTipp(bd,o).el;var sel=(o.sel||[]).slice(),opts=(o.opts||[]).slice(),w=el("div","mxci-dd"),kn=el("button","mxci-ddk"),li=el("div","mxci-ddl"),aus=el("div","mxci-chs mxci-dda"),OFF={};kn.type="button";li.hidden=true;
   var kopf=function(){kn.textContent="";kn.appendChild(el("span","",(o.ph||"Auswählen …")+(sel.length?" · "+sel.length+" gewählt":"")));kn.appendChild(el("i","","›"));kn.classList.toggle("auf",!li.hidden)};
   var wechsle,zeige=function(){li.innerHTML="";var done={},cur=li,mk=function(q){var on=sel.indexOf(q)>-1,b=el("button","mxci-ddo"+(on?" on":""));b.type="button";b.appendChild(el("i","",on?"✓":""));b.appendChild(el("span","",q));b.onclick=function(){wechsle(q)};cur.appendChild(b)},kopfG=function(t,it){var h=el("button","mxci-ddg"),n=it.filter(function(q){return sel.indexOf(q)>-1}).length,bx=el("div","mxci-ddb"),zu=!OFF[t];h.type="button";h.appendChild(el("span","",t+(n?" · "+n:"")));h.appendChild(el("i","",zu?"▾":"▴"));bx.hidden=zu;h.onclick=function(){OFF[t]=!OFF[t];bx.hidden=!OFF[t];h.lastChild.textContent=OFF[t]?"▴":"▾"};li.appendChild(h);li.appendChild(bx);cur=bx};
    if(o.grp&&o.grp.length){o.grp.forEach(function(g){var it=(g[2]||[]).filter(function(q){return opts.indexOf(q)>-1&&!done[q]});if(!it.length)return;kopfG(g[0]+" "+g[1],it);it.forEach(function(q){done[q]=1;mk(q)})});var rest=opts.filter(function(q){return !done[q]});if(rest.length){kopfG("✨ Weitere",rest);rest.forEach(mk)}}else opts.forEach(mk);
@@ -297,6 +297,7 @@ function mxci_js() {
   F.forEach(function(fl){var lab=fl.l,hint="",m=lab.match(/^(.*?)\s*\((.*)\)\s*$/);if(m){lab=m[1];hint=m[2]}bd.appendChild(el("p","mxci-bl",lab));if(hint)bd.appendChild(el("small","mxci-fh",hint));
    if(fl.t==="skala"){var cur=+ZW[fl.k]||0,row=el("div","mxci-sm"),bs=[];["😞","🙁","😐","🙂","😄"].forEach(function(e,i){var b=el("button","mxci-sm1",e);b.type="button";b.setAttribute("aria-label",String(i+1));if(cur===i+1)b.classList.add("on");
      b.onclick=function(){var vor=cur,neu=cur===i+1?0:i+1;cur=neu;bs.forEach(function(x,q){x.classList.toggle("on",neu===q+1)});sp(fl.k,neu,function(er){if(er){cur=vor;bs.forEach(function(x,q){x.classList.toggle("on",vor===q+1)})}})};bs.push(b);row.appendChild(b)});bd.appendChild(row);return}
+   if(fl.t==="chips"&&fl.art&&window.mxTipp){window.mxTipp(bd,{art:fl.art,sel:ZW[fl.k] instanceof Array?ZW[fl.k]:[],chg:function(v,cb){sp(fl.k,v,cb)}});return}
    if((fl.o||[]).length>3){if(fl.t==="chips"){api.mehr(bd,{opts:fl.o,grp:fl.g&&fl.g.length?fl.g:null,sel:ZW[fl.k] instanceof Array?ZW[fl.k]:[],ph:fl.k==="zy_besch"?"Beschwerden wählen":(fl.k==="zy_hg"?"Stimmung wählen":"Auswählen …"),frei:fl.k==="zy_hg"?"Eigene Stimmung …":"",chg:function(v,cb){sp(fl.k,v,cb)}})}
     else api.waehlen(bd,{opts:fl.o,sel:ZW[fl.k]||"",chg:function(v,cb){sp(fl.k,v,cb)}});return}
    var sel=fl.t==="chips"?(ZW[fl.k] instanceof Array?ZW[fl.k].slice():[]):(ZW[fl.k]?[ZW[fl.k]]:[]),ch=el("div","mxci-chs"),opts=(fl.o||[]).slice();

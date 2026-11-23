@@ -246,7 +246,8 @@ function mxmr_save_stimmung( $uid, $tag ) {
 	if ( $en ) { $lf['en_morgen'] = $en; }
 	if ( ! empty( $_POST['gfda'] ) ) {
 		$liste = mxmr_gf_liste(); $v = array();
-		foreach ( (array) wp_unslash( $_POST['gf'] ?? array() ) as $r ) { $r = sanitize_text_field( (string) $r ); if ( in_array( $r, $liste, true ) && ! in_array( $r, $v, true ) ) { $v[] = $r; } }
+		if ( function_exists( 'mxtp_liste_sauber' ) ) { $v = mxtp_liste_sauber( 'gf', (array) wp_unslash( $_POST['gf'] ?? array() ), 20 ); } // seit 1.538.0 getippt
+		else { foreach ( (array) wp_unslash( $_POST['gf'] ?? array() ) as $r ) { $r = sanitize_text_field( (string) $r ); if ( in_array( $r, $liste, true ) && ! in_array( $r, $v, true ) ) { $v[] = $r; } } }
 		$lf['gf_morgen'] = array_slice( $v, 0, 20 );
 	}
 	if ( ! $st && ! $lf ) { return 'Bitte tippe etwas an.'; }
@@ -459,7 +460,8 @@ function mxmr_js() {
   bd.appendChild(el("p","mxmr-lb","Stimmung"));bd.appendChild(reihe(C.stim,st,function(v){st=v;send()}));
   bd.appendChild(el("p","mxmr-lb","Energie"));bd.appendChild(reihe(C.energie,en,function(v){en=v;send()}));
   if(W.getAttribute("data-inl")&&window.mxci&&window.mxci.btRows)window.mxci.btRows(bd,"morgen");
-  if((C.gf||[]).length){bd.appendChild(el("p","mxmr-lb","Gefühle (freiwillig)"));
+  if(window.mxTipp){bd.appendChild(el("p","mxmr-lb","Gefühle (freiwillig)"));window.mxTipp(bd,{art:"gf",max:20,sel:gf,chg:function(v,cb){gf=v.slice();clearTimeout(tm);tm=0;jetzt(function(er){cb(er?1:0)})}})}
+  else if((C.gf||[]).length){bd.appendChild(el("p","mxmr-lb","Gefühle (freiwillig)"));
    C.gf.forEach(function(g){var b=btn("mxmr-gk","");b.appendChild(el("i","",g[1]));b.appendChild(el("span","",g[0]));
     b.onclick=function(){var an=b.classList.contains("on");alle(gr,"button",function(x){x.classList.remove("on")});li.innerHTML="";if(an)return;b.classList.add("on");
      g[2].forEach(function(x,n){var c=btn("mxmr-chip",x);c.setAttribute("data-v",x);if(n>7&&gf.indexOf(x)<0)c.hidden=true;

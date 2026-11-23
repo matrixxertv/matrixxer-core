@@ -20,11 +20,13 @@ const PORT = 8796, B = 'http://127.0.0.1:' + PORT, SH = process.env.SHOTS || '';
 			await p.click( '.mxbn-scard .mxbn-pr' ); await p.waitForFunction( () => [].some.call( document.querySelectorAll( '.mxbn-sh .mxbn-kp2 b' ), x => /Widerstand festhalten/.test( x.textContent ) ) );
 			await p.click( blatt + ' .mxbn-sf .mxbn-pr' ); ok( name + ': ohne „Wogegen?“ wird nicht gespeichert', /wogegen/.test( await p.textContent( blatt + ' .mxbn-je' ) ) );
 			const sel = await p.$$( blatt + ' select.mxbn-sel' ); await sel[0].selectOption( 'gefuehl' );
-			ok( name + ': bei „Ein Gefühl“ erscheint die Gefühle-Liste mit den neuen Kategorien', await t( '(function(){var s=document.querySelectorAll(\'.mxbn-sh:not([style*="hidden"]) select.mxbn-sel\')[1];return !s.parentNode.hidden&&[].some.call(s.querySelectorAll("optgroup"),function(o){return /Gedrückt und schwer/.test(o.label)})&&s.querySelectorAll("option").length>60})()' ) );
-			await sel[1].selectOption( 'Traurig' ); await p.fill( blatt + ' input.mxbn-in', 'nach dem Telefonat' ); await p.click( blatt + ' .mxbn-sf .mxbn-pr' ); ok( name + ': ohne Ausweich-Form wird nicht gespeichert', /ausweichst/.test( await p.textContent( blatt + ' .mxbn-je' ) ) );
-			ok( name + ': 14 Ausweich-Formen zur Auswahl', 15 === await t( 'document.querySelectorAll(\'.mxbn-sh:not([style*="hidden"]) select.mxbn-sel\')[2].options.length' ) );
-			await sel[2].selectOption( 'ablenken' ); ok( name + ': zur Ausweich-Form steht die Erklärung', /Handy/.test( await p.textContent( blatt + ' .mxbn-wse' ) ) );
-			await sel[3].selectOption( { index: 2 } ); await p.fill( blatt + ' textarea', 'Dass ich nicht genüge' ); await foto( '3-festhalten' );
+			ok( name + ': bei „Ein Gefühl“ erscheint ein Feld zum Tippen, keine Liste mehr (seit 1.538.0)', await t( '(function(){var b=document.querySelector(\'.mxbn-sh:not([style*="hidden"])\'),f=b.querySelector(".mxtp");return !!f&&!f.parentNode.hidden&&b.querySelectorAll("select.mxbn-sel").length===3&&!b.querySelector("optgroup")})()' ) );
+			await p.type( blatt + ' .mxtp input', 'trau' ); await p.waitForSelector( blatt + ' .mxtp-v' ); ok( name + ': beim Tippen kommen Vorschläge', /Traurig/.test( await p.textContent( blatt + ' .mxtp-vs' ) ) ); await p.click( blatt + ' .mxtp-v:has-text("Traurig")' );
+			ok( name + ': das Gefühl steht mit Kategorie und Oberaspekt da', /Traurig.*Traurig und verletzlich.*Oberaspekt: Der Pessimist/.test( await p.textContent( blatt + ' .mxtp-aus' ) ) );
+			await p.fill( blatt + ' input.mxbn-in', 'nach dem Telefonat' ); await p.click( blatt + ' .mxbn-sf .mxbn-pr' ); ok( name + ': ohne Ausweich-Form wird nicht gespeichert', /ausweichst/.test( await p.textContent( blatt + ' .mxbn-je' ) ) );
+			ok( name + ': 14 Ausweich-Formen zur Auswahl', 15 === await t( 'document.querySelectorAll(\'.mxbn-sh:not([style*="hidden"]) select.mxbn-sel\')[1].options.length' ) );
+			await sel[1].selectOption( 'ablenken' ); ok( name + ': zur Ausweich-Form steht die Erklärung', /Handy/.test( await p.textContent( blatt + ' .mxbn-wse' ) ) );
+			await sel[2].selectOption( { index: 2 } ); await p.fill( blatt + ' textarea', 'Dass ich nicht genüge' ); await foto( '3-festhalten' );
 			// Festhalten und auflösen: fünf Schritte, dann die Frage
 			await p.click( blatt + ' .mxbn-sf .mxbn-pr' ); await p.waitForFunction( () => [].some.call( document.querySelectorAll( '.mxbn-sh .mxbn-kp2 b' ), x => /Widerstand auflösen/.test( x.textContent ) ) );
 			ok( name + ': Auflösen beginnt mit Schritt 1 von 5 und dem Satz', /Schritt 1 von 5/.test( await p.textContent( blatt + ' .mxbn-wsn' ) ) && /Da ist ein Widerstand\. Ich nehme ihn bewusst wahr\./.test( await p.textContent( blatt + ' .mxbn-wsq' ) ) ); await foto( '4-schritt1' );
@@ -52,9 +54,9 @@ const PORT = 8796, B = 'http://127.0.0.1:' + PORT, SH = process.env.SHOTS || '';
 			await p.click( blatt + ' .mxbn-ak' ); const gew = await t( '(function(){var b=document.querySelector(\'.mxbn-sh:not([style*="hidden"]) .mxbn-ak.on\');return b?1:0})()' );
 			await p.click( blatt + ' .mxbn-sf .mxbn-pr' ); await p.waitForSelector( blatt + ' .mxbn-wsk' ); ok( name + ': nach dem Trigger steht der Knopf „Da war Widerstand“', /Da war Widerstand/.test( await p.textContent( blatt + ' .mxbn-wsk' ) ) ); await foto( '9-trigger' );
 			await p.click( blatt + ' .mxbn-wsk' ); await p.waitForFunction( () => [].some.call( document.querySelectorAll( '.mxbn-sh .mxbn-kp2 b' ), x => /Widerstand festhalten/.test( x.textContent ) ) );
-			const vb = await t( '(function(){var s=document.querySelector(\'.mxbn-sh:not([style*="hidden"])\'),q=s.querySelectorAll("select.mxbn-sel");return{g:q[0].value,tx:s.querySelector("input.mxbn-in").value,as:q[3].value,an:s.querySelector("textarea").value,aw:q[2].value}})()' );
+			const vb = await t( '(function(){var s=document.querySelector(\'.mxbn-sh:not([style*="hidden"])\'),q=s.querySelectorAll("select.mxbn-sel");return{g:q[0].value,tx:s.querySelector("input.mxbn-in").value,as:q[2].value,an:s.querySelector("textarea").value,aw:q[1].value}})()' );
 			ok( name + ': Formular ist vorbelegt (Situation, Text, Aspekt, Angst), die Ausweich-Form bleibt offen', 'situation' === vb.g && 'Kollege hat mich übergangen' === vb.tx && 'Nicht gesehen zu werden' === vb.an && '' === vb.aw && ( ! gew || '' !== vb.as ) ); await foto( '10-vorbelegt' );
-			const s2 = await p.$$( blatt + ' select.mxbn-sel' ); await s2[2].selectOption( 'kaempfen' ); await p.click( blatt + ' .mxbn-sf .mxbn-wsk' );
+			const s2 = await p.$$( blatt + ' select.mxbn-sel' ); await s2[1].selectOption( 'kaempfen' ); await p.click( blatt + ' .mxbn-sf .mxbn-wsk' );
 			await p.waitForFunction( () => /1 heute erkannt/.test( ( document.querySelector( '.mxbn-stk.breit' ) || {} ).innerText || '' ) ); ok( name + ': der Widerstand aus dem Trigger ist gespeichert', true );
 			// Aspekt-Profil: „Wogegen er sich wehrt“
 			if ( vb.as ) {

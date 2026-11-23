@@ -172,6 +172,7 @@ add_action( 'init', function () {
 		mxap_melde( $uid, 'Bestellung #' . $o->get_order_number() . ' für ' . trim( $vn . ' ' . $nn ) . ' nachgetragen.' . ( $neukonto ? ' Konto angelegt.' : '' ) . $zt . ' ' . ( $mail ? 'Eine E-Mail wurde gesendet.' : 'Es wurde keine E-Mail gesendet.' ) );
 		wp_safe_redirect( mxap_url( array( 'bereich' => 'best', 'q' => $em ) ) ); exit;
 	}
+	if ( 'tppr' === $akt && function_exists( 'mxtp_admin_speichern' ) ) { mxap_melde( $uid, mxtp_admin_speichern( $P ) ); wp_safe_redirect( mxap_url( array( 'bereich' => 'gefuehle' ) ) ); exit; }
 	if ( ( 'gfzu' === $akt || 'gfneu' === $akt ) && function_exists( 'mxgf_admin_speichern' ) ) {
 		mxap_melde( $uid, mxgf_admin_speichern( $akt, $P ) ); wp_safe_redirect( mxap_url( array( 'bereich' => 'gefuehle' ) ) ); exit;
 	}

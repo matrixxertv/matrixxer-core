@@ -501,7 +501,7 @@ add_action( 'wp_ajax_mxbn', function () {
 			if ( ! isset( mxbn_ws_formen()[ $aw ] ) ) { wp_send_json_error( 'Bitte wähle aus, wie du ausweichst.' ); }
 			$as = $name( 'as' ); if ( '' !== $as && ! in_array( $as, array_map( 'strval', (array) mxbo_aspekte() ), true ) ) { $as = ''; } // nur Oberaspekte
 			$nid = substr( md5( uniqid( (string) $uid, true ) ), 0, 12 );
-			$l[] = array( 'id' => $nid, 'ts' => time(), 'g' => $g, 'gf' => 'gefuehl' === $g ? mb_substr( $name( 'gf' ), 0, 60 ) : '', 'tx' => mxbn_text( 'tx', 300 ), 'aw' => $aw, 'as' => $as, 'an' => mxbn_text( 'an', 300 ), 'st' => '', 'lt' => 0 );
+			$l[] = array( 'id' => $nid, 'ts' => time(), 'g' => $g, 'gf' => 'gefuehl' === $g ? ( function_exists( 'mxtp_eins_sauber' ) ? mxtp_eins_sauber( 'gf', $name( 'gf' ) ) : mb_substr( $name( 'gf' ), 0, 60 ) ) : '', 'tx' => mxbn_text( 'tx', 300 ), 'aw' => $aw, 'as' => $as, 'an' => mxbn_text( 'an', 300 ), 'st' => '', 'lt' => 0 );
 			$l = array_slice( $l, -600 ); $r['wsid'] = $nid;
 		} else {
 			$da = false;
@@ -1250,8 +1250,8 @@ function mxbn_js() {
    var B=blattC(WSC,"🛡️ Widerstand festhalten","Wogegen wehrt sich gerade etwas in dir?"),bd=B.bd,er=el("p","mxbn-je","");er.hidden=true;
    var sl=function(ph){var s=el("select","mxbn-sel"),o=document.createElement("option");o.value="";o.textContent=ph;s.appendChild(o);return s},op=function(s,v,t){var o=document.createElement("option");o.value=v;o.textContent=t;s.appendChild(o)};
    bd.appendChild(el("p","mxbn-lb","Wogegen?"));var sg=sl("Bitte wählen …"),k;for(k in C.wsg||{})op(sg,k,C.wsg[k]);bd.appendChild(sg);
-   var gw=el("div","");gw.hidden=true;gw.appendChild(el("p","mxbn-lb","Welches Gefühl?"));var sf=sl("Gefühl wählen …");(C.gfg||[]).forEach(function(g){var og=document.createElement("optgroup");og.label=g[0];g[1].forEach(function(w){op(og,w,w)});sf.appendChild(og)});gw.appendChild(sf);bd.appendChild(gw);
-   sg.onchange=function(){gw.hidden=sg.value!=="gefuehl"||!(C.gfg||[]).length};
+   var gw=el("div","");gw.hidden=true;gw.appendChild(el("p","mxbn-lb","Welches Gefühl?"));var sf={value:""};if(window.mxTipp){window.mxTipp(gw,{art:"gf",ein:1,sel:"",chg:function(v,cb){sf.value=v||"";cb(0)}})}else{sf=sl("Gefühl wählen …");(C.gfg||[]).forEach(function(g){var og=document.createElement("optgroup");og.label=g[0];g[1].forEach(function(w){op(og,w,w)});sf.appendChild(og)});gw.appendChild(sf)}bd.appendChild(gw);
+   sg.onchange=function(){gw.hidden=sg.value!=="gefuehl"||(!window.mxTipp&&!(C.gfg||[]).length)};
    bd.appendChild(el("p","mxbn-lb","Worum geht es? (freiwillig)"));var tx=el("input","mxbn-in");tx.type="text";tx.maxLength=300;tx.placeholder="Ein paar Worte genügen";bd.appendChild(tx);
    bd.appendChild(el("p","mxbn-lb","Wie weiche ich aus?"));var sa=sl("Bitte wählen …");for(k in C.wsf||{})op(sa,k,C.wsf[k][0]);bd.appendChild(sa);var ae=el("p","mxbn-wse","");ae.hidden=true;bd.appendChild(ae);
    sa.onchange=function(){var f=(C.wsf||{})[sa.value];ae.textContent=f?f[1]:"";ae.hidden=!f};

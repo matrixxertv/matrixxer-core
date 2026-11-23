@@ -1,0 +1,84 @@
+<?php
+/**
+ * Prüfung des Tippfelds (modules/122-tippfeld.php), ohne WordPress. Aufruf: php tests/tippfeld-test.php
+ * Geprüft: Nachschlagen in der Liste, Tippfehler, unbekannte Wörter über die KI (hier nachgestellt), Prüfliste im Admin, Speichern im Logbuch, Gruppen.
+ */
+if ( PHP_SAPI !== 'cli' ) { exit; }
+require __DIR__ . '/bootstrap.php';
+define( 'MXC_DIR', dirname( __DIR__ ) . '/' );
+if ( ! function_exists( 'update_option' ) ) { function update_option( $k, $v, $a = null ) { $GLOBALS['MXT_OPT'][ $k ] = $v; return true; } }
+if ( ! function_exists( 'user_can' ) ) { function user_can( $u, $c ) { return ! empty( $GLOBALS['MXT_ADMIN'] ); } }
+if ( ! function_exists( 'selected' ) ) { function selected( $a, $b, $e = true ) { return (string) $a === (string) $b ? ' selected' : ''; } }
+if ( ! function_exists( 'mxap_form_kopf' ) ) { function mxap_form_kopf( $a, $i, $n ) { return '<form>'; } }
+if ( ! function_exists( 'sanitize_textarea_field' ) ) { function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); } }
+// Die KI ist hier nachgestellt: Antworten stehen in $GLOBALS['KI'], jeder Aufruf wird gezählt
+$GLOBALS['KI'] = array(); $GLOBALS['KI_N'] = 0;
+function mxw_claude( $sys, $msg, $max = 0, $tag = '' ) { $GLOBALS['KI_N']++; $GLOBALS['KI_SYS'] = $sys; $w = (string) $msg[0]['content']; return isset( $GLOBALS['KI'][ $w ] ) ? array( true, 'Hier: ' . json_encode( $GLOBALS['KI'][ $w ], JSON_UNESCAPED_UNICODE ) ) : array( false, 'aus' ); }
+foreach ( array( '119-gefuehle', '75-tagebuch-privat', '108-logbuch-neu', '122-tippfeld' ) as $m ) { require dirname( __DIR__ ) . '/modules/' . $m . '.php'; }
+$fehler = array(); $zahl = 0; function pruefe( $ok, $t ) { global $fehler, $zahl; $zahl++; if ( ! $ok ) { $fehler[] = $t; } }
+
+// Arten und Listen
+pruefe( 'gf' === mxtp_art_von( 'gf_tags' ) && 'gf' === mxtp_art_von( 'zy_hg' ) && 'be_rolle' === mxtp_art_von( 'be_partner_tags' ) && 'ko_besch' === mxtp_art_von( 'ko_besch' ) && '' === mxtp_art_von( 'sp_art' ) && '' === mxtp_art_von( 'mi_tags' ) && '' === mxtp_art_von( 'zy_hgs' ), 'Feld -> Art (Sport, Supplemente und Stärke bleiben Auswahl)' );
+foreach ( array_keys( mxtp_arten() ) as $art ) { pruefe( count( mxtp_gruppen( $art ) ) >= 1 && count( mxtp_index( $art ) ) >= 8, 'Liste vorhanden: ' . $art ); }
+pruefe( count( mxtp_index( 'gf' ) ) >= 239, 'alle Gefühle im Nachschlagen' );
+
+// Nachschlagen: genau, Groß/Klein, Umlaute, „sein“, Tippfehler
+$f = mxtp_finden( 'gf', 'gereizt' ); pruefe( 'Gereizt' === $f['w'] && 'Der Wütende' === $f['a'] && false !== strpos( $f['g'], 'Gereizt und wütend' ) && 1 === $f['bek'] && 0 === $f['neu'], 'gereizt -> Gereizt, Der Wütende' );
+pruefe( 'Müde' === mxtp_finden( 'gf', 'MUEDE' )['w'] && 'Müde' === mxtp_finden( 'gf', ' müde ' )['w'], 'Umlaute und Großschreibung' );
+pruefe( 'Genervt' === mxtp_finden( 'gf', 'genervt sein' )['w'], '„genervt sein“ -> Genervt' );
+pruefe( 'Erschöpft' === mxtp_finden( 'gf', 'erschöpt' )['w'] && 'Niedergeschlagen' === mxtp_finden( 'gf', 'niedergeschlagn' )['w'], 'Tippfehler werden zugeordnet' );
+pruefe( 'Kopfschmerz' === mxtp_finden( 'ko_besch', 'kopfschmerz' )['w'] && false !== strpos( mxtp_finden( 'ko_besch', 'Migräne' )['g'], 'Kopf und Nerven' ) && '' === mxtp_finden( 'ko_besch', 'Migräne' )['a'], 'Körper: Wort und Kategorie, kein Oberaspekt' );
+pruefe( 'Krämpfe' === mxtp_finden( 'zy_besch', 'kraempfe' )['w'] && 'Blähbauch' === mxtp_finden( 'ern_reakt', 'blähbauch' )['w'] && 'Kritik' === mxtp_finden( 'tr_ausl', 'kritik' )['w'] && 'Liebevoll' === mxtp_finden( 'be_rolle', 'liebevoll' )['w'] && 'Sehnsucht' === mxtp_finden( 'be_gedanken', 'sehnsucht' )['w'], 'alle Arten finden ihre Wörter' );
+$u = mxtp_finden( 'gf', 'zappelig' ); pruefe( 'Zappelig' === $u['w'] && 0 === $u['bek'] && 1 === $u['neu'] && '' === $u['g'], 'unbekanntes Wort: groß geschrieben, noch nicht einsortiert' );
+pruefe( null === mxtp_finden( 'gf', '  ' ) && null === mxtp_finden( 'gibtsnicht', 'müde' ) && 40 === mb_strlen( mxtp_finden( 'gf', str_repeat( 'ä', 90 ) )['w'] ) && 'A b c' === mxtp_wort( 'a:b|c' ), 'leer, falsche Art, Länge, Sonderzeichen' );
+pruefe( 0 === $GLOBALS['KI_N'], 'Nachschlagen fragt die KI nie' );
+
+// Unbekanntes Wort: die KI sortiert es einmal ein, danach kennt es jeder
+$GLOBALS['KI']['Zappelig'] = array( 'gleich' => '', 'kategorie' => 'Unruhig und angespannt', 'aspekt' => 'Der Ängstliche' );
+$e = mxtp_einordnen( 'gf', 'zappelig' ); pruefe( 'Zappelig' === $e['w'] && 'Der Ängstliche' === $e['a'] && false !== strpos( $e['g'], 'Unruhig und angespannt' ) && 1 === $e['bek'] && 1 === $GLOBALS['KI_N'], 'KI sortiert ein: Kategorie und Oberaspekt' );
+pruefe( false !== strpos( $GLOBALS['KI_SYS'], 'Der Lügner' ) && false !== strpos( $GLOBALS['KI_SYS'], 'Abneigung und Ekel' ), 'die KI bekommt Kategorien und Oberaspekte' );
+mxtp_einordnen( 'gf', 'ZAPPELIG' ); pruefe( 1 === $GLOBALS['KI_N'], 'zweites Mal ohne KI' );
+pruefe( 'Der Ängstliche' === mxgf_zuordnung()['Zappelig'] && 'Unruhig und angespannt' === mxgf_kategorie( 'Zappelig' ) && 'Der Ängstliche' === mxln_zy_hg_aspekt( 'Zappelig' ), 'Oberaspekt gilt überall (Zuordnung, Zyklus)' );
+pruefe( ! in_array( 'Zappelig', mxgf_alle_woerter(), true ) && ! isset( mxtp_daten()['a']['gf'] ) || ! in_array( 'Zappelig', array_merge( ...array_column( mxtp_daten()['a']['gf'], 1 ) ), true ), 'ungeprüft ist es noch kein Vorschlag für andere' );
+$gr = mxln_gf_gruppen( array( 'Zappelig', 'Müde', 'Quatschwort' ) ); $wo = array(); foreach ( $gr as $g ) { foreach ( $g[2] as $w ) { $wo[ $w ] = $g[1]; } }
+pruefe( 'Unruhig und angespannt' === $wo['Zappelig'] && 'Müde und antriebslos' === $wo['Müde'] && 'Sonstige' === $wo['Quatschwort'], 'Logbuch-Gruppen: getipptes Wort steht in seiner Kategorie' );
+// gleichbedeutend: wird zum Wort der Liste
+$GLOBALS['KI']['Müdigkeit pur'] = array( 'gleich' => 'Müde', 'kategorie' => 'Müde und antriebslos', 'aspekt' => 'Der Müde' );
+pruefe( 'Müde' === mxtp_einordnen( 'gf', 'müdigkeit pur' )['w'] && 'Müde' === mxtp_finden( 'gf', 'Müdigkeit pur' )['w'], 'gleichbedeutend -> Wort der Liste' );
+// KI nicht erreichbar: Wort bleibt, steht ohne Kategorie in der Prüfliste
+$n0 = $GLOBALS['KI_N']; $e = mxtp_einordnen( 'ko_besch', 'Zehenkribbeln' ); pruefe( 'Zehenkribbeln' === $e['w'] && '' === $e['g'] && $GLOBALS['KI_N'] === $n0 + 1, 'KI aus: Wort bleibt erhalten' );
+// Tageslimit für Mitglieder (Admins ohne Limit)
+$GLOBALS['MXT_ADMIN'] = 0; update_user_meta( 1, 'mxtp_kn', array( gmdate( 'Y-m-d' ) => 25 ) ); $n0 = $GLOBALS['KI_N']; mxtp_einordnen( 'gf', 'Wunderlich' ); pruefe( $GLOBALS['KI_N'] === $n0 && 0 === mxtp_finden( 'gf', 'Wunderlich' )['bek'], 'Tageslimit: keine KI mehr, Wort bleibt' );
+$GLOBALS['MXT_ADMIN'] = 1; $GLOBALS['KI']['Wunderlich'] = array( 'gleich' => '', 'kategorie' => 'Überrascht und verwirrt', 'aspekt' => 'Quatsch' ); mxtp_einordnen( 'gf', 'Wunderlich' ); $f = mxtp_finden( 'gf', 'Wunderlich' ); pruefe( 1 === $f['bek'] && '' === $f['a'] && false !== strpos( $f['g'], 'Überrascht' ), 'später holt die KI es nach, erfundener Oberaspekt wird verworfen' );
+
+// Speichern: Listen säubern
+$l = mxtp_liste_sauber( 'gf', array( 'gereizt', 'GEREIZT', 'müde', 'Zappelig', 'ganz neu hier', '', array( 'x' ) ), 25 ); pruefe( array( 'Gereizt', 'Müde', 'Zappelig', 'Ganz neu hier' ) === $l, 'Liste säubern: ' . implode( '|', $l ) );
+pruefe( isset( mxtp_auto()['gf']['ganzneuhier'] ) && 0 === mxtp_auto()['gf']['ganzneuhier']['ki'], 'Unbekanntes aus dem Speichern steht in der Prüfliste' );
+pruefe( 2 === count( mxtp_liste_sauber( 'gf', array( 'a1', 'b2', 'c3' ), 2 ) ) && 'Kritik' === mxtp_eins_sauber( 'tr_ausl', 'kritik' ) && '' === mxtp_eins_sauber( 'gf', '' ), 'Höchstzahl und einzelnes Wort' );
+
+// Logbuch: Felder tragen die Art, keine Liste mehr; Speichern nimmt Getipptes an
+$GLOBALS['MXT_META'][1]['mxtb_s'] = array( 'an' => array( 'zyklus', 'koerper', 'beziehung', 'gefuehle' ) );
+$def = mxln_bt_def(); $fl = array(); foreach ( $def as $b ) { foreach ( $b['f'] as $x ) { $fl[ $x['k'] ] = $x; } }
+if ( isset( $fl['ko_besch'] ) ) {
+	pruefe( 'ko_besch' === $fl['ko_besch']['art'] && array() === $fl['ko_besch']['o'] && empty( $fl['ko_besch']['g'] ), 'Körper-Feld: Art gesetzt, keine Liste an die Oberfläche' );
+	pruefe( ! isset( $fl['zy_hgs']['art'] ) && 3 === count( $fl['zy_hgs']['o'] ), 'Stärke bleibt eine Auswahl' );
+	pruefe( 'gf' === ( $fl['zy_hg']['art'] ?? '' ) && 'be_rolle' === ( $fl['be_ich_tags']['art'] ?? '' ) && 'be_gedanken' === ( $fl['be_gedanken']['art'] ?? '' ), 'Zyklus-Stimmung und Beziehung werden getippt' );
+} else { pruefe( false, 'Bausteine im Test nicht eingeschaltet: ' . implode( ',', array_keys( $def ) ) ); }
+
+// Admin: Prüfliste, übernehmen, ablehnen
+$off = mxtp_offen(); $w = array(); foreach ( $off as $x ) { $w[] = $x['w']; } pruefe( in_array( 'Zappelig', $w, true ) && in_array( 'Zehenkribbeln', $w, true ) && ! in_array( 'Müdigkeit pur', $w, true ), 'Prüfliste: neue Wörter, keine gleichbedeutenden' );
+$h = mxtp_admin_html( 'n' ); pruefe( false !== strpos( $h, 'Neu, bitte prüfen' ) && false !== strpos( $h, 'Zappelig' ) && false !== strpos( $h, 'Übernehmen' ) && false !== strpos( $h, 'noch nicht einsortiert' ), 'Admin-Karte' );
+$m = mxtp_admin_speichern( array( 'k' => array( 'gf|zappelig', 'ko_besch|zehenkribbeln', 'gf|ganzneuhier', 'gf|wunderlich' ), 'g' => array( 'Unruhig und angespannt', 'Kopf und Nerven', '', 'Überrascht und verwirrt' ), 'a' => array( 'Der Kontrollierende', '', '', '' ), 't' => array( 'ja', 'ja', 'nein', '' ) ) );
+pruefe( false !== strpos( $m, '2 Wörter übernommen' ) && false !== strpos( $m, '1 abgelehnt' ), 'Admin speichert: ' . $m );
+pruefe( in_array( 'Zappelig', mxgf_alle_woerter(), true ) && 'Der Kontrollierende' === mxgf_zuordnung()['Zappelig'] && ! isset( mxtp_auto()['gf']['zappelig'] ) && 0 === mxtp_finden( 'gf', 'zappelig' )['neu'], 'übernommenes Gefühl steht in der zentralen Liste, mit dem geänderten Oberaspekt' );
+$kn = array(); foreach ( mxtp_gruppen( 'ko_besch' ) as $g ) { if ( 'Kopf und Nerven' === $g[1] ) { $kn = $g[2]; } } pruefe( in_array( 'Zehenkribbeln', $kn, true ) && 1 === mxtp_finden( 'ko_besch', 'zehenkribbeln' )['bek'], 'übernommene Beschwerde steht in ihrer Kategorie' );
+pruefe( -1 === mxtp_auto()['gf']['ganzneuhier']['ok'] && 'Ganz neu hier' === mxtp_eins_sauber( 'gf', 'ganz neu hier' ) && ! isset( mxgf_zuordnung()['Ganz neu hier'] ), 'abgelehnt: bleibt im Eintrag, ohne Zuordnung, nicht mehr in der Prüfliste' );
+$w = array(); foreach ( mxtp_offen() as $x ) { $w[] = $x['w']; } pruefe( in_array( 'Wunderlich', $w, true ) && ! in_array( 'Zappelig', $w, true ) && ! in_array( 'Zehenkribbeln', $w, true ) && ! in_array( 'Ganz neu hier', $w, true ), 'offen bleibt nur, was offen gelassen wurde: ' . implode( '|', $w ) );
+$gk = mxtb_gruppiere( 'ko_besch', array( 'Migräne', 'Zehenkribbeln', 'Irgendwas' ) ); $wo = array(); foreach ( $gk as $g ) { foreach ( $g[2] as $x ) { $wo[ $x ] = $g[0]; } } pruefe( 'Kopf und Nerven' === $wo['Zehenkribbeln'] && 'Eigene' === $wo['Irgendwas'], 'Körper-Gruppen' );
+
+// Daten für die Oberfläche und das Formular-Feld
+$d = mxtp_daten(); pruefe( 8 === count( $d['a'] ) && 'Der Wütende' === $d['z']['Gereizt'] && ! isset( $d['z']['Eins mit allem'] ) && '' !== $d['ph']['gf'], 'Daten für das Feld' );
+$h = mxtp_form_html( 'ern_reakt', 'mxem[ml][0][r]', array( 'Blähbauch', '' ) ); pruefe( 1 === substr_count( $h, 'type="hidden"' ) && false !== strpos( $h, 'data-art="ern_reakt"' ) && false !== strpos( $h, 'mxem[ml][0][r][]' ), 'Formular-Feld' );
+pruefe( false !== strpos( mxtb_dd_html( 'f_gf_morgen', array( 'Müde' ), array( 'Müde' ), 'an_gf_morgen', 'gf_tags' ), 'mxtp-auto' ) && false === strpos( mxtb_dd_html( 'f_gf_morgen', array( 'Müde' ), array( 'Müde' ), '', 'gf_tags' ), 'checkbox' ) && false !== strpos( mxtb_dd_html( 'f_e_ab12', array( 'A', 'B' ), array() ), 'checkbox' ), 'bisherige Ansicht: Gefühle als Tippfeld, eigene Bausteine bleiben Auswahl' );
+
+echo $fehler ? "FEHLER:\n- " . implode( "\n- ", $fehler ) . "\n" : "ALLES OK ($zahl Prüfungen, Tippfeld)\n"; exit( $fehler ? 1 : 0 );

@@ -38,6 +38,9 @@ function mxnw_funktionen() {
 // Reiter "Neu": Datum => Liste von array( Status, Text ). Status: neu | test | bald | leer
 function mxnw_liste() {
 	return array(
+		'2026-11-23' => array(
+			array( 'neu', '<b>Gefühle einfach eintippen</b>: Statt langer Listen tippst du jetzt ein, was du fühlst oder was dein Körper meldet. Beim Tippen erscheinen passende Wörter, und alles wird von selbst der richtigen Kategorie und dem Oberaspekt (dem inneren Anteil dahinter) zugeordnet.' ),
+		),
 		'2026-11-21' => array(
 			array( 'neu', '<b>Schnelleintrag</b>: Der goldene Blitz-Knopf hält in Sekunden fest, was gerade ist, vom Trigger über den Glaubenssatz bis zum Traum. Unter „Meine Schnelleinträge“ ergänzt du alles später in Ruhe.' ),
 			array( 'neu', '<b>Wahrnehmungen &amp; Erkenntnisse und Meine Erfolge</b>: Zwei neue Karten unter „Im Überblick“, in der Medialität und im Logbuch.' ),

@@ -27,6 +27,8 @@ function get_option( $k, $d = false ) { return $d; } function update_option() { 
 function wp_nonce_field() { return ''; } function plugins_url( $p = '' ) { return '/' . $p; } function wp_get_current_user() { return (object) array( 'ID' => 1, 'display_name' => 'Test' ); } function get_userdata() { return wp_get_current_user(); }
 function wp_send_json_success( $d = null ) { header( 'Content-Type: application/json' ); echo json_encode( array( 'success' => true, 'data' => $d ), JSON_UNESCAPED_UNICODE ); exit; }
 function wp_send_json_error( $d = null ) { header( 'Content-Type: application/json' ); echo json_encode( array( 'success' => false, 'data' => $d ), JSON_UNESCAPED_UNICODE ); exit; }
+if ( ! defined( 'MXC_DIR' ) ) { define( 'MXC_DIR', dirname( __DIR__ ) . '/' ); } function is_admin() { return false; } function mxco_is_page() { return true; }
+require dirname( __DIR__ ) . '/modules/119-gefuehle.php'; require dirname( __DIR__ ) . '/modules/122-tippfeld.php'; // seit 1.538.0: Gefühl wird getippt
 require dirname( __DIR__ ) . '/modules/75-tagebuch-privat.php'; require dirname( __DIR__ ) . '/modules/88-beobachter.php'; require dirname( __DIR__ ) . '/modules/108-logbuch-neu.php'; require dirname( __DIR__ ) . '/modules/106-beobachter-neu.php';
 if ( isset( $_GET['demo'] ) ) {
 	$t = time(); $l = array();
@@ -37,4 +39,4 @@ if ( isset( $_GET['demo'] ) ) {
 }
 if ( isset( $_GET['start'] ) ) { $j = get_user_meta( 1, 'mxbo_j', true ); if ( is_array( $j ) && ! empty( $j['ts'] ) ) { $j['ts'] = (int) $j['ts'] - 60 * (int) $_GET['start']; update_user_meta( 1, 'mxbo_j', $j ); } } // Start-Aspekt um so viele Minuten zurückstellen (für den Test zum Nachtragen)
 if ( isset( $_GET['ajax'] ) ) { $a = (string) ( $_POST['action'] ?? '' ); if ( isset( $GLOBALS['MXT_A'][ 'wp_ajax_' . $a ] ) ) { $GLOBALS['MXT_A'][ 'wp_ajax_' . $a ](); } wp_send_json_error( 'unbekannt' ); }
-echo '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Selbsterkenntnis</title><style>body{margin:0;padding:12px;background:#f5f3fb;font-family:system-ui,sans-serif}.seite{max-width:1180px;margin:0 auto}</style></head><body><div class="seite">' . mxbn_html( array( 'slim' => 1 ) ) . '</div></body></html>';
+echo '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Selbsterkenntnis</title><style>body{margin:0;padding:12px;background:#f5f3fb;font-family:system-ui,sans-serif}.seite{max-width:1180px;margin:0 auto}</style>' . mxtp_html() . '</head><body><div class="seite">' . mxbn_html( array( 'slim' => 1 ) ) . '</div></body></html>';

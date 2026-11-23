@@ -41,11 +41,16 @@ function mxbo_sit_kacheln( $id ) {
 }
 // Gruppierte Kacheln für beliebige Listen (z. B. Auslöser): $attr = 'id="…"' oder 'data-f="…"', $sel = schon gewählt
 function mxbo_gruppen_kacheln( $liste, $attr, $sel = array() ) {
-	$sel = array_values( array_filter( array_map( 'strval', (array) $sel ) ) ); $gr = function_exists( 'mxtb_gruppiere' ) ? mxtb_gruppiere( 'tr_ausl', $liste ) : array( array( '', '', $liste ) );
+	$sel = array_values( array_filter( array_map( 'strval', (array) $sel ) ) );
+	// seit 1.538.0: Auslöser werden getippt (modules/122-tippfeld.php); das versteckte Feld behält seinen Namen, die Wörter stehen wie bisher mit „ · “ getrennt darin
+	if ( function_exists( 'mxtp_form_html' ) ) { return '<div class="mxtp-auto" data-art="tr_ausl" data-join=" · " data-sel="' . esc_attr( wp_json_encode( $sel ) ) . '"><input type="hidden" ' . $attr . ' value="' . esc_attr( implode( ' · ', $sel ) ) . '"></div>'; }
+	$gr = function_exists( 'mxtb_gruppiere' ) ? mxtb_gruppiere( 'tr_ausl', $liste ) : array( array( '', '', $liste ) );
 	$h = '<details class="mxbo-dd"><summary><span class="mxbo-ddt">' . ( $sel ? esc_html( implode( ', ', $sel ) ) : 'Auswählen …' ) . '</span></summary><div class="mxbo-sk"><input type="hidden" ' . $attr . ' value="' . esc_attr( implode( ' · ', $sel ) ) . '">';
 	foreach ( $gr as $g ) { if ( '' !== $g[0] ) { $h .= '<p class="mxbo-skg">' . $g[1] . ' ' . esc_html( $g[0] ) . '</p>'; } $h .= '<div class="mxbo-skb">'; foreach ( $g[2] as $o ) { $h .= '<button type="button" data-v="' . esc_attr( $o ) . '"' . ( in_array( $o, $sel, true ) ? ' class="on"' : '' ) . '>' . esc_html( $o ) . '</button>'; } $h .= '</div>'; }
 	return $h . '</div></details>';
 }
+// Das frühere Feld „Oder selbst eintragen“: mit dem Tippfeld nur noch versteckt (das Skript liest es weiter aus)
+function mxbo_ausl_frei( $attr ) { return function_exists( 'mxtp_form_html' ) ? '<input type="hidden" ' . $attr . ' value="">' : '<input type="text" ' . $attr . ' maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'; }
 function mxbo_sit_teile( $o ) { return array_values( array_filter( array_map( 'trim', explode( ' · ', (string) $o ) ), function ( $v ) { return '' !== $v; } ) ); }
 function mxbo_situationen_plus() { return array_merge( mxbo_situationen(), mxbo_zeitpunkte() ); }
 function mxbo_sprung_arten() {
@@ -415,7 +420,7 @@ function mxbo_hk_html( $uid ) {
 			$tr = '<p class="mxbo-hint" style="margin:0 0 4px;font-size:13px;color:#5a567a">Der Aspekt, den du oben gewählt hast, wird dem Trigger zugeordnet.</p>'
 				. '<p class="mxbo-sb3">Was ist passiert?</p>'
 				. '<p class="mxbo-q" style="margin:4px 0 4px"><b>Was hat mich getriggert?</b></p><textarea id="mxbo-t-was" maxlength="600" rows="3" placeholder="Was ist passiert?" aria-label="Was hat mich getriggert"></textarea>'
-				. '<p class="mxbo-q" style="margin:0 0 4px"><b>Auslöser</b></p>' . mxbo_gruppen_kacheln( mxbo_t_optionen(), 'id="mxbo-t-a"' ) . '<input type="text" id="mxbo-t-ae" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'
+				. '<p class="mxbo-q" style="margin:0 0 4px"><b>Auslöser</b></p>' . mxbo_gruppen_kacheln( mxbo_t_optionen(), 'id="mxbo-t-a"' ) . mxbo_ausl_frei( 'id="mxbo-t-ae"' )
 				. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wie stark war es?</b> (1 bis 5, freiwillig)</p>' . mxbo_select( 'mxbo-t-s', array( '1', '2', '3', '4', '5' ), 'Auswählen …' )
 				. '<p class="mxbo-sb3">Wie habe ich reagiert?</p>'
 				. '<p class="mxbo-q" style="margin:4px 0 4px"><b>Meine Reaktion</b></p><textarea id="mxbo-t-re" maxlength="600" rows="2" placeholder="Was habe ich gedacht, gesagt oder getan?" aria-label="Meine Reaktion"></textarea>'
@@ -966,7 +971,7 @@ function mxbo_t_speichern( $uid, $d, $z, $was, $a, $re, $da, $asp, $st, $wu, $ex
 	$d = preg_replace( '/[^0-9-]/', '', (string) $d ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) || $d > wp_date( 'Y-m-d' ) || $d < wp_date( 'Y-m-d', time() - 400 * DAY_IN_SECONDS ) ) { $d = wp_date( 'Y-m-d' ); }
 	if ( ! preg_match( '/^\d{1,2}:\d{2}$/', (string) $z ) ) { $z = ''; }
 	if ( '' === $was && '' === $a && '' === $re ) { return array( false, 'Bitte schreibe auf, was dich getriggert hat.' ); }
-	$e = mxtb_eintraege(); $al = mxbo_sit_teile( $a );
+	$e = mxtb_eintraege(); $al = mxbo_sit_teile( $a ); if ( function_exists( 'mxtp_liste_sauber' ) ) { $al = mxtp_liste_sauber( 'tr_ausl', $al, 12 ); }
 	$t = array( 'z' => $z, 'a' => $al, 'was' => $was, 're' => $re, 'da' => $da, 'st' => in_array( $st, array( '1', '2', '3', '4', '5' ), true ) ? (int) $st : 0, 'asp' => $asp, 'wu' => $wu ) + (array) $extra; // $extra: Zusatzfelder, zum Beispiel die Kennung des Durchlaufs (dl)
 	if ( $al ) { $s = mxtb_set(); $opt = mxbo_t_optionen(); $nw = array_diff( $al, $opt ); if ( $nw ) { mxtb_liste_erweitern( $s, 'tr_ausl', $opt, array_values( $nw ) ); mxtb_set_save( $s ); } }
 	if ( ! isset( $e[ $d ] ) ) { $e[ $d ] = array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => array(), 'ts' => current_time( 'timestamp' ) ); }
@@ -1009,7 +1014,7 @@ function mxbo_t_liste_html( $uid ) {
 			. '<div class="mxbo-ted" style="display:none;margin-top:8px">'
 			. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:0 0 4px"><b>Tag</b></p><input type="date" data-f="d" value="' . esc_attr( $r['d'] ) . '" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" class="mxbo-sel"></div><div><p class="mxbo-q" style="margin:0 0 4px"><b>Uhrzeit</b></p><input type="time" data-f="z" value="' . esc_attr( $t['z'] ) . '" class="mxbo-sel"></div></div>'
 			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>Was hat mich getriggert?</b></p><textarea data-f="was" maxlength="600" rows="3">' . esc_textarea( $t['was'] ) . '</textarea>'
-			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>Auslöser</b></p>' . mxbo_gruppen_kacheln( array_values( array_unique( array_merge( $opt_a, (array) $t['a'] ) ) ), 'data-f="a"', (array) $t['a'] ) . '<input type="text" data-f="ae" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'
+			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>Auslöser</b></p>' . mxbo_gruppen_kacheln( array_values( array_unique( array_merge( $opt_a, (array) $t['a'] ) ) ), 'data-f="a"', (array) $t['a'] ) . mxbo_ausl_frei( 'data-f="ae"' )
 			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>Wie habe ich reagiert?</b></p><textarea data-f="re" maxlength="600" rows="2">' . esc_textarea( $t['re'] ) . '</textarea>'
 			. '<p class="mxbo-q" style="margin:6px 0 4px"><b>Was lag darunter?</b> (freiwillig)</p><textarea data-f="da" maxlength="600" rows="2">' . esc_textarea( $t['da'] ) . '</textarea>'
 			. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:6px 0 4px"><b>Welcher Aspekt hat reagiert?</b> (freiwillig)</p>' . mxbo_select_f( 'p', $opt_p, 'Auswählen …', (string) $t['asp'] ) . '<input type="text" data-f="pe" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt"></div>'
@@ -1047,7 +1052,7 @@ function mxbo_trigger_pane( $uid ) {
 	$ein = '<div class="mxbo-card"><h3>⚡ Trigger eintragen</h3><small>Halte fest, was dich ausgelöst hat und wie du reagiert hast. Nur du siehst es.</small>'
 		. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:8px 0 4px"><b>Tag</b></p><input type="date" id="mxbo-t-d" value="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" max="' . esc_attr( wp_date( 'Y-m-d' ) ) . '" class="mxbo-sel"></div><div><p class="mxbo-q" style="margin:8px 0 4px"><b>Uhrzeit</b></p><input type="time" id="mxbo-t-z" value="' . esc_attr( wp_date( 'H:i' ) ) . '" class="mxbo-sel"></div></div>'
 		. '<p class="mxbo-q" style="margin:4px 0 4px"><b>Was hat mich getriggert?</b></p><textarea id="mxbo-t-was" maxlength="600" rows="3" placeholder="Was ist passiert?" aria-label="Was hat mich getriggert"></textarea>'
-		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Auslöser</b></p>' . mxbo_gruppen_kacheln( mxbo_t_optionen(), 'id="mxbo-t-a"' ) . '<input type="text" id="mxbo-t-ae" maxlength="200" placeholder="Oder selbst eintragen" aria-label="Oder selbst eintragen">'
+		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Auslöser</b></p>' . mxbo_gruppen_kacheln( mxbo_t_optionen(), 'id="mxbo-t-a"' ) . mxbo_ausl_frei( 'id="mxbo-t-ae"' )
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Wie habe ich reagiert?</b></p><textarea id="mxbo-t-re" maxlength="600" rows="2" placeholder="Was habe ich gedacht, gesagt oder getan?" aria-label="Meine Reaktion"></textarea>'
 		. '<p class="mxbo-q" style="margin:0 0 4px"><b>Was lag darunter?</b> (freiwillig)</p><textarea id="mxbo-t-da" maxlength="600" rows="2" placeholder="Angst, Verletzung, ein Bedürfnis …" aria-label="Was lag darunter"></textarea>'
 		. '<div class="mxbo-duo" style="gap:0 12px"><div><p class="mxbo-q" style="margin:0 0 4px"><b>Welcher Aspekt hat reagiert?</b> (freiwillig)</p>' . mxbo_select( 'mxbo-t-p', $w, 'Auswählen …' ) . '<input type="text" id="mxbo-t-pe" maxlength="200" placeholder="Oder anderer Aspekt" aria-label="Anderer Aspekt"></div>'
@@ -1102,7 +1107,7 @@ add_action( 'wp_ajax_mxbo_tsave', function () {
 	check_ajax_referer( 'mxbo', 'n' ); $uid = get_current_user_id(); if ( ! $uid || ! mxbo_t_ok() ) { wp_send_json_error(); }
 	$p = explode( '|', (string) wp_unslash( $_POST['tid'] ?? '' ) ); $d = preg_replace( '/[^0-9-]/', '', $p[0] ?? '' ); $id = preg_replace( '/[^a-f0-9]/', '', $p[1] ?? '' );
 	$T = function ( $k, $n = 600 ) { return mxbo_kurz( trim( sanitize_textarea_field( wp_unslash( $_POST[ $k ] ?? '' ) ) ), $n ); };
-	$was = $T( 'tw' ); $re = $T( 'tr' ); $da = $T( 'tu' ); $wu = $T( 'tx' ); $a = $T( 'ta', 300 ); $al = mxbo_sit_teile( $a ); $asp = $T( 'tp', 200 ); $st = $T( 'ts', 1 );
+	$was = $T( 'tw' ); $re = $T( 'tr' ); $da = $T( 'tu' ); $wu = $T( 'tx' ); $a = $T( 'ta', 300 ); $al = mxbo_sit_teile( $a ); if ( function_exists( 'mxtp_liste_sauber' ) ) { $al = mxtp_liste_sauber( 'tr_ausl', $al, 12 ); } $asp = $T( 'tp', 200 ); $st = $T( 'ts', 1 );
 	if ( '' === $was && '' === $re ) { wp_send_json_error( 'Bitte schreibe auf, was dich getriggert hat.' ); }
 	// Tag: bei ungueltiger Eingabe bleibt der alte Tag
 	$nd = preg_replace( '/[^0-9-]/', '', $T( 'td', 10 ) ); if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $nd ) || $nd > wp_date( 'Y-m-d' ) || $nd < wp_date( 'Y-m-d', time() - 400 * DAY_IN_SECONDS ) ) { $nd = $d; }
