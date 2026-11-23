@@ -71,7 +71,8 @@ require "$R/modules/110-hover-schutz.php"; require "$R/modules/117-medialitaet.p
 if ( isset( $_GET['reset'] ) ) { update_user_meta( 1, 'mxtb_s', array( 'an' => array( 'zyklus', 'koerper', 'beziehung', 'gefuehle' ), 'zs' => array( gmdate( 'Y-m-d', time() - 6 * 86400 ) ) ) ); }
 if ( isset( $_GET['demo'] ) ) { // Beispielwerte für den Farbteppich: sieben Monate Stimmung, Energie, Körper, Schlaf (mit Lücken)
 	$e = array(); mt_srand( 7 ); for ( $i = 0; $i < 215; $i++ ) { if ( 0 === mt_rand( 0, 5 ) ) { continue; } $d = gmdate( 'Y-m-d', time() - $i * 86400 ); $b = 3 + 1.6 * sin( $i / 4.5 ); $v = function ( $x ) { return max( 1, min( 5, (int) round( $x + mt_rand( -8, 8 ) / 10 ) ) ); };
-		$e[ $d ] = array( 'st' => $v( $b ), 'en' => $v( $b ), 'tx' => '', 'ts' => time(), 'f' => array( 'ko_gesamt' => mt_rand( 0, 4 ) ? $v( $b - 0.4 ) : 0, 'ko_schlaf' => mt_rand( 0, 3 ) ? $v( 3 + 1.2 * cos( $i / 3 ) ) : 0 ) ); }
+		$e[ $d ] = array( 'st' => $v( $b ), 'en' => $v( $b ), 'tx' => '', 'ts' => time(), 'f' => array( 'ko_gesamt' => mt_rand( 0, 4 ) ? $v( $b - 0.4 ) : 0, 'ko_schlaf' => mt_rand( 0, 3 ) ? $v( 3 + 1.2 * cos( $i / 3 ) ) : 0, 'be_stim' => mt_rand( 0, 2 ) ? $v( $b + 0.3 ) : 0, 'zy_lust' => mt_rand( 0, 2 ) ? $v( 3 + 1.5 * sin( $i / 4.4 ) ) : 0 ) ); }
+	$zs = array(); for ( $i = 0; $i < 8; $i++ ) { $zs[] = gmdate( 'Y-m-d', time() - ( 5 + $i * 28 ) * 86400 ); } $st = get_user_meta( 1, 'mxtb_s', true ); $st = is_array( $st ) ? $st : array(); $st['an'] = array( 'zyklus', 'koerper', 'beziehung', 'gefuehle' ); $st['zyk'] = $zs; update_user_meta( 1, 'mxtb_s', $st );
 	update_user_meta( 1, 'mxtb_e', $e );
 }
 if ( isset( $_GET['ajax'] ) ) { $a = (string) ( $_POST['action'] ?? '' ); if ( isset( $GLOBALS['MXT_A'][ 'wp_ajax_' . $a ] ) ) { $GLOBALS['MXT_A'][ 'wp_ajax_' . $a ](); } wp_send_json_error( 'unbekannt' ); }

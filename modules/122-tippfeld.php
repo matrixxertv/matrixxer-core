@@ -56,7 +56,7 @@ function mxtp_gruppen( $art ) {
 	elseif ( isset( mxtp_arten()[ $art ] ) ) {
 		$d = function_exists( 'mxtb_gruppen_def' ) ? ( mxtb_gruppen_def()[ $art ] ?? array() ) : array();
 		foreach ( (array) $d as $n => $g ) { $o[] = array( (string) $g[0], (string) $n, array_values( (array) $g[1] ) ); }
-		if ( 'zy_besch' === $art && function_exists( 'mxtb_bausteine' ) ) { $o[] = array( '🌙', 'Rund um den Zyklus', array_values( (array) ( mxtb_bausteine()['zyklus'][3]['zy_besch'][2] ?? array() ) ) ); }
+		if ( in_array( $art, array( 'zy_besch', 'ko_besch' ), true ) && function_exists( 'mxtb_bausteine' ) ) { /* seit 1.540.0 stehen die Zyklus-Beschwerden auch bei „Was meldet dein Körper?“ als Vorschläge */ $o[] = array( '🌙', 'Rund um den Zyklus', array_values( (array) ( mxtb_bausteine()['zyklus'][3]['zy_besch'][2] ?? array() ) ) ); }
 		$da = array(); foreach ( $o as $g ) { foreach ( $g[2] as $w ) { $da[ mxtp_norm( $w ) ] = 1; } }
 		foreach ( (array) ( mxtp_auto()[ $art ] ?? array() ) as $n => $x ) {
 			if ( 1 !== (int) ( $x['ok'] ?? 0 ) || '' !== (string) ( $x['gl'] ?? '' ) || isset( $da[ $n ] ) ) { continue; } $drin = false;

@@ -39,7 +39,8 @@ function mxnw_funktionen() {
 function mxnw_liste() {
 	return array(
 		'2026-11-23' => array(
-			array( 'neu', '<b>Farbteppich Monat für Monat</b>: Im Logbuch siehst du Stimmung, Energie, Körper und Schlaf jetzt Tag für Tag untereinander und erkennst auf einen Blick, was zusammenhängt. Darunter stehen die letzten Monate im Vergleich.' ),
+			array( 'neu', '<b>Farbteppich für den ganzen Monat</b>: Im Logbuch stehen Stimmung, Energie, Körper, Schlaf, Beziehung und mehr Tag für Tag untereinander, von Blau (sehr schlecht) bis Rot (sehr gut). So erkennst du auf einen Blick, was zusammenhängt.' ),
+			array( 'neu', '<b>Zyklus und Gefühle an einer Stelle</b>: Bei „Wie geht es mir?“ steht jetzt, was für deinen Zyklustag typisch ist. Ein Tipp auf „Passt bei mir“ trägt es als Gefühl ein, dazu kommen Stärke und Gegenpol.' ),
 			array( 'neu', '<b>Gefühle einfach eintippen</b>: Statt langer Listen tippst du jetzt ein, was du fühlst oder was dein Körper meldet. Beim Tippen erscheinen passende Wörter, und alles wird von selbst der richtigen Kategorie und dem Oberaspekt (dem inneren Anteil dahinter) zugeordnet.' ),
 		),
 		'2026-11-21' => array(

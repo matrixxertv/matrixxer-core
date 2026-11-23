@@ -88,14 +88,14 @@ function mxln_gf_gruppen( $liste ) {
 	foreach ( $liste as $w ) { $ak = ! isset( $zug[ $w ] ) && function_exists( 'mxtp_auto_kat' ) ? mxtp_auto_kat( $w ) : ''; $o[ $zug[ $w ] ?? ( $nam[ $ak ] ?? count( $gr ) - 1 ) ][2][] = $w; }
 	$r = array(); foreach ( $o as $g ) { if ( $g[2] ) { $r[] = $g; } } return $r;
 }
-// Werte eines Tages: st = Stimmung (Durchschnitt der Tageszeiten, sonst der Tageswert), en = Energie, sl = Schlafqualität, ko = Körpergefühl (seit 1.539.0)
+// Werte eines Tages: st = Stimmung (Durchschnitt der Tageszeiten, sonst der Tageswert), en = Energie, sl = Schlafqualität, ko = Körpergefühl, be = Beziehung und Verbundenheit (früher auch „Harmonie“ im Zyklus), lu = Lust
 function mxln_tagwert( $x, $g ) {
 	$s = array(); foreach ( (array) ( $g['c'] ?? array() ) as $c ) { if ( ! empty( $c['s'] ) ) { $s[] = (int) $c['s']; } }
 	$st = $s ? array_sum( $s ) / count( $s ) : (float) ( $x['st'] ?? 0 );
-	return array( 'st' => round( $st, 1 ), 'en' => (int) ( $x['en'] ?? 0 ), 'sl' => (int) ( $x['f']['ko_schlaf'] ?? 0 ), 'ko' => (int) ( $x['f']['ko_gesamt'] ?? 0 ) );
+	return array( 'st' => round( $st, 1 ), 'en' => (int) ( $x['en'] ?? 0 ), 'sl' => (int) ( $x['f']['ko_schlaf'] ?? 0 ), 'ko' => (int) ( $x['f']['ko_gesamt'] ?? 0 ), 'be' => (int) ( ( $x['f']['be_stim'] ?? 0 ) ?: ( $x['f']['zy_harm'] ?? 0 ) ), 'lu' => (int) ( $x['f']['zy_lust'] ?? 0 ) );
 }
 function mxln_werte( $e, $g, $von ) {
-	$o = array(); foreach ( array_unique( array_merge( array_keys( (array) $e ), array_keys( (array) $g ) ) ) as $d ) { $d = (string) $d; if ( $d < $von ) { continue; } $w = mxln_tagwert( $e[ $d ] ?? array(), $g[ $d ] ?? array() ); if ( $w['st'] || $w['en'] || $w['sl'] || $w['ko'] ) { $o[ $d ] = $w; } }
+	$o = array(); foreach ( array_unique( array_merge( array_keys( (array) $e ), array_keys( (array) $g ) ) ) as $d ) { $d = (string) $d; if ( $d < $von ) { continue; } $w = mxln_tagwert( $e[ $d ] ?? array(), $g[ $d ] ?? array() ); if ( $w['st'] || $w['en'] || $w['sl'] || $w['ko'] || $w['be'] || $w['lu'] ) { $o[ $d ] = $w; } }
 	ksort( $o ); return $o;
 }
 // Tage mit irgendeinem Eintrag (Logbuch oder Check-in) und die Serie bis heute (oder gestern)
@@ -112,13 +112,19 @@ function mxln_teppich_aus( $werte, $heute ) {
 	return $o;
 }
 // Farbteppich nach Monaten (seit 1.539.0): der laufende Monat und die $n davor, neueste zuerst.
-// Je Monat: k = Jahr-Monat, n = Name, kn = Kurzname, t = Zahl der Tage, h = heutiger Tag (0 = nicht der laufende Monat), dazu je Bereich (st, en, ko, sl) ein Wert von 0 bis 5 pro Tag (0 = nichts eingetragen)
+// Je Monat: k = Jahr-Monat, n = Name, kn = Kurzname, t = Zahl der Tage, h = heutiger Tag (0 = nicht der laufende Monat), dazu je Bereich (st, en, ko, sl, be, lu) ein Wert von 0 bis 5 pro Tag (0 = nichts eingetragen).
+// Mit eingeschaltetem Zyklus zusätzlich zy (1 = Periode, 2 = Eisprung, 0 = sonst) und zt (Zyklustag) je Tag
 function mxln_monate_aus( $werte, $heute, $n = 6 ) {
 	$mn = array( 1 => 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember' ); $ku = array( 1 => 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez' );
 	$o = array(); $y = (int) substr( (string) $heute, 0, 4 ); $m = (int) substr( (string) $heute, 5, 2 ); if ( $y < 2000 || $m < 1 || $m > 12 ) { return $o; }
+	$zyk = function_exists( 'mxtb_ein' ) && function_exists( 'mxtb_phase' ) && mxtb_ein( 'zyklus' );
 	for ( $i = 0; $i <= $n; $i++ ) {
-		$k = sprintf( '%04d-%02d', $y, $m ); $t = (int) gmdate( 't', gmmktime( 12, 0, 0, $m, 1, $y ) ); $z = array( 'st' => array(), 'en' => array(), 'ko' => array(), 'sl' => array() );
-		for ( $d = 1; $d <= $t; $d++ ) { $w = (array) ( $werte[ $k . sprintf( '-%02d', $d ) ] ?? array() ); foreach ( array_keys( $z ) as $b ) { $z[ $b ][] = max( 0, min( 5, (int) round( (float) ( $w[ $b ] ?? 0 ) ) ) ); } }
+		$k = sprintf( '%04d-%02d', $y, $m ); $t = (int) gmdate( 't', gmmktime( 12, 0, 0, $m, 1, $y ) ); $z = array( 'st' => array(), 'en' => array(), 'ko' => array(), 'sl' => array(), 'be' => array(), 'lu' => array() ); $zy = array(); $zt = array();
+		for ( $d = 1; $d <= $t; $d++ ) {
+			$dat = $k . sprintf( '-%02d', $d ); $w = (array) ( $werte[ $dat ] ?? array() ); foreach ( array_keys( $z ) as $b ) { $z[ $b ][] = max( 0, min( 5, (int) round( (float) ( $w[ $b ] ?? 0 ) ) ) ); }
+			if ( $zyk ) { $ph = $dat <= $heute ? mxtb_phase( $dat ) : null; $zt[] = $ph ? (int) $ph['tag'] : 0; $zy[] = ! $ph ? 0 : ( (int) $ph['tag'] <= (int) $ph['plen'] ? 1 : ( (int) $ph['tag'] === (int) $ph['ov'] ? 2 : 0 ) ); }
+		}
+		if ( $zyk ) { $z['zy'] = $zy; $z['zt'] = $zt; }
 		$o[] = array( 'k' => $k, 'n' => $mn[ $m ] . ' ' . $y, 'kn' => $ku[ $m ], 't' => $t, 'h' => 0 === $i ? (int) substr( (string) $heute, 8, 2 ) : 0 ) + $z;
 		$m--; if ( $m < 1 ) { $m = 12; $y--; }
 	}
@@ -284,6 +290,8 @@ function mxln_bt_def() {
 		if ( ! isset( $bb[ $id ] ) || ! mxtb_ein( $id, $s ) ) { continue; } $fl = array();
 		foreach ( $bb[ $id ][3] as $k => $f ) {
 			$typ = $f[0]; if ( ! in_array( $typ, array( 'chips', 'wahl', 'skala', 'text' ), true ) ) { continue; }
+			// seit 1.540.0: Beschwerden, Hintergrund-Stimmung, Stärke und Harmonie werden nicht mehr im Zyklus abgefragt. Gefühle, Körper und Beziehung stehen einmal in „Wie geht es mir?“; alte Einträge bleiben und zählen in den Auswertungen weiter mit
+			if ( in_array( $k, array( 'zy_besch', 'zy_hg', 'zy_hgs', 'zy_harm' ), true ) ) { continue; }
 			$art = 'chips' === $typ && function_exists( 'mxtp_art_von' ) ? mxtp_art_von( $k ) : ''; // seit 1.538.0: diese Felder werden getippt, die Liste bleibt im Hintergrund (modules/122-tippfeld.php)
 			$opt = '' === $art && in_array( $typ, array( 'chips', 'wahl' ), true ) ? array_values( array_map( 'strval', (array) mxtb_liste( $k, $f[2] ?? array(), $s ) ) ) : array();
 			if ( 'zy_hg' === $k && '' === $art ) { foreach ( mxln_gf_def() as $gd ) { foreach ( $gd[2] as $w ) { if ( ! in_array( $w, $opt, true ) ) { $opt[] = $w; } } } } // Hintergrund-Stimmung: dieselbe Liste wie bei Gefühle
@@ -401,6 +409,8 @@ function mxln_zyt_std() {
 		25 => array( 'dünnhäutig', 'B6 (höher dosiert), Magnesium, Calcium' ), 26 => array( 'gereizt, ängstlich', 'B6, B1, Vitamin C, Vitamin D' ), 27 => array( 'weinerlich', 'B-Vitamine, Magnesium, Vitamin D' ), 28 => array( 'angespannt, erschöpft', 'B6, Magnesium, Vitamin C' ),
 	);
 }
+// Typische Wörter, die es in der Gefühle-Liste nicht gibt: das nächstliegende Gefühl der Liste (für „Passt bei mir“ in „Wie geht es mir?“)
+function mxln_zyt_nah() { return array( 'empfindlich' => 'Sehr empfindlich', 'ruhebedürftig' => 'Müde', 'frisch' => 'Lebendig', 'kontaktfreudig' => 'Offen', 'strahlend' => 'Fröhlich', 'flirtfreudig' => 'Verspielt', 'Hochgefühl' => 'Euphorisch', 'lustvoll' => 'Genussvoll', 'noch energievoll' => 'Energiegeladen', 'häuslich' => 'Geborgen', 'leicht gereizt' => 'Gereizt', 'launisch' => 'Aufgewühlt' ); }
 function mxln_zyt_zeilen( $tag ) {
 	$ph = function_exists( 'mxtb_ein' ) && mxtb_ein( 'zyklus' ) && function_exists( 'mxtb_phase' ) ? mxtb_phase( $tag ) : null;
 	$len = $ph ? (int) $ph['len'] : 28; $ov = $ph ? (int) $ph['ov'] : 14; $pl = $ph ? (int) $ph['plen'] : 5;
@@ -413,7 +423,8 @@ function mxln_zyt_zeilen( $tag ) {
 		else { $k = $d - $ov; $l = 1 === $k ? '1 Tag nach Eisprung' : $k . ' Tage nach Eisprung'; $pn = 'Lutealphase'; $i = 14 + max( 1, min( 14, (int) round( $k * 14 / ( $len - $ov ) ) ) ); }
 		$ta = ''; foreach ( preg_split( '/\s*,\s*/', (string) $std[ $i ][0] ) as $w0 ) { $ta = mxln_zy_hg_aspekt( ucfirst( $w0 ) ); if ( '' === $ta ) { $ta = mxln_zy_hg_aspekt( $w0 ); } if ( '' !== $ta ) { break; } }
 		$sa = array(); foreach ( preg_split( '/\s*,\s*/', (string) $std[ $i ][0] ) as $w0 ) { $a0 = mxln_zy_hg_aspekt( ucfirst( $w0 ) ); if ( '' === $a0 ) { $a0 = mxln_zy_hg_aspekt( $w0 ); } $sa[] = '' !== $a0 ? $w0 . ' (Oberaspekt: ' . $a0 . ')' : $w0; }
-		$z[] = array( 'd' => $d, 'l' => $l, 'p' => $pn, 's' => $std[ $i ][0], 'sa' => implode( ', ', $sa ), 'n' => $std[ $i ][1], 'ta' => $ta );
+		$tw = array(); if ( function_exists( 'mxtp_finden' ) ) { foreach ( preg_split( '/\s*,\s*/', (string) $std[ $i ][0] ) as $w0 ) { $tf = mxtp_finden( 'gf', mxln_zyt_nah()[ $w0 ] ?? $w0 ); if ( $tf && $tf['bek'] && ! in_array( $tf['w'], $tw, true ) ) { $tw[] = $tf['w']; } } } // die typischen Gefühle als Wörter der Gefühle-Liste (für „Passt bei mir“)
+		$z[] = array( 'd' => $d, 'l' => $l, 'p' => $pn, 's' => $std[ $i ][0], 'sa' => implode( ', ', $sa ), 'n' => $std[ $i ][1], 'ta' => $ta, 'tw' => $tw );
 	}
 	return array( 'z' => $z, 'heute' => $ph ? (int) $ph['tag'] : 0, 'std' => ! $ph );
 }
@@ -431,6 +442,17 @@ function mxln_zyt_heute_sync( $tag, $alt, $neu, $st = '' ) {
 	if ( $h ) { $f['zy_hg'] = $h; } else { unset( $f['zy_hg'] ); }
 	if ( '' !== $st ) { $f['zy_hgs'] = $st; } elseif ( ! $h ) { unset( $f['zy_hgs'] ); }
 	$e[ $tag ]['f'] = $f; mxtb_eintraege_save( $e );
+}
+// Seit 1.540.0 kommt die Stimmung im Zyklus aus den Gefühlen in „Wie geht es mir?“: Nach jedem Speichern der Gefühle wird die Marke des Tages nachgezogen.
+// „Passt bei mir“ bleibt stehen; sonst gilt das erste Gefühl des Tages als eigene Stimmung (Passt nicht), ohne Gefühle fällt die Marke weg.
+function mxln_zyt_gf_sync( $uid, $tag ) {
+	if ( '' === mxln_zyt_start( $tag ) || ! function_exists( 'mxtb_eintraege' ) ) { return; }
+	$m = mxln_zyt_marken( $uid ); $alt = $m[ $tag ] ?? null; if ( $alt && 1 === (int) $alt['s'] ) { return; }
+	$f = (array) ( mxtb_eintraege()[ $tag ]['f'] ?? array() ); $erst = '';
+	foreach ( array( 'gf_morgen', 'gf_mittag', 'gf_abend', 'gf_ganz', 'gf_tags' ) as $k ) { foreach ( (array) ( $f[ $k ] ?? array() ) as $w ) { if ( '' === $erst && '' !== trim( (string) $w ) ) { $erst = (string) $w; } } }
+	if ( '' === $erst ) { if ( ! $alt ) { return; } unset( $m[ $tag ] ); }
+	else { $gleich = $alt && (string) $alt['t'] === $erst; if ( $gleich ) { return; } $m[ $tag ] = array( 's' => 2, 't' => $erst, 'st' => $alt ? (string) $alt['st'] : '', 'gp' => 0, 'gv' => 0 ); }
+	foreach ( $m as $k => $x ) { unset( $m[ $k ]['oa'] ); } ksort( $m ); update_user_meta( $uid, 'mxln_zyst', array_slice( $m, -400, null, true ) );
 }
 // Marken je Datum (Passt / Passt nicht, Stimmung, Stärke); frühere Marken je Zyklustag werden dem aktuellen Zyklus zugeordnet
 function mxln_zyt_start( $tag ) { $ph = function_exists( 'mxtb_ein' ) && mxtb_ein( 'zyklus' ) && function_exists( 'mxtb_phase' ) ? mxtb_phase( $tag ) : null; return $ph ? (string) $ph['start'] : ''; }
@@ -700,6 +722,7 @@ function mxln_ueb_koerper( $e, $tag ) {
 		if ( $n < 56 ) { foreach ( $sl as $z ) { $v = (float) ( is_scalar( $f[ 'ko_gesamt' . $z ] ?? null ) ? $f[ 'ko_gesamt' . $z ] : 0 ); if ( $v > 0 ) { $w[ intdiv( $n, 7 ) ][] = $v; } } }
 		if ( $d < $v60 ) { continue; } $da = array();
 		foreach ( $sl as $z ) { foreach ( (array) ( $f[ 'ko_besch' . $z ] ?? array() ) as $q ) { $q = trim( (string) $q ); if ( '' !== $q ) { $da[ $q ] = 1; } } }
+		foreach ( (array) ( $f['zy_besch'] ?? array() ) as $q ) { $q = trim( (string) $q ); if ( '' !== $q ) { $da[ $q ] = 1; } } // frühere Zyklus-Beschwerden zählen zum Körper
 		foreach ( array_keys( $da ) as $q ) { if ( ! isset( $b[ $q ] ) ) { $b[ $q ] = array( 0, 0 ); } $b[ $q ][ $d >= $v30 ? 0 : 1 ]++; }
 	}
 	$wo = array(); for ( $i = 7; $i >= 0; $i-- ) { $wo[] = array( 0 === $i ? 'diese' : ( 1 === $i ? 'letzte' : 'vor ' . $i ), isset( $w[ $i ] ) ? round( array_sum( $w[ $i ] ) / count( $w[ $i ] ), 1 ) : null ); }
@@ -820,6 +843,7 @@ function mxln_save_check( $uid, $tag ) {
 	}
 	if ( ! isset( $_POST['st'] ) && ! $lf ) { return 'Bitte tippe etwas an.'; }
 	if ( $lf ) { mxln_tag_aendern( $tag, function ( $x ) use ( $lf ) { return mxln_felder( $x, $lf ); } ); }
+	if ( ! empty( $_POST['gfda'] ) ) { mxln_zyt_gf_sync( $uid, $tag ); }
 	return '';
 }
 function mxln_text( $k, $n ) { return mxln_len( trim( str_replace( array( "\r\n", "\r" ), "\n", sanitize_textarea_field( wp_unslash( (string) ( $_POST[ $k ] ?? '' ) ) ) ) ), $n ); }
@@ -856,9 +880,9 @@ add_action( 'wp_ajax_mxln', function () {
 	check_ajax_referer( 'mxln', 'n' ); $uid = get_current_user_id();
 	if ( ! $uid || ! mxln_ok() ) { wp_send_json_error( 'Diese Ansicht ist gerade nicht verfügbar.' ); }
 	$o = sanitize_key( wp_unslash( $_POST['o'] ?? '' ) ); $tag = mxln_tag(); $r = array();
-	if ( in_array( $o, array( 'bsave', 'zyk', 'btd', 'check', 'tb', 'h', 'zyt' ), true ) ) { $td = mxln_datum_ok( wp_unslash( $_POST['d'] ?? '' ) ); if ( '' !== $td ) { $tag = $td; } }
+	if ( in_array( $o, array( 'bsave', 'zyk', 'btd', 'check', 'tb', 'h', 'zyt', 'zyts' ), true ) ) { $td = mxln_datum_ok( wp_unslash( $_POST['d'] ?? '' ) ); if ( '' !== $td ) { $tag = $td; } }
 	if ( 'btd' === $o ) { $e = mxtb_eintraege(); wp_send_json_success( array( 'zy' => mxln_bt_zyklus( $tag ), 'bw' => (object) mxln_bt_werte( (array) ( $e[ $tag ] ?? array() ) ) ) ); }
-	if ( 'zyt' === $o ) { $z = mxln_zyt_zeilen( $tag ); $st0 = mxln_zyt_start( $tag ); $mt = array(); if ( '' !== $st0 ) { foreach ( mxln_zyt_marken( $uid ) as $dd => $x ) { $n = (int) round( ( strtotime( $dd . ' 12:00:00 UTC' ) - strtotime( $st0 . ' 12:00:00 UTC' ) ) / DAY_IN_SECONDS ) + 1; if ( $n >= 1 && $n <= 60 ) { $mt[ $n ] = $x; } } } wp_send_json_success( array( 'zyt' => $z + array( 'm' => (object) $mt, 'am' => (object) mxln_zy_gf_aspekt(), 'gp' => (object) mxln_zyt_gegenpole() ) ) ); }
+	if ( 'zyt' === $o ) { mxln_zyt_gf_sync( $uid, $tag ); /* Gefühle, die schon vor dem Zyklus-Eintrag da waren, zählen mit */ $z = mxln_zyt_zeilen( $tag ); $st0 = mxln_zyt_start( $tag ); $mt = array(); if ( '' !== $st0 ) { foreach ( mxln_zyt_marken( $uid ) as $dd => $x ) { $n = (int) round( ( strtotime( $dd . ' 12:00:00 UTC' ) - strtotime( $st0 . ' 12:00:00 UTC' ) ) / DAY_IN_SECONDS ) + 1; if ( $n >= 1 && $n <= 60 ) { $mt[ $n ] = $x; } } } wp_send_json_success( array( 'zyt' => $z + array( 'm' => (object) $mt, 'am' => (object) mxln_zy_gf_aspekt(), 'gp' => (object) mxln_zyt_gegenpole() ) ) ); }
 	if ( 'zytab' === $o ) { wp_send_json_success( mxln_zyt_auswertung( $uid, sanitize_text_field( wp_unslash( $_POST['c'] ?? '' ) ) ) ); }
 	if ( 'zyts' === $o ) {
 		$zt = (int) ( $_POST['zt'] ?? 0 ); $sv = (int) ( $_POST['s'] ?? 0 ); if ( $zt < 1 || $zt > 60 ) { wp_send_json_error(); }
@@ -1061,6 +1085,8 @@ function mxln_css() {
 .mxln-mv{margin:16px 0 0}.mxln-mv>b{display:block;font-size:14px;font-weight:800;color:#14112b}.mxln-mv .mxln-mg{margin:6px 0 0;gap:4px 8px}.mxln-mv .mxln-ms i{height:18px}
 .mxln-mb{min-height:26px;min-width:44px;margin:0;padding:0 8px;border-radius:999px;border:1.5px solid #cfc8e6;background:#fff;color:#14112b;font-family:inherit;font-size:11.5px;font-weight:800;line-height:1;cursor:pointer}
 .mxln-mb.on{background:#14112b;border-color:#14112b;color:#fff}
+.mxln-mk{margin:8px 0 0;border-top:1px solid #e6e2f3}.mxln-mk>summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer;list-style:none;font-size:14px;font-weight:800;color:#14112b}.mxln-mk>summary::-webkit-details-marker{display:none}.mxln-mk>summary::after{content:"▾";color:#6a6585}.mxln-mk[open]>summary::after{content:"▴"}.mxln-mk .mxln-mg{margin:0 0 10px;gap:4px 8px}.mxln-mk .mxln-ms i{height:18px}
+.mxln-gzv{margin:0 0 8px}.mxln-gzv .mxln-zq-typ{margin:0 0 8px}.mxln-gzv .mxln-zq-typ b{font-size:15px}.mxln-gzn{margin:8px 0 0}.mxln-gzn:empty,.mxln-gzv:empty{display:none}.mxln-gzn .mxln-zq-i{margin:0}
 .mxln-mt{margin:20px 0 0;padding:14px 0 0;border-top:1px solid #e6e2f3;font-size:15.5px;font-weight:800;color:#14112b}
 @media(min-width:760px){.mxln-ms{gap:3px}.mxln-ms i{height:30px;border-radius:5px}.mxln-mv .mxln-ms i{height:22px}.mxln-ml{font-size:13px}.mxln-ms.mxln-mz i{font-size:11px}.mxln-mb{font-size:12.5px}}
 .mxln-tp{display:grid;grid-template-columns:26px repeat(12,minmax(0,1fr));grid-template-rows:auto repeat(7,auto);gap:4px}.mxln-tl{align-self:center;font-size:11.5px;font-weight:800;color:#6a6585;line-height:1}.mxln-tm{justify-self:start;white-space:nowrap;margin:0 0 2px}
@@ -1180,7 +1206,7 @@ function mxln_js() {
 (function(){
  var W=document.getElementById("mxln");if(!W||W.getAttribute("data-i"))return;W.setAttribute("data-i","1");
  var C={};try{C=JSON.parse(W.getAttribute("data-c")||"{}")}catch(e){}
- var ESS=document.getElementById("mxln-essen"),RD=null,breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)},H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=(function(){var h=new Date().getHours();return h<4?"abend":(h<11?"morgen":(h<17?"mittag":"abend"))})(),WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",tepM=0,tepT=0,zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null,auf=null,SHT=null,INS=false,dyEdit=false,tbAlt=false,UN=null,TSH=null,ub=null,USH=null,ESH=null;
+ var ESS=document.getElementById("mxln-essen"),RD=null,breit=function(){return !!(window.matchMedia&&window.matchMedia("(min-width:980px)").matches)},H=C.h||{c:{},tb:[],zs:[],lb:[]},P=document.getElementById("mxln-pane"),tab="heute",slot=(function(){var h=new Date().getHours();return h<4?"abend":(h<11?"morgen":(h<17?"mittag":"abend"))})(),WEG=null,gfAlle=false,gfGr=-1,frEdit=false,tep="st",tepM=0,tepT=0,TEPO={},zug=null,xNeu=false,TS=null,tt=0,qt=0,LB=null,auf=null,SHT=null,INS=false,dyEdit=false,tbAlt=false,UN=null,TSH=null,ub=null,USH=null,ESH=null;
  var DAY=null,L={j:0,m:0,wo:"",jahre:[],sel:null,q:"",rows:[],total:0,more:false,da:false,laedt:false},ENT={fr:null,lb:"",tb:"",satz:null},FD={q:"",r:null,laedt:false},ft=0;
  var FARBE=["#eceaf5","#5b4a8a","#9d8fd0","#d5cdf0","#f3d27a","#e0b040"];
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
@@ -1231,15 +1257,30 @@ function mxln_js() {
    b.onclick=function(){sav({o:"check",slot:slot,st:c.st===a[0]?0:a[0]},function(f){if(!f)zeichne()},1)};s5.appendChild(b)});k.appendChild(s5);
   k.appendChild(sm("#2fa36b"));k.appendChild(el("p","mxln-lb","Energie"));var e5=el("div","mxln-f5");[1,2,3,4,5].forEach(function(n){var b=btn("mxln-fc z"+(c.en===n?" on":""),"");b.setAttribute("data-en",n);b.appendChild(el("i","",String(n)));b.onclick=function(){sav({o:"check",slot:slot,en:c.en===n?0:n},function(f){if(!f)zeichne()},1)};e5.appendChild(b)});k.appendChild(e5);k.appendChild((function(){var l=el("div","mxln-f5l");l.appendChild(el("span","","leer"));l.appendChild(el("span","","voll"));return l})());
   k.appendChild(sm("#7c4dff"));var gi0=k.children.length;k.appendChild(el("p","mxln-lb","Gefühle"));var tot=(C.gft||[]).slice();(C.gfg||[]).forEach(function(g){g[2].forEach(function(q){if(tot.indexOf(q)<0)tot.push(q)})});(C.gfr||[]).forEach(function(q){if(tot.indexOf(q)<0)tot.push(q)});(c.gf||[]).forEach(function(q){if(tot.indexOf(q)<0)tot.push(q)});
-  ddMehr(k,{art:"gf",max:20,opts:tot,grp:C.gfg,sel:c.gf||[],ph:"Gefühle wählen",chg:function(v,cb){sav({o:"check",slot:slot,gfda:1,gf:v},function(f){cb(f);if(!f){c.gf=v.slice()}},1)}});
+  // seit 1.540.0: Mit eingeschaltetem Zyklus steht hier, was für den Zyklustag typisch ist („Passt bei mir“ trägt es als Gefühl ein), darunter Stärke und Gegenpol. Ohne Zyklus bleibt es beim Tippfeld.
+  var zyAn=!!window.mxTipp&&(H.bt||[]).some(function(b){return b.id==="zyklus"}),zyV=el("div","mxln-gzv"),zyN=el("div","mxln-gzn"),GT=null,zyD=DAY||H.heute||H.tag,zyLade=function(){};
+  var gfChg=function(v,cb){sav({o:"check",slot:slot,gfda:1,gf:v},function(f){cb(f);if(!f){c.gf=v.slice();zyLade()}},1)};
+  if(zyAn)k.appendChild(zyV);
+  if(window.mxTipp)GT=window.mxTipp(k,{art:"gf",max:20,sel:c.gf||[],chg:gfChg});else ddMehr(k,{opts:tot,grp:C.gfg,sel:c.gf||[],ph:"Gefühle wählen",chg:gfChg});
+  if(zyAn){k.appendChild(zyN);zyLade=function(){post({o:"zyt",d:zyD},function(er,d){if(er||!d||!d.zyt||!zyV.isConnected)return;var Z=d.zyt,r=null;(Z.z||[]).forEach(function(x){if(Z.heute&&x.d===Z.heute)r=x});zyV.innerHTML="";zyN.innerHTML="";if(!r)return;
+    var m=(Z.m||{})[r.d]||{s:0,t:"",oa:"",st:"",gp:0,gv:0},GP=Z.gp||{},ty=el("div","mxln-zq-typ"),ja=btn("mxln-zq-j"+(m.s===1?" on":""),m.s===1?"✔ Passt bei mir":"Passt bei mir: als Gefühl eintragen");
+    ty.appendChild(el("small","","Typisch für heute: Zyklustag "+r.d+" · "+r.l));ty.appendChild(el("b","",r.sa||r.s));zyV.appendChild(ty);var jb=el("div","mxln-zq-b");jb.appendChild(ja);zyV.appendChild(jb);
+    ja.onclick=function(){var neu=m.s===1?0:1;ja.disabled=true;post({o:"zyts",d:zyD,zt:r.d,s:neu,t:"",st:neu?(m.st||""):"",gp:0,gv:0},function(e2){ja.disabled=false;if(e2){toast(e2,1);return}var v=GT.wert().slice();if(neu)(r.tw||[]).forEach(function(q){if(v.indexOf(q)<0&&v.length<20)v.push(q)});GT.setze(v);gfChg(v,function(){})})};
+    if(!m.s)return;var oz=m.s===2?(m.oa||""):(r.ta||""),g=oz?(GP[oz]||""):"",sg=document.createElement("select"),sp=function(){post({o:"zyts",d:zyD,zt:r.d,s:m.s,t:m.s===2?(m.t||""):"",st:sg.value,gp:m.gp||0,gv:m.gv||0},function(e3){if(e3)toast(e3,1);else toast("✓ Gespeichert")})};
+    [["","Wie stark ist es heute? Bitte wählen"],["Leicht","Leicht: ist da, aber du bleibst gelassen"],["Mittel","Mittel: spürbar, beeinflusst deinen Tag"],["Stark","Stark: bestimmt gerade dein Erleben"]].forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];sg.appendChild(o)});sg.className="mxln-zq-i";sg.value=m.st||"";sg.setAttribute("aria-label","Wie stark ist es heute?");sg.onchange=sp;zyN.appendChild(sg);
+    if(g){var gw=el("div","mxln-zq-g"),gb=el("div","mxln-zq-b"),gj=btn("mxln-zq-j"+(m.gp===1?" on":""),"✔ In den Gegenpol gewechselt"),gn=btn("mxln-zq-n"+(m.gp===2?" on":""),"Noch nicht"),gs=document.createElement("select");
+     gw.appendChild(el("p","mxln-zq-o","🔄 Oberaspekt (der innere Anteil dahinter): "+oz+". Sein Gegenpol, die Stärke auf der anderen Seite: "+g+". Wechselst du im Lauf des Tages dorthin, trag es hier ein."));
+     gs.className="mxln-zq-i";gs.setAttribute("aria-label","Wann gewechselt");["Gewechselt am selben Tag","Gewechselt 1 Tag später","Gewechselt 2 Tage später","Gewechselt 3 Tage später","Gewechselt 4 Tage später","Gewechselt 5 Tage später","Gewechselt 6 Tage später","Gewechselt 7 Tage später"].forEach(function(x,i){var o=document.createElement("option");o.value=i;o.textContent=x;gs.appendChild(o)});gs.value=String(m.gv||0);gs.style.display=m.gp===1?"":"none";gs.style.marginTop="8px";
+     var gz=function(){gj.className="mxln-zq-j"+(m.gp===1?" on":"");gn.className="mxln-zq-n"+(m.gp===2?" on":"");gs.style.display=m.gp===1?"":"none";if(m.gp!==1)m.gv=0;sp()};gj.onclick=function(){m.gp=m.gp===1?0:1;gz()};gn.onclick=function(){m.gp=m.gp===2?0:2;gz()};gs.onchange=function(){m.gv=parseInt(gs.value,10)||0;sp()};
+     gb.appendChild(gj);gb.appendChild(gn);gw.appendChild(gb);gw.appendChild(gs);zyN.appendChild(gw)}})};zyLade()}
   var dd=function(i0,t,su,key){var ns=[].slice.call(k.children,i0),w=el("div","mxln-ddw"),b=btn("mxln-dd",""),
    opn=function(){var old=C["s_"+key];if(old&&old.m.isConnected)old.zu();var sh=blatt(t,"Tippen speichert sofort");C["s_"+key]=sh;sh.bd.appendChild(w);var fu=btn("mxln-pr","Fertig");fu.onclick=function(){sh.zu();zeichne()};sh.fu.appendChild(fu)};
    ns.forEach(function(n){w.appendChild(n)});b.appendChild(el("span","",t));b.appendChild(el("em","",su||"auswählen"));b.appendChild(el("i","","›"));b.onclick=opn;k.appendChild(b);
    var old=C["s_"+key];if(old&&old.m.isConnected)opn()};
   var bdf=function(bid,fk){var bb=(C.bd||{})[bid],r=null;if(bb)bb.f.forEach(function(f){if(f.k===fk)r=f});return r},cp=function(f,l){var o={};for(var q in f)o[q]=f[q];o.l=l;return o},
-   fk=bdf("koerper","ko_gesamt"),fb=bdf("koerper","ko_besch"),fz=bdf("beziehung","be_stim");
+   fk=bdf("koerper","ko_gesamt"),fb=bdf("koerper","ko_besch"),fz=bdf("beziehung","be_stim"),flu=bdf("zyklus","zy_lust");
   k.appendChild(sm("#e0567a"));if(fk)feld(k,cp(fk,"Körper (1 = gar nicht gut, 5 = sehr gut)"),slot,"h");if(fb){var gi1=k.children.length,cv=bwert(fb.k,fb.s?slot:"","h");feld(k,cp(fb,"Was meldet dein Körper?"),slot,"h");if(!(fb.art&&window.mxTipp))dd(gi1,"Was meldet dein Körper?",cv instanceof Array?cv.join(", "):(cv||""),"kb")}
-  k.appendChild(sm("#2f8fd8"));if(fz)feld(k,cp(fz,"Beziehung und Verbundenheit (1 = schwer, 5 = wunderbar)"),slot,"h");
+  k.appendChild(sm("#2f8fd8"));if(fz)feld(k,cp(fz,"Beziehung und Verbundenheit (1 = schwer, 5 = wunderbar)"),slot,"h");if(flu)feld(k,cp(flu,"Lust auf Sex (1 = keine, 5 = große Lust, einmal am Tag)"),"","h");
   var cur=null;[].slice.call(k.children).forEach(function(n){if(n.classList&&n.classList.contains("mxln-sm")){cur=el("div","mxln-cs");cur.style.setProperty("--sc",AC||n.getAttribute("data-c"));k.insertBefore(cur,n);k.removeChild(n);return}if(cur)cur.appendChild(n)});
   var css3=[].slice.call(k.querySelectorAll(".mxln-cs"),2);if(css3.length){k.insertBefore(el("p","mxln-lb mxln-mw","Mehr, wenn du magst"),css3[0]);css3[0].classList.add("mxln-cv")}
   var cd=el("div","mxln-cd"),kids=[].slice.call(k.children).filter(function(n){return n!==g&&n!==dbar&&!(n.classList&&n.classList.contains("mxln-kt"))});kids.forEach(function(n){cd.appendChild(n)});k.appendChild(cd);k.classList.add("mxln-wg");
@@ -1328,9 +1369,9 @@ function mxln_js() {
    var zk=fc(el("div","mxln-karte mxln-zyk")),top=el("div","mxln-zyt0"),
    sek=function(t,k){var d=el("div","mxln-zys "+(k||"")),i=el("div","mxln-zysb");d.appendChild(el("p","mxln-zysh",t));d.appendChild(i);zk.appendChild(d);return i};
    if(ZY&&ZY.kurz)top.appendChild(el("p","mxln-zykurz",ZY.kurz));else top.appendChild(el("p","mxln-info","Trag den ersten Tag deiner Periode ein, dann erscheinen Zyklustag und Phase."));zk.appendChild(top);
-   var s1=sek("🩸 Periode und Eisprung","mxln-zy1"),s2=sek("🤕 Körperliche Symptome","mxln-zy2"),s5=sek("💞 Lust und Beziehung","mxln-zy5"),s6=sek("💭 Stimmung heute","mxln-zy6");zytBau(s6,true);
+   var s1=sek("🩸 Periode und Eisprung","mxln-zy1");
    var ch=el("div","mxln-zkg");[["start","🩸","Periode gestartet"],["ende","🩸","Periode vorbei"],["ov","🌸","Eisprung"],["in","💜","Intim gewesen"]].forEach(function(a){var on=ZY&&ZY[a[0]]?1:0,c=btn("mxln-zkn"+(on?" da":""),"");c.appendChild(el("i","",a[1]));c.appendChild(el("span","",a[2]));c.appendChild(el("em","","✓"));c.onclick=function(){var neu=on?0:1;c.disabled=true;post({o:"zyk",was:a[0],an:neu,d:ZD},function(er,d){c.disabled=false;if(er){toast(er,1);return}toast("✓ Gespeichert");lade(draw)})};ch.appendChild(c)});s1.appendChild(ch);
-   if(b)b.f.forEach(function(f){if(f.k==="zy_hg"||f.k==="zy_hgs")return;feld(f.k==="zy_lust"||f.k==="zy_harm"?s5:s2,f,"","z")});body.appendChild(zk);
+   zk.appendChild(el("p","mxln-info","Gefühle, Körper, Lust und Beziehung trägst du bei „Wie geht es mir?“ ein. Dort steht auch, was für deinen Zyklustag typisch ist."));body.appendChild(zk);
    // Mondphase, Hormone, Tipps und die ganze Tabelle stehen hinter „Infos zu deinem Zyklus“ (zyklusInfo); hier nur die Abfrage für heute
    if(ZD===(H.heute||H.tag)){var hn=!!(ZY&&ZY.hn),nb=btn("mxln-zynb"+(hn?" on":""),hn?"✓ Heute nichts Besonderes (zurücknehmen)":"Heute nichts Besonderes");nb.onclick=function(){nb.disabled=true;post({o:"zynichts",v:hn?0:1},function(er){nb.disabled=false;if(er){toast(er,1);return}toast(hn?"Zurückgenommen":"✓ Gespeichert");lade(draw)})};body.appendChild(nb)}};
   var fu=btn("mxln-pr","Fertig");fu.onclick=function(){s.zu();zeichne()};s.fu.appendChild(fu);s.fu.className+=" ein";s.bd.appendChild(body);lade(draw)};
@@ -1405,7 +1446,7 @@ function mxln_js() {
   TOP.appendChild(hz);P.appendChild(TOP);if(wide&&un.children.length)P.appendChild(un);UN=null;
   if(tbAlt){if(!TSH){AC=GCOL.tb;var T={stumm:0};var B3=blatt("Frühere Einträge","Dein Tagebuch zum Nachlesen",function(){TSH=null;tbAlt=false;L.sel=null;if(!T.stumm)zeichne()});T.bd=B3.bd;T.zu=B3.zu;B3.m.firstChild.classList.add("mxln-breit");B3.bd.classList.add("mxln");B3.bd.style.margin="0";B3.fu.className="mxln-sf ein";var f3=btn("mxln-pr","Fertig");f3.onclick=function(){B3.zu()};B3.fu.appendChild(f3);TSH=T}
    var s3=TSH.bd.scrollTop;TSH.bd.innerHTML="";AC=GCOL.tb;fruehere(TSH.bd);TSH.bd.scrollTop=s3}
-  var UB=[["tep","🎨","Mein Farbteppich","Stimmung, Energie, Körper, Schlaf"],["zahl","🔢","In Zahlen","Dein Logbuch auf einen Blick"],["gut","✅","Was mir guttut","Und was mich runterzieht"],["koe","🫀","Mein Körper","Körpergefühl, was sich meldet"],["gef","💗","Meine Gefühle","Was ich am häufigsten fühle"],["glas","🌟","Lichtblick-Glas","Alles Gute gesammelt"],["exp","🧪","Mein Experiment",H.x&&!H.x.fertig?"Tag "+H.x.tag+" von "+H.x.tage:"Etwas ausprobieren"]].concat((H.bt||[]).some(function(b){return b.id==="zyklus"})?[["zyk","🌙","Mein Zyklus","Zyklustag, Phase, Stimmung"]]:[]),ug2=el("div","mxln-kg mxln-ubg");
+  var UB=[["tep","🎨","Mein Farbteppich","Alle Bereiche, Tag für Tag"],["zahl","🔢","In Zahlen","Dein Logbuch auf einen Blick"],["gut","✅","Was mir guttut","Und was mich runterzieht"],["koe","🫀","Mein Körper","Körpergefühl, was sich meldet"],["gef","💗","Meine Gefühle","Was ich am häufigsten fühle"],["glas","🌟","Lichtblick-Glas","Alles Gute gesammelt"],["exp","🧪","Mein Experiment",H.x&&!H.x.fertig?"Tag "+H.x.tag+" von "+H.x.tage:"Etwas ausprobieren"]].concat((H.bt||[]).some(function(b){return b.id==="zyklus"})?[["zyk","🌙","Mein Zyklus","Zyklustag, Phase, Stimmung"]]:[]),ug2=el("div","mxln-kg mxln-ubg");
   var ufr=el("div","mxln-fr"),uh=el("div","mxln-ubh","Im Überblick");ufr.style.setProperty("--c",UBC);ufr.style.setProperty("--fc",UBC);uh.style.setProperty("--c",UBC);ufr.appendChild(uh);UB.forEach(function(a){var t=btn("mxln-kc mxln-uk","");t.style.setProperty("--c",UBC);t.setAttribute("data-u",a[0]);t.appendChild(el("i","",a[1]));t.appendChild(el("b","",a[2]));t.appendChild(el("small","",a[3]));t.onclick=function(){ub=a[0];zeichne()};ug2.appendChild(t)});var uf=window.mxfnEk?window.mxfnEk("logbuch",UBC,"rd"):null;if(uf)ufr.appendChild(uf);ufr.appendChild(ug2);P.appendChild(ufr);
   if(ub){var ut="";UB.forEach(function(a){if(a[0]===ub)ut=a[2]});if(USH&&USH.id!==ub){var u1=USH;USH=null;u1.stumm=1;u1.zu()}
    if(!USH){AC=UBC;var U={id:ub,stumm:0};var B2=blatt(ut,"",function(){if(U.stumm)return;USH=null;ub=null;xNeu=false;zeichne()});U.bd=B2.bd;U.zu=B2.zu;if(ub==="zyk")B2.m.firstChild.classList.add("mxln-zyb");B2.bd.classList.add("mxln");B2.bd.style.margin="0";B2.fu.className="mxln-sf ein";var f2=btn("mxln-pr","Fertig");f2.onclick=function(){B2.zu()};B2.fu.appendChild(f2);USH=U}
@@ -1497,20 +1538,23 @@ function mxln_js() {
  if(!WEG){wo.appendChild(el("p","mxln-lade","Lädt …"));post({o:"weg"},function(er,d){if(!ub)return;if(er||!d||!d.weg){wo.innerHTML="";wo.appendChild(el("p","mxln-je",er||"Das lässt sich gerade nicht laden."));return}WEG=d.weg;zeichne()});return}
   var nk=function(k){k.classList.add("mxln-nackt");wo.appendChild(k)};
   // Farbteppich nach Monaten (seit 1.539.0): oben ein Monat mit allen Bereichen untereinander (Tag für Tag vergleichbar), darunter je Bereich die letzten Monate
-  var tk=karte("Mein Farbteppich","Monat für Monat"),MON=WEG.mon||[],BER=[["st","Stimmung"],["en","Energie"],["ko","Körper"],["sl","Schlaf"]];if(tepM>=MON.length)tepM=0;
-  var streifen=function(w,m,sel){var r=el("div","mxln-ms");for(var q=0;q<31;q++){var c=el("i","");if(q>=m.t)c.className="zu";else if(m.h&&q+1>m.h)c.className="zk";else if(!w[q])c.className="le";else c.style.background=FARBE[w[q]]||FARBE[0];if(m.h===q+1)c.classList.add("h");if(sel===q+1)c.classList.add("s");r.appendChild(c)}return r};
-  tk.appendChild(el("p","mxln-info","Jedes Kästchen ist ein Tag, jede Zeile ein Bereich. Stehen gleiche Farben untereinander, hängen die Bereiche zusammen."));
-  var M=MON[tepM];if(M){var mn=el("div","mxln-mn"),mz=btn("mxln-dnb","‹"),mv=btn("mxln-dnb","›");mz.setAttribute("aria-label","Monat davor");mv.setAttribute("aria-label","Monat danach");
+  var tk=karte("Mein Farbteppich","Dieser Monat"),MON=WEG.mon||[],TF=["#fff","#1f3a70","#6b8ec2","#d9d3c6","#cf6b70","#a3222f"],ZF=["transparent","#14112b","#d9a520"];if(tepM>=MON.length)tepM=0;
+  var M=MON[tepM],BER=[["st","Stimmung"],["en","Energie"],["ko","Körper"],["sl","Schlaf"],["be","Beziehung"]];if(M&&M.zy){BER.push(["lu","Lust"]);BER.push(["zy","Zyklus"])}
+  var streifen=function(w,m,sel,zy){var r=el("div","mxln-ms");for(var q=0;q<31;q++){var c=el("i","");if(q>=m.t)c.className="zu";else if(m.h&&q+1>m.h)c.className="zk";else if(zy){if(w[q])c.style.background=ZF[w[q]];else c.className="zk"}else if(!w[q])c.className="le";else c.style.background=TF[w[q]]||TF[0];if(m.h===q+1)c.classList.add("h");if(sel===q+1)c.classList.add("s");r.appendChild(c)}return r};
+  tk.appendChild(el("p","mxln-info","Ein Kästchen ist ein Tag, jede Zeile ein Bereich. So siehst du auf einen Blick, was zusammenhängt."));
+  if(M){var mn=el("div","mxln-mn"),mz=btn("mxln-dnb","‹"),mv=btn("mxln-dnb","›");mz.setAttribute("aria-label","Monat davor");mv.setAttribute("aria-label","Monat danach");
    if(tepM>=MON.length-1){mz.disabled=true;mz.className+=" zu"}else mz.onclick=function(){tepM++;tepT=0;zeichne()};if(tepM<=0){mv.disabled=true;mv.className+=" zu"}else mv.onclick=function(){tepM--;tepT=0;zeichne()};
    mn.appendChild(mz);mn.appendChild(el("b","",M.n));mn.appendChild(mv);tk.appendChild(mn);
    var gt=el("div","mxln-mg o"),zl=el("div","mxln-ms mxln-mz");for(var zi=0;zi<31;zi++)zl.appendChild(el("i","",zi<M.t&&(zi===0||(zi+1)%5===0)?String(zi+1):""));gt.appendChild(el("span","mxln-ml",""));gt.appendChild(zl);
-   BER.forEach(function(a){gt.appendChild(el("span","mxln-ml",a[1]));gt.appendChild(streifen(M[a[0]]||[],M,tepT))});
+   BER.forEach(function(a){gt.appendChild(el("span","mxln-ml",a[1]));gt.appendChild(streifen(M[a[0]]||[],M,tepT,a[0]==="zy"))});
    gt.onclick=function(e){var sx=e.target.closest?e.target.closest(".mxln-ms"):null;if(!sx)return;var r=sx.getBoundingClientRect(),n=Math.floor((e.clientX-r.left)/r.width*31)+1;if(n<1||n>M.t||(M.h&&n>M.h))return;tepT=n;zeichne()};tk.appendChild(gt);
-   var lg=el("div","mxln-leg");lg.appendChild(document.createTextNode("niedrig"));[1,2,3,4,5].forEach(function(n){var i=el("i","");i.style.background=FARBE[n];lg.appendChild(i)});lg.appendChild(document.createTextNode("hoch"));var li0=el("i","");li0.style.background="#fff";li0.style.boxShadow="inset 0 0 0 1px #d6d1e6";li0.style.marginLeft="8px";lg.appendChild(li0);lg.appendChild(document.createTextNode("nichts eingetragen"));tk.appendChild(lg);
-   var md=el("div","mxln-md"),ms=el("span","");if(tepT&&tepT<=M.t){ms.appendChild(el("b","",tepT+". "+M.n+": "));ms.appendChild(document.createTextNode(BER.map(function(a){var v=(M[a[0]]||[])[tepT-1]||0;return a[1]+" "+(v?v+" von 5":"–")}).join(" · ")));md.appendChild(ms);var mo=btn("mxln-gh","Tag öffnen"),dk=M.k+"-"+("0"+tepT).slice(-2);mo.onclick=function(){tagBlatt(dk)};md.appendChild(mo)}
+   var lg=el("div","mxln-leg");lg.appendChild(document.createTextNode("sehr schlecht"));[1,2,3,4,5].forEach(function(n){var i=el("i","");i.style.background=TF[n];lg.appendChild(i)});lg.appendChild(document.createTextNode("sehr gut"));var li0=el("i","");li0.style.background="#fff";li0.style.boxShadow="inset 0 0 0 1px #d6d1e6";li0.style.marginLeft="8px";lg.appendChild(li0);lg.appendChild(document.createTextNode("nichts eingetragen"));tk.appendChild(lg);
+   if(M.zy){var lz=el("div","mxln-leg");lz.style.marginTop="4px";lz.appendChild(document.createTextNode("Zyklus:"));[[1,"Periode"],[2,"Eisprung"]].forEach(function(a){var i=el("i","");i.style.background=ZF[a[0]];lz.appendChild(i);lz.appendChild(document.createTextNode(a[1]))});tk.appendChild(lz)}
+   var md=el("div","mxln-md"),ms=el("span","");if(tepT&&tepT<=M.t){var zt0=M.zt?(M.zt[tepT-1]||0):0;ms.appendChild(el("b","",tepT+". "+M.n+(zt0?" (Zyklustag "+zt0+")":"")+": "));ms.appendChild(document.createTextNode(BER.filter(function(a){return a[0]!=="zy"}).map(function(a){var v=(M[a[0]]||[])[tepT-1]||0;return a[1]+" "+(v?v+" von 5":"–")}).join(" · ")));md.appendChild(ms);var mo=btn("mxln-gh","Tag öffnen"),dk=M.k+"-"+("0"+tepT).slice(-2);mo.onclick=function(){tagBlatt(dk)};md.appendChild(mo)}
    else{ms.textContent="Tippe einen Tag an, dann stehen hier seine Werte.";md.appendChild(ms)}tk.appendChild(md);
-   if(MON.length>1){tk.appendChild(el("p","mxln-mt","Im Vergleich: die letzten Monate"));tk.appendChild(el("p","mxln-info","Je Bereich eine Zeile pro Monat. Tippe einen Monat an, dann steht er oben mit allen Bereichen."));
-    BER.forEach(function(a){var bl=el("div","mxln-mv"),g=el("div","mxln-mg");bl.appendChild(el("b","",a[1]));MON.forEach(function(m,ix){var lb=btn("mxln-mb"+(ix===tepM?" on":""),m.kn);lb.setAttribute("aria-label",m.n+" oben zeigen");lb.onclick=function(){tepM=ix;tepT=0;zeichne();setTimeout(function(){var x=document.querySelector(".mxln-mn");try{if(x)x.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},80)};g.appendChild(lb);g.appendChild(streifen(m[a[0]]||[],m,0))});bl.appendChild(g);tk.appendChild(bl)})}}
+   if(MON.length>1){tk.appendChild(el("p","mxln-mt","Im Vergleich: die letzten Monate"));tk.appendChild(el("p","mxln-info","Klapp einen Bereich auf. Tippst du einen Monat an, steht er oben mit allen Bereichen."));
+    BER.forEach(function(a){var bl=document.createElement("details"),su=document.createElement("summary"),g=el("div","mxln-mg");bl.className="mxln-mk";bl.open=!!TEPO[a[0]];su.textContent=a[1];bl.appendChild(su);bl.addEventListener("toggle",function(){TEPO[a[0]]=bl.open});
+     MON.forEach(function(m,ix){var lb=btn("mxln-mb"+(ix===tepM?" on":""),m.kn);lb.setAttribute("aria-label",m.n+" oben zeigen");lb.onclick=function(){tepM=ix;tepT=0;zeichne();setTimeout(function(){var x=document.querySelector(".mxln-mn");try{if(x)x.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},80)};g.appendChild(lb);g.appendChild(streifen(m[a[0]]||[],m,0,a[0]==="zy"))});bl.appendChild(g);tk.appendChild(bl)})}}
   else tk.appendChild(el("p","mxln-info","Sobald du Stimmung, Energie, Körper oder Schlaf einträgst, füllt sich dein Farbteppich."));
   if(id==="tep")nk(tk);
   var z=WEG.z||{},zk=karte("In Zahlen",""),zg=el("div","mxln-zk rz");zk.appendChild(el("p","mxln-info","Dein Logbuch auf einen Blick."));[[z.tage||0,"Tage eingetragen"],[z.serie||0,"Tage in Folge"],[z.tb||0,"Tagebuch-Einträge"],[zahl(z.st7),"Stimmung, 7 Tage"],[zahl(z.en7),"Energie, 7 Tage"],[z.lb||0,"Lichtblicke"]].forEach(function(a){var d=el("div","");d.appendChild(el("b","",String(a[0])));d.appendChild(el("small","",a[1]));zg.appendChild(d)});zk.appendChild(zg);if(id==="zahl")nk(zk);

@@ -61,8 +61,19 @@ $GLOBALS['MXT_META'][1]['mxtb_s'] = array( 'an' => array( 'zyklus', 'koerper', '
 $def = mxln_bt_def(); $fl = array(); foreach ( $def as $b ) { foreach ( $b['f'] as $x ) { $fl[ $x['k'] ] = $x; } }
 if ( isset( $fl['ko_besch'] ) ) {
 	pruefe( 'ko_besch' === $fl['ko_besch']['art'] && array() === $fl['ko_besch']['o'] && empty( $fl['ko_besch']['g'] ), 'Körper-Feld: Art gesetzt, keine Liste an die Oberfläche' );
-	pruefe( ! isset( $fl['zy_hgs']['art'] ) && 3 === count( $fl['zy_hgs']['o'] ), 'Stärke bleibt eine Auswahl' );
-	pruefe( 'gf' === ( $fl['zy_hg']['art'] ?? '' ) && 'be_rolle' === ( $fl['be_ich_tags']['art'] ?? '' ) && 'be_gedanken' === ( $fl['be_gedanken']['art'] ?? '' ), 'Zyklus-Stimmung und Beziehung werden getippt' );
+	pruefe( 'be_rolle' === ( $fl['be_ich_tags']['art'] ?? '' ) && 'be_gedanken' === ( $fl['be_gedanken']['art'] ?? '' ), 'Beziehung wird getippt' );
+	// seit 1.540.0: im Zyklus nur noch die Lust; Beschwerden, Hintergrund-Stimmung, Stärke und Harmonie stehen in „Wie geht es mir?“
+	pruefe( isset( $fl['zy_lust'] ) && ! isset( $fl['zy_hg'] ) && ! isset( $fl['zy_hgs'] ) && ! isset( $fl['zy_besch'] ) && ! isset( $fl['zy_harm'] ), 'Zyklus-Felder: nur noch Lust' );
+	pruefe( 'Brustspannen' === mxtp_finden( 'ko_besch', 'brustspannen' )['w'] && 1 === mxtp_finden( 'ko_besch', 'Schmierblutung' )['bek'], 'Zyklus-Beschwerden sind Vorschläge beim Körper' );
+	// Zyklus: typische Gefühle als Wörter der Liste, und die Marke des Tages folgt den Gefühlen aus „Wie geht es mir?“
+	$GLOBALS['MXT_META'][1]['mxtb_s'] = array( 'an' => array( 'zyklus', 'koerper', 'beziehung', 'gefuehle' ), 'zyk' => array( '2026-11-08' ) ); if ( function_exists( 'mxtb_cache_leer' ) ) { mxtb_cache_leer( 1 ); }
+	$zz = mxln_zyt_zeilen( '2026-11-08' ); pruefe( 1 === $zz['heute'] && array( 'Traurig', 'Müde' ) === $zz['z'][0]['tw'], 'Zyklustag 1: typische Gefühle als Listenwörter: ' . json_encode( $zz['z'][0]['tw'] ?? null, JSON_UNESCAPED_UNICODE ) );
+	$setz = function ( $gf ) { $e = mxtb_eintraege(); $e['2026-11-08'] = array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => $gf ? array( 'gf_mittag' => $gf, 'gf_tags' => $gf ) : array( 'x' => 1 ), 'ts' => 1 ); mxtb_eintraege_save( $e ); mxln_zyt_gf_sync( 1, '2026-11-08' ); return mxln_zyt_marken( 1 )['2026-11-08'] ?? null; };
+	$mk = $setz( array( 'Gereizt', 'Müde' ) ); pruefe( $mk && 2 === $mk['s'] && 'Gereizt' === $mk['t'] && 'Der Wütende' === $mk['oa'], 'Gefühl eingetragen: Marke „eigene Stimmung“ mit Oberaspekt' );
+	$m0 = get_user_meta( 1, 'mxln_zyst', true ); $m0['2026-11-08']['st'] = 'Stark'; $m0['2026-11-08']['gp'] = 1; update_user_meta( 1, 'mxln_zyst', $m0 ); $mk = $setz( array( 'Gereizt' ) ); pruefe( 'Stark' === $mk['st'] && 1 === $mk['gp'], 'gleiches Gefühl: Stärke und Gegenpol bleiben' );
+	$mk = $setz( array( 'Ängstlich' ) ); pruefe( 'Ängstlich' === $mk['t'] && 'Stark' === $mk['st'] && 0 === $mk['gp'], 'anderes Gefühl: Gegenpol beginnt neu' );
+	$mk = $setz( array() ); pruefe( null === $mk, 'keine Gefühle mehr: Marke fällt weg' );
+	update_user_meta( 1, 'mxln_zyst', array( '2026-11-08' => array( 's' => 1, 't' => '', 'st' => 'Leicht', 'gp' => 0, 'gv' => 0 ) ) ); $mk = $setz( array( 'Traurig', 'Müde' ) ); pruefe( 1 === $mk['s'] && 'Leicht' === $mk['st'], '„Passt bei mir“ bleibt stehen' );
 } else { pruefe( false, 'Bausteine im Test nicht eingeschaltet: ' . implode( ',', array_keys( $def ) ) ); }
 
 // Admin: Prüfliste, übernehmen, ablehnen
