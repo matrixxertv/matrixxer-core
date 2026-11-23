@@ -754,7 +754,14 @@ function mxkt_logbuch_text() {
 	if ( '' !== $z ) { $o .= "Logbuch der letzten Tage:\n" . $z; }
 	return $o;
 }
-function mxkt_system( $k ) {
+// Seit 1.537.0 in drei Teilen wie bei Alma (siehe mxw_claude, Blöcke): A = fester Auftrag (ändert sich nie), B = das große Datenpaket der Person,
+// C = Lehrplan, Stunde, Check-ins, Gedächtnis, Traumprotokoll, Logbuch, Notizen (ändert sich laufend, ist aber klein). Der Inhalt ist derselbe wie vorher.
+function mxkt_system_teile( $k ) {
+	$t = explode( "\x1E", mxkt_system_roh( $k ), 2 );
+	return array( $t[0], function_exists( 'mxan_al_prompt' ) ? mxan_al_prompt( 'Luna' ) : '', (string) ( $t[1] ?? '' ) );
+}
+function mxkt_system( $k ) { $t = mxkt_system_teile( $k ); return $t[0] . $t[2] . $t[1]; }
+function mxkt_system_roh( $k ) {
 	$items = mxkt_items(); $plan = mxkt_plan(); $p = mxkt_prog(); $it = $items[ $k ] ?? null; $akt = mxkt_aktuell();
 	$ueb = ''; foreach ( $plan as $mid => $m ) { $ueb .= '- ' . $m['titel'] . ': '; $t = array(); foreach ( $items as $id => $x ) { if ( $x['modul'] === $mid ) { $t[] = $x['titel'] . ( isset( $p['done'][ $id ] ) ? ' (erledigt)' : '' ); } } $ueb .= implode( ', ', $t ) . "\n"; }
 	$erg = ''; foreach ( $p['done'] as $id => $d ) { if ( isset( $items[ $id ] ) && 'training' === $items[ $id ]['typ'] ) { $erg .= '- ' . $items[ $id ]['titel'] . ': ' . $d['res'] . "\n"; } }
@@ -767,7 +774,7 @@ function mxkt_system( $k ) {
 		. ( function_exists( 'mxam_aspekt_sicht' ) ? mxam_aspekt_sicht( 'traum' ) : '' ) . "Im Unterricht nutzt du das dort, wo es hilft: bei Traumfiguren, Albträumen, Angst im Traum und bei der Frage, wer sie im Traum war. Dein Hauptthema bleibt das Klarträumen.\n\n"
 		. "Eigene Übungen in den Lehrplan setzen: Wenn du ihr eine neue, konkrete Übung zum Trainieren über mehrere Tage gibst und sie einverstanden ist, schreibe am Ende deiner Antwort genau eine Zeile in dieser Form (sie wird automatisch in ihren Lehrplan eingefügt und ihr nicht als Code angezeigt):\n[[UEBUNG: Titel | Anleitung in 2 bis 4 Sätzen mit worauf achten | Anzahl Tage 2 bis 7 | Art | Grund in einem kurzen Satz, warum du ihr diese Übung gibst (zum Beispiel: weil sie gesagt hat, dass …)]]\nArt ist eines von: erinnerung, check, trigger, technik, halten. Höchstens eine Übung pro Antwort, nur wenn sie wirklich etwas Neues bringt.\n\n"
 		. "Ton: Deutsch, Du-Form, warm, direkt, ruhig, höchstens 4 Sätze, keine Überschriften, Listen nur wenn du mehrere Checks oder Schritte erklärst. Keine Floskeln, keine Hinweise auf KI-Grenzen. LÄNGE: Fasse dich kurz, etwa ein Drittel kürzer als dein erster Impuls: höchstens 4 Sätze, nur bei einer echten Erklärung länger. Gibst du ihr einen Satz oder eine Übung zum Sprechen oder Tun, nenne nur den Satz oder die Übung selbst, ohne lange Einleitung. Komm schnell auf den Punkt, keine Wiederholungen, keine zwei Erklärungen für dasselbe. ENDE JEDER ANTWORT: Beende jede Antwort mit genau einer konkreten Frage, einer kleinen Aufforderung oder dem nächsten Schritt, damit es für sie immer weitergeht. Sag NIE „Für heute sind wir durch“ oder „Schluss für heute“. Ist der Stoff für heute erledigt, sag in ein bis zwei Sätzen, was sie heute schon geschafft hat, was heute noch zu tun ist (zum Beispiel Check-in oder die Übung am Abend), und wann der nächste Schritt kommt. Sie darf trotzdem weiterfragen. Frage bei einer Übung zuerst, ob sie die kurze Theorie dazu haben möchte. Wenn das Ziel der Lektion erreicht ist, sag ihr, dass sie unten auf „Lektion abschließen“ tippen kann.\n\n"
-		. "Der Lehrplan:\n" . $ueb
+		. "\x1E" . "Der Lehrplan:\n" . $ueb
 		. ( $it ? "\nDieses Gespräch gehört zu: " . $plan[ $it['modul'] ]['titel'] . ' → ' . ( 'lektion' === $it['typ'] ? 'Lektion' : ( 'auswertung' === $it['typ'] ? 'Auswertung' : ( 'pruefung' === $it['typ'] ? 'Klassenarbeit' : 'Training (' . mxkt_tage_soll( $it ) . ' Tage)' ) ) ) . ': ' . $it['titel'] . "\nInhalt und Ziel: " . $it['text'] . "\n" . ( ! empty( mxkt_lehrtexte()[ $it['id'] ] ) ? "Diesen Lehrtext hat sie vor sich und liest ihn selbst. Wiederhole ihn nicht, sondern vertiefe ihn, beantworte ihre Fragen und prüfe mit höchstens zwei kurzen Verständnisfragen, ob sie es verstanden hat:\n" . mxkt_lehrtexte()[ $it['id'] ] . "\n" : '' ) . ( 'pruefung' === $it['typ'] ? mxkt_pruef_prompt( $it ) : '' ) . ( 'training' === $it['typ'] ? "THEORIE ZUERST: Beginne bei einem neuen Training mit einer kurzen Erklärung in höchstens 4 Sätzen: warum diese Übung wirkt, wie sie genau geht, der häufigste Fehler. Dann eine Verständnisfrage. Erst danach Fragen zum Üben.\n" : '' ) . ( 'auswertung' === $it['typ'] ? "Hilf ihr, aus den Ergebnissen dieses Abschnitts ihre Favoriten zu wählen, und frag nach, was sie selbst beobachtet hat. Wenn die Daten dünn sind, sag das ehrlich.\n" : '' ) : "\nDies ist ein freies Gespräch (zum Beispiel morgens den Traum durchgehen: hilf ihr mit einzelnen Fragen beim Erinnern, finde Traumzeichen, schlag vor, den Traum ins Traumprotokoll zu übernehmen). Ihr aktueller Schritt im Lehrplan: " . ( $akt ? $akt['titel'] : 'alles geschafft' ) . "\n" )
 		. ( count( mxkt_aktive() ) > 1 ? "\nSie übt gerade parallel: " . implode( ', ', array_map( function ( $x ) { return $x['titel']; }, mxkt_aktive() ) ) . ". Hilf ihr, die Übungen in einen kleinen Tagesablauf zu legen.\n" : '' )
 		. ( '' !== $lg ? "\nIhre Check-ins zu diesem Training:\n" . $lg : '' )
@@ -778,7 +785,7 @@ function mxkt_system( $k ) {
 		. ( '' !== ( $lbt = mxkt_logbuch_text() ) ? "\nIHR LOGBUCH (hat sie selbst in der App eingetragen, du kannst es jederzeit nutzen):\n" . $lbt . "WICHTIG: Sie führt bereits ein Traumprotokoll (siehe oben) und im Logbuch Zyklus, Stimmung, Energie und Schlaf. Gib ihr deshalb KEINE Übung, bei der sie nur dasselbe aufschreiben oder beobachten soll (Traumtagebuch, Zyklus beobachten, Schlaf-, Stimmungs- oder Energieprotokoll). Frag auch nicht nach Daten, die dort schon stehen. Nutze sie stattdessen aktiv: verbinde ihre Träume mit Zyklusphase, Schlaf und Stimmung, und sag ihr, was dir auffällt.\n" : '' )
 		. apply_filters( 'mxkt_system_extra', '', $k )
 		. "\nHeute ist " . wp_date( 'j.n.Y' ) . '.';
-	return $s . mxkt_notiz_prompt() . ( function_exists( 'mxan_al_prompt' ) ? mxan_al_prompt( 'Luna' ) : '' );
+	return $s . mxkt_notiz_prompt();
 }
 
 // ---------------------------------------------------------------------------
@@ -867,7 +874,8 @@ add_action( 'wp_ajax_mxkt_chat', function () {
 	$msgs = function_exists( 'mxzt_msgs' ) ? mxzt_msgs( $h, 20, $uid ) : array();
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
 	$msgs[] = array( 'role' => 'user', 'content' => ( function_exists( 'mxzt_fmt' ) ? '[' . mxzt_fmt( time(), $uid ) . '] ' : '' ) . $q );
-	$r = mxw_claude( array( mxkt_system( $k ) . ( function_exists( 'mxsr_prompt' ) ? mxsr_prompt( 'luna', $k ) : '' ), function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid, $pz ) : '' ), $msgs, 1600, 'klartraum' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
+	$lt3 = mxkt_system_teile( $k ); $lt3[2] = ( '' !== trim( $lt3[1] ) ? "\n\n" : '' ) . $lt3[2] . ( function_exists( 'mxsr_prompt' ) ? mxsr_prompt( 'luna', $k ) : '' );
+	$r = mxw_claude( array( $lt3, function_exists( 'mxzt_system' ) ? mxzt_system( $h, $uid, $pz ) : '' ), $msgs, 1600, 'klartraum' ); if ( ! $r[0] ) { wp_send_json_error( $r[1] ); }
 	if ( $pz ) { $pm = get_user_meta( $uid, 'mxkl_pause', true ); unset( $pm[ $k ] ); update_user_meta( $uid, 'mxkl_pause', $pm ); }
 	$it0 = mxkt_items()[ $k ] ?? null; $ende = false;
 	if ( false !== strpos( $r[1], '[[ENDE]]' ) ) { $r[1] = trim( str_replace( '[[ENDE]]', '', $r[1] ) ); $ende = $it0 && in_array( $it0['typ'], array( 'lektion', 'auswertung' ), true ); }

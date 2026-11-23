@@ -387,14 +387,16 @@ add_action( 'admin_post_mxp_bud', function () {
 	$ziel = remove_query_arg( 'mxp_ok', wp_get_referer() ?: home_url( '/community/' ) ); $do = sanitize_key( $_POST['mxp_do'] ?? 'save' );
 	if ( 'reset' === $do ) { delete_user_meta( get_current_user_id(), 'mxp_bud' ); }
 	else {
-		$usd = round( (float) str_replace( ',', '.', (string) ( $_POST['usd'] ?? '' ) ), 2 ); if ( $usd < 1 ) { $usd = 1; } if ( $usd > 500 ) { $usd = 500; }
+		// Der Betrag der Monats-Gesprächszeit steht seit 1.537.0 im Reiter „Gesprächszeit“ und bleibt hier unberührt, wenn er nicht mitgeschickt wird
+		$usd = isset( $_POST['usd'] ) ? round( (float) str_replace( ',', '.', (string) $_POST['usd'] ), 2 ) : (float) mxp_bud_einst()['usd']; if ( $usd < 1 ) { $usd = 1; } if ( $usd > 500 ) { $usd = 500; }
 		update_option( 'mxp_bud', array( 'aktiv' => ! empty( $_POST['aktiv'] ) ? 1 : 0, 'usd' => $usd, 'test' => ! empty( $_POST['test'] ) ? 1 : 0 ), false );
 		update_option( 'mxp_spar', ! empty( $_POST['spar'] ) ? '1' : '0', false );
 		// Budget je Einzelbereich, Zuordnung Woo-Produkt und Digistore-Zahlungsplan
 		$ids = mxp_bz_sichern(); $ids = is_array( $ids ) ? $ids : mxp_bz_ids(); $caps = array(); $alt = get_option( 'mxp_bzprod', array() ); $alt = is_array( $alt ) ? $alt : array(); $neu = array(); $plan = array();
 		$map = (array) get_option( 'mxk_produkte', array() );
+		$capalt = mxp_bud_caps();
 		foreach ( mxp_bereiche() as $k => $b ) {
-			$caps[ $k ] = max( 0.0, round( (float) str_replace( ',', '.', (string) ( $_POST['cap'][ $k ] ?? 0 ) ), 2 ) );
+			$caps[ $k ] = isset( $_POST['cap'][ $k ] ) ? max( 0.0, round( (float) str_replace( ',', '.', (string) $_POST['cap'][ $k ] ), 2 ) ) : (float) $capalt[ $k ]; // die Felder je Bereich sind seit 1.537.0 weg, die Werte bleiben
 			$woo = (int) ( $_POST['woo'][ $k ] ?? 0 ); $bid = (int) ( $ids[ $k ] ?? 0 ); $ow = (int) ( $alt[ $k ]['woo'] ?? 0 );
 			if ( $ow && $ow !== $woo && isset( $map[ $ow ] ) && array( $bid ) === array_map( 'intval', (array) $map[ $ow ] ) ) { unset( $map[ $ow ] ); }
 			if ( $woo > 0 && $bid > 0 ) { $map[ $woo ] = array( $bid ); }
@@ -411,14 +413,13 @@ add_action( 'admin_post_mxp_bud', function () {
 function mxp_bud_admin_html() {
 	$e = mxp_bud_einst(); $m = wp_date( 'Y-m' );
 	$ok = sanitize_key( $_GET['mxp_ok'] ?? '' ); $ziel = remove_query_arg( 'mxp_ok', ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '' ) );
-	$h = '<div class="mxk-card" id="mxp-budk"><h3>💬 Gesprächszeit (KI-Monatsbudget) pro Person</h3><p class="mxk-small">Gemeinsames Budget für alle Mentor-Portal-Bereiche (Wissens-KI, Wandel, Klartraum, Deep Dive, Ruhepol, später Astral und Dissoziation). Ist es aufgebraucht, pausiert die KI bis zum 1. des nächsten Monats, außer die Person hat ein Gesprächspaket nachgebucht. Die Person sieht nur Prozent, keine Dollar.</p>';
+	$h = '<div class="mxk-card" id="mxp-budk"><h3>🔧 Technik: Zuordnung der Käufe</h3><p class="mxk-small">Hier steht, welcher Digistore-Kauf welchen Bereich öffnet. Das ist eingerichtet und muss im Alltag nicht angefasst werden.</p>';
 	if ( 'save' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Gespeichert.</p>'; }
 	if ( 'reset' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Dein Verbrauch ist zurückgesetzt.</p>'; }
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxp_bud">' . wp_nonce_field( 'mxp_bud', 'n', false, false ) . '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $ziel ) . '">';
-	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="aktiv" value="1"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Budget einschalten</label>';
-	$h .= '<label style="display:block;margin:8px 0">Budget pro Person und Monat (US-Dollar) <input type="text" name="usd" inputmode="decimal" value="' . esc_attr( number_format( $e['usd'], 2, ',', '' ) ) . '" style="width:90px;margin-left:8px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label>';
+	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="aktiv" value="1"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Gesprächszeit begrenzen (eingeschaltet lassen)</label>';
 	$caps = mxp_bud_caps(); $zp = get_option( 'mxp_bzprod', array() ); $zp = is_array( $zp ) ? $zp : array();
-	$h .= '<div class="mxp-tab" style="margin:12px 0"><b>Einzelkauf je Bereich</b><p class="mxk-small" style="margin:4px 0 8px">Das Paket (WooCommerce ' . (int) mxp_produkt_woo() . ' / Digistore ' . esc_html( mxp_produkt_digistore() ) . ') öffnet alle Bereiche. Wer einzeln kauft, bekommt nur seinen Bereich und die Summe der Budgets, höchstens das Paket-Budget. Bei Digistore gibt es ein Produkt mit mehreren Zahlungsplänen: Die Nummer des gewählten Zahlungsplans entscheidet, was gekauft wurde. Die WooCommerce-Produkte legt das Plugin selbst an.</p>';
+	$h .= '<div class="mxp-tab" style="margin:12px 0"><b>Mentor Portal und einzelne Bereiche</b><p class="mxk-small" style="margin:4px 0 8px">Das Mentor Portal (WooCommerce ' . (int) mxp_produkt_woo() . ' / Digistore ' . esc_html( mxp_produkt_digistore() ) . ') öffnet alle Bereiche. Die Nummern darunter ordnen frühere Einzelkäufe und Ruhepol zu.</p>';
 	$pl = mxp_plaene();
 	$in = 'width:110px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px';
 	$h .= '<div style="margin:10px 0;padding:10px;border-radius:12px;background:#f3f0ff"><b>Gesamtpaket mit Einführungspreis</b>'
@@ -430,7 +431,6 @@ function mxp_bud_admin_html() {
 	foreach ( mxp_bereiche() as $k => $b ) {
 		$st = 'width:92px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px';
 		$h .= '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:10px 0;padding:10px;border-radius:12px;background:#f3f0ff"><b>' . esc_html( $b[0] ) . '</b>'
-			. '<label>Budget pro Monat (US-Dollar) <input type="text" inputmode="decimal" name="cap[' . esc_attr( $k ) . ']" value="' . esc_attr( number_format( $caps[ $k ], 2, ',', '' ) ) . '" style="' . $st . '"></label>'
 			. '<label>WooCommerce-Produkt-Nr. <input type="text" inputmode="numeric" name="woo[' . esc_attr( $k ) . ']" value="' . esc_attr( ! empty( $zp[ $k ]['woo'] ) ? (int) $zp[ $k ]['woo'] : '' ) . '" style="' . $st . '"></label>'
 			. '<label>Digistore-Zahlungsplan-Nr. <input type="text" inputmode="numeric" name="plan[' . esc_attr( $k ) . ']" value="' . esc_attr( $pl[ $k ] ?? '' ) . '" style="width:110px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label></div>';
 	}
@@ -440,7 +440,10 @@ function mxp_bud_admin_html() {
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="test" value="1"' . ( $e['test'] ? ' checked' : '' ) . '> Auch für mich als Admin prüfen (zum Testen)</label>';
 	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="spar" value="1"' . ( mxp_spar_an() ? ' checked' : '' ) . '> Sparmodus (bessere Zwischenspeicherung, senkt die KI-Kosten)</label>';
 	$h .= '<p style="margin:10px 0 0"><button type="submit" name="mxp_do" value="save" class="mxk-btn">Speichern</button> <button type="submit" name="mxp_do" value="reset" class="mxk-btn" style="background:#efe9ff!important;color:#3b1fb0!important;border:2px solid #7c4dff;font-weight:800;text-shadow:none">Meinen Verbrauch zurücksetzen</button></p></form>';
-	// Verbrauch dieses Monats pro Person
+	return $h . '</div>';
+}
+function mxp_bud_verbrauch_html() {
+	$m = wp_date( 'Y-m' ); $h = '';
 	$rows = array();
 	foreach ( get_users( array( 'meta_key' => 'mxp_bud', 'fields' => array( 'ID', 'display_name' ), 'number' => 200 ) ) as $us ) {
 		$b = get_user_meta( $us->ID, 'mxp_bud', true ); if ( ! is_array( $b ) || ( $b['m'] ?? '' ) !== $m ) { continue; }
@@ -456,7 +459,7 @@ function mxp_bud_admin_html() {
 		}
 		$h .= '</div>';
 	}
-	return $h . '</div>';
+	return $h;
 }
 function mxp_kosten_html() {
 	$o = get_option( 'mxp_kosten', array() ); if ( ! is_array( $o ) ) { $o = array(); }
@@ -476,7 +479,7 @@ function mxp_kosten_html() {
 	$seit = isset( $o['seit'] ) ? date_i18n( 'j. F Y', strtotime( $o['seit'] . ' 12:00' ) ) : 'jetzt';
 	// Preisgrundlage: Kosten je Deep Dive und je Ruhepol-Antwort
 	$dl = (int) get_option( 'mxdl_starts', 0 ); $dg = $o['gesamt']['durchlauf'] ?? $leer; $rg = $o['gesamt']['stress'] ?? $leer;
-	$h .= '<details class="mxap-ul"><summary>Budget-Grenze pro Person</summary>' . mxp_bud_admin_html() . '</details>' . ( function_exists( 'mxgp_admin_html' ) ? '<details class="mxap-ul"' . ( isset( $_GET['mxgp_ok'] ) ? ' open' : '' ) . '><summary>Gesprächspakete zum Nachbuchen</summary>' . mxgp_admin_html() . '</details>' : '' ) . '<details class="mxap-ul"><summary>Einstellungen: Sparmodus und Preise</summary>' . mxp_ein_html() . '</details><details class="mxap-ul"><summary>Preisgrundlage und Sparmodus-Vergleich</summary>';
+	$h .= ( function_exists( 'mxgp_admin_html' ) ? '' : '<details class="mxap-ul"><summary>Technik: Zuordnung der Käufe</summary>' . mxp_bud_admin_html() . '</details>' ) . '<details class="mxap-ul"><summary>Einstellungen: Sparmodus und Preise</summary>' . mxp_ein_html() . '</details><details class="mxap-ul"><summary>Preisgrundlage und Sparmodus-Vergleich</summary>';
 	$h .= '<div class="mxp-tab"><b>Als Preisgrundlage</b>';
 	$h .= '<div class="mxp-z"><span>Deep Dive: Ø pro Start</span><span></span><span>' . ( $dl > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dl ) ) : 'noch keine Daten' ) . '</span><span>' . $dl . '</span></div>';
 	$h .= '<div class="mxp-z"><span>Deep Dive: Ø pro KI-Antwort</span><span></span><span>' . ( $dg[4] > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dg[4] ) ) : 'noch keine Daten' ) . '</span><span>' . (int) $dg[4] . '</span></div>';

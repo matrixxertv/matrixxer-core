@@ -1,16 +1,17 @@
 <?php
 /**
- * Matrixxer Core: Gesprächspakete zum Nachbuchen (Präfix mxgp_). Seit 1.536.0.
+ * Matrixxer Core: Gesprächszeit nachbuchen (Präfix mxgp_). Seit 1.536.0, seit 1.537.0 stark vereinfacht: EIN Paket, EIN Reiter.
  *
  * Das Mentor Portal hat einen Preis für alles, dazu eine feste Gesprächszeit pro Monat (Modul Portal, mxp_bud_).
- * Wer mehr redet, bucht ein Gesprächspaket dazu. Das Zusatz-Guthaben
+ * Die Gesprächszeit ist ein gemeinsamer Topf: Jede Person nutzt sie, wo sie will (Alma, Luna, Deep Dive, Traumdeutung, AI-Mind), bis sie aufgebraucht ist.
+ * Wer mehr redet, bucht das Gesprächspaket dazu (ein einziges Digistore-Produkt). Das Zusatz-Guthaben
  *  - wird erst angebraucht, wenn die Gesprächszeit des Monats aufgebraucht ist,
  *  - verfällt nicht am Monatsende,
  *  - wird nach dem Kauf bei Digistore24 von selbst gutgeschrieben (einmal je Bestellung) und bei Erstattung wieder abgezogen.
  * Die Person sieht nur Prozent (bezogen auf ihre Monats-Gesprächszeit), nie Dollar.
  *
  * Gespeichert wird:
- *   Option  mxgp_pakete   die zwei Pakete (Name, Preis-Text, Gesprächszeit in US-Dollar, Digistore-Produkt-Nr.)
+ *   Option  mxgp_pakete   das Paket (Name, Preis-Text, Gesprächszeit in US-Dollar, Digistore-Produkt-Nr.)
  *   Option  mxgp_log      die letzten 300 Buchungen (Zeit, Person, Betrag, Kennung, Quelle, storniert)
  *   Nutzer  mxgp_konto    array( 'usd' => Rest, 'k' => array( Kennung => Betrag ) )
  */
@@ -20,17 +21,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 // Pakete
 // ---------------------------------------------------------------------------
 function mxgp_standard() {
-	return array(
-		'klein' => array( 'name' => 'Gesprächspaket klein', 'preis' => '9,90 €', 'usd' => 4.0, 'ds' => '' ),
-		'gross' => array( 'name' => 'Gesprächspaket groß', 'preis' => '19,90 €', 'usd' => 9.0, 'ds' => '' ),
-	);
+	return array( 'paket' => array( 'name' => 'Gesprächspaket', 'preis' => '19,90 €', 'usd' => 9.0, 'ds' => '' ) );
 }
 function mxgp_pakete() {
 	$o = get_option( 'mxgp_pakete', array() ); $o = is_array( $o ) ? $o : array(); $r = array();
 	foreach ( mxgp_standard() as $k => $s ) {
-		$x = isset( $o[ $k ] ) && is_array( $o[ $k ] ) ? $o[ $k ] : array();
+		$x = isset( $o[ $k ] ) && is_array( $o[ $k ] ) ? $o[ $k ] : ( isset( $o['gross'] ) && is_array( $o['gross'] ) ? $o['gross'] : array() ); // 'gross' = Eintrag aus 1.536.0
 		$r[ $k ] = array(
-			'name'  => '' !== trim( (string) ( $x['name'] ?? '' ) ) ? (string) $x['name'] : $s['name'],
+			'name'  => $s['name'],
 			'preis' => '' !== trim( (string) ( $x['preis'] ?? '' ) ) ? (string) $x['preis'] : $s['preis'],
 			'usd'   => isset( $x['usd'] ) && (float) $x['usd'] > 0 ? (float) $x['usd'] : $s['usd'],
 			'ds'    => preg_replace( '/\D/', '', (string) ( $x['ds'] ?? '' ) ),
@@ -38,6 +36,7 @@ function mxgp_pakete() {
 	}
 	return $r;
 }
+function mxgp_paket() { return mxgp_pakete()['paket']; }
 // Paket zu einer Digistore-Produkt-Nr. (null = kein Gesprächspaket)
 function mxgp_paket_zu( $ds ) {
 	$ds = preg_replace( '/\D/', '', (string) $ds ); if ( '' === $ds ) { return null; }
@@ -150,75 +149,79 @@ function mxgp_knopf_html( $rest_prozent = 0 ) {
 		. '#mxgp-karte .mxgp-k{font-family:inherit;font-size:14px;font-weight:400;box-sizing:border-box;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:0 0 16px;border-radius:20px;background:#fffdf6;border:2px solid #c9a44a;color:#2a2110;text-align:left}#mxgp-karte .mxgp-k *{box-sizing:border-box}'
 		. '#mxgp-karte .mxgp-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:18px 18px 0 0;background:#c9a44a;color:#1d1503}#mxgp-karte .mxgp-kopf b{font-size:17px;line-height:1.2}'
 		. '#mxgp-karte .mxgp-kopf button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.5);color:#1d1503;font-size:20px;font-weight:800;cursor:pointer}'
-		. '#mxgp-karte .mxgp-k p{margin:12px 16px 0;font-size:14px;line-height:1.45}#mxgp-karte .mxgp-k p b{font-size:inherit}#mxgp-karte .mxgp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 16px 0}'
-		. '#mxgp-karte .mxgp-p{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;padding:12px 8px;border-radius:16px;background:#fff5d6;border:1.5px solid #c9a44a;text-align:center}'
+		. '#mxgp-karte .mxgp-k p{margin:12px 16px 0;font-size:14px;line-height:1.45}#mxgp-karte .mxgp-k p b{font-size:inherit}#mxgp-karte .mxgp-g{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 16px 0}'
+		. '#mxgp-karte .mxgp-p{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 12px;border-radius:16px;background:#fff5d6;border:1.5px solid #c9a44a;text-align:center}'
 		. '#mxgp-karte .mxgp-p b{font-size:14px;line-height:1.2}#mxgp-karte .mxgp-p i{font-style:normal;font-size:22px;font-weight:800;line-height:1.1}#mxgp-karte .mxgp-p small{display:block;font-size:12.5px;line-height:1.3}'
-		. '#mxgp-karte .mxgp-p a,#mxgp-karte .mxgp-p span.aus{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:auto;padding:6px 8px;border-radius:999px;background:#2a2110;color:#fff!important;font-weight:800;font-size:14px;text-decoration:none!important}'
+		. '#mxgp-karte .mxgp-p a,#mxgp-karte .mxgp-p span.aus{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:8px;padding:6px 8px;border-radius:999px;background:#2a2110;color:#fff!important;font-weight:800;font-size:14px;text-decoration:none!important}'
 		. '#mxgp-karte .mxgp-p span.aus{background:#d9d2bd;color:#5a5340!important;font-weight:700;font-size:12px}</style>';
 	$h .= '<div id="mxgp-karte" hidden onclick="if(event.target===this){this.hidden=true;}"><div class="mxgp-k" role="dialog" aria-label="Gesprächszeit nachbuchen"><div class="mxgp-kopf"><b>💬 Gesprächszeit nachbuchen</b><button type="button" aria-label="Schließen" onclick="document.getElementById(\'mxgp-karte\').hidden=true;">×</button></div>';
 	$rest = mxgp_rest( $uid );
-	$h .= '<p>Gesprächszeit ist die Zeit, die du im Mentor Portal mit Alma, Luna, im Deep Dive und in der Traumdeutung sprechen kannst. Ein Gesprächspaket kommt zu deiner Monats-Gesprächszeit dazu, gilt für alle Bereiche und verfällt nicht am Monatsende.'
+	$h .= '<p>Gesprächszeit ist die Zeit, die du im Mentor Portal mit Alma, Luna, im Deep Dive und in der Traumdeutung sprechen kannst. Das Gesprächspaket kommt zu deiner Monats-Gesprächszeit dazu, gilt für alle Bereiche und verfällt nicht am Monatsende.'
 		. ( $rest > 0 ? ' <b>Du hast noch ' . (int) mxgp_prozent( $rest, $uid ) . ' % Zusatz-Gesprächszeit.</b>' : '' ) . '</p><div class="mxgp-g">';
 	foreach ( mxgp_pakete() as $p ) {
-		$h .= '<div class="mxgp-p"><b>' . esc_html( $p['name'] ) . '</b><i>+ ' . (int) mxgp_prozent( $p['usd'], $uid ) . ' %</i><small>Gesprächszeit dazu<br>' . esc_html( $p['preis'] ) . ', einmalig</small>'
+		$h .= '<div class="mxgp-p"><b>' . esc_html( $p['name'] ) . '</b><i>+ ' . (int) mxgp_prozent( $p['usd'], $uid ) . ' %</i><small>Gesprächszeit dazu · ' . esc_html( $p['preis'] ) . ', einmalig</small>'
 			. ( '' !== $p['ds'] ? '<a href="' . esc_url( mxgp_kauf_url( $p['ds'], $uid ) ) . '" target="_blank" rel="noopener">Jetzt buchen</a>' : '<span class="aus">Noch nicht buchbar</span>' ) . '</div>';
 	}
 	$h .= '</div><p style="font-size:12.5px;opacity:.85">Der Kauf läuft über Digistore24. Danach ist die Gesprächszeit nach wenigen Minuten von selbst hier eingetragen.'
-		. ( $adm && ! mxgp_kaufbar() ? ' <b>Nur für dich sichtbar:</b> Trage unter Zahlen, KI-Kosten, „Gesprächspakete zum Nachbuchen“ die Digistore-Produkt-Nummern ein, dann sehen auch Käufer diesen Knopf.' : '' ) . '</p></div></div>';
+		. ( $adm && ! mxgp_kaufbar() ? ' <b>Nur für dich sichtbar:</b> Trage unter Admin, Zahlen, Reiter „Gesprächszeit“ die Digistore-Produkt-Nummer ein, dann sehen auch Käufer diesen Knopf.' : '' ) . '</p></div></div>';
 	return $h;
 }
 
 // ---------------------------------------------------------------------------
-// Verwaltung (nur Leitung): Pakete einstellen, von Hand gutschreiben, Buchungen ansehen
+// Verwaltung (nur Leitung): eigener Reiter „Gesprächszeit“ unter Admin, Zahlen. Drei Felder, ein Knopf.
 // ---------------------------------------------------------------------------
 add_action( 'admin_post_mxgp_save', function () {
 	check_admin_referer( 'mxgp', 'n' ); if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Nur für die Administratorin.' ); }
 	$ziel = remove_query_arg( 'mxgp_ok', wp_get_referer() ?: home_url( '/community/' ) ); $do = sanitize_key( $_POST['mxgp_do'] ?? 'save' ); $ok = 'save';
+	$zahl = function ( $k ) { return round( (float) str_replace( ',', '.', (string) wp_unslash( $_POST[ $k ] ?? '' ) ), 2 ); };
 	if ( 'hand' === $do ) {
-		$mail = sanitize_email( wp_unslash( $_POST['mail'] ?? '' ) ); $usd = round( (float) str_replace( ',', '.', (string) ( $_POST['usd'] ?? '' ) ), 2 );
+		$mail = sanitize_email( wp_unslash( $_POST['mail'] ?? '' ) ); $usd = $zahl( 'hand_usd' );
 		$u = '' !== $mail ? get_user_by( 'email', $mail ) : null;
 		$ok = ( $u && $usd > 0 && $usd <= 200 && mxgp_gutschrift( (int) $u->ID, $usd, 'hand:' . time(), 'hand' ) ) ? 'hand' : 'handfehler';
 	} else {
-		$neu = array(); $post = isset( $_POST['p'] ) && is_array( $_POST['p'] ) ? wp_unslash( $_POST['p'] ) : array();
-		foreach ( mxgp_standard() as $k => $s ) {
-			$x = isset( $post[ $k ] ) && is_array( $post[ $k ] ) ? $post[ $k ] : array();
-			$usd = round( (float) str_replace( ',', '.', (string) ( $x['usd'] ?? '' ) ), 2 ); if ( $usd <= 0 || $usd > 200 ) { $usd = $s['usd']; }
-			$neu[ $k ] = array( 'name' => mb_substr( sanitize_text_field( (string) ( $x['name'] ?? '' ) ), 0, 60 ), 'preis' => mb_substr( sanitize_text_field( (string) ( $x['preis'] ?? '' ) ), 0, 30 ), 'usd' => $usd, 'ds' => preg_replace( '/\D/', '', (string) ( $x['ds'] ?? '' ) ) );
-		}
-		update_option( 'mxgp_pakete', $neu, false );
+		// Monats-Gesprächszeit (liegt in der Einstellung des Portals, Schalter dort bleiben unverändert)
+		$mon = $zahl( 'monat' );
+		if ( $mon >= 1 && $mon <= 500 && function_exists( 'mxp_bud_einst' ) ) { $e = mxp_bud_einst(); $e['usd'] = $mon; update_option( 'mxp_bud', $e, false ); update_option( 'mxp_bud_v10', 1, false ); }
+		$st = mxgp_standard()['paket']; $usd = $zahl( 'usd' ); if ( $usd <= 0 || $usd > 200 ) { $usd = $st['usd']; }
+		update_option( 'mxgp_pakete', array( 'paket' => array( 'preis' => mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['preis'] ?? '' ) ) ), 0, 30 ), 'usd' => $usd, 'ds' => preg_replace( '/\D/', '', (string) ( $_POST['ds'] ?? '' ) ) ) ), false );
 	}
 	wp_safe_redirect( add_query_arg( 'mxgp_ok', $ok, $ziel ) ); exit;
 } );
 function mxgp_admin_html() {
 	$ok = sanitize_key( $_GET['mxgp_ok'] ?? '' ); $ziel = remove_query_arg( 'mxgp_ok', ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '' ) );
-	$in = 'padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px'; $basis = function_exists( 'mxp_bud_einst' ) ? (float) mxp_bud_einst()['usd'] : 0;
-	$h = '<div class="mxk-card" id="mxgp-adm"><h3>💬 Gesprächspakete zum Nachbuchen</h3><p class="mxk-small">Wer die Gesprächszeit des Monats aufgebraucht hat, kann ein Paket dazubuchen. Das Guthaben wird erst danach angebraucht und verfällt nicht am Monatsende. Lege bei Digistore24 je Paket ein eigenes Produkt mit Einmalzahlung an und trage hier seine Produkt-Nummer ein. Ohne Nummer ist das Paket nicht buchbar.</p>';
+	$in = 'width:120px;padding:8px 10px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px'; $p = mxgp_paket(); $mon = function_exists( 'mxp_bud_einst' ) ? (float) mxp_bud_einst()['usd'] : 10.0;
+	$zeile = function ( $titel, $hilfe, $feld ) { return '<label style="display:block;margin:12px 0"><b style="display:block">' . $titel . '</b><small style="display:block;margin:2px 0 6px;opacity:.8">' . $hilfe . '</small>' . $feld . '</label>'; };
+	$h = '<div class="mxk-card" id="mxgp-adm" style="border:2px solid #c9a44a;border-top-width:8px"><h3 style="margin-top:0">💬 Gesprächszeit</h3>'
+		. '<p class="mxk-small" style="margin:0 0 6px">Jede Person im Mentor Portal hat pro Monat einen Topf Gesprächszeit und nutzt ihn, wo sie will (Alma, Luna, Deep Dive, Traumdeutung, AI-Mind). Ist er leer, geht es am 1. des nächsten Monats weiter, oder sie bucht das Gesprächspaket dazu. Nutzer sehen nur Prozent, keine Dollar.</p>';
 	$msg = array( 'save' => '✅ Gespeichert.', 'hand' => '✅ Gutgeschrieben.', 'handfehler' => '⚠️ Nicht gutgeschrieben: Bitte die E-Mail-Adresse eines Kontos und einen Betrag zwischen 0,01 und 200 eintragen.' );
 	if ( isset( $msg[ $ok ] ) ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:' . ( 'handfehler' === $ok ? '#fff3e0;color:#8a5a00' : '#e3f7e9;color:#1c7a3d' ) . ';font-weight:700">' . esc_html( $msg[ $ok ] ) . '</p>'; }
 	$kopf = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxgp_save">' . wp_nonce_field( 'mxgp', 'n', false, false ) . '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $ziel ) . '">';
-	$h .= $kopf;
-	foreach ( mxgp_pakete() as $k => $p ) {
-		$h .= '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:10px 0;padding:10px;border-radius:12px;background:#fff8e6"><b>' . esc_html( mxgp_standard()[ $k ]['name'] ) . '</b>'
-			. '<label>Name <input type="text" name="p[' . esc_attr( $k ) . '][name]" value="' . esc_attr( $p['name'] ) . '" style="width:220px;' . $in . '"></label>'
-			. '<label>Preis (Text für die Karte) <input type="text" name="p[' . esc_attr( $k ) . '][preis]" value="' . esc_attr( $p['preis'] ) . '" style="width:110px;' . $in . '"></label>'
-			. '<label>Gesprächszeit (US-Dollar) <input type="text" inputmode="decimal" name="p[' . esc_attr( $k ) . '][usd]" value="' . esc_attr( number_format( $p['usd'], 2, ',', '' ) ) . '" style="width:92px;' . $in . '">' . ( $basis > 0 ? ' <small>= ' . (int) round( $p['usd'] / $basis * 100 ) . ' % einer Monats-Gesprächszeit</small>' : '' ) . '</label>'
-			. '<label>Digistore-Produkt-Nr. <input type="text" inputmode="numeric" name="p[' . esc_attr( $k ) . '][ds]" value="' . esc_attr( $p['ds'] ) . '" style="width:110px;' . $in . '"></label></div>';
-	}
-	$h .= '<p style="margin:10px 0 0"><button type="submit" name="mxgp_do" value="save" class="mxk-btn">Speichern</button></p></form>';
+	$h .= $kopf
+		. $zeile( '1. Gesprächszeit pro Monat (US-Dollar)', 'So viel darf eine Person im Monat an KI-Kosten verbrauchen. Im Mentor-Portal-Preis enthalten.', '<input type="text" inputmode="decimal" name="monat" value="' . esc_attr( number_format( $mon, 2, ',', '' ) ) . '" style="' . $in . '">' )
+		. $zeile( '2. Gesprächspaket: Digistore-Produkt-Nr.', 'Die Nummer deines Add-on-Produkts bei Digistore24. ' . ( '' === $p['ds'] ? '<b style="color:#8a5a00">Noch leer: Solange hier nichts steht, kann niemand nachbuchen.</b>' : 'Eingetragen, das Paket ist buchbar.' ), '<input type="text" inputmode="numeric" name="ds" value="' . esc_attr( $p['ds'] ) . '" style="' . $in . '">' )
+		. $zeile( '3. Gesprächspaket: Preis und Inhalt', 'Der Preis ist nur der Text auf der Karte (den echten Preis stellst du bei Digistore24 ein). Daneben, wie viel Gesprächszeit das Paket bringt: ' . esc_html( number_format( $p['usd'], 2, ',', '' ) ) . ' $ sind ' . ( $mon > 0 ? (int) round( $p['usd'] / $mon * 100 ) : 0 ) . ' % eines Monats.',
+			'<input type="text" name="preis" value="' . esc_attr( $p['preis'] ) . '" style="' . $in . '"> <input type="text" inputmode="decimal" name="usd" value="' . esc_attr( number_format( $p['usd'], 2, ',', '' ) ) . '" style="' . $in . '"> $' )
+		. '<p style="margin:14px 0 0"><button type="submit" name="mxgp_do" value="save" class="mxk-btn">Speichern</button></p></form>';
 	$of = get_option( 'mxgp_offen', array() );
-	if ( is_array( $of ) && $of ) { $h .= '<p class="mxk-small" style="margin:10px 0;padding:10px;border-radius:10px;background:#fff3e0;color:#8a5a00"><b>Achtung:</b> Zu diesen Käufen wurde kein Konto gefunden, bitte von Hand gutschreiben: ' . esc_html( implode( ' | ', array_slice( $of, 0, 5 ) ) ) . '</p>'; }
-	$h .= $kopf . '<div style="margin:12px 0 0;padding:10px;border-radius:12px;background:#f3f0ff"><b>Von Hand gutschreiben</b><p class="mxk-small" style="margin:4px 0 8px">Für Tests oder als Kulanz. Die Person muss ein Konto haben.</p>'
-		. '<label style="display:block;margin:6px 0">E-Mail des Kontos <input type="email" name="mail" style="width:240px;' . $in . '"></label>'
-		. '<label style="display:block;margin:6px 0">Gesprächszeit (US-Dollar) <input type="text" inputmode="decimal" name="usd" style="width:92px;' . $in . '"></label>'
-		. '<p style="margin:8px 0 0"><button type="submit" name="mxgp_do" value="hand" class="mxk-btn">Gutschreiben</button></p></div></form>';
+	if ( is_array( $of ) && $of ) { $h .= '<p class="mxk-small" style="margin:10px 0;padding:10px;border-radius:10px;background:#fff3e0;color:#8a5a00"><b>Achtung:</b> Zu diesen Käufen wurde kein Konto gefunden, bitte unten von Hand gutschreiben: ' . esc_html( implode( ' | ', array_slice( $of, 0, 5 ) ) ) . '</p>'; }
+	$h .= '</div>';
+	// Wer hat wie viel verbraucht, wer hat nachgebucht
+	$liste = function_exists( 'mxp_bud_verbrauch_html' ) ? mxp_bud_verbrauch_html() : '';
 	$l = get_option( 'mxgp_log', array() ); $l = is_array( $l ) ? $l : array();
 	if ( $l ) {
-		$qn = array( 'digistore' => 'Kauf', 'hand' => 'von Hand', 'storno' => 'Erstattung' ); $h .= '<div class="mxp-tab"><b>Letzte Buchungen</b>';
+		$qn = array( 'digistore' => 'Kauf', 'hand' => 'von Hand', 'storno' => 'Erstattung' ); $liste .= '<div class="mxp-tab"><b>Nachgebucht</b>';
 		foreach ( array_slice( $l, 0, 15 ) as $z ) {
 			$u = get_userdata( (int) $z[1] ); $rest = mxgp_rest( (int) $z[1] );
-			$h .= '<div class="mxp-z" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) minmax(0,.6fr)"><span>' . esc_html( $u ? $u->display_name : 'Konto ' . (int) $z[1] ) . '<br><small style="opacity:.7">' . esc_html( wp_date( 'j.n.Y H:i', (int) $z[0] ) . ' · ' . ( $qn[ $z[4] ] ?? $z[4] ) ) . '</small></span><span>' . esc_html( ( $z[2] < 0 ? '− ' : '+ ' ) . number_format( abs( (float) $z[2] ), 2, ',', '.' ) . ' $' ) . '</span><span>Rest ' . esc_html( number_format( $rest, 2, ',', '.' ) ) . ' $</span></div>';
+			$liste .= '<div class="mxp-z" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) minmax(0,.6fr)"><span>' . esc_html( $u ? $u->display_name : 'Konto ' . (int) $z[1] ) . '<br><small style="opacity:.7">' . esc_html( wp_date( 'j.n.Y H:i', (int) $z[0] ) . ' · ' . ( $qn[ $z[4] ] ?? $z[4] ) ) . '</small></span><span>' . esc_html( ( $z[2] < 0 ? '− ' : '+ ' ) . number_format( abs( (float) $z[2] ), 2, ',', '.' ) . ' $' ) . '</span><span>Rest ' . esc_html( number_format( $rest, 2, ',', '.' ) ) . ' $</span></div>';
 		}
-		$h .= '</div>';
+		$liste .= '</div>';
 	}
-	return $h . '</div>';
+	if ( '' !== $liste ) { $h .= '<div class="mxk-card" style="border:2px solid #3f6fb5;border-top-width:8px"><h3 style="margin-top:0">📊 Verbrauch</h3>' . $liste . '</div>'; }
+	// Selten gebraucht: zugeklappt
+	$h .= '<details class="mxap-ul"' . ( in_array( $ok, array( 'hand', 'handfehler' ), true ) ? ' open' : '' ) . '><summary>Von Hand gutschreiben (Test oder Kulanz)</summary><div class="mxk-card">' . $kopf
+		. '<label style="display:block;margin:6px 0">E-Mail des Kontos <input type="email" name="mail" style="width:240px;padding:8px 10px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px"></label>'
+		. '<label style="display:block;margin:6px 0">Gesprächszeit (US-Dollar) <input type="text" inputmode="decimal" name="hand_usd" style="' . $in . '"></label>'
+		. '<p style="margin:8px 0 0"><button type="submit" name="mxgp_do" value="hand" class="mxk-btn">Gutschreiben</button></p></form></div></details>';
+	if ( function_exists( 'mxp_bud_admin_html' ) ) { $h .= '<details class="mxap-ul"' . ( isset( $_GET['mxp_ok'] ) ? ' open' : '' ) . '><summary>Technik: Zuordnung der Käufe (nur bei Bedarf)</summary>' . mxp_bud_admin_html() . '</details>'; }
+	return $h;
 }

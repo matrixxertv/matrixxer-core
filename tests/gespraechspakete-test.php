@@ -41,16 +41,18 @@ p( '' !== mxp_bud_pruefen( 'wandel' ), 'nach 10,50 von 10 nicht gesperrt' );
 p( false === strpos( mxp_bud_pruefen( 'wandel' ), 'nachbuchen' ), 'Hinweis aufs Nachbuchen, obwohl kein Paket buchbar ist' );
 
 // 3. Gutschrift: einmal je Bestellung, danach geht es weiter, der Überhang kommt vom Guthaben
-$GLOBALS['MXT_OPT']['mxgp_pakete'] = array( 'klein' => array( 'ds' => '700001' ), 'gross' => array( 'ds' => '700002', 'usd' => 9 ) );
+$GLOBALS['MXT_OPT']['mxgp_pakete'] = array( 'paket' => array( 'ds' => '700002', 'usd' => 9 ) );
 p( false !== strpos( mxp_bud_pruefen( 'wandel' ), 'nachbuchen' ), 'kein Hinweis aufs Nachbuchen bei buchbarem Paket' );
-$r = mxgp_ipn( 'on_payment', '700001', '', 'A1', mxgp_token( 1 ) );
-p( is_array( $r ) && 1 === ( $r['user_id'] ?? 0 ) && nah( mxgp_rest( 1 ), 4.0 ), 'Kauf klein nicht gutgeschrieben' );
-$r = mxgp_ipn( 'payment', '700001', '', 'A1', mxgp_token( 1 ) );
-p( nah( mxgp_rest( 1 ), 4.0 ), 'dieselbe Bestellung wurde doppelt gutgeschrieben' );
+p( 1 === count( mxgp_pakete() ) && '19,90 €' === mxgp_paket()['preis'], 'es gibt nicht genau ein Paket für 19,90 €' );
+p( null === mxgp_ipn( 'payment', '700001', '', 'A0', mxgp_token( 1 ) ), 'unbekanntes Produkt als Paket behandelt' );
+$r = mxgp_ipn( 'on_payment', '700002', '', 'A1', mxgp_token( 1 ) );
+p( is_array( $r ) && 1 === ( $r['user_id'] ?? 0 ) && nah( mxgp_rest( 1 ), 9.0 ), 'Kauf nicht gutgeschrieben' );
+$r = mxgp_ipn( 'payment', '700002', '', 'A1', mxgp_token( 1 ) );
+p( nah( mxgp_rest( 1 ), 9.0 ), 'dieselbe Bestellung wurde doppelt gutgeschrieben' );
 p( '' === mxp_bud_pruefen( 'wandel' ), 'mit Guthaben noch gesperrt' );
 mxp_bud_zaehlen( 'wandel', $tok( 1.0 ) );
-p( nah( mxgp_rest( 1 ), 3.0 ), 'Überhang nicht vom Guthaben abgezogen: ' . mxgp_rest( 1 ) );
-mxp_bud_zaehlen( 'wandel', $tok( 5.0 ) );
+p( nah( mxgp_rest( 1 ), 8.0 ), 'Überhang nicht vom Guthaben abgezogen: ' . mxgp_rest( 1 ) );
+mxp_bud_zaehlen( 'wandel', $tok( 9.0 ) );
 p( nah( mxgp_rest( 1 ), 0.0 ) && '' !== mxp_bud_pruefen( 'wandel' ), 'Guthaben leer, aber nicht gesperrt' );
 
 // 4. Der Überhang zählt nur ab der Grenze: 9 verbraucht, Antwort für 2 -> nur 1 vom Guthaben
@@ -66,7 +68,7 @@ p( nah( mxgp_rest( 1 ), 8.0 ), 'Guthaben angebraucht, obwohl das Monatsbudget re
 
 // 6. Kauf-Kennung, E-Mail als Ersatz, unbekanntes Konto, fremdes Produkt, Erstattung
 p( 1 === mxgp_uid_aus( mxgp_token( 1 ) ) && 0 === mxgp_uid_aus( '1-000000000000' ) && 0 === mxgp_uid_aus( 'x' ), 'Kauf-Kennung nicht sicher' );
-p( false === strpos( mxgp_kauf_url( '700001', 1 ), '@' ) && false !== strpos( mxgp_kauf_url( '700001', 1 ), 'custom=1-' ), 'Kauf-Adresse falsch oder mit E-Mail' );
+p( false === strpos( mxgp_kauf_url( '700002', 1 ), '@' ) && false !== strpos( mxgp_kauf_url( '700002', 1 ), 'custom=1-' ), 'Kauf-Adresse falsch oder mit E-Mail' );
 p( null === mxgp_ipn( 'payment', '575635', 'kundin@example.org', 'B1', '' ), 'Mentor-Portal-Produkt wurde als Gesprächspaket behandelt' );
 $r = mxgp_ipn( 'payment', '700002', 'kundin@example.org', 'B2', '' );
 p( nah( mxgp_rest( 1 ), 17.0 ), 'Kauf groß über die E-Mail nicht gutgeschrieben' );
@@ -79,11 +81,17 @@ p( nah( mxgp_rest( 1 ), 8.0 ), 'Erstattung doppelt abgezogen oder nach Erstattun
 p( null === mxgp_ipn( 'refund', '575635', '', 'Z9', '' ), 'fremde Erstattung nicht an die normale Verarbeitung gegeben' );
 
 // 7. Anzeige: Prozent statt Dollar, Knopf nur für Paket-Personen
-p( 40 === mxgp_prozent( 4.0, 1 ) && 90 === mxgp_prozent( 9.0, 1 ), 'Prozent-Anzeige falsch' );
+p( 90 === mxgp_prozent( 9.0, 1 ), 'Prozent-Anzeige falsch' );
 p( '' === mxgp_knopf_html( 80 ), 'Knopf erscheint, obwohl noch viel Gesprächszeit da ist' );
 $kn = mxgp_knopf_html( 20 );
-p( false !== strpos( $kn, 'Gesprächszeit nachbuchen' ) && false !== strpos( $kn, '+ 40 %' ) && false !== strpos( $kn, '+ 90 %' ) && false !== strpos( $kn, '9,90 €' ) && false === strpos( $kn, '$' ), 'Karte mit den Paketen stimmt nicht' );
+p( false !== strpos( $kn, 'Gesprächszeit nachbuchen' ) && 1 === substr_count( $kn, 'class="mxgp-p"' ) && false !== strpos( $kn, '+ 90 %' ) && false !== strpos( $kn, '19,90 €' ) && false === strpos( $kn, '$' ), 'Karte mit dem einen Paket stimmt nicht' );
 p( false !== strpos( mxp_bud_balken(), 'Zusatz-Gesprächszeit' ), 'Zusatz-Guthaben fehlt in der Leiste' );
+
+// 7b. Verwaltung: eigener Reiter, drei Felder, die alten Felder je Bereich sind weg und ihre Werte bleiben
+$ad = file_get_contents( dirname( __DIR__ ) . '/modules/52-admin-app.php' ); $po = file_get_contents( dirname( __DIR__ ) . '/modules/78-portal.php' ); $kt = file_get_contents( dirname( __DIR__ ) . '/modules/77-klartraum.php' );
+p( false !== strpos( $ad, "'zeit' => 'Gesprächszeit'" ) && false !== strpos( $ad, "array( 'stat', 'kosten', 'zeit' )" ) && false !== strpos( $ad, "'zeit' === \$b" ), 'Reiter Gesprächszeit fehlt im Admin' );
+p( false === strpos( $po, 'name="cap[' ) && false !== strpos( $po, '$capalt[ $k ]' ) && false === strpos( $po, 'name="usd"' ), 'alte Budget-Felder je Bereich sind noch da oder ihre Werte gehen verloren' );
+p( false !== strpos( $kt, 'function mxkt_system_teile' ) && false !== strpos( $kt, 'mxw_claude( array( $lt3,' ), 'Luna sendet nicht in drei Blöcken' );
 
 // 8. Verdrahtung und Almas drei Blöcke
 $ds = file_get_contents( $d . 'modules/03-digistore-woocommerce.php' ); $wi = file_get_contents( $d . 'modules/68-wissen.php' ); $tf = file_get_contents( $d . 'modules/71-transformation.php' ); $tw = file_get_contents( $d . 'modules/72-transformation-weg.php' );
