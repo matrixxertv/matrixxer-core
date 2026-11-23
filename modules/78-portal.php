@@ -313,8 +313,17 @@ function mxp_bud_tags() { return array( 'wissen', 'wandel', 'klartraum', 'stress
 function mxp_bud_einst() {
 	$e = get_option( 'mxp_bud', null );
 	// Noch nie gespeichert: das Budget ist von Anfang an eingeschaltet (Schutz vor unbegrenzten KI-Kosten, sobald Käufer das Mentor Portal nutzen)
-	if ( ! is_array( $e ) ) { return array( 'aktiv' => 1, 'usd' => 20.0, 'test' => 0 ); }
-	return array( 'aktiv' => ! empty( $e['aktiv'] ) ? 1 : 0, 'usd' => isset( $e['usd'] ) && (float) $e['usd'] > 0 ? (float) $e['usd'] : 20.0, 'test' => ! empty( $e['test'] ) ? 1 : 0 ); }
+	if ( ! is_array( $e ) ) { return array( 'aktiv' => 1, 'usd' => 10.0, 'test' => 0 ); }
+	return array( 'aktiv' => ! empty( $e['aktiv'] ) ? 1 : 0, 'usd' => isset( $e['usd'] ) && (float) $e['usd'] > 0 ? (float) $e['usd'] : 10.0, 'test' => ! empty( $e['test'] ) ? 1 : 0 ); }
+// Seit 1.536.0: ein Preis für das ganze Mentor Portal mit 10 US-Dollar Gesprächszeit im Monat (vorher 20), mehr gibt es über Gesprächspakete (Modul Gesprächspakete).
+// Einmalig: Steht die gespeicherte Einstellung noch auf dem alten Standard 20, wird sie auf 10 gesenkt. Ein danach selbst eingetragener Wert bleibt unberührt.
+function mxp_bud_auf_zehn() {
+	if ( get_option( 'mxp_bud_v10' ) ) { return; }
+	$e = get_option( 'mxp_bud', null );
+	if ( is_array( $e ) && abs( (float) ( $e['usd'] ?? 0 ) - 20.0 ) < 0.005 ) { $e['usd'] = 10.0; update_option( 'mxp_bud', $e, false ); }
+	update_option( 'mxp_bud_v10', 1, false );
+}
+add_action( 'wp_loaded', 'mxp_bud_auf_zehn', 34 );
 // Budget je Bereich bei Einzelkauf (US-Dollar pro Monat); gespeichert oder Standard
 function mxp_bud_caps() {
 	$o = get_option( 'mxp_bud_b', array() ); $o = is_array( $o ) ? $o : array(); $r = array();
@@ -341,15 +350,19 @@ function mxp_bud_verbrauch( $uid ) {
 function mxp_bud_zaehlen( $tag, $d ) {
 	$uid = get_current_user_id(); if ( $uid < 1 || ! in_array( $tag, mxp_bud_tags(), true ) ) { return; }
 	$m = wp_date( 'Y-m' ); $b = get_user_meta( $uid, 'mxp_bud', true ); $b = ( is_array( $b ) && ( $b['m'] ?? '' ) === $m ) ? $b : array( 'm' => $m, 'usd' => 0, 't' => array() );
-	$v = mxp_betrag( $d ); $b['usd'] = (float) $b['usd'] + $v; $b['t'][ $tag ] = (float) ( $b['t'][ $tag ] ?? 0 ) + $v;
+	$v = mxp_betrag( $d ); $alt = (float) $b['usd']; $b['usd'] = $alt + $v; $b['t'][ $tag ] = (float) ( $b['t'][ $tag ] ?? 0 ) + $v;
 	update_user_meta( $uid, 'mxp_bud', $b );
+	// Was über die Monats-Gesprächszeit hinausgeht, kommt vom nachgebuchten Zusatz-Guthaben (Gesprächspakete)
+	if ( function_exists( 'mxgp_abziehen' ) && mxp_bud_gilt( $uid ) ) { $ueber = $b['usd'] - max( $alt, mxp_bud_limit( $uid ) ); if ( $ueber > 0 ) { mxgp_abziehen( $uid, $ueber ); } }
 }
 // Leer = die KI darf antworten. Sonst der Text fuer die Person.
 function mxp_bud_pruefen( $tag ) {
 	if ( ! in_array( $tag, mxp_bud_tags(), true ) || ! mxp_bud_gilt() ) { return ''; }
 	$e = mxp_bud_einst(); if ( mxp_bud_verbrauch( get_current_user_id() ) < mxp_bud_limit( get_current_user_id() ) ) { return ''; }
+	if ( function_exists( 'mxgp_rest' ) && mxgp_rest( get_current_user_id() ) > 0 ) { return ''; } // nachgebuchte Gesprächszeit ist noch da
 	$next = date_i18n( 'j. F', strtotime( 'first day of next month', current_time( 'timestamp' ) ) );
-	return 'Deine Gesprächszeit für diesen Monat ist aufgebraucht. Am ' . $next . ' geht es weiter. Alles bisher Festgehaltene ist gespeichert.';
+	$mehr = function_exists( 'mxgp_darf_sehen' ) && mxgp_darf_sehen() && mxgp_kaufbar() ? ' Wenn du vorher weitermachen möchtest, tippe oben bei der Gesprächszeit auf „Gesprächszeit nachbuchen“.' : '';
+	return 'Deine Gesprächszeit für diesen Monat ist aufgebraucht. Am ' . $next . ' geht es weiter.' . $mehr . ' Alles bisher Festgehaltene ist gespeichert.';
 }
 function mxp_bud_balken() {
 	if ( ! is_user_logged_in() ) { return ''; }
@@ -358,10 +371,13 @@ function mxp_bud_balken() {
 	$gilt = mxp_bud_gilt( $uid ); $used = mxp_bud_verbrauch( $uid ); $lim = mxp_bud_limit( $uid ); $pct = $lim > 0 ? min( 100, max( 0, round( $used / $lim * 100 ) ) ) : 0; $rest = 100 - $pct;
 	$farbe = $rest <= 10 ? '#d64545' : ( $rest <= 30 ? '#e0a02b' : '#4caf7d' );
 	$next = date_i18n( 'j. F', strtotime( 'first day of next month', current_time( 'timestamp' ) ) );
-	$h = '<style>.mxp-bud{display:block;width:fit-content;max-width:100%;margin:0 0 8px auto;padding:3px 10px 5px;border-radius:10px;background:#f3f0ff;border:1px solid #d9d0ff;color:#241a4d;font-size:11.5px;line-height:1.3}.mxp-bud b{font-size:11.5px;font-weight:700}.mxp-bud small{display:none}.mxp-bud .ba{height:4px;border-radius:99px;background:#e1dbf7;margin-top:3px;overflow:hidden}.mxp-bud .ba i{display:block;height:100%;border-radius:99px}</style>';
+	$h = '<style>.mxp-bud{display:block;width:fit-content;max-width:100%;margin:0 0 8px auto;padding:3px 10px 5px;border-radius:10px;background:#f3f0ff;border:1px solid #d9d0ff;color:#241a4d;font-size:11.5px;line-height:1.3}.mxp-bud b{font-size:11.5px;font-weight:700}.mxp-bud small{display:none}.mxp-bud .mxp-bud-z{display:block;margin-top:3px;color:#5a4208}.mxp-bud .ba{height:4px;border-radius:99px;background:#e1dbf7;margin-top:3px;overflow:hidden}.mxp-bud .ba i{display:block;height:100%;border-radius:99px}</style>';
 	$h .= '<div class="mxp-bud" title="Gesprächszeit diesen Monat, gilt für alle Mentor-Portal-Bereiche. Am ' . esc_attr( $next ) . ' startet dein neuer Monat."><b>💬 Gesprächszeit: noch ' . (int) $rest . ' %</b><div class="ba"><i style="width:' . (int) $rest . '%;background:' . $farbe . '"></i></div>';
 	if ( $gilt && $rest <= 10 ) { $h .= '<small>Deine Gesprächszeit ist fast aufgebraucht. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
 	elseif ( $gilt ) { $h .= '<small>Gilt gemeinsam für alle Mentor-Portal-Bereiche. Am ' . esc_html( $next ) . ' startet dein neuer Monat.</small>'; }
+	$zus = function_exists( 'mxgp_rest' ) ? mxgp_rest( $uid ) : 0.0;
+	if ( $zus > 0 ) { $h .= '<b class="mxp-bud-z">＋ ' . (int) mxgp_prozent( $zus, $uid ) . ' % Zusatz-Gesprächszeit</b>'; }
+	if ( function_exists( 'mxgp_knopf_html' ) ) { $h .= mxgp_knopf_html( $rest ); }
 	if ( $adm ) { $h .= '<small>' . ( $e['aktiv'] && $e['test'] ? 'Test für dich aktiv' : ( $e['aktiv'] ? 'Als Administratorin hast du kein Limit' : 'Vorschau, das Budget ist noch ausgeschaltet' ) ) . ' · verbraucht ' . esc_html( mxp_usd( $used ) ) . ' von ' . esc_html( mxp_usd( $lim ) ) . '</small>'; }
 	return $h . '</div>';
 }
@@ -395,7 +411,7 @@ add_action( 'admin_post_mxp_bud', function () {
 function mxp_bud_admin_html() {
 	$e = mxp_bud_einst(); $m = wp_date( 'Y-m' );
 	$ok = sanitize_key( $_GET['mxp_ok'] ?? '' ); $ziel = remove_query_arg( 'mxp_ok', ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '' ) );
-	$h = '<div class="mxk-card" id="mxp-budk"><h3>💬 Gesprächszeit (KI-Monatsbudget) pro Person</h3><p class="mxk-small">Gemeinsames Budget für alle Mentor-Portal-Bereiche (Wissens-KI, Wandel, Klartraum, Deep Dive, Ruhepol, später Astral und Dissoziation). Ist es aufgebraucht, pausiert die KI bis zum 1. des nächsten Monats. Die Person sieht nur Prozent, keine Dollar.</p>';
+	$h = '<div class="mxk-card" id="mxp-budk"><h3>💬 Gesprächszeit (KI-Monatsbudget) pro Person</h3><p class="mxk-small">Gemeinsames Budget für alle Mentor-Portal-Bereiche (Wissens-KI, Wandel, Klartraum, Deep Dive, Ruhepol, später Astral und Dissoziation). Ist es aufgebraucht, pausiert die KI bis zum 1. des nächsten Monats, außer die Person hat ein Gesprächspaket nachgebucht. Die Person sieht nur Prozent, keine Dollar.</p>';
 	if ( 'save' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Gespeichert.</p>'; }
 	if ( 'reset' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Dein Verbrauch ist zurückgesetzt.</p>'; }
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxp_bud">' . wp_nonce_field( 'mxp_bud', 'n', false, false ) . '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $ziel ) . '">';
@@ -460,7 +476,7 @@ function mxp_kosten_html() {
 	$seit = isset( $o['seit'] ) ? date_i18n( 'j. F Y', strtotime( $o['seit'] . ' 12:00' ) ) : 'jetzt';
 	// Preisgrundlage: Kosten je Deep Dive und je Ruhepol-Antwort
 	$dl = (int) get_option( 'mxdl_starts', 0 ); $dg = $o['gesamt']['durchlauf'] ?? $leer; $rg = $o['gesamt']['stress'] ?? $leer;
-	$h .= '<details class="mxap-ul"><summary>Budget-Grenze pro Person</summary>' . mxp_bud_admin_html() . '</details><details class="mxap-ul"><summary>Einstellungen: Sparmodus und Preise</summary>' . mxp_ein_html() . '</details><details class="mxap-ul"><summary>Preisgrundlage und Sparmodus-Vergleich</summary>';
+	$h .= '<details class="mxap-ul"><summary>Budget-Grenze pro Person</summary>' . mxp_bud_admin_html() . '</details>' . ( function_exists( 'mxgp_admin_html' ) ? '<details class="mxap-ul"' . ( isset( $_GET['mxgp_ok'] ) ? ' open' : '' ) . '><summary>Gesprächspakete zum Nachbuchen</summary>' . mxgp_admin_html() . '</details>' : '' ) . '<details class="mxap-ul"><summary>Einstellungen: Sparmodus und Preise</summary>' . mxp_ein_html() . '</details><details class="mxap-ul"><summary>Preisgrundlage und Sparmodus-Vergleich</summary>';
 	$h .= '<div class="mxp-tab"><b>Als Preisgrundlage</b>';
 	$h .= '<div class="mxp-z"><span>Deep Dive: Ø pro Start</span><span></span><span>' . ( $dl > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dl ) ) : 'noch keine Daten' ) . '</span><span>' . $dl . '</span></div>';
 	$h .= '<div class="mxp-z"><span>Deep Dive: Ø pro KI-Antwort</span><span></span><span>' . ( $dg[4] > 0 ? esc_html( mxp_usd( mxp_betrag( $dg ) / $dg[4] ) ) : 'noch keine Daten' ) . '</span><span>' . (int) $dg[4] . '</span></div>';

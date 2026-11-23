@@ -679,12 +679,25 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 	if ( '' === $key && defined( 'MX_CLAUDE_API_KEY' ) ) { $key = trim( (string) MX_CLAUDE_API_KEY ); }
 	if ( '' === $key ) { return array( false, 'Es fehlt der Claude-API-Key (Matrixxer Core → Zugangsdaten, oder YouTube-Beiträge → Keys & Verbindung).' ); }
 	// Messung: Grösse und Art der Eingabe (für den Kosten-Bereich im Mentor Portal)
-	$m_kind = is_array( $system ) ? 'chat' : 'neben'; $m_fix = is_array( $system ) ? (string) ( $system[0] ?? '' ) : (string) $system; $m_var = is_array( $system ) ? trim( (string) ( $system[1] ?? '' ) ) : '';
+	// Seit 1.536.0 darf der feste Teil auch eine Liste von Blöcken sein (array( array( Block A, Block B, Block C ), wechselnder Teil )): siehe unten.
+	$m_bl = is_array( $system ) && is_array( $system[0] ?? null ) ? array_values( array_filter( array_map( 'strval', $system[0] ), function ( $x ) { return '' !== trim( $x ); } ) ) : null;
+	$m_kind = is_array( $system ) ? 'chat' : 'neben'; $m_fix = is_array( $system ) ? ( null !== $m_bl ? implode( '', $m_bl ) : (string) ( $system[0] ?? '' ) ) : (string) $system; $m_var = is_array( $system ) ? trim( (string) ( $system[1] ?? '' ) ) : '';
+	// Für die Messung „fester Text hat sich geändert“ zählen bei Blöcken nur die großen vorderen Blöcke, nicht der kleine letzte, der sich laufend ändern darf
+	$m_hash = md5( null !== $m_bl && count( $m_bl ) > 1 ? implode( '', array_slice( $m_bl, 0, -1 ) ) : $m_fix ); $m_1h = false;
 	// Prompt-Caching: wird $system als Liste uebergeben (array( gleichbleibender Teil, wechselnder Teil wie Uhrzeit )), liest die API den gleichbleibenden Teil
 	// und den bisherigen Gespraechsverlauf zum Bruchteil des Preises aus dem Zwischenspeicher (5 Minuten, wird bei jeder Nachricht verlaengert)
 	if ( is_array( $system ) ) {
-		$fix = (string) ( $system[0] ?? '' ); $var = trim( (string) ( $system[1] ?? '' ) );
-		$system = array( array( 'type' => 'text', 'text' => $fix, 'cache_control' => array( 'type' => 'ephemeral' ) ) );
+		$var = trim( (string) ( $system[1] ?? '' ) );
+		if ( null !== $m_bl && count( $m_bl ) > 1 ) {
+			// Blöcke (höchstens drei): Jeder Block bekommt eine eigene Speichermarke. Ändert sich nur der letzte, kleine Block (zum Beispiel Almas Gedächtnis nach drei Nachrichten),
+			// werden die großen Blöcke davor weiter günstig aus dem Zwischenspeicher gelesen, statt jedes Mal neu voll bezahlt zu werden.
+			// Die vorderen Blöcke bleiben eine Stunde im Speicher (statt 5 Minuten), damit eine Denkpause das große Datenpaket nicht neu kostet.
+			$m_bl = array_merge( array_slice( $m_bl, 0, 2 ), array( implode( '', array_slice( $m_bl, 2 ) ) ) ); $m_bl = array_values( array_filter( $m_bl, 'strlen' ) );
+			$system = array(); $letzter = count( $m_bl ) - 1;
+			foreach ( $m_bl as $bi => $bt ) { $cc = array( 'type' => 'ephemeral' ); if ( $bi < $letzter ) { $cc['ttl'] = '1h'; $m_1h = true; } $system[] = array( 'type' => 'text', 'text' => $bt, 'cache_control' => $cc ); }
+		} else {
+			$system = array( array( 'type' => 'text', 'text' => $m_fix, 'cache_control' => array( 'type' => 'ephemeral' ) ) );
+		}
 		$n = count( $messages );
 		// Sparmodus: der wechselnde Teil (Uhrzeit, Stand, Zaehler) steht HINTER dem Gespraech in der letzten Nachricht, nicht davor im System-Text.
 		// Nur so bleibt der Anfang (fester Text + bisheriger Verlauf) bei jeder Antwort gleich und kann guenstig aus dem Zwischenspeicher gelesen werden.
@@ -709,11 +722,17 @@ function mxw_claude( $system, $messages, $max = 1400, $tag = 'wissen' ) {
 		unset( $body['thinking'] ); $body['max_tokens'] = max( (int) $max, 12000 );
 		$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', array( 'timeout' => 150, 'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ), 'body' => wp_json_encode( $body ) ) );
 	}
+	if ( $m_1h && ! is_wp_error( $res ) && 400 === (int) wp_remote_retrieve_response_code( $res ) && preg_match( '/ttl|cache_control/i', (string) wp_remote_retrieve_body( $res ) ) ) { // die Stunden-Speicherung wird nicht angenommen: ohne sie noch einmal, damit das Gespräch nie daran scheitert
+		foreach ( $body['system'] as $si => $sb ) { if ( isset( $sb['cache_control']['ttl'] ) ) { unset( $body['system'][ $si ]['cache_control']['ttl'] ); } } $m_1h = false; update_option( 'mxw_ttl_fehler', time(), false );
+		$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', array( 'timeout' => 150, 'headers' => array( 'x-api-key' => $key, 'anthropic-version' => '2023-06-01', 'content-type' => 'application/json' ), 'body' => wp_json_encode( $body ) ) );
+	}
 	if ( is_wp_error( $res ) ) { return array( false, 'Keine Verbindung zu Claude: ' . $res->get_error_message() ); }
 	$code = (int) wp_remote_retrieve_response_code( $res ); $b = json_decode( wp_remote_retrieve_body( $res ), true );
+	// Ablegen für eine Stunde kostet 4 statt 2,50 US-Dollar je Million Token. Der Kostenzähler rechnet mit 2,50, deshalb zählen diese Token hier 1,6-fach, damit Kosten und Gesprächszeit stimmen.
+	if ( is_array( $b ) && ! empty( $b['usage']['cache_creation']['ephemeral_1h_input_tokens'] ) ) { $b['usage']['cache_creation_input_tokens'] = (int) ( $b['usage']['cache_creation_input_tokens'] ?? 0 ) + (int) round( 0.6 * (int) $b['usage']['cache_creation']['ephemeral_1h_input_tokens'] ); }
 	if ( 200 !== $code ) { return array( false, 'Claude antwortete mit HTTP ' . $code . ': ' . ( $b['error']['message'] ?? '' ) ); }
 	if ( function_exists( 'mxp_kosten_log' ) && ! empty( $b['usage'] ) ) { mxp_kosten_log( $tag, (array) $b['usage'] ); }
-	if ( function_exists( 'mxp_ein_log' ) && ! empty( $b['usage'] ) ) { mxp_ein_log( $tag, $m_kind, mb_strlen( $m_fix ), mb_strlen( $m_var ), mb_strlen( (string) wp_json_encode( $messages ) ), (array) $b['usage'], md5( $m_fix ) ); }
+	if ( function_exists( 'mxp_ein_log' ) && ! empty( $b['usage'] ) ) { mxp_ein_log( $tag, $m_kind, mb_strlen( $m_fix ), mb_strlen( $m_var ), mb_strlen( (string) wp_json_encode( $messages ) ), (array) $b['usage'], $m_hash ); }
 	if ( 'max_tokens' === ( $b['stop_reason'] ?? '' ) ) { update_option( 'mxw_abgeschnitten', array( 'n' => 1 + (int) ( get_option( 'mxw_abgeschnitten' )['n'] ?? 0 ), 'tag' => $tag, 'ts' => time(), 'max' => (int) $max, 'out' => (int) ( $b['usage']['output_tokens'] ?? 0 ) ), false ); }
 	foreach ( (array) ( $b['content'] ?? array() ) as $blk ) {
 		if ( 'text' === ( $blk['type'] ?? '' ) ) {
