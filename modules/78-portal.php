@@ -205,14 +205,14 @@ function mxp_fr_html( $a = array() ) {
 	$a = shortcode_atts( array( 'preis' => '39 €', 'spaeter' => '', 'design' => '' ), (array) $a ); $frei = mxp_fr_frei();
 	$dunkel = ( 'dunkel' === (string) $a['design'] );
 	$st = $dunkel
-		? 'margin:0 0 14px;padding:12px 14px;border-radius:14px;text-align:center;border:2px solid #e0b85a;background:rgba(224,184,90,.12);color:#fff;line-height:1.45'
+		? 'margin:8px 0 0;padding:0;text-align:center;color:#fff;line-height:1.35'
 		: 'margin:10px 0;padding:12px 14px;border-radius:14px;text-align:center;border:1px solid #b9a6f5;background:#f3f0ff;color:#2b1b6e';
 	$sp = '' !== trim( (string) $a['spaeter'] ) ? ' Später ' . esc_html( $a['spaeter'] ) . ' im Monat.' : '';
 	if ( $frei > 0 ) {
 		$zahl = $dunkel
-			? '<span style="display:block;font-size:clamp(20px,3cqi,28px);font-weight:800;color:#e0b85a">Noch ' . (int) $frei . ' von ' . (int) $max . ' Plätzen frei</span>'
+			? '<span style="display:block;font-size:15px;font-weight:700;color:#e0b85a">Noch ' . (int) $frei . ' von ' . (int) $max . ' Plätzen frei</span>'
 			: 'Noch <b>' . (int) $frei . ' von ' . (int) $max . '</b> Plätzen frei.';
-		if ( $dunkel ) { return '<div class="mxp-fr" style="' . $st . '">' . $zahl . '<span style="display:block;font-size:14px;opacity:.9">Wer jetzt dabei ist, behält den Einführungspreis für immer.' . $sp . '</span></div>'; }
+		if ( $dunkel ) { return '<div class="mxp-fr" style="' . $st . '">' . $zahl . '</div>'; }
 		return '<div class="mxp-fr" style="' . $st . '"><b>Einführungspreis ' . esc_html( $a['preis'] ) . ' im Monat</b><br>' . $zahl . ' Wer jetzt dabei ist, behält diesen Preis für immer.' . $sp . '</div>';
 	}
 	return '<div class="mxp-fr" style="' . $st . '"><b>Die ersten ' . (int) $max . ' Einführungsplätze sind vergeben.</b><br>Wer jetzt einsteigt, zahlt den aktuellen Preis.' . $sp . '</div>';
