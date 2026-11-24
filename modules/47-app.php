@@ -192,7 +192,7 @@ add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
 		$o = str_replace( '--mxn:' . max( 1, count( $t ) ), '--mxn:' . max( 1, count( $alle ) ), $o );
 		foreach ( $alle as $k => $x ) {
 			$bd = 'todo' === $k ? ( $todo > 0 ? '<em>' . (int) $todo . '</em>' : '<em class="ok">✓</em>' ) : '';
-			if ( 'portal' === $k && ! current_user_can( 'manage_options' ) ) { $o .= '<a class="k-portal k-zu" aria-disabled="true" tabindex="-1" style="pointer-events:none;opacity:.45;cursor:default"><i>🔒</i><span>Mentor<br>Portal</span></a>'; continue; } // geschlossen: für niemanden anklickbar außer der Leitung
+			if ( 'portal' === $k && ! current_user_can( 'manage_options' ) && ! ( function_exists( 'mxp_ok' ) && mxp_ok() ) ) { $o .= '<a class="k-portal k-zu" aria-disabled="true" tabindex="-1" style="pointer-events:none;opacity:.45;cursor:default"><i>🔒</i><span>Mentor<br>Portal</span></a>'; continue; } // geschlossen, bis gekauft (seit 1.553.4 öffnet der Kauf die Kachel)
 			$o .= '<a class="k-' . esc_attr( $k ) . ( $k === $aktiv ? ' is-on' : '' ) . '" href="' . esc_url( $x[1] ) . '"' . ( 'portal' === $k ? ' data-mportal="1"' : '' ) . ( 'labor' === $k ? ' data-labor="1"' : '' ) . ( 'lernen' === $k ? ' data-lern="1"' : '' ) . ( $k === $aktiv ? ' aria-current="page"' : '' ) . '><i>' . ( $ic[ $k ] ?? '✦' ) . $bd . '</i><span>' . ( 'portal' === $k ? 'Mentor<br>Portal' : esc_html( $kn[ $k ] ?? $x[0] ) ) . '</span></a>';
 		}
 		$lov = '';

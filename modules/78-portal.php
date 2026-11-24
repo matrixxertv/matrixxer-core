@@ -736,14 +736,15 @@ function mxp_teil_kopf( $p, $teil ) {
 	return $h . '</nav></div>';
 }
 function mxp_teil_html( $x ) {
-	if ( ! current_user_can( 'manage_options' ) ) { return null; }
+	$adm = current_user_can( 'manage_options' );
+	if ( ! $adm && ! mxp_hat_zugang( 'durchlauf' ) ) { return null; } // seit 1.553.4: auch Käufer kommen in den Deep Dive (Dissoziation bleibt vorerst nur für die Leitung)
 	$mp = isset( $_GET['mp'] ) ? sanitize_key( wp_unslash( $_GET['mp'] ) ) : ''; $reihe = isset( $_GET['reihe'] ) ? sanitize_key( wp_unslash( $_GET['reihe'] ) ) : ''; $teil = isset( $_GET['teil'] ) ? sanitize_key( wp_unslash( $_GET['teil'] ) ) : '';
 	if ( 'deepdive' === $mp ) {
 		if ( 'ego' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_teil_kopf( 'deepdive', 'ego' ) . mxbn_html( array( 'slim' => 1 ) ); }
 		if ( function_exists( 'mxbo_html' ) && function_exists( 'mxdk_ok' ) && mxdk_ok() ) { $_GET['tab'] = 'durchlauf'; return mxp_teil_kopf( 'deepdive', '' ) . mxbo_html(); }
 		return null;
 	}
-	if ( 'dissoziation' === $reihe ) {
+	if ( 'dissoziation' === $reihe && $adm ) {
 		if ( 'matrix' === $teil && function_exists( 'mxbn_html' ) ) { return mxp_teil_kopf( 'dissoziation', 'matrix' ) . mxbn_html( array( 'rsonly' => 1 ) ); }
 		if ( is_string( $x ) ) { return mxp_teil_kopf( 'dissoziation', '' ) . $x; }
 	}
