@@ -40,7 +40,36 @@ function mxp_ist_frei( $key ) {
 	return in_array( $key, mxp_freigaben(), true );
 }
 // Die Bereiche für das Aufklapp-Menü am Knopf „Mentor Portal“ (nur für die Leitung)
+// Menü nach Zugang gefiltert: Käufer sehen nur, was für sie offen ist (Admin alles)
 function mxp_menue() {
+	$map = array( 'Wandel mit Alma' => 'wandel', 'Klartraum mit Luna' => 'klartraum', 'AI-Mind' => 'wissen', 'Deep Dive' => 'durchlauf', 'Traumdeutung' => 'traumdeutung', 'Meine Analyse' => 'analyse' );
+	$adm = current_user_can( 'manage_options' ); $o = array();
+	foreach ( mxp_menue_roh() as $m ) {
+		if ( ! $adm ) {
+			if ( in_array( $m[1], array( 'Astralreisen', 'Dissoziation' ), true ) ) { continue; }
+			if ( isset( $map[ $m[1] ] ) && ! mxp_hat_zugang( $map[ $m[1] ] ) ) { continue; }
+			if ( 'Meine Analyse' === $m[1] && ( ! function_exists( 'mxan_zugang' ) || ! mxan_zugang() ) ) { continue; }
+		}
+		$o[] = $m;
+	}
+	return $o;
+}
+// Eigene Leiste im Mentor Portal (seit 1.553.5): ersetzt die BaseCamp-Leiste, dazu der Knopf „BaseCamp“
+function mxp_im_portal( $aktiv = '' ) {
+	return is_user_logged_in() && ( current_user_can( 'manage_options' ) || mxp_ok() ) && ( in_array( (string) $aktiv, mxp_ansichten(), true ) );
+}
+function mxp_leiste_html() {
+	$q = $_GET; unset( $q['tab'], $q['teil'] ); $on = -1; $best = -1; $it = mxp_menue();
+	foreach ( $it as $i => $m ) {
+		$qs = array(); parse_str( (string) wp_parse_url( $m[3], PHP_URL_QUERY ), $qs ); unset( $qs['tab'], $qs['teil'] );
+		$tr = 0; foreach ( $qs as $k => $v ) { if ( isset( $q[ $k ] ) && (string) $q[ $k ] === (string) $v ) { $tr++; } else { $tr = -99; break; } }
+		if ( $tr > $best ) { $best = $tr; $on = $i; }
+	}
+	$h = '<style>.mxpl{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:8px;border-radius:18px;background:#0e0a26;border:1.5px solid #f3c46a;border-top-width:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.mxpl::-webkit-scrollbar{display:none}.mxpl a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);color:#fff!important;text-decoration:none!important;font-weight:700;font-size:.92rem;white-space:nowrap}.mxpl a.on{background:linear-gradient(135deg,#7c4dff,#5b35d6);border-color:#b794ff}.mxpl a.bc{background:#f3c46a;color:#2a1c00!important;border-color:#f3c46a;position:sticky;left:0}@media(min-width:1000px){.mxpl{flex-wrap:wrap;overflow:visible}.mxpl a.bc{position:static}}</style><nav class="mxpl" aria-label="Mentor Portal"><a class="bc" href="' . esc_url( mxco_url() ) . '">⬅ BaseCamp</a>';
+	foreach ( $it as $i => $m ) { $h .= '<a' . ( $i === $on && $best > 0 ? ' class="on" aria-current="page"' : '' ) . ' href="' . esc_url( $m[3] ) . '"><span aria-hidden="true">' . $m[0] . '</span>' . esc_html( $m[1] ) . '</a>'; }
+	return $h . '</nav>';
+}
+function mxp_menue_roh() {
 	$o = array( array( '🧭', 'Übersicht', 'Alle Portale auf einen Blick', mxp_url( 'uebung' ) ), array( '🦋', 'Wandel mit Alma', 'Gespräche, tragende Sätze, Entwicklung', mxp_url( 'transformation' ) ), array( '🌌', 'Klartraum mit Luna', 'Klartraum-Begleitung', mxp_url( 'klartraum' ) ), array( '🧠', 'AI-Mind', 'Fragen an das Matrixxer-Wissen', mxp_url( 'wissen' ) ) );
 	if ( function_exists( 'mxbo_url' ) ) { $o[] = array( '🤿', 'Deep Dive', 'Geführtes Gespräch, dazu Ego & Aspekte', mxp_teil_url( 'deepdive' ) ); }
 	if ( function_exists( 'mxnn_url' ) ) { $o[] = array( '🔮', 'Traumdeutung', 'Träume deuten lassen', mxnn_url( array( 'n' => 'deutung' ) ) ); }
