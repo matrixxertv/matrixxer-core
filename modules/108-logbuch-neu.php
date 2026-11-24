@@ -640,7 +640,7 @@ function mxln_daily_liste( $s ) {
 function mxln_daily( $x, $tag ) {
 	if ( ! function_exists( 'mxtb_ein' ) || ! function_exists( 'mxtb_pr_auto_werte' ) ) { return array(); }
 	$s = mxtb_set(); $f = (array) ( $x['f'] ?? array() ); $sel = (array) ( $f['pr_tun'] ?? array() ); $cn = isset( $f['pr_n'] ) && is_array( $f['pr_n'] ) ? $f['pr_n'] : array(); $al = mxtb_pr_auto_alle(); $skip = array(); $auto = array(); $li = array();
-	foreach ( mxtb_pr_auto_werte( $s, $tag ) as $sl => $w ) { $skip = array_merge( $skip, $al[ $sl ][2] ); $auto[] = array( 'i' => $w['icon'], 't' => $w['name'], 'n' => (int) $w['n'], 'g' => (int) $w['g'], 'm' => $w['min'] ? 1 : 0, 'ok' => ( $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0 ) ? 1 : 0 ); }
+	foreach ( mxtb_pr_auto_werte( $s, $tag ) as $sl => $w ) { $skip = array_merge( $skip, $al[ $sl ][2] ); $auto[] = array( 'sl' => (string) $sl, 'i' => $w['icon'], 't' => $w['name'], 'n' => (int) $w['n'], 'g' => (int) $w['g'], 'm' => $w['min'] ? 1 : 0, 'ok' => ( $w['g'] > 0 ? $w['n'] >= $w['g'] : $w['n'] > 0 ) ? 1 : 0 ); }
 	foreach ( mxln_daily_liste( $s ) as $nm ) {
 		if ( in_array( mb_strtolower( $nm ), $skip, true ) ) { continue; } $g = (int) ( $s['prx'][ $nm ] ?? 0 );
 		if ( $g >= 2 ) { $c = (int) ( $cn[ $nm ] ?? 0 ); $li[] = array( 't' => $nm, 'g' => $g, 'c' => $c, 'ok' => $c >= $g ? 1 : 0 ); } else { $li[] = array( 't' => $nm, 'g' => 0, 'c' => 0, 'ok' => in_array( $nm, $sel, true ) ? 1 : 0 ); }
@@ -1499,9 +1499,14 @@ function mxln_js() {
    go.onclick=function(){var t=(st.t||"").trim();if(!t){toast("Bitte tippe an oder schreib auf, was du ausprobierst.",1);return}go.disabled=true;sav({o:"xneu",t:t,was:st.was,tage:st.tage},function(f){go.disabled=false;if(f)return;xNeu=false;zeichne()})};kn2.appendChild(ab);kn2.appendChild(go);k.appendChild(kn2)}
   if(!xNeu&&(WEG.xalt||[]).length){k.appendChild(el("p","mxln-lb","Frühere Experimente"));WEG.xalt.forEach(function(a){var z=el("p","mxln-pz");z.appendChild(el("small","",a.tage+" Tage · "+a.n+" Mal gemacht"));z.appendChild(document.createTextNode(a.t+" · "+a.wasl+" "+zahl(a.vor)+" → "+zahl(a.in)));k.appendChild(z)})}};
  var dailyKarte=function(wo){var D=H.dy||{},au=D.auto||[],li=D.liste||[];var ok=0,ges=au.length+li.length;au.concat(li).forEach(function(a){if(a.ok)ok++});
-  var k=kk("✅ Daily",ok+" von "+ges),keep=WEG;k.appendChild(el("p","mxln-info","Deine tägliche Praxis: was du jeden Tag für dich tun möchtest. Antippen hakt ab."));
+  var k=kk("✅ Daily",ok+" von "+ges),keep=WEG;k.appendChild(el("p","mxln-info","Deine tägliche Praxis: was du jeden Tag für dich tun möchtest. Mit +1 zählst du hoch. Intention und tragender Satz zählen von selbst, wenn du sie einträgst."));
   var dz=function(nm,v){sav({o:"dsave",nm:nm,v:v},function(f){WEG=keep;if(!f)zeichne()},1)};
-  au.forEach(function(a){var r=el("div","mxln-dy"+(a.ok?" ok":""));r.appendChild(el("span","",a.i+" "+a.t));r.appendChild(el("em","",a.n+(a.g>0?" von "+a.g:"")+(a.m?" Min.":"")+(a.ok?" ✓":"")));k.appendChild(r)});
+  var zp=function(sl,akt,cb){var f=new FormData();f.append("action",akt);f.append("mxz_fe","1");f.append("z",sl);f.append("art","a");f.append("ajax","1");f.append("_wpnonce",C.zn);fetch(C.zp,{method:"POST",body:f,credentials:"same-origin"}).then(function(x){return x.json()}).then(function(j){cb(j&&j.success&&!(j.data&&j.data.dbg))}).catch(function(){cb(false)})};
+  au.forEach(function(a){var r=el("div","mxln-dy"+(a.ok?" ok":"")),zl=!a.m&&/^(reality|bewusst|dankbarkeit|eigen)$/.test(a.sl||"");r.appendChild(el("span","",a.i+" "+a.t));r.appendChild(el("em","",a.n+(a.g>0?" von "+a.g:"")+(a.m?" Min.":"")+(a.ok?" ✓":"")));
+   if(zl){var mi=btn("mxln-dnb","−"),pl=btn("mxln-pr","+1");mi.setAttribute("aria-label","Eins weniger");mi.disabled=a.n<1;
+    var los=function(akt,d){mi.disabled=pl.disabled=true;zp(a.sl,akt,function(ok){if(!ok){toast("Kurz warten und noch einmal tippen.",1);mi.disabled=a.n<1;pl.disabled=false;return}a.n=Math.max(0,a.n+d);a.ok=a.g>0?(a.n>=a.g?1:0):(a.n>0?1:0);try{document.dispatchEvent(new CustomEvent("mx:zahl",{detail:{k:a.sl,n:a.n}}))}catch(zx){}WEG=keep;zeichne()})};
+    mi.onclick=function(){los("mxz_zurueck",-1)};pl.onclick=function(){los("mxz_plus",1)};r.appendChild(mi);r.appendChild(pl)}
+   k.appendChild(r)});
   var mal=function(v){var se=el("select","mxln-sel");[1,2,3,4,5,6,8,10].forEach(function(n){var o=el("option","",n===1?"1× am Tag":n+"× am Tag");o.value=String(n);se.appendChild(o)});se.value=String(v>=2?v:1);se.setAttribute("aria-label","Wie oft am Tag");return se};
   li.forEach(function(a){var r=el("div","mxln-dy"+(a.ok?" ok":""));
    if(dyEdit){var se=mal(a.g);r.className="mxln-dy bearb";r.appendChild(el("span","",a.t));se.onchange=function(){sav({o:"dziel",nm:a.t,g:se.value},function(f){if(!f)zeichne()},1)};r.appendChild(se)}
