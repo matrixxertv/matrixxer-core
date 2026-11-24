@@ -1093,7 +1093,7 @@ function mxbn_js() {
    var an=btn("mxbn-kl","Andere Übung");an.onclick=function(){sav({o:"uenext"},function(f){if(!f)zeichne()},1)};ub.appendChild(an);uk.appendChild(ub);P.appendChild(uk)}};
 
  // Reiter „Mein Rad“
- var rad=function(){if(!RAD){P.appendChild(el("p","mxbn-lade","Lädt …"));post({o:"rad"},function(er,d){if(tab!=="asp")return;if(er||!d){P.appendChild(el("p","mxbn-je",er));return}zeichne()});return}
+ var rad=function(mode){if(!RAD){P.appendChild(el("p","mxbn-lade","Lädt …"));post({o:"rad"},function(er,d){if(tab!=="asp")return;if(er||!d){P.appendChild(el("p","mxbn-je",er));return}zeichne()});return}
   var l=RAD.l||[],ring=l.filter(function(x){return !x.extra});
   var mx=1;ring.forEach(function(x){mx=Math.max(mx,x.n90||x.n)});var NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg"),k=karte(C.slim?"":"Rad der Aspekte","");sv.setAttribute("viewBox","0 0 620 500");sv.setAttribute("class","mxbn-rad");sv.setAttribute("role","img");sv.setAttribute("aria-label","Rad der Aspekte");
   var mk=function(t,a){var n=document.createElementNS(NS,t);for(var q in a){if(a.hasOwnProperty(q))n.setAttribute(q,a[q])}return n},tx=function(x,y,s,gr,f){var t=mk("text",{x:x,y:y,"text-anchor":"middle","font-size":gr});if(f)t.setAttribute("fill",f);t.textContent=s;return t};
@@ -1112,6 +1112,8 @@ function mxbn_js() {
    m.appendChild(el("small","",(x.extra?"Eigener Aspekt, nicht im Rad · ":"")+(t.join(" · ")||"noch nicht eingetragen")));b.appendChild(m);var sf=el("span","mxbn-stf",(C.stufen||[])[x.stufe]||"");sf.style.background=SF[x.stufe]||SF[0];b.appendChild(sf);b.onclick=function(){profil(x.name)};if(!t.length&&!radAlle){b.hidden=true;leer++}ls.appendChild(b)});
   if(fr.length){var zb=btn("mxbn-ar mxbn-abk","");zb.appendChild(el("i","","🧩"));var zm=el("span","");zm.appendChild(el("b","","Eigene Namen zuordnen"));zm.appendChild(el("small","",fr.length+(fr.length===1?" Name":" Namen")+" ohne Oberaspekt"));zb.appendChild(zm);zb.appendChild(el("span","mxbn-stf","Zuordnen ›"));zb.onclick=function(){zuordnen(fr)};ls.appendChild(zb)}
   if(leer){var mb=btn("mxbn-gh",leer===1?"1 weiteren Aspekt zeigen":leer+" weitere Aspekte zeigen");mb.onclick=function(){radAlle=true;zeichne()};ls.appendChild(mb)}
+  if(C.slim&&mode==="w"){P.appendChild(k);h1.style.marginTop="14px";P.appendChild(h1);P.appendChild(h2);return}
+  if(C.slim&&mode==="l"){lk.appendChild(ls);lk.style.cssText="border:0;padding:0;margin:0;background:transparent";var lh0=lk.querySelector(".mxbn-kt");if(lh0)lh0.style.display="none";P.appendChild(lk);return}
   if(C.slim){lk.appendChild(ls);P.appendChild(k);
    if(window.matchMedia&&window.matchMedia("(min-width:980px)").matches){ // Desktop: die lange Liste öffnet als Karte, damit die Seite kurz bleibt
     var ab=btn("mxbn-ar mxbn-abk",""),am=el("span","");ab.appendChild(el("i","","🧭"));am.appendChild(el("b","","Aspektarbeit"));am.appendChild(el("small","","Hier eintragen, um deine Aspekte zu integrieren."));ab.appendChild(am);ab.appendChild(el("span","mxbn-stf","Öffnen ›"));ab.onclick=function(){radBl=true;zeichne()};P.appendChild(ab);
@@ -1219,6 +1221,8 @@ function mxbn_js() {
   ut("🎭","Aspekte",sA?sA+(sA===1?" Eintrag":" Einträge"):"Noch keine Einträge",function(){slListe("as")});
   ut("⚡","Trigger",sT?sT+(sT===1?" Eintrag":" Einträge"):"Noch keine Einträge",function(){slListe("tr")});
   var gl=C.gsl||[],gp=gl.filter(function(x){return x[0]==="pos"}).length,gn=gl.filter(function(x){return x[0]==="neg"}).length;var go=gl.length-gp-gn;ut("💭","Glaubenssätze",gl.length?gp+" positiv · "+gn+" negativ"+(go?" · "+go+" offen":""):"Noch keine festgehalten",function(){gsUeb(gl)});
+  var wL=(J.ws||{}).l||[];ut("🛡️","Widerstände",wL.length?wL.length+(wL.length===1?" Eintrag":" Einträge"):"Noch keine Einträge",function(){wsAlle()});
+  ut("🎡","Rad der Aspekte","Alle Aspekte auf einen Blick",function(){sel="radw";zeichne()});
   if(C.wza)ut("🧰","Werkzeuge","Kleine Übungen für den Alltag",function(){wzBlatt("🧰 Werkzeuge: Aspekte",C.wza,"#4f9a45")});
   if(C.dd||C.ddz){var dt=ut("🧭","Deep Dive",C.dd?"Sätze ändern, Trigger und Aspekte integrieren":"Öffnet am 27. November",function(){if(C.dd)ddBlatt();else ddSperre()});if(dt)dt.className+=" mxbn-dg"+(C.dd?"":" zu")}
   var uz=ug.children.length;if(uz===4||uz===3)ug.className="mxbn-ug n"+uz;uw.style.setProperty("--rc","#4f9a45");ub.style.background="#4f9a45";uw.appendChild(ub);var uf=window.mxfnEk?window.mxfnEk("selbst","#4f9a45","rd"):null;if(uf)uw.appendChild(uf);uw.appendChild(ug);P.appendChild(uw)};
@@ -1270,6 +1274,10 @@ function mxbn_js() {
    lb.onclick=function(){if(!window.confirm("Diesen Widerstand wirklich löschen?"))return;lb.disabled=true;sav({o:"wsweg",id:x.id},function(er){if(er){lb.disabled=false;return}B.zu();zeichne()})};ab.onclick=function(){B.zu();wsLos(x)};B.fu.appendChild(lb);B.fu.appendChild(ab)};
   var wsZeile=function(x,mitDatum){var r=btn("mxbn-wsr",""),t=el("span","");t.appendChild(el("b","",wsText(x)));t.appendChild(el("small","",(mitDatum?x.d+" · ":"")+(wsForm(x.aw)||"⚡ Schnelleintrag, noch ergänzen")+(x.as?" · "+kurz(x.as):"")));r.appendChild(t);// seit 1.521.2: oben („Noch nicht aufgelöst“) führt der Tipp ins Auflösen; im Verlauf steht nur der Stand und der Tipp öffnet die Details
    var em=el("em",x.st==="geloest"?"ok":"");if(mitDatum){em.classList.add("vl");em.appendChild(el("span","",x.st==="geloest"?"✓ Aufgelöst":wsStand(x)));em.appendChild(el("small","","Details ›"))}else em.textContent=x.st?wsStand(x)+" ›":"Auflösen ›";r.appendChild(em);r.onclick=function(){if(mitDatum)wsDetail(x);else wsLos(x)};return r};
+  var wsAlle=function(){var L=(J.ws||{}).l||[],B=blattC(WSC,"🛡️ Meine Widerstände","Alle Einträge, auch die aufgelösten. Tippe einen an, um Details zu lesen."),bd=B.bd,q="",jj="",mm="";
+   var fi=el("div","mxbn-wsfi"),su=el("input",""),sj=el("select",""),sm=el("select",""),o1=function(se,v,t){var o=document.createElement("option");o.value=v;o.textContent=t;se.appendChild(o)},vl=el("div","mxbn-wsl");su.type="search";su.placeholder="Suchen …";su.setAttribute("aria-label","Suchen");sj.setAttribute("aria-label","Jahr");sm.setAttribute("aria-label","Monat");o1(sj,"","Jahr");var js={};L.forEach(function(x){js[x.y]=1});Object.keys(js).sort().reverse().forEach(function(y){o1(sj,y,y)});o1(sm,"","Monat");["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"].forEach(function(t,k){o1(sm,k+1,t)});
+   var fuell=function(){vl.innerHTML="";var ql=q.toLowerCase(),tr=L.filter(function(x){if(jj&&String(x.y)!==jj)return false;if(mm&&String(x.m)!==mm)return false;return !ql||(wsText(x)+" "+wsForm(x.aw)+" "+x.as+" "+x.an).toLowerCase().indexOf(ql)>-1});if(!tr.length){vl.appendChild(el("p","mxbn-info",L.length?"Dazu gibt es keinen Eintrag.":"Noch keine Widerstände. Oben bei „Widerstände“ kannst du einen festhalten."));return}tr.slice(0,200).forEach(function(x){vl.appendChild(wsZeile(x,1))})};
+   su.oninput=function(){q=su.value;fuell()};sj.onchange=function(){jj=sj.value;fuell()};sm.onchange=function(){mm=sm.value;fuell()};fi.appendChild(su);fi.appendChild(sj);fi.appendChild(sm);bd.appendChild(fi);bd.appendChild(vl);fuell();B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f)};
   var wsKarte=function(inh){
    var L=(J.ws||{}).l||[],nb=btn("mxbn-pr","🛡️ Widerstand festhalten");nb.style.width="100%";nb.onclick=wsNeu;inh.appendChild(nb);
    var of=L.filter(function(x){return x.st!=="geloest"}).slice(0,5);
@@ -1298,7 +1306,7 @@ function mxbn_js() {
   var goldPlatz=function(){if(szAuf)ik.insertBefore(gold,st3);else kopf.appendChild(gold)};goldPlatz();LK.appendChild(kopf);
   var reihe=el("div","mxbn-st");
   var KN=J.kz||{},wn=e.length,gsn=+KN.gs||0,ra=+KN.ra||0,rg=+KN.rg||0;
-  [["steuer","🎭","Am Steuer",am?"Gerade: "+kurz(am.ob||am.w)+(wn?" · "+wn+" Wechsel"+" heute":""):"Wer lenkt dich gerade?","#e8590c",am?100:0],["trigger","⚡","Trigger",trn?trn+" heute festgehalten":"Heute noch keiner","#d6336c",trn?100:0],["gs","💭","Glaubens\u00ADsätze",gsn?gsn+(gsn===1?" Satz erkannt":" Sätze erkannt"):"Welche Sätze steuern dich?","#0e9aa7",Math.min(100,gsn*10)],["rad","🧿","Mein Rad",rg?ra+" von "+rg+" Aspekten erkannt":"Alle Aspekte auf einen Blick","#b8860b",rg?Math.round(100*ra/rg):0]].forEach(function(t){
+  [["steuer","🎭","Am Steuer",am?"Gerade: "+kurz(am.ob||am.w)+(wn?" · "+wn+" Wechsel"+" heute":""):"Wer lenkt dich gerade?","#e8590c",am?100:0],["trigger","⚡","Trigger",trn?trn+" heute festgehalten":"Heute noch keiner","#d6336c",trn?100:0],["gs","💭","Glaubens\u00ADsätze",gsn?gsn+(gsn===1?" Satz erkannt":" Sätze erkannt"):"Welche Sätze steuern dich?","#0e9aa7",Math.min(100,gsn*10)],["rad","🧭","Aspektarbeit",rg?ra+" von "+rg+" Aspekten erkannt":"Hier eintragen, um Aspekte zu integrieren","#b8860b",rg?Math.round(100*ra/rg):0]].forEach(function(t){
    if(t[0]==="trigger"&&!C.trigok)return;
    var b=btn("mxbn-stk bg-"+t[0]+(sel===t[0]?" on":""),"");b.style.setProperty("--tc",t[4]);b.appendChild(el("span","mxbn-pi"));b.appendChild(el("i","",t[1]));b.appendChild(el("b","",t[2]));b.appendChild(el("small","",t[3]));b.style.setProperty("--p",t[5]+"%");
    b.onclick=function(){sel=t[0];zeichne()};reihe.appendChild(b)});
@@ -1312,8 +1320,8 @@ function mxbn_js() {
   sqs.onchange=function(){var x=sqs.value;if(!x)return;if(am&&am.w===x){toast(kurz(x)+" ist schon am Steuer.",1);sqs.value="";return}sav({o:hat0?"a":"start",w:x},function(er){if(er){sqs.value="";return}toast("✓ "+nm(x)+" gezählt");zeichne()},hat0)};
   if(vb){sqs.classList.add("mxbn-vsel");vb.appendChild(sqs)}else{sq.appendChild(sqs);LK.appendChild(sq)}P.appendChild(LK);P.appendChild(RK);
   if(!sel){if(SSH){var s0=SSH;SSH=null;s0.stumm=1;s0.zu()}slUeb();return}
-  var cd=el("div","mxbn-scard"),farbe0={steuer:"#e8590c",trigger:"#d6336c",gs:"#0e9aa7",rad:"#b8860b",ws:WSC};cd.style.setProperty("--tc",farbe0[sel]||"#7c4dff");if(sel==="steuer")cd.classList.add("st");
-  var titel={steuer:"Wer ist gerade am Steuer?",trigger:"Trigger festhalten",gs:"Glaubenssätze erkennen",rad:"Mein Rad der Aspekte",ws:"Meine Widerstände"};
+  var cd=el("div","mxbn-scard"),farbe0={steuer:"#e8590c",trigger:"#d6336c",gs:"#0e9aa7",rad:"#b8860b",radw:"#b8860b",ws:WSC};cd.style.setProperty("--tc",farbe0[sel]||"#7c4dff");if(sel==="steuer")cd.classList.add("st");
+  var titel={steuer:"Wer ist gerade am Steuer?",trigger:"Trigger festhalten",gs:"Glaubenssätze erkennen",rad:"Aspektarbeit",radw:"Rad der Aspekte",ws:"Meine Widerstände"};
   cd.appendChild(el("div","mxbn-sh2",titel[sel]||""));var inh=el("div","mxbn-sb2");cd.appendChild(inh);if(!wd)RK.appendChild(cd);
   var erkl={steuer:"Dein Ego wählt immer den Aspekt, in dem du dich gerade befindest. Wie fühlst du dich, wie denkst und reagierst du? Tippe den Aspekt an, der am besten passt. Jeder Tipp zählt einen Wechsel, und wer ihn bemerkt, ist schon der Beobachter.",trigger:"Ein Trigger ist ein Moment, in dem dich etwas aus der Ruhe bringt. Er zeigt dir, wo ein Aspekt am Steuer sitzt, meist mit einer alten Angst dahinter. Halte ihn kurz fest, dann musst du ihn nicht mit dir herumtragen. Mit der Zeit erkennst du Muster: welche Situationen, welche Aspekte, welche Angst. Und wer einen Trigger bemerkt, ist schon Beobachter und steckt nicht mehr mittendrin.",gs:"Jeder Aspekt glaubt bestimmte Sätze, zum Beispiel „Ich muss alles im Griff haben“. Du hältst sie meist für die Wahrheit, dabei sind es nur Annahmen eines Teils von dir. Schreib sie auf und prüfe, ob sie wirklich wahr sind. So verlieren sie an Macht, und du entscheidest freier, statt automatisch zu reagieren.",rad:"So sieht dein Rad aus: Die Größe zeigt, wie oft ein Aspekt am Steuer war, die Farbe, wie weit du mit ihm bist. Tippe einen Aspekt an, um ihn näher kennenzulernen.",ws:"Nur wer seine inneren Widerstände kennt, hört auf, gegen sie anzukämpfen. Gefühle unterdrücken, verdrängen oder schönreden ist Widerstand, und Widerstand ist die Tarnung für die Angst dahinter. Halte fest, wogegen sich etwas in dir wehrt, und löse es Schritt für Schritt."};
   if(erkl[sel])inh.appendChild(el("p","mxbn-erkl",erkl[sel]));
@@ -1325,7 +1333,8 @@ function mxbn_js() {
   else if(sel==="gs"){
    var gb=btn("mxbn-pr","💭 Glaubenssatz festhalten");gb.style.width="100%";gb.onclick=function(){faden({w:""},["gs","wahr"])};inh.appendChild(gb)}
   else if(sel==="ws"){wsKarte(inh)}
-  else{rad()}
+  else if(sel==="radw"){rad("w")}
+  else{rad("l")}
   // alles, was aspekt() oder rad() an P angehängt haben, wandert in die Karte
   var neuK=[];for(var i=n0;i<P.children.length;i++)neuK.push(P.children[i]);neuK.forEach(function(k){inh.appendChild(k)});
   if(wd){if(!SSH){var S={stumm:0};var B=blattC(farbe0[sel]||"#0e8f9b",titel[sel]||"","",function(){if(S.stumm)return;SSH=null;sel=null;zeichne()});S.bd=B.bd;S.zu=B.zu;B.bd.classList.add("mxbn");B.bd.style.margin="0";B.fu.className="mxbn-sf ein";var fe=btn("mxbn-pr","Fertig");fe.onclick=function(){B.zu()};B.fu.appendChild(fe);SSH=S}
