@@ -466,18 +466,14 @@ add_action( 'wp_ajax_mxdd_eintrag', function () {
 		} elseif ( 'm2' === $k && '' === $tx ) { wp_send_json_error( 'Bitte schreib kurz auf, was du noch weißt.' ); }
 		if ( '' !== $tx ) { mxtr_seq_add( $uid, $tag, array( 'wann' => 'nacht', 'art' => 'traum', 'text' => $tx ) ); }
 		if ( 'm1' === $k && function_exists( 'mxnl_ticks_setzen' ) ) { mxnl_ticks_setzen( array( 'm1' ), array( 'm1' ) ); }
-	} elseif ( 'flux' === $k && function_exists( 'mxcb_fq_woche' ) && function_exists( 'mxcb_fq_persoenlich' ) ) {
+	} elseif ( 'flux' === $k && function_exists( 'mxcb_fq_woche' ) && function_exists( 'mxcb_fq_speichern' ) ) {
 		$q = trim( preg_replace( '/\s+/u', ' ', $tx ) ); $q = mb_substr( $q, 0, 200 );
 		if ( mb_strlen( $q ) < 8 ) { wp_send_json_error( 'Bitte schreib deine Frage etwas ausführlicher (mindestens 8 Zeichen).' ); }
 		$wk = mxcb_fq_woche();
 		foreach ( mxcb_fq_eigene( $uid, 5 ) as $e0 ) { if ( get_post_meta( $e0->ID, 'mxcb_fq_woche', true ) === $wk ) { wp_send_json_error( 'Du hast FLUX diese Woche schon eine Frage gestellt. Nächste Woche kannst du wieder fragen.' ); } }
 		if ( mxcb_fq_persoenlich( $q ) ) { wp_send_json_error( 'Persönliche Fragen und Fragen zur Wirkung beantwortet FLUX nicht. Bitte stell eine allgemeine Frage zu einem Thema.' ); }
-		$id = wp_insert_post( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'post_author' => $uid, 'post_title' => $q ), true );
-		if ( is_wp_error( $id ) || ! $id ) { wp_send_json_error( 'Das Senden hat nicht geklappt. Bitte versuch es noch einmal.' ); }
-		update_post_meta( $id, 'mxcb_fq_woche', $wk ); update_post_meta( $id, 'mxcb_fq_pub', 0 ); update_post_meta( $id, 'mxcb_fq_name', 'anonym' );
-		if ( function_exists( 'mxco_stand' ) ) { update_post_meta( $id, 'mxcb_fq_woche_nr', count( (array) mxco_stand( $uid ) ) ); }
-		if ( function_exists( 'mxcb_pruefe' ) ) { mxcb_pruefe( $uid ); }
-		if ( apply_filters( 'mxcb_fq_admin_mail', true ) ) { wp_mail( get_option( 'admin_email' ), 'Neue Frage an FLUX (BaseCamp)', "Neue Frage der Woche:\n\n" . $q . "\n\nBeantworten: " . admin_url( 'post.php?post=' . $id . '&action=edit' ) ); }
+		$id = mxcb_fq_speichern( $uid, $q, false, 'anonym', 'Mein Tag' );
+		if ( ! $id ) { wp_send_json_error( 'Das Senden hat nicht geklappt. Bitte versuch es noch einmal.' ); }
 	} elseif ( 'tagebuch' === $k && function_exists( 'mxtb_eintraege' ) ) {
 		if ( '' === $tx ) { wp_send_json_error( 'Bitte schreib kurz auf, was dich beschäftigt.' ); }
 		$e = mxtb_eintraege(); $x = isset( $e[ $tag ] ) && is_array( $e[ $tag ] ) ? $e[ $tag ] : array(); $x += array( 'st' => 0, 'en' => 0, 'tx' => '', 'f' => array() );

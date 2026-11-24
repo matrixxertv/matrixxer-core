@@ -125,6 +125,31 @@ function mxcb_fq_eigene( $uid, $n = 30 ) {
 }
 function mxcb_fq_wer( $p ) { return 'vorname' === get_post_meta( $p->ID, 'mxcb_fq_name', true ) ? mxco_name( (int) $p->post_author ) : 'Mitglied'; }
 
+// Protokoll der letzten Sendeversuche (Admin sieht, wo eine Frage haengen bleibt)
+function mxcb_fq_log( $uid, $was, $q = '', $id = 0 ) {
+	$l = get_option( 'mxcb_fq_log', array() ); if ( ! is_array( $l ) ) { $l = array(); }
+	$l[] = array( 't' => current_time( 'mysql' ), 'u' => (int) $uid, 'w' => (string) $was, 'q' => function_exists( 'mb_substr' ) ? mb_substr( (string) $q, 0, 60 ) : substr( (string) $q, 0, 60 ), 'id' => (int) $id );
+	update_option( 'mxcb_fq_log', array_slice( $l, -30 ), false );
+}
+// Speichert die Frage, prueft danach, dass sie wirklich da ist, und schickt die Admin-Mail. Gibt die ID oder 0 zurueck.
+function mxcb_fq_speichern( $uid, $q, $pub, $name, $quelle ) {
+	$id = wp_insert_post( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'post_author' => $uid, 'post_title' => $q ), true );
+	if ( is_wp_error( $id ) || ! $id ) { mxcb_fq_log( $uid, $quelle . ': Speichern fehlgeschlagen ' . ( is_wp_error( $id ) ? $id->get_error_message() : '' ), $q ); return 0; }
+	update_post_meta( $id, 'mxcb_fq_woche', mxcb_fq_woche() );
+	update_post_meta( $id, 'mxcb_fq_pub', $pub ? 1 : 0 );
+	update_post_meta( $id, 'mxcb_fq_name', 'vorname' === $name ? 'vorname' : 'anonym' );
+	update_post_meta( $id, 'mxcb_fq_woche_nr', count( (array) mxco_stand( $uid ) ) );
+	$chk = get_post( $id );
+	if ( ! $chk || 'mx_flux_woche' !== $chk->post_type || 'publish' !== $chk->post_status || (int) $chk->post_author !== (int) $uid || mxcb_fq_woche() !== get_post_meta( $id, 'mxcb_fq_woche', true ) ) { mxcb_fq_log( $uid, $quelle . ': Frage nach dem Speichern nicht auffindbar', $q, $id ); return 0; }
+	mxcb_pruefe( $uid );
+	$m = true;
+	if ( apply_filters( 'mxcb_fq_admin_mail', true ) ) {
+		$m = wp_mail( get_option( 'admin_email' ), 'Neue Frage an FLUX (BaseCamp)', "Neue Frage der Woche:\n\n" . $q . "\n\nBeantworten: " . admin_url( 'post.php?post=' . $id . '&action=edit' ) );
+	}
+	mxcb_fq_log( $uid, $quelle . ': gespeichert' . ( $m ? ', Mail abgeschickt' : ', Mail NICHT abgeschickt' ), $q, $id );
+	return $id;
+}
+
 // Kurze KI-Prüfung: true = persönliche Frage oder Frage zur Wirkung (wird nicht gesendet). Ist die KI nicht erreichbar, geht die Frage durch.
 function mxcb_fq_persoenlich( $q ) {
 	if ( ! function_exists( 'mxw_claude' ) ) { return false; }
@@ -140,22 +165,14 @@ add_action( 'admin_post_mxcb_fq_senden', function () {
 	$uid = get_current_user_id(); $zu = array( 'ansicht' => 'flux' );
 	$q = trim( sanitize_textarea_field( wp_unslash( $_POST['frage'] ?? '' ) ) ); $q = trim( preg_replace( '/\s+/u', ' ', $q ) );
 	$q = function_exists( 'mb_substr' ) ? mb_substr( $q, 0, 200 ) : substr( $q, 0, 200 );
-	if ( strlen( $q ) < 8 ) { mxco_back( $zu + array( 'meld' => 'kurz' ) ); }
+	if ( strlen( $q ) < 8 ) { mxcb_fq_log( $uid, 'Atlas: zu kurz', $q ); mxco_back( $zu + array( 'meld' => 'kurz' ) ); }
 	if ( ! mxco_limit( $uid, 10 ) ) { mxco_back( $zu + array( 'meld' => 'zuviel' ) ); }
 	$wk = mxcb_fq_woche();
-	foreach ( mxcb_fq_eigene( $uid, 5 ) as $x ) { if ( get_post_meta( $x->ID, 'mxcb_fq_woche', true ) === $wk ) { mxco_back( $zu + array( 'meld' => 'schon' ) ); } }
+	foreach ( mxcb_fq_eigene( $uid, 5 ) as $x ) { if ( get_post_meta( $x->ID, 'mxcb_fq_woche', true ) === $wk ) { mxcb_fq_log( $uid, 'Atlas: diese Woche schon gefragt', $q ); mxco_back( $zu + array( 'meld' => 'schon' ) ); } }
 	// Prüfung vor dem Senden: persönliche Fragen und Fragen zur Wirkung werden nicht gesendet, der Text bleibt erhalten
-	if ( mxcb_fq_persoenlich( $q ) ) { set_transient( 'mxcb_fq_txt_' . $uid, $q, 600 ); mxco_back( $zu + array( 'meld' => 'persoenlich' ) ); }
-	$id = wp_insert_post( array( 'post_type' => 'mx_flux_woche', 'post_status' => 'publish', 'post_author' => $uid, 'post_title' => $q ), true );
-	if ( is_wp_error( $id ) || ! $id ) { mxco_back( $zu + array( 'meld' => 'fehler' ) ); }
-	update_post_meta( $id, 'mxcb_fq_woche', $wk );
-	update_post_meta( $id, 'mxcb_fq_pub', ! empty( $_POST['oeffentlich'] ) ? 1 : 0 );
-	update_post_meta( $id, 'mxcb_fq_name', isset( $_POST['anzeige'] ) && 'vorname' === $_POST['anzeige'] ? 'vorname' : 'anonym' );
-	update_post_meta( $id, 'mxcb_fq_woche_nr', count( mxco_stand( $uid ) ) );
-	mxcb_pruefe( $uid );
-	if ( apply_filters( 'mxcb_fq_admin_mail', true ) ) {
-		wp_mail( get_option( 'admin_email' ), 'Neue Frage an FLUX (BaseCamp)', "Neue Frage der Woche:\n\n" . $q . "\n\nBeantworten: " . admin_url( 'post.php?post=' . $id . '&action=edit' ) );
-	}
+	if ( mxcb_fq_persoenlich( $q ) ) { mxcb_fq_log( $uid, 'Atlas: als persönlich abgelehnt', $q ); set_transient( 'mxcb_fq_txt_' . $uid, $q, 600 ); mxco_back( $zu + array( 'meld' => 'persoenlich' ) ); }
+	$id = mxcb_fq_speichern( $uid, $q, ! empty( $_POST['oeffentlich'] ), isset( $_POST['anzeige'] ) ? (string) $_POST['anzeige'] : '', 'Atlas' );
+	if ( ! $id ) { set_transient( 'mxcb_fq_txt_' . $uid, $q, 600 ); mxco_back( $zu + array( 'meld' => 'fehler' ) ); }
 	mxco_back( $zu + array( 'meld' => 'gesendet' ) );
 } );
 add_action( 'admin_post_mxcb_fq_aktion', function () {
@@ -242,20 +259,20 @@ CSS;
 	return '<style>' . $c . '</style>';
 }
 function mxcb_fq_html( $uid ) {
-	$msg = array( 'gesendet' => 'Deine Frage ist bei FLUX angekommen. Sobald sie beantwortet ist, bekommst du eine Mail.', 'kurz' => 'Bitte schreibe deine Frage etwas ausführlicher.', 'schon' => 'Du hast diese Woche schon eine Frage gestellt. Ab Montag kannst du die nächste stellen.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das hat leider nicht geklappt.', 'weg' => 'Deine Frage wurde gelöscht.', 'pub' => 'Deine Frage und die Antwort sind jetzt für das BaseCamp sichtbar.', 'priv' => 'Deine Frage ist wieder nur für dich sichtbar.', 'persoenlich' => 'Diese Frage ist ziemlich persönlich. FLUX beantwortet allgemeine Fragen zu einem Thema. Magst du sie allgemeiner formulieren? Dein Text ist noch da.' );
+	$msg = array( 'gesendet' => 'Deine Frage ist bei FLUX angekommen. Sobald sie beantwortet ist, bekommst du eine Mail.', 'kurz' => 'Bitte schreibe deine Frage etwas ausführlicher.', 'schon' => 'Du hast diese Woche schon eine Frage gestellt. Ab Montag kannst du die nächste stellen.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das Senden hat leider nicht geklappt. Dein Text ist noch da, bitte versuch es gleich noch einmal.', 'weg' => 'Deine Frage wurde gelöscht.', 'pub' => 'Deine Frage und die Antwort sind jetzt für das BaseCamp sichtbar.', 'priv' => 'Deine Frage ist wieder nur für dich sichtbar.', 'persoenlich' => 'Diese Frage ist ziemlich persönlich. FLUX beantwortet allgemeine Fragen zu einem Thema. Magst du sie allgemeiner formulieren? Dein Text ist noch da.' );
 	$m = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
 	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxfq-sec ' . esc_attr( $cls ) . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
 	$h = '<div class="mxfq">' . mxcb_fq_css();
 	$h .= '<div class="mxfq-kopf"><h3>🔮 Frage an FLUX</h3><div class="mxfq-kach"><div><span>📅</span><b>Jede Woche eine Frage</b></div><div><span>🆓</span><b>Kostenlos</b></div><div><span>✅</span><b>Am besten Ja oder Nein</b></div></div><p>Allgemeine Fragen zu Themen wie Astralreisen, Matrix, Bewusstsein oder Träumen.</p><p class="mxfq-nicht">Persönliche Fragen beantwortet FLUX nicht.</p></div>';
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'gesendet', 'weg', 'pub', 'priv' ), true ) ? 'ok' : 'fehl' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
-	$vor = ''; if ( 'persoenlich' === $m ) { $vor = (string) get_transient( 'mxcb_fq_txt_' . $uid ); } delete_transient( 'mxcb_fq_txt_' . $uid );
+	$vor = ''; if ( 'persoenlich' === $m || 'fehler' === $m ) { $vor = (string) get_transient( 'mxcb_fq_txt_' . $uid ); } delete_transient( 'mxcb_fq_txt_' . $uid );
 	$eig = mxcb_fq_eigene( $uid ); $wk = mxcb_fq_woche(); $diese = null;
 	foreach ( $eig as $x ) { if ( get_post_meta( $x->ID, 'mxcb_fq_woche', true ) === $wk ) { $diese = $x; break; } }
 	if ( ! $diese ) {
 		$fo = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxcb_fq_senden">' . wp_nonce_field( 'mxcb_fq_senden', '_wpnonce', true, false )
 			. '<label class="mxfq-lab" for="mxfq-ta">Deine Frage</label><textarea id="mxfq-ta" name="frage" rows="4" maxlength="200" required class="mxcb-frage mxfq-ta" placeholder="Zum Beispiel: Ist es möglich, im Traum bewusst in den Astralkörper zu wechseln?">' . esc_textarea( $vor ) . '</textarea><div class="mxfq-z">0/200</div>'
 			. '<label class="mxfq-ck"><input type="checkbox" name="oeffentlich" value="1" id="mxfq-pub"><span>🌍 Meine Frage darf im BaseCamp gezeigt werden<small>Die Antwort erscheint dort, sobald FLUX geantwortet hat.</small></span></label>'
-			. '<div class="mxfq-an"><span class="mxfq-ant">Wie sollen wir dich zeigen?</span><div class="mxfq-ang"><label class="mxfq-rt"><input type="radio" name="anzeige" value="vorname' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? '' : ' checked' ) . '"><span>👤 Mit Vornamen</span></label><label class="mxfq-rt"><input type="radio" name="anzeige" value="anonym' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? ' checked' : '' ) . '"><span>🎭 Anonym</span></label></div></div>'
+			. '<div class="mxfq-an"><span class="mxfq-ant">Wie sollen wir dich zeigen?</span><div class="mxfq-ang"><label class="mxfq-rt"><input type="radio" name="anzeige" value="vorname"' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? '' : ' checked' ) . '><span>👤 Mit Vornamen</span></label><label class="mxfq-rt"><input type="radio" name="anzeige" value="anonym"' . ( ( function_exists( 'mxse_anon_std' ) && mxse_anon_std() ) ? ' checked' : '' ) . '><span>🎭 Anonym</span></label></div></div>'
 			. '<button class="mxk-btn mxfq-send">Frage an FLUX senden</button></form>'
 			. '<script>(function(){var t=document.querySelector(".mxfq-ta"),z=document.querySelector(".mxfq-z"),c=document.getElementById("mxfq-pub"),a=document.querySelector(".mxfq-an");if(t&&z){var u=function(){z.textContent=t.value.length+"/200"};t.addEventListener("input",u);u()}if(c&&a){var s=function(){a.hidden=!c.checked};c.addEventListener("change",s);s()}})();</script>';
 		$h .= $sec( 's-fr', '✍️ Deine Frage für diese Woche', $fo );

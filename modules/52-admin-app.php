@@ -393,6 +393,8 @@ function mxap_flux_liste() {
 	$o = array(); $f = array();
 	foreach ( $q as $p ) { if ( ! get_post_meta( $p->ID, '_mxff_qs', true ) ) { continue; } if ( get_post_meta( $p->ID, '_mxff_sent', true ) ) { $f[] = $p; } else { $o[] = $p; } }
 	$h = '<div class="mxk-card"><h3>20 Fragen an FLUX</h3><p class="mxk-small" style="margin:0">Offen: ' . count( $o ) . '</p></div>';
+	$lg = function_exists( 'mxcb_fq_log' ) ? array_reverse( (array) get_option( 'mxcb_fq_log', array() ) ) : array();
+	if ( $lg ) { $li = ''; foreach ( array_slice( $lg, 0, 12 ) as $e ) { $li .= '<p class="mxk-small" style="margin:4px 0">' . esc_html( ( $e['t'] ?? '' ) . ' · ' . ( $e['w'] ?? '' ) . ( ! empty( $e['q'] ) ? ' · „' . $e['q'] . '“' : '' ) ) . '</p>'; } $h .= '<details class="mxk-card"><summary style="cursor:pointer;font-weight:700">Letzte Sendeversuche</summary><div style="margin-top:8px">' . $li . '</div></details>'; }
 	foreach ( array_merge( $o, $f ) as $p ) {
 		$sent = get_post_meta( $p->ID, '_mxff_sent', true ); $name = (string) get_post_meta( $p->ID, '_mxff_name', true ); $mail = (string) get_post_meta( $p->ID, '_mxff_reply', true );
 		$h .= '<a class="mxap-k" style="margin:0 0 10px" href="' . esc_url( mxap_url( array( 'bereich' => 'flux', 'id' => $p->ID ) ) ) . '"><b>' . esc_html( $name ?: $p->post_title ) . ' <span class="mxap-b' . ( $sent ? ' n' : '' ) . '">' . ( $sent ? 'beantwortet' : 'offen' ) . '</span></b><small>' . esc_html( $mail . ' · ' . get_the_date( 'j. F Y', $p ) ) . '</small></a>';
