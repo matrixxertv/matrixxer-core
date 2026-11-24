@@ -222,6 +222,6 @@ function mxgp_admin_html() {
 		. '<label style="display:block;margin:6px 0">E-Mail des Kontos <input type="email" name="mail" style="width:240px;padding:8px 10px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px"></label>'
 		. '<label style="display:block;margin:6px 0">Gesprächszeit (US-Dollar) <input type="text" inputmode="decimal" name="hand_usd" style="' . $in . '"></label>'
 		. '<p style="margin:8px 0 0"><button type="submit" name="mxgp_do" value="hand" class="mxk-btn">Gutschreiben</button></p></form></div></details>';
-	if ( function_exists( 'mxp_bud_admin_html' ) ) { $h .= '<details class="mxap-ul"' . ( isset( $_GET['mxp_ok'] ) ? ' open' : '' ) . '><summary>Technik: Zuordnung der Käufe (nur bei Bedarf)</summary>' . mxp_bud_admin_html() . '</details>'; }
+	if ( function_exists( 'mxp_bud_admin_html' ) ) { $h .= '<details class="mxap-ul"' . ( isset( $_GET['mxp_ok'] ) ? ' open' : '' ) . '><summary>Weitere Einstellungen (Einführungsplätze, Sparmodus)</summary>' . mxp_bud_admin_html() . '</details>'; }
 	return $h;
 }
