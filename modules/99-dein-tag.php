@@ -279,6 +279,8 @@ function mxdd_panel_zaehler( $uid ) {
 	try {
 		$aus = function_exists( 'mxa_zk_aus' ) ? mxa_zk_aus( $uid ) : array();
 		foreach ( (array) mxz_liste() as $z ) { if ( isset( $aus[ (string) $z['slug'] ] ) ) { continue; } $r['s'][ (string) $z['slug'] ] = 1; $r['t'][ mb_strtolower( trim( (string) $z['titel'] ) ) ] = 1; }
+		$ec = function_exists( 'mxz_eigen_c' ) ? mxz_eigen_c( $uid ) : null; // dein eigener Zähler (z. B. Powermoves) steht ebenfalls unten in der Leiste
+		if ( $ec && ! isset( $aus['eigen'] ) ) { $r['s']['eigen'] = 1; $r['t'][ mb_strtolower( trim( (string) ( $ec['titel'] ?? '' ) ) ) ] = 1; if ( ! empty( $ec['pr'] ) ) { $r['t'][ mb_strtolower( trim( (string) $ec['pr'] ) ) ] = 1; } }
 		if ( function_exists( 'mxa_zk_extra' ) ) { foreach ( (array) mxa_zk_extra( $uid ) as $xz ) { if ( ! isset( $aus[ 'x_' . $xz[0] ] ) ) { $r['s'][ 'x_' . $xz[0] ] = 1; } } }
 	} catch ( \Throwable $e ) { return $c[ $uid ] = array( 's' => array(), 't' => array() ); }
 	return $c[ $uid ] = $r;
