@@ -117,6 +117,24 @@ add_action( 'wp_loaded', function () {
 	$ds[ mxp_produkt_digistore() ] = mxp_produkt_woo(); update_option( 'mxds_map', $ds, false );
 	update_option( 'mxp_zugang_ver3', '1', false );
 }, 31 );
+// Einmalig (1.552.5): Ruhepol = Digistore 575545 / WooCommerce 39514; WooCommerce 39504 ist jetzt das Gesprächspaket und öffnet keinen Bereich mehr (war Deep Dive)
+add_action( 'wp_loaded', function () {
+	if ( '1' === (string) get_option( 'mxp_zugang_ver4', '' ) || ! post_type_exists( 'mx_bereich' ) ) { return; }
+	$ids = mxp_bz_ids(); $map = (array) get_option( 'mxk_produkte', array() ); $zp = get_option( 'mxp_bzprod', array() ); $zp = is_array( $zp ) ? $zp : array();
+	foreach ( $zp as $k => $v ) {
+		if ( (int) ( $v['woo'] ?? 0 ) === 39504 ) { $zp[ $k ]['woo'] = 0; }
+	}
+	unset( $map[39504] );
+	$rid = (int) ( $ids['stress'] ?? 0 );
+	if ( $rid > 0 ) {
+		$alt = (int) ( $zp['stress']['woo'] ?? 0 );
+		if ( $alt && 39514 !== $alt && isset( $map[ $alt ] ) && array( $rid ) === array_map( 'intval', (array) $map[ $alt ] ) ) { unset( $map[ $alt ] ); }
+		$map[39514] = array( $rid ); $zp['stress'] = array( 'woo' => 39514, 'ds' => '' );
+	}
+	update_option( 'mxk_produkte', $map, false ); update_option( 'mxp_bzprod', $zp, false );
+	$ds = get_option( 'mxds_map', array() ); $ds = is_array( $ds ) ? $ds : array(); $ds['575545'] = 39514; update_option( 'mxds_map', $ds, false );
+	update_option( 'mxp_zugang_ver4', '1', false );
+}, 32 );
 // "Öffnen" in Mein Konto → Meine Zugänge führt direkt ins Mentor Portal bzw. in den gekauften Bereich (statt über die Zwischenseite)
 add_action( 'template_redirect', function () {
 	if ( ! is_user_logged_in() || ! is_singular( 'mx_bereich' ) || isset( $_GET['preview'] ) || ! function_exists( 'mxk_has_access' ) ) { return; }

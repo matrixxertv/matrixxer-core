@@ -85,6 +85,7 @@ function matrixxer_digistore_create_woo_order( WP_REST_Request $request ) {
 		'746600' => 37171, // FLUX Infinity Portal (englisch)
 
 		// Matrixxer Portal (Zugang zu AI-Mind, Wandel, Klartraum, Ruhepol, Academy)
+		'575545' => 39514, // Ruhepol (eigenes Produkt)
 		'575883' => 39562, // Matrixxer Mentor Portal (575635 = Gesprächspaket, läuft über mxgp_ipn)
 
 		// Fragen an FLUX (20 Ja/Nein-Fragen)
