@@ -1183,7 +1183,7 @@ function mxbn_js() {
   bd.appendChild(lb);zeig();B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Fertig");f.onclick=B.zu;B.fu.appendChild(f)};
  // Selbsterkenntnis (schlank): Kacheln, jede öffnet genau eine Karte darunter
  var sel=null,SSH=null;
- var slListe=function(){var l0=J.su||[],B=blattC("#4f9a45","📖 Alle Einträge","Filtere nach Jahr, Monat oder Woche. Tippe einen Eintrag an, um alles zu lesen."),bd=B.bd,fl="",fy="",fm="",fw="",lb=el("div","mxbn-rl"),MN=["","Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+ var slListe=function(md){var l0=(J.su||[]).filter(function(x){return md==="tr"?!!x.tr:!x.tr}),B=blattC("#4f9a45",md==="tr"?"⚡ Meine Trigger":"🎭 Meine Aspekte","Filtere nach Jahr, Monat oder Woche. Tippe einen Eintrag an, um alles zu lesen."),bd=B.bd,fl="",fy="",fm="",fw="",lb=el("div","mxbn-rl"),MN=["","Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
   var zeig=function(){lb.innerHTML="";var l=l0.filter(function(x){return (!fl||(fl==="tr"?x.tr:!!x.t))&&(!fy||x.y===fy)&&(!fm||x.m===fm)&&(!fw||x.wk===fw)});
    if(!l.length){lb.appendChild(el("p","mxbn-info",l0.length?"Dazu gibt es keinen Eintrag.":"Noch keine Einträge. Tippe bei „Am Steuer“ einen Aspekt an, dann erscheint er hier."));return}
    l.forEach(function(x){var w=el("div","mxbn-rw"),r=btn("mxbn-rz",""),de=el("div","mxbn-rd");r.appendChild(el("span","zt",x.d+" · "+x.z+" Uhr"));r.appendChild(el("b","",(x.tr?"⚡ ":"")+ikon(x.ob||x.w)+" "+nm(x.ob||x.w)));
@@ -1192,7 +1192,7 @@ function mxbn_js() {
     if(x.t){de.appendChild(el("p","mxbn-rdl","Meine Notiz"));de.appendChild(el("p","mxbn-rdt",x.t))}
     if(!x.t&&!x.bl&&!x.tr)de.appendChild(el("p","mxbn-rdt","Ohne Notiz gespeichert."));
     r.onclick=function(){de.hidden=!de.hidden;r.classList.toggle("auf",!de.hidden)};w.appendChild(r);w.appendChild(de);lb.appendChild(w)})};
-  var ch=el("div","mxbn-ch");[["","Alle"],["tr","⚡ Trigger"],["no","📝 Mit Notiz"]].forEach(function(q){var c=btn("mxbn-chip"+(q[0]===fl?" on":""),q[1]);c.onclick=function(){fl=q[0];alle(ch,"button",function(y){y.classList.toggle("on",y===c)});zeig()};ch.appendChild(c)});bd.appendChild(ch);
+  var ch=el("div","mxbn-ch");[["","Alle"],["no","📝 Mit Notiz"]].forEach(function(q){var c=btn("mxbn-chip"+(q[0]===fl?" on":""),q[1]);c.onclick=function(){fl=q[0];alle(ch,"button",function(y){y.classList.toggle("on",y===c)});zeig()};ch.appendChild(c)});bd.appendChild(ch);
   var sl=function(ph,werte,set){var se=el("select","mxbn-sel"),o0=el("option","",ph);o0.value="";se.appendChild(o0);werte.forEach(function(v){var o=el("option","",v[1]);o.value=v[0];se.appendChild(o)});se.onchange=function(){set(se.value);zeig()};return se},
    uni=function(f){var m={},a=[];l0.forEach(function(x){var k=f(x);if(k&&!m[k[0]]){m[k[0]]=1;a.push(k)}});return a},fg=el("div","mxbn-fg");
   fg.appendChild(sl("Jahr",uni(function(x){return [x.y,x.y]}),function(v){fy=v}));fg.appendChild(sl("Monat",uni(function(x){return [x.m,MN[+x.m]]}).sort(function(a,b){return a[0]-b[0]}),function(v){fm=v}));fg.appendChild(sl("Woche",uni(function(x){return [x.wk,"Woche "+(+x.wk.split("-")[1])+" · "+x.wk.split("-")[0]]}),function(v){fw=v}));bd.appendChild(fg);
@@ -1215,7 +1215,9 @@ function mxbn_js() {
   B.fu.className="mxbn-sf ein";var f=btn("mxbn-pr","Schließen");f.onclick=B.zu;B.fu.appendChild(f)};
  var slUeb=function(){var uw=el("div","mxbn-uw mxbn-rh mxbn-ueb"),ub=el("div","mxbn-ubar","Im Überblick"),ug=el("div","mxbn-ug n6");
   var ut=function(ic,ti,su,fn,href,bg){var t=href?el("a","mxbn-ut"):btn("mxbn-ut","");if(href)t.href=href;if(bg){t.className+=" mxbn-pk bg-"+bg;t.appendChild(el("span","mxbn-pi"))}t.appendChild(el("i","",ic));t.appendChild(el("b","",ti));t.appendChild(el("small","",su));if(fn)t.onclick=fn;ug.appendChild(t);return t};
-  ut("📖","Alle Einträge","Nach Jahr, Monat, Woche",slListe);
+  var sA=(J.su||[]).filter(function(x){return !x.tr}).length,sT=(J.su||[]).length-sA;
+  ut("🎭","Aspekte",sA?sA+(sA===1?" Eintrag":" Einträge"):"Noch keine Einträge",function(){slListe("as")});
+  ut("⚡","Trigger",sT?sT+(sT===1?" Eintrag":" Einträge"):"Noch keine Einträge",function(){slListe("tr")});
   var gl=C.gsl||[],gp=gl.filter(function(x){return x[0]==="pos"}).length,gn=gl.filter(function(x){return x[0]==="neg"}).length;var go=gl.length-gp-gn;ut("💭","Glaubenssätze",gl.length?gp+" positiv · "+gn+" negativ"+(go?" · "+go+" offen":""):"Noch keine festgehalten",function(){gsUeb(gl)});
   if(C.wza)ut("🧰","Werkzeuge","Kleine Übungen für den Alltag",function(){wzBlatt("🧰 Werkzeuge: Aspekte",C.wza,"#4f9a45")});
   if(C.dd||C.ddz){var dt=ut("🧭","Deep Dive",C.dd?"Sätze ändern, Trigger und Aspekte integrieren":"Öffnet am 27. November",function(){if(C.dd)ddBlatt();else ddSperre()});if(dt)dt.className+=" mxbn-dg"+(C.dd?"":" zu")}
