@@ -453,32 +453,23 @@ add_action( 'admin_post_mxp_bud', function () {
 function mxp_bud_admin_html() {
 	$e = mxp_bud_einst(); $m = wp_date( 'Y-m' );
 	$ok = sanitize_key( $_GET['mxp_ok'] ?? '' ); $ziel = remove_query_arg( 'mxp_ok', ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '' ) );
-	$h = '<div class="mxk-card" id="mxp-budk"><h3>⚙️ Weitere Einstellungen</h3><p class="mxk-small">Jeder Kauf des Mentor Portals (Digistore 575883) öffnet automatisch alles. Das läuft im Hintergrund und muss nicht eingestellt werden.</p>';
+	$h = '<div class="mxk-card" id="mxp-budk"><h3>⚙️ Weitere Einstellungen</h3>';
 	if ( 'save' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Gespeichert.</p>'; }
 	if ( 'reset' === $ok ) { $h .= '<p style="margin:8px 0;padding:10px 12px;border-radius:10px;background:#e3f7e9;color:#1c7a3d;font-weight:700">✅ Dein Verbrauch ist zurückgesetzt.</p>'; }
 	$h .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxp_bud">' . wp_nonce_field( 'mxp_bud', 'n', false, false ) . '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $ziel ) . '">';
-	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="aktiv" value="1"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Gesprächszeit begrenzen (eingeschaltet lassen)</label>';
+	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="aktiv" value="1"' . ( $e['aktiv'] ? ' checked' : '' ) . '> Gesprächszeit begrenzen</label>';
 	$caps = mxp_bud_caps(); $zp = get_option( 'mxp_bzprod', array() ); $zp = is_array( $zp ) ? $zp : array();
 	// Seit 1.552.4: nur noch das Nötige sichtbar. Die Zuordnung der Käufe (Mentor Portal 575883 / 39562, frühere Einzelbereiche) läuft im Hintergrund weiter; ihre Werte werden unsichtbar mitgeschickt, damit das Speichern nichts löscht.
 	$pl = mxp_plaene();
-	$h .= '<div style="margin:10px 0;padding:10px;border-radius:12px;background:#f3f0ff"><b>Einführungsplätze</b>'
-		. '<p class="mxk-small" style="margin:4px 0 8px">Belegt: <b>' . (int) mxp_fr_belegt() . ' von ' . (int) mxp_fr_max() . '</b> (erstattete, zurückgebuchte und fehlgeschlagene Käufe zählen nicht).</p>'
-		. '<label style="display:block;margin:6px 0">Anzahl Einführungsplätze <input type="text" inputmode="numeric" name="fr_max" value="' . (int) mxp_fr_max() . '" style="width:70px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label></div>';
+	$h .= '<label style="display:block;margin:8px 0">Einführungsplätze (belegt ' . (int) mxp_fr_belegt() . ') <input type="text" inputmode="numeric" name="fr_max" value="' . (int) mxp_fr_max() . '" style="width:70px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px"></label>';
 	if ( mxp_nur_paket() ) { $h .= '<input type="hidden" name="nur_paket" value="1">'; }
 	foreach ( array( 'paket', 'paket_reg' ) as $pk ) { $h .= '<input type="hidden" name="plan[' . $pk . ']" value="' . esc_attr( $pl[ $pk ] ?? '' ) . '">'; }
 	foreach ( mxp_bereiche() as $k => $b ) {
-		if ( 'stress' === $k ) { // Ruhepol wird als eigenes Produkt verkauft, seine Nummern bleiben sichtbar
-			$in = 'width:110px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px';
-			$h .= '<div style="margin:10px 0;padding:10px;border-radius:12px;background:#f3f0ff"><b>Ruhepol (eigenes Produkt)</b>'
-				. '<label style="display:block;margin:6px 0">WooCommerce-Produkt-Nr. <input type="text" inputmode="numeric" name="woo[' . esc_attr( $k ) . ']" value="' . esc_attr( ! empty( $zp[ $k ]['woo'] ) ? (int) $zp[ $k ]['woo'] : '' ) . '" style="' . $in . '"></label>'
-				. '<label style="display:block;margin:6px 0">Digistore-Zahlungsplan-Nr. <input type="text" inputmode="numeric" name="plan[' . esc_attr( $k ) . ']" value="' . esc_attr( $pl[ $k ] ?? '' ) . '" style="' . $in . '"></label></div>';
-			continue;
-		}
 		$h .= '<input type="hidden" name="woo[' . esc_attr( $k ) . ']" value="' . esc_attr( ! empty( $zp[ $k ]['woo'] ) ? (int) $zp[ $k ]['woo'] : '' ) . '">'
 			. '<input type="hidden" name="plan[' . esc_attr( $k ) . ']" value="' . esc_attr( $pl[ $k ] ?? '' ) . '">';
 	}
-	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="test" value="1"' . ( $e['test'] ? ' checked' : '' ) . '> Auch für mich als Admin prüfen (zum Testen)</label>';
-	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="spar" value="1"' . ( mxp_spar_an() ? ' checked' : '' ) . '> Sparmodus (bessere Zwischenspeicherung, senkt die KI-Kosten)</label>';
+	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="test" value="1"' . ( $e['test'] ? ' checked' : '' ) . '> Als Admin testen</label>';
+	$h .= '<label style="display:block;margin:8px 0"><input type="checkbox" name="spar" value="1"' . ( mxp_spar_an() ? ' checked' : '' ) . '> Sparmodus</label>';
 	$h .= '<p style="margin:10px 0 0"><button type="submit" name="mxp_do" value="save" class="mxk-btn">Speichern</button> <button type="submit" name="mxp_do" value="reset" class="mxk-btn" style="background:#efe9ff!important;color:#3b1fb0!important;border:2px solid #7c4dff;font-weight:800;text-shadow:none">Meinen Verbrauch zurücksetzen</button></p></form>';
 	return $h . '</div>';
 }
