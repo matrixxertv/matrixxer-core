@@ -2,7 +2,7 @@
 /**
  * Heute für dich: alles Offene des Tages an einer Stelle (Tagesritual, Zähler, Logbuch, Nachtlabor,
  * Wandel, Klartraum, Übungsreihen). Erledigtes rutscht nach unten und wird grau.
- * Kachel in der App (oben), Kachel auf dem Desktop (ganz vorne), Eintrag im Schnellzugriff.
+ * Kachel in der App (oben), Kachel auf dem Desktop (ganz vorne).
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -404,14 +404,6 @@ add_filter( 'mxtg_g_vor', function ( $h, $uid ) {
 	$mehr = '';
 	return '<div class="mxht-t"><b>Heute für dich</b><small>' . ( $m[2] ? (int) $m[2] . ' offen' : 'Alles geschafft ✅' ) . ' · ' . (int) $m[0] . ' von ' . (int) $m[1] . ( function_exists( 'mxtg_serie' ) && ( $se = (int) mxtg_serie( $uid ) ) >= 1 ? ' · 🔥' . $se : '' ) . '</small>' . ( $m[2] ? $l . $mehr : '' ) . '<button type="button" id="mxht-tb">Alle ' . (int) $m[1] . ' anzeigen ▾</button></div>' . mxht_css();
 }, 10, 2 );
-
-// Schnellzugriff: Zeile "Heute offen"
-add_filter( 'mxsz_items', function ( $i ) {
-	if ( ! is_user_logged_in() ) { return $i; }
-	$m = mxht_zahlen( get_current_user_id() ); if ( ! $m[1] ) { return $i; }
-	array_unshift( $i, array( $m[2] ? '✅ Heute offen: ' . (int) $m[2] : '✅ Heute geschafft', function_exists( 'mxco_url' ) ? mxco_url() . '#mxht' : home_url( '/community/' ), (int) $m[0] . ' von ' . (int) $m[1] . ' erledigt' ) );
-	return $i;
-} );
 
 // ---------------------------------------------------------------------------
 // Einstellungen: Was steht in meiner Liste "Heute für dich"? (jeder Punkt einzeln wählbar)
