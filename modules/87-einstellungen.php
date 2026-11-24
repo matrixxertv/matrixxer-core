@@ -172,7 +172,7 @@ add_action( 'wp_ajax_mxse_zk_karte', function () {
 	$h = mxse_zk_karte_html( $uid, sanitize_key( wp_unslash( $_POST['s'] ?? '' ) ) ); if ( '' === $h ) { wp_send_json_error(); }
 	wp_send_json_success( array( 'html' => $h ) );
 } );
-// Die Karte mit ihren vier Reitern; $rl = die Tagesziele der Zähler aus der Zähler-Tabelle (fertiges HTML), $s = welcher Reiter offen ist
+// Die Karte mit ihren drei Reitern; $rl = die Tagesziele der Zähler aus der Zähler-Tabelle (fertiges HTML), $s = welcher Reiter offen ist
 function mxse_zaehler( $uid, $rl = '', $s = '' ) {
 	if ( ! function_exists( 'mxa_zk_alle' ) ) { return ''; } $alle = mxa_zk_alle( $uid ); if ( ! $alle ) { return ''; } $aus = mxa_zk_aus( $uid );
 	$karte = function ( $p, $z ) { return '<p class="mxk-small" style="margin:0 0 10px">' . esc_html( $p ) . '</p><div class="mxk-card mxse-mz">' . $z . '</div>'; };
@@ -180,16 +180,7 @@ function mxse_zaehler( $uid, $rl = '', $s = '' ) {
 	$z = ''; foreach ( $alle as $k => $t ) { $z .= mxse_zk_zeile( 'mxse_zk', $k, $t, ! isset( $aus[ $k ] ) ); }
 	$GLOBALS['mxse_zk_stand'] = array( count( $alle ) - count( array_intersect_key( $aus, $alle ) ), count( $alle ) );
 	$r = array( 'karte' => array( 'Zähler-Karte', $karte( 'Schalter an = der Zähler steht in deiner Zähler-Karte. Ausgeblendete Zähler behalten ihre Zahlen.', $z ) ) );
-	// 2. Mein Tag
-	if ( function_exists( 'mxht_wahl' ) && function_exists( 'mxht_sichtbar' ) ) {
-		$w = mxht_wahl( $uid ); $z = '';
-		foreach ( $alle as $k => $t ) {
-			if ( 'meditation' === $k && isset( $alle['atem'] ) ) { continue; } // Atmen und Meditieren sind in „Mein Tag“ ein gemeinsamer Punkt
-			$x = mxse_zk_tag_sid( $uid, $k ); $gem = 'atem' === $k && isset( $alle['meditation'] );
-			$z .= mxse_zk_zeile( 'mxse_zk_tag', $k, $gem ? '🌬 Atmen und 🧘 Meditieren' : $t, $x ? mxht_sichtbar( array( 'sid' => $x[0], 'aus' => $x[1] ? 0 : 1 ), $w ) : null, $x ? ( $gem ? 'Ein gemeinsamer Punkt: Geatmet oder meditiert' : '' ) : 'Hat keinen Punkt in „Mein Tag“' );
-		}
-		$r['tag'] = array( 'Mein Tag', $karte( 'Schalter an = der Zähler steht als Punkt in „Mein Tag“ und hakt sich ab, wenn du gezählt hast.', $z ) );
-	}
+	// (Der Reiter „Mein Tag“ entfällt seit 1.541.2: die Zähler stehen unten in „Mein Tag“ in der Zähler-Leiste, gesteuert über den Reiter „Zähler-Karte“.)
 	// 3. Logbuch: Daily-Karte
 	if ( function_exists( 'mxtb_ok' ) && mxtb_ok() && function_exists( 'mxtb_pr_auto_alle' ) && function_exists( 'mxtb_set' ) ) {
 		$st = mxtb_set();
