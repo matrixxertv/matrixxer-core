@@ -2016,6 +2016,7 @@ function mxtb_einstellungen() {
 	if ( in_array( 'zyklus', $s['an'], true ) ) {
 		$i = '<div class="mxse-zr"><label for="mxtb-zl">Übliche Zykluslänge (Tage)</label><input type="number" id="mxtb-zl" name="zyk_len" min="21" max="45" value="'
 			. ( ! empty( $s['zl'] ) ? (int) $s['zl'] : '' ) . '" placeholder="28"></div>'
+			. '<p class="mxk-small">Nur für den Anfang. Sobald du ein paar Perioden eingetragen hast, rechnet die App deine Zykluslänge selbst aus.</p>'
 			. '<p class="mxk-small">' . ( ! empty( $GLOBALS['mxtb_einst_zurueck'] ) ? 'Frühere Tage nachtragen: Datum wählen und hinzufügen.' : 'Früher nachtragen: ein Datum pro Zeile, z. B. 2026-10-03.' ) . '</p>';
 		// In Konto & Einstellungen wird daraus eine Liste mit Datumswähler (das Textfeld bleibt die Quelle, ein Datum pro Zeile)
 		foreach ( array( 'zyk_text' => array( 'zyk', 'mxtb-zt', 'Periodenbeginn' ), 'pe_text' => array( 'pe', 'mxtb-pt', 'Letzter Blutungstag' ), 'ov_text' => array( 'ov', 'mxtb-ot', 'Eisprung (bestätigt)' ) ) as $fn => $fx ) {
