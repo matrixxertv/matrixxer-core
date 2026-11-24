@@ -1406,7 +1406,7 @@ function mxln_js() {
   (H.bt||[]).forEach(function(b){if(b.id==="essen"&&ESS)a.push({id:"essen",i:"🍽️",t:"Ernährung",s:b.ok?b.s+" ✓":"Mahlzeiten und Supplemente",ok:!!b.ok,c:GCOL.essen})});
   (H.bt||[]).forEach(function(b){if(b.id==="sport")a.push({id:"sport",i:"🏃",t:"Sport",s:b.ok?b.s+" ✓":"Art und Dauer",ok:!!b.ok,c:GCOL.sport})});
   (H.bt||[]).forEach(function(b){if(b.id==="zyklus")a.push({id:"zyklus",i:"🌙",t:"Zyklus",s:b.ok?(H.zyk||b.s).split(" · ").pop()+" ✓":(H.zyk||"Heute noch nichts").split(" · ").pop(),ok:!!b.ok,warn:!b.ok&&new Date().getHours()>=17,c:GCOL.zyklus})});
-  if(H.lbok)a.push({id:"glb",i:"🫙",t:"Lichtblick aus meinem Glas wählen",s:H.lba?H.lba.t:"Hier erscheint ein früherer Lichtblick",ok:false,info:1,c:GCOL.glb});
+  if(H.lbok)a.push({id:"glb",i:"🫙",t:"Lichtblick aus meinem Glas wählen",s:"Zieh einen früheren",ok:false,info:1,c:GCOL.glb});
   if(H.satz)a.push({id:"satz",i:"🌟",t:"Mein tragender Satz",s:H.satz.t?"„"+H.satz.t+"“":"Ein Satz, der dich durch den Tag trägt",ok:!!H.satz.t,info:1,c:GCOL.satz});
   return a};
  // Mein tragender Satz: kurze Erklärung, aktueller Satz, ändern, aus den Glaubenssätzen übernehmen, Dauer
