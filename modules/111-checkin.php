@@ -25,7 +25,7 @@ function mxci_jetzt() { $h = function_exists( 'mxnl_stunde' ) ? (int) mxnl_stund
 function mxci_klicks() { return array( 'mxci-p', 'mxci-ed', 'mxci-rk', 'mxci-ovx', 'mxci-fb', 'mxci-sm1', 'mxci-wsp', 'mxci-ch', 'mxci-ddk', 'mxci-ddo' ); }
 
 function mxci_html( $uid ) {
-	return mxci_css() . '<div class="mxci mxci1" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( mxci_wo_cfg( $uid ) ) ) . '" data-hn="' . esc_attr( wp_json_encode( array( 'k' => mxci_hn( $uid ), 'n' => wp_create_nonce( 'mxci' ), 'u' => admin_url( 'admin-ajax.php' ) ) ) ) . '"><div class="mxci-kopf mxci1-k"><b>Mein Check-in</b><em id="mxci1-n"></em></div><div class="mxci-pn" id="mxci-e"></div></div>' . mxci_js() . mxci_ov_assets();
+	return mxci_css() . '<div class="mxci mxci1" id="mxci" data-bt="' . esc_attr( wp_json_encode( mxci_bt_cfg() ) ) . '" data-wo="' . esc_attr( wp_json_encode( ! empty( mxci_zeilen( $uid )['wo'] ) ? mxci_wo_cfg( $uid ) : new \stdClass() ) ) . '" data-hn="' . esc_attr( wp_json_encode( array( 'k' => mxci_hn( $uid ), 'n' => wp_create_nonce( 'mxci' ), 'u' => admin_url( 'admin-ajax.php' ) ) ) ) . '"><div class="mxci-kopf mxci1-k"><b>Mein Check-in</b><em id="mxci1-n"></em></div><div class="mxci-pn" id="mxci-e"></div></div>' . mxci_js() . mxci_ov_assets();
 }
 // Smiley-Reihen „Wie geht es dem Körper?“ und „Wie ist die Beziehung?“ unter Stimmung und Energie (nur, wenn der Baustein im Logbuch eingeschaltet ist).
 // Gespeichert wird in denselben Feldern des Logbuchs wie bisher (ko_gesamt, be_stim je Tageszeit).
@@ -187,7 +187,7 @@ function mxci_css() {
 .mxci .mxci-rk{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:46px;margin:0;padding:6px 10px;border:0;border-radius:0;background:transparent;color:#14112b;font:inherit;text-align:left;text-decoration:none;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}
 .mxci-ri{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#ece5ff;font-style:normal;font-size:16px;font-weight:800;line-height:1;color:#4b2fd0}.mxci-r.ok .mxci-ri{background:#1a9a4a;color:#fff;font-size:15px}
 .mxci-rt{min-width:0}.mxci-rt b{display:block;font-size:15.5px;font-weight:800;line-height:1.25;color:#14112b}.mxci-rt small{display:block;margin-top:0;font-size:12.5px;line-height:1.3;color:#6a6585;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mxci-r.ok .mxci-rt small{color:#2d7a47}.mxci-rc{font-style:normal;font-size:22px;line-height:1;color:#9a8fcf;transition:transform .2s}.mxci-r.auf .mxci-rc{transform:rotate(90deg);color:#7c4dff}.mxci-r.auf{overflow:visible}.mxci-r.auf .mxci-rk{border-radius:14px 14px 0 0}.mxmr-sh textarea,.mxmr-sh input{-webkit-transform:none;transform:none;-webkit-appearance:none;appearance:none}
+.mxci-r.ok .mxci-rt small{color:#2d7a47}.mxci-rc.kn{font-size:13px;font-weight:800;padding:7px 13px;border-radius:999px;background:#7c4dff;color:#fff;white-space:nowrap}.mxci-r.auf .mxci-rc.kn{transform:none}.mxci-rc{font-style:normal;font-size:22px;line-height:1;color:#9a8fcf;transition:transform .2s}.mxci-r.auf .mxci-rc{transform:rotate(90deg);color:#7c4dff}.mxci-r.auf{overflow:visible}.mxci-r.auf .mxci-rk{border-radius:14px 14px 0 0}.mxmr-sh textarea,.mxmr-sh input{-webkit-transform:none;transform:none;-webkit-appearance:none;appearance:none}
 .mxci-rc.pl{color:#2d7a47;font-size:26px;font-weight:700}.mxci-r.auf .mxci-rc.pl{transform:none}
 .mxci .mxci-ed{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin:0;padding:6px 12px;border:1.5px dashed #bfe5cb;border-radius:14px;background:#f3fbf5;color:#2d7a47;font:inherit;font-size:14.5px;font-weight:800;text-align:left;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:0}.mxci-ed i{margin-left:auto;font-style:normal;font-size:20px;line-height:1;transition:transform .2s}.mxci-ed.on i{transform:rotate(90deg)}
 .mxci-bl{margin:14px 0 6px;font-size:15px;font-weight:700;color:#6a6585}.mxci-sm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -244,7 +244,7 @@ function mxci_js() {
    if(cur&&cur!==k)zu(cur,function(er){if(!er)los()});else los()};
   // mehr: Text für „noch einen eintragen“; die Zeile bleibt grün und abgehakt, rechts steht dann ein Plus
   L.refresh=function(){all.forEach(function(r){var x=it[r.k],o=!!r.ok(),hn=!!HN[r.k]&&!!r.ok0&&!r.ok0();var hb=!o&&!!(r.halb&&r.halb());x.w.classList.toggle("ok",o);x.w.classList.toggle("hn",hn);x.w.classList.toggle("halb",hb);x.i.textContent=o?"✓":(hb?"◐":(r.ic||"•"));x.s.textContent=hn?"Heute nicht":(r.sub&&!o?r.sub:r.wert()+(r.mehr&&o?" · "+r.mehr:""));x.s.hidden=!x.s.textContent;if(x.hl)x.hl.hidden=o&&!hn;
-   x.c.textContent=r.mehr&&o?"＋":"›";x.c.classList.toggle("pl",!!(r.mehr&&o))});
+   var kn=!!(r.knopf&&!o&&!hn);x.c.textContent=r.mehr&&o?"＋":(kn?r.knopf:"›");x.c.classList.toggle("pl",!!(r.mehr&&o));x.c.classList.toggle("kn",kn)});
    // Erledigtes wandert nach unten in eine zugeklappte Zeile; die gerade geöffnete Zeile bleibt, wo sie ist
    // In den Stationen von „Mein Tag“ (modules/99-dein-tag.php) bleibt jede Zeile an ihrem Platz: Erledigtes wird grün, wandert aber nicht in eine Sammelzeile
     if(host.id==="mxci-e"&&document.getElementById("mxsn")){if(ed)ed.hidden=true;all.forEach(function(r){it[r.k].w.hidden=false});try{document.dispatchEvent(new CustomEvent("mxsn:neu"))}catch(sx){}return}
@@ -264,7 +264,7 @@ function mxci_js() {
   var post=function(p,cb){var f=new FormData(),k;f.append("action","mxci_wo");f.append("n",cfg.n);for(k in p)f.append(k,p[k]);
    fetch(cfg.u,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){if(j.data&&j.data.wo)Wo=j.data.wo;cb("")}else cb((j&&typeof j.data==="string"&&j.data)||"Das hat leider nicht geklappt.")}).catch(function(){cb("Keine Verbindung.")})};
   [["e"]].forEach(function(q){var g=q[0],h=document.getElementById("mxci-e");if(!h||h.mxciWo)return;h.mxciWo=1;
-   var rw={k:"wo"+g,ic:"📅",t:"52 Wochen · Woche "+Wo.w,wert:function(){return Wo.ok?"Eingetragen":(Wo.t||"noch offen")},
+   var rw={k:"wo"+g,ic:"📅",t:"52 Wochen · Woche "+Wo.w,knopf:"Eintragen",wert:function(){return Wo.ok?"Eingetragen":(Wo.t||"noch offen")},
     ok:function(){return !!Wo.ok},fertig:false,
     bau:function(bd){var ta=el("textarea",""),ch=el("label","mxci-wcb"),cb=el("input"),bar=el("div","mxci-wbar"),sv=el("button","mxci-fb",Wo.ok?"Eintrag ändern":"Eintrag speichern"),L=h.mxciL;
      bd.appendChild(el("p","mxci-bl",Wo.t||""));ta.rows=4;ta.maxLength=5000;ta.className="mxci-wta";ta.placeholder="Was hast du heute geübt oder erlebt? Dein Aha-Moment?";ta.value=Wo.tx||"";bd.appendChild(ta);
@@ -357,7 +357,7 @@ function mxci_zeilen( $uid ) {
 		'intention' => ! mxci_abgewaehlt( $uid, array( 'nl_a5' ) ), 'stimmung' => true, 'ern' => $ein( 'ernaehrung' ) || $ein( 'mittel' ),
 		'lb' => function_exists( 'mxz_c' ) && mxz_c( 'dankbarkeit' ) && ! mxci_abgewaehlt( $uid, array(), array( 'Dankbar gewesen' ) ),
 		'jetzt' => function_exists( 'mxjz_jt' ) && mxjz_jt( $uid ), 'zy' => function_exists( 'mxdd_zyklus_daten' ) && $ein( 'zyklus' ),
-		'satz' => function_exists( 'mxjz_sz' ) && null !== mxjz_sz( $uid ), 'tb' => function_exists( 'mxjz_tb_an' ) && mxjz_tb_an( $uid ), 'frage' => true, 'wo' => ! empty( $wo['w'] ),
+		'satz' => function_exists( 'mxjz_sz' ) && null !== mxjz_sz( $uid ), 'tb' => function_exists( 'mxjz_tb_an' ) && mxjz_tb_an( $uid ), 'frage' => true, 'wo' => ! empty( $wo['w'] ) && ! mxci_abgewaehlt( $uid, array( 'wb_woche' ), array( 'Wochen-Journal geschrieben' ) ),
 	);
 }
 // Welche Zeile deckt einen Punkt aus „Mein Tag“ ab? '' = keine
