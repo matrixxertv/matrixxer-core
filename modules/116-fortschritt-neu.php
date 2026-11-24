@@ -1021,6 +1021,32 @@ function mxfn_selbst_daten( $uid ) {
 	foreach ( function_exists( 'mxbo_starts' ) ? (array) mxbo_starts( $uid ) : array() as $x ) { if ( is_array( $x ) && ! empty( $x['ts'] ) && '' !== trim( (string) ( $x['w'] ?? '' ) ) ) { $s[] = array( 'd' => $tag( $x['ts'] ), 'ob' => $ob( $x['w'] ) ); } }
 	return $c[ $uid ] = array( 'a' => $a, 't' => $t, 's' => $s );
 }
+// Wer ist in welcher Zyklusphase am Steuer (seit 1.549.0): die Aspektwechsel aus dem Beobachter, je Phase des eigenen Zyklus
+function mxfn_zy_phasen( $D ) {
+	if ( ! function_exists( 'mxtb_phase' ) || ! function_exists( 'mxtb_set' ) ) { return ''; }
+	$st = mxtb_set(); $ph = array( 'periode' => array(), 'vor' => array(), 'eisprung' => array(), 'nach' => array(), 'vorper' => array() ); $ges = 0;
+	foreach ( (array) ( $D['a'] ?? array() ) as $x ) {
+		if ( '' === (string) ( $x['ob'] ?? '' ) ) { continue; } $p = mxtb_phase( (string) $x['d'], $st ); if ( ! $p ) { continue; }
+		$k = (string) $p['phase']; $k = ( 'nach1' === $k || 'nach2' === $k ) ? 'nach' : $k; if ( ! isset( $ph[ $k ] ) ) { continue; }
+		$ph[ $k ][ $x['ob'] ] = ( $ph[ $k ][ $x['ob'] ] ?? 0 ) + 1; $ges++;
+	}
+	if ( $ges < 1 ) { return ''; }
+	$def = array( 'periode' => array( '🩸', 'Periode', '#b4405a' ), 'vor' => array( '🌱', 'Vor dem Eisprung', '#4f9a45' ), 'eisprung' => array( '🌸', 'Eisprung', '#c8921a' ), 'nach' => array( '🌙', 'Nach dem Eisprung', '#6b7bb5' ), 'vorper' => array( '⚠️', 'Kurz vor der Periode', '#c9704a' ) );
+	$h = '<div class="mxfp-g">';
+	foreach ( $def as $k => $d ) {
+		$l = $ph[ $k ]; $n = array_sum( $l ); arsort( $l );
+		$h .= '<div class="mxfp-k" style="--c:' . $d[2] . '"><div class="mxfp-h">' . $d[0] . ' ' . esc_html( $d[1] ) . '</div><div class="mxfp-b">';
+		if ( $n < 4 ) { $h .= '<p class="mxfp-w">Noch zu wenig Einträge (' . (int) $n . '). Je mehr Aspektwechsel du einträgst, desto klarer wird das Bild.</p>'; }
+		else {
+			$top = array_slice( $l, 0, 3, true ); $f = (string) array_key_first( $top ); $mx = max( $top );
+			$h .= '<p class="mxfp-s">Meist am Steuer: <b>' . esc_html( $f ) . '</b><br><small>' . (int) $top[ $f ] . ' von ' . (int) $n . ' Einträgen</small></p><div class="mxfn-bs">';
+			foreach ( $top as $a => $c ) { $h .= '<div class="mxfn-b"><span>' . esc_html( $a ) . '</span><i><u style="width:' . (int) round( 100 * $c / $mx ) . '%;background:' . $d[2] . '"></u></i><b>' . (int) $c . '</b></div>'; }
+			$h .= '</div>';
+		}
+		$h .= '</div></div>';
+	}
+	return $h . '</div><p class="mxfp-n">Aus ' . (int) $ges . ' Aspektwechseln. Ein Muster zeigt sich erst nach zwei bis drei Zyklen. Das ist ein Hinweis zum Beobachten, keine Diagnose.</p>';
+}
 // Themenblock (seit 1.546.0): Rahmen in der Farbe des Themas mit Balken oben, darin die Abschnitte. $cls: voll (ganze Breite), sp2 (Abschnitte in 2 Spalten), cl2 (Abschnitte fließen in 2 Spalten)
 function mxfb_blk( $c, $ic, $t, $sub, $in, $cls = '', $ic2 = '' ) {
 	if ( '' === trim( (string) $in ) ) { return ''; }
@@ -1079,9 +1105,10 @@ function mxfn_k_selbst( $uid ) {
 	$Z = array( 'mit' => '', 'asp' => '', 'trg' => '', 'ws' => '' ); $paar = function ( $m, $min, $fmt ) { $l = array(); uasort( $m, function ( $p, $q ) { return array_sum( $q ) - array_sum( $p ); } ); foreach ( $m as $k => $x ) { $s = array_sum( $x ); if ( $s < $min || count( $l ) >= 4 ) { continue; } arsort( $x ); $b = (string) array_key_first( $x ); $l[] = sprintf( $fmt, '<b>' . esc_html( $k ) . '</b>', '<b>' . esc_html( $b ) . '</b>', (int) $x[ $b ], $s ); } return $l; };
 	$Z['asp'] .= mxfn_s( 'Wer in welcher Situation am Steuer ist', mxfn_liste( $paar( $sa, 5, 'In der Situation %1$s ist meist %2$s am Steuer (%3$d von %4$d Malen)' ) ), 'Deine häufigsten Situationen und wer dann bei dir übernimmt.' );
 	$Z['trg'] .= mxfn_s( 'Welcher Auslöser wen ruft', mxfn_liste( $paar( $tap, 3, 'Wenn dich %1$s auslöst, reagiert meist %2$s (%3$d von %4$d Malen)' ) ), 'Was dich auslöst und welcher Aspekt dann reagiert.' );
-	if ( function_exists( 'mxln_zyklus' ) && mxln_zyklus( $heute ) && function_exists( 'mxln_zy_hg_auswertung' ) && function_exists( 'mxtb_set' ) ) { $hg = (string) mxln_zy_hg_auswertung( mxtb_set() ); if ( '' !== trim( wp_strip_all_tags( $hg ) ) ) { $Z['asp'] .= '<div class="mxfb-span">' . mxfn_s( 'Aspekte und Zyklus', '<div class="mxfn-alt">' . $hg . '</div>', 'Welcher Aspekt an welchem Zyklustag im Hintergrund da ist, aus deinem Logbuch.' ) . '</div>'; } }
+	$hgx = ''; if ( function_exists( 'mxln_zyklus' ) && mxln_zyklus( $heute ) && function_exists( 'mxln_zy_hg_auswertung' ) && function_exists( 'mxtb_set' ) ) { $hg = (string) mxln_zy_hg_auswertung( mxtb_set() ); if ( '' !== trim( wp_strip_all_tags( $hg ) ) ) { $hgx = $hg; } $pk = mxfn_zy_phasen( $D ); if ( '' !== $pk ) { $Z['asp'] .= '<div class="mxfb-span">' . mxfn_s( 'Wer ist in welcher Zyklusphase am Steuer?', $pk, 'Aus deinen Aspektwechseln, zugeordnet zu Periode, Eisprung und den Tagen dazwischen.' ) . '</div>'; } }
 	// Alles im Detail
 	$T = array( 'asp' => '', 'trg' => '', 'gl' => '', 'ws' => '', 'ins' => '' ); $top = function ( $l, $max ) { arsort( $l ); return array_slice( $l, 0, $max, true ); };
+	if ( '' !== $hgx ) { $T['asp'] .= '<div class="mxfb-span">' . mxfn_s( 'Aspekte und Zyklus nach Zyklustag', '<div class="mxfn-alt">' . $hgx . '</div>', 'Welcher Aspekt an welchem Zyklustag im Hintergrund da ist, aus deinem Logbuch.' ) . '</div>'; }
 	if ( $art['rolle'] || $art['ausgeloest'] ) { $T['asp'] .= mxfn_s( 'Wie Wechsel entstehen', mxfn_balken( array_filter( array( '🎭 Rolle oder Situation' => $art['rolle'], '⚡ Plötzlich ausgelöst' => $art['ausgeloest'], 'Ohne Angabe' => $art[''] ) ) ) ); }
 	if ( $sit ) { $T['asp'] .= mxfn_s( 'Wo du wechselst', mxfn_balken( $top( $sit, 6 ) ) ); }
 	if ( array_sum( $zeit ) > 0 ) { $T['asp'] .= mxfn_s( 'Wann du wechselst', mxfn_balken( array_filter( $zeit ) ) ); }
@@ -1857,7 +1884,7 @@ function mxfn_css() {
 .mxfn-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--p,#f1f5f9)}
 .mxfn-tabs button,.mxfn-tabs button:hover,.mxfn-tabs button:focus{flex:1 1 auto!important;width:auto!important;max-width:none!important;min-width:-webkit-max-content!important;min-width:max-content!important;white-space:nowrap;min-height:42px;margin:0;padding:6px 4px;border-radius:11px!important;border:0!important;background:transparent!important;color:#14112b!important;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:none!important;text-transform:none;letter-spacing:0}
 .mxfn-tabs button.on,.mxfn-tabs button.on:hover,.mxfn-tabs button.on:focus{background:var(--c,#64748b)!important;color:#fff!important}
-.mxfn-tp[hidden]{display:none!important}
+.mxfn-tp[hidden]{display:none!important}.mxfp-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.mxfp-k{border:2px solid var(--c);border-radius:14px;overflow:hidden;background:#fff;min-width:0}.mxfp-h{background:var(--c);color:#fff;font-weight:800;font-size:14px;padding:8px 10px}.mxfp-b{padding:9px 10px}.mxfp-s{margin:0 0 8px;font-size:14px;line-height:1.4}.mxfp-s small{color:#5d5878;font-size:12.5px}.mxfp-w{margin:0;font-size:13px;color:#6a6585}.mxfp-n{margin:10px 0 0;font-size:12.5px;color:#5d5878}.mxfp-k .mxfn-b{margin:4px 0}@media(max-width:699px){.mxfp-g{grid-template-columns:1fr}}
 .mxfb-erkl{margin:0 0 12px;padding:9px 12px;border-radius:12px;background:#f4f2f8;font-size:13.5px;line-height:1.4;color:#3d3a58!important}.mxfb-erkl b{color:#14112b!important}
 .mxfb-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 6px}.mxfb-blk{min-width:0;border:2px solid var(--c);border-radius:16px;background:#fff;overflow:hidden}
 .mxfb-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0;padding:9px 14px;background:var(--c);font-size:16px;line-height:1.3;color:#fff!important}.mxfb-h span,.mxfb-h b{color:#fff!important;font-weight:800}.mxfb-h small{font-size:12.5px;font-weight:600;opacity:.92;color:#fff!important}
