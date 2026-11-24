@@ -271,10 +271,32 @@ function mxdd_stationen_js() {
  zeig();setTimeout(zeig,150);setTimeout(zeig,600)})();
 JS . '</script>';
 }
+// Seit 1.541.1: Zähler, die unten in „Mein Tag“ in der Zähler-Leiste stehen, erscheinen nicht noch einmal als Kachel in den Stationen (ausgeblendete Zähler bleiben als Kachel).
+function mxdd_panel_zaehler( $uid ) {
+	static $c = array(); if ( isset( $c[ $uid ] ) ) { return $c[ $uid ]; }
+	$r = array( 's' => array(), 't' => array() );
+	if ( ! function_exists( 'mxz_liste' ) || ! function_exists( 'mxdd_zaehler_html' ) ) { return $c[ $uid ] = $r; }
+	try {
+		$aus = function_exists( 'mxa_zk_aus' ) ? mxa_zk_aus( $uid ) : array();
+		foreach ( (array) mxz_liste() as $z ) { if ( isset( $aus[ (string) $z['slug'] ] ) ) { continue; } $r['s'][ (string) $z['slug'] ] = 1; $r['t'][ mb_strtolower( trim( (string) $z['titel'] ) ) ] = 1; }
+		if ( function_exists( 'mxa_zk_extra' ) ) { foreach ( (array) mxa_zk_extra( $uid ) as $xz ) { if ( ! isset( $aus[ 'x_' . $xz[0] ] ) ) { $r['s'][ 'x_' . $xz[0] ] = 1; } } }
+	} catch ( \Throwable $e ) { return $c[ $uid ] = array( 's' => array(), 't' => array() ); }
+	return $c[ $uid ] = $r;
+}
+function mxdd_im_zaehler( $x, $uid ) {
+	$pz = mxdd_panel_zaehler( $uid ); if ( ! $pz['s'] ) { return false; }
+	if ( ! function_exists( 'mxdl_art' ) ) { return false; }
+	$a = mxdl_art( $x );
+	if ( 'plus_z' === $a[0] ) { $cz = function_exists( 'mxz_c' ) ? mxz_c( $a[2] ) : null; return $cz && 'tipp' === $cz['art'] && isset( $pz['s'][ (string) $a[2] ] ); }
+	if ( 'plus_pr' === $a[0] ) { $n = mb_strtolower( trim( (string) ( $x['sl'] ?? '' ) ) ); return '' !== $n && isset( $pz['t'][ $n ] ); }
+	if ( 'iw' === (string) ( $x['ext'] ?? '' ) ) { return isset( $pz['s']['x_int'] ); }
+	return false;
+}
 function mxdd_html( $uid ) {
 	delete_user_meta( $uid, 'mxdl_aktiv' );
 	$gr = mxht_gruppiert( $uid ); $tot = 0; $ok = 0;
 	if ( function_exists( 'mxci_deckt' ) ) { foreach ( $gr as $g0 => $l0 ) { $gr[ $g0 ] = array_values( array_filter( $l0, function ( $x ) use ( $uid ) { return ! mxci_deckt( $x, $uid ); } ) ); if ( ! $gr[ $g0 ] ) { unset( $gr[ $g0 ] ); } } } // steht schon als Zeile im Check-in
+	foreach ( $gr as $g0 => $l0 ) { $gr[ $g0 ] = array_values( array_filter( $l0, function ( $x ) use ( $uid ) { return ! mxdd_im_zaehler( $x, $uid ); } ) ); if ( ! $gr[ $g0 ] ) { unset( $gr[ $g0 ] ); } } // steht schon in der Zähler-Leiste unten
 	foreach ( $gr as $l ) { foreach ( $l as $x ) { if ( 'st_heute' === ( $x['sid'] ?? '' ) || ( 'g_satz' === ( $x['sid'] ?? '' ) && mxdd_hat_satzzaehler( $gr ) ) ) { continue; } $tot++; if ( mxdd_ok( $x, $uid ) ) { $ok++; } } }
 	$nonce = wp_create_nonce( 'mxdl' ); $heute = function_exists( 'mxa_start_url' ) ? mxa_start_url() : mxco_url();
 	$wurzel = ' id="mxdd" data-az="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-n="' . esc_attr( $nonce ) . '" data-u="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-s="' . esc_url( mxdl_url() ) . '"';
