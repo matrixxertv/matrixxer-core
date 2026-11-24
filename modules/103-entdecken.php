@@ -569,7 +569,7 @@ function mxfrei_js() {
     var fo=e.target;if(!fo||!B.contains(fo)||(fo.method||"").toLowerCase()!=="post"||!jetzt)return;
     e.preventDefault();var nr=++lauf,hier=jetzt,kn=fo.querySelector("button[type=submit],button:not([type]),input[type=submit]");if(kn){kn.disabled=true;if(kn.tagName==="BUTTON")kn.textContent="Wird gesendet …"}
     var fd=new FormData(fo);if(e.submitter&&e.submitter.name)fd.append(e.submitter.name,e.submitter.value);
-    fetch(fo.action,{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){
+    fetch(fo.getAttribute("action"),{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){
       if(!r.ok)throw {f:1};
       var z=new URL(hier);try{new URL(r.url).searchParams.forEach(function(v,k){if(["ansicht","a","l","teil","page_id","mxb","mxr"].indexOf(k)<0)z.searchParams.set(k,v)})}catch(er){}
       return fetch(mitMxb(z.toString()),{credentials:"same-origin"});
