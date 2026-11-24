@@ -202,12 +202,20 @@ function mxp_fr_belegt() {
 function mxp_fr_frei() { return max( 0, mxp_fr_max() - mxp_fr_belegt() ); }
 function mxp_fr_html( $a = array() ) {
 	$max = mxp_fr_max(); if ( $max < 1 ) { return ''; }
-	$a = shortcode_atts( array( 'preis' => '39 €' ), (array) $a ); $frei = mxp_fr_frei();
-	$st = 'margin:10px 0;padding:12px 14px;border-radius:14px;text-align:center;border:1px solid #b9a6f5;background:#f3f0ff;color:#2b1b6e';
+	$a = shortcode_atts( array( 'preis' => '39 €', 'spaeter' => '', 'design' => '' ), (array) $a ); $frei = mxp_fr_frei();
+	$dunkel = ( 'dunkel' === (string) $a['design'] );
+	$st = $dunkel
+		? 'margin:0 0 14px;padding:12px 14px;border-radius:14px;text-align:center;border:2px solid #e0b85a;background:rgba(224,184,90,.12);color:#fff;line-height:1.45'
+		: 'margin:10px 0;padding:12px 14px;border-radius:14px;text-align:center;border:1px solid #b9a6f5;background:#f3f0ff;color:#2b1b6e';
+	$sp = '' !== trim( (string) $a['spaeter'] ) ? ' Später ' . esc_html( $a['spaeter'] ) . ' im Monat.' : '';
 	if ( $frei > 0 ) {
-		return '<div class="mxp-fr" style="' . $st . '"><b>Einführungspreis ' . esc_html( $a['preis'] ) . ' im Monat</b><br>Noch <b>' . (int) $frei . ' von ' . (int) $max . '</b> Plätzen frei. Wer jetzt dabei ist, behält diesen Preis für immer. Je mehr Bereiche dazukommen, desto höher wird der Preis für alle, die später einsteigen.</div>';
+		$zahl = $dunkel
+			? '<span style="display:block;font-size:clamp(20px,3cqi,28px);font-weight:800;color:#e0b85a">Noch ' . (int) $frei . ' von ' . (int) $max . ' Plätzen frei</span>'
+			: 'Noch <b>' . (int) $frei . ' von ' . (int) $max . '</b> Plätzen frei.';
+		if ( $dunkel ) { return '<div class="mxp-fr" style="' . $st . '">' . $zahl . '<span style="display:block;font-size:14px;opacity:.9">Wer jetzt dabei ist, behält den Einführungspreis für immer.' . $sp . '</span></div>'; }
+		return '<div class="mxp-fr" style="' . $st . '"><b>Einführungspreis ' . esc_html( $a['preis'] ) . ' im Monat</b><br>' . $zahl . ' Wer jetzt dabei ist, behält diesen Preis für immer.' . $sp . '</div>';
 	}
-	return '<div class="mxp-fr" style="' . $st . '"><b>Die ersten ' . (int) $max . ' Einführungsplätze sind vergeben.</b><br>Wer jetzt einsteigt, zahlt den aktuellen Preis. Er steigt, wenn weitere Bereiche dazukommen.</div>';
+	return '<div class="mxp-fr" style="' . $st . '"><b>Die ersten ' . (int) $max . ' Einführungsplätze sind vergeben.</b><br>Wer jetzt einsteigt, zahlt den aktuellen Preis.' . $sp . '</div>';
 }
 add_shortcode( 'matrixxer_plaetze', 'mxp_fr_html' );
 // Für jeden Einzelbereich ein verstecktes WooCommerce-Produkt anlegen (damit die Bestellung entsteht und der Zugang vergeben wird)
@@ -423,7 +431,7 @@ function mxp_bud_admin_html() {
 	$pl = mxp_plaene();
 	$in = 'width:110px;padding:6px 8px;border:1px solid #c9c2e8;border-radius:8px';
 	$h .= '<div style="margin:10px 0;padding:10px;border-radius:12px;background:#f3f0ff"><b>Gesamtpaket mit Einführungspreis</b>'
-		. '<p class="mxk-small" style="margin:4px 0 8px">Belegt: <b>' . (int) mxp_fr_belegt() . ' von ' . (int) mxp_fr_max() . '</b> Einführungsplätzen (erstattete und zurückgebuchte Käufe zählen nicht). Auf der Webseite zeigst du den Zähler mit dem Kurzcode <code>[matrixxer_plaetze]</code>, optional <code>[matrixxer_plaetze preis="39 €"]</code>. Den Preis bei Digistore stellst du selbst um, wenn alle Plätze vergeben sind.</p>'
+		. '<p class="mxk-small" style="margin:4px 0 8px">Belegt: <b>' . (int) mxp_fr_belegt() . ' von ' . (int) mxp_fr_max() . '</b> Einführungsplätzen (erstattete und zurückgebuchte Käufe zählen nicht). Auf der Webseite zeigst du den Zähler mit dem Kurzcode <code>[matrixxer_plaetze]</code>, optional <code>[matrixxer_plaetze preis="39 €" spaeter="69 €" design="dunkel"]</code> (dunkel für die Produktseite). Den Preis bei Digistore stellst du selbst um, wenn alle Plätze vergeben sind.</p>'
 		. '<label style="display:block;margin:6px 0"><input type="checkbox" name="nur_paket" value="1"' . ( mxp_nur_paket() ? ' checked' : '' ) . '> Ich verkaufe nur das Gesamtpaket (Digistore schickt keine Zahlungsplan-Nr.). Jeder Kauf des Mentor-Portal-Produkts öffnet dann alle Bereiche.</label>'
 		. '<label style="display:block;margin:6px 0">Zahlungsplan-Nr. Einführungspreis <input type="text" inputmode="numeric" name="plan[paket]" value="' . esc_attr( $pl['paket'] ?? '' ) . '" style="' . $in . '"></label>'
 		. '<label style="display:block;margin:6px 0">Zahlungsplan-Nr. regulärer Paketpreis (später) <input type="text" inputmode="numeric" name="plan[paket_reg]" value="' . esc_attr( $pl['paket_reg'] ?? '' ) . '" style="' . $in . '"></label>'
