@@ -33,7 +33,8 @@ function mxp_gesperrt_keys() { return array_values( array_diff( array_keys( mxp_
 // FREIGABEN (seit 1.488.0): Nichts öffnet sich von selbst, kein Datum, kein Schalter. Offen für Käufer ist nur, was in dieser Liste steht.
 // Die Liste wird ausschließlich im Code geändert, und nur nach ausdrücklicher schriftlicher Freigabe durch Nicki.
 // Mögliche Einträge: 'portal' (Mentor Portal als Ganzes), 'wissen', 'wandel', 'klartraum', 'durchlauf', 'traumdeutung', 'analyse'. Die Academy gehört nicht zum Mentor Portal (frei im BaseCamp). Ruhepol ('stress') ist schon offen.
-function mxp_freigaben() { return array(); }
+// 24.11.2026: Nicki hat schriftlich freigegeben: Wer das Mentor Portal kauft, bekommt sofort alle vorhandenen Bereiche.
+function mxp_freigaben() { return array( 'portal', 'wissen', 'wandel', 'klartraum', 'durchlauf', 'traumdeutung', 'analyse' ); }
 function mxp_ist_frei( $key ) {
 	if ( ! in_array( $key, mxp_gesperrt_keys(), true ) ) { return true; }
 	return in_array( $key, mxp_freigaben(), true );
