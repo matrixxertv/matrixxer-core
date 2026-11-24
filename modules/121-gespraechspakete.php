@@ -187,6 +187,32 @@ add_action( 'admin_post_mxgp_save', function () {
 	}
 	wp_safe_redirect( add_query_arg( 'mxgp_ok', $ok, $ziel ) ); exit;
 } );
+// Käuferliste: alle bezahlten Bestellungen des Mentor Portals (zugeklappt im Admin)
+function mxgp_kaeufer_html() {
+	if ( ! function_exists( 'wc_get_orders' ) || ! function_exists( 'mxp_produkt_woo' ) ) { return ''; }
+	$z = array();
+	try {
+		foreach ( wc_get_orders( array( 'type' => 'shop_order', 'status' => array( 'completed', 'processing' ), 'limit' => 300, 'orderby' => 'date', 'order' => 'DESC' ) ) as $o ) {
+			if ( ! $o instanceof WC_Order ) { continue; }
+			$hat = false; foreach ( $o->get_items() as $it ) { if ( (int) $it->get_product_id() === (int) mxp_produkt_woo() ) { $hat = true; break; } }
+			if ( ! $hat ) { continue; }
+			$d = $o->get_date_created();
+			$z[] = '<div class="mxp-z" style="grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.5fr)"><span>' . esc_html( trim( $o->get_billing_first_name() . ' ' . $o->get_billing_last_name() ) ?: 'Kunde' ) . '<br><small style="opacity:.7">' . esc_html( $o->get_billing_email() ) . '</small></span><span>' . esc_html( $d ? $d->date_i18n( 'j.n.Y' ) : '' ) . '</span><span>' . ( $o->get_meta( '_mxp_fr' ) ? '⭐ 39 €' : '' ) . '</span></div>';
+		}
+	} catch ( \Throwable $e ) { unset( $e ); return ''; }
+	return '<details class="mxap-ul"><summary>Käufer (' . count( $z ) . ')</summary><div class="mxk-card">' . ( $z ? implode( '', $z ) : '<p class="mxk-small">Noch keine Käufer.</p>' ) . '</div></details>';
+}
+// Wer hat zusätzlich Gesprächszeit nachgebucht (Gesprächspaket oder von Hand): je Person Summe und Rest
+function mxgp_zusatz_html() {
+	$l = get_option( 'mxgp_log', array() ); $l = is_array( $l ) ? $l : array(); $w = array();
+	foreach ( $l as $z ) { $u = (int) $z[1]; if ( ! isset( $w[ $u ] ) ) { $w[ $u ] = array( 0.0, 0 ); } $w[ $u ][0] += (float) $z[2]; if ( (float) $z[2] > 0 ) { $w[ $u ][1]++; } }
+	$h = '';
+	foreach ( $w as $uid => $x ) {
+		$u = get_userdata( $uid );
+		$h .= '<div class="mxp-z" style="grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr) minmax(0,.6fr)"><span>' . esc_html( $u ? $u->display_name : 'Konto ' . $uid ) . '<br><small style="opacity:.7">' . esc_html( $u ? $u->user_email : '' ) . '</small></span><span>' . (int) $x[1] . 'x · ' . esc_html( number_format( $x[0], 2, ',', '.' ) ) . ' $</span><span>Rest ' . esc_html( number_format( mxgp_rest( $uid ), 2, ',', '.' ) ) . ' $</span></div>';
+	}
+	return '<details class="mxap-ul"><summary>Mit zusätzlicher Gesprächszeit (' . count( $w ) . ')</summary><div class="mxk-card">' . ( $h ?: '<p class="mxk-small">Noch niemand.</p>' ) . '</div></details>';
+}
 function mxgp_admin_html() {
 	$ok = sanitize_key( $_GET['mxgp_ok'] ?? '' ); $ziel = remove_query_arg( 'mxgp_ok', ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '' ) );
 	$in = 'width:120px;padding:8px 10px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px'; $p = mxgp_paket(); $mon = function_exists( 'mxp_bud_einst' ) ? (float) mxp_bud_einst()['usd'] : 10.0;
@@ -216,6 +242,7 @@ function mxgp_admin_html() {
 		$liste .= '</div>';
 	}
 	if ( '' !== $liste ) { $h .= '<div class="mxk-card" style="border:2px solid #3f6fb5;border-top-width:8px"><h3 style="margin-top:0">📊 Verbrauch</h3>' . $liste . '</div>'; }
+	$h .= mxgp_kaeufer_html() . mxgp_zusatz_html();
 	// Selten gebraucht: zugeklappt
 	$h .= '<details class="mxap-ul"' . ( in_array( $ok, array( 'hand', 'handfehler' ), true ) ? ' open' : '' ) . '><summary>Von Hand gutschreiben (Test oder Kulanz)</summary><div class="mxk-card">' . $kopf
 		. '<label style="display:block;margin:6px 0">E-Mail des Kontos <input type="email" name="mail" style="width:240px;padding:8px 10px;border:1px solid #c9c2e8;border-radius:8px;font-size:16px"></label>'

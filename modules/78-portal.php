@@ -672,7 +672,7 @@ function mxp_tore_html( $gross = false ) {
 	$akt = function_exists( 'mxu_aktive_reihen' ) ? mxu_aktive_reihen() : array();
 	$start = mxp_url( 'uebung' );
 	// Solange das Mentor Portal noch nicht verkauft wird, tragen alle sechs Portale ein Schloss (Option mxp_tore_schloss = 0 schaltet das ab)
-	$alle_zu = '0' !== (string) get_option( 'mxp_tore_schloss', '1' );
+	$alle_zu = '0' !== (string) get_option( 'mxp_tore_schloss', '1' ) && ! in_array( 'portal', mxp_freigaben(), true ); // seit 1.553.3: Schloss richtet sich nach Kauf und Freigabe, nicht mehr nach Admin
 	$dk = function_exists( 'mxdk_ok' ) && mxdk_ok() && function_exists( 'mxbo_url' );
 	$td = function_exists( 'mxtd_ok' ) && mxtd_ok() && function_exists( 'mxnn_url' );
 	$an = function_exists( 'mxan_zugang' ) && mxan_zugang() && function_exists( 'mxan_karte_html' );
@@ -685,7 +685,6 @@ function mxp_tore_html( $gross = false ) {
 		array( 'dissoziation', 'Dissozia&shy;tion', 'Matrix & Realität', isset( $akt['dissoziation'] ) ? mxco_url( array( 'ansicht' => 'uebung', 'reihe' => 'dissoziation' ) ) : '' ),
 	);
 	$adm = current_user_can( 'manage_options' );
-	if ( ! $adm ) { foreach ( $tore as $i => $t ) { $tore[ $i ][3] = ''; } $alle_zu = true; } // geschlossen für alle außer der Leitung
 	$schloss = '<svg viewBox="0 0 24 24" fill="none" stroke="#f3d27a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 	$h = mxp_tore_css() . '<section class="mxpt' . ( $gross ? ' gr' : '' ) . '" aria-label="Mentor Portal">';
 	if ( ! $gross ) { $h .= '<div class="mxpt-k">' . ( $adm ? '<a href="' . esc_url( $start ) . '">Mentor Portal</a>' : '<a aria-disabled="true" style="pointer-events:none">Mentor Portal</a>' ) . '<span>Sechs Portale</span></div>'; }
@@ -704,7 +703,7 @@ function mxp_tore_html( $gross = false ) {
 	$h .= '<div class="mxpt-n">';
 	foreach ( $neben as $n ) {
 		$u = $n[1]; // ohne Zugang: Antippen zeigt „Ab 2027 verfügbar“ (Ruhepol führt zur Produktseite)
-		$rp = 'Ruhepol' === $n[0]; if ( ! $adm && ! $rp ) { $u = ''; $n[2] = false; } // Ruhepol ist schon da: goldene Füllung, kein Schloss
+		$rp = 'Ruhepol' === $n[0];  // Ruhepol ist schon da: goldene Füllung, kein Schloss
 		$in = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="' . ( $rp ? '#7dffb8' : '#f3d27a' ) . '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $n[3] . '</svg>' . ( $rp ? '<span class="rp-t">' . esc_html( $n[0] ) . '<small>' . ( $n[2] ? 'Dein Ruhepol &#10003;' : 'Bereits verfügbar' ) . '</small></span>' : esc_html( $n[0] ) ) . ( $n[2] || $rp ? '' : str_replace( '<svg ', '<svg class="sl" ', str_replace( 'aria-hidden="true"', 'role="img" aria-label="gesperrt"', $schloss ) ) );
 		$h .= '' !== $u ? '<a' . ( $rp ? ' class="rp"' : ( $n[2] ? '' : ' class="zu"' ) ) . ' href="' . esc_url( $u ) . '">' . $in . '</a>' : '<button type="button" class="zu" data-mxpt-zu="1">' . $in . '</button>';
 	}
