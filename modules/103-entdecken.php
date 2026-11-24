@@ -570,9 +570,10 @@ function mxfrei_js() {
     e.preventDefault();var nr=++lauf,hier=jetzt,kn=fo.querySelector("button[type=submit],button:not([type]),input[type=submit]");if(kn){kn.disabled=true;if(kn.tagName==="BUTTON")kn.textContent="Wird gesendet …"}
     var fd=new FormData(fo);if(e.submitter&&e.submitter.name)fd.append(e.submitter.name,e.submitter.value);
     fetch(fo.action,{method:"POST",body:fd,credentials:"same-origin"}).then(function(r){
+      if(!r.ok)throw {f:1};
       var z=new URL(hier);try{new URL(r.url).searchParams.forEach(function(v,k){if(["ansicht","a","l","teil","page_id","mxb","mxr"].indexOf(k)<0)z.searchParams.set(k,v)})}catch(er){}
       return fetch(mitMxb(z.toString()),{credentials:"same-origin"});
-    }).then(function(r){return r.json()}).then(function(j){if(nr!==lauf)return;if(!j||!j.b)throw 0;zeig(j.b,false);try{BU.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}}).catch(function(){if(nr===lauf)location.href=hier});
+    }).then(function(r){return r.json()}).then(function(j){if(nr!==lauf)return;if(!j||!j.b)throw 0;zeig(j.b,false);try{BU.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}}).catch(function(er){if(er&&er.f){try{fo.submit()}catch(e2){location.href=hier}return}if(nr===lauf)location.href=hier});
   },true);
   var m0=document.querySelector("#mxen-med .mxen-ch.an");if(m0)teil=m0.getAttribute("data-t");
   if(W.getAttribute("data-teil"))setTeil(W.getAttribute("data-teil"));

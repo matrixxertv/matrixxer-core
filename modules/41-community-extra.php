@@ -161,8 +161,14 @@ function mxcb_fq_persoenlich( $q ) {
 	return $ok && false !== stripos( (string) $out, 'PERSOENLICH' );
 }
 add_action( 'admin_post_mxcb_fq_senden', function () {
-	mxco_need_login(); check_admin_referer( 'mxcb_fq_senden' );
+	mxco_need_login();
 	$uid = get_current_user_id(); $zu = array( 'ansicht' => 'flux' );
+	mxcb_fq_log( $uid, 'Atlas: Anfrage ist angekommen' );
+	if ( ! wp_verify_nonce( (string) ( $_POST['_wpnonce'] ?? '' ), 'mxcb_fq_senden' ) ) {
+		mxcb_fq_log( $uid, 'Atlas: Sicherheitsprüfung abgelehnt (Seite war zu alt)', (string) ( $_POST['frage'] ?? '' ) );
+		set_transient( 'mxcb_fq_txt_' . $uid, trim( sanitize_textarea_field( wp_unslash( $_POST['frage'] ?? '' ) ) ), 600 );
+		mxco_back( $zu + array( 'meld' => 'abgelaufen' ) );
+	}
 	$q = trim( sanitize_textarea_field( wp_unslash( $_POST['frage'] ?? '' ) ) ); $q = trim( preg_replace( '/\s+/u', ' ', $q ) );
 	$q = function_exists( 'mb_substr' ) ? mb_substr( $q, 0, 200 ) : substr( $q, 0, 200 );
 	if ( strlen( $q ) < 8 ) { mxcb_fq_log( $uid, 'Atlas: zu kurz', $q ); mxco_back( $zu + array( 'meld' => 'kurz' ) ); }
@@ -259,13 +265,13 @@ CSS;
 	return '<style>' . $c . '</style>';
 }
 function mxcb_fq_html( $uid ) {
-	$msg = array( 'gesendet' => 'Deine Frage ist bei FLUX angekommen. Sobald sie beantwortet ist, bekommst du eine Mail.', 'kurz' => 'Bitte schreibe deine Frage etwas ausführlicher.', 'schon' => 'Du hast diese Woche schon eine Frage gestellt. Ab Montag kannst du die nächste stellen.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'fehler' => 'Das Senden hat leider nicht geklappt. Dein Text ist noch da, bitte versuch es gleich noch einmal.', 'weg' => 'Deine Frage wurde gelöscht.', 'pub' => 'Deine Frage und die Antwort sind jetzt für das BaseCamp sichtbar.', 'priv' => 'Deine Frage ist wieder nur für dich sichtbar.', 'persoenlich' => 'Diese Frage ist ziemlich persönlich. FLUX beantwortet allgemeine Fragen zu einem Thema. Magst du sie allgemeiner formulieren? Dein Text ist noch da.' );
+	$msg = array( 'gesendet' => 'Deine Frage ist bei FLUX angekommen. Sobald sie beantwortet ist, bekommst du eine Mail.', 'kurz' => 'Bitte schreibe deine Frage etwas ausführlicher.', 'schon' => 'Du hast diese Woche schon eine Frage gestellt. Ab Montag kannst du die nächste stellen.', 'zuviel' => 'Zu viele Versuche. Bitte versuche es später noch einmal.', 'abgelaufen' => 'Die Seite war zu lange offen. Dein Text ist noch da, bitte sende ihn jetzt noch einmal ab.', 'fehler' => 'Das Senden hat leider nicht geklappt. Dein Text ist noch da, bitte versuch es gleich noch einmal.', 'weg' => 'Deine Frage wurde gelöscht.', 'pub' => 'Deine Frage und die Antwort sind jetzt für das BaseCamp sichtbar.', 'priv' => 'Deine Frage ist wieder nur für dich sichtbar.', 'persoenlich' => 'Diese Frage ist ziemlich persönlich. FLUX beantwortet allgemeine Fragen zu einem Thema. Magst du sie allgemeiner formulieren? Dein Text ist noch da.' );
 	$m = isset( $_GET['meld'] ) ? sanitize_key( wp_unslash( $_GET['meld'] ) ) : '';
 	$sec = function ( $cls, $kopf, $inner ) { return '<section class="mxfq-sec ' . esc_attr( $cls ) . '"><div class="sh">' . $kopf . '</div><div class="sb">' . $inner . '</div></section>'; };
 	$h = '<div class="mxfq">' . mxcb_fq_css();
 	$h .= '<div class="mxfq-kopf"><h3>🔮 Frage an FLUX</h3><div class="mxfq-kach"><div><span>📅</span><b>Jede Woche eine Frage</b></div><div><span>🆓</span><b>Kostenlos</b></div><div><span>✅</span><b>Am besten Ja oder Nein</b></div></div><p>Allgemeine Fragen zu Themen wie Astralreisen, Matrix, Bewusstsein oder Träumen.</p><p class="mxfq-nicht">Persönliche Fragen beantwortet FLUX nicht.</p></div>';
 	if ( isset( $msg[ $m ] ) ) { $h .= '<div class="mxk-card mxcb-meld ' . ( in_array( $m, array( 'gesendet', 'weg', 'pub', 'priv' ), true ) ? 'ok' : 'fehl' ) . '"><p>' . esc_html( $msg[ $m ] ) . '</p></div>'; }
-	$vor = ''; if ( 'persoenlich' === $m || 'fehler' === $m ) { $vor = (string) get_transient( 'mxcb_fq_txt_' . $uid ); } delete_transient( 'mxcb_fq_txt_' . $uid );
+	$vor = ''; if ( 'persoenlich' === $m || 'fehler' === $m || 'abgelaufen' === $m ) { $vor = (string) get_transient( 'mxcb_fq_txt_' . $uid ); } delete_transient( 'mxcb_fq_txt_' . $uid );
 	$eig = mxcb_fq_eigene( $uid ); $wk = mxcb_fq_woche(); $diese = null;
 	foreach ( $eig as $x ) { if ( get_post_meta( $x->ID, 'mxcb_fq_woche', true ) === $wk ) { $diese = $x; break; } }
 	if ( ! $diese ) {
