@@ -1097,6 +1097,9 @@ function mxln_css() {
 .mxln-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:10px 0 0;font-size:12.5px;font-weight:700;color:#3b3660}.mxln-leg i{display:block;width:14px;height:14px;border-radius:4px}
 .mxln-zk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mxln-zk div{padding:10px 6px;border-radius:14px;background:#f6f4fd;text-align:center}.mxln-zk b{display:block;font-size:22px;font-weight:800;color:#4b2fd0;line-height:1.1}.mxln-zk small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#6a6585}
 .mxln-glas{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:14px}.mxln-glas svg{display:block;width:92px;height:auto}.mxln-glas b{display:block;font-size:26px;font-weight:800;color:#b07d00;line-height:1.1}.mxln-glas small{display:block;font-size:13px;font-weight:700;color:#6a6585}
+.mxln-gl-l{margin:16px 0 6px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#17696a}.mxln-glb small{display:block;margin:0 0 4px;font-size:12px;font-weight:800;color:#17696a}
+.mxln-gk{padding:16px;border-radius:18px;background:#fbf4dc;border:1.5px solid #ecd58c}.mxln-gk .mxln-glas{grid-template-columns:76px minmax(0,1fr);gap:16px}.mxln-gk .mxln-glas svg{width:76px}.mxln-gk .mxln-glas b{font-size:34px}.mxln-gk .mxln-pr{display:block;width:100%;min-height:48px;margin:16px 0 0}.mxln-gk .mxln-zug{margin:12px 0 0;background:#fff}.mxln-gk .mxln-zug[hidden],.mxln-gk .mxln-pr[hidden]{display:none}
+.mxln .mxln-kc.mxln-uk.ok>i{width:26px!important;height:26px!important;border-radius:50%!important;background:#2fa36b!important;color:#fff!important;font-size:15px!important;font-weight:800}
 .mxln-zug{margin:12px 0 0;padding:14px;border-radius:16px;background:#fbf4dc;border:1.5px solid #ecd58c}.mxln-zug small{display:block;font-size:12px;font-weight:800;color:#7a5600}.mxln-zug p{margin:4px 0 0;font-size:16px;line-height:1.45;color:#3a2c00}
 .mxln-erg{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:12px 0 0;text-align:center}.mxln-erg div{padding:10px 6px;border-radius:14px;background:#f6f4fd}.mxln-erg b{display:block;font-size:22px;font-weight:800;color:#4b2fd0}.mxln-erg small{display:block;font-size:12px;font-weight:700;color:#6a6585}.mxln-erg em{font-style:normal;font-size:20px;color:#7c4dff}
 .mxln-fb{display:block;height:7px;margin:8px 0 0;border-radius:99px;background:#eceaf5;overflow:hidden}.mxln-fb u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c4dff,#e0b040);text-decoration:none}
@@ -1406,7 +1409,7 @@ function mxln_js() {
   (H.bt||[]).forEach(function(b){if(b.id==="essen"&&ESS)a.push({id:"essen",i:"🍽️",t:"Ernährung",s:b.ok?b.s+" ✓":"Mahlzeiten und Supplemente",ok:!!b.ok,c:GCOL.essen})});
   (H.bt||[]).forEach(function(b){if(b.id==="sport")a.push({id:"sport",i:"🏃",t:"Sport",s:b.ok?b.s+" ✓":"Art und Dauer",ok:!!b.ok,c:GCOL.sport})});
   (H.bt||[]).forEach(function(b){if(b.id==="zyklus")a.push({id:"zyklus",i:"🌙",t:"Zyklus",s:b.ok?(H.zyk||b.s).split(" · ").pop()+" ✓":(H.zyk||"Heute noch nichts").split(" · ").pop(),ok:!!b.ok,warn:!b.ok&&new Date().getHours()>=17,c:GCOL.zyklus})});
-  if(H.lbok)a.push({id:"glb",i:"🫙",t:"Lichtblick aus meinem Glas wählen",s:"Zieh einen früheren",ok:false,info:1,c:GCOL.glb});
+  if(H.lbok)a.push({id:"glb",i:"🫙",t:"Lichtblick aus meinem Glas wählen",s:"",ok:false,info:1,c:GCOL.glb});
   if(H.satz)a.push({id:"satz",i:"🌟",t:"Mein tragender Satz",s:H.satz.t?"„"+H.satz.t+"“":"Ein Satz, der dich durch den Tag trägt",ok:!!H.satz.t,info:1,c:GCOL.satz});
   return a};
  // Mein tragender Satz: kurze Erklärung, aktueller Satz, ändern, aus den Glaubenssätzen übernehmen, Dauer
@@ -1429,9 +1432,12 @@ function mxln_js() {
  var meinTag=function(wo){var zs=H.zs||[],zk=kk("Mein Tag bisher",zs.length?(zs.length===1?"1 Eintrag":zs.length+" Einträge"):"");zk.classList.add("mxln-mt");zk.appendChild(el("p","mxln-info","Alles, was du heute eingetragen hast, der Reihe nach."));
   if(!zs.length)zk.appendChild(el("p","mxln-info","Noch ist nichts da. Tippe eine Kachel an und trag etwas ein."));
   else zk.appendChild(zsListe(zs));wo.appendChild(zk)};
- var GLL=null,glasBlick=function(wo){var a=H.lba,k=kk("🫙 Lichtblick aus meinem Glas wählen",a?a.d:"");k.appendChild(el("p","mxln-info","Jeden Tag ein anderer Lichtblick, den du früher ins Glas gelegt hast."));if(a){var z=el("p","mxln-glb",a.t);k.appendChild(z)}else k.appendChild(el("p","mxln-info","Noch ist nichts aus früheren Tagen im Glas. Leg heute einen Lichtblick hinein, dann erscheint er hier an einem anderen Tag."));
-  var gx=el("div","mxln-glas"),gm=el("span",""),gn=el("b",""),gl=el("small","","Lichtblicke gesammelt"),gb=btn("mxln-pr","Einen weiteren ziehen"),gz=el("div","mxln-zug"),zul=null;gb.style.marginTop="10px";gb.hidden=true;gm.appendChild(gn);gm.appendChild(gl);gm.appendChild(gb);gx.appendChild(glasSvg(0));gx.appendChild(gm);k.appendChild(gx);k.appendChild(gz);
-  var zieh=function(){var l=GLL||[];if(!l.length)return;var i=Math.floor(Math.random()*l.length);if(l.length>1&&zul&&l[i].t===zul)i=(i+1)%l.length;zul=l[i].t;gz.innerHTML="";gz.appendChild(el("small","",l[i].dl));gz.appendChild(el("p","",l[i].t))};
+ var GLL=null,glasBlick=function(wo){var a=H.lba,k=kk("🫙 Lichtblick aus meinem Glas wählen","");k.appendChild(el("p","mxln-info","Jeden Tag ein anderer Lichtblick aus deinem Glas. Magst du einen weiteren, zieh ihn selbst."));
+  k.appendChild(el("p","mxln-gl-l","Dein Lichtblick heute"));
+  if(a){var z=el("p","mxln-glb",a.t);if(a.d)z.insertBefore(el("small","",a.d),z.firstChild);k.appendChild(z)}else k.appendChild(el("p","mxln-info","Noch ist nichts aus früheren Tagen im Glas. Leg heute einen Lichtblick hinein, dann erscheint er hier an einem anderen Tag."));
+  k.appendChild(el("p","mxln-gl-l","Dein Glas"));
+  var gk=el("div","mxln-gk"),gx=el("div","mxln-glas"),gm=el("span",""),gn=el("b",""),gl=el("small","","Lichtblicke gesammelt"),gb=btn("mxln-pr","Einen weiteren ziehen"),gz=el("div","mxln-zug"),zul=null;gb.hidden=true;gz.hidden=true;gm.appendChild(gn);gm.appendChild(gl);gx.appendChild(glasSvg(0));gx.appendChild(gm);gk.appendChild(gx);gk.appendChild(gb);gk.appendChild(gz);k.appendChild(gk);
+  var zieh=function(){var l=GLL||[];if(!l.length)return;var i=Math.floor(Math.random()*l.length);if(l.length>1&&zul&&l[i].t===zul)i=(i+1)%l.length;zul=l[i].t;gz.innerHTML="";gz.hidden=false;gz.appendChild(el("small","",l[i].dl));gz.appendChild(el("p","",l[i].t))};
   var fuell=function(){var n=(GLL||[]).length;gx.replaceChild(glasSvg(n),gx.firstChild);gn.textContent=String(n);gl.textContent=n===1?"Lichtblick gesammelt":"Lichtblicke gesammelt";if(n){gb.hidden=false}};
   gb.onclick=zieh;if(GLL)fuell();else post({o:"ltl"},function(er,d){if(er||!d)return;GLL=d.rows||[];fuell()});
   wo.appendChild(k)};
