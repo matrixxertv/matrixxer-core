@@ -1274,7 +1274,7 @@ function mxfn_k_nacht( $uid ) {
 	$y = $fz[ $f ] ?? array( '✨', $s1['kl'] + $s1['as'], $s0['kl'] + $s0['as'], 'Klarträume und Astralreisen in 30 Tagen' );
 	$jetzt = (int) ( $zw['jetzt'] ?? 0 ); $best = max( $jetzt, (int) ( $zw['serie'] ?? 0 ) );
 	$z = array( array( '🌙', (int) $s1['n'], 'Träume in 30 Tagen', mxfn_pfeil( $s1['n'], $s0['n'] ) ), array( $y[0], (int) $y[1], $y[3], mxfn_pfeil( $y[1], $y[2] ) ), array( '🔥', $jetzt, 'Eingetragene Träume in Folge' . ( $best > 0 ? ' · beste Serie ' . $best : '' ) ) );
-	$u = '';
+	$u = ''; $ft = ''; $ub2 = ''; $ub3 = ''; $d1 = ''; $d2 = ''; $d3 = ''; $d4 = '';
 	// 1. Dein Fokus: Stufe und nächster Schritt, darunter kurz die anderen Wege
 	$wege = (array) ( $w['wege'] ?? array() );
 	if ( isset( $wege[ $f ], $fk[ $f ] ) ) {
@@ -1285,7 +1285,7 @@ function mxfn_k_nacht( $uid ) {
 		elseif ( $n ) { $in .= '<p class="mxfn-zy">Du hast alle Stufen dieses Weges geschafft.</p>'; }
 		$an = ''; foreach ( $fk as $k => $x ) { if ( $k === $f || ! isset( $wege[ $k ] ) ) { continue; } list( $o2, $n2 ) = $stand( $wege[ $k ] ); $an .= '<span><small>' . $x[0] . ' ' . esc_html( (string) $x[1] ) . '</small><b>' . $o2 . ' / ' . $n2 . '</b></span>'; }
 		if ( '' !== $an ) { $in .= '<p class="mxfn-gh2">Deine anderen Wege (Stufe)</p><div class="mxfn-st kl">' . $an . '</div>'; }
-		$u .= '<div class="mxfn-zk"><h4>Dein Fokus: ' . $fk[ $f ][0] . ' ' . esc_html( (string) $fk[ $f ][1] ) . '</h4>' . $in . '</div>';
+		$ft = mxfb_blk( '#3f6fb5', '🎯', 'Dein Fokus: ' . $fk[ $f ][0] . ' ' . (string) $fk[ $f ][1], 'Stufe und nächster Schritt', $in );
 	}
 	// 2. Die Traumkurve: 30 Tage, ein Kästchen je Traum
 	$bars = ''; $da = array();
@@ -1296,38 +1296,47 @@ function mxfn_k_nacht( $uid ) {
 		else { $bars .= '<i title="' . esc_attr( $tt . 'kein Eintrag' ) . '"></i>'; }
 	}
 	$lg = ''; foreach ( array( 'e' => 'Traum nachts', 'm' => 'Traum mittags', 'k' => 'Klartraum oder Astralreise', 'y' => 'hypnagog', 'n' => 'nichts erinnert' ) as $k => $t ) { if ( isset( $da[ $k ] ) ) { $lg .= '<span><i class="' . $k . '"></i>' . $t . '</span>'; } }
-	$u .= mxfn_s( 'Deine Traumkurve · 30 Tage', '<div class="mxfn-tk">' . $bars . '</div><p class="mxfn-tkl"><span>' . esc_html( mxfn_datum( $v30 ) ) . '</span><span>heute</span></p>' . ( '' !== $lg ? '<p class="mxfn-leg l">' . $lg . '</p>' : '' ), 'Ein Kästchen je Traum. Leere Tage haben keinen Eintrag.' );
+	$ub2 = mxfn_s( 'Deine Traumkurve · 30 Tage', '<div class="mxfn-tk">' . $bars . '</div><p class="mxfn-tkl"><span>' . esc_html( mxfn_datum( $v30 ) ) . '</span><span>heute</span></p>' . ( '' !== $lg ? '<p class="mxfn-leg l">' . $lg . '</p>' : '' ), 'Ein Kästchen je Traum. Leere Tage haben keinen Eintrag.' );
 	// 3. Was bei dir wirkt: Technik und Intention, erst ab 5 Nächten
 	$wk = array(); foreach ( (array) ( $w['tw'] ?? array() ) as $x ) { if ( (int) $x[2] >= 5 ) { $wk[] = array( '🧪 ' . (string) $x[0], (int) $x[1], (int) $x[2] ); } } foreach ( (array) ( $w['int']['l'] ?? array() ) as $x ) { if ( (int) $x[2] >= 5 ) { $wk[] = array( '💡 ' . (string) $x[0], (int) $x[1], (int) $x[2] ); } }
 	usort( $wk, function ( $p, $q ) { return ( $q[1] / $q[2] <=> $p[1] / $p[2] ) ?: ( $q[2] - $p[2] ); } );
-	if ( $wk ) { $bz = ''; foreach ( array_slice( $wk, 0, 5 ) as $x ) { $bz .= '<div class="mxfn-b"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . (int) round( 100 * $x[1] / $x[2] ) . '%"></u></i><b>' . $x[1] . ' / ' . $x[2] . '</b></div>'; } $u .= mxfn_s( 'Was bei dir wirkt', '<div class="mxfn-bs">' . $bz . '</div>', 'Technik (🧪) und Intention (💡): in so vielen Nächten hat es geklappt.' ); }
-	else { $u .= mxfn_s( 'Was bei dir wirkt', '<p class="mxfn-h">Das zeigt sich, sobald du eine Technik oder Intention in mindestens fünf Nächten ausprobiert und eingetragen hast, ob es geklappt hat.</p>' ); }
+	if ( $wk ) { $bz = ''; foreach ( array_slice( $wk, 0, 5 ) as $x ) { $bz .= '<div class="mxfn-b"><span>' . esc_html( $x[0] ) . '</span><i><u style="width:' . (int) round( 100 * $x[1] / $x[2] ) . '%"></u></i><b>' . $x[1] . ' / ' . $x[2] . '</b></div>'; } $ub3 = mxfn_s( 'Was bei dir wirkt', '<div class="mxfn-bs">' . $bz . '</div>', 'Technik (🧪) und Intention (💡): in so vielen Nächten hat es geklappt.' ); }
+	else { $ub3 = mxfn_s( 'Was bei dir wirkt', '<p class="mxfn-h">Das zeigt sich, sobald du eine Technik oder Intention in mindestens fünf Nächten ausprobiert und eingetragen hast, ob es geklappt hat.</p>' ); }
 	// Zusammenhänge: was die Erinnerung beeinflusst
-	$zus = mxfn_nacht_faktoren( $uid );
+	$zus = mxfn_nacht_faktoren( $uid ); $ent = function ( $x ) { return preg_replace( '~<h4>.*?</h4>~s', '', (string) $x, 1 ); };
+	$zus = '' === trim( (string) $zus ) ? '' : '<div class="mxfb-grid eins">' . mxfb_blk( '#8c5a3c', '🔎', 'Was deine Erinnerung beeinflusst', 'Aus deinem Check-in', $ent( $zus ) ) . '</div>';
 	// Alles im Detail
 	$det = '';
 	$erl = array_filter( array( 'Träume' => $s1['n'], 'Präluzide Träume (kurz davor)' => $s1['pr'], 'Klarträume' => $s1['kl'], 'Zeichen im Traum erkannt' => $s1['tz'], 'Hypnagoge Erlebnisse' => $s1['hy'], 'Astral-Übungen' => $s1['av'], 'Astralreisen' => $s1['as'] ) );
-	if ( $erl ) { $det .= mxfn_s( 'Was du erlebt hast · 30 Tage', mxfn_balken( $erl ) ); }
-	if ( $s1['kc'] >= 3 ) { $k1 = $s1['ks'] / $s1['kc']; $det .= mxfn_s( 'Wie klar du dich erinnerst', '<p class="mxfn-zy">Im Schnitt <b>' . mxfn_komma( $k1 ) . ' von 5</b>' . ( $s0['kc'] >= 3 ? ', ' . ( round( $k1, 1 ) > round( $s0['ks'] / $s0['kc'], 1 ) ? 'klarer als' : ( round( $k1, 1 ) < round( $s0['ks'] / $s0['kc'], 1 ) ? 'weniger klar als' : 'so klar wie' ) ) . ' in den 30 Tagen davor (' . mxfn_komma( $s0['ks'] / $s0['kc'] ) . ')' : '' ) . '.</p>', 'Die Klarheit, die du bei deinen Träumen der letzten 30 Tage angegeben hast.' ); }
+	if ( $erl ) { $d1 .= mxfn_s( 'Was du erlebt hast · 30 Tage', mxfn_balken( $erl ) ); }
+	if ( $s1['kc'] >= 3 ) { $k1 = $s1['ks'] / $s1['kc']; $d1 .= mxfn_s( 'Wie klar du dich erinnerst', '<p class="mxfn-zy">Im Schnitt <b>' . mxfn_komma( $k1 ) . ' von 5</b>' . ( $s0['kc'] >= 3 ? ', ' . ( round( $k1, 1 ) > round( $s0['ks'] / $s0['kc'], 1 ) ? 'klarer als' : ( round( $k1, 1 ) < round( $s0['ks'] / $s0['kc'], 1 ) ? 'weniger klar als' : 'so klar wie' ) ) . ' in den 30 Tagen davor (' . mxfn_komma( $s0['ks'] / $s0['kc'] ) . ')' : '' ) . '.</p>', 'Die Klarheit, die du bei deinen Träumen der letzten 30 Tage angegeben hast.' ); }
 	$s9 = mxfn_nacht_sum( $seq, mxfn_plus( $heute, -89 ), $heute );
-	if ( $s9['nacht'] && $s9['mittag'] ) { $det .= mxfn_s( 'Nacht und Mittagsschlaf · 90 Tage', '<table class="mxfn-t"><tr><th></th><th>Träume</th><th>davon Klartraum oder Astral</th></tr><tr><td>🌙 Nacht</td><td>' . (int) $s9['nacht'] . '</td><td>' . (int) $s9['nk'] . '</td></tr><tr><td>☀️ Mittagsschlaf</td><td>' . (int) $s9['mittag'] . '</td><td>' . (int) $s9['mk'] . '</td></tr></table>' ); }
+	if ( $s9['nacht'] && $s9['mittag'] ) { $d1 .= mxfn_s( 'Nacht und Mittagsschlaf · 90 Tage', '<table class="mxfn-t"><tr><th></th><th>Träume</th><th>davon Klartraum oder Astral</th></tr><tr><td>🌙 Nacht</td><td>' . (int) $s9['nacht'] . '</td><td>' . (int) $s9['nk'] . '</td></tr><tr><td>☀️ Mittagsschlaf</td><td>' . (int) $s9['mittag'] . '</td><td>' . (int) $s9['mk'] . '</td></tr></table>' ); }
 	// Traumatlas in Kurzform
 	if ( function_exists( 'mxnn_atlas' ) ) {
 		$at = (array) mxnn_atlas( $uid ); $al = array();
 		foreach ( array( 'zeichen' => '🗝 Zeichen', 'orte' => '📍 Orte', 'personen' => '👥 Personen', 'gefuehle' => '💗 Gefühle' ) as $k => $t ) { $p = array(); foreach ( array_slice( (array) ( $at[ $k ] ?? array() ), 0, 3 ) as $x ) { $p[] = esc_html( (string) $x[0] ) . ' <small>' . (int) $x[1] . '×</small>'; } if ( $p ) { $al[] = '<b>' . $t . ':</b> ' . implode( ' · ', $p ); } }
-		if ( $al ) { $det .= mxfn_s( 'Was in deinen Träumen wiederkehrt', mxfn_liste( $al ), 'Das Häufigste aus allen deinen Träumen. Alles Weitere zeigt der Traumatlas im Nachtlabor.' ); }
+		if ( $al ) { $d2 .= mxfn_s( 'Was in deinen Träumen wiederkehrt', mxfn_liste( $al ), 'Das Häufigste aus allen deinen Träumen. Alles Weitere zeigt der Traumatlas im Nachtlabor.' ); }
 	}
 	// Träume und Klarträume pro Monat
 	$mo = array(); $mk = array(); $mn = array( 1 => 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez' );
 	for ( $i = 5; $i >= 0; $i-- ) { $t = strtotime( gmdate( 'Y-m-15', strtotime( $heute . ' 12:00:00 UTC' ) ) . ' -' . $i . ' month' ); $mo[ gmdate( 'Y-m', $t ) ] = array( $mn[ (int) gmdate( 'n', $t ) ], 0 ); $mk[ gmdate( 'Y-m', $t ) ] = array( $mn[ (int) gmdate( 'n', $t ) ], 0 ); }
 	foreach ( $tg as $d => $x ) { $k = substr( $d, 0, 7 ); if ( isset( $mo[ $k ] ) ) { $mo[ $k ][1] += $x[0]; $mk[ $k ][1] += $x[1]; } }
-	$det .= mxfn_s( 'Nächte mit Traum pro Monat', mxfn_saeulen( array_values( $mo ) ), 'Die letzten 6 Monate.' );
+	$d3 .= mxfn_s( 'Nächte mit Traum pro Monat', mxfn_saeulen( array_values( $mo ) ), 'Die letzten 6 Monate.' );
 	$ks = mxfn_saeulen( array_values( $mk ) );
-	$det .= mxfn_s( 'Klarträume und Astralreisen pro Monat', '' !== $ks ? '<div class="mxfn-gold">' . $ks . '</div>' : '<p class="mxfn-h">In den letzten 6 Monaten noch keiner eingetragen.</p>' );
+	$d3 .= mxfn_s( 'Klarträume und Astralreisen pro Monat', '' !== $ks ? '<div class="mxfn-gold">' . $ks . '</div>' : '<p class="mxfn-h">In den letzten 6 Monaten noch keiner eingetragen.</p>' );
 	// Deine Übungen im Nachtlabor, mit Hypnose
 	list( $ub, $utn, $hy ) = mxfn_nacht_uebungen( $uid, $v30, $heute ); list( , $utv ) = mxfn_nacht_uebungen( $uid, $v60, $b60 );
-	if ( $ub ) { $det .= mxfn_s( 'Deine Übungen · 30 Tage', '<p class="mxfn-zy">An <b>' . $utn . ' von 30 Tagen</b> geübt, ' . esc_html( mxfn_gegen( $utn, $utv ) ) . '.</p>' . mxfn_balken( array_slice( $ub, 0, 8, true ) ), 'Abgehakte Übungen im Nachtlabor. Hypnose und geführte Meditation zählen je Tag.' ); }
-	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
+	if ( $ub ) { $d4 .= mxfn_s( 'Deine Übungen · 30 Tage', '<p class="mxfn-zy">An <b>' . $utn . ' von 30 Tagen</b> geübt, ' . esc_html( mxfn_gegen( $utn, $utv ) ) . '.</p>' . mxfn_balken( array_slice( $ub, 0, 8, true ) ), 'Abgehakte Übungen im Nachtlabor. Hypnose und geführte Meditation zählen je Tag.' ); }
+	// Aufbau in Themenblöcken (seit 1.551.0), wie in Selbsterkenntnis
+	$ub = $ft . mxfb_blk( '#0e9aa7', '📈', 'Deine Traumkurve', '30 Tage, ein Kästchen je Traum', $ent( $ub2 ) ) . mxfb_blk( '#d9822b', '🧪', 'Was bei dir wirkt', 'Technik und Intention', $ent( $ub3 ) );
+	$u = '' === trim( $ub ) ? '' : '<div class="mxfb-grid">' . $ub . '</div>';
+	$dg = mxfb_blk( '#4f9a45', '🌙', 'Was du erlebt hast', 'Erlebnisse, Klarheit, Nacht und Mittagsschlaf', $d1 ) . mxfb_blk( '#d9822b', '🗺️', 'Was wiederkehrt', 'Aus deinem Traumatlas', $ent( $d2 ) ) . mxfb_blk( '#3f6fb5', '📅', 'Verlauf pro Monat', 'Die letzten 6 Monate', $d3 ) . mxfb_blk( '#0e9aa7', '🧘', 'Deine Übungen', '30 Tage', $ent( $d4 ) );
+	$det = '' === trim( $dg ) ? '' : '<div class="mxfb-grid">' . $dg . '</div>';
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det, 'eigene_zus' => 1,
+		'e_u' => array( 'Wo stehst du gerade?', 'Alles aus den letzten 30 Tagen. Ein Pfeil vergleicht mit den 30 Tagen davor.' ),
+		'e_z' => array( 'Was hängt womit zusammen?', 'Hier steht nur, was sich in deinen Nächten deutlich zeigt.' ),
+		'e_d' => array( 'Alle Zahlen zum Nachlesen.', 'Nach Thema sortiert.' ) );
 }
 
 // Relax & Atmen (neu in 1.500.0): drei gleichwertige Teile (Atmen, Meditation, BOLT). Die Hauptzahl ist „Tage geübt“, damit BOLT nicht alles verdrängt.
