@@ -7,12 +7,12 @@ defined( 'ABSPATH' ) || exit;
 
 // ---------------------------------------------------------------------------
 // Zugang zum Mentor Portal: die Administratorin oder jede Person mit gekauftem Zugang.
-// Der Kauf läuft so: Digistore24 (Produkt 575635) -> WooCommerce-Produkt 38790 -> Mitgliederbereich "Mentor Portal".
+// Der Kauf läuft so: Digistore24 (Produkt 575883) -> WooCommerce-Produkt 39562 -> Mitgliederbereich "Mentor Portal". (575635 ist das Gesprächspaket, siehe 121-gespraechspakete.php)
 // Wer Zugang zu diesem Bereich hat (Kauf, Admin-Verwaltung unter Kurse -> Verwaltung -> Zugänge), sieht das ganze Mentor Portal.
 // Erstattung, Rückbuchung und letzter bezahlter Tag nehmen den Zugang wieder weg (Modul Digistore24 Plus).
 // ---------------------------------------------------------------------------
-function mxp_produkt_woo() { return 38790; }
-function mxp_produkt_digistore() { return '575635'; }
+function mxp_produkt_woo() { return 39562; }
+function mxp_produkt_digistore() { return '575883'; }
 function mxp_bereich_id() { return (int) get_option( 'mxp_bereich', 0 ); }
 // Die sechs Bereiche: Schlüssel => array( Name, Standard-Budget in US-Dollar pro Person und Monat bei Einzelkauf )
 function mxp_bereiche() {
@@ -106,6 +106,17 @@ add_action( 'wp_loaded', function () {
 	}
 	update_option( 'mxp_zugang_ver', '1', false );
 }, 30 );
+// Einmalige Umstellung auf die neuen Nummern (Mentor Portal: Digistore 575883 / WooCommerce 39562, Gesprächspaket: Digistore 575635): Zuordnung korrigieren, bisherige Käufer behalten ihren Zugang
+add_action( 'wp_loaded', function () {
+	if ( '1' === (string) get_option( 'mxp_zugang_ver3', '' ) || ! post_type_exists( 'mx_bereich' ) || ! function_exists( 'mxk_order_paid' ) ) { return; }
+	$id = (int) mxp_bereich_id(); if ( ! $id ) { return; }
+	$map = (array) get_option( 'mxk_produkte', array() );
+	if ( array( $id ) !== array_map( 'intval', (array) ( $map[ mxp_produkt_woo() ] ?? array() ) ) ) { $map[ mxp_produkt_woo() ] = array( $id ); update_option( 'mxk_produkte', $map, false ); }
+	$ds = get_option( 'mxds_map', array() ); $ds = is_array( $ds ) ? $ds : array();
+	if ( isset( $ds['575635'] ) ) { unset( $ds['575635'] ); } // 575635 ist jetzt das Gesprächspaket und öffnet keinen Bereich
+	$ds[ mxp_produkt_digistore() ] = mxp_produkt_woo(); update_option( 'mxds_map', $ds, false );
+	update_option( 'mxp_zugang_ver3', '1', false );
+}, 31 );
 // "Öffnen" in Mein Konto → Meine Zugänge führt direkt ins Mentor Portal bzw. in den gekauften Bereich (statt über die Zwischenseite)
 add_action( 'template_redirect', function () {
 	if ( ! is_user_logged_in() || ! is_singular( 'mx_bereich' ) || isset( $_GET['preview'] ) || ! function_exists( 'mxk_has_access' ) ) { return; }
@@ -160,7 +171,7 @@ function mxp_bz_sichern() {
 	return $ids;
 }
 add_action( 'wp_loaded', 'mxp_bz_sichern', 31 );
-// Digistore24: ein Produkt (575635) mit mehreren Zahlungsplänen. Die Zahlungsplan-Nr. (payplan_id) sagt, was gekauft wurde.
+// Digistore24: ein Produkt (575883) mit mehreren Zahlungsplänen. Die Zahlungsplan-Nr. (payplan_id) sagt, was gekauft wurde.
 function mxp_plaene() {
 	$o = get_option( 'mxp_plan', null );
 	if ( ! is_array( $o ) ) { return array( 'paket' => '1554612', 'wissen' => '1189206', 'durchlauf' => '1556386', 'wandel' => '1554617', 'klartraum' => '1554628', 'stress' => '1554630', 'academy' => '1554615' ); }
@@ -173,6 +184,8 @@ function mxp_plan_woo( $ds_produkt, $plan ) {
 	// Schickt Digistore keine Zahlungsplan-Nr. mit, gilt im Modus "nur Gesamtpaket verkaufen" jeder Kauf dieses Produkts als Paket
 	if ( '' === $plan && mxp_nur_paket() ) { return mxp_produkt_woo(); }
 	$k = '' === $plan ? false : array_search( $plan, array_map( 'strval', mxp_plaene() ), true );
+	// Im Modus "nur Gesamtpaket" öffnet jeder Kauf dieses Produkts alles, egal welche Zahlungsplan-Nr. Digistore mitschickt
+	if ( false === $k && mxp_nur_paket() ) { return mxp_produkt_woo(); }
 	if ( false === $k ) {
 		$l = get_option( 'mxp_plan_unbekannt', array() ); $l = is_array( $l ) ? $l : array(); array_unshift( $l, wp_date( 'j.n. H:i' ) . ' · Plan ' . ( '' === $plan ? 'leer' : $plan ) ); update_option( 'mxp_plan_unbekannt', array_slice( $l, 0, 10 ), false );
 		return 0;

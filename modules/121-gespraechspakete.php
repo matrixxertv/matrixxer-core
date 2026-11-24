@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 // Pakete
 // ---------------------------------------------------------------------------
 function mxgp_standard() {
-	return array( 'paket' => array( 'name' => 'Gesprächspaket', 'preis' => '19,90 €', 'usd' => 9.0, 'ds' => '' ) );
+	return array( 'paket' => array( 'name' => 'Gesprächspaket', 'preis' => '19,90 €', 'usd' => 9.0, 'ds' => '575635' ) );
 }
 function mxgp_pakete() {
 	$o = get_option( 'mxgp_pakete', array() ); $o = is_array( $o ) ? $o : array(); $r = array();
@@ -31,7 +31,7 @@ function mxgp_pakete() {
 			'name'  => $s['name'],
 			'preis' => '' !== trim( (string) ( $x['preis'] ?? '' ) ) ? (string) $x['preis'] : $s['preis'],
 			'usd'   => isset( $x['usd'] ) && (float) $x['usd'] > 0 ? (float) $x['usd'] : $s['usd'],
-			'ds'    => preg_replace( '/\D/', '', (string) ( $x['ds'] ?? '' ) ),
+			'ds'    => '' !== preg_replace( '/\D/', '', (string) ( $x['ds'] ?? '' ) ) ? preg_replace( '/\D/', '', (string) $x['ds'] ) : $s['ds'],
 		);
 	}
 	return $r;

@@ -38,7 +38,7 @@ mxp_bud_zaehlen( 'wandel', $tok( 9.0 ) );
 p( '' === mxp_bud_pruefen( 'wandel' ) && nah( mxp_bud_verbrauch( 1 ), 9.0 ), 'nach 9 von 10 gesperrt oder falsch gezählt' );
 mxp_bud_zaehlen( 'wandel', $tok( 1.5 ) );
 p( '' !== mxp_bud_pruefen( 'wandel' ), 'nach 10,50 von 10 nicht gesperrt' );
-p( false === strpos( mxp_bud_pruefen( 'wandel' ), 'nachbuchen' ), 'Hinweis aufs Nachbuchen, obwohl kein Paket buchbar ist' );
+p( false !== strpos( mxp_bud_pruefen( 'wandel' ), 'nachbuchen' ), 'kein Hinweis aufs Nachbuchen, obwohl das Gesprächspaket (Digistore 575635) buchbar ist' );
 
 // 3. Gutschrift: einmal je Bestellung, danach geht es weiter, der Überhang kommt vom Guthaben
 $GLOBALS['MXT_OPT']['mxgp_pakete'] = array( 'paket' => array( 'ds' => '700002', 'usd' => 9 ) );
@@ -69,7 +69,7 @@ p( nah( mxgp_rest( 1 ), 8.0 ), 'Guthaben angebraucht, obwohl das Monatsbudget re
 // 6. Kauf-Kennung, E-Mail als Ersatz, unbekanntes Konto, fremdes Produkt, Erstattung
 p( 1 === mxgp_uid_aus( mxgp_token( 1 ) ) && 0 === mxgp_uid_aus( '1-000000000000' ) && 0 === mxgp_uid_aus( 'x' ), 'Kauf-Kennung nicht sicher' );
 p( false === strpos( mxgp_kauf_url( '700002', 1 ), '@' ) && false !== strpos( mxgp_kauf_url( '700002', 1 ), 'custom=1-' ), 'Kauf-Adresse falsch oder mit E-Mail' );
-p( null === mxgp_ipn( 'payment', '575635', 'kundin@example.org', 'B1', '' ), 'Mentor-Portal-Produkt wurde als Gesprächspaket behandelt' );
+p( null === mxgp_ipn( 'payment', '575883', 'kundin@example.org', 'B1', '' ), 'Mentor-Portal-Produkt wurde als Gesprächspaket behandelt' );
 $r = mxgp_ipn( 'payment', '700002', 'kundin@example.org', 'B2', '' );
 p( nah( mxgp_rest( 1 ), 17.0 ), 'Kauf groß über die E-Mail nicht gutgeschrieben' );
 $r = mxgp_ipn( 'payment', '700002', 'fremd@example.org', 'B3', '' );
@@ -78,7 +78,7 @@ $r = mxgp_ipn( 'on_refund', '700002', '', 'B2', '' );
 p( is_array( $r ) && nah( mxgp_rest( 1 ), 8.0 ), 'Erstattung nicht abgezogen' );
 mxgp_ipn( 'refund', '', '', 'B2', '' ); mxgp_ipn( 'payment', '700002', 'kundin@example.org', 'B2', '' );
 p( nah( mxgp_rest( 1 ), 8.0 ), 'Erstattung doppelt abgezogen oder nach Erstattung erneut gutgeschrieben' );
-p( null === mxgp_ipn( 'refund', '575635', '', 'Z9', '' ), 'fremde Erstattung nicht an die normale Verarbeitung gegeben' );
+p( null === mxgp_ipn( 'refund', '575883', '', 'Z9', '' ), 'fremde Erstattung nicht an die normale Verarbeitung gegeben' );
 
 // 7. Anzeige: Prozent statt Dollar, Knopf nur für Paket-Personen
 p( 90 === mxgp_prozent( 9.0, 1 ), 'Prozent-Anzeige falsch' );

@@ -71,7 +71,7 @@ add_action( 'admin_post_mxds_save', function () {
 } );
 function mxds_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
-	if ( false === get_option( 'mxds_map', false ) ) { update_option( 'mxds_map', array( '575635' => 38790 ), false ); }
+	if ( false === get_option( 'mxds_map', false ) ) { update_option( 'mxds_map', array( '575883' => 39562 ), false ); }
 	$lines = ''; foreach ( mxds_map() as $ds => $wc ) { $t = function_exists( 'get_the_title' ) ? get_the_title( $wc ) : ''; $lines .= $ds . ': ' . $wc . ( $t ? '   # ' . $t : '' ) . "\n"; }
 	echo '<div class="wrap"><h1>Digistore24-Zuordnung</h1>'; if ( isset( $_GET['ok'] ) ) { echo '<div class="notice notice-success"><p>Gespeichert.</p></div>'; }
 	echo '<p style="max-width:780px">Hier legst du fest, welches Digistore24-Produkt zu welchem WooCommerce-Produkt gehört. Eine Zeile pro Produkt: <code>Digistore24-ID: WooCommerce-ID</code>. Alles nach einem <code>#</code> ist nur deine Notiz. Diese Einträge gelten zusätzlich zur bisherigen festen Liste und haben Vorrang.</p>';
