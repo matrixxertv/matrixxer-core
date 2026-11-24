@@ -198,9 +198,8 @@ function mxgp_admin_html() {
 	$kopf = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mxgp_save">' . wp_nonce_field( 'mxgp', 'n', false, false ) . '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $ziel ) . '">';
 	$h .= $kopf
 		. $kl( 'Pro Monat (US-Dollar)', '<input type="text" inputmode="decimal" name="monat" value="' . esc_attr( number_format( $mon, 2, ',', '' ) ) . '" style="' . $in . '">' )
-		. $kl( 'Gesprächspaket: Digistore-Nr.' . ( '' === $p['ds'] ? ' ⚠️' : '' ), '<input type="text" inputmode="numeric" name="ds" value="' . esc_attr( $p['ds'] ) . '" style="' . $in . '">' )
-		. $kl( 'Gesprächspaket: Preis', '<input type="text" name="preis" value="' . esc_attr( $p['preis'] ) . '" style="' . $in . '">' )
-		. $kl( 'Gesprächspaket: Guthaben (US-Dollar)', '<input type="text" inputmode="decimal" name="usd" value="' . esc_attr( number_format( $p['usd'], 2, ',', '' ) ) . '" style="' . $in . '">' )
+		. '<input type="hidden" name="ds" value="' . esc_attr( $p['ds'] ) . '"><input type="hidden" name="preis" value="' . esc_attr( $p['preis'] ) . '">'
+		. $kl( 'Gesprächspaket: Guthaben ($)', '<input type="text" inputmode="decimal" name="usd" value="' . esc_attr( number_format( $p['usd'], 2, ',', '' ) ) . '" style="' . $in . '">' )
 		. '<p style="margin:12px 0 0"><button type="submit" name="mxgp_do" value="save" class="mxk-btn">Speichern</button></p></form>';
 	$of = get_option( 'mxgp_offen', array() );
 	if ( is_array( $of ) && $of ) { $h .= '<p class="mxk-small" style="margin:10px 0;padding:10px;border-radius:10px;background:#fff3e0;color:#8a5a00"><b>Kein Konto gefunden, von Hand gutschreiben:</b> ' . esc_html( implode( ' | ', array_slice( $of, 0, 5 ) ) ) . '</p>'; }
