@@ -1196,8 +1196,9 @@ function mxfn_k_matrix( $uid ) {
 	$z = array( array( '🌐', $n30, 'Einträge in 30 Tagen', mxfn_pfeil( $n30, $n0 ) ), array( '📆', $tg1 . ' / 30', 'Tage mit Eintrag', mxfn_pfeil( $tg1, $tg0 ) ), array( '🔁', mxfn_komma( $n30 / ( 30 / 7 ) ), 'im Schnitt pro Woche' ) );
 	// Überblick: die vier Arten in 30 Tagen, jede mit Vergleich, und der Verlauf pro Monat
 	$mx = max( 1, max( $a1 ) ); $zl = '';
-	foreach ( $nm as $k => $x ) { $zl .= '<div class="mxfn-b"><span>' . $x[0] . ' ' . str_replace( array( 'Bewusstseinsbruch', 'Realitätsbruch' ), array( 'Bewusst&shy;seins&shy;bruch', 'Realitäts&shy;bruch' ), esc_html( $x[1] ) ) . '</span><i><u style="width:' . (int) round( 100 * $a1[ $k ] / $mx ) . '%"></u></i><b>' . (int) $a1[ $k ] . ' ' . mxfn_pfeil( $a1[ $k ], $a0[ $k ] ) . '</b></div>'; }
-	$u = mxfn_s( 'Die vier Arten · 30 Tage', '<div class="mxfn-bs">' . $zl . '</div>', 'Der Pfeil vergleicht mit den 30 Tagen davor.' ) . mxfn_s( 'Verlauf pro Monat', mxfn_saeulen( array_values( $mo ) ), 'Alle vier Arten zusammen, die letzten 6 Monate.' );
+	foreach ( $nm as $k => $x ) { $zl .= '<div class="mxfn-b"><span>' . $x[0] . ' ' . str_replace( array( 'Bewusstseinsbruch', 'Realitätsbruch' ), array( 'Bewusst&shy;seins&shy;bruch', 'Realitäts&shy;bruch' ), esc_html( $x[1] ) ) . '</span><i><u style="width:' . (int) round( 100 * $a1[ $k ] / $mx ) . '%;background:' . ( 't' === $k ? '#b8368c' : '#0e8f9b' ) . '"></u></i><b>' . (int) $a1[ $k ] . ' ' . mxfn_pfeil( $a1[ $k ], $a0[ $k ] ) . '</b></div>'; }
+	// Aufbau in Themenblöcken (seit 1.550.0), wie in Selbsterkenntnis
+	$u = '<div class="mxfb-grid">' . mxfb_blk( '#0e8f9b', '🔀', 'Die vier Arten', '30 Tage, Pfeil = Vergleich mit den 30 Tagen davor', '<div class="mxfn-bs">' . $zl . '</div>' ) . mxfb_blk( '#3f6fb5', '📊', 'Verlauf pro Monat', 'Alle vier Arten zusammen, 6 Monate', mxfn_saeulen( array_values( $mo ) ) ) . '</div>';
 	// Zusammenhänge: wer an Tagen mit Eintrag am Steuer ist (ab 8 Tagen mit Eintrag und Aspekt)
 	$zus = '';
 	if ( function_exists( 'mxbo_alle' ) ) {
@@ -1205,15 +1206,23 @@ function mxfn_k_matrix( $uid ) {
 		foreach ( (array) mxbo_alle( $uid ) as $x ) { if ( ! is_array( $x ) || 'a' !== (string) ( $x['k'] ?? '' ) || '' === trim( (string) ( $x['w'] ?? '' ) ) || empty( $x['ts'] ) ) { continue; } $d = function_exists( 'mxbo_tag' ) ? (string) mxbo_tag( (int) $x['ts'] ) : wp_date( 'Y-m-d', (int) $x['ts'] ); if ( ! isset( $E[ $d ] ) ) { continue; } $ob = function_exists( 'mxbn_ober' ) ? (string) mxbn_ober( $x['w'], $map ) : ''; if ( '' === $ob ) { $ob = (string) $x['w']; } $az[ $ob ][ $d ] = 1; $at[ $d ] = 1; }
 		if ( count( $at ) >= 8 ) { $tn = 0; $ta = ''; foreach ( $az as $k => $dd ) { if ( count( $dd ) > $tn ) { $tn = count( $dd ); $ta = (string) $k; } } if ( $tn >= 3 ) { $zus .= mxfn_s( 'Wer an diesen Tagen am Steuer ist', '<p class="mxfn-zy">An Tagen mit Eintrag ist am häufigsten <b>' . esc_html( $ta ) . '</b> am Steuer (an ' . $tn . ' von ' . count( $at ) . ' Tagen).</p>', 'Aus deinen Aspektwechseln der letzten 90 Tage.' ); } }
 	}
+	$mit = mxfn_zus_html( $uid, 'matrix' ); $zb = '';
+	if ( '' !== trim( $zus ) ) { $zb .= mxfb_blk( '#4f9a45', '🎭', 'Aspekte', 'Wer an diesen Tagen am Steuer ist', $zus ); }
+	if ( '' !== trim( $mit ) ) { $zb .= mxfb_blk( '#5e6672', '🔗', 'Mit anderen Bereichen', 'Wie Matrix & Realität mit dem Rest zusammenhängt', $mit ); }
+	$zus = '' === $zb ? '' : '<div class="mxfb-grid eins">' . $zb . '</div>';
 	// Alles im Detail: was, wo, wann, Wochentag (90 Tage)
 	$det = '';
-	if ( $wor ) { arsort( $wor ); $det .= mxfn_s( 'Was dir am häufigsten auffällt · 90 Tage', mxfn_balken( array_slice( $wor, 0, 6, true ) ) ); }
-	if ( $ort ) { arsort( $ort ); $det .= mxfn_s( 'Wo es passiert · 90 Tage', mxfn_balken( array_slice( $ort, 0, 8, true ) ) ); }
-	if ( array_sum( $zeit ) > 0 ) { $det .= mxfn_s( 'Wann am Tag · 90 Tage', mxfn_balken( array_filter( $zeit ) ), $oz ? $oz . ( 1 === $oz ? ' Eintrag' : ' Einträge' ) . ' ohne Uhrzeit ' . ( 1 === $oz ? 'zählt' : 'zählen' ) . ' hier nicht mit.' : '' ); }
-	if ( array_sum( $wt ) >= 7 ) { $wn = array( 1 => 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' ); $sa = array(); foreach ( $wt as $k => $c ) { $sa[] = array( $wn[ $k ], (int) $c ); } $ws = mxfn_saeulen( $sa ); if ( '' !== $ws ) { $det .= mxfn_s( 'An welchen Wochentagen · 90 Tage', str_replace( 'class="mxfn-sa e"', 'class="mxfn-sa e z7 an"', $ws ) ); } }
-	if ( '' !== $det ) { $det = '<div class="mxfn-g2">' . $det . '</div>'; }
-	$det .= '<p class="mxfn-h">Insgesamt: <b>' . mxfn_zahl( $tot ) . ( 1 === $tot ? ' Eintrag' : ' Einträge' ) . '</b>' . ( '' !== $erst ? ' seit dem ' . esc_html( mxfn_datum( $erst ) ) . substr( $erst, 0, 4 ) : '' ) . '.</p>';
-	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det );
+	$dg = '';
+	if ( $wor ) { arsort( $wor ); $dg .= mxfb_blk( '#d9822b', '👁', 'Was dir auffällt', '90 Tage', mxfn_balken( array_slice( $wor, 0, 6, true ) ) ); }
+	if ( $ort ) { arsort( $ort ); $dg .= mxfb_blk( '#8c5a3c', '📍', 'Wo es passiert', '90 Tage', mxfn_balken( array_slice( $ort, 0, 8, true ) ) ); }
+	if ( array_sum( $zeit ) > 0 ) { $dg .= mxfb_blk( '#3f6fb5', '🕐', 'Wann am Tag', '90 Tage' . ( $oz ? ' · ' . $oz . ( 1 === $oz ? ' Eintrag' : ' Einträge' ) . ' ohne Uhrzeit zählen nicht mit' : '' ), mxfn_balken( array_filter( $zeit ) ) ); }
+	if ( array_sum( $wt ) >= 7 ) { $wn = array( 1 => 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So' ); $sa = array(); foreach ( $wt as $k => $c ) { $sa[] = array( $wn[ $k ], (int) $c ); } $ws = mxfn_saeulen( $sa ); if ( '' !== $ws ) { $dg .= mxfb_blk( '#4f9a45', '📅', 'An welchen Wochentagen', '90 Tage', str_replace( 'class="mxfn-sa e"', 'class="mxfn-sa e z7 an"', $ws ) ); } }
+	$det = '' === $dg ? '' : '<div class="mxfb-grid">' . $dg . '</div>';
+	$det .= '<div class="mxfb-grid eins">' . mxfb_blk( '#5e6672', '📋', 'Insgesamt', 'Alles, was du bisher festgehalten hast', '<p class="mxfn-h">Insgesamt: <b>' . mxfn_zahl( $tot ) . ( 1 === $tot ? ' Eintrag' : ' Einträge' ) . '</b>' . ( '' !== $erst ? ' seit dem ' . esc_html( mxfn_datum( $erst ) ) . substr( $erst, 0, 4 ) : '' ) . '.</p>' ) . '</div>';
+	return array( 'satz' => $satz, 'z' => $z, 'u' => $u, 'zus' => $zus, 'det' => $det, 'eigene_zus' => 1,
+		'e_u' => array( 'Wo stehst du gerade?', 'Alles aus den letzten 30 Tagen. Ein Pfeil vergleicht mit den 30 Tagen davor.' ),
+		'e_z' => array( 'Was hängt womit zusammen?', 'Aus deinen Einträgen der letzten 90 Tage. Hier steht nur, was sich deutlich zeigt.' ),
+		'e_d' => array( 'Alle Zahlen zum Nachlesen.', 'Nach Thema sortiert, gezählt werden die letzten 90 Tage.' ) );
 }
 
 // Nachtlabor (neu in 1.500.0): oben der gewählte Fokus mit Stufe und nächstem Schritt, dann die Traumkurve der letzten 30 Tage (ein Kästchen je Traum)
