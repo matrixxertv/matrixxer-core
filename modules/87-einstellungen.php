@@ -690,6 +690,7 @@ function mxse_html( $uid ) {
 		. '<h2 class="mxse-h">⚙️ Konto &amp; Einstellungen</h2><p class="mxse-l">Tippe eine Kachel an. Schalter speichern sofort.</p>'
 		. '<div class="mxse-2"><div class="mxse-li">' . $tabs . '<div class="mxse-st" data-tab="bc"' . ( $zwei && 'bc' !== $rt ? ' hidden' : '' ) . '>' . $start . '</div><div class="mxse-gs">' . ( $adm ? '<section class="mxse-g mxse-gad" data-tab="ad" data-erste="admin"' . ( 'ad' !== $rt ? ' hidden' : '' ) . ' style="--c:' . $fd[0] . ';--p:' . $fd[1] . '"><header><b>Admin</b><small>Nur für dich sichtbar</small></header><div class="mxse-ada">' . $admin . '</div></section>' : '' ) . $gs . '</div></div>'
 		. '<div class="mxse-ov" hidden><div class="mxse-sh" role="dialog" aria-modal="true" aria-labelledby="mxse-tt"><div class="mxse-shk"><b id="mxse-tt"></b><button type="button" class="mxse-x" aria-label="Schließen">&#10005;</button></div><div class="mxse-shb">' . $ps . '</div></div></div></div>'
+		. '<script>(function(){var b=document.querySelector(".mxse-shb");if(!b)return;b.addEventListener("touchstart",function(){var m=b.scrollHeight-b.clientHeight;if(m<=0)return;if(b.scrollTop<=0)b.scrollTop=1;else if(b.scrollTop>=m)b.scrollTop=m-1},{passive:true})})();</script>'
 		. '<div class="mxse-toast" role="status" aria-live="polite" hidden></div></div>' . mxse_js();
 }
 function mxse_css() {
@@ -710,11 +711,11 @@ function mxse_css() {
 .mxse-ks .mxse-k:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .mxse-k .i{font-size:26px;line-height:1.1}.mxse-k b{font-size:15.5px;line-height:1.2;color:#14112b}.mxse-k small{font-size:12.5px;line-height:1.3;color:#5a567a;font-weight:400}
 .mxse-k.br{grid-column:1/-1;min-height:76px}
-.mxse-ov{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,8,28,.6)}.mxse-ov[hidden]{display:none!important}
+.mxse-ov{overscroll-behavior:contain;touch-action:pan-y;position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,8,28,.6)}.mxse-ov[hidden]{display:none!important}
 .mxse-sh{display:flex;flex-direction:column;width:100%;max-width:820px;max-height:92vh;max-height:92dvh;box-sizing:border-box;border-radius:22px 22px 0 0;background:#fff;border:2px solid var(--c,#7c5cff);border-bottom:0;overflow:hidden;color:#14112b}
 .mxse-shk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 10px 16px;background:var(--c,#7c5cff);color:#fff;flex:none}.mxse-shk b{font-size:17px;line-height:1.25;color:#fff}
 .mxse-shk .mxse-x,.mxse-shk .mxse-x:hover,.mxse-shk .mxse-x:focus{flex:none;width:40px;height:40px;padding:0;border-radius:50%!important;border:0!important;background:rgba(255,255,255,.22)!important;color:#fff!important;font-size:18px;line-height:1;cursor:pointer;box-shadow:none!important}
-.mxse-shb{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.mxse-shb{flex:1 1 auto;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
 @media(max-width:699px){.mxse-sh{max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px)}.mxse-shb{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 @media(min-width:700px){.mxse-ov{align-items:center;padding:20px}.mxse-sh{border-radius:22px;border-bottom:2px solid var(--c,#7c5cff);max-height:88vh}.mxse-shb{padding:18px 20px 20px}}
 .mxse-p[hidden]{display:none!important}.mxse-p .mxk-card{margin:0 0 12px;border-radius:14px}.mxse-p .mxk-card:last-child{margin-bottom:0}.mxse-p h3{font-size:16px}
