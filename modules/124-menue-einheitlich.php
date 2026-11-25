@@ -132,6 +132,8 @@ function zu(){var l=document.querySelectorAll(".mxum-ov");for(var i=0;i<l.length
 function auf(id){var o=document.getElementById("mxum-"+id);if(!o)return;zu();if(o.parentNode!==document.body)document.body.appendChild(o);o.hidden=false;document.documentElement.classList.add("mxum-lock");var x=o.querySelector(".mxum-x");if(x)try{x.focus({preventScroll:true})}catch(e){}}
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest("[data-mxum-open]");if(b){e.preventDefault();e.stopPropagation();auf(b.getAttribute("data-mxum-open"));return}if(t.closest("[data-mxum-zu]"))zu()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")zu()});
+function dunkel(){if(!document.body.classList.contains("mxum-dk"))return;var k=document.querySelector(".mxk.mxco");if(!k)return;var e=k.parentElement;while(e&&e!==document.documentElement){try{e.style.setProperty("background","transparent","important");e.style.setProperty("box-shadow","none","important")}catch(x){}e=e.parentElement}document.documentElement.style.setProperty("background-color","#07040f","important")}
+dunkel();document.addEventListener("DOMContentLoaded",dunkel);window.addEventListener("load",dunkel);setTimeout(dunkel,600);setTimeout(dunkel,1800);
 window.mxumAuf=auf;window.mxumZu=zu;
 })();</script>
 JS;
