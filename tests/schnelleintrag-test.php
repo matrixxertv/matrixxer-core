@@ -109,6 +109,8 @@ $r = ruf( array( 'o' => 'fertig', 'id' => 'abc123' ) ); pruefe( ! $r['success'],
 $r = ruf( array( 'o' => 'fertig', 'id' => $idEr ) ); pruefe( $r['success'] && ! finde( offen( $r ), $idEr ), 'Erfolg abgehakt' );
 $r = ruf( array( 'o' => 'erg', 'id' => $idE, 'tx' => '' ) ); pruefe( ! $r['success'], 'Erkenntnis ohne Text wird nicht gespeichert' );
 
+$qs = file_get_contents( dirname( __DIR__ ) . '/modules/120-schnelleintrag.php' ); pruefe( false === strpos( $qs, 'Mentor Portal bleibt getrennt' ) && false !== strpos( $qs, 'mxqe-mp' ), 'Mentor Portal: Schnelleintrag wird geladen (Knopf „Schnell“ in der Leiste öffnet die Karte), schwebender Knopf dort ausgeblendet' );
+
 @unlink( $GLOBALS['MXT_M'] );
 if ( $fehler ) { echo "FEHLER (" . count( $fehler ) . " von $zahl):\n - " . implode( "\n - ", $fehler ) . "\n"; exit( 1 ); }
 echo "ALLES OK ($zahl Prüfungen, Schnelleintrag)\n";

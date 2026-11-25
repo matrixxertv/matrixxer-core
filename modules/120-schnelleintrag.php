@@ -296,9 +296,7 @@ add_action( 'wp_ajax_mxqe', function () {
 function mxqe_hier() {
 	if ( ! mxqe_ok() || is_admin() ) { return false; }
 	if ( ! ( ( function_exists( 'mxco_is_page' ) && mxco_is_page() ) || ( function_exists( 'mxa_seite_hat' ) && mxa_seite_hat() ) ) ) { return false; }
-	$ans = sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) );
-	if ( '' !== $ans && function_exists( 'mxp_ansichten' ) && in_array( $ans, (array) mxp_ansichten(), true ) ) { return false; } // Mentor Portal bleibt getrennt
-	return true;
+	return true; // seit 1.561.1 auch im Mentor Portal: der Knopf „Schnell“ in dessen Leiste öffnet die Karte (der schwebende Knopf bleibt dort ausgeblendet)
 }
 function mxqe_cfg( $uid ) {
 	$sprj = function_exists( 'mxbo_sprung_arten_je' ) ? (array) mxbo_sprung_arten_je() : array(); $fo = array(); foreach ( function_exists( 'mxbn_ws_formen' ) ? mxbn_ws_formen() : array() as $k => $x ) { $fo[] = array( (string) $k, (string) $x[0], (string) $x[1] ); }
@@ -323,6 +321,7 @@ function mxqe_css() {
 	// Knopf: schwebt unten rechts (App, Handy, Übersicht); am Desktop mit Kreis-Menü steht er dort
 	. '.mxqe-fab,.mxqe-fab:hover,.mxqe-fab:focus{all:unset;box-sizing:border-box;position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:99980;display:flex;align-items:center;justify-content:center;gap:8px;width:56px;height:56px;padding:0;border-radius:50%;background:linear-gradient(135deg,#f8dc83,#d19a2e);border:2px solid #fff;box-shadow:0 6px 18px rgba(30,16,90,.4);color:#241800;cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}'
 	. '.mxqe-fab i{display:grid;place-items:center;font-style:normal;line-height:1}.mxqe-fab svg,.mxa-mini a.k-schnell svg{display:block}.mxqe-fab:focus-visible{outline:3px solid #4b2fd0;outline-offset:2px}'
+	. 'body.mxqe-mp .mxqe-fab{display:none!important}'
 	. '.mxqe-fab em,.mxa-mini a.k-schnell em{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;display:grid;place-items:center;background:#17103f;color:#fff;font-style:normal;font-size:12px;font-weight:800;line-height:1;border:2px solid #fff}.mxqe-fab em[hidden],.mxa-mini a.k-schnell em[hidden]{display:none}'
 	. '@media(min-width:701px){.mxqe-fab,.mxqe-fab:hover,.mxqe-fab:focus{right:22px;bottom:22px}body.mxqe-menue .mxqe-fab{display:none}}'
 	// In der App (seit 1.528.2): unten links und über der unteren Leiste, damit er weder „Mehr“ noch den Plus-Knopf der App verdeckt; seit 1.528.3 überall nur ein kleiner runder Knopf ohne Text
@@ -489,7 +488,7 @@ function mxqe_js() {
  var menue=function(){var m=document.querySelector(".mxa-mini");if(!m||m.querySelector(".k-schnell"))return;var a=document.createElement("a");a.className="k-schnell";a.href="#";a.setAttribute("data-mxqe","1");a.setAttribute("role","button");a.title="Schnelleintrag: jetzt eintragen, später vervollständigen";a.innerHTML='<i><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M13.6 1.5 4 13.8h6.1L8.9 22.5 19.5 9.6h-6.4z" fill="#241800"/></svg><em data-mxqe-n hidden></em></i><span>Schnell</span>';var vor=m.querySelector(".k-todo")||m.querySelector("a:not(.k-zurueck):not(.k-zaehler)");m.insertBefore(a,vor||null);document.body.classList.add("mxqe-menue");zahl()};
  document.addEventListener("click",function(e){var t=e.target.closest?e.target:null;if(!t)return;var k=t.closest("[data-mxqe-k]");if(k){e.preventDefault();e.stopPropagation();zeigeKarte(k.getAttribute("data-mxqe-k"));return}
   if(t.closest("[data-mxqe-s]")){e.preventDefault();zeigeSammel();return}if(t.closest("[data-mxqe]")){e.preventDefault();zeigeKacheln()}},true);
- var start=function(){menue();zahl();setTimeout(function(){menue();zahl()},400);var z=0,mo=function(){clearTimeout(z);z=setTimeout(kacheln,60)};["mxme","mxln"].forEach(function(id){var r=document.getElementById(id);if(r&&window.MutationObserver)new MutationObserver(mo).observe(r,{childList:true,subtree:true})})};
+ var start=function(){if(document.querySelector(".mxpl"))document.body.classList.add("mxqe-mp");menue();zahl();setTimeout(function(){menue();zahl()},400);var z=0,mo=function(){clearTimeout(z);z=setTimeout(kacheln,60)};["mxme","mxln"].forEach(function(id){var r=document.getElementById(id);if(r&&window.MutationObserver)new MutationObserver(mo).observe(r,{childList:true,subtree:true})})};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
  if(/[?&]schnell=1/.test(location.search)){zeigeKacheln()}else if(/[?&]schnell=liste/.test(location.search)){zeigeSammel()}
  window.mxqeAuf=zeigeKacheln;
