@@ -39,8 +39,8 @@ if ( isset( $argv[1] ) && 'fall' === $argv[1] ) {
 function fall( $ans, $admin = 1, $zugang = 1 ) { return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' fall ' . escapeshellarg( $ans ) . " $admin $zugang" ); }
 
 $h = fall( 'woche' );
-preg_match( '/<nav class="mxum".*?<\/nav>/s', $h, $m ); $nav = $m[0] ?? '';
-pruef( 8 === substr_count( $nav, 'class="mxum-i' ), 'acht Symbole in der Zeile' );
+preg_match( '/<nav class="mxum[^"]*".*?<\/nav>/s', $h, $m ); $nav = $m[0] ?? '';
+pruef( false !== strpos( $nav, '<b class="mxum-nm">BaseCamp</b>' ) && 8 === substr_count( $nav, 'class="mxum-i' ), 'acht Symbole in der Zeile' );
 $reihe = array( 'Zähler', 'Schnell', 'Mein Tag', 'BaseCamp', 'Labor', 'Talk', 'Tools', '<s>Mentor </s>Portal' ); $pos = -1; $ok = true;
 foreach ( $reihe as $n ) { $p = strpos( $nav, '<span>' . $n . '</span>' ); if ( false === $p || $p < $pos ) { $ok = false; } $pos = (int) $p; }
 pruef( $ok, 'Reihenfolge: Zähler, Schnell, Mein Tag, BaseCamp, Labor, Talk, Tools, Mentor Portal' );
@@ -63,8 +63,8 @@ pruef( 10 === substr_count( $mp, 'class="mxum-t"' ) && false === strpos( $mp, 'm
 $h2 = fall( 'woche', 0, 0 ); preg_match( '/id="mxum-mp".*?<\/div><\/div><\/div>/s', $h2, $m ); $mp2 = $m[0] ?? '';
 pruef( 8 === substr_count( $mp2, 'mxum-t zu' ) && false === strpos( $mp2, '<b>Übersicht</b>' ), 'ohne Zugang: acht Bereiche gesperrt (Schloss), keine Übersicht' );
 pruef( false !== strpos( $mp2, 'Ab 2027 verfügbar' ) && false !== strpos( $mp2, 'href="https://x.test/produkt/nervensystem-beruhigen-ruhepol/"' ), 'ohne Zugang: „Ab 2027 verfügbar“, nur Ruhepol führt zur Produktseite' );
-$h3 = fall( 'transformation' ); preg_match( '/<nav class="mxum".*?<\/nav>/s', $h3, $m );
-pruef( preg_match( '/class="mxum-i on" aria-current="page" style="--c:#a78bfa"/', $m[0] ?? '' ), 'im Mentor Portal hat das Mentor Portal den Ring' );
+$h3 = fall( 'transformation' ); preg_match( '/<nav class="mxum[^"]*".*?<\/nav>/s', $h3, $m );
+pruef( preg_match( '/class="mxum-i on" aria-current="page" style="--c:#a78bfa"/', $m[0] ?? '' ) && false !== strpos( $m[0], '<b class="mxum-nm">Mentor Portal</b>' ), 'im Mentor Portal hat das Mentor Portal den Ring und das Namensschild' );
 pruef( false !== strpos( $h, 'class="mxsb-z"' ) && false !== strpos( $h, 'ZAEHLER' ) && false !== strpos( $h, 'id="mxzk-ov"' ) && false !== strpos( $h, 'id="mxl-ov"' ) && false !== strpos( $h, 'mein-tag-fenster' ), 'Zähler-Zeilen, Zähler-Karte, Labor-Karte und Mein-Tag-Fenster sind eingebunden' );
 pruef( 8 === substr_count( $h, 'class="mxum-i' ) && 1 === substr_count( $h, 'window.mxumInit=1' ), 'Skript einmal, keine doppelten Symbole' );
 $a = file_get_contents( __DIR__ . '/../modules/47-app.php' ); $z = file_get_contents( __DIR__ . '/../modules/48-zaehler.php' ); $k = file_get_contents( __DIR__ . '/../modules/124-menue-einheitlich.php' );

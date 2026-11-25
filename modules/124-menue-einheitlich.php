@@ -29,7 +29,10 @@ function mxum_aktiv() {
 	if ( '' === $a ) { return $c; }
 	return $c = true;
 }
-add_filter( 'body_class', function ( $k ) { if ( mxum_aktiv() ) { $k[] = 'mxum-an'; } return $k; } );
+add_filter( 'body_class', function ( $k ) {
+	if ( mxum_aktiv() ) { $a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : ''; $k[] = 'mxum-an'; $k[] = 'mp' === mxum_gruppe( $a ) ? 'mxum-mp' : 'mxum-bc'; }
+	return $k;
+} );
 
 // Zu welcher Gruppe gehört die geöffnete Seite? (für den Ring um das aktive Symbol)
 function mxum_gruppe( $a ) {
@@ -76,6 +79,10 @@ function mxum_css() {
 .mxum .mxum-i em[hidden]{display:none}.mxum .mxum-i em.ok{background:#2e9e5b}
 .mxum .mxum-z i,.mxum .mxum-b i{background:var(--c);color:#1b1533;font-weight:800}.mxum .mxum-z i{font-size:22px;line-height:25px}.mxum .mxum-b i svg path{fill:#241800}
 .mxsb-z{display:none!important}
+.mxum{position:relative;margin-top:14px;padding-top:11px}.mxum .mxum-nm{position:absolute;top:-11px;left:16px;z-index:1;padding:0 11px 1px;border-radius:999px;background:var(--a);color:var(--ad);font:800 11.5px/18px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em}
+.mxum.mp{--a:#a78bfa;--ad:#1f1150}.mxum.bc{--a:#e58b7b;--ad:#3a1410;background:linear-gradient(160deg,#3b2224,#1f1115);border-color:rgba(229,139,123,.8);box-shadow:0 6px 20px rgba(70,25,20,.3)}
+html:has(body.mxum-bc){background:#fbf2ee!important}body.mxum-bc :is(#page,.site,#content,.site-content,.ast-container,#primary,.site-main,main,article,.entry-content,.ast-article-single,.ast-plain-container,.mxk.mxco){background-color:transparent!important}
+html:has(body.mxum-mp:not(:has(.mxpm))){background:#0b0620!important}body.mxum-mp:not(:has(.mxpm)) :is(#page,.site,#content,.site-content,.ast-container,#primary,.site-main,main,article,.entry-content,.ast-article-single,.ast-plain-container,.mxk.mxco){background-color:transparent!important}
 .mxum a.mxum-i .mxbd{position:absolute;top:2px;right:5px;margin:0}.mxum-sh .mxum-t .mxbd{position:absolute;top:7px;right:12px;margin:0}
 @media(min-width:701px){.mxum{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:8px}.mxum .mxum-i,.mxum .mxum-i:hover,.mxum .mxum-i:focus{min-height:78px;font-size:13.5px!important}.mxum .mxum-i i{width:42px;height:42px;font-size:23px}.mxum .mxum-i i svg{width:24px;height:24px}.mxum .mxum-z i{font-size:30px;line-height:38px}}
 body.mxum-an .mxqe-fab{display:none!important}
@@ -131,7 +138,7 @@ function mxum_html( $uid ) {
 	if ( function_exists( 'mxdl_plan' ) && function_exists( 'mxht_items' ) ) {
 		try { $pl = mxdl_plan( $uid ); $n = max( 0, (int) $pl['tot'] - (int) $pl['ok'] - count( (array) $pl['nein'] ) ); $todo = $n > 0 ? '<em>' . $n . '</em>' : '<em class="ok">&#10003;</em>'; } catch ( \Throwable $e ) { $todo = ''; }
 	}
-	$z = '<nav class="mxum" aria-label="Menü">';
+	$z = '<nav class="mxum ' . ( 'mp' === $gr ? 'mp' : 'bc' ) . '" aria-label="Menü"><b class="mxum-nm">' . ( 'mp' === $gr ? 'Mentor Portal' : 'BaseCamp' ) . '</b>';
 	$z .= '<button type="button" class="mxum-i mxum-z' . $ring( 'z' ) . '" style="--c:#2dd4bf" data-mxzk="1" aria-haspopup="dialog"><i aria-hidden="true">+</i><span>Zähler</span></button>';
 	if ( function_exists( 'mxqe_ok' ) && mxqe_ok() && function_exists( 'mxqe_hier' ) && mxqe_hier() ) {
 		$z .= '<button type="button" class="mxum-i mxum-b" style="--c:#f0a04b" data-mxqe="1" title="Schnelleintrag: jetzt eintragen, später vervollständigen" aria-haspopup="dialog"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 1.5 4 13.8h6.1L8.9 22.5 19.5 9.6h-6.4z"/></svg><em data-mxqe-n hidden></em></i><span>Schnell</span></button>';
