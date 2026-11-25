@@ -598,6 +598,20 @@ function mxfv_ergebnis_html( $res, $bf ) {
 	if ( $gesamt > 120 ) { $o .= '<p class="mxfv-v">Es gibt noch ' . ( $gesamt - 120 ) . ' weitere Treffer. Grenze mit Wörtern, Zeitraum oder Bereich ein.</p>'; }
 	return $o;
 }
+/** Alle Einträge eines Zeitraums, nach Tagen geordnet (neueste zuerst) */
+function mxfv_liste_html( $res ) {
+	$tr = $res['treffer']; $o = '<p class="mxfv-v">Alle Einträge von <b>' . mxfv_h( mxfv_dlang( $res['von'] ) ) . '</b> bis <b>' . mxfv_h( mxfv_dlang( $res['bis'] ) ) . '</b>: <b>' . count( $tr ) . '</b></p>';
+	if ( ! $tr ) { return $o . '<div class="mxfv-n"><b>In diesem Zeitraum gibt es keine Einträge.</b><span>Wähle einen anderen Zeitraum oder einen anderen Bereich.</span></div>'; }
+	$tage = array(); $n = 0; foreach ( $tr as $t ) { if ( ++$n > 400 ) { break; } $tage[ $t['item']['d'] ][] = $t; }
+	krsort( $tage );
+	foreach ( $tage as $d => $l ) {
+		$o .= '<section class="mxfv-g" style="--dc:' . esc_attr( MXFV_FARBE ) . '"><h4><span>' . mxfv_h( mxfv_datum_text( (string) $d ) ) . '</span><em>' . count( $l ) . '</em></h4><div class="mxfv-l">';
+		foreach ( $l as $t ) { $o .= mxfv_treffer_html( $t, array(), true ); }
+		$o .= '</div></section>';
+	}
+	if ( count( $tr ) > 400 ) { $o .= '<p class="mxfv-v">Es gibt noch ' . ( count( $tr ) - 400 ) . ' ältere Einträge. Verkürze den Zeitraum, um sie zu sehen.</p>'; }
+	return $o;
+}
 function mxfv_bereich_optionen( $alle, $bf ) {
 	$B = mxfv_bereiche(); $n = array_sum( $alle ); $o = '<option value="">Alle Bereiche' . ( $n ? ' (' . $n . ')' : '' ) . '</option>';
 	foreach ( $B as $k => $b ) { if ( ! empty( $alle[ $k ] ) || $k === $bf ) { $o .= '<option value="' . esc_attr( $k ) . '"' . selected( $bf, $k, false ) . '>' . esc_html( html_entity_decode( $b[0], ENT_QUOTES, 'UTF-8' ) . ' (' . (int) ( $alle[ $k ] ?? 0 ) . ')' ) . '</option>'; } }
@@ -613,7 +627,15 @@ add_action( 'wp_ajax_mxfv_suche', function () {
 	if ( '7' === $z ) { $opt['von'] = mxfv_tag_plus( $heute, -7 ); $opt['bis'] = $heute; }
 	elseif ( '30' === $z ) { $opt['von'] = mxfv_tag_plus( $heute, -30 ); $opt['bis'] = $heute; }
 	elseif ( 'jahr' === $z ) { $opt['von'] = substr( $heute, 0, 4 ) . '-01-01'; $opt['bis'] = $heute; }
+	elseif ( 'eigen' === $z ) {
+		$vo = sanitize_text_field( wp_unslash( (string) ( $_POST['von'] ?? '' ) ) ); $bi = sanitize_text_field( wp_unslash( (string) ( $_POST['bis'] ?? '' ) ) );
+		$ok = function ( $x ) { return (bool) preg_match( '/^\d{4}-\d{2}-\d{2}$/', $x ) && false !== strtotime( $x ); };
+		if ( ! $ok( $vo ) ) { wp_send_json_success( array( 'html' => '<div class="mxfv-n"><b>Wähle das Datum „Von“.</b><span>Dann zeige ich dir alle Einträge bis zum Datum „Bis“ (ohne Angabe bis heute).</span></div>', 'opt' => mxfv_bereich_optionen( array(), $bf ), 'leer' => 0 ) ); }
+		if ( ! $ok( $bi ) || $bi > $heute ) { $bi = $heute; } if ( $bi < $vo ) { $t0 = $vo; $vo = $bi; $bi = $t0; }
+		$opt['von'] = $vo; $opt['bis'] = $bi;
+	}
 	$res = mxfv_suche( mxfv_korpus( $uid ), $q, $opt );
+	if ( 'eigen' === $z && ! $res['terme'] && empty( $res['phrasen'] ) ) { wp_send_json_success( array( 'html' => mxfv_liste_html( $res ), 'opt' => mxfv_bereich_optionen( $res['alle'], $bf ), 'leer' => 0 ) ); }
 	if ( ! $res['terme'] && empty( $res['phrasen'] ) && '' === $res['von'] ) { wp_send_json_success( array( 'html' => '', 'opt' => mxfv_bereich_optionen( array(), $bf ), 'leer' => 1 ) ); }
 	wp_send_json_success( array( 'html' => mxfv_ergebnis_html( $res, $bf ), 'opt' => mxfv_bereich_optionen( $res['alle'], $bf ), 'leer' => 0 ) );
 } );
@@ -751,7 +773,8 @@ function mxfv_such_html() {
 	foreach ( array( 'Kopfschmerzen letzte Woche', 'Streit im Oktober', 'Angst Traum' ) as $x ) { $st .= '<button type="button" class="mxfv-ch" data-q="' . esc_attr( $x ) . '">' . esc_html( $x ) . '</button>'; }
 	$st .= '</div></div>';
 	return '<form class="mxfv-f" onsubmit="return false"><input type="search" class="mxfv-q" placeholder="Wonach suchst du?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="120" aria-label="Suchen"><button type="button" class="mxfv-go">Suchen</button></form>'
-		. '<div class="mxfv-fl"><label><span>Bereich</span><select class="mxfv-b">' . mxfv_bereich_optionen( array(), '' ) . '</select></label><label><span>Zeitraum</span><select class="mxfv-z"><option value="">Alle Zeit</option><option value="7">Letzte 7 Tage</option><option value="30">Letzte 30 Tage</option><option value="jahr">Dieses Jahr</option></select></label></div>'
+		. '<div class="mxfv-fl"><label><span>Bereich</span><select class="mxfv-b">' . mxfv_bereich_optionen( array(), '' ) . '</select></label><label><span>Zeitraum</span><select class="mxfv-z"><option value="">Alle Zeit</option><option value="7">Letzte 7 Tage</option><option value="30">Letzte 30 Tage</option><option value="jahr">Dieses Jahr</option><option value="eigen">Von – bis (alle Einträge)</option></select></label></div>'
+		. '<div class="mxfv-dr" hidden><label><span>Von</span><input type="date" class="mxfv-von" max="' . esc_attr( current_time( 'Y-m-d' ) ) . '"></label><label><span>Bis</span><input type="date" class="mxfv-bis" max="' . esc_attr( current_time( 'Y-m-d' ) ) . '"></label></div>'
 		. '<div class="mxfv-r" aria-live="polite">' . $st . '</div>';
 }
 function mxfv_css() {
@@ -766,6 +789,7 @@ function mxfv_css() {
 	. '#mxfv-ov form.mxfv-f{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;flex:none;margin:0!important;padding:0!important;width:100%!important;box-sizing:border-box!important}#mxfv-ov form.mxfv-f input.mxfv-q{display:block!important;flex:1 1 0!important;width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;height:46px!important;margin:0!important;padding:0 14px!important;border-radius:14px!important;border:1.5px solid var(--fc)!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-size:16px!important;-webkit-appearance:none;appearance:none}#mxfv-ov .mxfv-q::placeholder{color:#cfc8ea}'
 	. '#mxfv-ov form.mxfv-f button.mxfv-go{display:block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:96px!important;height:46px!important;margin:0!important;padding:0 14px!important;border-radius:14px!important;border:0!important;background:var(--fc)!important;color:#fff!important;font:800 .9rem/1 inherit!important;cursor:pointer;white-space:nowrap}'
 	. '#mxfv-ov .mxfv-fl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px;flex:none}#mxfv-ov .mxfv-fl label{display:flex;flex-direction:column;gap:3px;min-width:0}#mxfv-ov .mxfv-fl span{font-size:.74rem;font-weight:700;color:#e3defa}#mxfv-ov .mxfv-fl select{width:100%;min-width:0;box-sizing:border-box;height:42px;padding:0 8px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:#1d1650;color:#fff;font-size:15px}'
+	. '#mxfv-ov .mxfv-dr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;flex:none}#mxfv-ov .mxfv-dr[hidden]{display:none}#mxfv-ov .mxfv-dr label{display:flex;flex-direction:column;gap:3px;min-width:0}#mxfv-ov .mxfv-dr span{font-size:.74rem;font-weight:700;color:#e3defa}#mxfv-ov .mxfv-dr input{width:100%;min-width:0;box-sizing:border-box;height:42px;padding:0 8px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:#1d1650;color:#fff;font-size:15px;color-scheme:dark}'
 	. '#mxfv-ov .mxfv-r{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}'
 	. '#mxfv-ov .mxfv-st p{margin:10px 0 6px;font-size:.82rem;font-weight:700;color:#e3defa}#mxfv-ov .mxfv-chs{display:flex;flex-wrap:wrap;gap:8px}'
 	. '#mxfv-ov .mxfv-ch{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--fc);background:rgba(255,255,255,.07);color:#fff;font:600 .9rem/1.2 inherit;cursor:pointer;text-align:left}'
@@ -785,16 +809,16 @@ function mxfv_css() {
 	. 'html.mxfv-an,html.mxfv-an body{overflow:hidden!important}</style>';
 }
 function mxfv_js() {
-	return '<script>(function(){if(window.mxfvInit)return;window.mxfvInit=1;var ov=document.getElementById("mxfv-ov");if(!ov)return;var q=ov.querySelector(".mxfv-q"),sb=ov.querySelector(".mxfv-b"),sz=ov.querySelector(".mxfv-z"),R=ov.querySelector(".mxfv-r"),go=ov.querySelector(".mxfv-go");var start=R?R.innerHTML:"",tm=0,ac=null,gemerkt="";var aj=ov.getAttribute("data-aj"),nn=ov.getAttribute("data-n");'
+	return '<script>(function(){if(window.mxfvInit)return;window.mxfvInit=1;var ov=document.getElementById("mxfv-ov");if(!ov)return;var q=ov.querySelector(".mxfv-q"),sb=ov.querySelector(".mxfv-b"),sz=ov.querySelector(".mxfv-z"),vi=ov.querySelector(".mxfv-von"),bi=ov.querySelector(".mxfv-bis"),dr=ov.querySelector(".mxfv-dr"),R=ov.querySelector(".mxfv-r"),go=ov.querySelector(".mxfv-go");var start=R?R.innerHTML:"",tm=0,ac=null,gemerkt="";var aj=ov.getAttribute("data-aj"),nn=ov.getAttribute("data-n");'
 	. 'function post(a,d,cb){var f=new FormData();f.append("action",a);f.append("n",nn);for(var k in d){f.append(k,d[k])}var o={method:"POST",body:f,credentials:"same-origin"};if(window.AbortController){if(ac&&a==="mxfv_suche")ac.abort();if(a==="mxfv_suche"){ac=new AbortController();o.signal=ac.signal}}fetch(aj,o).then(function(r){return r.json()}).then(cb).catch(function(e){if(e&&e.name==="AbortError")return;if(a==="mxfv_suche"&&R)R.innerHTML="<div class=\"mxfv-n\"><b>Die Suche ist gerade nicht erreichbar.</b><span>Bitte versuche es gleich noch einmal.</span></div>"})}'
-	. 'function run(){if(!q)return;var v=q.value.trim();if(v.length<2&&!sz.value){if(ac)ac.abort();R.innerHTML=start;return}R.innerHTML="<p class=\"mxfv-v\">Ich suche …</p>";post("mxfv_suche",{q:v,b:sb.value,z:sz.value},function(j){if(!j||!j.success){R.innerHTML="<div class=\"mxfv-n\"><b>Bitte lade die Seite neu.</b></div>";return}if(j.data.opt)sb.innerHTML=j.data.opt;R.innerHTML=j.data.leer?start:j.data.html;R.scrollTop=0})}'
+	. 'function run(){if(!q)return;var v=q.value.trim();if(v.length<2&&!sz.value){if(ac)ac.abort();R.innerHTML=start;return}R.innerHTML="<p class=\"mxfv-v\">Ich suche …</p>";post("mxfv_suche",{q:v,b:sb.value,z:sz.value,von:vi?vi.value:"",bis:bi?bi.value:""},function(j){if(!j||!j.success){R.innerHTML="<div class=\"mxfv-n\"><b>Bitte lade die Seite neu.</b></div>";return}if(j.data.opt)sb.innerHTML=j.data.opt;R.innerHTML=j.data.leer?start:j.data.html;R.scrollTop=0})}'
 	. 'function later(){clearTimeout(tm);tm=setTimeout(run,380)}'
 	. 'function open(){if(ov.parentNode!==document.body)document.body.appendChild(ov);ov.hidden=false;document.documentElement.classList.add("mxfv-an");try{if(q)q.focus()}catch(e){}}'
 	. 'function close(){ov.hidden=true;document.documentElement.classList.remove("mxfv-an");try{var u=new URL(location.href);if(u.searchParams.has("finden")){u.searchParams.delete("finden");history.replaceState(null,"",u.toString())}}catch(e){}}'
 	. 'document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("a[data-mxfv]");if(t){e.preventDefault();open();return}},true);'
 	. 'ov.addEventListener("click",function(e){var x=e.target;if(x===ov||(x.closest&&x.closest(".mxfv-cl"))){close();return}var c=x.closest&&x.closest(".mxfv-ch");if(c){q.value=c.getAttribute("data-q");sb.value="";run();return}var m=x.closest&&x.closest(".mxfv-mb");if(m){var z=m.parentNode.querySelector(".mxfv-mz");if(z)z.hidden=false;m.remove();return}var g=x.closest&&x.closest(".mxfv-go:not(.mxfv-fgo)");if(g){clearTimeout(tm);run();return}var tb=x.closest&&x.closest(".mxfv-tabs button");if(tb){var k=tb.getAttribute("data-t");[].forEach.call(ov.querySelectorAll(".mxfv-tabs button"),function(b){b.classList.toggle("on",b===tb)});[].forEach.call(ov.querySelectorAll(".mxfv-p"),function(p){p.hidden=p.getAttribute("data-t")!==k})}});'
 	. 'ov.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("mxfv-i")&&d.open){var v=q.value.trim();if(v&&v!==gemerkt){gemerkt=v;post("mxfv_merk",{q:v},function(){})}}},true);'
-	. 'if(q){q.addEventListener("input",later);q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();clearTimeout(tm);run();q.blur()}})}if(sb)sb.addEventListener("change",run);if(sz)sz.addEventListener("change",run);'
+	. 'if(q){q.addEventListener("input",later);q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();clearTimeout(tm);run();q.blur()}})}if(sb)sb.addEventListener("change",run);if(sz)sz.addEventListener("change",function(){if(dr)dr.hidden=sz.value!=="eigen";run()});if(vi)vi.addEventListener("change",run);if(bi)bi.addEventListener("change",run);'
 	. 'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)close()});'
 	. 'if(/[?&]finden=1/.test(location.search)){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",open);else open()}'
 	. '})();</script>';

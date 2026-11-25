@@ -210,6 +210,15 @@ p( false !== strpos( $h, 'Passt am besten' ) && false !== strpos( $h, 'Weitere m
 $h = mxfv_ki_html( $kand, array(), $hits, array( 'begriffe' => array(), 'zeit' => '', 'bereich' => '' ) ); p( false !== strpos( $h, 'Genau dazu habe ich nichts gefunden' ) && false !== strpos( $h, 'Mögliche Einträge' ), 'wenn die KI nichts passend findet, ehrliche Meldung statt erfundener Antwort' );
 $GLOBALS['M']['mxfv_kn'] = array(); mxfv_ki_zaehlen( 9 ); mxfv_ki_zaehlen( 9 ); p( 2 === mxfv_ki_heute( 9 ), 'Tageszähler zählt Fragen' ); $GLOBALS['heute_test'] = '2026-11-26'; p( 0 === mxfv_ki_heute( 9 ), 'am nächsten Tag wieder bei null' ); $GLOBALS['heute_test'] = $heute;
 $fh = mxfv_fragen_html(); p( false !== strpos( $fh, 'mxfv-fq' ) && false !== strpos( $fh, 'Heute noch <b class="mxfv-rest">13</b>' ) || false !== strpos( $fh, 'Heute noch' ), 'Reiter zeigt Eingabe und die Restfragen' );
+// Alle Einträge von – bis
+$GLOBALS['M'] = array( 'mxqe_e' => array( array( 'k' => 'erk', 'tx' => 'Eintrag am Anfang', 'ts' => strtotime( '2026-11-02 12:00:00 UTC' ) ), array( 'k' => 'wahr', 'tx' => 'Eintrag in der Mitte', 'ts' => strtotime( '2026-11-10 12:00:00 UTC' ) ), array( 'k' => 'syn', 'tx' => 'Eintrag am Ende', 'ts' => strtotime( '2026-11-20 12:00:00 UTC' ) ), array( 'k' => 'erk', 'tx' => 'Alter Eintrag im Oktober', 'ts' => strtotime( '2026-10-05 12:00:00 UTC' ) ) ) );
+$r = mxfv_suche( mxfv_korpus( 11 ), '', array( 'heute' => $heute, 'von' => '2026-11-01', 'bis' => '2026-11-15' ) );
+p( 2 === count( $r['treffer'] ), 'von–bis ohne Suchwort zeigt alle Einträge des Zeitraums: ' . count( $r['treffer'] ) );
+$h = mxfv_liste_html( $r ); $p1 = strpos( $h, 'in der Mitte' ); $p2 = strpos( $h, 'am Anfang' );
+p( false !== $p1 && false !== $p2 && $p1 < $p2 && false === strpos( $h, 'am Ende' ) && false === strpos( $h, 'Oktober' ), 'Liste neueste zuerst, ohne Einträge außerhalb' );
+p( false !== strpos( $h, 'Alle Einträge von' ) && false !== strpos( $h, '1.11.2026' ), 'Liste nennt den Zeitraum' );
+$r = mxfv_suche( mxfv_korpus( 11 ), '', array( 'heute' => $heute, 'von' => '2026-01-01', 'bis' => '2026-01-31' ) ); p( false !== strpos( mxfv_liste_html( $r ), 'keine Einträge' ), 'leerer Zeitraum wird erklärt' );
+p( false !== strpos( mxfv_such_html(), 'value="eigen"' ) && false !== strpos( mxfv_such_html(), 'mxfv-von' ), 'Suche hat Von–bis-Auswahl' );
 // Karte
 $k = mxfv_karte();
 p( false !== strpos( $k, 'id="mxfv-ov"' ) && false !== strpos( $k, 'Archiv &amp; Auswertung' ) && false !== strpos( $k, 'data-n="nonce123"' ) && false !== strpos( $k, 'class="mxfv-q"' ), 'Karte mit Überschrift, Unterzeile und Suchfeld' );
