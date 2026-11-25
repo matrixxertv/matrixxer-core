@@ -137,7 +137,7 @@ add_action( 'wp_ajax_mxtd_frage', function () {
 	$job = wp_generate_password( 12, false ); $hraw = (string) wp_unslash( $_POST['h'] ?? '[]' ); $k = 'mxtd_job_' . $uid . '_' . $job;
 	set_transient( $k, array( 's' => 'lauft' ), 30 * MINUTE_IN_SECONDS );
 	mxtd_senden_und_weiter( wp_json_encode( array( 'success' => true, 'data' => array( 'job' => $job ) ) ) );
-	$r = mxtd_arbeit( $uid, $q, $hraw, $kurz, $ids ); if ( $r['ok'] && is_array( $r['d'] ) && isset( $r['d']['info'] ) ) { $sa = mxtd_ablegen( $uid, (bool) $ids ); if ( is_array( $sa ) ) { $r['d']['html'] = mxtd_analyse_html( $sa ); } } set_transient( $k, array( 's' => $r['ok'] ? 'fertig' : 'fehler', 'd' => $r['d'] ), 30 * MINUTE_IN_SECONDS );
+	$r = mxtd_arbeit( $uid, $q, $hraw, $kurz, $ids ); if ( $r['ok'] && is_array( $r['d'] ) && isset( $r['d']['info'] ) && 0 !== strpos( (string) $r['d']['info'], '0 Träume' ) ) { $sa = mxtd_ablegen( $uid, (bool) $ids ); if ( is_array( $sa ) ) { $r['d']['html'] = mxtd_analyse_html( $sa ); } } set_transient( $k, array( 's' => $r['ok'] ? 'fertig' : 'fehler', 'd' => $r['d'] ), 30 * MINUTE_IN_SECONDS );
 	exit;
 } );
 add_action( 'wp_ajax_mxtd_ergebnis', function () {
