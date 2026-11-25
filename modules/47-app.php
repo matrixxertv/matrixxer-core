@@ -162,6 +162,7 @@ function mxa_tab_kachel( $k, $x ) {
 	return '<a class="mxa-k' . ( 'programm' === $k ? ' mxa-prog' : '' ) . '" href="' . esc_url( $x[1] ) . '"><div><div class="mxa-ic">' . $i[0] . '</div><b>' . esc_html( $x[0] ) . '</b></div>' . mxa_u_html( $i[1] ) . '</a>';
 }
 add_filter( 'mxco_tabs_html', function ( $h, $aktiv, $t ) {
+	if ( 'uebersicht' !== $aktiv && function_exists( 'mxum_aktiv' ) && mxum_aktiv() ) { return ''; } // seit 1.566.0 steht auf allen Unterseiten das einheitliche Menü (modules/124-menue-einheitlich.php)
 	if ( function_exists( 'mxp_im_portal' ) && function_exists( 'mxp_leiste_html' ) && mxp_im_portal( $aktiv ) ) { return mxp_leiste_html(); } // Mentor Portal: eigene Leiste mit Knopf „BaseCamp“
 	if ( mxa_ist_app() ) { return 'uebersicht' === $aktiv ? $h : ''; } // App: oben nur die schlanke Leiste (Zurück, Zähler, Check In, Labor)
 	if ( 'uebersicht' !== $aktiv ) {
@@ -483,6 +484,7 @@ function mxa_zk_karte() {
 // Schlanke Leiste auf allen Unterseiten: Zurück, Zähler (öffnet die Karte), Check In und Labor. Am Computer stehen Check In und Labor in der Kreis-Reihe darunter.
 function mxa_sub_leiste( $uid ) {
 	if ( ! $uid || ! function_exists( 'mxz_liste' ) ) { return ''; }
+	if ( function_exists( 'mxum_aktiv' ) && mxum_aktiv() ) { return ''; } // das einheitliche Menü ersetzt diese Leiste (seit 1.566.0)
 	$zeilen = mxa_zk_zeilen( $uid, true );
 	$ci = function_exists( 'mxdl_url' ) ? mxdl_url() : mxco_url( array( 'ansicht' => 'zaehler' ) );
 	$css = '<style>.mxsb{display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch;margin:0 0 10px}.mxsb .mxco-zt{min-height:52px;height:auto;padding:0 8px;flex-direction:column;gap:1px;font-size:11.5px;border-radius:14px}.mxsb .mxco-zt .zi{font-size:18px;line-height:1}'

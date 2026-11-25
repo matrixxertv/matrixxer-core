@@ -1,0 +1,188 @@
+<?php
+/**
+ * Matrixxer Core: Einheitliches Menü (Funktionen mxum_, Oberfläche mxum-). BaseCamp und Mentor Portal, alle Unterseiten.
+ *
+ * Ein Menü für alles (seit 1.566.0). Es ersetzt auf allen Unterseiten (alles mit ?ansicht=, auch im Mentor Portal) die bisherigen
+ * Leisten: die Kreis-Reihe am Computer, die schlanke Leiste am Handy und die eigene Leiste des Mentor Portals. Die Startseite (Orbit)
+ * bleibt, wie sie ist.
+ *
+ * Aufbau (am Computer eine Reihe, am Handy und in der App zwei Reihen mit je vier Symbolen, Name darunter):
+ *   Zähler · Schnell (Blitz) · Mein Tag · BaseCamp · Labor · Talk · Tools · Mentor Portal
+ * Zähler, Schnell und Labor öffnen ihre bestehenden Karten (47-app.php, 120-schnelleintrag.php). Mein Tag öffnet als Fenster.
+ * BaseCamp (Startseite, 52 Wochen, Relax, Atlas), Tools (Meine Woche, Mein Fortschritt, Finden & Verstehen, Konto & Settings) und
+ * Mentor Portal (alle Portale und Kacheln, gesperrte mit Schloss) öffnen als Karte, ohne neue Seite. Atlas (Academy plus alles aus
+ * Entdecken) öffnet eine zweite Karte. Jede Gruppe hat ihre eigene Farbe.
+ * Die Zurück-Taste bleibt als schmale Zeile darüber (modules/47-app.php, mxa_zt_html).
+ */
+defined( 'ABSPATH' ) || exit;
+
+// Gilt nur für angemeldete Personen auf Unterseiten des BaseCamps (mit ?ansicht=), nicht im Durchlauf-Fenster und nicht in Ajax-Antworten
+function mxum_aktiv() {
+	static $c = null;
+	if ( null !== $c ) { return $c; }
+	if ( ! did_action( 'wp' ) ) { return false; }
+	$c = false;
+	if ( ! is_user_logged_in() || ! function_exists( 'mxco_is_page' ) || ! mxco_is_page() || wp_doing_ajax() ) { return $c; }
+	if ( ! function_exists( 'mxz_liste' ) || ! function_exists( 'mxa_zk_zeilen' ) || ! function_exists( 'mxa_zk_karte' ) || ! function_exists( 'mxa_labor_sheet' ) ) { return $c; }
+	if ( function_exists( 'mxdl_schlank' ) && mxdl_schlank() ) { return $c; }
+	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
+	if ( '' === $a ) { return $c; }
+	return $c = true;
+}
+add_filter( 'body_class', function ( $k ) { if ( mxum_aktiv() ) { $k[] = 'mxum-an'; } return $k; } );
+
+// Zu welcher Gruppe gehört die geöffnete Seite? (für den Ring um das aktive Symbol)
+function mxum_gruppe( $a ) {
+	if ( function_exists( 'mxp_ansichten' ) && in_array( $a, mxp_ansichten(), true ) ) { return 'mp'; }
+	$m = array(
+		'durchlauf' => 'tag', 'zaehler' => 'z',
+		'woche' => 'bc', 'programm' => 'bc', 'tagebuch' => 'bc', 'atmen' => 'bc', 'academy' => 'bc', 'entdecken' => 'bc', 'flux' => 'bc', 'mediathek' => 'bc', 'geschenke' => 'bc', 'reise' => 'bc', 'ruhepol' => 'bc',
+		'privat' => 'lab', 'beobachter' => 'lab', 'selbsterkenntnis' => 'lab', 'nachtlabor' => 'lab', 'matrix' => 'lab', 'medial' => 'lab', 'traum' => 'lab',
+		'lesen' => 'talk', 'austausch' => 'talk',
+		'bereich' => 'tools', 'einstellungen' => 'tools', 'admin' => 'tools', 'eigen' => 'tools',
+	);
+	return $m[ $a ] ?? '';
+}
+
+// Eine Kachel in einer Karte: Symbol, Titel, eine Zeile, Ziel; mit 'open' öffnet sie eine andere Karte, mit 'zu' ist sie gesperrt
+function mxum_kachel( $x ) {
+	$in = '<i aria-hidden="true">' . $x[0] . '</i><span><b>' . strip_tags( (string) $x[1], '<em>' ) . '</b><small>' . esc_html( (string) $x[2] ) . '</small></span>';
+	if ( ! empty( $x['zu'] ) ) { return '<span class="mxum-t zu">' . $in . '<u aria-hidden="true">&#128274;</u></span>'; }
+	if ( ! empty( $x['open'] ) ) { return '<button type="button" class="mxum-t" data-mxum-open="' . esc_attr( $x['open'] ) . '">' . $in . '<u aria-hidden="true">&rsaquo;</u></button>'; }
+	return '<a class="mxum-t" href="' . esc_url( (string) $x[3] ) . '">' . $in . '</a>';
+}
+// Eine Karte (öffnet von unten, am Computer in der Mitte): Farbe, Titel, Kacheln
+function mxum_karte( $id, $icon, $titel, $farbe, $dunkel, $kacheln, $zurueck = '' ) {
+	$h = '<div class="mxum-ov" id="mxum-' . esc_attr( $id ) . '" hidden style="--g:' . esc_attr( $farbe ) . ';--d:' . esc_attr( $dunkel ) . '"><div class="mxum-bg" data-mxum-zu="1"></div>'
+		. '<div class="mxum-sh" role="dialog" aria-modal="true" aria-label="' . esc_attr( $titel ) . '"><button type="button" class="mxum-x" data-mxum-zu="1" aria-label="Schließen">&times;</button>'
+		. '<h3>' . $icon . ' ' . esc_html( $titel ) . '</h3>';
+	if ( '' !== $zurueck ) { $h .= '<button type="button" class="mxum-zur" data-mxum-open="' . esc_attr( $zurueck ) . '">&lsaquo; Zurück</button>'; }
+	$h .= '<div class="mxum-g">';
+	foreach ( $kacheln as $x ) { $h .= mxum_kachel( $x ); }
+	return $h . '</div></div></div>';
+}
+
+function mxum_css() {
+	return <<<'CSS'
+<style>
+.mxum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px;padding:6px;border-radius:20px;background:linear-gradient(160deg,#241a58,#120a3a);border:1.5px solid rgba(167,139,250,.55);box-shadow:0 6px 20px rgba(30,16,90,.3)}
+.mxum .mxum-i,.mxum .mxum-i:hover,.mxum .mxum-i:focus{all:unset;box-sizing:border-box!important;position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:66px;padding:6px 2px!important;border-radius:14px!important;border:1.5px solid var(--c)!important;background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03))!important;color:#fff!important;font:800 11.5px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif!important;text-align:center;text-decoration:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
+.mxum .mxum-i:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+.mxum .mxum-i i{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);border:1.5px solid var(--c);font-style:normal;font-size:19px;line-height:1}
+.mxum .mxum-i i svg{display:block;width:20px;height:20px}
+.mxum .mxum-i span{display:block;max-width:100%;overflow-wrap:anywhere}
+.mxum .mxum-i.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)!important}
+.mxum .mxum-i em{position:absolute;top:-5px;right:-7px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:10px;display:grid;place-items:center;background:#17103f;color:#fff;border:1.5px solid #fff;font-style:normal;font-size:11px;font-weight:800;line-height:1}
+.mxum .mxum-i em[hidden]{display:none}.mxum .mxum-i em.ok{background:#2e9e5b}
+.mxum .mxum-z i,.mxum .mxum-b i{background:var(--c);color:#1b1533;font-weight:800}.mxum .mxum-z i{font-size:25px;line-height:31px}.mxum .mxum-b i svg path{fill:#241800}
+.mxsb-z{display:none!important}
+.mxum a.mxum-i .mxbd{position:absolute;top:2px;right:5px;margin:0}.mxum-sh .mxum-t .mxbd{position:absolute;top:7px;right:12px;margin:0}
+@media(min-width:701px){.mxum{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:8px}.mxum .mxum-i,.mxum .mxum-i:hover,.mxum .mxum-i:focus{min-height:78px;font-size:13.5px!important}.mxum .mxum-i i{width:42px;height:42px;font-size:23px}.mxum .mxum-i i svg{width:24px;height:24px}.mxum .mxum-z i{font-size:30px;line-height:38px}}
+body.mxum-an .mxqe-fab{display:none!important}
+body.mxum-an .mxco-zt-wrap{margin:0 0 6px}body.mxum-an .mxco-zt{min-height:34px;padding:0 14px;border-radius:999px;font-size:13px}
+html.mxum-lock,html.mxum-lock body{overflow:hidden!important}
+.mxum-ov[hidden]{display:none!important}
+.mxum-ov{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:flex-end;justify-content:center}
+.mxum-bg{position:absolute;inset:0;background:rgba(10,7,30,.62)}
+.mxum-sh{position:relative;width:100%;max-width:560px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;box-sizing:border-box;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 120px);border-radius:26px 26px 0 0;background:linear-gradient(#241a58,#17113d);border:2px solid var(--g);border-bottom:0;color:#fff;font-family:inherit;animation:mxums .24s ease-out}
+@keyframes mxums{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.mxum-sh h3{margin:0 -16px 12px;padding:13px 56px 13px 16px;background:var(--g);color:var(--d);font-size:19px;line-height:1.2}
+.mxum-x,.mxum-x:hover,.mxum-x:focus{position:absolute;right:10px;top:7px;width:36px;height:36px;padding:0!important;border-radius:50%!important;border:0!important;background:rgba(255,255,255,.28)!important;color:var(--d)!important;font-size:24px;line-height:1;cursor:pointer;box-shadow:none!important}
+.mxum-zur,.mxum-zur:hover,.mxum-zur:focus{display:inline-flex;align-items:center;min-height:36px;margin:0 0 10px;padding:0 14px!important;border-radius:999px!important;border:1.5px solid var(--g)!important;background:transparent!important;color:#fff!important;font:700 14px/1 system-ui,sans-serif;cursor:pointer;box-shadow:none!important}
+.mxum-g{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.mxum-sh .mxum-t,.mxum-sh .mxum-t:hover,.mxum-sh .mxum-t:focus{all:unset;box-sizing:border-box!important;position:relative;display:flex!important;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 40px 8px 14px!important;border-radius:16px!important;border:1.5px solid var(--g)!important;background:rgba(255,255,255,.06)!important;color:#fff!important;text-decoration:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mxum-sh .mxum-t i{flex:none;font-style:normal;font-size:25px;line-height:1;width:30px;text-align:center}
+.mxum-sh .mxum-t span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mxum-sh .mxum-t b{font-size:.98rem;line-height:1.2;color:#fff}.mxum-sh .mxum-t b em{font-style:normal;margin-left:6px;padding:1px 6px;border-radius:8px;background:#f0c862;color:#2a1c00;font-size:.7rem}
+.mxum-sh .mxum-t small{font-size:.77rem;line-height:1.25;color:#e3defa}
+.mxum-sh .mxum-t u{position:absolute;right:14px;top:50%;transform:translateY(-50%);text-decoration:none;font-size:22px;color:var(--g)}
+.mxum-sh .mxum-t.zu{opacity:.55;cursor:default}.mxum-sh .mxum-t.zu u{font-size:16px}
+.mxum-sh .mxum-t:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+@media(min-width:700px){.mxum-ov{align-items:center}.mxum-sh{padding-bottom:18px;border-radius:22px;border-bottom:2px solid var(--g)}.mxum-g{grid-template-columns:repeat(2,minmax(0,1fr))}.mxum-sh .mxum-t{min-height:66px}}
+</style>
+CSS;
+}
+
+function mxum_js() {
+	return <<<'JS'
+<script>(function(){if(window.mxumInit)return;window.mxumInit=1;
+function zu(){var l=document.querySelectorAll(".mxum-ov");for(var i=0;i<l.length;i++)l[i].hidden=true;document.documentElement.classList.remove("mxum-lock")}
+function auf(id){var o=document.getElementById("mxum-"+id);if(!o)return;zu();if(o.parentNode!==document.body)document.body.appendChild(o);o.hidden=false;document.documentElement.classList.add("mxum-lock");var x=o.querySelector(".mxum-x");if(x)try{x.focus({preventScroll:true})}catch(e){}}
+document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest("[data-mxum-open]");if(b){e.preventDefault();e.stopPropagation();auf(b.getAttribute("data-mxum-open"));return}if(t.closest("[data-mxum-zu]"))zu()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")zu()});
+window.mxumAuf=auf;window.mxumZu=zu;
+})();</script>
+JS;
+}
+
+// Die Zeile mit den Symbolen und alle Karten
+function mxum_html( $uid ) {
+	static $f = false; if ( $f ) { return ''; } $f = true;
+	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
+	$gr = mxum_gruppe( $a );
+	$app = function_exists( 'mxa_ist_app' ) && mxa_ist_app();
+	$start = $app && function_exists( 'mxa_start_url' ) ? mxa_start_url() : mxco_url();
+	$adm = current_user_can( 'manage_options' );
+
+	// --- Die Zeile
+	$ring = function ( $k ) use ( $gr ) { return $k === $gr ? ' on" aria-current="page' : ''; };
+	$todo = ''; $ci = function_exists( 'mxdl_url' ) ? mxdl_url() : mxco_url( array( 'ansicht' => 'zaehler' ) );
+	if ( function_exists( 'mxdl_plan' ) && function_exists( 'mxht_items' ) ) {
+		try { $pl = mxdl_plan( $uid ); $n = max( 0, (int) $pl['tot'] - (int) $pl['ok'] - count( (array) $pl['nein'] ) ); $todo = $n > 0 ? '<em>' . $n . '</em>' : '<em class="ok">&#10003;</em>'; } catch ( \Throwable $e ) { $todo = ''; }
+	}
+	$z = '<nav class="mxum" aria-label="Menü">';
+	$z .= '<button type="button" class="mxum-i mxum-z' . $ring( 'z' ) . '" style="--c:#2dd4bf" data-mxzk="1" aria-haspopup="dialog"><i aria-hidden="true">+</i><span>Zähler</span></button>';
+	if ( function_exists( 'mxqe_ok' ) && mxqe_ok() && function_exists( 'mxqe_hier' ) && mxqe_hier() ) {
+		$z .= '<button type="button" class="mxum-i mxum-b" style="--c:#f0a04b" data-mxqe="1" title="Schnelleintrag: jetzt eintragen, später vervollständigen" aria-haspopup="dialog"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 1.5 4 13.8h6.1L8.9 22.5 19.5 9.6h-6.4z"/></svg><em data-mxqe-n hidden></em></i><span>Schnell</span></button>';
+	}
+	$z .= '<a class="mxum-i' . $ring( 'tag' ) . '" style="--c:#f0c862" href="' . esc_url( $ci ) . '"><i aria-hidden="true">&#9728;&#65039;' . $todo . '</i><span>Mein Tag</span></a>';
+	$z .= '<button type="button" class="mxum-i' . $ring( 'bc' ) . '" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
+	$z .= '<button type="button" class="mxum-i' . $ring( 'lab' ) . '" style="--c:#8cc96a" data-labor="1" aria-haspopup="dialog"><i aria-hidden="true">&#128300;</i><span>Labor</span></button>';
+	$z .= '<a class="mxum-i' . $ring( 'talk' ) . '" style="--c:#6aa7ff" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen' ) ) ) . '"><i aria-hidden="true">&#128172;</i><span>Talk</span></a>';
+	$z .= '<button type="button" class="mxum-i' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
+	$z .= '<button type="button" class="mxum-i' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog"><i aria-hidden="true">&#129517;</i><span>Mentor<br>Portal</span></button>';
+	$z .= '</nav>';
+
+	// --- BaseCamp
+	$t = function_exists( 'mxco_tabs_liste' ) ? (array) mxco_tabs_liste() : array();
+	$u = function ( $k, $fa ) use ( $t ) { return isset( $t[ $k ][1] ) ? $t[ $k ][1] : $fa; };
+	$bc = array( array( '&#127957;&#65039;', 'Startseite', 'Alle Bereiche auf einen Blick', $start ) );
+	$bc[] = array( '&#128197;', '52 Wochen', 'Dein Jahr, Schritt für Schritt', $u( 'woche', mxco_url( array( 'ansicht' => 'woche' ) ) ) );
+	$bc[] = array( '&#127788;', 'Relax', 'Atmen, Meditation, zur Ruhe kommen', $u( 'atmen', mxco_url( array( 'ansicht' => 'atmen' ) ) ) );
+	$bc[] = array( '&#128506;&#65039;', 'Atlas', 'Academy, FLUX, Light Reset, Mediathek', '#', 'open' => 'atlas' );
+	// --- Atlas: die Academy und alles aus Entdecken (wie das Atlas-Fenster der App)
+	$en = mxco_url( array( 'ansicht' => 'entdecken' ) );
+	$at = array( array( '&#127891;', 'Academy', 'Astralreisen, Dissoziation, Luzides Träumen, Hypnagoge Zustände', function_exists( 'mxacd_url' ) ? mxacd_url() : mxco_url( array( 'ansicht' => 'academy' ) ) ) );
+	if ( function_exists( 'mxfrei_alle' ) ) { foreach ( (array) mxfrei_alle( $uid ) as $x ) { $at[] = array( $x[0], $x[1], $x[2], '#' === $x[4] ? $en : $x[4] ); } }
+	else { $at[] = array( '&#128301;', 'Entdecken', 'FLUX, Tageskarte, Light Reset, ChangeNow, Mediathek', $en ); }
+	// --- Tools
+	$tl = array( array( '&#128293;', 'Meine Woche', 'Serie, aktive Tage, was auffällt', function_exists( 'mxfn_ziel' ) ? mxfn_ziel( 'tag' ) : mxco_url( array( 'ansicht' => 'bereich' ) ) ) );
+	$tl[] = array( '&#128200;', 'Mein Fortschritt', 'Punkte, Level und Auswertungen', function_exists( 'mxfn_url' ) ? mxfn_url() : mxco_url( array( 'ansicht' => 'bereich' ) ) );
+	if ( function_exists( 'mxfv_kachel_link' ) ) { $tl[] = array( '&#128270;', 'Finden &amp; Verstehen', 'Suche über alles, was du aufgeschrieben hast', mxfv_kachel_link() ); }
+	$tl[] = array( '&#9881;&#65039;', 'Konto &amp; Settings', 'Dein Konto und alle Einstellungen', mxco_url( array( 'ansicht' => 'einstellungen' ) ) );
+	// --- Mentor Portal: alle Portale und Kacheln; wer keinen Zugang hat, sieht sie mit Schloss (nur Ruhepol führt zur Produktseite)
+	$mp = array();
+	if ( function_exists( 'mxp_menue' ) ) {
+		if ( $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ) { foreach ( (array) mxp_menue() as $m ) { $mp[] = array( $m[0], $m[1], $m[2], $m[3] ); } }
+		elseif ( function_exists( 'mxp_menue_roh' ) ) {
+			foreach ( (array) mxp_menue_roh() as $m ) {
+				if ( 'Übersicht' === $m[1] ) { continue; }
+				if ( 'Ruhepol' === $m[1] ) { $mp[] = array( $m[0], $m[1], $m[2], function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ) ); continue; }
+				$mp[] = array( $m[0], $m[1], 'Ab 2027 verfügbar', '#', 'zu' => 1 );
+			}
+		}
+	}
+
+	$h = mxum_css() . $z
+		. mxum_karte( 'bc', '&#127957;&#65039;', 'BaseCamp', '#e58b7b', '#3a1410', $bc )
+		. mxum_karte( 'atlas', '&#128506;&#65039;', 'Atlas', '#e58b7b', '#3a1410', $at, 'bc' )
+		. mxum_karte( 'tools', '&#129520;', 'Tools', '#d98aa8', '#3a0f22', $tl )
+		. ( $mp ? mxum_karte( 'mp', '&#129517;', 'Mentor Portal', '#a78bfa', '#1f1150', $mp ) : '' )
+		. '<div class="mxsb-z">' . mxa_zk_zeilen( $uid, true ) . '</div>' . mxa_zk_karte() . mxa_labor_sheet()
+		. ( function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : '' ) . mxum_js();
+	return $h;
+}
+add_filter( 'mxco_oben', function ( $h, $uid ) {
+	if ( ! $uid || ! mxum_aktiv() ) { return $h; }
+	return $h . mxum_html( $uid );
+}, 25, 2 );

@@ -640,6 +640,7 @@ add_filter( 'mxco_ansicht', function ( $x, $ans, $uid ) {
 // Minikacheln oben auf der BaseCamp-Startseite (Meine Woche)
 add_filter( 'mxco_oben', function ( $h, $uid ) {
 	$a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : '';
+	if ( '' !== $a && function_exists( 'mxum_aktiv' ) && mxum_aktiv() ) { return $h; } // das einheitliche Menü steht stattdessen (modules/124-menue-einheitlich.php)
 	if ( '' === $a && function_exists( 'mxtg_ring_html' ) ) { return $h; } // Startseite: Zähler stehen schon über den Kacheln (49-tag.php)
 	if ( '' !== $a && function_exists( 'mxa_sub_leiste' ) ) { $l = mxa_sub_leiste( $uid ); if ( '' !== $l ) { return $h . $l; } } // Unterseiten: schlanke Leiste statt der Zähler-Reihe
 	if ( function_exists( 'mxp_ansichten' ) && in_array( $a, mxp_ansichten(), true ) ) { return $h . mxz_strip_html( $uid, false ); } // im Mentor Portal alle sechs Zaehler
