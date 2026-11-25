@@ -564,7 +564,7 @@ function mxfv_treffer_html( $t, $hits, $ver ) {
 	$o = '<details class="mxfv-i"><summary><span class="mxfv-m">' . ( '' !== $it['d'] ? '<span class="mxfv-d">' . mxfv_h( mxfv_datum_text( $it['d'] ) ) . '</span>' : '' ) . '<span class="mxfv-t">' . ( $ver ? '<i>' . $B[1] . '</i> ' : '' ) . mxfv_h( $it['t'] ) . '</span></span><span class="mxfv-s">' . mxfv_markiere( mxfv_ausschnitt( $it['x'], $hits, 150 ), $hits ) . '</span></summary>';
 	$o .= '<div class="mxfv-x">' . nl2br( mxfv_markiere( mb_substr( $it['x'], 0, 2500 ) . ( mb_strlen( $it['x'] ) > 2500 ? ' …' : '' ), $hits ), false ) . '</div>';
 	$u = '' !== $it['u'] ? $it['u'] : mxfv_url( $it['b'] );
-	if ( '' !== $u ) { $o .= '<a class="mxfv-o" href="' . esc_url( $u ) . '">Im Bereich öffnen &rarr;</a>'; }
+	if ( '' !== $u ) { $o .= '<a class="mxfv-o" href="' . esc_url( $u ) . '" target="_blank" rel="noopener">Im Bereich öffnen (neuer Tab) &rarr;</a>'; }
 	return $o . '</details>';
 }
 function mxfv_ergebnis_html( $res, $bf ) {
