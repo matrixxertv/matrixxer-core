@@ -1294,12 +1294,12 @@ function mxnn_js() {
   var kt=el("div","mxnn-kt");kt.appendChild(el("span","",L.ids?"Gefundene Träume":(L.q||L.art||L.j||L.m||L.wo||L.kat!=="alle"?"Gefunden":"Alle Träume")));kt.appendChild(el("small","",L.total===1?"1 Eintrag":L.total+" Einträge"));LB.appendChild(kt);
   if(L.nn>0||L.nichts){var nx=btn("mxnn-chip"+(L.nichts?" on":""),L.nichts?"✓ „Nichts erinnert“ wird mitgezeigt":"💤 „Nichts erinnert“ auch zeigen"+(L.nn?" ("+L.nn+")":""));nx.style.cssText="width:100%;margin:0 0 10px";nx.onclick=function(){L.nichts=L.nichts?0:1;lade(0,0)};LB.appendChild(nx)}
   if(L.ids){var fx=btn("mxnn-chip","✕ Alle Träume wieder anzeigen");fx.style.cssText="width:100%;margin:0 0 10px";fx.onclick=function(){L.ids=null;SELM=false;SEL={};lade(0,0)};LB.appendChild(fx)}
-  if(DEU&&L.rows.length){var ab=el("div","mxnn-ab"),ai=el("span","mxnn-abi",""),ak2=btn("mxnn-chip","☑ Träume auswählen"),aa=btn("mxnn-chip","Alle sichtbaren"),ag=btn("mxnn-pr","🔮 Analysieren"),ax=btn("mxnn-chip","Abbrechen");
-   selBar=function(){var n=SELN();ak2.hidden=SELM;aa.hidden=ag.hidden=ax.hidden=!SELM;ai.textContent=SELM?(n?n+(n===1?" Traum ausgewählt":" Träume ausgewählt"):"Tippe die Träume an, die analysiert werden sollen"):"";ag.disabled=!n};
+  if(DEU&&L.rows.length){var ab=el("div","mxnn-ab"),ai=el("span","mxnn-abi",""),ak2=btn("mxnn-chip","☑ Träume auswählen"),aa=btn("mxnn-chip","Alle anwählen"),ad=btn("mxnn-chip","Alle abwählen"),ag=btn("mxnn-pr","🔮 Analysieren"),ax=btn("mxnn-chip","Abbrechen");
+   selBar=function(){var n=SELN();ak2.hidden=SELM;aa.hidden=ad.hidden=ag.hidden=ax.hidden=!SELM;ad.disabled=!n;ai.textContent=SELM?(n?n+(n===1?" Traum ausgewählt":" Träume ausgewählt"):"Tippe die Träume an, die analysiert werden sollen"):"";ag.disabled=!n};
    ak2.onclick=function(){SELM=true;zListe()};ax.onclick=function(){SELM=false;SEL={};zListe()};
-   aa.onclick=function(){L.rows.forEach(function(x){if(SELN()<40)SEL[x.id]=1});zListe()};
+   aa.onclick=function(){var li=L.ids?L.ids:L.rows.map(function(x){return x.id});SEL={};li.slice(0,40).forEach(function(i){SEL[i]=1});if(li.length>40)toast("Es sind die ersten 40 ausgewählt, mehr schafft die Analyse auf einmal nicht.");zListe()};ad.onclick=function(){SEL={};zListe()};
    ag.onclick=function(){var ids=[];for(var k in SEL)if(SEL[k])ids.push(parseInt(k,10));if(!ids.length)return;var fn=window.mxtdAnalyse;if(!fn){toast("Die Deutung lässt sich gerade nicht öffnen.",1);return}deuZeig();setTimeout(function(){if(!fn(ids)){toast("Die Deutung arbeitet noch. Bitte gleich nochmal.",1)}},60)};
-   ab.appendChild(ai);ab.appendChild(ak2);ab.appendChild(aa);ab.appendChild(ag);ab.appendChild(ax);LB.appendChild(ab);selBar()}
+   ab.appendChild(ai);ab.appendChild(ak2);ab.appendChild(aa);ab.appendChild(ad);ab.appendChild(ag);ab.appendChild(ax);LB.appendChild(ab);selBar()}
   if(!L.rows.length){LB.appendChild(el("p","mxnn-info",L.q||L.art||L.j||L.m||L.wo||L.kat!=="alle"?"Dazu gibt es noch keinen Eintrag.":"Hier erscheinen deine Träume, sobald du den ersten eingetragen hast."));return}
   var li=el("div","mxnn-liste");li.style.marginTop="0";L.rows.forEach(function(x){li.appendChild(zeile(x,0))});LB.appendChild(li);
   if(L.more){var mb=btn("mxnn-gh","Mehr laden");mb.style.cssText="margin-top:10px;width:100%";mb.onclick=function(){mb.disabled=true;lade(1,0)};LB.appendChild(mb)}};
