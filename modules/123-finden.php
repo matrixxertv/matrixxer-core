@@ -570,6 +570,11 @@ function mxfv_treffer_html( $t, $hits, $ver ) {
 	if ( '' !== $u ) { $o .= '<a class="mxfv-o" href="' . esc_url( $u ) . '" target="_blank" rel="noopener">Im Bereich öffnen (neuer Tab) &rarr;</a>'; }
 	return $o . '</details>';
 }
+/** Knopf „Diese Träume links in der Liste anzeigen und auswählen“ (nur auf der Seite Nachtlabor sichtbar, dort steht window.mxnnZeige bereit) */
+function mxfv_zl_bar( $items ) {
+	$n = 0; foreach ( (array) $items as $it ) { if ( 'tr' === ( $it['b'] ?? '' ) && preg_match( '/sid=\d+/', (string) ( $it['u'] ?? '' ) ) ) { $n++; } }
+	return $n ? '<div class="mxfv-zl" hidden><button type="button" class="mxfv-zlb">📋 Diese Träume links in der Liste anzeigen und auswählen</button></div>' : '';
+}
 function mxfv_ergebnis_html( $res, $bf ) {
 	$B = mxfv_bereiche(); $hits = $res['hits']; $o = '';
 	$ver = array();
@@ -581,6 +586,7 @@ function mxfv_ergebnis_html( $res, $bf ) {
 	if ( $res['syn'] ) { $ver[] = 'ähnliche Wörter sind mit dabei'; }
 	if ( $ver ) { $o .= '<p class="mxfv-v">' . implode( ' &middot; ', $ver ) . '</p>'; }
 	$tr = $res['treffer']; $gesamt = count( $tr );
+	$zlb = mxfv_zl_bar( array_map( function ( $t ) { return $t['item']; }, $tr ) );
 	if ( ! $tr ) {
 		$o .= '<div class="mxfv-n"><b>Dazu habe ich nichts gefunden.</b><span>Versuche ein kürzeres oder ähnliches Wort, oder nimm den Zeitraum und den Bereich heraus.</span>';
 		if ( '' !== $res['idee'] ) { $o .= '<button type="button" class="mxfv-ch" data-q="' . esc_attr( $res['idee'] ) . '">Meintest du: ' . mxfv_h( $res['idee'] ) . '?</button>'; }
@@ -588,6 +594,7 @@ function mxfv_ergebnis_html( $res, $bf ) {
 	}
 	$voll = array(); $teil = array(); $cb = array();
 	foreach ( $tr as $t ) { $bb = $t['item']['b']; $cb[ $bb ] = ( $cb[ $bb ] ?? 0 ) + 1; if ( $cb[ $bb ] > 150 ) { continue; } if ( $t['voll'] ) { $voll[ $bb ][] = $t; } elseif ( count( $teil ) < 150 ) { $teil[] = $t; } } // je Bereich bis 150 Treffer (vorher 120 insgesamt: die Zahl in der Überschrift stimmte dann nicht mit der Auswahl überein)
+	$o .= $zlb;
 	foreach ( $voll as $b => $l ) {
 		$o .= '<section class="mxfv-g" style="--dc:' . esc_attr( $B[ $b ][2] ) . '"><h4><span><i>' . $B[ $b ][1] . '</i> ' . mxfv_h( $B[ $b ][0] ) . '</span><em>' . count( $l ) . '</em></h4><div class="mxfv-l">';
 		foreach ( $l as $n => $t ) { $o .= ( 5 === $n ? '<div class="mxfv-mz" hidden>' : '' ) . mxfv_treffer_html( $t, $hits, false ); }
@@ -805,6 +812,7 @@ function mxfv_ki_html( $kand, $best, $hits, $v ) {
 	if ( ! empty( $v['zeit'] ) ) { $ver[] = 'Zeitraum: <b>' . mxfv_h( $v['zeit'] ) . '</b>'; }
 	if ( ! empty( $v['bereich'] ) ) { $ver[] = 'Bereich: <b>' . mxfv_h( mxfv_bereiche()[ $v['bereich'] ][0] ) . '</b>'; }
 	if ( $ver ) { $o .= '<p class="mxfv-v">' . implode( ' &middot; ', $ver ) . '</p>'; }
+	$o .= mxfv_zl_bar( array_map( function ( $t ) { return $t['item']; }, $kand ) );
 	$rest = array(); foreach ( $kand as $i => $t ) { if ( ! in_array( $i, $best, true ) ) { $rest[] = $i; } }
 	$kart = function ( $liste, $titel, $farbe ) use ( $kand, $hits ) {
 		if ( ! $liste ) { return ''; }
@@ -880,7 +888,7 @@ function mxfv_such_html() {
 }
 function mxfv_css() {
 	$c = MXFV_FARBE;
-	return '<style>#mxfv-ov{--fc:' . $c . ';position:fixed;inset:0;z-index:2147483000;background:rgba(5,3,15,.78);display:flex;align-items:flex-end;justify-content:center;font-family:inherit}#mxfv-ov[hidden]{display:none!important}'
+	return '<style>#mxfv-ov .mxfv-zl{margin:0 0 12px}#mxfv-ov .mxfv-zlb{width:100%;min-height:46px;padding:8px 14px;border-radius:14px;border:2px solid var(--fc);background:var(--fc);color:#fff;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}#mxfv-ov{--fc:' . $c . ';position:fixed;inset:0;z-index:2147483000;background:rgba(5,3,15,.78);display:flex;align-items:flex-end;justify-content:center;font-family:inherit}#mxfv-ov[hidden]{display:none!important}'
 	. '#mxfv-ov .mxfv-c{width:100%;max-width:760px;height:94vh;height:94dvh;display:flex;flex-direction:column;box-sizing:border-box;border-radius:22px 22px 0 0;border:1.5px solid var(--fc);border-bottom:0;background:#120d33;color:#fff;overflow:hidden}'
 	. '@media(min-width:700px){#mxfv-ov{align-items:center}#mxfv-ov .mxfv-c{height:min(86vh,860px);border-radius:22px;border-bottom:1.5px solid var(--fc)}}'
 	. '#mxfv-ov .mxfv-k{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px 13px 18px;background:var(--fc);color:#fff;flex:none}#mxfv-ov .mxfv-k b{display:block;font-size:1.15rem;line-height:1.15;white-space:nowrap}#mxfv-ov .mxfv-k small{display:block;font-size:.8rem;opacity:.95;white-space:nowrap}'
@@ -918,10 +926,11 @@ function mxfv_js() {
 	. 'function open(b){if(ov.parentNode!==document.body)document.body.appendChild(ov);ov.hidden=false;if(b&&sb){sb.value=b;if(q.value.trim()||sz.value)run()}document.documentElement.classList.add("mxfv-an");try{if(q)q.focus()}catch(e){}}'
 	. 'function close(){ov.hidden=true;document.documentElement.classList.remove("mxfv-an");try{var u=new URL(location.href);if(u.searchParams.has("finden")){u.searchParams.delete("finden");history.replaceState(null,"",u.toString())}}catch(e){}}'
 	. 'document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("a[data-mxfv]");if(t){e.preventDefault();open(t.getAttribute("data-mxfv-b")||"");return}},true);'
-	. 'ov.addEventListener("click",function(e){var x=e.target;if(x===ov||(x.closest&&x.closest(".mxfv-cl"))){close();return}var c=x.closest&&x.closest(".mxfv-ch");if(c){q.value=c.getAttribute("data-q");sb.value="";run();return}var m=x.closest&&x.closest(".mxfv-mb");if(m){var z=m.parentNode.querySelector(".mxfv-mz");if(z)z.hidden=false;m.remove();return}var g=x.closest&&x.closest(".mxfv-go:not(.mxfv-fgo)");if(g){clearTimeout(tm);run();return}var tb=x.closest&&x.closest(".mxfv-tabs button");if(tb){var k=tb.getAttribute("data-t");[].forEach.call(ov.querySelectorAll(".mxfv-tabs button"),function(b){b.classList.toggle("on",b===tb)});[].forEach.call(ov.querySelectorAll(".mxfv-p"),function(p){p.hidden=p.getAttribute("data-t")!==k})}});'
+	. 'ov.addEventListener("click",function(e){var x=e.target;var zl=x.closest&&x.closest(".mxfv-zlb");if(zl){var ids=[],sn={};zl.parentNode.parentNode.querySelectorAll("a.mxfv-o").forEach(function(a){var m=/sid=(\\d+)/.exec(a.getAttribute("href")||"");if(m&&!sn[m[1]]){sn[m[1]]=1;ids.push(parseInt(m[1],10))}});if(ids.length&&window.mxnnZeige){close();window.mxnnZeige(ids)}return}if(x===ov||(x.closest&&x.closest(".mxfv-cl"))){close();return}var c=x.closest&&x.closest(".mxfv-ch");if(c){q.value=c.getAttribute("data-q");sb.value="";run();return}var m=x.closest&&x.closest(".mxfv-mb");if(m){var z=m.parentNode.querySelector(".mxfv-mz");if(z)z.hidden=false;m.remove();return}var g=x.closest&&x.closest(".mxfv-go:not(.mxfv-fgo)");if(g){clearTimeout(tm);run();return}var tb=x.closest&&x.closest(".mxfv-tabs button");if(tb){var k=tb.getAttribute("data-t");[].forEach.call(ov.querySelectorAll(".mxfv-tabs button"),function(b){b.classList.toggle("on",b===tb)});[].forEach.call(ov.querySelectorAll(".mxfv-p"),function(p){p.hidden=p.getAttribute("data-t")!==k})}});'
 	. 'ov.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("mxfv-i")&&d.open){var v=q.value.trim();if(v&&v!==gemerkt){gemerkt=v;post("mxfv_merk",{q:v},function(){})}}},true);'
 	. 'if(q){q.addEventListener("input",later);q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();clearTimeout(tm);run();q.blur()}})}if(sb)sb.addEventListener("change",run);if(sz)sz.addEventListener("change",function(){if(dr)dr.hidden=sz.value!=="eigen";run()});if(aw)aw.addEventListener("change",run);if(vg)vg.addEventListener("change",run);if(vi)vi.addEventListener("change",run);if(bi)bi.addEventListener("change",run);'
 	. 'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)close()});'
+	. 'try{new MutationObserver(function(){if(window.mxnnZeige)ov.querySelectorAll(".mxfv-zl[hidden]").forEach(function(b){b.hidden=false})}).observe(ov,{childList:true,subtree:true})}catch(e){}'
 	. 'if(/[?&]finden=1/.test(location.search)){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",open);else open()}'
 	. '})();</script>';
 }

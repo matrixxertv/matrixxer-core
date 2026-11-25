@@ -581,8 +581,9 @@ function mxnn_liste( $uid ) {
 	$q = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['q'] ?? '' ) ) ), 0, 80 ); $kat = sanitize_key( wp_unslash( $_POST['kat'] ?? 'alle' ) ); $art = sanitize_key( wp_unslash( $_POST['art'] ?? '' ) );
 	$ast = 'astral' === $art; if ( $ast ) { $art = ''; } // „Astral“ zeigt Astralreisen und Astral-Übungen
 	// Intelligente Suche (Finden & Verstehen) für die Liste: Namen, Wortformen, Zeitangaben wie „letzte Woche“; nur Träume
-	$ids = null;
-	if ( '' !== $q && function_exists( 'mxfv_korpus' ) && function_exists( 'mxfv_suche' ) ) {
+	$ids = null; $idp = array_slice( array_values( array_unique( array_filter( array_map( 'intval', explode( ',', (string) wp_unslash( $_POST['ids'] ?? '' ) ) ) ) ) ), 0, 800 ); // Fundstellen aus der Suche (Finden & Verstehen), links in der Liste gezeigt
+	if ( $idp ) { $ids = $idp; $q = ''; }
+	if ( null === $ids && '' !== $q && function_exists( 'mxfv_korpus' ) && function_exists( 'mxfv_suche' ) ) {
 		try {
 			$kor = mxfv_korpus( $uid, array( 'mxfv_q_traeume' ) ); $rs = mxfv_suche( $kor, $q, array( 'heute' => current_time( 'Y-m-d' ), 'b' => 'tr' ) ); $iv = array(); $it = array();
 			foreach ( (array) $rs['treffer'] as $tt ) { if ( preg_match( '/sid=(\d+)/', (string) ( $tt['item']['u'] ?? '' ), $mm ) ) { if ( ! empty( $tt['voll'] ) ) { $iv[] = (int) $mm[1]; } else { $it[] = (int) $mm[1]; } } }
@@ -911,6 +912,7 @@ function mxnn_js() {
   x.setAttribute("aria-label","Schließen");x.onclick=zu;m.addEventListener("click",function(e){if(e.target===m)zu()});[].forEach.call(document.querySelectorAll(".mxnn-sh"),function(o){o.style.visibility="hidden"});document.body.appendChild(m);document.documentElement.classList.add("mxnn-lock");
   return {m:m,bd:bd,fu:fu,zu:zu}};
  var selBar=function(){},SELM=false,SEL={},SELN=function(){var n=0;for(var k in SEL)if(SEL[k])n++;return n};
+ window.mxnnZeige=function(ids){L.ids=ids;L.q="";L.kat="alle";L.art="";L.j=0;L.m=0;L.wo="";L.da=false;L.sel=0;L.rows=[];SEL={};SELM=!!DEU;if(SELM)ids.slice(0,40).forEach(function(i){SEL[i]=1});geh("traeume")};
  var zeile=function(x,heute){var r=btn("mxnn-tr"+(x.art==="klar"?" klar":"")+(!heute&&SELM&&SEL[x.id]?" chk":""),""),m=el("span","");if(!heute&&SELM)r.appendChild(el("span","mxnn-ck",SEL[x.id]?"☑":"☐"));r.appendChild(el("i","",x.em));
   m.appendChild(el("small","",(heute?(x.nichts?"Heute":x.artl):x.lab+(x.artl&&!x.nichts&&x.art!=="traum"?" · "+x.artl:""))));
   m.appendChild(el("b",x.titel?"ti":"",x.nichts?"Nichts erinnert":(x.titel||x.sn||"Ohne Text")));r.appendChild(m);
@@ -1287,7 +1289,8 @@ function mxnn_js() {
 
  // Reiter „Meine Träume“
  var zListe=function(){if(!LB)return;LB.innerHTML="";if(!L.da){LB.appendChild(el("p","mxnn-lade","Lädt …"));return}
-  var kt=el("div","mxnn-kt");kt.appendChild(el("span","",L.q||L.art||L.j||L.m||L.wo||L.kat!=="alle"?"Gefunden":"Alle Träume"));kt.appendChild(el("small","",L.total===1?"1 Eintrag":L.total+" Einträge"));LB.appendChild(kt);
+  var kt=el("div","mxnn-kt");kt.appendChild(el("span","",L.ids?"Gefundene Träume":(L.q||L.art||L.j||L.m||L.wo||L.kat!=="alle"?"Gefunden":"Alle Träume")));kt.appendChild(el("small","",L.total===1?"1 Eintrag":L.total+" Einträge"));LB.appendChild(kt);
+  if(L.ids){var fx=btn("mxnn-chip","✕ Alle Träume wieder anzeigen");fx.style.cssText="width:100%;margin:0 0 10px";fx.onclick=function(){L.ids=null;SELM=false;SEL={};lade(0,0)};LB.appendChild(fx)}
   if(DEU&&L.rows.length){var ab=el("div","mxnn-ab"),ai=el("span","mxnn-abi",""),ak2=btn("mxnn-chip","☑ Träume auswählen"),aa=btn("mxnn-chip","Alle sichtbaren"),ag=btn("mxnn-pr","🔮 Analysieren"),ax=btn("mxnn-chip","Abbrechen");
    selBar=function(){var n=SELN();ak2.hidden=SELM;aa.hidden=ag.hidden=ax.hidden=!SELM;ai.textContent=SELM?(n?n+(n===1?" Traum ausgewählt":" Träume ausgewählt"):"Tippe die Träume an, die analysiert werden sollen"):"";ag.disabled=!n};
    ak2.onclick=function(){SELM=true;zListe()};ax.onclick=function(){SELM=false;SEL={};zListe()};
@@ -1297,10 +1300,10 @@ function mxnn_js() {
   if(!L.rows.length){LB.appendChild(el("p","mxnn-info",L.q||L.art||L.j||L.m||L.wo||L.kat!=="alle"?"Dazu gibt es noch keinen Eintrag.":"Hier erscheinen deine Träume, sobald du den ersten eingetragen hast."));return}
   var li=el("div","mxnn-liste");li.style.marginTop="0";L.rows.forEach(function(x){li.appendChild(zeile(x,0))});LB.appendChild(li);
   if(L.more){var mb=btn("mxnn-gh","Mehr laden");mb.style.cssText="margin-top:10px;width:100%";mb.onclick=function(){mb.disabled=true;lade(1,0)};LB.appendChild(mb)}};
- var lade=function(mehr,voll){if(L.laedt)return;L.laedt=true;var mit=ATL||C.v2?0:1;post({o:"liste",q:L.q,kat:L.kat,art:L.art,j:L.j,m:L.m,wo:L.wo,off:mehr?L.rows.length:0,atl:mit},function(er,d){L.laedt=false;if(er){toast(er,1);return}
+ var lade=function(mehr,voll){if(L.laedt)return;L.laedt=true;var mit=ATL||C.v2?0:1;post({o:"liste",ids:L.ids?L.ids.join(","):"",q:L.q,kat:L.kat,art:L.art,j:L.j,m:L.m,wo:L.wo,off:mehr?L.rows.length:0,atl:mit},function(er,d){L.laedt=false;if(er){toast(er,1);return}
    L.rows=mehr?L.rows.concat(d.rows||[]):(d.rows||[]);if(d.jahre)L.jahre=d.jahre;L.total=d.total||0;L.more=!!d.more;L.da=true;if(tab!=="traeume")return;if(voll||mit)zeichne();else zListe()})};
  var traeume=function(){var su=el("div","mxnn-such"),si=el("input","mxnn-in"),nb=btn("mxnn-pr","+ Traum");si.type="search";si.maxLength=80;si.placeholder="In deinen Träumen suchen";si.value=L.q;si.setAttribute("aria-label","In deinen Träumen suchen");
-  si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();lade(0,0)},380)});nb.onclick=function(){traumForm(null)};su.appendChild(si);su.appendChild(nb);P.appendChild(su);
+  si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();L.ids=null;lade(0,0)},380)});nb.onclick=function(){traumForm(null)};su.appendChild(si);su.appendChild(nb);P.appendChild(su);
   var wz=el("div","mxnn-fl");(C.mehr||[]).forEach(function(a){if(a[0].indexOf("Deutung")>-1)return;var l=el("a","mxnn-gh",a[0].indexOf("Traumjournal")>-1?"✍️ Traumjournal – alle Angaben":a[0]);l.href=a[1];wz.appendChild(l)});P.appendChild(wz);
   var fl=el("div","mxnn-fl");[["alle","Alle"],["nacht","🌙 Nacht"],["mittag","☀️ Mittag"],["hypno","🌀 Hypnagog"]].forEach(function(a){var c=btn("mxnn-chip"+(L.kat===a[0]?" on":""),a[1]);c.setAttribute("data-k",a[0]);c.onclick=function(){L.kat=a[0];alle(fl,"[data-k]",function(y){y.classList.toggle("on",y===c)});lade(0,0)};fl.appendChild(c)});
   [["klar","✨ Klar"],["praeluzid","🌗 Präluzid"],["astral","🕊️ Astral"]].forEach(function(a){var c=btn("mxnn-chip"+(L.art===a[0]?" on":""),a[1]);c.setAttribute("data-a",a[0]);c.onclick=function(){L.art=L.art===a[0]?"":a[0];alle(fl,"[data-a]",function(y){y.classList.toggle("on",y.getAttribute("data-a")===L.art)});lade(0,0)};fl.appendChild(c)});P.appendChild(fl);
@@ -1332,7 +1335,7 @@ function mxnn_js() {
  // Reiter „Träume & Deutung“ (neue Ansicht): Suche, Zeitraum und Art, darunter links die Liste und rechts die Deutung oder der angetippte Traum
  var ATLF=false;
  var traeume2=function(){var su=el("div","mxnn-such"),si=el("input","mxnn-in"),nb=btn("mxnn-pr","+ Traum");si.type="search";si.maxLength=80;si.placeholder="Suchen: Name, Gefühl, Zeitraum …";si.value=L.q;si.setAttribute("aria-label","In deinen Träumen suchen");
-  si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();lade(0,0)},380)});nb.onclick=function(){traumForm(null)};su.appendChild(si);su.appendChild(nb);if(!breit()||!DEU)P.appendChild(deuKarte());
+  si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();L.ids=null;lade(0,0)},380)});nb.onclick=function(){traumForm(null)};su.appendChild(si);su.appendChild(nb);if(!breit()||!DEU)P.appendChild(deuKarte());
   var dz=el("div","mxnn-dz mxnn-dz4"),sj=el("select","mxnn-sel"),sm=el("select","mxnn-sel"),sw=el("select","mxnn-sel"),p2=function(n){return (n<10?"0":"")+n},ymd=function(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())},
    mon=function(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x},
    kwn=function(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)},
