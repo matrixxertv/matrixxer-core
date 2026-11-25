@@ -81,8 +81,6 @@ function mxum_css() {
 .mxsb-z{display:none!important}
 .mxum{position:relative;margin-top:14px;padding-top:11px}.mxum .mxum-nm{position:absolute;top:-11px;left:16px;z-index:1;padding:0 11px 1px;border-radius:999px;background:var(--a);color:var(--ad);font:800 11.5px/18px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em}
 .mxum.mp{--a:#a78bfa;--ad:#1f1150}.mxum.bc{--a:#e58b7b;--ad:#3a1410;background:linear-gradient(160deg,#3b2224,#1f1115);border-color:rgba(229,139,123,.8);box-shadow:0 6px 20px rgba(70,25,20,.3)}
-html:has(body.mxum-bc){background:#fbf2ee!important}body.mxum-bc :is(#page,.site,#content,.site-content,.ast-container,#primary,.site-main,main,article,.entry-content,.ast-article-single,.ast-plain-container,.mxk.mxco){background-color:transparent!important}
-html:has(body.mxum-mp:not(:has(.mxpm))){background:#0b0620!important}body.mxum-mp:not(:has(.mxpm)) :is(#page,.site,#content,.site-content,.ast-container,#primary,.site-main,main,article,.entry-content,.ast-article-single,.ast-plain-container,.mxk.mxco){background-color:transparent!important}
 .mxum a.mxum-i .mxbd{position:absolute;top:2px;right:5px;margin:0}.mxum-sh .mxum-t .mxbd{position:absolute;top:7px;right:12px;margin:0}
 @media(min-width:701px){.mxum{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:8px}.mxum .mxum-i,.mxum .mxum-i:hover,.mxum .mxum-i:focus{min-height:78px;font-size:13.5px!important}.mxum .mxum-i i{width:42px;height:42px;font-size:23px}.mxum .mxum-i i svg{width:24px;height:24px}.mxum .mxum-z i{font-size:30px;line-height:38px}}
 body.mxum-an .mxqe-fab{display:none!important}
