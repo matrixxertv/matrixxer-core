@@ -71,7 +71,13 @@ function mxtd_sys() {
 		. "- Wenn unten ein LEBENSBILD steht (Auszug aus Logbuch, Beobachter, Deep Dive oder Ruhepol), verbinde die Träume behutsam mit dem, was gerade in ihrem Leben los ist: Gefühle, Trigger, Stress, Tage rund um den Traum. Benenne Zusammenhänge als Möglichkeit, nicht als Tatsache, und erfinde nichts, was dort nicht steht.\n"
 		. "- Keine medizinischen oder psychiatrischen Diagnosen, keine Vorhersagen der Zukunft.\n- Halte dich kompakt (höchstens etwa 450 Wörter), kurze Absätze, wenige Listen, und schließe die Antwort immer vollständig ab. Nenne keine Nummern oder IDs, nur Datumsangaben.";
 }
-function mxtd_arbeit( $uid, $q, $hraw, $kurz = false ) {
+/** Ausgewählte Träume (Auswahl in Träume & Deutung): nur eigene Einträge, wie mxtd_suche als Objekte */
+function mxtd_rows_ids( $uid, $ids ) {
+	global $wpdb; $ids = array_values( array_unique( array_filter( array_map( 'intval', (array) $ids ) ) ) ); $ids = array_slice( $ids, 0, 60 ); if ( ! $ids ) { return array( array(), 0 ); }
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, tag, wann, art, essenz, tags, text FROM ' . mxtr_t( 'seq' ) . ' WHERE user_id=%d AND id IN (' . implode( ',', $ids ) . ') ORDER BY tag DESC, id DESC', (int) $uid ) );
+	return array( $rows, count( $rows ) );
+}
+function mxtd_arbeit( $uid, $q, $hraw, $kurz = false, $ids = array() ) {
 	$hist = json_decode( (string) $hraw, true ); $hist = is_array( $hist ) ? array_slice( $hist, -8 ) : array(); $msgs = array();
 	foreach ( $hist as $m ) { $r = ( $m['r'] ?? '' ) === 'a' ? 'assistant' : 'user'; $t = trim( mb_substr( (string) ( $m['t'] ?? '' ), 0, 4000 ) ); if ( '' !== $t ) { if ( $msgs && $msgs[ count( $msgs ) - 1 ]['role'] === $r ) { continue; } $msgs[] = array( 'role' => $r, 'content' => $t ); } }
 	while ( $msgs && 'user' !== $msgs[0]['role'] ) { array_shift( $msgs ); }
@@ -88,6 +94,7 @@ function mxtd_arbeit( $uid, $q, $hraw, $kurz = false ) {
 	$ckey = 'mxtd_ctx_' . $uid; $ctx = ( $msgs || $kurz ) ? get_transient( $ckey ) : false;
 	if ( $kurz && ( ! is_array( $ctx ) || empty( $ctx['msgs'] ) ) ) { return array( 'ok' => false, 'd' => 'Für eine Kurzfassung brauche ich zuerst ein Gespräch. Bitte stelle erst eine Frage.' ); }
 	if ( $kurz ) { $f = array( 'folge' => true ); }
+	elseif ( $ids ) { $f = array(); } // ausgewählte Träume: keine Suchhilfe nötig
 	else {
 		$m1 = array_slice( $msgs, -2 ); if ( $m1 && 'user' !== $m1[0]['role'] ) { array_shift( $m1 ); } $m1[] = array( 'role' => 'user', 'content' => $q );
 	list( $ok1, $o1 ) = mxtd_ki( $s1, $m1, 500 ); if ( ! $ok1 ) { return array( 'ok' => false, 'd' => is_string( $o1 ) ? $o1 : 'Die KI ist gerade nicht erreichbar.' ); }
@@ -101,7 +108,7 @@ function mxtd_arbeit( $uid, $q, $hraw, $kurz = false ) {
 		$ctx['msgs'] = $m2; set_transient( $ckey, $ctx, 3 * HOUR_IN_SECONDS );
 		return array( 'ok' => true, 'd' => array( 'a' => (string) $of, 'info' => (string) $ctx['info'] . ' (wie zuvor)' ) );
 	}
-	list( $rows, $gesamt ) = mxtd_suche( $uid, $f, ! empty( $f['alle'] ) );
+	list( $rows, $gesamt ) = $ids ? mxtd_rows_ids( $uid, $ids ) : mxtd_suche( $uid, $f, ! empty( $f['alle'] ) );
 	if ( ! $rows ) { return array( 'ok' => true, 'd' => array( 'a' => 'Dazu habe ich keine passenden Träume gefunden. Suchbegriffe: ' . implode( ', ', array_map( 'strval', (array) ( $f['begriffe'] ?? array() ) ) ) . '. Magst du die Frage anders formulieren oder ein Kürzel im Glossar ergänzen?', 'info' => '0 Träume gefunden' ) ); }
 	list( $block, $gezeigt ) = mxtd_block( $rows );
 	// Schritt 2: Deutung
@@ -126,10 +133,11 @@ add_action( 'wp_ajax_mxtd_frage', function () {
 	check_ajax_referer( 'mxtd', 'n' ); if ( ! mxtd_ok() ) { wp_send_json_error( 'Nur für Administratoren.' ); }
 	$uid = get_current_user_id(); $q = trim( mb_substr( sanitize_textarea_field( wp_unslash( $_POST['q'] ?? '' ) ), 0, 1500 ) ); $kurz = ! empty( $_POST['kurz'] ); if ( $kurz ) { $q = mxtd_kurz_frage(); }
 	if ( '' === $q ) { wp_send_json_error( 'Bitte schreibe eine Frage.' ); }
+	$ids = array_slice( array_filter( array_map( 'intval', explode( ',', (string) wp_unslash( $_POST['ids'] ?? '' ) ) ) ), 0, 60 ); if ( $ids ) { $kurz = false; }
 	$job = wp_generate_password( 12, false ); $hraw = (string) wp_unslash( $_POST['h'] ?? '[]' ); $k = 'mxtd_job_' . $uid . '_' . $job;
 	set_transient( $k, array( 's' => 'lauft' ), 30 * MINUTE_IN_SECONDS );
 	mxtd_senden_und_weiter( wp_json_encode( array( 'success' => true, 'data' => array( 'job' => $job ) ) ) );
-	$r = mxtd_arbeit( $uid, $q, $hraw, $kurz ); set_transient( $k, array( 's' => $r['ok'] ? 'fertig' : 'fehler', 'd' => $r['d'] ), 30 * MINUTE_IN_SECONDS );
+	$r = mxtd_arbeit( $uid, $q, $hraw, $kurz, $ids ); set_transient( $k, array( 's' => $r['ok'] ? 'fertig' : 'fehler', 'd' => $r['d'] ), 30 * MINUTE_IN_SECONDS );
 	exit;
 } );
 add_action( 'wp_ajax_mxtd_ergebnis', function () {
@@ -190,11 +198,11 @@ function mxtd_panel( $uid ) {
 		. 'function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}'
 		. 'function add(c,t,raw){var d=document.createElement("div");d.className="mxtd-m "+c;d.innerHTML=raw?t:fmt(t);L.appendChild(d);d.scrollIntoView({block:"nearest"});return d}'
 		. 'function post(d,cb){var f=new FormData();for(var k in d)f.append(k,d[k]);f.append("n",N);fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(cb).catch(function(){cb({success:false,data:"Verbindung unterbrochen. Bitte nochmal versuchen."})})}'
-		. 'function ask(q,label,kurz){if(B.disabled)return;var u=add("mxtd-u",label||q);B.disabled=KB.disabled=true;SM.textContent="";var w=add("mxtd-a","🔮 "+(kurz?"Ich fasse zusammen …":"Ich suche die passenden Träume und denke nach … (das kann etwas dauern)"),true);'
+		. 'function ask(q,label,kurz,ids){if(B.disabled)return;var u=add("mxtd-u",label||q);B.disabled=KB.disabled=true;SM.textContent="";var w=add("mxtd-a","🔮 "+(kurz?"Ich fasse zusammen …":"Ich suche die passenden Träume und denke nach … (das kann etwas dauern)"),true);'
 		. 'function fin(r){B.disabled=KB.disabled=false;w.remove();if(r&&r.success){H.push({r:"u",t:label||q});H.push({r:"a",t:r.data.a});add("mxtd-a",r.data.a);if(r.data.info){var i=document.createElement("div");i.className="mxtd-i";i.textContent=r.data.info;L.appendChild(i)}SB.style.display=""}else{u.remove();if(!kurz)Q.value=q;add("mxtd-a","⚠️ "+esc((r&&r.data)||"Das hat nicht geklappt.")+(kurz?"":" Deine Frage steht wieder im Feld."),true)}}'
 		. 'function poll(j,k){setTimeout(function(){post({action:"mxtd_ergebnis",job:j},function(r){if(r&&r.success&&r.data&&r.data.wartet){if(k>90){fin({success:false,data:"Das dauert ungewöhnlich lange."})}else{poll(j,k+1)}}else{fin(r)}})},3000)}'
-		. 'post({action:"mxtd_frage",q:q,kurz:kurz?1:0,h:JSON.stringify(H)},function(r){if(!(r&&r.success&&r.data&&r.data.job)){fin(r)}else{poll(r.data.job,0)}})}'
-		. 'B.onclick=function(){var q=Q.value.trim();if(!q)return;Q.value="";ask(q,"",0)};'
+		. 'post({action:"mxtd_frage",q:q,kurz:kurz?1:0,ids:ids?ids.join(","):"",h:JSON.stringify(H)},function(r){if(!(r&&r.success&&r.data&&r.data.job)){fin(r)}else{poll(r.data.job,0)}})}'
+		. 'B.onclick=function(){var q=Q.value.trim();if(!q)return;Q.value="";ask(q,"",0)};window.mxtdAnalyse=function(ids,q){if(B.disabled)return false;var t=(q||Q.value||"").trim();if(!t)t="Bitte analysiere diese Träume: Was haben sie gemeinsam? Welche Personen, Orte und Symbole kehren wieder, und was könnten sie bedeuten?";if(!q)Q.value="";ask(t,"🔎 "+ids.length+(ids.length===1?" ausgewählten Traum":" ausgewählte Träume")+" analysieren"+(t.indexOf("Bitte analysiere diese Träume")===0?"":": "+t),0,ids);return true};'
 		. 'KB.onclick=function(){ask("kurz","📝 Kurzfassung der wichtigsten Fakten",1)};'
 		. 'SB.onclick=function(){SB.disabled=true;post({action:"mxtd_speichern"},function(r){SB.disabled=false;if(r&&r.success){var l=document.getElementById("mxtd-leer");if(l)l.remove();A.insertAdjacentHTML("afterbegin",r.data.html);SM.textContent="✅ Unter „Meine Analysen“ gespeichert."}else{SM.textContent="⚠️ "+((r&&r.data)||"Nicht gespeichert.")}})};'
 		. 'document.getElementById("mxtd-neu").onclick=function(){H=[];L.innerHTML="";SB.style.display="none";SM.textContent=""};'

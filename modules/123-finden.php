@@ -540,8 +540,8 @@ function mxfv_q_entwicklung_mehr( $uid, $add ) {
 		foreach ( $rows as $x ) { if ( is_array( $x ) && '' !== trim( (string) ( $x['nt'] ?? '' ) ) ) { $add( 'en', 'Glaubenssatz-Verlauf', (int) ( $x['ts'] ?? 0 ), '', (string) $x['nt'], '' ); } }
 	}
 }
-function mxfv_korpus( $uid ) {
-	static $cache = array(); if ( isset( $cache[ $uid ] ) ) { return $cache[ $uid ]; }
+function mxfv_korpus( $uid, $nur = array() ) { // $nur: nur diese Quellen lesen (zum Beispiel nur die Träume für die Liste im Nachtlabor)
+	static $cache = array(); $ck = $uid . '|' . implode( ',', (array) $nur ); if ( isset( $cache[ $ck ] ) ) { return $cache[ $ck ]; }
 	$it = array(); $B = mxfv_bereiche(); $gesehen = array();
 	$add = function ( $b, $typ, $ts, $d, $text, $u = '' ) use ( &$it, &$gesehen, $B ) {
 		$text = trim( preg_replace( "/[ \t]+/u", ' ', preg_replace( '/(\r?\n){3,}/', "\n\n", strip_tags( (string) $text ) ) ) );
@@ -552,9 +552,10 @@ function mxfv_korpus( $uid ) {
 		$it[] = array( 'b' => isset( $B[ $b ] ) ? $b : 'no', 'bn' => $B[ $b ][0] ?? '', 't' => $typ, 'ts' => (int) $ts, 'd' => (string) $d, 'x' => mb_substr( $text, 0, 6000 ), 'u' => $u );
 	};
 	foreach ( array( 'mxfv_q_logbuch', 'mxfv_q_traeume', 'mxfv_q_alma', 'mxfv_q_beobachter', 'mxfv_q_entwicklung', 'mxfv_q_community', 'mxfv_q_luna', 'mxfv_q_alma_archiv', 'mxfv_q_medialitaet', 'mxfv_q_nacht_mehr', 'mxfv_q_zaehler_tag', 'mxfv_q_entwicklung_mehr' ) as $fn ) {
+		if ( $nur && ! in_array( $fn, (array) $nur, true ) ) { continue; }
 		try { $fn( $uid, $add ); } catch ( \Throwable $e ) { /* eine kaputte Quelle darf die Suche nicht stoppen */ }
 	}
-	return $cache[ $uid ] = $it;
+	return $cache[ $ck ] = $it;
 }
 
 // ===========================================================================
