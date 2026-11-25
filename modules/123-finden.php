@@ -337,6 +337,8 @@ function mxfv_flach( $v, $tiefe = 0 ) {
 }
 function mxfv_ts_aus( $a ) { foreach ( array( 'upd', 'ts', 'start', 'ende' ) as $k ) { if ( is_array( $a ) && ! empty( $a[ $k ] ) && is_numeric( $a[ $k ] ) ) { return (int) $a[ $k ]; } } return 0; }
 function mxfv_liste_meta( $uid, $k ) { $l = get_user_meta( $uid, $k, true ); return is_array( $l ) ? $l : array(); }
+/** Direkter Link auf einen Tag im Logbuch */
+function mxfv_tag_url( $d ) { return preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $d ) && function_exists( 'mxln_url' ) ? mxln_url( array( 'd' => (string) $d ) ) : ''; }
 function mxfv_url( $b, $extra = array() ) {
 	$B = mxfv_bereiche(); if ( ! function_exists( 'mxco_url' ) || empty( $B[ $b ][4] ) ) { return ''; }
 	return mxco_url( $extra + $B[ $b ][4] );
@@ -349,12 +351,12 @@ function mxfv_q_logbuch( $uid, $add ) {
 	foreach ( $e as $d => $x ) {
 		if ( ! is_array( $x ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $d ) ) { continue; }
 		if ( ! empty( $x['txl'] ) && is_array( $x['txl'] ) ) {
-			foreach ( $x['txl'] as $en ) { if ( is_array( $en ) && '' !== trim( (string) ( $en['tx'] ?? '' ) ) ) { $add( 'lo', 'Tagebuch', 0, (string) $d, $en['tx'] ); } }
-		} elseif ( '' !== trim( (string) ( $x['tx'] ?? '' ) ) ) { $add( 'lo', 'Tagebuch', 0, (string) $d, $x['tx'] ); }
+			foreach ( $x['txl'] as $en ) { if ( is_array( $en ) && '' !== trim( (string) ( $en['tx'] ?? '' ) ) ) { $add( 'lo', 'Tagebuch', 0, (string) $d, $en['tx'], mxfv_tag_url( $d ) ); } }
+		} elseif ( '' !== trim( (string) ( $x['tx'] ?? '' ) ) ) { $add( 'lo', 'Tagebuch', 0, (string) $d, $x['tx'], mxfv_tag_url( $d ) ); }
 		foreach ( (array) ( $x['trig'] ?? array() ) as $tg ) {
 			if ( ! is_array( $tg ) ) { continue; }
 			$t = array( (string) ( $tg['was'] ?? '' ), ! empty( $tg['a'] ) ? 'Auslöser: ' . implode( ', ', array_map( 'strval', (array) $tg['a'] ) ) : '', ! empty( $tg['re'] ) ? 'Reaktion: ' . $tg['re'] : '', (string) ( $tg['da'] ?? '' ) );
-			$add( 'se', 'Trigger', 0, (string) $d, implode( "\n", array_filter( $t ) ) );
+			$add( 'se', 'Trigger', 0, (string) $d, implode( "\n", array_filter( $t ) ), mxfv_tag_url( $d ) );
 		}
 		$z = array();
 		foreach ( (array) ( $x['f'] ?? array() ) as $k => $v ) {
@@ -365,7 +367,7 @@ function mxfv_q_logbuch( $uid, $add ) {
 			if ( in_array( $k, array( 'f', 'txl', 'tx', 'trig', 'alma', 'luna', 'st', 'id' ), true ) ) { continue; }
 			$tx = mxfv_flach( $v ); if ( $tx ) { $z[] = implode( ', ', array_slice( $tx, 0, 20 ) ); }
 		}
-		if ( $z ) { $add( 'lo', 'Logbuch-Eintrag', 0, (string) $d, implode( "\n", $z ) ); }
+		if ( $z ) { $add( 'lo', 'Logbuch-Eintrag', 0, (string) $d, implode( "\n", $z ), mxfv_tag_url( $d ) ); }
 	}
 }
 function mxfv_q_traeume( $uid, $add ) {
@@ -373,7 +375,7 @@ function mxfv_q_traeume( $uid, $add ) {
 	$seen = array(); $st = $wpdb->suppress_errors( true ); $arten = function_exists( 'mxtr_arten' ) ? mxtr_arten() : array();
 	$u = function_exists( 'mxnl_url' ) ? mxnl_url( 'traum' ) : mxfv_url( 'nl' );
 	foreach ( array( 'seq', 'eintrag' ) as $tb ) {
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag,art,tags,essenz,text,eindruck FROM ' . mxtr_t( $tb ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 4000', $uid ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id,tag,art,tags,essenz,text,eindruck FROM ' . mxtr_t( $tb ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 4000', $uid ), ARRAY_A );
 		foreach ( (array) $rows as $r ) {
 			$k = md5( $r['tag'] . '|' . mb_substr( (string) $r['text'], 0, 160 ) ); if ( isset( $seen[ $k ] ) ) { continue; } $seen[ $k ] = 1;
 			$typ = isset( $arten[ $r['art'] ] ) ? trim( preg_replace( '/\s*\(.*$/u', '', html_entity_decode( strip_tags( (string) $arten[ $r['art'] ] ), ENT_QUOTES, 'UTF-8' ) ) ) : 'Traum';
@@ -384,7 +386,7 @@ function mxfv_q_traeume( $uid, $add ) {
 				$ei = function_exists( 'mxtr_eindruck_lesen' ) ? mxtr_eindruck_lesen( $r['eindruck'] ) : json_decode( (string) $r['eindruck'], true );
 				if ( is_array( $ei ) ) { foreach ( $ei as $ek => $ev ) { if ( in_array( $ek, array( 'schlaf', 'seq' ), true ) ) { continue; } $tx = mxfv_flach( $ev ); if ( $tx ) { $z[] = implode( ' · ', $tx ); } } }
 			}
-			$add( 'nl', $typ ?: 'Traum', 0, (string) $r['tag'], implode( "\n", $z ), $u );
+			$add( 'nl', $typ ?: 'Traum', 0, (string) $r['tag'], implode( "\n", $z ), 'seq' === $tb && ! empty( $r['id'] ) && function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'traum', 'sid' => (int) $r['id'] ) ) . '#traumform' : $u );
 		}
 	}
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag,text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 1000', $uid ), ARRAY_A );
@@ -404,7 +406,7 @@ function mxfv_q_alma( $uid, $add ) {
 		$blk = ''; foreach ( $z as $l ) { if ( '' !== $blk && mb_strlen( $blk ) + mb_strlen( $l ) > 4500 ) { $add( 'al', 'Alma-Gespräch', 0, (string) $d, $blk, $u ); $blk = ''; } $blk .= ( '' === $blk ? '' : "\n\n" ) . $l; }
 		if ( '' !== $blk ) { $add( 'al', 'Alma-Gespräch', 0, (string) $d, $blk, $u ); }
 	}
-	foreach ( mxfv_liste_meta( $uid, 'mxtf_sess' ) as $s ) { $tx = mxfv_flach( $s ); if ( $tx ) { $add( 'al', 'Wandel-Sitzung', mxfv_ts_aus( $s ), '', implode( "\n", array_slice( $tx, 0, 80 ) ), $u ); } }
+	foreach ( mxfv_liste_meta( $uid, 'mxtf_sess' ) as $sk => $s ) { $tx = mxfv_flach( $s ); if ( $tx ) { $add( 'al', 'Wandel-Sitzung', mxfv_ts_aus( $s ), '', implode( "\n", array_slice( $tx, 0, 80 ) ), is_string( $sk ) && '' !== $u && function_exists( 'mxtf_url_sitzung' ) ? mxtf_url_sitzung( $sk ) : $u ); } }
 	$du = function_exists( 'mxdl_url' ) ? mxdl_url() : '';
 	foreach ( mxfv_liste_meta( $uid, 'mxdl_chats' ) as $s ) { $tx = mxfv_flach( $s ); if ( $tx ) { $add( 'al', 'Durchlauf-Gespräch', mxfv_ts_aus( $s ), '', implode( "\n", array_slice( $tx, 0, 80 ) ), $du ); } }
 	foreach ( mxfv_liste_meta( $uid, 'mxdl_heil' ) as $s ) { $tx = mxfv_flach( $s ); if ( $tx ) { $add( 'al', 'Durchlauf', mxfv_ts_aus( $s ), '', implode( "\n", $tx ), $du ); } }
@@ -520,13 +522,13 @@ function mxfv_q_zaehler_tag( $uid, $add ) {
 	if ( function_exists( 'mxz_t' ) && isset( $wpdb ) && is_object( $wpdb ) ) {
 		$namen = array(); if ( function_exists( 'mxz_liste' ) ) { foreach ( (array) mxz_liste() as $c ) { $namen[ $c['slug'] ?? '' ] = (string) ( $c['titel'] ?? '' ); } }
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT zaehler, tag, notiz FROM ' . mxz_t() . " WHERE user_id=%d AND notiz IS NOT NULL AND notiz<>'' ORDER BY tag DESC LIMIT 1500", $uid ) );
-		foreach ( (array) $rows as $r ) { $add( 'lo', 'Zähler-Notiz' . ( ! empty( $namen[ $r->zaehler ] ) ? ' (' . $namen[ $r->zaehler ] . ')' : '' ), 0, (string) $r->tag, (string) $r->notiz, mxfv_url( 'lo' ) ); }
+		foreach ( (array) $rows as $r ) { $add( 'lo', 'Zähler-Notiz' . ( ! empty( $namen[ $r->zaehler ] ) ? ' (' . $namen[ $r->zaehler ] . ')' : '' ), 0, (string) $r->tag, (string) $r->notiz, mxfv_tag_url( (string) $r->tag ) ?: mxfv_url( 'lo' ) ); }
 	}
 	$e = get_user_meta( $uid, 'mxz_eigen', true );
 	if ( is_array( $e ) && '' !== trim( (string) ( $e['name'] ?? '' ) ) ) { $add( 'lo', 'Eigener Zähler', 0, '', (string) $e['name'], mxfv_url( 'lo' ) ); }
 	foreach ( mxfv_liste_meta( $uid, 'mxtg_d' ) as $d => $x ) {
 		if ( ! is_array( $x ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $d ) ) { continue; }
-		foreach ( (array) ( $x['c'] ?? array() ) as $c ) { if ( is_array( $c ) && '' !== trim( (string) ( $c['t'] ?? '' ) ) ) { $add( 'lo', 'Tageskarte', 0, (string) $d, (string) $c['t'], '' ); } }
+		foreach ( (array) ( $x['c'] ?? array() ) as $c ) { if ( is_array( $c ) && '' !== trim( (string) ( $c['t'] ?? '' ) ) ) { $add( 'lo', 'Tageskarte', 0, (string) $d, (string) $c['t'], mxfv_tag_url( $d ) ); } }
 	}
 }
 /** Meine Entwicklung: Notizen zu Aspekten (Anfangs-/Endstand) */
@@ -707,6 +709,13 @@ function mxfv_ki_sortieren( $frage, $kand ) {
 	$o = array(); foreach ( $j['nummern'] as $n ) { $n = (int) $n; if ( $n >= 1 && $n <= count( $kand ) && ! in_array( $n - 1, $o, true ) ) { $o[] = $n - 1; } }
 	return array_slice( $o, 0, 12 );
 }
+function mxfv_ki_key( $item ) { return md5( $item['ts'] . '|' . $item['b'] . '|' . mb_substr( $item['x'], 0, 80 ) ); }
+function mxfv_kc_laden( $uid ) { $c = mxfv_liste_meta( $uid, 'mxfv_kc' ); $alt = time() - 3 * 86400; foreach ( $c as $k => $x ) { if ( ! is_array( $x ) || (int) ( $x['ts'] ?? 0 ) < $alt ) { unset( $c[ $k ] ); } } return $c; }
+function mxfv_kc_key( $q ) { return md5( implode( ' ', mxfv_woerter( mxfv_norm( $q ) ) ) ); }
+function mxfv_kc_speichern( $uid, $q, $v, $best_keys ) {
+	$c = mxfv_kc_laden( $uid ); $c[ mxfv_kc_key( $q ) ] = array( 'q' => mb_substr( $q, 0, 300 ), 'ts' => time(), 'v' => $v, 'b' => array_values( $best_keys ) );
+	uasort( $c, function ( $a, $b ) { return (int) $b['ts'] <=> (int) $a['ts']; } ); update_user_meta( $uid, 'mxfv_kc', array_slice( $c, 0, 20, true ) );
+}
 /** Ergebnis der KI-Suche als HTML: oben „Passt am besten“, darunter „Weitere mögliche“ */
 function mxfv_ki_html( $kand, $best, $hits, $v ) {
 	$o = ''; $ver = array();
@@ -732,21 +741,30 @@ add_action( 'wp_ajax_mxfv_frage', function () {
 	if ( ! mxfv_ki_zugang( $uid ) ) { wp_send_json_error( 'Die KI-Suche gibt es im Mentor Portal.' ); }
 	$q = mb_substr( trim( sanitize_text_field( wp_unslash( (string) ( $_POST['q'] ?? '' ) ) ) ), 0, 300 );
 	if ( mb_strlen( $q ) < 6 ) { wp_send_json_success( array( 'html' => '<div class="mxfv-n"><b>Schreib deine Frage als ganzen Satz.</b><span>Zum Beispiel: Wann ging es mir nach dem Streit mit meiner Mutter schlecht?</span></div>' ) ); }
+	$items = mxfv_korpus( $uid ); $cache = mxfv_kc_laden( $uid ); $ck = mxfv_kc_key( $q ); $treffer_cache = isset( $cache[ $ck ] ) && is_array( $cache[ $ck ]['v'] ?? null ) ? $cache[ $ck ] : null;
+	if ( $treffer_cache ) { // gleiche Frage in den letzten 3 Tagen: ohne KI und ohne Kosten, nur neu zusammengestellt
+		list( $kand, $hits ) = mxfv_ki_kandidaten( $items, $q, $treffer_cache['v'], $heute );
+		$best = array(); foreach ( (array) $treffer_cache['b'] as $bk ) { foreach ( $kand as $i => $t ) { if ( mxfv_ki_key( $t['item'] ) === $bk ) { $best[] = $i; } } }
+		wp_send_json_success( array( 'html' => '<p class="mxfv-v">Gemerkt aus deiner letzten Frage, das kostet nichts.</p>' . mxfv_ki_html( $kand, $best, $hits, $treffer_cache['v'] ), 'rest' => max( 0, mxfv_ki_limit() - mxfv_ki_heute( $uid ) ) ) );
+	}
 	if ( ! user_can( $uid, 'manage_options' ) && mxfv_ki_heute( $uid ) >= mxfv_ki_limit() ) { wp_send_json_success( array( 'html' => '<div class="mxfv-n"><b>Für heute sind deine ' . mxfv_ki_limit() . ' Fragen aufgebraucht.</b><span>Morgen geht es weiter. Die normale Suche kannst du jederzeit nutzen.</span></div>' ) ); }
 	mxfv_ki_zaehlen( $uid );
-	$items = mxfv_korpus( $uid ); $v = mxfv_ki_verstehen( $q );
+	$v = mxfv_ki_verstehen( $q );
 	if ( ! $v || isset( $v['fehler'] ) ) {
 		$res = mxfv_suche( $items, $q, array( 'heute' => $heute ) ); $h = '<p class="mxfv-v">' . ( isset( $v['fehler'] ) && '' !== $v['fehler'] ? mxfv_h( $v['fehler'] ) : 'Die KI ist gerade nicht erreichbar.' ) . ' Hier ist die normale Suche:</p>';
 		wp_send_json_success( array( 'html' => $h . mxfv_ergebnis_html( $res, '' ) ) );
 	}
 	list( $kand, $hits ) = mxfv_ki_kandidaten( $items, $q, $v, $heute );
 	if ( ! $kand ) { wp_send_json_success( array( 'html' => '<div class="mxfv-n"><b>Dazu habe ich nichts gefunden.</b><span>Versuche es mit anderen Worten oder ohne Zeitraum.</span></div>' ) ); }
-	$best = mxfv_ki_sortieren( $q, $kand ); if ( null === $best ) { $best = array(); }
+	$best = mxfv_ki_sortieren( $q, $kand );
+	if ( null !== $best ) { mxfv_kc_speichern( $uid, $q, $v, array_map( function ( $i ) use ( $kand ) { return mxfv_ki_key( $kand[ $i ]['item'] ); }, $best ) ); } else { $best = array(); }
 	wp_send_json_success( array( 'html' => mxfv_ki_html( $kand, $best, $hits, $v ), 'rest' => max( 0, mxfv_ki_limit() - mxfv_ki_heute( $uid ) ) ) );
 } );
 function mxfv_fragen_html() {
 	$uid = get_current_user_id(); $rest = max( 0, mxfv_ki_limit() - mxfv_ki_heute( $uid ) ); $adm = user_can( $uid, 'manage_options' );
-	$st = '<div class="mxfv-st"><p>Zum Beispiel</p><div class="mxfv-chs">';
+	$st = '<div class="mxfv-st">'; $zk = array_values( mxfv_kc_laden( $uid ) );
+	if ( $zk ) { $st .= '<p>Zuletzt gefragt (kostet nicht noch einmal)</p><div class="mxfv-chs">'; foreach ( array_slice( $zk, 0, 6 ) as $x ) { $st .= '<button type="button" class="mxfv-ch mxfv-fch" data-q="' . esc_attr( $x['q'] ) . '">' . esc_html( mb_strimwidth( $x['q'], 0, 70, '…' ) ) . '</button>'; } $st .= '</div>'; }
+	$st .= '<p>Zum Beispiel</p><div class="mxfv-chs">';
 	foreach ( array( 'Wann ging es mir nach einem Streit schlecht?', 'Was habe ich zuletzt über meine Mutter geschrieben?', 'Welche Träume hatte ich mit Wasser?' ) as $x ) { $st .= '<button type="button" class="mxfv-ch mxfv-fch" data-q="' . esc_attr( $x ) . '">' . esc_html( $x ) . '</button>'; }
 	$st .= '</div><p class="mxfv-fh">Die KI versteht deinen ganzen Satz und sortiert die passendsten Einträge nach oben. Dafür werden kurze Ausschnitte deiner Einträge zur Auswertung an die KI gesendet. Sie schreibt keine eigene Antwort, du siehst nur deine eigenen Einträge.' . ( $adm ? '' : ' Heute noch <b class="mxfv-rest">' . (int) $rest . '</b> Fragen.' ) . '</p></div>';
 	return '<form class="mxfv-f mxfv-ff" onsubmit="return false"><input type="search" class="mxfv-q mxfv-fq" placeholder="Stell deine Frage als Satz" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="300" aria-label="Frage"><button type="button" class="mxfv-go mxfv-fgo">Fragen</button></form>'

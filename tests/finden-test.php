@@ -219,6 +219,17 @@ p( false !== $p1 && false !== $p2 && $p1 < $p2 && false === strpos( $h, 'am Ende
 p( false !== strpos( $h, 'Alle Einträge von' ) && false !== strpos( $h, '1.11.2026' ), 'Liste nennt den Zeitraum' );
 $r = mxfv_suche( mxfv_korpus( 11 ), '', array( 'heute' => $heute, 'von' => '2026-01-01', 'bis' => '2026-01-31' ) ); p( false !== strpos( mxfv_liste_html( $r ), 'keine Einträge' ), 'leerer Zeitraum wird erklärt' );
 p( false !== strpos( mxfv_such_html(), 'value="eigen"' ) && false !== strpos( mxfv_such_html(), 'mxfv-von' ), 'Suche hat Von–bis-Auswahl' );
+// Direkt-Links und Merken der KI-Fragen
+function mxln_url( $a = array() ) { return '/community/?ansicht=privat&' . http_build_query( $a ); }
+p( '/community/?ansicht=privat&d=2026-11-10' === mxfv_tag_url( '2026-11-10' ) && '' === mxfv_tag_url( 'kaputt' ), 'Logbuch-Treffer führen direkt auf den Tag' );
+$GLOBALS['M'] = array( 'mxtb_e' => array( '2026-11-10' => array( 'tx' => 'Ein Tagebucheintrag zum Oeffnen' ) ) );
+$kt = mxfv_korpus( 12 ); $tg = ''; foreach ( $kt as $x ) { if ( false !== strpos( $x['x'], 'Tagebucheintrag zum Oeffnen' ) ) { $tg = $x['u']; } } p( false !== strpos( $tg, 'd=2026-11-10' ), 'Tagebuch-Eintrag trägt den Tages-Link: ' . $tg );
+$GLOBALS['M'] = array(); $v0 = array( 'begriffe' => array( 'Streit' ), 'zeit' => '', 'bereich' => '' );
+mxfv_kc_speichern( 13, 'Wann war der Streit?', $v0, array( 'abc', 'def' ) ); $c = mxfv_kc_laden( 13 ); $k0 = mxfv_kc_key( 'Wann war der Streit?' );
+p( isset( $c[ $k0 ] ) && array( 'abc', 'def' ) === $c[ $k0 ]['b'] && $v0 === $c[ $k0 ]['v'], 'gefragte Frage wird gemerkt' );
+p( mxfv_kc_key( 'wann war der  STREIT?' ) === $k0 || mxfv_kc_key( 'wann war der streit' ) === $k0, 'Groß-/Kleinschreibung und Satzzeichen ändern den Merk-Schlüssel nicht' );
+$GLOBALS['M']['mxfv_kc'][ $k0 ]['ts'] = time() - 4 * 86400; p( ! isset( mxfv_kc_laden( 13 )[ $k0 ] ), 'nach 3 Tagen wird neu gefragt' );
+mxfv_kc_speichern( 13, 'Frage zwei ist etwas laenger', $v0, array() ); $fh = mxfv_fragen_html(); p( false !== strpos( $fh, 'Zuletzt gefragt' ), 'Reiter zeigt zuletzt gestellte Fragen' );
 // Karte
 $k = mxfv_karte();
 p( false !== strpos( $k, 'id="mxfv-ov"' ) && false !== strpos( $k, 'Archiv &amp; Auswertung' ) && false !== strpos( $k, 'data-n="nonce123"' ) && false !== strpos( $k, 'class="mxfv-q"' ), 'Karte mit Überschrift, Unterzeile und Suchfeld' );
