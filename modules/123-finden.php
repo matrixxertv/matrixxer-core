@@ -637,9 +637,10 @@ add_action( 'wp_ajax_mxfv_suche', function () {
 		$opt['von'] = $vo; $opt['bis'] = $bi;
 	}
 	$res = mxfv_suche( mxfv_korpus( $uid ), $q, $opt );
-	if ( 'eigen' === $z && ! $res['terme'] && empty( $res['phrasen'] ) ) { wp_send_json_success( array( 'html' => mxfv_liste_html( $res ), 'opt' => mxfv_bereich_optionen( $res['alle'], $bf ), 'leer' => 0 ) ); }
-	if ( ! $res['terme'] && empty( $res['phrasen'] ) && '' === $res['von'] ) { wp_send_json_success( array( 'html' => '', 'opt' => mxfv_bereich_optionen( array(), $bf ), 'leer' => 1 ) ); }
-	wp_send_json_success( array( 'html' => mxfv_ergebnis_html( $res, $bf ), 'opt' => mxfv_bereich_optionen( $res['alle'], $bf ), 'leer' => 0 ) );
+	$aw = sanitize_key( wp_unslash( (string) ( $_POST['aw'] ?? '' ) ) ); $vg = sanitize_key( wp_unslash( (string) ( $_POST['vg'] ?? '' ) ) ); $awh = mxfv_aw_fuer( $uid, $res, $aw, $vg, $heute );
+	if ( 'eigen' === $z && ! $res['terme'] && empty( $res['phrasen'] ) ) { wp_send_json_success( array( 'html' => $awh . mxfv_liste_html( $res ), 'opt' => mxfv_bereich_optionen( $res['alle'], $bf ), 'leer' => 0 ) ); }
+	if ( ! $res['terme'] && empty( $res['phrasen'] ) && '' === $res['von'] ) { wp_send_json_success( array( 'html' => '' !== $aw ? $awh : '', 'opt' => mxfv_bereich_optionen( array(), $bf ), 'leer' => '' === $aw ? 1 : 0 ) ); }
+	wp_send_json_success( array( 'html' => $awh . mxfv_ergebnis_html( $res, $bf ), 'opt' => mxfv_bereich_optionen( $res['alle'], $bf ), 'leer' => 0 ) );
 } );
 // Letzte Suchen merken (nur wenn die Person einen Treffer öffnet)
 add_action( 'wp_ajax_mxfv_merk', function () {
@@ -650,6 +651,80 @@ add_action( 'wp_ajax_mxfv_merk', function () {
 	array_unshift( $l, $q ); update_user_meta( $uid, 'mxfv_zuletzt', array_slice( $l, 0, 8 ) ); wp_send_json_success();
 } );
 
+// ===========================================================================
+// 3c) Auswertung im gewählten Zeitraum: Stimmung, Energie, Schlaf, Körper, häufigste Gefühle und Beschwerden, mit Vergleich davor oder danach
+// ===========================================================================
+function mxfv_aw_arten() { return array( 'alles' => 'Alles', 'st' => 'Stimmung', 'en' => 'Energie', 'sl' => 'Schlaf', 'ko' => 'Körpergefühl', 'gf' => 'Häufigste Gefühle', 'kb' => 'Häufigste Beschwerden' ); }
+/** Tageswerte aus dem Logbuch und den Check-ins: Datum => st, en, sl, ko (je 1 bis 5, 0 = nichts eingetragen), gf und kb (Wortlisten) */
+function mxfv_tage_daten( $uid ) {
+	$e = function_exists( 'mxtb_eintraege_laden' ) ? mxtb_eintraege_laden( $uid ) : get_user_meta( $uid, 'mxtb_e', true ); $e = is_array( $e ) ? $e : array();
+	$g = function_exists( 'mxtg_daten' ) ? mxtg_daten( $uid ) : array(); $g = is_array( $g ) ? $g : array(); $o = array();
+	foreach ( array_unique( array_merge( array_keys( $e ), array_keys( $g ) ) ) as $d ) {
+		$d = (string) $d; if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) ) { continue; }
+		$x = is_array( $e[ $d ] ?? null ) ? $e[ $d ] : array(); $f = is_array( $x['f'] ?? null ) ? $x['f'] : array();
+		$sl = array(); foreach ( (array) ( $g[ $d ]['c'] ?? array() ) as $c ) { if ( is_array( $c ) && ! empty( $c['s'] ) ) { $sl[] = (int) $c['s']; } }
+		$st = $sl ? array_sum( $sl ) / count( $sl ) : (float) ( $x['st'] ?? 0 );
+		$r = array( 'st' => round( $st, 1 ), 'en' => (int) ( $x['en'] ?? 0 ), 'sl' => (int) ( $f['ko_schlaf'] ?? 0 ), 'ko' => (int) ( $f['ko_gesamt'] ?? 0 ), 'gf' => array(), 'kb' => array() );
+		foreach ( $f as $k => $v ) {
+			$k = (string) $k; $t = 0 === strpos( $k, 'gf_tags' ) ? 'gf' : ( 0 === strpos( $k, 'ko_besch' ) || 0 === strpos( $k, 'ko_frei' ) ? 'kb' : '' );
+			if ( '' !== $t ) { foreach ( mxfv_flach( $v ) as $w ) { $r[ $t ][ mb_strtolower( $w ) ] = $w; } }
+		}
+		if ( $r['st'] || $r['en'] || $r['sl'] || $r['ko'] || $r['gf'] || $r['kb'] ) { $o[ $d ] = $r; }
+	}
+	ksort( $o ); return $o;
+}
+/** Kennzahlen eines Zeitraums: je Wert Durchschnitt, Tage, bester und schwächster Tag, und die Häufigkeiten der Wörter */
+function mxfv_aw_rechne( $tage, $von, $bis ) {
+	$o = array( 'n' => 0 ); foreach ( array( 'st', 'en', 'sl', 'ko' ) as $k ) { $o[ $k ] = array( 'avg' => 0, 'n' => 0, 'best' => null, 'schwach' => null, 'tage' => array() ); }
+	$o['gf'] = array(); $o['kb'] = array();
+	foreach ( $tage as $d => $r ) {
+		if ( $d < $von || $d > $bis ) { continue; } $o['n']++;
+		foreach ( array( 'st', 'en', 'sl', 'ko' ) as $k ) {
+			$v = (float) $r[ $k ]; if ( $v <= 0 ) { continue; } $a = &$o[ $k ]; $a['n']++; $a['avg'] += $v; $a['tage'][ $d ] = $v;
+			if ( null === $a['best'] || $v > $a['best'][1] ) { $a['best'] = array( $d, $v ); } if ( null === $a['schwach'] || $v < $a['schwach'][1] ) { $a['schwach'] = array( $d, $v ); } unset( $a );
+		}
+		foreach ( array( 'gf', 'kb' ) as $k ) { foreach ( $r[ $k ] as $lk => $w ) { $o[ $k ][ $lk ] = array( $w, ( $o[ $k ][ $lk ][1] ?? 0 ) + 1 ); } }
+	}
+	foreach ( array( 'st', 'en', 'sl', 'ko' ) as $k ) { if ( $o[ $k ]['n'] ) { $o[ $k ]['avg'] = round( $o[ $k ]['avg'] / $o[ $k ]['n'], 1 ); } }
+	foreach ( array( 'gf', 'kb' ) as $k ) { uasort( $o[ $k ], function ( $a, $b ) { return $b[1] <=> $a[1]; } ); }
+	return $o;
+}
+function mxfv_aw_farbe( $v ) { $f = array( 1 => '#a35d4f', 2 => '#b8860b', 3 => '#8a8f3a', 4 => '#3f7f8c', 5 => '#1f8a63' ); return $f[ max( 1, min( 5, (int) round( $v ) ) ) ]; }
+function mxfv_aw_zahl( $v ) { return str_replace( '.', ',', (string) $v ); }
+/** Die Auswertung als HTML. $was = Schlüssel aus mxfv_aw_arten, $vg = '', 'davor' oder 'danach' */
+function mxfv_aw_html( $tage, $von, $bis, $was, $vg, $heute ) {
+	$arten = mxfv_aw_arten(); if ( ! isset( $arten[ $was ] ) ) { return ''; }
+	$len = max( 1, (int) round( ( strtotime( $bis . ' 12:00:00 UTC' ) - strtotime( $von . ' 12:00:00 UTC' ) ) / 86400 ) + 1 );
+	$a = mxfv_aw_rechne( $tage, $von, $bis ); $b = null; $vl = '';
+	if ( 'davor' === $vg ) { $bv = mxfv_tag_plus( $von, -1 ); $b = mxfv_aw_rechne( $tage, mxfv_tag_plus( $bv, -( $len - 1 ) ), $bv ); $vl = mxfv_dkurz( mxfv_tag_plus( $bv, -( $len - 1 ) ) ) . ' bis ' . mxfv_dkurz( $bv ); }
+	elseif ( 'danach' === $vg ) { $vv = mxfv_tag_plus( $bis, 1 ); $be = min( $heute, mxfv_tag_plus( $vv, $len - 1 ) ); if ( $vv <= $heute ) { $b = mxfv_aw_rechne( $tage, $vv, $be ); $vl = mxfv_dkurz( $vv ) . ' bis ' . mxfv_dkurz( $be ); } }
+	$o = '<section class="mxfv-g mxfv-aw" style="--dc:' . esc_attr( MXFV_FARBE ) . '"><h4><span>Auswertung ' . mxfv_h( mxfv_dkurz( $von ) . ' bis ' . mxfv_dlang( $bis ) ) . '</span><em>' . $a['n'] . ' Tage</em></h4><div class="mxfv-l">';
+	if ( ! $a['n'] ) { return $o . '<p class="mxfv-v" style="margin:0">In diesem Zeitraum hast du nichts im Logbuch oder in den Check-ins eingetragen.</p></div></section>'; }
+	if ( $vg && ! $b ) { $o .= '<p class="mxfv-v" style="margin:0">' . ( 'danach' === $vg ? 'Danach gibt es noch keinen Zeitraum zum Vergleichen.' : 'Davor gibt es keinen Vergleich.' ) . '</p>'; }
+	elseif ( $b ) { $o .= '<p class="mxfv-v" style="margin:0">Vergleich mit ' . ( 'danach' === $vg ? 'danach' : 'davor' ) . ': <b>' . mxfv_h( $vl ) . '</b></p>'; }
+	$zeile = function ( $k, $name ) use ( $a, $b, $len, $von ) {
+		$x = $a[ $k ]; if ( ! $x['n'] ) { return '<div class="mxfv-ak"><b>' . mxfv_h( $name ) . '</b><span>nichts eingetragen</span></div>'; }
+		$h = '<div class="mxfv-ak"><b>' . mxfv_h( $name ) . '</b><span><i style="color:' . mxfv_aw_farbe( $x['avg'] ) . '">Ø ' . mxfv_aw_zahl( $x['avg'] ) . ' von 5</i> an ' . $x['n'] . ' Tagen</span>';
+		if ( $b && $b[ $k ]['n'] ) { $dl = round( $x['avg'] - $b[ $k ]['avg'], 1 ); $h .= '<span class="mxfv-vgl">' . ( $dl > 0 ? '▲ +' : ( $dl < 0 ? '▼ ' : '= ' ) ) . mxfv_aw_zahl( $dl ) . ' gegenüber Ø ' . mxfv_aw_zahl( $b[ $k ]['avg'] ) . '</span>'; }
+		elseif ( $b ) { $h .= '<span class="mxfv-vgl">im Vergleich nichts eingetragen</span>'; }
+		$h .= '<span>Bester Tag: ' . mxfv_h( mxfv_dkurz( $x['best'][0] ) ) . ' (' . mxfv_aw_zahl( $x['best'][1] ) . ') · schwächster: ' . mxfv_h( mxfv_dkurz( $x['schwach'][0] ) ) . ' (' . mxfv_aw_zahl( $x['schwach'][1] ) . ')</span>';
+		if ( $len <= 62 ) { $t = $x['tage']; $h .= '<span class="mxfv-bar">'; for ( $i = 0; $i < $len; $i++ ) { $d = mxfv_tag_plus( $von, $i ); $h .= '<u style="background:' . ( isset( $t[ $d ] ) ? mxfv_aw_farbe( $t[ $d ] ) : 'rgba(255,255,255,.12)' ) . '" title="' . esc_attr( mxfv_dkurz( $d ) . ( isset( $t[ $d ] ) ? ' ' . mxfv_aw_zahl( $t[ $d ] ) : '' ) ) . '"></u>'; } $h .= '</span>'; }
+		return $h . '</div>';
+	};
+	$liste = function ( $k, $name ) use ( $a, $b, $vg ) {
+		$h = '<div class="mxfv-ak"><b>' . mxfv_h( $name ) . '</b>'; if ( ! $a[ $k ] ) { return $h . '<span>nichts eingetragen</span></div>'; }
+		$h .= '<span class="mxfv-ch2">'; foreach ( array_slice( $a[ $k ], 0, 10, true ) as $lk => $w ) { $h .= '<em>' . mxfv_h( $w[0] ) . ' <strong>' . (int) $w[1] . '×</strong>' . ( $b ? ' <small>' . ( 'danach' === $vg ? 'danach' : 'davor' ) . ' ' . (int) ( $b[ $k ][ $lk ][1] ?? 0 ) . '×</small>' : '' ) . '</em>'; } return $h . '</span></div>';
+	};
+	foreach ( array( 'st', 'en', 'sl', 'ko' ) as $k ) { if ( 'alles' === $was || $was === $k ) { $o .= $zeile( $k, $arten[ $k ] ); } }
+	foreach ( array( 'gf', 'kb' ) as $k ) { if ( 'alles' === $was || $was === $k ) { $o .= $liste( $k, $arten[ $k ] ); } }
+	return $o . '</div></section>';
+}
+/** Auswertung für das Ergebnis der Suche (nur wenn eine Auswertung gewählt und ein Zeitraum bekannt ist) */
+function mxfv_aw_fuer( $uid, $res, $aw, $vg, $heute ) {
+	if ( '' === $aw || ! isset( mxfv_aw_arten()[ $aw ] ) ) { return ''; }
+	if ( '' === $res['von'] ) { return '<p class="mxfv-v">Für die Auswertung brauche ich einen Zeitraum. Wähle ihn oben aus oder schreibe zum Beispiel „letzte Woche“ oder „im Oktober“ ins Suchfeld.</p>'; }
+	return mxfv_aw_html( mxfv_tage_daten( $uid ), $res['von'], min( $res['bis'] ?: $heute, $heute ), $aw, in_array( $vg, array( 'davor', 'danach' ), true ) ? $vg : '', $heute );
+}
 // ===========================================================================
 // 3b) KI-Suche „Fragen“: die KI versteht den ganzen Satz und sortiert die Treffer klüger.
 //     Sie schreibt keine eigene Antwort, angezeigt werden nur deine eigenen Einträge.
@@ -793,6 +868,7 @@ function mxfv_such_html() {
 	return '<form class="mxfv-f" onsubmit="return false"><input type="search" class="mxfv-q" placeholder="Wonach suchst du?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="120" aria-label="Suchen"><button type="button" class="mxfv-go">Suchen</button></form>'
 		. '<div class="mxfv-fl"><label><span>Bereich</span><select class="mxfv-b">' . mxfv_bereich_optionen( array(), '' ) . '</select></label><label><span>Zeitraum</span><select class="mxfv-z"><option value="">Alle Zeit</option><option value="7">Letzte 7 Tage</option><option value="30">Letzte 30 Tage</option><option value="jahr">Dieses Jahr</option><option value="eigen">Von – bis (alle Einträge)</option></select></label></div>'
 		. '<div class="mxfv-dr" hidden><label><span>Von</span><input type="date" class="mxfv-von" max="' . esc_attr( current_time( 'Y-m-d' ) ) . '"></label><label><span>Bis</span><input type="date" class="mxfv-bis" max="' . esc_attr( current_time( 'Y-m-d' ) ) . '"></label></div>'
+		. '<div class="mxfv-fl"><label><span>Auswertung</span><select class="mxfv-aw"><option value="">Keine</option>' . implode( '', array_map( function ( $k, $v ) { return '<option value="' . $k . '">' . $v . '</option>'; }, array_keys( mxfv_aw_arten() ), mxfv_aw_arten() ) ) . '</select></label><label><span>Vergleich</span><select class="mxfv-vg"><option value="">Ohne Vergleich</option><option value="davor">Mit davor</option><option value="danach">Mit danach</option></select></label></div>'
 		. '<div class="mxfv-r" aria-live="polite">' . $st . '</div>';
 }
 function mxfv_css() {
@@ -823,20 +899,21 @@ function mxfv_css() {
 	. '#mxfv-ov .mxfv-x{padding:0 11px 8px;font-size:.92rem;line-height:1.5;color:#fff;overflow-wrap:anywhere}#mxfv-ov .mxfv-o{display:inline-block;margin:0 11px 10px;font-size:.82rem;font-weight:700;color:#f3e2ab!important;text-decoration:none!important}'
 	. '#mxfv-ov mark{background:rgba(240,200,98,.38);color:#fff;border-radius:3px;padding:0 2px}'
 	. '#mxfv-ov .mxfv-mb{margin:0 10px 10px;min-height:40px;border-radius:12px;border:1px dashed var(--dc);background:transparent;color:#fff;font:700 .88rem/1 inherit;cursor:pointer;width:calc(100% - 20px)}'
+	. '#mxfv-ov .mxfv-aw .mxfv-l{gap:12px}#mxfv-ov .mxfv-ak{display:flex;flex-direction:column;gap:4px;padding:10px 11px;border:1px solid color-mix(in srgb,var(--dc) 60%,transparent);border-radius:12px;background:color-mix(in srgb,var(--dc) 14%,rgba(255,255,255,.04))}#mxfv-ov .mxfv-ak b{font-size:.95rem}#mxfv-ov .mxfv-ak span{font-size:.86rem;line-height:1.4;color:#e3defa}#mxfv-ov .mxfv-ak i{font-style:normal;font-weight:800;font-size:1rem}#mxfv-ov .mxfv-vgl{color:#f3e2ab!important;font-weight:700}#mxfv-ov .mxfv-bar{display:flex!important;gap:2px;margin-top:2px}#mxfv-ov .mxfv-bar u{flex:1;min-width:3px;height:16px;border-radius:3px;text-decoration:none}#mxfv-ov .mxfv-ch2{display:flex!important;flex-wrap:wrap;gap:6px}#mxfv-ov .mxfv-ch2 em{font-style:normal;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--dc) 70%,transparent);background:rgba(0,0,0,.2);color:#fff}#mxfv-ov .mxfv-ch2 strong{color:#f3e2ab}#mxfv-ov .mxfv-ch2 small{opacity:.8;font-size:.72rem}'
 	. '#mxfv-ov .mxfv-fh{margin:14px 0 0!important;font-size:.8rem!important;line-height:1.45;font-weight:400!important;color:#cfc8ea!important}#mxfv-ov .mxfv-fh b{color:#fff}#mxfv-ov .mxfv-fgo:disabled{opacity:.6}'
 	. 'html.mxfv-an,html.mxfv-an body{overflow:hidden!important}</style>';
 }
 function mxfv_js() {
-	return '<script>(function(){if(window.mxfvInit)return;window.mxfvInit=1;var ov=document.getElementById("mxfv-ov");if(!ov)return;var q=ov.querySelector(".mxfv-q"),sb=ov.querySelector(".mxfv-b"),sz=ov.querySelector(".mxfv-z"),vi=ov.querySelector(".mxfv-von"),bi=ov.querySelector(".mxfv-bis"),dr=ov.querySelector(".mxfv-dr"),R=ov.querySelector(".mxfv-r"),go=ov.querySelector(".mxfv-go");var start=R?R.innerHTML:"",tm=0,ac=null,gemerkt="";var aj=ov.getAttribute("data-aj"),nn=ov.getAttribute("data-n");'
+	return '<script>(function(){if(window.mxfvInit)return;window.mxfvInit=1;var ov=document.getElementById("mxfv-ov");if(!ov)return;var q=ov.querySelector(".mxfv-q"),sb=ov.querySelector(".mxfv-b"),sz=ov.querySelector(".mxfv-z"),vi=ov.querySelector(".mxfv-von"),bi=ov.querySelector(".mxfv-bis"),dr=ov.querySelector(".mxfv-dr"),aw=ov.querySelector(".mxfv-aw"),vg=ov.querySelector(".mxfv-vg"),R=ov.querySelector(".mxfv-r"),go=ov.querySelector(".mxfv-go");var start=R?R.innerHTML:"",tm=0,ac=null,gemerkt="";var aj=ov.getAttribute("data-aj"),nn=ov.getAttribute("data-n");'
 	. 'function post(a,d,cb){var f=new FormData();f.append("action",a);f.append("n",nn);for(var k in d){f.append(k,d[k])}var o={method:"POST",body:f,credentials:"same-origin"};if(window.AbortController){if(ac&&a==="mxfv_suche")ac.abort();if(a==="mxfv_suche"){ac=new AbortController();o.signal=ac.signal}}fetch(aj,o).then(function(r){return r.json()}).then(cb).catch(function(e){if(e&&e.name==="AbortError")return;if(a==="mxfv_suche"&&R)R.innerHTML="<div class=\"mxfv-n\"><b>Die Suche ist gerade nicht erreichbar.</b><span>Bitte versuche es gleich noch einmal.</span></div>"})}'
-	. 'function run(){if(!q)return;var v=q.value.trim();if(v.length<2&&!sz.value){if(ac)ac.abort();R.innerHTML=start;return}R.innerHTML="<p class=\"mxfv-v\">Ich suche …</p>";post("mxfv_suche",{q:v,b:sb.value,z:sz.value,von:vi?vi.value:"",bis:bi?bi.value:""},function(j){if(!j||!j.success){R.innerHTML="<div class=\"mxfv-n\"><b>Bitte lade die Seite neu.</b></div>";return}if(j.data.opt)sb.innerHTML=j.data.opt;R.innerHTML=j.data.leer?start:j.data.html;R.scrollTop=0})}'
+	. 'function run(){if(!q)return;var v=q.value.trim();if(v.length<2&&!sz.value&&!(aw&&aw.value)){if(ac)ac.abort();R.innerHTML=start;return}R.innerHTML="<p class=\"mxfv-v\">Ich suche …</p>";post("mxfv_suche",{q:v,b:sb.value,z:sz.value,von:vi?vi.value:"",bis:bi?bi.value:"",aw:aw?aw.value:"",vg:vg?vg.value:""},function(j){if(!j||!j.success){R.innerHTML="<div class=\"mxfv-n\"><b>Bitte lade die Seite neu.</b></div>";return}if(j.data.opt)sb.innerHTML=j.data.opt;R.innerHTML=j.data.leer?start:j.data.html;R.scrollTop=0})}'
 	. 'function later(){clearTimeout(tm);tm=setTimeout(run,380)}'
 	. 'function open(){if(ov.parentNode!==document.body)document.body.appendChild(ov);ov.hidden=false;document.documentElement.classList.add("mxfv-an");try{if(q)q.focus()}catch(e){}}'
 	. 'function close(){ov.hidden=true;document.documentElement.classList.remove("mxfv-an");try{var u=new URL(location.href);if(u.searchParams.has("finden")){u.searchParams.delete("finden");history.replaceState(null,"",u.toString())}}catch(e){}}'
 	. 'document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("a[data-mxfv]");if(t){e.preventDefault();open();return}},true);'
 	. 'ov.addEventListener("click",function(e){var x=e.target;if(x===ov||(x.closest&&x.closest(".mxfv-cl"))){close();return}var c=x.closest&&x.closest(".mxfv-ch");if(c){q.value=c.getAttribute("data-q");sb.value="";run();return}var m=x.closest&&x.closest(".mxfv-mb");if(m){var z=m.parentNode.querySelector(".mxfv-mz");if(z)z.hidden=false;m.remove();return}var g=x.closest&&x.closest(".mxfv-go:not(.mxfv-fgo)");if(g){clearTimeout(tm);run();return}var tb=x.closest&&x.closest(".mxfv-tabs button");if(tb){var k=tb.getAttribute("data-t");[].forEach.call(ov.querySelectorAll(".mxfv-tabs button"),function(b){b.classList.toggle("on",b===tb)});[].forEach.call(ov.querySelectorAll(".mxfv-p"),function(p){p.hidden=p.getAttribute("data-t")!==k})}});'
 	. 'ov.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("mxfv-i")&&d.open){var v=q.value.trim();if(v&&v!==gemerkt){gemerkt=v;post("mxfv_merk",{q:v},function(){})}}},true);'
-	. 'if(q){q.addEventListener("input",later);q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();clearTimeout(tm);run();q.blur()}})}if(sb)sb.addEventListener("change",run);if(sz)sz.addEventListener("change",function(){if(dr)dr.hidden=sz.value!=="eigen";run()});if(vi)vi.addEventListener("change",run);if(bi)bi.addEventListener("change",run);'
+	. 'if(q){q.addEventListener("input",later);q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();clearTimeout(tm);run();q.blur()}})}if(sb)sb.addEventListener("change",run);if(sz)sz.addEventListener("change",function(){if(dr)dr.hidden=sz.value!=="eigen";run()});if(aw)aw.addEventListener("change",run);if(vg)vg.addEventListener("change",run);if(vi)vi.addEventListener("change",run);if(bi)bi.addEventListener("change",run);'
 	. 'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)close()});'
 	. 'if(/[?&]finden=1/.test(location.search)){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",open);else open()}'
 	. '})();</script>';

@@ -230,6 +230,24 @@ p( isset( $c[ $k0 ] ) && array( 'abc', 'def' ) === $c[ $k0 ]['b'] && $v0 === $c[
 p( mxfv_kc_key( 'wann war der  STREIT?' ) === $k0 || mxfv_kc_key( 'wann war der streit' ) === $k0, 'Groß-/Kleinschreibung und Satzzeichen ändern den Merk-Schlüssel nicht' );
 $GLOBALS['M']['mxfv_kc'][ $k0 ]['ts'] = time() - 4 * 86400; p( ! isset( mxfv_kc_laden( 13 )[ $k0 ] ), 'nach 3 Tagen wird neu gefragt' );
 mxfv_kc_speichern( 13, 'Frage zwei ist etwas laenger', $v0, array() ); $fh = mxfv_fragen_html(); p( false !== strpos( $fh, 'Zuletzt gefragt' ), 'Reiter zeigt zuletzt gestellte Fragen' );
+// Auswertung: Stimmung, Energie, Gefühle, Vergleich
+$GLOBALS['M'] = array( 'mxtb_e' => array(
+	'2026-11-01' => array( 'st' => 2, 'en' => 2, 'f' => array( 'gf_tags_morgen' => array( 'Müde', 'Traurig' ), 'ko_besch' => array( 'Kopfschmerz' ) ) ),
+	'2026-11-02' => array( 'st' => 4, 'en' => 3, 'f' => array( 'gf_tags' => array( 'Müde' ), 'ko_gesamt' => 3 ) ),
+	'2026-11-03' => array( 'st' => 5, 'en' => 4, 'f' => array( 'gf_tags' => array( 'Froh' ) ) ),
+	'2026-11-08' => array( 'st' => 4, 'en' => 4 ), '2026-11-09' => array( 'st' => 4, 'en' => 5, 'f' => array( 'gf_tags' => array( 'Froh', 'müde' ) ) ) ) );
+$td = mxfv_tage_daten( 21 ); p( 5 === count( $td ) && 2 === count( $td['2026-11-01']['gf'] ), 'Tageswerte aus dem Logbuch (auch Gefühle je Tageszeit)' );
+$a = mxfv_aw_rechne( $td, '2026-11-01', '2026-11-03' );
+p( 3 === $a['st']['n'] && 3.7 === $a['st']['avg'] && array( '2026-11-03', 5.0 ) == $a['st']['best'] && array( '2026-11-01', 2.0 ) == $a['st']['schwach'], 'Durchschnitt, bester und schwächster Tag: ' . json_encode( $a['st'] ) );
+p( 'Müde' === array_values( $a['gf'] )[0][0] && 2 === array_values( $a['gf'] )[0][1], 'häufigstes Gefühl steht vorn' );
+$h = mxfv_aw_html( $td, '2026-11-01', '2026-11-03', 'st', '', $heute ); p( false !== strpos( $h, 'Ø 3,7 von 5' ) && false !== strpos( $h, 'Bester Tag: 3.11.' ) && false === strpos( $h, 'Energie' ), 'nur Stimmung gewählt: nur Stimmung' );
+$h = mxfv_aw_html( $td, '2026-11-02', '2026-11-03', 'alles', 'davor', $heute ); p( false !== strpos( $h, 'Vergleich mit davor' ) && false !== strpos( $h, '▲' ) && false !== strpos( $h, 'Häufigste Gefühle' ) && false !== strpos( $h, 'Energie' ), 'alles mit Vergleich davor' );
+$h = mxfv_aw_html( $td, '2026-11-01', '2026-11-02', 'en', 'danach', $heute ); p( false !== strpos( $h, 'Vergleich mit danach' ) && false !== strpos( $h, 'gegenüber' ), 'Vergleich mit danach' );
+$h = mxfv_aw_html( $td, '2026-11-08', '2026-11-09', 'st', 'danach', '2026-11-09' ); p( false !== strpos( $h, 'noch keinen Zeitraum' ), 'nach heute gibt es keinen Vergleich' );
+$h = mxfv_aw_html( $td, '2026-01-01', '2026-01-07', 'alles', '', $heute ); p( false !== strpos( $h, 'nichts im Logbuch' ), 'leerer Zeitraum wird erklärt' );
+$r = mxfv_suche( array(), 'letzte Woche', array( 'heute' => $heute ) ); p( '' !== $r['von'] && false !== strpos( mxfv_aw_fuer( 21, $r, 'st', '', $heute ), 'Auswertung' ), 'Zeitraum aus dem Suchwort „letzte Woche“ reicht für die Auswertung' );
+$r0 = mxfv_suche( array(), 'Angst', array( 'heute' => $heute ) ); p( false !== strpos( mxfv_aw_fuer( 21, $r0, 'st', '', $heute ), 'brauche ich einen Zeitraum' ) && '' === mxfv_aw_fuer( 21, $r0, '', '', $heute ), 'ohne Zeitraum Hinweis, ohne Auswahl nichts' );
+p( false !== strpos( mxfv_such_html(), 'mxfv-aw' ) && false !== strpos( mxfv_such_html(), 'Mit davor' ), 'Suche hat die Felder Auswertung und Vergleich' );
 // Karte
 $k = mxfv_karte();
 p( false !== strpos( $k, 'id="mxfv-ov"' ) && false !== strpos( $k, 'Archiv &amp; Auswertung' ) && false !== strpos( $k, 'data-n="nonce123"' ) && false !== strpos( $k, 'class="mxfv-q"' ), 'Karte mit Überschrift, Unterzeile und Suchfeld' );
