@@ -315,7 +315,7 @@ function mxfv_bereiche() {
 		'se' => array( 'Selbsterkenntnis', '🪞', '#b0527a', 'Aspekte, Trigger, Glaubenssätze, Widerstände', array( 'ansicht' => 'selbsterkenntnis' ) ),
 		'ma' => array( 'Matrix & Realität', '🌀', '#3f7f8c', 'Reality Switch, Traumzeichen', array( 'ansicht' => 'matrix' ) ),
 		'tr' => array( 'Träume', '🌙', '#2f5f9e', 'Träume, Hypnagogie, Mittagsschlaf, Astralreisen und Vorsätze für die Nacht', array( 'ansicht' => 'traum' ) ),
-		'nl' => array( 'Nachtlabor', '🌌', '#5f7f9c', 'Klartraum mit Luna, Traumzeichen, Traumdeutung', array( 'ansicht' => 'nachtlabor' ) ),
+		'nl' => array( 'Luna & Traumzeichen', '🌌', '#5f7f9c', 'Klartraum mit Luna, Traumzeichen, Traumdeutung', array( 'ansicht' => 'nachtlabor' ) ),
 		'we' => array( 'Wahrnehmungen & Erkenntnisse', '✨', '#1f8a63', 'Erkenntnisse, Wahrnehmungen, Synchronizitäten', array( 'ansicht' => 'medial' ) ),
 		'me' => array( 'Medialität', '👁️', '#a35d4f', 'Hellsehen, Hellfühlen, Telekinese, Drittes Auge', array( 'ansicht' => 'medial' ) ),
 		'al' => array( 'Alma & Gespräche', '🦋', '#8a8f3a', 'Gespräche mit Alma, Durchlauf, Wandel', array() ),
@@ -584,8 +584,8 @@ function mxfv_ergebnis_html( $res, $bf ) {
 		if ( '' !== $res['idee'] ) { $o .= '<button type="button" class="mxfv-ch" data-q="' . esc_attr( $res['idee'] ) . '">Meintest du: ' . mxfv_h( $res['idee'] ) . '?</button>'; }
 		return $o . '</div>';
 	}
-	$voll = array(); $teil = array(); $cap = 0;
-	foreach ( $tr as $t ) { if ( ++$cap > 120 ) { break; } if ( $t['voll'] ) { $voll[ $t['item']['b'] ][] = $t; } else { $teil[] = $t; } }
+	$voll = array(); $teil = array(); $cb = array();
+	foreach ( $tr as $t ) { $bb = $t['item']['b']; $cb[ $bb ] = ( $cb[ $bb ] ?? 0 ) + 1; if ( $cb[ $bb ] > 150 ) { continue; } if ( $t['voll'] ) { $voll[ $bb ][] = $t; } elseif ( count( $teil ) < 150 ) { $teil[] = $t; } } // je Bereich bis 150 Treffer (vorher 120 insgesamt: die Zahl in der Überschrift stimmte dann nicht mit der Auswahl überein)
 	foreach ( $voll as $b => $l ) {
 		$o .= '<section class="mxfv-g" style="--dc:' . esc_attr( $B[ $b ][2] ) . '"><h4><span><i>' . $B[ $b ][1] . '</i> ' . mxfv_h( $B[ $b ][0] ) . '</span><em>' . count( $l ) . '</em></h4><div class="mxfv-l">';
 		foreach ( $l as $n => $t ) { $o .= ( 5 === $n ? '<div class="mxfv-mz" hidden>' : '' ) . mxfv_treffer_html( $t, $hits, false ); }
