@@ -213,3 +213,18 @@ add_filter( 'mxco_oben', function ( $h, $uid ) {
 	if ( ! $uid || ! mxum_aktiv() ) { return $h; }
 	return $h . mxum_html( $uid );
 }, 25, 2 );
+
+// Die drei Fenster Zähler, Schnell (Blitz) und Mein Tag im selben Stil: dunkle Karte, helles blaues Leuchten wie die BaseCamp-Leiste (seit 1.569.0)
+// Nur der Rahmen und die Kopfzeile sind dunkel, der Inhalt bleibt hell, damit nichts unleserlich wird.
+add_action( 'wp_footer', function () {
+	if ( ! is_user_logged_in() || wp_doing_ajax() ) { return; }
+	echo '<style id="mxum-fenster">'
+		. '.mxzk-sh,.mxqe-sh,.mxci-ovs{background:#0e1220!important;border:1.5px solid #4cc3ff!important;box-shadow:0 0 0 1px rgba(76,195,255,.3),0 0 20px rgba(76,195,255,.55),0 0 60px rgba(76,195,255,.22)!important;color:#fff}'
+		. '.mxzk-sh{background:linear-gradient(180deg,#112a3a,#0e1220)!important}@media(max-width:699px){.mxzk-sh,.mxqe-sh,.mxci-ovs{border-bottom:0!important}}'
+		. '.mxqe-sh .mxqe-kp{background:transparent!important;color:#fff!important;border-bottom:1px solid rgba(76,195,255,.35)}.mxqe-sh .mxqe-kp b{color:#fff!important}.mxqe-sh .mxqe-kp small{color:#cfe9ff!important}'
+		. '.mxqe-sh .mxqe-x,.mxqe-sh .mxqe-zb{background:rgba(255,255,255,.16)!important;color:#fff!important}'
+		. '.mxqe-sh .mxqe-bd{margin:10px 10px 10px;border-radius:16px;background:#fff;color:#14112b}.mxqe-sh .mxqe-fu{margin:0 10px 10px;border-radius:14px;border-top:0}'
+		. '.mxci-ovs .mxci-ovk{background:transparent!important;border-bottom:1px solid rgba(76,195,255,.35)!important}.mxci-ovs .mxci-ovt small{color:#cfe9ff!important}.mxci-ovs .mxci-ovt b,.mxci-ovs .mxci-ovk b{color:#fff!important}'
+		. '.mxci-ov .mxci-ovx{background:rgba(255,255,255,.16)!important;border-color:rgba(76,195,255,.6)!important;color:#fff!important}.mxci-ovs .mxci-ovf{margin:10px;width:calc(100% - 20px);border-radius:16px;background:#f5f3fb}'
+		. '</style>';
+}, 200 );
