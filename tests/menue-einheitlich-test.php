@@ -8,7 +8,7 @@ if ( PHP_SAPI !== 'cli' ) { exit; }
 error_reporting( E_ALL & ~E_DEPRECATED ); date_default_timezone_set( 'UTC' );
 define( 'ABSPATH', '/x/' );
 $GLOBALS['H'] = array(); $GLOBALS['ADMIN'] = true; $GLOBALS['ZUGANG'] = true;
-function add_filter( $n, $cb, $p = 10, $a = 1 ) { $GLOBALS['H'][ $n ][] = $cb; }
+function add_filter( $n, $cb, $p = 10, $a = 1 ) { $GLOBALS['H'][ $n ][] = $cb; } function add_action( $n, $cb, $p = 10, $a = 1 ) { $GLOBALS['H'][ $n ][] = $cb; }
 function did_action( $n ) { return 1; } function is_user_logged_in() { return true; } function wp_doing_ajax() { return false; }
 function current_user_can( $c ) { return $GLOBALS['ADMIN']; } function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) ); } function wp_unslash( $s ) { return $s; }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8', false ); } function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8', false ); } function esc_url( $s ) { return (string) $s; }
