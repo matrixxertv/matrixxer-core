@@ -132,10 +132,11 @@ function zu(){var l=document.querySelectorAll(".mxum-ov");for(var i=0;i<l.length
 function auf(id){var o=document.getElementById("mxum-"+id);if(!o)return;zu();if(o.parentNode!==document.body)document.body.appendChild(o);o.hidden=false;document.documentElement.classList.add("mxum-lock");var x=o.querySelector(".mxum-x");if(x)try{x.focus({preventScroll:true})}catch(e){}}
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest("[data-mxum-open]");if(b){e.preventDefault();e.stopPropagation();auf(b.getAttribute("data-mxum-open"));return}if(t.closest("[data-mxum-zu]"))zu()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")zu()});
-function dunkel(){if(!document.body.classList.contains("mxum-dk"))return;var k=document.querySelector(".mxk.mxco");if(!k)return;var e=k.parentElement;while(e&&e!==document.documentElement){try{e.style.setProperty("background","transparent","important");e.style.setProperty("box-shadow","none","important")}catch(x){}e=e.parentElement}document.documentElement.style.setProperty("background-color","#07040f","important")}
+function kl(){if(!window.mxumDk)return;var c=document.body.classList;["mxum-an","mxum-dk",window.mxumB].forEach(function(n){if(!c.contains(n))c.add(n)})}
+function dunkel(){kl();if(!window.mxumDk)return;var k=document.querySelector(".mxk.mxco");if(!k)return;var e=k.parentElement;while(e&&e!==document.documentElement){try{e.style.setProperty("background","transparent","important");e.style.setProperty("box-shadow","none","important")}catch(x){}e=e.parentElement}document.documentElement.style.setProperty("background-color","#07040f","important")}
 function frei(e){try{e.style.setProperty("background","transparent","important");e.style.setProperty("box-shadow","none","important")}catch(x){}}
-function dunkel2(){dunkel();if(!document.body.classList.contains("mxum-dk"))return;var k=document.querySelector(".mxk.mxco");if(k)frei(k);frei(document.body);var w=innerWidth,h=innerHeight,P=[[4,h*.3],[4,h*.6],[4,h*.9],[w-4,h*.5],[w/2,h*.97]];for(var i=0;i<P.length;i++){var L=document.elementsFromPoint?document.elementsFromPoint(P[i][0],P[i][1]):[];for(var j=0;j<L.length;j++){var e=L[j];if(e===document.documentElement||(k&&k.contains(e))||e.closest("#wpadminbar,.mxum-ov,header,nav,footer"))continue;var c=getComputedStyle(e).backgroundColor;if(c&&c!=="rgba(0, 0, 0, 0)"&&c!=="transparent")frei(e)}}}
-dunkel2();document.addEventListener("DOMContentLoaded",dunkel2);window.addEventListener("load",dunkel2);var n=0,t=setInterval(function(){dunkel2();if(++n>24)clearInterval(t)},250);
+function dunkel2(){dunkel();if(!window.mxumDk)return;var k=document.querySelector(".mxk.mxco");if(k)frei(k);frei(document.body);var w=innerWidth,h=innerHeight,P=[[4,h*.3],[4,h*.6],[4,h*.9],[w-4,h*.5],[w/2,h*.97]];for(var i=0;i<P.length;i++){var L=document.elementsFromPoint?document.elementsFromPoint(P[i][0],P[i][1]):[];for(var j=0;j<L.length;j++){var e=L[j];if(e===document.documentElement||(k&&k.contains(e))||e.closest("#wpadminbar,.mxum-ov,header,nav,footer"))continue;var c=getComputedStyle(e).backgroundColor;if(c&&c!=="rgba(0, 0, 0, 0)"&&c!=="transparent")frei(e)}}}
+dunkel2();document.addEventListener("DOMContentLoaded",dunkel2);window.addEventListener("load",dunkel2);var n=0,t=setInterval(function(){dunkel2();if(++n>40)clearInterval(t)},250);try{new MutationObserver(function(){kl()}).observe(document.body,{attributes:true,attributeFilter:["class"]})}catch(x){}
 window.mxumAuf=auf;window.mxumZu=zu;
 })();</script>
 JS;
@@ -205,7 +206,7 @@ function mxum_html( $uid ) {
 		. mxum_karte( 'tools', '&#129520;', 'Tools', '#d98aa8', '#3a0f22', $tl )
 		. ( $mp ? mxum_karte( 'mp', '&#129517;', 'Mentor Portal', '#a78bfa', '#1f1150', $mp ) : '' )
 		. '<div class="mxsb-z">' . mxa_zk_zeilen( $uid, true ) . '</div>' . mxa_zk_karte() . mxa_labor_sheet()
-		. ( function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : '' ) . mxum_js();
+		. ( function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : '' ) . '<script>window.mxumDk=' . ( in_array( $a, mxum_hell(), true ) ? '0' : '1' ) . ';window.mxumB="' . ( 'mp' === $gr ? 'mxum-mp' : 'mxum-bc' ) . '"</script>' . mxum_js();
 	return $h;
 }
 add_filter( 'mxco_oben', function ( $h, $uid ) {
