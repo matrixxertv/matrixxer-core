@@ -689,7 +689,7 @@ function mxfv_aw_rechne( $tage, $von, $bis ) {
 	foreach ( array( 'gf', 'kb' ) as $k ) { uasort( $o[ $k ], function ( $a, $b ) { return $b[1] <=> $a[1]; } ); }
 	return $o;
 }
-function mxfv_aw_farbe( $v ) { $f = array( 1 => '#a35d4f', 2 => '#b8860b', 3 => '#8a8f3a', 4 => '#3f7f8c', 5 => '#1f8a63' ); return $f[ max( 1, min( 5, (int) round( $v ) ) ) ]; }
+function mxfv_aw_farbe( $v ) { $f = array( 1 => '#a35d4f', 2 => '#c4803f', 3 => '#c2b04a', 4 => '#7fa05a', 5 => '#2f8f63' ); return $f[ max( 1, min( 5, (int) round( $v ) ) ) ]; }
 function mxfv_aw_zahl( $v ) { return str_replace( '.', ',', (string) $v ); }
 /** Die Auswertung als HTML. $was = Schlüssel aus mxfv_aw_arten, $vg = '', 'davor' oder 'danach' */
 function mxfv_aw_html( $tage, $von, $bis, $was, $vg, $heute ) {
@@ -708,7 +708,7 @@ function mxfv_aw_html( $tage, $von, $bis, $was, $vg, $heute ) {
 		if ( $b && $b[ $k ]['n'] ) { $dl = round( $x['avg'] - $b[ $k ]['avg'], 1 ); $h .= '<span class="mxfv-vgl">' . ( $dl > 0 ? '▲ +' : ( $dl < 0 ? '▼ ' : '= ' ) ) . mxfv_aw_zahl( $dl ) . ' gegenüber Ø ' . mxfv_aw_zahl( $b[ $k ]['avg'] ) . '</span>'; }
 		elseif ( $b ) { $h .= '<span class="mxfv-vgl">im Vergleich nichts eingetragen</span>'; }
 		$h .= '<span>Bester Tag: ' . mxfv_h( mxfv_dkurz( $x['best'][0] ) ) . ' (' . mxfv_aw_zahl( $x['best'][1] ) . ') · schwächster: ' . mxfv_h( mxfv_dkurz( $x['schwach'][0] ) ) . ' (' . mxfv_aw_zahl( $x['schwach'][1] ) . ')</span>';
-		if ( $len <= 62 ) { $t = $x['tage']; $h .= '<span class="mxfv-bar">'; for ( $i = 0; $i < $len; $i++ ) { $d = mxfv_tag_plus( $von, $i ); $h .= '<u style="background:' . ( isset( $t[ $d ] ) ? mxfv_aw_farbe( $t[ $d ] ) : 'rgba(255,255,255,.12)' ) . '" title="' . esc_attr( mxfv_dkurz( $d ) . ( isset( $t[ $d ] ) ? ' ' . mxfv_aw_zahl( $t[ $d ] ) : '' ) ) . '"></u>'; } $h .= '</span>'; }
+		if ( $len <= 62 ) { $t = $x['tage']; $h .= '<span class="mxfv-bar">'; for ( $i = 0; $i < $len; $i++ ) { $d = mxfv_tag_plus( $von, $i ); $h .= '<u style="background:' . ( isset( $t[ $d ] ) ? mxfv_aw_farbe( $t[ $d ] ) : 'rgba(255,255,255,.12)' ) . '" title="' . esc_attr( mxfv_dkurz( $d ) . ( isset( $t[ $d ] ) ? ' ' . mxfv_aw_zahl( $t[ $d ] ) : '' ) ) . '"></u>'; } $h .= '</span><span class="mxfv-bd"><span>' . mxfv_h( mxfv_dkurz( $von ) ) . '</span><span>' . mxfv_h( mxfv_dkurz( mxfv_tag_plus( $von, $len - 1 ) ) ) . '</span></span>'; }
 		return $h . '</div>';
 	};
 	$liste = function ( $k, $name ) use ( $a, $b, $vg ) {
@@ -717,6 +717,10 @@ function mxfv_aw_html( $tage, $von, $bis, $was, $vg, $heute ) {
 	};
 	foreach ( array( 'st', 'en', 'sl', 'ko' ) as $k ) { if ( 'alles' === $was || $was === $k ) { $o .= $zeile( $k, $arten[ $k ] ); } }
 	foreach ( array( 'gf', 'kb' ) as $k ) { if ( 'alles' === $was || $was === $k ) { $o .= $liste( $k, $arten[ $k ] ); } }
+	if ( ! in_array( $was, array( 'gf', 'kb' ), true ) ) {
+		$leg = ''; for ( $i = 1; $i <= 5; $i++ ) { $leg .= '<span class="mxfv-lg"><u style="background:' . mxfv_aw_farbe( $i ) . '"></u>' . $i . '</span>'; }
+		$o .= '<div class="mxfv-leg"><b>So liest du die Farben</b><span class="mxfv-lgr">' . $leg . '</span><span>1 = niedrig, 5 = hoch. Jedes Feld in der Leiste ist ein Tag, von links nach rechts. <span class="mxfv-lg"><u style="background:rgba(255,255,255,.18)"></u>grau</span> = an dem Tag nichts eingetragen.</span></div>';
+	}
 	return $o . '</div></section>';
 }
 /** Auswertung für das Ergebnis der Suche (nur wenn eine Auswertung gewählt und ein Zeitraum bekannt ist) */
@@ -899,7 +903,7 @@ function mxfv_css() {
 	. '#mxfv-ov .mxfv-x{padding:0 11px 8px;font-size:.92rem;line-height:1.5;color:#fff;overflow-wrap:anywhere}#mxfv-ov .mxfv-o{display:inline-block;margin:0 11px 10px;font-size:.82rem;font-weight:700;color:#f3e2ab!important;text-decoration:none!important}'
 	. '#mxfv-ov mark{background:rgba(240,200,98,.38);color:#fff;border-radius:3px;padding:0 2px}'
 	. '#mxfv-ov .mxfv-mb{margin:0 10px 10px;min-height:40px;border-radius:12px;border:1px dashed var(--dc);background:transparent;color:#fff;font:700 .88rem/1 inherit;cursor:pointer;width:calc(100% - 20px)}'
-	. '#mxfv-ov .mxfv-aw .mxfv-l{gap:12px}#mxfv-ov .mxfv-ak{display:flex;flex-direction:column;gap:4px;padding:10px 11px;border:1px solid color-mix(in srgb,var(--dc) 60%,transparent);border-radius:12px;background:color-mix(in srgb,var(--dc) 14%,rgba(255,255,255,.04))}#mxfv-ov .mxfv-ak b{font-size:.95rem}#mxfv-ov .mxfv-ak span{font-size:.86rem;line-height:1.4;color:#e3defa}#mxfv-ov .mxfv-ak i{font-style:normal;font-weight:800;font-size:1rem}#mxfv-ov .mxfv-vgl{color:#f3e2ab!important;font-weight:700}#mxfv-ov .mxfv-bar{display:flex!important;gap:2px;margin-top:2px}#mxfv-ov .mxfv-bar u{flex:1;min-width:3px;height:16px;border-radius:3px;text-decoration:none}#mxfv-ov .mxfv-ch2{display:flex!important;flex-wrap:wrap;gap:6px}#mxfv-ov .mxfv-ch2 em{font-style:normal;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--dc) 70%,transparent);background:rgba(0,0,0,.2);color:#fff}#mxfv-ov .mxfv-ch2 strong{color:#f3e2ab}#mxfv-ov .mxfv-ch2 small{opacity:.8;font-size:.72rem}'
+	. '#mxfv-ov .mxfv-aw .mxfv-l{gap:12px}#mxfv-ov .mxfv-ak{display:flex;flex-direction:column;gap:4px;padding:10px 11px;border:1px solid color-mix(in srgb,var(--dc) 60%,transparent);border-radius:12px;background:color-mix(in srgb,var(--dc) 14%,rgba(255,255,255,.04))}#mxfv-ov .mxfv-ak b{font-size:.95rem}#mxfv-ov .mxfv-ak span{font-size:.86rem;line-height:1.4;color:#e3defa}#mxfv-ov .mxfv-ak i{font-style:normal;font-weight:800;font-size:1rem}#mxfv-ov .mxfv-vgl{color:#f3e2ab!important;font-weight:700}#mxfv-ov .mxfv-bar{display:flex!important;gap:2px;margin-top:2px}#mxfv-ov .mxfv-bar u{flex:1;min-width:3px;height:16px;border-radius:3px;text-decoration:none}#mxfv-ov .mxfv-bd{display:flex!important;justify-content:space-between;font-size:.72rem!important;color:#cfc8ea!important}#mxfv-ov .mxfv-leg{display:flex;flex-direction:column;gap:6px;padding:10px 11px;border:1px dashed color-mix(in srgb,var(--dc) 70%,transparent);border-radius:12px;font-size:.82rem;line-height:1.45;color:#e3defa}#mxfv-ov .mxfv-leg b{color:#fff}#mxfv-ov .mxfv-lgr{display:flex;gap:10px;flex-wrap:wrap}#mxfv-ov .mxfv-lg{display:inline-flex;align-items:center;gap:5px;color:#fff}#mxfv-ov .mxfv-lg u{display:inline-block;width:16px;height:16px;border-radius:4px;text-decoration:none}#mxfv-ov .mxfv-ch2{display:flex!important;flex-wrap:wrap;gap:6px}#mxfv-ov .mxfv-ch2 em{font-style:normal;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--dc) 70%,transparent);background:rgba(0,0,0,.2);color:#fff}#mxfv-ov .mxfv-ch2 strong{color:#f3e2ab}#mxfv-ov .mxfv-ch2 small{opacity:.8;font-size:.72rem}'
 	. '#mxfv-ov .mxfv-fh{margin:14px 0 0!important;font-size:.8rem!important;line-height:1.45;font-weight:400!important;color:#cfc8ea!important}#mxfv-ov .mxfv-fh b{color:#fff}#mxfv-ov .mxfv-fgo:disabled{opacity:.6}'
 	. 'html.mxfv-an,html.mxfv-an body{overflow:hidden!important}</style>';
 }
