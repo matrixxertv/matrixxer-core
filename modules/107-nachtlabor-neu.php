@@ -594,6 +594,8 @@ function mxnn_liste( $uid ) {
 	if ( function_exists( 'mxtj_where' ) && function_exists( 'mxtj_params' ) ) { list( $w, $a ) = mxtj_where( $uid, mxtj_params( array( 'q' => wp_slash( $q ), 'kat' => $kat, 'art' => $art ) ), true ); }
 	else { $w = 'user_id=%d'; $a = array( (int) $uid ); if ( '' !== $q ) { $w .= ' AND text LIKE %s'; $a[] = '%' . $wpdb->esc_like( $q ) . '%'; } }
 	if ( $ast ) { $w .= " AND art IN ('astral','astral_v')"; }
+	$mitn = ! empty( $_POST['nichts'] ); // „Nichts erinnert“ ist ein eigener Eintrag pro Nacht (zählt für die Erinnerungsquote), steht aber nur auf Wunsch in der Liste
+	$nn = 0; if ( ! $mitn ) { $nn = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE $w AND art='nichts'", $a ) ); $w .= " AND art<>'nichts'"; }
 	if ( null !== $ids ) { $w .= $ids ? ' AND id IN (' . implode( ',', array_map( 'intval', $ids ) ) . ')' : ' AND 1=0'; }
 	$j = (int) ( $_POST['j'] ?? 0 ); $mo = (int) ( $_POST['m'] ?? 0 ); $wo = sanitize_text_field( wp_unslash( $_POST['wo'] ?? '' ) );
 	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $wo ) ) { $w .= ' AND tag>=%s AND tag<=%s'; $a[] = $wo; $a[] = gmdate( 'Y-m-d', strtotime( $wo . ' +6 days' ) ); }
@@ -604,7 +606,7 @@ function mxnn_liste( $uid ) {
 	$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE $w", $a ) );
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id,tag,uhr,wann,art,klarheit,text,eindruck FROM $t WHERE $w ORDER BY tag DESC, id DESC LIMIT %d OFFSET %d", array_merge( $a, array( $per, $off ) ) ) );
 	$jahre = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT YEAR(tag) FROM $t WHERE user_id=%d ORDER BY 1 DESC", $uid ) ) );
-	return array( 'rows' => array_map( 'mxnn_zeile', $rows ), 'total' => $total, 'more' => $off + count( $rows ) < $total, 'jahre' => $jahre );
+	return array( 'rows' => array_map( 'mxnn_zeile', $rows ), 'total' => $total, 'more' => $off + count( $rows ) < $total, 'jahre' => $jahre, 'nn' => null === $ids ? $nn : 0 );
 }
 add_action( 'wp_ajax_mxnn', function () {
 	check_ajax_referer( 'mxnn', 'n' ); $uid = get_current_user_id();
@@ -1290,6 +1292,7 @@ function mxnn_js() {
  // Reiter „Meine Träume“
  var zListe=function(){if(!LB)return;LB.innerHTML="";if(!L.da){LB.appendChild(el("p","mxnn-lade","Lädt …"));return}
   var kt=el("div","mxnn-kt");kt.appendChild(el("span","",L.ids?"Gefundene Träume":(L.q||L.art||L.j||L.m||L.wo||L.kat!=="alle"?"Gefunden":"Alle Träume")));kt.appendChild(el("small","",L.total===1?"1 Eintrag":L.total+" Einträge"));LB.appendChild(kt);
+  if(L.nn>0||L.nichts){var nx=btn("mxnn-chip"+(L.nichts?" on":""),L.nichts?"✓ „Nichts erinnert“ wird mitgezeigt":"💤 „Nichts erinnert“ auch zeigen"+(L.nn?" ("+L.nn+")":""));nx.style.cssText="width:100%;margin:0 0 10px";nx.onclick=function(){L.nichts=L.nichts?0:1;lade(0,0)};LB.appendChild(nx)}
   if(L.ids){var fx=btn("mxnn-chip","✕ Alle Träume wieder anzeigen");fx.style.cssText="width:100%;margin:0 0 10px";fx.onclick=function(){L.ids=null;SELM=false;SEL={};lade(0,0)};LB.appendChild(fx)}
   if(DEU&&L.rows.length){var ab=el("div","mxnn-ab"),ai=el("span","mxnn-abi",""),ak2=btn("mxnn-chip","☑ Träume auswählen"),aa=btn("mxnn-chip","Alle sichtbaren"),ag=btn("mxnn-pr","🔮 Analysieren"),ax=btn("mxnn-chip","Abbrechen");
    selBar=function(){var n=SELN();ak2.hidden=SELM;aa.hidden=ag.hidden=ax.hidden=!SELM;ai.textContent=SELM?(n?n+(n===1?" Traum ausgewählt":" Träume ausgewählt"):"Tippe die Träume an, die analysiert werden sollen"):"";ag.disabled=!n};
@@ -1300,8 +1303,8 @@ function mxnn_js() {
   if(!L.rows.length){LB.appendChild(el("p","mxnn-info",L.q||L.art||L.j||L.m||L.wo||L.kat!=="alle"?"Dazu gibt es noch keinen Eintrag.":"Hier erscheinen deine Träume, sobald du den ersten eingetragen hast."));return}
   var li=el("div","mxnn-liste");li.style.marginTop="0";L.rows.forEach(function(x){li.appendChild(zeile(x,0))});LB.appendChild(li);
   if(L.more){var mb=btn("mxnn-gh","Mehr laden");mb.style.cssText="margin-top:10px;width:100%";mb.onclick=function(){mb.disabled=true;lade(1,0)};LB.appendChild(mb)}};
- var lade=function(mehr,voll){if(L.laedt)return;L.laedt=true;var mit=ATL||C.v2?0:1;post({o:"liste",ids:L.ids?L.ids.join(","):"",q:L.q,kat:L.kat,art:L.art,j:L.j,m:L.m,wo:L.wo,off:mehr?L.rows.length:0,atl:mit},function(er,d){L.laedt=false;if(er){toast(er,1);return}
-   L.rows=mehr?L.rows.concat(d.rows||[]):(d.rows||[]);if(d.jahre)L.jahre=d.jahre;L.total=d.total||0;L.more=!!d.more;L.da=true;if(tab!=="traeume")return;if(voll||mit)zeichne();else zListe()})};
+ var lade=function(mehr,voll){if(L.laedt)return;L.laedt=true;var mit=ATL||C.v2?0:1;post({o:"liste",ids:L.ids?L.ids.join(","):"",nichts:L.nichts?1:0,q:L.q,kat:L.kat,art:L.art,j:L.j,m:L.m,wo:L.wo,off:mehr?L.rows.length:0,atl:mit},function(er,d){L.laedt=false;if(er){toast(er,1);return}
+   L.rows=mehr?L.rows.concat(d.rows||[]):(d.rows||[]);if(d.jahre)L.jahre=d.jahre;L.total=d.total||0;L.nn=d.nn||0;L.more=!!d.more;L.da=true;if(tab!=="traeume")return;if(voll||mit)zeichne();else zListe()})};
  var traeume=function(){var su=el("div","mxnn-such"),si=el("input","mxnn-in"),nb=btn("mxnn-pr","+ Traum");si.type="search";si.maxLength=80;si.placeholder="In deinen Träumen suchen";si.value=L.q;si.setAttribute("aria-label","In deinen Träumen suchen");
   si.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){L.q=si.value.trim();L.ids=null;lade(0,0)},380)});nb.onclick=function(){traumForm(null)};su.appendChild(si);su.appendChild(nb);P.appendChild(su);
   var wz=el("div","mxnn-fl");(C.mehr||[]).forEach(function(a){if(a[0].indexOf("Deutung")>-1)return;var l=el("a","mxnn-gh",a[0].indexOf("Traumjournal")>-1?"✍️ Traumjournal – alle Angaben":a[0]);l.href=a[1];wz.appendChild(l)});P.appendChild(wz);
