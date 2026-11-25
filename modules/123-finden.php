@@ -315,7 +315,8 @@ function mxfv_bereiche() {
 		'se' => array( 'Selbsterkenntnis', '🪞', '#b0527a', 'Aspekte, Trigger, Glaubenssätze, Widerstände', array( 'ansicht' => 'selbsterkenntnis' ) ),
 		'ma' => array( 'Matrix & Realität', '🌀', '#3f7f8c', 'Reality Switch, Traumzeichen', array( 'ansicht' => 'matrix' ) ),
 		'tr' => array( 'Träume', '🌙', '#2f5f9e', 'Träume, Hypnagogie, Mittagsschlaf, Astralreisen und Vorsätze für die Nacht', array( 'ansicht' => 'traum' ) ),
-		'nl' => array( 'Luna & Traumzeichen', '🌌', '#5f7f9c', 'Klartraum mit Luna, Traumzeichen, Traumdeutung', array( 'ansicht' => 'nachtlabor' ) ),
+		'nl' => array( 'Nachtlabor', '🌌', '#5f7f9c', 'Traumzeichen und Traumdeutung', array( 'ansicht' => 'nachtlabor' ) ),
+		'lu' => array( 'Luna (Mentor Portal)', '🌠', '#4f8a8b', 'Gespräche mit Luna, Notizen und Klartraum-Training', array( 'ansicht' => 'klartraum' ) ),
 		'we' => array( 'Wahrnehmungen & Erkenntnisse', '✨', '#1f8a63', 'Erkenntnisse, Wahrnehmungen, Synchronizitäten', array( 'ansicht' => 'medial' ) ),
 		'me' => array( 'Medialität', '👁️', '#a35d4f', 'Hellsehen, Hellfühlen, Telekinese, Drittes Auge', array( 'ansicht' => 'medial' ) ),
 		'al' => array( 'Alma & Gespräche', '🦋', '#8a8f3a', 'Gespräche mit Alma, Durchlauf, Wandel', array() ),
@@ -472,17 +473,17 @@ function mxfv_gespraech_add( $add, $b, $typ, $tage, $ts, $u ) {
 /** Klartraum mit Luna: Gespräche, Archiv, Notizen und Check-ins */
 function mxfv_q_luna( $uid, $add ) {
 	$u = function_exists( 'mxkt_url' ) ? mxkt_url() : '';
-	foreach ( mxfv_liste_meta( $uid, 'mxkl_chat' ) as $msgs ) { mxfv_gespraech_add( $add, 'nl', 'Gespräch mit Luna', mxfv_msgs_bloecke( $msgs, 'Du', 'Luna' ), 0, $u ); }
-	foreach ( mxfv_liste_meta( $uid, 'mxkl_archiv' ) as $a ) { if ( is_array( $a ) ) { mxfv_gespraech_add( $add, 'nl', 'Gespräch mit Luna', mxfv_msgs_bloecke( $a['msgs'] ?? array(), 'Du', 'Luna' ), (int) ( $a['ts'] ?? 0 ), $u ); } }
+	foreach ( mxfv_liste_meta( $uid, 'mxkl_chat' ) as $msgs ) { mxfv_gespraech_add( $add, 'lu', 'Gespräch mit Luna', mxfv_msgs_bloecke( $msgs, 'Du', 'Luna' ), 0, $u ); }
+	foreach ( mxfv_liste_meta( $uid, 'mxkl_archiv' ) as $a ) { if ( is_array( $a ) ) { mxfv_gespraech_add( $add, 'lu', 'Gespräch mit Luna', mxfv_msgs_bloecke( $a['msgs'] ?? array(), 'Du', 'Luna' ), (int) ( $a['ts'] ?? 0 ), $u ); } }
 	$typen = array( 'satz' => 'Tragender Satz', 'frage' => 'Frage an Luna', 'idee' => 'Idee', 'erkenntnis' => 'Erkenntnis' );
 	foreach ( mxfv_liste_meta( $uid, 'mxkl_notizen' ) as $x ) {
 		if ( ! is_array( $x ) || '' === trim( (string) ( $x['t'] ?? '' ) ) ) { continue; }
 		$d = is_string( $x['ts'] ?? null ) && preg_match( '/^\d{4}-\d{2}-\d{2}/', $x['ts'] ) ? substr( $x['ts'], 0, 10 ) : '';
-		$add( 'nl', $typen[ $x['typ'] ?? '' ] ?? 'Notiz zu Klartraum', is_numeric( $x['ts'] ?? null ) ? (int) $x['ts'] : 0, $d, (string) $x['t'], $u );
+		$add( 'lu', $typen[ $x['typ'] ?? '' ] ?? 'Notiz zu Klartraum', is_numeric( $x['ts'] ?? null ) ? (int) $x['ts'] : 0, $d, (string) $x['t'], $u );
 	}
 	foreach ( mxfv_liste_meta( $uid, 'mxkl_log' ) as $d => $zeile ) {
 		if ( ! is_array( $zeile ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $d ) ) { continue; }
-		foreach ( $zeile as $k => $x ) { if ( is_array( $x ) && '' !== trim( (string) ( $x['n'] ?? '' ) ) && '_' !== substr( (string) $k, 0, 1 ) ) { $add( 'nl', 'Klartraum-Training', 0, (string) $d, (string) $x['n'], $u ); } }
+		foreach ( $zeile as $k => $x ) { if ( is_array( $x ) && '' !== trim( (string) ( $x['n'] ?? '' ) ) && '_' !== substr( (string) $k, 0, 1 ) ) { $add( 'lu', 'Klartraum-Training', 0, (string) $d, (string) $x['n'], $u ); } }
 	}
 }
 /** Alma-Archiv: alle abgeschlossenen Runden, ältere Gespräche, eigene Themen und gespeicherte Traumdeutungen */
