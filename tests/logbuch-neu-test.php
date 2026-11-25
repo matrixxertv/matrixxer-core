@@ -107,7 +107,8 @@ if ( ! function_exists( 'mxen_wsatz' ) ) {
 	pruefe( ! in_array( 'Ich vertraue.', $sz['gs'], true ) && 1 === count( array_keys( array_map( 'mb_strtolower', $sz['gs'] ), 'ich bin genug.' ) ), 'Sätze zum Übernehmen: ohne Doppelte und (seit 1.525.0) ohne Sätze aus Meine Entwicklung: ' . json_encode( $sz['gs'], JSON_UNESCAPED_UNICODE ) );
 	pruefe( 0 === $sz['zl'] && array() === $sz['zw'], 'ohne die Funktion fürs Tagesziel gibt es keine Auswahl „Wie oft am Tag“' );
 	$q108s = (string) file_get_contents( dirname( __DIR__ ) . '/modules/108-logbuch-neu.php' ); $q92s = (string) file_get_contents( dirname( __DIR__ ) . '/modules/92-entwicklung.php' );
-	pruefe( false !== strpos( $q108s, 'Wie oft am Tag möchtest du ihn sagen?' ) && false !== strpos( $q108s, 'post({o:"satzziel",zl:v}' ) && false !== strpos( $q108s, "'satzziel' === \$o" ) && false !== strpos( $q92s, 'array( 3, 5, 10, 15, 20, 30, 50 )' ), 'Fenster „Mein tragender Satz“: wie oft am Tag wählbar (3 bis 50), speichert sofort' );
+	pruefe( false !== strpos( $q108s, "o:\"satzplus\"" ) && false !== strpos( $q108s, "'satzplus' === \$o" ) && false !== strpos( $q108s, 'Heute gesagt: ' ), 'Fenster „Mein tragender Satz“: Zähler „Heute gesagt: x von y“ mit + 1, zählt mit dem Zähler der Zähler-Karte' );
+pruefe( false !== strpos( $q108s, 'Wie oft am Tag möchtest du ihn sagen?' ) && false !== strpos( $q108s, 'post({o:"satzziel",zl:v}' ) && false !== strpos( $q108s, "'satzziel' === \$o" ) && false !== strpos( $q92s, 'array( 3, 5, 10, 15, 20, 30, 50 )' ), 'Fenster „Mein tragender Satz“: wie oft am Tag wählbar (3 bis 50), speichert sofort' );
 	if ( $eig ) { pruefe( array( 'Ich schaffe das', 'Ich bin genug.' ) === $sz['gs'] && ! in_array( 'Ich bin nichts wert', $sz['gs'], true ), 'aus den Glaubenssätzen kommen nur neue und stärkende Sätze' ); }
 }
 
