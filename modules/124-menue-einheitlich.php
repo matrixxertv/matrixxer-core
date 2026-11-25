@@ -255,20 +255,24 @@ function undo(e){var o=e.__mxo;if(!o)return;for(var p in o){if(o[p][0])e.style.s
 function pc(e){var p=e.parentElement;while(p){var v=CX.get(p);if(v)return v;p=p.parentElement}return"dark"}
 function proc(e){if(SK.indexOf(" "+e.tagName.toUpperCase()+" ")>-1)return;undo(e);
 var cs=getComputedStyle(e),bg=P(cs.backgroundColor),par=pc(e),me=par;
-if(cs.backgroundImage!=="none")me="solid";
+var bgi=cs.backgroundImage,gl=null;
+if(bgi!=="none"&&bgi.indexOf("url(")<0){var ms=bgi.match(/rgba?\([^)]*\)/g)||[],ok=ms.length>0;for(var q=0;q<ms.length&&ok;q++){var pq=P(ms[q]);if(!pq||pq[3]<.5||L(pq)<=.8)ok=false}if(ok){gl=P(ms[0]);bg=gl}}
+if(bgi!=="none"&&!gl)me="solid";
 else if(bg&&bg[3]>.3){var l=L(bg);
  if(l>.78){var ne=S(bg)<16,base=ne?[255,255,255]:bg,bd=P(cs.borderTopColor),bw=parseFloat(cs.borderTopWidth)>0&&cs.borderTopStyle!=="none"&&bd&&bd[3]>.1;
   var gc=bw&&S(bd)>=40?(L(bd)<.55?X(bd,.5):bd):GL;
-  set(e,"background-color",R(base,ne?.07:.17));
-  if(bw)set(e,"border-color",R(gc,.7));
+  if(gl)set(e,"background-image","none");
+  set(e,"background-color",R(base,ne?.09:.17));
+  var th=e.offsetHeight<30;
+  if(bw)set(e,"border-color",R(gc,.9));
   var big=e.offsetWidth>150&&e.offsetHeight>60&&par!=="darkb";
-  set(e,"box-shadow","0 0 0 1px "+R(gc,.25)+",0 0 14px "+R(gc,.28));
+  set(e,"box-shadow",th?"none":"0 0 0 1px "+R(gc,.45)+",0 0 7px "+R(gc,.22));
   if(big){set(e,"-webkit-backdrop-filter","blur(14px) saturate(1.25)");set(e,"backdrop-filter","blur(14px) saturate(1.25)");me="darkb"}else me="dark";
   e.classList.add("mxg")}
  else if(l<.4)me=(cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none")?"darkb":"dark";
  else me="solid"}
 CX.set(e,me);
-if(me.indexOf("dark")===0||(me==="darkb")){var c=P(cs.color);if(c&&c[3]>.2&&L(c)<.5)set(e,"color",R(X(c,.82),c[3]))}
+if(me.indexOf("dark")===0||(me==="darkb")){var c=P(cs.color);if(c&&c[3]>.2&&L(c)<.5)set(e,"color",R(X(c,.93),c[3]))}
 }
 function walk(n){proc(n);var a=n.querySelectorAll("*");for(var i=0;i<a.length;i++)proc(a[i])}
 var Q=new Set(),T=0,mo;
