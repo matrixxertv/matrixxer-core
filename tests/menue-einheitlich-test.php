@@ -41,7 +41,7 @@ function fall( $ans, $admin = 1, $zugang = 1 ) { return (string) shell_exec( esc
 $h = fall( 'woche' );
 preg_match( '/<nav class="mxum".*?<\/nav>/s', $h, $m ); $nav = $m[0] ?? '';
 pruef( 8 === substr_count( $nav, 'class="mxum-i' ), 'acht Symbole in der Zeile' );
-$reihe = array( 'Zähler', 'Schnell', 'Mein Tag', 'BaseCamp', 'Labor', 'Talk', 'Tools', 'Mentor<br>Portal' ); $pos = -1; $ok = true;
+$reihe = array( 'Zähler', 'Schnell', 'Mein Tag', 'BaseCamp', 'Labor', 'Talk', 'Tools', '<s>Mentor </s>Portal' ); $pos = -1; $ok = true;
 foreach ( $reihe as $n ) { $p = strpos( $nav, '<span>' . $n . '</span>' ); if ( false === $p || $p < $pos ) { $ok = false; } $pos = (int) $p; }
 pruef( $ok, 'Reihenfolge: Zähler, Schnell, Mein Tag, BaseCamp, Labor, Talk, Tools, Mentor Portal' );
 pruef( false !== strpos( $nav, 'data-mxzk="1"' ) && false !== strpos( $nav, 'data-mxqe="1"' ) && false !== strpos( $nav, 'data-labor="1"' ), 'Zähler, Blitz und Labor öffnen ihre bestehenden Karten' );

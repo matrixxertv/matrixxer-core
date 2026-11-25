@@ -65,16 +65,16 @@ function mxum_karte( $id, $icon, $titel, $farbe, $dunkel, $kacheln, $zurueck = '
 function mxum_css() {
 	return <<<'CSS'
 <style>
-.mxum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px;padding:6px;border-radius:20px;background:linear-gradient(160deg,#241a58,#120a3a);border:1.5px solid rgba(167,139,250,.55);box-shadow:0 6px 20px rgba(30,16,90,.3)}
-.mxum .mxum-i,.mxum .mxum-i:hover,.mxum .mxum-i:focus{all:unset;box-sizing:border-box!important;position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:66px;padding:6px 2px!important;border-radius:14px!important;border:1.5px solid var(--c)!important;background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03))!important;color:#fff!important;font:800 11.5px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif!important;text-align:center;text-decoration:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
+.mxum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 10px;padding:5px;border-radius:20px;background:linear-gradient(160deg,#241a58,#120a3a);border:1.5px solid rgba(167,139,250,.55);box-shadow:0 6px 20px rgba(30,16,90,.3)}
+.mxum .mxum-i,.mxum .mxum-i:hover,.mxum .mxum-i:focus{all:unset;box-sizing:border-box!important;position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:52px;padding:4px 2px!important;border-radius:14px!important;border:1.5px solid var(--c)!important;background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03))!important;color:#fff!important;font:800 11px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif!important;text-align:center;text-decoration:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
 .mxum .mxum-i:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
-.mxum .mxum-i i{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);border:1.5px solid var(--c);font-style:normal;font-size:19px;line-height:1}
-.mxum .mxum-i i svg{display:block;width:20px;height:20px}
+.mxum .mxum-i i{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.1);border:1.5px solid var(--c);font-style:normal;font-size:16px;line-height:1}.mxum s{text-decoration:none}@media(max-width:700px){.mxum s{display:none}}
+.mxum .mxum-i i svg{display:block;width:17px;height:17px}
 .mxum .mxum-i span{display:block;max-width:100%;overflow-wrap:anywhere}
 .mxum .mxum-i.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)!important}
 .mxum .mxum-i em{position:absolute;top:-5px;right:-7px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:10px;display:grid;place-items:center;background:#17103f;color:#fff;border:1.5px solid #fff;font-style:normal;font-size:11px;font-weight:800;line-height:1}
 .mxum .mxum-i em[hidden]{display:none}.mxum .mxum-i em.ok{background:#2e9e5b}
-.mxum .mxum-z i,.mxum .mxum-b i{background:var(--c);color:#1b1533;font-weight:800}.mxum .mxum-z i{font-size:25px;line-height:31px}.mxum .mxum-b i svg path{fill:#241800}
+.mxum .mxum-z i,.mxum .mxum-b i{background:var(--c);color:#1b1533;font-weight:800}.mxum .mxum-z i{font-size:22px;line-height:25px}.mxum .mxum-b i svg path{fill:#241800}
 .mxsb-z{display:none!important}
 .mxum a.mxum-i .mxbd{position:absolute;top:2px;right:5px;margin:0}.mxum-sh .mxum-t .mxbd{position:absolute;top:7px;right:12px;margin:0}
 @media(min-width:701px){.mxum{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:8px}.mxum .mxum-i,.mxum .mxum-i:hover,.mxum .mxum-i:focus{min-height:78px;font-size:13.5px!important}.mxum .mxum-i i{width:42px;height:42px;font-size:23px}.mxum .mxum-i i svg{width:24px;height:24px}.mxum .mxum-z i{font-size:30px;line-height:38px}}
@@ -141,7 +141,7 @@ function mxum_html( $uid ) {
 	$z .= '<button type="button" class="mxum-i' . $ring( 'lab' ) . '" style="--c:#8cc96a" data-labor="1" aria-haspopup="dialog"><i aria-hidden="true">&#128300;</i><span>Labor</span></button>';
 	$z .= '<a class="mxum-i' . $ring( 'talk' ) . '" style="--c:#6aa7ff" href="' . esc_url( mxco_url( array( 'ansicht' => 'lesen' ) ) ) . '"><i aria-hidden="true">&#128172;</i><span>Talk</span></a>';
 	$z .= '<button type="button" class="mxum-i' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
-	$z .= '<button type="button" class="mxum-i' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog"><i aria-hidden="true">&#129517;</i><span>Mentor<br>Portal</span></button>';
+	$z .= '<button type="button" class="mxum-i' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog"><i aria-hidden="true">&#129517;</i><span><s>Mentor </s>Portal</span></button>';
 	$z .= '</nav>';
 
 	// --- BaseCamp
