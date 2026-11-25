@@ -226,5 +226,58 @@ add_action( 'wp_footer', function () {
 		. '.mxqe-sh .mxqe-bd{margin:10px 10px 10px;border-radius:16px;background:#fff;color:#14112b}.mxqe-sh .mxqe-fu{margin:0 10px 10px;border-radius:14px;border-top:0}'
 		. '.mxci-ovs .mxci-ovk{background:transparent!important;border-bottom:1px solid rgba(76,195,255,.35)!important}.mxci-ovs .mxci-ovt small{color:#cfe9ff!important}.mxci-ovs .mxci-ovt b,.mxci-ovs .mxci-ovk b{color:#fff!important}'
 		. '.mxci-ov .mxci-ovx{background:rgba(255,255,255,.16)!important;border-color:rgba(76,195,255,.6)!important;color:#fff!important}.mxci-ovs .mxci-ovf{margin:10px;width:calc(100% - 20px);border-radius:16px;background:#f5f3fb}'
-		. '</style>';
+		. '.mxdl-ovs{background:rgba(16,22,42,.62)!important;-webkit-backdrop-filter:blur(18px) saturate(1.35);backdrop-filter:blur(18px) saturate(1.35);box-shadow:0 0 0 1px rgba(76,195,255,.3),0 0 20px rgba(76,195,255,.5)!important}'
+		. '.mxci-ovs .mxci-ovf{background:transparent!important}.mxg::placeholder{color:rgba(230,238,255,.55)!important}';
+	if ( function_exists( 'mxdl_schlank' ) && mxdl_schlank() ) {
+		echo 'html,body,#page,.site,#content,.site-content,.ast-container,#primary,.site-main,main,article,.entry-content,.hentry,.ast-separate-container,.ast-separate-container .ast-article-single{background:transparent!important}';
+	}
+	echo '</style>';
+	echo '<script>' . ( function_exists( 'mxdl_schlank' ) && mxdl_schlank() ? 'window.mxGlSolo=1;' : '' ) . mxum_glas_js() . '</script>';
 }, 200 );
+
+// Glas-Umbau (seit 1.570.0): helle Flächen in Kacheln, Karten und Fenstern werden durchscheinend mit Leuchtrand, dunkle Schrift wird hell.
+// Das passiert im Browser anhand der echten Farben, so greift es überall in BaseCamp und Mentor Portal, ohne jede Seite einzeln anzufassen.
+function mxum_glas_js() {
+	return <<<'JS'
+(function(){if(window.mxGl)return;window.mxGl=1;
+var MP=window.mxumB==="mxum-mp",GL=MP?[179,136,255]:[76,195,255],SOLO=!!window.mxGlSolo;
+var SK=" IMG SVG CANVAS IFRAME VIDEO SCRIPT STYLE PATH USE BR HR OPTION NOSCRIPT ";
+var RT=".mxzk-sh,.mxqe-sh,.mxci-ovs,.mxdl-ovs";
+function rts(){return RT+(window.mxumDk?",.mxk.mxco":"")}
+var CX=new WeakMap();
+function P(c){var m=/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s\/]+([\d.]+%?))?/.exec(c||"");if(!m)return null;var a=1;if(m[4]!=null)a=m[4].slice(-1)==="%"?parseFloat(m[4])/100:parseFloat(m[4]);return[+m[1],+m[2],+m[3],a]}
+function L(c){return(.2126*c[0]+.7152*c[1]+.0722*c[2])/255}
+function X(c,t){return[Math.round(c[0]+(255-c[0])*t),Math.round(c[1]+(255-c[1])*t),Math.round(c[2]+(255-c[2])*t)]}
+function S(c){return Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2])}
+function R(c,a){return"rgba("+c[0]+","+c[1]+","+c[2]+","+a+")"}
+function set(e,p,v){var o=e.__mxo||(e.__mxo={});if(!(p in o))o[p]=[e.style.getPropertyValue(p),e.style.getPropertyPriority(p)];e.style.setProperty(p,v,"important")}
+function undo(e){var o=e.__mxo;if(!o)return;for(var p in o){if(o[p][0])e.style.setProperty(p,o[p][0],o[p][1]);else e.style.removeProperty(p)}e.__mxo=null;e.classList.remove("mxg")}
+function pc(e){var p=e.parentElement;while(p){var v=CX.get(p);if(v)return v;p=p.parentElement}return"dark"}
+function proc(e){if(SK.indexOf(" "+e.tagName.toUpperCase()+" ")>-1)return;undo(e);
+var cs=getComputedStyle(e),bg=P(cs.backgroundColor),par=pc(e),me=par;
+if(cs.backgroundImage!=="none")me="solid";
+else if(bg&&bg[3]>.3){var l=L(bg);
+ if(l>.78){var ne=S(bg)<16,base=ne?[255,255,255]:bg,bd=P(cs.borderTopColor),bw=parseFloat(cs.borderTopWidth)>0&&cs.borderTopStyle!=="none"&&bd&&bd[3]>.1;
+  var gc=bw&&S(bd)>=40?(L(bd)<.55?X(bd,.5):bd):GL;
+  set(e,"background-color",R(base,ne?.07:.17));
+  if(bw)set(e,"border-color",R(gc,.7));
+  var big=e.offsetWidth>150&&e.offsetHeight>60&&par!=="darkb";
+  set(e,"box-shadow","0 0 0 1px "+R(gc,.25)+",0 0 14px "+R(gc,.28));
+  if(big){set(e,"-webkit-backdrop-filter","blur(14px) saturate(1.25)");set(e,"backdrop-filter","blur(14px) saturate(1.25)");me="darkb"}else me="dark";
+  e.classList.add("mxg")}
+ else if(l<.4)me=(cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none")?"darkb":"dark";
+ else me="solid"}
+CX.set(e,me);
+if(me.indexOf("dark")===0||(me==="darkb")){var c=P(cs.color);if(c&&c[3]>.2&&L(c)<.5)set(e,"color",R(X(c,.82),c[3]))}
+}
+function walk(n){proc(n);var a=n.querySelectorAll("*");for(var i=0;i<a.length;i++)proc(a[i])}
+var Q=new Set(),T=0,mo;
+function inR(n){return SOLO||(n.closest&&n.closest(rts()))}
+function run(){T=0;var a=Array.from(Q);Q.clear();for(var i=0;i<a.length;i++){var n=a[i];if(!n.isConnected||!inR(n))continue;if(n.__mxs){proc(n)}else walk(n)}mo.takeRecords()}
+function sch(){if(!T)T=setTimeout(run,120)}
+mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="childList"){for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeType===1){n.__mxs=0;Q.add(n)}}}else{m.target.__mxs=1;Q.add(m.target)}}sch()});
+function start(){if(SOLO){Q.add(document.body)}else{document.querySelectorAll(rts()).forEach(function(n){Q.add(n)})}run();mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+JS;
+}
