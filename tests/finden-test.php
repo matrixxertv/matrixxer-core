@@ -181,6 +181,35 @@ foreach ( array( 'Treppe', 'sicher im Traum', 'Mutter', 'Karte erraten', 'Fliege
 p( false === strpos( $alle, 'Systemzeile geheim' ) && false === strpos( $alle, 'abc123' ) && false === strpos( $alle, 'hellsehen' ), 'keine Systemzeilen, Kennungen oder technischen Wörter in den Treffern' );
 $r = mxfv_suche( $kor2, 'Katze', array( 'heute' => $heute ) ); p( 1 === ( $r['alle']['nl'] ?? 0 ), 'Traumzeichen im Nachtlabor gefunden' );
 $r = mxfv_suche( $kor2, 'Karte', array( 'heute' => $heute ) ); p( 1 === ( $r['alle']['me'] ?? 0 ), 'Medialität als eigener Bereich gefunden' );
+// KI-Suche „Fragen“ (mit nachgebauter KI)
+function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) ); }
+function current_time( $f ) { return $GLOBALS['heute_test']; } function user_can( $u, $c ) { return ! empty( $GLOBALS['ist_admin'] ); }
+function mxtf_ok() { return ! empty( $GLOBALS['portal_ok'] ); }
+function mxw_claude( $sys, $msgs, $max = 0, $tag = '' ) { $GLOBALS['KI_AUF'][] = array( $sys, $msgs, $tag ); $a = array_shift( $GLOBALS['KI_ANT'] ); return null === $a ? array( false, 'Das KI-Budget ist aufgebraucht.' ) : array( true, $a ); }
+$GLOBALS['heute_test'] = $heute; $GLOBALS['portal_ok'] = true; $GLOBALS['ist_admin'] = false;
+p( mxfv_ki_zugang( 7 ), 'Mentor Portal darf die KI-Suche' ); $GLOBALS['portal_ok'] = false; p( ! mxfv_ki_zugang( 7 ), 'ohne Portal keine KI-Suche' ); $GLOBALS['portal_ok'] = true;
+$GLOBALS['M'] = array( 'mxkl_chat' => array(), 'mxtf_chats' => array() );
+$GLOBALS['M']['mxqe_e'] = array( array( 'k' => 'erk', 'tx' => 'Nach dem Streit mit meiner Mutter war ich wuetend und traurig', 'ts' => $heute_ts ), array( 'k' => 'erk', 'tx' => 'Heute war ein ruhiger Tag im Garten', 'ts' => $heute_ts ), array( 'k' => 'wahr', 'tx' => 'Konflikt mit der Mutter, danach Kopfschmerzen', 'ts' => $heute_ts - 86400 ) );
+$kor3 = mxfv_korpus( 9 );
+$GLOBALS['KI_ANT'] = array( 'Hier: {"begriffe":["Streit","Aerger","Konflikt","Mutter","<b>x</b>"],"zeit":"letzte Woche","bereich":"erfunden"} Ende' ); $GLOBALS['KI_AUF'] = array();
+$v = mxfv_ki_verstehen( 'Wann ging es mir nach dem Streit mit meiner Mutter schlecht?' );
+p( is_array( $v ) && in_array( 'Konflikt', $v['begriffe'], true ) && '' === $v['bereich'] && 'letzte Woche' === $v['zeit'], 'Schritt 1: Begriffe, Zeit, unbekannter Bereich wird verworfen' );
+p( ! in_array( '<b>x</b>', $v['begriffe'], true ), 'Schritt 1: Sonderzeichen werden entfernt' );
+p( 'finden' === $GLOBALS['KI_AUF'][0][2], 'KI-Kosten laufen unter dem Namen finden' );
+$GLOBALS['KI_ANT'] = array( 'kein json' ); p( null === mxfv_ki_verstehen( 'Frage ohne Antwort' ), 'Schritt 1: ohne JSON wird abgebrochen' );
+$GLOBALS['KI_ANT'] = array(); $e = mxfv_ki_verstehen( 'Frage' ); p( isset( $e['fehler'] ) && false !== strpos( $e['fehler'], 'Budget' ), 'Schritt 1: Budget-Meldung wird durchgereicht' );
+list( $kand, $hits ) = mxfv_ki_kandidaten( $kor3, 'Wann ging es mir nach dem Streit mit meiner Mutter schlecht?', array( 'begriffe' => array( 'Streit', 'Konflikt', 'Mutter' ), 'zeit' => '', 'bereich' => '' ), $heute );
+$txt = json_encode( $kand, JSON_UNESCAPED_UNICODE );
+p( count( $kand ) >= 2 && false !== strpos( $txt, 'Konflikt mit der Mutter' ) && false !== strpos( $txt, 'Streit mit meiner Mutter' ), 'Kandidaten enthalten Streit- und Konflikt-Eintrag (' . count( $kand ) . ')' );
+p( false === strpos( $txt, 'ruhiger Tag' ) || strpos( $txt, 'ruhiger Tag' ) > strpos( $txt, 'Konflikt mit der Mutter' ), 'unpassender Eintrag steht, wenn überhaupt, hinten' );
+$GLOBALS['KI_ANT'] = array( 'Bitte: {"nummern":[2,"1",99,2,0]}' ); $b = mxfv_ki_sortieren( 'Frage', $kand );
+p( array( 1, 0 ) === $b, 'Schritt 2: Nummern werden geprüft, doppelte und falsche entfernt: ' . json_encode( $b ) );
+$GLOBALS['KI_ANT'] = array( 'Quatsch' ); p( null === mxfv_ki_sortieren( 'Frage', $kand ), 'Schritt 2: ohne JSON kein Ergebnis' );
+$h = mxfv_ki_html( $kand, array( 1 ), $hits, array( 'begriffe' => array( 'Streit' ), 'zeit' => '', 'bereich' => '' ) );
+p( false !== strpos( $h, 'Passt am besten' ) && false !== strpos( $h, 'Weitere mögliche' ) && false !== strpos( $h, 'Streit' ), 'Ergebnis zeigt „Passt am besten“ und „Weitere mögliche“' );
+$h = mxfv_ki_html( $kand, array(), $hits, array( 'begriffe' => array(), 'zeit' => '', 'bereich' => '' ) ); p( false !== strpos( $h, 'Genau dazu habe ich nichts gefunden' ) && false !== strpos( $h, 'Mögliche Einträge' ), 'wenn die KI nichts passend findet, ehrliche Meldung statt erfundener Antwort' );
+$GLOBALS['M']['mxfv_kn'] = array(); mxfv_ki_zaehlen( 9 ); mxfv_ki_zaehlen( 9 ); p( 2 === mxfv_ki_heute( 9 ), 'Tageszähler zählt Fragen' ); $GLOBALS['heute_test'] = '2026-11-26'; p( 0 === mxfv_ki_heute( 9 ), 'am nächsten Tag wieder bei null' ); $GLOBALS['heute_test'] = $heute;
+$fh = mxfv_fragen_html(); p( false !== strpos( $fh, 'mxfv-fq' ) && false !== strpos( $fh, 'Heute noch <b class="mxfv-rest">13</b>' ) || false !== strpos( $fh, 'Heute noch' ), 'Reiter zeigt Eingabe und die Restfragen' );
 // Karte
 $k = mxfv_karte();
 p( false !== strpos( $k, 'id="mxfv-ov"' ) && false !== strpos( $k, 'Archiv &amp; Auswertung' ) && false !== strpos( $k, 'data-n="nonce123"' ) && false !== strpos( $k, 'class="mxfv-q"' ), 'Karte mit Überschrift, Unterzeile und Suchfeld' );

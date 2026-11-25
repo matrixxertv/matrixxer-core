@@ -627,6 +627,119 @@ add_action( 'wp_ajax_mxfv_merk', function () {
 } );
 
 // ===========================================================================
+// 3b) KI-Suche „Fragen“: die KI versteht den ganzen Satz und sortiert die Treffer klüger.
+//     Sie schreibt keine eigene Antwort, angezeigt werden nur deine eigenen Einträge.
+//     Nur Mentor Portal (oder Admin), mit Tageslimit. Die normale Suche bleibt unbegrenzt.
+// ===========================================================================
+function mxfv_ki_limit() { return 15; }
+function mxfv_ki_zugang( $uid = 0 ) {
+	if ( ! function_exists( 'mxw_claude' ) ) { return false; }
+	if ( function_exists( 'mxtf_ok' ) ) { return (bool) mxtf_ok(); }
+	return function_exists( 'current_user_can' ) && current_user_can( 'manage_options' );
+}
+function mxfv_ki_heute( $uid ) { $z = (array) get_user_meta( $uid, 'mxfv_kn', true ); return (int) ( $z[ current_time( 'Y-m-d' ) ] ?? 0 ); }
+function mxfv_ki_zaehlen( $uid ) { $d = current_time( 'Y-m-d' ); update_user_meta( $uid, 'mxfv_kn', array( $d => mxfv_ki_heute( $uid ) + 1 ) ); }
+function mxfv_ki_json( $out ) { $j = preg_match( '/\{.*\}/s', (string) $out, $m ) ? json_decode( $m[0], true ) : null; return is_array( $j ) ? $j : null; }
+/** Schritt 1: Die KI zerlegt die Frage in Suchwörter, Zeitraum und Bereich. Rückgabe: array( begriffe, zeit, bereich ) oder null. */
+function mxfv_ki_verstehen( $frage ) {
+	$B = mxfv_bereiche(); $liste = array(); foreach ( $B as $k => $b ) { $liste[] = $k . ' = ' . $b[0] . ' (' . $b[3] . ')'; }
+	$sys = "Du hilfst, in den eigenen Tagebuch- und Gesprächseinträgen einer Person etwas wiederzufinden. Sie stellt eine Frage in ganzen Sätzen.\n"
+		. "Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach:\n{\"begriffe\":[],\"zeit\":\"\",\"bereich\":\"\"}\n\n"
+		. "begriffe: 3 bis 8 einzelne Wörter, die in so einem Eintrag stehen könnten: die wichtigsten Wörter der Frage, ihre Grundformen und verwandte Wörter oder Umschreibungen (zum Beispiel für Streit auch Ärger, Wut, Konflikt). Keine Füllwörter, keine Namen erfinden.\n"
+		. "zeit: nur wenn die Frage einen Zeitraum nennt, in kurzer deutscher Form wie „letzte Woche“, „im Oktober“, „gestern“, „letzten Monat“, „vor 3 Tagen“, „2025“. Sonst leer.\n"
+		. "bereich: nur wenn die Frage eindeutig zu einem Bereich gehört, genau dessen Kürzel aus dieser Liste, sonst leer:\n" . implode( "\n", $liste );
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => mb_substr( $frage, 0, 300 ) ) ), 220, 'finden' );
+	if ( ! $ok ) { return array( 'fehler' => (string) $out ); }
+	$j = mxfv_ki_json( $out ); if ( ! $j ) { return null; }
+	$beg = array(); foreach ( (array) ( $j['begriffe'] ?? array() ) as $w ) { if ( is_string( $w ) ) { $w = trim( preg_replace( '/[^\p{L}\p{N}\- ]+/u', ' ', $w ) ); if ( mb_strlen( $w ) >= 2 && mb_strlen( $w ) <= 30 && count( $beg ) < 8 ) { $beg[] = $w; } } }
+	$zeit = is_string( $j['zeit'] ?? null ) ? mb_substr( trim( preg_replace( '/[^\p{L}\p{N}\. ]+/u', ' ', $j['zeit'] ) ), 0, 40 ) : '';
+	$be = is_string( $j['bereich'] ?? null ) ? sanitize_key( $j['bereich'] ) : ''; if ( ! isset( $B[ $be ] ) ) { $be = ''; }
+	return array( 'begriffe' => $beg, 'zeit' => $zeit, 'bereich' => $be );
+}
+/** Kandidaten sammeln: die ganze Frage, alle Begriffe zusammen und jeder Begriff einzeln, zusammengeführt ohne Dubletten. */
+function mxfv_ki_kandidaten( $items, $frage, $v, $heute, $max = 30 ) {
+	$zeit = $v['zeit'] ?? ''; $be = $v['bereich'] ?? ''; $beg = $v['begriffe'] ?? array(); $opt = array( 'heute' => $heute, 'b' => $be );
+	$laeufe = array( $frage ); if ( $beg ) { $laeufe[] = implode( ' ', $beg ) . ' ' . $zeit; foreach ( array_slice( $beg, 0, 6 ) as $w ) { $laeufe[] = $w . ' ' . $zeit; } }
+	$alle = array(); $hits = array(); $gew = array( 1.0, 1.0 );
+	foreach ( $laeufe as $n => $q ) {
+		$r = mxfv_suche( $items, trim( $q ), $opt ); if ( 1 === $n && $r['hits'] ) { $hits = $r['hits']; } elseif ( ! $hits && $r['hits'] ) { $hits = $r['hits']; }
+		foreach ( $r['treffer'] as $t ) {
+			$k = md5( $t['item']['ts'] . '|' . $t['item']['b'] . '|' . mb_substr( $t['item']['x'], 0, 80 ) );
+			$g = $t['g'] * ( $t['voll'] ? 1.5 : 1 ) * ( $gew[ $n ] ?? 0.6 );
+			if ( ! isset( $alle[ $k ] ) ) { $alle[ $k ] = array( 'item' => $t['item'], 'g' => 0, 'voll' => 0 ); }
+			$alle[ $k ]['g'] += $g; $alle[ $k ]['voll'] = max( $alle[ $k ]['voll'], $t['voll'] );
+		}
+	}
+	uasort( $alle, function ( $a, $b ) { return $b['g'] <=> $a['g']; } );
+	return array( array_values( array_slice( $alle, 0, $max ) ), $hits );
+}
+/** Schritt 2: Die KI bekommt kurze Ausschnitte und nennt die Nummern der wirklich passenden, beste zuerst. */
+function mxfv_ki_sortieren( $frage, $kand ) {
+	$B = mxfv_bereiche(); $z = array();
+	foreach ( $kand as $i => $t ) { $it = $t['item']; $z[] = ( $i + 1 ) . ' | ' . $B[ $it['b'] ][0] . ' | ' . ( '' !== $it['d'] ? $it['d'] : 'ohne Datum' ) . ' | ' . mb_substr( preg_replace( '/\s+/u', ' ', $it['x'] ), 0, 240 ); }
+	$sys = "Du sortierst Einträge aus dem eigenen Tagebuch und den Gesprächen einer Person nach ihrer Frage.\nAntworte NUR mit einem JSON-Objekt, ohne Text davor oder danach: {\"nummern\":[]}\n"
+		. "nummern: die Nummern der Einträge, die die Frage wirklich beantworten oder genau dazu passen, der beste zuerst, höchstens 12. Lass Einträge weg, die nur zufällig ein Wort teilen. Passt keiner, gib eine leere Liste.\nDie Einträge stehen als: Nummer | Bereich | Datum | Text.";
+	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => 'Frage: ' . mb_substr( $frage, 0, 300 ) . "\n\nEinträge:\n" . implode( "\n", $z ) ) ), 160, 'finden' );
+	if ( ! $ok ) { return null; }
+	$j = mxfv_ki_json( $out ); if ( ! $j || ! isset( $j['nummern'] ) || ! is_array( $j['nummern'] ) ) { return null; }
+	$o = array(); foreach ( $j['nummern'] as $n ) { $n = (int) $n; if ( $n >= 1 && $n <= count( $kand ) && ! in_array( $n - 1, $o, true ) ) { $o[] = $n - 1; } }
+	return array_slice( $o, 0, 12 );
+}
+/** Ergebnis der KI-Suche als HTML: oben „Passt am besten“, darunter „Weitere mögliche“ */
+function mxfv_ki_html( $kand, $best, $hits, $v ) {
+	$o = ''; $ver = array();
+	if ( ! empty( $v['begriffe'] ) ) { $ver[] = 'Ich habe nach diesen Wörtern gesucht: <b>' . mxfv_h( implode( ' · ', $v['begriffe'] ) ) . '</b>'; }
+	if ( ! empty( $v['zeit'] ) ) { $ver[] = 'Zeitraum: <b>' . mxfv_h( $v['zeit'] ) . '</b>'; }
+	if ( ! empty( $v['bereich'] ) ) { $ver[] = 'Bereich: <b>' . mxfv_h( mxfv_bereiche()[ $v['bereich'] ][0] ) . '</b>'; }
+	if ( $ver ) { $o .= '<p class="mxfv-v">' . implode( ' &middot; ', $ver ) . '</p>'; }
+	$rest = array(); foreach ( $kand as $i => $t ) { if ( ! in_array( $i, $best, true ) ) { $rest[] = $i; } }
+	$kart = function ( $liste, $titel, $farbe ) use ( $kand, $hits ) {
+		if ( ! $liste ) { return ''; }
+		$h = '<section class="mxfv-g" style="--dc:' . esc_attr( $farbe ) . '"><h4><span>' . mxfv_h( $titel ) . '</span><em>' . count( $liste ) . '</em></h4><div class="mxfv-l">';
+		foreach ( $liste as $n => $i ) { $h .= ( 5 === $n ? '<div class="mxfv-mz" hidden>' : '' ) . mxfv_treffer_html( $kand[ $i ], $hits, true ); }
+		if ( count( $liste ) > 5 ) { $h .= '</div><button type="button" class="mxfv-mb">Weitere ' . ( count( $liste ) - 5 ) . ' anzeigen</button>'; }
+		return $h . '</div></section>';
+	};
+	if ( ! $best ) { $o .= '<div class="mxfv-n"><b>Genau dazu habe ich nichts gefunden.</b><span>Unten stehen Einträge, die zumindest ein paar deiner Wörter enthalten.</span></div>'; }
+	$o .= $kart( $best, 'Passt am besten', MXFV_FARBE ) . $kart( array_slice( $rest, 0, 15 ), $best ? 'Weitere mögliche' : 'Mögliche Einträge', '#6b6880' );
+	return $o;
+}
+add_action( 'wp_ajax_mxfv_frage', function () {
+	if ( ! is_user_logged_in() ) { wp_send_json_error( 'Bitte melde dich an.' ); }
+	check_ajax_referer( 'mxfv', 'n' ); $uid = get_current_user_id(); $heute = current_time( 'Y-m-d' );
+	if ( ! mxfv_ki_zugang( $uid ) ) { wp_send_json_error( 'Die KI-Suche gibt es im Mentor Portal.' ); }
+	$q = mb_substr( trim( sanitize_text_field( wp_unslash( (string) ( $_POST['q'] ?? '' ) ) ) ), 0, 300 );
+	if ( mb_strlen( $q ) < 6 ) { wp_send_json_success( array( 'html' => '<div class="mxfv-n"><b>Schreib deine Frage als ganzen Satz.</b><span>Zum Beispiel: Wann ging es mir nach dem Streit mit meiner Mutter schlecht?</span></div>' ) ); }
+	if ( ! user_can( $uid, 'manage_options' ) && mxfv_ki_heute( $uid ) >= mxfv_ki_limit() ) { wp_send_json_success( array( 'html' => '<div class="mxfv-n"><b>Für heute sind deine ' . mxfv_ki_limit() . ' Fragen aufgebraucht.</b><span>Morgen geht es weiter. Die normale Suche kannst du jederzeit nutzen.</span></div>' ) ); }
+	mxfv_ki_zaehlen( $uid );
+	$items = mxfv_korpus( $uid ); $v = mxfv_ki_verstehen( $q );
+	if ( ! $v || isset( $v['fehler'] ) ) {
+		$res = mxfv_suche( $items, $q, array( 'heute' => $heute ) ); $h = '<p class="mxfv-v">' . ( isset( $v['fehler'] ) && '' !== $v['fehler'] ? mxfv_h( $v['fehler'] ) : 'Die KI ist gerade nicht erreichbar.' ) . ' Hier ist die normale Suche:</p>';
+		wp_send_json_success( array( 'html' => $h . mxfv_ergebnis_html( $res, '' ) ) );
+	}
+	list( $kand, $hits ) = mxfv_ki_kandidaten( $items, $q, $v, $heute );
+	if ( ! $kand ) { wp_send_json_success( array( 'html' => '<div class="mxfv-n"><b>Dazu habe ich nichts gefunden.</b><span>Versuche es mit anderen Worten oder ohne Zeitraum.</span></div>' ) ); }
+	$best = mxfv_ki_sortieren( $q, $kand ); if ( null === $best ) { $best = array(); }
+	wp_send_json_success( array( 'html' => mxfv_ki_html( $kand, $best, $hits, $v ), 'rest' => max( 0, mxfv_ki_limit() - mxfv_ki_heute( $uid ) ) ) );
+} );
+function mxfv_fragen_html() {
+	$uid = get_current_user_id(); $rest = max( 0, mxfv_ki_limit() - mxfv_ki_heute( $uid ) ); $adm = user_can( $uid, 'manage_options' );
+	$st = '<div class="mxfv-st"><p>Zum Beispiel</p><div class="mxfv-chs">';
+	foreach ( array( 'Wann ging es mir nach einem Streit schlecht?', 'Was habe ich zuletzt über meine Mutter geschrieben?', 'Welche Träume hatte ich mit Wasser?' ) as $x ) { $st .= '<button type="button" class="mxfv-ch mxfv-fch" data-q="' . esc_attr( $x ) . '">' . esc_html( $x ) . '</button>'; }
+	$st .= '</div><p class="mxfv-fh">Die KI versteht deinen ganzen Satz und sortiert die passendsten Einträge nach oben. Dafür werden kurze Ausschnitte deiner Einträge zur Auswertung an die KI gesendet. Sie schreibt keine eigene Antwort, du siehst nur deine eigenen Einträge.' . ( $adm ? '' : ' Heute noch <b class="mxfv-rest">' . (int) $rest . '</b> Fragen.' ) . '</p></div>';
+	return '<form class="mxfv-f mxfv-ff" onsubmit="return false"><input type="search" class="mxfv-q mxfv-fq" placeholder="Stell deine Frage als Satz" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="300" aria-label="Frage"><button type="button" class="mxfv-go mxfv-fgo">Fragen</button></form>'
+		. '<div class="mxfv-r mxfv-fr" aria-live="polite" style="margin-top:12px">' . $st . '</div>';
+}
+add_filter( 'mxfv_reiter', function ( $r ) { if ( mxfv_ki_zugang() ) { $r['fragen'] = array( '✨', 'Fragen', 'mxfv_fragen_html' ); } return $r; } );
+function mxfv_js_fragen() {
+	return '<script>(function(){var ov=document.getElementById("mxfv-ov");if(!ov||ov.getAttribute("data-fr"))return;var q=ov.querySelector(".mxfv-fq");if(!q)return;ov.setAttribute("data-fr","1");var R=ov.querySelector(".mxfv-fr"),go=ov.querySelector(".mxfv-fgo"),start=R.innerHTML,aj=ov.getAttribute("data-aj"),nn=ov.getAttribute("data-n"),busy=0;'
+	. 'function run(){var v=q.value.trim();if(busy||v.length<6){if(v.length<6)R.innerHTML=start;return}busy=1;go.disabled=true;R.innerHTML="<p class=\"mxfv-v\">Die KI liest deine Einträge … das dauert ein paar Sekunden.</p>";var f=new FormData();f.append("action","mxfv_frage");f.append("n",nn);f.append("q",v);'
+	. 'fetch(aj,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){busy=0;go.disabled=false;if(!j||!j.success){R.innerHTML="<div class=\"mxfv-n\"><b>"+((j&&j.data)||"Bitte lade die Seite neu.")+"</b></div>";return}R.innerHTML=j.data.html;R.scrollTop=0}).catch(function(){busy=0;go.disabled=false;R.innerHTML="<div class=\"mxfv-n\"><b>Das hat gerade nicht geklappt.</b><span>Bitte versuche es gleich noch einmal.</span></div>"})}'
+	. 'go.addEventListener("click",run);q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();q.blur();run()}});'
+	. 'ov.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".mxfv-fch");if(c){e.stopPropagation();q.value=c.getAttribute("data-q");run()}},true);})();</script>';
+}
+
+// ===========================================================================
 // 4) Die Karte (Reiter) und die Kachel
 // ===========================================================================
 /** Reiter der Karte: Schlüssel => array( Symbol, Name, Funktion die den Inhalt liefert ). Weitere Reiter (z. B. Auswertung) kommen über diesen Filter dazu. */
@@ -668,6 +781,7 @@ function mxfv_css() {
 	. '#mxfv-ov .mxfv-x{padding:0 11px 8px;font-size:.92rem;line-height:1.5;color:#fff;overflow-wrap:anywhere}#mxfv-ov .mxfv-o{display:inline-block;margin:0 11px 10px;font-size:.82rem;font-weight:700;color:#f3e2ab!important;text-decoration:none!important}'
 	. '#mxfv-ov mark{background:rgba(240,200,98,.38);color:#fff;border-radius:3px;padding:0 2px}'
 	. '#mxfv-ov .mxfv-mb{margin:0 10px 10px;min-height:40px;border-radius:12px;border:1px dashed var(--dc);background:transparent;color:#fff;font:700 .88rem/1 inherit;cursor:pointer;width:calc(100% - 20px)}'
+	. '#mxfv-ov .mxfv-fh{margin:14px 0 0!important;font-size:.8rem!important;line-height:1.45;font-weight:400!important;color:#cfc8ea!important}#mxfv-ov .mxfv-fh b{color:#fff}#mxfv-ov .mxfv-fgo:disabled{opacity:.6}'
 	. 'html.mxfv-an,html.mxfv-an body{overflow:hidden!important}</style>';
 }
 function mxfv_js() {
@@ -678,7 +792,7 @@ function mxfv_js() {
 	. 'function open(){if(ov.parentNode!==document.body)document.body.appendChild(ov);ov.hidden=false;document.documentElement.classList.add("mxfv-an");try{if(q)q.focus()}catch(e){}}'
 	. 'function close(){ov.hidden=true;document.documentElement.classList.remove("mxfv-an");try{var u=new URL(location.href);if(u.searchParams.has("finden")){u.searchParams.delete("finden");history.replaceState(null,"",u.toString())}}catch(e){}}'
 	. 'document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("a[data-mxfv]");if(t){e.preventDefault();open();return}},true);'
-	. 'ov.addEventListener("click",function(e){var x=e.target;if(x===ov||(x.closest&&x.closest(".mxfv-cl"))){close();return}var c=x.closest&&x.closest(".mxfv-ch");if(c){q.value=c.getAttribute("data-q");sb.value="";run();return}var m=x.closest&&x.closest(".mxfv-mb");if(m){var z=m.parentNode.querySelector(".mxfv-mz");if(z)z.hidden=false;m.remove();return}var g=x.closest&&x.closest(".mxfv-go");if(g){clearTimeout(tm);run();return}var tb=x.closest&&x.closest(".mxfv-tabs button");if(tb){var k=tb.getAttribute("data-t");[].forEach.call(ov.querySelectorAll(".mxfv-tabs button"),function(b){b.classList.toggle("on",b===tb)});[].forEach.call(ov.querySelectorAll(".mxfv-p"),function(p){p.hidden=p.getAttribute("data-t")!==k})}});'
+	. 'ov.addEventListener("click",function(e){var x=e.target;if(x===ov||(x.closest&&x.closest(".mxfv-cl"))){close();return}var c=x.closest&&x.closest(".mxfv-ch");if(c){q.value=c.getAttribute("data-q");sb.value="";run();return}var m=x.closest&&x.closest(".mxfv-mb");if(m){var z=m.parentNode.querySelector(".mxfv-mz");if(z)z.hidden=false;m.remove();return}var g=x.closest&&x.closest(".mxfv-go:not(.mxfv-fgo)");if(g){clearTimeout(tm);run();return}var tb=x.closest&&x.closest(".mxfv-tabs button");if(tb){var k=tb.getAttribute("data-t");[].forEach.call(ov.querySelectorAll(".mxfv-tabs button"),function(b){b.classList.toggle("on",b===tb)});[].forEach.call(ov.querySelectorAll(".mxfv-p"),function(p){p.hidden=p.getAttribute("data-t")!==k})}});'
 	. 'ov.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("mxfv-i")&&d.open){var v=q.value.trim();if(v&&v!==gemerkt){gemerkt=v;post("mxfv_merk",{q:v},function(){})}}},true);'
 	. 'if(q){q.addEventListener("input",later);q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();clearTimeout(tm);run();q.blur()}})}if(sb)sb.addEventListener("change",run);if(sz)sz.addEventListener("change",run);'
 	. 'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)close()});'
@@ -695,7 +809,7 @@ function mxfv_karte() {
 		$tabs .= '<button type="button" data-t="' . esc_attr( $k ) . '"' . ( $i ? '' : ' class="on"' ) . '>' . $r[0] . ' ' . esc_html( $r[1] ) . '</button>'; $i++;
 	}
 	return mxfv_css() . '<div id="mxfv-ov" hidden data-aj="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-n="' . esc_attr( wp_create_nonce( 'mxfv' ) ) . '"><div class="mxfv-c" role="dialog" aria-label="Finden &amp; Verstehen"><div class="mxfv-k"><div><b>Finden &amp; Verstehen</b><small>Archiv &amp; Auswertung</small></div><button type="button" class="mxfv-cl" aria-label="Schließen">&#10005;</button></div>'
-		. ( count( $re ) > 1 ? '<div class="mxfv-tabs">' . $tabs . '</div>' : '' ) . $pan . '</div></div>' . mxfv_js();
+		. ( count( $re ) > 1 ? '<div class="mxfv-tabs">' . $tabs . '</div>' : '' ) . $pan . '</div></div>' . mxfv_js() . ( isset( $re['fragen'] ) ? mxfv_js_fragen() : '' );
 }
 /** Die Kachel für die Startseite (gleicher Aufbau wie die anderen Kacheln der Gruppe) */
 function mxfv_kachel_link() { return function_exists( 'mxco_url' ) ? mxco_url( array( 'finden' => 1 ) ) : '#'; }
