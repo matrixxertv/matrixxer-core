@@ -314,7 +314,8 @@ function mxfv_bereiche() {
 		'lo' => array( 'Logbuch', '📓', '#b8860b', 'Tagebuch, Gefühle, Körper, Ernährung', array( 'ansicht' => 'privat' ) ),
 		'se' => array( 'Selbsterkenntnis', '🪞', '#b0527a', 'Aspekte, Trigger, Glaubenssätze, Widerstände', array( 'ansicht' => 'selbsterkenntnis' ) ),
 		'ma' => array( 'Matrix & Realität', '🌀', '#3f7f8c', 'Reality Switch, Traumzeichen', array( 'ansicht' => 'matrix' ) ),
-		'nl' => array( 'Nachtlabor', '🌙', '#2f5f9e', 'Träume, Hypnagogie, Astralreisen', array( 'ansicht' => 'nachtlabor' ) ),
+		'tr' => array( 'Träume', '🌙', '#2f5f9e', 'Träume, Hypnagogie, Mittagsschlaf, Astralreisen und Vorsätze für die Nacht', array( 'ansicht' => 'traum' ) ),
+		'nl' => array( 'Nachtlabor', '🌌', '#5f7f9c', 'Klartraum mit Luna, Traumzeichen, Traumdeutung', array( 'ansicht' => 'nachtlabor' ) ),
 		'we' => array( 'Wahrnehmungen & Erkenntnisse', '✨', '#1f8a63', 'Erkenntnisse, Wahrnehmungen, Synchronizitäten', array( 'ansicht' => 'medial' ) ),
 		'me' => array( 'Medialität', '👁️', '#a35d4f', 'Hellsehen, Hellfühlen, Telekinese, Drittes Auge', array( 'ansicht' => 'medial' ) ),
 		'al' => array( 'Alma & Gespräche', '🦋', '#8a8f3a', 'Gespräche mit Alma, Durchlauf, Wandel', array() ),
@@ -386,11 +387,11 @@ function mxfv_q_traeume( $uid, $add ) {
 				$ei = function_exists( 'mxtr_eindruck_lesen' ) ? mxtr_eindruck_lesen( $r['eindruck'] ) : json_decode( (string) $r['eindruck'], true );
 				if ( is_array( $ei ) ) { foreach ( $ei as $ek => $ev ) { if ( in_array( $ek, array( 'schlaf', 'seq' ), true ) ) { continue; } $tx = mxfv_flach( $ev ); if ( $tx ) { $z[] = implode( ' · ', $tx ); } } }
 			}
-			$add( 'nl', $typ ?: 'Traum', 0, (string) $r['tag'], implode( "\n", $z ), 'seq' === $tb && ! empty( $r['id'] ) && function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'traum', 'sid' => (int) $r['id'] ) ) . '#traumform' : $u );
+			$add( 'tr', $typ ?: 'Traum', 0, (string) $r['tag'], implode( "\n", $z ), 'seq' === $tb && ! empty( $r['id'] ) && function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'traum', 'sid' => (int) $r['id'] ) ) . '#traumform' : $u );
 		}
 	}
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT tag,text FROM ' . mxtr_t( 'vorsatz' ) . ' WHERE user_id=%d ORDER BY tag DESC LIMIT 1000', $uid ), ARRAY_A );
-	foreach ( (array) $rows as $r ) { $add( 'nl', 'Vorsatz für die Nacht', 0, (string) $r['tag'], (string) $r['text'], $u ); }
+	foreach ( (array) $rows as $r ) { $add( 'tr', 'Vorsatz für die Nacht', 0, (string) $r['tag'], (string) $r['text'], $u ); }
 	$wpdb->suppress_errors( $st );
 }
 function mxfv_q_alma( $uid, $add ) {
@@ -912,9 +913,9 @@ function mxfv_js() {
 	. 'function post(a,d,cb){var f=new FormData();f.append("action",a);f.append("n",nn);for(var k in d){f.append(k,d[k])}var o={method:"POST",body:f,credentials:"same-origin"};if(window.AbortController){if(ac&&a==="mxfv_suche")ac.abort();if(a==="mxfv_suche"){ac=new AbortController();o.signal=ac.signal}}fetch(aj,o).then(function(r){return r.json()}).then(cb).catch(function(e){if(e&&e.name==="AbortError")return;if(a==="mxfv_suche"&&R)R.innerHTML="<div class=\"mxfv-n\"><b>Die Suche ist gerade nicht erreichbar.</b><span>Bitte versuche es gleich noch einmal.</span></div>"})}'
 	. 'function run(){if(!q)return;var v=q.value.trim();if(v.length<2&&!sz.value&&!(aw&&aw.value)){if(ac)ac.abort();R.innerHTML=start;return}R.innerHTML="<p class=\"mxfv-v\">Ich suche …</p>";post("mxfv_suche",{q:v,b:sb.value,z:sz.value,von:vi?vi.value:"",bis:bi?bi.value:"",aw:aw?aw.value:"",vg:vg?vg.value:""},function(j){if(!j||!j.success){R.innerHTML="<div class=\"mxfv-n\"><b>Bitte lade die Seite neu.</b></div>";return}if(j.data.opt)sb.innerHTML=j.data.opt;R.innerHTML=j.data.leer?start:j.data.html;R.scrollTop=0})}'
 	. 'function later(){clearTimeout(tm);tm=setTimeout(run,380)}'
-	. 'function open(){if(ov.parentNode!==document.body)document.body.appendChild(ov);ov.hidden=false;document.documentElement.classList.add("mxfv-an");try{if(q)q.focus()}catch(e){}}'
+	. 'function open(b){if(ov.parentNode!==document.body)document.body.appendChild(ov);ov.hidden=false;if(b&&sb){sb.value=b;if(q.value.trim()||sz.value)run()}document.documentElement.classList.add("mxfv-an");try{if(q)q.focus()}catch(e){}}'
 	. 'function close(){ov.hidden=true;document.documentElement.classList.remove("mxfv-an");try{var u=new URL(location.href);if(u.searchParams.has("finden")){u.searchParams.delete("finden");history.replaceState(null,"",u.toString())}}catch(e){}}'
-	. 'document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("a[data-mxfv]");if(t){e.preventDefault();open();return}},true);'
+	. 'document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("a[data-mxfv]");if(t){e.preventDefault();open(t.getAttribute("data-mxfv-b")||"");return}},true);'
 	. 'ov.addEventListener("click",function(e){var x=e.target;if(x===ov||(x.closest&&x.closest(".mxfv-cl"))){close();return}var c=x.closest&&x.closest(".mxfv-ch");if(c){q.value=c.getAttribute("data-q");sb.value="";run();return}var m=x.closest&&x.closest(".mxfv-mb");if(m){var z=m.parentNode.querySelector(".mxfv-mz");if(z)z.hidden=false;m.remove();return}var g=x.closest&&x.closest(".mxfv-go:not(.mxfv-fgo)");if(g){clearTimeout(tm);run();return}var tb=x.closest&&x.closest(".mxfv-tabs button");if(tb){var k=tb.getAttribute("data-t");[].forEach.call(ov.querySelectorAll(".mxfv-tabs button"),function(b){b.classList.toggle("on",b===tb)});[].forEach.call(ov.querySelectorAll(".mxfv-p"),function(p){p.hidden=p.getAttribute("data-t")!==k})}});'
 	. 'ov.addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("mxfv-i")&&d.open){var v=q.value.trim();if(v&&v!==gemerkt){gemerkt=v;post("mxfv_merk",{q:v},function(){})}}},true);'
 	. 'if(q){q.addEventListener("input",later);q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();clearTimeout(tm);run();q.blur()}})}if(sb)sb.addEventListener("change",run);if(sz)sz.addEventListener("change",function(){if(dr)dr.hidden=sz.value!=="eigen";run()});if(aw)aw.addEventListener("change",run);if(vg)vg.addEventListener("change",run);if(vi)vi.addEventListener("change",run);if(bi)bi.addEventListener("change",run);'

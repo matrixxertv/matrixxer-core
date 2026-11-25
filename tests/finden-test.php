@@ -248,6 +248,9 @@ $h = mxfv_aw_html( $td, '2026-01-01', '2026-01-07', 'alles', '', $heute ); p( fa
 $r = mxfv_suche( array(), 'letzte Woche', array( 'heute' => $heute ) ); p( '' !== $r['von'] && false !== strpos( mxfv_aw_fuer( 21, $r, 'st', '', $heute ), 'Auswertung' ), 'Zeitraum aus dem Suchwort „letzte Woche“ reicht für die Auswertung' );
 $r0 = mxfv_suche( array(), 'Angst', array( 'heute' => $heute ) ); p( false !== strpos( mxfv_aw_fuer( 21, $r0, 'st', '', $heute ), 'brauche ich einen Zeitraum' ) && '' === mxfv_aw_fuer( 21, $r0, '', '', $heute ), 'ohne Zeitraum Hinweis, ohne Auswahl nichts' );
 p( false !== strpos( mxfv_such_html(), 'mxfv-aw' ) && false !== strpos( mxfv_such_html(), 'Mit davor' ), 'Suche hat die Felder Auswertung und Vergleich' );
+// Traumjournal: eigener Bereich „Träume“ und Knopf mit Vorauswahl
+$B = mxfv_bereiche(); p( isset( $B['tr'] ) && 'Träume' === $B['tr'][0] && 'traum' === $B['tr'][4]['ansicht'] && $B['tr'][2] !== $B['nl'][2], 'Bereich „Träume“ gibt es neben dem Nachtlabor, mit eigener Farbe' );
+p( false !== strpos( mxfv_js(), 'data-mxfv-b' ), 'Der Knopf kann den Bereich vorwählen' );
 // Karte
 $k = mxfv_karte();
 p( false !== strpos( $k, 'id="mxfv-ov"' ) && false !== strpos( $k, 'Archiv &amp; Auswertung' ) && false !== strpos( $k, 'data-n="nonce123"' ) && false !== strpos( $k, 'class="mxfv-q"' ), 'Karte mit Überschrift, Unterzeile und Suchfeld' );
