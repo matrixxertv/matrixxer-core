@@ -273,7 +273,7 @@ if(me.indexOf("dark")===0||(me==="darkb")){var c=P(cs.color);if(c&&c[3]>.2&&L(c)
 function walk(n){proc(n);var a=n.querySelectorAll("*");for(var i=0;i<a.length;i++)proc(a[i])}
 var Q=new Set(),T=0,mo;
 function inR(n){return SOLO||(n.closest&&n.closest(rts()))}
-function run(){T=0;var a=Array.from(Q);Q.clear();for(var i=0;i<a.length;i++){var n=a[i];if(!n.isConnected||!inR(n))continue;if(n.__mxs){proc(n)}else walk(n)}mo.takeRecords()}
+function run(){T=0;var a=Array.from(Q);Q.clear();for(var i=0;i<a.length;i++){var n=a[i];if(!n.isConnected)continue;if(!inR(n)){if(n.querySelectorAll&&!SOLO){var r=n.querySelectorAll(rts());for(var j=0;j<r.length;j++)walk(r[j])}continue}if(n.__mxs){proc(n)}else walk(n)}mo.takeRecords()}
 function sch(){if(!T)T=setTimeout(run,120)}
 mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="childList"){for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeType===1){n.__mxs=0;Q.add(n)}}}else{m.target.__mxs=1;Q.add(m.target)}}sch()});
 function start(){if(SOLO){Q.add(document.body)}else{document.querySelectorAll(rts()).forEach(function(n){Q.add(n)})}run();mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]})}
