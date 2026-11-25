@@ -251,6 +251,14 @@ p( false !== strpos( mxfv_such_html(), 'mxfv-aw' ) && false !== strpos( mxfv_suc
 // Traumjournal: eigener Bereich „Träume“ und Knopf mit Vorauswahl
 $B = mxfv_bereiche(); p( isset( $B['tr'] ) && 'Träume' === $B['tr'][0] && 'traum' === $B['tr'][4]['ansicht'] && $B['tr'][2] !== $B['nl'][2], 'Bereich „Träume“ gibt es neben dem Nachtlabor, mit eigener Farbe' );
 p( false !== strpos( mxfv_js(), 'data-mxfv-b' ), 'Der Knopf kann den Bereich vorwählen' );
+// Die Art des Eintrags zählt: „hypnagog“ zeigt zuerst die hypnagogen Einträge, nicht Träume, die das Wort nur im Text haben
+$ts0 = strtotime( '2026-11-01 12:00:00 UTC' );
+$arti = array(
+	array( 'b' => 'tr', 'bn' => 'Träume', 't' => 'Normaler Traum', 'ts' => $ts0 + 86400, 'd' => '2026-11-02', 'x' => 'Ich war am Meer und wollte später hypnagog werden, das habe ich im Traum gedacht.', 'u' => '' ),
+	array( 'b' => 'tr', 'bn' => 'Träume', 't' => 'Hypnagog: etwas gesehen', 'ts' => $ts0, 'd' => '2026-11-01', 'x' => 'Lichter und Muster vor dem Einschlafen.', 'u' => '' ),
+);
+$rh = mxfv_suche( $arti, 'hypnagog', array( 'heute' => $heute ) );
+p( count( $rh['treffer'] ) >= 1 && 'Hypnagog: etwas gesehen' === $rh['treffer'][0]['item']['t'], 'Suche nach „hypnagog“: Einträge dieser Art stehen zuerst' );
 // Karte
 $k = mxfv_karte();
 p( false !== strpos( $k, 'id="mxfv-ov"' ) && false !== strpos( $k, 'Archiv &amp; Auswertung' ) && false !== strpos( $k, 'data-n="nonce123"' ) && false !== strpos( $k, 'class="mxfv-q"' ), 'Karte mit Überschrift, Unterzeile und Suchfeld' );

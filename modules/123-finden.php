@@ -226,7 +226,7 @@ function mxfv_suche( $items, $q, $opt = array() ) {
 	$res = array( 'treffer' => array(), 'zeit' => $zeit, 'terme' => $terme, 'hits' => array(), 'fuzzy' => false, 'syn' => false, 'alle' => array(), 'idee' => '', 'phrasen' => $phr, 'von' => $von, 'bis' => $bis );
 	if ( ! $terme && ! $phr && '' === $von ) { return $res; }
 	// Wortschatz und Wortmengen der Einträge (nur Einträge im Zeitraum)
-	$vok = array(); $sets = array(); $kand = array();
+	$vok = array(); $sets = array(); $tsets = array(); $kand = array();
 	foreach ( $items as $i => $it ) {
 		if ( '' !== $von && ( '' === $it['d'] || $it['d'] < $von || $it['d'] > $bis ) ) { continue; }
 		$kand[] = $i; $set = array();
@@ -235,7 +235,7 @@ function mxfv_suche( $items, $q, $opt = array() ) {
 			if ( ! isset( $vok[ $k ] ) ) { $vok[ $k ] = array( 's' => mxfv_stamm( $k ), 'df' => 0 ); }
 			$vok[ $k ]['df']++;
 		}
-		$sets[ $i ] = $set;
+		$sets[ $i ] = $set; $tsets[ $i ] = array(); foreach ( mxfv_woerter( mxfv_norm( $it['t'] ) ) as $w ) { $tsets[ $i ][ mxfv_key( $w ) ] = 1; }
 	}
 	$ex = array(); $hits = array();
 	foreach ( $terme as $t ) {
@@ -248,7 +248,7 @@ function mxfv_suche( $items, $q, $opt = array() ) {
 	$nt = count( $terme ); $tr = array(); $nahe = $heute;
 	foreach ( $kand as $i ) {
 		$it = $items[ $i ]; $set = $sets[ $i ]; $sum = 0; $gef = 0;
-		foreach ( $terme as $t ) { $best = 0; foreach ( $ex[ $t ] as $w => $wt ) { if ( $wt > $best && isset( $set[ $w ] ) ) { $best = $wt; } } if ( $best > 0 ) { $gef++; $sum += $best; } }
+		foreach ( $terme as $t ) { $best = 0; $imtitel = false; foreach ( $ex[ $t ] as $w => $wt ) { if ( $wt > $best && isset( $set[ $w ] ) ) { $best = $wt; } if ( $wt >= 0.8 && isset( $tsets[ $i ][ $w ] ) ) { $imtitel = true; } } if ( $best > 0 ) { $gef++; $sum += $best + ( $imtitel ? 6 : 0 ); } } // Wort steckt in der Art des Eintrags (zum Beispiel „Hypnagog: etwas gesehen“): deutlich weiter oben
 		if ( $phr ) {
 			$nx = mxfv_norm( $it['x'] ); $ok = true;
 			foreach ( $phr as $p ) { if ( false === strpos( $nx, $p ) ) { $ok = false; break; } }
@@ -780,9 +780,9 @@ function mxfv_ki_kandidaten( $items, $frage, $v, $heute, $max = 30 ) {
 /** Schritt 2: Die KI bekommt kurze Ausschnitte und nennt die Nummern der wirklich passenden, beste zuerst. */
 function mxfv_ki_sortieren( $frage, $kand ) {
 	$B = mxfv_bereiche(); $z = array();
-	foreach ( $kand as $i => $t ) { $it = $t['item']; $z[] = ( $i + 1 ) . ' | ' . $B[ $it['b'] ][0] . ' | ' . ( '' !== $it['d'] ? $it['d'] : 'ohne Datum' ) . ' | ' . mb_substr( preg_replace( '/\s+/u', ' ', $it['x'] ), 0, 240 ); }
+	foreach ( $kand as $i => $t ) { $it = $t['item']; $z[] = ( $i + 1 ) . ' | ' . $B[ $it['b'] ][0] . ( '' !== (string) $it['t'] ? ' (' . $it['t'] . ')' : '' ) . ' | ' . ( '' !== $it['d'] ? $it['d'] : 'ohne Datum' ) . ' | ' . mb_substr( preg_replace( '/\s+/u', ' ', $it['x'] ), 0, 240 ); }
 	$sys = "Du sortierst Einträge aus dem eigenen Tagebuch und den Gesprächen einer Person nach ihrer Frage.\nAntworte NUR mit einem JSON-Objekt, ohne Text davor oder danach: {\"nummern\":[]}\n"
-		. "nummern: die Nummern der Einträge, die die Frage wirklich beantworten oder genau dazu passen, der beste zuerst, höchstens 12. Lass Einträge weg, die nur zufällig ein Wort teilen. Passt keiner, gib eine leere Liste.\nDie Einträge stehen als: Nummer | Bereich | Datum | Text.";
+		. "nummern: die Nummern der Einträge, die die Frage wirklich beantworten oder genau dazu passen, der beste zuerst, höchstens 12. Lass Einträge weg, die nur zufällig ein Wort teilen. Steht hinter dem Bereich in Klammern die Art des Eintrags und die Frage nennt eine Art (zum Beispiel hypnagog, Klartraum, Astralreise), nimm nur Einträge dieser Art und lass Träume weg, in denen das Wort nur im Text vorkommt. Passt keiner, gib eine leere Liste.\nDie Einträge stehen als: Nummer | Bereich | Datum | Text.";
 	list( $ok, $out ) = mxw_claude( $sys, array( array( 'role' => 'user', 'content' => 'Frage: ' . mb_substr( $frage, 0, 300 ) . "\n\nEinträge:\n" . implode( "\n", $z ) ) ), 160, 'finden' );
 	if ( ! $ok ) { return null; }
 	$j = mxfv_ki_json( $out ); if ( ! $j || ! isset( $j['nummern'] ) || ! is_array( $j['nummern'] ) ) { return null; }
