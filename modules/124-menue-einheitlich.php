@@ -80,6 +80,7 @@ function mxum_css() {
 @media(min-width:701px){.mxum{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:8px}.mxum .mxum-i,.mxum .mxum-i:hover,.mxum .mxum-i:focus{min-height:78px;font-size:13.5px!important}.mxum .mxum-i i{width:42px;height:42px;font-size:23px}.mxum .mxum-i i svg{width:24px;height:24px}.mxum .mxum-z i{font-size:30px;line-height:38px}}
 body.mxum-an .mxqe-fab{display:none!important}
 body.mxum-an .mxco-zt-wrap{margin:0 0 6px}body.mxum-an .mxco-zt{min-height:34px;padding:0 14px;border-radius:999px;font-size:13px}
+@media(max-width:700px){body.mxum-an .mxco-zt-wrap,body.mxum-an .mxco-zt{display:none!important}}
 html.mxum-lock,html.mxum-lock body{overflow:hidden!important}
 .mxum-ov[hidden]{display:none!important}
 .mxum-ov{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:flex-end;justify-content:center}
