@@ -163,6 +163,24 @@ p( 1 === substr_count( $h, 'class="mxfv-mb"' ) && false !== strpos( $h, 'Weitere
 // Bereichs-Auswahl mit Zählern
 $o = mxfv_bereich_optionen( array( 'lo' => 3, 'al' => 1 ), 'al' );
 p( false !== strpos( $o, 'Alle Bereiche (4)' ) && false !== strpos( $o, 'Logbuch (3)' ) && false !== strpos( $o, 'value="al" selected' ), 'Bereichs-Auswahl mit Zahlen' );
+$heute_ts = strtotime( $heute . ' 12:00:00 UTC' );
+// Weitere Quellen (Luna, Alma-Archiv, Medialität, Traumzeichen, Traumdeutung, Tageskarte, Entwicklung)
+$GLOBALS['M'] = array(
+	'mxkl_chat' => array( 'k1' => array( array( 'r' => 'u', 't' => 'Ich sehe im Klartraum immer eine Treppe', 'ts' => $heute_ts ), array( 'r' => 'a', 't' => 'Lass uns die Treppe genauer ansehen', 'ts' => $heute_ts ), array( 'r' => 's', 't' => 'Systemzeile geheim', 'ts' => $heute_ts ) ) ),
+	'mxkl_notizen' => array( array( 'typ' => 'satz', 't' => 'Ich bin sicher im Traum', 'ts' => '2026-11-10' ) ),
+	'mxtf_chats' => array( 'a1' => array( array( 't' => 'Titel', 'ts' => $heute_ts, 'msgs' => array( array( 'r' => 'u', 't' => 'Meine Mutter macht mir Druck', 'ts' => $heute_ts ) ) ) ) ),
+	'mxme_e' => array( array( 'id' => 1, 'ts' => $heute_ts, 'd' => '2026-11-12', 'b' => 'hellsehen', 'u' => 2, 'r' => 'ja', 't' => 'Karte erraten: Herz', 'z' => '' ) ),
+	'mxnl_zeichen' => array( array( 'n' => 'Fliegende Katze', 'b' => '' ) ),
+	'mxtd_analysen' => array( array( 'id' => 'x', 'ts' => '2026-11-11 10:00:00', 'titel' => 'Wasser Muster', 'frage' => 'Was bedeutet Wasser', 'text' => 'Wasser steht oft fuer Gefuehle.', 'refs' => array( 'abc123' ) ) ),
+	'mxtg_d' => array( '2026-11-09' => array( 'k' => 1, 'c' => array( 'slot1' => array( 's' => 4, 't' => 'Heute gelassen gewesen' ) ) ) ),
+	'mxen_gs' => array( 'abc' => array( array( 'ts' => $heute_ts, 'a' => 3, 'n' => 5, 'nt' => 'Ich muss alles allein schaffen' ) ) ),
+);
+$kor2 = mxfv_korpus( 8 ); $alle = json_encode( $kor2, JSON_UNESCAPED_UNICODE );
+p( count( $kor2 ) >= 8, 'weitere Quellen liefern Einträge (' . count( $kor2 ) . ')' );
+foreach ( array( 'Treppe', 'sicher im Traum', 'Mutter', 'Karte erraten', 'Fliegende Katze', 'Wasser steht', 'gelassen', 'allein schaffen' ) as $w ) { p( false !== strpos( $alle, $w ), 'Quelle enthält: ' . $w ); }
+p( false === strpos( $alle, 'Systemzeile geheim' ) && false === strpos( $alle, 'abc123' ) && false === strpos( $alle, 'hellsehen' ), 'keine Systemzeilen, Kennungen oder technischen Wörter in den Treffern' );
+$r = mxfv_suche( $kor2, 'Katze', array( 'heute' => $heute ) ); p( 1 === ( $r['alle']['nl'] ?? 0 ), 'Traumzeichen im Nachtlabor gefunden' );
+$r = mxfv_suche( $kor2, 'Karte', array( 'heute' => $heute ) ); p( 1 === ( $r['alle']['me'] ?? 0 ), 'Medialität als eigener Bereich gefunden' );
 // Karte
 $k = mxfv_karte();
 p( false !== strpos( $k, 'id="mxfv-ov"' ) && false !== strpos( $k, 'Archiv &amp; Auswertung' ) && false !== strpos( $k, 'data-n="nonce123"' ) && false !== strpos( $k, 'class="mxfv-q"' ), 'Karte mit Überschrift, Unterzeile und Suchfeld' );

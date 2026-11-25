@@ -316,6 +316,7 @@ function mxfv_bereiche() {
 		'ma' => array( 'Matrix & Realität', '🌀', '#3f7f8c', 'Reality Switch, Traumzeichen', array( 'ansicht' => 'matrix' ) ),
 		'nl' => array( 'Nachtlabor', '🌙', '#2f5f9e', 'Träume, Hypnagogie, Astralreisen', array( 'ansicht' => 'nachtlabor' ) ),
 		'we' => array( 'Wahrnehmungen & Erkenntnisse', '✨', '#1f8a63', 'Erkenntnisse, Wahrnehmungen, Synchronizitäten', array( 'ansicht' => 'medial' ) ),
+		'me' => array( 'Medialität', '👁️', '#a35d4f', 'Hellsehen, Hellfühlen, Telekinese, Drittes Auge', array( 'ansicht' => 'medial' ) ),
 		'al' => array( 'Alma & Gespräche', '🦋', '#8a8f3a', 'Gespräche mit Alma, Durchlauf, Wandel', array() ),
 		'en' => array( 'Meine Entwicklung', '📈', '#6b8f71', 'Tragende Sätze, Muster, Verlauf', array() ),
 		'co' => array( 'Community', '💬', '#5a86c8', '52 Wochen und deine Beiträge im Talk', array( 'ansicht' => 'lesen' ) ),
@@ -447,17 +448,106 @@ function mxfv_q_community( $uid, $add ) {
 	$wpdb->suppress_errors( $st );
 }
 /** Alle durchsuchbaren Einträge der Person (nur die eigenen, nur lesen) */
+/** Gesprächs-Nachrichten (Rolle r: u = du, a/q = Mentorin oder Alma, s = Systemzeile) zu einem Text zusammenfassen, je Tag ein Block */
+function mxfv_msgs_bloecke( $msgs, $ich, $sie ) {
+	$tage = array();
+	foreach ( (array) $msgs as $m ) {
+		if ( ! is_array( $m ) || 's' === ( $m['r'] ?? '' ) ) { continue; }
+		$t = trim( (string) ( $m['t'] ?? '' ) ); if ( '' === $t ) { continue; }
+		$ts = (int) ( $m['ts'] ?? 0 ); $d = $ts ? wp_date( 'Y-m-d', $ts ) : '';
+		$tage[ $d ][] = ( 'u' === ( $m['r'] ?? '' ) ? $ich : $sie ) . ': ' . $t;
+	}
+	return $tage;
+}
+function mxfv_gespraech_add( $add, $b, $typ, $tage, $ts, $u ) {
+	foreach ( $tage as $d => $z ) {
+		$blk = '';
+		foreach ( $z as $l ) { if ( '' !== $blk && mb_strlen( $blk ) + mb_strlen( $l ) > 4500 ) { $add( $b, $typ, $ts, (string) $d, $blk, $u ); $blk = ''; } $blk .= ( '' === $blk ? '' : "\n\n" ) . $l; }
+		if ( '' !== $blk ) { $add( $b, $typ, $ts, (string) $d, $blk, $u ); }
+	}
+}
+/** Klartraum mit Luna: Gespräche, Archiv, Notizen und Check-ins */
+function mxfv_q_luna( $uid, $add ) {
+	$u = function_exists( 'mxkt_url' ) ? mxkt_url() : '';
+	foreach ( mxfv_liste_meta( $uid, 'mxkl_chat' ) as $msgs ) { mxfv_gespraech_add( $add, 'nl', 'Gespräch mit Luna', mxfv_msgs_bloecke( $msgs, 'Du', 'Luna' ), 0, $u ); }
+	foreach ( mxfv_liste_meta( $uid, 'mxkl_archiv' ) as $a ) { if ( is_array( $a ) ) { mxfv_gespraech_add( $add, 'nl', 'Gespräch mit Luna', mxfv_msgs_bloecke( $a['msgs'] ?? array(), 'Du', 'Luna' ), (int) ( $a['ts'] ?? 0 ), $u ); } }
+	$typen = array( 'satz' => 'Tragender Satz', 'frage' => 'Frage an Luna', 'idee' => 'Idee', 'erkenntnis' => 'Erkenntnis' );
+	foreach ( mxfv_liste_meta( $uid, 'mxkl_notizen' ) as $x ) {
+		if ( ! is_array( $x ) || '' === trim( (string) ( $x['t'] ?? '' ) ) ) { continue; }
+		$d = is_string( $x['ts'] ?? null ) && preg_match( '/^\d{4}-\d{2}-\d{2}/', $x['ts'] ) ? substr( $x['ts'], 0, 10 ) : '';
+		$add( 'nl', $typen[ $x['typ'] ?? '' ] ?? 'Notiz zu Klartraum', is_numeric( $x['ts'] ?? null ) ? (int) $x['ts'] : 0, $d, (string) $x['t'], $u );
+	}
+	foreach ( mxfv_liste_meta( $uid, 'mxkl_log' ) as $d => $zeile ) {
+		if ( ! is_array( $zeile ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $d ) ) { continue; }
+		foreach ( $zeile as $k => $x ) { if ( is_array( $x ) && '' !== trim( (string) ( $x['n'] ?? '' ) ) && '_' !== substr( (string) $k, 0, 1 ) ) { $add( 'nl', 'Klartraum-Training', 0, (string) $d, (string) $x['n'], $u ); } }
+	}
+}
+/** Alma-Archiv: alle abgeschlossenen Runden, ältere Gespräche, eigene Themen und gespeicherte Traumdeutungen */
+function mxfv_q_alma_archiv( $uid, $add ) {
+	$u = function_exists( 'mxtf_url' ) && function_exists( 'mxtf_ok' ) && mxtf_ok() ? mxtf_url() : '';
+	foreach ( mxfv_liste_meta( $uid, 'mxtf_chats' ) as $runden ) {
+		if ( ! is_array( $runden ) ) { continue; }
+		if ( isset( $runden['msgs'] ) ) { $runden = array( $runden ); }
+		foreach ( $runden as $r ) { if ( is_array( $r ) ) { mxfv_gespraech_add( $add, 'al', 'Wandel-Gespräch', mxfv_msgs_bloecke( $r['msgs'] ?? array(), 'Du', 'Alma' ), (int) ( $r['ts'] ?? 0 ), $u ); } }
+	}
+	foreach ( array( 'mxtf_arch' ) as $meta ) { foreach ( mxfv_liste_meta( $uid, $meta ) as $r ) { if ( is_array( $r ) ) { mxfv_gespraech_add( $add, 'al', 'Wandel-Gespräch', mxfv_msgs_bloecke( $r['msgs'] ?? array(), 'Du', 'Alma' ), (int) ( $r['ts'] ?? 0 ), $u ); } } }
+	foreach ( mxfv_liste_meta( $uid, 'mxtf_gespr' ) as $r ) { if ( is_array( $r ) ) { mxfv_gespraech_add( $add, 'al', 'Alma-Gespräch', mxfv_msgs_bloecke( $r['msgs'] ?? array(), 'Du', 'Alma' ), (int) ( $r['ts'] ?? 0 ), $u ); } }
+	foreach ( mxfv_liste_meta( $uid, 'mxtf_d' ) as $x ) { if ( is_array( $x ) ) { $tx = array_merge( array( (string) ( $x['t'] ?? '' ) ), mxfv_flach( $x['f'] ?? array() ) ); $tx = array_filter( array_map( 'trim', $tx ) ); if ( $tx ) { $add( 'al', 'Wandel-Notiz', (int) ( $x['ts'] ?? 0 ), '', implode( "\n", $tx ), $u ); } } }
+	foreach ( mxfv_liste_meta( $uid, 'mxtf_eigen' ) as $n ) { if ( is_string( $n ) && '' !== trim( $n ) ) { $add( 'al', 'Eigenes Wandel-Thema', 0, '', $n, $u ); } }
+	foreach ( mxfv_liste_meta( $uid, 'mxtd_analysen' ) as $a ) {
+		if ( ! is_array( $a ) ) { continue; }
+		$ts = is_string( $a['ts'] ?? null ) ? (int) strtotime( $a['ts'] ) : (int) ( $a['ts'] ?? 0 );
+		$add( 'nl', 'Traumdeutung', $ts, '', trim( (string) ( $a['titel'] ?? '' ) . "\n" . (string) ( $a['frage'] ?? '' ) . "\n" . (string) ( $a['text'] ?? '' ) ), function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'nachtlabor' ) ) : '' );
+	}
+}
+/** Medialität: Übungen mit Notiz und Zielbild */
+function mxfv_q_medialitaet( $uid, $add ) {
+	$u = function_exists( 'mxme_url' ) ? mxme_url() : '';
+	foreach ( mxfv_liste_meta( $uid, 'mxme_e' ) as $x ) {
+		if ( ! is_array( $x ) ) { continue; }
+		$tx = array_filter( array( trim( (string) ( $x['z'] ?? '' ) ), trim( (string) ( $x['t'] ?? '' ) ) ) );
+		if ( $tx ) { $add( 'me', 'Medialität-Übung', (int) ( $x['ts'] ?? 0 ), is_string( $x['d'] ?? null ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $x['d'] ) ? $x['d'] : '', implode( "\n", $tx ), $u ); }
+	}
+}
+/** Nachtlabor: Traumzeichen */
+function mxfv_q_nacht_mehr( $uid, $add ) {
+	$u = function_exists( 'mxco_url' ) ? mxco_url( array( 'ansicht' => 'nachtlabor' ) ) : '';
+	foreach ( mxfv_liste_meta( $uid, 'mxnl_zeichen' ) as $x ) { if ( is_array( $x ) && '' !== trim( (string) ( $x['n'] ?? '' ) ) ) { $add( 'nl', 'Traumzeichen', 0, '', (string) $x['n'], $u ); } }
+}
+/** Zähler-Notizen (Tabelle), eigener Zähler und Tageskarten-Check-ins */
+function mxfv_q_zaehler_tag( $uid, $add ) {
+	global $wpdb;
+	if ( function_exists( 'mxz_t' ) && isset( $wpdb ) && is_object( $wpdb ) ) {
+		$namen = array(); if ( function_exists( 'mxz_liste' ) ) { foreach ( (array) mxz_liste() as $c ) { $namen[ $c['slug'] ?? '' ] = (string) ( $c['titel'] ?? '' ); } }
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT zaehler, tag, notiz FROM ' . mxz_t() . " WHERE user_id=%d AND notiz IS NOT NULL AND notiz<>'' ORDER BY tag DESC LIMIT 1500", $uid ) );
+		foreach ( (array) $rows as $r ) { $add( 'lo', 'Zähler-Notiz' . ( ! empty( $namen[ $r->zaehler ] ) ? ' (' . $namen[ $r->zaehler ] . ')' : '' ), 0, (string) $r->tag, (string) $r->notiz, mxfv_url( 'lo' ) ); }
+	}
+	$e = get_user_meta( $uid, 'mxz_eigen', true );
+	if ( is_array( $e ) && '' !== trim( (string) ( $e['name'] ?? '' ) ) ) { $add( 'lo', 'Eigener Zähler', 0, '', (string) $e['name'], mxfv_url( 'lo' ) ); }
+	foreach ( mxfv_liste_meta( $uid, 'mxtg_d' ) as $d => $x ) {
+		if ( ! is_array( $x ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $d ) ) { continue; }
+		foreach ( (array) ( $x['c'] ?? array() ) as $c ) { if ( is_array( $c ) && '' !== trim( (string) ( $c['t'] ?? '' ) ) ) { $add( 'lo', 'Tageskarte', 0, (string) $d, (string) $c['t'], '' ); } }
+	}
+}
+/** Meine Entwicklung: Notizen zu Aspekten (Anfangs-/Endstand) */
+function mxfv_q_entwicklung_mehr( $uid, $add ) {
+	foreach ( mxfv_liste_meta( $uid, 'mxen_gs' ) as $rows ) {
+		if ( ! is_array( $rows ) ) { continue; }
+		foreach ( $rows as $x ) { if ( is_array( $x ) && '' !== trim( (string) ( $x['nt'] ?? '' ) ) ) { $add( 'en', 'Glaubenssatz-Verlauf', (int) ( $x['ts'] ?? 0 ), '', (string) $x['nt'], '' ); } }
+	}
+}
 function mxfv_korpus( $uid ) {
 	static $cache = array(); if ( isset( $cache[ $uid ] ) ) { return $cache[ $uid ]; }
-	$it = array(); $B = mxfv_bereiche();
-	$add = function ( $b, $typ, $ts, $d, $text, $u = '' ) use ( &$it, $B ) {
+	$it = array(); $B = mxfv_bereiche(); $gesehen = array();
+	$add = function ( $b, $typ, $ts, $d, $text, $u = '' ) use ( &$it, &$gesehen, $B ) {
 		$text = trim( preg_replace( "/[ \t]+/u", ' ', preg_replace( '/(\r?\n){3,}/', "\n\n", strip_tags( (string) $text ) ) ) );
 		if ( mb_strlen( $text ) < 2 || count( $it ) >= 15000 ) { return; }
+		$h = md5( mb_strtolower( $text ) ); if ( isset( $gesehen[ $h ] ) ) { return; } $gesehen[ $h ] = 1;
 		if ( '' === $d && $ts ) { $d = wp_date( 'Y-m-d', (int) $ts ); }
 		if ( ! $ts && '' !== $d ) { $ts = (int) strtotime( $d . ' 12:00:00 UTC' ); }
 		$it[] = array( 'b' => isset( $B[ $b ] ) ? $b : 'no', 'bn' => $B[ $b ][0] ?? '', 't' => $typ, 'ts' => (int) $ts, 'd' => (string) $d, 'x' => mb_substr( $text, 0, 6000 ), 'u' => $u );
 	};
-	foreach ( array( 'mxfv_q_logbuch', 'mxfv_q_traeume', 'mxfv_q_alma', 'mxfv_q_beobachter', 'mxfv_q_entwicklung', 'mxfv_q_community' ) as $fn ) {
+	foreach ( array( 'mxfv_q_logbuch', 'mxfv_q_traeume', 'mxfv_q_alma', 'mxfv_q_beobachter', 'mxfv_q_entwicklung', 'mxfv_q_community', 'mxfv_q_luna', 'mxfv_q_alma_archiv', 'mxfv_q_medialitaet', 'mxfv_q_nacht_mehr', 'mxfv_q_zaehler_tag', 'mxfv_q_entwicklung_mehr' ) as $fn ) {
 		try { $fn( $uid, $add ); } catch ( \Throwable $e ) { /* eine kaputte Quelle darf die Suche nicht stoppen */ }
 	}
 	return $cache[ $uid ] = $it;
