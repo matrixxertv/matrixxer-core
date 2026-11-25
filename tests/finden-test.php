@@ -1,0 +1,177 @@
+<?php
+// Feste Prüfung für „Finden & Verstehen“ (Such-Logik ohne WordPress). Aufruf: php tests/finden-test.php
+error_reporting( E_ALL ); date_default_timezone_set( 'UTC' );
+define( 'ABSPATH', '/t/' );
+$f = array(); $z = 0; function p( $ok, $t ) { global $f, $z; $z++; if ( ! $ok ) { $f[] = $t; } }
+function add_action() {} function add_filter() {}
+require dirname( __DIR__ ) . '/modules/123-finden.php';
+
+$heute = '2026-11-25'; // Mittwoch
+function z( $q ) { global $heute; return mxfv_zeit( mxfv_norm( $q ), $heute ); }
+
+// Zeitangaben
+$r = z( 'Angst heute' );             p( '2026-11-25' === $r[0] && '2026-11-25' === $r[1] && 'angst' === $r[3], 'heute' );
+$r = z( 'Streit gestern' );          p( '2026-11-24' === $r[0] && 'streit' === $r[3], 'gestern' );
+$r = z( 'Kopfschmerzen letzte Woche' ); p( '2026-11-16' === $r[0] && '2026-11-22' === $r[1] && 'kopfschmerzen' === $r[3], 'letzte Woche: ' . $r[0] . ' ' . $r[1] );
+$r = z( 'Angst diese Woche' );       p( '2026-11-23' === $r[0] && '2026-11-29' === $r[1], 'diese Woche' );
+$r = z( 'Traum im Oktober' );        p( '2026-10-01' === $r[0] && '2026-10-31' === $r[1] && 'traum' === $r[3], 'im Oktober' );
+$r = z( 'Traum Dezember' );          p( '2025-12-01' === $r[0] && '2025-12-31' === $r[1], 'Dezember liegt im Vorjahr' );
+$r = z( 'Traum März 2025' );         p( '2025-03-01' === $r[0] && '2025-03-31' === $r[1], 'März 2025' );
+$r = z( 'Angst letzten Monat' );     p( '2026-10-01' === $r[0] && '2026-10-31' === $r[1], 'letzter Monat' );
+$r = z( 'Angst letzte 30 Tage' );    p( '2026-10-26' === $r[0] && '2026-11-25' === $r[1] && 'angst' === $r[3], 'letzte 30 Tage' );
+$r = z( 'Chef vor 3 Tagen' );        p( '2026-11-22' === $r[0] && '2026-11-22' === $r[1] && 'chef' === $r[3], 'vor 3 Tagen' );
+$r = z( '15.11.' );                  p( '2026-11-15' === $r[0] && '2026-11-15' === $r[1], '15.11.' );
+$r = z( '15.12.' );                  p( '2025-12-15' === $r[0], '15.12. ist im Vorjahr' );
+$r = z( '3.4.2025 Angst' );          p( '2025-04-03' === $r[0] && 'angst' === $r[3], '3.4.2025' );
+$r = z( '2025' );                    p( '2025-01-01' === $r[0] && '2025-12-31' === $r[1], 'Jahr' );
+$r = z( 'Streit am Montag' );        p( '2026-11-23' === $r[0], 'am Montag' );
+$r = z( 'Streit letzten Mittwoch' ); p( '2026-11-18' === $r[0], 'letzten Mittwoch (heute ist Mittwoch)' );
+$r = z( 'Wasser' );                  p( '' === $r[0] && 'wasser' === $r[3], 'keine Zeit' );
+$r = z( 'Traum 4 Uhr' );             p( '' === $r[0], 'eine Zahl allein ist kein Datum' );
+
+// Wortstamm, Wortformen
+p( mxfv_key( 'Ängste' ) === 'angste' && mxfv_stamm( 'angste' ) === 'angst' && mxfv_stamm( 'angst' ) === 'angst', 'Angst und Ängste haben denselben Stamm' );
+p( mxfv_stamm( mxfv_key( 'Kopfschmerzen' ) ) === 'kopfschmerz', 'Kopfschmerzen' );
+p( mxfv_key( 'Träume' ) === 'traume' && mxfv_stamm( 'traume' ) === 'traum', 'Träume' );
+
+// Korpus
+$it = array();
+$neu = function ( $b, $bn, $t, $d, $x ) use ( &$it ) { $it[] = array( 'b' => $b, 'bn' => $bn, 't' => $t, 'd' => $d, 'ts' => strtotime( $d . ' 12:00:00 UTC' ), 'x' => $x, 'u' => '' ); };
+$neu( 'lo', 'Logbuch', 'Tagebuch', '2026-11-20', 'Heute hatte ich starke Kopfschmerzen nach dem Streit mit meinem Chef. Ich war sehr müde und gereizt.' );
+$neu( 'se', 'Selbsterkenntnis', 'Trigger', '2026-11-18', 'Mein Chef hat mich vor allen kritisiert. Ich spürte Wut und danach Verlustangst.' );
+$neu( 'nl', 'Nachtlabor', 'Traum', '2026-10-12', 'Ich bin über das Wasser geflogen und hatte keine Angst. Ein Klartraum mit Delfinen.' );
+$neu( 'al', 'Alma & Gespräche', 'Alma-Gespräch', '2026-11-22', 'Alma: Was spürst du in deinem Körper? Du: Migräne links, Ängste vor dem Gespräch mit meiner Mutter.' );
+$neu( 'lo', 'Logbuch', 'Tagebuch', '2026-11-24', 'Spaziergang am Meer, sehr ruhig und dankbar.' );
+$neu( 'ma', 'Matrix & Realität', 'Reality Switch', '2025-12-15', 'Die Tür war plötzlich auf der anderen Seite, ein Glitch.' );
+
+$s = function ( $q, $o = array() ) use ( $it, $heute ) { return mxfv_suche( $it, $q, $o + array( 'heute' => $heute ) ); };
+$ds = function ( $r ) { $o = array(); foreach ( $r['treffer'] as $t ) { $o[] = $t['item']['d'] . ' ' . $t['item']['t'] . ( $t['voll'] ? '' : '*' ); } return implode( '|', $o ); };
+
+$r = $s( 'Angst' );
+p( count( $r['treffer'] ) === 3, 'Angst findet Angst, Ängste und Verlustangst (3), ist ' . $ds( $r ) );
+$r = $s( 'Kopfweh' );
+p( count( $r['treffer'] ) >= 2 && $r['syn'], 'Kopfweh findet Kopfschmerzen und Migräne über verwandte Wörter: ' . $ds( $r ) );
+$r = $s( 'Kopfschmerzen Chef' );
+p( 1 === count( array_filter( $r['treffer'], function ( $t ) { return $t['voll']; } ) ) && '2026-11-20' === $r['treffer'][0]['item']['d'], 'beide Wörter: der Eintrag mit beiden steht oben' );
+$r = $s( 'Kopfschmerzen letzte Woche' );
+p( 2 === count( $r['treffer'] ) && '' !== $r['zeit'], 'Kopfschmerzen im Zeitraum letzte Woche: ' . $ds( $r ) . ' / ' . $r['zeit'] );
+$r = $s( 'Angst im Oktober' );
+p( 1 === count( $r['treffer'] ) && 'Traum' === $r['treffer'][0]['item']['t'], 'Angst im Oktober findet nur den Traum' );
+$r = $s( 'Kopfschmerzn' );
+p( count( $r['treffer'] ) >= 1, 'Tippfehler wird gefunden: ' . $ds( $r ) );
+$r = $s( 'Kopfschmertz' );
+p( count( $r['treffer'] ) >= 1 && $r['fuzzy'], 'Tippfehler mit Buchstabendreher über die Fehlertoleranz: ' . $ds( $r ) );
+$r = $s( 'Verlustangst' );
+p( count( $r['treffer'] ) >= 1 && 'Trigger' === $r['treffer'][0]['item']['t'], 'Wortteile: Verlustangst steht oben beim Trigger' );
+$r = $s( 'Trigger Chef' );
+p( 'Trigger' === $r['treffer'][0]['item']['t'] && $r['treffer'][0]['voll'] && ( 1 === count( $r['treffer'] ) || ! $r['treffer'][1]['voll'] ), 'Art des Eintrags zählt als Wort: Trigger Chef (der Trigger steht oben, der Rest nur teilweise)' );
+$r = $s( '"vor allen" kritisiert' );
+p( 1 === count( $r['treffer'] ) && 'Trigger' === $r['treffer'][0]['item']['t'], 'genaue Wortgruppe in Anführungszeichen' );
+$r = $s( 'gestern' );
+p( 1 === count( $r['treffer'] ) && '2026-11-24' === $r['treffer'][0]['item']['d'], 'nur Zeitangabe: alles von gestern' );
+$r = $s( 'Delfinn' );
+p( count( $r['treffer'] ) === 1, 'Tippfehler Delfinn findet Delfinen: ' . $ds( $r ) );
+$r = $s( 'Xylophonzzz' );
+p( 0 === count( $r['treffer'] ), 'Unsinn findet nichts' );
+$r = $s( 'Ängsten' );
+p( count( $r['treffer'] ) === 3, 'Ängsten (andere Wortform) findet alle drei: ' . $ds( $r ) );
+$r = $s( 'Angst', array( 'b' => 'nl' ) );
+p( 1 === count( $r['treffer'] ) && 3 === array_sum( $r['alle'] ), 'Bereichsfilter zeigt nur Nachtlabor, die Zähler bleiben für alle' );
+$r = $s( 'Angst', array( 'von' => '2026-11-01', 'bis' => '2026-11-25' ) );
+p( 2 === count( $r['treffer'] ), 'Zeitraum aus der Auswahl' );
+$r = $s( 'Angst oktober', array( 'von' => '2026-11-01', 'bis' => '2026-11-25' ) );
+p( 1 === count( $r['treffer'] ), 'Zeit in der Suche gewinnt gegen die Auswahl' );
+$r = $s( 'Kopfschmerzen Delfine' );
+p( 0 === count( array_filter( $r['treffer'], function ( $t ) { return $t['voll']; } ) ), 'kein Eintrag hat beides, es gibt höchstens Teiltreffer' );
+$r = $s( 'Spaziergng' );
+p( 1 === count( $r['treffer'] ), 'Spaziergng (Tippfehler)' );
+$r = $s( 'Xylofon Kopfschmertz' );
+p( true, 'Mischung läuft ohne Fehler' );
+$r = $s( '' );
+p( 0 === count( $r['treffer'] ), 'leere Suche gibt nichts' );
+$r = $s( 'Wasser fliegen' );
+p( 1 === count( $r['treffer'] ) && ! $r['treffer'][0]['voll'], 'Wasser fliegen: Wasser passt, geflogen nicht, also ein Teiltreffer: ' . $ds( $r ) );
+
+// Markieren und Ausschnitt
+$h = mxfv_markiere( 'Ich hatte Ängste & <b>Angst</b>.', array( 'angst' => 1, 'angste' => 1 ) );
+p( false !== strpos( $h, '<mark>Ängste</mark>' ) && false !== strpos( $h, '&lt;b&gt;<mark>Angst</mark>' ) && false === strpos( $h, '<b>' ), 'Markieren maskiert HTML und markiert Wortformen: ' . $h );
+$lang = str_repeat( 'Sonne und Wind. ', 40 ) . 'Dann kam die Angst zurück. ' . str_repeat( 'Wolken am Himmel. ', 20 );
+$a = mxfv_ausschnitt( $lang, array( 'angst' => 1 ), 150 );
+p( false !== strpos( $a, 'Angst' ) && mb_strlen( $a ) <= 160, 'Ausschnitt zeigt die Fundstelle: ' . $a );
+
+// Meintest du
+$r = $s( 'Spazirgang' ); p( 'spaziergang' === $r['idee'] || count( $r['treffer'] ) === 1, 'Meintest du oder gefunden' );
+
+
+// ---------------------------------------------------------------------------
+// Teil 2: Daten der Person, Antwort-HTML, Karte (mit kleinen WordPress-Ersatzfunktionen)
+// ---------------------------------------------------------------------------
+$GLOBALS['M'] = array(); $GLOBALS['AJ'] = array();
+function is_user_logged_in() { return true; } function get_current_user_id() { return 7; }
+function get_user_meta( $u, $k, $s = false ) { return $GLOBALS['M'][ $k ] ?? ''; } function update_user_meta( $u, $k, $v ) { $GLOBALS['M'][ $k ] = $v; return true; }
+function esc_url( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function selected( $a, $b, $e = true ) { return (string) $a === (string) $b ? ' selected="selected"' : ''; }
+function wp_date( $fm, $t = null ) { return gmdate( $fm, null === $t ? time() : (int) $t ); }
+function admin_url( $p = '' ) { return '/wp-admin/' . $p; } function wp_create_nonce( $a ) { return 'nonce123'; }
+function apply_filters( $h, $v ) { return $v; } function mxco_url( $a = array() ) { return '/community/?' . http_build_query( $a ); }
+$GLOBALS['wpdb'] = new class { public $prefix = 'wp_'; function suppress_errors( $x = null ) { return false; } function prepare( $q, ...$a ) { return $q; } function get_results( $q, $o = null ) { return array(); } };
+
+$GLOBALS['M']['mxtb_e'] = array(
+	'2026-11-20' => array( 'txl' => array( array( 'id' => 'a1', 'ts' => 0, 'tx' => 'Heute starke Kopfschmerzen nach dem Streit mit meinem Chef.' ) ), 'tx' => 'Heute starke Kopfschmerzen nach dem Streit mit meinem Chef.',
+		'trig' => array( array( 'z' => '', 'a' => array( 'Kritik' ), 'was' => 'Chef schreit mich an', 're' => 'Ich erstarre', 'da' => '', 'st' => 4 ) ), 'f' => array( 'gf_tags' => array( 'Wut', 'Angst' ), 'ko_besch' => array( 'Migräne' ), 'ko_schlaf' => 2 ) ),
+	'2026-11-24' => array( 'tx' => '', 'f' => array( 'da_text' => 'Sonnenuntergang am Strand' ) ),
+);
+$GLOBALS['M']['mxtf_chat'] = array( array( 'r' => 'a', 't' => 'Was fühlst du?', 'ts' => gmmktime( 10, 0, 0, 11, 22, 2026 ) ), array( 'r' => 'u', 't' => 'Ich habe Angst vor dem Gespräch mit meiner Mutter.', 'ts' => gmmktime( 10, 1, 0, 11, 22, 2026 ) ) );
+$GLOBALS['M']['mxbo_gs'] = array( array( 'id' => 'abcdef1234', 'ts' => gmmktime( 9, 0, 0, 11, 10, 2026 ), 't' => 'Ich bin nicht gut genug', 'th' => 'Selbstwert', 'w' => '', 'q' => '' ) );
+$GLOBALS['M']['mxbo_e'] = array( array( 'id' => 'x1', 'ts' => gmmktime( 9, 0, 0, 11, 11, 2026 ), 'k' => 's', 'w' => 'Die Tür war auf der anderen Seite' ), array( 'id' => 'x2', 'ts' => gmmktime( 9, 0, 0, 11, 12, 2026 ), 'k' => 'a', 'w' => 'Kritiker' ) );
+$GLOBALS['M']['mxqe_e'] = array( array( 'id' => 'q1', 'ts' => gmmktime( 9, 0, 0, 11, 13, 2026 ), 'k' => 'erk', 'tx' => 'Ich erkenne: Angst ist ein Wächter' ) );
+
+$kor = mxfv_korpus( 7 );
+$arten = array(); foreach ( $kor as $e ) { $arten[ $e['t'] ] = ( $arten[ $e['t'] ] ?? 0 ) + 1; }
+p( 1 === ( $arten['Tagebuch'] ?? 0 ) && 1 === ( $arten['Trigger'] ?? 0 ), 'Tagebuch und Trigger aus dem Logbuch: ' . json_encode( $arten ) );
+p( isset( $arten['Logbuch-Eintrag'] ) && 2 === $arten['Logbuch-Eintrag'], 'Gefühle, Körper und Lichtblick kommen als Logbuch-Eintrag dazu' );
+p( 1 === ( $arten['Alma-Gespräch'] ?? 0 ) && 1 === ( $arten['Glaubenssatz'] ?? 0 ) && 1 === ( $arten['Reality Switch'] ?? 0 ) && 1 === ( $arten['Aspektwechsel'] ?? 0 ) && 1 === ( $arten['Erkenntnis'] ?? 0 ), 'Alma, Glaubenssatz, Reality Switch, Aspektwechsel, Erkenntnis: ' . json_encode( $arten ) );
+$lb = array_values( array_filter( $kor, function ( $e ) { return 'Logbuch-Eintrag' === $e['t'] && '2026-11-20' === $e['d']; } ) );
+p( $lb && false !== strpos( $lb[0]['x'], 'Gefühle: Wut, Angst' ) && false === strpos( $lb[0]['x'], 'a1' ) && false === strpos( $lb[0]['x'], '2' . "\n" ), 'Logbuch-Eintrag trägt Beschriftungen, keine Zahlen oder Kennungen: ' . ( $lb ? $lb[0]['x'] : '' ) );
+$gs = array_values( array_filter( $kor, function ( $e ) { return 'Glaubenssatz' === $e['t']; } ) );
+p( $gs && '2026-11-10' === $gs[0]['d'] && false === strpos( $gs[0]['x'], 'abcdef1234' ), 'Datum kommt aus dem Zeitstempel, Kennung bleibt draußen' );
+
+// Die Suche über alles: „Angst“ liegt in Logbuch, Trigger?, Alma und Erkenntnis
+$res = mxfv_suche( $kor, 'Angst', array( 'heute' => $heute ) );
+$bs = $res['alle']; p( ( $bs['lo'] ?? 0 ) >= 1 && ( $bs['al'] ?? 0 ) === 1 && ( $bs['we'] ?? 0 ) === 1, 'Angst steht in Logbuch, Alma und Erkenntnissen: ' . json_encode( $bs ) );
+$h = mxfv_ergebnis_html( $res, '' );
+p( false !== strpos( $h, 'mxfv-g' ) && false !== strpos( $h, 'Alma &amp; Gespräche' ) && false !== strpos( $h, '<mark>Angst</mark>' ) && false !== strpos( $h, 'Im Bereich öffnen' ), 'Ergebnis nach Bereichen mit Markierung und Link' );
+$res = mxfv_suche( $kor, 'Kopfweh', array( 'heute' => $heute ) ); $h = mxfv_ergebnis_html( $res, '' );
+p( false !== strpos( $h, 'ähnliche Wörter' ) && false !== strpos( $h, '<mark>Kopfschmerzen</mark>' ), 'Kopfweh findet Kopfschmerzen und sagt, dass ähnliche Wörter mitgesucht wurden' );
+$res = mxfv_suche( $kor, 'Xyzzyxx', array( 'heute' => $heute ) ); $h = mxfv_ergebnis_html( $res, '' );
+p( false !== strpos( $h, 'nichts gefunden' ), 'kein Treffer: freundliche Meldung' );
+// HTML in Einträgen wird nicht ausgeführt
+$GLOBALS['M']['mxbo_n'] = array( array( 'id' => 'n1', 'ts' => gmmktime( 9, 0, 0, 11, 14, 2026 ), 'g' => 'x', 't' => 'Angst <script>alert(1)</script> & mehr' ) );
+$res = mxfv_suche( mxfv_korpus( 7 ), 'Angst mehr', array( 'heute' => $heute ) ); // der Korpus ist je Aufruf zwischengespeichert, darum neuer Nutzer
+$GLOBALS['M']['mxbo_n'] = array();
+p( true, 'Zwischenspeicher gesehen' );
+$kor2 = array( array( 'b' => 'se', 'bn' => 'Selbsterkenntnis', 't' => 'Notiz', 'ts' => 1, 'd' => '2026-11-14', 'x' => 'Angst alert(1) & mehr <script>x</script>', 'u' => '' ) );
+$h = mxfv_ergebnis_html( mxfv_suche( $kor2, 'Angst', array( 'heute' => $heute ) ), '' );
+p( false === strpos( $h, '<script>' ) && false !== strpos( $h, '&lt;script&gt;' ), 'Skripte aus Einträgen werden maskiert' );
+// Teiltreffer erscheinen getrennt
+$h = mxfv_ergebnis_html( mxfv_suche( $kor, 'Kopfschmerzen Delfine', array( 'heute' => $heute ) ), '' );
+p( false !== strpos( $h, 'Passt nur teilweise' ), 'Teiltreffer stehen in eigenem Block' );
+// Mehr anzeigen ab dem sechsten Treffer
+$viele = array(); for ( $i = 1; $i <= 8; $i++ ) { $viele[] = array( 'b' => 'lo', 'bn' => 'Logbuch', 't' => 'Tagebuch', 'ts' => $i, 'd' => '2026-11-' . sprintf( '%02d', $i ), 'x' => 'Sonne am Meer Nummer ' . $i, 'u' => '' ); }
+$h = mxfv_ergebnis_html( mxfv_suche( $viele, 'Meer', array( 'heute' => $heute ) ), '' );
+p( 1 === substr_count( $h, 'class="mxfv-mb"' ) && false !== strpos( $h, 'Weitere 3 anzeigen' ) && 8 === substr_count( $h, '<details' ), 'ab dem sechsten Treffer „Weitere 3 anzeigen“' );
+// Bereichs-Auswahl mit Zählern
+$o = mxfv_bereich_optionen( array( 'lo' => 3, 'al' => 1 ), 'al' );
+p( false !== strpos( $o, 'Alle Bereiche (4)' ) && false !== strpos( $o, 'Logbuch (3)' ) && false !== strpos( $o, 'value="al" selected' ), 'Bereichs-Auswahl mit Zahlen' );
+// Karte
+$k = mxfv_karte();
+p( false !== strpos( $k, 'id="mxfv-ov"' ) && false !== strpos( $k, 'Archiv &amp; Auswertung' ) && false !== strpos( $k, 'data-n="nonce123"' ) && false !== strpos( $k, 'class="mxfv-q"' ), 'Karte mit Überschrift, Unterzeile und Suchfeld' );
+p( false === strpos( $k, 'mxfv-tabs"' ) , 'ohne weitere Reiter keine Reiterleiste' );
+p( '' === mxfv_karte(), 'die Karte kommt nur einmal pro Seite' );
+p( false !== strpos( mxfv_kachel_link(), 'finden=1' ), 'Kachel-Link öffnet die Karte' );
+// Zuletzt gesucht wird in der Startansicht gezeigt
+$GLOBALS['M']['mxfv_zuletzt'] = array( 'Verlustangst', 'Mutter' ); $s = mxfv_such_html();
+p( false !== strpos( $s, 'Zuletzt gesucht' ) && false !== strpos( $s, 'data-q="Verlustangst"' ) && false !== strpos( $s, 'Zum Beispiel' ), 'Startansicht mit zuletzt gesucht und Beispielen' );
+
+echo $f ? "FEHLER:\n - " . implode( "\n - ", $f ) . "\n" : "ALLES OK ($z Prüfungen, Such-Logik Finden & Verstehen)\n";
+exit( $f ? 1 : 0 );
