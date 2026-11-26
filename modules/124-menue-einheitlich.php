@@ -322,15 +322,17 @@ else if(bg&&bg[3]>.3){var l=L(bg);
  else{me="solid";
   var w=e.offsetWidth,h=e.offsetHeight;
   var hd=w>=400&&h>=36&&h<=100;
-  if(hd&&!gl&&bgi==="none"){me="dark";var ac=M(SA(GL,1.5),[255,255,255],.25);
+  if(gl&&w>=200&&h>=60&&!(ov&&w>240&&h>180)){me="dark";set(e,"background-image","linear-gradient(135deg,"+R(M(DK,SA(GL,1.5),.36),1)+","+R(M(DK,SA(GL,1.5),.14),1)+")");set(e,"background-color",R(M(DK,SA(GL,1.5),.2),1));set(e,"box-shadow","0 0 0 1px "+R(GL,.55)+",0 0 16px "+R(GL,.4)+",inset 0 1px 0 rgba(255,255,255,.3)")}
+  else if(hd&&!gl&&bgi==="none"){me="dark";var ac=M(SA(GL,1.5),[255,255,255],.25);
    set(e,"background-color",R(M(DK,SA(GL,2.8),.16),1));
    set(e,"background-image","linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 55%,rgba(0,0,0,.2))");
    set(e,"box-shadow","inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 "+R(ac,.95)+"")}
   else if(!gl&&bgi==="none"&&w>=40&&h>=28&&h<=140&&!(ov&&w>240&&h>180)){
    var mc=M(SA(GL,1.5),DK,.42),sh=cs.boxShadow;
+   if(h>=56||w>=200){me="dark";set(e,"background-color",R(M(DK,SA(GL,1.5),.2),.95));set(e,"background-image","linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 55%)");set(e,"box-shadow","0 0 0 1px "+R(GL,.35)+",inset 0 1px 0 rgba(255,255,255,.22)")}else{
    set(e,"background-color",R(mc,bg[3]>=.95?1:bg[3]));
    set(e,"background-image","linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.06) 50%,rgba(0,0,0,.24))");
-   set(e,"box-shadow","inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.2),0 0 8px "+R(mc,.45)+(sh&&sh!=="none"?","+sh:""))}}}
+   set(e,"box-shadow","inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.2),0 0 8px "+R(mc,.45)+(sh&&sh!=="none"?","+sh:""))}}}}
 CX.set(e,me);
 var lit=0;if(me.indexOf("dark")===0||(me==="darkb")){var c=P(cs.color);if(c&&c[3]>.2&&L(c)<.5){var cc=R(X(c,.99),Math.max(.97,c[3]));set(e,"color",cc);set(e,"-webkit-text-fill-color",cc);lit=1}else if(c&&c[3]>.2&&L(c)>=.5&&L(c)<.97&&S(c)<70){var c2=R(X(c,.92),Math.max(.97,c[3]));set(e,"color",c2);set(e,"-webkit-text-fill-color",c2);lit=1}}
 if(!lit){var tf=cs.webkitTextFillColor,cl=cs.color;if(tf&&cl&&tf!==cl)set(e,"-webkit-text-fill-color","currentcolor")}
