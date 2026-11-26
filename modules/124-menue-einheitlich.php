@@ -273,7 +273,7 @@ else if(bg&&bg[3]>.3){var l=L(bg);
  else if(l>.78){var ne=S(bg)<16,base=ne?[255,255,255]:bg,bd=P(cs.borderTopColor),bw=parseFloat(cs.borderTopWidth)>0&&cs.borderTopStyle!=="none"&&bd&&bd[3]>.1;
   var gc=bw&&S(bd)>=22?(L(bd)<.55?X(bd,.5):bd):GL;
   var sheet=ov&&e.offsetWidth>240&&e.offsetHeight>180&&par!=="darkb";
-  var hb=M(SA(gc,1.5),[255,255,255],.3),tn=SA(ne?gc:base,2.8),nest=par==="dark"||par==="darkb",bigp=e.offsetWidth*e.offsetHeight>90000,fc=M(DK,tn,bigp?(sheet?.1:.13):(nest?.36:.3));
+  var hb=M(SA(gc,1.5),[255,255,255],.3),tn=SA(ne||S(base)<40?gc:base,2.8),nest=par==="dark"||par==="darkb",bigp=e.offsetWidth*e.offsetHeight>90000,fc=M(DK,tn,bigp?(sheet?.1:.13):(nest?.44:.38));
   set(e,"background-color",R(fc,sheet?.98:(bigp?.96:.92)));
   set(e,"background-image",bigp?"linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%)":"linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,0) 48%,rgba(0,0,0,.22))");
   var th=e.offsetHeight<30;
@@ -286,7 +286,7 @@ else if(bg&&bg[3]>.3){var l=L(bg);
  else{me="solid";
   var w=e.offsetWidth,h=e.offsetHeight;
   if(!gl&&bgi==="none"&&w>=40&&h>=28&&h<=140&&!(ov&&w>240&&h>180)){
-   var mc=M(SA(bg,1.7),DK,.24),sh=cs.boxShadow;
+   var mc=S(bg)<40?M(SA(GL,1.5),DK,.42):M(SA(bg,1.7),DK,.24),sh=cs.boxShadow;
    set(e,"background-color",R(mc,bg[3]>=.95?1:bg[3]));
    set(e,"background-image","linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.06) 50%,rgba(0,0,0,.24))");
    set(e,"box-shadow","inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.2),0 0 16px "+R(mc,.6)+(sh&&sh!=="none"?","+sh:""))}}}
