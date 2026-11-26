@@ -280,12 +280,12 @@ else if(bg&&bg[3]>.3){var l=L(bg);
   var gc=bw&&S(bd)>=22?(L(bd)<.55?X(bd,.5):bd):GL;
   var sheet=ov&&e.offsetWidth>240&&e.offsetHeight>180&&par!=="darkb";
   var bigp=e.offsetWidth*e.offsetHeight>90000;if(bigp)gc=GL;var hb=M(SA(gc,1.5),[255,255,255],.3),tn=SA(bigp||ne||S(base)<40?gc:base,2.8),nest=par==="dark"||par==="darkb",fc=M(bigp?[8,6,26]:DK,tn,bigp?(sheet?.06:.035):(nest?.44:.38));
-  set(e,"background-color",R(fc,sheet?.98:(bigp?.96:.92)));
+  set(e,"background-color",bigp&&!sheet?R(MP?[15,10,34]:[14,18,32],.58):R(fc,sheet?.98:(bigp?.96:.92)));
   set(e,"background-image",bigp?"linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%)":"linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,0) 48%,rgba(0,0,0,.22))");
   var th=e.offsetHeight<30;
   if(bw)set(e,"border-color",R(hb,1));
   var big=sheet||(e.offsetWidth>150&&e.offsetHeight>60&&par!=="darkb");
-  set(e,"box-shadow",th?"none":(bw?"":"0 0 0 1.5px "+R(hb,1)+",")+(nest?"0 0 8px "+R(gc,.45):"0 0 14px "+R(gc,.7)+",0 0 34px "+R(gc,.3))+",inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 "+(nest?"12px "+R(tn,.1):"22px "+R(tn,.22)));
+  set(e,"box-shadow",th?"none":(bw?"":"0 0 0 1.5px "+R(hb,1)+",")+(bigp&&!sheet?"0 0 0 1px "+R(GL,.3)+",0 0 20px "+R(GL,.6)+(nest?"":",0 0 60px "+R(GL,.25)):nest?"0 0 8px "+R(gc,.45):"0 0 14px "+R(gc,.7)+",0 0 34px "+R(gc,.3))+",inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 "+(nest?"12px "+R(tn,.1):"22px "+R(tn,.22)));
   if(big){set(e,"-webkit-backdrop-filter","blur(14px) saturate(1.25)");set(e,"backdrop-filter","blur(14px) saturate(1.25)");me="darkb"}else me="dark";
   e.classList.add("mxg")}
  else if(l<.4){if(cs.position==="fixed"&&cs.top==="0px"&&cs.left==="0px"&&cs.right==="0px"&&cs.bottom==="0px"&&bg[3]<.95){set(e,"background-color","rgba(10,8,26,.93)");set(e,"-webkit-backdrop-filter","blur(16px)");set(e,"backdrop-filter","blur(16px)");me="darkb"}else{if(S(bg)<30&&bg[3]>.3&&e.offsetWidth>=120&&e.offsetHeight>=40)set(e,"background-color",R(M([6,5,24],GL,.08),.97));me=(cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none")?"darkb":"dark"}}
