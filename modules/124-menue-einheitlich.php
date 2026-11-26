@@ -273,7 +273,7 @@ else if(bg&&bg[3]>.3){var l=L(bg);
   set(e,"box-shadow",th?"none":(bw?"":"0 0 0 1.5px "+R(gc,.95)+",")+"0 0 10px "+R(gc,.3));
   if(big){set(e,"-webkit-backdrop-filter","blur(14px) saturate(1.25)");set(e,"backdrop-filter","blur(14px) saturate(1.25)");me="darkb"}else me="dark";
   e.classList.add("mxg")}
- else if(l<.4)me=(cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none")?"darkb":"dark";
+ else if(l<.4){if(cs.position==="fixed"&&cs.top==="0px"&&cs.left==="0px"&&cs.right==="0px"&&cs.bottom==="0px"&&bg[3]<.95){set(e,"background-color","rgba(10,8,26,.93)");set(e,"-webkit-backdrop-filter","blur(16px)");set(e,"backdrop-filter","blur(16px)");me="darkb"}else me=(cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none")?"darkb":"dark"}
  else me="solid"}
 CX.set(e,me);
 if(me.indexOf("dark")===0||(me==="darkb")){var c=P(cs.color);if(c&&c[3]>.2&&L(c)<.5){var cc=R(X(c,.93),c[3]);set(e,"color",cc);set(e,"-webkit-text-fill-color",cc)}}
