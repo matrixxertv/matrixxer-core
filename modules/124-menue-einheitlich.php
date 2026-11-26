@@ -90,6 +90,8 @@ body.mxum-bc{--rc:#4cc3ff}body.mxum-mp{--rc:#b388ff}
 .mxum.bc{--a:#4cc3ff;--ad:#04202f;--g:76,195,255}.mxum.mp{--a:#b388ff;--ad:#1f1150;--g:179,136,255}
 .mxum.bc .mxum-i,.mxum.bc .mxum-i:hover,.mxum.bc .mxum-i:focus{--c:#4cc3ff!important;background:linear-gradient(160deg,rgba(76,195,255,.24),rgba(8,14,42,.88))!important;border-color:#7fd8ff!important;box-shadow:0 0 12px rgba(76,195,255,.55),inset 0 1px 0 rgba(255,255,255,.35)!important}
 .mxum.mp .mxum-i,.mxum.mp .mxum-i:hover,.mxum.mp .mxum-i:focus{--c:#b388ff!important;background:linear-gradient(160deg,rgba(179,136,255,.26),rgba(14,8,42,.88))!important;border-color:#cdb0ff!important;box-shadow:0 0 12px rgba(179,136,255,.6),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.mxum.bc .mxum-i[data-mxum-open="mp"],.mxum.bc .mxum-i[data-mxum-open="mp"]:hover,.mxum.bc .mxum-i[data-mxum-open="mp"]:focus{--c:#b388ff!important;background:linear-gradient(160deg,rgba(179,136,255,.26),rgba(14,8,42,.88))!important;border-color:#cdb0ff!important;box-shadow:0 0 12px rgba(179,136,255,.6),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.mxum.mp .mxum-i[data-mxum-open="bc"],.mxum.mp .mxum-i[data-mxum-open="bc"]:hover,.mxum.mp .mxum-i[data-mxum-open="bc"]:focus{--c:#4cc3ff!important;background:linear-gradient(160deg,rgba(76,195,255,.24),rgba(8,14,42,.88))!important;border-color:#7fd8ff!important;box-shadow:0 0 12px rgba(76,195,255,.55),inset 0 1px 0 rgba(255,255,255,.35)!important}
 .mxum.bc .mxum-i.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #4cc3ff,0 0 16px rgba(76,195,255,.8)!important}.mxum.mp .mxum-i.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #b388ff,0 0 16px rgba(179,136,255,.8)!important}
 body.mxum-an .mxk.mxco{box-sizing:border-box;border-radius:22px;padding:10px}
 html:has(body.mxum-dk),html:has(body.mxum-dk) body{background-color:#07040f!important}
@@ -277,7 +279,7 @@ else if(bg&&bg[3]>.3){var l=L(bg);
  else if(l>.78){var ne=S(bg)<16,base=ne?[255,255,255]:bg,bd=P(cs.borderTopColor),bw=parseFloat(cs.borderTopWidth)>0&&cs.borderTopStyle!=="none"&&bd&&bd[3]>.1;
   var gc=bw&&S(bd)>=22?(L(bd)<.55?X(bd,.5):bd):GL;
   var sheet=ov&&e.offsetWidth>240&&e.offsetHeight>180&&par!=="darkb";
-  var hb=M(SA(gc,1.5),[255,255,255],.3),tn=SA(ne||S(base)<40?gc:base,2.8),nest=par==="dark"||par==="darkb",bigp=e.offsetWidth*e.offsetHeight>90000,fc=M(DK,tn,bigp?(sheet?.1:.13):(nest?.44:.38));
+  var bigp=e.offsetWidth*e.offsetHeight>90000;if(bigp)gc=GL;var hb=M(SA(gc,1.5),[255,255,255],.3),tn=SA(bigp||ne||S(base)<40?gc:base,2.8),nest=par==="dark"||par==="darkb",fc=M(DK,tn,bigp?(sheet?.1:.13):(nest?.44:.38));
   set(e,"background-color",R(fc,sheet?.98:(bigp?.96:.92)));
   set(e,"background-image",bigp?"linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%)":"linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,0) 48%,rgba(0,0,0,.22))");
   var th=e.offsetHeight<30;
@@ -289,7 +291,12 @@ else if(bg&&bg[3]>.3){var l=L(bg);
  else if(l<.4){if(cs.position==="fixed"&&cs.top==="0px"&&cs.left==="0px"&&cs.right==="0px"&&cs.bottom==="0px"&&bg[3]<.95){set(e,"background-color","rgba(10,8,26,.93)");set(e,"-webkit-backdrop-filter","blur(16px)");set(e,"backdrop-filter","blur(16px)");me="darkb"}else{if(S(bg)<30&&bg[3]>.3&&e.offsetWidth>=120&&e.offsetHeight>=40)set(e,"background-color",R(M([6,5,24],GL,.08),.97));me=(cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none")?"darkb":"dark"}}
  else{me="solid";
   var w=e.offsetWidth,h=e.offsetHeight;
-  if(!gl&&bgi==="none"&&w>=40&&h>=28&&h<=140&&!(ov&&w>240&&h>180)){
+  var pr=e.parentElement,hd=false;if(pr&&par==="darkb"&&w>=300&&h<=100){var r1=e.getBoundingClientRect(),r2=pr.getBoundingClientRect();hd=Math.abs(r1.top-r2.top)<=4&&r1.width>=r2.width-8}
+  if(hd&&!gl&&bgi==="none"){var ac=M(SA(S(bg)<40?GL:bg,1.8),[255,255,255],.25);
+   set(e,"background-color",R(M(DK,SA(GL,2.8),.16),1));
+   set(e,"background-image","linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 55%,rgba(0,0,0,.2))");
+   set(e,"box-shadow","inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 "+R(ac,.95)+",0 6px 16px "+R(ac,.18))}
+  else if(!gl&&bgi==="none"&&w>=40&&h>=28&&h<=140&&!(ov&&w>240&&h>180)){
    var mc=S(bg)<40?M(SA(GL,1.5),DK,.42):M(SA(bg,1.7),DK,.24),sh=cs.boxShadow;
    set(e,"background-color",R(mc,bg[3]>=.95?1:bg[3]));
    set(e,"background-image","linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.06) 50%,rgba(0,0,0,.24))");
