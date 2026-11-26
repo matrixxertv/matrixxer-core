@@ -111,6 +111,11 @@ body.mxum-bc{--rc:#4cc3ff}body.mxum-mp{--rc:#b388ff}
 .mxbn .mxbn-pane.sl :is(.mxbn-ueb .mxbn-ut,.mxbn-stk,.mxbn-eha):is(:hover,:focus,:active){background:rgba(var(--gl),.22)!important;border-color:rgb(var(--gl))!important;box-shadow:0 0 16px rgba(var(--gl),.6),inset 0 1px 0 rgba(255,255,255,.3)!important;transform:none}
 .mxbn .mxbn-pane.sl .mxbn-eha:is(:hover,:focus,:active){background:linear-gradient(135deg,rgb(var(--gl)),rgb(var(--g1)))!important}
 .mxbn .mxbn-pane.sl :is(.mxbn-ueb .mxbn-ut,.mxbn-stk,.mxbn-eha,.mxbn-sgold):is(:hover,:focus,:active) *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* Ruhe: nur Einführung und die 4 Bild-Karten leuchten, alles andere nur feine Kante */
+.mxbn .mxbn-pane.sl .mxbn-stk.breit,.mxbn .mxbn-pane.sl .mxbn-vbk,.mxbn .mxbn-pane.sl .mxbn-ueb .mxbn-ut,.mxbn .mxbn-pane.sl .mxbn-sq{border:1px solid rgba(var(--gl),.3)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important}
+.mxbn .mxbn-pane.sl .mxbn-stk.breit:hover,.mxbn .mxbn-pane.sl .mxbn-ueb .mxbn-ut:hover{border-color:rgba(var(--gl),.8)!important;box-shadow:0 0 12px rgba(var(--gl),.45),inset 0 1px 0 rgba(255,255,255,.2)!important}
+.mxbn .mxbn-pane.sl .mxbn-ehl{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:.85}
+@media(min-width:980px){.mxbn .mxbn-pane.sl .mxbn-bg4{flex:none!important;grid-auto-rows:auto!important;align-content:start}.mxbn .mxbn-pane.sl .mxbn-bg4 .mxbn-bk span,.mxbn .mxbn-pane.sl .mxbn-bg4 .mxbn-pi{flex:none!important;height:190px!important;min-height:0!important}}
 .mxbn .mxbn-pane.sl .mxbn-sq{background:rgba(var(--bg),.6)!important;border:1.5px solid rgba(var(--gl),.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)!important}
 .mxbn .mxbn-pane.sl .mxbn-sq .mxbn-sel{background:rgba(255,255,255,.06)!important;border:1px solid rgba(var(--gl),.6)!important}
 .mxbn .mxbn-pane.sl .mxbn-ueb .mxbn-ut{background:rgba(255,255,255,.05)!important;border:1px solid rgba(var(--gl),.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)!important}
