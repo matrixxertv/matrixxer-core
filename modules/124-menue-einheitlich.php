@@ -120,6 +120,16 @@ body.mxum-bc{--rc:#4cc3ff}body.mxum-mp{--rc:#b388ff}
 .mxbn .mxbn-pane .mxbn-sq .mxbn-sel{background:rgba(255,255,255,.06)!important;border:1px solid rgba(var(--gl),.6)!important}
 .mxbn .mxbn-pane .mxbn-ueb .mxbn-ut{background:rgba(255,255,255,.05)!important;border:1px solid rgba(var(--gl),.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)!important}
 .mxbn .mxbn-pane :is(.mxbn-ehs,.mxbn-eha,.mxbn-sgold,.mxbn-stk,.mxbn-sq,.mxbn-ueb .mxbn-ut) *{color:#fff!important;-webkit-text-fill-color:#fff!important}.mxbn .mxbn-pane :is(.mxbn-stk,.mxbn-ueb .mxbn-ut) small,.mxbn .mxbn-pane .mxbn-ehs span{color:#e4eefb!important;-webkit-text-fill-color:#e4eefb!important}.mxbn .mxbn-pane .mxbn-neu{color:#fff!important}
+/* Startseite: Themenfarbe der Welt (BaseCamp blau, Mentor Portal lila) */
+.mxa.mxn.mxn-t{--wg:76,195,255;--w1:46,150,230;--w2:28,95,175;--wb:14,18,32}.mxa.mxn.mxn-t[data-v="m"]{--wg:179,136,255;--w1:140,100,240;--w2:90,55,190;--wb:15,10,34}
+.mxa.mxn.mxn-t .mxn-kopf{background:rgba(var(--wb),.82)!important;border:1.5px solid rgb(var(--wg))!important;box-shadow:0 0 0 1px rgba(var(--wg),.3),0 0 20px rgba(var(--wg),.55),inset 0 1px 0 rgba(255,255,255,.3)!important}
+.mxa.mxn.mxn-t .mxn-bm button{background:rgba(var(--wb),.7)!important;color:#fff!important;border:1px solid rgba(var(--wg),.6)!important}
+.mxa.mxn.mxn-t .mxn-bm button.on{background:linear-gradient(135deg,rgb(var(--w1)),rgb(var(--w2)))!important;color:#fff!important;border-color:rgba(255,255,255,.5)!important;box-shadow:0 0 14px rgba(var(--wg),.6),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.mxa.mxn.mxn-t .mxn-bm button[data-v="m"]:not(.on){border-color:rgb(179,136,255)!important;box-shadow:0 0 10px rgba(179,136,255,.5)!important}.mxa.mxn.mxn-t[data-v="m"] .mxn-bm button[data-v="b"]:not(.on){border-color:rgb(76,195,255)!important;box-shadow:0 0 10px rgba(76,195,255,.5)!important}
+.mxa.mxn.mxn-t .mxn-lv{background:rgba(var(--wg),.18)!important;border:1px solid rgba(var(--wg),.8)!important;color:#fff!important}.mxa.mxn.mxn-t .mxn-lv *{color:#fff!important}
+.mxa.mxn.mxn-t .mxt-ch,.mxa.mxn.mxn-t .mxzk-bar{background:rgba(var(--wb),.82)!important;border:1.5px solid rgba(var(--wg),.85)!important;box-shadow:0 0 12px rgba(var(--wg),.4),inset 0 1px 0 rgba(255,255,255,.2)!important;color:#fff!important}
+.mxa.mxn.mxn-t .mxt-ch .rg{background:conic-gradient(rgb(var(--wg)) calc(var(--p)*1%),rgba(255,255,255,.14) 0)!important}.mxa.mxn.mxn-t .mxt-ch .rg span{color:rgb(var(--wg))!important;background:rgb(var(--wb))!important}.mxa.mxn.mxn-t .mxt-ch .st b{color:rgb(var(--wg))!important}.mxa.mxn.mxn-t .mxt-ch .tx b .rest{background:rgb(var(--wg))!important;color:#04202f!important}
+.mxa.mxn.mxn-t .mxzk-bar i{background:linear-gradient(135deg,rgb(var(--w1)),rgb(var(--w2)))!important;color:#fff!important}
 .mxum.bc .mxum-i.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #4cc3ff,0 0 16px rgba(76,195,255,.8)!important}.mxum.mp .mxum-i.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #b388ff,0 0 16px rgba(179,136,255,.8)!important}
 body.mxum-an .mxk.mxco{box-sizing:border-box;border-radius:22px;padding:10px}
 html:has(body.mxum-dk),html:has(body.mxum-dk) body{background-color:#07040f!important}
