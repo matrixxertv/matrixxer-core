@@ -86,7 +86,11 @@ function mxum_css() {
 .mxum.mp{--a:#a78bfa;--ad:#1f1150;--g:167,139,250;background:rgba(15,10,34,.58);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1.5px solid #b388ff;box-shadow:0 0 0 1px rgba(179,136,255,.35),0 0 20px rgba(179,136,255,.65),0 0 60px rgba(150,100,255,.3)}.mxum.bc{--a:#e58b7b;--ad:#3a1410;--g:229,139,123;background:rgba(14,18,32,.58);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1.5px solid #4cc3ff;box-shadow:0 0 0 1px rgba(76,195,255,.3),0 0 20px rgba(76,195,255,.6),0 0 60px rgba(76,195,255,.25)}
 .mxum.bc .mxum-i,.mxum.bc .mxum-i:hover,.mxum.bc .mxum-i:focus,.mxum.mp .mxum-i,.mxum.mp .mxum-i:hover,.mxum.mp .mxum-i:focus{background:rgba(255,255,255,.045)!important}
 .mxum .mxum-nm{font-size:12.5px;padding:0 13px 1px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-body.mxum-bc{--rc:#e58b7b}body.mxum-mp{--rc:#8b6cf0}
+body.mxum-bc{--rc:#4cc3ff}body.mxum-mp{--rc:#b388ff}
+.mxum.bc{--a:#4cc3ff;--ad:#04202f;--g:76,195,255}.mxum.mp{--a:#b388ff;--ad:#1f1150;--g:179,136,255}
+.mxum.bc .mxum-i,.mxum.bc .mxum-i:hover,.mxum.bc .mxum-i:focus{--c:#4cc3ff!important;background:linear-gradient(160deg,rgba(76,195,255,.24),rgba(8,14,42,.88))!important;border-color:#7fd8ff!important;box-shadow:0 0 12px rgba(76,195,255,.55),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.mxum.mp .mxum-i,.mxum.mp .mxum-i:hover,.mxum.mp .mxum-i:focus{--c:#b388ff!important;background:linear-gradient(160deg,rgba(179,136,255,.26),rgba(14,8,42,.88))!important;border-color:#cdb0ff!important;box-shadow:0 0 12px rgba(179,136,255,.6),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.mxum.bc .mxum-i.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #4cc3ff,0 0 16px rgba(76,195,255,.8)!important}.mxum.mp .mxum-i.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #b388ff,0 0 16px rgba(179,136,255,.8)!important}
 body.mxum-an .mxk.mxco{box-sizing:border-box;border-radius:22px;padding:10px}
 html:has(body.mxum-dk),html:has(body.mxum-dk) body{background-color:#07040f!important}
 body.mxum-dk,body.mxum-dk :is(#page,.site,#content,.site-content,.ast-container,#primary,.site-main,main,article,.entry-content,.ast-article-single,.ast-separate-container,.ast-separate-container #primary,.ast-separate-container .ast-article-single,.ast-separate-container .site-main>.ast-row,.ast-page-builder-template,.ast-plain-container,.hentry,.ast-article-post,.post-content,.mxk.mxco){background:transparent!important;background-image:none!important;box-shadow:none!important}
@@ -201,10 +205,10 @@ function mxum_html( $uid ) {
 	}
 
 	$h = mxum_css() . $z
-		. mxum_karte( 'bc', '&#127957;&#65039;', 'BaseCamp', '#e58b7b', '#3a1410', $bc )
-		. mxum_karte( 'atlas', '&#128506;&#65039;', 'Atlas', '#e58b7b', '#3a1410', $at, 'bc' )
-		. mxum_karte( 'tools', '&#129520;', 'Tools', '#d98aa8', '#3a0f22', $tl )
-		. ( $mp ? mxum_karte( 'mp', '&#129517;', 'Mentor Portal', '#a78bfa', '#1f1150', $mp ) : '' )
+		. mxum_karte( 'bc', '&#127957;&#65039;', 'BaseCamp', '#4cc3ff', '#04202f', $bc )
+		. mxum_karte( 'atlas', '&#128506;&#65039;', 'Atlas', '#4cc3ff', '#04202f', $at, 'bc' )
+		. mxum_karte( 'tools', '&#129520;', 'Tools', '#4cc3ff', '#04202f', $tl )
+		. ( $mp ? mxum_karte( 'mp', '&#129517;', 'Mentor Portal', '#b388ff', '#1f1150', $mp ) : '' )
 		. '<div class="mxsb-z">' . mxa_zk_zeilen( $uid, true ) . '</div>' . mxa_zk_karte() . mxa_labor_sheet()
 		. ( function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : '' ) . '<script>window.mxumDk=' . ( in_array( $a, mxum_hell(), true ) ? '0' : '1' ) . ';window.mxumB="' . ( 'mp' === $gr ? 'mxum-mp' : 'mxum-bc' ) . '"</script>' . mxum_js();
 	return $h;
