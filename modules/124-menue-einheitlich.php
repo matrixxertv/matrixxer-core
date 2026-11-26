@@ -102,6 +102,13 @@ body.mxum-bc{--rc:#4cc3ff}body.mxum-mp{--rc:#b388ff}
 .mxbn .mxbn-pane.sl .mxbn-stk,.mxbn .mxbn-pane.sl .mxbn-stk:not(.on){background:linear-gradient(to right,rgba(var(--gl),.3) var(--p,0%),rgba(var(--bg),.82) var(--p,0%))!important;border:1.5px solid rgb(var(--gl))!important;border-radius:20px!important;box-shadow:0 0 14px rgba(var(--gl),.45),inset 0 1px 0 rgba(255,255,255,.25)!important}
 .mxbn .mxbn-pane.sl .mxbn-stk.on{box-shadow:0 0 0 1.5px rgb(var(--gl)),0 0 22px rgba(var(--gl),.8),inset 0 1px 0 rgba(255,255,255,.3)!important}
 .mxbn .mxbn-pane.sl .mxbn-stk .mxbn-pi,.mxbn .mxbn-pane.sl .mxbn-ueb .mxbn-ut .mxbn-pi{filter:saturate(.8) brightness(.88);border-radius:18px 18px 0 0;box-shadow:inset 0 -36px 30px -18px rgba(var(--bg),.85)}
+.mxbn .mxbn-pane.sl .mxbn-vbk{background:rgba(var(--bg),.6)!important;border:1.5px solid rgba(var(--gl),.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)!important}
+.mxbn .mxbn-pane.sl .mxbn-vbk .mxbn-bar{background:rgba(255,255,255,.12)!important}.mxbn .mxbn-pane.sl .mxbn-vbk .mxbn-bar *{background:rgb(var(--gl))!important}.mxbn .mxbn-pane.sl .mxbn-vbk .mxbn-sel{background:rgba(255,255,255,.06)!important;border:1px solid rgba(var(--gl),.6)!important;color:#fff!important}
+.mxbn .mxbn-pane.sl .mxbn-vbk *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.mxbn .mxbn-pane.sl .mxbn-stk,.mxbn .mxbn-pane.sl .mxbn-stk:not(.on){background:rgba(var(--bg),.9)!important}
+.mxbn .mxbn-pane.sl .mxbn-stk{position:relative;overflow:hidden!important}.mxbn .mxbn-pane.sl .mxbn-stk::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:rgb(var(--gl));box-shadow:0 0 8px rgb(var(--gl))}
+.mxbn .mxbn-pane.sl .mxbn-stk .mxbn-pi,.mxbn .mxbn-pane.sl .mxbn-stk .mxbn-pi{position:relative}.mxbn .mxbn-pane.sl .mxbn-stk .mxbn-pi::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(var(--g1),.55),rgba(var(--bg),.55));mix-blend-mode:color}
+.mxbn .mxbn-pane.sl .mxbn-stk .mxbn-pi{filter:saturate(.55) brightness(.8)!important}
 .mxbn .mxbn-pane.sl .mxbn-sq{background:rgba(var(--bg),.6)!important;border:1.5px solid rgba(var(--gl),.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)!important}
 .mxbn .mxbn-pane.sl .mxbn-sq .mxbn-sel{background:rgba(255,255,255,.06)!important;border:1px solid rgba(var(--gl),.6)!important}
 .mxbn .mxbn-pane.sl .mxbn-ueb .mxbn-ut{background:rgba(255,255,255,.05)!important;border:1px solid rgba(var(--gl),.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)!important}
