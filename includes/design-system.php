@@ -1102,6 +1102,13 @@ html body.mxum-an .mxum.mxum.mp .mxum-i em{background:#1d0a40!important;color:#d
 /* 1.574.19 Mentor-Menue: Schilder schmaler, damit nichts ueberlappt */
 @media(min-width:701px){html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i span,html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i.on span{font-size:11px!important;padding:0 6px 1px!important;letter-spacing:-.1px;max-width:100%!important;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:1100px) and (min-width:701px){html body.mxum-an .mxum.mxum.mxum.mxum-pw .mxum-i.mxum-i.mxum-i span{font-size:10px!important;padding:0 4px 1px!important}}
+/* 1.574.20 Mentor Portal in Lila: Menue-Schilder und Kopfleiste der Startseite beim Wechsel */
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i span,html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.on span{background:linear-gradient(180deg,#cfb3ff,#9a68ee)!important;color:#1d0a40!important;box-shadow:0 1px 6px rgba(120,70,220,.55)!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.on span{box-shadow:0 0 10px 1px rgba(184,144,255,.85)!important}
+html body .mxa.mxn.mxn-t.mxn-t[data-v="m"] .mxn-kopf{border:1px solid #b890ff!important;box-shadow:0 0 10px rgba(184,144,255,.6),0 0 26px rgba(160,110,255,.25)!important}
+html body .mxa.mxn.mxn-t.mxn-t[data-v="m"] .mxn-kopf .mxn-bm button[data-v]:not(.on){border:1px solid #b890ff!important;color:#d9c2ff!important;box-shadow:0 0 8px rgba(184,144,255,.3)!important}
+html body .mxa.mxn.mxn-t.mxn-t[data-v="m"] .mxn-kopf .mxn-bm button[data-v].on{background:linear-gradient(180deg,#cfb3ff,#9a68ee)!important;color:#1d0a40!important;border:1px solid #b890ff!important;box-shadow:0 0 10px rgba(184,144,255,.55)!important}
+html body .mxa.mxn.mxn-t.mxn-t[data-v="m"] .mxn-kopf :is(h1,h2,.mxn-hl,.mxn-nm){color:#d9c2ff!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
