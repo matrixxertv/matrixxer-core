@@ -747,6 +747,23 @@ html body #mxfv-ov#mxfv-ov .mxfv-fr{color:#f1ede4!important}
 /* 1.574.1 Kopf-Knoepfe BaseCamp / Mentor Portal: kein Blau/Lila mehr */
 html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v]:not(.on),html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v="b"]:not(.on),html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v="m"]:not(.on){background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #dec892!important;color:#ebd38f!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
 html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v].on,html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v="b"].on,html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v="m"].on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important}
+/* 1.574.2 Menue-Fenster BaseCamp / Atlas / Tools / Mentor Portal und Labor: Schwarz/Gold */
+html body .mxum-ov .mxum-bg,html body .mxl-ov .mxl-bg{background:rgba(0,0,0,.82)!important}
+html body .mxum-ov .mxum-sh.mxum-sh{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3),0 0 24px rgba(0,0,0,.6)!important;color:#f1ede4!important}
+html body .mxum-ov .mxum-sh.mxum-sh h3{background:transparent!important;color:#ebd38f!important;border-bottom:1px solid rgba(222,200,146,.35)!important}
+html body .mxum-ov .mxum-sh.mxum-sh .mxum-x{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
+html body .mxum-ov .mxum-sh.mxum-sh .mxum-zur{border:1px solid #dec892!important;color:#ebd38f!important}
+html body .mxum-ov .mxum-sh.mxum-sh .mxum-t.mxum-t{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;box-shadow:none!important}
+html body .mxum-ov .mxum-sh.mxum-sh .mxum-t b{color:#f1ede4!important}html body .mxum-ov .mxum-sh.mxum-sh .mxum-t small{color:#d6cdb4!important}html body .mxum-ov .mxum-sh.mxum-sh .mxum-t u{color:#ebd38f!important}
+html body .mxum-ov .mxum-sh.mxum-sh .mxum-t i{filter:none}
+html body .mxl-ov .mxl-sh.mxl-sh{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3),0 0 24px rgba(0,0,0,.6)!important;color:#f1ede4!important}
+html body .mxl-ov .mxl-sh.mxl-sh h3{color:#ebd38f!important}html body .mxl-ov .mxl-sh.mxl-sh p{color:#d6cdb4!important}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-x{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-t.mxl-t{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.55)!important;box-shadow:none!important}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-ta b{background:transparent!important;color:#ebd38f!important;border-bottom:1px solid rgba(222,200,146,.3)!important}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-in,html body .mxl-ov .mxl-sh.mxl-sh .mxl-in span{background:transparent!important;color:#f1ede4!important}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-in small{color:#d6cdb4!important}html body .mxl-ov .mxl-sh.mxl-sh .mxl-in small.ok{color:#ebd38f!important}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-p.mxl-p{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:0!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

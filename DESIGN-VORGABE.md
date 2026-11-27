@@ -104,3 +104,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.39: Finden & Verstehen (Suche, Fragen): schwarz/gold, Formulare und Treffer in Sand.
 - 1.574.0: Fußzeile: Social-Knopf Twitch (twitch.tv/matrixxertv) hinter YouTube.
 - 1.574.1: Knöpfe BaseCamp/Mentor Portal im Kopf der Startseite: Gold statt Blau/Lila.
+- 1.574.2: Menü-Fenster BaseCamp, Atlas, Tools, Mentor Portal und Labor: schwarz/gold statt Blau und bunten Kacheln.
