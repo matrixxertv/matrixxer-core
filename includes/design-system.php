@@ -336,6 +336,27 @@ html body .mxse-sh.mxse-sh .mxse-md :is(b,span,p,div,a){color:inherit!important}
 /* freie Texte direkt auf dem schwarzen Karten-Koerper */
 html body .mxse-sh.mxse-sh .mxse-shb>:is(h3,h4,h5,p,label,small,span){color:#f1ede4!important}
 html body .mxse-sh.mxse-sh .mxse-shb>:is(h3,h4,h5){color:#ebd38f!important}
+/* 1.573.7 Mein Fortschritt / Level & Abzeichen (alle Fortschritt-Fenster) */
+html body .mxfn-ov.mxfn-ov{background:rgba(2,4,12,.78)}
+html body .mxfn-ov .mxfn-sh.mxfn-sh,html body .mxfn-sh.mxfn-sh{--c:#af8e3f!important;--p:#e2dac6!important;background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 10px rgba(222,200,146,.3),0 0 26px rgba(222,200,146,.1)!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shk{background:transparent!important;border-bottom:1px solid rgba(222,200,146,.35)!important;color:#ebd38f!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shk,html body .mxfn-sh.mxfn-sh .mxfn-shk *{background-color:transparent!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shk b{color:#ebd38f!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shk .mxfn-x{background:transparent!important;border:1px solid rgba(222,200,146,.5)!important;color:#f1ede4!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb{background:#ece6d6!important;color:#1a1530!important;border-radius:0 0 20px 20px}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(b,span,small,p,li,td,th,h4,h5,div,em,a:not(.mxk-btn)){color:#1a1530}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(small,.mxfn-h,.mxfn-s>small,.mxfn-zy){color:#4a4560}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg){background:#e2dac6!important;border:1px solid rgba(175,142,63,.35)!important;box-shadow:none!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-fort i,.mxfn-zb i,.mxfn-b i,.mxfn-br span,.mxfn-brs){background:rgba(26,21,48,.14)!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-fort u,.mxfn-zb u,.mxfn-b u,.mxfn-br span u,.mxfn-sa u){background:linear-gradient(180deg,#ebd38f,#d1ab56)!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-s>b,html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-s>h4{border-left-color:#af8e3f!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-tabs{background:transparent!important;border:0!important;padding:0!important;gap:8px}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-tabs button{background:transparent!important;color:#1a1530!important;border:1px solid rgba(175,142,63,.6)!important;box-shadow:none!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-tabs button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#af8e3f!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-lv li.am){background:#e2dac6!important;box-shadow:inset 0 0 0 1.5px #af8e3f!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxk-btn,a.mxk-btn){background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:1px solid #af8e3f!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-z em,.mxfn-z i,.mxfn-ab em){filter:grayscale(1) sepia(1) saturate(2) brightness(.7)}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-t :is(th){background:#e2dac6!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

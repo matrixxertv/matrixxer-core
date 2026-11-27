@@ -69,3 +69,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.4: aktiver Menüpunkt ohne Kachel, nur goldener Punkt unter dem Symbol.
 - 1.573.5: Konto & Settings komplett: dunkle Start-/Abmelden-Kacheln, Formulare/Schalter/Knöpfe in Sand/Gold (BaseCamp + Mentor Portal).
 - 1.573.6: Schnell einrichten (Fragen-Durchlauf) im Stil: schwarz/gold, Bereichsfarben alle Gold, Erkennungs-Ausnahme im Umfärbe-Skript.
+- 1.573.7: Mein Fortschritt / Level & Abzeichen (alle Fortschritt-Fenster): schwarzer Rahmen, goldene Kopfleiste, Sand-Inhalt, goldene Balken/Reiter.
