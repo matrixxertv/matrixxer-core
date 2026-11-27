@@ -704,6 +704,20 @@ html body.mxum-s .mxdd-zkh b,html body.mxum-s .mxdd-jb b{color:#ebd38f!important
 html body.mxum-s .mxdd-jb label{color:#f1ede4!important}
 html body.mxum-s .mxdd-jb textarea{background:#f1ede4!important;border:1px solid rgba(175,142,63,.6)!important;color:#1a1530!important}
 html body.mxum-s .mxdd-zko,html body.mxum-s .mxdd-jm{background:rgba(0,0,0,.9)!important}
+/* 1.573.36 Zaehler einstellen (Fenster aus Mein Tag): Schwarz/Gold, Inhalt in Sand */
+html body .mxdd-zko{background:rgba(0,0,0,.9)!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;color:#f1ede4!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks .mxdd-zkh{background:transparent!important;border-bottom:1px solid rgba(222,200,146,.35)!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks .mxdd-zkh b{color:#ebd38f!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks .mxdd-zkh button{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks .mxdd-zkb2{background:#ece6d6!important;margin:12px;border-radius:16px;color:#1a1530!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks .mxdd-zkb2 :is(p,span,b,small,label,h3,h4,li,em){color:#1a1530!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks .mxdd-zkb2 .mxk-card,html body .mxdd-zko .mxdd-zks.mxdd-zks .mxdd-zkb2 .mxse-d{background:#f1ede4!important;border:1px solid rgba(175,142,63,.5)!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-zt,html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-tabs{background:transparent!important;padding:0!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-zt button,html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-tabs button{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-zt button.on,html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-tabs button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#dec892!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-zp .mxfz-zf label{background:#f1ede4!important;border:1px solid rgba(175,142,63,.5)!important;color:#1a1530!important}
+html body .mxdd-zko .mxdd-zks.mxdd-zks .mxdd-zkm{color:#1a1530!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
