@@ -120,6 +120,15 @@ html body.mxum-w :is(.mxse-g,.mxse-sh){border:1.5px solid #dcb04a!important;box-
 html body.mxum-w :is(.mxse-g>header,.mxse-shk){border-bottom:1px solid rgba(184,144,47,.35)!important}
 html body.mxum-w .mxse-w .mxse-tabs{background:rgba(220,176,74,.08)!important;border:1px solid rgba(220,176,74,.45)}
 
+/* 1.571.4: Flieder raus. Karten, Kurskarten, Fortschrittsbalken und Knoepfe in den aufgehenden Fenstern: Creme, Gold, neutral. */
+html body.mxum-w :is(.mxse-sh,.mxse-w) *{--p:#faf8f3!important}
+html body.mxum-w :is(.mxse-sh,.mxse-p,.mxse-w) :is(.mxk-card,.mxk-account .mxk-card,[style*="#f3efff" i],[style*="#f5f3fb" i],[style*="#ece8fa" i],[style*="#f0eaff" i]){background:var(--mxw-2)!important;border-color:var(--mxw-r)!important;box-shadow:none!important}
+html body.mxum-w :is(.mxse-sh,.mxse-w) .mxk-bar{background:rgba(60,50,30,.12)!important}
+html body.mxum-w :is(.mxse-sh,.mxse-w) .mxk-bar>*{background:var(--mxw-g)!important}
+html body.mxum-w :is(.mxse-sh,.mxse-w) :is(.mxk-btn,button.mxk-btn,a.mxk-btn):not(.mxk-btn2):not(.rot):not(.mxse-db){background:var(--mxw-g)!important;color:#2a1c00!important;border:1px solid #b8902f!important;box-shadow:none!important}
+html body.mxum-w :is(.mxse-sh,.mxse-w) .mxk-btn.mxk-btn2{background:var(--mxw-2)!important;color:#2a1c00!important;border:1px solid #b8902f!important}
+html body.mxum-w :is(.mxse-sh,.mxse-w) :is(.mxse-c,.mxan-c){background:var(--mxw-2)!important;border:1px solid var(--mxw-r)!important}
+
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
