@@ -1270,6 +1270,34 @@ html body .site-content{padding-left:3px!important;padding-right:3px!important}
 html body:not(:has(.mxa.mxn)) .mxa,html body:not(:has(.mxa.mxn)) .mxln,html body:not(:has(.mxa.mxn)) .mxpm{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
 html body:not(:has(.mxa.mxn)) .mxa{padding-left:0!important;padding-right:0!important}
 }
+/* 1.574.33 Mein Tag: schwarzer Rahmen mit Gold, Reiter gold, Inhalte in Sand, Zaehler in Sand */
+html body .mxdd.mxdd.mxdd{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;color:#f1ede4!important;box-shadow:0 0 0 1px rgba(222,200,146,.12)!important}
+html body .mxdd.mxdd .mxdd-top b,html body .mxdd.mxdd .mxdd-top>b{color:#ebd38f!important}
+html body .mxdd.mxdd .mxdd-n{color:#ebd38f!important}
+html body .mxdd.mxdd .mxdd-top .mxdd-pz.mxdd-pz{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #dec892!important;color:#f1ede4!important;box-shadow:none!important}
+html body .mxdd.mxdd .mxdd-top .mxdd-pz.mxdd-pz.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#af8e3f!important}
+html body .mxdd.mxdd .mxdd-pzi{color:#d6cdb4!important}
+html body .mxdd.mxdd .mxdd-fertig{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxdd.mxdd .mxdd-next{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;box-shadow:none!important}
+html body .mxdd.mxdd .mxdd-next small,html body .mxdd.mxdd .mxdd-next span{color:#2a1c00!important}
+html body .mxdd-w .mxdd-tabs.mxdd-tabs{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;padding:5px!important}
+html body .mxdd-w .mxdd-tabs.mxdd-tabs button{background:transparent!important;color:#f1ede4!important;border:1px solid rgba(222,200,146,.35)!important;box-shadow:none!important}
+html body .mxdd-w .mxdd-tabs.mxdd-tabs button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#af8e3f!important}
+html body .mxdd.mxdd .mxdd-ft a{color:#ebd38f!important}
+/* geoeffnete Station: Kopf gold, Inhalt Sand */
+html body .mxdd.mxdd .mxsn-p.mxsn-p{background:#e2dac6!important;border:1px solid #c9b684!important}
+html body .mxdd.mxdd .mxsn-pk.mxsn-pk{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxdd.mxdd .mxsn-pk.mxsn-pk :is(b,i,small){color:#2a1c00!important}
+html body .mxdd.mxdd .mxsn-x.mxsn-x{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;border:1px solid #dec892!important}
+/* Zaehler */
+html body .mxdd-zk.mxdd-zk{background:#e2dac6!important;border:1px solid #c9b684!important}
+html body .mxdd-zk.mxdd-zk>h4{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxdd-zk .mxdd-zc.mxdd-zc{background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
+html body .mxdd-zk .mxdd-zc .zn em{color:#1a1530!important}
+html body .mxdd-zk .mxdd-zc .zs b{color:#7a5a12!important}html body .mxdd-zk .mxdd-zc .zs small{color:#4a4630!important}
+html body .mxdd-zk .mxdd-zc .zp.zp{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxdd-zk .mxdd-zc .zp.zg{background:transparent!important;color:#7a5a12!important}
+html body .mxdd-zk .mxdd-zc.zk{border-color:#af8e3f!important;background:#ece6d6!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

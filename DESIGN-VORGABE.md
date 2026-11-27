@@ -135,3 +135,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.30 Seitenrand am Handy noch schmaler (3 px).
 - 1.574.31 Volle Breite am Handy: ein kleines Skript misst die Huellen ueber Menue und Inhalten und nimmt ihren Seitenrand weg.
 - 1.574.32 Volle Breite: Startseite (Orbit, BaseCamp/Mentor Portal) ausgenommen, weil dort der Aufbau zerfiel.
+- 1.574.33 Mein Tag: schwarzer Rahmen mit Gold, goldene Reiter und Knoepfe, geoeffnete Station und Zaehler in Sand.
