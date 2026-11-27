@@ -301,6 +301,11 @@ body.mxum-s .mxsn-t.on,body.mxum-s .mxsn-t.on *{background:linear-gradient(180de
 body.mxum-s .mxsn-pk{background:transparent!important;color:#ebd38f!important;border-bottom:1px solid rgba(222,200,146,.35)!important}
 body.mxum-s .mxsn-pk *{color:#ebd38f!important}
 body.mxum-s .mxsn-p{background:linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important}
+/* 1.573.3 Symbole im Mischgold: weniger gelb, mehr Sandgold */
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i{filter:grayscale(1) sepia(1) saturate(1.45) hue-rotate(-4deg) brightness(1.3)!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on i{filter:grayscale(1) sepia(1) saturate(1.7) hue-rotate(-4deg) brightness(1.55) drop-shadow(0 0 6px rgba(222,200,146,.7))!important}
+html body.mxum-w .mxse-g.mxse-g :is(.mxse-k .i,.mxap-gk>i){filter:grayscale(1) sepia(1) saturate(1.45) hue-rotate(-4deg) brightness(1.3)!important}
+html body.mxum-w .mxse-g.mxse-g :is(.mxap-gk.on>i,.mxap-k.on>i){filter:grayscale(1) sepia(1) saturate(1.6) brightness(.55)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
