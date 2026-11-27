@@ -1157,6 +1157,37 @@ html body .mxln-sh .mxln-sf{border-top:1px solid rgba(222,200,146,.4)!important;
 html body .mxln-sh .mxln-x{background:rgba(222,200,146,.15)!important;border:1px solid #dec892!important;color:#ebd38f!important}
 html body .mxln-sh .mxln-ek{background:#e2dac6!important;border:1px solid #af8e3f!important;color:#1a1530!important}
 html body .mxln-sh .mxln-info,html body .mxln .mxln-info{color:#4a4630!important}
+/* 1.574.23 Logbuch: Schrift lesbar, Mein Tag bisher in Creme, helle Flaechen statt Mint/Blau */
+html body .mxln.mxln.mxln .mxln-mt.mxln-mt,html body .mxln.mxln.mxln .mxln-karte.mxln-mt,html body .mxln.mxln.mxln .mxln-h2r .mxln-karte,html body .mxln.mxln.mxln .mxln-hz .mxln-karte{background:#f1ede4!important;background-color:#f1ede4!important;border:1px solid #af8e3f!important;border-top:1px solid #af8e3f!important;color:#1a1530!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxln.mxln.mxln .mxln-mt.mxln-mt>.mxln-kt,html body .mxln.mxln.mxln .mxln-karte.mxln-mt>.mxln-kt{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:0!important;border-radius:10px!important;padding:6px 12px!important}
+html body .mxln.mxln.mxln .mxln-mt.mxln-mt>.mxln-kt *{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxln.mxln.mxln .mxln-mt.mxln-mt :is(.mxln-info,p){color:#4a4630!important;-webkit-text-fill-color:#4a4630!important}
+html body .mxln.mxln.mxln .mxln-mt.mxln-mt .mxln-zi{color:#1a1530!important}
+html body .mxln.mxln.mxln .mxln-mt.mxln-mt .mxln-zi *{color:#1a1530!important}
+html body .mxln.mxln.mxln .mxln-mt.mxln-mt .mxln-zi b{color:#7a5a12!important}
+html body .mxln.mxln.mxln .mxln-mt.mxln-mt .mxln-zi time{color:#4a4630!important}
+/* Text in Karten und Fenstern dunkel auf Sand */
+html body .mxln-sh.mxln-sh.mxln-sh .mxln-sb :is(p,label,li,small,summary,h2,h3,h4,.mxln-info,.mxln-lb,.mxln-fbk,.mxln-mw,.mxln-fq):not(.mxln-kt):not(.mxln-kt *):not(.mxln-pr):not(.mxln-pr *):not(button *){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxln-sh.mxln-sh.mxln-sh .mxln-sb .mxln-karte :is(p,label,li,span,small,div,summary,h2,h3,h4):not(.mxln-kt):not(.mxln-kt *):not(button *):not(.mxln-pr){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxln-sh.mxln-sh.mxln-sh .mxln-sb .mxln-karte .mxln-kt,html body .mxln-sh.mxln-sh.mxln-sh .mxln-sb .mxln-karte .mxln-kt *{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxln-sh.mxln-sh.mxln-sh .mxln-sb :is(.mxln-lb,.mxln-lk,.mxln-zyl){color:#7a5a12!important;-webkit-text-fill-color:#7a5a12!important}
+html body .mxln-sh.mxln-sh.mxln-sh .mxln-sb small{color:#4a4630!important;-webkit-text-fill-color:#4a4630!important}
+/* Eingaben, Datum, Knoepfe lesbar */
+html body :is(.mxln,.mxln-sh).mxln-sh .mxln-di,html body .mxln.mxln .mxln-di,html body .mxln-sh .mxln-sb input,html body .mxln-sh .mxln-sb textarea,html body .mxln-sh .mxln-sb select{background:#faf7ef!important;border:1px solid #af8e3f!important;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important;color-scheme:light!important;box-shadow:none!important}
+html body .mxln-sh .mxln-sb input::placeholder,html body .mxln-sh .mxln-sb textarea::placeholder{color:#7d7660!important;-webkit-text-fill-color:#7d7660!important}
+html body :is(.mxln,.mxln-sh) :is(.mxln-gh,.mxln-zur,.mxln-sg,.mxln-lnk){background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;color:#ebd38f!important;box-shadow:none!important}
+html body .mxln-sh .mxln-sb :is(.mxln-gh,.mxln-zur,.mxln-sg,.mxln-lnk) *{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxln-sh .mxln-sb :is(.mxln-opt,.mxln-gk,.mxln-chip,.mxln-fc):not(.on){background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important;-webkit-text-fill-color:#1a1530!important;box-shadow:none!important}
+html body .mxln-sh .mxln-sb :is(.mxln-opt,.mxln-gk,.mxln-chip,.mxln-fc):not(.on) *{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxln-sh .mxln-sb :is(.mxln-opt,.mxln-gk,.mxln-chip,.mxln-fc).on,html body .mxln-sh .mxln-sb :is(.mxln-opt,.mxln-gk,.mxln-chip,.mxln-fc).on *{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+/* Mint/Blau-Tints in Zahlen, Auswertung, Hinweisen -> Creme */
+html body .mxln-sh .mxln-zk.rz div{background:#f1ede4!important;border:1px solid #af8e3f!important}
+html body .mxln-sh .mxln-zk.rz b{background:#e2dac6!important;color:#7a5a12!important}
+html body .mxln-sh .mxln-zk.rz small{background:#f1ede4!important;color:#4a4630!important;border-top:1px solid #c9b684!important}
+html body .mxln-sh :is(.mxln-erg div,.mxln-zk div,.mxln-leg,.mxln-warn){background:#f1ede4!important;border-color:#c9b684!important}
+html body .mxln-sh .mxln-sb :is(.mxln-tr,.mxln-fz,.mxln-dy,.mxln-ez,.mxln-weg,.mxln-wege){background:#f1ede4!important;border-color:#c9b684!important;color:#1a1530!important}
+html body .mxln-sh .mxln-sb :is(.mxln-tr,.mxln-fz,.mxln-dy,.mxln-ez,.mxln-weg,.mxln-wege) *{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxln-sh .mxln-sb :is(.mxln-tr,.mxln-fz) :is(b,em){color:#7a5a12!important;-webkit-text-fill-color:#7a5a12!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
