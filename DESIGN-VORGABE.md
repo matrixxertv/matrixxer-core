@@ -59,3 +59,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.572.8: Menü-Symbole größer (Desktop 34 px, Handy 27 px).
 - 1.572.9: Zurück-Pfeil im Menü-Schild (BaseCamp/Mentor Portal), goldener Zurück-Knopf entfällt; Handy: Menü-Schrift weiß/fetter, Zeilen enger mit sehr dünner Goldlinie als Trenner.
 - 1.572.10 (Variante B): Kopfleisten (Admin, rechte Karte) schwarz mit goldenem Titel und feiner Goldlinie; Reiter ohne Kasten (Creme-Schrift, aktiv gold); Creme nur noch bei Inhaltskacheln und Formularen.
+- 1.572.11: Reiter (inaktiv) mit feiner Goldlinie, aktiver Reiter bleibt gold; bunte Kachel-Symbole in Konto & Settings/Admin einfarbig dunkelgold.

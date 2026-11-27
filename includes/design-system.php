@@ -205,6 +205,10 @@ html body.mxum-w .mxse-sh .mxse-shk .mxse-x.mxse-x{background:rgba(241,237,228,.
 html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs,html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt{background:transparent!important;border:0!important;box-shadow:none!important}
 html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on),html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on){background:transparent!important;border:1px solid transparent!important;color:#f1ede4!important;box-shadow:none!important}
 html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on):hover,html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on):hover{background:rgba(236,217,166,.1)!important}
+/* 1.572.11 Reiter mit feiner Goldlinie, Kachel-Symbole einfarbig dunkelgold */
+html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on),html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on){border:1px solid rgba(236,217,166,.4)!important}
+html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on):hover,html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on):hover{border-color:rgba(236,217,166,.7)!important}
+html body.mxum-w :is(.mxse-k .i,.mxse-d>summary .i,.mxse-start .i,.mxap-gk>i){filter:grayscale(1) sepia(1) saturate(2.4) brightness(.62) contrast(1.1)}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
