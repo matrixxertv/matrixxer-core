@@ -474,6 +474,45 @@ html body .mxa.mxn.mxn-t.mxn-t .mxn-ew,html body .mxa.mxn.mxn-t.mxn-t[data-v] .m
 html body #mxzk-ov{background:rgba(0,0,0,.92)!important}
 html body #mxzk-ov .mxzk-sh.mxzk-sh{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important}
 html body #mxzk-ov .mxn-zw.mxn-zw,html body #mxzk-ov a.mxn-z,html body #mxzk-ov .mxbo-mt,html body #mxzk-ov .mxzk-sh>a,html body #mxzk-ov .mxzk-sh :is(.mxzk-fb,.mxzk-fn,.mxfn-kt){background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.4)!important}
+/* 1.573.25 Academy: Schwarz/Gold, Inhalt in Sand */
+html body .mxac a.mxac-pk,html body .mxac .mxac-p,html body .mxac button.mxac-gk,html body .mxac .mxac-w,html body .mxac .mxac-n,html body .mxac details.mxac-l,html body .mxac .mxac-bar{--c:#af8e3f!important}
+html body .mxac.mxac .mxac-in{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3),0 0 20px rgba(222,200,146,.08)!important}
+html body .mxac.mxac .mxac-in h2{color:#ebd38f!important}
+html body .mxac.mxac .mxac-in .mxac-sub,html body .mxac.mxac .mxac-in .mxac-is small,html body .mxac.mxac .mxac-in .mxac-st{color:#f1ede4!important}
+html body .mxac.mxac .mxac-in p.mxac-tx,html body .mxac.mxac .mxac-in .mxac-is b{color:#f1ede4!important}
+html body .mxac.mxac .mxac-in .mxac-ew{color:#ebd38f!important}
+html body .mxac.mxac .mxac-in .mxac-is>div{background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(222,200,146,.4)!important}
+html body .mxac.mxac .mxac-in .mxac-is i{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxac.mxac .mxac-in .mxac-bar{background:rgba(255,255,255,.16)!important}
+html body .mxac.mxac .mxac-in .mxac-bar i,html body .mxac.mxac .mxac-bar i{background:#dec892!important}
+html body .mxac.mxac .mxac-ie{background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
+html body .mxac.mxac a.mxac-pk{background:#e2dac6!important;border:1px solid #dec892!important;box-shadow:0 0 0 1px rgba(222,200,146,.15)!important;color:#1a1530!important}
+html body .mxac.mxac a.mxac-pk .mxac-pi{background-color:#0a1124!important}
+html body .mxac.mxac a.mxac-pk b{color:#1a1530!important}
+html body .mxac.mxac a.mxac-pk small,html body .mxac.mxac a.mxac-pk .mxac-st{color:#4a4630!important}
+html body .mxac.mxac a.mxac-pk .mxac-bar{background:rgba(26,21,48,.15)!important}
+html body .mxac.mxac a.mxac-pk.on{background:#e2dac6!important;box-shadow:0 0 0 2px #af8e3f!important}
+html body .mxac.mxac a.mxac-pk.on::after{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxac.mxac .mxac-p{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important}
+html body .mxac.mxac .mxac-ph{background:transparent!important;color:#ebd38f!important;border-bottom:1px solid rgba(222,200,146,.35)}
+html body .mxac.mxac .mxac-p>.mxk-card,html body .mxac.mxac .mxac-p>.mxk-card :is(p,b,small){color:#f1ede4!important}
+html body .mxac.mxac .mxac-gr,html body .mxac.mxac .mxac-p .mxac-gr{color:#ebd38f!important}
+html body .mxac.mxac button.mxac-gk{background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#f1ede4!important}
+html body .mxac.mxac button.mxac-gk small,html body .mxac.mxac button.mxac-gk em,html body .mxac.mxac button.mxac-gk:after{color:#ebd38f!important}
+html body .mxac.mxac button.mxac-gk .mxac-gb{background:rgba(255,255,255,.16)!important}
+html body .mxac.mxac button.mxac-gk .mxac-gb i{background:#dec892!important}
+html body .mxac.mxac button.mxac-gk.on,html body .mxac.mxac button.mxac-gk.on:hover,html body .mxac.mxac button.mxac-gk.on:focus{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxac.mxac button.mxac-gk.on small,html body .mxac.mxac button.mxac-gk.on em,html body .mxac.mxac button.mxac-gk.on:after{color:#2a1c00!important}
+html body .mxac.mxac details.mxac-l{background:#e2dac6!important;border:1px solid rgba(175,142,63,.4)!important;color:#1a1530!important}
+html body .mxac.mxac details.mxac-l.ok{background:#dfe3cf!important}
+html body .mxac.mxac details.mxac-l>summary,html body .mxac.mxac details.mxac-l .mxac-lt{color:#1a1530!important}
+html body .mxac.mxac .mxac-n{background:#1a1530!important;color:#ebd38f!important}
+html body .mxac.mxac .mxac-w{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxac.mxac .mxac-ach{background:#e2dac6!important;border-color:rgba(175,142,63,.5)!important;color:#1a1530!important}
+html body .mxfn-ek.mxfn-ek,html body .mxfn-ek.mxfn-ek:hover,html body .mxfn-ek.mxfn-ek:focus{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;color:#f1ede4!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxfn-ek.mxfn-ek .tx b,html body .mxfn-ek.mxfn-ek .kz{color:#ebd38f!important}
+html body .mxfn-ek.mxfn-ek .tx small{color:#f1ede4!important}
+html body .mxfn-ek.mxfn-ek .ch,html body .mxfn-ek.mxfn-ek .kz em{color:#dec892!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
