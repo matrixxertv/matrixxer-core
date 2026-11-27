@@ -436,6 +436,8 @@ html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shk b{color:#ebd3
 html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb.mxse-shb{background:transparent!important;color:#f1ede4!important}
 html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb>:is(p,h3,h4,h5,label,small,span){color:#f1ede4!important}
 html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb :is(.mxse-d,.mxk-card,.mxse-c,.mxan-c){background:#e2dac6!important;border:1px solid rgba(175,142,63,.35)!important;color:#1a1530!important}
+/* 1.573.18 Konto rechte Karte: Einleitungstexte hell */
+html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb .mxk-small:not(:is(.mxse-d,.mxk-card,.mxse-c,.mxan-c) *),html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb>.mxse-p>:is(p,small,.mxk-small),html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb>:is(p,small,.mxk-small){color:#f1ede4!important;opacity:1!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
