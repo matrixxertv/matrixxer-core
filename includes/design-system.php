@@ -1264,11 +1264,11 @@ html body .mxln.mxln .mxln-fr .mxln-kc.mxln-uk b{color:#ebd38f!important;-webkit
 html body .mxln.mxln .mxln-fr .mxln-kc.mxln-uk small{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
 /* 1.574.29 volle Breite: alle Huellen um die App-Inhalte ohne seitlichen Rand (Handy/Tablet) */
 @media(max-width:900px){
-html body :is(div,section,main,article,figure,header):not([class*="mx"]):has(.mxum,.mxa,.mxln,.mxn,.mxpm,.mxk,.mxbn,.mxnl){padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;max-width:none!important;width:100%!important;border-left-width:0!important;border-right-width:0!important}
+html body:not(:has(.mxa.mxn)) :is(div,section,main,article,figure,header):not([class*="mx"]):has(.mxum,.mxa,.mxln,.mxpm,.mxk,.mxbn,.mxnl){padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;max-width:none!important;width:100%!important;border-left-width:0!important;border-right-width:0!important}
 html body .site-content,html body .site-content .ast-container,html body #primary,html body .entry-content{padding-left:0!important;padding-right:0!important}
 html body .site-content{padding-left:3px!important;padding-right:3px!important}
-html body .mxa,html body .mxa.mxn,html body .mxln,html body .mxpm{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
-html body .mxa{padding-left:0!important;padding-right:0!important}
+html body:not(:has(.mxa.mxn)) .mxa,html body:not(:has(.mxa.mxn)) .mxln,html body:not(:has(.mxa.mxn)) .mxpm{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
+html body:not(:has(.mxa.mxn)) .mxa{padding-left:0!important;padding-right:0!important}
 }
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -1283,5 +1283,5 @@ add_action( 'wp_head', function () {
 /* 1.574.31 volle Breite: Huellen ueber dem Menue/den Inhalten ohne Seitenrand (misst selbst, egal welches Theme) */
 add_action( 'wp_footer', function () {
 	if ( ! is_user_logged_in() || wp_doing_ajax() ) { return; }
-	echo '<script id="mxds-breit">(function(){function f(){if(innerWidth>900)return;var s=[document.querySelector(".mxum"),document.querySelector(".mxln"),document.querySelector(".mxa"),document.querySelector(".mxpm"),document.querySelector(".mxbn")],d=[],i,e;for(i=0;i<s.length;i++){if(!s[i])continue;for(e=s[i].parentElement;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(d.indexOf(e)<0)d.push(e)}}d.forEach(function(e){if(/(^|\\s)mx/.test(e.className+""))return;var c=getComputedStyle(e);if(c.position==="fixed")return;var m=e.classList.contains("site-content")?"3px":"0";["paddingLeft","paddingRight","marginLeft","marginRight"].forEach(function(p){if((parseFloat(c[p])||0)>3)e.style.setProperty(p.replace(/([A-Z])/g,"-$1").toLowerCase(),m,"important")});var w=parseFloat(c.maxWidth);if(w>0&&w<innerWidth)e.style.setProperty("max-width","none","important")})}f();setTimeout(f,400);setTimeout(f,1500);addEventListener("load",f);addEventListener("resize",f)})();</script>';
+	echo '<script id="mxds-breit">(function(){function f(){if(innerWidth>900||document.querySelector(".mxa.mxn"))return;var s=[document.querySelector(".mxum"),document.querySelector(".mxln"),document.querySelector(".mxa"),document.querySelector(".mxpm"),document.querySelector(".mxbn")],d=[],i,e;for(i=0;i<s.length;i++){if(!s[i])continue;for(e=s[i].parentElement;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(d.indexOf(e)<0)d.push(e)}}d.forEach(function(e){if(/(^|\\s)mx/.test(e.className+""))return;var c=getComputedStyle(e);if(c.position==="fixed")return;var m=e.classList.contains("site-content")?"3px":"0";["paddingLeft","paddingRight","marginLeft","marginRight"].forEach(function(p){if((parseFloat(c[p])||0)>3)e.style.setProperty(p.replace(/([A-Z])/g,"-$1").toLowerCase(),m,"important")});var w=parseFloat(c.maxWidth);if(w>0&&w<innerWidth)e.style.setProperty("max-width","none","important")})}f();setTimeout(f,400);setTimeout(f,1500);addEventListener("load",f);addEventListener("resize",f)})();</script>';
 }, 99 );

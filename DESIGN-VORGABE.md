@@ -134,3 +134,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.29 Seiten nutzen am Handy die volle Breite (kein breiter Seitenrand mehr um Menue und Inhalte).
 - 1.574.30 Seitenrand am Handy noch schmaler (3 px).
 - 1.574.31 Volle Breite am Handy: ein kleines Skript misst die Huellen ueber Menue und Inhalten und nimmt ihren Seitenrand weg.
+- 1.574.32 Volle Breite: Startseite (Orbit, BaseCamp/Mentor Portal) ausgenommen, weil dort der Aufbau zerfiel.
