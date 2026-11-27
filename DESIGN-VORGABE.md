@@ -52,3 +52,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.572.1: Menü-Kacheln wieder tief glanzschwarz mit Goldrand, Symbole in Creme, Schrift creme; aktive Kachel gold.
 - 1.572.2: Menü-Hintergrundkachel (Leiste) creme, Kacheln darin bleiben glanzschwarz (Versuch).
 - 1.572.3: Menü ruhiger: Leiste glanzschwarz mit kleinerem Goldschein, Kacheln nur zarte Kante, Symbole creme ohne Rand, nur aktive Kachel gold (creme Leiste verworfen).
+- 1.572.4: (1.572.3 enthielt versehentlich nur die Versionsnummer) Menü ruhiger wirklich umgesetzt.
