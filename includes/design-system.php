@@ -1240,6 +1240,15 @@ html body .mxes.mxes.mxes :is(.mxes-mehr>summary,.mxes-mi b,.mxes-mh b){color:#1
 html body .mxes.mxes.mxes :is(.mxes-bz span){background:#e2dac6!important}
 html body .mxes.mxes.mxes :is(.mxes-bz b,.mxes-bt1,.mxes-bf span){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
 html body .mxes.mxes.mxes .mxes-bz small{color:#4a4630!important;-webkit-text-fill-color:#4a4630!important}
+/* 1.574.26 Mein Tag bisher (Seite Mein Tag): Kopf dunkel mit Gold, Liste Creme */
+html body details.mxln-bisher.mxln-bisher{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important;color:#f1ede4!important}
+html body details.mxln-bisher.mxln-bisher>summary b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body details.mxln-bisher.mxln-bisher>summary small,html body details.mxln-bisher.mxln-bisher>summary>em{color:#d6cdb4!important;-webkit-text-fill-color:#d6cdb4!important}
+html body details.mxln-bisher.mxln-bisher>ul{background:#f1ede4!important;color:#1a1530!important}
+html body details.mxln-bisher.mxln-bisher li{border-top:1px solid #c9b684!important}
+html body details.mxln-bisher.mxln-bisher time{color:#4a4630!important}
+html body details.mxln-bisher.mxln-bisher li b{color:#7a5a12!important}
+html body details.mxln-bisher.mxln-bisher li small,html body details.mxln-bisher.mxln-bisher .leer{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
