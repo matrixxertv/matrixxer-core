@@ -72,3 +72,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.7: Mein Fortschritt / Level & Abzeichen (alle Fortschritt-Fenster): schwarzer Rahmen, goldene Kopfleiste, Sand-Inhalt, goldene Balken/Reiter.
 - 1.573.8: Abmelden/Schnell einrichten wieder dunkel (Spezifität gegen ältere Creme-Regeln).
 - 1.573.9: Fortschritt-Fenster vom Umfärbe-Skript ausgenommen (blaue Kopfleiste), Satz-Kachel Sand.
+- 1.573.10: Umfärbe-Skript entfernt (Etappenplan: Seiten ohne neues CSS zeigen vorübergehend ihr Ursprungs-Design). Fenster Zähler/Schnell/Durchlauf schwarz/gold.

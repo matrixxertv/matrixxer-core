@@ -365,6 +365,12 @@ html body.mxum-w .mxse-g.mxse-g.mxse-g.mxse-g :is(.mxse-start,.mxse-aus,.mxse-w 
 /* 1.573.9 Kopfleiste Fortschritt wirklich schwarz, Satz-Kachel Sand */
 html body .mxfn-sh.mxfn-sh .mxfn-shk.mxfn-shk{background:transparent!important;background-image:none!important;box-shadow:none!important}
 html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-satz{background:#e2dac6!important;border:1px solid rgba(175,142,63,.35)!important;border-left:4px solid #af8e3f!important;color:#1a1530!important;box-shadow:none!important}
+/* 1.573.10 Fenster Zaehler, Schnell, Durchlauf: schwarz/gold statt blau */
+html body :is(.mxzk-sh,.mxqe-sh,.mxdl-ovs).mxzk-sh,html body .mxzk-sh.mxzk-sh,html body .mxqe-sh.mxqe-sh,html body .mxdl-ovs.mxdl-ovs{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 10px rgba(222,200,146,.3),0 0 26px rgba(222,200,146,.1)!important}
+html body .mxqe-sh .mxqe-kp{border-bottom:1px solid rgba(222,200,146,.35)!important}
+html body .mxqe-sh .mxqe-kp b{color:#ebd38f!important}
+html body .mxqe-sh .mxqe-x,html body .mxqe-sh .mxqe-zb{background:transparent!important;border:1px solid rgba(222,200,146,.5)!important;color:#f1ede4!important}
+html body .mxqe-sh .mxqe-bd{background:#ece6d6!important;color:#1a1530!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
