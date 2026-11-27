@@ -57,6 +57,21 @@ html body .mxln-sub{color:var(--mxd-t)!important}
 html body .mxln-sub .mxln-kopf{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 html body .mxln-sub .mxln-kopf h2{color:#fff!important;font-size:22px;line-height:1.2}
 html:has(.mxln-sub),html:has(.mxln-sh){background:#02050e}
+
+/* Etappe 1c: Lebensmittel-Zeilen, Plus-Knoepfe, Nährwert-Kästen, Mahlzeit-Karten (vorher Violett/Tuerkis) */
+html body .mxes :is(.mxlm-r,.mxes-p,.mxes-ml){background:rgba(255,255,255,.05)!important;border:1px solid rgba(var(--mxd-w),.4)!important;box-shadow:none!important;color:#fff!important}
+html body .mxes .mxlm-r :is(b,span,small,.kc){color:#fff!important}
+html body .mxes .mxlm-r .kc{color:var(--mxd-t2)!important}
+html body .mxes :is(.mxlm-add,.mxk-btn,.mxlm-s,.mxes-pm,.mxes-pp,.mxes-zm,.mxes-zp){background:rgba(var(--mxd-w),.22)!important;border:1px solid rgba(var(--mxd-w),.75)!important;color:#fff!important;box-shadow:0 0 8px rgba(var(--mxd-w),.35)!important}
+html body .mxes :is(.mxlm-x,.mxes-mlx){background:rgba(255,255,255,.1)!important;border:1px solid rgba(var(--mxd-w),.5)!important;color:#fff!important}
+html body .mxes :is(.mxes-p button,.mxes-pn,.mxes-pn b){color:#fff!important}
+html body .mxes .mxlm-r :is(input,select){background:rgba(255,255,255,.07)!important;border:1px solid rgba(var(--mxd-w),.55)!important;color:#fff!important}
+html body .mxes .mxlm-mn label{background:rgba(255,255,255,.06)!important;color:#fff!important}
+html body .mxes .mxlm-mn p,html body .mxes .mxes-ml-t{color:rgb(var(--mxd-w))!important}
+html body .mxes .mxlm-zn{background:rgba(255,255,255,.06)!important;color:var(--mxd-t2)!important}
+html body .mxes details.mxlm-tag{background:rgb(var(--mxd-bg))!important;border:1px solid rgba(var(--mxd-w),.5)!important;box-shadow:none!important}
+html body .mxes details.mxlm-tag>summary{background:linear-gradient(135deg,rgba(var(--mxd-w),.45),rgba(var(--mxd-w),.15))!important}
+html body .mxes .mxes-mehr>summary,html body .mxes :is(.mxes-mi,.mxes-mh) b{color:#fff!important}
 CSS;
 }
 
