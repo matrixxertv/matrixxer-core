@@ -1262,6 +1262,14 @@ html body .mxln.mxln .mxln-fr .mxln-kc small,html body .mxln.mxln .mxln-fr .mxln
 html body .mxln.mxln .mxln-fr .mxln-kc :is(b,strong){color:#14112b!important;-webkit-text-fill-color:#14112b!important}
 html body .mxln.mxln .mxln-fr .mxln-kc.mxln-uk b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
 html body .mxln.mxln .mxln-fr .mxln-kc.mxln-uk small{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
+/* 1.574.29 volle Breite: alle Huellen um die App-Inhalte ohne seitlichen Rand (Handy/Tablet) */
+@media(max-width:900px){
+html body :is(div,section,main,article,figure,header):not([class*="mx"]):has(.mxum,.mxa,.mxln,.mxn,.mxpm,.mxk,.mxbn,.mxnl){padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;max-width:none!important;width:100%!important;border-left-width:0!important;border-right-width:0!important}
+html body .site-content,html body .site-content .ast-container,html body #primary,html body .entry-content{padding-left:0!important;padding-right:0!important}
+html body .site-content{padding-left:8px!important;padding-right:8px!important}
+html body .mxa,html body .mxa.mxn,html body .mxln,html body .mxpm{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
+html body .mxa{padding-left:0!important;padding-right:0!important}
+}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
