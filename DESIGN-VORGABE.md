@@ -46,3 +46,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.571.5 (Durchscheinen der Hintergrundkacheln) wurde mit 1.571.6 auf Wunsch von Nicki wieder zurueckgenommen: alle Kacheln deckend.
 - 1.571.7: Hauptkachel (Hintergrundkachel mit den 4 Kacheln) tief glanzschwarz; Kopfleiste und Kacheln darin bleiben Creme. Letzter Versuch laut Nicki.
 - 1.571.8: Kacheln in der schwarzen Hauptkachel haben dasselbe Creme wie die Kopfleiste (Admin). Rechte Karte noch unveraendert.
+- 1.571.9: Goldrand duenner: 1px Linie statt 1.5px, heller Zusatzring entfaellt, Schein bleibt.

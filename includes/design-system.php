@@ -116,7 +116,7 @@ html body.mxum-w .mxap-opt input:checked+span{background:var(--mxw-g)!important;
 
 /* 1.571.3: goldene leuchtende Raender. Aeussere Ebene (Kachel, Fenster) mit duennem Goldrand und sanftem Schein, Kacheln darin nur feine Goldkante. */
 body.mxum-w{--mxw-r:rgba(184,144,47,.38)}
-html body.mxum-w :is(.mxse-g,.mxse-sh){border:1.5px solid #dcb04a!important;box-shadow:0 0 0 1px rgba(246,220,140,.4),0 0 16px rgba(220,176,74,.5),0 0 44px rgba(220,176,74,.18)!important}
+html body.mxum-w :is(.mxse-g,.mxse-sh){border:1px solid #dcb04a!important;box-shadow:0 0 16px rgba(220,176,74,.5),0 0 44px rgba(220,176,74,.18)!important}
 html body.mxum-w :is(.mxse-g>header,.mxse-shk){border-bottom:1px solid rgba(184,144,47,.35)!important}
 html body.mxum-w .mxse-w .mxse-tabs{background:rgba(220,176,74,.08)!important;border:1px solid rgba(220,176,74,.45)}
 
