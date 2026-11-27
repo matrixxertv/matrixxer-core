@@ -78,3 +78,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.13: Fortschritt-Fenster (mxfg, Handy/Bereiche) wie die übrigen: schwarz/gold, Inhalt Sand.
 - 1.573.14: Fortschritt-Fenster ruhiger: schwarzer Körper, nur Kacheln in Sand (wie Admin links).
 - 1.573.15: Fortschritt-Fenster: Schrift außerhalb der Sand-Kacheln überall hell.
+- 1.573.16: Fortschritt: Abschnittstitel/Hinweise hell trotz harter Dunkelfarben.

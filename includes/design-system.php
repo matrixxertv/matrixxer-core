@@ -415,6 +415,14 @@ html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb :is(.mxfn-z>div,.mxfn-ab .an,.mxfn
 html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-lv li.am *,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-lv li.am *{color:#fff}
 html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-tabs button.on,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-tabs button.on{color:#2a1c00;-webkit-text-fill-color:#2a1c00}
 html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb :is(.mxk-btn,a.mxk-btn),html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b :is(.mxk-btn,a.mxk-btn){color:#2a1c00;-webkit-text-fill-color:#2a1c00}
+/* 1.573.16 Fortschritt: harte dunkle Schriftfarben (!important) uebersteuern */
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-s>h4,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-s>h4{color:#ebd38f!important;border-left-color:#dec892!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb :is(.mxfn-h,.mxfn-leg,.mxfn-nx,.mxfn-tkl),html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b :is(.mxfn-h,.mxfn-leg,.mxfn-nx,.mxfn-tkl){color:rgba(241,237,228,.8)!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-s>.mxfn-h,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-s>.mxfn-h{color:rgba(241,237,228,.8)!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfb-erkl,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfb-erkl{background:#e2dac6!important;color:#1a1530!important;border:1px solid rgba(175,142,63,.35)}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfb-erkl b,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfb-erkl b{color:#1a1530!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb :is(.mxfn-zk,.mxfn-zy,.mxfn-vg) :is(h4,b,span,small,p),html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b :is(.mxfn-zk,.mxfn-zy,.mxfn-vg) :is(h4,b,span,small,p){color:#1a1530!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-lv li:not(.am),html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-lv li:not(.am){color:#f1ede4!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
