@@ -987,6 +987,18 @@ html body #mxtd .mxtd-u,html body .mxnn #mxtd .mxtd-u{background:#e9dfbf!importa
 html body #mxtd .mxtd-a,html body .mxnn #mxtd .mxtd-a{background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
 html body .mxnn #mxtd :is(h3,h4,p,b,label,summary){color:#1a1530}
 html body .mxnn :is(.mxtr-sum i){border-color:#af8e3f!important}
+/* 1.574.14 Nachtlabor: Fortschritt-Zeile dunkel, Fortschritt-Karten (Bloecke) lesbar in Gold/Sand */
+html body .mxnn .mxnn-rh .mxnn-wt5>.mxfn-ek.rd.rd.rd{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important}
+html body .mxnn .mxnn-rh .mxnn-wt5>.mxfn-ek.rd.rd .tx b{color:#ebd38f!important}html body .mxnn .mxnn-rh .mxnn-wt5>.mxfn-ek.rd.rd .tx small{color:#f1ede4!important}
+html body .mxfn-sh.mxfn-sh .mxfb-blk.mxfb-blk,html body .mxfg-sh.mxfg-sh .mxfb-blk.mxfb-blk{--c:#af8e3f!important;--p:#e2dac6!important;background:#f1ede4!important;border:1px solid #af8e3f!important;box-shadow:none!important}
+html body .mxfn-sh.mxfn-sh .mxfb-blk .mxfb-h.mxfb-h,html body .mxfg-sh.mxfg-sh .mxfb-blk .mxfb-h.mxfb-h{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxfn-sh.mxfn-sh .mxfb-h :is(b,span,small,i),html body .mxfg-sh.mxfg-sh .mxfb-h :is(b,span,small,i){color:#2a1c00!important}
+html body .mxfn-sh.mxfn-sh .mxfb-in.mxfb-in,html body .mxfg-sh.mxfg-sh .mxfb-in.mxfb-in{background:#f1ede4!important;color:#1a1530!important}
+html body .mxfn-sh.mxfn-sh .mxfb-in.mxfb-in :is(b,span,p,em,div,li,td,th,h4,h5,strong,label,summary),html body .mxfg-sh.mxfg-sh .mxfb-in.mxfb-in :is(b,span,p,em,div,li,td,th,h4,h5,strong,label,summary){color:#1a1530!important}
+html body .mxfn-sh.mxfn-sh .mxfb-in.mxfb-in :is(small,.mxfn-gh2,.mxfn-st small),html body .mxfg-sh.mxfg-sh .mxfb-in.mxfb-in :is(small,.mxfn-gh2){color:#4a4630!important}
+html body .mxfn-sh.mxfn-sh .mxfb-in .mxfn-st span,html body .mxfn-sh.mxfn-sh .mxfb-in .mxfn-zy{background:#e2dac6!important}
+html body .mxfn-sh.mxfn-sh .mxfb-in :is(.mxfn-fort i){background:rgba(26,21,48,.14)!important}
+html body .mxfn-sh.mxfn-sh .mxfb-in :is(.mxfn-fort u){background:linear-gradient(90deg,#af8e3f,#ebd38f)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
