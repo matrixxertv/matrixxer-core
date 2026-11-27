@@ -193,13 +193,30 @@ function mxum_html( $uid ) {
 	$start = $app && function_exists( 'mxa_start_url' ) ? mxa_start_url() : mxco_url();
 	$adm = current_user_can( 'manage_options' );
 
+	// --- Mentor Portal: alle Portale und Kacheln; wer keinen Zugang hat, sieht sie mit Schloss (nur Ruhepol führt zur Produktseite)
+	$mp = array();
+	if ( function_exists( 'mxp_menue' ) ) {
+		if ( $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ) { foreach ( (array) mxp_menue() as $m ) { $mp[] = array( $m[0], $m[1], $m[2], $m[3] ); } }
+		elseif ( function_exists( 'mxp_menue_roh' ) ) {
+			foreach ( (array) mxp_menue_roh() as $m ) {
+				if ( 'Übersicht' === $m[1] ) { continue; }
+				if ( 'Ruhepol' === $m[1] ) { $mp[] = array( $m[0], $m[1], $m[2], function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ) ); continue; }
+				$mp[] = array( $m[0], $m[1], 'Ab 2027 verfügbar', '#', 'zu' => 1 );
+			}
+		}
+	}
+
+	// Welt: Mentor Portal, wenn der Bereich dazugehört oder (auf neutralen Seiten wie Mein Tag, Tools, Start) die gewählte Welt das Portal ist
+	$mp_ok = $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() );
+	$wc = isset( $_COOKIE['mxn_welt'] ) ? sanitize_key( wp_unslash( $_COOKIE['mxn_welt'] ) ) : '';
+	$pw = $mp_ok && ! empty( $mp ) && ( 'mp' === $gr || ( 'm' === $wc && in_array( $gr, array( '', 'tag', 'z', 'tools' ), true ) ) );
 	// --- Die Zeile
 	$ring = function ( $k ) use ( $gr ) { return $k === $gr ? ' on" aria-current="page' : ''; };
 	$todo = ''; $ci = function_exists( 'mxdl_url' ) ? mxdl_url() : mxco_url( array( 'ansicht' => 'zaehler' ) );
 	if ( function_exists( 'mxdl_plan' ) && function_exists( 'mxht_items' ) ) {
 		try { $pl = mxdl_plan( $uid ); $n = max( 0, (int) $pl['tot'] - (int) $pl['ok'] - count( (array) $pl['nein'] ) ); $todo = $n > 0 ? '<em>' . $n . '</em>' : '<em class="ok">&#10003;</em>'; } catch ( \Throwable $e ) { $todo = ''; }
 	}
-	$z = '<nav class="mxum ' . ( 'mp' === $gr ? 'mp' : 'bc' ) . '" aria-label="Menü"><b class="mxum-nm">' . ( 'mp' === $gr ? 'Mentor Portal' : 'BaseCamp' ) . '</b>';
+	$z = '<nav class="mxum ' . ( 'mp' === $gr ? 'mp' : 'bc' ) . ( $pw ? ' mxum-aus' : '' ) . '" data-w="bc" aria-label="Menü"><b class="mxum-nm">' . ( 'mp' === $gr ? 'Mentor Portal' : 'BaseCamp' ) . '</b>';
 	$z .= '<button type="button" class="mxum-i mxum-z' . $ring( 'z' ) . '" style="--c:#2dd4bf" data-mxzk="1" aria-haspopup="dialog"><i aria-hidden="true">+</i><span>Zähler</span></button>';
 	if ( function_exists( 'mxqe_ok' ) && mxqe_ok() && function_exists( 'mxqe_hier' ) && mxqe_hier() ) {
 		$z .= '<button type="button" class="mxum-i mxum-b" style="--c:#f0a04b" data-mxqe="1" title="Schnelleintrag: jetzt eintragen, später vervollständigen" aria-haspopup="dialog"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 1.5 4 13.8h6.1L8.9 22.5 19.5 9.6h-6.4z"/></svg><em data-mxqe-n hidden></em></i><span>Schnell</span></button>';
@@ -211,6 +228,33 @@ function mxum_html( $uid ) {
 	$z .= '<button type="button" class="mxum-i' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
 	$z .= '<button type="button" class="mxum-i' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog"><i aria-hidden="true">&#129517;</i><span><s>Mentor </s>Portal</span></button>';
 	$z .= '</nav>';
+
+	// --- Menü im Mentor Portal: die Portale stehen direkt in der Zeile (seit 1.574.16); die Welt merkt sich das Cookie mxn_welt
+	$zp = '';
+	if ( $mp_ok && $mp ) {
+		$kurz = array( 'Wandel mit Alma' => 'Wandel', 'Klartraum mit Luna' => 'Klartraum', 'AI-Mind' => 'AI Mind' );
+		$zp = '<nav class="mxum mp mxum-pw' . ( $pw ? '' : ' mxum-aus' ) . '" data-w="mp" aria-label="Menü"><b class="mxum-nm">Mentor Portal</b>';
+		$zp .= '<button type="button" class="mxum-i mxum-z' . $ring( 'z' ) . '" style="--c:#2dd4bf" data-mxzk="1" aria-haspopup="dialog"><i aria-hidden="true">+</i><span>Zähler</span></button>';
+		$n = 2;
+		if ( function_exists( 'mxqe_ok' ) && mxqe_ok() && function_exists( 'mxqe_hier' ) && mxqe_hier() ) {
+			$zp .= '<button type="button" class="mxum-i mxum-b" style="--c:#f0a04b" data-mxqe="1" title="Schnelleintrag: jetzt eintragen, später vervollständigen" aria-haspopup="dialog"><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 1.5 4 13.8h6.1L8.9 22.5 19.5 9.6h-6.4z"/></svg><em data-mxqe-n hidden></em></i><span>Schnell</span></button>';
+			$n++;
+		}
+		$zp .= '<a class="mxum-i' . $ring( 'tag' ) . '" style="--c:#f0c862" href="' . esc_url( $ci ) . '"><i aria-hidden="true">&#9728;&#65039;' . $todo . '</i><span>Mein Tag</span></a>';
+		foreach ( $mp as $m ) {
+			if ( in_array( $m[1], array( 'Übersicht', 'Traumdeutung', 'Meine Analyse', 'Ruhepol' ), true ) ) { continue; }
+			$zp .= empty( $m['zu'] ) && '#' !== $m[3]
+				? '<a class="mxum-i" style="--c:#a78bfa" href="' . esc_url( (string) $m[3] ) . '"><i aria-hidden="true">' . $m[0] . '</i><span>' . esc_html( $kurz[ $m[1] ] ?? $m[1] ) . '</span></a>'
+				: '<button type="button" class="mxum-i" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog"><i aria-hidden="true">' . $m[0] . '</i><span>' . esc_html( $kurz[ $m[1] ] ?? $m[1] ) . '</span></button>';
+			$n++;
+		}
+		$zp .= '<button type="button" class="mxum-i' . $ring( 'mp' ) . '" style="--c:#a78bfa" data-mxum-open="mp" aria-haspopup="dialog" title="Alle Portale, Analyse, Traumdeutung, Ruhepol"><i aria-hidden="true">&#10024;</i><span>Mehr</span></button>';
+		$zp .= '<button type="button" class="mxum-i' . $ring( 'tools' ) . '" style="--c:#d98aa8" data-mxum-open="tools" aria-haspopup="dialog"><i aria-hidden="true">&#129520;</i><span>Tools</span></button>';
+		$zp .= '<button type="button" class="mxum-i" style="--c:#e58b7b" data-mxum-open="bc" aria-haspopup="dialog"><i aria-hidden="true">&#127957;&#65039;</i><span>BaseCamp</span></button>';
+		$zp = str_replace( 'class="mxum mp mxum-pw', 'style="--mxn:' . ( $n + 3 ) . '" class="mxum mp mxum-pw', $zp );
+		$zp .= '</nav>';
+		$zp .= '<script>(function(){var g="' . esc_js( $gr ) . '",c=g==="mp"?"m":(g==="bc"||g==="lab"||g==="talk"?"b":"");if(c)try{document.cookie="mxn_welt="+c+";path=/;max-age=31536000;SameSite=Lax"}catch(e){}})();</script>';
+	}
 
 	// --- BaseCamp
 	$t = function_exists( 'mxco_tabs_liste' ) ? (array) mxco_tabs_liste() : array();
@@ -229,20 +273,7 @@ function mxum_html( $uid ) {
 	$tl[] = array( '&#128200;', 'Mein Fortschritt', 'Punkte, Level und Auswertungen', function_exists( 'mxfn_url' ) ? mxfn_url() : mxco_url( array( 'ansicht' => 'bereich' ) ) );
 	if ( function_exists( 'mxfv_kachel_link' ) ) { $tl[] = array( '&#128270;', 'Finden &amp; Verstehen', 'Suche über alles, was du aufgeschrieben hast', mxfv_kachel_link() ); }
 	$tl[] = array( '&#9881;&#65039;', 'Konto &amp; Settings', 'Dein Konto und alle Einstellungen', mxco_url( array( 'ansicht' => 'einstellungen' ) ) );
-	// --- Mentor Portal: alle Portale und Kacheln; wer keinen Zugang hat, sieht sie mit Schloss (nur Ruhepol führt zur Produktseite)
-	$mp = array();
-	if ( function_exists( 'mxp_menue' ) ) {
-		if ( $adm || ( function_exists( 'mxp_ok' ) && mxp_ok() ) ) { foreach ( (array) mxp_menue() as $m ) { $mp[] = array( $m[0], $m[1], $m[2], $m[3] ); } }
-		elseif ( function_exists( 'mxp_menue_roh' ) ) {
-			foreach ( (array) mxp_menue_roh() as $m ) {
-				if ( 'Übersicht' === $m[1] ) { continue; }
-				if ( 'Ruhepol' === $m[1] ) { $mp[] = array( $m[0], $m[1], $m[2], function_exists( 'mxst_voll' ) && mxst_voll() && function_exists( 'mxst_url' ) ? mxst_url() : home_url( '/produkt/nervensystem-beruhigen-ruhepol/' ) ); continue; }
-				$mp[] = array( $m[0], $m[1], 'Ab 2027 verfügbar', '#', 'zu' => 1 );
-			}
-		}
-	}
-
-	$h = mxum_css() . $z
+	$h = mxum_css() . ( $pw ? $zp . $z : $z . $zp )
 		. mxum_karte( 'bc', '&#127957;&#65039;', 'BaseCamp', '#4cc3ff', '#04202f', $bc )
 		. mxum_karte( 'atlas', '&#128506;&#65039;', 'Atlas', '#4cc3ff', '#04202f', $at, 'bc' )
 		. mxum_karte( 'tools', '&#129520;', 'Tools', '#4cc3ff', '#04202f', $tl )

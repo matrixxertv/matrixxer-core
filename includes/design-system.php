@@ -1080,6 +1080,9 @@ html body .mxbn-sh .mxbn-dmb{background:#d8cba3!important}html body .mxbn-sh .mx
 html body .mxbn-sh .mxbn-dmn .up{color:#7a5a12!important}html body .mxbn-sh .mxbn-dmn .dn{color:#8a3a06!important}
 html body .mxbn-sh .mxbo-sec{--c1:#af8e3f!important;--c2:#af8e3f!important;--c3:#f1ede4!important}
 html body .mxbn-sh .mxbo-sec .sh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+/* 1.574.16 Menue im Mentor Portal: eigene Zeile mit den Portalen, Umschalten ueber BaseCamp/Mentor Portal */
+html body .mxum.mxum.mxum-aus{display:none!important}
+@media(min-width:701px){html body .mxum.mxum.mxum-pw{grid-template-columns:repeat(var(--mxn,11),minmax(0,1fr))!important}html body .mxum.mxum.mxum-pw .mxum-i{font-size:12.5px!important}}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
