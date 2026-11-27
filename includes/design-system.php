@@ -720,6 +720,30 @@ html body .mxdd-zko .mxdd-zks.mxdd-zks .mxse-zp .mxfz-zf label{background:#f1ede
 html body .mxdd-zko .mxdd-zks.mxdd-zks .mxdd-zkm{color:#1a1530!important}
 /* 1.573.37 Link Zaehler einstellen (Konto) */
 html body .mxdd .mxdd-ft a.mxdd-zkb{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #dec892!important;background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;font-weight:800;text-decoration:none}
+/* 1.573.39 Finden & Verstehen (Suche + Fragen): Schwarz/Gold, Formulare und Treffer in Sand */
+html body #mxfv-ov#mxfv-ov{--fc:#dec892;background:rgba(0,0,0,.88)!important}
+html body #mxfv-ov#mxfv-ov .mxfv-c{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;color:#f1ede4!important}
+html body #mxfv-ov#mxfv-ov .mxfv-k{background:transparent!important;border-bottom:1px solid rgba(222,200,146,.35)!important;color:#ebd38f!important}
+html body #mxfv-ov#mxfv-ov .mxfv-k b{color:#ebd38f!important}html body #mxfv-ov#mxfv-ov .mxfv-k small{color:#f1ede4!important}
+html body #mxfv-ov#mxfv-ov .mxfv-cl{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
+html body #mxfv-ov#mxfv-ov .mxfv-tabs button{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
+html body #mxfv-ov#mxfv-ov .mxfv-tabs button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#dec892!important}
+html body #mxfv-ov#mxfv-ov form.mxfv-f input.mxfv-q,html body #mxfv-ov#mxfv-ov .mxfv-fq,html body #mxfv-ov#mxfv-ov .mxfv-fl select,html body #mxfv-ov#mxfv-ov .mxfv-dr input,html body #mxfv-ov#mxfv-ov .mxfv-p textarea,html body #mxfv-ov#mxfv-ov .mxfv-p input[type=text]{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body #mxfv-ov#mxfv-ov .mxfv-q::placeholder,html body #mxfv-ov#mxfv-ov .mxfv-fq::placeholder{color:#6b6450!important}
+html body #mxfv-ov#mxfv-ov form.mxfv-f button.mxfv-go,html body #mxfv-ov#mxfv-ov .mxfv-fgo{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:0!important}
+html body #mxfv-ov#mxfv-ov .mxfv-fl span,html body #mxfv-ov#mxfv-ov .mxfv-dr span,html body #mxfv-ov#mxfv-ov .mxfv-st p,html body #mxfv-ov#mxfv-ov .mxfv-v,html body #mxfv-ov#mxfv-ov .mxfv-fh,html body #mxfv-ov#mxfv-ov .mxfv-n span{color:#ebd38f!important}
+html body #mxfv-ov#mxfv-ov .mxfv-v b,html body #mxfv-ov#mxfv-ov .mxfv-fh b{color:#f1ede4!important}
+html body #mxfv-ov#mxfv-ov .mxfv-ch{background:#e2dac6!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body #mxfv-ov#mxfv-ov .mxfv-g{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important}
+html body #mxfv-ov#mxfv-ov .mxfv-g h4{background:transparent!important;color:#ebd38f!important;border-bottom:1px solid rgba(222,200,146,.35)}
+html body #mxfv-ov#mxfv-ov .mxfv-g h4 em{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body #mxfv-ov#mxfv-ov .mxfv-i,html body #mxfv-ov#mxfv-ov .mxfv-ak{background:#e2dac6!important;border:1px solid rgba(175,142,63,.6)!important}
+html body #mxfv-ov#mxfv-ov .mxfv-i *,html body #mxfv-ov#mxfv-ov .mxfv-ak *{color:#1a1530!important}
+html body #mxfv-ov#mxfv-ov .mxfv-i .mxfv-d,html body #mxfv-ov#mxfv-ov .mxfv-i a.mxfv-o{color:#7a5a12!important}
+html body #mxfv-ov#mxfv-ov .mxfv-t{background:#dccf9f!important;border:1px solid #af8e3f!important}
+html body #mxfv-ov#mxfv-ov .mxfv-mb{border:1px dashed #dec892!important;color:#ebd38f!important}
+html body #mxfv-ov#mxfv-ov .mxfv-leg{border:1px dashed rgba(222,200,146,.6)!important;color:#f1ede4!important}
+html body #mxfv-ov#mxfv-ov .mxfv-fr{color:#f1ede4!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

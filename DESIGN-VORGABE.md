@@ -101,3 +101,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.36: Zähler-einstellen-Fenster (Mein Tag): schwarz/gold, Inhalt sand, Reiter dunkel/gold.
 - 1.573.37: Mein Tag: Karte 'Zähler einstellen' entfernt, Link führt ins Konto > Zähler.
 - 1.573.38: Zähler-Link in Mein Tag öffnet das Konto als volle Seite (ohne schlanke Fensteransicht).
+- 1.573.39: Finden & Verstehen (Suche, Fragen): schwarz/gold, Formulare und Treffer in Sand.
