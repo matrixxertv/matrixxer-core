@@ -371,6 +371,12 @@ html body .mxqe-sh .mxqe-kp{border-bottom:1px solid rgba(222,200,146,.35)!import
 html body .mxqe-sh .mxqe-kp b{color:#ebd38f!important}
 html body .mxqe-sh .mxqe-x,html body .mxqe-sh .mxqe-zb{background:transparent!important;border:1px solid rgba(222,200,146,.5)!important;color:#f1ede4!important}
 html body .mxqe-sh .mxqe-bd{background:#ece6d6!important;color:#1a1530!important}
+/* 1.573.11 Handy: keine Schilder (kamen durch ein Kopier-Versehen zurueck), Beschriftung weiss unter dem Symbol, mehr Platz unter dem Menue */
+@media(max-width:700px){
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i span,html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on span{position:static!important;left:auto!important;bottom:auto!important;transform:none!important;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;font-size:12.5px!important;font-weight:700!important;line-height:1.2!important}
+html body.mxum-an .mxum.mxum{margin-bottom:22px!important}
+}
+@media(min-width:701px){html body.mxum-an .mxum.mxum{margin-bottom:34px!important}}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
