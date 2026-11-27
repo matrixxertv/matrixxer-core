@@ -1109,6 +1109,54 @@ html body .mxa.mxn.mxn-t.mxn-t[data-v="m"] .mxn-kopf{border:1px solid #b890ff!im
 html body .mxa.mxn.mxn-t.mxn-t[data-v="m"] .mxn-kopf .mxn-bm button[data-v]:not(.on){border:1px solid #b890ff!important;color:#d9c2ff!important;box-shadow:0 0 8px rgba(184,144,255,.3)!important}
 html body .mxa.mxn.mxn-t.mxn-t[data-v="m"] .mxn-kopf .mxn-bm button[data-v].on{background:linear-gradient(180deg,#cfb3ff,#9a68ee)!important;color:#1d0a40!important;border:1px solid #b890ff!important;box-shadow:0 0 10px rgba(184,144,255,.55)!important}
 html body .mxa.mxn.mxn-t.mxn-t[data-v="m"] .mxn-kopf :is(h1,h2,.mxn-hl,.mxn-nm){color:#d9c2ff!important}
+/* 1.574.22 Logbuch und Bereiche: dunkel = Rahmen/Kopfleisten/Ueberblick, hell = Inhalt; Bildkarten behalten ihre Farben */
+html body .mxln.mxln.mxln .mxln-nk{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important;color:#f1ede4!important}
+html body .mxln.mxln.mxln .mxln-nk :is(b,.mxln-it b){color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxln.mxln.mxln .mxln-nk :is(small,.mxln-it small,.mxln-nke){color:#d6cdb4!important;-webkit-text-fill-color:#d6cdb4!important}
+html body .mxln.mxln.mxln .mxln-nk .mxln-fb{background:rgba(222,200,146,.22)!important}
+html body .mxln.mxln.mxln .mxln-nk .mxln-fb u{background:linear-gradient(90deg,#af8e3f,#ebd38f)!important}
+html body .mxln.mxln.mxln .mxln-nk .mxln-ie{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxln.mxln.mxln .mxln-nk .mxln-ie *{color:#2a1c00!important}
+html body .mxln.mxln.mxln .mxln-nk :is(.mxln-pills button,.mxln-pills a,.mxln-pill){background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;color:#ebd38f!important}
+html body .mxln.mxln.mxln .mxln-fr{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxln.mxln.mxln .mxln-fr>.mxln-grp,html body .mxln.mxln.mxln .mxln-fr>.mxln-ubh,html body .mxln.mxln.mxln .mxln-fr>.mxln-grp *,html body .mxln.mxln.mxln .mxln-fr>.mxln-ubh *{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxln.mxln.mxln .mxln-fr>.mxln-grp *,html body .mxln.mxln.mxln .mxln-fr>.mxln-ubh *{background:transparent!important}
+html body .mxln.mxln.mxln .mxln-grp{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxln.mxln.mxln .mxln-fr .mxln-kg1{background:transparent!important}
+/* Ueberblick-Kacheln dunkel */
+html body .mxln.mxln.mxln .mxln-ubg>.mxln-uk,html body .mxln.mxln.mxln .mxln-fr .mxln-kc.mxln-uk{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important;box-shadow:none!important}
+html body .mxln.mxln.mxln .mxln-uk b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxln.mxln.mxln .mxln-uk small{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
+html body .mxln.mxln.mxln .mxln-uk:is(:hover,:focus,:active){background:linear-gradient(180deg,#1d1e26,#0c0d11)!important;border-color:#ebd38f!important}
+/* Karten mit Inhalt (Mein Tag bisher u. a.): Sand, Titelleiste Gold */
+html body .mxln.mxln.mxln .mxln-karte,html body .mxln.mxln.mxln .mxln-karte.mxln-ci,html body .mxln-sh .mxln-karte{background:#ece6d6!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxln.mxln.mxln .mxln-karte>.mxln-kt,html body .mxln.mxln.mxln .mxln-karte.mxln-ci>.mxln-kt,html body .mxln-sh .mxln-karte>.mxln-kt{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-left:0!important;border-radius:10px!important;color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxln.mxln.mxln .mxln-kt :is(small,span,em,b,i),html body .mxln-sh .mxln-kt :is(small,span,em,b,i){color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxln.mxln.mxln .mxln-zi b,html body .mxln.mxln.mxln .mxln-zi time{color:#7a5a12!important}
+html body .mxln.mxln.mxln .mxln-zi,html body .mxln.mxln.mxln .mxln-zi *{color:#1a1530}
+html body .mxln.mxln.mxln .mxln-zi b{color:#7a5a12!important}
+html body .mxln.mxln.mxln .mxln-zs .mxln-zi i{background:#f1ede4!important}
+/* Eingaben, Chips, Knoepfe */
+html body .mxln .mxln-chip,html body .mxln-sh .mxln-chip,html body .mxln .mxln-opt,html body .mxln-sh .mxln-opt,html body .mxln .mxln-gk,html body .mxln-sh .mxln-gk,html body .mxln .mxln-dd,html body .mxln-sh .mxln-dd{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxln .mxln-chip.on,html body .mxln-sh .mxln-chip.on,html body .mxln .mxln-opt.on,html body .mxln-sh .mxln-opt.on,html body .mxln .mxln-gk.on,html body .mxln-sh .mxln-gk.on,html body .mxln .mxln-dd.on,html body .mxln-sh .mxln-dd.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border-color:#af8e3f!important;color:#2a1c00!important}
+html body .mxln .mxln-gk.on *,html body .mxln-sh .mxln-gk.on *{color:#2a1c00!important}
+html body .mxln .mxln-gc,html body .mxln-sh .mxln-gc,html body .mxln-cs,html body .mxln-sh .mxln-cs{background:#e2dac6!important;border:1px solid #af8e3f!important;border-left:5px solid #af8e3f!important}
+html body .mxln .mxln-in,html body .mxln-sh .mxln-in,html body .mxln .mxln-ta,html body .mxln-sh .mxln-ta,html body .mxln-sh .mxln-sel,html body .mxln-sh select,html body .mxln-sh input[type=text],html body .mxln-sh textarea{background:#faf7ef!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxln .mxln-pr,html body .mxln-sh .mxln-pr{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:0!important;box-shadow:none!important}
+html body .mxln .mxln-gh,html body .mxln-sh .mxln-gh{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;border:1px solid rgba(222,200,146,.6)!important}
+html body .mxln .mxln-lb,html body .mxln-sh .mxln-lb,html body .mxln-sh .mxln-lk,html body .mxln .mxln-lk{color:#7a5a12!important}
+html body .mxln .mxln-fb,html body .mxln-sh .mxln-fb{background:#d8cba3!important}
+html body .mxln .mxln-fb u,html body .mxln-sh .mxln-fb u{background:linear-gradient(90deg,#af8e3f,#ebd38f)!important}
+/* Popups: schwarzer Koerper, goldene Kopfleiste, Inhalt Sand */
+html body .mxln-sh.mxln-sh{background:rgba(0,0,0,.85)!important}
+html body .mxln-sh .mxln-sc.mxln-sc{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important;color:#f1ede4!important}
+html body .mxln-sh .mxln-sk b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxln-sh .mxln-sk small{color:#d6cdb4!important;-webkit-text-fill-color:#d6cdb4!important}
+html body .mxln-sh .mxln-sb{background:#e2dac6!important;margin:0 10px;border-radius:14px;padding:12px 14px!important;color:#1a1530!important}
+html body .mxln-sh .mxln-sf{border-top:1px solid rgba(222,200,146,.4)!important;background:transparent!important}
+html body .mxln-sh .mxln-x{background:rgba(222,200,146,.15)!important;border:1px solid #dec892!important;color:#ebd38f!important}
+html body .mxln-sh .mxln-ek{background:#e2dac6!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxln-sh .mxln-info,html body .mxln .mxln-info{color:#4a4630!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
