@@ -635,6 +635,36 @@ html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-s.mxfn-s .mxfn-sa i,html b
 html body .mxfg .mxfg-k .mxfg-zr{flex:none;padding:7px 12px;border-radius:999px;border:1px solid #dec892;background:linear-gradient(180deg,#ebd38f,#d1ab56);color:#2a1c00;font:800 13.5px/1.2 inherit;cursor:pointer;white-space:nowrap}
 html body .mxfg .mxfg-k .mxfg-zr[hidden]{display:none}
 html body .mxfg .mxfg-k b{flex:1;min-width:0}
+/* 1.573.34 Talk & Austausch: Schwarz/Gold, Inhalt in Sand */
+html body .mxtk.mxtk{--tk:#af8e3f;--tkd:#1a1530;--tkp:#e2dac6;--tkm:rgba(175,142,63,.5);background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3),0 0 20px rgba(222,200,146,.08)!important;color:#f1ede4}
+html body .mxtk.mxtk .mxtk-kopf{background:transparent!important;border-bottom:1px solid rgba(222,200,146,.35)}
+html body .mxtk.mxtk .mxtk-kopf h2{color:#ebd38f!important}
+html body .mxtk.mxtk .mxtk-nb{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxtk.mxtk .mxtk-ddb,html body .mxtk.mxtk .mxtk-zu,html body .mxtk.mxtk .mxtk-me,html body .mxtk.mxtk .mxtk-b2,html body .mxtk.mxtk .mxtk-lb,html body .mxtk.mxtk .mxtk-o,html body .mxtk.mxtk .mxtk-ddl{background:#e2dac6!important;border:1px solid rgba(175,142,63,.6)!important;color:#1a1530!important}
+html body .mxtk.mxtk .mxtk-ddn small{color:#7a5a12!important}
+html body .mxtk.mxtk .mxtk-ddn b,html body .mxtk.mxtk .mxtk-on{color:#1a1530!important}
+html body .mxtk.mxtk .mxtk-lb.on{background:#dccf9f!important;border-color:#af8e3f!important;color:#1a1530!important}
+html body .mxtk.mxtk .mxtk-mh,html body .mxtk.mxtk .mxtk-mo>.mxtk-mh{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
+html body .mxtk.mxtk .mxtk-mo.auf>.mxtk-mh{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#dec892!important}
+html body .mxtk.mxtk .mxtk-mo.auf>.mxtk-mh .mxtk-ddp{border-color:#2a1c00!important}
+html body .mxtk.mxtk .mxtk-mh *{color:inherit}
+html body .mxtk.mxtk .mxtk-mh .mxtk-oz{color:#1a1530!important}
+html body .mxtk.mxtk .mxtk-b1:not(.rot){background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxtk.mxtk .mxtk-c{background:#e2dac6!important;border:1px solid rgba(175,142,63,.6)!important;color:#1a1530!important}
+html body .mxtk.mxtk .mxtk-c.on{background:#dccf9f!important;border:2px solid #af8e3f!important}
+html body .mxtk.mxtk .mxtk-c.n{border-color:#d1ab56!important;box-shadow:0 0 0 1px #d1ab56}
+html body .mxtk.mxtk .mxtk-c1,html body .mxtk.mxtk .mxtk-c3,html body .mxtk.mxtk .mxtk-c1 em{color:#4a4630!important}
+html body .mxtk.mxtk .mxtk-c1 b,html body .mxtk.mxtk .mxtk-c2{color:#1a1530!important}
+html body .mxtk.mxtk .mxtk-neu{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxtk.mxtk .mxtk-d{background:#ece6d6!important;border:1px solid rgba(175,142,63,.6)!important;color:#1a1530}
+html body .mxtk.mxtk .mxtk-dh,html body .mxtk.mxtk .mxtk-mn{background:#e2dac6!important;border-color:rgba(175,142,63,.4)!important}
+html body .mxtk.mxtk .mxtk-dt,html body .mxtk.mxtk .mxtk-m,html body .mxtk.mxtk .mxtk-m b,html body .mxtk.mxtk .mxtk-tx,html body .mxtk.mxtk .mxtk-ah{color:#1a1530!important}
+html body .mxtk.mxtk .mxtk-r{background:#e2dac6!important;color:#1a1530}
+html body .mxtk.mxtk .mxtk-lab{color:#7a5a12!important}
+html body .mxtk.mxtk .mxtk textarea,html body .mxtk.mxtk .mxtk select{background:#f1ede4!important;border:1px solid rgba(175,142,63,.6)!important;color:#1a1530!important}
+html body .mxtk.mxtk .mxtk-msg,html body .mxtk.mxtk .mxtk-msg.f,html body .mxtk.mxtk .mxtk-fr{background:#e2dac6!important;border:1px solid rgba(175,142,63,.6)!important;color:#1a1530!important}
+html body .mxtk.mxtk .mxtk-fr p{color:#1a1530!important}
+html body .mxtk.mxtk .mxtk-leer,html body .mxtk.mxtk .mxtk-hint{color:#f1ede4!important;border-color:rgba(222,200,146,.5)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
