@@ -61,3 +61,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.572.10 (Variante B): Kopfleisten (Admin, rechte Karte) schwarz mit goldenem Titel und feiner Goldlinie; Reiter ohne Kasten (Creme-Schrift, aktiv gold); Creme nur noch bei Inhaltskacheln und Formularen.
 - 1.572.11: Reiter (inaktiv) mit feiner Goldlinie, aktiver Reiter bleibt gold; bunte Kachel-Symbole in Konto & Settings/Admin einfarbig dunkelgold.
 - 1.572.12 (Weg 1, Versuch): Kacheln links (Posteingang, Inhalte, Zahlen, Kunden, Einstellungs-Kacheln) glanzschwarz mit zarter Goldkante, weiße Titel, goldene Symbole; Creme nur noch für Inhalt (rechte Karte). Fallback Weg 2: Creme zu ruhigem Sandton abdunkeln.
+- 1.572.13: rechte Karte: Inhaltsflächen in ruhigem Sandton (#e2dac6) statt hellem Creme (Weg 2); linke Kacheln bleiben dunkel (Weg 1, gefällt ihr).

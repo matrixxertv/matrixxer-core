@@ -215,6 +215,8 @@ html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:n
 html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:not(.on)) :is(b,strong){color:#fff!important}
 html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:not(.on)) small{color:rgba(241,237,228,.78)!important}
 html body.mxum-w .mxse-g.mxse-g :is(.mxse-k .i,.mxap-gk>i){filter:grayscale(1) sepia(1) saturate(2.6) brightness(1.08)}
+/* 1.572.13 Weg 2 rechts: Inhaltsflaechen in ruhigem Sandton statt hellem Creme */
+html body.mxum-w .mxse-sh.mxse-sh .mxse-shb.mxse-shb :is(.mxk-card,.mxse-c,.mxan-c,.mxap-upd,.mxap-k:not(.on)){background:#e2dac6!important;border:1px solid rgba(184,144,47,.35)!important;box-shadow:none!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
