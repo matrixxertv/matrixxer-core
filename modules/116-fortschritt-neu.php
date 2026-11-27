@@ -2085,24 +2085,25 @@ function mxfn_ek_js() {
 	return '<script>' . <<<'JS'
 (function(){var B=window.mxfnBoot||{};
 if(window.mxfnAuf){if(window.mxfnMehr&&B.d)window.mxfnMehr(B.d);return}
-var D=B.d||{},U=B.u,N=B.n,ov=null,sh,bd,tt,cache={},akt="",css=0,von=null;
+var D=B.d||{},U=B.u,N=B.n,ov=null,sh,bd,tt,zr,cache={},akt="",vor="",css=0,von=null;
 function hell(h,t){h=String(h||"").replace("#","");if(h.length!==6)return"#f6f5fa";var o="#";for(var i=0;i<6;i+=2){var v=parseInt(h.substr(i,2),16);o+=("0"+Math.round(v+(255-v)*(t||.9)).toString(16)).slice(-2)}return o}
 function laufen(el){[].slice.call(el.querySelectorAll("script")).forEach(function(s){var n=document.createElement("script");n.text=s.textContent;s.parentNode.replaceChild(n,s)})}
 function zeig(k,html){if(akt!==k)return;bd.innerHTML=html;bd.scrollTop=0;laufen(bd)}
 function fehler(k){zeig(k,'<p class="mxfg-l">Das hat gerade nicht geklappt. Bitte tippe noch einmal.</p>')}
 function lade(k){if(cache[k]){zeig(k,cache[k]);return}bd.innerHTML='<p class="mxfg-l">Lädt …</p>';var f=new FormData();f.append("mxfn_k",k);f.append("n",N);if(!css)f.append("c","1");
 fetch(U,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.success&&j.data&&j.data.html){if(j.data.css&&!css){css=1;document.head.insertAdjacentHTML("beforeend",j.data.css)}cache[k]=j.data.html;zeig(k,j.data.html)}else fehler(k)}).catch(function(){fehler(k)})}
-function zu(){if(!ov||ov.hidden)return;ov.hidden=true;document.documentElement.style.overflow="";akt="";if(von&&von.focus){try{von.focus()}catch(e){}}von=null}
+function zu(){if(!ov||ov.hidden)return;ov.hidden=true;document.documentElement.style.overflow="";akt="";vor="";if(zr)zr.hidden=true;if(von&&von.focus){try{von.focus()}catch(e){}}von=null}
 function bau(){if(ov)return;ov=document.createElement("div");ov.className="mxfg";ov.hidden=true;
-ov.innerHTML='<div class="mxfg-sh mxfn-sh" role="dialog" aria-modal="true" aria-labelledby="mxfg-tt"><div class="mxfg-k"><b id="mxfg-tt"></b><button type="button" class="mxfg-x" aria-label="Schließen">&#10005;</button></div><div class="mxfn mxfn-shb mxfg-b"></div></div>';
-document.body.appendChild(ov);sh=ov.querySelector(".mxfg-sh");bd=ov.querySelector(".mxfg-b");tt=ov.querySelector("#mxfg-tt");
+ov.innerHTML='<div class="mxfg-sh mxfn-sh" role="dialog" aria-modal="true" aria-labelledby="mxfg-tt"><div class="mxfg-k"><button type="button" class="mxfg-zr" hidden>&#8249; Zurück</button><b id="mxfg-tt"></b><button type="button" class="mxfg-x" aria-label="Schließen">&#10005;</button></div><div class="mxfn mxfn-shb mxfg-b"></div></div>';
+document.body.appendChild(ov);sh=ov.querySelector(".mxfg-sh");bd=ov.querySelector(".mxfg-b");tt=ov.querySelector("#mxfg-tt");zr=ov.querySelector(".mxfg-zr");
 ov.addEventListener("click",function(e){var t=e.target;if(t===ov||t.closest(".mxfg-x")){zu();return}
-var gh=t.closest("[data-geh]");if(gh&&D[gh.getAttribute("data-geh")]){auf(gh.getAttribute("data-geh"));return}
-var k2=t.closest(".mxfn-k[data-k]");if(k2&&D[k2.getAttribute("data-k")]){auf(k2.getAttribute("data-k"));return}
+if(t.closest(".mxfg-zr")){var v=vor;if(v)auf(v);return}
+var gh=t.closest("[data-geh]");if(gh&&D[gh.getAttribute("data-geh")]){auf(gh.getAttribute("data-geh"),null,null,akt);return}
+var k2=t.closest(".mxfn-k[data-k]");if(k2&&D[k2.getAttribute("data-k")]){auf(k2.getAttribute("data-k"),null,null,akt);return}
 var tb=t.closest(".mxfn-tabs button");if(tb){var p=tb.getAttribute("data-t");tb.parentNode.querySelectorAll("button").forEach(function(x){var on=x===tb;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});bd.querySelectorAll(".mxfn-tp").forEach(function(x){x.hidden=x.getAttribute("data-t")!==p});bd.scrollTop=0}});
 ov.addEventListener("change",function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains("mxfn-zsel"))return;bd.querySelectorAll(".mxfn-zd").forEach(function(x){x.hidden=x.getAttribute("data-z")!==t.value})})}
-function auf(k,el,farbe){var d=D[k];if(!d)return;bau();if(ov.parentNode!==document.body||ov!==document.body.lastChild)document.body.appendChild(ov);akt=k;var c=farbe||(el&&el.getAttribute&&el.getAttribute("data-c"))||d.c;
-sh.style.setProperty("--c",c);sh.style.setProperty("--p",hell(c));bd.style.setProperty("--c",c);bd.style.setProperty("--p",hell(c));tt.textContent=d.t;
+function auf(k,el,farbe,zur){var d=D[k];if(!d)return;bau();if(ov.parentNode!==document.body||ov!==document.body.lastChild)document.body.appendChild(ov);akt=k;var c=farbe||(el&&el.getAttribute&&el.getAttribute("data-c"))||d.c;
+sh.style.setProperty("--c",c);sh.style.setProperty("--p",hell(c));bd.style.setProperty("--c",c);bd.style.setProperty("--p",hell(c));tt.textContent=d.t;vor=(zur&&zur!==k&&D[zur])?zur:"";zr.hidden=!vor;
 var war=!ov.hidden;ov.hidden=false;document.documentElement.style.overflow="hidden";if(!war){von=el||null;try{ov.querySelector(".mxfg-x").focus()}catch(e){}}lade(k)}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mxfn]");if(!b)return;var k=b.getAttribute("data-mxfn");if(!D[k])return;e.preventDefault();auf(k,b)});
 document.addEventListener("keydown",function(e){if("Escape"===e.key&&ov&&!ov.hidden)zu()});
