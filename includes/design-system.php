@@ -133,6 +133,10 @@ html body.mxum-w :is(.mxse-sh,.mxse-w) :is(.mxse-c,.mxan-c){background:var(--mxw
 html body.mxum-w .mxse-g{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important}
 html body.mxum-w .mxse-g>header{background:var(--mxw-1)!important}
 
+/* 1.571.8: Kacheln in der Hauptkachel (links) haben dasselbe Creme wie die Kopfleiste (--mxw-1). Nur .mxse-g, die rechte Karte bleibt vorerst. */
+html body.mxum-w .mxse-g :is(.mxse-ks .mxse-k,.mxse-start,.mxse-d,.mxse-aus){background:var(--mxw-1)!important}
+html body.mxum-w .mxse-g .mxse-w .mxse-start,html body.mxum-w .mxse-g .mxse-w .mxse-aus{background:var(--mxw-1)!important}
+
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

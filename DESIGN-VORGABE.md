@@ -45,3 +45,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.571.4: Goldrand-Look gefaellt Nicki. Flieder-Kacheln (Kurskarten, Balken) und rote Knoepfe in Konto & Settings auf Creme/Gold umgestellt.
 - 1.571.5 (Durchscheinen der Hintergrundkacheln) wurde mit 1.571.6 auf Wunsch von Nicki wieder zurueckgenommen: alle Kacheln deckend.
 - 1.571.7: Hauptkachel (Hintergrundkachel mit den 4 Kacheln) tief glanzschwarz; Kopfleiste und Kacheln darin bleiben Creme. Letzter Versuch laut Nicki.
+- 1.571.8: Kacheln in der schwarzen Hauptkachel haben dasselbe Creme wie die Kopfleiste (Admin). Rechte Karte noch unveraendert.
