@@ -30,6 +30,9 @@ function mxum_aktiv() {
 	if ( '' === $a ) { return $c; }
 	return $c = true;
 }
+// Mein Tag im Fenster (schlanke Seite ?dlf=1): feste Regeln statt Umfaerbe-Skript (seit 1.573.0)
+function mxum_mt_schlank() { return function_exists( 'mxdl_schlank' ) && mxdl_schlank() && 'durchlauf' === sanitize_key( wp_unslash( $_GET['ansicht'] ?? '' ) ); }
+add_filter( 'body_class', function ( $k ) { if ( mxum_mt_schlank() ) { $k[] = 'mxum-w'; $k[] = 'mxum-s'; } return $k; } );
 add_filter( 'body_class', function ( $k ) {
 	if ( mxum_aktiv() ) { $a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : ''; $k[] = 'mxum-an'; $k[] = 'mp' === mxum_gruppe( $a ) ? 'mxum-mp' : 'mxum-bc'; if ( ! in_array( $a, mxum_hell(), true ) ) { $k[] = 'mxum-dk'; } if ( in_array( $a, mxum_weiss(), true ) ) { $k[] = 'mxum-w'; } }
 	return $k;
@@ -275,14 +278,14 @@ add_action( 'wp_footer', function () {
 		echo 'html,body,#page,.site,#content,.site-content,.ast-container,#primary,.site-main,main,article,.entry-content,.hentry,.ast-separate-container,.ast-separate-container .ast-article-single{background:transparent!important}';
 	}
 	echo '</style>';
-	echo '<script>' . ( function_exists( 'mxdl_schlank' ) && mxdl_schlank() ? 'window.mxGlSolo=1;' : '' ) . mxum_glas_js() . '</script>';
+	echo '<script>' . ( function_exists( 'mxdl_schlank' ) && mxdl_schlank() ? 'window.mxGlSolo=1;' : '' ) . ( mxum_mt_schlank() ? 'window.mxGlOff=1;' : '' ) . mxum_glas_js() . '</script>';
 }, 200 );
 
 // Glas-Umbau (seit 1.570.0): helle Flächen in Kacheln, Karten und Fenstern werden durchscheinend mit Leuchtrand, dunkle Schrift wird hell.
 // Das passiert im Browser anhand der echten Farben, so greift es überall in BaseCamp und Mentor Portal, ohne jede Seite einzeln anzufassen.
 function mxum_glas_js() {
 	return <<<'JS'
-(function(){if(window.mxGl)return;window.mxGl=1;
+(function(){if(window.mxGl||window.mxGlOff)return;window.mxGl=1;
 var MP=window.mxumB==="mxum-mp",GL=MP?[179,136,255]:[76,195,255],SOLO=!!window.mxGlSolo;
 var SK=" IMG SVG CANVAS IFRAME VIDEO SCRIPT STYLE PATH USE BR HR OPTION NOSCRIPT ";
 var RT=".mxzk-sh,.mxqe-sh,.mxci-ovs,.mxdl-ovs";

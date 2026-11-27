@@ -217,6 +217,42 @@ html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:n
 html body.mxum-w .mxse-g.mxse-g :is(.mxse-k .i,.mxap-gk>i){filter:grayscale(1) sepia(1) saturate(2.6) brightness(1.08)}
 /* 1.572.13 Weg 2 rechts: Inhaltsflaechen in ruhigem Sandton statt hellem Creme */
 html body.mxum-w .mxse-sh.mxse-sh .mxse-shb.mxse-shb :is(.mxk-card,.mxse-c,.mxan-c,.mxap-upd,.mxap-k:not(.on)){background:#e2dac6!important;border:1px solid rgba(184,144,47,.35)!important;box-shadow:none!important}
+/* 1.573.0 Konto lesbar (BaseCamp + Mentor Portal): dunkle Schrift auf hellen Flaechen, schwarze Hauptkachel */
+html body .mxse-g.mxse-g{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #ecd9a6!important;box-shadow:0 0 8px rgba(252,232,176,.3),0 0 20px rgba(252,232,176,.08)!important}
+html body .mxse-g.mxse-g>header,html body .mxse-g.mxse-g>header *{background:transparent!important}
+html body .mxse-g.mxse-g>header b{color:#f6dc8c!important}
+html body .mxse-g.mxse-g>header small{color:rgba(241,237,228,.85)!important;opacity:1!important}
+html body .mxse-sh.mxse-sh{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #ecd9a6!important}
+html body .mxse-sh.mxse-sh .mxse-shk,html body .mxse-sh.mxse-sh .mxse-shk *{background:transparent!important}
+html body .mxse-sh.mxse-sh .mxse-shk{color:#f6dc8c!important}
+html body .mxse-sh.mxse-sh .mxse-shb{background:transparent!important;color:#f1ede4!important}
+html body .mxse-sh.mxse-sh .mxse-shb :is(.mxse-d,.mxk-card,.mxse-c,.mxan-c,.mxap-upd,.mxap-k:not(.on)){background:#e2dac6!important;border:1px solid rgba(184,144,47,.35)!important;color:#1a1530!important}
+html body .mxse-sh.mxse-sh .mxse-shb :is(.mxse-d,.mxk-card,.mxse-c,.mxan-c,.mxap-upd,.mxap-k:not(.on)) :is(summary,b,strong,h1,h2,h3,h4,h5,p,span,small,li,div,label,em,td,th,a:not(.mxk-btn)){color:#1a1530!important;opacity:1!important;text-shadow:none!important}
+html body .mxse-sh.mxse-sh .mxse-shb :is(.mxse-d,.mxk-card,.mxse-c,.mxan-c) :is(.mxk-btn,button.mxk-btn,a.mxk-btn){color:#2a1c00!important}
+html body .mxse-sh.mxse-sh .mxse-shb>:is(p,h3,h4,h5,label,div:not([class])){color:#f1ede4}
+/* 1.573.0 Mein Tag (Fenster) */
+html body .mxci-ovs.mxci-ovs{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #ecd9a6!important;box-shadow:0 0 8px rgba(252,232,176,.3),0 0 24px rgba(252,232,176,.1)!important}
+html body .mxci-ovs.mxci-ovs .mxci-ovk{background:transparent!important;border-bottom:1px solid rgba(236,217,166,.35)!important;color:#f6dc8c!important}
+html body .mxci-ovs.mxci-ovs .mxci-ovk *{color:#f6dc8c!important}
+html body .mxci-ov.mxci-ov .mxci-ovx{background:transparent!important;border:1px solid rgba(236,217,166,.5)!important;color:#f1ede4!important}
+html body .mxci-ovs.mxci-ovs .mxci-ovf{background:transparent!important;border:0!important;box-shadow:none!important}
+body.mxum-s,body.mxum-s #page,body.mxum-s .site,body.mxum-s main{background:transparent!important}
+body.mxum-s .mxdd{background:transparent!important;border:0!important;box-shadow:none!important;color:#f1ede4}
+body.mxum-s .mxdd-top,body.mxum-s .mxdd-top b{color:#f6dc8c!important}
+body.mxum-s .mxdd-n{color:#f1ede4!important}
+body.mxum-s .mxdd-bar{background:rgba(241,237,228,.2)!important}
+body.mxum-s .mxdd-bar>*{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important}
+body.mxum-s .mxdd-tabs button{background:transparent!important;color:#f1ede4!important;border:1px solid rgba(236,217,166,.4)!important;box-shadow:none!important}
+body.mxum-s .mxdd-tabs button.on{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;border-color:#b8902f!important}
+body.mxum-s .mxdd-g h5{color:#f6dc8c!important}
+body.mxum-s .mxdd-k,body.mxum-s .mxdd-zl{background:#e2dac6!important;border:1px solid rgba(184,144,47,.35)!important;box-shadow:none!important}
+body.mxum-s :is(.mxdd-k,.mxdd-zl) :is(b,span,small,em,i){color:#1a1530!important;opacity:1!important}
+body.mxum-s .mxsn-t{background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(236,217,166,.3)!important;color:#fff!important;box-shadow:none!important}
+body.mxum-s .mxsn-t *{color:#fff!important}
+body.mxum-s .mxsn-t.on,body.mxum-s .mxsn-t.on *{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important}
+body.mxum-s .mxsn-pk{background:transparent!important;color:#f6dc8c!important;border-bottom:1px solid rgba(236,217,166,.35)!important}
+body.mxum-s .mxsn-pk *{color:#f6dc8c!important}
+body.mxum-s .mxsn-p{background:linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #ecd9a6!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
