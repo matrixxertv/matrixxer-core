@@ -1088,6 +1088,17 @@ html body .mxbn-sh .mxbn-sb a.mxbn-gh.mxbn-gh.mxbn-gh{display:block!important;bo
 html body .mxbn-sh .mxbn-sb a.mxbn-gh.mxbn-gh.mxbn-gh b{display:block!important;color:#1a1530!important;font-size:16px!important;font-weight:800!important}
 html body .mxbn-sh .mxbn-sb a.mxbn-gh.mxbn-gh.mxbn-gh small{display:block!important;color:#4a4630!important;font-size:13px!important;font-weight:600!important;margin-top:2px}
 html body .mxbn-sh .mxbn-sb a.mxbn-gh.mxbn-gh.mxbn-gh:hover{background:linear-gradient(180deg,#faf7ef,#ece6d6)!important;border-color:#af8e3f!important}
+/* 1.574.18 Menue im Mentor Portal: leuchtendes Lila statt Gold (Rand, Schild, Symbole, Punkt) */
+html body.mxum-an .mxum.mxum.mp{border:1px solid #b890ff!important;box-shadow:0 0 10px rgba(184,144,255,.6),0 0 26px rgba(160,110,255,.25)!important}
+html body.mxum-an .mxum.mxum.mp:after{background:linear-gradient(90deg,transparent,rgba(184,144,255,.6),transparent)!important}
+html body.mxum-an .mxum.mxum.mp .mxum-nm{background:linear-gradient(180deg,#cfb3ff,#9a68ee)!important;color:#1d0a40!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i{--c:#b890ff!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i:not(.on):is(:hover,:active){background:rgba(184,144,255,.14)!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i i{color:#b890ff!important;filter:grayscale(1) sepia(1) saturate(3) hue-rotate(232deg) brightness(1.3)!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.on i{filter:grayscale(1) sepia(1) saturate(3.4) hue-rotate(232deg) brightness(1.6) drop-shadow(0 0 7px rgba(184,144,255,.85))!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i i svg path{fill:#b890ff!important}
+html body.mxum-an .mxum.mxum.mxum.mp .mxum-i.mxum-i.mxum-i.on::after{background:#d9c2ff!important;box-shadow:0 0 9px 2px rgba(184,144,255,.9)!important}
+html body.mxum-an .mxum.mxum.mp .mxum-i em{background:#1d0a40!important;color:#d9c2ff!important;border:1px solid #b890ff!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
