@@ -1254,6 +1254,14 @@ html body .mxln div:has(>.mxln-zs),html body .mxln section:has(>.mxln-zs){backgr
 html body .mxln div:has(>.mxln-zs)>.mxln-kt,html body .mxln div:has(>.mxln-zs)>div:first-child:has(span):not(.mxln-zs){background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border:0!important;border-radius:10px!important;padding:6px 12px!important}
 html body .mxln div:has(>.mxln-zs)>.mxln-kt *,html body .mxln div:has(>.mxln-zs)>.mxln-kt{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
 html body .mxln div:has(>.mxln-zs) .mxln-kt em,html body .mxln div:has(>.mxln-zs) .mxln-kt small{color:#4a3a10!important;-webkit-text-fill-color:#4a3a10!important}
+/* 1.574.28 Logbuch: gruene Schrift in Karten dunkel */
+html body .mxln div:has(>.mxln-zs)>:not(.mxln-zs):not(.mxln-info),html body .mxln div:has(>.mxln-zs)>:not(.mxln-zs):not(.mxln-info) *{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxln div:has(>.mxln-zs)>.mxln-info{color:#4a4630!important;-webkit-text-fill-color:#4a4630!important}
+html body .mxln div:has(>.mxln-zs) .mxln-zs :is(time,small,span,b,em,div){-webkit-text-fill-color:currentColor!important}
+html body .mxln.mxln .mxln-fr .mxln-kc small,html body .mxln.mxln .mxln-fr .mxln-kc small *{color:#3b3626!important;-webkit-text-fill-color:#3b3626!important}
+html body .mxln.mxln .mxln-fr .mxln-kc :is(b,strong){color:#14112b!important;-webkit-text-fill-color:#14112b!important}
+html body .mxln.mxln .mxln-fr .mxln-kc.mxln-uk b{color:#ebd38f!important;-webkit-text-fill-color:#ebd38f!important}
+html body .mxln.mxln .mxln-fr .mxln-kc.mxln-uk small{color:#f1ede4!important;-webkit-text-fill-color:#f1ede4!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

@@ -130,3 +130,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.25 Logbuch-Fenster: mehr Luft in den Karten, Daily/Lichtblick lesbar, Ernaehrung und Supplemente in Creme und Gold mit lesbarer Schrift.
 - 1.574.26 Mein Tag bisher auf der Seite Mein Tag: Kopf glanzschwarz mit Gold, Liste Creme statt Gruen.
 - 1.574.27 Mein Tag bisher (Logbuch): Karte wird ueber ihre Liste erkannt und creme gefaerbt.
+- 1.574.28 Logbuch: gruene Schrift in Mein Tag bisher und in den Bildkarten dunkel.
