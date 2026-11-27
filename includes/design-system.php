@@ -1188,6 +1188,15 @@ html body .mxln-sh :is(.mxln-erg div,.mxln-zk div,.mxln-leg,.mxln-warn){backgrou
 html body .mxln-sh .mxln-sb :is(.mxln-tr,.mxln-fz,.mxln-dy,.mxln-ez,.mxln-weg,.mxln-wege){background:#f1ede4!important;border-color:#c9b684!important;color:#1a1530!important}
 html body .mxln-sh .mxln-sb :is(.mxln-tr,.mxln-fz,.mxln-dy,.mxln-ez,.mxln-weg,.mxln-wege) *{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
 html body .mxln-sh .mxln-sb :is(.mxln-tr,.mxln-fz) :is(b,em){color:#7a5a12!important;-webkit-text-fill-color:#7a5a12!important}
+/* 1.574.24 Mein Tag bisher: ohne Abhaengigkeit vom Elternelement */
+html body .mxln-karte.mxln-karte.mxln-karte.mxln-mt,html body div.mxln-mt.mxln-mt.mxln-mt{background:#f1ede4!important;background-image:none!important;border:1px solid #af8e3f!important;color:#1a1530!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxln-karte.mxln-karte.mxln-mt>.mxln-kt,html body .mxln-mt.mxln-mt.mxln-mt>.mxln-kt{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;background-color:#d9bd70!important;border:0!important;border-radius:10px!important;padding:6px 12px!important;color:#2a1c00!important}
+html body .mxln-mt.mxln-mt.mxln-mt>.mxln-kt :is(span,small,em,b,i){color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxln-mt.mxln-mt.mxln-mt .mxln-zi{color:#1a1530!important;background:transparent!important}
+html body .mxln-mt.mxln-mt.mxln-mt .mxln-zi :is(span,small,div,p,time,em){color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+html body .mxln-mt.mxln-mt.mxln-mt .mxln-zi b{color:#7a5a12!important;-webkit-text-fill-color:#7a5a12!important}
+html body .mxln-mt.mxln-mt.mxln-mt .mxln-zi i{background:#e2dac6!important}
+html body .mxln-mt.mxln-mt.mxln-mt .mxln-info{color:#4a4630!important;-webkit-text-fill-color:#4a4630!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

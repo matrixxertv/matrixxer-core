@@ -126,3 +126,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.21 Menue: Link auf die Startseite aus der BaseCamp-Karte landet immer im BaseCamp, aus der Mentor-Portal-Karte im Mentor Portal (Welt wird beim Klick gesetzt).
 - 1.574.22 Logbuch und Bereiche: Einfuehrungskachel und Bereichs-Rahmen glanzschwarz mit Gold, Kopfleisten Gold, Ueberblick-Kacheln dunkel, Inhaltskarten und Popups Sand; Bildkarten behalten ihre Farben.
 - 1.574.23 Logbuch: Schrift in Karten und Fenstern lesbar (dunkel auf Sand), Mein Tag bisher in Creme mit goldener Titelleiste, Datumsfeld und Auswertungsflaechen in Creme statt Mint/Blau.
+- 1.574.24 Mein Tag bisher: Creme-Regeln ohne Abhaengigkeit vom Elternelement.
