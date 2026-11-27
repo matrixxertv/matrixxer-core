@@ -253,54 +253,54 @@ body.mxum-s .mxsn-t.on,body.mxum-s .mxsn-t.on *{background:linear-gradient(180de
 body.mxum-s .mxsn-pk{background:transparent!important;color:#f6dc8c!important;border-bottom:1px solid rgba(236,217,166,.35)!important}
 body.mxum-s .mxsn-pk *{color:#f6dc8c!important}
 body.mxum-s .mxsn-p{background:linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #ecd9a6!important}
-/* 1.573.1 Test: gedaempftes Sandgold wie die App-Leiste */
-body.mxum-w{--wa:184,144,47;--mxw-g:linear-gradient(180deg,#dfca93,#c2a763);--mxw-1:#f1ede4;--mxw-2:#faf8f3;--mxw-r:rgba(60,50,30,.16)}
-html body.mxum-w .mxse-w .mxse-tabs button.on,html body.mxum-w .mxse-w .mxse-zt button.on{background:var(--mxw-g)!important;color:#2a1c00!important;border:1px solid #a68c4e!important}
-html body.mxum-w .mxse-p.sw input[type=checkbox]:checked{background:#c2a763!important}
-html body.mxum-w .mxap-gk.on,html body.mxum-w .mxap-k.on{background:var(--mxw-g)!important;border-color:#a68c4e!important;box-shadow:none!important}
-html body.mxum-w .mxap-tabs a.on{background:var(--mxw-g)!important;border-color:#a68c4e!important;color:#2a1c00!important}
-html body.mxum-w .mxap-tabs a.on .mxap-b{background:#2a1c00!important;color:#dfca93!important}
-html body.mxum-w .mxap-btn{background:var(--mxw-g)!important;color:#2a1c00!important;border:1px solid #a68c4e!important}
-html body.mxum-w .mxap-btn.zw{background:var(--mxw-2)!important;border:1px solid #a68c4e!important;color:#2a1c00!important}
-html body.mxum-w .mxap-opt input:checked+span{background:var(--mxw-g)!important;border-color:#a68c4e!important;color:#2a1c00!important;box-shadow:none!important}
-html body.mxum-w :is(.mxse-g,.mxse-sh){border:1px solid #c2a763!important;box-shadow:0 0 16px rgba(220,176,74,.5),0 0 44px rgba(220,176,74,.18)!important}
-html body.mxum-w :is(.mxse-sh,.mxse-w) :is(.mxk-btn,button.mxk-btn,a.mxk-btn):not(.mxk-btn2):not(.rot):not(.mxse-db){background:var(--mxw-g)!important;color:#2a1c00!important;border:1px solid #a68c4e!important;box-shadow:none!important}
-html body.mxum-w :is(.mxse-sh,.mxse-w) .mxk-btn.mxk-btn2{background:var(--mxw-2)!important;color:#2a1c00!important;border:1px solid #a68c4e!important}
-html body.mxum-w :is(.mxse-g,.mxse-sh){border:1px solid #cfb77f!important;box-shadow:0 0 12px rgba(207,183,127,.38),0 0 36px rgba(207,183,127,.12)!important}
-html body.mxum-an .mxum.mxum{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #cfb77f!important;box-shadow:0 0 8px rgba(207,183,127,.3),0 0 20px rgba(207,183,127,.08)!important}
-html body.mxum-an .mxum.mxum .mxum-nm{background:linear-gradient(180deg,#dfca93,#c2a763)!important;color:#2a1c00!important;box-shadow:none!important}
-html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{--c:#a68c4e!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;color:#f1ede4!important}
-html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i:not(.on):is(:hover,:active){background:rgba(207,183,127,.1)!important}
-html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on{background:linear-gradient(180deg,#dfca93,#c2a763)!important;border:1px solid #a68c4e!important;box-shadow:none!important}
-html body.mxum-an .mxum.mxum .mxum-i em{background:#2a1c00!important;color:#dfca93!important;border:1px solid #c2a763!important}
-html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i{width:36px!important;height:36px!important;font-size:22px!important;background:transparent!important;border:0!important;color:#c2a763!important;filter:grayscale(1) sepia(1) saturate(2.6) brightness(1.08)}
-html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i svg path{fill:#c2a763!important}
-html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#dfca93;box-shadow:0 0 8px 1px rgba(246,220,140,.9)}
-html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i span,html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on span{position:absolute!important;left:50%;bottom:-19px;transform:translateX(-50%);width:auto!important;max-width:none!important;white-space:nowrap;padding:0 12px 1px;border-radius:999px;background:linear-gradient(180deg,#dfca93,#c2a763)!important;color:#2a1c00!important;font-size:12px!important;font-weight:800!important;line-height:19px;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:1}
-html body.mxum-an .mxum.mxum:after{content:"";position:absolute;left:14px;right:14px;top:calc(50% + 4px);height:1px;background:linear-gradient(90deg,transparent,rgba(207,183,127,.55),transparent);pointer-events:none}
-html body.mxum-w .mxse-g.mxse-g>header{background:transparent!important;border-bottom:1px solid rgba(207,183,127,.28)!important}
-html body.mxum-w .mxse-g.mxse-g>header b{color:#dfca93!important}
-html body.mxum-w .mxse-sh .mxse-shk.mxse-shk{background:transparent!important;border-bottom:1px solid rgba(207,183,127,.28)!important}
-html body.mxum-w .mxse-sh .mxse-shk.mxse-shk b{color:#dfca93!important}
-html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on):hover,html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on):hover{background:rgba(207,183,127,.1)!important}
-html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on),html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on){border:1px solid rgba(207,183,127,.4)!important}
-html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on):hover,html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on):hover{border-color:rgba(207,183,127,.7)!important}
-html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:not(.on)){background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,0) 40%),linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(207,183,127,.3)!important;box-shadow:none!important;color:#fff!important}
-html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:not(.on)):hover{border-color:rgba(207,183,127,.65)!important}
-html body .mxse-g.mxse-g{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #cfb77f!important;box-shadow:0 0 8px rgba(207,183,127,.3),0 0 20px rgba(207,183,127,.08)!important}
-html body .mxse-g.mxse-g>header b{color:#dfca93!important}
-html body .mxse-sh.mxse-sh{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #cfb77f!important}
-html body .mxse-sh.mxse-sh .mxse-shk{color:#dfca93!important}
-body.mxum-s .mxdd-top,body.mxum-s .mxdd-top b{color:#dfca93!important}
-body.mxum-s .mxdd-bar>*{background:linear-gradient(180deg,#dfca93,#c2a763)!important}
-body.mxum-s .mxdd-tabs button{background:transparent!important;color:#f1ede4!important;border:1px solid rgba(207,183,127,.4)!important;box-shadow:none!important}
-body.mxum-s .mxdd-tabs button.on{background:linear-gradient(180deg,#dfca93,#c2a763)!important;color:#2a1c00!important;border-color:#a68c4e!important}
-body.mxum-s .mxdd-g h5{color:#dfca93!important}
-body.mxum-s .mxsn-t{background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(207,183,127,.3)!important;color:#fff!important;box-shadow:none!important}
-body.mxum-s .mxsn-t.on,body.mxum-s .mxsn-t.on *{background:linear-gradient(180deg,#dfca93,#c2a763)!important;color:#2a1c00!important}
-body.mxum-s .mxsn-pk{background:transparent!important;color:#dfca93!important;border-bottom:1px solid rgba(207,183,127,.35)!important}
-body.mxum-s .mxsn-pk *{color:#dfca93!important}
-body.mxum-s .mxsn-p{background:linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #cfb77f!important}
+/* 1.573.1 Mischung aus Sandgold und hellem Gold */
+body.mxum-w{--wa:184,144,47;--mxw-g:linear-gradient(180deg,#ebd38f,#d1ab56);--mxw-1:#f1ede4;--mxw-2:#faf8f3;--mxw-r:rgba(60,50,30,.16)}
+html body.mxum-w .mxse-w .mxse-tabs button.on,html body.mxum-w .mxse-w .mxse-zt button.on{background:var(--mxw-g)!important;color:#2a1c00!important;border:1px solid #af8e3f!important}
+html body.mxum-w .mxse-p.sw input[type=checkbox]:checked{background:#d1ab56!important}
+html body.mxum-w .mxap-gk.on,html body.mxum-w .mxap-k.on{background:var(--mxw-g)!important;border-color:#af8e3f!important;box-shadow:none!important}
+html body.mxum-w .mxap-tabs a.on{background:var(--mxw-g)!important;border-color:#af8e3f!important;color:#2a1c00!important}
+html body.mxum-w .mxap-tabs a.on .mxap-b{background:#2a1c00!important;color:#ebd38f!important}
+html body.mxum-w .mxap-btn{background:var(--mxw-g)!important;color:#2a1c00!important;border:1px solid #af8e3f!important}
+html body.mxum-w .mxap-btn.zw{background:var(--mxw-2)!important;border:1px solid #af8e3f!important;color:#2a1c00!important}
+html body.mxum-w .mxap-opt input:checked+span{background:var(--mxw-g)!important;border-color:#af8e3f!important;color:#2a1c00!important;box-shadow:none!important}
+html body.mxum-w :is(.mxse-g,.mxse-sh){border:1px solid #d1ab56!important;box-shadow:0 0 16px rgba(220,176,74,.5),0 0 44px rgba(220,176,74,.18)!important}
+html body.mxum-w :is(.mxse-sh,.mxse-w) :is(.mxk-btn,button.mxk-btn,a.mxk-btn):not(.mxk-btn2):not(.rot):not(.mxse-db){background:var(--mxw-g)!important;color:#2a1c00!important;border:1px solid #af8e3f!important;box-shadow:none!important}
+html body.mxum-w :is(.mxse-sh,.mxse-w) .mxk-btn.mxk-btn2{background:var(--mxw-2)!important;color:#2a1c00!important;border:1px solid #af8e3f!important}
+html body.mxum-w :is(.mxse-g,.mxse-sh){border:1px solid #dec892!important;box-shadow:0 0 12px rgba(222,200,146,.38),0 0 36px rgba(222,200,146,.12)!important}
+html body.mxum-an .mxum.mxum{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3),0 0 20px rgba(222,200,146,.08)!important}
+html body.mxum-an .mxum.mxum .mxum-nm{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;box-shadow:none!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{--c:#af8e3f!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;color:#f1ede4!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i:not(.on):is(:hover,:active){background:rgba(222,200,146,.1)!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border:1px solid #af8e3f!important;box-shadow:none!important}
+html body.mxum-an .mxum.mxum .mxum-i em{background:#2a1c00!important;color:#ebd38f!important;border:1px solid #d1ab56!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i{width:36px!important;height:36px!important;font-size:22px!important;background:transparent!important;border:0!important;color:#d1ab56!important;filter:grayscale(1) sepia(1) saturate(2.6) brightness(1.08)}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i svg path{fill:#d1ab56!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#ebd38f;box-shadow:0 0 8px 1px rgba(246,220,140,.9)}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i span,html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on span{position:absolute!important;left:50%;bottom:-19px;transform:translateX(-50%);width:auto!important;max-width:none!important;white-space:nowrap;padding:0 12px 1px;border-radius:999px;background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;font-size:12px!important;font-weight:800!important;line-height:19px;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:1}
+html body.mxum-an .mxum.mxum:after{content:"";position:absolute;left:14px;right:14px;top:calc(50% + 4px);height:1px;background:linear-gradient(90deg,transparent,rgba(222,200,146,.55),transparent);pointer-events:none}
+html body.mxum-w .mxse-g.mxse-g>header{background:transparent!important;border-bottom:1px solid rgba(222,200,146,.28)!important}
+html body.mxum-w .mxse-g.mxse-g>header b{color:#ebd38f!important}
+html body.mxum-w .mxse-sh .mxse-shk.mxse-shk{background:transparent!important;border-bottom:1px solid rgba(222,200,146,.28)!important}
+html body.mxum-w .mxse-sh .mxse-shk.mxse-shk b{color:#ebd38f!important}
+html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on):hover,html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on):hover{background:rgba(222,200,146,.1)!important}
+html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on),html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on){border:1px solid rgba(222,200,146,.4)!important}
+html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on):hover,html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on):hover{border-color:rgba(222,200,146,.7)!important}
+html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:not(.on)){background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,0) 40%),linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(222,200,146,.3)!important;box-shadow:none!important;color:#fff!important}
+html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:not(.on)):hover{border-color:rgba(222,200,146,.65)!important}
+html body .mxse-g.mxse-g{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3),0 0 20px rgba(222,200,146,.08)!important}
+html body .mxse-g.mxse-g>header b{color:#ebd38f!important}
+html body .mxse-sh.mxse-sh{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important}
+html body .mxse-sh.mxse-sh .mxse-shk{color:#ebd38f!important}
+body.mxum-s .mxdd-top,body.mxum-s .mxdd-top b{color:#ebd38f!important}
+body.mxum-s .mxdd-bar>*{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important}
+body.mxum-s .mxdd-tabs button{background:transparent!important;color:#f1ede4!important;border:1px solid rgba(222,200,146,.4)!important;box-shadow:none!important}
+body.mxum-s .mxdd-tabs button.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#af8e3f!important}
+body.mxum-s .mxdd-g h5{color:#ebd38f!important}
+body.mxum-s .mxsn-t{background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(222,200,146,.3)!important;color:#fff!important;box-shadow:none!important}
+body.mxum-s .mxsn-t.on,body.mxum-s .mxsn-t.on *{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+body.mxum-s .mxsn-pk{background:transparent!important;color:#ebd38f!important;border-bottom:1px solid rgba(222,200,146,.35)!important}
+body.mxum-s .mxsn-pk *{color:#ebd38f!important}
+body.mxum-s .mxsn-p{background:linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
