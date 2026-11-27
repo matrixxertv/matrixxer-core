@@ -195,6 +195,16 @@ html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{min-height:58px!importan
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i span{color:#fff!important;font-weight:700!important;font-size:12.5px!important}
 html body.mxum-an .mxum.mxum .mxum-nm[data-z]{min-height:24px;padding:0 14px 1px!important;font-size:13px!important;top:-14px!important}
 }
+/* 1.572.10 Variante B: Leisten und Reiter wie das Menue (schwarz + Gold), Creme nur fuer Inhalte */
+html body.mxum-w .mxse-g.mxse-g>header{background:transparent!important;border-bottom:1px solid rgba(236,217,166,.28)!important}
+html body.mxum-w .mxse-g.mxse-g>header b{color:#f6dc8c!important}
+html body.mxum-w .mxse-g.mxse-g>header small{color:rgba(241,237,228,.78)!important}
+html body.mxum-w .mxse-sh .mxse-shk.mxse-shk{background:transparent!important;border-bottom:1px solid rgba(236,217,166,.28)!important}
+html body.mxum-w .mxse-sh .mxse-shk.mxse-shk b{color:#f6dc8c!important}
+html body.mxum-w .mxse-sh .mxse-shk .mxse-x.mxse-x{background:rgba(241,237,228,.12)!important;color:#f1ede4!important}
+html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs,html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt{background:transparent!important;border:0!important;box-shadow:none!important}
+html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on),html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on){background:transparent!important;border:1px solid transparent!important;color:#f1ede4!important;box-shadow:none!important}
+html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on):hover,html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on):hover{background:rgba(236,217,166,.1)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
