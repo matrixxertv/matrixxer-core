@@ -143,7 +143,7 @@ html body.mxum-w :is(.mxse-g>header,.mxse-shk){border-bottom:1px solid rgba(190,
 html body.mxum-w .mxse-g :is(.mxap-gk:not(.on),.mxap-k:not(.on)){background:var(--mxw-1)!important}
 
 /* 1.572.0 Menue + rechte Karte: Creme/Gold/Schwarz, kein Blau/Lila mehr als Themenfarbe */
-html body.mxum-an .mxum.mxum{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #ecd9a6!important;box-shadow:0 0 12px rgba(252,232,176,.38),0 0 36px rgba(252,232,176,.12)!important}
+html body.mxum-an .mxum.mxum{background:#f1ede4!important;border:1px solid #ecd9a6!important;box-shadow:0 0 12px rgba(252,232,176,.38),0 0 36px rgba(252,232,176,.12)!important}
 html body.mxum-an .mxum.mxum .mxum-nm{background:linear-gradient(180deg,#f6dc8c,#dcb04a)!important;color:#2a1c00!important;box-shadow:none!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{--c:#b8902f!important;background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,0) 40%),linear-gradient(180deg,#0e1730,#04070f)!important;border:1px solid #ecd9a6!important;box-shadow:none!important;color:#f1ede4!important}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i span{color:#f1ede4!important}
