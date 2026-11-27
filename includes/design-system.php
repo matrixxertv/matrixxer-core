@@ -855,6 +855,31 @@ html body .mxme .mxme-bk b{color:#ebd38f!important}html body .mxme .mxme-bk smal
 html body .mxme .mxme-bk .ok{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;box-shadow:0 0 0 2px #08090c!important}
 html body .mxme .mxme-ut.mxme-ut{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#f1ede4!important}
 html body .mxme .mxme-ut b{color:#ebd38f!important}html body .mxme .mxme-ut :is(small,span,em){color:#f1ede4!important}
+/* 1.574.8 Medialitaet: Karten (Popups) Schwarz/Gold, Inhalt in Sand */
+html body .mxme-ov{background:rgba(0,0,0,.85)!important}
+html body .mxme-ov .mxme-sh.mxme-sh{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important;color:#f1ede4!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-kh{background:transparent!important;border-bottom:1px solid rgba(222,200,146,.35)!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-kh b{color:#ebd38f!important}
+html body .mxme-ov .mxme-sh.mxme-sh button.mxme-x,html body .mxme-ov .mxme-sh.mxme-sh button.mxme-zur{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#ebd38f!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-kb{background:#ece6d6!important;margin:12px;border-radius:16px;color:#1a1530!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-kb :is(p,b,span,small,label,h4,h5,li,strong,summary,em){color:#1a1530!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-meta span{background:#dccf9f!important;color:#2a1c00!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-box,html body .mxme-ov .mxme-sh.mxme-sh .mxme-vf,html body .mxme-ov .mxme-sh.mxme-sh .mxme-qz,html body .mxme-ov .mxme-sh.mxme-sh button.mxme-ve{background:#f1ede4!important;border:1px solid rgba(175,142,63,.6)!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-lb{background:#f1ede4!important;border:1px solid #af8e3f!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-lb>h4{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-lb>h4 span,html body .mxme-ov .mxme-sh.mxme-sh .mxme-lb>h4 *{color:#2a1c00!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-lb summary,html body .mxme-ov .mxme-sh.mxme-sh .mxme-ve .k em,html body .mxme-ov .mxme-sh.mxme-sh .mxme-qz .z strong{color:#7a5a12!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-lb details{border-bottom:1px solid rgba(175,142,63,.35)!important}
+html body .mxme-ov .mxme-sh.mxme-sh button.mxme-ul{background:#f1ede4!important;border-top:1px solid rgba(175,142,63,.35)!important;color:#1a1530!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-stu{color:#7a5a12!important}
+html body .mxme-ov .mxme-sh.mxme-sh button.mxme-btn{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:0!important}
+html body .mxme-ov .mxme-sh.mxme-sh button.mxme-b2{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #dec892!important;color:#ebd38f!important}
+html body .mxme-ov .mxme-sh.mxme-sh button.mxme-opt,html body .mxme-ov .mxme-sh.mxme-sh button.mxme-r{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxme-ov .mxme-sh.mxme-sh button.mxme-r.on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#dec892!important}
+html body .mxme-ov .mxme-sh.mxme-sh textarea,html body .mxme-ov .mxme-sh.mxme-sh select,html body .mxme-ov .mxme-sh.mxme-sh input[type=search]{background:#f1ede4!important;border:1px solid #af8e3f!important;color:#1a1530!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-bar{background:rgba(26,21,48,.15)!important}html body .mxme-ov .mxme-sh.mxme-sh .mxme-bar i{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important}html body .mxme-ov .mxme-sh.mxme-sh .mxme-bar u{background:#1a1530!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-leer{background:#f1ede4!important;color:#4a4630!important}
+html body .mxme-ov .mxme-sh.mxme-sh .mxme-msg{color:#8a1f17!important}html body .mxme-ov .mxme-sh.mxme-sh .mxme-msg.ok{color:#1f6a3a!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
