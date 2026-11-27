@@ -209,6 +209,12 @@ html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on):hover,html 
 html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on),html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on){border:1px solid rgba(236,217,166,.4)!important}
 html body.mxum-w .mxse-w.mxse-w .mxse-tabs.mxse-tabs button:not(.on):hover,html body.mxum-w .mxse-w.mxse-w .mxse-zt.mxse-zt button:not(.on):hover{border-color:rgba(236,217,166,.7)!important}
 html body.mxum-w :is(.mxse-k .i,.mxse-d>summary .i,.mxse-start .i,.mxap-gk>i){filter:grayscale(1) sepia(1) saturate(2.4) brightness(.62) contrast(1.1)}
+/* 1.572.12 Weg 1: Kacheln links dunkel (glanzschwarz, zarte Goldkante, Weiss + Goldsymbole); Creme nur fuer Inhalt */
+html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:not(.on)){background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,0) 40%),linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(236,217,166,.3)!important;box-shadow:none!important;color:#fff!important}
+html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:not(.on)):hover{border-color:rgba(236,217,166,.65)!important}
+html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:not(.on)) :is(b,strong){color:#fff!important}
+html body.mxum-w .mxse-g.mxse-g :is(.mxse-ks .mxse-k,.mxap-gk:not(.on),.mxap-k:not(.on)) small{color:rgba(241,237,228,.78)!important}
+html body.mxum-w .mxse-g.mxse-g :is(.mxse-k .i,.mxap-gk>i){filter:grayscale(1) sepia(1) saturate(2.6) brightness(1.08)}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
