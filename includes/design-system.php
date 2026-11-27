@@ -137,6 +137,11 @@ html body.mxum-w .mxse-g>header{background:var(--mxw-1)!important}
 html body.mxum-w .mxse-g :is(.mxse-ks .mxse-k,.mxse-start,.mxse-d,.mxse-aus){background:var(--mxw-1)!important}
 html body.mxum-w .mxse-g .mxse-w .mxse-start,html body.mxum-w .mxse-g .mxse-w .mxse-aus{background:var(--mxw-1)!important}
 
+/* 1.571.10: Linie heller (Champagner) mit weisslichem Schein; Admin-Kacheln (.mxap-gk) im Creme der Kopfleiste. */
+html body.mxum-w :is(.mxse-g,.mxse-sh){border:1px solid #ecd9a6!important;box-shadow:0 0 12px rgba(252,232,176,.38),0 0 36px rgba(252,232,176,.12)!important}
+html body.mxum-w :is(.mxse-g>header,.mxse-shk){border-bottom:1px solid rgba(190,160,90,.3)!important}
+html body.mxum-w .mxse-g :is(.mxap-gk:not(.on),.mxap-k:not(.on)){background:var(--mxw-1)!important}
+
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

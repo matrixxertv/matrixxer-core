@@ -47,3 +47,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.571.7: Hauptkachel (Hintergrundkachel mit den 4 Kacheln) tief glanzschwarz; Kopfleiste und Kacheln darin bleiben Creme. Letzter Versuch laut Nicki.
 - 1.571.8: Kacheln in der schwarzen Hauptkachel haben dasselbe Creme wie die Kopfleiste (Admin). Rechte Karte noch unveraendert.
 - 1.571.9: Goldrand duenner: 1px Linie statt 1.5px, heller Zusatzring entfaellt, Schein bleibt.
+- 1.571.10: Rand in hellem Champagner (#ecd9a6) mit weisslichem Schein statt sattem Gold; Admin-Kacheln im Creme der Kopfleiste. Kraeftiges Gold bleibt nur fuer aktive Reiter und Knoepfe.
