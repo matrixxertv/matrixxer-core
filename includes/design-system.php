@@ -470,6 +470,10 @@ html body .mxa.mxn.mxn-t.mxn-t .mxn-bm button[data-v].on{color:#2a1c00!important
 html body .mxa.mxn.mxn-t.mxn-t .mxt-ch .rg,html body .mxa.mxn.mxn-t.mxn-t .mxn-zs .rg{background:conic-gradient(#dec892 calc(var(--p)*1%),rgba(255,255,255,.14) 0)!important}
 /* 1.573.21 Spruch unter dem Namen: Sandgold */
 html body .mxa.mxn.mxn-t.mxn-t .mxn-ew,html body .mxa.mxn.mxn-t.mxn-t[data-v] .mxn-ew,html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-ew{color:#dec892!important;-webkit-text-fill-color:#dec892!important;text-shadow:0 0 10px rgba(222,200,146,.3)!important}
+/* 1.573.24 Zaehler-Fenster: Glanzschwarz ohne Blau, Hintergrund abgedunkelt */
+html body #mxzk-ov{background:rgba(0,0,0,.92)!important}
+html body #mxzk-ov .mxzk-sh.mxzk-sh{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important}
+html body #mxzk-ov .mxn-zw.mxn-zw,html body #mxzk-ov a.mxn-z,html body #mxzk-ov .mxbo-mt,html body #mxzk-ov .mxzk-sh>a,html body #mxzk-ov .mxzk-sh :is(.mxzk-fb,.mxzk-fn,.mxfn-kt){background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.4)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

@@ -86,3 +86,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.21: Übersicht: Spruch unter dem Namen in Sandgold.
 - 1.573.22: Übersicht: stärkeres goldenes Leuchten um Rahmen (nur Startseite).
 - 1.573.23: Übersicht: stärkeres Leuchten (1.573.22) wieder entfernt, Stand wie 1.573.21.
+- 1.573.24: Zähler-Fenster: Glanzschwarz ohne Blau, Hintergrund fast schwarz.
