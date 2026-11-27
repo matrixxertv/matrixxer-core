@@ -390,6 +390,22 @@ html body .mxfg .mxfg-sh .mxfg-b :is(b,span,small,p,li,td,th,h4,h5,div,em,.mxfn-
 html body .mxfg .mxfg-sh .mxfg-b :is(small,.mxfn-h,.mxfn-s>small,.mxfn-zy){color:#4a4560}
 html body .mxfg .mxfg-sh .mxfg-b :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg,.mxfn-satz){background:#e2dac6!important;border:1px solid rgba(175,142,63,.35)!important;box-shadow:none!important}
 @media(min-width:700px){html body .mxfg .mxfg-sh.mxfg-sh{border-bottom:1px solid #dec892!important}}
+/* 1.573.14 Fortschritt: ruhiger. Rahmen und Koerper tief schwarz, nur die Kacheln in Sand */
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb,html body .mxfg .mxfg-sh .mxfg-b.mxfg-b{background:transparent!important;color:#f1ede4!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(b,span,p,li,td,th,h4,h5,div,em,a:not(.mxk-btn)),html body .mxfg .mxfg-sh .mxfg-b :is(b,span,p,li,td,th,h4,h5,div,em,a:not(.mxk-btn)){color:#f1ede4}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(small,.mxfn-h,.mxfn-s>small),html body .mxfg .mxfg-sh .mxfg-b :is(small,.mxfn-h,.mxfn-s>small){color:rgba(241,237,228,.75)}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-s>b,html body .mxfg .mxfg-sh .mxfg-b .mxfn-s>b{color:#ebd38f}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg,.mxfn-satz,.mxfn-t,.mxfn-wo,.mxfn-tep),html body .mxfg .mxfg-sh .mxfg-b :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg,.mxfn-satz,.mxfn-t,.mxfn-wo,.mxfn-tep){background:#e2dac6!important;border:1px solid rgba(175,142,63,.35)!important;box-shadow:none!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg,.mxfn-satz,.mxfn-t,.mxfn-wo,.mxfn-tep) :is(b,span,p,li,td,th,h4,h5,div,em,small,i),html body .mxfg .mxfg-sh .mxfg-b :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg,.mxfn-satz,.mxfn-t,.mxfn-wo,.mxfn-tep) :is(b,span,p,li,td,th,h4,h5,div,em,small,i){color:#1a1530}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg,.mxfn-satz,.mxfn-t,.mxfn-wo,.mxfn-tep) small,html body .mxfg .mxfg-sh .mxfg-b :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg,.mxfn-satz,.mxfn-t,.mxfn-wo,.mxfn-tep) small{color:#4a4560}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-fort i,.mxfn-b i,.mxfn-br span,.mxfn-brs),html body .mxfg .mxfg-sh .mxfg-b :is(.mxfn-fort i,.mxfn-b i,.mxfn-br span,.mxfn-brs){background:rgba(241,237,228,.2)!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-zb i,html body .mxfg .mxfg-sh .mxfg-b .mxfn-zb i{background:rgba(26,21,48,.14)!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-tabs button,html body .mxfg .mxfg-sh .mxfg-b .mxfn-tabs button{color:#f1ede4!important;border:1px solid rgba(222,200,146,.5)!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-tabs button.on,html body .mxfg .mxfg-sh .mxfg-b .mxfn-tabs button.on{color:#2a1c00!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-z em,.mxfn-ab em),html body .mxfg .mxfg-sh .mxfg-b :is(.mxfn-z em,.mxfn-ab em){filter:grayscale(1) sepia(1) saturate(2) brightness(.7)}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-lv li.am,html body .mxfg .mxfg-sh .mxfg-b .mxfn-lv li.am{background:linear-gradient(180deg,#121b36,#080d1c)!important;box-shadow:inset 0 0 0 1.5px #dec892!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-lv li.am span,html body .mxfg .mxfg-sh .mxfg-b .mxfn-lv li.am span{color:#fff}
+html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-lv li.ok,html body .mxfg .mxfg-sh .mxfg-b .mxfn-lv li.ok{color:rgba(241,237,228,.7)}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

@@ -76,3 +76,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.11: Handy-Menü ohne Schilder (Beschriftung weiß), mehr Abstand unter dem Menü (Handy 22px, Desktop 34px).
 - 1.573.12: Hintergrund tiefes Schwarz mit zartem Champagner-Schimmer + Sterne (kein Blau/Violett), BaseCamp und Mentor Portal gleich.
 - 1.573.13: Fortschritt-Fenster (mxfg, Handy/Bereiche) wie die übrigen: schwarz/gold, Inhalt Sand.
+- 1.573.14: Fortschritt-Fenster ruhiger: schwarzer Körper, nur Kacheln in Sand (wie Admin links).
