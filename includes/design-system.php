@@ -175,6 +175,14 @@ html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i span,html body.mxum-an .
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on span{box-shadow:0 0 10px 1px rgba(246,220,140,.85),0 1px 4px rgba(0,0,0,.3)}
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on::after{content:none!important}
 }
+/* 1.572.8 Menue-Symbole groesser */
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i{width:40px!important;height:40px!important;font-size:27px!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i svg{width:27px!important;height:27px!important}
+@media(min-width:701px){
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{min-height:70px!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i{width:50px!important;height:50px!important;font-size:34px!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i svg{width:34px!important;height:34px!important}
+}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
