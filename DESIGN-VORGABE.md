@@ -111,3 +111,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.6: Meine bisherigen Einträge (Verlauf-Liste, auch Beobachter): Sand, Gold, dunkle Reiter und Leseleiste.
 - 1.574.7: Medialität: Erklärkachel, Bereiche mit goldenen Balken, Karten und Im Überblick dunkel/gold.
 - 1.574.8: Medialität: aufgehende Karten (Übung, Mein Weg, Journal usw.) schwarz/gold mit Sand-Inhalt.
+- 1.574.9: Admin/Settings: aufklappbare Zeilen (Käufer, Von Hand gutschreiben usw.) als dunkle Zeilen mit Goldschrift.
