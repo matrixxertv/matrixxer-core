@@ -1249,6 +1249,11 @@ html body details.mxln-bisher.mxln-bisher li{border-top:1px solid #c9b684!import
 html body details.mxln-bisher.mxln-bisher time{color:#4a4630!important}
 html body details.mxln-bisher.mxln-bisher li b{color:#7a5a12!important}
 html body details.mxln-bisher.mxln-bisher li small,html body details.mxln-bisher.mxln-bisher .leer{color:#1a1530!important;-webkit-text-fill-color:#1a1530!important}
+/* 1.574.27 Mein Tag bisher: Karte ueber ihren Inhalt (Liste) erkannt, unabhaengig von Klassennamen */
+html body .mxln div:has(>.mxln-zs),html body .mxln section:has(>.mxln-zs){background:#f1ede4!important;background-image:none!important;border:1px solid #af8e3f!important;outline:0!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important;color:#1a1530!important}
+html body .mxln div:has(>.mxln-zs)>.mxln-kt,html body .mxln div:has(>.mxln-zs)>div:first-child:has(span):not(.mxln-zs){background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;border:0!important;border-radius:10px!important;padding:6px 12px!important}
+html body .mxln div:has(>.mxln-zs)>.mxln-kt *,html body .mxln div:has(>.mxln-zs)>.mxln-kt{color:#2a1c00!important;-webkit-text-fill-color:#2a1c00!important}
+html body .mxln div:has(>.mxln-zs) .mxln-kt em,html body .mxln div:has(>.mxln-zs) .mxln-kt small{color:#4a3a10!important;-webkit-text-fill-color:#4a3a10!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
