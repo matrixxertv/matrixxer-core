@@ -72,6 +72,10 @@ html body .mxes .mxlm-zn{background:rgba(255,255,255,.06)!important;color:var(--
 html body .mxes details.mxlm-tag{background:rgb(var(--mxd-bg))!important;border:1px solid rgba(var(--mxd-w),.5)!important;box-shadow:none!important}
 html body .mxes details.mxlm-tag>summary{background:linear-gradient(135deg,rgba(var(--mxd-w),.45),rgba(var(--mxd-w),.15))!important}
 html body .mxes .mxes-mehr>summary,html body .mxes :is(.mxes-mi,.mxes-mh) b{color:#fff!important}
+
+/* Admin: Antwort-Knoepfe (FLUX, Wochenfragen): gewaehlt = leuchtend in der Weltfarbe, damit man den Klick sieht */
+html body .mxap-opt span{background:rgba(255,255,255,.07)!important;border:1px solid rgba(var(--mxd-w),.55)!important;color:#fff!important;cursor:pointer}
+html body .mxap-opt input:checked+span{background:rgba(var(--mxd-w),.55)!important;border:1px solid rgb(var(--mxd-w))!important;color:#fff!important;box-shadow:0 0 14px rgba(var(--mxd-w),.7)!important}
 CSS;
 }
 
