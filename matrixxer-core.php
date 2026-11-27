@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Matrixxer Core
  * Description: Alle eigenen Matrixxer-Funktionen an einem Ort: Module mit Uebersicht, Schalter, eigene Module (PHP/CSS) und Zugangsdaten.
- * Version: 1.573.39
+ * Version: 1.574.0
  * Author: Matrixxer
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MXC_VERSION', '1.573.39' ); // gleich wie 'Version:' oben
+define( 'MXC_VERSION', '1.574.0' ); // gleich wie 'Version:' oben
 define( 'MXC_FILE', __FILE__ );
 define( 'MXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MXC_CUSTOM_DIR', WP_CONTENT_DIR . '/mxc-custom/' );
