@@ -89,3 +89,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.24: Zähler-Fenster: Glanzschwarz ohne Blau, Hintergrund fast schwarz.
 - 1.573.25: Academy auf Schwarz/Gold: Erklärkachel, Bereichs-Karten (Sand), Bereichs-Fenster, Lektionen; Mein-Fortschritt-Zeile (.mxfn-ek) überall schwarz/gold.
 - 1.573.26: Navy-Töne der schwarzen Flächen (#0a1124/#121b36 …) durch neutrales Glanzschwarz ersetzt (kein Blaustich).
+- 1.573.27: Schnelleintrag-Fenster: Kacheln sand/gold statt bunt, Fuß und Felder sand.
