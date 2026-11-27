@@ -1,0 +1,49 @@
+<?php
+/**
+ * Matrixxer Core: Design-System (Funktionen mxds_). Feste Gestaltung statt nachträglicher Berechnung per Skript.
+ *
+ * Es gilt DESIGN-VORGABE.md. Die Themenfarbe (BaseCamp leuchtendes Blau, Mentor Portal leuchtendes Lila) steckt in den Variablen
+ * --mxd-w (Farbe der Welt) und --mxd-bg (tiefes Dunkel). Etappe 1 (seit 1.571.0 vorbereitet): Logbuch-Fenster und Ernährung/Supplemente.
+ * Die Regeln stehen im Kopf der Seite (wp_head), damit schon das erste Zeichnen dunkel ist und nichts mehr aufblitzt.
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+function mxds_css() {
+	return <<<'CSS'
+
+:root{--mxd-w:76,195,255;--mxd-bg:14,18,32;--mxd-t:#fff;--mxd-t2:#d6e8fb}
+body.mxum-mp,body:has(.mxa.mxn[data-v="m"]){--mxd-w:179,136,255;--mxd-bg:15,10,34;--mxd-t2:#e6dcff}
+/* Etappe 1: Logbuch-Fenster (mxln-sh) und Ernaehrung/Supplemente (mxes) fest als dunkles Glas, schon beim ersten Zeichnen */
+html body .mxln-sh .mxln-karte,html body .mxln-sh .mxln-karte.mxln-ci{background:rgb(var(--mxd-bg))!important;border:1.5px solid rgb(var(--mxd-w))!important;box-shadow:0 0 0 1px rgba(var(--mxd-w),.28),0 0 16px rgba(var(--mxd-w),.45),inset 0 1px 0 rgba(255,255,255,.25)!important;color:var(--mxd-t)!important}
+html body .mxln-sh .mxln-karte.mxln-ci>.mxln-kt{background:linear-gradient(135deg,rgba(var(--mxd-w),.5),rgba(var(--mxd-w),.18))!important;color:#fff!important}
+html body .mxln-sh .mxln-kt,html body .mxln-sh .mxln-kt span,html body .mxln-sh .mxln-karte :is(p,h2,h3,h4,label,li,summary){color:var(--mxd-t)!important}
+html body .mxln-sh .mxln-kt small{color:rgb(var(--mxd-w))!important}
+html body .mxln-sh :is(.mxln-opt,.mxln-gk,.mxln-chip){background:rgba(255,255,255,.06)!important;border:1px solid rgba(var(--mxd-w),.55)!important;color:#fff!important}
+html body .mxln-sh :is(.mxln-opt,.mxln-gk,.mxln-chip).on{background:rgba(var(--mxd-w),.32)!important;border-color:rgb(var(--mxd-w))!important;box-shadow:0 0 10px rgba(var(--mxd-w),.5)!important}
+html body .mxln-sh .mxln-gk em{background:rgb(var(--mxd-w))!important;color:#04202f!important}
+html body .mxln-sh .mxln-gc{background:rgba(255,255,255,.05)!important}
+html body .mxln-sh .mxln-dn b{color:#fff!important}
+html body .mxln-sh :is(.mxln-dnb,button.mxln-dnb){background:rgb(var(--mxd-bg))!important;border:1px solid rgba(var(--mxd-w),.7)!important;color:#fff!important}
+html body .mxes{color:var(--mxd-t)}
+html body .mxes-top{background:linear-gradient(135deg,rgba(var(--mxd-w),.32),rgba(var(--mxd-bg),.96))!important;border:1px solid rgba(var(--mxd-w),.6);box-shadow:0 0 12px rgba(var(--mxd-w),.35)!important}
+html body .mxes-tabs{background:rgba(255,255,255,.06)!important;border:1px solid rgba(var(--mxd-w),.35)}
+html body .mxes-tabs button{color:#fff!important}
+html body .mxes-tabs button.on{background:rgba(var(--mxd-w),.3)!important;color:#fff!important;box-shadow:0 0 10px rgba(var(--mxd-w),.5)!important}
+html body :is(.mxes-c,.mxes-ak){background:rgb(var(--mxd-bg))!important;border-color:rgba(var(--mxd-w),.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;color:var(--mxd-t)!important}
+html body .mxes-ak>summary b,html body .mxes-ak>summary .tx b{color:#fff!important}
+html body .mxes-az{color:var(--mxd-t2)!important}
+html body .mxes-ak>summary::after,html body .mxes-ch::after{color:rgb(var(--mxd-w))!important}
+html body :is(.mxes-ak>summary .ic,.mxes-ch .ic){background:rgba(var(--mxd-w),.2)!important}
+html body .mxes-bz span{background:rgba(255,255,255,.06)!important}
+html body .mxes-bz b,html body .mxes-bt1,html body .mxes-bf span{color:#fff!important}
+html body .mxes-bz small{color:var(--mxd-t2)!important}
+html body .mxes-bm,html body .mxes-st2{color:rgb(var(--mxd-w))!important}
+html body .mxes :is(input,select,textarea){background:rgba(255,255,255,.07)!important;border:1px solid rgba(var(--mxd-w),.55)!important;color:#fff!important}
+html body .mxes :is(input,textarea)::placeholder{color:#a9c4de!important}
+CSS;
+}
+
+add_action( 'wp_head', function () {
+	if ( ! is_user_logged_in() || wp_doing_ajax() ) { return; }
+	echo '<style id="mxds-css">' . mxds_css() . '</style>';
+}, 99 );

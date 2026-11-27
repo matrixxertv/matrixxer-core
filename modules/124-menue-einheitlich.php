@@ -15,6 +15,7 @@
  * Die Zurück-Taste bleibt als schmale Zeile darüber (modules/47-app.php, mxa_zt_html).
  */
 defined( 'ABSPATH' ) || exit;
+require_once dirname( __DIR__ ) . '/includes/design-system.php'; // feste Gestaltung (DESIGN-VORGABE.md)
 
 // Gilt nur für angemeldete Personen auf Unterseiten des BaseCamps (mit ?ansicht=), nicht im Durchlauf-Fenster und nicht in Ajax-Antworten
 function mxum_aktiv() {
