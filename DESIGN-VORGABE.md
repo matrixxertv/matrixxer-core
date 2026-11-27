@@ -132,3 +132,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.27 Mein Tag bisher (Logbuch): Karte wird ueber ihre Liste erkannt und creme gefaerbt.
 - 1.574.28 Logbuch: gruene Schrift in Mein Tag bisher und in den Bildkarten dunkel.
 - 1.574.29 Seiten nutzen am Handy die volle Breite (kein breiter Seitenrand mehr um Menue und Inhalte).
+- 1.574.30 Seitenrand am Handy noch schmaler (3 px).
