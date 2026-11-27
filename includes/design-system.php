@@ -157,6 +157,16 @@ html body.mxum-w .mxse-sh{background:linear-gradient(165deg,rgba(255,255,255,.07
 html body.mxum-w .mxse-shk{background:var(--mxw-1)!important}
 html body.mxum-w .mxse-sh .mxse-shb{background:transparent!important;color:#f1ede4}
 html body.mxum-w .mxse-sh .mxse-shb :is(.mxk-card,.mxse-c,.mxan-c,.mxap-upd,.mxap-k:not(.on)){background:var(--mxw-1)!important;color:#14112b}
+/* 1.572.6 Menue als Sternbild: goldene Zeichen ohne Kreise, aktiv = heller + Stern-Punkt */
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i{min-height:62px!important;padding:4px 2px 13px!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i{width:36px!important;height:36px!important;font-size:22px!important;background:transparent!important;border:0!important;color:#dcb04a!important;filter:grayscale(1) sepia(1) saturate(2.6) brightness(1.08)}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i svg{width:22px!important;height:22px!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i svg path{fill:#dcb04a!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i span{color:rgba(241,237,228,.8)!important;font-size:12px!important;font-weight:600!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on i{background:transparent!important;filter:grayscale(1) sepia(1) saturate(3) brightness(1.4) drop-shadow(0 0 6px rgba(246,220,140,.75))}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on span{color:#fff!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#f6dc8c;box-shadow:0 0 8px 1px rgba(246,220,140,.9)}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
