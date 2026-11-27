@@ -423,6 +423,19 @@ html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfb-erkl,html body .mxfg .mxfg-s
 html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfb-erkl b,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfb-erkl b{color:#1a1530!important}
 html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb :is(.mxfn-zk,.mxfn-zy,.mxfn-vg) :is(h4,b,span,small,p),html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b :is(.mxfn-zk,.mxfn-zy,.mxfn-vg) :is(h4,b,span,small,p){color:#1a1530!important}
 html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-lv li:not(.am),html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-lv li:not(.am){color:#f1ede4!important}
+/* 1.573.17 Mentor Portal im Konto: gleiche Regeln mit hoeherer Spezifitaet (Karten blieben creme) */
+html body .mxse-w .mxse-gs .mxse-g.mxse-g.mxse-g[data-tab]{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3),0 0 20px rgba(222,200,146,.08)!important;--c:#af8e3f!important}
+html body .mxse-w .mxse-gs .mxse-g.mxse-g.mxse-g[data-tab]>header,html body .mxse-w .mxse-gs .mxse-g.mxse-g.mxse-g[data-tab]>header *{background:transparent!important}
+html body .mxse-w .mxse-gs .mxse-g.mxse-g.mxse-g[data-tab]>header{border-bottom:1px solid rgba(222,200,146,.28)!important}
+html body .mxse-w .mxse-gs .mxse-g.mxse-g.mxse-g[data-tab]>header b{color:#ebd38f!important}
+html body .mxse-w .mxse-gs .mxse-g.mxse-g.mxse-g[data-tab]>header small{color:rgba(241,237,228,.8)!important;opacity:1!important}
+html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog]{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 10px rgba(222,200,146,.3),0 0 26px rgba(222,200,146,.1)!important}
+html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shk,html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shk *{background:transparent!important}
+html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shk{border-bottom:1px solid rgba(222,200,146,.35)!important}
+html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shk b{color:#ebd38f!important}
+html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb.mxse-shb{background:transparent!important;color:#f1ede4!important}
+html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb>:is(p,h3,h4,h5,label,small,span){color:#f1ede4!important}
+html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb :is(.mxse-d,.mxk-card,.mxse-c,.mxan-c){background:#e2dac6!important;border:1px solid rgba(175,142,63,.35)!important;color:#1a1530!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
