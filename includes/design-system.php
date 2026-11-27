@@ -744,6 +744,9 @@ html body #mxfv-ov#mxfv-ov .mxfv-t{background:#dccf9f!important;border:1px solid
 html body #mxfv-ov#mxfv-ov .mxfv-mb{border:1px dashed #dec892!important;color:#ebd38f!important}
 html body #mxfv-ov#mxfv-ov .mxfv-leg{border:1px dashed rgba(222,200,146,.6)!important;color:#f1ede4!important}
 html body #mxfv-ov#mxfv-ov .mxfv-fr{color:#f1ede4!important}
+/* 1.574.1 Kopf-Knoepfe BaseCamp / Mentor Portal: kein Blau/Lila mehr */
+html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v]:not(.on),html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v="b"]:not(.on),html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v="m"]:not(.on){background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #dec892!important;color:#ebd38f!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v].on,html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v="b"].on,html body .mxa.mxn.mxn-t.mxn-t .mxn-kopf .mxn-bm button[data-v="m"].on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
