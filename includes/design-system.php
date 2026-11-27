@@ -406,6 +406,15 @@ html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-z em,.mxfn-ab em),html body .mxfg
 html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-lv li.am,html body .mxfg .mxfg-sh .mxfg-b .mxfn-lv li.am{background:linear-gradient(180deg,#121b36,#080d1c)!important;box-shadow:inset 0 0 0 1.5px #dec892!important}
 html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-lv li.am span,html body .mxfg .mxfg-sh .mxfg-b .mxfn-lv li.am span{color:#fff}
 html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-lv li.ok,html body .mxfg .mxfg-sh .mxfg-b .mxfn-lv li.ok{color:rgba(241,237,228,.7)}
+/* 1.573.15 Fortschritt: alle Schrift ausserhalb der Sand-Kacheln hell */
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb *,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b *{color:#f1ede4;-webkit-text-fill-color:currentColor}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb :is(small,.mxfn-h,.mxfn-s>small,.mxfn-s>p) ,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b :is(small,.mxfn-h,.mxfn-s>small,.mxfn-s>p){color:rgba(241,237,228,.8)}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-s>b,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-s>b,html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-s>h4,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-s>h4{color:#ebd38f}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg,.mxfn-satz,.mxfn-t,.mxfn-wo,.mxfn-tep) *,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg,.mxfn-satz,.mxfn-t,.mxfn-wo,.mxfn-tep) *{color:#1a1530;-webkit-text-fill-color:currentColor}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg,.mxfn-satz,.mxfn-t,.mxfn-wo,.mxfn-tep) small,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b :is(.mxfn-z>div,.mxfn-ab .an,.mxfn-zk,.mxfn-d,.mxfn-ez>div,.mxfn-zb,.mxfn-zy,.mxfn-vg,.mxfn-satz,.mxfn-t,.mxfn-wo,.mxfn-tep) small{color:#4a4560}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-lv li.am *,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-lv li.am *{color:#fff}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-tabs button.on,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-tabs button.on{color:#2a1c00;-webkit-text-fill-color:#2a1c00}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb :is(.mxk-btn,a.mxk-btn),html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b :is(.mxk-btn,a.mxk-btn){color:#2a1c00;-webkit-text-fill-color:#2a1c00}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
