@@ -41,3 +41,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - Stand 1.571.1: von Nicki gewaehlt: sanftes Off-White auf Weltraum (reines Weiss war zu grell, der Balken sah unsauber aus). Offen: das leuchtende Menue oben passt noch nicht dazu.
 
 - 1.571.2: Akzent (aktive Reiter, Hauptknopf, Schalter) ist Gold wie der Zurueck-Knopf (Verlauf #f6dc8c nach #dcb04a, Rand #b8902f, Schrift #2a1c00), in beiden Welten. Blau als Vollfarbe war Nicki zu hart.
+- 1.571.3: goldene leuchtende Raender (Vorschlag von Nicki): aeussere Ebene Goldrand 1.5px mit sanftem Goldschein, Kacheln darin feine Goldkante ohne Schein. Zur Probe, Nicki entscheidet.
