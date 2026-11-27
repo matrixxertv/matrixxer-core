@@ -105,3 +105,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.0: Fußzeile: Social-Knopf Twitch (twitch.tv/matrixxertv) hinter YouTube.
 - 1.574.1: Knöpfe BaseCamp/Mentor Portal im Kopf der Startseite: Gold statt Blau/Lila.
 - 1.574.2: Menü-Fenster BaseCamp, Atlas, Tools, Mentor Portal und Labor: schwarz/gold statt Blau und bunten Kacheln.
+- 1.574.3: Labor-Fenster: goldene Balken über den Kacheln, Schließen-Knopf zentriert.

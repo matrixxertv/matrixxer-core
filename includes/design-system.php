@@ -764,6 +764,10 @@ html body .mxl-ov .mxl-sh.mxl-sh .mxl-ta b{background:transparent!important;colo
 html body .mxl-ov .mxl-sh.mxl-sh .mxl-in,html body .mxl-ov .mxl-sh.mxl-sh .mxl-in span{background:transparent!important;color:#f1ede4!important}
 html body .mxl-ov .mxl-sh.mxl-sh .mxl-in small{color:#d6cdb4!important}html body .mxl-ov .mxl-sh.mxl-sh .mxl-in small.ok{color:#ebd38f!important}
 html body .mxl-ov .mxl-sh.mxl-sh .mxl-p.mxl-p{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:0!important}
+/* 1.574.3 Labor: goldene Balken */
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-ta b{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-bottom:0!important;border-radius:14px 14px 0 0!important}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-t.mxl-t{overflow:hidden!important;border-color:#dec892!important}
+html body .mxl-ov .mxl-sh.mxl-sh .mxl-x{display:flex!important;align-items:center;justify-content:center;padding:0!important;line-height:1!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
