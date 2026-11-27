@@ -1298,6 +1298,17 @@ html body .mxdd-zk .mxdd-zc .zs b{color:#7a5a12!important}html body .mxdd-zk .mx
 html body .mxdd-zk .mxdd-zc .zp.zp{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
 html body .mxdd-zk .mxdd-zc .zp.zg{background:transparent!important;color:#7a5a12!important}
 html body .mxdd-zk .mxdd-zc.zk{border-color:#af8e3f!important;background:#ece6d6!important}
+/* 1.574.34 Frage an FLUX: Chips und Texte lesbar, Frage nicht mehr riesig */
+html body .mxfq.mxfq .mxfq-p.mxfq-p{background:#f1ede4!important;color:#2a1c00!important;border:1px solid #c9b684!important;font-weight:700!important}
+html body .mxfq.mxfq .mxfq-p.ok{background:#e9efdf!important;color:#2a1c00!important}
+html body .mxfq.mxfq .mxfq-p.wait{background:#f6e7bd!important;color:#2a1c00!important;border-color:#af8e3f!important}
+html body .mxfq.mxfq .mxfq-fq.mxfq-fq,html body .mxfq.mxfq .mxfq-fq b{font-size:1.02rem!important;line-height:1.45!important;font-weight:700!important;color:#1a1530!important}
+html body .mxfq.mxfq .mxfq-wait.mxfq-wait{color:#4a4630!important;font-size:.95rem!important}
+html body .mxfq.mxfq .mxfq-intro{color:#4a4630!important}
+html body .mxfq.mxfq .mxcb-wkk>summary small{color:#4a4630!important}
+html body .mxfq.mxfq .mxcb-wkk>summary em{background:#f1e2b4!important;color:#2a1c00!important}
+html body .mxfq.mxfq .mxfq-a,html body .mxfq.mxfq .mxfq-a *{color:#1a1530!important}
+html body .mxfq.mxfq .mxcb-fl{color:#4a4630!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
