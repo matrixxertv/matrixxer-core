@@ -357,6 +357,11 @@ html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-lv li.am){background:#e2dac6!impo
 html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxk-btn,a.mxk-btn){background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:1px solid #af8e3f!important}
 html body .mxfn-sh.mxfn-sh .mxfn-shb :is(.mxfn-z em,.mxfn-z i,.mxfn-ab em){filter:grayscale(1) sepia(1) saturate(2) brightness(.7)}
 html body .mxfn-sh.mxfn-sh .mxfn-shb .mxfn-t :is(th){background:#e2dac6!important}
+/* 1.573.8 Abmelden + Schnell einrichten: dunkle Kachel gewinnt gegen aeltere Creme-Regeln */
+html body.mxum-w .mxse-g.mxse-g.mxse-g.mxse-g :is(.mxse-start,.mxse-aus,.mxse-w .mxse-start,.mxse-w .mxse-aus){background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(222,200,146,.3)!important;color:#fff!important;box-shadow:none!important}
+html body.mxum-w .mxse-g.mxse-g.mxse-g.mxse-g :is(.mxse-start,.mxse-aus,.mxse-w .mxse-start,.mxse-w .mxse-aus) :is(b,strong,span,small,em,p,div,i,u,.mxse-ch){color:#fff!important;opacity:1!important}
+html body.mxum-w .mxse-g.mxse-g.mxse-g.mxse-g :is(.mxse-start,.mxse-aus,.mxse-w .mxse-start,.mxse-w .mxse-aus) :is(small,p){color:rgba(241,237,228,.85)!important}
+html body.mxum-w .mxse-g.mxse-g.mxse-g.mxse-g :is(.mxse-start,.mxse-aus,.mxse-w .mxse-start,.mxse-w .mxse-aus) .mxse-ch,html body.mxum-w .mxse-g.mxse-g.mxse-g.mxse-g :is(.mxse-start,.mxse-aus,.mxse-w .mxse-start,.mxse-w .mxse-aus):after{color:#ebd38f!important;border-color:#ebd38f!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
