@@ -91,3 +91,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.26: Navy-Töne der schwarzen Flächen (#0a1124/#121b36 …) durch neutrales Glanzschwarz ersetzt (kein Blaustich).
 - 1.573.27: Schnelleintrag-Fenster: Kacheln sand/gold statt bunt, Fuß und Felder sand.
 - 1.573.28: Entdecken (Fenster aus der Übersicht + Seite): Schwarz/Gold, Kacheln in Sand.
+- 1.573.29: Frage an FLUX (Seite) und Funktionen & Neues (Fenster): Schwarz/Gold, Inhalt in Sand.

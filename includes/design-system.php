@@ -564,6 +564,34 @@ html body .mxen.mxen .mxen-ls{background:#ece6d6!important;border:1px solid rgba
 html body .mxen.mxen .mxen-nb{background:#e2dac6!important;border:1px solid rgba(175,142,63,.55)!important;color:#1a1530!important}
 html body .mxen.mxen .mxen-nb.mxen-pr{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
 html body .mxen.mxen .mxen-meld{background:#e2dac6!important;border-color:rgba(175,142,63,.55)!important;color:#1a1530!important}
+/* 1.573.29 Frage an FLUX + Funktionen & Neues: Schwarz/Gold, Inhalt in Sand */
+html body .mxfq.mxfq .mxfq-kopf{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3)!important}
+html body .mxfq.mxfq .mxfq-kopf h3{color:#ebd38f!important}
+html body .mxfq.mxfq .mxfq-kopf p,html body .mxfq.mxfq .mxfq-kopf p.mxfq-nicht,html body .mxfq.mxfq .mxfq-kach b{color:#f1ede4!important}
+html body .mxfq.mxfq .mxfq-kach>div{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.45)!important}
+html body .mxfq.mxfq .mxfq-sec,html body .mxfq.mxfq .mxfq-sec.s-fr,html body .mxfq.mxfq .mxfq-sec.s-eig,html body .mxfq.mxfq .mxfq-sec.s-com{--c1:#ebd38f;--c2:rgba(222,200,146,.55);--c3:transparent;background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxfq.mxfq .mxfq-sec .sh{background:transparent!important;color:#ebd38f!important;border-bottom:1px solid rgba(222,200,146,.35)!important}
+html body .mxfq.mxfq .mxfq-sec .sb{background:#ece6d6!important;color:#1a1530!important;border-radius:0 0 21px 21px}
+html body .mxfq.mxfq .mxfq-lab,html body .mxfq.mxfq .mxfq-an .mxfq-ant{color:#1a1530!important}
+html body .mxfq.mxfq textarea.mxfq-ta{background:#f1ede4!important;border:1px solid rgba(175,142,63,.6)!important;color:#1a1530!important}
+html body .mxfq.mxfq .mxfq-z{color:#4a4630!important}
+html body .mxfq.mxfq .mxfq-ck span,html body .mxfq.mxfq .mxfq-rt span{background:#e2dac6!important;border:1px solid rgba(175,142,63,.6)!important;color:#1a1530!important}
+html body .mxfq.mxfq .mxfq-ck small{color:#4a4630!important}
+html body .mxfq.mxfq .mxfq-ck span::before{border-color:#af8e3f!important;background:#f1ede4!important}
+html body .mxfq.mxfq .mxfq-ck input:checked+span{border-color:#af8e3f!important;background:#dccf9f!important}
+html body .mxfq.mxfq .mxfq-ck input:checked+span::before{background:#af8e3f!important;box-shadow:inset 0 0 0 4px #f1ede4!important}
+html body .mxfq.mxfq .mxfq-rt input:checked+span{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#dec892!important}
+html body .mxfq.mxfq .mxfq-send,html body .mxfq.mxfq .mxfq-send.mxk-btn{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border:0!important}
+html body .mxfq.mxfq .mxfq-q{background:#e2dac6!important;border:1px solid rgba(175,142,63,.5)!important;color:#1a1530!important}
+html body .mxfq.mxfq .mxfq-done{color:#1a1530!important}
+html body #mxnw-p#mxnw-p:not([hidden]){background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.9),0 0 10px rgba(222,200,146,.3)!important;color:#1a1530}
+html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-in{background:#ece6d6!important;border-radius:16px;padding:14px}
+html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-in .mxnw-zu{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;color:#ebd38f!important}
+html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-tabs button{background:#e2dac6!important;border:1px solid rgba(175,142,63,.6)!important;color:#1a1530!important}
+html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-tabs button[aria-selected=true],html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-in .mxnw-tabs button[aria-selected=true]{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border-color:#dec892!important;color:#ebd38f!important}
+html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-in .mxnw-neu{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-in .mxnw-st,html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-in .mxnw-st.neu,html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-in .mxnw-st.bald{background:#dccf9f!important}
+html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-f{border-top:1px solid rgba(175,142,63,.35)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
