@@ -1309,6 +1309,23 @@ html body .mxfq.mxfq .mxcb-wkk>summary small{color:#4a4630!important}
 html body .mxfq.mxfq .mxcb-wkk>summary em{background:#f1e2b4!important;color:#2a1c00!important}
 html body .mxfq.mxfq .mxfq-a,html body .mxfq.mxfq .mxfq-a *{color:#1a1530!important}
 html body .mxfq.mxfq .mxcb-fl{color:#4a4630!important}
+/* 1.574.35 Traumdeutung: kein lila Rahmen, Luft am Rand, ruhige Ueberschriften, Eingaben und Analysen in Creme */
+html body #mxtd.mxk-card{border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important;padding:16px 18px!important;color:#1a1530!important}
+html body #mxtd h3{margin:0 0 6px!important;font-size:19px!important;font-weight:800!important;line-height:1.25!important;color:#1a1530!important}
+html body #mxtd h3 .mxk-small{font-size:12.5px!important;font-weight:700!important;color:#4a4630!important}
+html body #mxtd h4{margin:18px 0 8px!important;font-size:16px!important;font-weight:800!important;color:#1a1530!important}
+html body #mxtd .mxk-small{color:#4a4630!important;font-size:14px!important;line-height:1.45!important}
+html body #mxtd textarea{background:#faf7ef!important;border:1px solid #c9b684!important;border-radius:14px!important;padding:12px 14px!important;color:#1a1530!important;font-size:16px!important}
+html body #mxtd textarea::placeholder{color:#6b6450!important}
+html body #mxtd .mxtd-bs{gap:10px!important;margin:12px 0 4px!important}
+html body #mxtd .mxtd-bs .mxk-btn{border-radius:999px!important}
+html body #mxtd .mxtd-bs .mxk-btn.mxk-btn2{background:linear-gradient(180deg,#15161c,#08090c)!important;color:#ebd38f!important;border:1px solid #dec892!important}
+html body #mxtd .mxtd-u{background:#e2dac6!important;border:1px solid #c9b684!important;color:#1a1530!important}
+html body #mxtd .mxtd-a{background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
+html body #mxtd .mxtd-i{color:#4a4630!important}
+html body #mxtd details.mxtd-an{background:#f1ede4!important;border:1px solid #c9b684!important;color:#1a1530!important}
+html body #mxtd details.mxtd-an>summary,html body #mxtd details.mxtd-an>summary *{color:#1a1530!important;font-size:15px!important;font-weight:700!important;line-height:1.4!important}
+html body #mxtd details>summary{color:#1a1530!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

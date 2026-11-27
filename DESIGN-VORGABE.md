@@ -137,3 +137,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.32 Volle Breite: Startseite (Orbit, BaseCamp/Mentor Portal) ausgenommen, weil dort der Aufbau zerfiel.
 - 1.574.33 Mein Tag: schwarzer Rahmen mit Gold, goldene Reiter und Knoepfe, geoeffnete Station und Zaehler in Sand.
 - 1.574.34 Frage an FLUX: Chips, Frage und Wartet-Text dunkel und lesbar, Frage kleiner.
+- 1.574.35 Traumdeutung: lila Rahmen weg, Luft am Rand, ruhige Schrift, Eingabe und Analysen in Creme, dunkle Zweitknoepfe.
