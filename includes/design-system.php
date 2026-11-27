@@ -839,6 +839,22 @@ html body .mxvl.mxvl .mxvl-rb,html body .mxvl.mxvl .mxvl-rb h3,html body .mxvl.m
 html body .mxvl.mxvl .mxvl-rb a{color:#7a5a12!important}
 html body .mxvl.mxvl .mxvl-d .mxco-actions button,html body .mxvl.mxvl .mxvl-d .mxco-actions a,html body .mxvl.mxvl .mxvl-d .mxco-actions .mxk-btn{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #dec892!important;color:#ebd38f!important}
 html body .mxvl.mxvl .mxvl-m,html body .mxvl.mxvl .mxvl-info{color:#1a1530!important}
+/* 1.574.7 Medialitaet: Schwarz/Gold */
+html body .mxme .mxme-ek.mxme-ek{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxme .mxme-ek h2,html body .mxme .mxme-ra>h3.x{color:#ebd38f!important}
+html body .mxme .mxme-ek .ut{color:#d6cdb4!important}html body .mxme .mxme-ek p,html body .mxme .mxme-ek li,html body .mxme .mxme-ek li *{color:#f1ede4!important}
+html body .mxme .mxme-erf.mxme-erf{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important}
+html body .mxme .mxme-erf summary b{color:#ebd38f!important}html body .mxme .mxme-erf summary small,html body .mxme .mxme-erf .er b{color:#d6cdb4!important}
+html body .mxme .mxme-erf .er,html body .mxme .mxme-erf .er span,html body .mxme .mxme-erf .le{color:#f1ede4!important}
+html body .mxme .mxme-ht.mxme-ht{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid #dec892!important}
+html body .mxme .mxme-ht small{color:#d6cdb4!important}html body .mxme .mxme-ht b,html body .mxme .mxme-ht em{color:#ebd38f!important}
+html body .mxme .mxme-ra.mxme-ra{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0b0b0f,#020203)!important;border:1px solid #dec892!important}
+html body .mxme .mxme-ra>h3{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxme a.mxme-bk.mxme-bk,html body .mxme button.mxme-bk.mxme-bk,html body .mxme .mxme-bk.mxme-bk{background:linear-gradient(to right,rgba(222,200,146,.28) var(--p,0%),transparent var(--p,0%)),linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.6)!important}
+html body .mxme .mxme-bk b{color:#ebd38f!important}html body .mxme .mxme-bk small{color:#f1ede4!important}html body .mxme .mxme-bk small.st{color:#ebd38f!important}
+html body .mxme .mxme-bk .ok{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;box-shadow:0 0 0 2px #08090c!important}
+html body .mxme .mxme-ut.mxme-ut{background:linear-gradient(180deg,#15161c,#08090c)!important;border:1px solid rgba(222,200,146,.5)!important;color:#f1ede4!important}
+html body .mxme .mxme-ut b{color:#ebd38f!important}html body .mxme .mxme-ut :is(small,span,em){color:#f1ede4!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
