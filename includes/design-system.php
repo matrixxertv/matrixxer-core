@@ -438,6 +438,29 @@ html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb>:is(p,h3,h4,h
 html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb :is(.mxse-d,.mxk-card,.mxse-c,.mxan-c){background:#e2dac6!important;border:1px solid rgba(175,142,63,.35)!important;color:#1a1530!important}
 /* 1.573.18 Konto rechte Karte: Einleitungstexte hell */
 html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb .mxk-small:not(:is(.mxse-d,.mxk-card,.mxse-c,.mxan-c) *),html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb>.mxse-p>:is(p,small,.mxk-small),html body .mxse-w .mxse-ov .mxse-sh.mxse-sh[role=dialog] .mxse-shb>:is(p,small,.mxk-small){color:#f1ede4!important;opacity:1!important}
+/* 1.573.19 Uebersicht (Orbit-Startseite): Schwarz/Gold, Orbit bleibt */
+html body .mxa.mxn.mxn-t .mxn-kopf{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.3),0 0 20px rgba(222,200,146,.08)!important}
+html body .mxa.mxn.mxn-t .mxn-kopf>b,html body .mxa.mxn.mxn-t .mxn-kopf>b .n{color:#f1ede4!important}
+html body .mxa.mxn.mxn-t .mxn-kopf>b .g,html body .mxa.mxn.mxn-t .mxn-kopf>b .g *{color:#dec892!important}
+html body .mxa.mxn.mxn-t .mxn-kopf .mxn-lv.mxn-lv{background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid #dec892!important;color:#ebd38f!important}
+html body .mxa.mxn.mxn-t .mxn-kopf .mxn-bm button.mxn-bm button,html body .mxa.mxn.mxn-t .mxn-kopf .mxn-bm button[data-v]{background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid #dec892!important;color:#ebd38f!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
+html body .mxa.mxn.mxn-t .mxn-kopf .mxn-bm button[data-v].on{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#dec892!important}
+html body .mxa.mxn.mxn-t .mxn-zs>.mxn-zw,html body .mxa.mxn.mxn-t .mxn-zs a.mxn-z,html body .mxa.mxn.mxn-t .mxn-zs a.mxn-chz,html body .mxa.mxn.mxn-t .mxn-zs .mxn-chw{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.22)!important;color:#f1ede4!important}
+html body .mxa.mxn.mxn-t .mxn-zs>.mxn-zw:has(>a){border:0!important;box-shadow:none!important;background:none!important}
+html body .mxa.mxn.mxn-t .mxn-zs :is(.mxn-pl,.mxn-zf button,.mxn-zf input[type=submit]){background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important;border-color:#dec892!important;box-shadow:none!important}
+html body .mxa.mxn.mxn-t .mxn-zs :is(b,em,small,span,i):not(.mxn-pl){color:#f1ede4!important}
+html body .mxa.mxn.mxn-t .mxn-zs .rg{background:conic-gradient(#dec892 calc(var(--p)*1%),rgba(255,255,255,.14) 0)!important}
+html body .mxa.mxn.mxn-t .mxn-zs .rg span{background:#080d1c!important;color:#ebd38f!important}
+html body .mxa.mxn.mxn-t .mxn-zs small{color:#ebd38f!important}
+html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock{--dc:#dec892!important}
+html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkg,html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkg1,html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkg2{--g:#dec892!important;--dc:#dec892!important;border:1px solid #dec892!important;background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;box-shadow:0 0 8px rgba(222,200,146,.3),0 0 20px rgba(222,200,146,.08)!important}
+html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkg .dkh,html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkh,html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkh~.dkh{background:transparent!important;color:#ebd38f!important;border-bottom:1px solid rgba(222,200,146,.35)!important;box-shadow:none!important}
+html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkg a.dk,html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk,html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkg1 a.dk,html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock .dkg2 a.dk{--dc:#dec892!important;background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(222,200,146,.45)!important;box-shadow:none!important;color:#f1ede4!important}
+html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk::before{display:none!important}
+html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk .dkt,html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk .dkt small{color:#f1ede4!important}
+html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dkmi{background:linear-gradient(180deg,#121b36,#080d1c)!important;border:1px solid rgba(222,200,146,.45)!important;color:#f1ede4!important;box-shadow:none!important}
+html body .mxa.mxn.mxn-t .mxt-r div.mxn-dock a.dk .dkb{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
+html body .mxn .mxa-bar{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,0) 32%),linear-gradient(180deg,#0a1124,#02050e)!important;border:1px solid #dec892!important;box-shadow:0 0 8px rgba(222,200,146,.25)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
