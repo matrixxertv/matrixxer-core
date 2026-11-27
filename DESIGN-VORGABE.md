@@ -94,3 +94,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.29: Frage an FLUX (Seite) und Funktionen & Neues (Fenster): Schwarz/Gold, Inhalt in Sand.
 - 1.573.30: Fortschritt: Bereichs-Zeilen (Wo du wie aktiv warst) sand mit dunkler Schrift.
 - 1.573.31: Meine Woche/Fortschritt: Reiter dunkel/gold, weitere helle Kacheln in Sand mit dunkler Schrift.
+- 1.573.32: Fortschritt/Meine Woche: Abschnitte als Sand-Karten mit dunkler größerer Schrift, Zusammenhänge-Zeilen lesbar.
