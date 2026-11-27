@@ -30,3 +30,6 @@ Stand: 27.11.2026, abgestimmt mit Nicki. Diese Regeln sind die einzige Quelle f�
 3. Nachtlabor, Matrix und Realität, Selbsterkenntnis
 4. Medialität, Relax, Talk, Tools, Konto
 5. Skript pro Seite abschalten, sobald die Seite umgebaut ist
+
+## Ruhe-Regel (seit 1.570.50)
+Kein Weichzeichnen (backdrop-filter) hinter Flaechen: Karten und Fenster sind fast deckend dunkel. Das war der Hauptgrund fuers Blinken am Handy.
