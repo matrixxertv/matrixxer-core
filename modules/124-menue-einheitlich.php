@@ -31,12 +31,14 @@ function mxum_aktiv() {
 	return $c = true;
 }
 add_filter( 'body_class', function ( $k ) {
-	if ( mxum_aktiv() ) { $a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : ''; $k[] = 'mxum-an'; $k[] = 'mp' === mxum_gruppe( $a ) ? 'mxum-mp' : 'mxum-bc'; if ( ! in_array( $a, mxum_hell(), true ) ) { $k[] = 'mxum-dk'; } }
+	if ( mxum_aktiv() ) { $a = isset( $_GET['ansicht'] ) ? sanitize_key( wp_unslash( $_GET['ansicht'] ) ) : ''; $k[] = 'mxum-an'; $k[] = 'mp' === mxum_gruppe( $a ) ? 'mxum-mp' : 'mxum-bc'; if ( ! in_array( $a, mxum_hell(), true ) ) { $k[] = 'mxum-dk'; } if ( in_array( $a, mxum_weiss(), true ) ) { $k[] = 'mxum-w'; } }
 	return $k;
 } );
 
 // Seiten mit dunklem Weltraum-Hintergrund wie die Startseiten: alle Unterseiten (Pilot war Konto & Einstellungen). Ausnehmen: Ansichten in dieser Liste.
 function mxum_hell() { return array(); }
+// Seiten mit weissen Kacheln auf dunklem Weltraum (feste Regeln in includes/design-system.php, das Umfaerbe-Skript laesst den Inhalt dort in Ruhe). Seit 1.571.0.
+function mxum_weiss() { return array( 'einstellungen', 'admin' ); }
 
 // Zu welcher Gruppe gehört die geöffnete Seite? (für den Ring um das aktive Symbol)
 function mxum_gruppe( $a ) {
@@ -241,7 +243,7 @@ function mxum_html( $uid ) {
 		. mxum_karte( 'tools', '&#129520;', 'Tools', '#4cc3ff', '#04202f', $tl )
 		. ( $mp ? mxum_karte( 'mp', '&#129517;', 'Mentor Portal', '#b388ff', '#1f1150', $mp ) : '' )
 		. '<div class="mxsb-z">' . mxa_zk_zeilen( $uid, true ) . '</div>' . mxa_zk_karte() . mxa_labor_sheet()
-		. ( function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : '' ) . '<script>window.mxumDk=' . ( in_array( $a, mxum_hell(), true ) ? '0' : '1' ) . ';window.mxumB="' . ( 'mp' === $gr ? 'mxum-mp' : 'mxum-bc' ) . '"</script>' . mxum_js();
+		. ( function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : '' ) . '<script>window.mxumDk=' . ( in_array( $a, mxum_hell(), true ) ? '0' : '1' ) . ';window.mxumW=' . ( in_array( $a, mxum_weiss(), true ) ? '1' : '0' ) . ';window.mxumB="' . ( 'mp' === $gr ? 'mxum-mp' : 'mxum-bc' ) . '"</script>' . mxum_js();
 	return $h;
 }
 add_filter( 'mxco_oben', function ( $h, $uid ) {
@@ -282,7 +284,7 @@ function mxum_glas_js() {
 var MP=window.mxumB==="mxum-mp",GL=MP?[179,136,255]:[76,195,255],SOLO=!!window.mxGlSolo;
 var SK=" IMG SVG CANVAS IFRAME VIDEO SCRIPT STYLE PATH USE BR HR OPTION NOSCRIPT ";
 var RT=".mxzk-sh,.mxqe-sh,.mxci-ovs,.mxdl-ovs";
-function rts(){return RT+",[data-mxov]"+(window.mxumDk?",.mxk.mxco":"")}
+function rts(){return RT+",[data-mxov]"+(window.mxumDk&&!window.mxumW?",.mxk.mxco":"")}
 var CX=new WeakMap(),OV=new WeakMap(),DP=new WeakMap(),BAR=0;
 function dpth(e){var p=e.parentElement;while(p){var v=DP.get(p);if(v)return v;p=p.parentElement}return 0}
 function mBar(){try{var w=innerWidth,h=innerHeight,a=document.elementsFromPoint(w/2,h-4);for(var i=0;i<a.length;i++){var x=a[i];if(x===document.body||x===document.documentElement)continue;if(x.closest&&x.closest("[data-mxov],.mxum,.mxum-ov"))continue;var f=x;while(f&&f!==document.body){var c=getComputedStyle(f);if(c.position==="fixed")break;f=f.parentElement}if(!f||f===document.body)continue;var r=f.getBoundingClientRect();if(r.bottom>=h-3&&r.height>=30&&r.height<=150&&r.width>=w*.8){BAR=Math.round(r.height);return}}}catch(x){}}

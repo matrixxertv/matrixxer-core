@@ -77,6 +77,43 @@ html body .mxes .mxes-mehr>summary,html body .mxes :is(.mxes-mi,.mxes-mh) b{colo
 html body .mxap-opt span{background:rgba(255,255,255,.07)!important;border:1px solid rgba(var(--mxd-w),.55)!important;color:#fff!important;cursor:pointer}
 html body .mxap-opt input:checked+span{background:rgba(var(--mxd-w),.55)!important;border:1px solid rgb(var(--mxd-w))!important;color:#fff!important;box-shadow:0 0 14px rgba(var(--mxd-w),.7)!important}
 
+/* Weisse Kacheln (seit 1.571.0): Konto & Settings und Admin. Dunkler Weltraum dahinter, Kacheln weiss mit dunkler Schrift, genau eine Akzentfarbe pro Welt. */
+body.mxum-w{--wa:26,115,196}
+body.mxum-w.mxum-mp{--wa:111,63,224}
+html body.mxum-w :is(.mxse-g,.mxse-start,.mxse-k,.mxse-d,.mxse-sh,.mxse-ov,.mxse-p,.mxse-tabs,.mxse-zt,.mxse-aus,.mxap-gk,.mxap-tabs,.mxap-k,.mxap-upd,.mxap){--c:rgb(var(--wa))!important;--kc:rgb(var(--wa))!important;--p:#fff!important;--bg:#fff!important}
+html body.mxum-w .mxse-g{border:1px solid rgba(20,17,43,.12)!important;border-top:4px solid rgb(var(--wa))!important;background:#fff!important;box-shadow:0 8px 24px rgba(0,0,0,.3)!important}
+html body.mxum-w .mxse-g>header{background:#fff!important;border-bottom:1px solid rgba(20,17,43,.08)}
+html body.mxum-w .mxse-g>header b{color:#14112b!important}
+html body.mxum-w .mxse-g>header small{color:#5a567a!important;opacity:1!important}
+html body.mxum-w .mxse-ks .mxse-k,html body.mxum-w .mxse-w .mxse-start,html body.mxum-w .mxse-d{border:1px solid rgba(20,17,43,.14)!important;background:#fff!important;box-shadow:0 1px 3px rgba(20,17,43,.08)!important}
+html body.mxum-w .mxse-d>summary{background:#fff!important}
+html body.mxum-w .mxse-ks .mxse-k.on,html body.mxum-w .mxse-w .mxse-aus.on{box-shadow:0 0 0 2px rgb(var(--wa))!important}
+html body.mxum-w .mxse-w .mxse-aus{border:1px solid rgba(20,17,43,.14)!important;background:#fff!important}
+html body.mxum-w .mxse-aus .mxse-ch{color:rgb(var(--wa))!important}
+html body.mxum-w .mxse-w .mxse-tabs,html body.mxum-w .mxse-w .mxse-zt{background:rgba(255,255,255,.1)!important}
+html body.mxum-w .mxse-w .mxse-tabs button:not(.on),html body.mxum-w .mxse-w .mxse-tabs button:not(.on):hover,html body.mxum-w .mxse-w .mxse-tabs button:not(.on):focus,html body.mxum-w .mxse-w .mxse-zt button:not(.on),html body.mxum-w .mxse-w .mxse-zt button:not(.on):hover,html body.mxum-w .mxse-w .mxse-zt button:not(.on):focus{background:#fff!important;color:#14112b!important;border:1px solid rgba(20,17,43,.14)!important}
+html body.mxum-w .mxse-w .mxse-tabs button.on,html body.mxum-w .mxse-w .mxse-zt button.on{background:rgb(var(--wa))!important;color:#fff!important;border:1px solid rgb(var(--wa))!important}
+html body.mxum-w .mxse-sh{border:1px solid rgba(20,17,43,.12)!important;border-top:4px solid rgb(var(--wa))!important;background:#fff!important;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+html body.mxum-w .mxse-shk{background:#fff!important;border-bottom:1px solid rgba(20,17,43,.08)}
+html body.mxum-w .mxse-shk b{color:#14112b!important}
+html body.mxum-w .mxse-shk .mxse-x,html body.mxum-w .mxse-shk .mxse-x:hover,html body.mxum-w .mxse-shk .mxse-x:focus{background:rgba(20,17,43,.08)!important;color:#14112b!important}
+html body.mxum-w .mxse-ov{background:rgba(2,6,17,.82)!important}
+html body.mxum-w .mxse-p.sw input[type=checkbox]:checked{background:rgb(var(--wa))!important}
+html body.mxum-w .mxap .mxk-card,html body.mxum-w .mxap-k{background:#fff!important;border:1px solid rgba(20,17,43,.12)!important;box-shadow:0 1px 3px rgba(20,17,43,.08)!important}
+html body.mxum-w .mxap-gk{border:1px solid rgba(20,17,43,.14)!important;background:#fff!important}
+html body.mxum-w .mxap-gk b{color:#14112b!important}
+html body.mxum-w .mxap-gk.on,html body.mxum-w .mxap-k.on{background:rgb(var(--wa))!important;border-color:rgb(var(--wa))!important;box-shadow:none!important}
+html body.mxum-w .mxap-gk.on b,html body.mxum-w .mxap-gk.on small,html body.mxum-w .mxap-gk.on i{color:#fff!important}
+html body.mxum-w .mxap-tabs a{background:#fff!important;border:1px solid rgba(20,17,43,.14)!important;color:#14112b!important}
+html body.mxum-w .mxap-tabs a.on{background:rgb(var(--wa))!important;border-color:rgb(var(--wa))!important;color:#fff!important}
+html body.mxum-w .mxap-tabs a.on .mxap-b{background:#fff!important;color:rgb(var(--wa))!important}
+html body.mxum-w .mxap a.mxap-z{color:rgb(var(--wa))!important}
+html body.mxum-w .mxap-btn{background:rgb(var(--wa))!important;color:#fff!important}
+html body.mxum-w .mxap-btn.zw{background:#fff!important;border:2px solid rgb(var(--wa))!important;color:rgb(var(--wa))!important}
+html body.mxum-w .mxap-btn.rot{background:#b8302f!important;color:#fff!important}
+html body.mxum-w .mxap-opt span{background:#fff!important;border:1px solid rgba(20,17,43,.2)!important;color:#14112b!important;box-shadow:none!important}
+html body.mxum-w .mxap-opt input:checked+span{background:rgb(var(--wa))!important;border-color:rgb(var(--wa))!important;color:#fff!important;box-shadow:none!important}
+
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;

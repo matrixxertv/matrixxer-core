@@ -33,3 +33,9 @@ Stand: 27.11.2026, abgestimmt mit Nicki. Diese Regeln sind die einzige Quelle f√
 
 ## Ruhe-Regel (seit 1.570.50)
 Kein Weichzeichnen (backdrop-filter) hinter Flaechen: Karten und Fenster sind fast deckend dunkel. Das war der Hauptgrund fuers Blinken am Handy.
+
+## Richtungswechsel 27.11.2026 (Nicki): weisse Kacheln
+Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dunkler Weltraum-Hintergrund bleibt, Kacheln, Karten und Fenster sind weiss mit dunkler Schrift (Rand fein, weicher Schatten), pro Welt genau eine Akzentfarbe (BaseCamp 26,115,196, Mentor Portal 111,63,224) als schmaler Balken oben, fuer aktive Reiter und den Hauptknopf. Nicht zu viele Farben. Farben mit Bedeutung und Bild-Karten bleiben.
+- Umsetzung: Liste mxum_weiss() in modules/124-menue-einheitlich.php (Body-Klasse mxum-w, das Umfaerbe-Skript laesst den Inhalt dort in Ruhe), Regeln im Block "Weisse Kacheln" in includes/design-system.php.
+- Etappe A (1.571.0): Konto & Settings und Admin. Danach Seite fuer Seite, am Ende faellt das Umfaerbe-Skript ganz weg.
+- Annahmen, noch nicht bestaetigt: Hintergrund dunkel, Akzent nur als duenner Balken.
