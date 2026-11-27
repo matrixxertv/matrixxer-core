@@ -40,6 +40,23 @@ html body .mxes-bz small{color:var(--mxd-t2)!important}
 html body .mxes-bm,html body .mxes-st2{color:rgb(var(--mxd-w))!important}
 html body .mxes :is(input,select,textarea){background:rgba(255,255,255,.07)!important;border:1px solid rgba(var(--mxd-w),.55)!important;color:#fff!important}
 html body .mxes :is(input,textarea)::placeholder{color:#a9c4de!important}
+
+/* Etappe 1b: Rest des Ernaehrungs-Fensters (Schliessen-Knopf, Datum, Mein-Fortschritt-Zeile, Reiter) und die Unterseite Ernaehrung */
+html body :is(.mxln,.mxln-sh) :is(.mxln-gh,.mxln-zur,.mxln-sg,.mxln-lnk,.mxln-x,.mxln-ekx){background:rgba(var(--mxd-w),.14)!important;border:1px solid rgba(var(--mxd-w),.75)!important;color:#fff!important;box-shadow:0 0 10px rgba(var(--mxd-w),.35)!important}
+html body :is(.mxln,.mxln-sh) .mxln-di{background:rgba(255,255,255,.07)!important;border:1px solid rgba(var(--mxd-w),.7)!important;color:#fff!important;color-scheme:dark;box-shadow:0 0 8px rgba(var(--mxd-w),.3)!important}
+html body :is(.mxln,.mxln-sh) :is(.mxln-dnb,a.mxln-dnb,button.mxln-dnb){background:rgb(var(--mxd-bg))!important;border:1px solid rgba(var(--mxd-w),.7)!important;color:#fff!important}
+html body :is(.mxln,.mxln-sh) .mxln-dn b{color:#fff!important}
+html body .mxfn-ek,html body .mxfn-ek:hover,html body .mxfn-ek:focus{background:linear-gradient(135deg,rgba(var(--mxd-w),.22),rgba(var(--mxd-bg),.96))!important;border:1px solid rgba(var(--mxd-w),.7)!important;box-shadow:0 0 12px rgba(var(--mxd-w),.35)!important;color:#fff!important}
+html body .mxfn-ek :is(.tx b,.kz,.ch,.kz em){color:#fff!important}
+html body .mxfn-ek .tx small{color:var(--mxd-t2)!important}
+html body .mxes .mxes-tabs.mxes-tabs button,html body .mxes .mxes-tabs.mxes-tabs button span{color:#fff!important;background:transparent!important}
+html body .mxes .mxes-tabs.mxes-tabs button.on{background:rgba(var(--mxd-w),.3)!important;box-shadow:0 0 10px rgba(var(--mxd-w),.5)!important}
+html body .mxes-ki .mxes-kib,html body .mxes :is(.mxes-b2,.mxes-bdb,.mxes-neu,.mxes-sn,.mxes-vt,.mxes-all){background:rgba(var(--mxd-w),.14)!important;border:1px solid rgba(var(--mxd-w),.7)!important;color:#fff!important}
+html body .mxes .mxes-b1{background:rgba(var(--mxd-w),.55)!important;border:1px solid rgb(var(--mxd-w))!important;color:#fff!important}
+html body .mxln-sub{color:var(--mxd-t)!important}
+html body .mxln-sub .mxln-kopf{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+html body .mxln-sub .mxln-kopf h2{color:#fff!important;font-size:22px;line-height:1.2}
+html:has(.mxln-sub),html:has(.mxln-sh){background:#02050e}
 CSS;
 }
 
