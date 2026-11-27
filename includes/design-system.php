@@ -592,6 +592,13 @@ html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-tabs button[aria-selected=true],htm
 html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-in .mxnw-neu{background:linear-gradient(180deg,#ebd38f,#d1ab56)!important;color:#2a1c00!important}
 html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-in .mxnw-st,html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-in .mxnw-st.neu,html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-in .mxnw-st.bald{background:#dccf9f!important}
 html body #mxnw-p#mxnw-p:not([hidden]) .mxnw-f{border-top:1px solid rgba(175,142,63,.35)!important}
+/* 1.573.30 Fortschritt: Bereichs-Zeilen lesbar (Sand + dunkle Schrift) */
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-brs .mxfn-br.mxfn-br,html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-brs .mxfn-br.mxfn-br:hover,html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-brs .mxfn-br.mxfn-br:focus{background:#e2dac6!important;border:1px solid rgba(175,142,63,.55)!important;color:#1a1530!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-brs .mxfn-br.mxfn-br :is(span,b,em,small,i):not(i):not(u){color:#1a1530!important}
+html body .mxfn-sh.mxfn-sh .mxfn-shb.mxfn-shb .mxfn-brs .mxfn-br.mxfn-br i{background:rgba(26,21,48,.18)!important}
+html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-brs .mxfn-br.mxfn-br,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-brs .mxfn-br.mxfn-br:hover,html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-brs .mxfn-br.mxfn-br:focus{background:#e2dac6!important;border:1px solid rgba(175,142,63,.55)!important;color:#1a1530!important}
+html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-brs .mxfn-br.mxfn-br :is(span,b,em,small,i):not(i):not(u){color:#1a1530!important}
+html body .mxfg .mxfg-sh.mxfg-sh .mxfg-b.mxfg-b .mxfn-brs .mxfn-br.mxfn-br i{background:rgba(26,21,48,.18)!important}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
