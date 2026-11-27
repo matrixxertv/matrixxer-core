@@ -66,3 +66,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.573.1: Test Sandgold (#cfb77f) statt hellem Gold in Menü/Admin; zum Zurücknehmen den Block '1.573.1' entfernen.
 - 1.573.2: Gold als Mischung aus Sandgold und hellem Gold (#dec892 Rand, #ebd38f Titel).
 - 1.573.3: Symbole im Mischgold (Menü, Kacheln); Mischgold ist freigegeben.
+- 1.573.4: aktiver Menüpunkt ohne Kachel, nur goldener Punkt unter dem Symbol.

@@ -306,6 +306,10 @@ html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i i{filter:grayscale(1) se
 html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on i{filter:grayscale(1) sepia(1) saturate(1.7) hue-rotate(-4deg) brightness(1.55) drop-shadow(0 0 6px rgba(222,200,146,.7))!important}
 html body.mxum-w .mxse-g.mxse-g :is(.mxse-k .i,.mxap-gk>i){filter:grayscale(1) sepia(1) saturate(1.45) hue-rotate(-4deg) brightness(1.3)!important}
 html body.mxum-w .mxse-g.mxse-g :is(.mxap-gk.on>i,.mxap-k.on>i){filter:grayscale(1) sepia(1) saturate(1.6) brightness(.55)!important}
+/* 1.573.4 Aktiv im Menue: keine Kachel, nur Stern-Punkt unter dem Symbol */
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on i{background:transparent!important}
+html body.mxum-an .mxum.mxum.mxum .mxum-i.mxum-i.mxum-i.on::after{content:""!important;position:absolute;left:50%;bottom:3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#ebd38f;box-shadow:0 0 8px 2px rgba(235,211,143,.85)}
 /* Ruhe: kein Weichzeichnen hinter Flaechen (das ist der Hauptgrund fuers Blinken am Handy) */
 html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 CSS;
