@@ -123,3 +123,4 @@ Dunkles Glas war zu dunkel, zu fehlerhaft und nicht einheitlich. Neue Linie: dun
 - 1.574.18 Menue im Mentor Portal in leuchtendem Lila (Rand, Schild, Symbole, aktiver Punkt); BaseCamp-Menue bleibt Gold.
 - 1.574.19 Mentor-Menue: Schilder schmaler, keine Ueberlappung bei 12 Punkten.
 - 1.574.20 Mentor Portal lila: Menue-Schilder lila; Kopfleiste der Startseite (Rand, Knoepfe) wird beim Wechsel auf Mentor Portal lila.
+- 1.574.21 Menue: Link auf die Startseite aus der BaseCamp-Karte landet immer im BaseCamp, aus der Mentor-Portal-Karte im Mentor Portal (Welt wird beim Klick gesetzt).

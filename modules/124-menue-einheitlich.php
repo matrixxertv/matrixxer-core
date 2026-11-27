@@ -278,6 +278,7 @@ function mxum_html( $uid ) {
 		. mxum_karte( 'atlas', '&#128506;&#65039;', 'Atlas', '#4cc3ff', '#04202f', $at, 'bc' )
 		. mxum_karte( 'tools', '&#129520;', 'Tools', '#4cc3ff', '#04202f', $tl )
 		. ( $mp ? mxum_karte( 'mp', '&#129517;', 'Mentor Portal', '#b388ff', '#1f1150', $mp ) : '' )
+		. '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".mxum-ov a[href]");if(!a)return;var o=a.closest(".mxum-ov"),w=o&&(o.id==="mxum-mp"?"m":(o.id==="mxum-bc"||o.id==="mxum-atlas"?"b":""));if(w)try{document.cookie="mxn_welt="+w+";path=/;max-age=31536000;SameSite=Lax";sessionStorage.setItem("mxn_v",w)}catch(x){}},true)</script>'
 		. '<div class="mxsb-z">' . mxa_zk_zeilen( $uid, true ) . '</div>' . mxa_zk_karte() . mxa_labor_sheet()
 		. ( function_exists( 'mxdl_ov_assets' ) ? mxdl_ov_assets() : '' ) . '<script>window.mxumDk=' . ( in_array( $a, mxum_hell(), true ) ? '0' : '1' ) . ';window.mxumW=' . ( in_array( $a, mxum_weiss(), true ) ? '1' : '0' ) . ';window.mxumB="' . ( 'mp' === $gr ? 'mxum-mp' : 'mxum-bc' ) . '"</script>' . mxum_js();
 	return $h;
